@@ -1,49 +1,52 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/ConvolutionPerfect.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BaseChangeUnitSingle
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Composition
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedVarieties.FourierMukai.ProjectionFormulaDischarged
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.DiagonalKernel
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Defs
-public import Preliminaries.CohomologyOfSheaves.GenericFlatness.FlatSingleDerivedPullback
-public import SchemeTheory.MoreOnMorphisms.PseudoCoherentThree.TorIndependenceBaseChange
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.Affine
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
-public import Preliminaries.CohomologyOfSheaves.TorAmplitude.BoundedFlatRepresentative
-public import Preliminaries.CohomologyOfSheaves.RelativeTorIndependentBaseChange
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Sheaves.ClosedImmersion.StalkRingMapSurjective
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkSpellingFunctorBridge
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkCompositionAssembly
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.MoreMorphisms.PerfectMorphism.MayerVietorisTorDimension
-public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.Flat
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.TensorProduct
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.Affine
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeAffineTransport
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeBridge
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorIndependentBaseChangeIso
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Composition
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.DiagonalKernel
+public import Preliminaries.Categories.Adjunction.MateOfUnitSquare
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExactAlongAnIsomorphism
+public import Preliminaries.CohomologyOfSheaves.DerivedPullbackAlongOpenImmersion
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.DerivedPullbackOfKFlat
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ExactEquivalence
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.MoreOnFlatness.StalkIdealSheaf
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherentThree.TorIndependenceBaseChange
 
 /-!
-# Perfectness of the convolution kernel over a Noetherian base
+# Perfect complexes under derived tensor product and direct image
 
-Let `f : X ⟶ S`, `g : Y ⟶ S`, `h : Z ⟶ S`. If `X ×_S Z` is Noetherian and the middle morphism
-`g` is flat, proper and of finite presentation, then the convolution
-`R pr_{13,*}(L pr_{12}^*K ⊗^𝐋 L pr_{23}^*M)` of [Stacks, Tag 0FYS] of a perfect `K` on
-`X ×_S Y` and a perfect `M` on `Y ×_S Z` is perfect on `X ×_S Z`: `pr_{13}` is a base change of
-`g`, hence a perfect proper morphism, and [Stacks, Tag 0B6G] applies.
+What the convolution of perfect Fourier-Mukai kernels over a Noetherian base needs: the derived
+tensor product of two perfect complexes is perfect, and so is the derived direct image of a perfect
+complex along a flat proper morphism of finite presentation.
 
-## Implementation notes
+## Main results
 
-This is the Noetherian case of the perfectness clause (3) of the category of
-[Stacks, Tag 0G0F], whose source reference is [Stacks, Tag 0B91]. The general case is not proved
-here and no `@[stacks 0G0F]` attribute is attached.
+* `AlgebraicGeometry.isPerfect_dtenR`: `A ⊗^𝐋 B` is perfect if `A` and `B` are.
+* `AlgebraicGeometry.isPerfect_dpush_of_perfect_of_isProper`: `R p_* E` is perfect if `E` is, for
+  `p` flat, proper and of finite presentation over a Noetherian base.
 
 ## References
 
-* [Stacks Project, Tag 0FYS](https://stacks.math.columbia.edu/tag/0FYS)
-* [Stacks Project, Tag 0G0F](https://stacks.math.columbia.edu/tag/0G0F)
-* [Stacks Project, Tag 0B6G](https://stacks.math.columbia.edu/tag/0B6G)
-* [Stacks Project, Tag 0B91](https://stacks.math.columbia.edu/tag/0B91)
-* [Stacks Project, Tag 09UA](https://stacks.math.columbia.edu/tag/09UA)
 * [Stacks Project, Tag 09J5](https://stacks.math.columbia.edu/tag/09J5)
+* [Stacks Project, Tag 0B6G](https://stacks.math.columbia.edu/tag/0B6G)
 -/
 
 @[expose] public noncomputable section
@@ -58,29 +61,19 @@ namespace AlgebraicGeometry
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-section Perfect
-
-variable {S X Y Z : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (h : Z ⟶ S)
-
-/-- The derived tensor product of two perfect complexes on a scheme is perfect, [Stacks, Tag 09J5],
-in the spelling `AlgebraicGeometry.dtenR` that the convolution kernel is built with. -/
+/-- The derived tensor product of two perfect complexes on a scheme is perfect [Stacks, Tag 09J5].
+-/
 theorem isPerfect_dtenR {W : Scheme.{u}} (A B : DerivedCategory W.Modules)
     (hA : IsPerfect (X := W.toRingedSpace) A) (hB : IsPerfect (X := W.toRingedSpace) B) :
     IsPerfect (X := W.toRingedSpace) ((dtenR W B).obj A) :=
   RingedSpace.isPerfect_canonicalDerivedTensorProduct _ A B hA hB
 
-/-- **[Stacks, Tag 0B6G]** in the spelling `AlgebraicGeometry.dpush` of the derived direct image
-that the convolution kernel is built with: for `p : V ⟶ W` flat, of finite presentation (hence
-perfect) and proper, with `W` Noetherian, the derived direct image of a perfect complex is
-perfect. -/
+/-- Let `p : V ⟶ W` be flat, proper and of finite presentation, with `W` Noetherian. The derived
+direct image of a perfect complex along `p` is perfect [Stacks, Tag 0B6G]. -/
 theorem isPerfect_dpush_of_perfect_of_isProper {V W : Scheme.{u}} (p : V ⟶ W) [IsNoetherian W]
     [Flat p] [LocallyOfFinitePresentation p] [IsProper p] (E : DerivedCategory V.Modules)
     (hE : IsPerfect (X := V.toRingedSpace) E) :
     IsPerfect (X := W.toRingedSpace) ((dpush p).obj E) :=
   DCAG.AlgebraicGeometry.PerfectProperDirectImage.isPerfect_derivedPushforward_of_isPerfect p E hE
 
-end Perfect
-
 end AlgebraicGeometry
-
-end

@@ -2,42 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/DerivedPullbackTriangulated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackCompositionCanonical
-public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackOfRingedTopoi
-public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackComposition
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfect
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationComposition
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackExists
+public import Mathlib.Algebra.Category.Grp.Adjunctions
+public import Preliminaries.Categories.Adjunction.BaseChangeSquare
+public import Preliminaries.CohomologyOnSites.DerivedPullback.CompositionOfToposHom
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackExistence
 
 /-!
-# The derived pullback along a morphism of algebraic spaces is exact
-
-For a morphism `f : X ⟶ Y` of algebraic spaces, the derived pullback
-`Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` of Stacks 06YY on the small étale ringed topoi is a triangulated
-functor.
+# The derived pullback is triangulated
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isTriangulated_smallEtaleDerivedModulePullback`: `Lf^*` is
-  triangulated.
-
-## Implementation notes
-
-The argument is the one of
-`DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullback_isTriangulated`, which is stated for
-ringed topoi whose object, morphism and structure-ring universes agree, whereas the small étale
-ringed topos of an algebraic space has its objects one universe higher.  Every morphism of
-`D(𝒪_Y)` is, up to isomorphism, the image of a morphism between K-flat complexes with flat
-terms, whose mapping cone is again such a complex; on such complexes `Lf^*` is computed by the
-degreewise pullback, which carries the mapping-cone triangle to a distinguished triangle.  The
-inputs — K-flat resolutions (Stacks 06YS), the computation on K-flat complexes (Stacks 06YY) and
-the stability of the class under mapping cones — hold at the universes of the small étale ringed
-topoi.
+* `isTriangulated_smallEtaleDerivedModulePullback`: for a morphism `f` of algebraic spaces, the
+  derived pullback `Lf^*` is a triangulated functor.
 
 ## References
 
-* [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 06YY
 -/
 
 @[expose] public noncomputable section
@@ -53,37 +42,35 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The abelian structure of the modules on the small étale site of an algebraic space, with its
-universes given.  It is the instance that instance search finds on its own; naming it lets it be
-supplied where the universe of the morphisms of the module category would otherwise be left as an
-unsolved maximum. -/
-abbrev abelian_ringedToposStructureRingSheafModules (X : AlgebraicSpaces B S hS) :
+/-- The category of modules on the small étale site of an algebraic space is abelian. This is
+Mathlib's instance with its universes given, for use as a local instance where they are not
+determined. -/
+abbrev abelianSmallEtaleModules (X : AlgebraicSpaces B S hS) :
     Abelian (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
   SheafOfModules.instAbelian.{u, u, u, u + 1} (ringedToposStructureRingSheaf B S hS X)
 
-attribute [local instance 2000] abelian_ringedToposStructureRingSheafModules
+attribute [local instance 2000] abelianSmallEtaleModules
 
-
-/-- The derived pullback along a morphism of algebraic spaces commutes with the shift. -/
-instance commShift_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B S hS}
+/-- The derived pullback along a morphism of algebraic spaces commutes with shifts. -/
+instance instCommShiftSmallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) : (smallEtaleDerivedModulePullback B S hS f).CommShift ℤ :=
   derivedPullback_commShift (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
 
-/-- **Stacks 06YY, exactness, for a morphism of algebraic spaces.** The derived pullback along
-the morphism of small étale ringed topoi of a morphism of algebraic spaces is triangulated. -/
-instance isTriangulated_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) : (smallEtaleDerivedModulePullback B S hS f).IsTriangulated := by
+/-- Each morphism of the derived category of `𝒪_Y`-modules is isomorphic to one given by a morphism
+of K-flat complexes. -/
+private theorem essSurj_mapArrow_isKFlat (Y : AlgebraicSpaces B S hS) :
+    ((DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
+      (Y := smallEtaleRingedTopos B S hS Y)).ι ⋙ DerivedCategory.Qh).mapArrow.EssSurj := by
   let W := smallEtaleModuleQuasiIso B S hS Y
   let P : ObjectProperty (HomotopyCategory
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (ComplexShape.up ℤ)) :=
     DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
       (Y := smallEtaleRingedTopos B S hS Y)
-  have : (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism W P).HasLeftResolutions :=
-    fun M => by
+  have : (LeftDerivedByResolutions.inclusionLocalizerMorphism W P).HasLeftResolutions :=
+    fun M ↦ by
       obtain ⟨K, hK, s, hs⟩ :=
         DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.hasResolutions_isKFlat
           (Y := smallEtaleRingedTopos B S hS Y) M
@@ -92,9 +79,16 @@ instance isTriangulated_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B
   have := LeftDerivedByResolutions.hasRightCalculusOfFractions_inverseImage_ι W P
   have : (P.ι ⋙ DerivedCategory.Qh).IsLocalization (W.inverseImage P.ι) :=
     LocalizerMorphism.IsLocalizedEquivalence.isLocalization
-      (Functor.RightAcyclicCriterion.inclusionLocalizerMorphism W P) DerivedCategory.Qh
-  have := Localization.essSurj_mapArrow_of_hasRightCalculusOfFractions
+      (LeftDerivedByResolutions.inclusionLocalizerMorphism W P) DerivedCategory.Qh
+  exact Localization.essSurj_mapArrow_of_hasRightCalculusOfFractions
     (P.ι ⋙ DerivedCategory.Qh) (W.inverseImage P.ι)
+
+/-- The derived pullback along a morphism of algebraic spaces is triangulated. -/
+instance isTriangulated_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B S hS}
+    (f : X ⟶ Y) : (smallEtaleDerivedModulePullback B S hS f).IsTriangulated := by
+  let P := DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
+    (Y := smallEtaleRingedTopos B S hS Y)
+  have := essSurj_mapArrow_isKFlat B S hS Y
   have := Functor.IsLeftDerivedFunctor.natTrans_commShift
     (smallEtaleDerivedModulePullback B S hS f) (smallEtaleDerivedModulePullbackComparison B S hS f)
     (smallEtaleModuleQuasiIso B S hS Y) ℤ
@@ -113,10 +107,10 @@ instance isTriangulated_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B
       (smallEtaleRingedToposHom B S hS f) _
       (DCAG.Sheaves.RingedToposDerivedPullback.isKFlat_mappingCone (P.ι.map a.hom).out
         a.left.property a.right.property)
-  · exact ⟨eqToIso (congrArg (fun m => Arrow.mk (DerivedCategory.Qh.map m))
+  · exact ⟨eqToIso (congrArg (fun m ↦ Arrow.mk (DerivedCategory.Qh.map m))
       (HomotopyCategory.quotient_map_out (P.ι.map a.hom))) ≪≫ ea⟩
 
-/-- The derived pullback along a morphism of algebraic spaces is additive, being triangulated. -/
+/-- The derived pullback along a morphism of algebraic spaces is additive. -/
 instance additive_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (smallEtaleDerivedModulePullback B S hS f).Additive := by
   have := isTriangulated_smallEtaleDerivedModulePullback B S hS f

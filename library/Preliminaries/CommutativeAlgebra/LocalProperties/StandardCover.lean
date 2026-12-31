@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/LocalProperties/StandardCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -44,24 +45,31 @@ public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.RingHom.FiniteType
 public import Mathlib.RingTheory.TotallySplit
 
+/-!
+# Properties of modules that are local on a standard cover
+
+Let `f i` generate the unit ideal of `R`. A module over `R` is zero, finite or finitely presented if
+its localizations at all `f i` are, and `R` is Noetherian if all `R_{f i}` are.
+
+## Main results
+
+* `Module.subsingleton_of_localizationSpan_range`, `Module.Finite.of_localizationSpan_range`,
+  `Module.FinitePresentation.of_localizationSpan_range`,
+  `IsNoetherianRing.of_localizationSpan_range`.
+
+## References
+
+* [Stacks Project, Tag 00EO](https://stacks.math.columbia.edu/tag/00EO)
+* [Stacks Project, Tag 00EP](https://stacks.math.columbia.edu/tag/00EP): Mathlib's
+  `Algebra.FiniteType.of_span_eq_top_target` and `Algebra.FinitePresentation.of_span_eq_top_target`.
+-/
+
 @[expose] public section
 
 universe u
 
-/-! ## Setup
-
-Stacks 00EO ("Zariski-local properties of modules and algebras") packages eight
-statements. They are formalised here in the canonical Mathlib form: the localised
-module / ring / algebra at `f i` is the canonical `LocalizedModule (Submonoid.powers (f i)) M`
-/ `Localization.Away (f i)` / `Localization.Away (algebraMap R S (f i))`, and the
-induced map on a localisation of `M` is `LocalizedModule.map (Submonoid.powers (f i))`.
-The hypothesis `Ideal.span (Set.range f) = ⊤` is exactly the Stacks condition
-`(f₁, …, fₙ) = R`.
--/
-
-/-- **Stacks 00EO (1).** If each canonical localisation
-`LocalizedModule (powers (f i)) M` is the zero module and the `f i` generate the
-unit ideal, then `M` itself is the zero module. -/
+/-- **Stacks 00EO (1).** If the `f i` generate the unit ideal and all `M_{f i}` are zero, then `M`
+is zero. -/
 @[stacks 00EO "(1)"]
 theorem Module.subsingleton_of_localizationSpan_range
     {R : Type*} [CommSemiring R] {M : Type*} [AddCommMonoid M] [Module R M]
@@ -69,12 +77,12 @@ theorem Module.subsingleton_of_localizationSpan_range
     (hf : Ideal.span (Set.range f) = ⊤)
     (h : ∀ i, Subsingleton (LocalizedModule (Submonoid.powers (f i)) M)) :
     Subsingleton M :=
-  subsingleton_of_forall_eq 0 fun m => Module.eq_zero_of_isLocalized_span (Set.range f) hf
-    (fun r => LocalizedModule.Away r.1 M) (fun _ => LocalizedModule.mkLinearMap _ M) m
-    (Set.forall_subtype_range_iff.2 fun i => @Subsingleton.elim _ (h i) _ _)
+  subsingleton_of_forall_eq 0 fun m ↦ Module.eq_zero_of_isLocalized_span (Set.range f) hf
+    (fun r ↦ LocalizedModule.Away r.1 M) (fun _ ↦ LocalizedModule.mkLinearMap _ M) m
+    (Set.forall_subtype_range_iff.2 fun i ↦ @Subsingleton.elim _ (h i) _ _)
 
-/-- **Stacks 00EO (2).** If each canonical localisation `M_{f i}` is finite over
-`R_{f i}` and the `f i` generate the unit ideal, then `M` is a finite `R`-module. -/
+/-- **Stacks 00EO (2).** If the `f i` generate the unit ideal and all `M_{f i}` are finite over
+`R_{f i}`, then `M` is finite over `R`. -/
 @[stacks 00EO "(2)", sga "4½ Arcata 1.4.2" "(ii) fin type, Zariski"]
 theorem Module.Finite.of_localizationSpan_range
     {R : Type*} [CommSemiring R] {M : Type*} [AddCommMonoid M] [Module R M]
@@ -85,8 +93,8 @@ theorem Module.Finite.of_localizationSpan_range
     Module.Finite R M :=
   Module.Finite.of_localizationSpan (Set.range f) hf (Set.forall_subtype_range_iff.mpr h)
 
-/-- **Stacks 00EO (6).** If each canonical `R_{f i} = Localization.Away (f i)`
-is Noetherian and the `f i` generate the unit ideal, then `R` is Noetherian. -/
+/-- **Stacks 00EO (6).** If the `f i` generate the unit ideal and all `R_{f i}` are Noetherian, then
+`R` is Noetherian. -/
 @[stacks 00EO "(6)"]
 theorem IsNoetherianRing.of_localizationSpan_range
     {R : Type*} [CommSemiring R]
@@ -94,14 +102,11 @@ theorem IsNoetherianRing.of_localizationSpan_range
     (hf : Ideal.span (Set.range f) = ⊤)
     (h : ∀ i, IsNoetherianRing (Localization.Away (f i))) :
     IsNoetherianRing R :=
-  -- The image of an ideal `I` in each `Localization.Away (f i)` is an ideal in a Noetherian
-  -- ring, hence finitely generated.
-  (isNoetherianRing_iff_ideal_fg _).2 fun _ => Ideal.fg_of_localizationSpan (Set.range f) hf
-    (Set.forall_subtype_range_iff.2 fun i => (isNoetherianRing_iff_ideal_fg _).1 (h i) _)
+  (isNoetherianRing_iff_ideal_fg _).2 fun _ ↦ Ideal.fg_of_localizationSpan (Set.range f) hf
+    (Set.forall_subtype_range_iff.2 fun i ↦ (isNoetherianRing_iff_ideal_fg _).1 (h i) _)
 
-/-- **Stacks 00EO (3).** If each canonical localisation `M_{f i}` is finitely
-presented over `R_{f i}` and the `f i` generate the unit ideal, then `M` is
-finitely presented over `R`. -/
+/-- **Stacks 00EO (3).** If the `f i` generate the unit ideal and all `M_{f i}` are finitely
+presented over `R_{f i}`, then `M` is finitely presented over `R`. -/
 @[stacks 00EO "(3)", sga "4½ Arcata 1.4.2" "(ii) fin pres, Zariski"]
 theorem Module.FinitePresentation.of_localizationSpan_range
     {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
@@ -113,18 +118,7 @@ theorem Module.FinitePresentation.of_localizationSpan_range
   Module.FinitePresentation.of_localizationSpan (Set.range f) hf
     (Set.forall_subtype_range_iff.mpr h)
 
-/-!
-### Stacks 00EP
-
-Stacks 00EP — if `g₁, …, gₙ` generate the unit ideal of `S` and each `S_{gᵢ}` is of finite
-type (resp. finite presentation) over `R`, then so is `S` — is Mathlib's
-`Algebra.FiniteType.of_span_eq_top_target` and
-`Algebra.FinitePresentation.of_span_eq_top_target`.
--/
-
 add_to_stacks 00EP "(1)" Algebra.FiniteType.of_span_eq_top_target
 add_to_sga "4 IV 8.5.5" "special case" Algebra.FiniteType.of_span_eq_top_target
 add_to_stacks 00EP "(2)" Algebra.FinitePresentation.of_span_eq_top_target
 add_to_sga "4 IV 8.5.5" "special case" Algebra.FinitePresentation.of_span_eq_top_target
-
-end

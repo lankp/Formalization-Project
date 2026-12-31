@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/CategoryTheory/Pullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,10 +11,8 @@ public import Mathlib.CategoryTheory.MorphismProperty.Representable
 public import Mathlib.Tactic.TFAE
 import Preliminaries.Tags.StacksAttribute
 
-/-! # Pullbacks
-
-This file formalizes the Stacks project section 001U and section 0021.
-
+/-!
+# Fibre products and representable morphisms of presheaves
 -/
 
 @[expose] public section
@@ -58,10 +57,8 @@ universe u v
 
 variable {𝒞 : Type u} [Category.{v} 𝒞]
 
-/-- **Stacks 0023** (Equivalent definitions of representable presheaf morphisms).
-A morphism of presheaves `a : F ⟶ G` on `𝒞` is relatively representable along the Yoneda embedding
-if and only if for every object `U : 𝒞` and every section `ξ ∈ G(U)` the pullback presheaf
-`h_U ×_G F` is representable. -/
+/-- A morphism of presheaves `a : F ⟶ G` is representable if and only if the presheaf `h_U ×_G F` is
+representable for every object `U` and every section `ξ ∈ G(U)`. -/
 @[stacks 0023 "Equivalent definitions of representable presheaf morphisms"]
 lemma CategoryTheory.yoneda_relativelyRepresentable_iff_pullback_representable
   {F G : 𝒞ᵒᵖ ⥤ Type v} (a : F ⟶ G) :
@@ -80,11 +77,8 @@ lemma CategoryTheory.yoneda_relativelyRepresentable_iff_pullback_representable
     exact ⟨_, yoneda.preimage <| i.hom ≫ pullback.snd a g, i.hom ≫ pullback.fst a g, by
       simpa using .of_iso_pullback (.mk <| congr(i.hom ≫ $pullback.condition)) i rfl rfl⟩
 
-/-- **Stacks 03KC**.
-If `a : F ⟶ G` is a representable morphism of presheaves on `𝒞` and the target `G` is itself
-representable, then so is `F`. -/
-@[stacks 03KC,
-  sga "3 XIV 2.15" "more general"]
+/-- If `a : F ⟶ G` is a representable morphism of presheaves and `G` is representable, so is `F`. -/
+@[stacks 03KC, sga "3 XIV 2.15" "more general"]
 lemma CategoryTheory.Functor.isRepresentable_of_relativelyRepresentable_of_target_isRepresentable
     {F G : 𝒞ᵒᵖ ⥤ Type v} (a : F ⟶ G) (ha : yoneda.relativelyRepresentable a)
     [hG : G.IsRepresentable] : F.IsRepresentable := by

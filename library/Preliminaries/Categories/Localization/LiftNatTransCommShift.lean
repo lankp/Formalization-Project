@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Localization/LiftNatTransCommShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,38 +10,17 @@ public import Mathlib.CategoryTheory.Localization.Predicate
 public import Mathlib.CategoryTheory.Quotient
 public import Mathlib.CategoryTheory.Shift.CommShift
 
-/-! # Lifting a transformation along a localization, compatibly with the shift
+/-!
+# Lifting a transformation along a localization, compatibly with the shift
 
-Let `L : C ⥤ D` be a localization functor for a class `W` of morphisms of `C`, and let
-`F, G : D ⥤ E` be two functors. Whiskering with `L` is fully faithful on transformations between
-functors out of `D` (`CategoryTheory.Localization.liftNatTrans`), so a transformation
-`L ⋙ F ⟶ L ⋙ G` descends uniquely to `F ⟶ G`. This file proves that the descent commutes with a
-shift as soon as the given transformation does.
-
-This is what constructs a transformation between two functors on a localization *without*
-appealing to a Kan extension property: the universal property of a derived functor produces
-transformations in one direction only, while this descent produces them in both.
-
-## Main results
-
-* `CategoryTheory.whiskerLeft_natTransLift`: a transformation lifted to a quotient category
-  restricts to the original one along the quotient functor.
-* `CategoryTheory.Localization.liftNatTrans_compLeft_commShift`: the descent of a transformation
-  along a localization commutes with the shift.
-* `CategoryTheory.Iso.inv_eq_hom_of_hom_eq_inv`: two isomorphisms whose forward and backward maps
-  agree are inverse to one another.
--/
+Let `L : C ⥤ D` be a localization functor and `F, G : D ⥤ E` functors. If a transformation
+`L ⋙ F ⟶ L ⋙ G` commutes with the shift, so does the transformation `F ⟶ G` that it induces. -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory
 
 universe u₁ u₂ u₃ v₁ v₂ v₃
-
-/-- If the forward map of an isomorphism is the inverse of another, the two are inverse. -/
-theorem CategoryTheory.Iso.inv_eq_hom_of_hom_eq_inv {C : Type*} [Category C] {X Y : C}
-    {e : X ≅ Y} {z : Y ≅ X} (h : e.hom = z.inv) : e.inv = z.hom :=
-  congrArg Iso.inv (Iso.ext h : e = z.symm)
 
 /-- The restriction along the quotient functor of a lifted transformation is the original one. -/
 theorem CategoryTheory.whiskerLeft_natTransLift {C : Type u₁} [Category.{v₁} C] {D : Type u₂}
@@ -52,10 +31,8 @@ theorem CategoryTheory.whiskerLeft_natTransLift {C : Type u₁} [Category.{v₁}
   ext X
   rfl
 
-/-- **A transformation lifted along a localization commutes with the shift as soon as the
-transformation does.** Here the two functors on the localization are lifted tautologically, their
-liftings being `F ↦ L ⋙ F`, so no compatibility of the liftings with the shift has to be
-assumed. -/
+/-- If a transformation `L ⋙ F ⟶ L ⋙ G` commutes with the shift, so does the transformation `F ⟶ G`
+that it induces along the localization `L`. -/
 theorem CategoryTheory.Localization.liftNatTrans_compLeft_commShift
     {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D] {E : Type u₃}
     [Category.{v₃} E] (L : C ⥤ D) (W : MorphismProperty C) [L.IsLocalization W] (F G : D ⥤ E)
@@ -63,9 +40,9 @@ theorem CategoryTheory.Localization.liftNatTrans_compLeft_commShift
     [L.CommShift M] [F.CommShift M] [G.CommShift M] (τ : L ⋙ F ⟶ L ⋙ G)
     [NatTrans.CommShift τ M] :
     NatTrans.CommShift (Localization.liftNatTrans L W (L ⋙ F) (L ⋙ G) F G τ) M := by
-  refine ⟨fun a => Localization.natTrans_ext L W fun X => ?_⟩
+  refine ⟨fun a ↦ Localization.natTrans_ext L W fun X ↦ ?_⟩
   have hσ : ∀ Y, (Localization.liftNatTrans L W (L ⋙ F) (L ⋙ G) F G τ).app (L.obj Y) =
-      τ.app Y := fun Y => by simp
+      τ.app Y := fun Y ↦ by simp
   have hnat := (Localization.liftNatTrans L W (L ⋙ F) (L ⋙ G) F G τ).naturality
     ((L.commShiftIso a).hom.app X)
   dsimp only [Functor.comp_obj] at hnat

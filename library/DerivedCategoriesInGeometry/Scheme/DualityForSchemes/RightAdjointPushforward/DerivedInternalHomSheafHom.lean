@@ -2,35 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointPushforward/DerivedInternalHomSheafHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulExtComputation
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.ConstructedDerivedAdjunction
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
+public import Preliminaries.CohomologyOnSites.DerivedSections.SheafificationOfTheCohomologyPresheaf
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedEvaluation
 public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexFromSingle
+public import Preliminaries.CohomologyOnSites.InternalHom.PushforwardAlongEquivalence
 public import Preliminaries.ModulesOnSites.InternalHomAndFlatness.InternalHomFilteredColimits
+public import Preliminaries.ModulesOnSites.Sheaf.InternalHomSiteEquivalence
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.AlgebraicAndFormalGeometry.DerivedCompletionRinged.HomIntoCoextension
+public import SchemeTheory.MorphismsOfSchemes.Duality.RightAdjointPushforward.AffineSections
+public import SchemeTheory.MorphismsOfSchemes.RelativeSpecFinish.AlgebraStalk
 
 /-!
-# `R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` is the derived internal Hom out of `f₊ 𝒪_Y`
+# The functor `R ℰom(f₊ 𝒪_Y, -)` as a derived internal Hom
 
-Let `f : Y ⟶ X` be a morphism of schemes. The functor
-`AlgebraicGeometry.derivedInternalHomPushforward f`, the derived extension of the left exact
-functor `ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` of Stacks, Tag 0BUZ, agrees on every object with the value
-`R ℰom_{𝒪_X}(f₊ 𝒪_Y[0], -)` of the derived internal Hom bifunctor
-`DCAG.SheafOfModules.derivedSheafHom`.
+Let `f : Y ⟶ X` be a morphism of schemes.  The right derived functor of `ℰom(f₊ 𝒪_Y, -)`, with
+values in `𝒪_X`-modules, takes at `K` the value `R 𝓗om_{𝒪_X}(f₊ 𝒪_Y, K)` of the derived internal Hom
+of `D(𝒪_X)`.  For a K-injective complex both are computed termwise, and the complexes agree.
 
-On a K-injective complex `I` both sides are computed termwise: the first is `ℰom(f₊ 𝒪_Y, I)`
-with `ℰom` the internal Hom sheaf of Stacks, Tag 0A6F, the second is the internal Hom complex
-`ℋom^•(f₊ 𝒪_Y[0], I)`. These complexes are identified by Stacks, Tag 0996(2) at the complex
-level (`AlgebraicGeometry.RingedSite.coextHomComplexIso`) applied to `L = 𝒪[0]` over `f₊ 𝒪_Y`,
-together with `ℋom(𝒪, -) = id` and the uniqueness of right adjoints of restriction of scalars.
+## Main definitions
 
-## Main results
+* `RingedSpaceModuleAdjunction.homSheafIsoSheafCoextendScalars`: the functor `ℰom_𝒪(𝒪', -)` is
+  coextension of scalars.
+* `AlgebraicGeometry.homSheafCompRestrictScalarsComplexIso`: the isomorphism of `ℰom(f₊ 𝒪_Y, I)`,
+  taken termwise, with the internal Hom complex out of `f₊ 𝒪_Y`.
+* `AlgebraicGeometry.derivedInternalHomPushforwardObjIso`: the isomorphism
+  `R ℰom_{𝒪_X}(f₊ 𝒪_Y, K) ≅ R 𝓗om_{𝒪_X}(f₊ 𝒪_Y, K)`.
 
-* `AlgebraicGeometry.homSheafCompRestrictScalarsComplexIso`: the complex-level comparison.
-* `AlgebraicGeometry.derivedInternalHomPushforwardObjIso`: the comparison in `D(𝒪_X)`.
+## References
+
+* [Stacks Project, Tag 0996](https://stacks.math.columbia.edu/tag/0996)
+* [Stacks Project, Tag 0A6F](https://stacks.math.columbia.edu/tag/0A6F)
+* [Stacks Project, Tag 0BUZ](https://stacks.math.columbia.edu/tag/0BUZ)
 -/
 
 @[expose] public noncomputable section
@@ -44,28 +54,28 @@ attribute [local implicit_reducible] DCAG.SheafOfModules.Tensor.ringSheaf
 
 universe u
 
-/-- `ℰom_{𝒪}(𝒪', -)` (Stacks, Tag 0A6F) is the coextension of scalars along `𝒪 ⟶ 𝒪'`: both are
-right adjoint to restriction of scalars. -/
+/-- The functor `ℰom_𝒪(𝒪', -)` is coextension of scalars along `𝒪 ⟶ 𝒪'`.  See also
+[Stacks, Tag 0A6F]. -/
 def RingedSpaceModuleAdjunction.homSheafIsoSheafCoextendScalars {C : Type u} [Category.{u} C]
     {J : GrothendieckTopology C} {O O' : Sheaf J RingCat.{u}} (φ : O ⟶ O') :
     RingedSpaceModuleAdjunction.homSheaf φ ≅
       DCAG.SheafOfModules.CoextendScalars.coextendScalars.{u} φ :=
   Adjunction.rightAdjointUniq (RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction φ)
-    (DCAG.SheafOfModules.CoextendScalars.restrictScalars_coextendScalars_adjunction φ)
+    (DCAG.SheafOfModules.CoextendScalars.restrictScalarsCoextendScalarsAdjunction φ)
 
 namespace AlgebraicGeometry.RingedSite
 
 variable (Z : RingedSite.{u, u, u}) (O' : Sheaf Z.J CommRingCat.{u}) (φ₀ : Z.O ⟶ O')
 
-/-- `ℰom_{𝒪}(𝒪', -)` followed by restriction of scalars is additive. -/
+/-- The functor `ℰom_𝒪(𝒪', -)` followed by restriction of scalars is additive. -/
 theorem homSheaf_comp_coeffRestrict_additive :
     (RingedSpaceModuleAdjunction.homSheaf (coeffHom Z O' φ₀) ⋙ coeffRestrict Z O' φ₀).Additive :=
   let := (RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction
     (coeffHom Z O' φ₀)).right_adjoint_additive
   inferInstance
 
-/-- `ℰom_{𝒪}(𝒪', -)` read over `𝒪` is, termwise on a complex, coextension of scalars to `𝒪'` read
-back over `𝒪`. -/
+/-- The functor `ℰom_𝒪(𝒪', -)` followed by restriction of scalars, taken termwise on a complex, is
+coextension of scalars followed by restriction of scalars. -/
 def homSheafCoeffComplexIso
     (I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Z.O)) ℤ) :
     letI := homSheaf_comp_coeffRestrict_additive Z O' φ₀
@@ -74,10 +84,10 @@ def homSheafCoeffComplexIso
       (coeffRestrictComplex Z O' φ₀).obj ((coeffCoextendComplex Z O' φ₀).obj I) :=
   letI := homSheaf_comp_coeffRestrict_additive Z O' φ₀
   HomologicalComplex.Hom.isoOfComponents
-    (fun n => (coeffRestrict Z O' φ₀).mapIso
+    (fun n ↦ (coeffRestrict Z O' φ₀).mapIso
       ((RingedSpaceModuleAdjunction.homSheafIsoSheafCoextendScalars (coeffHom Z O' φ₀)).app
         (I.X n)))
-    (fun n m _ => by
+    (fun n m _ ↦ by
       change (coeffRestrict Z O' φ₀).map
           ((RingedSpaceModuleAdjunction.homSheafIsoSheafCoextendScalars
             (coeffHom Z O' φ₀)).hom.app (I.X n)) ≫
@@ -97,13 +107,13 @@ variable {X Y : Scheme.{u}} (f : Y ⟶ X)
 
 section Complex
 
-/-- `f₊ 𝒪_Y` as a sheaf of commutative rings on `X`. -/
+/-- The direct image `f₊ 𝒪_Y` as a sheaf of commutative rings on `X`. -/
 abbrev pushforwardCommRingSheaf : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u} :=
   (TopCat.Sheaf.pushforward CommRingCat.{u} f.base).obj Y.sheaf
 
-/-- **The complex-level comparison**, in the coefficient-site spelling: for a complex `I` of
-`𝒪_X`-modules, the coextension of scalars to `f₊ 𝒪_Y` taken termwise, read back over `𝒪_X`, is
-the internal Hom complex out of `f₊ 𝒪_Y` placed in degree zero. -/
+/-- Coextension of scalars to `f₊ 𝒪_Y` followed by restriction of scalars, taken termwise on a
+complex `I` of `𝒪_X`-modules, is the internal Hom complex from `f₊ 𝒪_Y`, in degree zero, to `I`.
+See also [Stacks, Tag 0996 (2)]. -/
 def coeffCoextendRestrictComplexIso (I : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ) :
     (RingedSite.coeffRestrictComplex (DCAG.SheafOfModules.ringedSite X.sheaf)
         (pushforwardCommRingSheaf f) ⟨f.c⟩).obj
@@ -143,9 +153,8 @@ def coeffCoextendRestrictComplexIso (I : CochainComplex (SheafOfModules.{u} X.ri
     ((RingedSite.sheafHomComplexBifunctor (DCAG.SheafOfModules.ringedSite X.sheaf)).mapIso
       s.op).app I
 
-
-/-- **The complex-level comparison.** For a complex `I` of `𝒪_X`-modules, `ℰom_{𝒪_X}(f₊ 𝒪_Y, I)`
-taken termwise is the internal Hom complex out of `f₊ 𝒪_Y` placed in degree zero. -/
+/-- **The complex `ℰom(f₊ 𝒪_Y, I)`, taken termwise, is the internal Hom complex from `f₊ 𝒪_Y`, in
+degree zero, to `I`**, for a complex `I` of `𝒪_X`-modules. -/
 def homSheafCompRestrictScalarsComplexIso
     (I : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ) :
     letI := homSheaf_comp_restrictScalars_additive f
@@ -160,8 +169,8 @@ def homSheafCompRestrictScalarsComplexIso
   (RingedSite.homSheafCoeffComplexIso (DCAG.SheafOfModules.ringedSite X.sheaf)
       (pushforwardCommRingSheaf f) ⟨f.c⟩ I :) ≪≫ coeffCoextendRestrictComplexIso f I
 
-/-- On a K-injective complex `I`, `R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` is `ℰom_{𝒪_X}(f₊ 𝒪_Y, I)` taken
-termwise. -/
+/-- For a K-injective complex `I`, the object `R ℰom_{𝒪_X}(f₊ 𝒪_Y, I)` is represented by
+`ℰom(f₊ 𝒪_Y, I)`, taken termwise. -/
 def derivedInternalHomPushforwardObjIsoOfIsKInjective
     (I : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ) (hI : I.IsKInjective) :
     letI := homSheaf_comp_restrictScalars_additive f
@@ -181,9 +190,8 @@ def derivedInternalHomPushforwardObjIsoOfIsKInjective
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))).symm ≪≫
     (DerivedCategory.quotientCompQhIso _).app _
 
-/-- **`R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` is the derived internal Hom out of `f₊ 𝒪_Y[0]`.** For every
-`K ∈ D(𝒪_X)`, the derived extension of `ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` takes at `K` the value
-`R ℰom_{𝒪_X}(f₊ 𝒪_Y[0], K)` of the derived internal Hom bifunctor. -/
+/-- **The isomorphism `R ℰom_{𝒪_X}(f₊ 𝒪_Y, K) ≅ R 𝓗om_{𝒪_X}(f₊ 𝒪_Y, K)`** of the right derived
+functor of `ℰom(f₊ 𝒪_Y, -)` with the derived internal Hom of `D(𝒪_X)`. -/
 def derivedInternalHomPushforwardObjIso (K : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf)) :
     (derivedInternalHomPushforward f).obj K ≅
       ((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj

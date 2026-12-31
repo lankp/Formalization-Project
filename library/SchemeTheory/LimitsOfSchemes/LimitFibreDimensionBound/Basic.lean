@@ -2,72 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/LimitFibreDimensionBound/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.LimitsOfSchemes.LimitUniverse.AffineTransitionLimit
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
+public import Preliminaries.Topology.Dimension.Krull
 
 /-!
-# Fibre dimension in an inverse limit of schemes: the limit-theoretic skeleton
+# Fibre dimension and closed immersions
 
-Stacks Tag 05M5 says that for a cofiltered inverse system of morphisms `f i : X i ⟶ S i` with
-affine transitions downstairs, quasi-compact and quasi-separated bases, finite-type component
-morphisms and source transitions that are closed immersions into the base change, a bound `d` on
-the dimensions of the fibres of the limit morphism already holds at some finite stage.
-
-This file proves everything in that statement which is limit theory, and states the two
-remaining inputs as hypotheses. Nothing here needs the bases to be quasi-separated.
+The local dimension of the fibre of a morphism does not grow on a closed subscheme of the source.
 
 ## Main results
 
-* `topologicalKrullDimAt_le_of_isInducing`: the local Krull dimension of a subspace at a point is
-  at most that of the ambient space at its image. Purely topological, and the half of
-  `Topology.IsOpenEmbedding.topologicalKrullDimAt_eq` that survives without openness.
-* `fiberDimensionAt_le_of_isClosedImmersion`: for a closed immersion `h` over a base, the local
-  dimension of the fibre of `h ≫ q` at `z` is at most that of the fibre of `q` at `h z`.
-
-## Implementation notes
-
-**The two inputs, stated as hypotheses.**
-
-* `FibreDimensionBaseChangeLE` is the inequality half of Stacks Tag 02FY (1): the local
-  dimension of a fibre is unchanged by base change. Its ring-level input is Stacks Tag 00QI
-  (`Algebra.IsPushout.relativeDimensionAt_comap_eq`), and the chart dictionary transporting it
-  to schemes is `DCAG.Tag01V9NumericalCriterion.fiberDimensionAt_eq_relativeDimensionAt` and
-  `AlgebraicGeometry.fiberDimensionAt_eq_of_open_square`.
-* `AttainedAtSomeStage` is the mathematical heart of Tag 05M5: a point of the limit whose local
-  fibre dimension is at most `d` already has local fibre dimension at most `d` at some stage.
-  The source proves it by contradiction, forming the reduced closed subschemes where the bound
-  fails and applying Tag 01Z2 to that system.
-
-  **Its body includes that dimension hypothesis**; without it the predicate is false. `hdim` is
-  a hypothesis of the theorem below, which is what `topologicalKrullDimAt_limit_le` exists to
-  connect; the refutation of the predicate without the hypothesis is
-  `DCAG.AlgebraicGeometry.Refute05M5Heart.not_attained_of_forall_exists`.
-
-**Why the index category carries smallness hypotheses here and not in the source.** The
-descent step is `AlgebraicGeometry.exists_map_eq_top`, which Mathlib states only for
-`I : Type u` with `[Category.{u} I]`, the scheme universe. The free-universe form,
-`AlgebraicGeometry.exists_map_eq_top_of_initiallySmall`, buys the independence of the index
-universes at the price of `CategoryTheory.LocallySmall.{u} I` and
-`CategoryTheory.InitiallySmall.{u} I`, and those cannot be dropped by that route: see the
-implementation notes of `SchemeTheory.LimitsOfSchemes.LimitUniverse.AffineTransitionLimit`
-and the `Ordinal.{u}` witness in `StacksFrontier.AlgebraicGeometry.LimitConeSmallness.Basic`. Both
-hold by instance search whenever the index category is the opposite of a `u`-small preorder,
-which is the situation the source's "directed set" describes.
-
-## References
-
-* [Stacks Project, Tag 05M5](https://stacks.math.columbia.edu/tag/05M5)
-* [Stacks Project, Tag 02FY](https://stacks.math.columbia.edu/tag/02FY)
-* [Stacks Project, Tag 02FZ](https://stacks.math.columbia.edu/tag/02FZ)
-* [Stacks Project, Tag 01Z2](https://stacks.math.columbia.edu/tag/01Z2)
+* `AlgebraicGeometry.fiberDimensionAt_le_of_isClosedImmersion`: the statement above.
 -/
 
 @[expose] public section
@@ -81,11 +33,9 @@ namespace DCAG.AlgebraicGeometry.LimitFibreDimensionBound
 
 /-! ### Local Krull dimension along an inducing map -/
 
-/-- The local Krull dimension of a subspace at a point is at most the local Krull dimension of
-the ambient space at its image. Each open neighbourhood `V` of `e a` pulls back to an open
-neighbourhood of `a` whose dimension is at most that of `V`, because `e` restricts to an
-inducing map of the preimage into `V`. -/
-public theorem topologicalKrullDimAt_le_of_isInducing {A B : Type*} [TopologicalSpace A]
+/-- The local Krull dimension of a subspace at a point is at most that of the ambient space at its
+image. -/
+theorem topologicalKrullDimAt_le_of_isInducing {A B : Type*} [TopologicalSpace A]
     [TopologicalSpace B] {e : A → B} (he : Topology.IsInducing e) (a : A) :
     topologicalKrullDimAt A a ≤ topologicalKrullDimAt B (e a) := by
   refine le_iInf fun V ↦ ?_
@@ -98,10 +48,9 @@ section ClosedImmersion
 
 variable {P Q T : Scheme.{u}}
 
-/-- For a closed immersion `h : P ⟶ Q` and a morphism `q : Q ⟶ T`, the local dimension of the
-fibre of `h ≫ q` at a point `z` is at most the local dimension of the fibre of `q` at `h z`;
-here `p` is any morphism equal to `h ≫ q`. -/
-public theorem fiberDimensionAt_le_of_isClosedImmersion (h : P ⟶ Q) (q : Q ⟶ T)
+/-- For a closed immersion `h : P ⟶ Q` and `q : Q ⟶ T`, the local dimension of the fibre of `h ≫ q`
+at `z` is at most that of the fibre of `q` at `h z`. -/
+theorem fiberDimensionAt_le_of_isClosedImmersion (h : P ⟶ Q) (q : Q ⟶ T)
     [IsClosedImmersion h] (p : P ⟶ T) (hcomp : h ≫ q = p) (z : P) :
     topologicalKrullDimAt (p.fiber (p z)) (p.asFiber z) ≤
       topologicalKrullDimAt (q.fiber (q (h z))) (q.asFiber (h z)) := by
@@ -135,5 +84,3 @@ public theorem fiberDimensionAt_le_of_isClosedImmersion (h : P ⟶ Q) (q : Q ⟶
 end ClosedImmersion
 
 end DCAG.AlgebraicGeometry.LimitFibreDimensionBound
-
-end

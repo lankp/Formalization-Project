@@ -2,48 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/HomogeneousQuotient/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.DirectSum.GradedSubmodule
-public import Mathlib.RingTheory.GradedAlgebra.Basic
 public import Mathlib.RingTheory.GradedAlgebra.Homogeneous.Ideal
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.RingTheory.Ideal.Quotient.Defs
+public import Preliminaries.CommutativeAlgebra.DirectSum.GradedSubmodule
 
 /-!
 # The internal grading on a quotient by a homogeneous ideal
 
-Let `A` be a commutative `R`-algebra carrying an internal grading `𝒜 : ι → Submodule R A`, and
-let `I` be a homogeneous ideal of `A`. This file puts an internal grading on the quotient ring
-`A ⧸ I`, whose degree-`i` piece is the image of `𝒜 i`, and shows that it makes `A ⧸ I` a graded
-ring.
-
-The decomposition is the module-level one, `Submodule.quotientGrading.decomposition`, applied to
-the `R`-submodule underlying `I`; the multiplicative axioms `SetLike.GradedOne` and
-`SetLike.GradedMul` hold because `Ideal.Quotient.mk` is a ring homomorphism and `𝒜` is
-multiplicatively graded.
+Let `A` be a commutative `R`-algebra with an internal grading `𝒜 : ι → Submodule R A`, and let `I`
+be a homogeneous ideal of `A`. The images of the `𝒜 i` in `A ⧸ I` make the quotient a graded ring.
 
 ## Main definitions
 
-* `DCAG.RingTheory.HomogeneousQuotient.quotientGrading`: the family of `R`-submodules of
-  `A ⧸ I.toIdeal` whose degree-`i` member is the image of `𝒜 i`.
+* `DCAG.RingTheory.HomogeneousQuotient.quotientGrading`: the grading induced on `A ⧸ I` by a grading
+  `𝒜` of `A` and a homogeneous ideal `I`: the degree-`i` piece is the image of `𝒜 i` under the
+  quotient map
 
 ## Main results
 
-* `DCAG.RingTheory.HomogeneousQuotient.mem_quotientGrading_iff`: an element of the quotient is
-  of degree `i` exactly when it is the class of an element of `𝒜 i`.
-* `DCAG.RingTheory.HomogeneousQuotient.quotientGrading.decomposition`: the quotient is the
-  direct sum of its graded pieces.
-* `DCAG.RingTheory.HomogeneousQuotient.quotientGrading.gradedRing`: the resulting
-  `GradedRing` instance, which is simultaneously a `GradedAlgebra` instance since
-  `GradedAlgebra` abbreviates `GradedRing` for a family of submodules.
-
-## Implementation notes
-
-The grading is a family of `Submodule R _` rather than of `AddSubgroup _`, so that the
-module-level decomposition `Submodule.quotientGrading.decomposition` applies. The quotients
-`A ⧸ I.toIdeal` and `A ⧸ I.toIdeal.restrictScalars R` are the same type.
+* `DCAG.RingTheory.HomogeneousQuotient.mem_quotientGrading_iff`: an element of `A ⧸ I` has degree
+  `i` exactly when it is the class of an element of `𝒜 i`
+* `DCAG.RingTheory.HomogeneousQuotient.quotientGrading.decomposition`: the quotient of a graded ring
+  by a homogeneous ideal is the direct sum of the images of the graded pieces
+* `DCAG.RingTheory.HomogeneousQuotient.quotientGrading.gradedRing`: the quotient of a graded ring by
+  a homogeneous ideal is a graded ring
 
 ## References
 
@@ -77,9 +63,8 @@ def quotientGrading (i : ι) : Submodule R (A ⧸ I.toIdeal) :=
 
 /-- An element of `A ⧸ I` has degree `i` exactly when it is the class of an element of `𝒜 i`. -/
 theorem mem_quotientGrading_iff {i : ι} {x : A ⧸ I.toIdeal} :
-    x ∈ quotientGrading 𝒜 I i ↔ ∃ a ∈ 𝒜 i, Ideal.Quotient.mk I.toIdeal a = x := by
-  simp [quotientGrading, Submodule.quotientGrading]
-  rfl
+    x ∈ quotientGrading 𝒜 I i ↔ ∃ a ∈ 𝒜 i, Ideal.Quotient.mk I.toIdeal a = x :=
+  Iff.rfl
 
 /-- The class of a degree-`i` element of `A` has degree `i` in `A ⧸ I`. -/
 theorem quotientGrading_mk_mem {i : ι} {a : A} (ha : a ∈ 𝒜 i) :
@@ -93,24 +78,15 @@ noncomputable instance quotientGrading.decomposition :
   Submodule.quotientGrading.decomposition 𝒜 (I.toIdeal.restrictScalars R)
     (restrictScalars_isHomogeneous 𝒜 I)
 
-/-- The identity of `A ⧸ I` has degree zero, because it is the class of the identity of `A`. -/
-instance quotientGrading.gradedOne : SetLike.GradedOne (quotientGrading 𝒜 I) where
+/-- The quotient of a graded ring by a homogeneous ideal is a graded ring. -/
+noncomputable instance quotientGrading.gradedRing : GradedRing (quotientGrading 𝒜 I) where
   one_mem := by simpa using quotientGrading_mk_mem 𝒜 I (SetLike.one_mem_graded 𝒜)
-
-/-- Degrees add under multiplication in `A ⧸ I`, because `Ideal.Quotient.mk` is multiplicative
-and degrees add in `A`. -/
-instance quotientGrading.gradedMul : SetLike.GradedMul (quotientGrading 𝒜 I) where
   mul_mem := by
     intro i j x y hx hy
     obtain ⟨a, ha, rfl⟩ := (mem_quotientGrading_iff 𝒜 I).1 hx
     obtain ⟨b, hb, rfl⟩ := (mem_quotientGrading_iff 𝒜 I).1 hy
     rw [← map_mul]
     exact quotientGrading_mk_mem 𝒜 I (SetLike.mul_mem_graded ha hb)
-
-/-- The quotient of a graded ring by a homogeneous ideal is a graded ring. Since
-`GradedAlgebra` abbreviates `GradedRing` for a family of submodules, this is also the
-`GradedAlgebra (quotientGrading 𝒜 I)` instance. -/
-noncomputable instance quotientGrading.gradedRing : GradedRing (quotientGrading 𝒜 I) where
 
 end DCAG.RingTheory.HomogeneousQuotient
 

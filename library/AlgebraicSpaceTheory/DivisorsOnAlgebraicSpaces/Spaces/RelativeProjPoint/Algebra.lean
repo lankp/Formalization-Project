@@ -2,77 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjPoint/Algebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
-public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.ExteriorAlgebraPullback
-public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPullbackIsCommutative
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionBaseChangeConstruction
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Bridge
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProj
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SectionsOfPullback
+public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.FlatLocus
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionBaseChangeIso
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleGradedAlgebraPullbackComp
+public import Preliminaries.DifferentialGradedSheaves.SheafSymmetricAlgebra.Transport
+public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPullbackCompEssentiallySmall
+public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPullbackIsCommutative
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwists.DegreeSection
+public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Bridge
 
 /-!
 # The restriction of a graded algebra on an algebraic space to a scheme point
 
-In Situation 0849 let `X` be an algebraic space over a scheme `S` and let `𝒜` be a
-quasi-coherent graded `𝒪_X`-algebra.  The functor of quadruples of Stacks 084A is built from the
-restrictions `f^*𝒜` of `𝒜` to the scheme points `f : T ⟶ X`, read as quasi-coherent graded
-algebras on the scheme `T` in the sense of Situation 01NN.  This file constructs that restriction.
-
-It is the composite of two operations.  First `𝒜` is pulled back along `f`, viewed as a morphism
-from the represented algebraic space `T` to `X`, by the pullback of sheaves of graded algebras of
-Stacks 0FQX along the morphism of small étale ringed topoi of Stacks 03G8.  Then the result is
-read on the Zariski opens of `T`: a Zariski open is an étale chart of the represented space, and
-the reading is the direct image of sheaves of graded algebras along that inclusion of sites, so
-its sections over an open are literally the sections over the corresponding étale chart.
+For a graded algebra `𝒜` on an algebraic space `X` and a scheme point `f : T ⟶ X`, the graded
+algebra `f^*𝒜` on the scheme `T` is the pullback of `𝒜` to the small étale site of `T`, restricted
+to the Zariski opens.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.pointHom`: a scheme point as a morphism from the algebraic space
-  `AlgebraicGeometry.yonedaSpace` of the test object.
-* `AlgebraicGeometry.Space.etalePointAlgebra`: the pullback of a graded algebra on `X` to the
-  small étale site of a scheme point.
-* `AlgebraicGeometry.Space.zariskiReading`: a graded algebra on the small étale site of a
-  represented algebraic space, read on the Zariski opens of the representing scheme.
-* `AlgebraicGeometry.Space.RelativeProjSituation.pointAlgebra`: **the restriction `f^*𝒜`** of the
-  graded algebra of Situation 0849 to a scheme point, as graded algebra data of Situation 01NN.
-
-## Main results
-
-* `AlgebraicGeometry.Space.etalePointAlgebra_mul_comm` and
-  `AlgebraicGeometry.Space.etalePointAlgebra_eq_zero`: commutativity and the vanishing of a
-  homogeneous piece survive the pullback.
-* `AlgebraicGeometry.Space.isQuasicoherent_zariskiReading_piece`: the Zariski reading of a
-  quasi-coherent module is quasi-coherent.
-* `AlgebraicGeometry.Space.RelativeProjSituation.pointAlgebra_def` and
-  `AlgebraicGeometry.Space.RelativeProjSituation.pointAlgebra_piece`: the restriction `f^*𝒜` is
-  the Zariski reading of the pullback of `𝒜`, and so are its homogeneous pieces.
-
-## Implementation notes
-
-The Zariski reading is taken as the direct image along
-`AlgebraicGeometry.Space.selfOpensFunctor` rather than as the sheafified chart restriction
-`AlgebraicGeometry.Space.restrictToChartScheme`: the two are isomorphic, by
-`AlgebraicGeometry.Space.restrictToChartSchemeIdEtaleChartIso` and
-`AlgebraicGeometry.Space.selfOpensPushforwardIso`, and the isomorphism is how quasi-coherence is
-transported, but the direct image has the sections of the original sheaf as its sections, with
-the multiplication evaluated there, so no sheafification intervenes in the graded structure.
-
-The construction is stated for a situation whose homogeneous pieces live in the universe of the
-schemes, which is the universe in which the pullback of sheaves of graded algebras of
-Stacks 0FQX is available.
+* `AlgebraicGeometry.Space.zariskiReading`: the restriction of a graded algebra to the Zariski
+  opens.
+* `AlgebraicGeometry.Space.etalePointAlgebra`: the pullback of a graded algebra to the small étale
+  site of a scheme point.
+* `AlgebraicGeometry.Space.RelativeProjSituation.pointAlgebra`: the graded algebra `f^*𝒜` on the
+  scheme `T`.
 
 ## References
 
 * [Stacks Project, Tag 0849](https://stacks.math.columbia.edu/tag/0849)
 * [Stacks Project, Tag 084A](https://stacks.math.columbia.edu/tag/084A)
-* [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 0FQX](https://stacks.math.columbia.edu/tag/0FQX)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03GA](https://stacks.math.columbia.edu/tag/03GA)
 -/
 
 @[expose] public noncomputable section
@@ -89,8 +55,8 @@ section
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- The Zariski reading of a sheaf of graded algebras on the small étale site of a represented
-algebraic space. -/
+/-- The restriction of a graded algebra on the small étale site of the scheme `T` to its Zariski
+opens. -/
 abbrev zariskiReading (T : BigFppfOver B S hS)
     (E : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS (yonedaSpace B S hS T))) :
     SheafOfModules.GradedAlgebra.{u, u} (chartScheme (idEtaleChart B S hS T)).ringCatSheaf :=
@@ -111,7 +77,7 @@ abbrev etalePointAlgebra (A : SheafOfModules.GradedAlgebra.{u, u} (structureRing
     (Y := smallEtaleRingedTopos B S hS X)
     (smallEtaleRingedToposHom B S hS (pointHom f))).obj A
 
-/-- Commutativity passes to the pullback to a scheme point. -/
+/-- The pullback of a commutative graded algebra to a scheme point is commutative. -/
 theorem etalePointAlgebra_mul_comm
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     (hA : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (A.piece i).val.obj U)
@@ -126,7 +92,7 @@ theorem etalePointAlgebra_mul_comm
     (X := smallEtaleRingedTopos B S hS (yonedaSpace B S hS T)) (Y := smallEtaleRingedTopos B S hS X)
     (smallEtaleRingedToposModulesHom B S hS (pointHom f)) A (hB := ⟨hA⟩)).mul_comm i j U a b
 
-/-- A piece of `A` all of whose sections vanish has a pullback all of whose sections vanish. -/
+/-- If a piece of `A` is zero, then so is this piece of its pullback. -/
 theorem etalePointAlgebra_eq_zero
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)) (n : ℤ)
     (hn : Limits.IsZero (A.piece n))
@@ -136,8 +102,8 @@ theorem etalePointAlgebra_eq_zero
   have := (modulePullbackAdjunction B S hS (pointHom f)).isLeftAdjoint
   SheafOfModules.eq_zero_of_isZero ((modulePullback B S hS (pointHom f)).map_isZero hn) U x
 
-/-- The Zariski reading of a quasi-coherent module on a represented algebraic space is
-quasi-coherent. -/
+/-- The restriction of a quasi-coherent module on the small étale site of `T` to the Zariski opens
+is quasi-coherent. -/
 theorem isQuasicoherent_zariskiReading_piece (T : BigFppfOver B S hS)
     (N : Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T))
     (hN : N.IsQuasicoherentOnSite) :
@@ -155,35 +121,29 @@ namespace RelativeProjSituation
 
 variable (s : RelativeProjSituation.{u, u})
 
-/-- **The restriction `f^*𝒜` of the graded algebra of Situation 0849 to a scheme point** `f` of
-the algebraic space, as graded algebra data of Situation 01NN on the scheme of the test object:
-the pullback of `𝒜` to the small étale site of the represented algebraic space, read on the
-Zariski opens of the scheme. -/
+/-- The restriction `f^*𝒜` of the graded algebra to a scheme point `f : T ⟶ X`, on the scheme `T`.
+-/
 def pointAlgebra (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1) :
     DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra
       ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T) :=
   DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.toSheafGradedAlgebra
     (zariskiReading T (etalePointAlgebra s.algebra T f))
-    (fun i j _ a b => etalePointAlgebra_mul_comm s.algebra s.mul_comm T f i j _ a b)
-    (fun n hn _ x => etalePointAlgebra_eq_zero s.algebra n (s.negative_isZero n hn) T f _ x)
-    (fun n => isQuasicoherent_zariskiReading_piece T _
+    (fun i j _ a b ↦ etalePointAlgebra_mul_comm s.algebra s.mul_comm T f i j _ a b)
+    (fun n hn _ x ↦ etalePointAlgebra_eq_zero s.algebra n (s.negative_isZero n hn) T f _ x)
+    (fun n ↦ isQuasicoherent_zariskiReading_piece T _
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite s.site s.base s.containsBase
         (pointHom f) _ (s.isQuasicoherent n)))
 
-/-- The restriction `f^*𝒜` is the Zariski reading of the pullback of `𝒜` to the small étale site
-of the point, with commutativity, the vanishing in negative degrees and quasi-coherence of
-`DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.toSheafGradedAlgebra` supplied by
-`AlgebraicGeometry.Space.etalePointAlgebra_mul_comm`,
-`AlgebraicGeometry.Space.etalePointAlgebra_eq_zero` and
-`AlgebraicGeometry.Space.isQuasicoherent_zariskiReading_piece`. -/
+/-- The graded algebra `f^*𝒜` is the pullback of `𝒜` to the small étale site of `T`, restricted to
+the Zariski opens. -/
 theorem pointAlgebra_def (T : BigFppfOver s.site s.base s.containsBase)
     (f : yoneda.obj T ⟶ s.space.1) :
     s.pointAlgebra T f =
       DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.toSheafGradedAlgebra
         (zariskiReading T (etalePointAlgebra s.algebra T f))
-        (fun i j _ a b => etalePointAlgebra_mul_comm s.algebra s.mul_comm T f i j _ a b)
-        (fun n hn _ x => etalePointAlgebra_eq_zero s.algebra n (s.negative_isZero n hn) T f _ x)
-        (fun n => isQuasicoherent_zariskiReading_piece T _
+        (fun i j _ a b ↦ etalePointAlgebra_mul_comm s.algebra s.mul_comm T f i j _ a b)
+        (fun n hn _ x ↦ etalePointAlgebra_eq_zero s.algebra n (s.negative_isZero n hn) T f _ x)
+        (fun n ↦ isQuasicoherent_zariskiReading_piece T _
           (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite s.site s.base
             s.containsBase (pointHom f) _ (s.isQuasicoherent n))) :=
   rfl

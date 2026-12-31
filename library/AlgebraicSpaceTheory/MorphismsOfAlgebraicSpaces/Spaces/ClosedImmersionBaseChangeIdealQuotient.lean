@@ -2,34 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionBaseChangeIdealQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.MeromorphicFunctions
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RegularSections
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionIdealQuotient
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedSubspaceIdeals
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionProper
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedSubspaceIdeals
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GrothendieckExistence.HomBijection.AdicSectionsAffineDescent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismToAffineScheme
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingHomIdealSheaf
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GrothendieckExistence.HomBijection.AdicSectionsAffineDescent
+public import SchemeTheory.Divisors.AssociatedPoints.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import SchemeTheory.Divisors.AssociatedPoints.Reduced
+public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
 public import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
+public import SchemeTheory.Varieties.Geometrically.Reduced
 
 /-!
-# The base change of a closed subscheme of an affine scheme cuts out the extended ideal
+# The ideal of the base change of a closed subscheme
 
-Let `X` be an algebraic space over `S` with a morphism `π : X ⟶ T` to an affine object of the
-big fppf site, let `ι : T' ⟶ T` be a closed immersion of affine schemes with ideal
-`J = ker(Γ(T) ⟶ Γ(T'))`, and let `i : Z ⟶ X` be the base change of `ι` along `π`.  This file
-proves that `i` is a closed immersion whose ideal is `J 𝒪_X`: over an affine étale chart `U` of
-`X` the kernel of `Γ(U) ⟶ Γ(Z ×_X U)` is `J Γ(U)`, the base change `Z ×_X U ⟶ U` being the base
-change of `ι` along `U ⟶ T`.  Consequently, for every `𝒪_X`-module `M`, the unit
-`M ⟶ i_* i^* M` of Stacks 03LU identifies `M / J M` with `i_* i^* M` — Stacks 04CJ for this
-closed immersion, with its ideal computed.
+Let $T' \to T$ be a morphism of affine schemes that is surjective on global functions, let $X \to T$
+be an algebraic space over `T`, and let $Z = X \times_T T'$.  On the affine étale charts of `X`, the
+ideal of `Z` is the extension of the ideal of $T'$.
+
+## Main definitions
+
+* `AlgebraicGeometry.Space.siteMapKer`: the kernel of the map on global functions.
+* `AlgebraicGeometry.Space.chartToTarget`: the morphism from an étale chart of `X` to `T`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.ker_structureSharp_obj_of_isAffine_of_isPullback`: on an affine chart
-  the ideal of `i` is the extension of `J`.
+* `AlgebraicGeometry.Space.isClosedImmersion_of_isPullback_schemeSpaceMap`: the base change of a
+  closed immersion of schemes is a closed immersion.
+* `AlgebraicGeometry.Space.ker_structureSharp_obj_of_isAffine_of_isPullback`: the ideal of `Z` on an
+  affine étale chart.
 
 ## References
 
@@ -40,9 +56,6 @@ closed immersion, with its ideal computed.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -53,27 +66,28 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (π : X ⟶ schemeSpace T) (ι : T' ⟶ T) (i : Z ⟶ X) (p : Z ⟶ schemeSpace T')
   (hpb : IsPullback i p π (schemeSpaceMap ι))
 
-/-- The ideal `J = ker(Γ(T) ⟶ Γ(T'))` of a morphism of the site, on global functions. -/
+/-- The kernel of the map on global functions $\Gamma(T) \to \Gamma(T')$ of a morphism of the site.
+-/
 abbrev siteMapKer : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) :=
   RingHom.ker ((BigFppfOver.toScheme B S hS).map ι).appTop.hom
 
-/-- The morphism of the site from the object of an étale chart to `T` along which the chart maps
-to `T`. -/
+/-- The morphism from the scheme of an étale chart of `X` to `T`. -/
 abbrev chartToTarget (V : SmallEtale B S hS X.1) : V.1.left ⟶ T :=
   yoneda.preimage (V.1.hom ≫ π.hom)
 
 include hpb in
-/-- **A base change of a closed immersion of schemes is a closed immersion.** -/
+/-- The base change of a closed immersion of schemes along a morphism from an algebraic space is a
+closed immersion. -/
 theorem isClosedImmersion_of_isPullback_schemeSpaceMap
     (hι : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map ι)) :
     IsClosedImmersion B S hS i.hom :=
   have := isClosedImmersion_isStableUnderBaseChange B S hS
   MorphismProperty.of_isPullback ((AlgebraicSpaces.isPullback_hom B S hS hpb).flip)
-    ((presheaf_yoneda_map_iff B S hS inferInstance _).2 hι)
+    ((AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ _).2 hι)
 
 include hpb in
-/-- The square exhibiting the base change of `Z` to an étale chart of `X` as the base change of
-`ι` along the chart. -/
+/-- The base change of `Z` to an étale chart of `X` is the base change of `ι` along the morphism
+from the chart to `T`. -/
 theorem isPullback_chart_of_isPullback (hf : yoneda.relativelyRepresentable i.hom)
     (V : SmallEtale B S hS X.1) :
     IsPullback (yoneda.preimage (hf.fst V.1.hom ≫ p.hom)) (hf.snd V.1.hom)
@@ -84,7 +98,7 @@ theorem isPullback_chart_of_isPullback (hf : yoneda.relativelyRepresentable i.ho
     exact (hf.isPullback V.1.hom).paste_horiz ((AlgebraicSpaces.isPullback_hom B S hS hpb).flip)
   exact IsPullback.of_map_of_faithful yoneda h2
 
-/-- The base change `i` of a morphism of the site is relatively representable. -/
+/-- The base change of a morphism of schemes is representable. -/
 private theorem relativelyRepresentable_of_isPullback
     (hpb : IsPullback i p π (schemeSpaceMap ι)) : yoneda.relativelyRepresentable i.hom :=
   MorphismProperty.of_isPullback ((AlgebraicSpaces.isPullback_hom B S hS hpb).flip)
@@ -94,9 +108,8 @@ variable [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj T')]
 
 include hpb in
-/-- **The ideal of the base change on an affine chart.** On an affine étale chart `V` of `X` the
-kernel of the structure map of `i` is the extension of `J = ker(Γ(T) ⟶ Γ(T'))` along
-`Γ(T) ⟶ Γ(V)`. -/
+/-- On an affine étale chart `V` of `X`, the kernel of the structure map of `i` is the extension of
+the kernel of $\Gamma(T) \to \Gamma(T')$ along $\Gamma(T) \to \Gamma(V)$. -/
 theorem ker_structureSharp_obj_of_isAffine_of_isPullback
     (hsurj : Function.Surjective ((BigFppfOver.toScheme B S hS).map ι).appTop.hom)
     (V : SmallEtale B S hS X.1)

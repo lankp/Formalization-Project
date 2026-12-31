@@ -2,50 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ProjectiveBundle/SchemePoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Sheaves.ClosedImmersion.StalkRingMapSurjective
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.MeromorphicQuasicoherent
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ProjectiveBundle.Basic
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ZariskiReadingInvertibleQuotients
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ProjectiveBundle.InvertibleQuotientBaseChange
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjPoint.ShrinkComparison
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjPointSection
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjQuadruplesBaseChangeProj
+public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.TransitionTransport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ProjectiveBundle.SymmetricAlgebraPointPullback
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RelativeProjPoint.PointComparisonModule
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RelativeProjPoint.ZariskiReadingSymmetricAlgebra
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBaseChangeTwist.BaseChangeCongr
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.RelativeProjCongrFunctorial
 public import SchemeTheory.ConstructionsOfSchemes.RelativeSpec.FunctorOfPoints
-public import SchemeTheory.ConstructionsOfSchemes.SymAlgebraQcohPieces.Basic
 public import SchemeTheory.Divisors.ProjectiveBundle.SectionsEquivBaseChangeIso
 
 /-!
-# The points of the projective bundle of an algebraic space over a scheme point
+# The points of the projective bundle over a scheme point
 
-Let `X` be an algebraic space over a scheme `S`, `ℰ` a quasi-coherent `𝒪_X`-module and
-`π : 𝐏(ℰ) ⟶ X` its projective bundle.  For a scheme point `g : T ⟶ X`, the points of `𝐏(ℰ)` over
-`g` are in bijection with the isomorphism classes of invertible quotients of `g^*ℰ`, naturally in
-`T`.  This is the universal property of the projective bundle (Stacks 01O4) at scheme points.
-
-The bijection is the composite of: the identification of the points over `g` with the sections
-of `Proj_T(g^*Sym ℰ) ⟶ T` (Stacks 084B); the isomorphism of that relative Proj with the projective
-bundle of the Zariski reading of `g^*ℰ`, through `g^*Sym(ℰ) ≅ Sym(g^*ℰ)`; the bijection of
-Stacks 0B3V on the scheme `T`; and the dictionary between invertible quotients of a
-quasi-coherent module on the scheme of `T` and on the small étale site of `T`.
+Let `ℰ` be a quasi-coherent module on an algebraic space `X`.  The points of the projective bundle
+`𝐏(ℰ)` over a scheme point `g : T ⟶ X` are the invertible quotients of `g^*ℰ` up to isomorphism,
+naturally in `T`: they are the sections of the projective bundle of `g^*ℰ` on `T`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.pointProjIso`: `Proj_T(g^*Sym ℰ) ≅ 𝐏((g^*ℰ)_Zar)` over `T`.
+* `AlgebraicGeometry.Space.pointProjIso`: the fibre of `𝐏(ℰ)` over `g` is a projective bundle on
+  `T`.
 * `AlgebraicGeometry.Space.pointsEquivInvertibleQuotientClass`: the bijection.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.pointsEquivInvertibleQuotientClass_natural`: its naturality in `T`.
+* `AlgebraicGeometry.Space.pointsEquivInvertibleQuotientClass_natural`: the bijection is natural.
 
 ## References
 
 * [Stacks Project, Tag 01O4](https://stacks.math.columbia.edu/tag/01O4)
-* [Stacks Project, Tag 01OB](https://stacks.math.columbia.edu/tag/01OB)
-* [Stacks Project, Tag 084B](https://stacks.math.columbia.edu/tag/084B)
 * [Stacks Project, Tag 0B3V](https://stacks.math.columbia.edu/tag/0B3V)
 * [Stacks Project, Tag 0B4I](https://stacks.math.columbia.edu/tag/0B4I)
 -/
@@ -65,39 +59,40 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : Algebra
   (E : SheafOfModules.{u} (structureRingSheaf B S hS X)) (hE : E.IsQuasicoherentOnSite)
   (hb : SymmetricAlgebraBounded X E)
 
-/-- The Zariski reading `(g^*ℰ)_Zar` of the pullback of `ℰ` to a scheme point `g`. -/
+/-- The restriction of `g^*ℰ` to the Zariski site of `T`, for a scheme point `g : T ⟶ X`. -/
 abbrev pointZariskiModule (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     ((BigFppfOver.toScheme B S hS).obj T).Modules :=
   (zariskiReadingFunctor T).obj ((modulePullback B S hS (pointHom g)).obj E)
 
 include hE in
-/-- The pullback `g^*ℰ` of a quasi-coherent module to a scheme point is quasi-coherent. -/
+/-- The pullback of `ℰ` to a scheme point is quasi-coherent. -/
 theorem isQuasicoherentOnSite_pointPullback (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     ((modulePullback B S hS (pointHom g)).obj E).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS (pointHom g) _ hE
 
 include hE in
-/-- The Zariski reading `(g^*ℰ)_Zar` is a quasi-coherent module on the scheme of the point. -/
+/-- The restriction of `g^*ℰ` to the Zariski site is quasi-coherent. -/
 theorem isQuasicoherent_pointZariskiModule (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     (pointZariskiModule X E T g).IsQuasicoherent :=
   isQuasicoherent_zariskiReading_piece T _ (isQuasicoherentOnSite_pointPullback X E hE T g)
 
-/-- `Sym((g^*ℰ)_Zar)`, as graded algebra data on the scheme of a point. -/
+/-- The symmetric algebra of the restriction of `g^*ℰ` to the Zariski site. -/
 abbrev pointSymmetricAlgebra (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     SheafGradedAlgebra ((BigFppfOver.toScheme B S hS).obj T) :=
   haveI := isQuasicoherent_pointZariskiModule X E hE T g
   DCAG.SymGraded.schemeSheafGradedAlgebra (pointZariskiModule X E T g)
     (DCAG.SymGraded.isQuasicoherentPieces_of_isQuasicoherent _)
 
-/-- The relative Proj situation of `Sym(ℱ)` read as a `SheafGradedAlgebra` is the projective
-bundle situation of `ℱ`. -/
+/-- The relative Proj situation of the symmetric algebra of `ℱ` is the projective bundle situation
+of `ℱ`. -/
 theorem situation_schemeSheafGradedAlgebra {Y : Scheme.{u}} (F : Y.Modules) [F.IsQuasicoherent] :
     DCAG.AlgebraicGeometry.RelativeProjBaseChangeTwist.situation
       (DCAG.SymGraded.schemeSheafGradedAlgebra F
         (DCAG.SymGraded.isQuasicoherentPieces_of_isQuasicoherent F)) =
       DCAG.RelativeProj.symmetricSituationOfQuasicoherent Y F := rfl
 
-/-- `Sym(ℱ)` read as the graded algebra of its `SheafGradedAlgebra` is `Sym(ℱ)`. -/
+/-- The graded algebra that underlies the symmetric algebra of `ℱ` is the symmetric algebra of `ℱ`.
+-/
 def situationAlgebraSymmetricHom {Y : Scheme.{u}} (F : Y.Modules) [F.IsQuasicoherent] :
     SheafOfModules.GradedAlgebra.UnitalHom
       (situationAlgebra (DCAG.SymGraded.schemeSheafGradedAlgebra F
@@ -107,19 +102,19 @@ def situationAlgebraSymmetricHom {Y : Scheme.{u}} (F : Y.Modules) [F.IsQuasicohe
   map_mul _ _ _ _ _ := rfl
   map_one _ := rfl
 
-/-- The identification `situationAlgebraSymmetricHom` is an isomorphism in every degree. -/
+/-- The components of `situationAlgebraSymmetricHom` are isomorphisms. -/
 instance isIso_situationAlgebraSymmetricHom_app {Y : Scheme.{u}} (F : Y.Modules)
     [F.IsQuasicoherent] (n : ℤ) : IsIso ((situationAlgebraSymmetricHom F).app n) :=
   inferInstanceAs (IsIso (𝟙 _))
 
-/-- An isomorphism of sheaves of graded algebras is an isomorphism in every degree. -/
+/-- The components of an isomorphism of sheaves of graded algebras are isomorphisms. -/
 instance _root_.SheafOfModules.GradedAlgebra.isIso_hom_app_of_iso {C : Type*} [Category C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat} {A₁ A₂ : SheafOfModules.GradedAlgebra R}
     (e : A₁ ≅ A₂) (n : ℤ) : IsIso (e.hom.app n) :=
-  ⟨e.inv.app n, congrArg (fun f => SheafOfModules.GradedAlgebra.Hom.app f n) e.hom_inv_id,
-    congrArg (fun f => SheafOfModules.GradedAlgebra.Hom.app f n) e.inv_hom_id⟩
+  ⟨e.inv.app n, congrArg (fun f ↦ SheafOfModules.GradedAlgebra.Hom.app f n) e.hom_inv_id,
+    congrArg (fun f ↦ SheafOfModules.GradedAlgebra.Hom.app f n) e.inv_hom_id⟩
 
-/-- A composite of unital homomorphisms is invertible in a degree where both factors are. -/
+/-- The components of a composite are isomorphisms where those of both factors are. -/
 theorem _root_.SheafOfModules.GradedAlgebra.UnitalHom.isIso_comp_app_of_isIso {C : Type*}
     [Category C] {J : GrothendieckTopology C} {R : Sheaf J RingCat}
     {A₁ A₂ A₃ : SheafOfModules.GradedAlgebra R} (f : SheafOfModules.GradedAlgebra.UnitalHom A₁ A₂)
@@ -141,14 +136,14 @@ def _root_.SheafOfModules.GradedAlgebra.UnitalHom.ofIso {C : Type*} [Category C]
     (e : A₁ ≅ A₂) (n : ℤ) : (SheafOfModules.GradedAlgebra.UnitalHom.ofIso e).app n = e.hom.app n :=
   rfl
 
-/-- The unital homomorphism of an isomorphism is an isomorphism in every degree. -/
+/-- The components of `ofIso e` are isomorphisms. -/
 instance _root_.SheafOfModules.GradedAlgebra.UnitalHom.isIso_ofIso_app {C : Type*} [Category C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat} {A₁ A₂ : SheafOfModules.GradedAlgebra R}
     (e : A₁ ≅ A₂) (n : ℤ) : IsIso ((SheafOfModules.GradedAlgebra.UnitalHom.ofIso e).app n) :=
   SheafOfModules.GradedAlgebra.isIso_hom_app_of_iso e n
 
-/-- The restricted algebra of Situation 0849 at a point, read as the graded algebra of its
-`SheafGradedAlgebra`, is the Zariski reading of the pullback. -/
+/-- The graded algebra `g^*Sym(ℰ)` on the Zariski site of `T` is the Zariski reading of the
+pullback. -/
 def pointAlgebraSituationHom (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     SheafOfModules.GradedAlgebra.UnitalHom (R := ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf)
       (zariskiReading T (etalePointAlgebra (symmetricAlgebra B S hS X E) T g))
@@ -157,12 +152,12 @@ def pointAlgebraSituationHom (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1)
     (eqToIso (RelativeProjSituation.situationAlgebra_pointAlgebra
       (t := projectiveBundleSituation X E hE hb) T g).symm)
 
-/-- `pointAlgebraSituationHom` is an isomorphism in every degree. -/
+/-- The components of `pointAlgebraSituationHom` are isomorphisms. -/
 theorem isIso_pointAlgebraSituationHom_app (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1)
     (n : ℤ) : IsIso ((pointAlgebraSituationHom X E hE hb T g).app n) :=
   SheafOfModules.GradedAlgebra.UnitalHom.isIso_ofIso_app _ n
 
-/-- The Zariski reading of the comparison `Sym(g^*ℰ) ⟶ g^*Sym(ℰ)`, as a homomorphism. -/
+/-- The Zariski reading of the comparison `Sym(g^*ℰ) ⟶ g^*Sym(ℰ)`. -/
 def pointPullbackSymmetricZariskiHomBase (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     SheafOfModules.GradedAlgebra.Hom (R := ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf)
       (zariskiReading T (symmetricAlgebra B S hS (yonedaSpace B S hS T)
@@ -171,7 +166,7 @@ def pointPullbackSymmetricZariskiHomBase (T : BigFppfOver B S hS) (g : yoneda.ob
   haveI := isContinuous_selfOpensFunctor B S hS T
   (symmetricAlgebraPointPullbackHom E T g).toHom.pushforward (selfOpensStructureMap B S hS T)
 
-/-- The Zariski reading of `Sym(g^*ℰ) ⟶ g^*Sym(ℰ)` is an isomorphism in every degree. -/
+/-- The components of `pointPullbackSymmetricZariskiHomBase` are isomorphisms. -/
 theorem isIso_pointPullbackSymmetricZariskiHomBase_app (T : BigFppfOver B S hS)
     (g : yoneda.obj T ⟶ X.1) (n : ℤ) :
     IsIso ((pointPullbackSymmetricZariskiHomBase X E T g).app n) :=
@@ -188,13 +183,13 @@ def pointPullbackSymmetricZariskiHom (T : BigFppfOver B S hS) (g : yoneda.obj T 
     (pointPullbackSymmetricZariskiHomBase X E T g)
     (isIso_pointPullbackSymmetricZariskiHomBase_app X E T g 0)
 
-/-- `pointPullbackSymmetricZariskiHom` is an isomorphism in every degree. -/
+/-- The components of `pointPullbackSymmetricZariskiHom` are isomorphisms. -/
 theorem isIso_pointPullbackSymmetricZariskiHom_app (T : BigFppfOver B S hS)
     (g : yoneda.obj T ⟶ X.1) (n : ℤ) : IsIso ((pointPullbackSymmetricZariskiHom X E T g).app n) :=
   isIso_pointPullbackSymmetricZariskiHomBase_app X E T g n
 
-/-- **The comparison `Sym((g^*ℰ)_Zar) ⟶ (g^*Sym ℰ)_Zar`** of graded algebras on the scheme of a
-point: the Zariski reading commutes with `Sym` on quasi-coherent modules, and so does `g^*`. -/
+/-- The comparison of the symmetric algebra of the Zariski reading of `g^*ℰ` with the Zariski
+reading of `g^*Sym(ℰ)`. -/
 def symmetricAlgebraPointComparison (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     SheafOfModules.GradedAlgebra.UnitalHom (situationAlgebra (pointSymmetricAlgebra X E hE T g))
       (situationAlgebra ((projectiveBundleSituation X E hE hb).pointAlgebra T g)) :=
@@ -203,7 +198,7 @@ def symmetricAlgebraPointComparison (T : BigFppfOver B S hS) (g : yoneda.obj T �
     ((zariskiReadingSymmetricAlgebraHom T ((modulePullback B S hS (pointHom g)).obj E)).comp
       ((pointPullbackSymmetricZariskiHom X E T g).comp (pointAlgebraSituationHom X E hE hb T g)))
 
-/-- The comparison `Sym((g^*ℰ)_Zar) ⟶ (g^*Sym ℰ)_Zar` is an isomorphism in every degree. -/
+/-- The components of `symmetricAlgebraPointComparison` are isomorphisms. -/
 theorem isIso_symmetricAlgebraPointComparison_app (T : BigFppfOver B S hS)
     (g : yoneda.obj T ⟶ X.1) (n : ℤ) :
     IsIso ((symmetricAlgebraPointComparison X E hE hb T g).app n) := by
@@ -220,8 +215,7 @@ theorem isIso_symmetricAlgebraPointComparison_app (T : BigFppfOver B S hS)
         (isIso_pointPullbackSymmetricZariskiHom_app X E T g n)
         (isIso_pointAlgebraSituationHom_app X E hE hb T g n)))
 
-/-- The comparison of the restriction of the re-presented algebra with that of the algebra, as a
-unital homomorphism. -/
+/-- The comparison at a scheme point of the small graded algebra with `Sym(ℰ)`. -/
 def shrinkPointAlgebraUnitalHom (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     SheafOfModules.GradedAlgebra.UnitalHom
       (situationAlgebra ((projectiveBundleSituation X E hE hb).shrink.pointAlgebra T g))
@@ -229,13 +223,13 @@ def shrinkPointAlgebraUnitalHom (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X
   SheafOfModules.GradedAlgebra.UnitalHom.ofIso
     ((projectiveBundleSituation X E hE hb).shrinkPointAlgebraIso T g)
 
-/-- `shrinkPointAlgebraUnitalHom` is an isomorphism in every degree. -/
+/-- The components of `shrinkPointAlgebraUnitalHom` are isomorphisms. -/
 instance isIso_shrinkPointAlgebraUnitalHom_app (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1)
     (n : ℤ) : IsIso ((shrinkPointAlgebraUnitalHom X E hE hb T g).app n) :=
   SheafOfModules.GradedAlgebra.UnitalHom.isIso_ofIso_app _ n
 
-/-- The identification of the restricted algebra of Stacks 084B at a scheme point with
-`Sym((g^*ℰ)_Zar)`. -/
+/-- The isomorphism of the graded algebra of `𝐏(ℰ)` at a scheme point `g` with the symmetric algebra
+of the Zariski reading of `g^*ℰ`. -/
 def pointAlgebraSymmetricHom (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     SheafOfModules.GradedAlgebra.UnitalHom
       (situationAlgebra ((projectiveBundleSituation X E hE hb).relativeProjPoints.algebra T g))
@@ -244,7 +238,7 @@ def pointAlgebraSymmetricHom (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1)
     (unitalHomInverse (symmetricAlgebraPointComparison X E hE hb T g)
       (isIso_symmetricAlgebraPointComparison_app X E hE hb T g))
 
-/-- `pointAlgebraSymmetricHom` is an isomorphism in every degree. -/
+/-- The components of `pointAlgebraSymmetricHom` are isomorphisms. -/
 instance isIso_pointAlgebraSymmetricHom_app (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1)
     (n : ℤ) : IsIso ((pointAlgebraSymmetricHom X E hE hb T g).app n) :=
   SheafOfModules.GradedAlgebra.UnitalHom.isIso_comp_app_of_isIso _ _ n
@@ -252,8 +246,8 @@ instance isIso_pointAlgebraSymmetricHom_app (T : BigFppfOver B S hS) (g : yoneda
     (isIso_unitalHomInverse_app (symmetricAlgebraPointComparison X E hE hb T g)
       (isIso_symmetricAlgebraPointComparison_app X E hE hb T g) n)
 
-/-- **Tag 0B3V for the relative Proj of `Sym(ℱ)` read as a `SheafGradedAlgebra`**: its sections
-are the isomorphism classes of invertible quotients of `ℱ`. -/
+/-- The sections of the projective bundle of `ℱ` on a scheme are the invertible quotients of `ℱ`, up
+to isomorphism (Stacks 0B3V). -/
 def symmetricSectionsEquivInvertibleQuotientClass {Y : Scheme.{u}} (F : Y.Modules)
     [F.IsQuasicoherent] :
     {σ : Y ⟶ DCAG.RelativeProj.Situation.relativeProj
@@ -267,9 +261,8 @@ def symmetricSectionsEquivInvertibleQuotientClass {Y : Scheme.{u}} (F : Y.Module
       DCAG.Divisors.InvertibleQuotientClass Y F :=
   DCAG.RelativeProj.projectiveBundleSectionsEquiv
 
-/-- **The fibre of `𝐏(ℰ)` over a scheme point `g` is the projective bundle of `(g^*ℰ)_Zar`**:
-`Proj_T(g^*Sym ℰ) ≅ 𝐏((g^*ℰ)_Zar)`, the target being the relative Proj of the projective bundle
-situation of `(g^*ℰ)_Zar` (`situation_schemeSheafGradedAlgebra`). -/
+/-- The fibre of `𝐏(ℰ)` over a scheme point `g` is the projective bundle of the Zariski reading of
+`g^*ℰ`. -/
 def pointProjIso (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     (relativeProj ((projectiveBundleSituation X E hE hb).relativeProjPoints.algebra T g)).scheme ≅
       DCAG.RelativeProj.Situation.relativeProj
@@ -280,7 +273,7 @@ def pointProjIso (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     DCAG.AlgebraicGeometry.RelativeProjBaseChangeTwist.presentationIso
       (pointSymmetricAlgebra X E hE T g)
 
-/-- The identification lies over the scheme of the point. -/
+/-- The isomorphism `pointProjIso` lies over `T`. -/
 theorem pointProjIso_hom_toBase (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     (pointProjIso X E hE hb T g).hom ≫ DCAG.RelativeProj.Situation.relativeProjToBase
         (DCAG.AlgebraicGeometry.RelativeProjBaseChangeTwist.situation
@@ -291,18 +284,19 @@ theorem pointProjIso_hom_toBase (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X
     (DCAG.AlgebraicGeometry.RelativeProjBaseChangeTwist.presentationIso_hom_toBase _)).trans
       (relativeProjCongr_hom_comp_toBase _ _))
 
-/-- Precomposition with the image under `yoneda` of the identity of `T` is the identity. -/
+/-- The composite with the image of the identity of `T` is the given morphism. -/
 theorem yoneda_map_id_comp_eq {T : BigFppfOver B S hS} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (g : yoneda.obj T ⟶ F) : yoneda.map (𝟙 T) ≫ g = g :=
   (congrArg (· ≫ g) (yoneda.map_id T)).trans (Category.id_comp g)
 
-/-- Restricting along `yoneda.map h` preserves the equation `u ≫ p = g`. -/
+/-- The equation `u ≫ p = g` restricts along `h`. -/
 private theorem yoneda_map_comp_comp_eq {T T' : BigFppfOver B S hS}
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (h : T' ⟶ T) (u : yoneda.obj T ⟶ F) (p : F ⟶ G)
     {g : yoneda.obj T ⟶ G} (hu : u ≫ p = g) : (yoneda.map h ≫ u) ≫ p = yoneda.map h ≫ g :=
   (Category.assoc _ _ _).trans (congrArg (yoneda.map h ≫ ·) hu)
 
-/-- The points of `𝐏(ℰ)` over a scheme point `g` are the sections of `𝐏((g^*ℰ)_Zar) ⟶ T`. -/
+/-- The points of `𝐏(ℰ)` over a scheme point `g` are the sections of the projective bundle on `T`.
+-/
 def pointsEquivSections (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     {u : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
         u ≫ (projectiveBundleπ X E hE hb).hom = g} ≃
@@ -312,17 +306,17 @@ def pointsEquivSections (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
         σ ≫ DCAG.RelativeProj.Situation.relativeProjToBase
           (DCAG.AlgebraicGeometry.RelativeProjBaseChangeTwist.situation
             (pointSymmetricAlgebra X E hE T g)) = 𝟙 _} :=
-  (Equiv.subtypeEquivRight fun u =>
-      Iff.of_eq (congrArg (fun w => u ≫ (projectiveBundleπ X E hE hb).hom = w)
+  (Equiv.subtypeEquivRight fun u ↦
+      Iff.of_eq (congrArg (fun w ↦ u ≫ (projectiveBundleπ X E hE hb).hom = w)
         (yoneda_map_id_comp_eq g).symm)).trans <|
     ((projectiveBundleSituation X E hE hb).relativeProjPoints.pointEquivProjOver T g (𝟙 T)).trans <|
-      (Equiv.subtypeEquivRight fun k =>
-        Iff.of_eq (congrArg (fun w => k ≫ _ = w) ((BigFppfOver.toScheme B S hS).map_id T))).trans
+      (Equiv.subtypeEquivRight fun k ↦
+        Iff.of_eq (congrArg (fun w ↦ k ≫ _ = w) ((BigFppfOver.toScheme B S hS).map_id T))).trans
         (Space.overEquivOfIso (pointProjIso X E hE hb T g)
             (pointProjIso_hom_toBase X E hE hb T g).symm (𝟙 _))
 
-/-- **The points of `𝐏(ℰ)` over a scheme point `g` are the isomorphism classes of invertible
-quotients of `g^*ℰ`** (Stacks 01O4 at scheme points; Stacks 0B4I). -/
+/-- The points of `𝐏(ℰ)` over a scheme point `g` are the invertible quotients of `g^*ℰ`, up to
+isomorphism (Stacks 01O4 at scheme points). -/
 def pointsEquivInvertibleQuotientClass (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     {u : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
         u ≫ (projectiveBundleπ X E hE hb).hom = g} ≃
@@ -333,15 +327,14 @@ def pointsEquivInvertibleQuotientClass (T : BigFppfOver B S hS) (g : yoneda.obj 
       (invertibleQuotientClassZariskiEquiv T _
         (isQuasicoherentOnSite_pointPullback X E hE T g)).symm
 
-/-! ### Base change on the scheme side -/
+/-! ### Base change on schemes -/
 
 section SchemeBaseChange
 
 variable {Y Y' : Scheme.{u}} (r : Y' ⟶ Y) (F : Y.Modules) [F.IsQuasicoherent] (F' : Y'.Modules)
   [F'.IsQuasicoherent] (e : F' ≅ (Scheme.Modules.pullback r).obj F)
 
-/-- The identification `r^*Sym(ℱ) ≅ Sym(ℱ')` along `ℱ' ≅ r^*ℱ`, between the graded algebras of
-the relative Proj situations of the two `SheafGradedAlgebra`s. -/
+/-- For `ℱ' ≅ r^*ℱ`, the isomorphism `r^*Sym(ℱ) ≅ Sym(ℱ')`. -/
 abbrev symmetricPullbackSituationHom :
     SheafOfModules.GradedAlgebra.UnitalHom
       (DCAG.Conormal.gradedPullback r
@@ -353,12 +346,12 @@ abbrev symmetricPullbackSituationHom :
           (DCAG.SymGraded.isQuasicoherentPieces_of_isQuasicoherent F'))).algebra :=
   DCAG.RelativeProj.symmetricSituationPullbackHom r F F' e
 
-/-- The identification `r^*Sym(ℱ) ≅ Sym(ℱ')` is an isomorphism in every degree. -/
+/-- The components of `symmetricPullbackSituationHom` are isomorphisms. -/
 theorem isIso_symmetricPullbackSituationHom_app (n : ℤ) :
     IsIso ((symmetricPullbackSituationHom r F F' e).app n) :=
   DCAG.RelativeProj.isIso_symmetricSituationPullbackHom_app r F F' e n
 
-/-- **Tag 0B3V and base change, in the presentation through `SheafGradedAlgebra`s.** -/
+/-- The bijection of sections and invertible quotients on schemes commutes with base change. -/
 theorem symmetricSectionsEquivInvertibleQuotientClass_baseChange
     (σ : Y ⟶ DCAG.RelativeProj.Situation.relativeProj
         (DCAG.AlgebraicGeometry.RelativeProjBaseChangeTwist.situation
@@ -384,25 +377,25 @@ theorem symmetricSectionsEquivInvertibleQuotientClass_baseChange
           (DCAG.SymGraded.schemeSheafGradedAlgebra F'
             (DCAG.SymGraded.isQuasicoherentPieces_of_isQuasicoherent F')))
         r (symmetricPullbackSituationHom r F F' e)
-        (fun m => isIso_symmetricPullbackSituationHom_app r F F' e m) = r ≫ σ) :
+        (fun m ↦ isIso_symmetricPullbackSituationHom_app r F F' e m) = r ≫ σ) :
     symmetricSectionsEquivInvertibleQuotientClass F' ⟨σ', hσ'⟩ =
       DCAG.ProjectiveBundleQuotients.baseChangeClass r e
         (symmetricSectionsEquivInvertibleQuotientClass F ⟨σ, hσ⟩) :=
   DCAG.RelativeProj.projectiveBundleSectionsEquiv_baseChange_of_iso r F F' e σ hσ σ' hσ' comm
 
-/-- A degree-one generator stays pairwise commuting after a unital homomorphism. -/
+/-- A unital homomorphism preserves the condition that sections of degree one commute. -/
 theorem _root_.SheafOfModules.GradedAlgebra.PairwiseCommutes.comp_unitalHom {C : Type*}
     [Category C] {J : GrothendieckTopology C} {R : Sheaf J RingCat}
     {A₁ A₂ : SheafOfModules.GradedAlgebra R} {M : SheafOfModules R} {ι : M ⟶ A₁.piece 1}
     (hι : SheafOfModules.GradedAlgebra.PairwiseCommutes ι)
     (Φ : SheafOfModules.GradedAlgebra.UnitalHom A₁ A₂) :
-    SheafOfModules.GradedAlgebra.PairwiseCommutes (ι ≫ Φ.app 1) := fun U a b =>
+    SheafOfModules.GradedAlgebra.PairwiseCommutes (ι ≫ Φ.app 1) := fun U a b ↦
   ((Φ.map_mul 1 1 U (ι.val.app U a) (ι.val.app U b)).symm.trans
-    (congrArg (fun z => (Φ.app (1 + 1)).val.app U z) (hι U a b))).trans
+    (congrArg (fun z ↦ (Φ.app (1 + 1)).val.app U z) (hι U a b))).trans
       (Φ.map_mul 1 1 U (ι.val.app U b) (ι.val.app U a))
 
-/-- In degree one, the identification `Sym(ℱ') ≅ r^*Sym(ℱ)` sends the generator to the pullback
-of the generator, read along `ℱ' ≅ r^*ℱ`. -/
+/-- The isomorphism `Sym(ℱ') ≅ r^*Sym(ℱ)` maps the generators `ℱ'` to the pullback of the generators
+`ℱ`. -/
 theorem symmetricAlgebraGen_comp_baseChangeCongrHom_app_one :
     Scheme.Modules.symmetricAlgebraGen Y' F' ≫
         (DCAG.AlgebraicGeometry.RelativeProjBaseChangeTwist.baseChangeCongrHom
@@ -423,11 +416,8 @@ theorem symmetricAlgebraGen_comp_baseChangeCongrHom_app_one :
   exact @DCAG.RelativeSpecFunctorOfPoints.comp_inv_eq_of_comp_eq _ _ _ _ _ _ _ hI _
     ((Category.assoc _ _ _).trans ((congrArg (e.hom ≫ ·) hgen).trans (e.hom_inv_id_assoc _)))
 
-/-- **A square of identifications of graded algebras with symmetric algebras commutes as soon as
-it commutes on the generators.** For `ρ : B' ≅ r^*B`, `Ψ : B ≅ Sym(ℱ)` and `Ψ' : B' ≅ Sym(ℱ')`,
-if `ρ` carries the generator of `Sym(ℱ')`, read in `B'` through `Ψ'`, to the pullback of the
-generator of `Sym(ℱ)` read in `B` through `Ψ`, along `ℱ' ≅ r^*ℱ`, then `ρ` followed by `r^*Ψ` is
-`Ψ'` followed by the identification `Sym(ℱ') ≅ r^*Sym(ℱ)`. -/
+/-- Let `A ≅ Sym(ℱ)` and `A' ≅ Sym(ℱ')`.  A homomorphism `A' ⟶ r^*A` is compatible with
+`Sym(ℱ') ≅ r^*Sym(ℱ)` if it is on the generators. -/
 theorem comp_baseAlgebraMapHom_eq_of_generator
     {A : SheafGradedAlgebra Y} {A' : SheafGradedAlgebra Y'}
     (ρ : SheafOfModules.GradedAlgebra.UnitalHom (situationAlgebra A')
@@ -460,12 +450,8 @@ theorem comp_baseAlgebraMapHom_eq_of_generator
     r (symmetricPullbackSituationHom r F F' e)
     (isIso_symmetricPullbackSituationHom_app r F F' e)
   have hU := (Scheme.Modules.isSymmetricAlgebra_symmetricAlgebra Y' F').isUniversal
-  have hκ := hU.1.comp_unitalHom Θ
   have key : (unitalHomInverse Ψ' hΨ').comp (ρ.comp (baseAlgebraMapHom r Ψ)) = Θ := by
-    refine hU.hom_ext hκ ?_ rfl
-    have h3 : (unitalHomInverse Ψ hΨ).app 1 ≫ Ψ.app 1 = 𝟙 _ := by
-      have := hΨ 1
-      exact IsIso.inv_hom_id (Ψ.app 1)
+    refine hU.hom_ext (hU.1.comp_unitalHom Θ) ?_ rfl
     refine ((congrArg (Scheme.Modules.symmetricAlgebraGen Y' F' ≫ ·)
       (Category.assoc _ _ _).symm).trans ((Category.assoc _ _ _).symm.trans
         ((congrArg (· ≫ (baseAlgebraMapHom r Ψ).app 1) ((Category.assoc _ _ _).trans h1)).trans
@@ -475,9 +461,10 @@ theorem comp_baseAlgebraMapHom_eq_of_generator
       (DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.ringedSpaceHom r)).map_comp _ _).symm.trans ?_
     refine congrArg (DCAG.RingedSpace.pullbackFunctor
       (DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.ringedSpaceHom r)).map ?_
-    exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h3).trans (Category.comp_id _))
-  refine SheafOfModules.GradedAlgebra.UnitalHom.ext fun n => ?_
-  have hk := congrArg (fun φ => SheafOfModules.GradedAlgebra.UnitalHom.app φ n) key
+    exact (Category.assoc _ _ _).trans
+      ((congrArg (_ ≫ ·) (@IsIso.inv_hom_id _ _ _ _ (Ψ.app 1) (hΨ 1))).trans (Category.comp_id _))
+  refine SheafOfModules.GradedAlgebra.UnitalHom.ext fun n ↦ ?_
+  have hk := congrArg (fun φ ↦ SheafOfModules.GradedAlgebra.UnitalHom.app φ n) key
   simp only [SheafOfModules.GradedAlgebra.UnitalHom.comp_app] at hk ⊢
   rw [← hk]
   have := hΨ' n
@@ -486,10 +473,7 @@ theorem comp_baseAlgebraMapHom_eq_of_generator
 
 end SchemeBaseChange
 
-
-
-/-- **The sections attached to a point and to its restriction** are related by the comparison
-morphism of the third assertion of Stacks 084B. -/
+/-- The section of the restriction of a point along `h`, in terms of the section of the point. -/
 theorem toScheme_map_comp_sectionOfPoint {T T' : BigFppfOver B S hS} (g : yoneda.obj T ⟶ X.1)
     (h : T' ⟶ T) (u : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).1)
     (hu : u ≫ (projectiveBundleSituation X E hE hb).relativeProjπ = yoneda.map (𝟙 T) ≫ g)
@@ -512,7 +496,7 @@ theorem toScheme_map_comp_sectionOfPoint {T T' : BigFppfOver B S hS} (g : yoneda
       (projectiveBundleSituation X E hE hb).space.property.isSheaf T g h (yoneda.map h ≫ u)
         hu'' hu')
 
-/-! ### The comparison of Stacks 084B against identifications with symmetric algebras -/
+/-! ### Base change of the relative Proj of a symmetric algebra -/
 
 section RestrictionSquare
 
@@ -525,9 +509,8 @@ variable {X₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   (hc : ∀ (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X₀),
     B.Contains (relativeProj (Â T f)).scheme)
 
-/-- **The comparison morphism of Stacks 084B, read through identifications of the restricted
-algebras with symmetric algebras, is the base change of projective bundles**, as soon as the
-restriction datum carries the generators to the pulled-back generators. -/
+/-- Let the restriction maps be compatible with isomorphisms to symmetric algebras on the
+generators.  Then `projComparison` is the base change of projective bundles. -/
 theorem toScheme_map_projComparison_comp_symmetric {T T' : BigFppfOver B S hS}
     (g : yoneda.obj T ⟶ X₀) (h : T' ⟶ T)
     (F : ((BigFppfOver.toScheme B S hS).obj T).Modules) [F.IsQuasicoherent]
@@ -564,7 +547,7 @@ theorem toScheme_map_projComparison_comp_symmetric {T T' : BigFppfOver B S hS}
             (DCAG.SymGraded.schemeSheafGradedAlgebra F'
               (DCAG.SymGraded.isQuasicoherentPieces_of_isQuasicoherent F')))
           ((BigFppfOver.toScheme B S hS).map h) (symmetricPullbackSituationHom _ F F' e)
-          (fun m => isIso_symmetricPullbackSituationHom_app _ F F' e m) := by
+          (fun m ↦ isIso_symmetricPullbackSituationHom_app _ F F' e m) := by
   refine ((congrArg (· ≫ _) (ρ.toScheme_map_projComparison hc g h)).trans
     (Category.assoc _ _ _)).trans ?_
   exact DCAG.AlgebraicGeometry.RelativeProjBaseChangeTwist.relativeProjCongr_baseChange_square
@@ -577,11 +560,9 @@ end GradedAlgebraRestriction
 
 end RestrictionSquare
 
-/-! ### Naturality in the test object -/
+/-! ### Naturality -/
 
-/-- The identification of the Zariski readings of the two pullbacks of `ℰ` along a morphism of test
-objects: `(g'^*ℰ)_Zar ≅ τ^*(g^*ℰ)_Zar`, through the composition comparison of Stacks 03LU and the
-base change of the Zariski reading. -/
+/-- The Zariski reading of `(g ∘ h)^*ℰ` is the pullback along `h` of that of `g^*ℰ`. -/
 def pointZariskiModuleBaseChangeIso {T T' : BigFppfOver B S hS} (g : yoneda.obj T ⟶ X.1)
     (h : T' ⟶ T) :
     pointZariskiModule X E T' (yoneda.map h ≫ g) ≅
@@ -596,11 +577,9 @@ section GeneratorRestrict
 
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf (ringedSpaceHom)
 
-
-/-- If `I ≫ U = Φ`, with `U` the image of an isomorphism `φ` under a functor `H` up to the
-spellings of its source and target, then a morphism `gen` with `gen ≫ Φ` the image of `gE`
-satisfies `gen ≫ I = H(gE ≫ φ⁻¹)`, up to transport. -/
-theorem comp_eq_map_comp_inv_of_comp_eq {C D : Type*} [Category C] [Category D] (H : D ⥤ C)
+/-- A composite equal to the image of `gE`, transported and followed by the inverse of the image of
+an isomorphism. -/
+private theorem comp_eq_map_comp_inv_of_comp_eq {C D : Type*} [Category C] [Category D] (H : D ⥤ C)
     {E' Na Nb : D} {G P Bg W : C} (gen : H.obj E' ⟶ G) (Φ : G ⟶ Bg) (U : P ⟶ Bg) (I : G ⟶ P)
     (hI : I ≫ U = Φ) (ph : Na ≅ Nb) (gE : E' ⟶ Nb) (hP : P = H.obj Na) (hB : Bg = H.obj Nb)
     (hUf : HEq U (H.map ph.hom)) (hW : H.obj Nb = W) (k : W ⟶ Bg) (e₃ : W = Bg)
@@ -614,8 +593,7 @@ theorem comp_eq_map_comp_inv_of_comp_eq {C D : Type*} [Category C] [Category D] 
   rw [Functor.map_comp, ← hΦ]
   simp
 
-/-- The components of a transported isomorphism of graded algebras are those of the
-isomorphism. -/
+/-- The components of a transported isomorphism of graded algebras. -/
 theorem _root_.SheafOfModules.GradedAlgebra.heq_eqToIso_trans_trans_eqToIso_hom_app {C : Type*}
     [Category C] {J : GrothendieckTopology C} {R : Sheaf J RingCat}
     {A₁ A₂ A₃ A₄ : SheafOfModules.GradedAlgebra R} (p : A₁ = A₂) (φ : A₂ ≅ A₃) (q : A₃ = A₄)
@@ -625,19 +603,15 @@ theorem _root_.SheafOfModules.GradedAlgebra.heq_eqToIso_trans_trans_eqToIso_hom_
   subst p q
   simp
 
-
-
 /-- The inverse of `U ≫ Φ⁻¹`, followed by `U`, is `Φ`. -/
-theorem inv_comp_inv_comp_eq_of_isIso {C : Type*} [Category C] {P B G : C} (U : P ⟶ B)
+private theorem inv_comp_inv_comp_eq_of_isIso {C : Type*} [Category C] {P B G : C} (U : P ⟶ B)
     (Φ : G ⟶ B) [IsIso Φ] [IsIso (U ≫ inv Φ)] : inv (U ≫ inv Φ) ≫ U = Φ := by
   rw [IsIso.inv_comp_eq]
   simp
 
-
-/-- **The comparison of Stacks 084B against a base change square**: if the comparison `pc`
-agrees with `c` up to the spellings of its source and target, and `x = e ≫ F(y) ≫ c`, then `x`
-followed by the inverse of `pc` is `e` followed by `F(y)`, up to transport. -/
-theorem comp_eqToHom_comp_inv_eq_of_heq {C D : Type*} [Category C] [Category D] (F : D ⥤ C)
+/-- If `x = e ≫ F y ≫ c` and `pc` is a transport of `c`, then `x` followed by the inverse of `pc` is
+`e ≫ F y`, up to transport. -/
+private theorem comp_eqToHom_comp_inv_eq_of_heq {C D : Type*} [Category C] [Category D] (F : D ⥤ C)
     {Z : C} {Y Q P : D} {Q' P' : C} (e : Z ⟶ F.obj Y) (y : Y ⟶ Q) (x : Z ⟶ Q') (hQ : Q = P)
     (hQ' : Q' = P') (pc : F.obj P ⟶ P') (hpc : IsIso pc) (c : F.obj Q ⟶ Q') (hc : HEq pc c)
     (hx : x = e ≫ F.map y ≫ c) :
@@ -646,8 +620,8 @@ theorem comp_eqToHom_comp_inv_eq_of_heq {C D : Type*} [Category C] [Category D] 
   obtain rfl := eq_of_heq hc
   simp [hx]
 
-/-- The Zariski reading of the pullback of a homogeneous piece to a scheme point is the
-homogeneous piece of the restricted algebra. -/
+/-- The pieces of a graded algebra at a scheme point are the Zariski readings of the pullbacks of
+its pieces. -/
 theorem zariskiReadingFunctor_obj_pointPullback_piece
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     {T : BigFppfOver B S hS} (g : yoneda.obj T ⟶ X.1) (n : ℤ) :
@@ -655,9 +629,8 @@ theorem zariskiReadingFunctor_obj_pointPullback_piece
       (zariskiReading T (etalePointAlgebra A T g)).piece n :=
   rfl
 
-
-/-- The comparison of restricted algebras of Stacks 084B, degree by degree, in the spelling of the
-module pullbacks. -/
+/-- The components of the comparison along `h` of a graded algebra at scheme points, in terms of
+pullbacks of modules. -/
 theorem heq_pointComparison_app_zariskiReadingPullbackHom
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     {T T' : BigFppfOver B S hS} (g : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) (n : ℤ) :
@@ -668,11 +641,9 @@ theorem heq_pointComparison_app_zariskiReadingPullbackHom
             (A.piece n))) :=
   heq_of_eq (pointComparison_app_eq_zariskiReadingPullbackHom_modulePullback A h g n)
 
-
-/-- **A base change square through a composition comparison.** For `κ : F ⋙ G ≅ H` and a
-natural transformation `β : R ⋙ P ⟶ G ⋙ R'` invertible at `F E`, the image under `R' ∘ H` of
-`m : E ⟶ N` is read off from `P(R(F m))` through `κ` and `β`. -/
-theorem map_map_eq_comp_inv_comp_map_map {𝒜 ℬ 𝒞 𝒟 ℰ : Type*} [Category 𝒜] [Category ℬ]
+/-- Let `κ : F ⋙ G ≅ H`, and let `β : R ⋙ P ⟶ G ⋙ R'` be an isomorphism at `F E`.  The image of `m`
+under `H ⋙ R'` is that under `F ⋙ R ⋙ P`, up to `κ` and `β`. -/
+private theorem map_map_eq_comp_inv_comp_map_map {𝒜 ℬ 𝒞 𝒟 ℰ : Type*} [Category 𝒜] [Category ℬ]
     [Category 𝒞] [Category 𝒟] [Category ℰ] (F : 𝒜 ⥤ ℬ) (G : ℬ ⥤ 𝒞) (H : 𝒜 ⥤ 𝒞)
     (κ : F ⋙ G ≅ H) (R : ℬ ⥤ 𝒟) (R' : 𝒞 ⥤ ℰ) (P : 𝒟 ⥤ ℰ) (β : R ⋙ P ⟶ G ⋙ R') {E N : 𝒜}
     (m : E ⟶ N) (hβ : IsIso (β.app (F.obj E))) :
@@ -687,9 +658,8 @@ theorem map_map_eq_comp_inv_comp_map_map {𝒜 ℬ 𝒞 𝒟 ℰ : Type*} [Categ
   simp only [Functor.comp_map] at h2
   rw [h2, Iso.inv_hom_id_app_assoc]
 
-/-- The Zariski reading of the pullback of `m : ℰ ⟶ 𝒜₁` along `g ∘ h` is the base change of the
-Zariski reading of its pullback along `g`, read through `pointZariskiModuleBaseChangeIso`, the
-base-change map of the Zariski reading and the composition comparison of Stacks 03LU. -/
+/-- The Zariski reading of the pullback of `m : ℰ ⟶ 𝒜₁` along `g ∘ h` is the pullback along `h` of
+that along `g`. -/
 theorem zariskiReadingFunctor_map_pointPullback_comp_eq
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)) (m : E ⟶ A.piece 1)
     {T T' : BigFppfOver B S hS} (g : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
@@ -719,8 +689,8 @@ section GeneratorRestrictPoint
 
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf (ringedSpaceHom)
 
-/-- The direct image to the Zariski site of the pullback of the comparison of the re-presented
-algebra with the algebra is, degreewise, the Zariski reading of the pullback of its component. -/
+/-- The components of `zariskiReadingSmallAlgebraIso` are the Zariski readings of the pullbacks of
+`smallAlgebraPieceIso`. -/
 theorem
     _root_.AlgebraicGeometry.Space.RelativeProjSituation.heq_zariskiReadingSmallAlgebraIso_hom_app
     (s : RelativeProjSituation.{u, u}) (T : BigFppfOver s.site s.base s.containsBase)
@@ -730,24 +700,22 @@ theorem
         (s.smallAlgebraPieceIso n).hom) :=
   HEq.rfl
 
-/-- Equal functors send a morphism to the same morphism. -/
-theorem heq_functor_map_of_eq {C D : Type*} [Category C] [Category D]
+/-- Equal functors have equal values on a morphism. -/
+private theorem heq_functor_map_of_eq {C D : Type*} [Category C] [Category D]
     (K₁ K₂ : C ⥤ D) (hK : K₁ = K₂) {X Y : C} (f : X ⟶ Y) : HEq (K₁.map f) (K₂.map f) := by
   subst hK
   rfl
 
-/-- The components of the unital homomorphism of a transport are transports. -/
+/-- The components of a transport are transports. -/
 theorem _root_.SheafOfModules.GradedAlgebra.UnitalHom.ofIso_eqToIso_app {C : Type*} [Category C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat} {A₁ A₂ : SheafOfModules.GradedAlgebra R}
     (p : A₁ = A₂) (n : ℤ) :
     (SheafOfModules.GradedAlgebra.UnitalHom.ofIso (eqToIso p)).app n =
-      eqToHom (congrArg (fun A => SheafOfModules.GradedAlgebra.piece A n) p) := by
+      eqToHom (congrArg (fun A ↦ SheafOfModules.GradedAlgebra.piece A n) p) := by
   subst p
   rfl
 
-
-/-- The generator of `Sym(ℱ)`, read through `Sym(ℱ)` presented as a `SheafGradedAlgebra` and a
-composite of three unital homomorphisms. -/
+/-- The generators of `Sym(ℱ)` under a composite of homomorphisms. -/
 theorem symmetricAlgebraGen_comp_situationAlgebraSymmetricHom_comp_app_one {Y : Scheme.{u}}
     (F : Y.Modules) [F.IsQuasicoherent]
     {A₂ A₃ A₄ : SheafOfModules.GradedAlgebra.{u, u} Y.ringCatSheaf}
@@ -762,18 +730,44 @@ theorem symmetricAlgebraGen_comp_situationAlgebraSymmetricHom_comp_app_one {Y : 
     ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hz).trans
       ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) hq))))
 
-/-- The Zariski reading of a composite functor, on morphisms. -/
-theorem comp_zariskiReadingFunctor_map {𝒳 : Type*} [Category 𝒳] {T : BigFppfOver B S hS}
+/-- The Zariski reading of a composite functor on morphisms. -/
+private theorem comp_zariskiReadingFunctor_map {𝒳 : Type*} [Category 𝒳] {T : BigFppfOver B S hS}
     (G : 𝒳 ⥤ Modules.{u, u} B S hS (yonedaSpace B S hS T).1 (yonedaSpace B S hS T).2)
     {a b : 𝒳} (x : a ⟶ b) :
     (G ⋙ zariskiReadingFunctor T).map x = (zariskiReadingFunctor T).map (G.map x) :=
   rfl
 
+/-- The components of `shrinkPointAlgebraUnitalHom` are the Zariski readings of the pullbacks of
+`smallAlgebraPieceIso`. -/
+private theorem heq_shrinkPointAlgebraUnitalHom_app (T : BigFppfOver B S hS)
+    (g : yoneda.obj T ⟶ X.1) (n : ℤ) :
+    HEq ((shrinkPointAlgebraUnitalHom X E hE hb T g).app n)
+      ((modulePullback B S hS (pointHom g) ⋙ zariskiReadingFunctor T).map
+        ((projectiveBundleSituation X E hE hb).smallAlgebraPieceIso n).hom) := by
+  have h : HEq ((shrinkPointAlgebraUnitalHom X E hE hb T g).app n) _ :=
+    SheafOfModules.GradedAlgebra.heq_eqToIso_trans_trans_eqToIso_hom_app _ _ _ n
+  exact (h.trans (RelativeProjSituation.heq_zariskiReadingSmallAlgebraIso_hom_app
+    (projectiveBundleSituation X E hE hb) T g n)).trans (heq_functor_map_of_eq _
+      (modulePullback B S hS (pointHom g) ⋙ zariskiReadingFunctor T) (by exact rfl) _)
+
+/-- The comparison `Sym(g^*ℰ) ⟶ g^*Sym(ℰ)` maps generators to generators on the Zariski site. -/
+private theorem map_symmetricAlgebraGen_comp_pointPullbackSymmetricZariskiHom_app_one
+    (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
+    @CategoryStruct.comp ((BigFppfOver.toScheme B S hS).obj T).Modules _ _
+        ((zariskiReading T (symmetricAlgebra B S hS (yonedaSpace B S hS T)
+          ((modulePullback B S hS (pointHom g)).obj E))).piece 1) _
+        ((zariskiReadingFunctor T).map (symmetricAlgebraGen B S hS (yonedaSpace B S hS T)
+          ((modulePullback B S hS (pointHom g)).obj E)))
+        ((pointPullbackSymmetricZariskiHom X E T g).app 1) =
+      (zariskiReadingFunctor T).map ((modulePullback B S hS (pointHom g)).map
+        (symmetricAlgebraGen B S hS X E)) :=
+  ((zariskiReadingFunctor T).map_comp _ _).symm.trans
+    (congrArg (zariskiReadingFunctor T).map
+      (symmetricAlgebraGen_comp_symmetricAlgebraPointPullbackHom_app_one E T g))
 
 include hE hb in
-/-- **The generator of `Sym((g^*ℰ)_Zar)`, read in the restricted algebra of Stacks 084B**, is the
-Zariski reading of the pullback of the generator of `Sym(ℰ)`, carried to the re-presented
-algebra. -/
+/-- The generators of the symmetric algebra of the Zariski reading of `g^*ℰ`, in the graded algebra
+at `g`, are the Zariski reading of the pullback of the generators of `Sym(ℰ)`. -/
 theorem symmetricAlgebraGen_comp_unitalHomInverse_pointAlgebraSymmetricHom_app_one
     (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
     haveI := isQuasicoherent_pointZariskiModule X E hE T g
@@ -797,60 +791,63 @@ theorem symmetricAlgebraGen_comp_unitalHomInverse_pointAlgebraSymmetricHom_app_o
       ((symmetricAlgebraPointComparison X E hE hb T g).app 1)
       (isIso_symmetricAlgebraPointComparison_app X E hE hb T g 1)
       (isIso_pointAlgebraSymmetricHom_app X E hE hb T g 1)
-  have z := symmetricAlgebraGen_comp_zariskiReadingSymmetricAlgebraHom_app_one T
-    ((modulePullback B S hS (pointHom g)).obj E)
-  have q := ((zariskiReadingFunctor T).map_comp _ _).symm.trans
-    (congrArg (zariskiReadingFunctor T).map
-      (symmetricAlgebraGen_comp_symmetricAlgebraPointPullbackHom_app_one E T g))
   have a2 : (pointAlgebraSituationHom X E hE hb T g).app 1 = _ :=
     SheafOfModules.GradedAlgebra.UnitalHom.ofIso_eqToIso_app _ 1
-  have h0 : HEq ((shrinkPointAlgebraUnitalHom X E hE hb T g).app 1) _ :=
-    SheafOfModules.GradedAlgebra.heq_eqToIso_trans_trans_eqToIso_hom_app _ _ _ 1
-  have h1 := h0.trans (RelativeProjSituation.heq_zariskiReadingSmallAlgebraIso_hom_app
-    (projectiveBundleSituation X E hE hb) T g 1)
-  have hUf := h1.trans (heq_functor_map_of_eq _
-    (modulePullback B S hS (pointHom g) ⋙ zariskiReadingFunctor T) (by exact rfl) _)
-  have pp : (pointPullbackSymmetricZariskiHom X E T g).app 1 =
-      (zariskiReadingFunctor T).map ((symmetricAlgebraPointPullbackHom E T g).app 1) := rfl
-  have q' : (zariskiReadingFunctor T).map (symmetricAlgebraGen B S hS (yonedaSpace B S hS T)
-      ((modulePullback B S hS (pointHom g)).obj E)) ≫
-      (pointPullbackSymmetricZariskiHom X E T g).app 1 =
-      (zariskiReadingFunctor T).map ((modulePullback B S hS (pointHom g)).map
-      (symmetricAlgebraGen B S hS X E)) :=
-    (congrArg (_ ≫ ·) pp).trans q
-  have z' : Scheme.Modules.symmetricAlgebraGen _ (pointZariskiModule X E T g) ≫
-      (zariskiReadingSymmetricAlgebraHom T ((modulePullback B S hS (pointHom g)).obj E)).app 1 =
-      (zariskiReadingFunctor T).map (symmetricAlgebraGen B S hS (yonedaSpace B S hS T)
-      ((modulePullback B S hS (pointHom g)).obj E)) := z
-  have qS : @CategoryStruct.comp ((BigFppfOver.toScheme B S hS).obj T).Modules _ _
-      ((zariskiReading T (symmetricAlgebra B S hS (yonedaSpace B S hS T)
-      ((modulePullback B S hS (pointHom g)).obj E))).piece 1) _
-      ((zariskiReadingFunctor T).map (symmetricAlgebraGen B S hS (yonedaSpace B S hS T)
-      ((modulePullback B S hS (pointHom g)).obj E)))
-      ((pointPullbackSymmetricZariskiHom X E T g).app 1) =
-      (zariskiReadingFunctor T).map ((modulePullback B S hS (pointHom g)).map
-      (symmetricAlgebraGen B S hS X E)) := q'
   refine comp_eq_map_comp_inv_of_comp_eq
     (C := ((BigFppfOver.toScheme B S hS).obj T).Modules)
     (modulePullback B S hS (pointHom g) ⋙ zariskiReadingFunctor T)
     (Na := (projectiveBundleSituation X E hE hb).shrink.algebra.piece 1)
     (Nb := (symmetricAlgebra B S hS X E).piece 1) _ _ _ _ hI
     ((projectiveBundleSituation X E hE hb).smallAlgebraPieceIso 1) (symmetricAlgebraGen B S hS X E)
-    ?_ ?_ hUf ?_ ((pointAlgebraSituationHom X E hE hb T g).app 1) _ a2 _ ?_
+    ?_ ?_ (heq_shrinkPointAlgebraUnitalHom_app X E hE hb T g 1) ?_
+    ((pointAlgebraSituationHom X E hE hb T g).app 1) _ a2 _ ?_
     (heq_of_eq (comp_zariskiReadingFunctor_map _ _).symm)
   · exact (zariskiReadingFunctor_obj_pointPullback_piece X
       (projectiveBundleSituation X E hE hb).shrink.algebra g 1).symm
   · exact (zariskiReadingFunctor_obj_pointPullback_piece X
       (projectiveBundleSituation X E hE hb).algebra g 1).symm
   · exact zariskiReadingFunctor_obj_pointPullback_piece X (symmetricAlgebra B S hS X E) g 1
-  · refine (symmetricAlgebraGen_comp_situationAlgebraSymmetricHom_comp_app_one _ _ _ _ _ _
-      z' qS).trans ?_
+  · refine (symmetricAlgebraGen_comp_situationAlgebraSymmetricHom_comp_app_one
+      (pointZariskiModule X E T g) _ _ _ _ _
+      (symmetricAlgebraGen_comp_zariskiReadingSymmetricAlgebraHom_app_one T _)
+      (map_symmetricAlgebraGen_comp_pointPullbackSymmetricZariskiHom_app_one X E T g)).trans ?_
     congr 1
 
 end GeneratorRestrictPoint
 
-/-- **The restriction datum of Stacks 084B and the identifications with symmetric algebras agree
-on the generators.** -/
+/-- Let `m : ℰ ⟶ 𝒜₁` be a morphism to the piece of degree one of a graded algebra.  The comparison
+along `h` at scheme points maps the pullback of `m` along `g ∘ h` to that along `g`. -/
+private theorem map_comp_inv_pointComparison_app_one
+    (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
+    (hA : ∀ n : ℤ, (A.piece n).IsQuasicoherentOnSite) (m : E ⟶ A.piece 1)
+    {T T' : BigFppfOver B S hS} (g : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
+    ((modulePullback B S hS (pointHom (yoneda.map h ≫ g)) ⋙ zariskiReadingFunctor T').map m ≫
+        eqToHom (zariskiReadingFunctor_obj_pointPullback_piece X A (yoneda.map h ≫ g) 1)) ≫
+        @inv _ _ _ _ ((pointComparison A h g (yoneda.map h ≫ g) rfl).app 1)
+          (isIso_pointComparison_app A hA h g _ rfl 1) =
+      (pointZariskiModuleBaseChangeIso X E hE g h).hom ≫
+        (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map h)).map
+          ((modulePullback B S hS (pointHom g) ⋙ zariskiReadingFunctor T).map m ≫
+            eqToHom (zariskiReadingFunctor_obj_pointPullback_piece X A g 1)) :=
+  comp_eqToHom_comp_inv_eq_of_heq _ _ _ _ _ _ _ _ _
+    (heq_pointComparison_app_zariskiReadingPullbackHom X A g h 1)
+    (zariskiReadingFunctor_map_pointPullback_comp_eq X E hE A m g h)
+
+include hE hb in
+/-- The restriction maps of `𝐏(ℰ)` are the inverses of the comparisons at scheme points. -/
+private theorem quadrupleRestriction_restrict_app_one {T T' : BigFppfOver B S hS}
+    (g : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
+    ((projectiveBundleSituation X E hE hb).quadrupleRestriction.restrict h g
+        (yoneda.map h ≫ g) rfl).app 1 =
+      @inv ((BigFppfOver.toScheme B S hS).obj T').Modules _ _ _
+        ((pointComparison (projectiveBundleSituation X E hE hb).shrink.algebra h g
+          (yoneda.map h ≫ g) rfl).app 1)
+        (isIso_pointComparison_app (projectiveBundleSituation X E hE hb).shrink.algebra
+          (projectiveBundleSituation X E hE hb).shrink.isQuasicoherent h g _ rfl 1) :=
+  rfl
+
+/-- The restriction maps of `𝐏(ℰ)` are compatible on the generators with the isomorphisms to
+symmetric algebras. -/
 theorem pointGenerator_comp_restrict {T T' : BigFppfOver B S hS} (g : yoneda.obj T ⟶ X.1)
     (h : T' ⟶ T) :
     haveI := isQuasicoherent_pointZariskiModule X E hE T g
@@ -869,72 +866,21 @@ theorem pointGenerator_comp_restrict {T T' : BigFppfOver B S hS} (g : yoneda.obj
               (isIso_pointAlgebraSymmetricHom_app X E hE hb T g)).app 1) := by
   have := isQuasicoherent_pointZariskiModule X E hE T g
   have := isQuasicoherent_pointZariskiModule X E hE T' (yoneda.map h ≫ g)
-  have hA' :=
-    symmetricAlgebraGen_comp_unitalHomInverse_pointAlgebraSymmetricHom_app_one X E hE hb T'
-      (yoneda.map h ≫ g)
-  have hA :=
-    symmetricAlgebraGen_comp_unitalHomInverse_pointAlgebraSymmetricHom_app_one X E hE hb T g
-  have as1 : Scheme.Modules.symmetricAlgebraGen _ (pointZariskiModule X E T' (yoneda.map h ≫ g)) ≫
-        (unitalHomInverse (pointAlgebraSymmetricHom X E hE hb T' (yoneda.map h ≫ g))
-          (isIso_pointAlgebraSymmetricHom_app X E hE hb T' (yoneda.map h ≫ g))).app 1 ≫
-        ((projectiveBundleSituation X E hE hb).quadrupleRestriction.restrict h g
-          (yoneda.map h ≫ g) rfl).app 1 =
-      (@CategoryStruct.comp ((BigFppfOver.toScheme B S hS).obj T').Modules _ _ _ _
-        (Scheme.Modules.symmetricAlgebraGen _ (pointZariskiModule X E T' (yoneda.map h ≫ g)))
-        ((unitalHomInverse (pointAlgebraSymmetricHom X E hE hb T' (yoneda.map h ≫ g))
-          (isIso_pointAlgebraSymmetricHom_app X E hE hb T' (yoneda.map h ≫ g))).app 1)) ≫
-        ((projectiveBundleSituation X E hE hb).quadrupleRestriction.restrict h g
-          (yoneda.map h ≫ g) rfl).app 1 := (Category.assoc _ _ _).symm
-  have as2 : (DCAG.RingedSpace.pullbackFunctor
-          (DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.ringedSpaceHom
-            ((BigFppfOver.toScheme B S hS).map h))).map
-          (Scheme.Modules.symmetricAlgebraGen _ (pointZariskiModule X E T g) ≫
-            (unitalHomInverse (pointAlgebraSymmetricHom X E hE hb T g)
-              (isIso_pointAlgebraSymmetricHom_app X E hE hb T g)).app 1) =
-      (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map h)).map
-          (Scheme.Modules.symmetricAlgebraGen _ (pointZariskiModule X E T g) ≫
-            (unitalHomInverse (pointAlgebraSymmetricHom X E hE hb T g)
-              (isIso_pointAlgebraSymmetricHom_app X E hE hb T g)).app 1) := rfl
-  rw [as1, as2, hA', hA]
-  rw [show ((projectiveBundleSituation X E hE hb).quadrupleRestriction.restrict h g
-          (yoneda.map h ≫ g) rfl).app 1 =
-      @inv ((BigFppfOver.toScheme B S hS).obj T').Modules _ _ _
-        ((pointComparison (projectiveBundleSituation X E hE hb).shrink.algebra h g
-          (yoneda.map h ≫ g) rfl).app 1)
-        (isIso_pointComparison_app (projectiveBundleSituation X E hE hb).shrink.algebra
-          (projectiveBundleSituation X E hE hb).shrink.isQuasicoherent h g _ rfl 1) from rfl]
-  have hc := heq_pointComparison_app_zariskiReadingPullbackHom X
-      (projectiveBundleSituation X E hE hb).shrink.algebra g h 1
-  have hx := zariskiReadingFunctor_map_pointPullback_comp_eq X E hE
-      (projectiveBundleSituation X E hE hb).shrink.algebra
-      (symmetricAlgebraGen B S hS X E ≫
-        ((projectiveBundleSituation X E hE hb).smallAlgebraPieceIso 1).inv :
-        E ⟶ (projectiveBundleSituation X E hE hb).shrink.algebra.piece 1) g h
-  have key := comp_eqToHom_comp_inv_eq_of_heq
-    (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map h))
-    (pointZariskiModuleBaseChangeIso X E hE g h).hom
-    ((modulePullback B S hS (pointHom g) ⋙ zariskiReadingFunctor T).map
-      (symmetricAlgebraGen B S hS X E ≫
-        ((projectiveBundleSituation X E hE hb).smallAlgebraPieceIso 1).inv :
-        E ⟶ (projectiveBundleSituation X E hE hb).shrink.algebra.piece 1))
-    ((modulePullback B S hS (pointHom (yoneda.map h ≫ g)) ⋙ zariskiReadingFunctor T').map
-      (symmetricAlgebraGen B S hS X E ≫
-        ((projectiveBundleSituation X E hE hb).smallAlgebraPieceIso 1).inv :
-        E ⟶ (projectiveBundleSituation X E hE hb).shrink.algebra.piece 1))
-    (zariskiReadingFunctor_obj_pointPullback_piece X
-      (projectiveBundleSituation X E hE hb).shrink.algebra g 1)
-    (zariskiReadingFunctor_obj_pointPullback_piece X
-      (projectiveBundleSituation X E hE hb).shrink.algebra (yoneda.map h ≫ g) 1)
-    ((pointComparison (projectiveBundleSituation X E hE hb).shrink.algebra h g
-          (yoneda.map h ≫ g) rfl).app 1)
-    (isIso_pointComparison_app (projectiveBundleSituation X E hE hb).shrink.algebra
-          (projectiveBundleSituation X E hE hb).shrink.isQuasicoherent h g _ rfl 1)
-    _ hc hx
-  refine Eq.mpr ?_ key
-  congr 1
+  refine ((Category.assoc _ _ _).symm.trans (congrArg₂ (· ≫ ·)
+    (symmetricAlgebraGen_comp_unitalHomInverse_pointAlgebraSymmetricHom_app_one X E hE hb T'
+      (yoneda.map h ≫ g)) (quadrupleRestriction_restrict_app_one X E hE hb g h))).trans
+        (Eq.trans ?_ (congrArg (fun z ↦ (pointZariskiModuleBaseChangeIso X E hE g h).hom ≫
+          (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map h)).map z)
+        (symmetricAlgebraGen_comp_unitalHomInverse_pointAlgebraSymmetricHom_app_one X E hE hb T
+          g)).symm)
+  exact map_comp_inv_pointComparison_app_one X E hE
+    (projectiveBundleSituation X E hE hb).shrink.algebra
+    (projectiveBundleSituation X E hE hb).shrink.isQuasicoherent
+    (symmetricAlgebraGen B S hS X E ≫
+      ((projectiveBundleSituation X E hE hb).smallAlgebraPieceIso 1).inv :
+      E ⟶ (projectiveBundleSituation X E hE hb).shrink.algebra.piece 1) g h
 
-/-- **The identifications of the fibres with projective bundles commute with the comparison of
-Stacks 084B and the base change of projective bundles.** -/
+/-- The isomorphisms of the fibres with projective bundles are compatible with base change. -/
 theorem toScheme_map_projComparison_comp_pointProjIso {T T' : BigFppfOver B S hS}
     (g : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
     haveI := isQuasicoherent_pointZariskiModule X E hE T g
@@ -959,7 +905,7 @@ theorem toScheme_map_projComparison_comp_pointProjIso {T T' : BigFppfOver B S hS
           (symmetricPullbackSituationHom ((BigFppfOver.toScheme B S hS).map h)
             (pointZariskiModule X E T g) (pointZariskiModule X E T' (yoneda.map h ≫ g))
             (pointZariskiModuleBaseChangeIso X E hE g h))
-          (fun m => isIso_symmetricPullbackSituationHom_app ((BigFppfOver.toScheme B S hS).map h)
+          (fun m ↦ isIso_symmetricPullbackSituationHom_app ((BigFppfOver.toScheme B S hS).map h)
             (pointZariskiModule X E T g) (pointZariskiModule X E T' (yoneda.map h ≫ g))
             (pointZariskiModuleBaseChangeIso X E hE g h) m) := by
   have := isQuasicoherent_pointZariskiModule X E hE T g
@@ -975,10 +921,41 @@ theorem toScheme_map_projComparison_comp_pointProjIso {T T' : BigFppfOver B S hS
     (isIso_pointAlgebraSymmetricHom_app X E hE hb T' (yoneda.map h ≫ g))
     (pointGenerator_comp_restrict X E hE hb g h)
 
-/-- **The bijection is natural in the test object** (Stacks 0B4I, through Stacks 01O4): restricting
-a point of `𝐏(ℰ)` over `g` along `h : T' ⟶ T` corresponds to pulling the invertible quotient back
-along the morphism of represented algebraic spaces, read through the composition comparison of
-Stacks 03LU. -/
+/-- The section of the restriction of a point `u` of `𝐏(ℰ)` along `h`, followed by the base change
+of projective bundles, is `h` followed by the section of `u`. -/
+private theorem pointsEquivSections_comp_relativeProjBaseChange {T T' : BigFppfOver B S hS}
+    (g : yoneda.obj T ⟶ X.1) (h : T' ⟶ T)
+    (u : {u : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
+      u ≫ (projectiveBundleπ X E hE hb).hom = g}) :
+    haveI := isQuasicoherent_pointZariskiModule X E hE T g
+    haveI := isQuasicoherent_pointZariskiModule X E hE T' (yoneda.map h ≫ g)
+    (pointsEquivSections X E hE hb T' (yoneda.map h ≫ g)
+        ⟨yoneda.map h ≫ u.1, yoneda_map_comp_comp_eq h _ _ u.2⟩).1 ≫
+      DCAG.RelativeProj.Situation.relativeProjBaseChange
+        (s := DCAG.AlgebraicGeometry.RelativeProjBaseChangeTwist.situation
+          (pointSymmetricAlgebra X E hE T g))
+        (s' := DCAG.AlgebraicGeometry.RelativeProjBaseChangeTwist.situation
+          (pointSymmetricAlgebra X E hE T' (yoneda.map h ≫ g)))
+        ((BigFppfOver.toScheme B S hS).map h)
+        (symmetricPullbackSituationHom ((BigFppfOver.toScheme B S hS).map h)
+          (pointZariskiModule X E T g) (pointZariskiModule X E T' (yoneda.map h ≫ g))
+          (pointZariskiModuleBaseChangeIso X E hE g h))
+        (fun m ↦ isIso_symmetricPullbackSituationHom_app ((BigFppfOver.toScheme B S hS).map h)
+          (pointZariskiModule X E T g) (pointZariskiModule X E T' (yoneda.map h ≫ g))
+          (pointZariskiModuleBaseChangeIso X E hE g h) m) =
+        (BigFppfOver.toScheme B S hS).map h ≫ (pointsEquivSections X E hE hb T g u).1 := by
+  have := isQuasicoherent_pointZariskiModule X E hE T g
+  have := isQuasicoherent_pointZariskiModule X E hE T' (yoneda.map h ≫ g)
+  have hA := toScheme_map_comp_sectionOfPoint X E hE hb g h u.1
+    (u.2.trans (yoneda_map_id_comp_eq g).symm)
+    ((yoneda_map_comp_comp_eq h _ _ u.2).trans (yoneda_map_id_comp_eq _).symm)
+  have hB := toScheme_map_projComparison_comp_pointProjIso X E hE hb g h
+  exact ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
+    ((Category.assoc _ _ _).trans hB.symm)).trans
+    ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) hA.symm)))).trans (Category.assoc _ _ _)
+
+/-- The bijection of the points of `𝐏(ℰ)` over `g` and the invertible quotients of `g^*ℰ` is natural
+in `T`. -/
 theorem pointsEquivInvertibleQuotientClass_natural {T T' : BigFppfOver B S hS}
     (g : yoneda.obj T ⟶ X.1) (h : T' ⟶ T)
     (u : {u : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
@@ -993,32 +970,12 @@ theorem pointsEquivInvertibleQuotientClass_natural {T T' : BigFppfOver B S hS}
         (pointsEquivInvertibleQuotientClass X E hE hb T g u) := by
   have := isQuasicoherent_pointZariskiModule X E hE T g
   have := isQuasicoherent_pointZariskiModule X E hE T' (yoneda.map h ≫ g)
-  set σ := pointsEquivSections X E hE hb T g u
-  set σ' := pointsEquivSections X E hE hb T' (yoneda.map h ≫ g)
-    ⟨yoneda.map h ≫ u.1, yoneda_map_comp_comp_eq h _ _ u.2⟩
-  have hA := toScheme_map_comp_sectionOfPoint X E hE hb g h u.1
-    (u.2.trans (yoneda_map_id_comp_eq g).symm)
-    ((yoneda_map_comp_comp_eq h _ _ u.2).trans (yoneda_map_id_comp_eq _).symm)
-  have hB := toScheme_map_projComparison_comp_pointProjIso X E hE hb g h
-  have comm : σ'.1 ≫ DCAG.RelativeProj.Situation.relativeProjBaseChange
-      (s := DCAG.AlgebraicGeometry.RelativeProjBaseChangeTwist.situation
-        (pointSymmetricAlgebra X E hE T g))
-      (s' := DCAG.AlgebraicGeometry.RelativeProjBaseChangeTwist.situation
-        (pointSymmetricAlgebra X E hE T' (yoneda.map h ≫ g)))
-      ((BigFppfOver.toScheme B S hS).map h)
-      (symmetricPullbackSituationHom ((BigFppfOver.toScheme B S hS).map h)
-        (pointZariskiModule X E T g) (pointZariskiModule X E T' (yoneda.map h ≫ g))
-        (pointZariskiModuleBaseChangeIso X E hE g h))
-      (fun m => isIso_symmetricPullbackSituationHom_app ((BigFppfOver.toScheme B S hS).map h)
-        (pointZariskiModule X E T g) (pointZariskiModule X E T' (yoneda.map h ≫ g))
-        (pointZariskiModuleBaseChangeIso X E hE g h) m) =
-      (BigFppfOver.toScheme B S hS).map h ≫ σ.1 :=
-    ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans hB.symm)).trans
-      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) hA.symm)))).trans (Category.assoc _ _ _)
   have hC := symmetricSectionsEquivInvertibleQuotientClass_baseChange
     ((BigFppfOver.toScheme B S hS).map h) (pointZariskiModule X E T g)
     (pointZariskiModule X E T' (yoneda.map h ≫ g)) (pointZariskiModuleBaseChangeIso X E hE g h)
-    σ.1 σ.2 σ'.1 σ'.2 comm
+    _ (pointsEquivSections X E hE hb T g u).2 _
+    (pointsEquivSections X E hE hb T' (yoneda.map h ≫ g) _).2
+    (pointsEquivSections_comp_relativeProjBaseChange X E hE hb g h u)
   have hD := invertibleQuotientClassZariskiEquiv_baseChange h
     ((modulePullback B S hS (pointHom g)).obj E) (isQuasicoherentOnSite_pointPullback X E hE T g)
     ((modulePullback B S hS (pointHom (yoneda.map h ≫ g))).obj E)
@@ -1027,7 +984,8 @@ theorem pointsEquivInvertibleQuotientClass_natural {T T' : BigFppfOver B S hS}
       (ObjectProperty.homMk (yoneda.map h) : yonedaSpace B S hS T' ⟶ yonedaSpace B S hS T)
       (pointHom g)).app E).symm
     ((invertibleQuotientClassZariskiEquiv T _ (isQuasicoherentOnSite_pointPullback X E hE T g)).symm
-      (symmetricSectionsEquivInvertibleQuotientClass (pointZariskiModule X E T g) σ))
+      (symmetricSectionsEquivInvertibleQuotientClass (pointZariskiModule X E T g)
+        (pointsEquivSections X E hE hb T g u)))
   rw [Equiv.apply_symm_apply] at hD
   simp only [pointsEquivInvertibleQuotientClass, Equiv.trans_apply]
   exact (Equiv.symm_apply_eq _).2 (hC.trans hD.symm)

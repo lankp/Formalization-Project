@@ -2,13 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/EssentiallySmallDerivedDual.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.MapBijective
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorDual
-public import Preliminaries.CohomologyOnSites.Torsors.PicardGroupEssentiallySmall
 public import Preliminaries.DerivedCategories.Dualizing.MapDerivedCategory
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.Sheaf.DenseSubsitePicard
+public import Preliminaries.ModulesOnSites.SmallDenseRestriction
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
 
 /-!
 # The derived dual on an essentially small ringed site
@@ -31,7 +39,7 @@ of `D(O)` is defined here as the object corresponding to the dual of its restric
 ## Implementation notes
 
 The small model and its ringed site are
-`DCAG.Cohomology.Torsors.Generators.smallModelRingedSite`, and restriction of sheaves of modules
+`AlgebraicGeometry.RingedSite.denseRestrictSmall`, and restriction of sheaves of modules
 to it is `AlgebraicGeometry.RingedSite.denseRestrictModules`, which is fully faithful and, since
 restriction of abelian sheaves along the comparison with the small model is an equivalence
 (`AlgebraicGeometry.RingedSite.isEquivalence_sheafPushforward_smallFunctor`), essentially
@@ -61,7 +69,7 @@ variable (X : RingedSite.{c, u, u}) [EssentiallySmall.{u} X.C]
 def smallModelModulesEquivalence :
     SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ≌
       SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
-        (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O) :=
+        (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O) :=
   haveI := isEquivalence_sheafPushforward_smallFunctor X
   haveI : (denseRestrictModules (smallTopology X) X (smallFunctor X)).IsEquivalence := {}
   (denseRestrictModules (smallTopology X) X (smallFunctor X)).asEquivalence
@@ -79,8 +87,8 @@ equivalence induced by restriction of sheaves of modules. -/
 def smallModelDerivedEquivalence :
     DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ≌
       DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
-        (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O)) :=
-  Dualizing.mapDerivedCategoryEquivalenceOfEquivalence (smallModelModulesEquivalence X)
+        (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O)) :=
+  CategoryTheory.Equivalence.mapDerivedCategory (smallModelModulesEquivalence X)
 
 end AlgebraicGeometry.RingedSite
 

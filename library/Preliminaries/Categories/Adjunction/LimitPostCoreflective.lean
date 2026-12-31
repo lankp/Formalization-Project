@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/LimitPostCoreflective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -13,18 +13,8 @@ public import Mathlib.CategoryTheory.Adjunction.Limits
 /-!
 # A fully faithful left adjoint and limits landing in its essential image
 
-Let `L ⊣ R` with `L` fully faithful, so that the unit is an isomorphism. For a diagram `F` in the
-source, the transpose of the comparison `L (lim F) ⟶ lim (F ⋙ L)` is the composite of
-`lim F ≅ lim (F ⋙ L ⋙ R)`, induced by the unit, with the comparison
-`lim (F ⋙ L ⋙ R) ≅ R (lim (F ⋙ L))`, which is invertible when `R` preserves the limit. The
-comparison itself is that transpose followed by the counit at `lim (F ⋙ L)`, which is invertible
-exactly when `lim (F ⋙ L)` lies in the essential image of `L`.
-
-## Main results
-
-* `CategoryTheory.Adjunction.isIso_limit_post_of_mem_essImage`: `L` preserves the limit of `F`
-  when the limit of `F ⋙ L` lies in its essential image.
--/
+Let `L ⊣ R` with `L` fully faithful. The comparison `L (lim F) ⟶ lim (F ⋙ L)` is an isomorphism if
+`lim (F ⋙ L)` lies in the essential image of `L` and `R` preserves this limit. -/
 
 @[expose] public section
 
@@ -34,7 +24,7 @@ open Limits
 
 variable {C D J : Type*} [Category C] [Category D] [Category J] {L : C ⥤ D} {R : D ⥤ C}
 
-/-- **A fully faithful left adjoint commutes with a limit landing in its essential image.** Let
+/-- Let
 `L ⊣ R` with `L` fully faithful, and let `F : J ⥤ C` have a limit such that `F ⋙ L` has a limit
 preserved by `R`. If `lim (F ⋙ L)` lies in the essential image of `L`, the comparison
 `L (lim F) ⟶ lim (F ⋙ L)` is an isomorphism. -/

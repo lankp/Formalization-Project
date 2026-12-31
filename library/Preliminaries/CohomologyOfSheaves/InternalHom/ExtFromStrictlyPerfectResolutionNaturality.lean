@@ -2,34 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/ExtFromStrictlyPerfectResolutionNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.InternalHom.ExtFromStrictlyPerfectResolution
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexComparisonNaturality
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexComparison
 
 /-!
-# Naturality in the target of the Ext sheaves of a strictly perfect resolution
+# Naturality of Ext sheaves from a strictly perfect resolution
 
-Let `(X, O_X)` be a ringed space and let `P` be a bounded complex of `O_X`-modules each of whose
-terms is a direct summand of a finite free module. For a complex `K` resolved by `P`, that is
-for a quasi-isomorphism `P ⟶ K`, the Ext sheaf `Ext^n_{O_X}(K, M)` is the `n`-th cohomology
-sheaf of the internal Hom complex `SheafHom^•(P, M)`, for every complex `M` of `O_X`-modules.
-
-This file proves that the identification is natural in `M`. A morphism `α : M ⟶ M'` of complexes
-acts on the Ext sheaves as the map induced covariantly by `Q(α)` in the second variable, and on
-the cohomology sheaves as the map induced by the morphism of internal Hom complexes
-`SheafHom^•(P, M) ⟶ SheafHom^•(P, M')`; the resulting square commutes. So the Ext sheaves out of
-a fixed source, computed through a fixed strictly perfect resolution of it, form a functor in the
-target, and that functor is `SheafHom^•(P, -)` followed by the `n`-th cohomology sheaf.
+Let `P ⟶ K` be a quasi-isomorphism of complexes of modules on a ringed space, with `P` strictly
+perfect. The isomorphism of `Ext^n(K, M)` with the cohomology sheaf of `SheafHom^•(P, M)` is natural
+in `M`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.derivedSheafExtIsoHomologySheafHomComplex_naturality_target`: the
-  derived-category form of the identification is natural in the target.
-* `DCAG.SheafOfModules.derivedSheafExtIsoHomologyOfResolution_naturality_target`: the
-  resolution form of the identification is natural in the target.
+* `DCAG.SheafOfModules.derivedSheafExtIsoHomologyOfResolution_naturality_target`: the statement
+  above.
 
 ## References
 
@@ -62,31 +52,26 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
   (P M : CochainComplex (StructureSheafModules Rc) ℤ)
 
-/-- The identification of Ext sheaves with the cohomology of the naive Hom complex is natural in
-the target: for `P` bounded with every term a direct summand of a finite free `O_X`-module, for `A`
-an object of `D(O_X)` presented by an isomorphism `Q(P) ≅ A`, and for a morphism `α : M ⟶ M'` of
-complexes, the square formed by `DCAG.SheafOfModules.derivedSheafExtIsoHomologySheafHomComplex`
-at `M` and at `M'`, the map of Ext sheaves induced by `Q(α)` in the second variable, and the map on
-cohomology sheaves induced by `α` on internal Hom complexes, commutes. -/
-theorem derivedSheafExtIsoHomologySheafHomComplex_naturality_target (n : ℤ)
+/-- The comparison of `SheafHom^•(P, M)` with `RSheafHom(P, M)` on cohomology sheaves is natural in
+`M`. -/
+private theorem homologyMap_strictlyPerfectHomComparison_inv_naturality (n : ℤ)
     (hbdd : {i : ℤ | ¬ IsZero (P.X i)}.Finite)
     (hterm : ∀ i : ℤ, RingedSite.IsFiniteFreeSummand (ringedSite Rc) (P.X i))
-    (A : DerivedCategory (StructureSheafModules Rc))
-    (e : DerivedCategory.Q.obj P ≅ A)
     {M' : CochainComplex (StructureSheafModules Rc) ℤ} (α : M ⟶ M') :
-    derivedSheafExtMap Rc n (𝟙 A) (DerivedCategory.Q.map α) ≫
-        (derivedSheafExtIsoHomologySheafHomComplex Rc P M' n hbdd hterm A e).hom =
-      (derivedSheafExtIsoHomologySheafHomComplex Rc P M n hbdd hterm A e).hom ≫
-        HomologicalComplex.homologyMap (RingedSite.homMap (ringedSite Rc) (𝟙 P) α) n := by
-  have hM := strictlyPerfectHomComparison_isIso Rc P M hbdd hterm
-  have hM' := strictlyPerfectHomComparison_isIso Rc P M' hbdd hterm
+    derivedSheafExtMap Rc n (𝟙 (DerivedCategory.Q.obj P)) (DerivedCategory.Q.map α) ≫
+        ((DerivedCategory.homologyFunctor (StructureSheafModules Rc) n).mapIso
+          (@asIso _ _ _ _ _ (strictlyPerfectHomComparison_isIso Rc P M' hbdd hterm))).inv =
+      ((DerivedCategory.homologyFunctor (StructureSheafModules Rc) n).mapIso
+          (@asIso _ _ _ _ _ (strictlyPerfectHomComparison_isIso Rc P M hbdd hterm))).inv ≫
+        (DerivedCategory.homologyFunctor (StructureSheafModules Rc) n).map
+          (DerivedCategory.Q.map (RingedSite.homMap (ringedSite Rc) (𝟙 P) α)) := by
   have hcmp : DerivedCategory.Q.map (RingedSite.homMap (ringedSite Rc) (𝟙 P) α) ≫
         strictlyPerfectHomComparison Rc P M' =
       strictlyPerfectHomComparison Rc P M ≫
         derivedSheafHomMap Rc (𝟙 (DerivedCategory.Q.obj P)) (DerivedCategory.Q.map α) :=
     (RingedSite.strictlyPerfectHomComparison_naturality
         (ringedSite Rc) (derivedInternalHom Rc) P P M M' (𝟙 P) α).trans
-      (congrArg (fun u : DerivedCategory.Q.obj P ⟶ DerivedCategory.Q.obj P =>
+      (congrArg (fun u : DerivedCategory.Q.obj P ⟶ DerivedCategory.Q.obj P ↦
           strictlyPerfectHomComparison Rc P M ≫
             derivedSheafHomMap Rc u (DerivedCategory.Q.map α))
         (DerivedCategory.Q.map_id P))
@@ -100,20 +85,27 @@ theorem derivedSheafExtIsoHomologySheafHomComplex_naturality_target (n : ℤ)
     (((DerivedCategory.homologyFunctor (StructureSheafModules Rc) n).map_comp
           (DerivedCategory.Q.map (RingedSite.homMap (ringedSite Rc) (𝟙 P) α))
           (strictlyPerfectHomComparison Rc P M')).symm.trans
-      (congrArg (fun u => (DerivedCategory.homologyFunctor (StructureSheafModules Rc) n).map u)
+      (congrArg (fun u ↦ (DerivedCategory.homologyFunctor (StructureSheafModules Rc) n).map u)
         hcmp)).trans
       ((DerivedCategory.homologyFunctor (StructureSheafModules Rc) n).map_comp
         (strictlyPerfectHomComparison Rc P M)
         (derivedSheafHomMap Rc (𝟙 (DerivedCategory.Q.obj P)) (DerivedCategory.Q.map α)))
-  have key : derivedSheafExtMap Rc n (𝟙 (DerivedCategory.Q.obj P)) (DerivedCategory.Q.map α) ≫
-        ((DerivedCategory.homologyFunctor (StructureSheafModules Rc) n).mapIso
-          (@asIso _ _ _ _ _ hM')).inv =
-      ((DerivedCategory.homologyFunctor (StructureSheafModules Rc) n).mapIso
-          (@asIso _ _ _ _ _ hM)).inv ≫
-        (DerivedCategory.homologyFunctor (StructureSheafModules Rc) n).map
-          (DerivedCategory.Q.map (RingedSite.homMap (ringedSite Rc) (𝟙 P) α)) := by
-    rw [Iso.comp_inv_eq, Category.assoc]
-    exact (Iso.eq_inv_comp _).mpr hA.symm
+  rw [Iso.comp_inv_eq, Category.assoc]
+  exact (Iso.eq_inv_comp _).mpr hA.symm
+
+/-- Let `P` have finitely many nonzero terms, all direct summands of finite free modules, and
+represent `A`. The isomorphism of `Ext^n(A, M)` with the cohomology sheaf of `SheafHom^•(P, M)` is
+natural in `M`. -/
+theorem derivedSheafExtIsoHomologySheafHomComplex_naturality_target (n : ℤ)
+    (hbdd : {i : ℤ | ¬ IsZero (P.X i)}.Finite)
+    (hterm : ∀ i : ℤ, RingedSite.IsFiniteFreeSummand (ringedSite Rc) (P.X i))
+    (A : DerivedCategory (StructureSheafModules Rc))
+    (e : DerivedCategory.Q.obj P ≅ A)
+    {M' : CochainComplex (StructureSheafModules Rc) ℤ} (α : M ⟶ M') :
+    derivedSheafExtMap Rc n (𝟙 A) (DerivedCategory.Q.map α) ≫
+        (derivedSheafExtIsoHomologySheafHomComplex Rc P M' n hbdd hterm A e).hom =
+      (derivedSheafExtIsoHomologySheafHomComplex Rc P M n hbdd hterm A e).hom ≫
+        HomologicalComplex.homologyMap (RingedSite.homMap (ringedSite Rc) (𝟙 P) α) n := by
   have hsplit : derivedSheafExtMap Rc n (𝟙 A) (DerivedCategory.Q.map α) ≫
         derivedSheafExtMap Rc n e.hom (𝟙 (DerivedCategory.Q.obj M')) =
       derivedSheafExtMap Rc n e.hom (𝟙 (DerivedCategory.Q.obj M)) ≫
@@ -123,14 +115,12 @@ theorem derivedSheafExtIsoHomologySheafHomComplex_naturality_target (n : ℤ)
   have hfac := DerivedCategory.homologyFunctorFactors_hom_naturality
     (C := StructureSheafModules Rc) (RingedSite.homMap (ringedSite Rc) (𝟙 P) α) n
   dsimp only [derivedSheafExtIsoHomologySheafHomComplex, Iso.trans_hom]
-  exact paste_three_squares _ _ _ _ _ _ _ _ _ _ hsplit key hfac
+  exact paste_three_squares _ _ _ _ _ _ _ _ _ _ hsplit
+    (homologyMap_strictlyPerfectHomComparison_inv_naturality Rc P M n hbdd hterm α) hfac
 
-/-- The Ext sheaves computed by a strictly perfect resolution are natural in the target. Let
-`π : P ⟶ K` be a quasi-isomorphism with `P` bounded and every term of `P` a direct summand of a
-finite free `O_X`-module, and let `α : M ⟶ M'` be a morphism of complexes. The identification
-`DCAG.SheafOfModules.derivedSheafExtIsoHomologyOfResolution` carries the map of Ext sheaves
-`Ext^n_{O_X}(K, M) ⟶ Ext^n_{O_X}(K, M')` induced by `Q(α)` to the map
-`H^n(SheafHom^•(P, M)) ⟶ H^n(SheafHom^•(P, M'))` induced by `α` on internal Hom complexes. -/
+/-- Let `P ⟶ K` be a quasi-isomorphism, and let `P` have finitely many nonzero terms, all direct
+summands of finite free modules. The isomorphism of `Ext^n(K, M)` with the cohomology sheaf of
+`SheafHom^•(P, M)` is natural in `M`. -/
 theorem derivedSheafExtIsoHomologyOfResolution_naturality_target (n : ℤ)
     (hbdd : {i : ℤ | ¬ IsZero (P.X i)}.Finite)
     (hterm : ∀ i : ℤ, RingedSite.IsFiniteFreeSummand (ringedSite Rc) (P.X i))

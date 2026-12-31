@@ -5,12 +5,17 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackCompositionCanonical
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackComposition
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DqcFunctors.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardShift
 public import Mathlib.CategoryTheory.Adjunction.Mates
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
 
 /-!
 # The definitions of the adjoint pair `(^*, _*)` on `D_qc`
@@ -83,9 +88,9 @@ quasi-compact and quasi-separated (Stacks 073B (1) and 03KR).  An abbreviation, 
 monoidal structure of `pushQc` applies. -/
 abbrev pushSp (f : X ⟶ Y) : (Dqc X.obj).FullSubcategory ⥤ (Dqc Y.obj).FullSubcategory :=
   pushQc f.hom
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.obj.2 Y.property.2
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS Y.obj.2 Y.property.2
       X.property.1 f.hom.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.obj.2
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS X.obj.2
       X.property.2
       f.hom.hom)
 

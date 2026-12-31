@@ -2,44 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Decent/Points.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Specializations
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.Topology.Sober.Defs
 
 /-!
 # The point space of a decent algebraic space is Kolmogorov
 
-Let `X` be an algebraic space over a scheme `S` every point of which has finite fibres in
-every étale chart of `X` by an affine scheme — condition `(α)` of Stacks 03JX, which is in
-particular what Stacks 03I8's definition of a *decent* algebraic space gives. Two points of
-`X` which are topologically indistinguishable in the point topology of Stacks 03BX are then
-equal: the space `|X|` is Kolmogorov. This is **Stacks 03K3**.
-
 ## Main results
 
-* `AlgebraicGeometry.Space.t0Space_points_of_hasFiniteChartFibers`: **Stacks 03K3**.
-
-## Implementation notes
-
-Two indistinguishable points specialize to one another, so each of the two specializations
-lifts to a surjective étale scheme atlas of `X` by Stacks 03K2. Composing the two lifts gives
-two points of the atlas above the *same* point of `X`, one a specialization of the other,
-which Stacks 03K5 identifies. That collapses the lifted chain to a pair of indistinguishable
-points of the atlas, and these are equal because the points of a represented presheaf are the
-points of the representing scheme, a Kolmogorov space.
-
-Decency is spelled here as `AlgebraicGeometry.Space.HasFiniteChartFibersAtEveryPoint`,
-condition `(α)` of Stacks 03JX, which is what the argument uses; see the implementation notes
-of `library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Specializations.lean` for the relation
-between that predicate, condition `(γ)` and `AlgebraicGeometry.Space.IsDecentSpace`.
-
-The Kolmogorov property is Mathlib's `T0Space`, which is the first half of
-`IsSoberSpace` — soberness in the sense of Stacks 004X — through
-`isSoberSpace_iff_t0Space_and_quasiSober`.
+* `AlgebraicGeometry.Space.t0Space_points_of_hasFiniteChartFibers`: if the étale charts of an
+  algebraic space `X` by affine schemes have finite fibres, then `|X|` is Kolmogorov
 
 ## References
 
@@ -58,9 +33,8 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Stacks 03K3.** The point space of an algebraic space over `S` all of whose points have
-finite fibres in every étale chart by an affine scheme — in particular, of a decent algebraic
-space — is Kolmogorov. -/
+/-- Let `X` be an algebraic space whose étale charts by affine schemes have finite fibres, for
+example a decent one. Then `|X|` is Kolmogorov ([Stacks, Tag 03K3]). -/
 @[stacks 03K3]
 theorem t0Space_points_of_hasFiniteChartFibers
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
@@ -69,14 +43,10 @@ theorem t0Space_points_of_hasFiniteChartFibers
   refine ⟨fun x y hxy ↦ ?_⟩
   obtain ⟨U, φ, hsurj, hφ⟩ := hX.exists_atlas
   obtain ⟨p, hp⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS X hX U φ).1 hsurj y
-  -- Lift the specialization `x ⤳ y` to the atlas, from the chosen point above `y`.
-  obtain ⟨p₁, hp₁p, hφp₁⟩ := exists_specializes_pointsMap_eq_of_isEtale B S hS hX
+  obtain ⟨p₁, hp₁p, hφp₁⟩ := exists_specializes_pointsMap_eq_of_isEtale B S hS
     hxy.specializes (hdecent x) U φ hφ p hp
-  -- Lift the specialization `y ⤳ x` back, from the point just produced.
-  obtain ⟨p₂, hp₂p₁, hφp₂⟩ := exists_specializes_pointsMap_eq_of_isEtale B S hS hX
+  obtain ⟨p₂, hp₂p₁, hφp₂⟩ := exists_specializes_pointsMap_eq_of_isEtale B S hS
     hxy.specializes' (hdecent y) U φ hφ p₁ hφp₁
-  -- `p` and `p₂` lie above the same point of `X` and specialize, so Stacks 03K5 identifies
-  -- them; the lifted chain therefore collapses.
   have hpp₂ : p = p₂ :=
     eq_of_specializes_of_pointsMap_eq_of_hasFiniteChartFibers B S hS hX hdecent U φ hφ p p₂
       (hp.trans hφp₂.symm) (hp₂p₁.trans hp₁p)

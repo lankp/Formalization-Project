@@ -6,11 +6,22 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedSupport
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackPerfectAndPseudoCoherent
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackFlatPseudoCoherent
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
+public import SchemeTheory.Descent.AssociatedModule.GlobalGenerators
+public import SchemeTheory.Descent.AssociatedModule.ObjectRestriction
+public import SchemeTheory.Descent.AssociatedModule.UnitQuasicoherent
+public import SchemeTheory.Descent.FpqcHomSheafRefinement
 public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
 public import SchemeTheory.Schemes.Pullback.StalkFromSpecStalk
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Precoverage
+public import SchemeTheory.TopologiesOnSchemes.QuasicoherentSiteEquivalence
 
 /-!
 # Derived pullback along a flat morphism of schemes
@@ -85,7 +96,7 @@ $Lf^*R\mathcal{H}om(E, F) \to R\mathcal{H}om(Lf^*E, Lf^*F)$ is an isomorphism.  
 `DCAG.Cohomology.DerivedInternalHomPullback.isIso_derivedPullbackSheafHomMap_of_isPseudoCoherent`
 ([Stacks, Tag 0GM7] (2)). -/
 def derivedPullbackDerivedSheafHomIso [Flat f] (E F : DerivedCategory X.Modules)
-    (hE : RingedSpace.PseudoCoherence.IsPseudoCoherent (X := X.toRingedSpace) E)
+    (hE : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) E)
     (hF : RingedSpace.IsLocallyBoundedBelow X.toRingedSpace F) :
     (derivedPullbackModules f).obj
         (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F) ≅

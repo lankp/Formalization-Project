@@ -2,43 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleAffineBijective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSectionsComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAffineComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAssociatedModule
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.RingTheory.Etale.Finite
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import SchemeTheory.Descent.Topologies.BigFppfStructureSheaf
+public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
+public import SchemeTheory.TopologiesOnSchemes.AssociatedModuleAffineBaseChange
 
 /-!
-# Bijectivity over affine charts is bijectivity
+# Morphisms which are bijective on affine étale charts
 
-Let `F` be an algebraic space over a scheme `S` contained in a big fppf site `B`.  A morphism of
-sheaves of modules on the small étale site of `F` whose map on sections is bijective over every
-étale chart with affine underlying scheme is an isomorphism, hence bijective on the sections
-over every étale chart.
-
-The affine étale charts form a dense subsite of the small étale site (Stacks 04JS), so
-bijectivity over the affine charts is local bijectivity, and a locally bijective morphism of
-sheaves of modules is an isomorphism.  This is the statement of
-`AlgebraicGeometry.Space.SmallEtale.isIso_of_bijective_app_of_isAffine` of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SliceAffineComparison.lean` for the
-small étale site
-itself rather than for a slice of it.
+A morphism of sheaves of modules on the small étale site of an algebraic space is an isomorphism if
+it is bijective on the sections over affine étale charts. A morphism of presheaves of abelian groups
+with this property becomes an isomorphism after sheafification.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SmallEtale.isIso_of_bijective_app_of_isAffineChart`: a morphism of
-  sheaves of modules on the small étale site which is bijective on the sections over the affine
-  charts is an isomorphism.
+* `AlgebraicGeometry.Space.SmallEtale.isIso_of_bijective_app_of_isAffineChart`: the case of sheaves
+  of modules.
 * `AlgebraicGeometry.Space.SmallEtale.isIso_presheafToSheaf_map_of_bijective_app_of_isAffineChart`:
-  a morphism of presheaves of abelian groups bijective on the sections over the affine charts
-  becomes an isomorphism after sheafification.
+  the case of presheaves of abelian groups.
 
 ## References
 
 * [Stacks Project, Tag 04JS](https://stacks.math.columbia.edu/tag/04JS)
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory Opposite
 
@@ -50,8 +53,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
 include hF in
-/-- **Surjectivity on sections over affine charts is local surjectivity** on the small étale
-site: every section is, on a covering by affine charts, in the image. -/
+/-- A morphism of sheaves of modules which is surjective on the sections over affine étale charts is
+locally surjective. -/
 theorem isLocallySurjective_of_surjective_app_of_isAffineChart
     {M N : SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F
         hF).O)}
@@ -74,8 +77,8 @@ theorem isLocallySurjective_of_surjective_app_of_isAffineChart
   exact hgl
 
 include hF in
-/-- **Injectivity on sections over affine charts is local injectivity** on the small étale
-site: two sections with the same image agree on a covering by affine charts. -/
+/-- A morphism of sheaves of modules which is injective on the sections over affine étale charts is
+locally injective. -/
 theorem isLocallyInjective_of_injective_app_of_isAffineChart
     {M N : SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F
         hF).O)}
@@ -95,7 +98,7 @@ theorem isLocallyInjective_of_injective_app_of_isAffineChart
       ((PresheafOfModules.toPresheaf _).map φ.val) map.op x
     have hy := NatTrans.naturality_apply
       ((PresheafOfModules.toPresheaf _).map φ.val) map.op y
-    exact hx.trans ((congrArg (fun z => ((PresheafOfModules.toPresheaf _).obj N.val).map map.op z)
+    exact hx.trans ((congrArg (fun z ↦ ((PresheafOfModules.toPresheaf _).obj N.val).map map.op z)
       hxy).trans hy.symm)
   have hgl := (Presheaf.equalizerSieve
       (F := (PresheafOfModules.toPresheaf _).obj M.val) x y).downward_closed hm lift
@@ -103,9 +106,8 @@ theorem isLocallyInjective_of_injective_app_of_isAffineChart
   exact hgl
 
 include hF in
-/-- **A morphism of sheaves of modules on the small étale site of an algebraic space which is
-bijective on the sections over the affine charts is an isomorphism.**  Nothing is assumed over a
-non-affine chart: the affine charts cover, so the morphism is locally bijective. -/
+/-- A morphism of sheaves of modules which is bijective on the sections over affine étale charts is
+an isomorphism. -/
 theorem isIso_of_bijective_app_of_isAffineChart
     {M N : SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F
         hF).O)}
@@ -114,9 +116,9 @@ theorem isIso_of_bijective_app_of_isAffineChart
       Function.Bijective (φ.val.app (op Z)).hom) :
     IsIso φ :=
   have := isLocallyInjective_of_injective_app_of_isAffineChart B S hS F hF φ
-    fun Z hZ => (h Z hZ).1
+    fun Z hZ ↦ (h Z hZ).1
   have := isLocallySurjective_of_surjective_app_of_isAffineChart B S hS F hF φ
-    fun Z hZ => (h Z hZ).2
+    fun Z hZ ↦ (h Z hZ).2
   DCAG.SheafOfModules.isIso_of_isLocallyBijective φ
 
 /-! ### Presheaves of abelian groups -/
@@ -126,8 +128,8 @@ section Presheaf
 variable {P Q : (SmallEtale B S hS F)ᵒᵖ ⥤ AddCommGrpCat.{m}} (α : P ⟶ Q)
 
 include hF in
-/-- **Surjectivity on sections over affine charts is local surjectivity**, for a morphism of
-presheaves of abelian groups on the small étale site. -/
+/-- A morphism of presheaves of abelian groups which is surjective on the sections over affine étale
+charts is locally surjective. -/
 theorem isLocallySurjective_presheaf_of_surjective_app_of_isAffineChart
     (h : ∀ Z : SmallEtale B S hS F, IsAffine (chartScheme Z) →
       Function.Surjective (α.app (op Z))) :
@@ -142,8 +144,8 @@ theorem isLocallySurjective_presheaf_of_surjective_app_of_isAffineChart
   exact (Presheaf.imageSieve α s).downward_closed (f := map) ⟨t, ht⟩ lift
 
 include hF in
-/-- **Injectivity on sections over affine charts is local injectivity**, for a morphism of
-presheaves of abelian groups on the small étale site. -/
+/-- A morphism of presheaves of abelian groups which is injective on the sections over affine étale
+charts is locally injective. -/
 theorem isLocallyInjective_presheaf_of_injective_app_of_isAffineChart
     (h : ∀ Z : SmallEtale B S hS F, IsAffine (chartScheme Z) →
       Function.Injective (α.app (op Z))) :
@@ -156,13 +158,13 @@ theorem isLocallyInjective_presheaf_of_injective_app_of_isAffineChart
   have hm : (Presheaf.equalizerSieve (F := P) x y).arrows map :=
     h ((AffineEtale.inclusion B S hS F).obj A) A.property <|
       (NatTrans.naturality_apply α map.op x).trans
-        ((congrArg (fun z => Q.map map.op z) hxy).trans (NatTrans.naturality_apply α map.op y).symm)
+        ((congrArg (fun z ↦ Q.map map.op z) hxy).trans (NatTrans.naturality_apply α map.op y).symm)
   rw [← fac]
   exact (Presheaf.equalizerSieve (F := P) x y).downward_closed hm lift
 
 include hF in
-/-- **A morphism of presheaves of abelian groups on the small étale site which is bijective on
-the sections over the affine charts becomes an isomorphism after sheafification.** -/
+/-- A morphism of presheaves of abelian groups which is bijective on the sections over affine étale
+charts becomes an isomorphism after sheafification. -/
 theorem isIso_presheafToSheaf_map_of_bijective_app_of_isAffineChart
     [HasSheafify (topology B S hS F) AddCommGrpCat.{m}]
     [(topology B S hS F).WEqualsLocallyBijective AddCommGrpCat.{m}]
@@ -170,14 +172,12 @@ theorem isIso_presheafToSheaf_map_of_bijective_app_of_isAffineChart
       Function.Bijective (α.app (op Z))) :
     IsIso ((presheafToSheaf (topology B S hS F) AddCommGrpCat.{m}).map α) := by
   have := isLocallyInjective_presheaf_of_injective_app_of_isAffineChart B S hS F hF α
-    fun Z hZ => (h Z hZ).1
+    fun Z hZ ↦ (h Z hZ).1
   have := isLocallySurjective_presheaf_of_surjective_app_of_isAffineChart B S hS F hF α
-    fun Z hZ => (h Z hZ).2
+    fun Z hZ ↦ (h Z hZ).2
   exact (GrothendieckTopology.W_iff _ α).1
     ((GrothendieckTopology.W_iff_isLocallyBijective _ α).2 ⟨inferInstance, inferInstance⟩)
 
 end Presheaf
 
 end AlgebraicGeometry.Space.SmallEtale
-
-end

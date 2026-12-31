@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/QuasicoherentModuleOfReindex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -184,7 +185,7 @@ theorem transitionOfReindex_cocycle
   rw [groupoidPullbackTransition_eq_transitionReindex,
     transitionReindex_eq_modulePullbackReindex, groupoidTransitionComposite_eq,
     transitionComposite_eq_comp]
-  exact modulePullbackReindex_cocycle_of_flatten (modulePullbackCompIsoAssoc B S hS) ρ τ M α
+  exact modulePullbackReindex_cocycle_of_flatten ρ τ M α
     (transitionOfReindex Γ ρ M α τ ha hb)
     (modulePullbackFlatten_transitionOfReindex Γ ρ M α τ ha hb)
     (firstArrow Γ) (secondArrow Γ) Γ.comp (firstArrow Γ ≫ τ) (secondArrow Γ ≫ τ) (Γ.comp ≫ τ)
@@ -217,7 +218,7 @@ theorem transitionOfReindex_unit (hunit : TransitionUnit B S hS M α (identityAr
     modulePullbackReindex_comp₃ B S hS _ _ _ _,
     modulePullbackReindex_pullbackTransport _ ha M e₁,
     modulePullbackReindex_pullbackTransport _ hb M e₂,
-    modulePullbackReindex_comp' (modulePullbackCompIsoAssoc B S hS) (identityArrow Γ) τ _ rfl α
+    modulePullbackReindex_comp' (identityArrow Γ) τ _ rfl α
       E₁ E₂, hunit.eq' hab,
     pullbackTransport_comp₃ B S hS M E₁ hab E₂ (E₁.trans (hab.trans E₂)),
     pullbackTransport_comp₃ B S hS M e₁ _ e₂ E]

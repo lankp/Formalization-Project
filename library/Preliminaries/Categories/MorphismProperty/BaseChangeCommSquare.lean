@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/MorphismProperty/BaseChangeCommSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,18 +10,7 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting
 public import Mathlib.CategoryTheory.MorphismProperty.Limits
 
 /-!
-# Base change of a morphism property across a commuting square
-
-Let `P` be a morphism property stable under base change, let `f : X ⟶ Y`, and let
-`a ≫ g = b ≫ h` be a commuting square whose two composites land in `Y`. Then the base change of
-`f` along `g` carries `P` only if the base change along `b` of the base change along `h` does:
-both are base changes of `f` along the common composite `a ≫ g = b ≫ h`, and the two iterated
-fibre products are identified by the associativity isomorphism
-`CategoryTheory.Limits.pullbackLeftPullbackSndIso`.
-
-## Main results
-
-* `CategoryTheory.MorphismProperty.pullbackSnd_of_comm`: the transport across the square.
+# Base change of a morphism property across a commutative square
 -/
 
 @[expose] public section
@@ -30,9 +19,9 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace CategoryTheory.MorphismProperty
 
-/-- A two-square cancellation for a base-change-stable morphism property: given a commuting
-square `a ≫ g = b ≫ h`, the property of the base change of `f` along `g` transports to the base
-change along `b` of the base change along `h`. -/
+/-- Let `P` be a morphism property stable under base change and `a ≫ g = b ≫ h` a commutative square
+whose composites end in `Y`. If the base change of `f : X ⟶ Y` along `g` has `P`, so does the base
+change along `b` of its base change along `h`. -/
 theorem pullbackSnd_of_comm {C : Type*} [Category* C] [HasPullbacks C]
     (P : MorphismProperty C) [P.IsStableUnderBaseChange] {X Y A A' D : C}
     (f : X ⟶ Y) (g : A ⟶ Y) (h : A' ⟶ Y) (a : D ⟶ A) (b : D ⟶ A')
@@ -46,7 +35,7 @@ theorem pullbackSnd_of_comm {C : Type*} [Category* C] [HasPullbacks C]
     apply (P.cancel_left_of_respectsIso e₁.hom _).mp
     simpa only [e₁, pullbackLeftPullbackSndIso_hom_snd] using h₁
   have h₃ : P (pullback.snd f (b ≫ h)) :=
-    (congrArg (fun k => P (pullback.snd f k)) comm).mp h₂
+    (congrArg (fun k ↦ P (pullback.snd f k)) comm).mp h₂
   let e₂ := pullbackLeftPullbackSndIso f h b
   apply (P.cancel_left_of_respectsIso e₂.hom _).mpr at h₃
   simpa only [e₂, pullbackLeftPullbackSndIso_hom_snd] using h₃

@@ -99,8 +99,8 @@ theorem isIso_comp_of_isIso_homologyMap {L P W G Q : DerivedCategory C} {l : L �
   · exact ⟨0, (hP i hi).eq_of_src _ _, (hQ i hi).eq_of_src _ _⟩
   · rw [Functor.map_comp]
     exact IsIso.comp_isIso'
-      (DCAG.TruncationLevel.isIso_homologyMap_mor₂ _ h₁ i (hL i hi) (hL _ (by lia)))
-      (DCAG.TruncationLevel.isIso_homologyMap_mor₂ _ h₂ i (hG i (by lia)) (hG _ (by lia)))
+      (DerivedCategory.isIso_homologyMap_mor₂ _ h₁ i (hL i hi) (hL _ (by lia)))
+      (DerivedCategory.isIso_homologyMap_mor₂ _ h₂ i (hG i (by lia)) (hG _ (by lia)))
 
 /-- Let `G ⟶ τ^{≥ m} P ⟶ Q` be distinguished with `G` in degrees at most `m`.  Then the cone of the
 composite `P ⟶ τ^{≥ m} P ⟶ Q` lies in degrees at most `n`, for every `n ≥ m - 1`. -/

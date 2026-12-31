@@ -2,27 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/ChangeOfRings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib
+public import Mathlib.RingTheory.RingHom.Flat
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Module
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Pseudo-coherence under change of rings
 
-Let `A → B` be a homomorphism of rings.
-
-Extension of scalars along a *flat* such homomorphism of *commutative* rings is exact, hence
-carries `m`-pseudo-coherent and pseudo-coherent `A`-modules to `m`-pseudo-coherent and
-pseudo-coherent `B`-modules.
-
-Restriction of scalars along a homomorphism for which `B` is pseudo-coherent *as an `A`-module*
-both preserves and reflects pseudo-coherence: a complex of `B`-modules is `m`-pseudo-coherent
-over `B` if and only if its restriction of scalars is `m`-pseudo-coherent over `A`, and likewise
-for pseudo-coherence.
+Flat extension of scalars preserves pseudo-coherence.  If `B` is pseudo-coherent as an `A`-module, a
+complex of `B`-modules is pseudo-coherent over `B` if and only if it is so over `A`.
 
 ## Main results
 
@@ -36,32 +28,6 @@ for pseudo-coherence.
   `DCAG.PseudoCoherence.restrictScalars_preservesFiniteColimits`: exactness of
   restriction of scalars along a homomorphism of possibly noncommutative rings.
 
-## Implementation notes
-
-Both alternatives of each source statement's "respectively" are combined into a conjunction.
-
-For 066C the extension-of-scalars functor represents `B ⊗_A M`, canonically isomorphic to the
-source's `M ⊗_A B` because the rings are commutative. The source allows an arbitrary flat ring
-map, so the two coefficient rings have independent universes, as does the module carrier. The
-transport itself is `exactFunctor_preserves_pseudoCoherent`; flatness enters only to supply
-exactness of extension of scalars.
-
-For 064Z the complex and its restriction of scalars are sent to their respective derived
-categories by the localization functor. Both complexes use the common module universe
-`max u v w`, which contains both rings and therefore the finite free modules needed to witness
-pseudo-coherence on either side. The forward direction resolves the complex by a bounded
-finite free approximation and transports it degreewise through Stacks 064Y; the reverse
-direction is an induction on the width of the cohomological support, at each step splitting off
-the top cohomology by a single finite free module and using the two-out-of-three property of
-Stacks 064R.
-
-Neither ring is assumed commutative for 064Z: the source states it for commutative rings, but
-every step is about the `A`-module structures obtained by restriction, and pseudo-coherence,
-`Module.Finite` and `Module.Free` are available over an arbitrary ring. The generality is used
-by Stacks 0CSF, where `B` is the opposite ring of a possibly noncommutative algebra. Mathlib's
-exactness instances for `ModuleCat.restrictScalars` assume commutative rings, so the two
-instances needed are re-established here at the general signature.
-
 ## References
 
 * [Stacks Project, Tag 064Z](https://stacks.math.columbia.edu/tag/064Z)
@@ -69,9 +35,6 @@ instances needed are re-established here at the general signature.
 -/
 
 @[expose] public section
-
--- Needed so that the single-complex normalisations below close by `rfl`.
-set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
@@ -83,7 +46,7 @@ universe u v w u₁
 
 /-! ### Flat extension of scalars -/
 
-/-- **Stacks 066C.** Extension of scalars along a flat ring homomorphism preserves
+/-- Stacks 066C. Extension of scalars along a flat ring homomorphism preserves
 `m`-pseudo-coherent modules for every integer `m` and preserves pseudo-coherent modules. -/
 @[stacks 066C]
 theorem extensionScalars_preserves_pseudoCoherent
@@ -96,40 +59,22 @@ theorem extensionScalars_preserves_pseudoCoherent
   let : Algebra A B := ((algebraMap B B).comp f).toAlgebra
   have : Module.Flat A B := hf
   let F := ModuleCat.extendScalars.{u, v, w} f
-  have : F.Additive := by
-    constructor
-    intro X Y g h
-    exact ModuleCat.hom_ext (LinearMap.baseChange_add (A := B) (f := g.hom) (g := h.hom))
+  have : F.Additive := ⟨fun {_ _ g h} ↦
+    ModuleCat.hom_ext (LinearMap.baseChange_add (A := B) (f := g.hom) (g := h.hom))⟩
   have hexact : ∀ S : ShortComplex (ModuleCat.{w} A), S.Exact → (S.map F).Exact := by
     intro S hS
     rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hS ⊢
     exact Module.Flat.lTensor_exact B hS
-  have hlimits := ((Functor.exact_tfae F).out 2 4).mp hexact
-  have : PreservesFiniteLimits F := hlimits.1
-  have : PreservesFiniteColimits F := hlimits.2
-  have hF : ∀ N : ModuleCat.{w} A, Module.Finite A N → Module.Free A N →
+  obtain ⟨_, _⟩ : PreservesFiniteLimits F ∧ PreservesFiniteColimits F :=
+    ((Functor.exact_tfae F).out 2 4).mp hexact
+  have hF (N : ModuleCat.{w} A) (_ : Module.Finite A N) (_ : Module.Free A N) :
       Module.Finite B (F.obj N) ∧ Module.Free B (F.obj N) := by
-    intro N hfinite hfree
-    have := hfinite
-    have := hfree
     change Module.Finite B (TensorProduct A B N) ∧ Module.Free B (TensorProduct A B N)
     exact ⟨inferInstance, inferInstance⟩
   have h := exactFunctor_preserves_pseudoCoherent F hF
     ((DerivedCategory.singleFunctor (ModuleCat.{w} A) 0).obj M)
   let e := (F.mapDerivedCategorySingleFunctor 0).app M
-  constructor
-  · intro m hM
-    obtain ⟨E, hE, α, hiso, hepi⟩ := h.1 m hM
-    refine ⟨E, hE, α ≫ e.hom, ?_, ?_⟩
-    · intro i hi
-      rw [Functor.map_comp]
-      have := hiso i hi
-      infer_instance
-    · rw [Functor.map_comp]
-      infer_instance
-  · intro hM
-    obtain ⟨E, hE, ⟨eE⟩⟩ := h.2 hM
-    exact ⟨E, hE, ⟨eE ≪≫ e⟩⟩
+  exact ⟨fun m hM ↦ (h.1 m hM).of_iso e, fun hM ↦ (h.2 hM).ofIso e⟩
 
 /-! ### Exactness of restriction of scalars -/
 
@@ -250,14 +195,14 @@ private lemma cone_isLE_of_approximation
   rw [DerivedCategory.isLE_iff]
   intro i hi
   have hαepi : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map α) := by
-    rcases (show m ≤ i by omega).eq_or_lt with rfl | hlt
+    rcases (show m ≤ i by lia).eq_or_lt with rfl | hlt
     · exact hepi
     · exact @IsIso.epi_of_iso _ _ _ _ _ (hiso i hlt)
   have hβ : (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map T.mor₂ = 0 :=
     (DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff T hT i).1 hαepi
   have hδα : DerivedCategory.HomologySequence.δ T i (i + 1) rfl = 0 :=
     (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff T hT i (i + 1) rfl).1
-      (@IsIso.mono_of_iso _ _ _ _ _ (hiso (i + 1) (by omega)))
+      (@IsIso.mono_of_iso _ _ _ _ _ (hiso (i + 1) (by lia)))
   exact (DerivedCategory.HomologySequence.exact₃ T hT i (i + 1) rfl).isZero_of_both_zeros
     hβ hδα
 
@@ -268,8 +213,8 @@ private lemma pseudoCoherentFrom_boundedAbove {R : Type u} [Ring R]
   obtain ⟨E, hE, α, hiso, hepi⟩ := hK
   obtain ⟨b, hb⟩ := hE.upperBound
   refine ⟨max m b, (DerivedCategory.isLE_iff _ _).2 fun i hi ↦ ?_⟩
-  have := hiso i (by omega)
-  exact (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj E) b i (by omega)).of_iso
+  have := hiso i (by lia)
+  exact (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj E) b i (by lia)).of_iso
     (asIso ((DerivedCategory.homologyFunctor _ i).map α)).symm
 
 /-- Cohomology in degrees `≤ m - 1` gives `m`-pseudo-coherence. -/
@@ -277,10 +222,10 @@ private lemma isPseudoCoherentFrom_of_isLE {R : Type u} [Ring R]
     (K : DerivedCategory (ModuleCat.{v} R)) (m : ℤ) [K.IsLE (m - 1)] :
     IsPseudoCoherentFrom K m :=
   isPseudoCoherentFrom_of_homology_isZero K m fun i hi ↦
-    DerivedCategory.isZero_of_isLE K (m - 1) i (by omega)
+    DerivedCategory.isZero_of_isLE K (m - 1) i (by lia)
 
-/-- An exact functor between module categories preserves the bound on cohomology. -/
-@[sga "6 I 2.13" "Clause, special case"]
+/-- An exact functor between module categories preserves the bound on cohomology. See also
+[SGA, 6 I 2.13]. -/
 private lemma mapDerivedCategory_isLE {R : Type u} {S : Type u₁} [Ring R] [Ring S]
     (F : ModuleCat.{v} R ⥤ ModuleCat.{w} S) [F.Additive]
     [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -315,39 +260,6 @@ private lemma finite_of_restrictScalars_finite
   have : IsScalarTower A B ((ModuleCat.restrictScalars f).obj M) :=
     ⟨fun a b x ↦ show (f a * b) • (x : M) = f a • b • (x : M) from mul_smul _ _ _⟩
   exact Module.Finite.of_restrictScalars_finite A B ((ModuleCat.restrictScalars f).obj M)
-
-/-- An object with cohomology bounded above by `n` and finite top cohomology admits an
-approximation by a finite free module placed in degree `n`. -/
-private lemma exists_finiteFree_top_approximation_of_isLE
-    {R : Type u} [Ring R] [Small.{v} R]
-    (K : DerivedCategory (ModuleCat.{v} R)) (n : ℤ) [K.IsLE n]
-    [Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).obj K)] :
-    ∃ E : CochainComplex (ModuleCat.{v} R) ℤ, IsBoundedFiniteFree E ∧
-      ∃ α : DerivedCategory.Q.obj E ⟶ K,
-        (∀ i : ℤ, n < i → IsIso ((DerivedCategory.homologyFunctor _ i).map α)) ∧
-        Epi ((DerivedCategory.homologyFunctor _ n).map α) := by
-  let L := DerivedCategory.Q.objPreimage K
-  let e := DerivedCategory.Q.objObjPreimageIso K
-  let eh := (DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).mapIso e.symm ≪≫
-    (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n).app L
-  obtain ⟨P, hfin, hfree, p, hp⟩ := exists_finite_free_epi
-    ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).obj K)
-  obtain ⟨φ, hφ⟩ := exists_hom_from_single_of_projective L n P (p ≫ eh.hom)
-  let E := (CochainComplex.singleFunctor (ModuleCat.{v} R) n).obj P
-  refine ⟨E, isBoundedFiniteFree_single P n, DerivedCategory.Q.map φ ≫ e.hom, ?_, ?_⟩
-  · intro i hi
-    exact (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj E) n i hi).isIso
-      (DerivedCategory.isZero_of_isLE K n i hi) _
-  · rw [Functor.map_comp]
-    have heq : (DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).map
-        (DerivedCategory.Q.map φ) =
-      (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n).hom.app E ≫
-        HomologicalComplex.homologyMap φ n ≫
-          (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n).inv.app L := by
-      simpa using (NatIso.naturality_2
-        (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n) φ).symm
-    rw [heq]
-    infer_instance
 
 /-! ### Restriction of scalars: the two directions -/
 
@@ -391,6 +303,21 @@ private lemma pseudoCoherentFrom_restrictScalars
     have := mapDerivedCategory_isLE F C (m - 1)
     exact isPseudoCoherentFrom_of_isLE _ m
 
+/-- If the restriction of scalars of `K` is `n`-pseudo-coherent and the cohomology of `K` vanishes
+above `n`, then the cohomology of `K` in degree `n` is finite. -/
+private lemma finite_homology_of_pseudoCoherentFrom_restrictScalars
+    {A : Type u} {B : Type v} [Ring A] [Ring B] (f : A →+* B) (n : ℤ)
+    (K : DerivedCategory (ModuleCat.{max u v w} B)) [K.IsLE n]
+    (hK : IsPseudoCoherentFrom ((ModuleCat.restrictScalars f).mapDerivedCategory.obj K) n) :
+    Module.Finite B ((DerivedCategory.homologyFunctor (ModuleCat B) n).obj K) := by
+  let F := ModuleCat.restrictScalars.{max u v w} f
+  have : (F.mapDerivedCategory.obj K).IsLE n := mapDerivedCategory_isLE F K n
+  have hfin := _root_.PseudoCoherence.finite_homology_of_isPseudoCoherentFrom
+    (F.mapDerivedCategory.obj K) n hK (fun i hi ↦ DerivedCategory.isZero_of_isLE _ n i hi)
+  have : Module.Finite A (F.obj ((DerivedCategory.homologyFunctor _ n).obj K)) :=
+    (Module.Finite.equiv_iff ((mapDerivedCategoryHomologyIso F n).app K).toLinearEquiv).mp hfin
+  exact finite_of_restrictScalars_finite f ((DerivedCategory.homologyFunctor _ n).obj K)
+
 /-- Restriction of scalars reflects `m`-pseudo-coherence, by induction on the width `d` of the
 cohomological support above `m - 1`. -/
 private lemma pseudoCoherentFrom_of_restrictScalars_bounded
@@ -412,15 +339,10 @@ private lemma pseudoCoherentFrom_of_restrictScalars_bounded
       intro K hbound hK
       let n : ℤ := m - 1 + (d + 1 : ℕ)
       have : K.IsLE n := hbound
-      have hle : (F.mapDerivedCategory.obj K).IsLE n := mapDerivedCategory_isLE F K n
-      have hfinA := _root_.PseudoCoherence.finite_homology_of_isPseudoCoherentFrom
-        (F.mapDerivedCategory.obj K) n (hK.mono (by dsimp [n]; omega))
-        (fun i hi ↦ DerivedCategory.isZero_of_isLE _ n i hi)
-      let e := (mapDerivedCategoryHomologyIso F n).app K
-      have : Module.Finite A (F.obj ((DerivedCategory.homologyFunctor _ n).obj K)) :=
-        (Module.Finite.equiv_iff e.toLinearEquiv).mp hfinA
-      have := finite_of_restrictScalars_finite f ((DerivedCategory.homologyFunctor _ n).obj K)
-      obtain ⟨E, hE, α, hiso, hepi⟩ := exists_finiteFree_top_approximation_of_isLE K n
+      have := finite_homology_of_pseudoCoherentFrom_restrictScalars f n K
+        (hK.mono (by dsimp [n]; lia))
+      obtain ⟨E, hE, -, -, α, hiso, hepi⟩ :=
+        _root_.DCAG.PseudoCoherence.exists_finiteFree_top_approximation K n
       obtain ⟨C, β, γ, hT, hC⟩ := cone_isLE_of_approximation α hiso hepi
       let T := Triangle.mk α β γ
       have hEC : IsPseudoCoherent (DerivedCategory.Q.obj E) :=
@@ -431,7 +353,7 @@ private lemma pseudoCoherentFrom_of_restrictScalars_bounded
           (F.mapDerivedCategory.map_distinguished T hT)
           (pseudoCoherent_restrictScalars_of_finiteFree f hB E hE (m + 1)) hK
       have hCbound : C.IsLE (m - 1 + d) := by
-        have hn : n - 1 = m - 1 + d := by dsimp [n]; omega
+        have hn : n - 1 = m - 1 + d := by dsimp [n]; lia
         rwa [hn] at hC
       exact _root_.PseudoCoherence.isPseudoCoherent_of_distinguished_two m T hT
         ((pseudoCoherent_iff_all _).mp hEC m) (ih C hCbound hCA)
@@ -450,12 +372,13 @@ private lemma pseudoCoherentFrom_of_restrictScalars
   have hbound : K.IsLE (m - 1 + d) := by
     rw [DerivedCategory.isLE_iff]
     intro i hi
-    exact DerivedCategory.isZero_of_isLE K n i (by dsimp [d] at hi; omega)
+    exact DerivedCategory.isZero_of_isLE K n i (by dsimp [d] at hi; lia)
   exact pseudoCoherentFrom_of_restrictScalars_bounded f hB m d K hbound hK
 
-/-- **Stacks 064Z.** If `B` is pseudo-coherent as an `A`-module, restriction of scalars along
-`A → B` preserves and reflects both `m`-pseudo-coherence and pseudo-coherence of complexes. -/
-@[stacks 064Z, sga "6 III 1.12" "affine case, X = Y"]
+/-- Stacks 064Z. If `B` is pseudo-coherent as an `A`-module, restriction of scalars along
+`A → B` preserves and reflects both `m`-pseudo-coherence and pseudo-coherence of complexes. See
+also [SGA, 6 III 1.12]. -/
+@[stacks 064Z]
 theorem pseudoCoherentFrom_and_pseudoCoherent_iff_restrictScalars
     {A : Type u} {B : Type v} [Ring A] [Ring B] (f : A →+* B)
     (hB : IsModulePseudoCoherent (R := A)
@@ -471,10 +394,10 @@ theorem pseudoCoherentFrom_and_pseudoCoherent_iff_restrictScalars
   have h (n : ℤ) : IsPseudoCoherentFrom (DerivedCategory.Q.obj K) n ↔
       IsPseudoCoherentFrom (DerivedCategory.Q.obj
         ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) n :=
-    ⟨fun hK ↦ (pseudoCoherentFrom_restrictScalars f hB _ n hK).ofIso
+    ⟨fun hK ↦ (pseudoCoherentFrom_restrictScalars f hB _ n hK).of_iso
         (F.mapDerivedCategoryFactors.app K),
       fun hK ↦ pseudoCoherentFrom_of_restrictScalars f hB _ n
-        (hK.ofIso (F.mapDerivedCategoryFactors.app K).symm)⟩
+        (hK.of_iso (F.mapDerivedCategoryFactors.app K).symm)⟩
   refine ⟨h m, ?_⟩
   rw [pseudoCoherent_iff_all, pseudoCoherent_iff_all]
   exact forall_congr' h

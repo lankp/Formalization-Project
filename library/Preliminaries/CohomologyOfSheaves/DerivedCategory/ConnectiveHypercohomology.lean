@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Homology.DerivedCategory.DerivabilityStructureInje
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphism
 public import Preliminaries.Injectives.KInjective.FunctorialResolution
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHom
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 
 /-!
@@ -160,7 +161,8 @@ theorem isZero_homology_derivedSections_of_isZero_negative
     IsZero ((DerivedCategory.homologyFunctor
       (ModuleCat.{u} ((structureSheafRing X).obj.obj (op U))) i).obj
         ((derivedSections (structureSheafRing X) U).obj M)) :=
-  isZero_homology_rightDerived_of_isGE (SheafOfModules.evaluation (structureSheafRing X) (op U))
+  isZero_homology_rightDerived_of_isGE
+    (_root_.SheafOfModules.evaluation (structureSheafRing X) (op U))
     (derivedSections (structureSheafRing X) U)
     ((homotopySections (structureSheafRing X) U).totalRightDerivedUnit DerivedCategory.Qh
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)))

@@ -2,56 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFree/RankFromBasis.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.CategoryTheory.Limits.SmallComplete
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
 public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeOfRank
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
 public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
 public import Preliminaries.SheavesOfModules.LocallyFree
 public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Recognising the rank of a finite locally free morphism from a basis of its sections
-
-A morphism of schemes `p : Z ⟶ Spec R` with affine underlying morphism is finite locally free
-of rank `r` as soon as the `R`-module of global sections of `Z` has a basis indexed by `Fin r`.
-This is the converse of the passage from the sheaf-level rank condition to the module-level one,
-`AlgebraicGeometry.finite_and_finrank_sections_of_isFiniteLocallyFreeOfRank`, and it is what lets
-a rank be *produced* rather than only consumed.
+# The rank of a finite locally free morphism from a basis
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_free`: a free sheaf of modules on
-  a type with `r` elements is finite locally free of rank `r`.
-* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_of_basis`: a morphism to the spectrum of a ring
-  whose underlying morphism is affine and whose global sections have a basis indexed by
-  `Fin r` is finite locally free of rank `r`.
-
-## Implementation notes
-
-The sheaf-level lemma is deliberately stated for an arbitrary sheaf of rings on an arbitrary
-site rather than for `AlgebraicGeometry.Scheme.Modules`. Stated for schemes, the definitional
-unfolding of the site, of `Scheme.ringCatSheaf` and of the generating sections makes the
-`IsIso` goals exceed the default heartbeat limit; with the site abstract nothing unfolds and
-the proof goes through unchanged. It is then applied to a scheme by instantiation, which costs
-nothing. The transport of the rank condition along an isomorphism is
-`AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso`, proved where the rank
-condition is defined.
-
-The rank is produced from a basis through the quasi-coherence of the pushforward of the
-structure sheaf along an affine morphism — the morphism is quasi-compact and quasi-separated,
-so `AlgebraicGeometry.pushforward_isQuasicoherent` (Tag 01LC) applies to the quasi-coherent
-`SheafOfModules.unit` — which identifies that pushforward with the module sheaf of its global
-sections, and `AlgebraicGeometry.tilde_fixed_free_iff_basis` turns the basis into an
-isomorphism of that module sheaf with a free sheaf on `ULift (Fin r)`.
+* `AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_free`: a free sheaf of modules on `r`
+  elements is finite locally free of rank `r`.
+* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_of_basis`: an affine morphism to the spectrum of a ring
+  whose global sections have a basis of `r` elements is finite locally free of rank `r`.
 
 ## References
 
@@ -67,8 +54,7 @@ universe u v u₁
 
 namespace AlgebraicGeometry.SheafOfModules
 
-/-- The free sheaf of modules on a type with `r` elements is finite locally free of rank `r`:
-its tautological generating sections are already an isomorphism. -/
+/-- The free sheaf of modules on `r` elements is finite locally free of rank `r`. -/
 theorem isFiniteLocallyFreeOfRank_free
     {C : Type u₁} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{u}} [∀ X, HasWeakSheafify (J.over X) AddCommGrpCat.{u}]
@@ -87,18 +73,8 @@ namespace DCAG.Morphisms
 
 open _root_.AlgebraicGeometry
 
-/-- A morphism to the spectrum of a ring whose underlying morphism of schemes is affine and
-whose module of global sections has a basis indexed by `Fin r` is finite locally free of
-rank `r`.
-
-The module structure on the global sections is the one induced by the morphism, as in
-`AlgebraicGeometry.finite_and_finrank_sections_of_isFiniteLocallyFreeOfRank`; it is written out
-in the statement rather than introduced by a local instance, so that a caller can supply
-the basis without first reproducing that instance. The base is taken to be an object of
-`CommRingCat` rather than a type with a ring structure, so that the statement applies to
-`AlgebraicGeometry.Scheme.Hom.fiberToSpecResidueField` without an intervening unfolding of
-`CommRingCat.of`. -/
-@[sga "1 I 4.10" "special case"]
+/-- An affine morphism to the spectrum of a ring `R` whose global sections have a basis of `r`
+elements over `R` is finite locally free of rank `r`. -/
 theorem isFiniteLocallyFreeOfRank_of_basis {R : CommRingCat.{u}} {Z : Scheme.{u}}
     (p : Z ⟶ Spec R) [IsAffineHom p] (r : ℕ)
     (hb : Nonempty (@Module.Basis (Fin r) ↑R ↑Γ(Z, ⊤) _ _
@@ -111,7 +87,8 @@ theorem isFiniteLocallyFreeOfRank_of_basis {R : CommRingCat.{u}} {Z : Scheme.{u}
   let : M.IsQuasicoherent := pushforward_isQuasicoherent p (SheafOfModules.unit Z.ringCatSheaf)
   have hIso : IsIso M.fromTildeΓ := (isQuasicoherent_iff_isIso_fromTildeΓ M).mp inferInstance
   obtain ⟨b⟩ := hb
-  obtain ⟨eFree⟩ := (tilde_fixed_free_iff_basis ↑R (moduleSpecΓFunctor.obj M)
+  obtain ⟨eFree⟩ := (AlgebraicGeometry.nonempty_tilde_iso_free_iff_basis ↑R
+    (moduleSpecΓFunctor.obj M)
     (ULift.{u} (Fin r))).2 ⟨b.reindex Equiv.ulift.symm⟩
   exact .mk (toIsAffineHom := inferInstance) (toIsFiniteLocallyFreeOfRank :=
     SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}

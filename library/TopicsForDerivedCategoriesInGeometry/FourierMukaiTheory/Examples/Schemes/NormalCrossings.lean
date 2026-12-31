@@ -3,18 +3,32 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.MorphismsOfSchemes.RegularCodimensionOne
 import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Discrepancy.StrictNormalCrossings
 import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.Basic
 import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Basic
 import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Existence
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineChartStalkRings
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.StalkLocalizationCriterion
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingComplexCompleteLocalRing
+import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
 import Preliminaries.CommutativeAlgebra.MvPowerSeries.AdicTopology
 import Preliminaries.CommutativeAlgebra.MvPowerSeries.RegularLocal
 import Preliminaries.CommutativeAlgebra.RegularLocalRing.ParameterProduct
+import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
+import Preliminaries.Topology.Specialization.Lifting
+import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
 import SchemeTheory.Divisors.RatCartier.Regular
 import SchemeTheory.Divisors.StrictNormalCrossings.Affine
+import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 import SchemeTheory.EtaleCohomology.Curves.GenericFibreStalk
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
 import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
 
 /-!
@@ -155,7 +169,7 @@ theorem isRegularSystemOfParametersList_X :
   have := isRegularLocalRing_mvPowerSeries k 2
   have hm : Ideal.ofList [(MvPowerSeries.X 0 : MvPowerSeries (Fin 2) k), MvPowerSeries.X 1] =
       maximalIdeal (MvPowerSeries (Fin 2) k) := by
-    rw [maximalIdeal_mvPowerSeries_eq_span_X, Ideal.ofList]
+    rw [MvPowerSeries.maximalIdeal_eq_span_range_X, Ideal.ofList]
     congr 1
     ext f
     simp [Fin.exists_fin_two, eq_comm]
@@ -181,9 +195,9 @@ instance isNormal_spec_powerSeries : IsNormal (Spec (.of (MvPowerSeries (Fin 2) 
 /-- The ring $k[[x, y]]$ is complete. -/
 private theorem isAdicComplete_powerSeries :
     haveI := isRegularLocalRing_mvPowerSeries k 2
-    IsAdicComplete (maximalIdeal (MvPowerSeries (Fin 2) k)) (MvPowerSeries (Fin 2) k) :=
-  MvPowerSeries.isAdicComplete_maximalIdeal 2 k
-    (by rw [maximalIdeal_eq_bot]; infer_instance)
+    IsAdicComplete (maximalIdeal (MvPowerSeries (Fin 2) k)) (MvPowerSeries (Fin 2) k) := by
+  have : IsAdicComplete (maximalIdeal k) k := by rw [maximalIdeal_eq_bot]; infer_instance
+  exact MvPowerSeries.isAdicComplete_maximalIdeal_fin k 2
 
 open scoped Classical in
 /-- **Example of [Lan26m, Lemma 9.13 (2)].**  Let `D` and `D'` be the curves $x = 0$ and $y = 0$ on

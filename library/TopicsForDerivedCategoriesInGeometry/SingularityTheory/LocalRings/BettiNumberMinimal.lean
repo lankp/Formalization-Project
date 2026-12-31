@@ -5,6 +5,19 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Data.ENat.BigOperators
+public import Mathlib.LinearAlgebra.Charpoly.BaseChange
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.NumberTheory.RamificationInertia.Inertia
+public import Mathlib.NumberTheory.RamificationInertia.Ramification
+public import Mathlib.RingTheory.Flat.Localization
+public import Mathlib.RingTheory.KrullDimension.NonZeroDivisors
+public import Mathlib.RingTheory.LocalRing.Length
+public import Mathlib.RingTheory.Localization.Finiteness
+public import Mathlib.RingTheory.OrderOfVanishing.Noetherian
+public import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
+public import Mathlib.Tactic
+public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.CommutativeAlgebra.LengthLinearMap
 public import Preliminaries.CommutativeAlgebra.OrderOfVanishing.ResidualCokernel
 public import Preliminaries.HomologicalAlgebra.ProjectiveResolution.ExtCocycles

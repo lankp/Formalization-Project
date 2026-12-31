@@ -2,42 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjSituation/BaseChangeComposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjSituation.BaseChangeInG
 
 /-!
-# The base-change comparison morphism of relative `Proj` is functorial in the base
+# Functoriality of the base change of the relative `Proj`
 
-Let `q : S'' ⟶ S'` and `g : S' ⟶ S` be morphisms of schemes, let `s`, `s'` and `s''` be relative
-`Proj` situations over them, and let `Φ`, `Ψ` and `Θ` identify the graded algebra of the smaller
-situation with the pullback of the graded algebra of the larger one along `g`, along `q` and
-along `q ≫ g`. This file proves the **composition law**
-
-```
-relativeProjBaseChange q Ψ ≫ relativeProjBaseChange g Φ = relativeProjBaseChange (q ≫ g) Θ
-```
-
-whenever `Θ` is, degreewise, the composite of `Φ` and `Ψ` read through the canonical comparison
-`q^*(g^*𝒜ₙ) ≅ (q ≫ g)^*𝒜ₙ`.
+Let `q : S'' ⟶ S'` and `g : S' ⟶ S` be morphisms of schemes and `𝒜`, `𝒜'` and `𝒜''` quasi-coherent
+graded algebras on `S`, `S'` and `S''` with compatible isomorphisms of `𝒜'` and `𝒜''` with the
+pullbacks of `𝒜`. Then the composite `Proj_{S''}(𝒜'') ⟶ Proj_{S'}(𝒜') ⟶ Proj_S(𝒜)` is the morphism
+for `q ≫ g`.
 
 ## Main definitions
 
-* `DCAG.RelativeProj.Situation.CompBaseChangeIndex`: the type of triples
-  `W'' ⊆ q⁻¹W'`, `W' ⊆ g⁻¹W` of affine opens.
-* `DCAG.RelativeProj.Situation.compBaseChangeCover`: the induced cover of `relativeProj s''` by
-  the charts over the first members of those triples.
+* `CompBaseChangeIndex`: the triples of affine opens `W''` of `S''`, `W'` of `S'` and `W` of `S`
+  with `W'' ⊆ q⁻¹W'` and `W' ⊆ g⁻¹W`.
+* `compBaseChangeCover`: the cover of `Proj_{S''}(𝒜'')` by the `Proj 𝒜''(W'')` for the triples of
+  affine opens.
 
 ## Main results
 
-* `DCAG.RelativeProj.Situation.exists_compBaseChangeIndex`: every point of `S''` lies in the
-  first member of such a triple.
-* `DCAG.RelativeProj.Situation.relativeProjBaseChange_congr`: the comparison morphism depends
-  on the invertibility hypothesis only through its being satisfied.
-* `DCAG.RelativeProj.Situation.chartBaseChangeHom_comp`: **the composition law on a chart.**
-* `DCAG.RelativeProj.Situation.relativeProjBaseChange_comp`: **the composition law.**
+* `exists_compBaseChangeIndex`: every point of `S''` lies in the first member of such a triple.
+* `relativeProjBaseChange_congr`: equal homomorphisms `g^* 𝒜 ⟶ 𝒜'` induce equal morphisms of the
+  relative `Proj`.
+* `chartBaseChangeHom_comp`: over a triple of affine opens, the composite of the morphisms for `q`
+  and `g` is the morphism for `q ≫ g`.
+* `relativeProjBaseChange_comp`: the composite of the morphisms of the relative `Proj` for `q` and
+  `g` is the morphism for `q ≫ g`, if in each degree `Θ` corresponds to `q^*Φ` followed by `Ψ`.
 
 ## References
 
@@ -60,22 +55,22 @@ open DCAG.AlgebraicGeometry.ModuleLimits
 
 variable {s s' s'' : Situation.{u}} (g : s'.base ⟶ s.base) (q : s''.base ⟶ s'.base)
 
-/-! ### The index: triples of affine opens `W'' ⊆ q⁻¹W'`, `W' ⊆ g⁻¹W` -/
+/-! ### Triples of affine opens -/
 
-/-- Triples of an affine open `W''` of `S''`, an affine open `W'` of `S'` and an affine open `W`
-of `S` with `W'' ⊆ q⁻¹W'` and `W' ⊆ g⁻¹W`. -/
-public abbrev CompBaseChangeIndex (g : s'.base ⟶ s.base) (q : s''.base ⟶ s'.base) : Type u :=
+/-- The triples of affine opens `W''` of `S''`, `W'` of `S'` and `W` of `S` with `W'' ⊆ q⁻¹W'` and
+`W' ⊆ g⁻¹W`. -/
+abbrev CompBaseChangeIndex (g : s'.base ⟶ s.base) (q : s''.base ⟶ s'.base) : Type u :=
   {t : s''.base.affineOpens × s'.base.affineOpens × s.base.affineOpens //
     t.1.1 ≤ q ⁻¹ᵁ t.2.1.1 ∧ t.2.1.1 ≤ g ⁻¹ᵁ t.2.2.1}
 
-/-- The first member of a triple lies in the preimage of the third along the composite. -/
-public theorem CompBaseChangeIndex.le_preimage_comp (t : CompBaseChangeIndex g q) :
+/-- For such a triple, `W'' ⊆ (q ≫ g)⁻¹W`. -/
+theorem CompBaseChangeIndex.le_preimage_comp (t : CompBaseChangeIndex g q) :
     t.1.1.1 ≤ (q ≫ g) ⁻¹ᵁ t.1.2.2.1 := by
   rw [Scheme.Hom.comp_preimage]
-  exact fun z hz => t.2.2 (t.2.1 hz)
+  exact fun z hz ↦ t.2.2 (t.2.1 hz)
 
-/-- **Every point of `S''` lies in the first member of some `t : CompBaseChangeIndex g q`.** -/
-public theorem exists_compBaseChangeIndex (y : s''.base) :
+/-- Every point of `S''` lies in the first member of such a triple. -/
+theorem exists_compBaseChangeIndex (y : s''.base) :
     ∃ t : CompBaseChangeIndex g q, y ∈ t.1.1.1 := by
   obtain ⟨W, hW, hgy, -⟩ := Opens.isBasis_iff_nbhd.mp s.base.isBasis_affineOpens
     (show g.base (q.base y) ∈ (⊤ : s.base.Opens) from trivial)
@@ -85,45 +80,43 @@ public theorem exists_compBaseChangeIndex (y : s''.base) :
     (show y ∈ q ⁻¹ᵁ W' from hqy)
   exact ⟨⟨(⟨W'', hW''⟩, ⟨W', hW'⟩, ⟨W, hW⟩), hle'', hle'⟩, hy⟩
 
-/-! ### The triple-indexed chart cover of the source -/
+/-! ### The cover -/
 
-/-- The cover of `relativeProj s''` by the charts over the affine opens of `S''` that are the
-first member of a triple `W'' ⊆ q⁻¹W'`, `W' ⊆ g⁻¹W` of affine opens. -/
-public def compBaseChangeCover : (relativeProj s'').OpenCover :=
+/-- The cover of `Proj_{S''}(𝒜'')` by the `Proj 𝒜''(W'')` for the triples of affine opens. -/
+def compBaseChangeCover : (relativeProj s'').OpenCover :=
   Scheme.Cover.mkOfCovers (CompBaseChangeIndex g q)
-    (fun t => Proj (s''.sectionRingGrading t.1.1.1)) (fun t => relativeProjChart s'' t.1.1)
-    (fun x => by
+    (fun t ↦ Proj (s''.sectionRingGrading t.1.1.1)) (fun t ↦ relativeProjChart s'' t.1.1)
+    (fun x ↦ by
       obtain ⟨t, hy⟩ := exists_compBaseChangeIndex g q (relativeProjToBase s'' x)
       obtain ⟨y, hyx⟩ := (mem_opensRange_relativeProjChart s'' t.1.1 x).mpr hy
       exact ⟨t, y, hyx⟩)
 
-/-- The component of `compBaseChangeCover g q` at a triple is the chart over its first member. -/
-@[simp] public theorem compBaseChangeCover_f (t : CompBaseChangeIndex g q) :
+/-- The morphisms of the cover are the `Proj 𝒜''(W'') ⟶ Proj_{S''}(𝒜'')`. -/
+@[simp] theorem compBaseChangeCover_f (t : CompBaseChangeIndex g q) :
     (compBaseChangeCover g q).f t = relativeProjChart s'' t.1.1 := rfl
 
-/-- **The comparison morphism depends only on the identification**: equal identifications give
-equal comparison morphisms, whatever the proofs of invertibility. -/
-public theorem relativeProjBaseChange_congr {Φ₁ Φ₂ : SheafOfModules.GradedAlgebra.UnitalHom
+/-- Equal homomorphisms `g^* 𝒜 ⟶ 𝒜'` induce equal morphisms of the relative `Proj`. -/
+theorem relativeProjBaseChange_congr {Φ₁ Φ₂ : SheafOfModules.GradedAlgebra.UnitalHom
       (DCAG.Conormal.gradedPullback g s.algebra) s'.algebra}
     (hΦ₁ : ∀ m : ℕ, IsIso (Φ₁.app (m : ℤ))) (hΦ₂ : ∀ m : ℕ, IsIso (Φ₂.app (m : ℤ)))
     (e : Φ₁ = Φ₂) :
     relativeProjBaseChange g Φ₁ hΦ₁ = relativeProjBaseChange g Φ₂ hΦ₂ := by
   subst e; rfl
 
-/-! ### The comparison morphism on a chart, indexed by a pair of affine opens -/
+/-! ### The morphism over an affine open -/
 
 variable (Φ : SheafOfModules.GradedAlgebra.UnitalHom
     (DCAG.Conormal.gradedPullback g s.algebra) s'.algebra)
   (hΦ : ∀ m : ℕ, IsIso (Φ.app (m : ℤ)))
 
-/-- The restriction of the comparison morphism to the chart over an affine open `W'` of `S'`
-with `W' ⊆ g⁻¹W` is the chart comparison morphism over the pair `(W, W')`. -/
-public theorem relativeProjChart_comp_relativeProjBaseChange' (W : s.base.affineOpens)
+/-- For affine opens `W' ⊆ g⁻¹W`, the restriction of `Proj_{S'}(𝒜') ⟶ Proj_S(𝒜)` to `Proj 𝒜'(W')` is
+the morphism through `Proj 𝒜(W)`. -/
+theorem relativeProjChart_comp_relativeProjBaseChange' (W : s.base.affineOpens)
     (W' : s'.base.affineOpens) (h : W'.1 ≤ g ⁻¹ᵁ W.1) :
     relativeProjChart s' W' ≫ relativeProjBaseChange g Φ hΦ = chartBaseChangeHom g Φ hΦ W W' h :=
   relativeProjChart_comp_relativeProjBaseChange g Φ hΦ ⟨(W', W), h⟩
 
-/-! ### The composition law -/
+/-! ### The composite -/
 
 section Comp
 
@@ -138,9 +131,9 @@ variable (hΘ : ∀ m : ℕ, IsIso (Θ.app (m : ℤ)))
     (Scheme.Modules.pullback q).map (Φ.app (n : ℤ)) ≫ Ψ.app (n : ℤ))
 
 include hcomp in
-/-- **The composition law on a chart.** The chart base change along `q` followed by the chart
-comparison morphism along `g` is the chart comparison morphism along `q ≫ g`. -/
-public theorem chartBaseChangeHom_comp (W : s.base.affineOpens) (W' : s'.base.affineOpens)
+/-- Over a triple of affine opens, the composite of the morphisms for `q` and `g` is the morphism
+for `q ≫ g`. -/
+theorem chartBaseChangeHom_comp (W : s.base.affineOpens) (W' : s'.base.affineOpens)
     (W'' : s''.base.affineOpens) (h : W'.1 ≤ g ⁻¹ᵁ W.1) (h' : W''.1 ≤ q ⁻¹ᵁ W'.1)
     (h'' : W''.1 ≤ (q ≫ g) ⁻¹ᵁ W.1) :
     AlgebraicGeometry.Proj.map (gradedBaseChange q Ψ W'.1 W''.1 h')
@@ -151,13 +144,13 @@ public theorem chartBaseChangeHom_comp (W : s.base.affineOpens) (W' : s'.base.af
     ← AlgebraicGeometry.Proj.map_comp,
     AlgebraicGeometry.Proj.map_congr
       (gradedBaseChange_comp g q Φ Ψ Θ W.1 W'.1 W''.1 h h' h''
-        (fun n a => pieceSectionHom_comp g q Φ Ψ Θ n (hcomp n) W.1 W'.1 W''.1 h h' h'' a)) _
+        (fun n a ↦ pieceSectionHom_comp g q Φ Ψ Θ n (hcomp n) W.1 W'.1 W''.1 h h' h'' a)) _
       (irrelevant_le_gradedBaseChange (q ≫ g) Θ W W'' h'' hΘ)]
 
 include hcomp in
-/-- **The composition law on one chart of the triple-indexed cover**: the two morphisms out of
-`relativeProj s''` agree after composing with the chart over the first member of a triple. -/
-public theorem relativeProjChart_comp_relativeProjBaseChange_comp (t : CompBaseChangeIndex g q) :
+/-- The composite of the morphisms of the relative `Proj` for `q` and `g` and the morphism for `q ≫
+g` are equal on `Proj 𝒜''(W'')`. -/
+theorem relativeProjChart_comp_relativeProjBaseChange_comp (t : CompBaseChangeIndex g q) :
     relativeProjChart s'' t.1.1 ≫ relativeProjBaseChange q Ψ hΨ ≫
         relativeProjBaseChange g Φ hΦ =
       relativeProjChart s'' t.1.1 ≫ relativeProjBaseChange (q ≫ g) Θ hΘ := by
@@ -171,13 +164,12 @@ public theorem relativeProjChart_comp_relativeProjBaseChange_comp (t : CompBaseC
       (CompBaseChangeIndex.le_preimage_comp g q t)]
 
 include hcomp in
-/-- **The composition law for the base-change comparison morphism of relative `Proj`.**
-Base-changing along `g` and then along `q` is base-changing along `q ≫ g`, for the identification
-`Θ` that is degreewise the composite of `Φ` and `Ψ`. -/
-public theorem relativeProjBaseChange_comp :
+/-- The composite of the morphisms of the relative `Proj` for `q` and `g` is the morphism for `q ≫
+g`, if in each degree `Θ` corresponds to `q^*Φ` followed by `Ψ`. -/
+theorem relativeProjBaseChange_comp :
     relativeProjBaseChange q Ψ hΨ ≫ relativeProjBaseChange g Φ hΦ =
       relativeProjBaseChange (q ≫ g) Θ hΘ :=
-  (compBaseChangeCover g q).hom_ext _ _ fun t =>
+  (compBaseChangeCover g q).hom_ext _ _ fun t ↦
     relativeProjChart_comp_relativeProjBaseChange_comp g q Φ hΦ Ψ hΨ Θ hΘ hcomp t
 
 end Comp

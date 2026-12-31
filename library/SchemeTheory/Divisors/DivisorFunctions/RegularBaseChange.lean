@@ -11,9 +11,14 @@ public import SchemeTheory.Divisors.GenericFunctions.Basic
 public import SchemeTheory.Divisors.RegularPullback.Defs
 public import SchemeTheory.MorphismsOfSchemes.MaximallyDominating
 import Preliminaries.CommutativeAlgebra.Flat.SubmoduleQuotient
+import Preliminaries.Topology.Dimension.Codimension
+import SchemeTheory.ChowHomologyAndChernClasses.ComponentMultiplicity
+import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
 import SchemeTheory.Divisors.DivisorFunctions.Basic
 import SchemeTheory.Divisors.RegularPullback.Basic
+import SchemeTheory.MorphismsOfSchemes.Chow.RelativeDimension
 import SchemeTheory.MorphismsOfSchemes.RegularCodimensionOne
+import SchemeTheory.PropertiesOfSchemes.AlgebraicGeometry.Properties.Noetherian
 
 /-!
 # Base change of the module of a divisor along a regular morphism

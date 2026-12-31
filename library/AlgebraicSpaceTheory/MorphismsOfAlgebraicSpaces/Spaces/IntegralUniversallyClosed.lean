@@ -2,82 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/IntegralUniversallyClosed.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Diagonal
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineEtaleDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineFlatChartDescent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.AffineHomEtaleDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineHomTfaeComplete
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFinite
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFiniteTfae
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedImmersion
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedRepresentable
-public import SchemeTheory.MorphismsOfSchemes.Descent.EtaleLocal.FiniteTypeLocalAtSource
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
 
 /-!
-# Integral morphisms of algebraic spaces are the affine universally closed ones (Stacks 0414, 0415)
-
-Integrality and finiteness of a morphism of algebraic spaces, Stacks 03ZP, are stated by
-testing the base changes along the morphisms out of the objects of the site whose underlying
-scheme is *affine*. Universal closedness, Stacks 03HI, is a condition on the map of point sets
-of *every* base change, and the route to it from the represented base changes,
-`AlgebraicGeometry.Space.universallyClosed_of_presheafIsClosedMap`, asks for relative
-representability over every object of the site. Passing from the affine test objects to all of
-them is the affine-local-to-global step, and it is exactly relative Tag 03JH, available for a
-morphism of algebraic spaces with no containment hypothesis as
-`AlgebraicGeometry.Space.presheaf_of_holdsOnAffineBaseChange_of_isAlgebraicSpace`.
-
-This file performs that passage for integrality: an integral morphism of algebraic spaces is
-relatively representable with integral represented base changes, an integral morphism of
-schemes is universally closed and hence closed, and the point-set condition follows. The
-finite case is the corollary along "finite implies integral".
+# Integral morphisms are the affine universally closed ones
 
 ## Main results
 
-* `AlgebraicGeometry.Space.IsFinite.isIntegralHom`: a finite morphism of algebraic spaces is
-  integral. This is the first assertion of Tag 0414.
-* `AlgebraicGeometry.Space.universallyClosed_of_isIntegralHom`: an integral morphism of
-  algebraic spaces is universally closed.
-* `AlgebraicGeometry.Space.universallyClosed_of_isFinite`: a finite morphism of algebraic
-  spaces is universally closed.
-* `AlgebraicGeometry.Space.isIntegralHom_iff_isAffineHom_and_universallyClosed`: a morphism of
-  algebraic spaces is integral if and only if it is affine and universally closed (Tag 0415).
-
-## Implementation notes
-
-Over an affine test object `Z`, integrality asks for `AlgebraicGeometry.IsIntegralHom` of the
-projection `p : W ⟶ Z`, whose universal closedness in Mathlib quantifies over base changes along
-arbitrary schemes over `Z`, while Stacks 03HI quantifies only over the algebraic spaces of the
-site. For a relatively representable morphism, Stacks 03XD
-(`AlgebraicGeometry.Space.presheaf_universallyClosed_iff`) identifies the two conditions, so both
-directions of Tag 0415 are `AlgebraicGeometry.IsIntegralHom.iff_universallyClosed_and_isAffineHom`
-on the represented base changes, reached by Stacks 03ZQ for integrality, Stacks 03WG for
-affineness and Stacks 03XD for universal closedness.
-
-The second assertion of Tag 0414 is read on the represented base changes, where
-`AlgebraicGeometry.IsFinite.iff_isIntegralHom_and_locallyOfFiniteType` splits finiteness of a
-morphism of schemes into integrality and local finite type. Integrality (Stacks 03ZP, over the
-affine objects of the site) and local finite type (Stacks 03XF, over the étale chart squares)
-are moved onto this family by Stacks 03ZQ and Stacks 03MJ respectively, the latter using that
-local finite type is étale local on the source and target (Stacks 04R3).
+* `AlgebraicGeometry.Space.IsFinite.isIntegralHom`: finite morphisms are integral.
+* `AlgebraicGeometry.Space.universallyClosed_of_isIntegralHom`,
+  `AlgebraicGeometry.Space.universallyClosed_of_isFinite`: integral and finite morphisms are
+  universally closed.
+* `AlgebraicGeometry.Space.isIntegralHom_iff_isAffineHom_and_universallyClosed`: a morphism is
+  integral if and only if it is affine and universally closed.
 
 ## References
 
-* [Stacks Project, Tag 03HI](https://stacks.math.columbia.edu/tag/03HI)
-* [Stacks Project, Tag 03JH](https://stacks.math.columbia.edu/tag/03JH)
-* [Stacks Project, Tag 03MJ](https://stacks.math.columbia.edu/tag/03MJ)
-* [Stacks Project, Tag 03WG](https://stacks.math.columbia.edu/tag/03WG)
-* [Stacks Project, Tag 03XD](https://stacks.math.columbia.edu/tag/03XD)
-* [Stacks Project, Tag 03XF](https://stacks.math.columbia.edu/tag/03XF)
-* [Stacks Project, Tag 03ZP](https://stacks.math.columbia.edu/tag/03ZP)
-* [Stacks Project, Tag 03ZQ](https://stacks.math.columbia.edu/tag/03ZQ)
 * [Stacks Project, Tag 0414](https://stacks.math.columbia.edu/tag/0414)
 * [Stacks Project, Tag 0415](https://stacks.math.columbia.edu/tag/0415)
-* [Stacks Project, Tag 04R3](https://stacks.math.columbia.edu/tag/04R3)
 -/
 
 @[expose] public section
@@ -90,9 +42,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Finite morphisms are integral -/
-
-/-- A finite morphism of algebraic spaces is integral. -/
+/-- **Stacks 0414.** A finite morphism of algebraic spaces is integral. -/
 @[stacks 0414 "first assertion: a finite morphism is integral"]
 theorem IsFinite.isIntegralHom {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ Y}
     (hf : IsFinite B S hS f) : IsIntegralHom B S hS f := by
@@ -100,10 +50,7 @@ theorem IsFinite.isIntegralHom {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f 
   obtain ⟨W, p, q, hW, hp, hpb⟩ := hf Z hZ g
   exact ⟨W, p, q, hpb, hW, inferInstance⟩
 
-/-! ### Universal closedness -/
-
-/-- An integral morphism of algebraic spaces over `S` is universally closed. -/
-@[ega "II 6.1.10" "more general", ega "IV 18.12.8" "more general"]
+/-- An integral morphism of algebraic spaces is universally closed. -/
 theorem universallyClosed_of_isIntegralHom {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) {f : X ⟶ Y}
     (hf : IsIntegralHom B S hS f) :
@@ -124,18 +71,16 @@ theorem universallyClosed_of_isIntegralHom {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤
         isZariskiLocalAtTarget_isIntegralHom hX hY
         ((isIntegralHom_iff_holdsOnAffineBaseChange f).1 hf)))
 
-/-- A finite morphism of algebraic spaces over `S` is universally closed. -/
+/-- A finite morphism of algebraic spaces is universally closed. -/
 theorem universallyClosed_of_isFinite {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) {f : X ⟶ Y}
     (hf : IsFinite B S hS f) :
     UniversallyClosed B S hS f :=
   universallyClosed_of_isIntegralHom B S hS hX hY (IsFinite.isIntegralHom B S hS hf)
 
-/-! ### Integral morphisms are exactly the affine universally closed ones -/
-
-/-- A morphism of algebraic spaces over `S` is integral if and only if it is affine and
+/-- **Stacks 0415.** A morphism of algebraic spaces is integral if and only if it is affine and
 universally closed. -/
-@[stacks 0415, ega "IV 18.12.8" "more general", ega "II 6.1.10"]
+@[stacks 0415, ega "II 6.1.10"]
 theorem isIntegralHom_iff_isAffineHom_and_universallyClosed
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) :
@@ -151,15 +96,15 @@ theorem isIntegralHom_iff_isAffineHom_and_universallyClosed
   constructor
   · rintro ⟨hrep, hf⟩
     have h := MorphismProperty.relative_monotone
-      (fun _ _ p hp => (_root_.AlgebraicGeometry.IsIntegralHom.iff_universallyClosed_and_isAffineHom
+      (fun _ _ p hp ↦ (_root_.AlgebraicGeometry.IsIntegralHom.iff_universallyClosed_and_isAffineHom
         (f := (BigFppfOver.toScheme B S hS).map p)).mp hp) _ hf
-    exact ⟨hAffine.mp ⟨hrep, hrep, fun _ _ g a b hpb => (h.property g a b hpb).2⟩,
-      (presheaf_universallyClosed_iff B S hS hX hY hrep).mp
-        ⟨hrep, fun _ _ g a b hpb => (h.property g a b hpb).1⟩⟩
+    exact ⟨hAffine.mp ⟨hrep, hrep, fun _ _ g a b hpb ↦ (h.property g a b hpb).2⟩,
+      (presheaf_universallyClosed_iff B S hS hrep).mp
+        ⟨hrep, fun _ _ g a b hpb ↦ (h.property g a b hpb).1⟩⟩
   · rintro ⟨ha, hc⟩
     obtain ⟨hrep, ha'⟩ := hAffine.mpr ha
-    have hc' := (presheaf_universallyClosed_iff B S hS hX hY hrep).mpr hc
-    exact ⟨hrep, hrep, fun _ _ g a b hpb =>
+    have hc' := (presheaf_universallyClosed_iff B S hS hrep).mpr hc
+    exact ⟨hrep, hrep, fun _ _ g a b hpb ↦
       (_root_.AlgebraicGeometry.IsIntegralHom.iff_universallyClosed_and_isAffineHom
         (f := (BigFppfOver.toScheme B S hS).map b)).mpr
         ⟨hc'.property g a b hpb, ha'.property g a b hpb⟩⟩

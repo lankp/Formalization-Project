@@ -2,52 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/SpecFieldModules.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Descent
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.RingTheory.KrullDimension.Zero
 public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
 
 /-!
 # Modules on the spectrum of a field
 
-The spectrum of a field is a one-point space, and a sheaf of modules on it is determined by its
-module of global sections: `tilde.functor` and `moduleSpecΓFunctor` are mutually inverse
-equivalences between `ModuleCat k` and `(Spec k).Modules`.  Consequently pullback along the
-morphism of affine schemes induced by a homomorphism of fields is, up to those equivalences,
-extension of scalars, and therefore exact.
-
 ## Main definitions
 
-* `AlgebraicGeometry.SpecField.modulesEquiv` is the equivalence
-  `ModuleCat R ≌ (Spec R).Modules`.
-* `AlgebraicGeometry.SpecField.pullbackIso` presents pullback along `Spec l ⟶ Spec k` as global
-  sections, then extension of scalars, then the associated sheaf.
+* `AlgebraicGeometry.SpecField.modulesEquiv`: modules on the spectrum of a field `R` are
+  `R`-modules.
+* `AlgebraicGeometry.SpecField.pullbackIso`: pullback along a morphism of spectra of fields is
+  extension of scalars.
 
 ## Main results
 
-* `AlgebraicGeometry.SpecField.isIso_fromTildeΓ`: over a field, every sheaf of modules on the
-  spectrum lies in the essential image of the associated-sheaf functor.
+* `AlgebraicGeometry.SpecField.isIso_fromTildeΓ`: a module on the spectrum of a field is the sheaf
+  associated to its global sections.
 * `AlgebraicGeometry.SpecField.preservesFiniteLimits_pullback` and
-  `AlgebraicGeometry.SpecField.preservesFiniteColimits_pullback`: pullback along the morphism
-  induced by a homomorphism of fields is exact.
-
-## Implementation notes
-
-Invertibility of the counit `Scheme.Modules.fromTildeΓ` is checked on the sheaf level, where the
-only opens are `⊥` and `⊤` because the carrier of `Spec k` is a subsingleton: at `⊥` both sides
-are terminal, and at `⊤` the map is inverse to `tilde.toOpen`, which is invertible by
-`AlgebraicGeometry.tilde.isIso_toOpen_top`.  Fullness and faithfulness of
-`modulesSpecToSheaf` then transport invertibility back to the module category.
-
-Exactness of pullback is read off the presentation `pullbackIso` rather than from flatness of
-the stalk map: the two outer functors are halves of equivalences, and extension of scalars along
-a homomorphism out of a field is exact because every module over a field is flat.
+  `AlgebraicGeometry.SpecField.preservesFiniteColimits_pullback`: pullback along a morphism of
+  spectra of fields is exact.
 
 ## References
 
@@ -62,17 +42,15 @@ namespace AlgebraicGeometry.SpecField
 
 universe u
 
-/-- The carrier of the spectrum of a field is a subsingleton: a field has exactly one prime
-ideal. -/
-public theorem subsingleton_carrier {R : CommRingCat.{u}} (hR : IsField R) :
+/-- The spectrum of a field has at most one point. -/
+theorem subsingleton_carrier {R : CommRingCat.{u}} (hR : IsField R) :
     Subsingleton (Spec R) := by
   change Subsingleton (PrimeSpectrum R)
   let : Field R := hR.toField
   exact Ring.KrullDimLE.subsingleton_primeSpectrum _
 
-/-- **Over a field every sheaf of modules on the spectrum comes from its global sections.**  The
-counit `Scheme.Modules.fromTildeΓ` of the associated-sheaf adjunction is invertible. -/
-public theorem isIso_fromTildeΓ {R : CommRingCat.{u}} (hR : IsField R)
+/-- A module on the spectrum of a field is the sheaf associated to its global sections. -/
+theorem isIso_fromTildeΓ {R : CommRingCat.{u}} (hR : IsField R)
     (M : (Spec R).Modules) : IsIso M.fromTildeΓ := by
   have := subsingleton_carrier hR
   let ΓM : ModuleCat R := (modulesSpecToSheaf.obj M).presheaf.obj (.op ⊤)
@@ -101,31 +79,24 @@ variable {R : CommRingCat.{u}} (hR : IsField R)
 
 include hR
 
-/-- **A sheaf of modules on the spectrum of a field is its module of global sections.**  The
-associated-sheaf adjunction is an equivalence `ModuleCat R ≌ (Spec R).Modules`. -/
-public def modulesEquiv : ModuleCat R ≌ (Spec R).Modules :=
-  haveI : ∀ M : ModuleCat R, IsIso ((tilde.adjunction (R := R)).unit.app M) := fun M =>
+/-- For a field `R`, the category of `R`-modules is equivalent to that of modules on `Spec R`. -/
+def modulesEquiv : ModuleCat R ≌ (Spec R).Modules :=
+  have : ∀ M : ModuleCat R, IsIso ((tilde.adjunction (R := R)).unit.app M) := fun M ↦
     NatIso.isIso_app_of_isIso (tilde.toTildeΓNatIso (R := R)).hom M
-  haveI : ∀ M : (Spec R).Modules, IsIso ((tilde.adjunction (R := R)).counit.app M) := fun M =>
+  have : ∀ M : (Spec R).Modules, IsIso ((tilde.adjunction (R := R)).counit.app M) := fun M ↦
     isIso_fromTildeΓ hR M
   (tilde.adjunction (R := R)).toEquivalence
 
-/-- The functor of `modulesEquiv` is the associated-sheaf functor. -/
+/-- The functor of `modulesEquiv` maps a module to the associated sheaf. -/
 @[simp]
-public theorem modulesEquiv_functor : (modulesEquiv hR).functor = tilde.functor R := rfl
+theorem modulesEquiv_functor : (modulesEquiv hR).functor = tilde.functor R := rfl
 
-/-- The inverse of `modulesEquiv` is the global-sections functor. -/
+/-- The inverse of `modulesEquiv` takes global sections. -/
 @[simp]
-public theorem modulesEquiv_inverse : (modulesEquiv hR).inverse = moduleSpecΓFunctor := rfl
+theorem modulesEquiv_inverse : (modulesEquiv hR).inverse = moduleSpecΓFunctor := rfl
 
-/-- Global sections on the spectrum of a field preserve finite limits. -/
-public theorem preservesFiniteLimits_moduleSpecΓFunctor :
-    PreservesFiniteLimits (moduleSpecΓFunctor (R := R)) :=
-  have : (moduleSpecΓFunctor (R := R)).IsEquivalence := (modulesEquiv hR).isEquivalence_inverse
-  inferInstance
-
-/-- The associated-sheaf functor on the spectrum of a field is an equivalence. -/
-public theorem isEquivalence_tildeFunctor : (tilde.functor R).IsEquivalence :=
+/-- For a field, taking the associated sheaf is an equivalence. -/
+theorem isEquivalence_tildeFunctor : (tilde.functor R).IsEquivalence :=
   (modulesEquiv hR).isEquivalence_functor
 
 end Equivalence
@@ -135,48 +106,36 @@ section Pullback
 variable {R S : CommRingCat.{u}} (hR : IsField R) (hS : IsField S) (φ : R ⟶ S)
 
 include hR in
-/-- **Pullback along a morphism of spectra of fields is extension of scalars.**  The pullback
-`(Spec φ)^*` is isomorphic to global sections, followed by extension of scalars along `φ`,
-followed by the associated-sheaf functor: the affine pullback comparison of Tag 01I9 precomposed
-with the inverse of `modulesEquiv`. -/
-public def pullbackIso :
+/-- Pullback along a morphism of spectra of fields is taking global sections, then extension of
+scalars, then the associated sheaf. -/
+def pullbackIso :
     Scheme.Modules.pullback (Spec.map φ) ≅
       moduleSpecΓFunctor (R := R) ⋙ ModuleCat.extendScalars φ.hom ⋙ tilde.functor S :=
   ((modulesEquiv hR).invFunIdAssoc (Scheme.Modules.pullback (Spec.map φ))).symm ≪≫
     Functor.isoWhiskerLeft (moduleSpecΓFunctor (R := R)) (pullbackTildeIso R S φ)
 
-include hR in
-/-- A homomorphism out of a field is flat: every module over a field is free, hence flat. -/
-public theorem flat_of_field : (CommRingCat.Hom.hom φ).Flat :=
-  let := (CommRingCat.Hom.hom φ).toAlgebra
-  let : Field R := hR.toField
-  have : Module.Free R S := Module.Free.of_divisionRing _ _
-  inferInstanceAs (Module.Flat R S)
-
 include hR hS in
-/-- **Pullback along a morphism of spectra of fields is left exact.**  In the presentation
-`pullbackIso` the outer two functors are halves of equivalences and the middle one is
-extension of scalars along a flat homomorphism. -/
-public theorem preservesFiniteLimits_pullback :
+/-- Pullback along a morphism of spectra of fields preserves finite limits. -/
+theorem preservesFiniteLimits_pullback :
     PreservesFiniteLimits (Scheme.Modules.pullback (Spec.map φ)) := by
   have : PreservesFiniteLimits (ModuleCat.extendScalars (CommRingCat.Hom.hom φ)) :=
-    ModuleCat.preservesFiniteLimits_extendScalars_of_flat (flat_of_field hR φ)
-  have := preservesFiniteLimits_moduleSpecΓFunctor hR
+    ModuleCat.preservesFiniteLimits_extendScalars_of_flat (.of_isField hR _)
+  have : (moduleSpecΓFunctor (R := R)).IsEquivalence := (modulesEquiv hR).isEquivalence_inverse
   have := isEquivalence_tildeFunctor hS
   have : PreservesFiniteLimits (tilde.functor S) := inferInstance
   exact preservesFiniteLimits_of_natIso (pullbackIso hR φ).symm
 
-/-- **Pullback along a morphism of spectra of fields is right exact.**  It is a left adjoint. -/
-public theorem preservesFiniteColimits_pullback :
+/-- Pullback along a morphism of spectra of fields preserves finite colimits. -/
+theorem preservesFiniteColimits_pullback :
     PreservesFiniteColimits (Scheme.Modules.pullback (Spec.map φ)) :=
   have : PreservesColimitsOfSize.{0, 0} (Scheme.Modules.pullback (Spec.map φ)) :=
     (Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)).leftAdjoint_preservesColimits
   inferInstance
 
 include hR in
-/-- The global sections of a pullback along a morphism of spectra of fields are the extension
-of scalars of the global sections. -/
-public def pullbackSectionsIso (M : (Spec R).Modules) :
+/-- The global sections of the pullback along a morphism of spectra of fields are the extension of
+scalars of the global sections. -/
+def pullbackSectionsIso (M : (Spec R).Modules) :
     (moduleSpecΓFunctor (R := S)).obj ((Scheme.Modules.pullback (Spec.map φ)).obj M) ≅
       (ModuleCat.extendScalars (CommRingCat.Hom.hom φ)).obj
         ((moduleSpecΓFunctor (R := R)).obj M) :=
@@ -184,8 +143,8 @@ public def pullbackSectionsIso (M : (Spec R).Modules) :
     (tilde.toTildeΓNatIso (R := S)).symm.app _
 
 include hR hS in
-/-- Extension of scalars along a homomorphism of fields does not change the dimension. -/
-public theorem finrank_extendScalars (M : ModuleCat R) :
+/-- Extension of scalars along a homomorphism of fields preserves the dimension. -/
+theorem finrank_extendScalars (M : ModuleCat R) :
     Module.finrank S ((ModuleCat.extendScalars (CommRingCat.Hom.hom φ)).obj M) =
       Module.finrank R M := by
   let := (CommRingCat.Hom.hom φ).toAlgebra
@@ -197,5 +156,3 @@ public theorem finrank_extendScalars (M : ModuleCat R) :
 end Pullback
 
 end AlgebraicGeometry.SpecField
-
-end

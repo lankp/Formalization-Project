@@ -2,23 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RegularLocalRings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.ProductOfDomains
+public import Mathlib
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representable
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GermPropertyAtPoint
 public import Preliminaries.MoreOnAlgebra.Etale.PermanenceOfProperties
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Regularity of an algebraic space at a point
 
-An algebraic space is *regular at a point* when every étale scheme chart has a regular local ring
-at every one of its points above that point; equivalently, when some chart does at some point
-above it. A point of a chart `U` is recorded as a field-valued point of `yoneda.obj U`, whose
-scheme point is `AlgebraicGeometry.Space.schemePoint`, and it lies above a point of the space
-when its class maps to that point under `AlgebraicGeometry.Space.pointsMap`.
+An algebraic space is *regular at a point* when every étale scheme chart has a regular local ring at
+every one of its points above that point; equivalently, when some chart does at some point above it.
 
 ## Main definitions
 
@@ -26,10 +26,10 @@ when its class maps to that point under `AlgebraicGeometry.Space.pointsMap`.
 
 ## Main results
 
-* `AlgebraicGeometry.isEtaleLocal_isRegularLocalRing_stalk`: regularity of the local ring at
-  the marked point is an étale-local property of germs of schemes.
-* `AlgebraicGeometry.Space.isRegularAt_iff_exists_etale_chart`: an algebraic space is regular at
-  a point if and only if some étale scheme chart has a regular local ring at some point above it.
+* `AlgebraicGeometry.isEtaleLocal_isRegularLocalRing_stalk`: regularity of the local ring at the
+  marked point is an étale-local property of germs of schemes.
+* `AlgebraicGeometry.Space.isRegularAt_iff_exists_etale_chart`: an algebraic space is regular at a
+  point if and only if some étale scheme chart has a regular local ring at some point above it.
 
 ## References
 
@@ -44,8 +44,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Regularity of local rings is invariant under étale localization: along an étale ring map a
-prime of the source and a prime above it have simultaneously regular localizations. -/
+/-- Regularity of local rings is invariant under étale localization: along an étale ring map a prime
+of the source and a prime above it have simultaneously regular localizations. -/
 theorem isRegularLocalRing_localization_etale_invariant :
     ∀ {A C : Type u} [CommRing A] [CommRing C] [Algebra A C] [Algebra.Etale A C]
       (p : Ideal A) [p.IsPrime] (q : Ideal C) [q.IsPrime],
@@ -56,9 +56,9 @@ theorem isRegularLocalRing_localization_etale_invariant :
   have : q.LiesOver p := ⟨hpq.symm⟩
   exact isRegularLocalRing_localization_iff_of_etale p q
 
-/-- Regularity of the local ring at the marked point is an étale-local property of germs of
-schemes: an étale morphism of germs has a regular local ring at its source exactly when it has
-one at its target. -/
+/-- Regularity of the local ring at the marked point is an étale-local property of germs of schemes:
+an étale morphism of germs has a regular local ring at its source exactly when it has one at its
+target. -/
 theorem isEtaleLocal_isRegularLocalRing_stalk :
     GermOfScheme.IsEtaleLocal
       (fun g : GermOfScheme.{u} ↦ IsRegularLocalRing (g.scheme.presheaf.stalk g.point)) := by
@@ -105,5 +105,3 @@ theorem isRegularAt_iff_exists_etale_chart (F : (BigFppfOver B S hS)ᵒᵖ ⥤ T
 end Space
 
 end AlgebraicGeometry
-
-end

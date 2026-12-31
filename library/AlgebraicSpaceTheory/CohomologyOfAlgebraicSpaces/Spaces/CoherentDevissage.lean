@@ -2,55 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CoherentDevissage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealBijection
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ApproximationSteps
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.LocallyNoetherianFiniteType
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentAbelian
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import Mathlib.CategoryTheory.Abelian.ShortExact
-public import Preliminaries.ModulesOnSites.Topologies.CoherentKernelOnSite
-public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Dévissage of coherent modules on a Noetherian algebraic space
 
-This file sets up the vocabulary in which Stacks 07UQ, 07UR, 07US and 08AN speak about a
-coherent module on a Noetherian algebraic space `X`: the integral closed subspaces of `X`, the
-direct image of a quasi-coherent sheaf of ideals on one of them, and the finite filtration whose
-successive quotients are such direct images.
+A coherent module on a Noetherian algebraic space `X` has a finite filtration whose quotients are
+direct images `i_*I` of sheaves of ideals on integral closed subspaces `i : Z ⟶ X`.  This file
+states the filtration and the induction along it.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.closedSubfunctorSpace` and
-  `AlgebraicGeometry.Space.closedSubfunctorι` read a closed subspace as an object of the category
-  of algebraic spaces and its inclusion as a morphism there.
-* `AlgebraicGeometry.Space.IsReducedIrreducible` is the condition "reduced with irreducible space
-  of points" on a subfunctor.
-* `AlgebraicGeometry.Space.HasIdealDevissage` is the conclusion of Stacks 07UR for a single
-  module.
-* `AlgebraicGeometry.Space.ClosedUnderCoherentExtensions` is hypothesis (1) of Stacks 07US and
-  `AlgebraicGeometry.Space.TwoOutOfThreeCoherent` is hypothesis (1) of Stacks 08AN, which
-  strengthens it to all three implications of the two-out-of-three condition.
+* `closedSubfunctorSpace`, `closedSubfunctorι`: a closed subspace and its inclusion.
+* `IsReducedIrreducible`: a subfunctor that is reduced with irreducible space of points.
+* `HasIdealDevissage`: a module has such a filtration.
+* `ClosedUnderCoherentExtensions`: a property is closed under extensions of coherent modules.
+* `TwoOutOfThreeCoherent`: the two-out-of-three condition for coherent modules.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isCoherent_of_iso` transports coherence along an isomorphism.
-* `AlgebraicGeometry.Space.property_of_forall_hasIdealDevissage`: a property closed under
-  extensions, holding for zero modules and for the direct images of quasi-coherent sheaves of
-  ideals on integral closed subspaces, holds for every coherent module which carries the
-  filtration of Stacks 07UR.
+* `isCoherent_of_iso`: coherence is invariant under isomorphism.
+* `property_of_forall_hasIdealDevissage`: a property that is closed under extensions and holds for
+  zero and for all `i_*I` holds for every coherent module, if these have the filtration.
 
 ## References
 
-* [Stacks Project, Tag 07UR](https://stacks.math.columbia.edu/tag/07UR)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07UQ, 07UR, 07US, 08AN
 -/
 
 @[expose] public noncomputable section
@@ -63,9 +50,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Coherence of a module on an algebraic space is invariant under isomorphism: both of its
-two clauses are, by `SheafOfModules.IsQuasicoherentOnSite.of_iso` and
-`DCAG.SheafOfModules.isCoherentOnSite_of_iso`. -/
+/-- Coherence of a module on an algebraic space is invariant under isomorphism. -/
 theorem isCoherent_of_iso {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) {M N : Modules.{u, m} B S hS F hF} (e : M ≅ N)
     (hM : IsCoherent B S hS F hF M) : IsCoherent B S hS F hF N :=
@@ -74,40 +59,25 @@ theorem isCoherent_of_iso {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
 variable {X : AlgebraicSpaces B S hS}
 
-/-- A closed subspace of an algebraic space, read as an object of the category of algebraic
-spaces over `S`.
-
-This is `AlgebraicGeometry.Space.closedSubspaceToSpace` of
-`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Spaces/SchemeTheoreticSupport.lean` with
-the closedness witness
-taken as a separate argument rather than bundled into
-`AlgebraicGeometry.Space.ClosedSubspaces`. -/
+/-- A closed subspace of an algebraic space, as an algebraic space over `S`. -/
 abbrev closedSubfunctorSpace {Z : Subfunctor X.1} (hZ : IsClosedSubspace B S hS Z) :
     AlgebraicSpaces B S hS :=
   ⟨Z.toFunctor, hZ.1⟩
 
-/-- The inclusion `i : Z ⟶ X` of a closed subspace, read as a morphism of algebraic spaces
-over `S`. -/
+/-- The inclusion `i : Z ⟶ X` of a closed subspace. -/
 abbrev closedSubfunctorι {Z : Subfunctor X.1} (hZ : IsClosedSubspace B S hS Z) :
     closedSubfunctorSpace B S hS hZ ⟶ X :=
   ObjectProperty.homMk Z.ι
 
-/-- A subfunctor `Z` of an algebraic space is *reduced and irreducible* when it is
-étale-locally reduced and its space of points is irreducible.  Together with
-`AlgebraicGeometry.Space.IsClosedSubspace` this is the shape in which Stacks 07UQ, 07UR, 07US
-and 08AN speak of a "reduced closed subspace `Z ⊆ X` with `|Z|` irreducible". -/
+/-- A subfunctor `Z` of an algebraic space is reduced and irreducible if it is étale locally reduced
+and its space of points is irreducible. -/
 abbrev IsReducedIrreducible (Z : Subfunctor X.1) : Prop :=
-  HasEtaleLocalProperty B S hS Z.toFunctor (fun Y : Scheme.{u} => IsReduced Y) ∧
+  HasEtaleLocalProperty B S hS Z.toFunctor (fun Y : Scheme.{u} ↦ IsReduced Y) ∧
     @IrreducibleSpace (points B S hS Z.toFunctor) (pointTopology B S hS Z.toFunctor)
 
-/-- **The conclusion of Stacks 07UR for one module.**  The module `M` on the algebraic space
-`X` carries a finite filtration `0 = G 0 ⊆ … ⊆ G n = M` by coherent submodules such that for
-each step there are an integral closed subspace `Z ⊆ X` and a quasi-coherent sheaf of ideals
-`I ⊆ 𝒪_Z` with `G (j + 1) / G j ≅ i_* I`.
-
-The successive quotient is presented as a cokernel cofork rather than through
-`CategoryTheory.Limits.cokernel`, so that the statement needs no `HasCokernel` instance; that
-the filtration ends at `M` is the inclusion `G n ⟶ M` being an isomorphism. -/
+/-- The conclusion of [Stacks, Tag 07UR] for a module `M` on `X`: there is a finite filtration `0 =
+G 0 ⊆ … ⊆ G n = M` by coherent submodules such that each `G (j + 1) / G j` is `i_* I` for a reduced
+irreducible closed subspace `i : Z ⟶ X` and a quasi-coherent sheaf of ideals `I ⊆ 𝒪_Z`. -/
 def HasIdealDevissage (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2) : Prop :=
   ∃ (n : ℕ) (G : Fin (n + 1) → Subobject M) (hG : Monotone G),
     IsZero (G 0 : Modules.{u, u} B S hS X.1 X.2) ∧
@@ -122,20 +92,16 @@ def HasIdealDevissage (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.
           (hq : Subobject.ofLE (G j.castSucc) (G j.succ) (hG j.castSucc_le_succ) ≫ q = 0),
           Nonempty (IsColimit (CokernelCofork.ofπ q hq))
 
-/-- Closure of a property of `𝒪_X`-modules under extensions of coherent modules: this is
-hypothesis (1) of Stacks 07US. -/
+/-- A property of `𝒪_X`-modules is closed under extensions of coherent modules: condition (1) of
+[Stacks, Tag 07US]. -/
 def ClosedUnderCoherentExtensions (X : AlgebraicSpaces B S hS)
     (P : Modules.{u, u} B S hS X.1 X.2 → Prop) : Prop :=
   ∀ E : ShortComplex (Modules.{u, u} B S hS X.1 X.2), E.ShortExact →
     IsCoherent B S hS X.1 X.2 E.X₁ → IsCoherent B S hS X.1 X.2 E.X₂ →
     IsCoherent B S hS X.1 X.2 E.X₃ → P E.X₁ → P E.X₃ → P E.X₂
 
-/-- **Hypothesis (1) of Stacks 08AN.**  For a short exact sequence of coherent modules on `X`,
-if two out of the three terms have the property `P` then so does the third.
-
-This is strictly stronger than hypothesis (1) of Stacks 07US,
-`AlgebraicGeometry.Space.ClosedUnderCoherentExtensions`, which is the first of the three
-implications on its own. -/
+/-- If two of the three terms of a short exact sequence of coherent modules have the property `P`,
+then so has the third: condition (1) of [Stacks, Tag 08AN]. -/
 def TwoOutOfThreeCoherent (X : AlgebraicSpaces B S hS)
     (P : Modules.{u, u} B S hS X.1 X.2 → Prop) : Prop :=
   ∀ E : ShortComplex (Modules.{u, u} B S hS X.1 X.2), E.ShortExact →
@@ -143,10 +109,8 @@ def TwoOutOfThreeCoherent (X : AlgebraicSpaces B S hS)
     IsCoherent B S hS X.1 X.2 E.X₃ →
     (P E.X₁ → P E.X₃ → P E.X₂) ∧ (P E.X₂ → P E.X₃ → P E.X₁) ∧ (P E.X₁ → P E.X₂ → P E.X₃)
 
-/-- A property holding on zero modules and closed under extensions of coherent modules is
-invariant under isomorphism of coherent modules.
-
-The source leaves this implicit; it is applied to `0 → M → N → 0 → 0`. -/
+/-- A property that holds for zero modules and is closed under extensions of coherent modules is
+invariant under isomorphisms of coherent modules. -/
 theorem property_of_iso (X : AlgebraicSpaces B S hS)
     (P : Modules.{u, u} B S hS X.1 X.2 → Prop)
     (hzero : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsZero M → P M)
@@ -160,15 +124,10 @@ theorem property_of_iso (X : AlgebraicSpaces B S hS)
   exact ShortComplex.exact_of_g_is_cokernel _
     (CokernelCofork.IsColimit.ofEpiOfIsZero _ (SplitEpi.epi ⟨e.inv, e.inv_hom_id⟩) hZobj)
 
-/-- **The dévissage induction along the filtration of Stacks 07UR.**  Let `P` be a property of
-`𝒪_X`-modules which holds for zero modules, is closed under extensions of coherent modules, and
-holds for every direct image `i_*I` of a quasi-coherent sheaf of ideals on a reduced closed
-subspace `i : Z → X` with `|Z|` irreducible.  If every coherent module carries the filtration of
-Stacks 07UR, then `P` holds for every coherent module: it holds for the zero term of the
-filtration and passes from each term to the next by an extension.
-
-Stacks 07US, `AlgebraicGeometry.Space.property_of_ideal_pushforward_and_extensions`, is this
-statement with the filtration supplied by Stacks 07UR. -/
+/-- Suppose that every coherent module on `X` has the filtration of [Stacks, Tag 07UR], and let `P`
+be a property that holds for zero modules, is closed under extensions of coherent modules and holds
+for the direct images of quasi-coherent sheaves of ideals on reduced irreducible closed subspaces.
+Then `P` holds for every coherent module. -/
 theorem property_of_forall_hasIdealDevissage (X : AlgebraicSpaces B S hS)
     (hdev : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 M →
       HasIdealDevissage B S hS X M)

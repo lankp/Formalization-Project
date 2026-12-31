@@ -76,7 +76,7 @@ theorem exists_isAffine_isOpenImmersion_mem_range (hW : IsNoetherianSpace W)
     rw [hη.def, irreducibleComponents_eq_singleton]
     exact Set.mem_singleton _
   obtain ⟨G, hG, _, ⟨y, hy⟩⟩ := exists_isRepresentable_isOpenSubspace_mem_range_of_mem_genericPoints
-    B S hS B.contains_terminal W.1 W.2 hW.2.1 η hgen
+    B S hS W.1 W.2 hW.2.1 η hgen
   let e := G.toFunctor.reprW
   have hβ : IsOpenImmersion B S hS (e.hom ≫ G.ι) :=
     isOpenImmersion_comp B S hS _ _ (isOpenImmersion_of_isIso B S hS e.hom) hG.2
@@ -94,7 +94,7 @@ theorem exists_isAffine_isOpenImmersion_mem_range (hW : IsNoetherianSpace W)
       k (Scheme.Opens.ι V (pointsEquivScheme B S hS _ p)) := by
     rw [pointsMap_comp_apply]
     exact congrArg (pointsMap B S hS _ (e.hom ≫ G.ι)) ((Equiv.eq_symm_apply _).2
-      (pointsToScheme_pointsMap B S hS i p))
+      (pointsToScheme_pointsMap_yoneda B S hS i p))
   refine ⟨openSiteObject B S hS G.toFunctor.reprX V, ObjectProperty.homMk
     (yoneda.map i ≫ e.hom ≫ G.ι), hV, isOpenImmersion_comp B S hS _ _
       (isOpenImmersion_yoneda_map B S hS i

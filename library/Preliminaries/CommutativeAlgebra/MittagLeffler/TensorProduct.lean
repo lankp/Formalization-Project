@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/MittagLeffler/TensorProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -72,7 +73,7 @@ variable {R : Type u} [CommRing R]
 
 /-- A finite module in `Type v` over a `v`-small ring is a quotient of a finite free module that
 also lives in `Type v`, given with a basis indexed by `Fin n`. -/
-public theorem exists_finite_free_surjective [Small.{v} R] (P : Type v) [AddCommGroup P]
+theorem exists_finite_free_surjective [Small.{v} R] (P : Type v) [AddCommGroup P]
     [Module R P] [Module.Finite R P] :
     ∃ (n : ℕ) (F : Type v) (_ : AddCommGroup F) (_ : Module R F) (_ : Module.Basis (Fin n) R F)
       (π : F →ₗ[R] P), Function.Surjective π := by
@@ -84,8 +85,4 @@ public theorem exists_finite_free_surjective [Small.{v} R] (P : Type v) [AddComm
 
 end DCAG.MittagLeffler.TensorProductStable
 
-@[expose] public section
-
 open scoped TensorProduct
-
-end

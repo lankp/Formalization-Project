@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ModelComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -68,7 +68,7 @@ the standard model of `D(Mod(O))` and the locally small one of Tag 079Q,
 def derivedTensorProductFunctorModelIso :
     (DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor ⋙
         @derivedTensorProductFunctor _ _ _ R _ _
-          (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} (Modules R)) _ _ _ ⋙
+          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R)) _ _ _ ⋙
         (Functor.whiskeringLeft _ _ _).obj
           (DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor ≅
       @derivedTensorProductFunctor _ _ _ R _ _ (HasDerivedCategory.standard (Modules R)) _ _ _ ⋙
@@ -76,15 +76,15 @@ def derivedTensorProductFunctorModelIso :
           (DCAG.Injectives.grothendieckModelEquiv.{u} (Modules R)).functor :=
   Functor.isoWhiskerLeft _ (Functor.isoWhiskerRight
       (derivedTensorProductFunctorIsoDerivedBifunctor R
-      (h := DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} (Modules R))) _) ≪≫
+      (h := DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} (Modules R))) _) ≪≫
     CochainComplex.KFlatBifunctor.derivedBifunctorModelIso
       (DCAG.SheafOfModules.Tensor.sheafTensor R)
       (HasDerivedCategory.standard _)
-      (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
+      (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} _)
       (HasDerivedCategory.standard _)
-      (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
+      (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} _)
       (HasDerivedCategory.standard _)
-      (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
+      (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} _)
       (exists_kFlatLeft_quasiIso R) (exists_kFlat_quasiIso R)
       _ _ _
       (DCAG.DerivedModel.shrinkComparisonQhIso (Modules R)).symm

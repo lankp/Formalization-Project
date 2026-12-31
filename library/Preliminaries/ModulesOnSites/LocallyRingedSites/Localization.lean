@@ -2,60 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/LocallyRingedSites/Localization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.Relocalization
+public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
 public import Preliminaries.ModulesOnSites.LocallyRingedSites.Defs
 public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization
-import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The localization of a locally ringed site is locally ringed
 
-Let `(C, O)` be a locally ringed site and `U` an object of `C`. Stacks 04IX localizes it to the
-ringed site `(C/U, O|_U)`, and this file proves that the localization is again locally ringed.
-
-Both conjuncts of `AlgebraicGeometry.RingedSite.IsLocallyRinged` transport, for different
-reasons. The local-unit condition is a statement about sections, and the sections of `O|_U` over
-`V ⟶ U` are the sections of `O` over `V`, so a covering of `V` witnessing the condition for `O`
-pulls back to a covering of `V ⟶ U` in the localized topology — that is
-`Sieve.overEquiv`. Nonvanishing of `1` is a categorical statement, that the canonical map from
-the initial sheaf to the equalizer of the zero and one sections is an isomorphism; restriction
-along `Over.forget U` preserves that equalizer, being a right adjoint, and it also preserves the
-initial object, so the map transports.
-
-## Main results
-
-* `AlgebraicGeometry.RingedSite.locallyEitherUnit_over`: the local-unit condition passes to the
-  restricted structure sheaf.
-* `AlgebraicGeometry.RingedSite.isIso_oneIsNeverZero_over`: nonvanishing of `1` passes to the
-  localization.
-* `AlgebraicGeometry.RingedSite.isLocallyRinged_over`: **Stacks 04IH (1), first assertion**, the
-  localization of a locally ringed site is locally ringed.
-
-## Implementation notes
-
-That `AlgebraicGeometry.RingedSite.over` is written `X.over U` and its structure sheaf is
-`X.O.over U` on the nose (`AlgebraicGeometry.RingedSite.over_O`) is what makes the sections
-argument a matter of transporting a sieve: no comparison map intervenes.
-
-**A duplicated private helper.** Preservation of the initial object by restriction does not come
-from an adjunction without a size hypothesis: `overPullback` is
-`(Over.forget U).sheafPushforwardContinuous`, which is a *right* adjoint by
-`Functor.sheafAdjunctionContinuous` — good for the equalizer, useless for the initial object —
-and making it a left adjoint via `Functor.sheafAdjunctionCocontinuous` requires
-`HasPointwiseRightKanExtension`, which relates the universe of the sections to that of the site
-and is not available here. So initiality is established by hand, from the explicit initial sheaf
-whose sections over an object are the proofs that the empty sieve covers it. That sheaf and its
-initiality are `CategoryTheory.emptySheaf` and `CategoryTheory.emptySheafIsInitial` of
-`library/Preliminaries/ModulesOnSites/LocallyRingedSites/Defs.lean`, and are used from
-there directly.
-
 ## References
 
 * [Stacks Project, Tag 04IH](https://stacks.math.columbia.edu/tag/04IH)
-* [Stacks Project, Tag 04IX](https://stacks.math.columbia.edu/tag/04IX)
 -/
 
 @[expose] public section
@@ -72,8 +33,7 @@ section EmptySheaf
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
-/-- Restriction along `Over.forget U` carries the explicit initial sheaf to an initial sheaf:
-an object `V ⟶ U` of the localized site is covered by the empty sieve exactly when `V` is. -/
+/-- The restriction of the empty sheaf to `U` is initial. -/
 private noncomputable def overPullbackEmptyTypeSheafIsInitial (U : C) :
     IsInitial ((J.overPullback (Type w) U).obj (CategoryTheory.emptySheaf J)) := by
   classical
@@ -82,8 +42,8 @@ private noncomputable def overPullbackEmptyTypeSheafIsInitial (U : C) :
     Types.isTerminalEquivUnique _ (G.isTerminalOfBotCover V (by
       rw [GrothendieckTopology.mem_over_iff]
       simpa using x))
-  refine IsInitial.ofUniqueHom (fun G => ⟨{
-    app := fun V : (Over U)ᵒᵖ => TypeCat.ofHom (fun x => ?_)
+  refine IsInitial.ofUniqueHom (fun G ↦ ⟨{
+    app := fun V : (Over U)ᵒᵖ ↦ TypeCat.ofHom (fun x ↦ ?_)
     naturality := ?_ }⟩) ?_
   · exact (h G V.unop x.down.down).default
   · intro V W f
@@ -95,7 +55,7 @@ private noncomputable def overPullbackEmptyTypeSheafIsInitial (U : C) :
     have := h G V.unop x.down.down
     exact Subsingleton.elim _ _
 
-/-- Restriction along `Over.forget U` preserves the initial sheaf of sets. -/
+/-- Restriction to `U` preserves the initial sheaf of sets. -/
 private noncomputable def overPullbackInitialIso (U : C) :
     (J.overPullback (Type w) U).obj (⊥_ (Sheaf J (Type w))) ≅
       ⊥_ (Sheaf (J.over U) (Type w)) :=
@@ -105,9 +65,8 @@ private noncomputable def overPullbackInitialIso (U : C) :
 
 end EmptySheaf
 
-/-- The local-unit condition passes to the restriction of the structure sheaf: a covering of `V`
-witnessing it for `O` becomes, under `Sieve.overEquiv`, a covering of `V ⟶ U` in the localized
-topology, and the sections involved are literally the same. -/
+/-- If each section `f` of `O` has locally `f` or `1 - f` a unit, then so does each section of
+`O|_U`. -/
 theorem locallyEitherUnit_over {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (O : Sheaf J CommRingCat.{w}) (U : C) (hO : LocallyEitherUnit O) :
     LocallyEitherUnit (O.over U) := by
@@ -121,9 +80,7 @@ theorem locallyEitherUnit_over {C : Type u} [Category.{v} C] {J : GrothendieckTo
     change IsUnit (O.obj.map g.left.op f) ∨ IsUnit (O.obj.map g.left.op (1 - f))
     exact hP g.left (by simpa using hg)
 
-/-- Nonvanishing of `1` passes to the localization: restriction along `Over.forget U` preserves
-both the initial sheaf and the equalizer of the zero and one sections, and carries the one
-canonical map to the other. -/
+/-- If `0` and `1` agree nowhere in `O`, then so in `O|_U`. -/
 theorem isIso_oneIsNeverZero_over (X : RingedSite.{u, v, w}) (U : X.C)
     (hX : IsIso (oneIsNeverZero X)) :
     IsIso (oneIsNeverZero (X.over U)) := by
@@ -139,8 +96,7 @@ theorem isIso_oneIsNeverZero_over (X : RingedSite.{u, v, w}) (U : X.C)
   rw [← hc]
   infer_instance
 
-/-- **Stacks 04IH (1), first assertion.** A localization `(C/U, O_U)` of a locally ringed site
-is again a locally ringed site. -/
+/-- The localization of a locally ringed site is locally ringed. -/
 @[stacks 04IH "(1), first assertion: the localization `(C/U, O_U)` of a locally ringed site is
 again a locally ringed site"]
 theorem isLocallyRinged_over (X : RingedSite.{u, v, w}) (U : X.C)

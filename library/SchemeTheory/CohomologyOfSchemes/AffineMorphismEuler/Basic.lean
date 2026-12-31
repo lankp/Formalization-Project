@@ -2,14 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineMorphismEuler/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Subterminal
+public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Convergence
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
 public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyComparison.Basic
 public import SchemeTheory.Varieties.EulerCharIso.Basic
 public import SchemeTheory.Varieties.EulerCharIso.SchemeIso
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The Euler characteristic along an affine morphism
@@ -83,9 +90,7 @@ theorem eulerCharacteristic_pushforward_of_isAffineHom [IsAffineHom g] (f : X �
     @eulerCharacteristic k _ X f _ ((Scheme.Modules.pushforward g).obj G) hpush =
       @eulerCharacteristic k _ Z (g ≫ f) _ G hG := by
   rw [eulerCharacteristic_eq_finsum, eulerCharacteristic_eq_finsum]
-  exact finsum_congr fun n => by
+  exact finsum_congr fun n ↦ by
     rw [finrank_cohomologyOverField_pushforward_of_isAffineHom k g f G n]
 
 end AlgebraicGeometry
-
-end

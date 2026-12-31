@@ -2,21 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/FormallySmooth/Algebraic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.RingTheory.Smooth.Basic
 public import Preliminaries.MoreOnAlgebra.Algebra.AdicTopology.Continuous
 public import Preliminaries.MoreOnAlgebra.Topological
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Algebraic formal smoothness and adic topologies
+# Formally smooth homomorphisms and adic topologies
 
-An algebraically formally smooth homomorphism is topologically formally smooth when the target
-topology is adic.  Continuity of the lift follows by squaring a power of the ideal that is killed
-after passage to the square-zero quotient.
+A formally smooth homomorphism to a ring with an adic topology is formally smooth for the
+topologies.
 
 ## References
 
@@ -27,8 +27,36 @@ after passage to the square-zero quotient.
 
 namespace RingHom.FormallySmoothTop
 
-/-- Algebraic formal smoothness implies topological formal smoothness for an adic target. -/
-@[stacks 07EC, ega "0 19.3.8" "discrete topologies"]
+/-- Let `J` be an ideal of square zero in a discrete ring `A`. A homomorphism to `A` from a ring
+with an adic topology is continuous if its composite with `A ⟶ A/J` is. -/
+private theorem continuous_of_comp_mk_eq {S A : Type*} [CommRing S] [TopologicalSpace S]
+    {n : Ideal S} (hn : IsAdic n) [CommRing A] [tA : TopologicalSpace A]
+    [DiscreteTopology A] {J : Ideal A} (hJ : J ^ 2 = ⊥) {gbar : S →+* A ⧸ J}
+    (hgbar : Continuous gbar) {g : S →+* A} (hg : (Ideal.Quotient.mk J).comp g = gbar) :
+    Continuous g := by
+  have : DiscreteTopology (A ⧸ J) :=
+    QuotientAddGroup.discreteTopology (isOpen_discrete (J : Set A))
+  have hA : tA = (⊥ : Ideal A).adicTopology :=
+    (is_bot_adic_iff (A := A)).2 (inferInstance : DiscreteTopology A)
+  have hQ : (inferInstance : TopologicalSpace (A ⧸ J)) = (⊥ : Ideal (A ⧸ J)).adicTopology :=
+    (is_bot_adic_iff (A := A ⧸ J)).2 (inferInstance : DiscreteTopology (A ⧸ J))
+  rw [hn, hA]
+  apply (RingHom.continuous_adic_iff g n ⊥).2
+  obtain ⟨k, hk, hkmap⟩ := (RingHom.continuous_adic_iff gbar n ⊥).1 (by
+    change @Continuous S (A ⧸ J) n.adicTopology (⊥ : Ideal (A ⧸ J)).adicTopology gbar
+    rw [← hn, ← hQ]
+    exact hgbar)
+  refine ⟨k * 2, by lia, fun x hx ↦ ?_⟩
+  have hmap : Ideal.map g (n ^ k) ≤ J := Ideal.map_le_iff_le_comap.mpr fun y hy ↦
+    (Ideal.Quotient.eq_zero_iff_mem (I := J)).mp
+      ((DFunLike.congr_fun hg y).trans (by simpa using hkmap y hy))
+  have hxmap : g x ∈ Ideal.map g (n ^ (k * 2)) := Ideal.mem_map_of_mem g hx
+  rw [pow_mul, Ideal.map_pow] at hxmap
+  simpa [hJ] using Ideal.pow_right_mono hmap 2 hxmap
+
+/-- A formally smooth homomorphism to a ring with an adic topology is formally smooth for the
+topologies. See also [EGA, 0 19.3.8]. -/
+@[stacks 07EC]
 theorem of_formallySmooth_of_isAdic.{u, v, w}
     {R : Type v} {S : Type w} [CommRing R] [CommRing S]
     [TopologicalSpace R] [IsTopologicalRing R]
@@ -48,30 +76,7 @@ theorem of_formallySmooth_of_isAdic.{u, v, w}
   obtain ⟨g, hg⟩ := Algebra.FormallySmooth.exists_lift J ⟨2, hJ⟩ gbarAlg
   have hgbarEq : (Ideal.Quotient.mk J).comp g.toRingHom = gbar :=
     congrArg AlgHom.toRingHom hg
-  have hcont : Continuous g := by
-    let : DiscreteTopology (A ⧸ J) :=
-      QuotientAddGroup.discreteTopology (isOpen_discrete (J : Set A))
-    have hA : tA = (⊥ : Ideal A).adicTopology :=
-      (is_bot_adic_iff (A := A)).2 (inferInstance : DiscreteTopology A)
-    have hQ : (inferInstance : TopologicalSpace (A ⧸ J)) =
-        (⊥ : Ideal (A ⧸ J)).adicTopology :=
-      (is_bot_adic_iff (A := A ⧸ J)).2 (inferInstance : DiscreteTopology (A ⧸ J))
-    rw [hn, hA]
-    apply (RingHom.continuous_adic_iff g.toRingHom n ⊥).2
-    obtain ⟨k, hk, hkmap⟩ :=
-      (RingHom.continuous_adic_iff gbar n ⊥).1 (by
-        change @Continuous S (A ⧸ J) n.adicTopology
-          (⊥ : Ideal (A ⧸ J)).adicTopology gbar
-        rw [← hn, ← hQ]
-        exact hgbarCont)
-    refine ⟨k * 2, by omega, fun x hx => ?_⟩
-    have hmap : Ideal.map g.toRingHom (n ^ k) ≤ J :=
-      Ideal.map_le_iff_le_comap.mpr fun y hy => (Ideal.Quotient.eq_zero_iff_mem (I := J)).mp
-        ((DFunLike.congr_fun hgbarEq y).trans (by simpa using hkmap y hy))
-    have hxmap : g x ∈ Ideal.map g.toRingHom (n ^ (k * 2)) :=
-      Ideal.mem_map_of_mem g.toRingHom hx
-    rw [pow_mul, Ideal.map_pow] at hxmap
-    simpa [hJ] using Ideal.pow_right_mono hmap 2 hxmap
-  exact ⟨g.toRingHom, hcont, RingHom.ext g.commutes, hgbarEq⟩
+  exact ⟨g.toRingHom, continuous_of_comp_mk_eq hn hJ hgbarCont hgbarEq,
+    RingHom.ext g.commutes, hgbarEq⟩
 
 end RingHom.FormallySmoothTop

@@ -3,6 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
 import TopicsForDerivedCategoriesInGeometry.Duality.EtaleShriekNatural
 
 /-!
@@ -35,8 +44,6 @@ open DCAG.IntegralTransform DCAG.RelativelyQuasiPerfect
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- **Non-vacuity of [GL26b, Lemma 3.2]** (`lem:upper_shriek_equals_pullback_for_etale`): over an
 affine locally Noetherian base `S`, the identity of the space of `S` is a separated étale morphism
@@ -44,7 +51,7 @@ of Noetherian algebraic spaces with a Nagata compactification, and `𝟙^! ≅ L
 theorem nonempty_upperShriek_iso_pullQc_of_isEtale_nonVacuity (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) [IsAffine S]
     [IsLocallyNoetherian S] :
-    ∃ (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
+    ∃ (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1)
       (c : Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS))),
       IsSeparated B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         _).hom ∧

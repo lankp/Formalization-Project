@@ -5,16 +5,81 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkPseudoCoherent
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.CohomologyGapSplittingRegular
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DeducingFullyFaithfulness.ResidueFieldSkyscraperCoherent
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.ExtVanishingRegular
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleVanishingOnClosedSupport
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDevissage
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.GlobalSectionsOfTheRingedSite
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Morphisms.Support.ZeroDimensionalTestModules
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaQCoh
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.StructureSheafSpelling
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleKGroup
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.CohomologyGapSplitting
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DiagonalCover
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.ClosedImmersionKernel
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.PointSheaf
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtLocalToGlobal
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Ext
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.Basic
+public import Preliminaries.CohomologyOfSheaves.Cech.ComplexComparison
+public import Preliminaries.CohomologyOfSheaves.CechToCohomology.AffineCovering
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaQCohCoproducts
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaTriangles
+public import Preliminaries.CohomologyOfSheaves.LeraySectionsCollapse.Basic
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ShiftedDegreeZero
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomShift
+public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.BoundedAmplitude
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.FiniteFreeTensor
+public import Preliminaries.CommutativeAlgebra.Cech.Substrate
+public import Preliminaries.DerivedCategories.AffineMorphismCohomology.AcyclicQuasiIso
 public import Preliminaries.DerivedCategories.CohomologySplitting
-public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
+public import Preliminaries.DerivedCategories.DerivedCategory.RightAcyclicComposition
 public import Preliminaries.DerivedCategories.Modules.ResidueExtension
 public import Preliminaries.DerivedCategories.Shift.ExtendByZero
+public import Preliminaries.DerivedCategories.TopDegreeBaseChange.TopSingleProjection
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.DirectSumToPi
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.FlatCompletion
+public import Preliminaries.MoreOnAlgebra.CompositeCollapse
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.ModuleRlimTensorLimit
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.PolynomialRetract
+public import Preliminaries.SheavesOfModules.ProjTwistMono.Trivialized
+public import Preliminaries.SheavesOfModules.SectionRingGeometric.UnitScalar
+public import Preliminaries.Topology.Dimension.CoheightClosedSubset
+public import SchemeTheory.CohomologyOfSchemes.AffineCover.Basic
+public import SchemeTheory.CohomologyOfSchemes.Coherent.IdealSheafFiniteTypeBridge
 public import SchemeTheory.CohomologyOfSchemes.CoherentSubquotients.Abelian
 public import SchemeTheory.CohomologyOfSchemes.Duality.ExtensionZeroCoherent.DeligneSystemHom
+public import SchemeTheory.CohomologyOfSchemes.ExtFromStructureSheaf
+public import SchemeTheory.ConstructionsOfSchemes.IdealSheafStalk
+public import SchemeTheory.ConstructionsOfSchemes.ProjRepresentsF1.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjRepresentsF1.TwistPowers
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistEpi.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Basic
+public import SchemeTheory.Descent.LocalProperties.Regular
+public import SchemeTheory.Descent.SchemeProperty.Regular
+public import SchemeTheory.Descent.SectionsPullbackComparison.GeneratingFamily
+public import SchemeTheory.Divisors.CanonicalSectionNonvanishing
+public import SchemeTheory.Divisors.EffectiveCartier.CodimensionOne
+public import SchemeTheory.Divisors.IdealSheafSections
+public import SchemeTheory.Divisors.ReflexiveOpenEquivalence.RestrictStalk
+public import SchemeTheory.LimitsOfSchemes.ContractingRationalCurves
+public import SchemeTheory.LimitsOfSchemes.EilenbergWattsHypotheses
+public import SchemeTheory.LimitsOfSchemes.MorphismDescentGlue
+public import SchemeTheory.LimitsOfSchemes.NoetherianApproximation.Absolute
+public import SchemeTheory.LimitsOfSchemes.RestrictPullbackCoherence
+public import SchemeTheory.LimitsOfSchemes.TopDegreePullbackIdentity
+public import SchemeTheory.LimitsOfSchemes.TopDegreeTensorNaturality
+public import SchemeTheory.LocalCohomology.LowDegree.ExactSequence
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeNeighbourhood
+public import SchemeTheory.MorphismsOfSchemes.FiniteType.NoetherianSource
+public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
+public import SchemeTheory.PropertiesOfSchemes.AmpleEventualGeneration.Affine
+public import SchemeTheory.PropertiesOfSchemes.AmpleEventualGeneration.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmplePredicateBridge.Basic
+public import SchemeTheory.PropertiesOfSchemes.ExtendFiniteType.QuasiCompactOpenIdeal
+public import SchemeTheory.PropertiesOfSchemes.FormalGeometry.CompletionCriteria.OpenExtension
+public import SchemeTheory.PropertiesOfSchemes.LocallySplitShortExact
+public import SchemeTheory.PropertiesOfSchemes.NonvanishingAffineIntersection.Basic
+public import SchemeTheory.PropertiesOfSchemes.NormalCoproduct
+public import SchemeTheory.Schemes.Cohomology.Cech.StandardCoverCofinality
 public import SchemeTheory.Schemes.Modules.MapsFromSkyscraper
 public import SchemeTheory.Varieties.Curve.SmoothStalk
 
@@ -25,8 +90,8 @@ Let `X` be a regular Noetherian scheme of dimension `1` over a field, whose cohe
 finite-dimensional endomorphism rings. Every object of `D^b_coh(X)` is a finite direct sum of shifts
 of indecomposable coherent sheaves, because it is the direct sum of its truncations
 ([Stacks, Tag 0FZ4]). A closed point `x` defines a transformation `𝟭 ⟶ [1]` of `D^b_coh(X)` that
-commutes with the shifts, is nonzero at the skyscraper sheaf at `x`, and is zero at the other
-indecomposable coherent sheaves ([CS12, proof of Proposition 2.3]).
+commutes with the shifts, is a multiple of the class of the self-extension at the skyscraper sheaf
+at `x`, and is zero at the other indecomposable coherent sheaves ([CS12, proof of Proposition 2.3]).
 
 The shift `[1]` carries the structure `CategoryTheory.shiftFunctorSignedCommShift`, with the sign
 `(-1)^(m * n)`, for which it is a triangulated functor.
@@ -122,15 +187,15 @@ theorem subsingleton_hom_of_isGE_of_isLE (K L : DerivedCategory X.Modules) (a : 
 
 include hX hd in
 /-- On a regular scheme of dimension `1` an object of `D^b_coh(X)` is the direct sum of its
-truncations in degrees `≤ a` and `≥ a + 1`: [Stacks, Tag 0FZ4], AxiomMath's
-`AlgebraicGeometry.exists_iso_biprod_truncations_of_isRegular`, whose condition on the cohomology is
-empty in dimension `1`. -/
+truncations in degrees `≤ a` and `≥ a + 1` ([Stacks, Tag 0FZ4],
+`AlgebraicGeometry.exists_iso_biprod_truncations`, whose condition on the cohomology is empty in
+dimension `1`). -/
 theorem nonempty_iso_biprod_truncations (K : DerivedCategory X.Modules) (a : ℤ)
     (hK : boundedCoherentDerived X K) :
     Nonempty (K ≅ (DerivedCategory.TStructure.t.truncLE a).obj K ⊞
       (DerivedCategory.TStructure.t.truncGE (a + 1)).obj K) := by
-  have h := (exists_iso_biprod_truncations_of_isRegular X hX 1 (by simpa using hd) K
-    (bounded_of_boundedCoherentDerived hK) hK.2 a fun i _ _ ↦ by lia).2 one_pos
+  have h := exists_iso_biprod_truncations X hX 1 (by simpa using hd) one_pos K
+    (bounded_of_boundedCoherentDerived hK) hK.2 a fun i _ _ ↦ by lia
   rwa [Nat.cast_one] at h
 
 include hX hd in
@@ -313,42 +378,49 @@ theorem residueExtension_comp_eq_zero_of_indecomposable (hx : IsClosed ({x} : Se
   rw [← cancel_mono (i.inv⟦(1 : ℤ)⟧'), zero_comp, Category.assoc, ← Functor.map_comp, ← hg]
   exact h
 
-/-- **The transformation `𝟭 ⟶ [1]` of `D^b_coh(X)` attached to a closed point `x`** of a regular
+/-- **The transformations `𝟭 ⟶ [1]` of `D^b_coh(X)` attached to a closed point `x`** of a regular
 scheme of dimension `1` over a field whose coherent sheaves have finite-dimensional endomorphism
-rings: it commutes with the shifts, it is nonzero at the skyscraper sheaf at `x`, and it is zero at
-the other indecomposable coherent sheaves ([CS12, proof of Proposition 2.3]). -/
+rings.  Let `e₀` be the class of the self-extension of the skyscraper sheaf at `x`.  For every
+endomorphism `a` of that sheaf there is a transformation which commutes with the shifts, is `a ≫ e₀`
+at the skyscraper sheaf at `x`, and is zero at the other indecomposable coherent sheaves
+([CS12, proof of Proposition 2.3]). -/
 theorem exists_natTrans_shift_one_quotientSkyscraper (hX : IsRegular X)
     (hd : topologicalKrullDim X = 1) (k : Type*) [Field k] [Linear k X.Modules]
     (hk : ∀ F : X.Modules, F.IsCoherent → FiniteDimensional k (F ⟶ F))
     (hx : IsClosed ({x} : Set X)) {t : PointRing X x} (ht : Irreducible t)
-    (hZ : (quotientSkyscraper t 1).IsCoherent) :
+    (hZ : (quotientSkyscraper t 1).IsCoherent)
+    (a : (singleFunctor X.Modules 0).obj (quotientSkyscraper t 1) ⟶
+      (singleFunctor X.Modules 0).obj (quotientSkyscraper t 1)) :
     ∃ ζ : 𝟭 (BoundedCoherentDerived X) ⟶ shiftFunctor (BoundedCoherentDerived X) (1 : ℤ),
-      NatTrans.CommShift ζ ℤ ∧ ζ.app ⟨_, boundedCoherentDerived_single hZ⟩ ≠ 0 ∧
+      NatTrans.CommShift ζ ℤ ∧ ζ.app ⟨_, boundedCoherentDerived_single hZ⟩ = homShiftOne
+          (a ≫ residueExtension (pointSkyscraper X x)
+            (mem_nonZeroDivisors_of_ne_zero ht.ne_zero)) ∧
         ∀ K : BoundedCoherentDerived X, indecomposableCoherent X K →
           IsEmpty (K ≅ ⟨_, boundedCoherentDerived_single hZ⟩) → ζ.app K = 0 := by
   let Z : BoundedCoherentDerived X :=
     ⟨(singleFunctor X.Modules 0).obj (quotientSkyscraper t 1), boundedCoherentDerived_single hZ⟩
   have ht₀ : t ∈ nonZeroDivisors (PointRing X x) := mem_nonZeroDivisors_of_ne_zero ht.ne_zero
-  let e : Z.obj ⟶ Z.obj⟦(1 : ℤ)⟧ := residueExtension (pointSkyscraper X x) ht₀
+  let e₀ : Z.obj ⟶ Z.obj⟦(1 : ℤ)⟧ := residueExtension (pointSkyscraper X x) ht₀
+  let e : Z.obj ⟶ Z.obj⟦(1 : ℤ)⟧ := a ≫ e₀
   have hZI : indecomposableCoherent X Z :=
     singleOf_singleFunctor_obj ⟨hZ, indecomposable_quotientSkyscraper ht⟩
   have hne {K : BoundedCoherentDerived X} (h : IsEmpty (K ≅ Z)) : IsEmpty (K.obj ≅ Z.obj) :=
     ⟨fun i ↦ h.elim ((boundedCoherentDerived X).isoMk i)⟩
   have hend (f : Z ⟶ Z) : f ≫ homShiftOne e = homShiftOne e ≫ f⟦(1 : ℤ)⟧' :=
     (boundedCoherentDerived X).ι.map_injective (((Category.assoc _ _ _).symm.trans
-      (congr_arg (· ≫ _) (comp_residueExtension (pointSkyscraper X x) ht₀ f.hom))).trans
+      (congr_arg (· ≫ _) (comp_comp_residueExtension (pointSkyscraper X x) ht₀ a f.hom))).trans
         (homShiftOne_comp e f).symm)
   obtain ⟨ζ, hζ, h₁, h₂⟩ := exists_natTrans_shift_one (I := indecomposableCoherent X)
     (fun K ↦ ObjectProperty.idSumFactors_of_finiteSums
       (finiteSums_indecomposableCoherent hX hd k hk K))
     (subsingleton_hom_shift_indecomposableCoherent hX hd) hZI (homShiftOne e) hend
-    (fun K hK h f ↦ comp_homShiftOne_eq_zero e f
-      (comp_residueExtension_eq_zero_of_indecomposable hx ht hK (hne h) f.hom))
+    (fun K hK h f ↦ comp_homShiftOne_eq_zero e f ((Category.assoc _ _ _).symm.trans
+      (comp_residueExtension_eq_zero_of_indecomposable hx ht hK (hne h) (f.hom ≫ a))))
     (fun K hK h f ↦ (boundedCoherentDerived X).ι.map_injective ((homShiftOne_comp e f).trans
-      ((congr_arg (· ≫ _) (residueExtension_comp_eq_zero_of_indecomposable hx ht hK (hne h)
-        f.hom)).trans zero_comp)))
-  exact ⟨ζ, hζ, h₁ ▸ homShiftOne_ne_zero
-    (residueExtension_ne_zero (pointSkyscraper X x) ht), h₂⟩
+      ((congr_arg (· ≫ _) ((Category.assoc _ _ _).trans ((congr_arg (a ≫ ·)
+        (residueExtension_comp_eq_zero_of_indecomposable hx ht hK (hne h) f.hom)).trans
+          comp_zero))).trans zero_comp)))
+  exact ⟨ζ, hζ, h₁, h₂⟩
 
 end Point
 

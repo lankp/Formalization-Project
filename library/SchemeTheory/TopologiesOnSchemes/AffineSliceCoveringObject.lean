@@ -1,33 +1,27 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/Topologies/AffineSliceAlgebraMapArrow.lean
 StacksFrontier/AlgebraicGeometry/Topologies/AffineSliceCoveringObject.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.TopologiesOnSchemes.AffineSliceAlgebraEssentialImage
-public import SchemeTheory.TopologiesOnSchemes.AffineSliceAlgebraMapArrow
 public import SchemeTheory.TopologiesOnSchemes.CoordinateAlgebraComparison
 
 /-!
-# The covering object of the Amitsur endpoint, at an affine object over an affine object
+# Affine objects over an affine object
 
-Let `S` be a scheme, `U` an object of `Over S` whose total space is affine, `R = Γ(U.left, 𝒪)`,
-and let `f : W ⟶ U` be a morphism of `Over S` whose source has affine total space. Put
-`A = Γ(W.left, 𝒪)`, an `R`-algebra through `f`. The spectrum over `U` of the universe lift
-`AlgebraicGeometry.overAffineAlgObj U A` of `A` is `Over.mk f`.
+Let `S` be a scheme, `U` an object of `Over S` with affine total space and `R = Γ(U.left, 𝒪)`. The
+objects of `Over U` with affine total space are the spectra of the `R`-algebras.
 
 ## Main definitions
 
-* `AlgebraicGeometry.overAffineSliceAlgebra`: the `R`-algebra structure on `A` induced by `f`.
-* `AlgebraicGeometry.overAffineAlgObjIsoGammaAlg`: the isomorphism, given by `ULift.ringEquiv`,
-  of `AlgebraicGeometry.overAffineAlgObj U A` with the coordinate algebra that
-  `DCAG.Sites.gammaAlg` attaches to `Over.mk f`.
-* `AlgebraicGeometry.specOverAffineAlgObjIsoMk`: the spectrum of
-  `AlgebraicGeometry.overAffineAlgObj U A`, over `U`, is `Over.mk f`.
-* `AlgebraicGeometry.mkIsoMkSpecOverAffineAlgObj`: the same, as an isomorphism
-  `Over.mk f ≅ Over.mk (⋯).hom` of objects presented by their structure morphisms.
+* `AlgebraicGeometry.overAffineSliceAlgebra`: for `f : W ⟶ U`, the `R`-algebra `Γ(W.left, 𝒪)`.
+* `AlgebraicGeometry.specOverAffineAlgObjIsoMk`: for `W.left` affine, its spectrum over `U` is `f`.
+* `AlgebraicGeometry.sectionsTerminalArrowIsoAlgebraMapArrow`: the map on sections of the morphism
+  from the spectrum of `A` to the terminal object of `Over U` is the algebra map `R ⟶ A`.
 
 ## References
 
@@ -38,7 +32,7 @@ and let `f : W ⟶ U` be a morphism of `Over S` whose source has affine total sp
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicTopology
+open AlgebraicTopology DCAG.CechSite
 open scoped AlgebraicGeometry
 
 universe u
@@ -47,18 +41,35 @@ namespace AlgebraicGeometry
 
 variable {S : Scheme.{u}} (U : Over S) [IsAffine U.left]
 
-/-- The algebra structure on the coordinate ring of the source of a morphism `f : W ⟶ U` of
-`Over S` over the coordinate ring of `U.left`, induced by `f` itself. -/
+/-! ### An algebra and its map on sections -/
+
+/-- The universe lift of an algebra `A` over `Γ(U.left, 𝒪)`, as an algebra over the lifted ring. An
+abbreviation, since it is only a name for the target of `AlgebraicTopology.algebraMapArrow`. -/
+abbrev overAffineAlgObj (A : Type u) [CommRing A] [Algebra (Γ(U.left, ⊤) : Type u) A] :
+    CommAlgCat.{u} (ULift.{u} (Γ(U.left, ⊤) : Type u)) :=
+  (algebraMapArrow (Γ(U.left, ⊤) : Type u) A).right
+
+/-- The map on sections of the morphism from the spectrum of `A` over `U` to the terminal object of
+`Over U` is the algebra map `Γ(U.left, 𝒪) ⟶ A`. -/
+def sectionsTerminalArrowIsoAlgebraMapArrow (A : Type u) [CommRing A]
+    [Algebra (Γ(U.left, ⊤) : Type u) A] :
+    sectionsTerminalArrow ((overAffineAlgSpec U).obj (op (overAffineAlgObj U A)))
+        (overAffineAlgΓ U).leftOp ≅
+      algebraMapArrow (Γ(U.left, ⊤) : Type u) A :=
+  sectionsTerminalArrowIsoOfAdjunction (overAffineAlgAdjunction U) CommAlgCat.isInitialSelf
+    (algebraMapArrow (Γ(U.left, ⊤) : Type u) A).hom
+
+/-! ### The spectrum of the coordinate ring of an object over `U` -/
+
+/-- The algebra structure on `Γ(W.left, 𝒪)` over `Γ(U.left, 𝒪)` given by a morphism `f : W ⟶ U`. -/
 @[instance_reducible]
-public def overAffineSliceAlgebra {W : Over S} (f : W ⟶ U) :
+def overAffineSliceAlgebra {W : Over S} (f : W ⟶ U) :
     Algebra (Γ(U.left, ⊤) : Type u) (Γ(W.left, ⊤) : Type u) :=
   f.left.appTop.hom.toAlgebra
 
-/-- The isomorphism, over `ULift Γ(U.left, 𝒪)` and given by `ULift.ringEquiv`, of
-`AlgebraicGeometry.overAffineAlgObj U Γ(W.left, 𝒪)`, whose carrier is the universe lift of
-`Γ(W.left, 𝒪)`, with the algebra `DCAG.Sites.gammaAlg` attaches to `Over.mk f`, whose carrier
-is `Γ(W.left, 𝒪)`. -/
-public def overAffineAlgObjIsoGammaAlg {W : Over S} (f : W ⟶ U) :
+/-- The universe lift of `Γ(W.left, 𝒪)` is isomorphic, as an algebra, to the coordinate algebra
+`DCAG.Sites.gammaAlg` of `Over.mk f`. -/
+def overAffineAlgObjIsoGammaAlg {W : Over S} (f : W ⟶ U) :
     letI := overAffineSliceAlgebra U f
     overAffineAlgObj U (Γ(W.left, ⊤) : Type u) ≅
       (DCAG.Sites.gammaAlg S (𝟭 (Over S)) U).obj (op (Over.mk f)) :=
@@ -68,16 +79,15 @@ public def overAffineAlgObjIsoGammaAlg {W : Over S} (f : W ⟶ U) :
     ((DCAG.Sites.gammaAlg S (𝟭 (Over S)) U).obj (op (Over.mk f))).algebra
   { hom := ConcreteCategory.ofHom
       { __ := (ULift.ringEquiv (R := (Γ(W.left, ⊤) : Type u))).toRingHom
-        commutes' := fun _ => rfl }
+        commutes' := fun _ ↦ rfl }
     inv := ConcreteCategory.ofHom
       { __ := (ULift.ringEquiv (R := (Γ(W.left, ⊤) : Type u))).symm.toRingHom
-        commutes' := fun _ => rfl }
+        commutes' := fun _ ↦ rfl }
     hom_inv_id := rfl
     inv_hom_id := rfl }
 
-/-- The spectrum, over `U`, of the universe lift of the coordinate ring of `W.left` is
-isomorphic to `Over.mk f`. -/
-public def specOverAffineAlgObjIsoMk {W : Over S} (f : W ⟶ U) [IsAffine W.left] :
+/-- The spectrum over `U` of the coordinate ring of `W.left` is `Over.mk f`. -/
+def specOverAffineAlgObjIsoMk {W : Over S} (f : W ⟶ U) [IsAffine W.left] :
     letI := overAffineSliceAlgebra U f
     (overAffineAlgSpec U).obj (op (overAffineAlgObj U (Γ(W.left, ⊤) : Type u))) ≅ Over.mk f :=
   letI := overAffineSliceAlgebra U f
@@ -86,9 +96,9 @@ public def specOverAffineAlgObjIsoMk {W : Over S} (f : W ⟶ U) [IsAffine W.left
         (gammaAlgIsoOverAffineAlgΓ U).app (op (Over.mk f))).op).symm ≪≫
     overAffineAlgSpecΓIsoMk U f
 
-/-- The inverse of `AlgebraicGeometry.specOverAffineAlgObjIsoMk`, with the spectrum presented as
-`CategoryTheory.Over.mk` of its structure morphism. -/
-public def mkIsoMkSpecOverAffineAlgObj {W : Over S} (f : W ⟶ U) [IsAffine W.left] :
+/-- The inverse of `AlgebraicGeometry.specOverAffineAlgObjIsoMk`, the spectrum being given by its
+structure morphism. -/
+def mkIsoMkSpecOverAffineAlgObj {W : Over S} (f : W ⟶ U) [IsAffine W.left] :
     letI := overAffineSliceAlgebra U f
     Over.mk f ≅ Over.mk ((overAffineAlgSpec U).obj
       (op (overAffineAlgObj U (Γ(W.left, ⊤) : Type u)))).hom :=
@@ -96,5 +106,3 @@ public def mkIsoMkSpecOverAffineAlgObj {W : Over S} (f : W ⟶ U) [IsAffine W.le
   (specOverAffineAlgObjIsoMk U f).symm ≪≫ Over.isoMk (Iso.refl _)
 
 end AlgebraicGeometry
-
-end

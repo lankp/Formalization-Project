@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Stabilizer/Restriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -30,7 +30,8 @@ of `r` and `g u_s` is its source.
   `AlgebraicGeometry.GroupoidScheme.restriction_condition'` are the two defining compatibilities
   of the three projections.
 * `AlgebraicGeometry.GroupoidScheme.restriction_hom_ext` says that a generalized point of the
-  arrow scheme of the restriction is determined by its source, its target and its arrow.
+  arrow scheme of the restriction is determined by its source, its target and its arrow, and
+  `AlgebraicGeometry.GroupoidScheme.restrictionLift` constructs one from these.
 
 ## References
 
@@ -105,6 +106,42 @@ lemma restriction_hom_ext {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S}
   · exact key ha
   · exact key (by rw [← pullback.condition]; exact ha)
   · exact key hs
+
+/-- An arrow of `G` with lifts of its source and its target along `g`, as a generalized point of
+the arrow scheme of the restriction. -/
+noncomputable def restrictionLift {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S}
+    (g : U' ⟶ G.objects) {T : Over S} (a : T ⟶ G.arrows) (x y : T ⟶ U')
+    (hx : x ≫ g = a ≫ G.source) (hy : y ≫ g = a ≫ G.target) : T ⟶ restrictionArrows G g :=
+  pullback.lift (pullback.lift y a hy) (pullback.lift a x hx.symm)
+    (by rw [pullback.lift_snd, pullback.lift_fst])
+
+section Lift
+
+variable {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S} (g : U' ⟶ G.objects) {T : Over S}
+  (a : T ⟶ G.arrows) (x y : T ⟶ U') (hx : x ≫ g = a ≫ G.source) (hy : y ≫ g = a ≫ G.target)
+
+/-- The source of the arrow of the restriction given by an arrow of `G` with lifts. -/
+@[reassoc (attr := simp)]
+theorem restrictionLift_source :
+    restrictionLift G g a x y hx hy ≫ restrictionSource G g = x := by
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ pullback.snd G.source g)
+    (pullback.lift_snd _ _ _)).trans (pullback.lift_snd _ _ _))
+
+/-- The target of the arrow of the restriction given by an arrow of `G` with lifts. -/
+@[reassoc (attr := simp)]
+theorem restrictionLift_target :
+    restrictionLift G g a x y hx hy ≫ restrictionTarget G g = y := by
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ pullback.fst g G.target)
+    (pullback.lift_fst _ _ _)).trans (pullback.lift_fst _ _ _))
+
+/-- The underlying arrow of the arrow of the restriction given by an arrow of `G` with lifts. -/
+@[reassoc (attr := simp)]
+theorem restrictionLift_arrows :
+    restrictionLift G g a x y hx hy ≫ restrictionArrowsToArrows G g = a := by
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ pullback.snd g G.target)
+    (pullback.lift_fst _ _ _)).trans (pullback.lift_snd _ _ _))
+
+end Lift
 
 end GroupoidScheme
 

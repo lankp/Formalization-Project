@@ -2,36 +2,100 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/Orlov/ResolutionPostnikov.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.TransformedComplex
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.BoxHomVanishing
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleVanishingOnClosedSupport
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedBelowDerivedDirectImage
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ExtFinitenessLeray
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.GlobalSectionsOfTheRingedSite
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatDegreeZeroDirectImage
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatGlobalSectionsBaseChange
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentCompactDualizable
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerived.QcqsPerfectIsCompact
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.CohomologyGapSplitting
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DiagonalCover
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.FullyFaithfulNegativeExt
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.TransformedDiagonal.Terms
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ShiftSumsVanishing
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.TransformedComplex
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtensionZeroCoherent.DeligneSystemTriangleExtensionCoherent
+public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComplexFunctor
+public import Preliminaries.CohomologyOfSheaves.CompactSubset.ProperBaseChangeAtAPoint
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianDerivedBaseChangeCriteria
+public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectDualCanonicalPairing
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RetractOfAPerfectObject
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomShift
+public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.BoundedAmplitude
+public import Preliminaries.CommutativeAlgebra.Blowup.Affine
+public import Preliminaries.CommutativeAlgebra.UnitsNormalProper.Hartogs
+public import Preliminaries.DerivedCategories.BoundedWindows
+public import Preliminaries.DerivedCategories.CompactObjects.ClassicalGenerator
+public import Preliminaries.DerivedCategories.DerivedCategory.KGroup
 public import Preliminaries.DerivedCategories.DerivedCategory.PostnikovHeartResolution
+public import Preliminaries.DerivedCategories.Resolution.ProjectiveDimensionTruncation
+public import Preliminaries.ModulesOnSites.Sheaf.EtaSheafFunctor
+public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerRestrictOpen
+public import Preliminaries.SheavesOfModules.BlowupAmpleFamily.Coproduct
+public import Preliminaries.Topology.Dimension.CoheightClosedSubset
+public import SchemeTheory.ChowHomologyAndChernClasses.GenuineChern.BundleBaseChangeDegreeOne
+public import SchemeTheory.ChowHomologyAndChernClasses.GenuineChern.SymGenSections
+public import SchemeTheory.ChowHomologyAndChernClasses.GenuineChern.TwistPullbackIso
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.PushforwardUnit
+public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundleFormula.FreeTower.Bundle
+public import SchemeTheory.ChowHomologyAndChernClasses.RegularImmersion
+public import SchemeTheory.CohomologyOfSchemes.AffineCover.Basic
+public import SchemeTheory.CohomologyOfSchemes.ExtFromStructureSheaf
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.AffineDegreeZero.Modules
+public import SchemeTheory.ConstructionsOfSchemes.GlobalSectionsOverField.SpecFieldFiniteSums
+public import SchemeTheory.ConstructionsOfSchemes.IdealSheafFromAffineFamily
+public import SchemeTheory.ConstructionsOfSchemes.ProjAmple.DegreeOneCover
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.AffineRestrictTwist
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.LocallyProjectiveSpace
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleSplitting.KernelConstantRank
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjChain.EventualBijective
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistTransition
+public import SchemeTheory.ConstructionsOfSchemes.Stalk
+public import SchemeTheory.DeRhamCohomology.DeRham.LineBundle.TrivializingAffineCover
+public import SchemeTheory.Descent.TrivialModulePullback
+public import SchemeTheory.Divisors.CodimOneSubscheme.ProjHeightOne
+public import SchemeTheory.Divisors.ReesAlgebra.Proper
+public import SchemeTheory.Divisors.Reflexive.HullExtension
+public import SchemeTheory.Divisors.RelativeProjSituation.QuasiCompact
+public import SchemeTheory.Divisors.StrictTransformModule
+public import SchemeTheory.Divisors.Transform.Birational
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BasePasting.DerivedTransport
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.ConnectingMapCompatibility
+public import SchemeTheory.LimitsOfSchemes.ContractingRationalCurves
+public import SchemeTheory.LimitsOfSchemes.EilenbergWattsHypotheses
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeNeighbourhood
+public import SchemeTheory.MorphismsOfSchemes.Flat.AffinePushforward
+public import SchemeTheory.MorphismsOfSchemes.Support.StalkIdeal
+public import SchemeTheory.PropertiesOfSchemes.ExtendFiniteType.QuasiCompactOpenIdeal
+public import SchemeTheory.PropertiesOfSchemes.LocallySplitShortExact
+public import SchemeTheory.PropertiesOfSchemes.ReducedFiniteLocallyFree
+public import SchemeTheory.SemistableReduction.Curves.Models.SpecialFiberPrincipal
+public import SchemeTheory.Varieties.ComponentMultiplicity.Basic
+public import SchemeTheory.WeilCohomologyTheories.WeilCohomology.ChernClasses.SplittingPrinciple
 
 /-!
-# The two Postnikov systems of [Stacks, Section 0G07]
+# The complex of derived external products of a resolution of the diagonal
 
-Let `k` be a field, `X` a proper smooth `k`-scheme, `F : D_perf(𝒪_X) ⥤ D_perf(𝒪_Y)` a `k`-linear
-exact fully faithful functor and `⋯ → ℰ₁ ⊠ 𝒢₁ → ℰ₀ ⊠ 𝒢₀ → 𝒪_Δ → 0` a resolution of the diagonal.
-This file builds the infinite Postnikov systems `M₀, M₁, …` of the complex (0G09)
-`⋯ → ℰ₁ ⊠ 𝒢₁ → ℰ₀ ⊠ 𝒢₀` in `D(𝒪_{X ×_k X})` and `K₀, K₁, …` of the transformed complex (0G0A)
-`⋯ → ℰ₁ ⊠ F(𝒢₁) → ℰ₀ ⊠ F(𝒢₀)` in `D(𝒪_{X ×_k Y})`. Both exist because their terms have no
-negative `Ext` between each other (`AlgebraicGeometry.subsingleton_hom_shift_derivedBox`).
-
-The complex (0G09) is read as the transformed complex at `F = 𝟭`, i.e. through derived external
-products; its terms are the external tensor products placed in degree zero
-(`AlgebraicGeometry.boxSingleHom`), compatibly with the differentials, so the complex of their
-`H⁰` is the resolution of `𝒪_Δ`. Consequently `Mₙ⟦n⟧` is an extension of `𝒪_Δ[0]` by an object
-concentrated in degree `-n`
-(`CategoryTheory.Triangulated.SequentialPostnikovSystem.exists_distTriang_shift_obj`).
+Let `k` be a field, `X` a `k`-scheme and `⋯ → ℰ₁ ⊠ 𝒢₁ → ℰ₀ ⊠ 𝒢₀ → 𝒪_Δ → 0` a resolution of the
+diagonal by external tensor products. Its terms and differentials are read in `D(𝒪_{X ×_k X})` as
+derived external products; this is the complex (0G09) of [Stacks, Section 0G07].
 
 ## Main definitions
 
-* `AlgebraicGeometry.DiagonalResolution.origTerm`, `.origDiff`: the complex (0G09).
+* `AlgebraicGeometry.DiagonalResolution.origTerm`, `AlgebraicGeometry.DiagonalResolution.origDiff`:
+  the terms and the differentials of the complex.
+
+## Main results
+
+* `AlgebraicGeometry.DiagonalResolution.exact_boxDifferential`: the complex of external tensor
+  products is exact in positive degrees.
 
 ## References
 
@@ -109,10 +173,10 @@ omit [IsProper A.hom] [Smooth A.hom] in
 `≥ 0`. -/
 theorem subsingleton_hom_shift_of_isLE_of_isGE {W : Scheme.{u}} {K L : DerivedCategory W.Modules}
     (hK : K.IsLE 0) (hL : L.IsGE 0) (s : ℤ) (hs : 0 < s) : Subsingleton (K⟦s⟧ ⟶ L) := by
-  have h : (K⟦s⟧).IsLE (-s) := DerivedCategory.TStructure.t.isLE_shift K 0 s (-s) (by omega)
-  exact ⟨fun a b =>
-    (DerivedCategory.TStructure.t.zero_of_isLE_of_isGE a (-s) 0 (by omega) h hL).trans
-      (DerivedCategory.TStructure.t.zero_of_isLE_of_isGE b (-s) 0 (by omega) h hL).symm⟩
+  have h : (K⟦s⟧).IsLE (-s) := DerivedCategory.TStructure.t.isLE_shift K 0 s (-s) (by lia)
+  exact ⟨fun a b ↦
+    (DerivedCategory.TStructure.t.zero_of_isLE_of_isGE a (-s) 0 (by lia) h hL).trans
+      (DerivedCategory.TStructure.t.zero_of_isLE_of_isGE b (-s) 0 (by lia) h hL).symm⟩
 
 end DiagonalResolution
 

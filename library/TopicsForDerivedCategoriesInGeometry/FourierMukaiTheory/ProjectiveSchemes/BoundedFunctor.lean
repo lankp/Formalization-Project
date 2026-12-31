@@ -5,17 +5,48 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.DetectingBoundednessOfAPerfectComplex
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleVanishingOnClosedSupport
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedFibreOverField
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.KoszulTruncatedOrthogonality
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ExtFinitenessLeray
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectHomVanishingWindow
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatDegreeZeroDirectImage
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatDerivedPushforward
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatGlobalSectionsBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentComplex.PerfectBoundedCoherent
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardTExactness
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentCompactDualizable
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerived.QcqsPerfectIsCompact
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentPerfectColimit
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectPerfectObjectsCanonical
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.CohomologyGapSplitting
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DiagonalCover
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.ExtVanishingRegular
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.ProjectionDisplay
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukaiPushforwardTriangulated
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.ProjectiveSpace.TwistDetection
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.ProjectiveSpace.TwistTower
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.StrongGenerator.CoherentFunctorBounds
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.StrongGenerator.CohomologicalWindow
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CompactlySupportedCohomology.ProperPushforwardCoherent
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtensionZeroCoherent.BoundedCoherentTriangulated
+public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComplexFunctor
+public import Preliminaries.CohomologyOfSheaves.CompactSubset.ProperBaseChangeAtAPoint
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianDerivedBaseChangeCriteria
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RetractOfAPerfectObject
+public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.BoundedAmplitude
+public import Preliminaries.DerivedCategories.CompactObjects.ClassicalGenerator
+public import Preliminaries.DerivedCategories.Resolution.ProjectiveDimensionTruncation
+public import Preliminaries.DerivedCategories.TricomplexRotation
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsModelComp
 public import Preliminaries.Tags.Attribute
+public import Preliminaries.Topology.Dimension.CoheightClosedSubset
+public import SchemeTheory.CohomologyOfSchemes.AffineCover.Basic
+public import SchemeTheory.CohomologyOfSchemes.ExtFromStructureSheaf
 public import SchemeTheory.CohomologyOfSchemes.RelativeSerreVanishing.Basic
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BasePasting.DerivedTransport
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.ConnectingMapCompatibility
+public import SchemeTheory.LimitsOfSchemes.ContractingRationalCurves
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeNeighbourhood
 public import SchemeTheory.PropertiesOfSchemes.Noetherian
 
 /-!
@@ -73,7 +104,7 @@ theorem exists_forall_subsingleton_hom_shift [CompactSpace X] [QuasiSeparatedSpa
       (∀ i, ((DerivedCategory.homologyFunctor X.Modules i).obj C).IsQuasicoherent) →
       C.IsGE 0 → C.IsLE 0 → ∀ i : ℤ, i ∉ Set.Icc c d → Subsingleton (P a ⟶ C⟦-i⟧) := by
   choose c d hcd h using fun a ↦
-    DCAG.DerivedQCoh.exists_window_subsingleton_hom_of_isPerfect_qcqs X (P a) (hP a)
+    DCAG.DerivedQCoh.exists_window_subsingleton_hom_of_isPerfect X (P a) (hP a)
   refine ⟨(Finset.range (n + 1)).inf' ⟨0, by simp⟩ c, (Finset.range (n + 1)).sup' ⟨0, by simp⟩ d,
     fun a ha C hC h₀ h₁ i hi ↦ h a _ (fun j ↦ ?_) fun j hj hj' ↦ ?_⟩
   · exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
@@ -188,7 +219,7 @@ theorem exists_isZero_homology_functor_obj_of_isClosedImmersion {n : ℕ}
   have hA (a : ℕ) : IsPerfect (X := Y.toRingedSpace)
       ((dpull q).obj (twistSingle k n (-(a : ℤ)))) :=
     RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback q.toLRSHom.toShHom _
-      (isPerfect_single_of_isFiniteLocallyFree' _ (isFiniteLocallyFree_twistOver k n _))
+      (isPerfect_single_of_isFiniteLocallyFree _ (isFiniteLocallyFree_twistOver k n _))
   let A (a : ℕ) : ℬ.FullSubcategory := ⟨_, hℬ _ (hA a)⟩
   obtain ⟨c, d, hcd⟩ := exists_forall_subsingleton_hom_shift
     (fun a ↦ (F'.obj (A a)).obj) (fun a ↦ hF _ (hA a)) n
@@ -198,7 +229,7 @@ theorem exists_isZero_homology_functor_obj_of_isClosedImmersion {n : ℕ}
   have hMqc (j : ℤ) :
       ((DerivedCategory.homologyFunctor Y.Modules j).obj (F.obj C).obj).IsQuasicoherent :=
     have : ((DerivedCategory.homologyFunctor Y.Modules j).obj (F.obj C).obj).IsCoherent := hM.2 j
-    isQuasicoherent_of_isCoherent _
+    SheafOfModules.isQuasicoherent_of_isCoherent _
   -- `Hom(𝒪(-a)[j], Rq_* F(C)) = 0` for `a ≤ n` and `j` outside `[c, d]`.
   refine AffinePushforwardTExactness.isZero_homology_of_isZero_homology_derivedPushforward
     q _ hMqc (ht _ (mem_boundedCoherentDerived_derivedPushforward q _ hM) c d
@@ -254,6 +285,6 @@ theorem exists_isZero_homology_functor_obj_of_isAmple_of_boundedCoherent [IsNoet
     le_rfl hF L hL
   refine ⟨a, b, hab, fun C ↦ h C fun j ↦ ?_⟩
   have : ((DerivedCategory.homologyFunctor X.Modules j).obj C.obj).IsCoherent := C.property.2 j
-  exact isQuasicoherent_of_isCoherent _
+  exact SheafOfModules.isQuasicoherent_of_isCoherent _
 
 end AlgebraicGeometry

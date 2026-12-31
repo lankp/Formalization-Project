@@ -6,21 +6,11 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
 public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleTensor
 public import Mathlib.Algebra.Module.LocalizedModule.Exact
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.RingTheory.Dualizing.DerivedTorsion
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.Coreflection
-public import Mathlib.CategoryTheory.Adjunction.Limits
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorIso
-public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Algebra.Module.LocalizedModule.Basic
-public import Mathlib.CategoryTheory.Functor.OfSequence
-public import Mathlib.CategoryTheory.Limits.HasLimits
 public import Preliminaries.CommutativeAlgebra.Cech.Substrate
-public import Mathlib.Algebra.Module.LocalizedModule.IsLocalization
-public import Mathlib.RingTheory.Localization.BaseChange
 
 /-!
 # Flat modules and the derived tensor product of a localization

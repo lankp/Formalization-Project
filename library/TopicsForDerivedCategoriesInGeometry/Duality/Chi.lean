@@ -91,8 +91,9 @@ theorem chi_naturality {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqs
           chi f hf E' G' =
       chi f hf E G ≫
         (upperTimes f hf).map (((tensorQcBi B S hS Y).map h).app G ≫
-          ((tensorQcBi B S hS Y).obj E').map g) :=
-  (chiData f hf).compareWithPullbackTensor_naturality (upperTimesAdj f hf) h g
+          ((tensorQcBi B S hS Y).obj E').map g) := by
+  rw [chi_eq, chi_eq]
+  exact (chiData f hf).compareWithPullbackTensor_naturality (upperTimesAdj f hf) h g
 
 /-- **Lemma 2.24, `χ`** (`lem:neeman189`): for `f : X ⟶ Y` satisfying the hypotheses of Stacks
 0E55 and `E, G ∈ D_qc(Y)` with `E` perfect, `χ(f,E,G) : Lf^*E ⊗^L f^×G ⟶ f^×(E ⊗^L G)` is an
@@ -112,7 +113,7 @@ theorem isIso_chi_of_perf {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQ
     (E G : (AlgebraicSpace.Dqc Y).FullSubcategory) (hE : AlgebraicSpace.Perf Y E.obj) : IsIso
       (chi f hf E G) := by
   rw [chi_eq]
-  exact isIso_quasicoherentDerivedCompareWithPullbackTensor_of_isPerfect B.contains_terminal f
+  exact isIso_quasicoherentDerivedCompareWithPullbackTensor_of_isPerfect f
     hf.srcQc hf.srcQs hf.tgtQs E hE G
 
 /-- **Lemma 2.24, `χ`, for 1-morphisms of `(Sp/S)_{Noeth,sep,fp}`** (`lem:neeman189`): for

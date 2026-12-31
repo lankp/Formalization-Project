@@ -2,47 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FiniteLocallyFree/NowhereDense.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.PullbackCarrier
-public import Preliminaries.Topology.NowhereDense.FiniteUnion
 public import Preliminaries.Topology.NowhereDense.Local
 public import Preliminaries.Topology.NowhereDense.OpenMap
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteCover
 
 /-!
-# Images of nowhere dense subsets under finite morphisms
+# Images of nowhere dense sets under finite morphisms
 
-A finite morphism of schemes carries closed nowhere dense subsets of its source to closed
-nowhere dense subsets of its target. Closedness of the image is automatic, a finite morphism
-being universally closed; the content is nowhere denseness.
-
-The argument is local on the target, so one may assume the target affine. There a finite
-morphism becomes, after a surjective finite locally free base change, a closed subscheme of a
-scheme which is set-theoretically covered by finitely many closed sections of a finite locally
-free morphism to the new base. Both base change and descent of nowhere denseness are available
-because a finite locally free morphism is open and, in the chosen cover, surjective. What
-remains is a statement about topological spaces: if a continuous map admits finitely many
-closed continuous sections whose images cover the source, then it carries closed nowhere dense
-subsets to nowhere dense subsets.
-
-## Main results
-
-* `DCAG.Morphisms.isNowhereDense_image_of_isFinite`: the image of a closed nowhere dense
-  subset under a finite morphism of schemes is nowhere dense.
-
-## Implementation notes
-
-The purely topological step is the private lemma
-`DCAG.Morphisms.isNowhereDense_image_of_closed_sections`. Given a nonempty open subset of a
-section's preimage of `T`, one shrinks it so that each of the finitely many sections either
-has its image meeting it everywhere or nowhere; over such a subset the chosen section's image
-is open, lies inside `T`, and is nonempty, contradicting nowhere denseness of `T`.
-
-Closedness of the image is `AlgebraicGeometry.Scheme.Hom.isClosedMap`, available because a
-finite morphism is integral and hence universally closed.
+* `DCAG.Morphisms.isNowhereDense_image_of_isFinite`: the image of a closed nowhere dense set under a
+  finite morphism is nowhere dense.
 
 ## References
 
@@ -57,8 +31,54 @@ universe u
 
 namespace DCAG.Morphisms
 
-/-- A continuous map with finitely many closed continuous sections whose images cover its
-source carries closed nowhere dense subsets to nowhere dense subsets. -/
+/-- A nonempty open set contains a nonempty open set that, for each of finitely many closed sets,
+either lies in it or misses it. -/
+private theorem exists_isOpen_forall_subset_or_disjoint {X ι : Type*} [TopologicalSpace X]
+    {R : ι → Set X} (hR : ∀ j, IsClosed (R j)) {U : Set X} (hU : IsOpen U) (hne : U.Nonempty)
+    (t : Finset ι) :
+    ∃ V ⊆ U, IsOpen V ∧ V.Nonempty ∧ ∀ j ∈ t, V ⊆ R j ∨ Disjoint V (R j) := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => exact ⟨U, subset_rfl, hU, hne, by simp⟩
+  | @insert j t hj ih =>
+    obtain ⟨V, hVs, hVo, hVn, hV⟩ := ih
+    by_cases hVR : V ⊆ R j
+    · exact ⟨V, hVs, hVo, hVn, Finset.forall_mem_insert _ _ _ |>.2 ⟨.inl hVR, hV⟩⟩
+    · exact ⟨V \ R j, Set.sdiff_subset.trans hVs, hVo.sdiff (hR j), Set.sdiff_nonempty.2 hVR,
+        Finset.forall_mem_insert _ _ _ |>.2 ⟨.inr Set.disjoint_sdiff_left, fun k hk ↦
+          (hV k hk).imp Set.sdiff_subset.trans (.mono_left Set.sdiff_subset)⟩⟩
+
+/-- Let `s j` be finitely many sections of `f : Y → X` with closed images that cover `Y`, and `V` an
+open set of `X`. If the locus where the `i`-th section meets the image of the `j`-th one contains
+`V` or misses it, for each `j`, then the image of `V` under the `i`-th section is open. -/
+private theorem isOpen_image_section {Y X : Type*} [TopologicalSpace Y] [TopologicalSpace X]
+    {f : Y → X} (hf : Continuous f) {n : ℕ} {s : Fin n → X → Y} (hfs : ∀ i x, f (s i x) = x)
+    (hs_closed : ∀ i, IsClosed (Set.range (s i))) (hs_cover : ∀ y, ∃ i x, s i x = y)
+    {V : Set X} (hV : IsOpen V) (i : Fin n)
+    (h : ∀ j, V ⊆ s i ⁻¹' Set.range (s j) ∨ Disjoint V (s i ⁻¹' Set.range (s j))) :
+    IsOpen (s i '' V) := by
+  have hsection {j k : Fin n} {x z : X} (hz : s j z = s k x) : z = x := by
+    simpa only [hfs] using congrArg f hz
+  have hW : s i '' V = f ⁻¹' V \
+      ⋃ j : {j : Fin n // ¬ V ⊆ s i ⁻¹' Set.range (s j)}, Set.range (s j.1) := by
+    ext y
+    constructor
+    · rintro ⟨x, hxV, rfl⟩
+      refine ⟨by simpa [hfs] using hxV, fun hyC ↦ ?_⟩
+      obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hyC
+      exact Set.disjoint_left.mp ((h j.1).resolve_left j.2) hxV hj
+    · rintro ⟨hyV, hyC⟩
+      obtain ⟨j, x, rfl⟩ := hs_cover y
+      have hxV : x ∈ V := by simpa [hfs] using hyV
+      have hj : V ⊆ s i ⁻¹' Set.range (s j) := by
+        by_contra hj
+        exact hyC (Set.mem_iUnion.2 ⟨⟨j, hj⟩, x, rfl⟩)
+      obtain ⟨z, hz⟩ := hj hxV
+      exact ⟨x, hxV, by rw [← hz, hsection hz]⟩
+  exact hW ▸ (hV.preimage hf).sdiff (isClosed_iUnion_of_finite fun j ↦ hs_closed j.1)
+
+/-- Let `f : Y → X` be continuous with finitely many continuous sections whose images are closed and
+cover `Y`. The image of a closed nowhere dense set is nowhere dense. -/
 private theorem isNowhereDense_image_of_closed_sections
     {Y X : Type u} [TopologicalSpace Y] [TopologicalSpace X]
     (f : Y → X) (hf : Continuous f) {n : ℕ} (s : Fin n → X → Y)
@@ -67,89 +87,27 @@ private theorem isNowhereDense_image_of_closed_sections
     (hs_cover : ∀ y, ∃ i x, s i x = y)
     {T : Set Y} (hT_closed : IsClosed T) (hT : IsNowhereDense T) :
     IsNowhereDense (f '' T) := by
-  classical
-  by_contra hnot
-  have himage_eq : f '' T = ⋃ i, s i ⁻¹' T := by
+  have himage : f '' T = ⋃ i ∈ Finset.univ, s i ⁻¹' T := by
     ext x
-    refine ⟨?_, fun hx ↦ ?_⟩
-    · rintro ⟨y, hyT, rfl⟩
-      obtain ⟨i, z, rfl⟩ := hs_cover y
-      exact Set.mem_iUnion.2 ⟨i, by rw [hfs]; exact hyT⟩
-    · obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hx
-      exact ⟨s i x, hi, hfs i x⟩
-  -- Some section's preimage of `T` fails to be nowhere dense.
-  obtain ⟨i, hi⟩ : ∃ i : Fin n, ¬ IsNowhereDense (s i ⁻¹' T) := by
-    by_contra h
-    simp only [not_exists, not_not] at h
-    refine hnot ?_
-    rw [himage_eq, show (⋃ i, s i ⁻¹' T) = ⋃ i ∈ Finset.univ, s i ⁻¹' T by simp]
-    exact isNowhereDense_finite_union _ _ fun j _ ↦ h j
-  set V₀ := interior (s i ⁻¹' T) with hV₀
-  have hV₀_nonempty : V₀.Nonempty := Set.nonempty_iff_ne_empty.mpr fun he ↦
-    hi ((hT_closed.preimage (hs_cont i)).isNowhereDense_iff.mpr he)
-  -- The locus in the base where the `i`-th section meets the `j`-th one.
-  set R : Fin n → Set X := fun j ↦ s i ⁻¹' Set.range (s j) with hR
-  have hR_closed (j : Fin n) : IsClosed (R j) := (hs_closed j).preimage (hs_cont i)
-  -- Shrink `V₀` so that each `R j` either contains it or misses it.
-  have shrink : ∀ t : Finset (Fin n), ∃ V : Set X,
-      IsOpen V ∧ V.Nonempty ∧ V ⊆ V₀ ∧ ∀ j ∈ t, V ⊆ R j ∨ Disjoint V (R j) := by
-    intro t
-    induction t using Finset.induction_on with
-    | empty => exact ⟨V₀, isOpen_interior, hV₀_nonempty, fun _ h ↦ h, by simp⟩
-    | @insert j t hj ih =>
-      obtain ⟨V, hVo, hVn, hVs, hstatus⟩ := ih
-      by_cases hVR : V ⊆ R j
-      · refine ⟨V, hVo, hVn, hVs, fun k hk ↦ ?_⟩
-        rcases Finset.mem_insert.mp hk with rfl | hkt
-        · exact .inl hVR
-        · exact hstatus k hkt
-      · obtain ⟨x, hxV, hxR⟩ := Set.not_subset.mp hVR
-        refine ⟨V \ R j, hVo.sdiff (hR_closed j), ⟨x, hxV, hxR⟩,
-          Set.sdiff_subset.trans hVs, fun k hk ↦ ?_⟩
-        rcases Finset.mem_insert.mp hk with rfl | hkt
-        · exact .inr (Set.disjoint_left.2 fun y hyV hyR ↦ hyV.2 hyR)
-        · rcases hstatus k hkt with hsub | hdis
-          · exact .inl fun y hy ↦ hsub hy.1
-          · exact .inr (Set.disjoint_left.2 fun y hyV hyR ↦
-              Set.disjoint_left.mp hdis hyV.1 hyR)
-  obtain ⟨V, hVo, hVn, hVsub, hstatus⟩ := shrink Finset.univ
-  have hV_in : V ⊆ s i ⁻¹' T := hVsub.trans interior_subset
-  -- Over `V` the image of the `i`-th section is the part of `f ⁻¹' V` missing the sections
-  -- that `V` avoids, hence open.
-  set C : Set Y := ⋃ j : {j : Fin n // ¬ V ⊆ R j}, Set.range (s j.1) with hC
-  have hC_closed : IsClosed C := isClosed_iUnion_of_finite fun j ↦ hs_closed j.1
-  have hWO : s i '' V = f ⁻¹' V \ C := by
-    ext y
-    constructor
-    · rintro ⟨x, hxV, rfl⟩
-      refine ⟨by simpa [hfs] using hxV, fun hyC ↦ ?_⟩
-      obtain ⟨j, z, hzy⟩ := Set.mem_iUnion.1 hyC
-      have hz : z = x := by simpa only [hfs] using congrArg f hzy
-      subst z
-      rcases hstatus j.1 (Finset.mem_univ j.1) with hsub | hdis
-      · exact j.property hsub
-      · exact Set.disjoint_left.mp hdis hxV ⟨x, hzy⟩
-    · rintro ⟨hyO, hyC⟩
-      obtain ⟨j, x, hxy⟩ := hs_cover y
-      have heq : x = f y := by simpa only [hfs] using congrArg f hxy
-      have hxV : x ∈ V := by rw [heq]; exact hyO
-      have hjgood : V ⊆ R j := by
-        by_contra hjbad
-        exact hyC (Set.mem_iUnion.2 ⟨⟨j, hjbad⟩, ⟨x, hxy⟩⟩)
-      obtain ⟨z, hzs⟩ := hjgood hxV
-      have hz : z = x := by simpa only [hfs] using congrArg f hzs
-      subst z
-      exact ⟨x, hxV, hzs.symm.trans hxy⟩
-  have hW_open : IsOpen (s i '' V) := hWO ▸ (hVo.preimage hf).sdiff hC_closed
-  obtain ⟨x, hx⟩ := hVn
-  have hW_nonempty : (s i '' V).Nonempty := ⟨s i x, x, hx, rfl⟩
-  have hW_int : s i '' V ⊆ interior (closure T) :=
-    interior_maximal (Set.image_subset_iff.2 hV_in |>.trans subset_closure) hW_open
-  rw [(isNowhereDense_iff_interior_closure_eq_empty T).mp hT] at hW_int
-  exact hW_nonempty.ne_empty (Set.subset_empty_iff.mp hW_int)
+    simp only [Finset.mem_univ, Set.iUnion_true, Set.mem_iUnion, Set.mem_preimage]
+    refine ⟨?_, fun ⟨i, hi⟩ ↦ ⟨s i x, hi, hfs i x⟩⟩
+    rintro ⟨y, hyT, rfl⟩
+    obtain ⟨i, z, rfl⟩ := hs_cover y
+    exact ⟨i, by rwa [hfs]⟩
+  rw [himage]
+  refine IsNowhereDense.biUnion fun i _ ↦ ?_
+  rw [(hT_closed.preimage (hs_cont i)).isNowhereDense_iff]
+  by_contra hne
+  obtain ⟨V, hVs, hVo, ⟨x, hx⟩, hV⟩ := exists_isOpen_forall_subset_or_disjoint
+    (R := fun j ↦ s i ⁻¹' Set.range (s j)) (fun j ↦ (hs_closed j).preimage (hs_cont i))
+    isOpen_interior (Set.nonempty_iff_ne_empty.mpr hne) Finset.univ
+  have hW : s i '' V ⊆ interior (closure T) := interior_maximal
+    ((Set.image_subset_iff.2 (hVs.trans interior_subset)).trans subset_closure)
+    (isOpen_image_section hf hfs hs_closed hs_cover hVo i fun j ↦ hV j (Finset.mem_univ j))
+  rw [show interior (closure T) = ∅ from hT] at hW
+  exact hW ⟨x, hx, rfl⟩
 
-/-- The image of a closed nowhere dense subset under a finite morphism to an affine scheme is
-nowhere dense. -/
+/-- The statement of `isNowhereDense_image_of_isFinite` for an affine target. -/
 private theorem isNowhereDense_image_of_isFinite_of_isAffine
     {Y X : Scheme.{u}} (f : Y ⟶ X) [IsFinite f] [IsAffine X]
     {T : Set Y} (hT_closed : IsClosed T) (hT : IsNowhereDense T) :
@@ -184,14 +142,15 @@ private theorem isNowhereDense_image_of_isFinite_of_isAffine
     (IsFiniteLocallyFree.isOpenMap g) hg_surjective.surj (f.base '' T)).mpr
       ⟨(f.isClosedMap _ hT_closed).preimage g.continuous, hImageEq ▸ hTiImage⟩).2
 
-/-- **Stacks Project, Tag 03HX.** The image of a closed nowhere dense subset under a finite
-morphism of schemes is nowhere dense. -/
+/-- **Stacks 03HX.** The image of a closed nowhere dense set under a finite morphism of schemes is
+nowhere dense. -/
 @[stacks 03HX "nowhere denseness of the image"]
 theorem isNowhereDense_image_of_isFinite {Y X : Scheme.{u}} (f : Y ⟶ X) [IsFinite f]
     {T : Set Y} (hT_closed : IsClosed T) (hT : IsNowhereDense T) :
     IsNowhereDense (f.base '' T) := by
   classical
-  refine nowhere_dense_local (fun i : X.affineCover.I₀ ↦ Set.range (X.affineCover.f i).base)
+  refine isNowhereDense_of_forall_preimage_val
+    (fun i : X.affineCover.I₀ ↦ Set.range (X.affineCover.f i).base)
     (fun i ↦ (X.affineCover.f i).isOpenEmbedding.isOpen_range) X.affineCover.iUnion_range
     (f.base '' T) fun i ↦ ?_
   set g := X.affineCover.f i with hg

@@ -2,53 +2,57 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedBaseChangeUnderived.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZeroExact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedPushforwardEtaleRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedEtaleLocal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAbelianExtensionByZeroCounit
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAbelianExtensionByZeroStalkMap
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackEtale
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackLocallyFree
+public import Mathlib.AlgebraicGeometry.Sites.ConstantSheaf
 public import Preliminaries.Categories.Adjunction.BaseChangeSquareComparison
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.DerivedAdjunctionOfToposHom
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.Existence
 public import Preliminaries.DerivedCategories.HomotopyCategory.AdjunctionBaseChange
 
 /-!
-# The derived base change map of algebraic spaces through the underived one
+# The derived base change map and the base change map of modules
 
-Let `g' ≫ f = f' ≫ g` be a commutative square of algebraic spaces.  Its derived base change map
-`Lg^* Rf_* K ⟶ Rf'_* L(g')^* K` (`AlgebraicGeometry.Space.smallEtaleDerivedModuleBaseChangeMap`,
-Stacks 07A7) is the mate of the comparison of the two iterated derived pullbacks.  The same
-construction on unbounded homotopy categories, with degreewise pullback and direct image of
-modules, gives the *underived* base change map `g^* f_* ⟶ f'_* (g')^*`,
-`AlgebraicGeometry.Space.smallEtaleUnderivedBaseChangeMap`.
-
-This file shows that the derived map is computed by the underived one at K-injective complexes,
-when the horizontal morphisms `g` and `g'` are étale: then degreewise pullback along them is
-exact, so computes the derived pullback, and preserves K-injective complexes, so that both
-derived direct images are computed degreewise.  Consequently, if the underived base change map
-is invertible, so is the derived one, at every object.
+Let `g' ≫ f = f' ≫ g` be a commutative square of algebraic spaces with `g` and `g'` étale. At a
+K-injective complex the derived base change map `Lg^* Rf_* K ⟶ Rf'_* L(g')^* K` is computed by the
+base change map `g^* f_* ⟶ f'_* (g')^*` of complexes of modules.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleUnderivedPullbackCompIso` and
-  `AlgebraicGeometry.Space.smallEtaleUnderivedPullbackSquareIso`: the two composites of
-  degreewise pullback around the square, identified with degreewise pullback along `f' ≫ g`.
-* `AlgebraicGeometry.Space.smallEtaleUnderivedBaseChangeMap`: the underived base change map.
+* `AlgebraicGeometry.Space.smallEtaleUnderivedPullbackCompIso`,
+  `AlgebraicGeometry.Space.smallEtaleUnderivedPullbackSquareIso`: the composites of the pullbacks of
+  complexes around the square.
+* `AlgebraicGeometry.Space.smallEtaleUnderivedBaseChangeMap`: the base change map of complexes of
+  modules.
+* `AlgebraicGeometry.Space.smallEtaleModuleBaseChangeMap`: the base change map of modules.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_hom_app_comparison` and
-  `AlgebraicGeometry.Space.smallEtaleDerivedPullbackSquareIso_hom_app_comparison`: the composition
-  law of derived pullbacks (Stacks 0D6D) and the square comparison are induced by the underived
-  ones through the comparisons `Lf^* ⟶ f^*`.
-* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedModulePullbackComparison_app_of_isEtale` and
-  `AlgebraicGeometry.Space.isKInjective_pullbackModules_of_isEtale`: along an étale morphism,
-  `La^* = a^*` and `a^*` preserves K-injective complexes.
-* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isIso_underived`: for `g`
-  and `g'` étale, invertibility of the underived base change map gives invertibility of the
-  derived one.
+* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_hom_app_comparison`: the
+  composition law of derived pullbacks is induced by that of pullbacks of complexes.
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedModulePullbackComparison_app_of_isEtale`,
+  `AlgebraicGeometry.Space.isKInjective_pullbackModules_of_isEtale`: for `a` étale, `La^* = a^*`,
+  and `a^*` preserves K-injective complexes.
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isIso_underived`: if the base
+  change map of complexes is invertible, then so is the derived one.
+
+## References
+
+* [Stacks Project, Tag 03D6](https://stacks.math.columbia.edu/tag/03D6)
+* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
+* [Stacks Project, Tag 07A7](https://stacks.math.columbia.edu/tag/07A7)
+* [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
+* [Stacks Project, Tag 0FPI](https://stacks.math.columbia.edu/tag/0FPI)
 -/
 
 @[expose] public noncomputable section
@@ -71,8 +75,8 @@ section Comparisons
 
 variable {X Y Z : AlgebraicSpaces B S hS}
 
-/-- Degreewise pullback of complexes of modules along a morphism of algebraic spaces, on the
-unbounded homotopy categories. -/
+/-- The pullback of complexes of modules along a morphism of algebraic spaces, on the homotopy
+categories. -/
 abbrev smallEtalePullbackMapHomotopy (f : X ⟶ Y) :
     HomotopyCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
         (ComplexShape.up ℤ) ⥤
@@ -81,8 +85,8 @@ abbrev smallEtalePullbackMapHomotopy (f : X ⟶ Y) :
   pullbackMapHomotopy (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS f)
 
-/-- Degreewise direct image of complexes of modules along a morphism of algebraic spaces, on the
-unbounded homotopy categories. -/
+/-- The direct image of complexes of modules along a morphism of algebraic spaces, on the homotopy
+categories. -/
 abbrev smallEtalePushforwardMapHomotopy (f : X ⟶ Y) :
     HomotopyCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
         (ComplexShape.up ℤ) ⥤
@@ -91,16 +95,13 @@ abbrev smallEtalePushforwardMapHomotopy (f : X ⟶ Y) :
   pushforwardMapHomotopy (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
 
-/-- The degreewise adjunction `f^* ⊣ f_*` on unbounded homotopy categories. -/
+/-- The adjunction `f^* ⊣ f_*` on the homotopy categories. -/
 abbrev smallEtaleMapHomotopyAdjunction (f : X ⟶ Y) :
     smallEtalePullbackMapHomotopy B S hS f ⊣ smallEtalePushforwardMapHomotopy B S hS f :=
   pullbackAdjPushforwardMapHomotopy (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
 
-/-- Degreewise pullback along a composite of algebraic spaces is the composite of the degreewise
-pullbacks, on unbounded homotopy categories: the compositor of the morphisms of ringed topoi
-followed by the 2-isomorphism of Stacks 03G8 between the composite of the morphisms of ringed
-topoi and the morphism of ringed topoi of the composite. -/
+/-- The composite of the pullbacks of complexes along `g` and `f` is the pullback along `f ≫ g`. -/
 def smallEtaleUnderivedPullbackCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
     smallEtalePullbackMapHomotopy B S hS g ⋙
         smallEtalePullbackMapHomotopy B S hS f ≅
@@ -113,8 +114,8 @@ def smallEtaleUnderivedPullbackCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
     DCAG.Homology.mapHomotopyCategoryIso (pullbackModulesCompTransport B S hS f g)
       (ComplexShape.up ℤ)
 
-/-- The composition law of derived pullbacks of algebraic spaces is induced, through the
-comparisons `Lf^* ⟶ f^*`, by the underived one. -/
+/-- The isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` is induced, through the comparisons `Lf^* ⟶ f^*`, by
+the one for complexes. -/
 theorem smallEtaleDerivedModulePullbackCompIso_hom_app_comparison (f : X ⟶ Y) (g : Y ⟶ Z)
     (M : HomotopyCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))
       (ComplexShape.up ℤ)) :
@@ -138,15 +139,14 @@ theorem smallEtaleDerivedModulePullbackCompIso_hom_app_comparison (f : X ⟶ Y) 
   refine h.trans ?_
   congr 2
 
-/-- The transport of degreewise pullbacks along an equality of morphisms of algebraic spaces. -/
+/-- Equal morphisms of algebraic spaces have isomorphic pullbacks of complexes. -/
 def smallEtaleUnderivedPullbackCongr {f f' : X ⟶ Y} (h : f = f') :
     smallEtalePullbackMapHomotopy B S hS f ≅
       smallEtalePullbackMapHomotopy B S hS f' :=
   eqToIso (congrArg (smallEtalePullbackMapHomotopy B S hS) h)
 
-/-- The counit of `Lf^* ⊣ Rf_*` is induced, through the comparison `Lf^* ⟶ f^*` and the unit
-`f_* ⟶ Rf_*` of the derived direct image, by the counit of the degreewise adjunction
-(Stacks 0FPI). -/
+/-- The counit of `Lf^* ⊣ Rf_*` is induced, through `Lf^* ⟶ f^*` and `f_* ⟶ Rf_*`, by the counit of
+`f^* ⊣ f_*`. -/
 theorem smallEtaleDerivedModuleAdjunction_counit_fac (f : X ⟶ Y)
     (K : HomotopyCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
       (ComplexShape.up ℤ)) :
@@ -168,8 +168,8 @@ section Etale
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- The pullback of modules along the morphism of small étale ringed topoi of an étale morphism
-of algebraic spaces is isomorphic to étale restriction. -/
+/-- For `a` étale, the pullback of modules along the morphism of small étale ringed topoi of `a` is
+étale restriction. -/
 private def pullbackModulesIsoEtaleModulePullback (a : X ⟶ Y) (ha : IsEtale B S hS a.hom) :
     DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
       (X := smallEtaleRingedTopos B S hS X)
@@ -177,8 +177,7 @@ private def pullbackModulesIsoEtaleModulePullback (a : X ⟶ Y) (ha : IsEtale B 
     etaleModulePullback.{u, u} B S hS a ha :=
   pullbackModulesIsoModulePullback B S hS a ≪≫ modulePullbackIsoEtaleModulePullback B S hS a ha
 
-/-- The pullback of modules along the morphism of small étale ringed topoi of an étale morphism
-of algebraic spaces is left exact: it is étale restriction. -/
+/-- The pullback of modules along an étale morphism of algebraic spaces is left exact. -/
 theorem preservesFiniteLimits_pullbackModules_of_isEtale (a : X ⟶ Y) (ha : IsEtale B S hS a.hom) :
     PreservesFiniteLimits (DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
       (X := smallEtaleRingedTopos B S hS X)
@@ -187,8 +186,7 @@ theorem preservesFiniteLimits_pullbackModules_of_isEtale (a : X ⟶ Y) (ha : IsE
     (pullbackModulesIsoEtaleModulePullback B S hS a ha).symm
     (preservesFiniteLimits_etaleModulePullback B S hS a ha)
 
-/-- Along an étale morphism of algebraic spaces the comparison `La^* ⟶ a^*` is an isomorphism
-at every complex: degreewise pullback is exact, so computes the derived pullback. -/
+/-- For an étale morphism `a` of algebraic spaces, the comparison `La^* ⟶ a^*` is an isomorphism. -/
 theorem isIso_smallEtaleDerivedModulePullbackComparison_app_of_isEtale (a : X ⟶ Y)
     (ha : IsEtale B S hS a.hom)
     (M : HomotopyCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
@@ -199,8 +197,8 @@ theorem isIso_smallEtaleDerivedModulePullbackComparison_app_of_isEtale (a : X �
     (hasResolutions_top (Y := smallEtaleRingedTopos B S hS Y))
     (pullbackInvertsQuasiIso_top (smallEtaleRingedToposHom B S hS a)) M trivial
 
-/-- Degreewise pullback along an étale morphism of algebraic spaces carries K-injective
-complexes to K-injective complexes. -/
+/-- The pullback of complexes along an étale morphism of algebraic spaces preserves K-injective
+complexes. -/
 theorem isKInjective_pullbackModules_of_isEtale (a : X ⟶ Y) (ha : IsEtale B S hS a.hom)
     (I : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
     (hI : I.IsKInjective) :
@@ -226,38 +224,36 @@ section BaseChange
 variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
   (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
 
-/-- Degreewise pullback around the top and right of a commutative square, identified with
-degreewise pullback along `f' ≫ g`. -/
+/-- For a commutative square `g' ≫ f = f' ≫ g`, the composite of the pullbacks of complexes along
+`f` and `g'` is the pullback along `f' ≫ g`. -/
 def smallEtaleUnderivedPullbackSquareIso :
     smallEtalePullbackMapHomotopy B S hS f ⋙
         smallEtalePullbackMapHomotopy B S hS g' ≅
       smallEtalePullbackMapHomotopy B S hS (f' ≫ g) :=
   smallEtaleUnderivedPullbackCompIso B S hS g' f ≪≫ smallEtaleUnderivedPullbackCongr B S hS w
 
-/-- The comparison of the two iterated derived pullbacks around the square is the composition
-law followed by the transport along `g' ≫ f = f' ≫ g`. -/
+/-- The comparison of derived pullbacks around the square is the composition law followed by the
+transport along `g' ≫ f = f' ≫ g`. -/
 theorem smallEtaleDerivedPullbackSquareIso_eq :
     smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' w =
       smallEtaleDerivedModulePullbackCompIso B S hS g' f ≪≫
         smallEtaleDerivedModulePullbackCongr B S hS w := rfl
 
-/-- The comparison of the two composites of degreewise pullback around the square is the
-composition law followed by the transport along `g' ≫ f = f' ≫ g`. -/
+/-- The comparison of pullbacks of complexes around the square is the composition law followed by
+the transport along `g' ≫ f = f' ≫ g`. -/
 theorem smallEtaleUnderivedPullbackSquareIso_eq :
     smallEtaleUnderivedPullbackSquareIso B S hS f g f' g' w =
       smallEtaleUnderivedPullbackCompIso B S hS g' f ≪≫
         smallEtaleUnderivedPullbackCongr B S hS w := rfl
 
-/-- `smallEtaleDerivedPullbackSquareIso_eq` on the underlying morphisms. -/
+/-- The morphisms in `smallEtaleDerivedPullbackSquareIso_eq`. -/
 theorem smallEtaleDerivedPullbackSquareIso_hom :
     (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' w).hom =
       (smallEtaleDerivedModulePullbackCompIso B S hS g' f).hom ≫
         (smallEtaleDerivedModulePullbackCongr B S hS w).hom := rfl
 
-/-- **The underived base change map** `g^* f_* K ⟶ f'_* (g')^* K` of a commutative square of
-algebraic spaces, on unbounded homotopy categories of modules: the transpose, under the
-degreewise adjunctions `f^* ⊣ f_*` and `f'^* ⊣ f'_*`, of the comparison of the two composites
-of degreewise pullback followed by `(g')^*` of the counit. -/
+/-- The base change map `g^* f_* K ⟶ f'_* (g')^* K` of complexes of modules, on the homotopy
+categories, for a commutative square of algebraic spaces. -/
 abbrev smallEtaleUnderivedBaseChangeMap
     (K : HomotopyCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
       (ComplexShape.up ℤ)) :=
@@ -267,9 +263,8 @@ abbrev smallEtaleUnderivedBaseChangeMap
     (smallEtaleUnderivedPullbackCompIso B S hS f' g)
     (smallEtaleUnderivedPullbackSquareIso B S hS f g f' g' w) K
 
-/-- The base change map of the pullback and direct image of modules along the morphisms of small
-étale ringed topoi around a commutative square: the mate of the composition laws of Stacks 03D6
-followed by the 2-isomorphisms of Stacks 03G8 and the transport along `g' ≫ f = f' ≫ g`. -/
+/-- The base change map `g^* f_* M ⟶ f'_* (g')^* M` of modules on the small étale ringed topoi, for
+a commutative square of algebraic spaces. -/
 abbrev smallEtaleModuleBaseChangeMap
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
   DCAG.CategoryTheory.BaseChange.map
@@ -281,13 +276,12 @@ abbrev smallEtaleModuleBaseChangeMap
         (smallEtaleRingedToposHom B S hS g)).symm ≪≫ pullbackModulesCompTransport B S hS f' g)
     (((RingedToposHom.pullbackModulesCompIso (smallEtaleRingedToposHom B S hS g')
         (smallEtaleRingedToposHom B S hS f)).symm ≪≫ pullbackModulesCompTransport B S hS g' f) ≪≫
-      eqToIso (congrArg (fun k : X' ⟶ Y =>
+      eqToIso (congrArg (fun k : X' ⟶ Y ↦
         DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
           (X := smallEtaleRingedTopos B S hS X') (Y := smallEtaleRingedTopos B S hS Y)
           (smallEtaleRingedToposHom B S hS k).toModulesHom) w)) M
 
-/-- The underived base change map on homotopy categories is invertible as soon as the base
-change map of modules is invertible at every module. -/
+/-- The base change map of complexes is invertible if the base change map of every module is. -/
 theorem isIso_smallEtaleUnderivedBaseChangeMap_of_isIso
     (hiso : ∀ M, IsIso (smallEtaleModuleBaseChangeMap B S hS f g f' g' w M))
     (K : HomotopyCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
@@ -296,7 +290,7 @@ theorem isIso_smallEtaleUnderivedBaseChangeMap_of_isIso
   have := RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHomComp B S hS f' g)
   have := RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHomComp B S hS g' f)
   DCAG.CategoryTheory.BaseChange.isIso_map_mapHomotopyCategory
-    (fun k : X' ⟶ Y => DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+    (fun k : X' ⟶ Y ↦ DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
         (X := smallEtaleRingedTopos B S hS X') (Y := smallEtaleRingedTopos B S hS Y)
         (smallEtaleRingedToposHom B S hS k).toModulesHom) w
     (RingedToposHom.pullbackAdjPushforwardModules (X := smallEtaleRingedTopos B S hS X)
@@ -309,48 +303,35 @@ theorem isIso_smallEtaleUnderivedBaseChangeMap_of_isIso
         (smallEtaleRingedToposHom B S hS f)).symm (pullbackModulesCompTransport B S hS g' f)
     hiso K
 
-/-- **The derived base change map is invertible as soon as the underived one is**, for a
-commutative square of algebraic spaces whose horizontal morphisms are étale.
-
-At a K-injective complex `I` the three derived functors in sight are computed degreewise:
-`Rf_* I = f_* I`; restriction along the étale `g'` preserves K-injectivity, so
-`Rf'_*((g')^* I) = f'_*((g')^* I)`; and the derived pullback along an étale morphism is
-degreewise pullback.  Through these identifications the derived base change map at `I` is the
-underived one (`DCAG.CategoryTheory.BaseChange.isIso_map_of_isIso_twoSquare_eq`), and every
-object of `D(𝒪_X)` is isomorphic to a K-injective complex. -/
-theorem isIso_smallEtaleDerivedBaseChangeMap_of_isIso_underived (hg : IsEtale B S hS g.hom)
-    (hg' : IsEtale B S hS g'.hom)
-    (hβ : ∀ K, IsIso (smallEtaleUnderivedBaseChangeMap B S hS f g f' g' w K))
-    (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
-    IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w K) := by
-  obtain ⟨I, hI, ⟨e⟩⟩ := DCAG.Cohomology.UnboundedComplexes.exists_isKInjective_iso
-    DerivedCategory.Qh K
-  let uf := (pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS X)
+/-- The unit `f_* ⟶ Rf_*` of the derived direct image. -/
+private abbrev smallEtaleDerivedPushforwardUnit {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :=
+  (pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)).totalRightDerivedUnit
       DerivedCategory.Qh (sourceQuasiIso (smallEtaleRingedTopos B S hS X))
-  let uf' := (pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS X')
-    (Y := smallEtaleRingedTopos B S hS Y')
-    (smallEtaleRingedToposHom B S hS f')).totalRightDerivedUnit
-      DerivedCategory.Qh (sourceQuasiIso (smallEtaleRingedTopos B S hS X'))
+
+/-- The derived base change map is invertible at a K-injective complex if the base change map of
+complexes is. -/
+private theorem isIso_smallEtaleDerivedBaseChangeMap_of_isKInjective (hg : IsEtale B S hS g.hom)
+    (hg' : IsEtale B S hS g'.hom)
+    (I : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
+    (hI : I.IsKInjective) (h₅ : IsIso (smallEtaleUnderivedBaseChangeMap B S hS f g f' g' w
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))) :
+    IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w
+      (DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))) := by
   let I₀ := (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I
-  have h₁ : IsIso (uf.app I₀) :=
+  have h₁ : IsIso ((smallEtaleDerivedPushforwardUnit B S hS f).app I₀) :=
     DCAG.Cohomology.UnboundedComplexes.isIso_app_of_isKInjective _ DerivedCategory.Qh _ _ I hI
-  have h₂ : IsIso (uf'.app ((smallEtalePullbackMapHomotopy B S hS g').obj I₀)) :=
+  have h₂ : IsIso ((smallEtaleDerivedPushforwardUnit B S hS f').app
+      ((smallEtalePullbackMapHomotopy B S hS g').obj I₀)) :=
     DCAG.Cohomology.UnboundedComplexes.isIso_app_of_isKInjective _ DerivedCategory.Qh _ _ _
       (isKInjective_pullbackModules_of_isEtale B S hS g' hg' I hI)
   have h₃ := isIso_smallEtaleDerivedModulePullbackComparison_app_of_isEtale B S hS g' hg' I₀
   have h₄ := isIso_smallEtaleDerivedModulePullbackComparison_app_of_isEtale B S hS g hg
     ((smallEtalePushforwardMapHomotopy B S hS f).obj I₀)
-  have h₅ := hβ I₀
-  unfold smallEtaleUnderivedBaseChangeMap at h₅
-  rw [smallEtaleUnderivedPullbackSquareIso_eq, smallEtaleUnderivedPullbackCongr] at h₅
-  have key := DCAG.CategoryTheory.BaseChange.isIso_map_of_isIso_twoSquare_eq
+  exact DCAG.CategoryTheory.BaseChange.isIso_map_of_isIso_twoSquare_eq
     (smallEtaleMapHomotopyAdjunction B S hS f) (smallEtaleMapHomotopyAdjunction B S hS f')
     (smallEtaleDerivedModuleAdjunction B S hS f) (smallEtaleDerivedModuleAdjunction B S hS f')
-    (smallEtaleDerivedModulePullbackComparison B S hS f)
-    (smallEtaleDerivedModulePullbackComparison B S hS f')
-    (smallEtaleDerivedModulePullbackComparison B S hS g)
-    (smallEtaleDerivedModulePullbackComparison B S hS g') uf uf'
+    _ _ _ _ (smallEtaleDerivedPushforwardUnit B S hS f) (smallEtaleDerivedPushforwardUnit B S hS f')
     (fun f ↦ smallEtaleDerivedModulePullback B S hS f) (smallEtalePullbackMapHomotopy B S hS)
     (fun f ↦ smallEtaleDerivedModulePullbackComparison B S hS f) w
     (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
@@ -361,13 +342,19 @@ theorem isIso_smallEtaleDerivedBaseChangeMap_of_isIso_underived (hg : IsEtale B 
     (smallEtaleDerivedModuleAdjunction_counit_fac B S hS f')
     (smallEtaleDerivedModulePullbackCompIso_hom_app_comparison B S hS f' g)
     (smallEtaleDerivedModulePullbackCompIso_hom_app_comparison B S hS g' f) I₀ h₁ h₃ h₄ h₅ h₂
-  rw [← smallEtaleDerivedModulePullbackCongr.eq_1 (h := w), ← smallEtaleDerivedPullbackSquareIso_eq]
-    at key
-  have hK := (DCAG.CategoryTheory.BaseChange.isIso_map_iff_of_iso _ _ _ _ e).1 key
-  exact hK
+
+/-- The derived base change map of a commutative square of algebraic spaces with `g` and `g'` étale
+is invertible if the base change map of complexes of modules is. -/
+theorem isIso_smallEtaleDerivedBaseChangeMap_of_isIso_underived (hg : IsEtale B S hS g.hom)
+    (hg' : IsEtale B S hS g'.hom)
+    (hβ : ∀ K, IsIso (smallEtaleUnderivedBaseChangeMap B S hS f g f' g' w K))
+    (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
+    IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w K) := by
+  obtain ⟨I, hI, ⟨e⟩⟩ := DCAG.Cohomology.UnboundedComplexes.exists_isKInjective_iso
+    DerivedCategory.Qh K
+  exact (DCAG.CategoryTheory.BaseChange.isIso_map_iff_of_iso _ _ _ _ e).1
+    (isIso_smallEtaleDerivedBaseChangeMap_of_isKInjective B S hS f g f' g' w hg hg' I hI (hβ _))
 
 end BaseChange
 
 end AlgebraicGeometry.Space
-
-end

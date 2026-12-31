@@ -2,138 +2,57 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointPushforward/PullbackComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.TwistedInverseImage.QuasiCoherentPullback
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensor
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingModule
+public import Preliminaries.Categories.Adjunction.ProjectionFormulaMap
+public import Preliminaries.MoreOnAlgebra.Duality.CompactGeneration
 public import SchemeTheory.CohomologyOfSchemes.ProjectionFormula.Basic
+public import SchemeTheory.Descent.FpqcHomSheafRefinement
+public import SchemeTheory.Descent.QuasiCoherent.TopologyComparison
+public import SchemeTheory.EtaleCohomology.Topologies.Fpqc.FinerTopologies
 
 /-!
-# The two-variable comparison map of the right adjoint of pushforward
+# The map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)`
 
-Let `f : X ⟶ Y` be a morphism of schemes and let `a` be a right adjoint of the restricted derived
-direct image `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. For `K, L ∈ D_QCoh(𝒪_Y)` there is a canonical
-map
+Let `f : X ⟶ Y` be a morphism of schemes and `a` a right adjoint of
+`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`.  A comparison `α` of `Lf^*` with derived tensor products gives
+the projection formula map `K ⊗ᴸ Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ E)`.  When it is invertible, the map
 
-  `Lf^*K ⊗ᴸ_{𝒪_X} a(L) ⟶ a(K ⊗ᴸ_{𝒪_Y} L)`,
+```
+Rf_*(Lf^*K ⊗ᴸ a(L)) ≅ K ⊗ᴸ Rf_*(a(L)) ⟶ K ⊗ᴸ L
+```
 
-which is the two-variable form of Equation 48.8.0.1 of [Stacks, Tag 0A9S]. It is the map adjoint
-to
-
-  `Rf_*(Lf^*K ⊗ᴸ_{𝒪_X} a(L)) = K ⊗ᴸ_{𝒪_Y} Rf_*(a(L)) ⟶ K ⊗ᴸ_{𝒪_Y} L`,
-
-where the first step is the projection formula of [Stacks, Tag 08EU] and the second is the
-identity of `K` tensored with the trace map `Rf_*(a(L)) ⟶ L`, that is, with the counit of the
-adjunction `Rf_* ⊣ a`.
-
-The projection-formula map itself is *constructed* here, not assumed: it is the adjoint transpose,
-for the adjunction `Lf^* ⊣ Rf_*` of `DCAG.Duality.quasiCoherentDerivedAdjunction`, of the oplax
-monoidality of `Lf^*` followed by the counit of that adjunction in the pushforward factor. This
-is the abstract construction of `CategoryTheory.adjunctionTensorMap`, instantiated
-at the derived tensor products of [Stacks, Tag 08DX].
+given by the counit of `Rf_* ⊣ a` corresponds to a map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)`.
 
 ## Main definitions
 
-All in the namespace `DCAG.Duality`.
-
-* `quasiCoherentDerivedTensorSwap` — the derived tensor product of `D_QCoh(𝒪_Z)` as a functor on
-  the product category with its two arguments interchanged, `(K₁, K₂) ↦ K₂ ⊗ᴸ_{𝒪_Z} K₁`.
-* `projectionFormulaMap` — the canonical map `K ⊗ᴸ_{𝒪_Y} Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ_{𝒪_X} E)`, whose
-  invertibility is [Stacks, Tag 08EU]; the ringed-space map of [Stacks, Tag 0B53] is
-  `DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap`.
-* `compareWithPullbackTensor` — the comparison map `Lf^*K ⊗ᴸ_{𝒪_X} a(L) ⟶ a(K ⊗ᴸ_{𝒪_Y} L)` of
-  [Stacks, Tag 0A9S].
+* `DCAG.Duality.quasiCoherentDerivedTensorSwap`: the functor `(K₁, K₂) ↦ K₂ ⊗ᴸ K₁` on `D_QCoh(𝒪_Z)`.
+* `DCAG.Duality.projectionFormulaMap`: the map `K ⊗ᴸ Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ E)`.
+* `DCAG.Duality.compareWithPullbackTensor`: the map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)`.
 
 ## Main results
 
-* `projectionFormulaMap_naturality` — the projection-formula map is natural in both arguments.
-* `homEquiv_symm_compareWithPullbackTensor` and
-  `projectionFormulaMap_comp_map_compareWithPullbackTensor_comp_counit` — the adjunction
-  characterization which pins the comparison map uniquely: its adjoint transpose is the inverse
-  projection formula followed by the identity of `K` tensored with the trace map, equivalently
-  the projection formula followed by `Rf_*` of the comparison map and the trace map is the
-  identity of `K` tensored with the trace map.
-* `compareWithPullbackTensor_naturality_left`, `compareWithPullbackTensor_naturality_right` and
-  `compareWithPullbackTensor_naturality` — naturality of the comparison map in `K`, in `L`, and
-  in both.
-
-## Implementation notes
-
-*Which inputs are hypotheses, and why.* The source cites two results at exactly the two points
-where this file takes a hypothesis.
-
-* The **oplax monoidality** `α` of derived pullback, read on the interchanged bifunctors: at
-  `(K₁, K₂)` it is the map `Lf^*(K₂ ⊗ᴸ_{𝒪_Y} K₁) ⟶ Lf^*K₂ ⊗ᴸ_{𝒪_X} Lf^*K₁`, natural in both
-  arguments. It is the bifunctorial content of [Stacks, Tag 079U] used in the proof of
-  [Stacks, Tag 08EU], and the interchange of its two arguments is only a renaming. It is not
-  available in this repository: what is available is
-  `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIsoOfKFlat`, the source's
-  isomorphism on K-flat representatives, whose own docstring records that "the passage from
-  K-flat representatives to arbitrary objects of `D(𝒪_Y)`, which is what makes the source's
-  statement bifunctorial" is not there. So `α` is a hypothesis, and it is the *only* datum the
-  construction below depends on.
-* The **invertibility** of `projectionFormulaMap` is [Stacks, Tag 08EU], the projection formula
-  for a quasi-compact quasi-separated morphism. It is hypothesised as an `IsIso` instance, a
-  `Prop`, so no further datum enters: the comparison map is canonical in `α` alone.
-
-The specialization at `L = 𝒪_Y`, which is the displayed equation of [Stacks, Tag 0A9S], is in
-`PullbackComparisonStructureSheaf.lean` of this directory; it needs a right unitor for the
-derived tensor product, which this file deliberately does not.
-
-This mirrors `DCAG.Duality.isLeftAdjoint_quasiCoherentDerivedPushforward`, which carries the
-geometric inputs of [Stacks, Tag 0A9E] as hypotheses in the same way.
-
-*The right adjoint is a hypothesis too.* `Functor.IsLeftAdjoint` is a `Prop` and
-`Functor.rightAdjoint` is fed by choice, so a construction that obtained `a` from an existence
-statement would depend on an arbitrary choice. The functor `a` and the adjunction
-`Rf_* ⊣ a` are therefore explicit arguments, which is also the shape in which a consumer has
-them. `twistedInverseImageCompareWithPullbackTensor` specializes to the repository's own right
-adjoint, `DCAG.Duality.twistedInverseImage`.
-
-*The order of the tensor factors.* The two bifunctors fed to
-`CategoryTheory.adjunctionTensorMap` are the derived tensor products with their
-arguments interchanged. This is what makes the projection-formula map come out as
-`K ⊗ᴸ Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ E)`, the order in which the source writes it; with the
-un-interchanged bifunctors it would come out as `Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)`, and converting
-between the two would need a symmetry of the derived tensor product, which this repository does
-not have.
-
-*The quasi-coherence hypothesis.* `hpush` is the standard input that lets derived direct image
-be restricted to the complexes with quasi-coherent cohomology; it holds for `f` quasi-compact
-and quasi-separated by `AlgebraicGeometry.isQuasicoherent_derivedPushforward`, which is
-[Stacks, Tag 08D5]. Its derived-pullback counterpart is *not* assumed: it holds for every
-morphism of schemes by `DCAG.Duality.isQuasicoherent_homology_derivedPullback'`, which is
-[Stacks, Tag 08DW] part (1), so the statements are written with the unconditional
-`DCAG.Duality.quasiCoherentDerivedPullback'` and the adjunction
-`DCAG.Duality.quasiCoherentDerivedAdjunction` is given that proof directly.
-
-*The model of the derived categories.* As in
-`Scheme/DerivedCategoriesOfSchemes/Duality/TwistedInverseImage/QuasiCoherentPullback.lean`, no
-declaration here carries a `[HasDerivedCategory.{w}]` binder: the quasi-coherent derived tensor
-product and derived pullback are available only at the locally small model
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`, and a free binder would put the statements
-at a model at which those are not.
-
-*Compatibility with the shift and with distinguished triangles* is not stated. It would ask for
-`Functor.CommShift` structures on the derived tensor product in each variable, and those are not
-available in this repository for `DCAG.Duality.quasiCoherentDerivedTensor`; assuming them would
-add hypotheses of a different kind than the two the source cites.
+* `DCAG.Duality.projectionFormulaMap_naturality`: the projection formula map is natural in both
+  variables.
+* `DCAG.Duality.homEquiv_symm_compareWithPullbackTensor`: the map `Rf_*(Lf^*K ⊗ᴸ a(L)) ⟶ K ⊗ᴸ L`
+  corresponding to `compareWithPullbackTensor`.
+* `DCAG.Duality.compareWithPullbackTensor_naturality_left`: the map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)` is
+  natural in `K`.
 
 ## References
 
-* [Stacks Project, Tag 0A9S](https://stacks.math.columbia.edu/tag/0A9S)
 * [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
-* [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
-* [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
+* [Stacks Project, Tag 0A9S](https://stacks.math.columbia.edu/tag/0A9S)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -145,10 +64,8 @@ universe u
 
 namespace DCAG.Duality
 
-/-! ### The derived tensor product with its arguments interchanged -/
-
-/-- The derived tensor product on `D_QCoh(𝒪_Z)`, as a functor on the product category with its
-two arguments interchanged: it sends `(K₁, K₂)` to `K₂ ⊗ᴸ_{𝒪_Z} K₁`. -/
+/-- The derived tensor product with its two variables exchanged, `(K₁, K₂) ↦ K₂ ⊗ᴸ K₁`, as a functor
+on pairs of objects of `D_QCoh(𝒪_Z)`. -/
 abbrev quasiCoherentDerivedTensorSwap (Z : Scheme.{u}) :
     quasiCoherentDerivedCategory Z × quasiCoherentDerivedCategory Z ⥤
       quasiCoherentDerivedCategory Z :=
@@ -162,20 +79,10 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
       (quasiCoherentDerivedPullback' f).prod (quasiCoherentDerivedPullback' f) ⋙
         quasiCoherentDerivedTensorSwap X)
 
-/-! ### The projection-formula map -/
+/-! ### The projection formula map -/
 
-/-- **The projection-formula map** `K ⊗ᴸ_{𝒪_Y} Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ_{𝒪_X} E)`: the adjoint
-transpose, for the adjunction `Lf^* ⊣ Rf_*` on the quasi-coherent derived categories, of the
-oplax monoidality of `Lf^*` followed by the counit of that adjunction in the pushforward factor.
-Its invertibility is [Stacks, Tag 08EU].
-
-This is the counterpart, on the quasi-coherent derived categories of a morphism of schemes and
-with the tensor factors in the order of [Stacks, Tag 08EU], of the map of [Stacks, Tag 0B53],
-built from the oplax monoidality `α` supplied as an argument; it is not identified here with the
-ringed-space map. The map of Tag 0B53 itself, for an arbitrary morphism of ringed spaces and
-arbitrary `E ∈ D(𝒪_X)`, `K ∈ D(𝒪_Y)`, is
-`DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap`, which carries that
-registration. -/
+/-- **The projection formula map `K ⊗ᴸ Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ E)`** on `D_QCoh`, for a natural map
+`α` from `Lf^*(K₂ ⊗ᴸ K₁)` to `Lf^*K₂ ⊗ᴸ Lf^*K₁`.  See also [Stacks, Tag 08EU]. -/
 def projectionFormulaMap (E : quasiCoherentDerivedCategory X)
     (K : quasiCoherentDerivedCategory Y) :
     ((quasiCoherentDerivedTensor Y).obj K).obj
@@ -187,7 +94,7 @@ def projectionFormulaMap (E : quasiCoherentDerivedCategory X)
     (quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f) hpush)
     (quasiCoherentDerivedTensorSwap Y) (quasiCoherentDerivedTensorSwap X) α E K
 
-/-- The projection-formula map is natural in both arguments. -/
+/-- The projection formula map is natural in both variables. -/
 theorem projectionFormulaMap_naturality {E E' : quasiCoherentDerivedCategory X}
     {K K' : quasiCoherentDerivedCategory Y} (φ : E ⟶ E') (h : K ⟶ K') :
     (((quasiCoherentDerivedTensor Y).map h).app
@@ -205,7 +112,7 @@ theorem projectionFormulaMap_naturality {E E' : quasiCoherentDerivedCategory X}
     (quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f) hpush)
     (quasiCoherentDerivedTensorSwap Y) (quasiCoherentDerivedTensorSwap X) α φ h
 
-/-- Naturality of the projection-formula map in the pulled-back argument. -/
+/-- The projection formula map is natural in the variable `K`. -/
 theorem projectionFormulaMap_naturality_left (E : quasiCoherentDerivedCategory X)
     {K K' : quasiCoherentDerivedCategory Y} (h : K ⟶ K') :
     ((quasiCoherentDerivedTensor Y).map h).app
@@ -217,7 +124,7 @@ theorem projectionFormulaMap_naturality_left (E : quasiCoherentDerivedCategory X
           ((quasiCoherentDerivedPullback' f).map h)).app E) := by
   simpa using projectionFormulaMap_naturality f hpush α (𝟙 E) h
 
-/-! ### The comparison map of Equation 48.8.0.1 -/
+/-! ### The map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)` -/
 
 section Comparison
 
@@ -226,13 +133,9 @@ variable [∀ (E : quasiCoherentDerivedCategory X) (K : quasiCoherentDerivedCate
   {a : quasiCoherentDerivedCategory Y ⥤ quasiCoherentDerivedCategory X}
   (adj : quasiCoherentDerivedPushforward f hpush ⊣ a)
 
-/-- **The two-variable comparison map of Equation 48.8.0.1 of [Stacks, Tag 0A9S]**:
-`Lf^*K ⊗ᴸ_{𝒪_X} a(L) ⟶ a(K ⊗ᴸ_{𝒪_Y} L)`, for a right adjoint `a` of
-`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. It is the map adjoint to the inverse of the projection
-formula `Rf_*(Lf^*K ⊗ᴸ_{𝒪_X} a(L)) ≅ K ⊗ᴸ_{𝒪_Y} Rf_*(a(L))` followed by the identity of `K`
-tensored with the trace map `adj.counit.app L : Rf_*(a(L)) ⟶ L`. -/
-@[stacks 0A9S "variant: the two-variable map for an arbitrary cotensorator α and right adjoint a; \
-  the tag is DCAG.Duality.qcqsCompareWithPullback"]
+/-- **The map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)`** for a right adjoint `a` of `Rf_*`: it corresponds to the
+inverse of the projection formula map followed by `K` tensored with the counit `Rf_*(a(L)) ⟶ L`.
+See also [Stacks, Tag 0A9S]. -/
 def compareWithPullbackTensor (K L : quasiCoherentDerivedCategory Y) :
     ((quasiCoherentDerivedTensor X).obj
         ((quasiCoherentDerivedPullback' f).obj K)).obj (a.obj L) ⟶
@@ -240,24 +143,22 @@ def compareWithPullbackTensor (K L : quasiCoherentDerivedCategory Y) :
   adj.homEquiv _ _ (inv (projectionFormulaMap f hpush α (a.obj L) K) ≫
     ((quasiCoherentDerivedTensor Y).obj K).map (adj.counit.app L))
 
-/-- **The adjunction characterization of the comparison map.** Its adjoint transpose is the
-inverse projection formula followed by the identity of `K` tensored with the trace map; this
-determines the comparison map uniquely. -/
-@[stacks 0A9S "variant: the adjunction characterization of the two-variable map for an arbitrary \
-  α and a; the tag is DCAG.Duality.qcqsCompareWithPullback"]
+/-- The map `Rf_*(Lf^*K ⊗ᴸ a(L)) ⟶ K ⊗ᴸ L` corresponding to `compareWithPullbackTensor` is the
+inverse of the projection formula map followed by `K` tensored with the counit `Rf_*(a(L)) ⟶ L`. -/
 theorem homEquiv_symm_compareWithPullbackTensor (K L : quasiCoherentDerivedCategory Y) :
     (adj.homEquiv _ _).symm (compareWithPullbackTensor f hpush α adj K L) =
       inv (projectionFormulaMap f hpush α (a.obj L) K) ≫
         ((quasiCoherentDerivedTensor Y).obj K).map (adj.counit.app L) :=
   (adj.homEquiv _ _).symm_apply_apply _
 
-/-- Inverting the isomorphisms in a commuting square of morphisms. -/
+/-- A commuting square stays commutative when two opposite isomorphisms are inverted. -/
 private theorem comp_inv_eq_inv_comp {C : Type*} [Category C] {A B A' B' : C} {p : A ⟶ B}
     {p' : A' ⟶ B'} [IsIso p] [IsIso p'] {u : A ⟶ A'} {v : B ⟶ B'} (h : u ≫ p' = p ≫ v) :
     v ≫ inv p' = inv p ≫ u := by
   rw [IsIso.comp_inv_eq, Category.assoc, h, IsIso.inv_hom_id_assoc]
 
-/-- A square of morphisms into the comparison maps commutes once it does after transposing. -/
+/-- A square formed with two of the maps `compareWithPullbackTensor` commutes if the square of the
+corresponding maps under `Rf_* ⊣ a` does. -/
 private theorem comp_compareWithPullbackTensor_eq {K K' L L' : quasiCoherentDerivedCategory Y}
     (u : ((quasiCoherentDerivedTensor X).obj
         ((quasiCoherentDerivedPullback' f).obj K)).obj (a.obj L) ⟶
@@ -277,7 +178,7 @@ private theorem comp_compareWithPullbackTensor_eq {K K' L L' : quasiCoherentDeri
     homEquiv_symm_compareWithPullbackTensor, homEquiv_symm_compareWithPullbackTensor]
   simpa using h
 
-/-- The comparison map is natural in `K`. -/
+/-- The map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)` is natural in `K`. -/
 theorem compareWithPullbackTensor_naturality_left {K K' : quasiCoherentDerivedCategory Y}
     (h : K ⟶ K') (L : quasiCoherentDerivedCategory Y) :
     ((quasiCoherentDerivedTensor X).map

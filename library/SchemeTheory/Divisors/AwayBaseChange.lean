@@ -2,76 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/AwayBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.Constructions
 public import Mathlib.AlgebraicGeometry.Pullbacks
-public import Mathlib.LinearAlgebra.TensorProduct.Decomposition
 public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
 public import SchemeTheory.Divisors.ProjBaseChange
+public import SchemeTheory.Divisors.RelativeProj
 
 /-!
-# The standard affine chart of `Proj` commutes with base change
+# Base change of the standard charts of `Proj`
 
-Let `A` be a graded `R`-algebra with grading `𝒜 : ℕ → Submodule R A`, let `S` be an `R`-algebra
-and let `a : A` be homogeneous of degree `d`. The base change `S ⊗[R] A` is graded by
-`DCAG.ProjBaseChange.grading`, the element `1 ⊗ₜ a` is homogeneous of the same degree, and the
-standard affine chart of `Proj (S ⊗[R] A)` attached to `1 ⊗ₜ a` is the ring
-`Away (S ⊗[R] 𝒜) (1 ⊗ₜ a)`.
-
-This file proves that this chart is the base change of the chart of `Proj A` attached to `a`:
-the canonical ring homomorphism `S ⊗[R] Away 𝒜 a ⟶ Away (S ⊗[R] 𝒜) (1 ⊗ₜ a)` is an isomorphism.
-Equivalently, the square of affine schemes
-
-```
-Spec (Away (S ⊗[R] 𝒜) (1 ⊗ₜ a)) ⟶ Spec (Away 𝒜 a)
-          |                              |
-          v                              v
-       Spec S                    ⟶     Spec R
-```
-
-is cartesian. This is the chart-level content of the base-change statement for `Proj`, which is
-Stacks tag 01NO.
+Let `A` be a graded `R`-algebra with grading `𝒜`, `a` a homogeneous element and `S` an `R`-algebra.
 
 ## Main definitions
 
-* `DCAG.ProjBaseChange.awayBaseChange` is the comparison homomorphism
-  `S ⊗[R] Away 𝒜 a →+* Away (S ⊗[R] 𝒜) (1 ⊗ₜ a)`.
-* `DCAG.ProjBaseChange.awayBaseChangeEquiv` is the same map as a ring isomorphism.
-* `DCAG.ProjBaseChange.divPow` is the fraction `y / aⁿ`.
-* `DCAG.ProjBaseChange.mulPowNum` is multiplication of a numerator by `a ^ k`.
+* `DCAG.ProjBaseChange.awayBaseChange`: the ring map `S ⊗[R] Away 𝒜 a →+* Away (S ⊗[R] 𝒜) (1 ⊗ₜ
+  a)`.
+* `DCAG.ProjBaseChange.awayBaseChangeEquiv`: the same as an isomorphism.
+* `DCAG.ProjBaseChange.divPow`: the fraction `y / aⁿ`.
 
 ## Main results
 
-* `DCAG.ProjBaseChange.awayBaseChange_bijective`: the comparison homomorphism is bijective.
 * `DCAG.ProjBaseChange.isPushout_awayMap`: the square of rings is a pushout.
 * `DCAG.ProjBaseChange.isPullback_Spec_awayMap`: the square of affine schemes is cartesian.
-
-## Implementation notes
-
-The `R`-algebra structure on `HomogeneousLocalization 𝒜 x` is installed so that its scalar
-multiplication is the one Mathlib already has (which acts on numerators); only the `algebraMap`
-field is new, so no scalar action is duplicated.
-
-No `R`-algebra structure is installed on the base-changed chart: it carries an `S`-algebra
-structure, and the `R`-algebra structure obtained from it along `R → S` is a `local instance`
-used only to build `awayBaseChange` out of the universal property of the tensor product. No
-statement of this file mentions it.
-
-Both halves of the bijectivity come from one presentation. Every element of `S ⊗[R] Away 𝒜 a` is
-of the form `tensorDivPow n u` for some `n` and some `u : S ⊗[R] 𝒜 (n • d)`, that is, can be
-written over a single denominator `aⁿ` (`exists_tensorDivPow`); and `awayBaseChange` sends
-`tensorDivPow n u` to the fraction whose numerator is the image of `u` in `S ⊗[R] A` and whose
-denominator is `(1 ⊗ₜ a)ⁿ` (`awayBaseChange_tensorDivPow`). Surjectivity is then the surjectivity
-of `Submodule.toBaseChange`, and injectivity is the fact that an annihilation by a power of
-`1 ⊗ₜ a` in `S ⊗[R] A` can be read back inside the homogeneous parts, which is
-`DirectSum.toBaseChange_injective`: the grading decomposes `A` into `R`-module summands, so no
-flatness hypothesis on `S` is needed.
-
-No `@[stacks]` attribute is attached. Tag 01NO is the cartesianness of the base-change square for
-the whole of `Proj`, of which this is the statement on one standard affine chart.
 
 ## References
 
@@ -144,10 +100,8 @@ variable {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
 
 section Comparison
 
-/-- The `R`-algebra structure on the base-changed chart obtained from its `S`-algebra structure
-along `R → S`. It is a `local instance`: it is needed only to build
-`DCAG.ProjBaseChange.awayBaseChange` out of the universal property of the tensor product, and
-no statement of this file mentions it. -/
+/-- The `R`-algebra structure on the base-changed chart induced by its `S`-algebra structure along
+`R → S`. -/
 @[instance_reducible]
 def chartAlgebraBase : Algebra R (Away (grading 𝒜 S) ((1 : S) ⊗ₜ[R] a)) :=
   ((algebraMap S (Away (grading 𝒜 S) ((1 : S) ⊗ₜ[R] a))).comp (algebraMap R S)).toAlgebra
@@ -189,8 +143,8 @@ theorem algebraMap_eq_fromZeroRingHom_tmulOne (s : S) :
 theorem tmulOne_one : tmulOne 𝒜 S 1 = 1 :=
   Subtype.ext (Algebra.TensorProduct.one_def (R := R) (A := S) (B := A)).symm
 
-/-- **The comparison homomorphism of the chart-level base change.** It sends `s ⊗ₜ (y / aⁿ)` to
-`(s ⊗ₜ y) / (1 ⊗ₜ a)ⁿ`. -/
+/-- The comparison homomorphism of charts under base change, sending `s ⊗ₜ (y / aⁿ)` to `(s ⊗ₜ y) /
+(1 ⊗ₜ a)ⁿ`. -/
 def awayBaseChange : S ⊗[R] Away 𝒜 a →+* Away (grading 𝒜 S) ((1 : S) ⊗ₜ[R] a) :=
   (Algebra.TensorProduct.productMap (toChartₐ 𝒜 S) (awayMapₐ 𝒜 S)).toRingHom
 
@@ -284,7 +238,7 @@ theorem exists_tensorDivPow_of_le {n N : ℕ} (h : n ≤ N) (u : S ⊗[R] ↥(�
       exact ⟨LinearMap.lTensor S (mulPowNum 𝒜 ha 1 N) w,
         (tensorDivPow_lTensor_mulPowNum 𝒜 S ha 1 N w).trans hw⟩
 
-/-- **Every element of the base change of a chart can be written over a single denominator.** -/
+/-- Every element of the base change of a chart can be written over a single denominator. -/
 theorem exists_tensorDivPow (z : S ⊗[R] Away 𝒜 a) :
     ∃ (n : ℕ) (u : S ⊗[R] ↥(𝒜 (n • d))), tensorDivPow 𝒜 S ha n u = z := by
   induction z with
@@ -340,9 +294,8 @@ theorem toBaseChange_lTensor_mulPowNum (k n : ℕ) (u : S ⊗[R] ↥(𝒜 (n •
   | tmul s y => simp [Algebra.TensorProduct.tmul_pow, Algebra.TensorProduct.tmul_mul_tmul]
   | add u v hu hv => simp only [map_add, Submodule.coe_add, hu, hv, mul_add]
 
-/-- **The degreewise injectivity input.** If a power of `1 ⊗ₜ a` annihilates the image of `u` in
-`S ⊗[R] A`, then the same power of `a` already annihilates `u` inside the homogeneous parts. The
-grading decomposes `A` into `R`-module summands, so this needs no flatness. -/
+/-- If a power of `1 ⊗ₜ a` annihilates the image of `u` in `S ⊗[R] A`, then the same power of `a`
+already annihilates `u` inside the homogeneous parts. -/
 theorem lTensor_mulPowNum_eq_zero (k n : ℕ) (u : S ⊗[R] ↥(𝒜 (n • d)))
     (h : ((1 : S) ⊗ₜ[R] a) ^ k * ((𝒜 (n • d)).toBaseChange S u : S ⊗[R] A) = 0) :
     LinearMap.lTensor S (mulPowNum 𝒜 ha k n) u = 0 := by
@@ -351,7 +304,7 @@ theorem lTensor_mulPowNum_eq_zero (k n : ℕ) (u : S ⊗[R] ↥(𝒜 (n • d)))
   exact Subtype.ext ((toBaseChange_lTensor_mulPowNum 𝒜 S ha k n u).trans h)
 
 include ha in
-/-- **The chart-level comparison homomorphism is bijective:** the standard affine chart of `Proj`
+/-- The chart-level comparison homomorphism is bijective: the standard affine chart of `Proj`
 commutes with base change. -/
 theorem awayBaseChange_bijective : Function.Bijective (awayBaseChange 𝒜 S (a := a)) := by
   constructor
@@ -370,7 +323,7 @@ theorem awayBaseChange_bijective : Function.Bijective (awayBaseChange 𝒜 S (a 
     exact awayMk_congr (grading 𝒜 S) (tmul_one_mem 𝒜 S ha) n (congrArg Subtype.val hu) _ _
 
 include ha in
-/-- **The standard affine chart of `Proj` commutes with base change,** as a ring isomorphism. -/
+/-- The standard affine chart of `Proj` commutes with base change, as a ring isomorphism. -/
 def awayBaseChangeEquiv :
     S ⊗[R] Away 𝒜 a ≃+* Away (grading 𝒜 S) ((1 : S) ⊗ₜ[R] a) :=
   RingEquiv.ofBijective (awayBaseChange 𝒜 S) (awayBaseChange_bijective 𝒜 S ha)
@@ -389,7 +342,7 @@ section Square
 variable (ha : a ∈ 𝒜 d)
 
 include ha in
-/-- **The base-change square of charts is a pushout of rings.** -/
+/-- The base-change square of charts is a pushout of rings. -/
 theorem isPushout_awayMap :
     IsPushout (CommRingCat.ofHom (algebraMap R S))
       (CommRingCat.ofHom (algebraMap R (Away 𝒜 a)))
@@ -407,12 +360,11 @@ theorem isPushout_awayMap :
   · rw [Iso.refl_hom, Category.id_comp]
     refine CommRingCat.hom_ext (RingHom.ext fun z ↦ ?_)
     change awayBaseChange 𝒜 S (1 ⊗ₜ[R] z) = _
-    rw [awayBaseChange_tmul, tmulOne_one, map_one, one_mul]
-    rfl
+    rw [awayBaseChange_tmul, tmulOne_one, map_one, one_mul, CommRingCat.hom_ofHom]
 
 include ha in
-/-- **The base-change square of charts is cartesian:** `Spec` of the base-changed chart is the
-fibre product of `Spec` of the chart with `Spec S` over `Spec R`. -/
+/-- The base-change square of charts is cartesian: `Spec` of the base-changed chart is the fibre
+product of `Spec` of the chart with `Spec S` over `Spec R`. -/
 theorem isPullback_Spec_awayMap :
     IsPullback
       (Spec.map (CommRingCat.ofHom

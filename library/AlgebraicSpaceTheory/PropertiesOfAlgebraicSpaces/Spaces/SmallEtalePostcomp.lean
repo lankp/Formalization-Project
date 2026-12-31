@@ -2,44 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtalePostcomp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheaf
 
 /-!
-# Postcomposition of étale charts along an étale morphism
+# Composition of étale charts with an étale morphism
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`.  If `φ : yoneda.obj U ⟶ X` is an étale chart of `X`, then `φ ≫ f` is an étale
-chart of `Y`, by the very definition of étaleness of `f`.  This assignment is functorial and
-leaves the underlying scheme and the underlying scheme morphisms unchanged; it is the
-postcomposition functor between the small étale sites of `X` and `Y`.
+An étale morphism `f : X ⟶ Y` of algebraic spaces over `S` gives a functor from the small étale site
+of `X` to that of `Y`, which sends a chart `U ⟶ X` to its composite with `f`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtalePostcomp` is the postcomposition functor from the small
-  étale site of `X` to that of `Y`.
+* `AlgebraicGeometry.Space.smallEtalePostcomp`: this functor.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallEtalePostcomp_obj_hom` and
-  `AlgebraicGeometry.Space.smallEtalePostcomp_map_left` record its action on charts and on
-  morphisms of charts.
-* `AlgebraicGeometry.Space.smallEtalePostcomp_isContinuous`: postcomposition is continuous for
-  the two small étale topologies, so restriction along it carries sheaves to sheaves.
-
-## Implementation notes
-
-The functor is the lift to the étale charts of `Y` of postcomposition on scheme charts,
-`CategoryTheory.CostructuredArrow.map`; the hypothesis that the lift lands in the étale charts
-is `AlgebraicGeometry.Space.IsEtale` applied to the chart, in that definition's own binder
-order.  Taking the lift rather than constructing the functor by hand makes
-`AlgebraicGeometry.Space.SmallEtale.toOver` — and hence everything computed from the underlying
-object of the big fppf site — strictly invariant: `smallEtalePostcomp_comp_toOver` is `rfl`.
+* `AlgebraicGeometry.Space.smallEtalePostcomp_isContinuous`: it is continuous.
+* `AlgebraicGeometry.Space.smallEtalePostcomp_preservesPullbacks`: it preserves fibre products.
 
 ## References
 
@@ -57,9 +43,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-- Postcomposition of an étale scheme chart with an étale morphism of algebraic spaces, as a
-functor between the small étale sites.  Its underlying scheme and scheme morphisms are
-unchanged. -/
+/-- The functor between the small étale sites given by composition with an étale morphism `f` of
+algebraic spaces. -/
 @[stacks 03LP "the postcomposition functor"]
 def smallEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     SmallEtale B S hS X.1 ⥤ SmallEtale B S hS Y.1 :=
@@ -67,15 +52,13 @@ def smallEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (SmallEtale.inclusion B S hS X.1 ⋙ CostructuredArrow.map f.hom)
     (fun U ↦ hf _ U.1.hom U.2)
 
-/-- On charts, postcomposition replaces `U ⟶ X` by its composite with `f`. -/
+/-- The functor sends a chart `U ⟶ X` to its composite with `f`. -/
 @[stacks 03LP "action on charts"]
 theorem smallEtalePostcomp_obj_hom (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (U : SmallEtale B S hS X.1) :
     ((smallEtalePostcomp B S hS f hf).obj U).1.hom = U.1.hom ≫ f.hom := rfl
 
-/-- Postcomposition preserves fibre products of étale charts: the fibre product of charts is
-detected on the underlying objects of the big fppf site of `S`, which postcomposition leaves
-unchanged. -/
+/-- Composition with an étale morphism preserves fibre products of étale charts. -/
 instance smallEtalePostcomp_preservesPullbacks (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     PreservesLimitsOfShape WalkingCospan (smallEtalePostcomp B S hS f hf) :=
   have : ReflectsLimitsOfShape WalkingCospan (SmallEtale.toOver B S hS Y.1) := inferInstance
@@ -85,9 +68,8 @@ instance smallEtalePostcomp_preservesPullbacks (f : X ⟶ Y) (hf : IsEtale B S h
     infer_instance
   preservesLimitsOfShape_of_reflects_of_preserves _ (SmallEtale.toOver B S hS Y.1)
 
-/-- A covering family of étale charts of `X` is carried by postcomposition to a covering family
-of étale charts of `Y`: the covering condition only sees the underlying objects of `Sch_κ`,
-which postcomposition leaves unchanged. -/
+/-- Composition with an étale morphism maps coverings of étale charts of `X` to coverings of étale
+charts of `Y`. -/
 theorem precoverage_le_comap_smallEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     SmallEtale.precoverage B S hS X.1 ≤
       (SmallEtale.topology B S hS Y.1).toPrecoverage.comap
@@ -98,9 +80,7 @@ theorem precoverage_le_comap_smallEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S 
     ← PreZeroHypercover.presieve₀_map]
   exact Precoverage.generate_mem_toGrothendieck ⟨E.map (smallEtalePostcomp B S hS f hf), rfl, hE⟩
 
-/-- Postcomposition along an étale morphism of algebraic spaces is continuous for the small
-étale topologies, so that restriction along it carries sheaves on the small étale site of `Y`
-to sheaves on that of `X`. -/
+/-- Composition with an étale morphism is continuous for the small étale topologies. -/
 @[stacks 03LP "continuity"]
 instance smallEtalePostcomp_isContinuous (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (smallEtalePostcomp B S hS f hf).IsContinuous

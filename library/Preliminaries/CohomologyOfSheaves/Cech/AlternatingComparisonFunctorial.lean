@@ -2,15 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/Cech/AlternatingComparisonFunctorial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+import Preliminaries.HomologicalAlgebra.Homology.TotalComplexHomotopy
+public import Preliminaries.DerivedCategories.TricomplexRotation
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Order.Int.ConditionallyCompleteOrder
+public import Mathlib.GroupTheory.Perm.Fin
+public import Mathlib.CategoryTheory.Limits.Preorder
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
+import Mathlib.Algebra.Homology.Embedding.CochainComplex
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComplexFunctor
 public import Preliminaries.CohomologyOfSheaves.Cech.ComplexComparison
 public import Preliminaries.CohomologyOfSheaves.RecoveryA.GlobalSectionsToCech
-public import Preliminaries.CohomologyOnSites.ChaoticSite.DerivedColimitPointResolution
+public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexFlip
+import Preliminaries.HomologicalAlgebra.Homology.TotalComplexQuasiIso
 
 /-!
 # The alternating Čech comparison, naturally in the presheaf and totalized
@@ -43,34 +52,6 @@ quasi-isomorphism as soon as `F^•` vanishes in low degrees.
   canonical inclusion, degreewise.
 * `DCAG.Cech.quasiIso_alternatingCechTotalInclusion_app`: for a complex of abelian
   presheaves vanishing in low degrees, the totalized comparison is a quasi-isomorphism.
-
-## Implementation notes
-
-The naturality square is checked on components: both sides are morphisms into the degreewise
-product of Mathlib's Čech complex, so `DCAG.Cech.cechπ_hom_ext` reduces the equation to one
-component per tuple of indices, and each component is an equation between morphisms of abelian
-groups which on a section `s` says that `a` applied to the value of `s` is the value of `a`
-applied to `s`. No transport of the alternating condition across the comparison isomorphism
-is needed, and in particular no reducibility option: the alternating subgroup enters only
-through `AddSubgroup.subtype`, and the component equations are closed pointwise on sections.
-
-The coefficient universe of the naturality statement is `max v w` for an index type
-`I : Type v`, as in `Preliminaries.CohomologyOfSheaves.Cech.ComplexComparison`: the
-products occurring in Mathlib's Čech complex are indexed by the tuples `Fin (p + 1) → I`, so
-the ambient universe of abelian groups must contain the index universe. The totalization is
-stated at `w := v`, because `DCAG.Cech.cechTotalComplexFunctor` takes the index universe and
-the coefficient universe to be the same.
-
-The two bicomplexes are assembled by `Functor.whiskerRight` rather than by horizontal
-composition with an identity, so that the degreewise formula
-`DCAG.Cech.cechBicomplexRowsMap_app_f` holds by `rfl` and no `Category.id_comp` has to be
-rewritten underneath a type that mentions `Functor.mapHomologicalComplex`.
-
-The quasi-isomorphy is proved on the bicomplex with the Čech degree *second*, where the
-columns in the sense of [Stacks, Tag 0133] are the Čech complexes of the terms of `F^•`, and
-then transported to the flip along `HomologicalComplex₂.totalFlipIso`. Its hypothesis that
-`F^•` vanishes below some degree is a genuine mathematical input; see the docstring of
-`DCAG.Cech.quasiIso_alternatingCechTotalInclusion_app`.
 
 ## References
 
@@ -220,7 +201,7 @@ private theorem isZero_rows_X_X
   change IsZero (((W.obj (K.X q)).extend ComplexShape.embeddingUpNat).X p)
   refine HomologicalComplex.isZero_extend_X _ _ p fun i hi ↦ ?_
   have hi' : (i : ℤ) = p := hi
-  omega
+  lia
 
 /-- Where the complex of coefficients vanishes, so does its Čech bicomplex. -/
 private theorem isZero_rows_X
@@ -249,12 +230,7 @@ private theorem quasiIso_cechBicomplexRowsMap_app_f
 /-- **The totalized alternating Čech comparison of a complex of abelian presheaves that
 vanishes in low degrees is a quasi-isomorphism.** The rows of the two Čech bicomplexes are the
 Čech complexes of the terms of `K`, and the comparison is a homotopy equivalence on each of
-them by Stacks 01FM; [Stacks, Tag 0133] passes that to the total complexes.
-
-The hypothesis `hK` is a genuine mathematical input and not an artefact: it is the convergence
-condition of [Stacks, Tag 0133]. Without it the antidiagonals of the Čech bicomplex carry
-infinitely many nonzero terms, and the comparison of total complexes is not controlled by the
-comparison of the rows. -/
+them, by [Stacks, Tag 01FM]. -/
 theorem quasiIso_alternatingCechTotalInclusion_app
     (K : CochainComplex ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{v}) ℤ) (a : ℤ)
     (hK : ∀ q : ℤ, q < a → IsZero (K.X q)) :

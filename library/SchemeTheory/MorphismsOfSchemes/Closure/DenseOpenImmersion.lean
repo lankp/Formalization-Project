@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Closure/DenseOpenImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,29 +11,8 @@ public import SchemeTheory.MorphismsOfSchemes.Closure.SchemeTheoreticallyDense
 /-!
 # Scheme-theoretically dense open immersions
 
-An open immersion of schemes has scheme-theoretically dense image exactly when the natural map
-from the structure sheaf of the target to the direct image of the structure sheaf of the source
-is injective.
-
-## Main results
-
-* `AlgebraicGeometry.isSchemeTheoreticallyDense_opensRange_iff_mono` characterizes
-  scheme-theoretic density of the image of an open immersion by injectivity of its
-  structure-sheaf map.
-
-## Implementation notes
-
-The image of an open immersion `j` is `j.opensRange`, and the map `𝒪_X ⟶ j_* 𝒪_U` is the natural
-transformation `j.c` on underlying presheaves; being a monomorphism expresses injectivity of this
-sheaf map.
-
-The proof reduces both sides to injectivity of the maps `f.app V` on sections, where the open `V`
-may be taken affine: for the structure-sheaf map this is
-`CategoryTheory.NatTrans.mono_iff_mono_app` together with sheaf-theoretic descent from
-affine opens, and for scheme-theoretic density it is the vanishing of the kernel ideal sheaf,
-which `AlgebraicGeometry.Scheme.ker_of_isAffine` reads off from the sections over an affine open.
-The two descriptions are matched by identifying the two ways of intersecting two open
-subschemes, which differ by the canonical isomorphism between the two inverse images.
+* `AlgebraicGeometry.isSchemeTheoreticallyDense_opensRange_iff_mono`: the image of an open immersion
+  `j : U ⟶ X` is scheme-theoretically dense if and only if `𝒪_X ⟶ j_* 𝒪_U` is injective.
 
 ## References
 
@@ -48,17 +27,19 @@ universe u v
 
 namespace AlgebraicGeometry
 
-/-- Postcomposing a ring map with an isomorphism does not change whether it is injective. -/
+/-- The composite of a ring map with an isomorphism is injective if and only if the ring map is. -/
 private lemma injective_comp_iso_iff {R S T : CommRingCat.{u}} (a : R ⟶ S) (b : S ⟶ T)
     (hb : IsIso b) : Function.Injective (a ≫ b).hom ↔ Function.Injective a.hom :=
   (ConcreteCategory.bijective_of_isIso b).1.of_comp_iff a.hom
 
+/-- Injectivity of `f` on sections depends only on the open, not on its description. -/
 private lemma app_injective_congr_opens {A B : Scheme.{u}} (f : A ⟶ B) (V W : B.Opens)
     (h : V = W) :
     Function.Injective (f.app V).hom ↔ Function.Injective (f.app W).hom := by
   rw [h]
 
-/-- The two inverse images of two open subschemes have the same range in the ambient scheme. -/
+/-- For opens `U` and `V`, the inclusions of `U ∩ V` as an open of `U` and as an open of `V` have
+the same image in `X`. -/
 lemma range_preimage_ι_comp_ι {X : Scheme.{u}} (U V : X.Opens) :
     Set.range ⇑((U.ι ⁻¹ᵁ V).ι ≫ U.ι) = Set.range ⇑((V.ι ⁻¹ᵁ U).ι ≫ V.ι) := by
   have hI : U.ι ''ᵁ (U.ι ⁻¹ᵁ V) = V.ι ''ᵁ (V.ι ⁻¹ᵁ U) := by
@@ -69,8 +50,8 @@ lemma range_preimage_ι_comp_ι {X : Scheme.{u}} (U V : X.Opens) :
     Scheme.Hom.opensRange_comp, Scheme.Opens.opensRange_ι,
     Scheme.Hom.opensRange_comp, Scheme.Opens.opensRange_ι, hI]
 
-/-- Sections of the inclusion of an open subscheme over a second open subscheme are the global
-sections of the intersection, viewed inside the second open subscheme. -/
+/-- Restriction of sections from `V` to `U ∩ V` is injective if and only if the map of global
+sections of the inclusion of `U ∩ V` in `V` is. -/
 public lemma app_injective_iff_appTop_inter {X : Scheme.{u}} (U V : X.Opens) :
     Function.Injective (U.ι.app V).hom ↔
       Function.Injective (((V.ι ⁻¹ᵁ U).ι).appTop).hom := by
@@ -91,14 +72,8 @@ public lemma app_injective_iff_appTop_inter {X : Scheme.{u}} (U V : X.Opens) :
   have hpre : (p ≫ U.ι) ⁻¹ᵁ V = (e.hom ≫ q ≫ V.ι) ⁻¹ᵁ V :=
     congrArg (fun f : _ ⟶ X => f ⁻¹ᵁ V) hcomp
   let t := W₁.toScheme.presheaf.map (eqToHom hpre).op
-  have hb : IsIso b := by
-    change IsIso (p.app W₁)
-    apply Scheme.Hom.isIso_app p W₁
-    rw [show p.opensRange = W₁ by simp [p, W₁]]
-  have hc : IsIso c := by
-    change IsIso (V.ι.app V)
-    apply Scheme.Hom.isIso_app V.ι V
-    rw [Scheme.Opens.opensRange_ι]
+  have hb : IsIso b := p.isIso_app W₁ (by simp [p, W₁])
+  have hc : IsIso c := V.ι.isIso_app V (by rw [Scheme.Opens.opensRange_ι])
   have hg : IsIso g := inferInstanceAs (IsIso (e.hom.app ((q ≫ V.ι) ⁻¹ᵁ V)))
   have ht : IsIso t := (W₁.toScheme.presheaf.mapIso (eqToIso hpre).op).isIso_hom
   have happ' : a ≫ b = ((c ≫ d) ≫ g) ≫ t := by
@@ -110,24 +85,24 @@ public lemma app_injective_iff_appTop_inter {X : Scheme.{u}} (U V : X.Opens) :
         (Function.Injective.of_comp_iff' _ (ConcreteCategory.bijective_of_isIso c))
   exact hinj.trans (app_injective_congr_opens q _ _ (by ext; simp))
 
-/-- The kernel ideal sheaf of a morphism of schemes vanishes as soon as the map on sections over
-every affine open of the target is injective. -/
+/-- If a morphism of schemes is injective on sections over every affine open of the target, its
+kernel is zero. -/
 public lemma ker_eq_bot_of_app_injective_affine {X Y : Scheme.{u}} (f : X ⟶ Y)
     (h : ∀ W : Y.affineOpens, Function.Injective (f.app W).hom) : f.ker = ⊥ :=
   Scheme.IdealSheafData.ext_of_iSup_eq_top (fun W : Y.affineOpens => W)
     (iSup_affineOpens_eq_top Y) fun W => le_antisymm ((Scheme.Hom.ideal_ker_le f W).trans_eq
       ((RingHom.injective_iff_ker_eq_bot _).mp (h W))) bot_le
 
-/-- The structure-sheaf map of a morphism of schemes is a monomorphism exactly when it is
-injective on the sections over every open subscheme of the target. -/
+/-- The morphism of structure sheaves of a morphism of schemes is a monomorphism if and only if it
+is injective on sections over every open of the target. -/
 public lemma mono_c_iff_app_injective {X Y : Scheme.{u}} (f : X ⟶ Y) :
     Mono f.c ↔ ∀ V : Y.Opens, Function.Injective (f.app V).hom := by
   rw [NatTrans.mono_iff_mono_app]
   exact ⟨fun h V => (ConcreteCategory.mono_iff_injective_of_preservesPullback _).mp (h (.op V)),
     fun h V => (ConcreteCategory.mono_iff_injective_of_preservesPullback _).mpr (h V.unop)⟩
 
-/-- Injectivity of the maps on sections over all affine opens gives injectivity over every
-open. -/
+/-- A morphism of schemes that is injective on sections over every affine open is injective on
+sections over every open. -/
 lemma app_injective_of_app_injective_affine {X Y : Scheme.{u}} (f : X ⟶ Y)
     (h : ∀ W : Y.affineOpens, Function.Injective (f.app W).hom) (V : Y.Opens) :
     Function.Injective (f.app V).hom := by
@@ -144,7 +119,8 @@ lemma app_injective_of_app_injective_affine {X Y : Scheme.{u}} (f : X ⟶ Y)
     simpa only [ConcreteCategory.comp_apply] using congrArg (fun k => k.hom z) (f.naturality i)
   exact (hn s).trans ((congrArg rX.hom hst).trans (hn t).symm)
 
-/-- Over an affine target, scheme-theoretic dominance is injectivity on global sections. -/
+/-- A morphism to an affine scheme is scheme-theoretically dominant if and only if it is injective
+on global sections. -/
 lemma isSchemeTheoreticallyDominant_iff_appTop_injective_of_isAffine
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsAffine Y] :
     IsSchemeTheoreticallyDominant f ↔ Function.Injective f.appTop.hom := by
@@ -152,6 +128,8 @@ lemma isSchemeTheoreticallyDominant_iff_appTop_injective_of_isAffine
   refine ⟨fun h => ?_, fun h => Scheme.IdealSheafData.ext_of_isAffine (by simpa using h)⟩
   simpa using congrArg (fun J : Y.IdealSheafData => J.ideal ⟨⊤, isAffineOpen_top Y⟩) h
 
+/-- The restriction of `f` over `U` is injective on the sections over an open of `U` if and only if
+`f` is injective on the sections over its image. -/
 private lemma app_injective_morphismRestrict_iff {X Y : Scheme.{u}} (f : X ⟶ Y)
     (U : Y.Opens) (V : U.toScheme.Opens) :
     Function.Injective ((f ∣_ U).app V).hom ↔
@@ -160,18 +138,21 @@ private lemma app_injective_morphismRestrict_iff {X Y : Scheme.{u}} (f : X ⟶ Y
   exact injective_comp_iso_iff _ _
     (X.presheaf.mapIso (eqToIso (image_morphismRestrict_preimage f U V)).op).isIso_hom
 
+/-- Injectivity on sections does not change under composition with an isomorphism on the source. -/
 private lemma app_injective_iso_precomp_iff {A B C : Scheme.{u}}
     (e : A ≅ B) (f : B ⟶ C) (V : C.Opens) :
     Function.Injective ((e.hom ≫ f).app V).hom ↔ Function.Injective (f.app V).hom := by
   rw [Scheme.Hom.comp_app]
   exact injective_comp_iso_iff (f.app V) (e.hom.app _) inferInstance
 
+/-- Equal morphisms are injective on the same sections. -/
 private lemma app_injective_congr_hom {A B : Scheme.{u}} {f g : A ⟶ B}
     (h : f = g) (V : B.Opens) :
     Function.Injective (f.app V).hom ↔ Function.Injective (g.app V).hom := by
   rw [h]
 
-/-- The two ways of intersecting two open subschemes agree, compatibly with the inclusions. -/
+/-- The two descriptions of the intersection of two open subschemes agree, compatibly with the
+inclusions. -/
 private lemma exists_iso_preimage_comp_ι {X : Scheme.{u}} (R V : X.Opens) :
     ∃ e : (R.ι ⁻¹ᵁ V).toScheme ≅ (V.ι ⁻¹ᵁ R).toScheme,
       e.hom ≫ (V.ι ⁻¹ᵁ R).ι = R.ι ∣_ V := by
@@ -181,8 +162,8 @@ private lemma exists_iso_preimage_comp_ι {X : Scheme.{u}} (R V : X.Opens) :
   rw [Iso.trans_hom, Iso.symm_hom, Category.assoc,
     h₁.isoPullback_inv_fst, h₂.isoPullback_hom_fst]
 
-/-- An open immersion has scheme-theoretically dense image if and only if its structure-sheaf
-map is injective. -/
+/-- **Stacks 01RE.** The image of an open immersion is scheme-theoretically dense if and only if the
+morphism of structure sheaves is injective. -/
 @[stacks 01RE]
 public theorem isSchemeTheoreticallyDense_opensRange_iff_mono
     {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] :

@@ -2,53 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/TotalSingleRowNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.Grp.AB
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorSingleSecondFactor
 
 /-!
-# Naturality of the single-row identification of a total complex
+# Naturality of the total complex of a double complex with one row
 
-Let `F : A ⥤ B ⥤ D` be a bifunctor, additive in each variable, and let `M` be an object of `B`.
-Placing `M` in the degree zero and forming the total complex gives a functor of the first
-complex, and `CochainComplex.KFlatBifunctor.totalSingleIso` identifies it with the termwise
-complex `p ↦ F(K^p, M)`.  This file proves that identification natural in `K` and in `M`,
-together with the naturality statements it rests on.
+Let `F : A ⥤ B ⥤ D` be a bifunctor that is additive in both variables, `K` a complex in `A` and `M`
+an object of `B`. The isomorphism `CochainComplex.KFlatBifunctor.totalSingleIso` identifies the
+total complex of `F(K, M[0])` with the complex with the terms `F(Kᵖ, M)`.
 
 ## Main definitions
 
-* `CochainComplex.KFlatBifunctor.rowComplexMap`: the action of the termwise complex
-  `p ↦ F(K^p, M)` on a morphism of `K`.
+* `CochainComplex.KFlatBifunctor.rowComplexMap`: the morphism of the complexes `F(K, M)` given by a
+  morphism of `K`.
 
 ## Main results
 
-* `DCAG.TotalSingleRow.totalSingleRowUnit_naturality`: the identification
-  `W⟦-q⟧ ≅ Tot(singleRow W q)` is natural in `W`.
-* `CochainComplex.KFlatBifunctor.mapBifunctorSingleIso_naturality`: the double complex of a
-  complex concentrated in one degree is concentrated in one row, naturally in the other
-  complex.
-* `CochainComplex.KFlatBifunctor.totalSingleIso_hom_naturality`:
-  `Tot(F(K, M[0])) ≅ (p ↦ F(K^p, M))` is natural in `K`.
-
-## Implementation notes
-
-Each statement is the naturality of the corresponding construction in the variable the
-construction was built in, and is proved from the naturality of the pieces rather than from a
-formula for the induced map on a summand of the total complex.  For
-`DCAG.TotalSingleRow.totalSingleRowUnit` that means `HomologicalComplex₂.ιTotal_map`
-together with `HomologicalComplex.single_map_f_self`; for
-`CochainComplex.KFlatBifunctor.mapBifunctorSingleIso` it is
-`DCAG.TotalSingleRow.singleMapHomologicalComplex_naturality`, the naturality of placing
-an object in a degree in the *functor*; and for
-`CochainComplex.KFlatBifunctor.totalSingleIso` it is those two together with the functoriality
-of `HomologicalComplex₂.total` and the naturality of
-`CategoryTheory.shiftFunctorZero'`.
-
-`CochainComplex.KFlatBifunctor.rowComplex` is written out rather than being
-`((F.flip.obj M).mapHomologicalComplex _).obj K`, so its action on morphisms is supplied here
-as `CochainComplex.KFlatBifunctor.rowComplexMap` instead of being inherited.
+* `DCAG.TotalSingleRow.totalSingleRowUnit_naturality`: the isomorphism of `W⟦-q⟧` with the total
+  complex of the double complex with the single row `W` in degree `q` is natural in `W`.
+* `CochainComplex.KFlatBifunctor.mapBifunctorSingleIso_naturality`: the isomorphism of the double
+  complex `F(K, M[q])` with the one with the single row `F(K, M)` is natural in `K`.
+* `CochainComplex.KFlatBifunctor.totalSingleIso_hom_naturality`: the isomorphism
+  `Tot(F(K, M[0])) ≅ F(K, M)` is natural in `K`.
 -/
 
 @[expose] public noncomputable section
@@ -59,10 +46,8 @@ namespace DCAG.TotalSingleRow
 
 variable {A : Type*} [Category A] [Preadditive A] [HasZeroObject A]
 
-/-- **The identification `W⟦-q⟧ ≅ Tot(singleRow W q)` is natural in `W`.**  On the single
-possibly nonzero summand of each total degree both sides are the component of the morphism in
-that degree, read through the identification of a complex concentrated in the degree `q` with
-its value there, and the sign is the same on both. -/
+/-- The isomorphism of `W⟦-q⟧` with the total complex of the double complex with the single row `W`
+in degree `q` is natural in `W`. -/
 lemma totalSingleRowUnit_naturality {W W' : CochainComplex A ℤ} (φ : W ⟶ W') (q : ℤ)
     [(singleRow W q).HasTotal (ComplexShape.up ℤ)]
     [(singleRow W' q).HasTotal (ComplexShape.up ℤ)] :
@@ -71,10 +56,10 @@ lemma totalSingleRowUnit_naturality {W W' : CochainComplex A ℤ} (φ : W ⟶ W'
         HomologicalComplex₂.total.map
           (((HomologicalComplex.single A (ComplexShape.up ℤ) q).mapHomologicalComplex
             (ComplexShape.up ℤ)).map φ) (ComplexShape.up ℤ) := by
-  refine HomologicalComplex.hom_ext _ _ (fun n => ?_)
+  refine HomologicalComplex.hom_ext _ _ (fun n ↦ ?_)
   have hι := HomologicalComplex₂.ιTotal_map (singleRow W q) (singleRow W' q)
     (((HomologicalComplex.single A (ComplexShape.up ℤ) q).mapHomologicalComplex
-      (ComplexShape.up ℤ)).map φ) (ComplexShape.up ℤ) (n + -q) q n (by dsimp; omega)
+      (ComplexShape.up ℤ)).map φ) (ComplexShape.up ℤ) (n + -q) q n (by dsimp; lia)
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     CochainComplex.shiftFunctor_map_f' φ (-q) n]
   dsimp only [totalSingleRowUnit]
@@ -86,12 +71,13 @@ end DCAG.TotalSingleRow
 
 namespace CochainComplex.KFlatBifunctor
 
+open DCAG.TotalSingleRow
+
 variable {A B D : Type*} [Category A] [Category B] [Category D]
   [Abelian A] [Abelian B] [Abelian D]
   (F : A ⥤ B ⥤ D) [F.Additive] [∀ X, (F.obj X).Additive]
 
-/-- **The action of the termwise complex `p ↦ F(K^p, M)` on a morphism of `K`**: in each degree
-the image of its component under `F` in the first variable. -/
+/-- The morphism `F(K, M) ⟶ F(K', M)` given by a morphism `K ⟶ K'` of complexes. -/
 def rowComplexMap {K K' : CochainComplex A ℤ} (f : K ⟶ K') (M : B) :
     rowComplex F K M ⟶ rowComplex F K' M where
   f p := (F.map (f.f p)).app M
@@ -99,9 +85,8 @@ def rowComplexMap {K K' : CochainComplex A ℤ} (f : K ⟶ K') (M : B) :
     dsimp [rowComplex]
     rw [← NatTrans.comp_app, ← NatTrans.comp_app, ← F.map_comp, ← F.map_comp, f.comm]
 
-/-- **The single-row identification of the double complex is natural in the first complex.**
-In each first degree it is `HomologicalComplex.singleMapHomologicalComplex` for the functor
-`F(K^p, -)`, and the square is the naturality of that construction in the functor. -/
+/-- The isomorphism of the double complex `F(K, M[q])` with the one with the single row `F(K, M)` in
+degree `q` is natural in `K`. -/
 lemma mapBifunctorSingleIso_naturality {K K' : CochainComplex A ℤ} (f : K ⟶ K') (M : B)
     (q : ℤ) :
     ((F.mapBifunctorHomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)).map f).app
@@ -110,7 +95,7 @@ lemma mapBifunctorSingleIso_naturality {K K' : CochainComplex A ℤ} (f : K ⟶ 
       (mapBifunctorSingleIso F K M q).hom ≫
         ((HomologicalComplex.single D (ComplexShape.up ℤ) q).mapHomologicalComplex
           (ComplexShape.up ℤ)).map (rowComplexMap F f M) := by
-  refine HomologicalComplex.hom_ext _ _ (fun p => ?_)
+  refine HomologicalComplex.hom_ext _ _ (fun p ↦ ?_)
   exact (DCAG.TotalSingleRow.singleMapHomologicalComplex_naturality
     (F.map (f.f p)) q M).symm
 
@@ -118,8 +103,8 @@ variable [∀ (K₁ : HomologicalComplex A (ComplexShape.up ℤ))
       (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
       K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
 
-/-- Naturality of `totalSingleIso` for a morphism of double complexes whose composite with the
-single-row identification is the image of a morphism `ψ` of row complexes. -/
+/-- The isomorphism `totalSingleIso` commutes with the morphisms given by `f : K ⟶ K'` and
+`g : M[0] ⟶ M'[0]` if `mapBifunctorSingleIso` does. -/
 private theorem mapBifunctorMap_comp_totalSingleIso_hom {K K' : CochainComplex A ℤ} {M M' : B}
     (f : K ⟶ K') (g : (HomologicalComplex.single B (ComplexShape.up ℤ) 0).obj M ⟶
       (HomologicalComplex.single B (ComplexShape.up ℤ) 0).obj M')
@@ -134,51 +119,37 @@ private theorem mapBifunctorMap_comp_totalSingleIso_hom {K K' : CochainComplex A
     HomologicalComplex.mapBifunctorMap f g F (ComplexShape.up ℤ) ≫
         (totalSingleIso F K' M').hom =
       (totalSingleIso F K M).hom ≫ ψ := by
-  let _hT : (DCAG.TotalSingleRow.singleRow (rowComplex F K M) 0).HasTotal
-      (ComplexShape.up ℤ) :=
+  let _hT : (singleRow (rowComplex F K M) 0).HasTotal (ComplexShape.up ℤ) :=
     HomologicalComplex₂.hasTotal_of_iso (mapBifunctorSingleIso F K M 0) _
-  let _hT' : (DCAG.TotalSingleRow.singleRow (rowComplex F K' M') 0).HasTotal
-      (ComplexShape.up ℤ) :=
+  let _hT' : (singleRow (rowComplex F K' M') 0).HasTotal (ComplexShape.up ℤ) :=
     HomologicalComplex₂.hasTotal_of_iso (mapBifunctorSingleIso F K' M' 0) _
-  have : IsIso (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K M) 0) :=
-    DCAG.TotalSingleRow.isIso_totalSingleRowUnit _ _
-  have : IsIso (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K' M') 0) :=
-    DCAG.TotalSingleRow.isIso_totalSingleRowUnit _ _
+  have : IsIso (totalSingleRowUnit (rowComplex F K M) 0) := isIso_totalSingleRowUnit _ _
+  have : IsIso (totalSingleRowUnit (rowComplex F K' M') 0) := isIso_totalSingleRowUnit _ _
   have hK : (totalSingleIso F K M).hom =
       HomologicalComplex₂.total.map (mapBifunctorSingleIso F K M 0).hom (ComplexShape.up ℤ) ≫
-        CategoryTheory.inv
-            (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K M) 0) ≫
+        inv (totalSingleRowUnit (rowComplex F K M) 0) ≫
           (CategoryTheory.shiftFunctorZero' (CochainComplex D ℤ) (-0 : ℤ) neg_zero).hom.app
             (rowComplex F K M) := rfl
   have hK' : (totalSingleIso F K' M').hom =
       HomologicalComplex₂.total.map (mapBifunctorSingleIso F K' M' 0).hom (ComplexShape.up ℤ) ≫
-        CategoryTheory.inv
-            (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K' M') 0) ≫
+        inv (totalSingleRowUnit (rowComplex F K' M') 0) ≫
           (CategoryTheory.shiftFunctorZero' (CochainComplex D ℤ) (-0 : ℤ) neg_zero).hom.app
             (rowComplex F K' M') := rfl
   have h1 : HomologicalComplex₂.total.map
           (((HomologicalComplex.single D (ComplexShape.up ℤ) 0).mapHomologicalComplex
             (ComplexShape.up ℤ)).map ψ) (ComplexShape.up ℤ) ≫
-        CategoryTheory.inv
-          (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K' M') 0) =
-      CategoryTheory.inv
-          (DCAG.TotalSingleRow.totalSingleRowUnit (rowComplex F K M) 0) ≫
+        inv (totalSingleRowUnit (rowComplex F K' M') 0) =
+      inv (totalSingleRowUnit (rowComplex F K M) 0) ≫
         (CategoryTheory.shiftFunctor (CochainComplex D ℤ) (-0 : ℤ)).map ψ := by
-    rw [IsIso.comp_inv_eq, Category.assoc,
-      DCAG.TotalSingleRow.totalSingleRowUnit_naturality ψ 0, IsIso.inv_hom_id_assoc]
-  have h2 := (CategoryTheory.shiftFunctorZero' (CochainComplex D ℤ) (-0 : ℤ)
-    neg_zero).hom.naturality ψ
+    rw [IsIso.comp_inv_eq, Category.assoc, totalSingleRowUnit_naturality ψ 0,
+      IsIso.inv_hom_id_assoc]
   rw [show HomologicalComplex.mapBifunctorMap f g F (ComplexShape.up ℤ) =
       HomologicalComplex₂.total.map _ (ComplexShape.up ℤ) from rfl, hK, hK', ← Category.assoc,
     ← HomologicalComplex₂.total.map_comp, h, HomologicalComplex₂.total.map_comp, Category.assoc,
-    reassoc_of% h1, h2, Category.assoc, Category.assoc]
+    reassoc_of% h1, NatTrans.naturality, Category.assoc, Category.assoc]
   exact rfl
 
-/-- **The termwise identification of the total complex is natural in the complex.**  The three
-pieces of `CochainComplex.KFlatBifunctor.totalSingleIso` are natural: the single-row
-identification by `CochainComplex.KFlatBifunctor.mapBifunctorSingleIso_naturality`, the
-comparison with the shift by `DCAG.TotalSingleRow.totalSingleRowUnit_naturality`, and
-the trivialization of the shift by zero because it is a natural isomorphism. -/
+/-- The isomorphism `Tot(F(K, M[0])) ≅ F(K, M)` is natural in `K`. -/
 lemma totalSingleIso_hom_naturality {K K' : CochainComplex A ℤ} (f : K ⟶ K') (M : B) :
     HomologicalComplex.mapBifunctorMap f
           (𝟙 ((HomologicalComplex.single B (ComplexShape.up ℤ) 0).obj M)) F

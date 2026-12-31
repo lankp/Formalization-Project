@@ -2,42 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/SectionwiseSymmetricAlgebraRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.SymmetricAlgebra.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
-public import Preliminaries.ModulesOnSites.Sheaf.UngradedAlgebras
 
 /-!
-# The sectionwise symmetric algebra of a presheaf of modules, as a presheaf of rings
+# The symmetric algebra of a presheaf of modules, as a presheaf of rings
 
-Let `O` be a presheaf of commutative rings on a category `C` and `F` a presheaf of
-`O`-modules.  This file records the presheaf of commutative rings
-
-`X ↦ Sym_{O(X)}(F(X))`,
-
-with restriction maps the semilinear base change `SymmetricAlgebra.mapₛₗ` of the restriction
-maps of `F`, together with
-
-* its structure map `O ⟶ Sym(F)`, sectionwise `algebraMap`;
-* its functoriality in `F`;
-* its universal property: a natural family of `O(X)`-linear maps from `F(X)` into a presheaf of
-  commutative `O`-algebras `A` extends uniquely to a morphism of presheaves of rings
-  `Sym(F) ⟶ A` compatible with the structure maps.
-
-Unlike `PresheafOfModules.symPowInt`, which records the homogeneous pieces separately as
-presheaves of modules, the object here is ungraded: its sections are the whole symmetric
-algebra of the sections, and it is the presheaf whose sheafification is computed over affine
-charts in `AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SymmetricSectionsAlgebra`.
+Let `F` be a presheaf of modules over a presheaf of commutative rings `O`.
 
 ## Main definitions
 
-* `PresheafOfModules.sectionwiseSymAlg`: the presheaf `X ↦ Sym_{O(X)}(F(X))`.
-* `PresheafOfModules.toSymAlg`: its structure map from `O`.
-* `PresheafOfModules.symAlgLift`: the morphism into a presheaf of algebras extending a natural
-  family of linear maps.
+* `PresheafOfModules.sectionwiseSymAlg`: the presheaf of commutative rings `X ↦ Sym(F(X))`.
+* `PresheafOfModules.toSymAlg`: its structure map `O ⟶ Sym(F)`.
+* `PresheafOfModules.symAlgLift`: the morphism `Sym(F) ⟶ A` of a natural family of linear maps `F(X)
+  ⟶ A(X)`.
+
+## Main results
+
+* `PresheafOfModules.sectionwiseSymAlg_hom_ext`: a morphism out of `Sym(F)` is determined by its
+  values on `O` and `F`.
 -/
 
 @[expose] public section
@@ -50,8 +37,7 @@ namespace PresheafOfModules
 
 variable {C : Type u₁} [Category.{v₁} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
 
-/-- **The sectionwise symmetric algebra `X ↦ Sym_{O(X)}(F(X))`**, as a presheaf of commutative
-rings. -/
+/-- The sectionwise symmetric algebra `X ↦ Sym_{O(X)}(F(X))`, as a presheaf of commutative rings. -/
 noncomputable def sectionwiseSymAlg (F : PresheafOfModules.{w} (O ⋙ forget₂ _ RingCat)) :
     Cᵒᵖ ⥤ CommRingCat.{w} where
   obj X := CommRingCat.of (SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X))
@@ -63,7 +49,7 @@ noncomputable def sectionwiseSymAlg (F : PresheafOfModules.{w} (O ⋙ forget₂ 
       (fun r => congrArg (fun φ : (O ⋙ forget₂ _ RingCat).obj X ⟶
         (O ⋙ forget₂ _ RingCat).obj X => (ConcreteCategory.hom φ) r)
         ((O ⋙ forget₂ _ RingCat).map_id X))
-      (fun m => F.map_id_apply_ungraded X m) x
+      (fun m => F.map_id_apply X m) x
   map_comp {X _ Z} f g := by
     ext x
     exact SymmetricAlgebra.mapₛₗ_eq_comp (F.restrictₛₗ f) (F.restrictₛₗ g) (F.restrictₛₗ (f ≫ g))
@@ -88,7 +74,7 @@ theorem sectionwiseSymAlg_map_ι {X Y : Cᵒᵖ} (f : X ⟶ Y) (m : F.obj X) :
     (sectionwiseSymAlg F).map f (SymmetricAlgebra.ι _ _ m) = SymmetricAlgebra.ι _ _ (F.map f m) :=
   SymmetricAlgebra.mapₛₗ_ι _ _ m
 
-/-- **The structure map `O ⟶ Sym(F)`**, sectionwise the algebra map of the symmetric algebra. -/
+/-- The structure map `O ⟶ Sym(F)`, sectionwise the algebra map of the symmetric algebra. -/
 noncomputable def toSymAlg : O ⟶ sectionwiseSymAlg F where
   app X := CommRingCat.ofHom
     (algebraMap ((O ⋙ forget₂ _ RingCat).obj X)
@@ -109,8 +95,8 @@ noncomputable def algebraOfHom (X : Cᵒᵖ) :
     Algebra ((O ⋙ forget₂ _ RingCat).obj X) (A.obj X) :=
   (α.app X).hom.toAlgebra
 
-/-- **The morphism `Sym(F) ⟶ A` extending a natural family of linear maps `F(X) ⟶ A(X)`**, where
-`A(X)` is an `O(X)`-algebra through `α`. -/
+/-- The morphism `Sym(F) ⟶ A` of a natural family of linear maps `F(X) ⟶ A(X)`, for a presheaf of
+commutative `O`-algebras `A`. -/
 noncomputable def symAlgLift
     (u : ∀ X : Cᵒᵖ, letI := algebraOfHom α X; F.obj X →ₗ[(O ⋙ forget₂ _ RingCat).obj X] A.obj X)
     (hu : ∀ {X Y : Cᵒᵖ} (f : X ⟶ Y) (m : F.obj X), A.map f (u X m) = u Y (F.map f m)) :
@@ -161,8 +147,7 @@ theorem toSymAlg_symAlgLift
   let := algebraOfHom α X
   exact (SymmetricAlgebra.lift (u X)).commutes r
 
-/-- **Two morphisms out of `Sym(F)` agree as soon as they agree after the structure map and on
-the degree-one generators.** -/
+/-- Two morphisms out of `Sym(F)` are equal if they agree on `O` and on `F`. -/
 theorem sectionwiseSymAlg_hom_ext {g g' : sectionwiseSymAlg F ⟶ A}
     (h₁ : toSymAlg F ≫ g = toSymAlg F ≫ g')
     (h₂ : ∀ (X : Cᵒᵖ) (m : F.obj X),

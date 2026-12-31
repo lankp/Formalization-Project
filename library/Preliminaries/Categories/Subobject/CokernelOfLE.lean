@@ -2,26 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Subobject/CokernelOfLE.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Subobject.Limits
 
 /-!
-# Quotients of subobjects along equal inclusions
-
-For subobjects `W ≤ N` and `W' ≤ N'` of an object, equalities `W = W'` and `N = N'` identify the
-quotients `N / W` and `N' / W'`.
-
-The identification is needed wherever a quotient of subobjects is computed twice through
-different but equal descriptions, which happens throughout the construction of the spectral
-sequence of a filtered complex and of a filtered differential object. It asks only for zero
-morphisms and cokernels, so it lives here, below every development that uses it.
-
-## Main definitions
-
-* `CategoryTheory.Subobject.cokernelOfLEIsoOfEq`: the identification `N / W ≅ N' / W'`.
+# Quotients of equal subobjects
 -/
 
 @[expose] public section
@@ -32,7 +21,7 @@ namespace CategoryTheory.Subobject
 
 open Limits
 
-/-- The isomorphism `W / N ≅ W' / N'` induced by equalities `W = W'`, `N = N'` of subobjects. -/
+/-- The isomorphism `N / W ≅ N' / W'` for subobjects `W = W'` and `N = N'` of an object. -/
 noncomputable def cokernelOfLEIsoOfEq {A : Type u} [Category.{v} A] [HasZeroMorphisms A]
     [HasCokernels A] {Y : A}
     {W N W' N' : Subobject Y} (h : W ≤ N) (h' : W' ≤ N') (hW : W = W') (hN : N = N') :

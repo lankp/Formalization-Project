@@ -2,51 +2,70 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/Glueing/ProjectiveLinePoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.RingTheory.KrullDimension.Field
 public import Mathlib.RingTheory.KrullDimension.Polynomial
-public import SchemeTheory.Schemes.Glueing.ProjectiveLineFiniteType
-public import SchemeTheory.Schemes.Glueing.ProjectiveLineSeparated
-public import SchemeTheory.Varieties.Curve.Defs
+public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.Topology.Dimension.LocalKrullDim
+public import SchemeTheory.Schemes.Glueing.ProjectiveLine
+public import SchemeTheory.Varieties.Curve.Defs
 
 /-!
 # The points of the projective line
 
-The projective line over a field is the first chart together with the point at infinity, and the
-points of the first chart `Spec k[X]` are the generic point together with the closed points cut
-out by the monic irreducible polynomials. The overlap of the two charts is the locus where the
-coordinate is invertible, and its complement in a chart is the single point `(X)`. The projective
-line over a field is infinite.
+The points of the affine line over a field are the generic point and the closed points cut out by
+the monic irreducible polynomials.  The affine and the projective line over a field are infinite.
 
 ## Main definitions
 
-* `AlgebraicGeometry.affineLineGenerator` — the monic irreducible polynomial cutting out a point
-  of the affine line over a field.
+* `AlgebraicGeometry.affineLineGenerator`: the monic irreducible polynomial of a closed point of the
+  affine line.
 
 ## Main results
 
-* `AlgebraicGeometry.mem_range_projectiveLinePuncturedChart_iff` and
-  `AlgebraicGeometry.mem_range_projectiveLineOverlapYInclusion_iff` — the overlap of the two
-  charts is the locus where the coordinate is invertible.
-* `AlgebraicGeometry.exists_monic_irreducible_asIdeal_eq_span` — a point of the affine line over a
-  field other than the generic point is cut out by a unique monic irreducible polynomial.
-* `AlgebraicGeometry.affineLineGenerator` and
-  `AlgebraicGeometry.bijOn_affineLineGenerator` — the resulting bijection between the closed
-  points of the affine line and the monic irreducible polynomials.
-* `AlgebraicGeometry.infinite_setOf_monic_irreducible` — there are infinitely many monic
-  irreducible polynomials over a field.
-* `AlgebraicGeometry.infinite_affineLine` and `AlgebraicGeometry.infinite_projectiveLine` — the
-  affine and the projective line over a field are infinite.
+* `AlgebraicGeometry.mem_range_projectiveLinePuncturedChart_iff`: the intersection of the two charts
+  is the locus where the coordinate is invertible.
+* `AlgebraicGeometry.bijOn_affineLineGenerator`: the closed points of the affine line correspond to
+  the monic irreducible polynomials.
+* `AlgebraicGeometry.infinite_projectiveLine`: the projective line over a field is infinite.
 
 ## References
 
 * [Stacks Project, Tag 01JE](https://stacks.math.columbia.edu/tag/01JE)
-* [Stacks Project, Tag 02RU](https://stacks.math.columbia.edu/tag/02RU)
 -/
 
 @[expose] public section
@@ -63,19 +82,14 @@ section CommRing
 
 variable (k : Type u) [CommRing k]
 
-/-- The overlap `U₁₂` of the two charts of the projective line, seen in the first chart, is
-`D(x)`, the locus where the coordinate is invertible. -/
+/-- The intersection of the two charts of the projective line is the locus `D(x)` of the first
+chart. -/
 @[stacks 01JE "projective_line_overlap"]
 theorem mem_range_projectiveLinePuncturedChart_iff (y : Spec (.of (Polynomial k))) :
     y ∈ Set.range (projectiveLinePuncturedChart k).base ↔
       (Polynomial.X : Polynomial k) ∉ y.asIdeal := by
-  have hr := PrimeSpectrum.localization_away_comap_range (R := Polynomial k)
-    (LaurentPolynomial k) (Polynomial.X : Polynomial k)
-  have hid : y ∈ Set.range (projectiveLinePuncturedChart k).base ↔
-      y ∈ Set.range (PrimeSpectrum.comap
-        (algebraMap (Polynomial k) (LaurentPolynomial k))) := Iff.rfl
-  rw [hid, hr]
-  exact PrimeSpectrum.mem_basicOpen _ _
+  exact (Set.ext_iff.1 (PrimeSpectrum.localization_away_comap_range (R := Polynomial k)
+    (LaurentPolynomial k) Polynomial.X) y).trans (PrimeSpectrum.mem_basicOpen _ _)
 
 end CommRing
 
@@ -95,12 +109,9 @@ monic irreducible polynomial. -/
 theorem exists_monic_irreducible_asIdeal_eq_span (y : Spec (.of (Polynomial k)))
     (hy : y.asIdeal ≠ ⊥) :
     ∃ p : Polynomial k, p.Monic ∧ Irreducible p ∧ y.asIdeal = Ideal.span {p} := by
-  obtain ⟨q, hq⟩ := (IsPrincipalIdealRing.principal y.asIdeal).principal
-  rw [Ideal.submodule_span_eq] at hq
-  have hq0 : q ≠ 0 := by
-    intro h
-    rw [h, Ideal.span_singleton_eq_bot.2 rfl] at hq
-    exact hy hq
+  obtain ⟨q, hq : y.asIdeal = Ideal.span {q}⟩ :=
+    (IsPrincipalIdealRing.principal y.asIdeal).principal
+  have hq0 : q ≠ 0 := fun h ↦ hy (hq.trans (Ideal.span_singleton_eq_bot.2 h))
   obtain ⟨p, hpm, hpi, hpq⟩ := exists_monic_irreducible_associated
     ((Ideal.span_singleton_prime hq0).mp (hq ▸ y.2)).irreducible
   exact ⟨p, hpm, hpi, hq ▸ (Ideal.span_singleton_eq_span_singleton.2 hpq.symm)⟩
@@ -130,26 +141,12 @@ theorem bijOn_affineLineGenerator :
   · refine PrimeSpectrum.ext ?_
     rw [(affineLineGenerator_spec y hy).2.2, (affineLineGenerator_spec z hz).2.2, hyz]
   · obtain ⟨hpm, hpi⟩ := hp
-    refine ⟨⟨Ideal.span {p}, (Ideal.span_singleton_prime hpi.ne_zero).2 hpi.prime⟩, ?_, ?_⟩
-    · exact fun h ↦ hpi.ne_zero (Ideal.span_singleton_eq_bot.1 h)
-    · have hne : (⟨Ideal.span {p}, (Ideal.span_singleton_prime hpi.ne_zero).2 hpi.prime⟩ :
-          Spec (.of (Polynomial k))).asIdeal ≠ ⊥ :=
-        fun h ↦ hpi.ne_zero (Ideal.span_singleton_eq_bot.1 h)
-      obtain ⟨hgm, -, hgspan⟩ := affineLineGenerator_spec _ hne
-      have hspan : Ideal.span {p} =
-          Ideal.span {affineLineGenerator
-                        (⟨Ideal.span {p}, (Ideal.span_singleton_prime hpi.ne_zero).2 hpi.prime⟩ :
-                          Spec (.of (Polynomial k)))} := hgspan
-      refine Polynomial.eq_of_monic_of_associated hgm hpm (associated_of_dvd_dvd ?_ ?_)
-      · exact Ideal.span_singleton_le_span_singleton.1 hspan.le
-      · exact Ideal.span_singleton_le_span_singleton.1 hspan.ge
-
-/-! ### The points of the projective line -/
-
-/-- The base map of the first chart of the projective line is injective. -/
-theorem projectiveLineXChart_base_injective :
-    Function.Injective (projectiveLineXChart k).base :=
-  (projectiveLineXChart k).isOpenEmbedding.injective
+    let y : Spec (.of (Polynomial k)) :=
+      ⟨Ideal.span {p}, (Ideal.span_singleton_prime hpi.ne_zero).2 hpi.prime⟩
+    have hy : y.asIdeal ≠ ⊥ := fun h ↦ hpi.ne_zero (Ideal.span_singleton_eq_bot.1 h)
+    obtain ⟨hgm, -, hgspan⟩ := affineLineGenerator_spec y hy
+    exact ⟨y, hy, Polynomial.eq_of_monic_of_associated hgm hpm
+      (Ideal.span_singleton_eq_span_singleton.1 hgspan.symm)⟩
 
 /-! ### The projective line is infinite -/
 
@@ -164,7 +161,7 @@ theorem exists_monic_irreducible_notMem (k : Type u) [Field k] (s : Finset (Poly
   have hXPdeg : 0 < (Polynomial.X * P : Polynomial k).degree := by
     rw [← Polynomial.natDegree_pos_iff_degree_pos,
       Polynomial.natDegree_mul Polynomial.X_ne_zero hPm.ne_zero, Polynomial.natDegree_X]
-    omega
+    lia
   have hdeg : 0 < (Polynomial.X * P + 1 : Polynomial k).degree := by
     rw [Polynomial.degree_add_eq_left_of_degree_lt (by rw [Polynomial.degree_one]; exact hXPdeg)]
     exact hXPdeg
@@ -195,8 +192,6 @@ theorem infinite_affineLine (k : Type u) [Field k] : Infinite (Spec (.of (Polyno
 @[stacks 01JE "projective_line_infinite"]
 instance infinite_projectiveLine (k : Type u) [Field k] : Infinite (projectiveLine k) :=
   @Infinite.of_injective _ _ (infinite_affineLine k) _
-    (projectiveLineXChart_base_injective (k := k))
+    (projectiveLineXChart k).isOpenEmbedding.injective
 
 end AlgebraicGeometry
-
-end

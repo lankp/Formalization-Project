@@ -80,13 +80,13 @@ theorem fittingIdeal_ideal_eq_minorIdeal [F.IsFiniteType] (σ : N ⟶ E) (v : E 
     (b : Module.Basis (Fin n) Γ(X, U.1) Γ(E, U.1)) (g : J → Γ(N, U.1))
     (hg : Submodule.span Γ(X, U.1) (Set.range g) = ⊤) (A : Matrix (Fin n) J Γ(X, U.1))
     (hA : ∀ j, σ.app U.1 (g j) = ∑ i, A i j • b i) (k : ℕ) :
-    (fittingIdeal F k).ideal U = minorIdeal A (n - k) := by
+    (fittingIdeal F k).ideal U = Matrix.minorIdeal A (n - k) := by
   have := moduleFinite_sections_on_affine F U.1 U.2
   rw [fittingIdeal_ideal]
   let f := (Scheme.Modules.sectionsLinearMap v U.1).comp b.equivFun.symm.toLinearMap
   have hf : Function.Surjective f :=
     (surjective_app_of_epi_of_isAffineOpen v U.2).comp b.equivFun.symm.surjective
-  refine fittingIdeal_eq_minorIdeal_of_presentation A k
+  refine Module.fittingIdeal_eq_minorIdeal_of_presentation A k
     ((Submodule.quotEquivOfEq _ _ ?_).trans (f.quotKerEquivOfSurjective hf))
   have hc (j : J) : b.equivFun.symm (fun i ↦ A i j) =
       Scheme.Modules.sectionsLinearMap σ U.1 (g j) :=

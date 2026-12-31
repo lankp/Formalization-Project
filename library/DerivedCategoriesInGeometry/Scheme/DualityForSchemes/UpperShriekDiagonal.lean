@@ -2,40 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/UpperShriekDiagonal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingBaseChange.FibreDualizing
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpace.StructureSheafPullback
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingComplex
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.CompactificationMap
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekFlatBaseChange
 
 /-!
-# The upper shriek of the diagonal applied to `L pr₁^* f^!𝒪_Y`
+# The upper shriek functor of the diagonal
 
-Let `S` be Noetherian, `f : X ⟶ Y` a flat morphism of `AlgebraicGeometry.FTS S` and `W ⊆ X ×_Y X`
-an open through which the diagonal factors as a closed immersion `Δ : X ⟶ W`. With `p = pr₁|_W`
-and `K = f^!𝒪_Y` computed at any compactification, there is an isomorphism
-
-`Δ^!(Lp^*K) ≅ 𝒪_X`
-
-in `D_QCoh(𝒪_X)`, which is the computation of the proof of [Stacks, Tag 0E9W]:
-`𝒪_X = Δ^! q^! 𝒪_X = Δ^! (Lp^* f^!𝒪_Y)` for `q = pr₂|_W`, using the flat base change
-`Lpr₁^* ∘ f^! ≅ pr₂^! ∘ Lf^*` of [Stacks, Tag 0E9U], the restriction of `pr₂^!` to `W`, and
-`Δ^! ∘ q^! ≅ (Δ ≫ q)^! = 𝟙^!` ([Stacks, Tag 0ATX]).
+Let `S` be a Noetherian scheme, `f : X ⟶ Y` a flat morphism of `FTS S` and `W ⊆ X ×_Y X` an open
+through which the diagonal factors as a closed immersion `Δ : X ⟶ W`.  Let `p` and `q` be the two
+projections `W ⟶ X`.  Then `Δ^! (Lp^* f^! 𝒪_Y) ≅ 𝒪_X`.  This is a step in the proof of [Stacks, Tag
+0E9W].
 
 ## Main definitions
 
-* `DCAG.Duality.DiagonalUpperShriek.openFTS`: `W` as an object of `FTS S`.
-* `DCAG.Duality.diagonalUpperShriekIso`: the isomorphism `Δ^!(Lp^* f^!𝒪_Y) ≅ 𝒪_X`, with `Δ^!` the
-  right adjoint of `RΔ_*` on `D_QCoh`.
+* `DCAG.Duality.pullbackProjUpperShriekIso`: `Lp^* f^! 𝒪_Y ≅ q^! 𝒪_X`.
+* `DCAG.Duality.diagonalUpperShriekIso`: `Δ^! (Lp^* f^! 𝒪_Y) ≅ 𝒪_X`.
+
+## References
+
+* [Stacks Project, Tag 0E9U](https://stacks.math.columbia.edu/tag/0E9U)
+* [Stacks Project, Tag 0E9W](https://stacks.math.columbia.edu/tag/0E9W)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- The locally small derived categories, which are not global instances.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -50,7 +44,7 @@ namespace DiagonalUpperShriek
 
 variable {S : Scheme.{u}} [IsNoetherian S] {X Y : FTS S} (f : X ⟶ Y)
 
-/-- `X ×_Y X` as an object of `FTS S`, over `S` through the first projection. -/
+/-- `X ×_Y X` as an object of `FTS S`. -/
 abbrev productFTS : FTS S := FTS.mk (pullback.fst f.left f.left ≫ X.hom)
 
 /-- The first projection `X ×_Y X ⟶ X` in `FTS S`. -/
@@ -66,7 +60,7 @@ theorem snd_comp_hom : pullback.snd f.left f.left ≫ X.hom = pullback.fst f.lef
 abbrev sndHom : productFTS f ⟶ X :=
   MorphismProperty.Over.homMk (pullback.snd f.left f.left) (snd_comp_hom f)
 
-/-- The cartesian square `X ×_Y X` over `X ⟶ Y ⟵ X`. -/
+/-- The square of `X ×_Y X` over `X ⟶ Y ⟵ X` is cartesian. -/
 theorem isPullback_fst_snd :
     IsPullback (fstHom f).left (sndHom f).left f.left f.left :=
   IsPullback.of_hasPullback f.left f.left
@@ -108,16 +102,16 @@ instance compactSpace_W : CompactSpace D.W := inferInstanceAs (CompactSpace (ope
 instance quasiSeparatedSpace_W : QuasiSeparatedSpace D.W :=
   inferInstanceAs (QuasiSeparatedSpace (openFTS f D).left)
 
-/-- `q = pr₂|_W : W ⟶ X` in `FTS S`. -/
+/-- The second projection `W ⟶ X` in `FTS S`. -/
 abbrev sndRestrict : openFTS f D ⟶ X := ιHom f D ≫ sndHom f
 
-/-- `Δ` followed by `pr₂|_W` is the identity of `X`. -/
+/-- The diagonal `X ⟶ W` followed by the second projection is the identity. -/
 theorem diagHom_comp_sndRestrict : diagHom f D ≫ sndRestrict f D = 𝟙 X := by
   ext1
   change D.diag ≫ D.ι ≫ pullback.snd f.left f.left = 𝟙 X.left
   rw [← Category.assoc, D.fac, pullback.diagonal_snd]
 
-/-- The composite `Δ ≫ pr₂|_W : X ⟶ X` is proper. -/
+/-- The composite of the diagonal `X ⟶ W` and the second projection is proper. -/
 instance isProper_diagHom_comp_sndRestrict : IsProper (diagHom f D ≫ sndRestrict f D).left := by
   rw [diagHom_comp_sndRestrict]
   exact inferInstanceAs (IsProper (𝟙 X.left))
@@ -125,7 +119,7 @@ instance isProper_diagHom_comp_sndRestrict : IsProper (diagHom f D ≫ sndRestri
 /-- The identity of `X` is proper. -/
 instance isProper_id_left : IsProper (𝟙 X : X ⟶ X).left := inferInstanceAs (IsProper (𝟙 X.left))
 
-/-- `𝒪_X` as an object of `D⁺_QCoh(𝒪_X)`. -/
+/-- The structure sheaf as an object of `D⁺_QCoh`. -/
 abbrev structureSheafPlus (Z : Scheme.{u}) : quasiCoherentDerivedCategoryPlusOfModel Z :=
   ⟨DerivedPushforward.derivedStructureSheaf Z,
     DCAG.Duality.KoszulRegular.isBoundedBelow_singleFunctor_obj _⟩
@@ -137,8 +131,8 @@ open DiagonalUpperShriek
 variable {S : Scheme.{u}} [IsNoetherian S] {X Y : FTS S} (f : X ⟶ Y)
   (j : CompactificationOf (Over.mk f.left)) (D : f.left.DiagonalOpen) [Flat f.left]
 
-/-- `Lpr₁^*(f^!𝒪_Y) ≅ pr₂^!𝒪_X` on `X ×_Y X`, for the base change compactification of `pr₂`:
-the flat base change isomorphism of [Stacks, Tag 0E9U] at `𝒪_Y`, followed by `Lf^*𝒪_Y ≅ 𝒪_X`. -/
+/-- For `f` flat, the derived pullback of `f^! 𝒪_Y` along the first projection `X ×_Y X ⟶ X` is the
+upper shriek of `𝒪_X` along the second.  See [Stacks, Tag 0E9U]. -/
 def pullbackFstUpperShriekIso :
     (quasiCoherentDerivedPullback' (pullback.fst f.left f.left)).obj
         ((schemeShriek f j).obj (DerivedPushforward.derivedStructureSheaf Y.left)) ≅
@@ -151,11 +145,11 @@ def pullbackFstUpperShriekIso :
     (schemeShriek (sndHom f) (baseChangeCompactification (isPullback_fst_snd f) j)).mapIso
       (ObjectProperty.isoMk _ (derivedPullbackStructureSheafIso f.left))
 
-/-- The compactification of `pr₂|_W` restricted from the base change compactification of `pr₂`. -/
+/-- The compactification of the second projection `W ⟶ X` that comes from that of `X ×_Y X ⟶ X`. -/
 abbrev sndRestrictCompactification : CompactificationOf (Over.mk (sndRestrict f D).left) :=
   (baseChangeCompactification (isPullback_fst_snd f) j).precompOpen (ιHom f D).left
 
-/-- `Lp^*(f^!𝒪_Y) ≅ q^!𝒪_X` on `W`, `p = pr₁|_W`, `q = pr₂|_W`. -/
+/-- For `f` flat, `Lp^* f^! 𝒪_Y ≅ q^! 𝒪_X` on `W`, for the two projections `p` and `q` to `X`. -/
 def pullbackProjUpperShriekIso :
     (quasiCoherentDerivedPullback' D.proj).obj
         ((schemeShriek f j).obj (DerivedPushforward.derivedStructureSheaf Y.left)) ≅
@@ -166,7 +160,7 @@ def pullbackProjUpperShriekIso :
     ((upperShriekPrecompOpenIso (ιHom f D) (sndHom f)
       (baseChangeCompactification (isPullback_fst_snd f) j)).app _).symm
 
-/-- `Δ^!(q^!𝒪_X) ≅ 𝒪_X`, through `Δ^! ∘ q^! ≅ (Δ ≫ q)^! = 𝟙^! ≅ 𝟭` on `D⁺_QCoh`. -/
+/-- `Δ^! (q^! 𝒪_X) ≅ 𝒪_X`, for the diagonal `Δ : X ⟶ W` and the second projection `q`. -/
 def diagUpperShriekSndRestrictIso :
     (schemeShriek (diagHom f D) (properCompactification (diagHom f D))).obj
         ((schemeShriek (sndRestrict f D) (sndRestrictCompactification f j D)).obj
@@ -182,10 +176,10 @@ def diagUpperShriekSndRestrictIso :
     (upperShriekProperIso (𝟙 X)).app _ ≪≫
     (twistedInverseImageIdIso X.left _).app _
 
-/-- **The computation of the proof of [Stacks, Tag 0E9W].** For `f : X ⟶ Y` a flat morphism of
-`FTS S`, `S` Noetherian, any compactification `j` of `f` and any open `W ⊆ X ×_Y X` through which
-the diagonal factors as a closed immersion `Δ : X ⟶ W`, with `p = pr₁|_W`:
-`Δ^!(Lp^* f^!𝒪_Y) ≅ 𝒪_X` in `D_QCoh(𝒪_X)`, `Δ^!` the right adjoint of `RΔ_*`. -/
+/-- Let `S` be Noetherian, `f : X ⟶ Y` a flat morphism of `FTS S` and `W ⊆ X ×_Y X` an open through
+which the diagonal factors as a closed immersion `Δ : X ⟶ W`, with first projection `p`.  Then `Δ^!
+(Lp^* f^! 𝒪_Y) ≅ 𝒪_X`, for every compactification of `f` and the right adjoint `Δ^!` of `RΔ_*`.
+This is a step in the proof of [Stacks, Tag 0E9W]. -/
 def diagonalUpperShriekIso :
     (twistedInverseImage D.diag (isQuasicoherent_homology_derivedPushforward_of_qcqs D.diag)).obj
         ((quasiCoherentDerivedPullback' D.proj).obj

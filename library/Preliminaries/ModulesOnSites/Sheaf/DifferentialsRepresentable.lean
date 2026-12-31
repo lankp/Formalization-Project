@@ -2,59 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DifferentialsRepresentable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Differentials.Presheaf
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Representability of derivations of sheaves of rings
+# The sheaf of differentials of a morphism of sheaves of rings
 
-Let `φ : O₁ ⟶ O₂` be a morphism of sheaves of commutative rings on a small site. Derivations
-of `O₂` over `O₁` with values in a sheaf of `O₂`-modules form a covariant functor, and this
-file shows that functor is corepresented by a sheaf of modules, the sheaf of relative
-differentials, constructed as the sheafification of the sectionwise Kähler differentials.
+Let `φ : O₁ ⟶ O₂` be a morphism of sheaves of commutative rings on a small site.
 
 ## Main definitions
 
-* `moduleOfDifferentials` is the representing sheaf of modules: the sheafification of the
-  presheaf of sectionwise Kähler differentials.
-* `universalDerivation` is its universal relative derivation.
-* `presheafDifferentialsEquiv` packages Mathlib's universal property of the presheaf of
-  sectionwise Kähler differentials as a bijection.
+* `DCAG.Sheaves.Differentials.SheafDerivation`: derivations of `O₂` over `O₁` with values in a sheaf
+  of modules.
+* `DCAG.Sheaves.Differentials.moduleOfDifferentials`: the sheaf of relative differentials, the
+  sheafification of the Kähler differentials on sections.
+* `DCAG.Sheaves.Differentials.universalDerivation`: its derivation.
 
 ## Main results
 
-* `universalDerivation_isUniversal` is Tag 04BL in unique-factorization form: every
-  relative derivation with values in a sheaf of modules factors through the universal
-  derivation by a unique morphism. This is exactly a corepresentation of the functor
-  sending a sheaf of modules to the type of its relative derivations.
-
-## Implementation notes
-
-Representability is stated by its universal element, as a unique factorization through the
-universal derivation. Since the factorization is by a morphism of sheaves of modules and is
-unique, this is precisely a corepresentation of the derivations functor, in the covariant
-convention the source uses for its representability claim.
-
-The representing object is the sheafification of Mathlib's
-`PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'`, the presheaf whose
-sections on `U` are the Kähler differentials of `O₂(U)` over `O₁(U)`. Its universal property
-is Mathlib's `isUniversal'` transported along the sheafification adjunction, so this realizes
-the explicit construction of the source rather than an abstract existence argument.
-
-The site is a small category and the coefficient modules live in the same universe as the
-rings. This is forced by the construction rather than chosen: sectionwise Kähler
-differentials of a `CommRingCat.{u}`-valued sheaf of rings are `u`-sized, so sheafifying
-them yields a `SheafOfModules.{u}`. Corepresenting derivations valued in strictly larger
-sheaves of modules would need a universe lift of a sheaf of modules, which Mathlib does not
-provide.
+* `DCAG.Sheaves.Differentials.universalDerivation_isUniversal`: every derivation factors uniquely
+  through the universal one.
 
 ## References
 
@@ -100,8 +72,7 @@ noncomputable def universalDerivation :
       (J := J) (𝟙 (underlyingRingSheaf O₂).obj)).unit.app
         (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom))
 
-/-- The universal property of Mathlib's presheaf of sectionwise Kähler differentials, as a
-bijection between morphisms out of it and relative derivations. -/
+/-- Morphisms out of the presheaf of differentials are derivations. -/
 noncomputable def presheafDifferentialsEquiv
     {S R : Cᵒᵖ ⥤ CommRingCat.{u}} (φ' : S ⟶ R)
     (M : PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat RingCat)) :

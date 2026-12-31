@@ -2,52 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/LocallyFiniteFreeSummand/FlatFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.CategoryTheory.Abelian.Pseudoelements
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Sites.EpiMono
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Preliminaries.ModulesOnSites.Differentials
 public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Preliminaries.ModulesOnSites.Sheaf.FlatFiniteFreeSummand
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
 public import Preliminaries.SheavesOfModules.Defs
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 import Preliminaries.Tags.StacksAttribute
 
 /-!
 # A flat module of finite presentation on a ringed space is locally a finite free summand
 
-Let `(X, O_X)` be a ringed space and let `F` be a sheaf of `O_X`-modules which is flat and of
-finite presentation. Then every point of `X` has an open neighbourhood on which `F` becomes a
-direct summand of a finite free `O_X`-module. This is Stacks 08BL.
-
 ## Main results
 
-* `DCAG.SheafOfModules.isLocallyFiniteFreeSummand_of_isFlat_of_isFinitePresentation`:
-  **Stacks 08BL.**
-
-## Implementation notes
-
-A ringed space is the ringed site of its opens, so the statement is the ringed-site statement
-Stacks 08FD, `DCAG.SheafOfModules.exists_coveringSieve_retract_free`, read on that site; no
-part of the argument is redone here. Two translations are needed.
-
-*From a covering sieve to a neighbourhood.* Stacks 08FD produces, for each object of the site, a
-covering sieve on each member of which `F` is a retract of a free module on a finite index type.
-Applied to the object `⊤` and read through `TopologicalSpace.Opens.mem_grothendieckTopology`,
-that sieve is exactly a neighbourhood of each point of `X` with the required retraction, which
-is the form `DCAG.SheafOfModules.IsLocallyFiniteFreeSummand` asks for.
-
-*From a finite index type to `Fin n`.* The predicate of Stacks 0FNV is stated against
-`SheafOfModules.free (ULift (Fin n))`, so that the rank is a natural number as in the source's
-`O_U^{⊕n}`, while Stacks 08FD produces an arbitrary finite index type. A finite `I` is in
-bijection with `ULift (Fin (Nat.card I))` and `SheafOfModules.freeFunctor` carries that bijection
-to an isomorphism of free modules, along which the retract transports. This is the same
-reindexing as `DCAG.SheafOfModules.isDirectSummandOfFiniteFree_of_retract_free`, which cannot
-be reused because it lands in the *global* predicate on a slice rather than in a retract.
-
-The universes of the ringed space, its structure sheaf and its modules all coincide. That is
-forced, not chosen: the predicate `DCAG.SheafOfModules.IsLocallyFiniteFreeSummand` is stated at
-`RingedSpace.{u, u}` with modules in `u`, and the sections of the modules in Stacks 08FD live in
-`max v w` for a site `(C, J)` with `C : Type u` and `Category.{v} C` — and for `C = Opens X` both
-site universes are the universe of the space.
+* `DCAG.SheafOfModules.isLocallyFiniteFreeSummand_of_isFlat_of_isFinitePresentation`: Stacks 08BL.
 
 ## References
 
@@ -67,12 +79,8 @@ universe u
 
 variable {X : AlgebraicGeometry.RingedSpace.{u, u}}
 
-/-- **Stacks 08BL at the spelling Stacks 08FD is stated with.** The structure sheaf of rings of
-a ringed space has two definitionally equal spellings, `DCAG.commRingSheafToRingSheaf` of its
-`CommRingCat`-valued structure sheaf and
-`structureSheafRing`; typeclass synthesis does not
-cross between them, so the argument is run once at the first and transported to the second by
-the explicit application below. -/
+/-- A flat sheaf of modules of finite presentation is locally a direct summand of a finite free one.
+-/
 private theorem isLocallyFiniteFreeSummand_of_isFlat_ringSheafSpelling
     (F : _root_.SheafOfModules.{u} (commRingSheafToRingSheaf.{u, u, u} X.sheaf))
     [hfp : F.IsFinitePresentation] (hF : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u}
@@ -95,12 +103,7 @@ private theorem isLocallyFiniteFreeSummand_of_isFlat_ringSheafSpelling
     ⟨i ≫ φ.hom, φ.inv ≫ r, by simp [hir]⟩
   exact ⟨V, hxV, n, ⟨ρ⟩⟩
 
-/-- **Stacks 08BL.** A flat sheaf of `O_X`-modules of finite presentation on a ringed space is,
-locally on `X`, a direct summand of a finite free `O_X`-module.
-
-This is Stacks 08FD on the site of opens of `X`: the covering sieve it produces on `⊤` is, by
-`TopologicalSpace.Opens.mem_grothendieckTopology`, a neighbourhood of each point of `X` carrying
-the retraction, and the finite index type of the free module there is reindexed by `Fin n`. -/
+/-- Stacks 08BL. -/
 @[stacks 08BL]
 theorem isLocallyFiniteFreeSummand_of_isFlat_of_isFinitePresentation
     (F : _root_.SheafOfModules.{u} (structureSheafRing X))

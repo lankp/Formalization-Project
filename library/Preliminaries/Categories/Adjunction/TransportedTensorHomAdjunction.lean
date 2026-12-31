@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/TransportedTensorHomAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,36 +11,13 @@ public import Mathlib.CategoryTheory.Equivalence
 public import Preliminaries.Categories.Functor.FlipObjOfUncurryIso
 
 /-!
-# A tensor–internal-hom adjunction transported along an equivalence
+# A tensor–hom adjunction transported along an equivalence
 
-Let `𝔢 : D ≌ M` be an equivalence of categories, `T_M` a bifunctor on `M` with, for every `Q`, an
-adjunction `T_M(-, Q) ⊣ H_M(Q, -)`, and `T_D` a bifunctor on `D` identified with `T_M` through
-`𝔢` by an isomorphism `τ : T_D ⋙ 𝔢 ≅ (𝔢 × 𝔢) ⋙ T_M` of uncurried bifunctors. Then
-
-`H_D(P, C) = 𝔢⁻¹ H_M(𝔢 P, 𝔢 C)`
-
-carries the adjunctions `T_D(-, P) ⊣ H_D(P, -)` obtained by composing the adjunction of `M` with
-the two adjunctions of the equivalence and transporting along `τ`. This is how the derived
-internal Hom of an algebraic space is made out of the one of its equi-universe model
-(`AlgebraicGeometry.Space.smallEtaleDerivedTensorSheafHomAdjunction`, Stacks 08J8).
-
-This file proves that the transported bijections are **dinatural in the internal-hom variable**
-as soon as those of `M` are: postcomposing `ψ : A ⟶ H_D(P, C)` with `H_D(φ, C)` for
-`φ : P' ⟶ P` corresponds to precomposing the transpose of `ψ` with `T_D(A, φ)`. This is the
-clause of Stacks 08J8 that makes the comparison map of Stacks 08I3 natural in the perfect variable.
-
-## Main definitions
-
-* `CategoryTheory.TransportedTensorHom.sheafHom`: `H_D`.
-* `CategoryTheory.TransportedTensorHom.rightIso`: `T_D(-, P) ≅ 𝔢⁻¹ T_M(𝔢 -, 𝔢 P)`.
-* `CategoryTheory.TransportedTensorHom.adjunction`: the transported adjunction.
-
-## Main results
-
-* `CategoryTheory.TransportedTensorHom.adjunction_homEquiv_symm`: the transpose of `ψ` under the
-  transported adjunction, in terms of the transpose under the adjunction of `M`.
-* `CategoryTheory.TransportedTensorHom.adjunction_homEquiv_symm_dinatural`: dinaturality.
--/
+Let `𝔢 : D ≌ M` be an equivalence, `T_M` a bifunctor on `M` with adjunctions
+`T_M(-, Q) ⊣ H_M(Q, -)`, and `T_D` a bifunctor on `D` with `τ : T_D ⋙ 𝔢 ≅ (𝔢 × 𝔢) ⋙ T_M`. Then
+`T_D(-, P)` is left adjoint to `H_D(P, -)` for `H_D(P, C) = 𝔢⁻¹ H_M(𝔢 P, 𝔢 C)`, and these
+adjunctions are dinatural in `P` if those of `M` are. The derived internal hom of an algebraic space
+is an example ([Stacks, Tags 08J8, 08I3]). -/
 
 @[expose] public noncomputable section
 
@@ -98,8 +75,7 @@ theorem rightIso_hom_app_naturality (A : D) {P P' : D} (φ : P' ⟶ P) :
   congr 1
   simp only [Functor.comp_obj, ← Functor.map_comp, hτ]
 
-/-- **The transpose under the transported adjunction**, in terms of the transpose under the
-adjunction of `M`. -/
+/-- The transpose under the transported adjunction, in terms of that under the adjunction of `M`. -/
 theorem adjunction_homEquiv_symm (P A C : D) (ψ : A ⟶ ((sheafHom 𝔢 HM).obj (op P)).obj C) :
     ((adjunction 𝔢 TD TM HM τ aM P).homEquiv A C).symm ψ =
       (rightIso 𝔢 TD TM τ P).hom.app A ≫
@@ -116,9 +92,9 @@ theorem adjunction_homEquiv_symm (P A C : D) (ψ : A ⟶ ((sheafHom 𝔢 HM).obj
     Category.assoc]
   rfl
 
-/-- **The transported bijections are dinatural in the internal-hom variable**, as soon as those of
-`M` are. For `φ : P' ⟶ P` and `ψ : A ⟶ H_D(P, C)`, the transpose of `ψ ≫ H_D(φ, C)` is
-`T_D(A, φ)` followed by the transpose of `ψ`. -/
+/-- If the adjunctions of `M` are dinatural in the internal-hom variable, so are the transported
+ones: for `φ : P' ⟶ P` and `ψ : A ⟶ H_D(P, C)`, the transpose of `ψ ≫ H_D(φ, C)` is `T_D(A, φ)`
+followed by the transpose of `ψ`. -/
 theorem adjunction_homEquiv_symm_dinatural
     (hM : ∀ (A C : M) {Q Q' : M} (v : Q' ⟶ Q) (ψ : A ⟶ (HM.obj (op Q)).obj C),
       ((aM Q').homEquiv A C).symm (ψ ≫ (HM.map v.op).app C) =

@@ -2,99 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RegularImmersionComposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
+public import SchemeTheory.Schemes.Immersion.ClosedSubspaceScheme
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.Divisors.KoszulRegularIdealSheaf.Algebra
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Descent.FpqcLocalAtTarget
+public import SchemeTheory.Descent.EtaleLocal.FinitePresentationLocalAtSource
+public import SchemeTheory.CohomologyOfSchemes.SheafOfModulesEnoughInjectives
+public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOfModules.SupportedSectionsSheaf
+public import Preliminaries.SheavesOfModules.Support
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularAppend
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Divisors.AlgebraicGeometry.MoreMorphisms.RegularImmersion.Composition
+public import SchemeTheory.Divisors.ClosedComposition
 public import SchemeTheory.Divisors.Descent.LocalOnTarget.RegularImmersion
 public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.FlatBaseChange
-public import SchemeTheory.Divisors.ClosedComposition
-public import SchemeTheory.Divisors.AlgebraicGeometry.MoreMorphisms.RegularImmersion.Composition
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
-public import Mathlib.AlgebraicGeometry.Sites.Etale
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Descent.EtaleLocal.FinitePresentationLocalAtSource
-public import SchemeTheory.Divisors.Immersion
-public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
-public import Mathlib.RingTheory.Ideal.Cotangent
-public import SchemeTheory.Schemes.FactorizationCriterion
-public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
-public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
-public import SchemeTheory.CohomologyOfSchemes.CoherentKernel.Basic
-public import SchemeTheory.Divisors.Regular
-public import SchemeTheory.Schemes.Immersion.ClosedSubspaceScheme
-public import Preliminaries.SheavesOfModules.SupportedSectionsSheaf
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
-public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularAppend
-public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularQuotient
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
-public import Preliminaries.MoreOnAlgebra.Concatenation.GeneratorIndependence
-public import Preliminaries.MoreOnAlgebra.Regular
 
 /-!
-# Composition of Koszul-regular, `H₁`-regular and quasi-regular immersions
-
-The composite of two Koszul-regular immersions is Koszul-regular, the composite of two
-`H₁`-regular immersions is `H₁`-regular, and the composite of an `H₁`-regular immersion followed
-by a quasi-regular immersion is quasi-regular.  The three statements are proved first for
-immersions of schemes, which is Stacks tag 067Q, and then for representable morphisms of
-algebraic spaces over a scheme, which is Stacks tag 09S0.
+# Composition of Koszul-regular immersions
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.isKoszulRegularImmersion_comp`,
-  `DCAG.AlgebraicGeometry.isH1RegularImmersion_comp` and
-  `DCAG.AlgebraicGeometry.isQuasiRegularImmersion_comp_of_isH1RegularImmersion`: **Stacks tag
-  067Q**, parts (2), (3) and (4), for immersions of schemes.
-* `AlgebraicGeometry.Space.isKoszulRegularImmersion_comp`,
-  `AlgebraicGeometry.Space.isH1RegularImmersion_comp` and
-  `AlgebraicGeometry.Space.isQuasiRegularImmersion_comp_of_isH1RegularImmersion`: **Stacks tag
-  09S0**, the same three statements for algebraic spaces.
-
-## Implementation notes
-
-The scheme-level argument is the affine-local one of the source, carried out in the
-`AlgebraicGeometry.KerGeneratedBy` formulation of Stacks tag 063G: around a point of the image of
-a closed immersion `j` an affine open `U` carries a family generating `RingHom.ker (j.app U)` with
-the regularity property in question.  For a composite `i ≫ j` of closed immersions, shrink `U`
-until `j ⁻¹ᵁ U` lies inside a witnessing affine open for `i`
-(`DCAG.AlgebraicGeometry.exists_affineOpen_preimage_le_and_le`), restrict both families there
-— restriction between affine opens is flat, so both regularity properties survive — and append to
-the family for `j` a family of lifts along the surjection `j.app U` of the family for `i`.  The
-kernel of `(i ≫ j).app U` is the contraction along `j.app U` of the kernel of `i.app (j ⁻¹ᵁ U)`,
-which is exactly the ideal generated by the appended family, and the appended family is regular
-by the concatenation theorems of Stacks tags 0669, 0668 and 0667.  That last step is the only
-place the three cases differ, so it is abstracted into the hypotheses of `kerGeneratedBy_comp`,
-which is stated for a pair of properties: the one asked of the outer immersion and carried by the
-conclusion, and the one asked of the inner immersion.
-
-The passage from closed immersions to immersions is the coborder bookkeeping already performed
-for the regular case: `DCAG.AlgebraicGeometry.exists_open_isPullback_liftCoborder` produces an
-open `W` of the target through which `i ≫ j` factors as a closed immersion, as the base change of
-`j.liftCoborder` along an open immersion, and an open immersion is flat, so flat base change of
-Stacks tag 067P restricts the regularity of `j` to `W`.
-
-At the level of algebraic spaces both predicates are conditions on the base change of the
-morphism to every étale scheme chart of the target, so the proof is: the base change of `i ≫ j`
-to a chart `q` of `X` is, up to the comparison isomorphism of two cartesian squares, the
-composite of the base change of `i` to the chart `hj.fst q` of `Y` and the base change of `j` to
-`q`; the chart `hj.fst q` is étale because étaleness of a chart is stable under base change.  The
-comparison isomorphism is absorbed by flat base change again, along the identity: precomposing an
-immersion with an isomorphism is a base change of it along `𝟙`.
-
-None of the three statements for algebraic spaces needs its source, intermediate object or
-target to be an algebraic space, nor the two morphisms to be immersions in the sense of Stacks
-tag 02YU: representability is part of each regularity predicate and the base changes to étale
-charts are immersions of schemes by definition.  As with the predicates themselves in
-`StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RegularImmersion`, algebraicity is
-left to the caller.
+* `DCAG.AlgebraicGeometry.isKoszulRegularImmersion_comp`: the composite of two Koszul-regular
+  immersions is Koszul-regular.
 
 ## References
 
@@ -127,9 +82,8 @@ private theorem span_range_append {A : Type*} [CommRing A] {n m : ℕ} (f : Fin 
   rw [← Ideal.span_union, ← Set.Sum.elim_range, ← Fin.append_comp_sumElim]
   exact congrArg Ideal.span (finSumFinEquiv.surjective.range_comp _).symm
 
-/-- **The kernel of a composite of ring maps, generated by an appended family.**  Let `q` be
-surjective with kernel generated by `f`, let the kernel of `r` be generated by `g`, and let `g'`
-be a family of lifts of `g` along `q`.  Then the kernel of `r ∘ q` is generated by the
+/-- Let `q` be surjective with kernel generated by `f`, let the kernel of `r` be generated by `g`,
+and let `g'` be a family of lifts of `g` along `q`. Then the kernel of `r ∘ q` is generated by the
 concatenation of `f` and `g'`. -/
 private theorem ker_comp_eq_span_range_append {A B C : Type*} [CommRing A] [CommRing B]
     [CommRing C] (q : A →+* B) (hq : Function.Surjective q) (r : B →+* C) {n m : ℕ}
@@ -143,19 +97,17 @@ private theorem ker_comp_eq_span_range_append {A B C : Type*} [CommRing A] [Comm
     Ideal.comap_map_of_surjective q hq, ← RingHom.ker_eq_comap_bot, hkerq]
   exact sup_comm _ _
 
-/-- **A regularity property of the lifts, read in the quotient.**  Let `Q` be a property of finite
-families of ring elements which survives a flat ring map.  If `q` is surjective with kernel
-generated by `f` and the images of `g'` under `q` have `Q`, then so do the images of `g'` in the
-quotient by the ideal generated by `f`: that quotient is isomorphic to the target of `q`, and an
-isomorphism is in particular flat. -/
+/-- Let `Q` be a property of finite families of ring elements that is stable under flat ring maps.
+If `q` is surjective with kernel generated by `f` and the image of `g'` under `q` has `Q`, then so
+does the image of `g'` in the quotient by the ideal generated by `f`. -/
 private theorem seq_quotient_of_surjective
     {Q : ∀ {A : Type u} [CommRing A] {r : ℕ}, (Fin r → A) → Prop}
     (hQflat : ∀ {A B : Type u} [CommRing A] [CommRing B] (φ : A →+* B), φ.Flat →
-      ∀ {r : ℕ} (f : Fin r → A), Q f → Q fun i => φ (f i))
+      ∀ {r : ℕ} (f : Fin r → A), Q f → Q fun i ↦ φ (f i))
     {A B : Type u} [CommRing A] [CommRing B]
     (q : A →+* B) (hq : Function.Surjective q) {n m : ℕ} (f : Fin n → A) (g' : Fin m → A)
-    (hkerq : RingHom.ker q = Ideal.span (Set.range f)) (hg : Q fun k => q (g' k)) :
-    Q fun k => Ideal.Quotient.mk (Ideal.span (Set.range f)) (g' k) := by
+    (hkerq : RingHom.ker q = Ideal.span (Set.range f)) (hg : Q fun k ↦ q (g' k)) :
+    Q fun k ↦ Ideal.Quotient.mk (Ideal.span (Set.range f)) (g' k) := by
   let e : B ≃+* A ⧸ Ideal.span (Set.range f) :=
     (RingHom.quotientKerEquivOfSurjective hq).symm.trans (Ideal.quotEquivOfEq hkerq)
   have he : ∀ k, e (q (g' k)) = Ideal.Quotient.mk (Ideal.span (Set.range f)) (g' k) := by
@@ -164,7 +116,7 @@ private theorem seq_quotient_of_surjective
       ((RingHom.quotientKerEquivOfSurjective hq).symm (q (g' k))) = _
     rw [RingHom.quotientKerEquivOfSurjective_symm_apply, Ideal.quotEquivOfEq_mk]
   have h := hQflat (e : B →+* A ⧸ Ideal.span (Set.range f))
-    (RingHom.Flat.of_bijective e.bijective) (fun k => q (g' k)) hg
+    (RingHom.Flat.of_bijective e.bijective) (fun k ↦ q (g' k)) hg
   simpa only [RingEquiv.coe_toRingHom, he] using h
 
 end Algebra
@@ -173,33 +125,34 @@ end Algebra
 
 section ClosedComposition
 
-/-- The restriction map between the rings of sections of two affine opens is flat. -/
+/-- Restriction of functions between affine opens is flat. -/
 private theorem flat_res {X : Scheme.{u}} {U V : X.Opens} (hU : IsAffineOpen U)
-    (hV : IsAffineOpen V) (hVU : V ≤ U) :
-    (X.presheaf.map (homOfLE hVU).op).hom.Flat := by
-  convert (𝟙 X : X ⟶ X).flat_appLE hU hV (by simpa using hVU) using 1
-  change (X.presheaf.map (homOfLE hVU).op).hom =
-    (CategoryStruct.id Γ(X, U) ≫ X.presheaf.map (homOfLE hVU).op).hom
-  rw [Category.id_comp]
+    (hV : IsAffineOpen V) (hVU : V ≤ U) : (X.presheaf.map (homOfLE hVU).op).hom.Flat := by
+  convert (𝟙 X : X ⟶ X).flat_appLE hU hV hVU using 1
+  exact congrArg CommRingCat.Hom.hom (Category.id_comp _).symm
 
-/-- **Appending generators along a composite of closed immersions.**  Let `P` and `Q` be
-properties of finite families of ring elements which survive a flat ring map, and suppose that a
-family with `P` generating the kernel of a surjection stays `P` when concatenated with any family
-whose image in the quotient has `Q`.  If the kernel of `i` is affine-locally generated by families
-with `Q` and the kernel of `j` is affine-locally generated by families with `P`, then the kernel
-of `i ≫ j` is affine-locally generated by families with `P`.
+/-- Generators of the kernel of a closed immersion on functions over an affine open restrict to
+generators of the kernel over a smaller affine open. -/
+private theorem ker_app_eq_span_range_res {Y X : Scheme.{u}} (j : Y ⟶ X) [IsClosedImmersion j]
+    {U V : X.Opens} (hU : IsAffineOpen U) (hV : IsAffineOpen V) (hVU : V ≤ U) {n : ℕ}
+    (f : Fin n → Γ(X, U)) (hf : RingHom.ker (j.app U).hom = Ideal.span (Set.range f)) :
+    RingHom.ker (j.app V).hom =
+      Ideal.span (Set.range fun k ↦ (X.presheaf.map (homOfLE hVU).op).hom (f k)) := by
+  rw [ker_app_eq_map_ker_app j hU hV hVU, hf, Ideal.map_span, ← Set.range_comp, Function.comp_def]
 
-This is the whole affine-local content of Stacks tag 067Q for its three cases, which differ only
-in the pair `(P, Q)`: Koszul-regular with Koszul-regular, `H₁`-regular with `H₁`-regular, and
-quasi-regular with `H₁`-regular. -/
+/-- Let `P` and `Q` be properties of finite families of ring elements that are stable under flat
+ring maps, such that a family with `P` that generates the kernel of a surjection keeps `P` when a
+family whose image has `Q` is appended. If the kernel of `i` is locally generated by families with
+`Q` and the kernel of `j` by families with `P`, then the kernel of `i ≫ j` is locally generated by
+families with `P`. -/
 private theorem kerGeneratedBy_comp
     {P Q : ∀ {A : Type u} [CommRing A] {r : ℕ}, (Fin r → A) → Prop}
     (hflat : ∀ {A B : Type u} [CommRing A] [CommRing B] (φ : A →+* B), φ.Flat →
-      ∀ {r : ℕ} (f : Fin r → A), P f → P fun i => φ (f i))
+      ∀ {r : ℕ} (f : Fin r → A), P f → P fun i ↦ φ (f i))
     (hQflat : ∀ {A B : Type u} [CommRing A] [CommRing B] (φ : A →+* B), φ.Flat →
-      ∀ {r : ℕ} (f : Fin r → A), Q f → Q fun i => φ (f i))
+      ∀ {r : ℕ} (f : Fin r → A), Q f → Q fun i ↦ φ (f i))
     (happend : ∀ {A : Type u} [CommRing A] {n m : ℕ} (f : Fin n → A) (g : Fin m → A), P f →
-      (Q fun k => Ideal.Quotient.mk (Ideal.span (Set.range f)) (g k)) → P (Fin.append f g))
+      (Q fun k ↦ Ideal.Quotient.mk (Ideal.span (Set.range f)) (g k)) → P (Fin.append f g))
     {Z Y X : Scheme.{u}} (i : Z ⟶ Y) (j : Y ⟶ X) [IsClosedImmersion i] [IsClosedImmersion j]
     (hi : KerGeneratedBy Q i) (hj : KerGeneratedBy P j) :
     KerGeneratedBy P (i ≫ j) := by
@@ -214,33 +167,26 @@ private theorem kerGeneratedBy_comp
     exists_affineOpen_preimage_le_and_le j V₀.1 U₀.1 hzV₀ hzU₀
   have hV : IsAffineOpen (j ⁻¹ᵁ U.1) := U.2.preimage j
   -- the two generating families, restricted to `U` and to `j ⁻¹ᵁ U`
-  have hkerf : RingHom.ker (j.app U.1).hom =
-      Ideal.span (Set.range fun k => (X.presheaf.map (homOfLE hUU₀).op).hom (f₀ k)) := by
-    rw [ker_app_eq_map_ker_app j U₀.2 U.2 hUU₀, hkerf₀, Ideal.map_span, ← Set.range_comp]
-    rfl
-  have hkerg : RingHom.ker (i.app (j ⁻¹ᵁ U.1)).hom =
-      Ideal.span (Set.range fun k => (Y.presheaf.map (homOfLE hUV).op).hom (g₀ k)) := by
-    rw [ker_app_eq_map_ker_app i V₀.2 hV hUV, hkerg₀, Ideal.map_span, ← Set.range_comp]
-    rfl
-  have hf : P fun k => (X.presheaf.map (homOfLE hUU₀).op).hom (f₀ k) :=
+  have hkerf := ker_app_eq_span_range_res j U₀.2 U.2 hUU₀ f₀ hkerf₀
+  have hkerg := ker_app_eq_span_range_res i V₀.2 hV hUV g₀ hkerg₀
+  have hf : P fun k ↦ (X.presheaf.map (homOfLE hUU₀).op).hom (f₀ k) :=
     hflat _ (flat_res U₀.2 U.2 hUU₀) f₀ hf₀
-  have hg : Q fun k => (Y.presheaf.map (homOfLE hUV).op).hom (g₀ k) :=
+  have hg : Q fun k ↦ (Y.presheaf.map (homOfLE hUV).op).hom (g₀ k) :=
     hQflat _ (flat_res V₀.2 hV hUV) g₀ hg₀
   -- lift the inner family along the surjection `j.app U`
   have hq : Function.Surjective (j.app U.1).hom := j.app_surjective U.1 U.2
-  choose g' hg' using fun k => hq ((Y.presheaf.map (homOfLE hUV).op).hom (g₀ k))
+  choose g' hg' using fun k ↦ hq ((Y.presheaf.map (homOfLE hUV).op).hom (g₀ k))
   have hcomp : ((i ≫ j).app U.1).hom = (i.app (j ⁻¹ᵁ U.1)).hom.comp (j.app U.1).hom :=
     (congrArg CommRingCat.Hom.hom (Scheme.Hom.comp_app i j U.1)).trans (CommRingCat.hom_comp _ _)
   refine ⟨U, hxj ▸ hzU, n + m,
-    Fin.append (fun k => (X.presheaf.map (homOfLE hUU₀).op).hom (f₀ k)) g', ?_, ?_⟩
+    Fin.append (fun k ↦ (X.presheaf.map (homOfLE hUU₀).op).hom (f₀ k)) g', ?_, ?_⟩
   · rw [hcomp]
     exact ker_comp_eq_span_range_append _ hq _ _ _ g' hg' hkerf hkerg
   · refine happend _ g' hf (seq_quotient_of_surjective hQflat _ hq _ g' hkerf ?_)
     simpa only [hg'] using hg
 
-/-- **Stacks tag 067Q, the Koszul-regular case for closed immersions.**  The composite of two
-closed immersions with Koszul-regular defining ideal sheaves has a Koszul-regular defining ideal
-sheaf. -/
+/-- The composite of two closed immersions with Koszul-regular defining ideal sheaves has a
+Koszul-regular defining ideal sheaf ([Stacks, Tag 067Q]). -/
 theorem isKoszulRegularIdealSheaf_comp_of_isClosedImmersion {Z Y X : Scheme.{u}} (i : Z ⟶ Y)
     (j : Y ⟶ X) [IsClosedImmersion i] [IsClosedImmersion j]
     (hi : IsKoszulRegularIdealSheaf Y.toRingedSpace (definingIdealOfHom i))
@@ -248,7 +194,7 @@ theorem isKoszulRegularIdealSheaf_comp_of_isClosedImmersion {Z Y X : Scheme.{u}}
     IsKoszulRegularIdealSheaf X.toRingedSpace (definingIdealOfHom (i ≫ j)) :=
   (isKoszulRegularIdealSheaf_iff_kerGeneratedBy (i ≫ j)).mpr
     (kerGeneratedBy_comp isKoszulRegular_of_ringHomFlat isKoszulRegular_of_ringHomFlat
-      (fun f g hf hg => Koszul.koszul_regular_append f g hf hg) i j
+      (fun f g hf hg ↦ Koszul.koszul_regular_append f g hf hg) i j
       ((isKoszulRegularIdealSheaf_iff_kerGeneratedBy i).mp hi)
       ((isKoszulRegularIdealSheaf_iff_kerGeneratedBy j).mp hj))
 
@@ -258,8 +204,7 @@ end ClosedComposition
 
 section Composition
 
-/-- **Stacks tag 067Q, the Koszul-regular case.**  The composite of two Koszul-regular immersions
-of schemes is a Koszul-regular immersion. -/
+/-- The composite of two Koszul-regular immersions of schemes is a Koszul-regular immersion. -/
 @[stacks 067Q "composition_koszul_regular", sga "6 VII 1.7", sga "6 VIII 1.1", sga "6 VIII 1.3"]
 theorem isKoszulRegularImmersion_comp {Z Y X : Scheme.{u}} (i : Z ⟶ Y) (j : Y ⟶ X)
     [IsImmersion i] [IsImmersion j] (hi : IsKoszulRegularImmersion i)

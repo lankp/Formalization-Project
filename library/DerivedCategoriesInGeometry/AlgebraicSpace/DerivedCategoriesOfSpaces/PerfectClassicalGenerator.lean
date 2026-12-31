@@ -2,70 +2,66 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/PerfectClassicalGenerator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import Preliminaries.SitesAndSheaves.Simplicial.AbelianLowerShriek.Exact
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectCompactQcqs
 public import Preliminaries.DerivedCategories.LocallySmallClassicalGenerator
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A perfect generator classically generates the perfect objects of an algebraic space
+# Classical generators of the perfect complexes on an algebraic space
 
-Let `X` be a quasi-compact and quasi-separated algebraic space over a scheme `S`, and let `G` be a
-perfect object of `D(𝒪_X)` which is a generator of `D_QCoh(𝒪_X)`. Then `G` is a *classical*
-generator of `D_perf(𝒪_X)`: the smallest strictly full saturated triangulated subcategory of
-`D_QCoh(𝒪_X)` containing `G` is exactly the subcategory of perfect objects. Such a `G` exists
-by [Stacks, Tag 09IY]. This is [Stacks, Tag 0GFC].
+Let `X` be a quasi-compact quasi-separated algebraic space. The compact objects of `D_QCoh(𝒪_X)` are
+the perfect ones, and a compact generator generates the compact objects by shifts, sums, extensions
+and direct summands. So a perfect generator of `D_QCoh(𝒪_X)` is a classical generator of the perfect
+complexes.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.triangEnvelope_eq_isPerfect_of_isWeakTriangulatedGenerator`:
-  **Stacks 0GFC**, the triangulated envelope of a perfect generator `G` of `D_QCoh(𝒪_X)` is the
-  property of being perfect.
-
-## Implementation notes
-
-*The reading.* A perfect object of `D(𝒪_X)` has quasi-coherent cohomology sheaves, so `D_perf(𝒪_X)`
-is a full subcategory of `D_QCoh(𝒪_X)` and `G` is an object of `D_QCoh(𝒪_X)`
-(`AlgebraicGeometry.Space.qcohDerived_of_isPerfect`). *Generator* is Definition
-[Stacks, Tag 09SJ] in the triangulated category `D_QCoh(𝒪_X)`,
-`ObjectProperty.IsWeakTriangulatedGenerator`: an object of `D_QCoh(𝒪_X)` receiving only zero maps
-from the shifts of `G` is zero. *Classical generator of `D_perf(𝒪_X)`* is the equality of the
-triangulated envelope `⟨G⟩` (`ObjectProperty.triangEnvelope`, the closure under shifts, finite
-sums, extensions and direct summands) with perfectness. As `D_perf(𝒪_X)` is closed in
-`D_QCoh(𝒪_X)` under all four operations, the envelope taken in `D_QCoh(𝒪_X)` and the one taken in
-`D_perf(𝒪_X)` agree.
-
-*The proof* is the source's: `D_QCoh(𝒪_X)` has direct sums ([Stacks, Tag 08F3],
-`AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse`), its compact
-objects are its perfect objects ([Stacks, Tag 09M8],
-`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`), and a compact generator classically
-generates the compact objects ([Stacks, Tag 09SR]). The last is applied in the form
-`CategoryTheory.ObjectProperty.triangEnvelope_singleton_eq_of_isCompactObject_iff_of_locallySmall`,
-because the morphisms of `D_QCoh(𝒪_X)` live one universe above its direct sums.
-
-*The model.* `D_QCoh(𝒪_X)` ([Stacks, Tag 071X],
-`AlgebraicGeometry.Space.QuasicoherentDerivedCategory`) and both of [Stacks, Tags 09M8 and 09IY]
-are stated at `CategoryTheory.HasDerivedCategory.standard`, so the perfectness predicate is read
-at that model too.
+* `AlgebraicGeometry.Space.triangEnvelope_eq_isPerfect_of_isWeakTriangulatedGenerator`: the theorem.
 
 ## References
 
 * [Stacks Project, Tag 0GFC](https://stacks.math.columbia.edu/tag/0GFC)
 * [Stacks Project, Tag 09IY](https://stacks.math.columbia.edu/tag/09IY)
 * [Stacks Project, Tag 09M8](https://stacks.math.columbia.edu/tag/09M8)
-* [Stacks Project, Tag 08F3](https://stacks.math.columbia.edu/tag/08F3)
 * [Stacks Project, Tag 09SR](https://stacks.math.columbia.edu/tag/09SR)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -77,20 +73,13 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Stacks 0GFC.** Let `X` be a quasi-compact and quasi-separated algebraic space over `S`, and
-let `G` be a perfect object of `D(𝒪_X)` which is a generator of `D_QCoh(𝒪_X)`. Then `G` is a
-classical generator of `D_perf(𝒪_X)`: the triangulated envelope of `G` in `D_QCoh(𝒪_X)` — its
-closure under shifts, finite direct sums, extensions and direct summands — is exactly the property
-of being perfect.
-
-The source combines [Stacks, Tag 08F3] (direct sums in `D_QCoh(𝒪_X)`), [Stacks, Tag 09M8]
-(compact equals perfect) and [Stacks, Tag 09SR] (a compact generator classically generates the
-compact objects). Such a `G` exists by [Stacks, Tag 09IY]; see
-`AlgebraicGeometry.Space.exists_isPerfect_isWeakTriangulatedGenerator_triangEnvelope_eq`. -/
+/-- Let `X` be a quasi-compact quasi-separated algebraic space and `G` a perfect generator of
+`D_QCoh(𝒪_X)`. The closure of `G` in `D_QCoh(𝒪_X)` under shifts, finite direct sums, extensions and
+direct summands consists of the perfect complexes. -/
 @[stacks 0GFC]
 theorem triangEnvelope_eq_isPerfect_of_isWeakTriangulatedGenerator (X : AlgebraicSpaces B S hS)
     (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (G : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
     (hG : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect G.obj)
     (hgen : (ObjectProperty.singleton G).IsWeakTriangulatedGenerator) :

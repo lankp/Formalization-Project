@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 import Preliminaries.MoreOnAlgebra.AscentAlongRegularRingHom
 public import Preliminaries.MoreOnAlgebra.RegularRingHom
 public import Preliminaries.Tags.Attribute
@@ -73,7 +76,7 @@ theorem Scheme.Hom.IsRegular.isNormal_source [IsLocallyNoetherian X] [IsLocallyN
   have : IsNoetherianRing Γ(Y, V x) := IsLocallyNoetherian.component_noetherian (V x)
   have : IsNoetherianRing Γ(X, U x) := IsLocallyNoetherian.component_noetherian (U x)
   algebraize [(p.appLE (V x) (U x) (hUV x)).hom]
-  have h' := isRegularRingHom_algebraMap_iff.1 h
+  have h' := RingHom.isRegular_algebraMap_iff.1 h
   have : Module.Flat ↑Γ(Y, V x) ↑Γ(X, U x) := h'.1
   exact isNormalRing_of_flat_of_isGeometricallyRegular_fiber _ _ (hY.1 ‹_› (V x))
     fun q _ ↦ (h'.2 q).2
@@ -87,7 +90,7 @@ The rings only have to be Noetherian, and the homomorphism need not be local.  T
 the lemma, that $(\operatorname{Spec}(S^\prime), p^\ast\Delta_S)$ is klt, is not stated here. -/
 @[paper Lan26m "lem:regular-klt-pair" "(normality)"]
 theorem isNormal_spec_of_isRegularRingHom {S S' : CommRingCat.{u}} [IsNoetherianRing S]
-    [IsNoetherianRing S'] [IsNormal (Spec S)] (φ : S ⟶ S') (hφ : IsRegularRingHom φ.hom) :
+    [IsNoetherianRing S'] [IsNormal (Spec S)] (φ : S ⟶ S') (hφ : RingHom.IsRegular φ.hom) :
     IsNormal (Spec S') :=
   ((isRegular_specMap_iff φ).2 hφ).isNormal_source
 

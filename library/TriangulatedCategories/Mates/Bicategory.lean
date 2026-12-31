@@ -10,6 +10,7 @@ public import Preliminaries.Categories.Bicategory.AdjunctionHomEquiv
 public import TriangulatedCategories.Defs
 public import TriangulatedCategories.Mates.Calculus
 public import TriangulatedCategories.TwoCategory.Triangulated
+import TriangulatedCategories.Basic
 
 /-!
 # The calculus of mates in a 2-category
@@ -186,7 +187,7 @@ theorem mateEquiv_eq_iff_unitSquare (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ 
   have e₂ : 𝟙 g ⊗≫ adj₁.unit ▷ g ⊗≫ l₁ ◁ β ⊗≫ 𝟙 (l₁ ≫ h ≫ r₂) =
       adj₁.homEquiv₁.symm β := by
     rw [Adjunction.homEquiv₁_symm_apply]; bicategory
-  rw [UnitSquare, e₁, e₂, mateEquiv_eq_iff, eq_comm]
+  rw [unitSquare_iff, e₁, e₂, mateEquiv_eq_iff, eq_comm]
 
 /-- (1) ⇔ (2) of **Lemma 7.4** (`lem:morph_adj`) in a bicategory. -/
 theorem mateEquiv_eq_iff_counitSquare (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂)
@@ -200,7 +201,7 @@ theorem mateEquiv_eq_iff_counitSquare (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ �
   have e₃ : adj₂.homEquiv₂ ((α_ _ _ _).hom ≫ adj₁.homEquiv₁ α) = mateEquiv adj₁ adj₂ α := by
     rw [Adjunction.homEquiv₂_apply, Adjunction.homEquiv₁_apply, mateEquiv_apply']
     bicategory
-  rw [CounitSquare, e₁, e₂, Equiv.symm_apply_eq, e₃, eq_comm]
+  rw [counitSquare_iff, e₁, e₂, Equiv.symm_apply_eq, e₃, eq_comm]
 
 /-- **Lemma 7.4** (`lem:morph_adj`), (1) ⇔ (2) ⇔ (3), in an arbitrary bicategory `𝒯`.  For
 adjunctions `l₁ ⊣ r₁` (GL26's `F ⊣ G`) and `l₂ ⊣ r₂` (`F' ⊣ G'`), 1-morphisms `g` (`H`) and `h`
@@ -394,7 +395,7 @@ theorem mateEquiv_τ (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : g �
     (mateEquiv adj₁ adj₂ α).τ =
       mate (Adjunction.toCat adj₁) (Adjunction.toCat adj₂) α.τ := by
   ext x
-  simp [mateEquiv_apply', bicategoricalComp, mate]
+  simp [mateEquiv_apply', bicategoricalComp]
 
 /-- **Lemma 7.4** (`lem:morph_adj`), (1) ⇔ (2) ⇔ (3), in `𝒯 = Triang`, for triadjunctions
 `l₁ ⊣ r₁`, `l₂ ⊣ r₂` and trinatural `α : g ≫ l₂ ⟶ l₁ ≫ h`, `β : r₁ ≫ g ⟶ h ≫ r₂`. -/

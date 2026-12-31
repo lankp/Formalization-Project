@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SiteEquivalenceStrictlyPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -10,27 +10,11 @@ public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
 public import Preliminaries.ModulesOnSites.Sheaf.SiteEquivalenceTransport
 
 /-!
-# Strictly perfect local models along an equivalence of sites
-
-Let `e : C' ≌ C` be an equivalence of sites and `R` a sheaf of rings on `C`.  Reindexing along
-`e` is an equivalence `DCAG.SheafOfModules.reindexEquivalence` from `R`-modules to modules over
-the transported ring.  This file records that a quasi-isomorphism from a strictly perfect complex
-to the reindexing of a complex `M` comes from one to `M` itself.
-
-This is what moves a local model of Stacks 08G5 from the slice of the small étale site of `Y` at
-a chart `V` to the slice of the small étale site of `X` at the composite chart, for an étale
-`f : Y ⟶ X` of algebraic spaces: the two slices are equivalent, and the restriction of `f^*M` to
-the first is the reindexing of the restriction of `M` to the second.
-
-## Main results
-
-* `DCAG.SheafOfModules.exists_quasiIso_of_reindex`: a strictly perfect model of the
-  reindexing of a complex gives a strictly perfect model of the complex.
+# Strictly perfect complexes along an equivalence of sites
 
 ## References
 
 * [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
-* [Stacks Project, Tag 08FL](https://stacks.math.columbia.edu/tag/08FL)
 -/
 
 @[expose] public noncomputable section
@@ -48,12 +32,8 @@ variable {C : Type u} [Category.{v} C] {C' : Type u'} [Category.{v'} C']
   [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasSheafify J' AddCommGrpCat.{w}] [J'.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- **A strictly perfect local model transports back along an equivalence of sites.**  Let
-`e : C' ≌ C` be an equivalence of sites, `R` a sheaf of rings on `C` and `M` a complex of
-`R`-modules.  If a strictly perfect complex over the transported ring maps quasi-isomorphically
-to the reindexing of `M`, then a strictly perfect complex of `R`-modules maps
-quasi-isomorphically to `M` itself: apply the inverse of the equivalence of module categories,
-which is exact and carries the unit module to the unit module, and compose with its unit. -/
+/-- Let `M` be a complex of modules and `e` an equivalence of sites. If the direct image of `M`
+along `e` has a quasi-isomorphism from a strictly perfect complex, then so has `M`. -/
 theorem exists_quasiIso_of_reindex
     (M : CochainComplex (SheafOfModules.{w} R) ℤ)
     {P : CochainComplex (SheafOfModules.{w} (reindexRing J' e R)) ℤ}
@@ -84,13 +64,11 @@ theorem exists_quasiIso_of_reindex
       (Functor.mapHomologicalComplexIdIso _ (ComplexShape.up ℤ)).app M
   refine ⟨(((reindexEquivalence.{w, w} (J' := J') e R).inverse.mapHomologicalComplex
       (ComplexShape.up ℤ))).obj P,
-    isStrictlyPerfect_mapHomologicalComplex (reindexEquivalence.{w, w} (J' := J') e R).inverse
-      ((reindexEquivalence.{w, w} (J' := J') e R).unitIso.app (SheafOfModules.unit R)) hP,
+    _root_.SheafOfModules.isStrictlyPerfect_map (reindexEquivalence.{w, w} (J' := J') e R).inverse
+      ((reindexEquivalence.{w, w} (J' := J') e R).unitIso.app (SheafOfModules.unit R)).symm hP,
     (((reindexEquivalence.{w, w} (J' := J') e R).inverse.mapHomologicalComplex
       (ComplexShape.up ℤ))).map q ≫ c.hom, ?_⟩
   have : IsIso c.hom := c.isIso_hom
   infer_instance
 
 end DCAG.SheafOfModules
-
-end

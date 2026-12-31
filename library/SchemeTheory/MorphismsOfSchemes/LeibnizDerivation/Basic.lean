@@ -2,82 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/LeibnizDerivation/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.DiagonalDerivation.Basic
 
 /-!
-# The four derivation axioms for the conormal class of `p₂^♯ b - p₁^♯ b`
+# The canonical derivation with values in the conormal sheaf of the diagonal
 
-[Stacks, Tag 08S2](https://stacks.math.columbia.edu/tag/08S2) builds the comparison
-`Ω_{X/S} ≅ C_Δ` out of the assignment `b ↦ p₂^♯ b - p₁^♯ b`, read in the conormal sheaf of the
-diagonal. This file shows that this assignment satisfies the four derivation axioms — additivity,
-the Leibniz rule, vanishing on `f⁻¹𝒪_S` and compatibility with restriction — over every open of
-`X`, starting from the corresponding identities of `DCAG.DiagonalDerivation.delta` in the ring
-`Γ(↑Δ.coborderRange, V)`.
-
-For an open `U` of `X`, the open `DCAG.LeibnizDerivation.chart f U` of `Δ.coborderRange` is the
-intersection of the two preimages of `U` under the two projections. Its preimage under
-`Δ.liftCoborder` is `U`, and every open satisfying the two containments of the tag over `U` is
-contained in it (`le_chart`).
-
-The Leibniz rule holds in the conormal sheaf with coefficients `b` and `b'` themselves. The
-identity in the ideal sheaf, `deltaIdealSection_mul`, has the two different lifts `p₂^♯ b` and
-`p₁^♯ b'` as coefficients; the module structure of the pushforward of the conormal sheaf along
-`Δ.liftCoborder` is restriction of scalars along the structure map of that morphism, and both
-lifts have the same image there, namely `b` (`restrict_app_liftSndAt`,
-`restrict_app_liftFstAt`).
+Let `f : X ⟶ S` be a morphism of schemes with diagonal `Δ`. The section `p₂^♯ b - p₁^♯ b` lies in
+the ideal sheaf of `Δ`, and its class in the conormal sheaf is a derivation in `b` relative to `S`.
 
 ## Main definitions
 
-* `DCAG.LeibnizDerivation.chart`: the canonical open of `Δ.coborderRange` over an open of `X`.
-* `DCAG.LeibnizDerivation.idealSection`: the section of the ideal sheaf of a morphism named by
-  a section of the structure sheaf killed by that morphism.
-* `DCAG.LeibnizDerivation.deltaAt`: `p₂^♯ b - p₁^♯ b` over `chart f U`.
-* `DCAG.LeibnizDerivation.deltaIdealSection`: the corresponding section of the ideal sheaf of
-  the diagonal.
-* `DCAG.LeibnizDerivation.cls`: **the conormal class of `p₂^♯ b - p₁^♯ b`**, a section of the
-  conormal sheaf of the diagonal over `U`. This is the value of the derivation of
-  [Stacks, Tag 08S2].
+* `DCAG.LeibnizDerivation.chart`: the open `p₁⁻¹U ⊓ p₂⁻¹U` of `Δ.coborderRange`, for an open `U` of
+  `X`.
+* `DCAG.LeibnizDerivation.deltaIdealSection`: the section `p₂^♯ b - p₁^♯ b` of the ideal sheaf.
+* `DCAG.LeibnizDerivation.cls`: its class in the conormal sheaf.
 
 ## Main results
 
-* `DCAG.LeibnizDerivation.chart_preimage`: `Δ.liftCoborder ⁻¹ᵁ chart f U = U`.
-* `DCAG.LeibnizDerivation.app_delta_eq_zero`: the difference of two retractions on sections is
-  killed by the structure map over the *whole* preimage, so it names a section of the ideal
-  sheaf.
-* `DCAG.LeibnizDerivation.cls_add`, `cls_zero`: additivity.
-* `DCAG.LeibnizDerivation.cls_mul`: **the Leibniz rule**, with coefficients `b` and `b'`.
-* `DCAG.LeibnizDerivation.cls_appLE_eq_zero`: vanishing on sections pulled back from `S`.
-* `DCAG.LeibnizDerivation.cls_restrict`: compatibility with restriction.
-
-## Implementation notes
-
-`Γ(Y, V)` is the carrier of a `CommRingCat` object, while the module instances on the sections
-of a sheaf of modules on `Y` are stated at the carrier of the corresponding `RingCat` object;
-and the sections over `V` of a pushforward are the sections of the source over the preimage of
-`V`. Each pair is definitionally equal and none is syntactically equal, and instance search
-does not cross any of the gaps: `r • x` for `r : Γ(Y, V)` fails to synthesize `HSMul`. So the
-scalars and the values pass through reducible identity abbreviations — `toXRing`, `idealValue`,
-`idealSmul`, `quotientValue`, `clsValue` — whose declared result types are the ones the
-instances are stated at.
-
-The same gap makes `rw` fail in several places: `rw` type-checks its rewritten target at
-`implicit` transparency, where the two spellings do not unify. The proofs that compose a step
-across such a gap (`cls_add`, `cls_zero`, `cls_mul`) are therefore terms, which elaborate at
-default transparency.
-
-`AlgebraicGeometry.Scheme.Hom.appLE` carries a containment proof mentioning the morphism, so an
-equation between morphisms cannot be rewritten inside it; `DCAG.DiagonalConormal.appLE_congr`
-is the transport, and `DCAG.DiagonalConormal.appLE_retraction` is used in place of `rw`.
-
-The ideal sheaf of Stacks Tag 01C2 is `DCAG.ClosedImmersion.idealSheaf`
-(`Preliminaries.SheavesOfModules.ClosedImmersion.Defs`); the conormal sheaf of Stacks Tag 01R2 is
-`DCAG.Conormal.conormalSheaf` and the quotient map of Stacks Tag 01R3 is
-`DCAG.Conormal.conormalQuotientMap`
-(`SchemeTheory.MorphismsOfSchemes.ConormalComparison.IdealSheafComparison`).
+* `DCAG.LeibnizDerivation.cls_add`, `DCAG.LeibnizDerivation.cls_mul`: additivity and the Leibniz
+  rule.
+* `DCAG.LeibnizDerivation.cls_appLE_eq_zero`: the class vanishes for sections from `S`.
+* `DCAG.LeibnizDerivation.cls_restrict`: the class commutes with restriction.
 
 ## References
 
@@ -94,29 +44,21 @@ universe u
 
 namespace DCAG.LeibnizDerivation
 
-/-! ### Spellings -/
-
-/-- `Γ(Y, V)` in the `RingCat` spelling at which the module structures on the sections of a
-sheaf of modules on `Y` are stated. -/
+/-- The ring `Γ(Y, V)` as the ring that acts on the sections of a sheaf of modules over `V`. -/
 noncomputable abbrev xRing {Y : Scheme.{u}} (V : Y.Opens) : RingCat.{u} :=
   (structureSheafRing Y.toLocallyRingedSpace.toRingedSpace).obj.obj (.op V)
 
-/-- A section of the structure sheaf, read as a scalar for a sheaf of modules. This is the
-identity map; only its declared type differs. -/
+/-- A function on `V` as an element of `xRing V`. -/
 abbrev toXRing {Y : Scheme.{u}} {V : Y.Opens} (r : Γ(Y, V)) : xRing V := r
 
-/-! ### The difference of two retractions is killed by the structure map -/
-
-/-- **`delta b` is killed by the map on sections induced by `g`, over the whole preimage
-`g ⁻¹ᵁ W`.** Compare `DCAG.DiagonalDerivation.app_delta_eq_zero`, which states this for an
-`appLE` down to an open contained in `g ⁻¹ᵁ W`. -/
+/-- If `r₁` and `r₂` are retractions of `g`, then `g^♯` maps `r₂^♯ b - r₁^♯ b` to zero. -/
 theorem app_delta_eq_zero {Z P : Scheme.{u}} (g : Z ⟶ P) {r₁ r₂ : P ⟶ Z}
     (hr₁ : g ≫ r₁ = 𝟙 Z) (hr₂ : g ≫ r₂ = 𝟙 Z) (U : Z.Opens) (W : P.Opens)
     (h₁ : W ≤ r₁ ⁻¹ᵁ U) (h₂ : W ≤ r₂ ⁻¹ᵁ U) (b : Γ(Z, U)) :
     (g.app W).hom (DCAG.DiagonalDerivation.delta r₁ r₂ U W h₁ h₂ b) = 0 := by
   have hWU : g ⁻¹ᵁ W ≤ U := by
     have h : g ⁻¹ᵁ W ≤ g ⁻¹ᵁ (r₁ ⁻¹ᵁ U) := g.preimage_mono h₁
-    have e : g ⁻¹ᵁ (r₁ ⁻¹ᵁ U) = U := congrArg (fun m : Z ⟶ Z => m ⁻¹ᵁ U) hr₁
+    have e : g ⁻¹ᵁ (r₁ ⁻¹ᵁ U) = U := congrArg (fun m : Z ⟶ Z ↦ m ⁻¹ᵁ U) hr₁
     exact e ▸ h
   have key : ∀ (r : P ⟶ Z) (h : W ≤ r ⁻¹ᵁ U), g ≫ r = 𝟙 Z →
       (g.app W).hom ((r.appLE U W h).hom b) =
@@ -127,100 +69,93 @@ theorem app_delta_eq_zero {Z P : Scheme.{u}} (g : Z ⟶ P) {r₁ r₂ : P ⟶ Z}
     exact DCAG.DiagonalConormal.appLE_retraction hgr U W (g ⁻¹ᵁ W) h le_rfl hWU b
   rw [DCAG.DiagonalDerivation.delta_eq, map_sub, key r₂ h₂ hr₂, key r₁ h₁ hr₁, sub_self]
 
-/-! ### The section of the ideal sheaf named by a section of the kernel -/
-
-/-- The section of the ideal sheaf of `k` whose image in the structure sheaf is a given section
-killed by `k` on sections. -/
+/-- For a section `r` with `k^♯ r = 0`, the section of the ideal sheaf of `k` with image `r` in the
+structure sheaf. -/
 noncomputable def idealSection {A B : Scheme.{u}} (k : A ⟶ B) (O : B.Opens) (r : Γ(B, O))
     (hr : (k.app O).hom r = 0) :
     (DCAG.ClosedImmersion.idealSheaf k.toLRSHom.toShHom).val.obj (.op O) :=
   ((DCAG.Conormal.AffineCotangent.Sections.exists_idealSheaf_section_iff k O r).2 hr).choose
 
-/-- The characterizing property of `idealSection`. -/
+/-- The image of `idealSection k O r hr` in the structure sheaf is `r`. -/
 theorem ι_idealSection {A B : Scheme.{u}} (k : A ⟶ B) (O : B.Opens) (r : Γ(B, O))
     (hr : (k.app O).hom r = 0) :
     (kernel.ι (SheafOfModules.unitToPushforwardObjUnit
         (structureSheafHom k.toLRSHom.toShHom))).val.app (.op O) (idealSection k O r hr) = r :=
   ((DCAG.Conormal.AffineCotangent.Sections.exists_idealSheaf_section_iff k O r).2 hr).choose_spec
 
-/-! ### The canonical open of the coborder neighbourhood attached to an open of the source -/
+/-! ### The open `p₁⁻¹U ⊓ p₂⁻¹U` -/
 
 section Chart
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- **The canonical open of the coborder neighbourhood of the diagonal over an open `U` of
-`X`.** It is the intersection of the two preimages of `U` under the two projections, read on
-the coborder neighbourhood. It is the largest open `V` of the coborder neighbourhood satisfying
-`Δ.liftCoborder ⁻¹ᵁ V = U` together with the two containments of [Stacks, Tag 08S2]
-(`chart_preimage`, `le_chart`). -/
+/-- For an open `U` of `X`, the open `p₁⁻¹U ⊓ p₂⁻¹U` of `Δ.coborderRange`. -/
 noncomputable def chart (U : X.Opens) : (pullback.diagonal f).coborderRange.toScheme.Opens :=
   (((pullback.diagonal f).coborderRange.ι ≫ pullback.fst f f) ⁻¹ᵁ U) ⊓
     (((pullback.diagonal f).coborderRange.ι ≫ pullback.snd f f) ⁻¹ᵁ U)
 
-/-- `chart f U` is contained in the preimage of `U` under the first projection. -/
+/-- The open `chart f U` is contained in the preimage of `U` under the first projection. -/
 theorem chart_le_fst (U : X.Opens) :
     chart f U ≤ ((pullback.diagonal f).coborderRange.ι ≫ pullback.fst f f) ⁻¹ᵁ U :=
   inf_le_left
 
-/-- `chart f U` is contained in the preimage of `U` under the second projection. -/
+/-- The open `chart f U` is contained in the preimage of `U` under the second projection. -/
 theorem chart_le_snd (U : X.Opens) :
     chart f U ≤ ((pullback.diagonal f).coborderRange.ι ≫ pullback.snd f f) ⁻¹ᵁ U :=
   inf_le_right
 
-/-- **The preimage of `chart f U` under the canonical closed factorization of the diagonal is
-`U` itself.** -/
+/-- The preimage of `chart f U` under the diagonal is `U`. -/
 theorem chart_preimage (U : X.Opens) :
     (pullback.diagonal f).liftCoborder ⁻¹ᵁ chart f U = U := by
   have key : ∀ p : (pullback.diagonal f).coborderRange.toScheme ⟶ X,
       (pullback.diagonal f).liftCoborder ≫ p = 𝟙 X →
         (pullback.diagonal f).liftCoborder ⁻¹ᵁ (p ⁻¹ᵁ U) = U :=
-    fun p hp => congrArg (fun m : X ⟶ X => m ⁻¹ᵁ U) hp
+    fun p hp ↦ congrArg (fun m : X ⟶ X ↦ m ⁻¹ᵁ U) hp
   rw [chart, Scheme.Hom.preimage_inf, key _ (DCAG.DiagonalConormal.liftCoborder_comp_fst f),
     key _ (DCAG.DiagonalConormal.liftCoborder_comp_snd f), inf_idem]
 
-/-- `U` is contained in the preimage of `chart f U`. -/
+/-- The open `U` is contained in the preimage of `chart f U` under the diagonal. -/
 theorem le_chart_preimage (U : X.Opens) :
     U ≤ (pullback.diagonal f).liftCoborder ⁻¹ᵁ chart f U :=
   (chart_preimage f U).ge
 
-/-- The preimage of `chart f U` is contained in `U`. -/
+/-- The preimage of `chart f U` under the diagonal is contained in `U`. -/
 theorem chart_preimage_le (U : X.Opens) :
     (pullback.diagonal f).liftCoborder ⁻¹ᵁ chart f U ≤ U :=
   (chart_preimage f U).le
 
-/-- `chart` is monotone. -/
+/-- The open `chart f U` is monotone in `U`. -/
 theorem chart_mono {U U' : X.Opens} (h : U ≤ U') : chart f U ≤ chart f U' :=
   inf_le_inf (Scheme.Hom.preimage_mono _ h) (Scheme.Hom.preimage_mono _ h)
 
 end Chart
 
-/-! ### The conormal class of `p₂^♯ b - p₁^♯ b` -/
+/-! ### The class of `p₂^♯ b - p₁^♯ b` -/
 
 section Class
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- **`p₁^♯ b` as a section of `𝒪_{↑Δ.coborderRange}` over `chart f U`.** -/
+/-- The section `p₁^♯ b` over `chart f U`. -/
 noncomputable def liftFstAt (U : X.Opens) (b : Γ(X, U)) :
     Γ((pullback.diagonal f).coborderRange.toScheme, chart f U) :=
   ((((pullback.diagonal f).coborderRange.ι ≫ pullback.fst f f).appLE U (chart f U)
     (chart_le_fst f U)).hom) b
 
-/-- **`p₂^♯ b` as a section of `𝒪_{↑Δ.coborderRange}` over `chart f U`.** -/
+/-- The section `p₂^♯ b` over `chart f U`. -/
 noncomputable def liftSndAt (U : X.Opens) (b : Γ(X, U)) :
     Γ((pullback.diagonal f).coborderRange.toScheme, chart f U) :=
   ((((pullback.diagonal f).coborderRange.ι ≫ pullback.snd f f).appLE U (chart f U)
     (chart_le_snd f U)).hom) b
 
-/-- **`p₂^♯ b - p₁^♯ b` over the canonical open `chart f U`.** -/
+/-- The section `p₂^♯ b - p₁^♯ b` over `chart f U`. -/
 noncomputable def deltaAt (U : X.Opens) (b : Γ(X, U)) :
     Γ((pullback.diagonal f).coborderRange.toScheme, chart f U) :=
   DCAG.DiagonalDerivation.delta ((pullback.diagonal f).coborderRange.ι ≫ pullback.fst f f)
     ((pullback.diagonal f).coborderRange.ι ≫ pullback.snd f f) U (chart f U)
     (chart_le_fst f U) (chart_le_snd f U) b
 
-/-- A pullback along a retraction `p` of `Δ.liftCoborder` restricts to the original section. -/
+/-- For a retraction `p` of the diagonal, `Δ^♯ (p^♯ b) = b` over `U`. -/
 private theorem restrict_app_appLE {p : (pullback.diagonal f).coborderRange.toScheme ⟶ X}
     (hp : (pullback.diagonal f).liftCoborder ≫ p = 𝟙 X) (U : X.Opens) (hU : chart f U ≤ p ⁻¹ᵁ U)
     (b : Γ(X, U)) :
@@ -237,22 +172,19 @@ private theorem restrict_app_appLE {p : (pullback.diagonal f).coborderRange.toSc
   rw [h, ← CommRingCat.comp_apply, ← X.presheaf.map_comp]
   exact DCAG.DiagonalConormal.presheaf_map_self U le_rfl b
 
-/-- **`p₂^♯ b` restricts to `b`.** The structure map of the canonical closed factorization of
-the diagonal sends `p₂^♯ b` to the restriction of `b` to `Δ.liftCoborder ⁻¹ᵁ chart f U`, whose
-restriction to `U` — which is the same open — is `b`. -/
+/-- The restriction of `p₂^♯ b` to the diagonal is `b`. -/
 theorem restrict_app_liftSndAt (U : X.Opens) (b : Γ(X, U)) :
     (X.presheaf.map (homOfLE (le_chart_preimage f U)).op).hom
         ((((pullback.diagonal f).liftCoborder.app (chart f U)).hom) (liftSndAt f U b)) = b :=
   restrict_app_appLE f (DCAG.DiagonalConormal.liftCoborder_comp_snd f) U _ b
 
-/-- `p₁^♯ b` also restricts to `b`; see `restrict_app_liftSndAt`. -/
+/-- The restriction of `p₁^♯ b` to the diagonal is `b`. -/
 theorem restrict_app_liftFstAt (U : X.Opens) (b : Γ(X, U)) :
     (X.presheaf.map (homOfLE (le_chart_preimage f U)).op).hom
         ((((pullback.diagonal f).liftCoborder.app (chart f U)).hom) (liftFstAt f U b)) = b :=
   restrict_app_appLE f (DCAG.DiagonalConormal.liftCoborder_comp_fst f) U _ b
 
-/-- **`p₂^♯ b - p₁^♯ b` is killed by the structure map of the canonical closed factorization of
-the diagonal**, over the whole of `chart f U`. -/
+/-- The restriction of `p₂^♯ b - p₁^♯ b` to the diagonal is zero. -/
 theorem app_deltaAt_eq_zero (U : X.Opens) (b : Γ(X, U)) :
     (((pullback.diagonal f).liftCoborder.app (chart f U)).hom) (deltaAt f U b) = 0 :=
   app_delta_eq_zero (pullback.diagonal f).liftCoborder
@@ -260,22 +192,21 @@ theorem app_deltaAt_eq_zero (U : X.Opens) (b : Γ(X, U)) :
     (DCAG.DiagonalConormal.liftCoborder_comp_snd f) U (chart f U)
     (chart_le_fst f U) (chart_le_snd f U) b
 
-/-- **The section of the ideal sheaf of the diagonal named by `p₂^♯ b - p₁^♯ b`.** -/
+/-- The section of the ideal sheaf of the diagonal over `chart f U` with image `p₂^♯ b - p₁^♯ b`. -/
 noncomputable def deltaIdealSection (U : X.Opens) (b : Γ(X, U)) :
     (DCAG.ClosedImmersion.idealSheaf
       (pullback.diagonal f).liftCoborder.toLRSHom.toShHom).val.obj (.op (chart f U)) :=
   idealSection (pullback.diagonal f).liftCoborder (chart f U) (deltaAt f U b)
     (app_deltaAt_eq_zero f U b)
 
-/-- The characterizing property of `deltaIdealSection`. -/
+/-- The image of `deltaIdealSection f U b` in the structure sheaf is `p₂^♯ b - p₁^♯ b`. -/
 theorem ι_deltaIdealSection (U : X.Opens) (b : Γ(X, U)) :
     (kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom
         (pullback.diagonal f).liftCoborder.toLRSHom.toShHom))).val.app (.op (chart f U))
       (deltaIdealSection f U b) = deltaAt f U b :=
   ι_idealSection _ _ _ _
 
-/-- The canonical quotient map from the ideal sheaf of the diagonal to the pushforward of its
-conormal sheaf, at the defining closed factorization. -/
+/-- The map from the ideal sheaf of the diagonal to the direct image of the conormal sheaf. -/
 noncomputable abbrev quotientMap :
     DCAG.ClosedImmersion.idealSheaf
         (pullback.diagonal f).liftCoborder.toLRSHom.toShHom ⟶
@@ -285,40 +216,34 @@ noncomputable abbrev quotientMap :
     (pullback.diagonal f).coborderRange (pullback.diagonal f).liftCoborder
     (pullback.diagonal f).liftCoborder_ι
 
-/-- **The conormal class of `p₂^♯ b - p₁^♯ b`.** This is the value of the canonical derivation
-of [Stacks, Tag 08S2] on a section `b` of `𝒪_X` over `U`: push the ideal section named by
-`p₂^♯ b - p₁^♯ b` over `chart f U` into the conormal sheaf, and read the result over `U`, which
-is the preimage of `chart f U`. -/
+/-- The class of `p₂^♯ b - p₁^♯ b` in the conormal sheaf of the diagonal, as a section over `U`. -/
 noncomputable def cls (U : X.Opens) (b : Γ(X, U)) :
     (DCAG.Conormal.conormalSheaf (pullback.diagonal f)).val.obj (.op U) :=
   ((DCAG.Conormal.conormalSheaf (pullback.diagonal f)).val.map
       (homOfLE (le_chart_preimage f U)).op).hom
     (((quotientMap f).val.app (.op (chart f U))).hom (deltaIdealSection f U b))
 
-/-- The restriction map of the conormal sheaf from `chart f U`'s preimage down to `U`, as a
-linear map. -/
+/-- The restriction of the conormal sheaf from the preimage of `chart f U` to `U`. -/
 noncomputable abbrev clsRestrict (U : X.Opens) :=
   ((DCAG.Conormal.conormalSheaf (pullback.diagonal f)).val.map
     (homOfLE (le_chart_preimage f U)).op).hom
 
-/-- The canonical quotient map on sections over `chart f U`, as a linear map. -/
+/-- The map from the ideal sheaf of the diagonal to the conormal sheaf, on sections over `V`. -/
 noncomputable abbrev quotientApp (V : (pullback.diagonal f).coborderRange.toScheme.Opens) :=
   ((quotientMap f).val.app (.op V)).hom
 
-/-! ### Additivity -/
-
-/-- The inclusion of the ideal sheaf of the diagonal into the structure sheaf, on sections over
-`chart f U`, as a linear map. -/
+/-- The inclusion of the ideal sheaf of the diagonal in the structure sheaf, on sections over `V`.
+-/
 noncomputable abbrev idealι (V : (pullback.diagonal f).coborderRange.toScheme.Opens) :=
   ((kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom
     (pullback.diagonal f).liftCoborder.toLRSHom.toShHom))).val.app (.op V)).hom
 
-/-- `deltaAt` is additive. -/
+/-- The section `p₂^♯ b - p₁^♯ b` is additive in `b`. -/
 theorem deltaAt_add (U : X.Opens) (b b' : Γ(X, U)) :
     deltaAt f U (b + b') = deltaAt f U b + deltaAt f U b' :=
   DCAG.DiagonalDerivation.delta_add _ _ _ _ _ _ b b'
 
-/-- `deltaIdealSection` is additive. -/
+/-- The section `p₂^♯ b - p₁^♯ b` of the ideal sheaf is additive in `b`. -/
 theorem deltaIdealSection_add (U : X.Opens) (b b' : Γ(X, U)) :
     deltaIdealSection f U (b + b') = deltaIdealSection f U b + deltaIdealSection f U b' := by
   refine DCAG.Conormal.Locality.idealSheaf_section_injective
@@ -330,7 +255,7 @@ theorem deltaIdealSection_add (U : X.Opens) (b b' : Γ(X, U)) :
   exact (map_add (idealι f (chart f U)) (deltaIdealSection f U b)
     (deltaIdealSection f U b')).symm
 
-/-- **The conormal class is additive.** -/
+/-- The class of `p₂^♯ b - p₁^♯ b` is additive in `b`. -/
 theorem cls_add (U : X.Opens) (b b' : Γ(X, U)) :
     cls f U (b + b') = cls f U b + cls f U b' :=
   have h : quotientApp f (chart f U) (deltaIdealSection f U (b + b')) =
@@ -340,18 +265,17 @@ theorem cls_add (U : X.Opens) (b b' : Γ(X, U)) :
       (map_add (quotientApp f (chart f U)) _ _)
   (congrArg (clsRestrict f U) h).trans (map_add (clsRestrict f U) _ _)
 
-/-! ### The Leibniz identity -/
+/-! ### The Leibniz rule -/
 
-/-- The image of a section of the ideal sheaf in the structure sheaf, declared at the `Γ`
-spelling so that the ring operations of `Γ(↑Δ.coborderRange, V)` are available on it. -/
+/-- The image in the structure sheaf of a section of the ideal sheaf of the diagonal, as a function
+on `V`. -/
 noncomputable abbrev idealValue (V : (pullback.diagonal f).coborderRange.toScheme.Opens)
     (x : (DCAG.ClosedImmersion.idealSheaf
       (pullback.diagonal f).liftCoborder.toLRSHom.toShHom).val.obj (.op V)) :
     Γ((pullback.diagonal f).coborderRange.toScheme, V) :=
   idealι f V x
 
-/-- A section of `𝒪_{↑Δ.coborderRange}` acting on a section of the ideal sheaf of the
-diagonal. -/
+/-- The product of a function on `V` with a section of the ideal sheaf of the diagonal. -/
 noncomputable abbrev idealSmul (V : (pullback.diagonal f).coborderRange.toScheme.Opens)
     (r : Γ((pullback.diagonal f).coborderRange.toScheme, V))
     (x : (DCAG.ClosedImmersion.idealSheaf
@@ -360,7 +284,7 @@ noncomputable abbrev idealSmul (V : (pullback.diagonal f).coborderRange.toScheme
       (pullback.diagonal f).liftCoborder.toLRSHom.toShHom).val.obj (.op V) :=
   toXRing r • x
 
-/-- The value of the quotient map, declared at the conormal-sheaf spelling. -/
+/-- The class in the conormal sheaf of a section of the ideal sheaf of the diagonal. -/
 noncomputable abbrev quotientValue (V : (pullback.diagonal f).coborderRange.toScheme.Opens)
     (x : (DCAG.ClosedImmersion.idealSheaf
       (pullback.diagonal f).liftCoborder.toLRSHom.toShHom).val.obj (.op V)) :
@@ -368,16 +292,14 @@ noncomputable abbrev quotientValue (V : (pullback.diagonal f).coborderRange.toSc
       (.op ((pullback.diagonal f).liftCoborder ⁻¹ᵁ V)) :=
   quotientApp f V x
 
-/-- The restriction of a conormal section from `Δ.liftCoborder ⁻¹ᵁ chart f U` down to `U`,
-declared at the conormal-sheaf spelling. -/
+/-- The restriction to `U` of a section of the conormal sheaf over the preimage of `chart f U`. -/
 noncomputable abbrev clsValue (U : X.Opens)
     (z : (DCAG.Conormal.conormalSheaf (pullback.diagonal f)).val.obj
       (.op ((pullback.diagonal f).liftCoborder ⁻¹ᵁ chart f U))) :
     (DCAG.Conormal.conormalSheaf (pullback.diagonal f)).val.obj (.op U) :=
   clsRestrict f U z
 
-/-- The inclusion of the ideal sheaf into the structure sheaf is linear: a scalar comes out as
-a product of sections. -/
+/-- The inclusion of the ideal sheaf in the structure sheaf is linear. -/
 theorem idealValue_idealSmul (V : (pullback.diagonal f).coborderRange.toScheme.Opens)
     (r : Γ((pullback.diagonal f).coborderRange.toScheme, V))
     (x : (DCAG.ClosedImmersion.idealSheaf
@@ -385,10 +307,7 @@ theorem idealValue_idealSmul (V : (pullback.diagonal f).coborderRange.toScheme.O
     idealValue f V (idealSmul f V r x) = r * idealValue f V x :=
   map_smul (idealι f V) (toXRing r) x
 
-/-- **The quotient map is linear, and the scalars of its target are read through the structure
-map of the diagonal's closed factorization.** The target is the pushforward of the conormal
-sheaf, whose module structure is restriction of scalars along that map, so a scalar
-`r : Γ(↑Δ.coborderRange, V)` acts as the section `Δ.liftCoborder^♯ r` of `𝒪_X`. -/
+/-- The class of `r · x` is `Δ^♯ r` times the class of `x`. -/
 theorem quotientValue_idealSmul (V : (pullback.diagonal f).coborderRange.toScheme.Opens)
     (r : Γ((pullback.diagonal f).coborderRange.toScheme, V))
     (x : (DCAG.ClosedImmersion.idealSheaf
@@ -397,7 +316,7 @@ theorem quotientValue_idealSmul (V : (pullback.diagonal f).coborderRange.toSchem
       toXRing ((((pullback.diagonal f).liftCoborder.app V).hom) r) • quotientValue f V x :=
   map_smul (quotientApp f V) (toXRing r) x
 
-/-- The restriction maps of the conormal sheaf are semilinear. -/
+/-- The restriction of `t · z` to `U` is the restriction of `t` times that of `z`. -/
 theorem clsValue_smul (U : X.Opens)
     (t : Γ(X, (pullback.diagonal f).liftCoborder ⁻¹ᵁ chart f U))
     (z : (DCAG.Conormal.conormalSheaf (pullback.diagonal f)).val.obj
@@ -406,20 +325,19 @@ theorem clsValue_smul (U : X.Opens)
       toXRing ((X.presheaf.map (homOfLE (le_chart_preimage f U)).op).hom t) • clsValue f U z :=
   PresheafOfModules.map_smul _ _ (toXRing t) z
 
-/-- `idealValue` of `deltaIdealSection` is `deltaAt`. -/
+/-- The image of `deltaIdealSection f U b` in the structure sheaf is `deltaAt f U b`. -/
 theorem idealValue_deltaIdealSection (U : X.Opens) (b : Γ(X, U)) :
     idealValue f (chart f U) (deltaIdealSection f U b) = deltaAt f U b :=
   ι_deltaIdealSection f U b
 
-/-- **The exact Leibniz identity for `deltaAt`**:
-`δ(b b') = p₂^♯ b · δ(b') + p₁^♯ b' · δ(b)`. -/
+/-- The Leibniz rule `δ(b b') = p₂^♯ b · δ(b') + p₁^♯ b' · δ(b)` for functions. -/
 theorem deltaAt_mul (U : X.Opens) (b b' : Γ(X, U)) :
     deltaAt f U (b * b') =
       liftSndAt f U b * deltaAt f U b' + liftFstAt f U b' * deltaAt f U b :=
   DCAG.DiagonalDerivation.delta_mul _ _ _ _ _ _ b b'
 
-/-- **The Leibniz identity in the ideal sheaf of the diagonal**, with the lifts `p₂^♯ b` and
-`p₁^♯ b'` as coefficients. -/
+/-- The Leibniz rule `δ(b b') = p₂^♯ b · δ(b') + p₁^♯ b' · δ(b)` in the ideal sheaf of the diagonal.
+-/
 theorem deltaIdealSection_mul (U : X.Opens) (b b' : Γ(X, U)) :
     deltaIdealSection f U (b * b') =
       idealSmul f (chart f U) (liftSndAt f U b) (deltaIdealSection f U b') +
@@ -439,8 +357,7 @@ theorem deltaIdealSection_mul (U : X.Opens) (b b' : Γ(X, U)) :
       (idealValue_deltaIdealSection f U b).symm)
       (idealValue_idealSmul f (chart f U) (liftFstAt f U b') (deltaIdealSection f U b)).symm
 
-/-- **The Leibniz identity for the conormal class**, with the coefficients `b` and `b'`
-themselves: `δ(b b') = b · δ(b') + b' · δ(b)`. -/
+/-- The Leibniz rule `δ(b b') = b · δ(b') + b' · δ(b)` in the conormal sheaf. -/
 theorem cls_mul (U : X.Opens) (b b' : Γ(X, U)) :
     cls f U (b * b') = toXRing b • cls f U b' + toXRing b' • cls f U b := by
   have hq : quotientValue f (chart f U) (deltaIdealSection f U (b * b')) =
@@ -459,21 +376,21 @@ theorem cls_mul (U : X.Opens) (b b' : Γ(X, U)) :
   refine Eq.trans (map_add (clsRestrict f U) _ _) ?_
   refine congrArg₂ (· + ·) ?_ ?_
   · refine Eq.trans (clsValue_smul f U _ _) ?_
-    exact congrArg (fun t : Γ(X, U) => toXRing t • cls f U b')
+    exact congrArg (fun t : Γ(X, U) ↦ toXRing t • cls f U b')
       (restrict_app_liftSndAt f U b)
   · refine Eq.trans (clsValue_smul f U _ _) ?_
-    exact congrArg (fun t : Γ(X, U) => toXRing t • cls f U b)
+    exact congrArg (fun t : Γ(X, U) ↦ toXRing t • cls f U b)
       (restrict_app_liftFstAt f U b')
 
-/-! ### Vanishing on sections pulled back from the base -/
+/-! ### Sections from the base -/
 
-/-- **`p₂^♯ b - p₁^♯ b` vanishes on sections pulled back from `S`.** -/
+/-- If `b` comes from `S`, then `p₂^♯ b - p₁^♯ b = 0`. -/
 theorem deltaAt_appLE_eq_zero (V : S.Opens) (U : X.Opens) (hUV : U ≤ f ⁻¹ᵁ V) (a : Γ(S, V)) :
     deltaAt f U ((f.appLE V U hUV).hom a) = 0 :=
   DCAG.DiagonalDerivation.delta_appLE_eq_zero _ _ _ _ _ _ f
     (by rw [Category.assoc, Category.assoc, pullback.condition]) V hUV a
 
-/-- The ideal section of a pullback from `S` is zero. -/
+/-- If `b` comes from `S`, then the section `p₂^♯ b - p₁^♯ b` of the ideal sheaf is zero. -/
 theorem deltaIdealSection_appLE_eq_zero (V : S.Opens) (U : X.Opens) (hUV : U ≤ f ⁻¹ᵁ V)
     (a : Γ(S, V)) : deltaIdealSection f U ((f.appLE V U hUV).hom a) = 0 := by
   refine DCAG.Conormal.Locality.idealSheaf_section_injective
@@ -481,8 +398,7 @@ theorem deltaIdealSection_appLE_eq_zero (V : S.Opens) (U : X.Opens) (hUV : U ≤
   refine Eq.trans (idealValue_deltaIdealSection f U _) ?_
   exact (deltaAt_appLE_eq_zero f V U hUV a).trans (map_zero (idealι f (chart f U))).symm
 
-/-- **The conormal class vanishes on sections pulled back from `S`.** This is the third
-derivation axiom. -/
+/-- If `b` comes from `S`, then the class of `p₂^♯ b - p₁^♯ b` is zero. -/
 theorem cls_appLE_eq_zero (V : S.Opens) (U : X.Opens) (hUV : U ≤ f ⁻¹ᵁ V) (a : Γ(S, V)) :
     cls f U ((f.appLE V U hUV).hom a) = 0 :=
   have h : quotientApp f (chart f U)
@@ -492,16 +408,16 @@ theorem cls_appLE_eq_zero (V : S.Opens) (U : X.Opens) (hUV : U ≤ f ⁻¹ᵁ V)
       (map_zero (quotientApp f (chart f U)))
   (congrArg (clsRestrict f U) h).trans (map_zero (clsRestrict f U))
 
-/-! ### Compatibility with restriction -/
+/-! ### Restriction -/
 
-/-- `deltaAt` commutes with restriction, the charts being monotone. -/
+/-- The section `p₂^♯ b - p₁^♯ b` commutes with restriction. -/
 theorem deltaAt_restrict {U U' : X.Opens} (h : U' ≤ U) (b : Γ(X, U)) :
     ((pullback.diagonal f).coborderRange.toScheme.presheaf.map
         (homOfLE (chart_mono f h)).op).hom (deltaAt f U b) =
       deltaAt f U' ((X.presheaf.map (homOfLE h).op).hom b) :=
   DCAG.DiagonalDerivation.delta_restrict _ _ _ _ _ _ U' h (chart f U') (chart_mono f h) _ _ b
 
-/-- `deltaIdealSection` commutes with restriction. -/
+/-- The section `p₂^♯ b - p₁^♯ b` of the ideal sheaf commutes with restriction. -/
 theorem deltaIdealSection_restrict {U U' : X.Opens} (h : U' ≤ U) (b : Γ(X, U)) :
     (DCAG.ClosedImmersion.idealSheaf
           (pullback.diagonal f).liftCoborder.toLRSHom.toShHom).val.map
@@ -519,7 +435,7 @@ theorem deltaIdealSection_restrict {U U' : X.Opens} (h : U' ≤ U) (b : Γ(X, U)
       (homOfLE (chart_mono f h)).op).hom) (idealValue_deltaIdealSection f U b)) ?_
   exact (deltaAt_restrict f h b).trans (idealValue_deltaIdealSection f U' _).symm
 
-/-- **The conormal class commutes with restriction.** This is the fourth derivation axiom. -/
+/-- The class of `p₂^♯ b - p₁^♯ b` commutes with restriction. -/
 theorem cls_restrict {U U' : X.Opens} (h : U' ≤ U) (b : Γ(X, U)) :
     (DCAG.Conormal.conormalSheaf (pullback.diagonal f)).val.map (homOfLE h).op (cls f U b) =
       cls f U' ((X.presheaf.map (homOfLE h).op).hom b) := by
@@ -544,5 +460,3 @@ theorem cls_restrict {U U' : X.Opens} (h : U' ≤ U) (b : Γ(X, U)) :
 end Class
 
 end DCAG.LeibnizDerivation
-
-end

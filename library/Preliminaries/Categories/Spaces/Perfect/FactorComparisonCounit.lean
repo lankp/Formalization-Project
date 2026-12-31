@@ -2,53 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/FactorComparisonCounit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisComparison
 
 /-!
-# The comparison of left adjoints attached to a factorization is a counit
+# The comparison of left adjoints of a factorization and the counit
 
-Let `R : A ⥤ D` and `Q : D ⥤ E` be composable functors with an identification
-`e : R ⋙ Q ≅ T`, and let `L ⊣ T`, `L' ⊣ R` be left adjoints.  The comparison
-`CategoryTheory.Adjunction.factorLeftAdjointComparison` is then a natural transformation
-`T ⋙ L ⟶ R ⋙ L'`.
-
-Suppose moreover that `Q` itself has a left adjoint `L'' ⊣ Q`.  Then `L'' ⋙ L'` is a left
-adjoint of `R ⋙ Q`, hence of `T` through `e`, and this file identifies the comparison: it is the
-canonical isomorphism `L ≅ L'' ⋙ L'` of left adjoints of `T`, followed by `L'` applied to the
-counit of `L'' ⊣ Q` read through `e`.
-
-In the Mayer–Vietoris situation of Stacks 08GV this says that the comparison
-`j_{P!}(F|_P) ⟶ j_{V!}(F|_V)` out of the intersection of an elementary distinguished square is
-`j_{V!}` applied to the counit of the extension-by-zero adjunction along the second projection
-`P ⟶ V`.  Since Equation 08GU computes the stalk of `j_{V!}` of a map as the direct sum of the
-stalks of that map at the lifts, this is what reduces the invertibility of the comparison on
-stalks to the invertibility of a counit on stalks.
+Let `R : A ⥤ D` and `Q : D ⥤ E` be functors with an isomorphism `e : R ⋙ Q ≅ T`, and let `L ⊣ T`,
+`L' ⊣ R` and `L'' ⊣ Q`. Then `L'' ⋙ L'` is a left adjoint of `T`, and the comparison
+`T ⋙ L ⟶ R ⋙ L'` is the isomorphism `L ≅ L'' ⋙ L'` followed by `L'` of the counit of `L'' ⊣ Q`.
 
 ## Main definitions
 
-* `CategoryTheory.Adjunction.factorComposed`: the composite `L'' ⋙ L'` as a left adjoint of `T`.
+* `CategoryTheory.Adjunction.factorComposed`: the composite `L'' ⋙ L'` as a left adjoint of `T`
 
 ## Main results
 
-* `CategoryTheory.Adjunction.factorUnit_app` and
-  `CategoryTheory.Adjunction.homEquiv_factorLeftAdjointComparison_app`: the comparison is, by
-  definition, the adjoint transpose of the unit of `L' ⊣ R` read through `e`.
-* `CategoryTheory.Adjunction.factorLeftAdjointComparison_app`: **the comparison is `L'` of a
-  counit**, up to the canonical isomorphism of left adjoints of `T`.
+* `CategoryTheory.Adjunction.homEquiv_factorLeftAdjointComparison_app`: the transpose of the
+  comparison is the unit of `L' ⊣ R`
+* `CategoryTheory.Adjunction.factorLeftAdjointComparison_app`: the comparison is `L'` of the counit
 
-## Implementation notes
+## References
 
-The proof is the adjoint transpose and nothing else.  Both sides are maps out of `L` applied to
-`T`, so they agree as soon as their transposes under `L ⊣ T` do; the transpose of the left side
-is the defining one by construction, and the transpose of the right side is computed by the
-naturality of `e`, the naturality of the unit of `L' ⊣ R`, the naturality of the unit of
-`L'' ⊣ Q` and the right triangle identity of `L'' ⊣ Q`, in that order.  The only input beyond
-formal manipulation is `CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app`, which says that
-the canonical isomorphism of two left adjoints of `T` carries one unit to the other.
+* [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
 -/
 
 @[expose] public noncomputable section
@@ -85,8 +64,8 @@ theorem Adjunction.factorUnit_app (adj' : L' ⊣ R) (F : A) :
       e.inv.app F ≫ Q.map (adj'.unit.app (R.obj F)) ≫ e.hom.app (L'.obj (R.obj F)) := by
   simp [Adjunction.factorUnit]
 
-/-- **The comparison of left adjoints attached to a factorization is the adjoint transpose of
-the restricted unit**, read at one object. -/
+/-- The comparison of left adjoints attached to a factorization is the adjoint transpose of
+the restricted unit, read at one object. -/
 theorem Adjunction.homEquiv_factorLeftAdjointComparison_app (adj : L ⊣ T) (adj' : L' ⊣ R)
     (F : A) :
     adj.homEquiv (T.obj F) ((R ⋙ L').obj F)
@@ -100,7 +79,7 @@ theorem Adjunction.homEquiv_factorLeftAdjointComparison_app (adj : L ⊣ T) (adj
     (Adjunction.factorLeftAdjointComparison R Q T e adj adj') F
   rw [← h2, h]
 
-/-- **`L'' ⋙ L'` is a left adjoint of `T`**: it is a left adjoint of `R ⋙ Q`, which `e`
+/-- `L'' ⋙ L'` is a left adjoint of `T`: it is a left adjoint of `R ⋙ Q`, which `e`
 identifies with `T`. -/
 def Adjunction.factorComposed (adj' : L' ⊣ R) (adj'' : L'' ⊣ Q) : (L'' ⋙ L') ⊣ T :=
   (adj''.comp adj').ofNatIsoRight e
@@ -125,7 +104,7 @@ theorem Adjunction.unit_comp_map_counit_comparison (adj'' : L'' ⊣ Q) (F : A) :
     adj''.right_triangle_components]
   exact Category.comp_id _
 
-/-- **The comparison of left adjoints attached to a factorization is `L'` of a counit.**  Given a
+/-- The comparison of left adjoints attached to a factorization is `L'` of a counit.  Given a
 left adjoint `L'' ⊣ Q` of the second factor, the comparison `T ⋙ L ⟶ R ⋙ L'` is the canonical
 isomorphism `L ≅ L'' ⋙ L'` of left adjoints of `T`, followed by `L'` applied to the counit of
 `L'' ⊣ Q` read through `e`. -/
@@ -150,37 +129,8 @@ theorem Adjunction.factorLeftAdjointComparison_app (adj : L ⊣ T) (adj' : L' �
       adj'.unit.app (L''.obj (T.obj F)) ≫
         R.map (L'.map (L''.map (e.inv.app F) ≫ adj''.counit.app (R.obj F))) :=
     adj'.unit.naturality (L''.map (e.inv.app F) ≫ adj''.counit.app (R.obj F))
-  symm
-  calc (adj''.unit.app (T.obj F) ≫ Q.map (adj'.unit.app (L''.obj (T.obj F))) ≫
-          e.hom.app (L'.obj (L''.obj (T.obj F)))) ≫
-        T.map (L'.map (L''.map (e.inv.app F) ≫ adj''.counit.app (R.obj F)))
-      = adj''.unit.app (T.obj F) ≫ Q.map (adj'.unit.app (L''.obj (T.obj F))) ≫
-          e.hom.app (L'.obj (L''.obj (T.obj F))) ≫
-            T.map (L'.map (L''.map (e.inv.app F) ≫
-              adj''.counit.app (R.obj F))) := by
-        simp only [Category.assoc]
-    _ = adj''.unit.app (T.obj F) ≫ Q.map (adj'.unit.app (L''.obj (T.obj F))) ≫
-          Q.map (R.map (L'.map (L''.map (e.inv.app F) ≫ adj''.counit.app (R.obj F)))) ≫
-            e.hom.app (L'.obj (R.obj F)) := by
-        rw [he]
-    _ = adj''.unit.app (T.obj F) ≫
-          Q.map (adj'.unit.app (L''.obj (T.obj F)) ≫
-            R.map (L'.map (L''.map (e.inv.app F) ≫ adj''.counit.app (R.obj F)))) ≫
-            e.hom.app (L'.obj (R.obj F)) := by
-        rw [Q.map_comp]
-        simp only [Category.assoc]
-    _ = adj''.unit.app (T.obj F) ≫
-          Q.map ((L''.map (e.inv.app F) ≫ adj''.counit.app (R.obj F)) ≫
-            adj'.unit.app (R.obj F)) ≫ e.hom.app (L'.obj (R.obj F)) := by
-        rw [hu]
-    _ = (adj''.unit.app (T.obj F) ≫
-          Q.map (L''.map (e.inv.app F) ≫ adj''.counit.app (R.obj F))) ≫
-            Q.map (adj'.unit.app (R.obj F)) ≫ e.hom.app (L'.obj (R.obj F)) := by
-        rw [Q.map_comp]
-        simp only [Category.assoc]
-    _ = e.inv.app F ≫ Q.map (adj'.unit.app (R.obj F)) ≫
-          e.hom.app (L'.obj (R.obj F)) := by
-        rw [hγ]
+  rw [Category.assoc, Category.assoc, he, ← Q.map_comp_assoc, ← hu, Q.map_comp_assoc,
+    reassoc_of% hγ]
 
 end CategoryTheory
 

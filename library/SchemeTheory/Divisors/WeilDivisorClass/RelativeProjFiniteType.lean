@@ -2,58 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/WeilDivisorClass/RelativeProjFiniteType.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Charts.Descent
 import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Charts.Descent
 
 /-!
-# Finite type of the relative homogeneous spectrum
+# A relative `Proj` of finite type
 
-Let `S` be a scheme carrying a quasi-coherent, commutative, nonnegatively graded
-`𝒪_S`-algebra `𝒜`, and let `p : Proj_S(𝒜) ⟶ S` be its relative homogeneous spectrum. If `𝒜` is
-of finite type as a sheaf of `𝒪_S`-algebras then `p` is of finite type, that is, locally of
-finite type and quasi-compact.
-
-Both properties are affine-local on the base. Over an affine open `U` on which the graded ring
-of sections `A = 𝒜(U)` is a finite type `Γ(S, U)`-algebra, the fibre of `p` is the chart
-`Proj A`, whose structure morphism to `U` factors as
-`Proj A ⟶ Spec A_0 ⟶ Spec Γ(S, U) ≅ U`. The first map is of finite type and quasi-compact for
-every graded ring, the second because `Γ(S, U) ⟶ A_0` is of finite type — it is the composite
-of a finite type map with the surjection `A ⟶ A_0` — and the third is an isomorphism.
+Let `𝒜` be a quasi-coherent graded algebra of finite type on a scheme `S`. The relative `Proj` of
+`𝒜` is locally of finite type and quasi-compact over `S`. Over an affine open `U` its chart is `Proj
+𝒜(U) ⟶ Spec 𝒜₀(U) ⟶ U`.
 
 ## Main definitions
 
-* `DCAG.RelativeProj.Situation.IsFiniteType` — the graded algebra is of finite type over the
-  structure sheaf: every point of the base has an affine neighbourhood over which the graded
-  ring of sections is a finite type algebra over the sections of the structure sheaf.
+* `DCAG.RelativeProj.Situation.IsFiniteType`: the graded algebra is of finite type over the base.
 
 ## Main results
 
-* `DCAG.RelativeProj.Situation.relativeProj_locallyOfFiniteType` and
-  `DCAG.RelativeProj.Situation.relativeProj_quasiCompact` — the structure morphism of the
-  relative homogeneous spectrum of a finite type graded algebra is of finite type.
-
-## Implementation notes
-
-That `A` is a finite type algebra over its degree-zero part, which is what the chart needs, is
-deduced from finite type over `Γ(S, U)` and the scalar tower `Γ(S, U) ⟶ A_0 ⟶ A`; the tower
-commutes because the structure-sheaf map lands in degree zero, which is
-`DCAG.RelativeProj.Situation.SectionRingStructure.baseMap_apply`.
-
-Stacks 07ZY also asserts that the twists `𝒪_X(d)` of the relative homogeneous spectrum are
-finite type `𝒪_X`-modules; no declaration in this file carries the tag.  The twists are
-`DCAG.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra` of
-`library/SchemeTheory/ConstructionsOfSchemes/GluedTwistAlgebra/Assemble.lean` (Tag 01NR), the
-finite-type
-assertion at those twists is
-`DCAG.AlgebraicGeometry.RelativeProjFiniteType.isFiniteType_relativeProjTwist` of
-`StacksFrontier/AlgebraicGeometry/RelativeProjFiniteType/GluedTwists.lean`, and the morphism half
-is registered in `StacksFrontier/AlgebraicGeometry/RelativeProjFiniteType/Basic.lean`.
+* `DCAG.RelativeProj.Situation.relativeProj_locallyOfFiniteType`
+* `DCAG.RelativeProj.Situation.relativeProj_quasiCompact`
 
 ## References
 
@@ -70,8 +41,8 @@ namespace DCAG.RelativeProj.Situation
 
 variable (s : Situation.{u})
 
-/-- The chart of the relative homogeneous spectrum over an affine open on which the graded ring
-of sections is a finite type algebra is of finite type and quasi-compact over that open. -/
+/-- If the section ring over an affine open is of finite type, then the chart over it is of finite
+type and quasi-compact. -/
 private theorem projInclusionToOpen_properties (U : s.base.Opens) (hU : IsAffineOpen U)
     (hft : (show Γ(s.base, U) →+* s.sectionRing U from s.sectionRingBaseMap U).FiniteType) :
     LocallyOfFiniteType (projInclusionToOpen s U hU) ∧
@@ -83,22 +54,9 @@ private theorem projInclusionToOpen_properties (U : s.base.Opens) (hU : IsAffine
     (show R →+* A from s.sectionRingBaseMap U)
   let _ : Algebra R A := (show R →+* A from s.sectionRingBaseMap U).toAlgebra
   let _ : Algebra R A₀ := φ.toAlgebra
-  have hcomp : (algebraMap A₀ A).comp φ = algebraMap R A := by
-    ext r i
-    have hmem : s.sectionRingBaseMap U r ∈ s.sectionRingGrading U 0 := by
-      change s.sectionRingBaseMap U r ∈ (DirectSum.of (s.sectionPieces U) 0).range
-      let r' : (forget₂ CommRingCat RingCat).obj R := r
-      change (s.sectionRingStructure).baseMap U r' ∈ _
-      rw [(s.sectionRingStructure).baseMap_apply U r']
-      exact ⟨_, rfl⟩
-    have hproj : φ r = ⟨s.sectionRingBaseMap U r, hmem⟩ := by
-      refine Subtype.ext ?_
-      change GradedRing.projZeroRingHom (s.sectionRingGrading U)
-        (s.sectionRingBaseMap U r) = s.sectionRingBaseMap U r
-      rw [GradedRing.projZeroRingHom_apply,
-        DirectSum.decompose_of_mem_same (s.sectionRingGrading U) hmem]
-    change ((φ r : A₀) : A) i = (s.sectionRingBaseMap U r) i
-    rw [hproj]
+  have hcomp : (algebraMap A₀ A).comp φ = algebraMap R A := RingHom.ext fun r ↦
+    congrArg Subtype.val (GradedRing.projZeroRingHom'_apply_coe (s.sectionRingGrading U)
+      ⟨s.sectionRingBaseMap U r, sectionRingBaseMap_mem_zero s U r⟩)
   let _ : IsScalarTower R A₀ A := IsScalarTower.of_algebraMap_eq' hcomp.symm
   let _ : Algebra.FiniteType R A := RingHom.finiteType_algebraMap.mp hft
   let _ : Algebra.FiniteType A₀ A := Algebra.FiniteType.of_restrictScalars_finiteType R A₀ A
@@ -113,9 +71,8 @@ private theorem projInclusionToOpen_properties (U : s.base.Opens) (hU : IsAffine
     ⟨inferInstance, inferInstance⟩
   simpa [projInclusionToOpen, sectionRingZeroMap, φ] using h
 
-/-- Over an affine open on which the graded ring of sections is a finite type algebra, the
-restriction of the structure morphism of the relative homogeneous spectrum is of finite type and
-quasi-compact: the chart square identifies it with the chart's structure morphism. -/
+/-- If the section ring over an affine open `U` is of finite type, then the relative `Proj` is of
+finite type and quasi-compact over `U`. -/
 private theorem relativeProj_restrict_properties (U : s.base.Opens) (hU : IsAffineOpen U)
     (hft : (show Γ(s.base, U) →+* s.sectionRing U from s.sectionRingBaseMap U).FiniteType) :
     LocallyOfFiniteType (relativeProjToBase s ∣_ U) ∧ QuasiCompact (relativeProjToBase s ∣_ U) := by
@@ -128,21 +85,20 @@ private theorem relativeProj_restrict_properties (U : s.base.Opens) (hU : IsAffi
   rw [← he]
   exact ⟨inferInstance, inferInstance⟩
 
-/-- The graded algebra of a relative `Proj` situation is of finite type as a sheaf of algebras
-over the structure sheaf: every point of the base has an affine neighbourhood over which the
-graded ring of sections is a finite type algebra over the sections of the structure sheaf. -/
+/-- Every point of the base has an affine neighborhood over which the section ring is of finite
+type. -/
 def IsFiniteType : Prop :=
   ∀ x : s.base, ∃ U : s.base.Opens, IsAffineOpen U ∧ x ∈ U ∧
     (show Γ(s.base, U) →+* s.sectionRing U from s.sectionRingBaseMap U).FiniteType
 
-/-- The affine opens witnessing finite type cover the base. -/
+/-- Affine neighborhoods of all points cover the base. -/
 private theorem iSup_eq_top_of_isFiniteType {U : s.base → s.base.Opens}
     (hU : ∀ x, IsAffineOpen (U x)) (hmem : ∀ x, x ∈ U x) :
     (⨆ x, ((⟨U x, hU x⟩ : s.base.affineOpens) : s.base.Opens)) = ⊤ :=
-  eq_top_iff.mpr fun x _ => Opens.mem_iSup.mpr ⟨x, hmem x⟩
+  eq_top_iff.mpr fun x _ ↦ Opens.mem_iSup.mpr ⟨x, hmem x⟩
 
-/-- **Stacks 07ZY.** The structure morphism of the relative homogeneous spectrum of a finite
-type quasi-coherent graded algebra is locally of finite type. -/
+/-- The relative `Proj` of a graded algebra of finite type is locally of finite type over the base.
+-/
 @[ega "II 2.7.1" "more general", ega "II 3.1.3" "partial", ega "II 4.6.18" "partial"]
 theorem relativeProj_locallyOfFiniteType (hs : IsFiniteType s) :
     LocallyOfFiniteType (relativeProjToBase s) := by
@@ -150,25 +106,24 @@ theorem relativeProj_locallyOfFiniteType (hs : IsFiniteType s) :
   let _ : HasAffineProperty @LocallyOfFiniteType _ :=
     HasRingHomProperty.HasAffineProperty @LocallyOfFiniteType
   refine (HasAffineProperty.iff_of_iSup_eq_top (P := @LocallyOfFiniteType)
-    (fun x => (⟨U x, hU x⟩ : s.base.affineOpens))
-    (iSup_eq_top_of_isFiniteType s hU hmem)).2 fun x => ?_
+    (fun x ↦ (⟨U x, hU x⟩ : s.base.affineOpens))
+    (iSup_eq_top_of_isFiniteType s hU hmem)).2 fun x ↦ ?_
   let _ : IsAffine (U x).toScheme := hU x
   exact (HasAffineProperty.iff_of_isAffine (P := @LocallyOfFiniteType)).mp
     (relativeProj_restrict_properties s (U x) (hU x) (hft x)).1
 
-/-- **Stacks 07ZY.** The structure morphism of the relative homogeneous spectrum of a finite
-type quasi-coherent graded algebra is quasi-compact. -/
+/-- The relative `Proj` of a graded algebra of finite type is quasi-compact over the base. -/
 @[ega "II 4.6.18" "partial"]
 theorem relativeProj_quasiCompact (hs : IsFiniteType s) :
     QuasiCompact (relativeProjToBase s) := by
   choose U hU hmem hft using hs
   let inst :=
     AlgebraicGeometry.instHasAffinePropertyQuasiCompactCompactSpaceCarrierCarrierCommRingCat
-  refine (@HasAffineProperty.iff_of_iSup_eq_top @QuasiCompact (fun X _ _ _ => CompactSpace X)
-    inst _ _ _ _ (fun x => (⟨U x, hU x⟩ : s.base.affineOpens))
-    (iSup_eq_top_of_isFiniteType s hU hmem)).2 fun x => ?_
+  refine (@HasAffineProperty.iff_of_iSup_eq_top @QuasiCompact (fun X _ _ _ ↦ CompactSpace X)
+    inst _ _ _ _ (fun x ↦ (⟨U x, hU x⟩ : s.base.affineOpens))
+    (iSup_eq_top_of_isFiniteType s hU hmem)).2 fun x ↦ ?_
   let _ : IsAffine (U x).toScheme := hU x
-  exact (@HasAffineProperty.iff_of_isAffine @QuasiCompact (fun X _ _ _ => CompactSpace X)
+  exact (@HasAffineProperty.iff_of_isAffine @QuasiCompact (fun X _ _ _ ↦ CompactSpace X)
     inst _ _ _ inferInstance).mp
     (relativeProj_restrict_properties s (U x) (hU x) (hft x)).2
 

@@ -2,33 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartRestrictionFunctorial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestriction
-public import Mathlib.AlgebraicGeometry.Modules.Presheaf
 public import SchemeTheory.Descent.SectionUniverseLiftColimits
 
 /-!
-# Functoriality of the restriction of a module to an étale scheme chart
-
-Let `X` be an algebraic space over a scheme `S` of a big fppf site and let `U` be an étale
-scheme chart of `X`. The restriction `F ↦ F|_U` of an `𝒪_X`-module to the chart is
-`AlgebraicGeometry.Space.restrictToChart`, built as a pushforward of sections followed by
-Zariski sheafification. Each of those steps is a functor, and this file assembles them into a
-functor of the module; in particular an isomorphism of `𝒪_X`-modules restricts to the chart.
+# Restriction of modules to an étale chart as a functor
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.restrictToChartFunctor` is the restriction to an étale scheme chart
-  as a functor of the module: the composite of the three steps of
-  `AlgebraicGeometry.Space.restrictToChart` — raising the universe of the sections with
-  `SheafOfModules.uliftForPresentationFunctor`, changing scalars along
-  `AlgebraicGeometry.Space.chartRestrictionRingHom`, and sheafifying for the Zariski topology of
-  the chart.
-* `AlgebraicGeometry.Space.restrictToChartIso` restricts an isomorphism of `𝒪_X`-modules to an
-  étale scheme chart.
+* `AlgebraicGeometry.Space.restrictToChartFunctor`: the restriction of $𝒪_X$-modules to an étale
+  chart, as a functor.
+* `AlgebraicGeometry.Space.restrictToChartIso`: the restriction of an isomorphism of $𝒪_X$-modules.
 
 ## References
 
@@ -48,11 +41,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X)
 
-/-- The restriction of an `𝒪_X`-module to an étale scheme chart `U`, functorially in the
-module: each of the three steps of `AlgebraicGeometry.Space.restrictToChart` — raising the
-universe of the sections, changing scalars along
-`AlgebraicGeometry.Space.chartRestrictionRingHom`, and Zariski sheafification — is a functor,
-and this is their composite. -/
+/-- The restriction of $𝒪_X$-modules to an étale chart, as a functor. Its value at a module is
+`AlgebraicGeometry.Space.restrictToChart`. -/
 noncomputable def restrictToChartFunctor (U : SmallEtale B S hS X) :
     Modules.{u, m} B S hS X hX ⥤
       SheafOfModules.{max u m} (etaleChartScheme B S hS U).ringCatSheaf := by
@@ -67,8 +57,7 @@ noncomputable def restrictToChartFunctor (U : SmallEtale B S hS X) :
     PresheafOfModules.sheafification.{max u m}
       (𝟙 (etaleChartScheme B S hS U).ringCatSheaf.obj)
 
-/-- An isomorphism of `𝒪_X`-modules restricts to an isomorphism of their restrictions to an
-étale scheme chart. -/
+/-- An isomorphism of $𝒪_X$-modules restricts to an isomorphism on an étale chart. -/
 noncomputable def restrictToChartIso {G G' : Modules.{u, m} B S hS X hX} (e : G ≅ G')
     (U : SmallEtale B S hS X) :
     restrictToChart B S hS hX G U ≅ restrictToChart B S hS hX G' U :=

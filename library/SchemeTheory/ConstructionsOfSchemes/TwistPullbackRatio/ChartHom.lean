@@ -2,31 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistPullbackRatio/ChartHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import SchemeTheory.ConstructionsOfSchemes.ChartTransNonNested.TwistSectionOn
 public import SchemeTheory.ConstructionsOfSchemes.ProjAwayChartFactor.Forward
 public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackRatio.Basic
 public import SchemeTheory.Schemes.PullbackSections.Affine
 
 /-!
-# The transition ratio of a pulled-back degree-one section, as a chart homomorphism
+# The ratio of the pullbacks of two sections of `𝒪(1)`
 
-On the standard open `D₊(q)` of a graded ring the degree-one section of `p` is the fraction `p/q`
-times the degree-one section of `q`. Pulled back along a morphism `g` into `Proj 𝒮` landing in
-`D₊(q)`, the scalar becomes the value at `p/q` of the chart homomorphism
-`DCAG.AlgebraicGeometry.ProjF1DegreeOneChart.chartHomEquiv` of `g`.
+Let `p` and `q` be elements of degree one of a graded ring `𝒮` and `g` a morphism to `Proj 𝒮` with
+image in `D₊(q)`. The pullback of the section `p` of `𝒪(1)` is the pullback of the function `p / q`
+times the pullback of the section `q`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.pullbackSection_smul`: pulling a section back is semilinear
-  over `AlgebraicGeometry.Scheme.Hom.appLE`.
-* `AlgebraicGeometry.Scheme.Modules.pullbackSection_res`: pulling back a restricted section is
-  pulling back the section.
-* `DCAG.TwistPullbackRatio.pullbackSection_degreeSection_eq_smul`: for `g` landing in `D₊(q)`
-  the pullback of the degree-one section of `p` is `chartHomEquiv ⟨g, hg⟩ (p/q)` times the
-  pullback of the degree-one section of `q`.
+* `pullbackSection_smul`: the pullback of a multiple of a section is the pullback of the scalar
+  times the pullback of the section.
+* `pullbackSection_res`: restriction from `U` to `U'` followed by pullback to `V ≤ f⁻¹U'` is
+  pullback from `U` to `V`.
+* `pullbackSection_degreeSection_eq_smul`: let `p` and `q` have degree one and let `g` be a morphism
+  to `Proj 𝒮` with image in `D₊(q)`. The pullback of the section `p` of `𝒪(1)` is the image of `p /
+  q` times the pullback of the section `q`.
 
 ## References
 
@@ -46,23 +48,22 @@ universe u w
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- Pulling a section back is semilinear: the pullback of `r • a` is `f.appLE U V h r` times the
-pullback of `a`. -/
-public theorem pullbackSection_smul {X Y : Scheme.{u}} (f : Y ⟶ X) (F : X.Modules)
+/-- The pullback of a multiple of a section is the pullback of the scalar times the pullback of the
+section. -/
+theorem pullbackSection_smul {X Y : Scheme.{u}} (f : Y ⟶ X) (F : X.Modules)
     (U : X.Opens) (V : Y.Opens) (h : V ≤ f ⁻¹ᵁ U) (r : Γ(X, U)) (a : Γ(F, U)) :
     pullbackSection f F U V h (r • a) =
       (((Scheme.Modules.pullback f).obj F).smul (f.appLE U V h r)).asHom.hom
         (pullbackSection f F U V h a) := by
   have hps : ∀ b : Γ(F, U), pullbackSection f F U V h b =
       ((Scheme.Modules.pullback f).obj F).presheaf.map (homOfLE h).op
-        (DCAG.TwistPullbackRatio.pbSec f F U b) := fun _ ↦ rfl
-  rw [hps, hps, DCAG.TwistPullbackRatio.pbSec_smul, Scheme.Modules.map_smul,
+        (DCAG.AlgebraicGeometry.PullbackUnit.pullbackSectionOn f F U b) := fun _ ↦ rfl
+  rw [hps, hps, DCAG.AlgebraicGeometry.PullbackUnit.pullbackSectionOn_smul, Scheme.Modules.map_smul,
     Scheme.Modules.smul_apply]
   rfl
 
-/-- A section over `U` restricted to a smaller open `U'` and then pulled back to `V ≤ f⁻¹U'` is
-the pullback of the original section to `V`. -/
-public theorem pullbackSection_res {X Y : Scheme.{u}} (f : Y ⟶ X) (F : X.Modules)
+/-- Restriction from `U` to `U'` followed by pullback to `V ≤ f⁻¹U'` is pullback from `U` to `V`. -/
+theorem pullbackSection_res {X Y : Scheme.{u}} (f : Y ⟶ X) (F : X.Modules)
     {U U' : X.Opens} (hU : U' ≤ U) (V : Y.Opens) (h : V ≤ f ⁻¹ᵁ U') (a : Γ(F, U)) :
     pullbackSection f F U' V h (F.presheaf.map (homOfLE hU).op a) =
       pullbackSection f F U V (h.trans ((Opens.map f.base).map (homOfLE hU)).le) a := by
@@ -107,10 +108,9 @@ attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
   DCAG.SheafOfModules.TensorSheafification.structureSheaf
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
-/-- Let `p` and `q` be degree-one elements of a graded ring and let `g` be a morphism into
-`Proj 𝒮` whose preimage of the standard open `D₊(q)` is everything. Then the pullback along `g` of
-the degree-one section of `p` is the value of the chart homomorphism of `g` at the fraction `p/q`
-times the pullback of the degree-one section of `q`. -/
+/-- Let `p` and `q` have degree one and let `g` be a morphism to `Proj 𝒮` with image in `D₊(q)`. The
+pullback of the section `p` of `𝒪(1)` is the image of `p / q` times the pullback of the section `q`.
+-/
 theorem pullbackSection_degreeSection_eq_smul {Y : Scheme.{u}} {p q : S} (hp : p ∈ 𝒮 1)
     (hq : q ∈ 𝒮 1) (g : Y ⟶ AlgebraicGeometry.Proj 𝒮)
     (hg : g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒮 q = ⊤) :
@@ -130,8 +130,8 @@ theorem pullbackSection_degreeSection_eq_smul {Y : Scheme.{u}} {p q : S} (hp : p
       φ.hom (Away.mk 𝒮 hq 1 p (by simpa using hp)))
     (DCAG.AlgebraicGeometry.ProjAwayChartFactor.chartHomEquiv_apply 𝒮 hq Nat.one_pos hg)
   dsimp only at hscal
-  rw [degreeSection_res_eq 𝒮 hp hq, Scheme.Modules.pullbackSection_smul, hscal]
-  rfl
+  rw [degreeSection_res_eq 𝒮 hp hq, Scheme.Modules.pullbackSection_smul]
+  exact congrArg (fun r ↦ (((Scheme.Modules.pullback g).obj (O1 𝒮)).smul r).asHom.hom _) hscal.symm
 
 end DCAG.TwistPullbackRatio
 

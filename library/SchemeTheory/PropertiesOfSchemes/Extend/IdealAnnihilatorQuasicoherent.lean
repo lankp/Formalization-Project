@@ -2,56 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QuasiCoherent/Extend/IdealAnnihilatorQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
 public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
 public import SchemeTheory.PropertiesOfSchemes.Extend.IdealAnnihilator
 public import SchemeTheory.PropertiesOfSchemes.PrincipalOpens.Sections
 public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.QuasiCoherentExtension
-public import SchemeTheory.Schemes.QcohLimits.Basic
 
 /-!
 # Quasi-coherence of the sections annihilated by an ideal sheaf
 
-Let `X` be a scheme, let `I` be a quasi-coherent sheaf of ideals of finite type — recorded as a
-quasi-coherent module `I` together with a monomorphism `i : I ⟶ 𝒪_X` — and let `F` be a
-quasi-coherent `𝒪_X`-module. `AlgebraicGeometry.annihilatorSubsheaf` is the subsheaf of `F`
-whose sections are annihilated by `I`. This file proves that it is again quasi-coherent, that on
-an affine open its sections are tested by the sections of `I` over that open alone, and that its
-stalk at a point is the submodule of the stalk of `F` annihilated by the stalk of `I`.
+Let `X` be a scheme, `I` a quasi-coherent ideal sheaf, given by a monomorphism `i : I ⟶ 𝒪_X`, and
+`F` a module on `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.annihilatorSubsheaf_isQuasicoherent`: the annihilator subsheaf is
-  quasi-coherent.
-* `AlgebraicGeometry.mem_annihilatorSubsheaf_iff_of_isAffine`: on an affine open, a section lies
-  in the annihilator subsheaf as soon as it is killed by the sections of `I` over that open.
-* `AlgebraicGeometry.mem_range_stalk_annihilatorSubsheaf_iff`: the image of the stalk of the
-  annihilator subsheaf in the stalk of `F` consists of the germs killed by the ideal.
+* `AlgebraicGeometry.annihilatorSubsheaf_isQuasicoherent`: if `F` is quasi-coherent and `I` of
+  finite type, then the submodule of the sections of `F` annihilated by `I` is quasi-coherent.
+* `AlgebraicGeometry.mem_annihilatorSubsheaf_iff_of_isAffine`: over an affine open `U`, its sections
+  are those annihilated by `Γ(I, U)`.
+* `AlgebraicGeometry.mem_range_stalk_annihilatorSubsheaf_iff`: its stalks are the germs annihilated
+  by `I`.
 
-## Implementation notes
-
-The three statements are affine-local, and on an affine open `U` the module `Γ(I, U)` is finite
-over `Γ(X, U)`, by `DCAG.AlgebraicGeometry.CoherentFinite.finite_sections`. Choosing finitely
-many generators `a₁, …, aₙ` turns the annihilator of the whole ideal into the common kernel of
-the `n` multiplication endomorphisms, which is built here as the iterated kernel
-`smulKernelTower`. Each stage is quasi-coherent by
-`DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel`, so quasi-coherence follows from
-affine-locality, `AlgebraicGeometry.isQuasicoherent_of_restrict_isAffineOpen`.
-
-That the annihilation condition only has to be tested on an affine open itself, rather than on
-all smaller opens, uses that sections of a quasi-coherent module on a principal open are a
-localization, `AlgebraicGeometry.isLocalizedModule_restriction_basicOpen_of_qcqs`: a section of
-`I` over a principal open becomes, after multiplication by a unit, the restriction of a section
-over the ambient affine open.
-
-Rewriting underneath the scalar action is avoided throughout: the coefficient of `•` is a
-section of `X.ringCatSheaf`, which the presheaf of modules sees through a coercion that the
-keyed matching of `rw` does not look through, so each identity is stated as a `have` at the
-spelling the goal uses and composed with `congrArg` or inside a `calc`.
+These are [Stacks, Tag 01PO].
 
 ## References
 
@@ -68,16 +44,13 @@ universe u
 namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}} (I F : X.Modules) (i : I ⟶ SheafOfModules.unit X.ringCatSheaf)
-  [Mono i]
 
 /-! ### Multiplication by a global section -/
 
-omit [Mono i] in
-/-- Multiplication by a global section of the structure sheaf, as an endomorphism of a module
-on a scheme. -/
+/-- Multiplication by a global section of the structure sheaf, as an endomorphism of a module. -/
 private noncomputable def smulEndomorphism {Y : Scheme.{u}} (G : Y.Modules) (a : Γ(Y, ⊤)) :
     G ⟶ G :=
-  ⟨{ app := fun U =>
+  ⟨{ app := fun U ↦
         letI : CommSemiring (Y.ringCatSheaf.obj.obj U) :=
           inferInstanceAs (CommSemiring (Y.presheaf.obj U))
         ModuleCat.ofHom (LinearMap.lsmul _ (G.val.obj U)
@@ -98,7 +71,7 @@ private noncomputable def smulEndomorphism {Y : Scheme.{u}} (G : Y.Modules) (a :
         rw [G.val.map_smul]
         exact congrArg (· • G.val.map f x) hcoeff.symm }⟩
 
-omit [Mono i] in
+/-- Multiplication by a global section commutes with morphisms. -/
 private lemma smulEndomorphism_naturality {Y : Scheme.{u}} {G H : Y.Modules} (φ : G ⟶ H)
     (a : Γ(Y, ⊤)) :
     smulEndomorphism G a ≫ φ = φ ≫ smulEndomorphism H a := by
@@ -111,22 +84,19 @@ private lemma smulEndomorphism_naturality {Y : Scheme.{u}} {G H : Y.Modules} (φ
 
 /-! ### The common kernel of finitely many multiplications -/
 
-omit [Mono i] in
-/-- The iterated kernel of the first `n` multiplication endomorphisms of a sequence of global
-sections. -/
+/-- The common kernel of the multiplications by the first `n` members of a sequence of global
+sections, as an iterated kernel. -/
 private noncomputable def smulKernelTower {Y : Scheme.{u}} (G : Y.Modules) (a : ℕ → Γ(Y, ⊤)) :
     ℕ → Y.Modules
   | 0 => G
   | n + 1 => kernel (smulEndomorphism (smulKernelTower G a n) (a n))
 
-omit [Mono i] in
-/-- The canonical monomorphism from the `n`-th stage of `smulKernelTower` into the module. -/
+/-- The inclusion of the common kernel `smulKernelTower G a n` into `G`. -/
 private noncomputable def smulKernelTowerι {Y : Scheme.{u}} (G : Y.Modules) (a : ℕ → Γ(Y, ⊤)) :
     ∀ n, smulKernelTower G a n ⟶ G
   | 0 => 𝟙 G
   | n + 1 => kernel.ι (smulEndomorphism (smulKernelTower G a n) (a n)) ≫ smulKernelTowerι G a n
 
-omit [Mono i] in
 private instance smulKernelTower_isQuasicoherent {Y : Scheme.{u}} (G : Y.Modules)
     (a : ℕ → Γ(Y, ⊤)) [G.IsQuasicoherent] (n : ℕ) : (smulKernelTower G a n).IsQuasicoherent := by
   induction n with
@@ -136,7 +106,6 @@ private instance smulKernelTower_isQuasicoherent {Y : Scheme.{u}} (G : Y.Modules
       exact inferInstanceAs (kernel (smulEndomorphism (smulKernelTower G a n) (a n))
         ).IsQuasicoherent
 
-omit [Mono i] in
 private instance smulKernelTowerι_mono {Y : Scheme.{u}} (G : Y.Modules) (a : ℕ → Γ(Y, ⊤))
     (n : ℕ) : Mono (smulKernelTowerι G a n) := by
   induction n with
@@ -145,12 +114,12 @@ private instance smulKernelTowerι_mono {Y : Scheme.{u}} (G : Y.Modules) (a : �
       let := ih
       exact inferInstanceAs (Mono (kernel.ι _ ≫ smulKernelTowerι G a n))
 
-omit [Mono i] in
+/-- The first `n` members of the sequence annihilate the common kernel. -/
 private lemma smulKernelTowerι_comp_smulEndomorphism {Y : Scheme.{u}} (G : Y.Modules)
     (a : ℕ → Γ(Y, ⊤)) (n : ℕ) (k : ℕ) (hk : k < n) :
     smulKernelTowerι G a n ≫ smulEndomorphism G (a k) = 0 := by
   induction n with
-  | zero => omega
+  | zero => lia
   | succ n ih =>
       change (kernel.ι (smulEndomorphism (smulKernelTower G a n) (a n)) ≫
         smulKernelTowerι G a n) ≫ smulEndomorphism G (a k) = 0
@@ -160,34 +129,34 @@ private lemma smulKernelTowerι_comp_smulEndomorphism {Y : Scheme.{u}} (G : Y.Mo
       · rw [← smulEndomorphism_naturality (smulKernelTowerι G a k) (a k), ← Category.assoc,
           kernel.condition, zero_comp]
 
-omit [Mono i] in
+/-- A morphism to `G` whose image is annihilated by the first `n` members of the sequence factors
+through the common kernel. -/
 private lemma exists_lift_smulKernelTower {Y : Scheme.{u}} {G H : Y.Modules} (a : ℕ → Γ(Y, ⊤))
     (n : ℕ) (j : H ⟶ G) (hj : ∀ k, k < n → j ≫ smulEndomorphism G (a k) = 0) :
     ∃ l : H ⟶ smulKernelTower G a n, l ≫ smulKernelTowerι G a n = j := by
   induction n with
   | zero => exact ⟨j, Category.comp_id _⟩
   | succ n ih =>
-      obtain ⟨l, hl⟩ := ih fun k hk => hj k (by omega)
+      obtain ⟨l, hl⟩ := ih fun k hk ↦ hj k (by lia)
       have hz : l ≫ smulEndomorphism (smulKernelTower G a n) (a n) = 0 := by
         apply (cancel_mono (smulKernelTowerι G a n)).mp
         rw [Category.assoc, smulEndomorphism_naturality, ← Category.assoc, hl,
-          hj n (by omega), zero_comp]
+          hj n (by lia), zero_comp]
       refine ⟨kernel.lift _ l hz, ?_⟩
       change kernel.lift _ l hz ≫ kernel.ι (smulEndomorphism (smulKernelTower G a n) (a n)) ≫
         smulKernelTowerι G a n = j
       rw [← Category.assoc, kernel.lift_ι, hl]
 
-/-! ### Testing the annihilation condition on finitely many generators -/
+/-! ### Annihilation by finitely many generators -/
 
-omit [Mono i] in
-/-- For a finite module `J` over `R` and an `R`-linear map `φ : J →ₗ[R] R`, the sections of `M`
-killed by all of `φ '' J` are those killed by the images of finitely many generators. -/
+/-- Let `φ : J →ₗ[R] R` be a linear form. An element of a module is annihilated
+by the image of `φ` if and only if it is annihilated by the images of finitely many generators. -/
 private lemma forall_smul_eq_zero_iff_of_finite {R M J : Type u} [CommRing R] [AddCommGroup M]
-    [Module R M] [AddCommGroup J] [Module R J] [Module.Finite R J] (φ : J →ₗ[R] R) (s : M)
+    [Module R M] [AddCommGroup J] [Module R J] (φ : J →ₗ[R] R) (s : M)
     (n : ℕ) (q : (Fin n → R) →ₗ[R] J) (hq : Function.Surjective q) :
     (∀ r : J, φ r • s = 0) ↔ ∀ k : Fin n, φ (q (Pi.single k 1)) • s = 0 := by
   classical
-  refine ⟨fun h k => h _, fun h r => ?_⟩
+  refine ⟨fun h k ↦ h _, fun h r ↦ ?_⟩
   obtain ⟨v, rfl⟩ := hq r
   have hsingle (k : Fin n) : Pi.single k (v k) = v k • Pi.single k 1 := by
     ext l
@@ -196,12 +165,12 @@ private lemma forall_smul_eq_zero_iff_of_finite {R M J : Type u} [CommRing R] [A
     calc φ (q v) = φ (q (∑ k, Pi.single k (v k))) := by rw [Finset.univ_sum_single]
       _ = ∑ k, φ (q (Pi.single k (v k))) := by rw [map_sum, map_sum]
       _ = ∑ k, v k * φ (q (Pi.single k 1)) := by
-          refine Finset.sum_congr rfl fun k _ => ?_
+          refine Finset.sum_congr rfl fun k _ ↦ ?_
           rw [hsingle, q.map_smul, φ.map_smul, smul_eq_mul]
   rw [hφ, Finset.sum_smul]
-  exact Finset.sum_eq_zero fun k _ => by rw [mul_smul, h k, smul_zero]
+  exact Finset.sum_eq_zero fun k _ ↦ by rw [mul_smul, h k, smul_zero]
 
-/-- The sections of the ideal over an affine open, as a linear form on `Γ(X, U)`. -/
+/-- The map from the sections of the ideal over an open `U` to `Γ(X, U)`. -/
 private noncomputable def idealSectionsLinearMap (U : X.Opens) : Γ(I, U) →ₗ[Γ(X, U)] Γ(X, U) where
   toFun r := show Γ(X, U) from i.app U r
   map_add' r t := map_add (ConcreteCategory.hom (i.app U)) r t
@@ -212,23 +181,21 @@ private lemma app_map_eq {X : Scheme.{u}} (I : X.Modules)
     (i : I ⟶ SheafOfModules.unit X.ringCatSheaf) {U V : X.Opens} (v : V ⟶ U) (r : Γ(I, U)) :
     (show Γ(X, V) from i.app V (I.presheaf.map v.op r)) =
       X.presheaf.map v.op (show Γ(X, U) from i.app U r) :=
-  congrArg (fun q => (show Γ(X, V) from q r)) (i.mapPresheaf.naturality v.op)
+  congrArg (fun q ↦ (show Γ(X, V) from q r)) (i.mapPresheaf.naturality v.op)
 
-omit [Mono i] in
-/-- On an open `V` inside an affine open `U`, a section of `F` killed by the images of finitely
-many generators of `Γ(I, U)` is killed by all of `Γ(I, U)`. -/
+/-- Over an open `V` in an affine open `U`, a section of `F` annihilated by finitely many generators
+of `Γ(I, U)` is annihilated by `Γ(I, U)`. -/
 private lemma forall_restrict_smul_eq_zero (U V : X.Opens) (v : V ⟶ U) (s : Γ(F, V))
-    [Module.Finite Γ(X, U) Γ(I, U)] (n : ℕ) (q : (Fin n → Γ(X, U)) →ₗ[Γ(X, U)] Γ(I, U))
-    (hq : Function.Surjective q)
+    (n : ℕ) (q : (Fin n → Γ(X, U)) →ₗ[Γ(X, U)] Γ(I, U)) (hq : Function.Surjective q)
     (hs : ∀ k : Fin n,
       X.presheaf.map v.op (show Γ(X, U) from i.app U (q (Pi.single k 1))) • s = 0) :
     ∀ a : Γ(I, U), X.presheaf.map v.op (show Γ(X, U) from i.app U a) • s = 0 := by
   let : Algebra Γ(X, U) Γ(X, V) := (X.presheaf.map v.op).hom.toAlgebra
   let : Module Γ(X, U) Γ(F, V) := Module.compHom Γ(F, V) (X.presheaf.map v.op).hom
   let : IsScalarTower Γ(X, U) Γ(X, V) Γ(F, V) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   have key : ∀ a : Γ(I, U), idealSectionsLinearMap I i U a • s = 0 := by
-    refine (forall_smul_eq_zero_iff_of_finite (idealSectionsLinearMap I i U) s n q hq).2 fun k =>
+    refine (forall_smul_eq_zero_iff_of_finite (idealSectionsLinearMap I i U) s n q hq).2 fun k ↦
       ?_
     have hk := hs k
     change algebraMap Γ(X, U) Γ(X, V) (idealSectionsLinearMap I i U (q (Pi.single k 1))) • s = 0
@@ -239,11 +206,10 @@ private lemma forall_restrict_smul_eq_zero (U V : X.Opens) (v : V ⟶ U) (s : Γ
   change algebraMap Γ(X, U) Γ(X, V) (idealSectionsLinearMap I i U a) • s = 0
   rwa [IsScalarTower.algebraMap_smul]
 
-/-! ### Passing from an affine open to a principal open inside it -/
+/-! ### Basic opens -/
 
-omit [Mono i] in
-/-- A section over a principal open of an affine open killed by the restrictions of the sections
-of `I` over that affine open is killed by every section of `I` over the principal open. -/
+/-- A section of `F` over a basic open of an affine open `U` that is annihilated by `Γ(I, U)` is
+annihilated by the sections of `I` over the basic open. -/
 private lemma smul_eq_zero_of_restrict_basicOpen [I.IsQuasicoherent] (U : X.affineOpens)
     (f : Γ(X, U.1)) (s : Γ(F, X.basicOpen f))
     (hs : ∀ a : Γ(I, U.1),
@@ -251,48 +217,33 @@ private lemma smul_eq_zero_of_restrict_basicOpen [I.IsQuasicoherent] (U : X.affi
         (show Γ(X, U.1) from i.app U.1 a) • s = 0)
     (r : Γ(I, X.basicOpen f)) :
     (show Γ(X, X.basicOpen f) from i.app (X.basicOpen f) r) • s = 0 := by
-  classical
   let V := X.basicOpen f
   let j : V ⟶ U.1 := homOfLE (X.basicOpen_le f)
   let ρ := (X.presheaf.map j.op).hom
   let resI := Scheme.Modules.restrictionLinearMap I j
   let : Algebra Γ(X, U.1) Γ(X, V) := ρ.toAlgebra
   let : Module Γ(X, U.1) Γ(I, V) := Module.compHom Γ(I, V) ρ
-  let : Module Γ(X, U.1) Γ(F, V) := Module.compHom Γ(F, V) ρ
   let : IsScalarTower Γ(X, U.1) Γ(X, V) Γ(I, V) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  let : IsScalarTower Γ(X, U.1) Γ(X, V) Γ(F, V) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   let : IsLocalizedModule (Submonoid.powers f) resI :=
     isLocalizedModule_restriction_basicOpen_of_qcqs I U.2.isCompact U.2.isQuasiSeparated f
-  obtain ⟨⟨a, d⟩, hd⟩ := IsLocalizedModule.surj (S := Submonoid.powers f) resI r
-  let c : Γ(X, V) := ρ d
-  have hd' : c • r = resI a := by
-    change algebraMap Γ(X, U.1) Γ(X, V) (d : Γ(X, U.1)) • r = resI a
-    rwa [IsScalarTower.algebraMap_smul]
-  have hz : c • ((show Γ(X, V) from i.app V r) • s) = 0 := by
-    calc c • ((show Γ(X, V) from i.app V r) • s)
-        = (c * (show Γ(X, V) from i.app V r)) • s := (mul_smul _ _ _).symm
-      _ = (show Γ(X, V) from i.app V (c • r)) • s :=
-          congrArg (· • s) (Scheme.Modules.Hom.app_smul (φ := i) c r).symm
-      _ = (show Γ(X, V) from i.app V (resI a)) • s := by rw [hd']
-      _ = (show Γ(X, V) from X.presheaf.map j.op (i.app U.1 a)) • s := (app_map_eq I i j a) ▸ rfl
-      _ = 0 := hs a
-  obtain ⟨k, hk⟩ := d.2
-  obtain ⟨u, hu⟩ : IsUnit c := by
-    change IsUnit (ρ d)
-    rw [← hk, map_pow]
+  obtain ⟨⟨a, ⟨_, k, rfl⟩⟩, hd⟩ := IsLocalizedModule.surj (S := Submonoid.powers f) resI r
+  let c : Γ(X, V) := ρ (f ^ k)
+  have hc : c • r = resI a := hd
+  have hu : IsUnit c := by
+    rw [show c = ρ f ^ k from map_pow ρ f k]
     exact (X.toLocallyRingedSpace.toRingedSpace.isUnit_res_basicOpen f).pow k
-  calc (show Γ(X, V) from i.app V r) • s
-      = (↑u⁻¹ * c) • ((show Γ(X, V) from i.app V r) • s) := by
-        rw [← hu]
-        simp
-    _ = (↑u⁻¹ : Γ(X, V)) • (c • ((show Γ(X, V) from i.app V r) • s)) := mul_smul _ _ _
-    _ = 0 := by rw [hz, smul_zero]
+  refine hu.smul_left_cancel.mp (Eq.trans ?_ (smul_zero c).symm)
+  calc c • ((show Γ(X, V) from i.app V r) • s)
+      = (c * (show Γ(X, V) from i.app V r)) • s := (mul_smul _ _ _).symm
+    _ = (show Γ(X, V) from i.app V (c • r)) • s :=
+        congrArg (· • s) (Scheme.Modules.Hom.app_smul (φ := i) c r).symm
+    _ = (show Γ(X, V) from i.app V (resI a)) • s := by rw [hc]
+    _ = (show Γ(X, V) from X.presheaf.map j.op (i.app U.1 a)) • s := (app_map_eq I i j a) ▸ rfl
+    _ = 0 := hs a
 
-omit [Mono i] in
-/-- A section of `F` over an open `V` inside an affine open `U` which is killed by the
-restrictions of the sections of `I` over `U` satisfies the local annihilation condition. -/
+/-- Let `V` be an open in an affine open `U`. If a section of `F` over `V` is annihilated by `Γ(I,
+U)`, then all its restrictions are annihilated by the sections of `I`. -/
 private lemma locally_annihilated_of_restrict [I.IsQuasicoherent] (U : X.affineOpens)
     (V : X.Opens) (v : V ⟶ U.1) (s : Γ(F, V))
     (hs : ∀ a : Γ(I, U.1),
@@ -320,30 +271,30 @@ private lemma locally_annihilated_of_restrict [I.IsQuasicoherent] (U : X.affineO
 
 /-! ### The annihilator on an affine open -/
 
-/-- **Stacks, Tag 01PO (2).** On an affine open it suffices to test annihilation by the sections
-of the ideal over that open itself. -/
+/-- A section of `F` over an affine open `U` lies in the annihilator of `I` if and only if it is
+annihilated by `Γ(I, U)` ([Stacks, Tag 01PO (2)]). -/
 @[stacks 01PO "part (2)"]
-theorem mem_annihilatorSubsheaf_iff_of_isAffine [I.IsQuasicoherent] (U : X.affineOpens)
+theorem mem_annihilatorSubsheaf_iff_of_isAffine [Mono i] [I.IsQuasicoherent] (U : X.affineOpens)
     (s : Γ(F, U.1)) :
     s ∈ (annihilatorSubsheaf I F i).toSubmodule.obj (op U.1) ↔
       ∀ r : Γ(I, U.1), (show Γ(X, U.1) from i.app U.1 r) • s = 0 := by
   rw [mem_annihilatorSubsheaf_iff]
-  refine ⟨fun h r => by simpa using h U.1 (𝟙 U.1) r, fun h => ?_⟩
-  refine locally_annihilated_of_restrict I F i U U.1 (𝟙 _) s fun a => ?_
+  refine ⟨fun h r ↦ by simpa using h U.1 (𝟙 U.1) r, fun h ↦ ?_⟩
+  refine locally_annihilated_of_restrict I F i U U.1 (𝟙 _) s fun a ↦ ?_
   change X.presheaf.map (𝟙 (op U.1)) (i.app U.1 a) • s = 0
   rw [X.presheaf.map_id]
   exact h a
 
 /-! ### Quasi-coherence -/
 
-omit [Mono i] in
 /-- Multiplication by a section of the structure sheaf over `U`, as an endomorphism of the
-restriction of `F` to the open subscheme `U`. -/
+restriction of `F` to `U`. -/
 private noncomputable def restrictedSmulEndomorphism (U : X.Opens) (a : Γ(X, U)) :
     F.restrict U.ι ⟶ F.restrict U.ι :=
   smulEndomorphism (F.restrict U.ι) (X.presheaf.map (eqToHom U.ι_image_top).op a)
 
-omit [Mono i] in
+/-- The endomorphism `restrictedSmulEndomorphism F U a` multiplies sections by the restrictions of
+`a`. -/
 private lemma restrictedSmulEndomorphism_app (U : X.Opens) (a : Γ(X, U))
     (V : U.toScheme.Opens) (s : Γ(F.restrict U.ι, V)) :
     (restrictedSmulEndomorphism F U a).app V s =
@@ -357,10 +308,10 @@ private lemma restrictedSmulEndomorphism_app (U : X.Opens) (a : Γ(X, U))
   rw [Scheme.Opens.ι_appIso]
   change X.presheaf.map (U.ι.opensFunctor.map (homOfLE (le_top : V ≤ ⊤))).op
     (X.presheaf.map (eqToHom U.ι_image_top).op a) • (show Γ(F, U.ι ''ᵁ V) from s) = _
-  rw [← X.presheaf.map_comp_apply]
-  rfl
+  exact congrArg (· • (show Γ(F, U.ι ''ᵁ V) from s)) (X.presheaf.map_comp_apply _ _ a).symm
 
-private lemma restrict_annihilatorSubsheaf_comp_smul (U : X.Opens) (a : Γ(I, U)) :
+/-- Over `U`, the sections of `I` over `U` annihilate the annihilator of `I`. -/
+private lemma restrict_annihilatorSubsheaf_comp_smul [Mono i] (U : X.Opens) (a : Γ(I, U)) :
     (restrictFunctor U.ι).map (annihilatorSubsheaf I F i).ι ≫
       restrictedSmulEndomorphism F U (i.app U a) = 0 := by
   apply Scheme.Modules.hom_ext
@@ -377,7 +328,10 @@ private lemma restrict_annihilatorSubsheaf_comp_smul (U : X.Opens) (a : Γ(I, U)
       (show Γ(F, U.ι ''ᵁ V) from s.val) = 0 at hz
   rwa [app_map_eq I i] at hz
 
-private lemma exists_lift_restrict_annihilatorSubsheaf [I.IsQuasicoherent] (U : X.affineOpens)
+/-- Over an affine open `U`, a morphism to `F` whose image is annihilated by `Γ(I, U)` factors
+through the annihilator of `I`. -/
+private lemma exists_lift_restrict_annihilatorSubsheaf [Mono i] [I.IsQuasicoherent]
+    (U : X.affineOpens)
     {K : U.1.toScheme.Modules} (φ : K ⟶ F.restrict U.1.ι)
     (hφ : ∀ (V : U.1.toScheme.Opens) (s : Γ(K, V)) (a : Γ(I, U.1)),
       X.presheaf.map (homOfLE (U.1.ι_image_le V)).op (i.app U.1 a) •
@@ -395,72 +349,76 @@ private lemma exists_lift_restrict_annihilatorSubsheaf [I.IsQuasicoherent] (U : 
     (ModuleCat.homEquiv (M := K.val.obj V)
       (N := (Scheme.Modules.restrict (annihilatorSubsheaf I F i).toSheafOfModules
         U.1.ι).val.obj V)).symm
-      { toFun := fun s => ⟨φ.app V.unop s, hmem V.unop s⟩
-        map_add' := fun s t => Subtype.ext ((φ.val.app V).hom.map_add s t)
-        map_smul' := fun a s => Subtype.ext ((φ.val.app V).hom.map_smul a s) }
+      { toFun := fun s ↦ ⟨φ.app V.unop s, hmem V.unop s⟩
+        map_add' := fun s t ↦ Subtype.ext ((φ.val.app V).hom.map_add s t)
+        map_smul' := fun a s ↦ Subtype.ext ((φ.val.app V).hom.map_smul a s) }
   refine ⟨⟨{ app := appHom
              naturality := by
                intro V W f
                ext s
-               exact Subtype.ext (congrArg (fun q => q s) (φ.mapPresheaf.naturality f)) }⟩, ?_⟩
+               exact Subtype.ext (congrArg (fun q ↦ q s) (φ.mapPresheaf.naturality f)) }⟩, ?_⟩
   apply Scheme.Modules.hom_ext
   intro V
   ext s
   rfl
 
-/-- **Stacks, Tag 01PO (1).** The subsheaf of sections annihilated by a quasi-coherent ideal
-sheaf of finite type is quasi-coherent. -/
+/-- The restriction to an open of the inclusion of the annihilator subsheaf is a monomorphism. -/
+private lemma mono_restrict_annihilatorSubsheaf_ι [Mono i] (U : X.Opens) :
+    Mono ((restrictFunctor U.ι).map (annihilatorSubsheaf I F i).ι) := by
+  apply (SheafOfModules.forget U.toScheme.ringCatSheaf).mono_of_mono_map
+  exact PresheafOfModules.mono_of_injective fun V s t h ↦ Subtype.ext h
+
+/-- The subsheaf of sections annihilated by a quasi-coherent ideal sheaf of finite type is
+quasi-coherent ([Stacks, Tag 01PO], part (1)). -/
 @[stacks 01PO "part (1)"]
-theorem annihilatorSubsheaf_isQuasicoherent [I.IsQuasicoherent] [I.IsFiniteType]
+theorem annihilatorSubsheaf_isQuasicoherent [Mono i] [I.IsQuasicoherent] [I.IsFiniteType]
     [F.IsQuasicoherent] :
     (annihilatorSubsheaf I F i).toSheafOfModules.IsQuasicoherent := by
-  classical
-  refine isQuasicoherent_of_restrict_isAffineOpen _ fun U hU => ?_
-  let Ua : X.affineOpens := ⟨U, hU⟩
+  refine isQuasicoherent_of_restrict_isAffineOpen _ fun U hU ↦ ?_
   let : Module.Finite Γ(X, U) Γ(I, U) :=
     DCAG.AlgebraicGeometry.CoherentFinite.finite_sections I hU
   obtain ⟨n, q, hq⟩ := Module.Finite.exists_fin' Γ(X, U) Γ(I, U)
-  let c : ℕ → Γ(X, U) := fun k => if hk : k < n then i.app U (q (Pi.single ⟨k, hk⟩ 1)) else 0
-  let a : ℕ → Γ(U.toScheme, ⊤) := fun k => X.presheaf.map (eqToHom U.ι_image_top).op (c k)
+  let c : ℕ → Γ(X, U) := fun k ↦ if hk : k < n then i.app U (q (Pi.single ⟨k, hk⟩ 1)) else 0
+  let a : ℕ → Γ(U.toScheme, ⊤) := fun k ↦ X.presheaf.map (eqToHom U.ι_image_top).op (c k)
   have hc (k : ℕ) (hk : k < n) : c k = i.app U (q (Pi.single ⟨k, hk⟩ 1)) := dite_eq_left hk
   let G := F.restrict U.ι
   let H := Scheme.Modules.restrict (annihilatorSubsheaf I F i).toSheafOfModules U.ι
   let j : H ⟶ G := (restrictFunctor U.ι).map (annihilatorSubsheaf I F i).ι
   let φ : smulKernelTower G a n ⟶ G := smulKernelTowerι G a n
-  have hj : ∀ k, k < n → j ≫ smulEndomorphism G (a k) = 0 := by
-    intro k hk
+  have hj (k : ℕ) (hk : k < n) : j ≫ smulEndomorphism G (a k) = 0 := by
     change j ≫ smulEndomorphism G (X.presheaf.map (eqToHom U.ι_image_top).op (c k)) = 0
     rw [hc k hk]
     exact restrict_annihilatorSubsheaf_comp_smul I F i U (q (Pi.single ⟨k, hk⟩ 1))
   obtain ⟨l, hl⟩ := exists_lift_smulKernelTower a n j hj
-  obtain ⟨ψ, hψ⟩ := exists_lift_restrict_annihilatorSubsheaf I F i Ua φ (by
-    intro V s
+  obtain ⟨ψ, hψ⟩ := exists_lift_restrict_annihilatorSubsheaf I F i ⟨U, hU⟩ φ (fun V s ↦ by
     refine forall_restrict_smul_eq_zero I F i U (U.ι ''ᵁ V) (homOfLE (U.ι_image_le V))
-      (φ.app V s) n q hq fun k => ?_
-    have hz := congrArg (fun f => f.app V s) (smulKernelTowerι_comp_smulEndomorphism G a n k
+      (φ.app V s) n q hq fun k ↦ ?_
+    have hz := congrArg (fun f ↦ f.app V s) (smulKernelTowerι_comp_smulEndomorphism G a n k
       k.isLt)
     change (restrictedSmulEndomorphism F U (c k)).app V (φ.app V s) = 0 at hz
     rwa [restrictedSmulEndomorphism_app, hc k k.isLt] at hz)
-  have : Mono j := by
-    apply (SheafOfModules.forget U.toScheme.ringCatSheaf).mono_of_mono_map
-    apply PresheafOfModules.mono_of_injective
-    intro V s t h
-    exact Subtype.ext h
+  have : Mono j := mono_restrict_annihilatorSubsheaf_ι I F i U
   have hiso : H ≅ smulKernelTower G a n :=
-    { hom := l
-      inv := ψ
-      hom_inv_id := by
-        apply (cancel_mono j).mp
-        rw [Category.assoc, hψ, hl, Category.id_comp]
-      inv_hom_id := by
-        apply (cancel_mono φ).mp
-        rw [Category.assoc, hl, hψ, Category.id_comp] }
+    ⟨l, ψ, by rw [← cancel_mono j, Category.assoc, hψ, hl, Category.id_comp],
+      by rw [← cancel_mono φ, Category.assoc, hl, hψ, Category.id_comp]⟩
   exact (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).prop_of_iso hiso.symm
     (smulKernelTower_isQuasicoherent G a n)
 
 /-! ### Stalks -/
 
-private lemma germ_smul_eq_zero_of_mem_range_stalk [I.IsQuasicoherent] (x : X)
+/-- The germ of the function that a section of `I` defines does not change when the section is
+restricted. -/
+private lemma germ_app_map {U V : X.Opens} (j : V ⟶ U) (r : Γ(I, U)) (x : X) (hx : x ∈ V) :
+    TopCat.Presheaf.germ (C := RingCat) X.ringCatSheaf.obj V x hx
+        (show Γ(X, V) from i.app V (I.presheaf.map j.op r)) =
+      TopCat.Presheaf.germ (C := RingCat) X.ringCatSheaf.obj U x (j.le hx)
+        (show Γ(X, U) from i.app U r) := by
+  rw [← TopCat.Presheaf.germ_res_apply (C := RingCat) X.ringCatSheaf.obj j x hx
+    (show Γ(X, U) from i.app U r)]
+  exact congrArg _ (app_map_eq I i j r)
+
+/-- The ideal annihilates the germs of the sections it annihilates. -/
+private lemma germ_smul_eq_zero_of_mem_range_stalk [Mono i] (x : X)
     (s : F.presheaf.stalk x)
     (h : ∃ t : (Scheme.Modules.presheaf (annihilatorSubsheaf I F i).toSheafOfModules).stalk x,
       ((TopCat.Presheaf.stalkFunctor Ab x).map
@@ -478,13 +436,6 @@ private lemma germ_smul_eq_zero_of_mem_range_stalk [I.IsQuasicoherent] (x : X)
   let wV : U ⊓ V ⟶ V := homOfLE inf_le_right
   have hkill := (mem_annihilatorSubsheaf_iff I F i V aV.val).mp aV.property (U ⊓ V) wV
     (I.presheaf.map wU.op r)
-  have hcoeff : TopCat.Presheaf.germ (C := RingCat) X.ringCatSheaf.obj U x hx
-        (show Γ(X, U) from i.app U r) =
-      TopCat.Presheaf.germ (C := RingCat) X.ringCatSheaf.obj (U ⊓ V) x hxW
-        (show Γ(X, U ⊓ V) from i.app (U ⊓ V) (I.presheaf.map wU.op r)) := by
-    rw [← TopCat.Presheaf.germ_res_apply (C := RingCat) X.ringCatSheaf.obj wU x hxW
-      (show Γ(X, U) from i.app U r)]
-    exact congrArg _ (app_map_eq I i wU r).symm
   have hsection : F.presheaf.germ (U ⊓ V) x hxW (F.presheaf.map wV.op aV.val) = s :=
     (TopCat.Presheaf.germ_res_apply F.presheaf wV x hxW aV.val).trans hsource
   have hsmulW := PresheafOfModules.germ_ringCat_smul F.val x (U ⊓ V) hxW
@@ -499,62 +450,62 @@ private lemma germ_smul_eq_zero_of_mem_range_stalk [I.IsQuasicoherent] (x : X)
   change F.presheaf.germ U x hx ((show Γ(X, U) from i.app U r) • t) = _ at htarget
   change (ConcreteCategory.hom (TopCat.Presheaf.germ F.val.presheaf U x hx)) t = s at ht
   rw [ht] at htarget
-  rw [htarget, hcoeff, ← hsection]
+  rw [htarget, ← germ_app_map I i wU r x hxW, ← hsection]
   exact hsmulW.symm.trans hz
 
-/-- **Stacks, Tag 01PO (3).** The germs of the annihilator subsheaf at a point are exactly the
-germs of `F` annihilated by the stalk of the ideal. -/
+/-- Let `t` be a section of `F` over an affine open `U` and `a k` finitely many functions on `U`
+with `a k • t` zero in the stalk at `x`. The `a k • t` are zero on a basic open that contains `x`.
+-/
+private lemma exists_basicOpen_forall_smul_eq_zero {U : X.Opens} (hU : IsAffineOpen U) {x : X}
+    (hx : x ∈ U) (t : Γ(F, U)) {n : ℕ} (a : Fin n → Γ(X, U))
+    (h : ∀ k, F.presheaf.germ U x hx (a k • t) = 0) :
+    ∃ f : Γ(X, U), x ∈ X.basicOpen f ∧ ∀ k, X.presheaf.map (homOfLE (X.basicOpen_le f)).op (a k) •
+      F.presheaf.map (homOfLE (X.basicOpen_le f)).op t = 0 := by
+  have hW (k : Fin n) : ∃ W : X.Opens, ∃ _ : x ∈ W, ∃ w : W ⟶ U,
+      F.presheaf.map w.op (a k • t) = 0 := by
+    obtain ⟨W, hxW, w, _, hw⟩ := TopCat.Presheaf.germ_eq F.presheaf x hx (Set.mem_univ x) _
+      (0 : Γ(F, ⊤)) (by simpa using h k)
+    exact ⟨W, hxW, w, by simpa using hw⟩
+  choose W hxW w hw using hW
+  obtain ⟨f, hfW, hxf⟩ := hU.exists_basicOpen_le (V := ⟨⋂ k, (W k : Set X),
+    isOpen_iInter_of_finite fun k ↦ (W k).2⟩) ⟨x, Set.mem_iInter.mpr hxW⟩ hx
+  refine ⟨f, hxf, fun k ↦ ?_⟩
+  let v : X.basicOpen f ⟶ W k := homOfLE fun y hy ↦ Set.mem_iInter.mp (hfW hy) k
+  have hz := congrArg (F.presheaf.map v.op) (hw k)
+  rwa [map_zero, ← F.presheaf.map_comp_apply (w k).op v.op,
+    show (w k).op ≫ v.op = (homOfLE (X.basicOpen_le f)).op from Subsingleton.elim _ _,
+    Scheme.Modules.map_smul (M := F)] at hz
+
+/-- The stalk of the annihilator of `I` at a point consists of the germs of `F` annihilated by `I`
+([Stacks, Tag 01PO (3)]). -/
 @[stacks 01PO "part (3)"]
-theorem mem_range_stalk_annihilatorSubsheaf_iff [I.IsQuasicoherent] [I.IsFiniteType]
-    [F.IsQuasicoherent] (x : X) (s : F.presheaf.stalk x) :
+theorem mem_range_stalk_annihilatorSubsheaf_iff [Mono i] [I.IsQuasicoherent]
+    [I.IsFiniteType] (x : X) (s : F.presheaf.stalk x) :
     (∃ t : (Scheme.Modules.presheaf (annihilatorSubsheaf I F i).toSheafOfModules).stalk x,
       ((TopCat.Presheaf.stalkFunctor Ab x).map
         (Scheme.Modules.Hom.mapPresheaf (annihilatorSubsheaf I F i).ι)).hom t = s) ↔
       ∀ (U : X.Opens) (hx : x ∈ U) (t : Γ(F, U)), F.presheaf.germ U x hx t = s →
         ∀ r : Γ(I, U), F.presheaf.germ U x hx ((show Γ(X, U) from i.app U r) • t) = 0 := by
-  classical
-  refine ⟨germ_smul_eq_zero_of_mem_range_stalk I F i x s, fun h => ?_⟩
-  obtain ⟨U₀, hx₀, hU₀, t₀, ht₀⟩ := TopCat.Presheaf.exists_mem_germ_eq_of_isBasis
+  refine ⟨germ_smul_eq_zero_of_mem_range_stalk I F i x s, fun h ↦ ?_⟩
+  obtain ⟨U, hx, hU, t, ht⟩ := TopCat.Presheaf.exists_mem_germ_eq_of_isBasis
     X.isBasis_affineOpens F.presheaf x s
-  let U : X.affineOpens := ⟨U₀, hU₀⟩
-  let : Module.Finite Γ(X, U.1) Γ(I, U.1) :=
-    DCAG.AlgebraicGeometry.CoherentFinite.finite_sections I hU₀
-  obtain ⟨n, q, hq⟩ := Module.Finite.exists_fin' Γ(X, U.1) Γ(I, U.1)
-  have hgens : ∀ k : Fin n, ∃ W : X.Opens, ∃ _ : x ∈ W, ∃ w : W ⟶ U.1,
-      F.presheaf.map w.op
-        ((show Γ(X, U.1) from i.app U.1 (q (Pi.single k 1))) • t₀) = 0 := by
-    intro k
-    obtain ⟨W, hxW, wU, _, heq⟩ := TopCat.Presheaf.germ_eq F.presheaf x hx₀ (Set.mem_univ x) _
-      (0 : Γ(F, ⊤)) (by simpa using h U.1 hx₀ t₀ ht₀ (q (Pi.single k 1)))
-    exact ⟨W, hxW, wU, by simpa using heq⟩
-  choose Wj hxWj wj hj using hgens
-  let W : X.Opens := ⟨(U.1 : Set X) ∩ ⋂ k : Fin n, (Wj k : Set X),
-    U.1.2.inter (isOpen_iInter_of_finite fun k => (Wj k).2)⟩
-  have hxW : x ∈ W := ⟨hx₀, Set.mem_iInter.mpr hxWj⟩
-  have hWU : W ≤ U.1 := fun y hy => hy.1
-  have hWWj (k : Fin n) : W ≤ Wj k := fun y hy => (Set.mem_iInter.mp hy.2) k
-  obtain ⟨f, hfW, hxf⟩ := U.2.exists_basicOpen_le ⟨x, hxW⟩ hx₀
-  let vU : X.basicOpen f ⟶ U.1 := homOfLE (hfW.trans hWU)
-  let tV : Γ(F, X.basicOpen f) := F.presheaf.map vU.op t₀
-  have hgenV : ∀ k : Fin n,
-      X.presheaf.map vU.op (show Γ(X, U.1) from i.app U.1 (q (Pi.single k 1))) • tV = 0 := by
-    intro k
-    let vk : X.basicOpen f ⟶ Wj k := homOfLE (hfW.trans (hWWj k))
-    have hz := congrArg (F.presheaf.map vk.op) (hj k)
-    rwa [map_zero, ← F.presheaf.map_comp_apply (wj k).op vk.op,
-      show (wj k).op ≫ vk.op = vU.op from Subsingleton.elim _ _,
-      Scheme.Modules.map_smul (M := F) vU] at hz
-  have hmem : tV ∈ (annihilatorSubsheaf I F i).toSubmodule.obj (op (X.basicOpen f)) :=
-    (mem_annihilatorSubsheaf_iff_of_isAffine I F i ⟨X.basicOpen f, U.2.basicOpen f⟩ tV).mpr
-      (smul_eq_zero_of_restrict_basicOpen I F i U f tV
-        (forall_restrict_smul_eq_zero I F i U.1 (X.basicOpen f) vU tV n q hq hgenV))
+  change X.Opens at U
+  have : Module.Finite Γ(X, U) Γ(I, U) :=
+    DCAG.AlgebraicGeometry.CoherentFinite.finite_sections I hU
+  obtain ⟨n, q, hq⟩ := Module.Finite.exists_fin' Γ(X, U) Γ(I, U)
+  obtain ⟨f, hxf, hf⟩ := exists_basicOpen_forall_smul_eq_zero F hU hx t
+    (fun k : Fin n ↦ i.app U (q (Pi.single k 1))) fun k ↦ h U hx t ht _
+  let v : X.basicOpen f ⟶ U := homOfLE (X.basicOpen_le f)
+  let t' : Γ(F, X.basicOpen f) := F.presheaf.map v.op t
+  have ht' : t' ∈ (annihilatorSubsheaf I F i).toSubmodule.obj (op (X.basicOpen f)) :=
+    (mem_annihilatorSubsheaf_iff_of_isAffine I F i ⟨X.basicOpen f, hU.basicOpen f⟩ t').mpr
+      (smul_eq_zero_of_restrict_basicOpen I F i ⟨U, hU⟩ f t'
+        (forall_restrict_smul_eq_zero I F i U (X.basicOpen f) v t' n q hq hf))
   refine ⟨(Scheme.Modules.presheaf (annihilatorSubsheaf I F i).toSheafOfModules).germ
-    (X.basicOpen f) x hxf ⟨tV, hmem⟩, ?_⟩
+    (X.basicOpen f) x hxf ⟨t', ht'⟩, ?_⟩
   refine (TopCat.Presheaf.stalkFunctor_map_germ_apply (X.basicOpen f) x hxf
-    (Scheme.Modules.Hom.mapPresheaf (annihilatorSubsheaf I F i).ι) ⟨tV, hmem⟩).trans ?_
-  change F.presheaf.germ (X.basicOpen f) x hxf tV = s
-  exact (TopCat.Presheaf.germ_res_apply F.presheaf vU x hxf t₀).trans ht₀
+    (Scheme.Modules.Hom.mapPresheaf (annihilatorSubsheaf I F i).ι) ⟨t', ht'⟩).trans ?_
+  change F.presheaf.germ (X.basicOpen f) x hxf t' = s
+  exact (TopCat.Presheaf.germ_res_apply F.presheaf v x hxf t).trans ht
 
 end AlgebraicGeometry
-
-end

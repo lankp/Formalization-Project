@@ -2,115 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorIsoAlongAComposite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorOnModels
 
 /-!
-# The pullback-tensor comparison along a composite
+# The isomorphism of derived pullback and tensor product on K-flat complexes, and composites
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` and `g : (Y, 𝒪_Y) ⟶ (Z, 𝒪_Z)` be morphisms of ringed spaces.
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso` is the comparison of
-Stacks 079U,
-
-`Lf^*(K ⊗^L_{𝒪_Y} L) ≅ Lf^*K ⊗^L_{𝒪_X} Lf^*L`.
-
-This file assembles what the composition law for that comparison is proved from: the abstract
-diagram chase, and the identification of the comparison on K-flat representatives in the
-inverse-free form that chase consumes.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of ringed spaces. For K-flat complexes `K` and `L`, the
+isomorphism `Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` is determined by its composites with the morphisms
+to `f^* Tot(K ⊗ L)`. An abstract criterion deduces its compatibility with composition from the one
+for complexes.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedPullbackTensor.tensorComparison_comp_of_models`: **the abstract
-  assembly lemma.**  For functors `Pg : CZ ⥤ CY`, `Pf : CY ⥤ CX`, `Ph : CZ ⥤ CX` with a
-  comparison `c : Pg ⋙ Pf ⟶ Ph`, bifunctors `TZ, TY, TX` and comparisons
-  `tg : TZ ⋙ Pg ⟶ Pg.prod Pg ⋙ TY` and likewise `tf`, `th`, the identity
-  `c ≫ th = Pf(tg) ≫ tf ≫ TX(c, c)` holds at a pair of objects as soon as a *model* for that
-  pair satisfies the nine identities listed there.
-* `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_hom_app_comp_rightComparison`:
-  at a pair of K-flat complexes, Stacks 079U followed by the right comparison is the left
-  comparison.  This is the keystone
-  `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_hom_app_of_kFlat` with the
-  inverse that `DCAG.Cohomology.DerivedPullbackTensor.modelComparison` carries cancelled.
-* `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_hom_app_comp_derivedToTensor`:
-  the same identity written out — Stacks 079U, then the derived pullback of each tensor factor
-  and the canonical map to the ordinary total tensor complex on `X`, is the canonical map on
-  `Y`, then the derived pullback of a complex, then the comparison of total complexes of
-  Stacks 01CD.  This is the shape the abstract chase consumes, and no inverse is left in it.
-* `DCAG.Cohomology.DerivedPullbackTensor.isIso_derivedToTensorNatTrans_app`,
-  `DCAG.Cohomology.DerivedPullbackTensor.mono_derivedTensor_map_derivedPullbackNatTrans_app`
-  and
-  `DCAG.Cohomology.DerivedPullbackTensor.mono_derivedToTensorNatTrans_app_pullbackComplex`:
-  the two monomorphisms the abstract chase cancels, at a pair of K-flat complexes.
-
-## Implementation notes
-
-*Why this is not already available.*  Nothing in the tree states any compatibility of
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso` with composition of
-morphisms of ringed spaces; the comparison is constructed for one morphism at a time by
-descending `DCAG.Cohomology.DerivedPullbackTensor.modelComparison` along the localization of
-pairs of K-flat objects, and `CategoryTheory.Localization.liftNatIso` records nothing about how
-two such descents interact.
-
-*Why the chase is carried out abstractly.*  `tensorComparison_comp_of_models` states the chase
-for arbitrary categories, bifunctors, functors and transformations of the right shapes.  The
-concrete functors are derived functors on derived categories of sheaves of modules, where `rw`
-has to unfold reducible abbreviations in order to build a rewrite motive and the resulting
-motive is not type-correct at `implicit` transparency; at the abstract statement every term is
-small and the chase is seven rewrites.
-
-*Where the inverses go.*  `DCAG.Cohomology.DerivedPullbackTensor.modelComparison` is
-`asIso (leftComparison …) ≪≫ (asIso (rightComparison …)).symm`, so the keystone
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_hom_app_of_kFlat` presents the
-component of Stacks 079U with an inverse in it, and a chase fed those components directly would
-carry inverses on both sides of the identity it is proving.  The two results above remove them
-once and for all: postcomposing the component with the right comparison cancels that inverse
-(`trans_symm_hom_comp`), and postcomposing further with the comparison of total complexes
-cancels the inverse the right comparison itself ends with (`comp_eq_of_comp_inv`).  Both
-cancellations are abstract lemmas applied by unification through `exact`, so no rewrite motive
-is ever abstracted out of the concrete terms, and both are stated at exactly the bracketing the
-unfolded comparisons carry: composition is associative only up to a propositional equality, so
-a cancellation lemma whose brackets differ from the goal's is not applicable by unification at
-all.
-
-*What is not here: the composition law itself.*  Instantiating
-`tensorComparison_comp_of_models` at `f` and `g`, at a pair `(QK, QL)` of K-flat
-representatives, is a single `exact` whose fourteen arguments are: the two monomorphisms above;
-the three instances of `derivedPullbackTensorIso_hom_app_comp_derivedToTensor`, at `g`, at `f`
-(for the degreewise pullbacks `g^*K`, `g^*L`, which are K-flat by
-`DCAG.SheafOfModules.KFlatPullback.kFlat_modulePullback`) and at `f ≫ g`; three
-instances of `derivedPullbackCompIsoCanonical_hom_app_comp_derivedPullbackNatTrans` in this
-namespace, at `K`, at `L` and at the total tensor complex; naturality of
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackNatTrans` along the comparison of total
-complexes for `g`; naturality of
-`DCAG.Cohomology.DerivedPullbackTensor.derivedToTensorNatTrans` along the composition law for
-pullback of complexes; and
-`DCAG.PullbackTensorComposition.pullbackTensorComplexNatIso_comp` carried along
-`DerivedCategory.Q`.  Descending from there to arbitrary objects of `D(𝒪_Z)` is
-`DCAG.Cohomology.DerivedPullbackTensor.natTrans_ext_of_kFlat`, applied to the two sides read
-as transformations `TZ ⋙ Pg ⋙ Pf ⟶ Ph.prod Ph ⋙ TX`.
-
-That `exact` elaborates, but not within the heartbeat budget this library is held to, and no
-splitting of it helps.  Merely *instantiating* the three model identities costs upwards of two
-hundred thousand heartbeats on its own: each of their statements mentions
-`DCAG.Cohomology.DerivedPullbackTensor.totalComplexPair` and
-`DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexNatIso`, and every mention of
-either costs some twenty thousand in instance synthesis alone.  Splitting the chase into halves
-does not help either, because an intermediate statement naming the model has to mention the
-same terms.  What is needed is a presentation of the models in a vocabulary whose terms are
-cheap to elaborate — `derivedPullbackTensorIso_hom_app_comp_rightComparison` is one such
-statement, and a chase phrased against `DCAG.Cohomology.DerivedPullbackTensor.leftComparison`
-and `DCAG.Cohomology.DerivedPullbackTensor.rightComparison` throughout would be another —
-not more of the chase.
+* `DCAG.Cohomology.DerivedPullbackTensor.tensorComparison_comp_of_models`: the criterion.
+* `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_hom_app_comp_rightComparison`: the
+  characterization of the isomorphism for K-flat complexes.
 
 ## References
 
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
-* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Tag 06YC](https://stacks.math.columbia.edu/tag/06YC)
 -/
 
 @[expose] public noncomputable section
@@ -123,21 +37,17 @@ namespace DCAG.Cohomology.DerivedPullbackTensor
 
 universe u
 
-/-! ### The two cancellations, and the abstract chase -/
+/-! ### A criterion for compatibility with composition -/
 
-/-- Postcomposing `asIso l ≪≫ (asIso r).symm` with `r` returns `l`.  Stated abstractly and
-applied by unification: in the concrete goal below `r` is a component of a transformation of
-derived functors, and a rewrite motive abstracting it is not type-correct at `implicit`
-transparency. -/
+/-- For isomorphisms `l` and `r` with the same target, `l` followed by the inverse of `r` and by `r`
+is `l`. -/
 private lemma trans_symm_hom_comp {C : Type*} [Category C] {V W Z : C} (l : V ⟶ Z) (r : W ⟶ Z)
     [IsIso l] [IsIso r] : (asIso l ≪≫ (asIso r).symm).hom ≫ r = l := by
   change (l ≫ inv r) ≫ r = l
   rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
 
-/-- Cancelling an isomorphism against its inverse at the end of a composite of four factors,
-and reassociating the other side.  Stated at exactly the two bracketings the concrete terms
-carry, since composition is associative only up to a propositional equality and a cancellation
-whose brackets differ from the goal's is not applicable by unification. -/
+/-- Four composable morphisms with the last one inverse to a given isomorphism: the inverse moves to
+the other side of an equation. -/
 lemma comp_eq_of_comp_inv {C : Type*} [Category C] {V W Z₁ Z₂ Z₃ Z₄ : C}
     (p : V ⟶ W) (q : W ⟶ Z₁) (r : Z₁ ⟶ Z₂) (i : Z₂ ⟶ Z₃) (h : Z₃ ⟶ Z₂)
     (l₁ : V ⟶ Z₄) (l₂ : Z₄ ⟶ Z₃)
@@ -147,31 +57,11 @@ lemma comp_eq_of_comp_inv {C : Type*} [Category C] {V W Z₁ Z₂ Z₃ Z₄ : C}
     rw [Category.assoc, Category.assoc, Category.assoc, hih, Category.comp_id]
   rw [← hcancel, hkey, Category.assoc]
 
-/-- **The abstract assembly lemma: a comparison of a tensor product with the tensor product of
-the images is compatible with composition as soon as the three models are.**
-
-Three categories `CZ, CY, CX` with bifunctors `TZ, TY, TX` on them; functors `Pg : CZ ⥤ CY`,
-`Pf : CY ⥤ CX`, `Ph : CZ ⥤ CX` with a comparison `c : Pg ⋙ Pf ⟶ Ph`; and comparisons
-`tg, tf, th` of each of the three with the tensor products, of the shape
-`TZ ⋙ Pg ⟶ Pg.prod Pg ⋙ TY`.
-
-Fix two objects `A, B` of `CZ`.  A *model* for the pair consists of an object `MZ` with a map
-`s : TZ.obj (A, B) ⟶ MZ`; resolutions `a, b` of `A, B` along `Pg`, `a', b'` along `Pf` and
-`a'', b''` along `Ph`, with comparisons `κ, κ'` between the last two; resolutions `m, m₀, m''`
-of `MZ`, with comparison `κM`; transports `β, β₀, β', β''`; and maps `cmpY, cmpX, cmpX'` out of
-the three tensor products, with comparison `κT`.  The identities asked for are: the composition
-law for the resolutions at `A`, at `B` and at `MZ` (`hA`, `hB`, `hM`); naturality of the
-resolution along `Pf` at the transport `β` (`hν`); naturality of `cmp` at `κ, κ'` (`hcmp`); the
-model identity for each of `tg`, `tf`, `th` (`hg`, `hf`, `hh`); and the composition law for the
-transports (`hβ`).
-
-Then `c` carries `th` to `tg`, followed by `tf`, followed by `c` in each tensor factor.
-
-Both sides become maps into the model for `th` after postcomposition with
-`TX.map (a'' ×ₘ b'') ≫ cmpX'`, which is a monomorphism, so the identity is proved by cancelling
-it.  After that `hh` replaces the left side by the model; `hcmp`, naturality of `tf` and `hf`
-replace the right side by the model for `f`, and `hg` by the model for `g`; and `hν`, naturality
-of `c`, `hM` and `hβ` identify the two. -/
+/-- Let `Pg`, `Pf` and `Ph` be functors with a natural transformation `c : Pg ⋙ Pf ⟶ Ph`, and let
+`t_g`, `t_f` and `t_h` be their comparisons with bifunctors `TZ`, `TY` and `TX`. Suppose that at a
+pair of objects these are given by morphisms to objects for which the comparisons are compatible
+with `c`, and that two of the morphisms are monomorphisms. Then the comparisons `t_g`, `t_f` and
+`t_h` are compatible with `c` at the pair. -/
 theorem tensorComparison_comp_of_models
     {CZ CY CX : Type*} [Category CZ] [Category CY] [Category CX]
     {TZ : CZ × CZ ⥤ CZ} {TY : CY × CY ⥤ CY} {TX : CX × CX ⥤ CX}
@@ -226,24 +116,10 @@ theorem tensorComparison_comp_of_models
   rw [reassoc_of% hM]
   simp only [hβ]
 
-/-! ### The K-flat model identity, with the inverses cancelled -/
+/-! ### The isomorphism on K-flat complexes -/
 
 attribute [local instance] HasDerivedCategory.standard
 
--- `structureSheafRing` is `@[instance_reducible]`, so it unfolds at `implicit`
--- transparency already, but its reduct stops at an explicit-constructor projection while
--- `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`; these two Mathlib
--- definitions are the gap between them.
---
--- The four names added to the list seat that gap at both ends rather than at one.  `X.sheaf`
--- has type `TopCat.Sheaf CommRingCat X.carrier` while `Tensor.ringSheaf` asks for a
--- `CategoryTheory.Sheaf (Opens.grothendieckTopology X.carrier) CommRingCat`, and the pullback
--- development types the same modules over `structureSheafRing X`.  These are the same data, but
--- they meet only once `TopCat.Sheaf`, `TopCat.Presheaf.IsSheaf`, `structureSheafRing` and
--- `Tensor.ringSheaf` unfold, and `implicit` transparency -- which instance search and `rw`'s
--- motive both run at -- unfolds none of them.  Without them, every statement naming
--- the derived tensor product of `X` is reported as "not type-correct under the `implicit`
--- transparency level", and the synthesis of `Mono` below fails.
 attribute [local implicit_reducible] DCAG.KFlat.modulePullback
   CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
   TopCat.Sheaf TopCat.Presheaf.IsSheaf structureSheafRing
@@ -257,8 +133,7 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **On a pair of K-flat complexes the canonical map to the ordinary total tensor complex is
-invertible**: there it is the K-flat comparison of Stacks 06YU. -/
+/-- For K-flat complexes `K` and `L`, the morphism `K ⊗^L L ⟶ Tot(K ⊗ L)` is an isomorphism. -/
 theorem isIso_derivedToTensorNatTrans_app (W : RingedSpace.{u, u})
     [HasSheafify (Opens.grothendieckTopology W.carrier) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology W.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -273,18 +148,9 @@ theorem isIso_derivedToTensorNatTrans_app (W : RingedSpace.{u, u})
     W.sheaf).toTensor_eq_comparison K L hK hL]
   exact Iso.isIso_hom _
 
-/-- **Stacks 079U on K-flat representatives, against the right comparison.**  At a pair of
-K-flat cochain complexes `K, L` of `𝒪_Y`-modules the comparison
-
-`Lf^*(QK ⊗^L_{𝒪_Y} QL) ≅ Lf^*(QK) ⊗^L_{𝒪_X} Lf^*(QL)`
-
-followed by `DCAG.Cohomology.DerivedPullbackTensor.rightComparison` is
-`DCAG.Cohomology.DerivedPullbackTensor.leftComparison`.
-
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_hom_app_of_kFlat` identifies
-the component with `DCAG.Cohomology.DerivedPullbackTensor.modelComparison`, which is the left
-comparison against the inverse of the right one, and postcomposing with the right comparison
-cancels that inverse. -/
+/-- For K-flat complexes `K` and `L`, the isomorphism `Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` followed
+by the morphism `Lf^* K ⊗^L Lf^* L ⟶ f^* Tot(K ⊗ L)` is the morphism
+`Lf^*(K ⊗^L L) ⟶ f^* Tot(K ⊗ L)`. -/
 theorem derivedPullbackTensorIso_hom_app_comp_rightComparison
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y K)
@@ -298,20 +164,9 @@ theorem derivedPullbackTensorIso_hom_app_comp_rightComparison
   rw [derivedPullbackTensorIso_hom_app_of_kFlat f K L hK hL]
   exact trans_symm_hom_comp ((leftComparison f).app (K, L)) ((rightComparison f).app (K, L))
 
-/-- **Stacks 079U on K-flat representatives, as an identity between the two canonical maps into
-the ordinary total tensor complex.**  For K-flat cochain complexes `K, L` of `𝒪_Y`-modules the
-comparison
-
-`Lf^*(QK ⊗^L_{𝒪_Y} QL) ≅ Lf^*(QK) ⊗^L_{𝒪_X} Lf^*(QL)`,
-
-followed by the derived pullback of each tensor factor and the canonical map to the ordinary
-total tensor complex on `X`, is the canonical map to the ordinary total tensor complex on `Y`,
-then the derived pullback of a complex, then the comparison of total complexes of Stacks 01CD.
-
-This is `derivedPullbackTensorIso_hom_app_comp_rightComparison` with the right comparison
-written out: postcomposing with the comparison of total complexes cancels the inverse that the
-right comparison ends with.  No inverse survives, which is what makes this the form a
-composition law can be chased with. -/
+/-- For K-flat complexes `K` and `L`, the isomorphism `Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` followed
+by the morphism to `Tot(f^* K ⊗ f^* L)` is the morphism `Lf^*(K ⊗^L L) ⟶ f^* Tot(K ⊗ L)` followed by
+the isomorphism `f^* Tot(K ⊗ L) ≅ Tot(f^* K ⊗ f^* L)`. -/
 theorem derivedPullbackTensorIso_hom_app_comp_derivedToTensor
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y K)
@@ -348,7 +203,7 @@ theorem derivedPullbackTensorIso_hom_app_comp_derivedToTensor
 
 end Models
 
-/-! ### The two monomorphisms the chase cancels -/
+/-! ### Monomorphisms for K-flat complexes -/
 
 section Composite
 
@@ -356,10 +211,8 @@ variable {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z)
   [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **The derived tensor product of the two comparisons `L(f ≫ g)^*(QK) ⟶ Q((f ≫ g)^*K)` is a
-monomorphism at a pair of K-flat complexes**, being there the derived tensor product of two
-isomorphisms.  This is the first of the two monomorphisms
-`tensorComparison_comp_of_models` cancels. -/
+/-- For K-flat complexes `K` and `L`, the derived tensor product of the comparisons
+`L(f ≫ g)^* K ⟶ (f ≫ g)^* K` and `L(f ≫ g)^* L ⟶ (f ≫ g)^* L` is a monomorphism. -/
 theorem mono_derivedTensor_map_derivedPullbackNatTrans_app
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Z K)
@@ -376,10 +229,8 @@ theorem mono_derivedTensor_map_derivedPullbackNatTrans_app
     exact ⟨hiK, hiL⟩
   infer_instance
 
-/-- **The canonical map into the ordinary total tensor complex on `X` is a monomorphism at the
-degreewise pullbacks of a pair of K-flat complexes**: those pullbacks are K-flat by Stacks 06YC,
-and there the canonical map is the K-flat comparison of Stacks 06YU.  This is the second of the
-two monomorphisms `tensorComparison_comp_of_models` cancels. -/
+/-- For K-flat complexes `K` and `L`, the morphism `(f ≫ g)^* K ⊗^L (f ≫ g)^* L ⟶ Tot((f ≫ g)^* K ⊗
+(f ≫ g)^* L)` is a monomorphism. -/
 theorem mono_derivedToTensorNatTrans_app_pullbackComplex
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Z K)

@@ -2,44 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChangeOfBigSite/TransportedLimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.SetTheory.Cutoff
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSite.Properties
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSite.SmallAtlas
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSite.Charts
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSite.Limit
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AffineChartSystem
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingFiniteTypeLimitImage
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FinitePresentationDescent
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FlatImageSystem
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ImageSystemProperties
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SiteConventionAlgebraicLimit
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SeparationAxioms
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSiteEnlargement
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SiteConventionAlgebraicLimit
+public import Mathlib.Tactic.Basify
 
 /-!
 # Transporting a limit of algebraic spaces to an enlarged big site
 
-Let `(X_i)` be a cofiltered inverse system of quasi-compact algebraic spaces over `S` with affine
-transition morphisms satisfying the chapter's standing convention of Section 70.2 (tag 07SD,
-`AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`), so that `X = lim X_i` is an algebraic
-space of the big fppf site `B` (Stacks 07SF). No condition is placed on the size of the index
-category. Enlarging `B` to a site `B'` whose cutoff has cofinality above the size of the
-index category, the inverse image of Stacks 04W1 carries `X` to the limit of the transported
-system. Fibre products are carried to fibre products up to isomorphisms on the legs.
+Let `X = lim X_i` be the limit of a cofiltered system of quasi-compact algebraic spaces over `S`
+with affine transition morphisms that satisfies
+`AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`. Let `B'` be an enlargement of the big fppf
+site whose cutoff has cofinality above the size of the index category. The inverse image to `B'`
+takes `X` to the limit of the inverse images of the `X_i`, and it takes fibre products to fibre
+products.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isPullback_changeBigSite_map_of_iso`: a cartesian square, transported
-  to the larger site and composed with isomorphisms on the legs, is cartesian.
-* `AlgebraicGeometry.Space.exists_changeBigSite_limit_iso`: an enlargement of the site in which
-  the limit of the transported system is the transport of the limit.
+* `AlgebraicGeometry.Space.isPullback_changeBigSite_map_of_iso`: a cartesian square of algebraic
+  spaces, transported to the larger site and composed with isomorphisms on the two legs, is
+  cartesian.
+* `AlgebraicGeometry.Space.exists_changeBigSite_limit_iso`: there is a larger big fppf site, with
+  cutoff of cofinality larger than the index category and its morphism types, in which the limit of
+  the transported system is the transport of the limit.
 
 ## References
 
@@ -63,8 +53,8 @@ section Pullback
 variable (B B' : BigFppfSite.{u}) (h : IsContained (τ := .fppf) B B') (S : Scheme.{u})
   (hS : B.Contains S)
 
-/-- **A cartesian square of algebraic spaces, transported to the larger site and composed with
-isomorphisms on the two legs, is cartesian.** -/
+/-- A cartesian square of algebraic spaces, transported to the larger site and composed with
+isomorphisms on the two legs, is cartesian. -/
 theorem isPullback_changeBigSite_map_of_iso {P X Y Z : AlgebraicSpaces B S hS} {fst : P ⟶ X}
     {snd : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z} (hpb : IsPullback fst.hom snd.hom f.hom g.hom)
     {X' Y' : (BigFppfOver B' S (largerContains h hS))ᵒᵖ ⥤ Type u}
@@ -94,13 +84,8 @@ variable (hD : ∀ i, IsAlgebraicSpace B S hS (D.obj i))
 variable (hconv : SiteContainsBaseChangeLimits B S hS D)
   (hQc : ∀ i, IsQuasiCompactSpace B S hS (D.obj i))
 
-/-- **There is an enlargement of the big fppf site in which the limit of the transported system
-is the transport of the limit.** The site `B'` is chosen with the size of the index category
-and of its morphism types below the cofinality of its cutoff
-(`AlgebraicGeometry.BigFppfSite.exists_isContained_lt_cof`), and the change of big site
-preserves the limit of the system (`AlgebraicGeometry.Space.isLimitChangeBigSiteMapCone`). The
-limit is an algebraic space of `B` by Stacks 07SF under the chapter's convention
-(`AlgebraicGeometry.Space.isAlgebraicSpace_limit_of_siteContainsBaseChangeLimits`). -/
+/-- There is a larger big fppf site, with cutoff of cofinality larger than the index category and
+its morphism types, in which the limit of the transported system is the transport of the limit. -/
 theorem exists_changeBigSite_limit_iso :
     ∃ (B' : BigFppfSite.{u}) (h : IsContained (τ := .fppf) B B'),
       #I < B'.cutoff.ord.cof ∧ (∀ i j : I, #(i ⟶ j) < B'.cutoff.ord.cof) ∧
@@ -116,22 +101,22 @@ theorem exists_changeBigSite_limit_iso :
   obtain ⟨i₀⟩ := IsCofiltered.nonempty (C := I)
   obtain ⟨B', h, hcof⟩ := BigFppfSite.exists_isContained_lt_cof B (max #I #(Σ i j : I, i ⟶ j))
   have hSize' : #I < B'.cutoff.ord.cof := (le_max_left _ _).trans_lt hcof
-  have hHomSize' : ∀ i j : I, #(i ⟶ j) < B'.cutoff.ord.cof := fun i j =>
-    (Cardinal.mk_le_of_injective (f := fun a : i ⟶ j => (⟨i, j, a⟩ : Σ i j : I, i ⟶ j))
-      (fun a b hab => by simpa using hab)).trans_lt ((le_max_right _ _).trans_lt hcof)
+  have hHomSize' : ∀ i j : I, #(i ⟶ j) < B'.cutoff.ord.cof := fun i j ↦
+    (Cardinal.mk_le_of_injective (f := fun a : i ⟶ j ↦ (⟨i, j, a⟩ : Σ i j : I, i ⟶ j))
+      (fun a b hab ↦ by simpa using hab)).trans_lt ((le_max_right _ _).trans_lt hcof)
   refine ⟨B', h, hSize', hHomSize', ?_⟩
   let Da := ObjectProperty.lift _ D hD
   let c : Cone Da :=
     { pt := ⟨limit D,
         isAlgebraicSpace_limit_of_siteContainsBaseChangeLimits B S hS D hconv hD hAffine hQc⟩
-      π := { app := fun i => ObjectProperty.homMk (limit.π D i)
-             naturality := fun i j f => ObjectProperty.hom_ext _
+      π := { app := fun i ↦ ObjectProperty.homMk (limit.π D i)
+             naturality := fun i j f ↦ ObjectProperty.hom_ext _
                ((Category.id_comp _).trans (limit.w D f).symm) } }
   have hc : IsLimit ((ObjectProperty.ι _).mapCone c) := limit.isLimit D
-  have hlim := isLimitChangeBigSiteMapCone B B' h S hS Da hSize' hHomSize' (fun f => hAffine f)
+  have hlim := isLimitChangeBigSiteMapCone B B' h S hS Da hSize' hHomSize' (fun f ↦ hAffine f)
     hconv i₀ (hQc i₀) c hc
   exact ⟨hlim.conePointUniqueUpToIso (limit.isLimit _),
-    fun i => hlim.conePointUniqueUpToIso_hom_comp (limit.isLimit _) i⟩
+    fun i ↦ hlim.conePointUniqueUpToIso_hom_comp (limit.isLimit _) i⟩
 
 end Limit
 

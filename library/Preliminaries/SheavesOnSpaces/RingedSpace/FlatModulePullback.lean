@@ -2,64 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/RingedSpace/FlatModulePullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.Composition
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+public import Preliminaries.SheavesOfModules.Sheaves.ClosedImmersion.SupportedSectionsOnClosed
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.AbelianPushforwardExact
 public import Mathlib.Algebra.Category.ModuleCat.Descent
-public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ClosedSubsetPullbackLeftExact
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ClosedSubsetPullbackRightExact
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.InverseImageStalks
 public import Preliminaries.SheavesOfModules.RingedSpace.Flat
 
 /-!
-# Flat pullback of sheaves of modules is exact
+# Pullback along a flat morphism of ringed spaces
 
-Let `f : X ⟶ Y` be a morphism of ringed spaces which is flat, that is, flat at every point of
-`X` in the sense of `AlgebraicGeometry.IsFlat`: the germ map `𝒪_{Y,f(x)} ⟶ 𝒪_{X,x}` makes
-`𝒪_{X,x}` a flat `𝒪_{Y,f(x)}`-module.  This file proves that the inverse image functor
-`f^* : SheafOfModules 𝒪_Y ⥤ SheafOfModules 𝒪_X` is then exact.
-
-Right exactness is unconditional, since `f^*` is a left adjoint
-(`RingedSpaceModuleAdjunction.preservesColimits_modulePullback`).  The content is left
-exactness, and it is obtained stalkwise.  By Stacks 0098, in the form
-`DCAG.RingedSpace.stalkModulePullbackFunctorIso`, the stalk at `x` of `f^* A` is
-`𝒪_{X,x} ⊗_{𝒪_{Y,f(x)}} A_{f(x)}`, so `f^*` followed by the stalk at `x` factors as an exact
-stalk functor followed by base change along the germ map.  Flatness of the germ map makes that
-base change exact, monomorphisms of sheaves of modules are detected on stalks, and a left exact
-left adjoint preserves finite limits.
-
-This is the input that `Mathlib/Algebra/Category/ModuleCat/Descent.lean` supplies for the ring
-level: `ModuleCat.preservesFiniteLimits_extendScalars_of_flat`.
+Let `f : X ⟶ Y` be a flat morphism of ringed spaces.
 
 ## Main results
 
-* `DCAG.RingedSpace.flat_stalkRingMap_iff`: the `RingCat`-valued germ map `stalkRingMap f x`
-  is flat if and only if the `CommRingCat`-valued stalk map `f.hom.stalkMap x` is, so flatness
-  can be transferred between the two spellings of the germ map.
-* `DCAG.RingedSpace.preservesFiniteLimits_stalkBaseChange_of_isFlatAt`: base change along a
-  flat germ map is exact.
-* `RingedSpaceModuleAdjunction.preservesMonomorphisms_modulePullback_of_isFlat`: `f^*`
-  preserves monomorphisms when `f` is flat.
-* `RingedSpaceModuleAdjunction.preservesFiniteLimits_modulePullback_of_isFlat`: `f^*` is left
-  exact when `f` is flat.
-* `RingedSpaceModuleAdjunction.preservesHomology_modulePullback_of_isFlat`: `f^*` preserves
-  homology when `f` is flat.
-
-## Implementation notes
-
-The two spellings of the germ map are genuinely different terms.  `AlgebraicGeometry.IsFlat` is
-stated for `f.hom.stalkMap x`, the stalk map of the underlying morphism of presheafed spaces,
-whose stalks are `CommRingCat`-valued; `stalkBaseChange` is extension of scalars along
-`stalkRingMap f x`, whose stalks are the `RingCat`-valued ones that `SheafOfModules` is stated
-for.  `DCAG.RingedSpace.stalkRingMap_comp_ringStalkCommIso` identifies the two up to the
-isomorphisms `ringStalkCommIso`, and since flatness of a ring homomorphism is unchanged by
-composing with bijections on either side
-(`RingHom.Flat.comp_iff_of_bijective_left` and `RingHom.Flat.comp_iff_of_bijective_right`),
-`flat_stalkRingMap_iff` transfers it.
-
-## References
-
-* [Stacks Project, Tag 02N3](https://stacks.math.columbia.edu/tag/02N3)
-* [Stacks Project, Tag 0098](https://stacks.math.columbia.edu/tag/0098)
+* `RingedSpaceModuleAdjunction.preservesHomology_modulePullback_of_isFlat`,
+  `RingedSpaceModuleAdjunction.preservesFiniteLimits_modulePullback_of_isFlat`: the pullback `f^*`
+  of sheaves of modules is exact.
+* `DCAG.RingedSpace.preservesFiniteLimits_stalkBaseChange_of_isFlatAt`: if `f` is flat at `x`,
+  then the base change along `𝒪_{Y,f(x)} ⟶ 𝒪_{X,x}` preserves finite limits.
 -/
 
 @[expose] public section
@@ -73,10 +42,8 @@ namespace DCAG.RingedSpace
 
 variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (f : X ⟶ Y) (x : X.carrier)
 
-/-- **The two germ maps have the same flatness.** `stalkRingMap f x` and the `CommRingCat`-valued
-stalk map `f.hom.stalkMap x` differ by the isomorphisms `ringStalkCommIso` on either side
-(`stalkRingMap_comp_ringStalkCommIso`), and flatness of a ring homomorphism is insensitive to
-composing with bijections. -/
+/-- The map on the stalks of the sheaves of rings is flat if and only if the map on the stalks of
+the sheaves of commutative rings is. -/
 theorem flat_stalkRingMap_iff :
     letI := structureStalkCommRing Y (f.hom.base x)
     letI := structureStalkCommRing X x
@@ -97,9 +64,8 @@ theorem flat_stalkRingMap_iff :
       (RingHom.Flat.comp_iff_of_bijective_right
         (ConcreteCategory.bijective_of_isIso (ringStalkCommIso Y (f.hom.base x)).hom)))
 
-/-- **Base change along a flat germ map is exact.** `stalkBaseChange f x` is
-`ModuleCat.extendScalars` of the germ map, and extension of scalars along a flat ring
-homomorphism preserves finite limits. -/
+/-- If `f` is flat at `x`, then the base change along `𝒪_{Y,f(x)} ⟶ 𝒪_{X,x}` preserves finite
+limits. -/
 theorem preservesFiniteLimits_stalkBaseChange_of_isFlatAt
     (h : AlgebraicGeometry.IsFlatAt f x) :
     PreservesFiniteLimits (stalkBaseChange f x) := by
@@ -114,20 +80,17 @@ namespace RingedSpaceModuleAdjunction
 
 variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- **Module pullback along a flat morphism preserves monomorphisms.** Monomorphisms of sheaves
-of modules are detected on stalks, and on stalks `f^*` is the stalk at `f x` followed by base
-change along the germ map (Stacks 0098) — the first factor exact, the second exact by
-flatness. -/
+/-- The pullback of sheaves of modules along a flat morphism preserves monomorphisms. -/
 theorem preservesMonomorphisms_modulePullback_of_isFlat
     (h : AlgebraicGeometry.IsFlat f) :
     (modulePullback f).PreservesMonomorphisms := by
-  refine ⟨fun {A B} g _ => mono_of_stalk_mono _ _ fun x => ?_⟩
+  refine ⟨fun {A B} g _ ↦ mono_of_stalk_mono _ _ fun x ↦ ?_⟩
   have := DCAG.RingedSpace.preservesFiniteLimits_stalkBaseChange_of_isFlatAt f x (h x)
   have : (AlgebraicGeometry.SheafOfModules.stalkFunctor (structureSheafRing Y)
       (f.hom.base x)).PreservesMonomorphisms :=
-    Functor.preservesMonomorphisms_of_preservesFiniteLimits _
+    inferInstance
   have : (DCAG.RingedSpace.stalkBaseChange f x).PreservesMonomorphisms :=
-    Functor.preservesMonomorphisms_of_preservesFiniteLimits _
+    inferInstance
   have : (modulePullback f ⋙
       AlgebraicGeometry.SheafOfModules.stalkFunctor (structureSheafRing X)
         x).PreservesMonomorphisms :=
@@ -136,20 +99,17 @@ theorem preservesMonomorphisms_modulePullback_of_isFlat
   exact (modulePullback f ⋙
     AlgebraicGeometry.SheafOfModules.stalkFunctor (structureSheafRing X) x).map_mono g
 
-/-- **Module pullback along a flat morphism preserves homology.** Right exactness is
-unconditional (`preservesColimits_modulePullback`), so with monomorphisms preserved the functor
-preserves monomorphisms and cokernels, hence homology. -/
+/-- The pullback of sheaves of modules along a flat morphism preserves homology. -/
 theorem preservesHomology_modulePullback_of_isFlat
     (h : AlgebraicGeometry.IsFlat f) :
     (modulePullback f).PreservesHomology := by
   have := preservesMonomorphisms_modulePullback_of_isFlat f h
   have : PreservesColimits (modulePullback f) := preservesColimits_modulePullback f
   have : ∀ {A B : _root_.SheafOfModules.{u} (structureSheafRing Y)} (u : A ⟶ B),
-      PreservesColimit (parallelPair u 0) (modulePullback f) := fun _ => inferInstance
+      PreservesColimit (parallelPair u 0) (modulePullback f) := fun _ ↦ inferInstance
   exact Functor.preservesHomology_of_preservesMonos_and_cokernels _
 
-/-- **Module pullback along a flat morphism is left exact.** A functor preserving homology
-between abelian categories preserves finite limits. -/
+/-- The pullback of sheaves of modules along a flat morphism preserves finite limits. -/
 theorem preservesFiniteLimits_modulePullback_of_isFlat
     (h : AlgebraicGeometry.IsFlat f) :
     PreservesFiniteLimits (modulePullback f) := by

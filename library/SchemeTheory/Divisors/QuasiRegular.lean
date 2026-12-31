@@ -2,31 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularIdealSheaf/QuasiRegular.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.SpreadToStandardOpen
+public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.RegularIsQuasiRegular
+public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Preliminaries.MoreOnAlgebra.RegularIdealSheaf.Algebra
 public import SchemeTheory.Divisors.Basic
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Affine-local characterization of quasi-regular ideal sheaves
-
-Let `X` be a scheme and `J ⊆ O_X` a sheaf of ideals.  Then `J` is quasi-regular if and only if,
-around each point of the support of `O_X / J`, it is generated on an affine open by a sequence
-which is quasi-regular in the ring of sections of that open.
+# Quasi-regular ideal sheaves on affine opens
 
 ## Main results
 
-* `isQuasiRegularMapIso_iff_forall_germ`: the sheaf quasi-regularity morphism of a family of
-  sections of an open `U` is an isomorphism exactly when the elementary relation condition holds
-  at every stalk over `U`.
-* `forall_isQuasiRegularRel_germ_iff`: over an affine open those stalkwise conditions are
-  quasi-regularity of the sequence in the ring of sections.
-* `isQuasiRegularIdealSheaf_iff_exists_affine_generators`: a sheaf of ideals is quasi-regular
-  exactly when, near each point of the support of its quotient, it is generated on an affine open
-  by a quasi-regular sequence in the ring of sections.
+* `isQuasiRegularMapIso_iff_forall_germ`: a family of sections is quasi-regular if and only if its
+  germs satisfy the relation condition at each point.
+* `forall_isQuasiRegularRel_germ_iff`: over an affine open this is quasi-regularity in the ring of
+  sections.
+* `isQuasiRegularIdealSheaf_iff_exists_affine_generators`: an ideal sheaf is quasi-regular if and
+  only if quasi-regular sequences generate it on affine opens around the points of the support of
+  the quotient.
 
 ## References
 
@@ -50,8 +47,8 @@ section Stalkwise
 
 variable (X : RingedSpace.{u}) {r : ℕ}
 
-/-- On each stalk the quasi-regularity morphism of Stacks tag 063B is, up to the canonical
-identifications, the ring-level quasi-regularity map of the germs. -/
+/-- On each stalk the quasi-regularity morphism is, up to the canonical identifications, the
+quasi-regularity map of the germs. -/
 theorem bijective_stalkFunctor_map_iff
     (f : Fin r → X.presheaf.obj (op (⊤ : Opens X))) (x : X) :
     Function.Bijective ((TopCat.Presheaf.stalkFunctor CommRingCat.{u} x).map
@@ -72,8 +69,8 @@ theorem bijective_stalkFunctor_map_iff
   exact (Function.Bijective.of_comp_iff' hA _).symm.trans
     ((iff_of_eq (congrArg Function.Bijective heq)).trans (Function.Bijective.of_comp_iff _ hB))
 
-/-- The quasi-regularity morphism of Stacks tag 063B is an isomorphism exactly when the
-ring-level quasi-regularity map is bijective at every stalk. -/
+/-- The quasi-regularity morphism is an isomorphism if and only if the quasi-regularity map of the
+germs is bijective at every point ([Stacks, Tag 063B]). -/
 theorem isIso_quasiRegularMap_hom_iff (f : Fin r → X.presheaf.obj (op (⊤ : Opens X))) :
     IsIso (quasiRegularMap X f).hom ↔
       ∀ x : X, Function.Bijective (associatedGradedMap (germSequence X f x)) := by
@@ -86,7 +83,7 @@ theorem isIso_quasiRegularMap_hom_iff (f : Fin r → X.presheaf.obj (op (⊤ : O
     exact ConcreteCategory.bijective_of_isIso _
   · intro h
     have hst : ∀ x : X, IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat.{u} x).map
-        (quasiRegularMap X f).hom.hom) := fun x =>
+        (quasiRegularMap X f).hom.hom) := fun x ↦
       (ConcreteCategory.isIso_iff_bijective _).mpr
         ((bijective_stalkFunctor_map_iff X f x).mpr (h x))
     exact TopCat.Presheaf.isIso_of_stalkFunctor_map_iso (quasiRegularMap X f).hom
@@ -97,7 +94,7 @@ germs of the family satisfy the elementary relation condition at every point of 
 theorem isQuasiRegularMapIso_iff_forall_germ (U : Opens X)
     (f : Fin r → X.presheaf.obj (op U)) :
     IsIso (quasiRegularMap (X.restrict U.isOpenEmbedding)
-        (fun i => sectionOnRestriction X U (f i))).hom ↔
+        (fun i ↦ sectionOnRestriction X U (f i))).hom ↔
       ∀ (y : X) (hy : y ∈ U), IsQuasiRegularRel (germFamily X U f y hy) := by
   rw [isIso_quasiRegularMap_hom_iff]
   constructor
@@ -111,8 +108,7 @@ theorem isQuasiRegularMapIso_iff_forall_germ (U : Opens X)
     refine (isQuasiRegularRel_iff_bijective _).mp (isQuasiRegularRel_congr ?_
       (isQuasiRegularRel_ringEquiv (restrictStalkEquiv X U z.1 z.2).symm _ (h z.1 z.2)))
     funext i
-    rw [← restrictStalkEquiv_germSequence X U f z.1 z.2 i, RingEquiv.symm_apply_apply]
-    rfl
+    exact (RingEquiv.symm_apply_eq _).2 (restrictStalkEquiv_germSequence X U f z.1 z.2 i).symm
 
 end Stalkwise
 
@@ -129,7 +125,7 @@ theorem forall_isQuasiRegularRel_germ_iff (X : Scheme.{u}) (U : X.Opens) (hU : I
   · intro h
     rw [isQuasiRegular_ofFn_iff, ← isQuasiRegularRel_iff_bijective]
     intro p T hT hd e
-    refine mem_of_forall_maximal (Jid f) _ fun m hm => ?_
+    refine mem_of_forall_maximal (Jid f) _ fun m hm ↦ ?_
     obtain ⟨z, hz⟩ := (ConcreteCategory.bijective_of_isIso
       (Scheme.forgetToTop.map hU.isoSpec.hom)).2 (⟨m, hm.isPrime⟩ : PrimeSpectrum Γ(X, U))
     let _ := X.presheaf.algebra_section_stalk z
@@ -165,9 +161,9 @@ theorem isQuasiRegularIdealSheaf_iff_exists_affine_generators (X : Scheme.{u})
     obtain ⟨U₀, hxU₀, r, f, hiso, hgen⟩ := h x hx
     obtain ⟨V, hV, hxV, hVU₀⟩ :=
       TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hxU₀
-    refine ⟨⟨V, hV⟩, hxV, r, fun i => X.presheaf.map (homOfLE hVU₀).op (f i),
+    refine ⟨⟨V, hV⟩, hxV, r, fun i ↦ X.presheaf.map (homOfLE hVU₀).op (f i),
       isGeneratedByOn_of_le U₀ f hgen V hVU₀, ?_⟩
-    refine (forall_isQuasiRegularRel_germ_iff X V hV _).mp fun y hy => ?_
+    refine (forall_isQuasiRegularRel_germ_iff X V hV _).mp fun y hy ↦ ?_
     rw [germFamily_res U₀ V hVU₀ f y hy]
     exact (isQuasiRegularMapIso_iff_forall_germ X.toRingedSpace U₀ f).mp hiso y (hVU₀ hy)
   · intro h x hx

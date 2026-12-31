@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.C1764Prereq.RepresentedRightAdjointHomology
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.FiniteTypeOverFieldDualizing
 public import SchemeTheory.PropertiesOfSchemes.Duality.GorensteinSchemes.Regular
@@ -45,8 +46,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {k : Type u} [Field k]
 
@@ -89,8 +88,8 @@ theorem isDualizingComplexOnSpace_structureQcObj_fieldSpace
 ([GL26b, Lemma 3.3]). -/
 theorem isDualizingComplexOnSpace_upperShriek_fieldSpace
     {Y : AlgebraicSpaces B S hS} {f : Y ⟶ AlgebraicSpace.fieldSpace hS hk σ}
-    (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
-    (hN : Space.IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.fieldSpace hS hk σ).1)
+    (hYN : Space.IsNoetherian B S hS Y.1)
+    (hN : Space.IsNoetherian B S hS (AlgebraicSpace.fieldSpace hS hk σ).1)
     (hsep : Space.IsSeparated B S hS f.hom) (hft : Space.IsFiniteType B S hS f.hom)
     (c : Compactification f) :
     IsDualizingComplexOnSpace B S hS Y.1 Y.2 hYN.2.2

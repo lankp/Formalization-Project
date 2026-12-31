@@ -2,100 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/RingedSiteComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplexQuasiIso
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Defs
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplex
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectnessFromTheRingedSite
-public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
-public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.IteratedRestriction
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.CorrespondingOpens
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjects
-public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.Functoriality
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.DerivedCategories.ComponentIso
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.HomologicalAlgebra.Homology.QuasiIso
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
+public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleEquivalence
+public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorBoundedAbove
+public import Preliminaries.SitesAndSheaves.GlobalSections
 
 /-!
 # Perfectness on a ringed space and on its ringed site of opens
 
-A ringed space `(X, O_X)` *is* a ringed site: its site of opens with the open-cover topology,
-with the same structure sheaf (`DCAG.SheafOfModules.ringedSite`). Perfectness of a complex of
-`O_X`-modules is therefore defined twice over, once for each reading:
-
-* `DCAG.Cohomology.PerfectComplexes.IsPerfectComplex` ([Stacks, Tag 08CM]) asks for *one* open
-  cover of `X` over each member of which the complex is quasi-isomorphic to a strictly perfect
-  complex, the restriction being taken to the *restricted ringed space*;
-* `AlgebraicGeometry.RingedSite.IsPerfectComplex` ([Stacks, Tag 08G5]) asks for a covering of
-  *every* object of the site, the restriction being `SheafOfModules.overFunctor` into modules
-  over the *slice* sheaf of rings.
-
-This file proves that the two agree, and likewise for the derived-category predicates
-`DCAG.Cohomology.PerfectComplexes.IsPerfect` and `AlgebraicGeometry.RingedSite.IsPerfect`.
+A ringed space is a ringed site: its site of opens with the structure sheaf. Perfect complexes are
+defined on the space by one open covering and restriction to open subspaces, and on the site by
+coverings of every open and restriction to slices. The two notions agree.
 
 ## Main results
 
-* `DCAG.Cohomology.PerfectComplexes.isPerfectComplex_iff_ringedSite` and
-  `DCAG.Cohomology.PerfectComplexes.isPerfect_iff_ringedSite`: the two readings of
-  [Stacks, Tags 08CM and 08G5] agree on a ringed space.
-* `DCAG.Cohomology.PerfectComplexes.isStrictlyPerfect_iff_ringSheaf`: the ringed-space notion
-  of a strictly perfect complex is the ringed-site notion at the structure sheaf of rings.
-* `DCAG.Cohomology.PerfectComplexes.isStrictlyPerfect_restrictComplexEquiv` and
-  `DCAG.Cohomology.PerfectComplexes.isStrictlyPerfect_restrictComplexEquiv_inverse`: strict
-  perfectness of a complex of modules over the slice sheaf of rings on `Over U` is strict
-  perfectness of its transport to the restricted ringed space, and conversely.
-* `DCAG.Cohomology.PerfectComplexes.exists_strictlyPerfect_restrictComplex` and
-  `DCAG.Cohomology.PerfectComplexes.exists_strictlyPerfect_restrictComplex_ringedSite`: a
-  local strictly perfect model over an open in one reading is one in the other.
-
-## Implementation notes
-
-**Why there is anything to prove.** The ring sheaves and the categories of modules agree on the
-nose: `DCAG.SheafOfModules.Tensor.ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O`
-and
-`StrictlyPerfect.structureSheafOfRings X` are the same sheaf of rings, and so are their slices
-over an open. What differs is the *target of restriction* — the slice sheaf of rings on `Over U`
-against the structure sheaf of `X.restrict U` — and the *shape of the locality condition*.
-
-The first difference is `AlgebraicGeometry.RingedSpace.PseudoCoherence.sheafOfModulesEquivRestrict`
-(Mathlib's `TopologicalSpace.Opens.sheafOfModulesEquivOver`), under which the site's
-`restrictComplex` *is* the space's `restrictComplex`, definitionally. That equivalence carries
-the unit to the unit, again definitionally, so it transports strict perfectness in both
-directions by `SheafOfModules.isStrictlyPerfect_map`.
-
-The second difference is bridged by a sieve. Being quasi-isomorphic to a strictly perfect
-complex over an object of the site is inherited by every arrow into that object, because
-restriction along an arrow is exact and preserves the unit; so the arrows with that property
-form a sieve, `quasiStrictlyPerfectSieve`. A single open cover of `X` makes that sieve covering
-at `⊤`, and pulling back along the unique arrow `V ⟶ ⊤` makes it covering at every `V`. In the
-other direction the covering sieve at `⊤` is itself an open cover of `X`, so the single cover
-asked for by [Stacks, Tag 08CM] is read off the site condition at the final object.
-
-**Strict perfectness has two spellings on a ringed space.** `StrictlyPerfect.IsStrictlyPerfect`
-is stated for `StrictlyPerfect.OXMod` with the termwise condition at a module universe
-independent of the ring universe, and `IsStrictlyPerfect` for a sheaf of rings on a site with
-its own. At the common universe both are the plain condition that each term be a retract of
-`O_X^{⊕n}`, the two spellings of that module being identified by
-`StrictlyPerfect.finiteFreeIsoFree`; `isStrictlyPerfect_iff_ringSheaf` is that comparison.
-
-**Quasi-isomorphisms and instance synthesis.** Every transport of a quasi-isomorphism below is
-routed through a lemma whose complexes are abstract — `quasiIso_restrictComplexEquiv_map`,
-`quasiIso_restrictComplexEquiv_inverse_map`, `quasiIso_overMap_map`, `quasiIso_comp_iso_hom`,
-`quasiIso_comp_iso_inv` — rather than left to instance synthesis at the concrete restriction.
-`QuasiIso` carries the two `HasHomology` families as instance arguments, and synthesizing them
-at a term containing `RingedSite.restrictComplex` unfolds the slice restriction functor; done
-inline that exhausts the heartbeat budget, whereas at an abstract pair of complexes the same
-instances are immediate from `Abelian`.
-
-**Composing with [Stacks, Tag 08JJ].** The comparison below is at an arbitrary `u`, and
-[Stacks, Tag 08JJ], `AlgebraicGeometry.RingedSite.isPerfect_derivedDual`, now matches it: the
-derived-internal-Hom and perfectness clusters were generalized in the module universe, so
-`DCAG.SheafOfModules.isPerfect_derivedDual`
-(`library/Preliminaries/CohomologyOfSheaves/InternalHom/PerfectDual.lean`) is stated at a
-`universe u` rather than at `RingedSite.{0, 0, 0}` with modules in `SheafOfModules.{0}`. The two
-therefore compose on `Scheme.{u}`, which is what
-`DCAG.DerivedQCoh.isPerfect_derivedDual` of
-`DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DualOfAPerfectComplex` uses.
+* `DCAG.Cohomology.PerfectComplexes.isPerfectComplex_iff_ringedSite`: the two notions agree for
+  complexes.
+* `DCAG.Cohomology.PerfectComplexes.isPerfect_iff_ringedSite`: they agree for objects of the derived
+  category.
 
 ## References
 
@@ -106,7 +53,6 @@ therefore compose on `Scheme.{u}`, which is what
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
-open AlgebraicGeometry.RingedSpace.PseudoCoherence
 open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 universe u d
@@ -115,31 +61,26 @@ namespace DCAG.Cohomology.PerfectComplexes
 
 variable (X : RingedSpace.{u, u})
 
-/-! ### Two bookkeeping lemmas about quasi-isomorphisms -/
+/-! ### Quasi-isomorphisms -/
 
-/-- A quasi-isomorphism followed by an isomorphism is a quasi-isomorphism. Stated for abstract
-complexes so that no instance has to be synthesized at the concrete restrictions below. -/
+/-- The composite of a quasi-isomorphism and an isomorphism is a quasi-isomorphism. -/
 theorem quasiIso_comp_iso_hom {A : Type*} [Category* A] [Abelian A]
     {P Q R : CochainComplex A ℤ} (f : P ⟶ Q) (hf : QuasiIso f) (e : Q ≅ R) :
     QuasiIso (f ≫ e.hom) := by
   have := hf
   infer_instance
 
-/-- A quasi-isomorphism followed by the inverse of an isomorphism is a quasi-isomorphism. -/
+/-- The composite of a quasi-isomorphism and the inverse of an isomorphism is a
+quasi-isomorphism. -/
 theorem quasiIso_comp_iso_inv {A : Type*} [Category* A] [Abelian A]
     {P Q R : CochainComplex A ℤ} (f : P ⟶ Q) (hf : QuasiIso f) (e : R ≅ Q) :
     QuasiIso (f ≫ e.inv) := by
   have := hf
   infer_instance
 
-/-! ### The two spellings of strict perfectness on a ringed space -/
+/-! ### Strictly perfect complexes -/
 
-/-- **The two spellings of "direct summand of a finite free module" on a ringed space agree.**
-`StrictlyPerfect.IsDirectSummandOfFiniteFree` asks for a retract of
-`StrictlyPerfect.finiteFree X n`, the `n`-fold biproduct of the structure sheaf, and
-`IsDirectSummandOfFiniteFree` for a retract of `SheafOfModules.free (ULift (Fin n))`, the
-coproduct of `n` copies of the unit; the two modules are identified by
-`StrictlyPerfect.finiteFreeIsoFree`. -/
+/-- The two definitions of a direct summand of a finite free module on a ringed space agree. -/
 theorem isDirectSummandOfFiniteFree_iff_ringSheaf (M : StrictlyPerfect.OXMod.{u, u} X) :
     StrictlyPerfect.IsDirectSummandOfFiniteFree M ↔
       _root_.IsDirectSummandOfFiniteFree (StrictlyPerfect.structureSheafOfRings X) M := by
@@ -155,70 +96,70 @@ theorem isDirectSummandOfFiniteFree_iff_ringSheaf (M : StrictlyPerfect.OXMod.{u,
       (StrictlyPerfect.finiteFreeIsoFree X n).hom ≫ r, by
         rw [Category.assoc, Iso.inv_hom_id_assoc, hir]⟩⟩⟩
 
-/-- **The two spellings of strict perfectness on a ringed space agree.** Both ask that only
-finitely many terms be nonzero and that every term be a direct summand of a finite free module;
-the termwise conditions agree by `isDirectSummandOfFiniteFree_iff_ringSheaf`. -/
+/-- The two definitions of a strictly perfect complex on a ringed space agree. -/
 theorem isStrictlyPerfect_iff_ringSheaf
     (E : CochainComplex (StrictlyPerfect.OXMod.{u, u} X) ℤ) :
     StrictlyPerfect.IsStrictlyPerfect E ↔
       _root_.IsStrictlyPerfect (StrictlyPerfect.structureSheafOfRings X) E :=
-  ⟨fun hE => ⟨hE.bounded, fun i =>
+  ⟨fun hE ↦ ⟨hE.bounded, fun i ↦
       (isDirectSummandOfFiniteFree_iff_ringSheaf X _).1 (hE.directSummand i)⟩,
-    fun hE => ⟨hE.bounded, fun i =>
+    fun hE ↦ ⟨hE.bounded, fun i ↦
       (isDirectSummandOfFiniteFree_iff_ringSheaf X _).2 (hE.termDirectSummand i)⟩⟩
 
-/-! ### Transport across the slice-versus-subspace equivalence -/
+/-! ### Slices and open subspaces -/
 
 section Restrict
 
 variable (U : Opens X.carrier)
 
-/-- The functor of `sheafOfModulesEquivRestrict X U` is additive. -/
+/-- The functor of `RingedSpace.sheafOfModulesEquivRestrict X U` is additive. -/
 instance restrictEquivFunctorAdditive :
-    (sheafOfModulesEquivRestrict.{u} X U).functor.Additive := ⟨by intros; ext W x; rfl⟩
+    (RingedSpace.sheafOfModulesEquivRestrict.{u} X U).functor.Additive :=
+  ⟨by intros; ext W x; rfl⟩
 
-/-- The inverse functor of `sheafOfModulesEquivRestrict X U` is additive. -/
+/-- The inverse functor of `RingedSpace.sheafOfModulesEquivRestrict X U` is additive. -/
 instance restrictEquivInverseAdditive :
-    (sheafOfModulesEquivRestrict.{u} X U).inverse.Additive := ⟨by intros; ext W x; rfl⟩
+    (RingedSpace.sheafOfModulesEquivRestrict.{u} X U).inverse.Additive :=
+  ⟨by intros; ext W x; rfl⟩
 
-/-- The functor of `sheafOfModulesEquivRestrict X U` preserves homology. -/
+/-- The functor of `RingedSpace.sheafOfModulesEquivRestrict X U` preserves homology. -/
 instance restrictEquivFunctorPreservesHomology :
-    (sheafOfModulesEquivRestrict.{u} X U).functor.PreservesHomology := inferInstance
+    (RingedSpace.sheafOfModulesEquivRestrict.{u} X U).functor.PreservesHomology := inferInstance
 
-/-- The inverse functor of `sheafOfModulesEquivRestrict X U` preserves homology. -/
+/-- The inverse functor of `RingedSpace.sheafOfModulesEquivRestrict X U` preserves homology. -/
 instance restrictEquivInversePreservesHomology :
-    (sheafOfModulesEquivRestrict.{u} X U).inverse.PreservesHomology := inferInstance
+    (RingedSpace.sheafOfModulesEquivRestrict.{u} X U).inverse.PreservesHomology := inferInstance
 
-/-- The transport equivalence of complexes: restriction to the slice sheaf of rings on `Over U`
-against restriction to the open subspace `U`. -/
+/-- The equivalence between complexes on the slice over `U` and on the open subspace `U`. It is
+reducible since it only abbreviates the equivalence on complexes. -/
 abbrev restrictComplexEquiv :
     CochainComplex
         (SheafOfModules.{u} ((StrictlyPerfect.structureSheafOfRings X).over U)) ℤ ≌
       CochainComplex (StrictlyPerfect.OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ :=
-  (sheafOfModulesEquivRestrict.{u} X U).mapHomologicalComplex (ComplexShape.up ℤ)
+  (RingedSpace.sheafOfModulesEquivRestrict.{u} X U).mapHomologicalComplex (ComplexShape.up ℤ)
 
-/-- The transport equivalence carries the unit of the slice sheaf of rings to the structure
-sheaf of the restricted space. The two are the same module, so this is the identity. -/
+/-- The equivalence from modules on the slice over `U` to modules on the open subspace `U` sends the
+structure sheaf to the structure sheaf. -/
 def restrictEquivUnitIso :
-    (sheafOfModulesEquivRestrict.{u} X U).functor.obj
+    (RingedSpace.sheafOfModulesEquivRestrict.{u} X U).functor.obj
         (SheafOfModules.unit ((StrictlyPerfect.structureSheafOfRings X).over U)) ≅
       SheafOfModules.unit
         (StrictlyPerfect.structureSheafOfRings (X.restrict U.isOpenEmbedding)) :=
   Iso.refl _
 
-/-- The transport equivalence carries the structure sheaf of the restricted space to the unit of
-the slice sheaf of rings; the comparison inverse to `restrictEquivUnitIso`. -/
+/-- The equivalence from modules on the open subspace `U` to modules on the slice over `U` sends the
+structure sheaf to the structure sheaf. -/
 def restrictEquivInverseUnitIso :
-    (sheafOfModulesEquivRestrict.{u} X U).inverse.obj
+    (RingedSpace.sheafOfModulesEquivRestrict.{u} X U).inverse.obj
         (SheafOfModules.unit
           (StrictlyPerfect.structureSheafOfRings (X.restrict U.isOpenEmbedding))) ≅
       SheafOfModules.unit ((StrictlyPerfect.structureSheafOfRings X).over U) :=
-  (sheafOfModulesEquivRestrict.{u} X U).inverse.mapIso (restrictEquivUnitIso X U).symm ≪≫
-    ((sheafOfModulesEquivRestrict.{u} X U).unitIso.app _).symm
+  (RingedSpace.sheafOfModulesEquivRestrict.{u} X U).inverse.mapIso
+      (restrictEquivUnitIso X U).symm ≪≫
+    ((RingedSpace.sheafOfModulesEquivRestrict.{u} X U).unitIso.app _).symm
 
-/-- **Strict perfectness on the restricted space becomes strict perfectness over the slice sheaf
-of rings.** The inverse of the transport equivalence is exact and carries the unit to the
-unit. -/
+/-- A strictly perfect complex on the open subspace `U` is strictly perfect on the slice over
+`U`. -/
 theorem isStrictlyPerfect_restrictComplexEquiv_inverse
     {P : CochainComplex (StrictlyPerfect.OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ}
     (hP : StrictlyPerfect.IsStrictlyPerfect P) :
@@ -229,42 +170,38 @@ theorem isStrictlyPerfect_restrictComplexEquiv_inverse
 
 end Restrict
 
-/-! ### From the ringed site to the ringed space -/
-
 section Compare
 
 /-! ### From the ringed space to the ringed site -/
 
-/-- The unit of the transport equivalence at the level of complexes: a complex of modules over
-the slice sheaf of rings is recovered from its transport to the restricted space. -/
+/-- A complex on the slice over `U` is recovered from its image on the open subspace `U`. -/
 def restrictComplexUnitIso (U : Opens X.carrier)
     (A : CochainComplex
       (SheafOfModules.{u} ((StrictlyPerfect.structureSheafOfRings X).over U)) ℤ) :
-    A ≅ ((sheafOfModulesEquivRestrict.{u} X U).inverse.mapHomologicalComplex
+    A ≅ ((RingedSpace.sheafOfModulesEquivRestrict.{u} X U).inverse.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
-      (((sheafOfModulesEquivRestrict.{u} X U).functor.mapHomologicalComplex
+      (((RingedSpace.sheafOfModulesEquivRestrict.{u} X U).functor.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj A) :=
-  (NatIso.mapHomologicalComplex (sheafOfModulesEquivRestrict.{u} X U).unitIso
+  (NatIso.mapHomologicalComplex (RingedSpace.sheafOfModulesEquivRestrict.{u} X U).unitIso
     (ComplexShape.up ℤ)).app A
 
-/-- A quasi-isomorphism of complexes on the restricted space stays one after transport back to
-the slice sheaf of rings. -/
+/-- The equivalence from complexes on the open subspace `U` to complexes on the slice over `U`
+preserves quasi-isomorphisms. -/
 theorem quasiIso_restrictComplexEquiv_inverse_map (U : Opens X.carrier)
     {A B : CochainComplex (StrictlyPerfect.OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ}
     (q : A ⟶ B) (hq : QuasiIso q) :
-    QuasiIso (((sheafOfModulesEquivRestrict.{u} X U).inverse.mapHomologicalComplex
+    QuasiIso (((RingedSpace.sheafOfModulesEquivRestrict.{u} X U).inverse.mapHomologicalComplex
       (ComplexShape.up ℤ)).map q) := by
   have := hq
   infer_instance
 
-/-- **A space-level strictly perfect model over an open becomes a site-level one.** The inverse
-of the transport equivalence carries the space's restriction of `E` to `U` back to the site's
-restriction of `E` to the slice over `U`. -/
+/-- A strictly perfect model of the restriction of `E` to the open subspace `U` gives one of its
+restriction to the slice over `U`. -/
 theorem exists_strictlyPerfect_restrictComplex_ringedSite (U : Opens X.carrier)
     (E : CochainComplex (StrictlyPerfect.OXMod.{u, u} X) ℤ)
     (P : CochainComplex (StrictlyPerfect.OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ)
     (hP : StrictlyPerfect.IsStrictlyPerfect P)
-    (q : P ⟶ restrictComplex E U) (hq : QuasiIso q) :
+    (q : P ⟶ RingedSpace.restrictComplex E U) (hq : QuasiIso q) :
     ∃ P' : CochainComplex
         (SheafOfModules.{u} ((ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O).over U)) ℤ,
       _root_.IsStrictlyPerfect
@@ -275,8 +212,8 @@ theorem exists_strictlyPerfect_restrictComplex_ringedSite (U : Opens X.carrier)
       (restrictComplexUnitIso X U
         ((DCAG.SheafOfModules.ringedSite X.sheaf).restrictComplex E U))⟩
 
-/-- A quasi-isomorphism of complexes over the slice sheaf of rings on `Over V` stays one after
-restriction along an arrow `g : W ⟶ V` of the site: restriction along an arrow is exact. -/
+/-- Restriction of complexes along `g : W ⟶ V`, from the slice over `V` to the slice over `W`,
+preserves quasi-isomorphisms. -/
 theorem quasiIso_overMap_map {V W : Opens X.carrier} (g : W ⟶ V)
     {A B : CochainComplex
       (SheafOfModules.{u} ((StrictlyPerfect.structureSheafOfRings X).over V)) ℤ}
@@ -292,9 +229,8 @@ theorem quasiIso_overMap_map {V W : Opens X.carrier} (g : W ⟶ V)
     DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteColimits g
   infer_instance
 
-/-- **A site-level strictly perfect model over an object of the site restricts along any arrow
-into that object.** Restriction along an arrow of the site is exact and carries the unit to the
-unit, so it carries a model to a model. -/
+/-- A strictly perfect model of the restriction of `E` to the slice over `V` gives one over the
+source of every arrow `W ⟶ V`. -/
 theorem exists_strictlyPerfect_restrictComplex_of_hom {V W : Opens X.carrier} (g : W ⟶ V)
     (E : CochainComplex (StrictlyPerfect.OXMod.{u, u} X) ℤ)
     (P : CochainComplex
@@ -316,9 +252,7 @@ theorem exists_strictlyPerfect_restrictComplex_of_hom {V W : Opens X.carrier} (g
         (SheafOfModules.overFunctorMap.{u} (StrictlyPerfect.structureSheafOfRings X) g)
         (ComplexShape.up ℤ)).app E)⟩
 
-/-- The arrows of the site of opens over whose source a complex of `O_X`-modules becomes
-quasi-isomorphic to a strictly perfect complex. It is a sieve by
-`exists_strictlyPerfect_restrictComplex_of_hom`. -/
+/-- The sieve of the arrows into `V` over whose source `E` has a strictly perfect model. -/
 def quasiStrictlyPerfectSieve
     (E : CochainComplex (StrictlyPerfect.OXMod.{u, u} X) ℤ) (V : Opens X.carrier) :
     Sieve V where
@@ -331,27 +265,25 @@ def quasiStrictlyPerfectSieve
     rintro W W' f ⟨P, hP, q, hq⟩ g
     exact exists_strictlyPerfect_restrictComplex_of_hom X g E P hP q hq
 
-/-- **The ringed-space reading of perfectness implies the ringed-site one.** The single open
-cover supplied by [Stacks, Tag 08CM] makes `quasiStrictlyPerfectSieve` covering at the final
-open `⊤`, and that sieve is its own pullback along any arrow, so it is covering at every open. -/
+/-- A complex that is perfect on the ringed space is perfect on its ringed site of opens. -/
 theorem isPerfectComplex_ringedSite_of_isPerfectComplex
     (E : CochainComplex (StrictlyPerfect.OXMod.{u, u} X) ℤ) (hE : IsPerfectComplex E) :
     (DCAG.SheafOfModules.ringedSite X.sheaf).IsPerfectComplex E := by
   obtain ⟨I, U, hU, hmodels⟩ := hE
   have htop : quasiStrictlyPerfectSieve X E ⊤ ∈ (Opens.grothendieckTopology X.carrier) ⊤ := by
-    refine (Opens.mem_grothendieckTopology (T := (X.carrier : Type u))).2 fun x _ => ?_
+    refine (Opens.mem_grothendieckTopology (T := (X.carrier : Type u))).2 fun x _ ↦ ?_
     obtain ⟨i, hxi⟩ := Opens.mem_iSup.1 (hU ▸ (by trivial : x ∈ (⊤ : Opens X.carrier)))
     obtain ⟨P, hP, q, hq⟩ := hmodels i
     exact ⟨U i, homOfLE le_top,
       exists_strictlyPerfect_restrictComplex_ringedSite X (U i) E P hP q hq, hxi⟩
   intro V
-  refine ⟨(quasiStrictlyPerfectSieve X E V).arrows, ?_, fun W f hf => hf⟩
+  refine ⟨(quasiStrictlyPerfectSieve X E V).arrows, ?_, fun W f hf ↦ hf⟩
   rw [Sieve.generate_sieve]
   exact (Opens.grothendieckTopology X.carrier).pullback_stable
     (homOfLE le_top : V ⟶ (⊤ : Opens X.carrier)) htop
 
-/-- **The two readings of perfectness of a complex on a ringed space agree**:
-[Stacks, Tag 08CM] on the space and [Stacks, Tag 08G5] on its ringed site of opens. -/
+/-- A complex on a ringed space is perfect if and only if it is perfect on the ringed site of
+opens. -/
 theorem isPerfectComplex_iff_ringedSite
     (E : CochainComplex (StrictlyPerfect.OXMod.{u, u} X) ℤ) :
     IsPerfectComplex E ↔ (DCAG.SheafOfModules.ringedSite X.sheaf).IsPerfectComplex E :=
@@ -361,20 +293,17 @@ section Derived
 
 variable [HasDerivedCategory.{d} (StrictlyPerfect.OXMod.{u, u} X)]
 
-/-- The derived category of `O_X`-modules read at the ringed site's spelling of the structure
-sheaf of rings. The two spellings are the same category, but an instance at one does not fire at
-the other. -/
+/-- The derived category of modules on a ringed space as that of the ringed site of opens. The two
+categories agree only by unfolding. -/
 local instance hasDerivedCategoryRingedSite : HasDerivedCategory.{d}
     (SheafOfModules.{u} (ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O)) :=
   inferInstanceAs (HasDerivedCategory.{d} (StrictlyPerfect.OXMod.{u, u} X))
 
-/-- **The two readings of perfectness of an object of `D(O_X)` agree**: [Stacks, Tag 08CM] on
-the ringed space and [Stacks, Tag 08G5] on its ringed site of opens. Both ask for a
-representative satisfying the respective complex-level condition, and those agree by
-`isPerfectComplex_iff_ringedSite`. -/
+/-- An object of `D(O_X)` is perfect on the ringed space if and only if it is perfect on the ringed
+site of opens. -/
 theorem isPerfect_iff_ringedSite (K : DerivedCategory (StrictlyPerfect.OXMod.{u, u} X)) :
     IsPerfect K ↔ (DCAG.SheafOfModules.ringedSite X.sheaf).IsPerfect K :=
-  ⟨fun ⟨E, hE, he⟩ => ⟨E, (isPerfectComplex_iff_ringedSite X E).1 hE, he⟩,
+  ⟨fun ⟨E, hE, he⟩ ↦ ⟨E, (isPerfectComplex_iff_ringedSite X E).1 hE, he⟩,
     isPerfect_of_ringedSite X K⟩
 
 end Derived

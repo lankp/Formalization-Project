@@ -2,138 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/DerivedAdjunctionOfToposHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The derived adjunction and the ordinary counit, for a morphism of ringed topoi
+# The derived adjunction of a morphism of ringed topoi
 
-Let `f : (Sh(C), 𝒪) ⟶ (Sh(D), 𝒪')` be a morphism of ringed topoi.  Stacks 07A6 asserts that the
-total left derived pullback `Lf^*` of Stacks 06YY is left adjoint to the total right derived
-direct image `Rf_*` of Stacks 07A5, and Stacks 0FPI asserts that the counit of that adjunction
-is the one induced by the ordinary counit `f^*f_* ⟶ id`: the square
+Let `f : (Sh(C), O) ⟶ (Sh(D), O')` be a morphism of ringed topoi. The derived inverse image `Lf^*`
+is left adjoint to the derived direct image `Rf_*`, and the counit of this adjunction is induced by
+the counit `f^* f_* ⟶ 𝟙`: for a complex `K` of `O`-modules the square
 
 ```
-Lf^* f_* 𝒦 ⟶ f^* f_* 𝒦
-    ↓               ↓
-Lf^* Rf_* 𝒦 ⟶       𝒦
+Lf^* f_* K  ⟶ f^* f_* K
+    ↓              ↓
+Lf^* Rf_* K ⟶      K
 ```
 
-commutes in `D(𝒪)`, its upper edge being the comparison `Lf^* ⟶ f^*`, its left edge `Lf^*`
-applied to the comparison `f_* ⟶ Rf_*`, its lower edge the counit of the derived adjunction and
-its right edge the ordinary counit.
-
-Both are proved here for an `AlgebraicGeometry.RingedToposHom` — the two-field morphism of
-ringed topoi of Stacks 01D3, part (2): a morphism of the underlying *topoi* together with the
-structure map, with no functor between the underlying sites — and with no hypothesis beyond
-those that make the two categories of modules exist.
+commutes in `D(O)`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedPullbackOfToposHom.kFlatLeftDerivedPullback`: the Stacks 06YY datum
-  for an arbitrary morphism of ringed topoi, at the resolving class of K-flat complexes with
-  flat terms.
-* `DCAG.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction`: **Stacks 07A6**, the
-  adjunction `Lf^* ⊣ Rf_*`, unconditionally.
+* `DCAG.Cohomology.DerivedPullbackOfToposHom.kFlatLeftDerivedPullback`: the K-flat complexes with
+  flat terms as resolutions for `f^*`.
+* `DCAG.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction`: the adjunction `Lf^* ⊣ Rf_*`.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction_counit_fac`: **Stacks 0FPI**,
-  the commutativity of the square above.
+* `DCAG.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction_counit_fac`: the square.
 
 ## Implementation notes
 
-*What this file does.*
-`library/Preliminaries/ModulesOnSites/Sites/Cohomology/DerivedPushforward/PullbackAdjunction.lean`
-proves
-Stacks 07A6 and the counit factorization *relative to* a
-`DCAG.Cohomology.DerivedPushforward.LeftDerivedPullback f`, the bundle in which Stacks 06YY is
-expected to supply `Lf^*`: a resolving class on `K(Mod(𝒪'))`, the existence of resolutions in it,
-and the fact that degreewise pullback inverts quasi-isomorphisms between its objects.  It
-declines the two attributes for that reason and records that they belong on the specialization
-at the K-flat complexes.  This file is that specialization: the resolving half of the bundle is
-Stacks 06YS, `DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.hasResolutions_isKFlat`,
-and the exactness half is Stacks 06YY's own exactness clause,
-`DCAG.Cohomology.DerivedPullbackOfToposHom.pullbackInvertsQuasiIso_isKFlat`, which holds along
-*every* morphism of ringed topoi.  So nothing is deferred and the two statements below carry no
-hypothesis on `f`.
-
-*Why this is not a generalization of the ringed-site statements.*
-`DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.derivedAdjunction` (Stacks 07A6) and
-`DCAG.Cohomology.DerivedPullbackOnRingedTopoi.derivedAdjunction_counit_fac` (Stacks 0FPI) are
-stated for an `AlgebraicGeometry.RingedToposSiteHom` together with the hypothesis
-`f.u.IsMorphismOfSites`, i.e. for a morphism of ringed topoi *presented by a continuous functor
-between the underlying sites*.  A `RingedToposHom` has no such functor — the small étale ringed
-topos of an algebraic space is the standing example, the base change of an étale scheme chart
-along a non-representable morphism being an algebraic space and not a chart — so the two data
-are different and neither statement has the other as an instance.  The degreewise functors
-differ accordingly: the ringed-site chain runs on
-`AlgebraicGeometry.RingedToposSiteHom.pullbackTopos`, Mathlib's `SheafOfModules.pullback`, and
-this one on `AlgebraicGeometry.RingedToposHom.pullbackModules`, the inverse image of Stacks 03D2
-followed by extension of scalars, which is the formula of Stacks 03D6, part (2).  Identifying
-the two along `AlgebraicGeometry.RingedToposSiteHom.toToposHom` would need a comparison
-isomorphism of the two pullbacks and is not constructed here; see the implementation notes of
-`library/Preliminaries/CohomologyOnSites/DerivedPullback/DerivedPullbackOfToposHom.lean`.
-
-*Universes.*  Both ringed topoi are at `AlgebraicGeometry.RingedTopos.{u, u, u}`, although
-`Lf^*` itself (`DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullback`), `Rf_*`
-(`DCAG.Cohomology.DerivedPushforward.derivedPushforward`) and the conditional statements of
-`PullbackAdjunction` all exist with the six universes of the two ringed topoi free.  The
-narrowing is the *exactness* half of the datum's, and it is **not** the resolving half's.
-The resolving half is free: Stacks 06YS is
-`DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution_ofSize`, which resolves by flat
-modules at three independent universes rather than by a direct sum of extensions by zero indexed
-by sections over objects, and the class it resolves,
-`DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.hasResolutions_isKFlat`, is stated at
-independent universes too, so both reach the small étale ringed topos of an algebraic space,
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`, whose objects live in `Type (u + 1)` while its
-sections live in `Type u`.  Assembling `kFlatLeftDerivedPullback` through
-`LeftDerivedPullback.ofResolving` with the two ringed topoi free leaves exactly one unsatisfied
-argument, and it is the exactness half:
-`DCAG.Cohomology.DerivedPullbackOfToposHom.pullbackInvertsQuasiIso_isKFlat`, itself declared at
-one universe.  Widening *that* is therefore the one input a consumer at those universes still
-needs from this file; its own three independent forcings — Stacks 0G6R and through it
-Stacks 05VD, Stacks 0G7C, and the mapping-cone closure of the K-flat class — are recorded in the
-implementation notes of
-`library/Preliminaries/CohomologyOnSites/DerivedPullback/KFlatPullbackOfToposHom.lean` and of
-`StacksFrontier/AlgebraicGeometry/Stacks/Sheaves/RestrictionDerivedDirectImage.lean`, which examines
-them at the corners of Stacks 075N.  It is the *only* such input: the conditional
-Stacks 07A6 of `PullbackAdjunction` does not ask for `UnivLE` between the source's site and
-section universes, which at such a ringed topos reads the unsynthesizable `UnivLE.{u + 1, u}`;
-it asks `CategoryTheory.IsGrothendieckAbelian` of the source modules directly, which
-`AlgebraicGeometry.Space.isGrothendieckAbelian_modules` supplies there.  So
-`DCAG.Cohomology.DerivedPushforward.derivedPullbackPushforwardAdjunction` does apply at
-`AlgebraicGeometry.Space.smallEtaleRingedToposHom`, given the Stacks 06YY bundle.
-
-*The bundle at the class of all complexes.*
-`CategoryTheory.SimplicialSiteSituation.leftDerivedPullbackOfIsIsoFSharp` builds a
-`LeftDerivedPullback` for a morphism whose structure map is invertible, taking *all* complexes as
-the resolving class.  It is not subsumed by `kFlatLeftDerivedPullback`, even though its
-hypothesis is stronger: what its consumers use is that the comparison `Lf^* ⟶ f^*` is then
-invertible on *every* complex, which the K-flat class does not give.
-
-*The unit of `Rf_*` is written out.*  The left edge of the square is the comparison
-`f_* ⟶ Rf_*`, and the statement spells it as
-`(pushforwardOnHomotopy f).totalRightDerivedUnit`, as the conditional statement in
-`PullbackAdjunction` does, rather than giving it a name next to
-`DCAG.Cohomology.DerivedPushforward.derivedPushforward`.  The name is already taken in that
-namespace: `DCAG.Cohomology.DerivedPushforward.derivedPushforwardUnit`, in
-`StacksFrontier/CategoryTheory/Sites/Simplicial/RingedToposMorphismDerivedPushforward.lean`, is the
-same abbreviation at `RingedTopos.{u, u, u}` with its two ringed topoi as explicit arguments.
-Lifting it to `DerivedPushforward/Existence.lean` beside `derivedPushforward`, at the six free
-universes and with those arguments implicit, is the right home for it and would let both this
-statement and that module read it off a name; it is a change to an existing signature in another
-subtree and is left alone here.
-
-*The derived category model.*  `CategoryTheory.HasDerivedCategory.standard` is installed as a
-file-local instance at high priority, as it is in the two modules this one draws on: the locally
-small model `SheafOfModules.hasDerivedCategory` was a global instance and does apply at these
-universes, so without the priority the statements below would be about a different model from the
-ones they are deduced from.
+A morphism of ringed topoi is here a morphism of the topoi, not a functor of the sites. The results
+for functors of the sites are in `DCAG.Cohomology.DerivedPullbackOnRingedTopoi`.
 
 ## References
 
@@ -142,7 +45,6 @@ ones they are deduced from.
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 * [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
 * [Stacks Project, Tag 07A5](https://stacks.math.columbia.edu/tag/07A5)
-* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
 * [Stacks Project, Tag 01D3](https://stacks.math.columbia.edu/tag/01D3)
 -/
 
@@ -173,14 +75,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasSheafify X.J (Type w)] [HasSheafify Y.J (Type w')]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (SheafOfModules.Tensor.ringSheaf X.O))]
 
-/-- **The Stacks 06YY datum for an arbitrary morphism of ringed topoi**, at the class of K-flat
-complexes of `𝒪'`-modules with flat terms.
-
-Its resolving half is Stacks 06YS,
-`DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.hasResolutions_isKFlat`, which is a
-statement about the target alone, and its exactness half is the exactness clause of
-Stacks 06YY, `pullbackInvertsQuasiIso_isKFlat`, which holds along every morphism of ringed
-topoi.  So the bundle exists for every `f`, with no hypothesis. -/
+/-- The K-flat complexes with flat terms as resolutions that compute the derived inverse image along
+`f`. Source: [Stacks Project, Tag 06YY]. -/
 def kFlatLeftDerivedPullback (f : RingedToposHom X Y) : LeftDerivedPullback f :=
   LeftDerivedPullback.ofResolving f (IsKFlat (Y := Y))
     (fun M ↦ hasResolutions_isKFlat (Y := Y) M)
@@ -188,48 +84,16 @@ def kFlatLeftDerivedPullback (f : RingedToposHom X Y) : LeftDerivedPullback f :=
 
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-/-- **Stacks 07A6 for a morphism of ringed topoi.**  The total left derived pullback `Lf^*` is
-left adjoint to the total right derived direct image `Rf_*`,
-`Hom_{D(𝒪)}(Lf^*𝒢, ℱ) = Hom_{D(𝒪')}(𝒢, Rf_*ℱ)`, bifunctorially in the unbounded derived
-categories.
-
-This is `DCAG.Cohomology.DerivedPushforward.derivedPullbackPushforwardAdjunction`, Stacks 07A6
-relative to the Stacks 06YY datum, at the datum `kFlatLeftDerivedPullback`; the hypothesis for
-whose sake the attribute is withheld there is discharged, so there is none left. -/
-@[stacks 07A6 "for a morphism of ringed topoi in the two-field sense of Tag 01D3, part (2) --
-a morphism of the underlying topoi together with the structure map, with no continuous functor
-between the underlying sites -- and with no hypothesis beyond those making the two categories of
-modules exist"]
+/-- The derived inverse image `Lf^*` along a morphism of ringed topoi is left adjoint to the derived
+direct image `Rf_*`. Source: [Stacks Project, Tag 07A6]. -/
+@[stacks 07A6 "for a morphism of ringed topoi given by a morphism of the topoi"]
 def derivedAdjunction (f : RingedToposHom X Y) :
     derivedPullback f ⊣ derivedPushforward (X := X) (Y := Y) f :=
   derivedPullbackPushforwardAdjunction f (kFlatLeftDerivedPullback f)
 
-/-- **Stacks 0FPI for a morphism of ringed topoi.**  For a complex `𝒦` of `𝒪`-modules the square
-
-```
-Lf^* f_* 𝒦 ⟶ f^* f_* 𝒦
-    ↓               ↓
-Lf^* Rf_* 𝒦 ⟶       𝒦
-```
-
-commutes in `D(𝒪)`: its upper edge is the comparison `Lf^* ⟶ f^*` of Stacks 06YY at `f_*𝒦`, its
-left edge is `Lf^*` applied to the comparison `f_* ⟶ Rf_*`, its lower edge is the counit of the
-derived adjunction `Lf^* ⊣ Rf_*` of Stacks 07A6 at `Rf_*𝒦`, and its right edge is the ordinary
-counit `f^*f_*𝒦 ⟶ 𝒦` of Stacks 03D7.
-
-The derived counit is by construction the one induced by the ordinary one, which is exactly this
-commutativity, so the proof is
-`DCAG.Cohomology.DerivedPushforward.derivedPullbackPushforwardAdjunction_counit_fac` at the
-datum `kFlatLeftDerivedPullback`.
-
-The square is stated for an object of the unbounded homotopy category rather than for a cochain
-complex, which is the form the comparison maps of the two derived functors take and is more
-general: a complex gives such an object through `HomotopyCategory.quotient`. -/
-@[stacks 0FPI "for a morphism of ringed topoi in the two-field sense of Tag 01D3, part (2) --
-a morphism of the underlying topoi together with the structure map, with no continuous functor
-between the underlying sites -- and with no hypothesis beyond those making the two categories of
-modules exist; stated at an object of the unbounded homotopy category, which a complex gives
-through `HomotopyCategory.quotient`"]
+/-- For a complex `K` of `O`-modules the square of `Lf^* f_* K ⟶ f^* f_* K ⟶ K` and
+`Lf^* f_* K ⟶ Lf^* Rf_* K ⟶ K` commutes in `D(O)`. Source: [Stacks Project, Tag 0FPI]. -/
+@[stacks 0FPI "for a morphism of ringed topoi given by a morphism of the topoi"]
 theorem derivedAdjunction_counit_fac (f : RingedToposHom X Y)
     (K : HomotopyCategory (SheafOfModules.{w} (SheafOfModules.Tensor.ringSheaf X.O))
       (ComplexShape.up ℤ)) :

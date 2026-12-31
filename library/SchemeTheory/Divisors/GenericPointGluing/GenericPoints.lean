@@ -2,47 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GenericPointGluing/GenericPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Mathlib.AlgebraicGeometry.Properties
 public import Mathlib.AlgebraicGeometry.Stalk
 
 /-!
-# Generic points, their local schemes, and local finiteness
-
-The generic-point decomposition of the sheaf of meromorphic functions (Stacks Tags 0EMF, 02OW,
-0EMH) compares that sheaf with the family of pushforwards `η_* 𝒪_{X, η}` indexed by the generic
-points of the irreducible components. This file records the two structural facts that family
-has, for an arbitrary scheme.
-
-First, each member is a skyscraper: the local scheme `Spec 𝒪_{X, η}` at a generic point has
-exactly one point, lying over `η`, so the preimage of an open set is everything or nothing
-according to whether that open set contains `η`. No reducedness is needed; what makes the
-local scheme a point is that a generic point has no proper generalization.
-
-Second, the family is locally finite, under the hypothesis that quasi-compact opens have
-finitely many irreducible components: every point has an open neighbourhood in which every
-generic point of `X` specializes to it, and consequently the set of generic points lying in an
-open set is *constant* on the opens between that neighbourhood and the point.
+# The local scheme at a generic point
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.GenericPointGluing.range_fromSpecStalk_genericPoint`: the range of
-  `Spec 𝒪_{X, η} ⟶ X` at a generic point is `{η}`.
-* `DCAG.AlgebraicGeometry.GenericPointGluing.fromSpecStalk_preimage_eq_top` and
-  `fromSpecStalk_preimage_eq_bot`: the resulting preimages of open sets.
-
-## Implementation notes
-
-The topological lemma `exists_open_generic_specializes` and the transport
-`mem_genericPoints_subtype` duplicate two `private` lemmas of
-`StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.StalksWeaklyAssociated` (of the same names
-there). They are reproved here rather than imported because `private` declarations are not
-accessible across modules; if that file ever makes them public, these should be deleted in
-favour of them.
+* `DCAG.AlgebraicGeometry.GenericPointGluing.range_fromSpecStalk_genericPoint`: the image of `Spec
+  𝒪_{X, η} ⟶ X` is `{η}` for the generic point `η` of an irreducible component.
+* `DCAG.AlgebraicGeometry.GenericPointGluing.fromSpecStalk_preimage_eq_top`,
+  `fromSpecStalk_preimage_eq_bot`: the preimage of an open is everything if it contains `η`, and
+  empty otherwise.
 -/
 
 @[expose] public section
@@ -72,7 +49,7 @@ theorem range_fromSpecStalk_genericPoint {η : X} (hη : η ∈ genericPoints X)
     ⟨specializes_rfl, fun y hy ↦ eq_of_specializes_genericPoint hη hy⟩
 
 /-- Every point of `Spec 𝒪_{X, η}` maps to the generic point `η`. -/
-private theorem base_fromSpecStalk_genericPoint {η : X} (hη : η ∈ genericPoints X)
+theorem base_fromSpecStalk_genericPoint {η : X} (hη : η ∈ genericPoints X)
     (z : Spec (X.presheaf.stalk η)) : (X.fromSpecStalk η).base z = η := by
   have hz := Set.mem_range_self (f := (X.fromSpecStalk η).base) z
   rwa [range_fromSpecStalk_genericPoint hη, Set.mem_singleton_iff] at hz

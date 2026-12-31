@@ -2,29 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelocalizeDerivedPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RelocalizeDerived
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCategorySections
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectnessAlongAnEquivalence
+public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
 
 /-!
 # Perfect objects under the relocalization of an algebraic space
 
-Let `g : T ⟶ S` be a morphism of a big fppf site and `X` an algebraic space over `T`, with
-lower-shriek extension `Λ X` over `S`. The derived equivalence `ρ : D(𝒪_X) ≌ D(𝒪_{Λ X})` of
-`AlgebraicGeometry.Space.relocalizeDerivedFunctor` carries perfect objects to perfect objects and
-reflects them: both `ρ` and its inverse are induced by direct images along the equivalence of
-small étale sites, along which perfectness is invariant.
+Let `g : T ⟶ S` be a morphism of a big fppf site and `X` an algebraic space over `T`. An object of
+`D(𝒪_X)` is perfect if and only if its image under
+`AlgebraicGeometry.Space.relocalizeDerivedFunctor` is.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isPerfect_relocalizeDerivedFunctor_obj_iff`: `K` is perfect if and only
-  if `ρ K` is perfect.
-* `AlgebraicGeometry.Space.isPerfect_relocalizeDerivedEquivalence_inverse_obj_iff`: the same for
-  the inverse equivalence.
+* `AlgebraicGeometry.Space.isPerfect_relocalizeDerivedFunctor_obj_iff`: the statement.
+* `AlgebraicGeometry.Space.isPerfect_relocalizeDerivedEquivalence_inverse_obj_iff`: the same for the
+  inverse.
+
+## Tags
+
+algebraic space, perfect complex, change of base
 -/
 
 @[expose] public noncomputable section
@@ -42,8 +46,7 @@ variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Co
   (g : B.obj hT ⟶ B.obj hS) (X : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u)
   (hX : IsAlgebraicSpace B T hT X)
 
-/-- The structure map of the reindexing of `𝒪_{Λ X}` back along the equivalence of small étale
-sites is invertible. -/
+/-- The map from `𝒪_X` to `𝒪_{Λ X}`, viewed on the small étale site of `X`, is an isomorphism. -/
 instance isIso_reindexBackSharp_relocalize :
     IsIso (DCAG.SheafOfModules.reindexBackSharp (J' := SmallEtale.topology B T hT X)
       (SmallEtale.relocalize B hT hS g X hX) (relocalizeRingSheaf B hT hS g X hX)) := by
@@ -54,8 +57,8 @@ instance isIso_reindexBackSharp_relocalize :
       (NatTrans.op (SmallEtale.relocalize B hT hS g X hX).counit) _))
   exact isIso_of_reflects_iso _ (sheafToPresheaf _ _)
 
-/-- The direct image along the inverse of the equivalence of small étale sites carries perfect
-objects of `D(𝒪_{Λ X})` to perfect objects of `D(𝒪_X)`. -/
+/-- The inverse of the relocalization carries perfect objects of `D(𝒪_{Λ X})` to perfect objects of
+`D(𝒪_X)`. -/
 theorem isPerfect_relocalizeModulesEquivalence_inverse_mapDerivedCategory_obj
     (L : DerivedCategory (Modules.{u, u} B S hS ((OverShriek.relocalizePresheafFunctor g).obj X)
       (isAlgebraicSpace_relocalize' B hT hS g X hX)))
@@ -93,8 +96,8 @@ theorem isPerfect_relocalizeDerivedFunctor_obj
       (SmallEtale.relocalize B hT hS g X hX) (relocalizeRingSheaf B hT hS g X hX))
     (hρ := isIso_reindexBackSharp_relocalize B hT hS g X hX) K hK
 
-/-- **The relocalization of derived categories preserves and reflects perfect objects**: an object
-`K` of `D(𝒪_X)` is perfect if and only if its image in `D(𝒪_{Λ X})` is perfect. -/
+/-- **Perfect objects under relocalization**: an object of `D(𝒪_X)` is perfect if and only if its
+image in `D(𝒪_{Λ X})` is. -/
 theorem isPerfect_relocalizeDerivedFunctor_obj_iff
     (K : DerivedCategory (Modules.{u, u} B T hT X hX)) :
     RingedSite.IsPerfect (smallEtaleRingedSite B S hS _
@@ -108,7 +111,7 @@ theorem isPerfect_relocalizeDerivedFunctor_obj_iff
       DerivedCategory.Q.obj ((E.functor.mapHomologicalComplex (ComplexShape.up ℤ)).obj L) :=
     (relocalizeDerivedFunctor B hT hS g X hX).mapIso eL.symm ≪≫
       (relocalizeDerivedFunctorFactors B hT hS g X hX).app L
-  refine ⟨fun h => ?_, isPerfect_relocalizeDerivedFunctor_obj B hT hS g X hX K⟩
+  refine ⟨fun h ↦ ?_, isPerfect_relocalizeDerivedFunctor_obj B hT hS g X hX K⟩
   obtain ⟨P, hP, ⟨i⟩⟩ :=
     isPerfect_relocalizeModulesEquivalence_inverse_mapDerivedCategory_obj B hT hS g X hX _ h
   exact ⟨P, hP, ⟨i ≪≫ E.inverse.mapDerivedCategory.mapIso eρ ≪≫
@@ -116,8 +119,7 @@ theorem isPerfect_relocalizeDerivedFunctor_obj_iff
     DerivedCategory.Q.mapIso ((E.mapHomologicalComplex (ComplexShape.up ℤ)).unitIso.app L).symm ≪≫
     eL⟩⟩
 
-/-- **The inverse of the relocalization of derived categories preserves and reflects perfect
-objects.** -/
+/-- An object of `D(𝒪_{Λ X})` is perfect if and only if its image in `D(𝒪_X)` is perfect. -/
 theorem isPerfect_relocalizeDerivedEquivalence_inverse_obj_iff
     (L : DerivedCategory (Modules.{u, u} B S hS ((OverShriek.relocalizePresheafFunctor g).obj X)
       (isAlgebraicSpace_relocalize' B hT hS g X hX))) :
@@ -126,9 +128,9 @@ theorem isPerfect_relocalizeDerivedEquivalence_inverse_obj_iff
       RingedSite.IsPerfect (smallEtaleRingedSite B S hS _
         (isAlgebraicSpace_relocalize' B hT hS g X hX)) L :=
   (isPerfect_relocalizeDerivedFunctor_obj_iff B hT hS g X hX _).symm.trans
-    ⟨fun ⟨P, hP, ⟨i⟩⟩ =>
+    ⟨fun ⟨P, hP, ⟨i⟩⟩ ↦
       ⟨P, hP, ⟨i ≪≫ (relocalizeDerivedEquivalence B hT hS g X hX).counitIso.app L⟩⟩,
-    fun ⟨P, hP, ⟨i⟩⟩ =>
+    fun ⟨P, hP, ⟨i⟩⟩ ↦
       ⟨P, hP, ⟨i ≪≫ ((relocalizeDerivedEquivalence B hT hS g X hX).counitIso.app L).symm⟩⟩⟩
 
 end AlgebraicGeometry.Space

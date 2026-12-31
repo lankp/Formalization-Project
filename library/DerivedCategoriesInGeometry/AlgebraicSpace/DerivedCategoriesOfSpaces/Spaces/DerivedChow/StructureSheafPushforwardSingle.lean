@@ -2,15 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DerivedChow/StructureSheafPushforwardSingle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissage
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedVanishingConverse
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionPoints
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionStructureSheafCoherent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardSupport
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PseudoCoherentIffCoherentHomology
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityPullbackComparison
@@ -43,8 +48,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -58,7 +61,7 @@ theorem supportOfSheaf_structureSheafPushforward_subset (i : Z ⟶ X)
     supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (structureSheafPushforward B S hS i))
       ⊆ Set.range (pointsMap B S hS Z.1 i.hom) :=
   supportOfSheaf_modulePushforward_subset_of_isClosed B S hS i _ _
-    (isClosed_range_pointsMap_of_isClosedImmersion B S hS X.2 i.hom hi) fun z _ => ⟨z, rfl⟩
+    (isClosed_range_pointsMap_of_isClosedImmersion B S hS X.2 i.hom hi) fun z _ ↦ ⟨z, rfl⟩
 
 /-- **Stacks 0CTR, clause (5), support part, for `E = (b, c)_*𝒪_Z`.** The complex `i_*𝒪_Z[0]` is
 supported on the image of the closed immersion `i`. -/
@@ -83,19 +86,18 @@ theorem cohomologySupportedOn_single_structureSheafPushforward (i : Z ⟶ X)
       (Set.empty_subset _)
 
 /-- **Stacks 0CTR, clause (5), pseudo-coherence part, for `E = (b, c)_*𝒪_Z`, over a Noetherian
-algebraic space.** For a closed immersion `i : Z ⟶ X` into a Noetherian algebraic space, the
-complex `i_*𝒪_Z[0]` is pseudo-coherent: by Stacks 08IK, its only cohomology sheaf `i_*𝒪_Z` being
-coherent. -/
-theorem isPseudoCoherent_single_structureSheafPushforward (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hX : IsNoetherian B S hS hZ X.1) (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
+algebraic space.** For a closed immersion `i : Z ⟶ X` into a Noetherian algebraic space, the complex
+`i_*𝒪_Z[0]` is pseudo-coherent. -/
+theorem isPseudoCoherent_single_structureSheafPushforward
+    (hX : IsNoetherian B S hS X.1) (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
     (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent
       ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj
         (structureSheafPushforward B S hS i)) := by
   let M := structureSheafPushforward B S hS i
-  refine (isPseudoCoherent_iff_isCoherent_homology hZ X hX
+  refine (isPseudoCoherent_iff_isCoherent_homology X hX
     ⟨_, derivedCategoryB_singleFunctor_obj B S hS X.1 X.2 M
-      (isQuasicoherentOnSite_structureSheafPushforward B S hS i hi)⟩).2 ⟨⟨0, fun n hn =>
-      DerivedCategory.isZero_of_isLE (C := Modules.{u, u} B S hS X.1 X.2) _ 0 n hn⟩, fun n => ?_⟩
+      (isQuasicoherentOnSite_structureSheafPushforward B S hS i hi)⟩).2 ⟨⟨0, fun n hn ↦
+      DerivedCategory.isZero_of_isLE (C := Modules.{u, u} B S hS X.1 X.2) _ 0 n hn⟩, fun n ↦ ?_⟩
   rcases eq_or_ne n 0 with rfl | hn
   · exact isCoherent_of_iso B S hS X.2 ((DerivedCategory.singleFunctorCompHomologyFunctorIso
       (Modules.{u, u} B S hS X.1 X.2) 0).app M).symm

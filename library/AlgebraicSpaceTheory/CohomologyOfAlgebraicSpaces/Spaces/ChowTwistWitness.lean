@@ -2,103 +2,76 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowTwistWitness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.AffineHigherDirectImage.Natural
-public import SchemeTheory.CohomologyOfSchemes.AmpleDegreeCriterion.CohomologicalCriterion
-public import SchemeTheory.PropertiesOfSchemes.AmpleGlobalGeneration.Twist
-public import SchemeTheory.PropertiesOfSchemes.AmpleQuasiAffinePullback.Basic
-public import SchemeTheory.CohomologyOfSchemes.ClauseThree.Basic
-public import SchemeTheory.CohomologyOfSchemes.NoetherianDevissage
-public import SchemeTheory.CohomologyOfSchemes.FiniteSurjectiveCoherentSupport.Basic
-public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
-public import SchemeTheory.PropertiesOfSchemes.AmpleCohomologicalCriterion.Twist
-public import SchemeTheory.CohomologyOfSchemes.HighTwistDevissage.AffineFromNegativeTwists
-public import SchemeTheory.CohomologyOfSchemes.SerreAffinenessCriterion.LongExactSequence
-public import SchemeTheory.CohomologyOfSchemes.HigherRank.Basic
-public import SchemeTheory.MorphismsOfSchemes.PowerFamilyBridge.Ample
-public import Preliminaries.SheavesOfModules.ProjectionFormula.HigherDirectImage
-public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import SchemeTheory.CohomologyOfSchemes.AmpleTwistAcyclicity.Basic
-public import SchemeTheory.MorphismsOfSchemes.Projective.QuasiProjectiveOverAmpleBase
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineHomTfaeComplete
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOpenRestriction
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ConditionComparisons
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteAffineProper
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Proper
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactEtaleLocalTarget
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.WeaklyAssociatedPushforward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSpacePresentedSections
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforwardExactness
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissageUnconditional
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.AffineDiagonal
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedImmersion
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Representable.Bootstrap.FlatRelationQuotient
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ClosedImmersionCoherentEquivalence
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissageHigherRank
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageQuasicoherent
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperRepresentableDirectImageCoherence
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.PhCoveringProperSurjective
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.FormallyUnramifiedSheafOfDifferentials
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.HigherDirectImageLeray
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedCriteria
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.RepresentedTwistCohomology
-public import Preliminaries.SheavesOfModules.ProjRepresentsF1.ZeroNotInvertible
-public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
-public import SchemeTheory.PropertiesOfSchemes.AmpleLocalGeneration.FromExtension
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ChartMapVanishingOffSupport
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardSupport
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Perfect.ProperModuleSupport
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedFactorThroughClosedSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentStalkLocalProperties
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SchemeTheoreticSupport
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionSections
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionReadingsFunctor
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardChartComparison
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportClosedFiniteType
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleFiniteType
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineTargetHigherDirectImageQuasicoherent
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeMap
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherPushforwardQuasicoherentUnconditional
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforwardExactness
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CartesianChartDiagramsOfModulePullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartBaseChangeComparisonBijective
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteDirectImageChartFiniteness
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.HigherDirectImageLeray
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSiteLimits
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.ChowLemmaAffineBase
+public import Preliminaries.Categories.Monoidal.InternalHomTransfer
+public import Preliminaries.CohomologyOfSheaves.ProjectionFormulaMap.Basic
+public import Preliminaries.CohomologyOnSites.Cech.ComplexOverTheTerminalSlice
+public import Preliminaries.DerivedCategories.DerivedCategory.BaseChangeBoundedBelow
+public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.DegreeZero.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerPullbackMultiplication
+public import Preliminaries.SheavesOfModules.ProjRepresentsF1.ZeroNotInvertible
+public import Preliminaries.SheavesOfModules.ProjectionFormula.HigherDirectImage
+public import SchemeTheory.CohomologyOfSchemes.AmpleDegreeCriterion.CohomologicalCriterion
+public import SchemeTheory.CohomologyOfSchemes.Coherent.AffineDiagonal
+public import SchemeTheory.CohomologyOfSchemes.FiniteSurjectiveAffine
+public import SchemeTheory.CohomologyOfSchemes.HighTwistDevissage.Cohomology
+public import SchemeTheory.CohomologyOfSchemes.HighTwistDevissage.Descending
+public import SchemeTheory.CohomologyOfSchemes.ProjectionFormulaInvertible.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Category.ModuleCat.Sheaf.DegreeZeroLocalizationArbitraryDegree
+public import SchemeTheory.ConstructionsOfSchemes.HighTwistDevissage.FiniteSum
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.ConstructionsOfSchemes.ProjF1DegreeOneChart.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistMultTransport.Structural
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BaseChangeCondition
+public import SchemeTheory.MorphismsOfSchemes.Projective.QuasiProjectiveOverAmpleBase
+public import SchemeTheory.MorphismsOfSchemes.RelativeAmpleBaseChange.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmpleWire.Basic
+public import SchemeTheory.PropertiesOfSchemes.SectionProduct.MulSecInjective
+public import SchemeTheory.PropertiesOfSchemes.TensorSheafSpellingIso.Strict
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The witness of the dévissage for the higher direct images along a proper morphism
+# Coherent modules with finite cohomology on the integral closed subspaces of a proper algebraic
+space
 
-Let `f : X ⟶ Y` be a proper morphism of algebraic spaces with `Y` represented by an affine
-Noetherian scheme.  The proof of Stacks 08AR applies the dévissage of Stacks 08AN to the property
-that all cohomology modules of an `𝒪_X`-module along `f` are finite, and the third condition of
-that dévissage asks, for every reduced closed subspace `Z ⊆ X` with irreducible space of points,
-for a coherent module with scheme-theoretic support `Z` having the property.  The source builds it
-from Chow's lemma for algebraic spaces (Stacks 089J): a proper surjective `π : Z' ⟶ Z` from a
-scheme H-quasi-projective over the base, an ample invertible `𝓛` on `Z'`, and the direct image
-`π_*(𝓛^{⊗d})` for `d` large, whose higher direct images along `π` vanish by Serre's theorem
-(Stacks 02O1, 08AQ), so that its cohomology along `Z ⟶ Y` is the cohomology of `𝓛^{⊗d}` on `Z'`.
-
-This file carries that out.
+Let `f : X ⟶ V` be a proper morphism from an algebraic space to an affine Noetherian scheme. Every
+reduced closed subspace `Z` of `X` with irreducible `|Z|` is the scheme-theoretic support of a
+coherent module on `X` with finite cohomology along `f`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.HasFiniteCohomologyOver`: all cohomology modules of an `𝒪_X`-module
-  along a morphism to an affine scheme `V` are finite over the functions on `V`.
+* `AlgebraicGeometry.Space.HasFiniteCohomologyOver`: the cohomology of a module along a morphism to
+  an affine scheme `V` is finite over the functions on `V`.
 
 ## Main results
 
 * `AlgebraicGeometry.isZero_pullback_of_generatingSections`: the pullback of a globally generated
-  module of a scheme vanishes as soon as it has no nonzero global sections.
-* `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_isZero_chart`: the higher
-  direct images along a representable quasi-compact quasi-separated morphism from a scheme vanish
-  as soon as the cohomology of the restriction to the base change of one surjective affine chart
-  of the target vanishes.
+  module is zero if it has no nonzero global section.
+* `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_isZero_chart`: a higher direct
+  image along a representable morphism is zero if the cohomology over an affine étale covering of
+  the target is.
+* `AlgebraicGeometry.Space.schemeTheoreticSupport_modulePushforward_representedGenerated`: the
+  scheme-theoretic support of the direct image of an invertible module generated by global sections.
 * `AlgebraicGeometry.Space.hasCoherentWitnessOnIntegralSubspaces_hasFiniteCohomologyOver`: the
-  third condition of Stacks 08AN for `AlgebraicGeometry.Space.HasFiniteCohomologyOver` along a
-  proper morphism to an affine Noetherian scheme.
+  coherent modules with finite cohomology on the integral closed subspaces.
 
 ## References
 
@@ -121,12 +94,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **The pullback of a globally generated module with no global sections is zero.**  Let
-`g : T ⟶ W` be a morphism of schemes and `𝒢` an `𝒪_W`-module generated by global sections.  If
-`g^*𝒢` has no nonzero global sections then `g^*𝒢 = 0`: the generating sections pull back to
-generating sections of `g^*𝒢`, the pullback functor being a left adjoint which preserves the
-structure sheaf, and they all vanish, so the zero map out of a free module is an epimorphism
-onto `g^*𝒢`. -/
+/-- Let `g : T ⟶ W` be a morphism of schemes and `G` a module on `W` generated by global sections.
+If `g^* G` has no nonzero global section, then `g^* G = 0`. -/
 theorem isZero_pullback_of_generatingSections {T W : Scheme.{u}} (g : T ⟶ W) {G : W.Modules}
     (σ : G.GeneratingSections)
     (h : Subsingleton (((Scheme.Modules.pullback g).obj G).val.obj (op ⊤))) :
@@ -142,7 +111,7 @@ theorem isZero_pullback_of_generatingSections {T W : Scheme.{u}} (g : T ⟶ W) {
   let τ := σ.map (SheafOfModules.pullback g.toRingCatSheafHom)
     (@asIso _ _ _ _ (SheafOfModules.pullbackObjUnitToUnit g.toRingCatSheafHom) hiso).symm
   have hsec : Subsingleton ((SheafOfModules.pullback g.toRingCatSheafHom).obj G).sections :=
-    ⟨fun s t => by
+    ⟨fun s t ↦ by
     apply Subtype.ext
     funext U
     have hst := h.elim (s.1 (op ⊤)) (t.1 (op ⊤))
@@ -156,44 +125,55 @@ theorem isZero_pullback_of_generatingSections {T W : Scheme.{u}} (g : T ⟶ W) {
 
 end AlgebraicGeometry
 
-/-- An isomorphism of sheaves of modules identifies their sections over every object, so a
-module whose sections over an object are trivial transports that to any isomorphic module. -/
+/-- Let `F` and `G` be isomorphic sheaves of modules. If `G` has no nonzero section over `X`, then
+neither has `F`. -/
 theorem SheafOfModules.subsingleton_val_obj_of_iso {C : Type*} [Category C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}} {F G : SheafOfModules.{u} R}
     (e : F ≅ G) (X : Cᵒᵖ) [Subsingleton (G.val.obj X)] : Subsingleton (F.val.obj X) :=
   have e' : F.val.obj X ≅ G.val.obj X :=
     { hom := e.hom.val.app X
       inv := e.inv.val.app X
-      hom_inv_id := congrArg (fun k : F ⟶ F => k.val.app X) e.hom_inv_id
-      inv_hom_id := congrArg (fun k : G ⟶ G => k.val.app X) e.inv_hom_id }
+      hom_inv_id := congrArg (fun k : F ⟶ F ↦ k.val.app X) e.hom_inv_id
+      inv_hom_id := congrArg (fun k : G ⟶ G ↦ k.val.app X) e.inv_hom_id }
   e'.toLinearEquiv.toEquiv.subsingleton
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The `𝒪`-modules on the small étale site of an algebraic space, at the universe of the
-structure rings, have enough injectives. -/
-local instance (priority := 5000) enoughInjectives_modules_witness
-    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) :
-    EnoughInjectives (Modules.{u, u} B S hS F hF) :=
-  enoughInjectives_modules B S hS F hF
+attribute [local instance 5000] enoughInjectives_modules
 
 /-! ### Vanishing of higher direct images tested on one affine chart -/
 
-/-- **The higher direct images along a representable morphism vanish when the cohomology over
-one surjective affine chart of the target does.**  Let `ρ : X ⟶ Y` be representable, quasi-compact
-and quasi-separated, let `𝓜` be a quasi-coherent `𝒪_X`-module and let `A` be an étale chart of
-`Y` with affine scheme which is surjective.  If, for some `q > 0`, the cohomology over the
-identity chart of the restriction of `𝓜` to the base change `T = A ×_Y X` vanishes in degree `q`,
-then `R^q ρ_*𝓜 = 0`.
+/-- Let `ρ : X ⟶ Y` be a quasi-compact quasi-separated morphism to an affine scheme, and `M` a
+quasi-coherent module on `X` whose cohomology in degree `q` vanishes. Then `R^q ρ_* M = 0`. The
+cohomology of `X` is read on a terminal étale chart `W` of `X`, and `Y` has the affine terminal
+chart `V`. -/
+theorem isZero_rightDerived_modulePushforward_of_isAffineSpace_target {X Y : AlgebraicSpaces B S hS}
+    (hY : IsAffineSpace B S hS Y.1) {V : SmallEtale B S hS Y.1} (hV : IsTerminal V)
+    (hVa : IsAffineChart B S hS Y.1 V) (ρ : X ⟶ Y)
+    (hρqc : IsQuasiCompact B S hS ρ.hom) (hρqs : IsQuasiSeparated B S hS ρ.hom)
+    {W : SmallEtale B S hS X.1} (hW : IsTerminal W)
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) (q : ℕ)
+    (h : IsZero (((SheafOfModules.evaluation
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+          (op W)).rightDerived q).obj M)) :
+    IsZero (((modulePushforward B S hS ρ).rightDerived q).obj M) := by
+  have hK (j : ℕ) := isQuasicoherentOnSite_rightDerived_modulePushforward_of_isAffineSpace_target
+    B S hS ρ hY hρqc hρqs j M hM
+  have hR (j : ℕ) : DCAG.RightDerivedComp.acyclic (SheafOfModules.evaluation
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) (op V))
+        (((modulePushforward B S hS ρ).rightDerived j).obj M) := fun m hm ↦
+    isZero_rightDerived_evaluation_of_isAffineChart B S hS _ _ _ (hK j) V hVa m hm
+  refine isZero_of_isQuasicoherentOnSite_of_subsingleton_terminal B S hS Y hV hVa _ (hK q) ?_
+  refine ModuleCat.isZero_iff_subsingleton.1 ?_
+  refine IsZero.of_iso ?_ (evaluationRightDerivedIso B S hS hV ρ M hR q).symm
+  exact isZero_rightDerived_pushforwardEvaluation_of_isZero_rightDerived_evaluation B S hS
+    hV ρ hW M q h
 
-The module `R^q ρ_*𝓜` is quasi-coherent (Stacks 0720), and its restriction to `A` is
-`R^q ρ'_*(𝓜|_T)` for the base change `ρ' : T ⟶ A` (Stacks 071Z), a quasi-coherent module on the
-algebraic space represented by an affine scheme, whose sections over the identity chart are the
-cohomology of `𝓜|_T` over the identity chart, by the degeneration of the Leray spectral sequence.
-A quasi-coherent module on an affine scheme without sections is zero, and a module whose
-restriction to a surjective chart is zero is zero. -/
+/-- Let `ρ : X ⟶ Y` be representable, quasi-compact and quasi-separated, `M` a quasi-coherent module
+on `X` and `A` a surjective affine étale chart of `Y`. If the `q`-th cohomology of the restriction
+of `M` to `A ×_Y X` is zero, then `R^q ρ_* M = 0`. -/
 theorem isZero_rightDerived_modulePushforward_of_isZero_chart {X Y : AlgebraicSpaces B S hS}
     (ρ : X ⟶ Y) (hρ : yoneda.relativelyRepresentable ρ.hom)
     (hρqc : IsQuasiCompact B S hS ρ.hom) (hρqs : IsQuasiSeparated B S hS ρ.hom)
@@ -211,51 +191,32 @@ theorem isZero_rightDerived_modulePushforward_of_isZero_chart {X Y : AlgebraicSp
           (isEtale_chartToSpace B S hS X ((smallBaseChange B S hS ρ hρ).obj A))).obj M))) :
     IsZero (((modulePushforward B S hS ρ).rightDerived q).obj M) := by
   let T := (smallBaseChange B S hS ρ hρ).obj A
-  let ρ' := smallBaseChangeChartMap B S hS ρ hρ A
-  let M' := (etaleModulePullback B S hS (chartToSpace B S hS X T)
-    (isEtale_chartToSpace B S hS X T)).obj M
-  have hM' : M'.IsQuasicoherentOnSite :=
-    isQuasicoherentOnSite_etaleModulePullback B S hS (chartToSpace B S hS X T)
-      (isEtale_chartToSpace B S hS X T) M hM
   have hsq := isPullback_smallBaseChangeChart B S hS ρ hρ A
-  have hρ'qc : IsQuasiCompact B S hS ρ'.hom :=
+  have hqc : IsQuasiCompact B S hS (smallBaseChangeChartMap B S hS ρ hρ A).hom :=
     isQuasiCompact_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom _ _ _ hsq) hρqc
-  have hρ'qs : IsQuasiSeparated B S hS ρ'.hom :=
+  have hqs : IsQuasiSeparated B S hS (smallBaseChangeChartMap B S hS ρ hρ A).hom :=
     isQuasiSeparated_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom _ _ _ hsq) hρqs
-  have hYA : IsAffineSpace B S hS (chartSpace B S hS Y A).1 :=
-    isAffineSpace_yoneda B S hS _ hA
-  have hK := fun j : ℕ =>
-    isQuasicoherentOnSite_rightDerived_modulePushforward_of_isAffineSpace_target B S hS ρ' hYA
-      hρ'qc hρ'qs j M' hM'
-  let K := ((modulePushforward B S hS ρ').rightDerived q).obj M'
-  have hterm := isTerminalIdEtaleChart B S hS (chartFppfObject B S hS Y A)
-  have hR : ∀ j : ℕ, DCAG.RightDerivedComp.acyclic (SheafOfModules.evaluation
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          (chartSpace B S hS Y A).1 (chartSpace B S hS Y A).2).O))
-          (op (idEtaleChart B S hS (chartFppfObject B S hS Y A))))
-        (((modulePushforward B S hS ρ').rightDerived j).obj M') := fun j m hm =>
-    isZero_rightDerived_evaluation_of_isAffineChart B S hS _ _ _ (hK j)
-      (idEtaleChart B S hS (chartFppfObject B S hS Y A)) hA m hm
-  have hKz : IsZero K := by
-    refine isZero_of_isQuasicoherentOnSite_of_subsingleton_terminal B S hS
-      (chartSpace B S hS Y A) hterm hA K (hK q) ?_
-    refine ModuleCat.isZero_iff_subsingleton.1 ?_
-    refine IsZero.of_iso ?_ (evaluationRightDerivedIso B S hS hterm ρ' M' hR q).symm
-    exact isZero_rightDerived_pushforwardEvaluation_of_isZero_rightDerived_evaluation B S hS
-      hterm ρ' (isTerminalIdEtaleChart B S hS (chartFppfObject B S hS X T)) M' q h
-  refine isZero_of_isZero_modulePullback_chart B S hS (chartFppfObject B S hS Y A)
-    (chartToSpace B S hS Y A) (isEtale_chartToSpace B S hS Y A) hsurj ?_
+  have hK := isZero_rightDerived_modulePushforward_of_isAffineSpace_target B S hS
+    (Y := chartSpace B S hS Y A) (V := idEtaleChart B S hS (chartFppfObject B S hS Y A))
+    (isAffineSpace_yoneda B S hS _ hA) (isTerminalIdEtaleChart B S hS (chartFppfObject B S hS Y A))
+    hA (smallBaseChangeChartMap B S hS ρ hρ A) hqc hqs
+    (isTerminalIdEtaleChart B S hS (chartFppfObject B S hS X T)) _
+    (isQuasicoherentOnSite_etaleModulePullback B S hS (chartToSpace B S hS X T)
+      (isEtale_chartToSpace B S hS X T) M hM) q h
+  have : (modulePullback B S hS (chartToSpace B S hS Y A)).Faithful :=
+    faithful_modulePullback B S hS (chartFppfObject B S hS Y A) (chartToSpace B S hS Y A)
+      (isEtale_chartToSpace B S hS Y A) hsurj
+  refine (IsZero.iff_id_eq_zero _).mpr
+    ((modulePullback B S hS (chartToSpace B S hS Y A)).map_injective (IsZero.eq_of_src ?_ _ _))
   refine IsZero.of_iso ?_ ((modulePullbackIsoEtaleModulePullback B S hS (chartToSpace B S hS Y A)
     (isEtale_chartToSpace B S hS Y A)).app _)
-  exact hKz.of_iso ((moduleHigherPushforwardChartBaseChangeIso B S hS ρ hρ A q).app M).symm
+  exact hK.of_iso ((moduleHigherPushforwardChartBaseChangeIso B S hS ρ hρ A q).app M).symm
 
 /-! ### The property and its witness -/
 
-/-- **Finiteness of the cohomology along a morphism to an affine scheme.**  For a morphism
-`f : X ⟶ Y` to the algebraic space represented by `V`, an `𝒪_X`-module has finite cohomology
-along `f` when, in every degree, the right derived functor of `Γ(V, f_* −)`, read over the
-identity chart of `V`, takes a finite value over the functions on `V`.  For `V` affine this is
-finiteness of `H^p(X, −)` over `Γ(V, 𝒪_V)`. -/
+/-- Let `f : X ⟶ V` be a morphism to a scheme of the site. A module on `X` has finite cohomology
+along `f` if every right derived functor of `Γ(V, f_* -)` has a value at it that is finite over the
+functions on `V`. -/
 def HasFiniteCohomologyOver (V : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS}
     (f : X ⟶ (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS))
     (G : Modules.{u, u} B S hS X.1 X.2) : Prop :=
@@ -263,17 +224,14 @@ def HasFiniteCohomologyOver (V : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS
   have : (SheafOfModules.evaluation ((DCAG.SheafOfModules.Tensor.ringSheaf
     (smallEtaleRingedSite B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)).O))
     (op (idEtaleChart B S hS V))).Additive :=
-    ⟨fun {_ _ _ _} => rfl⟩
+    ⟨fun {_ _ _ _} ↦ rfl⟩
   ∀ p : ℕ, Module.Finite (chartRing B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)
     (idEtaleChart B S hS V))
     (((modulePushforward B S hS f ⋙ SheafOfModules.evaluation
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (yoneda.obj V)
         (isAlgebraicSpace_yoneda B S hS V)).O)) (op (idEtaleChart B S hS V))).rightDerived p).obj G)
 
-/-- **An ample invertible module on a scheme H-quasi-projective over an affine scheme.**  An
-H-quasi-projective morphism is quasi-projective (Stacks 01VY), the structure sheaf of an affine
-scheme is ample, and the source of a quasi-projective morphism to a base carrying an ample
-invertible module carries one too (Stacks 0892). -/
+/-- A scheme that is H-quasi-projective over an affine scheme has an ample invertible module. -/
 @[sga "6 VII 3.3" "special case", sga "6 VIII 3.1" "special case"]
 theorem exists_isAmple_of_isHQuasiProjective {T A : Scheme.{u}} (t : T ⟶ A) [IsAffine A]
     (ht : IsHQuasiProjective t) :
@@ -285,12 +243,8 @@ theorem exists_isAmple_of_isHQuasiProjective {T A : Scheme.{u}} (t : T ⟶ A) [I
 
 /-! ### The base change of a chart along a morphism from a scheme -/
 
-/-- **The base change of an affine chart along a morphism from a scheme is affine over that
-scheme.**  Let `ρ : yoneda.obj V ⟶ Y` be representable and let `A` be an étale chart of `Y` whose
-structure morphism is affine.  Then the morphism from the scheme of the base change
-`A ×_Y V` to the scheme `V`, the scheme map underlying the morphism of that chart to the identity
-chart of `yoneda.obj V`, is affine: it is a represented base change of the structure morphism of
-`A`, Stacks 03WG. -/
+/-- Let `ρ : V ⟶ Y` be a representable morphism from a scheme and `A` an étale chart that is affine
+over `Y`. Then `A ×_Y V ⟶ V` is an affine morphism of schemes. -/
 theorem isAffineHom_chartSchemeMap_smallBaseChange {V : BigFppfOver B S hS}
     {Y : AlgebraicSpaces B S hS}
     (ρ : (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS) ⟶ Y)
@@ -307,13 +261,12 @@ theorem isAffineHom_chartSchemeMap_smallBaseChange {V : BigFppfOver B S hS}
   refine hP.2 ρ.hom (yoneda.map (hρ.snd A.1.hom)) ((SmallEtale.toOver B S hS (yoneda.obj V)).map k)
     ?_
   have hsq := (hρ.isPullback A.1.hom).flip
-  exact (congrArg (fun z => IsPullback (yoneda.map (hρ.snd A.1.hom)) z A.1.hom ρ.hom) hk).mpr hsq
+  exact (congrArg (fun z ↦ IsPullback (yoneda.map (hρ.snd A.1.hom)) z A.1.hom ρ.hom) hk).mpr hsq
 
 /-! ### Proper spaces over an affine Noetherian scheme -/
 
-/-- **A morphism of the site whose Yoneda image is proper is a proper morphism of schemes.**
-Properness of the represented morphism is the relative property `IsProper` of the schemes of
-its represented base changes, Stacks 03ZM, and the identity square is one of them. -/
+/-- A morphism of the site that is proper as a morphism of algebraic spaces is a proper morphism of
+schemes. -/
 theorem isProper_toScheme_map_of_isProper_yoneda_map {U V : BigFppfOver B S hS} (m : U ⟶ V)
     (h : IsProper B S hS (yoneda.map m)) :
     _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map m) := by
@@ -326,19 +279,17 @@ theorem isProper_toScheme_map_of_isProper_yoneda_map {U V : BigFppfOver B S hS} 
   have hpm := MorphismProperty.of_relative_map hpre
   exact hpm
 
-/-- **An algebraic space proper over an affine Noetherian scheme is Noetherian**: it is
-quasi-compact because the morphism and the target are, absolutely quasi-separated because the
-morphism is separated and the target is a scheme, and locally Noetherian by Stacks 04ZK. -/
+/-- An algebraic space that is proper over an affine Noetherian scheme is Noetherian. -/
 theorem isNoetherian_of_isProper_toAffine (V : BigFppfOver B S hS)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)] {X : AlgebraicSpaces B S hS}
     (f : X ⟶ (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS))
-    (hf : IsProper B S hS f.hom) : IsNoetherian B S hS B.contains_terminal X.1 :=
+    (hf : IsProper B S hS f.hom) : IsNoetherian B S hS X.1 :=
   ⟨isQuasiCompactSpace_source_of_isQuasiCompact B S hS (isAlgebraicSpace_yoneda B S hS V)
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS V hV) hf.2.1.2,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.2
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS X.2
       (isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj V)
-        B.contains_terminal ⟨V, inferInstance, ⟨Functor.RepresentableBy.yoneda V⟩⟩)
+        ⟨V, inferInstance, ⟨Functor.RepresentableBy.yoneda V⟩⟩)
       (isQuasiSeparated_of_isSeparated B S hS hf.1),
     isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 (isAlgebraicSpace_yoneda B S hS V)
       f.hom hf.2.1.1
@@ -346,23 +297,25 @@ theorem isNoetherian_of_isProper_toAffine (V : BigFppfOver B S hS)
 
 /-! ### The witness -/
 
-/-- **Serre's vanishing theorem along a proper morphism from a scheme to a Noetherian algebraic
-space.**  Let `Q` be a Noetherian algebraic space separated over an affine object `V` of the site,
-`ρ : W ⟶ Q` a proper morphism from a locally Noetherian scheme of the site, and `𝓛` an ample
-invertible module on the scheme `W`.  For `d` large the higher direct images along `ρ` of the
-module associated with `𝓛^{⊗ d}` vanish.
+/-- An étale chart of an algebraic space `Q` with affine scheme is affine over `Q` if `Q` is
+separated over an affine scheme. -/
+theorem isAffineHom_chart_hom_of_isSeparated {V : BigFppfOver B S hS}
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V)) {Q : AlgebraicSpaces B S hS}
+    (g : Q.1 ⟶ yoneda.obj V) (hg : IsSeparated B S hS g) (A : SmallEtale B S hS Q.1)
+    (hA : IsAffine (chartScheme A)) : IsAffineHom B S hS A.1.hom := by
+  refine isAffineHom_of_isAffineHom_comp_of_isSeparated B S hS A.1.hom g ?_ hg
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left) := hA
+  rw [← Functor.map_preimage yoneda (A.1.hom ≫ g)]
+  exact isAffineHom_yoneda_map B S hS _
 
-On a surjective affine Noetherian chart `A` of `Q` the base change of `W` is proper over the affine
-scheme of `A`, the pullback of `𝓛` to it is ample (the base change being affine over `W`), and
-Serre's theorem (Stacks 02O1) kills its higher cohomology in large degree; that cohomology computes
-the higher direct images over `A`, which test their vanishing
-(`AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_isZero_chart`). -/
+/-- Let `Q` be a Noetherian algebraic space that is separated over an affine scheme, `ρ : W ⟶ Q` a
+proper morphism from a locally Noetherian scheme and `L` an ample invertible module on `W`. For
+large `d`, the higher direct images of `L^{⊗ d}` along `ρ` are zero. -/
 theorem exists_forall_isZero_rightDerived_modulePushforward_representedTensorPow
     (V : BigFppfOver B S hS) (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     {Q : AlgebraicSpaces B S hS}
-    (hQN : IsNoetherian B S hS B.contains_terminal Q.1) (g : Q.1 ⟶ yoneda.obj V)
+    (hQN : IsNoetherian B S hS Q.1) (g : Q.1 ⟶ yoneda.obj V)
     (hgsep : IsSeparated B S hS g) (W : BigFppfOver B S hS)
-    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W)]
     (ρ' : (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS) ⟶ Q)
     (hρrep : yoneda.relativelyRepresentable ρ'.hom) (hρp : IsProper B S hS ρ'.hom)
     (L : ((BigFppfOver.toScheme B S hS).obj W).Modules)
@@ -375,32 +328,27 @@ theorem exists_forall_isZero_rightDerived_modulePushforward_representedTensorPow
         ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj
           ⟨DCAG.Ample.tensorPowModule ((BigFppfOver.toScheme B S hS).obj W) L (d : ℤ),
             DCAG.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule L d⟩).obj) := by
-  have := hV
-  obtain ⟨A, ⟨hAaff, hANoeth⟩, hAsurj, -⟩ :=
-    exists_surjective_isNoetherianAffineChart B S hS B.contains_terminal Q hQN
-  have hA : IsAffine (chartScheme A) := hAaff
-  have hAln : IsLocallyNoetherian (chartScheme A) := isLocallyNoetherian_chart B S hS hQN.2.2 A
-  have hAaffHom : IsAffineHom B S hS A.1.hom := by
-    refine isAffineHom_of_isAffineHom_comp_of_isSeparated B S hS A.1.hom g ?_ hgsep
-    have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left) := hA
-    rw [← Functor.map_preimage yoneda (A.1.hom ≫ g)]
-    exact isAffineHom_yoneda_map B S hS _
+  obtain ⟨A, ⟨hA, -⟩, hAsurj, -⟩ :=
+    exists_surjective_isNoetherianAffineChart B S hS Q hQN
   let T₂ := (smallBaseChange B S hS ρ' hρrep).obj A
   let r₂ := chartSchemeMap ((isTerminalIdEtaleChart B S hS W).from T₂)
   have hr₂ : _root_.AlgebraicGeometry.IsAffineHom r₂ :=
-    isAffineHom_chartSchemeMap_smallBaseChange B S hS ρ' hρrep A hAaffHom
-  let g₂ := (BigFppfOver.toScheme B S hS).map ((smallBaseChangeProjection B S hS ρ' hρrep).app A)
-  have hg₂ : _root_.AlgebraicGeometry.IsProper g₂ :=
-    isProper_toScheme_smallBaseChangeProjection B S hS ρ' hρrep hρp A
+    isAffineHom_chartSchemeMap_smallBaseChange B S hS ρ' hρrep A
+      (isAffineHom_chart_hom_of_isSeparated B S hS hV g hgsep A hA)
   have : DCAG.Ample.IsInvertibleModule (chartScheme (idEtaleChart B S hS W)) L := hLinv
-  let L₂ := (Scheme.Modules.pullback r₂).obj L
-  have hL₂inv : DCAG.Ample.IsInvertibleModule (chartScheme T₂) L₂ :=
+  let L₂ : (chartScheme T₂).Modules := (Scheme.Modules.pullback r₂).obj L
+  have : DCAG.Ample.IsInvertibleModule (chartScheme T₂) L₂ :=
     DCAG.InvertiblePullback.isInvertibleModule_pullback r₂ L
-  have hL₂ample : DCAG.Ample.IsAmple (chartScheme T₂) L₂ :=
-    DCAG.AmpleQuasiAffinePullback.isAmple_modulePullback_of_isAffineHom r₂ L hLample
-  obtain ⟨m₂, hm₂⟩ := DCAG.AlgebraicGeometry.AmpleTwistAcyclicity.twistAcyclicityOverAffineBase
-    _ _ g₂ hA hAln hg₂ L₂ hL₂ample
-  refine ⟨m₂, fun d hd q hq => ?_⟩
+  have : _root_.AlgebraicGeometry.IsAffine (chartScheme A) := hA
+  have : IsLocallyNoetherian (chartScheme A) := isLocallyNoetherian_chart B S hS hQN.2.2 A
+  let g₂ : chartScheme T₂ ⟶ chartScheme A :=
+    (BigFppfOver.toScheme B S hS).map ((smallBaseChangeProjection B S hS ρ' hρrep).app A)
+  have : _root_.AlgebraicGeometry.IsProper g₂ :=
+    isProper_toScheme_smallBaseChangeProjection B S hS ρ' hρrep hρp A
+  obtain ⟨m₂, hm₂⟩ :=
+    DCAG.AlgebraicGeometry.AmpleTwistAcyclicity.exists_isZero_hgroup_tensorPowModule g₂ L₂
+    (DCAG.AmplePullback.isAmple_modulePullback_of_isAffineHom r₂ L hLample)
+  refine ⟨m₂, fun d hd q hq ↦ ?_⟩
   have hFqc := DCAG.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule L d
   have := modulePushforward_additive B S hS ρ'
   have := hasInjectiveResolutions_modules B S hS (yoneda.obj W) (isAlgebraicSpace_yoneda B S hS W)
@@ -411,24 +359,115 @@ theorem exists_forall_isZero_rightDerived_modulePushforward_representedTensorPow
       q hq ((hm₂ d hd q hq).of_iso ((Hfunctor (chartScheme T₂).ringCatSheaf ⊤ q).mapIso
         (DCAG.RelativeVeryAmple.pullbackTensorPowModuleIso r₂ L d))))
 
-/-- **The scheme-theoretic support of the direct image of a globally generated invertible
-module along a proper surjection onto a reduced closed subspace.**  Let `Z ⊆ X` be a reduced closed
-subspace of a locally Noetherian algebraic space, `ρ : W ⟶ Z` a proper surjective morphism from a
-scheme of the site, and `𝓕` an invertible module on the scheme `W` generated by global sections.
-Then the direct image `i_* ρ_* 𝓕ᵃ` to `X` of the module `𝓕ᵃ` associated with `𝓕` has
-scheme-theoretic support `Z`.
+/-- Let `M` be the module on `W` associated with a quasi-coherent module `F` on the scheme `W`, and
+`T` an étale chart of `W`. If `M` has no nonzero section over `T`, then the pullback of `F` to the
+scheme `T` has no nonzero global section. -/
+theorem subsingleton_pullback_of_subsingleton_val_obj (W : BigFppfOver B S hS)
+    (F : ((BigFppfOver.toScheme B S hS).obj W).Modules) (hFqc : SheafOfModules.IsQuasicoherent F)
+    (T : SmallEtale B S hS (yoneda.obj W))
+    (h : Subsingleton
+      (((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj.val.obj
+        (op T))) :
+    Subsingleton (((Scheme.Modules.pullback
+      (chartSchemeMap ((isTerminalIdEtaleChart B S hS W).from T))).obj F).val.obj (op ⊤)) := by
+  let Ws : AlgebraicSpaces B S hS := ⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩
+  let M := ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj
+  have : Subsingleton (M.val.presheaf.obj (op T)) := h
+  have hMtop : Subsingleton (M.val.obj (op ((chartOpens B S hS T).obj ⊤))) :=
+    (M.val.presheaf.mapIso (@asIso _ _ _ _ (chartOpensTopHom B S hS Ws T)
+      (isIso_chartOpensTopHom B S hS Ws T)).op).addCommGroupIsoToAddEquiv.toEquiv.symm
+        |>.subsingleton
+  have : Subsingleton ((chartRestrictionSheaf B S hS Ws M T).val.obj (op ⊤)) :=
+    (Equiv.ulift : ULift.{u} (M.val.obj (op ((chartOpens B S hS T).obj ⊤))) ≃ _).subsingleton
+  have : Subsingleton ((restrictToChartScheme B S hS Ws.1 Ws.2 M T).val.obj (op ⊤)) :=
+    SheafOfModules.subsingleton_val_obj_of_iso
+      ((restrictToChartIsoRestrictToChartScheme B S hS Ws.2 M T).symm ≪≫
+        restrictToChartIsoChartRestrictionSheaf B S hS Ws M T) (op ⊤)
+  obtain ⟨e₁⟩ := nonempty_chartZariskiPushforward_idEtaleChart_iso B S hS W F hFqc
+  obtain ⟨e₂⟩ := nonempty_restrictToChartScheme_chartBaseChange B S hS Ws M
+    ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).property
+    ((isTerminalIdEtaleChart B S hS W).from T)
+  exact SheafOfModules.subsingleton_val_obj_of_iso
+    ((Scheme.Modules.pullback _).mapIso ((restrictToChartSchemeIsoChartComparison B S hS
+      Ws M (idEtaleChart B S hS W)) ≪≫ e₁).symm ≪≫ e₂) (op ⊤)
 
-`ρ_* 𝓕ᵃ` has support all of `|Z|`: an étale neighbourhood of a point of `Z` on which it vanished
-would give a nonempty scheme over `W` on which the pullback of `𝓕` has no global sections, hence
-vanishes (`AlgebraicGeometry.isZero_pullback_of_generatingSections`), which an invertible module
-on a nonempty scheme does not.  As `Z` is reduced, a closed subspace containing its points
-contains it (Stacks 03JJ). -/
+/-- Let `ρ : W ⟶ Z` be a surjective morphism from a scheme of the site and `F` an invertible module
+on `W` generated by global sections, with associated module `M`. If `ρ_* M` is of finite type, then
+its support is `|Z|`. -/
+theorem supportOfSheaf_modulePushforward_eq_univ {Z : AlgebraicSpaces B S hS}
+    (W : BigFppfOver B S hS)
+    (ρ : (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS) ⟶ Z)
+    (hρrep : yoneda.relativelyRepresentable ρ.hom) (hρs : IsSurjective B S hS ρ.hom)
+    (F : ((BigFppfOver.toScheme B S hS).obj W).Modules) (hFqc : SheafOfModules.IsQuasicoherent F)
+    [hFinv : DCAG.Ample.IsInvertibleModule _ F] (σ : F.GeneratingSections)
+    (hft : SheafOfModules.IsFiniteTypeOnSite ((modulePushforward B S hS ρ).obj
+      ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj)) :
+    supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS ρ).obj
+      ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj)) =
+        Set.univ := by
+  refine Set.eq_univ_of_forall fun z ↦ by_contra fun hz ↦ ?_
+  obtain ⟨W₀, ⟨b, hb⟩, hW₀⟩ :=
+    exists_chart_forall_val_app_eq_zero_of_notMem_supportOfSheaf B S hS Z hft (𝟙 _) hz
+  let T₀ := (smallBaseChange B S hS ρ hρrep).obj W₀
+  obtain ⟨a, ha⟩ := hρs z
+  obtain ⟨w, -, -⟩ := exists_points_of_isPullback B S hS (hρrep.isPullback W₀.1.hom) a b
+    (ha.trans hb.symm)
+  have hN : Subsingleton (((modulePushforward B S hS ρ).obj
+      ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj).val.obj
+        (op W₀)) :=
+    ModuleCat.isZero_iff_subsingleton.1 ((IsZero.iff_id_eq_zero _).2 (hW₀ W₀ (𝟙 W₀)))
+  have hM : Subsingleton
+      (((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj.val.obj
+        (op T₀)) :=
+    SheafOfModules.subsingleton_val_obj_of_iso
+      ((modulePushforwardChartIso B S hS ρ hρrep).app
+        ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj).symm
+      (op W₀)
+  have : DCAG.Ample.IsInvertibleModule (chartScheme (idEtaleChart B S hS W)) F := hFinv
+  exact (DCAG.AlgebraicGeometry.ProjRepresentsF1.isEmpty_of_isZero_of_isInvertible _ _
+    (DCAG.InvertiblePullback.isInvertibleModule_pullback _ F)
+    (isZero_pullback_of_generatingSections _ σ
+      (subsingleton_pullback_of_subsingleton_val_obj B S hS W F hFqc T₀ hM))).false
+    (pointsToScheme B S hS (hρrep.pullback W₀.1.hom) w)
+
+/-- Let `Z` be a reduced closed subspace of `X` and `N` a module of finite type on `Z` with support
+`|Z|` whose direct image on `X` is coherent. Then the scheme-theoretic support of the direct image
+is `Z`. -/
+theorem schemeTheoreticSupport_modulePushforward_eq {X : AlgebraicSpaces B S hS}
+    {Z : Subfunctor X.1} (hZ : IsClosedSubspace B S hS Z)
+    (hZred : HasEtaleLocalProperty B S hS Z.toFunctor (fun Y : Scheme.{u} ↦ IsReduced Y))
+    (N : Modules.{u, u} B S hS Z.toFunctor hZ.1)
+    [SheafOfModules.IsFiniteTypeOnSite N]
+    (hN : supportOfSheaf B S hS Z.toFunctor ((SheafOfModules.toSheaf _).obj N) = Set.univ)
+    (hcoh : IsCoherent B S hS X.1 X.2
+      ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj N)) :
+    schemeTheoreticSupport B S hS X
+      ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj N) = Z := by
+  have : SheafOfModules.IsCoherentOnSite _ := hcoh.toIsCoherentOnSite
+  have hft := isFiniteTypeOnSite_of_isCoherentOnSite B S hS X
+    ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj N)
+  obtain ⟨hZ', -⟩ := exists_isClosedSubspace_schemeTheoreticSupport B S hS X _
+    hcoh.toIsQuasicoherentOnSite
+    (DCAG.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite _ hft)
+  refine le_antisymm (schemeTheoreticSupport_le B S hS X _ ⟨Z, hZ⟩ N (Iso.refl _)) ?_
+  obtain ⟨g, hg⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS X.2 hZ.1 _
+    hZ' hZred Z.ι).2 (by
+      rw [← supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport B S hS X _
+          hcoh.toIsQuasicoherentOnSite hft,
+        supportOfSheaf_modulePushforward_eq_image_of_isFiniteTypeOnSite B S hS
+          (closedSubfunctorι B S hS hZ) hZ.2 N, hN, Set.image_univ]
+      exact subset_rfl)
+  exact Subfunctor.le_of_comp_eq_ι g hg
+
+/-- Let `Z` be a reduced closed subspace of a locally Noetherian algebraic space `X`, `ρ : W ⟶ Z` a
+proper surjective morphism from a scheme and `F` an invertible module on `W` generated by global
+sections. The scheme-theoretic support of the direct image of `F` on `X` is `Z`. -/
 theorem schemeTheoreticSupport_modulePushforward_representedGenerated
     {X : AlgebraicSpaces B S hS}
-    (hXN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (hXN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
     {Z : Subfunctor X.1} (hZ : IsClosedSubspace B S hS Z)
-    (hZred : HasEtaleLocalProperty B S hS Z.toFunctor (fun Y : Scheme.{u} => IsReduced Y))
-    (hZN : HasEtaleLocalProperty B S hS Z.toFunctor (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (hZred : HasEtaleLocalProperty B S hS Z.toFunctor (fun Y : Scheme.{u} ↦ IsReduced Y))
+    (hZN : HasEtaleLocalProperty B S hS Z.toFunctor (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
     (W : BigFppfOver B S hS) [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W)]
     (ρ' : (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS) ⟶
       closedSubfunctorSpace B S hS hZ)
@@ -439,117 +478,149 @@ theorem schemeTheoreticSupport_modulePushforward_representedGenerated
     schemeTheoreticSupport B S hS X ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj
       ((modulePushforward B S hS ρ').obj
         ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj)) = Z := by
-  let Ws : AlgebraicSpaces B S hS := ⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩
-  let Zs := closedSubfunctorSpace B S hS hZ
-  let i := closedSubfunctorι B S hS hZ
-  have hip : IsProper B S hS i.hom := isProper_of_isClosedImmersion B S hS hZ.1 X.2 _ hZ.2
-  let M := ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj
-  have hMqc : M.IsQuasicoherentOnSite :=
-    ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).property
-  have hMcoh : IsCoherent B S hS Ws.1 Ws.2 M :=
-    isCoherent_representedQuasicoherentSchemeEquivalence B S hS W F hFqc
-      (DCAG.AmpleEventualGeneration.isFiniteType_of_isInvertibleModule F)
-  let N := (modulePushforward B S hS ρ').obj M
-  have hNcoh : IsCoherent B S hS Zs.1 Zs.2 N :=
-    isCoherent_modulePushforward_of_isProper B S hS ρ' hρrep hρp hZN M hMcoh
-  have hirep : yoneda.relativelyRepresentable i.hom := hZ.2.rep
-  have hGcoh : IsCoherent B S hS X.1 X.2 ((modulePushforward B S hS i).obj N) :=
-    isCoherent_modulePushforward_of_isProper B S hS i hirep hip hXN N hNcoh
-  have : SheafOfModules.IsCoherentOnSite ((modulePushforward B S hS i).obj N) :=
-    hGcoh.toIsCoherentOnSite
-  have hGft := isFiniteTypeOnSite_of_isCoherentOnSite B S hS X
-    ((modulePushforward B S hS i).obj N)
-  have : SheafOfModules.IsCoherentOnSite N := hNcoh.toIsCoherentOnSite
-  have hNft := isFiniteTypeOnSite_of_isCoherentOnSite B S hS Zs N
-  obtain ⟨hZ', hid⟩ := exists_isClosedSubspace_schemeTheoreticSupport B S hS X _
-    hGcoh.toIsQuasicoherentOnSite
-    (DCAG.SheafOfModules.presheafIsFiniteType_of_isFiniteTypeOnSite _ hGft)
-  refine le_antisymm (schemeTheoreticSupport_le B S hS X _ ⟨Z, hZ⟩ N (Iso.refl _)) ?_
-  -- Every point of `Z` lies in the support of `N = ρ_*(𝓛^{⊗ d})`.
-  have hsuppN : supportOfSheaf B S hS Zs.1 ((SheafOfModules.toSheaf _).obj N) = Set.univ := by
-    refine Set.eq_univ_of_forall fun z => by_contra fun hz => ?_
-    obtain ⟨W₀, ⟨b, hb⟩, hW₀⟩ :=
-      exists_chart_forall_val_app_eq_zero_of_notMem_supportOfSheaf B S hS Zs hNft (𝟙 N) hz
-    let T₀ := (smallBaseChange B S hS ρ' hρrep).obj W₀
-    -- The base change `T₀` of `W` to the chart `W₀` has a point.
-    obtain ⟨a, ha⟩ := hρs z
-    obtain ⟨w, -, -⟩ := exists_points_of_isPullback B S hS (hρrep.isPullback W₀.1.hom) a b
-      (ha.trans hb.symm)
-    have hpt : chartScheme T₀ := pointsToScheme B S hS (hρrep.pullback W₀.1.hom) w
-    -- The sections of `N` over `W₀`, which are those of `M` over `T₀`, vanish.
-    have hNW₀ : Subsingleton (N.val.obj (op W₀)) :=
-      ModuleCat.isZero_iff_subsingleton.1 ((IsZero.iff_id_eq_zero _).2 (hW₀ W₀ (𝟙 W₀)))
-    have hMT₀ : Subsingleton (M.val.obj (op T₀)) :=
-      SheafOfModules.subsingleton_val_obj_of_iso
-        ((modulePushforwardChartIso B S hS ρ' hρrep).app M).symm (op W₀)
-    have : Subsingleton (M.val.presheaf.obj (op T₀)) := hMT₀
-    have hMtop : Subsingleton (M.val.obj (op ((chartOpens B S hS T₀).obj ⊤))) :=
-      (M.val.presheaf.mapIso (@asIso _ _ _ _ (chartOpensTopHom B S hS Ws T₀)
-        (isIso_chartOpensTopHom B S hS Ws T₀)).op).addCommGroupIsoToAddEquiv.toEquiv.symm
-          |>.subsingleton
-    have hR : Subsingleton ((chartRestrictionSheaf B S hS Ws M T₀).val.obj (op ⊤)) :=
-      (Equiv.ulift : ULift.{u} (M.val.obj (op ((chartOpens B S hS T₀).obj ⊤))) ≃ _).subsingleton
-    have hR₁ : Subsingleton ((restrictToChartScheme B S hS Ws.1 Ws.2 M T₀).val.obj (op ⊤)) :=
-      SheafOfModules.subsingleton_val_obj_of_iso
-        ((restrictToChartIsoRestrictToChartScheme B S hS Ws.2 M T₀).symm ≪≫
-          restrictToChartIsoChartRestrictionSheaf B S hS Ws M T₀) (op ⊤)
-    -- Those are the global sections of the pullback of `𝓛^{⊗ d}` to the scheme of `T₀`.
-    let r := chartSchemeMap ((isTerminalIdEtaleChart B S hS W).from T₀)
-    obtain ⟨e₁⟩ := nonempty_chartZariskiPushforward_idEtaleChart_iso B S hS W F hFqc
-    obtain ⟨e₂⟩ := nonempty_restrictToChartScheme_chartBaseChange B S hS Ws M hMqc
-      ((isTerminalIdEtaleChart B S hS W).from T₀)
-    have i₃ := (restrictToChartSchemeIsoChartComparisonPushforward B S hS Ws
-      (idEtaleChart B S hS W) M) ≪≫ e₁
-    have hR₂ : Subsingleton (((Scheme.Modules.pullback r).obj F).val.obj (op ⊤)) :=
-      SheafOfModules.subsingleton_val_obj_of_iso
-        ((Scheme.Modules.pullback r).mapIso i₃.symm ≪≫ e₂) (op ⊤)
-    -- `F` is generated by global sections, so its pullback vanishes; it is invertible.
-    have hzero := isZero_pullback_of_generatingSections r σ hR₂
-    have : DCAG.Ample.IsInvertibleModule (chartScheme (idEtaleChart B S hS W)) F := hFinv
-    exact (DCAG.AlgebraicGeometry.ProjRepresentsF1.isEmpty_of_isZero_of_isInvertible _ _
-      (DCAG.InvertiblePullback.isInvertibleModule_pullback r F) hzero).false hpt
-  have hrange : Set.range (pointsMap B S hS Z.toFunctor Z.ι) ⊆
-      Set.range (pointsMap B S hS
-        (schemeTheoreticSupport B S hS X ((modulePushforward B S hS i).obj N)).toFunctor
-        (schemeTheoreticSupport B S hS X ((modulePushforward B S hS i).obj N)).ι) := by
-    rw [← supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport B S hS X _
-        hGcoh.toIsQuasicoherentOnSite hGft,
-      supportOfSheaf_modulePushforward_eq_image_of_isFiniteTypeOnSite B S hS i hZ.2 N, hsuppN,
-      Set.image_univ]
-    exact subset_rfl
-  obtain ⟨g, hg⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS X.2 Zs.2 _
-    hZ' hZred Z.ι).2 hrange
-  intro U x hx
-  have hgx := congrArg (fun φ => φ.app U ⟨x, hx⟩) hg
-  rw [← show (Z.ι.app U ⟨x, hx⟩ : X.1.obj U) = x from rfl, ← hgx]
-  exact (g.app U ⟨x, hx⟩).2
+  have hMcoh := isCoherent_representedQuasicoherentSchemeEquivalence B S hS W F hFqc
+    (DCAG.AmpleEventualGeneration.isFiniteType_of_isInvertibleModule F)
+  have hNcoh := isCoherent_modulePushforward_of_isProper B S hS ρ' hρrep hρp hZN _ hMcoh
+  have := hNcoh.toIsCoherentOnSite
+  have hNft := isFiniteTypeOnSite_of_isCoherentOnSite B S hS (closedSubfunctorSpace B S hS hZ)
+    ((modulePushforward B S hS ρ').obj
+      ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj)
+  exact schemeTheoreticSupport_modulePushforward_eq B S hS hZ hZred _
+    (supportOfSheaf_modulePushforward_eq_univ B S hS W ρ' hρrep hρs F hFqc σ hNft)
+    (isCoherent_modulePushforward_of_isProper B S hS (closedSubfunctorι B S hS hZ) hZ.2.rep
+      (isProper_of_isClosedImmersion B S hS hZ.1 X.2 _ hZ.2) hXN _ hNcoh)
 
-/-- **The witness of the third condition of Stacks 08AN for finite cohomology along a proper
-morphism to an affine Noetherian scheme.**  Let `f : X ⟶ yoneda.obj V` be proper, `V` affine and
-Noetherian.  For every reduced closed subspace `Z ⊆ X` with irreducible space of points there is a
-coherent `𝒪_X`-module with scheme-theoretic support `Z` all of whose cohomology modules along `f`
-are finite.
+/-- Let `g : X' ⟶ X` be a morphism with `R^q g_* N = 0` for `q > 0`. If `N` has finite cohomology
+along `X' ⟶ X ⟶ V`, then `g_* N` has finite cohomology along `X ⟶ V`. -/
+theorem hasFiniteCohomologyOver_modulePushforward (V : BigFppfOver B S hS)
+    {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X)
+    (f : X ⟶ (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS))
+    (N : Modules.{u, u} B S hS X'.1 X'.2)
+    (hvan : ∀ q, 0 < q →
+      have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+      have := modulePushforward_additive B S hS g
+      IsZero (((modulePushforward B S hS g).rightDerived q).obj N))
+    (h : HasFiniteCohomologyOver B S hS V (g ≫ f) N) :
+    HasFiniteCohomologyOver B S hS V f ((modulePushforward B S hS g).obj N) := fun p ↦
+  have := h p
+  Module.Finite.equiv (pushforwardEvaluationRightDerivedCompIso B S hS
+    (isTerminalIdEtaleChart B S hS V) g f N hvan p).toLinearEquiv
 
-This is the construction of the proof of Stacks 08AR. Chow's lemma over `V` (Stacks 089J) is
-`AlgebraicGeometry.Space.exists_properSurjective_hQuasiProjective_schemeCover_of_isProper_toAffine`
-and gives a proper surjective `ρ : W ⟶ Z` from a scheme `W` which is H-quasi-projective over an
-affine scheme, hence carries an ample invertible `𝓛`. For `d` large, Serre's vanishing theorem
-(Stacks 02O1, in the form
-`DCAG.AlgebraicGeometry.AmpleTwistAcyclicity.twistAcyclicityOverAffineBase`) kills the higher
-cohomology of `𝓛^{⊗ d}` on `W` and of its pullback to the base change of a surjective affine chart
-of `Z`; the second gives `R^q ρ_*(𝓛^{⊗ d}) = 0` for `q > 0`
-(`AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_isZero_chart`). The witness is
-`G = i_* ρ_*(𝓛^{⊗ d})`. Its cohomology along `f` is the cohomology of `𝓛^{⊗ d}` along
-`W ⟶ yoneda.obj V`, by two Leray collapses (`i` is affine, Stacks 073H), which vanishes in positive
-degree and is the finite module of global sections in degree zero (Stacks 02O6).
+/-- Let `V` be affine and Noetherian, `W` a scheme of the site proper over `V`, and `F` a
+quasi-coherent module on `W` whose associated module is coherent and whose cohomology vanishes in
+positive degrees. Then the associated module has finite cohomology along `W ⟶ V`. -/
+theorem hasFiniteCohomologyOver_representedQuasicoherentSchemeEquivalence
+    (V W : BigFppfOver B S hS) (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
+    (h : (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS))
+    (hh : IsProper B S hS h.hom) (F : ((BigFppfOver.toScheme B S hS).obj W).Modules)
+    (hFqc : SheafOfModules.IsQuasicoherent F)
+    (hcoh : IsCoherent B S hS (yoneda.obj W) (isAlgebraicSpace_yoneda B S hS W)
+      ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj)
+    (hvan : ∀ p, 0 < p →
+      IsZero (Hgroup ((BigFppfOver.toScheme B S hS).obj W).ringCatSheaf ⊤ p F)) :
+    HasFiniteCohomologyOver B S hS V h
+      ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj := by
+  intro p
+  rcases Nat.eq_zero_or_pos p with rfl | hp
+  · have h₀ := moduleFinite_modulePushforward_val_obj_of_isProper B S hS h
+      (Functor.relativelyRepresentable.of_diag
+        (isAlgebraicSpace_yoneda B S hS V).diagonal_representable _) hh
+      (hasEtaleLocalProperty_of_representable B S hS _ _ V (Iso.refl _) inferInstance) _ hcoh
+      (idEtaleChart B S hS V) hV
+    have := hasInjectiveResolutions_modules B S hS (yoneda.obj W) (isAlgebraicSpace_yoneda B S hS W)
+    have := modulePushforward_additive B S hS h
+    let E := SheafOfModules.evaluation ((DCAG.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedSite B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)).O))
+      (op (idEtaleChart B S hS V))
+    have : PreservesFiniteLimits E :=
+      SheafOfModules.Finite.evaluationPreservesFiniteLimits _ _
+    have := preservesFiniteLimits_modulePushforward B S hS h
+    exact (Module.Finite.equiv_iff
+      ((Functor.rightDerivedZeroIsoSelf (modulePushforward B S hS h ⋙ E)).app
+        _).symm.toLinearEquiv).1 h₀
+  · have := ModuleCat.isZero_iff_subsingleton.1
+      (isZero_rightDerived_pushforwardEvaluation_of_isZero_rightDerived_evaluation B S hS
+        (isTerminalIdEtaleChart B S hS V) h (isTerminalIdEtaleChart B S hS W) _ p
+        (isZero_rightDerived_evaluation_idEtaleChart_of_isZero_hgroup B S hS W F hFqc p hp
+          (hvan p hp)))
+    infer_instance
 
-The scheme-theoretic support of `G` is `Z` because `ρ_*(𝓛^{⊗ d})` has support all of `|Z|`; taking
-`d` also past the bound beyond which `𝓛^{⊗ d}` is globally generated (Stacks 01Q3, clause (7)),
-an étale neighbourhood of a point of `Z` on which `ρ_*(𝓛^{⊗ d})` vanished would give a nonempty
-scheme over `W` on which the pullback of `𝓛^{⊗ d}` has no global sections, hence vanishes
-(`AlgebraicGeometry.isZero_pullback_of_generatingSections`), which an invertible module on a
-nonempty scheme does not.  As `Z` is reduced, a closed subspace containing its points contains it
-(Stacks 03JJ). -/
+/-- Let `V` be affine and Noetherian, `Q` a Noetherian algebraic space separated over `V`, and
+`ρ : W ⟶ Q` a proper morphism from a scheme that is proper over `V` and carries an ample invertible
+module. Then `W` carries an invertible module `F`, generated by global sections, with
+`H^p(W, F) = 0` and `R^p ρ_* F = 0` for `p > 0`. -/
+theorem exists_isInvertibleModule_generatingSections_isZero
+    (V : BigFppfOver B S hS) (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)] {Q : AlgebraicSpaces B S hS}
+    (hQN : IsNoetherian B S hS Q.1) (g : Q.1 ⟶ yoneda.obj V)
+    (hgsep : IsSeparated B S hS g) (W : BigFppfOver B S hS) (w : W ⟶ V)
+    (hw : _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map w))
+    (ρ : (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS) ⟶ Q)
+    (hρrep : yoneda.relativelyRepresentable ρ.hom) (hρp : IsProper B S hS ρ.hom)
+    (L : ((BigFppfOver.toScheme B S hS).obj W).Modules)
+    [hLinv : DCAG.Ample.IsInvertibleModule _ L] (hLample : DCAG.Ample.IsAmple _ L) :
+    ∃ (F : ((BigFppfOver.toScheme B S hS).obj W).Modules)
+      (hFqc : SheafOfModules.IsQuasicoherent F) (_ : DCAG.Ample.IsInvertibleModule _ F),
+      Nonempty F.GeneratingSections ∧
+      (∀ p, 0 < p → IsZero (Hgroup ((BigFppfOver.toScheme B S hS).obj W).ringCatSheaf ⊤ p F)) ∧
+      ∀ p, 0 < p →
+        have := hasInjectiveResolutions_modules B S hS (yoneda.obj W)
+          (isAlgebraicSpace_yoneda B S hS W)
+        have := modulePushforward_additive B S hS ρ
+        IsZero (((modulePushforward B S hS ρ).rightDerived p).obj
+          ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj) := by
+  have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W) :=
+    LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B S hS).map w)
+  have : _root_.AlgebraicGeometry.IsAffine ((BigFppfOver.toScheme B S hS).obj V) := hV
+  have := hw
+  obtain ⟨m₁, hm₁⟩ :=
+    DCAG.AlgebraicGeometry.AmpleTwistAcyclicity.exists_isZero_hgroup_tensorPowModule
+      ((BigFppfOver.toScheme B S hS).map w) L hLample
+  obtain ⟨m₂, hm₂⟩ :=
+    exists_forall_isZero_rightDerived_modulePushforward_representedTensorPow B S hS V hV hQN
+      g hgsep W ρ hρrep hρp L hLample
+  obtain ⟨n₀, hn₀⟩ := DCAG.AmpleLocalGeneration.isEventuallyGloballyGenerated_of_isAmple L
+    hLample (DCAG.Ample.unitModule _)
+    (DCAG.AmpleGlobalGeneration.isQuasicoherent_of_isInvertibleModule _)
+    (DCAG.AmpleEventualGeneration.isFiniteType_of_isInvertibleModule _)
+  let d : ℕ := max (max m₁ m₂) n₀.toNat
+  obtain ⟨σ, -⟩ := hn₀ d ((Int.self_le_toNat n₀).trans (by exact_mod_cast le_max_right _ _))
+  exact ⟨DCAG.Ample.tensorPowModule _ L (d : ℤ),
+    DCAG.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule L d,
+    DCAG.Ample.isInvertibleModule_tensorPowModule _ L d,
+    ⟨SheafOfModules.GeneratingSections.equivOfIso
+      (DCAG.AmpleGlobalGeneration.unitTensorIso L (d : ℤ)) σ⟩,
+    hm₁ d (le_max_of_le_left (le_max_left _ _)), hm₂ d (le_max_of_le_left (le_max_right _ _))⟩
+
+/-- Let `Q` be an algebraic space that is proper over an affine Noetherian scheme `V`. There is a
+proper surjective morphism to `Q` from a scheme that is proper over `V` and has an ample invertible
+module.
+-/
+theorem exists_isProper_isSurjective_isAmple (V : BigFppfOver B S hS)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V)) (Q : AlgebraicSpaces B S hS)
+    (g : Q ⟶ (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS))
+    (hg : IsProper B S hS g.hom) :
+    ∃ (W : BigFppfOver B S hS)
+      (ρ : (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS) ⟶ Q),
+      IsProper B S hS ρ.hom ∧ IsSurjective B S hS ρ.hom ∧ ∃ w : W ⟶ V,
+        _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map w) ∧
+        ∃ (L : ((BigFppfOver.toScheme B S hS).obj W).Modules)
+          (_ : DCAG.Ample.IsInvertibleModule _ L), DCAG.Ample.IsAmple _ L := by
+  obtain ⟨W, ρ, hρp, hρs, T, t, hT, htq⟩ :=
+    exists_isProper_isSurjective_isHQuasiProjective_of_isProper B S hS V hV Q.2
+      g.hom hg
+  have hT' : IsAffine T := hT
+  have hρg := isProper_comp B S hS (isAlgebraicSpace_yoneda B S hS W) Q.2
+    (isAlgebraicSpace_yoneda B S hS V) ρ g.hom hρp hg
+  exact ⟨W, ObjectProperty.homMk ρ, hρp, hρs, yoneda.preimage (ρ ≫ g.hom),
+    isProper_toScheme_map_of_isProper_yoneda_map B S hS _ (by rwa [Functor.map_preimage]),
+    exists_isAmple_of_isHQuasiProjective t htq⟩
+
+/-- Let `f : X ⟶ V` be a proper morphism to an affine Noetherian scheme. Every reduced closed
+subspace `Z` of `X` with irreducible `|Z|` is the scheme-theoretic support of a coherent module with
+finite cohomology along `f`. -/
 theorem hasCoherentWitnessOnIntegralSubspaces_hasFiniteCohomologyOver (V : BigFppfOver B S hS)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)] {X : AlgebraicSpaces B S hS}
@@ -557,115 +628,35 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasFiniteCohomologyOver (V : BigFp
     (hf : IsProper B S hS f.hom) :
     HasCoherentWitnessOnIntegralSubspaces B S hS X (HasFiniteCohomologyOver B S hS V f) := by
   intro Z hZ hZirr
-  let Y : AlgebraicSpaces B S hS := ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
-  let Zs := closedSubfunctorSpace B S hS hZ
   let i := closedSubfunctorι B S hS hZ
-  have hip : IsProper B S hS i.hom := isProper_of_isClosedImmersion B S hS hZ.1 X.2 _ hZ.2
+  have hi : IsProper B S hS i.hom := isProper_of_isClosedImmersion B S hS hZ.1 X.2 _ hZ.2
   have hg : IsProper B S hS (i ≫ f).hom :=
-    isProper_comp B S hS hZ.1 X.2 Y.2 i.hom f.hom hip hf
-  obtain ⟨W, ρ, hρp, hρs, T, t, hT, htq⟩ :=
-    exists_properSurjective_hQuasiProjective_schemeCover_of_isProper_toAffine B S hS V hV Zs.2
-      (i ≫ f).hom hg
-  let Ws : AlgebraicSpaces B S hS := ⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩
-  let ρ' : Ws ⟶ Zs := ObjectProperty.homMk ρ
+    isProper_comp B S hS hZ.1 X.2 (isAlgebraicSpace_yoneda B S hS V) i.hom f.hom hi hf
+  obtain ⟨W, ρ', hρp, hρs, w, hw, L, hLinv, hLample⟩ :=
+    exists_isProper_isSurjective_isAmple B S hS V hV (closedSubfunctorSpace B S hS hZ) (i ≫ f) hg
   have hρrep : yoneda.relativelyRepresentable ρ'.hom :=
-    Functor.relativelyRepresentable.of_diag Zs.2.diagonal_representable ρ
-  -- The scheme `W` is proper over `V`, and carries an ample invertible module.
-  have hT' : IsAffine T := hT
-  obtain ⟨L, hLinv, hLample⟩ := exists_isAmple_of_isHQuasiProjective t htq
-  let w : W ⟶ V := yoneda.preimage (ρ ≫ (i ≫ f).hom)
-  have hρg := isProper_comp B S hS (isAlgebraicSpace_yoneda B S hS W) Zs.2 Y.2 ρ (i ≫ f).hom hρp hg
-  have hwp : _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map w) := by
-    refine isProper_toScheme_map_of_isProper_yoneda_map B S hS w ?_
-    rw [Functor.map_preimage]
-    exact hρg
+    Functor.relativelyRepresentable.of_diag hZ.1.diagonal_representable _
+  have hρg := isProper_comp B S hS (isAlgebraicSpace_yoneda B S hS W) hZ.1
+    (isAlgebraicSpace_yoneda B S hS V) ρ'.hom (i ≫ f).hom hρp hg
   have hWln : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W) :=
     LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B S hS).map w)
-  -- A surjective affine Noetherian chart of `Z`, and the base change of `W` to it.
   have hXN := isNoetherian_of_isProper_toAffine B S hS V hV f hf
-  have hZsN := isNoetherian_closedSubfunctor B S hS B.contains_terminal X hXN hZ
-  -- The bounds of Serre's vanishing theorem on `W` and on the base change.
-  obtain ⟨m₁, hm₁⟩ := DCAG.AlgebraicGeometry.AmpleTwistAcyclicity.twistAcyclicityOverAffineBase
-    _ _ ((BigFppfOver.toScheme B S hS).map w) hV inferInstance hwp L hLample
+  have hZN := isNoetherian_closedSubfunctor B S hS X hXN hZ
   have : DCAG.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj W) L := hLinv
-  obtain ⟨m₂, hm₂⟩ :=
-    exists_forall_isZero_rightDerived_modulePushforward_representedTensorPow B S hS V hV hZsN
-      (i ≫ f).hom hg.1 W ρ' hρrep hρp L hLample
-  -- and the bound of global generation of the twists of `𝒪_W`.
-  obtain ⟨n₀, hn₀⟩ := DCAG.AmpleLocalGeneration.isEventuallyGloballyGenerated_of_isAmple L
-    hLample (DCAG.Ample.unitModule _)
-    (DCAG.AmpleGlobalGeneration.isQuasicoherent_of_isInvertibleModule _)
-    (DCAG.AmpleEventualGeneration.isFiniteType_of_isInvertibleModule _)
-  let d : ℕ := max (max m₁ m₂) n₀.toNat
-  have hd₁ : m₁ ≤ d := le_max_of_le_left (le_max_left _ _)
-  have hd₂ : m₂ ≤ d := le_max_of_le_left (le_max_right _ _)
-  have hd₀ : n₀ ≤ (d : ℤ) := (Int.self_le_toNat n₀).trans (by exact_mod_cast le_max_right _ _)
-  let F := DCAG.Ample.tensorPowModule ((BigFppfOver.toScheme B S hS).obj W) L (d : ℤ)
-  have hFinv : DCAG.Ample.IsInvertibleModule _ F :=
-    DCAG.Ample.isInvertibleModule_tensorPowModule _ L d
-  have hFqc : SheafOfModules.IsQuasicoherent F :=
-    DCAG.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule L d
-  let M := ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj
-  have hMcoh : IsCoherent B S hS Ws.1 Ws.2 M :=
-    isCoherent_representedQuasicoherentSchemeEquivalence B S hS W F hFqc
-      (DCAG.AmpleEventualGeneration.isFiniteType_of_isInvertibleModule F)
-  -- The higher direct images of `M` along `ρ` vanish.
-  have := modulePushforward_additive B S hS ρ'
-  have hvan : ∀ q, 0 < q → IsZero (((modulePushforward B S hS ρ').rightDerived q).obj M) :=
-    hm₂ d hd₂
-  -- The witness `G = i_* ρ_* M`.
-  let N := (modulePushforward B S hS ρ').obj M
-  have hNcoh : IsCoherent B S hS Zs.1 Zs.2 N :=
-    isCoherent_modulePushforward_of_isProper B S hS ρ' hρrep hρp hZsN.2.2 M hMcoh
-  have hNqc : N.IsQuasicoherentOnSite := hNcoh.toIsQuasicoherentOnSite
-  have hirep : yoneda.relativelyRepresentable i.hom := hZ.2.rep
-  refine ⟨(modulePushforward B S hS i).obj N,
-    isCoherent_modulePushforward_of_isProper B S hS i hirep hip hXN.2.2 N hNcoh, ?_, ?_⟩
-  · obtain ⟨σ, -⟩ := hn₀ d hd₀
-    have : DCAG.Ample.IsInvertibleModule _ F := hFinv
-    exact schemeTheoreticSupport_modulePushforward_representedGenerated B S hS hXN.2.2 hZ hZirr.1
-      hZsN.2.2 W ρ' hρrep hρp hρs F hFqc
-      (SheafOfModules.GeneratingSections.equivOfIso
-        (DCAG.AmpleGlobalGeneration.unitTensorIso L (d : ℤ)) σ)
-  -- The cohomology of `G` along `f` is the cohomology of `M` along `W ⟶ V`.
-  intro p
-  have hterm := isTerminalIdEtaleChart B S hS V
-  have := modulePushforward_additive B S hS f
-  have := modulePushforward_additive B S hS (i ≫ f)
-  have := modulePushforward_additive B S hS (ρ' ≫ (i ≫ f))
-  have : (SheafOfModules.evaluation ((DCAG.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)).O))
-    (op (idEtaleChart B S hS V))).Additive :=
-    ⟨fun {_ _ _ _} => rfl⟩
-  have e₁ := pushforwardEvaluationRightDerivedCompIso B S hS hterm i f N
-    (fun q hq => isZero_rightDerived_modulePushforward_of_isAffineHom_of_isQuasicoherentOnSite B S
-      hS i (isAffineHom_of_isClosedImmersion B S hS _ hZ.2) N hNqc q hq) p
-  have e₂ := pushforwardEvaluationRightDerivedCompIso B S hS hterm ρ' (i ≫ f) M hvan p
-  refine (Module.Finite.equiv_iff (e₂ ≪≫ e₁).toLinearEquiv).1 ?_
-  have hhrep : yoneda.relativelyRepresentable (ρ' ≫ (i ≫ f)).hom :=
-    Functor.relativelyRepresentable.of_diag Y.2.diagonal_representable _
-  rcases Nat.eq_zero_or_pos p with rfl | hp
-  · have h₀ := moduleFinite_modulePushforward_val_obj_of_isProper B S hS (ρ' ≫ (i ≫ f)) hhrep
-      hρg (hasEtaleLocalProperty_of_representable B S hS _ _ V (Iso.refl _) inferInstance) M hMcoh
-      (idEtaleChart B S hS V) hV
-    have := hasInjectiveResolutions_modules B S hS Ws.1 Ws.2
-    let E := SheafOfModules.evaluation ((DCAG.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)).O))
-      (op (idEtaleChart B S hS V))
-    have : PreservesFiniteLimits E :=
-      SheafOfModules.Finite.evaluationPreservesFiniteLimits _ _
-    have : PreservesFiniteLimits (modulePushforward B S hS (ρ' ≫ (i ≫ f))) :=
-      preservesFiniteLimits_modulePushforward B S hS (ρ' ≫ (i ≫ f))
-    refine (Module.Finite.equiv_iff
-      ((Functor.rightDerivedZeroIsoSelf (modulePushforward B S hS (ρ' ≫ (i ≫ f)) ⋙ E)).app
-        M).symm.toLinearEquiv).1 ?_
-    exact h₀
-  · have hz := isZero_rightDerived_pushforwardEvaluation_of_isZero_rightDerived_evaluation B S hS
-      hterm (ρ' ≫ (i ≫ f)) (isTerminalIdEtaleChart B S hS W) M p
-      (isZero_rightDerived_evaluation_idEtaleChart_of_isZero_hgroup B S hS W F hFqc p hp
-        (hm₁ d hd₁ p hp))
-    have := ModuleCat.isZero_iff_subsingleton.1 hz
-    infer_instance
+  obtain ⟨F, hFqc, hFinv, ⟨σ⟩, hF, hvan⟩ := exists_isInvertibleModule_generatingSections_isZero
+    B S hS V hV hZN (i ≫ f).hom hg.1 W w hw ρ' hρrep hρp L hLample
+  have hMcoh := isCoherent_representedQuasicoherentSchemeEquivalence B S hS W F hFqc
+    (DCAG.AmpleEventualGeneration.isFiniteType_of_isInvertibleModule F)
+  have hNcoh := isCoherent_modulePushforward_of_isProper B S hS ρ' hρrep hρp hZN.2.2 _ hMcoh
+  refine ⟨_, isCoherent_modulePushforward_of_isProper B S hS i hZ.2.rep hi hXN.2.2 _ hNcoh,
+    schemeTheoreticSupport_modulePushforward_representedGenerated B S hS hXN.2.2 hZ hZirr.1
+      hZN.2.2 W ρ' hρrep hρp hρs F hFqc σ, ?_⟩
+  exact hasFiniteCohomologyOver_modulePushforward B S hS V i f _
+    (isZero_rightDerived_modulePushforward_of_isAffineHom_of_isQuasicoherentOnSite B S hS i
+      (isAffineHom_of_isClosedImmersion B S hS _ hZ.2) _ hNcoh.toIsQuasicoherentOnSite)
+    (hasFiniteCohomologyOver_modulePushforward B S hS V ρ' (i ≫ f) _ hvan
+      (hasFiniteCohomologyOver_representedQuasicoherentSchemeEquivalence B S hS V W hV
+        (ρ' ≫ i ≫ f) hρg F hFqc hMcoh hF))
 
 end AlgebraicGeometry.Space
 

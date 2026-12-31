@@ -2,166 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackTensorComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Pullback and the tensor product of sheaves of modules on a ringed space
+# The canonical morphism from the pullback of a tensor product
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces and let `A`, `B` be sheaves of
-`𝒪_Y`-modules.  Stacks 01CD asserts `f^*(A ⊗_{𝒪_Y} B) = f^*A ⊗_{𝒪_X} f^*B`, functorially in
-`A` and `B`.  This file constructs the canonical comparison morphism
-
-`f^*(A ⊗_{𝒪_Y} B) ⟶ f^*A ⊗_{𝒪_X} f^*B`,
-
-in the only direction the pullback adjunction supplies it, shows that it is natural in both
-module arguments, computes it on the images of pure tensors, and shows that that computation
-determines it uniquely.
+Let `f : X ⟶ Y` be a morphism of ringed spaces and let `A` and `B` be sheaves of modules on `Y`.
 
 ## Main definitions
 
-* `DCAG.RingedSpace.structureRingSheaf`: the structure sheaf of a ringed space read as a
-  sheaf of (not necessarily commutative) rings, spelled so that its underlying presheaf is
-  syntactically a composite with `forget₂ CommRingCat RingCat`, and
-  `DCAG.RingedSpace.pullbackFunctor`, `pushforwardFunctor`, `pullbackAdjunction`: the
-  ringed-space pullback, pushforward and adjunction `f^* ⊣ f_*` in that spelling, and
-  `DCAG.RingedSpace.pullbackFunctor_additive`: additivity of the pullback functor.
-* `DCAG.SheafOfModules.Tensor.sheafTensor`: the canonical tensor product, used through
-  `Functor.uncurry.obj` for product-category APIs. The adjunction
-  `DCAG.SheafOfModules.Tensor.sheafificationAdjunction` of its sheafification supplies its
-  unit on the objectwise tensor product of the underlying presheaves.
-* `DCAG.RingedSpace.sharp`: the action of the structure morphism of `f` on a scalar, and
-  `DCAG.RingedSpace.pullbackUnit`: a local section of `A`, carried into `f^*A` by the unit
-  of the adjunction `f^* ⊣ f_*`.
-* `DCAG.RingedSpace.comparisonApp`: the bilinear map on local sections `(x, y) ↦ η x ⊗ η y`
-  out of which the comparison is built, and `DCAG.RingedSpace.comparisonBilinear` its
-  descent to the objectwise tensor product presheaf.
-* `DCAG.RingedSpace.comparisonTranspose`: the adjoint transpose
-  `A ⊗_{𝒪_Y} B ⟶ f_*(f^*A ⊗_{𝒪_X} f^*B)` of the comparison, and
-  `DCAG.RingedSpace.comparison` the comparison morphism itself.
-* `DCAG.RingedSpace.comparisonNatTrans`: the comparison as a morphism of bifunctors, so that
-  naturality in both module arguments is part of the datum.
+* `DCAG.RingedSpace.comparison`: the canonical morphism `f^*(A ⊗ B) ⟶ f^*A ⊗ f^*B`.
+* `DCAG.RingedSpace.comparisonNatTrans`: the same as a morphism of functors of `A` and `B`.
 
 ## Main results
 
-* `DCAG.RingedSpace.homEquiv_val_app`: the adjoint transpose of a morphism out of a pullback,
-  read on sections — it is the original morphism applied to the pullback-unit image.
-* `DCAG.RingedSpace.comparison_homEquiv_unit_tmul` computes the adjoint transpose of the
-  comparison on the sheafification-unit image of a pure tensor: it is the image, under the
-  corresponding unit on `X`, of the tensor of the two pullback-unit images.  This is the
-  canonicality clause of Stacks 01CD, and
-  `DCAG.RingedSpace.comparisonNatTrans_homEquiv_unit_tmul` restates it over
-  `structureSheafRing` and `RingedSpaceModuleAdjunction.modulePullback`.
-* `DCAG.RingedSpace.comparison_unique`: that computation determines the comparison.  Any
-  morphism `f^*(A ⊗ B) ⟶ f^*A ⊗ f^*B` whose transpose has this effect on the unit images of
-  pure tensors is the comparison.
-* `DCAG.RingedSpace.comparisonTranspose_naturality` and
-  `DCAG.RingedSpace.comparisonNatTrans`: the comparison is natural in `A` and in `B`.
-* `DCAG.RingedSpace.comparisonIso`: Stacks 01CD, given that its components are invertible.
-  That hypothesis is discharged in
-  `Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackTensorComparisonIso`
-  (`DCAG.RingedSpace.comparisonNatTrans_app_isIso`), so `comparisonIso` is unconditional
-  for anything importing that file; `DCAG.RingedSpace.comparisonBifunctorIso` there is the
-  resulting isomorphism, stated with no hypotheses and carrying the tag.  By
-  `comparison_unique` the comparison is the only candidate for the isomorphism of the
-  source.
-
-## Implementation notes
-
-What is constructed here is a morphism rather than an isomorphism, and that is a division of
-labour rather than the state of the mathematics: the comparison *is* an isomorphism, but not by
-anything available in this file.  The *easy* direction is the one an adjunction gives: a
-morphism out of `f^*(A ⊗ B)` is a morphism `A ⊗ B ⟶ f_*(f^*A ⊗ f^*B)`, hence by the universal
-property of the tensor product a bilinear map on local sections of `A` and `B`, and
-`(x, y) ↦ η x ⊗ η y` is such a map.  Inverting it needs either a bilinear map on local sections
-of `f^*A` and `f^*B` or a computation of the stalks, and the pullback functor available here,
-`RingedSpaceModuleAdjunction.modulePullback`, is defined as `(modulePushforward f).leftAdjoint`,
-so nothing in this file describes its sections at all.  Both of those routes are run elsewhere;
-see the final section below.
-
-Every statement is placed over `CategoryTheory.Sheaf.toRingCat`, through the abbreviation
-`structureRingSheaf`, rather than over `structureSheafRing`.  The two are
-definitionally equal (`structureRingSheaf_eq_ringSheaf`) but not interchangeable for instance
-resolution: `structureSheafRing` is a semireducible definition, so
-`(structureSheafRing X).obj.obj U` does not
-reduce to `(𝒪_X ⋙ forget₂ CommRingCat RingCat).obj U` at reducible transparency, which is the
-spelling the objectwise tensor product uses for its ring of scalars.
-With `structureSheafRing` in the
-statements, a pulled-back section and a pure tensor of pulled-back sections carry two
-syntactically different `Module` structures over definitionally equal rings, and no rewrite by
-a `TensorProduct` lemma matches.  For the same reason `pullbackFunctor`, `pushforwardFunctor`
-and `pullbackAdjunction` are reducible abbreviations re-typing the ringed-space pullback,
-pushforward and adjunction over `structureRingSheaf`.
-
-The two scalar-extraction steps are done by `map_smul_tmul` and `map_tmul_smul`, stated for a
-linear map out of a tensor product of plain types with a single `[CommRing R]` instance.  This
-is the discipline of
-`Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor` and for the same reason: a
-ring of sections of a presheaf of commutative rings, read through `forget₂ CommRingCat RingCat`,
-carries two definitionally equal `Semiring` structures, and mixing them is what forces
-transparency workarounds elsewhere.
-
-The tensor product used here is the canonical `DCAG.SheafOfModules.Tensor.sheafTensor`
-applied to the existing commutative structure sheaf `X.sheaf`. Product-category APIs use
-`Functor.uncurry.obj` directly, and the sheafification adjunction of `sheafTensor`,
-`DCAG.SheafOfModules.Tensor.sheafificationAdjunction`, supplies the unit, including its
-identity restriction of scalars. No alternative tensor construction is introduced.
-`sheafTensor` sheafifies through the sealed `DCAG.SheafOfModules.Tensor.sheafification`, so a
-tensor product sheaf is not definitionally Mathlib's `PresheafOfModules.sheafification` of the
-objectwise tensor product, and every statement about the unit is made through that adjunction
-rather than Mathlib's `PresheafOfModules.sheafificationAdjunction`; `tensorSheaf_obj_val` is the
-bridge, through `DCAG.SheafOfModules.Tensor.sheafTensor_obj_obj`.
-
-Universes are not narrowed: everything is stated for `RingedSpace.{u, u}` and
-`SheafOfModules.{u}`, which is what `RingedSpaceModuleAdjunction.modulePullback` is stated for,
-and that restriction is forced by Mathlib's `PresheafOfModules.instIsRightAdjointPushforward`
-rather than chosen here.
-
-### Where the invertibility of `comparison` is proved
-
-Invertibility of `comparison` is the remaining content of Stacks 01CD, and it is **not** proved
-in this file: it needs a description of the sections or the stalks of a pullback, and
-`modulePullback f` is an abstract left adjoint.  It is proved in
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackTensorComparisonIso`, stalkwise,
-from `RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv` — the stalk of a
-pullback is the extension of scalars `(f^*A)_x ≅ 𝒪_{X,x} ⊗_{𝒪_{Y,f x}} A_{f x}` — together with
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso` for the stalk of a tensor product,
-`TensorProduct.AlgebraTensorModule.distribBaseChange` for the compatibility of base change with
-the tensor product, and `ExtensionByZeroModules.isIso_of_stalk_isIso` for recognising an
-isomorphism of sheaves of modules on stalks.
-
-It is also proved, independently and by the other route, in
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackTensorIso` and
-`Preliminaries.ModulesOnSites.Sheaf.PullbackTensorCanonical`: there the sections of
-the pullback are described, as the filtered colimit `colim R(U) ⊗_{R(FV)} N(V)` of
-`DCAG.PullbackColimit.pullbackIso`, which yields an isomorphism of the right type
-`DCAG.PullbackTensor.pullbackTensorSheafObjIso`, and
-`DCAG.PullbackTensor.pullbackTensorSheafObjIso_hom_eq_comparison` identifies it with
-`comparison` through `comparison_unique`.  Either file on its own discharges the hypothesis of
-`comparisonIso`.
-
-One might expect an *obstruction* to invertibility here, on the ground that
-`modulePullback f` is an abstract left adjoint, so that no description of its sections is
-available for the first route, and that
-`RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv` yields the existence of a
-pointwise linear equivalence rather than a chosen natural one for the second.  Neither applies,
-each by one of the two files above.  The sections of the
-presheaf-level pullback are described by `DCAG.PullbackColimit.pullbackIso`; and naturality
-is not needed on the stalk route, because `ExtensionByZeroModules.isIso_of_stalk_isIso` detects
-an isomorphism from the stalk maps of the *already-natural* `comparison` — the chosen
-equivalence is only used to identify those maps.  Moreover,
-`library/Preliminaries/SheavesOnSpaces/RingedSpace/ModulePullbackStalkAdjunction.lean` is
-option-free
-and importable.
-
-`comparison_unique` is stated so that whichever route supplies invertibility, the isomorphism
-it produces is forced to be this comparison; it is what identifies the isomorphism of either
-of those files with the comparison constructed here.
+* `DCAG.RingedSpace.comparison_unique`: it is the only morphism that sends the image of `x ⊗ y` to
+  the tensor product of the images of `x` and `y`.
 
 ## References
 
@@ -199,10 +61,8 @@ lemma map_tmul_smul (g : (M ⊗[R] N) →ₗ[R] P) (r : R) (m : M) (n : N) :
 
 end Aux
 
-/-- The structure sheaf of a ringed space, read as a sheaf of (not necessarily commutative)
-rings.  This is `structureSheafRing`, spelled through the reducible
-abbreviation `CategoryTheory.Sheaf.toRingCat` so that its underlying presheaf of rings is
-syntactically `𝒪_X ⋙ forget₂ CommRingCat RingCat`. -/
+/-- The structure sheaf of a ringed space, read as a sheaf of (not necessarily commutative) rings.
+-/
 abbrev structureRingSheaf (X : RingedSpace.{u, u}) :
     Sheaf (Opens.grothendieckTopology X.carrier) RingCat.{u} :=
   toRingCat (Opens.grothendieckTopology X.carrier) X.sheaf
@@ -225,8 +85,7 @@ noncomputable abbrev pushforwardFunctor :
 noncomputable abbrev pullbackAdjunction : pullbackFunctor f ⊣ pushforwardFunctor f :=
   modulePullbackPushforwardAdjunction f
 
-/-- The pullback functor is additive, `modulePullback_additive` at the `structureRingSheaf`
-spelling, where instance search does not find it. -/
+/-- The pullback of sheaves of modules is additive. -/
 noncomputable instance pullbackFunctor_additive : (pullbackFunctor f).Additive :=
   modulePullback_additive f
 
@@ -253,8 +112,7 @@ lemma pullbackUnit_smul (A : SheafOfModules.{u} (structureRingSheaf Y))
     (U : (Opens Y.carrier)ᵒᵖ) (r : (structureRingSheaf Y).obj.obj U) (x : A.val.obj U) :
     pullbackUnit f A U (r • x) = sharp f U r • pullbackUnit f A U x := by
   change (((pullbackAdjunction f).unit.app A).val.app U) (r • x) = _
-  rw [map_smul]
-  rfl
+  exact (map_smul ..)
 
 /-- The pullback-unit map commutes with restriction of sections. -/
 lemma pullbackUnit_restrict (A : SheafOfModules.{u} (structureRingSheaf Y))
@@ -269,7 +127,7 @@ lemma pullbackUnit_naturality {A A' : SheafOfModules.{u} (structureRingSheaf Y)}
     (U : (Opens Y.carrier)ᵒᵖ) (x : A.val.obj U) :
     Hom.app ((pullbackFunctor f).map φ).val ((opensMap f).op.obj U) (pullbackUnit f A U x) =
       pullbackUnit f A' U (Hom.app φ.val U x) :=
-  (hom_congr_apply' (congrArg (fun h ↦ SheafOfModules.Hom.val h)
+  (hom_congr_apply (congrArg (fun h ↦ SheafOfModules.Hom.val h)
     ((pullbackAdjunction f).unit.naturality φ)) U x).symm
 
 /-- The adjoint transpose of a morphism out of a pullback, read on sections: it is the original
@@ -279,14 +137,12 @@ lemma homEquiv_val_app (M : SheafOfModules.{u} (structureRingSheaf Y))
     (g : (pullbackFunctor f).obj M ⟶ N) (U : (Opens Y.carrier)ᵒᵖ) (z : M.val.obj U) :
     Hom.app ((pullbackAdjunction f).homEquiv M N g).val U z =
       Hom.app g.val ((opensMap f).op.obj U) (pullbackUnit f M U z) := by
-  rw [Adjunction.homEquiv_unit]
   rfl
 
 variable (A B : SheafOfModules.{u} (structureRingSheaf Y))
 
-/-- The value on a pair of local sections of the bilinear map defining the comparison
-morphism: the image of the tensor of the two pullback-unit images under the unit exhibiting
-the tensor product on `X` as a sheafification. -/
+/-- The tensor product of the images of two sections in the pullbacks, as a section of `f^*A ⊗
+f^*B`. -/
 noncomputable def comparisonApp (U : (Opens Y.carrier)ᵒᵖ) (x : A.val.obj U) (y : B.val.obj U) :
     ((Functor.uncurry.obj
       (DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(X).presheaf, (X).IsSheaf⟩)).obj
@@ -383,9 +239,8 @@ lemma comparisonBilinear_tmul (U : (Opens Y.carrier)ᵒᵖ) (x : A.val.obj U) (y
     Hom.app (comparisonBilinear f A B) U (x ⊗ₜ y) = comparisonApp f A B U x y :=
   tensorMk_tmul _ _ _ _ _ _ _ _ _
 
-/-- The adjoint transpose `A ⊗ B ⟶ f_*(f^*A ⊗ f^*B)` of the comparison morphism: the descent
-of the bilinear map `(x, y) ↦ η x ⊗ η y` along the unit exhibiting `A ⊗ B` as the
-sheafification of the objectwise tensor product. -/
+/-- The morphism `A ⊗ B ⟶ f_*(f^*A ⊗ f^*B)` that sends `x ⊗ y` to the tensor product of the images
+of `x` and `y`. -/
 noncomputable def comparisonTranspose :
     (Functor.uncurry.obj
       (DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(Y).presheaf, (Y).IsSheaf⟩)).obj
@@ -411,8 +266,8 @@ lemma comparisonTranspose_unit_tmul (U : (Opens Y.carrier)ᵒᵖ) (x : A.val.obj
         (tensorObj A.val B.val) _).apply_symm_apply (comparisonBilinear f A B)))
     U (x ⊗ₜ y)).trans (comparisonBilinear_tmul f A B U x y)
 
-/-- Two morphisms out of a tensor product of sheaves of modules are equal as soon as they agree
-on the sheafification-unit images of pure tensors of sections. -/
+/-- Two morphisms out of a tensor product of sheaves of modules are equal if they agree on the
+images of `x ⊗ y` for all sections. -/
 private lemma tensorSheaf_hom_ext {Z : RingedSpace.{u, u}}
     {A' B' N : SheafOfModules.{u} (structureRingSheaf Z)}
     {φ ψ : (Functor.uncurry.obj
@@ -433,8 +288,7 @@ private lemma tensorSheaf_hom_ext {Z : RingedSpace.{u, u}}
       ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction Z.sheaf).homEquiv_unit _ _ _).symm)
   exact tensorObj_hom_ext h
 
-/-- **The canonical comparison morphism of Stacks 01CD**,
-`f^*(A ⊗_{𝒪_Y} B) ⟶ f^*A ⊗_{𝒪_X} f^*B`: the adjoint transpose of `comparisonTranspose`. -/
+/-- The canonical morphism `f^*(A ⊗ B) ⟶ f^*A ⊗ f^*B`. -/
 noncomputable def comparison :
     (pullbackFunctor f).obj ((Functor.uncurry.obj
       (DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(Y).presheaf, (Y).IsSheaf⟩)).obj
@@ -457,12 +311,8 @@ lemma homEquiv_comparison :
         (comparison f A B) = comparisonTranspose f A B :=
   Equiv.apply_symm_apply _ _
 
-/-- The comparison morphism, computed through the adjunction on the sheafification-unit image
-of a pure tensor: it carries it to the image, under the corresponding unit on `X`, of the
-tensor of the two pullback-unit images.  This is the canonicality clause of Stacks 01CD; the
-tag for it sits on the restatement for the hypothesis-free isomorphism,
-`DCAG.RingedSpace.comparisonBifunctorIso_hom_homEquiv_unit_tmul`, whose proof is this
-lemma. -/
+/-- The canonical morphism sends the image of `x ⊗ y` to the tensor product of the images of `x` and
+`y`. -/
 lemma comparison_homEquiv_unit_tmul (U : (Opens Y.carrier)ᵒᵖ) (x : A.val.obj U)
     (y : B.val.obj U) :
     Hom.app ((pullbackAdjunction f).homEquiv ((Functor.uncurry.obj
@@ -529,11 +379,11 @@ lemma tensorSheaf_map_unit_tmul {A₁ A₂ B₁ B₂ : SheafOfModules.{u} (struc
         (PresheafOfModules.tensorObj (O := Z.sheaf.obj) A₂.val
           B₂.val)) U (Hom.app u.val U x ⊗ₜ Hom.app v.val U y) := by
   have mapEquality := DCAG.SheafOfModules.Tensor.sheafTensor_uncurry_map Z.sheaf u v
-  have evaluatedEquality := hom_congr_apply'
+  have evaluatedEquality := hom_congr_apply
     (congrArg (fun morphism => SheafOfModules.Hom.val morphism) mapEquality) U
     (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction Z.sheaf).unit.app
         (PresheafOfModules.tensorObj (O := Z.sheaf.obj) A₁.val B₁.val)) U (x ⊗ₜ y))
-  refine evaluatedEquality.trans ((hom_congr_apply'
+  refine evaluatedEquality.trans ((hom_congr_apply
     ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction Z.sheaf).unit_naturality
       (tensorHom (O := Z.sheaf.obj) u.val v.val)) U (x ⊗ₜ y)).trans ?_)
   exact congrArg (fun t ↦ Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction
@@ -546,7 +396,7 @@ section
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- The adjoint transpose of the comparison morphism is natural in both module arguments. -/
+/-- The morphism `comparisonTranspose` is natural in both modules. -/
 lemma comparisonTranspose_naturality
     {A₁ A₂ B₁ B₂ : SheafOfModules.{u} (structureRingSheaf Y)} (u : A₁ ⟶ A₂) (v : B₁ ⟶ B₂) :
     (Functor.uncurry.obj
@@ -584,8 +434,7 @@ lemma comparisonTranspose_naturality
       tensorSheaf_map_unit_tmul, pullbackUnit_naturality, pullbackUnit_naturality]
   exact key x y
 
-/-- **Stacks 01CD**, functoriality: the comparison morphism as a morphism of bifunctors, so
-that naturality in both module arguments is part of the datum. -/
+/-- The canonical morphism `f^*(A ⊗ B) ⟶ f^*A ⊗ f^*B` as a morphism of functors of `A` and `B`. -/
 noncomputable def comparisonNatTrans :
     Functor.uncurry.obj
       (DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
@@ -627,10 +476,8 @@ section Consequences
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- **Stacks 01CD** reduces exactly to invertibility of the components of the comparison: as
-soon as every component is an isomorphism, the comparison is an isomorphism of bifunctors, and
-by `comparison_unique` it is the only candidate.  The instance argument is supplied by
-`DCAG.RingedSpace.comparisonNatTrans_app_isIso`. -/
+/-- The isomorphism of functors `f^*(A ⊗ B) ≅ f^*A ⊗ f^*B`, if the canonical morphisms are
+isomorphisms. -/
 noncomputable def comparisonIso
     [∀ P : SheafOfModules.{u} (structureRingSheaf Y) ×
         SheafOfModules.{u} (structureRingSheaf Y), IsIso ((comparisonNatTrans f).app P)] :

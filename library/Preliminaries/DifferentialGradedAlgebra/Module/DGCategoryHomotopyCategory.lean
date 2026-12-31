@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/DGCategoryHomotopyCategory.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,39 +11,17 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.HomotopyCategory
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The homotopy category of the differential graded category of differential graded modules
+# The homotopy category of the differential graded category of modules
 
-The homotopy category of a differential graded category has the same objects and, as morphisms,
-the degree-zero cohomology classes of its Hom complexes: closed degree-zero morphisms modulo
-boundaries. For the differential graded category of right differential graded `A`-modules a
-closed degree-zero homogeneous map is a homomorphism of differential graded modules and a
-boundary is a null-homotopic one, so those cohomology classes are the homotopy classes of
-homomorphisms. Hence the homotopy category of differential graded modules is the homotopy
-category of their differential graded category.
+In the differential graded category of right differential graded `A`-modules a closed morphism of
+degree zero is a homomorphism, and a boundary is a homomorphism homotopic to zero. So its homotopy
+category is the homotopy category of differential graded modules.
 
 ## Main definitions
 
-* `DifferentialGradedModule.homotopyCategoryHomEquiv`: the bijection between homotopy classes of
-  homomorphisms and degree-zero cohomology classes of the differential graded Hom module.
-* `DifferentialGradedModule.homotopyCategoryEquivalence`: the resulting equivalence of the two
-  homotopy categories.
-
-## Main results
-
-* `DifferentialGradedModule.homotopyCategoryHomEquiv_map`: the bijection sends a homomorphism to
-  the class of the closed homogeneous map with the same underlying linear map.
-* `DifferentialGradedModule.homotopyCategoryEquivalence_obj` and
-  `DifferentialGradedModule.homotopyCategoryEquivalence_map`: the equivalence is the identity on
-  objects and induces the above bijection on morphisms.
-
-## Implementation notes
-
-The degree-zero cohomology is `DGCategory.HomotopyClass`, the quotient of closed degree-zero
-morphisms by the homotopy relation, and the usual homotopy category is the quotient of the
-category of differential graded modules by homotopy. The two formulas fixing the action of the
-equivalence are part of the statement, so it is a specific equivalence rather than an arbitrary
-one; the morphism formula has to be stated as a heterogeneous equality because the two morphism
-types are different types.
+* `DifferentialGradedModule.homotopyCategoryHomEquiv`: the bijection between homotopy classes and
+  cohomology classes of degree zero
+* `DifferentialGradedModule.homotopyCategoryEquivalence`: the equivalence of the homotopy categories
 
 ## References
 
@@ -86,7 +64,7 @@ theorem cocycleOfHom_homotopic {L M : DifferentialGradedModule A} {f g : Hom L M
 /-- Homotopic cocycles of the differential graded category have homotopic associated
 homomorphisms. -/
 theorem homOfCocycle_homotopic {L M : DifferentialGradedModule A}
-    {c d : (dgCategoryData A).category.Cocycle L M}
+    {c d : (dgCategory A).Cocycle L M}
     (h : (dgCategory A).Homotopic c d) :
     Homotopic (homOfCocycle A c) (homOfCocycle A d) := by
   rcases h with ⟨k, hk⟩
@@ -104,7 +82,7 @@ theorem homOfCocycle_homotopic {L M : DifferentialGradedModule A}
   · intro x
     have heq := LinearMap.congr_fun (congrArg Subtype.val hk) x
     change c.1.1 x - d.1.1 x =
-      ((dgCategory A).d' (show (-1 : ℤ) + 1 = 0 by omega) k).1 x at heq
+      ((dgCategory A).d' (show (-1 : ℤ) + 1 = 0 by lia) k).1 x at heq
     simp only [DGCategory.d', dgCategory_d_val, DifferentialGraded.gradedSign,
       LinearMap.sub_apply, LinearMap.comp_apply] at heq
     simpa [homOfCocycle, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using heq
@@ -115,15 +93,15 @@ degree-zero cohomology classes of their differential graded Hom module. -/
 noncomputable def homotopyCategoryHomEquiv (L M : DifferentialGradedModule A) :
     ((((toHomotopyCategory A).obj L) ⟶ ((toHomotopyCategory A).obj M)) ≃
       (dgCategory A).HomotopyClass L M) where
-  toFun := Quot.lift (fun f : L ⟶ M => Quotient.mk _ (cocycleOfHom A f)) fun f g h =>
+  toFun := Quot.lift (fun f : L ⟶ M ↦ Quotient.mk _ (cocycleOfHom A f)) fun f g h ↦
     Quotient.sound <| cocycleOfHom_homotopic A <|
       (HomRel.compClosure_iff_self (homotopyRel A) f g).mp h
   invFun := Quotient.lift
-    (fun c : (dgCategoryData A).category.Cocycle L M =>
+    (fun c : (dgCategory A).Cocycle L M ↦
       (toHomotopyCategory A).map (homOfCocycle A c))
-    fun _ _ h => CategoryTheory.Quotient.sound _ (homOfCocycle_homotopic A h)
-  left_inv f := Quot.inductionOn f fun _ => congrArg (Quot.mk _) (Hom.ext rfl)
-  right_inv c := Quotient.inductionOn c fun _ =>
+    fun _ _ h ↦ CategoryTheory.Quotient.sound _ (homOfCocycle_homotopic A h)
+  left_inv f := Quot.inductionOn f fun _ ↦ congrArg (Quot.mk _) (Hom.ext rfl)
+  right_inv c := Quotient.inductionOn c fun _ ↦
     congrArg (Quotient.mk _) (Subtype.ext (Subtype.ext rfl))
 
 /-- The canonical bijection sends a homomorphism to the cohomology class of the closed
@@ -141,21 +119,21 @@ noncomputable def homotopyCategoryEquivalence :
     HomotopyCategory A ≌ (dgCategory A).K :=
   let G : DifferentialGradedModule A ⥤ (dgCategory A).K :=
     { obj := id
-      map := fun f => Quotient.mk _ (cocycleOfHom A f)
+      map := fun f ↦ Quotient.mk _ (cocycleOfHom A f)
       map_id _ := congrArg (Quotient.mk _) (Subtype.ext (Subtype.ext rfl))
       map_comp _ _ :=
-        congrArg (Quotient.mk _) (Subtype.ext (Subtype.ext (LinearMap.ext fun _ => rfl))) }
+        congrArg (Quotient.mk _) (Subtype.ext (Subtype.ext (LinearMap.ext fun _ ↦ rfl))) }
   let F : HomotopyCategory A ⥤ (dgCategory A).K :=
-    CategoryTheory.Quotient.lift (homotopyRel A) G fun _ _ _ _ h =>
+    CategoryTheory.Quotient.lift (homotopyRel A) G fun _ _ _ _ h ↦
       Quotient.sound (cocycleOfHom_homotopic A h)
   have hMap : ∀ {X Y : HomotopyCategory A} (f : X ⟶ Y),
       F.map f = homotopyCategoryHomEquiv A X.as Y.as f := by
     intro X Y f; induction f using Quot.inductionOn; rfl
-  let _ : F.Full := ⟨fun {X Y} f =>
+  let _ : F.Full := ⟨fun {X Y} f ↦
     ⟨(homotopyCategoryHomEquiv A X.as Y.as).symm f, by rw [hMap, Equiv.apply_symm_apply]⟩⟩
-  let _ : F.Faithful := ⟨fun {X Y} _ _ h =>
+  let _ : F.Faithful := ⟨fun {X Y} _ _ h ↦
     (homotopyCategoryHomEquiv A X.as Y.as).injective (by rwa [← hMap, ← hMap])⟩
-  let _ : F.EssSurj := ⟨fun X => ⟨(toHomotopyCategory A).obj X, ⟨Iso.refl X⟩⟩⟩
+  let _ : F.EssSurj := ⟨fun X ↦ ⟨(toHomotopyCategory A).obj X, ⟨Iso.refl X⟩⟩⟩
   let _ : F.IsEquivalence := ⟨inferInstance, inferInstance, inferInstance⟩
   F.asEquivalence
 
@@ -173,6 +151,6 @@ theorem homotopyCategoryEquivalence_map (L M : DifferentialGradedModule A)
     (f : ((toHomotopyCategory A).obj L) ⟶ ((toHomotopyCategory A).obj M)) :
     HEq ((homotopyCategoryEquivalence A).functor.map f) (homotopyCategoryHomEquiv A L M f) := by
   dsimp [homotopyCategoryEquivalence, CategoryTheory.Functor.asEquivalence]
-  exact Quot.inductionOn f fun _ => HEq.rfl
+  exact Quot.inductionOn f fun _ ↦ HEq.rfl
 
 end DifferentialGradedModule

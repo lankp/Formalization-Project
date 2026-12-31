@@ -148,12 +148,12 @@ theorem isIso_pull_upperTimesBaseChange_app_of_isZero (sq : IsPullback u f g v)
     (openAdj u hu huqc).isTriangulated_leftAdjoint
   have : (quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) k).IsTriangulated :=
     (openAdj k hk hkqc).isTriangulated_leftAdjoint
-  have : (quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs
+  have : (quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs
     hg.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction B.contains_terminal g hg.srcQc hg.srcQs
+    (quasicoherentDualityAdjunction g hg.srcQc hg.srcQs
       hg.tgtQs).isTriangulated_rightAdjoint
   obtain ⟨C, a, b, hT, hCv, hCb⟩ := exists_distinguished_unit hv hvqc hg.tgtQs hYqc hYqs E
-  have hT1 := (quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs
+  have hT1 := (quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs
     hg.tgtQs).map_distinguished
     _ hT
   have hT2 := (quasicoherentDerivedModulePullback u).map_distinguished _ hT1
@@ -165,8 +165,8 @@ end Reduction
 section Rho
 
 variable {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : RhoData f g)
-  (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hYN :
-    IsNoetherian B S hS B.contains_terminal Y.1)
+  (hXN : IsNoetherian B S hS X.1) (hYN :
+    IsNoetherian B S hS Y.1)
 
 /-- For `g ∘ f` proper, the open immersion `m = j₃ ∘ j₁ : Z ⟶ X₃` and its composition with
 `p₃ : X₃ ⟶ X₂` are proper: both are followed by a separated morphism to `X` with composition `g ∘ f`
@@ -230,7 +230,7 @@ theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
   have hj₂f : IsFlat B S hS D.c₂.j.hom :=
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS D.c₂.isOpenImmersion_j)
   have hj₂qc : IsQuasiCompact B S hS D.c₂.j.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal D.c₂.space.2 hF.2.1.2.1 hYN.1
+    isQuasiCompact_of_isQuasiCompactSpace B S hS D.c₂.space.2 hF.2.1.2.1 hYN.1
       D.c₂.j.hom
   have hZN := BaseChange.isNoetherianSpace_of_isProperHom (f ≫ g) hXN hgf
   have hsq := IsPullback.of_hasPullback D.c₃.p D.c₂.j
@@ -238,7 +238,7 @@ theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
   have hk : IsOpenImmersion B S hS (D.c₁.j ≫ D.i).hom :=
     isOpenImmersion_comp B S hS _ _ D.c₁.isOpenImmersion_j hF.2.2.2.2.2.2.1
   have hkqc : IsQuasiCompact B S hS (D.c₁.j ≫ D.i).hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal D.U'.2 hF.2.2.2.1.2.1 hZN.1 _
+    isQuasiCompact_of_isQuasiCompactSpace B S hS D.U'.2 hF.2.2.2.1.2.1 hZN.1 _
   have hγ : IsIso ((pullQc (D.c₁.j ≫ D.i)).map
       ((upperTimesBaseChange hsq hp₃ hYN.1 hYN.2.1 hj₂f).app ((upperTimes D.c₂.p hp₂).obj E))) :=
     isIso_pull_upperTimesBaseChange_app_of_isZero hsq hp₃ D.c₂.isOpenImmersion_j hj₂qc

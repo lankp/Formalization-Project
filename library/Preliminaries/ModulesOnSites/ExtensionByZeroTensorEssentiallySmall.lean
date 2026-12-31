@@ -2,82 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/ExtensionByZeroTensorEssentiallySmall.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
+public import Preliminaries.CohomologyOnSites.Localization.RestrictionPreservesInjectivesEssentiallySmall
 public import Preliminaries.ModulesOnSites.Presheaf.SliceExtensionTensor
-public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
 public import Preliminaries.ModulesOnSites.RingedSite
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
 
 /-!
-# Extension by zero and the tensor product over a site with large objects
+# Extension by zero and the tensor product, for an essentially small site
 
-Let `(C, O)` be a ringed site whose objects form a type in an arbitrary universe `c` while its
-morphisms, the sections of `O` and the sections of its modules all lie in one universe `u`, let
-`C` be essentially `u`-small, and let `U` be an object of `C`. This file carries Stacks 0E8I to
-that configuration: extension by zero `j_{U!}` from the localized site `C/U` commutes with
-tensoring by a sheaf of `O`-modules `F`,
+Let `(C, O)` be a ringed site whose category is essentially small and `U` an object. Then `j_{U!}(G
+⊗ F|_U) ≅ j_{U!}(G) ⊗ F` for a sheaf of modules `G` on the slice over `U` and a sheaf of modules
+`F`.
 
-`j_{U!}G ⊗_O F ≅ j_{U!}(G ⊗_{O|_U} F|_U)`,
+## Main definitions
 
-naturally in the sheaf of `O|_U`-modules `G`.
-
-## Main results
-
-* `DCAG.Sites.ExtensionByZero.OfEssentiallySmall.restrictionTensorIso`: **Stacks 0E8I** at
-  this universe shape, as an isomorphism of functors in the module on the slice site.
-
-Alongside it the file states, at independent universes for the site, the three steps the
-comparison is assembled from, which
-`library/Preliminaries/ModulesOnSites/Localization/FlatRestriction.lean` carried as private
-declarations pinned to one universe:
-
-* `DCAG.Sites.ExtensionByZero.OfEssentiallySmall.sheafifyModules`,
-* `DCAG.Sites.ExtensionByZero.OfEssentiallySmall.tensorLeftIsoSheafTensorRight`,
-* `DCAG.Sites.ExtensionByZero.OfEssentiallySmall.tensorSheafificationIso`.
-
-## Implementation notes
-
-The proof is the presheaf-level one: the comparison is assembled from three isomorphisms, in
-each of which the identification is made once, at the place where the object is named, rather
-than rewritten through at every use.
-
-* On presheaves of modules, extension from `C/U` commutes with the objectwise tensor product,
-  because the sections of an extension over `V` are the direct sum over the arrows `V ⟶ U` of
-  the extension formula of Stacks 03EJ and tensoring distributes over a direct sum. This is
-  `DCAG.Sites.OverModules.FormulaExtension.extensionTensorIso`, built on the concrete
-  direct-sum model `FormulaExtension.extensionFunctor` of extension; both are stated at
-  independent universes, which is what lets them be used here.
-* Tensoring commutes with sheafification, which is
-  `DCAG.SheafOfModules.TensorColimits.tensorSheafificationIsoGeneral` of Stacks 05NB,
-  transported from tensoring on the left to tensoring on the right by `tensorCommIso`. That
-  statement is already universe-independent.
-* Sheafification commutes with the sheaf-level extension by zero, which is Mathlib's
-  `SheafOfModules.sheafificationCompPullback`, also universe-independent.
-* `sheafTensor` ends with the sealed `DCAG.SheafOfModules.Tensor.sheafification`, not with
-  Mathlib's sheafification `sheafifyModules` in which the steps above are stated; the passage
-  between the two, on the slice site, is
-  `DCAG.Sites.ExtensionByZero.OfEssentiallySmall.sheafifyTensorRightIsoSheafTensorRight`,
-  built from `DCAG.SheafOfModules.Tensor.sheafificationIso`.
-
-Extension from `C/U` appears in two models: Mathlib's `PresheafOfModules.pullback`, which is
-where the adjunction and the sheaf-level comparison live, and the concrete direct sum of the
-extension formula, which is where the tensor comparison can be computed. They are identified by
-the uniqueness of left adjoints, in `presheafExtendByZeroIsoExtension`; the left adjoint of
-restriction exists here because `Over U` is essentially `u`-small, which is
-`DCAG.Sites.ExtensionByZero.OfEssentiallySmall.presheafRestrictionSheafIsRightAdjoint`.
-
-The configuration is the one of the small étale ringed site of an algebraic space, an
-`AlgebraicGeometry.RingedSite.{u + 1, u, u}`, whose objects sit one universe above its
-morphisms; the single-universe statement
-`DCAG.SheafOfModules.ExtensionByZero.extensionByZeroTensorIso` cannot be instantiated at it.
-That statement is proved by uniqueness of left adjoints out of Stacks 0E8H, and that route is
-*not* available here: the internal Hom of two sheaves of modules has its sections over `V`
-given by the morphisms of modules on the slice over `V`, so it exists only at a module universe
-containing the universe of the objects of the site.
+* `DCAG.Sites.ExtensionByZero.OfEssentiallySmall.restrictionTensorIso`: this isomorphism.
 
 ## References
 
@@ -113,17 +56,14 @@ variable {C : Type c} [Category.{u} C] (J : GrothendieckTopology C)
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasWeakSheafify J AddCommGrpCat.{u}]
 
-/-- Sheafification of presheaves of modules over the ring presheaf underlying `O`.  Naming it
-pins the source presheaf of rings to the spelling `(ringSheaf O).obj`, which is
-what lets the two sides of `tensorSheafificationIso` elaborate. -/
+/-- The sheafification of presheaves of modules over the presheaf of rings of `O`. -/
 noncomputable abbrev sheafifyModules (O : Sheaf J CommRingCat.{u}) :
     PresheafOfModules.{u} (ringSheaf O).obj ⥤
       SheafOfModules.{u} (ringSheaf O) :=
   PresheafOfModules.sheafification.{u} (R := ringSheaf O)
     (𝟙 (ringSheaf O).obj)
 
-/-- Tensoring on the left by `F` and tensoring on the right by `F` agree, as endofunctors of
-sheaves of modules. -/
+/-- The functors `F ⊗ -` and `- ⊗ F` are isomorphic. -/
 noncomputable def tensorLeftIsoSheafTensorRight (O : Sheaf J CommRingCat.{u})
     (F : SheafOfModules.{u} (ringSheaf O)) :
     (DCAG.SheafOfModules.Tensor.sheafTensor.{c, u, u, u, u} O).obj F ≅
@@ -134,9 +74,7 @@ noncomputable def tensorLeftIsoSheafTensorRight (O : Sheaf J CommRingCat.{u})
     fun f => ((Functor.isoWhiskerRight (tensorCommIso J O F.val)
       (DCAG.SheafOfModules.Tensor.sheafification O)).hom.naturality f.val)
 
-/-- Tensoring on the right by `F` is the objectwise tensor product followed by
-`sheafifyModules`; the comparison is `DCAG.SheafOfModules.Tensor.sheafificationIso`, from
-Mathlib's sheafification to the sealed one that `sheafTensor` ends with. -/
+/-- The functor `- ⊗ F` is the objectwise tensor product with `F`, followed by sheafification. -/
 noncomputable def sheafifyTensorRightIsoSheafTensorRight (O : Sheaf J CommRingCat.{u})
     (F : SheafOfModules.{u} (ringSheaf O)) :
     SheafOfModules.forget _ ⋙ presheafTensorRight (O := O.obj) F.val ⋙ sheafifyModules J O ≅
@@ -145,7 +83,7 @@ noncomputable def sheafifyTensorRightIsoSheafTensorRight (O : Sheaf J CommRingCa
     fun f => (DCAG.SheafOfModules.Tensor.sheafificationIso O).hom.naturality
       ((presheafTensorRight (O := O.obj) F.val).map f.val)
 
-/-- Tensoring on the right with `F` commutes with sheafification. -/
+/-- The functor `- ⊗ F` commutes with sheafification. -/
 noncomputable def tensorSheafificationIso (O : Sheaf J CommRingCat.{u})
     (F : SheafOfModules.{u} (ringSheaf O)) :
     sheafifyModules J O ⋙ (DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj F ≅
@@ -162,9 +100,8 @@ section Tensor
 
 variable {C : Type c} [Category.{u} C] [EssentiallySmall.{u} C]
 
-/-- Mathlib's presheaf-level extension by zero, the left adjoint of restriction to the slice
-over `U`, written with the morphism of presheaves of rings spelled as the identity of
-`R.over U`. -/
+/-- Extension by zero of presheaves of modules from the slice over `U`, the left adjoint of
+restriction. -/
 noncomputable abbrev presheafExtendByZero (J : GrothendieckTopology C) (R : Sheaf J RingCat.{u})
     (U : C) :
     PresheafOfModules.{u} (R.over U).obj ⥤ PresheafOfModules.{u} R.obj :=
@@ -172,8 +109,7 @@ noncomputable abbrev presheafExtendByZero (J : GrothendieckTopology C) (R : Shea
   PresheafOfModules.pullback.{u} (F := Over.forget U)
     (𝟙 (R.over U) : R.over U ⟶ R.over U).hom
 
-/-- The presheaf-level extension by zero agrees with the direct-sum extension of the extension
-formula: both are left adjoint to restriction. -/
+/-- Extension by zero of presheaves of modules is given by direct sums over the morphisms to `U`. -/
 noncomputable def presheafExtendByZeroIsoExtension (J : GrothendieckTopology C)
     (R : Sheaf J RingCat.{u}) (U : C) :
     presheafExtendByZero J R U ≅ FormulaExtension.extensionFunctor R.obj U :=
@@ -193,21 +129,14 @@ variable (X : RingedSite.{c, u, u}) [EssentiallySmall.{u} X.C] (U : X.C)
   [(X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasWeakSheafify (X.J.over U) AddCommGrpCat.{u}]
 
-/-- Tensoring on the right with a sheaf of modules on the localized site, with its source and
-target spelled at the ring sheaf `(ringSheaf X.O).over U` and at the module
-universe `u`.  Both are needed in the result type: the slice site has its objects in
-`max c u`, so left to itself unification solves the two module universes of
-`DCAG.SheafOfModules.Tensor.sheafTensor` — which are free and independent — as `max c u`
-rather than as `u`, and the comparison below is then not type-correct. -/
+/-- The functor `- ⊗ G` on sheaves of modules on the slice site over `U`. -/
 noncomputable abbrev sliceSheafTensorRight
     (G : SheafOfModules.{u} ((ringSheaf X.O).over U)) :
     SheafOfModules.{u} ((ringSheaf X.O).over U) ⥤
       SheafOfModules.{u} ((ringSheaf X.O).over U) :=
   (DCAG.SheafOfModules.Tensor.sheafTensor (X.O.over U)).flip.obj G
 
-/-- Extension by zero of sheaves of modules from the site localized at `U`.  Naming it pins the
-ring sheaf to the spelling `(ringSheaf X.O).over U`, so that the two sides of
-`restrictionTensorIso` elaborate. -/
+/-- Extension by zero of sheaves of modules from the slice site over `U`. -/
 @[sga "4 XVII 5.1.1" "partial"]
 noncomputable abbrev extendByZero :
     SheafOfModules.{u} ((ringSheaf X.O).over U) ⥤
@@ -216,18 +145,8 @@ noncomputable abbrev extendByZero :
   SheafOfModules.pullback.{u} (F := Over.forget U)
     (𝟙 ((ringSheaf X.O).over U))
 
-/-- **Stacks 0E8I over a site with large objects.** For a sheaf of modules `F` on `X`, the
-extension by zero of `G ⊗ F|_U` is the extension by zero of `G`, tensored with `F`, naturally
-in `G`.
-
-The attribute records the shape at which this holds: the objects of `C` form a type in an
-arbitrary universe `c`, but the morphisms, the structure sheaf and the modules all lie in one
-universe `u`, and `C` is required to be essentially `u`-small. The tag is carried in full by
-`DCAG.SheafOfModules.ExtensionByZero.extensionByZeroTensorIso`, where objects, morphisms,
-ring and modules lie in a single universe — the faithful reading of the tag's ringed site, which
-this statement specializes to at `c := u`; that registration stands and this one does not
-replace it. -/
-@[stacks 0E8I "for a site essentially u-small, objects in Type c, morphisms and modules in u"]
+/-- The isomorphism `j_{U!}(G) ⊗ F ≅ j_{U!}(G ⊗ F|_U)`, natural in `G`. -/
+@[stacks 0E8I "for an essentially small site"]
 noncomputable def restrictionTensorIso
     (F : SheafOfModules.{u} (ringSheaf X.O)) :
     extendByZero X U ⋙ (DCAG.SheafOfModules.Tensor.sheafTensor X.O).flip.obj F ≅

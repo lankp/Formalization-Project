@@ -2,69 +2,72 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Perfect/FibreCriterion/FibreCohomologyVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Homology.ConcreteCategory
-public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
-public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
 public import Mathlib.RingTheory.LocalRing.Module
 public import Mathlib.RingTheory.Localization.AtPrime.Basic
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.Smooth.Local
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+public import Preliminaries.DerivedCategories.DerivedCategory.TruncationLevelHomology
+public import Preliminaries.MoreOnAlgebra.Homology.ProjectiveDimension.Criteria
 public import Preliminaries.MoreOnAlgebra.Perfect.Basic
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
-import Mathlib
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
 
 /-!
-# Splitting from vanishing of a fibre cohomology module
+# Splitting where a cohomology module of the derived fibre vanishes
 
-The derived fibre `K ⊗_R^L κ(p)` of a pseudo-coherent object `K` of `D(R)` at a prime `p`, the
-fibrewise conditions `FibreCohomologyVanishes` and `CohomologyBaseChangeSurjective`, projective
-amplitude and the splitting lemma for distinguished triangles, derived localization of
-cohomology, spreading out from the fibre, bounded finite projective representatives of the upper
-truncation, and the splitting criterion [stacks 068U]
-(`DCAG.Perfect.exists_localization_iso_biprod_truncGE_truncLE`).
+Let `K` be a pseudo-coherent object of `D(R)` and `p` a prime such that the derived fibre of `K` at
+`p` has no cohomology in degree `i`. Then there is `f ∉ p` such that the localization of `K` at `f`
+is the direct sum of its truncations `τ_{≥ i+1}` and `τ_{≤ i-1}`, and the first one is perfect.
 
-Part of `StacksFrontier.Homology.Perfect.FibreCriterion`; see that module for the overview.
+## Main definitions
+
+* `DCAG.Perfect.FibreCohomologyVanishes`: the derived fibre has no cohomology in degree `i`.
+
+## Main results
+
+* `DCAG.Perfect.hom_eq_zero_and_existsUnique_iso_biprod`: splitting of a distinguished triangle
+  whose third object has bounded projective amplitude.
+* `DCAG.Perfect.exists_localization_iso_biprod_truncGE_truncLE`: the splitting near `p`.
+
+## References
+
+* [Stacks Project, Tag 068U](https://stacks.math.columbia.edu/tag/068U)
+* [Stacks Project, Tag 0BCG](https://stacks.math.columbia.edu/tag/0BCG)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open scoped TensorProduct
 
 attribute [local instance] HasDerivedCategory.standard
 
--- The truncation and base-change identifications below read instances through iterated
--- `mapHomologicalComplex` and `opcycles` isomorphisms; this needs the pre-4.x defeq transparency.
+-- The comparisons of truncations and base changes below read instances through
+-- `mapHomologicalComplex` and `opcycles`.
 set_option backward.isDefEq.respectTransparency false
 
 namespace DCAG.Perfect
 
 universe u v
 
-/-! ### The derived fibre of a pseudo-coherent complex -/
+/-! ### The derived fibre -/
 
-/-- Termwise extension of scalars of a cochain complex of `R`-modules to the residue field at a
-prime `p`. When the complex is bounded above with finite free terms this computes the derived
-base change `- ⊗_R^L κ(p)`. -/
+/-- The base change of a complex of `R`-modules to the residue field at `p`, term by term. For a
+bounded above complex of finite free modules this computes the derived fibre at `p`. -/
 noncomputable def residueFieldComplex {R : Type u} [CommRing R] (p : Ideal R) [p.IsPrime]
     (P : CochainComplex (ModuleCat.{max u v} R) ℤ) :
     CochainComplex (ModuleCat.{max u v} p.ResidueField) ℤ :=
   ((ModuleCat.extendScalars (algebraMap R p.ResidueField)).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj P
 
-/-- The degree-`i` cohomology of the derived fibre `K ⊗_R^L κ(p)` vanishes.
-
-The derived fibre is computed on a bounded-above finite free representative of `K`, whose
-termwise extension of scalars to `κ(p)` represents `K ⊗_R^L κ(p)`. -/
+/-- The derived fibre of `K` at `p` has no cohomology in degree `i`. The derived fibre is computed
+by a bounded above complex of finite free modules that represents `K`. -/
 def FibreCohomologyVanishes {R : Type u} [CommRing R] (p : Ideal R) [p.IsPrime]
     (K : DerivedCategory (ModuleCat.{max u v} R)) (i : ℤ) : Prop :=
   ∃ P : CochainComplex (ModuleCat.{max u v} R) ℤ,
@@ -72,67 +75,11 @@ def FibreCohomologyVanishes {R : Type u} [CommRing R] (p : Ideal R) [p.IsPrime]
       Nonempty (DerivedCategory.Q.obj P ≅ K) ∧
       IsZero ((residueFieldComplex.{u, v} p P).homology i)
 
-/-! ### Projective amplitude and the splitting lemma -/
+/-! ### Splitting of distinguished triangles -/
 
-/-- An object of `D(R)` has projective amplitude in `[a, b]` when it is represented by a complex
-of projective modules concentrated in degrees `a` through `b` ([stacks 0A5N]). -/
-@[sga "6 I 4.12.1" "special case"]
-def HasProjectiveAmplitude {R : Type u} [Ring R]
-    (K : DerivedCategory (ModuleCat.{max u v} R)) (a b : ℤ) : Prop :=
-  ∃ P : CochainComplex (ModuleCat.{max u v} R) ℤ,
-    Nonempty (DerivedCategory.Q.obj P ≅ K) ∧
-      (∀ i : ℤ, Module.Projective R (P.X i)) ∧ P.IsStrictlyGE a ∧ P.IsStrictlyLE b
-
-/-- An object of projective amplitude in `[a, b]` admits no nonzero morphism to an object
-supported in degrees `≤ a - 1`. -/
-private lemma hom_eq_zero_of_hasProjectiveAmplitude_of_isLE
-    {R : Type u} [Ring R] (K L : DerivedCategory (ModuleCat.{max u v} R)) (a b : ℤ)
-    (hL : HasProjectiveAmplitude.{u, v} L a b) [K.IsLE (a - 1)] :
-    ∀ f : L ⟶ K, f = 0 := by
-  rintro f
-  obtain ⟨P, ⟨eP⟩, hPproj, hPge, hPle⟩ := hL
-  obtain ⟨X, hXle, ⟨eX⟩⟩ := K.exists_iso_Q_obj_of_isLE (a - 1)
-  let (i : ℤ) : Module.Projective R (P.X i) := hPproj i
-  let : P.IsStrictlyGE a := hPge
-  let : P.IsStrictlyLE b := hPle
-  let : X.IsStrictlyLE (a - 1) := hXle
-  let : P.IsKProjective := CochainComplex.isKProjective_of_projective P b
-  let qf := (DerivedCategory.quotientCompQhIso (ModuleCat.{max u v} R)).hom.app P ≫
-    eP.hom ≫ f ≫ eX.hom ≫
-      (DerivedCategory.quotientCompQhIso (ModuleCat.{max u v} R)).inv.app X
-  obtain ⟨q, hq⟩ :=
-    (CochainComplex.IsKProjective.Qh_map_bijective P
-      ((HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).obj X)).surjective qf
-  obtain ⟨φ, rfl⟩ :=
-    (HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).map_surjective q
-  have hφ : φ = 0 := by
-    apply HomologicalComplex.Hom.ext
-    funext i
-    by_cases hi : a ≤ i
-    · apply (X.isZero_of_isStrictlyLE (a - 1) i (by omega)).eq_of_tgt
-    · apply (P.isZero_of_isStrictlyGE a i (by omega)).eq_of_src
-  subst φ
-  dsimp [qf] at hq
-  simp only [Functor.map_zero] at hq
-  have hq' := congrArg (fun z ↦
-    (DerivedCategory.quotientCompQhIso (ModuleCat.{max u v} R)).inv.app P ≫ z ≫
-      (DerivedCategory.quotientCompQhIso (ModuleCat.{max u v} R)).hom.app X) hq
-  have hf' : eP.hom ≫ f ≫ eX.hom = 0 := by simpa using hq'.symm
-  rw [← cancel_epi eP.hom, ← cancel_mono eX.hom]
-  simpa only [Category.assoc, comp_zero, zero_comp] using hf'
-
-/-- Vanishing of cohomology in all degrees `≥ a` places an object in degrees `≤ a - 1`. -/
-private lemma isLE_of_homology_isZero
-    {R : Type u} [Ring R] (K : DerivedCategory (ModuleCat.{max u v} R)) (a : ℤ)
-    (hK : ∀ i : ℤ, a ≤ i →
-      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).obj K)) :
-    K.IsLE (a - 1) := by
-  rw [DerivedCategory.isLE_iff]
-  intro i hi
-  exact hK i (by omega)
-
-/-- Two splittings of the same distinguished triangle compatible with its maps agree. -/
-lemma compatible_iso_unique
+/-- An isomorphism `M ≅ K ⊞ L` compatible with the maps of a distinguished triangle
+`K ⟶ M ⟶ L ⟶ K⟦1⟧` is unique if every morphism `L ⟶ K` is zero. -/
+private lemma compatible_iso_unique
     {C : Type*} [Category C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
     (K M L : C) (f : K ⟶ M) (g : M ⟶ L) (h : L ⟶ K⟦(1 : ℤ)⟧)
@@ -140,25 +87,20 @@ lemma compatible_iso_unique
     (e₁ e₂ : M ≅ K ⊞ L)
     (he₁ : f ≫ e₁.hom = biprod.inl ∧ g = e₁.hom ≫ biprod.snd)
     (he₂ : f ≫ e₂.hom = biprod.inl ∧ g = e₂.hom ≫ biprod.snd) : e₁ = e₂ := by
-  apply Iso.ext
-  apply biprod.hom_ext
-  · have hz : f ≫ (e₁.hom ≫ biprod.fst - e₂.hom ≫ biprod.fst) = 0 := by
-      simp only [Preadditive.comp_sub, ← Category.assoc, he₁.1, he₂.1,
-        biprod.inl_fst, sub_self]
-    obtain ⟨q, hq⟩ := (Triangle.mk f g h).yoneda_exact₂ hT
-      (e₁.hom ≫ biprod.fst - e₂.hom ≫ biprod.fst) hz
-    have hd : e₁.hom ≫ biprod.fst - e₂.hom ≫ biprod.fst = 0 := by
-      rw [hq, hzero q, comp_zero]
-    exact sub_eq_zero.mp hd
-  · exact he₁.2.symm.trans he₂.2
+  ext1
+  refine biprod.hom_ext _ _ (sub_eq_zero.1 ?_) (he₁.2.symm.trans he₂.2)
+  obtain ⟨q, hq⟩ := (Triangle.mk f g h).yoneda_exact₂ hT
+    (e₁.hom ≫ biprod.fst - e₂.hom ≫ biprod.fst)
+    (by simp [← Category.assoc, he₁.1, he₂.1])
+  rw [hq, hzero q, comp_zero]
 
-/-- If `L` has projective amplitude in `[a, b]` then morphisms from `L` into an object with
-vanishing cohomology in degrees `≥ a` are zero, and a distinguished triangle
-`K ⟶ M ⟶ L ⟶ K⟦1⟧` with `H^j(K) = 0` for `j ≥ a + 1` splits, uniquely so when `H^j(K) = 0` for
-`j ≥ a` ([stacks 0BCG]). -/
+/-- Let `L` have projective amplitude in `[a, b]`. Every morphism from `L` to an object `K` without
+cohomology in degrees `≥ a` is zero. A distinguished triangle `K ⟶ M ⟶ L ⟶ K⟦1⟧` splits if `K` has
+no cohomology in degrees `≥ a + 1`, and the splitting is unique if `K` has none in degrees `≥ a`
+([stacks 0BCG]). -/
 theorem hom_eq_zero_and_existsUnique_iso_biprod
     {R : Type u} [Ring R] (K L : DerivedCategory (ModuleCat.{max u v} R)) (a b : ℤ)
-    (hL : HasProjectiveAmplitude.{u, v} L a b) :
+    (hL : ProjectiveDimension.HasProjectiveAmplitude L a b) :
     ((∀ i : ℤ, a ≤ i →
         IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).obj K)) →
         ∀ f : L ⟶ K, f = 0) ∧
@@ -174,52 +116,50 @@ theorem hom_eq_zero_and_existsUnique_iso_biprod
           (h : L ⟶ K⟦(1 : ℤ)⟧),
           Triangle.mk f g h ∈ distTriang _ →
             ∃! e : M ≅ K ⊞ L, f ≫ e.hom = biprod.inl ∧ g = e.hom ≫ biprod.snd) := by
-  have vanish (K' : DerivedCategory (ModuleCat.{max u v} R)) [K'.IsLE (a - 1)] :
-      ∀ q : L ⟶ K', q = 0 :=
-    hom_eq_zero_of_hasProjectiveAmplitude_of_isLE K' L a b hL
-  have hh0 (K' : DerivedCategory (ModuleCat.{max u v} R)) [K'.IsLE a]
-      (h : L ⟶ K'⟦(1 : ℤ)⟧) : h = 0 := by
-    have : (K'⟦(1 : ℤ)⟧).IsLE (a - 1) :=
-      DerivedCategory.TStructure.t.isLE_shift K' a 1 (a - 1) (by omega)
-    exact vanish _ h
-  refine ⟨fun hK ↦ @vanish K (isLE_of_homology_isZero K a hK), ?_, ?_⟩
-  · intro hK M f g h hT
-    have : K.IsLE a := by simpa using isLE_of_homology_isZero K (a + 1) hK
-    exact exists_iso_binaryBiproduct_of_distTriang (Triangle.mk f g h) hT (hh0 K h)
-  · intro hK M f g h hT
-    have : K.IsLE (a - 1) := isLE_of_homology_isZero K a hK
-    have : K.IsLE a := DerivedCategory.TStructure.t.isLE_of_le K (a - 1) a (by omega)
-    obtain ⟨e, he⟩ :=
-      exists_iso_binaryBiproduct_of_distTriang (Triangle.mk f g h) hT (hh0 K h)
-    exact ⟨e, he, fun e' he' ↦ compatible_iso_unique K M L f g h hT (vanish K) e' e he' he⟩
+  have hh (h : L ⟶ K⟦(1 : ℤ)⟧) (hK : K.IsLE a) : h = 0 :=
+    have : (K⟦(1 : ℤ)⟧).IsLE (a - 1) := DerivedCategory.TStructure.t.isLE_shift K a 1 _ (by lia)
+    hL.hom_eq_zero h
+  have hle (hK : ∀ i : ℤ, a ≤ i →
+      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).obj K)) :
+      K.IsLE (a - 1) := (K.isLE_iff _).2 fun i hi ↦ hK i (by lia)
+  refine ⟨fun hK ↦ have := hle hK; hL.hom_eq_zero, fun hK M f g h hT ↦
+    exists_iso_binaryBiproduct_of_distTriang _ hT (hh h ((K.isLE_iff _).2 fun i hi ↦ hK i hi)),
+    fun hK M f g h hT ↦ ?_⟩
+  have := hle hK
+  obtain ⟨e, he⟩ := exists_iso_binaryBiproduct_of_distTriang _ hT
+    (hh h (DerivedCategory.TStructure.t.isLE_of_le K (a - 1) a (by lia)))
+  exact ⟨e, he, fun e' he' ↦ compatible_iso_unique K M L f g h hT hL.hom_eq_zero e' e he' he⟩
 
-/-! ### Derived localization and cohomology -/
+/-! ### Localization and cohomology -/
 
-/-- The canonical natural isomorphism `H^i(K ⊗_R R_f) ≅ H^i(K) ⊗_R R_f`: derived localization is
-exact, so it commutes with the cohomology functors of the derived category. -/
+/-- Extension of scalars to `R_f` is additive and preserves finite limits and colimits. -/
+lemma extendScalars_away_exact {R : Type u} [CommRing R] (f : R) :
+    (ModuleCat.extendScalars.{u, u, max v u} (algebraMap R (Localization.Away f))).Additive ∧
+      PreservesFiniteLimits
+        (ModuleCat.extendScalars.{u, u, max v u} (algebraMap R (Localization.Away f))) ∧
+      PreservesFiniteColimits
+        (ModuleCat.extendScalars.{u, u, max v u} (algebraMap R (Localization.Away f))) :=
+  have : PreservesColimitsOfSize.{0, 0} (ModuleCat.extendScalars.{u, u, max v u}
+      (algebraMap R (Localization.Away f))) := (ModuleCat.extendRestrictScalarsAdj.{v, u, u}
+    (algebraMap R (Localization.Away f))).leftAdjoint_preservesColimits
+  ⟨ModuleCat.additive_extendScalars _, ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, v}
+    _ (RingHom.flat_algebraMap_iff.2 (IsLocalization.flat _ (Submonoid.powers f))),
+    PreservesColimitsOfSize.preservesFiniteColimits _⟩
+
+/-- Localization is exact, so `Hⁱ(K ⊗ R_f) ≅ Hⁱ(K) ⊗ R_f`, naturally in `K`. -/
 noncomputable def localizationAwayHomologyFunctorIso {R : Type u} [CommRing R] (f : R) (i : ℤ) :
     PseudoCoherence.localizationAwayFunctorAux.{u, v} f ⋙
         DerivedCategory.homologyFunctor
           (ModuleCat.{max u v} (Localization.Away f)) i ≅
       DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i ⋙
-        ModuleCat.extendScalars (algebraMap R (Localization.Away f)) := by
-  let F := ModuleCat.extendScalars.{u, u, max v u} (algebraMap R (Localization.Away f))
-  letI : F.Additive := extendScalars_additive.{u, u, max v u} _
-  letI : PreservesFiniteLimits F :=
-    extendScalars_preservesFiniteLimits_of_flat'.{u, v} _
-      (RingHom.flat_algebraMap_iff.mpr
-        (IsLocalization.flat (Localization.Away f) (Submonoid.powers f)))
-  letI : PreservesColimitsOfSize.{0, 0} F :=
-    (ModuleCat.extendRestrictScalarsAdj.{v, u, u}
-      (algebraMap R (Localization.Away f))).leftAdjoint_preservesColimits
-  letI : PreservesFiniteColimits F := PreservesColimitsOfSize.preservesFiniteColimits F
-  exact PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso F i
+        ModuleCat.extendScalars (algebraMap R (Localization.Away f)) :=
+  haveI := (extendScalars_away_exact.{u, v} f).1
+  haveI := (extendScalars_away_exact.{u, v} f).2.1
+  haveI := (extendScalars_away_exact.{u, v} f).2.2
+  PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso
+    (ModuleCat.extendScalars.{u, u, max v u} (algebraMap R (Localization.Away f))) i
 
-/-! ### Spreading out from the fibre
-
-If the differential out of the degree-`i` opcycles stays injective after passing to the residue
-field at `p`, then on a principal neighbourhood of `p` the degree-`i + 1` opcycles become
-projective and the degree-`i` cohomology vanishes. -/
+/-! ### From the fibre to a neighbourhood -/
 
 /-- Injectivity after base change of a map induced on a quotient, from exactness of the tensored
 two-step complex it comes from. -/
@@ -241,7 +181,7 @@ private lemma lTensor_injective_of_exact_lTensor
     LinearMap.lTensor_zero, LinearMap.zero_apply]
 
 /-- Injectivity after base change to `κ(p)` is inherited by the localization at `p`. -/
-lemma lTensor_residueField_localization_injective
+private lemma lTensor_residueField_localization_injective
     {R : Type u} [CommRing R] (p : Ideal R) [p.IsPrime]
     {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (d : M →ₗ[R] N) (hinj : Function.Injective (d.lTensor p.ResidueField)) :
@@ -277,17 +217,17 @@ private lemma exists_smul_eq_zero_of_lTensor_residueField_injective
     p.primeCompl fZ ((l'.restrictScalars R) ∘ₗ fX)
   have hcomp : fZ ∘ₗ (h ∘ₗ d) = fZ ∘ₗ ((s : R) • LinearMap.id) := by
     ext z
-    have h1 := congrArg (fun φ : X →ₗ[R] A ⊗[R] Z => φ (d z)) hh
+    have h1 := congrArg (fun φ : X →ₗ[R] A ⊗[R] Z ↦ φ (d z)) hh
     simp only [LinearMap.comp_apply] at h1 ⊢
     rw [h1]
-    have h2 := congrArg (fun φ : A ⊗[R] Z →ₗ[A] A ⊗[R] Z => φ (1 ⊗ₜ z)) hl'
+    have h2 := congrArg (fun φ : A ⊗[R] Z →ₗ[A] A ⊗[R] Z ↦ φ (1 ⊗ₜ z)) hl'
     simp only [LinearMap.comp_apply, LinearMap.baseChange_tmul, LinearMap.id_apply] at h2
     simp [fX, fZ, h2, Submonoid.smul_def, TensorProduct.smul_tmul']
   obtain ⟨t, ht⟩ := Module.Finite.exists_smul_of_comp_eq_of_isLocalizedModule
     p.primeCompl fZ _ _ hcomp
-  refine ⟨(t : R) * s, fun hmem => ((inferInstance : p.IsPrime).mem_or_mem hmem).elim t.2 s.2,
-    fun z hz => ?_⟩
-  have := congrArg (fun φ : Z →ₗ[R] Z => φ z) ht
+  refine ⟨(t : R) * s, fun hmem ↦ ((inferInstance : p.IsPrime).mem_or_mem hmem).elim t.2 s.2,
+    fun z hz ↦ ?_⟩
+  have := congrArg (fun φ : Z →ₗ[R] Z ↦ φ z) ht
   simp only [LinearMap.smul_apply, LinearMap.comp_apply, hz, map_zero, smul_zero,
     LinearMap.id_apply] at this
   rw [mul_smul]
@@ -315,8 +255,8 @@ private lemma mem_freeLocus_of_lTensor_residueField_injective
     have : δ.lTensor p.ResidueField z = 0 := by
       rwa [← hcomp, LinearMap.lTensor_comp, LinearMap.comp_apply]
     rw [hinj (this.trans (map_zero _).symm), map_zero]
-  have hexι : Function.Exact ι q := fun x =>
-    (hex x).trans ⟨fun hx => ⟨⟨x, hx⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.property⟩
+  have hexι : Function.Exact ι q := fun x ↦
+    (hex x).trans ⟨fun hx ↦ ⟨⟨x, hx⟩, rfl⟩, by rintro ⟨y, rfl⟩; exact y.property⟩
   have hqA : Function.Surjective (LinearMap.baseChange A q) := by
     rw [LinearMap.baseChange_eq_lTensor]
     exact LinearMap.lTensor_surjective A hq
@@ -328,23 +268,13 @@ private lemma mem_freeLocus_of_lTensor_residueField_injective
       (lTensor_residueField_localization_injective p ι hιinj)
   exact (Module.mem_freeLocus_iff_tensor _ A).mpr this
 
-/-- The differential into degree `j` is exact with the projection onto the degree-`j` opcycles. -/
-lemma exact_d_pOpcycles {R : Type u} [CommRing R]
-    (P : CochainComplex (ModuleCat.{max u v} R) ℤ) (i j : ℤ) (hij : i + 1 = j) :
-    Function.Exact (P.d i j).hom (P.pOpcycles j).hom := by
-  intro x
-  have h := (P.sc j).moduleCat_pOpcycles_eq_zero_iff x
-  change (P.pOpcycles j).hom x = 0 ↔ ∃ y : P.X ((ComplexShape.up ℤ).prev j),
-    (P.d ((ComplexShape.up ℤ).prev j) j).hom y = x at h
-  rwa [(ComplexShape.up ℤ).prev_eq' hij] at h
-
 /-- A module annihilated by an element that becomes a unit after base change dies after that
 base change. -/
 private lemma subsingleton_tensor_of_smul_eq_zero
     {R : Type u} [CommRing R] (A : Type*) [CommRing A] [Algebra R A]
     {H : Type*} [AddCommGroup H] [Module R H] (r : R) (hr : IsUnit (algebraMap R A r))
     (hH : ∀ h : H, r • h = 0) : Subsingleton (A ⊗[R] H) := by
-  refine subsingleton_of_forall_eq 0 fun x => ?_
+  refine subsingleton_of_forall_eq 0 fun x ↦ ?_
   induction x using TensorProduct.inductionOn with
   | tmul a h =>
     obtain ⟨w, hw⟩ := hr
@@ -379,7 +309,7 @@ private lemma exists_lTensor_residueField_eq_of_isZero_homology
       (LinearMap.baseChange κ (P.d i (i + 1)).hom)) at hexf
   rw [toAlgebra_algebraMap] at hexf
   simp only [LinearMap.baseChange_eq_lTensor] at hexf
-  exact fun x hx => (hexf x).mp hx
+  exact fun x hx ↦ (hexf x).mp hx
 
 /-- An element `r` with `D(f) ⊆ D(r)` becomes a unit in `R_f`. -/
 private lemma isUnit_algebraMap_away_of_basicOpen_le {R : Type u} [CommRing R] {f r : R}
@@ -392,6 +322,45 @@ private lemma isUnit_algebraMap_away_of_basicOpen_le {R : Type u} [CommRing R] {
     exact (IsLocalization.Away.algebraMap_isUnit f).pow n
   rw [← hs, map_mul] at hfn
   exact isUnit_of_mul_isUnit_right hfn
+
+/-- If `P` is a complex of finite free modules and `residueFieldComplex p P` has no cohomology in
+degree `i`, then the map from the degree-`i` opcycles to `P.X (i + 1)` is injective over `κ(p)`. -/
+private lemma lTensor_fromOpcycles_injective
+    {R : Type u} [CommRing R] (p : Ideal R) [p.IsPrime]
+    (P : CochainComplex (ModuleCat.{max u v} R) ℤ) (i : ℤ)
+    (hz : IsZero ((residueFieldComplex.{u, v} p P).homology i)) :
+    Function.Injective ((P.fromOpcycles i (i + 1)).hom.lTensor p.ResidueField) := by
+  refine lTensor_injective_of_exact_lTensor p.ResidueField _ _ (P.pOpcycles i).hom _
+    ((ModuleCat.epi_iff_surjective _).1 inferInstance) (exact_d_pOpcycles P (i - 1) i (by simp)) ?_
+    (exists_lTensor_residueField_eq_of_isZero_homology p P i hz)
+  change (P.pOpcycles i ≫ P.fromOpcycles i (i + 1)).hom = _
+  rw [P.p_fromOpcycles]
+
+/-- If `P` is a complex of finite free modules and `residueFieldComplex p P` has no cohomology in
+degree `i`, then the degree-`i + 1` opcycles of `P` are finitely presented and free near `p`. -/
+lemma mem_freeLocus_opcycles
+    {R : Type u} [CommRing R] (p : Ideal R) [p.IsPrime]
+    (P : CochainComplex (ModuleCat.{max u v} R) ℤ) (i : ℤ)
+    (hP : ∀ j : ℤ, Module.Finite R (P.X j) ∧ Module.Free R (P.X j))
+    (hz : IsZero ((residueFieldComplex.{u, v} p P).homology i)) :
+    Module.FinitePresentation R (P.opcycles (i + 1)) ∧
+      (⟨p, inferInstance⟩ : PrimeSpectrum R) ∈ Module.freeLocus R (P.opcycles (i + 1)) := by
+  have hFin (j : ℤ) : Module.Finite R (P.X j) := (hP j).1
+  have hFree (j : ℤ) : Module.Free R (P.X j) := (hP j).2
+  have hπ := (ModuleCat.epi_iff_surjective (P.pOpcycles i)).1 inferInstance
+  have hq := (ModuleCat.epi_iff_surjective (P.pOpcycles (i + 1))).1 inferInstance
+  have hdq : Function.Exact (P.d i (i + 1)).hom (P.pOpcycles (i + 1)).hom :=
+    exact_d_pOpcycles P i (i + 1) rfl
+  have hrange : LinearMap.range (P.fromOpcycles i (i + 1)).hom =
+      LinearMap.range (P.d i (i + 1)).hom := by
+    rw [← P.p_fromOpcycles, ModuleCat.hom_comp, LinearMap.range_comp,
+      LinearMap.range_eq_top.2 hπ, Submodule.map_top]
+  have : Module.Finite R (P.opcycles i) := .of_surjective (P.pOpcycles i).hom hπ
+  refine ⟨Module.finitePresentation_of_free_of_surjective (P.pOpcycles (i + 1)).hom hq ?_,
+    mem_freeLocus_of_lTensor_residueField_injective p (P.fromOpcycles i (i + 1)).hom _ hq
+      (fun x ↦ by rw [hrange]; exact hdq x) (lTensor_fromOpcycles_injective p P i hz)⟩
+  rw [hdq.linearMap_ker_eq, LinearMap.range_eq_map]
+  exact Module.Finite.fg_top.map _
 
 /-- If `P` is a complex of finite free modules and `residueFieldComplex p P` has vanishing
 degree-`i` cohomology, then there is `f ∉ p` such that the degree-`i + 1` opcycles of `P` become
@@ -406,33 +375,11 @@ private lemma exists_away_projective_opcycles_and_subsingleton_homology
       Subsingleton (Localization.Away f ⊗[R] P.homology i) := by
   have hFin (j : ℤ) : Module.Finite R (P.X j) := (hP j).1
   have hFree (j : ℤ) : Module.Free R (P.X j) := (hP j).2
-  let κ := p.ResidueField
-  let π := (P.pOpcycles i).hom
-  let dbar := (P.fromOpcycles i (i + 1)).hom
-  have hπ : Function.Surjective π :=
-    (ModuleCat.epi_iff_surjective (P.pOpcycles i)).mp inferInstance
-  have hexπ : Function.Exact (P.d (i - 1) i).hom π := exact_d_pOpcycles P (i - 1) i (by simp)
-  have hd : dbar ∘ₗ π = (P.d i (i + 1)).hom := by
-    change (P.pOpcycles i ≫ P.fromOpcycles i (i + 1)).hom = _
-    rw [P.p_fromOpcycles]
-  have hinj : Function.Injective (dbar.lTensor κ) :=
-    lTensor_injective_of_exact_lTensor κ _ _ π dbar hπ hexπ hd
-      (exists_lTensor_residueField_eq_of_isZero_homology p P i hz)
-  have : Module.Finite R (P.opcycles i) := Module.Finite.of_surjective π hπ
-  obtain ⟨r, hr, hker⟩ := exists_smul_eq_zero_of_lTensor_residueField_injective p dbar hinj
-  let q := (P.pOpcycles (i + 1)).hom
-  have hq : Function.Surjective q :=
-    (ModuleCat.epi_iff_surjective (P.pOpcycles (i + 1))).mp inferInstance
-  have hdq : Function.Exact (P.d i (i + 1)).hom q := exact_d_pOpcycles P i (i + 1) rfl
-  have hrange : LinearMap.range dbar = LinearMap.range (P.d i (i + 1)).hom := by
-    rw [← hd, LinearMap.range_comp, LinearMap.range_eq_top.mpr hπ, Submodule.map_top]
-  have hfree := mem_freeLocus_of_lTensor_residueField_injective p dbar q hq
-    (fun x => by rw [hrange]; exact hdq x) hinj
-  have : Module.FinitePresentation R (P.opcycles (i + 1)) :=
-    Module.finitePresentation_of_free_of_surjective q hq
-      (by
-        rw [hdq.linearMap_ker_eq, LinearMap.range_eq_map]
-        exact Module.Finite.fg_top.map _)
+  have : Module.Finite R (P.opcycles i) :=
+    .of_surjective (P.pOpcycles i).hom ((ModuleCat.epi_iff_surjective _).1 inferInstance)
+  obtain ⟨r, hr, hker⟩ := exists_smul_eq_zero_of_lTensor_residueField_injective p _
+    (lTensor_fromOpcycles_injective p P i hz)
+  obtain ⟨_, hfree⟩ := mem_freeLocus_opcycles p P i hP hz
   let x : PrimeSpectrum R := ⟨p, inferInstance⟩
   obtain ⟨_, ⟨f, rfl⟩, hxf, hfU⟩ :=
     PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open
@@ -446,9 +393,9 @@ private lemma exists_away_projective_opcycles_and_subsingleton_homology
         (IsLocalizedModule.iso (Submonoid.powers f)
           ((TensorProduct.mk R (Localization.Away f) (P.opcycles (i + 1))) 1)))
   · have hle : PrimeSpectrum.basicOpen f ≤ PrimeSpectrum.basicOpen r :=
-      fun y hy => (hfU hy).2
+      fun y hy ↦ (hfU hy).2
     refine subsingleton_tensor_of_smul_eq_zero _ r
-      (isUnit_algebraMap_away_of_basicOpen_le hle) fun h => ?_
+      (isUnit_algebraMap_away_of_basicOpen_le hle) fun h ↦ ?_
     apply (ModuleCat.mono_iff_injective (P.homologyι i)).mp inferInstance
     rw [map_smul, map_zero]
     apply hker
@@ -458,82 +405,33 @@ private lemma exists_away_projective_opcycles_and_subsingleton_homology
 
 /-! ### Bounded finite projective representatives of the upper truncation -/
 
-/-- Tensoring with a module cannot create cohomology below a strict lower bound. -/
-lemma isZero_tensorComplex_homology_of_isStrictlyGE
+/-- If `P` is zero below `a`, then `P ⊗ M` has no cohomology below `a`. -/
+private lemma isZero_tensorComplex_homology_of_isStrictlyGE
     {A : Type u} [CommRing A] (P : CochainComplex (ModuleCat.{max u v} A) ℤ) (a : ℤ)
     (hP : P.IsStrictlyGE a) (M : ModuleCat.{max u v} A) (j : ℤ) (hj : j < a) :
-    IsZero ((TorAmplitude.tensorComplex P M).homology j) := by
-  let F := TorAmplitude.tensorRightMixed (R := A) M
-  have hQ : (TorAmplitude.tensorComplex P M).IsStrictlyGE a := by
-    rw [CochainComplex.isStrictlyGE_iff]
-    intro k hk
-    exact F.map_isZero ((P.isStrictlyGE_iff a).mp hP k hk)
-  let : (TorAmplitude.tensorComplex P M).IsStrictlyGE a := hQ
-  exact ((TorAmplitude.tensorComplex P M).exactAt_of_isGE a j hj).isZero_homology
+    IsZero ((TorAmplitude.tensorComplex P M).homology j) :=
+  ShortComplex.isZero_homology_of_isZero_X₂ _
+    ((TorAmplitude.tensorRightMixed (R := A) M).map_isZero (P.isZero_of_isStrictlyGE a j hj))
 
-/-- The truncation of a bounded complex of finite projectives with projective degree-`n` opcycles
-is a bounded complex of finite projectives in degrees `≥ n`. -/
-@[ega "III 7.7.12" "partial"]
-private lemma truncGE_bounded_finite_projective
-    {A : Type u} [CommRing A]
-    (P : CochainComplex (ModuleCat.{max u v} A) ℤ) (n b : ℤ)
-    (hLE : P.IsStrictlyLE b)
-    (hFinite : ∀ j : ℤ, Module.Finite A (P.X j))
-    (hProjective : ∀ j : ℤ, Module.Projective A (P.X j))
-    (hOpFinite : Module.Finite A (P.opcycles n))
-    (hOpProjective : Module.Projective A (P.opcycles n)) :
-    (P.truncGE n).IsStrictlyGE n ∧
-      (P.truncGE n).IsStrictlyLE (max n b) ∧
-      (∀ j : ℤ, Module.Finite A ((P.truncGE n).X j)) ∧
-      (∀ j : ℤ, Module.Projective A ((P.truncGE n).X j)) := by
-  let Q := P.truncGE n
-  have hQGE : Q.IsStrictlyGE n := inferInstance
-  have hQLE : Q.IsStrictlyLE (max n b) := by
-    rw [Q.isStrictlyLE_iff]
-    intro j hj
-    have hnj : n < j := lt_of_le_of_lt (le_max_left n b) hj
-    have hbj : b < j := lt_of_le_of_lt (le_max_right n b) hj
-    have hzero : IsZero (P.X j) := (P.isStrictlyLE_iff b).mp hLE j hbj
-    exact hzero.of_iso (P.truncGEXIso n j hnj)
-  have hQ : ∀ j : ℤ, Module.Finite A (Q.X j) ∧ Module.Projective A (Q.X j) := by
-    intro j
-    by_cases hj : j < n
-    · let : Subsingleton (Q.X j) := ModuleCat.subsingleton_of_isZero
-        ((Q.isStrictlyGE_iff n).mp hQGE j hj)
-      exact ⟨inferInstance, inferInstance⟩
-    · by_cases heq : j = n
-      · subst j
-        exact ⟨Module.Finite.equiv (P.truncGEXIsoOpcycles n).toLinearEquiv.symm,
-          Module.Projective.of_equiv' (P.truncGEXIsoOpcycles n).toLinearEquiv.symm⟩
-      · have hnj : n < j := by omega
-        exact ⟨Module.Finite.equiv (P.truncGEXIso n j hnj).toLinearEquiv.symm,
-          Module.Projective.of_equiv' (P.truncGEXIso n j hnj).toLinearEquiv.symm⟩
-  exact ⟨hQGE, hQLE, fun j ↦ (hQ j).1, fun j ↦ (hQ j).2⟩
-
-/-- The canonical truncation of the derived-category image of a complex is the image of the
-truncated complex. -/
-private lemma truncGE_Q_obj_iso
-    {C : Type u} [Category.{v} C] [Abelian C]
+/-- The truncation `τ_{≥ n} P` of complexes represents the truncation in the derived category. -/
+private lemma nonempty_truncGE_Q_obj_iso {C : Type u} [Category.{v} C] [Abelian C]
     (P : CochainComplex C ℤ) (n : ℤ) :
     Nonempty ((DerivedCategory.TStructure.t.truncGE n).obj (DerivedCategory.Q.obj P) ≅
       DerivedCategory.Q.obj (P.truncGE n)) := by
   let h := P.shortComplexTruncLE_shortExact (n - 1)
-  let T := DerivedCategory.triangleOfSES h
-  let e₃ : T.obj₃ ≅ DerivedCategory.Q.obj (P.truncGE n) :=
-    asIso (DerivedCategory.Q.map (P.shortComplexTruncLEX₃ToTruncGE (n - 1) n (by omega)))
-  have h₃ : T.obj₃.IsGE n := DerivedCategory.TStructure.t.isGE_of_iso e₃.symm n
+  let e₃ : (DerivedCategory.triangleOfSES h).obj₃ ≅ DerivedCategory.Q.obj (P.truncGE n) :=
+    asIso (DerivedCategory.Q.map (P.shortComplexTruncLEX₃ToTruncGE (n - 1) n (by lia)))
   obtain ⟨e, -⟩ := DerivedCategory.TStructure.t.triangle_iso_exists
     (DerivedCategory.TStructure.t.triangleLTGE_distinguished n (DerivedCategory.Q.obj P))
     (DerivedCategory.triangleOfSES_distinguished h) (Iso.refl _) (n - 1) n
-    (by infer_instance) (by infer_instance)
-    (by
-      change (DerivedCategory.Q.obj (P.truncLE (n - 1))).IsLE (n - 1)
-      infer_instance) h₃
+    inferInstance inferInstance
+    (inferInstanceAs ((DerivedCategory.Q.obj (P.truncLE (n - 1))).IsLE (n - 1)))
+    (DerivedCategory.TStructure.t.isGE_of_iso e₃.symm n)
   exact ⟨Triangle.π₃.mapIso e ≪≫ e₃⟩
 
-/-- Once the degree-`n` opcycles become projective after localizing away from `f`, the upper
-truncation of the localization of a bounded-above finite free complex is represented by a bounded
-complex of finite projective `R_f`-modules in degrees `≥ n`. -/
+/-- Let `P` be a complex of finite free `R`-modules in degrees `≤ b`. If its opcycles in degree `n`
+become projective over `R_f`, then `τ_{≥ n}` of the localization of `P` is represented by a complex
+of finite projective `R_f`-modules in the degrees `[n, max n b]`. -/
 lemma localized_upper_representative
     {R : Type u} [CommRing R] (f : R)
     (P : CochainComplex (ModuleCat.{max u v} R) ℤ) (n b : ℤ)
@@ -549,40 +447,27 @@ lemma localized_upper_representative
       Nonempty ((DerivedCategory.TStructure.t.truncGE n).obj
         ((PseudoCoherence.localizationAwayFunctorAux.{u, v} f).obj (DerivedCategory.Q.obj P)) ≅
         DerivedCategory.Q.obj Q) := by
-  let A := Localization.Away f
-  let F := ModuleCat.extendScalars (algebraMap R A)
-  let : F.Additive := extendScalars_additive.{u, u, max v u} _
-  let : PreservesFiniteLimits F := extendScalars_preservesFiniteLimits_of_flat' _
-    (RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat A (Submonoid.powers f)))
-  let : PreservesColimitsOfSize.{0, 0} F :=
-    (ModuleCat.extendRestrictScalarsAdj.{v, u, u} (algebraMap R A)).leftAdjoint_preservesColimits
-  let : PreservesFiniteColimits F := PreservesColimitsOfSize.preservesFiniteColimits F
-  let Pf : CochainComplex (ModuleCat.{max u v} A) ℤ :=
-    (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P
-  have hPfLE : Pf.IsStrictlyLE b := by
-    rw [CochainComplex.isStrictlyLE_iff]
-    intro j hj
-    exact F.map_isZero ((P.isStrictlyLE_iff b).mp hLE j hj)
-  have hPfFinite (j : ℤ) : Module.Finite A (Pf.X j) :=
-    Module.Finite.equiv
-      (PseudoCoherence.extendScalarsTensorIso (S := A) (P.X j)).toLinearEquiv.symm
-  have hPfProjective (j : ℤ) : Module.Projective A (Pf.X j) :=
-    Module.Projective.of_equiv
-      (PseudoCoherence.extendScalarsTensorIso (S := A) (P.X j)).toLinearEquiv.symm
-  let eOp : Pf.opcycles n ≅ ModuleCat.of A (A ⊗[R] (P.opcycles n)) :=
-    (P.sc n).mapOpcyclesIso F ≪≫ PseudoCoherence.extendScalarsTensorIso (S := A) (P.opcycles n)
-  have hOpFinite : Module.Finite A (Pf.opcycles n) :=
-    Module.Finite.of_surjective (Pf.pOpcycles n).hom
-      ((ModuleCat.epi_iff_surjective _).mp inferInstance)
-  have : Module.Projective A (ModuleCat.of A (A ⊗[R] (P.opcycles n))) := hOpProjective
-  have hOpProjective' : Module.Projective A (Pf.opcycles n) :=
-    Module.Projective.of_equiv eOp.toLinearEquiv.symm
-  obtain ⟨hge, hle, hfin, hproj⟩ := truncGE_bounded_finite_projective Pf n b
-    hPfLE hPfFinite hPfProjective hOpFinite hOpProjective'
-  refine ⟨Pf.truncGE n, hge, hle, hfin, hproj, ?_⟩
-  obtain ⟨e⟩ := truncGE_Q_obj_iso Pf n
-  exact ⟨(DerivedCategory.TStructure.t.truncGE n).mapIso
-    (F.mapDerivedCategoryFactors.app P) ≪≫ e⟩
+  let F := ModuleCat.extendScalars.{u, u, max v u} (algebraMap R (Localization.Away f))
+  have := (extendScalars_away_exact.{u, v} f).1
+  have := (extendScalars_away_exact.{u, v} f).2.1
+  have := (extendScalars_away_exact.{u, v} f).2.2
+  let Pf : CochainComplex _ ℤ := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P
+  have hPf (j : ℤ) : finiteProjective (Localization.Away f) (Pf.X j) :=
+    (finiteProjective _).prop_of_iso
+      (PseudoCoherence.extendScalarsTensorIso (S := Localization.Away f) (P.X j)).symm
+      ⟨inferInstanceAs (Module.Finite _ (Localization.Away f ⊗[R] P.X j)),
+        inferInstanceAs (Module.Projective _ (Localization.Away f ⊗[R] P.X j))⟩
+  have := (hPf n).1
+  let eOp := (P.sc n).mapOpcyclesIso F ≪≫
+    PseudoCoherence.extendScalarsTensorIso (S := Localization.Away f) (P.opcycles n)
+  have hOp : finiteProjective (Localization.Away f) (Pf.opcycles n) :=
+    ⟨.of_surjective _ ((ModuleCat.epi_iff_surjective (Pf.pOpcycles n)).1 inferInstance),
+      .of_equiv eOp.toLinearEquiv.symm⟩
+  have h := finiteProjective_truncGE_X Pf n hPf hOp
+  obtain ⟨e⟩ := nonempty_truncGE_Q_obj_iso Pf n
+  exact ⟨Pf.truncGE n, inferInstance, (Pf.truncGE n).isStrictlyLE_of_le b _ (le_max_right _ _),
+    fun j ↦ (h j).1, fun j ↦ (h j).2, ⟨(DerivedCategory.TStructure.t.truncGE n).mapIso
+      (F.mapDerivedCategoryFactors.app P) ≪≫ e⟩⟩
 
 /-- Derived localization kills a cohomology module whose base change to `R_f` is trivial. -/
 private lemma isZero_homology_localizationAway_of_subsingleton
@@ -603,53 +488,26 @@ private lemma isZero_homology_localizationAway_of_subsingleton
       (DerivedCategory.homologyFunctorFactors _ i).app P))
   exact h1.of_iso ((localizationAwayHomologyFunctorIso.{u, v} f i).app K)
 
-/-- The comparison `τ_{≤ i-1} K ⟶ τ_{≤ i} K` is an isomorphism when `H^i(K) = 0`. -/
-private lemma isIso_natTransTruncLEOfLE_app_pred
+/-- If `Hⁱ(X) = 0`, then `τ_{≤ i-1} X ⟶ X ⟶ τ_{≥ i+1} X` extends to a distinguished triangle. -/
+private lemma exists_distinguished_triangle_truncLE_truncGE
     {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
-    (X : DerivedCategory C) (i : ℤ)
+    (X : DerivedCategory C) (a i : ℤ) (hi : a + 1 = i)
     (hX : IsZero ((DerivedCategory.homologyFunctor C i).obj X)) :
-    IsIso ((DerivedCategory.TStructure.t.natTransTruncLEOfLE (i - 1) i (by omega)).app X) := by
-  have hT := DerivedCategory.TStructure.t.triangleLEGE_distinguished i (i + 1) rfl X
-  have hLE : ((DerivedCategory.TStructure.t.truncLE i).obj X).IsLE (i - 1) := by
-    rw [DerivedCategory.isLE_iff]
-    intro j hj
-    rcases (show j = i ∨ i < j by omega) with rfl | hj'
-    · have hex := DerivedCategory.HomologySequence.exact₁ _ hT (j - 1) j (by omega)
-      refine hex.isZero_X₂ ?_ ?_
-      · have : ((DerivedCategory.TStructure.t.truncGE (j + 1)).obj X).IsGE (j + 1) :=
-          DerivedCategory.TStructure.t.isGE_truncGE_obj X (j + 1) (j + 1)
-        exact (DerivedCategory.isZero_of_isGE
-          ((DerivedCategory.TStructure.t.truncGE (j + 1)).obj X) (j + 1) (j - 1)
-            (by omega)).eq_of_src _ _
-      · exact hX.eq_of_tgt _ _
-    · exact DerivedCategory.isZero_of_isLE _ i j hj'
-  refine ⟨DerivedCategory.TStructure.t.liftTruncLE
-    ((DerivedCategory.TStructure.t.truncLEι i).app X) (i - 1), ?_, ?_⟩
-  · exact DerivedCategory.TStructure.t.to_truncLE_obj_ext (by simp)
-  · exact DerivedCategory.TStructure.t.to_truncLE_obj_ext (by simp)
-
-/-- When `H^i(X) = 0`, the truncations `τ_{≤ i-1} X ⟶ X ⟶ τ_{≥ i+1} X` extend to a
-distinguished triangle. -/
-private lemma exists_distinguished_triangle_truncLE_pred_truncGE_succ
-    {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
-    (X : DerivedCategory C) (i : ℤ)
-    (hX : IsZero ((DerivedCategory.homologyFunctor C i).obj X)) :
-    ∃ δ, Triangle.mk ((DerivedCategory.TStructure.t.truncLEι (i - 1)).app X)
+    ∃ δ, Triangle.mk ((DerivedCategory.TStructure.t.truncLEι a).app X)
       ((DerivedCategory.TStructure.t.truncGEπ (i + 1)).app X) δ ∈ distTriang _ := by
-  have := isIso_natTransTruncLEOfLE_app_pred X i hX
-  have hle : i - 1 ≤ i := by omega
-  let φ : (DerivedCategory.TStructure.t.truncLE (i - 1)).obj X ≅
-      (DerivedCategory.TStructure.t.truncLE i).obj X :=
-    asIso ((DerivedCategory.TStructure.t.natTransTruncLEOfLE (i - 1) i hle).app X)
-  refine ⟨(DerivedCategory.TStructure.t.truncGEδLE i (i + 1) rfl).app X ≫
+  subst hi
+  obtain ⟨g, δ, hT⟩ := DerivedCategory.exists_truncLESucc_triangle X a
+  have ha : a ≤ a + 1 := by lia
+  have : IsIso ((DerivedCategory.TStructure.t.natTransTruncLEOfLE a (a + 1) ha).app X) :=
+    (Triangle.isZero₃_iff_isIso₁ _ hT).1 ((DerivedCategory.singleFunctor C _).map_isZero hX)
+  let φ := asIso ((DerivedCategory.TStructure.t.natTransTruncLEOfLE a (a + 1) ha).app X)
+  refine ⟨(DerivedCategory.TStructure.t.truncGEδLE (a + 1) (a + 1 + 1) rfl).app X ≫
     (shiftFunctor _ (1 : ℤ)).map φ.inv, isomorphic_distinguished _
-      (DerivedCategory.TStructure.t.triangleLEGE_distinguished i (i + 1) rfl X) _ ?_⟩
-  refine Triangle.isoMk _ _ φ (Iso.refl _) (Iso.refl _) ?_ ?_ ?_
-  · dsimp [φ]
-    exact (Category.comp_id _).trans
+      (DerivedCategory.TStructure.t.triangleLEGE_distinguished (a + 1) (a + 1 + 1) rfl X) _
+      (Triangle.isoMk _ _ φ (Iso.refl _) (Iso.refl _) ?_ ?_ ?_)⟩
+  · exact (Category.comp_id _).trans
       (DerivedCategory.TStructure.t.natTransTruncLEOfLE_ι_app _ _ _ _).symm
-  · dsimp
-    exact (Category.comp_id _).trans (Category.id_comp _).symm
+  · exact (Category.comp_id _).trans (Category.id_comp _).symm
   · dsimp
     rw [Category.assoc, ← Functor.map_comp, φ.inv_hom_id, CategoryTheory.Functor.map_id,
       Category.comp_id, Category.id_comp]
@@ -662,25 +520,13 @@ private lemma existsUnique_iso_biprod_swap
     {X A B : C} {ι : B ⟶ X} {π : X ⟶ A}
     (h : ∃! e : X ≅ B ⊞ A, ι ≫ e.hom = biprod.inl ∧ π = e.hom ≫ biprod.snd) :
     ∃! e : X ≅ A ⊞ B, π = e.hom ≫ biprod.fst ∧ ι ≫ e.hom = biprod.inr := by
+  have h₁ {A B : C} : biprod.inl ≫ (biprod.braiding A B).hom = biprod.inr := by ext <;> simp
+  have h₂ {A B : C} : biprod.inr ≫ (biprod.braiding A B).hom = biprod.inl := by ext <;> simp
   obtain ⟨e, he, huniq⟩ := h
-  refine ⟨e ≪≫ biprod.braiding B A, ⟨?_, ?_⟩, ?_⟩
-  · simp [he.2]
-  · simp only [Iso.trans_hom, reassoc_of% he.1, biprod.braiding_hom]
-    apply biprod.hom_ext
-    · rw [Category.assoc, biprod.lift_fst]
-      exact biprod.inl_snd.trans biprod.inr_fst.symm
-    · rw [Category.assoc, biprod.lift_snd]
-      exact biprod.inl_fst.trans biprod.inr_snd.symm
-  · intro e' he'
-    have hbr := huniq (e' ≪≫ biprod.braiding A B)
-      ⟨by
-        simp only [Iso.trans_hom, reassoc_of% he'.2, biprod.braiding_hom]
-        apply biprod.hom_ext
-        · rw [Category.assoc, biprod.lift_fst]
-          exact biprod.inr_snd.trans biprod.inl_fst.symm
-        · rw [Category.assoc, biprod.lift_snd]
-          exact biprod.inr_fst.trans biprod.inl_snd.symm, by simp [he'.1]⟩
-    rw [← hbr]
+  refine ⟨e ≪≫ biprod.braiding B A, ⟨by simp [he.2], ?_⟩, fun e' he' ↦ ?_⟩
+  · rw [Iso.trans_hom, reassoc_of% he.1, h₁]
+  · rw [← huniq (e' ≪≫ biprod.braiding A B)
+      ⟨by rw [Iso.trans_hom, reassoc_of% he'.2, h₂], by simp [he'.1]⟩]
     ext <;> simp
 
 /-! ### Splitting from vanishing of fibre cohomology -/
@@ -728,16 +574,15 @@ theorem exists_localization_iso_biprod_truncGE_truncLE
   refine ⟨⟨Q, i + 1, max (i + 1) b, hGE, hLE, hFin, hProj, ⟨eU⟩⟩,
     ⟨Q, max (i + 1) b, hGE, hLE, hFin, hProj, ⟨eU⟩,
       isZero_tensorComplex_homology_of_isStrictlyGE Q (i + 1) hGE⟩, ?_⟩
-  have hAmp : HasProjectiveAmplitude.{u, v} upper (i + 1) (max (i + 1) b) :=
+  have hAmp : ProjectiveDimension.HasProjectiveAmplitude upper (i + 1) (max (i + 1) b) :=
     ⟨Q, ⟨eU.symm⟩, hProj, hGE, hLE⟩
   have hLower : ∀ j : ℤ, i + 1 ≤ j →
       IsZero ((DerivedCategory.homologyFunctor
-        (ModuleCat.{max u v} (Localization.Away f)) j).obj lower) := fun j hj =>
-    DerivedCategory.isZero_of_isLE lower (i - 1) j (by omega)
-  obtain ⟨δ, hT⟩ := exists_distinguished_triangle_truncLE_pred_truncGE_succ Kf i hHi
+        (ModuleCat.{max u v} (Localization.Away f)) j).obj lower) := fun j hj ↦
+    DerivedCategory.isZero_of_isLE lower (i - 1) j (by lia)
+  obtain ⟨δ, hT⟩ := exists_distinguished_triangle_truncLE_truncGE Kf (i - 1) i
+    (by lia) hHi
   exact existsUnique_iso_biprod_swap ((hom_eq_zero_and_existsUnique_iso_biprod
     lower upper (i + 1) (max (i + 1) b) hAmp).2.2 hLower Kf _ _ δ hT)
 
 end DCAG.Perfect
-
-end

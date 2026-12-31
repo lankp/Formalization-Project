@@ -2,140 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposPullbackLeftUnitality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackMonoidal
-public import Preliminaries.CohomologyOnSites.DerivedPullback.PullbackToposUnitorCoherence
+public import Mathlib.Algebra.Category.Grp.Adjunctions
+public import Preliminaries.CohomologyOnSites.DerivedPullback.PullbackTensorComplex
+public import Preliminaries.ModulesOnSites.RingedToposModulesPullbackTopos
 public import Preliminaries.ModulesOnSites.Sheaf.BilinearValueFormulas
-public import Preliminaries.ModulesOnSites.Sheaf.TensorAssociatorSections
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackUnitValue
-public import Preliminaries.ModulesOnSites.Sheaf.ExtendScalarsTensorValue
 public import Preliminaries.ModulesOnSites.Sheaf.ExtendScalarsTensorUnit
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorNaturality
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackMonoidal
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackUnitValue
+public import Preliminaries.ModulesOnSites.Sheaf.TensorAssociatorSections
+public import Preliminaries.ModulesOnSites.Sheaf.TensorProductRightExact
+public import Preliminaries.ModulesOnSites.TensorUnit
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+import Preliminaries.Categories.CategoryTheory.Adjunction.Mates
+import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
+import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
 
 /-!
-# The left-unitality coherence of Tag 03EL
-
-Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi. The field
-`DCAG.SheafOfModules.RingedToposPullback.PullbackCoherence.leftUnitality` asks that the
-comparison `DCAG.SheafOfModules.pullbackTensorIso` of **Tag 03EL** be compatible with the left
-unitor of the monoidal structure of Tag 01CA, the unit object being matched by
-`DCAG.SheafOfModules.RingedToposPullback.pullbackUnitComparison`:
-
-`f^*(λ_F) = δ_{1, F} ≫ (ν ▷ f^*F) ≫ λ_{f^*F}`.
-
-This file **proves that coherence**, at independent coefficient universes, by evaluating the
-chain of six bijections `DCAG.SheafOfModules.pullbackTensorHomEquiv` which *defines* the
-comparison on a pure tensor of local sections. The evaluation is split in two: the first three
-steps carry `f^*(λ_F)` to the pairing `(t, x) ↦ t • (1 ⊗ x)` over `f⁻¹O_D`, and the last three
-carry `(ν ▷ f^*F) ≫ λ` to the pairing `(t, x) ↦ f♯(t) · (1 ⊗ x)`. The two agree because the unit
-of Tag 03CZ is semilinear over `f♯`.
-
-## Main results
-
-* `leftUnitality`: **the coherence**, character for character the field
-  `DCAG.SheafOfModules.RingedToposPullback.PullbackCoherence.leftUnitality`, at the structure's
-  own universes.
-* `leftUnitality_of_residual`: the coherence from one identity of pairings over `f⁻¹O_D`;
-  `residual_leftUnitality` is that identity. Both are at **independent** coefficient
-  universes.
-* `leftUnitality_of_pairing`: the coherence follows from the identity of pairings over `f⁻¹O_D`
-  which step 3 of the chain produces. The three remaining steps are peeled off by the
-  injectivity of the chain, which is what `DCAG.Sheaves.DerivedPullback`.`
-  `pullbackTensorComparisonHom_comp` buys.
-* `homEquiv_leftUnitor`, `pairing_leftUnitor`, `toPairing_leftUnitor`: **steps 1 to 3 of the chain,
-  evaluated on `f^*(λ_F)`.** The answer is the scalar action of `f⁻¹O_D` on `f⁻¹F` followed by
-  the unit of Tag 03CZ, informally `(t, x) ↦ t • (1 ⊗ x)`.
-* `toPairing_leftUnitor_pairingApp` and `ofPairing_leftUnitor_pairingApp`: the two pairings read on
-  a pair of local
-  sections. Both are `f♯(a) · (1 ⊗ b)`, which is what `residual_leftUnitality` says.
-* `extendScalarsTensorIso_hom_val_app_unit_tmul`: **the value of step 6 of the chain on the
-  sheafification unit of a local pure tensor**, `1 ⊗ (a ⊗ b) ↦ (1 ⊗ a) ⊗ (1 ⊗ b)`. This one is
-  about base change of sheaves of modules along a morphism of presheaves of commutative rings
-  and mentions no morphism of ringed topoi; its units into tensor product sheaves are those of the
-  sealed sheafification `DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`.
-
-## Implementation notes
-
-**The unit of Tag 03D3 cancels, and that is why no direct image on sections is needed.** Step 1
-is the adjunction of Tag 03D7, which is the adjunction of Tag 03D3 composed with that of
-Tag 03CZ, so its unit is the unit of Tag 03D3 followed by the direct image of the unit of
-Tag 03CZ; and on underlying sheaves of sets the unit of Tag 03D3 *is* the unit of the adjunction
-of the underlying topoi (`moduleSheafFunctor_map_invImageUnit`). Step 3 transposes back along
-that same adjunction. The two therefore cancel by the triangle identity
-(`invImage_pullbackUnit_comp_counit`), and the only trace the direct image leaves is the unit of
-Tag 03CZ, which *does* have a formula on sections. This is what replaces the reading of a direct
-image on sections, which for a `CategoryTheory.Sheaf.MorphismOfTopoi` does not exist — see
-`DCAG.SheafOfModules.pairingApp_inverseImageBilinearEquiv`, whose value formula stops at the
-unit for exactly that reason.
-
-**Ascriptions.** `leftUnitorHom` and `unitSMulHom` are `λ_F` and the scalar action with their
-sources ascribed at the spellings the chain uses — the tensor bifunctor of Tag 0GMW for the
-first, the underlying sheaf of the unit object for the second. Both are the identity on the
-nose. Without them a goal containing those morphisms is not type-correct at `reducible`
-transparency and `rw` reports a missing pattern rather than the cause; this is the discipline of
-`Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackMonoidal`. For the same reason
-`reassoc₄` supplies its reassociation at objects which are all variables, and the peeling of the
-chain in `leftUnitality_of_pairing` is a term rather than a sequence of rewrites.
-
-**Universes: the whole file is at independent coefficient universes.** Every declaration,
-`leftUnitality` included, is stated for `X : RingedTopos.{v, u, w}` and
-`Y : RingedTopos.{v', u', w'}` with the two sites and the two coefficient universes
-**independent**, exactly as for `PullbackCoherence` itself. Nothing here assumes `Small` or
-`EssentiallySmall`, identifies the two site universes, or inserts a universe-lifting comparison.
-
-The section formula `ν : f^*O_D ≅ O_C` —
-`DCAG.Sheaves.RingedToposModules`.
-`moduleSheafFunctor_map_fSharpAdjunction_homEquiv_pullbackModulesObjUnitIso_inv` — rests on
-`DCAG.Sheaves.ToposPullback.pullbackModuleUnitIso`, and this needs no identification of the
-coefficient universes: `pullbackModuleUnitIso` is `Iso.refl` between two objects that are
-definitionally equal whatever the two coefficient universes are. It therefore has a section of
-its own at independent coefficient universes, apart from the finite-free comparison beside it,
-where identifying the two universes *is* forced, by the index type of
-`DCAG.SheafOfModules.free`. So no universe restriction enters `DCAG.Sheaves.FinitePresentation`.
-`pullbackModulesUnitIso`, the `ν` formula, or this file.
-
-`leftUnitality_of_residual` is unchanged: it always accepted a residual proved at any universe
-configuration, and is now handed one at the general configuration. `structureAdjunction` is
-likewise unchanged, and is now literally `DCAG.Sheaves.RingedToposModules.fSharpAdjunction`
-with its arguments written out — the two may be merged, which this change does not do.
-
-**The seams, and why every step is a term.** The computation crosses three spellings of the
-sheaf of rings `f⁻¹O_D` — `inverseImageRingSheaf`, `commRingSheaf` of
-`inverseImageStructureCommRing`, and the module `moduleSheaf` of the inverse image of the unit
-object, which is the sheaf of rings itself — and two spellings of `O_C`. They agree by `rfl` and
-by proof irrelevance but not syntactically, so `rw` reports a missing pattern rather than the
-cause. Every naturality square used below is
-therefore stated in **applied** form — at one object and on one section — because no
-composite-unfolding lemma fires on a composite read through `CategoryTheory.ConcreteCategory.hom`,
-and every reassociation happens inside a `congrArg` whose function carries an explicit type
-ascription.
-
-## What this file does not contain
-
-**`PullbackCoherence` itself.** Only its `leftUnitality` field is proved here;
-`associativity` and `rightUnitality` are untouched, so the structure is not constructed and the
-monoidal structure it buys is not available. The associativity field in particular still needs
-the transport of *triple* pairings across `f⁻¹ ⊣ f_*`, which exists in no form.
-
-**No monoidal instance.** Nothing here registers a `Monoidal` or `LaxMonoidal` instance.
-
-**No identification of `DCAG.Sheaves.RingedToposModules.extendScalarsFSharpMonoidal`.** The
-coherence proved here is, after the reduction, the oplax left unitality of extension of scalars
-along `f♯`, and that functor already carries a `CategoryTheory.Functor.Monoidal` instance; but
-no lemma identifies that instance's `δ` and `η` with
-`DCAG.Sheaves.RingedToposModules.extendScalarsTensorIso` and with `ν`, so the instance cannot
-be used to shorten anything below and nothing here supplies such a lemma.
+# Pullback along a morphism of ringed topoi respects the left unitors
 
 ## References
 
-* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
-* [Stacks Project, Tag 03CZ](https://stacks.math.columbia.edu/tag/03CZ)
-* [Stacks Project, Tag 03D3](https://stacks.math.columbia.edu/tag/03D3)
-* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
 -/
 
@@ -162,28 +59,17 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
   (f : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y)
 
-/-- The left unitor of the structure of Tag 01CA, with its source ascribed at the tensor
-bifunctor of Tag 0GMW. The ascription is what makes a goal containing it type-correct at
-`reducible` transparency, so that `rw` can work inside it; see the module documentation of
-`Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackMonoidal`. -/
+/-- The left unitor `O ⊗ F ⟶ F`. -/
 def leftUnitorHom (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor Y.O).obj (𝟙_ (_root_.SheafOfModules.{w'}
         (Tensor.ringSheaf Y.O)))).obj F ⟶ F :=
   (λ_ F).hom
 
-/-- The adjunction of Tag 03CZ along the inverse-image form `f♯ : f⁻¹O_D ⟶ O_C` of the structure
-map. This is `DCAG.Sheaves.RingedToposModules.fSharpAdjunction` with its arguments written out.
-It was introduced because that abbreviation, declared in
-`Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackUnitValue`, sat under a variable
-block identifying the two coefficient universes, which this file needs independent. That block no
-longer identifies them, so the two abbreviations now say the same thing and may be merged. -/
+/-- The adjunction of extension and restriction of scalars along `f♯`. -/
 abbrev structureAdjunction :=
   f.extendRestrictScalarsFSharpAdjunction
 
-/-- The scalar action of the structure sheaf, with its source ascribed at the underlying sheaf
-of sets of the unit object `𝟙_` of the structure of Tag 01CA rather than at the sheaf of rings.
-The two agree by definition; the ascription is what keeps a goal containing this morphism
-type-correct at `reducible` transparency, so that `rw` can work inside it. -/
+/-- The scalar action `O × F ⟶ F`. -/
 def unitSMulHom (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     Sheaf.moduleSheaf (Tensor.ringSheaf Y.O)
           (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))) ⨯
@@ -191,7 +77,8 @@ def unitSMulHom (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
       Sheaf.moduleSheaf (Tensor.ringSheaf Y.O) F :=
   Sheaf.moduleSMulHom (Tensor.ringSheaf Y.O) F
 
-/-- reduction -/
+/-- A morphism `h` from `f^*(F ⊗ G)` is `pullbackTensorComparison` followed by `k`, if both have the
+same pairing. -/
 theorem eq_comparison_comp {F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)}
     {N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O)}
     (h : f.pullbackModules.obj (F ⊗ G) ⟶ N)
@@ -202,7 +89,7 @@ theorem eq_comparison_comp {F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y
     (DCAG.Sheaves.DerivedPullback.pullbackTensorComparisonHom_comp f F G k).symm
 
 open DCAG.SheafOfModules in
-/-- The chain, applied, as the six nested steps. -/
+/-- The bijection `pullbackTensorHomEquiv` as a composition of six bijections. -/
 theorem chain_apply (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
     (h : f.pullbackModules.obj (F ⊗ G) ⟶ N) :
@@ -213,8 +100,7 @@ theorem chain_apply (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
   rfl
 
 open DCAG.SheafOfModules in
-/-- Peeling the last three steps of the chain: the left-unitality coherence follows from the
-single identity of pairings over `f⁻¹O_D` which step 3 of the chain of Tag 03EL produces. -/
+/-- The left unitality follows from an equality of pairings over `f⁻¹ O_D`. -/
 theorem leftUnitality_of_pairing (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (hP : pullbackTensorStep3 f (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))) F
           (f.pullbackModules.obj F)
@@ -242,8 +128,7 @@ theorem leftUnitality_of_pairing (F : _root_.SheafOfModules.{w'} (Tensor.ringShe
         (Equiv.apply_symm_apply _ _))).trans (Equiv.apply_symm_apply _ _)))
 
 open DCAG.SheafOfModules in
-/-- Step 1 of the chain on the pullback of the left unitor: the adjunction of Tag 03D7 carries
-`f^*(λ_F)` to `λ_F` followed by the unit. -/
+/-- The adjoint of `f^*(λ_F)` is `λ_F` followed by the unit. -/
 theorem homEquiv_leftUnitor (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     pullbackTensorStep1 f (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))) F
         (f.pullbackModules.obj F) (f.pullbackModules.map (leftUnitorHom F)) =
@@ -253,7 +138,7 @@ theorem homEquiv_leftUnitor (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.
 
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 open DCAG.SheafOfModules in
-/-- The value on local sections of the pairing produced by step 2 of the chain. -/
+/-- The pairing of a morphism from `F ⊗ G` on sections. -/
 theorem pairingApp_tensorHom (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
     (t : ((DCAG.SheafOfModules.Tensor.sheafTensor Y.O).obj F).obj G ⟶
@@ -267,7 +152,7 @@ theorem pairingApp_tensorHom (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf
 
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 open DCAG.SheafOfModules in
-/-- The pairing of the left unitor followed by a morphism is the scalar action followed by it. -/
+/-- The pairing of the left unitor is the scalar action. -/
 theorem pairing_leftUnitor (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
     (m : F ⟶ (pushforwardModules f).obj N) :
@@ -282,8 +167,7 @@ theorem pairing_leftUnitor (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O
           ((Sheaf.moduleSheafFunctor (Tensor.ringSheaf Y.O)).map m) U r a).symm)
 
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The inverse image of the scalar action is the scalar action of the inverse image, with the
-product comparison cancelled against the preservation isomorphism. -/
+/-- The inverse image of the scalar action is that of the inverse image. -/
 theorem invImage_moduleSMulHom (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     (PreservesLimitPair.iso f.toToposHom.inverseImage
           (Sheaf.moduleSheaf (Tensor.ringSheaf Y.O)
@@ -302,8 +186,7 @@ theorem invImage_moduleSMulHom (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf
 
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] in
-/-- The unit of the adjunction of Tag 03D3 is, on underlying sheaves of sets, the unit of the
-adjunction of the underlying topoi. -/
+/-- The unit of `f⁻¹ ⊣ f_*` for modules is that for sheaves of sets. -/
 theorem moduleSheafFunctor_map_invImageUnit
     (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     (Sheaf.moduleSheafFunctor (Tensor.ringSheaf Y.O)).map
@@ -317,9 +200,7 @@ theorem moduleSheafFunctor_map_invImageUnit
       (f.toToposHom.adj.homEquiv_id _))
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] in
-/-- The unit of the adjunction of Tag 03D7, on underlying sheaves of sets: the unit of the
-adjunction of topoi followed by the direct image of the underlying map of the unit of
-Tag 03CZ. -/
+/-- The unit of `f^* ⊣ f_*` on the sheaves of sets. -/
 theorem moduleSheafFunctor_map_pullbackUnit
     (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     (Sheaf.moduleSheafFunctor (Tensor.ringSheaf Y.O)).map
@@ -338,14 +219,13 @@ theorem moduleSheafFunctor_map_pullbackUnit
       (congrArg₂ (fun p q ↦ p ≫ q) (moduleSheafFunctor_map_invImageUnit f F)
         (moduleSheafFunctor_map_directImageModules_map f.toToposHom (Tensor.ringSheaf Y.O) _)))
 
-/-- Reassociation of a four-fold composite, stated with every object a variable so that `rw`
-finds the pattern at objects whose spellings it cannot decide. -/
+/-- Another bracketing of a composition of four morphisms. -/
 lemma reassoc₄ {E : Type*} [Category E] {A B D G H : E}
     (a : A ⟶ B) (b : B ⟶ D) (c : D ⟶ G) (d : G ⟶ H) :
     a ≫ (b ≫ c) ≫ d = (a ≫ b) ≫ c ≫ d :=
   (congrArg (fun z ↦ a ≫ z) (Category.assoc b c d)).trans (Category.assoc a b (c ≫ d)).symm
 
-/-- Cancelling a unit against a counit: the transpose of a transpose. -/
+/-- The adjoint of the adjoint of `y` is `y`. -/
 lemma adj_unit_counit_cancel {E : Type*} [Category E] {D : Type*} [Category D]
     {L : D ⥤ E} {R : E ⥤ D} (adj : L ⊣ R) {A : D} {B : E} (y : L.obj A ⟶ B) :
     L.map (adj.unit.app A ≫ R.map y) ≫ adj.counit.app B = y :=
@@ -354,10 +234,8 @@ lemma adj_unit_counit_cancel {E : Type*} [Category E] {D : Type*} [Category D]
       ((adj.homEquiv A B).symm_apply_apply y))
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] in
-/-- **The inverse image of the unit of Tag 03D7, followed by the counit of the adjunction of
-topoi, is the unit of Tag 03CZ**, on underlying sheaves of sets. This is the triangle identity:
-the topos half of the composite unit is the unit of the adjunction of topoi, and step 3 of the
-chain transposes back along that same adjunction. -/
+/-- The inverse image of the unit of `f^* ⊣ f_*`, followed by the counit of topoi, is the unit of
+extension of scalars. -/
 theorem invImage_pullbackUnit_comp_counit
     (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     f.toToposHom.inverseImage.map
@@ -380,13 +258,8 @@ theorem invImage_pullbackUnit_comp_counit
     (adj_unit_counit_cancel f.toToposHom.adj _)
 
 open DCAG.SheafOfModules in
-/-- **Steps 1 to 3 of the chain of Tag 03EL on the pullback of the left unitor.** The pairing
-over `f⁻¹O_D` they produce is the scalar action of `f⁻¹O_D` on `f⁻¹F` followed by the unit of
-Tag 03CZ: informally `(t, x) ↦ t • (1 ⊗ x)`.
-
-The unit of Tag 03D3 is carried to the unit of the adjunction of the underlying topoi, and step 3
-transposes back along that same adjunction, so the two cancel against each other by the triangle
-identity; nothing about a direct image on sections is needed. -/
+/-- The pairing of `f^*(λ_F)` is the scalar action of `f⁻¹ O_D`, followed by the unit of extension
+of scalars. -/
 theorem toPairing_leftUnitor (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     (pullbackTensorStep3 f (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))) F
           (f.pullbackModules.obj F)
@@ -429,12 +302,7 @@ theorem toPairing_leftUnitor (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y
       (invImage_pullbackUnit_comp_counit f F))
 
 open DCAG.SheafOfModules in
-/-- **The left-unitality coherence of Tag 03EL, from one explicit identity.** Everything the
-chain of Tag 03EL contributes is discharged here: what is left is the single identity `h`,
-between two morphisms of sheaves of sets over `f⁻¹O_D`, in which the comparison of Tag 03EL no
-longer occurs and no transpose of it is taken. Informally `h` says that `t • (1 ⊗ x)` and
-`f♯(t) · (1 ⊗ x)` agree, the left-hand side being the pairing `steps 1–3` produce and the
-right-hand side the one `(ν ▷ -) ≫ λ` produces through `steps 4–6`. -/
+/-- The left unitality follows from one equality of morphisms of sheaves of sets. -/
 theorem leftUnitality_of_residual (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (h : Sheaf.moduleSMulHom (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))
             ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj F) ≫
@@ -456,13 +324,7 @@ theorem leftUnitality_of_residual (F : _root_.SheafOfModules.{w'} (Tensor.ringSh
           (λ_ (f.pullbackModules.obj F)).hom :=
   leftUnitality_of_pairing f F (Subtype.ext ((toPairing_leftUnitor f F).trans h))
 
-/-! ## Step 6 of the chain on a local pure tensor
-
-The statements of this section are about base change of sheaves of modules along a morphism
-`θ : A₁ ⟶ A₂` of presheaves of commutative rings, and mention no morphism of ringed topoi: they
-are the value of step 6 of the chain of Tag 03EL, read on a local pure tensor. Each naturality
-square is stated in **applied** form, at one object and on one section, because no
-composite-unfolding lemma fires on a composite read through `ConcreteCategory.hom`. -/
+/-! ### Step 6 of the chain on a local pure tensor -/
 
 section BaseChange
 
@@ -475,8 +337,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (h₁ : Presheaf.IsSheaf J (ringPresheaf A₁)) (h₂ : Presheaf.IsSheaf J (ringPresheaf A₂))
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- Naturality of the sheafification unit of presheaves of `A₂`-modules, on a local section:
-sheafifying a morphism acts on the image of a section by acting on the section. -/
+/-- The unit of sheafification is natural, on sections. -/
 theorem sheafificationUnit_naturality_app
     {P Q : PresheafOfModules.{w} (ringPresheaf A₂)} (φ : P ⟶ Q) (U : Cᵒᵖ) (y : P.obj U) :
     ((PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map φ).val.app U
@@ -489,14 +350,7 @@ theorem sheafificationUnit_naturality_app
       (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.naturality φ).symm
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- **The sheafification unit of a local pure tensor, carried through the unit of Tag 03CZ and
-step 6 of the chain of Tag 03EL.** The answer is the local pure tensor of the two units of
-Tag 03CZ: informally `1 ⊗ (a ⊗ b) ↦ (1 ⊗ a) ⊗ (1 ⊗ b)`. Both sheafification units are those of the
-sealed sheafification inside the tensor product sheaf
-(`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`). This is
-`DCAG.Sheaves.RingedToposModules.extendScalarsTensorIso_hom_val_app_unit_tmul`, restated in this
-namespace without the instance `J.HasSheafCompose (forget₂ CommRingCat RingCat)`, which holds for
-every site. -/
+/-- `extendScalarsTensorIso` takes the image of `a ⊗ b` to the tensor product of the images. -/
 theorem extendScalarsTensorIso_hom_val_app_unit_tmul
     (L₁ L₂ : _root_.SheafOfModules.{w} (commRingSheaf J A₁ h₁)) (U : Cᵒᵖ)
     (a : L₁.val.obj U) (b : L₂.val.obj U) :
@@ -520,7 +374,7 @@ theorem extendScalarsTensorIso_hom_val_app_unit_tmul
 
 end BaseChange
 
-/-! ## The residual -/
+/-! ### The residual -/
 
 section Residual
 
@@ -537,9 +391,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   (f : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y)
 
 omit [X.J.HasSheafCompose (forget RingCat.{w})] [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
-/-- Right whiskering of the monoidal structure of Tag 01CA on a local pure tensor: it acts in
-the first factor. The local pure tensor is carried into the tensor product sheaf by the unit of the
-sealed sheafification, `DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`. -/
+/-- `a ⊗ B` takes `x ⊗ y` to `a(x) ⊗ y`. -/
 theorem whiskerRight_val_app_toSheafify
     {A A' B : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O)} (a : A ⟶ A') (U : X.Cᵒᵖ)
     (x : A.val.obj U) (y : B.val.obj U) :
@@ -551,14 +403,10 @@ theorem whiskerRight_val_app_toSheafify
         (((Tensor.sheafificationForgetAdjunction X.O).unit.app (A.val ⊗ B.val)).app U (x ⊗ₜ y)))
       (DCAG.SheafOfModules.whiskerRight_eq_sheafify_map X.O.obj
         (Tensor.ringSheaf X.O).property a B)).trans
-    (PresheafOfModules.hom_congr_apply'
+    (PresheafOfModules.hom_congr_apply
       ((Tensor.sheafificationForgetAdjunction X.O).unit.naturality (a.val ▷ B.val)).symm U (x ⊗ₜ y))
 
-/-- **The value of `ν : f^*O_D ≅ O_C` on the unit of Tag 03CZ**: it is the inverse-image form
-`f♯ : f⁻¹O_D ⟶ O_C` of the structure map, on local sections. This is
-`DCAG.Sheaves.RingedToposModules`.
-`moduleSheafFunctor_map_fSharpAdjunction_homEquiv_pullbackModulesObjUnitIso_inv`, with the
-transpose written out as the unit followed by `ν` and both sides read at one object. -/
+/-- The isomorphism `f^* O_D ≅ O_C` is `f♯` on the images of sections. -/
 theorem pullbackUnitComparison_val_app_unit (U : X.Cᵒᵖ)
     (a : ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj
       (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)))).val.obj U) :
@@ -576,9 +424,7 @@ theorem pullbackUnitComparison_val_app_unit (U : X.Cᵒᵖ)
 
 omit [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})] [HasWeakSheafify Y.J AddCommGrpCat.{w'}]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] in
-/-- **The unit of Tag 03CZ is semilinear over `f♯`**: a scalar of `f⁻¹O_D` comes out of it as
-its image under `f♯ : f⁻¹O_D ⟶ O_C`. The first step is the linearity of the unit over
-`f⁻¹O_D`, the second the identification of the `f⁻¹O_D`-action on a restriction of scalars. -/
+/-- The unit of extension of scalars is semilinear over `f♯`. -/
 theorem structureAdjunction_unit_sections_smul
     (L : _root_.SheafOfModules.{w}
       (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))) (U : X.Cᵒᵖ)
@@ -608,8 +454,7 @@ theorem structureAdjunction_unit_sections_smul
           (Tensor.ringSheaf X.O).property)
         ((extendScalarsFSharp f).obj L) (Sheaf.sectionsFunctor X.J U) r _))
 
-/-- **Steps 4 to 6 of the chain of Tag 03EL, inverted, on `(ν ▷ f^*F) ≫ λ`**, read on a pair of
-local sections: the pairing they produce carries `(a, b)` to `f♯(a) · (1 ⊗ b)`. -/
+/-- The pairing of the left unitor of `f^* F` takes `(a, b)` to `f♯(a) • (1 ⊗ b)`. -/
 theorem ofPairing_leftUnitor_pairingApp (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (U : X.Cᵒᵖ)
     (a : (Sheaf.sectionsFunctor X.J U).obj (Sheaf.moduleSheaf
@@ -662,9 +507,7 @@ theorem ofPairing_leftUnitor_pairingApp (F : _root_.SheafOfModules.{w'} (Tensor.
                   (f.pullbackModules.obj F) (Sheaf.sectionsFunctor X.J U) ρ _)
                 (pullbackUnitComparison_val_app_unit f U a)))))))
 
-/-- **Steps 1 to 3 of the chain of Tag 03EL on `f^*(λ_F)`**, read on a pair of local sections:
-the pairing `toPairing_leftUnitor` produces carries `(a, b)` to `1 ⊗ (a · b)`, which is
-`f♯(a) · (1 ⊗ b)` by semilinearity of the unit of Tag 03CZ. -/
+/-- The pairing of `f^*(λ_F)` takes `(a, b)` to `f♯(a) • (1 ⊗ b)`. -/
 theorem toPairing_leftUnitor_pairingApp (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (U : X.Cᵒᵖ)
     (a : (Sheaf.sectionsFunctor X.J U).obj (Sheaf.moduleSheaf
@@ -705,9 +548,7 @@ theorem toPairing_leftUnitor_pairingApp (F : _root_.SheafOfModules.{w'} (Tensor.
       (structureAdjunction_unit_sections_smul f
         ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj F) U a b))
 
-/-- **The residual identity, discharged**: the two pairings over `f⁻¹O_D` agree, because on a
-pair of local sections both are `f♯(a) · (1 ⊗ b)`. This is the hypothesis of
-`leftUnitality_of_residual`. -/
+/-- The two pairings agree. -/
 theorem residual_leftUnitality (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     Sheaf.moduleSMulHom (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))
           ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj F) ≫
@@ -727,11 +568,7 @@ theorem residual_leftUnitality (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf
     fun U a b ↦ (toPairing_leftUnitor_pairingApp f F U a b).trans
       (ofPairing_leftUnitor_pairingApp f F U a b).symm
 
-/-- **The left-unitality coherence of Tag 03EL**: the comparison of Tag 03EL is compatible with
-the left unitor of the structure of Tag 01CA, the unit object being matched by
-`ν : f^*O_D ≅ O_C`. This is the field
-`DCAG.SheafOfModules.RingedToposPullback.PullbackCoherence.leftUnitality`,
-character for character. -/
+/-- The isomorphism `f^*(F ⊗ G) ≅ f^* F ⊗ f^* G` respects the left unitors. -/
 theorem leftUnitality (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     f.pullbackModules.map (λ_ F).hom =
       pullbackTensorComparison f (𝟙_ (_root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))) F ≫
@@ -742,5 +579,3 @@ theorem leftUnitality (F : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
 end Residual
 
 end DCAG.SheafOfModules.RingedToposPullback
-
-end

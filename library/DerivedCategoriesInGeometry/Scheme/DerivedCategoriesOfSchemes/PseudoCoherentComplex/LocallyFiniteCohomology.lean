@@ -2,31 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/PseudoCoherentComplex/LocallyFiniteCohomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentComplex.Coherence
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentComplex.Locality
+public import Mathlib.RingTheory.Flat.LocallyFree
 public import Preliminaries.CohomologyOfSheaves.Perfect.PseudoCoherentComplex.RestrictHomology
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.BasicProperties
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
+public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildeOpenImmersion
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RankDecomposition
-public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Rank
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.CohomologyOfSchemes.Modules.CoherentLocal
+public import SchemeTheory.Descent.FlatBaseChange.Descent
+public import SchemeTheory.Descent.ModuleFiniteness.FiniteType
+public import SchemeTheory.MoreOnFlatness.PureModules.Purity
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypePullbackScheme
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The cohomology of a perfect complex
 
-On a locally Noetherian scheme the cohomology modules of a perfect object of the derived
-category of modules are coherent, and on any scheme only finitely many of them are nonzero near
-a given point.
+The cohomology modules of a perfect object on a locally Noetherian scheme are coherent. On any
+scheme, only finitely many of them are nonzero near a given point.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.PerfectCohomology.isCoherent_homology`: coherence of every
-  cohomology module.
-* `DCAG.AlgebraicGeometry.PerfectCohomology.locally_finite_homology`: local finiteness of the
-  set of degrees in which the cohomology has nonempty support.
+* `DCAG.AlgebraicGeometry.PerfectCohomology.isCoherent_homology`
+* `DCAG.AlgebraicGeometry.PerfectCohomology.locally_finite_homology`
 
 ## References
 
@@ -45,8 +60,8 @@ namespace DCAG.AlgebraicGeometry.PerfectCohomology
 
 /-! ### Coherence of the cohomology over a member of the covering -/
 
-/-- The restriction to `U` of a cohomology module of `K` is coherent as soon as the restriction
-to `U` of a representative of `K` receives a quasi-isomorphism from a strictly perfect complex. -/
+/-- Let `E` represent `K`, and let `E|_U` be quasi-isomorphic to a strictly perfect complex. Then
+the restrictions to `U` of the cohomology modules of `K` are coherent. -/
 theorem isCoherent_restrict_of_strictModel (X : Scheme.{u}) [IsLocallyNoetherian X]
     [HasDerivedCategory.{d} (StrictlyPerfect.OXMod.{u, u} X.toRingedSpace)] (U : X.Opens)
     {K : DerivedCategory (StrictlyPerfect.OXMod.{u, u} X.toRingedSpace)}
@@ -60,13 +75,14 @@ theorem isCoherent_restrict_of_strictModel (X : Scheme.{u}) [IsLocallyNoetherian
       ((DerivedCategory.homologyFunctor
         (StrictlyPerfect.OXMod.{u, u} X.toRingedSpace) n).obj K) U.ι).IsCoherent :=
   CoherenceCriteria.isCoherent_of_isCoherent' <|
-    isCoherentStacks_of_iso ((restrictModulesIsoRestrict X U).app _) <|
+    isCoherentStacks_of_iso
+      ((AlgebraicGeometry.RingedSpace.restrictModulesIsoRestrictFunctor X U).app _) <|
       isCoherentStacks_of_iso (derivedHomologyRestrictIso X U eEK q hq n)
         (isCoherent_homology_of_isStrictlyPerfect U.toScheme P hP n)
 
 /-! ### Coherence and local finiteness of the cohomology -/
 
-/-- Every cohomology module of a perfect object on a locally Noetherian scheme is coherent. -/
+/-- On a locally Noetherian scheme, the cohomology modules of a perfect object are coherent. -/
 @[stacks 0FEP "locally_finite_cohomology"]
 theorem isCoherent_homology (X : Scheme.{u}) [IsLocallyNoetherian X]
     [HasDerivedCategory.{d} (StrictlyPerfect.OXMod.{u, u} X.toRingedSpace)]
@@ -76,12 +92,12 @@ theorem isCoherent_homology (X : Scheme.{u}) [IsLocallyNoetherian X]
       ((DerivedCategory.homologyFunctor
         (StrictlyPerfect.OXMod.{u, u} X.toRingedSpace) n).obj K) := by
   obtain ⟨E, ⟨I, U, hU, hmodels⟩, ⟨eEK⟩⟩ := hK
-  refine isCoherent_of_cover_restrict _ U (IsOpenCover.mk hU) fun i => ?_
+  refine AlgebraicGeometry.Modules.isCoherent_of_restrict _ U hU fun i ↦ ?_
   obtain ⟨P, hP, ⟨q, hq⟩⟩ := hmodels i
   exact isCoherent_restrict_of_strictModel X (U i) eEK hP q hq n
 
-/-- Near every point only finitely many cohomology modules of a perfect object have nonempty
-support. -/
+/-- Every point has a neighbourhood that meets the support of only finitely many cohomology modules
+of a perfect object. -/
 @[stacks 0FEP "locally_finite_cohomology"]
 theorem locally_finite_homology (X : Scheme.{u})
     [HasDerivedCategory.{d} (StrictlyPerfect.OXMod.{u, u} X.toRingedSpace)]

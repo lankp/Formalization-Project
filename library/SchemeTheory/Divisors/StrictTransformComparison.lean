@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/StrictTransformComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
@@ -11,64 +12,22 @@ public import SchemeTheory.Divisors.ReesComparison
 public import SchemeTheory.Divisors.StrictTransformModule
 
 /-!
-# The two strict transforms along a blowup agree
+# Strict transforms along isomorphic morphisms
 
-The blowup of a scheme `S` in a quasi-coherent ideal sheaf `ℐ` has two constructions, the
-relative `Proj` of the Rees algebra *sheaf* (`AlgebraicGeometry.blowUp`) and the gluing of the
-`Proj` of the ordinary Rees algebras (`DCAG.Blowup.blowUp`), and they are isomorphic over `S`
-by `AlgebraicGeometry.blowUpIso`. Each carries its own strict transform: the general
-`DCAG.StrictTransform` family for the first and the `DCAG.Blowup.strictTransform` family for
-the second. This file identifies the two.
-
-The identification is assembled from two independent facts. The `DCAG.Blowup` strict transforms
-*are* the general ones at the morphism `DCAG.Blowup.blowUpToBase ℐ` and its exceptional ideal,
-by definition. And the general strict transform is carried across an isomorphism of the second
-morphism over `S`: the induced isomorphism of base changes transports the exceptional preimage,
-hence the defining ideal, the strict transform of `X`, and — by the universal property of the
-quotient by the supported sections — the strict transform of a module.
+Strict transforms along two morphisms `b' : S' ⟶ S` and `b'' : S'' ⟶ S` that are isomorphic over `S`
+are isomorphic. In particular they do not depend on the construction of the blowup.
 
 ## Main definitions
 
-* `DCAG.StrictTransform.baseChangeIso`: the identification of `X ×_S S'` with `X ×_S S''`
-  induced by an isomorphism `e : S' ≅ S''` with `e ≫ b'' = b'`.
-* `DCAG.StrictTransform.schemeIso` and `DCAG.StrictTransform.sheafIso`: the resulting
-  identifications of the strict transform of `X` and of the strict transform of a module.
-* `DCAG.Blowup.blowUpPullbackIso`, `DCAG.Blowup.strictTransformIso`,
-  `DCAG.Blowup.strictTransformSheafIso` and
-  `DCAG.Blowup.pullbackStrictTransformModuleIso`: those identifications for the two
-  constructions of the blowup.
+* `DCAG.StrictTransform.baseChangeIso`, `DCAG.StrictTransform.schemeIso`,
+  `DCAG.StrictTransform.sheafIso`: the isomorphisms of the base changes, the strict transforms of
+  `X` and those of a module.
+* `DCAG.Blowup.strictTransformIso`, `DCAG.Blowup.strictTransformSheafIso`: the isomorphisms for the
+  two constructions of the blowup.
 
 ## Main results
 
-* `DCAG.StrictTransform.map_ideal`: the defining ideals of the two strict transforms of `X`
-  correspond under the identification of the base changes.
-* `DCAG.Blowup.strictTransformIso_hom_strictTransformToSource` and
-  `DCAG.Blowup.strictTransformIso_hom_strictTransformMap`: the identification of the strict
-  transforms of `X` is compatible with the projections to `X` and to the blowup.
-
-## Implementation notes
-
-`DCAG.Blowup.strictTransformSheaf` is a cokernel of
-`AlgebraicGeometry.SheafOfModules.supportedSectionsSubmodule` while
-`DCAG.StrictTransform.sheaf` is a cokernel of
-`AlgebraicGeometry.Scheme.Modules.supportedSectionsSubmodule`; the two submodules are the same
-construction written over the two spellings of the site of opens, so
-`DCAG.Blowup.strictTransformSheaf_eq_sheaf` holds by `rfl` even though instance search does not
-see it. Stating the comparison through that equality is what keeps the rest of the file in one
-vocabulary, in which both strict transforms are quotients by supported sections and the universal
-property applies to each.
-
-The universal property used is
-`AlgebraicGeometry.Scheme.Modules.exists_cokernelSupportedSectionsIso` in its constructive form
-`DCAG.Abelian.isoOfEpiSameKernel`, so that
-`DCAG.StrictTransform.sheafIso` is a definition with a body rather than a choice from an
-existence statement. Its three hypotheses are discharged as follows: both quotient maps are
-epimorphisms, the pullback of one along the base-change isomorphism being the image of an
-epimorphism under a left adjoint; both become isomorphisms over the complement of the exceptional
-preimage, by `AlgebraicGeometry.Scheme.Modules.isIso_restrictFunctor_map_pullback_map` on the
-transported side; and neither target has nonzero sections supported on the exceptional preimage,
-by `AlgebraicGeometry.Scheme.Modules.supportedSections_eq_zero_of_pullback` on the transported
-side. No retrocompactness or quasi-coherence hypothesis is needed for any of this.
+* `DCAG.StrictTransform.map_ideal`: the ideals of the strict transforms correspond.
 
 ## References
 
@@ -90,9 +49,7 @@ open AlgebraicGeometry.Scheme.Modules hiding pullback
 variable {X S S' S'' : Scheme.{u}} (f : X ⟶ S) {b' : S' ⟶ S} {b'' : S'' ⟶ S}
   (e : S' ≅ S'') (he : e.hom ≫ b'' = b') (E : S'.IdealSheafData) (E' : S''.IdealSheafData)
 
-/-- The identification of the two base changes of `f` induced by an isomorphism `e` of the two
-second morphisms over `S`: the map of fibre products which is the identity on `X` and `e` on the
-second factor. -/
+/-- An isomorphism `e : S' ≅ S''` over `S` induces an isomorphism of the base changes of `X`. -/
 def baseChangeIso : baseChange f b' ≅ baseChange f b'' where
   hom := pullback.lift (pullback.fst f b') (pullback.snd f b' ≫ e.hom)
     (by rw [Category.assoc, he, pullback.condition])
@@ -105,37 +62,31 @@ def baseChangeIso : baseChange f b' ≅ baseChange f b'' where
     apply pullback.hom_ext <;>
       simp
 
-/-- The identification of the two base changes commutes with the projections to `X`. -/
+/-- `baseChangeIso` is an isomorphism over `X`. -/
 @[reassoc (attr := simp)]
 theorem baseChangeIso_hom_fst :
     (baseChangeIso f e he).hom ≫ pullback.fst f b'' = pullback.fst f b' :=
   pullback.lift_fst _ _ _
 
-/-- The identification of the two base changes is `e` on the second factor. -/
+/-- `baseChangeIso` lies over `e`. -/
 @[reassoc (attr := simp)]
 theorem baseChangeIso_hom_snd :
     (baseChangeIso f e he).hom ≫ pullback.snd f b'' = pullback.snd f b' ≫ e.hom :=
   pullback.lift_snd _ _ _
 
-/-- The inverse image of the exceptional preimage for `E'` is the exceptional preimage for its
-inverse image `E` on `S'`. -/
+/-- If `E` is the inverse image of `E'`, then the inverse images of their supports in the base
+changes correspond. -/
 theorem baseChangeIso_preimage_exceptionalPreimage (hE : E'.comap e.hom = E) :
     (baseChangeIso f e he).hom.base ⁻¹' exceptionalPreimage f b'' E' =
       exceptionalPreimage f b' E := by
   subst hE
-  have hpre {A B C : Scheme.{u}} (p : A ⟶ B) (q : B ⟶ C) (Z : Set C) :
-      (p ≫ q).base ⁻¹' Z = p.base ⁻¹' (q.base ⁻¹' Z) := by
-    rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.preimage_comp]
-  rw [show exceptionalPreimage f b'' E' =
-      (pullback.snd f b'').base ⁻¹' (E'.support : Set S'') from rfl, ← hpre,
-    baseChangeIso_hom_snd f e he, hpre,
-    show exceptionalPreimage f b' (E'.comap e.hom) =
-      (pullback.snd f b').base ⁻¹' ((E'.comap e.hom).support : Set S') from rfl,
-    Scheme.IdealSheafData.support_comap]
-  rfl
+  exact (congrArg (fun k : baseChange f b' ⟶ S'' ↦ k.base ⁻¹' (E'.support : Set S''))
+    (baseChangeIso_hom_snd f e he)).trans
+      (congrArg (fun T : Closeds S' ↦ (pullback.snd f b').base ⁻¹' (T : Set S'))
+        (Scheme.IdealSheafData.support_comap E' e.hom).symm)
 
-/-- The inverse image of the open complement of the exceptional preimage for `E'` is the open
-complement of the exceptional preimage for its inverse image `E` on `S'`. -/
+/-- If `E` is the inverse image of `E'`, then the complements of the inverse images of their
+supports correspond. -/
 theorem baseChangeIso_preimage_exceptionalComplement (hE : E'.comap e.hom = E) :
     (baseChangeIso f e he).hom ⁻¹ᵁ exceptionalComplement f b'' E' =
       exceptionalComplement f b' E := by
@@ -146,8 +97,7 @@ theorem baseChangeIso_preimage_exceptionalComplement (hE : E'.comap e.hom = E) :
     baseChangeIso_preimage_exceptionalPreimage f e he E E' hE, exceptionalPreimage_eq_compl,
     compl_compl]
 
-/-- The complement of the exceptional preimage is carried onto the complement of the exceptional
-preimage, as subsets of the two base changes. -/
+/-- `baseChangeIso` maps the complement for `E` onto the complement for `E'`. -/
 theorem range_exceptionalComplement_ι_comp_baseChangeIso_hom (hE : E'.comap e.hom = E) :
     Set.range ((exceptionalComplement f b' E).ι ≫ (baseChangeIso f e he).hom) =
       Set.range (exceptionalComplement f b'' E').ι := by
@@ -159,9 +109,7 @@ theorem range_exceptionalComplement_ι_comp_baseChangeIso_hom (hE : E'.comap e.h
     Scheme.Hom.coe_preimage]
   exact Set.image_preimage_eq _ hsurj
 
-/-- **The defining ideals of the two strict transforms of `X` correspond.** The image of the
-defining ideal for `b'` under the identification of the base changes is the defining ideal
-for `b''`. -/
+/-- `baseChangeIso` maps the ideal of the strict transform along `b'` to that along `b''`. -/
 theorem map_ideal (hE : E'.comap e.hom = E) :
     (ideal f b' E).map (baseChangeIso f e he).hom = ideal f b'' E' := by
   rw [ideal_eq_ker_ι, Scheme.IdealSheafData.map_ker, ideal_eq_ker_ι,
@@ -171,17 +119,14 @@ theorem map_ideal (hE : E'.comap e.hom = E) :
       (range_exceptionalComplement_ι_comp_baseChangeIso_hom f e he E E' hE),
     Scheme.Hom.ker_comp_of_isIso]
 
-/-- The kernel of the closed immersion of the strict transform for `b''` is the kernel of the
-closed immersion of the strict transform for `b'` followed by the identification of the base
-changes. -/
+/-- The strict transform along `b''` and the image of the one along `b'` have the same ideal. -/
 theorem ker_subschemeι_comp_baseChangeIso_hom (hE : E'.comap e.hom = E) :
     (ideal f b'' E').subschemeι.ker =
       ((ideal f b' E).subschemeι ≫ (baseChangeIso f e he).hom).ker := by
   rw [Scheme.Hom.ker_comp, Scheme.IdealSheafData.ker_subschemeι,
     Scheme.IdealSheafData.ker_subschemeι, map_ideal f e he E E' hE]
 
-/-- **The two strict transforms of `X` agree.** The isomorphism is over the base change: see
-`DCAG.StrictTransform.schemeIso_hom_subschemeι`. -/
+/-- The strict transforms of `X` along `b'` and `b''` are isomorphic. -/
 def schemeIso (hE : E'.comap e.hom = E) : scheme f b' E ≅ scheme f b'' E' :=
   have := IsClosedImmersion.isIso_lift (ideal f b'' E').subschemeι
     ((ideal f b' E).subschemeι ≫ (baseChangeIso f e he).hom)
@@ -190,16 +135,14 @@ def schemeIso (hE : E'.comap e.hom = E) : scheme f b' E ≅ scheme f b'' E' :=
     ((ideal f b' E).subschemeι ≫ (baseChangeIso f e he).hom)
     (ker_subschemeι_comp_baseChangeIso_hom f e he E E' hE).le)
 
-/-- The identification of the two strict transforms of `X` commutes with their closed immersions
-into the base changes, through `DCAG.StrictTransform.baseChangeIso`. -/
+/-- `schemeIso` is compatible with `baseChangeIso`. -/
 @[reassoc (attr := simp)]
 theorem schemeIso_hom_subschemeι (hE : E'.comap e.hom = E) :
     (schemeIso f e he E E' hE).hom ≫ (ideal f b'' E').subschemeι =
       (ideal f b' E).subschemeι ≫ (baseChangeIso f e he).hom :=
   IsClosedImmersion.lift_fac _ _ _
 
-/-- The pullback of `pr_X^* F` along the identification of the base changes is `pr_X^* F` for the
-other base change. -/
+/-- The pullbacks of a module on `X` to the two base changes correspond. -/
 def pullbackFstIso (F : X.Modules) :
     (Scheme.Modules.pullback (baseChangeIso f e he).hom).obj
         ((Scheme.Modules.pullback (pullback.fst f b'')).obj F) ≅
@@ -207,8 +150,7 @@ def pullbackFstIso (F : X.Modules) :
   (Scheme.Modules.pullbackComp (baseChangeIso f e he).hom (pullback.fst f b'')).app F ≪≫
     (Scheme.Modules.pullbackCongr (baseChangeIso_hom_fst f e he)).app F
 
-/-- A morphism into `pr_X^* F` dies against the pullback of the quotient map for `b''` exactly
-when it dies against the quotient map for `b'`: both quotient maps have the same kernel. -/
+/-- The quotient maps to the two strict transforms of a module have the same kernel. -/
 theorem comp_map_π_eq_zero_iff (hE : E'.comap e.hom = E) (F : X.Modules)
     {A : (baseChange f b').Modules}
     (a : A ⟶ (Scheme.Modules.pullback (baseChangeIso f e he).hom).obj
@@ -246,8 +188,7 @@ theorem comp_map_π_eq_zero_iff (hE : E'.comap e.hom = E) (F : X.Modules)
     (comp_eq_zero_iff_restrictFunctor_map_eq_zero (exceptionalComplement f b' E)
       ((pullbackFstIso f e he F).hom ≫ π f b' E F) a).symm
 
-/-- **The two strict transforms of a module agree.** The strict transform for `b''`, pulled back
-along the identification of the base changes, is the strict transform for `b'`. -/
+/-- The strict transforms of a module along `b'` and `b''` are isomorphic. -/
 def sheafIso (hE : E'.comap e.hom = E) (F : X.Modules) :
     (Scheme.Modules.pullback (baseChangeIso f e he).hom).obj (sheaf f b'' E' F) ≅
       sheaf f b' E F :=
@@ -262,24 +203,21 @@ namespace DCAG.Blowup
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (ℐ : S.IdealSheafData)
 
-/-- The exceptional ideal of `DCAG.Blowup.blowUp` has as inverse image along the comparison
-isomorphism of the two blowups the exceptional ideal of `AlgebraicGeometry.blowUp`. -/
+/-- The exceptional ideals of the two constructions of the blowup correspond. -/
 theorem comap_exceptionalIdeal_blowUpIso_hom :
     (exceptionalIdeal ℐ).comap (AlgebraicGeometry.blowUpIso ℐ).hom =
       AlgebraicGeometry.exceptionalIdeal ℐ := by
   rw [exceptionalIdeal, ← Scheme.IdealSheafData.comap_comp,
     AlgebraicGeometry.blowUpIso_hom_blowUpToBase]
 
-/-- The identification of the two base changes `X ×_S S'` of `f` along the two constructions of
-the blowup of `S` in `ℐ`. -/
+/-- The base changes of `X` to the two constructions of the blowup are isomorphic. -/
 def blowUpPullbackIso :
     DCAG.StrictTransform.baseChange f (AlgebraicGeometry.blowUpToBase ℐ) ≅
       blowUpPullback f ℐ :=
   DCAG.StrictTransform.baseChangeIso f (AlgebraicGeometry.blowUpIso ℐ)
     (AlgebraicGeometry.blowUpIso_hom_blowUpToBase ℐ)
 
-/-- The identification of the two base changes commutes with the projections to the two blowups,
-through `AlgebraicGeometry.blowUpIso`. -/
+/-- `blowUpPullbackIso` lies over `blowUpIso`. -/
 @[reassoc (attr := simp)]
 theorem blowUpPullbackIso_hom_blowUpPullbackToBlowUp :
     (blowUpPullbackIso f ℐ).hom ≫ blowUpPullbackToBlowUp f ℐ =
@@ -287,7 +225,7 @@ theorem blowUpPullbackIso_hom_blowUpPullbackToBlowUp :
   DCAG.StrictTransform.baseChangeIso_hom_snd f (AlgebraicGeometry.blowUpIso ℐ)
     (AlgebraicGeometry.blowUpIso_hom_blowUpToBase ℐ)
 
-/-- **The two strict transforms of `X` along the two constructions of the blowup agree.** -/
+/-- The strict transforms of `X` along the two constructions of the blowup are isomorphic. -/
 def strictTransformIso :
     DCAG.StrictTransform.scheme f (AlgebraicGeometry.blowUpToBase ℐ)
         (AlgebraicGeometry.exceptionalIdeal ℐ) ≅ strictTransform f ℐ :=
@@ -295,8 +233,7 @@ def strictTransformIso :
     (AlgebraicGeometry.blowUpIso_hom_blowUpToBase ℐ) _ _
     (comap_exceptionalIdeal_blowUpIso_hom ℐ)
 
-/-- The identification of the two strict transforms of `X` commutes with their closed immersions
-into the base changes, through `DCAG.Blowup.blowUpPullbackIso`. -/
+/-- `strictTransformIso` is compatible with `blowUpPullbackIso`. -/
 @[reassoc (attr := simp)]
 theorem strictTransformIso_hom_strictTransformι :
     (strictTransformIso f ℐ).hom ≫ strictTransformι f ℐ =
@@ -306,8 +243,7 @@ theorem strictTransformIso_hom_strictTransformι :
     (AlgebraicGeometry.blowUpIso_hom_blowUpToBase ℐ) _ _
     (comap_exceptionalIdeal_blowUpIso_hom ℐ)
 
-/-- The identification of the two strict transforms of `X` is compatible with the projections
-to the blowup, through `AlgebraicGeometry.blowUpIso`. -/
+/-- `strictTransformIso` lies over `blowUpIso`. -/
 @[reassoc (attr := simp)]
 theorem strictTransformIso_hom_strictTransformMap :
     (strictTransformIso f ℐ).hom ≫ strictTransformMap f ℐ =
@@ -317,7 +253,7 @@ theorem strictTransformIso_hom_strictTransformMap :
           (AlgebraicGeometry.blowUpIso ℐ).hom := by
   simp [strictTransformMap]
 
-/-- **The two strict transforms of a module along the two constructions of the blowup agree**, as
+/-- The strict transforms of a module along the two constructions of the blowup are isomorphic, as
 modules on the base change. -/
 def strictTransformSheafIso (ℱ : X.Modules) :
     (Scheme.Modules.pullback (blowUpPullbackIso f ℐ).hom).obj (strictTransformSheaf f ℐ ℱ) ≅
@@ -327,10 +263,8 @@ def strictTransformSheafIso (ℱ : X.Modules) :
     (AlgebraicGeometry.blowUpIso_hom_blowUpToBase ℐ) _ _
     (comap_exceptionalIdeal_blowUpIso_hom ℐ) ℱ
 
-/-- **The strict transform of a module, as a module on the strict transform of `X` itself, agrees
-for the two constructions of the blowup.** Pulled back along the identification of the two strict
-transforms of `X`, `DCAG.Blowup.strictTransformModule` is the pullback to the strict transform
-of the general strict transform of `DCAG.StrictTransform`. -/
+/-- The strict transforms of a module along the two constructions of the blowup are isomorphic, as
+modules on the strict transform of `X`. -/
 def pullbackStrictTransformModuleIso (ℱ : X.Modules) :
     (Scheme.Modules.pullback (strictTransformIso f ℐ).hom).obj (strictTransformModule f ℐ ℱ) ≅
       (Scheme.Modules.pullback (DCAG.StrictTransform.ideal f

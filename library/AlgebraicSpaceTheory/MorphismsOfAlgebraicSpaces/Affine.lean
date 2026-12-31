@@ -2,27 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/Affine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.TopologiesOnSchemes.Fppf
 
 /-!
 # Affine morphisms of algebraic spaces
 
-A morphism of algebraic spaces over a scheme `S` is *affine* when its base change along every
-morphism from an affine scheme is represented by an affine scheme. Affine morphisms are closed
-under composition.
-
 ## Main definitions
 
-* `AlgebraicGeometry.Space.IsAffineHom` is affineness of a morphism of algebraic spaces.
+* `AlgebraicGeometry.Space.IsAffineHom`: affine morphisms.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isAffineHom_comp`: a composite of affine morphisms is affine.
+* `AlgebraicGeometry.Space.isAffineHom_comp`: a composition of affine morphisms is affine.
 
 ## References
 
@@ -40,8 +35,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- A morphism of algebraic spaces is affine if each base change to an affine scheme is
-represented by an affine scheme. -/
+/-- A morphism of algebraic spaces is affine if each base change to an affine scheme is an affine
+scheme. -/
 @[stacks 03WF]
 abbrev IsAffineHom {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ G) : Prop :=
   ∀ (Z : BigAffineFppf B S hS)
@@ -51,7 +46,7 @@ abbrev IsAffineHom {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ G) :
       (q : (BigAffineFppf.inclusion B S hS).obj W ⟶
         (BigAffineFppf.inclusion B S hS).obj Z), IsPullback p (yoneda.map q) f g
 
-/-- The composition of affine morphisms is affine. -/
+/-- A composition of affine morphisms is affine. -/
 @[stacks 03WH]
 theorem isAffineHom_comp
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}

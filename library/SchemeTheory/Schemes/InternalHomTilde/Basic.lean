@@ -2,45 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/InternalHomTilde/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import Mathlib.Algebra.Module.FinitePresentation
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Global sections of the internal hom of two associated sheaves on an affine scheme
+# Global sections of the internal hom of two associated sheaves
 
-Let `R` be a commutative ring and let `M`, `N` be `R`-modules. The internal hom
-`SheafHom_{𝒪_X}(M~, N~)` on `X = Spec R` has global sections the `R`-module `Hom_R(M, N)`.
+Let `M` and `N` be modules over a commutative ring `R`.  The global sections of the internal hom of
+`M^~` and `N^~` on `Spec R` are `Hom_R(M, N)`; the internal hom is given by the structure
+`AlgebraicGeometry.SheafHom`.
 
-## Main results
+## Main definitions
 
-* `AlgebraicGeometry.fullyFaithfulTildeOverTop`: the associated-sheaf functor stays fully
-  faithful after restriction to the largest open of `Spec R`, so a morphism
-  `M~|_⊤ ⟶ N~|_⊤` is the restriction of a unique `R`-linear map `M ⟶ N`.
-* `AlgebraicGeometry.sheafHomTildeΓEquiv`: the resulting additive identification of the
-  global sections of the internal hom with `Hom_R(M, N)`.
-
-## Implementation notes
-
-The internal hom is taken in the axiomatic form `SheafHom` of [Stacks, Tag 01CO]: an honest
-sheaf of modules `H.obj` together with an additive identification of its sections over `U`
-with `Hom_{𝒪_U}(M~|_U, N~|_U)`, natural in restriction and compatible with the
-`𝒪_X`-action. Only the identification at `U = ⊤` is used here.
-
-The identification at `⊤` is obtained from full faithfulness of `tilde` (Mathlib's
-`AlgebraicGeometry.tilde.fullyFaithfulFunctor`, which is [Stacks, Tag 01I7]) composed with
-full faithfulness of restriction to `⊤`. The latter is not formal: `SheafOfModules.overFunctor`
-at `⊤` is identified with pullback along the isomorphism `Scheme.topIso`, and pullback along an
-isomorphism of schemes is an equivalence.
-
-This is the `Γ`-level half of [Stacks, Tag 01I8] (3). The sheaf-level statement of that clause
-additionally needs quasi-coherence of the internal hom, which is not available in this library;
-see the note on `AlgebraicGeometry.InternalHomTildeIso'`.
+* `AlgebraicGeometry.sheafHomTildeΓLinearEquiv`: this isomorphism;
+  `AlgebraicGeometry.sheafHomTildeΓEquiv` is the additive one.
+* `AlgebraicGeometry.fullyFaithfulTildeOverTop`: `M ↦ M^~` followed by the restriction to the open
+  `⊤` is fully faithful.
 
 ## References
 
@@ -72,12 +57,12 @@ def fullyFaithfulOverFunctorTop {X : Scheme.{u}} :
     (SheafOfModules.overFunctor X.ringCatSheaf (⊤ : X.Opens)).FullyFaithful := by
   have hRestr : (Scheme.Modules.restrictFunctor X.topIso.hom).FullyFaithful := by
     have hPullback : (Scheme.Modules.pullback X.topIso.hom).FullyFaithful := by
-      letI : (Scheme.Modules.pullback X.topIso.hom).IsEquivalence :=
+      let : (Scheme.Modules.pullback X.topIso.hom).IsEquivalence :=
         isEquivalence_modulesPullback_of_iso X.topIso
       exact {
         preimage := (Scheme.Modules.pullback X.topIso.hom).preimage
-        map_preimage := fun f => (Scheme.Modules.pullback X.topIso.hom).map_preimage f
-        preimage_map := fun f => (Scheme.Modules.pullback X.topIso.hom).preimage_map f }
+        map_preimage := fun f ↦ (Scheme.Modules.pullback X.topIso.hom).map_preimage f
+        preimage_map := fun f ↦ (Scheme.Modules.pullback X.topIso.hom).preimage_map f }
     exact Functor.FullyFaithful.ofIso hPullback
       (Scheme.Modules.restrictFunctorIsoPullback X.topIso.hom).symm
   have hComposite :
@@ -85,7 +70,7 @@ def fullyFaithfulOverFunctorTop {X : Scheme.{u}} :
         (Scheme.Modules.overEquiv (⊤ : X.Opens)).functor).FullyFaithful :=
     Functor.FullyFaithful.ofIso hRestr
       (Scheme.Modules.overFunctorEquiv (⊤ : X.Opens)).symm
-  haveI : (Scheme.Modules.overEquiv (⊤ : X.Opens)).functor.Faithful := inferInstance
+  have : (Scheme.Modules.overEquiv (⊤ : X.Opens)).functor.Faithful := inferInstance
   exact Functor.FullyFaithful.ofCompFaithful
     (G := (Scheme.Modules.overEquiv (⊤ : X.Opens)).functor) hComposite
 
@@ -118,9 +103,8 @@ theorem tildeOverTop_map_add (R : CommRingCat.{u})
   ext U x
   rfl
 
-/-- **Stacks Project, Tag 01I8 (3), global sections.** The global sections of the internal hom
-`SheafHom_{𝒪_{Spec R}}(M~, N~)` are additively identified with the `R`-module homomorphisms
-`M ⟶ N`. No finiteness hypothesis on `M` is needed at this level. -/
+/-- The global sections of the internal hom of `M^~` and `N^~` are the `R`-linear maps `M ⟶ N`, as
+an additive group. -/
 def sheafHomTildeΓEquiv
     (R : CommRingCat.{u}) (M N : ModuleCat.{u} R)
     (H : SheafHom (Spec.structureSheaf R) (tilde M) (tilde N)) :
@@ -130,15 +114,15 @@ def sheafHomTildeΓEquiv
     (structureSheaf (Spec.structureSheaf R)) (⊤ : Opens (PrimeSpectrum.Top R))
   let F := fullyFaithfulTildeOverTop R
   refine
-    { toFun := fun s => F.preimage (H.sectionsEquiv ⊤ s)
-      invFun := fun f => (H.sectionsEquiv ⊤).symm (T.map f)
-      left_inv := fun s => (H.sectionsEquiv ⊤).injective <|
+    { toFun := fun s ↦ F.preimage (H.sectionsEquiv ⊤ s)
+      invFun := fun f ↦ (H.sectionsEquiv ⊤).symm (T.map f)
+      left_inv := fun s ↦ (H.sectionsEquiv ⊤).injective <|
         ((H.sectionsEquiv ⊤).apply_symm_apply (T.map (F.preimage (H.sectionsEquiv ⊤ s)))).trans
           (F.map_preimage (H.sectionsEquiv ⊤ s))
-      right_inv := fun f =>
+      right_inv := fun f ↦
         (congrArg F.preimage ((H.sectionsEquiv ⊤).apply_symm_apply (T.map f))).trans
           (F.preimage_map f)
-      map_add' := fun s t => F.map_injective <|
+      map_add' := fun s t ↦ F.map_injective <|
         (F.map_preimage _).trans <|
           ((H.sectionsEquiv ⊤).map_add s t).trans <|
           (congrArg₂ (· + ·) (F.map_preimage _).symm (F.map_preimage _).symm).trans
@@ -166,97 +150,53 @@ lemma localizationsComapFun_smul {R : Type u} [CommRing R] {M N : Type u}
     rw [← LocalizedModule.smul'_mk]
     simp
 
-/-- **Stacks Project, Tag 01I8 (3), global sections.** The additive identification of the
-global sections of the internal hom with `Hom_R(M, N)` is `R`-linear. -/
+/-- The value at a prime of the section over an open that an element `r` of `R` defines. -/
+private theorem presheaf_map_ΓSpecIso_inv_apply {R : CommRingCat.{u}} (r : R) (W : (Spec R).Opens)
+    (y : W) :
+    Subtype.val (p := _) (((Spec R).presheaf.map W.leTop.op) ((Scheme.ΓSpecIso R).inv r)) y =
+      LocalizedModule.mk r 1 := by
+  change ((structureSheafInType R R).1.map (homOfLE le_top).op
+    (StructureSheaf.const r 1 ⊤ (by simp))).1 y = _
+  have hW : W ≤ ⊤ := le_top
+  exact (congrArg (fun s ↦ s.1 y) (StructureSheaf.res_const (M := R) r 1 ⊤ _ W
+    (hW.trans (PrimeSpectrum.basicOpen_one (R := R)).ge) (homOfLE hW).op)).trans
+    (StructureSheaf.const_apply _ _ _ _ _)
+
+/-- On sections over an open, the map induced by `r • f` is `r` times the map induced by `f`. -/
+private theorem tilde_map_smul_app {R : CommRingCat.{u}} {M N : ModuleCat.{u} R} (r : R)
+    (f : M ⟶ N) (W : (Spec R).Opens) (x : Γ(tilde M, W)) :
+    (tilde.map (r • f)).app W x = r • (tilde.map f).app W x := by
+  refine Subtype.ext (funext fun y ↦ ?_)
+  refine (localizationsComapFun_smul r f.hom y (x.1 y)).symm.trans ?_
+  exact congrArg (· • StructureSheaf.Localizations.comapFun (σ := RingHom.id R) f.hom y (x.1 y))
+    (presheaf_map_ΓSpecIso_inv_apply r W y).symm
+
+/-- The identification `sheafHomTildeΓEquiv` is `R`-linear. -/
+theorem sheafHomTildeΓEquiv_smul (R : CommRingCat.{u}) (M N : ModuleCat.{u} R)
+    (H : SheafHom (Spec.structureSheaf R) (tilde M) (tilde N)) (r : R)
+    (s : (moduleSpecΓFunctor (R := R)).obj H.obj) :
+    sheafHomTildeΓEquiv R M N H (r • s) = r • sheafHomTildeΓEquiv R M N H s := by
+  let F := fullyFaithfulTildeOverTop R
+  refine F.map_injective ((F.map_preimage _).trans (SheafOfModules.hom_ext ?_))
+  refine PresheafOfModules.hom_ext fun ⟨⟨W, Z, i⟩⟩ ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
+  refine (H.smul_natural ⊤ ((Scheme.ΓSpecIso R).inv.hom r) s (W := W) (leOfHom i) x).trans ?_
+  refine Eq.trans ?_ (tilde_map_smul_app r (F.preimage (H.sectionsEquiv ⊤ s)) W x).symm
+  let V : (Spec R).Opens := W
+  exact congrArg (fun z : Γ(tilde N, V) ↦
+      ((Spec R).presheaf.map V.leTop.op ((Scheme.ΓSpecIso R).inv r) : Γ(Spec R, V)) • z)
+    (congrFun (congrArg (fun q ↦ q.val.app (op (Over.mk (homOfLE (leOfHom i)))))
+      (F.map_preimage (H.sectionsEquiv ⊤ s))) x).symm
+
+/-- The global sections of the internal hom of `M^~` and `N^~` are the `R`-linear maps `M ⟶ N`. -/
 def sheafHomTildeΓLinearEquiv
     (R : CommRingCat.{u}) (M N : ModuleCat.{u} R)
     (H : SheafHom (Spec.structureSheaf R) (tilde M) (tilde N)) :
-    ((moduleSpecΓFunctor (R := R)).obj H.obj) ≃ₗ[R] ModuleCat.of R (M ⟶ N) := by
-  let e := sheafHomTildeΓEquiv R M N H
-  let T := tilde.functor R ⋙ SheafOfModules.overFunctor
-    (structureSheaf (Spec.structureSheaf R)) (⊤ : Opens (PrimeSpectrum.Top R))
-  let F := fullyFaithfulTildeOverTop R
-  letI : Module R (H.obj.val.obj (op (⊤ : Opens (PrimeSpectrum.Top R)))) :=
-    ((moduleSpecΓFunctor (R := R)).obj H.obj).isModule
-  refine e.toLinearEquiv fun r s => F.map_injective ?_
-  change T.map (F.preimage (H.sectionsEquiv ⊤ (r • s))) =
-    T.map (r • F.preimage (H.sectionsEquiv ⊤ s))
-  let rO : (structureSheaf (Spec.structureSheaf R)).obj.obj (op ⊤) :=
-    (Scheme.ΓSpecIso R).inv.hom r
-  refine (F.map_preimage (H.sectionsEquiv ⊤ (r • s))).trans ?_
-  change H.sectionsEquiv ⊤ (rO • s) = T.map (r • F.preimage (H.sectionsEquiv ⊤ s))
-  apply SheafOfModules.hom_ext
-  change (H.sectionsEquiv ⊤ (rO • s)).val =
-    (T.map (r • F.preimage (H.sectionsEquiv ⊤ s))).val
-  refine PresheafOfModules.hom_ext fun ⟨⟨W, Z, i⟩⟩ => ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  let : Module ((structureSheaf (Spec.structureSheaf R)).obj.obj (op W))
-      ((tilde N).val.obj (op W)) := ((tilde N).val.obj (op W)).isModule
-  let : Module ((structureSheaf (Spec.structureSheaf R)).obj.obj (op W))
-      ((structureSheafInType R N).obj.obj (op W)) := ((tilde N).val.obj (op W)).isModule
-  let : Module ((structureSheaf (Spec.structureSheaf R)).obj.obj
-      (op ((CategoryTheory.Functor.id (Opens (PrimeSpectrum.Top R))).obj W)))
-      ((structureSheafInType R N).obj.obj (op W)) := by
-    change Module ((Spec R).ringCatSheaf.obj.obj (op W))
-      ((structureSheafInType R N).obj.obj (op W))
-    exact ((tilde N).val.obj (op W)).isModule
-  let : Module ((structureSheaf (Spec.structureSheaf R)).obj.obj
-      (op ((CategoryTheory.Functor.id (Opens (PrimeSpectrum.Top R))).obj W)))
-      ((tilde N).val.obj (op W)) := by
-    change Module ((Spec R).ringCatSheaf.obj.obj (op W)) ((tilde N).val.obj (op W))
-    exact ((tilde N).val.obj (op W)).isModule
-  let psi : R →+* Γ(Spec R, W) :=
-    ((Scheme.ΓSpecIso R).inv ≫ (Spec R).presheaf.map (homOfLE le_top).op).hom
-  let : Algebra R Γ(Spec R, W) := psi.toAlgebra
-  let : Algebra R ((structureSheaf (Spec.structureSheaf R)).obj.obj (op W)) := by
-    change Algebra R Γ(Spec R, W)
-    infer_instance
-  change ((H.sectionsEquiv ⊤ (rO • s)).val.app
-      (op (Over.mk (homOfLE (leOfHom i))))) x = _
-  have hqV :
-      ((T.map (F.preimage (H.sectionsEquiv ⊤ s))).val.app
-          (op (Over.mk (homOfLE (leOfHom i))))) x =
-      ((H.sectionsEquiv ⊤ s).val.app
-          (op (Over.mk (homOfLE (leOfHom i))))) x :=
-    congrFun (congrArg (fun q => q.val.app (op (Over.mk (homOfLE (leOfHom i)))))
-      (F.map_preimage (H.sectionsEquiv ⊤ s))) x
-  rw [H.smul_natural ⊤ rO s (W := W) (leOfHom i) x, ← hqV]
-  change ((structureSheaf (Spec.structureSheaf R)).obj.map i.op) rO •
-      ((tilde.map (F.preimage (H.sectionsEquiv ⊤ s))).val.app (op W)).hom x =
-      ((tilde.map (r • F.preimage (H.sectionsEquiv ⊤ s))).val.app
-        (op W)).hom x
-  refine Subtype.ext (funext fun y => ?_)
-  change ((algebraMap R ((structureSheaf (Spec.structureSheaf R)).obj.obj (op W)) r) •
-      StructureSheaf.comapₗ
-      (ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s))) W W (fun z hz => hz) x).1 y =
-    (StructureSheaf.comapₗ
-      (r • ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s)))
-      W W (fun z hz => hz) x).1 y
-  dsimp [StructureSheaf.comapₗ, StructureSheaf.comapFun]
-  change ((algebraMap R ((structureSheaf (Spec.structureSheaf R)).obj.obj (op W)) r).1 y) •
-      StructureSheaf.Localizations.comapFun
-        (ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s))) y (x.1 y) =
-    StructureSheaf.Localizations.comapFun
-      (r • ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s))) y (x.1 y)
-  have hscalarValue :
-      ((algebraMap R ((structureSheaf (Spec.structureSheaf R)).obj.obj (op W)) r).1 y) =
-        LocalizedModule.mk r 1 := by
-    let : Algebra R ((Spec.structureSheaf R).presheaf.obj (op W)) := inferInstance
-    change ((algebraMap R ((Spec.structureSheaf R).presheaf.obj (op W)) r).1 y) = _
-    have hmap : algebraMap R ((Spec.structureSheaf R).presheaf.obj (op W)) r =
-        (((Scheme.ΓSpecIso R).inv ≫ (Spec R).presheaf.map (homOfLE le_top).op).hom r) :=
-      congrArg (fun f : R ⟶ (Spec.structureSheaf R).presheaf.obj (op W) => f.hom r)
-        (Scheme.toOpen_eq (R := R) W)
-    rw [hmap]
-    change ((structureSheafInType R R).1.map (homOfLE le_top).op
-      (StructureSheaf.const r 1 ⊤ (by simp))).1 y = _
-    simp [StructureSheaf.res_const]
-    rfl
-  rw [hscalarValue]
-  exact localizationsComapFun_smul r
-    (ModuleCat.Hom.hom (F.preimage (H.sectionsEquiv ⊤ s))) y (x.1 y)
+    ((moduleSpecΓFunctor (R := R)).obj H.obj) ≃ₗ[R] ModuleCat.of R (M ⟶ N) where
+  __ := sheafHomTildeΓEquiv R M N H
+  map_smul' := sheafHomTildeΓEquiv_smul R M N H
 
 /-- The unit of the `tilde`--global-sections adjunction followed by the global sections of the
-transpose of a map recovers that map. -/
+adjoint of a map recovers that map. -/
 theorem tilde_adjunction_unit_map_counit {R : CommRingCat.{u}}
     {M : ModuleCat R} (Q : (Spec R).Modules)
     (g : M ⟶ moduleSpecΓFunctor.obj Q) :
@@ -267,5 +207,3 @@ theorem tilde_adjunction_unit_map_counit {R : CommRingCat.{u}}
     ((tilde.adjunction (R := R)).homEquiv M Q).apply_symm_apply g
 
 end AlgebraicGeometry
-
-end

@@ -13,6 +13,7 @@ public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Linea
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.RepresentedCoherentEquivalence
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.Support
 import Preliminaries.CohomologyOfSheaves.MoreMorphisms.PseudoCoherentThree.DerivedChowFourierMukai
+import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.SectionGraphClosure
 
 /-!
 # A power of a function annihilates a bounded coherent complex supported in its zero locus
@@ -58,8 +59,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

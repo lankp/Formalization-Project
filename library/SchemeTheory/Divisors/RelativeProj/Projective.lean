@@ -2,88 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProj/Projective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceFiniteFamilies
+public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.DegreeZero.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasicoherentAlgebras
+public import Preliminaries.SheavesOfModules.SymmetricSituation.DegreeOnePiece
+public import SchemeTheory.ConstructionsOfSchemes.ProjInvertibleLocus.Locality
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.FiniteTypeConditions
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.LocalAtBase
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.ClosedSubschemeProjQuotient.Saturation
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
+public import SchemeTheory.Divisors.ProjChartKernel.Localization
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.RelativeProjGradedIdeal.ClosedSubscheme
 public import SchemeTheory.MoreOnMorphisms.Morphisms.Projective.ProjectiveOverAmpleBase
-public import SchemeTheory.MorphismsOfSchemes.Proper.LocallyProjective
-public import SchemeTheory.MorphismsOfSchemes.RelativeAmpleAffineBase.Basic
-public import SchemeTheory.PropertiesOfSchemes.AmpleProjOpenImmersion
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmpleTwist.CanonicalSymSurjective
+public import SchemeTheory.Schemes.AffinePreimageGluing
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Local projectivity and properness of the relative homogeneous spectrum
+# Local projectivity and properness of a relative `Proj`
 
-Let `S` be a scheme carrying a quasi-coherent, commutative, nonnegatively graded `𝒪_S`-algebra
-`𝒜`, and let `p : X = Proj_S(𝒜) ⟶ S` be its relative homogeneous spectrum. If `𝒜_0` is a finite
-type `𝒪_S`-module and `𝒜` is of finite type over `𝒜_0` — equivalently, by
-`DCAG.RelativeProj.Situation.properFiniteType_tfae`, over `𝒪_S` — then `p` is locally
-projective, and in particular proper.
-
-Over an affine open `U` of the base the chart structure morphism factors as
-`Proj (𝒜(U)) ⟶ Spec (𝒜_0(U)) ⟶ U`. The first leg is proper because `𝒜(U)` is a finite type
-algebra over its degree-zero part, the second because `Γ(S, U) → 𝒜_0(U)` is finite; so the chart
-is proper, and its source is quasi-compact. A quasi-compact open subscheme of a `Proj` carries an
-ample twist (Stacks 01Q2), ampleness over an affine base is relative ampleness (Stacks 01VK), and
-the chart is locally of finite type, so the chart is quasi-projective. Over a base carrying an
-ample invertible module — an affine one does — quasi-projective and proper is projective
-(Stacks 0B45). The charts being the restrictions of `p` to an open cover of `S`, this is local
-projectivity of `p`, and a locally projective morphism is proper (Stacks 01WC).
+Let `𝒜` be a quasi-coherent graded algebra on a scheme `S`, with `𝒜₀` of finite type as a module and
+`𝒜` of finite type over `𝒜₀`. Then the relative `Proj` of `𝒜` is locally projective over `S`, hence
+proper. Over an affine open `U` the chart `Proj 𝒜(U) ⟶ U` is proper and a twist of its structure
+sheaf is ample, so it is projective.
 
 ## Main results
 
-* `DCAG.RelativeProj.Situation.isProjective_projInclusionToOpen` — the chart over an affine
-  open of the base is projective.
-* `DCAG.RelativeProj.Situation.isLocallyProjective_relativeProjToBase` — the local
-  projectivity clause of Stacks 0800, with the degree-zero condition spelled affine-locally: the
-  structure morphism of the relative homogeneous spectrum is locally projective.
-* `DCAG.RelativeProj.Situation.isProper_relativeProjToBase_of_isDegreeZeroFiniteType` — the
-  properness clause, in the same form.
-
-Here the degree-zero condition is spelled affine-locally, through
-`DCAG.RelativeProj.Situation.IsDegreeZeroFiniteType`. The tag itself is registered in
-`StacksFrontier/AlgebraicGeometry/RelativeProj/DegreeZeroFiniteType.lean`, where the source's
-conditions (1) and (2) are stated with the degree-zero condition as finite type of the sheaf
-`𝒜_0`, the source's own reading of it, and where their equivalence is proved; the results here
-are the chart-by-chart argument those registrations are deduced from.
-
-## Implementation notes
-
-The hypotheses are the source's and nothing else: no noetherian hypothesis on the base, no local
-freeness, and no restriction of `𝒜` to a symmetric algebra. In particular this subsumes, for the
-properness conclusion, the two existing registrations of this tag on projective bundles,
-`DCAG.RelativeProj.isProper_projectiveBundleToBase_of_isFiniteType` and
-`DCAG.RelativeProj.isProper_projectiveBundleToBase`, which are the case `𝒜 = Sym(ℰ)` and prove
-only properness; those stay where they are, their `@[stacks 0800 …]` comments scoping each to its
-special case.
-
-Both hypotheses are read over every affine open of the base, which is the shape the sibling
-predicates `DCAG.RelativeProj.Situation.IsFiniteTypeOverDegreeZero` of Stacks 07ZX and
-`DCAG.RelativeProj.Situation.IsIntegralInDegreeZero` of Stacks 07ZZ already use, and the shape
-the chart-by-chart argument consumes.
-
-The source reduces to an affine base and then constructs a closed immersion into a projective
-space by hand, remarking that the reader should do the same. The route taken here is the source's
-own fallback argument — finite type, an ample twist, quasi-projectivity, and properness — but
-assembled through Stacks 0B45 rather than through Morphisms 29.44.12 and 29.42.7: over the affine
-chart base the eight conditions of Tag 0B45 are available unconditionally, since the structure
-sheaf of an affine scheme is ample (`DCAG.Ample.isAmple_unitModule_of_isAffine`), and (3) ⟹ (1)
-of that tag is exactly "quasi-projective and proper is projective". The source's universal
-closedness input (Stacks 07ZZ) is subsumed: properness of the chart is got from properness of
-`AlgebraicGeometry.Proj.toSpecZero` and finiteness of `Γ(S, U) → 𝒜_0(U)` directly, so the
-integrality hypothesis of
-`DCAG.RelativeProj.Situation.universallyClosed_relativeProjToBase_of_isIntegralInDegreeZero`
-is not needed separately here.
-
-`DCAG.RelativeProj.Situation.isProper_relativeProjToBase` of
-`library/SchemeTheory/ConstructionsOfSchemes/ProjectiveBundle/SectionRings.lean` is *not* this
-statement: its
-hypothesis is that every `DCAG.RelativeProj.Situation.sectionRingZeroMap` is an isomorphism,
-the special case `𝒜_0 = 𝒪_S`. The names here are qualified to keep the two apart.
+* `DCAG.RelativeProj.Situation.isProjective_projInclusionToOpen`: the charts are projective.
+* `DCAG.RelativeProj.Situation.isLocallyProjective_relativeProjToBase`
+* `DCAG.RelativeProj.Situation.isProper_relativeProjToBase_of_isDegreeZeroFiniteType`
 
 ## References
 
@@ -106,10 +61,8 @@ variable (s : Situation.{u})
 
 /-! ### The chart over an affine open of the base -/
 
-/-- **The chart structure morphism is proper.** Over an affine open `U` of the base the chart
-factors as `Proj (𝒜(U)) ⟶ Spec (𝒜_0(U)) ⟶ U`; the first leg is proper because `𝒜(U)` is a
-finite type algebra over its degree-zero part, and the second is proper because it is `Spec` of
-a finite ring map, hence a finite morphism. -/
+/-- The chart of a relative `Proj` over an affine open is proper if the degree zero part is finite
+over the base and the section ring is of finite type over it. -/
 theorem isProper_projInclusionToOpen (U : s.base.Opens) (hU : IsAffineOpen U)
     (hzero : (show Γ(s.base, U) →+* s.sectionRingGrading U 0 from
       (s.sectionRingZeroMap U).hom).Finite)
@@ -121,11 +74,7 @@ theorem isProper_projInclusionToOpen (U : s.base.Opens) (hU : IsAffineOpen U)
     Spec.map (sectionRingZeroMap s U) ≫ hU.isoSpec.inv)
   infer_instance
 
-/-- **The chart structure morphism is quasi-projective.** It is locally of finite type and
-quasi-compact for the same reason it is proper, and the ample invertible module it needs is a
-twist of the structure sheaf of its source: the source is a quasi-compact `Proj`, so some
-`𝒪(d)` with `d > 0` is ample on it by Stacks 01Q2, and over the affine base `U` ampleness is
-relative ampleness by Stacks 01VK. -/
+/-- Under the hypotheses of `isProper_projInclusionToOpen`, the chart is quasi-projective. -/
 @[ega "II 4.6.18" "special case"]
 theorem isQuasiProjective_projInclusionToOpen (U : s.base.Opens) (hU : IsAffineOpen U)
     (hzero : (show Γ(s.base, U) →+* s.sectionRingGrading U 0 from
@@ -147,9 +96,7 @@ theorem isQuasiProjective_projInclusionToOpen (U : s.base.Opens) (hU : IsAffineO
     hinv
   exact (DCAG.RelativeAmpleAffineBase.isRelativelyAmple_iff_isAmple _ _).mpr hample
 
-/-- **The chart structure morphism is projective.** Its base is affine, so the structure sheaf of
-the base is ample and the eight conditions of Stacks 0B45 are equivalent there; the chart is
-quasi-projective and proper, which is condition (3). -/
+/-- Under the hypotheses of `isProper_projInclusionToOpen`, the chart is projective. -/
 theorem isProjective_projInclusionToOpen (U : s.base.Opens) (hU : IsAffineOpen U)
     (hzero : (show Γ(s.base, U) →+* s.sectionRingGrading U 0 from
       (s.sectionRingZeroMap U).hom).Finite)
@@ -162,20 +109,15 @@ theorem isProjective_projInclusionToOpen (U : s.base.Opens) (hU : IsAffineOpen U
   exact htfae.mp ⟨isQuasiProjective_projInclusionToOpen s U hU hzero hdeg,
     isProper_projInclusionToOpen s U hU hzero hdeg⟩
 
-/-! ### Stacks 0800 -/
+/-! ### The structure morphism -/
 
-/-- **The local projectivity clause of Stacks 0800, affine-locally.** If over every affine open
-of the base the degree-zero part of the graded ring of sections is finite over the functions and
-the graded ring of sections is of finite type over its degree-zero part, then the structure
-morphism of the relative homogeneous spectrum is locally projective.
-
-The affine opens of the base cover it, and over each one the structure morphism restricts to the
-chart, which is projective. -/
+/-- The structure morphism of a relative `Proj` is locally projective if the degree zero part is
+finite over the base and the algebra is of finite type over it. -/
 theorem isLocallyProjective_relativeProjToBase (h₀ : s.IsDegreeZeroFiniteType)
     (hft : s.IsFiniteTypeOverDegreeZero) :
     IsLocallyProjective (relativeProjToBase s) := by
-  refine ⟨s.base.affineOpens, fun U => (U : s.base.Opens), iSup_affineOpens_eq_top s.base,
-    fun U => ?_⟩
+  refine ⟨s.base.affineOpens, fun U ↦ (U : s.base.Opens), iSup_affineOpens_eq_top s.base,
+    fun U ↦ ?_⟩
   have key : IsProjective
       (((chartData s).chartIso U).hom ≫ (chartData s).toBase ∣_ (U : s.base.Opens)) := by
     rw [(chartData s).chartIso_hom_morphismRestrict U]
@@ -184,9 +126,8 @@ theorem isLocallyProjective_relativeProjToBase (h₀ : s.IsDegreeZeroFiniteType)
   rw [Iso.symm_hom, Iso.inv_hom_id_assoc] at hcancel
   exact hcancel
 
-/-- **The properness clause of Stacks 0800, affine-locally.** Under the same hypotheses the
-structure morphism of the relative homogeneous spectrum is proper, because a locally projective
-morphism is proper (Stacks 01WC). -/
+/-- Under the hypotheses of `isLocallyProjective_relativeProjToBase`, the structure morphism is
+proper. -/
 theorem isProper_relativeProjToBase_of_isDegreeZeroFiniteType (h₀ : s.IsDegreeZeroFiniteType)
     (hft : s.IsFiniteTypeOverDegreeZero) :
     IsProper (relativeProjToBase s) :=

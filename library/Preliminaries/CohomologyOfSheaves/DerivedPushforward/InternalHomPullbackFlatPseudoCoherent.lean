@@ -2,38 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/InternalHomPullbackFlatPseudoCoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackLocality
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Defs
-public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.RestrictionIsPullback
-public import Preliminaries.CohomologyOfSheaves.TransportAlongIso
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeAffineTransport
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeBridge
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectBoundedBelow
+public import Preliminaries.CohomologyOfSheaves.AffineCrossing
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionAssociativity
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackLocality
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackPseudoCoherent
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackStrictlyPerfect
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedPullback
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DirectSummands
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Pushforward
+public import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildeConverse
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.KoszulPushforward
+public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
 
 /-!
 # Flat pullback of a derived internal hom out of a pseudo-coherent object
 
-Let `h : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a flat morphism of ringed spaces, `K ∈ D(𝒪_Y)` pseudo-coherent and
-`M ∈ D(𝒪_Y)` locally bounded below. If the canonical map `Lg^*R𝓗om(P, M) ⟶ R𝓗om(Lg^*P, Lg^*M)` is
-invertible at every strictly perfect complex `P`, along every morphism of ringed spaces `g`, then
-the canonical map
-
-`Lh^*R𝓗om(K, M) ⟶ R𝓗om(Lh^*K, Lh^*M)`
-
-is an isomorphism.
-
-## Main definitions
-
-* `StrictlyPerfectInvertibility`: the canonical map `Lg^*R𝓗om(P, M) ⟶ R𝓗om(Lg^*P, Lg^*M)` is
-  invertible at every strictly perfect complex `P`.
+Let `h : X ⟶ Y` be a flat morphism of ringed spaces, `K` pseudo-coherent and `M` locally bounded
+below in `D(O_Y)`. Then `Lh^* RSheafHom(K, M) ⟶ RSheafHom(Lh^* K, Lh^* M)` is an isomorphism. The
+statement is local on `Y`. In a range of degrees, `K` is there given by a strictly perfect complex.
 
 ## Main results
 
-* `isIso_derivedPullbackSheafHomMap_of_isPseudoCoherent_of_strictlyPerfect`: given
-  `StrictlyPerfectInvertibility`, the canonical map is an isomorphism for flat `h`, pseudo-coherent
-  `K` and locally bounded below `M`.
+* `DCAG.Cohomology.DerivedInternalHomPullback.isIso_derivedPullbackSheafHomMap_of_isPseudoCoherent`:
+  the statement.
+
+## References
+
+* [Stacks Project, Tag 0GM7](https://stacks.math.columbia.edu/tag/0GM7)
 -/
 
 @[expose] public noncomputable section
@@ -93,14 +98,13 @@ variable (Y) (U : TopologicalSpace.Opens Y)
 
 /-- The inclusion of an open subspace is flat: its stalk maps are invertible. -/
 theorem isFlat_openSubspaceInclusion :
-    AlgebraicGeometry.IsFlat (openSubspaceInclusion Y U) := fun y => by
+    AlgebraicGeometry.IsFlat (openSubspaceInclusion Y U) := fun y ↦ by
   have hi : IsIso ((openSubspaceInclusion Y U).hom.stalkMap y) :=
     AlgebraicGeometry.PresheafedSpace.ofRestrict_stalkMap_isIso Y.toPresheafedSpace
       U.isOpenEmbedding y
   exact RingHom.Flat.of_bijective (ConcreteCategory.bijective_of_isIso _)
 
-/-- **Derived restriction to an open subspace commutes with cohomology**:
-`H^n(K|_U) ≅ H^n(K)|_U`. -/
+/-- For an open subspace `U`, the isomorphism `H^n(K|_U) ≅ H^n(K)|_U`. -/
 def homologyDerivedPullbackOpenSubspaceIso (n : ℤ) :
     derivedPullbackFunctor (openSubspaceInclusion Y U) ⋙ DerivedCategory.homologyFunctor
         (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules (restrictToOpen Y U)) n ≅
@@ -126,11 +130,12 @@ def homologyDerivedPullbackOpenSubspaceIso (n : ℤ) :
     DCAG.DerivedCategoryHomology.mapDerivedCategoryHomologyIso
       (RingedSpaceModuleAdjunction.modulePullback (openSubspaceInclusion Y U)) n
 
-/-- **Derived restriction of the class of a complex is the class of its restriction.** -/
+/-- For an open subspace `U` and a complex `E`, the restriction of the class of `E` to `U` is the
+class of the restriction of `E`. -/
 def derivedPullbackOpenSubspaceQIso
     (E : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (derivedPullbackFunctor (openSubspaceInclusion Y U)).obj (DerivedCategory.Q.obj E) ≅
-      DerivedCategory.Q.obj (AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictComplex E U) :=
+      DerivedCategory.Q.obj (AlgebraicGeometry.RingedSpace.restrictComplex E U) :=
   haveI : AlgebraicGeometry.SheafedSpace.IsOpenImmersion (openSubspaceInclusion Y U) :=
     AlgebraicGeometry.SheafedSpace.IsOpenImmersion.ofRestrict Y U.isOpenEmbedding
   haveI : (RingedSpaceModuleAdjunction.modulePullback (openSubspaceInclusion Y U)).Additive :=
@@ -151,12 +156,12 @@ def derivedPullbackOpenSubspaceQIso
     DerivedCategory.Q.mapIso ((@NatIso.mapHomologicalComplex ℤ _ _ _ _ _ _ _ _
       (inferInstance : (RingedSpaceModuleAdjunction.modulePullback
         (openSubspaceInclusion Y U)).PreservesZeroMorphisms)
-      (inferInstance : (AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictModules.{u, u} Y
+      (inferInstance : (AlgebraicGeometry.RingedSpace.restrictModules.{u, u} Y
         U).PreservesZeroMorphisms)
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.restrictModulesIsoPullback Y U).symm
         (ComplexShape.up ℤ)).app E)
 
-/-- **A locally bounded below object is bounded below on a neighbourhood of every point.** -/
+/-- A locally bounded below object is bounded below on an open neighbourhood of each point. -/
 theorem exists_isGE_derivedPullback_openSubspace
     (M : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y))
     (hM : AlgebraicGeometry.RingedSpace.IsLocallyBoundedBelow Y M) (y : Y.carrier) :
@@ -173,29 +178,19 @@ end OpenSubspace
 
 section Assembly
 
-/-- The canonical map `derivedPullbackSheafHomMap g (DerivedCategory.Q.obj P) M` is invertible
-for every morphism of ringed spaces `g`, every strictly perfect complex `P` and every object
-`M`. -/
-abbrev StrictlyPerfectInvertibility : Prop :=
-  ∀ ⦃Z W : AlgebraicGeometry.RingedSpace.{u, u}⦄ (g : Z ⟶ W)
-    (P : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules W) ℤ),
-    StrictlyPerfect.IsStrictlyPerfect P →
-      ∀ M : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules W),
-        IsIso (derivedPullbackSheafHomMap g (DerivedCategory.Q.obj P) M)
-
-/-- Given `StrictlyPerfectInvertibility`, for a flat `h`, a pseudo-coherent `K` and `M` bounded
-below, the canonical map `derivedPullbackSheafHomMap h K M` induces isomorphisms on every
-cohomology object. -/
+/-- Let `h` be flat, `K` pseudo-coherent and `M` bounded below. Then
+`Lh^* RSheafHom(K, M) ⟶ RSheafHom(Lh^* K, Lh^* M)` is an isomorphism on cohomology in each
+degree. -/
 theorem isIso_homologyMap_derivedPullbackSheafHomMap_of_isPseudoCoherent_of_isGE
-    (hsp : StrictlyPerfectInvertibility.{u}) (hh : AlgebraicGeometry.IsFlat h)
+    (hh : AlgebraicGeometry.IsFlat h)
     (K : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y))
-    (hK : AlgebraicGeometry.RingedSpace.PseudoCoherence.IsPseudoCoherent (X := Y) K)
+    (hK : AlgebraicGeometry.RingedSpace.IsPseudoCoherent (X := Y) K)
     (M : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) (a : ℤ)
     (hM : M.IsGE a) (n : ℤ) :
     IsIso ((DerivedCategory.homologyFunctor _ n).map (derivedPullbackSheafHomMap h K M)) := by
   obtain ⟨E, hE, ⟨eE⟩⟩ := hK
   refine (isIso_map_derivedPullbackSheafHomMap_iff_of_iso h _ eE M).1 ?_
-  refine isIso_homologyMap_derivedPullbackSheafHomMap_of_local h n _ M fun x => ?_
+  refine isIso_homologyMap_derivedPullbackSheafHomMap_of_local h n _ M fun x ↦ ?_
   obtain ⟨U, hyU, P, hP, α, hα₁, hα₂⟩ := hE (a - n - 1) (h.hom.base x)
   refine ⟨U, hyU, ?_⟩
   refine (isIso_map_derivedPullbackSheafHomMap_iff_of_iso (restrictedMorphism h U) _
@@ -203,23 +198,24 @@ theorem isIso_homologyMap_derivedPullbackSheafHomMap_of_isPseudoCoherent_of_isGE
   exact isIso_homologyMap_derivedPullbackSheafHomMap_of_approximation (restrictedMorphism h U)
     (isFlat_restrictedMorphism h hh U) α (a - n - 1) hα₁ hα₂ _ a
     (isGE_derivedPullback_obj_of_isFlat _ (isFlat_openSubspaceInclusion Y U) M a hM)
-    (hsp _ P hP _) n (by lia)
+    (isIso_derivedPullbackSheafHomMap_of_isStrictlyPerfect _ P hP _) n (by lia)
 
-/-- Given `StrictlyPerfectInvertibility`, for a flat morphism of ringed spaces `h : X ⟶ Y`, a
-pseudo-coherent `K ∈ D(𝒪_Y)` and a locally bounded below `M ∈ D(𝒪_Y)`, the canonical map
-`Lh^*R𝓗om(K, M) ⟶ R𝓗om(Lh^*K, Lh^*M)` is an isomorphism. -/
-theorem isIso_derivedPullbackSheafHomMap_of_isPseudoCoherent_of_strictlyPerfect
-    (hsp : StrictlyPerfectInvertibility.{u}) (hh : AlgebraicGeometry.IsFlat h)
+/-- Let `h : X ⟶ Y` be a flat morphism of ringed spaces, `K` pseudo-coherent and `M` locally bounded
+below in `D(O_Y)`. Then `Lh^* RSheafHom(K, M) ⟶ RSheafHom(Lh^* K, Lh^* M)` is an isomorphism. See
+[Stacks, Tag 0GM7]. -/
+@[stacks 0GM7 "clause (2)"]
+theorem isIso_derivedPullbackSheafHomMap_of_isPseudoCoherent
+    (hh : AlgebraicGeometry.IsFlat h)
     (K : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y))
-    (hK : AlgebraicGeometry.RingedSpace.PseudoCoherence.IsPseudoCoherent (X := Y) K)
+    (hK : AlgebraicGeometry.RingedSpace.IsPseudoCoherent (X := Y) K)
     (M : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y))
     (hM : AlgebraicGeometry.RingedSpace.IsLocallyBoundedBelow Y M) :
     IsIso (derivedPullbackSheafHomMap h K M) := by
-  refine (DerivedCategory.isIso_iff _ _).2 fun n => ?_
-  refine isIso_homologyMap_derivedPullbackSheafHomMap_of_local h n K M fun x => ?_
+  refine (DerivedCategory.isIso_iff _ _).2 fun n ↦ ?_
+  refine isIso_homologyMap_derivedPullbackSheafHomMap_of_local h n K M fun x ↦ ?_
   obtain ⟨U, hyU, N, hN⟩ := exists_isGE_derivedPullback_openSubspace Y M hM (h.hom.base x)
   exact ⟨U, hyU, isIso_homologyMap_derivedPullbackSheafHomMap_of_isPseudoCoherent_of_isGE
-    (restrictedMorphism h U) hsp (isFlat_restrictedMorphism h hh U) _
+    (restrictedMorphism h U) (isFlat_restrictedMorphism h hh U) _
     (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isPseudoCoherent_derivedPullback
       (openSubspaceInclusion Y U) K hK) _ N hN n⟩
 

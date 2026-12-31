@@ -5,6 +5,26 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedQuasicoherentDerivedSquare
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualizingComplexEtaleCharts
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexModelIndependence
@@ -39,8 +59,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
   AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance]
   _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
 
@@ -57,9 +75,9 @@ def representedDualityFunctorObjIso
       (representedDerivedAssociatedModule B S hS T).obj
         ((DCAG.DerivedModel.schemeModulesComparison
           ((BigFppfOver.toScheme B S hS).obj T)).inverse.obj M.obj) :=
-  let F := representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T
+  let F := representedZariskiModulePullback B S hS T
   let i : F ≅ representedAssociatedModule B S hS T (isAlgebraicSpace_yoneda B S hS T) :=
-    representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction B S hS T
+    representedZariskiModulePullbackAssociatedModuleIso B S hS T
   have : F.Additive := inferInstance
   have := Functor.additive_of_iso i
   have := preservesFiniteLimits_of_natIso i

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraMonoidalAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -38,35 +38,14 @@ compatibilities `CategoryTheory.Adjunction.unit_app_tensor_comp_map_δ` and
 * `SheafOfModules.GradedAlgebra.transportAdjunction`: the same bijection as an adjunction
   between the two induced functors on categories of sheaves of graded algebras.
 
-## Implementation notes
-
-**Why the transposition lemma is stated for an arbitrary monoidal adjunction.** The degreewise
-bijection is the module-level `CategoryTheory.Adjunction.homEquiv`; the only content is that it
-matches multiplicativity on the two sides, and that is a diagram chase in an arbitrary monoidal
-category. Keeping it in `DCAG.MonoidalGraded` beside the transport lemmas means the sheaf
-layer of this file consists only of `mulSheaf_comp_eq_iff` and `mulSheaf_transport`, both from
-the imported file, and no tensor-product spelling hazard arises here at all.
-
-**Strong monoidality of the left adjoint is used, and only through `μ_δ` and `δ_μ`.** The
-transposed square is `L.map m ≫ c = δ L X Y ≫ (a ⊗ₘ b) ≫ m'`, and passing between that and the
-form `mapMul L m ≫ c = (a ⊗ₘ b) ≫ m'` is composition with the two halves of the tensorator
-being inverse. For a merely lax monoidal `L` the two statements are not equivalent, so this
-hypothesis is not removable.
-
-**The unit is not part of a homomorphism.** `SheafOfModules.GradedAlgebra.Hom` does not require
-preservation of the distinguished degree-zero unit, matching the source, so no transposition
-statement about `DCAG.MonoidalGraded.mapOne` is needed. The unital homomorphisms are
-`SheafOfModules.GradedAlgebra.UnitalHom`, and the bijection here does not claim to restrict to
-them.
-
 ## References
 
-* [Stacks Project, Tag 0FQX](https://stacks.math.columbia.edu/tag/0FQX) — functoriality of
+* [Stacks Project, Tag 0FQX](https://stacks.math.columbia.edu/tag/0FQX): functoriality of
   sheaves of graded algebras for a morphism of ringed topoi; part (3) is the correspondence
   between homomorphisms out of a pullback and homomorphisms into a pushforward.
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW) — sheaves of graded
+* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW): sheaves of graded
   algebras and their homomorphisms.
-* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7) — the adjunction
+* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7): the adjunction
   between pullback and pushforward of sheaves of modules.
 -/
 
@@ -87,9 +66,8 @@ variable {E : Type u₁} [Category.{v₁} E] [MonoidalCategory E]
   {L : E' ⥤ E} {G : E ⥤ E'} (adj : L ⊣ G)
   [L.Monoidal] [G.LaxMonoidal] [adj.IsMonoidal]
 
-/-- **A square expressing multiplicativity over the left adjoint transposes to one expressing
-multiplicativity over the right adjoint.** The two multiplications `m` and `m'` and the triple
-`a`, `b`, `c` are arbitrary, so the degree bookkeeping of a graded algebra never enters. -/
+/-- Let `L ⊣ G` be a monoidal adjunction. Morphisms `a`, `b` and `c` are compatible with the
+products `L(m)` and `m'` if and only if their transposes are compatible with `m` and `G(m')`. -/
 theorem mapMul_comp_iff {X Y Z : E'} {X' Y' Z' : E} (m : X ⊗ Y ⟶ Z) (m' : X' ⊗ Y' ⟶ Z')
     (a : L.obj X ⟶ X') (b : L.obj Y ⟶ Y') (c : L.obj Z ⟶ Z') :
     mapMul L m ≫ c = (a ⊗ₘ b) ≫ m' ↔
@@ -142,7 +120,7 @@ include hO hP
 variable {A : GradedAlgebra.{w, w} (toRingCat J Osharp)}
   {B : GradedAlgebra.{w, w} (toRingCat K Psharp)}
 
-/-- **The adjoint transpose of a homomorphism of sheaves of graded algebras `L(B) ⟶ A`**: a
+/-- The adjoint transpose of a homomorphism of sheaves of graded algebras `L(B) ⟶ A`: a
 homomorphism `B ⟶ G(A)`, given degreewise by the hom-set bijection of the adjunction on sheaves
 of modules. -/
 noncomputable def transportHomForward (φ : transport L B hP hO ⟶ A) :
@@ -164,7 +142,7 @@ theorem transportHomForward_app (φ : transport L B hP hO ⟶ A) (n : ℤ) :
     (transportHomForward adj hO hP φ).app n = adj.homEquiv (B.piece n) (A.piece n) (φ.app n) :=
   rfl
 
-/-- **The adjoint transpose of a homomorphism of sheaves of graded algebras `B ⟶ G(A)`**: a
+/-- The adjoint transpose of a homomorphism of sheaves of graded algebras `B ⟶ G(A)`: a
 homomorphism `L(B) ⟶ A`, given degreewise by the inverse hom-set bijection. -/
 noncomputable def transportHomBackward (ψ : B ⟶ transport G A hO hP) :
     transport L B hP hO ⟶ A where
@@ -192,8 +170,8 @@ theorem transportHomBackward_app (ψ : B ⟶ transport G A hO hP) (n : ℤ) :
       (adj.homEquiv (B.piece n) (A.piece n)).symm (ψ.app n) :=
   rfl
 
-/-- **Homomorphisms of sheaves of graded algebras out of `L(B)` correspond bijectively to
-homomorphisms into `G(A)`.** Degreewise the bijection is the hom-set bijection of the
+/-- Homomorphisms of sheaves of graded algebras out of `L(B)` correspond bijectively to
+homomorphisms into `G(A)`. Degreewise the bijection is the hom-set bijection of the
 adjunction on sheaves of modules. -/
 noncomputable def transportHomEquiv (A : GradedAlgebra.{w, w} (toRingCat J Osharp))
     (B : GradedAlgebra.{w, w} (toRingCat K Psharp)) :
@@ -219,8 +197,7 @@ theorem transportHomEquiv_symm_apply (ψ : B ⟶ transport G A hO hP) :
     (transportHomEquiv adj hO hP A B).symm ψ = transportHomBackward adj hO hP ψ :=
   rfl
 
-/-- **The transport of sheaves of graded algebras along the left adjoint of a monoidal
-adjunction is left adjoint to the transport along the right adjoint.** For a morphism of ringed
+/-- For a morphism of ringed
 topoi this is part (3) of the functoriality of sheaves of graded algebras: the pullback of
 graded algebras is left adjoint to the pushforward, so homomorphisms `f^*B ⟶ A` correspond to
 homomorphisms `B ⟶ f_*A`, naturally in both arguments. -/

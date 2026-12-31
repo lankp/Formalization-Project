@@ -2,38 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/NodalChart/QuotientLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.RingTheory.Localization.AtPrime.Basic
 
 /-!
-# Localizing a hypersurface quotient at a prime
-
-Let `A` be a commutative ring, `f : A`, and let `q` be a prime of `A ⧸ (f)` whose contraction to
-`A` is a prime `p`. The localization of `A ⧸ (f)` at `q` is then the quotient of the localization
-of `A` at `p` by the image of `(f)`: localizing and cutting by `f` commute, because the
-multiplicative set defining `q` is the image of the one defining `p`.
-
-The statement is recorded as an `IsLocalization` property of that quotient rather than as a ring
-equivalence, which is the form the regularity arguments for the standard nodal model consume: it
-lets `IsLocalization.algEquiv` produce the comparison map with `Localization.AtPrime q`.
+# Localization of a quotient by one element
 
 ## Main results
 
-* `DCAG.isLocalization_quotient_atPrime_of_mem_iff` — the quotient
-  `Localization.AtPrime p ⧸ (f)` is a localization of `A ⧸ (f)` at `q`, under the hypothesis that
-  membership in `q` of the class of `r : A` is equivalent to membership of `r` in `p`.
-
-## Implementation notes
-
-This is the public form of a helper that is private to
-`library/Preliminaries/CommutativeAlgebra/NodalChart/Regularity.lean`, where it was introduced to
-serve the two
-directions of the hypersurface regularity criterion; it could not be made public there, so the
-statement and its proof are reproduced here for use by consumers outside that file.
+* `DCAG.isLocalization_quotient_atPrime_of_mem_iff`: let `q` be a prime of `A ⧸ (f)` with inverse
+  image `p` in `A`. Then `A_p ⧸ (f)` is the localization of `A ⧸ (f)` at `q`.
 
 ## References
 
@@ -47,11 +28,9 @@ universe u
 
 namespace DCAG
 
-/-- **The localization of `A ⧸ (f)` at a prime `q` is the quotient of the localization of `A` at
-the contraction of `q` by the image of `(f)`.** The hypothesis `hpq` says that `p` is that
-contraction: a class `Ideal.Quotient.mk (Ideal.span {f}) r` lies in `q` exactly when `r` lies in
-`p`. -/
-public theorem isLocalization_quotient_atPrime_of_mem_iff
+/-- Let `q` be a prime of `A ⧸ (f)` with inverse image `p` in `A`. Then `A_p ⧸ (f)` is the
+localization of `A ⧸ (f)` at `q`. -/
+theorem isLocalization_quotient_atPrime_of_mem_iff
     {A : Type u} [CommRing A] (f : A) {p : Ideal A} [p.IsPrime]
     {q : Ideal (A ⧸ Ideal.span {f})} [q.IsPrime]
     (hpq : ∀ r : A, Ideal.Quotient.mk (Ideal.span {f}) r ∈ q ↔ r ∈ p) :
@@ -77,5 +56,3 @@ public theorem isLocalization_quotient_atPrime_of_mem_iff
   rwa [hsub] at hloc
 
 end DCAG
-
-end

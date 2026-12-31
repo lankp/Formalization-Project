@@ -2,54 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/OpenImmersion/ModuleExtensionByZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules; docstrings.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
 public import Mathlib.CategoryTheory.Adjunction.Triple
 public import Mathlib.Topology.Sheaves.Sheafify
-public import Preliminaries.Topology.OpenSubspace
 public import Preliminaries.SheavesOnSpaces.Stalk.Restrict
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Topology.OpenSubspace
 
 /-!
-# Stacks 00AB — extension by zero of modules along an open immersion
+# Extension by zero of modules along an open immersion
 
-Let `(X, 𝒪)` be a ringed space, let `U ⊆ X` be open with inclusion `j : U → X`, and let `𝒪|_U` be
-the restriction of `𝒪` to `U`. Stacks 00AB says that the extension-by-zero functor
-`j_! : Mod(𝒪|_U) ⥤ Mod(𝒪)` is fully faithful and that a sheaf `G` of `𝒪`-modules lies in its
-essential image exactly when the stalk `G_x` vanishes for every `x ∈ X ∖ U`. Both clauses are
-`full_and_faithful_and_essImage_jShriek`.
+Let $(X, \mathcal O)$ be a ringed space and $j : U \to X$ the inclusion of an open subset. The
+restriction $j^*$ of modules has the left adjoint $j_!$, the extension by zero, and the right
+adjoint $j_*$. The functor $j_!$ is fully faithful, and $j_! j^* G \to G$ is an isomorphism if the
+stalks of $G$ outside $U$ are zero.
 
-## Shape of the formalization
+## Main definitions
 
-`Mod(𝒪)` is Mathlib's `SheafOfModules 𝒪` for the Grothendieck topology of `Opens X`, and `𝒪|_U`
-is the pushforward of `𝒪` along the functor `Opens U ⥤ Opens X` taking an open of `U` to its
-image. Restriction of modules `j^*` is `SheafOfModules.pushforward` along that functor, and
-`j_!` is its left adjoint `SheafOfModules.pullback`, which Mathlib provides.
+* `ExtensionByZeroModules.jStar`, `ExtensionByZeroModules.jShriek`,
+  `ExtensionByZeroModules.jPush`: the functors $j^*$, $j_!$ and $j_*$.
+* `ExtensionByZeroModules.openImmersionTriple`: the adjunctions $j_! \dashv j^* \dashv j_*$.
 
-* Full faithfulness is formal: `j_!`, `j^*` and the pushforward `j_*` form an adjoint triple, the
-  counit of `j^* ⊣ j_*` is invertible because `j⁻¹ j (W) = W` for an open `W ⊆ U`, and in an
-  adjoint triple that is equivalent to invertibility of the unit of `j_! ⊣ j^*`.
-* The essential-image description is checked on stalks. The key input is that the presheaf-level
-  extension by zero `j_{p!}` has no sections over an open `V ⊄ U`. This is proved by writing a
-  presheaf of modules as a cokernel of a morphism between coproducts of free presheaves of
-  modules on Yoneda presheaves (`PresheafOfModules.isColimitFreeYonedaCoproductsCokernelCofork`),
-  which `j_{p!}` preserves, and computing that `j_{p!}` sends the free presheaf on `yoneda W` for
-  an open `W ⊆ U` to the free presheaf on `yoneda (j W)`, whose sections over `V ⊄ U` are the
-  free module on the empty set of maps `V ⟶ j W`.
+## Main results
 
-Sheafification does not change stalks, so the stalk of `j_! F` off `U` vanishes as well; and a
-morphism of sheaves of modules that is invertible on all stalks is invertible, because forgetting
-the module structure reflects isomorphisms.
+* `ExtensionByZeroModules.isIso_jShriekAdjunction_unit`: $F \to j^* j_! F$ is an isomorphism.
+* `ExtensionByZeroModules.isZero_stalk_jShriek`: the stalks of $j_! F$ outside $U$ are zero.
+* `ExtensionByZeroModules.isIso_of_stalk_isIso`: a homomorphism of $\mathcal O$-modules is an
+  isomorphism if it is one on every stalk.
+* `ExtensionByZeroModules.counit_isIso_of_stalk_isZero`: $j_! j^* G \to G$ is an isomorphism if
+  $G_x = 0$ for $x \notin U$.
+
+## Implementation notes
+
+Modules are Mathlib's `SheafOfModules` on the site `Opens X`, and $j^*$ is the pushforward along
+the functor `Opens U ⥤ Opens X`, which maps an open subset of $U$ to its image.
+
+## References
+
+* [Stacks Project, Tag 00AB](https://stacks.math.columbia.edu/tag/00AB)
 -/
 
 @[expose] public section
 
-open CategoryTheory TopologicalSpace Opposite Limits
+open CategoryTheory DCAG.Topology TopologicalSpace Opposite Limits
 
 universe u
 
@@ -59,28 +61,27 @@ attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardCont
 
 variable {X : TopCat.{u}} (U : Opens X)
 
-/-- The image functor on opens of an open embedding is continuous for the topologies of opens. -/
+/-- The functor `Opens U ⥤ Opens X` is continuous. -/
 instance imF_isContinuous : (TopCat.Presheaf.imF U).IsContinuous
-    (Opens.grothendieckTopology (DCAG.Topology.openSubspace U)) (Opens.grothendieckTopology X) :=
+    (Opens.grothendieckTopology (openSubspace U)) (Opens.grothendieckTopology X) :=
   U.isOpenEmbedding.functor_isContinuous
 
 variable (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 
-/-- The restriction `𝒪|_U` of the sheaf of rings `𝒪` to the open subspace `U`. -/
-noncomputable abbrev resRing : Sheaf (Opens.grothendieckTopology (DCAG.Topology.openSubspace U))
-    RingCat.{u} :=
+/-- The restriction $\mathcal O|_U$ of the sheaf of rings $\mathcal O$. It is an `abbrev` so that
+the lemmas on the pushforward of sheaves apply. -/
+noncomputable abbrev resRing : Sheaf (Opens.grothendieckTopology (openSubspace U)) RingCat.{u} :=
   ((TopCat.Presheaf.imF U).sheafPushforwardContinuous RingCat.{u}
-    (Opens.grothendieckTopology (DCAG.Topology.openSubspace U)) (Opens.grothendieckTopology X)).obj
-        O
+    (Opens.grothendieckTopology (openSubspace U)) (Opens.grothendieckTopology X)).obj O
 
-/-- Restriction of presheaves of modules along `j` has a left adjoint. -/
+/-- The restriction of presheaves of modules has a left adjoint. -/
 instance presheafPushforwardIsRightAdjoint :
     (PresheafOfModules.pushforward.{u} (F := TopCat.Presheaf.imF U) (R := O.obj)
       (S := (resRing U O).obj)
       (𝟙 (resRing U O) : resRing U O ⟶ resRing U O).hom).IsRightAdjoint :=
   PresheafOfModules.instIsRightAdjointPushforward _
 
-/-- Restriction of sheaves of modules along `j` has a left adjoint, namely `j_!`. -/
+/-- The restriction of sheaves of modules has a left adjoint. -/
 @[sga "4 IV 11.3.1" "special case"]
 instance sheafPushforwardIsRightAdjoint :
     (SheafOfModules.pushforward.{u} (F := TopCat.Presheaf.imF U) (R := O) (S := resRing U O)
@@ -88,42 +89,40 @@ instance sheafPushforwardIsRightAdjoint :
   have := presheafPushforwardIsRightAdjoint U O
   exact SheafOfModules.instIsRightAdjointPushforward _
 
-/-- **Restriction of modules to an open subspace**, `j^* : Mod(𝒪) ⥤ Mod(𝒪|_U)`. On sections it
-is `(j^*M)(W) = M(j(W))`, with `𝒪|_U(W) = 𝒪(j(W))` acting. -/
+/-- The restriction $j^*$ of $\mathcal O$-modules to $U$. -/
 noncomputable def jStar : SheafOfModules.{u} O ⥤ SheafOfModules.{u} (resRing U O) :=
   SheafOfModules.pushforward (𝟙 (resRing U O))
 
-/-- **Extension by zero**, `j_! : Mod(𝒪|_U) ⥤ Mod(𝒪)`, defined as the left adjoint of the
-restriction functor `j^*`. -/
+/-- The extension by zero $j_!$, the left adjoint of $j^*$. -/
 noncomputable def jShriek : SheafOfModules.{u} (resRing U O) ⥤ SheafOfModules.{u} O :=
   SheafOfModules.pullback (𝟙 (resRing U O))
 
-/-- **`j_! ⊣ j^*`**: extension by zero is left adjoint to restriction. -/
+/-- The adjunction $j_! \dashv j^*$. -/
 noncomputable def jShriekAdjunction : jShriek U O ⊣ jStar U O :=
   SheafOfModules.pullbackPushforwardAdjunction (𝟙 (resRing U O))
 
-/-- The morphism of sheaves of rings `𝒪 ⟶ j_*(𝒪|_U)` given by restricting a section over `V` to
-`V ∩ U`. -/
+/-- The homomorphism $\mathcal O \to j_*(\mathcal O|_U)$, which restricts a section over $V$ to
+$V \cap U$. -/
 noncomputable def toPushRing :
     O ⟶ ((Opens.map U.inclusion').sheafPushforwardContinuous RingCat.{u}
-      (Opens.grothendieckTopology X) (Opens.grothendieckTopology
-          (DCAG.Topology.openSubspace U))).obj (resRing U O) :=
+      (Opens.grothendieckTopology X) (Opens.grothendieckTopology (openSubspace U))).obj
+      (resRing U O) :=
   ⟨Functor.whiskerRight (NatTrans.op U.isOpenEmbedding.isOpenMap.adjunction.counit) O.obj⟩
 
-/-- **Pushforward of modules along an open immersion**, `j_* : Mod(𝒪|_U) ⥤ Mod(𝒪)`. -/
+/-- The direct image $j_*$ of $\mathcal O|_U$-modules. -/
 noncomputable def jPush : SheafOfModules.{u} (resRing U O) ⥤ SheafOfModules.{u} O :=
   SheafOfModules.pushforward (toPushRing U O)
 
-/-- First compatibility of `toPushRing` with the poset adjunction `imF ⊣ j⁻¹`. -/
-lemma toPushRing_left :
+/-- The restriction $\mathcal O(V) \to \mathcal O(j(j^{-1}(V)))$ is `toPushRing`. -/
+theorem toPushRing_left :
     Functor.whiskerRight (NatTrans.op U.isOpenEmbedding.isOpenMap.adjunction.counit) O.obj =
       (toPushRing U O).hom ≫ (Opens.map U.inclusion').op.whiskerLeft
         (𝟙 (resRing U O) : resRing U O ⟶ resRing U O).hom :=
   rfl
 
-/-- The triangle identity of the poset adjunction `imF ⊣ j⁻¹`, transported into `𝒪`: over an
-open `W` of `U`, restricting from `j(W)` to `j(j⁻¹(j(W)))` and back is the identity. -/
-lemma map_counit_comp_map_unit (W : (Opens (DCAG.Topology.openSubspace U))ᵒᵖ) :
+/-- For an open subset $W$ of $U$ the composite
+$\mathcal O(j(W)) \to \mathcal O(j(j^{-1}(j(W)))) \to \mathcal O(j(W))$ is the identity. -/
+theorem map_counit_comp_map_unit (W : (Opens (openSubspace U))ᵒᵖ) :
     O.obj.map (U.isOpenEmbedding.isOpenMap.adjunction.counit.app
           ((TopCat.Presheaf.imF U).obj W.unop)).op ≫
         O.obj.map ((TopCat.Presheaf.imF U).map
@@ -136,8 +135,9 @@ lemma map_counit_comp_map_unit (W : (Opens (DCAG.Topology.openSubspace U))ᵒᵖ
       Subsingleton.elim _ _, op_id]
   simp
 
-/-- Second compatibility of `toPushRing` with the poset adjunction `imF ⊣ j⁻¹`. -/
-lemma toPushRing_right :
+/-- The composite $\mathcal O|_U \to j^{-1} j_* (\mathcal O|_U) \to \mathcal O|_U$ is the
+identity. -/
+theorem toPushRing_right :
     (𝟙 (resRing U O) : resRing U O ⟶ resRing U O).hom ≫
         (TopCat.Presheaf.imF U).op.whiskerLeft (toPushRing U O).hom ≫
         Functor.whiskerRight (NatTrans.op U.isOpenEmbedding.isOpenMap.adjunction.unit)
@@ -145,28 +145,19 @@ lemma toPushRing_right :
   ext W : 2
   exact map_counit_comp_map_unit U O W
 
-/-- **`j^* ⊣ j_*`**: restriction to an open subspace is left adjoint to pushforward. -/
+/-- The adjunction $j^* \dashv j_*$. -/
 noncomputable def jStarAdjunction : jStar U O ⊣ jPush U O :=
   SheafOfModules.pushforwardPushforwardAdj U.isOpenEmbedding.isOpenMap.adjunction _ _
     (toPushRing_left U O) (toPushRing_right U O)
 
-/-- The composite `Opens U ⥤ Opens X ⥤ Opens U` of the image functor and the preimage functor is
-continuous. -/
-instance imF_comp_isContinuous : (TopCat.Presheaf.imF U ⋙ Opens.map U.inclusion').IsContinuous
-    (Opens.grothendieckTopology (DCAG.Topology.openSubspace U))
-        (Opens.grothendieckTopology (DCAG.Topology.openSubspace U)) :=
-  Functor.isContinuous_comp _ _ _ (Opens.grothendieckTopology X) _
-
-/-- The unit of the poset adjunction `imF ⊣ j⁻¹` is invertible: `j⁻¹(j(W)) = W` for an open `W` of
-`U`, and any two parallel morphisms of opens agree. -/
+/-- For an open subset $W$ of $U$, $W \to j^{-1}(j(W))$ is an isomorphism. -/
 instance isIso_adjunction_unit : IsIso U.isOpenEmbedding.isOpenMap.adjunction.unit := by
   rw [NatTrans.isIso_iff_isIso_app]
   intro W
   exact ⟨homOfLE (le_of_eq (Opens.map_functor_eq W)), Subsingleton.elim _ _,
     Subsingleton.elim _ _⟩
 
-/-- **`j^* j_* = id`.** Restricting the pushforward of a sheaf of `𝒪|_U`-modules back to `U`
-recovers it, because `j⁻¹(j(W)) = W` for an open `W ⊆ U`. -/
+/-- The isomorphism $j^* j_* \cong \mathrm{id}$. -/
 noncomputable def jStarPushIso :
     jPush U O ⋙ jStar U O ≅ 𝟭 (SheafOfModules.{u} (resRing U O)) :=
   SheafOfModules.pushforwardComp (𝟙 (resRing U O)) (toPushRing U O) ≪≫
@@ -174,88 +165,87 @@ noncomputable def jStarPushIso :
     SheafOfModules.pushforwardCongr (by ext W : 3; exact map_counit_comp_map_unit U O W) ≪≫
     SheafOfModules.pushforwardId _
 
-/-- The counit of `j^* ⊣ j_*` is invertible. -/
+/-- The counit $j^* j_* F \to F$ is an isomorphism. -/
 instance isIso_jStarAdjunction_counit : IsIso (jStarAdjunction U O).counit :=
   (jStarAdjunction U O).isIso_counit_of_iso (jStarPushIso U O)
 
-/-- The adjoint triple `j_! ⊣ j^* ⊣ j_*` of an open immersion, for sheaves of modules. -/
+/-- The adjunctions $j_! \dashv j^* \dashv j_*$. -/
 noncomputable def openImmersionTriple :
     Adjunction.Triple (jShriek U O) (jStar U O) (jPush U O) :=
   ⟨jShriekAdjunction U O, jStarAdjunction U O⟩
 
-/-- The unit of `j_! ⊣ j^*` is invertible: `j^* j_! = id`. -/
-theorem isIso_jShriekAdjunction_unit : IsIso (jShriekAdjunction U O).unit := by
-  rw [show jShriekAdjunction U O = (openImmersionTriple U O).adj₁ from rfl,
-    (openImmersionTriple U O).isIso_unit_iff_isIso_counit]
-  exact isIso_jStarAdjunction_counit U O
+/-- The unit $F \to j^* j_! F$ is an isomorphism. -/
+theorem isIso_jShriekAdjunction_unit : IsIso (jShriekAdjunction U O).unit :=
+  (openImmersionTriple U O).isIso_unit_iff_isIso_counit.2 (isIso_jStarAdjunction_counit U O)
 
-/-! ### The presheaf-level extension by zero vanishes away from `U` -/
+/-! ### The extension by zero of presheaves outside $U$ -/
 
-/-- The restriction functor `j_p : PSh-Mod(𝒪) ⥤ PSh-Mod(𝒪|_U)` on presheaves of modules. -/
+/-- The restriction of presheaves of modules to $U$. It is an `abbrev` so that the lemmas on the
+pushforward of presheaves apply. -/
 noncomputable abbrev jpStar :
     PresheafOfModules.{u} O.obj ⥤ PresheafOfModules.{u} (resRing U O).obj :=
   PresheafOfModules.pushforward (𝟙 (resRing U O) : resRing U O ⟶ resRing U O).hom
 
-/-- The presheaf-level extension by zero `j_{p!}`, the left adjoint of `j_p`. -/
+/-- The left adjoint $j_{p!}$ of the restriction of presheaves of modules. It is an `abbrev` so
+that the lemmas on the pullback of presheaves apply. -/
 noncomputable abbrev jpShriek :
     PresheafOfModules.{u} (resRing U O).obj ⥤ PresheafOfModules.{u} O.obj :=
   PresheafOfModules.pullback (𝟙 (resRing U O) : resRing U O ⟶ resRing U O).hom
 
-/-- Evaluation of `j_{p!}M` is corepresented by `j_{p!}M`, by the adjunction `j_{p!} ⊣ j_p`. -/
+/-- The presheaf $j_{p!} M$ corepresents $N \mapsto \mathrm{Hom}(M, N|_U)$. -/
 noncomputable def jpShriekCorepresentableBy (M : PresheafOfModules.{u} (resRing U O).obj) :
     (jpStar U O ⋙ coyoneda.obj (op M)).CorepresentableBy ((jpShriek U O).obj M) where
   homEquiv {N} := (PresheafOfModules.pullbackPushforwardAdjunction _).homEquiv M N
   homEquiv_comp _ _ :=
     (PresheafOfModules.pullbackPushforwardAdjunction _).homEquiv_naturality_right _ _
 
-/-- `j_{p!}` takes the free presheaf of modules on a Yoneda presheaf of an open `W ⊆ U` to the
-free presheaf of modules on the Yoneda presheaf of the image `j(W)`. -/
-noncomputable def jpShriekFreeYonedaIso (W : Opens (DCAG.Topology.openSubspace U)) :
+/-- For an open subset $W$ of $U$, $j_{p!}$ takes the free presheaf of modules on $W$ to the free
+presheaf of modules on $j(W)$. -/
+noncomputable def jpShriekFreeYonedaIso (W : Opens (openSubspace U)) :
     (jpShriek U O).obj ((PresheafOfModules.free (resRing U O).obj).obj (yoneda.obj W)) ≅
       (PresheafOfModules.free O.obj).obj (yoneda.obj ((TopCat.Presheaf.imF U).obj W)) :=
   (jpShriekCorepresentableBy U O _).uniqueUpToIso
     (PresheafOfModules.pushforwardCompCoyonedaFreeYonedaCorepresentableBy _ W)
 
-/-- The image in `X` of an open subset of `U` is contained in `U`. -/
-lemma imF_le (W : Opens (DCAG.Topology.openSubspace U)) : (TopCat.Presheaf.imF U).obj W ≤ U := by
+/-- The image in $X$ of an open subset of $U$ is contained in $U$. -/
+theorem imF_le (W : Opens (openSubspace U)) : (TopCat.Presheaf.imF U).obj W ≤ U := by
   rintro x ⟨y, _, rfl⟩
   exact y.2
 
-/-- An open of `X` not contained in `U` is not contained in the image of any open of `U`. -/
-lemma not_le_imF {V : Opens X} (hV : ¬ V ≤ U) (W : Opens (DCAG.Topology.openSubspace U)) :
+/-- An open subset of $X$ that is not contained in $U$ is not contained in the image of an open
+subset of $U$. -/
+private theorem not_le_imF {V : Opens X} (hV : ¬ V ≤ U) (W : Opens (openSubspace U)) :
     ¬ V ≤ (TopCat.Presheaf.imF U).obj W :=
-  fun h => hV (h.trans (imF_le U W))
+  fun h ↦ hV (h.trans (imF_le U W))
 
-/-- The free presheaf of modules on a Yoneda presheaf `yoneda V'` has no nonzero sections over an
-open `V ⊄ V'`, since there `yoneda V'` is empty. -/
-lemma isZero_free_yoneda_obj {V V' : Opens X} (h : ¬ V ≤ V') :
+/-- The free presheaf of modules on $V'$ is zero on an open subset $V \not\subseteq V'$. -/
+private theorem isZero_free_yoneda_obj {V V' : Opens X} (h : ¬ V ≤ V') :
     IsZero (((PresheafOfModules.free O.obj).obj (yoneda.obj V')).obj (op V)) := by
   have : Subsingleton (((PresheafOfModules.free O.obj).obj (yoneda.obj V')).obj (op V)) :=
-    ⟨fun _ _ => Finsupp.ext fun f => (h (leOfHom f)).elim⟩
+    ⟨fun _ _ ↦ Finsupp.ext fun f ↦ (h (leOfHom f)).elim⟩
   exact ModuleCat.isZero_of_subsingleton _
 
-/-- `j_{p!}` of the free presheaf of modules on `yoneda W`, `W ⊆ U`, has no sections outside
-`U`: its sections over `V` are the free module on the maps `V ⟶ j(W)`, and there are none when
-`V ⊄ U`. -/
-lemma isZero_jpShriek_freeYoneda_obj (W : Opens (DCAG.Topology.openSubspace U)) {V : Opens X}
+/-- The presheaf $j_{p!}$ of a free presheaf of modules on an open subset of $U$ is zero on
+$V \not\subseteq U$. -/
+private theorem isZero_jpShriek_freeYoneda_obj (W : Opens (openSubspace U)) {V : Opens X}
     (hV : ¬ V ≤ U) :
     IsZero (((jpShriek U O).obj
       ((PresheafOfModules.free (resRing U O).obj).obj (yoneda.obj W))).obj (op V)) :=
   (isZero_free_yoneda_obj O (not_le_imF U hV W)).of_iso
     ((PresheafOfModules.evaluation O.obj (op V)).mapIso (jpShriekFreeYonedaIso U O W))
 
-/-- `j_{p!}` is a left adjoint, hence preserves colimits indexed by categories in universe `u`. -/
+/-- The functor $j_{p!}$ preserves colimits. -/
 instance jpShriek_preservesColimitsOfSize :
     Limits.PreservesColimitsOfSize.{u, u} (jpShriek U O) :=
   (PresheafOfModules.pullbackPushforwardAdjunction _).leftAdjoint_preservesColimits
 
-/-- `j_{p!}` preserves colimits indexed by small categories such as `WalkingParallelPair`. -/
+/-- The functor $j_{p!}$ preserves colimits over categories of the lowest universe. -/
 instance jpShriek_preservesColimitsOfSizeZero :
     Limits.PreservesColimitsOfSize.{0, 0} (jpShriek U O) :=
   (PresheafOfModules.pullbackPushforwardAdjunction _).leftAdjoint_preservesColimits
 
-/-- If `j_{p!}` has no sections over `V` on the diagram of a colimit, it has none on the vertex. -/
-private lemma isZero_jpShriek_pt_of_isColimit {J : Type*} [Category J] {F : J ⥤ _}
+/-- If $j_{p!}$ is zero on $V$ for the objects of a diagram, then also for its colimit. -/
+private theorem isZero_jpShriek_pt_of_isColimit {J : Type*} [Category J] {F : J ⥤ _}
     {c : Cocone F} {V : Opens X}
     [PreservesColimit F (jpShriek U O ⋙ PresheafOfModules.evaluation O.obj (op V))]
     (hc : IsColimit c)
@@ -264,36 +254,35 @@ private lemma isZero_jpShriek_pt_of_isColimit {J : Type*} [Category J] {F : J �
   IsColimit.isZero_pt (isColimitOfPreserves (jpShriek U O ⋙ PresheafOfModules.evaluation O.obj
     (op V)) hc) (Functor.isZero _ h)
 
-/-- `j_{p!}` of a coproduct of free Yoneda presheaves has no sections outside `U`. -/
-lemma isZero_jpShriek_freeYonedaCoproduct (N : PresheafOfModules.{u} (resRing U O).obj)
+/-- The presheaf $j_{p!}$ of a coproduct of free presheaves of modules on open subsets of $U$ is
+zero on $V \not\subseteq U$. -/
+private theorem isZero_jpShriek_freeYonedaCoproduct (N : PresheafOfModules.{u} (resRing U O).obj)
     {V : Opens X} (hV : ¬ V ≤ U) :
     IsZero (((jpShriek U O).obj N.freeYonedaCoproduct).obj (op V)) :=
-  isZero_jpShriek_pt_of_isColimit U O (colimit.isColimit _) fun m =>
+  isZero_jpShriek_pt_of_isColimit U O (colimit.isColimit _) fun m ↦
     isZero_jpShriek_freeYoneda_obj U O m.as.1.unop hV
 
-/-- **`j_{p!}M` has no sections over an open not contained in `U`.** Every presheaf of modules is
-a cokernel of a morphism between coproducts of free Yoneda presheaves, and `j_{p!}` preserves
-that colimit, so the vanishing propagates from the free Yoneda case. -/
-lemma isZero_jpShriek_obj (M : PresheafOfModules.{u} (resRing U O).obj)
+/-- The presheaf $j_{p!} M$ is zero on an open subset $V \not\subseteq U$. -/
+theorem isZero_jpShriek_obj (M : PresheafOfModules.{u} (resRing U O).obj)
     {V : Opens X} (hV : ¬ V ≤ U) : IsZero (((jpShriek U O).obj M).obj (op V)) :=
-  isZero_jpShriek_pt_of_isColimit U O M.isColimitFreeYonedaCoproductsCokernelCofork fun j => by
+  isZero_jpShriek_pt_of_isColimit U O M.isColimitFreeYonedaCoproductsCokernelCofork fun j ↦ by
     cases j <;> exact isZero_jpShriek_freeYonedaCoproduct U O _ hV
 
-/-- The abelian presheaf underlying `j_{p!}M` vanishes on opens not contained in `U`. -/
-lemma isZero_jpShriek_presheaf_obj (M : PresheafOfModules.{u} (resRing U O).obj)
+/-- The presheaf of abelian groups of $j_{p!} M$ is zero on an open subset $V \not\subseteq U$. -/
+private theorem isZero_jpShriek_presheaf_obj (M : PresheafOfModules.{u} (resRing U O).obj)
     {V : Opens X} (hV : ¬ V ≤ U) : IsZero (((jpShriek U O).obj M).presheaf.obj (op V)) :=
   @AddCommGrpCat.isZero_of_subsingleton _
     (ModuleCat.isZero_iff_subsingleton.1 (isZero_jpShriek_obj U O M hV))
 
-/-- **The stalk of `j_{p!}M` at a point outside `U` is zero.** No open neighbourhood of such a
-point is contained in `U`, so the filtered colimit computing the stalk is a colimit of zeros. -/
-lemma isZero_stalk_jpShriek (M : PresheafOfModules.{u} (resRing U O).obj) (x : X) (hx : x ∉ U) :
+/-- The stalk of $j_{p!} M$ at a point outside $U$ is zero. -/
+private theorem isZero_stalk_jpShriek (M : PresheafOfModules.{u} (resRing U O).obj) (x : X)
+    (hx : x ∉ U) :
     IsZero (TopCat.Presheaf.stalk (X := X) ((jpShriek U O).obj M).presheaf x) := by
-  refine Limits.IsColimit.isZero_pt (Limits.colimit.isColimit _) (Functor.isZero _ fun V => ?_)
-  exact isZero_jpShriek_presheaf_obj U O M fun hle => hx (hle V.unop.2)
+  refine Limits.IsColimit.isZero_pt (Limits.colimit.isColimit _) (Functor.isZero _ fun V ↦ ?_)
+  exact isZero_jpShriek_presheaf_obj U O M fun hle ↦ hx (hle V.unop.2)
 
-/-- The abelian sheaf underlying `j_! F` is the sheafification of the abelian presheaf
-underlying `j_{p!}F`. -/
+/-- The sheaf of abelian groups of $j_! F$ is the sheafification of the presheaf of abelian groups
+of $j_{p!} F$. -/
 noncomputable def jShriekPresheafIso (F : SheafOfModules.{u} (resRing U O)) :
     ((jShriek U O).obj F).val.presheaf ≅
       (sheafToPresheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).obj
@@ -303,8 +292,8 @@ noncomputable def jShriekPresheafIso (F : SheafOfModules.{u} (resRing U O)) :
       ((SheafOfModules.pullbackIso (𝟙 (resRing U O))).app F) ≪≫
     (PresheafOfModules.sheafificationCompForgetCompToPresheaf (𝟙 O.obj)).app _
 
-/-- **Stacks 00AB, stalks off `U`.** The stalk of `j_! F` at a point outside `U` is zero:
-sheafification does not change stalks, and the stalk of `j_{p!}F` there is zero. -/
+/-- The stalk of $j_! F$ at a point outside $U$ is zero ([Stacks Project, Tag
+00AB](https://stacks.math.columbia.edu/tag/00AB)). -/
 theorem isZero_stalk_jShriek (F : SheafOfModules.{u} (resRing U O)) (x : X) (hx : x ∉ U) :
     IsZero (TopCat.Presheaf.stalk (X := X) ((jShriek U O).obj F).val.presheaf x) := by
   have hiso : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
@@ -316,18 +305,15 @@ theorem isZero_stalk_jShriek (F : SheafOfModules.{u} (resRing U O)) (x : X) (hx 
         ((jpShriek U O).obj F.val).presheaf))).symm).of_iso
     ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).mapIso (jShriekPresheafIso U O F))
 
-/-! ### Recognising isomorphisms of sheaves of modules stalkwise -/
+/-! ### Isomorphisms on stalks -/
 
-section StalkwiseIso
-
-/-- The abelian presheaf underlying a sheaf of `𝒪`-modules. -/
+/-- The presheaf of abelian groups of an $\mathcal O$-module. It is an `abbrev` so that the lemmas
+on the composite of the two functors apply. -/
 noncomputable abbrev toAb : SheafOfModules.{u} O ⥤ TopCat.Presheaf AddCommGrpCat.{u} X :=
   SheafOfModules.forget O ⋙ PresheafOfModules.toPresheaf O.obj
 
-/-- A morphism of sheaves of `𝒪`-modules which is an isomorphism on every stalk is an
-isomorphism: the underlying morphism of abelian sheaves is one, and forgetting the module
-structure reflects isomorphisms. -/
-lemma isIso_of_stalk_isIso {M N : SheafOfModules.{u} O} (f : M ⟶ N)
+/-- A homomorphism of $\mathcal O$-modules is an isomorphism if it is one on every stalk. -/
+theorem isIso_of_stalk_isIso {M N : SheafOfModules.{u} O} (f : M ⟶ N)
     (h : ∀ x : X, IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
       ((toAb O).map f))) : IsIso f := by
   have h' : ∀ x : X, IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
@@ -336,26 +322,22 @@ lemma isIso_of_stalk_isIso {M N : SheafOfModules.{u} O} (f : M ⟶ N)
     TopCat.Presheaf.isIso_of_stalkFunctor_map_iso ((SheafOfModules.toSheaf O).map f)
   exact isIso_of_reflects_iso f (SheafOfModules.toSheaf O)
 
-end StalkwiseIso
+/-! ### The counit -/
 
-/-! ### The counit is an isomorphism when the stalks vanish off `U` -/
-
-/-- On underlying abelian presheaves, `j^*` is precomposition with the image functor on opens. -/
-lemma toAb_jStar_map {M N : SheafOfModules.{u} O} (f : M ⟶ N) :
+/-- On presheaves of abelian groups $j^*$ is the composition with `Opens U ⥤ Opens X`. -/
+theorem toAb_jStar_map {M N : SheafOfModules.{u} O} (f : M ⟶ N) :
     (toAb (resRing U O)).map ((jStar U O).map f) =
       Functor.whiskerLeft (TopCat.Presheaf.imF U).op ((toAb O).map f) :=
   rfl
 
-/-- **If `G_x = 0` for every `x ∉ U`, the counit `j_!(j^*G) ⟶ G` is an isomorphism.** It suffices
-to check this on stalks. At a point of `U` it follows from the right triangle identity together
-with invertibility of the unit, transported through the identification of the stalks of a
-restriction. At a point outside `U` both stalks vanish. -/
+/-- If $G_x = 0$ for every $x \notin U$, then $j_! j^* G \to G$ is an isomorphism ([Stacks
+Project, Tag 00AB](https://stacks.math.columbia.edu/tag/00AB)). -/
 theorem counit_isIso_of_stalk_isZero (G : SheafOfModules.{u} O)
     (hG : ∀ x : X, x ∉ U → IsZero (TopCat.Presheaf.stalk (X := X) G.val.presheaf x)) :
     IsIso ((jShriekAdjunction U O).counit.app G) := by
   have := isIso_jShriekAdjunction_unit U O
   set φ := (jShriekAdjunction U O).counit.app G
-  refine isIso_of_stalk_isIso O φ fun x => ?_
+  refine isIso_of_stalk_isIso O φ fun x ↦ ?_
   by_cases hx : x ∈ U
   · have hR : IsIso ((jStar U O).map φ) :=
       isIso_of_hom_comp_eq_id _ ((jShriekAdjunction U O).right_triangle_components G)

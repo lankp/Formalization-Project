@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DifferentialsAffine/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -14,47 +15,24 @@ public import Mathlib.RingTheory.Localization.Away.Basic
 /-!
 # Derivations of the structure sheaf on an affine open
 
-Let `X` be a scheme, let `M` be an `𝒪_X`-module and let `U` be an affine open of `X`, so that
-`A := Γ(X, U)` is the coordinate ring of `U`. A *derivation of the structure sheaf over `U`* is a
-family of additive maps `Γ(X, W) → Γ(M, W)`, one for each open `W ⊆ U`, which satisfies the
-Leibniz rule and commutes with the restriction maps. This file proves that such a family is the
-same thing as a single additive Leibniz map `A → Γ(M, U)`: the family is determined by its value
-on `U`, and every Leibniz map on `U` extends to a family.
-
-This is the affine computation underlying the construction of the sheaf of relative differentials
-of a morphism of schemes: once one knows that derivations of `𝒪_X` over an affine open are ring
-derivations of its coordinate ring, the sections of `Ω_{X/S}` over an affine open can be computed.
+Let `U` be an affine open of a scheme `X` and `M` an `𝒪_X`-module. A derivation of the structure
+sheaf over `U` is a family of additive maps `Γ(X, W) → Γ(M, W)`, one for each open `W ⊆ U`, that
+satisfies the Leibniz rule and commutes with restriction. Such a family is the same as one additive
+Leibniz map `Γ(X, U) → Γ(M, U)`.
 
 ## Main results
 
-* `eq_of_eq_on_affineOpen` is its uniqueness half, stated separately because it is what one
-  needs to recognise a derivation of sheaves from its effect on an affine open.
-* `exists_restrictions` is its existence half.
-* `restrictions_apply_eq_zero` records that the family annihilates the restrictions of whatever
-  the given map on `U` annihilates, so the correspondence matches derivations relative to a base
-  with ring derivations relative to a base.
-* `addMonoidHom_eq_of_isLocalization` and `exists_addMonoidHom_of_isLocalization` are the
-  ring-theoretic input: a derivation into a module over a localization is uniquely determined
-  by, and can be freely prescribed on, the base ring.
+* `DCAG.AlgebraicGeometry.DifferentialsAffine.eq_of_eq_on_affineOpen`: the family is determined by
+  its value on `U`.
+* `DCAG.AlgebraicGeometry.DifferentialsAffine.exists_restrictions`: every Leibniz map on `U` extends
+  to a family.
+* `DCAG.AlgebraicGeometry.DifferentialsAffine.addMonoidHom_eq_of_isLocalization`,
+  `DCAG.AlgebraicGeometry.DifferentialsAffine.exists_addMonoidHom_of_isLocalization`: a derivation
+  with values in a module over a localization extends uniquely to the localization.
 
-## Implementation notes
+## References
 
-The family of maps is handled as an unbundled datum: a function
-`∀ W : X.Opens, W ≤ U → (Γ(X, W) →+ Γ(M, W))` together with the Leibniz rule and the restriction
-compatibility as separate hypotheses. No new structure is introduced, so the results apply
-verbatim to the component maps of any of the existing notions of a derivation of presheaves of
-modules.
-
-The existence half is a gluing argument over the basic opens of `U`, which form a basis of the
-topology of `U`. On a basic open `D(g)` the sections of the structure sheaf are the localization
-`A_g`, so extending the given map amounts to extending a derivation along a localization; this is
-obtained from the universal property of the localization applied to the trivial square-zero
-extension `TrivSqZeroExt Γ(X, D(g)) Γ(M, D(g))`, whose unit group sees only the first coordinate.
-Prescribing a derivation is the same as prescribing a ring section of the projection of that
-extension, and a ring map out of a localization is prescribed by its restriction to the base.
-
-The uniqueness half is the Leibniz rule read on a localization: `g` acts invertibly on
-`Γ(M, D(g))`, so `g^n • d (a / g^n)` is a combination of values on `A`.
+* [Stacks Project, Tag 01UO](https://stacks.math.columbia.edu/tag/01UO)
 -/
 
 @[expose] public section
@@ -67,9 +45,8 @@ namespace DCAG.AlgebraicGeometry.DifferentialsAffine
 
 /-! ### Derivations into a module over a localization -/
 
-/-- An additive map out of a localization `S` of `A` satisfying the Leibniz rule with respect to
-a ring map `θ : S →+* B` and a `B`-module `N` is determined by its restriction along
-`algebraMap A S`: the localized elements act invertibly on `N`. -/
+/-- An additive map from a localization `S` of `A` to a `B`-module that satisfies the Leibniz rule
+along a ring map `θ : S →+* B` is determined by its restriction to `A`. -/
 theorem addMonoidHom_eq_of_isLocalization
     {A S B : Type*} [CommRing A] [CommRing S] [CommRing B] [Algebra A S] (P : Submonoid A)
     [IsLocalization P S] {N : Type*} [AddCommGroup N] [Module B N] (θ : S →+* B)
@@ -96,9 +73,7 @@ theorem exists_addMonoidHom_of_isLocalization
     ∃ E : S →+ N, (∀ x y : S, E (x * y) = x • E y + y • E x) ∧
       ∀ a : A, E (algebraMap A S a) = D a := by
   let _ : Module Sᵐᵒᵖ N :=
-    Module.compHom N
-      ({ toFun := MulOpposite.unop, map_one' := rfl, map_mul' := fun _ _ => mul_comm _ _,
-          map_zero' := rfl, map_add' := fun _ _ => rfl } : Sᵐᵒᵖ →+* S)
+    Module.compHom N ((RingHom.id S).fromOpposite fun _ _ => mul_comm _ _)
   let _ : IsCentralScalar S N := ⟨fun _ _ => rfl⟩
   have hD1 : D 1 = 0 := by simpa using hD 1 1
   let ψ : A →+* TrivSqZeroExt S N :=
@@ -110,29 +85,17 @@ theorem exists_addMonoidHom_of_isLocalization
   have hψ : ∀ y : P, IsUnit (ψ (y : A)) := fun y =>
     isUnit_iff_isUnit_fst.mpr (IsLocalization.map_units S y)
   let L : S →+* TrivSqZeroExt S N := IsLocalization.lift (S := S) (M := P) (g := ψ) hψ
-  let F : TrivSqZeroExt S N →+* S :=
-    { toFun := TrivSqZeroExt.fst, map_one' := fst_one, map_mul' := fst_mul,
-      map_zero' := fst_zero, map_add' := fst_add }
-  have hfst : ∀ x : S, (L x).fst = x := by
-    have h : F.comp L = RingHom.id S := by
-      apply IsLocalization.ringHom_ext P
-      ext a
-      change (L (algebraMap A S a)).fst = _
-      rw [IsLocalization.lift_eq]
-      rfl
-    exact RingHom.congr_fun h
+  have hfst : ∀ x : S, (L x).fst = x := RingHom.congr_fun <|
+    IsLocalization.ringHom_ext (j := (TrivSqZeroExt.fstHom S S N).toRingHom.comp L)
+      (k := RingHom.id S) P <|
+      RingHom.ext fun a => congrArg TrivSqZeroExt.fst (IsLocalization.lift_eq hψ a)
   refine ⟨AddMonoidHom.mk' (fun x => (L x).snd)
       (fun x y => congrArg TrivSqZeroExt.snd (map_add L x y)), ?_, ?_⟩
   · intro x y
     have h := congrArg TrivSqZeroExt.snd (map_mul L x y)
-    rw [snd_mul] at h
-    change (L (x * y)).snd = _
-    rw [h, hfst, hfst]
-    rfl
-  · intro a
-    change (L (algebraMap A S a)).snd = _
-    rw [IsLocalization.lift_eq]
-    rfl
+    rw [snd_mul, hfst, hfst] at h
+    exact h
+  · exact fun a => congrArg TrivSqZeroExt.snd (IsLocalization.lift_eq hψ a)
 
 /-! ### Restriction maps -/
 
@@ -144,17 +107,15 @@ variable {X : Scheme.{u}}
 theorem presheaf_restrict_restrict {W₁ W₂ W₃ : X.Opens} (h₁ : W₂ ≤ W₁) (h₂ : W₃ ≤ W₂)
     (a : Γ(X, W₁)) :
     X.presheaf.map (homOfLE h₂).op (X.presheaf.map (homOfLE h₁).op a) =
-      X.presheaf.map (homOfLE (h₂.trans h₁)).op a := by
-  rw [← CommRingCat.comp_apply, ← X.presheaf.map_comp]
-  rfl
+      X.presheaf.map (homOfLE (h₂.trans h₁)).op a :=
+  (Functor.map_comp_apply X.presheaf (homOfLE h₁).op (homOfLE h₂).op a).symm
 
 /-- Restricting sections of an `𝒪_X`-module twice is restricting once. -/
 theorem module_restrict_restrict (M : X.Modules) {W₁ W₂ W₃ : X.Opens} (h₁ : W₂ ≤ W₁)
     (h₂ : W₃ ≤ W₂) (a : Γ(M, W₁)) :
     M.presheaf.map (homOfLE h₂).op (M.presheaf.map (homOfLE h₁).op a) =
-      M.presheaf.map (homOfLE (h₂.trans h₁)).op a := by
-  rw [← CategoryTheory.comp_apply, ← M.presheaf.map_comp]
-  rfl
+      M.presheaf.map (homOfLE (h₂.trans h₁)).op a :=
+  (Functor.map_comp_apply M.presheaf (homOfLE h₁).op (homOfLE h₂).op a).symm
 
 end Restrict
 
@@ -190,9 +151,8 @@ section Correspondence
 
 variable {X : Scheme.{u}} {M : X.Modules}
 
-/-- A Leibniz, restriction-compatible family of additive maps on the opens contained in an
-affine open `U` is determined by its value on `U`. This is the uniqueness half of Stacks 01UO,
-for an affine open of an arbitrary scheme and without a base-ring condition. -/
+/-- A family of additive Leibniz maps on the opens contained in an affine open `U`, compatible with
+restriction, is determined by its value on `U` (compare Stacks 01UO). -/
 theorem eq_of_eq_on_affineOpen {U : X.Opens} (hU : IsAffineOpen U)
     (d d' : ∀ W : X.Opens, W ≤ U → (Γ(X, W) →+ Γ(M, W)))
     (hmul : ∀ (W : X.Opens) (hW : W ≤ U) (a b : Γ(X, W)),
@@ -322,10 +282,9 @@ theorem exists_gluing {W : X.Opens} (hW : W ≤ U) (s : Γ(X, W)) :
 
 end Family
 
-/-- A Leibniz additive map on an affine open `U` is the value on `U` of a Leibniz,
-restriction-compatible family of additive maps on the opens contained in `U`. This is the
-existence half of Stacks 01UO, for an affine open of an arbitrary scheme and without a
-base-ring condition. -/
+/-- An additive Leibniz map on an affine open `U` is the value on `U` of a family of additive
+Leibniz maps on the opens contained in `U` that is compatible with restriction (compare Stacks
+01UO). -/
 theorem exists_restrictions {U : X.Opens} (hU : IsAffineOpen U)
     (D : Γ(X, U) →+ Γ(M, U))
     (hD : ∀ a b : Γ(X, U), D (a * b) = a • D b + b • D a) :

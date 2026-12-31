@@ -2,89 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ModuleHomGlue/Pullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.AB
+public import Preliminaries.ModulesOnSites.Differentials
 public import Preliminaries.SheavesOnSpaces.ModuleHomGlue.Restrict
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 public import SchemeTheory.CohomologyOfSchemes.CoefficientNat.Basic
 
 /-!
-# Local morphism data presented as morphisms of inverse images
+# Morphisms of restrictions from morphisms of inverse images
 
-`library/Preliminaries/SheavesOnSpaces/ModuleHomGlue/Restrict.lean` glues a family of morphisms of
-*restrictions* `M|_{Z i} ⟶ N|_{Z i}` along the members of a cover of `Y` by open subschemes. A
-construction that pulls sheaves of modules back, however, produces its local morphisms as
-morphisms of *inverse images* `g^* M ⟶ g^* N`. Along an open immersion the two functors are
-identified by `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`, and this file carries
-the local data across that identification.
-
-Everything here is at the level of arbitrary schemes and arbitrary sheaves of modules: `Y` is any
-scheme, the morphisms are arbitrary open immersions, and `M` and `N` are arbitrary sheaves of
-`𝒪_Y`-modules.
+Along an open immersion `f`, the inverse image `f^*M` of a module is its restriction.  So a
+morphism `f^*M ⟶ f^*N` gives a morphism of restrictions, to which the glueing of
+`Preliminaries.SheavesOnSpaces.ModuleHomGlue.Restrict` applies.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ModuleHomGlue.ofPullback`: the morphism of restrictions corresponding
-  to a morphism of inverse images, namely the conjugate by
-  `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`.
+* `DCAG.AlgebraicGeometry.ModuleHomGlue.ofPullback`: the morphism of restrictions attached to a
+  morphism of inverse images.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ModuleHomGlue.ofPullback_pullback_map` and
-  `DCAG.AlgebraicGeometry.ModuleHomGlue.pullback_map_eq_of_restrictFunctor_map_eq`: the two
-  round trips at a *global* morphism `θ : M ⟶ N`. The restriction of `θ` is the `ofPullback` of
-  its inverse image, and conversely a morphism of inverse images whose `ofPullback` is the
-  restriction of `θ` is the inverse image of `θ` — the conversion is a bijection, so recognising a
-  morphism of inverse images as coming from a global one is the same problem on either side.
-* `DCAG.AlgebraicGeometry.ModuleHomGlue.ofPullback_pullbackComp`: **the conversion is
-  compatible with composition.** A morphism of inverse images along `g` whose inverse image along
-  `k` is transported to `k ≫ g` by `AlgebraicGeometry.Scheme.Modules.pullbackComp` becomes, on
-  restrictions, the restriction along `k` of `ofPullback g φ`, conjugated by
-  `AlgebraicGeometry.Scheme.Modules.restrictFunctorComp`. No comparison between restriction and
-  inverse image appears in that statement; it is an identity of morphisms of restrictions.
-* `DCAG.AlgebraicGeometry.ModuleHomGlue.localApp_ofPullback_eq`: the two morphisms of
-  restrictions then have the *same* action on the sections over an open of `Y` seen by both
-  covering schemes. This is the compatibility hypothesis of
-  `DCAG.AlgebraicGeometry.ModuleHomGlue.existsUnique_hom_of_restrict_cover` for a pair of
-  members of the cover one of which factors through the other.
-* `DCAG.AlgebraicGeometry.ModuleHomGlue.localApp_ofPullback_eq_of_refinement`: **that
-  hypothesis for an arbitrary pair of members, reduced to an equation of morphisms of sheaves of
-  modules over a common refinement.** A pair of members both seeing the open `V` is refined by
-  `V` itself, so the previous statement applied to each member in turn replaces the equation of
-  maps on sections by an equation of morphisms of inverse images — which is the form in which a
-  construction that produces its local data by pulling sheaves of modules back has them.
-
-## Implementation notes
-
-The mathematical input is the pseudofunctoriality of
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback` —
-`DCAG.CoefficientNaturality.restrictFunctorIsoPullback_comp`, which carries
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorComp` to
-`AlgebraicGeometry.Scheme.Modules.pullbackComp`. It is used only through the two
-cancellations `restrictFunctorComp_hom_comp_isoPullback` and
-`isoPullback_inv_comp_restrictFunctorComp_inv`, which solve that identity for the comparison at
-the composite; with those in hand `ofPullback_pullbackComp` is a composite of five morphisms
-rewritten at both ends.
-
-Descending to sections is then bookkeeping about equal opens. The sections of a restriction over
-`W` *are* the sections over the image `f ''ᵁ W`, so `localApp_eq_map` writes `localApp` as the
-action on the image open flanked by the two restriction maps along the equality of opens, and
-`appImage_restrictFunctorComp` is `rfl`: the components of `restrictFunctorComp` are presheaf
-restriction maps, and the identification of the sections of a restriction with the sections over
-the image is `Iso.refl`. That lemma has to be *stated* with the opens written out, because the
-composite assembled by rewriting has its intermediate objects in two spellings of one open and
-then `CategoryTheory.Category.assoc` no longer rewrites it. The last step is thinness of the
-lattice of opens, `DCAG.CoefficientNaturality.thin_map_comp₂`: the two restriction maps on
-either side of the action compose to the single one on the other side.
-
-No `stacks` attribute is attached: the file states no clause of a tag, it converts between two
-presentations of local morphism data.
+* `DCAG.AlgebraicGeometry.ModuleHomGlue.ofPullback_pullback_map`: the inverse image of a morphism
+  `M ⟶ N` gives its restriction.
+* `DCAG.AlgebraicGeometry.ModuleHomGlue.ofPullback_pullbackComp`: `ofPullback` is compatible with
+  composition of open immersions.
+* `DCAG.AlgebraicGeometry.ModuleHomGlue.localApp_ofPullback_eq_of_refinement`: two morphisms on
+  opens of a cover have equal components on an open if they agree on a common refinement.
 
 ## References
 
 * [Stacks Project, Tag 01XL](https://stacks.math.columbia.edu/tag/01XL)
-* [Stacks Project, Tag 07ZG](https://stacks.math.columbia.edu/tag/07ZG)
 -/
 
 @[expose] public noncomputable section
@@ -96,15 +47,16 @@ namespace DCAG.AlgebraicGeometry.ModuleHomGlue
 
 universe u
 
-/-- The morphism of restrictions corresponding to a morphism of inverse images. -/
-public def ofPullback {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] {M N : Y.Modules}
+/-- The morphism of restrictions `M|_X ⟶ N|_X` attached to a morphism `f^*M ⟶ f^*N`, for an open
+immersion `f : X ⟶ Y`. -/
+def ofPullback {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] {M N : Y.Modules}
     (φ : (Scheme.Modules.pullback f).obj M ⟶ (Scheme.Modules.pullback f).obj N) :
     M.restrict f ⟶ N.restrict f :=
   (Scheme.Modules.restrictFunctorIsoPullback f).hom.app M ≫ φ ≫
     (Scheme.Modules.restrictFunctorIsoPullback f).inv.app N
 
-/-- `ofPullback` takes the inverse image of a global morphism to its restriction. -/
-public theorem ofPullback_pullback_map {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
+/-- The morphism of restrictions attached to `f^*θ` is the restriction of `θ`. -/
+theorem ofPullback_pullback_map {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
     {M N : Y.Modules} (θ : M ⟶ N) :
     ofPullback f ((Scheme.Modules.pullback f).map θ) =
       (Scheme.Modules.restrictFunctor f).map θ := by
@@ -113,9 +65,9 @@ public theorem ofPullback_pullback_map {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenI
     ← (Scheme.Modules.restrictFunctorIsoPullback f).hom.naturality θ, Category.assoc,
     Iso.hom_inv_id_app, Category.comp_id]
 
-/-- A morphism of inverse images whose `ofPullback` is the restriction of a global morphism is the
-inverse image of that morphism. -/
-public theorem pullback_map_eq_of_restrictFunctor_map_eq {X Y : Scheme.{u}} (f : X ⟶ Y)
+/-- If the morphism of restrictions attached to `φ : f^*M ⟶ f^*N` is the restriction of `θ`, then
+`φ = f^*θ`. -/
+theorem pullback_map_eq_of_restrictFunctor_map_eq {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsOpenImmersion f] {M N : Y.Modules} (θ : M ⟶ N)
     (φ : (Scheme.Modules.pullback f).obj M ⟶ (Scheme.Modules.pullback f).obj N)
     (h : (Scheme.Modules.restrictFunctor f).map θ = ofPullback f φ) :
@@ -130,13 +82,11 @@ section Comp
 variable {Y Z₁ Z₂ : Scheme.{u}} (g : Z₁ ⟶ Y) [IsOpenImmersion g] (k : Z₂ ⟶ Z₁)
   [IsOpenImmersion k]
 
-/-- One half of the pseudofunctoriality of
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`, solved for the comparison at the
-composite: travelling from the restriction along `k ≫ g` to the inverse image along `k` of the
-inverse image along `g` is the comparison for `k ≫ g` followed by the inverse of
-`AlgebraicGeometry.Scheme.Modules.pullbackComp`. -/
+/-- The isomorphisms between restrictions and inverse images are compatible with composition: the
+passage from `M|_{Z₂}` to `k^*g^*M` through `(M|_{Z₁})|_{Z₂}` is the passage through `(k ≫ g)^*M`.
+-/
 @[reassoc]
-public theorem restrictFunctorComp_hom_comp_isoPullback (M : Y.Modules) :
+theorem restrictFunctorComp_hom_comp_isoPullback (M : Y.Modules) :
     (Scheme.Modules.restrictFunctorComp k g).hom.app M ≫
         (Scheme.Modules.restrictFunctor k).map
           ((Scheme.Modules.restrictFunctorIsoPullback g).hom.app M) ≫
@@ -149,11 +99,9 @@ public theorem restrictFunctorComp_hom_comp_isoPullback (M : Y.Modules) :
   rw [← cancel_mono ((Scheme.Modules.pullbackComp k g).hom.app M)]
   simp only [Category.assoc, pf, Iso.hom_inv_id_app_assoc, Iso.inv_hom_id_app, Category.comp_id]
 
-/-- The other half of the pseudofunctoriality of
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`: the same identity read backwards,
-from the inverse image along `k` of the inverse image along `g` to the restriction along
-`k ≫ g`. -/
-public theorem isoPullback_inv_comp_restrictFunctorComp_inv (N : Y.Modules) :
+/-- The inverse form of `restrictFunctorComp_hom_comp_isoPullback`: the two passages from `k^*g^*N`
+to `N|_{Z₂}` agree. -/
+theorem isoPullback_inv_comp_restrictFunctorComp_inv (N : Y.Modules) :
     (Scheme.Modules.restrictFunctorIsoPullback k).inv.app
           ((Scheme.Modules.pullback g).obj N) ≫
         (Scheme.Modules.restrictFunctor k).map
@@ -164,13 +112,9 @@ public theorem isoPullback_inv_comp_restrictFunctorComp_inv (N : Y.Modules) :
   have h := (IsIso.inv_eq_inv (f := _ ≫ _ ≫ _)).mpr (restrictFunctorComp_hom_comp_isoPullback g k N)
   simpa [IsIso.inv_comp, ← Functor.map_inv] using h
 
-/-- **A morphism of inverse images along a composite is the restriction of the corresponding
-morphism of inverse images along the second factor.** Transporting `φ` along the comparison
-`AlgebraicGeometry.Scheme.Modules.pullbackComp` produces, on restrictions, the restriction of
-`ofPullback g φ` along `k`, conjugated by
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorComp`. No comparison between restriction and
-inverse image survives in the conclusion: it is an identity between restrictions only. -/
-public theorem ofPullback_pullbackComp {M N : Y.Modules}
+/-- If `φ' : (k ≫ g)^*M ⟶ (k ≫ g)^*N` corresponds to `k^*φ`, the morphism of restrictions attached
+to `φ'` is the restriction along `k` of the one attached to `φ`. -/
+theorem ofPullback_pullbackComp {M N : Y.Modules}
     (φ : (Scheme.Modules.pullback g).obj M ⟶ (Scheme.Modules.pullback g).obj N)
     (φ' : (Scheme.Modules.pullback (k ≫ g)).obj M ⟶ (Scheme.Modules.pullback (k ≫ g)).obj N)
     (hφ : (Scheme.Modules.pullbackComp k g).inv.app M ≫
@@ -191,18 +135,14 @@ end Comp
 
 section LocalApp
 
-/-- The congruence isomorphism of the inverse image along a reflexive equality is the identity.
-
-Stated at `rfl` rather than at a hypothesis `f = f`: by proof irrelevance the two are
-definitionally equal, so nothing is lost, and `rw`/`simp` still match an arbitrary proof. -/
-public theorem pullbackCongr_rfl {X Y : Scheme.{u}} {f : X ⟶ Y} :
+/-- The isomorphism of inverse images given by `f = f` is the identity. -/
+theorem pullbackCongr_rfl {X Y : Scheme.{u}} {f : X ⟶ Y} :
     Scheme.Modules.pullbackCongr (rfl : f = f) = Iso.refl (Scheme.Modules.pullback f) :=
   eqToIso_refl _
 
-/-- `localApp` as a composite of restriction maps: the action on the sections over the image open,
-with the two sides put over `V` by the restriction maps of `M` and `N` along the equality of
-opens. -/
-public theorem localApp_eq_map {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
+/-- The component of a morphism of restrictions on an open `V = f(W)` is its component on `f(W)`,
+read through the equality of opens. -/
+theorem localApp_eq_map {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
     {M N : Y.Modules} (ψ : M.restrict f ⟶ N.restrict f) {W : X.Opens} {V : Y.Opens}
     (hWV : f ''ᵁ W = V) :
     localApp f ψ hWV =
@@ -212,11 +152,9 @@ public theorem localApp_eq_map {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion
   rw [localApp_image]
   simp
 
-/-- The action on sections of a morphism of restrictions along `k ≫ g` obtained from one along `g`
-by conjugating with `AlgebraicGeometry.Scheme.Modules.restrictFunctorComp`: it is the action of the
-original morphism on the sections over the image of `k ''ᵁ W`, read through the equality
-`(k ≫ g) ''ᵁ W = g ''ᵁ k ''ᵁ W` of opens of the target. -/
-public theorem appImage_restrictFunctorComp {Y Z₁ Z₂ : Scheme.{u}} (g : Z₁ ⟶ Y)
+/-- The component on `W` of the restriction along `k` of a morphism `ψ` is the component of `ψ` on
+`k(W)`. -/
+theorem appImage_restrictFunctorComp {Y Z₁ Z₂ : Scheme.{u}} (g : Z₁ ⟶ Y)
     [IsOpenImmersion g] (k : Z₂ ⟶ Z₁) [IsOpenImmersion k] {M N : Y.Modules}
     (ψ : M.restrict g ⟶ N.restrict g) (W : Z₂.Opens) :
     appImage (k ≫ g) ((Scheme.Modules.restrictFunctorComp k g).hom.app M ≫
@@ -227,19 +165,10 @@ public theorem appImage_restrictFunctorComp {Y Z₁ Z₂ : Scheme.{u}} (g : Z₁
         N.presheaf.map (eqToHom (Scheme.Hom.comp_image k g W)).op :=
   rfl
 
-/-- **Local morphism data given on inverse images is compatible along a refinement.** Let
-`g : Z₁ ⟶ Y` and `g' : Z₂ ⟶ Y` be open immersions with `g' = k ≫ g` for an open immersion
-`k : Z₂ ⟶ Z₁`, and let `φ` and `φ'` be morphisms of the inverse images of `M` and `N` along `g`
-and along `g'`. If `φ'` is the inverse image of `φ` along `k`, read through the comparisons
-`AlgebraicGeometry.Scheme.Modules.pullbackComp` and
-`AlgebraicGeometry.Scheme.Modules.pullbackCongr`, then the two induced morphisms of restrictions
-act in the same way on the sections over an open `V` of `Y`, however `V` is presented as an image
-on either side.
-
-This is the hypothesis of
-`DCAG.AlgebraicGeometry.ModuleHomGlue.existsUnique_hom_of_restrict_cover` for the pair of
-members of a cover one of which factors through the other. -/
-public theorem localApp_ofPullback_eq {Y Z₁ Z₂ : Scheme.{u}}
+/-- If `φ'` is the inverse image of `φ` along `k`, for `g' = k ≫ g`, the morphisms of restrictions
+attached to `φ` and `φ'` have the same component on every open that is an image under `g` and under
+`g'`. -/
+theorem localApp_ofPullback_eq {Y Z₁ Z₂ : Scheme.{u}}
     (g : Z₁ ⟶ Y) [IsOpenImmersion g] (k : Z₂ ⟶ Z₁) [IsOpenImmersion k]
     {g' : Z₂ ⟶ Y} [IsOpenImmersion g'] (hk : k ≫ g = g')
     {M N : Y.Modules}
@@ -266,22 +195,10 @@ public theorem localApp_ofPullback_eq {Y Z₁ Z₂ : Scheme.{u}}
   conv_rhs => rw [← Category.assoc]
   rw [DCAG.CoefficientNaturality.thin_map_comp₂ M.presheaf _ _ (eqToHom h₁).op]
 
-/-- **Local morphism data given on inverse images is compatible along an arbitrary pair of
-members of a cover, as soon as it agrees over a common refinement.** Let `g₁ : Z₁ ⟶ Y` and
-`g₂ : Z₂ ⟶ Y` be open immersions, both factoring a third open immersion `g : Z ⟶ Y`, and let
-`φ₁`, `φ₂` be morphisms of the inverse images of `M` and `N` along `g₁` and `g₂`. If the inverse
-images of `φ₁` and `φ₂` along the two factorisations are the *same* morphism `φ` of the inverse
-images along `g`, then the two induced morphisms of restrictions act in the same way on the
-sections over an open `V` of `Y`, however `V` is presented as an image on either side.
-
-This is the compatibility hypothesis of
-`DCAG.AlgebraicGeometry.ModuleHomGlue.existsUnique_hom_of_restrict_cover` for an **arbitrary**
-pair of members of a cover, reduced to an equation of *morphisms of sheaves of modules* over a
-common refinement. `...ModuleHomGlue.localApp_ofPullback_eq` is the special case where one member
-is itself that refinement, and this is that statement applied to each member in turn: a pair of
-members both seeing the open `V` is refined by `V` itself, over which the two local data are then
-compared as morphisms rather than on sections. -/
-public theorem localApp_ofPullback_eq_of_refinement {Y Z Z₁ Z₂ : Scheme.{u}}
+/-- If `φ₁` and `φ₂` have the same inverse image on a common refinement `Z` of `Z₁` and `Z₂`, the
+morphisms of restrictions attached to them have the same component on every open that is an image of
+opens of `Z₁`, `Z₂` and `Z`. -/
+theorem localApp_ofPullback_eq_of_refinement {Y Z Z₁ Z₂ : Scheme.{u}}
     (g₁ : Z₁ ⟶ Y) [IsOpenImmersion g₁] (g₂ : Z₂ ⟶ Y) [IsOpenImmersion g₂]
     {g : Z ⟶ Y} [IsOpenImmersion g]
     (k₁ : Z ⟶ Z₁) [IsOpenImmersion k₁] (hk₁ : k₁ ≫ g₁ = g)
@@ -309,5 +226,3 @@ public theorem localApp_ofPullback_eq_of_refinement {Y Z Z₁ Z₂ : Scheme.{u}}
 end LocalApp
 
 end DCAG.AlgebraicGeometry.ModuleHomGlue
-
-end

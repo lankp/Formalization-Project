@@ -12,9 +12,8 @@ public import Mathlib.RingTheory.Localization.BaseChange
 # Localized modules from an isomorphism with a base change
 
 Let $B$ be an $A$-algebra and $\Theta \colon B \otimes_A E \cong E'$ an isomorphism of $B$-modules.
-The map $x \mapsto \Theta(1 \otimes x)$ is recorded.  When $B = A_t$ and $t$ acts on $E$ and $E'$ as
-a power of an element $s$ of another ring $R$, this map is the localization of the $R$-module $E$ at
-$s$.
+When $B = A_t$ and $t$ acts on $E$ and $E'$ as a power of an element $s$ of another ring $R$, the
+map $x \mapsto \Theta(1 \otimes x)$ is the localization of the $R$-module $E$ at $s$.
 
 ## Main definitions
 

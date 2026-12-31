@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Limits/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,15 +12,16 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Limits of topological spaces
 
-Mathlib already states both parts of Stacks tag 08ZT: the category of topological spaces has
-limits (`TopCat.topCat_hasLimits`) and the forgetful functor to sets preserves them
-(`TopCat.forget_preservesLimits`), so the underlying set of a limit is the limit of the underlying
-sets.
+Mathlib has the limits of topological spaces and shows that their underlying sets are the limits of
+the underlying sets.
 
 ## Main results
 
-* `TopCat.limitCone_π_app_apply`: the projections of the explicit limit cone `TopCat.limitCone F`
-  are the coordinate maps.
+* `TopCat.limitCone_π_app_apply`: the projections of the limit are the coordinate maps.
+
+## References
+
+* [Stacks Project, Tag 08ZT](https://stacks.math.columbia.edu/tag/08ZT)
 -/
 
 @[expose] public section
@@ -34,7 +35,7 @@ namespace TopCat
 
 variable {J : Type*} [Category J] (F : J ⥤ TopCat)
 
-/-- The projections of the explicit limit cone `TopCat.limitCone F` are the coordinate maps. -/
+/-- The projections of the limit cone `TopCat.limitCone F` are the coordinate maps. -/
 lemma limitCone_π_app_apply (j : J) (u : (limitCone F).pt) :
     (limitCone F).π.app j u = u.val j :=
   rfl

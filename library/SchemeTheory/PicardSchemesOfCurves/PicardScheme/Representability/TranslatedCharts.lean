@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Representability/TranslatedCharts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need.
 -/
 module
 
@@ -50,11 +51,11 @@ variable {k : Type u} [Field k] {G : (Over (Spec (.of k)))ᵒᵖ ⥤ GrpCat.{u}}
 
 /-- The isomorphism of presheaves of sets between the functor of points of `A` and `G`. -/
 def representingIsoOfGrp : yoneda.obj A.X ≅ G ⋙ forget GrpCat :=
-  NatIso.ofComponents (fun T => Functor.mapIso (forget GrpCat) (e.app T)) fun g => by
+  NatIso.ofComponents (fun T ↦ Functor.mapIso (forget GrpCat) (e.app T)) fun g ↦ by
     ext x
-    exact congrArg (fun φ => (ConcreteCategory.hom φ) x) (e.hom.naturality g)
+    exact congrArg (fun φ ↦ (ConcreteCategory.hom φ) x) (e.hom.naturality g)
 
-/-- **The chart is an open subscheme.** If `A` represents `G` and the open subfunctor `F ⊆ G` is
+/-- The chart is an open subscheme. If `A` represents `G` and the open subfunctor `F ⊆ G` is
 represented by `Y`, the induced morphism `Y ⟶ A` is an open immersion. -/
 theorem exists_isOpenImmersion_chart (F : Subfunctor (G ⋙ forget GrpCat)) (Y : Over (Spec (.of k)))
     (eF : yoneda.obj Y ≅ F.toFunctor)
@@ -80,7 +81,7 @@ theorem comp_grpToBase {Y Z : Over (Spec (.of k))} (g : Y ⟶ Z) : g ≫ grpToBa
   ext
   simp
 
-/-- **Translation by a rational point** `r` of the group scheme `A`: the morphism `a ↦ r · a`. -/
+/-- Translation by a rational point `r` of the group scheme `A`: the morphism `a ↦ r · a`. -/
 def grpTranslate (r : Over.mk (𝟙 (Spec (.of k))) ⟶ A.X) : A.X ⟶ A.X :=
   (grpToBase A.X ≫ r) * 𝟙 A.X
 
@@ -105,7 +106,7 @@ instance (r : Over.mk (𝟙 (Spec (.of k))) ⟶ A.X) : IsIso (grpTranslate A r) 
   ⟨grpTranslate A r⁻¹, by rw [grpTranslate_comp_grpTranslate, inv_mul_cancel, grpTranslate_one],
     by rw [grpTranslate_comp_grpTranslate, mul_inv_cancel, grpTranslate_one]⟩
 
-/-- **The translates of the chart cover the group scheme.** Under the hypotheses of
+/-- The translates of the chart cover the group scheme. Under the hypotheses of
 [Stacks, Tag 0B9Q], every point of a group scheme `A` representing `G` lies in the image of the
 chart `Y ⟶ A` followed by translation by a `k`-rational point. -/
 theorem exists_translate_mem_range (F : Subfunctor (G ⋙ forget GrpCat)) (Y : Over (Spec (.of k)))
@@ -118,14 +119,8 @@ theorem exists_translate_mem_range (F : Subfunctor (G ⋙ forget GrpCat)) (Y : O
           F.obj (op (fieldExtensionPoint k K)))
     (a : A.X.left) :
     ∃ r : Over.mk (𝟙 (Spec (.of k))) ⟶ A.X, a ∈ Set.range (j ≫ grpTranslate A r).left := by
-  let K : Type u := A.X.left.residueField a
-  let α : Spec (A.X.left.residueField a) ⟶ Spec (.of k) := A.X.left.fromSpecResidueField a ≫ A.X.hom
-  let : Algebra k K := RingHom.toAlgebra (Spec.homEquiv α).hom
+  obtain ⟨K, _, _, γ, y, rfl⟩ := exists_fieldExtensionPoint_hom A.X a
   let V : Over (Spec (.of k)) := fieldExtensionPoint k K
-  have hbase : V.hom = α := by
-    apply Spec.homEquiv.injective
-    simp [V, fieldExtensionPoint, α, RingHom.algebraMap_toAlgebra]
-  let γ : V ⟶ A.X := Over.homMk (A.X.left.fromSpecResidueField a) hbase.symm
   obtain ⟨r₀, hr₀⟩ := hfield K ((e.hom.app (op V)).hom γ)
   let r : Over.mk (𝟙 (Spec (.of k))) ⟶ A.X := (e.inv.app (op _)).hom r₀
   have hr : (e.hom.app (op _)).hom r = r₀ := by
@@ -136,11 +131,11 @@ theorem exists_translate_mem_range (F : Subfunctor (G ⋙ forget GrpCat)) (Y : O
         (e.hom.app (op V)).hom γ := by
     refine ((e.hom.app (op V)).hom.map_mul (grpToBase V ≫ r) γ).trans (congrArg (· * _) ?_)
     rw [← hr]
-    exact congrArg (fun φ => GrpCat.Hom.hom φ r) (e.hom.naturality (grpToBase V).op)
+    exact congrArg (fun φ ↦ GrpCat.Hom.hom φ r) (e.hom.naturality (grpToBase V).op)
   let zF : F.toFunctor.obj (op V) := ⟨(e.hom.app (op V)).hom z, hz ▸ hr₀⟩
   let t : V ⟶ Y := (eF.inv.app (op V)) zF
   have ht : t ≫ j = z := by
-    have h1 := congrArg (fun φ => (ConcreteCategory.hom (φ.app (op V))) t) hj
+    have h1 := congrArg (fun φ ↦ (ConcreteCategory.hom (φ.app (op V))) t) hj
     simp only [NatTrans.comp_app_apply, yoneda_map_app] at h1
     have h2 : F.ι.app (op V) ((eF.hom.app (op V)) t) = (e.hom.app (op V)).hom z := by
       simp [t]
@@ -152,17 +147,10 @@ theorem exists_translate_mem_range (F : Subfunctor (G ⋙ forget GrpCat)) (Y : O
     rw [comp_grpTranslate, MonObj.comp_mul, ← Category.assoc, comp_grpToBase, ht]
     change γ = (grpToBase V ≫ r⁻¹) * ((grpToBase V ≫ r) * γ)
     rw [Hom.inv_def r, ← Category.assoc, ← Hom.inv_def, ← mul_assoc, inv_mul_cancel, one_mul]
-  let p : V.left := show PrimeSpectrum K from IsLocalRing.closedPoint K
-  refine ⟨r⁻¹, t.left p, ?_⟩
-  have hγl : t.left ≫ (j ≫ grpTranslate A r⁻¹).left = A.X.left.fromSpecResidueField a := by
-    rw [← Over.comp_left, ← hγ]
-    rfl
-  change (t.left ≫ (j ≫ grpTranslate A r⁻¹).left) p = a
-  rw [hγl]
-  exact A.X.left.fromSpecResidueField_apply a _
+  exact ⟨r⁻¹, t.left y, congrArg (fun φ : V ⟶ A.X ↦ φ.left y) hγ.symm⟩
 
 include e in
-/-- **Properties local on the source pass from the chart to the group scheme.** Under the
+/-- Properties local on the source pass from the chart to the group scheme. Under the
 hypotheses of [Stacks, Tag 0B9Q], if the scheme `Y` representing the open subfunctor `F` has a
 property `P` over `k` which is local on the source (smoothness, local finiteness of type, …),
 then so has every group scheme `A` representing `G`: `A` is covered by the translates of the
@@ -179,13 +167,13 @@ theorem of_chart_of_isZariskiLocalAtSource (P : MorphismProperty Scheme.{u})
     (hY : P Y.hom) : P A.X.hom := by
   obtain ⟨j, hjo, hj⟩ := exists_isOpenImmersion_chart A e F Y eF hopen
   choose r hr using exists_translate_mem_range A e F Y eF j hj hfield
-  let 𝒰 : A.X.left.OpenCover := Scheme.Cover.mkOfCovers A.X.left (fun _ => Y.left)
-    (fun a => (j ≫ grpTranslate A (r a)).left) (fun a => ⟨a, hr a⟩) (fun a => by
+  let 𝒰 : A.X.left.OpenCover := Scheme.Cover.mkOfCovers A.X.left (fun _ ↦ Y.left)
+    (fun a ↦ (j ≫ grpTranslate A (r a)).left) (fun a ↦ ⟨a, hr a⟩) (fun a ↦ by
         rw [Over.comp_left]
         have : IsIso (grpTranslate A (r a)).left :=
           (inferInstance : IsIso ((Over.forget _).map (grpTranslate A (r a))))
         exact IsOpenImmersion.comp _ _)
-  refine IsZariskiLocalAtSource.of_openCover 𝒰 fun a => ?_
+  refine IsZariskiLocalAtSource.of_openCover 𝒰 fun a ↦ ?_
   change P ((j ≫ grpTranslate A (r a)).left ≫ A.X.hom)
   rw [Over.w (j ≫ grpTranslate A (r a))]
   exact hY

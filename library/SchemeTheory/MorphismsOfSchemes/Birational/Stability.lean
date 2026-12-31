@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Birational/Stability.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -17,18 +18,14 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Stability properties of birational morphisms
 
-Birationality of a morphism of schemes is a condition on generic points of irreducible
-components and on the local rings there. Both halves of that condition are inherited by
-composites, by restrictions to an open of the target, and by coproducts.
-
 ## Main results
 
 * `AlgebraicGeometry.IsBirational.comp`: a composite of birational morphisms is birational.
-* `AlgebraicGeometry.IsBirational.morphismRestrict`: the restriction of a birational morphism
-  over an open subscheme of the target is birational.
-* `AlgebraicGeometry.isBirational_of_isIso_morphismRestrict`: conversely, a morphism which is an
-  isomorphism over an open of the target containing the generic points of both schemes is
-  birational.
+* `AlgebraicGeometry.IsBirational.morphismRestrict`: the restriction of a birational morphism to an
+  open of the target is birational.
+* `AlgebraicGeometry.isBirational_of_isIso_morphismRestrict`: a morphism is birational if it is an
+  isomorphism over an open that contains the generic points of the target and whose preimage
+  contains those of the source.
 
 ## References
 
@@ -43,9 +40,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A point of an open subscheme is a generic point of an irreducible component of that open
-subscheme exactly when it is a generic point of an irreducible component of the ambient
-scheme. -/
+/-- A point of an open `U` is a generic point of `U` if and only if it is a generic point of `X`. -/
 private theorem mem_genericPoints_opens_iff {X : Scheme.{u}} (U : X.Opens) (x : U.toScheme) :
     x ∈ genericPoints U.toScheme ↔ x.1 ∈ genericPoints X := by
   refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
@@ -55,12 +50,13 @@ private theorem mem_genericPoints_opens_iff {X : Scheme.{u}} (U : X.Opens) (x : 
     rwa [show (Scheme.genericPointsInOpenEquiv X U ⟨⟨x.1, hx⟩, x.2⟩).1 = x from
       Subtype.ext (Scheme.genericPointsInOpenEquiv_val X U ⟨⟨x.1, hx⟩, x.2⟩)] at h
 
-/-- The stalk map of `f ∣_ U` at a point is an isomorphism iff the stalk map of `f` there is. -/
+/-- The restriction of `f` to an open of the target is an isomorphism on a stalk if and only if `f`
+is. -/
 private theorem isIso_stalkMap_morphismRestrict_iff {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Opens)
     (x : f ⁻¹ᵁ U) : IsIso ((f ∣_ U).stalkMap x) ↔ IsIso (f.stalkMap x.1) :=
   MorphismProperty.arrow_mk_iso_iff (P := .isomorphisms _) (morphismRestrictStalkMap f U x)
 
-/-- Birationality is stable under composition. -/
+/-- A composite of birational morphisms is birational. -/
 theorem IsBirational.comp {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
     (hf : IsBirational f) (hg : IsBirational g) : IsBirational (f ≫ g) := by
   refine isBirational_of_bijOn_of_isIso_stalkMap _ ?_ ?_
@@ -71,7 +67,7 @@ theorem IsBirational.comp {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
     rw [Scheme.Hom.stalkMap_comp]
     exact IsIso.comp_isIso' (hg.isIso_stalkMap _ (hf.bijOn.mapsTo hx)) (hf.isIso_stalkMap x hx)
 
-/-- Birationality is stable under restriction to an open subscheme of the target. -/
+/-- The restriction of a birational morphism to an open of the target is birational. -/
 theorem IsBirational.morphismRestrict {X Y : Scheme.{u}} {f : X ⟶ Y}
     (hf : IsBirational f) (U : Y.Opens) : IsBirational (f ∣_ U) := by
   refine isBirational_of_bijOn_of_isIso_stalkMap _ ⟨?_, ?_, ?_⟩ ?_
@@ -92,10 +88,8 @@ theorem IsBirational.morphismRestrict {X Y : Scheme.{u}} {f : X ⟶ Y}
     exact (isIso_stalkMap_morphismRestrict_iff f U x).2
       (hf.isIso_stalkMap x.1 ((mem_genericPoints_opens_iff _ _).1 hx))
 
-/-- **Birationality is detected on an open containing the generic points.** A morphism which is
-an isomorphism over an open subscheme `U` of its target is birational as soon as `U` contains
-every generic point of the target and its inverse image contains every generic point of the
-source. -/
+/-- Let `f : X ⟶ Y` be an isomorphism over an open `U` of `Y`. If `U` contains the generic points of
+`Y` and `f⁻¹U` contains those of `X`, then `f` is birational. -/
 @[ega "I 6.5.5" "(ii), special case"]
 theorem isBirational_of_isIso_morphismRestrict
     {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Opens)

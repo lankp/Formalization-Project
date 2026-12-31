@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Shift/DetectingCommShiftResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,67 +11,12 @@ public import Preliminaries.Categories.Shift.DetectingCommShift
 public import Preliminaries.Categories.Shift.DetectingCommShiftTwo
 
 /-!
-# Detecting the commutation with the shift on a class of resolutions
+# Detecting the commutation with the shift on resolutions
 
-`library/Preliminaries/Categories/Shift/DetectingCommShift.lean` tests
-`CategoryTheory.NatTrans.CommShift η M` after restriction along an **essentially surjective**
-shift-compatible functor.  That is the right tool for a localization functor, and the wrong tool
-for the situation this file addresses: a transformation `η : F ⟶ G` whose *source* `F` inverts a
-class of morphisms which `G` does not, known to be compatible with the shift only on a class of
-objects — the K-flat complexes — which is **not** essentially surjective in the ambient category
-of complexes.
-
-What replaces essential surjectivity is far weaker and is exactly what the proof uses: it is
-enough that every object `X` receive a morphism `p : P ⟶ X` from the class with `F.map p`
-invertible.  `F` does not have to invert `p` for any structural reason and `G` need not do
-anything: the commutation equation at `X`, precomposed with the isomorphism `F.map (p⟦a⟧)`, *is*
-the equation at `P` postcomposed with `(G.map p)⟦a⟧`.
-
-For a transformation of **bifunctors** the same observation applies twice, and in the *fixed*
-variable it is cheaper still: there the condition is a one-variable
-`CategoryTheory.NatTrans.CommShift` of a component of `η`, and a component at `X₁` is the conjugate
-of the component at `P` by `G₁.map p` and `G₂.map p`, both shift-compatible by the `commShift_map`
-field of `CategoryTheory.Functor.CommShift₂`.  So no per-object equation has to be reopened: only
-`G₁.map p` has to be invertible, and `G₂.map p` need not be.
-
-## Main results
-
-* `CategoryTheory.NatTrans.shift_app_comm_of_whiskerLeft`: the commutation equation of `η` at an
-  object of the form `q.obj P`, read off from the compatibility of `Functor.whiskerLeft q η`.
-  This is the half of `CategoryTheory.NatTrans.commShift_of_whiskerLeft` which does not use
-  essential surjectivity, named so that it can be used where that hypothesis is unavailable.
-* `CategoryTheory.NatTrans.isIso_map_shiftFunctor_map`: a functor commuting with the shift
-  inverts `p⟦a⟧` as soon as it inverts `p`, so the hypothesis of the transfer is available at
-  every `a` from the single fact at the morphism itself.
-* `CategoryTheory.NatTrans.shift_app_comm_of_isIso_map`: **the transfer** — the commutation
-  equation at `X` follows from the equation at `P` as soon as `F.map (p⟦a⟧)` is invertible for
-  some `p : P ⟶ X`.
-* `CategoryTheory.NatTrans.commShift_of_whiskerLeft_of_resolution`: **the detection principle**.
-  It specialises to `commShift_of_whiskerLeft` by taking `p` to be the comparison isomorphism of
-  an essentially surjective `q`.
-* `CategoryTheory.NatTrans.CommShift₂.commShift_app_of_isIso_map` and
-  `commShift_flipApp_of_isIso_map`: the transfer in the **fixed** variable of a transformation of
-  bifunctors, which asks only that the image of `p` under the source bifunctor be invertible.
-  These are the `IsIso`-hypothesis counterparts of
-  `CategoryTheory.NatTrans.commShift_app_of_iso` and `commShift_flipApp_of_iso`.
-
-## Implementation notes
-
-**Why the hypothesis is about `F.map (p⟦a⟧)` and not about `p`.**  The equation at `X` lives on
-`F.obj (X⟦a⟧)`, so what has to be inverted is the image of the *shifted* morphism.  In the
-intended application `F` factors through a localization functor and `p` is a quasi-isomorphism, so
-`p⟦a⟧` is one too and both images are invertible; stating the hypothesis at `p⟦a⟧` keeps that
-step with the caller, where the shift-stability of the morphism class is known, instead of
-demanding a `CategoryTheory.MorphismProperty.IsCompatibleWithShift` datum here.
-
-**Why the fixed variable needs no resolution hypothesis of its own.**  The two statements for a
-bifunctor are not symmetric in effort: in the varying variable the conclusion is an equation at
-every object and the transfer has to be done object by object, while in the fixed variable the
-conclusion is itself a `CategoryTheory.NatTrans.CommShift`, and a transformation equal to a
-composite of three shift-compatible ones is shift-compatible by
-`CategoryTheory.NatTrans.commShift_of_eq`.  That is why `commShift_app_of_isIso_map` is three
-lines and `commShift_of_whiskerLeft_of_resolution` is not.
--/
+Let `η : F ⟶ G` be a transformation of functors that commute with the shift. If every object `X`
+receives a morphism `p : P ⟶ X` from a class of objects with `F.map p` invertible, then `η` commutes
+with the shift if it does on that class. The same holds for bifunctors, in each variable. An example
+is the class of K-flat complexes. -/
 
 @[expose] public section
 
@@ -86,11 +32,8 @@ variable {V : Type u} [Category.{v} V] {H : Type u'} [Category.{v'} H]
   {E : Type u''} [Category.{v''} E] {M : Type*} [AddMonoid M]
   [HasShift V M] [HasShift H M] [HasShift E M]
 
-/-- **The commutation equation at an object in the image of `q`**, read off from the
-compatibility of `Functor.whiskerLeft q η` with the shift.  This is
-`CategoryTheory.NatTrans.commShift_of_whiskerLeft` with its appeal to essential surjectivity
-removed: the two equations differ by the naturality square of `η` at the component of the
-commutation of `q` with the shift, which is invertible. -/
+/-- If the restriction of `η` along `q` commutes with the shift, `η` commutes with the shift at the
+objects of the image of `q`. -/
 theorem shift_app_comm_of_whiskerLeft (q : V ⥤ H) [q.CommShift M]
     {F G : H ⥤ E} [F.CommShift M] [G.CommShift M] (η : F ⟶ G)
     (h : NatTrans.CommShift (Functor.whiskerLeft q η) M) (a : M) (P : V) :
@@ -103,11 +46,7 @@ theorem shift_app_comm_of_whiskerLeft (q : V ⥤ H) [q.CommShift M]
   rw [← cancel_epi (F.map ((q.commShiftIso a).hom.app P)), ← Category.assoc, hc,
     ← Category.assoc, ← hn, Category.assoc]
 
-/-- **A functor commuting with the shift inverts the shift of a morphism it inverts.**  The
-image of `p⟦a⟧` is the conjugate of the shift of the image of `p` by the commutation isomorphism,
-so no compatibility of the morphism class with the shift has to be known: the caller who knows
-`F.map p` invertible gets `F.map (p⟦a⟧)` invertible for free.  This is what feeds the hypothesis
-of `shift_app_comm_of_isIso_map` at every `a` from the single fact at `a = 0`. -/
+/-- If a functor that commutes with the shift inverts a morphism, it inverts its shifts. -/
 theorem isIso_map_shiftFunctor_map {F : H ⥤ E} [F.CommShift M] {X Y : H} (p : X ⟶ Y)
     [IsIso (F.map p)] (a : M) : IsIso (F.map ((shiftFunctor H a).map p)) := by
   have h : F.map ((shiftFunctor H a).map p) =
@@ -119,10 +58,8 @@ theorem isIso_map_shiftFunctor_map {F : H ⥤ E} [F.CommShift M] {X Y : H} (p : 
   rw [h]
   infer_instance
 
-/-- **The transfer of the commutation equation along a morphism inverted by the source.**  The
-equation at `X` precomposed with the isomorphism `F.map (p⟦a⟧)` is the equation at `P`
-postcomposed with `(G.map p)⟦a⟧`, by naturality of `η` and of the two commutation isomorphisms;
-so the first follows from the second. -/
+/-- Let `p : P ⟶ X` be a morphism such that `F` inverts `p⟦a⟧`. If `η` commutes with the shift by
+`a` at `P`, it does at `X`. -/
 theorem shift_app_comm_of_isIso_map {F G : H ⥤ E} [F.CommShift M] [G.CommShift M] (η : F ⟶ G)
     (a : M) {P X : H} (p : P ⟶ X) [IsIso (F.map ((shiftFunctor H a).map p))]
     (hP : (F.commShiftIso a).hom.app P ≫ (shiftFunctor E a).map (η.app P) =
@@ -138,11 +75,8 @@ theorem shift_app_comm_of_isIso_map {F G : H ⥤ E} [F.CommShift M] [G.CommShift
     ← Functor.map_comp, h₃, Functor.map_comp, ← Category.assoc, hP, Category.assoc, ← h₂,
     ← Category.assoc, ← h₄, Category.assoc]
 
-/-- **Commutation with the shift is detected on a class of objects which receives a morphism
-inverted by the source into every object.**  The class is given as the image of a
-shift-compatible functor `q`, exactly as in
-`CategoryTheory.NatTrans.commShift_of_whiskerLeft`, but `q` is *not* assumed essentially
-surjective: what replaces that is `hres`. -/
+/-- Let every object `X` receive, for every `a`, a morphism `p : q.obj P ⟶ X` such that `F` inverts
+`p⟦a⟧`. If the restriction of `η` along `q` commutes with the shift, so does `η`. -/
 theorem commShift_of_whiskerLeft_of_resolution (q : V ⥤ H) [q.CommShift M]
     {F G : H ⥤ E} [F.CommShift M] [G.CommShift M] (η : F ⟶ G)
     (hres : ∀ (a : M) (X : H), ∃ (P : V) (p : q.obj P ⟶ X),
@@ -180,15 +114,8 @@ private theorem commShift_of_naturality_square {C' : Type*} [Category C'] [HasSh
   have : NatTrans.CommShift (inv α) M := NatTrans.CommShift.of_isIso _ M
   exact commShift_of_eq (θ := inv α ≫ σ ≫ β) (by rw [← hn, IsIso.inv_hom_id_assoc])
 
-/-- **The condition in the second variable transfers along a morphism of the first variable whose
-image under the source bifunctor is invertible.**  By naturality `τ.app X₁` is
-`(G₁.map p)⁻¹ ≫ τ.app P ≫ G₂.map p`, and both `G₁.map p` and `G₂.map p` are shift-compatible
-because a `CategoryTheory.Functor.CommShift₂` structure makes every `G.map f` shift-compatible.
-Only the source's image has to be invertible.
-
-This is the `IsIso`-hypothesis counterpart of `CategoryTheory.NatTrans.commShift_app_of_iso`,
-which asks for an isomorphism of `C₁` and is therefore unavailable when the two objects are
-merely connected by a quasi-isomorphism. -/
+/-- Let `p : P ⟶ X₁` be a morphism with `G₁.map p` invertible. If `τ.app P` commutes with the shift,
+so does `τ.app X₁`. -/
 theorem commShift_app_of_isIso_map {P X₁ : C₁} (p : P ⟶ X₁) [IsIso (G₁.map p)]
     (hτ : NatTrans.CommShift (τ.app P) M) : NatTrans.CommShift (τ.app X₁) M := by
   have : NatTrans.CommShift (G₁.map p) M :=
@@ -197,9 +124,8 @@ theorem commShift_app_of_isIso_map {P X₁ : C₁} (p : P ⟶ X₁) [IsIso (G₁
     Functor.CommShift₂.commShift_map (G := G₂) (h := h) p
   exact commShift_of_naturality_square (G₁.map p) (G₂.map p) _ _ hτ (τ.naturality p)
 
-/-- **The condition in the first variable transfers along a morphism of the second variable whose
-image under the source bifunctor is invertible**, the mirror of `commShift_app_of_isIso_map`
-through `CategoryTheory.Functor.flip`. -/
+/-- Let `p : P ⟶ X₂` be a morphism with `G₁.flip.map p` invertible. If `τ.flipApp P` commutes with
+the shift, so does `τ.flipApp X₂`. -/
 theorem commShift_flipApp_of_isIso_map {P X₂ : C₂} (p : P ⟶ X₂) [IsIso (G₁.flip.map p)]
     (hτ : NatTrans.CommShift (τ.flipApp P) M) : NatTrans.CommShift (τ.flipApp X₂) M := by
   have : NatTrans.CommShift (G₁.flip.map p) M :=

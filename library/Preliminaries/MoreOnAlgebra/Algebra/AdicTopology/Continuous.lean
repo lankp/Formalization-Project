@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Algebra/AdicTopology/Continuous.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,19 +11,14 @@ public import Mathlib.Topology.Algebra.Nonarchimedean.AdicTopology
 /-!
 # Continuity of ring homomorphisms for adic topologies
 
-Let `R` and `S` be commutative rings, let `I : Ideal R` and `J : Ideal S`, and let `φ : R →+* S`
-be a ring homomorphism. Equipping `R` with the `I`-adic topology and `S` with the `J`-adic
-topology makes both of them topological rings, so `φ` is a homomorphism of topological rings
-precisely when it is continuous.
-
 ## Main results
 
-* `RingHom.continuous_adic_iff`: `φ` is continuous for the `I`-adic topology on `R` and the
-  `J`-adic topology on `S` if and only if `φ (I ^ n) ⊆ J` for some `n ≥ 1`.
+* `RingHom.continuous_adic_iff`: `φ : R → S` is continuous for the `I`-adic and the `J`-adic
+  topology if and only if `φ (I ^ n) ⊆ J` for some `n ≥ 1`.
 
 ## References
 
-* Lemma 15.37.2 of the Stacks project (Tag 07E9).
+* [Stacks Project, Tag 07E9](https://stacks.math.columbia.edu/tag/07E9)
 -/
 
 @[expose] public section
@@ -45,12 +40,12 @@ theorem RingHom.continuous_adic_iff {R S : Type*} [CommRing R] [CommRing S]
   constructor
   · intro hcont
     obtain ⟨k, hk⟩ := h.mp (by simpa [ContinuousAt] using hcont.continuousAt (x := 0)) 1
-    exact ⟨max k 1, le_max_right _ _, fun x hx =>
+    exact ⟨max k 1, le_max_right _ _, fun x hx ↦
       by simpa using hk x (Ideal.pow_le_pow_right (le_max_left _ _) hx)⟩
   · rintro ⟨n, -, hsub⟩
     refine continuous_of_continuousAt_zero φ ?_
     rw [ContinuousAt, map_zero, h]
-    refine fun m => ⟨n * m, fun x hx => ?_⟩
+    refine fun m ↦ ⟨n * m, fun x hx ↦ ?_⟩
     rw [pow_mul] at hx
     exact Ideal.pow_right_mono (Ideal.map_le_iff_le_comap.mpr hsub) m
       (Ideal.map_pow φ _ m ▸ Ideal.mem_map_of_mem φ hx)

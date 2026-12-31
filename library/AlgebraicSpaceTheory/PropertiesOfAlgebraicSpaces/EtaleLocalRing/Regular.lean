@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SectionsOfPullback
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.Defs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RegularLocalRings
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.Completion

@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import Mathlib.CategoryTheory.Shift.ShiftedHom
+public import Mathlib.RingTheory.Finiteness.Basic
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 public import Preliminaries.DerivedCategories.Modules.ModuleCatAlgebra
@@ -64,6 +65,13 @@ def restrictExt (n : ℤ) : (M ⟶ N⟦n⟧) →ₗ[S]
     (algebraMap S R)).mapDerivedCategory
   map_add' u v := by simp [ShiftedHom.map]
   map_smul' r u := by simp [ShiftedHom.map]
+
+/-- Restriction of scalars on $\operatorname{Ext}^n$ is the action of the functor of restriction of
+scalars on shifted morphisms. -/
+lemma restrictExt_apply (n : ℤ) (u : M ⟶ N⟦n⟧) :
+    restrictExt S M N n u = ShiftedHom.map u (ModuleCat.restrictScalars.{u, u, u}
+      (algebraMap S R)).mapDerivedCategory :=
+  rfl
 
 variable {M N}
 

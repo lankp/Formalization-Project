@@ -2,20 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/OnAbelianSheaves.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.CompactObjects.CompactGenerationOfAbelianSheaves
+public import Mathlib.CategoryTheory.Abelian.Projective.Basic
+public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 public import Preliminaries.CohomologyOnSites.DerivedTensor.DerivedSymmetryAndUnit
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ExtensionByZeroTensor
 public import Preliminaries.CohomologyOnSites.DerivedTensor.FlatnessAndRightExactness
 public import Preliminaries.CohomologyOnSites.DerivedTensor.TensorSymmetry
 public import Preliminaries.CohomologyOnSites.TensorComplex.TotalComplexComparison
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryEquivalence
 public import Preliminaries.Injectives.DerivedCategory.ProductsAndCoproducts
 public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
+public import Preliminaries.ModulesOnSites.Sites.QuasiCompact.ModuleSections
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ZeroDifferentialCoproduct
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorBoundedAbove
+public import Preliminaries.MoreOnAlgebra.KFlat.FilteredColimitShifts
+public import Preliminaries.MoreOnAlgebra.Perfect.Characterizing
+public import Preliminaries.SitesAndSheaves.WeaklyContractible
 
 /-!
 # The derived tensor product of abelian sheaves

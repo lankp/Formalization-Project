@@ -2,51 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/CartierDivisor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.Torsors.GeneratorsOfARankOneModule
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Abelian.Injective.Ext
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
+public import Mathlib.Topology.LocallyConstant.Algebra
+public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingCochainGroups
+public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
+public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.InjectiveVanishing
+public import Preliminaries.CohomologyOfSheaves.CechToCohomology.DegreeOneFlasqueVanishing
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.CohomologyPresheafLocallyZero
+public import Preliminaries.CommutativeAlgebra.Category.Ring.UnitsFunctor
+public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
+public import Preliminaries.Injectives.Sheaves.Cohomology.Leray.LowDegreeSequence
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
+public import Preliminaries.SheavesOfModules.LocallyFree
+public import Preliminaries.SheavesOnSpaces.Glueing.MapGluing
+public import Preliminaries.SheavesOnSpaces.Glueing.Sheaf
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.Restriction
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
+public import Preliminaries.Topology.Dimension.DimensionFunctionDifference
+public import Preliminaries.Topology.Dimension.DimensionFunctionObstruction
 public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Cartier divisors and the unit-sheaf sequence of the total quotient sheaf
+# Cartier divisors
 
-For a sheaf of commutative rings `O` on a topological space, the groups of units of its rings
-of sections form a presheaf of abelian groups, written additively.  A morphism of sheaves of
-rings induces a morphism of these presheaves, and sheafifying gives the *unit-group sheaf*
-`O^*`.  When the morphism is a monomorphism the resulting sequence of unit-group sheaves is
-short exact, with the quotient the sheafification of the sectionwise cokernel.
-
-Applied to the canonical morphism `𝒪_X ⟶ 𝒦_X` from the structure sheaf of a scheme to its
-sheaf of total quotient rings, this is the short exact sequence
-
-`0 ⟶ 𝒪_X^* ⟶ 𝒦_X^* ⟶ 𝒦_X^*/𝒪_X^* ⟶ 0`
-
-and a *Cartier divisor* on `X` is a global section of the quotient `𝒦_X^*/𝒪_X^*`.
+Let `𝒦_X` be the sheaf of total quotient rings of a scheme `X`. A Cartier divisor on `X` is a global
+section of `𝒦_X^* / 𝒪_X^*`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.unitGroupPresheaf`: the presheaf of unit groups of a sheaf of rings.
-* `AlgebraicGeometry.unitGroupMap`, `AlgebraicGeometry.unitGroupSheafMap`: the induced maps.
-* `AlgebraicGeometry.unitGroupQuotientSheaf`, `AlgebraicGeometry.unitGroupQuotientMap`: the
-  quotient by the image, and the projection onto it.
+* `AlgebraicGeometry.unitGroupPresheaf`: the presheaf of units of a sheaf of rings.
+* `AlgebraicGeometry.unitGroupQuotientSheaf`: the quotient of the sheaves of units, for a morphism
+  of sheaves of rings.
 * `AlgebraicGeometry.Scheme.CartierDivisor`: the Cartier divisors of a scheme.
-
-## Implementation notes
-
-The functor taking a commutative ring to its group of units, written additively, is
-`DCAG.Cohomology.Generators.unitsAddCommGrpFunctor`.  The unit-group sheaf of this file is for
-an arbitrary sheaf of commutative rings on a topological space, where
-`DCAG.Cohomology.Generators.unitsSheaf` is for the structure sheaf of a ringed space and
-`AlgebraicGeometry.RingedSite.unitsSheaf` for the structure sheaf of a ringed site; the sequence
-is needed at the sheaf of total quotient rings, which is not the structure sheaf of either.
-
-Unit groups are written additively so that the quotient can be formed in an abelian category;
-the underlying elements are unchanged.  Monomorphy of the map on unit groups is checked
-sectionwise and reduces to injectivity of `Units.map` along an injective ring map, and short
-exactness is the image of the presheaf-level cokernel sequence under sheafification, which is
-exact because sheafification preserves finite limits and finite colimits.
 
 ## References
 
@@ -64,30 +62,28 @@ namespace AlgebraicGeometry
 
 variable {X : TopCat.{u}}
 
-/-- Sheaves of abelian groups on a topological space admit sheafification. -/
+/-- Presheaves of abelian groups on a topological space have a sheafification. -/
 local instance hasSheafifyAddCommGrpCat (Y : TopCat.{u}) :
     HasSheafify (Opens.grothendieckTopology Y) AddCommGrpCat.{u} :=
   hasSheafifyEssentiallySmallSite _ _
 
-/-- The presheaf of unit groups of a sheaf of commutative rings, written additively. -/
+/-- The presheaf of units of a sheaf of commutative rings, written additively. -/
 abbrev unitGroupPresheaf (F : TopCat.Sheaf CommRingCat.{u} X) :
     (Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u} :=
-  F.obj ⋙ DCAG.Cohomology.Generators.unitsAddCommGrpFunctor
+  F.obj ⋙ CommRingCat.unitsAddCommGrpFunctor
 
-/-- The map of unit-group presheaves induced by a morphism of sheaves of commutative rings. -/
+/-- The morphism of presheaves of units given by a morphism of sheaves of rings. -/
 def unitGroupMap {F G : TopCat.Sheaf CommRingCat.{u} X} (f : F ⟶ G) :
     unitGroupPresheaf F ⟶ unitGroupPresheaf G :=
-  Functor.whiskerRight f.hom DCAG.Cohomology.Generators.unitsAddCommGrpFunctor
+  Functor.whiskerRight f.hom CommRingCat.unitsAddCommGrpFunctor
 
-/-- The quotient of the unit-group sheaf of the target by the image of the unit-group sheaf of
-the source: the sheafification of the sectionwise cokernel. -/
+/-- The cokernel of the morphism of sheaves of units given by a morphism of sheaves of rings. -/
 def unitGroupQuotientSheaf {F G : TopCat.Sheaf CommRingCat.{u} X} (f : F ⟶ G) :
     TopCat.Sheaf AddCommGrpCat.{u} X :=
   (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).obj
     (cokernel (unitGroupMap f))
 
-/-- **Stacks 02AR part (7).** A Cartier divisor on a scheme is a global section of the quotient
-sheaf `𝒦_X^*/𝒪_X^*`. -/
+/-- A Cartier divisor on a scheme `X` is a global section of `𝒦_X^* / 𝒪_X^*`. -/
 @[stacks 02AR "cartier_divisor"]
 abbrev Scheme.CartierDivisor (Y : Scheme.{u}) : Type u :=
   (unitGroupQuotientSheaf Y.toTotalQuotientSheaf).obj.obj (op ⊤)

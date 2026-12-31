@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Descent/SpacesOverSpaces/Products.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,26 +11,7 @@ public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
-# Binary products and pullback squares
-
-Two auxiliary facts about binary products used throughout the theory of descent data, where
-the pairwise fibre product `X i ×_T X j` is modelled as a binary product in `Over T`.
-
-## Main results
-
-* `CategoryTheory.Limits.IsPullback.prod`: a product of two pullback squares is a pullback
-  square.
-
-## Implementation notes
-
-`CategoryTheory.Over.prod_left_ext` is not an instance of `CategoryTheory.Limits.prod.hom_ext`:
-its two maps go into the *underlying* object `(A ⨯ B).left`, which is a fibre product rather
-than a product, so the extensionality used is that of
-`CategoryTheory.Over.prodLeftIsoPullback`.
-
-## References
-
-* [Stacks Project, Tag 0ADI](https://stacks.math.columbia.edu/tag/0ADI)
+# Binary products of pullback squares
 -/
 
 @[expose] public section

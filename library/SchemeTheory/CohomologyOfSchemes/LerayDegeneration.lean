@@ -9,7 +9,7 @@ public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
 public import Mathlib.CategoryTheory.Limits.Final
 public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
 public import Preliminaries.CohomologyOfSheaves.Leray.Assembled
-public import Preliminaries.CohomologyOfSheaves.ModuleComparison.VanishingTransfer
+public import Preliminaries.CohomologyOfSheaves.ModuleComparison.SectionsOverAnOpen
 public import Preliminaries.DerivedCategories.DefinedAt
 public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions

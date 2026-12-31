@@ -2,58 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/TwistCohomologyMonomial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.ProjectiveCohomology.TwistWeights
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafIsos
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
 public import SchemeTheory.CohomologyOfSchemes.SerreComputation
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The cohomology of the twists of the structure sheaf on projective space
+# The cohomology of the twisting sheaves in monomials
 
-Let `R` be a commutative ring, let `n ≥ 0` be an integer and let `d` be an integer. Then, as
-`R`-modules,
+Let `R` be a ring, `n : ℕ` and `d : ℤ`.
 
-$$ H^q(\mathbf{P}^n_R, \mathcal{O}(d)) =
-  \begin{cases} (R[T_0, \ldots, T_n])_d & q = 0 \text{ and } d \geq 0 \\
-    \bigl(\tfrac{1}{T_0 \cdots T_n} R[\tfrac{1}{T_0}, \ldots, \tfrac{1}{T_n}]\bigr)_d
-      & q = n \text{ and } d < 0 \\
-    0 & \text{otherwise,} \end{cases} $$
+## Main definitions
 
-which is [Stacks, Tag 01XT]. The degree-`d` part of `(T₀ ⋯ Tₙ)⁻¹ R[T₀⁻¹, …, Tₙ⁻¹]` is the free
-`R`-module `DCAG.ProjectiveSpace.Cohomology.negativeTwistPart` on the exponent vectors of total
-degree `d` all of whose entries are negative. Both non-vanishing modules are finite free over
-`R`, so `H^q(ℙⁿ_R, 𝒪(d))` is a finite `R`-module in every degree.
-
-The two non-vanishing rows overlap at `n = 0`, where they are the two sign ranges of
-`H⁰(ℙ⁰_R, 𝒪(d)) = R`; the side conditions `d ≥ 0` and `d < 0` are what makes the displayed
-equation well formed there. For `n ≥ 1` they are the equation of [Stacks, Tag 01XU], formalized as
-`DCAG.ProjectiveSpace.Cohomology.serreTwistCohomology`, with the top row dualised back along
-the residue pairing `DCAG.ProjectiveSpace.Cohomology.topDualEquiv`.
+* `DCAG.ProjectiveSpace.Cohomology.twistCohomologyIsoHomogeneous`: for `d ≥ 0`, `H⁰(ℙⁿ_R, 𝒪(d))` is
+  the module of the homogeneous polynomials of degree `d`.
+* `DCAG.ProjectiveSpace.Cohomology.twistCohomologyIsoNegative`: for `d < 0`, `Hⁿ(ℙⁿ_R, 𝒪(d))` is
+  free on the Laurent monomials of degree `d` with negative exponents.
 
 ## Main results
 
-* `DCAG.ProjectiveSpace.Cohomology.twistCohomologyIsoHomogeneous`: **`H⁰(ℙⁿ_R, 𝒪(d))` is the
-  module of degree-`d` homogeneous polynomials in `T₀, …, Tₙ` for `d ≥ 0`.**
-* `DCAG.ProjectiveSpace.Cohomology.twistCohomologyIsoNegative`: **`Hⁿ(ℙⁿ_R, 𝒪(d))` is the free
-  module on the degree-`d` Laurent monomials with every exponent negative, for `d < 0`.**
-* `DCAG.ProjectiveSpace.Cohomology.isZero_twistCohomology`: **`H^q(ℙⁿ_R, 𝒪(d))` vanishes in
-  every other case.**
-
-## Implementation notes
-
-For `n = 0` the standard cover of `ℙ⁰_R = D₊(T₀)` has a single member, so the Čech complex of
-`DCAG.ProjectiveSpace.Cohomology.laurentCechComplex` is concentrated in degree `0` and its
-degree-zero homology is the whole module of degree-zero cochains, which is the chart inverting
-every variable. That chart coincides with the polynomial chart for `d ≥ 0` and with the negative
-Laurent part for `d < 0`, because in one variable the total degree is the only exponent.
+* `DCAG.ProjectiveSpace.Cohomology.isZero_twistCohomology`: the cohomology of `𝒪(d)` vanishes
+  otherwise.
 
 ## References
 
 * [Stacks Project, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT)
-* [Stacks Project, Tag 01XU](https://stacks.math.columbia.edu/tag/01XU)
 -/
 
 @[expose] public noncomputable section
@@ -70,8 +50,7 @@ namespace DCAG.ProjectiveSpace.Cohomology
 
 /-! ### Finiteness of the two monomial index sets -/
 
-/-- The degree-`d` Laurent monomials with every exponent negative are finite in number: every
-exponent lies between `d` and `-1`. -/
+/-- There are finitely many Laurent monomials of degree `d` with negative exponents. -/
 instance instFiniteNegativeLaurentMonomials (n : ℕ) (d : ℤ) :
     Finite (negativeLaurentMonomials n d) :=
   Set.Finite.to_subtype (DCAG.ProjectiveCohomology.finite_neg_weights (n := n) d)
@@ -100,7 +79,7 @@ private theorem sum_eq_apply_zeroDim (e : Fin (0 + 1) → ℤ) (i : Fin (0 + 1))
     refine Fin.ext ?_
     have hj := j.isLt
     have hi := i.isLt
-    omega
+    lia
   exact Finset.sum_eq_single_of_mem i (Finset.mem_univ i) fun j _ hj => absurd (h j) hj
 
 /-- For `d ≥ 0` the degree-`d` Laurent monomials in one variable are the polynomial ones. -/
@@ -110,7 +89,7 @@ theorem laurentMonomials_univ_eq_empty_zeroDim (hd : 0 ≤ d) :
   ext e
   refine ⟨fun he => ⟨he.1, fun i _ => ?_⟩, fun he => ⟨he.1, fun i hi => absurd (Set.mem_univ i) hi⟩⟩
   have h := (sum_eq_apply_zeroDim e i).symm.trans he.1
-  omega
+  lia
 
 /-- For `d < 0` the degree-`d` Laurent monomials in one variable all have negative exponent. -/
 theorem laurentMonomials_univ_eq_negative_zeroDim (hd : d < 0) :
@@ -118,7 +97,7 @@ theorem laurentMonomials_univ_eq_negative_zeroDim (hd : d < 0) :
   ext e
   refine ⟨fun he => ⟨he.1, fun i => ?_⟩, fun he => ⟨he.1, fun i hi => absurd (Set.mem_univ i) hi⟩⟩
   have h := (sum_eq_apply_zeroDim e i).symm.trans he.1
-  omega
+  lia
 
 /-- For `d ≥ 0` the chart of `ℙ⁰_R` inverting `T₀` is the degree-`d` part of `R[T₀]`. -/
 theorem twistChart_univ_eq_empty_zeroDim (R : Type u) [CommRing R] (hd : 0 ≤ d) :
@@ -147,7 +126,8 @@ instance instModuleFiniteTwistChartUnivZeroDim (R : Type u) [CommRing R] (d : �
     Set.Finite.to_subtype (finite_laurentMonomials_univ_zeroDim d)
   Module.Finite.of_basis (twistChartBasis R 0 d (Set.univ : Set (Fin (0 + 1))))
 
-/-- A degree-zero Čech cochain of the one-member cover of `ℙ⁰_R` read at the total index set. -/
+/-- The homomorphism from the Čech cochains of degree zero on `ℙ⁰_R` to the sections over `D₊(T₀)`.
+-/
 def zeroDimCochainMap (R : Type u) [CommRing R] (d : ℤ) :
     laurentCechCochains R 0 d 0 →ₗ[R] twistChart R 0 d (Set.univ : Set (Fin (0 + 1))) where
   toFun c := ⟨(c : LaurentCochain R 0) Finset.univ, by
@@ -156,9 +136,8 @@ def zeroDimCochainMap (R : Type u) [CommRing R] (d : ℤ) :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- The degree-zero Čech cochains of the standard cover of `ℙ⁰_R` are the degree-`d` Laurent
-sections on `D₊(T₀)`. This is the case `n = 0` of
-`DCAG.ProjectiveSpace.Cohomology.topCochainEquiv`, which is stated for `n = m + 1`. -/
+/-- The isomorphism of the Čech cochains of degree zero on `ℙ⁰_R` with the sections over `D₊(T₀)`.
+-/
 def zeroDimCochainEquiv (R : Type u) [CommRing R] (d : ℤ) :
     laurentCechCochains R 0 d 0 ≃ₗ[R] twistChart R 0 d (Set.univ : Set (Fin (0 + 1))) := by
   classical
@@ -185,9 +164,8 @@ def zeroDimCochainEquiv (R : Type u) [CommRing R] (d : ℤ) :
 
 attribute [local implicit_reducible] laurentCechComplex
 
-/-- The degree-zero homology of the Čech complex of the standard cover of `ℙ⁰_R` for `𝒪(d)` is
-the whole module of degree-zero cochains, i.e. the chart inverting `T₀`: there is no differential
-into or out of degree zero. -/
+/-- The isomorphism of the homology in degree zero of the Čech complex of `𝒪(d)` on `ℙ⁰_R` with the
+sections over `D₊(T₀)`. -/
 def zeroDimHomologyIso (R : Type u) [CommRing R] (d : ℤ) :
     (laurentCechComplex R 0 d).homology 0 ≅
       ModuleCat.of R (twistChart R 0 d (Set.univ : Set (Fin (0 + 1)))) :=
@@ -201,11 +179,10 @@ def zeroDimHomologyIso (R : Type u) [CommRing R] (d : ℤ) :
             rfl)).trans
         ((LinearEquiv.ofEq (LinearMap.ker (laurentCechDiffRestrict R 0 d 0)) ⊤ (by
               rw [show laurentCechDiffRestrict R 0 d 0 = 0 from
-                laurentCechDiffRestrict_eq_zero_of_lt (by omega), LinearMap.ker_zero])).trans
+                laurentCechDiffRestrict_eq_zero_of_lt (by lia), LinearMap.ker_zero])).trans
           (Submodule.topEquiv.trans (zeroDimCochainEquiv R d))))
 
-/-- **`H⁰(ℙ⁰_R, 𝒪(d))` is the degree-`d` part of `R[T₀][1/T₀]`**, an `R`-module free of rank one.
--/
+/-- The isomorphism of `H⁰(ℙ⁰_R, 𝒪(d))` with the part of degree `d` of `R[T₀, T₀⁻¹]`. -/
 def twistCohomologyIsoChartUnivZeroDim (R : Type u) [CommRing R] (d : ℤ) :
     twistCohomology R 0 d 0 ≅
       ModuleCat.of R (twistChart R 0 d (Set.univ : Set (Fin (0 + 1)))) :=
@@ -215,9 +192,8 @@ end ZeroDim
 
 /-! ### The top degree, in the monomial form -/
 
-/-- **`Hⁿ(ℙⁿ_R, 𝒪(d))` is the degree-`d` part of `(T₀ ⋯ Tₙ)⁻¹ R[T₀⁻¹, …, Tₙ⁻¹]`** for
-`n = m + 1 ≥ 1` and every integer `d`: the top row of [Stacks, Tag 01XU] read back through the
-residue pairing. -/
+/-- For `n = m + 1`, the isomorphism of `Hⁿ(ℙⁿ_R, 𝒪(d))` with the part of degree `d` of `(T₀ ⋯ Tₙ)⁻¹
+R[T₀⁻¹, …, Tₙ⁻¹]`. -/
 def twistCohomologyIsoNegativeSucc (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
     twistCohomology R (m + 1) d (m + 1) ≅ ModuleCat.of R (negativeTwistPart R (m + 1) d) :=
   (serreTwistCohomology R m d).degreeTop ≪≫
@@ -225,8 +201,8 @@ def twistCohomologyIsoNegativeSucc (R : Type u) [CommRing R] (m : ℕ) (d : ℤ)
 
 /-! ### The three rows of Tag 01XT -/
 
-/-- **[Stacks, Tag 01XT], the degree-zero row.** For `d ≥ 0` the module `H⁰(ℙⁿ_R, 𝒪(d))` is the
-module of degree-`d` homogeneous polynomials in `T₀, …, Tₙ`, for every `n ≥ 0`. -/
+/-- **Stacks 01XT.** For `d ≥ 0`, the isomorphism of `H⁰(ℙⁿ_R, 𝒪(d))` with the module of the
+homogeneous polynomials of degree `d` in `T₀, …, Tₙ`. -/
 @[stacks 01XT "degree zero, nonnegative twist"]
 def twistCohomologyIsoHomogeneous (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (hd : 0 ≤ d) :
     twistCohomology R n d 0 ≅
@@ -238,9 +214,8 @@ def twistCohomologyIsoHomogeneous (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) 
           (twistChartEmptyLinearEquiv (R := R) 0 hd))
   | m + 1 => (serreTwistCohomology R m d).degreeZeroPolynomial hd
 
-/-- **[Stacks, Tag 01XT], the top-degree row.** For `d < 0` the module `Hⁿ(ℙⁿ_R, 𝒪(d))` is the
-degree-`d` part of `(T₀ ⋯ Tₙ)⁻¹ R[T₀⁻¹, …, Tₙ⁻¹]`, the free `R`-module on the degree-`d` Laurent
-monomials with every exponent negative, for every `n ≥ 0`. -/
+/-- **Stacks 01XT.** For `d < 0`, the isomorphism of `Hⁿ(ℙⁿ_R, 𝒪(d))` with the part of degree `d` of
+`(T₀ ⋯ Tₙ)⁻¹ R[T₀⁻¹, …, Tₙ⁻¹]`. -/
 @[stacks 01XT "top degree, negative twist"]
 def twistCohomologyIsoNegative (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (hd : d < 0) :
     twistCohomology R n d n ≅ ModuleCat.of R (negativeTwistPart R n d) :=
@@ -250,8 +225,8 @@ def twistCohomologyIsoNegative (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (hd
         (LinearEquiv.ofEq _ _ (twistChart_univ_eq_negativeTwistPart_zeroDim R hd))
   | m + 1 => twistCohomologyIsoNegativeSucc R m d
 
-/-- **[Stacks, Tag 01XT], the vanishing row.** Outside the two cases `q = 0, d ≥ 0` and
-`q = n, d < 0` the module `H^q(ℙⁿ_R, 𝒪(d))` is zero, for every `n ≥ 0`. -/
+/-- **Stacks 01XT.** The module `H^q(ℙⁿ_R, 𝒪(d))` is zero unless `q = 0` and `d ≥ 0`, or `q = n` and
+`d < 0`. -/
 @[stacks 01XT "all other cases"]
 theorem isZero_twistCohomology (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ)
     (hq : ¬ ((q = 0 ∧ 0 ≤ d) ∨ (q = n ∧ d < 0))) :
@@ -263,13 +238,13 @@ theorem isZero_twistCohomology (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q 
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by
       rcases Nat.eq_zero_or_pos n with rfl | hn
       · exact absurd (Or.inr ⟨rfl, hdneg⟩) hq
-      · omega⟩
+      · lia⟩
     refine ((serreTwistCohomology R m d).degreeZero).isZero_iff.2 ?_
     have : Subsingleton (twistChart R (m + 1) d (∅ : Set (Fin (m + 1 + 1)))) := by
       rw [twistChart_eq_bot_of_neg (R := R) (m + 1) hdneg]
       infer_instance
     exact ModuleCat.isZero_of_subsingleton _
-  · obtain ⟨p, rfl⟩ : ∃ p, q = p + 1 := ⟨q - 1, by omega⟩
+  · obtain ⟨p, rfl⟩ : ∃ p, q = p + 1 := ⟨q - 1, by lia⟩
     by_cases hpn : p + 1 = n
     · subst hpn
       have hdnn : 0 ≤ d := by
@@ -282,6 +257,18 @@ theorem isZero_twistCohomology (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q 
       exact ModuleCat.isZero_of_subsingleton _
     · exact (twistCohomologyIsoLaurentHomology R n d (p + 1)).isZero_iff.2
         (isZero_homology_laurentCechComplex hpn)
+
+/-- The cohomology `H^q(ℙⁿ_R, 𝒪(d))` is a finite `R`-module. -/
+theorem moduleFinite_twistCohomology (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ) :
+    Module.Finite R (twistCohomology R n d q) := by
+  by_cases h : (q = 0 ∧ 0 ≤ d) ∨ (q = n ∧ d < 0)
+  · rcases h with ⟨rfl, hd⟩ | ⟨rfl, hd⟩
+    · exact Module.Finite.equiv ((twistChartEmptyLinearEquiv (R := R) n hd).trans
+        (twistCohomologyIsoHomogeneous R n d hd).symm.toLinearEquiv)
+    · exact Module.Finite.equiv (twistCohomologyIsoNegative R q d hd).symm.toLinearEquiv
+  · have := ModuleCat.subsingleton_of_isZero (isZero_twistCohomology R n d q h)
+    have : Finite (twistCohomology R n d q) := .of_subsingleton
+    exact Module.Finite.of_finite
 
 end DCAG.ProjectiveSpace.Cohomology
 

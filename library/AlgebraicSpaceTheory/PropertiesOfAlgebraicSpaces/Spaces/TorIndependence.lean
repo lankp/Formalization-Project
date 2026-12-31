@@ -2,32 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/TorIndependence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Mathlib.Algebra.Homology.ShortComplex.Linear
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricPoints
 public import Preliminaries.MoreOnAlgebra.Tor.Independence
 
 /-!
-# Tor independence of algebraic spaces
-
-Two algebraic spaces over a common base are *Tor independent* if their étale
-local rings are Tor independent at every compatible pair of geometric points.
+# Tor-independent algebraic spaces
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.TorIndependent` is Tor independence over an algebraic space.
-* `AlgebraicGeometry.Space.IsEtaleLocalRingMap` characterizes the local-ring map by germs.
-
-## Implementation notes
-
-The induced homomorphisms on étale local rings are specified by their action
-on germs of sections in compatible étale charts. At each diagram of geometric
-points, the definition asks for such homomorphisms whose algebra structures
-satisfy the ring-theoretic Tor-independence condition. This expresses the
-definition without choosing maps using an additional existence theorem.
+* `AlgebraicGeometry.Space.IsEtaleLocalRingMap`: a homomorphism of étale local rings is that of a
+  morphism if it is compatible with the germs for all diagrams of charts.
+* `AlgebraicGeometry.Space.TorIndependent`: two algebraic spaces over `B` are Tor independent if the
+  higher `Tor` of their étale local rings vanish at all geometric points.
 
 ## References
 
@@ -42,9 +35,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- A map of étale local rings is induced by a morphism if it commutes with
-the germ maps for compatible diagrams of étale scheme charts. -/
-public def IsEtaleLocalRingMap {B : BigFppfSite.{u}} {S : Scheme.{u}}
+/-- A homomorphism of étale local rings is that of a morphism if it is compatible with the germs for
+all diagrams of charts. -/
+def IsEtaleLocalRingMap {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {F H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : F ⟶ H) (x : GeometricPoint B S hS F)
     (φ : etaleLocalRing B S hS H (geometricPointMap f x) →+*
@@ -57,11 +50,10 @@ public def IsEtaleLocalRingMap {B : BigFppfSite.{u}} {S : Scheme.{u}}
       ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map g).op).hom) =
     φ.comp (etaleLocalRingGerm B S hS H (geometricPointMap f x) (Opposite.op V))
 
-/-- **Stacks 08IP.** Two algebraic spaces are Tor independent over a base when the geometric
-étale local rings at every compatible pair of points are Tor independent
-for the homomorphisms induced on germs by their structure morphisms. -/
+/-- Two algebraic spaces over `B` are Tor independent if the higher `Tor` of their étale local rings
+vanish at all geometric points. -/
 @[stacks 08IP]
-public def TorIndependent {B : BigFppfSite.{u}} {S : Scheme.{u}}
+def TorIndependent {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (_hF : IsAlgebraicSpace B S hS F) (_hG : IsAlgebraicSpace B S hS G)
     (_hH : IsAlgebraicSpace B S hS H)

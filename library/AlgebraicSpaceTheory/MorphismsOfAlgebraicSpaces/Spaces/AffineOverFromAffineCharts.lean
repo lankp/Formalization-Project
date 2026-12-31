@@ -2,40 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineOverFromAffineCharts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineEtaleDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineFlatChartDescent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.AffineHomEtaleDescent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!
-# A sheaf over `X` that is an affine scheme over every affine étale chart is affine over `X`
-
-Let `X` be an algebraic space and `π : F ⟶ X` a morphism from a presheaf on the big fppf site
-whose base change along every affine étale chart `V ⟶ X` is represented by an affine scheme.
-When `F` is an algebraic space, `π` is affine.
-
-This is the affineness half of the recognition principle used to build the relative spectrum
-`\underline{Spec}_X(𝒜)` of a quasi-coherent `𝒪_X`-algebra chart by chart (Stacks 081W): the
-chart-level spectra are affine schemes over the affine étale charts of `X`.
+# Affineness on affine étale charts
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isAffineHom_of_affineChart`: under the chart hypothesis, a morphism
-  from an algebraic space `F` to `X` is affine.
-
-## Implementation notes
-
-An affine étale morphism `g : V ⟶ X` from an affine object of the site is an affine étale chart
-of `X`, so the hypothesis is item (3) of
-`AlgebraicGeometry.Space.isAffineHom_tfae_of_isAlgebraicSpace`.
+* `AlgebraicGeometry.Space.isAffineHom_of_affineChart`: a morphism is affine if its base change
+  along every affine étale chart of the target is an affine scheme.
 
 ## References
 
-* [Stacks Project, Tag 03WE](https://stacks.math.columbia.edu/tag/03WE)
-* [Stacks Project, Tag 081W](https://stacks.math.columbia.edu/tag/081W)
+* [Stacks Project, Tag 03WG](https://stacks.math.columbia.edu/tag/03WG)
 -/
 
 @[expose] public noncomputable section
@@ -48,23 +38,15 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The chart hypothesis: the base change of `π` along every affine étale chart `V ⟶ X` is
-represented by an affine scheme `W`, with `p : W ⟶ F` and `q : W ⟶ V` forming a cartesian square
-over `π`. -/
-abbrev AffineOnAffineCharts {X : AlgebraicSpaces B S hS} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (π : F ⟶ X.1) : Prop :=
-  ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V →
-    ∃ (W : BigAffineFppf B S hS) (p : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj W) ⟶ F)
-      (q : (BigAffineFppf.inclusion B S hS).obj W ⟶ V.obj.left),
-      IsPullback p (yoneda.map q) π V.obj.hom
-
-/-- **A morphism from an algebraic space to `X` whose base change along every affine étale chart
-of `X` is represented by an affine scheme is affine.**  An étale morphism into `X` from an affine
-object of the site is an affine étale chart of `X`, so this is item (3) of
-`AlgebraicGeometry.Space.isAffineHom_tfae_of_isAlgebraicSpace`. -/
+/-- A morphism of algebraic spaces is affine if its base change along every affine étale chart of
+the target is represented by an affine scheme. -/
 theorem isAffineHom_of_affineChart {X : AlgebraicSpaces B S hS}
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hFalg : IsAlgebraicSpace B S hS F) (π : F ⟶ X.1)
-    (h : AffineOnAffineCharts B S hS π) : IsAffineHom B S hS π := by
+    (h : ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V →
+      ∃ (W : BigAffineFppf B S hS) (p : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj W) ⟶ F)
+        (q : (BigAffineFppf.inclusion B S hS).obj W ⟶ V.obj.left),
+        IsPullback p (yoneda.map q) π V.obj.hom) :
+    IsAffineHom B S hS π := by
   refine ((isAffineHom_tfae_of_isAlgebraicSpace B S hS π hFalg X.2).out 2 3).2 ?_
   intro V g hg
   let V' : SmallEtale B S hS X.1 :=

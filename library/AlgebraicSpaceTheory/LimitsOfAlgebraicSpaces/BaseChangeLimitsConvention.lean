@@ -2,52 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/BaseChangeLimitsConvention.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SeparatedDescent
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SiteConventionRelocalize
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ApproximationSteps
 
 /-!
-# The chapter's convention on limits, under restriction and base change
+# The convention on limits in the site, under restriction and base change
 
-Section 70.2 of the source (tag 07SD) assumes that every ring it considers has its spectrum in
-the big fppf site. For an inverse system `D` of algebraic spaces with affine transition
-morphisms, the rings in question are the directed colimits of the rings of the base changes
-`Z ×_{D_i} D_k`, over a stage `i`, of the stages `k` over `i` to an affine test object `Z`; the
-convention says that the limits of those diagrams lie in the site. That is
-`AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`.
-
-The proofs of the chapter pass from one inverse system to others built from it: the stages at
-or beyond a given one, and the base changes `D_k ×_Y T` of a system over `Y` along `T ⟶ Y`. The
-rings these systems give rise to are rings the original system gives rise to, so the
-convention for the original system is the convention for them. This file proves that.
+[Stacks Project, Tag 07SD] assumes that every ring considered has its spectrum in the big fppf site.
+For an inverse system `D` of algebraic spaces with affine transition morphisms this is
+`AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`: the limits of the base changes of the stages
+to an affine scheme over a stage lie in the site. If `D` satisfies the convention, then so do its
+restriction to the stages beyond a given one, and the system of the `D_k ×_Y T` for `D` over `Y` and
+a morphism `T ⟶ Y`.
 
 ## Main definitions
 
-* `CategoryTheory.overOpSubtypeGeEquivalence`: the slice over `j` of the opposite of the upper
-  set of `a` is the slice over `j` of the opposite of the whole preorder.
+* `CategoryTheory.overOpSubtypeGeEquivalence`: for a stage `j` in the upper set `{i // a ≤ i}`, the
+  slice over `j` of the opposite of the upper set is equivalent to the slice over `j` of the
+  opposite of the whole preorder.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits.limitInSite_of_equivalence`: the
-  convention passes along an equivalence of slices identifying the diagrams of base changes.
-* `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits.comp_subtypeGe`: the convention passes
-  to the stages at or beyond a given one.
-* `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits.baseChangeOverSystem`: the convention
+* `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits.limitInSite_of_equivalence`: suppose that
+  the slice over `i` is equivalent to the slice over `i'` by `e`, and that the diagram of base
+  changes of `D` along `g` is that of `D'` along `g'` read through `e`. If `D'` satisfies the site
+  convention, then every lift of the first diagram to affine objects of the site has its limit in
+  the site.
+* `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits.comp_subtypeGe`: the site convention passes
+  to the stages at or beyond a given one. Every diagram of base changes of the restricted system is,
+  through `overOpSubtypeGeEquivalence`, one of the original system.
+* `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits.baseChangeOverSystem`: the site convention
   passes to a base change of the system.
-
-## Implementation notes
-
-The convention is a property of the limits of the underlying schemes of a diagram of base
-changes, `AlgebraicGeometry.BigFppfOver.LimitInSite`, and so is invariant under isomorphism of
-diagrams (`AlgebraicGeometry.BigFppfOver.LimitInSite.of_iso`) and under precomposition with an
-initial functor (`AlgebraicGeometry.BigFppfOver.LimitInSite.comp_initial`). Both transfers are
-instances of the first main result: for the stages the slices are equivalent and the diagrams
-agree, and for a base change the slices are the same and the diagrams are isomorphic, because
-`D_k ×_Y T = D_k ×_{D_i} (D_i ×_Y T)`.
 
 ## References
 
@@ -63,13 +51,11 @@ universe u
 
 namespace CategoryTheory
 
-/-- **The slices of the upper set of `a` are the slices of the whole order.** For a stage `j` at
-or beyond `a`, the slice over `j` of the opposite of the upper set `{i // a ≤ i}` is the slice
-over `j` of the opposite of the whole preorder: every index at or beyond `j` is at or beyond
-`a`. The functor is `CategoryTheory.Over.post` of the inclusion. -/
+/-- For a stage `j` in the upper set `{i // a ≤ i}`, the slice over `j` of the opposite of the upper
+set is equivalent to the slice over `j` of the opposite of the whole preorder. -/
 def overOpSubtypeGeEquivalence {I : Type u} [Preorder I] (a : I) (j : {i : I // a ≤ i}ᵒᵖ) :
     Over j ≌ Over (op j.unop.1) :=
-  CategoryTheory.Equivalence.mk (Over.post (Subtype.mono_coe fun i => a ≤ i).functor.op)
+  CategoryTheory.Equivalence.mk (Over.post (Subtype.mono_coe fun i ↦ a ≤ i).functor.op)
     { obj k := Over.mk (X := j) (Y := op ⟨k.left.unop, j.unop.2.trans (leOfHom k.hom.unop)⟩)
         (homOfLE (show j.unop ≤ ⟨k.left.unop, j.unop.2.trans (leOfHom k.hom.unop)⟩ from
           leOfHom k.hom.unop)).op
@@ -78,16 +64,16 @@ def overOpSubtypeGeEquivalence {I : Type u} [Preorder I] (a : I) (j : {i : I // 
           ⟨k.left.unop, j.unop.2.trans (leOfHom k.hom.unop)⟩ from leOfHom f.left.unop)).op
       map_id _ := rfl
       map_comp _ _ := rfl }
-    (NatIso.ofComponents (fun k => Over.isoMk (Iso.refl _)) (fun _ => rfl))
-    (NatIso.ofComponents (fun k => Over.isoMk (Iso.refl _)) (fun _ => rfl))
+    (NatIso.ofComponents (fun k ↦ Over.isoMk (Iso.refl _)) (fun _ ↦ rfl))
+    (NatIso.ofComponents (fun k ↦ Over.isoMk (Iso.refl _)) (fun _ ↦ rfl))
 
-/-- The functor of `overOpSubtypeGeEquivalence a j` is `Over.post` of the inclusion of the
-upper set. -/
+/-- The functor of `overOpSubtypeGeEquivalence a j` is `Over.post` of the inclusion of the upper
+set. -/
 @[simp]
 theorem overOpSubtypeGeEquivalence_functor {I : Type u} [Preorder I] (a : I)
     (j : {i : I // a ≤ i}ᵒᵖ) :
     (overOpSubtypeGeEquivalence a j).functor =
-      Over.post (Subtype.mono_coe fun i => a ≤ i).functor.op := rfl
+      Over.post (Subtype.mono_coe fun i ↦ a ≤ i).functor.op := rfl
 
 end CategoryTheory
 
@@ -98,8 +84,8 @@ section LimitInSite
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {J K : Type u} [Category.{u} J] [Category.{u} K]
 
-/-- The convention for one diagram of the site passes to its precomposition with an initial
-functor, which has the same limits. -/
+/-- If the limit of a diagram of the site lies in the site, then so does the limit of its
+precomposition with an initial functor. -/
 theorem BigFppfOver.LimitInSite.comp_initial (G : K ⥤ J) [G.Initial] {V : J ⥤ BigFppfOver B S hS}
     (h : BigFppfOver.LimitInSite V) : BigFppfOver.LimitInSite (G ⋙ V) := by
   intro c hc
@@ -119,13 +105,20 @@ namespace Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site
-/-- **The convention passes along an identification of diagrams of base changes.** If the
-slice over `i` is equivalent to the slice over `i'` by `e`, and the diagram of base changes of
-`D` along `g` is the diagram of base changes of `D'` along `g'` read through `e`, then every
-lift of the first has its limit in the site as soon as `D'` satisfies the convention: the lift
-read through the inverse of `e` is a lift of the second. -/
+/-- Presheaves on the big fppf site have pullbacks. -/
+local instance (priority := high) hasPullbacks_presheaf_baseChangeLimitsConvention :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+/-- Two morphisms of presheaves on the big fppf site with one target have a pullback. -/
+local instance (priority := high) hasPullback_presheaf_baseChangeLimitsConvention
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Suppose that the slice over `i` is equivalent to the slice over `i'` by `e`, and that the
+diagram of base changes of `D` along `g` is that of `D'` along `g'` read through `e`. If `D'`
+satisfies the site convention, then every lift of the first diagram to affine objects of the site
+has its limit in the site. -/
 theorem SiteContainsBaseChangeLimits.limitInSite_of_equivalence
     {J J' : Type u} [Category.{u} J] [Category.{u} J']
     {D : J ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {D' : J' ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -159,8 +152,6 @@ theorem SiteContainsBaseChangeLimits.limitInSite_of_equivalence
   exact (Functor.leftUnitor _).symm ≪≫ Functor.isoWhiskerRight e.unitIso _ ≪≫
     Functor.associator _ _ _
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site
 /-- Base changing along a point `g` of a stage `D_i ×_Y T` of the base-changed system is base
 changing along the point `g ≫ pr₁` of `D_i`: the stage `D_j ×_Y T` is `D_j ×_{D_i} (D_i ×_Y T)`. -/
 theorem isPullback_baseChangeOverSystem_pullback {I : Type u} [Preorder I]
@@ -176,10 +167,8 @@ theorem isPullback_baseChangeOverSystem_pullback {I : Type u} [Preorder I]
   (IsPullback.of_hasPullback ((baseChangeOverSystem B S hS Dsys t u).map φ) g).paste_horiz
     (isPullback_baseChangeOverMap B S hS (t.app j) (t.app i) (Dsys.map φ) (by simp) u).flip
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site
-/-- The identifications of `AlgebraicGeometry.Space.isPullback_baseChangeOverSystem_pullback`
-are compatible with the transition morphisms. -/
+/-- The identifications of `isPullback_baseChangeOverSystem_pullback` are compatible with the
+transition morphisms. -/
 theorem isPullback_baseChangeOverSystem_pullback_isoPullback_naturality {I : Type u}
     [Preorder I] {Y T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (Dsys : Iᵒᵖ ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (t : Dsys ⟶ (Functor.const Iᵒᵖ).obj Y)
@@ -204,11 +193,9 @@ theorem isPullback_baseChangeOverSystem_pullback_isoPullback_naturality {I : Typ
     rw [(baseChangeOverProj B S hS Dsys t u).naturality]
   · simp only [Category.assoc, IsPullback.isoPullback_hom_snd, pullback.lift_snd]
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site
 /-- The diagram of base changes, along a point `g` of a stage `D_i ×_Y T` of the base-changed
-system, of the stages over that one is the diagram of base changes, along the point `g ≫ pr₁`
-of `D_i`, of the stages of `D` over `i`. -/
+system, of the stages over that one is the diagram of base changes, along the point `g ≫ pr₁` of
+`D_i`, of the stages of `D` over `i`. -/
 noncomputable def baseChangeOverSystemDiagramIso {I : Type u} [Preorder I]
     {Y T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (Dsys : Iᵒᵖ ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (t : Dsys ⟶ (Functor.const Iᵒᵖ).obj Y) (u : T ⟶ Y) {i : Iᵒᵖ}
@@ -219,17 +206,13 @@ noncomputable def baseChangeOverSystemDiagramIso {I : Type u} [Preorder I]
       (Over.post (X := i) Dsys ⋙
         Over.pullback (g ≫ (baseChangeOverProj B S hS Dsys t u).app i)) ⋙ Over.forget Z :=
   NatIso.ofComponents
-    (fun k => (isPullback_baseChangeOverSystem_pullback Dsys t u k.hom g).isoPullback)
-    (fun {k l} f => isPullback_baseChangeOverSystem_pullback_isoPullback_naturality Dsys t u
+    (fun k ↦ (isPullback_baseChangeOverSystem_pullback Dsys t u k.hom g).isoPullback)
+    (fun {k l} f ↦ isPullback_baseChangeOverSystem_pullback_isoPullback_naturality Dsys t u
       k.hom l.hom f.left g _ _)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site
-/-- **The chapter's convention passes to a base change of the system.** If every limit of the
-base changes of the stages of `D` over one stage to an affine test object lies in the site,
-then so does every such limit for the system `D_j ×_Y T` of base changes along `u : T ⟶ Y`:
-by `AlgebraicGeometry.Space.baseChangeOverSystemDiagramIso` each of its diagrams is one of
-those of `D`. -/
+/-- The site convention passes to a base change of the system. If every limit of the base changes of
+the stages of `D` over one stage to an affine test object lies in the site, then so does every such
+limit for the system `D_j ×_Y T` of base changes along `u : T ⟶ Y`. -/
 theorem SiteContainsBaseChangeLimits.baseChangeOverSystem {I : Type u} [Preorder I]
     {Y T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Dsys : Iᵒᵖ ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (h : SiteContainsBaseChangeLimits B S hS Dsys)
@@ -239,13 +222,11 @@ theorem SiteContainsBaseChangeLimits.baseChangeOverSystem {I : Type u} [Preorder
   exact h.limitInSite_of_equivalence (CategoryTheory.Equivalence.refl)
     (baseChangeOverSystemDiagramIso Dsys t u g ≪≫ (Functor.leftUnitor _).symm) W hW
 
-/-- **The chapter's convention passes to the stages at or beyond a given one.** Every diagram of
-base changes of the restricted system is, through
-`CategoryTheory.overOpSubtypeGeEquivalence`, one of the original system. -/
+/-- The site convention passes to the stages at or beyond a given one. -/
 theorem SiteContainsBaseChangeLimits.comp_subtypeGe {I : Type u} [Preorder I]
     {Dsys : Iᵒᵖ ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (h : SiteContainsBaseChangeLimits B S hS Dsys) (a : I) :
-    SiteContainsBaseChangeLimits B S hS ((Subtype.mono_coe fun i => a ≤ i).functor.op ⋙ Dsys) := by
+    SiteContainsBaseChangeLimits B S hS ((Subtype.mono_coe fun i ↦ a ≤ i).functor.op ⋙ Dsys) := by
   intro j Z g W hW
   exact h.limitInSite_of_equivalence (g' := g) (overOpSubtypeGeEquivalence a j) (Iso.refl _) W hW
 

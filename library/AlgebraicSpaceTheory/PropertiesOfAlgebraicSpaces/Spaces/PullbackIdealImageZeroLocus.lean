@@ -2,82 +2,81 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PullbackIdealImageZeroLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CartesianRelations
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealCartesian
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.DefiningIdealFiniteTypeOfQuotient
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineHigherPushforwardVanishing
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSupportSeparation
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealCoproductGenericIso
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleFiniteTypeQuotient
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSupport
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ModulePullbackSupportEquality
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CokernelAffineSurjectivityFromCartesian
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSectionGenerators
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealQuasicoherent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardPresentationExact
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FactorThroughClosedSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleChartCorrespondence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafChartRestriction
-public import Preliminaries.ModulesOnSites.Sheaf.PullbackUnitGenerators
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CoherentAdicSystem
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsUnconditional
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupportSections
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ModulePushforwardMono
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseSchematicLocus
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingClosedSubspaces
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealGeometricStalk
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SectionsColimitDescent
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.AnnihilatedByIdealPower
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ModulesOnSpaces
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.AffineHomEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FinitePresentation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FiniteType
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IntegralFinite
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionIdealCorrespondence
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Sheaf.PullbackModuleNatIso
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardCompIsoAssoc
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafOfDifferentialsComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStructureMapChart
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportClosedFiniteType
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleLocalRingFibreProduct
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteLocallyFreeFiniteFlat
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtPoint
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOpenRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforwardExact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CokernelCartesian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EmptyOpenSubspace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartSchemePoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InjectiveQuasicoherentPushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleFiniteTypeQuotient
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsUnconditional
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.Crystalline.BigSite.TrivialDividedPowers
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackUnitGenerators
+public import Preliminaries.ModulesOnSites.Sites.Topos.AbelianPushforwardExact
+public import Preliminaries.ModulesOnSites.Spaces.SmallEtaleFlatTopos
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Fitting.Rank
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.Descent.AssociatedModule.GlobalGenerators
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.QuasiAffineSource.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
+public import SchemeTheory.Varieties.Geometrically.Reduced
 
 /-!
-# The inverse-image ideal: finiteness, its quotient and its zero locus
-
-Let `g : X ⟶ X'` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`, and let `𝓘 ⊆ 𝒪_{X'}` be a sheaf of ideals on the small étale site of `X'`.  The
-inverse-image ideal `g⁻¹𝓘 · 𝒪_X` is `AlgebraicGeometry.Space.pullbackIdealImage`, the image of
-`g^*𝓘 ⟶ g^*𝒪_{X'} ⟶ 𝒪_X`.  **This file proves, for an arbitrary morphism `g`, that the
-inverse-image ideal of a finite type quasi-coherent sheaf of ideals is again one, that the
-quotient `𝒪_X / g⁻¹𝓘 · 𝒪_X` is the pullback `g^*(𝒪_{X'} / 𝓘)`, and that the zero locus of
-`g⁻¹𝓘 · 𝒪_X` is the inverse image of the zero locus of `𝓘`.**  No hypothesis on `g` is used:
-in particular `g` need not be representable.
+# The support of the quotient by a sheaf of ideals
 
 ## Main results
 
-* `AlgebraicGeometry.Space.supportOfSheaf_cokernel_ι_eq_idealZeroLocus` — for an arbitrary sheaf
-  of ideals `ℐ ⊆ 𝒪_X`, the support of `𝒪_X / ℐ` is the zero locus `|V(ℐ)|`.
-
-## Implementation notes
-
-The corestriction `AlgebraicGeometry.Space.toPullbackIdealImage` of `g^*𝓘 ⟶ 𝒪_X` to the
-inverse-image ideal is an epimorphism (`AlgebraicGeometry.Space.epi_toPullbackIdealImage`), the
-ideal being the sheaf of sections lying locally in the pointwise image.  So finite type is
-inherited from `g^*𝓘`, which is of finite type by Stacks 03DO, and the cokernel of the inclusion
-of the ideal is the cokernel of `g^*𝓘 ⟶ 𝒪_X`.
-
-The zero locus is computed through supports.  The support of `𝒪_X / ℐ` is `|V(ℐ)|` for every
-sheaf of ideals: over a chart on which `ℐ` is the unit ideal every section of the quotient is
-locally the image of a section of `ℐ`, hence zero; conversely, at a point off the support the
-quotient vanishes on an étale neighbourhood
-(`AlgebraicGeometry.Space.exists_zero_neighborhood_of_isFiniteTypeOnSite`, the quotient being a
-quotient of `𝒪_X`), so the unit section dies in the quotient there and lies in `ℐ`
-(`AlgebraicGeometry.Space.cokernel_π_app_eq_zero_iff`).  The zero locus of the inverse-image
-ideal is then the support of `g^*(𝒪_{X'} / 𝓘)`, which is the inverse image of the support of
-`𝒪_{X'} / 𝓘` by Stacks 07TZ (`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq`); that
-needs `𝒪_{X'} / 𝓘` quasi-coherent and of finite type, which is why `𝓘` is assumed
-quasi-coherent (finite type of the quotient is automatic).
-
-The second `CategoryTheory.Abelian` instance
-`DCAG.Cohomology.SiteModules.moduleSheavesAbelian` on sheaves of modules is switched off in
-this file: with it in scope the cokernels below are stuck at an undetermined universe.
+* `AlgebraicGeometry.Space.supportOfSheaf_cokernel_ι_eq_idealZeroLocus`: for a sheaf of ideals
+  `ℐ ⊆ 𝒪_X` on an algebraic space, the support of `𝒪_X / ℐ` is the zero locus `|V(ℐ)|`.
 
 ## References
 
@@ -96,22 +95,12 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The zero locus of a sheaf of ideals is the support of the quotient -/
 
-/-- **The support of `𝒪_X / ℐ` is the zero locus of `ℐ`**, for an arbitrary sheaf of ideals
-`ℐ ⊆ 𝒪_X` on an algebraic space.
-
-Off the zero locus the quotient vanishes over a chart on which `ℐ` is the unit ideal, the
-inclusion `ℐ ⊆ 𝒪_X` being surjective there
-(`AlgebraicGeometry.Space.supportOfSheaf_cokernel_subset_idealZeroLocus_of_surjective`).  Off the
-support, the
-quotient — a quotient of `𝒪_X`, hence of finite type — vanishes over an étale neighbourhood of a
-geometric point over the given point, so the unit section of `𝒪_X` dies in the quotient there,
-that is, lies in `ℐ`, and `ℐ` is the unit ideal on that neighbourhood. -/
+/-- The support of `𝒪_X / ℐ` is the zero locus of `ℐ`, for an arbitrary sheaf of ideals `ℐ ⊆ 𝒪_X` on
+an algebraic space. -/
 theorem supportOfSheaf_cokernel_ι_eq_idealZeroLocus (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule) :
@@ -120,8 +109,8 @@ theorem supportOfSheaf_cokernel_ι_eq_idealZeroLocus (X : AlgebraicSpaces B S hS
           (cokernel I.ι)) =
       idealZeroLocus B S hS X I := by
   refine Set.Subset.antisymm
-    (supportOfSheaf_cokernel_subset_idealZeroLocus_of_surjective B S hS X I I.ι fun W hW s =>
-      ⟨⟨s, hW.ge Submodule.mem_top⟩, rfl⟩) fun x hx => ?_
+    (supportOfSheaf_cokernel_subset_idealZeroLocus_of_surjective B S hS X I I.ι fun W hW s ↦
+      ⟨⟨s, hW.ge Submodule.mem_top⟩, rfl⟩) fun x hx ↦ ?_
   by_contra hxs
   obtain ⟨p, hpx⟩ := exists_geometricRepresentative B S hS X.1 x
   have hpzero : Subsingleton (stalkSet p
@@ -146,5 +135,3 @@ theorem supportOfSheaf_cokernel_ι_eq_idealZeroLocus (X : AlgebraicSpaces B S hS
     ⟨(neighborhoodPoint B S hS X.1 U).image, (neighborhoodPoint_image B S hS X.1 U).trans hpx⟩
 
 end AlgebraicGeometry.Space
-
-end

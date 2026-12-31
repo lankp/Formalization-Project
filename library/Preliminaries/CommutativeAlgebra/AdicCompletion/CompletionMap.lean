@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/CompletionMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,17 +11,15 @@ public import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
 /-!
 # The completion of an algebra map
 
-For an `A`-algebra `B` and an ideal `I` of `A`, `AdicCompletion.completionMap I` is the induced
-algebra map from the `I`-adic completion of `A` to the `IB`-adic completion of `B`. For a ring
-homomorphism `f : A →+* B` carrying an ideal `J` of `A` into an ideal `I` of `B`,
-`adicCompletionMap f J I` is the induced ring homomorphism from the `J`-adic completion of `A` to
-the `I`-adic completion of `B`.
-
 ## Main definitions
 
-* `AdicCompletion.completionMap`: the algebra map `A^∧_I → B^∧_{IB}` induced by `A → B`.
-* `adicCompletionMap`: the ring homomorphism `A^∧_J → B^∧_I` induced by `f : A →+* B` with
-  `J.map f ≤ I`.
+* `AdicCompletion.completionMap`: the algebra map `A^∧_I → B^∧_{IB}` of an `A`-algebra `B`.
+* `adicCompletionMap`: the ring homomorphism `A^∧_J → B^∧_I` of a ring homomorphism `f : A →+* B`
+  with `J.map f ≤ I`.
+
+## Main results
+
+* `adicCompletionMap_comp`, `adicCompletionMap_id`: `adicCompletionMap` is functorial.
 -/
 
 @[expose] public section
@@ -54,7 +52,7 @@ theorem factor_completionLevel (I : Ideal A) {m n : ℕ} (hmn : m ≤ n) :
 to the completion of the algebra along the extended ideal. -/
 noncomputable def completionMap (I : Ideal A) :
     AdicCompletion I A →ₐ[A] AdicCompletion (I.map (algebraMap A B)) B :=
-  liftAlgHom _ (completionLevel I) (fun hmn => factor_completionLevel I hmn)
+  liftAlgHom _ (completionLevel I) (fun hmn ↦ factor_completionLevel I hmn)
 
 /-- Level-`n` evaluation of `completionMap` sends a representative `a` of `x` to the class of
 `algebraMap A B a`. -/
@@ -63,7 +61,7 @@ theorem evalₐ_completionMap (I : Ideal A) (n : ℕ) (x : AdicCompletion I A) (
     evalₐ (I.map (algebraMap A B)) n (completionMap (B := B) I x) =
       Ideal.Quotient.mk _ (algebraMap A B a) := by
   rw [completionMap, evalₐ_liftAlgHom _ (completionLevel I)
-    (fun hmn => factor_completionLevel I hmn)]
+    (fun hmn ↦ factor_completionLevel I hmn)]
   simp [completionLevel, ha]
 
 /-- Level-`n` value of `completionMap`: it sends a representative `a` of `x` at level `n` to the
@@ -79,14 +77,13 @@ theorem completionMap_algebraMap (I : Ideal A) (a : A) :
       algebraMap B (AdicCompletion (I.map (algebraMap A B)) B) (algebraMap A B a) :=
   (completionMap (B := B) I).commutes a
 
-
 end AdicCompletion
 
 /-! ### The induced map for an arbitrary ring homomorphism -/
 
 /-- The map on adic completions induced by a ring homomorphism `f : A →+* B` that carries
 `J ⊆ A` into `I ⊆ B`. -/
-public noncomputable def adicCompletionMap {A : Type u} {B : Type v}
+noncomputable def adicCompletionMap {A : Type u} {B : Type v}
     [CommRing A] [CommRing B] (f : A →+* B) (J : Ideal A) (I : Ideal B)
     (hf : J.map f ≤ I) : AdicCompletion J A →+* AdicCompletion I B :=
   let hle : ∀ n : ℕ, J ^ n ≤ (I ^ n).comap f := fun n ↦
@@ -116,21 +113,46 @@ public noncomputable def adicCompletionMap {A : Type u} {B : Type v}
 
 /-- The `n`-th evaluation of `adicCompletionMap` is the reduction of `f` modulo the `n`-th
 powers. -/
-public theorem adicCompletionMap_evalₐ {R S : Type*} [CommRing R] [CommRing S]
+theorem adicCompletionMap_evalₐ {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (I : Ideal R) (J : Ideal S) (h : I.map f ≤ J)
     (n : ℕ) (x : AdicCompletion I R) :
     AdicCompletion.evalₐ J n (adicCompletionMap f I J h x) =
       Ideal.quotientMap (J ^ n) f
         (Ideal.map_le_iff_le_comap.mp (by rw [Ideal.map_pow]; exact pow_le_pow_left' h n))
         (AdicCompletion.evalₐ I n x) := by
-  rw [adicCompletionMap, AdicCompletion.evalₐ_liftRingHom]
-  rfl
+  rw [adicCompletionMap]
+  exact AdicCompletion.evalₐ_liftRingHom ..
 
 /-- `adicCompletionMap f J I hf` commutes with the maps from the uncompleted rings. -/
-public lemma adicCompletionMap_comp_algebraMap {A : Type u} {B : Type v}
+lemma adicCompletionMap_comp_algebraMap {A : Type u} {B : Type v}
     [CommRing A] [CommRing B] (f : A →+* B) (J : Ideal A) (I : Ideal B)
     (hf : J.map f ≤ I) :
     (adicCompletionMap f J I hf).comp (algebraMap A (AdicCompletion J A)) =
       (algebraMap B (AdicCompletion I B)).comp f :=
-  RingHom.ext fun _ => AdicCompletion.ext_evalₐ fun _ => by
+  RingHom.ext fun _ ↦ AdicCompletion.ext_evalₐ fun _ ↦ by
     simp [adicCompletionMap_evalₐ]
+
+/-- `adicCompletionMap` is functorial. -/
+theorem adicCompletionMap_comp {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
+    (f : R →+* S) (g : S →+* T) (I : Ideal R) (J : Ideal S) (K : Ideal T)
+    (hf : I.map f ≤ J) (hg : J.map g ≤ K) (hgf : I.map (g.comp f) ≤ K) :
+    (adicCompletionMap g J K hg).comp (adicCompletionMap f I J hf) =
+      adicCompletionMap (g.comp f) I K hgf := by
+  ext x : 1
+  apply AdicCompletion.ext_evalₐ
+  intro n
+  simp only [RingHom.comp_apply, adicCompletionMap_evalₐ]
+  obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ I n x)
+  simp [← hr]
+
+/-- `adicCompletionMap` of the identity is the identity. -/
+theorem adicCompletionMap_id {R : Type*} [CommRing R] (I : Ideal R)
+    (h : I.map (RingHom.id R) ≤ I) :
+    adicCompletionMap (RingHom.id R) I I h = RingHom.id _ := by
+  ext x : 1
+  apply AdicCompletion.ext_evalₐ
+  intro n
+  rw [adicCompletionMap_evalₐ]
+  obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ I n x)
+  simp only [RingHom.id_apply]
+  simp [← hr]

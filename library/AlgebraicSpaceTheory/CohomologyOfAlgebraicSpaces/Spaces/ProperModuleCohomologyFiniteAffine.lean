@@ -2,26 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ProperModuleCohomologyFiniteAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Representable.Bootstrap.FlatRelationQuotient
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperModuleCohomologyFinite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.CohomologyOfSchemes.Algebraization
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.ThickeningMorphism.Stability
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 
 /-!
-# Finite cohomology of a proper algebraic space over an affine Noetherian object of the site
-
-`AlgebraicGeometry.Space.moduleFinite_cohomology_of_isProper` (Stacks 08AS) is stated for a
-proper algebraic space over `Spec A`.  This file records the same finiteness over the ring of
-functions of an arbitrary affine Noetherian object `V` of the site, for a proper morphism
-`X ⟶ V`: the cohomology `H^i(X, F)` of a coherent module, read as a module over `Γ(V)` through
-the pullback of functions, is finite.  It is the form consumed by Stacks 08AT, whose proof
-passes to the relative spectrum of a finite type algebra, an algebraic space proper over the
-spectrum of that algebra.
-
-## Main results
-
-* `AlgebraicGeometry.Space.moduleFinite_cohomology_of_isProper_of_isAffine`: the finiteness.
+# Finiteness of cohomology over a Noetherian affine scheme
 
 ## References
 
@@ -46,7 +49,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {S : Scheme.{u}} {hS : B.Contains S} (V : BigFppfOver B S hS)
 
-/-- The functions on an object `V` of the site, read on the identity chart of `V`. -/
+/-- The functions on a scheme `V` as functions on its identity chart. -/
 abbrev idChartRingHom :
     Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) →+*
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (yoneda.obj V)
@@ -54,7 +57,7 @@ abbrev idChartRingHom :
   (globalSectionEval _ (op (idEtaleChart B S hS V))).comp
     (pullbackToGlobalFunctions B S hS (schemeSpace V) V (𝟙 _))
 
-/-- On the identity chart of `V` the functions are those of `V`. -/
+/-- The functions on the identity chart of `V` are those on `V`. -/
 theorem bijective_idChartRingHom : Function.Bijective (idChartRingHom B V) := by
   change Function.Bijective (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
     (yoneda.preimage (𝟙 (yoneda.obj V) ≫ 𝟙 (yoneda.obj V)))).op).hom
@@ -62,24 +65,22 @@ theorem bijective_idChartRingHom : Function.Bijective (idChartRingHom B V) := by
     CategoryTheory.Functor.map_id]
   exact Function.bijective_id
 
-/-- Pullback of functions along `f : X ⟶ V`, into the global sections of the structure sheaf of
-the small étale ringed site of `X`. -/
+/-- The pullback of functions along `f : X ⟶ V`, with values in the global functions on `X`. -/
 abbrev pullbackRingHom {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V) :
     Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) →+*
       ↥(GlobalSectionRing
         ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) :=
   pullbackToGlobalFunctions B S hS X V f
 
-/-- The global sections of an `𝒪_X`-module, read as a module over the functions on `V` along a
-morphism `f : X ⟶ V`. -/
+/-- The global sections of modules on `X` as modules over the functions on `V`, for `f : X ⟶ V`. -/
 abbrev globalSectionsOverAffine {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V) :
     Modules.{u, u} B S hS X.1 X.2 ⥤ ModuleCat.{u + 1} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
   globalSectionsFunctor.{u + 1, u, u, u}
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) ⋙
     ModuleCat.restrictScalars (pullbackRingHom B V f)
 
-/-- The sections over `V` of the direct image along `f : X ⟶ V`, read as a module over the
-functions on `V` and lifted to the universe of global sections. -/
+/-- The sections over `V` of the direct image along `f : X ⟶ V`, as modules over the functions on
+`V`. -/
 abbrev pushforwardSectionsOverAffine {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V) :
     Modules.{u, u} B S hS X.1 X.2 ⥤ ModuleCat.{u + 1} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
   (modulePushforward B S hS f ⋙
@@ -89,8 +90,7 @@ abbrev pushforwardSectionsOverAffine {X : AlgebraicSpaces B S hS} (f : X ⟶ sch
     (ModuleCat.restrictScalars.{u} (idChartRingHom B V) ⋙
       ModuleCat.uliftFunctor.{u + 1} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))
 
-/-- **The global sections of an `𝒪_X`-module are the sections of its direct image over `V`**,
-linearly over the functions on `V`, for a morphism `f : X ⟶ V`. -/
+/-- The isomorphism `Γ(X, M) ≅ Γ(V, f_* M)` of modules over the functions on `V`. -/
 def globalSectionsLinearEquivPushforwardSectionsOverAffine {X : AlgebraicSpaces B S hS}
     (f : X ⟶ schemeSpace V) (M : Modules.{u, u} B S hS X.1 X.2) :
     (globalSectionsOverAffine B V f).obj M ≃ₗ[Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)]
@@ -99,38 +99,34 @@ def globalSectionsLinearEquivPushforwardSectionsOverAffine {X : AlgebraicSpaces 
   map_add' s t := by
     have h := (((globalSectionsModulePushforwardIso B S hS f).app M).inv.hom).map_add s t
     exact congrArg ULift.up (congrArg (fun z : ((modulePushforward B S hS f).obj
-      M).sections => z.eval (op (idEtaleChart B S hS V))) h)
+      M).sections ↦ z.eval (op (idEtaleChart B S hS V))) h)
   map_smul' a s := by
     have hs : (a • s : (globalSectionsOverAffine B V f).obj M) =
         SheafOfModules.sectionsMap
           (globalSmul _ (pullbackToGlobalFunctions B S hS X V (f ≫ 𝟙 _) a) M) s :=
-      Subtype.ext (funext fun _ => rfl)
+      Subtype.ext (funext fun _ ↦ rfl)
     refine (congrArg (globalSectionsEquivPushforwardSections (S := S) (hS := hS) V f M) hs).trans ?_
     refine (globalSectionsEquivPushforwardSections_sectionsMap (S := S) (hS := hS) V f _ s).trans ?_
     have hpush := modulePushforward_map_globalSmul_pullbackToGlobalFunctions B S hS f (𝟙 _) M a
-    refine (congrArg (fun φ : (modulePushforward B S hS f).obj M ⟶ _ =>
+    refine (congrArg (fun φ : (modulePushforward B S hS f).obj M ⟶ _ ↦
       (ULift.up (φ.val.app (op (idEtaleChart B S hS V))
         (globalSectionsEquivPushforwardSections (S := S) (hS := hS) V f M s).down) :
           ULift.{u + 1} (((modulePushforward B S hS f).obj M).val.obj
             (op (idEtaleChart B S hS V))))) hpush).trans ?_
     rfl
 
-/-- `AlgebraicGeometry.Space.globalSectionsLinearEquivPushforwardSectionsOverAffine`, natural in
-the module. -/
+/-- The isomorphism `Γ(X, M) ≅ Γ(V, f_* M)`, natural in `M`. -/
 def globalSectionsOverAffineIso {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V) :
     globalSectionsOverAffine B V f ≅ pushforwardSectionsOverAffine B V f :=
   NatIso.ofComponents
-    (fun M => (globalSectionsLinearEquivPushforwardSectionsOverAffine B V f M).toModuleIso)
-    (fun {M M'} φ => by
+    (fun M ↦ (globalSectionsLinearEquivPushforwardSectionsOverAffine B V f M).toModuleIso)
+    (fun {M M'} φ ↦ by
       ext s
       exact globalSectionsEquivPushforwardSections_sectionsMap (S := S) (hS := hS) V f φ s)
 
 attribute [local instance] hasInjectiveResolutions_modules in
-/-- **Finiteness of cohomology over an affine Noetherian target**: for a proper morphism
-`f : X ⟶ V` to an affine Noetherian object of the site and a coherent `𝒪_X`-module `F`,
-`Hⁱ(X, F)` is a finite module over the functions on `V`, acting through `f`.  This is
-Stacks 08AS with the base `Spec A` replaced by an arbitrary affine Noetherian scheme of the
-site. -/
+/-- Let `f : X ⟶ V` be proper, `V` affine and Noetherian and `F` coherent. Then `Hⁱ(X, F)` is a
+finite module over the functions on `V`. -/
 theorem moduleFinite_cohomology_of_isProper_of_isAffine
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
@@ -147,7 +143,7 @@ theorem moduleFinite_cohomology_of_isProper_of_isAffine
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
         (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)).O))
       (op (idEtaleChart B S hS V))).Additive :=
-    ⟨fun {_ _ _ _} => rfl⟩
+    ⟨fun {_ _ _ _} ↦ rfl⟩
   have hfin := hasFiniteCohomologyOver_of_isProper B S hS V inferInstance f hf F inferInstance i
   let E := ModuleCat.restrictScalars.{u} (idChartRingHom B V) ⋙
     ModuleCat.uliftFunctor.{u + 1} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
@@ -155,7 +151,7 @@ theorem moduleFinite_cohomology_of_isProper_of_isAffine
     SheafOfModules.evaluation.{u}
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
         (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)).O)) (op (idEtaleChart B S hS V))
-  have : Q.Additive := ⟨fun {M N a b} => by
+  have : Q.Additive := ⟨fun {M N a b} ↦ by
     change ((modulePushforward B S hS f).map (a + b)).val.app _ = _
     rw [Functor.map_add]
     rfl⟩
@@ -172,8 +168,8 @@ theorem moduleFinite_cohomology_of_isProper_of_isAffine
     let l : ((ModuleCat.restrictScalars.{u} (idChartRingHom B V)).obj
         ((Q.rightDerived i).obj F)) →ₛₗ[idChartRingHom B V] ((Q.rightDerived i).obj F) :=
       { toFun := id
-        map_add' := fun _ _ => rfl
-        map_smul' := fun _ _ => rfl }
+        map_add' := fun _ _ ↦ rfl
+        map_smul' := fun _ _ ↦ rfl }
     have : RingHomSurjective (idChartRingHom B V) := ⟨(bijective_idChartRingHom B V).2⟩
     exact (l.finite_iff_of_bijective Function.bijective_id).2 hfin
   have h₂ : Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
@@ -191,5 +187,3 @@ theorem moduleFinite_cohomology_of_isProper_of_isAffine
 end AffineTarget
 
 end AlgebraicGeometry.Space
-
-end

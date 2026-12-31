@@ -2,30 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/BigFppfStructureSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import Mathlib.CategoryTheory.Sites.Over
-public import Preliminaries.SetTheory.Cutoff
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Descent.Topologies.SmallEtaleStructureSheaf
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import SchemeTheory.EtaleCohomology.Topologies.SmallEtaleGlobalFunctions
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Subcanonical
 
 /-!
-# The structure sheaf of a big fppf site
-
-The presheaf of rings `T ↦ Γ(T, 𝒪_T)` is a sheaf on a chosen big fppf site, and on its
-localization at an object `S`.
+# Global functions on a big fppf site
 
 ## Main definitions
 
 * `AlgebraicGeometry.BigFppfSite.lineObject`: the affine line as an object of the site.
+* `AlgebraicGeometry.BigFppfSite.globalSectionsIsoYoneda`: it represents `T ↦ Γ(T, 𝒪_T)`.
 
 ## Main results
 
-* `AlgebraicGeometry.contains_affineLineOverInt`: the affine line is an object of every big
-  fppf site.
+* `AlgebraicGeometry.BigFppfSite.isSheaf_globalSections`: the presheaf `T ↦ Γ(T, 𝒪_T)` is a sheaf of
+  sets.
 
 ## References
 
@@ -52,13 +49,11 @@ theorem contains_affineLineOverInt (B : BigFppfSite.{u}) :
 
 namespace BigFppfSite
 
-/-- The affine line, as an object of a big fppf site. Its functor of points on the site is the
-presheaf of global functions. -/
+/-- The affine line as an object of a big fppf site. -/
 noncomputable def lineObject (B : BigFppfSite.{u}) : B.Schemes :=
   B.obj (contains_affineLineOverInt B)
 
-/-- Full faithfulness of a site's inclusion, as an equivalence between the morphisms of the site
-into the affine line and the morphisms of schemes into the affine line. -/
+/-- The morphisms to the affine line in the site are the morphisms of schemes. -/
 noncomputable def inclusionHomEquiv (B : BigFppfSite.{u}) (Z : B.Schemes) :
     (B.inclusion.obj Z ⟶ DCAG.Sites.affineLineOverInt.{u}) ≃ (Z ⟶ lineObject B) where
   toFun g := B.inclusion.preimage (Y := lineObject B) g
@@ -66,12 +61,12 @@ noncomputable def inclusionHomEquiv (B : BigFppfSite.{u}) (Z : B.Schemes) :
   left_inv _ := Functor.map_preimage _ _
   right_inv _ := Functor.preimage_map _
 
-/-- The presheaf of global functions on a big fppf site is represented by the affine line. -/
-@[ega "I 3.3.15" "special case", ega "II 1.7.13" "partial", sga "3 I 4.3.1" "special case"]
+/-- The affine line represents the presheaf of global functions on a big fppf site. See also
+[EGA, I 3.3.15], [EGA, II 1.7.13], [SGA, 3 I 4.3.1]. -/
 noncomputable def globalSectionsIsoYoneda (B : BigFppfSite.{u}) :
     B.inclusion.op ⋙ Scheme.Γ.{u} ⋙ forget CommRingCat ≅ yoneda.obj (lineObject B) :=
   Functor.isoWhiskerLeft B.inclusion.op DCAG.Sites.globalSectionsIsoYoneda.{u} ≪≫
-    NatIso.ofComponents (fun Z => Equiv.toIso (inclusionHomEquiv B Z.unop))
+    NatIso.ofComponents (fun Z ↦ Equiv.toIso (inclusionHomEquiv B Z.unop))
       (by
         intro Z Z' h
         ext g
@@ -80,10 +75,10 @@ noncomputable def globalSectionsIsoYoneda (B : BigFppfSite.{u}) :
             (B.inclusion.map h.unop ≫ g)) =
           B.inclusion.map (h.unop ≫ B.inclusion.preimage (Y := lineObject B) g)
         rw [Functor.map_preimage, Functor.map_comp]
-        exact congrArg (fun k => B.inclusion.map h.unop ≫ k)
+        exact congrArg (fun k ↦ B.inclusion.map h.unop ≫ k)
           (Functor.map_preimage B.inclusion (Y := lineObject B) g).symm)
 
-/-- Global functions are a sheaf of types on a big fppf site. -/
+/-- The presheaf of global functions on a big fppf site is a sheaf of sets. -/
 theorem isSheaf_globalSections (B : BigFppfSite.{u}) :
     Presieve.IsSheaf B.topology (B.inclusion.op ⋙ Scheme.Γ.{u} ⋙ forget CommRingCat) := by
   let _ : B.topology.Subcanonical := BigFppfSite.subcanonical_topology B
@@ -94,5 +89,3 @@ theorem isSheaf_globalSections (B : BigFppfSite.{u}) :
 end BigFppfSite
 
 end AlgebraicGeometry
-
-end

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/Exactness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -65,7 +66,7 @@ variable (X : AlgebraicGeometry.RingedSite.{c, u, u})
   [HasDerivedCategory.{d}
     (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))]
 
-attribute [local instance] kFlatQ_isLocalization derivedTensorBifunctorLifting
+attribute [local instance] derivedTensorBifunctorLifting
 
 omit [HasDerivedCategory.{d}
   (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))] in
@@ -91,8 +92,8 @@ attribute [local instance] kFlatQuasiIso_hasLeftCalculusOfFractions
 
 /-- The localization of the K-flat objects onto the derived category is essentially surjective
 on arrows. -/
-theorem kFlatQ_mapArrow_essSurj : (kFlatQ.{c, u, d} X).mapArrow.EssSurj :=
-  Localization.essSurj_mapArrow (kFlatQ X) (kFlatQuasiIso X.O)
+theorem kFlatQ_mapArrow_essSurj : (kFlatQ.{c, u, u, d} X.O).mapArrow.EssSurj :=
+  Localization.essSurj_mapArrow (kFlatQ X.O) (kFlatQuasiIso X.O)
 
 end DCAG.SheafOfModules
 

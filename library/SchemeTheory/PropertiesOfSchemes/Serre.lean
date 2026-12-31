@@ -2,64 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/Serre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.Normal
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.AlgebraicGeometry.Properties
-public import Mathlib.AlgebraicGeometry.Scheme
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PropertiesOfSchemes.Normal
-public import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Preliminaries.CommutativeAlgebra.Depth.RingEquiv
-public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Defs
-public import Mathlib.RingTheory.HopkinsLevitzki
-public import Mathlib.RingTheory.Ideal.Height
-public import Preliminaries.CommutativeAlgebra.Serre.Criterion
 public import Preliminaries.CommutativeAlgebra.Serre.Reduced
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Serre's conditions for schemes
 
-A scheme is regular in codimension `k`, property `(R_k)`, when every local ring of dimension at
-most `k` is regular. A locally Noetherian scheme has Serre's property `(S_k)` when the depth of
-every local ring is at least the minimum of `k` and its Krull dimension. Serre's criteria
-identify the reduced locally Noetherian schemes as those satisfying `(S₁)` and `(R₀)`, and the
-normal ones as those satisfying `(S₂)` and `(R₁)`.
+A scheme satisfies `(R_k)` if its local rings of dimension at most `k` are regular. A locally
+Noetherian scheme satisfies `(S_k)` if the depth of every local ring is at least the minimum of `k`
+and its dimension.
 
 ## Main definitions
 
-* `AlgebraicGeometry.IsRegularInCodimension` expresses property `(R_k)` for a scheme.
-* `AlgebraicGeometry.HasPropertySk` is Serre's property `(S_k)` for a locally Noetherian scheme.
+* `AlgebraicGeometry.IsRegularInCodimension`: the condition `(R_k)`.
+* `AlgebraicGeometry.HasPropertySk`: the condition `(S_k)`.
 
 ## Main results
 
-* `AlgebraicGeometry.hasPropertySk_iff` is the pointwise characterization of `(S_k)`.
-* `AlgebraicGeometry.hasPropertySk_zero` says that every locally Noetherian scheme has property
-  `(S₀)`.
-* `AlgebraicGeometry.isReduced_iff_hasPropertyS1_and_isRegularInCodimension_zero` characterizes
-  reduced locally Noetherian schemes by conditions `(S₁)` and `(R₀)`.
-* `AlgebraicGeometry.isNormal_iff_hasPropertySk_two_and_isRegularInCodimension_one` is Serre's
-  criterion for normality: `(S₂)` together with `(R₁)`.
-
-## Implementation notes
-
-The predicate `IsRegularInCodimension` is meaningful without a local Noetherian hypothesis, so
-that hypothesis is left to the results which use it, and the dimension is written directly as the
-Krull dimension of the stalk.
-
-Both sides of the defining inequality for `(S_k)` are compared in `WithBot ℕ∞`, the codomain of
-`ringKrullDim`. The depth is the depth along the maximal ideal of the local ring, as in the
-source definition of depth. Clients can use `hasPropertySk_iff` to pass between the named
-predicate and its pointwise inequality, while `simp` discharges property `(S₀)` directly.
-
-Serre's criterion for normality is deduced from its affine form
-`isDomain_and_isIntegrallyClosed_atPrime_iff_isRegularLocalRing_and_min_two_le_depth` by
-comparing the local rings of the scheme at the points of an affine open with the localizations
-of its ring of sections at the corresponding primes; the characterization of normality by the
-rings of sections of all affine opens is `isNormal_tfae`.
+* `AlgebraicGeometry.isReduced_iff_hasPropertyS1_and_isRegularInCodimension_zero`: a locally
+  Noetherian scheme is reduced if and only if it satisfies `(S_1)` and `(R_0)` ([Stacks, Tag 0344]).
 
 ## References
 
@@ -76,11 +48,11 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A scheme is regular in codimension `k` (has property `(R_k)`) if each of its local rings of
-Krull dimension at most `k` is regular. -/
+/-- Serre's property `(R_k)` for a scheme: every local ring of dimension at most `k` is regular
+([Stacks, Tag 033Q]). -/
 @[stacks 033Q "property_rk",
   ega "IV 5.8.2"]
-public abbrev IsRegularInCodimension (X : Scheme) (k : ℕ) : Prop :=
+abbrev IsRegularInCodimension (X : Scheme) (k : ℕ) : Prop :=
   ∀ x : X, ringKrullDim (X.presheaf.stalk x) ≤ (k : WithBot ℕ∞) →
     IsRegularLocalRing (X.presheaf.stalk x)
 
@@ -93,8 +65,9 @@ def HasPropertySk (X : Scheme.{u}) [IsLocallyNoetherian X] (k : ℕ) : Prop :=
       (Module.depth (X.presheaf.stalk x)
         (IsLocalRing.maximalIdeal (X.presheaf.stalk x)) (X.presheaf.stalk x) : WithBot ℕ∞)
 
-/-- The pointwise characterization of Serre's property `(Sₖ)`. -/
-public theorem hasPropertySk_iff (X : Scheme.{u}) [IsLocallyNoetherian X] (k : ℕ) :
+/-- A locally Noetherian scheme satisfies `(S_k)` if and only if the depth of every local ring is at
+least the minimum of `k` and its dimension. -/
+theorem hasPropertySk_iff (X : Scheme.{u}) [IsLocallyNoetherian X] (k : ℕ) :
     HasPropertySk X k ↔
       ∀ x : X,
         min (k : WithBot ℕ∞) (ringKrullDim (X.presheaf.stalk x)) ≤
@@ -103,20 +76,21 @@ public theorem hasPropertySk_iff (X : Scheme.{u}) [IsLocallyNoetherian X] (k : �
               (X.presheaf.stalk x) : WithBot ℕ∞) :=
   Iff.rfl
 
-/-- For a local ring, depth along the maximal ideal is the corresponding depth supremum. -/
-public lemma depth_eq_depthSup_of_isLocalRing (A : Type*) [CommRing A] [IsLocalRing A] :
+/-- The depth of a local ring is the supremum of the lengths of the regular sequences in its maximal
+ideal. -/
+lemma depth_eq_depthSup_of_isLocalRing (A : Type*) [CommRing A] [IsLocalRing A] :
     Module.depth A (IsLocalRing.maximalIdeal A) A =
       Module.depthSup A (IsLocalRing.maximalIdeal A) A := by
   rw [Module.depth, ite_eq_right (by simpa using (IsLocalRing.maximalIdeal.isMaximal A).ne_top),
     Module.depthSup_eq_iSup]
 
-/-- The dimension of a stalk of an affine scheme is the height of the corresponding prime. -/
+/-- The dimension of the local ring of `Spec R` at a prime is the height of the prime. -/
 private lemma spec_dimension_eq_height (R : CommRingCat.{u}) (p : PrimeSpectrum R) :
     ringKrullDim ((Spec R).presheaf.stalk p) = (p.asIdeal.height : WithBot ℕ∞) := by
   rw [ringKrullDim_eq_of_ringEquiv (Spec.stalkIso R p).commRingCatIsoToRingEquiv,
     IsLocalization.AtPrime.ringKrullDim_eq_height p.asIdeal]
 
-/-- The depth of a stalk of an affine scheme, as a depth supremum of the localization. -/
+/-- The depth of the local ring of `Spec R` at a prime is that of the localization of `R`. -/
 private lemma spec_depth_eq_depthSup (R : CommRingCat.{u}) (p : PrimeSpectrum R)
     [IsLocalRing ((Spec R).presheaf.stalk p)] :
     (Module.depth ((Spec R).presheaf.stalk p)
@@ -128,61 +102,52 @@ private lemma spec_depth_eq_depthSup (R : CommRingCat.{u}) (p : PrimeSpectrum R)
   rw [Module.depth_self_eq_of_ringEquiv (Spec.stalkIso R p).commRingCatIsoToRingEquiv,
     depth_eq_depthSup_of_isLocalRing]
 
-/-- On an affine scheme, `(S₁)` and `(R₀)` are the ring-theoretic conditions `HasS1` and
-`HasR0`. -/
+/-- `Spec R` satisfies `(S_1)` and `(R_0)` if and only if `R` does. -/
 private lemma spec_hasPropertyS1_and_R0_iff (R : CommRingCat.{u})
     [IsNoetherianRing R] :
     (HasPropertySk (Spec R) 1 ∧
       IsRegularInCodimension (Spec R) 0) ↔
-      HasR0 R ∧ HasS1 R := by
+      HasPropertyRk R 0 ∧ HasS1 R := by
   rw [hasPropertySk_iff]
-  constructor
-  · rintro ⟨hs, hr⟩
-    constructor
-    · intro p hp hheight
-      let e := (Spec.stalkIso R ⟨p, hp⟩).commRingCatIsoToRingEquiv
-      let : p.IsPrime := hp
-      let : IsLocalRing ((Spec R).presheaf.stalk ⟨p, hp⟩) := e.symm.isLocalRing
-      have hbound : ringKrullDim ((Spec R).presheaf.stalk ⟨p, hp⟩) ≤
-          (0 : WithBot ℕ∞) := by
-        rw [spec_dimension_eq_height R ⟨p, hp⟩]
-        exact_mod_cast hheight.le
-      have : IsRegularLocalRing ((Spec R).presheaf.stalk ⟨p, hp⟩) := hr ⟨p, hp⟩ hbound
-      exact IsRegularLocalRing.of_ringEquiv e
-    · intro p hp
-      let e := (Spec.stalkIso R ⟨p, hp⟩).commRingCatIsoToRingEquiv
-      let : IsLocalRing ((Spec R).presheaf.stalk ⟨p, hp⟩) := e.symm.isLocalRing
-      have hs' := hs (⟨p, hp⟩ : Spec R)
-      rw [spec_dimension_eq_height R ⟨p, hp⟩, spec_depth_eq_depthSup R ⟨p, hp⟩] at hs'
-      exact_mod_cast hs'
-  · rintro ⟨hR0, hS1⟩
-    constructor
-    · intro x
-      let e := (Spec.stalkIso R x).commRingCatIsoToRingEquiv
-      let : IsLocalRing ((Spec R).presheaf.stalk x) := e.symm.isLocalRing
-      have : x.asIdeal.IsPrime := x.2
-      rw [spec_dimension_eq_height R x, spec_depth_eq_depthSup R x]
-      exact_mod_cast hS1 x.asIdeal
-    · intro x hdim
-      rw [spec_dimension_eq_height R x] at hdim
-      have : x.asIdeal.IsPrime := x.2
-      have : IsRegularLocalRing (Localization.AtPrime x.asIdeal) :=
-        hR0 x.asIdeal (le_antisymm (by exact_mod_cast hdim) bot_le)
-      exact IsRegularLocalRing.of_ringEquiv (Spec.stalkIso R x).commRingCatIsoToRingEquiv.symm
+  refine ⟨fun ⟨hs, hr⟩ ↦ ⟨fun p hp hheight ↦ ?_, fun p hp ↦ ?_⟩,
+    fun ⟨hR0, hS1⟩ ↦ ⟨fun x ↦ ?_, fun x hdim ↦ ?_⟩⟩
+  · let e := (Spec.stalkIso R ⟨p, hp⟩).commRingCatIsoToRingEquiv
+    let : p.IsPrime := hp
+    let : IsLocalRing ((Spec R).presheaf.stalk ⟨p, hp⟩) := e.symm.isLocalRing
+    have hbound : ringKrullDim ((Spec R).presheaf.stalk ⟨p, hp⟩) ≤
+        (0 : WithBot ℕ∞) := by
+      rw [spec_dimension_eq_height R ⟨p, hp⟩]
+      exact_mod_cast hheight
+    have : IsRegularLocalRing ((Spec R).presheaf.stalk ⟨p, hp⟩) := hr ⟨p, hp⟩ hbound
+    exact IsRegularLocalRing.of_ringEquiv e
+  · let e := (Spec.stalkIso R ⟨p, hp⟩).commRingCatIsoToRingEquiv
+    let : IsLocalRing ((Spec R).presheaf.stalk ⟨p, hp⟩) := e.symm.isLocalRing
+    have hs' := hs (⟨p, hp⟩ : Spec R)
+    rw [spec_dimension_eq_height R ⟨p, hp⟩, spec_depth_eq_depthSup R ⟨p, hp⟩] at hs'
+    exact_mod_cast hs'
+  · let e := (Spec.stalkIso R x).commRingCatIsoToRingEquiv
+    let : IsLocalRing ((Spec R).presheaf.stalk x) := e.symm.isLocalRing
+    have : x.asIdeal.IsPrime := x.2
+    rw [spec_dimension_eq_height R x, spec_depth_eq_depthSup R x]
+    exact_mod_cast hS1 x.asIdeal
+  · rw [spec_dimension_eq_height R x] at hdim
+    have : x.asIdeal.IsPrime := x.2
+    have : IsRegularLocalRing (Localization.AtPrime x.asIdeal) :=
+      hR0 x.asIdeal (by exact_mod_cast hdim)
+    exact IsRegularLocalRing.of_ringEquiv (Spec.stalkIso R x).commRingCatIsoToRingEquiv.symm
 
-/-- Property `(S₁)` at a single point. -/
-private def hasPropertyS1At (X : Scheme.{u}) [IsLocallyNoetherian X] (x : X) : Prop :=
+/-- The condition `(S_1)` at a point. -/
+private def hasPropertyS1At (X : Scheme.{u}) (x : X) : Prop :=
   min (1 : WithBot ℕ∞) (ringKrullDim (X.presheaf.stalk x)) ≤
     (Module.depth (X.presheaf.stalk x)
       (IsLocalRing.maximalIdeal (X.presheaf.stalk x)) (X.presheaf.stalk x) : WithBot ℕ∞)
 
-/-- Property `(R₀)` at a single point. -/
+/-- The condition `(R_0)` at a point. -/
 private def isRegularInCodimensionZeroAt (X : Scheme.{u}) (x : X) : Prop :=
   ringKrullDim (X.presheaf.stalk x) ≤ (0 : WithBot ℕ∞) →
     IsRegularLocalRing (X.presheaf.stalk x)
 
-/-- The inequality defining Serre's property `(Sₖ)` at a point is invariant under isomorphism of
-the local ring. -/
+/-- The inequality of `(S_k)` is invariant under isomorphisms of local rings. -/
 private lemma min_le_depth_iff_of_ringEquiv {A B : Type*} [CommRing A] [CommRing B]
     [IsLocalRing A] [IsLocalRing B] (e : A ≃+* B) (k : WithBot ℕ∞) :
     (min k (ringKrullDim A) ≤
@@ -191,36 +156,35 @@ private lemma min_le_depth_iff_of_ringEquiv {A B : Type*} [CommRing A] [CommRing
         (Module.depth B (IsLocalRing.maximalIdeal B) B : WithBot ℕ∞)) := by
   rw [ringKrullDim_eq_of_ringEquiv e, Module.depth_self_eq_of_ringEquiv e]
 
-/-- Regularity of a local ring is invariant under isomorphism. -/
+/-- Regularity is invariant under isomorphisms of local rings. -/
 private lemma isRegularLocalRing_iff_of_ringEquiv {A B : Type*} [CommRing A] [CommRing B]
-    [IsLocalRing A] [IsLocalRing B] (e : A ≃+* B) :
+    (e : A ≃+* B) :
     IsRegularLocalRing A ↔ IsRegularLocalRing B :=
   ⟨fun _ ↦ .of_ringEquiv e, fun _ ↦ .of_ringEquiv e.symm⟩
 
-/-- The implication defining property `(Rₖ)` at a point is invariant under isomorphism of the
-local ring. -/
+/-- The implication of `(R_k)` is invariant under isomorphisms of local rings. -/
 private lemma isRegularLocalRing_of_le_iff_of_ringEquiv {A B : Type*}
-    [CommRing A] [CommRing B] [IsLocalRing A] [IsLocalRing B] (e : A ≃+* B) (k : WithBot ℕ∞) :
+    [CommRing A] [CommRing B] (e : A ≃+* B) (k : WithBot ℕ∞) :
     (ringKrullDim A ≤ k → IsRegularLocalRing A) ↔
       (ringKrullDim B ≤ k → IsRegularLocalRing B) := by
   rw [ringKrullDim_eq_of_ringEquiv e, isRegularLocalRing_iff_of_ringEquiv e]
 
-/-- Property `(S₁)` transfers along a morphism inducing an isomorphism on a stalk. -/
-private lemma hasPropertyS1At_iff_of_stalkMap {X Y : Scheme.{u}}
-    [IsLocallyNoetherian X] [IsLocallyNoetherian Y] (f : X ⟶ Y) (x : X)
+/-- If `f` is an isomorphism on the stalks at `x`, then `(S_1)` holds at `x` if and only if it holds
+at `f x`. -/
+private lemma hasPropertyS1At_iff_of_stalkMap {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X)
     [IsIso (f.stalkMap x)] : hasPropertyS1At X x ↔ hasPropertyS1At Y (f x) :=
   min_le_depth_iff_of_ringEquiv
     (asIso (f.stalkMap x)).commRingCatIsoToRingEquiv.symm 1
 
-/-- Property `(R₀)` transfers along a morphism inducing an isomorphism on a stalk. -/
-private lemma isRegularInCodimensionZeroAt_iff_of_stalkMap {X Y : Scheme.{u}}
-    [IsLocallyNoetherian X] [IsLocallyNoetherian Y] (f : X ⟶ Y) (x : X)
+/-- If `f` is an isomorphism on the stalks at `x`, then `(R_0)` holds at `x` if and only if it holds
+at `f x`. -/
+private lemma isRegularInCodimensionZeroAt_iff_of_stalkMap {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X)
     [IsIso (f.stalkMap x)] :
     isRegularInCodimensionZeroAt X x ↔ isRegularInCodimensionZeroAt Y (f x) :=
   isRegularLocalRing_of_le_iff_of_ringEquiv
     (asIso (f.stalkMap x)).commRingCatIsoToRingEquiv.symm 0
 
-/-- The pair of conditions `(S₁)` and `(R₀)` is local on an open cover. -/
+/-- The conditions `(S_1)` and `(R_0)` together are local on an open cover. -/
 private lemma schemePredicates_iff_of_openCover (X : Scheme.{u})
     [IsLocallyNoetherian X] (𝒰 : X.OpenCover) :
     (HasPropertySk X 1 ∧ IsRegularInCodimension X 0) ↔
@@ -235,7 +199,7 @@ private lemma schemePredicates_iff_of_openCover (X : Scheme.{u})
   · obtain ⟨i, y, rfl⟩ := 𝒰.exists_eq x
     exact (isRegularInCodimensionZeroAt_iff_of_stalkMap (𝒰.f i) y).mp ((h i).2 y)
 
-/-- The pair of conditions `(S₁)` and `(R₀)` is invariant under isomorphism of schemes. -/
+/-- The conditions `(S_1)` and `(R_0)` together are invariant under isomorphisms. -/
 private lemma schemePredicates_iff_of_iso {X Y : Scheme.{u}}
     [IsLocallyNoetherian X] [IsLocallyNoetherian Y] (e : X ≅ Y) :
     (HasPropertySk X 1 ∧ IsRegularInCodimension X 0) ↔
@@ -266,7 +230,8 @@ private lemma schemePredicates_iff_of_iso {X Y : Scheme.{u}}
       have hy := hr (e.hom x)
       simpa using (isRegularInCodimensionZeroAt_iff_of_stalkMap e.hom x).mpr hy hx
 
-/-- Serre's criterion on an affine locally Noetherian scheme. -/
+/-- An affine locally Noetherian scheme is reduced if and only if it satisfies `(S_1)` and `(R_0)`.
+-/
 private lemma affine_isReduced_iff_hasPropertyS1_and_R0 (Y : Scheme.{u})
     [IsAffine Y] [IsLocallyNoetherian Y] :
     IsReduced Y ↔ HasPropertySk Y 1 ∧ IsRegularInCodimension Y 0 := by
@@ -274,18 +239,18 @@ private lemma affine_isReduced_iff_hasPropertyS1_and_R0 (Y : Scheme.{u})
   have : IsNoetherianRing R :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top Y⟩
   exact (ObjectProperty.prop_iff_of_iso (IsReduced ·) Y.isoSpec).trans <|
-    (affine_isReduced_iff R).trans <| (isReduced_iff_hasR0_and_hasS1 R).trans <|
+    (affine_isReduced_iff R).trans <| (isReduced_iff_hasPropertyRk_zero_and_hasS1 R).trans <|
       (spec_hasPropertyS1_and_R0_iff R).symm.trans (schemePredicates_iff_of_iso Y.isoSpec).symm
 
-/-- A locally Noetherian scheme is reduced if and only if it satisfies Serre's conditions `(S₁)`
-and `(R₀)`. -/
+/-- A locally Noetherian scheme is reduced if and only if it satisfies `(S_1)` and `(R_0)` ([Stacks,
+Tag 0344]). -/
 @[stacks 0344, ega "IV 5.8.5", ega "IV 7.3.9"]
-public theorem isReduced_iff_hasPropertyS1_and_isRegularInCodimension_zero
+theorem isReduced_iff_hasPropertyS1_and_isRegularInCodimension_zero
     (X : Scheme.{u}) [IsLocallyNoetherian X] :
     IsReduced X ↔
       HasPropertySk X 1 ∧ IsRegularInCodimension X 0 :=
   (IsReduced.iff_of_openCover X X.affineCover).trans
-    ((forall_congr' fun i =>
+    ((forall_congr' fun i ↦
       affine_isReduced_iff_hasPropertyS1_and_R0 (X.affineCover.X i)).trans
       (schemePredicates_iff_of_openCover X X.affineCover).symm)
 
@@ -386,5 +351,3 @@ public theorem isNormal_iff_hasPropertySk_two_and_isRegularInCodimension_one (X 
 end Normality
 
 end AlgebraicGeometry
-
-end

@@ -2,80 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatModuleBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleLocalRingMap
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleLocalRingFibreProduct
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleBaseChangeAlgebra
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleComposition
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleGeometricPointCriterion
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedCategory
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackQuasicoherence
+public import Preliminaries.ModulesOnSites.Sheaf.ToposInverseImageExact
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Stacks 05VW: relative flatness of a module under base change and descent
+# Base change of flatness over the target
 
-Let
-
-```
-X' --g'--> X
-|f'        |f
-v          v
-Y' --g---> Y
-```
-
-be a cartesian square of algebraic spaces over a scheme `S` of a big fppf site, let `F` be a
-quasi-coherent `𝒪_X`-module and let `F' = (g')^* F` be its pullback.  Stacks 05VW says, for a
-geometric point `x̄'` of `X'` with image `x̄` in `X`:
-
-1. if `F` is flat over `Y` at `x̄`, then `F'` is flat over `Y'` at `x̄'`;
-2. conversely, if `g` is flat at the image `ȳ'` of `x̄'` in `Y'` and `F'` is flat over `Y'` at
-   `x̄'`, then `F` is flat over `Y` at `x̄`;
-
-and consequently, if `F` is flat over `Y` then `F'` is flat over `Y'`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isFlatOverAtGeometricPoint_modulePullback`: part (1).
-* `AlgebraicGeometry.Space.isFlatOver_modulePullback`: the final assertion.
-
-## Implementation notes
-
-Flatness of a module over the target at a point is read at geometric points, as condition (2) of
-Stacks 05VU: `AlgebraicGeometry.Space.IsFlatOverAtGeometricPoint` is flatness of the geometric
-stalk `F_{x̄}` over the étale local ring `𝒪_{Y, ȳ}`.  That is the form in which the source's
-reduction to commutative algebra is available here, and by
-`AlgebraicGeometry.Space.isFlatOver_iff_forall_isFlatOverAtGeometricPoint` it assembles to the
-chartwise flatness of Stacks 05VV for a quasi-coherent module, which is how the final assertion
-is obtained.
-
-Both parts rest on the base-change formula for the geometric stalk of a pullback,
-`AlgebraicGeometry.Space.geometricModuleStalkPullbackIso` of Stacks 05VQ:
-`F'_{x̄'} = 𝒪_{X', x̄'} ⊗_{𝒪_{X, x̄}} F_{x̄}`.  Writing `R`, `A`, `R'`, `A'` for the étale local
-rings of `Y`, `X`, `Y'`, `X'` at the four points, and `P = A ⊗_R R'`, the two parts are then:
-
-1. `A'` is flat over `P` (`AlgebraicGeometry.Space.cartesian_etaleStalk_tensor_flat`), so
-   `A' ⊗_A F_{x̄}` is flat over `R'` whenever `F_{x̄}` is flat over `R`, which is
-   `Module.Flat.tensorProduct_of_isPushout`;
-2. flatness of `g` at `ȳ'` makes `R'` flat over `R`, hence `P` flat over `A` and so `A'` flat
-   over `A`; as `A → A'` is a local homomorphism of local rings it is then faithfully flat, and
-   flatness of `A' ⊗_A F_{x̄}` over `R` descends to flatness of `F_{x̄}` over `R` by
-   Stacks 0584 (2).  What provides flatness of `A' ⊗_A F_{x̄}` over `R` is part (1) of
-   Stacks 05VX, `AlgebraicGeometry.Space.isFlatOverAtGeometricPoint_comp`, applied to
-   `f' ≫ g = g' ≫ f`.
-
-The final assertion asks for quasi-coherence of the pullback `F'` as well as of `F`: it is the
-pointwise condition at every geometric point of `X'` that part (1) delivers, and Stacks 05VU
-turns that into chartwise flatness only for a quasi-coherent module.  Quasi-coherence of a
-pullback is Stacks 03GA, which holds along an arbitrary morphism of algebraic spaces by
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite` of
-`PropertiesOfAlgebraicSpaces/Spaces/ModulePullbackQuasicoherentFromChartDiagrams.lean`.  The
-last result below derives the instance instead from the narrower
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback`, whose binder `hg'` is
-`AlgebraicGeometry.Space.HasLocalInverseImagePresentations`; that binder is now redundant, the
-unconditional form of 03GA supplying the instance from quasi-coherence of `F` alone.
+Let `X' = X ×_Y Y'` be a cartesian square of algebraic spaces and `F` an `𝒪_X`-module. If `F` is
+flat over `Y`, then its pullback to `X'` is flat over `Y'`, also at a geometric point (Stacks 05VW).
 
 ## References
 
@@ -100,22 +50,34 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Stacks 05VW, part (1).**  In a cartesian square of algebraic spaces
+/-- Let `T` be a ring that is flat over `A ⊗_R S` and `M` an `A`-module. If `M` is flat over `R`,
+then its extension of scalars to `T` is flat over `S`. -/
+private theorem flat_extendScalars_obj_of_flat_tensorProduct {R A A' T : Type u}
+    [CommRing R] [CommRing A] [CommRing A'] [CommRing T] [Algebra R A] [Algebra R A']
+    {γ : A →+* T} {δ : A' →+* T} (φ : A ⊗[R] A' →+* T)
+    (hγ : φ.comp Algebra.TensorProduct.includeLeftRingHom = γ)
+    (hδ : φ.comp Algebra.TensorProduct.includeRight.toRingHom = δ) (hφ : φ.Flat)
+    (M : ModuleCat.{u} A)
+    (hM : letI : Module R M := Module.compHom _ (algebraMap R A); Module.Flat R M) :
+    letI : Module A' ↥((ModuleCat.extendScalars γ).obj M) := Module.compHom _ δ
+    Module.Flat A' ↥((ModuleCat.extendScalars γ).obj M) := by
+  let : Algebra A' (A ⊗[R] A') := Algebra.TensorProduct.rightAlgebra
+  let : IsScalarTower R A' (A ⊗[R] A') := Algebra.TensorProduct.right_isScalarTower
+  let : Algebra (A ⊗[R] A') T := φ.toAlgebra
+  let : Algebra A T := γ.toAlgebra
+  let : Algebra A' T := δ.toAlgebra
+  let : IsScalarTower A (A ⊗[R] A') T := IsScalarTower.of_algebraMap_eq' hγ.symm
+  let : IsScalarTower A' (A ⊗[R] A') T := IsScalarTower.of_algebraMap_eq' hδ.symm
+  let : Algebra.IsPushout R A' A (A ⊗[R] A') := TensorProduct.isPushout.symm
+  have : Module.Flat (A ⊗[R] A') T := hφ
+  let : Module R M := Module.compHom _ (algebraMap R A)
+  let : IsScalarTower R A M := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  have : Module.Flat R M := hM
+  exact (ModuleCat.flat_extendScalars_obj_iff _ _ _).mpr
+    (Module.Flat.tensorProduct_of_isPushout R A A' (A ⊗[R] A') T M)
 
-```
-X' --g'--> X
-|f'        |f
-v          v
-Y' --g---> Y
-```
-
-let `x̄'` be a geometric point of `X'` and let `F` be an `𝒪_X`-module flat over `Y` at the image
-`x̄` of `x̄'`.  Then the pullback `(g')^* F` is flat over `Y'` at `x̄'`.
-
-At the geometric stalks this is base change of flatness over a pushout of rings: the stalk of
-`(g')^* F` at `x̄'` is `𝒪_{X', x̄'} ⊗_{𝒪_{X, x̄}} F_{x̄}` by Stacks 05VQ, and `𝒪_{X', x̄'}` is flat
-over `𝒪_{X, x̄} ⊗_{𝒪_{Y, ȳ}} 𝒪_{Y', ȳ'}`, so flatness of `F_{x̄}` over `𝒪_{Y, ȳ}` passes to
-flatness of the base change over `𝒪_{Y', ȳ'}`. -/
+/-- Let `X' = X ×_Y Y'` and let `x̄'` be a geometric point of `X'` with image `x̄` in `X`. If the
+`𝒪_X`-module `F` is flat over `Y` at `x̄`, then its pullback to `X'` is flat over `Y'` at `x̄'`. -/
 @[stacks 05VW "part (1): the pullback of a module flat over the target at a point is flat over
   the new target at every point above it"]
 theorem isFlatOverAtGeometricPoint_modulePullback
@@ -126,7 +88,7 @@ theorem isFlatOverAtGeometricPoint_modulePullback
     IsFlatOverAtGeometricPoint B S hS f' ((modulePullback B S hS g').obj F) x' := by
   have h : geometricPointMap f.hom (geometricPointMap g'.hom x') =
       geometricPointMap g.hom (geometricPointMap f'.hom x') :=
-    congrArg (fun k : X' ⟶ Y => geometricPointMap k.hom x') hpb.w
+    congrArg (fun k : X' ⟶ Y ↦ geometricPointMap k.hom x') hpb.w
   let : Algebra
       ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
       ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
@@ -138,67 +100,12 @@ theorem isFlatOverAtGeometricPoint_modulePullback
       (etaleLocalRingMap Y'.2 g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
   obtain ⟨φ, hleft, hright, hflat⟩ :=
     cartesian_etaleStalk_tensor_flat B S hS g' f' f g hpb x'
-  let T := TensorProduct
-    ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-    ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-    ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
-  let : Algebra ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T :=
-    Algebra.TensorProduct.rightAlgebra
-  let : IsScalarTower
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T :=
-    Algebra.TensorProduct.right_isScalarTower
-  let : Algebra T ↥(etaleLocalRing B S hS X'.1 x') := φ.toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS X'.1 x') := (etaleLocalRingMap X'.2 g'.hom x').toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
-      ↥(etaleLocalRing B S hS X'.1 x') := (etaleLocalRingMap X'.2 f'.hom x').toAlgebra
-  let : IsScalarTower ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) T
-      ↥(etaleLocalRing B S hS X'.1 x') := IsScalarTower.of_algebraMap_eq' hleft.symm
-  let : IsScalarTower ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T
-      ↥(etaleLocalRing B S hS X'.1 x') := IsScalarTower.of_algebraMap_eq' hright.symm
-  let : Algebra.IsPushout
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) T :=
-    TensorProduct.isPushout.symm
-  have : Module.Flat T ↥(etaleLocalRing B S hS X'.1 x') := hflat
-  let : Module
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F) :=
-    Module.compHom _ (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x'))
-  let : IsScalarTower
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-      ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have : Module.Flat
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F) := hF
-  have key := Module.Flat.tensorProduct_of_isPushout
-    ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-    ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-    ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T
-    ↥(etaleLocalRing B S hS X'.1 x')
-    ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F)
   exact (ModuleCat.flat_iff_of_iso (etaleLocalRingMap X'.2 f'.hom x')
     (geometricModuleStalkPullbackIso B S hS g' x' F)).mpr
-      ((ModuleCat.flat_extendScalars_obj_iff _ _ _).mpr key)
+      (flat_extendScalars_obj_of_flat_tensorProduct φ hleft hright hflat _ hF)
 
-/-- **Stacks 05VW, the final assertion.**  In a cartesian square of algebraic spaces
-
-```
-X' --g'--> X
-|f'        |f
-v          v
-Y' --g---> Y
-```
-
-the pullback of a quasi-coherent `𝒪_X`-module flat over `Y` is flat over `Y'`.
-
-Chartwise flatness of Stacks 05VV is flatness of the geometric stalks over the étale local rings
-of the base at every geometric point, by Stacks 05VU, and that pointwise condition is carried by
-the base change at each geometric point of `X'`. -/
+/-- Let `X' = X ×_Y Y'`. If a quasi-coherent `𝒪_X`-module is flat over `Y`, then its pullback to
+`X'` is flat over `Y'`. -/
 @[stacks 05VW "the final assertion: the pullback of a quasi-coherent module flat over the target
   is flat over the new target"]
 theorem isFlatOver_modulePullback {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X}
@@ -208,7 +115,7 @@ theorem isFlatOver_modulePullback {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' 
     (hF : IsFlatOver B S hS X.2 f.hom F) :
     IsFlatOver B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) :=
   (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS f'
-      ((modulePullback B S hS g').obj F)).mpr fun x' =>
+      ((modulePullback B S hS g').obj F)).mpr fun x' ↦
     isFlatOverAtGeometricPoint_modulePullback B S hS hpb F x'
       ((isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS f F).mp hF _)
 

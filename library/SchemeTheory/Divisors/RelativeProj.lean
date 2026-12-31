@@ -2,47 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/RelativeProj.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
 
 /-!
-# `Proj` as a scheme over `Spec` of its degree-zero part
+# `Proj` over the part of degree zero
 
-For a graded ring `𝒜` the scheme `Proj 𝒜` comes with its structure morphism
-`AlgebraicGeometry.Proj.toSpecZero` to `Spec (𝒜 0)`, and a graded ring homomorphism
-`f : 𝒜 →+*ᵍ ℬ` with `ℬ₊ ≤ 𝒜₊.map f` induces `AlgebraicGeometry.Proj.map f : Proj ℬ ⟶ Proj 𝒜`.
-This file proves two relations between them.
-
-The first is that `Proj.map f` is a morphism *over* `Spec` of the degree-zero parts, that is the
-square
-
-```
-Proj ℬ  ⟶ Spec (ℬ 0)
-  |             |
-  v             v
-Proj 𝒜  ⟶ Spec (𝒜 0)
-```
-
-commutes, where the right-hand map is `Spec` of the degree-zero component of `f`.
-
-The second is that the part of `Proj 𝒜` lying over a standard open `D(g)` of the base, for `g`
-of degree zero, is the standard open `D₊(g)` of `Proj 𝒜`.
+Let `𝒜` be a graded ring.
 
 ## Main results
 
-* `AlgebraicGeometry.Proj.map_toSpecZero`: `Proj.map f` is a morphism over `Spec` of the
-  degree-zero parts.
-* `AlgebraicGeometry.Proj.map_congr`: `Proj.map` depends only on the graded ring homomorphism,
-  not on the proof of the hypothesis on irrelevant ideals.
-* `AlgebraicGeometry.Proj.opens_eq_of_awayι_preimage_eq`: two opens of `Proj 𝒜` agree as soon as
-  they agree on every standard affine chart.
-* `AlgebraicGeometry.Proj.awayι_preimage_basicOpen_zero`: the standard open `D₊(g)` of a
-  degree-zero `g`, read in the chart `Spec (A_f)₀`, is the standard open of `g / 1`.
-* `AlgebraicGeometry.Proj.toSpecZero_preimage_basicOpen`: the preimage of `D(g)` under
-  `Proj 𝒜 ⟶ Spec (𝒜 0)` is `D₊(g)`.
+* `AlgebraicGeometry.Proj.map_toSpecZero`: the morphism `Proj ℬ ⟶ Proj 𝒜` of a graded ring map lies
+  over the spectra of the parts of degree zero.
+* `AlgebraicGeometry.Proj.opens_eq_of_awayι_preimage_eq`: opens of `Proj 𝒜` are equal if they are
+  on the standard charts.
+* `AlgebraicGeometry.Proj.toSpecZero_preimage_basicOpen`: the preimage of `D(g)` under `Proj 𝒜 ⟶
+  Spec (𝒜 0)` is `D₊(g)`.
 
 ## References
 
@@ -64,8 +42,7 @@ variable {A B σ τ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A
   [CommRing B] [SetLike τ B] [AddSubgroupClass τ B]
   {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
 
-/-- `Proj.map f hf` depends only on the graded ring homomorphism `f`, not on the proof `hf` of
-`ℬ₊ ≤ 𝒜₊.map f`. -/
+/-- `Proj.map f hf` depends only on the graded ring homomorphism `f`. -/
 theorem map_congr {f g : 𝒜 →+*ᵍ ℬ} (h : f = g) (hf : ℬ₊ ≤ 𝒜₊.map f) (hg : ℬ₊ ≤ 𝒜₊.map g) :
     Proj.map f hf = Proj.map g hg := by
   subst h; rfl
@@ -98,10 +75,9 @@ theorem awayι_map_toSpecZero (f : 𝒜 →+*ᵍ ℬ) (hf : ℬ₊ ≤ 𝒜₊.m
   congr 1
   rw [← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp, awayMap_comp_fromZeroRingHom]
 
-/-- **`Proj.map` is a morphism over `Spec` of the degree-zero parts.** For a graded ring
-homomorphism `f : 𝒜 →+*ᵍ ℬ` whose image contains enough of the irrelevant ideal, the square
-formed by `Proj.map f`, the two structure morphisms `Proj.toSpecZero` and `Spec` of the
-degree-zero component of `f` commutes. -/
+/-- For a graded ring homomorphism `f : 𝒜 →+*ᵍ ℬ` whose image contains enough of the irrelevant
+ideal, the square formed by `Proj.map f`, the two structure morphisms `Proj.toSpecZero` and `Spec`
+of the degree-zero component of `f` commutes. -/
 @[reassoc]
 theorem map_toSpecZero (f : 𝒜 →+*ᵍ ℬ) (hf : ℬ₊ ≤ 𝒜₊.map f) :
     Proj.map f hf ≫ toSpecZero 𝒜 =
@@ -133,7 +109,7 @@ theorem awayι_toSpecZero_preimage_basicOpen (f : A) {m : ℕ} (f_deg : f ∈ �
     (awayι 𝒜 f f_deg hm ≫ toSpecZero 𝒜) ⁻¹ᵁ PrimeSpectrum.basicOpen g =
       PrimeSpectrum.basicOpen (fromZeroRingHom 𝒜 (Submonoid.powers f) g) := by
   rw [awayι_toSpecZero]
-  rfl
+  exact PrimeSpectrum.comap_basicOpen _ g
 
 /-- For `f` homogeneous of degree `m` and `g` of degree zero, the element of `(A_f)₀` that
 exhibits `(A_{fg})₀` as a localization of `(A_f)₀` is the `m`-th power of the fraction
@@ -161,9 +137,8 @@ theorem awayι_preimage_basicOpen_zero (f : A) {m : ℕ} (f_deg : f ∈ 𝒜 m) 
   rw [← h1, awayι_preimage_basicOpen 𝒜 f_deg hm hfg hm, isLocalizationElem_mul_eq_pow 𝒜 f f_deg g,
     PrimeSpectrum.basicOpen_pow _ m hm]
 
-/-- **The part of `Proj 𝒜` over a standard open of the base is a standard open.** For `g` in the
-degree-zero part of `𝒜`, the preimage of `D(g) ⊆ Spec (𝒜 0)` under the structure morphism
-`Proj.toSpecZero` is the standard open `D₊(g)` of `Proj 𝒜`. -/
+/-- For `g` in the degree-zero part of `𝒜`, the preimage of `D(g) ⊆ Spec (𝒜 0)` under the structure
+morphism `Proj.toSpecZero` is the standard open `D₊(g)` of `Proj 𝒜`. -/
 theorem toSpecZero_preimage_basicOpen (g : 𝒜 0) :
     toSpecZero 𝒜 ⁻¹ᵁ PrimeSpectrum.basicOpen g = basicOpen 𝒜 (g : A) :=
   opens_eq_of_awayι_preimage_eq 𝒜 fun hi f hf ↦

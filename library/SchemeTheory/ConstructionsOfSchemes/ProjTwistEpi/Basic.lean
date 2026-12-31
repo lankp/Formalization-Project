@@ -2,40 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjTwistEpi/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import Mathlib.Topology.Sheaves.LocallySurjective
+public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwistEpi.Criterion
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwistEpi.Lift
-public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
-public import Mathlib.Topology.Sheaves.LocallySurjective
 
 /-!
-# Surjectivity of the comparison maps on twists, Tag 01N0
+# The comparison maps on twists are epimorphisms
 
-Let `ψ : 𝒜 →+*ᵍ ℬ` be a homomorphism of nonnegatively graded rings which is surjective on
-homogeneous components of all sufficiently large degree, let `U(ψ) ⊆ Proj ℬ` be its domain of
-definition and `mapHom : U(ψ) ⟶ Proj 𝒜` the induced morphism. This file proves that the
-comparison map `θ n : mapHom* 𝒪_{Proj 𝒜}(n) ⟶ ι* 𝒪_{Proj ℬ}(n)` of Tag 01MY is an epimorphism
-of sheaves of modules for every `n : ℤ`. This is Tag 01N0's twist assertion.
+Let `ψ : 𝒜 →+*ᵍ ℬ` be a homomorphism of nonnegatively graded rings that is surjective in all
+sufficiently large degrees. The comparison map `θ n : mapHom* 𝒪_{Proj 𝒜}(n) ⟶ ι* 𝒪_{Proj ℬ}(n)` is
+an epimorphism for every `n : ℤ` ([Stacks, Tag 01N0]).
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjTwistEpi.fractionSection`: the section of a twist cut out by one
-  homogeneous fraction.
+* `DCAG.AlgebraicGeometry.ProjTwistEpi.fractionSection`: The section of the `n`-th twist of the
+  structure sheaf of `Proj 𝒜` over an open on which the denominator does not vanish, given by one
+  homogeneous fraction `β / c` with `β` of twisted degree `K` and `c` of degree `K`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjTwistEpi.epi_twistMap_of_eventually_surjective`: the assertion
-  for `DCAG.AlgebraicGeometry.ProjTwistCompare.twistMap`.
-* `DCAG.AlgebraicGeometry.ProjTwistEpi.epi_projMapData_twistMap_of_eventually_surjective`: the
-  same for the twist maps of Tag 01MY's bundle
-  `DCAG.AlgebraicGeometry.ProjTwistCompare.projMapData`.
-* `DCAG.AlgebraicGeometry.ProjTwistEpi.isLocallySurjective_twistPushforwardMap`: local
-  surjectivity of the adjoint form of `θ`.
-* `DCAG.AlgebraicGeometry.ProjTwistEpi.exists_fractionSection_eq`: near every point of the image
-  of `mapHom`, a section of a twist on `Proj ℬ` is the comparison of a section on `Proj 𝒜`.
+* `DCAG.AlgebraicGeometry.ProjTwistEpi.epi_twistMap_of_eventually_surjective`: If `ψ` is surjective
+  on homogeneous components of all sufficiently large degree, then the comparison map `twistMap 𝒜 ℬ
+  ψ n` on `n`-th twists is an epimorphism of sheaves of modules.
+* `DCAG.AlgebraicGeometry.ProjTwistEpi.epi_projMapData_twistMap_of_eventually_surjective`: If `ψ` is
+  surjective on homogeneous components of all sufficiently large degree, then the twist maps of the
+  bundle `projMapData 𝒜 ℬ ψ` are epimorphisms of sheaves of modules.
+* `DCAG.AlgebraicGeometry.ProjTwistEpi.isLocallySurjective_twistPushforwardMap`: If `ψ` is
+  surjective on homogeneous components of all degrees `≥ N` and `mapHom` is inducing on spaces with
+  closed image, then the transpose `twistPushforwardMap 𝒜 ℬ ψ n` of the comparison map is locally
+  surjective.
+* `DCAG.AlgebraicGeometry.ProjTwistEpi.exists_fractionSection_eq`: Let `ψ` be surjective on
+  homogeneous components of all degrees `≥ N`, and let `t` be a section of the `n`-th twist on `Proj
+  ℬ` over the image of `mapHom ⁻¹ᵁ U`.
 
 ## References
 
@@ -70,15 +74,15 @@ variable {A B : Type u} {σ : Type w} {τ : Type w'}
 /-- The section of the `n`-th twist of the structure sheaf of `Proj 𝒜` over an open on which the
 denominator does not vanish, given by one homogeneous fraction `β / c` with `β` of twisted
 degree `K` and `c` of degree `K`. -/
-public def fractionSection (n : ℤ) {K : ℕ} {β c : A}
+def fractionSection (n : ℤ) {K : ℕ} {β c : A}
     (hβ : β ∈ twistGrading (S := A) 𝒜 n (K : ℤ)) (hc : c ∈ 𝒜 K)
     {V : Opens (ProjectiveSpectrum.top 𝒜)} (hV : ∀ w : V, c ∉ w.1.asHomogeneousIdeal) :
     (twistingSheaf 𝒜 n).val.obj (.op V) :=
-  ⟨fun w => LocalizedModule.mk β ⟨c, hV w⟩,
-    fun w => ⟨V, w.2, 𝟙 _, K, β, c, hβ, hc, hV, fun _ => rfl⟩⟩
+  ⟨fun w ↦ LocalizedModule.mk β ⟨c, hV w⟩,
+    fun w ↦ ⟨V, w.2, 𝟙 _, K, β, c, hβ, hc, hV, fun _ ↦ rfl⟩⟩
 
 /-- The value of `fractionSection` at a point is the fraction it was built from. -/
-public theorem fractionSection_val (n : ℤ) {K : ℕ} {β c : A}
+theorem fractionSection_val (n : ℤ) {K : ℕ} {β c : A}
     (hβ : β ∈ twistGrading (S := A) 𝒜 n (K : ℤ)) (hc : c ∈ 𝒜 K)
     {V : Opens (ProjectiveSpectrum.top 𝒜)} (hV : ∀ w : V, c ∉ w.1.asHomogeneousIdeal)
     (w : V) :
@@ -86,11 +90,10 @@ public theorem fractionSection_val (n : ℤ) {K : ℕ} {β c : A}
 
 /-! ### The local lifting step -/
 
-/-- **The local form of Tag 01N0's twist assertion.** Let `ψ` be surjective on homogeneous
-components of all degrees `≥ N`, and let `t` be a section of the `n`-th twist on `Proj ℬ` over
-the image of `mapHom ⁻¹ᵁ U`. Near the image of any point `y` of the domain of definition, `t` is
-the comparison of a section of the `n`-th twist on `Proj 𝒜`. -/
-public theorem exists_fractionSection_eq (ψ : 𝒜 →+*ᵍ ℬ) {N : ℕ}
+/-- Let `ψ` be surjective on homogeneous components of all degrees `≥ N`, and let `t` be a section
+of the `n`-th twist on `Proj ℬ` over the image of `mapHom ⁻¹ᵁ U`. Near the image of any point `y` of
+the domain of definition, `t` is the image of a section of the `n`-th twist on `Proj 𝒜`. -/
+theorem exists_fractionSection_eq (ψ : 𝒜 →+*ᵍ ℬ) {N : ℕ}
     (hN : ∀ d, N ≤ d → Function.Surjective (GradedRingHom.gradedAddHom ψ d))
     (hind : Topology.IsInducing (mapHom 𝒜 ℬ ψ).base) (n : ℤ)
     (U : Opens (ProjectiveSpectrum.top 𝒜))
@@ -108,30 +111,23 @@ public theorem exists_fractionSection_eq (ψ : 𝒜 →+*ᵍ ℬ) {N : ℕ}
   obtain ⟨V₀, hz₀V₀, i₀, k, b, s₀, hb, hs₀, hns₀, heq⟩ :=
     t.2 ⟨(y.1 : ProjectiveSpectrum ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyU⟩
   obtain ⟨m, g, hm, hg, hgy⟩ := exists_homogeneous_pos_notMem ℬ (ambientPoint 𝒜 ℬ ψ y)
-  have hs₀y : s₀ ∉ (ambientPoint 𝒜 ℬ ψ y).asHomogeneousIdeal :=
-    hns₀ ⟨(y.1 : ProjectiveSpectrum ℬ), hz₀V₀⟩
   obtain ⟨j, K, β, c, hβ, hc, hβe, hce⟩ :=
     exists_lift_twistGrading 𝒜 ℬ ψ hN n hb hs₀ hm hg
   have hψc : ψ c ∉ (ambientPoint 𝒜 ℬ ψ y).asHomogeneousIdeal := by
     rw [hce]
-    intro hmem
-    rcases (ambientPoint 𝒜 ℬ ψ y).isPrime.mem_or_mem hmem with h | h
-    · exact hs₀y h
-    · exact hgy ((ambientPoint 𝒜 ℬ ψ y).isPrime.mem_of_pow_mem j h)
-  have hcnm : c ∉ ((mapHom 𝒜 ℬ ψ).base y).asHomogeneousIdeal :=
-    (notMem_mapHom_base_iff 𝒜 ℬ ψ y hc).mpr hψc
+    exact fun hmem ↦ ((ambientPoint 𝒜 ℬ ψ y).isPrime.mem_or_mem hmem).elim
+      (hns₀ ⟨(y.1 : ProjectiveSpectrum ℬ), hz₀V₀⟩)
+      fun h ↦ hgy ((ambientPoint 𝒜 ℬ ψ y).isPrime.mem_of_pow_mem j h)
   obtain ⟨W₀, hW₀⟩ := exists_preimage_opens_of_isInducing (mapHom 𝒜 ℬ ψ) hind
     ((mapDomain 𝒜 ℬ ψ).ι ⁻¹ᵁ V₀)
-  have hyW₀ : y ∈ mapHom 𝒜 ℬ ψ ⁻¹ᵁ W₀ := by rw [hW₀]; exact hz₀V₀
   have hnv : ∀ w : (W₀ ⊓ U ⊓ Proj.basicOpen 𝒜 c : Opens (ProjectiveSpectrum.top 𝒜)),
-      c ∉ w.1.asHomogeneousIdeal := fun w => (Proj.mem_basicOpen 𝒜 c w.1).mp w.2.2
+      c ∉ w.1.asHomogeneousIdeal := fun w ↦ (Proj.mem_basicOpen 𝒜 c w.1).mp w.2.2
   refine ⟨W₀ ⊓ U ⊓ Proj.basicOpen 𝒜 c, inf_le_left.trans inf_le_right,
-    ⟨⟨hyW₀, hyU⟩, (Proj.mem_basicOpen 𝒜 c _).mpr hcnm⟩,
-    fractionSection 𝒜 n hβ hc hnv, fun z hz => ?_⟩
-  have hzV₀ : (z.1 : ProjectiveSpectrum ℬ) ∈ V₀ := by
-    obtain ⟨wz, hwz, hwe⟩ := z.2
-    have hw : wz ∈ (mapDomain 𝒜 ℬ ψ).ι ⁻¹ᵁ V₀ := by rw [← hW₀]; exact hwz.1.1
-    exact hwe ▸ hw
+    ⟨⟨hW₀.ge hz₀V₀, hyU⟩,
+      (Proj.mem_basicOpen 𝒜 c _).mpr ((notMem_mapHom_base_iff 𝒜 ℬ ψ y hc).mpr hψc)⟩,
+    fractionSection 𝒜 n hβ hc hnv, fun z hz ↦ ?_⟩
+  have hzV₀ : (z.1 : ProjectiveSpectrum ℬ) ∈ V₀ :=
+    let ⟨_, hwz, hwe⟩ := z.2; hwe ▸ hW₀.le hwz.1.1
   have hψcz : ψ c ∉ (ambientPoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).asHomogeneousIdeal :=
     notMem_of_notMem 𝒜 ℬ ψ hc (liftPt 𝒜 ℬ ψ z)
       (hnv ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩)
@@ -145,11 +141,10 @@ public theorem exists_fractionSection_eq (ψ : 𝒜 →+*ᵍ ℬ) {N : ℕ}
 
 /-! ### Local surjectivity of the adjoint comparison map -/
 
-/-- **The adjoint comparison map is locally surjective.** If `ψ` is surjective on homogeneous
-components of all degrees `≥ N` and `mapHom` is inducing on spaces with closed image, then the
-adjoint form `twistPushforwardMap 𝒜 ℬ ψ n` of the comparison map on `n`-th twists is locally
-surjective. -/
-public theorem isLocallySurjective_twistPushforwardMap (ψ : 𝒜 →+*ᵍ ℬ) {N : ℕ}
+/-- If `ψ` is surjective on homogeneous components of all degrees `≥ N` and `mapHom` is inducing on
+spaces with closed image, then the transpose `twistPushforwardMap 𝒜 ℬ ψ n` of the comparison map is
+locally surjective. -/
+theorem isLocallySurjective_twistPushforwardMap (ψ : 𝒜 →+*ᵍ ℬ) {N : ℕ}
     (hN : ∀ d, N ≤ d → Function.Surjective (GradedRingHom.gradedAddHom ψ d))
     (hind : Topology.IsInducing (mapHom 𝒜 ℬ ψ).base)
     (hrange : IsClosed (Set.range (mapHom 𝒜 ℬ ψ).base)) (n : ℤ) :
@@ -165,18 +160,18 @@ public theorem isLocallySurjective_twistPushforwardMap (ψ : 𝒜 →+*ᵍ ℬ) 
       (show (twistingSheaf ℬ n).val.obj
         (.op ((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U))) from t) y hyU
     refine ⟨V, hVU, ⟨s, ?_⟩, hy ▸ hyV⟩
-    exact Subtype.ext (funext fun z => hs z _)
+    exact Subtype.ext (funext fun z ↦ hs z _)
   · refine ⟨U ⊓ ⟨(Set.range (mapHom 𝒜 ℬ ψ).base)ᶜ, hrange.isOpen_compl⟩, inf_le_left,
       ⟨0, ?_⟩, hx, hxim⟩
-    refine Subtype.ext (funext fun z => ?_)
+    refine Subtype.ext (funext fun z ↦ ?_)
     obtain ⟨wz, hwz, -⟩ := z.2
     exact absurd ⟨wz, rfl⟩ hwz.2
 
-/-! ### Tag 01N0: the comparison maps on twists are epimorphisms -/
+/-! ### The comparison maps on twists are epimorphisms -/
 
 /-- If `ψ` is surjective on homogeneous components of all sufficiently large degree, then the
 comparison map `twistMap 𝒜 ℬ ψ n` on `n`-th twists is an epimorphism of sheaves of modules. -/
-public theorem epi_twistMap_of_eventually_surjective (ψ : 𝒜 →+*ᵍ ℬ)
+theorem epi_twistMap_of_eventually_surjective (ψ : 𝒜 →+*ᵍ ℬ)
     (hψ : ∀ᶠ d : ℕ in atTop, Function.Surjective (GradedRingHom.gradedAddHom ψ d))
     (n : ℤ) : Epi (twistMap 𝒜 ℬ ψ n) := by
   obtain ⟨N, hN⟩ := eventually_atTop.mp hψ
@@ -203,14 +198,11 @@ public theorem epi_twistMap_of_eventually_surjective (ψ : 𝒜 →+*ᵍ ℬ)
 
 /-- If `ψ` is surjective on homogeneous components of all sufficiently large degree, then the
 twist maps of the bundle `projMapData 𝒜 ℬ ψ` are epimorphisms of sheaves of modules. -/
-@[stacks 01N0 "part (3), first half: θ : r_ψ^* 𝒪(n) ⟶ 𝒪(n) is surjective for every n when \
-A_d → B_d is surjective for all d ≫ 0"]
-public theorem epi_projMapData_twistMap_of_eventually_surjective (ψ : 𝒜 →+*ᵍ ℬ)
+@[stacks 01N0 "(3), the surjectivity"]
+theorem epi_projMapData_twistMap_of_eventually_surjective (ψ : 𝒜 →+*ᵍ ℬ)
     (hψ : ∀ᶠ d : ℕ in atTop, Function.Surjective (GradedRingHom.gradedAddHom ψ d))
     (n : ℤ) : Epi ((projMapData 𝒜 ℬ ψ).twistMap n) := by
   rw [projMapData_twistMap]
   exact epi_twistMap_of_eventually_surjective 𝒜 ℬ ψ hψ n
 
 end DCAG.AlgebraicGeometry.ProjTwistEpi
-
-end

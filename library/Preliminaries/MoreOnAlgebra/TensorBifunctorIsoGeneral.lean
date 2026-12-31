@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorBifunctorIsoGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,22 +12,8 @@ public import Preliminaries.MoreOnAlgebra.TensorBifunctorIso
 /-!
 # The two derived tensor products agree as bifunctors, at an independent module universe
 
-`Dualizing.derivedHomAdjunctionTensorNatIso` of
-`Preliminaries.MoreOnAlgebra.TensorBifunctorIso` identifies the
-canonical derived tensor product of [stacks 0FNQ] with the tensor half of the tensor--Hom
-bundle of [stacks 0A63] as bifunctors, with the module universe equal to the ring's.  The
-base-change comparison of this directory works at an *independent* module universe: the lax
-monoidal structure map `Dualizing.derivedTensorBaseChange` lives on
-`D(ModuleCat.{max uR uA uM} A)`, and [stacks 068I] is stated for
-`CochainComplex.DerivedTensor.DerivedTensorProductGeneral` data there.
-
-This file gives the same identification at that universe:
-`Dualizing.derivedHomAdjunctionTensorNatIsoGeneral` identifies
-`CochainComplex.DerivedTensor.canonicalDerivedTensorProductGeneral` -- which is exactly the
-`DerivedTensorProductGeneral` datum [stacks 068I] asks for -- with the tensor of
-`DCAG.DerivedHom.derivedHomAdjunctionOverRing`, which is the bundle
-`Dualizing.derivedTensorBaseChange` is phrased in.  So a monoidality isomorphism obtained from
-[stacks 068I] can be read in the vocabulary of [stacks 0A63].
+The derived tensor products of [stacks 0FNQ] and [stacks 0A63] are isomorphic as bifunctors, for
+modules in any universe above that of the ring.
 
 ## Main results
 
@@ -35,23 +21,6 @@ This file gives the same identification at that universe:
   independent module universe.
 * `Dualizing.derivedHomAdjunctionTensorNatIsoGeneral_hom_app_kFlat` — its value at a pair of
   K-flat complexes.
-
-## Implementation notes
-
-This is not obtained by conjugating the equal-universe isomorphism of
-`…BaseChangeComparison.TensorBifunctorIso` along
-`DCAG.DerivedHom.derivedScalarEquivalence`.  Conjugation would have to reconcile the two
-`ULift` universe parameters that the two sides are built from, and it is unnecessary: both
-bifunctors already carry a K-flat comparison *at the independent module universe*, namely
-`CochainComplex.DerivedTensor.DerivedTensorProductGeneral.comparison` on one side and
-`CochainComplex.DerivedTensor.derivedTensor_comparison` on the other, and the two land on the
-same object, the localization of `CochainComplex.DerivedTensor.tensorComplex`.  Their
-naturality statements — `comparison_naturality` and
-`Dualizing.ProjectionFormula.derivedTensor_comparison_naturality` — are literally the same
-equation.  So the descent of `…BaseChangeComparison.TensorBifunctorIso` runs again verbatim,
-with `CochainComplex.DerivedTensor.IsKFlat` as the resolving class.
-
-Only `Dualizing.natTransOfResolutions_app_of_prop` is reused from that file.
 
 ## References
 
@@ -78,7 +47,7 @@ variable {A : Type u} [CommRing A]
 /-- K-flatness at an independent module universe, as a predicate, spelled once so that every
 appeal to the descent lemmas of `ModuleSystemRlimTensor` uses the same resolving class. -/
 private abbrev isKFlatProp (A : Type u) [CommRing A] :
-    CochainComplex (ModuleCat.{max u v} A) ℤ → Prop := fun L => IsKFlat.{u, v} L
+    CochainComplex (ModuleCat.{max u v} A) ℤ → Prop := fun L ↦ IsKFlat.{u, v} L
 
 /-- Every cochain complex of `A`-modules in an independent module universe has a K-flat
 resolution: [stacks 06Y4], in the shape the descent lemmas ask for. -/
@@ -97,7 +66,7 @@ noncomputable def kFlatDerivedTensorIsoGeneral (K L : CochainComplex (ModuleCat.
       (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, v, max u v + 1} A).tensor.obj
         (DerivedCategory.Q.obj K, DerivedCategory.Q.obj L) :=
   (canonicalDerivedTensorProductGeneral.{u, v} A).comparison K L hK hL ≪≫
-    (derivedTensor_comparison.{u, v} A K L hL).symm
+    (derivedTensorComparison.{u, v} A K L hL).symm
 
 /-- Naturality of `c ≪≫ d.symm` when both `c` and `d` are natural over a common target. -/
 private lemma trans_symm_hom_naturality {C : Type*} [Category C] {X X' Y Y' Z Z' : C}
@@ -160,8 +129,8 @@ private noncomputable def tensorNatTransRightGeneral
     ((canonicalDerivedTensorProductGeneral.{u, v} A).tensor.obj (DerivedCategory.Q.obj K))
     ((curry.obj (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, v,
         max u v + 1} A).tensor).obj (DerivedCategory.Q.obj K))
-    (fun L hL => (kFlatDerivedTensorIsoGeneral K L hK hL).hom)
-    (fun _L _L' hL hL' g => kFlatDerivedTensorIsoGeneral_naturality_right K g hK hL hL')
+    (fun L hL ↦ (kFlatDerivedTensorIsoGeneral K L hK hL).hom)
+    (fun _L _L' hL hL' g ↦ kFlatDerivedTensorIsoGeneral_naturality_right K g hK hL hL')
 
 /-- The component formula for the second-variable descent. -/
 private lemma tensorNatTransRightGeneral_app (K : CochainComplex (ModuleCat.{max u v} A) ℤ)
@@ -180,8 +149,8 @@ private lemma tensorNatTransRightGeneral_app (K : CochainComplex (ModuleCat.{max
     ((canonicalDerivedTensorProductGeneral.{u, v} A).tensor.obj (DerivedCategory.Q.obj K))
     ((curry.obj (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, v,
         max u v + 1} A).tensor).obj (DerivedCategory.Q.obj K))
-    (fun L hL => (kFlatDerivedTensorIsoGeneral K L hK hL).hom)
-    (fun _L _L' hL hL' g => kFlatDerivedTensorIsoGeneral_naturality_right K g hK hL hL') X
+    (fun L hL ↦ (kFlatDerivedTensorIsoGeneral K L hK hL).hom)
+    (fun _L _L' hL hL' g ↦ kFlatDerivedTensorIsoGeneral_naturality_right K g hK hL hL') X
 
 /-- The second-variable descent is the K-flat comparison at a K-flat second complex. -/
 private lemma tensorNatTransRightGeneral_app_kFlat
@@ -193,8 +162,8 @@ private lemma tensorNatTransRightGeneral_app_kFlat
     ((canonicalDerivedTensorProductGeneral.{u, v} A).tensor.obj (DerivedCategory.Q.obj K))
     ((curry.obj (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, v,
         max u v + 1} A).tensor).obj (DerivedCategory.Q.obj K))
-    (fun L hL => (kFlatDerivedTensorIsoGeneral K L hK hL).hom)
-    (fun _L _L' hL hL' g => kFlatDerivedTensorIsoGeneral_naturality_right K g hK hL hL') L hL
+    (fun L hL ↦ (kFlatDerivedTensorIsoGeneral K L hK hL).hom)
+    (fun _L _L' hL hL' g ↦ kFlatDerivedTensorIsoGeneral_naturality_right K g hK hL hL') L hL
 
 /-- Every component of the second-variable descent is an isomorphism. -/
 private instance tensorNatTransRightGeneral_app_isIso
@@ -242,8 +211,8 @@ private noncomputable def tensorNatTransGeneral (A : Type u) [CommRing A] :
     (canonicalDerivedTensorProductGeneral.{u, v} A).tensor
     (curry.obj (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, v,
       max u v + 1} A).tensor)
-    (fun K hK => tensorNatTransRightGeneral K hK)
-    (fun _K _K' hK hK' f => tensorNatTransRightGeneral_naturality f hK hK')
+    (fun K hK ↦ tensorNatTransRightGeneral K hK)
+    (fun _K _K' hK hK' f ↦ tensorNatTransRightGeneral_naturality f hK hK')
 
 /-- The component formula for the first-variable descent. -/
 private lemma tensorNatTransGeneral_app (X : DerivedCategory (ModuleCat.{max u v} A)) :
@@ -260,8 +229,8 @@ private lemma tensorNatTransGeneral_app (X : DerivedCategory (ModuleCat.{max u v
     (canonicalDerivedTensorProductGeneral.{u, v} A).tensor
     (curry.obj (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, v,
       max u v + 1} A).tensor)
-    (fun K hK => tensorNatTransRightGeneral K hK)
-    (fun _K _K' hK hK' f => tensorNatTransRightGeneral_naturality f hK hK') X
+    (fun K hK ↦ tensorNatTransRightGeneral K hK)
+    (fun _K _K' hK hK' f ↦ tensorNatTransRightGeneral_naturality f hK hK') X
 
 /-- The first-variable descent is the second-variable descent at a K-flat first complex. -/
 private lemma tensorNatTransGeneral_app_kFlat (K : CochainComplex (ModuleCat.{max u v} A) ℤ)
@@ -272,8 +241,8 @@ private lemma tensorNatTransGeneral_app_kFlat (K : CochainComplex (ModuleCat.{ma
     (canonicalDerivedTensorProductGeneral.{u, v} A).tensor
     (curry.obj (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, v,
       max u v + 1} A).tensor)
-    (fun K hK => tensorNatTransRightGeneral K hK)
-    (fun _K _K' hK hK' f => tensorNatTransRightGeneral_naturality f hK hK') K hK
+    (fun K hK ↦ tensorNatTransRightGeneral K hK)
+    (fun _K _K' hK hK' f ↦ tensorNatTransRightGeneral_naturality f hK hK') K hK
 
 /-- Every component of the first-variable descent is an isomorphism of functors. -/
 private instance tensorNatTransGeneral_app_isIso (X : DerivedCategory (ModuleCat.{max u v} A)) :
@@ -285,18 +254,8 @@ private instance tensorNatTransGeneral_app_isIso (X : DerivedCategory (ModuleCat
 private instance tensorNatTransGeneral_isIso : IsIso (tensorNatTransGeneral.{u, v} A) :=
   NatIso.isIso_of_isIso_app _
 
-/-- **The derived tensor product datum of [stacks 068I] and the tensor half of the tensor--Hom
-bundle of [stacks 0A63] agree as bifunctors, at an independent module universe.**
-
-`CochainComplex.DerivedTensor.canonicalDerivedTensorProductGeneral` is the
-`DerivedTensorProductGeneral` datum that [stacks 068I] takes as input;
-`DCAG.DerivedHom.derivedHomAdjunctionOverRing` is the bundle that
-`Dualizing.derivedTensorBaseChange` — the lax monoidal structure map of derived base change —
-is phrased in.  This is one isomorphism of functors `D(A) × D(A) ⥤ D(A)` between them, natural
-in both variables, so a monoidality isomorphism supplied by [stacks 068I] can be read in the
-vocabulary of [stacks 0A63].  Its value on a pair of K-flat complexes is
-`Dualizing.derivedHomAdjunctionTensorNatIsoGeneral_hom_app_kFlat`, which is the level at which
-[stacks 068I] itself is characterized. -/
+/-- The derived tensor product datum of [stacks 068I] and the tensor half of the tensor--Hom
+bundle of [stacks 0A63] agree as bifunctors, at an independent module universe. -/
 @[no_expose] noncomputable def derivedHomAdjunctionTensorNatIsoGeneral
     (A : Type u) [CommRing A] :
     uncurry.obj (canonicalDerivedTensorProductGeneral.{u, v} A).tensor ≅
@@ -318,5 +277,3 @@ lemma derivedHomAdjunctionTensorNatIsoGeneral_hom_app_kFlat
   exact Category.comp_id _
 
 end Dualizing
-
-end

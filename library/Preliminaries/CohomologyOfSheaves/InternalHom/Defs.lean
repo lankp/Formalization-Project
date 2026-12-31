@@ -2,11 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Topology.Sheaves.Module
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
 import Preliminaries.Tags.StacksAttribute
@@ -14,58 +23,17 @@ import Preliminaries.Tags.StacksAttribute
 /-!
 # The internal Hom complex of complexes of modules on a ringed space
 
-Let `(X, O_X)` be a ringed space and let `K` and `I` be cochain complexes of `O_X`-modules.
-The *internal Hom complex* `SheafHom^•(K, I)` is the complex of `O_X`-modules whose sections
-over an open `U` are the ordinary Hom complex `Hom^•(K|_U, I|_U)` of the restricted complexes.
-Those section complexes, together with their compatibility with further restriction and with
-the action of `O_X(U)`, determine the complex up to canonical isomorphism, and they are what
-every statement about it uses. This file fixes that data as the structure
-`DCAG.SheafOfModules.SheafHomComplex`, describes the maps induced by morphisms in the two
-variables, and bundles a choice of the complexes with its induced maps and their identity and
-composition laws.
-
-No complex is constructed here: a `SheafHomComplex` is a *realization*, and this file fixes only
-the vocabulary. A realization exists for every pair of complexes —
-`DCAG.SheafOfModules.sheafHomComplex` ([Stacks, Tag 0A8K], in the file
-`library/Preliminaries/CohomologyOfSheaves/HomComplexAndStrictPerfection/`
-`InternalHomComplexQuasiIso.lean`) — so a statement about the internal Hom complex can be made
-here for an arbitrary realization and then instantiated at that construction, holding with no
-realization hypothesis. That is what
-`DCAG.SheafOfModules.sheafHomComplexHomologyEquiv` ([Stacks, Tag 0A8L]) does; the corresponding
-statement for [Stacks, Tag 0A8R] is still carried only for an arbitrary realization.
+Let `(X, O_X)` be a ringed space and let `K` and `I` be complexes of `O_X`-modules. The internal Hom
+complex is the complex of `O_X`-modules whose sections over an open `U` are the Hom complex of
+`K|_U` and `I|_U`, compatibly with restriction and with the action of `O_X`. These data determine it
+up to a canonical isomorphism.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.StructureSheafModules`: the category of `O_X`-modules, i.e. of
-  sheaves of modules over the structure sheaf of rings `structureSheaf Rc` of a sheaf `Rc` of
-  commutative rings on a space.
-* `DCAG.SheafOfModules.restrictComplex`: restriction of a complex of `O_X`-modules to the
-  slice site over an open `U`, degreewise.
-* `DCAG.SheafOfModules.sectionAbelianFunctor` and
-  `DCAG.SheafOfModules.sectionComplex`: sections over `U` of an `O_X`-module as an abelian
-  group, and the resulting complex of abelian groups of a complex of `O_X`-modules.
-* `DCAG.SheafOfModules.SheafHomComplex`: a realization of the internal Hom complex,
-  characterized by its complexes of sections on every open.
-* `DCAG.SheafOfModules.SheafHomComplex.IsInducedMap`: the property of a morphism of
-  realizations of being the map induced by morphisms in the two variables, namely sending a
-  local cochain `z` to `g ≫ z ≫ f` on every open.
-* `DCAG.SheafOfModules.SheafHomComplexConstruction`: a realization for every pair of
-  complexes, bundled with its induced maps and their identity and composition laws.
-
-## Implementation notes
-
-Restriction to an open is `SheafOfModules.overFunctor`, i.e. restriction to the slice site
-`Opens X / U`, not restriction to the open subspace `U`; the two are identified by
-`Opens.sheafOfModulesEquivOver`. The slice site is the form in which a section of the internal
-Hom over `U` is literally a morphism of sheaves of modules, so it is the form in which
-`sectionsIso` can be stated without inserting a comparison functor.
-
-The two naturality fields of `SheafHomComplex` are stated on elements rather than as commuting
-squares of complexes. A section of the internal Hom over `U` is a cochain of morphisms on the
-slice site, so comparing its restriction to `V` with the restriction of the cochain means
-comparing the components at an object `W ≤ V` of `Opens X / V` with the components at the same
-`W`, viewed in `Opens X / U`; writing that as a square would require naming the comparison of
-the two slice sites, which is exactly what evaluating at `W` avoids.
+* `DCAG.SheafOfModules.SheafHomComplex`: an internal Hom complex of `K` and `I`.
+* `DCAG.SheafOfModules.SheafHomComplex.IsInducedMap`: the morphisms of internal Hom complexes that
+  morphisms of `K` and `I` induce.
+* `DCAG.SheafOfModules.SheafHomComplexConstruction`: a functorial choice of internal Hom complexes.
 
 ## References
 
@@ -83,8 +51,8 @@ namespace DCAG.SheafOfModules
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 
-/-- The category of modules over the underlying ring sheaf of a commutative
-ringed space. -/
+/-- The modules over the structure sheaf of a ringed space. It is reducible since it only
+abbreviates a category of sheaves of modules. -/
 abbrev StructureSheafModules := SheafOfModules.{u} (structureSheaf Rc)
 
 /-- Restriction of sheaves of modules to the slice site over `U` preserves zero morphisms. -/
@@ -103,15 +71,16 @@ noncomputable local instance (U : Opens X) :
     ext x
     rfl
 
-/-- Restriction of a complex of modules on `X` to the slice site over an open
-subset `U`. -/
+/-- The restriction of a complex of modules to the slice site over an open `U`. It is reducible
+since it only abbreviates the image under a functor. -/
 noncomputable abbrev restrictComplex
     (K : CochainComplex (StructureSheafModules Rc) ℤ) (U : Opens X) :
     CochainComplex (SheafOfModules.{u} ((structureSheaf Rc).over U)) ℤ :=
   ((SheafOfModules.overFunctor (structureSheaf Rc) U).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj K
 
-/-- The complex of abelian groups of sections over `U` of a complex of sheaves of modules. -/
+/-- The complex of abelian groups of sections over `U` of a complex of sheaves of modules. It is
+reducible since it only abbreviates the image under a functor. -/
 noncomputable abbrev sectionComplex
     (K : CochainComplex (StructureSheafModules Rc) ℤ) (U : Opens X) :
     CochainComplex AddCommGrpCat.{u} ℤ :=
@@ -119,10 +88,9 @@ noncomputable abbrev sectionComplex
       forget₂ (ModuleCat.{u} ((structureSheaf Rc).obj.obj (op U)))
         AddCommGrpCat.{u}).mapHomologicalComplex (ComplexShape.up ℤ)).obj K
 
-/-- A realization of the internal sheaf-Hom complex
-`SheafHom•(K, I)`.  Its sections over `U` are the ordinary Hom complex from
-`K|_U` to `I|_U`; the last two fields express compatibility with restriction
-and with the action of the structure sheaf. -/
+/-- An internal Hom complex of `K` and `I`: a complex of modules whose sections over `U` are the Hom
+complex of `K|_U` and `I|_U`, compatibly with restriction and with the action of the structure
+sheaf. -/
 structure SheafHomComplex (K I : CochainComplex (StructureSheafModules Rc) ℤ) where
   /-- The underlying complex of sheaves of modules. -/
   obj : CochainComplex (StructureSheafModules Rc) ℤ
@@ -153,9 +121,8 @@ structure SheafHomComplex (K I : CochainComplex (StructureSheafModules Rc) ℤ) 
 
 namespace SheafHomComplex
 
-/-- A morphism between internal sheaf-Hom complexes is the map induced by
-`g : K' ⟶ K` and `f : I' ⟶ I` when, on every open subset, it sends a
-cochain `z` to the cochain with components `g ≫ z ≫ f`. -/
+/-- A morphism between internal Hom complexes is induced by `g : K' ⟶ K` and `f : I' ⟶ I` if over
+every open it sends a cochain `z` to the cochain with components `g ≫ z ≫ f`. -/
 def IsInducedMap {K K' I I' : CochainComplex (StructureSheafModules Rc) ℤ}
     (g : K' ⟶ K) (f : I' ⟶ I)
     (H : SheafHomComplex Rc K I') (H' : SheafHomComplex Rc K' I)
@@ -170,10 +137,8 @@ def IsInducedMap {K K' I I' : CochainComplex (StructureSheafModules Rc) ℤ}
 
 end SheafHomComplex
 
-/-- A coherent construction of the internal sheaf-Hom complex.  Besides the
-sectionwise realization, this bundles its contravariant functoriality in the
-first variable, covariant functoriality in the second variable, and the
-identity and composition laws for the induced maps. -/
+/-- A choice of internal Hom complexes for all pairs of complexes that is functorial in both
+variables. -/
 structure SheafHomComplexConstruction where
   /-- The internal Hom complex attached to a pair of complexes. -/
   complex : (K I : CochainComplex (StructureSheafModules Rc) ℤ) → SheafHomComplex Rc K I

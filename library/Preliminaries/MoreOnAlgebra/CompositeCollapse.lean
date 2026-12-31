@@ -2,11 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/CompositeCollapse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Abelian.RightDerived
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
 public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
 public import Preliminaries.DerivedCategories.Resolution.NatIntBridge
 public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
@@ -16,23 +20,9 @@ import Preliminaries.Tags.EgaSgaAttribute
 # Collapse of the derived functor of a composite at an acyclic object
 
 Let `G : C ⥤ D` be an additive, left exact functor between abelian categories which preserves
-injective objects, and let `T : D ⥤ E` be additive. If an object `A : C` is `G`-acyclic, i.e.
-`R ⁿ G (A) = 0` for every `n > 0`, then applying `G` degreewise to an injective resolution of
-`A` produces an injective resolution of `G.obj A`. Consequently the right derived functors of
-the composite collapse:
-`R ⁿ (G ⋙ T) (A) ≅ R ⁿ T (G.obj A)`.
-
-This is the Grothendieck spectral sequence edge isomorphism, obtained directly rather than
-through a spectral sequence, in the only case in which it is an isomorphism for elementary
-reasons. It is the mechanism behind the comparison of the cohomology of a sheaf with the
-cohomology of its direct image whenever the higher direct images vanish.
-
-The injectivity hypothesis is not needed for the derived functors to be computable: it is enough
-that the terms of the resolution be **acyclic** for the functor one derives. That weaker
-statement is Leray's acyclicity lemma, and the second half of this file proves it in the
-indexing Mathlib's `CategoryTheory.Functor.rightDerived` uses: a resolution of an object `X` by
-objects whose higher right derived functors under `T` vanish computes `R ⁿ T (X)`, with no
-injectivity anywhere.
+injective objects, and let `T : D ⥤ E` be additive. If an object `A : C` is `G`-acyclic, i.e. `R ⁿ G
+(A) = 0` for every `n > 0`, then applying `G` degreewise to an injective resolution of `A` produces
+an injective resolution of `G.obj A`.
 
 ## Main definitions
 
@@ -40,8 +30,8 @@ injectivity anywhere.
   a `G`-acyclic object, as an injective resolution of its image.
 * `DCAG.RightDerivedComp.objIso`: the collapse isomorphism `R ⁿ (G ⋙ T) (A) ≅ R ⁿ T (G A)`.
 * `DCAG.RightDerivedComp.acyclic`: the `G`-acyclic objects, as an object property.
-* `DCAG.RightDerivedComp.isoRightDerivedObjOfAcyclic`: **an acyclic resolution computes the
-  right derived functor** — `R ⁿ T (X) ≅ H ⁿ (T (K))` for any resolution `K` of `X` whose terms
+* `DCAG.RightDerivedComp.isoRightDerivedObjOfAcyclic`: an acyclic resolution computes the
+  right derived functor — `R ⁿ T (X) ≅ H ⁿ (T (K))` for any resolution `K` of `X` whose terms
   are `T`-acyclic.
 
 ## Main results
@@ -55,41 +45,6 @@ injectivity anywhere.
 * `DCAG.RightDerivedComp.acyclic_shortExact`, `DCAG.RightDerivedComp.exists_mono_acyclic`:
   the `T`-acyclic objects form a class adapted to `T`, which is what makes a resolution by them
   compute `R ⁿ T`.
-
-## Implementation notes
-
-The statements are phrased with an explicit injective resolution `I` of `A` rather than with the
-chosen one, so that `objIso_hom_eq` can be read as an independence statement. `natIso` uses the
-chosen resolution at each object, which is what makes naturality available: a morphism between
-`G`-acyclic objects is descended once to the chosen resolutions and the same descent computes
-both sides.
-
-The only inputs are that `G` is additive, preserves finite limits and preserves injective
-objects. Left exactness is what makes `G` applied to the augmented resolution exact in degree
-zero; preservation of injectives is what makes the resulting complex a resolution by injectives,
-and hence usable to compute `R ⁿ T`; and acyclicity of `A` is exactness in the positive degrees.
-
-`mapOfAcyclic` cannot be stated with a weaker hypothesis than preservation of injectives: it
-*produces* a `CategoryTheory.InjectiveResolution`, one of whose fields is the injectivity of
-every term. What is weakened is the use made of it, namely the computation of `R ⁿ T` on the
-resulting complex, and that is what `isoRightDerivedObjOfAcyclic` provides: a resolution whose
-terms are merely `T`-acyclic computes `R ⁿ T` just as well, so the collapse isomorphism needs
-only that `G` carry injective objects to `T`-acyclic ones.
-
-The acyclic half rests on three results that are already in the tree and are only joined here.
-`CategoryTheory.InjectiveResolution.isoRightDerivedObjOfQuasiIso` computes `R ⁿ T` on any
-resolution by objects of a class *adapted* to `T` in the sense of [Stacks, Tag 05T8];
-`CategoryTheory.Functor.rightAcyclic_and_shortExact_map_of_shortExact` ([Stacks, Tag 015D]) is
-the two-out-of-three property that makes the `T`-acyclic objects such a class; and
-`CategoryTheory.Functor.rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus`
-([Stacks, Tag 015C]) together with `DCAG.DerivedIndexing.isZero_rightDerived_obj_iff` moves
-acyclicity between the derived-category spelling, in which [Stacks, Tag 015D] is proved, and the
-`ℕ`-indexed vanishing statement a consumer actually holds. The derived category enters only
-inside those proofs, through `HasDerivedCategory.standard`; no statement below mentions it.
-
-Left exactness of `T` is needed for exactly one step: part (2) of [Stacks, Tag 015C], which is
-what repackages a vanishing statement as acyclicity. Without it the degree-zero condition
-`T ⟶ R ⁰ T` has to be carried as a separate hypothesis.
 
 ## References
 
@@ -261,7 +216,7 @@ variable {C D E : Type*} [Category* C] [Category* D] [Category* E]
 
 /-- The `G`-acyclic objects: those whose positive right derived functors under `G` vanish. -/
 def acyclic : ObjectProperty C :=
-  fun A => ∀ n, 0 < n → IsZero ((G.rightDerived n).obj A)
+  fun A ↦ ∀ n, 0 < n → IsZero ((G.rightDerived n).obj A)
 
 /-- The collapse isomorphism is natural: a descent `φ` of `g` to chosen injective resolutions
 computes the derived functor of the composite upstairs and, after applying `G`, the derived
@@ -321,7 +276,7 @@ This is `CategoryTheory.Functor.isZero_rightDerived_obj_injective_succ` with the
 a positive natural number rather than as a successor. -/
 lemma isZero_rightDerived_obj_of_injective (Z : D) [Injective Z] (n : ℕ) (hn : 0 < n) :
     IsZero ((T.rightDerived n).obj Z) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
   exact T.isZero_rightDerived_obj_injective_succ m Z
 
 /-- An injective object is `T`-acyclic. -/
@@ -335,25 +290,20 @@ lemma exists_mono_acyclic (A : D) : ∃ (B : D) (_ : acyclic T B) (i : A ⟶ B),
 
 variable [PreservesFiniteLimits T]
 
-/-- **Right acyclicity, in Mathlib's `ℕ`-indexing.** For a left exact functor `T`, an object is
+/-- Right acyclicity, in Mathlib's `ℕ`-indexing. For a left exact functor `T`, an object is
 right acyclic for `T` in the sense of [Stacks, Tag 0157] — the complex `A[0]` computes `RT` —
-if and only if the higher right derived functors `R ⁿ T` of [Stacks, Tag 05TB] vanish on it.
-
-This is part (2) of [Stacks, Tag 015C], whose statement in this repository is phrased with the
-`ℤ`-indexed `CategoryTheory.Functor.rightDerivedPlus`, read through the comparison of the two
-indexings. It is the form a consumer holding a vanishing statement needs in order to use the
-results that are stated with `CategoryTheory.Functor.rightAcyclic`. -/
+if and only if the higher right derived functors `R ⁿ T` of [Stacks, Tag 05TB] vanish on it. -/
 lemma rightAcyclic_iff_acyclic [HasDerivedCategory.{w} D] [HasDerivedCategory.{w'} E]
     (A : D) : T.rightAcyclic A ↔ acyclic T A := by
   rw [(Functor.rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus T A).2 inferInstance]
-  refine ⟨fun h n hn => ?_, fun h i hi => ?_⟩
+  refine ⟨fun h n hn ↦ ?_, fun h i hi ↦ ?_⟩
   · exact (DCAG.DerivedIndexing.isZero_rightDerived_obj_iff T n A).2
       (h n (by exact_mod_cast hn))
-  · obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = (n : ℤ) := ⟨i.toNat, by omega⟩
+  · obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = (n : ℤ) := ⟨i.toNat, by lia⟩
     exact (DCAG.DerivedIndexing.isZero_rightDerived_obj_iff T n A).1
       (h n (by exact_mod_cast hi))
 
-/-- **Two out of three `T`-acyclic objects in a short exact sequence force the third**, and the
+/-- Two out of three `T`-acyclic objects in a short exact sequence force the third, and the
 sequence stays short exact under `T`. This is part (2) of [Stacks, Tag 015D] in Mathlib's
 `ℕ`-indexing, and it is the second of the two conditions of [Stacks, Tag 05T8]. -/
 lemma acyclic_shortExact (S : ShortComplex D) (hS : S.ShortExact)
@@ -370,8 +320,8 @@ variable {X : D} {K : CochainComplex D ℕ}
 /-- The chosen comparison of a resolution of `X` with the resolving complex of an injective
 resolution of `X`. It exists by `CategoryTheory.InjectiveResolution.exists_desc_of_quasiIso`,
 which needs only that the source be a resolution — its terms are arbitrary — and it is unique up
-to homotopy, so nothing below depends on the choice. -/
-@[ega "0 11.5.2.2" "partial", ega "0 12.1.4"]
+to homotopy, so nothing below depends on the choice. See also [EGA, 0 11.5.2.2]. -/
+@[ega "0 12.1.4"]
 noncomputable def descOfResolution (ε : (CochainComplex.single₀ D).obj X ⟶ K) [QuasiIso ε]
     (J : InjectiveResolution X) : K ⟶ J.cocomplex :=
   (InjectiveResolution.exists_desc_of_quasiIso (𝟙 X) J ε).choose
@@ -384,19 +334,13 @@ lemma comp_descOfResolution (ε : (CochainComplex.single₀ D).obj X ⟶ K) [Qua
   rw [descOfResolution]
   simpa using h
 
-/-- **An acyclic resolution computes the right derived functor, along a given comparison.** Let
+/-- An acyclic resolution computes the right derived functor, along a given comparison. Let
 `T` be additive and left exact on an abelian category with enough injectives, let
 `ε : X[0] ⟶ K` be a quasi-isomorphism onto a cochain complex whose terms are `T`-acyclic — a
 resolution of `X` by `T`-acyclic objects, injective or not — and let `β` be any comparison of
 `K` with the resolving complex of an injective resolution `J` of `X` preserving the
-augmentation. Then `R ⁿ T (X)` is the degree-`n` cohomology of `T` applied to `K`.
-
-This is the specialization to the `T`-acyclic objects of the computation of `R ⁿ T` on a
-resolution by a class adapted to `T`, [Stacks, Tag 05T8]; what makes the specialization legal is
-that the `T`-acyclic objects are such a class, by `exists_mono_acyclic` and
-`acyclic_shortExact`. It is the content of Leray's acyclicity lemma [Stacks, Tag 015E] at a
-single object, in Mathlib's `ℕ`-indexing. -/
-@[ega "0 11.5.2.4", sga "4 V 0.4" "partial"]
+augmentation. Then `R ⁿ T (X)` is the degree-`n` cohomology of `T` applied to `K`. See also
+[SGA, 4 V 0.4]. See also [EGA, 0 11.5.2.4]. -/
 noncomputable def isoRightDerivedObjOfAcyclicOfDesc (J : InjectiveResolution X)
     (ε : (CochainComplex.single₀ D).obj X ⟶ K) [QuasiIso ε] (β : K ⟶ J.cocomplex)
     (hβ : ε ≫ β = J.ι) (hK : ∀ q, acyclic T (K.X q)) (n : ℕ) :
@@ -404,20 +348,13 @@ noncomputable def isoRightDerivedObjOfAcyclicOfDesc (J : InjectiveResolution X)
       (HomologicalComplex.homologyFunctor E (ComplexShape.up ℕ) n).obj
         ((T.mapHomologicalComplex (ComplexShape.up ℕ)).obj K) :=
   InjectiveResolution.isoRightDerivedObjOfQuasiIso T (acyclic T) (exists_mono_acyclic T)
-    (fun S hS h₁ h₂ => acyclic_shortExact T S hS h₁ h₂) J ε β hβ hK
-    (fun q => have := J.injective q; acyclic_of_injective T _) n
+    (fun S hS h₁ h₂ ↦ acyclic_shortExact T S hS h₁ h₂) J ε β hβ hK
+    (fun q ↦ have := J.injective q; acyclic_of_injective T _) n
 
-/-- **An acyclic resolution computes the right derived functor.** If `ε : X[0] ⟶ K` is a
+/-- An acyclic resolution computes the right derived functor. If `ε : X[0] ⟶ K` is a
 quasi-isomorphism onto a cochain complex all of whose terms are `T`-acyclic, then
-`R ⁿ T (X) ≅ H ⁿ (T (K))`.
-
-No term of `K` is required to be injective; this is what replaces the injectivity of the
-resolution in `DCAG.RightDerivedComp.mapOfAcyclic`, and hence what lets the collapse
-isomorphism `R ⁿ (G ⋙ T) (A) ≅ R ⁿ T (G A)` be had from `G` carrying injective objects to
-`T`-acyclic ones instead of to injective ones. The comparison used is the chosen one; see
-`isoRightDerivedObjOfAcyclicOfDesc` for the form with the comparison supplied, from which it
-follows that the identification does not depend on that choice. -/
-@[ega "0 11.5.2.4", sga "4 V 0.4" "partial"]
+`R ⁿ T (X) ≅ H ⁿ (T (K))`. See also [SGA, 4 V 0.4]. -/
+@[ega "0 11.5.2.4"]
 noncomputable def isoRightDerivedObjOfAcyclic (ε : (CochainComplex.single₀ D).obj X ⟶ K)
     [QuasiIso ε] (hK : ∀ q, acyclic T (K.X q)) (n : ℕ) :
     (T.rightDerived n).obj X ≅
@@ -431,20 +368,9 @@ end AcyclicResolution
 
 section CollapseOfAcyclicImage
 
-/-- **The collapse isomorphism `R ⁿ (G ⋙ T) (A) ≅ R ⁿ T (G A)` from acyclicity of the images
-of injectives.** For a `G`-acyclic object `A`, where `G` is required only to carry injective
-objects to `T`-acyclic ones rather than to injective ones.
-
-This is `DCAG.RightDerivedComp.objIso` with `[G.PreservesInjectiveObjects]` replaced by the
-hypothesis `hGT`, which is what the implementation notes of this file and the docstring of
-`DCAG.RightDerivedComp.isoRightDerivedObjOfAcyclic` describe as the point of the acyclic
-half: an acyclic resolution computes `R ⁿ T` just as well as an injective one, so the image of
-an injective resolution of `A` under `G` need only be acyclic termwise.
-
-Both categories' universes are independent of one another throughout, as are the object and
-morphism universes of each; in particular this applies to a site whose objects live in a
-universe above its morphisms, which `DCAG.Cohomology.Leray` cannot reach because it is
-stated for a `RingedTopos` with all three universes equal. -/
+/-- The collapse isomorphism `R ⁿ (G ⋙ T) (A) ≅ R ⁿ T (G A)` from acyclicity of the images
+of injectives. For a `G`-acyclic object `A`, where `G` is required only to carry injective
+objects to `T`-acyclic ones rather than to injective ones. -/
 noncomputable def objIsoOfAcyclicImage {C D E : Type*} [Category* C] [Category* D]
     [Category* E] [Abelian C] [Abelian D] [Abelian E] [HasInjectiveResolutions C]
     [EnoughInjectives D] (G : C ⥤ D) [G.Additive] [PreservesFiniteLimits G] (T : D ⥤ E)
@@ -456,7 +382,7 @@ noncomputable def objIsoOfAcyclicImage {C D E : Type*} [Category* C] [Category* 
     quasiIso_mapι G (injectiveResolution A) hA
   (injectiveResolution A).isoRightDerivedObj (G ⋙ T) n ≪≫
     (isoRightDerivedObjOfAcyclic T (mapι G (injectiveResolution A))
-      (fun q => hGT _ ((injectiveResolution A).injective q)) n).symm
+      (fun q ↦ hGT _ ((injectiveResolution A).injective q)) n).symm
 
 /-- `mapι` is natural: the image under `G` of a descent of `e : A ⟶ A'` between injective
 resolutions is compatible with the augmentations. -/
@@ -486,21 +412,26 @@ lemma objIsoOfAcyclicImage_hom {C D E : Type*} [Category* C] [Category* D]
         ((injectiveResolution (G.obj A)).isoRightDerivedObj T n).inv :=
   rfl
 
-/-- **The collapse isomorphism is natural** in the `G`-acyclic object. -/
-lemma objIsoOfAcyclicImage_hom_naturality {C D E : Type*} [Category* C] [Category* D]
-    [Category* E] [Abelian C] [Abelian D] [Abelian E] [HasInjectiveResolutions C]
-    [EnoughInjectives D] (G : C ⥤ D) [G.Additive] [PreservesFiniteLimits G] (T : D ⥤ E)
-    [T.Additive] [PreservesFiniteLimits T] {A A' : C} (e : A ⟶ A')
+/-- Two commutative squares side by side. -/
+private theorem comp_comp_eq_comp_comp {C : Type*} [Category C] {X₁ X₂ X₃ Y₁ Y₂ Y₃ : C}
+    {a : X₁ ⟶ X₂} {b : X₂ ⟶ Y₂} {c : X₁ ⟶ Y₁} {d : Y₁ ⟶ Y₂} {i : Y₂ ⟶ Y₃} {j : Y₁ ⟶ X₃}
+    {k : X₃ ⟶ Y₃} (h₁ : a ≫ b = c ≫ d) (h₂ : d ≫ i = j ≫ k) : a ≫ b ≫ i = c ≫ j ≫ k := by
+  rw [reassoc_of% h₁, h₂]
+
+/-- The isomorphism of `objIsoOfAcyclicImage` is natural in the object. -/
+private theorem rightDerived_map_comp_objIsoOfAcyclicImage_hom {C D E : Type*} [Category C]
+    [Category D] [Category E] [Abelian C] [Abelian D] [Abelian E] [HasInjectiveResolutions C]
+    [EnoughInjectives D] {G : C ⥤ D} [G.Additive] [PreservesFiniteLimits G] {T : D ⥤ E} [T.Additive]
+    [PreservesFiniteLimits T] {A A' : C} {e : A ⟶ A'}
     (hA : ∀ n, 0 < n → IsZero ((G.rightDerived n).obj A))
     (hA' : ∀ n, 0 < n → IsZero ((G.rightDerived n).obj A'))
-    (hGT : ∀ Z : C, Injective Z → acyclic T (G.obj Z)) (n : ℕ) :
-    ((G ⋙ T).rightDerived n).map e ≫ (objIsoOfAcyclicImage G T hA' hGT n).hom =
-      (objIsoOfAcyclicImage G T hA hGT n).hom ≫ (T.rightDerived n).map (G.map e) := by
-  have := quasiIso_mapι G (injectiveResolution A) hA
-  have := quasiIso_mapι G (injectiveResolution A') hA'
-  set I := injectiveResolution A
-  set I' := injectiveResolution A'
-  set J := injectiveResolution (G.obj A)
+    (hGT : ∀ Z : C, Injective Z → acyclic T (G.obj Z)) {n : ℕ}
+    [QuasiIso (mapι G (injectiveResolution A))] [QuasiIso (mapι G (injectiveResolution A'))] :
+    ((G ⋙ T).rightDerived n).map e ≫ (objIsoOfAcyclicImage G T hA' hGT n).hom
+      = (objIsoOfAcyclicImage G T hA hGT n).hom ≫ (T.rightDerived n).map (G.map e) := by
+  let I : InjectiveResolution A := injectiveResolution A
+  let I' : InjectiveResolution A' := injectiveResolution A'
+  let J : InjectiveResolution (G.obj A) := injectiveResolution (G.obj A)
   set J' := injectiveResolution (G.obj A')
   set φ := I'.desc e I
   set ψ := J'.desc (G.map e) J
@@ -516,21 +447,29 @@ lemma objIsoOfAcyclicImage_hom_naturality {C D E : Type*} [Category* C] [Categor
   simp only [Functor.map_comp, HomologicalComplex.homologyMap_comp] at hH
   have h2 := InjectiveResolution.isoRightDerivedObj_inv_naturality (G.map e) J J' ψ
     (InjectiveResolution.desc_commutes_zero (G.map e) J' J) T n
-  have key : HomologicalComplex.homologyMap ((T.mapHomologicalComplex (ComplexShape.up ℕ)).map
-        ((G.mapHomologicalComplex (ComplexShape.up ℕ)).map φ)) n ≫
-        HomologicalComplex.homologyMap ((T.mapHomologicalComplex (ComplexShape.up ℕ)).map β') n ≫
-          (J'.isoRightDerivedObj T n).inv =
-      HomologicalComplex.homologyMap ((T.mapHomologicalComplex (ComplexShape.up ℕ)).map β) n ≫
-        (J.isoRightDerivedObj T n).inv ≫ (T.rightDerived n).map (G.map e) := by
-    have h1 := congrArg (· ≫ (J'.isoRightDerivedObj T n).inv) hH
-    exact (Category.assoc _ _ _).symm.trans (h1.trans ((Category.assoc _ _ _).trans
-      (congrArg (HomologicalComplex.homologyMap
-        ((T.mapHomologicalComplex (ComplexShape.up ℕ)).map β) n ≫ ·) h2).symm))
   rw [objIsoOfAcyclicImage_hom, objIsoOfAcyclicImage_hom,
     InjectiveResolution.isoRightDerivedObj_hom_naturality_assoc e I I' φ
       (InjectiveResolution.desc_commutes_zero e I' I) (G ⋙ T) n]
   exact (congrArg ((I.isoRightDerivedObj (G ⋙ T) n).hom ≫ ·)
-    (key.trans (Category.assoc _ _ _).symm)).trans (Category.assoc _ _ _).symm
+    ((comp_comp_eq_comp_comp hH h2.symm).trans (Category.assoc _ _ _).symm)).trans
+      (Category.assoc _ _ _).symm
+
+/-- The collapse isomorphism is natural in the `G`-acyclic object. -/
+lemma objIsoOfAcyclicImage_hom_naturality {C D E : Type*} [Category* C] [Category* D]
+    [Category* E] [Abelian C] [Abelian D] [Abelian E] [HasInjectiveResolutions C]
+    [EnoughInjectives D] (G : C ⥤ D) [G.Additive] [PreservesFiniteLimits G] (T : D ⥤ E)
+    [T.Additive] [PreservesFiniteLimits T] {A A' : C} (e : A ⟶ A')
+    (hA : ∀ n, 0 < n → IsZero ((G.rightDerived n).obj A))
+    (hA' : ∀ n, 0 < n → IsZero ((G.rightDerived n).obj A'))
+    (hGT : ∀ Z : C, Injective Z → acyclic T (G.obj Z)) (n : ℕ) :
+    ((G ⋙ T).rightDerived n).map e ≫ (objIsoOfAcyclicImage G T hA' hGT n).hom =
+      (objIsoOfAcyclicImage G T hA hGT n).hom ≫ (T.rightDerived n).map (G.map e) := by
+  have := quasiIso_mapι G (injectiveResolution A) hA
+  have := quasiIso_mapι G (injectiveResolution A') hA'
+  set I := injectiveResolution A
+  set I' := injectiveResolution A'
+  set J := injectiveResolution (G.obj A)
+  exact rightDerived_map_comp_objIsoOfAcyclicImage_hom hA hA' hGT
 
 end CollapseOfAcyclicImage
 

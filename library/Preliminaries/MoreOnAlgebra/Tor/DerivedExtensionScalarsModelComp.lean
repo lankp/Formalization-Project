@@ -2,102 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Tor/DerivedExtensionScalarsModelComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.DerivedTensor.KFlatResolutionInstances
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Composition
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
 public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
 public import Preliminaries.MoreOnAlgebra.KFlat.ScalarBaseChange
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 
 /-!
-# Composites of arbitrary models of derived extension of scalars, at independent universes
+# Composites of models of derived extension of scalars
 
-Let `f : R →+* M` and `g : M →+* B` be homomorphisms of commutative rings, the three rings
-living in three *independent* universes, and let `(F, α)` and `(G, β)` be arbitrary models of
-derived extension of scalars along `f` and along `g` — that is, total left derived functors of
-degreewise extension of scalars, with no further structure.  Then `F ⋙ G` is a model of derived
-extension of scalars along `g ∘ f`.
-
-`DCAG.DerivedExtensionScalarsComp` and
-`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalarsComp` record this only for
-the *chosen* models `CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars` and
-only when the three rings share one universe.  Both restrictions are inessential and both are
-removed here; what is used downstream is
-`DCAG.DerivedExtensionScalarsModelComp.modelSquareIso`, which compares the two composites
-around a commuting square of ring homomorphisms
-
-```
-  R ---→ M
-  |      |
-  v      v
-  M' --→ B
-```
-
-for four independently chosen models.  That is the shape of the two ways of base changing a
-derived category of modules along the two edges of `R → A`, `R → R'`, `A → A ⊗_R R'`,
-`R' → A ⊗_R R'`, where the four rings occupy the universes `uR`, `uA`, `uR'` and
-`max uA uR'` and no two of them can be collapsed.
+Let `f : R →+* A` and `g : A →+* B` be homomorphisms of commutative rings in independent universes.
+A model of derived extension of scalars along `f` is a left derived functor of degreewise extension
+of scalars. The composite of a model along `f` and a model along `g` is a model along `g ∘ f`, so
+the two composites around a commutative square of rings are isomorphic.
 
 ## Main definitions
 
-* `DCAG.DerivedExtensionScalarsModelComp.extendScalarsComp` — the composition
-  isomorphism for degreewise extension of scalars, at three independent ring universes.
-* `DCAG.DerivedExtensionScalarsModelComp.extensionOfScalarsComplexCompIso` — the same
-  on cochain complexes, followed by localization.
-* `DCAG.DerivedExtensionScalarsModelComp.compComparison` — the comparison from the
-  composite of two models to degreewise extension of scalars along the composite ring map.
-* `DCAG.DerivedExtensionScalarsModelComp.compModelIso` — the composite of two models is
-  the chosen model of derived extension of scalars along the composite.
-* `DCAG.DerivedExtensionScalarsModelComp.modelSquareIso` — **the square**: the two
-  composites around a commuting square of ring maps are isomorphic.
+* `DCAG.DerivedExtensionScalarsModelComp.compComparisonOfEq`: the comparison of the composite.
+* `DCAG.DerivedExtensionScalarsModelComp.compModelIso`: the isomorphism with derived extension of
+  scalars along `g ∘ f`.
+* `DCAG.DerivedExtensionScalarsModelComp.modelSquareIso`: the isomorphism of the two composites
+  around a square.
 
 ## Main results
 
-* `DCAG.DerivedExtensionScalarsModelComp.isIso_comparison_app_of_kFlat` — the comparison
-  of *any* model is invertible at a K-flat complex.  This is a field of
-  `CochainComplex.DerivedExtensionScalars.TotalDerivedExtensionScalars` for the chosen model; for
-  an arbitrary one it follows by uniqueness of left derived functors.
-* `DCAG.DerivedExtensionScalarsModelComp.isIso_compComparison_app_of_kFlat` — hence the
-  composite comparison is invertible at a K-flat complex, because degreewise extension of scalars
-  preserves K-flatness ([stacks 06Y1]).
-* `DCAG.DerivedExtensionScalarsModelComp.compModelIso_hom_app_comp_comparison` — the
-  characterizing equation of `compModelIso`.
-* `DCAG.DerivedExtensionScalarsModelComp.isLeftDerivedFunctor_comp` — the composite of
-  two models *is* a model: it is a total left derived functor of degreewise extension of scalars
-  along the composite ring map.
-* `DCAG.DerivedExtensionScalarsModelComp.comp_hom_ext` — hence two morphisms into the
-  composite agree as soon as they agree against the composite comparison at every cochain
-  complex.  This is how a morphism assembled from units and counits is identified with
-  `modelSquareIso`.
-* `DCAG.DerivedExtensionScalarsModelComp.unit_extendScalarsComp` and its primed form — the
-  defining equation of `extendScalarsComp` read against the units of the two extension/restriction
-  adjunctions.  On elements both sides send `m` to `1 ⊗ (1 ⊗ m)`, but the equation is stated
-  between morphisms: at three independent ring universes that nested pure tensor has no `Module`
-  instance to elaborate against, and the morphism form is what a degreewise argument on a complex
-  needs.
-* `DCAG.DerivedExtensionScalarsModelComp.modelSquareIso_hom_app_comp_comparison` — the
-  characterizing equation of `modelSquareIso`: the two composite comparisons agree across it.
+* `DCAG.DerivedExtensionScalarsModelComp.isIso_comparison_app_of_kFlat`: a comparison is an
+  isomorphism at K-flat complexes.
+* `DCAG.DerivedExtensionScalarsModelComp.isLeftDerivedFunctor_comp`: the composite is a model.
+* `DCAG.DerivedExtensionScalarsModelComp.comp_hom_ext`: morphisms into the composite are determined
+  by the comparison.
 
 ## Implementation notes
 
-`DCAG.DerivedExtensionScalarsModelComp.isLeftDerivedFunctor_comp` is a theorem and not an
-instance: the comparison it is stated for carries the equality `g ∘ f = h` of ring maps, which no
-instance search can guess.  It is not used to *construct* the comparison isomorphism either, and
-uniqueness of left derived functors is not invoked on the composite.  Instead the canonical
-morphism to the chosen model
-`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars` is produced by the universal
-property of that model and shown invertible, exactly as in
-`DCAG.DerivedExtensionScalarsComp`: that keeps the characterizing equation available as a
-`CategoryTheory.Functor.leftDerived_fac_app`, which is the form a diagram chase needs, and it
-avoids transporting an `IsLeftDerivedFunctor` instance along the equality of ring maps
-`g ∘ f = g' ∘ f'`.  The equality is absorbed instead by one `CategoryTheory.eqToHom` in
-`DCAG.DerivedExtensionScalarsModelComp.compComparisonOfEq`.
-
-The three ring universes are `u₁`, `u₂`, `u₃` and the common module universe is
-`max v u₁ u₂ u₃`, which is the only way to say that it contains all three.  The derived
-categories are instance arguments, as they are in
-`Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars`.
+The equality `g ∘ f = h` enters only through one `eqToHom` in `compComparisonOfEq`.
 
 ## References
 
@@ -116,33 +59,14 @@ namespace DCAG.DerivedExtensionScalarsModelComp
 
 universe u₁ u₂ u₃ v w₁ w₂ w₃
 
-/-- Extension of scalars along a bare ring homomorphism is additive, at a module universe
-independent of the two ring universes.  Mathlib derives additivity through the adjunction, whose
-module universe is written `max u₂ w`; the universes here are three independent ones and
-`max v u₁ u₂ u₃` is not of that shape to the universe unifier, so the instance is supplied
-directly. -/
-local instance extendScalarsAdditive {S : Type u₁} {T : Type u₂} [CommRing S] [CommRing T]
-    (f : S →+* T) : (ModuleCat.extendScalars.{u₁, u₂, v} f).Additive := by
-  let := f.toAlgebra
-  constructor
-  intro X Y a b
-  ext x
-  change (1 : T) ⊗ₜ[S,f] ((a + b) x) =
-    (1 : T) ⊗ₜ[S,f] a x + (1 : T) ⊗ₜ[S,f] b x
-  rw [show (a + b : X ⟶ Y) x = a x + b x by rfl, TensorProduct.tmul_add]
-
 section Model
 
 variable {R : Type u₁} {A : Type u₂} [CommRing R] [CommRing A]
   [HasDerivedCategory.{w₁} (ModuleCat.{max v u₁ u₂} R)]
   [HasDerivedCategory.{w₂} (ModuleCat.{max v u₁ u₂} A)]
 
-/-- **The comparison of any model of derived extension of scalars is invertible at a K-flat
-complex.**  For the model chosen by
-`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars` this is the field
-`comparison_isIso_of_kFlat`; an arbitrary model receives a canonical morphism to the chosen one
-which is invertible by the universal property, and the factorization of
-`CategoryTheory.Functor.leftDerived_fac_app` transports the invertibility. -/
+/-- The comparison of every model of derived extension of scalars is an isomorphism at a K-flat
+complex. -/
 theorem isIso_comparison_app_of_kFlat (f : R →+* A)
     (F : DerivedCategory (ModuleCat.{max v u₁ u₂} R) ⥤
       DerivedCategory (ModuleCat.{max v u₁ u₂} A))
@@ -166,9 +90,8 @@ section Resolution
 
 variable {R : Type u₁} [CommRing R] [HasDerivedCategory.{w₁} (ModuleCat.{max v u₁} R)]
 
-/-- A natural transformation out of a derived category of modules which is invertible at the
-class of every K-flat complex is invertible: every object receives a quasi-isomorphism from a
-K-flat complex ([stacks 06Y4]), and naturality transports invertibility along it. -/
+/-- A natural transformation out of `D(R)` is an isomorphism if it is one at every K-flat complex,
+since every object has a K-flat resolution. -/
 theorem isIso_of_isIso_app_kFlat {D : Type*} [Category* D]
     {F G : DerivedCategory (ModuleCat.{max v u₁} R) ⥤ D} (t : F ⟶ G)
     (ht : ∀ M : CochainComplex (ModuleCat.{max v u₁} R) ℤ, CochainComplex.KFlat.{u₁, v} M →
@@ -191,89 +114,19 @@ section Comp
 
 variable {R : Type u₁} {A : Type u₂} {B : Type u₃} [CommRing R] [CommRing A] [CommRing B]
 
-/-- **Degreewise extension of scalars composes, at three independent ring universes.**
-Extending scalars along `f : R →+* A` and then along `g : A →+* B` is extending them along
-`g ∘ f`.  `ModuleCat.extendScalarsComp` says this only for three rings in one universe; the
-isomorphism is obtained here in the same way, by conjugating the composition isomorphism of the
-right adjoints across the two adjunctions, which are available at independent universes. -/
-def extendScalarsComp (f : R →+* A) (g : A →+* B) :
-    ModuleCat.extendScalars.{u₁, u₃, max v u₁ u₂ u₃} (g.comp f) ≅
-      ModuleCat.extendScalars.{u₁, u₂, max v u₁ u₂ u₃} f ⋙
-        ModuleCat.extendScalars.{u₂, u₃, max v u₁ u₂ u₃} g :=
-  (conjugateIsoEquiv
-    ((ModuleCat.extendRestrictScalarsAdj.{max v u₁ u₂ u₃, u₁, u₂} f).comp
-      (ModuleCat.extendRestrictScalarsAdj.{max v u₁ u₂ u₃, u₂, u₃} g))
-    (ModuleCat.extendRestrictScalarsAdj.{max v u₁ u₂ u₃, u₁, u₃} (g.comp f))).symm
-      (ModuleCat.restrictScalarsComp f g).symm
-
-/-- **The unit normal form of the composition isomorphism.**  The unit of extension of scalars
-along `g ∘ f`, followed by the restriction of
-`DCAG.DerivedExtensionScalarsModelComp.extendScalarsComp`, is the unit of the composite
-adjunction, followed by the composition isomorphism of the two restrictions.  On elements both
-sides send `m` to `1 ⊗ (1 ⊗ m)`.
-
-This *is* the defining property of the isomorphism: it is the conjugate of
-`ModuleCat.restrictScalarsComp` across the two adjunctions, and
-`CategoryTheory.unit_conjugateEquiv_symm` is that definition read at a module.  Stating it as an
-equation of morphisms rather than on elements keeps it usable degreewise on a complex, where the
-pure tensors of the three mixed universes are not available as a single expression. -/
-theorem unit_extendScalarsComp (f : R →+* A) (g : A →+* B)
-    (M : ModuleCat.{max v u₁ u₂ u₃} R) :
-    (ModuleCat.extendRestrictScalarsAdj.{max v u₁ u₂ u₃, u₁, u₃} (g.comp f)).unit.app M ≫
-        (ModuleCat.restrictScalars.{max v u₁ u₂ u₃} (g.comp f)).map
-          ((extendScalarsComp.{u₁, u₂, u₃, v} f g).hom.app M) =
-      ((ModuleCat.extendRestrictScalarsAdj.{max v u₁ u₂ u₃, u₁, u₂} f).comp
-          (ModuleCat.extendRestrictScalarsAdj.{max v u₁ u₂ u₃, u₂, u₃} g)).unit.app M ≫
-        (ModuleCat.restrictScalarsComp.{max v u₁ u₂ u₃} f g).inv.app
-          ((ModuleCat.extendScalars.{u₂, u₃, max v u₁ u₂ u₃} g).obj
-            ((ModuleCat.extendScalars.{u₁, u₂, max v u₁ u₂ u₃} f).obj M)) :=
-  (unit_conjugateEquiv_symm
-    ((ModuleCat.extendRestrictScalarsAdj.{max v u₁ u₂ u₃, u₁, u₂} f).comp
-      (ModuleCat.extendRestrictScalarsAdj.{max v u₁ u₂ u₃, u₂, u₃} g))
-    (ModuleCat.extendRestrictScalarsAdj.{max v u₁ u₂ u₃, u₁, u₃} (g.comp f))
-    (ModuleCat.restrictScalarsComp.{max v u₁ u₂ u₃} f g).symm.hom M).symm
-
-/-- `DCAG.DerivedExtensionScalarsModelComp.unit_extendScalarsComp` with the unit of the
-composite adjunction expanded into the two units.  This is the form a diagram chase meets, and it
-is not reachable from the folded form by `rw`: the two spellings of the object
-`restrict f (restrict g (extend g (extend f M)))` — one as a composite functor applied to `M`,
-one as a nest of applications — are definitionally equal but not syntactically, and keyed matching
-does not cross that.  `CategoryTheory.Adjunction.comp_unit_app` is therefore applied through
-`congrArg`. -/
-theorem unit_extendScalarsComp' (f : R →+* A) (g : A →+* B)
-    (M : ModuleCat.{max v u₁ u₂ u₃} R) :
-    (ModuleCat.extendRestrictScalarsAdj.{max v u₁ u₂ u₃, u₁, u₂} f).unit.app M ≫
-        (ModuleCat.restrictScalars.{max v u₁ u₂ u₃} f).map
-            ((ModuleCat.extendRestrictScalarsAdj.{max v u₁ u₂ u₃, u₂, u₃} g).unit.app
-              ((ModuleCat.extendScalars.{u₁, u₂, max v u₁ u₂ u₃} f).obj M)) ≫
-          (ModuleCat.restrictScalarsComp.{max v u₁ u₂ u₃} f g).inv.app
-            ((ModuleCat.extendScalars.{u₂, u₃, max v u₁ u₂ u₃} g).obj
-              ((ModuleCat.extendScalars.{u₁, u₂, max v u₁ u₂ u₃} f).obj M)) =
-      (ModuleCat.extendRestrictScalarsAdj.{max v u₁ u₂ u₃, u₁, u₃} (g.comp f)).unit.app M ≫
-        (ModuleCat.restrictScalars.{max v u₁ u₂ u₃} (g.comp f)).map
-          ((extendScalarsComp.{u₁, u₂, u₃, v} f g).hom.app M) := by
-  refine Eq.trans ?_ (unit_extendScalarsComp.{u₁, u₂, u₃, v} f g M).symm
-  rw [← Category.assoc]
-  exact congrArg
-    (fun (z : M ⟶ _) => z ≫ (ModuleCat.restrictScalarsComp.{max v u₁ u₂ u₃} f g).inv.app
-      ((ModuleCat.extendScalars.{u₂, u₃, max v u₁ u₂ u₃} g).obj
-        ((ModuleCat.extendScalars.{u₁, u₂, max v u₁ u₂ u₃} f).obj M)))
-    (Adjunction.comp_unit_app _ _ M).symm
-
 variable [HasDerivedCategory.{w₃} (ModuleCat.{max v u₁ u₂ u₃} B)]
 
-/-- `DCAG.DerivedExtensionScalarsModelComp.extendScalarsComp` applied degreewise and
-localized: degreewise extension of scalars along `f`, then degreewise extension of scalars along
-`g` followed by localization, is degreewise extension of scalars along `g ∘ f` followed by
-localization. -/
+/-- Degreewise extension of scalars along `f` and then along `g`, followed by localization, is
+degreewise extension of scalars along `g ∘ f`. -/
 def extensionOfScalarsComplexCompIso (f : R →+* A) (g : A →+* B) :
     (ModuleCat.extendScalars.{u₁, u₂, max v u₁ u₂ u₃} f).mapHomologicalComplex
           (ComplexShape.up ℤ) ⋙
         extensionOfScalarsComplexGeneral.{u₂, max v u₁, u₃, w₃} g ≅
       extensionOfScalarsComplexGeneral.{u₁, max v u₂, u₃, w₃} (g.comp f) :=
   isoWhiskerRight
-    (Functor.mapHomologicalComplexCompIso (extendScalarsComp.{u₁, u₂, u₃, v} f g).symm
-      (ComplexShape.up ℤ)) DerivedCategory.Q
+    (Functor.mapHomologicalComplexCompIso
+      (ModuleCat.extendScalarsCompLarge.{u₁, u₂, u₃, v} f g).symm (ComplexShape.up ℤ))
+    DerivedCategory.Q
 
 variable [HasDerivedCategory.{w₁} (ModuleCat.{max v u₁ u₂ u₃} R)]
   [HasDerivedCategory.{w₂} (ModuleCat.{max v u₁ u₂ u₃} A)]
@@ -286,9 +139,7 @@ variable (f : R →+* A) (g : A →+* B)
     DerivedCategory (ModuleCat.{max v u₁ u₂ u₃} B))
   (β : DerivedCategory.Q ⋙ G ⟶ extensionOfScalarsComplexGeneral.{u₂, max v u₁, u₃, w₃} g)
 
-/-- **The comparison from the composite of two models.**  The comparison of the first model,
-then the second model applied to it, then the degreewise composition isomorphism: a natural
-transformation from `Q ⋙ (F ⋙ G)` to degreewise extension of scalars along `g ∘ f`. -/
+/-- The comparison of the composite `F ⋙ G` with degreewise extension of scalars along `g ∘ f`. -/
 def compComparison :
     DerivedCategory.Q ⋙ (F ⋙ G) ⟶
       extensionOfScalarsComplexGeneral.{u₁, max v u₂, u₃, w₃} (g.comp f) :=
@@ -297,7 +148,7 @@ def compComparison :
       (ComplexShape.up ℤ)) β ≫
     (extensionOfScalarsComplexCompIso.{u₁, u₂, u₃, v, w₃} f g).hom
 
-/-- The value of the composite comparison at a cochain complex. -/
+/-- The comparison `compComparison` at a complex. -/
 theorem compComparison_app (P : CochainComplex (ModuleCat.{max v u₁ u₂ u₃} R) ℤ) :
     (compComparison f g F α G β).app P =
       G.map (α.app P) ≫
@@ -311,11 +162,8 @@ variable [hFld : F.IsLeftDerivedFunctor α
   [hGld : G.IsLeftDerivedFunctor β
     (HomologicalComplex.quasiIso (ModuleCat.{max v u₁ u₂ u₃} A) (ComplexShape.up ℤ))]
 
-/-- **The composite comparison is invertible at a K-flat complex.**  Both comparisons are
-invertible there by
-`DCAG.DerivedExtensionScalarsModelComp.isIso_comparison_app_of_kFlat` — the second one
-because degreewise extension of scalars along `f` carries K-flat complexes to K-flat complexes
-([stacks 06Y1]) — and the degreewise composition isomorphism is invertible everywhere. -/
+/-- The comparison `compComparison` is an isomorphism at a K-flat complex, since extension of
+scalars preserves K-flatness. -/
 theorem isIso_compComparison_app_of_kFlat
     (P : CochainComplex (ModuleCat.{max v u₁ u₂ u₃} R) ℤ)
     (hP : CochainComplex.KFlat.{u₁, max v u₂ u₃} P) :
@@ -330,16 +178,14 @@ theorem isIso_compComparison_app_of_kFlat
   exact IsIso.comp_isIso' (G.mapIso (asIso (α.app P))).isIso_hom
     (IsIso.comp_isIso' h2 inferInstance)
 
-/-- The composite comparison, retargeted along an equality `g ∘ f = h` of ring homomorphisms.
-This is the one place the commutation of the square enters; nothing else has to be transported
-along it. -/
+/-- The comparison `compComparison` for a ring homomorphism `h` equal to `g ∘ f`. -/
 def compComparisonOfEq (h : R →+* B) (hfg : g.comp f = h) :
     DerivedCategory.Q ⋙ (F ⋙ G) ⟶
       extensionOfScalarsComplexGeneral.{u₁, max v u₂, u₃, w₃} h :=
   compComparison f g F α G β ≫
-    eqToHom (congrArg (fun φ => extensionOfScalarsComplexGeneral.{u₁, max v u₂, u₃, w₃} φ) hfg)
+    eqToHom (congrArg (fun φ ↦ extensionOfScalarsComplexGeneral.{u₁, max v u₂, u₃, w₃} φ) hfg)
 
-/-- The retargeted comparison is invertible at a K-flat complex. -/
+/-- The comparison `compComparisonOfEq` is an isomorphism at a K-flat complex. -/
 theorem isIso_compComparisonOfEq_app_of_kFlat (h : R →+* B) (hfg : g.comp f = h)
     (P : CochainComplex (ModuleCat.{max v u₁ u₂ u₃} R) ℤ)
     (hP : CochainComplex.KFlat.{u₁, max v u₂ u₃} P) :
@@ -347,8 +193,8 @@ theorem isIso_compComparisonOfEq_app_of_kFlat (h : R →+* B) (hfg : g.comp f = 
   subst hfg
   simpa [compComparisonOfEq] using isIso_compComparison_app_of_kFlat f g F α G β P hP
 
-/-- The canonical morphism from the composite of two models to the chosen model of derived
-extension of scalars along `h = g ∘ f`, from the universal property of the latter. -/
+/-- The morphism from `F ⋙ G` to derived extension of scalars along `h = g ∘ f` given by the
+universal property. -/
 def compHom (h : R →+* B) (hfg : g.comp f = h) :
     F ⋙ G ⟶ (totalDerivedExtensionScalars.{u₁, u₃, max v u₂, w₁, w₃} h).functor :=
   (totalDerivedExtensionScalars.{u₁, u₃, max v u₂, w₁, w₃} h).functor.leftDerivedLift
@@ -357,8 +203,7 @@ def compHom (h : R →+* B) (hfg : g.comp f = h) :
     (compComparisonOfEq f g F α G β h hfg)
 
 omit hFld hGld in
-/-- **The defining equation of the canonical morphism.**  Composing it with the comparison of
-the chosen model returns the composite comparison, at every cochain complex. -/
+/-- The morphism `compHom` is compatible with the comparisons. -/
 theorem compHom_app_comp_comparison (h : R →+* B) (hfg : g.comp f = h)
     (P : CochainComplex (ModuleCat.{max v u₁ u₂ u₃} R) ℤ) :
     (compHom f g F α G β h hfg).app (DerivedCategory.Q.obj P) ≫
@@ -369,13 +214,10 @@ theorem compHom_app_comp_comparison (h : R →+* B) (hfg : g.comp f = h)
     (HomologicalComplex.quasiIso (ModuleCat.{max v u₁ u₂ u₃} R) (ComplexShape.up ℤ)) _
     (compComparisonOfEq f g F α G β h hfg) P
 
-/-- **The canonical morphism is invertible.**  At the class of a K-flat complex both the
-composite comparison and the comparison of the chosen model are invertible, so the defining
-equation makes the morphism invertible there; an arbitrary object receives a quasi-isomorphism
-from a K-flat complex. -/
+/-- The morphism `compHom` is an isomorphism, since it is one at K-flat complexes. -/
 instance isIso_compHom (h : R →+* B) (hfg : g.comp f = h) :
     IsIso (compHom f g F α G β h hfg) := by
-  refine isIso_of_isIso_app_kFlat.{u₁, max v u₂ u₃, w₁} _ fun P hP => ?_
+  refine isIso_of_isIso_app_kFlat.{u₁, max v u₂ u₃, w₁} _ fun P hP ↦ ?_
   have hT : IsIso ((totalDerivedExtensionScalars.{u₁, u₃, max v u₂, w₁, w₃} h).comparison.app P) :=
     (totalDerivedExtensionScalars.{u₁, u₃, max v u₂, w₁, w₃} h).comparison_isIso_of_kFlat P hP
   have hcomp : IsIso ((compHom f g F α G β h hfg).app (DerivedCategory.Q.obj P) ≫
@@ -385,14 +227,12 @@ instance isIso_compHom (h : R →+* B) (hfg : g.comp f = h) :
   exact IsIso.of_isIso_comp_right _
     ((totalDerivedExtensionScalars.{u₁, u₃, max v u₂, w₁, w₃} h).comparison.app P)
 
-/-- **The composite of two models of derived extension of scalars is a model of derived
-extension of scalars along the composite ring map.** -/
+/-- The composite of models along `f` and `g` is derived extension of scalars along `h = g ∘ f`. -/
 def compModelIso (h : R →+* B) (hfg : g.comp f = h) :
     F ⋙ G ≅ (totalDerivedExtensionScalars.{u₁, u₃, max v u₂, w₁, w₃} h).functor :=
   asIso (compHom f g F α G β h hfg)
 
-/-- The characterizing equation of
-`DCAG.DerivedExtensionScalarsModelComp.compModelIso`. -/
+/-- The isomorphism `compModelIso` is compatible with the comparisons. -/
 theorem compModelIso_hom_app_comp_comparison (h : R →+* B) (hfg : g.comp f = h)
     (P : CochainComplex (ModuleCat.{max v u₁ u₂ u₃} R) ℤ) :
     (compModelIso f g F α G β h hfg).hom.app (DerivedCategory.Q.obj P) ≫
@@ -400,10 +240,8 @@ theorem compModelIso_hom_app_comp_comparison (h : R →+* B) (hfg : g.comp f = h
       (compComparisonOfEq f g F α G β h hfg).app P :=
   compHom_app_comp_comparison f g F α G β h hfg P
 
-/-- **The composite of two models is itself a model.**  `F ⋙ G`, with the composite comparison
-retargeted along `g ∘ f = h`, is a total left derived functor of degreewise extension of scalars
-along `h`.  This is `DCAG.DerivedExtensionScalarsModelComp.isIso_compHom` read through
-`CategoryTheory.Functor.isLeftDerivedFunctor_iff_isIso_leftDerivedLift`. -/
+/-- The composite of models along `f` and `g`, with the comparison `compComparisonOfEq`, is a model
+along `h = g ∘ f`. -/
 theorem isLeftDerivedFunctor_comp (h : R →+* B) (hfg : g.comp f = h) :
     (F ⋙ G).IsLeftDerivedFunctor (compComparisonOfEq f g F α G β h hfg)
       (HomologicalComplex.quasiIso (ModuleCat.{max v u₁ u₂ u₃} R) (ComplexShape.up ℤ)) :=
@@ -414,13 +252,8 @@ theorem isLeftDerivedFunctor_comp (h : R →+* B) (hfg : g.comp f = h) :
     (F ⋙ G) (compComparisonOfEq f g F α G β h hfg)).2
     (isIso_compHom f g F α G β h hfg)
 
-/-- **Two morphisms into the composite of two models agree as soon as they agree against the
-composite comparison, at every cochain complex.**  The composite is a total left derived functor
-by `DCAG.DerivedExtensionScalarsModelComp.isLeftDerivedFunctor_comp`, so
-`CategoryTheory.Functor.leftDerived_ext` applies.
-
-This is the tool for identifying a morphism built from units and counits of adjunctions with the
-square isomorphism `DCAG.DerivedExtensionScalarsModelComp.modelSquareIso`. -/
+/-- Two morphisms into the composite of two models are equal if they agree after the comparison
+`compComparisonOfEq` at every complex. -/
 theorem comp_hom_ext (h : R →+* B) (hfg : g.comp f = h)
     (H : DerivedCategory (ModuleCat.{max v u₁ u₂ u₃} R) ⥤
       DerivedCategory (ModuleCat.{max v u₁ u₂ u₃} B))
@@ -474,33 +307,14 @@ variable [hF : F.IsLeftDerivedFunctor α
     (HomologicalComplex.quasiIso (ModuleCat.{max v u₁ u₂ u₃} A') (ComplexShape.up ℤ))]
 
 include hfg hfg' hF hG hF' hG' in
-/-- **The two composites around a commuting square of ring homomorphisms agree**, for four
-arbitrary models of derived extension of scalars at four rings in four independent universes.
-
-Both composites are models of derived extension of scalars along the common composite `h`, by
-`DCAG.DerivedExtensionScalarsModelComp.compModelIso`, so each is canonically isomorphic to
-the chosen model there.
-
-This is the isomorphism `F ⋙ G ≅ F' ⋙ G'` of the square
-
-```
-  R ---→ A
-  |      |
-  v      v
-  A' --→ B
-```
-
-read at arbitrary models; for `A ⊗_R R'` in the lower right corner the four universes are
-`uR`, `uA`, `uR'` and `max uA uR'`, and no two of them collapse. -/
+/-- For a commutative square of ring homomorphisms, `g ∘ f = h = g' ∘ f'`, the two composites of
+models are isomorphic. -/
 def modelSquareIso : F ⋙ G ≅ F' ⋙ G' :=
   compModelIso.{u₁, u₂, max u₂ u₃, max v u₃, w₁, w₂, w₁} f g F α G β h hfg ≪≫
     (compModelIso.{u₁, u₃, max u₂ u₃, max v u₂, w₁, w₃, w₁} f' g' F' α' G' β' h hfg').symm
 
 include hfg hfg' hF hG hF' hG' in
-/-- **The characterizing equation of the square isomorphism.**  Composing it with the composite
-comparison of the second pair of models returns the composite comparison of the first, at every
-cochain complex; the chosen model of derived extension of scalars along `h` has been eliminated.
-This is what makes the isomorphism usable in a diagram chase. -/
+/-- The isomorphism `modelSquareIso` is compatible with the comparisons of the two composites. -/
 theorem modelSquareIso_hom_app_comp_comparison
     (P : CochainComplex (ModuleCat.{max v u₁ u₂ u₃} R) ℤ) :
     (modelSquareIso f g f' g' h hfg hfg' F α G β F' α' G' β').hom.app
@@ -522,5 +336,3 @@ theorem modelSquareIso_hom_app_comp_comparison
 end Square
 
 end DCAG.DerivedExtensionScalarsModelComp
-
-end

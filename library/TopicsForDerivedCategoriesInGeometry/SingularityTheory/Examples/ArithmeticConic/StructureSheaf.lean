@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpaceYoneda
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.StructureUnitAffine
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.Family
@@ -39,8 +41,6 @@ namespace DCAG.Examples.ArithmeticConic
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (B : BigFppfSite.{u})
 

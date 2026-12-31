@@ -2,12 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Reflexive/FiberRankIsomorphismInvariant.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.RingTheory.WittVector.IsPoly
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortExactSequence
-public import SchemeTheory.PropertiesOfSchemes.FiberRank.Basic
+public import SchemeTheory.PropertiesOfSchemes.Stalk
+public import SchemeTheory.Varieties.CurveTensorEuler.Basic
 
 /-!
 # The fibre rank of a module is an isomorphism invariant
@@ -18,28 +20,13 @@ isomorphic fibres and the same fibre rank.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.stalkLinearEquivOfIso`: the stalk at `x` of an isomorphism
-  of `𝒪_X`-modules, as a linear equivalence over the local ring at `x`.
+* `AlgebraicGeometry.Scheme.Modules.stalkLinearEquivOfIso`: the stalk at `x` of an isomorphism of
+  `𝒪_X`-modules, as a linear equivalence over the local ring at `x`
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.fiberRank_eq_of_iso`: **the fibre rank is an isomorphism
-  invariant**, at every point and with no finiteness hypothesis on the modules.
-
-## Implementation notes
-
-The stalk of a morphism of `𝒪_X`-modules, as a map linear over the local ring, is
-`DCAG.SheafOfModules.FlatShortExact.stalkLinearMap`; its underlying map of abelian groups is
-the image of the morphism under the additive stalk functor
-`DCAG.SheafOfModules.FlatShortExact.stalkF`, so for an isomorphism it is bijective and the
-linear map is a linear equivalence.  Base change along the residue map
-(`LinearEquiv.baseChange`) turns that into a linear equivalence of fibres over the residue
-field, whose source and target are by definition the modules whose dimensions the two fibre
-ranks are.
-
-No finiteness is needed: `AlgebraicGeometry.Scheme.Modules.fiberRank` is a `Module.finrank`,
-which is defined for an arbitrary module, and a linear equivalence equates `Module.finrank`
-unconditionally.
+* `AlgebraicGeometry.Scheme.Modules.fiberRank_eq_of_iso`: isomorphic modules have the same fibre
+  rank at every point
 -/
 
 @[expose] public noncomputable section
@@ -55,9 +42,8 @@ open DCAG.SheafOfModules.FlatShortExact (abStalk stalkModule stalkLinearMap stal
 
 variable {X : Scheme.{u}} {F G : X.Modules}
 
-/-- **The stalk at `x` of an isomorphism of `𝒪_X`-modules, as a linear equivalence** over the
-local ring at `x`.  The underlying map of abelian groups is the image of the isomorphism under
-the additive stalk functor, hence bijective. -/
+/-- The stalk at `x` of an isomorphism of `𝒪_X`-modules, as a linear equivalence over the local ring
+at `x`. -/
 public def stalkLinearEquivOfIso (e : F ≅ G) (x : X) :
     letI := stalkModule (X := X.toRingedSpace) F x
     letI := stalkModule (X := X.toRingedSpace) G x
@@ -71,9 +57,7 @@ public def stalkLinearEquivOfIso (e : F ≅ G) (x : X) :
     rw [h]
     exact ((stalkF (X := X.toRingedSpace) x).mapIso e).addCommGroupIsoToAddEquiv.bijective
 
-/-- **The fibre rank is an isomorphism invariant.**  The stalks of isomorphic modules are
-linearly equivalent over the local ring, so their base changes to the residue field are linearly
-equivalent over it, and the fibre rank is the dimension of that base change. -/
+/-- Isomorphic modules have the same fibre rank at every point. -/
 public theorem fiberRank_eq_of_iso (e : F ≅ G) (x : X) : fiberRank F x = fiberRank G x := by
   let := stalkModule (X := X.toRingedSpace) F x
   let := stalkModule (X := X.toRingedSpace) G x

@@ -2,83 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleModuleUnitCompJoin.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleUnitCompAbsorption
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackUnitChain
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleUnitCompLaw
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChangeAdjunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChangeChartUnit
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackCompUnit
+public import Preliminaries.Categories.Adjunction.ConjugateCompTransfer
+public import Preliminaries.Categories.Adjunction.UnitSectionProjection
+public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
 
 /-!
-# The comparison of the units of étale restriction along a composite
+# The units of étale restriction of modules along a composite
 
-Let `h : D ⟶ A` and `g : A ⟶ C` be étale morphisms of algebraic spaces over a scheme `S` of a big
-fppf site `B`.  `AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction` is the adjunction
-between étale restriction along `h ≫ g` and the direct image along `h ≫ g` assembled from the two
-factors, and `AlgebraicGeometry.Space.etaleModulePullbackAdjunction` of `h ≫ g` is the one taken
-along the composite directly.  **The two have the same unit**, which is what this file proves, and
-consequently
-`AlgebraicGeometry.Space.QuasiCoherentDescent.ModulePullbackCompIsoEtaleRestriction` holds — the
-coherence that the descent of quasi-coherent modules along a Zariski covering, Stacks 04W6, is
-conditional on.
-
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/EtaleModuleUnitCompLaw.lean`,
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/EtaleModulePullbackCompUnit.lean`
-and
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/EtaleModuleUnitCompAbsorption.lean`
-supply everything the
-comparison rests on: the composite unit at a module is the inner unit there
-(`AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction_unit_app_eq_inner`), and the inner
-unit on a local section is the unit of étale restriction along `h ≫ g` on that section
-(`AlgebraicGeometry.Space.innerUnitVal`).  What is added here is the lift of the second from
-sections to the component, and the two retypings that let it be composed with the first.
+Let `h : D ⟶ A` and `g : A ⟶ C` be étale morphisms of algebraic spaces.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.innerUnit_app_eq_unit_app`: **the inner unit at a module is the unit of
-  étale restriction along `h ≫ g` at that module**, the lift of
-  `AlgebraicGeometry.Space.innerUnitVal` from sections to the component.
-* `AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction_unit_app_eq`: the unit of the
-  composite adjunction at a module is the unit of étale restriction along `h ≫ g` there.
-* `AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction_unit`: **the two adjunctions of étale
-  restriction along a composite have the same unit.**
-* `AlgebraicGeometry.Space.modulePullbackCompIsoEtaleRestriction`: consequently the comparison of
-  Stacks 03LU is compatible with iterated étale restriction.
-
-## Implementation notes
-
-The spelling discipline is the one the three predecessor files record, with one further observation,
-which is what closes the step they leave open.  The target of the inner unit is spelled
-`(etaleModulePullback g ⋙ etaleModulePullback h) ⋙ modulePushforward (h ≫ g)` applied to the
-module, and the target of the unit along the composite is spelled
-`etaleModulePullback (h ≫ g) ⋙ modulePushforward (h ≫ g)` applied to it; the two agree as objects
-by `AlgebraicGeometry.Space.innerUnit_target_eq_unit_target`, but a unification that reaches them
-through `CategoryTheory.Functor.obj` congruence compares the two *functors* and exhausts the
-heartbeat budget.
-
-**Which crossings are affordable.**  A crossing whose two sides are
-`(F ⋙ G).obj X` and `G.obj (F'.obj X)` — one side a composite, the other written out — reduces the
-`CategoryTheory.Functor.comp` projection first and costs nothing, because the comparison it is
-left with is between two applications of the *same* functor constant, which fails by first-order
-matching and is then settled by unfolding.  A crossing between two composites
-`(F ⋙ G).obj X` and `(F' ⋙ G).obj X` is the fatal one: first-order matching succeeds down to
-`F =?= F'`, which is the functor comparison.  So **every intermediate object is written out, never
-as a composite**, and the join is carried out at the spelling
-`(modulePushforward (h ≫ g)).obj ((etaleModulePullback h).obj ((etaleModulePullback g).obj M))`.
-
-**Each retyping is its own declaration.**  `AlgebraicGeometry.Space.innerUnit_app_eq_unit_app`
-composed with a retyping written inline in the same term exhausts the budget, while the same two
-steps as two declarations do not: a named constant's type is already instantiated when the next
-step reads it, whereas inline the elaborator has both crossings open at once and answers the
-second by unfolding.  Hence the chain of four one-step declarations below.
-
-**Why the lift of `innerUnitVal` needs no target at all.**  The predecessor file records that
-feeding `AlgebraicGeometry.Space.innerUnitVal` to
-`AlgebraicGeometry.Space.modulesHom_ext` with the target module pinned at either spelling of the
-unit's target exhausts the budget.  It is not pinned here: the hypothesis is supplied first and
-determines both morphisms and the target, and the target it determines is the written-out one.
-The same declaration with the target pinned at
-`(modulePushforward (h ≫ g)).obj ((etaleModulePullback (h ≫ g)).obj M)` does
-not elaborate.
+* `AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction_unit`: the adjunction between étale
+  restriction and direct image along `h ≫ g` has the same unit as the one composed from the
+  adjunctions along `g` and `h`.
+* `AlgebraicGeometry.Space.modulePullbackCompIsoEtaleRestriction`: hence the isomorphism of the
+  pullback along `h ≫ g` with the composite of the pullbacks is compatible with étale restriction.
 
 ## References
 
@@ -95,91 +44,503 @@ open DCAG.Sheaves.RingedToposModules
 
 universe u
 
+/-- If `e` is an identity, then composing with `F.map e` changes nothing. -/
+private theorem DCAG.comp_map_eq_of_eq_id {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
+    {X : C} {Y : D} {u v : Y ⟶ F.obj X} {e : X ⟶ X} (he : e = 𝟙 X) (huv : u = v) :
+    u ≫ F.map e = v := by
+  rw [he, F.map_id, Category.comp_id, huv]
+
+/-- An equation, read at a definitionally equal type `α`. -/
+private theorem DCAG.eq_atType {α : Sort u} {a b : α} (e : a = b) : a = b := e
+
 namespace AlgebraicGeometry.Space
+
+section Sections
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+variable {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hY : IsAlgebraicSpace B S hS Y}
+
+/-- A composite of three morphisms of modules on sections. -/
+private theorem modulesHom_comp_comp_val_app_apply {M N P Q : Modules.{u, u} B S hS Y hY}
+    (f : M ⟶ N) (f₁ : N ⟶ P) (f₂ : P ⟶ Q) (W : (SmallEtale B S hS Y)ᵒᵖ) (x : M.val.obj W) :
+    (f ≫ f₁ ≫ f₂).val.app W x = f₂.val.app W (f₁.val.app W (f.val.app W x)) :=
+  rfl
+
+/-- Two morphisms of modules that agree on sections are equal. -/
+private theorem modulesHom_ext {M N : Modules.{u, u} B S hS Y hY} {f g : M ⟶ N}
+    (hfg : ∀ (W : (SmallEtale B S hS Y)ᵒᵖ) (x : M.val.obj W), f.val.app W x = g.val.app W x) :
+    f = g :=
+  SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun W ↦
+    ModuleCat.hom_ext (LinearMap.ext fun x ↦ hfg W x))
+
+end Sections
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {A C D : AlgebraicSpaces B S hS}
 variable (h : D ⟶ A) (g : A ⟶ C) (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g.hom)
     (hhg : IsEtale B S hS (h ≫ g).hom)
-variable (M : Modules.{u, u} B S hS C.1 C.2)
-
-/-- **The inner unit at a module is the unit of étale restriction along the composite at that
-module.**  The lift of `AlgebraicGeometry.Space.innerUnitVal` from local sections to the
-component, through `AlgebraicGeometry.Space.modulesHom_ext`.
-
-The target of the two morphisms is the written-out one,
-`(modulePushforward (h ≫ g)).obj ((etaleModulePullback h).obj ((etaleModulePullback g).obj M))`:
-it is read off the hypothesis rather than pinned, which is what the implementation notes of this
-file record. -/
-theorem innerUnit_app_eq_unit_app :
-    type_of% (modulesHom_ext (N := (modulePushforward B S hS (h ≫ g)).obj
-      ((etaleModulePullback.{u, u} B S hS h hh).obj
-        ((etaleModulePullback.{u, u} B S hS g hg).obj M)))
-    (fun W s => innerUnitVal B S hS h g hh hg hhg M W s)) :=
-  (modulesHom_ext (N := (modulePushforward B S hS (h ≫ g)).obj
-      ((etaleModulePullback.{u, u} B S hS h hh).obj
-        ((etaleModulePullback.{u, u} B S hS g hg).obj M)))
-    (fun W s => innerUnitVal B S hS h g hh hg hhg M W s) :)
-
-set_option maxHeartbeats 400000 in
--- The statement and the proof each elaborate the retyping once, which needs twice the budget.
-/-- The unit of the composite adjunction at a module, identified with the inner unit, read at the
-written-out spelling of the target. -/
-theorem etaleModulePullbackCompAdjunction_unit_app_eq_inner_nested :
-    type_of% (DCAG.eq_atType (α := (M ⟶ (modulePushforward B S hS (h ≫ g)).obj
-      ((etaleModulePullback.{u, u} B S hS h hh).obj
-        ((etaleModulePullback.{u, u} B S hS g hg).obj M))))
-    (etaleModulePullbackCompAdjunction_unit_app_eq_inner B S hS h g hh hg hhg M)) :=
-  (DCAG.eq_atType (α := (M ⟶ (modulePushforward B S hS (h ≫ g)).obj
-      ((etaleModulePullback.{u, u} B S hS h hh).obj
-        ((etaleModulePullback.{u, u} B S hS g hg).obj M))))
-    (etaleModulePullbackCompAdjunction_unit_app_eq_inner B S hS h g hh hg hhg M) :)
-
-set_option maxHeartbeats 400000 in
--- The statement and the proof each elaborate the retyping once, which needs twice the budget.
-/-- The unit of the composite adjunction at a module **is** the unit of étale restriction along
-the composite at that module, read at the written-out spelling of the target. -/
-theorem etaleModulePullbackCompAdjunction_unit_app_eq_nested :
-    type_of%
-      ((etaleModulePullbackCompAdjunction_unit_app_eq_inner_nested B S hS h g hh hg hhg M).trans
-        (innerUnit_app_eq_unit_app B S hS h g hh hg hhg M)) :=
-  ((etaleModulePullbackCompAdjunction_unit_app_eq_inner_nested B S hS h g hh hg hhg M).trans
-    (innerUnit_app_eq_unit_app B S hS h g hh hg hhg M) :)
-
-set_option maxHeartbeats 400000 in
--- The statement and the proof each elaborate the retyping once, which needs twice the budget.
-/-- The same, read at the spelling the components of the two units carry. -/
-theorem etaleModulePullbackCompAdjunction_unit_app_eq :
-    type_of% (DCAG.eq_atType (α := (M ⟶ (etaleModulePullback.{u, u} B S hS (h ≫ g) hhg ⋙
-      modulePushforward B S hS (h ≫ g)).obj M))
-    (etaleModulePullbackCompAdjunction_unit_app_eq_nested B S hS h g hh hg hhg M)) :=
-  (DCAG.eq_atType (α := (M ⟶ (etaleModulePullback.{u, u} B S hS (h ≫ g) hhg ⋙
-      modulePushforward B S hS (h ≫ g)).obj M))
-    (etaleModulePullbackCompAdjunction_unit_app_eq_nested B S hS h g hh hg hhg M) :)
 
 section Unit
 
-/-- **The two adjunctions of étale restriction along a composite have the same unit.**  The
-adjunction assembled from the two factors and the comparison of the two direct images, and the
-adjunction of étale restriction along the composite, have the same unit. -/
+variable (M : Modules.{u, u} B S hS C.1 C.2)
+
+/-- The component of `smallToposMorphismTypeUComp h g` at the sheaf of sets underlying the
+iterated étale restriction of `M` along `g` and then `h`, spelled with `Sheaf.moduleSheafFunctor`,
+is its component at the same sheaf spelled with `moduleSetSheaf`. -/
+private theorem smallToposMorphismTypeU_comp_hom_app_moduleSetSheaf :
+    (smallToposMorphismTypeUComp B S hS h g).hom.app
+        ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS D)).obj
+          ((etaleModulePullback.{u, u} B S hS h hh).obj
+            ((etaleModulePullback.{u, u} B S hS g hg).obj M))) =
+      (smallToposMorphismTypeUComp B S hS h g).hom.app
+        (moduleSetSheaf B S hS D
+          ((etaleModulePullback.{u, u} B S hS h hh).obj
+            ((etaleModulePullback.{u, u} B S hS g hg).obj M))) := rfl
+
+/-- The component of `smallToposMorphismTypeUComp h g` at the sheaf of sets underlying the
+iterated étale restriction of `M` along `g` and then `h` is its component at the étale restriction
+along `h` of the sheaf of sets underlying the restriction of `M` along `g`. -/
+private theorem smallToposMorphismTypeU_comp_hom_app_setRestriction :
+    (smallToposMorphismTypeUComp B S hS h g).hom.app
+        (moduleSetSheaf B S hS D
+          ((etaleModulePullback.{u, u} B S hS h hh).obj
+            ((etaleModulePullback.{u, u} B S hS g hg).obj M))) =
+      (smallToposMorphismTypeUComp B S hS h g).hom.app
+        ((smallEtaleSetRestriction B S hS h hh).obj
+          (moduleSetSheaf B S hS A ((etaleModulePullback.{u, u} B S hS g hg).obj M))) := rfl
+
+/-- The component of `smallToposMorphismTypeUComp h g` at the étale restriction along `h` of the
+sheaf of sets underlying the restriction of `M` along `g` is its component at the iterated étale
+restriction, along `g` and then `h`, of the sheaf of sets underlying `M`. -/
+private theorem smallToposMorphismTypeU_comp_hom_app_setRestriction_comp :
+    (smallToposMorphismTypeUComp B S hS h g).hom.app
+        ((smallEtaleSetRestriction B S hS h hh).obj
+          (moduleSetSheaf B S hS A ((etaleModulePullback.{u, u} B S hS g hg).obj M))) =
+      (smallToposMorphismTypeUComp B S hS h g).hom.app
+        ((smallEtaleSetRestriction B S hS h hh).obj
+          ((smallEtaleSetRestriction B S hS g hg).obj (moduleSetSheaf B S hS C M))) := rfl
+
+/-- The component at `M` of `etaleModulePullbackComp`, comparing iterated étale restriction along
+`g` and then `h` with étale restriction along `h ≫ g`, is the identity. -/
+private theorem etaleModulePullbackComp_hom_app_eq_id :
+    (etaleModulePullbackComp B S hS h g hh hg hhg).hom.app M =
+      (show (etaleModulePullback.{u, u} B S hS h hh).obj
+            ((etaleModulePullback.{u, u} B S hS g hg).obj M) ⟶
+          (etaleModulePullback.{u, u} B S hS (h ≫ g) hhg).obj M from 𝟙 _) :=
+  rfl
+
+/-- The morphism of sheaves of sets underlying the direct image along `g` of the unit of étale
+restriction of modules along `h`, at the restriction of `M` along `g`, is the direct image along
+`g` of the corresponding morphism of sheaves of sets given by
+`moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app`. -/
+private theorem moduleSheafFunctor_map_modulePushforward_unit_app :
+    type_of% ((moduleSheafFunctor_map_modulePushforward_map B S hS g
+        ((etaleModulePullbackAdjunction B S hS h hh).unit.app
+          ((etaleModulePullback.{u, u} B S hS g hg).obj M))).trans
+      (congrArg (smallEtaleDirectImage B S hS g).map
+        (moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app B S hS h hh
+          ((etaleModulePullback.{u, u} B S hS g hg).obj M)))) :=
+  ((moduleSheafFunctor_map_modulePushforward_map B S hS g
+       ((etaleModulePullbackAdjunction B S hS h hh).unit.app
+         ((etaleModulePullback.{u, u} B S hS g hg).obj M))).trans
+     (congrArg (smallEtaleDirectImage B S hS g).map
+       (moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app B S hS h hh
+         ((etaleModulePullback.{u, u} B S hS g hg).obj M))) :)
+
+/-- The unit at `M` of the composite of the étale restriction adjunctions along `g` and `h`,
+transported along `modulePushforwardCompIso h g`, is the unit along `g`, followed by the direct
+image along `g` of the unit along `h`, followed by the component of
+`modulePushforwardCompIso h g`. -/
+private theorem etaleModulePullbackCompInner_unit_app :
+    (((etaleModulePullbackAdjunction B S hS g hg).comp
+          (etaleModulePullbackAdjunction B S hS h hh)).ofNatIsoRight
+            (modulePushforwardCompIso B S hS h g)).unit.app M =
+      (etaleModulePullbackAdjunction B S hS g hg).unit.app M ≫
+        (modulePushforward B S hS g).map
+          ((etaleModulePullbackAdjunction B S hS h hh).unit.app
+            ((etaleModulePullback.{u, u} B S hS g hg).obj M)) ≫
+        (modulePushforwardCompIso B S hS h g).hom.app
+          ((etaleModulePullback.{u, u} B S hS h hh).obj
+            ((etaleModulePullback.{u, u} B S hS g hg).obj M)) :=
+  Adjunction.comp_ofNatIsoRight_unit_app (etaleModulePullbackAdjunction B S hS g hg)
+    (etaleModulePullbackAdjunction B S hS h hh) (modulePushforwardCompIso B S hS h g) M
+
+/-- At the sheaf of sets underlying `M`, the unit of étale restriction of sheaves of sets along
+`g`, followed by the direct image along `g` of the unit along `h`, followed by the component of
+`smallToposMorphismTypeUComp h g`, is the unit of étale restriction along `h ≫ g`. -/
+private theorem smallEtaleSetRestrictionAdjunction_unit_comp_app_moduleSetSheaf :
+    (smallEtaleSetRestrictionAdjunction B S hS g hg).unit.app
+          (moduleSetSheaf B S hS C M) ≫
+        (smallEtaleDirectImage B S hS g).map
+          ((smallEtaleSetRestrictionAdjunction B S hS h hh).unit.app
+            (moduleSetSheaf B S hS A ((etaleModulePullback.{u, u} B S hS g hg).obj M))) ≫
+        (smallToposMorphismTypeUComp B S hS h g).hom.app
+          ((smallEtaleSetRestriction B S hS h hh).obj
+            ((smallEtaleSetRestriction B S hS g hg).obj (moduleSetSheaf B S hS C M))) =
+      (smallEtaleSetRestrictionAdjunction B S hS (h ≫ g) hhg).unit.app
+        (moduleSetSheaf B S hS C M) :=
+  smallEtaleSetRestrictionAdjunction_unit_comp_app B S hS h g hh hg hhg
+    (moduleSetSheaf B S hS C M)
+
+variable (W : (SmallEtale B S hS C.1)ᵒᵖ)
+
+/-- On a section `z` over `W`, the direct image along `g` of the unit of étale restriction of
+modules along `h` takes the value of the morphism of sheaves of sets of
+`moduleSheafFunctor_map_modulePushforward_unit_app`. -/
+private theorem moduleSheafFunctor_map_modulePushforward_unit_val_app (z :
+    ((modulePushforward B S hS g).obj
+    ((etaleModulePullback.{u, u} B S hS g hg).obj M)).val.obj W) :
+    type_of% ((moduleSheafFunctor_map_hom_app
+        ((modulePushforward B S hS g).map
+          ((etaleModulePullbackAdjunction B S hS h hh).unit.app
+            ((etaleModulePullback.{u, u} B S hS g hg).obj M))) W z).symm.trans
+      (Sheaf.hom_congr_app_apply
+        (moduleSheafFunctor_map_modulePushforward_unit_app B S hS h g hh hg M) W z)) :=
+  ((moduleSheafFunctor_map_hom_app
+       ((modulePushforward B S hS g).map
+         ((etaleModulePullbackAdjunction B S hS h hh).unit.app
+           ((etaleModulePullback.{u, u} B S hS g hg).obj M))) W z).symm.trans
+     (Sheaf.hom_congr_app_apply
+       (moduleSheafFunctor_map_modulePushforward_unit_app B S hS h g hh hg M) W z) :)
+
+/-- On a section `v` over `W`, the component of `modulePushforwardCompIso h g` at the iterated
+étale restriction of `M` takes the value of the morphism of sheaves of sets underlying the
+corresponding component of `Functor.compIsoCongr` applied to `pushforwardModulesCompAt h g`. -/
+private theorem modulePushforwardCompIso_hom_app_val_app_compIsoCongr
+    (v : ((modulePushforward B S hS h ⋙ modulePushforward B S hS g).obj
+      ((etaleModulePullback.{u, u} B S hS h hh).obj
+        ((etaleModulePullback.{u, u} B S hS g hg).obj M))).val.obj W) :
+    ((modulePushforwardCompIso B S hS h g).hom.app
+          ((etaleModulePullback.{u, u} B S hS h hh).obj
+            ((etaleModulePullback.{u, u} B S hS g hg).obj M))).val.app W v =
+      ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS C)).map
+        ((CategoryTheory.Functor.compIsoCongr
+          (pushforwardModules_eq_modulePushforward B S hS h)
+          (pushforwardModules_eq_modulePushforward B S hS g)
+          (pushforwardModules_eq_modulePushforward B S hS (h ≫ g))
+          (pushforwardModulesCompAt B S hS h g)).hom.app
+            ((etaleModulePullback.{u, u} B S hS h hh).obj
+              ((etaleModulePullback.{u, u} B S hS g hg).obj M)))).hom.app W v :=
+  (modulesHom_val_app_congr (modulePushforwardCompIso_hom_app_eq B S hS h g
+        ((etaleModulePullback.{u, u} B S hS h hh).obj
+          ((etaleModulePullback.{u, u} B S hS g hg).obj M))) W v).trans
+    (moduleSheafFunctor_map_hom_app _ W v).symm
+
+/-- On a section `v` over `W`, the morphism of sheaves of sets underlying the component of
+`Functor.compIsoCongr` applied to `pushforwardModulesCompAt h g`, at the iterated étale restriction
+of `M`, agrees with the component of `smallToposMorphismTypeUComp h g` at its underlying sheaf of
+sets. -/
+private theorem moduleSheafFunctor_map_compIsoCongr_hom_app_apply
+    (v : ((modulePushforward B S hS h ⋙ modulePushforward B S hS g).obj
+      ((etaleModulePullback.{u, u} B S hS h hh).obj
+        ((etaleModulePullback.{u, u} B S hS g hg).obj M))).val.obj W) :
+    ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS C)).map
+          ((CategoryTheory.Functor.compIsoCongr
+            (pushforwardModules_eq_modulePushforward B S hS h)
+            (pushforwardModules_eq_modulePushforward B S hS g)
+            (pushforwardModules_eq_modulePushforward B S hS (h ≫ g))
+            (pushforwardModulesCompAt B S hS h g)).hom.app
+              ((etaleModulePullback.{u, u} B S hS h hh).obj
+                ((etaleModulePullback.{u, u} B S hS g hg).obj M)))).hom.app W v =
+      ((smallToposMorphismTypeUComp B S hS h g).hom.app
+        ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS D)).obj
+          ((etaleModulePullback.{u, u} B S hS h hh).obj
+            ((etaleModulePullback.{u, u} B S hS g hg).obj M)))).hom.app W v :=
+  Sheaf.hom_congr_app_apply (moduleSheafFunctor_map_compIsoCongr_hom_app B S hS h g
+    ((etaleModulePullback.{u, u} B S hS h hh).obj
+      ((etaleModulePullback.{u, u} B S hS g hg).obj M))) W v
+
+/-- On a section `s` of `M` over `W`, the composite of
+`smallEtaleSetRestrictionAdjunction_unit_comp_app_moduleSetSheaf` takes the value of the unit of
+étale restriction of modules along `h ≫ g`. -/
+private theorem smallEtaleSetRestrictionAdjunction_unit_comp_app_val_app (s : M.val.obj W) :
+    type_of% ((Sheaf.hom_congr_app_apply
+        (smallEtaleSetRestrictionAdjunction_unit_comp_app_moduleSetSheaf B S hS h g hh hg hhg M)
+        W s).trans
+      (DCAG.eq_atType (α := ((smallToposMorphismTypeU B S hS (h ≫ g)).pushforward.obj
+            ((smallEtaleSetRestriction B S hS (h ≫ g) hhg).obj
+              (moduleSetSheaf B S hS C M))).obj.obj W)
+        (DCAG.eq_atType (α := ((smallEtaleDirectImage B S hS (h ≫ g)).obj
+              ((smallEtaleSetRestriction B S hS (h ≫ g) hhg).obj
+                (moduleSetSheaf B S hS C M))).obj.obj W)
+          (DCAG.eq_atType (α := ((smallEtaleDirectImage B S hS (h ≫ g)).obj
+                (moduleSetSheaf B S hS D
+                  ((etaleModulePullback.{u, u} B S hS (h ≫ g) hhg).obj M))).obj.obj W)
+            (etaleModulePullbackAdjunction_unit_val_app_eq_setRestriction
+              B S hS (h ≫ g) hhg M W s).symm)))) :=
+  ((Sheaf.hom_congr_app_apply
+       (smallEtaleSetRestrictionAdjunction_unit_comp_app_moduleSetSheaf B S hS h g hh hg hhg M)
+       W s).trans
+     (DCAG.eq_atType (α := ((smallToposMorphismTypeU B S hS (h ≫ g)).pushforward.obj
+           ((smallEtaleSetRestriction B S hS (h ≫ g) hhg).obj
+             (moduleSetSheaf B S hS C M))).obj.obj W)
+       (DCAG.eq_atType (α := ((smallEtaleDirectImage B S hS (h ≫ g)).obj
+             ((smallEtaleSetRestriction B S hS (h ≫ g) hhg).obj
+               (moduleSetSheaf B S hS C M))).obj.obj W)
+         (DCAG.eq_atType (α := ((smallEtaleDirectImage B S hS (h ≫ g)).obj
+               (moduleSetSheaf B S hS D
+                 ((etaleModulePullback.{u, u} B S hS (h ≫ g) hhg).obj M))).obj.obj W)
+           (etaleModulePullbackAdjunction_unit_val_app_eq_setRestriction
+             B S hS (h ≫ g) hhg M W s).symm))) :)
+
+/-- The three maps of `smallEtaleSetRestrictionAdjunction_unit_comp_app_moduleSetSheaf`, applied to
+a section `s` of `M` one after another, are their composite applied to `s`. -/
+private theorem smallEtaleSetRestrictionAdjunction_unit_comp_val_app_eq (s : M.val.obj W) :
+    type_of% ((Sheaf.comp_hom_app_apply
+          ((smallEtaleDirectImage B S hS g).map
+            ((smallEtaleSetRestrictionAdjunction B S hS h hh).unit.app
+              (moduleSetSheaf B S hS A ((etaleModulePullback.{u, u} B S hS g hg).obj M))))
+          ((smallToposMorphismTypeUComp B S hS h g).hom.app
+            ((smallEtaleSetRestriction B S hS h hh).obj
+              ((smallEtaleSetRestriction B S hS g hg).obj (moduleSetSheaf B S hS C M)))) W
+          (((smallEtaleSetRestrictionAdjunction B S hS g hg).unit.app
+            (moduleSetSheaf B S hS C M)).hom.app W s)).symm.trans
+        (Sheaf.comp_hom_app_apply
+            ((smallEtaleSetRestrictionAdjunction B S hS g hg).unit.app
+              (moduleSetSheaf B S hS C M))
+            ((smallEtaleDirectImage B S hS g).map
+                ((smallEtaleSetRestrictionAdjunction B S hS h hh).unit.app
+                  (moduleSetSheaf B S hS A
+                    ((etaleModulePullback.{u, u} B S hS g hg).obj M))) ≫
+              (smallToposMorphismTypeUComp B S hS h g).hom.app
+                ((smallEtaleSetRestriction B S hS h hh).obj
+                  ((smallEtaleSetRestriction B S hS g hg).obj
+                    (moduleSetSheaf B S hS C M)))) W s).symm) :=
+  ((Sheaf.comp_hom_app_apply
+          ((smallEtaleDirectImage B S hS g).map
+            ((smallEtaleSetRestrictionAdjunction B S hS h hh).unit.app
+              (moduleSetSheaf B S hS A ((etaleModulePullback.{u, u} B S hS g hg).obj M))))
+          ((smallToposMorphismTypeUComp B S hS h g).hom.app
+            ((smallEtaleSetRestriction B S hS h hh).obj
+              ((smallEtaleSetRestriction B S hS g hg).obj (moduleSetSheaf B S hS C M)))) W
+          (((smallEtaleSetRestrictionAdjunction B S hS g hg).unit.app
+            (moduleSetSheaf B S hS C M)).hom.app W s)).symm.trans
+        (Sheaf.comp_hom_app_apply
+            ((smallEtaleSetRestrictionAdjunction B S hS g hg).unit.app
+              (moduleSetSheaf B S hS C M))
+            ((smallEtaleDirectImage B S hS g).map
+                ((smallEtaleSetRestrictionAdjunction B S hS h hh).unit.app
+                  (moduleSetSheaf B S hS A
+                    ((etaleModulePullback.{u, u} B S hS g hg).obj M))) ≫
+              (smallToposMorphismTypeUComp B S hS h g).hom.app
+                ((smallEtaleSetRestriction B S hS h hh).obj
+                  ((smallEtaleSetRestriction B S hS g hg).obj
+                    (moduleSetSheaf B S hS C M)))) W s).symm :)
+
+/-- On a section `s` of `M` over `W`, the three factors of
+`smallEtaleSetRestrictionAdjunction_unit_comp_app_moduleSetSheaf`, applied one after another, take
+`s` to the value of the unit of étale restriction of modules along `h ≫ g`. -/
+private theorem smallEtaleSetRestrictionAdjunction_unit_comp_val_app (s : M.val.obj W) :
+    type_of% ((smallEtaleSetRestrictionAdjunction_unit_comp_val_app_eq B S hS h g hh hg M W s).trans
+      (smallEtaleSetRestrictionAdjunction_unit_comp_app_val_app B S hS h g hh hg hhg M W s)) :=
+  ((smallEtaleSetRestrictionAdjunction_unit_comp_val_app_eq B S hS h g hh hg M W s).trans
+    (smallEtaleSetRestrictionAdjunction_unit_comp_app_val_app B S hS h g hh hg hhg M W s) :)
+
+/-- On a section `v` over `W`, the component of `modulePushforwardCompIso h g` at the iterated
+étale restriction of `M` takes the value of the component of `smallToposMorphismTypeUComp h g` at
+the étale restriction along `h` of the sheaf of sets underlying the restriction of `M` along
+`g`. -/
+private theorem modulePushforwardCompIso_hom_app_val_app_setRestriction
+    (v : ((modulePushforward B S hS h ⋙ modulePushforward B S hS g).obj
+      ((etaleModulePullback.{u, u} B S hS h hh).obj
+        ((etaleModulePullback.{u, u} B S hS g hg).obj M))).val.obj W) :
+    type_of% ((((modulePushforwardCompIso_hom_app_val_app_compIsoCongr B S hS h g hh hg M W v).trans
+          (moduleSheafFunctor_map_compIsoCongr_hom_app_apply B S hS h g hh hg M W v)).trans
+        (Sheaf.hom_congr_app_apply
+          (smallToposMorphismTypeU_comp_hom_app_moduleSetSheaf B S hS h g hh hg M) W v)).trans
+      (Sheaf.hom_congr_app_apply
+        (smallToposMorphismTypeU_comp_hom_app_setRestriction B S hS h g hh hg M) W v)) :=
+  ((((modulePushforwardCompIso_hom_app_val_app_compIsoCongr B S hS h g hh hg M W v).trans
+         (moduleSheafFunctor_map_compIsoCongr_hom_app_apply B S hS h g hh hg M W v)).trans
+       (Sheaf.hom_congr_app_apply
+         (smallToposMorphismTypeU_comp_hom_app_moduleSetSheaf B S hS h g hh hg M) W v)).trans
+     (Sheaf.hom_congr_app_apply
+       (smallToposMorphismTypeU_comp_hom_app_setRestriction B S hS h g hh hg M) W v) :)
+
+/-- On a section `s` of `M` over `W`, the unit of the composite adjunction takes the value of the
+three-factor composite of `etaleModulePullbackCompInner_unit_app`. -/
+private theorem innerUnitStep₁ (s : M.val.obj W) :
+    type_of% (modulesHom_val_app_congr
+      (etaleModulePullbackCompInner_unit_app B S hS h g hh hg M) W s) :=
+  (modulesHom_val_app_congr (etaleModulePullbackCompInner_unit_app B S hS h g hh hg M) W s :)
+
+/-- The component of `smallToposMorphismTypeUComp h g` applied to both sides of
+`moduleSheafFunctor_map_modulePushforward_unit_val_app`, at the value of the unit along `g` at a
+section `s` of `M`. -/
+private theorem innerUnitStep₄ (s : M.val.obj W) :
+    type_of% (Sheaf.hom_app_apply_congr ((smallToposMorphismTypeUComp B S hS h g).hom.app
+        ((smallEtaleSetRestriction B S hS h hh).obj
+          (moduleSetSheaf B S hS A ((etaleModulePullback.{u, u} B S hS g hg).obj M)))) W
+      (moduleSheafFunctor_map_modulePushforward_unit_val_app B S hS h g hh hg M W
+        (((etaleModulePullbackAdjunction B S hS g hg).unit.app M).val.app W s))) :=
+  (Sheaf.hom_app_apply_congr ((smallToposMorphismTypeUComp B S hS h g).hom.app
+       ((smallEtaleSetRestriction B S hS h hh).obj
+         (moduleSetSheaf B S hS A ((etaleModulePullback.{u, u} B S hS g hg).obj M)))) W
+     (moduleSheafFunctor_map_modulePushforward_unit_val_app B S hS h g hh hg M W
+       (((etaleModulePullbackAdjunction B S hS g hg).unit.app M).val.app W s)) :)
+
+/-- The direct image along `g` of the unit of étale restriction of sheaves of sets along `h`, and
+then the component of `smallToposMorphismTypeUComp h g`, applied to the identification of the
+value at a section `s` of `M` of the unit of étale restriction of modules along `g` with that of
+sheaves of sets. -/
+private theorem innerUnitStep₅ (s : M.val.obj W) :
+    type_of% (Sheaf.hom_app_apply_congr ((smallToposMorphismTypeUComp B S hS h g).hom.app
+        ((smallEtaleSetRestriction B S hS h hh).obj
+          (moduleSetSheaf B S hS A ((etaleModulePullback.{u, u} B S hS g hg).obj M)))) W
+      (Sheaf.hom_app_apply_congr
+        ((smallEtaleDirectImage B S hS g).map
+          ((smallEtaleSetRestrictionAdjunction B S hS h hh).unit.app
+            (moduleSetSheaf B S hS A
+              ((etaleModulePullback.{u, u} B S hS g hg).obj M)))) W
+        (etaleModulePullbackAdjunction_unit_val_app_eq_setRestriction B S hS g hg M W s))) :=
+  (Sheaf.hom_app_apply_congr ((smallToposMorphismTypeUComp B S hS h g).hom.app
+       ((smallEtaleSetRestriction B S hS h hh).obj
+         (moduleSetSheaf B S hS A ((etaleModulePullback.{u, u} B S hS g hg).obj M)))) W
+     (Sheaf.hom_app_apply_congr
+       ((smallEtaleDirectImage B S hS g).map
+         ((smallEtaleSetRestrictionAdjunction B S hS h hh).unit.app
+           (moduleSetSheaf B S hS A
+             ((etaleModulePullback.{u, u} B S hS g hg).obj M)))) W
+       (etaleModulePullbackAdjunction_unit_val_app_eq_setRestriction B S hS g hg M W s)) :)
+
+/-- At the image of a section `s` of `M` under the units of étale restriction of sheaves of sets
+along `g` and then `h`, the component of `smallToposMorphismTypeUComp h g` read at the iterated
+étale restriction of the sheaf of sets underlying `M`. -/
+private theorem innerUnitStep₆ (s : M.val.obj W) :
+    type_of% (Sheaf.hom_congr_app_apply
+      (smallToposMorphismTypeU_comp_hom_app_setRestriction_comp B S hS h g hh hg M) W
+      (((smallEtaleDirectImage B S hS g).map
+          ((smallEtaleSetRestrictionAdjunction B S hS h hh).unit.app
+            (moduleSetSheaf B S hS A
+              ((etaleModulePullback.{u, u} B S hS g hg).obj M)))).hom.app W
+        (((smallEtaleSetRestrictionAdjunction B S hS g hg).unit.app
+          (moduleSetSheaf B S hS C M)).hom.app W s))) :=
+  (Sheaf.hom_congr_app_apply
+     (smallToposMorphismTypeU_comp_hom_app_setRestriction_comp B S hS h g hh hg M) W
+     (((smallEtaleDirectImage B S hS g).map
+         ((smallEtaleSetRestrictionAdjunction B S hS h hh).unit.app
+           (moduleSetSheaf B S hS A
+             ((etaleModulePullback.{u, u} B S hS g hg).obj M)))).hom.app W
+       (((smallEtaleSetRestrictionAdjunction B S hS g hg).unit.app
+         (moduleSetSheaf B S hS C M)).hom.app W s)) :)
+
+/-- The unit of the composed adjunction on sections, as a composite of three maps. -/
+private theorem innerUnitVal₁₂₃ (s : M.val.obj W) :
+    type_of% ((innerUnitStep₁ B S hS h g hh hg M W s).trans
+      (modulesHom_comp_comp_val_app_apply
+        ((etaleModulePullbackAdjunction B S hS g hg).unit.app M)
+        ((modulePushforward B S hS g).map
+          ((etaleModulePullbackAdjunction B S hS h hh).unit.app
+            ((etaleModulePullback.{u, u} B S hS g hg).obj M)))
+        ((modulePushforwardCompIso B S hS h g).hom.app
+          ((etaleModulePullback.{u, u} B S hS h hh).obj
+            ((etaleModulePullback.{u, u} B S hS g hg).obj M))) W s)) :=
+  ((innerUnitStep₁ B S hS h g hh hg M W s).trans
+     (modulesHom_comp_comp_val_app_apply
+       ((etaleModulePullbackAdjunction B S hS g hg).unit.app M)
+       ((modulePushforward B S hS g).map
+         ((etaleModulePullbackAdjunction B S hS h hh).unit.app
+           ((etaleModulePullback.{u, u} B S hS g hg).obj M)))
+       ((modulePushforwardCompIso B S hS h g).hom.app
+         ((etaleModulePullback.{u, u} B S hS h hh).obj
+           ((etaleModulePullback.{u, u} B S hS g hg).obj M))) W s) :)
+
+/-- At the image of the value of the unit along `g` at a section `s` of `M` under the unit along
+`h`, the component of `smallToposMorphismTypeUComp h g` takes the value at `s` of the unit of étale
+restriction of modules along `h ≫ g`. -/
+private theorem innerUnitStep₆_trans (s : M.val.obj W) :
+    type_of% ((innerUnitStep₆ B S hS h g hh hg M W s).trans
+      (smallEtaleSetRestrictionAdjunction_unit_comp_val_app B S hS h g hh hg hhg M W s)) :=
+  ((innerUnitStep₆ B S hS h g hh hg M W s).trans
+    (smallEtaleSetRestrictionAdjunction_unit_comp_val_app B S hS h g hh hg hhg M W s) :)
+
+set_option maxHeartbeats 1000000 in
+-- The restriction along `g` and then `h` agrees with that along `h ≫ g` only after unfolding both,
+-- which Lean does at each of the four steps.
+/-- The two adjunctions have the same unit at `M`: on sections, by the steps above. -/
+private theorem etaleModulePullbackCompAdjunction_unit_app_eq :
+    (etaleModulePullbackCompAdjunction B S hS h g hh hg hhg).unit.app M =
+      (etaleModulePullbackAdjunction B S hS (h ≫ g) hhg).unit.app M := by
+  have h₁ (W : (SmallEtale B S hS C.1)ᵒᵖ) (s : M.val.obj W) :=
+    (innerUnitStep₄ B S hS h g hh hg M W s).trans
+      ((innerUnitStep₅ B S hS h g hh hg M W s).trans
+        (innerUnitStep₆_trans B S hS h g hh hg hhg M W s))
+  have h₂ (W : (SmallEtale B S hS C.1)ᵒᵖ) (s : M.val.obj W) :=
+    (innerUnitVal₁₂₃ B S hS h g hh hg M W s).trans
+      ((modulePushforwardCompIso_hom_app_val_app_setRestriction B S hS h g hh hg M W _).trans
+        (h₁ W s))
+  have h₃ := modulesHom_ext (N := (modulePushforward B S hS (h ≫ g)).obj
+    ((etaleModulePullback.{u, u} B S hS h hh).obj
+      ((etaleModulePullback.{u, u} B S hS g hg).obj M))) fun W s ↦ h₂ W s
+  exact (etaleModulePullbackCompAdjunction_unit_app B S hS h g hh hg hhg M).trans
+    (DCAG.comp_map_eq_of_eq_id (modulePushforward B S hS (h ≫ g))
+      (etaleModulePullbackComp_hom_app_eq_id B S hS h g hh hg hhg M) h₃)
+
+/-- The adjunction between étale restriction and direct image of modules along `h ≫ g` has the same
+unit as the one composed from the adjunctions along `g` and `h`. -/
 theorem etaleModulePullbackCompAdjunction_unit :
     (etaleModulePullbackCompAdjunction B S hS h g hh hg hhg).unit =
       (etaleModulePullbackAdjunction B S hS (h ≫ g) hhg).unit :=
   NatTrans.ext
-    (funext fun N => etaleModulePullbackCompAdjunction_unit_app_eq B S hS h g hh hg hhg N)
+    (funext fun N ↦ etaleModulePullbackCompAdjunction_unit_app_eq B S hS h g hh hg hhg N)
+
+/-- For étale morphisms `h` and `g`, `modulePullbackCompIso` corresponds to
+`etaleModulePullbackComp` under the isomorphisms of inverse image and étale restriction along `g`,
+`h` and `h ≫ g`. -/
+theorem modulePullbackCompIso_hom_comp_etaleRestriction :
+    (modulePullbackCompIso B S hS h g).hom ≫
+        (modulePullbackIsoEtaleModulePullback B S hS (h ≫ g) hhg).hom =
+      Functor.whiskerLeft (modulePullback B S hS g)
+          (modulePullbackIsoEtaleModulePullback B S hS h hh).hom ≫
+        Functor.whiskerRight (modulePullbackIsoEtaleModulePullback B S hS g hg).hom
+            (etaleModulePullback.{u, u} B S hS h hh) ≫
+          (etaleModulePullbackComp B S hS h g hh hg hhg).hom := by
+  have hΦ : ∀ {X' Y' : AlgebraicSpaces B S hS} (f : X' ⟶ Y') (hf : IsEtale B S hS f.hom),
+      (Adjunction.leftAdjointUniq (modulePullbackAdjunction B S hS f)
+          (etaleModulePullbackAdjunction B S hS f hf)).hom =
+        (modulePullbackIsoEtaleModulePullback B S hS f hf).hom := by
+    intro X' Y' f hf
+    rw [show etaleModulePullbackAdjunction B S hS f hf =
+        (modulePullbackAdjunction B S hS f).ofNatIsoLeft
+          (modulePullbackIsoEtaleModulePullback B S hS f hf) from rfl,
+      Adjunction.leftAdjointUniq_hom_ofNatIsoLeft, Adjunction.leftAdjointUniq_refl,
+      Category.id_comp]
+  have hC : modulePullbackCompIso B S hS h g =
+      Adjunction.leftAdjointUniq (moduleCompAdjunction B S hS h g)
+        (modulePullbackAdjunction B S hS (h ≫ g)) := rfl
+  rw [hC, ← hΦ (h ≫ g) hhg, Adjunction.leftAdjointUniq_trans, ← hΦ h hh, ← hΦ g hg,
+    Adjunction.whiskerLeft_leftAdjointUniq_hom _ _ (modulePullbackAdjunction B S hS g),
+    Adjunction.whiskerRight_leftAdjointUniq_hom _ _
+      (etaleModulePullbackAdjunction B S hS h hh),
+    Adjunction.leftAdjointUniq_trans_assoc,
+    ← Adjunction.leftAdjointUniq_hom_ofNatIsoRight _ _ (modulePushforwardCompIso B S hS h g),
+    ← Adjunction.leftAdjointUniq_hom_ofNatIsoLeft]
+  exact Adjunction.leftAdjointUniq_hom_congr_unit _ _ _
+    (etaleModulePullbackCompAdjunction_unit B S hS h g hh hg hhg).symm
+
+/-- The values of `etaleSect` for `h` and `g` in turn agree with those for `h ≫ g`. -/
+theorem etaleRestrictionComp :
+    QuasiCoherentDescent.EtaleRestrictionComp B S hS h g hh hg hhg where
+  comp_app M U m := by
+    have key := CategoryTheory.NatTrans.congr_app
+      (modulePullbackCompIso_hom_comp_etaleRestriction B S hS h g hh hg hhg) M
+    rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, Functor.whiskerLeft_app,
+      Functor.whiskerRight_app] at key
+    have key2 := congrArg (fun k ↦ k.val.app (op U) m) key
+    simp only [SheafOfModules.comp_val_app_apply,
+      etaleModulePullbackComp_hom_app_val_app B S hS h g hh hg hhg,
+      etaleModulePullback_map_val_app B S hS h hh] at key2
+    rwa [← etaleSect_eq B S hS h hh ((modulePullback B S hS g).obj M) U m,
+      ← etaleSect_eq B S hS g hg M ((smallEtalePostcomp B S hS h hh).obj U),
+      ← etaleSect_eq B S hS (h ≫ g) hhg M U] at key2
 
 end Unit
 
-/-- **The comparison of inverse images along a composite is compatible with étale restriction.**
-Reading a section of an iterated inverse image through the comparison of Stacks 03LU is reading it
-over the two charts in turn.  This is
-`AlgebraicGeometry.Space.modulePullbackCompIsoEtaleRestriction_of_unit` discharged by
-`AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction_unit`. -/
+/-- For étale morphisms `h` and `g`, the isomorphism of the pullback of modules along `h ≫ g` with
+the composite of the pullbacks is compatible with the isomorphisms with étale restriction. -/
 theorem modulePullbackCompIsoEtaleRestriction :
     QuasiCoherentDescent.ModulePullbackCompIsoEtaleRestriction B S hS :=
-  modulePullbackCompIsoEtaleRestriction_of_unit B S hS
-    fun h' g' hh' hg' hhg' => etaleModulePullbackCompAdjunction_unit B S hS h' g' hh' hg' hhg'
+  { comp_app := fun h' g' hh' hg' hhg' M U m ↦
+      (etaleRestrictionComp B S hS h' g' hh' hg' hhg').comp_app M U m }
 
 end AlgebraicGeometry.Space
-
-end

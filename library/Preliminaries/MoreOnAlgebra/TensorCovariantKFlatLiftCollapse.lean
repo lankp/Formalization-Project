@@ -2,49 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorCovariantKFlatLiftCollapse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.HomComplex.Evaluation.UncurryTranspose
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedComposition
 public import Preliminaries.MoreOnAlgebra.TensorCovariantKFlatLiftInverse
 
 /-!
-# The content factor of [stacks 0E1W] with its transpose cancelled
-
-`DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso_inv_app_tensorKFlat_changeOfRingsMap`
-writes the inverse component of the descended comparison of [stacks 0E1W] at the keystone's slot
-with the chain-level map `DCAG.DerivedHom.BaseChange.homComplexChangeOfRingsMap` appearing
-*uncurried inside a fixed-universe transpose*: three of its factors are the inverse transpose of
-the K-flat tensor comparison followed by the localized [stacks 0A63] uncurrying of that chain map,
-and then the K-injective Hom comparison.
-
-Those three are one factor.  By
-`DCAG.DerivedHom.DerivedInternalHom.Model.homEquiv_map_uncurry` the transpose of the
-localized chain map followed by the *inverse* Hom comparison is the K-flat comparison followed by
-the localized uncurrying, so reading that identity backwards and cancelling the comparison against
-its inverse leaves exactly `DerivedCategory.Q.map` of the chain map.
-
-That step is available here because all three objects of the transpose --
-`Q P`, `Q K₀`, `Q I` -- are localizations of complexes, with `K₀` K-flat and `I` K-injective:
-`DCAG.DerivedHom.DerivedInternalHom.Model.homEquiv_map_uncurry` asks for exactly that, and
-the obstruction recorded in
-`Preliminaries.MoreOnAlgebra.TensorBaseChangeTensorTranspose` concerns
-the *outer* transpose of the keystone, whose three objects are not of that form.
-
-**What is not done here.**  Nothing is registered and no caveat is lifted.  The [stacks 068I]
-identification stays open, and the companion hypothesis `h` of
-`Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor` is untouched; its frontier
-remains `Dualizing.tensorComparisonCompatibility_of_kFlat_tail`.  What changes is that the one
-chain map the [stacks 0E1W] side of the keystone carries now occurs as a plain
-`DerivedCategory.Q.map`, with no transpose and no uncurrying around it -- which is the form in
-which it can be compared with `CochainComplex.ExtendScalars.extendScalarsMonoidalIso`, the one
-chain map the [stacks 068I] side carries.
+# The descended inverse of [stacks 0E1W] by the localized chain map
 
 ## Main results
 
 * `DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso_inv_app_tensorKFlat_q_map` -- the
-  inverse component of the descended comparison at the keystone's slot, with the chain-level map
+  inverse component of the descended comparison at a K-flat pair, with the chain-level map
   of [stacks 0E1W] localized and nothing else around it.
 
 ## References
@@ -68,20 +39,8 @@ namespace DCAG.DerivedHom.BaseChange
 
 attribute [local instance] Dualizing.extendScalarsAdditiveOfRingHom
 
-/-- **The inverse component of the descended comparison of [stacks 0E1W] at the keystone's slot,
-with the chain-level map localized and nothing around it.**
-
-`DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso_inv_app_tensorKFlat_changeOfRingsMap`
-with its three middle factors -- the inverse transpose of the K-flat tensor comparison followed by
-the localized uncurrying of `DCAG.DerivedHom.BaseChange.homComplexChangeOfRingsMap`, and then
-the K-injective Hom comparison -- replaced by the single factor they compose to,
-`DerivedCategory.Q.map` of that chain map.
-
-What remains in the value is: the two K-flat presentations `eX` and `eY` through the two
-`DCAG.DerivedHom.BaseChange.homRestrictTarget`/`…homRestrictSource` functors, two
-`DCAG.DerivedHom.BaseChange.homModelIso` representation isomorphisms, one component of
-`CategoryTheory.Functor.mapDerivedCategoryFactors`, and the localization of the chain-level map of
-[stacks 0E1W], uninverted. -/
+/-- The inverse component of the descended comparison of [stacks 0E1W] at a K-flat pair,
+with the chain-level map localized and nothing around it. -/
 theorem modelRestrictScalarsNatIso_inv_app_tensorKFlat_q_map
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A) :
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
@@ -132,7 +91,8 @@ theorem modelRestrictScalarsNatIso_inv_app_tensorKFlat_q_map
         f').obj J ⟶ I) [QuasiIso q]
       (n : X₃ ⟶ J) [QuasiIso n],
     letI : IsIso (T.alphaB.app K₀) :=
-      isIso_extendScalarsCounit_app_of_kFlat f' T.B T.alphaB K₀
+      CochainComplex.DerivedTensor.KFlatDerived.isIso_extensionCounit_app_of_kFlat f' T.B T.alphaB
+        K₀
         (kFlat_scalarLift.{uR, max uR uA uM} R L hL)
     letI := quasiIso_homComplexChangeOfRingsMap_of_kFlat f' K₀ J I q T.B T.alphaB
       (kFlat_scalarLift.{uR, max uR uA uM} R L hL)
@@ -163,7 +123,8 @@ theorem modelRestrictScalarsNatIso_inv_app_tensorKFlat_q_map
   have hK₀ := kFlat_scalarLift.{uR, max uR uA uM} R L hL
   let := T.isLeftDerivedB
   let : IsIso (T.alphaB.app K₀) :=
-    isIso_extendScalarsCounit_app_of_kFlat f' T.B T.alphaB K₀ hK₀
+    CochainComplex.DerivedTensor.KFlatDerived.isIso_extensionCounit_app_of_kFlat f' T.B T.alphaB K₀
+      hK₀
   let := quasiIso_homComplexChangeOfRingsMap_of_kFlat f' K₀ J I q T.B T.alphaB hK₀
   refine (modelRestrictScalarsNatIso_inv_app_tensorKFlat_changeOfRingsMap.{uR, uA, uM} f F
     comparison K L hK hL J I q n).trans ?_
@@ -173,5 +134,3 @@ theorem modelRestrictScalarsNatIso_inv_app_tensorKFlat_q_map
       max uR uA uM} f').obj Z) K₀ I hK₀ (homComplexChangeOfRingsMap f' K₀ J I q) _
 
 end DCAG.DerivedHom.BaseChange
-
-end

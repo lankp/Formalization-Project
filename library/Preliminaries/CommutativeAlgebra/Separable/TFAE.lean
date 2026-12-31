@@ -2,21 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/FieldTheory/Separable/TFAE.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
-
-import Mathlib.FieldTheory.SeparablyGenerated
 
 public import Preliminaries.CommutativeAlgebra.GeometricallyReduced.TensorProduct
 
 /-!
-# Separable field extensions
+# Criteria for separable field extensions
 
 ## Main results
 
 * `Algebra.isSeparableExtension_tfae`: for a field `k` of exponential characteristic `p`, an
-  extension `K/k` is separable if and only if `x ↦ x^p` preserves linear independence over `k`, if
+  extension `K/k` is separable if and only if `x ↦ x ^ p` preserves linear independence over `k`, if
   and only if `K ⊗[k] k^{1/p}` is reduced, if and only if `K` is geometrically reduced over `k`.
 
 ## References
@@ -40,23 +38,18 @@ private theorem isReduced_tensorProduct_comm {R A B : Type*} [CommRing R] [CommR
 
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
 
-/-- If `K` is geometrically reduced over `k` then `K ⊗[k] k^{1/p}` is reduced: the extension
-`k^{1/p}/k` is purely inseparable, in particular algebraic. -/
+/-- If `K` is geometrically reduced over `k`, then `K ⊗[k] k^{1/p}` is reduced. -/
 private theorem isReduced_tensorProduct_adjoinPthRoots (k K : Type*) [Field k] [Field K]
     [Algebra k K] [Algebra.IsGeometricallyReduced k K] :
     IsReduced (K ⊗[k] AdjoinPthRoots k) :=
   isReduced_tensorProduct_comm inferInstance
 
 open DCAG.FormallySmooth.SeparableTFAE in
-/-- **Stacks 030W.** Let `k` be a field of exponential characteristic `p` and let `K/k` be a field
-extension. The following are equivalent: `K` is separable over `k` (Definition
-[Stacks 030O](https://stacks.math.columbia.edu/tag/030O)); for every `k`-linearly independent
-subset `s` of `K` the set of `p`-th powers of elements of `s` is `k`-linearly independent; the ring
-`K ⊗_k k^{1/p}` is reduced; and `K` is geometrically reduced over `k`. -/
-@[stacks 030W "Stated for the exponential characteristic, so that characteristic zero is the case
-  `p = 1`, where all four conditions hold; the source assumes `p > 0`. Condition (2) quantifies over
-  arbitrary, not just finite, linearly independent subsets."]
-public theorem _root_.Algebra.isSeparableExtension_tfae (k K : Type*) [Field k] [Field K]
+/-- Let `K/k` be an extension of a field of exponential characteristic `p`. The following are
+equivalent: `K` is separable over `k`; the `p`-th powers of `k`-linearly independent elements are
+`k`-linearly independent; `K ⊗[k] k^{1/p}` is reduced; `K` is geometrically reduced over `k`. -/
+@[stacks 030W]
+theorem _root_.Algebra.isSeparableExtension_tfae (k K : Type*) [Field k] [Field K]
     [Algebra k K] (p : ℕ) [ExpChar k p] :
     List.TFAE
       [Algebra.IsSeparableExtension k K,
@@ -70,9 +63,3 @@ public theorem _root_.Algebra.isSeparableExtension_tfae (k K : Type*) [Field k] 
   tfae_finish
 
 end DCAG.Separable.PthPowerCriteria
-
-@[expose] public section
-
-open scoped TensorProduct
-
-end

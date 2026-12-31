@@ -115,7 +115,7 @@ theorem isFinite_annihilatorIdeal_cohomologySum_snd (c d : ℤ) :
       (Scheme.Modules.cohomologySum E c d)).subschemeι ≫ pullback.snd b b) := by
   have := LocallyOfFiniteType.jacobsonSpace b
   have hF := Scheme.Modules.isCoherent_cohomologySum c d hE.2
-  have := isQuasicoherent_of_isCoherent (Scheme.Modules.cohomologySum E c d)
+  have := SheafOfModules.isQuasicoherent_of_isCoherent (Scheme.Modules.cohomologySum E c d)
   have := hF.isFiniteType
   refine Scheme.Modules.isFinite_annihilatorIdeal_subschemeι_comp _ _ fun z hz ↦ ?_
   refine (finite_preimage_singleton_inter_of_isClosed b hz).subset fun v hv ↦ ⟨?_, hv.2⟩
@@ -155,14 +155,14 @@ theorem exists_section_iso_of_pushforward_snd
   let F := Scheme.Modules.cohomologySum E 0 0
   obtain ⟨w⟩ := Scheme.Modules.nonempty_cohomologySum_iso 0 0 (Set.left_mem_Icc.2 le_rfl) hzero
   have hF : F.IsCoherent := Scheme.Modules.isCoherent_cohomologySum 0 0 hE.2
-  have : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
+  have : F.IsQuasicoherent := SheafOfModules.isQuasicoherent_of_isCoherent F
   have := hF.isFiniteType
   have := isFinite_annihilatorIdeal_cohomologySum_snd b hE hId 0 0
   let u' := (Scheme.Modules.pushforward (pullback.snd b b)).mapIso w ≪≫ u
   have := AlgebraicGeometry.SheafOfModules.isInvertible_unit Z.presheaf Z.ringCatSheaf.property
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
+  have : DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
       ((Scheme.Modules.pushforward (pullback.snd b b)).obj F) :=
-    DCAG.SheafOfModules.Invertible.isInvertible_of_iso Z.presheaf Z.ringCatSheaf.property u'.symm
+    DCAG.SheafOfModules.isInvertible_of_iso Z.presheaf Z.ringCatSheaf.property u'.symm
   obtain ⟨s, hs, ⟨es⟩⟩ := Scheme.Modules.exists_section_iso_pushforward_of_invertible_pushforward
     (pullback.snd b b) F
   have : IsClosedImmersion (s ≫ pullback.snd b b) := hs ▸ inferInstance
@@ -250,7 +250,7 @@ theorem nonempty_iso_diagonal_of_iso_id
       Nonempty ((fourierMukai b b E).obj (skyscraperObj Z z) ≅ skyscraperObj Z z) :=
     ⟨θ.app ⟨_, CompleteIntersection.derivedCategoryBBounded_isCoherent_skyscraperObj z hz⟩⟩
   have hO : boundedCoherentDerived Z (derivedUnitObject Z) := boundedCoherentDerived_single
-    DCAG.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_unit
+    (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent _)
   let e : (dpush (pullback.snd b b)).obj E ≅ derivedUnitObject Z :=
     (dpush (pullback.snd b b)).mapIso (((dtenLeftUnitIso (pullback b b)).app E).symm ≪≫
       (dtenR (pullback b b) E).mapIso
@@ -260,7 +260,7 @@ theorem nonempty_iso_diagonal_of_iso_id
   let ν : (boundedCoherentDerived Z).ι ⋙ dpull (s ≫ pullback.fst b b) ≅
       (boundedCoherentDerived Z).ι :=
     Functor.isoWhiskerLeft (boundedCoherentDerived Z).ι
-      ((fourierMukaiIsoDerivedPullback_of_comp_snd_eq_id b b s hs).symm ≪≫
+      ((fourierMukaiIsoDerivedPullbackOfCompSndEqId b b s hs).symm ≪≫
         (Functor.isoWhiskerLeft (fourierMukaiPullback b b)
           (Functor.isoWhiskerRight ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
             (pullback b b).toRingedSpace.sheaf).flip.mapIso es)

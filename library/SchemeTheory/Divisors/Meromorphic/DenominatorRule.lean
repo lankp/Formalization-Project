@@ -2,45 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Meromorphic/DenominatorRule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import SchemeTheory.Divisors.Meromorphic.Denominators
-public import Mathlib.CategoryTheory.Limits.Shapes.ConcreteCategory
 
 /-!
 # The denominator rule
 
-Let `X` be a scheme, `L` a sheaf of `𝒪_X`-modules and `s` a meromorphic section of `L`. The
-ideal of denominators of `s` is realised in
-`SchemeTheory.Divisors.Meromorphic.Denominators` as the fibre product of
-`𝒪_X` and `L` over `K_X(L)`. The source instead *defines* it by the rule
-`I(V) = {f ∈ 𝒪_X(V) | f s ∈ L(V)}`.
-This file proves that the two descriptions agree: a section of `𝒪_X` over `V` is in the image
-of the ideal inclusion exactly when its product with `s` is a section of `L` over `V`.
-
 ## Main results
 
-* `CategoryTheory.Limits.exists_map_pullback_fst_eq_iff`: for a functor into a concrete
-  category which preserves a given pullback, an element of the image of the first factor lifts
-  to the pullback exactly when it is compatible with some element of the second factor.
-* `AlgebraicGeometry.exists_denominatorIdeal_inclusion_app_eq_iff`: the denominator rule, in
-  the form of the tagged statement.
-
-## Implementation notes
-
-The evaluation functor `SheafOfModules.evaluation R V` preserves finite limits, so the
-sections over `V` of the fibre product are the fibre product of the modules of sections. Only
-the surjectivity half of that needs the preservation: the compatibility of a lift is
-`pullback.condition` read on sections, which is pure functoriality.
-
-Both halves are packaged in the general lemma
-`CategoryTheory.Limits.exists_map_pullback_fst_eq_iff`, stated for an arbitrary functor into a
-concrete category rather than for `SheafOfModules.evaluation`, because the element-level
-constructor `CategoryTheory.Limits.Concrete.pullbackMk` has to be applied at the ascribed type
-`ToType (G.obj A)`; at the specialised type `↑(A.val.obj V)` the rewrites fail under
-`implicit` transparency.
+* `CategoryTheory.Limits.exists_map_pullback_fst_eq_iff`: which elements lift to a fibre product,
+  for a functor to a concrete category that preserves it.
+* `AlgebraicGeometry.exists_denominatorIdeal_inclusion_app_eq_iff`: a function `f` over `V` lies in
+  the ideal of denominators of a meromorphic section `s` of `L` if and only if `f s` is a section
+  of `L` over `V`.
 
 ## References
 
@@ -87,11 +65,8 @@ namespace AlgebraicGeometry
 
 variable (X : Scheme.{u})
 
-/-- **Stacks Project, Tag 02P0**, the denominator rule. A section `f` of `𝒪_X` over `V` lies in
-the ideal of denominators of a meromorphic section `s` of `L` exactly when `f s` is a section
-of `L` over `V`; here "lies in the ideal" means that `f` is the image of a section of the fibre
-product under the ideal inclusion, and "`f s` is a section of `L`" means that `f s` is the
-image of a section of `L` under the canonical map `L ⟶ K_X(L)`. -/
+/-- A section `f` of `𝒪_X` over `V` lies in the ideal of denominators of a meromorphic section `s`
+of `L` if and only if `f s` is a section of `L` over `V` ([Stacks, Tag 02P0]). -/
 @[stacks 02P0 "the denominator rule"]
 theorem exists_denominatorIdeal_inclusion_app_eq_iff
     (L : SheafOfModules.{u}

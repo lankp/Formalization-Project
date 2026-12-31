@@ -2,109 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PseudoCoherentCohomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentStructureSheaf
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSectionsKernel
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedCategory
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentFiniteProducts
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentStructureSheaf
-public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
-public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherentObjects
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.Slice.QuasiIsomorphismLocality
+public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
 
 /-!
-# Cohomology of a pseudo-coherent complex on an algebraic space is quasi-coherent
+# Cohomology of a pseudo-coherent complex when quasi-coherence is closed under kernels and cokernels
 
-Let `F` be an algebraic space over a scheme `S` contained in a big fppf site `B`, and let `E` be
-an object of `D(𝒪_F)` which is `n`-pseudo-coherent in the sense of Stacks 08FT.  Then `Hⁱ(E)` is
-quasi-coherent for every `i > n`.  In particular a pseudo-coherent object of `D(𝒪_F)` lies in
-`D_QCoh(𝒪_F)`.  That is Stacks 08JL. The cohomology statement here carries closure hypotheses
-beyond the source, so it is untagged. The unconditional assertions are proved in
-`AlgebraicSpace/DerivedCategoriesOfSpaces/Spaces/PseudoCoherentCohomologyUnconditional.lean`.
+On a ringed site where the quasi-coherent modules are closed under kernels and cokernels, a strictly
+perfect complex has quasi-coherent cohomology.  If this holds on all slices of the small étale site
+of an algebraic space `F`, then an `n`-pseudo-coherent object of `D(𝒪_F)` has quasi-coherent
+cohomology in degrees above `n`.
 
 ## Main results
 
-* `SheafOfModules.IsQuasicoherentOnSite.free`: a finite free module is quasi-coherent.
-* `SheafOfModules.IsQuasicoherentOnSite.of_isDirectSummandOfFiniteFree`: a direct summand of a
-  finite free module is quasi-coherent.
-* `SheafOfModules.IsQuasicoherentOnSite.homology`: the cohomology of a complex of quasi-coherent
-  modules is quasi-coherent.
-* `SheafOfModules.IsQuasicoherentOnSite.homology_isStrictlyPerfect`: the cohomology of a
-  strictly perfect complex is quasi-coherent.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom` gives
-  quasi-coherent cohomology above the approximation degree under closure of quasi-coherence
-  under kernels and cokernels on every slice. It is untagged because of these extra hypotheses.
-
-## Closure hypotheses
-
-The cohomology theorem below assumes closure under kernels and cokernels on the slices of the
-small étale site. The corresponding unconditional theorem and the assertion that every
-pseudo-coherent object lies in the quasi-coherent derived category are proved and registered
-with Stacks 08JL in `PseudoCoherentCohomologyUnconditional.lean`.
-
-The hypotheses are not an artefact of the formalization.  They are what turns "the terms of the
-strictly perfect model `P` are quasi-coherent" into "`Hⁱ(P)` is quasi-coherent", the cocycles
-being a kernel and the cohomology a cokernel, and they are also what makes a direct summand of a
-finite free module quasi-coherent.  The source takes both for granted, citing 03M1 implicitly in
-"the sheaves `ℰ ⁱ` are direct summands of finite free modules, hence quasi-coherent".  They are
-asked for on every slice because the approximation lives on the members of a covering.
-
-What Stacks 03M1 needs.  All four of its clauses reduce, for the small étale site, to
-Stacks 03DX, and this development carries 03DX only as the hypothesis
-`AlgebraicGeometry.Space.HasAffineChartPresentations` / `HasAffineSlicePresentations` of
-`StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentAffineChartPresentation.lean`, never
-discharging either: the only theorem concluding one of them trades it for the other.  The kernel
-and cokernel clauses are the two without a further mathematical obstruction — unlike closure
-under arbitrary direct sums, which cannot be reached by refining coverings, a Grothendieck
-topology having no infinite intersections, and unlike closure under extensions, for which
-nothing is available at any non-trivial topology — so they are the two that the chart
-presentations would settle.
-
-## Implementation notes
-
-Pseudo-coherence is `AlgebraicGeometry.RingedSite.IsPseudoCoherentFrom` of Stacks 08FT on the
-small étale ringed site `AlgebraicGeometry.Space.smallEtaleRingedSite` of `F`, and
-quasi-coherence is `SheafOfModules.IsQuasicoherentOnSite` of Stacks 03DL(6).
-
-The argument is the source's, run on the slices of the small étale site rather than on the small
-étale sites of the étale charts.  Pseudo-coherence of a representative complex `K` gives, over
-each object `U`, a covering on whose members `K` is approximated above degree `n` by a strictly
-perfect complex `P` of modules on the slice; `Hⁱ(P) ≅ Hⁱ(K)|_V` for `i > n`, because restriction
-to a slice is exact; the terms of `P` are direct summands of finite free modules and hence
-quasi-coherent; so `Hⁱ(P)` is quasi-coherent; and quasi-coherence is local, which upgrades the
-conclusion from the covering to `Hⁱ(K)` itself.  Working on the slice rather than on the chart's
-own small étale site is what makes the comparison of Stacks 04M1 unnecessary here.
-
-What the source supplies beyond this, and what appears as a hypothesis — and so keeps the
-Stacks 08JL tag off both theorems, see the section above — is the closure of quasi-coherence
-under kernels and cokernels, two of the clauses of Stacks 03M1, needed on each slice of the
-site.  They are what turns "the terms of `P` are quasi-coherent" into "the
-cohomology of `P` is quasi-coherent", and they are also what makes a direct summand of a finite
-free module quasi-coherent: such a summand is the cokernel of `1 - r ∘ i` on the finite free
-module.  The finite free module itself is quasi-coherent with no hypothesis, being a finite
-product of copies of the structure sheaf, which is `SheafOfModules.isQuasicoherentOnSite_unit`
-and the unconditional `SheafOfModules.isQuasicoherentOnSite_isClosedUnderFiniteProducts`.
-
-The locality step is the quasi-coherence clause of Stacks 03DN,
-`DCAG.SheafOfModules.isQuasicoherentOnSite_iff_exists_cover_isQuasicoherentOnSite`, which
-consumes a family covering the final object;
-the per-object coverings supplied by pseudo-coherence are collected into such a family by
-indexing over all arrows of all the coverings.
-
-The module universe is the universe `u` of the structure rings, as in Stacks 08FT itself: the
-strictly perfect local models are built from the structure sheaf, so the sections of the models
-and of the structure sheaf live in one universe, and the comparison with the restriction of `K`
-puts `K` there too.
+* `SheafOfModules.IsQuasicoherentOnSite.of_isDirectSummandOfFiniteFree`
+* `SheafOfModules.IsQuasicoherentOnSite.homology`
+* `SheafOfModules.IsQuasicoherentOnSite.homology_isStrictlyPerfect`
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom_of_isClosedUnder`
 
 ## References
 
 * [Stacks Project, Tag 08JL](https://stacks.math.columbia.edu/tag/08JL)
-* [Stacks Project, Tag 08FT](https://stacks.math.columbia.edu/tag/08FT)
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
 -/
 
 @[expose] public section
@@ -118,9 +47,7 @@ universe u v₁ u₁
 variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
   [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- A finite free module is quasi-coherent: it is a finite coproduct, hence a finite product, of
-copies of the structure sheaf, and quasi-coherence contains the structure sheaf and is closed
-under finite products. -/
+/-- A finite free module is quasi-coherent. -/
 theorem IsQuasicoherentOnSite.free (n : ℕ) :
     (SheafOfModules.free (R := R) (ULift.{u} (Fin n))).IsQuasicoherentOnSite := by
   have : HasFiniteBiproducts (SheafOfModules.{u} R) := Abelian.hasFiniteBiproducts
@@ -132,11 +59,9 @@ theorem IsQuasicoherentOnSite.free (n : ℕ) :
     ((biproduct.isoProduct fun _ : ULift.{u} (Fin n) ↦ SheafOfModules.unit R).symm ≪≫
       biproduct.isoCoproduct _) hprod
 
-/-- A direct summand of a finite free module is quasi-coherent, as soon as quasi-coherence is
-closed under cokernels: a retract `i : M ⟶ O^{⊕n}`, `r : O^{⊕n} ⟶ M` with `i ≫ r = 𝟙` exhibits
-`r` as a cokernel of `𝟙 - r ≫ i`, and `O^{⊕n}` is quasi-coherent. -/
+/-- If quasi-coherence is closed under cokernels, a direct summand of a finite free module is
+quasi-coherent. -/
 theorem IsQuasicoherentOnSite.of_isDirectSummandOfFiniteFree
-    [J.HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})]
     [(isQuasicoherentOnSite.{u₁, v₁, u, u} R).IsClosedUnderCokernels]
     {M : SheafOfModules.{u} R} (hM : IsDirectSummandOfFiniteFree R M) :
     M.IsQuasicoherentOnSite := by
@@ -156,9 +81,8 @@ theorem IsQuasicoherentOnSite.of_isDirectSummandOfFiniteFree
   exact (isQuasicoherentOnSite.{u₁, v₁, u, u} R).prop_of_isColimit_cokernelCofork hcolim
     (IsQuasicoherentOnSite.free n) (IsQuasicoherentOnSite.free n)
 
-/-- The cohomology of a complex of quasi-coherent modules is quasi-coherent, as soon as
-quasi-coherence is closed under kernels and cokernels: the cocycles are a kernel of a
-differential and the cohomology is a cokernel of a map into them. -/
+/-- If quasi-coherence is closed under kernels and cokernels, a complex of quasi-coherent modules
+has quasi-coherent cohomology. -/
 theorem IsQuasicoherentOnSite.homology
     [(isQuasicoherentOnSite.{u₁, v₁, u, u} R).IsClosedUnderKernels]
     [(isQuasicoherentOnSite.{u₁, v₁, u, u} R).IsClosedUnderCokernels]
@@ -172,11 +96,9 @@ theorem IsQuasicoherentOnSite.homology
   exact Q.prop_of_isColimit_cokernelCofork (P.homologyIsCokernel (i := i - 1) (j := i) (by simp))
     (hP (i - 1)) hcycles
 
-/-- The cohomology of a strictly perfect complex of `R`-modules is quasi-coherent: its terms are
-direct summands of finite free modules, hence quasi-coherent, and quasi-coherence is closed
-under kernels and cokernels. -/
+/-- If quasi-coherence is closed under kernels and cokernels, a strictly perfect complex has
+quasi-coherent cohomology. -/
 theorem IsQuasicoherentOnSite.homology_isStrictlyPerfect
-    [J.HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})]
     [(isQuasicoherentOnSite.{u₁, v₁, u, u} R).IsClosedUnderKernels]
     [(isQuasicoherentOnSite.{u₁, v₁, u, u} R).IsClosedUnderCokernels]
     (P : CochainComplex (SheafOfModules.{u} R) ℤ) (hP : IsStrictlyPerfect R P) (i : ℤ) :
@@ -198,9 +120,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     [∀ V : (smallEtaleRingedSite B S hS F hF).C,
       HasSheafify ((smallEtaleRingedSite B S hS F hF).J.over V) AddCommGrpCat.{u}]
     [∀ V : (smallEtaleRingedSite B S hS F hF).C,
-      ((smallEtaleRingedSite B S hS F hF).J.over V).HasSheafCompose
-        (forget₂ RingCat.{u} AddCommGrpCat.{u})]
-    [∀ V : (smallEtaleRingedSite B S hS F hF).C,
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (((DCAG.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedSite B S hS F hF).O)).over V)).IsClosedUnderKernels]
@@ -209,19 +128,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
         (((DCAG.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedSite B S hS F hF).O)).over V)).IsClosedUnderCokernels]
 
-/-- The cohomology sheaves of an `n`-pseudo-coherent object of `D(𝒪_F)` are quasi-coherent in
-every degree strictly greater than `n`, given the closure of quasi-coherence under kernels and
-cokernels on every slice of the small étale site.
-
-Those two closure properties are two clauses of Stacks 03M1, which this development does not
-have.  Stacks 08JL has no such hypothesis, so this statement is weaker than the source's and is
-left untagged; see "Why the two statements of Stacks 08JL carry no tag" in the module
-documentation. -/
--- No `@[stacks 08JL]` attribute, deliberately: the two `IsClosedUnder…` instance binders in the
--- section variables are hypotheses Stacks 08JL does not have, and a statement carrying a
--- hypothesis its source lacks must not carry the tag.  The attribute goes on the moment
--- Stacks 03M1 is proved — delete the two binders, and the proof body below is unchanged.
-theorem isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom
+/-- Let `E` be an `n`-pseudo-coherent object of `D(𝒪_F)`.  If quasi-coherence is closed under
+kernels and cokernels on the slices of the small étale site, then `Hⁱ(E)` is quasi-coherent for `i >
+n`. -/
+theorem isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom_of_isClosedUnder
     (E : DerivedCategory (Modules.{u, u} B S hS F hF)) (n i : ℤ)
     (hE : (smallEtaleRingedSite B S hS F hF).IsPseudoCoherentFrom E n) (hi : n < i) :
     ((DerivedCategory.homologyFunctor
@@ -244,15 +154,8 @@ theorem isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom
     refine ⟨A, Z, hcover, fun a ↦ ?_⟩
     obtain ⟨P, hP, α, hα, _⟩ := happrox a.1 a.2.2.1 a.2.2.2
     have hiso := hα i hi
-    have hhom : (SheafOfModules.overFunctor
-        ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) (Z a)).PreservesHomology := by
-      have : PreservesFiniteLimits (SheafOfModules.overFunctor.{u}
-          ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) (Z a)) :=
-        SheafOfModules.preservesFiniteLimits_overFunctor _ _
-      have : (SheafOfModules.overFunctor.{u}
-          ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) (Z a)).PreservesEpimorphisms :=
-        DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesEpimorphisms (Z a)
-      exact Functor.preservesHomology_of_preservesEpis_and_kernels _
+    have := DCAG.SheafOfModules.preservesHomology_overFunctor
+      (R := DCAG.SheafOfModules.Tensor.ringSheaf Y.O) (Z a)
     exact SheafOfModules.IsQuasicoherentOnSite.of_iso
       (asIso (HomologicalComplex.homologyMap α i) ≪≫
         (K.sc i).mapHomologyIso (SheafOfModules.overFunctor
@@ -263,5 +166,3 @@ theorem isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom
       (DerivedCategory.homologyFunctor _ i).mapIso e) hqc
 
 end AlgebraicGeometry.Space
-
-end

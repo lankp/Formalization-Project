@@ -2,46 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/NormalizedFiniteLengthQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.FiniteLengthMatlisDuality.DerivedHomHeart
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.FiniteLengthMatlisDuality.MatlisComparison
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedFiniteMap
-public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.RingTheory.FiniteLength
-public import Mathlib.RingTheory.LocalRing.Quotient
-public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomothety.FiniteDual
-public import Preliminaries.MoreOnAlgebra.Perfect.SystemDuality
-import all Preliminaries.MoreOnAlgebra.Perfect.SystemDuality
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedHomTriangle
+public import Preliminaries.MoreOnAlgebra.Perfect.Duality.TensorHom
 
 /-!
-# Quotients by finite-length ideals and dualizing complexes
+# Dualizing complexes of quotients by ideals of finite length
 
-Let `A` be a Noetherian local ring with a normalized dualizing complex `ω_A`, let `E` be an
-injective hull of the residue field, and let `I` be an ideal of finite length contained in the
-maximal ideal. Applying `RHom_A(-, ω_A)` to the short exact sequence `0 → I → A → A/I → 0`
-produces a distinguished triangle
-
-`ω_{A/I} → ω_A → Hom_A(I, E)[0] → ω_{A/I}[1]`
-
-in `D(A)`, whose first term is a normalized dualizing complex for `A/I`.
+Let `A` be a Noetherian local ring with normalized dualizing complex `ω_A`, let `E` be an injective
+hull of the residue field, and let `I` be an ideal of finite length in the maximal ideal.  There
+is a distinguished triangle `ω_{A/I} → ω_A → Hom_A(I, E)[0] → ω_{A/I}[1]` in `D(A)`.
 
 ## Main results
 
-* `Dualizing.exists_distTriang_normalizedDualizing_quotient_finiteLengthIdeal` produces the
-  normalized dualizing complex of the quotient together with the displayed triangle over `A`.
+* `Dualizing.exists_distTriang_normalizedDualizing_quotient_finiteLengthIdeal`: [Stacks, Tag 0A7S].
 
 ## Implementation notes
 
-The normalized dualizing complex of the quotient is `RHom_A(A/I, ω_A)`, which is normalized by
-[stacks 0A7N]; the third term is identified by Matlis duality on finite-length modules,
-[stacks 0A7Q]. The complex over `A/I` is viewed in `D(A)` by derived restriction of scalars,
-and the degree-zero object `Hom_A(I, E)[0]` is the single complex on the `A`-linear maps
-`I →ₗ[A] E`. The residue field is universe-lifted into the module category of its injective
-hull. The four maps and objects of the displayed triangle are retained explicitly by
-`CategoryTheory.Pretriangulated.Triangle.mk`.
+`ω_{A/I}` is `RHom_A(A/I, ω_A)`, and the triangle is `RHom_A(-, ω_A)` of `0 → I → A → A/I → 0`.
 
 ## References
 
@@ -71,8 +55,8 @@ private noncomputable def coextendRestrictTermIso {A B : Type u}
   let e :
       (((ModuleCat.restrictScalars q).obj (ModuleCat.of B B)) →ₗ[A] M) ≃ₗ[A]
         (ModuleCat.restrictScalars q).obj ((ModuleCat.coextendScalars q).obj M) :=
-    { toFun := id, invFun := id, left_inv := fun _ => rfl,
-      right_inv := fun _ => rfl, map_add' := by intros; rfl,
+    { toFun := id, invFun := id, left_inv := fun _ ↦ rfl,
+      right_inv := fun _ ↦ rfl, map_add' := by intros; rfl,
       map_smul' := by
         intro a g
         apply ModuleCat.CoextendScalars.ext
@@ -98,7 +82,7 @@ private noncomputable def homSingleCoextendIso {A B : Type u}
           ((ModuleCat.restrictScalars q).obj (ModuleCat.of B B)))) J ≅
       ((ModuleCat.coextendScalars q ⋙ ModuleCat.restrictScalars q).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj J := by
-  refine HomologicalComplex.Hom.isoOfComponents (fun n =>
+  refine HomologicalComplex.Hom.isoOfComponents (fun n ↦
     (cochainFromSingleLinearEquiv
       ((ModuleCat.uliftFunctor.{v} A).obj
         ((ModuleCat.restrictScalars q).obj (ModuleCat.of B B))) J n).toModuleIso ≪≫
@@ -145,9 +129,9 @@ private noncomputable def cochainScalarLinearEquiv {A : Type u} [CommRing A]
           A).functor.mapHomologicalComplex
           (ComplexShape.up ℤ)).obj L) n := by
   let F := (DCAG.DerivedHom.uliftModuleEquivalence.{u,max v u,v} A).functor
-  refine { toFun := fun z => z.map F,
-           invFun := fun z => CochainComplex.HomComplex.Cochain.mk
-             (fun p q h => F.preimage (z.v p q h)),
+  refine { toFun := fun z ↦ z.map F,
+           invFun := fun z ↦ CochainComplex.HomComplex.Cochain.mk
+             (fun p q h ↦ F.preimage (z.v p q h)),
            left_inv := ?_, right_inv := ?_, map_add' := ?_, map_smul' := ?_ }
   · intro z w
     exact CochainComplex.HomComplex.Cochain.map_add z w F
@@ -157,7 +141,7 @@ private noncomputable def cochainScalarLinearEquiv {A : Type u} [CommRing A]
   · intro z
     change CochainComplex.HomComplex.Cochain K L n at z
     change CochainComplex.HomComplex.Cochain.mk
-      (fun p q h => F.preimage ((z.map F).v p q h)) = z
+      (fun p q h ↦ F.preimage ((z.map F).v p q h)) = z
     ext p q h
     simp only [CochainComplex.HomComplex.Cochain.mk_v,
       CochainComplex.HomComplex.Cochain.map_v, F.preimage_map]
@@ -181,7 +165,7 @@ private noncomputable def homComplexScalarIso {A : Type u} [CommRing A]
           (ComplexShape.up ℤ)).obj L) := by
   let F := (DCAG.DerivedHom.uliftModuleEquivalence.{u,max v u,v} A).functor
   refine HomologicalComplex.Hom.isoOfComponents
-    (fun n => (cochainScalarLinearEquiv K L n).toModuleIso) ?_
+    (fun n ↦ (cochainScalarLinearEquiv K L n).toModuleIso) ?_
   intro i j hij
   apply ModuleCat.hom_ext
   apply LinearMap.ext
@@ -315,6 +299,95 @@ private noncomputable def derivedRegularHomIso {A : Type u} [CommRing A]
     e.functor.mapIso (d.hom.mapIso (j.symm.op.prod (Iso.refl K'))) ≪≫
     e.functor.mapIso (homUnitIso d K') ≪≫ e.counitIso.app K
 
+/-- `RHom_A(B, K)` over `A` is the restriction to `A` of `RHom_A(B, K)` over `B`. -/
+private noncomputable def homFunctorRestrictIso {A B : Type u} [CommRing A] [CommRing B]
+    (q : A →+* B) (K : DerivedCategory (ModuleCat.{max v u} A)) :
+    (DCAG.DerivedHom.homFunctorOverRing A K).obj
+        (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
+          ((ModuleCat.uliftFunctor.{v} A).obj
+            ((ModuleCat.restrictScalars q).obj (ModuleCat.of B B))))) ≅
+      ((ModuleCat.restrictScalars q).mapDerivedCategory).obj ((derivedHom.{u, v, u} q).obj K) := by
+  let hmodel := DCAG.DerivedHom.exists_kInjective_model K
+  let J := Classical.choose hmodel
+  let : CochainComplex.IsKInjective J := (Classical.choose_spec hmodel).1
+  let eJ := Classical.choice (Classical.choose_spec hmodel).2
+  let L := (CochainComplex.singleFunctor (ModuleCat.{max v u} A) 0).obj
+    ((ModuleCat.uliftFunctor.{v} A).obj ((ModuleCat.restrictScalars q).obj (ModuleCat.of B B)))
+  let C := ModuleCat.coextendScalars.{u,u,max v u} q
+  let R := ModuleCat.restrictScalars.{max v u} q
+  exact (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u,v,max u v + 1} A).hom.mapIso
+      ((Iso.refl _).op.prod eJ.symm) ≪≫
+    derivedHomModelIsoOverRing L J ≪≫
+    DerivedCategory.Q.mapIso (homSingleCoextendIso q J) ≪≫
+    DerivedCategory.Q.mapIso
+      ((Functor.mapHomologicalComplexCompIso (Iso.refl (C ⋙ R)) (ComplexShape.up ℤ)).app J) ≪≫
+    (R.mapDerivedCategoryFactors.app
+      ((C.mapHomologicalComplex (ComplexShape.up ℤ)).obj J)).symm ≪≫
+    R.mapDerivedCategory.mapIso (derivedHomObjIsoCoextend.{u, v} q J inferInstance).symm ≪≫
+    R.mapDerivedCategory.mapIso ((derivedHom.{u, v, u} q).mapIso eJ)
+
+/-- The complex `I → A → A / I`, lifted to the universe of the modules. -/
+private def idealShortComplex {A : Type u} [CommRing A] (I : Ideal A) :
+    ShortComplex (ModuleCat.{max v u} A) :=
+  ModuleCat.shortComplexOfConj
+    (ULift.moduleEquiv (R := A) (M := I))
+    (ULift.moduleEquiv (R := A) (M := A))
+    (ULift.moduleEquiv (R := A) (M := A ⧸ I))
+    I.subtype I.mkQ (LinearMap.exact_subtype_mkQ I).linearMap_comp_eq_zero
+
+/-- The complex `0 → I → A → A / I → 0` is exact. -/
+private theorem idealShortComplex_shortExact {A : Type u} [CommRing A] (I : Ideal A) :
+    (idealShortComplex.{u, v} I).ShortExact :=
+  ModuleCat.shortComplexOfConj_shortExact _ _ _ _ _ (LinearMap.exact_subtype_mkQ I)
+    I.subtype_injective I.mkQ_surjective
+
+/-- `RHom_A(I, K)` is `Hom_A(I, E)` in degree zero, for an ideal `I` of finite length. -/
+private theorem nonempty_homFunctorOverRing_ideal_iso
+    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
+    (K : DerivedCategory (ModuleCat.{max v u} A)) (hK : IsNormalizedDualizingComplex K)
+    (I : Ideal A) (hI : IsFiniteLength A I) (E : ModuleCat.{max v u} A)
+    (i : (ModuleCat.uliftFunctor.{v} A).obj
+      (ModuleCat.of A (IsLocalRing.ResidueField A)) ⟶ E) [Mono i]
+    (hi : Module.IsInjectiveHull i) :
+    Nonempty ((DCAG.DerivedHom.homFunctorOverRing A K).obj
+        (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
+          (idealShortComplex.{u, v} I).X₁)) ≅
+      (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
+        (ModuleCat.of A (I →ₗ[A] E))) := by
+  let N : FiniteLengthModules.{u, v} A :=
+    ⟨(ModuleCat.uliftFunctor.{v} A).obj (ModuleCat.of A I),
+      (ULift.moduleEquiv (R := A) (M := I)).symm.isFiniteLength hI⟩
+  obtain ⟨e⟩ := derivedHomFiniteLengthIsoMatlisDual A K hK E i hi
+  exact ⟨e.app (Opposite.op N) ≪≫ (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).mapIso
+    ((ModuleCat.homLinearEquiv (S := A)
+      (M := (ModuleCat.uliftFunctor.{v} A).obj (ModuleCat.of A I)) (N := E)).toModuleIso ≪≫
+        matlisDualULiftIso I E)⟩
+
+/-- The distinguished triangle `RHom_A(A/I, K) → K → RHom_A(I, K) → RHom_A(A/I, K)[1]`, with the
+outer terms replaced by isomorphic objects. -/
+private theorem exists_distTriang_of_homFunctorOverRing_iso {A : Type u} [CommRing A]
+    (K : DerivedCategory (ModuleCat.{max v u} A)) (I : Ideal A)
+    {X Y : DerivedCategory (ModuleCat.{max v u} A)}
+    (eX : (DCAG.DerivedHom.homFunctorOverRing A K).obj
+      (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
+        (idealShortComplex.{u, v} I).X₃)) ≅ X)
+    (eY : (DCAG.DerivedHom.homFunctorOverRing A K).obj
+      (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
+        (idealShortComplex.{u, v} I).X₁)) ≅ Y) :
+    ∃ (f : X ⟶ K) (g : K ⟶ Y) (δ : Y ⟶ X⟦(1 : ℤ)⟧),
+      Triangle.mk f g δ ∈ distTriang (DerivedCategory (ModuleCat.{max v u} A)) := by
+  let F := DCAG.DerivedHom.homFunctorOverRing A K
+  have hS := idealShortComplex_shortExact.{u, v} I
+  obtain ⟨δ, hδ⟩ := DCAG.DerivedHom.exists_distinguished_derivedHom_overRing A K _
+    hS.singleTriangle_distinguished
+  let eA : F.obj (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
+      (idealShortComplex.{u, v} I).X₂)) ≅ K := derivedRegularHomIso K
+  let T := Triangle.mk (F.map hS.singleTriangle.mor₂.op) (F.map hS.singleTriangle.mor₁.op) δ
+  obtain ⟨δ', hδ'⟩ := CategoryTheory.Pretriangulated.exists_distinguished_of_iso
+    (eX.inv ≫ T.mor₁ ≫ eA.hom) (eA.inv ≫ T.mor₂ ≫ eY.hom)
+    T hδ eX.symm eA.symm eY.symm (by simp) (by simp)
+  exact ⟨_, _, δ', hδ'⟩
+
 /-- **Stacks Project, Tag 0A7S.** If `I` is a finite-length ideal contained in the
 maximal ideal of a Noetherian local ring `A`, a normalized dualizing complex of `A / I`,
 restricted to `A`, fits into a distinguished triangle with the normalized dualizing complex
@@ -356,80 +429,10 @@ theorem exists_distTriang_normalizedDualizing_quotient_finiteLengthIdeal
   have hq : q.Finite := RingHom.Finite.of_surjective q Ideal.Quotient.mk_surjective
   refine ⟨(derivedHom.{u, v, u} q).obj K,
     isNormalizedDualizingComplex_derivedHom q hq K hK, ?_⟩
-  let MI : FiniteLengthModules.{u, v} A :=
-    ⟨(ModuleCat.uliftFunctor.{v} A).obj (ModuleCat.of A I),
-      (ULift.moduleEquiv (R := A) (M := I)).symm.isFiniteLength hIfl⟩
   let i' : (ModuleCat.uliftFunctor.{v} A).obj
       (ModuleCat.of A (IsLocalRing.ResidueField A)) ⟶ E := i
-  let : Mono i' := by change Mono i; infer_instance
-  have hi' : Module.IsInjectiveHull i' := by
-    change Module.IsInjectiveHull i
-    exact hi
-  obtain ⟨eI⟩ := derivedHomFiniteLengthIsoMatlisDual A K hK E i' hi'
-  have hDualI := eI.app (Opposite.op MI)
-  have hMatlis :
-      (matlisDualFiniteLengthFunctor A E).obj (Opposite.op MI) ≅
-        (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
-          (ModuleCat.of A (I →ₗ[A] E)) := by
-    apply (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).mapIso
-    exact (ModuleCat.homLinearEquiv (S := A)
-      (M := (ModuleCat.uliftFunctor.{v} A).obj (ModuleCat.of A I))
-      (N := E)).toModuleIso ≪≫ matlisDualULiftIso I E
-  have hExact : Function.Exact I.subtype I.mkQ := LinearMap.exact_subtype_mkQ I
-  let S : ShortComplex (ModuleCat.{max v u} A) := ModuleCat.shortComplexOfConj
-    (ULift.moduleEquiv (R := A) (M := I))
-    (ULift.moduleEquiv (R := A) (M := A))
-    (ULift.moduleEquiv (R := A) (M := A ⧸ I))
-    I.subtype I.mkQ hExact.linearMap_comp_eq_zero
-  have hS : S.ShortExact :=
-    ModuleCat.shortComplexOfConj_shortExact _ _ _ _ _ hExact
-      I.subtype_injective I.mkQ_surjective
-  have hTri := hS.singleTriangle_distinguished
-  obtain ⟨δraw, hRaw⟩ := DCAG.Perfect.exists_distinguished_derivedHom_overRing A K _ hTri
-  have hIterm :
-      (DCAG.Perfect.homFunctorOverRing A K).obj
-        (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj S.X₁)) ≅
-        (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
-          (ModuleCat.of A (I →ₗ[A] E)) :=
-    hDualI ≪≫ hMatlis
-  have hA : (DCAG.Perfect.homFunctorOverRing A K).obj
-      (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj S.X₂)) ≅ K := by
-    change (DCAG.DerivedHom.derivedHomAdjunctionOverRing A).hom.obj
-      (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
-        ((ModuleCat.uliftFunctor.{v} A).obj (ModuleCat.of A A))), K) ≅ K
-    exact derivedRegularHomIso K
-  have hB : (DCAG.Perfect.homFunctorOverRing A K).obj
-      (Opposite.op ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj S.X₃)) ≅
-        ((ModuleCat.restrictScalars q).mapDerivedCategory).obj
-          ((derivedHom.{u, v, u} q).obj K) := by
-    let hmodel := DCAG.DerivedHom.exists_kInjective_model K
-    let J := Classical.choose hmodel
-    let : CochainComplex.IsKInjective J := (Classical.choose_spec hmodel).1
-    let eJ := Classical.choice (Classical.choose_spec hmodel).2
-    let L := (CochainComplex.singleFunctor (ModuleCat.{max v u} A) 0).obj S.X₃
-    let C := ModuleCat.coextendScalars.{u,u,max v u} q
-    let R := ModuleCat.restrictScalars.{max v u} q
-    exact (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u,v,max u v + 1} A).hom.mapIso
-        ((Iso.refl _).op.prod eJ.symm) ≪≫
-      derivedHomModelIsoOverRing L J ≪≫
-      DerivedCategory.Q.mapIso (homSingleCoextendIso q J) ≪≫
-      DerivedCategory.Q.mapIso
-        ((Functor.mapHomologicalComplexCompIso (Iso.refl (C ⋙ R))
-          (ComplexShape.up ℤ)).app J) ≪≫
-      (R.mapDerivedCategoryFactors.app
-        ((C.mapHomologicalComplex (ComplexShape.up ℤ)).obj J)).symm ≪≫
-      R.mapDerivedCategory.mapIso (derivedHomObjIsoCoextend.{u, v} q J inferInstance).symm ≪≫
-      R.mapDerivedCategory.mapIso ((derivedHom.{u, v, u} q).mapIso eJ)
-  let T := Triangle.mk ((DCAG.Perfect.homFunctorOverRing A K).map
-      (hS.singleTriangle).mor₂.op)
-      ((DCAG.Perfect.homFunctorOverRing A K).map
-        (hS.singleTriangle).mor₁.op) δraw
-  obtain ⟨δ, hδ⟩ := CategoryTheory.Pretriangulated.exists_distinguished_of_iso
-    (hB.inv ≫ T.mor₁ ≫ hA.hom)
-    (hA.inv ≫ T.mor₂ ≫ hIterm.hom)
-    T hRaw hB.symm hA.symm hIterm.symm (by simp) (by simp)
-  exact ⟨_, _, δ, hδ⟩
+  have : Mono i' := inferInstanceAs (Mono i)
+  obtain ⟨eI⟩ := nonempty_homFunctorOverRing_ideal_iso K hK I hIfl E i' hi
+  exact exists_distTriang_of_homFunctorOverRing_iso K I (homFunctorRestrictIso q K) eI
 
 end Dualizing
-
-end

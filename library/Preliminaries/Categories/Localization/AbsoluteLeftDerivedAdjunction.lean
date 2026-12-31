@@ -2,10 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Localization/AbsoluteLeftDerivedAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
 public import Mathlib.CategoryTheory.Functor.Derived.Adjunction
@@ -24,8 +58,6 @@ whenever the left derived functor of `L` is computed by resolutions.
 
 ## Main results
 
-* `CategoryTheory.LeftDerivedByResolutions.isLeftDerivedFunctor_comp_of_resolutions`: a left
-  derived functor computed by resolutions is absolute.
 * `CategoryTheory.Functor.isRightDerivedFunctor_mapDerivedCategory_of_exact` and
   `CategoryTheory.Functor.isRightDerivedFunctor_mapDerivedCategory_comp_of_exact`: the derived
   functor of an exact functor is an absolute right derived functor.
@@ -37,34 +69,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
   CategoryTheory.LeftDerivedByResolutions
 
 universe v₁ v₂ u₁ u₂
-
-namespace CategoryTheory.LeftDerivedByResolutions
-
-/-- **A left derived functor computed by resolutions is absolute.** If `P` is a resolving class
-for `W` and `F` inverts the morphisms of `W` between objects satisfying `P`, then a left derived
-functor `LF` of `F` stays a left derived functor after post-composition with an arbitrary functor
-`Ψ`, the comparison being the whiskered one. -/
-public lemma isLeftDerivedFunctor_comp_of_resolutions
-    {C : Type u₁} [Category.{v₁} C]
-    (W : MorphismProperty C) [W.HasRightCalculusOfFractions]
-    (P : ObjectProperty C)
-    (hP : ∀ X : C, ∃ (Y : C) (_ : P Y) (s : Y ⟶ X), W s)
-    {H D H' : Type*} [Category H] [Category D] [Category H'] (F : C ⥤ H)
-    (hF : ∀ {X Y : C} (s : X ⟶ Y), W s → P X → P Y → IsIso (F.map s))
-    (L : C ⥤ D) [L.IsLocalization W] (LF : D ⥤ H) (α : L ⋙ LF ⟶ F)
-    [LF.IsLeftDerivedFunctor α W] (Ψ : H ⥤ H') :
-    (LF ⋙ Ψ).IsLeftDerivedFunctor ((L.associator LF Ψ).inv ≫ whiskerRight α Ψ) W := by
-  refine isLeftDerivedFunctor_of_isIso_on_resolutions W P hP (F ⋙ Ψ)
-    (fun s hs hX hY => by
-      have := hF s hs hX hY
-      dsimp
-      infer_instance)
-    L (LF ⋙ Ψ) _ (fun X hX => ?_)
-  have := isIso_app_of_resolutions W P hP F hF L LF α X hX
-  dsimp
-  infer_instance
-
-end CategoryTheory.LeftDerivedByResolutions
 
 namespace CategoryTheory
 

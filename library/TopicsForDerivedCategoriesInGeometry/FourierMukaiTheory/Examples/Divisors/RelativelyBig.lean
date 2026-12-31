@@ -5,6 +5,12 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
 public import SchemeTheory.AlgebraicCurves.SeparableClosedPoint
 public import SchemeTheory.Divisors.RelativelyBig.Birational
 import SchemeTheory.CohomologyOfSchemes.DegreeZero
@@ -13,7 +19,9 @@ import SchemeTheory.Divisors.RatCartier.LocalEquation
 import SchemeTheory.Divisors.RelativelyBig.Basic
 import SchemeTheory.EtaleCohomology.StalkEquivalence.FieldFiber
 import SchemeTheory.MoreOnMorphisms.OverAField
-import SchemeTheory.MorphismsOfSchemes.HProjectiveProper.Basic
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceProper
+import SchemeTheory.LimitsOfSchemes.ProjectiveSpace
+import SchemeTheory.Varieties.AmpleCurve.Basic
 import SchemeTheory.Varieties.NormalizationBaseChangeBirational.Basic
 
 /-!
@@ -104,10 +112,10 @@ theorem not_isRelativelyBig_projectiveLine_zero (k : Type u) [Field k] :
   have hP' : ¬ IsAffine (h.fiber w) := fun _ ↦ hP (.of_isIso (inv (h.fiberι w)))
   obtain ⟨e⟩ := hl.nonempty_tensorPower_iso n
   obtain ⟨e'⟩ := nonempty_unit_iso_divisorSheaf_zero P
-  let N : P.Modules := DCAG.SheafOfModules.Invertible.tensorPower P.presheaf P.ringCatSheaf.2
+  let N : P.Modules := DCAG.SheafOfModules.TensorPower.tensorPower P.presheaf P.ringCatSheaf.2
     (divisorSheaf (0 : AlgebraicCycle P ℤ)) (n : ℕ)
   have : DCAG.Ample.IsInvertibleModule P N :=
-    DCAG.SheafOfModules.Invertible.tensorPower_isInvertible P.presheaf P.ringCatSheaf.2 _ _
+    DCAG.SheafOfModules.TensorPower.isInvertible_tensorPower P.presheaf P.ringCatSheaf.2 _ _
   have hw : w ∈ genericPoints (Spec (.of k)) := by
     rw [genericPoints_eq_singleton]
     exact Subsingleton.elim _ _

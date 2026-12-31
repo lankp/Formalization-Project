@@ -2,67 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/TrivialDualityRing/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import Mathlib.CategoryTheory.Abelian.Basic
-public import Mathlib.CategoryTheory.Filtered.Basic
+public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
+public import Mathlib.Algebra.Homology.ShortComplex.Linear
 public import Mathlib.CategoryTheory.Idempotents.Basic
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.BinaryBiproducts
-public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.Categories.EssentiallyConstant.ProObject
-public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegreeHom
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
 public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
+public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality
+public import Preliminaries.MoreOnAlgebra.HomComplex.Basic
 public import Preliminaries.MoreOnAlgebra.HomComplex.RHom
-public import Preliminaries.MoreOnAlgebra.HomComplex.TensorHom
 public import Preliminaries.MoreOnAlgebra.KInjective.ChangeOfRings
-public import Mathlib.CategoryTheory.Adjunction.Additive
-public import Mathlib.CategoryTheory.Functor.Derived.Adjunction
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseLeftDerived
-public import Mathlib.Algebra.Homology.ShortComplex.Linear
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
 
 /-!
-# Derived Hom and restriction of scalars
+# Derived coextension of scalars as a derived functor
 
-For a homomorphism of commutative rings `f : A →+* B`, restriction of scalars identifies the
-derived coextension `RHom(B, -) : D(A) ⥤ D(B)`, read in `D(A)`, with the `A`-valued derived
-functor `RHom_A(B, -)`. This module sets up the two functors being compared, the comparison of
-their derived units, and the resulting isomorphism.
+Let `f : A → B` be a homomorphism of commutative rings. The coextension of scalars `Hom_A(B, -)` has
+a right derived functor `RHom(B, -) : D(A) ⥤ D(B)`. Its cohomology is `Ext_A(B, -)`.
 
 ## Main definitions
 
-* `Dualizing.coextendScalarsToDerivedCategory` — coextension of scalars on the homotopy
-  category, followed by localization.
-* `Dualizing.coextendSingleUnit` — the induced map `Hom_A(B, M) → H^q(RHom(B, M[-q]))`.
-* `Dualizing.HomologyExtComparison` — the specification of a natural, normalized Ext
-  identification for a derived coextension functor.
+* `Dualizing.coextendScalarsToDerivedCategory`: the coextension of scalars of complexes, with values
+  in the derived category.
+* `Dualizing.coextendSingleUnit`: the map `Hom_A(B, M) → H^q(RHom(B, M[-q]))`.
+* `Dualizing.HomologyExtComparison`: a natural isomorphism of the cohomology of `RHom(B, -)` with
+  the groups `Ext_A(B, -)`, with its value on the unit.
 
 ## Main results
 
-* `Dualizing.restrictScalars_mapDerivedCategory_isLeftAdjoint` — restriction of scalars on
-  derived categories is a left adjoint, in any model.
+* `Dualizing.restrictScalars_mapDerivedCategory_isLeftAdjoint`: the restriction of scalars on
+  derived categories is a left adjoint.
 
 ## Implementation notes
 
-Right-derived functors are specified by their universal properties, which allows arbitrary
-models and independent universes for modules and derived morphisms. In particular this applies
-to `Dualizing.derivedHom`; restriction is Mathlib's `Functor.mapDerivedCategory`. The
-isomorphism carries its unit compatibility, hence agrees with the identity on `Hom_A(B, I)` for
-K-injective complexes.
-
-Both derived functors are constructed elsewhere and the comparison is stated with nothing
-assumed in
-`StacksFrontier/RingTheory/Dualizing/CoextendRestrictComparison/Constructed.lean`, as
-`Dualizing.restrictDerivedHomIsoDerivedHomAlong` and
-`Dualizing.derivedHomHomologyLinearEquivExt`.
+The derived functors are given by their universal properties, for all models of the derived
+categories.
 
 ## References
 
@@ -83,15 +60,15 @@ variable {A B : Type u} [CommRing A] [CommRing B]
   [HasDerivedCategory.{wA} (ModuleCat.{max v u} A)]
   [HasDerivedCategory.{wB} (ModuleCat.{max v u} B)]
 
-/-- Coextension of scalars on the homotopy category, followed by localization. -/
+/-- The coextension of scalars on the homotopy category, with values in the derived category. It is
+an abbreviation, since it is a composite of functors of Mathlib. -/
 abbrev coextendScalarsToDerivedCategory (f : A →+* B) :
     HomotopyCategory (ModuleCat.{max v u} A) (.up ℤ) ⥤
       DerivedCategory (ModuleCat.{max v u} B) :=
   (ModuleCat.coextendScalars.{u, u, max v u} f).mapHomotopyCategory (.up ℤ) ⋙
     DerivedCategory.Qh
 
-/-- Module complexes admit K-injective resolutions, so derived coextension exists in any
-chosen model of the derived categories. -/
+/-- The coextension of scalars has a pointwise right derived functor. -/
 instance coextendScalarsToDerivedCategory_hasPointwiseRightDerivedFunctor (f : A →+* B) :
     (coextendScalarsToDerivedCategory.{u, v, wB} f).HasPointwiseRightDerivedFunctor
       (HomotopyCategory.quasiIso (ModuleCat.{max v u} A) (.up ℤ)) := by
@@ -108,7 +85,7 @@ variable (f : A →+* B)
     DerivedCategory (ModuleCat.{max v u} B))
   (α : coextendScalarsToDerivedCategory f ⟶ DerivedCategory.Qh ⋙ RF)
 
-/-- The derived unit induces `Hom_A(B, M) → H^q(RHom(B, M[-q]))`. -/
+/-- The map `Hom_A(B, M) → H^q(RHom(B, M[-q]))` given by the unit of the derived functor. -/
 def coextendSingleUnit (M : ModuleCat.{max v u} A) (q : ℤ) :
     (ModuleCat.coextendScalars.{u, u, max v u} f).obj M ⟶
       (DerivedCategory.homologyFunctor (ModuleCat.{max v u} B) q).obj
@@ -127,10 +104,10 @@ def coextendSingleUnit (M : ModuleCat.{max v u} A) (q : ℤ) :
     (DerivedCategory.homologyFunctor _ q).map
       (RF.map ((DerivedCategory.quotientCompQhIso _).hom.app S))
 
-/-- A natural Ext identification, normalized by the image of the identity of `B` under the
-derived unit on `B[-q]`. -/
+/-- A natural isomorphism of `H^q(RHom(B, K))` with `Ext^q_A(B, K)` that takes the image of the
+identity of `B` to the class of the given morphism. -/
 structure HomologyExtComparison where
-  /-- The linear identification in each degree and at each derived object. -/
+  /-- The isomorphism on an object and in a degree. -/
   linearEquiv (K : DerivedCategory (ModuleCat.{max v u} A)) (q : ℤ) :
     ((ModuleCat.restrictScalars f).obj
       ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} B) q).obj (RF.obj K)) :
@@ -138,13 +115,13 @@ structure HomologyExtComparison where
       DerivedCategory.Ext
         ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
           ((ModuleCat.restrictScalars f).obj (ModuleCat.of B (ULift.{v} B)))) K q
-  /-- Naturality in the derived argument. -/
+  /-- The isomorphism is natural in the object. -/
   naturality {K L : DerivedCategory (ModuleCat.{max v u} A)} (g : K ⟶ L) (q : ℤ)
       (x : (DerivedCategory.homologyFunctor (ModuleCat.{max v u} B) q).obj (RF.obj K)) :
     linearEquiv L q
         (((DerivedCategory.homologyFunctor (ModuleCat.{max v u} B) q).map (RF.map g)) x) =
       linearEquiv K q x ≫ (shiftFunctor _ q).map g
-  /-- Normalization on a morphism from the single-term complex `B[-q]`. -/
+  /-- The value on the image of the identity of `B` under a morphism from `B[-q]`. -/
   unit_app (K : DerivedCategory (ModuleCat.{max v u} A)) (q : ℤ)
       (g : (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) q).obj
         ((ModuleCat.restrictScalars f).obj (ModuleCat.of B (ULift.{v} B))) ⟶ K) :
@@ -156,64 +133,14 @@ structure HomologyExtComparison where
       (((DerivedCategory.singleFunctors (ModuleCat.{max v u} A)).shiftIso q 0 q
         (by simp)).inv.app _) ≫ (shiftFunctor _ q).map g
 
-/-- Restriction of scalars on derived categories, for explicitly given models. -/
-private abbrev restrictDerived {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
-    (hA : HasDerivedCategory.{wA} (ModuleCat.{max v u} A))
-    (hB : HasDerivedCategory.{wB} (ModuleCat.{max v u} B)) :
-    @DerivedCategory (ModuleCat.{max v u} B) _ _ hB ⥤
-      @DerivedCategory (ModuleCat.{max v u} A) _ _ hA :=
-  letI := hA
-  letI := hB
-  (ModuleCat.restrictScalars.{max v u} f).mapDerivedCategory
-
-/-- Restriction of scalars on derived categories factors through the homotopy categories. -/
-private def restrictDerivedFactorsh {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
-    (hA : HasDerivedCategory.{wA} (ModuleCat.{max v u} A))
-    (hB : HasDerivedCategory.{wB} (ModuleCat.{max v u} B)) :
-    (@DerivedCategory.Qh (ModuleCat.{max v u} B) _ _ hB) ⋙ restrictDerived f hA hB ≅
-      (ModuleCat.restrictScalars.{max v u} f).mapHomotopyCategory (.up ℤ) ⋙
-        @DerivedCategory.Qh (ModuleCat.{max v u} A) _ _ hA :=
-  letI := hA
-  letI := hB
-  Functor.mapDerivedCategoryFactorsh (ModuleCat.restrictScalars.{max v u} f)
-
-omit [HasDerivedCategory.{wA} (ModuleCat.{max v u} A)]
-  [HasDerivedCategory.{wB} (ModuleCat.{max v u} B)] in
-/-- Restriction of scalars read on derived categories is a left adjoint, in any model of the
-derived categories: the statement transports from the standard model along the uniqueness of
-localizations. -/
-theorem restrictScalars_mapDerivedCategory_isLeftAdjoint
-    [ha : HasDerivedCategory.{wA} (ModuleCat.{max v u} A)]
-    [hb : HasDerivedCategory.{wB} (ModuleCat.{max v u} B)]
-    (f : A →+* B) :
-    (ModuleCat.restrictScalars.{max v u} f).mapDerivedCategory.IsLeftAdjoint := by
-  let hAs := HasDerivedCategory.standard (ModuleCat.{max v u} A)
-  let hBs := HasDerivedCategory.standard (ModuleCat.{max v u} B)
-  let QAa := @DerivedCategory.Qh (ModuleCat.{max v u} A) _ _ ha
-  let QBa := @DerivedCategory.Qh (ModuleCat.{max v u} B) _ _ hb
-  let QAs := @DerivedCategory.Qh (ModuleCat.{max v u} A) _ _ hAs
-  let QBs := @DerivedCategory.Qh (ModuleCat.{max v u} B) _ _ hBs
-  let WA := HomotopyCategory.quasiIso (ModuleCat.{max v u} A) (.up ℤ)
-  let WB := HomotopyCategory.quasiIso (ModuleCat.{max v u} B) (.up ℤ)
-  let eA := Localization.uniq QAs QAa WA
-  let eB := Localization.uniq QBs QBa WB
-  let F : @DerivedCategory (ModuleCat.{max v u} B) _ _ hb ⥤
-      @DerivedCategory (ModuleCat.{max v u} A) _ _ ha :=
-    eB.inverse ⋙ restrictDerived f hAs hBs ⋙ eA.functor
-  have : F.IsLeftAdjoint := (eB.symm.toAdjunction.comp
-    ((Classical.choice (restrictScalarsDerived_adj_derivedHom.{u, v} f)).comp
-      eA.toAdjunction)).isLeftAdjoint
-  have preIso : QBa ⋙ F ≅ QBa ⋙ restrictDerived f ha hb :=
-    (Functor.associator QBa eB.inverse (restrictDerived f hAs hBs ⋙ eA.functor)).symm ≪≫
-      Functor.isoWhiskerRight (Localization.compUniqFunctor QBs QBa WB).symm.compInverseIso _ ≪≫
-      (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight (restrictDerivedFactorsh f hAs hBs) eA.functor ≪≫
-      Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft _ (Localization.compUniqFunctor QAs QAa WA) ≪≫
-      (restrictDerivedFactorsh f ha hb).symm
-  exact Functor.isLeftAdjoint_of_iso
-    (Localization.liftNatIso QBa WB (QBa ⋙ F) (QBa ⋙ restrictDerived f ha hb) F
-      (restrictDerived f ha hb) preIso)
+/-- The restriction of scalars on derived categories is a left adjoint, for all models of the
+derived categories. -/
+theorem restrictScalars_mapDerivedCategory_isLeftAdjoint :
+    (ModuleCat.restrictScalars.{max v u} f).mapDerivedCategory.IsLeftAdjoint :=
+  let W := HomotopyCategory.quasiIso (ModuleCat.{max v u} A) (.up ℤ)
+  let F := coextendScalarsToDerivedCategory.{u, v, wB} f
+  (restrictScalarsDerivedAdjunction.{u, v} f (F.totalRightDerived DerivedCategory.Qh W)
+    (F.totalRightDerivedUnit DerivedCategory.Qh W)).isLeftAdjoint
 
 end
 
@@ -223,8 +150,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {A B : Type u} [CommRing A] [CommRing B]
 
-/-- The established derived Hom functor has the right-derived universal property for its
-total-derived unit, so it can be used directly in both comparisons. -/
+/-- The functor `derivedHom` is a right derived functor of the coextension of scalars. -/
 instance derivedHom_isRightDerivedFunctor (f : A →+* B) :
     (derivedHom.{u, v} f).IsRightDerivedFunctor
       ((coextendScalarsToDerivedCategory f).totalRightDerivedUnit DerivedCategory.Qh

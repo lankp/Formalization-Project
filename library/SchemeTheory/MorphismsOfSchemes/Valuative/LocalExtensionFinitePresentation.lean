@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Valuative/LocalExtensionFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -13,37 +13,13 @@ public import SchemeTheory.MorphismsOfSchemes.Valuative.LocalExtension
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Extending a local homomorphism: the finite-presentation case
-
-A local homomorphism between the local rings at two points over the same point of a base scheme
-is induced by a morphism on an open neighbourhood of the source point when the target is locally
-of finite presentation, with no condition on the source.
-
-The finite-type case for a source with injective germ maps is Mathlib's
-`AlgebraicGeometry.spread_out_of_isGermInjective`, and the finite-type case for a reduced source
-with finitely many irreducible components is
-`AlgebraicGeometry.exists_open_morphism_inducing_localHom_of_isReduced` in
-`SchemeTheory.MorphismsOfSchemes.Valuative.LocalExtension`. This module supplies the
-remaining case, which needs no germ injectivity: a finitely presented algebra map out of the
-stalk descends to one of the sections over an affine open, because the stalk is a filtered
-colimit of those section rings.
+# Extending a homomorphism of local rings to an open neighbourhood
 
 ## Main results
 
-* `AlgebraicGeometry.exists_open_morphism_inducing_localHom_of_locallyOfFinitePresentation`
-  gives the finite-presentation case without a condition on the source.
-
-## Implementation notes
-
-The statement records the image of the source point and the equality of stalk maps explicitly;
-the equality uses the canonical stalk isomorphism for an open subscheme. Compatibility over the
-base, and the assertion that the resulting morphism is over the base, are explicit.
-
-The stalk-descent step is `RingHom.EssFiniteType.exists_eq_comp_ι_app_of_isColimit` applied to
-the colimit cocone of sections over the open neighbourhoods of the point.
-
-The declaration carries no `@[stacks]` attribute: Tag 0BX6's "local_extension" subname is
-already placed, on the finite-type case in the module named above.
+* `AlgebraicGeometry.exists_open_morphism_inducing_localHom_of_locallyOfFinitePresentation`: let `Y`
+  be locally of finite presentation over `S`. A local homomorphism `𝒪_{Y,y} → 𝒪_{X,x}` over `S`
+  comes from a morphism over `S` on an open neighbourhood of `x`.
 
 ## References
 
@@ -59,6 +35,22 @@ universe u
 namespace AlgebraicGeometry
 
 
+/-- The sections of `X` over the open neighbourhoods of `x`, with the germs as maps to the local
+ring at `x`. -/
+private noncomputable def germCocone (X : Scheme.{u}) (x : X) :
+    Limits.Cocone ((OpenNhds.inclusion x).op ⋙ X.presheaf) where
+  pt := X.presheaf.stalk x
+  ι.app i := X.presheaf.germ ((OpenNhds.inclusion x).obj i.unop) x i.unop.2
+  ι.naturality i j f := by
+    simpa using X.presheaf.germ_res ((OpenNhds.inclusion x).map f.unop) x j.unop.2
+
+/-- The local ring at `x` is the colimit of the sections over the open neighbourhoods of `x`. -/
+private noncomputable def germCoconeIsColimit (X : Scheme.{u}) (x : X) :
+    Limits.IsColimit (germCocone X x) :=
+  .ofIsoColimit (Limits.colimit.isColimit _) (Limits.Cocone.ext (Iso.refl _))
+
+/-- A homomorphism to `𝒪_{X,x}` from an algebra of finite presentation over a ring that maps to
+`Γ(X, 𝒪_X)` factors through the sections over an open neighbourhood of `x`. -/
 private lemma exists_germ_comp_of_finitePresentation
     {X : Scheme.{u}} {x : X} {R A : CommRingCat.{u}}
     (φ : A →+* X.presheaf.stalk x) (φRA : R →+* A) (φRX : R →+* Γ(X, ⊤))
@@ -67,56 +59,25 @@ private lemma exists_germ_comp_of_finitePresentation
     ∃ (U : X.Opens) (hxU : x ∈ U) (ψ : A →+* Γ(X, U)),
       φ = (X.presheaf.germ U x hxU).hom.comp ψ ∧
       ψ.comp φRA = (X.presheaf.map (homOfLE (show U ≤ ⊤ from le_top)).op).hom.comp φRX := by
-  classical
   let D := (OpenNhds.inclusion x).op ⋙ X.presheaf
-  let c : CategoryTheory.Limits.Cocone D :=
-    { pt := X.presheaf.stalk x
-      ι :=
-        { app i := X.presheaf.germ ((OpenNhds.inclusion x).obj i.unop) x i.unop.2
-          naturality := by
-            intro i j f
-            simpa [D] using X.presheaf.germ_res
-              ((OpenNhds.inclusion x).map f.unop) x j.unop.2 } }
-  let hc : Limits.IsColimit c :=
-    .ofIsoColimit (Limits.colimit.isColimit D) (Limits.Cocone.ext (Iso.refl _))
-  let top : OpenNhds x := ⟨⊤, trivial⟩
-  let d (i : ((OpenNhds x)ᵒᵖ)) :
-      (Opposite.op top : (OpenNhds x)ᵒᵖ) ⟶ i :=
+  let d (i : (OpenNhds x)ᵒᵖ) : Opposite.op (⊤ : OpenNhds x) ⟶ i :=
     Opposite.op (homOfLE (show i.unop ≤ (⊤ : OpenNhds x) from le_top))
-  have hmap (i : (OpenNhds x)ᵒᵖ) :
-      (D.map (d i)).hom =
-        (X.presheaf.map (homOfLE (show (OpenNhds.inclusion x).obj i.unop ≤ ⊤
-          from le_top)).op).hom := rfl
-  let α : (Functor.const ((OpenNhds x)ᵒᵖ)).obj R ⟶ D :=
-    { app i := CommRingCat.ofHom ((D.map (d i)).hom.comp φRX)
-      naturality := by
-        intro i j f
-        have hD : D.map (d i ≫ f) = D.map (d j) := congrArg D.map (Subsingleton.elim _ _)
-        rw [Functor.map_comp] at hD
-        apply CommRingCat.hom_ext
-        change (D.map (d j)).hom.comp φRX =
-          (D.map f).hom.comp ((D.map (d i)).hom.comp φRX)
-        exact congrArg (fun k : D.obj (Opposite.op (⊤ : OpenNhds x)) ⟶ D.obj j =>
-          k.hom.comp φRX) hD.symm }
+  let α : (Functor.const (OpenNhds x)ᵒᵖ).obj R ⟶ D :=
+    { app i := CommRingCat.ofHom φRX ≫ D.map (d i)
+      naturality i j f := (Category.id_comp _).trans <|
+        (congrArg (CommRingCat.ofHom φRX ≫ ·) (D.map_comp (d i) f)).trans
+          (Category.assoc _ _ _).symm }
   have hcompat (i : (OpenNhds x)ᵒᵖ) :
-      CommRingCat.ofHom φRA ≫ CommRingCat.ofHom φ = α.app i ≫ c.ι.app i := by
-    apply CommRingCat.hom_ext
-    calc
-      φ.comp φRA = (X.presheaf.germ ⊤ x trivial).hom.comp φRX := e
-      _ = (c.ι.app (Opposite.op top)).hom.comp φRX := rfl
-      _ = ((c.ι.app i).hom.comp (D.map (d i)).hom).comp φRX := by
-        rw [← CommRingCat.hom_comp, c.w (d i)]
-      _ = (c.ι.app i).hom.comp (α.app i).hom := by
-            simp only [α]
-            rfl
-  obtain ⟨i, ψ, hψ, hφ⟩ :=
-    RingHom.EssFiniteType.exists_eq_comp_ι_app_of_isColimit
-      (R := R) (F := D) (α := α) (f := CommRingCat.ofHom φRA)
-      (c := c) (hc := hc) hfp (CommRingCat.ofHom φ) (fun i ↦ hcompat i)
-  have hh := congrArg CommRingCat.Hom.hom hψ
-  simp only [α, hmap i] at hh
-  exact ⟨i.unop.1, i.unop.2, ψ.hom, congrArg CommRingCat.Hom.hom hφ, hh⟩
+      CommRingCat.ofHom φRA ≫ CommRingCat.ofHom φ = α.app i ≫ (germCocone X x).ι.app i := by
+    refine (CommRingCat.hom_ext e).trans ?_
+    exact (congrArg (CommRingCat.ofHom φRX ≫ ·) ((germCocone X x).w (d i))).symm
+  obtain ⟨i, ψ, hψ, hφ⟩ := RingHom.EssFiniteType.exists_eq_comp_ι_app_of_isColimit (R := R)
+    (F := D) (α := α) (f := CommRingCat.ofHom φRA) (c := germCocone X x)
+    (hc := germCoconeIsColimit X x) hfp (CommRingCat.ofHom φ) hcompat
+  exact ⟨i.unop.1, i.unop.2, ψ.hom, congrArg CommRingCat.Hom.hom hφ,
+    congrArg CommRingCat.Hom.hom hψ⟩
 
+/-- The neighbourhood in `exists_germ_comp_of_finitePresentation` can be taken affine. -/
 private lemma exists_lift_of_finitePresentation
     {X : Scheme.{u}} {x : X} {R A : CommRingCat.{u}}
     (φ : A →+* X.presheaf.stalk x) (φRA : R →+* A) (φRX : R →+* Γ(X, ⊤))
@@ -144,6 +105,8 @@ private lemma exists_lift_of_finitePresentation
       rw [← CommRingCat.hom_comp, ← X.presheaf.map_comp (homOfLE _).op (homOfLE iVV₀).op]; rfl
     rw [← hmapcomp, RingHom.comp_assoc, RingHom.comp_assoc, h₂]
 
+/-- If a ring map `χ : Γ(Y, V) → Γ(Z, W)` induces the map `θ` of local rings, the morphism `W ⟶ Y`
+given by `χ` induces `θ`. -/
 private lemma fromSpecStalk_comp_of_SpecMap_germ_eq {Y Z : Scheme.{u}} {V : Y.Opens}
     (hV : IsAffineOpen V) {y : Y} (hyV : y ∈ V) {z : Z} {W : Z.Opens} (hzW : z ∈ W)
     (χ : Γ(Y, V) ⟶ Γ(Z, W)) (θ : Y.presheaf.stalk y ⟶ Z.presheaf.stalk z)
@@ -160,8 +123,8 @@ private lemma fromSpecStalk_comp_of_SpecMap_germ_eq {Y Z : Scheme.{u}} {V : Y.Op
       congrArg (· ≫ hV.fromSpec) hSpecRing
     _ = _ := by rw [← W.fromSpecStalkOfMem_toSpecΓ_assoc z hzW]
 
-/-- The germ at `x` over an open `U`, followed by the inverse of the stalk isomorphism of the open
-subscheme `U`, is the germ over `⊤` of `U` precomposed with the restriction along `U.ι`. -/
+/-- Taking germs at a point of an open `U` is compatible with the isomorphism of the local rings of
+`X` and of the open subscheme `U`. -/
 lemma Scheme.Opens.germ_comp_stalkIso_inv_eq_appLE {X : Scheme.{u}} (U : X.Opens) {x : X}
     (hx : x ∈ U) (eU : (⊤ : U.toScheme.Opens) ≤ U.ι ⁻¹ᵁ U) :
     X.presheaf.germ U x hx ≫ (U.stalkIso ⟨x, hx⟩).inv =
@@ -175,8 +138,8 @@ lemma Scheme.Opens.germ_comp_stalkIso_inv_eq_appLE {X : Scheme.{u}} (U : X.Opens
         (congrArg (U.ι.app U ≫ ·)
           (U.toScheme.presheaf.germ_res (homOfLE eU) ⟨x, hx⟩ trivial)).symm
 
-/-- For an open subscheme `U`, the stalk isomorphism intertwines `U.fromSpecStalk x ≫ U.ι` with
-`X.fromSpecStalk x`. -/
+/-- The isomorphism of the local rings of `X` and of an open subscheme `U` is compatible with the
+morphisms from their spectra to `X`. -/
 lemma Scheme.Opens.SpecMap_stalkIso_hom_fromSpecStalk_ι {X : Scheme.{u}} (U : X.Opens) (x : U) :
     Spec.map (U.stalkIso x).hom ≫ U.toScheme.fromSpecStalk x ≫ U.ι =
       X.fromSpecStalk (U.ι x) := by
@@ -189,8 +152,9 @@ lemma Scheme.Opens.SpecMap_stalkIso_hom_fromSpecStalk_ι {X : Scheme.{u}} (U : X
   rw [← Scheme.SpecMap_stalkMap_fromSpecStalk (f := U.ι) (x := x), ← Category.assoc, hcancel]
   simp
 
-/-- Over an affine base, a morphism `W ⟶ Y` built from a ring map `ψ : Γ(Y, V) ⟶ Γ(X, W)`
-compatible with the base is a morphism over the base. -/
+/-- Let `X` and `Y` be schemes over `S`, with affine opens `W` and `V` over an affine open `T` of
+`S`. The morphism `W ⟶ Y` given by a homomorphism `Γ(Y, V) → Γ(X, W)` of `Γ(S, T)`-algebras is a
+morphism over `S`. -/
 lemma toSpecΓ_SpecMap_fromSpec_comp_of_appLE_eq {S X Y : Scheme.{u}} (p : X ⟶ S) (q : Y ⟶ S)
     {T : S.Opens} (hT : IsAffineOpen T) {V : Y.Opens} (hV : IsAffineOpen V) (hVT : V ≤ q ⁻¹ᵁ T)
     {W : X.Opens} (hW : IsAffineOpen W) (hWT : W ≤ p ⁻¹ᵁ T) (ψ : Γ(Y, V) ⟶ Γ(X, W))
@@ -199,8 +163,8 @@ lemma toSpecΓ_SpecMap_fromSpec_comp_of_appLE_eq {S X Y : Scheme.{u}} (p : X ⟶
   rw [← IsAffineOpen.SpecMap_appLE_fromSpec q hT hV hVT, ← Spec.map_comp_assoc, ← h,
     IsAffineOpen.SpecMap_appLE_fromSpec p hT hW hWT, ← Category.assoc, hW.toSpecΓ_fromSpec]
 
-/-- A map of stalks compatible over the base `S` matches the germs over an affine open `T` of `S`
-and an open `V ≤ pY ⁻¹ᵁ T`. -/
+/-- A homomorphism `𝒪_{Y,y} → 𝒪_{X,x}` over `S` is compatible with the pullbacks of the sections of
+`𝒪_S` over an open `T`. -/
 lemma appLE_germ_comp_eq_app_germ {S X Y : Scheme.{u}} (pX : X ⟶ S) (pY : Y ⟶ S) {x : X} {y : Y}
     (e : pX x = pY y) (φ : Y.presheaf.stalk y ⟶ X.presheaf.stalk x)
     (hφ : pY.stalkMap y ≫ φ =
@@ -217,8 +181,7 @@ lemma appLE_germ_comp_eq_app_germ {S X Y : Scheme.{u}} (pX : X ⟶ S) (pY : Y �
       rw [hφ, TopCat.Presheaf.germ_stalkSpecializes_assoc]
       exact Scheme.Hom.germ_stalkMap pX T x hxT
 
-/-- Composing with the inverse of the stalk isomorphism of `pX ⁻¹ᵁ T`, a map of stalks compatible
-over the base matches the germs over `V` and over the whole open subscheme `pX ⁻¹ᵁ T`. -/
+/-- The statement of `appLE_germ_comp_eq_app_germ` with `X` replaced by the preimage of `T`. -/
 lemma appLE_germ_comp_stalkIso_inv_eq_appLE_germ {S X Y : Scheme.{u}} (pX : X ⟶ S) (pY : Y ⟶ S)
     {x : X} {y : Y} (e : pX x = pY y) (φ : Y.presheaf.stalk y ⟶ X.presheaf.stalk x)
     (hφ : pY.stalkMap y ≫ φ =
@@ -238,8 +201,8 @@ lemma appLE_germ_comp_stalkIso_inv_eq_appLE_germ {S X Y : Scheme.{u}} (pX : X �
       exact congrArg (· ≫ _)
         (Scheme.Hom.appLE_comp_appLE (pX ⁻¹ᵁ T).ι pX T (pX ⁻¹ᵁ T) ⊤ le_rfl _)
 
-/-- A factorisation of `Spec.map (φ ≫ (U.stalkIso x).inv) ≫ Y.fromSpecStalk y` through an open
-`W` of the open subscheme `U` transports to the image of `W` in `X`. -/
+/-- Let `W` be an open of an open subscheme `U` of `X`. If a morphism on `W` induces a map of local
+rings at `x`, so does the corresponding morphism on the image of `W` in `X`. -/
 lemma SpecMap_fromSpecStalk_eq_isoImage_inv_comp {X Y : Scheme.{u}} {U : X.Opens} {x : U}
     {W : U.toScheme.Opens} (hxW : x ∈ W) (hxU : x.1 ∈ U.ι ''ᵁ W) {y : Y}
     (φ : Y.presheaf.stalk y ⟶ X.presheaf.stalk x.1) (f : W.toScheme ⟶ Y)
@@ -270,8 +233,37 @@ lemma SpecMap_fromSpecStalk_eq_isoImage_inv_comp {X Y : Scheme.{u}} {U : X.Opens
     simp
   rw [hspecMap, Category.assoc, h, ← Category.assoc, hfrom', Category.assoc]
 
-/-- **Stacks Project, Tag 0BX6 (local extension), finite-presentation case.** A compatible
-local homomorphism of local rings is induced by a morphism on an open neighbourhood. -/
+/-- Let `x` be a point of a scheme `X` over an affine open `T` of `S`, and `V` an affine open
+neighbourhood of `y` in `Y` over `T`, with `Y` locally of finite presentation over `S`. A
+homomorphism `𝒪_{Y,y} ⟶ 𝒪_{X,x}` over `Γ(S, T)` is induced by a morphism over `S` from an open
+neighbourhood of `x` to `Y`. -/
+private lemma exists_hom_opens_of_appLE_germ_comp_eq {S X Y : Scheme.{u}} (pX : X ⟶ S) (pY : Y ⟶ S)
+    [LocallyOfFinitePresentation pY] {x : X} {y : Y} (φ : Y.presheaf.stalk y ⟶ X.presheaf.stalk x)
+    {T : S.Opens} (hT : IsAffineOpen T) {V : Y.Opens} (hV : IsAffineOpen V) (hyV : y ∈ V)
+    (hVT : V ≤ pY ⁻¹ᵁ T) (hXT : ⊤ ≤ pX ⁻¹ᵁ T)
+    (h : pY.appLE T V hVT ≫ Y.presheaf.germ V y hyV ≫ φ =
+      pX.appLE T ⊤ hXT ≫ X.presheaf.germ ⊤ x trivial) :
+    ∃ (W : X.Opens) (hxW : x ∈ W) (f : W.toScheme ⟶ Y), f ≫ pY = W.ι ≫ pX ∧
+      Spec.map φ ≫ Y.fromSpecStalk y = W.fromSpecStalkOfMem x hxW ≫ f := by
+  obtain ⟨W, hxW, ψ, h₁, h₂, hW⟩ := exists_lift_of_finitePresentation
+    (φ.hom.comp (Y.presheaf.germ V y hyV).hom) (pY.appLE T V hVT).hom (pX.appLE T ⊤ hXT).hom
+    (pY.finitePresentation_appLE hT hV hVT)
+    (by simpa only [CommRingCat.hom_comp] using congrArg CommRingCat.Hom.hom h)
+  have hWT : W ≤ pX ⁻¹ᵁ T := le_top.trans hXT
+  have hbaseW : pX.appLE T W hWT = pY.appLE T V hVT ≫ CommRingCat.ofHom ψ := by
+    rw [← pX.appLE_map hXT (homOfLE (show W ≤ ⊤ from le_top)).op]
+    exact CommRingCat.hom_ext h₂
+  refine ⟨W, hxW, W.toSpecΓ ≫ Spec.map (CommRingCat.ofHom ψ) ≫ hV.fromSpec, ?_,
+    fromSpecStalk_comp_of_SpecMap_germ_eq hV hyV hxW (CommRingCat.ofHom ψ) φ ?_⟩
+  · simp only [Category.assoc]
+    exact toSpecΓ_SpecMap_fromSpec_comp_of_appLE_eq pX pY hT hV hVT hW hWT _ hbaseW
+  · exact (Spec.map_comp _ _).symm.trans
+      ((congrArg Spec.map (CommRingCat.hom_ext h₁)).trans (Spec.map_comp _ _))
+
+/-- **Stacks 0BX6, for morphisms locally of finite presentation.** Let `X` and `Y` be schemes over
+`S` with `Y` locally of finite presentation, and `x` and `y` points over the same point of `S`. A
+local homomorphism `𝒪_{Y,y} → 𝒪_{X,x}` of `𝒪_{S,s}`-algebras is induced by a morphism over `S` from
+an open neighbourhood of `x` to `Y` that sends `x` to `y`. -/
 @[stacks 0BX6 "local_extension", ega "I 6.5.1" "(ii)"]
 public lemma exists_open_morphism_inducing_localHom_of_locallyOfFinitePresentation
     {S X Y : Scheme.{u}} (pX : X ⟶ S) (pY : Y ⟶ S)
@@ -300,43 +292,16 @@ public lemma exists_open_morphism_inducing_localHom_of_locallyOfFinitePresentati
     Y.isBasis_affineOpens.exists_subset_of_mem_open hyT (pY ⁻¹ᵁ T).2
   let U₀ : X.Opens := pX ⁻¹ᵁ T
   let x₀ : U₀ := ⟨x, hxT⟩
-  let pX₀ : U₀.toScheme ⟶ S := U₀.ι ≫ pX
-  let φ₀ : Y.presheaf.stalk y ⟶ U₀.toScheme.presheaf.stalk x₀ := φ ≫ (U₀.stalkIso x₀).inv
   have iVU' : V ≤ pY ⁻¹ᵁ T := fun _ hz ↦ iVU hz
-  let β := pY.appLE T V iVU'
-  have eXT : ⊤ ≤ pX₀ ⁻¹ᵁ T := fun z _ ↦ z.2
-  let α := pX₀.appLE T ⊤ eXT
-  have hbase₀ : β ≫ Y.presheaf.germ V y hyV ≫ φ₀ =
-      α ≫ U₀.toScheme.presheaf.germ ⊤ x₀ trivial :=
-    appLE_germ_comp_stalkIso_inv_eq_appLE_germ pX pY e φ
-      (localHom_compat pX pY x y hx hy phi hphiS) hxT hyV iVU'
-  obtain ⟨W, hxW, ψ, h₁, h₂, hW⟩ := exists_lift_of_finitePresentation
-    (φ₀.hom.comp (Y.presheaf.germ V y hyV).hom) β.hom α.hom
-    (hfin.finitePresentation_appLE hT hVaff iVU')
-    (by simpa only [CommRingCat.hom_comp] using congrArg CommRingCat.Hom.hom hbase₀)
-  have iW : W ≤ pX₀ ⁻¹ᵁ T := fun z _ ↦ z.2
-  have happW : α ≫ U₀.toScheme.presheaf.map (homOfLE (show W ≤ ⊤ from le_top)).op =
-      pX₀.appLE T W iW := by
-    simpa [α] using pX₀.appLE_map eXT (homOfLE (show W ≤ ⊤ from le_top)).op
-  have hbaseW : pX₀.appLE T W iW = β ≫ CommRingCat.ofHom ψ := by
-    rw [← happW]
-    exact CommRingCat.hom_ext h₂
-  let f₀ : W.toScheme ⟶ Y := W.toSpecΓ ≫ Spec.map (CommRingCat.ofHom ψ) ≫ hVaff.fromSpec
-  have h₁cat : Y.presheaf.germ V y hyV ≫ φ₀ =
-      CommRingCat.ofHom ψ ≫ U₀.toScheme.presheaf.germ W x₀ hxW := CommRingCat.hom_ext h₁
-  have hSpecRing : Spec.map φ₀ ≫ Spec.map (Y.presheaf.germ V y hyV) =
-      Spec.map (U₀.toScheme.presheaf.germ W x₀ hxW) ≫ Spec.map (CommRingCat.ofHom ψ) :=
-    (Spec.map_comp _ _).symm.trans ((congrArg Spec.map h₁cat).trans (Spec.map_comp _ _))
-  have hspec₀ : Spec.map φ₀ ≫ Y.fromSpecStalk y = W.fromSpecStalkOfMem x₀ hxW ≫ f₀ :=
-    fromSpecStalk_comp_of_SpecMap_germ_eq hVaff hyV hxW (CommRingCat.ofHom ψ) φ₀ hSpecRing
+  obtain ⟨W, hxW, f₀, hf₀, hspec₀⟩ := exists_hom_opens_of_appLE_germ_comp_eq (U₀.ι ≫ pX) pY
+    (φ ≫ (U₀.stalkIso x₀).inv) hT hVaff hyV iVU' (fun z _ ↦ z.2)
+    (appLE_germ_comp_stalkIso_inv_eq_appLE_germ pX pY e φ
+      (stalkMap_comp_eq_stalkSpecializes_comp_stalkMap pX pY x y hx hy phi hphiS) hxT hyV iVU')
   have hxU : x ∈ U₀.ι ''ᵁ W := ⟨x₀, hxW, rfl⟩
   have hf : ((U₀.ι.isoImage W).inv ≫ f₀) ≫ pY = (U₀.ι ''ᵁ W).ι ≫ pX := by
-    have hf₀ : f₀ ≫ pY = W.ι ≫ pX₀ := by
-      simp only [f₀, Category.assoc]
-      exact toSpecΓ_SpecMap_fromSpec_comp_of_appLE_eq pX₀ pY hT hVaff iVU' hW iW _ hbaseW
     rw [Category.assoc, hf₀]
-    simp [pX₀]
-  exact ⟨_, hxU, _, hf, finish_local_extension_of_spec_eq pX pY x y φ hphi _ hxU _
-    (SpecMap_fromSpecStalk_eq_isoImage_inv_comp hxW hxU φ f₀ hspec₀) hf⟩
+    simp
+  exact ⟨_, hxU, _, hf, stalkMap_eq_of_specMap_comp_fromSpecStalk_eq φ hphi hxU _
+    (SpecMap_fromSpecStalk_eq_isoImage_inv_comp hxW hxU φ f₀ hspec₀)⟩
 
 end AlgebraicGeometry

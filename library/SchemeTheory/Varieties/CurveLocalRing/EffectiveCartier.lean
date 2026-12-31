@@ -2,10 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CurveLocalRing/EffectiveCartier.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
+public import SchemeTheory.Divisors.FittingIdeals.Basic
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.ResidueField
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Criteria
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.Descent.SectionUniverseLiftColimits
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
+public import Preliminaries.CommutativeAlgebra.Ideal.GoingUpGoingDown.Defs
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.Categories.Functor.Bifunctor
 public import SchemeTheory.Divisors.StalkLocallyPrincipal
 public import SchemeTheory.Varieties.CurveLocalRing.Basic
 import Preliminaries.Tags.EgaSgaAttribute
@@ -13,38 +24,25 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # A closed point of a curve as an effective Cartier divisor
 
-Let `k` be a field, let `X` be a curve over `k` and let `x` be a closed point of `X`, regarded as
-a reduced closed subscheme of `X` with sheaf of ideals `ℐ`. Then `ℐ` is an invertible
-`𝒪_X`-module, equivalently `x` is an effective Cartier divisor on `X`, exactly when `𝒪_{X,x}` is
-regular, equivalently normal, equivalently a discrete valuation ring.
+A closed point `x` of a curve over a field, with its reduced structure, is an effective Cartier
+divisor if and only if the local ring `𝒪_{X,x}` is regular, or normal, or a discrete valuation ring.
 
 ## Main results
 
-* `AlgebraicGeometry.ideal_vanishingIdeal_singleton`: on an affine open `U` around `x` the ideal
-  cut out by the reduced point is the prime of `x`.
+* `AlgebraicGeometry.ideal_vanishingIdeal_singleton`: on an affine open the ideal of the point `x`
+  is the prime ideal of `x`.
 * `AlgebraicGeometry.map_germ_ideal_vanishingIdeal_singleton`: its stalk at `x` is the maximal
-  ideal of `𝒪_{X,x}`.
-* `AlgebraicGeometry.isEffectiveCartierDivisor_vanishingIdeal_of_isDiscreteValuationRing`: on a
-  locally Noetherian integral scheme, a closed point whose local ring is a discrete valuation ring
-  is an effective Cartier divisor.
-* `AlgebraicGeometry.isPrincipal_maximalIdeal_stalk_of_isEffectiveCartierDivisor`: if a closed
-  point is an effective Cartier divisor, the maximal ideal of its local ring is principal.
-* `AlgebraicGeometry.isEffectiveCartierDivisor_closedPoint_tfae_of_isCurve`: at a closed point of
-  a curve, regularity, normality and the discrete valuation ring property of `𝒪_{X,x}` are
-  equivalent to `x` being an effective Cartier divisor.
-
-## Implementation notes
-
-The reduced point is `AlgebraicGeometry.Scheme.IdealSheafData.vanishingIdeal ⟨{x}, hx⟩`, the
-largest ideal sheaf with support `{x}`, whose quotient is the reduced induced structure. Being an
-effective Cartier divisor, `DCAG.Divisors.IsEffectiveCartierDivisor I`, is by definition the
-statement that the ideal sheaf `I` is an invertible `𝒪_X`-module, so a single predicate expresses
-both that `ℐ` is invertible and that `x` is an effective Cartier divisor.
+  ideal.
+* `AlgebraicGeometry.isEffectiveCartierDivisor_vanishingIdeal_of_isDiscreteValuationRing`: a closed
+  point of a locally Noetherian integral scheme is an effective Cartier divisor if its local ring is
+  a discrete valuation ring.
+* `AlgebraicGeometry.isPrincipal_maximalIdeal_stalk_of_isEffectiveCartierDivisor`: the maximal ideal
+  of the local ring at an effective Cartier divisor is principal.
+* `AlgebraicGeometry.isEffectiveCartierDivisor_closedPoint_tfae_of_isCurve`: the equivalence.
 
 ## References
 
 * [Stacks Project, Tag 0B8Y](https://stacks.math.columbia.edu/tag/0B8Y)
-* [Stacks Project, Tag 0AG8](https://stacks.math.columbia.edu/tag/0AG8)
 * [Stacks Project, Tag 00PD](https://stacks.math.columbia.edu/tag/00PD)
 * [Stacks Project, Tag 01WR](https://stacks.math.columbia.edu/tag/01WR)
 -/
@@ -61,13 +59,13 @@ variable {X : Scheme.{u}}
 
 /-- On an affine open `U` around a closed point `x`, the ideal of `Γ(X, U)` defining the reduced
 subscheme `{x}` is the prime corresponding to `x`. -/
-public theorem ideal_vanishingIdeal_singleton {x : X} (hx : IsClosed ({x} : Set X))
+theorem ideal_vanishingIdeal_singleton {x : X} (hx : IsClosed ({x} : Set X))
     (U : X.affineOpens) (hxU : x ∈ (U : Set X)) :
     (Scheme.IdealSheafData.vanishingIdeal (⟨{x}, hx⟩ : Closeds X)).ideal U
       = (U.2.primeIdealOf (⟨x, hxU⟩ : U.1)).asIdeal := by
   have hpre : (U.2.fromSpec ⁻¹' ((⟨{x}, hx⟩ : Closeds X) : Set X))
       = {U.2.primeIdealOf (⟨x, hxU⟩ : U.1)} :=
-    Set.eq_singleton_iff_unique_mem.mpr ⟨U.2.fromSpec_primeIdealOf (⟨x, hxU⟩ : U.1), fun q hq =>
+    Set.eq_singleton_iff_unique_mem.mpr ⟨U.2.fromSpec_primeIdealOf (⟨x, hxU⟩ : U.1), fun q hq ↦
       (U.2.fromSpec.isOpenEmbedding (H := U.2.isOpenImmersion_fromSpec)).injective
         ((hq : U.2.fromSpec.base q = x).trans (U.2.fromSpec_primeIdealOf (⟨x, hxU⟩ : U.1)).symm)⟩
   rw [Scheme.IdealSheafData.vanishingIdeal_ideal]
@@ -76,7 +74,7 @@ public theorem ideal_vanishingIdeal_singleton {x : X} (hx : IsClosed ({x} : Set 
 
 /-- The stalk at `x` of the ideal sheaf of the reduced closed point `x` is the maximal ideal of
 `𝒪_{X,x}`. -/
-public theorem map_germ_ideal_vanishingIdeal_singleton {x : X} (hx : IsClosed ({x} : Set X))
+theorem map_germ_ideal_vanishingIdeal_singleton {x : X} (hx : IsClosed ({x} : Set X))
     (U : X.affineOpens) (hxU : x ∈ (U : Set X)) :
     Ideal.map (X.presheaf.germ U.1 x hxU).hom
         ((Scheme.IdealSheafData.vanishingIdeal (⟨{x}, hx⟩ : Closeds X)).ideal U)
@@ -87,14 +85,24 @@ public theorem map_germ_ideal_vanishingIdeal_singleton {x : X} (hx : IsClosed ({
   exact IsLocalization.AtPrime.map_eq_maximalIdeal
     (U.2.primeIdealOf (⟨x, hxU⟩ : U.1)).asIdeal (X.presheaf.stalk x)
 
-/-- A closed point is the whole support of its own reduced structure. -/
-public theorem supportSet_vanishingIdeal_singleton {x : X} (hx : IsClosed ({x} : Set X)) :
+/-- The stalk at `x` of the ideal sheaf of the reduced closed point `x` is the maximal ideal of the
+local ring. -/
+theorem IdealSheafData.stalk_vanishingIdeal_singleton (x : X) (hx : IsClosed ({x} : Set X)) :
+    IdealSheafData.stalk (Scheme.IdealSheafData.vanishingIdeal ⟨{x}, hx⟩) x =
+      maximalIdeal (X.presheaf.stalk x) := by
+  have hxU : x ∈ (⟨(X.affineCover.f (X.affineCover.idx x)).opensRange,
+      isAffineOpen_opensRange _⟩ : X.affineOpens).1 := X.affineCover.covers x
+  rw [IdealSheafData.stalk_eq_map_germ _ _ _ hxU]
+  exact map_germ_ideal_vanishingIdeal_singleton hx _ hxU
+
+/-- The support of a closed point with its reduced structure is the point. -/
+theorem supportSet_vanishingIdeal_singleton {x : X} (hx : IsClosed ({x} : Set X)) :
     (Scheme.IdealSheafData.vanishingIdeal (⟨{x}, hx⟩ : Closeds X)).supportSet = {x} :=
   Scheme.IdealSheafData.coe_support_vanishingIdeal (⟨{x}, hx⟩ : Closeds X)
 
 /-- If the local ring of a locally Noetherian integral scheme at a closed point is a discrete
 valuation ring, the point is an effective Cartier divisor. -/
-public theorem isEffectiveCartierDivisor_vanishingIdeal_of_isDiscreteValuationRing
+theorem isEffectiveCartierDivisor_vanishingIdeal_of_isDiscreteValuationRing
     [IsLocallyNoetherian X] [IsIntegral X]
     {x : X} (hx : IsClosed ({x} : Set X))
     [IsDiscreteValuationRing (X.presheaf.stalk x)] :
@@ -103,16 +111,16 @@ public theorem isEffectiveCartierDivisor_vanishingIdeal_of_isDiscreteValuationRi
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   obtain ⟨π, hπ⟩ := IsPrincipalIdealRing.principal (maximalIdeal (X.presheaf.stalk x))
-  refine DCAG.Divisors.isEffectiveCartierDivisor_of_forall_stalk _ fun z hz => ?_
+  refine DCAG.Divisors.isEffectiveCartierDivisor_of_forall_stalk _ fun z hz ↦ ?_
   rw [supportSet_vanishingIdeal_singleton hx] at hz
   obtain rfl : z = x := hz
-  refine ⟨⟨V, hV⟩, hxV, π, mem_nonZeroDivisors_of_ne_zero fun h0 => ?_, ?_⟩
+  refine ⟨⟨V, hV⟩, hxV, π, mem_nonZeroDivisors_of_ne_zero fun h0 ↦ ?_, ?_⟩
   · exact IsDiscreteValuationRing.not_a_field _ (hπ.trans (by simp [h0]))
   · rw [map_germ_ideal_vanishingIdeal_singleton hx ⟨V, hV⟩ hxV, hπ]
 
 /-- If a closed point of a scheme is an effective Cartier divisor, the maximal ideal of its local
 ring is principal. -/
-public theorem isPrincipal_maximalIdeal_stalk_of_isEffectiveCartierDivisor {x : X}
+theorem isPrincipal_maximalIdeal_stalk_of_isEffectiveCartierDivisor {x : X}
     (hx : IsClosed ({x} : Set X))
     (hC : DCAG.Divisors.IsEffectiveCartierDivisor
       (Scheme.IdealSheafData.vanishingIdeal (⟨{x}, hx⟩ : Closeds X))) :
@@ -133,7 +141,7 @@ effective Cartier divisor on `X`. -/
   ega "II 7.4.5",
   ega "II 7.1.6" "curve stalk case",
   ega "IV 6.7.5" "partial"]
-public theorem isEffectiveCartierDivisor_closedPoint_tfae_of_isCurve [IsCurve k f] {x : X}
+theorem isEffectiveCartierDivisor_closedPoint_tfae_of_isCurve [IsCurve k f] {x : X}
     (hx : IsClosed ({x} : Set X)) :
     List.TFAE [IsRegularLocalRing (X.presheaf.stalk x), IsNormalRing (X.presheaf.stalk x),
       IsDiscreteValuationRing (X.presheaf.stalk x),
@@ -145,10 +153,10 @@ public theorem isEffectiveCartierDivisor_closedPoint_tfae_of_isCurve [IsCurve k 
     ringKrullDim_stalk_eq_one_of_isCurve k f hx
   tfae_have 1 ↔ 2 := H.out 1 2
   tfae_have 2 ↔ 3 := H.out 2 3
-  tfae_have 3 → 4 := fun _ =>
+  tfae_have 3 → 4 := fun _ ↦
     isEffectiveCartierDivisor_vanishingIdeal_of_isDiscreteValuationRing hx
-  tfae_have 4 → 3 := fun hC => by
-    have hne : maximalIdeal (X.presheaf.stalk x) ≠ ⊥ := fun h0 => by
+  tfae_have 4 → 3 := fun hC ↦ by
+    have hne : maximalIdeal (X.presheaf.stalk x) ≠ ⊥ := fun h0 ↦ by
       rw [ringKrullDim_eq_zero_of_isField (isField_iff_maximalIdeal_eq.mpr h0)] at hd
       exact absurd hd (by decide)
     have h41 := (isDiscreteValuationRing_tfae (X.presheaf.stalk x)).out 4 1

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Localization/Monoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,30 +11,9 @@ public import Mathlib.CategoryTheory.Localization.Monoidal.Braided
 /-!
 # Monoidal structures on a localization
 
-Let `L : C ⥤ D` be a localization functor for a monoidal morphism property `W` of a monoidal
-category `C`, and let `L.obj (𝟙_ C) ≅ u` for an object `u` of `D`. This file equips `D` itself
-with the monoidal structure for which `L` is monoidal with unit `u`, together with the braided
-and symmetric structures induced from those of `C`.
-
-## Main definitions
-
-* `CategoryTheory.Localization.monoidalCategoryStruct`: the tensor product, unit, associator and
-  unitors on `D` induced by `L`.
-* `CategoryTheory.Localization.monoidalCategory`: the monoidal category structure on `D`.
-* `CategoryTheory.Localization.coreMonoidal`: the monoidal structure on the functor `L`.
-* `CategoryTheory.Localization.braidedCategory`: the braiding on `D` induced by a braiding on `C`.
-* `CategoryTheory.Localization.symmetricCategory`: the symmetric structure on `D` induced by a
-  symmetric structure on `C`.
-
-## Implementation notes
-
-The tensor, unitors, associator and their coherence come from the canonical localization
-construction. They are assembled directly on `D`, without an instance cast from its
-`LocalizedMonoidal` synonym, and are definitions rather than instances. The ordinary definitions
-`monoidalCategoryStruct` and `coreMonoidal` keep the computational data exposed when specialized
-to large concrete categories. The same construction supplies braided and symmetric structures
-without another tensor product.
--/
+Let `L : C ⥤ D` be a localization functor for a monoidal morphism property of a monoidal category
+`C`, and `L.obj (𝟙_ C) ≅ u`. Then `D` has a monoidal structure with unit `u` for which `L` is
+monoidal, braided or symmetric if `C` is. -/
 
 @[expose] public noncomputable section
 

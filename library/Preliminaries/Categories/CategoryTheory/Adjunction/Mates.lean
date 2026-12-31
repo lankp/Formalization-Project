@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/Mates.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,49 +11,11 @@ public import Mathlib.CategoryTheory.Adjunction.Mates
 public import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
-# Changing the adjunction in a mate, and mates under the hom-set bijection
+# Changing the adjunction in a mate
 
-Let `L₁ ⊣ R` and `L₂ ⊣ R` be two adjunctions with the same right adjoint.  The two left
-adjoints are canonically isomorphic, by `CategoryTheory.Adjunction.leftAdjointUniq`, and this
-file records what that does to the mates correspondence: a 2-cell between right adjoints has
-mates with respect to either adjunction, and the two mates differ by whiskering with the
-canonical isomorphism.
-
-The file also records how conjugates and mates act on individual morphisms through the
-hom-set bijections of the adjunctions involved.  For a square of adjunctions, transposing a
-morphism `L_a X ⟶ Y` along the bottom-right route and transposing it along the top-left route
-differ exactly by the mate of the given 2-cell; this is the element-level form of the mates
-correspondence, and it is what identifies a base-change comparison map on a square with the
-transpose of a morphism.
-
-## Main results
-
-* `DCAG.CategoryTheory.conjugateEquiv_leftAdjointUniq_hom`: the conjugate of the canonical
-  comparison of two left adjoints of the same functor is the identity.
-* `DCAG.CategoryTheory.conjugateEquiv_leftAdjointUniq_ofNatIsoRight_hom`: for two adjunctions
-  whose right adjoints are merely isomorphic, the conjugate of the canonical comparison of the
-  left adjoints is the inverse of the given isomorphism of the right adjoints.
-* `DCAG.CategoryTheory.mateEquiv_symm_congr_left` and
-  `DCAG.CategoryTheory.mateEquiv_symm_congr_right`: replacing the left-hand (respectively
-  right-hand) adjunction of a mate by another adjunction with the same right adjoint whiskers
-  the mate by the canonical comparison of the two left adjoints.
-
-## Implementation notes
-
-The first two statements are immediate from Mathlib's
-`CategoryTheory.conjugateEquiv_mateEquiv_vcomp` and
-`CategoryTheory.mateEquiv_conjugateEquiv_vcomp`, which compute the mate of a 2-cell
-whiskered by a natural transformation on one side in terms of the conjugate of that
-transformation.  The content is therefore entirely in
-`conjugateEquiv_leftAdjointUniq_hom`, which says that the relevant conjugate is the identity;
-that in turn is the triangle identity, via
-`CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app`.
-
-`homEquiv_mate` is deduced from `homEquiv_conjugate` applied to the composite adjunctions
-`a.comp b` and `c.comp d`, after which `CategoryTheory.Adjunction.comp_homEquiv` splits both
-sides into the two one-step transposes and `CategoryTheory.unit_mateEquiv_symm` identifies the
-remaining comparison.
--/
+Let `L₁ ⊣ R` and `L₂ ⊣ R` be two adjunctions with one right adjoint. The mates of a 2-cell between
+right adjoints with respect to the two adjunctions differ by the canonical isomorphism of the left
+adjoints. -/
 
 @[expose] public section
 
@@ -84,12 +47,9 @@ theorem conjugateEquiv_ofNatIsoRight_id {L : A ⥤ B} {R R' : B ⥤ A} (adj : L 
   rw [Adjunction.homEquiv_counit, Adjunction.homEquiv_counit, conjugateEquiv_counit]
   simp
 
-/-- Let `adj : L ⊣ R` and `adj' : L' ⊣ R'` be adjunctions and `e : R ≅ R'` an isomorphism of
-their right adjoints. Then `L` and `L'` are two left adjoints of `R'`, hence compared by
-`CategoryTheory.Adjunction.leftAdjointUniq`, and the conjugate of that comparison is `e.inv`.
-
-This is what fixes the normalization of the comparison of left adjoints induced by a comparison
-of right adjoints: the comparison is the one whose mate is the given one. -/
+/-- Let `adj : L ⊣ R` and `adj' : L' ⊣ R'` be adjunctions and `e : R ≅ R'`. The conjugate of the
+comparison `CategoryTheory.Adjunction.leftAdjointUniq` of `L` and `L'`, as left adjoints of `R'`, is
+`e.inv`. -/
 theorem conjugateEquiv_leftAdjointUniq_ofNatIsoRight_hom
     {L L' : A ⥤ B} {R R' : B ⥤ A} (adj : L ⊣ R) (e : R ≅ R') (adj' : L' ⊣ R') :
     conjugateEquiv adj' adj

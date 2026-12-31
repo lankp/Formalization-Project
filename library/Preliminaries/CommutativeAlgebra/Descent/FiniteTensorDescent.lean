@@ -2,43 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Descent/FiniteTensorDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-public import Mathlib.RingTheory.TensorProduct.Pi
 
 /-!
-# Descent of an element along a finite faithfully flat family of algebras
+# Descent of an element along a finite faithfully flat family
 
-Let `R → A` be a faithfully flat ring map and `N` an `R`-module.  An element `x` of `A ⊗[R] N`
-comes from `N` exactly when it is a *cocycle*: its two images in `A ⊗[R] (A ⊗[R] N)` agree.  This
-file proves that, the version for a finite family `A i` whose product is faithfully flat over
-`R`, and the reformulation in which the two images are taken in a third algebra `P i j` playing
-the role of a tensor product `A i ⊗[R] A j`.  The last form is the one a cover produces: the
-double overlaps come with their own rings of functions, identified with the tensor product only
-through a comparison isomorphism.
-
-This is the element-level content of descent of modules along a faithfully flat ring map,
-Stacks 023M, in the form used to verify the sheaf axiom for a cartesian presheaf of modules.
+Let `A` be faithfully flat over `R`. An element of `A ⊗[R] N` comes from `N` if and only if it is a
+*cocycle*: its two images in `A ⊗ A ⊗ N` agree.
 
 ## Main results
 
-* `Module.Descent.exists_tmul_one_eq_of_cocycle`: **a cocycle in `A ⊗[R] N` comes from `N`.**
-* `Module.Descent.exists_forall_tmul_one_eq_of_cocycle`: the same for a finite family of
-  algebras whose product is faithfully flat.
-* `Module.Descent.tmul_one_eq_lTensor_mk_of_pushout`: an agreement of two images in a ring `P`
-  identified with `A ⊗[R] B` is a cocycle condition.
-* `Module.Descent.existsUnique_forall_tmul_one_eq`: **the descent statement for a finite family**
-  — a family of sections agreeing on the double overlaps comes from a unique element of `N`.
-
-## Implementation notes
-
-Faithful flatness enters only through `Module.FaithfullyFlat.tensorProduct_mk_injective`, applied
-once to the quotient of `A ⊗[R] N` by the image of `N` and once for the uniqueness clause.  The
-passage from one algebra to a finite family is the comparison `TensorProduct.piLeft`, so the
-index type must be finite but nothing else about it is used.
+* `Module.Descent.exists_tmul_one_eq_of_cocycle`: this statement.
+* `Module.Descent.exists_forall_tmul_one_eq_of_cocycle`: the same for a finite family of algebras
+  with faithfully flat product.
+* `Module.Descent.tmul_one_eq_lTensor_mk_of_pushout`: the cocycle condition in a ring isomorphic to
+  `A ⊗[R] B`.
+* `Module.Descent.existsUnique_forall_tmul_one_eq`: elements of the `A i ⊗[R] N` that agree on the
+  double overlaps come from a unique element of `N`.
 
 ## References
 
@@ -54,8 +39,7 @@ universe u v w
 
 namespace Module.Descent
 
-/-- **A cocycle in `A ⊗[R] N` comes from `N`.**  If the two images of `x` in `A ⊗[R] (A ⊗[R] N)`
-agree then `x = 1 ⊗ₜ n` for some `n : N`. -/
+/-- If the two images of `x` in `A ⊗[R] (A ⊗[R] N)` agree then `x = 1 ⊗ₜ n` for some `n : N`. -/
 theorem exists_tmul_one_eq_of_cocycle
     (R : Type u) (A : Type v) (N : Type w)
     [CommRing R] [CommRing A] [Algebra R A] [AddCommGroup N] [Module R N]
@@ -79,6 +63,46 @@ theorem exists_tmul_one_eq_of_cocycle
     ((Module.FaithfullyFlat.tensorProduct_mk_injective (A := R) (B := A) (M := _))
       (by simpa using hqx) : q x = 0)
 
+section Pi
+
+variable {R I M : Type*} {A : I → Type*} [CommRing R] [Finite I] [∀ i, AddCommGroup (A i)]
+  [∀ i, Module R (A i)] [AddCommGroup M] [Module R M]
+
+omit [Finite I] in
+private lemma piLeft_apply [Fintype I] [DecidableEq I] (x : (∀ i, A i) ⊗[R] M) (i : I) :
+    TensorProduct.piLeft R M A x i = (LinearMap.proj i).rTensor M x := by
+  have : LinearMap.proj i ∘ₗ (TensorProduct.piLeft R M A).toLinearMap =
+      (LinearMap.proj i).rTensor M := TensorProduct.ext' fun a m ↦ by simp [TensorProduct.piLeft]
+  exact LinearMap.congr_fun this x
+
+/-- An element of `(∏ A i) ⊗[R] M` is determined by its images in the `A i ⊗[R] M`. -/
+private lemma eq_of_forall_rTensor_proj {x y : (∀ i, A i) ⊗[R] M}
+    (h : ∀ i, (LinearMap.proj (R := R) (φ := A) i).rTensor M x = (LinearMap.proj i).rTensor M y) :
+    x = y := by
+  classical
+  let _ := Fintype.ofFinite I
+  exact (TensorProduct.piLeft R M A).injective <| funext fun i ↦ by
+    rw [piLeft_apply, piLeft_apply, h]
+
+/-- An element of `(∏ A i) ⊗[R] ((∏ A i) ⊗[R] M)` is determined by its images in the
+`A i ⊗[R] (A j ⊗[R] M)`. -/
+private lemma eq_of_forall_map_proj {x y : (∀ i, A i) ⊗[R] ((∀ i, A i) ⊗[R] M)}
+    (h : ∀ i j, TensorProduct.map (LinearMap.proj (R := R) (φ := A) i)
+        ((LinearMap.proj (R := R) (φ := A) j).rTensor M) x =
+      TensorProduct.map (LinearMap.proj i) ((LinearMap.proj j).rTensor M) y) :
+    x = y := by
+  refine eq_of_forall_rTensor_proj fun i ↦ (TensorProduct.leftComm R _ _ _).injective <|
+    eq_of_forall_rTensor_proj fun j ↦ (TensorProduct.leftComm R _ _ _).injective ?_
+  have hL : ((TensorProduct.leftComm R (A j) (A i) M).toLinearMap ∘ₗ
+        (LinearMap.proj (R := R) (φ := A) j).rTensor _) ∘ₗ
+      ((TensorProduct.leftComm R (A i) (∀ i, A i) M).toLinearMap ∘ₗ
+        (LinearMap.proj (R := R) (φ := A) i).rTensor _) =
+      TensorProduct.map (LinearMap.proj i) ((LinearMap.proj j).rTensor M) :=
+    TensorProduct.ext_threefold' fun _ _ _ ↦ rfl
+  exact ((LinearMap.congr_fun hL x).trans (h i j)).trans (LinearMap.congr_fun hL y).symm
+
+end Pi
+
 /-- A cocycle for a finite family of algebras whose product is faithfully flat comes from `N`:
 if the two images of `x i` and `x j` in `A i ⊗[R] (A j ⊗[R] N)` agree for all `i, j`, then all
 the `x i` are the images of one element of `N`. -/
@@ -93,38 +117,18 @@ theorem exists_forall_tmul_one_eq_of_cocycle
     ∃ n : N, ∀ i, (1 : A i) ⊗ₜ[R] n = x i := by
   classical
   let _ := Fintype.ofFinite I
-  let B := ∀ i, A i
-  let e := TensorProduct.piLeft R N A
-  let z : B ⊗[R] N := e.symm x
-  have ez : e z = x := e.apply_symm_apply x
-  have hz : (1 : B) ⊗ₜ[R] z =
-      LinearMap.lTensor B (TensorProduct.mk R B N 1) z := by
-    apply (TensorProduct.piLeft R (B ⊗[R] N) A).injective
-    funext i
-    apply (TensorProduct.congr (LinearEquiv.refl R (A i)) e).injective
-    apply (TensorProduct.piRight R R (A i) (fun j => A j ⊗[R] N)).injective
-    funext j
-    have lhs :
-        TensorProduct.piRight R R (A i) (fun j => A j ⊗[R] N)
-          ((TensorProduct.congr (LinearEquiv.refl R (A i)) e)
-            (TensorProduct.piLeft R (B ⊗[R] N) A ((1 : B) ⊗ₜ[R] z) i)) j =
-          (1 : A i) ⊗ₜ[R] x j := by
-      simp [TensorProduct.piLeft, TensorProduct.piRight, ez, B]
-    rw [lhs, hx]
-    have rhs (t : B ⊗[R] N) :
-        TensorProduct.piRight R R (A i) (fun j => A j ⊗[R] N)
-          ((TensorProduct.congr (LinearEquiv.refl R (A i)) e)
-            (TensorProduct.piLeft R (B ⊗[R] N) A
-              (LinearMap.lTensor B (TensorProduct.mk R B N 1) t) i)) j =
-          LinearMap.lTensor (A i) (TensorProduct.mk R (A j) N 1) (e t i) := by
-      induction t using TensorProduct.inductionOn with
-      | tmul b n => simp [TensorProduct.piLeft, TensorProduct.piRight, e, B]
-      | add t t' ht ht' => simp_all
-    rw [rhs, ez]
-  obtain ⟨n, hn⟩ := exists_tmul_one_eq_of_cocycle R B N z hz
-  refine ⟨n, fun i => ?_⟩
-  simpa [e, TensorProduct.piLeft, TensorProduct.piRight, B] using
-    (congrArg (fun y => e y i) hn).trans (congrFun ez i)
+  obtain ⟨z, rfl⟩ : ∃ z : (∀ i, A i) ⊗[R] N, (fun i ↦ (LinearMap.proj i).rTensor N z) = x :=
+    ⟨(TensorProduct.piLeft R N A).symm x, funext fun i ↦ by
+      rw [← piLeft_apply, LinearEquiv.apply_symm_apply]⟩
+  have h : (1 : ∀ i, A i) ⊗ₜ[R] z = (TensorProduct.mk R (∀ i, A i) N 1).lTensor (∀ i, A i) z :=
+    eq_of_forall_map_proj fun i j ↦ (hx i j).trans <| by
+      have h : (TensorProduct.mk R (A j) N 1).lTensor (A i) ∘ₗ (LinearMap.proj i).rTensor N =
+          TensorProduct.map (LinearMap.proj i) ((LinearMap.proj j).rTensor N) ∘ₗ
+            (TensorProduct.mk R (∀ i, A i) N 1).lTensor (∀ i, A i) :=
+        TensorProduct.ext' fun _ _ ↦ rfl
+      exact LinearMap.congr_fun h z
+  obtain ⟨n, rfl⟩ := exists_tmul_one_eq_of_cocycle R (∀ i, A i) N z h
+  exact ⟨n, fun i ↦ rfl⟩
 
 /-- An agreement of the two images of `x : A ⊗[R] N` and `y : B ⊗[R] N` in `P ⊗[R] N`, for a ring
 `P` `R`-linearly identified with `A ⊗[R] B` compatibly with the two algebra maps, is exactly the
@@ -144,15 +148,14 @@ theorem tmul_one_eq_lTensor_mk_of_pushout
   apply e.injective
   have hy : e.toLinearMap ∘ₗ TensorProduct.mk R A (B ⊗[R] N) 1 =
       TensorProduct.map r.toLinearMap LinearMap.id :=
-    TensorProduct.ext' fun b n => by simp [e, heP]
+    TensorProduct.ext' fun b n ↦ by simp [e, heP]
   have hx : e.toLinearMap ∘ₗ LinearMap.lTensor A (TensorProduct.mk R B N 1) =
       TensorProduct.map l.toLinearMap LinearMap.id :=
-    TensorProduct.ext' fun a n => by simp [e, heP]
+    TensorProduct.ext' fun a n ↦ by simp [e, heP]
   exact (LinearMap.congr_fun hy y).trans (h.symm.trans (LinearMap.congr_fun hx x).symm)
 
-/-- **Descent of an element along a finite faithfully flat family.**  A family of elements
-`x i : A i ⊗[R] N` whose images agree in the rings `P i j` of the double overlaps comes from a
-unique element of `N`. -/
+/-- A family of elements `x i : A i ⊗[R] N` whose images agree in the rings `P i j` of the double
+overlaps comes from a unique element of `N`. -/
 theorem existsUnique_forall_tmul_one_eq
     (R : Type u) (I : Type v) (A : I → Type w) (N : Type*)
     [CommRing R] [Finite I] [∀ i, CommRing (A i)]
@@ -171,14 +174,12 @@ theorem existsUnique_forall_tmul_one_eq
   classical
   let _ := Fintype.ofFinite I
   obtain ⟨n, hn⟩ := exists_forall_tmul_one_eq_of_cocycle R I A N x
-    (fun i j => tmul_one_eq_lTensor_mk_of_pushout R (A i) (A j) (P i j) N
+    (fun i j ↦ tmul_one_eq_lTensor_mk_of_pushout R (A i) (A j) (P i j) N
       (eP i j) (l i j) (r i j) (heP i j) _ _ (hx i j))
-  refine ⟨n, hn, fun n' hn' => ?_⟩
+  refine ⟨n, hn, fun n' hn' ↦ ?_⟩
   apply Module.FaithfullyFlat.tensorProduct_mk_injective (A := R) (B := ∀ i, A i) N
   apply (TensorProduct.piLeft R N A).injective
   funext i
   simpa [TensorProduct.piLeft, TensorProduct.piRight] using (hn' i).trans (hn i).symm
 
 end Module.Descent
-
-end

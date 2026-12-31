@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ToOrdinaryTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -113,7 +113,7 @@ instance quasiIso_kFlatResMap
 variable [HasDerivedCategory.{d}
   (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))]
 
-attribute [local instance] kFlatQ_isLocalization derivedTensorBifunctorLifting
+attribute [local instance] derivedTensorBifunctorLifting
 
 section Comparison
 
@@ -176,7 +176,9 @@ theorem toTensor_comp_of_kFlat
           (DerivedCategory.Q.obj L) ≫ toTensor X K L =
       (kFlatComparison X A hA L).hom ≫
         DerivedCategory.Q.map (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).map a).app L) := by
-  obtain ⟨hsat, _⟩ := quasiIso_isSaturated_and_isCompatibleWithTriangulation.{c, u, u} X.O
+  obtain ⟨hsat, _⟩ :=
+    CochainComplex.KFlatBifunctor.quasiIso_isSaturated_and_isCompatibleWithTriangulation
+      (SheafOfModules (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
   have := hsat.hasRightCalculusOfFractions
   obtain ⟨ψ, hψ⟩ := MorphismProperty.HasRightCalculusOfFractions.exists_rightFraction
     (W := HomotopyCategory.quasiIso

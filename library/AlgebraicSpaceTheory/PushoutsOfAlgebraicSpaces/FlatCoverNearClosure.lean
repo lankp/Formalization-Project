@@ -2,37 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NagataCompactification/FlatCoverNearClosure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.FibreProductClosure
-public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.StrictTransformFiniteFlatNearClosure
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SectionSpaceFinitePart
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.EtaleCompactificationProperExtension
-import all AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.ProperFiniteLocallyFreeOverOpenBlowup
+public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.StrictTransformFiniteFlatNearClosure
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeFinitePresentation
 
 /-!
-# A flat cover near the closure of `f⁻¹ Z₁`, after a blowup of `X₂`
+# A flat cover near a closed set, after a blowup
 
-This file carries out the fifth paragraph of the proof of Stacks 0F4B. Let `X₁₂` be the closure
-of `V₁₂ = V₁ ×_U V₂` in `X₁ ×_Y X₂`, with projections `p₁, p₂`
-(`AlgebraicGeometry.Space.exists_isOpenImmersion_denseRange_closure_pullback`). The closed
-subspace `A = p₁⁻¹ f⁻¹ Z₁` of `V₁₂ = p₂⁻¹(V₂)` is closed in `p₂⁻¹(V₂)`, and `p₂` is étale along
-it, because `V₁₂ ⟶ V₂` is a base change of `ψ₁`, which restricts to the étale `f` on `U₁`.
-Stacks 0F48 then gives a `V₂`-admissible blowup `X₂' ⟶ X₂` and a flat morphism `E ⟶ X₂'`
-through the strict transform of `X₁₂` whose image contains the closure of `A`.
+Let `V₁` be open in `X₁` and `V₂` open in `X₂`, for `X₁` and `X₂` proper over `Y`, let `ψᵢ : Vᵢ ⟶ U`
+be proper over `Y`, and let `U₁ ⊆ V₁` be open and étale over `U`.  Let `U₁ ⟶ U` be an isomorphism
+over the closed set `Z ⊆ |U|`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_closedSubspace_isEtaleAt_of_closure_pullback`: the closed
-  subspace `A` of `p₂⁻¹(V₂)` and the étaleness of `p₂` along it.
+* `AlgebraicGeometry.Space.exists_closedSubspace_isEtaleAt_of_closure_pullback`: the closure of `V₁
+  ×_U V₂` in `X₁ ×_Y X₂` is étale over `X₂` along a closed set of points of `U₁ ×_U V₂`
 * `AlgebraicGeometry.Space.exists_point_strictTransformSpace_of_notMem`: the strict transform
-  contains every point off the exceptional divisor.
-* `AlgebraicGeometry.Space.exists_isFlat_cover_closure_of_isEtaleAt`: Stacks 0F48 in terms of
-  points.
-* `AlgebraicGeometry.Space.exists_isFlat_cover_closure_of_isEtale`: the flat cover used in the
-  valuative step of the proof of Stacks 0F4B.
+  contains every point off the exceptional divisor
+* `AlgebraicGeometry.Space.exists_isFlat_cover_closure_of_isEtaleAt`: a proper morphism which is
+  étale along a closed subspace has a flat cover of the closure of this subspace, after an
+  admissible blowup
+* `AlgebraicGeometry.Space.exists_isFlat_cover_closure_of_isEtale`: after a blowup of `X₂`, the
+  closure of `ψ₂⁻¹ Z` has a flat cover which maps to a given neighbourhood of the closure of the
+  preimage of `Z` in `U₁`
 
 ## References
 
@@ -54,10 +52,9 @@ attribute [local instance] pointTopology
 
 variable {U V₁ V₂ X₂ U₁ P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **`p₂` is étale over `U₁ ×_U V₂`.** Let `k : V₁ ×_U V₂ ⟶ P` be an open immersion and
-`p₂ : P ⟶ X₂` with `k ≫ p₂ = pr₂ ≫ ι₂`, `ι₂` an open immersion, and let `j : U₁ ⟶ V₁` be an
-open immersion with `j ≫ ψ₁` étale. Then `p₂` is étale at the image under `k` of every point
-whose first projection lies in the image of `j`. -/
+/-- Let `k : V₁ ×_U V₂ ⟶ P` be an open immersion, `p₂ : P ⟶ X₂` an extension of `V₁ ×_U V₂ ⟶ V₂ ⟶
+X₂` with `V₂` open in `X₂`, and `j : U₁ ⟶ V₁` an open immersion with `U₁` étale over `U`.  Then `p₂`
+is étale at the image under `k` of every point whose first coordinate lies in `U₁`. -/
 theorem isEtaleAt_pointsMap_of_mem_range (hU : IsAlgebraicSpace B S hS U)
     (hV₂ : IsAlgebraicSpace B S hS V₂) (hU₁ : IsAlgebraicSpace B S hS U₁)
     {ψ₁ : V₁ ⟶ U} {ψ₂ : V₂ ⟶ U} {ι₂ : V₂ ⟶ X₂} {j : U₁ ⟶ V₁}
@@ -90,15 +87,25 @@ theorem isEtaleAt_pointsMap_of_mem_range (hU : IsAlgebraicSpace B S hS U)
     exact isEtale_comp B S hS (isEtale_of_isIso B S hS _)
       (isEtale_comp B S hS hsnd (isEtale_of_isOpenImmersion B S hS hι₂))
 
-/-- **The closed subspace `p₁⁻¹ f⁻¹ Z₁` of `p₂⁻¹(V₂)`, along which `p₂` is étale.** Let
-`k : V₁ ×_U V₂ ⟶ X₁₂` be an open immersion and `p₂ : X₁₂ ⟶ X₂` with `k ≫ p₂ = pr₂ ≫ ι₂`, every
-point of `X₁₂` over `V₂` lying in the image of `k`. Let `T ⊆ |V₁|` be closed and contained in
-the image of an open immersion `j : U₁ ⟶ V₁` with `j ≫ ψ₁` étale. Then the image under `k` of
-`pr₁⁻¹ T` is the set of points of a closed subspace `A` of `p₂⁻¹(V₂)`, and `p₂` is étale at
-every point of `A`. -/
+/-- Let `k` be inducing and `i` a continuous map whose image lies in that of `k`.  Then the preimage
+under `i` of the image under `k` of a closed set is closed. -/
+private theorem isClosed_preimage_image_of_range_subset {α β γ : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] [TopologicalSpace γ] {k : α → β} {i : γ → β} (hk : IsInducing k)
+    (hi : Continuous i) (h : Set.range i ⊆ Set.range k) {C : Set α} (hC : IsClosed C) :
+    IsClosed (i ⁻¹' (k '' C)) := by
+  obtain ⟨D, hD, rfl⟩ := hk.isClosed_iff.1 hC
+  rw [Set.image_preimage_eq_inter_range, Set.preimage_inter, Set.preimage_eq_univ_iff.2 h,
+    Set.inter_univ]
+  exact hD.preimage hi
+
+/-- Let `k : V₁ ×_U V₂ ⟶ P` be an open immersion and `p₂ : P ⟶ X₂` an extension of `V₁ ×_U V₂ ⟶ V₂ ⟶
+X₂` such that every point of `P` over the open `V₂` lies in the image of `k`.  Let `T ⊆ |V₁|` be
+closed and contained in the image of an open immersion `j : U₁ ⟶ V₁` with `U₁` étale over `U`.  Then
+the image under `k` of the points of `V₁ ×_U V₂` over `T` is the set of points of a closed subspace
+`A` of `p₂⁻¹(V₂)`, and `p₂` is étale at every point of `A`. -/
 theorem exists_closedSubspace_isEtaleAt_of_closure_pullback (hU : IsAlgebraicSpace B S hS U)
-    (hV₁ : IsAlgebraicSpace B S hS V₁) (hV₂ : IsAlgebraicSpace B S hS V₂)
-    (hX₂ : IsAlgebraicSpace B S hS X₂) (hU₁ : IsAlgebraicSpace B S hS U₁)
+    (hV₂ : IsAlgebraicSpace B S hS V₂) (hX₂ : IsAlgebraicSpace B S hS X₂)
+    (hU₁ : IsAlgebraicSpace B S hS U₁)
     (hP : IsAlgebraicSpace B S hS P) {ψ₁ : V₁ ⟶ U} {ψ₂ : V₂ ⟶ U} {ι₂ : V₂ ⟶ X₂} {j : U₁ ⟶ V₁}
     (hj : IsOpenImmersion B S hS j) (hf : IsEtale B S hS (j ≫ ψ₁))
     (hι₂ : IsOpenImmersion B S hS ι₂) {k : pullback ψ₁ ψ₂ ⟶ P} (hk : IsOpenImmersion B S hS k)
@@ -114,53 +121,36 @@ theorem exists_closedSubspace_isEtaleAt_of_closure_pullback (hU : IsAlgebraicSpa
           (pointsMap B S hS _ (A.1.ι ≫ ((Subfunctor.range ι₂).preimage p₂).ι) a) := by
   have : Mono ι₂ := mono_of_presheaf_isOpenImmersion hι₂
   have : Mono k := mono_of_presheaf_isOpenImmersion hk
-  have hV₁₂ : IsAlgebraicSpace B S hS (pullback ψ₁ ψ₂) :=
-    isAlgebraicSpace_pullback B S hS ψ₁ ψ₂ hV₁ hV₂ hU
   set Q := (Subfunctor.range ι₂).preimage p₂ with hQ
   have hQo : IsOpenSubspace B S hS Q :=
     isOpenSubspace_preimage B S hS p₂ _ hX₂ hP (isOpenSubspace_subfunctorRange B S hS hV₂ hι₂)
-  have hQpts : Set.range (pointsMap B S hS _ Q.ι) =
+  have hQpts : subspacePointSet B S hS P Q =
       pointsMap B S hS P p₂ ⁻¹' Set.range (pointsMap B S hS V₂ ι₂) := by
-    change subspacePointSet B S hS P Q = _
     rw [hQ, subspacePointSet_preimage, subspacePointSet_range]
   set C := pointsMap B S hS _ (pullback.fst ψ₁ ψ₂) ⁻¹' T
-  have hCcl : IsClosed C := hT.preimage (continuous_pointsMap B S hS _)
-  have hkemb : IsOpenEmbedding (pointsMap B S hS _ k) :=
-    IsOpenEmbedding.of_continuous_injective_isOpenMap (continuous_pointsMap B S hS _)
-      (pointsMap_injective_of_mono B S hS k) (isOpenMap_pointsMap_of_isOpenImmersion B S hS _ hk)
-  have hkC : pointsMap B S hS _ k '' C ⊆ Set.range (pointsMap B S hS _ Q.ι) := by
+  have hkC : pointsMap B S hS _ k '' C ⊆ subspacePointSet B S hS P Q := by
     rintro _ ⟨w, -, rfl⟩
     rw [hQpts, Set.mem_preimage, ← pointsMap_comp_apply, hkp₂, pointsMap_comp_apply]
     exact ⟨_, rfl⟩
-  -- the set of points of `A` in `p₂⁻¹(V₂)`, and its closedness
   set Aset := pointsMap B S hS _ Q.ι ⁻¹' (pointsMap B S hS _ k '' C) with hAset
-  have hAcl : IsClosed Aset := by
-    have : Aset = pointsMap B S hS _ Q.ι ⁻¹' closure (pointsMap B S hS _ k '' C) := by
-      refine Set.Subset.antisymm (Set.preimage_mono subset_closure) fun x hx => ?_
-      obtain ⟨w, hw⟩ : pointsMap B S hS _ Q.ι x ∈ Set.range (pointsMap B S hS _ k) :=
-        hfoot (hQpts ▸ ⟨x, rfl⟩)
-      refine ⟨w, ?_, hw⟩
-      rwa [← hCcl.closure_eq, hkemb.isInducing.closure_eq_preimage_closure_image, Set.mem_preimage,
-        hw]
-    rw [this]
-    exact isClosed_closure.preimage (continuous_pointsMap B S hS _)
+  have hAcl : IsClosed Aset := isClosed_preimage_image_of_range_subset
+    (isOpenEmbedding_pointsMap B S hS k hk).isInducing (continuous_pointsMap B S hS _)
+    (hQpts.subset.trans hfoot) (hT.preimage (continuous_pointsMap B S hS _))
   let A : ClosedSubspaces B S hS Q.toFunctor :=
     ⟨reducedClosedSubspace B S hS Q.toFunctor hQo.1 Aset hAcl,
       isClosedSubspace_reducedClosedSubspace B S hS Q.toFunctor hQo.1 Aset hAcl⟩
-  have hArange : Set.range (pointsMap B S hS _ (A.1.ι ≫ Q.ι)) =
-      pointsMap B S hS _ k '' C := by
+  have hArange : Set.range (pointsMap B S hS _ (A.1.ι ≫ Q.ι)) = pointsMap B S hS _ k '' C := by
     rw [pointsMap_comp, Set.range_comp,
       range_pointsMap_ι_reducedClosedSubspace B S hS Q.toFunctor hQo.1 Aset hAcl, hAset,
       Set.image_preimage_eq_of_subset hkC]
-  refine ⟨A, hArange, fun a => ?_⟩
+  refine ⟨A, hArange, fun a ↦ ?_⟩
   obtain ⟨w, hwC, hw⟩ : pointsMap B S hS _ (A.1.ι ≫ Q.ι) a ∈ pointsMap B S hS _ k '' C :=
     hArange ▸ ⟨a, rfl⟩
   rw [← hw]
   exact isEtaleAt_pointsMap_of_mem_range hU hV₂ hU₁ hj hf hι₂ hk hkp₂ w (hTj hwC)
 
-/-- **A morphism into the image of an open immersion factors through it.** If `k : A ⟶ P` is an
-open immersion of algebraic spaces and every point in the image of `s : T ⟶ P` lies in the image
-of `k`, then `s` factors through `k`. -/
+/-- If `k : A ⟶ P` is an open immersion of algebraic spaces and every point in the image of `s : T ⟶
+P` lies in the image of `k`, then `s` factors through `k`. -/
 theorem exists_comp_eq_of_isOpenImmersion_of_range_pointsMap_subset
     {A T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hA : IsAlgebraicSpace B S hS A) (hT : IsAlgebraicSpace B S hS T)
@@ -173,9 +163,8 @@ theorem exists_comp_eq_of_isOpenImmersion_of_range_pointsMap_subset
       (by rwa [← subspacePointSet, subspacePointSet_range])
   exact ⟨g ≫ (asIso (Subfunctor.toRange k)).inv, by rw [Category.assoc, inv_toRange_comp, hg]⟩
 
-/-- **The strict transform contains every point off the exceptional divisor.** Let `b : A' ⟶ A`
-be the blowup of `A` in `Zc` and `f : X ⟶ A`. A point of `X` and a point of `A'` with the same
-image in `A`, not in `Zc`, come from a point of the strict transform of `X`. -/
+/-- Let `b : A' ⟶ A` be the blowup of `A` in `Zc` and `f : X ⟶ A`.  A point of `X` and a point of
+`A'` with the same image in `A`, not in `Zc`, come from a point of the strict transform of `X`. -/
 theorem exists_point_strictTransformSpace_of_notMem {X A A' : AlgebraicSpaces B S hS}
     (f : X ⟶ A) {b : A' ⟶ A} {Zc : ClosedSubspaces B S hS A.1} (hb : IsBlowupAlong B S hS Zc b)
     (x : points B S hS X.1) (a' : points B S hS A'.1)
@@ -210,19 +199,17 @@ theorem exists_point_strictTransformSpace_of_notMem {X A A' : AlgebraicSpaces B 
     rw [← pointsMap_comp_apply, ← Category.assoc, Subfunctor.homOfLe_ι, pointsMap_comp_apply, ho]
   exact ⟨_, (key _).trans hw₁, (key _).trans hw₂⟩
 
-/-- **Stacks 0F48 in terms of points.** Let `f : X ⟶ Y` be a
-proper morphism of quasi-compact and quasi-separated algebraic spaces, `V ⊆ Y` a quasi-compact
-open subspace and `A` a closed subspace of `f⁻¹(V)` along which `f` is étale. Then there are a
-proper `b : Y' ⟶ Y` (a `V`-admissible blowup) through which `V` lifts by an open immersion, an
-algebraic space `X'` with `c : X' ⟶ X` and a proper `f' : X' ⟶ Y'` over `b` (the strict
-transform), and `p₀ : E ⟶ X'` with `p₀ ≫ f'` flat, such that
+/-- Let `f : X ⟶ Y` be a proper morphism of quasi-compact and quasi-separated algebraic spaces, `V ⊆
+Y` a quasi-compact open subspace and `A` a closed subspace of `f⁻¹(V)` along which `f` is étale.
+Then there are a proper `b : Y' ⟶ Y` to which `V` lifts by an open immersion, a morphism `c : X' ⟶
+X`, a proper `f' : X' ⟶ Y'` over `b`, and `p₀ : E ⟶ X'` with `p₀ ≫ f'` flat, such that
 
-* every pair of points of `X` and of `Y'` over a common point of `V` comes from a point of `X'`,
+* every pair of points of `X` and of `Y'` over a common point of `V` comes from a point of `X'`;
 * every point of the closure of `c⁻¹ |A|` is in the image of `p₀`. -/
-theorem exists_isFlat_cover_closure_of_isEtaleAt (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_isFlat_cover_closure_of_isEtaleAt
     {X Y : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS Y.1)
     (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
     (V : OpenSubspaces B S hS Y.1) (hVqc : IsQuasiCompactSpace B S hS V.1.toFunctor)
     (A : ClosedSubspaces B S hS (V.1.preimage f.hom).toFunctor)
@@ -240,9 +227,8 @@ theorem exists_isFlat_cover_closure_of_isEtaleAt (hZ : B.Contains (⊤_ Scheme.{
       ∀ a ∈ closure (pointsMap B S hS _ c ⁻¹'
           Set.range (pointsMap B S hS _ (A.1.ι ≫ (V.1.preimage f.hom).ι))),
         ∃ a₀ : points B S hS E, pointsMap B S hS _ p₀ a₀ = a := by
-  obtain ⟨Y', b, Yc, hadm, -, hYcV, hbl, E, p₀, hflat, -, -, -, -, hcov⟩ :=
-    exists_isAdmissibleBlowup_isFlat_cover_closure hZ hXqc hXqs hYqc hYqs f hf V hVqc A
-      het ∅ isClosed_empty (Set.disjoint_empty _)
+  obtain ⟨Y', b, Yc, hadm, hYcV, hbl, E, p₀, hflat, hcov⟩ :=
+    exists_isAdmissibleBlowup_isFlat_cover hXqc hXqs hYqc hYqs f hf V hVqc A het
   obtain ⟨ι', hι'b, hι'r⟩ := exists_lift_range_eq_preimage_of_isBlowupAlong V.2.1 hbl V.1.ι
     (by rwa [Subfunctor.range_ι])
   have : Mono ι' := mono_of_mono_fac hι'b
@@ -254,10 +240,8 @@ theorem exists_isFlat_cover_closure_of_isEtaleAt (hZ : B.Contains (⊤_ Scheme.{
     exact isOpenImmersion_comp B S hS _ _ (isOpenImmersion_of_isIso B S hS _) hro.2
   refine ⟨Y', b, ι', _, E.1, _, _, p₀.hom, (strictTransformSpace B S hS f b _).2, E.2,
     hadm.isProper, hι'b, hι'o, ?_, isProper_strictTransformSpaceToBlowUp_of_isProper f b _ hf,
-    hflat,
-    fun x y hxy hy => exists_point_strictTransformSpace_of_notMem f hbl x y hxy
-      fun h => Set.disjoint_left.1 hYcV hy h,
-    fun a ha => (hcov a ha).imp fun _ h => h.1⟩
+    hflat, fun x y hxy hy ↦ exists_point_strictTransformSpace_of_notMem f hbl x y hxy
+      fun h ↦ Set.disjoint_left.1 hYcV hy h, hcov⟩
   have hsq : (strictTransformPullbackToSource B S hS f b).hom ≫ f.hom =
       (strictTransformPullbackToBlowUp B S hS f b).hom ≫ b.hom := pullback.condition
   change (strictTransformSpaceι B S hS f b (Yc.1.preimage b.hom)).hom ≫
@@ -266,11 +250,11 @@ theorem exists_isFlat_cover_closure_of_isEtaleAt (hZ : B.Contains (⊤_ Scheme.{
       (strictTransformPullbackToBlowUp B S hS f b).hom ≫ b.hom
   rw [hsq]
 
-/-- **The closure of `ι₂'(ψ₂⁻¹ Z)` lies in the image of a closure.** Let `k : V₁ ×_U V₂ ⟶ P` and
-`p₂ : P ⟶ X₂` with `k ≫ p₂ = pr₂ ≫ ι₂`, `b : X₂' ⟶ X₂` with a lift `ι₂'` of `ι₂`, and
-`c : X' ⟶ P`, `f' : X' ⟶ X₂'` proper, through which pairs of points over `V₂` lift. If every point
-of `V₂` over `Z` is the second coordinate of a point of `pr₁⁻¹ T`, then the closure of
-`ι₂'(ψ₂⁻¹ Z)` lies in the image under `f'` of the closure of `c⁻¹ k(pr₁⁻¹ T)`. -/
+/-- Let `k : V₁ ×_U V₂ ⟶ P` and `p₂ : P ⟶ X₂` satisfy `k ≫ p₂ = pr₂ ≫ ι₂`, let `ι₂' : V₂ ⟶ X₂'` be a
+lift of `ι₂` along `b : X₂' ⟶ X₂`, and let `c : X' ⟶ P` and the proper `f' : X' ⟶ X₂'` be such that
+pairs of points over `V₂` lift to `X'`.  If every point of `V₂` over `Z` is the second coordinate of
+a point of `V₁ ×_U V₂` over `T`, then the closure of `ι₂'(ψ₂⁻¹ Z)` lies in the image under `f'` of
+the closure of `c⁻¹ k(pr₁⁻¹ T)`. -/
 theorem closure_image_preimage_subset_image_closure_of_lift
     {X₂' X' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX₂' : IsAlgebraicSpace B S hS X₂')
     {ψ₁ : V₁ ⟶ U} {ψ₂ : V₂ ⟶ U} {ι₂ : V₂ ⟶ X₂} {k : pullback ψ₁ ψ₂ ⟶ P} {p₂ : P ⟶ X₂}
@@ -302,9 +286,9 @@ theorem closure_image_preimage_subset_image_closure_of_lift
   rw [Set.mem_preimage, hx'c]
   exact ⟨w, hwT, rfl⟩
 
-/-- **Morphisms over `V₂` come from `V₁`.** Let `k : V₁ ×_U V₂ ⟶ P` be an open immersion with
-`k ≫ pᵢ = prᵢ ≫ ιᵢ`, every point of `P` over `V₂` lying in the image of `k`. A morphism
-`g : T' ⟶ P` with `g ≫ p₂ = v ≫ ι₂` comes from some `v₁ : T' ⟶ V₁` with `v₁ ≫ ψ₁ = v ≫ ψ₂`. -/
+/-- Let `k : V₁ ×_U V₂ ⟶ P` be an open immersion with `k ≫ pᵢ = prᵢ ≫ ιᵢ` whose image contains every
+point of `P` over the open `V₂`.  For `g : T' ⟶ P` with `g ≫ p₂ = v ≫ ι₂` there is `v₁ : T' ⟶ V₁`
+over `g ≫ p₁` with `v₁ ≫ ψ₁ = v ≫ ψ₂`. -/
 theorem exists_lift_fst_of_comp_eq {X₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hU : IsAlgebraicSpace B S hS U) (hV₁ : IsAlgebraicSpace B S hS V₁)
     (hV₂ : IsAlgebraicSpace B S hS V₂) (hP : IsAlgebraicSpace B S hS P) {ψ₁ : V₁ ⟶ U}
@@ -330,15 +314,30 @@ theorem exists_lift_fst_of_comp_eq {X₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   · rw [Category.assoc, ← hkp₁, reassoc_of% hw]
   · rw [Category.assoc, pullback.condition, reassoc_of% hwv]
 
-/-- **Restricting a flat cover to the part over `N`.** In the situation of the fifth paragraph of
-the proof of Stacks 0F4B, let `k : V₁ ×_U V₂ ⟶ X₁₂` be an open immersion with projections
-`pᵢ : X₁₂ ⟶ Xᵢ`, all points over `V₂` lying in the image of `k`. Let `b : X₂' ⟶ X₂` with a lift
-`ι₂'` of `ι₂`, `c : X' ⟶ X₁₂` and a proper `f' : X' ⟶ X₂'` over `b`, through which pairs of points
-over `V₂` lift, and `p₀ : E ⟶ X'` with `p₀ ≫ f'` flat, whose image contains the closure of
-`c⁻¹ k(pr₁⁻¹ T)`. If every point of `V₂` over `Z` is the second coordinate of a point of
-`pr₁⁻¹ T`, and `N ⊆ |X₁|` is an open set containing the closure of `ι₁(T)`, then the open part
-`E°` of `E` over `N` is flat over `X₂'`, its image contains the closure of `ψ₂⁻¹ Z`, and its
-scheme points over `V₂` come from `V₁`. -/
+/-- If `N ⊆ |X₁|` contains the closure of `ι₁(T)`, then the closure of `c⁻¹ k(pr₁⁻¹ T)` in `X'` maps
+to `N`. -/
+private theorem image_closure_preimage_subset {X₁ X' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {ψ₁ : V₁ ⟶ U}
+    {ψ₂ : V₂ ⟶ U} {ι₁ : V₁ ⟶ X₁} {k : pullback ψ₁ ψ₂ ⟶ P} {p₁ : P ⟶ X₁}
+    (hkp₁ : k ≫ p₁ = pullback.fst ψ₁ ψ₂ ≫ ι₁) (c : X' ⟶ P) {T : Set (points B S hS V₁)}
+    {Nset : Set (points B S hS X₁)} (hN : closure (pointsMap B S hS V₁ ι₁ '' T) ⊆ Nset) :
+    pointsMap B S hS _ (c ≫ p₁) '' closure (pointsMap B S hS _ c ⁻¹'
+      (pointsMap B S hS _ k '' (pointsMap B S hS _ (pullback.fst ψ₁ ψ₂) ⁻¹' T))) ⊆ Nset := by
+  refine (image_closure_subset_closure_image (continuous_pointsMap B S hS _)).trans
+    ((closure_mono ?_).trans hN)
+  rintro _ ⟨a', ⟨w, hwT, hw⟩, rfl⟩
+  refine ⟨_, hwT, ?_⟩
+  rw [pointsMap_comp_apply, ← hw, ← pointsMap_comp_apply, ← pointsMap_comp_apply, hkp₁,
+    pointsMap_comp_apply]
+
+/-- Let `k : V₁ ×_U V₂ ⟶ P` be an open immersion with projections `pᵢ : P ⟶ Xᵢ`, whose image
+contains every point of `P` over `V₂`.  Let `ι₂' : V₂ ⟶ X₂'` be a lift of `ι₂` along `b : X₂' ⟶ X₂`,
+`c : X' ⟶ P`, and `f' : X' ⟶ X₂'` proper over `b` such that pairs of points over `V₂` lift to `X'`,
+and let `p₀ : E ⟶ X'` be such that `p₀ ≫ f'` is flat and the image of `p₀` contains the closure of
+`c⁻¹ k(pr₁⁻¹ T)`.  Let every point of `V₂` over `Z` be the second coordinate of a point of `V₁ ×_U
+V₂` over `T`, and let the open `N ⊆ |X₁|` contain the closure of `ι₁(T)`.  Then the open part of `E`
+over `N` is flat over `X₂'`, its image contains the closure of `ψ₂⁻¹ Z`, and its scheme-valued
+points over `V₂` come from `V₁`. -/
 theorem exists_isFlat_of_isFlat_cover {Y X₁ X₂ X₂' X' E : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hU : IsAlgebraicSpace B S hS U) (hV₁ : IsAlgebraicSpace B S hS V₁)
     (hV₂ : IsAlgebraicSpace B S hS V₂) (hP : IsAlgebraicSpace B S hS P)
@@ -380,7 +379,6 @@ theorem exists_isFlat_of_isFlat_cover {Y X₁ X₂ X₂' X' E : (BigFppfOver B S
     (hNo.preimage (continuous_pointsMap B S hS _))
   have hEorange : Set.range (pointsMap B S hS _ Eo.ι) = Eset :=
     range_pointsMap_ι_openSubspaceOfPoints B S hS Eset
-  set Ak := pointsMap B S hS _ k '' (pointsMap B S hS _ (pullback.fst ψ₁ ψ₂) ⁻¹' T)
   refine ⟨Eo.toFunctor, Eo.ι ≫ p₀ ≫ f', Eo.ι ≫ p₀ ≫ c ≫ p₁, hEos.1, ?_, ?_, ?_, ?_, ?_⟩
   · exact isFlat_comp B S hS hEos.1 hE hX₂' _ _
       (isFlat_of_isEtale B S hS (isEtale_ι_of_isOpenSubspace hEos)) hflat
@@ -389,35 +387,24 @@ theorem exists_isFlat_of_isFlat_cover {Y X₁ X₂ X₂' X' E : (BigFppfOver B S
   · rintro _ ⟨e, rfl⟩
     rw [pointsMap_comp_apply]
     exact hEorange.subset ⟨e, rfl⟩
-  · -- the image of `t` contains the closure of `ψ₂⁻¹ Z`
-    intro x hx
+  · intro x hx
     obtain ⟨a, ha, rfl⟩ := closure_image_preimage_subset_image_closure_of_lift hX₂' hkp₂ hι₂'b hf'
       hlift T Zs hsurj hx
     obtain ⟨a₀, ha₀⟩ := hcov a ha
-    -- `a₀` lies over `N`
-    have hcN : pointsMap B S hS _ (c ≫ p₁) '' closure (pointsMap B S hS _ c ⁻¹' Ak) ⊆ Nset := by
-      refine (image_closure_subset_closure_image (continuous_pointsMap B S hS _)).trans
-        ((closure_mono ?_).trans hN)
-      rintro _ ⟨a', ⟨w, hwT, hw⟩, rfl⟩
-      refine ⟨_, hwT, ?_⟩
-      rw [pointsMap_comp_apply, ← hw, ← pointsMap_comp_apply, ← pointsMap_comp_apply, hkp₁,
-        pointsMap_comp_apply]
-    have ha₀E : a₀ ∈ Eset := by
-      rw [hEset, Set.mem_preimage, pointsMap_comp_apply, ha₀]
-      exact hcN ⟨a, ha, rfl⟩
-    obtain ⟨e, he⟩ : a₀ ∈ Set.range (pointsMap B S hS _ Eo.ι) := hEorange ▸ ha₀E
+    obtain ⟨e, he⟩ : a₀ ∈ Set.range (pointsMap B S hS _ Eo.ι) := by
+      rw [hEorange, hEset, Set.mem_preimage, pointsMap_comp_apply, ha₀]
+      exact image_closure_preimage_subset hkp₁ c hN ⟨a, ha, rfl⟩
     refine ⟨e, ?_⟩
     rw [pointsMap_comp_apply, he, pointsMap_comp_apply, ha₀]
-  · -- scheme points over `V₂` come from `V₁`
-    intro T' s v hsv
+  · intro T' s v hsv
     have hs' : (s ≫ Eo.ι ≫ p₀ ≫ c) ≫ p₂ = v ≫ ι₂ := by
       simp only [Category.assoc, hcf, reassoc_of% hsv, hι₂'b]
     simpa only [Category.assoc] using exists_lift_fst_of_comp_eq hU hV₁ hV₂ hP hι₂ hk hkp₁ hkp₂
       hfoot (s ≫ Eo.ι ≫ p₀ ≫ c) v hs'
 
-/-- **Points of `V₂` over `Z` lift to `V₁ ×_U V₂`.** If `f = j ≫ ψ₁` is an isomorphism over the
-reduced closed subspace on `Z`, every point of `V₂` over `Z` is the second coordinate of a point of
-`V₁ ×_U V₂` whose first coordinate lies in `j(f⁻¹ Z)`. -/
+/-- If `f = j ≫ ψ₁ : U₁ ⟶ U` is an isomorphism over the reduced closed subspace on `Z`, then every
+point of `V₂` over `Z` is the second coordinate of a point of `V₁ ×_U V₂` whose first coordinate
+lies in `j(f⁻¹ Z)`. -/
 theorem exists_pullback_point_of_isIso_fromPreimage (hU : IsAlgebraicSpace B S hS U)
     (Zs : Set (points B S hS U)) (hZs : IsClosed Zs) {ψ₁ : V₁ ⟶ U} {ψ₂ : V₂ ⟶ U}
     {j : U₁ ⟶ V₁}
@@ -441,20 +428,29 @@ theorem exists_pullback_point_of_isIso_fromPreimage (hU : IsAlgebraicSpace B S h
   rw [hw₁]
   exact ⟨_, by rwa [Set.mem_preimage, hu], rfl⟩
 
-/-- **A flat cover near the closure of `f⁻¹ Z₁`** (the fifth
-paragraph of the proof of Stacks 0F4B). Let `π₁ : X₁ ⟶ Y` and `π₂ : X₂ ⟶ Y` be proper over a
-quasi-compact and quasi-separated `Y`, `ιᵢ : Vᵢ ⟶ Xᵢ` open immersions, `ψᵢ : Vᵢ ⟶ U` proper with
-`ψᵢ ≫ q = ιᵢ ≫ πᵢ` and `q` separated and quasi-compact, `V₂` quasi-compact, and `j : U₁ ⟶ V₁` an
-open immersion such that `f = j ≫ ψ₁` is étale and an isomorphism over the reduced closed
-subspace on a closed set `Z ⊆ |U|`. Let `N ⊆ |X₁|` be open and contain the closure of `f⁻¹ Z`.
+/-- The source of a proper morphism to a quasi-compact and quasi-separated algebraic space is
+quasi-compact and quasi-separated. -/
+private theorem isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isProper
+    {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) {g : X ⟶ Y}
+    (hg : IsProper B S hS g) (hYqc : IsQuasiCompactSpace B S hS Y)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS Y) :
+    IsQuasiCompactSpace B S hS X ∧ IsAbsolutelyQuasiSeparated B S hS X :=
+  ⟨isQuasiCompactSpace_source_of_isQuasiCompact B S hS hY hYqc hg.isFiniteType.2,
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hX hYqs
+      (isQuasiSeparated_of_isSeparated B S hS hg.isSeparated)⟩
 
-Then there are a proper modification `b : X₂' ⟶ X₂` (a `V₂`-admissible blowup), a lift `ι₂'` of
-`ι₂`, and a flat morphism `t : E ⟶ X₂'` with `r : E ⟶ X₁` over `Y` landing in `N`, such that
-the image of `t` contains the closure of `ψ₂⁻¹ Z` and every scheme point of `E` lying over `V₂`
-comes, through `r`, from a point of `V₁` with the same image in `U`. -/
-theorem exists_isFlat_cover_closure_of_isEtale (hZ : B.Contains (⊤_ Scheme.{u}))
+/-- Let `π₁ : X₁ ⟶ Y` and `π₂ : X₂ ⟶ Y` be proper over a quasi-compact and quasi-separated `Y`, `ιᵢ
+: Vᵢ ⟶ Xᵢ` open immersions, and `ψᵢ : Vᵢ ⟶ U` proper over `Y`, for `U` separated and quasi-compact
+over `Y` and `V₂` quasi-compact.  Let `j : U₁ ⟶ V₁` be an open immersion such that `f = j ≫ ψ₁` is
+étale and an isomorphism over the reduced closed subspace on a closed `Z ⊆ |U|`, and let the open `N
+⊆ |X₁|` contain the closure of `f⁻¹ Z`.  Then there are a proper `b : X₂' ⟶ X₂` with a lift `ι₂'` of
+`ι₂` which is an open immersion, and a flat `t : E ⟶ X₂'` with a morphism `r : E ⟶ X₁` over `Y` into
+`N`, such that the image of `t` contains the closure of `ψ₂⁻¹ Z` and every scheme-valued point of
+`E` over `V₂` comes through `r` from a point of `V₁` with the same image in `U`. -/
+theorem exists_isFlat_cover_closure_of_isEtale
     {Y X₁ X₂ : AlgebraicSpaces B S hS} (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hU : IsAlgebraicSpace B S hS U)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS Y.1) (hU : IsAlgebraicSpace B S hS U)
     (hV₁ : IsAlgebraicSpace B S hS V₁) (hV₂ : IsAlgebraicSpace B S hS V₂)
     (hU₁ : IsAlgebraicSpace B S hS U₁) {ψ₁ : V₁ ⟶ U} {ψ₂ : V₂ ⟶ U} {q : U ⟶ Y.1}
     {π₁ : X₁.1 ⟶ Y.1} {π₂ : X₂.1 ⟶ Y.1} {ι₁ : V₁ ⟶ X₁.1} {ι₂ : V₂ ⟶ X₂.1} {j : U₁ ⟶ V₁}
@@ -482,37 +478,27 @@ theorem exists_isFlat_cover_closure_of_isEtale (hZ : B.Contains (⊤_ Scheme.{u}
       hπ₁ hπ₂.1 hι₁ hι₂ h₁ h₂
   set T := pointsMap B S hS U₁ j '' (pointsMap B S hS U₁ (j ≫ ψ₁) ⁻¹' Zs) with hTdef
   have hT : IsClosed T := isClosed_image_preimage_of_isIso_fromPreimage hV₁ hU hU₁ hψ₁ j Zs hZs hiso
-  obtain ⟨A, hArange, het⟩ := exists_closedSubspace_isEtaleAt_of_closure_pullback hU hV₁ hV₂ X₂.2
-    hU₁ hP hj hf hι₂ hk hkp₂ hfoot T hT (Set.image_subset_range _ _)
-  -- quasi-compactness and quasi-separatedness
-  have hqcqs : ∀ {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
-      (hY : IsAlgebraicSpace B S hS Y) (g : X ⟶ Y), IsProper B S hS g →
-      IsQuasiCompactSpace B S hS Y → IsAbsolutelyQuasiSeparated B S hS hZ Y →
-      IsQuasiCompactSpace B S hS X ∧ IsAbsolutelyQuasiSeparated B S hS hZ X :=
-    fun hX hY _ hg hqc hqs =>
-      ⟨(hg.isFiniteType.2 _ hY hqc (𝟙 _)).of_iso B S hS (asIso (pullback.snd (𝟙 _) _)),
-        isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hX hqs
-          (isQuasiSeparated_of_isSeparated B S hS hg.isSeparated)⟩
-  obtain ⟨hX₂qc, hX₂qs⟩ := hqcqs X₂.2 Y.2 _ hπ₂ hYqc hYqs
-  obtain ⟨hPqc, hPqs⟩ := hqcqs hP X₂.2 _ hp₂ hX₂qc hX₂qs
+  obtain ⟨A, hArange, het⟩ := exists_closedSubspace_isEtaleAt_of_closure_pullback hU hV₂ X₂.2 hU₁
+    hP hj hf hι₂ hk hkp₂ hfoot T hT (Set.image_subset_range _ _)
+  obtain ⟨hX₂qc, hX₂qs⟩ :=
+    isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isProper X₂.2 Y.2 hπ₂ hYqc hYqs
+  obtain ⟨hPqc, hPqs⟩ :=
+    isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isProper hP X₂.2 hp₂ hX₂qc hX₂qs
   have hVqc : IsQuasiCompactSpace B S hS (Subfunctor.range ι₂).toFunctor :=
     isQuasiCompactSpace_of_iso B S hS (asIso (Subfunctor.toRange ι₂)) hV₂qc
   obtain ⟨X₂', b, ι', X', E, c, f', p₀, hX', hE, hb, hι'b, hι'o, hcf, hf'P, hflat, hlift, hcov⟩ :=
-    exists_isFlat_cover_closure_of_isEtaleAt hZ (X := ⟨P, hP⟩) hPqc hPqs hX₂qc hX₂qs
+    exists_isFlat_cover_closure_of_isEtaleAt (X := ⟨P, hP⟩) hPqc hPqs hX₂qc hX₂qs
       (ObjectProperty.homMk p₂) hp₂
       ⟨Subfunctor.range ι₂, isOpenSubspace_subfunctorRange B S hS hV₂ hι₂⟩ hVqc A het
-  -- the lift of `ι₂`
   have hι₂' : (Subfunctor.toRange ι₂ ≫ ι') ≫ b.hom = ι₂ := by
     rw [Category.assoc, hι'b, Subfunctor.toRange_ι]
   have hι₂'o : IsOpenImmersion B S hS (Subfunctor.toRange ι₂ ≫ ι') :=
     isOpenImmersion_comp B S hS _ _ (isOpenImmersion_of_isIso B S hS _) hι'o
   obtain ⟨E', t, r, hE', ht, hr, hrN, hcl, hfac⟩ := exists_isFlat_of_isFlat_cover hU hV₁ hV₂ hP
     X₂'.2 hE hι₂ hk hkp₁ hkp₂ hpp hfoot hι₂' hcf hf'P hflat
-    (fun x y hxy hy => hlift x y hxy (by rwa [← subspacePointSet_range] at hy)) T
+    (fun x y hxy hy ↦ hlift x y hxy (by rwa [← subspacePointSet_range] at hy)) T
     (by rwa [← hArange]) Zs (exists_pullback_point_of_isIso_fromPreimage hU Zs hZs hiso) Nset hNo
     (by rwa [hTdef, ← Set.image_comp, ← pointsMap_comp])
   exact ⟨X₂', b, _, E', t, r, hE', hb, hι₂', hι₂'o, ht, hr, hrN, hcl, hfac⟩
 
 end AlgebraicGeometry.Space
-
-end

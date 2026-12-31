@@ -2,68 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedIntegralPushforwardEpi.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.EtaleCohomology.Descent.FiniteCaseAssembly
+public import SchemeTheory.EtaleCohomology.Descent.FiniteCaseDecomposition
+public import SchemeTheory.EtaleCohomology.Descent.FiniteCaseIdempotents
+public import SchemeTheory.EtaleCohomology.Descent.FiniteCaseTrim
+public import SchemeTheory.EtaleCohomology.Descent.FiniteCaseTrivialize
+public import SchemeTheory.EtaleCohomology.Descent.LimitPresentation
+public import SchemeTheory.EtaleCohomology.Descent.PropertyB
+public import SchemeTheory.EtaleCohomology.Descent.ShrunkStagePrime
 public import SchemeTheory.EtaleCohomology.IntegralPushforwardBoundedSite
+public import SchemeTheory.EtaleCohomology.IntegralPushforwardExact
+public import SchemeTheory.MoreOnMorphisms.EtaleLocalizationQuasiFinite.PurelyInseparableDecomposition
+public import SchemeTheory.TopologiesOnSchemes.SmallEtaleDenseSubsite
+public import SchemeTheory.TopologiesOnSchemes.Vtopology.CoveringExistence
+import Mathlib.Algebra.Category.Grp.AB
+import Mathlib.AlgebraicGeometry.Morphisms.FlatRank
+import Mathlib.CategoryTheory.Limits.Types.ColimitTypeFiltered
+import Mathlib.CategoryTheory.Sites.EpiMono
 
 /-!
-# Stacks 04C2, part (1), for a morphism of representable algebraic spaces
-
-Let `B` be a big fppf site containing a scheme `S` and let `g : T' ⟶ T` be a morphism of the big
-fppf category over `S` whose underlying morphism of schemes is integral.  Part (1) of
-Stacks 04C2 for the represented morphism of algebraic spaces is proved here: the direct image
-of sheaves of sets along the morphism of small étale topoi of Stacks 03G2, part (3), carries
-surjections to surjections.
-
-The proof transports the statement on the small étale site of the *scheme* `T`, which is proved
-as `AlgebraicGeometry.SmallEtale.smallEtaleBaseChange_pushforward_preservesEpimorphisms`, along
-the identification of the small étale site of a representable algebraic space with that of the
-representing scheme.  The compatibility of that identification with base change is
-`AlgebraicGeometry.Space.representedSmallEtaleBaseChangeIso`, and the two identifications are
-equivalences of sites, so they cancel.
-
-## Main results
-
-* `AlgebraicGeometry.Space.representedSmallBaseChange_pushforward_preservesEpimorphisms`:
-  restriction of sheaves of sets along chart base change carries surjections to surjections.
-* `AlgebraicGeometry.Space.representedSmallEtalePushforward_preservesEpimorphisms` is the same
-  statement for the direct image of the morphism of small étale topoi, which is what Stacks
-  04C2, part (1) asserts.
-
-## Implementation notes
-
-**What this does not give.**  The hypothesis `hscheme` of
-`AlgebraicGeometry.Space.smallEtalePushforward_preservesEpimorphisms` quantifies over an
-*arbitrary* algebraic space source, so it is not discharged by these theorems: passing from an
-arbitrary source to a representable one needs that an integral morphism of algebraic spaces is
-relatively representable, which is the implication Stacks 03ZQ, condition (2) implies condition
-(1), and that implication is not available — see
-`AlgebraicGeometry.Space.isIntegralHom_iff_representable_iff`, which records that it is exactly
-what the repository's form of Stacks 03ZQ leaves out.  Consequently **no declaration here
-carries a `@[stacks 0A4K]` attribute**: the general integral case of Stacks 0A4K still rests on
-that implication.
-
-**The two identifications are equivalences, not merely dense subsite inclusions.**
-`AlgebraicGeometry.Space.representedSmallEtaleEquivalence` is an equivalence of categories and
-`AlgebraicGeometry.Space.representedSmallEtaleEquivalence_topology` matches the two topologies,
-so its inverse is a dense subsite inclusion and restriction of sheaves along its functor is the
-inverse half of `CategoryTheory.Equivalence.sheafCongr`.  That is how the equivalence on the
-left of the comparison square is cancelled, by the same assembly as in
-`AlgebraicGeometry.SmallEtale.smallEtaleBaseChange_pushforward_preservesEpimorphisms`.
-
-**Universes.**  The objects of all four sites live in `Type (u + 1)`, which is the universe of
-the sheaves of sets throughout; both inputs are stated there.
+# The direct image along an integral morphism of schemes preserves surjections
 
 ## References
 
 * [Stacks Project, Tag 04C2](https://stacks.math.columbia.edu/tag/04C2)
-* [Stacks Project, Tag 0A4K](https://stacks.math.columbia.edu/tag/0A4K)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
-* [Stacks Project, Tag 03ZQ](https://stacks.math.columbia.edu/tag/03ZQ)
-* [Stacks Project, Tag 021B](https://stacks.math.columbia.edu/tag/021B)
 -/
 
 @[expose] public section
@@ -74,8 +44,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- The inverse of an equivalence is a dense subsite inclusion for the topology on the source
-and the topology it induces on the target. -/
+/-- The inverse of an equivalence is a dense subsite for the induced topology. -/
 private theorem isDenseSubsite_inverse_of_inducedTopology_eq {C D : Type*} [Category C]
     [Category D] (e : C ≌ D) (K : GrothendieckTopology D) (J : GrothendieckTopology C)
     (h : e.functor.inducedTopology K = J) : e.inverse.IsDenseSubsite K J := by
@@ -88,16 +57,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 include hg
 
-/-- **Stacks 04C2, part (1), for chart base change along a morphism of representable algebraic
-spaces.** For `g : T' ⟶ T` with integral underlying morphism of schemes, restriction of sheaves
-of sets along base change of étale scheme charts carries surjections to surjections.
-
-The same statement on the small étale site of the scheme `T` is
-`AlgebraicGeometry.SmallEtale.smallEtaleBaseChange_pushforward_preservesEpimorphisms`, and
-`AlgebraicGeometry.Space.representedSmallEtaleBaseChangeIso` identifies the two base changes
-through the equivalences of
-`AlgebraicGeometry.Space.representedSmallEtaleEquivalence`; restriction along those
-equivalences is an equivalence of sheaf categories, so it cancels. -/
+/-- For an integral morphism `g : T' ⟶ T` of schemes, the restriction of sheaves of sets along the
+base change of charts preserves epimorphisms. -/
 theorem representedSmallBaseChange_pushforward_preservesEpimorphisms
     (hint : _root_.AlgebraicGeometry.IsIntegralHom ((BigFppfOver.toScheme B S hS).map g)) :
     letI := isContinuous_smallBaseChange B S hS (representedSpaceMap B S hS g) hg
@@ -143,28 +104,23 @@ theorem representedSmallBaseChange_pushforward_preservesEpimorphisms
   have hRepi : (R.sheafPushforwardContinuous A K K').PreservesEpimorphisms :=
     _root_.AlgebraicGeometry.SmallEtale.smallEtaleBaseChange_pushforward_preservesEpimorphisms
       E g.left
-  have hrhs := _root_.AlgebraicGeometry.SmallEtale.preservesEpimorphisms_comp
+  have hrhs := CategoryTheory.Functor.preservesEpimorphisms_comp
     (R.sheafPushforwardContinuous A K K')
-    (e''.functor.sheafPushforwardContinuous A J K) hRepi inferInstance
+    (e''.functor.sheafPushforwardContinuous A J K)
   have hlhs := Functor.PreservesEpimorphisms.of_iso hiso.symm
   -- cancel the equivalence on the left
   have hequiv : (e'.functor.sheafPushforwardContinuous A J' K').IsEquivalence :=
     inferInstanceAs (Equivalence.sheafCongr J' K' e' A).inverse.IsEquivalence
   let eq' := (e'.functor.sheafPushforwardContinuous A J' K').asEquivalence
-  have hcancel := _root_.AlgebraicGeometry.SmallEtale.preservesEpimorphisms_comp eq'.inverse
-    (eq'.functor ⋙ L.sheafPushforwardContinuous A J J') inferInstance hlhs
+  have : (eq'.functor ⋙ L.sheafPushforwardContinuous A J J').PreservesEpimorphisms := hlhs
+  have hcancel := CategoryTheory.Functor.preservesEpimorphisms_comp eq'.inverse
+    (eq'.functor ⋙ L.sheafPushforwardContinuous A J J')
   exact Functor.PreservesEpimorphisms.of_iso
     ((Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight eq'.counitIso _ ≪≫ Functor.leftUnitor _)
 
-/-- **Stacks 04C2, part (1), for a morphism of representable algebraic spaces.** For
-`g : T' ⟶ T` in the big fppf category over `S` with integral underlying morphism of schemes,
-the small étale direct image of sheaves of sets along the represented morphism of algebraic
-spaces carries surjections to surjections.
-
-By Stacks 03G2, part (4), that direct image is restriction along base change of étale scheme
-charts, which is
-`AlgebraicGeometry.Space.representedSmallBaseChange_pushforward_preservesEpimorphisms`. -/
+/-- For an integral morphism `g : T' ⟶ T` of schemes, the direct image of sheaves of sets on the
+small étale sites of the algebraic spaces preserves epimorphisms. -/
 theorem representedSmallEtalePushforward_preservesEpimorphisms
     (hint : _root_.AlgebraicGeometry.IsIntegralHom ((BigFppfOver.toScheme B S hS).map g)) :
     Functor.PreservesEpimorphisms
@@ -177,8 +133,6 @@ theorem representedSmallEtalePushforward_preservesEpimorphisms
         (SmallEtale.topology B S hS (yoneda.obj T'))) :=
     representedSmallBaseChange_pushforward_preservesEpimorphisms B S hS g hg hint
   exact Functor.PreservesEpimorphisms.of_iso
-    (smallBaseChange_topos B S hS (representedSpaceMap B S hS g) hg).symm
+    (smallBaseChangeTopos B S hS (representedSpaceMap B S hS g) hg).symm
 
 end AlgebraicGeometry.Space
-
-end

@@ -2,31 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/BifunctorModelComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization
 
 /-!
-# The derived bifunctor read at two models of the derived categories
+# The derived bifunctor for two choices of the derived categories
 
-`HasDerivedCategory` is a choice of localization, so the derived bifunctor
-`CochainComplex.KFlatBifunctor.derivedBifunctor F` of `Tot(F(-, -))` is a different functor at
-every choice of models of `D(A)`, `D(B)` and `D(D)`. Given comparison functors `G_A`, `G_B`,
-`G_D` between two choices which carry the localization functors `Qh` of the first to those of the
-second, the two derived bifunctors agree: `T₂(G_A K, G_B L) ≅ G_D(T₁(K, L))`, naturally in both
-variables. Both sides are lifts, along the K-flat localizations of the first models, of
-`Tot(F(-, -))` read in the second model of `D(D)`, and such a lift is unique.
+The derived bifunctors of an additive bifunctor `F`, for two choices of the derived categories,
+agree under the equivalences between these.
 
 ## Main definitions
 
 * `CochainComplex.KFlatBifunctor.derivedBifunctorModelIso` — the comparison isomorphism.
-
-Its components on K-flat representatives are computed by Mathlib's
-`CategoryTheory.Localization.lift₂NatTrans_app_app`, the two lifting isomorphisms being
-`derivedBifunctorModel₂LiftingIso` and that of `derivedBifunctor` followed by
-`kFlatToDerivedModelIso`.
 -/
 
 @[expose] public noncomputable section
@@ -106,7 +96,7 @@ def derivedBifunctorModel₂LiftingIso :
       (kFlatQuasiIsoLeft F) (kFlatQuasiIso F)
       (@kFlatToDerived _ _ _ _ _ _ _ _ _ F _ _ _ hD₂) T₂
 
-/-- **The derived bifunctor at two models.** For comparison functors `G_A`, `G_B`, `G_D` between
+/-- The derived bifunctor at two models. For comparison functors `G_A`, `G_B`, `G_D` between
 two choices of models of `D(A)`, `D(B)` and `D(D)`, carrying the localization functors of the
 first to those of the second, `T₂(G_A K, G_B L) ≅ G_D(T₁(K, L))` naturally in `K` and `L`, where
 `T₁` and `T₂` are the derived bifunctors of `F` at the two choices. -/
@@ -136,5 +126,3 @@ def derivedBifunctorModelIso :
     _ _ (Iso.refl _)
 
 end CochainComplex.KFlatBifunctor
-
-end

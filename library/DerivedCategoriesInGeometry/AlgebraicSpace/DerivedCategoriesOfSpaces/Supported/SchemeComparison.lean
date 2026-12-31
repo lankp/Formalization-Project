@@ -5,6 +5,29 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QuasiSeparated
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae03KM
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
@@ -74,8 +97,6 @@ namespace DCAG.AlgebraicSpace
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] pointTopology
@@ -89,18 +110,18 @@ section Space
 variable (T : BigFppfOver B S hS)
 
 /-- The algebraic space represented by a quasi-compact scheme `T` is quasi-compact
-(AxiomMath's `isQuasiCompactSpace_yoneda`). -/
+(AxiomMath's `isQuasiCompact_yoneda_of_compact`). -/
 theorem isQuasiCompactSpace_representedSpace
     [CompactSpace ((BigFppfOver.toScheme B S hS).obj T)] :
     IsQuasiCompactSpace B S hS (representedSpace T).1 :=
-  isQuasiCompactSpace_yoneda B S hS T inferInstance
+  isQuasiCompact_yoneda_of_compact B S hS T inferInstance
 
 /-- The algebraic space represented by a quasi-separated scheme `T` is absolutely
 quasi-separated (AxiomMath's `isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace`). -/
 theorem isAbsolutelyQuasiSeparated_representedSpace
     [QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj T)] :
     IsQuasiSeparatedSpace (representedSpace T) :=
-  (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal T).2
+  (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS T).2
     inferInstance
 
 variable {T} {Z : Set ((BigFppfOver.toScheme B S hS).obj T)}

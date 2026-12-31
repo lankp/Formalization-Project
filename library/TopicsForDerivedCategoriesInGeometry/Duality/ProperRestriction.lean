@@ -9,7 +9,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedModulePushforwardLeftTExact
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityPushforwardTraceProper
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.ProperRestriction
-public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackStructureSheaf
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackUnit
 public import Preliminaries.DerivedCategories.CompactObjects.ThickSubcategory
 public import TopicsForDerivedCategoriesInGeometry.Duality.Annihilator
 public import TopicsForDerivedCategoriesInGeometry.Duality.BaseChange
@@ -308,18 +308,18 @@ theorem exists_comp_eq_zero_upperTimes (sq : IsPullback u f g v) (hg : IsQcqsHom
 `D_qc(X)` to pseudo-coherent objects (Stacks 08E8, 08IK, 09M8; AxiomMath's
 `derivedCategoryBMinus_derivedModulePushforward` and `isPseudoCoherent_iff_isCoherent_homology`). -/
 theorem isPseudoCoherent_pushQc_of_isCompactObject (hg : IsQcqsHom g)
-    (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS B.contains_terminal X.1)
-    (hZN : IsNoetherian B S hS B.contains_terminal Z.1)
+    (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS X.1)
+    (hZN : IsNoetherian B S hS Z.1)
     (c : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
     (hc : IsCompactObject.{u} c) : AlgebraicSpace.IsPseudoCoherent Z
       ((pushQc g hg.qc hg.qs).obj c).obj := by
   have hperf := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hg.srcQc hg.srcQs c).1 hc
   have hpc := RingedSite.isPseudoCoherent_of_isPerfect_general (smallEtaleRingedSite B S hS X.1 X.2)
     hperf
-  have hL := (isPseudoCoherent_iff_isCoherent_homology B.contains_terminal X hXN c).1 hpc
-  have hfL := derivedCategoryBMinus_derivedModulePushforward B.contains_terminal g hgp hZN c.obj
+  have hL := (isPseudoCoherent_iff_isCoherent_homology X hXN c).1 hpc
+  have hfL := derivedCategoryBMinus_derivedModulePushforward g hgp hZN c.obj
     ⟨hL.1, hL.2⟩
-  exact (isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Z hZN
+  exact (isPseudoCoherent_iff_isCoherent_homology Z hZN
     ((pushQc g hg.qc hg.qs).obj c)).2
     ⟨hfL.1, hfL.2⟩
 
@@ -328,8 +328,8 @@ immersion): in a cartesian square `W = X ×_Z Y` with `g : X ⟶ Z` proper betwe
 and `v : Y ⟶ Z` a quasi-compact open immersion, if `Q ∈ D^+_qc(Z)` vanishes on `Y` then `g^×Q`
 vanishes on `W`. -/
 theorem isZero_pull_upperTimes_of_isProper (sq : IsPullback u f g v) (hg : IsQcqsHom g)
-    (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS B.contains_terminal X.1)
-    (hZN : IsNoetherian B S hS B.contains_terminal Z.1) (hv : IsOpenImmersion B S hS v.hom)
+    (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS X.1)
+    (hZN : IsNoetherian B S hS Z.1) (hv : IsOpenImmersion B S hS v.hom)
     (hvqc : IsQuasiCompact B S hS v.hom)
     (Q : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2)
     (hQ : DplusQc Z Q.obj) (hQv : IsZero ((pull v).obj Q.obj)) :
@@ -357,7 +357,7 @@ theorem isIso_map_upperTimesBaseChange_app_of_isIso_map_unit {D : Type*} [Catego
     (hYqs : IsQuasiSeparatedSpace Y) (hvf : IsFlat B S hS v.hom)
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (h : IsIso (F.map ((AlgebraicSpace.pullQc u).map ((upperTimes g hg).map
-      ((squareAdjG B.contains_terminal (g := v) hg.tgtQs hYqc hYqs).unit.app E))))) :
+      ((squareAdjG (g := v) hg.tgtQs hYqc hYqs).unit.app E))))) :
     IsIso (F.map ((upperTimesBaseChange sq hg hYqc hYqs hvf).app E)) := by
   have hu : IsOpenImmersion B S hS u.hom := isOpenImmersion_of_isPullback _ _ _ sq.flip hv
   have huqc : IsQuasiCompact B S hS u.hom := isQuasiCompact_hom_of_isPullback sq.flip hvqc
@@ -365,8 +365,7 @@ theorem isIso_map_upperTimesBaseChange_app_of_isIso_map_unit {D : Type*} [Catego
   refine IsIso.comp_isIso' h (@Functor.map_isIso _ _ _ _ _ _ _ _ (IsIso.comp_isIso' ?_ ?_))
   · refine @Functor.map_isIso _ _ _ _ _ _ _ _ ?_
     refine @NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ ?_ _
-    exact @IsIso.inv_isIso _ _ _ _ _ (isIso_quasicoherentDerivedRightAdjointBaseChange
-      B.contains_terminal sq
+    exact @IsIso.inv_isIso _ _ _ _ _ (isIso_quasicoherentDerivedRightAdjointBaseChange sq
       hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs (torIndependent_of_isFlat g hvf))
   · exact @NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (isIso_openAdj_counit u hu huqc) _
 
@@ -377,10 +376,10 @@ private theorem isZero_pull_of_distinguished_unit (hv : IsOpenImmersion B S hS v
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     {E C : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2} {a : C ⟶ E}
     {b : _ ⟶ C⟦(1 : ℤ)⟧}
-    (hT : Triangle.mk a ((squareAdjG B.contains_terminal (g := v) hZqs hYqc hYqs).unit.app E) b ∈
+    (hT : Triangle.mk a ((squareAdjG (g := v) hZqs hYqc hYqs).unit.app E) b ∈
       distTriang _) :
     IsZero ((quasicoherentDerivedModulePullback v).obj C) := by
-  let adjV := squareAdjG B.contains_terminal (g := v) hZqs hYqc hYqs
+  let adjV := squareAdjG (g := v) hZqs hYqc hYqs
   have : (quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) v).IsTriangulated :=
     (openAdj v hv hvqc).isTriangulated_leftAdjoint
   have hT' := (quasicoherentDerivedModulePullback v).map_distinguished _ hT
@@ -397,13 +396,13 @@ private theorem isBoundedBelow_of_distinguished_unit (hv : IsOpenImmersion B S h
     (hYqs : IsQuasiSeparatedSpace Y)
     {E C : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2} {a : C ⟶ E}
     {b : _ ⟶ C⟦(1 : ℤ)⟧}
-    (hT : Triangle.mk a ((squareAdjG B.contains_terminal (g := v) hZqs hYqc hYqs).unit.app E) b ∈
+    (hT : Triangle.mk a ((squareAdjG (g := v) hZqs hYqc hYqs).unit.app E) b ∈
       distTriang _)
     (hE : DerivedCategoryB.IsBoundedBelow E.obj) : DerivedCategoryB.IsBoundedBelow C.obj := by
   have hpush : DerivedCategoryB.IsBoundedBelow
       ((quasicoherentDerivedPushforward B S hS v
-        (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Z.2 hZqs hYqc v.hom)
-        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2 hYqs
+        (isQuasiCompact_of_isQuasiCompactSpace B S hS Z.2 hZqs hYqc v.hom)
+        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2 hYqs
           v.hom)).obj
           ((quasicoherentDerivedModulePullback v).obj E)).obj := by
     obtain ⟨n, hn⟩ := (DerivedCategoryB.isBoundedBelow_iff_exists_isGE _).1
@@ -424,12 +423,12 @@ theorem exists_distinguished_unit (hv : IsOpenImmersion B S hS v.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2) :
     ∃ (C : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2) (a : C ⟶ E)
       (b : _ ⟶ C⟦(1 : ℤ)⟧),
-      Triangle.mk a ((squareAdjG B.contains_terminal (g := v) hZqs hYqc hYqs).unit.app E) b ∈
+      Triangle.mk a ((squareAdjG (g := v) hZqs hYqc hYqs).unit.app E) b ∈
         distTriang _ ∧
         IsZero ((pull v).obj C.obj) ∧
           (DerivedCategoryB.IsBoundedBelow E.obj → DerivedCategoryB.IsBoundedBelow C.obj) := by
   obtain ⟨C, a, b, hT⟩ :=
-    distinguished_cocone_triangle₁ ((squareAdjG B.contains_terminal (g := v) hZqs hYqc
+    distinguished_cocone_triangle₁ ((squareAdjG (g := v) hZqs hYqc
       hYqs).unit.app E)
   exact ⟨C, a, b, hT, (isZero_iff_isZero_obj _).1
     (isZero_pull_of_distinguished_unit hv hvqc hZqs hYqc hYqs hT),
@@ -458,12 +457,12 @@ theorem isIso_upperTimesBaseChange_app_of_isZero (sq : IsPullback u f g v)
     hvf E ?_
   have : (quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) u).IsTriangulated :=
     (openAdj u hu huqc).isTriangulated_leftAdjoint
-  have : (quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs
+  have : (quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs
     hg.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction B.contains_terminal g hg.srcQc hg.srcQs
+    (quasicoherentDualityAdjunction g hg.srcQc hg.srcQs
       hg.tgtQs).isTriangulated_rightAdjoint
   obtain ⟨C, a, b, hT, hCv, hCb⟩ := exists_distinguished_unit hv hvqc hg.tgtQs hYqc hYqs E
-  have hT1 := (quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs
+  have hT1 := (quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs
     hg.tgtQs).map_distinguished
     _ hT
   have hT2 := (quasicoherentDerivedModulePullback u).map_distinguished _ hT1
@@ -478,8 +477,8 @@ proper between Noetherian spaces and `v : Y ⟶ Z` a quasi-compact open immersio
 @[paper GL26 "lem:neeman188" "second part (2), v a quasi-compact open immersion"]
 theorem isIso_upperTimesBaseChange_app_of_isOpenImmersion (sq : IsPullback u f g v)
     (hg : IsQcqsHom g) (hgp : IsProper B S hS g.hom) (hXN :
-      IsNoetherian B S hS B.contains_terminal X.1)
-    (hZN : IsNoetherian B S hS B.contains_terminal Z.1) (hv : IsOpenImmersion B S hS v.hom)
+      IsNoetherian B S hS X.1)
+    (hZN : IsNoetherian B S hS Z.1) (hv : IsOpenImmersion B S hS v.hom)
     (hvqc : IsQuasiCompact B S hS v.hom) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (hYqs : IsQuasiSeparatedSpace Y) (hvf : IsFlat B S hS v.hom)
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) (hE : DplusQc Z E.obj) :

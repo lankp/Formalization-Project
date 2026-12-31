@@ -2,40 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ToposModuleDerivedBaseChangeHorizontal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyBaseChange
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.QuasicoherentAbelian
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.PseudoCoherentPullbackRepresentable
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesGlobalSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardPresentationExact
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ToposModuleBaseChangeHorizontal
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianDerivedBaseChangePastingNamed
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianDerivedBaseChangePasting
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackExistence
+public import Preliminaries.ModulesOnSites.Sites.Topos.AbelianPushforwardExact
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BasePasting.DerivedTransport
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
 
 /-!
-# The derived horizontal pasting law for algebraic spaces
-
-Let
-
-```
-        g''        g'
-  X'' ———→ X' ———→ X
-   | f''     | f'    | f
-   v         v       v
-  Y'' ———→ Y' ———→ Y
-         h         g
-```
-
-be two commutative squares of algebraic spaces sharing a vertical edge. Each square has a
-degree-zero base change map `AlgebraicGeometry.Space.toposModuleBaseChangeMap`, and
-`DCAG.Cohomology.BaseChange.derived` descends it to the bounded below derived categories of
-`𝒪`-modules. The derived comparison of the outer rectangle is the composite of the derived
-comparisons of the two squares, read through the comparisons
-`CategoryTheory.Functor.rightDerivedFunctorPlusCompIsoOfExact` of the derived inverse images
-along the two composite horizontal legs.
+# Horizontal pasting of the derived base change map of algebraic spaces
 
 ## Main results
 
-* `AlgebraicGeometry.Space.toposModuleDerivedBaseChange_horizontal`: the derived horizontal
-  pasting law, evaluated at an object of `D⁺(𝒪_X)`.
+* `AlgebraicGeometry.Space.toposModuleDerivedBaseChange_horizontal`: for two commutative squares of
+  algebraic spaces with a common vertical edge, the derived base change map of the rectangle at an
+  object of `D⁺(𝒪_X)` is the composite of those of the two squares.
 
 ## References
 
@@ -65,11 +57,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     [PreservesFiniteLimits (modulePullback B S hS g'')]
     [PreservesFiniteColimits (modulePullback B S hS g'')]
 
-/-- For two commutative squares of algebraic spaces sharing a vertical edge, the descent to
-`D⁺(𝒪_Y'')` of the degree-zero base change map
-`AlgebraicGeometry.Space.toposModuleBaseChangeMap` of the pasted rectangle, evaluated at an
-object, is the composite of the descents of the two squares' base change maps, read through the
-comparisons of the derived inverse images along the two composite horizontal legs. -/
+/-- For two commutative squares of algebraic spaces with a common vertical edge, the derived base
+change map of the rectangle at an object of `D⁺(𝒪_X)` is the composite of those of the two squares,
+up to the comparisons of the derived inverse images along the composite horizontal morphisms. -/
 theorem toposModuleDerivedBaseChange_horizontal (comm : g' ≫ f = f' ≫ g)
     (comm' : g'' ≫ f' = f'' ≫ h)
     (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2)) :
@@ -98,10 +88,10 @@ theorem toposModuleDerivedBaseChange_horizontal (comm : g' ≫ f = f' ≫ g)
               ((Functor.rightDerivedFunctorPlusCompIsoOfExact (modulePullback B S hS g')
                 (modulePullback B S hS g'') (modulePullback B S hS (g'' ≫ g'))
                 (modulePullbackCompIso B S hS g'' g')).hom.app M) :=
-  DCAG.Cohomology.BaseChange.derived_eq_derivedPaste_app_named
-    (Modules.{u, u} B S hS X.1 X.2) (Modules.{u, u} B S hS X'.1 X'.2)
-    (Modules.{u, u} B S hS X''.1 X''.2) (Modules.{u, u} B S hS Y.1 Y.2)
-    (Modules.{u, u} B S hS Y'.1 Y'.2) (Modules.{u, u} B S hS Y''.1 Y''.2)
+  DCAG.Cohomology.BaseChange.derived_eq_derivedPaste_app
+    (A₀ := Modules.{u, u} B S hS X.1 X.2) (A₁ := Modules.{u, u} B S hS X'.1 X'.2)
+    (A₂ := Modules.{u, u} B S hS X''.1 X''.2) (B₀ := Modules.{u, u} B S hS Y.1 Y.2)
+    (B₁ := Modules.{u, u} B S hS Y'.1 Y'.2) (B₂ := Modules.{u, u} B S hS Y''.1 Y''.2)
     (toposModulePushforward f) (toposModulePushforward f') (toposModulePushforward f'')
     (modulePullback B S hS g) (modulePullback B S hS h) (modulePullback B S hS (h ≫ g))
     (modulePullback B S hS g') (modulePullback B S hS g'') (modulePullback B S hS (g'' ≫ g'))
@@ -113,5 +103,3 @@ theorem toposModuleDerivedBaseChange_horizontal (comm : g' ≫ f = f' ≫ g)
     (toposModuleBaseChangeMap_horizontal f f' f'' g g' h g'' comm comm') M
 
 end AlgebraicGeometry.Space
-
-end

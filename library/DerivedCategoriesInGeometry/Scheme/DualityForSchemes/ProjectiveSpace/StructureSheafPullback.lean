@@ -1,53 +1,47 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpace/StructureSheafPullback.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.TwistedInverseImage.QuasiCoherentPullback
-public import Preliminaries.CohomologyOfSheaves.GenericFlatness.FlatSingleDerivedPullback
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.UnitComparison
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.DerivedPullbackOfKFlat
+public import Preliminaries.SheavesOfModules.TensorAndDuals.FlatPullback
+public import Preliminaries.SheavesOfModules.TensorExactness
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 
 /-!
 # The derived pullback of the structure sheaf, at the locally small model
 
 For a morphism `f : X ⟶ Y` of ringed spaces, the derived pullback `Lf^*`
 (`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback`, and
-`DCAG.Duality.derivedPullback` for schemes) sends the structure sheaf `𝒪_Y` placed in degree
-zero to `𝒪_X` placed in degree zero, and more generally sends a flat module `F` placed in degree
-`n` to `f^*F` placed in degree `n`. The endomorphisms of the
-structure sheaf of an affine scheme commute with each other, in the category of modules and in
-the derived category.
+`DCAG.Duality.derivedPullback` for schemes) sends the structure sheaf `𝒪_Y` placed in degree zero
+to `𝒪_X` placed in degree zero, and more generally sends a flat module `F` placed in degree `n` to
+`f^*F` placed in degree `n`. The endomorphisms of the structure sheaf of an affine scheme commute
+with each other, in the category of modules and in the derived category.
 
 ## Main definitions
 
 * `DCAG.Cohomology.DerivedPullbackUnit.derivedPullbackUnitIsoLocallySmall`,
-  `DCAG.Duality.derivedPullbackStructureSheafIso`: `Lf^*(𝒪_Y[0]) ≅ 𝒪_X[0]`, for ringed spaces
-  and for schemes.
+  `DCAG.Duality.derivedPullbackStructureSheafIso`: `Lf^*(𝒪_Y[0]) ≅ 𝒪_X[0]`, for ringed spaces and
+  for schemes.
 
 ## Main results
 
 * `DCAG.Duality.unit_endomorphisms_commute`: the endomorphisms of `𝒪_{Spec R}` commute.
-* `DCAG.Duality.derived_unit_endomorphisms_commute`: the endomorphisms of `𝒪_{Spec R}[0]` in
-  the derived category commute.
-
-## References
-
-* [Stacks Project, Tag 06YJ](https://stacks.math.columbia.edu/tag/06YJ)
+* `DCAG.Duality.derived_unit_endomorphisms_commute`: the endomorphisms of `𝒪_{Spec R}[0]` in the
+  derived category commute.
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces RingedSpaceModuleAdjunction
@@ -113,7 +107,7 @@ theorem unit_endomorphisms_commute (g h : SheafOfModules.unit (Spec R).ringCatSh
   obtain ⟨h', rfl⟩ := (tilde.fullyFaithfulFunctor (R := R)).map_surjective
     (X := ModuleCat.of R R) (Y := ModuleCat.of R R) h
   have hcomm : g' ≫ h' = h' ≫ g' := by
-    refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+    refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
     have key (φ : ModuleCat.of R R ⟶ ModuleCat.of R R) (y : R) : φ.hom y = y * φ.hom 1 := by
       simpa using φ.hom.map_smul y (1 : R)
     change h'.hom (g'.hom x) = g'.hom (h'.hom x)
@@ -137,5 +131,3 @@ theorem derived_unit_endomorphisms_commute
       ((DerivedCategory.singleFunctor (Spec R).Modules 0).map_comp h' g'))
 
 end DCAG.Duality
-
-end

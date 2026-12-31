@@ -2,43 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/MvPowerSeries/KrullDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 public import Preliminaries.CommutativeAlgebra.MvPowerSeries.RegularLocal
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The Krull dimension of a power series ring over a Noetherian local ring
-
-For a Noetherian local ring `R`, adjoining `n` formal variables raises the Krull dimension by
-exactly `n`: `dim R[[x_1, …, x_n]] = dim R + n`.
+# The dimension of a power series ring
 
 ## Main results
 
-* `MvPowerSeries.ringKrullDim_fin_eq_add`: the dimension formula.
-
-## Implementation notes
-
-The lower bound is `MvPowerSeries.ringKrullDim_add_le_mvPowerSeries`, which holds over any ring.
-The upper bound is Krull's height theorem in the form
-`ringKrullDim_le_ringKrullDim_quotient_add_card`: the `n` variables lie in the maximal ideal of
-the local ring `R[[x_1, …, x_n]]`, hence in its Jacobson radical, and the quotient by the ideal
-they generate is `R`, through the constant coefficient.
+* `MvPowerSeries.ringKrullDim_fin_eq_add`: `dim R[[x_1, …, x_n]] = dim R + n` for a Noetherian local
+  ring `R`.
+* `MvPowerSeries.ringKrullDim_le`, `MvPowerSeries.natCast_le_ringKrullDim`: over a field it is `n`.
 -/
-
-open IsLocalRing
 
 @[expose] public section
 
+open IsLocalRing
+
 namespace MvPowerSeries
 
-/-- **The dimension of a power series ring.** Over a Noetherian local ring `R`, adjoining `n`
-formal variables raises the Krull dimension by exactly `n`. -/
+add_to_stacks 0306 MvPowerSeries.isNoetherianRing
+
+/-- For a Noetherian local ring `R` one has `dim R⟦X₁, …, Xₙ⟧ = dim R + n`. -/
 @[ega "0 21.9.3" "partial"]
-public theorem ringKrullDim_fin_eq_add (R : Type*) [CommRing R] [IsLocalRing R]
+theorem ringKrullDim_fin_eq_add (R : Type*) [CommRing R] [IsLocalRing R]
     [IsNoetherianRing R] (n : ℕ) :
     ringKrullDim (MvPowerSeries (Fin n) R) = ringKrullDim R + n := by
   classical
@@ -56,7 +49,7 @@ public theorem ringKrullDim_fin_eq_add (R : Type*) [CommRing R] [IsLocalRing R]
     rw [← span_X_eq_ker_constantCoeff]
     simp [s]
   have hsurj : Function.Surjective (constantCoeff : MvPowerSeries (Fin n) R →+* R) :=
-    fun a => ⟨C a, by simp⟩
+    fun a ↦ ⟨C a, by simp⟩
   have hquot : ringKrullDim (MvPowerSeries (Fin n) R ⧸
       Ideal.span (s : Set (MvPowerSeries (Fin n) R))) =
       ringKrullDim R := by
@@ -71,6 +64,16 @@ public theorem ringKrullDim_fin_eq_add (R : Type*) [CommRing R] [IsLocalRing R]
     _ = ringKrullDim R + s.card := by rw [hquot]
     _ ≤ ringKrullDim R + n := by gcongr
 
-end MvPowerSeries
+/-- The Krull dimension of a power series ring in `n` variables over a field is at most `n`. -/
+@[ega "0 17.1.4" "(iii)"]
+theorem ringKrullDim_le (k : Type*) [Field k] (n : ℕ) :
+    ringKrullDim (MvPowerSeries (Fin n) k) ≤ (n : WithBot ℕ∞) := by
+  simp [ringKrullDim_fin_eq_add]
 
-end
+/-- The Krull dimension of a power series ring in `n` variables over a field is at least `n`. -/
+@[ega "0 17.1.4" "(iii)"]
+theorem natCast_le_ringKrullDim (k : Type*) [Field k] (n : ℕ) :
+    (n : WithBot ℕ∞) ≤ ringKrullDim (MvPowerSeries (Fin n) k) := by
+  simp [ringKrullDim_fin_eq_add]
+
+end MvPowerSeries

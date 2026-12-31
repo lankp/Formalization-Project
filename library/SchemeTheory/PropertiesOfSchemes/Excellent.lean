@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
 public import SchemeTheory.MorphismsOfSchemes.Properties.Excellent
 
 /-!

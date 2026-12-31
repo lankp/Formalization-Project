@@ -57,11 +57,7 @@ variable {X : Scheme.{u}} {E F : DerivedCategory X.Modules}
   {A I : CochainComplex X.Modules ℤ} [hI : I.IsKInjective]
   (eA : DerivedCategory.Q.obj A ≅ E) (eI : DerivedCategory.Q.obj I ≅ F)
 
-/-- For representatives $A$ of $E$ and $I$ of $F$, with $I$ K-injective, the complex
-$\mathcal{H}om^\bullet(A, I)$ represents $R\mathcal{H}om(E, F)$. -/
-def derivedSheafHomModelIso : DerivedCategory.Q.obj (homComplex A I) ≅
-    ((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F :=
-  (@RingedSite.derivedSheafHomModelIso (ringedSite X.sheaf) E F A I hI eA eI).symm
+
 
 /-- For representatives $A$ of $E$ and $I$ of $F$, with $I$ K-injective, the map from the sheaf of
 $q$-cocycles of $\mathcal{H}om^\bullet(A, I)$ to $\mathcal{E}xt^q(E, F)$. -/
@@ -69,6 +65,12 @@ def cyclesToSheafExt (q : ℤ) : (homComplex A I).cycles q ⟶
     DCAG.SheafOfModules.derivedSheafExt X.sheaf E F q :=
   (homComplex A I).homologyπ q ≫ (DerivedCategory.homologyFunctorFactors X.Modules q).inv.app _ ≫
     (DerivedCategory.homologyFunctor X.Modules q).map (derivedSheafHomModelIso eA eI).hom
+
+/-- `cyclesToSheafExt` is the projection to $\mathcal{H}^q(\mathcal{H}om^\bullet(A, I))$ followed
+by the isomorphism of this sheaf with $\mathcal{E}xt^q(E, F)$. -/
+theorem cyclesToSheafExt_eq (q : ℤ) : cyclesToSheafExt eA eI q = (homComplex A I).homologyπ q ≫
+    (DerivedCategory.homologyFunctorFactors X.Modules q).inv.app _ ≫
+      (DerivedCategory.homologyFunctor X.Modules q).map (derivedSheafHomModelIso eA eI).hom := rfl
 
 /-- For an open immersion $j \colon U = \operatorname{Spec}(R) \to X$, the functor $N \mapsto
 \Gamma(U, N)$ to $R$-modules.  It is an abbreviation so that the lemmas on its two factors apply. -/
@@ -113,8 +115,10 @@ $\mathcal{H}om^\bullet(A, I)$ is the image of this section of the sheaf of cocyc
 theorem homologyπ_comp_sheafExtSectionOfCocycle :
     (sectionsComplex R j (homComplex A I)).homologyπ q ≫ sheafExtSectionOfCocycle eA eI R j q =
       (cyclesSectionsIso R j q (homComplex A I)).hom ≫
-        (sectionsChart j).map (cyclesToSheafExt eA eI q) :=
-  comp_eq_of_map_comp_eq (globalSectionsOver (𝟙 (Spec R)))
+        (sectionsChart j).map (cyclesToSheafExt eA eI q) := by
+  rw [sheafExtSectionOfCocycle_eq, derivedSheafHomRestrictModelIso_eq, cyclesSectionsIso,
+    DCAG.Homology.cyclesCompIso_hom]
+  exact comp_eq_of_map_comp_eq (globalSectionsOver (𝟙 (Spec R)))
     (homologyπ_comp_homologyToMapHomology (globalSectionsOver (𝟙 (Spec R)))
       (restrictHomComplex j A I) q)
     (DerivedCategoryB.homologyπ_comp_mapDerivedCategoryHomologyIso
@@ -147,16 +151,8 @@ theorem homRestrictOfCocycle_homologyπ (c : (sectionsComplex R j (homComplex A 
     (restrictComplex j A) (restrictComplex j I) q
     (HomologicalComplex.cyclesMap (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex
       (ComplexShape.up ℤ)).map (homComplexRestrictMap j A I)) q c)
-  have h2 : homologyHomComplexRestrictMap R j q A I
-      ((sectionsComplex R j (homComplex A I)).homologyπ q c) =
-      (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        (homComplex (restrictComplex j A) (restrictComplex j I))).homologyπ q
-        (HomologicalComplex.cyclesMap (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex
-      (ComplexShape.up ℤ)).map (homComplexRestrictMap j A I)) q c) :=
-    ConcreteCategory.congr_hom (HomologicalComplex.homologyπ_naturality
-      (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex
-      (ComplexShape.up ℤ)).map (homComplexRestrictMap j A I)) q) c
-  rw [homRestrictOfCocycle, h2]
+  rw [homRestrictOfCocycle_eq, homologyHomComplexRestrictMap_homologyπ,
+    homOfHomologyGlobalSections_eq]
   exact whisker_eq _ (eq_whisker h _)
 
 omit hI in

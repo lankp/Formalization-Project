@@ -2,44 +2,63 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/Fibres/DimensionOnePointBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Morphisms.Fibres.DimensionBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.CurveFamilyOverPointVanishing
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductSheaf
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PresentationSizeBounds
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RelocalizeModules
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.GeometricallyConnected
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.IntegralClosedImage
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ChowTwistWitness
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSectionApproximation
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyDegreeZero
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.GenericTrivialization
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.GlobalSectionsRightExact
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageSectionsOverChart
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPushforwardAffine
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealSheafSmulTop
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ReducedClosedSubspaceIrreducible
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SpecGlobalFunctions
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.AlgebraicGeometry.Spaces.Decent.ClosedPoints
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReasonableDenseSchematicLocus
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ResidueField
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericallyFinite
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ImageSystemProperties
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SeparatedDescent
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.AffineOfUniversallyClosedSurjection
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DiagonalLocallyOfFiniteType
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.FibreDimension
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RepresentedPoints
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.FiniteProperQuasiFinite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ProperCriteria
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatOpenOnPoints
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ImmersionDenseOpenInSchemeTheoreticImage
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ZariskiMainTheoremGeneral
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.RelativeDimensionOverPoint
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartDiagramCofinal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ForkOfTypes
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.IdealProduct
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Presentation.Points
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedGlobalFunctions
+public import Preliminaries.ModulesOnSites.Sheaf.GeneratedByGlobalSections
+public import SchemeTheory.AlgebraicAndFormalGeometry.FormalCurve.SpaceTower
+public import SchemeTheory.Descent.Parasitic.FinitePushforward
+public import SchemeTheory.Divisors.EffectiveCartierStalk.Stalkwise
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+public import SchemeTheory.MorphismsOfSchemes.Conormal.AffineCoborder
+public import SchemeTheory.Varieties.FindingAffineOpens.CommonAffineOpenOfDimensionOnePointsFiniteComponents
 
 /-!
-# The dimension of a base change to a one-point scheme
+# The dimension of a base change to a scheme with one point
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` which is of finite type, and
-let `c : T ⟶ Y` be a morphism from a scheme `T` whose underlying topological space has at most
-one point, for example the spectrum of an Artinian local ring. Then the dimension of the
-algebraic space `X ×_Y T` depends only on the image `y ∈ |Y|` of the point of `T`: it is the
-dimension of the fibre `X_k = Spec k ×_Y X` over any field-valued point `Spec k ⟶ Y`
-representing `y`, which is the fibre dimension of `f` at `y` (Stacks 0D4M).
-
-This is how the infinitesimal neighbourhoods `X_n = Spec(𝒪_{Y,ȳ}/𝔪ⁿ) ×_Y X` of a geometric
-fibre `X_ȳ` are seen to have the dimension of `X_ȳ`, as used in the proofs of Stacks 0A4S and
-Stacks 0A4T.
-
-## Main results
-
-* `AlgebraicGeometry.Space.dimension_eq_fiberDimension_of_subsingleton`: over a representable
-  base whose scheme has at most one point, the dimension of an algebraic space is the fibre
-  dimension of its structure morphism at a point of the base.
-* `AlgebraicGeometry.Space.dimension_pullback_eq_of_subsingleton`: the dimension of the base
-  change of a finite type morphism to a one-point scheme is the dimension of the fibre over any
-  field-valued point with the same image.
-
-## Implementation notes
-
-Over a one-point base the relative dimension at a point is the absolute dimension there,
-`AlgebraicGeometry.Space.hasRelativeDimensionAt_iff_dimensionAtPoint_eq_of_subsingleton`, so the
-fibre dimension, an infimum of bounds for relative dimensions over the unique point, is the
-supremum of the dimensions at points, which is the dimension. The base change statement then
-follows from the invariance of the fibre dimension under base change (Stacks 0D4N) and its
-computation on a field-valued point (Stacks 0D4M).
+Let `f : X ⟶ Y` be a morphism of finite type of algebraic spaces and `T ⟶ Y` a morphism from a
+scheme with one point, for example the spectrum of an Artinian local ring. The dimension of `X ×_Y
+T` is the dimension of the fibre of `f` over the image of this point.
 
 ## References
 
@@ -58,16 +77,15 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Over a one-point base the dimension is the fibre dimension.** If `g : X ⟶ T` is a
-morphism from an algebraic space to a representable presheaf whose scheme has at most one
-point, then the dimension of `X` is the fibre dimension of `g` at a point of `T`. -/
+/-- The dimension of an algebraic space over a scheme with at most one point is the dimension of its
+fibre over this point. -/
 theorem dimension_eq_fiberDimension_of_subsingleton {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) {T : BigFppfOver B S hS}
     (hT : Subsingleton ((BigFppfOver.toScheme B S hS).obj T)) (g : X ⟶ yoneda.obj T)
     (t : points B S hS (yoneda.obj T)) :
     dimension B S hS X hX = fiberDimension B S hS g t := by
-  refine le_antisymm (le_sInf fun d hd => iSup_le fun x => ?_)
-    (sInf_le fun x _ => ?_)
+  refine le_antisymm (le_sInf fun d hd ↦ iSup_le fun x ↦ ?_)
+    (sInf_le fun x _ ↦ ?_)
   · obtain ⟨e, he, hed⟩ := hd x ((pointsEquivScheme B S hS T).injective (Subsingleton.elim _ _))
     rw [(hasRelativeDimensionAt_iff_dimensionAtPoint_eq_of_subsingleton B S hS hX hT g x e).1 he]
     exact hed
@@ -76,12 +94,11 @@ theorem dimension_eq_fiberDimension_of_subsingleton {X : (BigFppfOver B S hS)ᵒ
       (hasRelativeDimensionAt_iff_dimensionAtPoint_eq_of_subsingleton B S hS hX hT g x _).2
         (WithBot.coe_unbot _ hne).symm, ?_⟩
     rw [WithBot.coe_unbot]
-    exact le_iSup (fun z => dimensionAtPoint B S hS X hX z) x
+    exact le_iSup (fun z ↦ dimensionAtPoint B S hS X hX z) x
 
-/-- **The dimension of a base change to a one-point scheme.** Let `f : X ⟶ Y` be a finite type
-morphism of algebraic spaces, `c : T ⟶ Y` a morphism from a representable presheaf whose scheme
-has at most one point `t`, and `p` a field-valued point of `Y` with the same image in `|Y|` as
-`t`. Then `X ×_Y T` and the fibre `Spec k ×_Y X` of `f` over `p` have the same dimension. -/
+/-- Let `f : X ⟶ Y` be a morphism of finite type of algebraic spaces, `T` a scheme with at most one
+point `t`, and `T ⟶ Y` a morphism that maps `t` to the point of `Y` given by `Spec k ⟶ Y`. Then `X
+×_Y T` and `Spec k ×_Y X` have the same dimension. -/
 theorem dimension_pullback_eq_of_subsingleton {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : X ⟶ Y) (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
     (hf : IsFiniteType B S hS f) {T : BigFppfOver B S hS}

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/SteinFactorization/Proper.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -12,23 +13,10 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # The Stein factorization of a proper morphism
 
-Let `f : X ⟶ S` be a proper morphism of schemes.  Being proper, `f` is universally closed and
-separated, so the factorization `X ⟶ f.normalization ⟶ S` of
-`DCAG.SteinFactorization.toNormalization_fromNormalization` is available.  Here we record that
-its first factor is again proper.
-
 ## Main results
 
-* `DCAG.SteinFactorization.isProper_toNormalization`: the first map of the factorization of a
-  proper morphism is proper.
-
-## Implementation notes
-
-The factorization itself and the integrality of its second factor are not restated for a proper
-morphism: a proper morphism is quasi-compact and quasi-separated, so
-`DCAG.SteinFactorization.toNormalization_fromNormalization` and
-`DCAG.SteinFactorization.isIntegralHom_fromNormalization` already apply to it, and they carry
-the corresponding clauses of [Stacks Project, Tag 03H2].
+* `DCAG.SteinFactorization.isProper_toNormalization`: the first morphism `X ⟶ S'` of the
+  factorization of a proper morphism is proper.
 
 ## References
 
@@ -46,14 +34,8 @@ namespace DCAG.SteinFactorization
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) [IsProper f]
 
-/-- **Stacks Project, Tag 03H2.**  The first map of the factorization of a proper morphism is
-proper.  It is universally closed because `f` is, separated and locally of finite type by
-cancellation along the second map. -/
--- Clause (1) of the pin is a conjunction, "`f'` is proper **with geometrically connected
--- fibres**", and only this properness half is proved here.  The connectedness conjunct needs
--- `DCAG.AlgebraicGeometry.Fibres.extendsOverNeighbourhood_of_isProper` (Stacks 0G7X); the
--- pin's own proof of it is already in Lean, conditional on exactly that, as
--- `DCAG.SteinFactorization.geometricallyConnected_toNormalization_of_etaleNeighborhood`.
+
+/-- For `f : X ⟶ S` proper, the morphism from `X` to the normalization of `S` in `X` is proper. -/
 @[stacks 03H2 "proper_first_map"]
 public theorem isProper_toNormalization : IsProper f.toNormalization := by
   have : IsProper (f.toNormalization ≫ f.fromNormalization) := by

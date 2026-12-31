@@ -67,7 +67,7 @@ theorem isIso_stalk_homologyMapPullback (m : ℤ) (x : X) (hf : (f.stalkMap x).h
       ((homologyMapPullback f m).app P)) := by
   let E := ModuleCat.extendScalars.{u, u, u} (f.stalkMap x).hom
   have : E.IsLeftAdjoint := (ModuleCat.extendRestrictScalarsAdj (f.stalkMap x).hom).isLeftAdjoint
-  have : PreservesFiniteLimits E := extendScalars_preservesFiniteLimits_of_flat' _ hf
+  have : PreservesFiniteLimits E := ModuleCat.extendScalars_preservesFiniteLimits_of_flat' _ hf
   have : E.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
     (by change PreservesFiniteColimits E; infer_instance)
   have h₂ := (DCAG.ModuleSkyscraper.modulesStalkFunctor X

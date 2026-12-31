@@ -2,45 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.SheafOfDifferentialsQuasicoherent
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RepresentedModules
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedQuasicoherent
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 public import SchemeTheory.TopologiesOnSchemes.FinitePresentationSiteEquivalence
 
 /-!
 # Finite presentation across the comparison of the two small étale sites of a scheme
 
-Let `U` be an object of the big fppf site over `S`.  The small étale site of the algebraic space
-`yoneda.obj U` and the small étale site of the scheme underlying `U` are equivalent, by
-`AlgebraicGeometry.Space.representedSmallEtaleEquivalence`, and their structure sheaves agree, by
-`AlgebraicGeometry.Space.reindexRing_representedSmallEtaleEquivalence`; a module on the second is
-read on the first by `AlgebraicGeometry.Space.representedSmallEtaleModule`.
-
-This file is the finite-presentation companion of
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_representedSmallEtaleModule_iff`: where that is
-clause (6) of Stacks 03DL under Lemma 03DM, this is clause (7).
+Let `U` be an object of the big fppf site over `S`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.isFinitePresentation_representedSmallEtaleModule_iff`: **finite
   presentation is invariant under the comparison of the two small étale sites.**
-
-## Implementation notes
-
-Clause (6) needs only the comparison's *inverse* to be a dense subsite inclusion, clause (7)
-needs that of the functor as well; both are instances here,
-`AlgebraicGeometry.Space.isDenseSubsite_representedSmallEtaleEquivalence_functor` and
-`AlgebraicGeometry.Space.isDenseSubsite_representedSmallEtaleEquivalence_inverse`.  The slices of
-the two sites have sheafification, but instance search does not find it at either spelling, as
-elsewhere in this directory, so both are supplied by hand.
-
-## References
-
-* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
-* [Stacks Project, Tag 03DM](https://stacks.math.columbia.edu/tag/03DM)
 -/
 
 @[expose] public section
@@ -54,13 +44,9 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (U : BigFppfOver B S hS)
 
-/-- **Finite presentation is invariant under the comparison of the two small étale sites of a
-scheme.**  A module on the small étale site of the scheme underlying `U` is of finite
-presentation exactly when the `𝒪`-module it becomes on the small étale site of the algebraic
-space `yoneda.obj U` is.
-
-This is `DCAG.SheafOfModules.isFinitePresentation_reindex_iff` — Modules on Sites, Lemma 03DM
-for clause (7) of Stacks 03DL — at the comparison equivalence. -/
+/-- A module on the small étale site of the scheme underlying `U` is of finite presentation
+exactly when the `𝒪`-module it becomes on the small étale site of the algebraic space `yoneda.obj U`
+is. -/
 theorem isFinitePresentation_representedSmallEtaleModule_iff
     (M : SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U)) :
     M.IsFinitePresentation ↔

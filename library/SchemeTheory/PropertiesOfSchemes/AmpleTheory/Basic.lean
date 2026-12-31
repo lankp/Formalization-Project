@@ -2,45 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmpleTheory/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import SchemeTheory.PropertiesOfSchemes.SectionProduct.Basic
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Nonvanishing loci of an invertible module as a basis for the topology
+# Nonvanishing loci as a basis of the topology
 
-For an invertible module `L` on a scheme `X`, write `X_s` for the nonvanishing locus of a global
-section `s` of a positive tensor power of `L`. This file defines the conditions that the opens
-`X_s` form a basis for the topology of `X`, and that the affine ones among them do, and compares
-them with ampleness of `L`.
+Let `L` be an invertible module on a scheme `X`, and write `X_s` for the nonvanishing locus of a
+global section `s` of a positive power of `L`. Conditions (3) and (4) of [Stacks, Tag 01Q3] are that
+the opens `X_s`, and the affine ones among them, form a basis of the topology.
 
 ## Main definitions
 
-* `DCAG.AmpleTheory.powNonvanishingOpen X L n s`: `X_s` as an open subset, for `s` a global
-  section of `L ^⊗ n`.
-* `DCAG.AmpleTheory.IsBasisNonvanishing`: the opens `X_s` form a basis for the topology.
-* `DCAG.AmpleTheory.IsBasisAffineNonvanishing`: the affine opens `X_s` form a basis for the
-  topology.
-* `DCAG.AmpleTheory.nonvanishingOpens`, `DCAG.AmpleTheory.affineNonvanishingOpens`: the two
-  families of opens, as sets of opens.
-* `DCAG.AmpleTheory.IsAffineOfLeAffine`: every `X_s` contained in an affine open is affine.
+* `DCAG.AmpleTheory.powNonvanishingOpen`: the open `X_s`.
+* `DCAG.AmpleTheory.IsBasisNonvanishing`, `DCAG.AmpleTheory.IsBasisAffineNonvanishing`: the two
+  conditions.
 
 ## Main results
 
-* `DCAG.AmpleTheory.isBasis_nonvanishingOpens_iff`,
-  `DCAG.AmpleTheory.isBasis_affineNonvanishingOpens_iff`: the two conditions say exactly that
-  the corresponding family is a basis for the topology, as `TopologicalSpace.Opens.IsBasis`.
-* `DCAG.AmpleTheory.isAmple_of_isBasisAffineNonvanishing`: on a quasi-compact scheme, if the
-  affine `X_s` form a basis, then `L` is ample.
-* `DCAG.AmpleTheory.isAmple_iff_forall_affine_nonvanishingOpen`: `L` is ample if and only if `X`
-  is quasi-compact and every point of `X` lies in an affine `X_s`.
-* `DCAG.AmpleTheory.exists_affineOpen_trivialization`: an invertible module is sectionwise
-  trivial on a basis of affine opens.
-* `DCAG.AmpleTheory.isBasisAffineNonvanishing_of_isBasisNonvanishing`: under
-  `DCAG.AmpleTheory.IsAffineOfLeAffine`, if the `X_s` form a basis, then the affine `X_s` do.
+* `DCAG.AmpleTheory.isAmple_iff_forall_affine_nonvanishingOpen`: `L` is ample if and only if `X` is
+  quasi-compact and every point lies in an affine `X_s`.
+* `DCAG.AmpleTheory.isAmple_of_isBasisAffineNonvanishing`: `L` is ample if `X` is quasi-compact and
+  the affine `X_s` form a basis.
+* `DCAG.AmpleTheory.isBasis_affineNonvanishingOpens_iff`: condition (4) in terms of
+  `TopologicalSpace.Opens.IsBasis`.
 
 ## References
 
@@ -68,7 +57,8 @@ section Local
 
 variable {X : Scheme.{u}}
 
-/-- **An invertible `𝒪_X`-module is sectionwise trivial on a basis of affine opens.** -/
+/-- Every point of an open `U` has an affine open neighbourhood in `U` on which a given invertible
+module is trivial. -/
 theorem exists_affineOpen_trivialization (M : X.Modules) [IsInvertibleModule X M] {x : X}
     {U : X.Opens} (hx : x ∈ U) :
     ∃ V : X.Opens, IsAffineOpen V ∧ x ∈ V ∧ V ≤ U ∧
@@ -81,44 +71,41 @@ theorem exists_affineOpen_trivialization (M : X.Modules) [IsInvertibleModule X M
 
 end Local
 
-/-! ### The two basis clauses -/
+/-! ### The two conditions -/
 
 variable (X : Scheme.{u}) (L : X.Modules) [IsInvertibleModule X L]
 
-/-- `X_s` as an open subset of `X`, for `s` a global section of the `n`-th tensor power of an
-invertible `𝒪_X`-module. -/
+/-- The nonvanishing locus of a global section of `L^{⊗ n}`, as an open set. -/
 noncomputable def powNonvanishingOpen (n : ℕ) (s : Γ(tensorPowModule X L (n : ℤ), ⊤)) : X.Opens :=
   nonvanishingOpen X (tensorPowModule X L (n : ℤ)) s
 
-/-- The underlying set of `DCAG.AmpleTheory.powNonvanishingOpen X L n s` is the nonvanishing
-locus of `s`. -/
+/-- The set of `powNonvanishingOpen X L n s` is the nonvanishing locus of `s`. -/
 @[simp] theorem coe_powNonvanishingOpen (n : ℕ) (s : Γ(tensorPowModule X L (n : ℤ), ⊤)) :
     (powNonvanishingOpen X L n s : Set X) = nonvanishingLocus (tensorPowModule X L (n : ℤ)) s :=
   rfl
 
-/-- The open sets `X_s`, for `s` a global section of a positive tensor power of `L`, form a
-basis for the topology of `X`: every open neighbourhood of a point contains an `X_s` containing
-the point. -/
+/-- The opens `X_s`, for global sections `s` of positive powers of `L`, form a basis of the
+topology. -/
 def IsBasisNonvanishing : Prop :=
   ∀ (x : X) (U : X.Opens), x ∈ U → ∃ n : ℕ, 1 ≤ n ∧
     ∃ s : Γ(tensorPowModule X L (n : ℤ), ⊤),
       x ∈ powNonvanishingOpen X L n s ∧ powNonvanishingOpen X L n s ≤ U
 
-/-- The open sets `X_s` which are affine, for `s` a global section of a positive tensor power of
-`L`, form a basis for the topology of `X`. -/
+/-- The affine opens `X_s`, for global sections `s` of positive powers of `L`, form a basis of the
+topology. -/
 def IsBasisAffineNonvanishing : Prop :=
   ∀ (x : X) (U : X.Opens), x ∈ U → ∃ n : ℕ, 1 ≤ n ∧
     ∃ s : Γ(tensorPowModule X L (n : ℤ), ⊤),
       IsAffineOpen (powNonvanishingOpen X L n s) ∧
         x ∈ powNonvanishingOpen X L n s ∧ powNonvanishingOpen X L n s ≤ U
 
-/-- The affine open sets `X_s`, for `s` a global section of a positive tensor power of `L`. -/
+/-- The set of the affine opens `X_s`, for global sections `s` of positive powers of `L`. -/
 def affineNonvanishingOpens : Set X.Opens :=
   {V | ∃ (n : ℕ) (_ : 1 ≤ n) (s : Γ(tensorPowModule X L (n : ℤ), ⊤)),
     IsAffineOpen (powNonvanishingOpen X L n s) ∧ powNonvanishingOpen X L n s = V}
 
-/-- **`DCAG.AmpleTheory.IsBasisAffineNonvanishing` says that the affine `X_s` form a basis for
-the topology.** -/
+/-- The set of the affine opens `X_s` is a basis of the topology if and only if
+`IsBasisAffineNonvanishing` holds. -/
 theorem isBasis_affineNonvanishingOpens_iff :
     Opens.IsBasis (affineNonvanishingOpens X L) ↔ IsBasisAffineNonvanishing X L := by
   rw [Opens.isBasis_iff_nbhd]
@@ -132,16 +119,16 @@ theorem isBasis_affineNonvanishingOpens_iff :
 
 /-! ### Affine nonvanishing loci and ampleness -/
 
-/-- **If the affine `X_s` form a basis for the topology of a quasi-compact scheme `X`, then `L`
-is ample.** -/
+/-- An invertible module on a quasi-compact scheme is ample if the affine `X_s` form a basis of the
+topology. -/
 theorem isAmple_of_isBasisAffineNonvanishing (hc : CompactSpace X)
     (h : IsBasisAffineNonvanishing X L) : IsAmple X L :=
   (isAmple_iff X L).mpr <| (isAmpleForPowers_iff X _).mpr ⟨hc, fun x ↦ by
     obtain ⟨n, hn, s, haff, hxs, -⟩ := h x ⊤ (Opens.mem_top x)
     exact ⟨n, hn, s, powNonvanishingOpen X L n s, rfl, hxs, haff⟩⟩
 
-/-- **`L` is ample if and only if `X` is quasi-compact and every point of `X` lies in an affine
-`X_s`.** -/
+/-- An invertible module `L` on `X` is ample if and only if `X` is quasi-compact and every point
+lies in an affine `X_s`. -/
 theorem isAmple_iff_forall_affine_nonvanishingOpen : IsAmple X L ↔ CompactSpace X ∧
     ∀ x : X, ∃ n : ℕ, 1 ≤ n ∧ ∃ s : Γ(tensorPowModule X L (n : ℤ), ⊤),
       IsAffineOpen (powNonvanishingOpen X L n s) ∧ x ∈ powNonvanishingOpen X L n s := by
@@ -149,7 +136,7 @@ theorem isAmple_iff_forall_affine_nonvanishingOpen : IsAmple X L ↔ CompactSpac
   exact and_congr_right fun _ ↦ forall_congr' fun x ↦ exists_congr fun n ↦
     and_congr_right fun _ ↦ exists_congr fun s ↦ and_comm
 
-/-- Every point of a scheme with an ample invertible module lies in an affine `X_s`. -/
+/-- If `L` is ample, then every point lies in an affine `X_s`. -/
 theorem IsAmple.exists_affine_nonvanishingOpen (h : IsAmple X L) (x : X) :
     ∃ n : ℕ, 1 ≤ n ∧ ∃ s : Γ(tensorPowModule X L (n : ℤ), ⊤),
       IsAffineOpen (powNonvanishingOpen X L n s) ∧ x ∈ powNonvanishingOpen X L n s :=
@@ -157,14 +144,13 @@ theorem IsAmple.exists_affine_nonvanishingOpen (h : IsAmple X L) (x : X) :
 
 /-! ### Affine nonvanishing loci from nonvanishing loci -/
 
-/-- Every nonvanishing locus of a global section of a positive tensor power of `L` that is
-contained in an affine open is itself affine. -/
+/-- Every open `X_s` that is contained in an affine open is affine. -/
 def IsAffineOfLeAffine : Prop :=
   ∀ (n : ℕ), 1 ≤ n → ∀ (s : Γ(tensorPowModule X L (n : ℤ), ⊤)) (U : X.Opens), IsAffineOpen U →
     powNonvanishingOpen X L n s ≤ U → IsAffineOpen (powNonvanishingOpen X L n s)
 
-/-- Under `DCAG.AmpleTheory.IsAffineOfLeAffine`, if the opens `X_s` form a basis for the
-topology, then the affine ones among them do. -/
+/-- If the `X_s` form a basis of the topology, and those contained in an affine open are affine,
+then the affine `X_s` form a basis. -/
 theorem isBasisAffineNonvanishing_of_isBasisNonvanishing (h : IsBasisNonvanishing X L)
     (hPV : IsAffineOfLeAffine X L) : IsBasisAffineNonvanishing X L := fun x U hx ↦ by
   obtain ⟨A, hA, hxA, hAU⟩ := Opens.isBasis_iff_nbhd.mp (Scheme.isBasis_affineOpens X) hx
@@ -172,5 +158,3 @@ theorem isBasisAffineNonvanishing_of_isBasisNonvanishing (h : IsBasisNonvanishin
   exact ⟨n, hn, s, hPV n hn s A hA hsA, hxs, hsA.trans hAU⟩
 
 end DCAG.AmpleTheory
-
-end

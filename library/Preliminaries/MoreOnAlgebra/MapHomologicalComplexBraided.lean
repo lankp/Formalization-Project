@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/MapHomologicalComplexBraided.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
@@ -10,50 +10,15 @@ public import Preliminaries.DerivedCategories.KoszulSymmetric
 public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidal
 
 /-!
-# A lax braided functor acts in a braided way on cochain complexes
+# Braided functors on complexes
 
-Let `C` and `D` be symmetric monoidal preadditive categories with enough coproducts for the
-total tensor product of `Mathlib.Algebra.Homology.Monoidal` to exist on `CochainComplex C ℤ` and
-`CochainComplex D ℤ`, and equip both with the Koszul symmetry of
-`Preliminaries.DerivedCategories.KoszulSymmetric`.  If `F : C ⥤ D` is additive and braided (and
-preserves the antidiagonal coproducts occurring in a total complex), then
-
-  `F.mapHomologicalComplex (ComplexShape.up ℤ) : CochainComplex C ℤ ⥤ CochainComplex D ℤ`
-
-is monoidal by `Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidal`, and this file shows that
-it
-is moreover *lax braided* for the Koszul symmetries: its tensorator commutes with the Koszul
-braiding.
-
-The Koszul sign is no obstruction.  On the summand of bidegree `(p, q)` of the source both sides
-of the identity acquire the sign `(-1)^(p * q)`: the braiding of complexes moves the summand
-`(p, q)` to the summand `(q, p)` on both sides at once, so the two signs are the *same* sign and
-cancel, leaving exactly the lax braided identity `Functor.LaxBraided.braided` of `F` in degrees
-`p` and `q`.
+Let `F : C ⥤ D` be an additive braided functor between symmetric monoidal categories that preserves
+the coproducts in total complexes. Its functor on complexes commutes with the braidings of the
+tensor product of complexes, which have the sign `(-1)^{pq}` in bidegree `(p, q)`.
 
 ## Main results
 
-* `CategoryTheory.Functor.mapHomologicalComplexTensorator_braiding`: the tensorator of
-  `F.mapHomologicalComplex (ComplexShape.up ℤ)` commutes with the Koszul braiding.
-
-## Implementation notes
-
-The Koszul symmetry is not a global instance (see the documentation of
-`Preliminaries.DerivedCategories.KoszulSymmetric`), so it is brought in here by
-`attribute [local instance] CochainComplex.symmetricCategory`.  With that instance in force the
-monoidal-category notation `β_` on `CochainComplex C ℤ` means `CochainComplex.koszulBraiding`,
-but only up to unfolding two structure projections; since every rewrite in the proof has to be
-syntactic, `CochainComplex.ιTensorObj_braiding` restates
-`CochainComplex.ιTensorObj_koszulBraiding` at exactly the `β_` spelling the goal presents, and
-it is that restatement which is rewritten with.
-
-The identity itself is proved by extensionality on the summands of its *source*, which is the
-total complex `F K ⊗ F L` in `D` and therefore a coproduct on the nose: the image `F (K ⊗ L)`,
-which is a coproduct only because `F` preserves these coproducts, never has to be taken apart.
-Both `F`'s tensorator and the Koszul braiding are characterised on such a summand
-(`Functor.ι_mapHomologicalComplexTensorator_hom` and `CochainComplex.ιTensorObj_braiding`), and
-the `ℤˣ`-scalar is pulled through `F.map` by `Functor.map_units_smul`, available because an
-additive functor is `ℤ`-linear.
+* `CategoryTheory.Functor.mapHomologicalComplexTensorator_braiding`: the statement above.
 -/
 
 @[expose] public section
@@ -76,14 +41,9 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [Preadditive C]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
-/-- The braiding of `CochainComplex C ℤ` on homogeneous summands.
-
-This is `CochainComplex.ιTensorObj_koszulBraiding` restated with the monoidal-category notation
-`β_` for the braiding of `CochainComplex.symmetricCategory`, and with the proof that
-`q + p = n` taken as an argument, so that the statement is written at exactly the spelling a
-goal about `β_` presents. -/
+/-- The braiding of complexes on the summand of bidegree `(p, q)`. -/
 @[reassoc]
-public lemma ιTensorObj_braiding (K L : CochainComplex C ℤ) (p q n : ℤ) (h : p + q = n)
+lemma ιTensorObj_braiding (K L : CochainComplex C ℤ) (p q n : ℤ) (h : p + q = n)
     (h' : q + p = n) :
     HomologicalComplex.ιTensorObj K L p q n h ≫ (β_ K L).hom.f n =
       ((p * q).negOnePow : ℤˣ) • ((β_ (K.X p) (L.X q)).hom ≫
@@ -118,9 +78,9 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
     (Discrete ↥(ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ)
       (ComplexShape.up ℤ) ⁻¹' {n})) F]
 
-/-- **A lax braided functor acts in a braided way on cochain complexes**: the tensorator of
-`F.mapHomologicalComplex (ComplexShape.up ℤ)` commutes with the Koszul braiding. -/
-public lemma mapHomologicalComplexTensorator_braiding (K L : CochainComplex C ℤ) :
+/-- The tensorator of the functor on complexes given by a braided functor commutes with the
+braidings. -/
+lemma mapHomologicalComplexTensorator_braiding (K L : CochainComplex C ℤ) :
     (mapHomologicalComplexTensorator F K L).hom ≫
         (F.mapHomologicalComplex (ComplexShape.up ℤ)).map (β_ K L).hom =
       (β_ ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
@@ -131,7 +91,7 @@ public lemma mapHomologicalComplexTensorator_braiding (K L : CochainComplex C �
   apply HomologicalComplex.mapBifunctor.hom_ext
   intro p q hpq
   have h : p + q = n := hpq
-  have h' : q + p = n := by omega
+  have h' : q + p = n := by lia
   simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f]
   rw [ι_mapHomologicalComplexTensorator_hom_assoc, ← F.map_comp,
     CochainComplex.ιTensorObj_braiding K L p q n h h', F.map_units_smul, F.map_comp,
@@ -143,5 +103,3 @@ public lemma mapHomologicalComplexTensorator_braiding (K L : CochainComplex C �
   rfl
 
 end CategoryTheory.Functor
-
-end

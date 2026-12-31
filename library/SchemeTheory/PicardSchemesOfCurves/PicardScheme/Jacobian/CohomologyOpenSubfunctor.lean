@@ -2,50 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Jacobian/CohomologyOpenSubfunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatRankOpenUniversal
 public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.RigidifiedPicardDegree
 public import SchemeTheory.Schemes.PicardScheme.Jacobian.OpenSubfunctor
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatDerivedPushforward
+import SchemeTheory.PicardSchemesOfCurves.PicardFunctor.FibreRank
 
 /-!
-# The open subfunctor of Stacks 0B9V, on the degree-zero rigidified Picard functor
+# The open subfunctor of the rigidified Picard functor with invertible direct image
 
-Let `f : X ⟶ S` be flat, proper and locally of finite presentation with a section `σ`, and fix a
-Picard class `θ` of `X`. For an `S`-scheme `T` and a rigidified class `x` of `X_T`, consider the
-class `x + pr_X^* θ` of `X_T`. The classes `x` for which `Rf_{T,*}` of (a representative of)
-`x + pr_X^* θ` is an invertible module placed in degree `0` form an *open* subfunctor of the
-rigidified Picard functor and of its degree-zero part.
-
-With `θ = 0` this is [Stacks, Tag 0B9V]. With `θ` of degree `g` it is the translate of the
-`0B9V` locus into `Pic⁰`, which is the chart to which the group-scheme criterion
-([Stacks, Tag 0B9Q]) is applied: on a curve of genus `g`, a rigidified class of degree zero lies
-in it exactly when its translate by `θ` is the class of a degree-`g` divisor `D` with
-`h⁰(𝒪(D)) = 1`, `h¹(𝒪(D)) = 0` on every fibre.
-
-Openness is [Stacks, Tag 0B9S] in degree `0` and rank `1`
-(`exists_opens_factorsThrough_iff_invertible_of_baseChange`), which is stated given the two halves
-of [Stacks, Tag 0B91]; so are the results here.
+Let $f : X \to S$ be flat, proper and locally of finite presentation with a section $\sigma$, and
+let $\theta$ be a Picard class of $X$. The rigidified classes $x$ of $X_T$ for which $Rf_{T,*}$ of
+$x + \operatorname{pr}_X^*\theta$ is an invertible module placed in degree zero form an open
+subfunctor of the rigidified Picard functor.
 
 ## Main definitions
 
-* `DCAG.RigidifiedPicard.IsCohomologyClass` — the condition on a class.
-* `DCAG.RigidifiedPicard.cohomologySubfunctorZero` — the subfunctor of `Pic⁰_{X/S,σ}`.
+* `DCAG.RigidifiedPicard.classOfElt`: the Picard class of an element of the rigidified functor.
+* `DCAG.RigidifiedPicard.IsCohomologyClass`: the condition on a class.
+* `DCAG.RigidifiedPicard.cohomologySubfunctor`: the subfunctor.
 
 ## Main results
 
-* `DCAG.RigidifiedPicard.exists_opens_isCohomologyClass_iff` — openness.
-* `DCAG.RigidifiedPicard.isOpenSubfunctor_cohomologySubfunctorZero` and
-  `DCAG.RigidifiedPicard.isOpenImmersion_presheaf_cohomologySubfunctorZero` — the subfunctor is
-  open, hence representable by open immersions.
+* `DCAG.RigidifiedPicard.exists_opens_isCohomologyClass_iff`: the condition is open on the base.
+* `DCAG.RigidifiedPicard.isOpenSubfunctor_cohomologySubfunctor`: the subfunctor is open.
 
 ## References
 
 * [Stacks Project, Tag 0B9V](https://stacks.math.columbia.edu/tag/0B9V)
 * [Stacks Project, Tag 0B9S](https://stacks.math.columbia.edu/tag/0B9S)
-* [Stacks Project, Tag 0B9Q](https://stacks.math.columbia.edu/tag/0B9Q)
 -/
 
 @[expose] public noncomputable section
@@ -59,30 +49,89 @@ namespace DCAG.RigidifiedPicard
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- The pullback of the chosen representative of a Picard class is isomorphic to the chosen
-representative of the pulled-back class. -/
+/-- The pullback of the module chosen in a Picard class is isomorphic to the module chosen in the
+pullback of the class. -/
 theorem nonempty_iso_pullback_picardRepresentative {Y Z : Scheme.{u}} (h : Y ⟶ Z)
     (c : DCAG.Picard.ofScheme Z) :
     Nonempty ((Scheme.Modules.pullback h).obj (DCAG.Picard.picardRepresentative _ c).obj ≅
-      (DCAG.Picard.picardRepresentative _ (DCAG.Picard.schemePullbackClass h c)).obj) := by
-  refine (DCAG.SheafOfModules.picardClass_eq_iff _ _ _ _
-    (DCAG.RingedSpace.modulePullback_isInvertible_of h.toLRSHom.toShHom _
-      (DCAG.Picard.picardRepresentative Z.toRingedSpace c).property)
-    (DCAG.Picard.picardRepresentative _ _).property).1 ?_
-  rw [← DCAG.Picard.pullbackClass_classOf h.toLRSHom.toShHom _
-    (DCAG.Picard.picardRepresentative Z.toRingedSpace c).property,
-    DCAG.Picard.classOf_picardRepresentative, DCAG.Picard.classOf_picardRepresentative]
+      (DCAG.Picard.picardRepresentative _ (DCAG.Picard.schemePullbackClass h c)).obj) :=
+  (DCAG.PicardCurve.nonempty_rep_schemePullbackClass_iso h c).map Iso.symm
 
-/-- **The condition of [Stacks, Tag 0B9V], translated by `θ`**: `Rf_{T,*}` of the representative
-of `c + pr_X^* θ` is an invertible module placed in degree `0`. -/
+/-! ### The Picard class of an element of the rigidified functor -/
+
+section Class
+
+variable (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S)
+
+/-- The Picard class of $X_T$ of an element of $\operatorname{Pic}_{X/S,\sigma}(T)$. It is an
+abbreviation, so that the results on `smallEquiv` apply. -/
+abbrev classOfElt {T : Over S} (x : (functor f σ hσ ⋙ forget GrpCat).obj (op T)) :
+    DCAG.Picard.ofScheme (bc f T) :=
+  smallEquiv _ ((Multiplicative.toAdd x : group f σ hσ T) : DCAG.Picard.smallOfScheme (bc f T))
+
+/-- The class of the image of an element under the map of $\operatorname{Pic}_{X/S,\sigma}$ along
+$g : T' \to T$ is the pullback of its class. -/
+theorem functor_map_val {T T' : Over S} (g : T' ⟶ T)
+    (x : (functor f σ hσ ⋙ forget GrpCat).obj (op T)) :
+    classOfElt f σ hσ ((functor f σ hσ ⋙ forget GrpCat).map g.op x) =
+      DCAG.Picard.schemePullbackClass (bcMap f g) (classOfElt f σ hσ x) :=
+  smallEquiv_smallSchemePullbackClassHom _ _
+
+/-- Two elements of $\operatorname{Pic}_{X/S,\sigma}(T)$ with the same class are equal. -/
+theorem ext_functor {T : Over S} {z z' : (functor f σ hσ ⋙ forget GrpCat).obj (op T)}
+    (h : classOfElt f σ hσ z = classOfElt f σ hσ z') : z = z' :=
+  congrArg Multiplicative.ofAdd (Subtype.ext ((smallEquiv (bc f T)).injective h) :
+    (Multiplicative.toAdd z : group f σ hσ T) = Multiplicative.toAdd z')
+
+/-- The class of an element of $\operatorname{Pic}_{X/S,\sigma}(T)$ is killed by the pullback along
+the section. -/
+theorem schemePullbackClass_bcSection_classOfElt {T : Over S}
+    (x : (functor f σ hσ ⋙ forget GrpCat).obj (op T)) :
+    DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) (classOfElt f σ hσ x) = 0 :=
+  (mem_group_iff f σ hσ T _).1 (Multiplicative.toAdd x : group f σ hσ T).2
+
+/-- The class of a product is the sum of the classes. -/
+theorem classOfElt_mul {T : Over S} (x y : (functor f σ hσ ⋙ forget GrpCat).obj (op T)) :
+    classOfElt f σ hσ (x * y) = classOfElt f σ hσ x + classOfElt f σ hσ y :=
+  map_add (smallEquiv (bc f T)) _ _
+
+/-- The class of an inverse is the negative of the class. -/
+theorem classOfElt_inv {T : Over S} (x : (functor f σ hσ ⋙ forget GrpCat).obj (op T)) :
+    classOfElt f σ hσ x⁻¹ = -classOfElt f σ hσ x :=
+  map_neg (smallEquiv (bc f T)) _
+
+/-- The class of the identity element is zero. -/
+theorem classOfElt_one {T : Over S} :
+    classOfElt f σ hσ (1 : (functor f σ hσ ⋙ forget GrpCat).obj (op T)) = 0 :=
+  map_zero (smallEquiv (bc f T))
+
+/-- The element of $\operatorname{Pic}_{X/S,\sigma}(T)$ with a given rigidified class. -/
+def mkElt {T : Over S} (c : DCAG.Picard.ofScheme (bc f T))
+    (hc : DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) c = 0) :
+    (functor f σ hσ ⋙ forget GrpCat).obj (op T) :=
+  Multiplicative.ofAdd (⟨(smallEquiv (bc f T)).symm c, (mem_group_iff f σ hσ T _).2 (by
+    rwa [AddEquiv.apply_symm_apply])⟩ : group f σ hσ T)
+
+/-- The class of `mkElt f σ hσ c hc` is `c`. -/
+theorem classOfElt_mkElt {T : Over S} (c : DCAG.Picard.ofScheme (bc f T))
+    (hc : DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) c = 0) :
+    classOfElt f σ hσ (mkElt f σ hσ c hc) = c :=
+  AddEquiv.apply_symm_apply _ _
+
+end Class
+
+/-! ### The condition on a class -/
+
+/-- The condition that $Rf_{T,*}$ of $c + \operatorname{pr}_X^*\theta$ is an invertible module
+placed in degree zero. -/
 def IsCohomologyClass (θ : DCAG.Picard.ofScheme X) (T : Over S)
     (c : DCAG.Picard.ofScheme (bc f T)) : Prop :=
   HasDerivedPushforwardRank (bcProj f T) (DCAG.Picard.picardRepresentative _
     (c + DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ)).obj 0 1
 
-/-- The pullback along `bcMap f g` of a class `c` of `X_T` satisfies the condition on `X_{T'}`
-exactly when `Rf_{T',*}` of the pullback of the representative of `c + pr_X^* θ` is an invertible
-module placed in degree `0`. -/
+/-- The pullback of a class $c$ of $X_T$ along $g : T' \to T$ satisfies the condition if and only
+if $Rf_{T',*}$ of the pullback of the module chosen in $c + \operatorname{pr}_X^*\theta$ is an
+invertible module placed in degree zero. -/
 theorem isCohomologyClass_bcMap_iff (θ : DCAG.Picard.ofScheme X) {T T' : Over S}
     (g : T' ⟶ T) (c : DCAG.Picard.ofScheme (bc f T)) :
     IsCohomologyClass f θ T' (DCAG.Picard.schemePullbackClass (bcMap f g) c) ↔
@@ -91,163 +140,85 @@ theorem isCohomologyClass_bcMap_iff (θ : DCAG.Picard.ofScheme X) {T T' : Over S
           (c + DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ)).obj) 0 1 := by
   obtain ⟨e⟩ := nonempty_iso_pullback_picardRepresentative (bcMap f g)
     (c + DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ)
-  have hcl : DCAG.Picard.schemePullbackClass (bcMap f g)
-      (c + DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ) =
-      DCAG.Picard.schemePullbackClass (bcMap f g) c +
-        DCAG.Picard.schemePullbackClass (pullback.fst f T'.hom) θ := by
-    rw [DCAG.Picard.schemePullbackClass_add, DCAG.Picard.schemePullbackClass_comp, bcMap_fst]
-  rw [hasDerivedPushforwardRank_congr e, IsCohomologyClass, hcl]
+  rw [hasDerivedPushforwardRank_congr e, IsCohomologyClass, DCAG.Picard.schemePullbackClass_add,
+    DCAG.Picard.schemePullbackClass_comp, bcMap_fst]
 
-variable [Flat f] [LocallyOfFinitePresentation f] [IsProper f]
+section Open
 
-/-- The base change `X_T ⟶ T` of a flat morphism `f` is flat. -/
-instance flat_bcProj (T : Over S) : Flat (bcProj f T) :=
-  MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @Flat)
-    (IsPullback.of_hasPullback f T.hom) inferInstance
+variable [LocallyOfFinitePresentation f] [IsProper f]
 
-omit [Flat f] in
-/-- The base change `X_T ⟶ T` of `f` is of finite presentation. -/
+/-- The base change $X_T \to T$ of $f$ is of finite presentation. -/
 theorem finitePresentation_bcProj (T : Over S) : FinitePresentation (bcProj f T) :=
   ⟨inferInstance, inferInstance, inferInstance⟩
 
-/-- **Openness of the condition of [Stacks, Tag 0B9V]**, given [Stacks, Tag 0B91]: for every
-class `c` of `X_T` there is an open `U ⊆ T` such that for every morphism of `S`-schemes
-`g : T' ⟶ T` the pulled-back class satisfies the condition exactly when `g` maps into `U`. -/
-theorem exists_opens_isCohomologyClass_iff (h0B91 : PerfectDerivedPushforward.{u})
-    (hbc : BaseChangeDerivedPushforward.{u}) (θ : DCAG.Picard.ofScheme X) (T : Over S)
+variable [Flat f]
+
+omit [LocallyOfFinitePresentation f] [IsProper f] in
+/-- The base change $X_T \to T$ of a flat morphism is flat. -/
+instance flat_bcProj (T : Over S) : Flat (bcProj f T) :=
+  inferInstanceAs (Flat (pullback.snd f T.hom))
+
+/-- The condition is open on the base: for every class $c$ of $X_T$ there is an open
+$U \subseteq T$ such that the pullback of $c$ along $g : T' \to T$ satisfies the condition if and
+only if $g$ maps into $U$. -/
+theorem exists_opens_isCohomologyClass_iff (θ : DCAG.Picard.ofScheme X) (T : Over S)
     (c : DCAG.Picard.ofScheme (bc f T)) :
     ∃ U : T.left.Opens, ∀ (T' : Over S) (g : T' ⟶ T),
       IsCohomologyClass f θ T' (DCAG.Picard.schemePullbackClass (bcMap f g) c) ↔
         Set.range g.left ⊆ (U : Set T.left) := by
-  obtain ⟨U, hU⟩ := exists_opens_factorsThrough_iff_invertible_of_baseChange h0B91 hbc
-    (bcProj f T) (finitePresentation_bcProj f T) _ (DCAG.Picard.picardRepresentative _
+  obtain ⟨U, hU⟩ := exists_opens_factorsThrough_iff_of_isInvertible
+    (bcProj f T) (finitePresentation_bcProj f T) _
+    (DCAG.Picard.picardRepresentative _
       (c + DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ)).property
-  refine ⟨U, fun T' g => ?_⟩
+  refine ⟨U, fun T' g ↦ ?_⟩
   rw [isCohomologyClass_bcMap_iff, ← hU g.left (bcProj f T') (bcMap f g)
     (bcMap_isPullback_proj f g)]
   constructor
   · rintro ⟨h, hh⟩
     rw [← hh, Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp]
     exact (Set.image_subset_range _ _).trans (by simp)
-  · intro hr
-    exact ⟨IsOpenImmersion.lift U.ι g.left (by simpa using hr), IsOpenImmersion.lift_fac _ _ _⟩
+  · exact fun hr ↦ ⟨IsOpenImmersion.lift U.ι g.left (by simpa using hr),
+      IsOpenImmersion.lift_fac _ _ _⟩
 
-/-- A subfunctor cut out by the condition on a class `cls T x` of `X_T`, compatible with pullback
-of classes, is open. -/
-private theorem isOpenSubfunctor_of_isCohomologyClass (h0B91 : PerfectDerivedPushforward.{u})
-    (hbc : BaseChangeDerivedPushforward.{u}) (θ : DCAG.Picard.ofScheme X)
-    {P : (Over S)ᵒᵖ ⥤ Type u} (F : Subfunctor P)
-    (cls : ∀ T : Over S, P.obj (op T) → DCAG.Picard.ofScheme (bc f T))
-    (hF : ∀ (T : Over S) (x : P.obj (op T)), x ∈ F.obj (op T) ↔ IsCohomologyClass f θ T (cls T x))
-    (hcls : ∀ (T T' : Over S) (g : T' ⟶ T) (x : P.obj (op T)),
-      cls T' (P.map g.op x) = DCAG.Picard.schemePullbackClass (bcMap f g) (cls T x)) :
-    IsOpenSubfunctor F := by
-  intro T x
-  obtain ⟨U, hU⟩ := exists_opens_isCohomologyClass_iff f h0B91 hbc θ T (cls T x)
-  exact ⟨U, fun T' g => by rw [hF, hcls, hU]⟩
-
-section Full
+variable {f} in
+/-- The condition is stable under pullback along morphisms $T' \to T$. -/
+theorem IsCohomologyClass.schemePullbackClass_bcMap {θ : DCAG.Picard.ofScheme X} {T T' : Over S}
+    {c : DCAG.Picard.ofScheme (bc f T)} (hc : IsCohomologyClass f θ T c) (g : T' ⟶ T) :
+    IsCohomologyClass f θ T' (DCAG.Picard.schemePullbackClass (bcMap f g) c) := by
+  obtain ⟨U, hU⟩ := exists_opens_isCohomologyClass_iff f θ T c
+  have h := hU T (𝟙 T)
+  rw [bcMap_id, DCAG.Picard.schemePullbackClass_id] at h
+  exact (hU T' g).2 fun _ ⟨z, hz⟩ ↦ hz ▸ h.1 hc ⟨g.left z, rfl⟩
 
 variable (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S)
 
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] in
-/-- The image of a rigidified class under the map of `Pic_{X/S,σ}` induced by `g : T' ⟶ T` is
-the pullback of the underlying Picard class along `bcMap f g`. -/
-theorem functor_map_val {T T' : Over S} (g : T' ⟶ T)
-    (x : (functor f σ hσ ⋙ forget GrpCat).obj (op T)) :
-    smallEquiv _ (((Multiplicative.toAdd ((functor f σ hσ ⋙ forget GrpCat).map g.op x) :
-        group f σ hσ T') : DCAG.Picard.smallOfScheme (bc f T'))) =
-      DCAG.Picard.schemePullbackClass (bcMap f g)
-        (smallEquiv _ ((Multiplicative.toAdd x : group f σ hσ T) :
-          DCAG.Picard.smallOfScheme (bc f T))) :=
-  smallEquiv_smallSchemePullbackClassHom _ _
-
-/-- **The subfunctor `F ⊆ Pic_{X/S,σ}` of [Stacks, Tag 0B9V]**, translated by `θ` (the source's
-`F` is `θ = 0`): the rigidified classes `ℒ` with `Rf_{T,*}(ℒ ⊗ pr_X^*θ)` an invertible module
-in degree `0`. It is a subfunctor given [Stacks, Tag 0B91]. -/
-def cohomologySubfunctor (h0B91 : PerfectDerivedPushforward.{u})
-    (hbc : BaseChangeDerivedPushforward.{u}) (θ : DCAG.Picard.ofScheme X) :
+/-- The subfunctor of $\operatorname{Pic}_{X/S,\sigma}$ of the rigidified classes $x$ of $X_T$ for
+which $Rf_{T,*}$ of $x + \operatorname{pr}_X^*\theta$ is an invertible module placed in degree
+zero. For $\theta = 0$ it is the subfunctor of [Stacks, Tag 0B9V]. -/
+def cohomologySubfunctor (θ : DCAG.Picard.ofScheme X) :
     Subfunctor (functor f σ hσ ⋙ forget GrpCat) where
-  obj T := {x | IsCohomologyClass f θ T.unop (smallEquiv _ ((Multiplicative.toAdd x :
-    group f σ hσ T.unop) : DCAG.Picard.smallOfScheme (bc f T.unop)))}
+  obj T := {x | IsCohomologyClass f θ T.unop (classOfElt f σ hσ x)}
   map {T T'} g x hx := by
-    obtain ⟨U, hU⟩ := exists_opens_isCohomologyClass_iff f h0B91 hbc θ T.unop
-      (smallEquiv _ ((Multiplicative.toAdd x : group f σ hσ T.unop) :
-        DCAG.Picard.smallOfScheme (bc f T.unop)))
-    have hall : Set.range (Over.Hom.left (𝟙 T.unop)) ⊆ (U : Set T.unop.left) := by
-      have h := hU T.unop (𝟙 _)
-      rw [bcMap_id, DCAG.Picard.schemePullbackClass_id] at h
-      exact h.1 hx
-    change IsCohomologyClass f θ T'.unop _
-    rw [show g = g.unop.op from rfl, functor_map_val, hU]
-    intro y hy
-    obtain ⟨z, rfl⟩ := hy
-    exact hall ⟨g.unop.left z, rfl⟩
+    have h := IsCohomologyClass.schemePullbackClass_bcMap hx g.unop
+    rw [← functor_map_val] at h
+    exact h
 
-/-- **[Stacks, Tag 0B9V], the openness half, translated by `θ`**: the subfunctor is open. -/
-theorem isOpenSubfunctor_cohomologySubfunctor (h0B91 : PerfectDerivedPushforward.{u})
-    (hbc : BaseChangeDerivedPushforward.{u}) (θ : DCAG.Picard.ofScheme X) :
-    IsOpenSubfunctor (cohomologySubfunctor f σ hσ h0B91 hbc θ) := by
-  exact isOpenSubfunctor_of_isCohomologyClass f h0B91 hbc θ _ _ (fun _ _ => Iff.rfl)
-    fun _ _ g x => functor_map_val f σ hσ g x
+/-- An element lies in `cohomologySubfunctor` if and only if its class satisfies the
+condition. -/
+theorem mem_cohomologySubfunctor_iff (θ : DCAG.Picard.ofScheme X) {T : Over S}
+    (x : (functor f σ hσ ⋙ forget GrpCat).obj (op T)) :
+    x ∈ (cohomologySubfunctor f σ hσ θ).obj (op T) ↔
+      IsCohomologyClass f θ T (classOfElt f σ hσ x) :=
+  Iff.rfl
 
-end Full
+/-- The subfunctor `cohomologySubfunctor` is open. -/
+theorem isOpenSubfunctor_cohomologySubfunctor (θ : DCAG.Picard.ofScheme X) :
+    IsOpenSubfunctor (cohomologySubfunctor f σ hσ θ) := by
+  intro T x
+  obtain ⟨U, hU⟩ := exists_opens_isCohomologyClass_iff f θ T (classOfElt f σ hσ x)
+  exact ⟨U, fun T' g ↦ by rw [mem_cohomologySubfunctor_iff, functor_map_val, hU]⟩
 
-variable [LocallyOfFiniteType f] (hdim : ∀ s : S, topologicalKrullDim ↥(f.fiber s) ≤ 1)
-  (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S)
-
-/-- The condition read on an element of `Pic⁰_{X/S,σ}(T)`. -/
-abbrev IsCohomologyClassZero (θ : DCAG.Picard.ofScheme X) (T : Over S)
-    (x : (functorZero f hdim σ hσ ⋙ forget GrpCat).obj (op T)) : Prop :=
-  IsCohomologyClass f θ T
-    (smallEquiv _ (((Multiplicative.toAdd x : groupZero f hdim σ hσ T) : group f σ hσ T) :
-      DCAG.Picard.smallOfScheme (bc f T)))
-
-omit [Flat f] [LocallyOfFinitePresentation f] in
-/-- The image of a class under the map of `Pic⁰_{X/S,σ}` induced by `g : T' ⟶ T` is the
-pullback of the underlying Picard class along `bcMap f g`. -/
-theorem functorZero_map_val {T T' : Over S} (g : T' ⟶ T)
-    (x : (functorZero f hdim σ hσ ⋙ forget GrpCat).obj (op T)) :
-    smallEquiv _ (((Multiplicative.toAdd ((functorZero f hdim σ hσ ⋙ forget GrpCat).map g.op x) :
-        groupZero f hdim σ hσ T') : group f σ hσ T') : DCAG.Picard.smallOfScheme (bc f T')) =
-      DCAG.Picard.schemePullbackClass (bcMap f g)
-        (smallEquiv _ (((Multiplicative.toAdd x : groupZero f hdim σ hσ T) : group f σ hσ T) :
-          DCAG.Picard.smallOfScheme (bc f T))) :=
-  smallEquiv_smallSchemePullbackClassHom _ _
-
-/-- **The subfunctor of `Pic⁰_{X/S,σ}` of classes satisfying the translated condition of
-[Stacks, Tag 0B9V]**, given [Stacks, Tag 0B91]. -/
-def cohomologySubfunctorZero (h0B91 : PerfectDerivedPushforward.{u})
-    (hbc : BaseChangeDerivedPushforward.{u}) (θ : DCAG.Picard.ofScheme X) :
-    Subfunctor (functorZero f hdim σ hσ ⋙ forget GrpCat) where
-  obj T := {x | IsCohomologyClassZero f hdim σ hσ θ T.unop x}
-  map {T T'} g x hx := by
-    obtain ⟨U, hU⟩ := exists_opens_isCohomologyClass_iff f h0B91 hbc θ T.unop
-      (smallEquiv _ (((Multiplicative.toAdd x : groupZero f hdim σ hσ T.unop) :
-        group f σ hσ T.unop) : DCAG.Picard.smallOfScheme (bc f T.unop)))
-    have hall : Set.range (Over.Hom.left (𝟙 T.unop)) ⊆ (U : Set T.unop.left) := by
-      have h := hU T.unop (𝟙 _)
-      rw [bcMap_id, DCAG.Picard.schemePullbackClass_id] at h
-      exact h.1 hx
-    change IsCohomologyClass f θ T'.unop _
-    rw [show g = g.unop.op from rfl, functorZero_map_val, hU]
-    intro y hy
-    obtain ⟨z, rfl⟩ := hy
-    exact hall ⟨g.unop.left z, rfl⟩
-
-/-- **[Stacks, Tag 0B9V], translated into `Pic⁰`**: the subfunctor is open. -/
-theorem isOpenSubfunctor_cohomologySubfunctorZero (h0B91 : PerfectDerivedPushforward.{u})
-    (hbc : BaseChangeDerivedPushforward.{u}) (θ : DCAG.Picard.ofScheme X) :
-    IsOpenSubfunctor (cohomologySubfunctorZero f hdim σ hσ h0B91 hbc θ) := by
-  exact isOpenSubfunctor_of_isCohomologyClass f h0B91 hbc θ _ _ (fun _ _ => Iff.rfl)
-    fun _ _ g x => functorZero_map_val f hdim σ hσ g x
-
-/-- The inclusion of the subfunctor into `Pic⁰_{X/S,σ}` is representable by open immersions,
-in the form of the hypothesis `hopen` of [Stacks, Tag 0B9Q]. -/
-theorem isOpenImmersion_presheaf_cohomologySubfunctorZero (h0B91 : PerfectDerivedPushforward.{u})
-    (hbc : BaseChangeDerivedPushforward.{u}) (θ : DCAG.Picard.ofScheme X) :
-    (IsOpenImmersion.over (X := S)).presheaf (cohomologySubfunctorZero f hdim σ hσ h0B91 hbc θ).ι :=
-  (isOpenSubfunctor_cohomologySubfunctorZero f hdim σ hσ h0B91 hbc θ).isOpenImmersion_presheaf_ι
+end Open
 
 end DCAG.RigidifiedPicard
 

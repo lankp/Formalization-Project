@@ -5,6 +5,36 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.BaseChange
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Support.CompatibleEtaleCharts
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocus
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineEtaleDescent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Different.Support.EtaleDiscreteFibres
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresBaseChange
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresFiniteDecent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreConditions
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalProperties
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocusBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseSchematicLocusEquivalence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.MonomorphismPoints
+public import SchemeTheory.ConstructionsOfSchemes.RelativeDifferentialStalk.PullbackMono
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Sober
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericPointsFiniteComponents
@@ -72,10 +102,9 @@ theorem isDecentSpace_of_isNoetherianSpace
     {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace X) : IsDecentSpace B S hS X.1 :=
   isDecentSpace_of_isReasonableSpace B S hS X.2
     (isReasonableSpace_of_isVeryReasonableSpace B S hS X.1 X.2
-      (isVeryReasonableSpace_of_isAbsolutelyZariskiLocallyQuasiSeparated B S hS B.contains_terminal
+      (isVeryReasonableSpace_of_isAbsolutelyZariskiLocallyQuasiSeparated B S hS
         X.1 X.2
         (isAbsolutelyZariskiLocallyQuasiSeparated_of_isAbsolutelyQuasiSeparated B S hS X.1
-          B.contains_terminal
           X.2 hX.2.1)))
 
 /-- **Remark 5.5** (`rmk:regular_locus_generalization`).  The locus of points of a decent
@@ -99,11 +128,11 @@ the generalization is a localization of the regular local ring at the specializa
 theorem isRegularAt_of_specializes {X : AlgebraicSpaces B S hS} (hX : IsDecentSpace B S hS X.1)
     {x x' : Pts X} (h : x ⤳ x') (hx' : IsRegularAt B S hS X.1 x') : IsRegularAt B S hS X.1 x := by
   obtain ⟨U, a, hsurj, het⟩ := X.2.exists_atlas
-  obtain ⟨w, hw⟩ := (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U a).mp hsurj x'
+  obtain ⟨w, hw⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U a).mp hsurj x'
   have hfin := hasFiniteChartFibersAtEveryPoint_of_hasFiniteChartAndRelationFibers B S hS X.1
     ((isDecentSpace_iff_hasFiniteChartAndRelationFibersAtEveryPoint B S hS X.1 X.2).mp hX)
   obtain ⟨w', hw'w, hw'⟩ :=
-    exists_specializes_pointsMap_eq_of_isEtale B S hS X.2 h (hfin x) U a het w hw
+    exists_specializes_pointsMap_eq_of_isEtale B S hS h (hfin x) U a het w hw
   obtain ⟨q, rfl⟩ := Quot.exists_rep w
   obtain ⟨q', rfl⟩ := Quot.exists_rep w'
   have hq : IsRegularLocalRing (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk
@@ -120,7 +149,7 @@ theorem isRegularSpace_iff_forall_isRegularAt {X : AlgebraicSpaces B S hS}
     IsRegularSpace X ↔ ∀ x : Pts X, IsRegularAt B S hS X.1 x := by
   constructor
   · rintro ⟨U, a, hsurj, het, hreg⟩ x
-    obtain ⟨w, hw⟩ := (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U a).mp hsurj x
+    obtain ⟨w, hw⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U a).mp hsurj x
     obtain ⟨q, rfl⟩ := Quot.exists_rep w
     exact (isRegularAt_iff_exists_etale_chart B S hS X.1 X.2 x).mpr
       ⟨U, a, het, q, hw, ((isRegular_iff_regular_stalks _).mp hreg).2 _⟩

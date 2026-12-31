@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianTorsion/Cube/Thickening/PointBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -14,10 +14,6 @@ public import SchemeTheory.AlgebraicAndFormalGeometry.PuncturedSpectrumPicard.Pr
 Let `φ₀ : R ⟶ k` be a surjective ring map onto a field, `f : P ⟶ Spec R` a morphism of schemes
 and `W = P ×_{Spec R} Spec k`, the fibre of `f` over the point `ker φ₀`. Then `W ⟶ P` is a
 closed immersion with ideal sheaf `(ker φ₀) · 𝒪_P`.
-
-In the cube proof (step 1(a)) this identifies `W × {e}` with the closed
-subscheme of `W × Spec R` cut out by the maximal ideal of the unit `e`, so that the level-zero
-quotient `ℒ / 𝔪ℒ` is the pushforward of the restriction of `ℒ` to `W`.
 
 ## Main results
 
@@ -33,7 +29,7 @@ universe u
 
 namespace DCAG.CubeOpenAtUnit
 
-/-- **The base change of a rational point of `Spec R` is cut out by its ideal.** For a surjection
+/-- The base change of a rational point of `Spec R` is cut out by its ideal. For a surjection
 `φ₀ : R ⟶ k` onto a field and a pullback square `W = P ×_{Spec R} Spec k`, the projection
 `s : W ⟶ P` is a closed immersion whose ideal sheaf is `(ker φ₀) · 𝒪_P`. -/
 theorem ker_eq_baseIdealSheaf_of_isPullback {R k : Type u} [CommRing R] [Field k]

@@ -2,23 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/KFlatMonoidalFunctorComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.Categories.Monoidal.ReseatFunctor
 public import Preliminaries.Categories.Monoidal.ReseatFunctorBraided
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatMonoidalFunctor
 
 /-!
-# The tensorator of a derived monoidal functor on K-flat complexes
+# The tensorator of a monoidal functor on derived categories
 
-Let `Φ : D(A) ⥤ D(B)` be computed on K-flat objects by an additive monoidal functor `F : A ⥤ B`
-preserving K-flatness, through `e : kFlatQ ⋙ Φ ≅ kFlatLift F ⋙ kFlatQ`, and give it the monoidal
-structure `CochainComplex.KFlatMonoidal.derivedFunctorMonoidal`. For K-flat complexes `K`, `L`
-write `P K : Φ(QK) ≅ Q(FK)` for the comparison read off from `e`. Then the tensorator of `Φ` at
-`(QK, QL)` corresponds, through `P` and the comparisons `QK ⊗ QL ≅ Q(K ⊗ L)` of the two
-monoidal derived categories, to the image under `Q` of the tensorator of `F` on complexes.
+Let `Φ : D(A) ⥤ D(B)` be a functor that is `F : A ⥤ B` on K-flat complexes, with the monoidal
+structure `CochainComplex.KFlatMonoidal.derivedFunctorMonoidal`. For K-flat complexes `K` and `L`
+the tensorator `Φ(K) ⊗ Φ(L) ⟶ Φ(K ⊗ L)` is the class of the tensorator of `F` on complexes.
+
+## Main definitions
+
+* `CochainComplex.KFlatMonoidal.derivedFunctorQComparison`: the isomorphism `Φ(K) ⟶ F(K)` for a
+  K-flat complex.
+
+## Main results
+
+* `CochainComplex.KFlatMonoidal.derivedFunctorMonoidal_μ_comp_derivedFunctorQComparison`: the
+  statement above.
+* `CochainComplex.KFlatMonoidal.reseatFunctorMonoidal_δ_comp_derivedFunctorQComparison`: the same
+  for tensor products isomorphic to the given ones.
+
+## References
+
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
 @[expose] public noncomputable section
@@ -53,8 +66,6 @@ variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [MonoidalCategory A]
     (Discrete ↥(ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⁻¹'
       {n})) F]
 
-attribute [local instance] homotopyMonoidal
-
 variable (hF : ∀ K : CochainComplex A ℤ,
   _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K →
     _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor B)
@@ -68,7 +79,7 @@ variable (hF : ∀ K : CochainComplex A ℤ,
   (Φ : DerivedCategory A ⥤ DerivedCategory B)
   (e : kFlatQ (curriedTensor A) ⋙ Φ ≅ kFlatLift F hF ⋙ kFlatQ (curriedTensor B))
 
-/-- The bookkeeping behind `derivedFunctorMonoidal_μ_kFlatQ`, in an arbitrary category. -/
+/-- A composite in a category, for `derivedFunctorMonoidal_μ_kFlatQ`. -/
 private lemma comp_eq_of_μ {C : Type*} [Category C] {S T₁ U₁ U₂ U₃ U₄ T₃ T₄ T₅ V₁ V₂ W₁ : C}
     {μΦ : S ⟶ T₁} {t₁ : S ⟶ U₁} {μB : U₁ ⟶ U₂} {kμ : U₂ ⟶ U₃} {einv : U₃ ⟶ U₄}
     {mAinv : U₄ ⟶ T₁} {mAhom : T₁ ⟶ U₄} {u : U₄ ⟶ T₃} {eZ : T₃ ⟶ T₄} {fac : T₄ ⟶ T₅}
@@ -85,9 +96,8 @@ private lemma comp_eq_of_μ {C : Type*} [Category C] {S T₁ U₁ U₂ U₃ U₄
 
 omit [BraidedCategory (CochainComplex A ℤ)] [BraidedCategory (CochainComplex B ℤ)]
   [HasDerivedCategory.{w} A] in
-/-- On the classes of K-flat complexes `K`, `L`, the image under `kFlatQ` of the tensorator of
-`kFlatLift F hF` followed by `homotopyMu A K L` is the image of the tensorator of `F` on
-complexes, up to `Functor.mapHomotopyCategoryFactors`. -/
+/-- For K-flat complexes `K` and `L` the tensorator of `kFlatLift F hF` is that of `F` on complexes,
+up to `homotopyMu` and `Functor.mapHomotopyCategoryFactors`. -/
 private lemma kFlatQ_map_kFlatLift_μ_comp_homotopyMu {K L : CochainComplex A ℤ}
     (hK : kFlatObjects (curriedTensor A) ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K))
     (hL : kFlatObjects (curriedTensor A) ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj L))
@@ -126,10 +136,9 @@ private lemma kFlatQ_map_kFlatLift_μ_comp_homotopyMu {K L : CochainComplex A �
     CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app]
   exact congrArg (_ ≫ _ ≫ ·) (Category.comp_id _)
 
-/-- The tensorator of `derivedFunctorMonoidal` at the images of the classes of two K-flat
-complexes, in the `Qh`-spelling: through `e`, `Functor.mapHomotopyCategoryFactors` and the
-tensorators of the two K-flat localizations it is the image of the tensorator of `F` on
-complexes. -/
+/-- For the classes of K-flat complexes in the homotopy category the tensorator of
+`derivedFunctorMonoidal` is that of `F` on complexes, up to `e` and the tensorators of the
+localizations. -/
 lemma derivedFunctorMonoidal_μ_kFlatQ {K L : CochainComplex A ℤ}
     (hK : kFlatObjects (curriedTensor A) ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K))
     (hL : kFlatObjects (curriedTensor A) ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj L))
@@ -182,31 +191,20 @@ lemma derivedFunctorMonoidal_μ_kFlatQ {K L : CochainComplex A ℤ}
   let Z : (kFlatObjects (curriedTensor A)).FullSubcategory :=
     ⟨(HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj (K ⊗ L), hKL⟩
   let m : X ⊗ Y ⟶ Z := ObjectProperty.homMk (homotopyMu A K L).hom
-  have hb : e.inv.app (X ⊗ Y) ≫ Φ.map (DerivedCategory.Qh.map (homotopyMu A K L).hom) ≫
-      e.hom.app Z = (kFlatQ (curriedTensor B)).map ((kFlatLift F hF).map m) :=
-    (congrArg (e.inv.app (X ⊗ Y) ≫ ·) (e.hom.naturality m)).trans
-      (Iso.inv_hom_id_app_assoc e (X ⊗ Y) _)
-  have hc := kFlatQ_map_kFlatLift_μ_comp_homotopyMu F hF hK hL hKL
-  let X'' : (kFlatObjects (curriedTensor B)).FullSubcategory :=
-    ⟨(HomotopyCategory.quotient B (ComplexShape.up ℤ)).obj
-      ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K), hFK⟩
-  let Y'' : (kFlatObjects (curriedTensor B)).FullSubcategory :=
-    ⟨(HomotopyCategory.quotient B (ComplexShape.up ℤ)).obj
-      ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj L), hFL⟩
-  let fK : (kFlatLift F hF).obj X ⟶ X'' :=
+  let fK : (kFlatLift F hF).obj X ⟶ ⟨_, hFK⟩ :=
     ObjectProperty.homMk ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom.app K)
-  let fL : (kFlatLift F hF).obj Y ⟶ Y'' :=
+  let fL : (kFlatLift F hF).obj Y ⟶ ⟨_, hFL⟩ :=
     ObjectProperty.homMk ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom.app L)
   have hd := Functor.LaxMonoidal.μ_natural (Localization.Monoidal.toMonoidalCategory
     (kFlatQ (curriedTensor B)) (kFlatQuasiIso (curriedTensor B))
     (Iso.refl ((kFlatQ (curriedTensor B)).obj (𝟙_ _)))) fK fL
   exact comp_eq_of_μ (derivedFunctorMonoidal_μ F hF hresA hresB Φ e X Y)
-    (Φ.mapIso _).inv_hom_id hb hc
+    (Φ.mapIso _).inv_hom_id (NatIso.naturality_1 e m)
+    (kFlatQ_map_kFlatLift_μ_comp_homotopyMu F hF hK hL hKL)
     ((Functor.map_comp _ _ _).trans (congrArg _ (Functor.map_comp _ _ _))) hd.symm
     (tensorHom_comp_tensorHom _ _ _ _)
 
-/-- The bookkeeping behind `derivedFunctorMonoidal_μ_comp_derivedFunctorQComparison`, in an
-arbitrary category. -/
+/-- A composite in a category, for `derivedFunctorMonoidal_μ_comp_derivedFunctorQComparison`. -/
 private lemma comp_eq_of_μ_kFlatQ {C : Type*} [Category C]
     {S S' T T' R N₁ N₂ N₃ M₁ M₂ W W₂ W₃ W₄ V : C}
     {μQ : S ⟶ T} {d : T ⟶ T'} {p : T' ⟶ R} {n : T ⟶ N₁} {ma : N₁ ⟶ N₂} {mh : N₂ ⟶ N₃}
@@ -221,8 +219,7 @@ private lemma comp_eq_of_μ_kFlatQ {C : Type*} [Category C]
   simp only [Category.assoc]
   rw [reassoc_of% hak, reassoc_of% hnat, reassoc_of% h₁, hq, reassoc_of% htens]
 
-/-- The comparison `Φ(QK) ⟶ Q(FK)` at a K-flat complex `K`, read off from `e` through the
-`Q` versus `Qh ∘ quotient` bridges. -/
+/-- The morphism `Φ(QK) ⟶ Q(FK)` for a K-flat complex `K`. -/
 def derivedFunctorQComparison {K : CochainComplex A ℤ}
     (hK : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K) :
     Φ.obj (DerivedCategory.Q.obj K) ⟶
@@ -232,7 +229,7 @@ def derivedFunctorQComparison {K : CochainComplex A ℤ}
     DerivedCategory.Qh.map ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom.app K) ≫
     (derivedQIso B _).hom
 
-/-- The comparison `Φ(QK) ⟶ Q(FK)` is an isomorphism. -/
+/-- The morphism `Φ(QK) ⟶ Q(FK)` is an isomorphism. -/
 instance isIso_derivedFunctorQComparison {K : CochainComplex A ℤ}
     (hK : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K) :
     IsIso (derivedFunctorQComparison F hF Φ e hK) :=
@@ -241,9 +238,8 @@ instance isIso_derivedFunctorQComparison {K : CochainComplex A ℤ}
       (IsIso.comp_isIso' (Iso.isIso_hom (DerivedCategory.Qh.mapIso
         ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app K))) (Iso.isIso_hom _)))
 
-/-- **The tensorator of `derivedFunctorMonoidal` on K-flat complexes**: through the comparisons
-`derivedFunctorQComparison` and `derivedTensorIso`, it is the image under `Q` of the
-tensorator of `F` on complexes. -/
+/-- For K-flat complexes the tensorator of `derivedFunctorMonoidal` is the class of the tensorator
+of `F` on complexes, up to `derivedFunctorQComparison` and `derivedTensorIso`. -/
 theorem derivedFunctorMonoidal_μ_comp_derivedFunctorQComparison {K L : CochainComplex A ℤ}
     (hK : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K)
     (hL : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) L) :
@@ -276,8 +272,7 @@ theorem derivedFunctorMonoidal_μ_comp_derivedFunctorQComparison {K L : CochainC
   · rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom]
     congr 1 <;> simp [derivedFunctorQComparison]
 
-/-- The bookkeeping behind `reseatFunctorMonoidal_δ_comp_derivedFunctorQComparison`, in an
-arbitrary category. -/
+/-- A composite in a category, for `reseatFunctorMonoidal_δ_comp_derivedFunctorQComparison`. -/
 private lemma comp_eq_of_δ {C : Type*} [Category C] {S S₁ S₂ T T₁ T₂ T₃ T₄ V W : C}
     {a₁ : S ⟶ S₁} {a₂ : S₁ ⟶ S₂} {a₃ : S₂ ⟶ S₁} {δ : S₂ ⟶ T} {μ : T ⟶ S₂} {r : T ⟶ T₁}
     {n₁ : T₁ ⟶ T₃} {n₂ : T₃ ⟶ T₂} {c : T₂ ⟶ W} {ci : W ⟶ T₂} {t : T ⟶ T₄} {d : T₄ ⟶ W}
@@ -291,13 +286,11 @@ private lemma comp_eq_of_δ {C : Type*} [Category C] {S S₁ S₂ T T₁ T₂ T�
       _ = a₃ ≫ p ≫ q' := by rw [reassoc_of% hδ]
   rw [hres, Category.assoc, reassoc_of% hr, hc, Category.comp_id, h, reassoc_of% h₂₃]
 
-/-- **The tensorator of a re-seated derived monoidal functor on K-flat complexes.** Re-seat the
-monoidal structures of `D(A)` and `D(B)` along isomorphisms `eA : ⊗ ≅ T_A`, `eB : ⊗ ≅ T_B` which on
-pairs of K-flat complexes are `derivedTensorIso` followed by the inverse of given comparisons
-`cA K L : T_A(QK, QL) ≅ Q(K ⊗ L)`, `cB`. Then the oplax tensorator of `Φ` for the re-seated
-structures, followed by the comparisons `derivedFunctorQComparison` and `cB`, is `cA` followed by
-the comparison `Φ(Q(K ⊗ L)) ⟶ Q(F(K ⊗ L))` and the image of the oplax tensorator of `F` on
-complexes. -/
+/-- Let `T_A` and `T_B` be bifunctors isomorphic to the tensor products of `D(A)` and `D(B)`, with
+isomorphisms `cA : T_A(QK, QL) ≅ Q(K ⊗ L)` and `cB` for K-flat complexes that correspond to
+`derivedTensorIso`. For the monoidal structures with the tensor products `T_A` and `T_B` the map
+`Φ(T_A(QK, QL)) ⟶ T_B(Φ(QK), Φ(QL))` is the class of that of `F` on complexes, up to
+`derivedFunctorQComparison`, `cA` and `cB`. -/
 theorem reseatFunctorMonoidal_δ_comp_derivedFunctorQComparison
     (TA : DerivedCategory A ⥤ DerivedCategory A ⥤ DerivedCategory A)
     (TB : DerivedCategory B ⥤ DerivedCategory B ⥤ DerivedCategory B)

@@ -2,24 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedIndexing/Extend.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
-public import Mathlib.Algebra.Homology.Localization
 
 /-!
-# Extension of complexes along an embedding of shapes, against functors and homology
+# Extension of complexes along an embedding of shapes
 
-Let `e : c.Embedding c'` be an embedding of complex shapes. Extension by zero along `e` is a
-functor `HomologicalComplex A c ⥤ HomologicalComplex A c'`, and Mathlib knows that it does not
-change homology in the degrees `e` hits (`HomologicalComplex.extendHomologyIso`) and that it
-descends to homotopy categories (`ComplexShape.Embedding.extendHomotopyFunctor`). This file
-shows that extension commutes with an additive functor applied termwise, naturally in the
-functor, and that the homology comparison is natural, both on complexes and on homotopy
-categories.
+Let `e` be an embedding of complex shapes.  Extension of complexes by zero along `e` commutes with
+additive functors applied termwise and with homology, also on the homotopy categories.
 
 ## Main definitions
 
@@ -35,8 +30,7 @@ categories.
 ## Main results
 
 * `DCAG.DerivedIndexing.mapExtendIso_hom_f_eq`,
-  `DCAG.DerivedIndexing.mapExtendIso_hom_f_comp_map_extendXIso`,
-  `DCAG.DerivedIndexing.extendXIso_inv_comp_mapExtendIso_hom_f`: the degreewise closed form of
+  `DCAG.DerivedIndexing.mapExtendIso_hom_f_comp_map_extendXIso`: the degreewise closed form of
   the termwise comparison in a degree in the range of the embedding.
 -/
 
@@ -82,7 +76,7 @@ lemma mapExtendXIso_mapX {K L : HomologicalComplex A c} (φ : K ⟶ L) (i : Opti
   | none => exact (extend.isZero_X _ rfl).eq_of_src _ _
   | some a => exact (comp_id _).trans (id_comp _).symm
 
-/-- **The closed form of `mapExtendXIso` in a degree hit by the embedding.** There the two
+/-- The closed form of `mapExtendXIso` in a degree hit by the embedding. There the two
 extensions have the same term, and the comparison is the composite of the two identifications of
 that term with `F` applied to the term of `K`. -/
 lemma mapExtendXIso_eq (K : HomologicalComplex A c) {j : Option ι} {a : ι} (hj : j = some a) :
@@ -121,8 +115,8 @@ noncomputable def mapExtendIso (K : HomologicalComplex A c) :
   Hom.isoOfComponents (fun i' ↦ mapExtendXIso F K (e.r i'))
     (fun _ _ _ ↦ mapExtendXIso_d F K _ _)
 
-/-- **The degreewise closed form of `mapExtendIso` in a degree in the range of the
-embedding.** -/
+/-- The degreewise closed form of `mapExtendIso` in a degree in the range of the
+embedding. -/
 lemma mapExtendIso_hom_f_eq (K : HomologicalComplex A c) {i : ι} {i' : ι'} (h : e.f i = i') :
     (mapExtendIso F e K).hom.f i' =
       (((F.mapHomologicalComplex c).obj K).extendXIso e h).hom ≫
@@ -211,8 +205,8 @@ section Embedding
 
 variable {ι' : Type*} {c' : ComplexShape ι'} (e : c.Embedding c')
 
-/-- **Applying `G` degreewise commutes with extension by zero along an embedding of complex
-shapes.** Extending `K` along `e` and then applying `G` degreewise gives the same complex as
+/-- Applying `G` degreewise commutes with extension by zero along an embedding of complex
+shapes. Extending `K` along `e` and then applying `G` degreewise gives the same complex as
 applying `G` degreewise and then extending. -/
 noncomputable def mapExtendIsoSymm (K : HomologicalComplex A c) :
     (G.mapHomologicalComplex c').obj (K.extend e) ≅

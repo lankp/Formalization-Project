@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/GenericFibre/FunctionFieldEssFiniteType.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -23,13 +23,12 @@ over `R`, and over the residue field `κ(s)` of `Spec R` at `s = f x`.
 * `AlgebraicGeometry.isScalarTower_sections_stalk`: the tower `R ⟶ Γ(X, U) ⟶ 𝒪_{X,x}`.
 * `AlgebraicGeometry.isScalarTower_stalk_residueField`: the tower `R ⟶ 𝒪_{X,x} ⟶ κ(x)`.
 * `AlgebraicGeometry.essFiniteType_residueField`: `κ(x)` is essentially of finite type over `R`.
-* `AlgebraicGeometry.essFiniteType_specResidueField_residueField`: `κ(x)` is essentially of
-  finite type over `κ(s)`.
+* `AlgebraicGeometry.essFiniteType_specResidueField_residueField`: `κ(x)` is essentially of finite
+  type over `κ(s)`.
 
 ## References
 
-* [Stacks Project, Tag 0559](https://stacks.math.columbia.edu/tag/0559), Step B of the first
-  proof
+* [Stacks Project, Lemma 37.27.5 (Tag 0559)](https://stacks.math.columbia.edu/tag/0559)
 -/
 
 @[expose] public section
@@ -40,8 +39,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- For a morphism to an affine scheme which is locally of finite type, the sections over an
-affine open of the source form a finite type algebra over the base ring. -/
+/-- For a morphism to an affine scheme which is locally of finite type, the sections over an affine
+open of the source form a finite type algebra over the base ring. -/
 theorem finiteType_appLE_top (R : CommRingCat.{u}) {X : Scheme.{u}} (f : X ⟶ Spec R)
     [LocallyOfFiniteType f] {U : X.Opens} (hU : IsAffineOpen U) (e : U ≤ f ⁻¹ᵁ ⊤) :
     ((Scheme.ΓSpecIso R).inv ≫ f.appLE ⊤ U e).hom.FiniteType := by
@@ -51,8 +50,7 @@ theorem finiteType_appLE_top (R : CommRingCat.{u}) {X : Scheme.{u}} (f : X ⟶ S
     (RingHom.FiniteType.of_surjective _ hsurj)
     (f.finiteType_appLE (isAffineOpen_top (Spec R)) hU e)
 
-/-- The tower `R ⟶ Γ(X, U) ⟶ 𝒪_{X,x}` for a point `x` of an open `U` of a scheme over
-`Spec R`. -/
+/-- The tower `R ⟶ Γ(X, U) ⟶ 𝒪_{X,x}` for a point `x` of an open `U` of a scheme over `Spec R`. -/
 theorem isScalarTower_sections_stalk (R : CommRingCat.{u}) {X : Scheme.{u}} (f : X ⟶ Spec R)
     (x : X) (U : X.Opens) (hxU : x ∈ U) (e : U ≤ f ⁻¹ᵁ ⊤) :
     letI : Algebra R Γ(X, U) := ((Scheme.ΓSpecIso R).inv ≫ f.appLE ⊤ U e).hom.toAlgebra
@@ -86,8 +84,8 @@ theorem isScalarTower_stalk_residueField (R : CommRingCat.{u}) {X : Scheme.{u}} 
   let : Algebra (X.presheaf.stalk x) (X.residueField x) := (X.residue x).hom.toAlgebra
   exact IsScalarTower.of_algebraMap_eq' (RingHom.ext fun _ ↦ rfl)
 
-/-- The residue field of a scheme locally of finite type over `Spec R` at any point is
-essentially of finite type over `R`. -/
+/-- The residue field of a scheme locally of finite type over `Spec R` at any point is essentially
+of finite type over `R`. -/
 theorem essFiniteType_residueField (R : CommRingCat.{u}) {X : Scheme.{u}} (f : X ⟶ Spec R)
     [LocallyOfFiniteType f] (x : X) :
     letI : Algebra R (X.residueField x) :=
@@ -119,8 +117,8 @@ theorem essFiniteType_residueField (R : CommRingCat.{u}) {X : Scheme.{u}} (f : X
     (IsScalarTower.toAlgHom R (X.presheaf.stalk x) (X.residueField x)) (X.residue_surjective x)
 
 /-- For `f : X ⟶ Spec R` locally of finite type, a point `x` of `X` and a point `s` of `Spec R`
-equal to `f x`, the residue field of `X` at `x` is essentially of finite type over the residue
-field of `Spec R` at `s`. -/
+equal to `f x`, the residue field of `X` at `x` is essentially of finite type over the residue field
+of `Spec R` at `s`. -/
 theorem essFiniteType_specResidueField_residueField (R : CommRingCat.{u}) {X : Scheme.{u}}
     (f : X ⟶ Spec R) [LocallyOfFiniteType f] {x : X} {s : Spec R} (hs : f x = s) :
     letI := specResidueFieldAlgebra R s
@@ -136,5 +134,3 @@ theorem essFiniteType_specResidueField_residueField (R : CommRingCat.{u}) {X : S
   exact Algebra.EssFiniteType.of_comp R ((Spec R).residueField s) (X.residueField x)
 
 end AlgebraicGeometry
-
-end

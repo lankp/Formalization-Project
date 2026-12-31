@@ -2,68 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ideal/WeaklyAssociatedPrime/FlatTensorProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Exact.Basic
-public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
-public import Mathlib.RingTheory.Flat.Basic
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Defs
-public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs
 public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Functoriality
 public import SchemeTheory.MoreOnFlatness.Flat.UniversallyInjectiveBaseChange
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Weakly associated primes of a tensor product with a flat module
 
-Let `R → S` be a ring map, let `N` be an `S`-module which is flat as an `R`-module and let `M`
-be an arbitrary `R`-module.  The tensor product `N ⊗[R] M` is again an `S`-module, through the
-left factor, and this file compares its weakly associated primes with those of `M`:  a prime of
-`S` weakly associated to `N ⊗[R] M` contracts to a prime of `R` weakly associated to `M`, as
-soon as `M` has only finitely many weakly associated primes.
-
-The same contraction statement is also proved with the finiteness hypothesis on `WeakAss_R(M)`
-replaced by finite generation of the contracted prime.
-
-In the local situation, that is after `R` has been localized at `p` and `S` at `q`, the residue
-field `κ(p)` is `R / 𝔪_R`, so the fibre ring of [Stacks, Tag 05IG] is the quotient `S / 𝔪_R S`,
-the fibre module is `N / 𝔪_R N`, and `q-bar` is the maximal ideal of `S / 𝔪_R S`. There, if the
-maximal ideal of `S` is weakly associated to `N ⊗[R] M`, it is associated to `N / 𝔪_R N`.
+Let `R → S` be a ring map, `N` an `S`-module flat over `R`, and `M` an `R`-module.
 
 ## Main results
 
-* `Module.Flat.exists_finset_tmul_of_smul_eq_zero`:  an element of `N ⊗[R] M` annihilated by a
-  scalar `r` is a finite sum of tensors whose right-hand factors are annihilated by `r`.
-* `DCAG.WeaklyAssociatedPrimes.finite_weaklyAssociatedPrimes_localizedModule`:  finiteness of
-  the weakly associated primes passes to a localization.
-* `DCAG.WeaklyAssociatedPrimes.exists_smul_pow_eq_zero_localizedModule_of_tensorProduct`:  with
-  no finiteness hypothesis, the maximal ideal of `R_p` consists of scalars a power of which
-  annihilates a nonzero element of `M_p`.
-* `DCAG.WeaklyAssociatedPrimes.isWeaklyAssociatedPrime_comap_tensorProduct`:  the contraction
-  of a prime weakly associated to `N ⊗[R] M` is weakly associated to `M`.
-* `isAssociatedPrimeStacks_maximalIdeal_quotient_of_isWeaklyAssociatedPrime_tensorProduct`, in
-  `DCAG.WeaklyAssociatedPrimes`:  the fibre clause of [Stacks, Tag 05IG] in the local
-  situation.
-* `isWeaklyAssociatedPrime_maximalIdeal_and_isAssociatedPrimeStacks_closedFibre`, in
-  `DCAG.WeaklyAssociatedPrimes`:  the two together, that is the implication `⟹` of
-  [Stacks, Tag 05IG] in the local situation.
+* `isWeaklyAssociatedPrime_comap_tensorProduct`: a prime of `S` that is weakly associated to
+  `N ⊗[R] M` lies over a prime of `R` that is weakly associated to `M`, if `M` has finitely many
+  weakly associated primes.
+* `isStrictlyAssociatedPrime_maximalIdeal_quotient_of_isWeaklyAssociatedPrime_tensorProduct`: let
+  `R → S` be local and essentially of finite presentation, and `N` finitely presented. If the
+  maximal ideal of `S` is weakly associated to `N ⊗[R] M`, then it is associated to `N ⧸ 𝔪N`.
+* `finite_weaklyAssociatedPrimes_localizedModule`: finiteness of the set of weakly associated primes
+  passes to localizations.
+* `Module.Flat.exists_finset_tmul_of_smul_eq_zero`: an element of `N ⊗[R] M` that is annihilated by
+  `r` is a finite sum of tensors `n ⊗ m` with `r • m = 0`.
 
 ## Implementation notes
 
-The tensor product is written `N ⊗[R] M` with the flat module on the left, because the `S`-module
-structure that `Mathlib` puts on a tensor product comes from the left factor and because
-`Module.Flat.lTensor_exact` is stated for `N ⊗[R] -`.  Stacks writes the same module as
-`M ⊗_R N`.
-
-The conclusion of `Module.Flat.exists_finset_tmul_of_smul_eq_zero` is phrased with a
-`Finset (N × M)` rather than with an indexed family, so that no universe is introduced beyond
-those of `N` and `M`.
-
-Associated primes of the closed fibre are taken in the strict sense of [Stacks, Tag 00LA],
-`IsAssociatedPrimeStacks`. The closed fibre of `N` is spelled `N ⧸ 𝔪_R S • ⊤`.
+The tensor product is written `N ⊗[R] M`, since Mathlib puts the `S`-module structure on the left
+factor. "Associated" means: the annihilator of an element.
 
 ## References
 
@@ -105,12 +73,12 @@ theorem Module.Flat.exists_finset_tmul_of_smul_eq_zero {R : Type u} [CommRing R]
     rintro ⟨n₁, k₁⟩ - ⟨n₂, k₂⟩ - hab
     simp only [Prod.mk.injEq, Subtype.coe_inj] at hab
     simp [hab.1, hab.2]
-  refine ⟨T.image fun x => (x.1, (x.2 : M)), ?_, ?_⟩
+  refine ⟨T.image fun x ↦ (x.1, (x.2 : M)), ?_, ?_⟩
   · intro x hx
     obtain ⟨⟨n, k⟩, -, rfl⟩ := Finset.mem_image.mp hx
     exact LinearMap.mem_ker.mp k.2
   · rw [← hy, hT, map_sum, Finset.sum_image hinj]
-    exact Finset.sum_congr rfl fun x _ => by simp
+    exact Finset.sum_congr rfl fun x _ ↦ by simp
 
 namespace DCAG.WeaklyAssociatedPrimes
 
@@ -118,10 +86,10 @@ namespace DCAG.WeaklyAssociatedPrimes
 of points of the prime spectrum — are finite together. -/
 theorem finite_weakAss_iff {R : Type u} [CommRing R] {M : Type t} [AddCommGroup M]
     [Module R M] : (weakAss R M).Finite ↔ (weaklyAssociatedPrimes R M).Finite := by
-  refine ⟨fun h => (h.image PrimeSpectrum.asIdeal).subset ?_, fun h => ?_⟩
+  refine ⟨fun h ↦ (h.image PrimeSpectrum.asIdeal).subset ?_, fun h ↦ ?_⟩
   · intro I hI
     exact ⟨⟨I, hI.isPrime R M⟩, hI, rfl⟩
-  · exact h.preimage (f := PrimeSpectrum.asIdeal) fun _ _ _ _ he => PrimeSpectrum.ext he
+  · exact h.preimage (f := PrimeSpectrum.asIdeal) fun _ _ _ _ he ↦ PrimeSpectrum.ext he
 
 /-- Finiteness of the set of weakly associated primes passes to a localization:  if `M` has
 finitely many weakly associated primes over `R`, then `T⁻¹M` has finitely many over `T⁻¹R`. -/
@@ -134,7 +102,7 @@ theorem finite_weaklyAssociatedPrimes_localizedModule {R : Type u} [CommRing R]
     (PrimeSpectrum.localization_comap_injective (Localization T) T).injOn
   rw [weakAss_localizedModule_eq_image T (M := M) |>.symm,
     ← weakAss_inter_image_eq_weakAss_localizedModule T (M := M)]
-  exact fun p hp => hp.1
+  exact fun p hp ↦ hp.1
 
 /-- The scalars that annihilate a nonzero element of the localization `M_p` form a set covering
 the maximal ideal of `R_p`;  if moreover `M_p` has finitely many weakly associated primes, that
@@ -148,7 +116,7 @@ private theorem isWeaklyAssociatedPrime_maximalIdeal_of_forall_exists_smul_pow_e
   have hcov : ∀ c ∈ IsLocalRing.maximalIdeal A, ∃ I ∈ weaklyAssociatedPrimes A P, c ∈ I := by
     intro c hc
     obtain ⟨n, x, hx, hcx⟩ := hzd c hc
-    have hne : (A ∙ x).annihilator ≠ ⊤ := fun htop => hx <| by
+    have hne : (A ∙ x).annihilator ≠ ⊤ := fun htop ↦ hx <| by
       have hone : (1 : A) ∈ (A ∙ x).annihilator := htop ▸ Submodule.mem_top
       simpa using (Submodule.mem_annihilator_span_singleton x 1).mp hone
     obtain ⟨⟨I, hI⟩⟩ := Ideal.nonempty_minimalPrimes hne
@@ -200,7 +168,7 @@ private theorem exists_notMem_forall_smul_eq_zero
     (h : ∀ x ∈ T, ∃ a ∉ p, a • m x = 0) : ∃ a ∉ p, ∀ x ∈ T, a • m x = 0 := by
   classical
   choose! a ha hax using h
-  refine ⟨∏ x ∈ T, a x, fun hmem => ?_, fun x hx => ?_⟩
+  refine ⟨∏ x ∈ T, a x, fun hmem ↦ ?_, fun x hx ↦ ?_⟩
   · obtain ⟨x, hx, hxp⟩ := Ideal.IsPrime.prod_mem_iff.mp hmem
     exact ha x hx hxp
   · obtain ⟨c, hc⟩ : a x ∣ ∏ x' ∈ T, a x' := Finset.dvd_prod_of_mem a hx
@@ -219,28 +187,28 @@ private theorem exists_smul_pow_eq_zero_localizedModule_of_mem
   classical
   obtain ⟨y, hy, n, hrz'⟩ := exists_notMem_pow_smul_smul_eq_zero hq
     (x := r) (Ideal.mem_comap.mp (hpq ▸ hr))
-  have hkey := fun a (ha : a ∉ p) => smul_smul_ne_zero_of_notMem_comap hq hy (hpq ▸ ha)
+  have hkey := fun a (ha : a ∉ p) ↦ smul_smul_ne_zero_of_notMem_comap hq hy (hpq ▸ ha)
   obtain ⟨T, hT0, hTsum⟩ := Module.Flat.exists_finset_tmul_of_smul_eq_zero (r ^ n) _ hrz'
   by_cases hall : ∀ x ∈ T,
       (LocalizedModule.mk x.2 (1 : p.primeCompl) : LocalizedModule.AtPrime p M) = 0
   · exfalso
-    obtain ⟨a, ha, hax⟩ := exists_notMem_forall_smul_eq_zero p T (fun x => x.2) fun x hx => by
+    obtain ⟨a, ha, hax⟩ := exists_notMem_forall_smul_eq_zero p T (fun x ↦ x.2) fun x hx ↦ by
       obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff p.primeCompl
         (LocalizedModule.mkLinearMap p.primeCompl M)).mp
         (show LocalizedModule.mkLinearMap p.primeCompl M x.2 = 0 from hall x hx)
       exact ⟨s, s.2, hs⟩
     refine hkey a ha ?_
     rw [hTsum, Finset.smul_sum]
-    refine Finset.sum_eq_zero fun x hx => ?_
+    refine Finset.sum_eq_zero fun x hx ↦ ?_
     rw [TensorProduct.smul_tmul', TensorProduct.smul_tmul, hax x hx, TensorProduct.tmul_zero]
   · push Not at hall
     obtain ⟨x, hx, hxne⟩ := hall
     refine ⟨n, LocalizedModule.mk x.2 (1 : p.primeCompl), hxne, ?_⟩
     rw [LocalizedModule.smul'_mk, hT0 x hx, LocalizedModule.zero_mk]
 
-/-- **Every element of the maximal ideal of `R_p` annihilates, up to a power, a nonzero element
-of `M_p`**, for `p` the contraction of a prime `q` of `S` weakly associated to `N ⊗[R] M` and `N`
-flat over `R`. -/
+/-- Every element of the maximal ideal of `R_p` annihilates, up to a power, a nonzero element of
+`M_p`, for `p` the contraction of a prime `q` of `S` weakly associated to `N ⊗[R] M` and `N` flat
+over `R`. -/
 theorem exists_smul_pow_eq_zero_localizedModule_of_tensorProduct
     {R : Type u} [CommRing R] {S : Type v} [CommRing S] [Algebra R S]
     {N : Type w} [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
@@ -258,10 +226,9 @@ theorem exists_smul_pow_eq_zero_localizedModule_of_tensorProduct
   rw [IsLocalization.mk'_eq_mul_mk'_one, mul_pow, mul_comm, mul_smul, ← map_pow,
     algebraMap_smul, hrx, smul_zero]
 
-/-- **The contraction of a weakly associated prime of a flat base change.**  Let `R → S` be a
-ring map, let `N` be an `S`-module which is flat as an `R`-module and let `M` be an `R`-module
-with only finitely many weakly associated primes.  Then the contraction to `R` of a prime of `S`
-weakly associated to `N ⊗[R] M` is weakly associated to `M`. -/
+/-- Let `N` be an `S`-module flat over `R`, and `M` an `R`-module with finitely many weakly
+associated primes. Then a prime of `S` that is weakly associated to `N ⊗[R] M` lies over a prime of
+`R` that is weakly associated to `M`. -/
 theorem isWeaklyAssociatedPrime_comap_tensorProduct
     {R : Type u} [CommRing R] {S : Type v} [CommRing S] [Algebra R S]
     {N : Type w} [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
@@ -277,8 +244,8 @@ theorem isWeaklyAssociatedPrime_comap_tensorProduct
       (IsLocalRing.maximalIdeal (Localization.AtPrime p)) :=
     isWeaklyAssociatedPrime_maximalIdeal_of_forall_exists_smul_pow_eq_zero
       (finite_weaklyAssociatedPrimes_localizedModule p.primeCompl hfin)
-      fun _ hc => exists_smul_pow_eq_zero_localizedModule_of_tensorProduct hq p hp.symm hc
-  exact (weaklyAssociated_iff_localization (M := M) p).mpr hloc
+      fun _ hc ↦ exists_smul_pow_eq_zero_localizedModule_of_tensorProduct hq p hp.symm hc
+  exact (isWeaklyAssociatedPrime_iff_localization (M := M) p).mpr hloc
 
 section ClosedFibre
 
@@ -296,31 +263,24 @@ private theorem injective_smul_of_mem_nonZeroSMulDivisors
     (hS : (algebraMap R S).EssentiallyOfFinitePresentation)
     {c : S} (hc : c ∈ nonZeroSMulDivisors S
       (N ⧸ (Ideal.map (algebraMap R S) (maximalIdeal R) • (⊤ : Submodule S N)))) :
-    Function.Injective fun x : N ⊗[R] M => c • x := by
+    Function.Injective fun x : N ⊗[R] M ↦ c • x := by
   have h := DCAG.UniversalInjectivity.universallyInjectivePoly_lsmul_of_nonZeroSMulDivisors
     (N := N) hS ⟨c, hc⟩ M
   intro x y hxy
   exact h ((AlgebraTensorModule.smul_eq_lsmul_rTensor _ x).symm.trans
     (hxy.trans (AlgebraTensorModule.smul_eq_lsmul_rTensor _ y)))
 
-/-- **The fibre clause of [Stacks, Tag 05IG], in the local situation.**  Let `R → S` be a local
-homomorphism of local rings which is essentially of finite presentation, let `N` be an `S`-module
-finitely presented over `S` and flat over `R`, and let `M` be an `R`-module.  If the maximal
-ideal of `S` is weakly associated to `N ⊗[R] M`, then it is an associated prime — in the strict
-sense of Stacks Tag 00LA — of the closed fibre `N / 𝔪_R N`.
-
-This is the implication `𝔮 ∈ WeakAss_S(M ⊗_R N) ⟹ 𝔮-bar ∈ Ass_{S-bar}(N-bar)` of Tag 05IG, read
-after localizing `R` at `𝔭` and `S` at `𝔮`:  the residue field `κ(𝔭)` is then `R / 𝔪_R`, so the
-fibre ring `S ⊗_R κ(𝔭)` is the quotient `S / 𝔪_R S` and the fibre module is `N / 𝔪_R N`, and
-`𝔮-bar` is the maximal ideal of `S / 𝔪_R S`. -/
-theorem isAssociatedPrimeStacks_maximalIdeal_quotient_of_isWeaklyAssociatedPrime_tensorProduct
+/-- Let `R → S` be a local homomorphism of local rings, essentially of finite presentation, `N` a
+finitely presented `S`-module flat over `R`, and `M` an `R`-module. If the maximal ideal of `S` is
+weakly associated to `N ⊗[R] M`, then it is the annihilator of an element of `N ⧸ 𝔪N`. -/
+theorem isStrictlyAssociatedPrime_maximalIdeal_quotient_of_isWeaklyAssociatedPrime_tensorProduct
     [Module.FinitePresentation S N] [Module.Flat R N]
     [IsNoetherianRing (S ⧸ Ideal.map (algebraMap R S) (maximalIdeal R))]
     [Module.Finite (S ⧸ Ideal.map (algebraMap R S) (maximalIdeal R))
       (N ⧸ (Ideal.map (algebraMap R S) (maximalIdeal R) • (⊤ : Submodule S N)))]
     (hS : (algebraMap R S).EssentiallyOfFinitePresentation)
     (hq : IsWeaklyAssociatedPrime S (N ⊗[R] M) (maximalIdeal S)) :
-    IsAssociatedPrimeStacks S
+    IsStrictlyAssociatedPrime S
       (N ⧸ (Ideal.map (algebraMap R S) (maximalIdeal R) • (⊤ : Submodule S N)))
       (maximalIdeal S) := by
   classical
@@ -345,5 +305,3 @@ theorem isAssociatedPrimeStacks_maximalIdeal_quotient_of_isWeaklyAssociatedPrime
 end ClosedFibre
 
 end DCAG.WeaklyAssociatedPrimes
-
-end

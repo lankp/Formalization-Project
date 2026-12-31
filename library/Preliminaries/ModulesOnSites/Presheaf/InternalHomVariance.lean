@@ -2,75 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/InternalHomVariance.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Limits
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Limits
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
-public import Preliminaries.ModulesOnSites.Presheaf.SliceAdjunctions
+public import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHom
-import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
+public import Preliminaries.ModulesOnSites.Presheaf.SliceAdjunctions
 
 /-!
-# Variance of the internal Hom of presheaves of modules
+# The internal Hom of presheaves of modules as a functor
 
-Let `O` be a presheaf of commutative rings on a category `C`. The internal Hom presheaf
-`internalHom O F G` of Stacks 03EM, whose sections over `U` are the morphisms
-`F|_{C/U} ⟶ G|_{C/U}` of presheaves of modules on the slice, is contravariant in `F` and
-covariant in `G`. Stacks 03EN asserts that it is continuous in each variable separately: it
-turns colimits in the first variable into limits, and preserves limits in the second.
+Let `O` be a presheaf of commutative rings on a category. The internal Hom sends colimits in the
+first variable to limits, and limits in the second variable to limits.
 
 ## Main definitions
 
-* `DCAG.PresheafOfModules.InternalHom.internalHomMapLeft` and `internalHomFunctor`:
-  precomposition in the first variable, assembled as a functor into the opposite category so
-  that "colimits go to limits" is literally preservation of colimits rather than an unnamed
-  comparison map.
-* `DCAG.PresheafOfModules.InternalHom.internalHomMapRight` and `internalHomSecondFunctor`:
-  postcomposition in the second variable, as an endofunctor of presheaves of modules.
-* `DCAG.PresheafOfModules.InternalHom.pairing` and
-  `DCAG.PresheafOfModules.InternalHom.transposeHom`: the two-variable pairing attached to a
-  morphism into an internal Hom, and the morphism obtained by exchanging its two arguments.
+* `DCAG.PresheafOfModules.InternalHom.internalHomFunctor`: the internal Hom as a functor of the
+  first variable.
+* `DCAG.PresheafOfModules.InternalHom.internalHomSecondFunctor`: the internal Hom as a functor of
+  the second variable.
+* `DCAG.PresheafOfModules.InternalHom.transposeHom`: the morphism `B ⟶ Hom(A, G)` of a morphism `A ⟶
+  Hom(B, G)`.
 
 ## Main results
 
-* `DCAG.PresheafOfModules.InternalHom.internalHomFunctor_preservesColimitsOfShape`: for a
-  fixed target, internal Hom carries arbitrary colimits in the first variable to limits.
-* `DCAG.PresheafOfModules.InternalHom.internalHomSecondFunctor_preservesLimits`: for a
-  fixed source, internal Hom preserves arbitrary limits in the second variable.
-* `DCAG.PresheafOfModules.InternalHom.transposeHom_involutive`: transposing twice returns the
-  original morphism, so a morphism `A ⟶ internalHom O B G` and a morphism
-  `B ⟶ internalHom O A G` are the same datum.
-
-## Implementation notes
-
-The first variable is handled by directing the functor into the opposite category, so that
-the assertion of Stacks 03EN is preservation of colimits.
-
-The two halves are stated at the universes each needs: the first variable at module universe
-`max u v`, the second at an independent `m` and at `max u v w m` for the endofunctor. Both
-are available because Tag 03EM leaves the module universe of `internalHom` free.
-
-The symmetry of the internal Hom pairing is a computation with the slice sites and needs no
-sheaf condition, so it is stated here, for presheaves of modules, at module universe
-`max u v`: a morphism `A ⟶ internalHom O B G` is the same thing as an `O`-bilinear pairing of
-`A` and `B` into `G`, natural over every object of the site, and that description is symmetric
-in `A` and `B`.
-
-The three places where the restriction maps of the slice sites have to be moved across a
-composition are written as `Eq.trans` of a `congrArg` rather than as rewrites: the carrier of
-`((restrFun O U).obj G).obj V` is `G.obj (op V.left)` only up to unfolding `restrFun`, so a
-`rw` reports a pattern mismatch while `exact` and `congrArg` go through.
-
-The two presheaf halves of Stacks 03EN are proved here; the two sheaf halves are
-`DCAG.SheafOfModules.InternalHom.internalHomSecondFunctor_preservesLimits` and
-`DCAG.SheafOfModules.InternalHom.sheafInternalHomFunctor_preservesColimitsOfShape`.
+* `DCAG.PresheafOfModules.InternalHom.internalHomFunctor_preservesColimitsOfShape`: the first
+  functor, with values in the opposite category, preserves colimits.
+* `DCAG.PresheafOfModules.InternalHom.internalHomSecondFunctor_preservesLimits`: the second functor
+  preserves limits.
 
 ## References
 
@@ -131,7 +94,7 @@ private noncomputable def presheafRestrictScalarsId
     _root_.PresheafOfModules.restrictScalars (𝟙 R) ≅
       Functor.id (_root_.PresheafOfModules.{max u v} R) := Iso.refl _
 
-/-- Tag 03EM's restriction to a slice is the pushforward along `Over.forget U`. -/
+/-- Restriction to a slice is the pushforward along `Over.forget U`. -/
 private noncomputable def restrFunIsoPushforward (U : C) :
     restrFun.{v, u, _, max u v} O U ≅
       _root_.PresheafOfModules.pushforward₀.{max u v} (Over.forget U) (ringPresheaf O) := by
@@ -216,6 +179,7 @@ private theorem preadditiveYonedaObj_restrictScalars_preservesLimitsOfShape
       (T ⋙ L) (forget (ModuleCat.{max w v} R))
   exact (preservesLimits_of_reflects_of_preserves.{w, w} T L).preservesLimitsOfShape
 
+/-- The functor `evaluatedInternalHomFunctor O G U` preserves colimits. -/
 private noncomputable instance evaluatedInternalHomFunctor_preservesColimitsOfShape
     (G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)) (U : C)
     (I : Type w) [Category.{w} I] :
@@ -234,6 +198,7 @@ private noncomputable instance evaluatedInternalHomFunctor_preservesColimitsOfSh
       X (scalarToEnd O G U) Iᵒᵖ
   apply preservesColimitsOfShape_rightOp.{w, w}
 
+/-- The internal Hom against `G`, evaluated at `U`, is `evaluatedInternalHomFunctor O G U`. -/
 private noncomputable def evaluatedInternalHomLeftOpIso
     (G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)) (U : C) :
     ((internalHomFunctor O G).leftOp ⋙
@@ -299,6 +264,7 @@ private theorem internalHomSections_small
     hd.fac _ _
   exact (key s).symm.trans ((congrArg (d.ι.app (op i) ≫ ·) h).trans (key t))
 
+/-- The contravariant functor of the internal Hom against `G` sends colimits to limits. -/
 private theorem internalHomLeftOp_preservesLimitsOfShape
     (G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)) (I : Type w) [Category.{w} I] :
     PreservesLimitsOfShape Iᵒᵖ (internalHomFunctor O G).leftOp := by
@@ -344,7 +310,7 @@ noncomputable instance internalHomFunctor_preservesColimitsOfShape
 
 end FirstVariable
 
-/-! ### The pairing attached to a morphism into an internal Hom, and its transpose -/
+/-! ### The pairing of a morphism to an internal Hom -/
 
 section Transpose
 
@@ -353,9 +319,7 @@ universe v u w
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{w})
 variable {A B G : _root_.PresheafOfModules.{max u v} (ringPresheaf O)}
 
-/-- The pairing attached to `f : A ⟶ internalHom O B G`: the section `a` of `A` over `U` is sent
-by `f` to a morphism `B|_U ⟶ G|_U` on the slice site `C/U`, whose component at the terminal
-object `Over.mk (𝟙 U)` is applied to the section `b` of `B` over `U`. -/
+/-- The map `A(U) × B(U) ⟶ G(U)` of a morphism from `A` to the internal Hom of `B` and `G`. -/
 noncomputable def pairing (f : A ⟶ internalHom O B G) (U : C)
     (a : A.obj (op U)) (b : B.obj (op U)) : G.obj (op U) :=
   (((f.app (op U)).hom a).app (op (Over.mk (𝟙 U)))).hom b
@@ -363,9 +327,8 @@ noncomputable def pairing (f : A ⟶ internalHom O B G) (U : C)
 /-- The pairing is additive in its first argument. -/
 lemma pairing_add_left (f : A ⟶ internalHom O B G) (U : C)
     (a a' : A.obj (op U)) (b : B.obj (op U)) :
-    pairing O f U (a + a') b = pairing O f U a b + pairing O f U a' b := by
-  unfold pairing
-  rw [map_add]; rfl
+    pairing O f U (a + a') b = pairing O f U a b + pairing O f U a' b :=
+  congrArg (fun φ ↦ (φ.app (op (Over.mk (𝟙 U)))).hom b) (map_add (f.app (op U)).hom a a')
 
 /-- The pairing is `O(U)`-linear in its first argument. -/
 lemma pairing_smul_left (f : A ⟶ internalHom O B G) (U : C)
@@ -376,10 +339,7 @@ lemma pairing_smul_left (f : A ⟶ internalHom O B G) (U : C)
   change (((ringPresheaf O).map (𝟙 U).op).hom r) • pairing O f U a b = _
   simp [pairing]
 
-/-- The pairing is natural: restricting both arguments along `g` restricts the value. The two
-sides differ because relocalization along `g` sends the terminal object `Over.mk (𝟙 V)` of `C/V`
-to `Over.mk (𝟙 V ≫ g)`, so this is the naturality of `f.app (op U) a` along the morphism
-`Over.homMk g : Over.mk (𝟙 V ≫ g) ⟶ Over.mk (𝟙 U)` of `C/U`. -/
+/-- The pairing commutes with the restriction maps. -/
 lemma pairing_naturality (f : A ⟶ internalHom O B G) {U V : C}
     (g : V ⟶ U) (a : A.obj (op U)) (b : B.obj (op U)) :
     pairing O f V (A.map g.op a) (B.map g.op b) = G.map g.op (pairing O f U a b) := by
@@ -418,9 +378,8 @@ noncomputable def transposeSection (f : A ⟶ internalHom O B G)
     rw [← Over.w g.unop, op_comp, _root_.PresheafOfModules.map_comp_apply]
     exact pairing_naturality O f g.unop.left a _
 
-/-- **The transpose of a morphism into an internal Hom.** A morphism `A ⟶ internalHom O B G` is
-the same thing as a pairing of `A` and `B` into `G`, and that description is symmetric in `A` and
-`B`; `transposeHom` is the resulting morphism `B ⟶ internalHom O A G`. -/
+/-- The morphism from `B` to the internal Hom of `A` and `G` of a morphism from `A` to the internal
+Hom of `B` and `G`. -/
 noncomputable def transposeHom (f : A ⟶ internalHom O B G) :
     B ⟶ internalHom O A G where
   app U := ModuleCat.ofHom
@@ -434,8 +393,7 @@ noncomputable def transposeHom (f : A ⟶ internalHom O B G) :
           pairing O f V.unop.left a (B.map V.unop.hom.op b) +
             pairing O f V.unop.left a (B.map V.unop.hom.op b')
         exact (congrArg (pairing O f V.unop.left a)
-          (map_add (B.map V.unop.hom.op).hom b b')).trans
-            (pairing_add_right O f V.unop.left a _ _)
+          (map_add (B.map V.unop.hom.op).hom b b')).trans (pairing_add_right O f V.unop.left a _ _)
       map_smul' := by
         intro r b
         apply _root_.PresheafOfModules.hom_ext; intro V
@@ -452,8 +410,8 @@ noncomputable def transposeHom (f : A ⟶ internalHom O B G) :
     apply ModuleCat.hom_ext; apply LinearMap.ext; intro a
     change pairing O f W.unop.left a (B.map W.unop.hom.op (B.map g b)) =
       pairing O f W.unop.left a (B.map (W.unop.hom ≫ g.unop).op b)
-    rw [op_comp, _root_.PresheafOfModules.map_comp_apply]
-    rfl
+    exact congrArg (pairing O f W.unop.left a)
+      (_root_.PresheafOfModules.map_comp_apply B g W.unop.hom.op b).symm
 
 /-- Taking the transpose twice returns the original morphism: the pairing determines, and is
 determined by, the morphism into the internal Hom. -/
@@ -469,10 +427,8 @@ lemma transposeHom_involutive (f : A ⟶ internalHom O B G) :
   rw [_root_.PresheafOfModules.naturality_apply]
   change (f.app U a).app (op (Over.mk (𝟙 V.unop.left ≫ V.unop.hom)))
     (B.map (𝟙 V.unop.left).op b) = _
-  have hi : B.map (𝟙 V.unop.left).op b = b := by
-    change B.presheaf.map (𝟙 (op V.unop.left)) b = b
-    rw [B.presheaf.map_id]
-    rfl
+  have hi : B.map (𝟙 V.unop.left).op b = b :=
+    ConcreteCategory.congr_hom (B.map_id (op V.unop.left)) b
   rw [hi]
   exact congrArg (fun k : V.unop.left ⟶ U.unop =>
     show G.obj (op V.unop.left) from
@@ -484,8 +440,8 @@ section SecondVariable
 
 universe v u w m t s n
 
-/-- A functor into presheaves of modules preserves limits as soon as it does so after every
-evaluation, provided the resulting sections are small. -/
+/-- A functor to presheaves of modules preserves limits if its composites with the evaluations do
+and the sections of the diagrams are small. -/
 private theorem preservesLimits_of_moduleEvaluations
     {C : Type u} [Category.{v} C] {D : Type t} [Category.{s} D]
     {R : Cᵒᵖ ⥤ RingCat.{w}}
@@ -582,8 +538,7 @@ noncomputable instance internalHomSecondFunctor_preservesLimits :
         intro G H f
         ext a
         rfl
-      have hUnderlying : PreservesLimits
-          (internalHomSecondFunctor.{v, u, w, m} O F ⋙
+      have hUnderlying : PreservesLimits (internalHomSecondFunctor.{v, u, w, m} O F ⋙
             _root_.PresheafOfModules.evaluation.{max u v w m} (ringPresheaf O) X ⋙
             forget (ModuleCat.{max u v w m} ((ringPresheaf O).obj (op U)))) :=
         preservesLimits_of_natIso e
@@ -592,11 +547,8 @@ noncomputable instance internalHomSecondFunctor_preservesLimits :
         (internalHomSecondFunctor.{v, u, w, m} O F ⋙
           _root_.PresheafOfModules.evaluation.{max u v w m} (ringPresheaf O) X)
         (forget (ModuleCat.{max u v w m} ((ringPresheaf O).obj (op U))))
-        hUnderlying
-        (ModuleCat.forget_reflectsLimitsOfSize.{0, max u v w m, w}))
-    (by
-      intro J hJ E X
-      infer_instance)
+        hUnderlying (ModuleCat.forget_reflectsLimitsOfSize.{0, max u v w m, w}))
+    (by intro J hJ E X; infer_instance)
 
 end SecondVariable
 

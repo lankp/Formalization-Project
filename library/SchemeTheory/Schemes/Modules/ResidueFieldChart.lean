@@ -5,8 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import Mathlib.FieldTheory.CardinalEmb
+public import Mathlib.RingTheory.Etale.QuasiFinite
+public import Mathlib.RingTheory.Spectrum.Prime.Homeomorph
 public import Preliminaries.CommutativeAlgebra.Annihilator
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.AlongARingIsomorphism
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Composition
 public import SchemeTheory.CohomologyOfSchemes.ClosedPushforward.Coherent
 public import SchemeTheory.MorphismsOfSchemes.Normalization.Affine
 public import SchemeTheory.Schemes.Modules.ResidueField

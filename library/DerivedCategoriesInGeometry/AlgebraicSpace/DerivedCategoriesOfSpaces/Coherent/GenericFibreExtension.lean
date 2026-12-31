@@ -6,17 +6,102 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
-public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.AffineSpaceFibresSpreadOut
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.CoherentStack
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportTriangulated
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductSheaf
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PresentationSizeBounds
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.GenericRationalFunctions
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Representable.Bootstrap.FlatRelationQuotient
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.IntegralClosedImage
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.ProperPullbackSquare
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.ResidueFieldLimit
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSchemeTheoreticSupport
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSubmoduleColimitNoetherian
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ModuleFlatBaseChangeQuasicoherent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.DominantGenericPoint
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreFiniteDecent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.JacobsonFiniteTypePoints
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.CanonicalSectionRegular
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierDivisorSum
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv.IdealDescent
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierPullbackCriteria
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FinitePresentationChartSections
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealFiniteType
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransform
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedGlobalSections
+public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ClosedSubschemeOfIdeal
+public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ModuleMapChartwiseVanishing
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FinitePresentationDescent
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ModificationsHenselianLocalRing
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RepresentedPoints
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ModulesOnSpaces
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Thickening
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AlternatingCech.DiagonalComplementQuasiSeparated
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ChartMapVanishingOffSupport
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionStructureSheafCoherent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteLocallyFreeEtaleLocal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationArrowIso
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatOpenOnPoints
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Normal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SpaceRationalFunctionChart
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.WeaklyAssociatedPushforward
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ValuativeCriteria
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.CoherentSituation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleCover
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartIdealSupportUnitLocus
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionCoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionPushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeRestrictionEtalePullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentModulePullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ForkOfTypes
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.IdealSupportIrreducible
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Presentation.Points
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedInvertibleTrivial
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAssociatedModule
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedModules
+public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.AffineSpaceSiteObject
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
+public import Preliminaries.CohomologyOnSites.Torsors.PicardGroupOfARingedSite
+public import Preliminaries.CommutativeAlgebra.KrullDimension.Module
+public import Preliminaries.CommutativeAlgebra.Localization.LocalizedModuleTwoStep
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
+public import Preliminaries.ModulesOnSites.Sheaf.StalkLinearEquiv
+public import Preliminaries.SheavesOfModules.Sites.Modules.InvertibleRankOneEssentiallySmall
+public import Preliminaries.Topology.Noetherian.GenericPointsDenseOpen
+public import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
+public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
+public import SchemeTheory.ChowHomologyAndChernClasses.GenericFibre
+public import SchemeTheory.ChowHomologyAndChernClasses.JacobsonDimension
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.PullbackStalk
+public import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
+public import SchemeTheory.ChowHomologyAndChernClasses.SchemeTheoreticImage
+public import SchemeTheory.Divisors.ExceptionalChart
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
+public import SchemeTheory.Divisors.ReesAlgebra.Proper
+public import SchemeTheory.Divisors.Transform.GenericPoints
+public import SchemeTheory.GroupoidSchemes.InvariantSubobject
+public import SchemeTheory.MoreOnFlatness.WeaklyAssociatedTensorPullback
+public import SchemeTheory.MoreOnMorphisms.Topologies.Etale.FiniteFreeDominationAffine
+public import SchemeTheory.MorphismsOfSchemes.ConstructibleAssociatedPointsLocus
+public import SchemeTheory.MorphismsOfSchemes.ProperComplementExtension
+public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
+public import SchemeTheory.Schemes.Glueing.ProjectiveLinePoints
+public import SchemeTheory.Schemes.IdealSheafComapMul
+public import SchemeTheory.Schemes.PullbackSections.Stalk
+public import SchemeTheory.TopologiesOnSchemes.AssociatedModuleAffineBaseChange
+public import SchemeTheory.TopologiesOnSchemes.Ph.ProperImmersion
+public import SchemeTheory.Varieties.CurveLocalRing.Basic
+import AlgebraicSpaceTheory.AlgebraicSpaces.Quot.PicardDescent.BaseChange
 import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentFinitePresentation
-import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Quot.CoherentStackLimitModules
+import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FinitePresentationModuleColimitTheorem
 import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Quot.CoherentStackStageSystem
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.GenericPointChart
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Points.Maps
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.CoherentStackIsoInvariance
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentModulePullback
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.BaseChange
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.MonomorphismPoints
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.BoundedCoherent.Coherent
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.OpenExtension
@@ -27,7 +112,7 @@ import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Cohe
 Let `f : P ⟶ W` be a proper morphism to an integral Noetherian algebraic space with generic point
 `η`.  Every coherent module on the fibre of `f` over `η` is the restriction of a coherent module on
 `P`.  The proof uses AxiomMath's
-`Space.CoherentSituation.finitePresentationModule_isColimit_baseChange` ([Stacks, Tag 07V7]).
+`Space.exists_iso_modulePullback` ([Stacks, Tag 07V7]).
 
 ## Main results
 
@@ -102,7 +187,7 @@ private theorem exists_isCoherent_nonempty_modulePullback_sourceProjection_iso
     (V : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj T) t) {A : SchemesOver D.Y}
     (hA : A = CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map
       (residueToAffineNhds B S hS T t V) ≫ (schemeSpaceFunctor B S hS).map
-        (opensObjectι B S hS T V.obj.1) ≫ j))
+        (openSiteObjectHom B S hS T V.obj.1) ≫ j))
     (hN : IsNoetherianSpace (D.space A))
     {F : Space.Modules.{u, u} B S hS (D.space A).1 (D.space A).2}
     (hF : IsCoherent B S hS (D.space A).1 (D.space A).2 F) :
@@ -112,21 +197,22 @@ private theorem exists_isCoherent_nonempty_modulePullback_sourceProjection_iso
   let E := affineNhds (hS := hS) t
   let c := affineResidueCone (hS := hS) t
   let g : (schemeSpaceFunctor B S hS).obj ((BigAffineFppf.inclusion B S hS).obj (E.obj V)) ⟶ D.Y :=
-    (schemeSpaceFunctor B S hS).map (opensObjectι B S hS T V.obj.1) ≫ j
+    (schemeSpaceFunctor B S hS).map (openSiteObjectHom B S hS T V.obj.1) ≫ j
   have hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c) :=
     isLimitToSchemeResidueCone B S hS T t ht
   have : Fact _ := ⟨hN.2.2⟩
-  obtain ⟨k, Q, hQ, ⟨e⟩⟩ := (D.finitePresentationModule_isColimit_baseChange
-    (D.stageTestSystem E g) (D.stageTestCone E c g) B.contains_terminal
-    (D.isAffineHom_stageSpaceSystem_map E g) (D.isQuasiCompactSpace_stageSpaceSystem E g)
-    (D.isAbsolutelyQuasiSeparated_stageSpaceSystem E g B.contains_terminal)
-    (D.isLimit_stageSpaceCone E c g hc)
-    (D.siteContainsBaseChangeLimits_stageSpaceSystem E c g hc)).2.2 F
-      ((isCoherent_iff_isFinitePresentationOnSite B S hS _ _ F).1 hF)
+  obtain ⟨k, Q, hQ, ⟨e⟩⟩ := exists_iso_modulePullback
+    (D := D.stageTestSystem E g ⋙ baseChangeOver D.f ⋙ Over.forget D.X)
+    (c := (baseChangeOver D.f ⋙ Over.forget D.X).mapCone (D.stageTestCone E c g))
+    (D.isAffineHom_stageSpaceSystem_map E g) (D.isLimitStageSpaceCone E c g hc)
+    (D.siteContainsBaseChangeLimits_stageSpaceSystem E c g hc)
+    (D.isQuasiCompactSpace_stageSpaceSystem E g)
+    (D.isAbsolutelyQuasiSeparated_stageSpaceSystem E g) F
+    ((isCoherent_iff_isFinitePresentationOnSite B S hS _ _ F).1 hF)
   -- the preimage of the neighbourhood is an open subspace
   have hk : IsOpenImmersion B S hS
       (baseChangeProjection D.f ((D.stageTestSystem E g).obj k)).hom := by
-    have h₁ : IsOpenImmersion B S hS (yoneda.map (opensObjectι B S hS T V.obj.1)) :=
+    have h₁ : IsOpenImmersion B S hS (yoneda.map (openSiteObjectHom B S hS T V.obj.1)) :=
       isOpenImmersion_yoneda_map B S hS _
         (inferInstanceAs (AlgebraicGeometry.IsOpenImmersion (Scheme.Opens.ι V.obj.1)))
     have h₂ : IsOpenImmersion B S hS (yoneda.map ((affineNhdsSystem B S hS T t).map k.hom)) :=
@@ -135,8 +221,11 @@ private theorem exists_isCoherent_nonempty_modulePullback_sourceProjection_iso
     exact isOpenImmersion_of_isPullback B S hS (isPullback_baseChangeSpace D.f _).flip
       (isOpenImmersion_comp B S hS _ _ h₂ (isOpenImmersion_comp B S hS _ _ h₁ hj))
   have hk' := isEtale_of_isOpenImmersion B S hS hk
-  have : Fact _ := ⟨hasEtaleLocalProperty_of_isEtale B S hS (D.space
-    ((D.stageTestSystem E g).obj k)).2 D.X.2 hk' hX.2.2⟩
+  have : Fact (HasEtaleLocalProperty B S hS
+      ((D.stageTestSystem E g ⋙ baseChangeOver D.f ⋙ Over.forget D.X).obj k).1
+      fun V ↦ IsLocallyNoetherian V) :=
+    ⟨hasEtaleLocalProperty_of_isEtale B S hS (D.space ((D.stageTestSystem E g).obj k)).2 D.X.2 hk'
+      hX.2.2⟩
   obtain ⟨G, hG, ⟨e'⟩⟩ := exists_isCoherent_nonempty_etaleModulePullback_iso hX _ hk
     ((isCoherent_iff_isFinitePresentationOnSite B S hS _ _ Q).2 hQ)
   refine ⟨G, hG, ⟨(eqToIso (congrArg (modulePullback B S hS)
@@ -162,13 +251,13 @@ private theorem exists_iso_residueToAffineNhds_comp_eq (hW : IsNoetherianSpace W
     ∃ e : r.space ≅ (schemeSpaceFunctor B S hS).obj
         ((schemePointRepresentative B S hS T _).siteObject B S hS (yoneda.obj T)),
       e.hom ≫ (schemeSpaceFunctor B S hS).map (residueToAffineNhds B S hS T _ V) ≫
-        (schemeSpaceFunctor B S hS).map (opensObjectι B S hS T V.obj.1) ≫ j = r.hom := by
+        (schemeSpaceFunctor B S hS).map (openSiteObjectHom B S hS T V.obj.1) ≫ j = r.hom := by
   let t := genericPoint ((BigFppfOver.toScheme B S hS).obj T)
   let z : Representative (AlgebraicGeometry.yonedaSpace B S hS T) :=
     schemePointRepresentative B S hS T t
   have hz : z.hom ≫ j = (schemeSpaceFunctor B S hS).map (residueToAffineNhds B S hS T t V) ≫
-      (schemeSpaceFunctor B S hS).map (opensObjectι B S hS T V.obj.1) ≫ j := by
-    have h : residueToAffineNhds B S hS T t V ≫ opensObjectι B S hS T V.obj.1 =
+      (schemeSpaceFunctor B S hS).map (openSiteObjectHom B S hS T V.obj.1) ≫ j := by
+    have h : residueToAffineNhds B S hS T t V ≫ openSiteObjectHom B S hS T V.obj.1 =
         (schemePointRepresentative B S hS T t).siteHom :=
       BigFppfOver.map_toScheme_injective B S hS ((Functor.map_comp _ _ _).trans
         ((residueFieldToOpen_ι B S hS T t V).trans
@@ -210,7 +299,7 @@ theorem exists_isCoherent_nonempty_modulePullback_iso (hW : IsNoetherianSpace W)
   let V : AffineOpenNhds ((BigFppfOver.toScheme B S hS).obj T) t := Classical.arbitrary _
   let A : SchemesOver W := CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map
     (residueToAffineNhds B S hS T t V) ≫ (schemeSpaceFunctor B S hS).map
-      (opensObjectι B S hS T V.obj.1) ≫ j)
+      (openSiteObjectHom B S hS T V.obj.1) ≫ j)
   obtain ⟨e, he⟩ : ∃ e : r.space ≅ (schemeSpaceFunctor B S hS).obj A.left,
       e.hom ≫ A.hom = r.hom := exists_iso_residueToAffineNhds_comp_eq hW hWi hη hr hj V
   have sqA := isPullback_baseChangeSpace D.f A

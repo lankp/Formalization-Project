@@ -2,36 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatteningBlowupEtaleBase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.FlatteningBlowupEtaleCover
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineHigherPushforwardVanishing
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.RepresentableSpace
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FlatteningByBlowup
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformEtaleRestriction
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleDescentOfModules
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.AffineHomEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.Dimension
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleOverFlat
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.HigherPushforwardQuasicoherentReduction
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae03KM
 
 /-!
-# Flattening blowups on a surjective étale cover of the base
+# Flattening blowups and étale covers of the base
 
-Let `φ : W ⟶ A` be surjective and étale and let `b : A' ⟶ A` be a morphism.  For an algebraic
-space `f : X ⟶ A` over `A`, write `X_W = X ×_A W` and `W' = W ×_A A'`.  The ambient base change
-`X_W ×_W W'` of the strict transform along `W' ⟶ W` is a surjective étale cover of the ambient
-base change `X ×_A A'` of the strict transform along `b`, and the strict transform of the
-pullback of `F` to `X_W` along `W' ⟶ W`, relative to the inverse image of the exceptional
-subspace, is the pullback of the strict transform of `F` (Stacks 0863, part (3)).  Hence a
-flattening blowup may be recognized after an étale surjective base change, which is the last
-step of the proof of Stacks 087C.
+Let `f : X ⟶ A` be a morphism of algebraic spaces, `φ : W ⟶ A` surjective and étale, and
+`b : A' ⟶ A` a blowup.  Write `X_W = X ×_A W` and `W' = W ×_A A'`.  Then `X_W ×_W W' ⟶ X ×_A A'` is
+surjective and étale, and the strict transform of the pullback of `F` to `X_W` is the pullback of
+the strict transform of `F` (Stacks 0863, part (3)).  So `b` is a flattening blowup if the strict
+transform over `W'` is of finite presentation and flat, the last step of the proof of Stacks 087C.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.strictTransformPullbackMapBase`: the morphism
-  `X_W ×_W W' ⟶ X ×_A A'`, for any commutative square `W' ⟶ W`, `W' ⟶ A'` over `A`.
+* `AlgebraicGeometry.Space.strictTransformPullbackMapBase`: the morphism `X_W ×_W W' ⟶ X ×_A A'`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isPullback_strictTransformPullbackMapBase`: when the square is
-  cartesian, it is the base change of `W' ⟶ A'` along `X ×_A A' ⟶ A'`.
-* `AlgebraicGeometry.Space.isFlatteningBlowup_of_baseChange`: if the strict transform of the
-  pullback of `F` along `W' ⟶ W` is of finite presentation and flat over `W'`, then the strict
-  transform of `F` along `b` is of finite presentation and flat over `A'`.
+* `AlgebraicGeometry.Space.isPullback_strictTransformPullbackMapBase`: it is the base change of
+  `W' ⟶ A'`.
+* `AlgebraicGeometry.Space.isFlatteningBlowup_of_baseChange`: étale descent of flattening blowups.
 
 ## References
 
@@ -61,8 +64,7 @@ noncomputable abbrev baseChangeProj : AlgebraicSpaces.fiberProduct B S hS f φ �
 
 variable {W' : AlgebraicSpaces B S hS} (v : W' ⟶ W) (m : W' ⟶ A')
 
-/-- The morphism `X_W ×_W W' ⟶ X ×_A A'` of ambient base changes, for a commutative square
-`v ≫ φ = m ≫ b`. -/
+/-- The morphism `X_W ×_W W' ⟶ X ×_A A'` for a commutative square `v ≫ φ = m ≫ b`. -/
 noncomputable def strictTransformPullbackMapBase (hw : v ≫ φ = m ≫ b) :
     strictTransformPullback B S hS (baseChangeHom f φ) v ⟶
       strictTransformPullback B S hS f b :=
@@ -77,22 +79,19 @@ noncomputable def strictTransformPullbackMapBase (hw : v ≫ φ = m ≫ b) :
 
 variable {f φ b v m}
 
-/-- `AlgebraicGeometry.Space.strictTransformPullbackMapBase` lies over `X_W ⟶ X`. -/
+/-- The morphism `X_W ×_W W' ⟶ X ×_A A'` lies over `X_W ⟶ X`. -/
 theorem strictTransformPullbackMapBase_toSource (hw : v ≫ φ = m ≫ b) :
     strictTransformPullbackMapBase f φ b v m hw ≫ strictTransformPullbackToSource B S hS f b =
       strictTransformPullbackToSource B S hS _ _ ≫ baseChangeProj f φ :=
   (AlgebraicSpaces.isPullback_fiberProduct B S hS f b).lift_fst _ _ _
 
-/-- `AlgebraicGeometry.Space.strictTransformPullbackMapBase` lies over `m : W' ⟶ A'`. -/
+/-- The morphism `X_W ×_W W' ⟶ X ×_A A'` lies over `m : W' ⟶ A'`. -/
 theorem strictTransformPullbackMapBase_toBlowUp (hw : v ≫ φ = m ≫ b) :
     strictTransformPullbackMapBase f φ b v m hw ≫ strictTransformPullbackToBlowUp B S hS f b =
       strictTransformPullbackToBlowUp B S hS _ _ ≫ m :=
   (AlgebraicSpaces.isPullback_fiberProduct B S hS f b).lift_snd _ _ _
 
-/-- **For a cartesian square `W' = W ×_A A'`, the morphism `X_W ×_W W' ⟶ X ×_A A'` is the base
-change of `m : W' ⟶ A'`.**  Pasting the cartesian squares of `X_W ×_W W'` over `W'`, of `X_W`
-over `W` and of `W'` over `A'` exhibits `X_W ×_W W'` as `X ×_A W'`, which is
-`(X ×_A A') ×_{A'} W'`. -/
+/-- If `W' = W ×_A A'`, then `X_W ×_W W' ⟶ X ×_A A'` is the base change of `m : W' ⟶ A'`. -/
 theorem isPullback_strictTransformPullbackMapBase (hsq : IsPullback v m φ b) :
     IsPullback (strictTransformPullbackMapBase f φ b v m hsq.w)
       (strictTransformPullbackToBlowUp B S hS _ _)
@@ -104,18 +103,10 @@ theorem isPullback_strictTransformPullbackMapBase (hsq : IsPullback v m φ b) :
   rw [strictTransformPullbackMapBase_toSource, ← hsq.w]
   exact outer
 
-/-- **A flattening blowup may be recognized after a surjective étale base change.**  Let
-`φ : W ⟶ A` be surjective and étale, let `b : A' ⟶ A` be the blowup of `A` in a finitely
-presented closed subspace `Z` whose points avoid those of `U`, and let `W'` with `v : W' ⟶ W`
-and `m : W' ⟶ A'` be a fibre product `W ×_A A'`.  If the strict transform of the pullback of
-`F` to `X_W` along `v`, relative to the inverse image in `W'` of the exceptional divisor, is of
-finite presentation and flat over `W'`, then `b` is a flattening blowup for `f` and `F`.
-
-The cover `X_W ×_W W' ⟶ X ×_A A'` is surjective and étale, being a base change of `m`
-(`AlgebraicGeometry.Space.isPullback_strictTransformPullbackMapBase`); along it the strict
-transform of `F` pulls back to the strict transform on `X_W` (Stacks 0863, part (3)); flatness
-over `W'` gives flatness over `A'` because `m` is étale (Stacks 05VX), and finite presentation
-and flatness descend along the cover. -/
+/-- Let `φ : W ⟶ A` be surjective and étale, `b : A' ⟶ A` the blowup of `A` in a closed subspace `Z`
+of finite presentation disjoint from `U`, and `W' = W ×_A A'`.  If the strict transform over `W'` of
+the pullback of `F` to `X_W` is of finite presentation and flat over `W'`, then `b` is a flattening
+blowup for `f` and `F`. -/
 theorem isFlatteningBlowup_of_baseChange (hφ : IsEtale B S hS φ.hom)
     (hφs : IsSurjective B S hS φ.hom) (hsq : IsPullback v m φ b)
     {F : Modules.{u, u} B S hS X.1 X.2}

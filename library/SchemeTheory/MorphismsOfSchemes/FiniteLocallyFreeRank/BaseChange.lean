@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFreeRank/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,43 +11,15 @@ public import Preliminaries.MoreOnAlgebra.FiniteLocallyFreeRank.Module
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
 
 /-!
-# Finite local freeness of a given rank is stable under base change
+# Base change of finite locally free morphisms of a given rank
 
-Around a cartesian square of schemes
-```
-X' --g'--> X
-|f'        |f
-Y' --g-->  Y
-```
-the base change `f'` of a morphism `f` that is finite locally free of rank `d` is again finite
-locally free of rank `d`.
-
-## Main results
-
-* `DCAG.Morphisms.IsFiniteLocallyFreeOfRank.of_isPullback`: the rank is preserved by an
-  arbitrary base change; also recorded as an instance of
-  `CategoryTheory.MorphismProperty.IsStableUnderBaseChange` for
-  `DCAG.Morphisms.IsFiniteLocallyFreeOfRank.property`.
-
-## Implementation notes
-
-Being finite locally free of rank `d` is Zariski local at the target, so by the stability
-criterion of `AlgebraicGeometry.AffineTargetMorphismProperty` for a property that is Zariski
-local at the target and stable under base change along morphisms of affine schemes,
-it is enough to treat a cartesian square whose base and whose base-change base are affine. All
-four corners of such a square are then affine, the square of global sections is a pushout of
-commutative rings (`AlgebraicGeometry.isPushout_appTop_of_isPullback`), and the statement reduces
-to the module-level fact that a finite locally free module of rank `d` stays finite locally free
-of rank `d` after base change, `Module.IsFiniteLocallyFreeOfRank.baseChange`.
-
-No comparison of direct images around the square is needed, so neither the base-change morphism
-`g^* f_* ⟶ f'_* g'^*` of Tag 02KG nor its invertibility enters; in particular this does not
-depend on the unproved half of that tag.
+* `DCAG.Morphisms.IsFiniteLocallyFreeOfRank.of_isPullback`: a base change of a finite locally free
+  morphism of rank `d` is finite locally free of rank `d`.
 
 ## References
 
 * [Stacks Project, Tag 02KA](https://stacks.math.columbia.edu/tag/02KA)
-* [Stacks Project, Tag 02KB](https://stacks.math.columbia.edu/tag/02KB)
+* [Stacks Project, Tag 02KD](https://stacks.math.columbia.edu/tag/02KD)
 -/
 
 @[expose] public section
@@ -58,9 +30,7 @@ universe u
 
 namespace DCAG.Morphisms
 
-/-- The affine case of stability of the rank under base change: for a cartesian square whose
-base `S` and whose base-change base `X` are affine, the base change of a morphism that is finite
-locally free of rank `d` is finite locally free of rank `d`. -/
+/-- The statement of `IsFiniteLocallyFreeOfRank.of_isPullback` for affine bases. -/
 private theorem isFiniteLocallyFreeOfRank_of_isPullback_of_isAffine {Z X Y S : Scheme.{u}}
     [IsAffine S] [IsAffine X] {f : X ⟶ S} {g : Y ⟶ S} {f' : Z ⟶ Y} {g' : Z ⟶ X}
     (sq : IsPullback g' f' f g) {d : ℕ} (hg : IsFiniteLocallyFreeOfRank g d) :
@@ -89,15 +59,14 @@ private theorem isFiniteLocallyFreeOfRank_of_isPullback_of_isAffine {Z X Y S : S
     (Algebra.IsPushout.equiv ↑Γ(S, ⊤) ↑Γ(X, ⊤) ↑Γ(Y, ⊤) ↑Γ(Z, ⊤)).toLinearEquiv
 
 open AffineTargetMorphismProperty in
-/-- The property of being finite locally free of rank `d` is stable under base change. -/
+/-- Being finite locally free of rank `d` is stable under base change. -/
 instance isFiniteLocallyFreeOfRank_isStableUnderBaseChange (d : ℕ) :
     (IsFiniteLocallyFreeOfRank.property.{u} d).IsStableUnderBaseChange :=
   isStableUnderBaseChange_of_isStableUnderBaseChangeOnAffine_of_isZariskiLocalAtTarget _
     fun _ _ _ _ _ _ _ _ _ _ sq hg => isFiniteLocallyFreeOfRank_of_isPullback_of_isAffine sq hg
 
-/-- **Stacks Project, Tag 02KA.** The rank of a finite locally free morphism is preserved by an
-arbitrary base change: around a cartesian square the base change `f'` of a morphism `f` that is
-finite locally free of rank `d` is again finite locally free of rank `d`. -/
+/-- In a cartesian square, the base change of a finite locally free morphism of rank `d` is finite
+locally free of rank `d`. -/
 theorem IsFiniteLocallyFreeOfRank.of_isPullback {X Y X' Y' : Scheme.{u}} {f : X ⟶ Y}
     {f' : X' ⟶ Y'} {g' : X' ⟶ X} {g : Y' ⟶ Y} {d : ℕ} (sq : IsPullback g' f' f g)
     [IsFiniteLocallyFreeOfRank f d] : IsFiniteLocallyFreeOfRank f' d :=

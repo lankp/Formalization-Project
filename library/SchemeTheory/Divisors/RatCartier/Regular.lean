@@ -5,6 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+import SchemeTheory.PropertiesOfSchemes.Serre
+import Preliminaries.DerivedCategories.Resolution.Syzygies
+import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
+import Preliminaries.CommutativeAlgebra.Flat.SyzygyFreeLocus
+import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
+import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
+import Preliminaries.MoreOnAlgebra.Projective.Invertible
 public import SchemeTheory.Divisors.RatCartier.Defs
 public import SchemeTheory.PropertiesOfSchemes.Regular
 import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization

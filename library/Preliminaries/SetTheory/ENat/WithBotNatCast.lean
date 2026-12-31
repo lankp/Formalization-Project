@@ -2,34 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Data/ENat/WithBotNatCast.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Data.ENat.Basic
-public import Mathlib.Data.ENat.Monoid
-public import Mathlib.Order.WithBot
 
 /-!
-# Casts of natural numbers in `WithBot ℕ∞`
-
-Mathlib's `ENat.natCast_ne_top` is the statement one level down, in `ℕ∞`; this file gives the
-`WithBot ℕ∞` form.
+# Natural numbers in `WithBot ℕ∞`
 
 ## Main results
 
-* `natCast_ne_top_withBot`
-* `eq_natCast_unbotD_toNat`
+* `natCast_ne_top_withBot`: a natural number is not `⊤`.
+* `eq_natCast_unbotD_toNat`: an element other than `⊥` and `⊤` is a natural number.
 -/
 
 @[expose] public section
 
-/-- A natural number, cast into `WithBot ℕ∞`, is not `⊤`. -/
+/-- A natural number is not `⊤` in `WithBot ℕ∞`. -/
 theorem natCast_ne_top_withBot (n : ℕ) : ((n : ℕ) : WithBot ℕ∞) ≠ ⊤ := fun hn ↦
   ENat.natCast_ne_top n (WithBot.coe_injective
     (hn : ((n : ℕ∞) : WithBot ℕ∞) = ((⊤ : ℕ∞) : WithBot ℕ∞)))
 
-/-- A dimension in `WithBot ℕ∞` that is neither `⊥` nor `⊤` is the cast of a natural number. -/
+/-- An element of `WithBot ℕ∞` other than `⊥` and `⊤` is a natural number. -/
 theorem eq_natCast_unbotD_toNat {d : WithBot ℕ∞} (hbot : d ≠ ⊥) (htop : d ≠ ⊤) :
     d = ((d.unbotD 0).toNat : WithBot ℕ∞) := by
   cases d with
@@ -37,6 +32,4 @@ theorem eq_natCast_unbotD_toNat {d : WithBot ℕ∞} (hbot : d ≠ ⊥) (htop : 
   | coe d =>
     have hd : d ≠ ⊤ := by simpa using htop
     simp only [WithBot.unbotD_coe]
-    simpa using (congrArg (fun z : ℕ∞ => (z : WithBot ℕ∞)) (ENat.natCast_toNat hd)).symm
-
-end
+    simpa using (congrArg (fun z : ℕ∞ ↦ (z : WithBot ℕ∞)) (ENat.natCast_toNat hd)).symm

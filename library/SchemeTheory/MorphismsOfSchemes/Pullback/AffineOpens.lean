@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Pullback/AffineOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,57 +13,18 @@ public import Mathlib.AlgebraicGeometry.Restrict
 public import Mathlib.Topology.Sets.OpenCover
 
 /-!
-# A cartesian square of schemes on a product of affine opens
+# Affine opens of a fibre product
 
-Let
-
-```
-X' --f--> X
-|         |
-p'        p
-v         v
-S' --g--> S
-```
-
-be a cartesian square of schemes, let `V` be an affine open of `S`, let `U ≤ p ⁻¹ᵁ V` be an
-affine open of `X` and let `V' ≤ g ⁻¹ᵁ V` be an affine open of `S'`. **Then the open
-`U' = f ⁻¹ᵁ U ⊓ p' ⁻¹ᵁ V'` of `X'` is affine and its ring of sections is the tensor product**
-
-`Γ(X', U') = Γ(X, U) ⊗_{Γ(S, V)} Γ(S', V')`.
-
-**Such opens `U'` cover `X'`**: any point of `X'` lies over a point of `X` and a point of `S'`,
-and the affine opens form a basis of each of the three schemes. So this is the local description
-of a base change, and it is what reduces a statement about a cartesian square of schemes to a
-statement about a pushout square of rings — for instance the base change of the sheaf of
-relative differentials, Stacks Tag 01V0, whose affine content is
-`KaehlerDifferential.tensorKaehlerEquiv`.
+Let `X' = X ×_S S'`, and let `U` and `V'` be affine opens of `X` and `S'` over an affine open `V` of
+`S`. The intersection `U'` of their preimages in `X'` is affine with functions `Γ(X, U) ⊗ Γ(S', V')`
+over `Γ(S, V)`.
 
 ## Main results
 
-* `AlgebraicGeometry.IsAffineOpen.inf_preimage_of_isPullback`: the open `U'` is affine.
-* `AlgebraicGeometry.isPushout_appLE_of_isPullback`: the square of section rings is a pushout
-  square of commutative rings.
-* `AlgebraicGeometry.algebra_isPushout_appLE_of_isPullback`: the same, as
-  `Algebra.IsPushout`, for algebra structures given by the maps on sections.
-
-## Implementation notes
-
-The square of open subschemes is cartesian by `AlgebraicGeometry.Scheme.Hom.isPullback_resLE`,
-and a cartesian square of affine schemes is a pushout square on global sections by
-`AlgebraicGeometry.isPushout_appTop_of_isPullback`. Everything else is bookkeeping: the global
-sections of an open subscheme are identified with the sections over the open by
-`AlgebraicGeometry.Scheme.Opens.topIso`, under which the map on global sections of a `resLE` is
-the map on sections (`AlgebraicGeometry.Scheme.Hom.resLE_app_top`), and
-`CategoryTheory.IsPushout.of_iso` transports the square along those four identifications.
-
-The algebra form is stated with the four algebra structures as hypotheses pinned to the maps on
-sections, rather than built by `RingHom.toAlgebra` inside the statement: a caller arrives with
-whichever structures its own instances produced, and the two composites `Γ(S, V) ⟶ Γ(X', U')`
-agree only up to the commutation of the square, so fixing one of them in the statement would
-force every caller to transport.
-
-The covering statement asks only that the square commute, not that it be cartesian: a point of
-`X'` has an image in `S` computed either way round, and that is all the proof uses.
+* `AlgebraicGeometry.IsAffineOpen.inf_preimage_of_isPullback`: `U'` is affine.
+* `AlgebraicGeometry.isPushout_appLE_of_isPullback`,
+  `AlgebraicGeometry.algebra_isPushout_appLE_of_isPullback`: its functions are the pushout, and the
+  tensor product.
 -/
 
 @[expose] public section
@@ -76,9 +38,8 @@ namespace AlgebraicGeometry
 variable {X' X S' S : Scheme.{u}} {f : X' ⟶ X} {p : X ⟶ S} {p' : X' ⟶ S'} {g : S' ⟶ S}
   {V : S.Opens} {U : X.Opens} {V' : S'.Opens} {U' : X'.Opens}
 
-/-- **In a cartesian square of schemes, the intersection of the preimages of two affine opens
-over a common affine open of the base is affine.** It is the fibre product of the two over that
-common open, and a fibre product of affine schemes is affine. -/
+/-- In a cartesian square of schemes, the intersection of the preimages of two affine opens over an
+affine open of the base is affine. -/
 theorem IsAffineOpen.inf_preimage_of_isPullback (H : IsPullback f p' p g)
     (hV : IsAffineOpen V) (hU : IsAffineOpen U) (hUV : U ≤ p ⁻¹ᵁ V)
     (hV' : IsAffineOpen V') (hV'V : V' ≤ g ⁻¹ᵁ V)
@@ -89,18 +50,8 @@ theorem IsAffineOpen.inf_preimage_of_isPullback (H : IsPullback f p' p g)
   have : IsAffine V'.toScheme := hV'
   exact IsAffine.of_isPullback (Scheme.Hom.isPullback_resLE H hV'V hUV hU')
 
-/-- **In a cartesian square of schemes, the rings of sections over a product of affine opens
-form a pushout square.** For `V` affine in `S`, `U ≤ p ⁻¹ᵁ V` affine in `X`, `V' ≤ g ⁻¹ᵁ V`
-affine in `S'` and `U' = f ⁻¹ᵁ U ⊓ p' ⁻¹ᵁ V'`, the square
-
-```
-Γ(S, V)  ⟶ Γ(X, U)
-   |          |
-   v          v
-Γ(S', V') ⟶ Γ(X', U')
-```
-
-of maps on sections is a pushout square of commutative rings. -/
+/-- In a cartesian square of schemes, the ring of functions on the intersection of the preimages of
+two affine opens over an affine open of the base is the pushout of their rings of functions. -/
 theorem isPushout_appLE_of_isPullback (H : IsPullback f p' p g)
     (hV : IsAffineOpen V) (hU : IsAffineOpen U) (hUV : U ≤ p ⁻¹ᵁ V)
     (hV' : IsAffineOpen V') (hV'V : V' ≤ g ⁻¹ᵁ V)
@@ -116,15 +67,14 @@ theorem isPushout_appLE_of_isPullback (H : IsPullback f p' p g)
     simp only [Scheme.Hom.appTop, Scheme.Hom.resLE_app_top, Category.assoc, Iso.inv_hom_id,
       Category.comp_id]
 
-/-- A ring map equal to the structure map of an algebra is the `ofHom` of its `algebraMap`. -/
+/-- A ring map that agrees with the structure map of an algebra is the structure map. -/
 private theorem ofHom_algebraMap_eq {A B : CommRingCat.{u}} [Algebra A B] (φ : A ⟶ B)
     (h : ∀ r, algebraMap A B r = φ.hom r) : CommRingCat.ofHom (algebraMap A B) = φ :=
   CommRingCat.hom_ext (RingHom.ext h)
 
-/-- **In a cartesian square of schemes, the sections over a product of affine opens are the
-tensor product of the sections over the two factors.** This is
-`AlgebraicGeometry.isPushout_appLE_of_isPullback` read as `Algebra.IsPushout`, for algebra
-structures pinned to the maps on sections. -/
+/-- In a cartesian square of schemes, the ring of functions on the intersection of the preimages of
+two affine opens over an affine open of the base is the tensor product of their rings of functions.
+-/
 theorem algebra_isPushout_appLE_of_isPullback (H : IsPullback f p' p g)
     (hV : IsAffineOpen V) (hU : IsAffineOpen U) (hUV : U ≤ p ⁻¹ᵁ V)
     (hV' : IsAffineOpen V') (hV'V : V' ≤ g ⁻¹ᵁ V)
@@ -146,5 +96,3 @@ theorem algebra_isPushout_appLE_of_isPullback (H : IsPullback f p' p g)
   exact (isPushout_appLE_of_isPullback H hV hU hUV hV' hV'V hU').flip
 
 end AlgebraicGeometry
-
-end

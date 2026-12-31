@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/KrullDimension/IntegralExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -60,9 +60,7 @@ namespace DCAG.KrullDimension.IntegralExtension
 
 open Order
 
-/-- If every chain in `α` is matched in length by a chain in `β`, then `krullDim α ≤ krullDim β`.
-This is the companion of `Order.krullDim_le_of_strictMono` for a comparison that is not given by a
-strictly monotone map `α → β`. -/
+/-- If every chain in `α` is matched in length by a chain in `β`, then `krullDim α ≤ krullDim β`. -/
 private theorem krullDim_le_of_forall_exists_length_le {α β : Type*} [Preorder α] [Preorder β]
     (h : ∀ p : LTSeries α, ∃ q : LTSeries β, p.length ≤ q.length) :
     krullDim α ≤ krullDim β := by
@@ -71,9 +69,9 @@ private theorem krullDim_le_of_forall_exists_length_le {α β : Type*} [Preorder
   obtain ⟨q, hq⟩ := h p
   exact le_trans (by exact_mod_cast hq) q.length_le_krullDim
 
-/-- **Chain lifting for going up.** If `S` is an `R`-algebra satisfying going up whose induced map
-`Spec(S) → Spec(R)` is surjective, then every chain of primes of `R` is the contraction of a chain
-of primes of `S` of the same length, ending over the end of the given chain. -/
+/-- If `S` is an `R`-algebra satisfying going up whose induced map `Spec(S) → Spec(R)` is
+surjective, then every chain of primes of `R` is the contraction of a chain of primes of `S` of the
+same length, ending over the end of the given chain. -/
 private theorem exists_ltSeries_comap_last_eq_of_hasGoingUp {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [Algebra.HasGoingUp R S]
     (hsurj : Function.Surjective (PrimeSpectrum.comap (algebraMap R S)))
@@ -86,7 +84,7 @@ private theorem exists_ltSeries_comap_last_eq_of_hasGoingUp {R S : Type*} [CommR
     exact ⟨RelSeries.singleton _ x, by simp, hx⟩
   | succ n ih =>
     obtain ⟨q, hq, hql⟩ := ih p.eraseLast (by simp [hn])
-    have hlt : p.eraseLast.last < p.last := p.eraseLast_last_rel_last (by omega)
+    have hlt : p.eraseLast.last < p.last := p.eraseLast_last_rel_last (by lia)
     have : q.last.asIdeal.LiesOver p.eraseLast.last.asIdeal := ⟨by rw [← hql]; rfl⟩
     have : p.last.asIdeal.IsPrime := p.last.isPrime
     obtain ⟨Q, hQlt, hQp, hQo⟩ := Ideal.exists_ideal_gt_liesOver_of_lt
@@ -106,8 +104,7 @@ private theorem ringKrullDim_le_of_comap_surjective (R S : Type*) [CommRing R] [
     obtain ⟨q, hq, -⟩ := exists_ltSeries_comap_last_eq_of_hasGoingUp hsurj p
     exact ⟨q, hq.ge⟩
 
-/-- **Stacks 00OJ.** If `S` is an integral `R`-algebra then `dim(S) ≤ dim(R)`: contraction along an
-integral ring map is strictly monotone on primes. No injectivity is needed. -/
+/-- **Stacks 00OJ.** If `S` is an integral `R`-algebra, then `dim S ≤ dim R`. -/
 @[ega "0 16.1.5", ega "IV 5.4.3" "dim(B) ≤ dim(A)"]
 private theorem ringKrullDim_le_of_isIntegral (R S : Type*) [CommRing R] [CommRing S]
     [Algebra R S] [Algebra.IsIntegral R S] :
@@ -118,10 +115,9 @@ private theorem ringKrullDim_le_of_isIntegral (R S : Type*) [CommRing R] [CommRi
 /-- **Stacks 00OK.** If `S` is an integral `R`-algebra whose structure map `R → S` is injective
 (for instance an integral ring extension `R ⊆ S`), then `R` and `S` have the same Krull
 dimension. -/
-@[stacks 00OK "The source's ring inclusion `R ⊆ S` is stated as an `R`-algebra `S` with
-`algebraMap R S` injective, spelled `FaithfulSMul R S`.", ega "0 16.1.5"
+@[stacks 00OK, ega "0 16.1.5"
   "ρ injective case", ega "IV 5.4.3" "more general"]
-public theorem _root_.Algebra.IsIntegral.ringKrullDim_eq (R S : Type*) [CommRing R] [CommRing S]
+theorem _root_.Algebra.IsIntegral.ringKrullDim_eq (R S : Type*) [CommRing R] [CommRing S]
     [Algebra R S] [Algebra.IsIntegral R S] [FaithfulSMul R S] :
     ringKrullDim R = ringKrullDim S :=
   le_antisymm
@@ -129,7 +125,3 @@ public theorem _root_.Algebra.IsIntegral.ringKrullDim_eq (R S : Type*) [CommRing
     (ringKrullDim_le_of_isIntegral R S)
 
 end DCAG.KrullDimension.IntegralExtension
-
-@[expose] public section
-
-end

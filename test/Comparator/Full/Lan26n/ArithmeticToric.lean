@@ -125,8 +125,7 @@ open CategoryTheory Limits AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
     AlgebraicGeometry.Space
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
+  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 open DCAG.FieldKernels
 
 section
@@ -165,7 +164,7 @@ theorem lem_descent_graph (a : Z ⟶ Spec (.of k)) (b : Y ⟶ Spec (.of k))
     (g' : pullback a (fieldExtensionMap k k') ⟶ pullback b (fieldExtensionMap k k'))
     (w' : g' ≫ pullback.snd b (fieldExtensionMap k k') = pullback.snd a (fieldExtensionMap k k'))
     (L' : (pullback a (fieldExtensionMap k k')).Modules)
-    (hL' : AlgebraicGeometry.SheafOfModules.IsInvertible
+    (hL' : DCAG.SheafOfModules.IsInvertible
       (pullback a (fieldExtensionMap k k')).presheaf
       (pullback a (fieldExtensionMap k k')).ringCatSheaf.property L') (m : ℤ)
     (e : Nonempty ((dpull (productBaseChangeProj k' a b)).obj E ≅
@@ -173,7 +172,7 @@ theorem lem_descent_graph (a : Z ⟶ Spec (.of k)) (b : Y ⟶ Spec (.of k))
         ((inDegreeZero L')⟦m⟧))) :
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a) (L : Z.Modules),
       ((fieldExtension k').map (Over.homMk g w : Over.mk a ⟶ Over.mk b)).left = g' ∧
-      AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
       Nonempty (E ≅ (derivedPushforwardModules
         (pullback.lift (f := a) (g := b) (𝟙 Z) g (by rw [Category.id_comp, w]))).obj
           ((inDegreeZero L)⟦m⟧)) :=
@@ -217,7 +216,7 @@ theorem thm_arithmetic_toric_precise_two_and_three (hE : IsPartnerKernel f₁ f�
     ∃ (φ : overOpen (Z := Over.mk f₁) hE.pointLocusFst ≅
         overOpen (Z := Over.mk f₂) hE.pointLocusSnd)
       (L : hE.pointLocusFst.toScheme.Modules)
-      (_ : SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
+      (_ : DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L) (m : ℤ),
       Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
         (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)

@@ -54,10 +54,9 @@ theorem PreconnectedSpace.of_subsingleton_connectedComponents {X : Type*} [Topol
 
 namespace DCAG.Invariance
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -108,10 +107,9 @@ namespace DCAG.CompleteIntersection.AreFourierMukaiPartners
 
 open DCAG.Invariance
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 attribute [local instance] pointTopology
 
 variable {k : Type u} [Field k] {Y₁ Y₂ : Scheme.{u}} {f₁ : Y₁ ⟶ Spec (.of k)}

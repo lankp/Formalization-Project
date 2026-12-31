@@ -5,14 +5,18 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+import Mathlib.Algebra.Colimit.Ring
+import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
+import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 import SchemeTheory.EtaleCohomology.CohomologicalDimension.ProjectiveLineCompactification
 import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Finite
 public import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.Basic
 import SchemeTheory.MorphismsOfSchemes.Integral.Dimension
-public import SchemeTheory.Schemes.Glueing.ProjectiveLine
 import SchemeTheory.Schemes.Glueing.ProjectiveLineProper
+public import SchemeTheory.Schemes.Glueing.ProjectiveLine
 
 /-!
 # Schemes finite over the projective line
@@ -149,8 +153,9 @@ private theorem isFinite_of_isPullback_projectiveLineCharts {h : W ⟶ projectiv
   have := (IsFinite.SpecMap_iff (CommRingCat.ofHom φ₁)).2 h₁
   have := (IsFinite.SpecMap_iff (CommRingCat.ofHom φ₂)).2 h₂
   refine (IsZariskiLocalAtTarget.iff_of_openCover (P := @IsFinite)
-    (projectiveLineGluingData A).openCover).2 ?_
-  rintro ⟨_ | _⟩
+    (openCoverOfSup
+      (opensRange_projectiveLineXChart_sup_opensRange_projectiveLineYChart A))).2 ?_
+  rintro (_ | _)
   · change IsFinite (pullback.snd h (projectiveLineXChart A))
     rw [← q₁.isoPullback_inv_snd]
     infer_instance

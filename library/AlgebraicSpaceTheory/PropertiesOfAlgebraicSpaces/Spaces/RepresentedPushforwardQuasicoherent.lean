@@ -2,36 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedPushforwardQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedModulePullbackBaseChange
 
 /-!
-# The direct image along a morphism of representable algebraic spaces, and quasi-coherence
+# Quasi-coherence of the direct image along a morphism of schemes
 
-Let `B` be a big fppf site containing a scheme `S` and let `g : T' ⟶ T` be a morphism of the big
-fppf category over `S`.  The direct image of modules along the morphism of representable
-algebraic spaces `g` represents is, across the identification of the small étale site of
-`yoneda.obj U` with the small étale site of the scheme underlying `U`, the small étale direct
-image of the underlying morphism of schemes:
-`AlgebraicGeometry.Space.representedModulePushforwardSquareIso`.  This file evaluates that
-identification at one module and deduces that quasi-coherence of the direct image is a
-statement about the small étale sites of the two *schemes*.
+Let `g : T' ⟶ T` be a morphism of the big fppf site over `S`. The direct image of modules along the
+morphism of algebraic spaces represented by `g` is the direct image on the small étale sites of the
+schemes. So its quasi-coherence is a statement about schemes.
 
 ## Main definitions
 
-* `Space.representedModulePushforwardObjIso` is `Space.representedModulePushforwardSquareIso`
-  evaluated at a module.
+* `AlgebraicGeometry.Space.representedModulePushforwardObjIso`: the comparison of the direct images.
 
 ## Main results
 
-* `Space.isQuasicoherentOnSite_modulePushforward_representedSmallEtaleModule_iff`: the direct
-  image of modules along a morphism of representable algebraic spaces is quasi-coherent exactly
-  when the small étale direct image of the underlying morphism of schemes is.
-* `Space.isQuasicoherentOnSite_modulePushforward_representedSpaceMap_iff`: the same for an
-  arbitrary `𝒪`-module on the source, read through the equivalence of module categories.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_representedSpaceMap_iff`
 
 ## References
 
@@ -53,9 +45,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 
-/-- The direct image of modules along a morphism of representable algebraic spaces is the small
-étale direct image of the underlying morphism of schemes, at one module: this is
-`AlgebraicGeometry.Space.representedModulePushforwardSquareIso` evaluated at `M`. -/
+/-- The direct image of a module along the morphism of algebraic spaces represented by `g` is its
+direct image on the small étale sites of the schemes. -/
 noncomputable def representedModulePushforwardObjIso
     (M : SheafOfModules.{u} (representedSchemeStructureSheaf B S hS T')) :
     representedSmallEtaleModule B S hS T
@@ -65,8 +56,9 @@ noncomputable def representedModulePushforwardObjIso
   (representedModulePushforwardSquareIso B S hS g
     (relativelyRepresentable_yoneda_map B S hS g)).app M
 
-/-- Quasi-coherence of the direct image along a morphism of representable algebraic spaces is
-quasi-coherence of the small étale direct image on the underlying schemes. -/
+/-- Let `M` be a module on the small étale site of the scheme `T'`. Its direct image along `g` as a
+morphism of algebraic spaces is quasi-coherent if and only if its direct image as a morphism of
+schemes is. -/
 theorem isQuasicoherentOnSite_modulePushforward_representedSmallEtaleModule_iff
     (M : SheafOfModules.{u} (representedSchemeStructureSheaf B S hS T')) :
     ((modulePushforward B S hS (representedSpaceMap B S hS g)).obj
@@ -79,10 +71,9 @@ theorem isQuasicoherentOnSite_modulePushforward_representedSmallEtaleModule_iff
     SheafOfModules.IsQuasicoherentOnSite.of_iso
       (representedModulePushforwardObjIso B S hS g M)⟩
 
-/-- Quasi-coherence of the direct image of an arbitrary `𝒪`-module along a morphism of
-representable algebraic spaces is quasi-coherence of the small étale direct image of the
-corresponding module on the small étale site of the scheme underlying `T'`, read through
-`AlgebraicGeometry.Space.representedSmallEtaleModuleEquivalence`. -/
+/-- Let `F` be a module on the algebraic space represented by `T'`. Its direct image along `g` is
+quasi-coherent if and only if the direct image of the corresponding module on the small étale site
+of the scheme `T'` is. -/
 theorem isQuasicoherentOnSite_modulePushforward_representedSpaceMap_iff
     (F : Modules.{u, u} B S hS (yoneda.obj T')
       (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T')) :
@@ -100,5 +91,3 @@ theorem isQuasicoherentOnSite_modulePushforward_representedSpaceMap_iff
       ((modulePushforward B S hS (representedSpaceMap B S hS g)).mapIso e)⟩
 
 end AlgebraicGeometry.Space
-
-end

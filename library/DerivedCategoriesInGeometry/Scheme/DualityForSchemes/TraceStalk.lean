@@ -7,11 +7,12 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Trace
 public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.Trace
+public import SchemeTheory.CohomologyOfSchemes.Coherent.IdealPowerSupport
 public import SchemeTheory.PropertiesOfSchemes.Normal
 public import SchemeTheory.Schemes.Modules.GenericValue
 public import SchemeTheory.Schemes.Points.StalkSpecialization
 
-import SchemeTheory.CohomologyOfSchemes.Coherent.IdealPowerSupport
+import SchemeTheory.CohomologyOfSchemes.Coherent.IdealPowerAnnihilation
 
 /-!
 # The stalk of a trace at the generic point

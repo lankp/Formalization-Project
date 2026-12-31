@@ -2,10 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtalePushforwardStructureFiniteTorDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import Preliminaries.SitesAndSheaves.Simplicial.AbelianLowerShriek.Exact
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QcqsOverAffine
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackLocallyFree
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineGenerator
@@ -18,36 +38,23 @@ public import Preliminaries.CohomologyOnSites.TorAmplitude.DerivedPullbackOfTopo
 public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.AffineLocal
 
 /-!
-# Finite Tor dimension of the direct image of the structure sheaf under base change
+# The direct image of the structure sheaf has finite Tor dimension after base change
 
-Let `g : U' ⟶ U` be a morphism of affine objects of the big fppf site, with rings `R ⟶ R'`, let
-`f : X ⟶ U` be a morphism of algebraic spaces and let `X' = U' ×_U X`, with projections
-`g' : X' ⟶ X` and `f' : X' ⟶ U'`.  If `X` and `U'` are Tor independent over `U` and `R'` has
-finite Tor dimension over `R`, then `Rg'_*𝒪_{X'}` has finite Tor dimension, on the small étale
-site of `X` and on its equi-universe model.
-
-This is the input of the proof of Stacks 0E4S, case (2): by Stacks 08IR at `𝒪_{U'}` for the
-transposed square, `Rg'_*𝒪_{X'} ≅ Lf^*Rg_*𝒪_{U'}`; `Rg_*𝒪_{U'}` is the module associated with
-`R'` viewed over `R`, which has finite Tor dimension by Stacks 08E9 read on the small étale site
-(`AlgebraicGeometry.Space.hasTorAmplitude_representedAffineDerivedAssociated_iff`); and `Lf^*`
-and the derived equivalence with the model preserve finite Tor dimension by Stacks 08H5.
+Let `g : U' ⟶ U` be a morphism of affine schemes with rings `R ⟶ R'`, `X` an algebraic space over
+`U` and `g' : X' ⟶ X` the base change of `g`. Suppose that `X` and `U'` are Tor independent over `U`
+and that `R'` has finite Tor dimension over `R`. Then `Rg'_* 𝒪_{X'}` is the derived pullback of
+`Rg_* 𝒪_{U'}`, and both have finite Tor dimension.
 
 ## Main results
 
-All declarations live in the namespace `AlgebraicGeometry.Space`.
-
-* `hasTorAmplitude_smallEtaleDerivedModulePullback`: Stacks 08H5 for a morphism of algebraic
-  spaces, at arbitrary derived tensor product data.
-* `hasFiniteTorDimension_smallEtaleModelDerivedEquivalence_functor_obj`:
-  finite Tor dimension passes to the equi-universe model.
-* `hasFiniteTorDimension_derivedPushforward_structureDerived_representedSpaceMap`:
-  `Rg_*𝒪_{U'}` has finite Tor dimension when `R'` has finite Tor dimension over `R`.
-* `hasFiniteTorDimension_derivedPushforward_structureDerived_of_torIndependent`:
-  `Rg'_*𝒪_{X'}` has finite Tor dimension.
-* `hasFiniteTorDimension_smallEtaleModel_derivedPushforward_structureDerived`:
-  the same on the equi-universe model of the small étale site of `X`, and
-  `hasFiniteTorDimension_canonical_smallEtaleModel_derivedPushforward_structureDerived`
-  at its canonical derived tensor product.
+* `AlgebraicGeometry.Space.hasTorAmplitude_smallEtaleDerivedModulePullback`: the derived pullback
+  preserves Tor amplitude.
+* `hasFiniteTorDimension_derivedPushforward_structureDerived_representedSpaceMap`: `Rg_* 𝒪_{U'}` has
+  finite Tor dimension.
+* `hasFiniteTorDimension_derivedPushforward_structureDerived_of_torIndependent`: `Rg'_* 𝒪_{X'}` has
+  finite Tor dimension.
+* `hasFiniteTorDimension_smallEtaleModel_derivedPushforward_structureDerived`: the same on the small
+  model of the étale site of `X`.
 
 ## References
 
@@ -64,9 +71,6 @@ open DCAG.Cohomology.DerivedPushforward (derivedPushforward)
 open DCAG.SheafOfModules DCAG.SheafOfModules.DerivedTensorProduct
 
 universe u
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /- `SheafOfModules.hasBinBiprod`, brought into scope by the base version of
 `AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineTorAmplitude`'s imports, gives a
@@ -87,11 +91,10 @@ attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqual
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Derived pullback along a morphism of algebraic spaces -/
+/-! ### The derived pullback -/
 
-/-- **Stacks 08H5 for a morphism of algebraic spaces.**  For `f : X ⟶ Y`, the derived pullback
-`Lf^*E` of an object `E` of `D(𝒪_Y)` of Tor amplitude in `[a, b]` has Tor amplitude in `[a, b]`,
-for arbitrary derived tensor product data on the two small étale sites. -/
+/-- Let `f : X ⟶ Y` be a morphism of algebraic spaces. If `E` in `D(𝒪_Y)` has Tor amplitude in `[a,
+b]`, then so has `Lf^* E`. -/
 theorem hasTorAmplitude_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (T : DerivedTensorProduct (smallEtaleRingedSite B S hS Y.1 Y.2))
     (T' : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
@@ -102,11 +105,9 @@ theorem hasTorAmplitude_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B
     (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS f) T T' E a b h
 
-/-! ### Passage to the equi-universe model -/
+/-! ### The small model -/
 
-/-- **Tor amplitude passes to the equi-universe model**: the derived equivalence
-`D(𝒪_X) ≌ D(𝒪_model)` is the derived pullback along the morphism of ringed topoi from the model
-to the small étale site, so Stacks 08H5 applies to it. -/
+/-- The equivalence of derived categories with the small model preserves Tor amplitude. -/
 theorem hasTorAmplitude_smallEtaleModelDerivedEquivalence_functor_obj (X : AlgebraicSpaces B S hS)
     (T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
     (T' : DerivedTensorProduct (smallEtaleModelRingedSite B S hS X.1 X.2))
@@ -116,7 +117,7 @@ theorem hasTorAmplitude_smallEtaleModelDerivedEquivalence_functor_obj (X : Algeb
   (hasTorAmplitude_derivedPullbackOfToposHom (smallEtaleModelRingedToposHom B S hS X) T T' E a b
     h).of_iso ((smallEtaleModelDerivedPullbackIso B S hS X).app E)
 
-/-- **Finite Tor dimension passes to the equi-universe model.** -/
+/-- The equivalence of derived categories with the small model preserves finite Tor dimension. -/
 theorem hasFiniteTorDimension_smallEtaleModelDerivedEquivalence_functor_obj
     (X : AlgebraicSpaces B S hS)
     (T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
@@ -127,24 +128,21 @@ theorem hasFiniteTorDimension_smallEtaleModelDerivedEquivalence_functor_obj
   obtain ⟨a, b, h⟩ := h
   exact ⟨a, b, hasTorAmplitude_smallEtaleModelDerivedEquivalence_functor_obj B S hS X T T' E a b h⟩
 
-/-! ### The direct image of the structure sheaf along a morphism of affine objects -/
+/-! ### Morphisms of affine schemes -/
 
 section Affine
 
 variable {U' U : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U')] (g : U' ⟶ U)
 
-/-- The morphism of represented algebraic spaces induced by a morphism of affine objects is
-affine. -/
-private theorem isAffineHom_representedSpaceMap :
+/-- A morphism of affine schemes gives an affine morphism of algebraic spaces. -/
+theorem isAffineHom_representedSpaceMap :
     IsAffineHom B S hS (representedSpaceMap B S hS g).hom :=
   isAffineHom_of_isAffineSpace B S hS _ (isAffineSpace_yoneda B S hS U' inferInstance)
     (isAffineSpace_yoneda B S hS U inferInstance)
 
-/-- **`Rg_*𝒪_{U'}` has finite Tor dimension when `R'` has finite Tor dimension over `R`.**  For a
-morphism `g : U' ⟶ U` of affine objects with rings `R ⟶ R'`, the direct image `Rg_*𝒪_{U'}` is
-the module associated with `R'` viewed over `R` (`g` is affine), and Stacks 08E9, read on the
-small étale site, carries the Tor amplitude of `R'` over `R` to it. -/
+/-- Let `g : U' ⟶ U` be a morphism of affine schemes whose ring map has finite Tor dimension. Then
+`Rg_* 𝒪_{U'}` has finite Tor dimension. -/
 theorem hasFiniteTorDimension_derivedPushforward_structureDerived_representedSpaceMap
     (hR : HasFiniteTorDimensionRingHom (representedAffineCommRingCatHom B S hS g).hom) :
     HasFiniteTorDimension
@@ -182,7 +180,7 @@ theorem hasFiniteTorDimension_derivedPushforward_structureDerived_representedSpa
 
 end Affine
 
-/-! ### Base change of the structure sheaf of an affine object -/
+/-! ### Base change -/
 
 section BaseChange
 
@@ -191,17 +189,9 @@ variable {U' U : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).ob
   (g : U' ⟶ U) (f : X ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
   (f' : X' ⟶ ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩) (g' : X' ⟶ X)
 
-/-- **`Rg'_*𝒪_{X'}` has finite Tor dimension.**  Let `g : U' ⟶ U` be a morphism of affine
-objects with rings `R ⟶ R'`, `f : X ⟶ U` a morphism of algebraic spaces and
-`X' = U' ×_U X` with projections `g'`, `f'`.  If `X` and `U'` are Tor independent over `U` and
-`R'` has finite Tor dimension over `R`, then `Rg'_*𝒪_{X'}` has finite Tor dimension, for an
-arbitrary derived tensor product datum on the small étale site of `X`.
-
-Stacks 08IR at `𝒪_{U'}`, for the transposed square whose top morphism `U' ⟶ U` is affine and
-hence quasi-compact and quasi-separated, gives `Lf^*Rg_*𝒪_{U'} ≅ Rg'_*Lf'^*𝒪_{U'} ≅
-Rg'_*𝒪_{X'}`; `Rg_*𝒪_{U'}` has finite Tor dimension by
-`hasFiniteTorDimension_derivedPushforward_structureDerived_representedSpaceMap`, and `Lf^*`
-preserves it by Stacks 08H5. -/
+/-- Let `g : U' ⟶ U` be a morphism of affine schemes whose ring map has finite Tor dimension, `X` an
+algebraic space over `U` that is Tor independent of `U'`, and `g' : X' ⟶ X` the base change of `g`.
+Then `Rg'_* 𝒪_{X'}` has finite Tor dimension. -/
 theorem hasFiniteTorDimension_derivedPushforward_structureDerived_of_torIndependent
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hTor : TorIndependent X.2 (isAlgebraicSpace_yoneda B S hS U')
@@ -228,10 +218,9 @@ theorem hasFiniteTorDimension_derivedPushforward_structureDerived_of_torIndepend
       (Y := smallEtaleRingedTopos B S hS X) (smallEtaleRingedToposHom B S hS g')).mapIso
         (smallEtaleDerivedModulePullbackUnitIso f'))⟩
 
-/-- **`Rg'_*𝒪_{X'}` has finite Tor dimension on the equi-universe model**: the conclusion of
-`hasFiniteTorDimension_derivedPushforward_structureDerived_of_torIndependent` read through the
-derived equivalence `D(𝒪_X) ≌ D(𝒪_model)`, for an arbitrary derived tensor product datum on
-the model. -/
+/-- In the situation of
+`hasFiniteTorDimension_derivedPushforward_structureDerived_of_torIndependent`, the image of `Rg'_*
+𝒪_{X'}` in the derived category of the small model has finite Tor dimension. -/
 theorem hasFiniteTorDimension_smallEtaleModel_derivedPushforward_structureDerived
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hTor : TorIndependent X.2 (isAlgebraicSpace_yoneda B S hS U')
@@ -248,8 +237,8 @@ theorem hasFiniteTorDimension_smallEtaleModel_derivedPushforward_structureDerive
     (hasFiniteTorDimension_derivedPushforward_structureDerived_of_torIndependent B S hS g f f' g'
       sq hTor hR _)
 
-/-- `hasFiniteTorDimension_smallEtaleModel_derivedPushforward_structureDerived` at the canonical
-derived tensor product of the equi-universe model. -/
+/-- The theorem `hasFiniteTorDimension_smallEtaleModel_derivedPushforward_structureDerived` for the
+canonical derived tensor product of the model. -/
 theorem hasFiniteTorDimension_canonical_smallEtaleModel_derivedPushforward_structureDerived
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hTor : TorIndependent X.2 (isAlgebraicSpace_yoneda B S hS U')

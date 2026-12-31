@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.GlobalFunctionsColimit
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineSpaceGammaFullyFaithful
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Linear
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.StructureSheaf.Defs
@@ -31,8 +33,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 

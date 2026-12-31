@@ -2,65 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/TensorComplex/TotalComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
-public import Mathlib.Algebra.Homology.Additive
-public import Mathlib.Algebra.Homology.Bifunctor
-public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.CohomologyOnSites.TensorComplex.MonoidalStructureOnPresheaves
-import Preliminaries.Tags.StacksAttribute
 
-/-! # The total tensor-product complex of complexes of modules on a ringed site
+/-!
+# The total tensor product of complexes of modules on a ringed site
 
-Let `(C, O)` be a ringed site. The tensor product of two sheaves of `O`-modules is the
-sheafification of the presheaf `U ↦ A(U) ⊗_{O(U)} B(U)`, and for complexes `A` and `B` of
-`O`-modules the *total* tensor-product complex is formed by taking the total complex of the
-double complex of presheaf tensor products and sheafifying it degreewise. This file records
-that complex, `AlgebraicGeometry.RingedSite.tensorTotal`, together with its functoriality and
-with the homogeneous local pure tensors `a ⊗ b` that generate it, and the universal property
-of the degreewise sheafification that lets a morphism out of it be defined on the presheaf
-level.
-
-This is the tensor complex in which the evaluation map of Stacks 0A92 and the composition map
-of Stacks 0A91 have their source. It takes the total complex first and sheafifies afterwards,
-which is what makes the pure tensors `tensorTotalSection` available; the degreewise
-sheafification is exact, so this agrees with `DCAG.SheafOfModules.Tensor.tensorComplex`, which
-sheafifies first and totalises afterwards.
+Let `(C, O)` be a ringed site and let `A`, `B` be complexes of `O`-modules. The total tensor product
+`Tot(A ⊗_O B)` is the sheafification of the total complex of the double complex with the presheaf
+tensor products `A^t ⊗ B^r` as terms.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.underlyingPresheafComplex`: the underlying complex of
-  presheaves of modules of a complex of sheaves of modules.
-* `AlgebraicGeometry.RingedSite.tensorTotalPresheaf`, with its summands
-  `AlgebraicGeometry.RingedSite.tensorTotalPresheafTerm` and their inclusions
-  `AlgebraicGeometry.RingedSite.ιTensorTotalPresheaf`: the presheaf-level total complex whose
-  degreewise sheafification is the total tensor-product complex.
-* `AlgebraicGeometry.RingedSite.tensorTotal` and
-  `AlgebraicGeometry.RingedSite.tensorTotalMap`: the total tensor-product complex and its
-  functoriality in both arguments.
-* `AlgebraicGeometry.RingedSite.tensorTotalSection`: the homogeneous local pure tensor of a
-  section of `A` of degree `t` and a section of `B` of degree `r`.
-* `AlgebraicGeometry.RingedSite.sheafifyLift`: a morphism of complexes out of the total tensor
-  product, from a morphism of complexes of presheaves of modules out of the presheaf-level
-  total complex.
-
-## Implementation notes
-
-The monoidal structure on presheaves of modules is over the presheaf of *commutative* rings
-`O`, and the bifunctor `curriedTensor` and its partial applications preserve zero morphisms,
-which is what makes the total complex of the double complex of tensor products available.
-Those instances live in `DCAG.Ch21.Sec34.RingedSiteMonoidalInstances` and are switched
-on file-locally below; they are deliberately not global, since the `CommRing` structure on the
-sections of `X.ringSheaf` is a second route to the `Ring` structure that `RingCat` already
-carries.
+* `AlgebraicGeometry.RingedSite.tensorTotalPresheaf`: the total complex of the presheaf tensor
+  products, with its summands `AlgebraicGeometry.RingedSite.tensorTotalPresheafTerm` and their
+  inclusions `AlgebraicGeometry.RingedSite.ιTensorTotalPresheaf`.
+* `AlgebraicGeometry.RingedSite.tensorTotal`, `AlgebraicGeometry.RingedSite.tensorTotalMap`: the
+  complex `Tot(A ⊗_O B)` and its functoriality.
+* `AlgebraicGeometry.RingedSite.tensorTotalSection`: the section `a ⊗ b` of `Tot(A ⊗_O B)`.
+* `AlgebraicGeometry.RingedSite.sheafifyLift`: the morphism out of the sheafification of a complex
+  of presheaves of modules that a morphism to a complex of sheaves induces.
 
 ## References
 
-* [Stacks Project, Tag 0A92](https://stacks.math.columbia.edu/tag/0A92)
 * [Stacks Project, Tag 06YM](https://stacks.math.columbia.edu/tag/06YM)
+* [Stacks Project, Tag 0A92](https://stacks.math.columbia.edu/tag/0A92)
 -/
 
 @[expose] public section
@@ -76,22 +45,15 @@ variable (X : RingedSite.{u, u, u})
 attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
   curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
 
-/-- The forgetful functor from sheaves of modules to presheaves of modules preserves zero
-morphisms. -/
-local instance : (SheafOfModules.forget.{u}
-    (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).PreservesZeroMorphisms where
-  map_zero _ _ := rfl
-
-/-- The underlying complex of presheaves of modules of a complex of sheaves of modules. -/
+/-- The complex of presheaves of modules underlying a complex of sheaves of modules. -/
 noncomputable abbrev underlyingPresheafComplex
     (K : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
     CochainComplex (PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) ℤ :=
   ((SheafOfModules.forget.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj K
 
-/-- The presheaf-level total tensor-product complex: the total complex of the double complex of
-pointwise tensor products of the underlying presheaves of modules. Its degreewise
-sheafification is `AlgebraicGeometry.RingedSite.tensorTotal`. -/
+/-- The total complex of the double complex with the presheaf tensor products `A^t ⊗ B^r` as
+terms. -/
 noncomputable abbrev tensorTotalPresheaf
     (A B : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
     CochainComplex (PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) ℤ :=
@@ -99,8 +61,7 @@ noncomputable abbrev tensorTotalPresheaf
     (curriedTensor (PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj))
     (ComplexShape.up ℤ)
 
-/-- The `(t, r)` summand of `AlgebraicGeometry.RingedSite.tensorTotalPresheaf`: the pointwise
-tensor product of the underlying presheaves of `A^t` and `B^r`. -/
+/-- The presheaf tensor product `A^t ⊗ B^r`. -/
 noncomputable abbrev tensorTotalPresheafTerm
     (A B : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (t r : ℤ) :
@@ -108,8 +69,8 @@ noncomputable abbrev tensorTotalPresheafTerm
   ((curriedTensor (PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj)).obj
       ((underlyingPresheafComplex X A).X t)).obj ((underlyingPresheafComplex X B).X r)
 
-/-- The inclusion of the `(t, r)` summand into the degree-`c` term of
-`AlgebraicGeometry.RingedSite.tensorTotalPresheaf`. -/
+/-- The inclusion of the summand `A^t ⊗ B^r` into the term of degree `c = t + r` of
+`tensorTotalPresheaf`. -/
 noncomputable abbrev ιTensorTotalPresheaf
     (A B : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (t r c : ℤ) (h : t + r = c) :
@@ -120,9 +81,8 @@ noncomputable abbrev ιTensorTotalPresheaf
     (show ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (t, r) = c by
       simpa using h)
 
-/-- The total tensor-product complex of two complexes of sheaves of modules: the total complex
-of the double complex of pointwise tensor products of the underlying presheaves, sheafified
-degreewise. -/
+/-- The total tensor product `Tot(A ⊗_O B)` of two complexes of sheaves of modules: the
+sheafification of `tensorTotalPresheaf`. -/
 noncomputable abbrev tensorTotal
     (A B : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
     CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ :=
@@ -130,7 +90,7 @@ noncomputable abbrev tensorTotal
     (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj)).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj (tensorTotalPresheaf X A B)
 
-/-- The morphism of total tensor-product complexes induced by morphisms in both factors. -/
+/-- The morphism `Tot(A ⊗_O B) ⟶ Tot(A' ⊗_O B')` induced by morphisms `A ⟶ A'` and `B ⟶ B'`. -/
 noncomputable abbrev tensorTotalMap
     {A A' B B' : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
     (f : A ⟶ A') (g : B ⟶ B') :
@@ -148,8 +108,8 @@ noncomputable abbrev tensorTotalMap
         (curriedTensor (PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj))
         (ComplexShape.up ℤ))
 
-/-- The homogeneous local pure tensor in the total tensor-product complex determined by a
-section of `A` of degree `t` and a section of `B` of degree `r` over the same object. -/
+/-- The section `a ⊗ b` of `Tot(A ⊗_O B)^(t + r)` over `U` given by sections `a` of `A^t` and `b` of
+`B^r`. -/
 noncomputable abbrev tensorTotalSection
     (A B : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (U : X.C) (t r : ℤ)
@@ -161,8 +121,8 @@ noncomputable abbrev tensorTotalSection
     ((ιTensorTotalPresheaf X A B t r (t + r) rfl).app (op U)
       (a ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U)] b))
 
-/-- A morphism of complexes of presheaves of modules into the underlying complex of a complex
-of sheaves of modules extends to the degreewise sheafification of its source. -/
+/-- The morphism of complexes `A^# ⟶ B` induced by a morphism `A ⟶ B` from a complex of presheaves
+of modules to a complex of sheaves of modules. -/
 noncomputable def sheafifyLift
     {A : CochainComplex (PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) ℤ}
     {B : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
@@ -179,7 +139,7 @@ noncomputable def sheafifyLift
         (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj))
       (A.d i j) (f.f j) (f.f i) (B.d i j) (f.comm i j).symm).symm
 
-/-- `sheafifyLift f` restricts along the sheafification unit to `f`. -/
+/-- The composite of the unit `A^n ⟶ (A^#)^n` with `sheafifyLift f` is `f`. -/
 lemma sheafifyLift_unit
     {A : CochainComplex (PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) ℤ}
     {B : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
@@ -191,7 +151,7 @@ lemma sheafifyLift_unit
     (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj)).homEquiv _ _).apply_symm_apply
     (f.f n)
 
-/-- `sheafifyLift f` agrees with `f` on sections coming from the presheaf level. -/
+/-- The morphism `sheafifyLift f` sends the image of a section `x` of `A^n` to `f(x)`. -/
 lemma sheafifyLift_unit_apply
     {A : CochainComplex (PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) ℤ}
     {B : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}

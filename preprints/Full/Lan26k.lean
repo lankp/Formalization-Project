@@ -23,16 +23,16 @@ import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.Defs
 import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Defs
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtensionZeroCoherent.BoundedCoherentTriangulated
 import SchemeTheory.CohomologyOfSchemes.Duality.ExtensionZeroCoherent.DeligneSystemHom
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceChartEq
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionRange
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Finite
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.ConnectedNeighborhoods
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RelativeDimension
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhoodImmersion
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhood
 import SchemeTheory.Varieties.EulerChar.CohomologyLinear
-import Preliminaries.MoreOnAlgebra.Tor.Products
+import Preliminaries.MoreOnAlgebra.Tor.CohomologyProduct
 
 /-!
 # The numbered results of [Lan26k] proved in the third tier
@@ -77,8 +77,6 @@ universe u
 
 -- The abelian structure on the modules of a ringed site and the choice of derived categories are
 -- those of the library
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 

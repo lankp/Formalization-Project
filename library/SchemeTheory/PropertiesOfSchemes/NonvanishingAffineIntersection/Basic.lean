@@ -2,50 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NonvanishingAffineIntersection/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import SchemeTheory.PropertiesOfSchemes.NonvanishingOpen.Basic
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# An affine open meets a nonvanishing locus in an affine open
+# The intersection of an affine open and a nonvanishing locus
 
-Let `X` be a scheme, `M` an invertible `𝒪_X`-module and `s ∈ Γ(X, M)` a global section. For every
-affine open `U ⊆ X` the intersection `U ∩ X_s` is affine, where `X_s` is the nonvanishing locus
-of `s`.
-
-## Main definitions
-
-* `DCAG.NonvanishingAffineIntersection.cutters`: the sections `g` over `U` such that
-  `X.basicOpen g ∩ X_s` is affine.
+Let `s` be a global section of an invertible module `M` on a scheme `X`. For every affine open `U`
+the intersection `U ∩ X_s` is affine.
 
 ## Main results
 
-* `DCAG.NonvanishingAffineIntersection.isAffineOpen_inf_nonvanishingOpen`: for an affine open
-  `U`, the intersection `U ∩ X_s` is affine.
-* `DCAG.NonvanishingAffineIntersection.isAffineOpen_basicOpen_inf`: on an open trivializing
-  `M`, `X_s` meets a basic open of an affine open in an affine open.
-* `DCAG.NonvanishingAffineIntersection.span_cutters_eq_top`: the cutters of an affine open `U`
-  span the unit ideal of `Γ(X, U)`.
+* `DCAG.NonvanishingAffineIntersection.isAffineOpen_inf_nonvanishingOpen`: this statement.
 * `DCAG.NonvanishingAffineIntersection.isCompact_nonvanishingLocus`: on a quasi-compact scheme,
   `X_s` is quasi-compact.
-
-## Implementation notes
-
-The source's proof is algebraic: for a ring `R`, an invertible module `N` and `s ∈ N`, it forms
-the symmetric algebra `A = ⨁_{n ≥ 0} Sym^n_R(N)` and identifies `Spec(A/(s - 1)A)` with
-`{𝔭 ∣ s ∉ 𝔭N}`. Here instead affineness is checked locally on `U ∩ X_s` by
-`AlgebraicGeometry.isAffineOpen_of_isAffineOpen_basicOpen`. On an open `V` carrying a
-trivialization of `M`, the locus `X_s` is the basic open of the trivializing function of `s`, so
-`X.basicOpen g ∩ X_s` is affine whenever `X.basicOpen g ≤ V`. Such `g` cover `U`, hence span the
-unit ideal of `Γ(X, U)`, and their restrictions to `U ∩ X_s` have affine basic opens spanning the
-unit ideal of `Γ(X, U ∩ X_s)`.
-
-The statement is for an arbitrary invertible `M`, so it applies to every tensor power of a line
-bundle.
 
 ## References
 
@@ -66,10 +40,8 @@ variable {X : Scheme.{u}} (M : X.Modules) [DCAG.Ample.IsInvertibleModule X M] (s
 
 /-! ### The local step -/
 
-/-- **On a trivializing open, `X_s` cuts an affine open out of a basic open of an affine open.**
-If `g` is a section of the structure sheaf over an affine open `U` whose basic open lies inside an
-open `V` carrying a sectionwise trivialization of `M`, then `X.basicOpen g ∩ X_s` is affine: it is
-the basic open, inside the affine open `X.basicOpen g`, of the trivializing function of `s`. -/
+/-- Let `M` be trivial on an open `V`. If the basic open of a function `g` on an affine open lies in
+`V`, then its intersection with `X_s` is affine. -/
 theorem isAffineOpen_basicOpen_inf {U : X.Opens} (hU : IsAffineOpen U) (g : Γ(X, U))
     {V : X.Opens} (t : DCAG.SheafDescent.Trivialization X.presheaf M.val V)
     (hgV : X.basicOpen g ≤ V) :
@@ -85,14 +57,12 @@ theorem isAffineOpen_basicOpen_inf {U : X.Opens} (hU : IsAffineOpen U) (g : Γ(X
 
 /-! ### The covering step -/
 
-/-- **The cutters of an affine open**: the sections `g` of the structure sheaf over `U` whose basic
-open meets the nonvanishing locus of `s` in an affine open. -/
+/-- The functions `g` on `U` for which the intersection of the basic open of `g` with `X_s` is
+affine. -/
 def cutters (U : X.Opens) : Set Γ(X, U) :=
   {g | IsAffineOpen (X.basicOpen g ⊓ DCAG.NonvanishingOpen.nonvanishingOpen X M s)}
 
-/-- **The basic opens of the cutters cover the affine open.** Every point of `U` has a
-trivializing neighbourhood, and the basic opens of `U` are a basis of `U`, so some basic open of
-`U` containing the point lies inside a trivializing open and is therefore a cutter. -/
+/-- The basic opens of the functions in `cutters` cover an affine open `U`. -/
 theorem self_le_iSup_basicOpen_cutters {U : X.Opens} (hU : IsAffineOpen U) :
     U ≤ ⨆ g : cutters M s U, X.basicOpen g.1 := by
   obtain ⟨V, hV, htriv⟩ := DCAG.SheafRankOne.exists_cover_trivialization_of_isInvertible
@@ -103,22 +73,17 @@ theorem self_le_iSup_basicOpen_cutters {U : X.Opens} (hU : IsAffineOpen U) :
   obtain ⟨g, hgV, hxg⟩ := hU.exists_basicOpen_le (V := V z) ⟨x, hz⟩ hx
   exact Opens.mem_iSup.mpr ⟨⟨g, isAffineOpen_basicOpen_inf M s hU g t hgV⟩, hxg⟩
 
-/-- **The cutters span the unit ideal of `Γ(X, U)`.** This is the covering statement of
-`self_le_iSup_basicOpen_cutters` read through
-`AlgebraicGeometry.IsAffineOpen.self_le_iSup_basicOpen_iff`, and it is the only place affineness
-of `U` is used for anything other than affineness of its basic opens. -/
+/-- The functions in `cutters` generate the unit ideal of `Γ(X, U)` for an affine open `U`. -/
 theorem span_cutters_eq_top {U : X.Opens} (hU : IsAffineOpen U) :
     Ideal.span (cutters M s U) = ⊤ :=
   hU.self_le_iSup_basicOpen_iff.mp (self_le_iSup_basicOpen_cutters M s hU)
 
 /-! ### Stacks Tag 01PV -/
 
-/-- Let `X` be a scheme, `M` an invertible `𝒪_X`-module and `s` a global section of `M`. For every
-affine open `U` of `X`, the intersection `U ∩ X_s` of `U` with the nonvanishing locus of `s` is
-affine. -/
+/-- For a global section `s` of an invertible module on a scheme `X` and an affine open `U`, the
+intersection `U ∩ X_s` is affine. -/
 @[stacks 01PV,
-  stacks 01SF "affineness of the inclusion j : X_s -> X, i.e. preimages of affine opens under j",
-  ega "II 5.5.8", sga "6 II 2.2.3.1"]
+  stacks 01SF "affineness of the inclusion j : X_s -> X, i.e. preimages of affine opens under j"]
 theorem isAffineOpen_inf_nonvanishingOpen {U : X.Opens} (hU : IsAffineOpen U) :
     IsAffineOpen (U ⊓ DCAG.NonvanishingOpen.nonvanishingOpen X M s) := by
   set W : X.Opens := U ⊓ DCAG.NonvanishingOpen.nonvanishingOpen X M s with hW
@@ -140,8 +105,8 @@ theorem isAffineOpen_inf_nonvanishingOpen {U : X.Opens} (hU : IsAffineOpen U) :
 
 /-! ### Quasi-compactness of the nonvanishing locus -/
 
-/-- **On a quasi-compact scheme the nonvanishing locus of a global section of an invertible module
-is quasi-compact.** -/
+/-- On a quasi-compact scheme, the nonvanishing locus of a global section of an invertible module is
+quasi-compact. -/
 theorem isCompact_nonvanishingLocus [CompactSpace X] :
     IsCompact (DCAG.Ample.nonvanishingLocus M s) := by
   have hsub : (Set.univ : Set X) ⊆ ⋃ V : X.affineOpens, (V.1 : Set X) := by
@@ -150,23 +115,22 @@ theorem isCompact_nonvanishingLocus [CompactSpace X] :
       (Set.mem_univ x) isOpen_univ
     exact Set.mem_iUnion.mpr ⟨⟨V, hV⟩, hxV⟩
   obtain ⟨F, hF⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : X.affineOpens => (V.1 : Set X)) (fun V => V.1.2) hsub
+    (fun V : X.affineOpens ↦ (V.1 : Set X)) (fun V ↦ V.1.2) hsub
   have hEq : DCAG.Ample.nonvanishingLocus M s =
       ⋃ V ∈ F, ((V.1 : Set X) ∩ DCAG.Ample.nonvanishingLocus M s) := by
-    refine Set.Subset.antisymm (fun x hx => ?_) (Set.iUnion₂_subset fun V _ => ?_)
+    refine Set.Subset.antisymm (fun x hx ↦ ?_) (Set.iUnion₂_subset fun V _ ↦ ?_)
     · obtain ⟨V, hVF, hxV⟩ := Set.mem_iUnion₂.mp (hF (Set.mem_univ x))
       exact Set.mem_biUnion hVF ⟨hxV, hx⟩
     · exact Set.inter_subset_right
   rw [hEq]
-  refine F.finite_toSet.isCompact_biUnion fun V _ => ?_
+  refine F.finite_toSet.isCompact_biUnion fun V _ ↦ ?_
   have h := (isAffineOpen_inf_nonvanishingOpen M s V.2).isCompact
   rwa [TopologicalSpace.Opens.coe_inf, DCAG.NonvanishingOpen.coe_nonvanishingOpen] at h
 
-/-- `isCompact_nonvanishingLocus` for the bundled open set. -/
+/-- On a quasi-compact scheme, the nonvanishing open of a global section of an invertible module is
+quasi-compact. -/
 theorem isCompact_nonvanishingOpen [CompactSpace X] :
     IsCompact ((DCAG.NonvanishingOpen.nonvanishingOpen X M s : X.Opens) : Set X) :=
   isCompact_nonvanishingLocus M s
 
 end DCAG.NonvanishingAffineIntersection
-
-end

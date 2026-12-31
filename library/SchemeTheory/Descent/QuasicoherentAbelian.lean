@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/QuasicoherentAbelian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,40 +12,12 @@ public import SchemeTheory.Descent.FpqcQuasicoherent
 /-!
 # Colimits of quasi-coherent modules on an affine scheme
 
-On the spectrum of a ring the associated-module functor `M ↦ M^~` is an equivalence onto the
-quasi-coherent modules (`AlgebraicGeometry.tildeEquiv`) and it is a left adjoint, so it
-preserves colimits.  Consequently a colimit of quasi-coherent modules on `Spec R` is
-quasi-coherent, and so are coproducts and cokernels of quasi-coherent modules.
-
-These are the affine cases of parts (1), (2) and the cokernel half of part (3) of
-[Stacks, Tag 0GNB] and [Stacks, Tag 0GNC], which assert the same closure properties for
-quasi-coherent modules on the small étale site, respectively the five big sites, of a scheme.
+A colimit of quasi-coherent modules on `Spec R` is quasi-coherent.
 
 ## Main results
 
-* `DCAG.Descent.isQuasicoherent_colimit` states that a colimit of quasi-coherent modules on
-  `Spec R` is quasi-coherent.
-* `DCAG.Descent.isQuasicoherent_sigmaObj` states the same for a coproduct.
-
-## Implementation notes
-
-The diagram is lifted through the equivalence `AlgebraicGeometry.tildeEquiv`: a diagram of
-quasi-coherent modules factors through the full subcategory of quasi-coherent modules, and
-composing with the inverse of `tildeEquiv` produces a diagram of `R`-modules whose image under
-`AlgebraicGeometry.tilde.functor` is isomorphic to the original diagram.  The colimit is then the
-image of a colimit of `R`-modules, because `tilde.functor` is a left adjoint.
-
-`isQuasicoherent_cokernel` is proved directly rather than as an instance of
-`isQuasicoherent_colimit`, because `CategoryTheory.Limits.WalkingParallelPair` lives in `Type`
-whereas `isQuasicoherent_colimit` is stated for diagrams indexed by a category in the scheme
-universe.
-
-The analogous statement for *kernels* is not proved here.  It is not a formal consequence of
-`tildeEquiv` together with the adjunction: it amounts to exactness, rather than just right
-exactness, of `tilde.functor`, i.e. to exactness of localization read off on the sections over
-the basic opens.  Mathlib knows that localization commutes with kernels
-(`LinearMap.toKerLocalized_isLocalizedModule`) but has no `PreservesFiniteLimits` instance for
-`AlgebraicGeometry.tilde.functor`, so that route has to be built first.
+* `DCAG.Descent.isQuasicoherent_colimit`: the statement for small colimits.
+* `DCAG.Descent.isQuasicoherent_sigmaObj`: the statement for coproducts.
 
 ## References
 
@@ -63,20 +36,14 @@ namespace DCAG.Descent
 
 variable {R : CommRingCat.{u}}
 
-/-- The inverse of `AlgebraicGeometry.tildeEquiv` followed by the associated-module functor is
-the inclusion of the quasi-coherent modules on `Spec R` into all modules. -/
+/-- The quasi-inverse of `AlgebraicGeometry.tildeEquiv` followed by $M \mapsto \widetilde{M}$ is the
+inclusion of the quasi-coherent modules on `Spec R` into all modules. -/
 noncomputable def tildeEquivInverseCompTilde :
     (tildeEquiv (R := R)).inverse ⋙ tilde.functor R ≅
       ObjectProperty.ι (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf) :=
   Functor.isoWhiskerRight (tildeEquiv (R := R)).counitIso (ObjectProperty.ι _)
 
-/-- A module isomorphic to the associated module of an `R`-module is quasi-coherent. -/
-private lemma isQuasicoherent_of_iso_tilde {M : (Spec R).Modules} {A : ModuleCat.{u} R}
-    (e : (tilde.functor R).obj A ≅ M) : M.IsQuasicoherent :=
-  isQuasicoherent_of_iso e inferInstance
-
-/-- A colimit of quasi-coherent modules on an affine scheme is quasi-coherent.  This is the
-affine case of parts (1) and (2) of Stacks 0GNB and 0GNC. -/
+/-- A small colimit of quasi-coherent modules on an affine scheme is quasi-coherent. -/
 lemma isQuasicoherent_colimit {J : Type u} [SmallCategory J] (D : J ⥤ (Spec R).Modules)
     [∀ j, (D.obj j).IsQuasicoherent] : (colimit D).IsQuasicoherent := by
   let D' : J ⥤ (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).FullSubcategory :=
@@ -84,11 +51,10 @@ lemma isQuasicoherent_colimit {J : Type u} [SmallCategory J] (D : J ⥤ (Spec R)
   let E : J ⥤ ModuleCat.{u} R := D' ⋙ (tildeEquiv (R := R)).inverse
   have e : E ⋙ tilde.functor R ≅ D :=
     Functor.isoWhiskerLeft D' tildeEquivInverseCompTilde
-  exact isQuasicoherent_of_iso_tilde (preservesColimitIso (tilde.functor R) E ≪≫
-    HasColimit.isoOfNatIso e)
+  exact isQuasicoherent_of_iso (preservesColimitIso (tilde.functor R) E ≪≫
+    HasColimit.isoOfNatIso e) (inferInstanceAs ((tilde.functor R).obj _).IsQuasicoherent)
 
-/-- A coproduct of quasi-coherent modules on an affine scheme is quasi-coherent.  This is the
-affine case of part (1) of Stacks 0GNB and 0GNC. -/
+/-- A coproduct of quasi-coherent modules on an affine scheme is quasi-coherent. -/
 lemma isQuasicoherent_sigmaObj {ι : Type u} (M : ι → (Spec R).Modules)
     [∀ i, (M i).IsQuasicoherent] : (∐ M).IsQuasicoherent :=
   have (j : Discrete ι) : ((Discrete.functor M).obj j).IsQuasicoherent := inferInstanceAs
@@ -96,5 +62,3 @@ lemma isQuasicoherent_sigmaObj {ι : Type u} (M : ι → (Spec R).Modules)
   isQuasicoherent_colimit (Discrete.functor M)
 
 end DCAG.Descent
-
-end

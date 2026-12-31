@@ -2,13 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ExtensionByZeroDerivedAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
+public import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
+public import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleAdjunction
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ExtensionByZeroTensor
 public import Preliminaries.ModulesOnSites.ExtensionByZeroUnitIso
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsRingIso
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ExactEquivalence
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -51,21 +56,23 @@ variable {C D : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
   [PreservesFiniteLimits G] [PreservesFiniteColimits G]
 
 /-- **The derived unit is invertible when the abelian unit is.** On the class of a complex `X`
-the unit of `mapDerivedCategoryAdjunction adj` is the class of the degreewise unit at `X`,
+the unit of `CategoryTheory.Adjunction.mapDerivedCategory adj` is the class of the degreewise unit
+at `X`,
 conjugated by the two factorization isomorphisms; every object of the derived category is
 isomorphic to such a class. -/
 theorem isIso_mapDerivedCategoryAdjunction_unit (adj : F ⊣ G) (hadj : IsIso adj.unit) :
-    IsIso (mapDerivedCategoryAdjunction adj).unit := by
+    IsIso (CategoryTheory.Adjunction.mapDerivedCategory adj).unit := by
   have hQ : ∀ X : CochainComplex C ℤ,
-      IsIso ((mapDerivedCategoryAdjunction adj).unit.app (DerivedCategory.Q.obj X)) := by
+      IsIso ((CategoryTheory.Adjunction.mapDerivedCategory adj).unit.app
+        (DerivedCategory.Q.obj X)) := by
     intro X
-    have h : (mapDerivedCategoryAdjunction adj).unit.app (DerivedCategory.Q.obj X) =
+    have h : (CategoryTheory.Adjunction.mapDerivedCategory adj).unit.app (DerivedCategory.Q.obj X) =
         DerivedCategory.Q.map
             ((NatTrans.mapHomologicalComplex adj.unit (ComplexShape.up ℤ)).app X) ≫
           G.mapDerivedCategoryFactors.inv.app
             ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj X) ≫
           G.mapDerivedCategory.map (F.mapDerivedCategoryFactors.inv.app X) := by
-      simp only [mapDerivedCategoryAdjunction, Adjunction.localization_unit_app]
+      simp only [CategoryTheory.Adjunction.mapDerivedCategory, Adjunction.localization_unit_app]
       rfl
     have : IsIso ((NatTrans.mapHomologicalComplex adj.unit (ComplexShape.up ℤ)).app X) :=
       inferInstanceAs (IsIso ((NatIso.mapHomologicalComplex (asIso adj.unit)
@@ -77,8 +84,8 @@ theorem isIso_mapDerivedCategoryAdjunction_unit (adj : F ⊣ G) (hadj : IsIso ad
   let e := DerivedCategory.Q.objObjPreimageIso Y
   have := hQ (DerivedCategory.Q.objPreimage Y)
   have : IsIso ((𝟭 (DerivedCategory C)).map e.hom ≫
-      (mapDerivedCategoryAdjunction adj).unit.app Y) := by
-    rw [(mapDerivedCategoryAdjunction adj).unit.naturality e.hom]
+      (CategoryTheory.Adjunction.mapDerivedCategory adj).unit.app Y) := by
+    rw [(CategoryTheory.Adjunction.mapDerivedCategory adj).unit.naturality e.hom]
     infer_instance
   exact IsIso.of_isIso_comp_left ((𝟭 (DerivedCategory C)).map e.hom) _
 
@@ -104,7 +111,7 @@ quasi-isomorphisms, both functors being exact. -/
 @[sga "4 XVII 5.1.3" "special case"]
 def derivedAdjunction :
     (extension X U).mapDerivedCategory ⊣ (restriction X U).mapDerivedCategory :=
-  DCAG.DerivedRingIso.mapDerivedCategoryAdjunction
+  CategoryTheory.Adjunction.mapDerivedCategory
     (DCAG.SheafOfModules.ExtensionByZero.extensionByZeroAdjunction X U)
 
 /-- **`j^* j_! = id` on derived categories over a subterminal object**: the unit of

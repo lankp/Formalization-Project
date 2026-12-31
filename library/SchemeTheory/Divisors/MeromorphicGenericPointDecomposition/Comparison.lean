@@ -2,57 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MeromorphicGenericPointDecomposition/Comparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.CategoryTheory.Limits.Shapes.ConcreteCategory
 public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
 public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Local
 
 /-!
-# The comparison map from meromorphic functions to the generic-point contributions
+# Meromorphic functions at a generic point
 
-Let `X` be a scheme all of whose weakly associated points are generic points of irreducible
-components. For a generic point `η` the local ring `𝒪_{X, η}` has dimension zero, so every
-regular section becomes invertible after taking its germ at `η`. Therefore the objectwise
-localization defining the presheaf of meromorphic functions maps to the pushforward
-`j_{η, *} 𝒪_{Spec 𝒪_{X, η}}` along the canonical morphism `j_η : Spec 𝒪_{X, η} ⟶ X`, and
-hence so does the sheaf of meromorphic functions.
-
-This file builds that map, both as a morphism of sheaves of rings and as a morphism of
-`𝒪_X`-modules, and records the two descriptions of the sections of a product that the
-comparison is tested against.
+Let `X` be a scheme whose weakly associated points are generic points of irreducible components,
+and `η` such a point. Regular functions are invertible in `𝒪_{X, η}`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.stalkSpecPushforward`: the sheaf `j_{x, *} 𝒪_{Spec 𝒪_{X, x}}` of rings
-  on `X`.
+* `AlgebraicGeometry.stalkSpecPushforward`: the pushforward to `X` of the structure sheaf of `Spec
+  𝒪_{X, x}`.
 * `AlgebraicGeometry.toStalkSpecPushforwardPresheaf`,
-  `AlgebraicGeometry.toStalkSpecPushforwardSheaf`: the comparison maps out of the presheaf and
-  out of the sheaf of meromorphic functions.
+  `AlgebraicGeometry.toStalkSpecPushforwardSheaf`: the maps to it from the presheaf and the sheaf
+  of meromorphic functions.
 * `AlgebraicGeometry.modulesSectionsPiEquiv`, `AlgebraicGeometry.ringSheafSectionsPiEquiv`: the
-  sections of a product of `𝒪_X`-modules, resp. of sheaves of rings, as families of sections.
+  sections of a product of sheaves are the families of sections.
 
 ## Main results
 
-* `AlgebraicGeometry.toLocalizationPresheaf_app_comp_toStalkSpecPushforwardApp`: the comparison
-  map restricts along the localization map to the map on sections induced by `j_η`.
-* `AlgebraicGeometry.toTotalQuotientSheaf_comp_toStalkSpecPushforwardSheaf`: the same statement
-  for the sheaf-level comparison map.
-
-## Implementation notes
-
-The `𝒪_X`-module structure on a sheaf of rings `K` under `𝒪_X` is restriction of scalars of
-the unit module along the given morphism; `algebraSheafAsModule` is exactly the shape in which
-the sheaf of meromorphic functions is presented. That the pushforward of the unit module of
-`Spec 𝒪_{X, η}` is of this shape is definitional, which is what makes
-`algebraSheafAsModuleMap` usable for the comparison.
-
-Sections of a product are computed through `CategoryTheory.Limits.Concrete.productEquiv` and
-the preservation of products by evaluation on an open; the two preservation instances have to
-be supplied by hand because the composite functor is not found by instance search.
+* `AlgebraicGeometry.toLocalizationPresheaf_app_comp_toStalkSpecPushforwardApp`,
+  `AlgebraicGeometry.toTotalQuotientSheaf_comp_toStalkSpecPushforwardSheaf`: on functions these
+  maps are the restriction to `Spec 𝒪_{X, η}`.
 
 ## References
 
@@ -62,6 +40,7 @@ be supplied by hand because the composite functor is not found by instance searc
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace ConcreteCategory
+open DCAG.AlgebraicGeometry.GenericPointGluing (fromSpecStalk_preimage_eq_bot)
 
 universe u
 

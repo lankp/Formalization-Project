@@ -2,62 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeDifferentialStalk/Stalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.RelativeDifferentialStalk.Colimit
 
 /-!
-# The stalk of the sectionwise differentials is the differentials of the stalks
+# Stalks of the presheaf of relative differentials
 
 Let `φ : O₁ ⟶ O₂` be a morphism of presheaves of commutative rings on a topological space `X` and
-let `x : X`.  **This file proves that the stalk at `x` of the presheaf of sectionwise relative
-differentials of `φ` is the module of Kähler differentials of the stalk map of `φ` at `x`,**
-linearly over the stalk of `O₂`, by the identification carrying the germ of the universal
-differential of a local section to the universal differential of its germ.
-
-This is the presheaf-level form of the displayed identification in part (4) of Stacks Tag 01V9,
-and of Stacks Tag 01V0 — "the stalk of `Ω` is `Ω` of the stalks" — for the sectionwise
-construction.
+`x` a point. The stalk at `x` of the presheaf `U ↦ Ω[O₂(U)⁄O₁(U)]` is the module of Kähler
+differentials of the ring map of stalks `O₁,ₓ → O₂,ₓ`.
 
 ## Main definitions
 
-* `DCAG.RelativeDifferentialStalk.stalkLinearEquiv`: the identification, as a linear
-  equivalence over the stalk of `O₂`.
+* `DCAG.RelativeDifferentialStalk.stalkLinearEquiv`: the isomorphism, linear over the stalk of `O₂`.
 
 ## Main results
 
-* `DCAG.RelativeDifferentialStalk.stalkLinearEquiv_germ_D`: the identification carries the germ
-  of the universal differential of a local section of `O₂` to the universal differential of the
-  germ of that section.  This pins the identification down.
+* `DCAG.RelativeDifferentialStalk.stalkLinearEquiv_germ_D`: it sends the germ of `d a` to `d` of the
+  germ of `a`.
 
-## Implementation notes
+## References
 
-The three ingredients are assembled here:
-`DCAG.RelativeDifferentialStalk.omegaColimStalkAddEquiv`, which identifies the stalk with the
-colimit of the sectionwise differentials;
-`DCAG.RelativeDifferentialStalk.omegaColimStalkEquiv`, which identifies that colimit with the
-Kähler differentials of the stalk map; and
-`AlgebraicGeometry.SheafOfModules.linearEquivOfRingEquivScalars`, which reads the composite as
-linear over the stalk of `O₂` rather than over the colimit ring.
-
-For that last step both the stalk and the Kähler differentials of the stalk map are given a module
-structure over the colimit ring, in each case as the stalk action read through
-`DCAG.RelativeDifferentialStalk.stalkRingEquiv`; the hypotheses of the scalar transfer then hold
-by definition, and the composite is linear for those structures by
-`DCAG.RelativeDifferentialStalk.omegaColimStalkAddEquiv_smul`.
-
-## What is *not* here
-
-This is about the stalk of Mathlib's *presheaf* `relativeDifferentials'`, not about the stalk of
-the *sheaf* `AlgebraicGeometry.SheafOfModules.moduleOfDifferentials`, and so not about
-`AlgebraicGeometry.Scheme.Hom.relativeDifferentials` either.  The step from here to there is the
-statement that the unit of sheafification
-`AlgebraicGeometry.SheafOfModules.toSectionwiseDifferentialsSheaf` induces an isomorphism on
-stalks, together with
-`AlgebraicGeometry.SheafOfModules.moduleOfDifferentialsIsoSectionwise`.  No `stacks` attribute is
-attached here for that reason.
+* [Stacks Project, Tag 01V0](https://stacks.math.columbia.edu/tag/01V0)
 -/
 
 @[expose] public section
@@ -72,9 +41,8 @@ namespace DCAG.RelativeDifferentialStalk
 variable {X : TopCat.{u}} {O₁ O₂ : X.Presheaf CommRingCat.{u}} (φ : O₁ ⟶ O₂) (x : X)
   [DecidableEq (OrderDual (TopologicalSpace.OpenNhds x))]
 
-/-- The module structure over the colimit ring on the stalk of the sectionwise differentials,
-given by reading the stalk action through the identification
-`DCAG.RelativeDifferentialStalk.stalkRingEquiv` of the colimit ring with the stalk of `O₂`. -/
+/-- The stalk of the presheaf of relative differentials as a module over the colimit of the rings of
+sections of `O₂` over the neighbourhoods of `x`. -/
 public noncomputable abbrev moduleSinfStalk :
     Module (DCAG.KaehlerDifferential.Colimit.Sinf (trans O₂ (x := x)))
       (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
@@ -82,7 +50,8 @@ public noncomputable abbrev moduleSinfStalk :
           x)) :=
   Module.compHom _ (stalkRingEquiv O₂ x).toRingHom
 
-/-- The composite of the two identifications, as a linear equivalence over the colimit ring. -/
+/-- The isomorphism between the stalk of the presheaf of relative differentials and the
+differentials of the stalks, linear over the colimit of the rings of sections. -/
 public noncomputable def stalkSinfLinearEquiv :
     letI := algebraNhd φ x
     letI := algebraStalk φ x
@@ -105,22 +74,19 @@ public noncomputable def stalkSinfLinearEquiv :
         s • (omegaColimStalkAddEquiv φ x).symm m := by
     intro s m
     apply (omegaColimStalkAddEquiv φ x).injective
-    rw [AddEquiv.apply_symm_apply, omegaColimStalkAddEquiv_smul, AddEquiv.apply_symm_apply]
-    rfl
+    refine (AddEquiv.apply_symm_apply _ _).trans ?_
+    rw [omegaColimStalkAddEquiv_smul]
+    exact (congrArg (s • ·) (AddEquiv.apply_symm_apply _ m)).symm
   let g := (omegaColimStalkAddEquiv φ x).symm.trans (omegaColimStalkEquiv φ x).toAddEquiv
   exact
-    { toFun := g
-      map_add' := g.map_add
+    { g with
       map_smul' := fun s m => by
         change omegaColimStalkEquiv φ x ((omegaColimStalkAddEquiv φ x).symm (s • m)) = _
         rw [h s m, map_smul, RingHom.id_apply]
-        rfl
-      invFun := g.symm
-      left_inv := g.left_inv
-      right_inv := g.right_inv }
+        rfl }
 
-/-- **The stalk of the sectionwise relative differentials is the Kähler differentials of the stalk
-map**, as a linear equivalence over the stalk of `O₂`. -/
+/-- The stalk of the presheaf of relative differentials of `φ` is the module of Kähler differentials
+of the ring map of stalks, linearly over the stalk of `O₂`. -/
 public noncomputable def stalkLinearEquiv :
     letI := algebraStalk φ x
     ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
@@ -134,9 +100,8 @@ public noncomputable def stalkLinearEquiv :
   exact linearEquivOfRingEquivScalars (stalkRingEquiv O₂ x) (fun _ _ => rfl) (fun _ _ => rfl)
     (stalkSinfLinearEquiv φ x)
 
-/-- **The identification carries universal differentials to universal differentials.** The germ at
-`x` of the universal differential of a section of `O₂` over a neighbourhood of `x` goes to the
-universal differential of the germ of that section. -/
+/-- The isomorphism `stalkLinearEquiv` sends the germ of the differential of a section to the
+differential of its germ. -/
 public theorem stalkLinearEquiv_germ_D (i : OrderDual (TopologicalSpace.OpenNhds x))
     (a : nhdRing O₂ i) :
     letI := algebraStalk φ x

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Localization/Monoidal/FunctorBraided.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,19 +13,10 @@ public import Mathlib.CategoryTheory.Localization.Monoidal.Functor
 /-!
 # Braided functors out of a braided localization
 
-Let `L : C ⥤ D` be a braided monoidal localization functor and `F : D ⥤ E` a functor which lifts
-along `L` to a braided monoidal functor `G : C ⥤ E`. Then the monoidal structure
-`CategoryTheory.Localization.Monoidal.functorMonoidalOfComp` on `F` is braided.
-
-## Main definitions
-
-* `CategoryTheory.Localization.Monoidal.functorBraidedOfComp`
-
-## Main results
-
-* `CategoryTheory.Functor.LaxMonoidal.braided_of_iso`: the braiding axiom of a lax monoidal
-  functor at a pair of objects only depends on the pair up to isomorphism.
--/
+Let `L : C ⥤ D` be a braided monoidal localization functor and `F : D ⥤ E` a functor that lifts
+along `L` to a braided monoidal functor `C ⥤ E`. Then
+`CategoryTheory.Localization.Monoidal.functorMonoidalOfComp`, the monoidal structure of `F`, is
+braided. -/
 
 @[expose] public section
 
@@ -34,8 +26,8 @@ namespace CategoryTheory
 
 open Category MonoidalCategory Functor.LaxMonoidal Functor.OplaxMonoidal
 
-/-- **The braiding axiom of a lax monoidal functor transports along isomorphisms**: if it holds
-at `(X, Y)`, it holds at every pair isomorphic to `(X, Y)`. -/
+/-- The braiding axiom of a lax monoidal functor at `(X, Y)` implies it at every pair isomorphic to
+`(X, Y)`. -/
 theorem Functor.LaxMonoidal.braided_of_iso {D : Type u₂} {E : Type u₃} [Category.{v₂} D]
     [Category.{v₃} E]
     [MonoidalCategory D] [MonoidalCategory E] [BraidedCategory D] [BraidedCategory E]
@@ -73,8 +65,8 @@ private theorem functorMonoidalOfComp_braided_obj (X Y : C) :
     Functor.LaxBraided.braided_assoc, BraidedCategory.braiding_naturality_assoc]
   rfl
 
-/-- **A functor out of a braided localization which lifts to a braided monoidal functor is
-braided**, for the monoidal structure `functorMonoidalOfComp`. -/
+/-- A functor out of a braided localization that lifts to a braided monoidal functor is braided for
+the monoidal structure `functorMonoidalOfComp`. -/
 @[instance_reducible]
 noncomputable def functorBraidedOfComp : F.Braided :=
   letI := functorMonoidalOfComp L W F G

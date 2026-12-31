@@ -2,107 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Smooth/CotangentSheafCorepresentable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentLocalization
 public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSheafAffine
+public import SchemeTheory.Schemes.QcohLimits.Sections
 
 /-!
-# Uniqueness in the corepresentation of derivations by the pullback of `Ω_{X/S}`
+# Morphisms from the pullback of the cotangent sheaf and derivations
 
-Let `f : X ⟶ S` be a morphism of schemes, let `W` be an affine open of `X`, let `a : T ⟶ X` be a
-morphism of schemes mapping into `W`, and let `N` be a sheaf of modules on `T`. Composing a
-morphism `φ : a^*Ω_{X/S} ⟶ N` with the pullback `DCAG.Smooth.pullbackD` of the universal
-differential produces a derivation of `Γ(X, W)` with values in `Γ(N, ⊤)`; that this assignment
-is a bijection onto the derivations over `Γ(S, V)`, for `V` an affine open of `S` with
-`W ≤ f ⁻¹ᵁ V`, is the affine computation of [Stacks Project, Tag 01UM] in the form that
-[Stacks Project, Tag 02H6] consumes, and is equivalent to bijectivity of
-`DCAG.Smooth.cotangentComparison` together with quasi-coherence of `a^*Ω_{X/S}`.
-
-This file proves that the assignment is **injective**, with no affineness hypothesis on `T` and
-no reference to `V` at all. The surjectivity half is proved elsewhere — see the implementation
-notes — so the two together give the full corepresentation.
+Let `f : X ⟶ S` be a morphism of schemes, `W` an affine open of `X`, `a : T ⟶ X` a morphism with
+image in `W`, and `N` a sheaf of modules on `T`. A morphism `a^* Ω_{X/S} ⟶ N` gives a derivation of
+`Γ(X, W)` with values in `Γ(T, N)` and is determined by it.
 
 ## Main results
 
-* `DCAG.Smooth.pullbackCotangentSheaf_hom_ext`: two morphisms `a^*Ω_{X/S} ⟶ N` whose
-  composites with `DCAG.Smooth.pullbackD` agree on `Γ(X, W)` are equal; and the special case
-  `DCAG.Smooth.pullbackCotangentSheaf_eq_zero`.
-* `DCAG.Smooth.eq_zero_of_leibniz_basicOpen`: a map from the sections of `𝒪_X` over a basic
-  open of `W` satisfying the Leibniz rule and killing the sections restricted from `W` is zero.
-  This is the local step; it is `DCAG.Smooth.eq_zero_of_leibniz_of_apply_algebraMap_eq_zero`
-  for the localization `Γ(X, W) → Γ(X, X.basicOpen g)`.
-* `DCAG.Smooth.section_ext_of_restrict_basicOpen`: two sections of `N` over `a ⁻¹ᵁ V` agreeing
-  on the preimages of the basic opens of `W` contained in `V` agree. This is the global step;
-  the relevant cover is `DCAG.Smooth.preimage_le_iSup_preimage_basicOpen`.
-* `DCAG.Smooth.cotangentSheaf_hom_ext`: the uniqueness half of [Stacks Project, Tag 04BL] for
-  `Ω_{X/S}`, in scheme vocabulary.
-* `DCAG.Smooth.pullbackCotangentSheafHomEquiv_app`, `DCAG.Smooth.pullbackD_self`,
-  `DCAG.Smooth.pullbackD_map`, `DCAG.Smooth.app_pullbackD_mul`: the dictionary identifying
-  `φ.app (a ⁻¹ᵁ V) ∘ pullbackD` with the sectionwise differential of the sheaf derivation
-  adjoint to `φ`, and its Leibniz rule and naturality.
-
-## Implementation notes
-
-The proof is the standard local argument, and it is run on the adjoint side. A morphism
-`φ : a^*Ω_{X/S} ⟶ N` corresponds by `DCAG.Smooth.pullbackCotangentSheafHomEquiv` to a
-morphism `Ω_{X/S} ⟶ a_*N`, hence by the universal property of `Ω_{X/S}` to a derivation of
-`𝒪_X` over `f⁻¹𝒪_S` with values in `a_*N`, that is, to a compatible family of maps
-`Γ(X, V) → Γ(N, a ⁻¹ᵁ V)` satisfying the Leibniz rule, one for each open `V` of `X`. The
-family attached to `φ` is `x ↦ φ.app (a ⁻¹ᵁ V) (pullbackD f a V le_rfl x)`. Two such families
-agree as soon as they agree over `W`:
-
-* over a basic open `X.basicOpen g` of `W`, because `Γ(X, X.basicOpen g)` is a localization of
-  `Γ(X, W)` and a derivation of a localization is determined by its restriction to the base —
-  this is `DCAG.Smooth.eq_zero_of_leibniz_of_apply_algebraMap_eq_zero`, applied to the
-  difference of the two families; and
-* over an arbitrary open `V`, because the preimages of those basic opens of `W` that are
-  contained in `V` cover `a ⁻¹ᵁ V` — here the hypothesis that `a` map into `W` is used, since
-  it makes `a ⁻¹ᵁ V = a ⁻¹ᵁ (V ⊓ W)` — and `N` is a sheaf.
-
-Neither step needs `V` or `T` affine, and neither needs the structure map
-`f⁻¹𝒪_S ⟶ 𝒪_X`: only the Leibniz rule is used, not the vanishing on the base. That is why the
-statements below mention no open of `S`.
-
-The other half of the corepresentation is **existence**:
-
-> for `f : X ⟶ S`, affine opens `V ⊆ S` and `W ⊆ X` with `W ≤ f ⁻¹ᵁ V`, a morphism `a : T ⟶ X`
-> with `(⊤ : T.Opens) ≤ a ⁻¹ᵁ W`, a sheaf of modules `N` on `T`, and a `Γ(S, V)`-derivation
-> `δ : Γ(X, W) → Γ(N, ⊤)` for the module structure `DCAG.Smooth.moduleAppLE a N hUW`, there is
-> a morphism `φ : a^*Ω_{X/S} ⟶ N` with `φ.app ⊤ (pullbackD f a W hUW b) = δ b` for every
-> `b : Γ(X, W)`.
-
-That is `DCAG.Smooth.exists_hom_pullbackCotangentSheaf`, and combined with the uniqueness
-proved here it is `DCAG.Smooth.existsUnique_hom_pullbackCotangentSheaf` in
-`SchemeTheory.MorphismsOfSchemes.Smooth.CotangentExistence`. Bijectivity of
-`DCAG.Smooth.cotangentComparison` follows and is
-`DCAG.Smooth.bijective_cotangentComparison`; the computation of the sections of `Ω_{X/S}`
-itself over an affine open — [Stacks Project, Tag 01UT] — is
-`DCAG.Smooth.existsUnique_linearEquiv_universalD`.
-
-Existence is a construction, not a uniqueness argument, and it is run as the construction
-sketched by the two halves proved here, taken in the existence direction: extend `δ` along the
-localization `Γ(X, W) → Γ(X, X.basicOpen g)` by
-`DCAG.Smooth.derivationLocalizationLift`, check that two such extensions agree on
-`X.basicOpen (g * g')` (again by uniqueness along a localization), and glue with
-`TopCat.Sheaf.existsUnique_gluing'` to a section of `N` over `a ⁻¹ᵁ V` for every open `V` of
-`X`; then verify the Leibniz rule, the naturality in `V` and the vanishing on the image of
-`f⁻¹𝒪_S` for the glued family — each of them locally, by the same two steps — and feed the
-resulting derivation to `DCAG.Sheaves.Differentials.universalDerivation_isUniversal`.
-
-One route that was considered and *not* taken is the affine dictionary for quasi-coherent
-sheaves (`AlgebraicGeometry.tilde.adjunction` and
-`SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange`), on the grounds that every
-statement there computes a quasi-coherent sheaf from its sections and so needs `a^*Ω_{X/S}` to
-be quasi-coherent. That obstruction has since been removed rather than circumvented:
-quasi-coherence of `Ω_{X/S}`, and of `a^*Ω_{X/S}` for an arbitrary `a`, is unconditional, by
-`DCAG.Smooth.isQuasicoherent_cotangentSheaf` and
-`DCAG.Smooth.isQuasicoherent_pullbackCotangentSheaf'`. The dictionary route is therefore
-available too, and `DCAG.Smooth.bijective_cotangentComparison` does use `tilde` — but only to
-manufacture a sheaf of modules out of a given module, never to compute `a^*Ω_{X/S}` from its
-sections.
+* `DCAG.Smooth.pullbackCotangentSheaf_hom_ext`: the morphism is determined by the derivation.
+* `DCAG.Smooth.cotangentSheaf_hom_ext`: morphisms from `Ω_{X/S}` are determined by their
+  derivations.
+* `DCAG.Smooth.eq_zero_of_leibniz_basicOpen`: a map on the sections over a basic open of `W` that
+  satisfies the Leibniz rule and vanishes on the sections over `W` is zero.
+* `DCAG.Smooth.section_ext_of_restrict_basicOpen`: sections of `N` are determined on the preimages
+  of basic opens of `W`.
 
 ## References
 
@@ -120,14 +44,9 @@ universe u
 
 namespace DCAG.Smooth
 
-/-! ### Naturality of sections of sheaves of modules -/
+open AlgebraicGeometry.QcohLimits (app_naturality)
 
-/-- Restriction of sections commutes with a morphism of sheaves of modules on a scheme. -/
-theorem app_map_section {X : Scheme.{u}} {M M' : X.Modules} (θ : M ⟶ M') {U V : X.Opens}
-    (hVU : V ≤ U) (s : Γ(M, U)) :
-    θ.app V (M.presheaf.map (homOfLE hVU).op s)
-      = M'.presheaf.map (homOfLE hVU).op (θ.app U s) :=
-  congr($(θ.mapPresheaf.naturality (homOfLE hVU).op) s)
+/-! ### Naturality of sections of sheaves of modules -/
 
 section Naturality
 
@@ -139,8 +58,8 @@ theorem universalD_map {U V : X.Opens} (hVU : V ≤ U) (x : Γ(X, U)) :
       = (cotangentSheaf f).presheaf.map (homOfLE hVU).op (universalD f U x) :=
   (universalDerivation (ringedSpaceHom f)).d_map (homOfLE hVU).op x
 
-/-- Over the full preimage of an open, the pullback of the universal differential is the unit of
-`a^* ⊣ a_*` applied to the universal differential, with no restriction of sections. -/
+/-- Over the preimage of an open, the pullback of the universal differential is the unit of `a^* ⊣
+a_*` applied to the universal differential. -/
 theorem pullbackD_self (V : X.Opens) (x : Γ(X, V)) :
     pullbackD f a V (le_refl (a ⁻¹ᵁ V)) x
       = (pullbackCotangentUnitApp f a V).hom (universalD f V x) := by
@@ -148,15 +67,14 @@ theorem pullbackD_self (V : X.Opens) (x : Γ(X, V)) :
     CategoryTheory.Functor.map_id]
   rfl
 
-/-- The pullback of the universal differential commutes with restriction along an inclusion of
-opens of `X`. -/
+/-- The pullback of the universal differential commutes with restriction of sections. -/
 theorem pullbackD_map {U V : X.Opens} (hVU : V ≤ U) (x : Γ(X, U)) :
     pullbackD f a V (le_refl (a ⁻¹ᵁ V)) ((X.presheaf.map (homOfLE hVU).op).hom x)
       = (pullbackCotangentSheaf f a).presheaf.map
           (homOfLE ((Opens.map a.base).map (homOfLE hVU)).le).op
           (pullbackD f a U (le_refl (a ⁻¹ᵁ U)) x) := by
   rw [pullbackD_self, pullbackD_self, universalD_map f hVU x]
-  exact app_map_section (pullbackCotangentUnit f a) hVU (universalD f U x)
+  exact app_naturality (pullbackCotangentUnit f a) hVU (universalD f U x)
 
 end Naturality
 
@@ -166,25 +84,20 @@ section Adjoint
 
 variable {X S T : Scheme.{u}} (f : X ⟶ S) (a : T ⟶ X) (N : T.Modules)
 
-/-- The adjunction bijection of `DCAG.Smooth.pullbackCotangentSheafHomEquiv` is composition
-with the unit of `a^* ⊣ a_*`. -/
+/-- The morphism `Ω_{X/S} ⟶ a_* N` adjoint to `φ` is the unit of `a^* ⊣ a_*` followed by `a_* φ`. -/
 theorem pullbackCotangentSheafHomEquiv_eq (φ : pullbackCotangentSheaf f a ⟶ N) :
     pullbackCotangentSheafHomEquiv f a N φ
       = pullbackCotangentUnit f a ≫ (Scheme.Modules.pushforward a).map φ :=
   Adjunction.homEquiv_unit (Scheme.Modules.pullbackPushforwardAdjunction a) _ _ _
 
-/-- On sections, the morphism `Ω_{X/S} ⟶ a_*N` adjoint to `φ : a^*Ω_{X/S} ⟶ N` is `φ` composed
-with the unit of `a^* ⊣ a_*`. -/
+/-- The formula of `pullbackCotangentSheafHomEquiv_eq` on sections. -/
 theorem pullbackCotangentSheafHomEquiv_app (φ : pullbackCotangentSheaf f a ⟶ N) (U : X.Opens)
     (s : Γ(cotangentSheaf f, U)) :
     (pullbackCotangentSheafHomEquiv f a N φ).app U s
-      = φ.app (a ⁻¹ᵁ U) ((pullbackCotangentUnitApp f a U).hom s) := by
-  rw [pullbackCotangentSheafHomEquiv_eq]
-  rfl
+      = φ.app (a ⁻¹ᵁ U) ((pullbackCotangentUnitApp f a U).hom s) :=
+  congrArg (fun k => k.app U s) (pullbackCotangentSheafHomEquiv_eq f a N φ)
 
-/-- **Morphisms out of `Ω_{X/S}` are determined by the derivations they induce.** Two morphisms
-of sheaves of modules out of `Ω_{X/S}` whose composites with the universal derivation agree are
-equal. This is the uniqueness half of [Stacks Project, Tag 04BL] applied to `Ω_{X/S}`. -/
+/-- Two morphisms from `Ω_{X/S}` with the same derivation are equal (uniqueness in Stacks 04BL). -/
 theorem cotangentSheaf_hom_ext {F : X.Modules} {k₁ k₂ : cotangentSheaf f ⟶ F}
     (h : (universalDerivation (ringedSpaceHom f)).postcomp k₁.val
       = (universalDerivation (ringedSpaceHom f)).postcomp k₂.val) : k₁ = k₂ := by
@@ -193,8 +106,7 @@ theorem cotangentSheaf_hom_ext {F : X.Modules} {k₁ k₂ : cotangentSheaf f ⟶
     ((universalDerivation (ringedSpaceHom f)).postcomp k₁.val)
   exact (huniq k₁ rfl).trans (huniq k₂ h.symm).symm
 
-/-- The Leibniz rule for the derivation `b ↦ φ (d b)` induced by a morphism
-`φ : a^*Ω_{X/S} ⟶ N`, on sections over an open `V` of `X` and its full preimage. -/
+/-- The Leibniz rule for the derivation of a morphism `φ : a^* Ω_{X/S} ⟶ N`. -/
 theorem app_pullbackD_mul (φ : pullbackCotangentSheaf f a ⟶ N) (V : X.Opens)
     (b₁ b₂ : Γ(X, V)) :
     φ.app (a ⁻¹ᵁ V) (pullbackD f a V (le_refl (a ⁻¹ᵁ V)) (b₁ * b₂))
@@ -213,8 +125,8 @@ section Locality
 
 variable {X T : Scheme.{u}} (a : T ⟶ X) (N : T.Modules) {W : X.Opens}
 
-/-- The preimages of the basic opens of an affine open `W` contained in an open `V` cover the
-preimage of `V`, provided the morphism `a` maps into `W`. -/
+/-- If the image of `a` lies in the affine open `W`, the preimage of an open `V` is covered by the
+preimages of the basic opens of `W` contained in `V`. -/
 theorem preimage_le_iSup_preimage_basicOpen (hW : IsAffineOpen W)
     (hUW : (⊤ : T.Opens) ≤ a ⁻¹ᵁ W) (V : X.Opens) :
     a ⁻¹ᵁ V ≤ ⨆ g : {g : Γ(X, W) // X.basicOpen g ≤ V}, a ⁻¹ᵁ X.basicOpen g.1 := by
@@ -223,9 +135,8 @@ theorem preimage_le_iSup_preimage_basicOpen (hW : IsAffineOpen W)
     (hUW (Opens.mem_top t))
   exact Opens.mem_iSup.mpr ⟨⟨g, hg₁⟩, hg₂⟩
 
-/-- **Sections are determined on the preimages of basic opens.** Two sections of a sheaf of
-modules over the preimage of an open `V` of `X` which agree on the preimage of every basic open
-of an affine open `W` contained in `V` agree, provided `a` maps into `W`. -/
+/-- If the image of `a` lies in the affine open `W`, a section of `N` over the preimage of `V` is
+determined by its restrictions to the preimages of the basic opens of `W` contained in `V`. -/
 theorem section_ext_of_restrict_basicOpen (hW : IsAffineOpen W)
     (hUW : (⊤ : T.Opens) ≤ a ⁻¹ᵁ W) (V : X.Opens) (s t : Γ(N, a ⁻¹ᵁ V))
     (h : ∀ (g : Γ(X, W)) (hg : X.basicOpen g ≤ V),
@@ -237,13 +148,9 @@ theorem section_ext_of_restrict_basicOpen (hW : IsAffineOpen W)
     (a ⁻¹ᵁ V) (fun g ↦ homOfLE ((Opens.map a.base).map (homOfLE g.2)).le)
     (preimage_le_iSup_preimage_basicOpen a hW hUW V) s t fun g ↦ h g.1 g.2
 
-/-- **A derivation on a basic open is determined by the sections it comes from.** A map from the
-sections of `𝒪_X` over a basic open `X.basicOpen g` of an affine open `W` to the sections of a
-sheaf of modules over its preimage, which satisfies the Leibniz rule and vanishes on sections
-restricted from `W`, vanishes identically.
-
-The sections over `X.basicOpen g` are a localization of the sections over `W`, so this is
-`DCAG.Smooth.eq_zero_of_leibniz_of_apply_algebraMap_eq_zero`. -/
+/-- A map from the sections over a basic open of an affine open `W` to those of `N` over its
+preimage that satisfies the Leibniz rule and vanishes on the sections restricted from `W` is zero.
+-/
 theorem eq_zero_of_leibniz_basicOpen (hW : IsAffineOpen W) (g : Γ(X, W))
     (e : Γ(X, X.basicOpen g) → Γ(N, a ⁻¹ᵁ X.basicOpen g))
     (hmul : ∀ x y : Γ(X, X.basicOpen g),
@@ -276,12 +183,8 @@ section Uniqueness
 
 variable {X S T : Scheme.{u}} (f : X ⟶ S) (a : T ⟶ X) (N : T.Modules) {W : X.Opens}
 
-/-- Two morphisms `a^*Ω_{X/S} ⟶ N` inducing the same derivation of `Γ(X, W)` induce the same
-derivation of the sections over a basic open of `W`.
-
-Their difference satisfies the Leibniz rule and, by the hypothesis, kills the sections
-restricted from `W`, so it vanishes because `Γ(X, X.basicOpen g)` is a localization of
-`Γ(X, W)`. -/
+/-- Two morphisms `a^* Ω_{X/S} ⟶ N` with the same derivation on `Γ(X, W)` have the same derivation
+on the sections over every basic open of `W`. -/
 theorem app_pullbackD_ext_basicOpen (hW : IsAffineOpen W) (hUW : (⊤ : T.Opens) ≤ a ⁻¹ᵁ W)
     {φ ψ : pullbackCotangentSheaf f a ⟶ N}
     (h : ∀ b : Γ(X, W), φ.app ⊤ (pullbackD f a W hUW b) = ψ.app ⊤ (pullbackD f a W hUW b))
@@ -298,30 +201,21 @@ theorem app_pullbackD_ext_basicOpen (hW : IsAffineOpen W) (hUW : (⊤ : T.Opens)
           (φ.app (a ⁻¹ᵁ W) (pullbackD f a W (le_refl (a ⁻¹ᵁ W)) b))
         = N.presheaf.map (homOfLE hUW).op
           (ψ.app (a ⁻¹ᵁ W) (pullbackD f a W (le_refl (a ⁻¹ᵁ W)) b)) := by
-      rw [← app_map_section φ hUW, ← app_map_section ψ hUW,
+      rw [← app_naturality φ hUW, ← app_naturality ψ hUW,
         map_pullbackD f a W (le_refl (a ⁻¹ᵁ W)) hUW hUW b]
       exact h b
     have hfac : ∀ z : Γ(N, a ⁻¹ᵁ W),
         N.presheaf.map (homOfLE ((Opens.map a.base).map (homOfLE (X.basicOpen_le g))).le).op z
           = N.presheaf.map (homOfLE (le_top : a ⁻¹ᵁ X.basicOpen g ≤ ⊤)).op
-              (N.presheaf.map (homOfLE hUW).op z) := fun z ↦ by
-      rw [← Functor.map_comp_apply]
-      rfl
+              (N.presheaf.map (homOfLE hUW).op z) := fun z ↦
+      Functor.map_comp_apply N.presheaf _ _ z
     rw [pullbackD_map f a (X.basicOpen_le g) b,
-      app_map_section φ ((Opens.map a.base).map (homOfLE (X.basicOpen_le g))).le,
-      app_map_section ψ ((Opens.map a.base).map (homOfLE (X.basicOpen_le g))).le,
+      app_naturality φ ((Opens.map a.base).map (homOfLE (X.basicOpen_le g))).le,
+      app_naturality ψ ((Opens.map a.base).map (homOfLE (X.basicOpen_le g))).le,
       hfac, hfac, h0, sub_self]
 
-/-- **At most one morphism out of `a^*Ω_{X/S}` induces a given derivation.** Let `f : X ⟶ S` be
-a morphism of schemes, let `W` be an affine open of `X`, let `a : T ⟶ X` be a morphism mapping
-into `W`, and let `N` be a sheaf of modules on `T`. Two morphisms `a^*Ω_{X/S} ⟶ N` whose
-composites with the pullback `DCAG.Smooth.pullbackD` of the universal differential agree on
-the sections of `𝒪_X` over `W` are equal.
-
-This is the uniqueness half of the corepresentability of the derivation functor by
-`a^*Ω_{X/S}`, which is the form of the affine computation of [Stacks Project, Tag 01UM] that
-[Stacks Project, Tag 02H6] consumes. Neither `T` nor the open `V` of `S` below `W` is required
-to be affine, and no relation `W ≤ f ⁻¹ᵁ V` is needed: uniqueness is insensitive to the base. -/
+/-- Let `W` be an affine open of `X` that contains the image of `a : T ⟶ X`. Two morphisms `a^*
+Ω_{X/S} ⟶ N` with the same derivation `Γ(X, W) → Γ(T, N)` are equal. -/
 theorem pullbackCotangentSheaf_hom_ext (hW : IsAffineOpen W) (hUW : (⊤ : T.Opens) ≤ a ⁻¹ᵁ W)
     {φ ψ : pullbackCotangentSheaf f a ⟶ N}
     (h : ∀ b : Γ(X, W), φ.app ⊤ (pullbackD f a W hUW b) = ψ.app ⊤ (pullbackD f a W hUW b)) :
@@ -332,8 +226,8 @@ theorem pullbackCotangentSheaf_hom_ext (hW : IsAffineOpen W) (hUW : (⊤ : T.Ope
     intro V x
     rw [← pullbackD_self]
     refine section_ext_of_restrict_basicOpen a N hW hUW V _ _ fun g hg ↦ ?_
-    rw [← app_map_section φ ((Opens.map a.base).map (homOfLE hg)).le,
-      ← app_map_section ψ ((Opens.map a.base).map (homOfLE hg)).le,
+    rw [← app_naturality φ ((Opens.map a.base).map (homOfLE hg)).le,
+      ← app_naturality ψ ((Opens.map a.base).map (homOfLE hg)).le,
       ← pullbackD_map f a hg x]
     exact app_pullbackD_ext_basicOpen f a N hW hUW h g _
   refine (pullbackCotangentSheafHomEquiv f a N).injective (cotangentSheaf_hom_ext f ?_)

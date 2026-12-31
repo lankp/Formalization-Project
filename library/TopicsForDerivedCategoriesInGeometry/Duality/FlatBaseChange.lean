@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfae
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SectionSpaceFinitePart
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
@@ -59,7 +60,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -84,35 +84,35 @@ theorem isIso_push_sheafHom_map_upperTimesBaseChangeMap
     (hM : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) M.obj)
     (K : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
     (hTr : IsIso ((smallEtaleDerivedModulePullback B S hS g).map
-        (smallEtalePushforwardTrace B.contains_terminal f hXqc hXqs hYqs M K) ≫
+        (smallEtalePushforwardTrace f hXqc hXqs hYqs M K) ≫
       smallEtaleDerivedPullbackSheafHomMap g
         ((derivedModulePushforward B S hS f).obj M.obj) K.obj))
-    (hTr' : IsIso (smallEtalePushforwardTrace B.contains_terminal f'
-      (isQuasiCompactSpace_of_isPullback B.contains_terminal sq hXqc hYqs hY'qc)
-      (isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sq hXqs hY'qs) hY'qs
+    (hTr' : IsIso (smallEtalePushforwardTrace f'
+      (isQuasiCompactSpace_of_isPullback sq hXqc hYqs hY'qc)
+      (isAbsolutelyQuasiSeparated_of_isPullback sq hXqs hY'qs) hY'qs
       ((quasicoherentDerivedModulePullback g').obj M)
       ((quasicoherentDerivedModulePullback g).obj K)))
     (hρ' : IsIso (smallEtaleDerivedPullbackSheafHomMap g' M.obj
-      ((quasicoherentDerivedRightAdjoint B.contains_terminal f hXqc hXqs hYqs).obj K).obj)) :
+      ((quasicoherentDerivedRightAdjoint f hXqc hXqs hYqs).obj K).obj)) :
     IsIso ((derivedModulePushforward B S hS f').map (((smallEtaleDerivedSheafHom B S hS X').obj
       (op ((quasicoherentDerivedModulePullback g').obj M).obj)).map
-        ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hXqc hXqs hYqs hY'qc
+        ((quasicoherentDerivedRightAdjointBaseChangeMap sq hXqc hXqs hYqs hY'qc
           hY'qs
           hTor).app K).hom)) := by
-  have hfqc := isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hYqs hXqc f.hom
-  have hfqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.2
+  have hfqc := isQuasiCompact_of_isQuasiCompactSpace B S hS Y.2 hYqs hXqc f.hom
+  have hfqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS X.2
     hXqs f.hom
   have hBCM : IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w M.obj) :=
     isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS f g f' g' sq hfqc hfqs hTor
       M.obj M.property
   have hBCH : IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w
       (((smallEtaleDerivedSheafHom B S hS X).obj (op M.obj)).obj
-        ((quasicoherentDerivedRightAdjoint B.contains_terminal f hXqc hXqs hYqs).obj K).obj)) :=
+        ((quasicoherentDerivedRightAdjoint f hXqc hXqs hYqs).obj K).obj)) :=
     isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS f g f' g' sq hfqc hfqs hTor _
       (qcohDerived_smallEtaleDerivedSheafHom X _ _
-        (Or.inr ⟨hM, ((quasicoherentDerivedRightAdjoint B.contains_terminal f hXqc hXqs hYqs).obj
+        (Or.inr ⟨hM, ((quasicoherentDerivedRightAdjoint f hXqc hXqs hYqs).obj
           K).property⟩))
-  have h := smallEtalePushforwardTrace_baseChange B.contains_terminal sq hXqc hXqs hYqs hY'qc hY'qs
+  have h := smallEtalePushforwardTrace_baseChange sq hXqc hXqs hYqs hY'qc hY'qs
     hTor M K
   have h₀ := (congrArg IsIso h).mpr ((smallEtaleDerivedPullbackSheafHomMap_eq g _ _) ▸ hTr)
   have h₂ := isIso_of_isIso_comp₅ _ _ _ _ _ ?_ ?_ ?_ ?_ h₀
@@ -134,19 +134,19 @@ theorem isIso_upperTimesBaseChangeMap_app_of_isIso_of_reflects
     (hM : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) M.obj)
     (hMgen : (ObjectProperty.singleton M).IsWeakTriangulatedGenerator)
     (K : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (hTr : IsIso (smallEtalePushforwardTrace B.contains_terminal f hXqc hXqs hYqs M K))
-    (hTr' : IsIso (smallEtalePushforwardTrace B.contains_terminal f'
-      (isQuasiCompactSpace_of_isPullback B.contains_terminal sq hXqc hYqs hY'qc)
-      (isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sq hXqs hY'qs) hY'qs
+    (hTr : IsIso (smallEtalePushforwardTrace f hXqc hXqs hYqs M K))
+    (hTr' : IsIso (smallEtalePushforwardTrace f'
+      (isQuasiCompactSpace_of_isPullback sq hXqc hYqs hY'qc)
+      (isAbsolutelyQuasiSeparated_of_isPullback sq hXqs hY'qs) hY'qs
       ((quasicoherentDerivedModulePullback g').obj M)
       ((quasicoherentDerivedModulePullback g).obj K)))
     (hρ : IsIso (smallEtaleDerivedPullbackSheafHomMap g
       ((derivedModulePushforward B S hS f).obj M.obj) K.obj))
     (hρ' : IsIso (smallEtaleDerivedPullbackSheafHomMap g' M.obj
-      ((quasicoherentDerivedRightAdjoint B.contains_terminal f hXqc hXqs hYqs).obj K).obj))
+      ((quasicoherentDerivedRightAdjoint f hXqc hXqs hYqs).obj K).obj))
     (hrefl : ∀ E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X'.1 X'.2,
       IsZero ((quasicoherentDerivedPushforward B S hS g' hg'qc hg'qs).obj E) → IsZero E) :
-    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hXqc hXqs hYqs
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq hXqc hXqs hYqs
       hY'qc hY'qs
       hTor).app K) := by
   have h₂ := isIso_push_sheafHom_map_upperTimesBaseChangeMap sq hXqc hXqs hYqs hY'qc hY'qs hTor M
@@ -170,7 +170,7 @@ theorem isIso_upperTimesBaseChangeMap_app_of_isIso_of_reflects
     (((QcohDerived B S hS X').ι.commShiftIso a).app G).symm ≪≫
       (QcohDerived B S hS X').ι.mapIso e.symm
   let α :=
-    (quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hXqc hXqs hYqs hY'qc hY'qs
+    (quasicoherentDerivedRightAdjointBaseChangeMap sq hXqc hXqs hYqs hY'qc hY'qs
       hTor).app K
   let e (T : Space.QuasicoherentDerivedCategory.{u, u} B S hS X'.1 X'.2) : (P ⟶ T) ≃ (_ ⟶ T.obj) :=
     (QcohDerived B S hS X').fullyFaithfulι.homEquiv.trans eD.symm.homFromEquiv
@@ -198,18 +198,18 @@ quasi-affine (Stacks 03WO; GL26 Lemma 3.2,
 `AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`). -/
 theorem isIso_upperTimesBaseChange_app_of_isEtale_of_isIso_trace (sq : IsPullback u f g v)
     (hg : IsQcqsHom g) (hgp : IsProper B S hS g.hom) (hXN :
-      IsNoetherian B S hS B.contains_terminal X.1)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hv : IsEtale B S hS v.hom)
+      IsNoetherian B S hS X.1)
+    (hYN : IsNoetherian B S hS Y.1) (hv : IsEtale B S hS v.hom)
     (hvqa : AlgebraicSpace.IsQuasiAffineHom v) (hvf : IsFlat B S hS v.hom)
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (hTr : ∀ M : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
       RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) M.obj →
-        IsIso (smallEtalePushforwardTrace B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs M E))
+        IsIso (smallEtalePushforwardTrace g hg.srcQc hg.srcQs hg.tgtQs M E))
     (hTr' : ∀ M : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
       RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) M.obj →
-        IsIso (smallEtalePushforwardTrace B.contains_terminal f
-          (isQuasiCompactSpace_of_isPullback B.contains_terminal sq hg.srcQc hg.tgtQs hYN.1)
-          (isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sq hg.srcQs hYN.2.1) hYN.2.1
+        IsIso (smallEtalePushforwardTrace f
+          (isQuasiCompactSpace_of_isPullback sq hg.srcQc hg.tgtQs hYN.1)
+          (isAbsolutelyQuasiSeparated_of_isPullback sq hg.srcQs hYN.2.1) hYN.2.1
           ((quasicoherentDerivedModulePullback u).obj M)
           ((quasicoherentDerivedModulePullback v).obj E))) :
     IsIso ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E) := by
@@ -221,12 +221,12 @@ theorem isIso_upperTimesBaseChange_app_of_isEtale_of_isIso_trace (sq : IsPullbac
   have huqa : AlgebraicSpace.IsQuasiAffineHom u :=
     AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback hsq.flip hvqa
   have huqc : IsQuasiCompact B S hS u.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXN.2.1 hWN.1 u.hom
+    isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXN.2.1 hWN.1 u.hom
   have huqs : IsQuasiSeparated B S hS u.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal W.2 hWN.2.1
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS W.2 hWN.2.1
       u.hom
   obtain ⟨M, hMc, hMgen⟩ :=
-    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS B.contains_terminal X hg.srcQc
+    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS X hg.srcQc
       hg.srcQs
   have hM := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hg.srcQc hg.srcQs M).1 hMc
   rw [upperTimesBaseChange_eq]
@@ -251,9 +251,9 @@ It is `isIso_upperTimesBaseChange_app_of_isEtale_of_isIso_trace`: the trace maps
 @[paper GL26 "lem:neeman188" "second part (2), v étale quasi-affine"]
 theorem isIso_upperTimesBaseChange_app_of_isEtale (sq : IsPullback u f g v)
     (hg : IsQcqsHom g) (hgp : IsProper B S hS g.hom) (hXN :
-      IsNoetherian B S hS B.contains_terminal X.1)
-    (hZN : IsNoetherian B S hS B.contains_terminal Z.1) (hYN :
-      IsNoetherian B S hS B.contains_terminal Y.1)
+      IsNoetherian B S hS X.1)
+    (hZN : IsNoetherian B S hS Z.1) (hYN :
+      IsNoetherian B S hS Y.1)
     (hv : IsEtale B S hS v.hom) (hvqa : AlgebraicSpace.IsQuasiAffineHom v)
     (hvf : IsFlat B S hS v.hom) (E : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (hE : DplusQc Z E.obj) :
@@ -262,16 +262,16 @@ theorem isIso_upperTimesBaseChange_app_of_isEtale (sq : IsPullback u f g v)
   have hWN := BaseChange.isNoetherianSpace_of_isProperHom f hYN hfp
   refine isIso_upperTimesBaseChange_app_of_isEtale_of_isIso_trace sq hg hgp hXN hYN hv hvqa hvf E
     (fun M hM ↦ ?_) fun M hM ↦ ?_
-  · have hLM := (isPseudoCoherent_iff_isCoherent_homology B.contains_terminal X hXN M).1
+  · have hLM := (isPseudoCoherent_iff_isCoherent_homology X hXN M).1
       (RingedSite.isPseudoCoherent_of_isPerfect_general _ hM)
-    exact isIso_smallEtalePushforwardTrace_of_isProper B.contains_terminal g hgp hXN hZN M.obj
+    exact isIso_smallEtalePushforwardTrace_of_isProper g hgp hXN hZN M.obj
       ⟨hLM.1, hLM.2⟩
       E.obj hE
-  · have hLuM := (isPseudoCoherent_iff_isCoherent_homology B.contains_terminal W hWN
+  · have hLuM := (isPseudoCoherent_iff_isCoherent_homology W hWN
       ((quasicoherentDerivedModulePullback u).obj M)).1
       (RingedSite.isPseudoCoherent_of_isPerfect_general _
         (isPerfect_smallEtaleDerivedModulePullback u M.obj hM))
-    exact isIso_smallEtalePushforwardTrace_of_isProper B.contains_terminal f hfp hWN hYN
+    exact isIso_smallEtalePushforwardTrace_of_isProper f hfp hWN hYN
       ((quasicoherentDerivedModulePullback u).obj M).obj ⟨hLuM.1, hLuM.2⟩
       ((quasicoherentDerivedModulePullback v).obj E).obj
       ⟨isBoundedBelow_smallEtaleDerivedModulePullback_of_isEtale v hv E.obj hE.1,

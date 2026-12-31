@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Limits/ColimitComposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -75,7 +75,7 @@ def isColimitCofanSum {I₁ I₂ : Type*} {A Y V Z : D}
 
 variable [HasZeroMorphisms D]
 
-/-- **The composition of two cokernels is a cokernel.**  If `p : Z ⟶ X` is a cokernel of
+/-- If `p : Z ⟶ X` is a cokernel of
 `y : Y ⟶ Z` and `q : X ⟶ M` is a cokernel of `w : W ⟶ X`, and if an epimorphism `e : V ⟶ W`
 together with `v : V ⟶ Z` makes the square `v ≫ p = e ≫ w` commute, then `p ≫ q` is a cokernel
 of the morphism `d` out of a binary coproduct of `Y` and `V` whose two components are `y`

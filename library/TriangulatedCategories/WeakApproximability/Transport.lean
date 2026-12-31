@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Shift.Adjunction
 public import Mathlib.CategoryTheory.Triangulated.Adjunction
+import TriangulatedCategories.WeakApproximability.Characterizations
 public import TriangulatedCategories.WeakApproximability.CompactThick
 public import TriangulatedCategories.WeakApproximability.Recollement
 
@@ -78,16 +79,17 @@ omit [Preadditive C] [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive
 /-- A functor commuting with the shift maps `H[a,b]` into `F(H)[a,b]`. -/
 theorem shiftInterval_map_obj (F : C ⥤ D) [F.CommShift ℤ] {H X : C} {a b : ℤ}
     (hX : shiftInterval H a b X) : shiftInterval (F.obj H) a b (F.obj X) := by
-  obtain ⟨k, hk₁, hk₂, ⟨e⟩⟩ := hX
-  exact ⟨k, hk₁, hk₂, ⟨F.mapIso e ≪≫ (F.commShiftIso (-k)).app H⟩⟩
+  obtain ⟨k, hk₁, hk₂, ⟨e⟩⟩ := shiftInterval_iff.mp hX
+  exact shiftInterval_iff.mpr ⟨k, hk₁, hk₂, ⟨F.mapIso e ≪≫ (F.commShiftIso (-k)).app H⟩⟩
 
 /-- A triangulated functor preserving `Type w`-indexed coproducts maps `⟨H⟩^[a,b]` into
 `⟨F H⟩^[a,b]`. -/
 theorem envelope_map_obj (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated]
     [∀ J : Type w, PreservesColimitsOfShape (Discrete J) F] {H X : C} {a b : ℤ}
     (hX : envelope.{w} H a b X) : envelope.{w} (F.obj H) a b (F.obj X) := by
-  obtain ⟨Y, hY, ⟨r⟩⟩ := hX
-  exact ⟨F.obj Y, Coprod.map_obj F (fun Z hZ ↦ .of_mem _ (shiftInterval_map_obj F hZ)) hY,
+  obtain ⟨Y, hY, ⟨r⟩⟩ := envelope_iff.mp hX
+  exact envelope_iff.mpr ⟨F.obj Y,
+    Coprod.map_obj F (fun Z hZ ↦ .of_mem _ (shiftInterval_map_obj F hZ)) hY,
     ⟨r.map F⟩⟩
 
 /-! ### Zero detection -/
@@ -96,8 +98,7 @@ omit [Pretriangulated C] in
 /-- Zero detection by the shifts is invariant under isomorphism. -/
 theorem isZeroDetecting_of_iso {G G' : C} (e : G ≅ G') (hG : IsZeroDetecting G) :
     IsZeroDetecting G' := by
-  intro E hE
-  refine hG fun n f ↦ ?_
+  refine isZeroDetecting_iff.mpr fun {E} hE ↦ isZeroDetecting_iff.mp hG fun n f ↦ ?_
   have h := hE n ((shiftFunctor C n).map e.inv ≫ f)
   rw [← cancel_epi ((shiftFunctor C n).map e.inv)]
   simpa using h
@@ -111,9 +112,9 @@ omit [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulat
 zero-detecting object. -/
 theorem isZeroDetecting_functor_obj {G : C} (hG : IsZeroDetecting G) :
     IsZeroDetecting (e.functor.obj G) := by
-  intro E hE
+  refine isZeroDetecting_iff.mpr fun {E} hE ↦ ?_
   have hz : IsZero (e.inverse.obj E) := by
-    refine hG fun n f ↦ ?_
+    refine isZeroDetecting_iff.mp hG fun n f ↦ ?_
     apply e.functor.map_injective
     rw [Functor.map_zero]
     have h := hE n ((e.functor.commShiftIso n).inv.app G ≫ e.functor.map f ≫
@@ -133,8 +134,10 @@ theorem isZeroDetecting_functor_obj_iff (G : C) :
   have : e.symm.functor.Additive := inferInstanceAs e.inverse.Additive
   have h' : IsZeroDetecting (e.symm.functor.obj (e.functor.obj G)) :=
     isZeroDetecting_functor_obj e.symm h
+  rw [isZeroDetecting_iff]
   intro E hE
-  exact isZeroDetecting_of_iso (e.unitIso.app G).symm h' hE
+  exact (isZeroDetecting_iff (G := (𝟭 C).obj G)).mp
+    (isZeroDetecting_of_iso (e.unitIso.app G).symm h') hE
 
 /-! ### `t`-structures -/
 
@@ -226,6 +229,7 @@ noncomputable def WeakApproximationData.transport
 universes, for a fixed coproduct universe `w`. -/
 theorem isWeaklyApproximable_iff_of_equivalence [e.inverse.IsTriangulated] :
     IsWeaklyApproximable.{w} C ↔ IsWeaklyApproximable.{w} D := by
+  rw [isWeaklyApproximable_iff, isWeaklyApproximable_iff]
   exact ⟨fun ⟨W⟩ ↦ ⟨W.transport e⟩, fun ⟨W⟩ ↦ ⟨W.transport e.symm⟩⟩
 
 omit [e.functor.Additive] [e.inverse.CommShift ℤ] in
@@ -420,6 +424,34 @@ noncomputable def Recollement.transport (R : Recollement DZ D DU) : Recollement 
   second_distinguished X :=
     transport_distinguished eU eZ eD R.iLowerAdj R.jStarAdj R.secondConnecting
       R.second_distinguished X
+
+omit [eZ.functor.Additive] [eD.functor.Additive] [eU.functor.Additive] in
+/-- The inclusion `i_*` of the transported recollement. -/
+@[simp]
+theorem Recollement.transport_iLower (R : Recollement DZ D DU) :
+    (transport eZ eD eU R).iLower = eZ.inverse ⋙ R.iLower ⋙ eD.functor :=
+  rfl
+
+omit [eZ.functor.Additive] [eD.functor.Additive] [eU.functor.Additive] in
+/-- The functor `i^*` of the transported recollement. -/
+@[simp]
+theorem Recollement.transport_iStar (R : Recollement DZ D DU) :
+    (transport eZ eD eU R).iStar = eD.inverse ⋙ R.iStar ⋙ eZ.functor :=
+  rfl
+
+omit [eZ.functor.Additive] [eD.functor.Additive] [eU.functor.Additive] in
+/-- The restriction `j^*` of the transported recollement. -/
+@[simp]
+theorem Recollement.transport_jStar (R : Recollement DZ D DU) :
+    (transport eZ eD eU R).jStar = eD.inverse ⋙ R.jStar ⋙ eU.functor :=
+  rfl
+
+omit [eZ.functor.Additive] [eD.functor.Additive] [eU.functor.Additive] in
+/-- The functor `j_!` of the transported recollement. -/
+@[simp]
+theorem Recollement.transport_jShriek (R : Recollement DZ D DU) :
+    (transport eZ eD eU R).jShriek = eU.inverse ⋙ R.jShriek ⋙ eD.functor :=
+  rfl
 
 end Recollement
 

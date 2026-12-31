@@ -2,69 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/PerfectApproximation/OneStep.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.Schemes.Modules.TildeExactness
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.OneStepReduction
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.BasicProperties
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Perfect.KoszulSpreadingOut
-public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildePseudoCoherent
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
 public import Preliminaries.MoreOnAlgebra.Homotopy
-public import Preliminaries.CohomologyOfSheaves.Perfect.SupportedCohomology
+public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildePseudoCoherent
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.Relative
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 
 /-!
-# The one-step construction for approximation by perfect complexes
+# Perfect objects that map onto the cohomology of highest degree
 
-Fix a scheme `X`, a closed subset `T` and an object `F` of the derived category of
-`𝒪_X`-modules whose cohomology vanishes above a degree `t`. The one-step construction of the
-proof of Tag 08EQ produces a perfect object supported on `T`, with the same vanishing, mapping
-to `F` surjectively on `H^t`. This file supplies two of its ingredients: the passage from
-finitely many such maps to a single one, and the perfect object itself on an affine scheme,
-namely the sheafified Koszul complex on equations cutting out `T`.
+Let `X` be a scheme, `T ⊆ X` a subset and `F` an object of `D(𝒪_X)`. Finitely many morphisms to `F`
+from perfect objects supported on `T` factor through one such morphism. On an affine scheme the
+Koszul complex of `f₁, …, f_r` gives a perfect object supported on `V(f₁, …, f_r)`.
 
 ## Main results
 
-* `DerivedCategory.exists_comp_eq_of_fin` and `DerivedCategory.exists_epi_homology_of_fin`:
-  finitely many morphisms to `F` from objects of a class stable in the middle of a
-  distinguished triangle factor through a single morphism from such an object, the biproduct of
-  their sources; if they are jointly epimorphic on `H^t`, that morphism is epimorphic on `H^t`.
-* `AlgebraicGeometry.PerfectApproximation.exists_isAdmissible_epi_homology_of_fin`: the same for
-  the perfect objects supported on `T`, giving exactly the conclusion that the hypothesis
-  `hstep` of `AlgebraicGeometry.PerfectApproximation.approximationHolds_of_oneStep` asks for.
+* `DerivedCategory.exists_comp_eq_of_fin`: finitely many morphisms to `F` from objects of a class
+  that is stable in the middle of distinguished triangles factor through one.
+* `AlgebraicGeometry.PerfectApproximation.exists_isAdmissible_epi_homology_of_fin`: finitely many
+  morphisms from perfect objects supported on `T` that are jointly epimorphic on `Hᵗ` give one that
+  is epimorphic on `Hᵗ`.
 * `DCAG.AffineTilde.isAdmissible_Q_obj_tildeComplex_extend_seqComplex`: the complex of
-  `𝒪_{Spec R}`-modules associated to the Koszul complex of `f₁, …, f_r`, placed in the
-  cohomological degrees `-r, …, 0`, is perfect and has cohomology supported on
-  `V(f₁, …, f_r)`; by
-  `DCAG.AffineTilde.isZero_homology_Q_obj_tildeComplex_extend_seqComplex` its cohomology
-  vanishes in positive degrees.
-
-## Implementation notes
-
-A pretriangulated category has finite biproducts, so the direct sum appearing in the source's
-"taking a finite direct sum of these maps" is available in `D(C)` with no extra hypothesis, and
-the split triangle `P₁ ⟶ P₁ ⊞ P₂ ⟶ P₂` is distinguished. Both the perfectness and the
-cohomological support of a biproduct therefore follow from their two-out-of-three forms, so the
-assembly is stated for an arbitrary class of objects with that stability.
-
-Perfectness of a complex does not transport across `~` in the generality in which
-`m`-pseudo-coherence does (Tag 08E7), but it does not need to: the Koszul complex is a bounded
-complex of finite free modules, so the complex it determines on `Spec R` is *strictly* perfect,
-and Tag 08CM's definition is met with the one-member covering by the whole space. Perfectness
-is read at `DCAG.Cohomology.PerfectComplexes.IsPerfect`, the spelling of
-`AlgebraicGeometry.PerfectApproximation.IsAdmissible`; it is the same predicate as
-`AlgebraicGeometry.RingedSpace.IsPerfect` at coinciding universes.
-
-The cohomological support of the Koszul complex comes from Tag 0663: the ideal generated by the
-sequence annihilates every Koszul homology module, so at a point where some `f i` is invertible
-the stalk of the associated sheaf vanishes.
+  `𝒪_{Spec R}`-modules of the Koszul complex of `f₁, …, f_r` is perfect and has cohomology supported
+  on `V(f₁, …, f_r)`.
 
 ## References
 
-* [Stacks Project, Tag 08EQ](https://stacks.math.columbia.edu/tag/08EQ)
-* [Stacks Project, Tag 08CM](https://stacks.math.columbia.edu/tag/08CM)
-* [Stacks Project, Tag 0663](https://stacks.math.columbia.edu/tag/0663)
+* [Stacks, Tag 08EQ](https://stacks.math.columbia.edu/tag/08EQ)
+* [Stacks, Tag 08CM](https://stacks.math.columbia.edu/tag/08CM)
+* [Stacks, Tag 0663](https://stacks.math.columbia.edu/tag/0663)
 -/
 
 @[expose] public noncomputable section
@@ -78,8 +57,8 @@ universe w v u
 
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
 
-/-- The middle vertex of a distinguished triangle whose outer vertices have vanishing
-cohomology in degree `n` has vanishing cohomology in degree `n`. -/
+/-- If `Hⁿ` of the outer objects of a distinguished triangle vanishes, then so does `Hⁿ` of the
+middle one. -/
 theorem isZero_homology_obj₂_of_distinguished (T : Triangle (DerivedCategory C))
     (hT : T ∈ distTriang (DerivedCategory C)) (n : ℤ)
     (h₁ : IsZero ((homologyFunctor C n).obj T.obj₁))
@@ -90,9 +69,9 @@ theorem isZero_homology_obj₂_of_distinguished (T : Triangle (DerivedCategory C
   rw [IsZero.iff_id_eq_zero]
   exact (cancel_mono ((homologyFunctor C n).map T.mor₂)).1 (h₃.eq_of_tgt _ _)
 
-/-- Finitely many morphisms to `F` from objects of a class `R` containing the zero objects and
-stable in the middle of a distinguished triangle all factor through a single morphism to `F`
-from an object of `R`, namely the biproduct of their sources. -/
+/-- Let `R` be a class of objects of the derived category that contains the zero objects and is
+stable in the middle of distinguished triangles. Finitely many morphisms to `F` from objects of `R`
+without cohomology above the degree `t` factor through one morphism to `F` from such an object. -/
 theorem exists_comp_eq_of_fin {F : DerivedCategory C} (R : DerivedCategory C → Prop)
     (hR₀ : ∀ Z : DerivedCategory C, IsZero Z → R Z)
     (hR₂ : ∀ T : Triangle (DerivedCategory C), T ∈ distTriang (DerivedCategory C) →
@@ -106,21 +85,22 @@ theorem exists_comp_eq_of_fin {F : DerivedCategory C} (R : DerivedCategory C →
   induction n with
   | zero =>
     exact ⟨0, hR₀ _ (isZero_zero _),
-      fun i _ => (homologyFunctor C i).map_isZero (isZero_zero _), 0, fun j => j.elim0⟩
+      fun i _ ↦ (homologyFunctor C i).map_isZero (isZero_zero _), 0, fun j ↦ j.elim0⟩
   | succ n ih =>
-    obtain ⟨Z', hZ', hZ'van, γ', hγ'⟩ := ih (fun k => P k.succ) (fun k => hP k.succ)
-      (fun k => hvan k.succ) (fun k => α k.succ)
+    obtain ⟨Z', hZ', hZ'van, γ', hγ'⟩ := ih (fun k ↦ P k.succ) (fun k ↦ hP k.succ)
+      (fun k ↦ hvan k.succ) (fun k ↦ α k.succ)
     refine ⟨P 0 ⊞ Z', ?_, ?_, biprod.desc (α 0) γ', ?_⟩
     · exact hR₂ _ (binaryBiproductTriangle_distinguished (P 0) Z') (hP 0) hZ'
     · intro i hi
       exact isZero_homology_obj₂_of_distinguished _
         (binaryBiproductTriangle_distinguished (P 0) Z') i (hvan 0 i hi) (hZ'van i hi)
-    · refine Fin.cases ⟨biprod.inl, by simp⟩ (fun k => ?_)
+    · refine Fin.cases ⟨biprod.inl, by simp⟩ (fun k ↦ ?_)
       obtain ⟨u, hu⟩ := hγ' k
       exact ⟨u ≫ biprod.inr, by rw [Category.assoc, biprod.inr_desc, hu]⟩
 
-/-- A jointly epimorphic finite family of morphisms to `F` is dominated, in degree `t`, by a
-single morphism to `F` from an object of `R`. -/
+/-- Let `R` be as in `exists_comp_eq_of_fin`. If finitely many morphisms to `F` from objects of `R`
+without cohomology above the degree `t` are jointly epimorphic on `Hᵗ`, then there is one morphism
+to `F` from such an object that is an epimorphism on `Hᵗ`. -/
 theorem exists_epi_homology_of_fin {F : DerivedCategory C} (R : DerivedCategory C → Prop)
     (hR₀ : ∀ Z : DerivedCategory C, IsZero Z → R Z)
     (hR₂ : ∀ T : Triangle (DerivedCategory C), T ∈ distTriang (DerivedCategory C) →
@@ -135,7 +115,7 @@ theorem exists_epi_homology_of_fin {F : DerivedCategory C} (R : DerivedCategory 
       (∀ i : ℤ, t < i → IsZero ((homologyFunctor C i).obj Z)) ∧
         ∃ γ : Z ⟶ F, Epi ((homologyFunctor C t).map γ) := by
   obtain ⟨Z, hZ, hZvan, γ, hγ⟩ := exists_comp_eq_of_fin R hR₀ hR₂ t n P hP hvan α
-  refine ⟨Z, hZ, hZvan, γ, ⟨fun {Y} g₁ g₂ hg => hjoint Y g₁ g₂ fun j => ?_⟩⟩
+  refine ⟨Z, hZ, hZvan, γ, ⟨fun {Y} g₁ g₂ hg ↦ hjoint Y g₁ g₂ fun j ↦ ?_⟩⟩
   obtain ⟨u, hu⟩ := hγ j
   rw [← hu, Functor.map_comp, Category.assoc, Category.assoc, hg]
 
@@ -149,24 +129,19 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable (X : Scheme.{u})
 
-/-- A zero object of the derived category of `𝒪_X`-modules is admissible for every subset. -/
+/-- A zero object of `D(𝒪_X)` is perfect with cohomology supported on `T`. -/
 theorem isAdmissible_of_isZero (T : Set X) {P : DerivedCategory.{u + 1} X.Modules}
     (hP : IsZero P) : IsAdmissible X T P := by
   refine ⟨RingedSpace.isPerfect_of_isZero.{u, u + 1} (X := X.toRingedSpace) hP,
-    fun i x _ => ?_⟩
+    fun i x _ ↦ ?_⟩
   refine (SheafOfModules.isZero_stalkFunctor_obj_iff X.ringCatSheaf x _).1 ?_
   have hzero : IsZero ((DerivedCategory.homologyFunctor X.Modules i).obj P) :=
     Functor.map_isZero _ hP
   exact Functor.map_isZero _ hzero
 
-/-- **The one-step construction, assembled from finitely many pieces.** Let `F` be an object of
-the derived category of `𝒪_X`-modules and `t` a degree. Given finitely many perfect objects
-supported on `T`, each with vanishing cohomology above `t`, mapping to `F` so that the induced
-maps on `H^t` are jointly epimorphic, there is a single such object mapping to `F` by an
-epimorphism on `H^t`.
-
-This is the conclusion required by the hypothesis `hstep` of
-`AlgebraicGeometry.PerfectApproximation.approximationHolds_of_oneStep`. -/
+/-- Let `P₁, …, P_n` be perfect objects supported on `T` without cohomology above the degree `t`,
+with morphisms to `F` that are jointly epimorphic on `Hᵗ`. Then there is one such object with a
+morphism to `F` that is an epimorphism on `Hᵗ`. -/
 theorem exists_isAdmissible_epi_homology_of_fin (T : Set X) (t : ℤ)
     (F : DerivedCategory.{u + 1} X.Modules) (n : ℕ)
     (P : Fin n → DerivedCategory.{u + 1} X.Modules) (hP : ∀ j, IsAdmissible X T (P j))
@@ -181,15 +156,15 @@ theorem exists_isAdmissible_epi_homology_of_fin (T : Set X) (t : ℤ)
       (∀ i : ℤ, t < i → IsZero ((DerivedCategory.homologyFunctor X.Modules i).obj P')) ∧
         ∃ α' : P' ⟶ F, Epi ((DerivedCategory.homologyFunctor X.Modules t).map α') :=
   DerivedCategory.exists_epi_homology_of_fin (IsAdmissible X T)
-    (fun _ hZ => isAdmissible_of_isZero X T hZ)
-    (fun S hS h₁ h₃ => isAdmissible_obj₂_of_distinguished X T S hS h₁ h₃)
+    (fun _ hZ ↦ isAdmissible_of_isZero X T hZ)
+    (fun S hS h₁ h₃ ↦ isAdmissible_obj₂_of_distinguished X T S hS h₁ h₃)
     t n P hP hvan α hjoint
 
 end AlgebraicGeometry.PerfectApproximation
 
 namespace DCAG.AffineTilde
 
-open AlgebraicGeometry
+open _root_.AlgebraicGeometry
 
 universe u
 
@@ -197,8 +172,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {R : CommRingCat.{u}} {r : ℕ}
 
-/-- Each term of the Koszul complex of `r` elements, placed in the cohomological degrees
-`-r, …, 0`, is a finite free module: it is an exterior power of `Rʳ`, or zero. -/
+/-- The terms of the Koszul complex of `f₁, …, f_r`, in the cohomological degrees `-r, …, 0`, are
+finite free modules. -/
 theorem finite_free_extend_seqComplex_X (f : Fin r → R) (i : ℤ) :
     Module.Finite R (((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat).X i) ∧
       Module.Free R (((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat).X i) := by
@@ -218,8 +193,8 @@ theorem finite_free_extend_seqComplex_X (f : Fin r → R) (i : ℤ) :
       ModuleCat.isZero_iff_subsingleton.mp hz
     exact ⟨Module.Finite.of_finite, inferInstance⟩
 
-/-- The Koszul complex of `r` elements, placed in the cohomological degrees `-r, …, 0`, has
-zero terms outside that range. -/
+/-- The Koszul complex of `f₁, …, f_r` has zero terms outside the cohomological degrees `-r, …, 0`.
+-/
 theorem isZero_extend_seqComplex_X_of_lt_or_lt (f : Fin r → R) (i : ℤ)
     (hi : i < -(r : ℤ) ∨ 0 < i) :
     IsZero (((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat).X i) := by
@@ -233,20 +208,19 @@ theorem isZero_extend_seqComplex_X_of_lt_or_lt (f : Fin r → R) (i : ℤ)
       ((Koszul.seqComplex f).extendXIso ComplexShape.embeddingDownNat hj)
   · exact (Koszul.seqComplex f).isZero_extend_X ComplexShape.embeddingDownNat i (by simpa using h)
 
-/-- **The sheafified Koszul complex is strictly perfect.** The complex of
-`𝒪_{Spec R}`-modules associated to the Koszul complex of `f₁, …, f_r`, placed in the
-cohomological degrees `-r, …, 0`, is bounded with finite free terms. -/
+/-- The complex of `𝒪_{Spec R}`-modules of the Koszul complex of `f₁, …, f_r` is strictly perfect.
+-/
 theorem isStrictlyPerfect_tildeComplex_extend_seqComplex (f : Fin r → R) :
     StrictlyPerfect.IsStrictlyPerfect (X := (Spec R).toRingedSpace)
       (tildeComplex ((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat)) := by
   refine isStrictlyPerfect_tildeComplex _ ?_ (finite_free_extend_seqComplex_X f)
-  refine Set.Finite.subset (Set.finite_Icc (-(r : ℤ)) 0) fun i hi => ?_
+  refine Set.Finite.subset (Set.finite_Icc (-(r : ℤ)) 0) fun i hi ↦ ?_
   simp only [Set.mem_ofPred_eq] at hi
   refine Set.mem_Icc.2 ⟨?_, ?_⟩ <;> by_contra hcon
   · exact hi (isZero_extend_seqComplex_X_of_lt_or_lt f i (Or.inl (by lia)))
   · exact hi (isZero_extend_seqComplex_X_of_lt_or_lt f i (Or.inr (by lia)))
 
-/-- A localization of a module annihilated by an element of the localizing submonoid vanishes. -/
+/-- The localization of a module at a submonoid that contains an element annihilating it is zero. -/
 theorem subsingleton_of_annihilator_of_isLocalizedModule {A M N : Type*} [CommRing A]
     [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N] (S : Submonoid A)
     (φ : M →ₗ[A] N) [IsLocalizedModule S φ] (a : S)
@@ -257,10 +231,9 @@ theorem subsingleton_of_annihilator_of_isLocalizedModule {A M N : Type*} [CommRi
     change (a : A) • IsLocalizedModule.mk' φ m s = (a : A) • (0 : N)
     rw [← IsLocalizedModule.mk'_smul, (Module.mem_annihilator.mp ha) m,
       IsLocalizedModule.mk'_zero, smul_zero]
-  exact ⟨fun x y => (hzero x).trans (hzero y).symm⟩
+  exact ⟨fun x y ↦ (hzero x).trans (hzero y).symm⟩
 
-/-- The stalk of `M̃` at a point off the vanishing locus of an element annihilating `M` is
-zero. -/
+/-- The stalk of `M̃` at a prime that does not contain an element annihilating `M` is zero. -/
 theorem isZero_stalk_tilde_of_annihilator (M : ModuleCat.{u} R) (x : PrimeSpectrum R) (a : R)
     (ha : a ∈ Module.annihilator R M) (hx : a ∉ x.asIdeal) :
     IsZero ((tilde M).presheaf.stalk x) :=
@@ -269,8 +242,8 @@ theorem isZero_stalk_tilde_of_annihilator (M : ModuleCat.{u} R) (x : PrimeSpectr
       (tilde.toStalk M x).hom ⟨a, hx⟩ ha
   AddCommGrpCat.isZero_of_subsingleton _
 
-/-- The cohomology sheaves of the complex of `𝒪_{Spec R}`-modules associated to a complex of
-`R`-modules are the sheaves associated to its cohomology modules: `~` is exact. -/
+/-- The cohomology sheaves of the complex of `𝒪_{Spec R}`-modules of a complex `M` of `R`-modules
+are the sheaves of the cohomology modules of `M`. -/
 theorem nonempty_homology_Q_obj_tildeComplex_iso (M : CochainComplex (ModuleCat.{u} R) ℤ)
     (n : ℤ) :
     Nonempty ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj
@@ -282,17 +255,17 @@ theorem nonempty_homology_Q_obj_tildeComplex_iso (M : CochainComplex (ModuleCat.
       (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) ≪≫
     (M.sc n).mapHomologyIso (tilde.functor R)⟩
 
-/-- `~` of the homology of the Koszul complex, placed in the cohomological degrees `-r, …, 0`,
-vanishes in positive degrees. -/
+/-- The sheaves of the homology modules of the Koszul complex vanish in positive cohomological
+degrees. -/
 private theorem isZero_tilde_homology_extend_seqComplex (f : Fin r → R) (n : ℤ) (hn : 0 < n) :
     IsZero ((tilde.functor R).obj
       (((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat).homology n)) :=
   (tilde.functor R).map_isZero
     (((Koszul.seqComplex f).extend_exactAt ComplexShape.embeddingDownNat n
-      (fun j => by simp only [ComplexShape.embeddingDownNat_f]; lia)).isZero_homology)
+      (fun j ↦ by simp only [ComplexShape.embeddingDownNat_f]; lia)).isZero_homology)
 
-/-- The sheafified Koszul complex, placed in the cohomological degrees `-r, …, 0`, has
-vanishing cohomology in positive degrees. -/
+/-- The complex of `𝒪_{Spec R}`-modules of the Koszul complex has no cohomology in positive degrees.
+-/
 theorem isZero_homology_Q_obj_tildeComplex_extend_seqComplex (f : Fin r → R) (n : ℤ)
     (hn : 0 < n) :
     IsZero ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj
@@ -302,8 +275,8 @@ theorem isZero_homology_Q_obj_tildeComplex_extend_seqComplex (f : Fin r → R) (
     ((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat) n
   exact IsZero.of_iso (isZero_tilde_homology_extend_seqComplex f n hn) e
 
-/-- **The sheafified Koszul complex is supported on the zero locus of its sequence.** Away from
-that locus one of the `f i` is invertible, and it annihilates every Koszul homology module. -/
+/-- The cohomology of the complex of `𝒪_{Spec R}`-modules of the Koszul complex of `f₁, …, f_r` is
+supported on `V(f₁, …, f_r)`. -/
 theorem cohomologySupportedOn_Q_obj_tildeComplex_extend_seqComplex (f : Fin r → R) :
     CohomologySupportedOn (Spec R).ringCatSheaf (PrimeSpectrum.zeroLocus (Set.range f))
       (DerivedCategory.Q.obj
@@ -313,7 +286,7 @@ theorem cohomologySupportedOn_Q_obj_tildeComplex_extend_seqComplex (f : Fin r �
   obtain ⟨e⟩ := nonempty_homology_Q_obj_tildeComplex_iso
     ((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat) n
   set S := Scheme.Modules.toPresheaf (Spec R) ⋙
-    TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x with hS
+    TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x
   change IsZero (S.obj ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj
     (DerivedCategory.Q.obj
       (tildeComplex ((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat)))))
@@ -322,16 +295,15 @@ theorem cohomologySupportedOn_Q_obj_tildeComplex_extend_seqComplex (f : Fin r �
   · refine IsZero.of_iso ?_ (S.mapIso ((tilde.functor R).mapIso
       ((Koszul.seqComplex f).extendHomologyIso ComplexShape.embeddingDownNat
         (j := (-n).toNat) (j' := n) (by simp only [ComplexShape.embeddingDownNat_f]; lia))))
-    have hx' : ¬ ∀ j, f j ∈ x.asIdeal := fun hh => hx (by rintro _ ⟨j, rfl⟩; exact hh j)
+    have hx' : ¬ ∀ j, f j ∈ x.asIdeal := fun hh ↦ hx (by rintro _ ⟨j, rfl⟩; exact hh j)
     obtain ⟨j, hj⟩ := Classical.not_forall.mp hx'
     exact isZero_stalk_tilde_of_annihilator _ x (f j)
       ((Koszul.koszulSeq_smul_nullHomotopic_and_span_le_annihilator f).2 _
         (Ideal.subset_span ⟨j, rfl⟩)) hj
   · exact S.map_isZero (isZero_tilde_homology_extend_seqComplex f n (not_le.1 hn))
 
-/-- **The sheafified Koszul complex is perfect.** The object of the derived category of
-`𝒪_{Spec R}`-modules represented by the Koszul complex of `f₁, …, f_r` is perfect, being
-represented by a strictly perfect complex. -/
+/-- The complex of `𝒪_{Spec R}`-modules of the Koszul complex of `f₁, …, f_r` is a perfect object of
+`D(𝒪_{Spec R})`. -/
 theorem isPerfect_Q_obj_tildeComplex_extend_seqComplex (f : Fin r → R) :
     DCAG.Cohomology.PerfectComplexes.IsPerfect (X := (Spec R).toRingedSpace)
       (DerivedCategory.Q.obj
@@ -339,8 +311,8 @@ theorem isPerfect_Q_obj_tildeComplex_extend_seqComplex (f : Fin r → R) :
   RingedSpace.isPerfect_Q_obj_of_isStrictlyPerfect.{u, u + 1} (X := (Spec R).toRingedSpace)
     (isStrictlyPerfect_tildeComplex_extend_seqComplex f)
 
-/-- **The sheafified Koszul complex is an admissible approximating object for the zero locus of
-its sequence**: it is perfect and its cohomology is supported on `V(f₁, …, f_r)`. -/
+/-- The complex of `𝒪_{Spec R}`-modules of the Koszul complex of `f₁, …, f_r` is perfect with
+cohomology supported on `V(f₁, …, f_r)`. -/
 theorem isAdmissible_Q_obj_tildeComplex_extend_seqComplex (f : Fin r → R) :
     PerfectApproximation.IsAdmissible (Spec R) (PrimeSpectrum.zeroLocus (Set.range f))
       (DerivedCategory.Q.obj
@@ -349,5 +321,3 @@ theorem isAdmissible_Q_obj_tildeComplex_extend_seqComplex (f : Fin r → R) :
     cohomologySupportedOn_Q_obj_tildeComplex_extend_seqComplex f⟩
 
 end DCAG.AffineTilde
-
-end

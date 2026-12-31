@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Localization/BifunctorCommShiftTwo.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,48 +12,25 @@ public import Mathlib.CategoryTheory.Shift.CommShiftTwo
 public import Mathlib.CategoryTheory.Shift.Localization
 
 /-!
-# A bifunctor induced through two localizations commutes with the shifts in both variables
+# Bifunctors on localizations and shifts in both variables
 
-Let `L₁ : C₁ ⥤ D₁` be a localization functor for a morphism property `W₁` and `L₂ : C₂ ⥤ D₂` one
-for `W₂`, let the five categories `C₁`, `C₂`, `D₁`, `D₂`, `E` carry shifts by an additive
-commutative monoid `M` with `L₁` and `L₂` compatible with them, and let a bifunctor
-`G : C₁ ⥤ C₂ ⥤ E` factor through `L₁` and `L₂` as `G' : D₁ ⥤ D₂ ⥤ E` in the sense of
-`CategoryTheory.Localization.Lifting₂`.  This file proves that if `G` commutes with the shifts in
-both variables — `CategoryTheory.Functor.CommShift₂` for a `CategoryTheory.CommShift₂Setup` on
-`E`, so including the sign coherence between the two variables — then so does `G'`.
+Let `L₁ : C₁ ⥤ D₁` and `L₂ : C₂ ⥤ D₂` be localization functors that commute with shifts by an
+additive commutative monoid `M`, and let `G' : D₁ ⥤ D₂ ⥤ E` be induced by a bifunctor
+`G : C₁ ⥤ C₂ ⥤ E`. If `G` commutes with the shifts in both variables, with given signs, then so does
+`G'`.
 
-This is the two-variable analogue of Mathlib's one-variable
-`CategoryTheory.Functor.commShiftOfLocalization`. No
-`CategoryTheory.MorphismProperty.IsCompatibleWithShift` is assumed, only that the two localization
-functors commute with the shifts, so the result applies to shifts on `D₁`, `D₂` that were not
-obtained by transport along the localizations.
+## Main definitions
+
+* `CategoryTheory.Localization.bifunctorCommShiftIso`: the commutation isomorphism of `G'` in the
+  second variable
+* `CategoryTheory.Functor.CommShift₂.ofLocalization`: the bifunctor `G'` commutes with the shifts
+* `CategoryTheory.Functor.CommShift₂.ofLocalizationInt`: the case of the shifts by `ℤ` with the sign
+  `(-1) ^ (p * q)`
 
 ## Main results
 
-* `CategoryTheory.Functor.CommShift.ofConj`: `CategoryTheory.Functor.CommShift.ofIso` with the
-  resulting family of commutation isomorphisms prescribed on the nose.
-* `CategoryTheory.Localization.Lifting₂.precompSnd`: a bifunctor precomposed in the second
-  variable lifts the corresponding precomposite, given an isomorphism `S ⋙ L₂ ≅ L₂ ⋙ S'`.
-* `CategoryTheory.Localization.bifunctorCommShiftIso`: **the commutation isomorphism in the
-  second variable, descended as a single isomorphism of bifunctors** on `D₁ ⥤ D₂ ⥤ E`.
-* `CategoryTheory.Localization.objCommShift` and `CategoryTheory.Localization.map_commShift`:
-  the `commShiftObj` and `commShift_map` halves of the conclusion.
-* `CategoryTheory.Localization.commShift₂_comm_of_lifting₂`: the sign coherence `comm`.
-* `CategoryTheory.Functor.CommShift₂.ofLocalization` and
-  `CategoryTheory.Functor.CommShift₂.ofLocalizationInt`: the conclusion, for a general setup and
-  for the standard `ℤ` setup `CategoryTheory.CommShift₂Setup.int` with its sign
-  `(-1) ^ (p * q)`.
-
-## Implementation notes
-
-For each `n : M`, the commutation isomorphisms of the functors `G'.obj Y₁` with the shift by `n`
-are not built object by object from a chosen preimage of `Y₁` under `L₁`: such a choice is not
-functorial in `Y₁`, and the fields `commShift_map` and `comm` cannot be proved for it. They are
-instead the components of a single isomorphism of bifunctors
-`CategoryTheory.Localization.bifunctorCommShiftIso n`, descended by
-`CategoryTheory.Localization.lift₂NatIso`, so that their naturality in `Y₁` holds by construction.
-A chosen preimage enters only the proofs of the two `Prop` fields of each
-`CategoryTheory.Functor.CommShift` structure, through `CategoryTheory.Functor.CommShift.ofConj`.
+* `CategoryTheory.Localization.map_commShift`: the maps `G'(f, -)` commute with the shifts
+* `CategoryTheory.Localization.commShift₂_comm_of_lifting₂`: the sign between the two variables
 -/
 
 @[expose] public section
@@ -68,11 +46,8 @@ namespace Functor.CommShift
 
 variable {M : Type*} [AddMonoid M] [HasShift A M] [HasShift B M] {F F' : A ⥤ B} [F.CommShift M]
 
-/-- **A functor isomorphic to one which commutes with the shift commutes with the shift, with a
-prescribed family of commutation isomorphisms.**  This is
-`CategoryTheory.Functor.CommShift.ofIso` with the resulting `commShiftIso` fixed on the nose:
-`ofIso` conjugates the given isomorphisms by `α`, and `hκ` says that `κ` *is* that conjugate, so
-the structure produced here has `commShiftIso = κ` by `rfl`. -/
+/-- The commutation with the shifts that `α : F ≅ G` carries from `F` to `G`, with given
+isomorphisms `κ` that are the conjugates by `α`. -/
 @[instance_reducible]
 noncomputable def ofConj (α : F ≅ F')
     (κ : ∀ n : M, shiftFunctor A n ⋙ F' ≅ F' ⋙ shiftFunctor B n)
@@ -91,7 +66,7 @@ noncomputable def ofConj (α : F ≅ F')
   exact
     { commShiftIso := κ
       commShiftIso_zero := by rw [h, F'.commShiftIso_zero]
-      commShiftIso_add := fun a b => by rw [h, h, h, F'.commShiftIso_add] }
+      commShiftIso_add := fun a b ↦ by rw [h, h, h, F'.commShiftIso_add] }
 
 end Functor.CommShift
 
@@ -104,7 +79,7 @@ section PrecompSnd
 variable (L₁ : C₁ ⥤ D₁) (L₂ : C₂ ⥤ D₂) (W₁ : MorphismProperty C₁) (W₂ : MorphismProperty C₂)
   (F : C₁ ⥤ C₂ ⥤ E) (F' : D₁ ⥤ D₂ ⥤ E) [Lifting₂ L₁ L₂ W₁ W₂ F F']
 
-/-- **A bifunctor precomposed in the second variable lifts the corresponding precomposite**, as
+/-- A bifunctor precomposed in the second variable lifts the corresponding precomposite, as
 soon as the two precomposing functors are related by an isomorphism `e : S ⋙ L₂ ≅ L₂ ⋙ S'` over
 the second localization. -/
 @[instance_reducible]
@@ -155,13 +130,13 @@ noncomputable abbrev liftingShiftSnd (n : M) :
       (F' ⋙ (whiskeringLeft D₂ D₂ E).obj (shiftFunctor D₂ n)) :=
   Lifting₂.precompSnd L₁ L₂ W₁ W₂ F F' _ _ (L₂.commShiftIso n)
 
-/-- **The commutation isomorphisms of `F.obj X₁` in the second variable, assembled into a single
-isomorphism of bifunctors.** -/
+/-- The commutation isomorphisms of `F.obj X₁` in the second variable, assembled into a single
+isomorphism of bifunctors. -/
 noncomputable def bifunctorCommShiftIsoSrc (n : M) :
     F ⋙ (whiskeringLeft C₂ C₂ E).obj (shiftFunctor C₂ n) ≅
       F ⋙ (whiskeringRight C₂ E E).obj (shiftFunctor E n) :=
-  NatIso.ofComponents (fun X₁ => (F.obj X₁).commShiftIso n)
-    (fun f => (NatTrans.shift_comm (F.map f) n).symm)
+  NatIso.ofComponents (fun X₁ ↦ (F.obj X₁).commShiftIso n)
+    (fun f ↦ (NatTrans.shift_comm (F.map f) n).symm)
 
 /-- The component of `CategoryTheory.Localization.bifunctorCommShiftIsoSrc F n` at `X₁` is the
 commutation isomorphism of `F.obj X₁` with the shift by `n`. -/
@@ -170,10 +145,7 @@ theorem bifunctorCommShiftIsoSrc_hom_app (n : M) (X₁ : C₁) :
     (bifunctorCommShiftIsoSrc F n).hom.app X₁ = ((F.obj X₁).commShiftIso n).hom :=
   rfl
 
-/-- **The descended commutation isomorphism in the second variable, as a single isomorphism of
-bifunctors on the localizations.**
-
-Its component at `Y₁ : D₁` is an isomorphism
+/-- Its component at `Y₁ : D₁` is an isomorphism
 `shiftFunctor D₂ n ⋙ F'.obj Y₁ ≅ F'.obj Y₁ ⋙ shiftFunctor E n`; it is descended from
 `CategoryTheory.Localization.bifunctorCommShiftIsoSrc` by
 `CategoryTheory.Localization.lift₂NatIso`. -/
@@ -208,12 +180,12 @@ theorem bifunctorCommShiftIso_hom_app_image (X₁ : C₁) (n : M) :
       (bifunctorCommShiftIso L₁ L₂ W₁ W₂ F F' n).hom.app (L₁.obj X₁) := by
   let _ := Lifting₂.fst L₁ L₂ W₁ W₂ F F' X₁
   let _ := Functor.commShiftOfLocalization L₂ W₂ M (F.obj X₁) (F'.obj (L₁.obj X₁))
-  refine natTrans_ext L₂ W₂ fun X₂ => ?_
-  rw [Functor.commShiftOfLocalization_iso_hom_app, bifunctorCommShiftIso_hom_app_app]
-  rfl
+  refine natTrans_ext L₂ W₂ fun X₂ ↦ ?_
+  exact (Functor.commShiftOfLocalization_iso_hom_app ..).trans
+    (bifunctorCommShiftIso_hom_app_app ..).symm
 
-/-- **The second-variable commutation isomorphisms of `F'.obj Y₁`, for an arbitrary object `Y₁`
-of the first localization.**  They are the components at `Y₁` of
+/-- The second-variable commutation isomorphisms of `F'.obj Y₁`, for an arbitrary object `Y₁`
+of the first localization.  They are the components at `Y₁` of
 `CategoryTheory.Localization.bifunctorCommShiftIso`. -/
 @[instance_reducible]
 noncomputable def objCommShift (Y₁ : D₁) : (F'.obj Y₁).CommShift M :=
@@ -222,21 +194,21 @@ noncomputable def objCommShift (Y₁ : D₁) : (F'.obj Y₁).CommShift M :=
   letI := Functor.commShiftOfLocalization L₂ W₂ M (F.obj (L₁.objPreimage Y₁))
     (F'.obj (L₁.obj (L₁.objPreimage Y₁)))
   Functor.CommShift.ofConj (F'.mapIso (L₁.objObjPreimageIso Y₁))
-    (fun n => (bifunctorCommShiftIso L₁ L₂ W₁ W₂ F F' n).app Y₁)
-    (fun n => by
+    (fun n ↦ (bifunctorCommShiftIso L₁ L₂ W₁ W₂ F F' n).app Y₁)
+    (fun n ↦ by
       rw [bifunctorCommShiftIso_hom_app_image]
       exact ((bifunctorCommShiftIso L₁ L₂ W₁ W₂ F F' n).hom.naturality
         (L₁.objObjPreimageIso Y₁).hom).symm)
 
-/-- **The image under `F'` of a morphism of the first localization commutes with the
-second-variable shifts.** -/
+/-- The image under `F'` of a morphism of the first localization commutes with the
+second-variable shifts. -/
 theorem map_commShift {Y₁ Z₁ : D₁} (f : Y₁ ⟶ Z₁) :
     letI : (F'.obj Y₁).CommShift M := objCommShift L₁ L₂ W₁ W₂ F F' Y₁
     letI : (F'.obj Z₁).CommShift M := objCommShift L₁ L₂ W₁ W₂ F F' Z₁
     NatTrans.CommShift (F'.map f) M := by
   let _ : (F'.obj Y₁).CommShift M := objCommShift L₁ L₂ W₁ W₂ F F' Y₁
   let _ : (F'.obj Z₁).CommShift M := objCommShift L₁ L₂ W₁ W₂ F F' Z₁
-  exact ⟨fun n => ((bifunctorCommShiftIso L₁ L₂ W₁ W₂ F F' n).hom.naturality f).symm⟩
+  exact ⟨fun n ↦ ((bifunctorCommShiftIso L₁ L₂ W₁ W₂ F F' n).hom.naturality f).symm⟩
 
 /-- The components of the descended second-variable commutation isomorphisms over the images of
 the two localization functors. -/
@@ -263,7 +235,94 @@ variable {M : Type*} [AddCommMonoid M] [HasShift C₁ M] [HasShift C₂ M] [HasS
   (G : C₁ ⥤ C₂ ⥤ E) (G' : D₁ ⥤ D₂ ⥤ E) [Lifting₂ L₁ L₂ W₁ W₂ G G']
   (h : CommShift₂Setup E M) [G.CommShift₂ h]
 
-/-- **The sign coherence `comm` of `CategoryTheory.Functor.CommShift₂` descends** to the
+omit [L₁.IsLocalization W₁] [L₂.IsLocalization W₂] [W₁.ContainsIdentities]
+  [W₂.ContainsIdentities] in
+/-- The isomorphism of the flipped lifting is that of the lifting. -/
+private theorem flip_iso_hom_app (X₁ : C₁) (X₂ : C₂) :
+    ((Lifting₂.iso L₂ L₁ W₂ W₁ G.flip G'.flip).hom.app X₂).app X₁ =
+      ((Lifting₂.iso L₁ L₂ W₁ W₂ G G').hom.app X₁).app X₂ := rfl
+
+omit [L₁.IsLocalization W₁] [L₂.IsLocalization W₂] [W₁.ContainsIdentities]
+  [W₂.ContainsIdentities] in
+/-- The inverse of the isomorphism of the flipped lifting is that of the lifting. -/
+private theorem flip_iso_inv_app (X₁ : C₁) (X₂ : C₂) :
+    ((Lifting₂.iso L₂ L₁ W₂ W₁ G.flip G'.flip).inv.app X₂).app X₁ =
+      ((Lifting₂.iso L₁ L₂ W₁ W₂ G G').inv.app X₁).app X₂ := rfl
+
+/-- The commutation of two shifts is natural. -/
+private theorem shiftFunctorComm_inv_naturality (m n : M) {P Q : E} (f : P ⟶ Q) :
+    f⟦n⟧'⟦m⟧' ≫ (shiftComm Q m n).inv = (shiftComm P m n).inv ≫ f⟦m⟧'⟦n⟧' :=
+  (shiftFunctorComm E m n).inv.naturality f
+
+/-- The sign coherence of `G'` at the images of two objects under the localization functors. -/
+private theorem commShift₂_comm_image (m n : M) (X₁ : C₁) (X₂ : C₂) :
+    letI : ∀ Y₁ : D₁, (G'.obj Y₁).CommShift M := objCommShift L₁ L₂ W₁ W₂ G G'
+    letI : ∀ Y₂ : D₂, (G'.flip.obj Y₂).CommShift M := objCommShift L₂ L₁ W₂ W₁ G.flip G'.flip
+    ((G'.obj ((L₁.obj X₁)⟦m⟧)).commShiftIso n).hom.app (L₂.obj X₂) ≫
+        (((G'.flip.obj (L₂.obj X₂)).commShiftIso m).hom.app (L₁.obj X₁))⟦n⟧' =
+      ((G'.flip.obj ((L₂.obj X₂)⟦n⟧)).commShiftIso m).hom.app (L₁.obj X₁) ≫
+        (((G'.obj (L₁.obj X₁)).commShiftIso n).hom.app (L₂.obj X₂))⟦m⟧' ≫
+          (shiftComm ((G'.obj (L₁.obj X₁)).obj (L₂.obj X₂)) m n).inv ≫
+            (h.ε m n).val.app
+              (((G'.obj (L₁.obj X₁)).obj (L₂.obj X₂))⟦m⟧⟦n⟧) := by
+  let _ : ∀ Y₁ : D₁, (G'.obj Y₁).CommShift M := objCommShift L₁ L₂ W₁ W₂ G G'
+  let _ : ∀ Y₂ : D₂, (G'.flip.obj Y₂).CommShift M := objCommShift L₂ L₁ W₂ W₁ G.flip G'.flip
+  let _ := fun Y Z ↦ map_commShift (M := M) L₁ L₂ W₁ W₂ G G' (Y₁ := Y) (Z₁ := Z)
+  let _ := fun Y Z ↦ map_commShift (M := M) L₂ L₁ W₂ W₁ G.flip G'.flip (Y₁ := Y) (Z₁ := Z)
+  have hu := NatTrans.shift_app_comm (G'.map ((L₁.commShiftIso m).hom.app X₁)) n (L₂.obj X₂)
+  have hv := NatTrans.shift_app_comm (G'.flip.map ((L₂.commShiftIso n).hom.app X₂)) m (L₁.obj X₁)
+  have hnat := (G'.map ((L₁.commShiftIso m).hom.app X₁)).naturality
+    ((L₂.commShiftIso n).hom.app X₂)
+  have hW (X : C₁) := objCommShift_commShiftIso_hom_app_app L₁ L₂ W₁ W₂ G G' X X₂ n
+  have hY (X : C₂) := objCommShift_commShiftIso_hom_app_app L₂ L₁ W₂ W₁ G.flip G'.flip X X₁ m
+  have hcu (Z : D₂) : (G'.map ((L₁.commShiftIso m).hom.app X₁)).app Z ≫
+      (G'.map ((L₁.commShiftIso m).inv.app X₁)).app Z = 𝟙 _ :=
+    ((L₁.commShiftIso m).app X₁).map_hom_inv_id_app G' Z
+  have hcv (Z : D₁) : (G'.obj Z).map ((L₂.commShiftIso n).hom.app X₂) ≫
+      (G'.obj Z).map ((L₂.commShiftIso n).inv.app X₂) = 𝟙 _ :=
+    ((L₂.commShiftIso n).app X₂).hom_inv_id_map (G'.obj Z)
+  simp only [Functor.comp_obj, Functor.flip_obj_map, Functor.flip_map_app,
+    flip_iso_hom_app L₁ L₂ W₁ W₂ G G', flip_iso_inv_app L₁ L₂ W₁ W₂ G G'] at hu hv hW hY
+  refine (Iso.cancel_iso_hom_left
+    ((G'.obj (L₁.obj (X₁⟦m⟧))).mapIso ((L₂.commShiftIso n).app X₂) ≪≫
+      Iso.app (G'.mapIso ((L₁.commShiftIso m).app X₁)) ((L₂.obj X₂)⟦n⟧)) _ _).mp ?_
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Category.assoc]
+  rw [← reassoc_of% hu, reassoc_of% hnat, ← reassoc_of% hv, hW, hY, hY, hW]
+  simp only [← Functor.map_comp_assoc, ← Functor.map_comp, Category.assoc,
+    reassoc_of% hcu, reassoc_of% hcv, Iso.inv_hom_id_app_app_assoc]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [reassoc_of% G.commShift₂_comm h X₁ X₂ m n, ← (h.ε m n).val.naturality,
+    ← reassoc_of% (shiftFunctorComm_inv_naturality m n
+      (((Lifting₂.iso L₁ L₂ W₁ W₂ G G').inv.app X₁).app X₂))]
+  dsimp
+
+/-- The sign coherence of `G'` at an object and at the image of an object. -/
+private theorem commShift₂_comm_image_right (m n : M) (Y₁ : D₁) (X₂ : C₂) :
+    letI : ∀ Y₁ : D₁, (G'.obj Y₁).CommShift M := objCommShift L₁ L₂ W₁ W₂ G G'
+    letI : ∀ Y₂ : D₂, (G'.flip.obj Y₂).CommShift M := objCommShift L₂ L₁ W₂ W₁ G.flip G'.flip
+    ((G'.obj (Y₁⟦m⟧)).commShiftIso n).hom.app (L₂.obj X₂) ≫
+        (((G'.flip.obj (L₂.obj X₂)).commShiftIso m).hom.app Y₁)⟦n⟧' =
+      ((G'.flip.obj ((L₂.obj X₂)⟦n⟧)).commShiftIso m).hom.app Y₁ ≫
+        (((G'.obj Y₁).commShiftIso n).hom.app (L₂.obj X₂))⟦m⟧' ≫
+          (shiftComm ((G'.obj Y₁).obj (L₂.obj X₂)) m n).inv ≫
+            (h.ε m n).val.app (((G'.obj Y₁).obj (L₂.obj X₂))⟦m⟧⟦n⟧) := by
+  let _ : ∀ Y₁ : D₁, (G'.obj Y₁).CommShift M := objCommShift L₁ L₂ W₁ W₂ G G'
+  let _ : ∀ Y₂ : D₂, (G'.flip.obj Y₂).CommShift M := objCommShift L₂ L₁ W₂ W₁ G.flip G'.flip
+  exact congr_app (natTrans_ext L₁ W₁
+    (τ := Functor.whiskerLeft (shiftFunctor D₁ m)
+        (Functor.whiskerRight (bifunctorCommShiftIso L₁ L₂ W₁ W₂ G G' n).hom
+          ((evaluation D₂ E).obj (L₂.obj X₂))) ≫
+      Functor.whiskerRight ((G'.flip.obj (L₂.obj X₂)).commShiftIso m).hom (shiftFunctor E n))
+    (τ' := ((G'.flip.obj ((L₂.obj X₂)⟦n⟧)).commShiftIso m).hom ≫
+      Functor.whiskerRight
+          (Functor.whiskerRight (bifunctorCommShiftIso L₁ L₂ W₁ W₂ G G' n).hom
+            ((evaluation D₂ E).obj (L₂.obj X₂))) (shiftFunctor E m) ≫
+        Functor.whiskerLeft (G'.flip.obj (L₂.obj X₂)) (shiftFunctorComm E m n).inv ≫
+          Functor.whiskerLeft
+            (G'.flip.obj (L₂.obj X₂) ⋙ shiftFunctor E m ⋙ shiftFunctor E n) (h.ε m n).val.asHom)
+    (fun X₁ ↦ commShift₂_comm_image L₁ L₂ W₁ W₂ G G' h m n X₁ X₂)) Y₁
+
+/-- The sign coherence `comm` of `CategoryTheory.Functor.CommShift₂` descends to the
 commutation isomorphisms `CategoryTheory.Localization.objCommShift` of `G'` and of `G'.flip`. -/
 theorem commShift₂_comm_of_lifting₂ (m n : M) :
     letI : ∀ Y₁ : D₁, (G'.obj Y₁).CommShift M := objCommShift L₁ L₂ W₁ W₂ G G'
@@ -277,81 +336,10 @@ theorem commShift₂_comm_of_lifting₂ (m n : M) :
               (h.ε m n).val.app (((G'.obj Y₁).obj Y₂)⟦m⟧⟦n⟧) := by
   let _ : ∀ Y₁ : D₁, (G'.obj Y₁).CommShift M := objCommShift L₁ L₂ W₁ W₂ G G'
   let _ : ∀ Y₂ : D₂, (G'.flip.obj Y₂).CommShift M := objCommShift L₂ L₁ W₂ W₁ G.flip G'.flip
-  let _ : ∀ (Y₁ Z₁ : D₁) (f : Y₁ ⟶ Z₁), NatTrans.CommShift (G'.map f) M := fun _ _ f =>
+  let _ : ∀ (Y₁ Z₁ : D₁) (f : Y₁ ⟶ Z₁), NatTrans.CommShift (G'.map f) M := fun _ _ f ↦
     map_commShift L₁ L₂ W₁ W₂ G G' f
-  let _ : ∀ (Y₂ Z₂ : D₂) (g : Y₂ ⟶ Z₂), NatTrans.CommShift (G'.flip.map g) M := fun _ _ g =>
+  let _ : ∀ (Y₂ Z₂ : D₂) (g : Y₂ ⟶ Z₂), NatTrans.CommShift (G'.flip.map g) M := fun _ _ g ↦
     map_commShift L₂ L₁ W₂ W₁ G.flip G'.flip g
-  have hflipHom : ∀ (X₁ : C₁) (X₂ : C₂),
-      ((Lifting₂.iso L₂ L₁ W₂ W₁ G.flip G'.flip).hom.app X₂).app X₁ =
-        ((Lifting₂.iso L₁ L₂ W₁ W₂ G G').hom.app X₁).app X₂ := fun _ _ => rfl
-  have hflipInv : ∀ (X₁ : C₁) (X₂ : C₂),
-      ((Lifting₂.iso L₂ L₁ W₂ W₁ G.flip G'.flip).inv.app X₂).app X₁ =
-        ((Lifting₂.iso L₁ L₂ W₁ W₂ G G').inv.app X₁).app X₂ := fun _ _ => rfl
-  have himage : ∀ (X₁ : C₁) (X₂ : C₂),
-      ((G'.obj ((L₁.obj X₁)⟦m⟧)).commShiftIso n).hom.app (L₂.obj X₂) ≫
-          (((G'.flip.obj (L₂.obj X₂)).commShiftIso m).hom.app (L₁.obj X₁))⟦n⟧' =
-        ((G'.flip.obj ((L₂.obj X₂)⟦n⟧)).commShiftIso m).hom.app (L₁.obj X₁) ≫
-          (((G'.obj (L₁.obj X₁)).commShiftIso n).hom.app (L₂.obj X₂))⟦m⟧' ≫
-            (shiftComm ((G'.obj (L₁.obj X₁)).obj (L₂.obj X₂)) m n).inv ≫
-              (h.ε m n).val.app
-                (((G'.obj (L₁.obj X₁)).obj (L₂.obj X₂))⟦m⟧⟦n⟧) := by
-    intro X₁ X₂
-    have hu := NatTrans.shift_app_comm (G'.map ((L₁.commShiftIso m).hom.app X₁)) n (L₂.obj X₂)
-    have hv := NatTrans.shift_app_comm (G'.flip.map ((L₂.commShiftIso n).hom.app X₂)) m
-      (L₁.obj X₁)
-    have hnat := (G'.map ((L₁.commShiftIso m).hom.app X₁)).naturality
-      ((L₂.commShiftIso n).hom.app X₂)
-    have hW := objCommShift_commShiftIso_hom_app_app L₁ L₂ W₁ W₂ G G' X₁ X₂ n
-    have hWm := objCommShift_commShiftIso_hom_app_app L₁ L₂ W₁ W₂ G G' (X₁⟦m⟧) X₂ n
-    have hY := objCommShift_commShiftIso_hom_app_app L₂ L₁ W₂ W₁ G.flip G'.flip X₂ X₁ m
-    have hYn := objCommShift_commShiftIso_hom_app_app L₂ L₁ W₂ W₁ G.flip G'.flip (X₂⟦n⟧) X₁ m
-    have hcomm := G.commShift₂_comm h X₁ X₂ m n
-    have hcu : ∀ Z : D₂, (G'.map ((L₁.commShiftIso m).hom.app X₁)).app Z ≫
-        (G'.map ((L₁.commShiftIso m).inv.app X₁)).app Z = 𝟙 _ := fun Z => by
-      rw [← NatTrans.comp_app, ← G'.map_comp, Iso.hom_inv_id_app, G'.map_id, NatTrans.id_app]
-    have hcv : ∀ Z : D₁, (G'.obj Z).map ((L₂.commShiftIso n).hom.app X₂) ≫
-        (G'.obj Z).map ((L₂.commShiftIso n).inv.app X₂) = 𝟙 _ := fun Z => by
-      rw [← Functor.map_comp, Iso.hom_inv_id_app, Functor.map_id]
-    have hsc : ∀ {P Q : E} (f : P ⟶ Q), ((f⟦n⟧')⟦m⟧') ≫ (shiftComm Q m n).inv =
-        (shiftComm P m n).inv ≫ ((f⟦m⟧')⟦n⟧') := fun f =>
-      (shiftFunctorComm E m n).inv.naturality f
-    have hcen : ∀ {P Q : E} (f : P ⟶ Q),
-        (h.ε m n).val.app P ≫ f = f ≫ (h.ε m n).val.app Q := fun f =>
-      ((h.ε m n).val.naturality f).symm
-    simp only [Functor.comp_obj, Functor.flip_obj_map, Functor.flip_map_app,
-      hflipHom, hflipInv] at hu hv hW hWm hY hYn
-    refine (Iso.cancel_iso_hom_left
-      ((G'.obj (L₁.obj (X₁⟦m⟧))).mapIso ((L₂.commShiftIso n).app X₂) ≪≫
-        Iso.app (G'.mapIso ((L₁.commShiftIso m).app X₁)) ((L₂.obj X₂)⟦n⟧)) _ _).mp ?_
-    simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Category.assoc]
-    rw [← reassoc_of% hu, reassoc_of% hnat, ← reassoc_of% hv, hWm, hY, hYn, hW]
-    simp only [← Functor.map_comp_assoc, ← Functor.map_comp, Category.assoc,
-      reassoc_of% hcu, reassoc_of% hcv, Iso.inv_hom_id_app_app_assoc]
-    simp only [Functor.map_comp, Category.assoc]
-    rw [reassoc_of% hcomm, hcen,
-      ← reassoc_of% (hsc (((Lifting₂.iso L₁ L₂ W₁ W₂ G G').inv.app X₁).app X₂))]
-    rfl
-  have hsnd : ∀ (Y₁ : D₁) (X₂ : C₂),
-      ((G'.obj (Y₁⟦m⟧)).commShiftIso n).hom.app (L₂.obj X₂) ≫
-          (((G'.flip.obj (L₂.obj X₂)).commShiftIso m).hom.app Y₁)⟦n⟧' =
-        ((G'.flip.obj ((L₂.obj X₂)⟦n⟧)).commShiftIso m).hom.app Y₁ ≫
-          (((G'.obj Y₁).commShiftIso n).hom.app (L₂.obj X₂))⟦m⟧' ≫
-            (shiftComm ((G'.obj Y₁).obj (L₂.obj X₂)) m n).inv ≫
-              (h.ε m n).val.app (((G'.obj Y₁).obj (L₂.obj X₂))⟦m⟧⟦n⟧) := by
-    intro Y₁ X₂
-    exact congr_app (natTrans_ext L₁ W₁
-      (τ := Functor.whiskerLeft (shiftFunctor D₁ m)
-          (Functor.whiskerRight (bifunctorCommShiftIso L₁ L₂ W₁ W₂ G G' n).hom
-            ((evaluation D₂ E).obj (L₂.obj X₂))) ≫
-        Functor.whiskerRight ((G'.flip.obj (L₂.obj X₂)).commShiftIso m).hom (shiftFunctor E n))
-      (τ' := ((G'.flip.obj ((L₂.obj X₂)⟦n⟧)).commShiftIso m).hom ≫
-        Functor.whiskerRight
-            (Functor.whiskerRight (bifunctorCommShiftIso L₁ L₂ W₁ W₂ G G' n).hom
-              ((evaluation D₂ E).obj (L₂.obj X₂))) (shiftFunctor E m) ≫
-          Functor.whiskerLeft (G'.flip.obj (L₂.obj X₂)) (shiftFunctorComm E m n).inv ≫
-            Functor.whiskerLeft
-              (G'.flip.obj (L₂.obj X₂) ⋙ shiftFunctor E m ⋙ shiftFunctor E n) (h.ε m n).val.asHom)
-      (fun X₁ => himage X₁ X₂)) Y₁
   intro Y₁ Y₂
   exact congr_app (natTrans_ext L₂ W₂
     (τ := ((G'.obj (Y₁⟦m⟧)).commShiftIso n).hom ≫
@@ -364,7 +352,7 @@ theorem commShift₂_comm_of_lifting₂ (m n : M) :
       Functor.whiskerRight ((G'.obj Y₁).commShiftIso n).hom (shiftFunctor E m) ≫
         Functor.whiskerLeft (G'.obj Y₁) (shiftFunctorComm E m n).inv ≫
           Functor.whiskerLeft (G'.obj Y₁ ⋙ shiftFunctor E m ⋙ shiftFunctor E n) (h.ε m n).val.asHom)
-    (fun X₂ => hsnd Y₁ X₂)) Y₂
+    (fun X₂ ↦ commShift₂_comm_image_right L₁ L₂ W₁ W₂ G G' h m n Y₁ X₂)) Y₂
 
 end TwoVariable
 
@@ -384,8 +372,7 @@ variable {M : Type*} [AddCommMonoid M] [HasShift C₁ M] [HasShift C₂ M] [HasS
   (G : C₁ ⥤ C₂ ⥤ E) (G' : D₁ ⥤ D₂ ⥤ E) [Localization.Lifting₂ L₁ L₂ W₁ W₂ G G']
   (h : CommShift₂Setup E M) [G.CommShift₂ h]
 
-/-- **A bifunctor induced through two localization functors commutes with the shifts in both
-variables as soon as the bifunctor it is induced from does.**  This is the two-variable analogue
+/-- This is the two-variable analogue
 of `CategoryTheory.Functor.commShiftOfLocalization`. -/
 @[instance_reducible]
 noncomputable def ofLocalization : G'.CommShift₂ h where
@@ -407,10 +394,8 @@ variable [Preadditive E] [HasShift C₁ ℤ] [HasShift C₂ ℤ] [HasShift D₁ 
   (G : C₁ ⥤ C₂ ⥤ E) (G' : D₁ ⥤ D₂ ⥤ E) [Localization.Lifting₂ L₁ L₂ W₁ W₂ G G']
   [G.CommShift₂Int]
 
-/-- **A bifunctor induced through two localization functors commutes with the shifts by `ℤ` in
-both variables, with the sign `(-1) ^ (p * q)`, as soon as the bifunctor it is induced from
-does.**  This is `CategoryTheory.Functor.CommShift₂.ofLocalization` at the standard setup
-`CategoryTheory.CommShift₂Setup.int`. -/
+/-- Let `G'` be induced by a bifunctor `G` through two localization functors. If `G` commutes with
+the shifts by `ℤ` in both variables, with the sign `(-1) ^ (p * q)`, then so does `G'`. -/
 @[instance_reducible]
 noncomputable def ofLocalizationInt : G'.CommShift₂Int :=
   ofLocalization L₁ L₂ W₁ W₂ G G' CommShift₂Setup.int

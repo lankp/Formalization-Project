@@ -61,8 +61,9 @@ theorem envelope_Q_single_zero_of_projective (M : ModuleCat.{u} A) [Projective M
       retract := by
         apply ModuleCat.hom_ext
         exact LinearMap.ext hs }
+  rw [envelope_eq_retractClosure]
   refine ObjectProperty.prop_retractClosure
-    (coprod_Q_single_free A (.of_mem _ ⟨0, by lia, by lia, ⟨?_⟩⟩) M)
+    (coprod_Q_single_free A (.of_mem _ (shiftInterval_iff.mpr ⟨0, by lia, by lia, ⟨?_⟩⟩)) M)
     (r.map (CochainComplex.singleFunctor (ModuleCat.{u} A) 0 ⋙ DerivedCategory.Q))
   exact (((DerivedCategory.singleFunctors (ModuleCat.{u} A)).shiftIso
     0 0 0 (by lia)).app (ModuleCat.of A A)).symm

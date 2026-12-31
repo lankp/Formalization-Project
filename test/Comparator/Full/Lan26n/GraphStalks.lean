@@ -200,7 +200,7 @@ variable {U : Scheme.{u}} [IsIntegral U] {i : U ⟶ Y₁} {φ : U ⟶ Y₂} [IsO
 omit [AlgebraicGeometry.IsProper f₁] [IsOpenImmersion φ] in
 /-- **Lemma 4.11**, by `FieldKernels.nonempty_derivedStalk_genericPoint_iso`. -/
 theorem lem_partner3_stalk_of_kernel
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
     Nonempty ((derivedStalkFunctor (graphMap w (genericPoint U))).obj E ≅
@@ -299,7 +299,7 @@ theorem lem_partner4_dimension_for_first_factor
 theorem lem_partner4_tensor_products
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
     Function.Bijective ((pullback.fst f₁ f₂).tensorStalkProduct (graphMap w (genericPoint U)) E
@@ -312,7 +312,7 @@ theorem lem_partner4_tensor_products
 theorem lem_partner4_comparison
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
@@ -339,7 +339,7 @@ theorem lem_partner4_comparison
 theorem lem_partner4_degrees
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) {n : ℤ}
     (hn : n ≠ -s (genericPoint U)) :

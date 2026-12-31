@@ -2,14 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/NormalFibres.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Defs
+public import Preliminaries.CommutativeAlgebra.Sequence.RegularLocus
 public import Preliminaries.CommutativeAlgebra.Serre.Criterion
 public import Preliminaries.CommutativeAlgebra.Serre.FlatAscent
-public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Defs
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Normality along a flat ring map with normal fibres
@@ -31,13 +31,9 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 universe u v
 
-@[expose] public section
-
 namespace DCAG.Flatness.NormalFibreAscent
 
 open Algebra TensorProduct
-
-/-! ### Regularity ascent along a flat local homomorphism -/
 
 /-! ### The fibre ring -/
 
@@ -65,7 +61,30 @@ theorem nonempty_ringEquiv_localization_fiber {R S : Type*} [CommRing R] [CommRi
   subst hq
   exact ⟨(Ideal.Fiber.algEquivAux₂ p Q).toRingEquiv⟩
 
-/-! ### Serre's condition `(R_k)` ascends along a flat ring map (Stacks 033A) -/
+/-! ### Serre's condition `(R_k)` for flat ring maps -/
+
+/-- Primes with isomorphic local rings have the same height. -/
+private theorem height_eq_of_ringEquiv {A B A' B' : Type*} [CommRing A] [CommRing B] [CommRing A']
+    [CommRing B'] [Algebra A A'] [Algebra B B'] (P : Ideal A) [P.IsPrime] (Q : Ideal B) [Q.IsPrime]
+    [IsLocalization.AtPrime A' P] [IsLocalization.AtPrime B' Q] (e : A' ≃+* B') :
+    P.height = Q.height := by
+  have h := ringKrullDim_eq_of_ringEquiv e
+  rw [IsLocalization.AtPrime.ringKrullDim_eq_height P,
+    IsLocalization.AtPrime.ringKrullDim_eq_height Q] at h
+  exact_mod_cast h
+
+/-- For an ideal `I ⊆ 𝔮`, the quotient `S_𝔮 ⧸ IS_𝔮` is the localization of `S ⧸ I` at `𝔮 ⧸ I`. -/
+private theorem isLocalization_atPrime_quotient {S : Type*} [CommRing S] (q : Ideal S) [q.IsPrime]
+    {I : Ideal S} (hI : I ≤ q) [(q.map (Ideal.Quotient.mk I)).IsPrime] :
+    IsLocalization.AtPrime (Localization.AtPrime q ⧸ I.map (algebraMap S (Localization.AtPrime q)))
+      (q.map (Ideal.Quotient.mk I)) := by
+  have : (q.map (Ideal.Quotient.mk I)).LiesOver q := by
+    refine ⟨?_⟩
+    rw [Ideal.under_def, Ideal.Quotient.algebraMap_eq, Ideal.comap_map_quotientMk,
+      sup_eq_right.mpr hI]
+  rw [IsLocalization.AtPrime, ← Ideal.algebraMapSubmonoid_primeCompl_of_liesOver_surjective _ q
+    Ideal.Quotient.mk_surjective]
+  infer_instance
 
 /-- Under `(R_k)` for the fibre rings, the closed fibre `S_𝔮/𝔭S_𝔮` over `𝔭 = φ^{-1}(𝔮)` is regular
 when `𝔮/𝔭S` has height `≤ k`. -/
@@ -80,61 +99,23 @@ private theorem isRegularLocalRing_closedFibre_of_fiber {R : Type u} {S : Type v
       ((Localization.AtPrime q) ⧸
         Ideal.map (algebraMap S (Localization.AtPrime q))
           (Ideal.map (algebraMap R S) (q.comap (algebraMap R S)))) := by
-  classical
   set p : Ideal R := q.comap (algebraMap R S)
-  have : p.IsPrime := inferInstance
   have : q.LiesOver p := ⟨rfl⟩
-  have hq_mem : q ∈ p.primesOver S := ⟨‹_›, ‹q.LiesOver p›⟩
-  set P : PrimeSpectrum (p.Fiber S) :=
-    PrimeSpectrum.primesOverOrderIsoFiber R S p ⟨q, hq_mem⟩ with hP_def
+  have hq : q ∈ p.primesOver S := ⟨‹_›, ‹q.LiesOver p›⟩
+  let P : PrimeSpectrum (p.Fiber S) := PrimeSpectrum.primesOverOrderIsoFiber R S p ⟨q, hq⟩
   have : P.asIdeal.IsPrime := P.isPrime
-  have hrq : P.asIdeal.comap (includeRight : S →ₐ[R] p.Fiber S) = q := by
+  have hP : P.asIdeal.comap (includeRight : S →ₐ[R] p.Fiber S) = q := by
     refine SetLike.ext' ?_
     rw [Ideal.coe_comap,
       ← PrimeSpectrum.coe_primesOverOrderIsoFiber_symm_apply_coe (R := R) (S := S) (p := p) P]
-    exact congrArg (fun (x : p.primesOver S) => ((x : Ideal S) : Set S))
-      ((PrimeSpectrum.primesOverOrderIsoFiber R S p).symm_apply_apply ⟨q, hq_mem⟩)
-  obtain ⟨hiso⟩ := nonempty_ringEquiv_localization_fiber p P.asIdeal q hrq
-  set pS : Ideal S := Ideal.map (algebraMap R S) p with hpS_def
-  have hpSq : pS ≤ q := by
-    rw [hpS_def, Ideal.map_le_iff_le_comap]
-  set qbar : Ideal (S ⧸ pS) := Ideal.map (Ideal.Quotient.mk pS) q with hqbar_def
-  have hqbar_prime : qbar.IsPrime :=
+    exact congrArg (fun x : p.primesOver S ↦ ((x : Ideal S) : Set S))
+      ((PrimeSpectrum.primesOverOrderIsoFiber R S p).symm_apply_apply ⟨q, hq⟩)
+  obtain ⟨e⟩ := nonempty_ringEquiv_localization_fiber p P.asIdeal q hP
+  have hpq : p.map (algebraMap R S) ≤ q := Ideal.map_comap_le
+  have : (q.map (Ideal.Quotient.mk (p.map (algebraMap R S)))).IsPrime :=
     Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective (by rwa [Ideal.mk_ker])
-  have : IsLocalization (algebraMapSubmonoid (S ⧸ pS) q.primeCompl)
-      ((Localization.AtPrime q) ⧸ pS.map (algebraMap S (Localization.AtPrime q))) :=
-    IsLocalization.instQuotientIdealAlgebraMapSubmonoidMapRingHomAlgebraMap
-      q.primeCompl (Localization.AtPrime q) pS
-  have hqbar_lo : qbar.LiesOver q := by
-    refine ⟨?_⟩
-    rw [hqbar_def, Ideal.under_def, Ideal.Quotient.algebraMap_eq,
-      Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
-      ← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
-    exact (sup_eq_left.mpr hpSq).symm
-  have hsubmonoid : algebraMapSubmonoid (S ⧸ pS) q.primeCompl = qbar.primeCompl :=
-    Ideal.algebraMapSubmonoid_primeCompl_of_liesOver_surjective qbar q
-      Ideal.Quotient.mk_surjective
-  have : IsLocalization.AtPrime
-      ((Localization.AtPrime q) ⧸ pS.map (algebraMap S (Localization.AtPrime q))) qbar := by
-    rw [IsLocalization.AtPrime, ← hsubmonoid]
-    infer_instance
-  have hheight : P.asIdeal.height ≤ (k : ℕ∞) := by
-    have h1 : (ringKrullDim (Localization.AtPrime P.asIdeal) : WithBot ℕ∞)
-        = (P.asIdeal.height : ℕ∞) :=
-      IsLocalization.AtPrime.ringKrullDim_eq_height P.asIdeal (Localization.AtPrime P.asIdeal)
-    have h2 : ringKrullDim (Localization.AtPrime P.asIdeal)
-        = ringKrullDim ((Localization.AtPrime q) ⧸
-            pS.map (algebraMap S (Localization.AtPrime q))) :=
-      ringKrullDim_eq_of_ringEquiv hiso
-    have h3 : (ringKrullDim ((Localization.AtPrime q) ⧸
-          pS.map (algebraMap S (Localization.AtPrime q))) : WithBot ℕ∞)
-        = (qbar.height : ℕ∞) :=
-      IsLocalization.AtPrime.ringKrullDim_eq_height qbar _
-    have heq : (P.asIdeal.height : WithBot ℕ∞) = (qbar.height : ℕ∞) := by
-      rw [← h1, h2, h3]
-    have hcast : (P.asIdeal.height : ℕ∞) = qbar.height := by exact_mod_cast heq
-    exact hcast ▸ hfk
-  exact (hfib p P.asIdeal hheight).of_ringEquiv hiso
+  have := isLocalization_atPrime_quotient q hpq
+  exact (hfib p P.asIdeal ((height_eq_of_ringEquiv _ _ e).trans_le hfk)).of_ringEquiv e
 
 /-- Let `R → S` be flat and `𝔭 = φ^{-1}(𝔮)`. If `R_𝔭` and the closed fibre `S_𝔮/𝔭S_𝔮` are regular,
 then so is `S_𝔮`. -/
@@ -162,7 +143,7 @@ private theorem isRegularLocalRing_atPrime_of_regular_closedFibre {R : Type u} {
     rw [hAM]
     infer_instance
   have hST2 : IsScalarTower R S (Localization.AtPrime q) :=
-    IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+    IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
   have hidealeq :
       Ideal.map (algebraMap (Localization.AtPrime p) (Localization.AtPrime q))
         (IsLocalRing.maximalIdeal (Localization.AtPrime p))
@@ -175,9 +156,9 @@ private theorem isRegularLocalRing_atPrime_of_regular_closedFibre {R : Type u} {
   exact isRegularLocalRing_of_flat_of_regular_closedFibre
     (Localization.AtPrime p) (Localization.AtPrime q) hRp hClosedFibreReg
 
-/-- **Stacks Tag 033A**, in the form needed here: let `R → S` be a flat ring map of Noetherian
-rings and `k ≥ 0`. If every fibre ring `κ(𝔭) ⊗_R S` has property `(R_k)` and `R` has `(R_k)`,
-then `S` has `(R_k)`. -/
+/-- Stacks Tag 033A, in the form needed here: let `R → S` be a flat ring map of Noetherian rings and
+`k ≥ 0`. If every fibre ring `κ(𝔭) ⊗_R S` has property `(R_k)` and `R` has `(R_k)`, then `S` has
+`(R_k)`. -/
 private theorem isRegularLocalRing_atPrime_of_flat_of_fiber {R : Type u} {S : Type v}
     [CommRing R] [CommRing S] [Algebra R S]
     [IsNoetherianRing R] [IsNoetherianRing S] [Module.Flat R S] {k : ℕ}
@@ -199,8 +180,7 @@ private theorem isRegularLocalRing_atPrime_of_flat_of_fiber {R : Type u} {S : Ty
 
 /-- Serre's criterion for normality (Lemma 031S) read through the library's `IsNormalRing`: that
 predicate is by definition the "every localization at a prime is an integrally closed domain"
-condition which 031S writes out, so this is 031S itself. -/
-@[sga "2 XI 3.11" "more general"]
+condition which 031S writes out, so this is 031S itself. See also [SGA, 2 XI 3.11]. -/
 private theorem isNormalRing_iff_isRegularLocalRing_and_min_two_le_depth
     {A : Type*} [CommRing A] [IsNoetherianRing A] :
     IsNormalRing A ↔
@@ -214,16 +194,10 @@ private theorem isNormalRing_iff_isRegularLocalRing_and_min_two_le_depth
   isNormalRing_iff.trans
     isDomain_and_isIntegrallyClosed_atPrime_iff_isRegularLocalRing_and_min_two_le_depth
 
-/-- **Stacks Tag 0C22.** Let `R → S` be a flat ring map of Noetherian rings. If `R` is a normal
-ring and every fibre ring `κ(𝔭) ⊗_R S` is a normal ring, then `S` is a normal ring. -/
-@[stacks 0C22 "The ring map is an `Algebra R S` instance with `Module.Flat R S`, and the fibre \
-  ring `S ⊗_R κ(𝔭)` is Mathlib's `Ideal.Fiber 𝔭 S`, as in the companion statements 0C21 and 0339. \
-  Normality is the library's `IsNormalRing` (Definition 00GV), definitionally the `IsDomain` plus \
-  `IsIntegrallyClosed` condition on `Localization.AtPrime 𝔮` that tags 030C(1), 031S and 033G \
-  write out, and the fibre hypothesis is normality, not geometric normality. Mathlib has neither \
-  a normal-ring predicate nor this ascent.", ega "IV 6.5.4"
-    "(ii), affine case"]
-public theorem _root_.isNormalRing_of_flat_of_isNormalRing_fiber {R : Type u} {S : Type v}
+/-- Let `R → S` be a flat ring map of Noetherian rings. If `R` is a normal ring and every fibre ring
+`κ(𝔭) ⊗_R S` is a normal ring, then `S` is a normal ring. See also [EGA, IV 6.5.4]. -/
+@[stacks 0C22]
+theorem _root_.isNormalRing_of_flat_of_isNormalRing_fiber {R : Type u} {S : Type v}
     [CommRing R]
     [CommRing S] [Algebra R S] [IsNoetherianRing R] [IsNoetherianRing S] [Module.Flat R S]
     (hR : IsNormalRing R) (hfibre : ∀ (p : Ideal R) [p.IsPrime], IsNormalRing (p.Fiber S)) :
@@ -233,20 +207,14 @@ public theorem _root_.isNormalRing_of_flat_of_isNormalRing_fiber {R : Type u} {S
     have := isNoetherianRing_fiber (S := S) p
     isNormalRing_iff_isRegularLocalRing_and_min_two_le_depth.mp (hfibre p)
   refine isNormalRing_iff_isRegularLocalRing_and_min_two_le_depth.mpr
-    ⟨fun q _ hq => ?_, fun q _ => ?_⟩
+    ⟨fun q _ hq ↦ ?_, fun q _ ↦ ?_⟩
   · -- `(R_1)` for `S`, by Lemma 033A at `k = 1`.
-    refine isRegularLocalRing_atPrime_of_flat_of_fiber (k := 1) (fun p _ Q _ hQ => ?_)
-      (fun p _ hp => hR1 p (by simpa using hp)) q (by simpa using hq)
+    refine isRegularLocalRing_atPrime_of_flat_of_fiber (k := 1) (fun p _ Q _ hQ ↦ ?_)
+      (fun p _ hp ↦ hR1 p (by simpa using hp)) q (by simpa using hq)
     exact (hfib p).1 Q (by simpa using hQ)
   · -- `(S_2)` for `S`, by Lemma 0339 at `k = 2`.
     simpa using min_le_depth_atPrime_of_flat (R := R) (S := S) (k := 2)
-      (fun p _ Q _ => by simpa using (hfib p).2 Q)
-      (fun p _ => by simpa using hR2 p) q
+      (fun p _ Q _ ↦ by simpa using (hfib p).2 Q)
+      (fun p _ ↦ by simpa using hR2 p) q
 
 end DCAG.Flatness.NormalFibreAscent
-
-end
-
-@[expose] public section
-
-end

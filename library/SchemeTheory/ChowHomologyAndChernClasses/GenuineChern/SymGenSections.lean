@@ -2,49 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Chow/GenuineChern/SymGenSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.SymSectionsBaseChange.Unit
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.SectionRing
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjMapDomain.Hom
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Scheme
-public import SchemeTheory.ConstructionsOfSchemes.ProjBundleSurjection.Chart
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
-public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceOfModule
-public import Preliminaries.CommutativeAlgebra.SymmetricPower.Presentation
-public import SchemeTheory.ConstructionsOfSchemes.Limits.ProjGradedSurjection01N0
-public import SchemeTheory.ConstructionsOfSchemes.ProjQuotientChartIdeal.Basic
-public import SchemeTheory.Divisors.ProjSaturation.IdealOfClosedSubscheme
-public import SchemeTheory.ConstructionsOfSchemes.ProjTwistMono.Assembly
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwistSectionRing
-public import SchemeTheory.PropertiesOfSchemes.ProjPolyChart.Cover
-public import SchemeTheory.CohomologyOfSchemes.ChartSectionsComparison
-public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyMonomial
-public import Mathlib.LinearAlgebra.Basis.Basic
-public import Mathlib.RingTheory.MvPolynomial.Homogeneous
-public import SchemeTheory.CohomologyOfSchemes.ProjSaturation.Basic
-public import SchemeTheory.DeRhamCohomology.ProjEulerSequence.StructureMorphism
+public import Mathlib.Algebra.Category.Grp.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.AlgebraicGeometry.AffineScheme
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Preliminaries.CommutativeAlgebra.SymmetricPower.FreePresentation
-public import SchemeTheory.Divisors.EffectiveCartierAffineLocal
-public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Scheme
+public import SchemeTheory.CohomologyOfSchemes.ProjSaturation.Basic
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyMonomial
+public import SchemeTheory.ConstructionsOfSchemes.Blowup.ProjBaseChangeGlobal
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceOfModule
+public import SchemeTheory.ConstructionsOfSchemes.Limits.ProjGradedSurjection01N0
+public import SchemeTheory.ConstructionsOfSchemes.ProjBundleSurjection.Chart
+public import SchemeTheory.ConstructionsOfSchemes.ProjQuotientChartIdeal.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistMono.Assembly
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjMapDomain.Open
+public import SchemeTheory.ConstructionsOfSchemes.SymSectionsBaseChange.Unit
+public import SchemeTheory.ConstructionsOfSchemes.TwistRigidity.Pointwise
 public import SchemeTheory.Divisors.Chow.GysinConstruction.ZeroScheme
+public import SchemeTheory.Divisors.EffectiveCartierAffineLocal
+public import SchemeTheory.Divisors.ProjSaturation.IdealOfClosedSubscheme
+public import SchemeTheory.PropertiesOfSchemes.ProjPolyChart.Cover
 
 /-!
-# The degree-one generator of `Sym(ℰ)` on the sections over an affine open
+# The degree-one generator of the symmetric algebra on sections
 
-For a quasi-coherent module `ℰ` on a scheme `X` and an affine open `V`, the identification
-`Γ(V, Sym ℰ) ≅ Sym_{Γ(X, V)}(Γ(ℰ, V))` (`DCAG.SymGraded.AffinePieces.symSectionRingEquiv`)
-carries the degree-one element attached to a section `t ∈ Γ(ℰ, V)` by the generator
-`ℰ ⟶ Sym¹(ℰ)` of `AlgebraicGeometry.Scheme.Modules.symmetricAlgebra` to `ι t`.
+Let `ℰ` be a module on a scheme `X` and `V` an open of `X`. The generator `ℰ ⟶ Sym¹(ℰ)` sends a
+section `t` over `V` to `ι t`.
 
 ## Main results
 
-* `DCAG.SymGraded.AffinePieces.symmetricAlgebraGen_app_eq`: the generator on sections over an
-  affine open is the sheafification unit of `ι`.
+* `DCAG.SymGraded.AffinePieces.sheafificationIso_inv_app`: the inverse of the counit `(ℰ.val)^# ⟶ ℰ`
+  is the sheafification unit, on sections.
+* `DCAG.SymGraded.AffinePieces.symmetricAlgebraGen_app_eq`: the generator on sections: the
+  degree-one element attached to `t` by the generator of `Sym(ℰ)` is the image under the
+  sheafification unit of the sectionwise generator, `ι t`.
 -/
 
 @[expose] public noncomputable section
@@ -68,18 +66,18 @@ theorem sheafificationIso_inv_app (U : X.Opens) (t : Γ(E, U)) :
       (PresheafOfModules.Hom.app
         (PresheafOfModules.sheafifyUnit (R := X.ringCatSheaf) (𝟙 X.ringCatSheaf.obj) E.val)
         (op U) t) = t :=
-    congrArg (fun φ => PresheafOfModules.Hom.app φ (op U) t)
+    congrArg (fun φ ↦ PresheafOfModules.Hom.app φ (op U) t)
       ((PresheafOfModules.sheafificationAdjunction
         (𝟙 X.ringCatSheaf.obj)).right_triangle_components E)
   conv_lhs => rw [← h]
-  exact congrArg (fun φ => (φ.val.app (op U))
+  exact congrArg (fun φ ↦ (φ.val.app (op U))
       (PresheafOfModules.Hom.app
         (PresheafOfModules.sheafifyUnit (R := X.ringCatSheaf) (𝟙 X.ringCatSheaf.obj) E.val)
         (op U) t)) (Scheme.Modules.sheafificationIso X E).hom_inv_id
 
 omit [E.IsQuasicoherent] in
-/-- **The generator on sections**: the degree-one element attached to `t` by the generator of
-`Sym(ℰ)` is the image under the sheafification unit of the sectionwise generator, `ι t`. -/
+/-- The generator on sections: the degree-one element attached to `t` by the generator of `Sym(ℰ)`
+is the image under the sheafification unit of the sectionwise generator, `ι t`. -/
 theorem symmetricAlgebraGen_app_eq (U : X.Opens) (t : Γ(E, U)) :
     ((Scheme.Modules.symmetricAlgebraGen X E).val.app (op U)) t =
       PresheafOfModules.Hom.app
@@ -94,5 +92,3 @@ theorem symmetricAlgebraGen_app_eq (U : X.Opens) (t : Γ(E, U)) :
   exact DCAG.GradedAlgebra.sheafifyGen_unit _ _ _ (op U) t
 
 end DCAG.SymGraded.AffinePieces
-
-end

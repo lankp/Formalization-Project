@@ -2,44 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFree/Sheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
-public import Preliminaries.SheavesOfModules.LocallyFree
 public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
+public import Preliminaries.SheavesOfModules.LocallyFree
 
 /-!
-# Finite local freeness of a sheaf of modules on a scheme is a pointwise condition
-
-A sheaf of modules on a scheme is finite locally free exactly when every point has an open
-neighbourhood on which the sheaf is isomorphic to a free sheaf on a finite index type. The
-first formulation carries a single global datum, a cover of the whole space together with a
-finite free presentation over each of its members; the second quantifies over points. The two
-are equivalent, and the second is the formulation in which locality on the base is immediate.
+# Finite locally free modules on a scheme
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.of_iso`: finite local freeness only
-  depends on the isomorphism class of a sheaf of modules.
-* `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_iff`: the pointwise condition and the
-  condition given by a single global datum agree.
-* `DCAG.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit`: the structure sheaf,
-viewed as a
-  module over itself, is quasi-coherent.
-
-## Implementation notes
-
-Passing from a global datum to the pointwise condition reads off a member of the cover through
-the given point and transports its free presentation across
-`AlgebraicGeometry.Scheme.Modules.overEquiv`, the equivalence between sheaves of modules over
-the restricted structure sheaf and sheaves of modules on the open subscheme. Passing back
-chooses a neighbourhood for every point, which gives a cover indexed by the points of the
-space, and transports each isomorphism in the other direction; a free presentation is recovered
-from an isomorphism with a free sheaf by taking the image of the canonical global basis of the
-latter.
+* `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.of_iso`: a module isomorphic to a finite
+  locally free one is finite locally free.
+* `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_iff`: a module on a scheme is finite locally
+  free in the sense of `Scheme.Modules` if and only if it is in the sense of `SheafOfModules`.
 
 ## References
 
@@ -54,8 +32,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Finite local freeness only depends on the isomorphism class of a sheaf of modules: the
-local free presentations are transported along the isomorphism, keeping their index types. -/
+/-- A module isomorphic to a finite locally free one is finite locally free. -/
 theorem SheafOfModules.IsFiniteLocallyFree.of_iso {X : Scheme.{u}} {M N : X.Modules} (e : M ≅ N)
     [h : SheafOfModules.IsFiniteLocallyFree.{u, u, u} M] :
     SheafOfModules.IsFiniteLocallyFree.{u, u, u} N := by
@@ -81,8 +58,8 @@ theorem SheafOfModules.IsFiniteLocallyFree.of_iso {X : Scheme.{u}} {M N : X.Modu
     infer_instance
   exact { exists_isFiniteLocallyFreeData := ⟨q', hfree', hfin'⟩ }
 
-/-- An isomorphism of the restriction of a sheaf of modules to an open with a free sheaf on a
-finite index type gives a finite free presentation of the sheaf over that open. -/
+/-- If the restriction of `M` to `V` is free on a finite type, then `M` has a finite basis over `V`.
+-/
 private theorem exists_generatingSections_of_restrict_iso {X : Scheme.{u}} (M : X.Modules)
     (V : X.Opens) (I : Type u) (hI : Finite I)
     (e : M.restrict V.ι ≅ SheafOfModules.free.{u} I) :
@@ -103,30 +80,23 @@ private theorem exists_generatingSections_of_restrict_iso {X : Scheme.{u}} (M : 
   rw [SheafOfModules.GeneratingSections.ofEpi_π]
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ h₀ inferInstance
 
-/-- A sheaf of modules on a scheme is finite locally free at every point, in the sense of
-`AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree`, exactly when there is a single datum
-consisting of a cover of the whole space and a finite free presentation over each member. -/
+/-- A module on a scheme is finite locally free in the sense of `Scheme.Modules` if and only if it
+is in the sense of `SheafOfModules`. -/
 theorem Scheme.Modules.isFiniteLocallyFree_iff {X : Scheme.{u}} (M : X.Modules) :
     Scheme.Modules.IsFiniteLocallyFree M ↔ SheafOfModules.IsFiniteLocallyFree.{u, u, u} M := by
   refine ⟨fun h ↦ ?_, fun h x ↦ ?_⟩
   · choose U hU I hIfin hiso using h
     choose σ hσ₁ hσ₂ using fun x ↦
       exists_generatingSections_of_restrict_iso M (U x) (I x) (hIfin x) (hiso x).some
-    have hcover : TopologicalSpace.IsOpenCover U := by
-      refine eq_top_iff.mpr fun x _ ↦ ?_
-      simp only [TopologicalSpace.Opens.mem_iSup]
-      exact ⟨x, hU x⟩
+    have hcover : TopologicalSpace.IsOpenCover U :=
+      eq_top_iff.mpr fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hU x⟩
     let q : SheafOfModules.LocalGeneratorsData.{u, u, u, u} M :=
       { I := X
         X := U
         coversTop := (_root_.Opens.coversTop_iff X U).mpr hcover
         generators := σ }
-    have h₁ : q.IsLocallyFreeData.{u, u, u, u} := by
-      constructor
-      exact hσ₁
-    have h₂ : q.IsFiniteType := by
-      constructor
-      exact hσ₂
+    have h₁ : q.IsLocallyFreeData.{u, u, u, u} := by constructor; exact hσ₁
+    have h₂ : q.IsFiniteType := by constructor; exact hσ₂
     exact { exists_isFiniteLocallyFreeData := ⟨q, h₁, h₂⟩ }
   · obtain ⟨q, hfree, hfin⟩ := h.exists_isFiniteLocallyFreeData
     obtain ⟨i, hi⟩ := ((_root_.Opens.coversTop_iff X q.X).mp q.coversTop).exists_mem x

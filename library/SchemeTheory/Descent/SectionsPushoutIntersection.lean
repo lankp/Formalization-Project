@@ -2,29 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/SectionsPushoutIntersection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import SchemeTheory.MoreOnGroupoidSchemes.FlatBaseChangeOnIntersection
 public import SchemeTheory.MoreOnGroupoidSchemes.SectionsRingOnSubsetFunctorial
 
 /-!
-# Sections over an intersection of quasi-compact opens under flat base change
+# Functions on an intersection of quasi-compact opens under flat base change
 
-Let `p : X ⟶ Y` be the base change of a flat morphism `g` of affine schemes along `Y ⟶ S`, with
-`Y` quasi-separated, and let `E ⊆ Y` be an intersection of a nonempty family of quasi-compact
-opens. Then the ring of functions on `p⁻¹E` is the pushout of the ring of functions on `E` along
-`g`, the comparison morphism being `AlgebraicGeometry.Scheme.sectionsRingOnSubsetMap`.
+Let $p : Z \to Y$ be the base change of a flat morphism $g : B \to S$ of affine schemes along
+$Y \to S$, with $Y$ quasi-separated. Let $E \subseteq Y$ be an intersection of a nonempty family of
+quasi-compact opens. The ring of functions on $p^{-1}E$ is the pushout of the ring of functions on
+$E$ along $\Gamma(S, \mathcal{O}_S) \to \Gamma(B, \mathcal{O}_B)$.
 
 ## Main results
 
-* `AlgebraicGeometry.isPushout_sectionsRingOnSubsetMap_of_flat`: the square of sections over `E`
-  and over `p⁻¹E` is a pushout, the comparison being
-  `AlgebraicGeometry.Scheme.sectionsRingOnSubsetMap`, for a Cartesian square of spectra.
-* `AlgebraicGeometry.isPushout_sectionsRingOnSubsetMap_of_flat_of_isAffine`: the same statement
-  for a Cartesian square whose base and whose flat side are affine schemes.
+* `AlgebraicGeometry.isPushout_sectionsRingOnSubsetMap_of_flat_of_isAffine`: this statement.
+* `AlgebraicGeometry.isPushout_sectionsRingOnSubsetMap_of_flat`: the case of spectra.
 
 ## References
 
@@ -43,11 +38,10 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Let `p : X ⟶ Y` be the base change of a flat morphism `g : Spec R ⟶ Spec A` along
-`πY : Y ⟶ Spec A`, with `Y` quasi-separated, and let `E ⊆ Y` be an intersection of a nonempty
-family of quasi-compact opens of `Y`. Then the square of restrictions of global functions to `E`
-and to `p⁻¹E` is a pushout of rings, with comparison morphism
-`AlgebraicGeometry.Scheme.sectionsRingOnSubsetMap p E (p⁻¹E)`. -/
+/-- Let `p : X ⟶ Y` be the base change of a flat morphism `g : Spec R ⟶ Spec A` along `Y ⟶ Spec A`,
+with `Y` quasi-separated, and let `E ⊆ Y` be an intersection of a nonempty family of quasi-compact
+opens. Then the ring of functions on `p⁻¹ E` is the pushout of the ring of functions on `E` along
+`A ⟶ R`. -/
 theorem isPushout_sectionsRingOnSubsetMap_of_flat {A R : CommRingCat.{u}} {Y X : Scheme.{u}}
     {πY : Y ⟶ Spec A} {g : Spec R ⟶ Spec A} {p : X ⟶ Y} {k : X ⟶ Spec R}
     (H : IsPullback p k πY g) [Flat g] [QuasiSeparatedSpace Y] {I : Type u} [Nonempty I]
@@ -80,18 +74,10 @@ theorem isPushout_sectionsRingOnSubsetMap_of_flat {A R : CommRingCat.{u}} {Y X :
         (fun j ↦ j.2.2) (⇑p ⁻¹' E) (Set.Subset.refl _) j]
   rwa [← hw]
 
-/-- Let
-```
-  Z ---k---→ B
-  |          |
-  p          g
-  ↓          ↓
-  Y ---πY--→ S
-```
-be a Cartesian square of schemes with `S` and `B` affine, `g` flat and `Y` quasi-separated, and
-let `E ⊆ Y` be an intersection of a nonempty family of quasi-compact opens of `Y`. Then the
-square of restrictions of global functions to `E` and to `p⁻¹E` is a pushout of rings, with
-comparison morphism `AlgebraicGeometry.Scheme.sectionsRingOnSubsetMap p E (p⁻¹E)`. -/
+/-- Let `p : Z ⟶ Y` be the base change of a flat morphism `g : B ⟶ S` of affine schemes along
+`Y ⟶ S`, with `Y` quasi-separated, and let `E ⊆ Y` be an intersection of a nonempty family of
+quasi-compact opens. Then the ring of functions on `p⁻¹ E` is the pushout of the ring of functions
+on `E` along `g`. -/
 theorem isPushout_sectionsRingOnSubsetMap_of_flat_of_isAffine {S B Y Z : Scheme.{u}}
     [IsAffine S] [IsAffine B] {πY : Y ⟶ S} {g : B ⟶ S} {p : Z ⟶ Y} {k : Z ⟶ B}
     (H : IsPullback p k πY g) [Flat g] [QuasiSeparatedSpace Y] {I : Type u} [Nonempty I]
@@ -118,7 +104,3 @@ theorem isPushout_sectionsRingOnSubsetMap_of_flat_of_isAffine {S B Y Z : Scheme.
       Iso.symm_hom, Category.comp_id, Category.assoc, Iso.inv_hom_id_assoc]
 
 end AlgebraicGeometry
-
-end
-
-end

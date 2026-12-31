@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/BalancedTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,41 +13,21 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # The tensor product of a right and a left differential graded module
 
-Let `R` be a commutative ring, `(A, d)` a differential graded `R`-algebra, `M'` a right
-differential graded `A`-module and `M` a left differential graded `A`-module. The tensor product
-`M' ⊗_A M` is the complex of `R`-modules whose degree-`n` term is the quotient of
-`⨁_{p + q = n} (M')^p ⊗_R M^q` by the balancing relations `x a ⊗ y - x ⊗ a y`, with differential
-`d (x ⊗ y) = d x ⊗ y + (-1)^p x ⊗ d y` for `x` of degree `p`. Maps of complexes out of it are
-exactly the balanced bilinear maps `M' × M → N` compatible with the differentials.
+Let `M'` be a right and `M` a left differential graded `A`-module. The tensor product `M' ⊗_A M` is
+a complex of `R`-modules with the differential `d (x ⊗ y) = d x ⊗ y + (-1)^p x ⊗ d y` for `x` of
+degree `p`. Maps of complexes from it are balanced bilinear maps compatible with the differentials.
 
 ## Main definitions
 
-* `DifferentialGraded.BalancedBilinear`: a bilinear map `M' × M → Q` on homogeneous pieces which
-  is `A`-balanced and satisfies the signed Leibniz rule.
-* `DifferentialGraded.tensorComplex` ([stacks 09LL]): the tensor product `M' ⊗_A M` as a
-  complex of `R`-modules.
-* `DifferentialGraded.tensorTmul` ([stacks 09LL]): the universal balanced bilinear map
-  `(x, y) ↦ x ⊗ y`.
-* `DifferentialGraded.tensorDesc`: the map of complexes induced by a balanced bilinear map.
+* `DifferentialGraded.BalancedBilinear`: balanced bilinear maps to a complex
+* `DifferentialGraded.tensorComplex`: the complex `M' ⊗_A M`
+* `DifferentialGraded.tensorTmul`: the universal balanced bilinear map `(x, y) ↦ x ⊗ y`
+* `DifferentialGraded.tensorDesc`: the map of complexes of a balanced bilinear map
 
 ## Main results
 
-* `DifferentialGraded.tensorComplex_hom_ext`: a map of complexes out of `M' ⊗_A M` is determined
-  by its values on homogeneous pure tensors.
-
-## Implementation notes
-
-The degree-`n` term is built as a quotient of the direct sum `⨁_i (M')^i ⊗_R M^{n - i}` indexed by
-the degree of the left factor alone, so that an element of a homogeneous piece is placed by
-`tensorMk` and the comparison of two placements reduces to comparing underlying elements
-(`tensorMk_ext2`). Stability of the differential under the balancing relations is the single
-computation `tensorRawD_relator`, which expresses the differential of one relation as a signed
-combination of the three relations obtained by differentiating `x`, `a` and `y`.
-
-The direct sum of tensor products of homogeneous pieces carries two definitionally equal but
-syntactically distinct additive structures, which blocks the search for the quotient; the
-reducible `tensorRawAddCommGroup` and `tensorRawAddCommMonoid` fix one of them as a local
-instance, as elsewhere in this directory.
+* `DifferentialGraded.tensorComplex_hom_ext`: a map from `M' ⊗_A M` is determined by its values on
+  pure tensors
 
 ## References
 
@@ -76,8 +57,6 @@ def gradingCast {X : Type*} [AddCommGroup X] [Module R X] (G : ℤ → Submodule
     (G : ℤ → Submodule R X) {q q' : ℤ} (h : q = q') (x : G q) :
     ((gradingCast G h x : G q') : X) = (x : X) := rfl
 
-/-! ## Balanced bilinear maps -/
-
 /-- A balanced bilinear map of differential graded modules. -/
 structure BalancedBilinear (M' : DifferentialGradedModule.{u, v, u} A)
     (M : LeftModule A) (Q : CochainComplex (ModuleCat.{u} R) ℤ) where
@@ -89,10 +68,8 @@ structure BalancedBilinear (M' : DifferentialGradedModule.{u, v, u} A)
       map p (i + q) n h₂ x ⟨(a : A.A) • (y : M.M), M.smul_mem i q a y a.2 y.2⟩
   map_d : ∀ (p q n : ℤ) (h : p + q = n) (x : M'.grading p) (y : M.grading q),
     Q.d n (n + 1) (map p q n h x y) =
-      map (p + 1) q (n + 1) (by omega) ⟨M'.d x, M'.d_mem p x x.2⟩ y +
-        (p.negOnePow : ℤ) • map p (q + 1) (n + 1) (by omega) x ⟨M.d y, M.d_mem q y y.2⟩
-
-/-! ## The tensor product -/
+      map (p + 1) q (n + 1) (by lia) ⟨M'.d x, M'.d_mem p x x.2⟩ y +
+        (p.negOnePow : ℤ) • map p (q + 1) (n + 1) (by lia) x ⟨M.d y, M.d_mem q y y.2⟩
 
 variable (M' : DifferentialGradedModule.{u, v, u} A) (M : LeftModule A)
 
@@ -119,27 +96,27 @@ attribute [local instance 2000] tensorRawAddCommMonoid
 noncomputable def tensorMk (n p q : ℤ) (h : p + q = n) :
     M'.grading p →ₗ[R] M.grading q →ₗ[R] tensorRaw M' M n :=
   (((TensorProduct.mk R (M'.grading p) (M.grading (n - p))).compl₂
-      (gradingCast M.grading (show q = n - p by omega))).compr₂
-    (DirectSum.lof R ℤ (fun i => M'.grading i ⊗[R] M.grading (n - i)) p))
+      (gradingCast M.grading (show q = n - p by lia))).compr₂
+    (DirectSum.lof R ℤ (fun i ↦ M'.grading i ⊗[R] M.grading (n - i)) p))
 
 /-- The degree-`i` component of the differential of `tensorRaw`. -/
 noncomputable def tensorRawDComp (n i : ℤ) :
     M'.grading i →ₗ[R] M.grading (n - i) →ₗ[R] tensorRaw M' M (n + 1) :=
-  (tensorMk M' M (n + 1) (i + 1) (n - i) (by omega)).comp (M'.gradedDifferential i) +
+  (tensorMk M' M (n + 1) (i + 1) (n - i) (by lia)).comp (M'.gradedDifferential i) +
     (i.negOnePow : ℤ) •
-      (tensorMk M' M (n + 1) i (n - i + 1) (by omega)).compl₂
+      (tensorMk M' M (n + 1) i (n - i + 1) (by lia)).compl₂
         (LeftModule.gradedDifferential A M (n - i))
 
 /-- The differential of `tensorRaw`, `d (x ⊗ y) = d x ⊗ y + (-1)^p x ⊗ d y`. -/
 noncomputable def tensorRawD (n : ℤ) : tensorRaw M' M n →ₗ[R] tensorRaw M' M (n + 1) :=
-  DirectSum.toModule R ℤ _ fun i => TensorProduct.lift (tensorRawDComp M' M n i)
+  DirectSum.toModule R ℤ _ fun i ↦ TensorProduct.lift (tensorRawDComp M' M n i)
 
 /-- `tensorMk` depends on the second degree only through the underlying element. -/
 theorem tensorMk_ext (n p q q' : ℤ) (h : p + q = n) (h' : p + q' = n)
     (x : M'.grading p) (y : M.grading q) (y' : M.grading q')
     (hy : (y : M.M) = (y' : M.M)) :
     tensorMk M' M n p q h x y = tensorMk M' M n p q' h' x y' := by
-  have hq : q = q' := by omega
+  have hq : q = q' := by lia
   subst hq
   obtain rfl : y = y' := Subtype.ext hy
   rfl
@@ -148,25 +125,24 @@ theorem tensorMk_ext (n p q q' : ℤ) (h : p + q = n) (h' : p + q' = n)
 `d (x ⊗ y) = d x ⊗ y + (-1)^p x ⊗ d y` for `x` of degree `p`. -/
 theorem tensorRawD_mk (n p q : ℤ) (h : p + q = n) (x : M'.grading p) (y : M.grading q) :
     tensorRawD M' M n (tensorMk M' M n p q h x y) =
-      tensorMk M' M (n + 1) (p + 1) q (by omega) (M'.gradedDifferential p x) y +
+      tensorMk M' M (n + 1) (p + 1) q (by lia) (M'.gradedDifferential p x) y +
         (p.negOnePow : ℤ) •
-          tensorMk M' M (n + 1) p (q + 1) (by omega) x
+          tensorMk M' M (n + 1) p (q + 1) (by lia) x
             (LeftModule.gradedDifferential A M q y) := by
   have h1 : tensorRawD M' M n (tensorMk M' M n p q h x y) =
-      tensorRawDComp M' M n p x (gradingCast M.grading (show q = n - p by omega) y) := by
+      tensorRawDComp M' M n p x (gradingCast M.grading (show q = n - p by lia) y) := by
     change tensorRawD M' M n (DirectSum.lof R ℤ
-      (fun i => M'.grading i ⊗[R] M.grading (n - i)) p
-      (x ⊗ₜ[R] gradingCast M.grading (show q = n - p by omega) y)) = _
-    rw [tensorRawD, DirectSum.toModule_lof]
-    rfl
+      (fun i ↦ M'.grading i ⊗[R] M.grading (n - i)) p
+      (x ⊗ₜ[R] gradingCast M.grading (show q = n - p by lia) y)) = _
+    exact DirectSum.toModule_lof ..
   rw [h1, tensorRawDComp]
   simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.coe_comp,
     Function.comp_apply, LinearMap.compl₂_apply]
-  rw [tensorMk_ext M' M (n + 1) (p + 1) (n - p) q (by omega) (by omega)
+  rw [tensorMk_ext M' M (n + 1) (p + 1) (n - p) q (by lia) (by lia)
     (M'.gradedDifferential p x) _ y rfl]
-  rw [tensorMk_ext M' M (n + 1) p (n - p + 1) (q + 1) (by omega) (by omega) x
+  rw [tensorMk_ext M' M (n + 1) p (n - p + 1) (q + 1) (by lia) (by lia) x
     (LeftModule.gradedDifferential A M (n - p)
-      (gradingCast M.grading (show q = n - p by omega) y))
+      (gradingCast M.grading (show q = n - p by lia) y))
     (LeftModule.gradedDifferential A M q y) rfl]
 
 /-- `tensorMk` depends on its two arguments only through their underlying elements. -/
@@ -175,7 +151,7 @@ theorem tensorMk_ext2 (n p q p' q' : ℤ) (h : p + q = n) (h' : p' + q' = n) (hp
     (hx : (x : M'.M) = (x' : M'.M)) (hy : (y : M.M) = (y' : M.M)) :
     tensorMk M' M n p q h x y = tensorMk M' M n p' q' h' x' y' := by
   subst hp
-  have hq : q = q' := by omega
+  have hq : q = q' := by lia
   subst hq
   obtain rfl : x = x' := Subtype.ext hx
   obtain rfl : y = y' := Subtype.ext hy
@@ -185,15 +161,15 @@ theorem tensorMk_ext2 (n p q p' q' : ℤ) (h : p + q = n) (h' : p' + q' = n) (hp
 theorem tensorMk_self (n i : ℤ) (h : i + (n - i) = n) (x : M'.grading i)
     (y : M.grading (n - i)) :
     tensorMk M' M n i (n - i) h x y =
-      DirectSum.lof R ℤ (fun j => M'.grading j ⊗[R] M.grading (n - j)) i (x ⊗ₜ[R] y) := rfl
+      DirectSum.lof R ℤ (fun j ↦ M'.grading j ⊗[R] M.grading (n - j)) i (x ⊗ₜ[R] y) := rfl
 
 /-- Linear maps out of `tensorRaw` agree once they agree on the homogeneous pure tensors. -/
 theorem tensorRaw_ext {n : ℤ} {Q : Type u} [AddCommGroup Q] [Module R Q]
     {f g : tensorRaw M' M n →ₗ[R] Q}
     (h : ∀ (p q : ℤ) (hpq : p + q = n) (x : M'.grading p) (y : M.grading q),
       f (tensorMk M' M n p q hpq x y) = g (tensorMk M' M n p q hpq x y)) : f = g := by
-  refine DirectSum.linearMap_ext R fun i => TensorProduct.ext' fun x y => ?_
-  have := h i (n - i) (by omega) x y
+  refine DirectSum.linearMap_ext R fun i ↦ TensorProduct.ext' fun x y ↦ ?_
+  have := h i (n - i) (by lia) x y
   rw [tensorMk_self] at this
   exact this
 
@@ -217,7 +193,7 @@ theorem tensorRawD_comp_d (n : ℤ) :
     gradedDifferential_sq, leftGradedDifferential_sq]
   simp only [map_zero, LinearMap.zero_apply, zero_add, Int.negOnePow_succ,
     Units.val_neg, neg_smul, smul_add, smul_smul]
-  rw [tensorMk_ext2 M' M (n + 1 + 1) (p + 1) (q + 1) (p + 1) (q + 1) (by omega) (by omega) rfl
+  rw [tensorMk_ext2 M' M (n + 1 + 1) (p + 1) (q + 1) (p + 1) (q + 1) (by lia) (by lia) rfl
     (M'.gradedDifferential p x) (LeftModule.gradedDifferential A M q y)
     (M'.gradedDifferential p x) (LeftModule.gradedDifferential A M q y) rfl rfl]
   abel
@@ -242,8 +218,8 @@ def gradedLeftSmul (i q : ℤ) (a : A.grading i) (y : M.grading q) : M.grading (
 /-- The balancing relation `(x a) ⊗ y - x ⊗ (a y)` in degree `n`. -/
 noncomputable def tensorRelator (p i q n : ℤ) (h : p + i + q = n)
     (x : M'.grading p) (a : A.grading i) (y : M.grading q) : tensorRaw M' M n :=
-  tensorMk M' M n (p + i) q (by omega) (gradedRightSmul M' p i x a) y -
-    tensorMk M' M n p (i + q) (by omega) x (gradedLeftSmul M i q a y)
+  tensorMk M' M n (p + i) q (by lia) (gradedRightSmul M' p i x a) y -
+    tensorMk M' M n p (i + q) (by lia) x (gradedLeftSmul M i q a y)
 
 /-- The submodule of balancing relations in degree `n`. -/
 noncomputable def tensorRel (n : ℤ) : Submodule R (tensorRaw M' M n) :=
@@ -264,8 +240,8 @@ theorem tensorMk_split_left (n P q : ℤ) (h : P + q = n) (c : ℤ)
       tensorMk M' M n P q h z₁ y + c • tensorMk M' M n P q h z₂ y := by
   obtain rfl : z = z₁ + c • z₂ := Subtype.ext (by simpa using hz)
   change ((tensorMk M' M n P q h).flip y) (z₁ + c • z₂) = _
-  rw [map_add, map_zsmul]
-  rfl
+  rw [map_add]
+  exact congrArg (_ + ·) (map_zsmul ((tensorMk M' M n P q h).flip y) c z₂)
 
 /-- If `w = w₁ + c • w₂`, then `x ⊗ w = x ⊗ w₁ + c • (x ⊗ w₂)`. -/
 theorem tensorMk_split_right (n p Q : ℤ) (h : p + Q = n) (c : ℤ)
@@ -282,38 +258,34 @@ relations for `(d x, a, y)`, `(x, d a, y)` and `(x, a, d y)`, with signs `1`, `(
 theorem tensorRawD_relator (p i q n : ℤ) (h : p + i + q = n)
     (x : M'.grading p) (a : A.grading i) (y : M.grading q) :
     tensorRawD M' M n (tensorRelator M' M p i q n h x a y) =
-      tensorRelator M' M (p + 1) i q (n + 1) (by omega) (M'.gradedDifferential p x) a y +
-        (p.negOnePow : ℤ) • tensorRelator M' M p (i + 1) q (n + 1) (by omega) x
+      tensorRelator M' M (p + 1) i q (n + 1) (by lia) (M'.gradedDifferential p x) a y +
+        (p.negOnePow : ℤ) • tensorRelator M' M p (i + 1) q (n + 1) (by lia) x
           ⟨A.d (a : A.A), A.d_mem i a a.2⟩ y +
-        ((p + i).negOnePow : ℤ) • tensorRelator M' M p i (q + 1) (n + 1) (by omega) x a
+        ((p + i).negOnePow : ℤ) • tensorRelator M' M p i (q + 1) (n + 1) (by lia) x a
           (LeftModule.gradedDifferential A M q y) := by
-  have hW1 : MulOpposite.op (a : A.A) • M'.d (x : M'.M) ∈ M'.grading (p + i + 1) :=
-    (by omega : p + 1 + i = p + i + 1) ▸
-      M'.smul_mem (p + 1) i (M'.d (x : M'.M)) (a : A.A) (M'.d_mem p x x.2) a.2
-  have hW2 : MulOpposite.op (A.d (a : A.A)) • (x : M'.M) ∈ M'.grading (p + i + 1) :=
-    (by omega : p + (i + 1) = p + i + 1) ▸
-      M'.smul_mem p (i + 1) (x : M'.M) (A.d (a : A.A)) x.2 (A.d_mem i a a.2)
-  have hV1 : A.d (a : A.A) • (y : M.M) ∈ M.grading (i + q + 1) :=
-    (by omega : i + 1 + q = i + q + 1) ▸
-      M.smul_mem (i + 1) q (A.d (a : A.A)) (y : M.M) (A.d_mem i a a.2) y.2
-  have hV2 : (a : A.A) • M.d (y : M.M) ∈ M.grading (i + q + 1) :=
-    (by omega : i + (q + 1) = i + q + 1) ▸
-      M.smul_mem i (q + 1) (a : A.A) (M.d (y : M.M)) a.2 (M.d_mem q y y.2)
+  have hW1 : MulOpposite.op a.1 • M'.d x.1 ∈ M'.grading (p + i + 1) :=
+    (by lia : p + 1 + i = p + i + 1) ▸ M'.smul_mem (p + 1) i _ a.1 (M'.d_mem p x x.2) a.2
+  have hW2 : MulOpposite.op (A.d a.1) • x.1 ∈ M'.grading (p + i + 1) :=
+    M'.smul_mem p (i + 1) x.1 _ x.2 (A.d_mem i a a.2) |> (add_assoc p i 1 ▸ ·)
+  have hV1 : A.d a.1 • y.1 ∈ M.grading (i + q + 1) :=
+    (by lia : i + 1 + q = i + q + 1) ▸ M.smul_mem (i + 1) q _ y.1 (A.d_mem i a a.2) y.2
+  have hV2 : a.1 • M.d y.1 ∈ M.grading (i + q + 1) :=
+    M.smul_mem i (q + 1) a.1 _ a.2 (M.d_mem q y y.2) |> (add_assoc i q 1 ▸ ·)
   simp only [tensorRelator]
   rw [map_sub, tensorRawD_mk, tensorRawD_mk,
-    tensorMk_split_left M' M (n + 1) (p + i + 1) q (by omega) (p.negOnePow : ℤ)
+    tensorMk_split_left M' M (n + 1) (p + i + 1) q (by lia) (p.negOnePow : ℤ)
       (M'.gradedDifferential (p + i) (gradedRightSmul M' p i x a)) ⟨_, hW1⟩ ⟨_, hW2⟩ y
       (M'.leibniz p i (x : M'.M) (a : A.A) x.2 a.2),
-    tensorMk_split_right M' M (n + 1) p (i + q + 1) (by omega) (i.negOnePow : ℤ) x
+    tensorMk_split_right M' M (n + 1) p (i + q + 1) (by lia) (i.negOnePow : ℤ) x
       (LeftModule.gradedDifferential A M (i + q) (gradedLeftSmul M i q a y))
       ⟨_, hV1⟩ ⟨_, hV2⟩ (M.leibniz i q (a : A.A) (y : M.M) a.2 y.2),
-    tensorMk_ext2 M' M (n + 1) (p + 1 + i) q (p + i + 1) q (by omega) (by omega) (by omega)
+    tensorMk_ext2 M' M (n + 1) (p + 1 + i) q (p + i + 1) q (by lia) (by lia) (by lia)
       (gradedRightSmul M' (p + 1) i (M'.gradedDifferential p x) a) y ⟨_, hW1⟩ y rfl rfl,
-    tensorMk_ext2 M' M (n + 1) (p + (i + 1)) q (p + i + 1) q (by omega) (by omega) (by omega)
+    tensorMk_ext2 M' M (n + 1) (p + (i + 1)) q (p + i + 1) q (by lia) (by lia) (by lia)
       (gradedRightSmul M' p (i + 1) x ⟨A.d (a : A.A), A.d_mem i a a.2⟩) y ⟨_, hW2⟩ y rfl rfl,
-    tensorMk_ext2 M' M (n + 1) p (i + 1 + q) p (i + q + 1) (by omega) (by omega) rfl
+    tensorMk_ext2 M' M (n + 1) p (i + 1 + q) p (i + q + 1) (by lia) (by lia) rfl
       x (gradedLeftSmul M (i + 1) q ⟨A.d (a : A.A), A.d_mem i a a.2⟩ y) x ⟨_, hV1⟩ rfl rfl,
-    tensorMk_ext2 M' M (n + 1) p (i + (q + 1)) p (i + q + 1) (by omega) (by omega) rfl
+    tensorMk_ext2 M' M (n + 1) p (i + (q + 1)) p (i + q + 1) (by lia) (by lia) rfl
       x (gradedLeftSmul M i (q + 1) a (LeftModule.gradedDifferential A M q y)) x ⟨_, hV2⟩
       rfl rfl,
     Int.negOnePow_add, Units.val_mul]
@@ -326,7 +298,7 @@ theorem BalancedBilinear.map_congr {Q : CochainComplex (ModuleCat.{u} R) ℤ}
     (b : BalancedBilinear M' M Q) (p q q' n : ℤ) (h : p + q = n) (h' : p + q' = n)
     (x : M'.grading p) (y : M.grading q) (y' : M.grading q')
     (hy : (y : M.M) = (y' : M.M)) : b.map p q n h x y = b.map p q' n h' x y' := by
-  have hq : q = q' := by omega
+  have hq : q = q' := by lia
   subst hq
   obtain rfl : y = y' := Subtype.ext hy
   rfl
@@ -353,22 +325,20 @@ noncomputable def tensorDegD (n : ℤ) : tensorDeg M' M n →ₗ[R] tensorDeg M'
 /-- The differential of `M' ⊗_A M` squares to zero. -/
 theorem tensorDegD_comp (n : ℤ) :
     (tensorDegD M' M (n + 1)).comp (tensorDegD M' M n) = 0 := by
-  refine Submodule.linearMap_qext _ (LinearMap.ext fun z => ?_)
+  refine Submodule.linearMap_qext _ (LinearMap.ext fun z ↦ ?_)
   change tensorDegD M' M (n + 1) (tensorDegD M' M n (Submodule.Quotient.mk z)) = 0
   have hz : tensorRawD M' M (n + 1) (tensorRawD M' M n z) = 0 := by
     simpa using LinearMap.congr_fun (tensorRawD_comp_d M' M n) z
   rw [tensorDegD, tensorDegD, Submodule.mapQ_apply, Submodule.mapQ_apply, hz]
   simp
 
-/-- The tensor product `M' ⊗_A M` of a right and a left differential graded `A`-module, as a
-complex of `R`-modules with differential `d (x ⊗ y) = d x ⊗ y + (-1)^p x ⊗ d y`. Its degree-`n`
-term is the degree-`n` piece of the balanced tensor product of the underlying modules
-(`DifferentialGraded.balancedTensorGradedEquiv`). -/
+/-- The tensor product `M' ⊗_A M` as a complex of `R`-modules, with the differential
+`d (x ⊗ y) = d x ⊗ y + (-1)^p x ⊗ d y` for `x` of degree `p`. -/
 @[stacks 09LL "M ⊗_A N is a differential graded R-module"]
 noncomputable def tensorComplex : CochainComplex (ModuleCat.{u} R) ℤ :=
-  CochainComplex.of (fun n => ModuleCat.of R (tensorDeg M' M n))
-    (fun n => ModuleCat.ofHom (tensorDegD M' M n))
-    (fun n => by
+  CochainComplex.of (fun n ↦ ModuleCat.of R (tensorDeg M' M n))
+    (fun n ↦ ModuleCat.ofHom (tensorDegD M' M n))
+    (fun n ↦ by
       apply ModuleCat.hom_ext
       exact tensorDegD_comp M' M n)
 
@@ -377,26 +347,23 @@ theorem tensorComplex_d (n : ℤ) :
     (tensorComplex M' M).d n (n + 1) = ModuleCat.ofHom (tensorDegD M' M n) := by
   simp [tensorComplex]
 
-/-- The universal balanced bilinear map `(x, y) ↦ x ⊗ y` into `M' ⊗_A M`: it is `A`-balanced,
-compatible with the gradings and compatible with the differentials. -/
+/-- The universal balanced bilinear map `(x, y) ↦ x ⊗ y` to `M' ⊗_A M`. -/
 @[stacks 09LL "the map M × N → M ⊗_A N in the differential graded case"]
 noncomputable def tensorTmul : BalancedBilinear M' M (tensorComplex M' M) where
   map p q n h := (tensorMk M' M n p q h).compr₂ (tensorRel M' M n).mkQ
   balance p i q n h₁ h₂ x a y :=
-    (Submodule.Quotient.eq (tensorRel M' M n)).2 (tensorRelator_mem M' M p i q n (by omega) x a y)
+    (Submodule.Quotient.eq (tensorRel M' M n)).2 (tensorRelator_mem M' M p i q n (by lia) x a y)
   map_d p q n h x y := by
     change (tensorComplex M' M).d n (n + 1) ((tensorRel M' M n).mkQ (tensorMk M' M n p q h x y)) = _
     rw [tensorComplex_d]
     change tensorDegD M' M n ((tensorRel M' M n).mkQ (tensorMk M' M n p q h x y)) = _
     rw [tensorDegD, Submodule.mkQ_apply, Submodule.mapQ_apply, tensorRawD_mk]
-    change (tensorRel M' M (n + 1)).mkQ _ = _
-    rw [map_add, map_zsmul]
-    rfl
+    exact map_add ((tensorRel M' M (n + 1)).mkQ) _ _
 
 /-- The linear map out of the ungraded tensor product determined by a balanced bilinear map. -/
 noncomputable def tensorRawDesc (Q : CochainComplex (ModuleCat.{u} R) ℤ)
     (b : BalancedBilinear M' M Q) (n : ℤ) : tensorRaw M' M n →ₗ[R] Q.X n :=
-  DirectSum.toModule R ℤ _ fun i => TensorProduct.lift (b.map i (n - i) n (by omega))
+  DirectSum.toModule R ℤ _ fun i ↦ TensorProduct.lift (b.map i (n - i) n (by lia))
 
 /-- `tensorRawDesc` sends `x ⊗ y` to `b.map p q n h x y`. -/
 theorem tensorRawDesc_mk (Q : CochainComplex (ModuleCat.{u} R) ℤ)
@@ -404,10 +371,10 @@ theorem tensorRawDesc_mk (Q : CochainComplex (ModuleCat.{u} R) ℤ)
     (x : M'.grading p) (y : M.grading q) :
     tensorRawDesc M' M Q b n (tensorMk M' M n p q h x y) = b.map p q n h x y := by
   change tensorRawDesc M' M Q b n (DirectSum.lof R ℤ
-    (fun i => M'.grading i ⊗[R] M.grading (n - i)) p
-    (x ⊗ₜ[R] gradingCast M.grading (show q = n - p by omega) y)) = _
+    (fun i ↦ M'.grading i ⊗[R] M.grading (n - i)) p
+    (x ⊗ₜ[R] gradingCast M.grading (show q = n - p by lia) y)) = _
   rw [tensorRawDesc, DirectSum.toModule_lof, TensorProduct.lift.tmul]
-  exact BalancedBilinear.map_congr M' M b p (n - p) q n (by omega) h x _ y rfl
+  exact BalancedBilinear.map_congr M' M b p (n - p) q n (by lia) h x _ y rfl
 
 /-- `tensorRawDesc` vanishes on the balancing relations. -/
 theorem tensorRawDesc_rel (Q : CochainComplex (ModuleCat.{u} R) ℤ)
@@ -418,7 +385,7 @@ theorem tensorRawDesc_rel (Q : CochainComplex (ModuleCat.{u} R) ℤ)
   change tensorRawDesc M' M Q b n (tensorRelator M' M p i q n h x a y) = 0
   simp only [tensorRelator]
   rw [map_sub, tensorRawDesc_mk, tensorRawDesc_mk, sub_eq_zero]
-  exact b.balance p i q n (by omega) (by omega) x a y
+  exact b.balance p i q n (by lia) (by lia) x a y
 
 /-- The map out of the degree-`n` part of `M' ⊗_A M` determined by a balanced bilinear map. -/
 noncomputable def tensorDegDesc (Q : CochainComplex (ModuleCat.{u} R) ℤ)
@@ -432,14 +399,14 @@ theorem tensorDeg_linearMap_ext {n : ℤ} {Q : Type u} [AddCommGroup Q] [Module 
     (h : ∀ (p q : ℤ) (hpq : p + q = n) (x : M'.grading p) (y : M.grading q),
       f ((tensorRel M' M n).mkQ (tensorMk M' M n p q hpq x y)) =
         g ((tensorRel M' M n).mkQ (tensorMk M' M n p q hpq x y))) : f = g :=
-  Submodule.linearMap_qext _ (tensorRaw_ext M' M (Q := Q) fun p q hpq x y => h p q hpq x y)
+  Submodule.linearMap_qext _ (tensorRaw_ext M' M (Q := Q) fun p q hpq x y ↦ h p q hpq x y)
 
 /-- The maps `tensorDegDesc M' M Q b n` commute with the differentials. -/
 theorem tensorDesc_comm (Q : CochainComplex (ModuleCat.{u} R) ℤ)
     (b : BalancedBilinear M' M Q) (n : ℤ) :
     ModuleCat.ofHom (tensorDegDesc M' M Q b n) ≫ Q.d n (n + 1) =
       (tensorComplex M' M).d n (n + 1) ≫ ModuleCat.ofHom (tensorDegDesc M' M Q b (n + 1)) := by
-  refine ModuleCat.hom_ext (tensorDeg_linearMap_ext M' M fun p q hpq x y => ?_)
+  refine ModuleCat.hom_ext (tensorDeg_linearMap_ext M' M fun p q hpq x y ↦ ?_)
   change (Q.d n (n + 1)).hom (tensorDegDesc M' M Q b n
       ((tensorRel M' M n).mkQ (tensorMk M' M n p q hpq x y))) =
     tensorDegDesc M' M Q b (n + 1) ((tensorComplex M' M).d n (n + 1)
@@ -455,7 +422,7 @@ theorem tensorDesc_comm (Q : CochainComplex (ModuleCat.{u} R) ℤ)
 /-- The map of complexes `M' ⊗_A M ⟶ Q` determined by a balanced bilinear map. -/
 noncomputable def tensorDesc (Q : CochainComplex (ModuleCat.{u} R) ℤ)
     (b : BalancedBilinear M' M Q) : tensorComplex M' M ⟶ Q :=
-  CochainComplex.ofHom (fun n => ModuleCat.ofHom (tensorDegDesc M' M Q b n))
+  CochainComplex.ofHom (fun n ↦ ModuleCat.ofHom (tensorDegDesc M' M Q b n))
     (tensorDesc_comm M' M Q b)
 
 /-- `tensorDesc M' M Q b` sends the class of `x ⊗ y` to `b.map p q n h x y`. -/
@@ -472,7 +439,7 @@ theorem tensorComplex_hom_ext {Q : CochainComplex (ModuleCat.{u} R) ℤ}
     (h : ∀ (p q n : ℤ) (hpq : p + q = n) (x : M'.grading p) (y : M.grading q),
       (f.f n).hom ((tensorTmul M' M).map p q n hpq x y) =
         (g.f n).hom ((tensorTmul M' M).map p q n hpq x y)) : f = g :=
-  HomologicalComplex.Hom.ext <| funext fun n => ModuleCat.hom_ext <|
-    tensorDeg_linearMap_ext M' M fun p q hpq x y => h p q n hpq x y
+  HomologicalComplex.Hom.ext <| funext fun n ↦ ModuleCat.hom_ext <|
+    tensorDeg_linearMap_ext M' M fun p q hpq x y ↦ h p q n hpq x y
 
 end DifferentialGraded

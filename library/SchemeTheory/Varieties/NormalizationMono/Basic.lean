@@ -2,72 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NormalizationMono/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+public import Mathlib.Topology.LocallyConstant.Algebra
+public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingCochainGroups
+public import Preliminaries.Topology.Dimension.DimensionFunctionDifference
+public import Mathlib.AlgebraicGeometry.Limits
 public import Mathlib.AlgebraicGeometry.Modules.Presheaf
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.AlgebraicGeometry.Limits
+public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.AlgebraicGeometry.Normalization
-public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
 public import Mathlib.Topology.Sober
-public import SchemeTheory.ConstructionsOfSchemes.Nagata
+public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.Topology.Dimension.DimensionFunctionObstruction
 public import Preliminaries.Topology.Noetherian.QuasiCompactLocally
+public import SchemeTheory.ConstructionsOfSchemes.Nagata
 
 /-!
-# The structure sheaf of a reduced scheme injects into its normalization
+# Sections of a reduced scheme inject into its normalization
 
-Let `X` be a reduced scheme whose quasi-compact opens have finitely many irreducible
-components, and let `ν : X^ν ⟶ X` be its normalization.  This file proves that the induced
-morphism of sheaves of rings `𝒪_X ⟶ ν_* 𝒪_{X^ν}` is a monomorphism, which is the inclusion
-`𝒪_X ⊂ ν_*𝒪_{X^ν}` of [Stacks, Tag 0C1R](https://stacks.math.columbia.edu/tag/0C1R)(2).
+Let `f : X ⟶ Y` be a dominant morphism, quasi-compact and quasi-separated.  The normalization of
+`Y` in `X` is dominant over `Y`, and if `Y` is reduced, then its structure map on sections is
+injective over every open subset.
 
-The argument is a factorization, not a local computation.  Writing `f` for the canonical
-morphism from the spectra of the residue fields at the generic points of `X`, Mathlib's
-relative normalization factors `f = f.toNormalization ≫ f.fromNormalization` with
-`ν = f.fromNormalization`.  Since `f` is dominant — its range is the set of generic points of
-`X`, which is dense — so is `ν`, and a dominant morphism with reduced target has trivial
-kernel: a section of `𝒪_X` killed by `ν` vanishes on the dense image of `ν`, hence is
-nilpotent, hence zero.  That is Mathlib's `IsSchemeTheoreticallyDominant.of_isDominant`, whose
-companion `Scheme.Hom.app_injective` upgrades the triviality of the kernel from affine opens to
-all opens.  Injectivity on every open is then turned into a monomorphism of sheaves of rings:
-the inclusion of sheaves into presheaves is faithful, so it reflects monomorphisms, a
-monomorphism of presheaves follows from monomorphisms of all its components, and in `RingCat` a
-monomorphism follows from injectivity.
+## Main results
 
-## Implementation notes
-
-The dimension-one hypothesis of the source is not used: reducedness alone gives the inclusion
-`𝒪_X ⊂ ν_*𝒪_{X^ν}`, and the general lemma `mono_toRingCatSheafHom_fromNormalization` drops the
-Nagata hypothesis too — monomorphicity holds for any quasi-compact, quasi-separated dominant
-morphism with reduced target. The Nagata hypothesis is used only to form the normalization at
-all, by way of `finite_irreducibleComponents_of_isNagataScheme`, which supplies the
-finitely-many-irreducible-components input of the relative-normalization construction; the
-statement taking the finiteness hypothesis directly is the more general one.
-
-Mathlib's `Scheme.Hom.toRingCatSheafHom` is the morphism of sheaves of *rings* (not of
-commutative rings) attached to a morphism of schemes, because presheaves of modules are
-defined over presheaves of rings.  Monomorphy there is what the quotient
-`ν_*𝒪_{X^ν}/𝒪_X` of the source is formed from.
-
-No stacks attribute for Tag 0C1R is carried here. The tag labels three assertions: this
-injectivity, the identification of the normalization quotient with a direct sum of skyscrapers,
-and the characterization of its nonvanishing by the singular locus. Only the first is proved
-here; the other two need the dimension-one hypothesis, the density of the regular locus
-(Tag 07PJ) and the singular-locus vocabulary.
+* `DCAG.AlgebraicGeometry.Normalization.isDominant_fromNormalization`
+* `DCAG.AlgebraicGeometry.Normalization.injective_fromNormalization_app`
 
 ## References
 
 * [Stacks Project, Tag 0C1R](https://stacks.math.columbia.edu/tag/0C1R)
-* [Stacks Project, Tag 035M](https://stacks.math.columbia.edu/tag/035M) — the morphism from the
-  spectra of the residue fields at the generic points, constructed as
-  `fromGenericPointResidueFields`.
-* [Stacks Project, Tag 035N](https://stacks.math.columbia.edu/tag/035N) — the normalization of a
-  scheme, constructed as `normalization`.
+* [Stacks Project, Tag 035N](https://stacks.math.columbia.edu/tag/035N)
 -/
 
 @[expose] public section
@@ -81,18 +52,17 @@ namespace DCAG.AlgebraicGeometry.Normalization
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f]
 
-/-- The morphism from the relative normalization is dominant when `f` is, because `f` factors
-through it. -/
-public theorem isDominant_fromNormalization [IsDominant f] :
+/-- If `f : X ⟶ Y` is dominant, then so is the normalization of `Y` in `X` over `Y`. -/
+theorem isDominant_fromNormalization [IsDominant f] :
     IsDominant f.fromNormalization := by
   have : IsDominant (f.toNormalization ≫ f.fromNormalization) := by
     rw [Scheme.Hom.toNormalization_fromNormalization]
     infer_instance
   exact IsDominant.of_comp f.toNormalization f.fromNormalization
 
-/-- The morphism from the relative normalization of a dominant morphism with reduced target is
-injective on sections over every open. -/
-public theorem injective_fromNormalization_app [IsReduced Y] [IsDominant f] (U : Y.Opens) :
+/-- If `f : X ⟶ Y` is dominant and `Y` is reduced, then the sections of `Y` over an open subset
+inject into those of the normalization of `Y` in `X`. -/
+theorem injective_fromNormalization_app [IsReduced Y] [IsDominant f] (U : Y.Opens) :
     Function.Injective (f.fromNormalization.app U) := by
   have : IsDominant f.fromNormalization := isDominant_fromNormalization f
   have : IsSchemeTheoreticallyDominant f.fromNormalization :=

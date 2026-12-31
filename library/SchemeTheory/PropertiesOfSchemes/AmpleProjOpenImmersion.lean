@@ -2,61 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/AmpleProjOpenImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.ProjShared.RelevantCover
+public import SchemeTheory.ConstructionsOfSchemes.ModuleTwistIso.Basic
 public import SchemeTheory.ConstructionsOfSchemes.CommonDegreeTwist.AffineSectionBasis
-public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.TensorPower
 public import SchemeTheory.PropertiesOfSchemes.PowerFamilyBridge.Basic
 public import SchemeTheory.PropertiesOfSchemes.SectionExtension.AmpleConsumers
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A quasi-compact open subscheme of `Proj(S)` carries an ample twist
+# Ample twists on quasi-compact open subschemes of `Proj`
 
-Let `S` be a graded ring and `j : X ⟶ Proj(S)` an open immersion of a quasi-compact scheme. Then
-`j^* 𝒪(d)` is an invertible ample `𝒪_X`-module for some `d > 0`: take for `d` the common degree of
-a finite cover of the image of `j` by standard opens, which exists because the image is
-quasi-compact.
+Let `S` be a graded ring and `j : X ⟶ Proj(S)` an open immersion from a quasi-compact scheme.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjAmpleTwist.isAmple_restrictedTwist`: for `Y` an open of `Proj(S)`
-  with quasi-compact underlying space covered by standard opens of one common positive degree
-  `d`, the restriction `𝒪_Y(d)` is ample.
-* `DCAG.AlgebraicGeometry.ProjAmpleTwist.exists_isAmple_pullback_twistingSheaf`:
-  **Stacks Tag 01Q2.**
-
-## The route
-
-The affine nonvanishing opens of the twists `𝒪_Y(nd)` are a basis for the topology of `Y`
-(Stacks Tag 01MW (7), `DCAG.AlgebraicGeometry.CommonDegreeTwist`), so in particular every point
-of `Y` lies in an affine one; that is exactly the condition of Stacks Tag 01PS, *except* that it
-is phrased over the twists rather than over the tensor powers of `𝒪_Y(d)`. The comparison
-`(𝒪_Y(d))^{⊗ n} ≅ 𝒪_Y(nd)` is `nonempty_tensorPowModule_iso` below: an induction on `n` whose
-step tensors by one more copy of `𝒪_Y(d)`, commutes the pullback past the tensor product
-(Stacks Tag 01CD, `DCAG.RelativeVeryAmple.pullbackTensorModulesIso`) and then multiplies the
-two twists together, the multiplication map being an isomorphism on `Y` by Stacks Tag 01MU.
-
-From `Y` the statement is carried to `X` by Stacks Tag 0B3E,
-`DCAG.SectionExtension.isAmple_pullbackModule`, along the isomorphism `X ≅ Y` onto the image,
-and then transported along `(X ≅ Y)^* 𝒪_Y(d) ≅ j^* 𝒪(d)` by
-`DCAG.RelativeVeryAmple.isAmple_congr`. Both steps are unconditional.
-
-## Implementation notes
-
-Only nonnegative tensor powers are compared, which is all `DCAG.Ample.IsAmple` can see.
-
-The comparison of the powers with the twists is produced as a `Nonempty`, not as a family of
-isomorphisms: ampleness is a proposition and uses only one degree at a time, so nothing is gained
-by naming the isomorphism, and the recursion stays inside a proof.
-
-Invertibility of a module is transported along an isomorphism through the two classes realising
-Stacks Tag 01CS and the bridge between them,
-`DCAG.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible`: the transport
-`DCAG.SheafOfModules.isInvertible_of_iso` is stated for the class Tag 01CU's tensor powers use,
-and the ampleness theory uses the other one.
+* `DCAG.AlgebraicGeometry.ProjAmpleTwist.exists_isAmple_pullback_twistingSheaf`: for some `d > 0`
+  the module `j^* 𝒪(d)` is invertible and ample ([Stacks, Tag 01Q2]).
+* `DCAG.AlgebraicGeometry.ProjAmpleTwist.isAmple_restrictedTwist`: on a quasi-compact open covered
+  by standard opens of one positive degree `d`, the module `𝒪(d)` is ample.
 
 ## References
 
@@ -85,32 +52,26 @@ namespace DCAG.AlgebraicGeometry.ProjAmpleTwist
 
 universe u w
 
-/-! ### Invertibility is an invariant of the isomorphism class -/
+/-! ### Invertibility and isomorphisms -/
 
-/-- **Invertibility of an `𝒪_X`-module depends only on its isomorphism class.** The transport is
-available for the class Stacks Tag 01CU's tensor powers are stated with,
-`DCAG.SheafOfModules.IsInvertible`; this reads it off for the class the ampleness theory uses.
--/
+/-- A module isomorphic to an invertible module is invertible. -/
 theorem isInvertibleModule_of_iso {X : Scheme.{u}} {N N' : X.Modules}
     [IsInvertibleModule X N] (e : N ≅ N') : IsInvertibleModule X N' := by
   have : DCAG.SheafOfModules.IsInvertible X.presheaf
       (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) N :=
-    DCAG.PowerFamilyBridge.instIsInvertible X.presheaf
-      (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) N
-  exact (DCAG.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
-      X.presheaf (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) N').mp
-    (DCAG.SheafOfModules.isInvertible_of_iso X.presheaf
-      (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) e)
+    ‹IsInvertibleModule X N›
+  exact DCAG.SheafOfModules.isInvertible_of_iso X.presheaf
+    (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) e
 
 section Proj
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-/-! ### The divisible twists on a common-degree open -/
+/-! ### Twists of divisible degree -/
 
-/-- **Stacks Tag 01MW (2).** A twist whose degree is a multiple of the common degree of the cover
-restricts to an invertible module on the covered open. -/
+/-- Let `Y` be an open of `Proj(S)` covered by standard opens of degree `d`. The restriction of
+`𝒪(c)` to `Y` is invertible when `d` divides `c` ([Stacks, Tag 01MW (2)]). -/
 theorem isInvertibleModule_restrictedTwist (Y : (AlgebraicGeometry.Proj 𝒮).Opens)
     (C : AlgebraicGeometry.Proj.CommonDegreeCover 𝒮 Y) {c : ℤ} (n : ℤ)
     (hc : c = (C.degree : ℤ) * n) :
@@ -118,8 +79,8 @@ theorem isInvertibleModule_restrictedTwist (Y : (AlgebraicGeometry.Proj 𝒮).Op
   subst hc
   exact isInvertible_restrict_twistingSheaf_mul_degree 𝒮 Y C n
 
-/-- **Stacks Tag 01MU on a common-degree open.** The multiplication map
-`𝒪(dn) ⊗ 𝒪(dm) ⟶ 𝒪(dn + dm)` becomes an isomorphism after restriction to the covered open. -/
+/-- Let `Y` be an open of `Proj(S)` covered by standard opens of degree `d`. The multiplication map
+`𝒪(dn) ⊗ 𝒪(dm) ⟶ 𝒪(dn + dm)` is an isomorphism over `Y` ([Stacks, Tag 01MU]). -/
 theorem isIso_pullback_twistMultiplicationMap (Y : (AlgebraicGeometry.Proj 𝒮).Opens)
     (C : AlgebraicGeometry.Proj.CommonDegreeCover 𝒮 Y) (n m : ℤ) :
     IsIso ((modulePullback Y.ι.toLRSHom.toShHom).map
@@ -130,7 +91,7 @@ theorem isIso_pullback_twistMultiplicationMap (Y : (AlgebraicGeometry.Proj 𝒮)
   exact (NatIso.isIso_map_iff (Scheme.Modules.restrictFunctorIsoPullback Y.ι)
     (twistMultiplicationMap 𝒮 ((C.degree : ℤ) * n) ((C.degree : ℤ) * m))).mp (hgood.2 n m)
 
-/-! ### The tensor powers of the degree-`d` twist are the divisible twists -/
+/-! ### Powers of the twist -/
 
 section Powers
 
@@ -138,9 +99,7 @@ variable (Y : (AlgebraicGeometry.Proj 𝒮).Opens)
   (C : AlgebraicGeometry.Proj.CommonDegreeCover 𝒮 Y)
   [IsInvertibleModule Y.toScheme (restrictedTwist 𝒮 Y (C.degree : ℤ))]
 
-/-- The `(k+1)`-st tensor power of `𝒪_Y(d)` is `𝒪_Y(d(k+1))`. The inductive step tensors by one
-more copy of `𝒪_Y(d)`, commutes the restriction past the tensor product by Stacks Tag 01CD and
-multiplies the two twists, which is an isomorphism on `Y` by Stacks Tag 01MU. -/
+/-- The power of exponent `k + 1` of `𝒪_Y(d)` is `𝒪_Y(d(k + 1))`. -/
 private theorem nonempty_tensorPowModule_iso_aux : ∀ k : ℕ,
     Nonempty (tensorPowModule Y.toScheme (restrictedTwist 𝒮 Y (C.degree : ℤ))
         ((k + 1 : ℕ) : ℤ) ≅
@@ -168,22 +127,21 @@ private theorem nonempty_tensorPowModule_iso_aux : ∀ k : ℕ,
             (twistingSheaf 𝒮 ((C.degree : ℤ) * 1))).symm ≪≫
           @asIso _ _ _ _ _ hmul ≪≫ tw (by push_cast; ring)⟩
 
-/-- The `n`-th tensor power of `𝒪_Y(d)` is `𝒪_Y(nd)`, for `n ≥ 1`. -/
+/-- The `n`-th power of `𝒪_Y(d)` is `𝒪_Y(nd)`, for `n ≥ 1`. -/
 private theorem nonempty_tensorPowModule_iso (n : ℕ) (hn : 1 ≤ n) :
     Nonempty (tensorPowModule Y.toScheme (restrictedTwist 𝒮 Y (C.degree : ℤ)) (n : ℤ) ≅
       restrictedTwist 𝒮 Y ((n * C.degree : ℕ) : ℤ)) := by
-  obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = k + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = k + 1 := ⟨n - 1, by lia⟩
   obtain ⟨e⟩ := nonempty_tensorPowModule_iso_aux 𝒮 Y C k
   exact ⟨e ≪≫ eqToIso (congrArg (restrictedTwist 𝒮 Y)
     (show (C.degree : ℤ) * ((k + 1 : ℕ) : ℤ) = (((k + 1) * C.degree : ℕ) : ℤ) from by
       push_cast; ring))⟩
 
-/-- **Stacks Tag 01Q2 on the open subscheme.** If `Y` is an open of `Proj(S)` with quasi-compact
-underlying space admitting a finite cover by standard opens defined by homogeneous elements of
-one common positive degree `d`, then `𝒪_Y(d)` is ample. -/
+/-- Let `Y` be a quasi-compact open of `Proj(S)` covered by standard opens of degree `d > 0`. Then
+`𝒪_Y(d)` is ample. -/
 theorem isAmple_restrictedTwist (hc : CompactSpace Y.toScheme) :
     IsAmple Y.toScheme (restrictedTwist 𝒮 Y (C.degree : ℤ)) := by
-  refine (isAmple_iff Y.toScheme _).mpr ((isAmpleForPowers_iff Y.toScheme _).mpr ⟨hc, fun y => ?_⟩)
+  refine (isAmple_iff Y.toScheme _).mpr ((isAmpleForPowers_iff Y.toScheme _).mpr ⟨hc, fun y ↦ ?_⟩)
   obtain ⟨V, ⟨n, hn, sV, hVaff, hVeq⟩, hyV, -⟩ :=
     Opens.isBasis_iff_nbhd.mp (isBasis_affineNonvanishing_restrictedTwist 𝒮 Y C)
       (show y ∈ (⊤ : Y.toScheme.Opens) from Opens.mem_top y)
@@ -194,10 +152,10 @@ theorem isAmple_restrictedTwist (hc : CompactSpace Y.toScheme) :
 
 end Powers
 
-/-! ### Stacks Tag 01Q2 -/
+/-! ### Open immersions into `Proj` -/
 
-/-- The restriction of `𝒪(c)` to the image of an open immersion, pulled back to the source, is
-the pullback of `𝒪(c)` along the open immersion itself. -/
+/-- The pullback of `𝒪(c)` along an open immersion is the pullback of its restriction to the image.
+-/
 noncomputable def opensRangeTwistIso {X : Scheme.{u}} (j : X ⟶ AlgebraicGeometry.Proj 𝒮)
     [IsOpenImmersion j] (c : ℤ) :
     (modulePullback (Scheme.Hom.isoOpensRange j).hom.toLRSHom.toShHom).obj
@@ -207,9 +165,8 @@ noncomputable def opensRangeTwistIso {X : Scheme.{u}} (j : X ⟶ AlgebraicGeomet
       (twistingSheaf 𝒮 c) ≪≫
     (Scheme.Modules.pullbackCongr (Scheme.Hom.isoOpensRange_hom_ι j)).app (twistingSheaf 𝒮 c)
 
-/-- **Stacks Project, Tag 01Q2.** Let `X` be a quasi-compact scheme and `S` a graded ring, and
-assume there is an open immersion `j : X ⟶ Proj(S)`. Then `j^* 𝒪(d)` is an invertible ample
-`𝒪_X`-module for some `d > 0`. -/
+/-- Let `S` be a graded ring and `j : X ⟶ Proj(S)` an open immersion from a quasi-compact scheme.
+Then `j^* 𝒪(d)` is invertible and ample for some `d > 0` ([Stacks, Tag 01Q2]). -/
 @[stacks 01Q2, ega "II 8.14.4" "invertible for some d"]
 theorem exists_isAmple_pullback_twistingSheaf {X : Scheme.{u}} [CompactSpace X]
     (j : X ⟶ AlgebraicGeometry.Proj 𝒮) [IsOpenImmersion j] :
@@ -246,5 +203,3 @@ theorem exists_isAmple_pullback_twistingSheaf {X : Scheme.{u}} [CompactSpace X]
 end Proj
 
 end DCAG.AlgebraicGeometry.ProjAmpleTwist
-
-end

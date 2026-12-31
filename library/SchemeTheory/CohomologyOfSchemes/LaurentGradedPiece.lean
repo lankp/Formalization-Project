@@ -2,76 +2,78 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/LaurentGradedPiece.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
+public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Module.LocalizedModule.Away
+public import Mathlib.Algebra.Module.GradedModule
 public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.GradedLocalizedModule
 public import SchemeTheory.CohomologyOfSchemes.LaurentCharts
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
 
 /-!
-# The monomial basis of the sections of `𝒪(d)` over a standard open of projective space
+# The basis of Laurent monomials of the sections of a twist
 
-Let `R` be a commutative ring, let `P = R[T₀, …, Tₙ]` with its grading by total degree, and let
-`s` be a finite set of indices. The sections of `𝒪(d)` over the standard open
-`D₊(∏_{i ∈ s} Tᵢ)` of `ℙⁿ_R` are the degree-`d` graded piece of the single localization
-`P[1/∏_{i ∈ s} Tᵢ]` ([Stacks, Tag 01M6] together with
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeZeroLocalization_twistGrading_eq`). This file
-proves that this graded piece is **free on the Laurent monomials** `T₀^{e₀} ⋯ Tₙ^{eₙ}` whose
-exponents sum to `d` and are nonnegative outside `s`, which is the index set
-`DCAG.ProjectiveSpace.Cohomology.laurentMonomials`.
-
-That identification is what makes the monomial model of
-`SchemeTheory.CohomologyOfSchemes.LaurentCharts` and
-`...Cohomology.TopCech` — where `DCAG.ProjectiveSpace.Cohomology.twistChart` is *defined* as
-the free module on those exponent vectors — a statement about `ℙⁿ_R` rather than a combinatorial
-construction. It is needed for the degrees `q = 0` and `q = n` of [Stacks, Tag 01XT], which
-unlike the middle degrees are genuinely graded statements.
+Let `s` be a set of indices.  The part of degree `d` of `R[T₀, …, Tₙ][1/∏_{i ∈ s} Tᵢ]` is a free
+`R`-module on the Laurent monomials of degree `d` whose exponents outside `s` are nonnegative.
 
 ## Main definitions
 
-* `DCAG.ProjectiveSpace.Cohomology.chartDenom` — the product `∏_{i ∈ s} Tᵢ` of the variables
-  inverted on the chart.
-* `DCAG.ProjectiveSpace.Cohomology.numExp` — the exponent vector of the numerator of the
-  Laurent monomial `e` written over the denominator `(∏_{i ∈ s} Tᵢ) ^ N`.
-* `DCAG.ProjectiveSpace.Cohomology.laurentFrac` — the Laurent monomial `e`, as an element of
-  the localization.
-* `DCAG.ProjectiveSpace.Cohomology.twistSections` — the degree-`d` graded piece of
-  `P[1/∏_{i ∈ s} Tᵢ]`, as an `R`-submodule.
+* `DCAG.ProjectiveSpace.Cohomology.chartDenom`: the product `∏_{i ∈ s} Tᵢ`.
+* `DCAG.ProjectiveSpace.Cohomology.laurentFrac`: a Laurent monomial as an element of the
+  localization.
+* `DCAG.ProjectiveSpace.Cohomology.twistSections`: the part of degree `d` of the localization.
+* `DCAG.ProjectiveSpace.Cohomology.twistSectionsBasis`: its basis of Laurent monomials.
+* `DCAG.ProjectiveSpace.Cohomology.twistChartEquivTwistSections`: the isomorphism with the free
+  module on the exponents.
 
 ## Main results
 
-* `laurentFrac_eq_mk` — **the Laurent monomial over any sufficiently large denominator**: the
-  fraction defining `laurentFrac` does not depend on which power of `∏_{i ∈ s} Tᵢ` clears the
-  negative exponents.
-* `laurentFrac_mem_twistSections` — a degree-`d` Laurent monomial is a degree-`d` section.
-* `twistSectionsBasis` — **the monomial basis**: `twistSections R n d s` is free on
-  `laurentMonomials n d s`.
-* `twistChartEquivTwistSections` — hence `DCAG.ProjectiveSpace.Cohomology.twistChart`, the free
-  `R`-module on those exponent vectors, **is** the degree-`d` graded piece of
-  `P[1/∏_{i ∈ s} Tᵢ]`.
-
-## Implementation notes
-
-**Why a basis and not just a linear equivalence.** The spanning and independence statements are
-the two halves of the computation and are useful separately: spanning is the surjectivity of the
-monomial description of a homogeneous fraction, independence is the statement that a vanishing
-combination of Laurent monomials has vanishing coefficients. `twistChartEquivTwistSections` is
-their packaging, through `Finsupp.supportedEquivFinsupp`.
-
-**The denominator is not fixed.** `laurentMonomials n d s` is infinite as soon as `s` has two
-elements (`T₀^k T₁^{-k}` for all `k`), so no single power of `∏_{i ∈ s} Tᵢ` clears all of them;
-each Laurent monomial carries its own. `numExp` and `laurentFrac_eq_mk` are the bookkeeping that
-makes this harmless: raising the denominator multiplies the numerator by a power of
-`∏_{i ∈ s} Tᵢ`, which on monomials is the translation `numExp s e N ↦ numExp s e (N + k)`.
-
-**`R`-linearity.** `DCAG.GradedLocalization.gradedPiece` is an additive subgroup, not a
-submodule, because the ring it is naturally a module over is the degree-zero part of the
-localization. Over a polynomial ring the coefficients `R` sit inside the degree-zero part
-`𝒜 0`, so each graded piece is an `R`-submodule; `twistSections` is that submodule and
-`mem_twistSections` identifies its elements with those of the graded piece.
+* `DCAG.ProjectiveSpace.Cohomology.laurentFrac_eq_mk`: a Laurent monomial as a fraction with
+  denominator any large power of `∏_{i ∈ s} Tᵢ`.
 
 ## References
 
@@ -88,8 +90,7 @@ universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- The grading action of a non-negative ring degree on an integer module degree, as in every
-file that needs it. -/
+/-- The action of `ℕ` on `ℤ` by addition. -/
 local instance instVAddNatIntLaurentGradedPiece : VAdd ℕ ℤ where
   vadd n z := (n : ℤ) + z
 
@@ -101,9 +102,8 @@ variable (R : Type u) [CommRing R] {n : ℕ}
 
 variable {R}
 
-/-- The integer-extended grading of a polynomial ring is multiplicative, so the polynomial ring
-acts on it: the degree-`i` part times the degree-`j` part lands in the degree-`i + j` part, a
-negative degree being read as the zero submodule. -/
+/-- The product of a homogeneous polynomial of degree `i` and an element of degree `j` of the
+grading by `ℤ` has degree `i + j`. -/
 instance instGradedSMulIntegerGradingMvPolynomial (R : Type u) [CommRing R] (n : ℕ) :
     SetLike.GradedSMul (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
       (integerGrading (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)) where
@@ -114,8 +114,8 @@ instance instGradedSMulIntegerGradingMvPolynomial (R : Type u) [CommRing R] (n :
     rcases le_or_gt 0 j with hj | hj
     · have hb' : b ∈ MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R j.toNat := by
         simpa [integerGrading, hj] using hb
-      have ht : (0 : ℤ) ≤ (i : ℤ) + j := by omega
-      have heq : ((i : ℤ) + j).toNat = i + j.toNat := by omega
+      have ht : (0 : ℤ) ≤ (i : ℤ) + j := by lia
+      have heq : ((i : ℤ) + j).toNat = i + j.toNat := by lia
       simpa [integerGrading, ht, heq] using SetLike.mul_mem_graded ha hb'
     · have hb0 : b = 0 := by
         have : b ∈ (⊥ : Submodule ℤ (MvPolynomial (Fin (n + 1)) R)) := by
@@ -123,15 +123,15 @@ instance instGradedSMulIntegerGradingMvPolynomial (R : Type u) [CommRing R] (n :
         simpa using this
       simp [hb0]
 
-/-- Membership in the integer-extended grading in a nonnegative degree is homogeneity of that
-degree. -/
+/-- For `0 ≤ j`, the elements of degree `j` of the grading by `ℤ` are the homogeneous polynomials of
+degree `j`. -/
 theorem mem_integerGrading_iff (R : Type u) [CommRing R] (n : ℕ) {j : ℤ} (hj : 0 ≤ j)
     (x : MvPolynomial (Fin (n + 1)) R) :
     x ∈ integerGrading (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) j ↔
       x.IsHomogeneous j.toNat := by
   simp [integerGrading, hj]
 
-/-- In a negative degree the integer-extended grading is zero. -/
+/-- The part of negative degree of the grading by `ℤ` is zero. -/
 theorem eq_zero_of_mem_integerGrading_neg (R : Type u) [CommRing R] (n : ℕ) {j : ℤ} (hj : j < 0)
     {x : MvPolynomial (Fin (n + 1)) R}
     (hx : x ∈ integerGrading (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) j) : x = 0 := by
@@ -143,8 +143,7 @@ theorem eq_zero_of_mem_integerGrading_neg (R : Type u) [CommRing R] (n : ℕ) {j
 
 variable (R)
 
-/-- The product `∏_{i ∈ s} Tᵢ` of the variables inverted on the chart `s`: the standard open of
-`ℙⁿ_R` cut out by the chart is `D₊(∏_{i ∈ s} Tᵢ)`. -/
+/-- The product `∏_{i ∈ s} Tᵢ`. -/
 def chartDenom (n : ℕ) (s : Finset (Fin (n + 1))) : MvPolynomial (Fin (n + 1)) R :=
   ∏ i ∈ s, MvPolynomial.X i
 
@@ -163,7 +162,7 @@ theorem shiftExp_apply (n : ℕ) (s : Finset (Fin (n + 1))) (N : ℕ) (j : Fin (
   simp only [Finsupp.single_apply]
   rw [Finset.sum_ite_eq' s j fun _ => N]
 
-/-- Multiplying the powers of `∏_{i ∈ s} Tᵢ` adds the exponent vectors. -/
+/-- The exponent of `(∏_{i ∈ s} Tᵢ) ^ (a + b)` is the sum of those of the two powers. -/
 theorem shiftExp_add (n : ℕ) (s : Finset (Fin (n + 1))) (a b : ℕ) :
     shiftExp n s (a + b) = shiftExp n s a + shiftExp n s b := by
   classical
@@ -182,7 +181,7 @@ theorem chartDenom_pow (n : ℕ) (s : Finset (Fin (n + 1))) (N : ℕ) :
       rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, MvPolynomial.X_pow_eq_monomial,
         MvPolynomial.monomial_mul_monomial, one_mul]
 
-/-- The denominator of the chart `s` is homogeneous of degree `#s`. -/
+/-- The product `∏_{i ∈ s} Tᵢ` is homogeneous of degree `#s`. -/
 theorem chartDenom_mem_homogeneousSubmodule (n : ℕ) (s : Finset (Fin (n + 1))) :
     chartDenom R n s ∈ MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R s.card := by
   have h := SetLike.prod_mem_graded (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
@@ -194,28 +193,26 @@ theorem chartDenom_mem_homogeneousSubmodule (n : ℕ) (s : Finset (Fin (n + 1)))
 
 variable (R)
 
-/-- The submonoid element `(∏_{i ∈ s} Tᵢ) ^ N` of the localizing submonoid. -/
+/-- The element `(∏_{i ∈ s} Tᵢ) ^ N` of the submonoid of the powers of `∏_{i ∈ s} Tᵢ`. -/
 abbrev chartPow (n : ℕ) (s : Finset (Fin (n + 1))) (N : ℕ) :
     Submonoid.powers (chartDenom R n s) :=
   ⟨chartDenom R n s ^ N, ⟨N, rfl⟩⟩
 
 variable {R}
 
-/-- The exponent vector of the numerator of the Laurent monomial `e` written over the denominator
-`(∏_{i ∈ s} Tᵢ) ^ N`: the exponents inside `s` are raised by `N`, those outside are unchanged,
-and a still-negative entry is truncated to zero. For `e` nonnegative outside `s` and `N` large
-enough the truncation does not occur, which is `natCast_numExp_apply`. -/
+/-- The exponent of the numerator of the Laurent monomial `T ^ e` for the denominator `(∏_{i ∈ s}
+Tᵢ) ^ N`; a negative entry is replaced by zero. -/
 def numExp {n : ℕ} (s : Finset (Fin (n + 1))) (e : Fin (n + 1) → ℤ) (N : ℕ) :
     Fin (n + 1) →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun i => (e i + (if i ∈ s then (N : ℤ) else 0)).toNat
 
-/-- The defining formula for the numerator's exponent vector. -/
+/-- The entries of `numExp s e N`. -/
 @[simp]
 theorem numExp_apply {n : ℕ} (s : Finset (Fin (n + 1))) (e : Fin (n + 1) → ℤ) (N : ℕ)
     (i : Fin (n + 1)) : numExp s e N i = (e i + (if i ∈ s then (N : ℤ) else 0)).toNat := rfl
 
-/-- The entries of `numExp` without the truncation, for `e` nonnegative outside `s` and `N`
-clearing the negative exponents inside `s`. -/
+/-- If `e` is nonnegative outside `s` and `N` is large, the entries of `numExp s e N` are `e i + N`
+for `i` in `s` and `e i` for the others. -/
 theorem natCast_numExp_apply {n : ℕ} {s : Finset (Fin (n + 1))} {e : Fin (n + 1) → ℤ} {N : ℕ}
     (hout : ∀ i ∉ s, 0 ≤ e i) (hin : ∀ i ∈ s, 0 ≤ e i + N) (i : Fin (n + 1)) :
     ((numExp s e N i : ℕ) : ℤ) = e i + (if i ∈ s then (N : ℤ) else 0) := by
@@ -225,8 +222,8 @@ theorem natCast_numExp_apply {n : ℕ} {s : Finset (Fin (n + 1))} {e : Fin (n + 
   · simpa [hi] using hin i hi
   · simpa [hi] using hout i hi
 
-/-- Raising the denominator by `k` translates the numerator's exponent vector by the exponent
-vector of `(∏_{i ∈ s} Tᵢ) ^ k`. -/
+/-- Raising the denominator by `k` translates the numerator's exponent vector by the exponent vector
+of `(∏_{i ∈ s} Tᵢ) ^ k`. -/
 theorem numExp_add {n : ℕ} {s : Finset (Fin (n + 1))} {e : Fin (n + 1) → ℤ} {N : ℕ}
     (hout : ∀ i ∉ s, 0 ≤ e i) (hin : ∀ i ∈ s, 0 ≤ e i + N) (k : ℕ) :
     numExp s e (N + k) = numExp s e N + shiftExp n s k := by
@@ -236,12 +233,12 @@ theorem numExp_add {n : ℕ} {s : Finset (Fin (n + 1))} {e : Fin (n + 1) → ℤ
   by_cases hi : i ∈ s
   · have h := hin i hi
     simp only [hi, ite_true]
-    omega
+    lia
   · have h := hout i hi
     simp only [hi, ite_false]
-    omega
+    lia
 
-/-- The total degree of the numerator: the Laurent degree raised by `N · #s`. -/
+/-- The degree of the numerator is `∑ i, e i + N * #s`. -/
 theorem natCast_degree_numExp {n : ℕ} {s : Finset (Fin (n + 1))} {e : Fin (n + 1) → ℤ} {N : ℕ}
     (hout : ∀ i ∉ s, 0 ≤ e i) (hin : ∀ i ∈ s, 0 ≤ e i + N) :
     (((numExp s e N).degree : ℕ) : ℤ) = (∑ i, e i) + N * s.card := by
@@ -251,26 +248,24 @@ theorem natCast_degree_numExp {n : ℕ} {s : Finset (Fin (n + 1))} {e : Fin (n +
   rw [Finset.sum_add_distrib, Finset.sum_ite_mem Finset.univ s fun _ => (N : ℤ)]
   simp [Finset.univ_inter, Finset.sum_const, mul_comm]
 
-/-- A power of `∏_{i ∈ s} Tᵢ` clearing every negative exponent of `e`. -/
+/-- An integer `N` such that the entries `e i + N` for `i` in `s` are nonnegative. -/
 def clearDen {n : ℕ} (s : Finset (Fin (n + 1))) (e : Fin (n + 1) → ℤ) : ℕ :=
   s.sup fun i => (-(e i)).toNat
 
-/-- `DCAG.ProjectiveSpace.Cohomology.clearDen` really does clear the negative exponents inside
-`s`. -/
+/-- The entries `e i + clearDen s e` for `i` in `s` are nonnegative. -/
 theorem le_add_clearDen {n : ℕ} (s : Finset (Fin (n + 1))) (e : Fin (n + 1) → ℤ) :
     ∀ i ∈ s, 0 ≤ e i + clearDen s e := by
   intro i hi
   have h : (-(e i)).toNat ≤ clearDen s e := Finset.le_sup (f := fun i => (-(e i)).toNat) hi
   have h' : -(e i) ≤ ((-(e i)).toNat : ℤ) := Int.self_le_toNat _
-  omega
+  lia
 
 /-! ### Laurent monomials as elements of the localization -/
 
 variable (R)
 
-/-- The Laurent monomial `T₀^{e₀} ⋯ Tₙ^{eₙ}`, as an element of the localization
-`R[T₀, …, Tₙ][1/∏_{i ∈ s} Tᵢ]`: the fraction whose numerator is the monomial with the negative
-exponents cleared and whose denominator is the power of `∏_{i ∈ s} Tᵢ` that cleared them. -/
+/-- The Laurent monomial `T ^ e` as an element of the localization `R[T₀, …, Tₙ][1/∏_{i ∈ s} Tᵢ]`.
+-/
 def laurentFrac (n : ℕ) (s : Finset (Fin (n + 1))) (e : Fin (n + 1) → ℤ) :
     LocalizedModule.Away (chartDenom R n s) (MvPolynomial (Fin (n + 1)) R) :=
   LocalizedModule.mk (MvPolynomial.monomial (numExp s e (clearDen s e)) (1 : R))
@@ -293,9 +288,8 @@ theorem mk_monomial_numExp_add {n : ℕ} {s : Finset (Fin (n + 1))} {e : Fin (n 
   rw [shiftExp_add]
   abel_nf
 
-/-- **The Laurent monomial over any sufficiently large denominator.** For `e` nonnegative outside
-`s` and any `N` clearing its negative exponents inside `s`, the Laurent monomial `e` is the
-fraction with numerator `numExp s e N` over `(∏_{i ∈ s} Tᵢ) ^ N`. -/
+/-- If `e` is nonnegative outside `s` and `N` is large, the Laurent monomial `T ^ e` is the fraction
+with numerator `T ^ numExp s e N` and denominator `(∏_{i ∈ s} Tᵢ) ^ N`. -/
 theorem laurentFrac_eq_mk {n : ℕ} {s : Finset (Fin (n + 1))} {e : Fin (n + 1) → ℤ} {N : ℕ}
     (hout : ∀ i ∉ s, 0 ≤ e i) (hin : ∀ i ∈ s, 0 ≤ e i + N) :
     laurentFrac R n s e =
@@ -307,8 +301,7 @@ theorem laurentFrac_eq_mk {n : ℕ} {s : Finset (Fin (n + 1))} {e : Fin (n + 1) 
   rw [Nat.add_sub_cancel' (le_max_left N (clearDen s e))] at h₂
   rw [laurentFrac, h₁, h₂]
 
-/-- A scalar multiple of a Laurent monomial is the fraction with the monomial of that coefficient
-as numerator. -/
+/-- A scalar multiple of a Laurent monomial as a fraction with denominator `(∏_{i ∈ s} Tᵢ) ^ N`. -/
 private theorem smul_laurentFrac_eq_mk {n : ℕ} {s : Finset (Fin (n + 1))} {e : Fin (n + 1) → ℤ}
     {N : ℕ} (hout : ∀ i ∉ s, 0 ≤ e i) (hin : ∀ i ∈ s, 0 ≤ e i + N) (c : R) :
     c • laurentFrac R n s e =
@@ -320,13 +313,7 @@ private theorem smul_laurentFrac_eq_mk {n : ℕ} {s : Finset (Fin (n + 1))} {e :
 
 variable (R)
 
-/-- The degree-`d` graded piece of `R[T₀, …, Tₙ][1/∏_{i ∈ s} Tᵢ]`, as an `R`-submodule. By
-[Stacks, Tag 01M6] and
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeZeroLocalization_twistGrading_eq` this is the
-module of sections of `𝒪(d)` over the standard open `D₊(∏_{i ∈ s} Tᵢ)` of `ℙⁿ_R`.
-
-`DCAG.GradedLocalization.gradedPiece` is only an additive subgroup; the coefficients `R` lie in
-the degree-zero part of the grading, so the piece is in fact an `R`-submodule. -/
+/-- The part of degree `d` of `R[T₀, …, Tₙ][1/∏_{i ∈ s} Tᵢ]`, as an `R`-submodule. -/
 def twistSections (n : ℕ) (d : ℤ) (s : Finset (Fin (n + 1))) :
     Submodule R (LocalizedModule.Away (chartDenom R n s) (MvPolynomial (Fin (n + 1)) R)) where
   carrier := DCAG.GradedLocalization.gradedPiece
@@ -352,8 +339,8 @@ def twistSections (n : ℕ) (d : ℤ) (s : Finset (Fin (n + 1))) :
 
 variable {R}
 
-/-- The elements of `DCAG.ProjectiveSpace.Cohomology.twistSections` are those of the graded
-piece it is cut out by. -/
+/-- The elements of `twistSections R n d s` are those of the part of degree `d` of the localization.
+-/
 @[simp]
 theorem mem_twistSections {n : ℕ} {d : ℤ} {s : Finset (Fin (n + 1))}
     {y : LocalizedModule.Away (chartDenom R n s) (MvPolynomial (Fin (n + 1)) R)} :
@@ -364,8 +351,8 @@ theorem mem_twistSections {n : ℕ} {d : ℤ} {s : Finset (Fin (n + 1))}
         (chartDenom R n s) d :=
   Iff.rfl
 
-/-- **A degree-`d` Laurent monomial is a degree-`d` section.** Its numerator is homogeneous of
-degree `d + N · #s`, which is the degree the fraction over `(∏_{i ∈ s} Tᵢ) ^ N` must have. -/
+/-- A Laurent monomial of degree `d` whose exponents outside `s` are nonnegative is in the part of
+degree `d` of the localization. -/
 theorem laurentFrac_mem_twistSections {n : ℕ} {d : ℤ} {s : Finset (Fin (n + 1))}
     {e : Fin (n + 1) → ℤ} (he : e ∈ laurentMonomials n d (↑s : Set (Fin (n + 1)))) :
     laurentFrac R n s e ∈ twistSections R n d s := by
@@ -380,12 +367,11 @@ theorem laurentFrac_mem_twistSections {n : ℕ} {d : ℤ} {s : Finset (Fin (n + 
     rw [natCast_degree_numExp hout' hin, hsum, nsmul_eq_mul]
   have hnn : (0 : ℤ) ≤ d + N • (s.card : ℤ) := hdeg ▸ Int.natCast_nonneg _
   rw [mem_integerGrading_iff R n hnn]
-  exact MvPolynomial.isHomogeneous_monomial 1 (by omega)
+  exact MvPolynomial.isHomogeneous_monomial 1 (by lia)
 
 /-! ### The monomial basis -/
 
-/-- The numerator exponent determines the Laurent monomial: the exponent vector is recovered by
-subtracting `N` inside `s`. -/
+/-- If `N` is large, a Laurent monomial is determined by its numerator. -/
 theorem numExp_injective {n : ℕ} {s : Finset (Fin (n + 1))} {N : ℕ}
     {e e' : Fin (n + 1) → ℤ} (hout : ∀ i ∉ s, 0 ≤ e i) (hin : ∀ i ∈ s, 0 ≤ e i + N)
     (hout' : ∀ i ∉ s, 0 ≤ e' i) (hin' : ∀ i ∈ s, 0 ≤ e' i + N)
@@ -394,11 +380,26 @@ theorem numExp_injective {n : ℕ} {s : Finset (Fin (n + 1))} {N : ℕ}
   have h₁ := natCast_numExp_apply hout hin i
   have h₂ := natCast_numExp_apply hout' hin' i
   rw [h] at h₁
-  omega
+  lia
 
-/-- **The degree-`d` Laurent monomials span the degree-`d` sections.** A homogeneous fraction
-`x / (∏_{i ∈ s} Tᵢ) ^ N` is the sum over the monomials of `x` of their coefficients times the
-Laurent monomials obtained by subtracting `N` from the exponents inside `s`. -/
+/-- Every monomial of degree `d + N · #s` is the numerator of a Laurent monomial of degree `d` over
+the denominator `(∏_{i ∈ s} Tᵢ) ^ N`. -/
+private theorem exists_numExp_eq {n : ℕ} {d : ℤ} {s : Finset (Fin (n + 1))} {N : ℕ}
+    (m : Fin (n + 1) →₀ ℕ) (hm : (m.degree : ℤ) = d + N * s.card) :
+    ∃ e ∈ laurentMonomials n d (↑s : Set (Fin (n + 1))),
+      (∀ i ∈ s, 0 ≤ e i + N) ∧ numExp s e N = m := by
+  classical
+  refine ⟨fun i => (m i : ℤ) - (if i ∈ s then (N : ℤ) else 0), ⟨?_, fun i hi => ?_⟩,
+    fun i hi => ?_, Finsupp.ext fun i => ?_⟩
+  · rw [Finset.sum_sub_distrib, Finset.sum_ite_mem Finset.univ s fun _ => (N : ℤ),
+      Finset.univ_inter, Finset.sum_const, nsmul_eq_mul, ← Nat.cast_sum, ← Finsupp.degree_eq_sum,
+      hm]
+    ring
+  · simp [show i ∉ s by simpa using hi]
+  · simp [hi]
+  · simp
+
+/-- The Laurent monomials of degree `d` span the part of degree `d` of the localization. -/
 theorem twistSections_le_span_laurentFrac (R : Type u) [CommRing R] (n : ℕ) (d : ℤ)
     (s : Finset (Fin (n + 1))) :
     twistSections R n d s ≤ Submodule.span R
@@ -411,64 +412,19 @@ theorem twistSections_le_span_laurentFrac (R : Type u) [CommRing R] (n : ℕ) (d
   rcases lt_or_ge (d + N • (s.card : ℤ)) 0 with hj | hj
   · rw [eq_zero_of_mem_integerGrading_neg R n hj hx, LocalizedModule.zero_mk]
     exact zero_mem _
-  -- `x` is homogeneous of degree `D = (d + N · #s).toNat`
   rw [mem_integerGrading_iff R n hj] at hx
-  set D := (d + N • (s.card : ℤ)).toNat with hD
-  have hDcast : (D : ℤ) = d + N * s.card := by
-    rw [hD, Int.toNat_of_nonneg hj]; simp
-  -- the Laurent exponent vector attached to a numerator monomial
-  set g : (Fin (n + 1) →₀ ℕ) → Fin (n + 1) → ℤ :=
-    fun m i => (m i : ℤ) - (if i ∈ s then (N : ℤ) else 0) with hg
-  have hmem : ∀ m ∈ x.support, g m ∈ laurentMonomials n d (↑s : Set (Fin (n + 1))) := by
-    intro m hm
-    have hmdeg : m.degree = D := by
-      rw [Finsupp.degree_eq_weight_one]
-      exact hx (MvPolynomial.mem_support_iff.1 hm)
-    refine ⟨?_, fun i hi => ?_⟩
-    · have hsum : (∑ i, ((m i : ℕ) : ℤ)) = (D : ℤ) := by
-        rw [← Nat.cast_sum, ← Finsupp.degree_eq_sum, hmdeg]
-      rw [hg]
-      simp only
-      rw [Finset.sum_sub_distrib, hsum,
-        Finset.sum_ite_mem Finset.univ s fun _ => (N : ℤ)]
-      simp only [Finset.univ_inter, Finset.sum_const, nsmul_eq_mul]
-      rw [hDcast]
-      ring
-    · have hi' : i ∉ s := by simpa using hi
-      simp [hg, hi']
-  have hclear : ∀ m ∈ x.support, ∀ i ∈ s, 0 ≤ g m i + N := by
-    intro m _ i hi
-    have h : g m i = (m i : ℤ) - N := by simp [hg, hi]
-    omega
-  have hout : ∀ m ∈ x.support, ∀ i ∉ s, 0 ≤ g m i :=
-    fun m hm i hi => (hmem m hm).2 i (by simpa using hi)
-  have hnum : ∀ m ∈ x.support, numExp s (g m) N = m := by
-    intro m hm
-    refine Finsupp.ext fun i => ?_
-    have h := natCast_numExp_apply (hout m hm) (hclear m hm) i
-    by_cases hi : i ∈ s
-    · have hgi : g m i = (m i : ℤ) - N := by simp [hg, hi]
-      have hif : (if i ∈ s then (N : ℤ) else 0) = (N : ℤ) := by simp [hi]
-      rw [hgi, hif] at h
-      omega
-    · have hgi : g m i = (m i : ℤ) := by simp [hg, hi]
-      have hif : (if i ∈ s then (N : ℤ) else 0) = 0 := by simp [hi]
-      rw [hgi, hif] at h
-      omega
-  -- expand `x` as a sum of monomials
-  have hxsum : LocalizedModule.mk x (chartPow R n s N) =
-      ∑ m ∈ x.support, x.coeff m • laurentFrac R n s (g m) := by
-    conv_lhs => rw [MvPolynomial.as_sum x]
-    rw [← LocalizedModule.sum_mk]
-    refine Finset.sum_congr rfl fun m hm => ?_
-    rw [smul_laurentFrac_eq_mk (hout m hm) (hclear m hm), hnum m hm]
-  rw [hxsum]
-  refine Submodule.sum_mem _ fun m hm => Submodule.smul_mem _ _ ?_
-  exact Submodule.subset_span ⟨⟨g m, hmem m hm⟩, rfl⟩
+  rw [MvPolynomial.as_sum x, ← LocalizedModule.sum_mk]
+  refine Submodule.sum_mem _ fun m hm => ?_
+  have hdeg : (m.degree : ℤ) = d + N * s.card := by
+    rw [Finsupp.degree_eq_weight_one]
+    rw [show Finsupp.weight (fun _ => 1) m = _ from hx (MvPolynomial.mem_support_iff.1 hm)]
+    rw [Int.toNat_of_nonneg hj, nsmul_eq_mul]
+  obtain ⟨e, he, hin, hnum⟩ := exists_numExp_eq m hdeg
+  have h := smul_laurentFrac_eq_mk (fun i hi => he.2 i (by simpa using hi)) hin (x.coeff m)
+  rw [hnum] at h
+  exact h ▸ Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨e, he⟩, rfl⟩)
 
-/-- **The degree-`d` Laurent monomials are linearly independent.** Over a common denominator the
-numerators are distinct monomials, and multiplying by the power of `∏_{i ∈ s} Tᵢ` witnessing a
-vanishing in the localization keeps them distinct. -/
+/-- The degree-`d` Laurent monomials are linearly independent. -/
 theorem linearIndependent_laurentFrac (R : Type u) [CommRing R] (n : ℕ) (d : ℤ)
     (s : Finset (Fin (n + 1))) :
     LinearIndependent R fun e : laurentMonomials n d (↑s : Set (Fin (n + 1))) =>
@@ -483,7 +439,7 @@ theorem linearIndependent_laurentFrac (R : Type u) [CommRing R] (n : ℕ) (d : �
     have h₂ : clearDen s (e : Fin (n + 1) → ℤ) ≤ N :=
       Finset.le_sup (f := fun e : laurentMonomials n d (↑s : Set (Fin (n + 1))) =>
         clearDen s e.1) he
-    omega
+    lia
   have hout : ∀ e ∈ t, ∀ i ∉ s, 0 ≤ (e : Fin (n + 1) → ℤ) i :=
     fun e _ i hi => e.2.2 i (by simpa using hi)
   -- the combination, over the common denominator `(∏ i ∈ s, Tᵢ) ^ N`
@@ -494,36 +450,17 @@ theorem linearIndependent_laurentFrac (R : Type u) [CommRing R] (n : ℕ) (d : �
     refine Finset.sum_congr rfl fun e he => ?_
     rw [smul_laurentFrac_eq_mk (hout e he) (hin e he)]
   obtain ⟨k, hk⟩ := LocalizedModule.exists_pow_smul_eq_zero_of_mk_eq_zero hcomb
-  -- multiply by `(∏ i ∈ s, Tᵢ) ^ k` and read off the coefficient of `e₀`'s monomial
-  have hk' : (∑ e ∈ t, MvPolynomial.monomial
-      (numExp s (e : Fin (n + 1) → ℤ) N + shiftExp n s k) (c e)) = 0 := by
-    have hmul : (∑ e ∈ t, MvPolynomial.monomial
-        (numExp s (e : Fin (n + 1) → ℤ) N + shiftExp n s k) (c e)) =
-        (chartDenom R n s ^ k) • ∑ e ∈ t, MvPolynomial.monomial
-          (numExp s (e : Fin (n + 1) → ℤ) N) (c e) := by
-      rw [Finset.smul_sum]
-      refine Finset.sum_congr rfl fun e he => ?_
-      rw [smul_eq_mul, chartDenom_pow, MvPolynomial.monomial_mul_monomial, one_mul,
-        add_comm (shiftExp n s k) (numExp s (e : Fin (n + 1) → ℤ) N)]
-    rw [hmul, hk]
-  have hsingle : ∀ e ∈ t, e ≠ e₀ →
-      (MvPolynomial.monomial (numExp s (e : Fin (n + 1) → ℤ) N + shiftExp n s k) (c e)).coeff
-        (numExp s (e₀ : Fin (n + 1) → ℤ) N + shiftExp n s k) = 0 := by
-    intro e he hne
-    have hne' : ¬ (numExp s (e : Fin (n + 1) → ℤ) N + shiftExp n s k =
-        numExp s (e₀ : Fin (n + 1) → ℤ) N + shiftExp n s k) := fun hEq =>
-      hne (Subtype.ext (numExp_injective (hout e he) (hin e he) (hout e₀ he₀) (hin e₀ he₀)
-        (add_right_cancel hEq)))
-    rw [MvPolynomial.coeff_monomial, ite_eq_right hne']
-  have hcoeff := congrArg (fun p : MvPolynomial (Fin (n + 1)) R => p.coeff
-    (numExp s (e₀ : Fin (n + 1) → ℤ) N + shiftExp n s k)) hk'
-  rw [MvPolynomial.coeff_sum, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
-    Finset.sum_eq_single_of_mem e₀ he₀ hsingle] at hcoeff
-  simpa using hcoeff
+  have h := congrArg (fun p : MvPolynomial (Fin (n + 1)) R => p.coeff
+    (shiftExp n s k + numExp s (e₀ : Fin (n + 1) → ℤ) N)) hk
+  rw [smul_eq_mul, chartDenom_pow, MvPolynomial.coeff_monomial_mul, one_mul,
+    MvPolynomial.coeff_sum, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
+    Finset.sum_eq_single_of_mem e₀ he₀ fun e he hne => ?_, MvPolynomial.coeff_monomial,
+    ite_eq_left rfl] at h
+  · exact h
+  · rw [MvPolynomial.coeff_monomial, ite_eq_right fun h => hne (Subtype.ext
+      (numExp_injective (hout e he) (hin e he) (hout e₀ he₀) (hin e₀ he₀) h))]
 
-/-- **The monomial basis of the sections of `𝒪(d)` over a standard open of `ℙⁿ_R`.** The
-degree-`d` graded piece of `R[T₀, …, Tₙ][1/∏_{i ∈ s} Tᵢ]` is free on the Laurent monomials of
-total degree `d` that are nonnegative outside `s`. -/
+/-- The basis of Laurent monomials of the part of degree `d` of `R[T₀, …, Tₙ][1/∏_{i ∈ s} Tᵢ]`. -/
 def twistSectionsBasis (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (s : Finset (Fin (n + 1))) :
     Module.Basis (laurentMonomials n d (↑s : Set (Fin (n + 1)))) R (twistSections R n d s) :=
   Module.Basis.mk
@@ -552,11 +489,8 @@ def twistSectionsBasis (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (s : Finset
       rw [Submodule.map_injective_of_injective
         (twistSections R n d s).injective_subtype htop])
 
-/-- **The monomial chart is the module of sections.** The free `R`-module
-`DCAG.ProjectiveSpace.Cohomology.twistChart` on the degree-`d` Laurent monomials that are
-nonnegative outside `s` is the degree-`d` graded piece of `R[T₀, …, Tₙ][1/∏_{i ∈ s} Tᵢ]` — by
-[Stacks, Tag 01M6] the module of sections of `𝒪(d)` over the standard open
-`D₊(∏_{i ∈ s} Tᵢ)` of `ℙⁿ_R`. -/
+/-- The free `R`-module on the Laurent monomials of degree `d` whose exponents outside `s` are
+nonnegative is the part of degree `d` of `R[T₀, …, Tₙ][1/∏_{i ∈ s} Tᵢ]`. -/
 def twistChartEquivTwistSections (R : Type u) [CommRing R] (n : ℕ) (d : ℤ)
     (s : Finset (Fin (n + 1))) :
     twistChart R n d (↑s : Set (Fin (n + 1))) ≃ₗ[R] twistSections R n d s :=

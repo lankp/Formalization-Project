@@ -9,7 +9,24 @@ public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.ProjectiveCompletion
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SymmetricAlgebraEmbedding
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SimplicialSpaces.EtaleSubsites
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedSpace
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationQcqsAffine
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedHom.PerfectSource
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedBelowDerivedDirectImage
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.GlobalSections
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.GlobalSectionsOverABase
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Intersection.TorFormula.CoherentTorSheaves
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatPushforwardBaseChange
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentPerfectColimit
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectPerfectObjectsCanonical
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.KFlatTensor
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorDimensionDirectImage
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorIndependentBaseChange
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleComparison
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.EssentiallyFiniteType
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Ext
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.Basic
 public import Preliminaries.Tags.Attribute
 
 /-!
@@ -54,7 +71,7 @@ which it is a space over the site; it holds for every module of finite presentat
 @[paper Nee23 "6.9"]
 theorem exists_isImmersion_projectiveBundle
     {X : AlgebraicSpaces B S hS} (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) (T : BigFppfOver B S hS)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS X.1) (T : BigFppfOver B S hS)
     [Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj T)] (α : representedSpace T ⟶ X)
     (hα : IsFiniteType B S hS α.hom) :
     ∃ (E : SheafOfModules.{u} (structureRingSheaf B S hS X)) (hE : E.IsQuasicoherentOnSite)

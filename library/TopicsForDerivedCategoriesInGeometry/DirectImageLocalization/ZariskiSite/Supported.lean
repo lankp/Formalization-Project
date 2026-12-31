@@ -5,9 +5,15 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ConstructiblePoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SchemePointsNaturality
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ZariskiSite.Modules
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ZariskiSite.Morphisms
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.ProperDirectImage
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.FibreScheme
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
@@ -56,8 +62,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] pointTopology
 
@@ -187,7 +191,7 @@ theorem schemeDbCohSupported_derivedPushforward :
       (SchemeDbCohSupported _ T).inverseImage (schemePush ((toScheme B S hS).map f)) := by
   intro E hE
   have hqc := derivedCategoryB_isCoherent_le_isQuasicoherent _ E hE.1.2
-  have hpush := isQuasicoherent_derivedPushforward_affineLocal ((toScheme B S hS).map f) ⟨E, hqc⟩
+  have hpush := isQuasicoherent_derivedPushforward ((toScheme B S hS).map f) ⟨E, hqc⟩
   have := isIso_schemeAssociatedPushMap_app f E hqc
   have := isClosedUnderIsomorphisms_dbCohSupported (schemeSpace X) (closedPts X T)
   have := isClosedUnderIsomorphisms_schemeDbCohSupported ((toScheme B S hS).obj X) T

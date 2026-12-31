@@ -2,44 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/EtaleDerivedPushforwardAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisTag
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.RestrictExtensionByZero
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CoheratorQuasiInverse
-public import Preliminaries.Injectives.DerivedCategory.ArbitraryModel
-public import Preliminaries.Injectives.Spaltenstein.RightDerivedFunctor
 
 /-!
 # Derived restriction along an étale morphism is left adjoint to the derived direct image
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over a scheme `S`.  Restriction of
-modules `f^* = (-)|_X` is exact and left adjoint to the direct image `f_*`
-(`AlgebraicGeometry.Space.etaleModulePullbackAdjunction`).  Hence the functor it induces on
-unbounded derived categories is left adjoint to every total right derived functor `Rf_*` of
-`f_*` (Stacks 09T5), and such a total right derived functor exists, the modules being a
-Grothendieck abelian category.
-
 ## Main definitions
 
 * `AlgebraicGeometry.Space.etaleModulePullbackDerivedPushforwardAdjunction`: the adjunction
-  `(-)|_X ⊣ Rf_*` on `D(𝒪_Y)` and `D(𝒪_X)`, for an arbitrary total right derived functor of the
-  direct image relative to `CategoryTheory.DerivedCategory.Q`.
+  `(-)|_X ⊣ Rf_*` for an étale morphism `f : X ⟶ Y` and any total right derived functor `Rf_*`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.exists_derivedModulePushforward`: a total right derived functor of the
   direct image exists.
-* `AlgebraicGeometry.Space.nonempty_etaleModulePullback_mapDerivedCategory_adjunction`: derived
-  restriction along an étale morphism has a right adjoint.
+* `AlgebraicGeometry.Space.nonempty_etaleModulePullback_mapDerivedCategory_adjunction`
 
 ## References
 
-* [Stacks Project, Tag 09T5](https://stacks.math.columbia.edu/tag/09T5)
 * [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
+* [Stacks Project, Tag 09T5](https://stacks.math.columbia.edu/tag/09T5)
 -/
 
 @[expose] public noncomputable section
@@ -52,11 +46,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
--- The universe-polymorphic `Abelian` instance of `DCAG.Cohomology.SiteModules`, imported with
--- `DCAG.DerivedQCoh.derivedFunctorOfExactIsoMapDerivedCategory`, leaves the module universe of
--- `AlgebraicGeometry.Space.Modules` undetermined; the instance of Mathlib is the one used here.
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
   smallEtaleRingedSite_hasSheafify_addCommGrpCat
@@ -64,10 +53,7 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
 
-/-- **A total right derived functor of the direct image exists**: the modules on the small
-étale ringed site of `X` are Grothendieck abelian, so every complex has a K-injective
-resolution (Stacks 079P) and the degreewise direct image followed by `DerivedCategory.Q` has a
-total right derived functor. -/
+/-- The direct image of modules along `f` has a total right derived functor. -/
 theorem exists_derivedModulePushforward :
     ∃ (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
         DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
@@ -87,12 +73,8 @@ theorem exists_derivedModulePushforward :
       (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)),
     inferInstance⟩
 
-/-- **Derived restriction along an étale morphism is left adjoint to the derived direct
-image** (Stacks 09T5): for an étale `f : X ⟶ Y` and any total right derived functor `Rf_*` of
-the direct image, `(-)|_X ⊣ Rf_*` on unbounded derived categories.
-
-It is `DCAG.DerivedModel.adjunctionOfExact` at the exact left adjoint `f^*`, read through
-`DCAG.DerivedQCoh.derivedFunctorOfExactIsoMapDerivedCategory`. -/
+/-- Let `f : X ⟶ Y` be étale and `Rf_*` a total right derived functor of the direct image of
+modules. Then `(-)|_X ⊣ Rf_*` on unbounded derived categories. -/
 def etaleModulePullbackDerivedPushforwardAdjunction
     (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
@@ -108,8 +90,7 @@ def etaleModulePullbackDerivedPushforwardAdjunction
     (DCAG.DerivedQCoh.derivedFunctorOfExactIsoMapDerivedCategory
       (etaleModulePullback.{u, u} B S hS f hf))
 
-/-- **Derived restriction along an étale morphism has a right adjoint**, the derived direct
-image. -/
+/-- The derived restriction along an étale morphism has a right adjoint. -/
 theorem nonempty_etaleModulePullback_mapDerivedCategory_adjunction :
     ∃ R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
         DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2),
@@ -118,5 +99,3 @@ theorem nonempty_etaleModulePullback_mapDerivedCategory_adjunction :
   exact ⟨R, ⟨etaleModulePullbackDerivedPushforwardAdjunction B S hS f hf R α⟩⟩
 
 end AlgebraicGeometry.Space
-
-end

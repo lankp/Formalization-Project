@@ -1,102 +1,77 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Curves/VanishingResults/DualizingSheafSmoothCurve.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyTrivialInvertible.Basic
-public import SchemeTheory.MorphismsOfSchemes.Assembly.Basic
-public import Mathlib.Algebra.Homology.DerivedCategory.Linear
-public import Preliminaries.ModulesOnSites.Sheaf.BaseRingLinear
-public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
-public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
-public import SchemeTheory.PropertiesOfSchemes.AmpleWire.UnitStalk
-public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
-public import SchemeTheory.CohomologyOfSchemes.CohomologyZeroLinear.Basic
-public import SchemeTheory.AlgebraicCurves.VanishingResults.DualizingSheafClauseFive
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedLinear
-public import Preliminaries.DerivedCategories.DerivedHomologyLinear
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CohomologyHypercohomology
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverFieldDuality
-public import Preliminaries.Categories.Abelian.RightDerivedPostcompose
-public import Preliminaries.CohomologyOnSites.HigherDirectImage.SheafifiedCohomologyPresheaf
-public import Preliminaries.ModulesOnSites.Sheaf.LargeModuleUniverse
-public import Preliminaries.ModulesOnSites.Sheaf.SeparatorUnivLE
-public import SchemeTheory.LocalCohomology.LowDegree.ExactSequence
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.OverFieldProper
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTensorSingle
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PullbackPushforwardTensor
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.VanishingResults.DualizingSheafDuality
-public import SchemeTheory.MorphismsOfSchemes.DeRham.LineBundle.LaurentChartDictionary
-public import SchemeTheory.ConstructionsOfSchemes.DerivedGlobalSectionsLinear
-public import SchemeTheory.Divisors.Reflexive.FiberRankIsomorphismInvariant
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.FlatPullbackTensorSingle
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensorExact
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulRegularConstantRank
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulRegularRightAdjoint
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.SmoothProperDiagonalTensor
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.Basic
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceWeakSerre
+public import Preliminaries.CommutativeAlgebra.DeRham.PolynomialHomotopy
+public import Preliminaries.CommutativeAlgebra.DeRham.PolynomialQuasiIso
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CommutativeAlgebra.SymmetricAlgebra.FinitePresentation
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedCohomologicalDimensionPlus
+public import Preliminaries.DerivedCategories.RightDerivedLinear
+public import Preliminaries.ModulesOnSites.Constructions.DirectSumQuasiCompactSections
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
+public import Preliminaries.ModulesOnSites.Sheaf.ExteriorPowerPresheafModel
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.SiteConverse
+public import Preliminaries.ModulesOnSites.Sheaf.LargeModuleUniverse
 public import SchemeTheory.AlgebraicCurves.F6Rank136.SmoothIsNodal
-public import SchemeTheory.PropertiesOfSchemes.FiberRank.Basic
-public import Preliminaries.SheavesOfModules.InvertibleDual.Evaluation
+public import SchemeTheory.AlgebraicCurves.VanishingResults.DualizingSheafClauseFive
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.GradedAlgebraSheafQuasicoherent
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.SymmetricAlgebraAffinePieces
+public import SchemeTheory.ConstructionsOfSchemes.DerivedGlobalSectionsLinear
+public import SchemeTheory.ConstructionsOfSchemes.FPAlgebraSheaf.Locality
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.DeRhamCohomology.DeRham.ExteriorPowerPullback
+public import SchemeTheory.DeRhamCohomology.DeRham.LineBundle.TrivializingAffineCover
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.Divisors.Reflexive.FiberRankIsomorphismInvariant
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.LimitsOfSchemes.ModuleDescent.InvertibleInput
+public import SchemeTheory.LocalCohomology.LowDegree.ExactSequence
+public import SchemeTheory.MorphismsOfSchemes.Conormal.RelativeDifferentials
+public import SchemeTheory.MorphismsOfSchemes.Differentials.ExteriorPowerOne
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeDominating.Basic
 
 /-!
-# Clauses (5) and (6) of [Stacks, Tag 0BS2] for the constructed dualizing sheaf
+# The dualizing sheaf of a curve: duality and the smooth case
 
-Let `k` be a field and `f : X ⟶ Spec k` proper. The dualizing complex of [Stacks, Tag 0BS2] is the
-twisted inverse image `ω_X^• = f^×(𝒪_{Spec k})`, `DCAG.Duality.dualizingComplexOverField f`, and
-the dualizing sheaf is `ω_X = H^{-1}(ω_X^•)`, `DCAG.Duality.dualizingSheafOverField f`.
+Let `f : X ⟶ Spec k` be a proper morphism to the spectrum of a field and
+`ω_X = H^{-1}(f^×(𝒪_{Spec k}))` its dualizing sheaf.
 
-* Clause (5): for `X` of dimension at most one there are isomorphisms
-  `Hom(ℱ, ω_X) = Hom_k(H¹(X, ℱ), k)` for quasi-coherent `ℱ`, functorial in `ℱ`. They are
-  `DCAG.Duality.clauseFiveAddEquiv` and `DCAG.Duality.clauseFiveAddEquiv_naturality`
-  (`Curves/VanishingResults/DualizingSheafClauseFive.lean`);
-  `DCAG.Duality.exists_natural_addEquiv_hom_dualizingSheafOverField` states the clause as one
-  proposition with additive isomorphisms, and
-  `DCAG.Duality.exists_natural_linearEquiv_hom_dualizingSheafOverField` with isomorphisms of
-  `k`-vector spaces (`DCAG.Duality.clauseFiveLinearEquiv`), for the `k`-structure
-  `AlgebraicGeometry.Scheme.linearOver f` on `X.Modules`.
-* Clause (6): if `f` is smooth of relative dimension one, then `ω_X ≅ Ω_{X/k}`:
-  `DCAG.Duality.nonempty_dualizingSheafOverField_iso_relativeDifferentials`.
+* For `X` of dimension at most one there are isomorphisms `Hom(ℱ, ω_X) = Hom_k(H¹(X, ℱ), k)` of
+`k`-vector spaces, functorial in the quasi-coherent module `ℱ` ([Stacks, Tag 0BS2] (5)).
 
-## The proof of clause (6)
-
-The source derives it from [Stacks, Tag 0BRT], `∧^d Ω_{X/S}[d] ≅ a(𝒪_S)` for a smooth proper
-morphism of relative dimension `d`; here `d = 1` and the proof of that tag is run at `d = 1`.
-With `Δ : X ⟶ X ×_k X` the diagonal and `c` its twisted inverse image:
-
-1. `ω_X^• ⊗ᴸ c(𝒪_{X ×_k X}) ≅ 𝒪_X`, the first three steps of the proof of [Stacks, Tag 0BRT]
-   (`DCAG.Duality.nonempty_tensor_twistedInverseImage_diagonal_iso`: equation (0E2Q) of
-   [Stacks, Tag 0E2P], then [Stacks, Tag 0A9U] for the perfect proper morphism `Δ`);
-2. `c(𝒪_{X ×_k X}) ≅ 𝒩[-1]`, `𝒩` the normal sheaf of `Δ`: [Stacks, Tag 0BR0], the normal sheaf
-   having rank one (`DCAG.Duality.normalRank_diagonal_eq_one`, from [Stacks, Tags 08S2, 02G1]);
-3. `𝒩 ⊗ Ω_{X/k} ≅ 𝒪_X`, the evaluation pairing of the invertible conormal sheaf
-   `𝒞_Δ ≅ Ω_{X/k}` ([Stacks, Tag 08S2]) with its dual `𝒩`; so `c(𝒪) ⊗ᴸ Ω_{X/k}[0] ≅ 𝒪_X[1]`,
-   `Ω_{X/k}` being flat;
-4. hence `ω_X^•[-1] ≅ ω_X^• ⊗ᴸ (c(𝒪) ⊗ᴸ Ω_{X/k}[0]) ≅ (ω_X^• ⊗ᴸ c(𝒪)) ⊗ᴸ Ω_{X/k}[0] ≅
-   Ω_{X/k}[0]`, and taking `H⁰` gives `ω_X = H^{-1}(ω_X^•) ≅ Ω_{X/k}`.
-
-The dimension bound of the tag's standing hypothesis is not used by clause (6): it follows from
-smoothness of relative dimension one.
+* If `f` is smooth of relative dimension one, then `ω_X ≅ Ω_{X/k}` ([Stacks, Tag 0BS2] (6)).
 
 ## References
 
-* [Stacks Project, Tag 0BS2](https://stacks.math.columbia.edu/tag/0BS2)
 * [Stacks Project, Tag 0BRT](https://stacks.math.columbia.edu/tag/0BRT)
-* [Stacks Project, Tag 0BR0](https://stacks.math.columbia.edu/tag/0BR0)
-* [Stacks Project, Tag 08S2](https://stacks.math.columbia.edu/tag/08S2)
+* [Stacks Project, Tag 0BS2](https://stacks.math.columbia.edu/tag/0BS2)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
 attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
@@ -186,13 +161,55 @@ theorem nonempty_twistedInverseImage_diagonal_iso_normalSheaf [IsProper f]
       ((DerivedCategory.singleFunctorIsoCompQ X.Modules 1).app _).symm ≪≫
       (DerivedCategory.singleFunctor X.Modules 1).mapIso (exteriorGeneratorIsoSelf _).symm⟩
 
-/-- **Clause (6) of [Stacks, Tag 0BS2]**: if `f : X ⟶ Spec k` is proper and smooth of relative
-dimension one, the dualizing sheaf `ω_X = H^{-1}(f^×(𝒪_{Spec k}))` is isomorphic to the sheaf of
-relative differentials `Ω_{X/k}`.
+/-- Let `N` and `Ω` be `𝒪_X`-modules with `Ω` finite locally free and `N ⊗ Ω ≅ 𝒪_X`. If `E` is
+isomorphic to `N[-1]` in `D(𝒪_X)`, then `E ⊗ᴸ Ω ≅ 𝒪_X[-1]`. -/
+private theorem nonempty_derivedTensor_iso_shift_unit {X : Scheme.{u}} {N Ω : X.Modules}
+    [DCAG.FiniteLocallyFree.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) Ω]
+    (pairing : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      X.toRingedSpace.sheaf).obj N).obj Ω ≅ SheafOfModules.unit X.ringCatSheaf)
+    {E : DerivedCategory X.Modules}
+    (β : E ≅ (DerivedCategory.singleFunctor X.Modules 1).obj N) :
+    Nonempty (((derivedTensor X).obj E).obj ((DerivedCategory.singleFunctor X.Modules 0).obj Ω) ≅
+      ((DerivedCategory.singleFunctor X.Modules 0).obj
+        (SheafOfModules.unit X.ringCatSheaf))⟦(-1 : ℤ)⟧) := by
+  let G := (DerivedCategory.singleFunctor X.Modules 0).obj Ω
+  let := commShiftDerivedTensorFlipObj X G
+  exact ⟨((derivedTensor X).mapIso (β ≪≫ (((DerivedCategory.singleFunctors X.Modules).shiftIso
+      (-1) 1 0 (by norm_num)).app N).symm)).app G ≪≫
+    (((derivedTensor X).flip.obj G).commShiftIso (-1 : ℤ)).app _ ≪≫
+    (shiftFunctor _ (-1 : ℤ)).mapIso
+      (derivedTensorSingleSingleIsoOfFlat N Ω (isFlat_of_isFiniteLocallyFree Ω) 0 ≪≫
+        (DerivedCategory.singleFunctor X.Modules 0).mapIso pairing)⟩
 
-The proof is that of [Stacks, Tag 0BRT] at `d = 1`; see the module documentation. -/
-@[stacks 0BS2 "clause (6): ω_X ≅ Ω_{X/k} when X → Spec k is smooth of relative dimension 1, \
-at the constructed ω_X = H^{-1}(f^× O_{Spec k})"]
+/-- If `ω ⊗ᴸ E ≅ 𝒪_X` and `E ⊗ᴸ G ≅ 𝒪_X[-1]` in `D(𝒪_X)`, then `ω[-1] ≅ G`. -/
+private theorem nonempty_shift_iso_of_derivedTensor_iso {X : Scheme.{u}}
+    {ω E G : DerivedCategory X.Modules}
+    (α : ((derivedTensor X).obj ω).obj E ≅ (DerivedCategory.singleFunctor X.Modules 0).obj
+      (SheafOfModules.unit X.ringCatSheaf))
+    (γ : ((derivedTensor X).obj E).obj G ≅ ((DerivedCategory.singleFunctor X.Modules 0).obj
+      (SheafOfModules.unit X.ringCatSheaf))⟦(-1 : ℤ)⟧) :
+    Nonempty (ω⟦(-1 : ℤ)⟧ ≅ G) := by
+  let T := derivedTensor X
+  let U := (DerivedCategory.singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf)
+  let M : MonoidalCategory (DerivedCategory X.Modules) := Scheme.Modules.canonicalDerivedMonoidal X
+  have hT (A B : DerivedCategory X.Modules) : A ⊗ B = (T.obj A).obj B := by
+    change _ = ((derivedTensor X).obj A).obj B
+    exact congrArg (fun F ↦ (F.obj A).obj B) (curriedTensor_canonicalDerivedMonoidal_eq X)
+  have hU : 𝟙_ (DerivedCategory X.Modules) = U := tensorUnit_canonicalDerivedMonoidal_eq X
+  let hcs : (T.obj ω).CommShift ℤ :=
+    (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).commShift_right ω
+  have sh : (T.obj ω).obj (U⟦(-1 : ℤ)⟧) ≅ ω⟦(-1 : ℤ)⟧ :=
+    (Functor.commShiftIso (self := hcs) (T.obj ω) (-1 : ℤ)).app U ≪≫
+      (shiftFunctor _ (-1 : ℤ)).mapIso (eqToIso (by rw [← hT, ← hU]) ≪≫ ρ_ ω)
+  exact ⟨sh.symm ≪≫ (T.obj ω).mapIso γ.symm ≪≫ eqToIso (by rw [← hT, ← hT]) ≪≫
+    (α_ ω E G).symm ≪≫ eqToIso (by rw [hT ω E]; exact hT _ _) ≪≫
+    (T.flip.obj G).mapIso α ≪≫ eqToIso (by
+      change (T.obj U).obj G = 𝟙_ (DerivedCategory X.Modules) ⊗ G
+      rw [hU, hT]) ≪≫ λ_ G⟩
+
+/-- If `f : X ⟶ Spec k` is proper and smooth of relative dimension one, the dualizing sheaf
+`ω_X = H^{-1}(f^×(𝒪_{Spec k}))` is isomorphic to the sheaf of relative differentials `Ω_{X/k}`. -/
+@[stacks 0BS2 "clause (6)"]
 theorem nonempty_dualizingSheafOverField_iso_relativeDifferentials [IsProper f]
     [SmoothOfRelativeDimension 1 f] :
     Nonempty (dualizingSheafOverField f ≅ Scheme.Hom.relativeDifferentials f) := by
@@ -204,46 +221,12 @@ theorem nonempty_dualizingSheafOverField_iso_relativeDifferentials [IsProper f]
   obtain ⟨α⟩ := nonempty_tensor_twistedInverseImage_diagonal_iso f
   obtain ⟨β⟩ := nonempty_twistedInverseImage_diagonal_iso_normalSheaf f
   obtain ⟨pairing⟩ := nonempty_normalSheaf_tensor_relativeDifferentials_iso_unit f
-  let N : X.Modules := DCAG.Divisors.normalSheaf (pullback.diagonal f)
   let Ω : X.Modules := Scheme.Hom.relativeDifferentials f
-  let Eo := ((twistedInverseImage (pullback.diagonal f)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs (pullback.diagonal f))).obj
-        (DerivedPushforward.derivedStructureSheaf (pullback f f))).obj
-  let ωo := (dualizingComplexOverField f).obj
-  let Go := (DerivedCategory.singleFunctor X.Modules 0).obj Ω
-  let U := (DerivedCategory.singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf)
-  let T := derivedTensor X
   have : DCAG.FiniteLocallyFree.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) Ω :=
     ⟨(Scheme.Hom.isFiniteLocallyFree_relativeDifferentials f).exists_isFiniteLocallyFreeData⟩
-  have γ : (T.obj Eo).obj Go ≅ U⟦(-1 : ℤ)⟧ :=
-    (T.mapIso (β ≪≫ (((DerivedCategory.singleFunctors X.Modules).shiftIso
-        (-1) 1 0 (by norm_num)).app N).symm)).app Go ≪≫
-      (let := commShiftDerivedTensorFlipObj X Go
-       ((T.flip.obj Go).commShiftIso (-1 : ℤ)).app _) ≪≫
-      (shiftFunctor _ (-1 : ℤ)).mapIso
-        (derivedTensorSingleSingleIsoOfFlat N Ω (isFlat_of_isFiniteLocallyFree Ω) 0 ≪≫
-          (DerivedCategory.singleFunctor X.Modules 0).mapIso pairing)
-  have α' : (T.obj ωo).obj Eo ≅ U := (ObjectProperty.ι _).mapIso α
-  let M : MonoidalCategory (DerivedCategory X.Modules) := Scheme.Modules.canonicalDerivedMonoidal X
-  have hT : ∀ A B : DerivedCategory X.Modules, A ⊗ B = (T.obj A).obj B := fun A B => by
-    change _ = ((derivedTensor X).obj A).obj B
-    rw [← curriedTensor_canonicalDerivedMonoidal_eq]
-    rfl
-  have hU : 𝟙_ (DerivedCategory X.Modules) = U := tensorUnit_canonicalDerivedMonoidal_eq X
-  have sh : (T.obj ωo).obj (U⟦(-1 : ℤ)⟧) ≅ ωo⟦(-1 : ℤ)⟧ :=
-    let hcs : (T.obj ωo).CommShift ℤ :=
-      (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).commShift_right ωo
-    (Functor.commShiftIso (self := hcs) (T.obj ωo) (-1 : ℤ)).app U ≪≫
-      (shiftFunctor _ (-1 : ℤ)).mapIso (eqToIso (by rw [← hT, ← hU]) ≪≫ ρ_ ωo)
-  have e : ωo⟦(-1 : ℤ)⟧ ≅ Go :=
-    sh.symm ≪≫ (T.obj ωo).mapIso γ.symm ≪≫ eqToIso (by rw [← hT, ← hT]) ≪≫
-      (α_ ωo Eo Go).symm ≪≫ eqToIso (by
-        rw [hT ωo Eo]
-        exact hT _ _) ≪≫
-      (T.flip.obj Go).mapIso α' ≪≫ eqToIso (by
-        change (T.obj U).obj Go = 𝟙_ (DerivedCategory X.Modules) ⊗ Go
-        rw [hU, hT]) ≪≫ λ_ Go
-  obtain ⟨h1⟩ := nonempty_homologyFunctor_neg_one_iso_shift ωo
+  obtain ⟨γ⟩ := nonempty_derivedTensor_iso_shift_unit pairing β
+  obtain ⟨e⟩ := nonempty_shift_iso_of_derivedTensor_iso ((ObjectProperty.ι _).mapIso α) γ
+  obtain ⟨h1⟩ := nonempty_homologyFunctor_neg_one_iso_shift (dualizingComplexOverField f).obj
   exact ⟨h1 ≪≫ (DerivedCategory.homologyFunctor X.Modules 0).mapIso e ≪≫
     (DerivedCategory.singleFunctorCompHomologyFunctorIso X.Modules 0).app Ω⟩
 

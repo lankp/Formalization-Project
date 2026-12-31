@@ -2,52 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/CohenMacaulay/FieldExtensionStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.PullbackCarrier
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.ConstructionsOfSchemes.FieldToResidue
 public import SchemeTheory.MoreOnMorphisms.AffineBaseChange
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Local rings after extension of the ground field
 
-Let `K / k` be an extension of fields and let `Y = X ×[Spec k] Spec K`. At a point `y` of `Y`
-lying over `x : X`, the local ring of `Y` is the localization of `𝒪_{X,x} ⊗_k K` at the prime
-induced by the map to `κ(y)`.
+Let `K / k` be an extension of fields, let `X` be a scheme over `k` and let `Y` be its base change
+to `K`.  At a point `y` of `Y` over `x`, the local ring of `Y` is the localization of
+`𝒪_{X,x} ⊗_k K` at the prime ideal given by the map to `κ(y)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.fieldToStalk` is the structural map from the ground field to a stalk.
-* `AlgebraicGeometry.fieldToResidue` is the structural map from the ground field to a residue
-  field.
-* `AlgebraicGeometry.stalkBaseChangeRing` is `𝒪_{X,x} ⊗_k K`, expressed as a pushout of
-  commutative rings.
-* `AlgebraicGeometry.residueBaseChangeRing` is `κ(x) ⊗_k K`.
-* `AlgebraicGeometry.stalkBaseChangePrime` is the inverse image in the stalk tensor product of
-  the kernel in the residue-field tensor product.
-* `AlgebraicGeometry.stalkBaseChangeResidueMap`,
-  `AlgebraicGeometry.residueBaseChangeToResidueField` and
-  `AlgebraicGeometry.stalkBaseChangeToStalk` are the canonical maps relating these two tensor
-  products with the local ring and the residue field at a point of the base change.
+* `AlgebraicGeometry.stalkBaseChangeRing`: the ring `𝒪_{X,x} ⊗_k K`, as a pushout.
+* `AlgebraicGeometry.residueBaseChangeRing`: the ring `κ(x) ⊗_k K`, as a pushout.
+* `AlgebraicGeometry.stalkBaseChangePrime`: the inverse image in `𝒪_{X,x} ⊗_k K` of an ideal of
+  `κ(x) ⊗_k K`.
+* `AlgebraicGeometry.stalkBaseChangeResidueMap`: the map `𝒪_{X,x} ⊗_k K ⟶ κ(x) ⊗_k K`.
+* `AlgebraicGeometry.residueBaseChangeToResidueField`: the map `κ(x) ⊗_k K ⟶ κ(y)`.
+* `AlgebraicGeometry.stalkBaseChangeToStalk`: the map `𝒪_{X,x} ⊗_k K ⟶ 𝒪_{Y,y}`.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocalization_stalkBaseChangePrime` identifies the local ring at a point
-  of the base change as the localization of the stalk tensor product at that prime.
-* `AlgebraicGeometry.stalkOfBaseChange_isLocalization` identifies the local ring at a point of
-  the base change as the localization of that tensor product at the prime induced by its
-  residue-field map.
-
-## Implementation notes
-
-Tensor products of commutative algebras are pushouts in `CommRingCat`. The equations in the
-result characterize all the canonical maps. In particular, `p₀` is literally the kernel of
-`κ(x) ⊗_k K → κ(y)`, and `p` is its inverse image under `𝒪_{X,x} ⊗_k K → κ(x) ⊗_k K`.
-`IsLocalization.AtPrime` is the choice-independent form of the displayed equality of local
-rings.
+* `AlgebraicGeometry.isLocalization_stalkBaseChangePrime`,
+  `AlgebraicGeometry.stalkOfBaseChange_isLocalization`: the local ring of `Y` at `y` is the
+  localization of `𝒪_{X,x} ⊗_k K` at the inverse image of the kernel of `κ(x) ⊗_k K ⟶ κ(y)`.
 
 ## References
 
@@ -62,21 +48,20 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The tensor product `𝒪_{X,x} ⊗_k K`, represented by its categorical pushout. -/
-public noncomputable def stalkBaseChangeRing {k K : Type u} [Field k] [Field K] [Algebra k K]
+/-- The tensor product `𝒪_{X,x} ⊗_k K`, as a pushout of commutative rings. -/
+noncomputable def stalkBaseChangeRing {k K : Type u} [Field k] [Field K] [Algebra k K]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X) : CommRingCat :=
   pushout (fieldToStalk f x) (CommRingCat.ofHom (algebraMap k K : k →+* K))
 
-/-- The tensor product `κ(x) ⊗_k K`, represented by its categorical pushout. -/
-public noncomputable def residueBaseChangeRing {k K : Type u}
+/-- The tensor product `κ(x) ⊗_k K`, as a pushout of commutative rings. -/
+noncomputable def residueBaseChangeRing {k K : Type u}
     [Field k] [Field K] [Algebra k K] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (x : X) : CommRingCat :=
   pushout (fieldToResidue f x) (CommRingCat.ofHom (algebraMap k K : k →+* K))
 
-/-- The inverse image in `𝒪_{X,x} ⊗_k K` of the kernel of the map from the residue-field tensor
-product to `κ(y)`. Equivalently, this is the kernel of the composite from the stalk tensor
-product to `κ(y)`. -/
-public noncomputable def stalkBaseChangePrime {k K : Type u}
+/-- The inverse image in `𝒪_{X,x} ⊗_k K` of an ideal `p₀` of `κ(x) ⊗_k K` under a homomorphism `θ`.
+-/
+noncomputable def stalkBaseChangePrime {k K : Type u}
     [Field k] [Field K] [Algebra k K] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (x : X)
     (θ : stalkBaseChangeRing (K := K) f x ⟶ residueBaseChangeRing (K := K) f x)
@@ -84,7 +69,8 @@ public noncomputable def stalkBaseChangePrime {k K : Type u}
     Ideal (stalkBaseChangeRing (K := K) f x) :=
   Ideal.comap θ.hom p₀
 
-/-- The structural map from the ground field is natural in the scheme. -/
+/-- For a morphism `g : Z ⟶ X` of schemes over `k`, the composite `k ⟶ 𝒪_{X,g(z)} ⟶ 𝒪_{Z,z}` is the
+structural map of `Z`. -/
 private lemma fieldToStalk_natural {k : Type u} [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (g : Z ⟶ X) (z : Z) :
     fieldToStalk f (g z) ≫ g.stalkMap z = fieldToStalk (g ≫ f) z := by
@@ -105,7 +91,7 @@ private lemma fieldToStalk_specMap (k K : Type u) [Field k] [Field K]
 
 /-- The structural map from the ground field to a stalk of a base change along a field extension
 is the structural map of the original scheme at the image point, followed by the map on stalks. -/
-public lemma fieldToStalk_comp_stalkMap_fst {k K : Type u} [Field k] [Field K] [Algebra k K]
+lemma fieldToStalk_comp_stalkMap_fst {k K : Type u} [Field k] [Field K] [Algebra k K]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X)
     (y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
     (hy : (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y = x) :
@@ -135,14 +121,14 @@ public lemma fieldToStalk_comp_stalkMap_fst {k K : Type u} [Field k] [Field K] [
     _ = CommRingCat.ofHom (algebraMap k K : k →+* K) ≫
           fieldToStalk (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k K)))) y := by
       simpa only [Category.assoc, Category.comp_id] using
-        congrArg (fun q => CommRingCat.ofHom (algebraMap k K : k →+* K) ≫ q)
+        congrArg (fun q ↦ CommRingCat.ofHom (algebraMap k K : k →+* K) ≫ q)
           (fieldToStalk_natural (𝟙 (Spec (.of K)))
             (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k K)))) y)
 
 /-- The structural map from the ground field to a residue field of a base change along a field
 extension is the structural map of the original scheme at the image point, followed by the map
 on residue fields. -/
-public lemma fieldToResidue_comp_residueFieldMap_fst {k K : Type u} [Field k] [Field K]
+lemma fieldToResidue_comp_residueFieldMap_fst {k K : Type u} [Field k] [Field K]
     [Algebra k K] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X)
     (y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
     (hy : (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y = x) :
@@ -159,7 +145,7 @@ public lemma fieldToResidue_comp_residueFieldMap_fst {k K : Type u} [Field k] [F
   rw [Scheme.residue_residueFieldMap, ← Category.assoc, hstalk, Category.assoc]
 
 /-- The map `𝒪_{X,x} ⊗_k K ⟶ κ(x) ⊗_k K` induced by the residue map at `x`. -/
-public noncomputable def stalkBaseChangeResidueMap {k K : Type u} [Field k] [Field K]
+noncomputable def stalkBaseChangeResidueMap {k K : Type u} [Field k] [Field K]
     [Algebra k K] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X) :
     stalkBaseChangeRing (K := K) f x ⟶ residueBaseChangeRing (K := K) f x :=
   pushout.desc
@@ -173,7 +159,7 @@ public noncomputable def stalkBaseChangeResidueMap {k K : Type u} [Field k] [Fie
       exact pushout.condition)
 
 /-- The map `κ(x) ⊗_k K ⟶ κ(y)` determined by a point `y` of the base change lying over `x`. -/
-public noncomputable def residueBaseChangeToResidueField {k K : Type u} [Field k] [Field K]
+noncomputable def residueBaseChangeToResidueField {k K : Type u} [Field k] [Field K]
     [Algebra k K] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X)
     (y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
     (hy : (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y = x) :
@@ -187,7 +173,7 @@ public noncomputable def residueBaseChangeToResidueField {k K : Type u} [Field k
 
 /-- The map `𝒪_{X,x} ⊗_k K ⟶ 𝒪_{Y,y}` determined by a point `y` of the base change lying
 over `x`. -/
-public noncomputable def stalkBaseChangeToStalk {k K : Type u} [Field k] [Field K]
+noncomputable def stalkBaseChangeToStalk {k K : Type u} [Field k] [Field K]
     [Algebra k K] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X)
     (y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
     (hy : (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y = x) :
@@ -202,7 +188,7 @@ public noncomputable def stalkBaseChangeToStalk {k K : Type u} [Field k] [Field 
 
 /-- On the stalk factor, the map to the residue-field base change is the residue map. -/
 @[simp]
-public lemma inl_comp_stalkBaseChangeResidueMap {k K : Type u} [Field k] [Field K] [Algebra k K]
+lemma inl_comp_stalkBaseChangeResidueMap {k K : Type u} [Field k] [Field K] [Algebra k K]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X) :
     pushout.inl (fieldToStalk f x) (CommRingCat.ofHom (algebraMap k K : k →+* K)) ≫
         stalkBaseChangeResidueMap (K := K) f x =
@@ -212,7 +198,7 @@ public lemma inl_comp_stalkBaseChangeResidueMap {k K : Type u} [Field k] [Field 
 
 /-- On the extension-field factor, the map to the residue-field base change is the identity. -/
 @[simp]
-public lemma inr_comp_stalkBaseChangeResidueMap {k K : Type u} [Field k] [Field K] [Algebra k K]
+lemma inr_comp_stalkBaseChangeResidueMap {k K : Type u} [Field k] [Field K] [Algebra k K]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X) :
     pushout.inr (fieldToStalk f x) (CommRingCat.ofHom (algebraMap k K : k →+* K)) ≫
         stalkBaseChangeResidueMap (K := K) f x =
@@ -221,7 +207,7 @@ public lemma inr_comp_stalkBaseChangeResidueMap {k K : Type u} [Field k] [Field 
 
 /-- On the residue-field factor, the map to `κ(y)` is the map on residue fields. -/
 @[simp]
-public lemma inl_comp_residueBaseChangeToResidueField {k K : Type u} [Field k] [Field K]
+lemma inl_comp_residueBaseChangeToResidueField {k K : Type u} [Field k] [Field K]
     [Algebra k K] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X)
     (y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
     (hy : (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y = x) :
@@ -234,7 +220,7 @@ public lemma inl_comp_residueBaseChangeToResidueField {k K : Type u} [Field k] [
 /-- On the extension-field factor, the map to `κ(y)` is the structural map of the second
 projection. -/
 @[simp]
-public lemma inr_comp_residueBaseChangeToResidueField {k K : Type u} [Field k] [Field K]
+lemma inr_comp_residueBaseChangeToResidueField {k K : Type u} [Field k] [Field K]
     [Algebra k K] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X)
     (y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
     (hy : (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y = x) :
@@ -245,7 +231,7 @@ public lemma inr_comp_residueBaseChangeToResidueField {k K : Type u} [Field k] [
 
 /-- On the stalk factor, the map to `𝒪_{Y,y}` is the map on stalks. -/
 @[simp]
-public lemma inl_comp_stalkBaseChangeToStalk {k K : Type u} [Field k] [Field K]
+lemma inl_comp_stalkBaseChangeToStalk {k K : Type u} [Field k] [Field K]
     [Algebra k K] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X)
     (y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
     (hy : (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y = x) :
@@ -258,7 +244,7 @@ public lemma inl_comp_stalkBaseChangeToStalk {k K : Type u} [Field k] [Field K]
 /-- On the extension-field factor, the map to `𝒪_{Y,y}` is the structural map of the second
 projection. -/
 @[simp]
-public lemma inr_comp_stalkBaseChangeToStalk {k K : Type u} [Field k] [Field K]
+lemma inr_comp_stalkBaseChangeToStalk {k K : Type u} [Field k] [Field K]
     [Algebra k K] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X)
     (y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
     (hy : (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y = x) :
@@ -267,9 +253,9 @@ public lemma inr_comp_stalkBaseChangeToStalk {k K : Type u} [Field k] [Field K]
       fieldToStalk (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k K)))) y :=
   pushout.inr_desc _ _ _
 
-/-- The two presentations of the base change at a point are compatible with the residue map
-of the stalk at that point. -/
-public lemma stalkBaseChangeResidueMap_comp_residueBaseChangeToResidueField {k K : Type u}
+/-- The composites `𝒪_{X,x} ⊗_k K ⟶ κ(x) ⊗_k K ⟶ κ(y)` and `𝒪_{X,x} ⊗_k K ⟶ 𝒪_{Y,y} ⟶ κ(y)`
+agree. -/
+lemma stalkBaseChangeResidueMap_comp_residueBaseChangeToResidueField {k K : Type u}
     [Field k] [Field K] [Algebra k K] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X)
     (y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
     (hy : (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y = x) :
@@ -300,10 +286,11 @@ public lemma stalkBaseChangeResidueMap_comp_residueBaseChangeToResidueField {k K
       (congrArg (· ≫ _) (inr_comp_stalkBaseChangeToStalk f x y hy).symm).trans
         (Category.assoc _ _ _)
 
-/-- The local ring at a point of a base change by a field extension is the localization of
-`𝒪_{X,x} ⊗_k K` at the prime obtained from the map to the residue field of that point. This is
-stated for an arbitrary triple of maps satisfying the characteristic equations. -/
-public lemma isLocalization_stalkBaseChangePrime {k K : Type u} [Field k] [Field K] [Algebra k K]
+/-- Let `θ`, `ψ`, `φ` be homomorphisms `𝒪_{X,x} ⊗_k K ⟶ κ(x) ⊗_k K ⟶ κ(y)` and
+`𝒪_{X,x} ⊗_k K ⟶ 𝒪_{Y,y}` such that `φ` is the canonical map on both factors and `θ ≫ ψ` is `φ`
+followed by the residue map.  Then `φ` is the localization at the inverse image under `θ` of the
+kernel of `ψ`. -/
+lemma isLocalization_stalkBaseChangePrime {k K : Type u} [Field k] [Field K] [Algebra k K]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X)
     (y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
     (hy : (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y = x)
@@ -331,43 +318,32 @@ public lemma isLocalization_stalkBaseChangePrime {k K : Type u} [Field k] [Field
     letI : p.IsPrime := Ideal.comap_isPrime _ _
     IsLocalization.AtPrime ((pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))
       : Scheme.{u}).presheaf.stalk y) p := by
-  classical
   subst hy
   simp only [TopCat.Presheaf.stalkCongr_hom, TopCat.Presheaf.stalkSpecializes_refl,
     Category.id_comp] at hφl
-  rcases stalkBaseChange_isLocalization k K X f y with ⟨φ₀, hφ₀l, hφ₀r, hAt⟩
+  obtain ⟨φ₀, hφ₀l, hφ₀r, hAt⟩ := stalkBaseChange_isLocalization k K X f y
   obtain rfl : φ = φ₀ := pushout.hom_ext (hφl.trans hφ₀l.symm) (hφr.trans hφ₀r.symm)
-  let : Algebra (stalkBaseChangeRing (K := K) f
-      ((pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base y))
-      ((pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))
-        : Scheme.{u}).presheaf.stalk y) := φ.hom.toAlgebra
+  have hprime : stalkBaseChangePrime f _ θ (RingHom.ker ψ.hom) =
+      Ideal.comap φ.hom (IsLocalRing.maximalIdeal _) :=
+    Ideal.ext fun z ↦ (congrArg (· = 0) (congr($hcomm z))).to_iff.trans
+      (IsLocalRing.residue_eq_zero_iff (φ.hom z))
   have : (RingHom.ker ψ.hom).IsPrime := RingHom.ker_isPrime _
   have : (stalkBaseChangePrime f _ θ (RingHom.ker ψ.hom)).IsPrime := Ideal.comap_isPrime _ _
-  have : (Ideal.comap φ.hom (IsLocalRing.maximalIdeal
-      ((pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))
-        : Scheme.{u}).presheaf.stalk y))).IsPrime := Ideal.comap_isPrime _ _
-  have hcomp : ψ.hom.comp θ.hom = (IsLocalRing.residue _).comp φ.hom :=
-    congrArg CommRingCat.Hom.hom hcomm
-  have hprime : stalkBaseChangePrime f _ θ (RingHom.ker ψ.hom) =
-      Ideal.comap φ.hom (IsLocalRing.maximalIdeal _) := by
-    ext z
-    change (ψ.hom.comp θ.hom) z = 0 ↔ φ.hom z ∈ IsLocalRing.maximalIdeal _
-    rw [hcomp]
-    exact IsLocalRing.residue_eq_zero_iff (φ.hom z)
   have hcompl : (stalkBaseChangePrime f _ θ (RingHom.ker ψ.hom)).primeCompl =
-      (Ideal.comap φ.hom (IsLocalRing.maximalIdeal _)).primeCompl := by
-    ext z
-    simp only [Ideal.mem_primeCompl_iff]
-    rw [hprime]
+      (Ideal.comap φ.hom (IsLocalRing.maximalIdeal _)).primeCompl :=
+    Submonoid.ext fun z ↦ not_congr (hprime ▸ Iff.rfl)
+  let _ : Algebra (stalkBaseChangeRing (K := K) f _)
+      ((pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))
+        : Scheme.{u}).presheaf.stalk y) := φ.hom.toAlgebra
   change IsLocalization (stalkBaseChangePrime f _ θ (RingHom.ker ψ.hom)).primeCompl _
   rw [hcompl]
   exact hAt
 
-/-- **Stacks Project, Tag 0C4Y (localization description).** The local ring at a point of a base
-change by a field extension is the localization of `𝒪_{X,x} ⊗_k K` at the prime obtained from
-the map to the residue field of that point. -/
+/-- **Stacks Project, Tag 0C4Y** (description of the local ring). The local ring at a point `y` over
+`x` of a base change by a field extension `K / k` is the localization of `𝒪_{X,x} ⊗_k K` at the
+inverse image of the kernel of `κ(x) ⊗_k K ⟶ κ(y)`. -/
 @[stacks 0C4Y "localization_description"]
-public theorem stalkOfBaseChange_isLocalization
+theorem stalkOfBaseChange_isLocalization
     {k K : Type u} [Field k] [Field K] [Algebra k K]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X)
     (y : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}))
@@ -420,3 +396,5 @@ public theorem stalkOfBaseChange_isLocalization
       (stalkBaseChangeResidueMap_comp_residueBaseChangeToResidueField f x y hy)⟩
 
 end AlgebraicGeometry
+
+end

@@ -2,57 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Henselian/StrictHenselization/Existence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.ObjectProperty.Ind
-public import Mathlib.RingTheory.Etale.Finite
-public import Mathlib.RingTheory.Henselian
-public import Mathlib.Algebra.Category.CommAlgCat.FiniteType
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.CategoryTheory.Monoidal.Mon
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Etale.StandardEtale
-public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.RingTheory.SimpleRing.Principal
-public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.Topology.Sheaves.Init
-import Preliminaries.Tags.EgaSgaAttribute
-public import Preliminaries.CommutativeAlgebra.Category.CommAlgCat.FilteredColimits
 public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Existence
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.AugmentedEtale
 
 /-!
 # Existence of the strict henselization
@@ -79,7 +37,7 @@ universe u v w
 namespace DCAG.StrictHenselization.EtaleColimit
 open DCAG.Henselization.EtaleColimit
 
-open CategoryTheory CategoryTheory.Limits IsLocalRing
+open CategoryTheory CategoryTheory.Limits CommAlgCat IsLocalRing
 
 /-! ### Primes of an étale algebra lying over the maximal ideal -/
 
@@ -90,14 +48,13 @@ variable (R : Type u) [CommRing R] [IsLocalRing R] {S : Type u} [CommRing S] [Al
 /-- The localization of an `R`-algebra at a prime lying over `𝔪` is a local `R`-algebra. -/
 private theorem isLocalHom_algebraMap_atPrime (q : Ideal S) [q.IsPrime]
     [q.LiesOver (maximalIdeal R)] : IsLocalHom (algebraMap R (Localization.AtPrime q)) := by
-  refine ((local_hom_TFAE (algebraMap R (Localization.AtPrime q))).out 4 1).1 fun r hr => ?_
+  refine ((local_hom_TFAE (algebraMap R (Localization.AtPrime q))).out 4 1).1 fun r hr ↦ ?_
   rw [Ideal.mem_comap, IsScalarTower.algebraMap_apply R S (Localization.AtPrime q)]
   exact (IsLocalization.AtPrime.to_map_mem_maximal_iff _ q _).2
     ((Ideal.mem_of_liesOver q (maximalIdeal R) r).1 hr)
 
 /-- Let `S` be an étale `R`-algebra and `𝔮` a prime of `S` lying over `𝔪`. Then an element of `𝔮`
-becomes a member of `𝔪 S` after multiplication by some `g ∉ 𝔮`. -/
-@[sga "7 VIII 7.3.5.3" "partial"]
+becomes a member of `𝔪 S` after multiplication by some `g ∉ 𝔮`. See also [SGA, 7 VIII 7.3.5.3]. -/
 private theorem exists_mul_mem_map_maximalIdeal [Algebra.Etale R S] (q : Ideal S) [q.IsPrime]
     [q.LiesOver (maximalIdeal R)] {y : S} (hy : y ∈ q) :
     ∃ g ∉ q, g * y ∈ (maximalIdeal R).map (algebraMap R S) := by
@@ -126,52 +83,15 @@ private theorem algebraMap_eq_zero_iff (r : R) :
     algebraMap R L r = 0 ↔ r ∈ maximalIdeal R := by
   rw [← maximalIdeal_comap (algebraMap R L), Ideal.mem_comap, maximalIdeal_eq_bot, Ideal.mem_bot]
 
-/-- The **category of pairs**: an étale `R`-algebra together with an augmentation to the field `L`,
-i.e. an `R`-algebra map to `L`. -/
-private abbrev Pairs : Type (u + 1) :=
-  CostructuredArrow (CommAlgCat.etale.{u} R).ι (CommAlgCat.of R L)
-
-omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
-/-- The algebra underlying a pair is étale over `R`. -/
-private theorem Pairs.etale (A : Pairs R L) : Algebra.Etale R (A.left.obj : Type u) :=
-  A.left.property
-
-attribute [local instance] Pairs.etale
-
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- The category of pairs is essentially `u`-small. -/
-private theorem essentiallySmall_pairs : EssentiallySmall.{u} (Pairs R L) := inferInstance
+private theorem essentiallySmall_pairs : EssentiallySmall.{u} (AugmentedEtale R L) := inferInstance
 
 attribute [local instance] essentiallySmall_pairs
 
-/-- The `R`-algebra map underlying a morphism of pairs. -/
-private noncomputable abbrev Pairs.map {A B : Pairs R L} (h : A ⟶ B) :
-    (A.left.obj : Type u) →ₐ[R] (B.left.obj : Type u) :=
-  ((CommAlgCat.etale.{u} R).ι.map h.left).hom
-
-omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
-/-- A morphism of pairs is determined by its underlying algebra map. -/
-private theorem Pairs.hom_ext {A B : Pairs R L} (u v : A ⟶ B)
-    (h : Pairs.map R L u = Pairs.map R L v) : u = v :=
-  CostructuredArrow.hom_ext _ _
-    ((CommAlgCat.etale.{u} R).ι.map_injective (CommAlgCat.hom_ext h))
-
-omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
-/-- Underlying algebra maps compose. -/
-private theorem Pairs.map_comp {A B C : Pairs R L} (u : A ⟶ B) (v : B ⟶ C)
-    (x : (A.left.obj : Type u)) :
-    Pairs.map R L (u ≫ v) x = Pairs.map R L v (Pairs.map R L u x) :=
-  ConcreteCategory.congr_hom ((CommAlgCat.etale.{u} R).ι.map_comp u.left v.left) x
-
-omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
-/-- A morphism of pairs is compatible with the augmentations. -/
-private theorem Pairs.aug_map {A B : Pairs R L} (u : A ⟶ B) (x : (A.left.obj : Type u)) :
-    B.hom.hom (Pairs.map R L u x) = A.hom.hom x :=
-  ConcreteCategory.congr_hom (CostructuredArrow.w u) x
-
 /-- The pair given by an étale `R`-algebra `S` together with an augmentation `α : S →ₐ[R] L`. -/
 private def Pairs.ofAug (S : Type u) [CommRing S] [Algebra R S] [Algebra.Etale R S]
-    (α : S →ₐ[R] L) : Pairs R L :=
+    (α : S →ₐ[R] L) : AugmentedEtale R L :=
   CostructuredArrow.mk (Y := ⟨CommAlgCat.of R S, inferInstanceAs (Algebra.Etale R S)⟩)
     (CommAlgCat.ofHom α)
 
@@ -182,21 +102,21 @@ private theorem Pairs.hom_ofAug (S : Type u) [CommRing S] [Algebra R S] [Algebra
 
 /-- A morphism from a pair `A` to `Pairs.ofAug R L S α`, given an `R`-algebra map `φ` out of the
 algebra underlying `A` which is compatible with the two augmentations. -/
-private def Pairs.homToOfAug (A : Pairs R L) (S : Type u) [CommRing S] [Algebra R S]
+private def Pairs.homToOfAug (A : AugmentedEtale R L) (S : Type u) [CommRing S] [Algebra R S]
     [Algebra.Etale R S] (α : S →ₐ[R] L) (φ : (A.left.obj : Type u) →ₐ[R] S)
     (h : ∀ x, α (φ x) = A.hom.hom x) : A ⟶ Pairs.ofAug R L S α :=
   CostructuredArrow.homMk (ObjectProperty.homMk (CommAlgCat.ofHom φ))
     (CommAlgCat.hom_ext (AlgHom.ext h))
 
 /-- The pair given by `R` itself, augmented by the structure map `R → L`. -/
-private noncomputable def Pairs.unit : Pairs R L := Pairs.ofAug R L R (Algebra.ofId R L)
+private noncomputable def Pairs.unit : AugmentedEtale R L := Pairs.ofAug R L R (Algebra.ofId R L)
 
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- If the augmentation of `g` is nonzero in the pair `A`, then `A` has a morphism to a pair in
 which `g` becomes a unit. -/
-private theorem Pairs.exists_away (A : Pairs R L) (g : (A.left.obj : Type u))
+private theorem Pairs.exists_away (A : AugmentedEtale R L) (g : (A.left.obj : Type u))
     (hg : A.hom.hom g ≠ 0) :
-    ∃ (C : Pairs R L) (h : A ⟶ C), IsUnit (Pairs.map R L h g) := by
+    ∃ (C : AugmentedEtale R L) (h : A ⟶ C), IsUnit (AugmentedEtale.map h g) := by
   have hunits : ∀ y : Submonoid.powers g, IsUnit (A.hom.hom (y : (A.left.obj : Type u))) := by
     rintro ⟨-, n, rfl⟩
     rw [map_pow]
@@ -207,7 +127,7 @@ private theorem Pairs.exists_away (A : Pairs R L) (g : (A.left.obj : Type u))
       ∀ x : (A.left.obj : Type u),
         lift (algebraMap (A.left.obj : Type u) (Localization.Away g) x) = A.hom.hom x :=
     ⟨IsLocalization.liftAlgHom (M := Submonoid.powers g) (S := Localization.Away g)
-      (f := A.hom.hom) hunits, fun x => IsLocalization.lift_eq hunits x⟩
+      (f := A.hom.hom) hunits, fun x ↦ IsLocalization.lift_eq hunits x⟩
   refine ⟨Pairs.ofAug R L (Localization.Away g) lift,
     Pairs.homToOfAug R L A _ _
       (IsScalarTower.toAlgHom R (A.left.obj : Type u) (Localization.Away g)) hlift, ?_⟩
@@ -218,48 +138,47 @@ private theorem Pairs.exists_away (A : Pairs R L) (g : (A.left.obj : Type u))
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- Any two pairs map to a common pair, namely their tensor product over `R` augmented by the
 product of the two augmentations. -/
-private theorem Pairs.cocone_objs (A B : Pairs R L) :
-    ∃ (C : Pairs R L) (_ : A ⟶ C) (_ : B ⟶ C), True := by
+private theorem Pairs.cocone_objs (A B : AugmentedEtale R L) :
+    ∃ (C : AugmentedEtale R L) (_ : A ⟶ C) (_ : B ⟶ C), True := by
   have : Algebra.Etale R (TensorProduct R (A.left.obj : Type u) (B.left.obj : Type u)) :=
     Algebra.Etale.comp R (A.left.obj : Type u)
       (TensorProduct R (A.left.obj : Type u) (B.left.obj : Type u))
   exact ⟨Pairs.ofAug R L (TensorProduct R (A.left.obj : Type u) (B.left.obj : Type u))
       (Algebra.TensorProduct.lift A.hom.hom B.hom.hom fun _ _ ↦ Commute.all _ _),
     Pairs.homToOfAug R L A _ _ (Algebra.TensorProduct.includeLeft (R := R) (S := R))
-      (fun x => by simp),
+      (fun x ↦ by simp),
     Pairs.homToOfAug R L B _ _ (Algebra.TensorProduct.includeRight (R := R))
-      (fun x => by simp), trivial⟩
+      (fun x ↦ by simp), trivial⟩
 
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- Any two parallel morphisms of pairs are equalized after a further morphism. -/
-private theorem Pairs.cocone_maps {A B : Pairs R L} (f g : A ⟶ B) :
-    ∃ (C : Pairs R L) (h : B ⟶ C), f ≫ h = g ≫ h := by
-  set θ := Algebra.TensorProduct.lift (Pairs.map R L f) (Pairs.map R L g)
-    (fun _ _ => Commute.all _ _) with hθ
+private theorem Pairs.cocone_maps {A B : AugmentedEtale R L} (f g : A ⟶ B) :
+    ∃ (C : AugmentedEtale R L) (h : B ⟶ C), f ≫ h = g ≫ h := by
+  set θ := Algebra.TensorProduct.lift (AugmentedEtale.map f) (AugmentedEtale.map g)
+    (fun _ _ ↦ Commute.all _ _) with hθ
   set e := Algebra.FormallyUnramified.elem R (A.left.obj : Type u) with he
   have hcomm : B.hom.hom.comp θ = A.hom.hom.comp (Algebra.TensorProduct.lmul' R) :=
-    Algebra.TensorProduct.ext' fun x y => by
+    Algebra.TensorProduct.ext' fun x y ↦ by
       simp only [AlgHom.coe_comp, Function.comp_apply, hθ, Algebra.TensorProduct.lift_tmul,
-        Algebra.TensorProduct.lmul'_apply_tmul, map_mul, Pairs.aug_map R L f x,
-        Pairs.aug_map R L g y]
+        Algebra.TensorProduct.lmul'_apply_tmul, map_mul, AugmentedEtale.hom_map f x,
+        AugmentedEtale.hom_map g y]
   have haug : B.hom.hom (θ e) = 1 := by
     simpa [he, Algebra.FormallyUnramified.lmul_elem] using
       congrArg (fun m : TensorProduct R (A.left.obj : Type u) (A.left.obj : Type u)
-        →ₐ[R] L => m e) hcomm
-  have key : ∀ x, Pairs.map R L f x * θ e = Pairs.map R L g x * θ e := fun x => by
+        →ₐ[R] L ↦ m e) hcomm
+  have key : ∀ x, AugmentedEtale.map f x * θ e = AugmentedEtale.map g x * θ e := fun x ↦ by
     simpa [hθ, he, Algebra.TensorProduct.lift_tmul] using
       (congrArg θ (Algebra.FormallyUnramified.one_tmul_mul_elem
         (R := R) (S := (A.left.obj : Type u)) x)).symm
   obtain ⟨C, h, hu⟩ := Pairs.exists_away R L B (θ e) (by rw [haug]; exact one_ne_zero)
-  refine ⟨C, h, Pairs.hom_ext R L _ _ (AlgHom.ext fun x => ?_)⟩
-  rw [Pairs.map_comp, Pairs.map_comp]
+  refine ⟨C, h, AugmentedEtale.hom_ext _ _ (AlgHom.ext fun x ↦ ?_)⟩
+  rw [AugmentedEtale.map_comp, AugmentedEtale.map_comp, AlgHom.comp_apply, AlgHom.comp_apply]
   exact hu.mul_right_cancel (by rw [← map_mul, ← map_mul, key x])
 
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
-/-- The category of pairs is filtered. -/
-@[sga "4 VIII 4.1" "more general"]
-private theorem isFiltered_pairs : IsFiltered (Pairs R L) :=
-  have : IsFilteredOrEmpty (Pairs R L) :=
+/-- The category of pairs is filtered. See also [SGA, 4 VIII 4.1]. -/
+private theorem isFiltered_pairs : IsFiltered (AugmentedEtale R L) :=
+  have : IsFilteredOrEmpty (AugmentedEtale R L) :=
     { cocone_objs := fun A B ↦ Pairs.cocone_objs R L A B
       cocone_maps := fun {_ _} f g ↦ Pairs.cocone_maps R L f g }
   { nonempty := ⟨Pairs.unit R L⟩ }
@@ -267,116 +186,114 @@ private theorem isFiltered_pairs : IsFiltered (Pairs R L) :=
 attribute [local instance] isFiltered_pairs
 
 /-- The kernel of the augmentation of a pair lies over `𝔪`. -/
-private theorem Pairs.liesOver_ker (A : Pairs R L) :
+private theorem Pairs.liesOver_ker (A : AugmentedEtale R L) :
     (RingHom.ker A.hom.hom : Ideal (A.left.obj : Type u)).LiesOver (maximalIdeal R) :=
-  ⟨Ideal.ext fun r => by
+  ⟨Ideal.ext fun r ↦ by
     rw [Ideal.mem_comap, RingHom.mem_ker, AlgHom.commutes, algebraMap_eq_zero_iff]⟩
 
 /-- If the augmentation of a pair kills `y`, then after one morphism of pairs `y` lies in the ideal
 generated by `𝔪`. -/
-private theorem Pairs.exists_mem_map_maximalIdeal (A : Pairs R L) (y : (A.left.obj : Type u))
+private theorem Pairs.exists_mem_map_maximalIdeal (A : AugmentedEtale R L)
+    (y : (A.left.obj : Type u))
     (hy : A.hom.hom y = 0) :
-    ∃ (C : Pairs R L) (u : A ⟶ C),
-      Pairs.map R L u y ∈ (maximalIdeal R).map (algebraMap R (C.left.obj : Type u)) := by
+    ∃ (C : AugmentedEtale R L) (u : A ⟶ C),
+      AugmentedEtale.map u y ∈ (maximalIdeal R).map (algebraMap R (C.left.obj : Type u)) := by
   have hq : (RingHom.ker A.hom.hom : Ideal (A.left.obj : Type u)).IsPrime := RingHom.ker_isPrime _
   have := Pairs.liesOver_ker R L A
   obtain ⟨g, hg, hgy⟩ :=
     exists_mul_mem_map_maximalIdeal R (RingHom.ker A.hom.hom : Ideal (A.left.obj : Type u))
       (RingHom.mem_ker.2 hy)
-  obtain ⟨C, u, hu⟩ := Pairs.exists_away R L A g fun h => hg (RingHom.mem_ker.2 h)
+  obtain ⟨C, u, hu⟩ := Pairs.exists_away R L A g fun h ↦ hg (RingHom.mem_ker.2 h)
   obtain ⟨w, hw⟩ := hu.exists_left_inv
   refine ⟨C, u, ?_⟩
-  have h1 : Pairs.map R L u g * Pairs.map R L u y ∈
+  have h1 : AugmentedEtale.map u g * AugmentedEtale.map u y ∈
       (maximalIdeal R).map (algebraMap R (C.left.obj : Type u)) := by
     rw [← map_mul]
-    exact DCAG.Henselization.EtaleColimit.mem_map_of_algHom R (Pairs.map R L u) hgy
-  rw [show Pairs.map R L u y = w * (Pairs.map R L u g * Pairs.map R L u y) by
+    exact DCAG.Henselization.EtaleColimit.mem_map_of_algHom R (AugmentedEtale.map u) hgy
+  rw [show AugmentedEtale.map u y = w * (AugmentedEtale.map u g * AugmentedEtale.map u y) by
     rw [← mul_assoc, hw, one_mul]]
   exact Ideal.mul_mem_left _ _ h1
 
 /-! ### The colimit -/
 
 /-- A `u`-small model of the category of pairs. -/
-private abbrev Index : Type u := SmallModel (Pairs R L)
+private abbrev Index : Type u := SmallModel (AugmentedEtale R L)
 
 /-- The diagram of étale `R`-algebras indexed by the small model of the category of pairs. -/
 private noncomputable def diagram : Index R L ⥤ CommAlgCat.{u} R :=
-  (equivSmallModel (Pairs R L)).inverse ⋙
-    CostructuredArrow.proj (CommAlgCat.etale.{u} R).ι (CommAlgCat.of R L) ⋙
-      (CommAlgCat.etale.{u} R).ι
+  (equivSmallModel (AugmentedEtale R L)).inverse ⋙
+    AugmentedEtale.forget R L
 
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- Every object of the diagram is an étale `R`-algebra. -/
 private theorem etale_diagram_obj (i : Index R L) :
     Algebra.Etale R ((diagram R L).obj i) :=
-  ((equivSmallModel (Pairs R L)).inverse.obj i).left.property
+  ((equivSmallModel (AugmentedEtale R L)).inverse.obj i).left.property
 
-/-- The **augColimit** of `R`: the colimit of the diagram of pairs. -/
+/-- The augColimit of `R`: the colimit of the diagram of pairs. -/
 private noncomputable abbrev augColimit : CommAlgCat.{u} R := colimit (diagram R L)
 
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- The augColimit is a filtered colimit of étale `R`-algebras. -/
 private theorem ind_augColimit :
     (CommAlgCat.etale.{u} R).ind.{u} (CommAlgCat.of R (augColimit R L : Type u)) :=
-  ⟨Index R L, inferInstance, IsFiltered.of_equivalence (equivSmallModel (Pairs R L)),
+  ⟨Index R L, inferInstance, IsFiltered.of_equivalence (equivSmallModel (AugmentedEtale R L)),
     { diag := diagram R L
       ι := (colimit.cocone (diagram R L)).ι
       isColimit := colimit.isColimit _ }, etale_diagram_obj R L⟩
 
-/-- The functor `(S, α) ↦ S` from pairs to `R`-algebras. -/
-private abbrev pairsFunctor : Pairs R L ⥤ CommAlgCat.{u} R :=
-  CostructuredArrow.proj (CommAlgCat.etale.{u} R).ι (CommAlgCat.of R L) ⋙
-    (CommAlgCat.etale.{u} R).ι
-
-/-- Reindexing the diagram along the equivalence with the small model identifies `pairsFunctor`
+/-- Reindexing the diagram along the equivalence with the small model identifies
+`AugmentedEtale.forget R L`
 with the diagram, up to the unit of the equivalence. -/
 private noncomputable def pairsIsoDiagram :
-    pairsFunctor R L ≅ (equivSmallModel (Pairs R L)).functor ⋙ diagram R L :=
-  (Functor.leftUnitor (pairsFunctor R L)).symm ≪≫
-    Functor.isoWhiskerRight (equivSmallModel (Pairs R L)).unitIso (pairsFunctor R L) ≪≫
+    AugmentedEtale.forget R L ≅ (equivSmallModel (AugmentedEtale R L)).functor ⋙ diagram R L :=
+  (Functor.leftUnitor (AugmentedEtale.forget R L)).symm ≪≫
+    Functor.isoWhiskerRight (equivSmallModel (AugmentedEtale R L)).unitIso
+      (AugmentedEtale.forget R L) ≪≫
       Functor.associator _ _ _
 
 /-- The colimit cocone of the augColimit, indexed by the category of pairs itself rather than
 by its small model. -/
-private noncomputable def pairsCocone : Cocone (pairsFunctor R L) :=
+private noncomputable def pairsCocone : Cocone (AugmentedEtale.forget R L) :=
   (Cocone.precompose (pairsIsoDiagram R L).hom).obj
-    (Cocone.whisker (equivSmallModel (Pairs R L)).functor (colimit.cocone (diagram R L)))
+    (Cocone.whisker (equivSmallModel (AugmentedEtale R L)).functor (colimit.cocone (diagram R L)))
 
 /-- The cocone over the category of pairs is a colimit cocone. -/
 private noncomputable def pairsCoconeIsColimit : IsColimit (pairsCocone R L) :=
   (IsColimit.precomposeHomEquiv (pairsIsoDiagram R L) _).symm
-    (IsColimit.whiskerEquivalence (colimit.isColimit (diagram R L)) (equivSmallModel (Pairs R L)))
+    (IsColimit.whiskerEquivalence (colimit.isColimit (diagram R L))
+      (equivSmallModel (AugmentedEtale R L)))
 
 /-- The `R`-algebra map from a pair into `colim`, i.e. the structure map of the colimit cocone. -/
-private noncomputable abbrev stageHom (A : Pairs R L) :
+private noncomputable abbrev stageHom (A : AugmentedEtale R L) :
     (A.left.obj : Type u) →ₐ[R] (augColimit R L : Type u) := ((pairsCocone R L).ι.app A).hom
 
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- A morphism of pairs does not change the element of `colim` that a triple determines. -/
-private theorem stageHom_map {A B : Pairs R L} (u : A ⟶ B) (y : (A.left.obj : Type u)) :
-    stageHom R L B (Pairs.map R L u y) = stageHom R L A y :=
+private theorem stageHom_map {A B : AugmentedEtale R L} (u : A ⟶ B) (y : (A.left.obj : Type u)) :
+    stageHom R L B (AugmentedEtale.map u y) = stageHom R L A y :=
   ConcreteCategory.congr_hom ((pairsCocone R L).w u) y
 
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- Every element of `colim` comes from a triple `(S, α, f)`. -/
 private theorem exists_stage (x : (augColimit R L : Type u)) :
-    ∃ (A : Pairs R L) (y : (A.left.obj : Type u)), stageHom R L A y = x :=
+    ∃ (A : AugmentedEtale R L) (y : (A.left.obj : Type u)), stageHom R L A y = x :=
   CommAlgCat.exists_app_eq (pairsCoconeIsColimit R L) x
 
 /-- The cocone of augmentations: every pair comes with an `R`-algebra map to `L`, compatibly with
 morphisms of pairs. -/
-private noncomputable def augPairsCocone : Cocone (pairsFunctor R L) where
+private noncomputable def augPairsCocone : Cocone (AugmentedEtale.forget R L) where
   pt := CommAlgCat.of R L
-  ι := { app := fun A => A.hom
-         naturality := fun A B u => by simpa using CostructuredArrow.w u }
+  ι := { app := fun A ↦ A.hom
+         naturality := fun A B u ↦ by simpa using CostructuredArrow.w u }
 
-/-- The **augmentation** `R^{sh} → L`, induced by the augmentations of the pairs. -/
+/-- The augmentation `R^{sh} → L`, induced by the augmentations of the pairs. -/
 private noncomputable def aug : (augColimit R L : Type u) →ₐ[R] L :=
   ((pairsCoconeIsColimit R L).desc (augPairsCocone R L)).hom
 
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- The augmentation of `colim` restricts on each stage to the augmentation of that pair. -/
-private theorem aug_stageHom (A : Pairs R L) (y : (A.left.obj : Type u)) :
+private theorem aug_stageHom (A : AugmentedEtale R L) (y : (A.left.obj : Type u)) :
     aug R L (stageHom R L A y) = A.hom.hom y :=
   ConcreteCategory.congr_hom ((pairsCoconeIsColimit R L).fac (augPairsCocone R L) A) y
 
@@ -387,10 +304,10 @@ private theorem aug_algebraMap (r : R) :
   (aug R L).commutes r
 
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
-/-- An element of `colim` is a unit exactly when its augmentation is nonzero. -/
+/-- An element of `colim` is a unit if and only if its augmentation is nonzero. -/
 private theorem isUnit_iff_aug_ne_zero (x : (augColimit R L : Type u)) :
     IsUnit x ↔ aug R L x ≠ 0 := by
-  refine ⟨fun hx => (hx.map (aug R L)).ne_zero, fun hx => ?_⟩
+  refine ⟨fun hx ↦ (hx.map (aug R L)).ne_zero, fun hx ↦ ?_⟩
   obtain ⟨A, y, rfl⟩ := exists_stage R L x
   rw [aug_stageHom] at hx
   obtain ⟨C, h, hu⟩ := Pairs.exists_away R L A y hx
@@ -409,7 +326,7 @@ attribute [local instance] nontrivial_augColimit
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- The colimit is a local ring. -/
 private theorem isLocalRing_augColimit : IsLocalRing (augColimit R L : Type u) := by
-  refine IsLocalRing.of_isUnit_or_isUnit_of_isUnit_add fun a b hab => ?_
+  refine IsLocalRing.of_isUnit_or_isUnit_of_isUnit_add fun a b hab ↦ ?_
   rw [isUnit_iff_aug_ne_zero, map_add] at hab
   rw [isUnit_iff_aug_ne_zero, isUnit_iff_aug_ne_zero]
   by_contra hc
@@ -427,7 +344,7 @@ private theorem mem_maximalIdeal_iff_aug_eq_zero (x : (augColimit R L : Type u))
 /-- The structural map `R → R^{sh}` is local. -/
 private theorem isLocalHom_algebraMap_augColimit :
     IsLocalHom (algebraMap R (augColimit R L : Type u)) :=
-  ⟨fun r hr => by
+  ⟨fun r hr ↦ by
     rw [isUnit_iff_aug_ne_zero, aug_algebraMap, Ne, algebraMap_eq_zero_iff, mem_maximalIdeal,
       mem_nonunits_iff, not_not] at hr
     exact hr⟩
@@ -438,7 +355,7 @@ attribute [local instance] isLocalHom_algebraMap_augColimit
 private theorem map_maximalIdeal_augColimit :
     (maximalIdeal R).map (algebraMap R (augColimit R L : Type u)) =
       maximalIdeal (augColimit R L : Type u) := by
-  refine le_antisymm (Ideal.map_le_iff_le_comap.2 fun r hr => ?_) fun x hx => ?_
+  refine le_antisymm (Ideal.map_le_iff_le_comap.2 fun r hr ↦ ?_) fun x hx ↦ ?_
   · rw [Ideal.mem_comap, mem_maximalIdeal_iff_aug_eq_zero, aug_algebraMap, algebraMap_eq_zero_iff]
     exact hr
   · rw [mem_maximalIdeal_iff_aug_eq_zero] at hx
@@ -453,7 +370,7 @@ private theorem map_maximalIdeal_augColimit :
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- Any finite set of elements of `colim` is in the image of a single pair. -/
 private theorem exists_stage_finset (s : Finset (augColimit R L : Type u)) :
-    ∃ A : Pairs R L, ∀ x ∈ s, ∃ y : (A.left.obj : Type u), stageHom R L A y = x :=
+    ∃ A : AugmentedEtale R L, ∀ x ∈ s, ∃ y : (A.left.obj : Type u), stageHom R L A y = x :=
   DCAG.Henselization.EtaleColimit.exists_app_eq_finset R (pairsCocone R L)
     (pairsCoconeIsColimit R L) s
 
@@ -462,7 +379,7 @@ omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 polynomial from a monic polynomial. -/
 private theorem exists_stage_polynomial (p : Polynomial (augColimit R L : Type u))
     (hp : p.Monic) (a₀ : (augColimit R L : Type u)) :
-    ∃ (A : Pairs R L) (Q : Polynomial (A.left.obj : Type u)) (b : (A.left.obj : Type u)),
+    ∃ (A : AugmentedEtale R L) (Q : Polynomial (A.left.obj : Type u)) (b : (A.left.obj : Type u)),
       Q.Monic ∧ Q.map (stageHom R L A).toRingHom = p ∧ stageHom R L A b = a₀ := by
   classical
   obtain ⟨A, hA⟩ := exists_stage_finset R L (insert a₀ (p.support.image p.coeff))
@@ -479,18 +396,19 @@ private theorem exists_stage_polynomial (p : Polynomial (augColimit R L : Type u
 
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- A polynomial over a pair has the same image in `colim[T]` as its image over any later pair. -/
-private theorem stageHom_map_polynomial {A C : Pairs R L} (u : A ⟶ C)
+private theorem stageHom_map_polynomial {A C : AugmentedEtale R L} (u : A ⟶ C)
     (Q : Polynomial (A.left.obj : Type u)) :
-    (Q.map (Pairs.map R L u).toRingHom).map (stageHom R L C).toRingHom
+    (Q.map (AugmentedEtale.map u).toRingHom).map (stageHom R L C).toRingHom
       = Q.map (stageHom R L A).toRingHom := by
   rw [Polynomial.map_map,
-    show (stageHom R L C).toRingHom.comp (Pairs.map R L u).toRingHom = (stageHom R L A).toRingHom
-      from RingHom.ext fun y => stageHom_map R L u y]
+    show (stageHom R L C).toRingHom.comp (AugmentedEtale.map u).toRingHom =
+      (stageHom R L A).toRingHom
+      from RingHom.ext fun y ↦ stageHom_map R L u y]
 
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- The augmentation of `Q(b)`, for `Q` and `b` pushed forward from a pair to `colim`, is the value
 at the augmentation of `b` of the image of `Q` under the augmentation of the pair. -/
-private theorem aug_eval_map (A : Pairs R L) (Q : Polynomial (A.left.obj : Type u))
+private theorem aug_eval_map (A : AugmentedEtale R L) (Q : Polynomial (A.left.obj : Type u))
     (b : (A.left.obj : Type u)) :
     aug R L ((Q.map (stageHom R L A).toRingHom).eval (stageHom R L A b))
       = (Q.map A.hom.hom.toRingHom).eval (A.hom.hom b) := by
@@ -499,19 +417,19 @@ private theorem aug_eval_map (A : Pairs R L) (Q : Polynomial (A.left.obj : Type 
 /-! ### Adjoining a root -/
 
 omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
-/-- **Adjoining a root to a pair.** Let `(S, α)` be a pair, `Q ∈ S[T]` monic and `θ ∈ L` a simple
-root of the image of `Q`, i.e. `Q^α(θ) = 0` and `(Q^α)'(θ) ≠ 0`. Then `(S, α)` maps to a pair in
-which `Q` has a root with augmentation `θ`. -/
-private theorem Pairs.exists_root (A : Pairs R L) (Q : Polynomial (A.left.obj : Type u))
+/-- Let `(S, α)` be a pair, `Q ∈ S[T]` monic and `θ ∈ L` a simple root of the image of `Q`, i.e.
+`Q^α(θ) = 0` and `(Q^α)'(θ) ≠ 0`. Then `(S, α)` maps to a pair in which `Q` has a root with
+augmentation `θ`. -/
+private theorem Pairs.exists_root (A : AugmentedEtale R L) (Q : Polynomial (A.left.obj : Type u))
     (hQ : Q.Monic) (θ : L) (h0 : (Q.map A.hom.hom.toRingHom).eval θ = 0)
     (h1 : ((Polynomial.derivative Q).map A.hom.hom.toRingHom).eval θ ≠ 0) :
-    ∃ (C : Pairs R L) (u : A ⟶ C) (t : (C.left.obj : Type u)),
-      (Q.map (Pairs.map R L u).toRingHom).eval t = 0 ∧ C.hom.hom t = θ := by
+    ∃ (C : AugmentedEtale R L) (u : A ⟶ C) (t : (C.left.obj : Type u)),
+      (Q.map (AugmentedEtale.map u).toRingHom).eval t = 0 ∧ C.hom.hom t = θ := by
   let _ : Algebra (A.left.obj : Type u) L := A.hom.hom.toRingHom.toAlgebra
   have : IsScalarTower R (A.left.obj : Type u) L :=
-    IsScalarTower.of_algebraMap_eq fun r => (A.hom.hom.commutes r).symm
+    IsScalarTower.of_algebraMap_eq fun r ↦ (A.hom.hom.commutes r).symm
   have haeval : ∀ T : Polynomial (A.left.obj : Type u),
-      Polynomial.aeval θ T = (T.map A.hom.hom.toRingHom).eval θ := fun T => by
+      Polynomial.aeval θ T = (T.map A.hom.hom.toRingHom).eval θ := fun T ↦ by
     rw [Polynomial.eval_map, Polynomial.aeval_def, RingHom.algebraMap_toAlgebra]
   obtain ⟨P, hPf, hPg⟩ : ∃ P : StandardEtalePair (A.left.obj : Type u),
       P.f = Q ∧ P.g = Polynomial.derivative Q :=
@@ -525,7 +443,7 @@ private theorem Pairs.exists_root (A : Pairs R L) (Q : Polynomial (A.left.obj : 
   have : Algebra.Etale R P.Ring := Algebra.Etale.comp R (A.left.obj : Type u) P.Ring
   refine ⟨Pairs.ofAug R L P.Ring ((P.lift θ hmap).restrictScalars R),
     Pairs.homToOfAug R L A P.Ring _ (IsScalarTower.toAlgHom R (A.left.obj : Type u) P.Ring)
-      (fun s => (P.lift θ hmap).commutes s), P.X, ?_, ?_⟩
+      (fun s ↦ (P.lift θ hmap).commutes s), P.X, ?_, ?_⟩
   · change (Q.map (algebraMap (A.left.obj : Type u) P.Ring)).eval P.X = 0
     rw [Polynomial.eval_map, ← Polynomial.aeval_def, ← hPf]
     exact P.hasMap_X.1
@@ -536,7 +454,7 @@ omit [IsLocalRing R] [IsLocalHom (algebraMap R L)] in
 /-- The augColimit is a henselian local ring. -/
 private theorem henselianLocalRing_augColimit :
     HenselianLocalRing (augColimit R L : Type u) := by
-  refine { is_henselian := fun p hp a₀ hpa₀ hunit => ?_ }
+  refine { is_henselian := fun p hp a₀ hpa₀ hunit ↦ ?_ }
   obtain ⟨A, Q, b, hQ, hQmap, rfl⟩ := exists_stage_polynomial R L p hp a₀
   obtain ⟨C, u, t, ht0, htb⟩ := Pairs.exists_root R L A Q hQ (A.hom.hom b)
     (by rw [← aug_eval_map, hQmap]; exact (mem_maximalIdeal_iff_aug_eq_zero R L _).1 hpa₀)
@@ -556,7 +474,7 @@ section
 variable (R : Type u) [CommRing R] [IsLocalRing R] (L : Type u) [Field L]
   [Algebra (ResidueField R) L] [Algebra R L] [IsScalarTower R (ResidueField R) L]
 
-attribute [local instance] etale_essentiallySmall Pairs.etale essentiallySmall_pairs
+attribute [local instance] etale_essentiallySmall essentiallySmall_pairs
   isFiltered_pairs nontrivial_augColimit isLocalRing_augColimit
 
 /-- A polynomial over `R` is evaluated in `L` through the residue field: evaluating the image of
@@ -576,7 +494,7 @@ private theorem aug_surjective [Algebra.IsSeparable (ResidueField R) L] :
     Function.Surjective (aug R L) := by
   intro θ
   have hlifts : minpoly (ResidueField R) θ ∈ Polynomial.lifts (residue R) :=
-    (Polynomial.lifts_iff_coeff_lifts _).2 fun _ => residue_surjective _
+    (Polynomial.lifts_iff_coeff_lifts _).2 fun _ ↦ residue_surjective _
   obtain ⟨Q, hQmap, -, hQmonic⟩ := Polynomial.lifts_and_degree_eq_and_monic hlifts
     (minpoly.monic (Algebra.IsSeparable.isIntegral (ResidueField R) θ))
   obtain ⟨C, -, t, -, ht⟩ := Pairs.exists_root R L (Pairs.unit R L) Q hQmonic θ
@@ -593,7 +511,7 @@ private theorem aug_surjective [Algebra.IsSeparable (ResidueField R) L] :
 private noncomputable def resToAug :
     ResidueField (augColimit R L : Type u) →+* L :=
   Ideal.Quotient.lift _ (aug R L).toRingHom
-    fun a ha => (mem_maximalIdeal_iff_aug_eq_zero R L a).1 ha
+    fun a ha ↦ (mem_maximalIdeal_iff_aug_eq_zero R L a).1 ha
 
 omit [IsLocalRing R] [Algebra (ResidueField R) L] [IsScalarTower R (ResidueField R) L]
   [IsLocalHom (algebraMap R L)] in
@@ -604,12 +522,12 @@ omit [IsLocalHom (algebraMap R L)] in
 /-- The augmentation induces a bijection of the residue field of the colimit with `L`. -/
 private theorem bijective_resToAug [Algebra.IsSeparable (ResidueField R) L] :
     Function.Bijective (resToAug R L) :=
-  ⟨(resToAug R L).injective, fun θ => by
+  ⟨(resToAug R L).injective, fun θ ↦ by
     obtain ⟨x, hx⟩ := aug_surjective R L θ
     exact ⟨residue (augColimit R L : Type u) x, by rw [resToAug_residue, hx]⟩⟩
 
-/-- The residue field of the colimit is `L`, as an isomorphism
-`L ≃+* ResidueField (augColimit R L)` inverse to the one induced by the augmentation. -/
+/-- The residue field of the colimit is `L`, as an isomorphism `L ≃+* ResidueField (augColimit R L)`
+inverse to the one induced by the augmentation. -/
 private noncomputable def residueFieldEquiv [Algebra.IsSeparable (ResidueField R) L] :
     L ≃+* ResidueField (augColimit R L : Type u) :=
   (RingEquiv.ofBijective (resToAug R L) (bijective_resToAug R L)).symm
@@ -631,10 +549,10 @@ private theorem residueFieldEquiv_algebraMap [Algebra.IsSeparable (ResidueField 
 end
 
 /-- A field isomorphic to a separably closed field is separably closed. -/
-public theorem isSepClosed_of_ringEquiv {K M : Type*} [Field K] [Field M] [IsSepClosed K]
+theorem isSepClosed_of_ringEquiv {K M : Type*} [Field K] [Field M] [IsSepClosed K]
     (e : K ≃+* M) : IsSepClosed M := by
   let _ : Algebra K M := e.toRingHom.toAlgebra
-  have : Algebra.IsAlgebraic K M := ⟨fun x =>
+  have : Algebra.IsAlgebraic K M := ⟨fun x ↦
     (show x = algebraMap K M (e.symm x) by simp [RingHom.algebraMap_toAlgebra]) ▸
       isAlgebraic_algebraMap _⟩
   exact Algebra.IsAlgebraic.isSepClosed (F := K) (E := M)
@@ -648,7 +566,7 @@ variable (R : Type u) [CommRing R] [IsLocalRing R] (L : Type u) [Field L]
   (Rh : Type u) [CommRing Rh] [IsLocalRing Rh] [Algebra R Rh] [IsLocalHom (algebraMap R Rh)]
   (hres : Function.Surjective (ResidueField.map (algebraMap R Rh)))
 
-attribute [local instance] etale_essentiallySmall Pairs.etale essentiallySmall_pairs
+attribute [local instance] etale_essentiallySmall essentiallySmall_pairs
   isFiltered_pairs nontrivial_augColimit isLocalRing_augColimit
 
 include hres in
@@ -663,7 +581,7 @@ private noncomputable def augOfSurjective : Rh →ₐ[R] L :=
   { (algebraMap (ResidueField R) L).comp
       (((residueFieldEquivOfSurjective R Rh hres).symm : ResidueField Rh →+* ResidueField R).comp
         (residue Rh)) with
-    commutes' := fun r => by
+    commutes' := fun r ↦ by
       change algebraMap (ResidueField R) L
           ((residueFieldEquivOfSurjective R Rh hres).symm (residue Rh (algebraMap R Rh r)))
         = algebraMap R L r
@@ -695,20 +613,20 @@ private theorem exists_algHom_of_ind
     ∃ f : Rh →ₐ[R] (augColimit R L : Type u),
       ∀ x : Rh, aug R L (f x) = augOfSurjective R L Rh hres x := by
   obtain ⟨J, hJ, hJfil, pres, hpres⟩ := hRh
-  let A : J → Pairs R L := fun j => CostructuredArrow.mk
+  let A : J → AugmentedEtale R L := fun j ↦ CostructuredArrow.mk
     (Y := ⟨pres.diag.obj j, hpres j⟩)
     (CommAlgCat.ofHom ((augOfSurjective R L Rh hres).comp (pres.ι.app j).hom))
-  let m : ∀ {i j : J}, (i ⟶ j) → (A i ⟶ A j) := fun {_ _} φ =>
+  let m : ∀ {i j : J}, (i ⟶ j) → (A i ⟶ A j) := fun {_ _} φ ↦
     CostructuredArrow.homMk (ObjectProperty.homMk (pres.diag.map φ))
-      (CommAlgCat.hom_ext (AlgHom.ext fun s => congrArg (augOfSurjective R L Rh hres)
+      (CommAlgCat.hom_ext (AlgHom.ext fun s ↦ congrArg (augOfSurjective R L Rh hres)
         (ConcreteCategory.congr_hom (pres.w φ) s)))
   let d : Cocone pres.diag :=
     { pt := augColimit R L
-      ι := { app := fun j => (pairsCocone R L).ι.app (A j)
-             naturality := fun i j φ => by
+      ι := { app := fun j ↦ (pairsCocone R L).ι.app (A j)
+             naturality := fun i j φ ↦ by
               simp only [Functor.const_obj_map]
               exact (pairsCocone R L).w (m φ) } }
-  refine ⟨(pres.isColimit.desc d).hom, fun x => ?_⟩
+  refine ⟨(pres.isColimit.desc d).hom, fun x ↦ ?_⟩
   obtain ⟨j, y, hy⟩ := CommAlgCat.exists_app_eq pres.isColimit x
   rw [← hy,
     show (pres.isColimit.desc d).hom ((pres.ι.app j).hom y) = stageHom R L (A j) y from
@@ -720,19 +638,15 @@ end
 
 section
 
-attribute [local instance] etale_essentiallySmall Pairs.etale essentiallySmall_pairs
+attribute [local instance] etale_essentiallySmall essentiallySmall_pairs
   isFiltered_pairs nontrivial_augColimit isLocalRing_augColimit
 
 open CategoryTheory IsLocalRing in
-/-- **Existence of the strict henselization of a local ring.** Let `(R, 𝔪, κ)` be a local ring,
-let `κ ⊆ κ^sep` be a separable algebraic closure, and let `Rh` be a local `R`-algebra with
-`R → Rh` local which is a filtered colimit of étale `R`-algebras with residue field `κ` (the
-henselization of `R`). Then there is a commutative diagram `R → Rh → Rsh` over `κ → κ → κ^sep`
-such that (1) `Rh → Rsh` is a local ring map, (2) `Rsh` is strictly henselian, (3) `Rsh` is a
-filtered colimit of étale `R`-algebras, (4) `𝔪 Rsh` is the maximal ideal of `Rsh`, and (5) the
-residue field of `Rsh` is `κ^sep`. -/
-@[ega "IV 18.8.8" "(i), part of (iii)"]
-public theorem _root_.IsLocalRing.exists_strictHenselization (R : Type u) [CommRing R]
+/-- Let `Rh` be a henselization of the local ring `R` with residue field `κ` and let `κ ⊆ κ^sep` be
+a separable algebraic closure. There is a strictly henselian local ring `Rsh` with a local map
+`Rh → Rsh` that is a filtered colimit of étale `R`-algebras and has the maximal ideal `𝔪 Rsh` and
+the residue field `κ^sep`. See also [EGA, IV 18.8.8]. -/
+theorem _root_.IsLocalRing.exists_strictHenselization (R : Type u) [CommRing R]
     [IsLocalRing R]
     (Rh : Type u) [CommRing Rh] [IsLocalRing Rh] [Algebra R Rh] [IsLocalHom (algebraMap R Rh)]
     (hRh : (CommAlgCat.etale.{u} R).ind.{u} (CommAlgCat.of R Rh))
@@ -757,9 +671,9 @@ public theorem _root_.IsLocalRing.exists_strictHenselization (R : Type u) [CommR
   obtain ⟨f, hf⟩ := exists_algHom_of_ind R κsep Rh hRhres hRh
   let _ : Algebra Rh (augColimit R κsep : Type u) := f.toRingHom.toAlgebra
   have htower' : IsScalarTower R Rh (augColimit R κsep : Type u) :=
-    IsScalarTower.of_algebraMap_eq fun r => (f.commutes r).symm
+    IsScalarTower.of_algebraMap_eq fun r ↦ (f.commutes r).symm
   refine ⟨(augColimit R κsep : Type u), inferInstance, isLocalRing_augColimit R κsep,
-    inferInstance, inferInstance, htower', ⟨fun x hx => ?_⟩,
+    inferInstance, inferInstance, htower', ⟨fun x hx ↦ ?_⟩,
     henselianLocalRing_augColimit R κsep,
     isSepClosed_of_ringEquiv (residueFieldEquiv R κsep), ind_augColimit R κsep,
     map_maximalIdeal_augColimit R κsep,
@@ -773,7 +687,3 @@ public theorem _root_.IsLocalRing.exists_strictHenselization (R : Type u) [CommR
 end
 
 end DCAG.StrictHenselization.EtaleColimit
-
-@[expose] public section
-
-end

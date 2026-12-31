@@ -5,8 +5,41 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
+public import Preliminaries.CommutativeAlgebra.Blowup.Affine
+public import Preliminaries.CommutativeAlgebra.Support.Finite
+public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
+public import Preliminaries.SheavesOfModules.StalkAcyclic
+public import Preliminaries.SheavesOfModules.StalkTensor
+public import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
+public import SchemeTheory.ChowHomologyAndChernClasses.GenericFibre
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.PullbackStalk
+public import SchemeTheory.ChowHomologyAndChernClasses.SchemeTheoreticImage
+public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.IdealSheafResolution
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
+public import SchemeTheory.Divisors.AssociatedPoints.Reduced
+public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import SchemeTheory.Divisors.EffectiveCartier.Codimension
+public import SchemeTheory.Divisors.EffectiveCartierComplement
+public import SchemeTheory.Divisors.ReesAlgebra.AffineCharts
+public import SchemeTheory.Divisors.RegularImmersion.BaseChangeDivisor
+public import SchemeTheory.EtaleMorphismsOfSchemes.NeighborhoodStalkFiber
+public import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
+public import SchemeTheory.MoreOnMorphisms.BaseChangeFiberMap
+public import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.ResidueFieldMap
+public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import SchemeTheory.MorphismsOfSchemes.Birational.Dominant
+public import SchemeTheory.MorphismsOfSchemes.Birational.GenericResidueField
+public import SchemeTheory.MorphismsOfSchemes.Birational.IntegralSchemes
 public import SchemeTheory.MorphismsOfSchemes.Birational.NormalModel.Defs
-public import SchemeTheory.MorphismsOfSchemes.Dominant.ModificationCancellation
+public import SchemeTheory.MorphismsOfSchemes.ConstructibleAssociatedPointsLocus
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Equidimensional
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.ResidueFieldDegree
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
+public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Basic
+public import SchemeTheory.PropertiesOfSchemes.Regular
+public import SchemeTheory.Varieties.Defs.Fibre
 import Mathlib.AlgebraicGeometry.Morphisms.Separated
 
 /-!

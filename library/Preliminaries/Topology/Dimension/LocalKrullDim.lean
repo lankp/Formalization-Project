@@ -2,44 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Dimension/LocalKrullDim.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.AlgebraicGeometry.Scheme
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-import Preliminaries.Topology.Dimension.CodimensionOpen
+public import Mathlib.Order.BourbakiWitt
 public import Preliminaries.Topology.Dimension.Krull
-import Preliminaries.Tags.EgaSgaAttribute
+import Preliminaries.Topology.Dimension.CodimensionOpen
 
 /-!
 # Local dimension of a topological space
@@ -58,11 +28,7 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 namespace TopologicalSpace
 
-/-- Restriction to an open subset is strictly monotone on irreducible closed subsets that meet it:
-if `Z₁ ⊊ Z₂` and both meet `U`, the restrictions are again strictly nested. Since `Z₁` is a proper
-closed subset of the irreducible `Z₂`, the set `Z₂ \ Z₁` is a nonempty open subset of `Z₂`; as
-`Z₂ ∩ U` is another one, preirreducibility of `Z₂` makes them meet, and a common point witnesses
-the strict inclusion. -/
+/-- If `Z₁ ⊊ Z₂` are irreducible closed and both meet the open set `U`, then `Z₁ ∩ U ⊊ Z₂ ∩ U`. -/
 private lemma restrictOpen_carrier_ssubset {X : Type*} [TopologicalSpace X]
     (Z₁ Z₂ : IrreducibleCloseds X) {U : Set X} (hU : IsOpen U)
     (h12 : Z₁.carrier ⊂ Z₂.carrier)
@@ -84,32 +50,31 @@ private lemma restrictOpen_carrier_ssubset {X : Type*} [TopologicalSpace X]
     have : (⟨y, hyU⟩ : ↥U) ∈ Subtype.val ⁻¹' Z₁.carrier := h_sub this
     exact hy_not_Z₁ this
 
-/-- Restricting a chain of irreducible closed subsets to an open set containing a point
-of its bottom member gives a chain of the same length in the subspace, so the chain's
-length bounds the dimension of the subspace. -/
+/-- The length of a chain of irreducible closed subsets bounds from below the dimension of every
+open set that meets its bottom member. -/
 lemma length_le_topologicalKrullDim_of_mem {X : Type*} [TopologicalSpace X]
     (p : LTSeries (IrreducibleCloseds X))
     (U : Set X) (hU : IsOpen U) (x : X) (hxU : x ∈ U)
     (hx : x ∈ (RelSeries.head p).carrier) :
     (p.length : WithBot ℕ∞) ≤ topologicalKrullDim ↥U := by
   have hx_in_all : ∀ i : Fin (p.length + 1), x ∈ (p.toFun i).carrier :=
-    fun i => (LTSeries.monotone p (Fin.zero_le i)) hx
+    fun i ↦ (LTSeries.monotone p (Fin.zero_le i)) hx
   have hU_meet : ∀ i : Fin (p.length + 1), ((p.toFun i).carrier ∩ U).Nonempty :=
-    fun i => ⟨x, hx_in_all i, hxU⟩
+    fun i ↦ ⟨x, hx_in_all i, hxU⟩
   let q : LTSeries (IrreducibleCloseds ↥U) :=
     { length := p.length
-      toFun := fun i => (p.toFun i).restrictOpen hU (hU_meet i)
-      step := fun i =>
+      toFun := fun i ↦ (p.toFun i).restrictOpen hU (hU_meet i)
+      step := fun i ↦
         restrictOpen_carrier_ssubset (p.toFun i.castSucc) (p.toFun i.succ) hU
           (p.step i) (hU_meet i.castSucc) (hU_meet i.succ) }
   calc (p.length : WithBot ℕ∞) = (q.length : WithBot ℕ∞) := rfl
     _ ≤ topologicalKrullDim ↥U := by
         unfold topologicalKrullDim Order.krullDim
-        exact le_iSup (fun (s : LTSeries (IrreducibleCloseds ↥U)) =>
+        exact le_iSup (fun (s : LTSeries (IrreducibleCloseds ↥U)) ↦
           (s.length : WithBot ℕ∞)) q
 
-/-- **Stacks 0B7I.** The Krull dimension of a topological space is the supremum of its
-dimensions at its points. When `X` is empty both sides are `⊥ = -∞`. -/
+/-- The Krull dimension of a topological space is the supremum of its local Krull dimensions. For an
+empty space both are `⊥`. -/
 @[stacks 0B7I, ega "0 14.1.6"]
 theorem topologicalKrullDim_eq_iSup_topologicalKrullDimAt (X : Type*) [TopologicalSpace X] :
     topologicalKrullDim X = ⨆ x : X, topologicalKrullDimAt X x := by
@@ -124,11 +89,3 @@ theorem topologicalKrullDim_eq_iSup_topologicalKrullDimAt (X : Type*) [Topologic
   · exact iSup_le topologicalKrullDimAt_le_topologicalKrullDim
 
 end TopologicalSpace
-
-end
-
-@[expose] public section
-
-open AlgebraicGeometry CategoryTheory
-
-end

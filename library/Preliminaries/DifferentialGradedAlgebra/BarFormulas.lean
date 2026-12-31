@@ -5,6 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.KFlat.LargeUniverse
+public import Mathlib.LinearAlgebra.FreeProduct.Basic
+public import Preliminaries.Categories.EqToHomAbsorption
+public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleComposition
+public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedCategoryProducts
+public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorLeftPropertyP
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
 public import Preliminaries.Combinatorics.Tuple
 public import Preliminaries.DifferentialGradedAlgebra.BarResolution
 

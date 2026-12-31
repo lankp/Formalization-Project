@@ -7,13 +7,16 @@ module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FormalFunctionsGeometricStalk
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Dimension.Defs
+public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceWeakSerre
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedCohomologicalDimensionPlus
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import Preliminaries.Tags.Attribute
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Defs
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageStalkVanishing
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.DimensionOnePointBaseChange
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Dimension.Relative
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkExactness
-import Preliminaries.DerivedCategories.DerivedCategory.BoundedCohomologicalDimensionPlus
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.VanishingAboveTheDimensionQcqs
 import Preliminaries.DerivedCategories.HomAcyclic
 import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.PerfectnessCoincide
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.BoundedCoherent.TrivialFibre
@@ -56,8 +59,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
@@ -145,7 +146,7 @@ theorem isLE_push_truncGE (hX : IsNoetherianSpace X) (hf : IsProperHom f) {e : �
     obtain rfl : m = k + n := by lia
     let K : Plus (Space.Modules.{u, u} B S hS Y.1 Y.2) := ⟨(TStructure.t.truncGE k).obj E, k, hGE⟩
     exact DCAG.BoundedCohomologicalDimension.isLE_map_obj_of_cohomology_mem
-      (Plus.ι ⋙ push f) (coh Y) (isWeakSerre_coh Y).isClosedUnderIsomorphisms e
+      (Plus.ι ⋙ push f) (coh Y) e
       (fun q M hM ↦ isLE_push_singleFunctor hX hf he hM q) k n K
       ((Plus.isGE_ι_obj_iff K _).1 hGE) ((Plus.isLE_ι_obj_iff K _).1 hLE)
       fun q _ _ ↦ (dminusCoh_truncGE k hE).2 q
@@ -171,7 +172,7 @@ theorem isLE_push_of_fibreDimensionLE (hX : IsNoetherianSpace X) (hf : IsProperH
   -- so `H^q(Rf_* E)` is `H^q` of `Rf_*` of the upper truncation
   have : IsIso ((homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) q).map
       ((push f).map T.mor₂)) :=
-    isIso_homologyMap_mor₂ ((push f).map_distinguished T hT) q
+    isIso_homologyMap_mor₂ _ ((push f).map_distinguished T hT) q
       (((push f).obj T.obj₁).isZero_of_isLE (q - r - 1 + r) q (by lia))
       (((push f).obj T.obj₁).isZero_of_isLE (q - r - 1 + r) (q + 1) (by lia))
   have h₃ : ((push f).obj T.obj₃).IsLE (m + e) := isLE_push_truncGE hX hf he hE hm (q - r)

@@ -2,43 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DerivedPushforwardFieldSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Quot.TwistedEulerCharacteristic
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.CohomologyOverBaseUniverseLift
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedPushforwardSingleSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FieldSpectrumGlobalSectionsExact
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardGlobalSectionsLinear
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomologyUniverseLift
-public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Quot.TwistedEulerCharacteristic
-public import Preliminaries.CohomologyOnSites.Modules.SectionUniverseLift
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
 
 /-!
 # The derived direct image to the spectrum of a field computes cohomology
 
 Let `k` be a field, let `X` be an algebraic space and let `f : X ⟶ Spec k` be a morphism of
-algebraic spaces.  For every `𝒪_X`-module `𝓜` and every `n`, the global sections over `Spec k`
-of the `n`-th cohomology sheaf of the derived direct image of `𝓜` are the `n`-th cohomology of
-`𝓜` on `X`:
+algebraic spaces. For every `𝒪_X`-module `𝓜` and every `n`, the global sections over `Spec k` of the
+`n`-th cohomology sheaf of the derived direct image of `𝓜` are the `n`-th cohomology of `𝓜` on `X`:
 
 `Γ(Spec k, Hⁿ(Rf_*(𝓜[0]))) ≅ Hⁿ(X, 𝓜)`
 
-as `k`-vector spaces.
-
 ## Main results
 
-* `isPullbackSection_globalSectionsRingHom`: the action of the functions on `Spec k` on `X`
-  through `f` is by pullback.
-* `globalSectionsHomologyDerivedModulePushforwardFieldIso`:
-  `Γ(Spec k, Hⁿ(Rf_*(𝓜[0]))) ≅ Hⁿ(X, 𝓜)` as modules over any ring `A` mapping to `Γ(Spec k)`,
-  the right hand side in the form of `eulerCharacteristicAlong`.
+* `isPullbackSection_globalSectionsRingHom`: the action of the functions on `Spec k` on `X` through
+  `f` is by pullback.
+* `globalSectionsHomologyDerivedModulePushforwardFieldIso`: `Γ(Spec k, Hⁿ(Rf_*(𝓜[0]))) ≅ Hⁿ(X, 𝓜)`
+  as modules over any ring `A` mapping to `Γ(Spec k)`, the right hand side in the form of
+  `eulerCharacteristicAlong`.
 * `finrank_globalSectionsHomologyDerivedModulePushforward_eq`: the dimensions over `k` agree.
-
-## References
-
-* [Stacks Project, Tag 0733](https://stacks.math.columbia.edu/tag/0733)
-* [Stacks Project, Tag 0D1W](https://stacks.math.columbia.edu/tag/0D1W)
-* [Stacks Project, Tag 03P2](https://stacks.math.columbia.edu/tag/03P2)
 -/
 
 @[expose] public noncomputable section
@@ -57,9 +55,9 @@ attribute [local instance] isGrothendieckAbelian_modules
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (V : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS}
 
-/-- **The functions on `V` act on `X` through `f : X ⟶ V` by pullback**: the image of a
-function on `V` in the global functions of `X` is the pullback of its image in the global
-functions of the algebraic space represented by `V`. -/
+/-- The functions on `V` act on `X` through `f : X ⟶ V` by pullback: the image of a function on `V`
+in the global functions of `X` is the pullback of its image in the global functions of the algebraic
+space represented by `V`. -/
 theorem isPullbackSection_globalSectionsRingHom (f : X ⟶ schemeSpace V)
     (a : Scheme.Γ.obj (op ((BigFppfOver.toScheme B S hS).obj V))) :
     IsPullbackSection B S hS f (globalSectionsRingHom B S hS X.1 X.2 f.hom a)
@@ -76,17 +74,14 @@ theorem isPullbackSection_globalSectionsRingHom (f : X ⟶ schemeSpace V)
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS f W j)).op).hom
       ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
         (chartToScheme B S hS (schemeSpace V).1 (𝟙 _) W)).op).hom a)
-  rw [← hcomm, Functor.map_comp, op_comp, Functor.map_comp]
-  rfl
+  rw [← hcomm, Functor.map_comp, op_comp, Functor.map_comp, CommRingCat.hom_comp,
+    RingHom.comp_apply]
 
 variable {V}
 
-/-- **`Γ(Spec k, Hⁿ(Rf_*(𝓜[0]))) ≅ Hⁿ(X, 𝓜)`**, for a morphism `f : X ⟶ Spec k` of algebraic
-spaces to the spectrum of a field and an `𝒪_X`-module `𝓜`, as modules over any ring `A`
-acting on `Spec k` through `ψ : A ⟶ Γ(Spec k, 𝒪)`.  The left hand side is a module over the
-global functions on `Spec k`, the right hand side, the cohomology of the universe lift of `𝓜`
-as in `AlgebraicGeometry.Space.eulerCharacteristicAlong`, a module over the global functions on
-`X`; both are read over `A` through the pullback of functions. -/
+/-- `Γ(Spec k, Hⁿ(Rf_*(𝓜[0]))) ≅ Hⁿ(X, 𝓜)`, for a morphism `f : X ⟶ Spec k` of algebraic spaces to
+the spectrum of a field and an `𝒪_X`-module `𝓜`, as modules over any ring `A` acting on `Spec k`
+through `ψ : A ⟶ Γ(Spec k, 𝒪)`. -/
 def globalSectionsHomologyDerivedModulePushforwardFieldIso (K : Type u) [Field K]
     (e : (BigFppfOver.toScheme B S hS).obj V ≅ Spec (.of K)) {A : Type*} [Ring A]
     (ψ : A →+* Scheme.Γ.obj (op ((BigFppfOver.toScheme B S hS).obj V)))
@@ -104,19 +99,13 @@ def globalSectionsHomologyDerivedModulePushforwardFieldIso (K : Type u) [Field K
         ((globalModuleCohomology.{u + 1, u, u, u + 1}
           (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) n).obj
           (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u + 1} M)) :=
-  have := hasSeparator_modules B S hS X.1 X.2
-  have := site_hasSheafify_addCommGrp.{u + 1, u, u + 1}
-    (J := (smallEtaleRingedSite B S hS X.1 X.2).J)
-  have := site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, u + 1}
-    (J := (smallEtaleRingedSite B S hS X.1 X.2).J)
-  have := moduleSheavesEnoughInjectives.{u + 1, u, u, u + 1}
-    (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+  have := hasSeparator_modules_ringUniverse B S hS X.1 X.2
   (ModuleCat.restrictScalars
       ((globalSectionsRingHom B S hS (schemeSpace V).1 (schemeSpace V).2 (𝟙 _)).comp ψ)).mapIso
     (globalSectionsHomologyDerivedModulePushforwardSingleIso B S hS f M
       (acyclicHigherDirectImages_of_field e f M) n) ≪≫
   rightDerivedGlobalSectionsModulePushforwardIsoOfIsPullbackSection B S hS f _ _
-    (fun c => isPullbackSection_globalSectionsRingHom B S hS V f (ψ c)) M n ≪≫
+    (fun c ↦ isPullbackSection_globalSectionsRingHom B S hS V f (ψ c)) M n ≪≫
   let N := ((globalSectionsFunctor.{u + 1, u, u, u}
     (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived
       n).obj M
@@ -127,8 +116,8 @@ def globalSectionsHomologyDerivedModulePushforwardFieldIso (K : Type u) [Field K
         (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
           n).app M)
 
-/-- **The dimension over `k` of `Γ(Spec k, Hⁿ(Rf_*(𝓜[0])))` is that of `Hⁿ(X, 𝓜)`**, for a
-morphism `f : X ⟶ Spec k` of algebraic spaces, the right hand side read as in
+/-- The dimension over `k` of `Γ(Spec k, Hⁿ(Rf_*(𝓜[0])))` is that of `Hⁿ(X, 𝓜)`, for a morphism
+`f : X ⟶ Spec k` of algebraic spaces, the right hand side read as in
 `AlgebraicGeometry.Space.eulerCharacteristicAlong` along the ring map `k ⟶ Γ(X, 𝒪_X)` of `f`. -/
 theorem finrank_globalSectionsHomologyDerivedModulePushforward_eq (K : Type u) [Field K]
     (e : (BigFppfOver.toScheme B S hS).obj V ≅ Spec (.of K)) {A : Type*} [Field A]

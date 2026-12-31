@@ -1,32 +1,40 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/TensorBaseChange/ModelHomology.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.ModelUnit
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomologyFactorsh
 public import Preliminaries.DerivedCategories.DerivedCategory.LeftDerivedOfExactFunctor
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomologyFactorsh
 public import Preliminaries.DerivedCategories.ShortComplex.MapHomologyComp
-public import Preliminaries.DerivedCategories.ShortComplex.MapHomologyPi
 public import Preliminaries.DerivedCategories.TopDegreeBaseChange.TopSingleProjection
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
 
 /-!
 # The cohomology of the model complex
 
 The model complex of a square of rings computes the derived base change `M ⊗^L_R R'`: its
 cohomology, as a module over `A ⊗_R R'`, is the cohomology of `M ⊗^L_R R'` with the module
-structure of Stacks 0DJ7, and the model map induces on cohomology the comparison of Stacks 065Z
-followed by the given map.
+structure of [Stacks, Tag 0DJ7], and the model map induces on cohomology the comparison of
+[Stacks, Tag 065Z] followed by the given map.
 
 ## Main results
 
-* `RingTheory.TorIndependence.modelHomologyIso` and its naturality
-* `RingTheory.TorIndependence.modelHomologyLinearEquiv`
-* `RingTheory.TorIndependence.modelHomology_comparison`
+* `RingTheory.TorIndependence.modelHomologyIso`: its naturality.
+* `RingTheory.TorIndependence.modelHomologyLinearEquiv`: the cohomology of the model complex is
+  that of the derived base change, over `A ⊗_R R₀`.
+* `RingTheory.TorIndependence.modelHomology_comparison`: the cohomology comparison of
+  [Stacks, Tag 065Z] is the cohomology of the model map.
+
+## References
+
+* [Stacks Project, Tag 065Z](https://stacks.math.columbia.edu/tag/065Z)
+* [Stacks Project, Tag 0DJ7](https://stacks.math.columbia.edu/tag/0DJ7)
 -/
 
 @[expose] public noncomputable section
@@ -36,6 +44,17 @@ open scoped TensorProduct ChangeOfRings
 open CochainComplex.DerivedExtensionScalars
 
 universe u
+
+/-- Extension of scalars along `φ`, on complexes. -/
+local notation "ext[" φ "]" =>
+  Functor.mapHomologicalComplex (ModuleCat.extendScalars φ) (ComplexShape.up ℤ)
+
+/-- Restriction of scalars along `φ`, on complexes. -/
+local notation "res[" φ "]" =>
+  Functor.mapHomologicalComplex (ModuleCat.restrictScalars φ) (ComplexShape.up ℤ)
+
+/-- Restriction of scalars along `φ`, on derived categories. -/
+local notation "resD[" φ "]" => Functor.mapDerivedCategory (ModuleCat.restrictScalars φ)
 
 namespace RingTheory.TorIndependence
 
@@ -72,11 +91,10 @@ omit [Module.Flat R R₀] in
 /-- The identification `modelRestrictIso` of the restriction to `R₀` of the model complex with
 the base model of the restriction to `R` is natural in the complex of `A`-modules. -/
 theorem modelRestrictIso_naturality {M M' : CochainComplex (ModuleCat.{u} A) ℤ} (f : M ⟶ M') :
-    ((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapHomologicalComplex (ComplexShape.up ℤ)).map
+    res[algebraMap R₀ B₀].map
         (modelComplexMap (R := R) (R₀ := R₀) (F := F) f) ≫ (modelRestrictIso F M').hom =
       (modelRestrictIso F M).hom ≫ (baseModelFunctor R F).map
-        (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).map f) := by
+        (res[algebraMap R A].map f) := by
   have h := Functor.mapBifunctorTotalIso_hom_naturality
     (modelBifunctor (R := R) (A := A) (R₀ := R₀))
     (curriedTensor (ModuleCat.{u} R₀))
@@ -87,70 +105,62 @@ theorem modelRestrictIso_naturality {M M' : CochainComplex (ModuleCat.{u} A) ℤ
   rw [baseModelFunctor_map_eq]
   exact h
 
-/-- **The model computes the derived base change**, read in `D(R₀)`: the restriction to `R₀`
-of the model complex of `M` is the derived base change of `M` from `R` to `R'`. -/
+/-- In `D(R₀)`, the restriction to `R₀` of the model complex of `M` is the derived base change of
+`M` from `R` to `R'`. -/
 def modelXi (M : CochainComplex (ModuleCat.{u} A) ℤ) :
-    (ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapDerivedCategory.obj
+    resD[algebraMap R₀ B₀].obj
         (DerivedCategory.Q.obj (modelComplex A F M)) ≅
-      (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory.obj
+      resD[algebraMap R₀ R'].obj
         ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor.obj
-          ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory.obj
+          (resD[algebraMap R A].obj
             (DerivedCategory.Q.obj M))) :=
   (ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapDerivedCategoryFactors.app
       (modelComplex A F M) ≪≫
     DerivedCategory.Q.mapIso (modelRestrictIso F M) ≪≫
     (baseModelDerivedFac hF).symm.app
-      (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj M) ≪≫
+      (res[algebraMap R A].obj M) ≪≫
     (asIso ((baseModelLift (R := R) ε hF).app (DerivedCategory.Q.obj
-      (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj M)))).symm ≪≫
+      (res[algebraMap R A].obj M)))).symm ≪≫
     ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor ⋙
-      (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory).mapIso
+      resD[algebraMap R₀ R']).mapIso
         ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategoryFactors.symm.app M)
+
+/-- The inverse of `baseModelLift` is natural. -/
+theorem baseModelDerived_map_comp_inv_baseModelLift_app {K K' : DerivedCategory (ModuleCat.{u} R)}
+    (g : K ⟶ K') :
+    (baseModelDerived (R := R) hF).map g ≫ inv ((baseModelLift (R := R) ε hF).app K') =
+      inv ((baseModelLift (R := R) ε hF).app K) ≫
+        resD[algebraMap R₀ R'].map
+          ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor.map g) := by
+  have h := (baseModelLift (R := R) ε hF).naturality g
+  dsimp only [Functor.comp_map, Functor.comp_obj] at h
+  rw [IsIso.eq_inv_comp, ← reassoc_of% h, IsIso.hom_inv_id, Category.comp_id]
 
 /-- The identification `modelXi` is natural in the complex of `A`-modules. -/
 theorem modelXi_naturality {M M' : CochainComplex (ModuleCat.{u} A) ℤ} (f : M ⟶ M') :
-    (ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapDerivedCategory.map
+    resD[algebraMap R₀ B₀].map
         (DerivedCategory.Q.map (modelComplexMap (R := R) (R₀ := R₀) (F := F) f)) ≫
       (modelXi ε hF M').hom =
     (modelXi ε hF M).hom ≫
-      (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory.map
+      resD[algebraMap R₀ R'].map
         ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor.map
-          ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory.map
+          (resD[algebraMap R A].map
             (DerivedCategory.Q.map f))) := by
   dsimp only [modelXi, Iso.trans_hom, Iso.app_hom, Iso.symm_hom, Functor.mapIso_hom, asIso_inv,
     Functor.comp_map]
   have h1 := (ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategoryFactors.inv.naturality f
-  have h2 := (baseModelLift (R := R) ε hF).naturality
-    (DerivedCategory.Q.map (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).map f))
   have h3 := (baseModelDerivedFac (R := R) hF).inv.naturality
-    (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex (ComplexShape.up ℤ)).map f)
+    (res[algebraMap R A].map f)
   have h4 := congrArg DerivedCategory.Q.map (modelRestrictIso_naturality (R := R) (A := A)
     (R₀ := R₀) (F := F) f)
   simp only [Functor.map_comp] at h4
-  dsimp only [Functor.comp_map, Functor.comp_obj] at h1 h2 h3
+  dsimp only [Functor.comp_map, Functor.comp_obj] at h1 h3
   rw [Functor.mapDerivedCategoryFactors_hom_naturality_assoc, reassoc_of% h4, reassoc_of% h3]
   simp only [Category.assoc]
   congr 3
-  have h5 : (baseModelDerived (R := R) hF).map (DerivedCategory.Q.map
-        (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).map f)) ≫
-      inv ((baseModelLift (R := R) ε hF).app (DerivedCategory.Q.obj
-        (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M'))) =
-      inv ((baseModelLift (R := R) ε hF).app (DerivedCategory.Q.obj
-        (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M))) ≫
-      (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory.map
-        ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor.map
-          (DerivedCategory.Q.map
-            (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-              (ComplexShape.up ℤ)).map f))) := by
-    rw [IsIso.eq_inv_comp, ← reassoc_of% h2, IsIso.hom_inv_id, Category.comp_id]
-  rw [reassoc_of% h5, ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp,
-    ← Functor.map_comp, h1]
+  rw [reassoc_of% baseModelDerived_map_comp_inv_baseModelLift_app ε hF
+      (DerivedCategory.Q.map (res[algebraMap R A].map f)), ← Functor.map_comp,
+    ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp, h1]
 
 variable (n : ℤ)
 
@@ -177,7 +187,7 @@ theorem modelHomologyIso_naturality {M M' : CochainComplex (ModuleCat.{u} A) ℤ
       (ModuleCat.restrictScalars (algebraMap R₀ R')).map
         ((DerivedCategory.homologyFunctor (ModuleCat.{u} R') n).map
           ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor.map
-            ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory.map
+            (resD[algebraMap R A].map
               (DerivedCategory.Q.map f)))) := by
   dsimp only [modelHomologyIso, Iso.trans_hom, Iso.symm_hom, Iso.app_inv, Iso.app_hom,
     Functor.mapIso_hom]
@@ -185,8 +195,7 @@ theorem modelHomologyIso_naturality {M M' : CochainComplex (ModuleCat.{u} A) ℤ
     n).inv.naturality (DerivedCategory.Q.map (modelComplexMap (R := R) (R₀ := R₀) (F := F) f))
   have h2 := ((ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryHomologyIso
     n).hom.naturality ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor.map
-      ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory.map
-        (DerivedCategory.Q.map f)))
+      (resD[algebraMap R A].map (DerivedCategory.Q.map f)))
   have h3 := congrArg (DerivedCategory.homologyFunctor (ModuleCat.{u} R₀) n).map
     (modelXi_naturality (R := R) (A := A) ε hF f)
   simp only [Functor.map_comp] at h3
@@ -250,8 +259,79 @@ omit [Module.Flat R R₀] in
 theorem modelBaseRingMap_tmul (a : A) (r : R₀) :
     modelBaseRingMap R A R' R₀ (a ⊗ₜ[R] r) = a ⊗ₜ[R] algebraMap R₀ R' r := rfl
 
-/-- **The cohomology of the model is the cohomology of the derived base change**, as modules over
-`A ⊗_R R₀`. -/
+/-- The isomorphism `modelHomologyIso` on elements, with values in the module over `A ⊗_R R'`. -/
+def modelHomologyFun (M : CochainComplex (ModuleCat.{u} A) ℤ)
+    (z : (DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).obj
+      (DerivedCategory.Q.obj (modelComplex A F M))) :
+    baseChangeCohomologyCat (R := R) (R' := R') (DerivedCategory.Q.obj M) n :=
+  (modelHomologyIso (R := R) ε hF n M).hom.hom z
+
+/-- The map `modelHomologyFun` is additive. -/
+theorem modelHomologyFun_add (M : CochainComplex (ModuleCat.{u} A) ℤ)
+    (z z' : (DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).obj
+      (DerivedCategory.Q.obj (modelComplex A F M))) :
+    modelHomologyFun (R := R) ε hF n M (z + z') =
+      modelHomologyFun (R := R) ε hF n M z + modelHomologyFun (R := R) ε hF n M z' :=
+  (modelHomologyIso (R := R) ε hF n M).hom.hom.map_add z z'
+
+/-- The map `modelHomologyFun` commutes with the action of `R₀`. -/
+theorem modelHomologyFun_one_tmul_smul (M : CochainComplex (ModuleCat.{u} A) ℤ) (r : R₀)
+    (z : (DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).obj
+      (DerivedCategory.Q.obj (modelComplex A F M))) :
+    modelHomologyFun (R := R) ε hF n M (((1 : A) ⊗ₜ[R] r) • z) =
+      (Algebra.TensorProduct.includeRight (algebraMap R₀ R' r) : A ⊗[R] R') •
+        modelHomologyFun (R := R) ε hF n M z := by
+  refine Eq.trans ?_ (baseChangeCohomologyModule_includeRight_smul (R := R) (R' := R')
+    (DerivedCategory.Q.obj M) n (algebraMap R₀ R' r) (modelHomologyFun ε hF n M z)).symm
+  have : ((1 : A) ⊗ₜ[R] r) • z = algebraMap R₀ B₀ r • z := by
+    rw [Algebra.TensorProduct.right_algebraMap_apply]
+  exact (congrArg (modelHomologyFun ε hF n M) this).trans
+    ((modelHomologyIso (R := R) ε hF n M).hom.hom.map_smul r z)
+
+/-- The map `modelHomologyFun` commutes with the action of `A`. -/
+theorem modelHomologyFun_tmul_one_smul (M : CochainComplex (ModuleCat.{u} A) ℤ) (a : A)
+    (z : (DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).obj
+      (DerivedCategory.Q.obj (modelComplex A F M))) :
+    modelHomologyFun (R := R) ε hF n M ((a ⊗ₜ[R] (1 : R₀)) • z) =
+      (Algebra.TensorProduct.includeLeft (R := R) (S := R) a : A ⊗[R] R') •
+        modelHomologyFun (R := R) ε hF n M z := by
+  refine Eq.trans ?_ (baseChangeCohomologyModule_includeLeft_smul (R := R) (R' := R')
+    (DerivedCategory.Q.obj M) n a (modelHomologyFun ε hF n M z)).symm
+  refine Eq.trans ?_ (baseChangeCohomologyAction_apply (R := R) (R' := R')
+    (DerivedCategory.Q.obj M) n a (modelHomologyFun ε hF n M z)).symm
+  let := DerivedCategory.homologyFunctor_linear (C := ModuleCat.{u} B₀) B₀ n
+  have h1 : (a ⊗ₜ[R] (1 : R₀)) • z = ((DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).map
+      (DerivedCategory.Q.map (modelComplexMap (R := R) (R₀ := R₀) (F := F) (a • 𝟙 M)))).hom z := by
+    rw [← modelComplex_smul, Functor.map_smul, CategoryTheory.Functor.map_id, Functor.map_smul,
+      CategoryTheory.Functor.map_id]
+    rfl
+  have h2 := congrArg (fun f ↦ f.hom z) (modelHomologyIso_naturality (R := R) ε hF n (a • 𝟙 M))
+  refine (congrArg (modelHomologyFun ε hF n M) h1).trans (h2.trans ?_)
+  change ((DerivedCategory.homologyFunctor (ModuleCat.{u} R') n).map
+      ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor.map
+        (resD[algebraMap R A].map (DerivedCategory.Q.map (a • 𝟙 M))))).hom
+          (modelHomologyFun ε hF n M z) = _
+  rw [Functor.map_smul, CategoryTheory.Functor.map_id]
+
+/-- The map `modelHomologyFun` is linear over `A ⊗_R R₀ ⟶ A ⊗_R R'`. -/
+theorem modelHomologyFun_smul (M : CochainComplex (ModuleCat.{u} A) ℤ) (b : B₀)
+    (z : (DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).obj
+      (DerivedCategory.Q.obj (modelComplex A F M))) :
+    modelHomologyFun (R := R) ε hF n M (b • z) =
+      modelBaseRingMap R A R' R₀ b • modelHomologyFun (R := R) ε hF n M z := by
+  induction b using TensorProduct.inductionOn with
+  | add b b' hb hb' =>
+    rw [add_smul, modelHomologyFun_add, hb, hb', map_add]
+    exact (add_smul _ _ _).symm
+  | tmul a r =>
+    have ht : a ⊗ₜ[R] r = (a ⊗ₜ[R] (1 : R₀)) * ((1 : A) ⊗ₜ[R] r) := by
+      rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
+    rw [ht, mul_smul, modelHomologyFun_tmul_one_smul, modelHomologyFun_one_tmul_smul, ← mul_smul,
+      map_mul, modelBaseRingMap_tmul, modelBaseRingMap_tmul, map_one]
+    rfl
+
+/-- The cohomology of the model complex is the cohomology of the derived base change, as modules
+over `A ⊗_R R₀`. -/
 def modelHomologyLinearEquiv (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).obj
         (DerivedCategory.Q.obj (modelComplex A F M)) ≃ₗ[B₀]
@@ -260,62 +340,9 @@ def modelHomologyLinearEquiv (M : CochainComplex (ModuleCat.{u} A) ℤ) :
   toFun y := (modelHomologyIso (R := R) ε hF n M).hom.hom y
   invFun y := (modelHomologyIso (R := R) ε hF n M).inv.hom y
   map_add' y y' := (modelHomologyIso (R := R) ε hF n M).hom.hom.map_add y y'
-  map_smul' b y := by
-    let HB := (DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).obj
-      (DerivedCategory.Q.obj (modelComplex A F M))
-    let E : HB → baseChangeCohomologyOverBase (R := R) (R' := R') (DerivedCategory.Q.obj M) n :=
-      fun z => (modelHomologyIso (R := R) ε hF n M).hom.hom z
-    let H := baseChangeCohomologyCat (R := R) (R' := R') (DerivedCategory.Q.obj M) n
-    let := baseChangeCohomologyModule (R := R) (R' := R') (DerivedCategory.Q.obj M) n
-    change E (b • y) = modelBaseRingMap R A R' R₀ b • (show H from E y)
-    have hR : ∀ (r : R₀) (z : HB), E (((1 : A) ⊗ₜ[R] r) • z) =
-          (Algebra.TensorProduct.includeRight (algebraMap R₀ R' r) : A ⊗[R] R') •
-            (show H from E z) := by
-      intro r z
-      refine Eq.trans ?_ (baseChangeCohomologyModule_includeRight_smul (R := R) (R' := R')
-        (DerivedCategory.Q.obj M) n (algebraMap R₀ R' r) (E z)).symm
-      have : ((1 : A) ⊗ₜ[R] r) • z = algebraMap R₀ B₀ r • z := by
-        rw [Algebra.TensorProduct.right_algebraMap_apply]
-      exact (congrArg E this).trans ((modelHomologyIso (R := R) ε hF n M).hom.hom.map_smul r z)
-    have hA : ∀ (a : A) (z : HB), E ((a ⊗ₜ[R] (1 : R₀)) • z) =
-          (Algebra.TensorProduct.includeLeft (R := R) (S := R) a : A ⊗[R] R') •
-            (show H from E z) := by
-      intro a z
-      refine Eq.trans ?_ (baseChangeCohomologyModule_includeLeft_smul (R := R) (R' := R')
-        (DerivedCategory.Q.obj M) n a (E z)).symm
-      refine Eq.trans ?_ (baseChangeCohomologyAction_apply_eq (R := R) (R' := R')
-        (DerivedCategory.Q.obj M) n a (E z)).symm
-      let := DerivedCategory.homologyFunctor_linear (C := ModuleCat.{u} B₀) B₀ n
-      have h1 : (a ⊗ₜ[R] (1 : R₀)) • z =
-          ((DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).map
-            (DerivedCategory.Q.map (modelComplexMap (R := R) (R₀ := R₀) (F := F)
-              (a • 𝟙 M)))).hom z := by
-        rw [← modelComplex_smul, Functor.map_smul, CategoryTheory.Functor.map_id, Functor.map_smul,
-          CategoryTheory.Functor.map_id]
-        rfl
-      have h2 := congrArg (fun f => f.hom z)
-        (modelHomologyIso_naturality (R := R) ε hF n (a • 𝟙 M))
-      refine (congrArg E h1).trans (h2.trans ?_)
-      change ((DerivedCategory.homologyFunctor (ModuleCat.{u} R') n).map
-          ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor.map
-            ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory.map
-              (DerivedCategory.Q.map (a • 𝟙 M))))).hom (E z) = _
-      rw [Functor.map_smul, CategoryTheory.Functor.map_id]
-    have hEadd : ∀ z z' : HB, E (z + z') = E z + E z' :=
-      (modelHomologyIso (R := R) ε hF n M).hom.hom.map_add
-    induction b using TensorProduct.inductionOn with
-    | add b b' hb hb' =>
-      rw [add_smul, hEadd, hb, hb', map_add]
-      exact (add_smul _ _ _).symm
-    | tmul a r =>
-      have ht : a ⊗ₜ[R] r = (a ⊗ₜ[R] (1 : R₀)) * ((1 : A) ⊗ₜ[R] r) := by
-        rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
-      rw [ht, mul_smul, hA, hR, ← mul_smul, map_mul]
-      congr 1
-      rw [modelBaseRingMap_tmul, modelBaseRingMap_tmul, map_one]
-      rfl
-  left_inv y := congrArg (fun f => f.hom y) (modelHomologyIso (R := R) ε hF n M).hom_inv_id
-  right_inv y := congrArg (fun f => f.hom y) (modelHomologyIso (R := R) ε hF n M).inv_hom_id
+  map_smul' := modelHomologyFun_smul (R := R) ε hF n M
+  left_inv y := congrArg (fun f ↦ f.hom y) (modelHomologyIso (R := R) ε hF n M).hom_inv_id
+  right_inv y := congrArg (fun f ↦ f.hom y) (modelHomologyIso (R := R) ε hF n M).inv_hom_id
 
 section Square
 
@@ -342,16 +369,14 @@ comparison for `A ⟶ A'`, is the comparison for `R ⟶ R'` followed by the term
 theorem squareDerivedComparison_app_Q (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     (squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app
         (DerivedCategory.Q.obj M) ≫
-      (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map
+      resD[algebraMap R' A'].map
         ((totalDerivedExtensionScalars.{u, u, u} (algebraMap A A')).comparison.app M) ≫
       (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategoryFactors.hom.app
-        (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) =
+        (ext[algebraMap A A'].obj M) =
     (totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor.map
         ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategoryFactors.hom.app M) ≫
       (totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).comparison.app
-        (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) ≫
+        (res[algebraMap R A].obj M) ≫
       DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex (squareTermComparison R A R' A')
         (ComplexShape.up ℤ)).app M) := by
   have h := NatTrans.congr_app
@@ -378,22 +403,19 @@ variable (R A R' A') in
 theorem squareDerivedComparison_app_Q' (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     (squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app
         (DerivedCategory.Q.obj M) ≫
-      (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map
+      resD[algebraMap R' A'].map
         ((totalDerivedExtensionScalars.{u, u, u} (algebraMap A A')).comparison.app M) =
     (totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor.map
         ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategoryFactors.hom.app M) ≫
       (totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).comparison.app
-        (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) ≫
+        (res[algebraMap R A].obj M) ≫
       DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex (squareTermComparison R A R' A')
         (ComplexShape.up ℤ)).app M) ≫
       (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategoryFactors.inv.app
-        (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) := by
+        (ext[algebraMap A A'].obj M) := by
   refine ((Iso.eq_comp_inv
     ((ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategoryFactors.app
-      (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj M))).2 ((Category.assoc _ _ _).trans
+      (ext[algebraMap A A'].obj M))).2 ((Category.assoc _ _ _).trans
         (squareDerivedComparison_app_Q R A R' A' M))).trans ?_
   exact comp_assoc_helper (C := DerivedCategory (ModuleCat.{u} R')) _ _ _ _
 
@@ -401,75 +423,64 @@ end Square
 
 section Comparison
 
-/-- The model map, with its target spelled as a restriction of scalars. -/
+/-- The model map, with target the restriction of scalars of the complex `A' ⊗_A M`. -/
 abbrev modelMapX (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     modelComplex A F M ⟶
-      ((ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) :=
+      res[modelRingMap R A R' A' R₀].obj (ext[algebraMap A A'].obj M) :=
   modelMapE (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) F ε M
 
 /-- The derived map of the model complex to `A' ⊗_A M`, read over `A ⊗_R R₀`. -/
 abbrev modelDerivedMap (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     DerivedCategory.Q.obj (modelComplex A F M) ⟶
-      (ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).mapDerivedCategory.obj
-        (DerivedCategory.Q.obj (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M)) :=
+      resD[modelRingMap R A R' A' R₀].obj
+        (DerivedCategory.Q.obj (ext[algebraMap A A'].obj M)) :=
   DerivedCategory.Q.map (modelMapX (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) ε M) ≫
     (ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).mapDerivedCategoryFactors.inv.app
-      (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj M)
+      (ext[algebraMap A A'].obj M)
 
 section Spelling
 
 variable (R R') in
-/-- The comparison of derived base change to `R'` with termwise base change, with its target
-spelled as a complex. -/
+/-- The comparison of the derived base change of the class of `X` along `R ⟶ R'` with the class of
+`R' ⊗_R X`. -/
 def alphaG (X : CochainComplex (ModuleCat.{u} R) ℤ) :
     (totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor.obj
         (DerivedCategory.Q.obj X) ⟶
-      DerivedCategory.Q.obj (((ModuleCat.extendScalars (algebraMap R R')).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj X) :=
+      DerivedCategory.Q.obj (ext[algebraMap R R'].obj X) :=
   (totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).comparison.app X
 
 variable (A A') in
-/-- The comparison of derived base change to `A'` with termwise base change, with its target
-spelled as a complex. -/
+/-- The comparison of the derived base change of the class of `M` along `A ⟶ A'` with the class of
+`A' ⊗_A M`. -/
 def alphaH (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     (totalDerivedExtensionScalars.{u, u, u} (algebraMap A A')).functor.obj
         (DerivedCategory.Q.obj M) ⟶
-      DerivedCategory.Q.obj (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj M) :=
+      DerivedCategory.Q.obj (ext[algebraMap A A'].obj M) :=
   (totalDerivedExtensionScalars.{u, u, u} (algebraMap A A')).comparison.app M
 
 variable (R A R' A') in
 /-- The comparison `R' ⊗_R M ⟶ A' ⊗_A M` of complexes. -/
 def tau0C (M : CochainComplex (ModuleCat.{u} A) ℤ) :
-    ((ModuleCat.extendScalars (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) ⟶
-      ((ModuleCat.restrictScalars (algebraMap R' A')).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) :=
+    ext[algebraMap R R'].obj
+        (res[algebraMap R A].obj M) ⟶
+      res[algebraMap R' A'].obj
+        (ext[algebraMap A A'].obj M) :=
   (NatTrans.mapHomologicalComplex (squareTermComparison R A R' A') (ComplexShape.up ℤ)).app M
 
 variable (R A R' A' R₀) in
 /-- The identity between the two restrictions of a complex of `A'`-modules to `R₀`. -/
 def squareC (X : CochainComplex (ModuleCat.{u} A') ℤ) :
-    ((ModuleCat.restrictScalars (algebraMap R₀ R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        (((ModuleCat.restrictScalars (algebraMap R' A')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj X) ⟶
-      ((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        (((ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj X) :=
+    res[algebraMap R₀ R'].obj
+        (res[algebraMap R' A'].obj X) ⟶
+      res[algebraMap R₀ B₀].obj
+        (res[modelRingMap R A R' A' R₀].obj X) :=
   (NatTrans.mapHomologicalComplex (restrictScalarsSquareHom R A R' A' R₀) (ComplexShape.up ℤ)).app X
 
-/-- The comparison of the base model, with its target spelled as a complex. -/
+/-- The comparison `(R₀ ⊗_R X) ⊗_{R₀} F ⟶ R' ⊗_R X` of the base model at a complex `X`. -/
 def cC (X : CochainComplex (ModuleCat.{u} R) ℤ) :
     (baseModelFunctor R F).obj X ⟶
-      ((ModuleCat.restrictScalars (algebraMap R₀ R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        (((ModuleCat.extendScalars (algebraMap R R')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj X) :=
+      res[algebraMap R₀ R'].obj
+        (ext[algebraMap R R'].obj X) :=
   (baseModelComparison F ε).app X
 
 omit [Module.Flat R R₀] [QuasiIso ε] in
@@ -477,15 +488,11 @@ omit [Module.Flat R R₀] [QuasiIso ε] in
 the termwise comparison `R' ⊗_R M ⟶ A' ⊗_A M` and the identity `squareC`. -/
 theorem modelMapX_restrict (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     (modelRestrictIso F M).inv ≫
-        ((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).map (modelMapX (R := R) (A := A) (R' := R') (A' := A')
+        res[algebraMap R₀ B₀].map (modelMapX (R := R) (A := A) (R' := R') (A' := A')
             (R₀ := R₀) ε M) =
-      cC ε (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) ≫
-        ((ModuleCat.restrictScalars (algebraMap R₀ R')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).map (tau0C R A R' A' M) ≫
-        squareC R A R' A' R₀ (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) :=
+      cC ε (res[algebraMap R A].obj M) ≫
+        res[algebraMap R₀ R'].map (tau0C R A R' A' M) ≫
+        squareC R A R' A' R₀ (ext[algebraMap A A'].obj M) :=
   modelMapE_restrict (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) F ε M
 
 /-- The derived comparison of the square at `M`, followed by `alphaH`, is `alphaG` followed by
@@ -493,15 +500,13 @@ the termwise comparison `tau0C`, with the target identified through restriction 
 theorem squareDerivedComparison_app_Q'' (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     (squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app
         (DerivedCategory.Q.obj M) ≫
-      (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map (alphaH A A' M) =
+      resD[algebraMap R' A'].map (alphaH A A' M) =
     (totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor.map
         ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategoryFactors.hom.app M) ≫
-      alphaG R R' (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) ≫
+      alphaG R R' (res[algebraMap R A].obj M) ≫
       DerivedCategory.Q.map (tau0C R A R' A' M) ≫
       (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategoryFactors.inv.app
-        (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) :=
+        (ext[algebraMap A A'].obj M) :=
   squareDerivedComparison_app_Q' R A R' A' M
 
 /-- The lift `baseModelLift`, composed with the comparison `cC` of the base model, is the
@@ -510,28 +515,24 @@ theorem baseModelLift_fac' (X : CochainComplex (ModuleCat.{u} R) ℤ) :
     (baseModelLift (R := R) ε hF).app (DerivedCategory.Q.obj X) ≫
         (baseModelDerivedFac hF).hom.app X ≫ DerivedCategory.Q.map (cC ε X) ≫
         (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryFactors.inv.app
-          (((ModuleCat.extendScalars (algebraMap R R')).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj X) =
-      (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory.map (alphaG R R' X) := by
+          (ext[algebraMap R R'].obj X) =
+      resD[algebraMap R₀ R'].map (alphaG R R' X) := by
   refine Eq.trans ?_ (baseModelLift_fac (R := R) ε hF X)
   congr 1
   simp only [baseModelDerivedComparison, cC, NatTrans.comp_app, Functor.whiskerRight_app,
     Functor.associator_hom_app, Category.id_comp]
-  exact congrArg (fun t => _ ≫ _ ≫ t) (Category.comp_id _).symm
+  exact congrArg (fun t ↦ _ ≫ _ ≫ t) (Category.comp_id _).symm
 
 end Spelling
 
 /-- Two restrictions of a complex to `R₀` and their derived counterparts. -/
 abbrev restrictTwiceIso {S T : Type u} [CommRing S] [CommRing T] (φ : R₀ →+* S) (χ : S →+* T)
     (X : CochainComplex (ModuleCat.{u} T) ℤ) :
-    DerivedCategory.Q.obj (((ModuleCat.restrictScalars φ).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj (((ModuleCat.restrictScalars χ).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj X)) ≅
-      (ModuleCat.restrictScalars φ).mapDerivedCategory.obj
-        ((ModuleCat.restrictScalars χ).mapDerivedCategory.obj (DerivedCategory.Q.obj X)) :=
-  ((ModuleCat.restrictScalars φ).mapDerivedCategoryFactors.app
-      (((ModuleCat.restrictScalars χ).mapHomologicalComplex (ComplexShape.up ℤ)).obj X)).symm ≪≫
-    (ModuleCat.restrictScalars φ).mapDerivedCategory.mapIso
+    DerivedCategory.Q.obj (res[φ].obj (res[χ].obj X)) ≅
+      resD[φ].obj
+        (resD[χ].obj (DerivedCategory.Q.obj X)) :=
+  ((ModuleCat.restrictScalars φ).mapDerivedCategoryFactors.app (res[χ].obj X)).symm ≪≫
+    resD[φ].mapIso
       ((ModuleCat.restrictScalars χ).mapDerivedCategoryFactors.app X).symm
 
 /-- A functor sends the inverse of a component of a natural isomorphism, followed by the
@@ -541,62 +542,54 @@ private theorem map_inv_app_comp_map_hom_app {C D E : Type*} [Category C] [Categ
     F.map (α.inv.app X) ≫ F.map (α.hom.app X) = 𝟙 _ := by
   rw [← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id]
 
-/-- **The derived identity of the model.** Read in `D(R₀)` through the identification `modelXi`,
-the comparison of Stacks 065Z at `M` is the derived map of the model. -/
-theorem modelXi_comparison (M : CochainComplex (ModuleCat.{u} A) ℤ) :
-    (modelXi ε hF M).hom ≫
-        (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory.map
-          ((squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app
-              (DerivedCategory.Q.obj M) ≫
-            (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map
-              (alphaH A A' M)) ≫
-        (restrictTwiceIso (algebraMap R₀ R') (algebraMap R' A')
-          (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj M)).inv ≫
-        DerivedCategory.Q.map (squareC R A R' A' R₀
-          (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj M)) =
-      (ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapDerivedCategory.map
-          (modelDerivedMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) ε M) ≫
-        (restrictTwiceIso (algebraMap R₀ B₀) (modelRingMap R A R' A' R₀)
-          (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj M)).inv := by
-  have hR : (ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapDerivedCategory.map
+omit [QuasiIso ε] [Module.Flat R R₀] in
+/-- Over `R₀`, the derived map of the model is the class of the restricted model map, under the
+identifications of restriction of scalars. -/
+theorem map_modelDerivedMap_comp_restrictTwiceIso_inv (M : CochainComplex (ModuleCat.{u} A) ℤ) :
+    resD[algebraMap R₀ B₀].map
         (modelDerivedMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) ε M) ≫
       (restrictTwiceIso (algebraMap R₀ B₀) (modelRingMap R A R' A' R₀)
-        (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M)).inv =
+        (ext[algebraMap A A'].obj M)).inv =
       (ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapDerivedCategoryFactors.hom.app
           (modelComplex A F M) ≫
-        DerivedCategory.Q.map (((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).map (modelMapX (R := R) (A := A) (R' := R') (A' := A')
-            (R₀ := R₀) ε M)) := by
-    dsimp only [modelDerivedMap, restrictTwiceIso, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv,
-      Iso.app_hom]
-    have e := map_inv_app_comp_map_hom_app
-      (ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapDerivedCategory
-      (ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).mapDerivedCategoryFactors
-      (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj M)
-    rw [Functor.map_comp, Category.assoc, reassoc_of% e]
-    exact Functor.mapDerivedCategoryFactors_hom_naturality _ _
-  rw [hR]
+        DerivedCategory.Q.map (res[algebraMap R₀ B₀].map
+          (modelMapX (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) ε M)) := by
+  dsimp only [modelDerivedMap, restrictTwiceIso, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv,
+    Iso.app_hom]
+  have e := map_inv_app_comp_map_hom_app resD[algebraMap R₀ B₀]
+    (ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).mapDerivedCategoryFactors
+    (ext[algebraMap A A'].obj M)
+  rw [Functor.map_comp, Category.assoc, reassoc_of% e]
+  exact Functor.mapDerivedCategoryFactors_hom_naturality _ _
+
+/-- In `D(R₀)`, under the identification `modelXi`, the comparison of [Stacks, Tag 065Z] at `M` is
+the derived map of the model. -/
+theorem modelXi_comparison (M : CochainComplex (ModuleCat.{u} A) ℤ) :
+    (modelXi ε hF M).hom ≫
+        resD[algebraMap R₀ R'].map
+          ((squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app
+              (DerivedCategory.Q.obj M) ≫
+            resD[algebraMap R' A'].map
+              (alphaH A A' M)) ≫
+        (restrictTwiceIso (algebraMap R₀ R') (algebraMap R' A') (ext[algebraMap A A'].obj M)).inv ≫
+        DerivedCategory.Q.map (squareC R A R' A' R₀ (ext[algebraMap A A'].obj M)) =
+      resD[algebraMap R₀ B₀].map
+          (modelDerivedMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) ε M) ≫
+        (restrictTwiceIso (algebraMap R₀ B₀) (modelRingMap R A R' A' R₀)
+          (ext[algebraMap A A'].obj M)).inv := by
+  rw [map_modelDerivedMap_comp_restrictTwiceIso_inv]
   have hτ := squareDerivedComparison_app_Q'' (R := R) (A := A) (R' := R') (A' := A') M
   rw [Functor.map_comp, Category.assoc, ← Functor.map_comp_assoc, hτ]
   dsimp only [modelXi, Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv, Functor.mapIso_hom,
     asIso_inv, Functor.comp_map, restrictTwiceIso, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv]
   simp only [Functor.map_comp, Category.assoc]
   have e1 := map_inv_app_comp_map_hom_app
-    ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor ⋙
-      (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory)
+    ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor ⋙ resD[algebraMap R₀ R'])
     (ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategoryFactors M
-  have e2 := map_inv_app_comp_map_hom_app
-    (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory
+  have e2 := map_inv_app_comp_map_hom_app resD[algebraMap R₀ R']
     (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategoryFactors
-    (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj M)
-  have e3 := baseModelLift_fac' ε hF
-    (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)
+    (ext[algebraMap A A'].obj M)
+  have e3 := baseModelLift_fac' ε hF (res[algebraMap R A].obj M)
   rw [← IsIso.eq_inv_comp] at e3
   have e5 := (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryFactors_hom_naturality
     (tau0C R A R' A' M)
@@ -629,45 +622,29 @@ private theorem homologyFunctor_map_mapDerivedCategoryFactors_inv_comp
   rw [Functor.mapDerivedCategoryHomologyIso_hom_app_Q, ← Functor.map_comp_assoc,
     Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.id_comp]
 
-/-- **The compatibility square on the image of a complex, for exact functors between categories
-of modules.**  Let `τ : F ⟶ G ⋙ H` be a natural transformation of exact functors.  The derived
-map built from `τ` is carried to `τ` itself, on the cohomology of a complex, by the cohomology
-comparisons of `F`, of `G` and of `H`. -/
-private theorem compat_Q_moduleCat {S₁ S₂ S₃ : Type u} [Ring S₁] [Ring S₂] [Ring S₃]
-    (F : ModuleCat.{u} S₁ ⥤ ModuleCat.{u} S₃) [F.Additive] [PreservesFiniteLimits F]
-    [PreservesFiniteColimits F] (G : ModuleCat.{u} S₁ ⥤ ModuleCat.{u} S₂) [G.Additive]
+/-- For a composite `G ⋙ H` of exact functors, the comparisons of `H` and `G` with their derived
+functors on the cohomology of a complex are the termwise ones. -/
+private theorem map_mapDerivedCategoryFactors_inv_comp_homologyIso
+    {S₁ S₂ S₃ : Type u} [Ring S₁] [Ring S₂] [Ring S₃]
+    (G : ModuleCat.{u} S₁ ⥤ ModuleCat.{u} S₂) [G.Additive]
     [PreservesFiniteLimits G] [PreservesFiniteColimits G] (H : ModuleCat.{u} S₂ ⥤ ModuleCat.{u} S₃)
-    [H.Additive] [PreservesFiniteLimits H] [PreservesFiniteColimits H] (τ : F ⟶ G ⋙ H) (n : ℤ)
+    [H.Additive] [PreservesFiniteLimits H] [PreservesFiniteColimits H] (n : ℤ)
     (K : CochainComplex (ModuleCat.{u} S₁) ℤ) :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} S₃) n).map
-        (F.mapDerivedCategoryFactors.hom.app K ≫
-          DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex τ (ComplexShape.up ℤ)).app K) ≫
-          H.mapDerivedCategoryFactors.inv.app
-            ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫
-          H.mapDerivedCategory.map (G.mapDerivedCategoryFactors.inv.app K)) ≫
+        (H.mapDerivedCategoryFactors.inv.app
+          ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) ≫
+      (DerivedCategory.homologyFunctor (ModuleCat.{u} S₃) n).map
+        (H.mapDerivedCategory.map (G.mapDerivedCategoryFactors.inv.app K)) ≫
       (H.mapDerivedCategoryHomologyIso n).hom.app
         (G.mapDerivedCategory.obj (DerivedCategory.Q.obj K)) ≫
       H.map ((G.mapDerivedCategoryHomologyIso n).hom.app (DerivedCategory.Q.obj K)) =
-    (F.mapDerivedCategoryHomologyIso n).hom.app (DerivedCategory.Q.obj K) ≫
-      τ.app ((DerivedCategory.homologyFunctor (ModuleCat.{u} S₁) n).obj
-        (DerivedCategory.Q.obj K)) := by
-  have hT : ∀ T : ShortComplex (ModuleCat.{u} S₁),
-      ShortComplex.homologyMap (T.mapNatTrans τ) ≫
-          ((T.map G).mapHomologyIso H).hom ≫ H.map (T.mapHomologyIso G).hom =
-        (T.mapHomologyIso F).hom ≫ τ.app T.homology := by
-    intro T
-    rw [ShortComplex.homologyMap_mapNatTrans, ← ShortComplex.mapHomologyIso_comp_hom]
-    simp
-  have homologyIso_mapNatTrans_compat :
-      (HomologicalComplex.homologyFunctor (ModuleCat.{u} S₃) (ComplexShape.up ℤ) n).map
-          ((NatTrans.mapHomologicalComplex τ (ComplexShape.up ℤ)).app K) ≫
-        (H.mapHomologicalComplexHomologyIso (ComplexShape.up ℤ) n).hom.app
-          ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫
-        H.map ((G.mapHomologicalComplexHomologyIso (ComplexShape.up ℤ) n).hom.app K) =
-      (F.mapHomologicalComplexHomologyIso (ComplexShape.up ℤ) n).hom.app K ≫
-        τ.app ((HomologicalComplex.homologyFunctor (ModuleCat.{u} S₁) (ComplexShape.up ℤ) n).obj
-          K) :=
-    hT ((HomologicalComplex.shortComplexFunctor (ModuleCat.{u} S₁) (ComplexShape.up ℤ) n).obj K)
+    (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} S₃) n).hom.app
+        ((H.mapHomologicalComplex (ComplexShape.up ℤ)).obj
+          ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) ≫
+      (H.mapHomologicalComplexHomologyIso (ComplexShape.up ℤ) n).hom.app
+        ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫
+      H.map ((G.mapHomologicalComplexHomologyIso (ComplexShape.up ℤ) n).hom.app K) ≫
+      H.map (G.map ((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} S₁) n).inv.app K)) := by
   have h1 : (DerivedCategory.homologyFunctor (ModuleCat.{u} S₃) n).map
         (H.mapDerivedCategory.map (G.mapDerivedCategoryFactors.inv.app K)) ≫
       (H.mapDerivedCategoryHomologyIso n).hom.app
@@ -689,6 +666,54 @@ private theorem compat_Q_moduleCat {S₁ S₂ S₃ : Type u} [Ring S₁] [Ring S
       H.map (G.map ((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} S₁) n).inv.app K)) := by
     rw [← Functor.map_comp_assoc, ← Functor.map_comp, Category.assoc, h3,
       Iso.inv_hom_id_app_assoc, Functor.map_comp]
+  rw [reassoc_of% h1, reassoc_of% h2, h4]
+
+/-- The comparisons of `F` and of `G ⋙ H` with cohomology identify the map induced by
+`τ : F ⟶ G ⋙ H` on the cohomology of a complex with `τ`. -/
+private theorem homologyMap_mapHomologicalComplex_comp
+    {S₁ S₂ S₃ : Type u} [Ring S₁] [Ring S₂] [Ring S₃]
+    (F : ModuleCat.{u} S₁ ⥤ ModuleCat.{u} S₃) [F.Additive] [PreservesFiniteLimits F]
+    [PreservesFiniteColimits F] (G : ModuleCat.{u} S₁ ⥤ ModuleCat.{u} S₂) [G.Additive]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G] (H : ModuleCat.{u} S₂ ⥤ ModuleCat.{u} S₃)
+    [H.Additive] [PreservesFiniteLimits H] [PreservesFiniteColimits H] (τ : F ⟶ G ⋙ H) (n : ℤ)
+    (K : CochainComplex (ModuleCat.{u} S₁) ℤ) :
+    (HomologicalComplex.homologyFunctor (ModuleCat.{u} S₃) (ComplexShape.up ℤ) n).map
+        ((NatTrans.mapHomologicalComplex τ (ComplexShape.up ℤ)).app K) ≫
+      (H.mapHomologicalComplexHomologyIso (ComplexShape.up ℤ) n).hom.app
+        ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫
+      H.map ((G.mapHomologicalComplexHomologyIso (ComplexShape.up ℤ) n).hom.app K) =
+    (F.mapHomologicalComplexHomologyIso (ComplexShape.up ℤ) n).hom.app K ≫
+      τ.app ((HomologicalComplex.homologyFunctor (ModuleCat.{u} S₁) (ComplexShape.up ℤ) n).obj
+        K) := by
+  have hT (T : ShortComplex (ModuleCat.{u} S₁)) :
+      ShortComplex.homologyMap (T.mapNatTrans τ) ≫
+          ((T.map G).mapHomologyIso H).hom ≫ H.map (T.mapHomologyIso G).hom =
+        (T.mapHomologyIso F).hom ≫ τ.app T.homology := by
+    rw [ShortComplex.homologyMap_mapNatTrans, ← ShortComplex.mapHomologyIso_comp_hom]
+    simp
+  exact hT ((HomologicalComplex.shortComplexFunctor (ModuleCat.{u} S₁) (ComplexShape.up ℤ) n).obj K)
+
+/-- Let `τ : F ⟶ G ⋙ H` be a natural transformation of exact functors between categories of modules.
+On the cohomology of a complex, the comparisons of `F`, `G` and `H` with their derived functors
+identify the derived map of `τ` with `τ`. -/
+private theorem compat_Q_moduleCat {S₁ S₂ S₃ : Type u} [Ring S₁] [Ring S₂] [Ring S₃]
+    (F : ModuleCat.{u} S₁ ⥤ ModuleCat.{u} S₃) [F.Additive] [PreservesFiniteLimits F]
+    [PreservesFiniteColimits F] (G : ModuleCat.{u} S₁ ⥤ ModuleCat.{u} S₂) [G.Additive]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G] (H : ModuleCat.{u} S₂ ⥤ ModuleCat.{u} S₃)
+    [H.Additive] [PreservesFiniteLimits H] [PreservesFiniteColimits H] (τ : F ⟶ G ⋙ H) (n : ℤ)
+    (K : CochainComplex (ModuleCat.{u} S₁) ℤ) :
+    (DerivedCategory.homologyFunctor (ModuleCat.{u} S₃) n).map
+        (F.mapDerivedCategoryFactors.hom.app K ≫
+          DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex τ (ComplexShape.up ℤ)).app K) ≫
+          H.mapDerivedCategoryFactors.inv.app
+            ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫
+          H.mapDerivedCategory.map (G.mapDerivedCategoryFactors.inv.app K)) ≫
+      (H.mapDerivedCategoryHomologyIso n).hom.app
+        (G.mapDerivedCategory.obj (DerivedCategory.Q.obj K)) ≫
+      H.map ((G.mapDerivedCategoryHomologyIso n).hom.app (DerivedCategory.Q.obj K)) =
+    (F.mapDerivedCategoryHomologyIso n).hom.app (DerivedCategory.Q.obj K) ≫
+      τ.app ((DerivedCategory.homologyFunctor (ModuleCat.{u} S₁) n).obj
+        (DerivedCategory.Q.obj K)) := by
   have h5 : (DerivedCategory.homologyFunctor (ModuleCat.{u} S₃) n).map
         (DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex τ (ComplexShape.up ℤ)).app K)) ≫
       (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} S₃) n).hom.app
@@ -705,128 +730,125 @@ private theorem compat_Q_moduleCat {S₁ S₂ S₃ : Type u} [Ring S₁] [Ring S
       H.map (G.map ((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} S₁) n).inv.app K)) :=
     τ.naturality _
   simp only [Functor.map_comp, Category.assoc]
-  rw [reassoc_of% h1, reassoc_of% h2, h4, Functor.mapDerivedCategoryHomologyIso_hom_app_Q,
-    reassoc_of% h5, reassoc_of% homologyIso_mapNatTrans_compat]
+  rw [map_mapDerivedCategoryFactors_inv_comp_homologyIso,
+    Functor.mapDerivedCategoryHomologyIso_hom_app_Q, reassoc_of% h5,
+    reassoc_of% homologyMap_mapHomologicalComplex_comp F G H τ n K]
   simp only [Category.assoc]
   rw [h6]
 
-/-- **The comparison of Stacks 065Z on cohomology, through the model.** Read over `R₀`, the
-cohomology comparison at `M` is the cohomology of the derived map of the model. -/
+/-- The derived restriction of the class of a complex along `R₀ ⟶ R' ⟶ A'` is the class of the
+restricted complex. -/
+abbrev restrictCompQIso (K : CochainComplex (ModuleCat.{u} A') ℤ) :
+    (ModuleCat.restrictScalars (algebraMap R' A') ⋙
+        ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory.obj
+      (DerivedCategory.Q.obj K) ≅
+      DerivedCategory.Q.obj (((ModuleCat.restrictScalars (algebraMap R' A') ⋙
+        ModuleCat.restrictScalars (algebraMap R₀ R')).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj K) :=
+  (ModuleCat.restrictScalars (algebraMap R' A') ⋙
+    ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryFactors.app K
+
+omit [IsScalarTower R A A'] [IsScalarTower R R' A'] [IsScalarTower R R₀ R'] [Module.Flat R R₀]
+  [Algebra R A] [Algebra R R'] [Algebra R A'] [Algebra A A'] [Algebra R R₀] in
+/-- On cohomology, restriction of scalars along `R₀ ⟶ R' ⟶ A'` in one step agrees with
+restriction in two steps. -/
+theorem homologyFunctor_map_restrictTwiceIso_hom (K : CochainComplex (ModuleCat.{u} A') ℤ) :
+    (DerivedCategory.homologyFunctor (ModuleCat.{u} R₀) n).map
+        ((restrictCompQIso (R' := R') (R₀ := R₀) K).hom ≫
+          (restrictTwiceIso (algebraMap R₀ R') (algebraMap R' A') K).hom) ≫
+      ((ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryHomologyIso n).hom.app
+          (resD[algebraMap R' A'].obj (DerivedCategory.Q.obj K)) ≫
+        (ModuleCat.restrictScalars (algebraMap R₀ R')).map
+          (((ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategoryHomologyIso n).hom.app
+            (DerivedCategory.Q.obj K)) =
+      ((ModuleCat.restrictScalars (algebraMap R' A') ⋙
+        ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryHomologyIso
+          n).hom.app (DerivedCategory.Q.obj K) := by
+  have h := compat_Q_moduleCat
+    (ModuleCat.restrictScalars (algebraMap R' A') ⋙ ModuleCat.restrictScalars (algebraMap R₀ R'))
+    (ModuleCat.restrictScalars (algebraMap R' A')) (ModuleCat.restrictScalars (algebraMap R₀ R'))
+    (𝟙 _) n K
+  simp only [NatTrans.mapHomologicalComplex_id, NatTrans.id_app,
+    CategoryTheory.Functor.map_id, Functor.comp_obj] at h
+  simp only [Category.comp_id, Category.id_comp] at h
+  exact h
+
+omit [Module.Flat R R₀] in
+/-- On cohomology, the map `squareC` between the restrictions of scalars along `R₀ ⟶ R' ⟶ A'` and
+`R₀ ⟶ A ⊗_R R₀ ⟶ A'` is the identity `restrictScalarsSquareHom`. -/
+theorem homologyFunctor_map_squareC (K : CochainComplex (ModuleCat.{u} A') ℤ) :
+    (DerivedCategory.homologyFunctor (ModuleCat.{u} R₀) n).map
+        ((restrictCompQIso K).hom ≫ DerivedCategory.Q.map (squareC R A R' A' R₀ K) ≫
+          (restrictTwiceIso (algebraMap R₀ B₀) (modelRingMap R A R' A' R₀) K).hom) ≫
+      ((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapDerivedCategoryHomologyIso n).hom.app
+          (resD[modelRingMap R A R' A' R₀].obj (DerivedCategory.Q.obj K)) ≫
+        (ModuleCat.restrictScalars (algebraMap R₀ B₀)).map
+          (((ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).mapDerivedCategoryHomologyIso
+            n).hom.app (DerivedCategory.Q.obj K)) =
+      ((ModuleCat.restrictScalars (algebraMap R' A') ⋙
+        ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryHomologyIso
+          n).hom.app (DerivedCategory.Q.obj K) ≫
+        (restrictScalarsSquareHom R A R' A' R₀).app
+          ((DerivedCategory.homologyFunctor (ModuleCat.{u} A') n).obj (DerivedCategory.Q.obj K)) :=
+  compat_Q_moduleCat
+    (ModuleCat.restrictScalars (algebraMap R' A') ⋙ ModuleCat.restrictScalars (algebraMap R₀ R'))
+    (ModuleCat.restrictScalars (modelRingMap R A R' A' R₀))
+    (ModuleCat.restrictScalars (algebraMap R₀ B₀)) (restrictScalarsSquareHom R A R' A' R₀) n K
+
+/-- Over `R₀`, the derived map of the model at `M` is the comparison of [Stacks, Tag 065Z] at `M`,
+under `modelXi` and the identifications of restriction of scalars. -/
+theorem map_modelDerivedMap (M : CochainComplex (ModuleCat.{u} A) ℤ) :
+    resD[algebraMap R₀ B₀].map
+        (modelDerivedMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) ε M) =
+      ((modelXi ε hF M).hom ≫ resD[algebraMap R₀ R'].map
+          ((squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app
+            (DerivedCategory.Q.obj M) ≫ resD[algebraMap R' A'].map (alphaH A A' M)) ≫
+          (restrictTwiceIso (algebraMap R₀ R') (algebraMap R' A')
+            (ext[algebraMap A A'].obj M)).inv ≫
+          (restrictCompQIso (ext[algebraMap A A'].obj M)).inv) ≫
+        ((restrictCompQIso (ext[algebraMap A A'].obj M)).hom ≫
+          DerivedCategory.Q.map (squareC R A R' A' R₀ (ext[algebraMap A A'].obj M)) ≫
+          (restrictTwiceIso (algebraMap R₀ B₀) (modelRingMap R A R' A' R₀)
+            (ext[algebraMap A A'].obj M)).hom) := by
+  have h := modelXi_comparison (R := R) (A := A) (R' := R') (A' := A') ε hF M
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  rw [reassoc_of% h, Iso.inv_hom_id, Category.comp_id]
+
+/-- Over `R₀`, the cohomology comparison of [Stacks, Tag 065Z] at `M` is the cohomology of the
+derived map of the model. -/
 theorem modelHomology_comparison (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     (modelHomologyIso ε hF n M).hom ≫
         (ModuleCat.restrictScalars (algebraMap R₀ R')).map
           (cohomologyComparisonMap (R := R) (R' := R') (DerivedCategory.Q.obj M)
-            (DerivedCategory.Q.obj
-              (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj M)) (alphaH A A' M) n) ≫
+            (DerivedCategory.Q.obj (ext[algebraMap A A'].obj M)) (alphaH A A' M) n) ≫
         (restrictScalarsSquareHom R A R' A' R₀).app
           ((DerivedCategory.homologyFunctor (ModuleCat.{u} A') n).obj
-            (DerivedCategory.Q.obj
-              (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj M))) =
+            (DerivedCategory.Q.obj (ext[algebraMap A A'].obj M))) =
       (ModuleCat.restrictScalars (algebraMap R₀ B₀)).map
           ((DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).map
             (modelDerivedMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) ε M)) ≫
         (ModuleCat.restrictScalars (algebraMap R₀ B₀)).map
           (((ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).mapDerivedCategoryHomologyIso
-            n).hom.app (DerivedCategory.Q.obj (((ModuleCat.extendScalars
-              (algebraMap A A')).mapHomologicalComplex (ComplexShape.up ℤ)).obj M))) := by
-  have c1 := compat_Q_moduleCat
-    (ModuleCat.restrictScalars (algebraMap R' A') ⋙ ModuleCat.restrictScalars (algebraMap R₀ R'))
-    (ModuleCat.restrictScalars (algebraMap R' A')) (ModuleCat.restrictScalars (algebraMap R₀ R'))
-    (𝟙 _) n (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj M)
-  have c2 := compat_Q_moduleCat
-    (ModuleCat.restrictScalars (algebraMap R' A') ⋙ ModuleCat.restrictScalars (algebraMap R₀ R'))
-    (ModuleCat.restrictScalars (modelRingMap R A R' A' R₀))
-    (ModuleCat.restrictScalars (algebraMap R₀ B₀))
-    (restrictScalarsSquareHom R A R' A' R₀) n
-    (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj M)
-  have D := modelXi_comparison (R := R) (A := A) (R' := R') (A' := A') ε hF M
-  simp only [NatTrans.mapHomologicalComplex_id, NatTrans.id_app,
-    CategoryTheory.Functor.map_id, Functor.comp_obj] at c1
-  simp only [Category.comp_id, Category.id_comp] at c1
-  let Hn := DerivedCategory.homologyFunctor (ModuleCat.{u} R₀) n
-  let Fcf := (ModuleCat.restrictScalars (algebraMap R' A') ⋙
-    ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryFactors.app
-      (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj M)
-  let rT := restrictTwiceIso (algebraMap R₀ R') (algebraMap R' A')
-    (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj M)
-  let rT' := restrictTwiceIso (algebraMap R₀ B₀) (modelRingMap R A R' A' R₀)
-    (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj M)
-  have c1' : Hn.map (Fcf.hom ≫ rT.hom) ≫
-      ((ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryHomologyIso n).hom.app
-          ((ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.obj
-            (DerivedCategory.Q.obj
-              (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj M))) ≫
-        (ModuleCat.restrictScalars (algebraMap R₀ R')).map
-          (((ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategoryHomologyIso n).hom.app
-            (DerivedCategory.Q.obj
-              (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj M))) =
-      ((ModuleCat.restrictScalars (algebraMap R' A') ⋙
-        ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryHomologyIso
-          n).hom.app (DerivedCategory.Q.obj
-              (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj M)) := c1
-  have c2' : Hn.map (Fcf.hom ≫ DerivedCategory.Q.map (squareC R A R' A' R₀
-      (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj M)) ≫ rT'.hom) ≫
-      ((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapDerivedCategoryHomologyIso n).hom.app
-          ((ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).mapDerivedCategory.obj
-            (DerivedCategory.Q.obj
-              (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj M))) ≫
-        (ModuleCat.restrictScalars (algebraMap R₀ B₀)).map
-          (((ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).mapDerivedCategoryHomologyIso
-            n).hom.app (DerivedCategory.Q.obj
-                (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-                  (ComplexShape.up ℤ)).obj M))) =
-      ((ModuleCat.restrictScalars (algebraMap R' A') ⋙
-        ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryHomologyIso
-          n).hom.app (DerivedCategory.Q.obj
-              (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj M)) ≫
-        (restrictScalarsSquareHom R A R' A' R₀).app
-          ((DerivedCategory.homologyFunctor (ModuleCat.{u} A') n).obj
-            (DerivedCategory.Q.obj
-              (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj M))) := c2
-  have D' : (ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapDerivedCategory.map
-        (modelDerivedMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) ε M) =
-      ((modelXi ε hF M).hom ≫
-        (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory.map
-          ((squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app
-              (DerivedCategory.Q.obj M) ≫
-            (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map
-              (alphaH A A' M)) ≫ rT.inv ≫ Fcf.inv) ≫
-        (Fcf.hom ≫ DerivedCategory.Q.map (squareC R A R' A' R₀
-          (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj M)) ≫ rT'.hom) := by
-    simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    rw [reassoc_of% D, Iso.inv_hom_id, Category.comp_id]
+            n).hom.app (DerivedCategory.Q.obj (ext[algebraMap A A'].obj M))) := by
+  dsimp only [modelHomologyIso, Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv,
+    Functor.mapIso_hom, cohomologyComparisonMap]
   rw [← cancel_epi (((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapDerivedCategoryHomologyIso
     n).hom.app (DerivedCategory.Q.obj (modelComplex A F M)))]
   have nρ := ((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapDerivedCategoryHomologyIso
     n).hom.naturality (modelDerivedMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) ε M)
   dsimp only [Functor.comp_map] at nρ
-  dsimp only [Hn] at c1' c2'
-  rw [← reassoc_of% nρ, D', Functor.map_comp, Category.assoc, c2', ← c1']
-  dsimp only [modelHomologyIso, Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv,
-    Functor.mapIso_hom, cohomologyComparisonMap]
+  rw [← reassoc_of% nρ, map_modelDerivedMap ε hF M,
+    (DerivedCategory.homologyFunctor (ModuleCat.{u} R₀) n).map_comp ((modelXi ε hF M).hom ≫ _),
+    Category.assoc ((DerivedCategory.homologyFunctor (ModuleCat.{u} R₀) n).map _),
+    homologyFunctor_map_squareC, ← homologyFunctor_map_restrictTwiceIso_hom]
   have nπ := ((ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryHomologyIso
     n).hom.naturality ((squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app
       (DerivedCategory.Q.obj M) ≫
-        (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map (alphaH A A' M))
+        resD[algebraMap R' A'].map (alphaH A A' M))
   dsimp only [Functor.comp_map] at nπ
   generalize (squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app
       (DerivedCategory.Q.obj M) ≫
-        (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map (alphaH A A' M) =
+        resD[algebraMap R' A'].map (alphaH A A' M) =
       g at nπ ⊢
   simp only [Functor.map_comp, Category.assoc, Iso.hom_inv_id_app_assoc, Iso.inv_hom_id_map_assoc]
   rw [reassoc_of% nπ]

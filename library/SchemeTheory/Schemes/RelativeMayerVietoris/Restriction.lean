@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeMayerVietoris/Restriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -13,35 +14,20 @@ public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 /-!
 # Restriction maps between the direct images of the restrictions of a module
 
-Let `X` be a scheme and `F` an `𝒪_X`-module. For an open `W` of `X` write
-
-`pushRestrict F W := (Scheme.Modules.pushforward W.ι).obj (F.restrict W.ι)`,
-
-the `𝒪_X`-module `j_{W,*} j_W^* F` whose sections over an open `T` are the sections of `F` over
-`W ⊓ T`. For `W' ≤ W` we construct the restriction morphism
-
-`resPush F h : pushRestrict F W ⟶ pushRestrict F W'`
-
-and identify it on sections with a single restriction map of `F`. We also record the sheaf
-condition of `F` for a two-element cover, as used in the degree-`0` relative Mayer–Vietoris
-sequence of [Stacks, Tag 01LC](https://stacks.math.columbia.edu/tag/01LC).
+For a module `F` on a scheme and an open `W`, let `pushRestrict F W` be the module `j_{W,*} j_W^*
+F`, whose sections over `T` are the sections of `F` over `W ⊓ T`. For `W' ≤ W` there is the
+restriction `resPush F h : pushRestrict F W ⟶ pushRestrict F W'`.
 
 ## Main definitions
 
 * `DCAG.AlgebraicGeometry.RelativeMayerVietoris.pushRestrict`: the module `j_{W,*} j_W^* F`.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.resPush`: the restriction morphism for `W' ≤ W`.
+* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.resPush`: the restriction for `W' ≤ W`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.resPush_app`: on sections over `T` the morphism
-  `resPush F h` is `F.presheaf.map` of the inclusion `W'.ι ''ᵁ (W'.ι ⁻¹ᵁ T) ≤ W.ι ''ᵁ (W.ι ⁻¹ᵁ T)`.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.resPush_comp`: the restriction morphisms compose.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.exists_gluing₂`: sections over two opens covering
-  `Z` that agree on an open between their intersection and themselves glue to a section over `Z`.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.eq_of_res_eq₂`: sections over `Z` agreeing on two
-  opens covering `Z` are equal.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.injective_app_of_mono`: a monomorphism of
-  `𝒪_X`-modules is injective on sections.
+* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.resPush_app`: on sections, `resPush` is a
+  restriction map of `F`.
+* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.exists_gluing₂`: the sheaf condition for two opens.
 
 ## References
 
@@ -57,13 +43,6 @@ universe u
 namespace DCAG.AlgebraicGeometry.RelativeMayerVietoris
 
 variable {X : Scheme.{u}}
-
-/-! ### Two computations with opens -/
-
-/-- The preimage of an open along a composition is the iterated preimage. -/
-theorem comp_preimage {Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (T : Z.Opens) :
-    (f ≫ g) ⁻¹ᵁ T = f ⁻¹ᵁ (g ⁻¹ᵁ T) :=
-  rfl
 
 /-- The image under the inclusion of an open `W` of the preimage of an open `T` is `W ⊓ T`. -/
 theorem ι_image_preimage (W T : X.Opens) : W.ι ''ᵁ (W.ι ⁻¹ᵁ T) = W ⊓ T := by
@@ -87,9 +66,8 @@ noncomputable abbrev res (F : X.Modules) {P Q : X.Opens} (h : Q ≤ P) : Γ(F, P
 
 /-- Restriction maps compose. -/
 theorem res_res (F : X.Modules) {P Q R : X.Opens} (hQP : Q ≤ P) (hRQ : R ≤ Q) (hRP : R ≤ P)
-    (x : Γ(F, P)) : res F hRQ (res F hQP x) = res F hRP x := by
-  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
-  rfl
+    (x : Γ(F, P)) : res F hRQ (res F hQP x) = res F hRP x :=
+  congr($((F.presheaf.map_comp (homOfLE hQP).op (homOfLE hRQ).op).symm) x)
 
 /-! ### The restriction morphism between direct images -/
 
@@ -122,18 +100,16 @@ theorem resPush_app (F : X.Modules) {W W' : X.Opens} (h : W' ≤ W) (T : X.Opens
     Scheme.Modules.pushforwardCongr_hom_app_app, Scheme.Modules.restrictFunctorComp_inv_app_app,
     Scheme.Modules.restrictFunctorCongr_hom_app_app, Scheme.Modules.restrict_map]
   dsimp only [Scheme.Modules.pushforward_obj_obj, Scheme.Modules.restrict_obj, Functor.comp_obj,
-    comp_preimage]
+    Scheme.Hom.comp_preimage]
   rw [Category.id_comp, ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp]
-  rfl
+  exact congrArg F.presheaf.map (Subsingleton.elim _ _)
 
 /-- The restriction morphisms compose. -/
 theorem resPush_comp (F : X.Modules) {W₀ W₁ W₂ : X.Opens} (h₁ : W₁ ≤ W₀) (h₂ : W₂ ≤ W₁) :
     resPush F h₁ ≫ resPush F h₂ = resPush F (h₂.trans h₁) := by
-  refine Scheme.Modules.hom_ext _ _ fun T => ?_
+  refine Scheme.Modules.hom_ext _ _ fun T ↦ ?_
   simp only [Scheme.Modules.Hom.comp_app, resPush_app]
-  dsimp only [Scheme.Modules.pushforward_obj_obj, Scheme.Modules.restrict_obj]
-  rw [← Functor.map_comp]
-  rfl
+  exact (F.presheaf.map_comp _ _).symm
 
 /-! ### The sheaf condition in the form used by Mayer–Vietoris -/
 
@@ -158,11 +134,11 @@ theorem exists_gluing₂ (F : X.Modules) {P Q R Z : X.Opens} (hZ : Z ≤ P ⊔ Q
   have key : ∀ {P Q R : X.Opens} (hRP : R ≤ P) (hRQ : R ≤ Q) (hR : P ⊓ Q ≤ R) (s : Γ(F, P))
       (t : Γ(F, Q)), res F hRP s = res F hRQ t →
       res F (inf_le_left : P ⊓ Q ≤ P) s = res F (inf_le_right : P ⊓ Q ≤ Q) t :=
-    fun hRP hRQ hR s t hst => by rw [← res_res F hRP hR _ s, hst, res_res F hRQ hR _ t]
-  obtain ⟨a, ha, -⟩ := (sheaf F).existsUnique_gluing' (U := fun b : Bool => bif b then P else Q)
-    Z (fun b => homOfLE (by cases b; exacts [hQ, hP]))
-    (le_trans hZ (sup_le (le_iSup (fun b : Bool => bif b then P else Q) true)
-      (le_iSup (fun b : Bool => bif b then P else Q) false)))
+    fun hRP hRQ hR s t hst ↦ by rw [← res_res F hRP hR _ s, hst, res_res F hRQ hR _ t]
+  obtain ⟨a, ha, -⟩ := (sheaf F).existsUnique_gluing' (U := fun b : Bool ↦ bif b then P else Q)
+    Z (fun b ↦ homOfLE (by cases b; exacts [hQ, hP]))
+    (le_trans hZ (sup_le (le_iSup (fun b : Bool ↦ bif b then P else Q) true)
+      (le_iSup (fun b : Bool ↦ bif b then P else Q) false)))
     (Bool.rec t s) (by
       rintro (_ | _) (_ | _)
       · rfl
@@ -181,5 +157,3 @@ theorem injective_app_of_mono {M N : X.Modules} (φ : M ⟶ N) [Mono φ] (T : X.
   exact (AddCommGrpCat.mono_iff_injective _).mp (h (op T))
 
 end DCAG.AlgebraicGeometry.RelativeMayerVietoris
-
-end

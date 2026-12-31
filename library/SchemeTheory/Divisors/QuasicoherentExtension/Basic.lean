@@ -2,55 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QuasicoherentExtension/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Mathlib.CategoryTheory.Abelian.Exact
-public import Preliminaries.HomologicalAlgebra.Subobject.Basic
-public import Preliminaries.Tags.StacksAttribute
-import SchemeTheory.Schemes.ModuleGlobalSections
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
-public import SchemeTheory.Schemes.QcohLimits.Basic
-public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
-public import SchemeTheory.Schemes.Modules.TildeExactness
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Mathlib.Topology.Sheaves.Sheafify
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
 public import Preliminaries.CohomologyOfSheaves.ModuleComparison.SectionsOverAnOpen
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import SchemeTheory.CohomologyOfSchemes.Cech.AffineVanishing
 public import SchemeTheory.Schemes.ModuleSpecGammaAdditive
+public import SchemeTheory.Schemes.Modules.TildeExactness
+public import SchemeTheory.Schemes.QcohLimits.Basic
+import SchemeTheory.Schemes.ModuleGlobalSections
 
 /-!
-# Extensions of quasi-coherent modules on affine schemes
-
-Let `X` be an affine scheme and let `0 ⟶ F₁ ⟶ F₂ ⟶ F₃ ⟶ 0` be a short exact sequence of
-`𝒪_X`-modules. If two of the three terms are quasi-coherent then so is the third, which is
-[Stacks, Tag 01IE].
+# Quasi-coherence in short exact sequences
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.QuasicoherentExtension.isQuasicoherent_left_of_shortExact`: the left
-  term is quasi-coherent if the middle and right terms are.
-* `DCAG.AlgebraicGeometry.QuasicoherentExtension.isQuasicoherent_middle_of_shortExact`: the
-  middle term is quasi-coherent if both outer terms are.
-
-## Implementation notes
-
-An affine scheme is Mathlib's `AlgebraicGeometry.IsAffine` predicate rather than a chosen
-isomorphism with a spectrum. The derived category instances are
-`CategoryTheory.HasDerivedCategory.standard`, installed as local instances.
+* `DCAG.AlgebraicGeometry.QuasicoherentExtension.isQuasicoherent_left_of_shortExact`: on an affine
+  scheme, the first term of a short exact sequence of modules is quasi-coherent if the other two
+  are.
+* `DCAG.AlgebraicGeometry.QuasicoherentExtension.isQuasicoherent_middle_of_shortExact`: the same
+  for the middle term.
 
 ## References
 

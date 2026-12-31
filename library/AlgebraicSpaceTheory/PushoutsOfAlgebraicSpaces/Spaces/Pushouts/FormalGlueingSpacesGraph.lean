@@ -2,54 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Pushouts/FormalGlueingSpacesGraph.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionProper
-public import Mathlib.CategoryTheory.Comma.Over.Pullback
-public import Mathlib.CategoryTheory.Functor.ReflectsIso.Basic
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.IndQuasiAffineFpqcSheaf
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
-public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts
-public import Mathlib.CategoryTheory.MorphismProperty.Limits
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcMorphismDescent
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcOpenSubspaceDescent
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenCover
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedCriteria
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionProper
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.Pushouts.FormalGlueingCovering
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat.AtAPoint
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenComplement
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SubspacePreimage
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedCriteria
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringBaseChange
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import Preliminaries.ModulesOnSites.Sheaf.EpiImageSubsheaf
+public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Divisors.AlgebraicGeometry.MoreMorphisms.RegularImmersion.Composition
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Divisors.IdealEquality
+public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.FlatBaseChange
+public import SchemeTheory.Divisors.QuasicoherentExtension.Basic
+public import SchemeTheory.Divisors.SequenceSpreadingOut
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.AffineSpaceImmersion
+public import SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.Schemes.FactorizationCriterion
+public import SchemeTheory.Schemes.IdealSheafAffine
 
 /-!
-# The hom-set bijection of Stacks 0AF6, reduced to the essential surjectivity of Stacks 0AF4
+# Base change of separated morphisms of presheaves
 
-In a formal glueing situation the restriction functor `F` of Stacks 0AF3 induces a map
-`Mor_X(X'₁, X'₂) ⟶ Mor_{Spaces(Y → X, Z)}(F X'₁, F X'₂)`. For `X'₂ ⟶ X` separated this map is
-surjective, hence bijective, given the essential surjectivity of Stacks 0AF4 part (2) in the
-slice over a space `Q` over `X`: a morphism of glueing data into the restriction of `Q` whose
-components are closed immersions comes from a space over `Q`.
+## Main results
+
+* `AlgebraicGeometry.Space.isSeparated_of_isPullback`: a base change of a separated morphism is
+  separated
 
 ## References
 
 * [Stacks Project, Tag 03KL](https://stacks.math.columbia.edu/tag/03KL)
-* [Stacks Project, Tag 03KP](https://stacks.math.columbia.edu/tag/03KP)
-* [Stacks Project, Tag 0AF0](https://stacks.math.columbia.edu/tag/0AF0)
-* [Stacks Project, Tag 0AF3](https://stacks.math.columbia.edu/tag/0AF3)
-* [Stacks Project, Tag 0AF4](https://stacks.math.columbia.edu/tag/0AF4)
-* [Stacks Project, Tag 0AF5](https://stacks.math.columbia.edu/tag/0AF5)
-* [Stacks Project, Tag 0AF6](https://stacks.math.columbia.edu/tag/0AF6)
 -/
 
 @[expose] public section
@@ -62,7 +64,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- A morphism sitting in a cartesian square over a separated morphism is separated. -/
+/-- A base change of a separated morphism is separated. -/
 theorem isSeparated_of_isPullback {X Y X' Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {a : X' ⟶ X} {b : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y} (hpb : IsPullback a b f g)
     (hf : IsSeparated B S hS f) : IsSeparated B S hS b := by
@@ -83,5 +85,3 @@ variable {B S hS}
 end FormalGlueingSituation
 
 end AlgebraicGeometry.Space
-
-end

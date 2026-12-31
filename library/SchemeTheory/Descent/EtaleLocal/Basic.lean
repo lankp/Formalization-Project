@@ -2,42 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/EtaleLocal/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Sites.Etale
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.EtaleLocal.Defs
 
 /-!
-# Consequences of étale locality on the source and target
-
-A property of morphisms of schemes which is étale local on the source and target is local on
-the source and local on the target for the étale precoverage, is preserved by postcomposition
-with an étale morphism, and can be cancelled across an étale morphism on the target.
-
-## Main definitions
-
-There are no new definitions.
+# Properties of morphisms that are étale local on source and target
 
 ## Main results
 
-* `AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget.respectsIso`: such a property is invariant
-  under isomorphisms.
-* `AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget.of_comp_etale`: an étale morphism can be
-  cancelled on the right of a composite.
-* `AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget.postcomp_of_etale`: postcomposition with an
-  étale morphism preserves the property.
-* `AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget.isLocalAtSource_etalePrecoverage`: locality
-  on the source for the étale precoverage.
-
-## Implementation notes
-
-Source and target locality are Mathlib's `CategoryTheory.MorphismProperty.IsLocalAtSource` and
-`CategoryTheory.MorphismProperty.IsLocalAtTarget` for `AlgebraicGeometry.Scheme.etalePrecoverage`.
-Isomorphism invariance is derived once, from the étale precomposition and neighbourhood fields,
-and is then used by both locality results.
+* `AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget.respectsIso`: such a property is invariant under
+  isomorphisms.
+* `AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget.of_comp_etale`: it holds for `f` if it holds for
+  `f ≫ g` with `g` étale.
+* `AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget.postcomp_of_etale`: the converse.
+* `AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget.isLocalAtSource_etalePrecoverage`: it is étale
+  local on the source.
 
 ## References
 
@@ -54,8 +38,8 @@ universe u
 
 namespace IsEtaleLocalOnSourceAndTarget
 
-/-- A property of morphisms of schemes that is étale local on the source and target is
-invariant under isomorphisms. -/
+/-- A property of morphisms of schemes that is étale local on source and target is invariant under
+isomorphisms. -/
 theorem respectsIso (P : MorphismProperty Scheme.{u})
     (hP : IsEtaleLocalOnSourceAndTarget P) : P.RespectsIso := by
   let : P.RespectsLeft (MorphismProperty.isomorphisms Scheme) := ⟨by
@@ -74,8 +58,8 @@ theorem respectsIso (P : MorphismProperty Scheme.{u})
     · simpa only [Category.assoc] using congrArg (· ≫ e) hcomm⟩
   infer_instance
 
-/-- An étale morphism can be cancelled on the right of a composite for a property which is
-étale local on the source and target. -/
+/-- Let `P` be étale local on source and target. If `f ≫ g` has `P` and `g` is étale, then `f` has
+`P`. -/
 @[stacks 04R0 "cancel_etale"]
 lemma of_comp_etale {P : MorphismProperty Scheme.{u}}
     (hP : IsEtaleLocalOnSourceAndTarget P)
@@ -89,8 +73,8 @@ lemma of_comp_etale {P : MorphismProperty Scheme.{u}}
   by simpa only [s, Limits.pullback.lift_snd] using
     hP.precomp.precomp s hs _ (hP.pullbackSnd_of_etale (f ≫ g) hfg g hg)
 
-/-- A property that is étale local on the source and target is preserved by postcomposition
-with an étale morphism. -/
+/-- Let `P` be étale local on source and target. If `f` has `P` and `g` is étale, then `f ≫ g` has
+`P`. -/
 @[stacks 04R0 "postcompose_etale"]
 theorem postcomp_of_etale (P : MorphismProperty Scheme.{u})
     (hP : IsEtaleLocalOnSourceAndTarget P) {X Y Z : Scheme.{u}} (f : X ⟶ Y) (hf : P f)
@@ -98,8 +82,7 @@ theorem postcomp_of_etale (P : MorphismProperty Scheme.{u})
   (hP.iff_forall_exists_etale_neighborhood (f ≫ g)).2 fun x ↦
     ⟨X, Y, 𝟙 X, g, f, x, inferInstance, hg, by simp, by simp, hf⟩
 
-/-- A point of `X` lies in the image of an étale morphism of a covering family of the étale
-precoverage. -/
+/-- Every point of `X` lies in the image of a member of an étale covering of `X`. -/
 private theorem exists_etale_apply_eq_of_mem_etalePrecoverage {X : Scheme.{u}} {R : Presieve X}
     (hR : R ∈ Scheme.etalePrecoverage X) (x : X) :
     ∃ (Z : Scheme.{u}) (g : Z ⟶ X), R g ∧ Etale g ∧ ∃ z, g z = x := by
@@ -108,7 +91,7 @@ private theorem exists_etale_apply_eq_of_mem_etalePrecoverage {X : Scheme.{u}} {
     (Presieve.mem_comap_jointlySurjectivePrecoverage_iff (F := Scheme.forget)).mp hcover x
   exact ⟨Z, g, hg, hEtale hg, z, hz⟩
 
-/-- A morphism property étale local on the source and target is étale local on the source. -/
+/-- A property that is étale local on source and target is étale local on the source. -/
 @[stacks 04R0 "local_source"]
 theorem isLocalAtSource_etalePrecoverage (P : MorphismProperty Scheme.{u})
     (hP : IsEtaleLocalOnSourceAndTarget P) :

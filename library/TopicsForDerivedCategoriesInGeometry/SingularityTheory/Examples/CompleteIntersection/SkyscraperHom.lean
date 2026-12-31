@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.AlgebraicCurves.GenusCurve.Basic
+public import SchemeTheory.AlgebraicCurves.PlaneCubic.Charts
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceSections.GradedNaturality
 public import SchemeTheory.Varieties.TwistedSheaf.EmptySupport
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.DualNumberSpectrum
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.HomDimensionBound

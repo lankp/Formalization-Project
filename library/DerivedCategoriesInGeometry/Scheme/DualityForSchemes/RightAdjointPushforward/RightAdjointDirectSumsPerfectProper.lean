@@ -2,43 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointPushforward/RightAdjointDirectSumsPerfectProper.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Exactness
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonGeneral
-public import Preliminaries.DerivedCategories.RightAdjointCoproducts
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CompactPerfect
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCompactGeneration
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingModule
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.MoreMorphisms.PerfectMorphism.PerfectDirectImageLocallySmall
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentPushforwardLocallySmall
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonGeneral
 public import Preliminaries.DerivedCategories.RightAdjointCoproductsFamily
 
 /-!
-# Right adjoints of direct images along perfect proper morphisms
+# Right adjoints of direct images commute with direct sums
 
-Let `f : X ⟶ Y` be a morphism of schemes with `X` quasi-compact and quasi-separated. If
-`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` preserves compact objects, then every right adjoint of `Rf_*`
-commutes with direct sums. For `f` perfect and proper between Noetherian schemes, `Rf_*` preserves
-compact objects, so its right adjoint, the twisted inverse image `f^×`, commutes with direct sums.
+Let `f : X ⟶ Y` be a morphism of schemes with `X` quasi-compact and quasi-separated.  If
+`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` preserves compact objects, then its right adjoints commute with
+direct sums.  This holds for `f` perfect and proper between Noetherian schemes, so the twisted
+inverse image `f^×` commutes with direct sums.
 
 ## Main results
 
-* `preservesColimitsOfShape_rightAdjoint_of_isCompactObject_map`: a right adjoint of `Rf_*`
-  commutes with direct sums when `Rf_*` preserves compact objects.
-* `isCompactObject_quasiCoherentDerivedPushforward`: for `f` perfect and proper between Noetherian
-  schemes, `Rf_*` preserves compact objects.
-* `preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward`: for `f` perfect and
-  proper between Noetherian schemes, a right adjoint of `Rf_*` commutes with direct sums.
-* `preservesColimitsOfShape_twistedInverseImage`: for `f` perfect and proper between Noetherian
-  schemes, `f^×` commutes with direct sums.
+* `DCAG.Duality.preservesColimitsOfShape_rightAdjoint_of_isCompactObject_map`: a right adjoint of
+  `Rf_*` commutes with direct sums if `Rf_*` preserves compact objects.
+* `DCAG.Duality.isCompactObject_quasiCoherentDerivedPushforward`: `Rf_*` preserves compact objects
+  for `f` perfect and proper between Noetherian schemes.
+* `DCAG.Duality.preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward`: a right
+  adjoint of `Rf_*` commutes with direct sums for such `f`.
+* `DCAG.Duality.preservesColimitsOfShape_twistedInverseImage`: `f^×` commutes with direct sums for
+  such `f`.
+
+## References
+
+* [Stacks Project, Tag 09M1](https://stacks.math.columbia.edu/tag/09M1)
+* [Stacks Project, Tag 0A9R](https://stacks.math.columbia.edu/tag/0A9R)
+* [Stacks Project, Tag 0B6G](https://stacks.math.columbia.edu/tag/0B6G)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- The derived categories in the locally small models, which are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -56,13 +56,8 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
     ((DerivedCategory.homologyFunctor Y.Modules i).obj
       ((derivedPushforward f).obj K.obj)).IsQuasicoherent)
 
-/-! ### The reduction to compactness of direct images -/
-
-/-- **A right adjoint of `Rf_*` commutes with direct sums as soon as `Rf_*` preserves compact
-objects.** Let `f : X ⟶ Y` with `X` quasi-compact and quasi-separated, so that `D_QCoh(𝒪_X)` is
-compactly generated ([Stacks, Tag 09IS]); if `Rf_*` carries compact objects of `D_QCoh(𝒪_X)` to
-compact objects of `D_QCoh(𝒪_Y)`, every right adjoint of `Rf_*` commutes with direct sums. This
-is the formal half of the proof of [Stacks, Tag 0A9R]. -/
+/-- **A right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` commutes with direct sums if `Rf_*`
+preserves compact objects**, for `X` quasi-compact and quasi-separated. -/
 theorem preservesColimitsOfShape_rightAdjoint_of_isCompactObject_map [CompactSpace X]
     [QuasiSeparatedSpace X] {a : quasiCoherentDerivedCategory Y ⥤ quasiCoherentDerivedCategory X}
     (adj : quasiCoherentDerivedPushforward f hpush ⊣ a)
@@ -74,12 +69,10 @@ theorem preservesColimitsOfShape_rightAdjoint_of_isCompactObject_map [CompactSpa
   have hsumY := hasCoproducts_quasiCoherentDerivedCategory Y
   have hadd : a.Additive := adj.right_adjoint_additive
   exact Pretriangulated.preservesColimitsOfShape_discrete_of_isCompactObject_map_ofObj adj E hE
-    hEc (fun i => hcomp _ (hEc i)) J
+    hEc (fun i ↦ hcomp _ (hEc i)) J
 
-/-- **Direct image of a compact object along a perfect proper morphism is perfect.** For
-`f : X ⟶ Y` perfect and proper with `X` and `Y` Noetherian, `Rf_*` carries a compact object of
-`D_QCoh(𝒪_X)` to a perfect object of `D(𝒪_Y)`: a compact object is perfect
-([Stacks, Tag 09M1]) and `Rf_*` preserves perfectness ([Stacks, Tag 0B6G]). -/
+/-- The direct image `Rf_*E` of a compact object `E` of `D_QCoh(𝒪_X)` along a perfect proper
+morphism of Noetherian schemes is perfect.  See also [Stacks, Tag 0B6G]. -/
 theorem isPerfect_quasiCoherentDerivedPushforward_of_isCompactObject [IsNoetherian X]
     [IsNoetherian Y] [Perfect f] [IsProper f] (E : quasiCoherentDerivedCategory X)
     (hE : IsCompactObject.{u} E) :
@@ -88,21 +81,18 @@ theorem isPerfect_quasiCoherentDerivedPushforward_of_isCompactObject [IsNoetheri
   AlgebraicGeometry.PerfectProperDirectImage.isPerfect_derivedPushforward_of_isPerfect_locallySmall
     f E.obj (isPerfect_of_isCompactObject E hE)
 
-/-! ### The right adjoint commutes with direct sums -/
-
-/-- **Direct image along a perfect proper morphism preserves compact objects.** For
-`f : X ⟶ Y` perfect and proper with `X` and `Y` Noetherian, `Rf_*` carries compact objects of
-`D_QCoh(𝒪_X)` to compact objects of `D_QCoh(𝒪_Y)`. -/
+/-- **The functor `Rf_*` of a perfect proper morphism of Noetherian schemes preserves compact
+objects of `D_QCoh`.** See also [Stacks, Tags 09M1 and 0B6G]. -/
 theorem isCompactObject_quasiCoherentDerivedPushforward [IsNoetherian X] [IsNoetherian Y]
     [Perfect f] [IsProper f] (E : quasiCoherentDerivedCategory X) (hE : IsCompactObject.{u} E) :
     IsCompactObject.{u} ((quasiCoherentDerivedPushforward f hpush).obj E) :=
   isCompactObject_of_isPerfect _ (isPerfect_quasiCoherentDerivedPushforward_of_isCompactObject f
     hpush E hE)
 
-/-- A right adjoint of `Rf_*` commutes with direct sums, for any proof `hpush` that `Rf_*`
-preserves quasi-coherence of cohomology, when `f : X ⟶ Y` is a perfect proper morphism of
-Noetherian schemes. -/
-theorem preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward_of_hpush
+/-- **A right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` commutes with direct sums for a perfect
+proper morphism of Noetherian schemes** [Stacks, Tag 0A9R]. -/
+@[stacks 0A9R]
+theorem preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward
     [IsNoetherian X] [IsNoetherian Y] [Perfect f] [IsProper f]
     {a : quasiCoherentDerivedCategory Y ⥤ quasiCoherentDerivedCategory X}
     (adj : quasiCoherentDerivedPushforward f hpush ⊣ a) (J : Type u) :
@@ -110,27 +100,14 @@ theorem preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward_of
   preservesColimitsOfShape_rightAdjoint_of_isCompactObject_map f hpush adj
     (isCompactObject_quasiCoherentDerivedPushforward f hpush) J
 
-omit hpush in
-/-- Let `f : X ⟶ Y` be a perfect proper morphism of Noetherian schemes and let `a` be a right
-adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. Then `a` commutes with direct sums. -/
-@[stacks 0A9R]
-theorem preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward [IsNoetherian X]
-    [IsNoetherian Y] [Perfect f] [IsProper f]
-    {a : quasiCoherentDerivedCategory Y ⥤ quasiCoherentDerivedCategory X}
-    (adj : quasiCoherentDerivedPushforward f
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs f) ⊣ a) (J : Type u) :
-    PreservesColimitsOfShape (Discrete J) a :=
-  preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward_of_hpush f _ adj J
-
-/-- For a perfect proper morphism of Noetherian schemes `f : X ⟶ Y`, the twisted inverse image
-`f^× : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)`, the right adjoint `twistedInverseImage f` of `Rf_*`, commutes
-with direct sums. -/
+/-- **The twisted inverse image `f^×` of a perfect proper morphism of Noetherian schemes commutes
+with direct sums** [Stacks, Tag 0A9R]. -/
 @[stacks 0A9R]
 instance preservesColimitsOfShape_twistedInverseImage [IsNoetherian X] [IsNoetherian Y]
     [Perfect f] [IsProper f] (J : Type u) :
     PreservesColimitsOfShape (Discrete J)
       (twistedInverseImage f (isQuasicoherent_homology_derivedPushforward_of_qcqs f)) :=
-  preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward f
+  preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward f _
     (twistedInverseImageAdjunction f _) J
 
 end DCAG.Duality

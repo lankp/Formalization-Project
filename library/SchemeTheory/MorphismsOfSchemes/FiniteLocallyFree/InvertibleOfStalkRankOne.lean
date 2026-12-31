@@ -69,7 +69,7 @@ theorem exists_restrict_iso_unit_of_stalk_linearEquiv {X : Scheme.{u}} [IsLocall
     ⟨eB.trans (Finsupp.uniqueLinearEquiv B (α := ULift.{u} (Fin 1)) B default).symm⟩
   obtain ⟨W, hxW, ⟨eW⟩⟩ :=
     DCAG.SheafOfModules.exists_iso_free_over_of_stalk_iso_free M
-      (isFinitePresentation_of_isCoherent M) x 1 hstalk
+      (SheafOfModules.isFinitePresentation_of_isCoherent M) x 1 hstalk
   exact ⟨W, hxW, ⟨DCAG.Modules.restrictIsoFree W M (ULift.{u} (Fin 1)) eW.symm ≪≫
     Limits.coproductUniqueIso (fun _ : ULift.{u} (Fin 1) => SheafOfModules.unit _)⟩⟩
 

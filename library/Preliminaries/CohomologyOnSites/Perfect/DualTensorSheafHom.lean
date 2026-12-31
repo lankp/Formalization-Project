@@ -2,20 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/DualTensorSheafHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; reduced to the declarations that this library needs; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; corrected; reduced to the
+declarations that this library needs; names of modules. It was changed by Pat Lank in 2026.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.DerivedTensor.DerivedUnitorCoherence
-public import Preliminaries.CohomologyOnSites.DerivedTensor.ConstraintNaturality
-public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactness
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomOfAHomotopyColimit
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsOnDerivedObjects
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsTargetNaturality
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorDual
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCompositionPerfect
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.InternalHom.DerivedTensorHomDiagonalPerfect
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCompositionPerfect
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ConstraintNaturality
+public import Preliminaries.CohomologyOnSites.DerivedTensor.DerivedUnitorCoherence
+public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactness
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsOnDerivedObjects
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorDual
 import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -123,11 +122,10 @@ variable (X : RingedSite.{u, u, u})
   [∀ V : X.C, HasSheafify (X.J.over V) AddCommGrpCat.{u}]
   [∀ V : X.C, (X.J.over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})]
-  [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [(sheafTensor.{u, u, u} X.O).Additive]
   [∀ A, ((sheafTensor.{u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u}
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) (ComplexShape.up ℤ)),
+  [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u}
+    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor X.O) (ComplexShape.up ℤ)]
 
 /-- The canonical derived tensor product of Stacks 06YU, in the packaging indexed by the

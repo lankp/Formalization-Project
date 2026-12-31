@@ -2,39 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Discriminant/DualizingModuleLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.RingTheory.Localization.BaseChange
-public import Mathlib.RingTheory.Localization.Module
 public import SchemeTheory.DiscriminantsAndDifferents.FactorizationRefinement
 
 /-!
-# Moving a relative dualizing module along the target
+# The relative dualizing module of a localization of the target
 
-The relative dualizing module of a finite-open factorization is a tensor product over the
-intermediate algebra, so a change of the target carries it along. This file records the three
-changes of target that the localization theory of relative dualizing modules needs: transport
-along an algebra isomorphism, scalar extension to an away localization, and the identification
-of the scalar extension of the target to a localization of the base in which the localizing
-element is already invertible.
+Let `A → B' → B` be a finite-open factorization and `g ∈ B`. The factorization induced on `B_g` has
+the relative dualizing module `B_g ⊗_B ω_{B/A}`.
 
 ## Main definitions
 
-* `DCAG.Discriminant.dualizingModuleTensorEquiv` identifies the relative dualizing module with
-  the tensor product defining it.
-* `DCAG.Discriminant.targetLocalizationMap` is the canonical map into the scalar extension of
-  the relative dualizing module along an away localization of the target, which
-  `DCAG.Discriminant.targetLocalizationMap_isLocalized` identifies with the localized module.
-* `DCAG.Discriminant.dualizingTensorLocalizationEquiv` identifies that scalar extension with
-  the relative dualizing module of the localized factorization.
+* `DCAG.Discriminant.dualizingModuleTensorEquiv`: the relative dualizing module is by definition a
+  tensor product.
+* `DCAG.Discriminant.dualizingTensorLocalizationEquiv`: the scalar extension of the relative
+  dualizing module to an away localization of the target is the relative dualizing module of the
+  localized factorization.
+* `DCAG.Discriminant.targetLocalizationMap`: the canonical map from the relative dualizing module
+  into its scalar extension along an away localization of the target.
 
-## Implementation notes
+## Main results
 
-The module structures are transported across the symmetry of the tensor product, as in the
-construction of the relative dualizing module itself, so the identifications are built from
-additive equivalences together with the compatibility of the scalar action.
+* `DCAG.Discriminant.targetLocalizationMap_isLocalized`: the canonical map into the scalar extension
+  of the relative dualizing module along an away localization of the target exhibits that scalar
+  extension as the localized module.
 
 ## References
 
@@ -50,8 +45,7 @@ universe u v w x y
 open Topology
 open scoped TensorProduct
 
-/-- The relative dualizing module is by definition a tensor product; this is the identification
-of the two, as a linear equivalence over the target. -/
+/-- The relative dualizing module is by definition a tensor product. -/
 noncomputable def dualizingModuleTensorEquiv
     {A : Type u} {B : Type v}
     [CommRing A] [CommRing B] [Algebra A B]
@@ -81,15 +75,15 @@ noncomputable def dualizingModuleTensorEquiv
     exact dualizingModule.instAddCommGroup F
   letI : Module B (M ⊗[C] B) := dualizingModule.instModule F
   let eAdd : dualizingModule F ≃+ (M ⊗[C] B) := {
-    toFun := fun m => m
-    invFun := fun m => m
-    left_inv := fun _ => rfl
-    right_inv := fun _ => rfl
-    map_add' := fun _ _ => rfl }
-  exact eAdd.toLinearEquiv fun _ _ => rfl
+    toFun := fun m ↦ m
+    invFun := fun m ↦ m
+    left_inv := fun _ ↦ rfl
+    right_inv := fun _ ↦ rfl
+    map_add' := fun _ _ ↦ rfl }
+  exact eAdd.toLinearEquiv fun _ _ ↦ rfl
 
-/-- The scalar extension of the relative dualizing module to an away localization of the target
-is the relative dualizing module of the localized factorization. -/
+/-- The scalar extension of the relative dualizing module to an away localization of the target is
+the relative dualizing module of the localized factorization. -/
 noncomputable def dualizingTensorLocalizationEquiv
     {A : Type u} {B : Type v} {Bg : Type w}
     [CommRing A] [CommRing B] [CommRing Bg]
@@ -139,8 +133,8 @@ noncomputable def dualizingTensorLocalizationEquiv
       rw [eComm.symm_apply_apply])
   exact eTgt.trans eComm'
 
-/-- The canonical map from the relative dualizing module into its scalar extension along an
-away localization of the target. -/
+/-- The canonical map from the relative dualizing module into its scalar extension along an away
+localization of the target. -/
 def targetLocalizationMap
     {A : Type u} {B : Type v} {Bg : Type w}
     [CommRing A] [CommRing B] [CommRing Bg]

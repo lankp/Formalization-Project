@@ -2,32 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpaceSections/UnitRescale.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceSections.FromGlobalSections
 
 /-!
-# Rescaling the ring homomorphism defining a morphism to `Proj`
+# Rescaling the ring homomorphism which defines a morphism to `Proj`
 
-`AlgebraicGeometry.Proj.fromOfGlobalSections` depends on a ring homomorphism
-`f : A →+* Γ(X, ⊤)`; the morphism to `Proj 𝒜` it produces is unchanged when each graded piece
-`𝒜 d` is rescaled by the `d`-th power of a fixed unit of `Γ(X, ⊤)`. This is the uniqueness clause
-of [Stacks, Tag 01N8](https://stacks.math.columbia.edu/tag/01N8) for a graded ring generated in
-degree one.
+The morphism `X ⟶ Proj 𝒜` defined by a ring homomorphism `f : A →+* Γ(X, ⊤)` does not change if `f`
+is multiplied on `𝒜 d` by `u ^ d`, for a unit `u` of `Γ(X, ⊤)` [Stacks, Tag 01N8].
 
 ## Main results
 
-* `AlgebraicGeometry.Proj.fromOfGlobalSections_congr_unit`: the morphism to `Proj 𝒜` is
-  unchanged by rescaling the ring homomorphism degreewise by a unit.
-* `AlgebraicGeometry.Proj.isoOfEq_hom_comp_toBasicOpenOfGlobalSections`: the same at the level of
-  a single chart.
-* `AlgebraicGeometry.Proj.Away_lift_comp_map_comp_algebraMap`: on the degree-zero ring `(𝒜 r)`
-  the ring homomorphism and its rescaling induce the same map.
-* `AlgebraicGeometry.Proj.isoOfEq_hom_comp_toSpecΓ_restrict_basicOpenIsoSpecAway_hom`: the
-  canonical morphism `X_x ⟶ Spec Γ(X, ⊤)[1/x]` depends on `x` only up to a unit.
-* `AlgebraicGeometry.Proj.basicOpen_unit_mul`: the nonvanishing locus of `u * x` is that of `x`.
+* `fromOfGlobalSections_congr_unit`: if `u` is a unit of `Γ(X, ⊤)` and `f' a = u ^ d * f a` for all
+  `a ∈ 𝒜 d`, then `f` and `f'` define the same morphism `X ⟶ Proj 𝒜`.
+* `isoOfEq_hom_comp_toBasicOpenOfGlobalSections`: if `f' a = u ^ d * f a` for all `a ∈ 𝒜 d`, then
+  `f` and `f'` define the same morphism to `D₊(r)`.
+* `Away_lift_comp_map_comp_algebraMap`: if `f' a = u ^ d * f a` for all `a ∈ 𝒜 d`, then `f` and `f'`
+  induce the same homomorphism from `Away 𝒜 r` to `Γ(X, ⊤)[1/f r]`.
+* `isoOfEq_hom_comp_toSpecΓ_restrict_basicOpenIsoSpecAway_hom`: for two functions `x` and `x'` with
+  the same nonvanishing locus, the morphisms from it to `Spec Γ(X, ⊤)[1/x]` and to `Spec Γ(X,
+  ⊤)[1/x']` correspond under the homomorphism `Γ(X, ⊤)[1/x'] ⟶ Γ(X, ⊤)[1/x]`.
+* `basicOpen_unit_mul`: multiplying a global function by a unit does not change its nonvanishing
+  locus.
 
 ## References
 
@@ -50,9 +49,9 @@ theorem basicOpen_unit_mul (x : Γ(X, ⊤)) (u : Γ(X, ⊤)ˣ) :
     X.basicOpen ((u : Γ(X, ⊤)) * x) = X.basicOpen x := by
   rw [Scheme.basicOpen_mul, X.basicOpen_of_isUnit u.isUnit, top_inf_eq]
 
-/-- **The canonical morphism `X_x ⟶ Spec Γ(X, ⊤)[1/x]` depends on `x` only up to a unit.**
-Replacing `x` by `x' = u * x` leaves the morphism unchanged, except for the identification
-`Γ(X, ⊤)[1/x'] ⟶ Γ(X, ⊤)[1/x]` of the two localizations, which is `IsLocalization.Away.lift`. -/
+/-- For two functions `x` and `x'` with the same nonvanishing locus, the morphisms from it to `Spec
+Γ(X, ⊤)[1/x]` and to `Spec Γ(X, ⊤)[1/x']` correspond under the homomorphism `Γ(X, ⊤)[1/x'] ⟶ Γ(X,
+⊤)[1/x]`. -/
 @[reassoc]
 theorem isoOfEq_hom_comp_toSpecΓ_restrict_basicOpenIsoSpecAway_hom (x x' : Γ(X, ⊤))
     (hb : X.basicOpen x = X.basicOpen x')
@@ -76,8 +75,8 @@ variable {σ : Type*} {A : Type u}
 variable [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
 variable (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-/-- If `f' a = u ^ d * f a` for every `a ∈ 𝒜 d`, then on the degree-zero ring `(𝒜 r)` the two
-ring homomorphisms `f` and `f'` induce the same map into `Γ(X, ⊤)[1/f r]`. -/
+/-- If `f' a = u ^ d * f a` for all `a ∈ 𝒜 d`, then `f` and `f'` induce the same homomorphism from
+`Away 𝒜 r` to `Γ(X, ⊤)[1/f r]`. -/
 theorem Away_lift_comp_map_comp_algebraMap (f f' : A →+* Γ(X, ⊤)) (u : Γ(X, ⊤)ˣ)
     (hff' : ∀ (d : ℕ), ∀ a ∈ 𝒜 d, f' a = (u : Γ(X, ⊤)) ^ d * f a)
     {r : A} {n : ℕ} (hr : r ∈ 𝒜 n)
@@ -110,8 +109,8 @@ theorem Away_lift_comp_map_comp_algebraMap (f f' : A →+* Γ(X, ⊤)) (u : Γ(X
     (IsLocalization.mk'_spec' (Localization.Away (f r)) (f a)
       (⟨f r ^ m, m, rfl⟩ : Submonoid.powers (f r))).symm
 
-/-- Rescaling the ring homomorphism degreewise by a unit does not change the chart morphism
-`AlgebraicGeometry.Proj.toBasicOpenOfGlobalSections`. -/
+/-- If `f' a = u ^ d * f a` for all `a ∈ 𝒜 d`, then `f` and `f'` define the same morphism to
+`D₊(r)`. -/
 @[reassoc]
 theorem isoOfEq_hom_comp_toBasicOpenOfGlobalSections (f f' : A →+* Γ(X, ⊤)) (u : Γ(X, ⊤)ˣ)
     (hff' : ∀ (d : ℕ), ∀ a ∈ 𝒜 d, f' a = (u : Γ(X, ⊤)) ^ d * f a)
@@ -127,11 +126,8 @@ theorem isoOfEq_hom_comp_toBasicOpenOfGlobalSections (f f' : A →+* Γ(X, ⊤))
     ← Spec.map_comp, ← CommRingCat.ofHom_comp,
     Away_lift_comp_map_comp_algebraMap 𝒜 f f' u hff' hr hu]
 
-/-- **`AlgebraicGeometry.Proj.fromOfGlobalSections` is unchanged when the ring homomorphism is
-rescaled degreewise by a unit.** If `u : Γ(X, ⊤)` is a unit and `f' a = u ^ d * f a` for every
-`a ∈ 𝒜 d`, then `f` and `f'` define the same morphism `X ⟶ Proj 𝒜`. This is the uniqueness
-clause of [Stacks, Tag 01N8](https://stacks.math.columbia.edu/tag/01N8) for a graded ring
-generated in degree one. -/
+/-- If `u` is a unit of `Γ(X, ⊤)` and `f' a = u ^ d * f a` for all `a ∈ 𝒜 d`, then `f` and `f'`
+define the same morphism `X ⟶ Proj 𝒜`. -/
 theorem fromOfGlobalSections_congr_unit (f f' : A →+* Γ(X, ⊤)) (u : Γ(X, ⊤)ˣ)
     (hff' : ∀ (d : ℕ), ∀ a ∈ 𝒜 d, f' a = (u : Γ(X, ⊤)) ^ d * f a)
     (hf : (HomogeneousIdeal.irrelevant 𝒜).toIdeal.map f = ⊤)

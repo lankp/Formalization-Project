@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/DGCategoryClosedMaps.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,15 +12,16 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.Shift
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Closed and null-homotopic homogeneous maps of differential graded modules
+# Closed homogeneous maps and boundaries
 
-The degree-`n` part of the differential graded Hom module of two right differential graded
-modules consists of the homogeneous right `A`-linear maps of degree `n`, and its differential is
-the signed commutator with the module differentials. Such a map is *closed* for that differential
-exactly when it is a homomorphism of differential graded modules into the `n`-shift of its
-target, and it is a *boundary* exactly when the corresponding homomorphism into the shift is
-null-homotopic. Together these identify the degree-`n` cohomology of the Hom module with the
-homotopy classes of homomorphisms into the shift.
+A homogeneous map `L → M` of degree `n` is closed in the Hom complex if and only if it is a
+homomorphism `L ⟶ M[n]`, and it is a boundary if and only if this homomorphism is null-homotopic.
+Hence the cohomology of the Hom complex in degree `n` consists of the homotopy classes of
+homomorphisms `L ⟶ M[n]`.
+
+## Main definitions
+
+* `DifferentialGradedModule.homOfClosed`: the homomorphism `L ⟶ M[n]` of a closed homogeneous map.
 
 ## Main results
 
@@ -28,14 +29,6 @@ homotopy classes of homomorphisms into the shift.
   the closed homogeneous maps are the homomorphisms into the shifted target.
 * `DifferentialGradedModule.homotopic_zero_iff_exists_homogeneousMapDifferential`:
   the boundaries are the maps whose homomorphism into the shift is null-homotopic.
-
-## Implementation notes
-
-The `n`-shift of the target has the same underlying module as the target, so the homomorphism
-in the first result is required to have exactly the given underlying linear map. In the second
-result the homomorphism into the shift is a hypothesis together with that equality, and equality
-of boundaries is stated on underlying linear maps, which identifies the degrees `(n - 1) + 1` and
-`n` without a cast.
 
 ## References
 
@@ -61,7 +54,7 @@ private theorem gradedSign_one : gradedSign R 1 = -1 := by
 private theorem gradedSign_sub_one_mul (n : ℤ) :
     gradedSign R (n - 1) * gradedSign R n = -1 := by
   have h : gradedSign R n = gradedSign R (n - 1) * gradedSign R 1 := by
-    rw [← gradedSign_add]; congr 1; omega
+    rw [← gradedSign_add]; congr 1; lia
   rw [h, gradedSign_one, ← mul_assoc, gradedSign_mul_self, one_mul]
 
 private theorem neg_gradedSign_sub_one (n : ℤ) :
@@ -94,7 +87,7 @@ theorem homogeneousMapDifferential_eq_zero_iff_exists_hom_shift
       sub_eq_zero.mp (congrArg Subtype.val h)
     refine ⟨{
       toFun := f.1
-      map_smul := fun x a => f.2.2 a x
+      map_smul := fun x a ↦ f.2.2 a x
       map_grading i x hx := by simpa only [shift_grading] using f.2.1 i x hx
       map_d := ?_
     }, rfl⟩
@@ -111,6 +104,38 @@ theorem homogeneousMapDifferential_eq_zero_iff_exists_hom_shift
     change M.d (f.1 x) - gradedSign R n • f.1 (L.d x) = 0
     rw [hpoint, smul_smul, gradedSign_mul_self, one_smul, sub_self]
 
+section HomOfClosed
+
+universe v w
+
+variable {A : DifferentialGradedAlgebra.{u, v} R} {L : DifferentialGradedModule.{u, v, w} A}
+  {M : DifferentialGradedModule.{u, v, w} A} {n : ℤ}
+
+/-- The homomorphism `L ⟶ M[n]` with the same underlying map as a closed homogeneous map `L → M` of
+degree `n`. -/
+noncomputable def homOfClosed (f : HomogeneousMap A L M n) (hf : homogeneousMapDifferential A f =
+    0) :
+    Hom L (shift M n) :=
+  ((homogeneousMapDifferential_eq_zero_iff_exists_hom_shift A L M n f).mp hf).choose
+
+/-- The underlying map of `homOfClosed f hf` is `f`. -/
+@[simp] theorem homOfClosed_toFun (f : HomogeneousMap A L M n)
+    (hf : homogeneousMapDifferential A f = 0) :
+    (homOfClosed f hf).toFun = f.1 :=
+  ((homogeneousMapDifferential_eq_zero_iff_exists_hom_shift A L M n f).mp hf).choose_spec
+
+/-- A homomorphism `L ⟶ M[n]` with underlying map `f` is `homOfClosed f hf`. -/
+theorem eq_homOfClosed (f : HomogeneousMap A L M n) (hf : homogeneousMapDifferential A f = 0)
+    (g : Hom L (shift M n)) (hg : g.toFun = f.1) : g = homOfClosed f hf :=
+  Hom.ext (hg.trans (homOfClosed_toFun f hf).symm)
+
+/-- The underlying map of a homomorphism `L ⟶ M[n]` is a homogeneous map `L → M` of degree `n`. -/
+theorem toFun_mem_homogeneousMapSubmodule (g : Hom L (shift M n)) :
+    g.toFun ∈ homogeneousMapSubmodule A L M n :=
+  ⟨fun i x hx ↦ g.map_grading i x hx, fun a x ↦ g.map_smul x a⟩
+
+end HomOfClosed
+
 /-- A closed homogeneous map is a boundary exactly when the corresponding homomorphism into the
 shifted target is homotopic to zero. -/
 @[stacks 09LC "boundaries_homotopies"]
@@ -119,65 +144,35 @@ theorem homotopic_zero_iff_exists_homogeneousMapDifferential
     (f : HomogeneousMap A L M n) (F : Hom L (shift M n)) (hF : F.toFun = f.1) :
     Homotopic F 0 ↔
       ∃ g : HomogeneousMap A L M (n - 1), (homogeneousMapDifferential A g).1 = f.1 := by
-  constructor
-  · rintro ⟨h⟩
-    let hR : L.M →ₗ[R] M.M := h.toLinearMap.restrictScalars R
-    let g : HomogeneousMap A L M (n - 1) :=
-      ⟨gradedSign R n • hR, by
-        constructor
-        · intro i x hx
-          rw [LinearMap.smul_apply]
-          apply (M.grading (i + (n - 1))).smul_mem _
-          change h.toLinearMap x ∈ M.grading (i + (n - 1))
-          simpa only [shift_grading, show (i - 1) + n = i + (n - 1) by omega] using
-            h.map_grading i x hx
-        · intro a x
-          have hR_apply (y : L.M) : hR y = h.toLinearMap y := rfl
-          simp only [LinearMap.smul_apply]
-          rw [hR_apply, hR_apply, h.toLinearMap.map_smul, smul_comm]⟩
-    refine ⟨g, ?_⟩
-    ext x
-    have heq := h.homotopy_eq x
-    change F.toFun x - (0 : (shift M n).M) =
-      (shift M n).d (h.toLinearMap x) + h.toLinearMap (L.d x) at heq
-    rw [homogeneousMapDifferential_val]
-    change M.d ((gradedSign R n • hR) x) -
-        gradedSign R (n - 1) • ((gradedSign R n • hR) (L.d x)) = f.1 x
-    simp only [LinearMap.smul_apply]
-    rw [M.d.map_smul, smul_smul]
-    have hR_apply (y : L.M) : hR y = h.toLinearMap y := rfl
-    have heq' : f.1 x = gradedSign R n • M.d (hR x) + hR (L.d x) := by
-      simpa only [hF, sub_zero, hR_apply, shift_d_apply, LinearMap.zero_apply] using heq
-    rw [sub_eq_add_neg, ← neg_smul, gradedSign_sub_one_mul, neg_neg, one_smul]
-    exact heq'.symm
-  · rintro ⟨g, hg⟩
-    let hmap : L.M →ₗ[MulOpposite A.A] (shift M n).M :=
-      { toFun := fun x => gradedSign R n • g.1 x
-        map_add' x y := by simp [smul_add]
-        map_smul' a x := by
-          change gradedSign R n • g.1 (a • x) = a • (gradedSign R n • g.1 x)
-          have hA : g.1 (a • x) = a • g.1 x := by
-            simpa only [MulOpposite.op_unop] using g.2.2 (MulOpposite.unop a) x
-          rw [hA, smul_comm] }
-    refine ⟨{
-      toLinearMap := hmap
-      map_grading i x hx := by
-        change gradedSign R n • g.1 x ∈ (shift M n).grading (i - 1)
-        apply (M.grading ((i - 1) + n)).smul_mem _
-        rw [show (i - 1) + n = i + (n - 1) by omega]
-        exact g.2.1 i x hx
-      homotopy_eq x := by
-        have hval := congrArg (fun q : L.M →ₗ[R] M.M => q x) hg
-        simp only [homogeneousMapDifferential_val, LinearMap.sub_apply, LinearMap.comp_apply,
-          LinearMap.smul_apply] at hval
-        change F.toFun x - (0 : (shift M n).M) =
-          (shift M n).d (hmap x) + hmap (L.d x)
-        rw [hF]
-        rw [shift_d_apply]
-        change f.1 x - (0 : M.M) =
-          gradedSign R n • M.d (gradedSign R n • g.1 x) + gradedSign R n • g.1 (L.d x)
-        rw [M.d.map_smul, smul_smul, gradedSign_mul_self, one_smul, sub_zero]
-        rw [sub_eq_add_neg, ← neg_smul, neg_gradedSign_sub_one] at hval
-        simpa using hval.symm }⟩
+  refine ⟨fun ⟨h⟩ ↦ ?_, fun ⟨g, hg⟩ ↦ ?_⟩
+  · let k : L.M →ₗ[R] M.M := h.toLinearMap.restrictScalars R
+    refine ⟨⟨gradedSign R n • k, fun i x hx ↦ ?_, fun a x ↦ ?_⟩, LinearMap.ext fun x ↦ ?_⟩
+    · refine (M.grading (i + (n - 1))).smul_mem _ ?_
+      change h.toLinearMap x ∈ M.grading (i + (n - 1))
+      simpa only [shift_grading, show (i - 1) + n = i + (n - 1) by lia] using h.map_grading i x hx
+    · exact (congrArg _ (h.toLinearMap.map_smul _ x)).trans (smul_comm _ _ _)
+    · have heq : f.1 x = gradedSign R n • M.d (k x) + k (L.d x) := by
+        have heq := h.homotopy_eq x
+        rw [hF, shift_d_apply] at heq
+        exact (sub_zero _).symm.trans heq
+      change M.d (gradedSign R n • k x) -
+        gradedSign R (n - 1) • gradedSign R n • k (L.d x) = f.1 x
+      rw [map_smul, smul_smul, sub_eq_add_neg, ← neg_smul, gradedSign_sub_one_mul, neg_neg,
+        one_smul]
+      exact heq.symm
+  · refine ⟨{
+      toFun := fun x ↦ gradedSign R n • g.1 x
+      map_add' x y := by rw [map_add, smul_add]
+      map_smul' a x := (congrArg _ (g.2.2 (MulOpposite.unop a) x)).trans (smul_comm _ _ _) },
+      fun i x hx ↦ ?_, fun x ↦ ?_⟩
+    · change gradedSign R n • g.1 x ∈ M.grading ((i - 1) + n)
+      rw [show (i - 1) + n = i + (n - 1) by lia]
+      exact Submodule.smul_mem _ _ (g.2.1 i x hx)
+    · rw [hF, shift_d_apply]
+      change f.1 x - (0 : M.M) =
+        gradedSign R n • M.d (gradedSign R n • g.1 x) + gradedSign R n • g.1 (L.d x)
+      rw [map_smul, smul_smul, gradedSign_mul_self, one_smul, sub_zero, ← hg,
+        ← neg_gradedSign_sub_one, neg_smul, ← sub_eq_add_neg]
+      rfl
 
 end DifferentialGradedModule

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineBaseChangeIso/Reduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,79 +10,13 @@ public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeIso.Affine
 public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeIso.Local
 
 /-!
-# Affine base change for direct images: the reduction to a square of affine schemes
+# Base change of direct images along affine morphisms
 
-Let
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-be a cartesian square of schemes with `f` affine, and let `F` be a quasi-coherent
-`𝒪_X`-module.  The base-change assertion of Stacks Tag 02KG says that the canonical morphism
-`g^* f_* F ⟶ f'_* (g')^* F` is invertible.  **This file reduces that assertion to the case of a
-cartesian square all four of whose schemes are affine, and discharges it** using the affine
-case `DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_affine`.
-
-## Main results
-
-* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.innerIsPullback`: the square obtained from a
-  cartesian square by restricting over an open `V` of `S` and an open `V'` of `S'` lying over
-  `V` is again cartesian.
-* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_comp_restrictSquare`:
-  invertibility of the base-change morphism of the twice-restricted square gives invertibility
-  of the base-change morphism of the square obtained by restricting over `V'` only.
-* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom`:
-  **the base-change assertion of Stacks Tag 02KG.**  The base-change morphism of a cartesian
-  square whose right-hand morphism is affine is invertible at every quasi-coherent module.
-
-## Route
-
-`S'` is covered by the affine opens lying inside the preimage of an affine open of `S`
-(`TopologicalSpace.Opens.IsBasis.isOpenCover_mem_and_le`), and over such a member the
-assertion is local on the base by
-`DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_cover`.  The square
-obtained by restricting over such a `V'` is pasted in two ways: as the given square followed
-by the restriction square of `f'` over `V'`, and as the restriction square of `f` over `V`
-followed by the twice-restricted square.  The two pastings differ only in that their
-horizontal morphisms are written as `Scheme.Hom.resLE` composed with an inclusion rather than
-the other way round, which `AlgebraicGeometry.Scheme.Hom.resLE_comp_ι` identifies; the
-base-change morphism is then transported by `isIso_baseChangeNatTrans_congr`, which is
-`subst` on those two equalities.
-
-In the second pasting the factor contributed by the restriction square of `f` over `V` is
-invertible by
-`DCAG.AlgebraicGeometry.AffineBaseChange.isIso_baseChangeNatTrans_restrictSquare`, so only
-the twice-restricted square is left.  Its four corners are affine -- `V` and `V'` by the choice
-of covering, `f ⁻¹ᵁ V` because `f` is affine, and `f' ⁻¹ᵁ V'` because `f'` is affine, being a
-base change of `f` -- it is cartesian by `AlgebraicGeometry.Scheme.Hom.isPullback_resLE`, and
-the module on its upper-right corner is quasi-coherent by
-`DCAG.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback`.  That leaves exactly the
-hypotheses of
-`DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_affine`, which
-discharges it.  The four affineness facts are passed as named hypotheses rather than by
-instance search: `AlgebraicGeometry.IsAffineOpen` is a definition that is not reducible, so
-instance search does not see that it is the affineness of the open as a scheme.
-
-## What is not done
-
-**No project tag attribute is attached here.**  The base-change assertion of [Stacks, Tag
-02KG] is now proved, with no hypothesis beyond the ones the tag has, as
-`isIso_baseChangeNatTrans_of_isAffineHom`; the all-affine case is discharged by
-`DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_affine` in
-`Affine.lean`.  Nothing here touches the two other assertions of the tag: quasi-coherence of
-the direct image, which is
-`DCAG.AlgebraicGeometry.AffinePushforward.pushforward_isQuasicoherent_of_isAffineHom`, and
-the comparison with the derived direct image, which is not proved anywhere in this
-repository.
-
-A subtlety: `DCAG.AlgebraicGeometry.SectionsColimit.tildePullbackIso`
-and `AlgebraicGeometry.pullbackTildeIso` are two independent `leftAdjointUniq` constructions
-of the same natural isomorphism, and **only the second carries the normalization against the
-adjunction unit**.  The global-sections comparison built on the first,
-`DCAG.AlgebraicGeometry.SectionsColimit.sectionsPullbackIso`, therefore cannot serve the
-identification of the base-change morphism on global sections; the one that does is
-`DCAG.AlgebraicGeometry.AffineBaseChangeIso.pullbackΓIso`, built on the second.
+* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom`: the base
+  change morphism `g^* f_* F ⟶ f'_* g'^* F` of a cartesian square with `f` affine is an isomorphism
+  for every quasi-coherent module `F`.
+* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.baseChangeIso`: the isomorphism `g^* f_* F ≅ f'_* g'^*
+  F`.
 
 ## References
 
@@ -101,8 +35,8 @@ namespace DCAG.AlgebraicGeometry.AffineBaseChangeIso
 
 variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
 
-/-- The base-change morphism depends on the two horizontal morphisms of the square only through
-their values, so an invertibility statement transports along equalities of those morphisms. -/
+/-- Whether the base change morphism of a commutative square is an isomorphism on a module does not
+change when the horizontal morphisms are replaced by equal ones. -/
 lemma isIso_baseChangeNatTrans_congr {g'₁ g'₂ : X' ⟶ X} {g₁ g₂ : S' ⟶ S}
     (e' : g'₁ = g'₂) (e : g₁ = g₂) (w₁ : g'₁ ≫ f = f' ≫ g₁) (w₂ : g'₂ ≫ f = f' ≫ g₂)
     (M : X.Modules) (h : IsIso ((AffinePushforward.baseChangeNatTrans w₁).app M)) :
@@ -113,16 +47,15 @@ lemma isIso_baseChangeNatTrans_congr {g'₁ g'₂ : X' ⟶ X} {g₁ g₂ : S' �
 
 section Inner
 
-/-- The preimage of an open of `S'` lying over an open `V` of `S` lies over the preimage of
-`V`. -/
+/-- The preimage of an open of `S'` over an open `V` of `S` lies over the preimage of `V`. -/
 lemma preimage_le_preimage (w : g' ≫ f = f' ≫ g) {V : S.Opens} {V' : S'.Opens}
     (hle : V' ≤ g ⁻¹ᵁ V) :
     f' ⁻¹ᵁ V' ≤ g' ⁻¹ᵁ (f ⁻¹ᵁ V) := by
   rw [← Scheme.Hom.comp_preimage, w, Scheme.Hom.comp_preimage]
   exact f'.preimage_mono hle
 
-/-- The square obtained from `w` by restricting over an open `V` of `S` and an open `V'` of `S'`
-lying over `V`. -/
+/-- The restriction of a commutative square to an open `V` of `S` and an open `V'` of `S'` over `V`.
+-/
 lemma innerSquare (w : g' ≫ f = f' ≫ g) {V : S.Opens} {V' : S'.Opens}
     (hle : V' ≤ g ⁻¹ᵁ V) :
     g'.resLE (f ⁻¹ᵁ V) (f' ⁻¹ᵁ V') (preimage_le_preimage w hle) ≫ (f ∣_ V) =
@@ -130,7 +63,8 @@ lemma innerSquare (w : g' ≫ f = f' ≫ g) {V : S.Opens} {V' : S'.Opens}
   rw [← cancel_mono V.ι]
   simp [w]
 
-/-- The restricted square is again cartesian. -/
+/-- The restriction of a cartesian square to an open `V` of `S` and an open `V'` of `S'` over `V` is
+cartesian. -/
 lemma innerIsPullback (hw : IsPullback g' f' f g) {V : S.Opens} {V' : S'.Opens}
     (hle : V' ≤ g ⁻¹ᵁ V) :
     IsPullback (g'.resLE (f ⁻¹ᵁ V) (f' ⁻¹ᵁ V') (preimage_le_preimage hw.w hle))
@@ -145,9 +79,9 @@ end Inner
 
 section Reduce
 
-/-- The base-change morphism of the square obtained from `w` by restricting over an open `V'` of
-`S'` is invertible as soon as the base-change morphism of the twice-restricted square over an
-open `V` of `S` containing the image of `V'` is. -/
+/-- Let `V'` be an open of `S'` over an open `V` of `S`. If the base change morphism of the
+restriction to `V` and `V'` is an isomorphism on the restriction of `F`, that of the restriction to
+`V'` is an isomorphism on `F`. -/
 theorem isIso_baseChangeNatTrans_comp_restrictSquare (hw : IsPullback g' f' f g)
     (F : X.Modules) {V : S.Opens} {V' : S'.Opens} (hle : V' ≤ g ⁻¹ᵁ V)
     (H : IsIso ((AffinePushforward.baseChangeNatTrans (innerSquare hw.w hle)).app
@@ -175,9 +109,8 @@ theorem isIso_baseChangeNatTrans_comp_restrictSquare (hw : IsPullback g' f' f g)
     (Scheme.Hom.resLE_comp_ι g' (preimage_le_preimage hw.w hle))
     (Scheme.Hom.resLE_comp_ι g hle) _ _ F hB
 
-/-- **The base-change assertion of Stacks Tag 02KG.**  The base-change morphism of a cartesian
-square of schemes whose right-hand morphism is affine is invertible at every quasi-coherent
-module. -/
+/-- **Stacks 02KG.** For a cartesian square of schemes with `f` affine, the base change morphism
+`g^* f_* F ⟶ f'_* g'^* F` is an isomorphism for every quasi-coherent module `F`. -/
 @[stacks 02KG "affine base change"]
 theorem isIso_baseChangeNatTrans_of_isAffineHom (hw : IsPullback g' f' f g) [IsAffineHom f]
     (F : X.Modules) [F.IsQuasicoherent] :
@@ -191,13 +124,22 @@ theorem isIso_baseChangeNatTrans_of_isAffineHom (hw : IsPullback g' f' f g) [IsA
   have hVa : IsAffineOpen V := hV
   have hV'a : IsAffineOpen V' := hV'
   have hqc : ((Scheme.Modules.pullback (f ⁻¹ᵁ V).ι).obj F).IsQuasicoherent :=
-    AffineBaseChange.isQuasicoherent_pullback _ F
+    AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback _ F
   have h1 : IsAffine (f' ⁻¹ᵁ V').toScheme := hV'a.preimage f'
   have h2 : IsAffine (f ⁻¹ᵁ V).toScheme := hVa.preimage f
   have h3 : IsAffine (V' : Scheme.{u}) := hV'a
   have h4 : IsAffine (V : Scheme.{u}) := hVa
   exact isIso_baseChangeNatTrans_comp_restrictSquare hw F hle
     (isIso_baseChangeNatTrans_of_affine (innerIsPullback hw hle) _)
+
+/-- The isomorphism `q^* p_* G ≅ p'_* q'^* G` for a cartesian square with `p` affine and a
+quasi-coherent module `G`. -/
+noncomputable def baseChangeIso {Y' Y T' T : Scheme.{u}} (q' : Y' ⟶ Y) (p' : Y' ⟶ T') (p : Y ⟶ T)
+    (q : T' ⟶ T) (h : IsPullback q' p' p q) (hp : IsAffineHom p) (G : Y.Modules)
+    (hG : G.IsQuasicoherent) :
+    (Scheme.Modules.pullback q).obj ((Scheme.Modules.pushforward p).obj G) ≅
+      (Scheme.Modules.pushforward p').obj ((Scheme.Modules.pullback q').obj G) :=
+  @asIso _ _ _ _ _ (isIso_baseChangeNatTrans_of_isAffineHom h G)
 
 end Reduce
 

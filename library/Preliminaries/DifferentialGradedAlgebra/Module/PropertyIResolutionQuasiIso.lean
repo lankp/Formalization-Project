@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/PropertyIResolutionQuasiIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -13,103 +13,33 @@ public import Preliminaries.CommutativeAlgebra.DirectSum.ParityOperator
 public import Preliminaries.DerivedCategories.DoubleComplexesOfModules
 public import Preliminaries.Tags.StacksAttribute
 
-/-! # The augmentation of the resolution tower is a quasi-isomorphism
+/-!
+# The resolution with property (I) is a quasi-isomorphism
 
-Let `(A, d)` be a differential graded algebra over a commutative ring `R` and let `M` be a right
-differential graded `A`-module. The file `Module/PropertyIResolution.lean` builds, following the
-proof of Stacks 09KU, the resolution tower
+Let `(A, d)` be a differential graded algebra and `M` a right differential graded `A`-module. The
+injections of Tag 09KT give a tower `I₀ → I₁ → ⋯` and a homomorphism from `M` to its totalization
+`I`. It is a quasi-isomorphism.
 
-`M = M₀ ↪ I₀ ↠ M₁ ↪ I₁ ↠ M₂ ↪ ⋯`
-
-out of Stacks 09KT, the totalization `I = ∏ᵢ Iᵢ[-i]` of the tower `I₀ → I₁ → ⋯`, and the
-augmentation `M ⟶ I`. This file proves that the augmentation is a quasi-isomorphism, which is
-the second of the two things Stacks 09KU asserts about it; the first, that `I` has property (I),
-is the filtration of
-`library/Preliminaries/DifferentialGradedAlgebra/Module/ResolutionFiltration.lean` and is not done
-here.
-
-The mathematics is Stacks 09J0, already formalized in this repository as
-`HomologicalComplex₂.quasiIso_toProductTotal` for double complexes of abelian groups and bridged
-to modules by `HomologicalComplex₂.quasiIso_of_isProductTotal`. What this file supplies is the
-three inputs that bridge expects: the double complex `K^{p,q} = Iₚ^q`, the identification of the
-underlying complex of abelian groups of `I` with the product total complex `Tot_π(K)`, and the
-two exactness hypotheses of 09J0.
+The complex underlying `I` is the product total complex of the double complex `K^{p,q} = Iₚ^q`. By
+Tag 09J0 it is enough that `0 → M^• → I₀^• → I₁^• → ⋯` and the sequences of the cokernels of the
+differentials are exact.
 
 ## Main definitions
 
-* `DifferentialGradedModule.towerDouble`: the double complex `K^{p,q} = Jₚ^q` of a tower
-  `J₀ → J₁ → ⋯` of differential graded modules.
-* `DifferentialGradedModule.towerTotalPi`: the components of a homogeneous element of the
-  totalization, as a point of `Tot_π^n(K)`.
-* `DifferentialGradedModule.towerTotalProductTotalIso`: the isomorphism between the complex of
-  abelian groups underlying the totalization and `Tot_π(K)`.
-* `DifferentialGradedModule.resolutionAug₀`: the injection `M ⟶ I₀`, at the honest type of `M`.
-* `DifferentialGradedModule.resolutionDouble`: the double complex `K^{p,q} = Iₚ^q` of the
-  resolution tower.
-* `DifferentialGradedModule.resolutionAugmented`: the complex of complexes
-  `0 → M^• → I₀^• → I₁^• → ⋯`.
+* `DifferentialGradedModule.towerDouble`: the double complex of a tower
+* `DifferentialGradedModule.towerTotalProductTotalIso`: the totalization as a product total complex
 
 ## Main results
 
-* `DifferentialGradedModule.exists_mem_grading_eq_d`: an element in the image of the
-  differential which is homogeneous of degree `n` is the differential of a homogeneous element
-  of degree `n - 1`.
-* `DifferentialGradedModule.Hom.exists_mem_grading_of_mem_range`: a homogeneous element in the
-  image of a homomorphism is the image of a homogeneous element of the same degree.
-* `DifferentialGradedModule.toProductTotal_towerTotal`: a homomorphism into the totalization
-  whose zeroth component is `b` and whose higher components vanish becomes, under the
-  identification above, the canonical map `M^• → Tot_π(K)` of Stacks 09J0; applied to the
-  augmentation, this is the compatibility 09J0 asks for.
-* `DifferentialGradedModule.acyclic_augment_resolution`: the first exactness hypothesis of
-  Stacks 09J0 — the complex of complexes `0 → M^• → I₀^• → I₁^• → ⋯` is exact.
-* `DifferentialGradedModule.acyclic_opcycles_augment_resolution`: the second — so are the
-  complexes of cokernels of the differentials.
-* `DifferentialGradedModule.quasiIso_resolutionAug`: the augmentation `M ⟶ I` is a
-  quasi-isomorphism.
-
-## Implementation notes
-
-*The totalization is compared with `Tot_π` degreewise and by hand.* Stacks' product total
-complex is indexed by the pairs `(p, q) ∈ ℕ × ℤ` with `p + q = n`, while the totalization is a
-product over `ℕ` of shifted factors; the comparison is the reindexing `p ↦ (p, n - p)`, and the
-map in the forward direction is `towerTotalPi`, shown bijective by
-`towerTotal.eq_of_π_eq` and `towerTotal.exists_mem_grading` rather than by writing down an
-inverse. The signs match on the nose: `towerTotal.π_d_zero` and `towerTotal.π_d_succ` at offset
-`0` produce exactly the `(-1)^p` of `HomologicalComplex₂.productTotalDComp`.
-
-*Several definitions are made implicitly reducible locally.* `toCochainComplex` and
-`HomologicalComplex₂.productTotalX` are semireducible, so a goal mentioning a point of
-`Tot_π^n(K)` is not type-correct at instance transparency once it has been rewritten, and the
-rewriting tactics refuse. Likewise `resolutionModule (p + 1)` and
-`Hom.cokernelObj (resolutionφ p)` are two spellings of one module which agree only by unfolding
-`resolutionModule`, so a `0` elaborated at one of them is rejected at the other. Making those
-definitions reducible inside this file is the scoped form of the fix; the alternative, stating
-every step at the honest type, would require a bridging lemma per component.
-
-*Every step whose statement mentions a point of a graded piece is stated with its binder at the
-honest type of that piece.* The rewriting tactics refuse a goal that is not type-correct at
-instance transparency, and the degree-`n` term of a cochain complex underlying a differential
-graded module is such a spelling of `M.grading n`. So the component-level content sits in lemmas
-quantified over `x : N.grading n` — `productTotalD_towerTotalPi`, `towerTotalPi_gradedMap`,
-`resolutionDouble_d_f_apply`, `pOpcycles_eq_zero_of_resolutionAug₀` — and the plumbing proofs
-discharge their goals by `exact`, which checks definitional equality at default transparency.
-
-*The exactness hypotheses are reduced to elementwise statements about the tower.* Exactness of a
-complex of complexes is degreewise exactness (`HomologicalComplex.exact_of_degreewise_exact`),
-and exactness of a short complex of `R`-modules is elementwise
-(`CategoryTheory.ShortComplex.moduleCat_exact_iff`), so both hypotheses become statements about
-homogeneous elements of the modules `Mᵢ` and `Iᵢ`. For the complexes of cokernels the objects of
-opcycles are handled through `CategoryTheory.ShortComplex.moduleCat_pOpcycles_eq_zero_iff`,
-which says that the class of a homogeneous element of degree `q` vanishes exactly when it is the
-differential of something; the homogeneous refinement of that `something` is
-`exists_mem_grading_eq_d`, and the input which is not formal is
-`DifferentialGradedModule.DualResolutionStep.exists_eq_d`, i.e. Stacks 09KT(2).
+* `DifferentialGradedModule.acyclic_augment_resolution`: the complex `0 → M^• → I₀^• → I₁^• → ⋯` is
+  exact
+* `DifferentialGradedModule.acyclic_opcycles_augment_resolution`: so are the complexes of cokernels
+* `DifferentialGradedModule.quasiIso_resolutionAug`: the homomorphism `M ⟶ I` is a quasi-isomorphism
 
 ## References
 
-* [Stacks Project, Tag 09KU](https://stacks.math.columbia.edu/tag/09KU), the second half of
-  whose proof this is, and
-  [Tag 09J0](https://stacks.math.columbia.edu/tag/09J0), which it applies.
+* [Stacks Project, Tag 09KU](https://stacks.math.columbia.edu/tag/09KU)
+* [Stacks Project, Tag 09J0](https://stacks.math.columbia.edu/tag/09J0)
 -/
 
 @[expose] public noncomputable section
@@ -127,11 +57,6 @@ namespace DifferentialGradedModule
 
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra.{u, u} R}
 
-/-! ### Homogeneous refinements
-
-Two statements of the form "an element of a homogeneous subset is the image of a homogeneous
-element", both proved by taking the relevant graded component of an arbitrary preimage. -/
-
 /-- The degree-`q` component of `d y` is `d` of the degree-`(q - 1)` component of `y`: the
 differential is a grading-preserving map into the once-shifted module, so it commutes with
 taking graded components up to the shift. -/
@@ -148,11 +73,11 @@ theorem gradedProjection_d (N : DifferentialGradedModule.{u, u, u} A) (q : ℤ) 
           DirectSum.gradedProjection_of_mem_same N.grading
             (show N.d (y : N.M) ∈ N.grading q from by simpa using hdy)]
       · rw [DirectSum.gradedProjection_of_mem_ne N.grading y.2 h,
-          DirectSum.gradedProjection_of_mem_ne N.grading hdy (by omega), map_zero]
+          DirectSum.gradedProjection_of_mem_ne N.grading hdy (by lia), map_zero]
   | add a b ha hb => simp only [map_add, ha, hb]
 
-/-- **A homogeneous element in the image of the differential is the differential of a
-homogeneous element**, of degree one less. -/
+/-- A homogeneous boundary of degree `q` is the differential of a homogeneous element of degree
+`q - 1`. -/
 theorem exists_mem_grading_eq_d (N : DifferentialGradedModule.{u, u, u} A) {q : ℤ} {x : N.M}
     (hx : x ∈ N.grading q) {y : N.M} (hy : N.d y = x) :
     ∃ y' ∈ N.grading (q - 1), N.d y' = x := by
@@ -160,8 +85,8 @@ theorem exists_mem_grading_eq_d (N : DifferentialGradedModule.{u, u, u} A) {q : 
     DirectSum.gradedProjection_mem _ _ _, ?_⟩
   rw [← gradedProjection_d, hy, DirectSum.gradedProjection_of_mem_same N.grading hx]
 
-/-- **A homogeneous element in the image of a homomorphism is the image of a homogeneous
-element** of the same degree. -/
+/-- A homogeneous element in the image of a homomorphism is the image of a homogeneous element of
+the same degree. -/
 theorem Hom.exists_mem_grading_of_mem_range {M N : DifferentialGradedModule.{u, u, u} A} (f : Hom M
   N)
     {n : ℤ} {y : N.M} (hy : y ∈ N.grading n) (hyr : ∃ x, f.toFun x = y) :
@@ -169,34 +94,28 @@ theorem Hom.exists_mem_grading_of_mem_range {M N : DifferentialGradedModule.{u, 
   obtain ⟨x, rfl⟩ := hyr
   refine ⟨(DirectSum.decompose M.grading x n : M.M), SetLike.coe_mem _, ?_⟩
   rw [← DirectSum.coe_decompose_apply_map M.grading N.grading f.toFun
-    (fun i z hz => f.map_grading i z hz) x n,
+    (fun i z hz ↦ f.map_grading i z hz) x n,
     DirectSum.decompose_of_mem_same N.grading hy]
 
-/-- **The projection onto a cokernel is surjective in each degree**: a homogeneous element of
-degree `n` of `Coker f` is the class of a homogeneous element of degree `n`, by the definition of
-the grading of the cokernel. -/
+/-- The projection to the cokernel is surjective in each degree. -/
 theorem Hom.exists_mem_grading_cokernelπ {M N : DifferentialGradedModule.{u, u, u} A} (f : Hom M N)
     {n : ℤ} {z : (Hom.cokernelObj f).M} (hz : z ∈ (Hom.cokernelObj f).grading n) :
     ∃ y ∈ N.grading n, (Hom.cokernelπ f).toFun y = z := by
   obtain ⟨y, hyN, rfl⟩ := hz
   exact ⟨y, hyN, rfl⟩
 
-/-! ### The double complex of a tower -/
-
 section Tower
 
 variable (J : ℕ → DifferentialGradedModule.{u, u, u} A) (g : ∀ i, J i ⟶ J (i + 1))
   (hg : ∀ (i : ℕ) (x : (J i).M), (g (i + 1)).toFun ((g i).toFun x) = 0)
 
-/-- **The double complex of a tower** `J₀ → J₁ → ⋯` of differential graded `A`-modules with
-`g_{i+1} ∘ gᵢ = 0`: the complex of cochain complexes `p ↦ Jₚ^•`, i.e. the double complex
-`K^{p,q} = Jₚ^q` of Stacks 09J0 whose product total complex is the totalization of the tower. -/
+/-- The double complex `K^{p,q} = Jₚ^q` of a tower `J₀ → J₁ → ⋯` with `g_{i+1} ∘ gᵢ = 0`. -/
 @[implicit_reducible]
 def towerDouble :
     HomologicalComplex₂ (ModuleCat.{u} R) (ComplexShape.up ℕ) (ComplexShape.up ℤ) :=
-  CochainComplex.of (fun p => (forgetToCochainComplex A).obj (J p))
-    (fun p => (forgetToCochainComplex A).map (g p))
-    (fun p => by
+  CochainComplex.of (fun p ↦ (forgetToCochainComplex A).obj (J p))
+    (fun p ↦ (forgetToCochainComplex A).map (g p))
+    (fun p ↦ by
       rw [← (forgetToCochainComplex A).map_comp,
         show g p ≫ g (p + 1) = 0 from by
           apply Hom.ext; apply LinearMap.ext; intro x; exact hg p x,
@@ -205,11 +124,10 @@ def towerDouble :
 /-- The `p`-th differential of the double complex of a tower is the cochain map underlying
 `gₚ`. -/
 theorem towerDouble_d (p : ℕ) : (towerDouble J g hg).d p (p + 1) = (g p).toCochainMap :=
-  CochainComplex.of_d (fun p => (forgetToCochainComplex A).obj (J p))
-    (fun p => (forgetToCochainComplex A).map (g p)) p
+  CochainComplex.of_d (fun p ↦ (forgetToCochainComplex A).obj (J p))
+    (fun p ↦ (forgetToCochainComplex A).map (g p)) p
 
-/-- The underlying double complex of abelian groups of the double complex of a tower, which is
-the one Stacks 09J0 is stated for. -/
+/-- The double complex of abelian groups underlying the double complex of a tower. -/
 abbrev towerDoubleAb : HomologicalComplex₂ AddCommGrpCat.{u}
     (ComplexShape.up ℕ) (ComplexShape.up ℤ) :=
   (HomologicalComplex₂.forget₂AddCommGrpCat.{u} R).obj (towerDouble J g hg)
@@ -223,8 +141,7 @@ theorem towerDoubleAb_X_d_apply (p : ℕ) (q : ℤ) (y : (J p).grading q) :
     rw [show ((towerDoubleAb J g hg).X p).d q (q + 1)
         = (forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u}).map
             ((J p).toCochainComplex.d q (q + 1)) from rfl, toCochainComplex_d]
-  rw [hd]
-  rfl
+  exact ConcreteCategory.congr_hom hd _
 
 /-- The horizontal differential of the double complex of a tower is `gₚ`. -/
 theorem towerDoubleAb_d_f_apply (p : ℕ) (q : ℤ) (y : (J p).grading q) :
@@ -234,20 +151,16 @@ theorem towerDoubleAb_d_f_apply (p : ℕ) (q : ℤ) (y : (J p).grading q) :
     rw [show (towerDoubleAb J g hg).d p (p + 1)
         = (CochainComplex.forget₂AddCommGrpCat.{u} R).map ((towerDouble J g hg).d p (p + 1))
           from rfl, towerDouble_d]
-  rw [hd]
-  rfl
+  exact ConcreteCategory.congr_hom (congrArg (HomologicalComplex.Hom.f · q) hd) y
 
-/-! ### The totalization as the product total complex -/
-
-/-- **The components of a homogeneous element of the totalization**, read as a point of
-`Tot_π^n(K) = ∏_{p + q = n} Jₚ^q`: the `(p, q)`-component is the `p`-th component of the
-element, which is homogeneous of degree `q = n - p`. -/
+/-- A homogeneous element of degree `n` of the totalization as an element of `∏_{p + q = n} Jₚ^q`.
+-/
 def towerTotalPi (n : ℤ) (x : (towerTotal J 0 g hg).grading n) :
     ∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, (J i.1.1).grading i.1.2 :=
-  fun i => ⟨towerTotal.π J 0 g hg i.1.1 x.val, by
+  fun i ↦ ⟨towerTotal.π J 0 g hg i.1.1 x.val, by
     have h := (towerTotal.mem_grading_iff J 0 g hg x.val).1 x.property i.1.1
     have hi := i.2
-    rwa [show n - (0 + (i.1.1 : ℤ)) = i.1.2 from by omega] at h⟩
+    rwa [show n - (0 + (i.1.1 : ℤ)) = i.1.2 from by lia] at h⟩
 
 /-- The `(p, q)`-component of `towerTotalPi` is the `p`-th component of the element. -/
 @[simp] theorem towerTotalPi_val (n : ℤ) (x : (towerTotal J 0 g hg).grading n)
@@ -265,22 +178,22 @@ def towerTotalPiHom (n : ℤ) : (towerTotal J 0 g hg).grading n →+
 /-- A homogeneous element of the totalization is determined by its components. -/
 theorem towerTotalPi_injective (n : ℤ) : Function.Injective (towerTotalPi J g hg n) := by
   intro x y h
-  refine Subtype.ext (towerTotal.eq_of_π_eq J 0 g hg fun i => ?_)
-  exact congrArg Subtype.val (congrFun h ⟨(i, n - i), by omega⟩)
+  refine Subtype.ext (towerTotal.eq_of_π_eq J 0 g hg fun i ↦ ?_)
+  exact congrArg Subtype.val (congrFun h ⟨(i, n - i), by lia⟩)
 
 /-- Every point of `Tot_π^n(K)` is the family of components of a homogeneous element of degree
 `n` of the totalization. -/
 theorem towerTotalPi_surjective (n : ℤ) : Function.Surjective (towerTotalPi J g hg n) := by
   intro y
   obtain ⟨z, hz, hzq⟩ := towerTotal.exists_mem_grading J 0 g hg n
-    (fun i => (y ⟨(i, n - i), by omega⟩).val)
-    (fun i => by
-      have := (y ⟨(i, n - i), by omega⟩).property
-      rwa [show n - (0 + (i : ℤ)) = n - (i : ℤ) from by omega])
+    (fun i ↦ (y ⟨(i, n - i), by lia⟩).val)
+    (fun i ↦ by
+      have := (y ⟨(i, n - i), by lia⟩).property
+      rwa [show n - (0 + (i : ℤ)) = n - (i : ℤ) from by lia])
   refine ⟨⟨z, hz⟩, ?_⟩
   funext i
   obtain ⟨⟨p, q⟩, hpq⟩ := i
-  obtain rfl : q = n - (p : ℤ) := by omega
+  obtain rfl : q = n - (p : ℤ) := by lia
   exact Subtype.ext (hzq p)
 
 /-- The degree-`n` part of the totalization is `Tot_π^n(K) = ∏_{p + q = n} Jₚ^q`. -/
@@ -297,10 +210,7 @@ def towerTotalGradingIsoAb (n : ℤ) :
       (towerDoubleAb J g hg).productTotal.X n :=
   AddEquiv.toAddCommGrpIso (towerTotalGradingEquiv J g hg n)
 
-/-- **The components of the twisted differential of the totalization are the components of the
-differential of `Tot_π(K)`.** This is where the signs are checked: at offset `0` the `p`-th
-component of the differential of the totalization is `gₚ₋₁` plus `(-1)^p d_{Jₚ}`, which is
-`HomologicalComplex₂.productTotalDComp`. -/
+/-- The differential of the totalization is the differential of the product total complex. -/
 theorem productTotalD_towerTotalPi (n : ℤ) (x : (towerTotal J 0 g hg).grading n)
     (i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n + 1}) :
     (towerDoubleAb J g hg).productTotalD n (towerTotalPi J g hg n x) i
@@ -308,27 +218,26 @@ theorem productTotalD_towerTotalPi (n : ℤ) (x : (towerTotal J 0 g hg).grading 
   obtain ⟨⟨p, q⟩, h⟩ := i
   refine Subtype.ext ?_
   rcases p with _ | p
-  · obtain rfl : q = n + 1 := by push_cast at h; omega
-    rw [HomologicalComplex₂.productTotalD_apply_zero_left (q' := n) (hq := by omega)
-      (h := h) (h' := by omega), towerDoubleAb_X_d_apply]
+  · obtain rfl : q = n + 1 := by push_cast at h; lia
+    rw [HomologicalComplex₂.productTotalD_apply_zero_left (q' := n) (hq := by lia)
+      (h := h) (h' := by lia), towerDoubleAb_X_d_apply]
     simp only [towerTotalPi_val, gradedDifferential_apply]
     rw [towerTotal.π_d_zero]
     simp
-  · obtain ⟨q', rfl⟩ : ∃ q', q = q' + 1 := ⟨q - 1, by omega⟩
+  · obtain ⟨q', rfl⟩ : ∃ q', q = q' + 1 := ⟨q - 1, by lia⟩
     rw [HomologicalComplex₂.productTotalD_apply_succ (q' := q') (hq := rfl) (h := h)
-      (h' := by push_cast at h ⊢; omega), towerDoubleAb_d_f_apply, towerDoubleAb_X_d_apply]
+      (h' := by push_cast at h ⊢; lia), towerDoubleAb_d_f_apply, towerDoubleAb_X_d_apply]
     change (((g p).gradedMap (q' + 1)
-          (towerTotalPi J g hg n x ⟨(p, q' + 1), by push_cast at h ⊢; omega⟩)
+          (towerTotalPi J g hg n x ⟨(p, q' + 1), by push_cast at h ⊢; lia⟩)
         + (-1 : ℤ) ^ (p + 1) • (J (p + 1)).gradedDifferential q'
-            (towerTotalPi J g hg n x ⟨(p + 1, q'), by push_cast at h ⊢; omega⟩) :
+            (towerTotalPi J g hg n x ⟨(p + 1, q'), by push_cast at h ⊢; lia⟩) :
         (J (p + 1)).grading (q' + 1)) : (J (p + 1)).M) = _
     simp only [AddMemClass.coe_add, AddSubgroupClass.coe_zsmul, towerTotalPi_val,
       gradedDifferential_apply, Hom.gradedMap_apply]
     rw [towerTotal.π_d_succ, zero_add, Int.coe_negOnePow_natCast]
 
-/-- **The complex of abelian groups underlying the totalization of a tower is the product total
-complex of the double complex of the tower.** This is the identification `e` that Stacks 09J0,
-in the form `HomologicalComplex₂.quasiIso_of_isProductTotal`, asks a consumer to supply. -/
+/-- The complex underlying the totalization of a tower is the product total complex of its double
+complex. -/
 def towerTotalProductTotalIso :
     (CochainComplex.forget₂AddCommGrpCat.{u} R).obj
         ((forgetToCochainComplex A).obj (towerTotal J 0 g hg)) ≅
@@ -346,14 +255,10 @@ def towerTotalProductTotalIso :
     funext k
     exact productTotalD_towerTotalPi J g hg i x k)
 
-/-! ### The homomorphism into the totalization as the canonical map to `Tot_π` -/
-
 variable (N : DifferentialGradedModule.{u, u, u} A) (a : N ⟶ towerTotal J 0 g hg) (b : N ⟶ J 0)
 
-/-- The `(p, q)`-component of the image of a homogeneous element of `N` under a homomorphism
-into the totalization whose zeroth component is `b` and whose higher components vanish: it is
-`b` for `p = 0` and zero otherwise, which is exactly the `(p, q)`-component of the canonical map
-`N^• → Tot_π(K)` of Stacks 09J0. -/
+/-- Let `f` be a homomorphism into the totalization with zeroth component `b` and other components
+zero. The `(p, q)`-component of `f x` is `b x` for `p = 0` and zero otherwise. -/
 theorem towerTotalPi_gradedMap
     (h0 : ∀ x : N.M, towerTotal.π J 0 g hg 0 (a.toFun x) = b.toFun x)
     (hs : ∀ (i : ℕ) (x : N.M), towerTotal.π J 0 g hg (i + 1) (a.toFun x) = 0)
@@ -365,7 +270,7 @@ theorem towerTotalPi_gradedMap
           n x i.1.1 i.1.2 i.2 := by
   obtain ⟨⟨p, q⟩, h⟩ := i
   rcases p with _ | p
-  · obtain rfl : q = n := by push_cast at h; omega
+  · obtain rfl : q = n := by push_cast at h; lia
     refine Subtype.ext ?_
     rw [HomologicalComplex₂.toProductTotalComp_zero_left, towerTotalPi_val]
     exact (h0 x.val).trans rfl
@@ -373,10 +278,8 @@ theorem towerTotalPi_gradedMap
     rw [HomologicalComplex₂.toProductTotalComp_succ, towerTotalPi_val]
     exact (hs p x.val).trans (ZeroMemClass.coe_zero _).symm
 
-/-- **A homomorphism into the totalization whose zeroth component is `b` and whose higher
-components vanish becomes, under `towerTotalProductTotalIso`, the canonical map
-`N^• → Tot_π(K)`** of Stacks 09J0. This is the compatibility `he` that
-`HomologicalComplex₂.quasiIso_of_isProductTotal` asks a consumer to supply. -/
+/-- A homomorphism into the totalization with zeroth component `b` and other components zero
+corresponds to the canonical map into the product total complex. -/
 theorem toProductTotal_towerTotal
     (h0 : ∀ x : N.M, towerTotal.π J 0 g hg 0 (a.toFun x) = b.toFun x)
     (hs : ∀ (i : ℕ) (x : N.M), towerTotal.π J 0 g hg (i + 1) (a.toFun x) = 0)
@@ -393,26 +296,16 @@ theorem toProductTotal_towerTotal
 
 end Tower
 
-/-! ### Opcycles of the complex underlying a differential graded module
-
-The object of opcycles in degree `q` of the cochain complex underlying a differential graded
-module `N` is `Coker(d_N^{q-1})`, the second kind of object Stacks 09J0 asks about. The three
-facts needed are that the projection onto it is surjective, that the class of a homogeneous
-element vanishes exactly when the element is a differential, and that it is natural. -/
-
 section Opcycles
 
-/-- The projection onto the opcycles in degree `q` is surjective: it is an epimorphism of
-`R`-modules. -/
+/-- The projection to the opcycles in degree `q` is surjective. -/
 theorem pOpcycles_surjective (N : DifferentialGradedModule.{u, u, u} A) (q : ℤ) :
     Function.Surjective (((forgetToCochainComplex A).obj N).pOpcycles q) := by
   rw [← ModuleCat.epi_iff_surjective]
   infer_instance
 
-/-- An element in the image of a differential of the underlying cochain complex is in the image
-of the differential of the module. The index `m` is arbitrary: when it is not `q - 1` the
-differential of the cochain complex vanishes by the shape of `ComplexShape.up ℤ` and the element
-is zero. -/
+/-- An element in the image of a differential of the underlying complex is in the image of the
+differential of the module. -/
 theorem exists_eq_d_of_d_apply (N : DifferentialGradedModule.{u, u, u} A) (m q : ℤ)
     (v : N.grading m) (y : N.grading q)
     (h : ((forgetToCochainComplex A).obj N).d m q v = y) :
@@ -429,8 +322,7 @@ theorem exists_eq_d_of_d_apply (N : DifferentialGradedModule.{u, u, u} A) (m q :
       simpa using hv
     rw [map_zero, h0]
 
-/-- **A homogeneous element whose class in the opcycles vanishes is a differential.** This is
-the concrete description of the opcycles as a cokernel. -/
+/-- A homogeneous element whose class in the opcycles vanishes is a boundary. -/
 theorem exists_eq_d_of_pOpcycles_eq_zero (N : DifferentialGradedModule.{u, u, u} A) (q : ℤ)
     (y : N.grading q)
     (h : ((forgetToCochainComplex A).obj N).pOpcycles q y = 0) :
@@ -440,7 +332,7 @@ theorem exists_eq_d_of_pOpcycles_eq_zero (N : DifferentialGradedModule.{u, u, u}
   obtain ⟨v, hv⟩ := h2
   exact exists_eq_d_of_d_apply N _ q v y hv
 
-/-- **The class in the opcycles of a differential of a homogeneous element vanishes.** -/
+/-- The class of a boundary in the opcycles vanishes. -/
 theorem pOpcycles_eq_zero_of_eq_d (N : DifferentialGradedModule.{u, u, u} A) (q' q : ℤ) (hq : q' + 1
   = q)
     (y : N.grading q) (w : N.M) (hw : w ∈ N.grading q') (hwy : N.d w = (y : N.M)) :
@@ -450,8 +342,9 @@ theorem pOpcycles_eq_zero_of_eq_d (N : DifferentialGradedModule.{u, u, u} A) (q'
     rw [show ((forgetToCochainComplex A).obj N).d q' (q' + 1)
       = ModuleCat.ofHom (N.gradedDifferential q') from toCochainComplex_d N q']
     exact Subtype.ext hwy
-  rw [← hd, ← ConcreteCategory.comp_apply, HomologicalComplex.d_pOpcycles]
-  rfl
+  rw [← hd]
+  exact ConcreteCategory.congr_hom
+    (HomologicalComplex.d_pOpcycles ((forgetToCochainComplex A).obj N) q' (q' + 1)) ⟨w, hw⟩
 
 /-- Naturality of the projection onto the opcycles, elementwise. -/
 theorem opcyclesMap_pOpcycles {N N' : DifferentialGradedModule.{u, u, u} A} (h : N ⟶ N') (q : ℤ)
@@ -459,9 +352,8 @@ theorem opcyclesMap_pOpcycles {N N' : DifferentialGradedModule.{u, u, u} A} (h :
     HomologicalComplex.opcyclesMap ((forgetToCochainComplex A).map h) q
         (((forgetToCochainComplex A).obj N).pOpcycles q y)
       = ((forgetToCochainComplex A).obj N').pOpcycles q (h.gradedMap q y) := by
-  rw [← ConcreteCategory.comp_apply, HomologicalComplex.p_opcyclesMap,
-    ConcreteCategory.comp_apply]
-  rfl
+  exact ConcreteCategory.congr_hom
+    (HomologicalComplex.p_opcyclesMap ((forgetToCochainComplex A).map h) q) y
 
 /-- The kernel of the projection onto a cokernel is the image. -/
 theorem Hom.cokernelπ_eq_zero_iff {M N : DifferentialGradedModule.{u, u, u} A} (f : Hom M N) (y :
@@ -472,23 +364,18 @@ theorem Hom.cokernelπ_eq_zero_iff {M N : DifferentialGradedModule.{u, u, u} A} 
 
 end Opcycles
 
-/-! ### The resolution tower of Stacks 09KU -/
-
 section Resolution
 
 variable (M : DifferentialGradedModule.{u, u, u} A)
 
-/-- **The injection `M ⟶ I₀` of Stacks 09KT**, assembled at the honest type of `M` out of the
-restatements of `Module/PropertyIResolution.lean`. `DifferentialGradedModule.resolutionφ M 0` is
-a homomorphism out of `resolutionModule M 0`, which is `M` only by default-transparency
-unfolding; this is the same homomorphism with `M` itself as its source. -/
+/-- The homomorphism `M ⟶ I₀`. -/
 def resolutionAug₀ : M ⟶ resolutionI M 0 where
   toFun := resolutionφ₀ M
   map_smul := resolutionφ₀_smul M
   map_grading := resolutionφ₀_grading M
   map_d := LinearMap.ext (resolutionφ₀_d M)
 
-/-- Each injection of the resolution tower is injective, by Stacks 09KT(1). -/
+/-- The map `Mₚ → Iₚ` is injective. -/
 theorem resolutionφ_injective (p : ℕ) : Function.Injective (resolutionφ M p).toFun :=
   (dualResolutionStep (resolutionModule M p)).injective
 
@@ -498,13 +385,11 @@ private theorem resolutionMap_toFun_apply (p : ℕ) (y : (resolutionI M p).M) :
     (resolutionMap M p).toFun y
       = (resolutionφ M (p + 1)).toFun ((Hom.cokernelπ (resolutionφ M p)).toFun y) := rfl
 
-/-- **The kernel of the `p`-th transition map of the resolution tower is the image of the `p`-th
-injection**: `fₚ = (Iₚ ↠ M_{p+1}) ∘ (M_{p+1} ↪ I_{p+1})` with the second map injective, so `fₚ`
-kills exactly what the projection onto the cokernel kills. -/
+/-- The kernel of `Iₚ → I_{p+1}` is the image of `Mₚ → Iₚ`. -/
 theorem resolutionMap_eq_zero_iff (p : ℕ) (y : (resolutionI M p).M) :
     (resolutionMap M p).toFun y = 0 ↔ ∃ x, (resolutionφ M p).toFun x = y := by
   rw [resolutionMap_toFun_apply]
-  refine ⟨fun h => ((resolutionφ M p).cokernelπ_eq_zero_iff y).1
+  refine ⟨fun h ↦ ((resolutionφ M p).cokernelπ_eq_zero_iff y).1
     (resolutionφ_injective M (p + 1) (by rw [h, map_zero])), ?_⟩
   rintro ⟨x, rfl⟩
   rw [((resolutionφ M p).cokernelπ_eq_zero_iff _).2 ⟨x, rfl⟩, map_zero]
@@ -517,9 +402,8 @@ theorem exists_mem_grading_resolutionφ₀ (n : ℤ) (y : (resolutionI M 0).M)
   (resolutionφ M 0).exists_mem_grading_of_mem_range hy
     ((resolutionMap_eq_zero_iff M 0 y).1 h)
 
-/-- Exactness of `Iₚ → I_{p+1} → I_{p+2}` in each degree: a homogeneous element of `I_{p+1}`
-killed by `f_{p+1}` is the image of a homogeneous element of `Iₚ`, because the projection
-`Iₚ ↠ M_{p+1}` is surjective in each degree. -/
+/-- A homogeneous element of the kernel of `I_{p+1} → I_{p+2}` is the image of a homogeneous element
+of `Iₚ`. -/
 theorem exists_mem_grading_resolutionMap (p : ℕ) (n : ℤ) (y : (resolutionI M (p + 1)).M)
     (hy : y ∈ (resolutionI M (p + 1)).grading n) (h : (resolutionMap M (p + 1)).toFun y = 0) :
     ∃ z ∈ (resolutionI M p).grading n, (resolutionMap M p).toFun z = y := by
@@ -529,7 +413,7 @@ theorem exists_mem_grading_resolutionMap (p : ℕ) (n : ℤ) (y : (resolutionI M
   refine ⟨z, hz, ?_⟩
   rw [resolutionMap_toFun_apply, hzx, hxy]
 
-/-- **The double complex `K^{p,q} = Iₚ^q` of the resolution tower of Stacks 09KU.** -/
+/-- The double complex `K^{p,q} = Iₚ^q`. -/
 @[implicit_reducible]
 def resolutionDouble :
     HomologicalComplex₂ (ModuleCat.{u} R) (ComplexShape.up ℕ) (ComplexShape.up ℤ) :=
@@ -549,8 +433,7 @@ theorem resolutionAug₀_w :
       apply Hom.ext; apply LinearMap.ext; intro x; exact resolutionMap_resolutionφ₀ M x,
     Functor.map_zero]
 
-/-- **The augmented complex of complexes `0 → M^• → I₀^• → I₁^• → ⋯`** whose exactness, together
-with that of its complexes of cokernels, is what Stacks 09J0 needs. -/
+/-- The complex of complexes `0 → M^• → I₀^• → I₁^• → ⋯`. -/
 abbrev resolutionAugmented : CochainComplex (CochainComplex (ModuleCat.{u} R) ℤ) ℕ :=
   CochainComplex.augment (resolutionDouble M)
     ((forgetToCochainComplex A).map (resolutionAug₀ M)) (resolutionAug₀_w M)
@@ -559,8 +442,8 @@ abbrev resolutionAugmented : CochainComplex (CochainComplex (ModuleCat.{u} R) �
 homogeneous element. -/
 theorem resolutionDouble_d_f_apply (p : ℕ) (n : ℤ) (y : (resolutionI M p).grading n) :
     ((resolutionDouble M).d p (p + 1)).f n y = (resolutionMap M p).gradedMap n y := by
-  rw [resolutionDouble_d_eq]
-  rfl
+  exact ConcreteCategory.congr_hom
+    (congrArg (HomologicalComplex.Hom.f · n) (resolutionDouble_d_eq ..)) y
 
 /-- The injection `M ⟶ I₀` is injective in each degree. -/
 theorem resolutionAug₀_gradedMap_eq_zero (n : ℤ) (x : M.grading n)
@@ -586,9 +469,7 @@ theorem resolutionAugmented_exact_succ (p : ℕ) (n : ℤ) (y : (resolutionI M (
     (by have hv := congrArg Subtype.val h; simpa using hv)
   exact ⟨⟨z, hz⟩, Subtype.ext hzy⟩
 
-/-- **The first exactness hypothesis of Stacks 09J0**: the complex of complexes
-`0 → M^• → I₀^• → I₁^• → ⋯` is exact. Exactness in the abelian category of cochain complexes is
-degreewise exactness, and degreewise it is the exactness of the resolution tower. -/
+/-- The complex of complexes `0 → M^• → I₀^• → I₁^• → ⋯` is exact. -/
 theorem acyclic_augment_resolution : (resolutionAugmented M).Acyclic := by
   intro j
   rcases j with _ | p
@@ -617,16 +498,8 @@ theorem acyclic_augment_resolution : (resolutionAugmented M).Acyclic := by
       obtain ⟨z, hzy⟩ := resolutionAugmented_exact_succ M p n x₂ hx
       exact ⟨z, (resolutionDouble_d_f_apply M p n z).trans hzy⟩
 
-/-! ### The complexes of cokernels -/
-
-/-- **The core of the second exactness hypothesis of Stacks 09J0.** If the class in
-`Coker(d_{I_p})` of a homogeneous element `y` of `Iₚ` is killed by `fₚ`, then that class is the
-class of the image of a homogeneous element of `Mₚ`.
-
-The chase: `fₚ(y)` is a differential in `I_{p+1}`, so by Stacks 09KT(2) the class of `y` in
-`M_{p+1}` is a differential there, say of `u`; lifting `u` to `v ∈ Iₚ` of degree `q - 1` makes
-`y - d v` vanish in `M_{p+1}`, hence equal to the image of some homogeneous `s ∈ Mₚ`; and
-`d v` dies in the opcycles. -/
+/-- If the class of `y ∈ Iₚ^q` in `Coker(d_{Iₚ})` goes to zero in `Coker(d_{I_{p+1}})`, then it is
+the class of the image of an element of `Mₚ^q`. -/
 theorem exists_grading_pOpcycles_resolutionφ (p : ℕ) (q : ℤ)
     (y : (resolutionI M p).grading q)
     (h : HomologicalComplex.opcyclesMap
@@ -667,8 +540,8 @@ theorem exists_grading_pOpcycles_resolutionφ (p : ℕ) (q : ℤ)
       = y - ⟨(resolutionI M p).d v, hdv⟩ := Subtype.ext hs
   rw [heq, map_sub, hz, sub_zero]
 
-/-- If the class in `Coker(d_{I₀})` of the image of a homogeneous `y ∈ M` vanishes then `φ₀(y)`
-is a differential, so by Stacks 09KT(2) `y` is one too and its own class vanishes. -/
+/-- If the class of the image of `y ∈ M^q` in `Coker(d_{I₀})` vanishes, then the class of `y` in
+`Coker(d_M)` vanishes. -/
 theorem pOpcycles_eq_zero_of_resolutionAug₀ (q : ℤ) (y : M.grading q)
     (h : HomologicalComplex.opcyclesMap ((forgetToCochainComplex A).map (resolutionAug₀ M)) q
       (((forgetToCochainComplex A).obj M).pOpcycles q y) = 0) :
@@ -679,8 +552,7 @@ theorem pOpcycles_eq_zero_of_resolutionAug₀ (q : ℤ) (y : M.grading q)
   obtain ⟨v', hv'mem, hv'⟩ := exists_mem_grading_eq_d M y.property hv
   exact pOpcycles_eq_zero_of_eq_d M (q - 1) q (by ring) y v' hv'mem hv'
 
-/-- **`Coker(d_M) → Coker(d_{I₀})` is injective**, which is Stacks 09KT(2) for the zeroth step
-of the resolution. -/
+/-- The map `Coker(d_M) → Coker(d_{I₀})` is injective. -/
 theorem opcycles_resolutionAug₀_eq_zero (q : ℤ)
     (z : ((forgetToCochainComplex A).obj M).opcycles q)
     (h : HomologicalComplex.opcyclesMap
@@ -725,8 +597,8 @@ theorem opcyclesMap_resolutionDouble_d (p : ℕ) (q : ℤ)
           ((forgetToCochainComplex A).map (resolutionMap M p)) q x := by
   rw [resolutionDouble_d_eq]
 
-/-- **The second exactness hypothesis of Stacks 09J0**: for every `q` the complex of cokernels
-`0 → Coker(d_M^q) → Coker(d_{I₀}^q) → Coker(d_{I₁}^q) → ⋯` is exact. -/
+/-- For every `q` the complex `0 → Coker(d_M^q) → Coker(d_{I₀}^q) → Coker(d_{I₁}^q) → ⋯` is exact.
+-/
 theorem acyclic_opcycles_augment_resolution (q : ℤ) :
     (((HomologicalComplex.opcyclesFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ)
       q).mapHomologicalComplex (ComplexShape.up ℕ)).obj (resolutionAugmented M)).Acyclic := by
@@ -754,13 +626,7 @@ theorem acyclic_opcycles_augment_resolution (q : ℤ) :
       obtain ⟨z, hz⟩ := opcycles_exact_succ M p q x₂ hx
       exact ⟨z, (opcyclesMap_resolutionDouble_d M p q z).trans hz⟩
 
-/-! ### Quasi-isomorphy of the augmentation -/
-
-/-- **Stacks 09KU, second half: the augmentation `M ⟶ I` of the resolution tower is a
-quasi-isomorphism.** Stacks 09J0, in the bridged form
-`HomologicalComplex₂.quasiIso_of_isProductTotal`, is applied to the double complex
-`K^{p,q} = Iₚ^q`, the identification of the complex of abelian groups underlying `I` with
-`Tot_π(K)`, and the two exactness statements above. -/
+/-- The homomorphism `M ⟶ I` is a quasi-isomorphism. -/
 theorem quasiIso_resolutionAug :
     QuasiIso ((forgetToCochainComplex A).map (resolutionAug M)) :=
   HomologicalComplex₂.quasiIso_of_isProductTotal
@@ -772,7 +638,7 @@ theorem quasiIso_resolutionAug :
     (toProductTotal_towerTotal (resolutionI M) (resolutionMap M) (resolutionMap_resolutionMap M)
       M (resolutionAug M) (resolutionAug₀ M)
       (resolutionTotal.π_resolutionAug_zero M)
-      (fun i x => resolutionTotal.π_resolutionAug_succ M i x)
+      (fun i x ↦ resolutionTotal.π_resolutionAug_succ M i x)
       (resolutionAug₀_w M))
 
 end Resolution

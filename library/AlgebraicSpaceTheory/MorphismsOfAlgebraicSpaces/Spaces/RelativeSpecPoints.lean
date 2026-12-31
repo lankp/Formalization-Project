@@ -2,19 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeSpecPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SectionsOfPullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DirectImageAlgebraMorphism
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DirectImageAlgebraMap
 
 /-!
 # The functor of points of the relative spectrum of an algebra sheaf
 
 Let `X` be an algebraic space over a scheme `S` of a big fppf site and let `𝒜` be a sheaf of
 commutative `𝒪_X`-algebras on the small étale site of `X`. A point of the relative spectrum
-`\underline{Spec}_X(𝒜)` of Stacks 081W with values in an object `T` of the site is a point
+`\underline{Spec}_X(𝒜)` with values in an object `T` of the site is a point
 `x ∈ X(T)` together with a morphism of `𝒪_X`-algebras `𝒜 ⟶ x_* 𝒪_T` into the direct image of the
 structure sheaf of `T`. This file defines the presheaf of these points on the big fppf site of `S`,
 together with its projection to `X`.
@@ -60,7 +61,7 @@ instance AlgebraSheaf.small_hom (A C : AlgebraSheaf.{u, u} B S hS F hF) : Small.
     locallySmall_of_faithful
       ((Functor.whiskeringLeft _ _ CommRingCat.{u}).obj
         (equivSmallModel.{u} (SmallEtale B S hS F)).inverse.op)
-  exact small_of_injective (f := fun φ : A ⟶ C => φ.right.hom) fun φ ψ h =>
+  exact small_of_injective (f := fun φ : A ⟶ C ↦ φ.right.hom) fun φ ψ h ↦
     AlgebraSheaf.Hom.ext (Sheaf.hom_ext h)
 
 end Smallness
@@ -213,9 +214,9 @@ variable (A)
 `α : 𝒜 ⟶ x_* 𝒪_T` a morphism of `𝒪_X`-algebras. -/
 def relativeSpecPoints : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u where
   obj T := Shrink.{u} (RelativeSpecPoint B S hS A T.unop)
-  map g := ↾fun p => equivShrink _ (((equivShrink _).symm p).map B S hS g.unop)
-  map_id T := ConcreteCategory.hom_ext _ _ fun p => by simp [RelativeSpecPoint.map_id]
-  map_comp g k := ConcreteCategory.hom_ext _ _ fun p => by simp [RelativeSpecPoint.map_comp]
+  map g := ↾fun p ↦ equivShrink _ (((equivShrink _).symm p).map B S hS g.unop)
+  map_id T := ConcreteCategory.hom_ext _ _ fun p ↦ by simp [RelativeSpecPoint.map_id]
+  map_comp g k := ConcreteCategory.hom_ext _ _ fun p ↦ by simp [RelativeSpecPoint.map_comp]
 
 /-- The values of `AlgebraicGeometry.Space.relativeSpecPoints` are the points of the relative
 spectrum. -/
@@ -233,8 +234,8 @@ theorem relativeSpecPointsEquiv_map {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
 
 /-- **The projection of the relative spectrum to `X`**, forgetting the morphism of algebras. -/
 def relativeSpecPointsπ : relativeSpecPoints B S hS A ⟶ X.1 where
-  app T := ↾fun p => (relativeSpecPointsEquiv B S hS A T.unop p).pt
-  naturality _ _ g := ConcreteCategory.hom_ext _ _ fun p =>
+  app T := ↾fun p ↦ (relativeSpecPointsEquiv B S hS A T.unop p).pt
+  naturality _ _ g := ConcreteCategory.hom_ext _ _ fun p ↦
     congrArg RelativeSpecPoint.pt (relativeSpecPointsEquiv_map B S hS A g.unop p)
 
 /-- The projection to `X` sends a point of the relative spectrum to its underlying point of

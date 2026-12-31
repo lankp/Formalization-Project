@@ -5,9 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.CanonicalDeltaFunctor
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleMorphismHomology
 public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
 public import Preliminaries.DerivedCategories.DerivedCategory.TruncationLevelHomology
+public import Preliminaries.DerivedCategories.Functor
 
 /-!
 # Cohomology of the truncations of the canonical t-structure
@@ -16,7 +17,7 @@ For the canonical t-structure on the derived category of an abelian category, th
 morphisms `X ⟶ τ^{≥ n} X` and `τ^{≤ n} X ⟶ X` induce isomorphisms on cohomology in the degrees
 `≥ n` and `≤ n` respectively: these are AxiomMath's
 `DerivedCategory.isIso_homologyMap_truncGEπ_app` and
-`DCAG.TruncationLevel.isIso_homologyMap_truncLEι_app`.  This file has the isomorphisms, with their
+`DerivedCategory.isIso_homologyMap_truncLEι_app`.  This file has the isomorphisms, with their
 naturality.
 
 ## Main definitions
@@ -53,7 +54,7 @@ lemma homologyTruncGEIso_hom (X : DerivedCategory C) (n i : ℤ) (hi : n ≤ i) 
 /-- The isomorphism `Hⁱ(τ^{≤ n} X) ≅ Hⁱ(X)` for `i ≤ n`, induced by the truncation morphism. -/
 noncomputable def homologyTruncLEIso (X : DerivedCategory C) (n i : ℤ) (hi : i ≤ n) :
     (homologyFunctor C i).obj ((t.truncLE n).obj X) ≅ (homologyFunctor C i).obj X :=
-  have := DCAG.TruncationLevel.isIso_homologyMap_truncLEι_app n i hi X
+  have := DerivedCategory.isIso_homologyMap_truncLEι_app n i hi X
   asIso ((homologyFunctor C i).map ((t.truncLEι n).app X))
 
 /-- For `i ≤ n`, the isomorphism `Hⁱ(τ^{≤ n} X) ≅ Hⁱ(X)` is the map induced on cohomology by the

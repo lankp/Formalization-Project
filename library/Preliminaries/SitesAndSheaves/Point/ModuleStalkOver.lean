@@ -2,61 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Point/ModuleStalkOver.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Abelian.Pseudoelements
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.Algebra.Category.ModuleCat.AB
 public import Mathlib.CategoryTheory.Comma.LocallySmall
 public import Preliminaries.ModulesOnSites.Sheaf.StalkSemilinearComparison
 public import Preliminaries.SitesAndSheaves.Point.LocalizedPoint
 
 /-!
-# The stalk of a sheaf of modules at a point of a localized site
+# Stalks of sheaves of modules on a localized site
 
-Let `(C, J)` be a site, `Φ` a point of it, `V` an object of `C` and `q ∈ Φ.fiber.obj V`, so that
-`Φ.over q` is the point of the localized site `C/V` of Stacks 04H2. For a sheaf of commutative
-rings `O` on `C`, the stalk of `O` at `Φ` is the stalk of its restriction `O.over V` at
-`Φ.over q`. For a sheaf `M` of `O`-modules, the stalk of `M` at `Φ` is likewise the stalk of its
-restriction to `C/V` at `Φ.over q`, and this identification is semilinear over the
-identification of the ring stalks and natural in `M`. This is Stacks 04H2 for sheaves of
-modules: the triangle formed by `Φ.over q`, `Φ` and the localization morphism of ringed topoi
-commutes on stalks of modules.
+Let `Φ` be a point of a site `C`, `V` an object of `C` and `q` in the fibre of `V`. The stalk at
+`Φ` of a sheaf of rings `O` or a sheaf of `O`-modules is the stalk at `Φ.over q` of its
+restriction to `C/V`.
 
 ## Main definitions
 
-* `DCAG.ringStalkOverEquiv` : the stalk of `O` at `Φ` is the stalk of `O.over V` at
-  `Φ.over q`, as commutative rings.
-* `DCAG.moduleStalkOverAddIso` and `DCAG.moduleStalkOverAddEquiv` : the stalk of `M` at `Φ`
-  is the stalk of its restriction at `Φ.over q`, as abelian groups.
-* `DCAG.moduleStalkOverIso` : the same identification, as modules over the stalk of `O`
-  at `Φ`.
-* `DCAG.sheafModuleFiberOverIso` : restricting a sheaf of `O`-modules to `C/V` and taking its
-  stalk at `Φ.over q`, viewed as a module over the stalk of `O` at `Φ`, is the stalk at `Φ`, as
-  an isomorphism of functors.
+* `DCAG.ringStalkOverEquiv`: the isomorphism of the stalks of `O`.
+* `DCAG.moduleStalkOverAddEquiv`: the isomorphism of the stalks of a sheaf of modules, as groups.
+* `DCAG.moduleStalkOverIso`, `DCAG.sheafModuleFiberOverIso`: the same as modules, and naturally in
+  the sheaf.
 
 ## Main results
 
-* `CategoryTheory.GrothendieckTopology.Point.toPresheafFiber_comp_presheafFiberOverIso_hom_app` :
-  the comparison of Stacks 04H2 takes the germ of a section at a neighbourhood of `Φ.over q` to
-  its germ at `Φ`.
-* `DCAG.ringStalkOverEquiv_toPresheafFiber` : the ring comparison matches germs.
-* `DCAG.moduleStalkOverAddEquiv_smul` : the comparison of module stalks is semilinear over the
-  ring comparison.
-
-## Implementation notes
-
-All comparisons are the colimit comparison `presheafFiberOverIso` of Stacks 04H2: on the
-underlying abelian groups no other map occurs. Semilinearity is checked on germs over a common
-neighbourhood of `Φ.over q`, which exists since the category of neighbourhoods of a point is
-cofiltered.
-
-The restriction functor `SheafOfModules.overFunctor (commRingSheafToRingSheaf O) V` takes values
-in sheaves of modules over `(commRingSheafToRingSheaf O).over V`, while the stalk functor at
-`Φ.over q` is the one for sheaves of modules over `commRingSheafToRingSheaf (O.over V)`. The two
-sheaves of rings are equal by definition, both having underlying presheaf
-`(Over.forget V).op ⋙ O.val ⋙ forget₂ CommRingCat RingCat`, so the composite in
-`DCAG.sheafModuleFiberOverIso` typechecks as written.
+* `DCAG.moduleStalkOverAddEquiv_smul`: the isomorphism of the stalks of a sheaf of modules is
+  semilinear.
 
 ## References
 
@@ -75,8 +57,8 @@ variable {C : Type u} [Category.{v} C] [LocallySmall.{w} C] {J : GrothendieckTop
   (Φ : J.Point.{w}) {V : C} (q : Φ.fiber.obj V)
   (A : Type u') [Category.{v'} A] [HasColimitsOfSize.{w, w} A]
 
-/-- The comparison `presheafFiberOverIso` of Stacks 04H2 takes the germ of a section of a
-restricted presheaf at a neighbourhood of `Φ.over q` to the germ of the same section at `Φ`. -/
+/-- The isomorphism of the fibres at `Φ.over q` and at `Φ` sends the germ of a section to its germ.
+-/
 @[reassoc]
 lemma toPresheafFiber_comp_presheafFiberOverIso_hom_app (P : Cᵒᵖ ⥤ A) (W : Over V)
     (y : (Φ.over q).fiber.obj W) :
@@ -97,16 +79,16 @@ section Ring
 
 variable (O : Sheaf J CommRingCat.{w})
 
-/-- The stalk at `Φ` of a sheaf of commutative rings `O` is the stalk at `Φ.over q` of its
-restriction `O.over V` to the localized site: Stacks 04H2 for the sheaf of rings. -/
+/-- The stalk at `Φ` of a sheaf of commutative rings is the stalk at `Φ.over q` of its restriction
+to `C/V`. -/
 def ringStalkOverEquiv :
     (Φ.presheafFiber (A := CommRingCat.{w})).obj O.obj ≃+*
       ((Φ.over q).presheafFiber (A := CommRingCat.{w})).obj (O.over V).obj :=
   ((GrothendieckTopology.Point.presheafFiberOverIso Φ q CommRingCat.{w}).app
     O.obj).symm.commRingCatIsoToRingEquiv
 
-/-- `DCAG.ringStalkOverEquiv` takes the germ at `Φ` of a section over `W.left` to its germ at
-the neighbourhood `(W, y)` of `Φ.over q`. -/
+/-- The isomorphism `ringStalkOverEquiv` sends the germ of a section at `Φ` to its germ at `Φ.over
+q`. -/
 lemma ringStalkOverEquiv_toPresheafFiber (W : Over V) (y : (Φ.over q).fiber.obj W)
     (s : O.obj.obj (op W.left)) :
     ringStalkOverEquiv Φ q O (Φ.toPresheafFiber W.left y.val O.obj s) =
@@ -121,8 +103,8 @@ lemma ringStalkOverEquiv_toPresheafFiber (W : Over V) (y : (Φ.over q).fiber.obj
     ((GrothendieckTopology.Point.presheafFiberOverIso Φ q CommRingCat.{w}).app O.obj).hom_inv_id
     _
 
-/-- The inverse of `DCAG.ringStalkOverEquiv` takes the germ at the neighbourhood `(W, y)` of
-`Φ.over q` of a section over `W.left` to its germ at `Φ`. -/
+/-- The inverse of `ringStalkOverEquiv` sends the germ of a section at `Φ.over q` to its germ at
+`Φ`. -/
 lemma ringStalkOverEquiv_symm_toPresheafFiber (W : Over V) (y : (Φ.over q).fiber.obj W)
     (s : O.obj.obj (op W.left)) :
     (ringStalkOverEquiv Φ q O).symm ((Φ.over q).toPresheafFiber W y (O.over V).obj s) =
@@ -136,11 +118,8 @@ section Module
 variable (O : Sheaf J CommRingCat.{w}) [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [(J.over V).HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
-set_option maxHeartbeats 400000 in
--- the `Iso.refl` steps check stalks of restricted module sheaves against each other by defeq
-/-- The underlying additive comparison of `DCAG.sheafModuleFiberOverIso`: the stalk at
-`Φ.over q` of the restriction of `M` to the localized site is the stalk of `M` at `Φ`, as
-abelian groups. It is `presheafFiberOverIso` for the underlying presheaf of abelian groups. -/
+/-- The stalk at `Φ.over q` of the restriction of a sheaf of modules to `C/V` is its stalk at `Φ`,
+as an isomorphism of abelian groups. -/
 def moduleStalkOverAddIso (M : SheafOfModules.{w} (commRingSheafToRingSheaf O)) :
     (forget₂ _ AddCommGrpCat.{w}).obj ((ModuleCat.restrictScalars
         (ringStalkOverEquiv Φ q O).toRingHom).obj
@@ -170,16 +149,16 @@ def moduleStalkOverAddIso (M : SheafOfModules.{w} (commRingSheafToRingSheaf O)) 
   (Iso.refl _ : (Φ.presheafFiber (A := AddCommGrpCat.{w})).obj M.val.presheaf ≅
     (forget₂ _ AddCommGrpCat.{w}).obj (moduleStalk Φ O M))
 
-/-- `DCAG.moduleStalkOverAddIso` as an additive equivalence between the two module stalks. -/
+/-- The stalk at `Φ.over q` of the restriction of a sheaf of modules to `C/V` is its stalk at `Φ`,
+as an additive equivalence. -/
 def moduleStalkOverAddEquiv (M : SheafOfModules.{w} (commRingSheafToRingSheaf O)) :
     moduleStalk (Φ.over q) (O.over V)
         ((SheafOfModules.overFunctor (commRingSheafToRingSheaf O) V).obj M) ≃+
       moduleStalk Φ O M :=
   (moduleStalkOverAddIso Φ q O M).addCommGroupIsoToAddEquiv
 
-/-- `DCAG.moduleStalkOverAddEquiv` takes the germ at a neighbourhood `(W, y)` of `Φ.over q` of
-a section of the restriction of `M` over `W` to the germ at `Φ` of the same section of `M` over
-`W.left`. -/
+/-- The isomorphism `moduleStalkOverAddEquiv` sends the germ of a section at `Φ.over q` to its germ
+at `Φ`. -/
 lemma moduleStalkOverAddEquiv_moduleStalkGerm
     (M : SheafOfModules.{w} (commRingSheafToRingSheaf O)) (W : Over V)
     (y : (Φ.over q).fiber.obj W) (m : M.val.obj (op W.left)) :
@@ -195,8 +174,8 @@ lemma moduleStalkOverAddEquiv_moduleStalkGerm
     (GrothendieckTopology.Point.toPresheafFiber_comp_presheafFiberOverIso_hom_app Φ q
       AddCommGrpCat.{w} M.val.presheaf W y) m
 
-/-- `DCAG.moduleStalkOverAddEquiv` is compatible with scalars on germs over a common
-neighbourhood `(W, y)` of `Φ.over q`. -/
+/-- The isomorphism `moduleStalkOverAddEquiv` is compatible with the products of germs of functions
+and sections. -/
 lemma moduleStalkOverAddEquiv_toPresheafFiber_smul
     (M : SheafOfModules.{w} (commRingSheafToRingSheaf O)) (W : Over V)
     (y : (Φ.over q).fiber.obj W) (s : (commRingSheafToRingSheaf O).obj.obj (op W.left))
@@ -212,8 +191,8 @@ lemma moduleStalkOverAddEquiv_toPresheafFiber_smul
   have h₃ := moduleStalkOverAddEquiv_moduleStalkGerm Φ q O M W y (s • m)
   exact (congrArg (moduleStalkOverAddEquiv Φ q O M) h₁.symm).trans (h₃.trans h₂)
 
-/-- `DCAG.moduleStalkOverAddEquiv` is semilinear over the inverse of the ring comparison
-`DCAG.ringStalkOverEquiv`. -/
+/-- The isomorphism `moduleStalkOverAddEquiv` is semilinear over the isomorphism of the stalks of
+`O`. -/
 lemma moduleStalkOverAddEquiv_smul (M : SheafOfModules.{w} (commRingSheafToRingSheaf O))
     (r : ((Φ.over q).presheafFiber (A := CommRingCat.{w})).obj (O.over V).obj)
     (n : moduleStalk (Φ.over q) (O.over V)
@@ -241,23 +220,21 @@ lemma moduleStalkOverAddEquiv_smul (M : SheafOfModules.{w} (commRingSheafToRingS
   · exact (ringStalkOverEquiv_symm_toPresheafFiber Φ q O W y _).symm
   · exact (moduleStalkOverAddEquiv_moduleStalkGerm Φ q O M W y _).symm
 
-/-- **Stacks 04H2 for a sheaf of modules.** The stalk at `Φ.over q` of the restriction of a sheaf
-of `O`-modules `M` to the localized site, viewed as a module over the stalk of `O` at `Φ` through
-`DCAG.ringStalkOverEquiv`, is the stalk of `M` at `Φ`. -/
+/-- The stalk at `Φ.over q` of the restriction of a sheaf of modules to `C/V`, as a module over the
+stalk of `O` at `Φ`, is its stalk at `Φ`. -/
 def moduleStalkOverIso (M : SheafOfModules.{w} (commRingSheafToRingSheaf O)) :
     (ModuleCat.restrictScalars (ringStalkOverEquiv Φ q O).toRingHom).obj
         (moduleStalk (Φ.over q) (O.over V)
           ((SheafOfModules.overFunctor (commRingSheafToRingSheaf O) V).obj M)) ≅
       moduleStalk Φ O M :=
-  ModuleCat.isoMk (moduleStalkOverAddIso Φ q O M) (fun r => by
+  ModuleCat.isoMk (moduleStalkOverAddIso Φ q O M) (fun r ↦ by
     ext n
     have h := moduleStalkOverAddEquiv_smul Φ q O M (ringStalkOverEquiv Φ q O r) n
     rw [RingEquiv.symm_apply_apply] at h
     exact h.symm)
 
-/-- `DCAG.moduleStalkOverIso` takes the germ at a neighbourhood `(W, y)` of `Φ.over q` of a
-section of the restriction of `M` over `W` to the germ at `Φ` of the same section of `M` over
-`W.left`. -/
+/-- The isomorphism `moduleStalkOverIso` sends the germ of a section at `Φ.over q` to its germ at
+`Φ`. -/
 lemma moduleStalkOverIso_hom_moduleStalkGerm
     (M : SheafOfModules.{w} (commRingSheafToRingSheaf O)) (W : Over V)
     (y : (Φ.over q).fiber.obj W) (m : M.val.obj (op W.left)) :
@@ -267,15 +244,14 @@ lemma moduleStalkOverIso_hom_moduleStalkGerm
       moduleStalkGerm Φ O M W.left y.val m :=
   moduleStalkOverAddEquiv_moduleStalkGerm Φ q O M W y m
 
-/-- **Stacks 04H2 for sheaves of modules.** Restricting a sheaf of `O`-modules to the localized
-site `C/V`, taking its stalk at the point `Φ.over q` and viewing it as a module over the stalk of
-`O` at `Φ` through `DCAG.ringStalkOverEquiv` is the stalk functor at `Φ`. -/
+/-- Restriction of sheaves of modules to `C/V` followed by the stalk at `Φ.over q` is the stalk at
+`Φ`, as an isomorphism of functors to modules over the stalk of `O` at `Φ`. -/
 def sheafModuleFiberOverIso :
     SheafOfModules.overFunctor (commRingSheafToRingSheaf O) V ⋙
         sheafModuleFiberOfCommRing (Φ.over q) (O.over V) ⋙
           ModuleCat.restrictScalars (ringStalkOverEquiv Φ q O).toRingHom ≅
       sheafModuleFiberOfCommRing Φ O :=
-  NatIso.ofComponents (moduleStalkOverIso Φ q O) (fun {M N} f => by
+  NatIso.ofComponents (moduleStalkOverIso Φ q O) (fun {M N} f ↦ by
     ext n
     obtain ⟨W, y, m, rfl⟩ := toPresheafModuleFiber_jointly_surjective (Φ.over q)
       ((SheafOfModules.overFunctor (commRingSheafToRingSheaf O) V).obj M).val n

@@ -2,47 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/Fppf/ChosenCoverings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.TopologiesOnSchemes.Fppf
 public import SchemeTheory.TopologiesOnSchemes.Smooth.BigSite
 public import SchemeTheory.TopologiesOnSchemes.Syntomic.BigSite
 public import SchemeTheory.TopologiesOnSchemes.Zariski.BigSite
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The Zariski, étale, smooth and syntomic sites carried by a chosen big fppf site
+# The coarser topologies on a big fppf site
 
-Having chosen a big fppf site `Sch_fppf`, one does *not* repeat the construction of a
-size-bounded category of schemes for the coarser topologies. The big Zariski, étale, smooth
-and syntomic sites are declared to have the *same* underlying category `Sch_κ`, and their
-covering families are the sub-collection of the chosen fppf covering families which happen
-to be coverings for the respective topology.
-
-This file records those four sub-collections, the precoverage each presents, and the
-Grothendieck topology each generates.
+Let `Sch_fppf` be a big fppf site. The big Zariski, étale, smooth and syntomic sites have the same
+underlying category. Their coverings are the chosen fppf coverings which are coverings for the
+topology.
 
 ## Main definitions
 
-* `AlgebraicGeometry.BigFppfSite.zariskiCovering`,
-  `AlgebraicGeometry.BigFppfSite.etaleCovering`,
-  `AlgebraicGeometry.BigFppfSite.smoothCovering` and
-  `AlgebraicGeometry.BigFppfSite.syntomicCovering` are the four sub-collections of the
-  chosen fppf covering families of a big fppf site.
-* `AlgebraicGeometry.BigFppfSite.chosenPrecoverage` presents an arbitrary collection of
-  covering families of `Sch_κ` as a precoverage, and the four `*Precoverage`
-  abbreviations apply it to the four sub-collections.
-* `AlgebraicGeometry.BigFppfSite.zariskiTopology`,
-  `AlgebraicGeometry.BigFppfSite.etaleTopology`,
-  `AlgebraicGeometry.BigFppfSite.smoothTopology` and
-  `AlgebraicGeometry.BigFppfSite.syntomicTopology` are the topologies they generate.
+* `AlgebraicGeometry.BigFppfSite.zariskiCovering`, `etaleCovering`, `smoothCovering`,
+  `syntomicCovering`: the chosen coverings.
+* `AlgebraicGeometry.BigFppfSite.zariskiTopology`, `etaleTopology`, `smoothTopology`,
+  `syntomicTopology`: the topologies they generate.
 
-## Main results
+## Implementation notes
 
-* `AlgebraicGeometry.BigFppfSite.mem_chosenPrecoverage_iff`: membership in `chosenPrecoverage`
-  is characterized by a presenting covering family.
+The coverings, precoverages and topologies are abbreviations: they are names for a condition on a
+covering of the fppf site.
 
 ## References
 

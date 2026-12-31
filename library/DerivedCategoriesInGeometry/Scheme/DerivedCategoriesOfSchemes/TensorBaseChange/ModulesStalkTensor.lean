@@ -1,22 +1,30 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/TensorBaseChange/ModulesStalkTensor.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.StalkComplexCriterion
-public import Preliminaries.SheavesOfModules.PullbackTensorIso.Basic
-public import Preliminaries.CohomologyOfSheaves.KFlat.StalkCriterion
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorOnModels
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
+public import Preliminaries.SheavesOfModules.PullbackTensorIso.Basic
+public import Preliminaries.SheavesOnSpaces.Category.ModuleCat.Sheaf.PullbackStalkColimit
 
 /-!
 # The stalk of a tensor product of sheaves of modules on a scheme
 
 For sheaves of modules `M`, `N` on a scheme `X` and a point `x`, the stalk of `M ⊗_{𝒪_X} N` at `x`
-is `M_x ⊗_{𝒪_{X,x}} N_x` (Stacks 01CB), naturally in both variables; the stalk of a pullback
+is `M_x ⊗_{𝒪_{X,x}} N_x` [Stacks, Tag 01CB], naturally in both variables; the stalk of a pullback
 `f^*N` at `x` is `𝒪_{X,x} ⊗_{𝒪_{Y,f(x)}} N_{f(x)}`, computed on germs.
+
+## References
+
+* [Stacks Project, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
 -/
 
 @[expose] public noncomputable section
@@ -32,8 +40,8 @@ open AlgebraicGeometry
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X)
 
-/-- **The stalk of a pullback, on germs.** The identification `𝒪_{X,x} ⊗ N_{f x} ≅ (f^*N)_x`
-carries `1 ⊗ germ a` to the germ of the pullback-unit image of `a`. -/
+/-- The identification `𝒪_{X,x} ⊗ N_{f x} ≅ (f^*N)_x` sends `1 ⊗ germ a` to the germ of the image of
+`a` under the unit of the pullback. -/
 theorem pullbackStalkIso_hom_app_one_tmul (N : Y.Modules) (V : Y.Opens) (hV : f x ∈ V)
     (a : Γ(N, V)) :
     ((pullbackStalkIso f x).hom.app N).hom
@@ -45,7 +53,7 @@ theorem pullbackStalkIso_hom_app_one_tmul (N : Y.Modules) (V : Y.Opens) (hV : f 
     ((Scheme.Modules.pullbackPushforwardAdjunction f).comp (modulesStalkSkyAdjunction X x))
     ((modulesStalkSkyAdjunction Y (f x)).comp
       (ModuleCat.extendRestrictScalarsAdj (f.stalkMap x).hom)) (pushSkyIso f x).hom N
-  exact (congrFun (congrArg (fun ψ => PresheafOfModules.Hom.app ψ.val (op V) a) h) ⟨hV⟩).symm
+  exact (congrFun (congrArg (fun ψ ↦ PresheafOfModules.Hom.app ψ.val (op V) a) h) ⟨hV⟩).symm
 
 end DCAG.ModuleSkyscraper
 
@@ -55,7 +63,7 @@ open AlgebraicGeometry DCAG.SheafOfModules.TensorStalkRingedSpace
 
 variable {X : Scheme.{u}} (x : X)
 
-/-- The module structure of Stacks 01CB on the stalk of a sheaf of modules on a scheme. -/
+/-- The module structure of [Stacks, Tag 01CB] on the stalk of a sheaf of modules on a scheme. -/
 noncomputable local instance stalkModuleScheme (M : X.Modules) :
     Module (X.presheaf.stalk x) (grpStalk X.toRingedSpace M.val x) :=
   stalkModule X.toRingedSpace M.val x

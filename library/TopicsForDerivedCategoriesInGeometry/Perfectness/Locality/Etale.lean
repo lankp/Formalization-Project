@@ -5,6 +5,17 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PullPush
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.Flat
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectEtaleLocalSliceRestriction
@@ -41,7 +52,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 ## Implementation notes
 
 The proof uses AxiomMath's `isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover`
-(Stacks 03H6), `surjective_iff_surjective_pointsMap`,
+(Stacks 03H6), `presheafSurjective_iff_isSurjective_yoneda`,
 `isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme` (Stacks 03JX) and
 `smallEtaleDerivedModulePullbackIsoEtale`.
 
@@ -110,16 +121,15 @@ theorem exists_isEtalePresentation
   let s : yonedaSpace B S hS T ⟶ X := ObjectProperty.homMk c
   have hTc : CompactSpace ((BigFppfOver.toScheme B S hS).obj T) := inferInstance
   have hTqc : IsQuasiCompactSpace B S hS (yoneda.obj T) := isQuasiCompactSpace_yoneda_obj B S hS hTc
-  have hTqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (yoneda.obj T) :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj T) B.contains_terminal
+  have hTqs : IsAbsolutelyQuasiSeparated B S hS (yoneda.obj T) :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj T)
       ⟨T, inferInstance, ⟨Functor.representableByEquiv.symm (Iso.refl _)⟩⟩
   refine ⟨T, s, haff, ⟨⟨T, ⟨Iso.refl _⟩⟩, het, ⟨isLocallyOfFinitePresentation_of_isEtale B S hS het,
-    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal X.2
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2
       hXqs hTqc c,
       (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
-        B.contains_terminal
       (isAlgebraicSpace_yoneda B S hS T) hTqs c⟩, ?_⟩⟩
-  exact (surjective_iff_surjective_pointsMap B S hS X.1 X.2 T c).1 hsurj
+  exact (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 T c).1 hsurj
 
 /-- **Lemma 3.5** (`lem:perf_pullback_characterize`), second claim ("Moreover"): for any algebraic
 space `X`, any étale surjective morphism `s : U ⟶ X` and any `E ∈ D(X)`, if `Ls^*E` is perfect then

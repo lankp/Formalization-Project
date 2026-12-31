@@ -2,113 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorExactness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Free
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
-public import Mathlib.CategoryTheory.Limits.ExactFunctor
-public import Mathlib.CategoryTheory.Abelian.ShortExact
-public import Mathlib.RingTheory.Flat.Basic
-public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
-public import Preliminaries.ModulesOnSites.Sheaf.Algebras
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.ModulesOnSites.Flat
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 
 /-!
-# The objectwise tensor product of presheaves of modules and sheafification
+# Tensor products of presheaves of modules and local bijections
 
-Let `O` be a presheaf of commutative rings on a category `C`. The *objectwise tensor product*
-of two presheaves of `O`-modules `G` and `F` is the presheaf of modules
-`U ↦ G(U) ⊗_{O(U)} F(U)`. Tensoring sheaves of modules is this construction followed by
-sheafification, which is the functor whose exactness defines flatness of a sheaf of modules
-(Stacks 03ER).
-
-The main result is that **sheafification does not see a local bijection in either tensor
-factor**: if `α : M ⟶ M'` is locally injective and locally surjective, then so are
-`(presheafTensorRight N).map α` and `tensorMapRight M α`. This is the technical heart of the
-statement that the tensor product of sheaves of modules only depends on the sheafifications
-of its arguments; it is what makes a presheaf-level computation of a tensor product legitimate
-after sheafifying, and it is the form in which "tensoring commutes with sheafification" is
-consumed by the exactness arguments of Stacks 03EX and 03ET.
-
-The proof is not an element chase. Rather, by the universal property `tensorHomEquiv` below,
-morphisms out of the objectwise tensor product are bilinear maps on sections, and
-`DCAG.BilinearMap.compLeftEquiv` already says that restricting a bilinear
-map into a *sheaf* along a locally bijective morphism is a bijection. Conjugating that
-bijection through the sheafification adjunction shows that sheafification inverts the induced
-morphism of tensor products, and `GrothendieckTopology.W_iff_isLocallyBijective` converts that
-back into local bijectivity.
+Let `O` be a presheaf of commutative rings on a site.
 
 ## Main definitions
 
-* `DCAG.presheafTensorObj` is the objectwise tensor product of two presheaves of
-  modules, whose two module universes are independent of each other and of the ring universe.
-* `DCAG.presheafTensorRight` is the functor given by tensoring on the right by a
-  fixed presheaf of modules, and `DCAG.tensorMapRight` is the morphism
-  obtained by tensoring a morphism in the second variable.
-* `DCAG.IsFlat` and `AlgebraicGeometry.SheafOfModules.IsFlat` define flatness of a
-  presheaf, respectively sheaf, of modules as exactness of tensoring on the right with it.
-* The native bifunctor `DCAG.SheafOfModules.Tensor.sheafTensor` supplies the endofunctor
-  `G ↦ (G ⊗ F)^#` by fixing its right-hand argument.
+* `DCAG.presheafTensorRight`: the functor `- ⊗ F` on presheaves of modules.
+* `DCAG.tensorHomEquiv`: the morphisms out of a tensor product are the bilinear maps.
 
 ## Main results
 
-* `DCAG.tensorHomEquiv`: the universal property of `presheafTensorObj`, namely
-  that morphisms out of it are exactly the bilinear maps on sections.
-* `DCAG.PresheafOfModules.isIso_sheafification_map_tensorRight_map` and
-  `DCAG.PresheafOfModules.isIso_sheafification_map_tensorMapRight`: sheafification turns the
-  morphism of tensor products induced by a locally bijective morphism into an isomorphism.
-* `DCAG.PresheafOfModules.isLocallyInjective_tensorRight_map`,
-  `isLocallySurjective_tensorRight_map`, `isLocallyInjective_tensorMapRight` and
-  `isLocallySurjective_tensorMapRight`: the same statement in the form in which it is used,
-  namely that tensoring preserves local bijectivity in each variable.
-* `DCAG.SheafOfModules.sheafTensorRight_shortExact_of_flat_factor`: tensoring a short exact
-  sequence of sheaves of modules by a *flat* sheaf of modules gives a short exact sequence.
-  This is the formal consequence of flatness being defined as exactness of the tensor functor;
-  it is **not** Stacks 03EX, whose hypothesis is flatness of the third term of the sequence
-  rather than of the sheaf being tensored with.
-
-## Implementation notes
-
-The objectwise tensor product is built by hand rather than taken from Mathlib's monoidal
-structure on presheaves of modules, because that structure forces the module universe to equal
-the ring universe: `PresheafOfModules.Monoidal.tensorObj` in
-`Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal` declares its factors as
-`PresheafOfModules.{u} (R ⋙ forget₂ _ _)` for `R : Cᵒᵖ ⥤ CommRingCat.{u}`, one universe `u` for
-both. The statements here keep them independent. The ring presheaf is one of commutative
-rings, which is what the tensor product of two modules over it requires; the module universes
-of the two factors are independent and the result lies in their maximum.
-
-The comparison results are stated for a locally bijective morphism `α₀ : ringPresheaf O ⟶ R.obj`
-from the ring presheaf to a sheaf of rings, which is the generality in which Mathlib's
-`PresheafOfModules.sheafification` is defined; the case of interest takes `α₀` to be the
-identity of the ring presheaf underlying a sheaf of commutative rings.
-
-**No declaration forces a module universe here to equal the ring universe `w`.** Mathlib's
-`PresheafOfModules.sheafification` keeps its module universe `v` independent of its ring
-universe `u`, and `DCAG.BilinearMap` together with the
-extension-along-a-local-bijection theorem it supplies
-(`DCAG.BilinearMap.compLeftEquiv` and `compRightEquiv`) is stated at
-three independent module universes. The only constraints are the ones typing forces:
-`presheafTensorObj M N` lies in `PresheafOfModules.{max z₁ z}` when `M` is at `z₁` and `N` at `z`,
-so a
-morphism out of it has its target in that same universe, and sheafifying such a morphism needs
-`J.WEqualsLocallyBijective AddCommGrpCat.{max z₁ z}` and
-`HasWeakSheafify J AddCommGrpCat.{max z₁ z}`. Taking `z₁ = z = w` recovers the earlier
-single-universe form of every statement in the `UniversalProperty` and `Comparison` sections.
-
-`DCAG.isSheaf_forget_restrictScalars` and
-`DCAG.W_toPresheaf_map_of_isIso` mention no tensor product, so they are
-stated at their own free module universe `t` rather than at `max z₁ z`. This is not only more
-general: a caller that supplies the morphism as `_` and lets its universe be inferred from a
-hypothesis needs the universe to be a bare variable, because Lean's unifier assigns
-`?t := w` but gets stuck on `max ?z₁ ?z =?= w`.
+* `DCAG.isIso_sheafification_map_tensorRight_map`: the tensor product with a presheaf of modules
+  preserves the morphisms inverted by sheafification.
+* `DCAG.SheafOfModules.sheafTensorRight_shortExact_of_flat_factor`: the tensor product with a flat
+  sheaf of modules preserves short exact sequences.
 
 ## References
 
@@ -128,15 +48,6 @@ universe v u w z z₁ t
 namespace DCAG
 
 variable {C : Type u} [Category.{v} C]
-
-/-- A morphism such that precomposition with it is bijective on morphisms into every object
-is an isomorphism. -/
-lemma isIso_of_bijective_precomp {D : Type*} [Category D] {X Y : D} (u : X ⟶ Y)
-    (h : ∀ Z : D, Function.Bijective (fun (ψ : Y ⟶ Z) ↦ u ≫ ψ)) : IsIso u := by
-  obtain ⟨v, hv⟩ := (h X).2 (𝟙 X)
-  refine ⟨v, hv, (h Y).1 ?_⟩
-  change u ≫ v ≫ u = u ≫ 𝟙 Y
-  rw [← Category.assoc, show u ≫ v = 𝟙 X from hv, Category.id_comp, Category.comp_id]
 
 variable {O : Cᵒᵖ ⥤ CommRingCat.{w}}
 
@@ -159,14 +70,11 @@ noncomputable def presheafTensorObj
   map f := ModuleCat.tensorRestrictMap ((ringPresheaf O).map f).hom
     (G.restrictₛₗ f) (F.restrictₛₗ f)
   map_id X := by
-    apply ModuleCat.hom_ext
-    apply TensorProduct.ext
+    refine ModuleCat.hom_ext (TensorProduct.ext ?_)
     ext x y
-    change AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G F (𝟙 X)
-        (x ⊗ₜ[(ringPresheaf O).obj X] y) = _
-    rw [tensorMap_tmul]
-    simp
-    rfl
+    exact (tensorMap_tmul ..).trans (congrArg₂
+      (fun (a : G.obj X) (b : F.obj X) ↦ a ⊗ₜ[(ringPresheaf O).obj X] b)
+      (ConcreteCategory.congr_hom (G.map_id X) x) (ConcreteCategory.congr_hom (F.map_id X) y))
   map_comp f g := by
     apply ModuleCat.hom_ext
     apply TensorProduct.ext
@@ -212,17 +120,11 @@ noncomputable def presheafTensorRight (F : PresheafOfModules.{z} (ringPresheaf O
         exact congrArg₂ (fun a b ↦ a ⊗ₜ[(ringPresheaf O).obj Y] b)
           (PresheafOfModules.naturality_apply φ f x) rfl }
   map_id G := by
-    apply PresheafOfModules.hom_ext
-    intro X
-    apply ModuleCat.hom_ext
-    apply TensorProduct.ext
+    refine PresheafOfModules.hom_ext fun X ↦ ModuleCat.hom_ext (TensorProduct.ext ?_)
     ext x y
     rfl
   map_comp φ ψ := by
-    apply PresheafOfModules.hom_ext
-    intro X
-    apply ModuleCat.hom_ext
-    apply TensorProduct.ext
+    refine PresheafOfModules.hom_ext fun X ↦ ModuleCat.hom_ext (TensorProduct.ext ?_)
     ext x y
     rfl
 
@@ -344,8 +246,8 @@ lemma BilinearMap.ofTensorHom_app (φ : presheafTensorObj M N ⟶ P) (X : Cᵒ�
     (y : N.obj X) :
     (BilinearMap.ofTensorHom φ).app X x y = tensorHomCurry φ X x y := rfl
 
-/-- **Universal property of the objectwise tensor product of presheaves of modules.**
-Morphisms out of `presheafTensorObj M N` are the same thing as bilinear maps on sections. -/
+/-- Universal property of the objectwise tensor product of presheaves of modules. Morphisms out of
+`presheafTensorObj M N` are the same thing as bilinear maps on sections. -/
 @[simps]
 noncomputable def tensorHomEquiv : (presheafTensorObj M N ⟶ P) ≃ BilinearMap M N P where
   toFun := BilinearMap.ofTensorHom
@@ -395,8 +297,7 @@ private lemma isIso_sheafification_map_of_bijective_precomp {J : GrothendieckTop
       (φ : Q ⟶ ((_root_.SheafOfModules.forget R ⋙ PresheafOfModules.restrictScalars α₀).obj F)) ↦
         u ≫ φ)) :
     IsIso ((PresheafOfModules.sheafification (R := R) α₀).map u) := by
-  apply isIso_of_bijective_precomp
-  intro F
+  refine isIso_of_coyoneda_map_bijective _ fun F ↦ ?_
   exact bijective_of_equiv_comp _ _ _ _
     ((PresheafOfModules.sheafificationAdjunction (R := R) α₀).homEquiv_naturality_left u) (h F)
 
@@ -413,10 +314,8 @@ variable {M M' : PresheafOfModules.{z₁} (ringPresheaf O)}
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{max z₁ z}]
   [HasWeakSheafify J AddCommGrpCat.{max z₁ z}] in
-/-- Precomposition with `(presheafTensorRight N).map α`, for `α` locally bijective, is a bijection
-on
-morphisms from the objectwise tensor product into a presheaf of modules whose underlying
-presheaf is a sheaf. -/
+/-- Let `α` be locally bijective. The composition with `α ⊗ N` is a bijection on the morphisms to a
+presheaf of modules that is a sheaf. -/
 lemma bijective_precomp_tensorRight_map (α : M ⟶ M')
     [Presheaf.IsLocallySurjective J ((PresheafOfModules.toPresheaf _).map α)]
     [Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf _).map α)]
@@ -441,10 +340,7 @@ lemma bijective_precomp_tensorMapRight (α : N ⟶ N')
   exact bijective_of_equiv_comp tensorHomEquiv tensorHomEquiv _ _
     (tensorHomEquiv_comp_tensorMapRight α) (BilinearMap.compRightEquiv (M := M) hP α).bijective
 
-/-! ### Statements at a single module universe
-
-The next two lemmas mention no tensor product, so their module universe `t` is free rather
-than of the form `max z₁ z`. -/
+/-! ### One universe of modules -/
 
 omit [Presheaf.IsLocallyInjective J α₀] [Presheaf.IsLocallySurjective J α₀]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max z₁ z}]
@@ -474,14 +370,11 @@ lemma W_toPresheaf_map_of_isIso {P Q : PresheafOfModules.{t} (ringPresheaf O)}
 
 end SingleUniverse
 
-/-! ### Statements about the objectwise tensor product
-
-Sheafifying a morphism out of `presheafTensorObj M N` needs the sheafification instances at the
-module universe `max z₁ z` that `presheafTensorObj` lands in. -/
+/-! ### Tensor products of presheaves of modules -/
 
 section TensorSheafification
 
-/-- **Sheafification does not see a local bijection in the first tensor factor.** -/
+/-- The sheafification of `α ⊗ N` is an isomorphism for a locally bijective `α`. -/
 lemma isIso_sheafification_map_tensorRight_map (α : M ⟶ M')
     [Presheaf.IsLocallySurjective J ((PresheafOfModules.toPresheaf _).map α)]
     [Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf _).map α)] :
@@ -490,7 +383,7 @@ lemma isIso_sheafification_map_tensorRight_map (α : M ⟶ M')
   exact isIso_sheafification_map_of_bijective_precomp α₀ _
     fun F ↦ bijective_precomp_tensorRight_map α (isSheaf_forget_restrictScalars α₀ F)
 
-/-- **Sheafification does not see a local bijection in the second tensor factor.** -/
+/-- The sheafification of `M ⊗ β` is an isomorphism for a locally bijective `β`. -/
 lemma isIso_sheafification_map_tensorMapRight (α : N ⟶ N')
     [Presheaf.IsLocallySurjective J ((PresheafOfModules.toPresheaf _).map α)]
     [Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf _).map α)] :
@@ -500,8 +393,8 @@ lemma isIso_sheafification_map_tensorMapRight (α : N ⟶ N')
 
 include α₀ in
 variable (N) in
-/-- **Tensoring preserves local injectivity in the first variable**: if `α` is locally
-bijective then so is `(presheafTensorRight N).map α`. -/
+/-- Tensoring preserves local injectivity in the first variable: if `α` is locally bijective then so
+is `(presheafTensorRight N).map α`. -/
 lemma isLocallyInjective_tensorRight_map (α : M ⟶ M')
     [Presheaf.IsLocallySurjective J ((PresheafOfModules.toPresheaf _).map α)]
     [Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf _).map α)] :
@@ -517,12 +410,7 @@ end Comparison
 variable {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
-/-- The underlying sheaf of rings of a sheaf of commutative rings.
-
-Named `commRingSheafToRingSheaf` rather than `ringSheaf` because
-`Preliminaries.ModulesOnSites.Sheaf.ToposPushforward` declares a `DCAG.ringSheaf`
-in this same namespace; two declarations of one name made the two modules impossible to
-co-import, which would have broken the umbrella on regeneration. -/
+/-- The underlying sheaf of rings of a sheaf of commutative rings. -/
 abbrev commRingSheafToRingSheaf (O : Sheaf J CommRingCat.{w}) : Sheaf J RingCat.{w} :=
   (sheafCompose J (forget₂ CommRingCat RingCat)).obj O
 
@@ -534,12 +422,8 @@ variable {O : Sheaf J CommRingCat.{w}} [HasSheafify J AddCommGrpCat.{z}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- Tensoring a short exact sequence of sheaves of modules by a **flat** sheaf of modules
-gives a short exact sequence.
-
-This is the direct consequence of flatness being *defined* as exactness of the tensor functor.
-It is not Stacks 03EX, which instead assumes that the third term of the short exact sequence
-is flat and allows the sheaf being tensored with to be arbitrary. -/
+/-- Tensoring a short exact sequence of sheaves of modules by a flat sheaf of modules gives a short
+exact sequence. -/
 theorem sheafTensorRight_shortExact_of_flat_factor
     (S : ShortComplex (_root_.SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf O)))
     (G : _root_.SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf O))

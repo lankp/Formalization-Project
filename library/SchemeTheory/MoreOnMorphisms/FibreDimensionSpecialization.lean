@@ -2,41 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/CohenMacaulay/FibreDimensionSpecialization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.Topology.Inseparable
-public import Mathlib.Topology.NoetherianSpace
 public import SchemeTheory.MoreOnMorphisms.FibrewiseDenseRelativeDimension
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Equidimensional
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.RelativeDimension
-public import SchemeTheory.Varieties.Defs.Dimension.Components
 public import SchemeTheory.Varieties.GeometricFieldChange.QuasiFiniteCodimensionOne
-public import Preliminaries.Topology.Dimension.Krull
-public import Preliminaries.Topology.Dimension.LocalKrullDim
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Fibre dimension along a specialization
 
-For a flat morphism locally of finite presentation, specializing from a point which is generic
-in an irreducible component of its fibre preserves the local dimension of the fibre.
-
 ## Main results
 
-* `AlgebraicGeometry.topologicalKrullDimAt_fiber_eq_of_specialization_of_mem_genericPoints`
-  states invariance of local fibre dimension under such a specialization.
-
-## Implementation notes
-
-The points of the fibres corresponding to points of the source are represented by
-`AlgebraicGeometry.Scheme.Hom.asFiber`. Membership in `genericPoints` expresses being the
-generic point of an irreducible component. The proof locates the point in one of the pieces of
-constant relative dimension supplied by
-`AlgebraicGeometry.exists_open_relativeDimension_fiberwise_dense`, which is possible because
-those pieces are fibrewise dense and a generic point of an irreducible component of a
-Noetherian space lies in every dense open subset.
+* `AlgebraicGeometry.topologicalKrullDimAt_fiber_eq_of_specialization_of_mem_genericPoints`: for a
+  flat morphism locally of finite presentation, the local dimension of the fibres is the same at
+  `x'` and at a specialization `x` that is a generic point of its fibre.
+* `AlgebraicGeometry.isNowhereDense_fiberι_preimage_iff_of_isHomeomorph`: being nowhere dense in the
+  fibres is invariant under homeomorphisms of source and target.
 
 ## References
 
@@ -51,10 +35,10 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 054U.** For a flat morphism locally of finite presentation, local
-dimension in the fibres is constant along a specialization whose endpoint is generic in an
-irreducible component of its fibre. -/
-@[stacks 054U, ega "IV 12.2.1.1" "partial"]
+/-- Let `f` be flat and locally of finite presentation, and let `x' ⤳ x` be a specialization such
+that `x` is a generic point of an irreducible component of its fibre.  Then the local dimensions of
+the fibres at `x'` and at `x` are equal.  See also [EGA IV, 12.2.1.1]. -/
+@[stacks 054U]
 public theorem topologicalKrullDimAt_fiber_eq_of_specialization_of_mem_genericPoints
     {X S : Scheme.{u}} (f : X ⟶ S) [Flat f] [LocallyOfFinitePresentation f]
     {x' x : X} (hxx : x' ⤳ x)
@@ -72,7 +56,8 @@ public theorem topologicalKrullDimAt_fiber_eq_of_specialization_of_mem_genericPo
   have hopen : IsOpen ((f.fiberι (f x)) ⁻¹' (((iSup U : X.Opens) : Set X))) :=
     (iSup U).2.preimage (f.fiberι (f x)).continuous
   have hxm : x ∈ (((iSup U : X.Opens) : Set X)) := by
-    have hm := scheme_genericPoints_mem_dense_open (f.fiber (f x)) hopen (hdense (f x)) hx
+    have hm :=
+      Scheme.mem_of_mem_genericPoints_of_isOpen_of_dense (f.fiber (f x)) hopen (hdense (f x)) hx
     simpa only [Set.mem_preimage, f.fiberι_asFiber] using hm
   obtain ⟨d, hxd⟩ : ∃ d, x ∈ U d := by
     change x ∈ (iSup U : X.Opens) at hxm
@@ -81,40 +66,22 @@ public theorem topologicalKrullDimAt_fiber_eq_of_specialization_of_mem_genericPo
       (hxx.mem_open (U d).2 hxd)).trans
     (topologicalKrullDimAt_fiber_eq_of_relativeDimension f (U d) d (hrel d) x hxd).symm
 
-/-! ### Nowhere density in fibres is topological
+/-! ### Nowhere dense subsets of fibres -/
 
-Nowhere density of a subset in a fibre is a condition on the underlying topology alone, so it is
-transported by any homeomorphism of the situation. These three lemmas are stated here because the
-spreading-out arguments which consume Stacks 054U need them and this is the common ancestor of
-those arguments; they use nothing of the fibre dimension developed above.
--/
-
-/-- Nowhere density in the fibre depends only on the point of the base. -/
+/-- A subset that is nowhere dense in the fibre over `y` is so in the fibre over an equal point. -/
 public theorem isNowhereDense_fiberι_preimage_congr {X Y : Scheme.{u}} (f : X ⟶ Y) (y y' : Y)
     (h : y = y') (Z : Set X) (hnd : IsNowhereDense ((f.fiberι y) ⁻¹' Z)) :
     IsNowhereDense ((f.fiberι y') ⁻¹' Z) :=
   h ▸ hnd
 
-/-- Nowhere density is invariant under a homeomorphism: interior and closure commute with the
-image along it. -/
+/-- A subset is nowhere dense if and only if its image under a homeomorphism is. -/
 public theorem isNowhereDense_image_homeomorph_iff {A B : Type*} [TopologicalSpace A]
     [TopologicalSpace B] (e : A ≃ₜ B) (S : Set A) : IsNowhereDense S ↔ IsNowhereDense (e '' S) := by
-  rw [IsNowhereDense, IsNowhereDense]
-  refine ⟨fun h => ?_, fun h => ?_⟩
-  · have h' := congrArg (fun T : Set A => e '' T) h
-    rw [e.image_interior, e.image_closure] at h'
-    simpa using h'
-  · have h' := congrArg (fun T : Set B => e.symm '' T) h
-    rw [e.symm.image_interior, e.symm.image_closure] at h'
-    have himage : e.symm '' (e '' S) = S := by ext x; simp
-    rw [himage] at h'
-    simpa using h'
+  rw [IsNowhereDense, IsNowhereDense, ← e.image_closure, ← e.image_interior, Set.image_eq_empty]
 
-/-- Nowhere density in fibres is invariant under a homeomorphism of the whole situation: if
-`a : X' ⟶ X` and `b : Y' ⟶ Y` are homeomorphisms making the square with `g : X' ⟶ Y'` and
-`f : X ⟶ Y` commute on points, and `A ⊆ X'` is the preimage of `B ⊆ X` under `a`, then `A` is
-nowhere dense in the fibre of `g` over `y'` exactly when `B` is nowhere dense in the fibre of `f`
-over `b y'`. -/
+/-- Let `a : X' ⟶ X` and `b : Y' ⟶ Y` be homeomorphisms that commute with `g : X' ⟶ Y'` and `f : X ⟶
+Y` on points, and let `A` be the preimage of `B ⊆ X` under `a`.  Then `A` is nowhere dense in the
+fibre of `g` over `y'` if and only if `B` is nowhere dense in the fibre of `f` over `b y'`. -/
 public theorem isNowhereDense_fiberι_preimage_iff_of_isHomeomorph {X X' Y Y' : Scheme.{u}}
     (f : X ⟶ Y) (g : X' ⟶ Y') (a : X' ⟶ X) (b : Y' ⟶ Y) (ha : IsHomeomorph a)
     (hb : IsHomeomorph b) (hcomm : ∀ x', f (a x') = b (g x')) (y' : Y') (A : Set X') (B : Set X)
@@ -131,11 +98,10 @@ public theorem isNowhereDense_fiberι_preimage_iff_of_isHomeomorph {X X' Y Y' : 
   have heval (z : g.fiber y') : f.fiberι (b y') (e z) = a (g.fiberι y' z) := by
     change f.fiberι (b y') ((f.fiberHomeo (b y')).symm
       ((aH.sets hsets) ((g.fiberHomeo y') z))) = _
-    rw [Scheme.Hom.fiberι_fiberHomeo_symm]
-    rfl
+    exact Scheme.Hom.fiberι_fiberHomeo_symm ..
   have himage : e '' ((g.fiberι y') ⁻¹' A) = (f.fiberι (b y')) ⁻¹' B := by
     ext z
-    refine ⟨?_, fun hz => ?_⟩
+    refine ⟨?_, fun hz ↦ ?_⟩
     · rintro ⟨z', hz', rfl⟩
       change f.fiberι (b y') (e z') ∈ B
       rw [heval]

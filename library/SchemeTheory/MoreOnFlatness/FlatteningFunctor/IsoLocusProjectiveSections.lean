@@ -2,71 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/FlatteningFunctor/IsoLocusProjectiveSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
+public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.RegularCategory.Basic
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.RingTheory.Flat.LocallyFree
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
 public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeIso.Reduction
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 public import SchemeTheory.MoreOnFlatness.Flattening.VanishingAfterBaseChange
 public import SchemeTheory.MoreOnFlatness.FlatteningFunctor.AffineTestReduction
-public import SchemeTheory.MoreOnFlatness.FlatteningFunctors.AffineChartBaseChange
 public import SchemeTheory.PropertiesOfSchemes.AffineSections
-public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
+public import SchemeTheory.PropertiesOfSchemes.FreeSections
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 
 /-!
 # The isomorphism locus of a surjection with projective sections
 
-Let `f : X ⟶ S` be a morphism of affine schemes and let `u : F ⟶ G` be a surjection of
-quasi-coherent modules on `X` whose source has projective module of global sections over
-`Γ(S, 𝒪_S)`.  Then the locus on which `u` becomes an isomorphism after base change is cut out by a
-closed subscheme of `S`: the functor
-`DCAG.Flatness.ModuleMapBaseChangeSituation.isomorphismFunctor` is represented by a closed
-immersion into `S`.
-
-This is the affine case in which the devissage of
-[Stacks, Tag 05PF](https://stacks.math.columbia.edu/tag/05PF) terminates, and the construction of
-the closed subscheme is Tag 05PE: a surjection out of a projective module has an ideal of the base
-ring which, after every base change, vanishes exactly when the map becomes bijective.
-
-Three steps translate that algebraic statement into the geometric one.
-
-*The direct image.*  For a morphism `f : X ⟶ S` with `X` affine, invertibility of a homomorphism
-of quasi-coherent modules on `X` is equivalent to invertibility of its direct image, since the
-direct image is tested on global sections and over an affine scheme a homomorphism is invertible
-exactly when it is on global sections.  Affine base change — Tag 02KG, in the form
-`DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom` —
-identifies the inverse image of the direct image along a base change with the direct image of the
-inverse image, so the isomorphism condition over `Spec B` becomes invertibility of an inverse
-image on `S` of a single homomorphism of quasi-coherent modules on `S`.
-
-*The dictionary with modules.*  Over an affine scheme a homomorphism of quasi-coherent modules is
-the associated sheaf of its homomorphism of modules of global sections, and the inverse image
-along `Spec φ` of an associated sheaf is the associated sheaf of the extension of scalars along
-`φ` (Tag 01I9).  So the isomorphism condition over `Spec B` is bijectivity of an extension of
-scalars, which is what Tag 05PE controls.
-
-*Affine test schemes suffice.*  An ideal of the base ring cutting out the locus on the spectra of
-its algebras cuts it out on every scheme over `S`, by
-`DCAG.Flatness.ModuleMapBaseChangeSituation.isoFactorizationCriterion_of_affineTests`.
+Let `f : X ⟶ S` be a morphism of affine schemes and `u : F ⟶ G` a surjection of
+quasi-coherent modules on `X`, such that the global sections of `F` are projective over the
+functions of `S`.
 
 ## Main results
 
-* `DCAG.Flatness.ModuleMapBaseChangeSituation.isoFactorizationCriterion_of_specTests`: spectra
-  of rings suffice as test schemes for the factorization criterion.
-* `DCAG.Flatness.ModuleMapBaseChangeSituation.exists_ideal_isIso_pullback_iff`: an ideal of the
-  base ring cutting out the locus, for a surjection of quasi-coherent modules on an affine scheme
-  with projective module of global sections.
 * `DCAG.Flatness.isomorphismFunctor_representableBy_closedImmersion_of_projective_sections`: the
-  first assertion of Tag 05PF in the affine case with projective sections.
-
-## Implementation notes
-
-The hypothesis that the module of global sections of `F` be projective over `Γ(S, 𝒪_S)` is stated
-for the scalar action obtained by restricting along `f`, which is the action
-`Module.compHom Γ(F, ⊤) f.appTop.hom`; it is transported to the action through
-`moduleSpecΓFunctor` on the direct image, where the two actions differ only by the canonical
-identification `Scheme.ΓSpecIso`, by `Module.Projective.of_equiv`.
+  functor of the schemes over `S` to which the base change of `u` is an isomorphism is represented
+  by a closed subscheme of `S`.
+* `AlgebraicGeometry.exists_ideal_isIso_pullback_iff`: let `φ` be a surjection of quasi-coherent
+  modules on `Spec A` and the sections of its source projective. There is an ideal `I` of `A` such
+  that the base change of `φ` to `Spec B` is an isomorphism if and only if `I B = 0`.
+* `DCAG.Flatness.ModuleMapBaseChangeSituation.isoFactorizationCriterion_of_specTests`: the
+  isomorphism locus is tested on spectra of rings.
 
 ## References
 
@@ -85,21 +64,20 @@ universe u
 
 namespace CategoryTheory
 
-/-- In a natural transformation which is invertible at the two objects of a morphism, the two
-images of that morphism are invertible together. -/
+/-- Let `α : L ⟶ R` be a natural transformation, invertible at the source and the target of `φ`.
+Then `L φ` is an isomorphism if and only if `R φ` is. -/
 theorem isIso_map_iff_of_isIso_app {C E : Type*} [Category C] [Category E] {L R : C ⥤ E}
     (α : L ⟶ R) {M N : C} (φ : M ⟶ N) (hM : IsIso (α.app M)) (hN : IsIso (α.app N)) :
-    IsIso (L.map φ) ↔ IsIso (R.map φ) :=
-  isIso_iff_of_sq_of_isIso hM hN (α.naturality φ).symm
+    IsIso (L.map φ) ↔ IsIso (R.map φ) := by
+  rw [← isIso_comp_right_iff _ (α.app N), α.naturality, isIso_comp_left_iff]
 
 end CategoryTheory
 
 namespace AlgebraicGeometry
 
-/-- **Affine base change for the isomorphism condition.**  In a cartesian square whose right-hand
-morphism is affine, the inverse image along the base change of the direct image of a homomorphism
-of quasi-coherent modules is invertible exactly when the direct image of its inverse image is.
-This is Tag 02KG applied at the source and the target of the homomorphism. -/
+/-- In a cartesian square with `f` affine, the inverse image under `g` of the direct image of a
+homomorphism of quasi-coherent modules is an isomorphism if and only if the direct image of its
+inverse image is. -/
 theorem isIso_pullback_pushforward_iff {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'}
     {f : X ⟶ S} {g : S' ⟶ S} (hw : IsPullback g' f' f g) [IsAffineHom f] {F G : X.Modules}
     [F.IsQuasicoherent] [G.IsQuasicoherent] (φ : F ⟶ G) :
@@ -109,10 +87,8 @@ theorem isIso_pullback_pushforward_iff {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} 
     φ (DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom hw F)
     (DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom hw G)
 
-/-- A surjection of quasi-coherent modules on the spectrum of a ring is surjective on modules of
-global sections: the counit of the associated-sheaf adjunction is invertible at a quasi-coherent
-module, so the associated sheaf of the homomorphism of global sections is the homomorphism up to
-isomorphism, and the associated-sheaf functor reflects epimorphisms. -/
+/-- An epimorphism of quasi-coherent modules on an affine scheme `Spec A` is an epimorphism on
+global sections. -/
 theorem epi_moduleSpecΓ_map {A : CommRingCat.{u}} {F G : (Spec A).Modules}
     [F.IsQuasicoherent] [G.IsQuasicoherent] (φ : F ⟶ G) [Epi φ] :
     Epi (moduleSpecΓFunctor.map φ) := by
@@ -130,8 +106,8 @@ theorem epi_moduleSpecΓ_map {A : CommRingCat.{u}} {F G : (Spec A).Modules}
     rw [heq]; infer_instance
   exact (tilde.functor A).epi_of_epi_map inferInstance
 
-/-- Over the spectrum of a ring a homomorphism of quasi-coherent modules is invertible exactly
-when its homomorphism of modules of global sections is. -/
+/-- A homomorphism of quasi-coherent modules on `Spec A` is an isomorphism if and only if it is one
+on global sections. -/
 theorem isIso_iff_isIso_moduleSpecΓ_map {A : CommRingCat.{u}} {F G : (Spec A).Modules}
     [F.IsQuasicoherent] [G.IsQuasicoherent] (φ : F ⟶ G) :
     IsIso φ ↔ IsIso (moduleSpecΓFunctor.map φ) :=
@@ -140,9 +116,8 @@ theorem isIso_iff_isIso_moduleSpecΓ_map {A : CommRingCat.{u}} {F G : (Spec A).M
       (Scheme.Modules.isIso_fromTildeΓ_of_isQuasicoherent G)).symm.trans
     (isIso_iff_of_reflects_iso _ (tilde.functor A))
 
-/-- An inverse image of a homomorphism of quasi-coherent modules on the spectrum of a ring is
-invertible exactly when the inverse image of the associated sheaf of its homomorphism of modules
-of global sections is. -/
+/-- The inverse image of a homomorphism of quasi-coherent modules on `Spec A` is an isomorphism if
+and only if the inverse image of the homomorphism associated to its global sections is. -/
 theorem isIso_pullback_iff_isIso_pullback_tilde_sections {A : CommRingCat.{u}} {T : Scheme.{u}}
     (q : T ⟶ Spec A) {F G : (Spec A).Modules} [F.IsQuasicoherent] [G.IsQuasicoherent]
     (φ : F ⟶ G) :
@@ -157,10 +132,8 @@ theorem isIso_pullback_iff_isIso_pullback_tilde_sections {A : CommRingCat.{u}} {
     (Functor.whiskerRight (tilde.adjunction (R := A)).counit (Scheme.Modules.pullback q)) φ
     (Functor.map_isIso _ _) (Functor.map_isIso _ _)).symm
 
-/-- The inverse image along the morphism of spectra induced by a ring map of the associated sheaf
-of a homomorphism of modules is invertible exactly when the extension of scalars of that
-homomorphism is.  This is Tag 01I9 together with the fact that the associated-sheaf functor
-reflects isomorphisms. -/
+/-- The inverse image under `Spec B ⟶ Spec A` of the homomorphism associated to `v` is an
+isomorphism if and only if the extension of scalars of `v` to `B` is. -/
 theorem isIso_tilde_pullback_iff_isIso_extendScalars {A B : CommRingCat.{u}} (φ : A ⟶ B)
     {M N : ModuleCat.{u} A} (v : M ⟶ N) :
     IsIso ((Scheme.Modules.pullback (Spec.map φ)).map ((tilde.functor A).map v)) ↔
@@ -168,33 +141,9 @@ theorem isIso_tilde_pullback_iff_isIso_extendScalars {A B : CommRingCat.{u}} (φ
   (NatIso.isIso_map_iff (pullbackTildeIso A B φ) v).trans
     (isIso_iff_of_reflects_iso _ (tilde.functor B))
 
-end AlgebraicGeometry
-
-namespace Module
-
-/-- Tensoring a linear map on the left and on the right are bijective together: the commutativity
-isomorphism of the tensor product exchanges them. -/
-theorem bijective_lTensor_iff_bijective_rTensor {A : Type*} [CommRing A] {M N B : Type*}
-    [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N] [AddCommGroup B] [Module A B]
-    (v : M →ₗ[A] N) :
-    Function.Bijective (v.lTensor B) ↔ Function.Bijective (v.rTensor B) := by
-  have h : (v.lTensor B) ∘ (TensorProduct.comm A M B) =
-      (TensorProduct.comm A N B) ∘ (v.rTensor B) := by
-    funext x
-    exact LinearMap.lTensor_comm v x
-  rw [← (TensorProduct.comm A M B).toEquiv.bijective_comp]
-  change Function.Bijective ((v.lTensor B) ∘ (TensorProduct.comm A M B)) ↔ _
-  rw [h]
-  exact Equiv.comp_bijective _ (TensorProduct.comm A N B).toEquiv
-
-end Module
-
-namespace AlgebraicGeometry
-
-/-- **Tag 05PE in the language of associated sheaves.**  For a surjection of modules over a ring
-whose source is projective there is an ideal of that ring which, for every ring map out of it,
-vanishes in the target exactly when the inverse image of the associated sheaf of the surjection
-along the induced morphism of spectra is invertible. -/
+/-- Let `v : M ⟶ N` be a surjection of `A`-modules with `M` projective.  There is an ideal `I` of
+`A` such that for every `A ⟶ B` the inverse image on `Spec B` of the homomorphism associated to `v`
+is an isomorphism if and only if `I B = 0`. -/
 theorem exists_ideal_isIso_tilde_pullback_iff (A : CommRingCat.{u}) (M N : ModuleCat.{u} A)
     (v : M ⟶ N) (hv : Function.Surjective v.hom) [Module.Projective A M] :
     ∃ I : Ideal A, ∀ (B : CommRingCat.{u}) (φ : A ⟶ B),
@@ -205,13 +154,12 @@ theorem exists_ideal_isIso_tilde_pullback_iff (A : CommRingCat.{u}) (M N : Modul
   let _ : Algebra A B := φ.hom.toAlgebra
   rw [isIso_tilde_pullback_iff_isIso_extendScalars, ConcreteCategory.isIso_iff_bijective]
   change Function.Bijective (v.hom.lTensor B) ↔ _
-  rw [Module.bijective_lTensor_iff_bijective_rTensor]
+  rw [LinearMap.lTensor_bij_iff_rTensor_bij]
   exact hI B
 
-/-- **Tag 05PE for quasi-coherent modules on the spectrum of a ring.**  For a surjection of
-quasi-coherent modules on `Spec A` whose source has projective module of global sections there is
-an ideal of `A` which, for every ring map out of `A`, vanishes in the target exactly when the
-inverse image of the surjection along the induced morphism of spectra is invertible. -/
+/-- Let `φ : F ⟶ G` be a homomorphism of quasi-coherent modules on `Spec A`, surjective on global
+sections, with the global sections of `F` projective.  There is an ideal `I` of `A` such that for
+every `A ⟶ B` the inverse image of `φ` on `Spec B` is an isomorphism if and only if `I B = 0`. -/
 theorem exists_ideal_isIso_pullback_iff (A : CommRingCat.{u}) {F G : (Spec A).Modules}
     [F.IsQuasicoherent] [G.IsQuasicoherent] (φ : F ⟶ G)
     (hφ : Function.Surjective (moduleSpecΓFunctor.map φ).hom)
@@ -224,14 +172,14 @@ theorem exists_ideal_isIso_pullback_iff (A : CommRingCat.{u}) {F G : (Spec A).Mo
   rw [isIso_pullback_iff_isIso_pullback_tilde_sections]
   exact hI B ψ
 
-/-- The direct image along the isomorphism of an affine scheme with the spectrum of its ring of
-global sections is an equivalence. -/
+/-- The direct image under the isomorphism of an affine scheme with the spectrum of its functions is
+an equivalence. -/
 private theorem isEquivalence_pushforward_isoSpec (X : Scheme.{u}) [IsAffine X] :
     (Scheme.Modules.pushforward X.isoSpec.hom).IsEquivalence :=
   (_root_.AlgebraicGeometry.Scheme.Modules.pushforwardEquivOfIso X.isoSpec).isEquivalence_functor
 
-/-- On an affine scheme a homomorphism of quasi-coherent modules is invertible exactly when it is
-invertible on global sections. -/
+/-- A homomorphism of quasi-coherent modules on an affine scheme is an isomorphism if and only if it
+is one on global sections. -/
 theorem isIso_iff_isIso_appTop_of_isAffine {X : Scheme.{u}} [IsAffine X] {F G : X.Modules}
     [F.IsQuasicoherent] [G.IsQuasicoherent] (φ : F ⟶ G) : IsIso φ ↔ IsIso (φ.app ⊤) := by
   have := isEquivalence_pushforward_isoSpec X
@@ -240,7 +188,7 @@ theorem isIso_iff_isIso_appTop_of_isAffine {X : Scheme.{u}} [IsAffine X] {F G : 
     ConcreteCategory.isIso_iff_bijective]
   rfl
 
-/-- On an affine scheme a surjection of quasi-coherent modules is surjective on global
+/-- An epimorphism of quasi-coherent modules on an affine scheme is an epimorphism on global
 sections. -/
 theorem epi_appTop_of_isAffine {X : Scheme.{u}} [IsAffine X] {F G : X.Modules}
     [F.IsQuasicoherent] [G.IsQuasicoherent] (φ : F ⟶ G) [Epi φ] : Epi (φ.app ⊤) := by
@@ -250,9 +198,8 @@ theorem epi_appTop_of_isAffine {X : Scheme.{u}} [IsAffine X] {F G : X.Modules}
   exact (ModuleCat.epi_iff_surjective
     (moduleSpecΓFunctor.map ((Scheme.Modules.pushforward X.isoSpec.hom).map φ))).mp inferInstance
 
-/-- For a morphism out of an affine scheme a homomorphism of quasi-coherent modules is invertible
-exactly when its direct image is: the direct image is tested on global sections, and on an affine
-scheme global sections detect invertibility. -/
+/-- A homomorphism of quasi-coherent modules on an affine scheme is an isomorphism if and only if
+its direct image under a morphism of schemes is. -/
 theorem isIso_iff_isIso_pushforward_of_isAffine {X S : Scheme.{u}} [IsAffine X] (f : X ⟶ S)
     {F G : X.Modules} [F.IsQuasicoherent] [G.IsQuasicoherent] (φ : F ⟶ G) :
     IsIso φ ↔ IsIso ((Scheme.Modules.pushforward f).map φ) := by
@@ -266,9 +213,9 @@ namespace DCAG.Flatness.ModuleMapBaseChangeSituation
 
 variable (D : ModuleMapBaseChangeSituation.{u})
 
-/-- **Spectra of rings suffice as test schemes for the factorization criterion.**  Every affine
-scheme over the base is isomorphic over the base to the spectrum of its ring of global
-sections. -/
+/-- Let `i : Z ⟶ S` be a monomorphism.  If the base change of `u` to the spectrum of a ring over `S`
+is an isomorphism exactly when the spectrum maps to `Z`, then this holds for all schemes over `S`.
+-/
 theorem isoFactorizationCriterion_of_specTests {Z : Scheme.{u}} (i : Z ⟶ D.S) (hi : Mono i)
     (h : ∀ (B : CommRingCat.{u}) (q : Spec B ⟶ D.S),
       D.IsIsomorphismAfterBaseChange (Over.mk q) ↔ ∃ g : Spec B ⟶ Z, g ≫ i = q) :
@@ -288,10 +235,8 @@ theorem isoFactorizationCriterion_of_specTests {Z : Scheme.{u}} (i : Z ⟶ D.S) 
   · rw [Category.assoc, hg, hq, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
   · rw [Category.assoc, hg, hq]
 
-/-- **The isomorphism condition over the spectrum of an algebra, in terms of the direct image.**
-For a situation with affine source and affine base, with the base identified with `Spec A`, the
-base change of `u` to `Spec B` is an isomorphism exactly when the inverse image along `Spec φ` of
-the direct image of `u` to `Spec A` is. -/
+/-- Let `X` be affine and `S ≅ Spec A`.  The base change of `u` to `Spec B` is an isomorphism if and
+only if the inverse image on `Spec B` of the direct image of `u` on `Spec A` is. -/
 theorem isIsomorphismAfterBaseChange_iff_pullback_pushforward [IsAffine D.X] [IsAffine D.S]
     (A : CommRingCat.{u}) (e : D.S ≅ Spec A) (B : CommRingCat.{u}) (φ : A ⟶ B) :
     D.IsIsomorphismAfterBaseChange (Over.mk (Spec.map φ ≫ e.inv)) ↔
@@ -305,8 +250,7 @@ theorem isIsomorphismAfterBaseChange_iff_pullback_pushforward [IsAffine D.X] [Is
     ((Scheme.Modules.pullback (pullback.fst D.f (Spec.map φ ≫ e.inv))).map D.hom)).trans
       (isIso_pullback_pushforward_iff hs D.hom).symm
 
-/-- A morphism from the spectrum of a ring to the spectrum of another factors through the
-spectrum of a quotient exactly when the ideal maps to zero. -/
+/-- The morphism `Spec B ⟶ Spec A` factors through `Spec (A ⧸ I)` if and only if `I B = 0`. -/
 theorem spec_quotient_exists_comp_eq_iff {A B : CommRingCat.{u}} (φ : A ⟶ B) (I : Ideal A) :
     (∃ g : Spec B ⟶ Spec (CommRingCat.of (A ⧸ I)),
         g ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)) = Spec.map φ) ↔
@@ -319,15 +263,12 @@ theorem spec_quotient_exists_comp_eq_iff {A B : CommRingCat.{u}} (φ : A ⟶ B) 
     subst heq
     simp [RingHom.mem_ker, Ideal.Quotient.eq_zero_iff_mem.mpr ha]
   · intro hle
-    refine ⟨Spec.map (CommRingCat.ofHom (Ideal.Quotient.lift I φ.hom hle)), ?_⟩
-    rw [← Spec.map_comp]
-    rfl
+    refine ⟨Spec.map (CommRingCat.ofHom (Ideal.Quotient.lift I φ.hom hle)),
+      (Spec.map_comp _ _).symm⟩
 
-/-- **An ideal of the base ring cutting out the isomorphism locus gives the representing closed
-immersion.**  With the base identified with `Spec A`, an ideal `I` of `A` whose image vanishes in
-`B` exactly when the base change of `u` to `Spec B` is an isomorphism makes `Spec (A ⧸ I)` the
-representing object: a morphism to `Spec A` factors through `Spec (A ⧸ I)` exactly when `I` dies
-on it, and spectra of rings suffice as test schemes. -/
+/-- Let `S ≅ Spec A` and `I` an ideal of `A` such that the base change of `u` to `Spec B` is an
+isomorphism if and only if `I B = 0`.  Then the isomorphism functor of `u` is represented by a
+closed subscheme of `S`. -/
 theorem exists_closedImmersion_representableBy_of_specIdealCriterion
     (A : CommRingCat.{u}) (e : D.S ≅ Spec A) (I : Ideal A)
     (h : ∀ (B : CommRingCat.{u}) (φ : A ⟶ B),
@@ -350,11 +291,9 @@ theorem exists_closedImmersion_representableBy_of_specIdealCriterion
   · rw [← Category.assoc, hg]
   · exact (cancel_mono e.inv).mp (by rw [Category.assoc]; exact hg)
 
-/-- **The isomorphism functor of a surjection with projective direct image is represented by a
-closed immersion.**  For a situation with affine source and affine base, with the base identified
-with `Spec A`, the ideal of Tag 05PE attached to the direct image of `u` cuts out the isomorphism
-locus on the spectra of `A`-algebras, and spectra suffice as test schemes. -/
-@[sga "3 VIB 6.2.3" "(i), special case"]
+/-- Let `u` be a surjection, `X` affine and `S ≅ Spec A`.  If the global sections of the direct
+image of `F` on `Spec A` are projective, then the isomorphism functor of `u` is represented by a
+closed subscheme of `S`.  See also [SGA, 3 VIB 6.2.3]. -/
 theorem exists_closedImmersion_representableBy_of_projective_pushforward [IsAffine D.X]
     [IsAffine D.S] [Epi D.hom] (A : CommRingCat.{u}) (e : D.S ≅ Spec A)
     [Module.Projective A (moduleSpecΓFunctor.obj
@@ -373,11 +312,8 @@ end DCAG.Flatness.ModuleMapBaseChangeSituation
 
 namespace AlgebraicGeometry
 
-/-- Projectivity of the module of global sections of a module over the ring of global sections of
-an affine base, for the action obtained by restricting along the structure morphism, is
-projectivity of the module of global sections of its direct image to the spectrum of that ring:
-the two modules have the same elements and the two actions differ by the canonical identification
-of a ring with the global sections of its spectrum. -/
+/-- Let `S` be affine.  If the global sections of `F` are projective over the functions of `S`, then
+so are the global sections of the direct image of `F` on the spectrum of the functions of `S`. -/
 theorem projective_moduleSpecΓ_pushforward {X S : Scheme.{u}} [IsAffine S] (f : X ⟶ S)
     (F : X.Modules)
     (h : letI : Module Γ(S, ⊤) Γ(F, ⊤) := Module.compHom Γ(F, ⊤) f.appTop.hom
@@ -404,23 +340,10 @@ end AlgebraicGeometry
 
 namespace DCAG.Flatness
 
-/-- **The terminal case of the devissage of Tag 05PF.** The isomorphism-after-base-change
-functor of a surjection `u : F ⟶ G` of quasi-coherent modules on an affine scheme `X` over an
-affine base `S`, whose source has projective module of global sections over `Γ(S, 𝒪_S)`, is
-represented by a closed immersion `Z ⟶ S`.
-
-This is the situation in which the devissage of the source's proof terminates: the representing
-closed subscheme is cut out by the ideal of `Γ(S, 𝒪_S)` supplied by Tag 05PE, which after every
-base change vanishes exactly when `u` becomes an isomorphism.  The hypotheses of the source — that
-`f` and `F` be of finite presentation and that `F` be flat and pure relative to `S` — are what the
-source's étale localization uses to reduce the general case to this one; they are not needed once
-the situation is affine with projective sections, and are therefore absent here.  The étale
-localization reducing the general case to this one is
-`DCAG.Flatness.exists_closedImmersion_representableBy_isomorphismFunctor`, and Tag 05PF with
-both of its assertions is
-`DCAG.Flatness.exists_closedImmersion_representableBy_isomorphismFunctor_finitePresentation`. -/
-@[sga "3 VIB 6.2.3" "(i), special case",
-  sga "3 VIII 6.4" "special case"]
+/-- Let `u : F ⟶ G` be a surjection of quasi-coherent modules on an affine scheme over an affine
+base `S`, with the global sections of `F` projective over the functions of `S`.  The functor of the
+schemes over `S` to which the base change of `u` is an isomorphism is represented by a closed
+subscheme of `S`.  See also [SGA, 3 VIB 6.2.3], [SGA, 3 VIII 6.4]. -/
 theorem isomorphismFunctor_representableBy_closedImmersion_of_projective_sections
     (D : ModuleMapBaseChangeSituation.{u}) [IsAffine D.X] [IsAffine D.S] [Epi D.hom]
     (hproj : letI : Module Γ(D.S, ⊤) Γ(D.F, ⊤) := Module.compHom Γ(D.F, ⊤) D.f.appTop.hom
@@ -431,5 +354,3 @@ theorem isomorphismFunctor_representableBy_closedImmersion_of_projective_section
   D.exists_closedImmersion_representableBy_of_projective_pushforward Γ(D.S, ⊤) D.S.isoSpec
 
 end DCAG.Flatness
-
-end

@@ -2,39 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointPushforward/PullbackComparisonExactPairing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonMonoidal
-import all DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonMonoidal
-public import Mathlib.CategoryTheory.Adjunction.Mates
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonStructureSheaf
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Defs
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidal
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidalUnitors
-public import Preliminaries.Categories.Monoidal.ProjectionFormulaDualizable
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparison
 public import Preliminaries.Categories.Monoidal.ProjectionFormulaComparisonMap
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackKFlatMonoidal
-public import Preliminaries.Categories.Monoidal.ReseatFunctorBraided
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullbackTensorIso
+import all DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonMonoidal
 
 /-!
-# The pullback comparison at an exact pairing
+# The map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)` at a dualizable object
 
-Declarations built on
-`Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonMonoidal`.
+Let `f : X ⟶ Y` be a morphism of schemes, `a` a right adjoint of `Rf_*` on `D_QCoh`, and `Lf^*` a
+monoidal functor.  The projection formula map and the map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)` correspond to
+those of the monoidal adjunction `Lf^* ⊣ Rf_*`.  Hence the second is invertible when `K` has a dual.
 
 ## Main results
 
-* `isIso_projectionMap_of_isIso_projectionFormulaMap`
-* `compareWithPullbackTensor_eq_comparisonMap`
-* `isIso_compareWithPullbackTensor_of_exactPairing`
+* `DCAG.Duality.isIso_projectionMap_of_isIso_projectionFormulaMap`: the projection map of
+  `Lf^* ⊣ Rf_*` is invertible if the projection formula map is.
+* `DCAG.Duality.compareWithPullbackTensor_eq_comparisonMap`: the map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)` is
+  the comparison map of `Lf^* ⊣ Rf_*`.
+* `DCAG.Duality.isIso_compareWithPullbackTensor_of_exactPairing`: it is invertible when `K` has a
+  dual.
+
+## References
+
+* [Stacks Project, Tag 0A9T](https://stacks.math.columbia.edu/tag/0A9T)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -55,20 +53,6 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
       (quasiCoherentDerivedPullback' f).prod (quasiCoherentDerivedPullback' f) ⋙
         quasiCoherentDerivedTensorSwap X)
 
-/-! ### The projection formula and the comparison map as 2-squares -/
-
-section Comparison
-
-variable [∀ (E : quasiCoherentDerivedCategory X) (K : quasiCoherentDerivedCategory Y),
-    IsIso (projectionFormulaMap f hpush α E K)]
-
-variable {a : quasiCoherentDerivedCategory Y ⥤ quasiCoherentDerivedCategory X}
-  (adj : quasiCoherentDerivedPushforward f hpush ⊣ a)
-
-end Comparison
-
-/-! ### The comparison map through the monoidal structure of `D_QCoh` -/
-
 section Monoidal
 
 open MonoidalCategory Functor.OplaxMonoidal
@@ -84,9 +68,8 @@ variable [(quasiCoherentDerivedPullback' f).Monoidal]
 
 include hα
 
-/-- When `α` is the oplax structure of the strong monoidal functor `Lf^*` read through the
-identification of `⊗ᴸ` with the tensor product of `D_QCoh`, the projection-formula map is
-invertible exactly when the projection map of the monoidal adjunction `Lf^* ⊣ Rf_*` is. -/
+/-- The projection map of the adjunction `Lf^* ⊣ Rf_*` is invertible if the projection formula map
+formed with `α` is, for `α` given by the monoidal structure of `Lf^*`. -/
 theorem isIso_projectionMap_of_isIso_projectionFormulaMap
     [∀ (E : quasiCoherentDerivedCategory X) (K : quasiCoherentDerivedCategory Y),
       IsIso (projectionFormulaMap f hpush α E K)]
@@ -99,8 +82,9 @@ theorem isIso_projectionMap_of_isIso_projectionFormulaMap
     (quasiCoherentDerivedTensorIsoCurriedTensor X) α hα E K).1
     (inferInstanceAs (IsIso (projectionFormulaMap f hpush α E K)))
 
-/-- **The comparison map of Equation 48.8.0.1 is the comparison map of the monoidal adjunction**
-`Lf^* ⊣ Rf_*`, read through the identification of `⊗ᴸ` with the tensor product of `D_QCoh`. -/
+/-- **The map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)` is the comparison map of the monoidal adjunction
+`Lf^* ⊣ Rf_*`**, up to the identification of `⊗ᴸ` with the tensor product of the monoidal category
+`D_QCoh`. -/
 theorem compareWithPullbackTensor_eq_comparisonMap
     [∀ (E : quasiCoherentDerivedCategory X) (K : quasiCoherentDerivedCategory Y),
       IsIso (projectionFormulaMap f hpush α E K)]
@@ -118,14 +102,15 @@ theorem compareWithPullbackTensor_eq_comparisonMap
       IsIso (adjunctionTensorMap
         (quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f) hpush)
         (quasiCoherentDerivedTensorSwap Y) (quasiCoherentDerivedTensorSwap X) α E K) :=
-    fun E K => inferInstanceAs (IsIso (projectionFormulaMap f hpush α E K))
+    fun E K ↦ inferInstanceAs (IsIso (projectionFormulaMap f hpush α E K))
   unfold compareWithPullbackTensor projectionFormulaMap
   exact (quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f)
       hpush).homEquiv_inv_adjunctionTensorMap_eq_comparisonMap
     _ (quasiCoherentDerivedTensorIsoCurriedTensor Y) _
     (quasiCoherentDerivedTensorIsoCurriedTensor X) α hα adj K L
 
-/-- **The comparison map of Equation 48.8.0.1 is invertible at a dualizable `K`.** -/
+/-- **The map `Lf^*K ⊗ᴸ a(L) ⟶ a(K ⊗ᴸ L)` is invertible when `K` has a dual.** See also
+[Stacks, Tag 0A9T]. -/
 theorem isIso_compareWithPullbackTensor_of_exactPairing
     [∀ (E : quasiCoherentDerivedCategory X) (K : quasiCoherentDerivedCategory Y),
       IsIso (projectionFormulaMap f hpush α E K)]

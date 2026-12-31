@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsUniqueFactor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjects
 public import Preliminaries.ModulesOnSites.LocallyRingedSites.Defs
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomSlice
@@ -45,7 +46,8 @@ which only finitely many factors are nonzero — which is what local finiteness 
 the two sides have the same components in every factor: in a surviving factor only one summand
 contributes, and in a vanishing factor every equation holds. So they generate the unit ideal,
 and the locally-ringed condition in the form of Stacks 04ES (2),
-`DCAG.Sheaves.LocallyRingedSite.Condition2`, produces a covering of `V` on each member of
+`DCAG.Sheaves.LocallyRingedSite.HasLocalUnitOfGenerates`, produces a covering of `V` on each member
+of
 which some `e_{n₀}` is invertible. There no other factor has sections: applying the `n`-th
 projection to `b · e_{n₀} = 1` gives `0 = 1` in `O_n`, since the `n`-th component of `e_{n₀}`
 vanishes for `n ≠ n₀`.
@@ -155,7 +157,8 @@ theorem exists_mem_forall_subsingleton_of_ne (hX : AlgebraicGeometry.RingedSite.
     rw [h1, h2, Finset.sum_coe_sort hfin.toFinset fun n => D.idemSection n V]
     exact D.sum_idemSection V hfin.toFinset hF
   obtain ⟨S, hS, hprop⟩ :=
-    DCAG.Sheaves.LocallyRingedSite.condition1_imp_condition2 X.O hX.2 V k hkpos fs hgen
+    DCAG.Sheaves.LocallyRingedSite.hasLocalUnitOfGenerates_of_isLocallyUnitOrOneSub X.O hX.2 V k
+      hkpos fs hgen
   refine ⟨S, hS, fun {W} g hg => ?_⟩
   obtain ⟨i, hi⟩ := hprop g hg
   refine ⟨(ε i : ℤ), fun n hn => ?_⟩

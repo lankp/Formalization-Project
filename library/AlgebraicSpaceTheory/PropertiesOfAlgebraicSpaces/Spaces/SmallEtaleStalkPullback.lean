@@ -2,61 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleStalkPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricPoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSitePoint
-public import Mathlib.CategoryTheory.Sites.Continuous
-public import Mathlib.CategoryTheory.Sites.Point.Comap
-public import Mathlib.CategoryTheory.Sites.Point.Skyscraper
 
 /-!
-# Stalks of the inverse image along a representable morphism
-
-Let `i : Z ⟶ X` be a representable morphism of algebraic spaces over a scheme `S` and let `z` be
-a geometric point of `Z`. The stalk at `z` of the small étale inverse image of a sheaf on `X` is
-the stalk of that sheaf at the image geometric point of `X`, naturally in the sheaf.
-
-The mechanism is base change of étale neighbourhoods. A lift of `z` into the base change along
-`i` of an étale scheme chart `U ⟶ X` is the same data as a lift of the image point into `U`:
-both are sections over the field spectrum of `z` making the obvious triangle commute, and the
-cartesian square of Stacks 03G2, part (4), identifies them. So the two fibre functors of the two
-points of the two small étale sites agree through the base-change functor, and the identification
-of stalks follows from the universal property of skyscraper sheaves: the stalk functor at a point
-is left adjoint to the skyscraper functor at that point, the inverse image is left adjoint to the
-direct image, and the direct image carries skyscrapers to skyscrapers.
+# Geometric points of a base change of charts
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallBaseChangeFiberMap`: the map on lifts of a geometric point
-  induced by base change of étale charts.
+* `AlgebraicGeometry.Space.smallBaseChangeFiberMap`: the map from the lifts of a geometric point `z`
+  of `Z` to `U ×_X Z` to the lifts of its image to `U`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallBaseChangeFiberMap_bijective`: that map is bijective on every
-  chart, so `AlgebraicGeometry.Space.smallBaseChangeFiberIso` is an isomorphism of the two fibre
-  functors.
-
-## Implementation notes
-
-The statement of Stacks 04K2, part (4), is for an arbitrary morphism of algebraic spaces. What is
-proved here is its representable case, which is the case needed for an immersion. The general
-case is the same argument on the spaces-étale site, where base change along an arbitrary morphism
-exists; it needs the fibre functor of a geometric point on the spaces-étale site, which is not
-available here — the points of `AlgebraicGeometry.Space.etaleSitePoint` are points of the *small*
-étale site, whose objects are scheme charts.
-
-Bijectivity of the map on lifts is the universal property of the representable base change at the
-field spectrum of the geometric point, used through `lift`, `lift_fst`, `lift_snd` and `hom_ext`
-rather than through a pullback of sets, so that no limit comparison is needed.
+* `AlgebraicGeometry.Space.smallBaseChangeFiberMap_bijective`: the lifts of `z` to `U ×_X Z` are the
+  lifts of its image to `U`.
 
 ## References
 
-* [Stacks Project, Tag 04K2](https://stacks.math.columbia.edu/tag/04K2)
 * [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
-* [Stacks Project, Tag 04K0](https://stacks.math.columbia.edu/tag/04K0)
+* [Stacks Project, Tag 04K2](https://stacks.math.columbia.edu/tag/04K2)
 -/
 
 @[expose] public noncomputable section
@@ -70,9 +41,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z X : AlgebraicSpaces B S hS}
 
-/-- Base change of étale scheme charts along a representable morphism `i : Z ⟶ X` takes a lift of
-a geometric point `z` of `Z` into the base change of a chart `U ⟶ X` to a lift of the image of
-`z` into `U`, by composing with the cartesian projection. -/
+/-- The map from the lifts of a geometric point `z` of `Z` to `U ×_X Z` to the lifts of its image to
+`U`. -/
 def smallBaseChangeFiberMap (i : Z ⟶ X) (hi : yoneda.relativelyRepresentable i.hom)
     (z : GeometricPoint B S hS Z.1) :
     smallBaseChange B S hS i hi ⋙ geometricFiber B S hS Z.1 z ⟶
@@ -99,17 +69,15 @@ def smallBaseChangeFiberMap (i : Z ⟶ X) (hi : yoneda.relativelyRepresentable i
         p ≫ (hi.snd U.1.hom ≫ f.hom.left) := Category.assoc _ _ _
     change (p ≫ ((smallBaseChange B S hS i hi).map f).hom.left) ≫ hi.snd V.1.hom =
       (p ≫ hi.snd U.1.hom) ≫ f.hom.left
-    rw [h₁, h₂, smallBaseChange_map_snd]
-    rfl
+    exact h₁.trans ((congrArg (p ≫ ·) (smallBaseChange_map_snd B S hS i hi f)).trans h₂.symm)
 
-/-- Evaluating the Yoneda correspondent of `yoneda.map p ≫ f` is applying `f` to `p`. -/
+/-- The element of `yoneda.map p ≫ f` is `f(p)`. -/
 private theorem yonedaEquiv_yoneda_map_comp {C : Type*} [Category C] {F : Cᵒᵖ ⥤ Type _}
     {X Y : C} (p : X ⟶ Y) (f : yoneda.obj Y ⟶ F) :
     yonedaEquiv (yoneda.map p ≫ f) = f.app (Opposite.op X) p := by
   rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map]
 
-/-- For every étale chart `U ⟶ X`, the map `smallBaseChangeFiberMap` from lifts of `z` into the
-base change of `U` along `i` to lifts of the image of `z` into `U` is a bijection. -/
+/-- The lifts of `z` to `U ×_X Z` are the lifts of its image to `U`. -/
 theorem smallBaseChangeFiberMap_bijective (i : Z ⟶ X)
     (hi : yoneda.relativelyRepresentable i.hom) (z : GeometricPoint B S hS Z.1)
     (U : SmallEtale B S hS X.1) :

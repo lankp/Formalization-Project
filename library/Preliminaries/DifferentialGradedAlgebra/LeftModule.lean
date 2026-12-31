@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/LeftModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -14,43 +14,26 @@ public import Preliminaries.DifferentialGradedAlgebra.Opposite
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Left differential graded modules and graded opposition
+# Left differential graded modules
 
-A *left* differential graded module over a differential graded algebra `(A, d)` over a
-commutative ring `R` is a graded left `A`-module with a square-zero degree-`+1` differential
-satisfying the left Leibniz rule `d (a x) = (d a) x + (-1)^{deg a} a (d x)`. Taking the graded
-opposite of `A` identifies left `A`-modules with right modules over `A^opp`: the underlying
-graded complex is unchanged and the action is transported with the Koszul sign. This
-identification is an equivalence of categories, and it is why the chapter can restrict attention
-to right modules.
+A left differential graded module over `(A, d)` is a graded left `A`-module with a differential of
+degree one and square zero such that `d (a x) = (d a) x + (-1)^{deg a} a (d x)`. The category of
+left differential graded `A`-modules is equivalent to that of right differential graded modules over
+the opposite algebra: the underlying complex is the same and the action is multiplied by
+`(-1)^{deg a · deg x}`.
 
 ## Main definitions
 
-* `DifferentialGraded.LeftModule`: a left differential graded module.
-* `DifferentialGraded.LeftModule.Hom`: a morphism of left differential graded modules, and the
-  resulting category.
-* `DifferentialGraded.OppositeEquivalence`: the specification of the canonical
-  equivalence — an equivalence of categories together with the identification of the underlying
-  graded complexes and the signed formula for the transported action.
-
-## Main results
-
-* `DifferentialGraded.leftRightEquivalence`: graded opposition is such an equivalence.
+* `DifferentialGraded.LeftModule`: left differential graded modules
+* `DifferentialGraded.LeftModule.Hom`: their homomorphisms
+* `DifferentialGraded.OppositeEquivalence`: an equivalence with the right modules over the opposite
+  algebra that fixes the complexes and has the formula for the action
+* `DifferentialGraded.leftRightEquivalence`: this equivalence
 
 ## Implementation notes
 
-Left modules are defined independently of right modules, with their own left Leibniz rule,
-rather than as right modules over the opposite — otherwise the statement would be a tautology.
-The equivalence is specified rather than merely asserted to exist: its fields record that it
-fixes the underlying graded complex and its differential, that it is natural, and that it
-transports the action by the Koszul sign `(-1)^{deg a · deg x}`. Since the opposite algebra may
-have a different Lean carrier, the canonical `R`-linear identification of its underlying graded
-module with that of `A`, supplied by `DifferentialGradedAlgebra.opposite`, appears explicitly in
-the action formula.
-
-The quadratic Koszul sign `(-1)^{n(n+1)/2}` appearing in the comparison of the two sign
-conventions is `DifferentialGraded.koszulQuadraticSign`, computed by cases on
-`n % 4`.
+The sign `(-1)^{n(n+1)/2}` between the two sign conventions is
+`DifferentialGraded.koszulQuadraticSign`.
 
 ## References
 
@@ -165,7 +148,7 @@ public def koszulQuadraticSign (n : ℤ) : ℤˣ :=
   if n % 4 = 2 ∨ n % 4 = 3 then -1 else 1
 
 private lemma intNegOnePowModTwo (n : ℤ) : n.negOnePow = (n % 2).negOnePow := by
-  have hn : n = 2 * (n / 2) + n % 2 := by omega
+  have hn : n = 2 * (n / 2) + n % 2 := by lia
   rw [hn, Int.negOnePow_add, Int.negOnePow_two_mul]
   simp
 
@@ -178,23 +161,14 @@ private lemma koszulQuadraticSign_add (m n : ℤ) :
   have hn1 : n % 4 < 4 := Int.emod_lt _ (by decide)
   interval_cases hm : m % 4 <;> interval_cases hn : n % 4
   all_goals
-    have hmp : m % 2 = (m % 4) % 2 := by omega
-    have hnp : n % 2 = (n % 4) % 2 := by omega
+    have hmp : m % 2 = (m % 4) % 2 := by lia
+    have hnp : n % 2 = (n % 4) % 2 := by lia
     unfold koszulQuadraticSign
     rw [Int.add_emod]
     simp only [hm, hn]
     rw [intNegOnePowModTwo, Int.mul_emod]
     rw [hmp, hnp, hm, hn]
     norm_num [Int.negOnePow]
-
-private lemma koszulQuadraticSign_square (n : ℤ) :
-    koszulQuadraticSign n * koszulQuadraticSign n = 1 := by
-  unfold koszulQuadraticSign
-  split <;> norm_num
-
-private lemma intNegOnePow_square (n : ℤ) : n.negOnePow * n.negOnePow = 1 := by
-  rw [← Int.negOnePow_add]
-  rw [show n + n = 2 * n by ring, Int.negOnePow_two_mul]
 
 /-- `(-1)^{mn} (-1)^m = (-1)^{m(n+1)}`. -/
 public lemma intNegOnePow_mul_succ (m n : ℤ) :
@@ -233,7 +207,7 @@ public lemma koszulQuadraticSign_mul_add (m n : ℤ) :
         ((m * n).negOnePow * (m * n).negOnePow) *
           (koszulQuadraticSign m * koszulQuadraticSign n) := by ac_rfl
     _ = 1 * (koszulQuadraticSign m * koszulQuadraticSign n) := by
-      rw [intNegOnePow_square]
+      rw [Int.units_mul_self]
     _ = _ := by simp
 
 private lemma koszulQuadraticSign_mul_prod (m n : ℤ) :
@@ -247,7 +221,7 @@ private lemma koszulQuadraticSign_mul_prod (m n : ℤ) :
           (koszulQuadraticSign m * koszulQuadraticSign m) *
             (koszulQuadraticSign n * koszulQuadraticSign n) := by ac_rfl
     _ = (m * n).negOnePow := by
-      rw [koszulQuadraticSign_square, koszulQuadraticSign_square]
+      rw [Int.units_mul_self, Int.units_mul_self]
       simp
 
 /-- The `R`-linear map multiplying each homogeneous element of degree `n` by the quadratic Koszul
@@ -256,7 +230,7 @@ public noncomputable def gradedSignTwist (R : Type u) [CommRing R] (M : Type w)
     [AddCommGroup M] [Module R M] (g : ℤ → Submodule R M)
     [DirectSum.Decomposition g] : M →ₗ[R] M :=
   (DirectSum.toModule R ℤ M
-    (fun n => ((koszulQuadraticSign n : ℤ) : R) • (g n).subtype)).comp
+    (fun n ↦ ((koszulQuadraticSign n : ℤ) : R) • (g n).subtype)).comp
       (DirectSum.decomposeLinearEquiv g).toLinearMap
 
 /-- On an element of degree `n`, `gradedSignTwist` is multiplication by the quadratic Koszul
@@ -269,11 +243,11 @@ public lemma gradedSignTwist_apply_mem (R : Type u) [CommRing R] (M : Type w)
   simp only [LinearMap.comp_apply]
   have h := DirectSum.decomposeLinearEquiv_apply_coe g n ⟨x, hx⟩
   change (DirectSum.toModule R ℤ M
-      (fun n => ((koszulQuadraticSign n : ℤ) : R) • (g n).subtype))
+      (fun n ↦ ((koszulQuadraticSign n : ℤ) : R) • (g n).subtype))
         ((DirectSum.decomposeLinearEquiv g) x) = _
   change DirectSum.decomposeLinearEquiv g x = _ at h
-  rw [h, DirectSum.toModule_lof]
-  rfl
+  rw [h]
+  exact DirectSum.toModule_lof ..
 
 /-- `gradedSignTwist` is an involution. -/
 public lemma gradedSignTwist_involutive (R : Type u) [CommRing R] (M : Type w)
@@ -288,7 +262,8 @@ public lemma gradedSignTwist_involutive (R : Type u) [CommRing R] (M : Type w)
       rw [gradedSignTwist_apply_mem R M g x.property,
         gradedSignTwist_apply_mem R M g hx]
       simp only [smul_smul]
-      rw [intCast_units_mul (koszulQuadraticSign_square n), Units.val_one, Int.cast_one, one_smul]
+      rw [intCast_units_mul (Int.units_mul_self (koszulQuadraticSign n)), Units.val_one,
+        Int.cast_one, one_smul]
   | add a b ha hb => simp [map_add, ha, hb]
 
 /-- `gradedSignTwist` as an `R`-linear automorphism, its own inverse. -/
@@ -317,73 +292,57 @@ public def moduleActionRingHom (S M : Type*) [Semiring S] [AddCommGroup M]
     [Module R M] [Module S M] [SMulCommClass R S M] :
     S →+* Module.End R M where
   toFun s :=
-    { toFun := fun x => s • x
-      map_add' := fun x y => smul_add s x y
-      map_smul' := fun r x => (smul_comm r s x).symm }
+    { toFun := fun x ↦ s • x
+      map_add' := fun x y ↦ smul_add s x y
+      map_smul' := fun r x ↦ (smul_comm r s x).symm }
   map_one' := by ext x; exact one_smul S x
   map_mul' s t := by ext x; exact mul_smul s t x
   map_zero' := by ext x; exact zero_smul S x
   map_add' s t := by ext x; exact add_smul s t x
 
+private theorem equiv_gradedSignTwist_mul (R : Type u) [CommRing R]
+    (A : DifferentialGradedAlgebra.{u, v} R)
+    (x y : (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra.A) :
+    (DifferentialGradedAlgebra.opposite R A).equiv (gradedSignTwist R _
+        (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra.grading (x * y)) =
+      (DifferentialGradedAlgebra.opposite R A).equiv (gradedSignTwist R _
+          (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra.grading y) *
+        (DifferentialGradedAlgebra.opposite R A).equiv (gradedSignTwist R _
+          (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra.grading x) := by
+  let B := (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra
+  induction x using DirectSum.Decomposition.inductionOn B.grading with
+  | zero => simp
+  | add x y hx hy => simp only [map_add, add_mul, mul_add, hx, hy]
+  | @homogeneous m x =>
+    induction y using DirectSum.Decomposition.inductionOn B.grading with
+    | zero => simp
+    | add y z hy hz => simp only [map_add, mul_add, add_mul, hy, hz]
+    | @homogeneous n y =>
+      rw [gradedSignTwist_apply_mem R B.A B.grading (SetLike.mul_mem_graded x.property y.property),
+        gradedSignTwist_apply_mem R B.A B.grading x.property,
+        gradedSignTwist_apply_mem R B.A B.grading y.property, map_smul, map_smul, map_smul,
+        (DifferentialGradedAlgebra.opposite R A).map_mul_of_mem m n x y x.property y.property,
+        Units.smul_def, ← Int.cast_smul_eq_zsmul R (m * n).negOnePow.val, smul_smul,
+        smul_mul_smul_comm, ← Int.cast_mul, ← Int.cast_mul]
+      exact congrArg (fun z : ℤ ↦ (z : R) • _)
+        ((congrArg Units.val (koszulQuadraticSign_mul_add m n)).trans (mul_comm _ _))
+
 /-- The ring isomorphism from the graded opposite algebra to the ordinary opposite ring of `A`,
 given on homogeneous elements by the quadratic Koszul sign twist. -/
 public noncomputable def gradedOppositeRingEquiv (R : Type u) [CommRing R]
     (A : DifferentialGradedAlgebra.{u, v} R) :
-    (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra.A ≃+* MulOpposite A.A := by
+    (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra.A ≃+* MulOpposite A.A :=
   let B := (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra
   let Q := gradedSignTwist R B.A B.grading
-  have hQ := gradedSignTwist_involutive R B.A B.grading
-  refine
-    { toFun := fun x => MulOpposite.op ((DifferentialGradedAlgebra.opposite R A).equiv (Q x))
-      invFun := fun x => Q ((DifferentialGradedAlgebra.opposite R A).equiv.symm x.unop)
-      left_inv := ?_
-      right_inv := ?_
-      map_mul' := ?_
-      map_add' := ?_ }
-  · intro x
-    change Q ((DifferentialGradedAlgebra.opposite R A).equiv.symm
-      ((DifferentialGradedAlgebra.opposite R A).equiv (Q x))) = x
-    rw [LinearEquiv.symm_apply_apply]
-    exact hQ x
-  · intro x
-    change MulOpposite.op ((DifferentialGradedAlgebra.opposite R A).equiv
-      (Q (Q ((DifferentialGradedAlgebra.opposite R A).equiv.symm x.unop)))) = x
-    rw [hQ, LinearEquiv.apply_symm_apply]
-    simp
-  · intro x y
-    induction x using DirectSum.Decomposition.inductionOn B.grading with
-    | zero => simp
-    | add x y hx hy =>
-      simp only [map_add, MulOpposite.op_add, add_mul, hx, hy]
-    | @homogeneous m x =>
-      induction y using DirectSum.Decomposition.inductionOn B.grading with
-      | zero => simp
-      | add y z hy hz =>
-        simp only [map_add, MulOpposite.op_add, mul_add, hy, hz]
-      | @homogeneous n y =>
-        have hxy : (x : B.A) * (y : B.A) ∈ B.grading (m + n) :=
-          SetLike.mul_mem_graded x.property y.property
-        rw [gradedSignTwist_apply_mem R B.A B.grading hxy,
-          gradedSignTwist_apply_mem R B.A B.grading x.property,
-          gradedSignTwist_apply_mem R B.A B.grading y.property]
-        apply congrArg MulOpposite.op
-        rw [map_smul, (DifferentialGradedAlgebra.opposite R A).map_mul_of_mem m n x y
-          x.property y.property]
-        have hsign : ((koszulQuadraticSign (m + n) : ℤ) : R) *
-            ((m * n).negOnePow : ℤ) =
-              ((koszulQuadraticSign m : ℤ) : R) *
-                ((koszulQuadraticSign n : ℤ) : R) := by
-          rw [← Int.cast_mul, ← Int.cast_mul]
-          exact congrArg (Int.cast : ℤ → R)
-            (congrArg Units.val (koszulQuadraticSign_mul_add m n))
-        simp only [MulOpposite.unop_op, LinearEquiv.map_smul]
-        rw [Units.smul_def, ← Int.cast_smul_eq_zsmul R (m * n).negOnePow.val
-          ((DifferentialGradedAlgebra.opposite R A).equiv y *
-            (DifferentialGradedAlgebra.opposite R A).equiv x),
-          smul_smul, hsign, smul_mul_smul_comm]
-        simp [mul_comm]
-  · intro x y
-    simp only [map_add, MulOpposite.op_add]
+  { toFun x := MulOpposite.op ((DifferentialGradedAlgebra.opposite R A).equiv (Q x))
+    invFun x := Q ((DifferentialGradedAlgebra.opposite R A).equiv.symm x.unop)
+    left_inv x := (congrArg Q (LinearEquiv.symm_apply_apply _ _)).trans
+      (gradedSignTwist_involutive R B.A B.grading x)
+    right_inv x := MulOpposite.unop_injective <|
+      (congrArg (DifferentialGradedAlgebra.opposite R A).equiv
+        (gradedSignTwist_involutive R B.A B.grading _)).trans (LinearEquiv.apply_symm_apply _ _)
+    map_mul' x y := by exact congrArg MulOpposite.op (equiv_gradedSignTwist_mul R A x y)
+    map_add' x y := by simp only [map_add, MulOpposite.op_add] }
 
 /-- The ring isomorphism from the opposite ring of the graded opposite algebra to `A`, induced by
 `gradedOppositeRingEquiv`. -/
@@ -461,7 +420,7 @@ public lemma leftToRight_base_smul (M : LeftModule A) (r : R) (x : M.M) :
         r • x := by
   change (Module.compHom M.M (leftToRightAction (R := R) (A := A) M)).smul _ _ = _
   rw [leftToRight_smul_def, gradedOppositeModuleRingEquiv_algebraMap, algebraMap_smul, map_smul]
-  exact congrArg (fun y => r • y) (gradedSignTwist_involutive R M.M M.grading x)
+  exact congrArg (fun y ↦ r • y) (gradedSignTwist_involutive R M.M M.grading x)
 
 /-- Scalars of `R` act through `rightToLeftAction` by the original `R`-module structure. -/
 public lemma rightToLeft_base_smul
@@ -480,7 +439,7 @@ public lemma rightToLeft_base_smul
   change gradedSignTwist R M.M M.grading
       (r • gradedSignTwist R M.M M.grading x) = r • x
   rw [map_smul]
-  exact congrArg (fun y => r • y) (gradedSignTwist_involutive R M.M M.grading x)
+  exact congrArg (fun y ↦ r • y) (gradedSignTwist_involutive R M.M M.grading x)
 
 private lemma gradedOppositeModuleRingEquiv_op_mem
     {m : ℤ} {a : (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra.A}
@@ -551,7 +510,8 @@ public lemma rightToLeftAction_apply_mem
     apply (gradedOppositeModuleRingEquiv R A).injective
     rw [RingEquiv.apply_symm_apply, gradedOppositeModuleRingEquiv_op_mem hscaled]
     rw [LinearEquiv.map_smul]
-    rw [smul_smul, intCast_units_mul (koszulQuadraticSign_square m), Units.val_one, Int.cast_one,
+    rw [smul_smul, intCast_units_mul (Int.units_mul_self (koszulQuadraticSign m)), Units.val_one,
+      Int.cast_one,
       one_smul]
     simp [b]
   change (Module.compHom M.M (rightToLeftAction (R := R) (A := A) M)).smul a x = _
@@ -564,112 +524,84 @@ public lemma rightToLeftAction_apply_mem
     gradedSignTwistEquiv_apply_mem R M.M M.grading hbx, smul_smul,
     koszulQuadraticSign_cast_mul_prod, units_smul_eq_intCast_smul (R := R)]
 
+private lemma leftToRightAction_leibniz (M : LeftModule A) (n m : ℤ) (x : M.M)
+    (a : (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra.A)
+    (hx : x ∈ M.grading n)
+    (ha : a ∈ (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra.grading m) :
+    M.d (leftToRightAction M (MulOpposite.op a) x) =
+      leftToRightAction M (MulOpposite.op a) (M.d x) + (n.negOnePow : ℤˣ) •
+        leftToRightAction M (MulOpposite.op
+          ((DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra.d a)) x := by
+  have hA := congrArg Units.val (intNegOnePow_mul_succ m n)
+  have hB := congrArg Units.val (intNegOnePow_diff_succ m n)
+  rw [leftToRightAction_apply_mem M ha hx, leftToRightAction_apply_mem M ha (M.d_mem n x hx),
+    leftToRightAction_apply_mem M (DifferentialGradedAlgebra.d_mem _ m a ha) hx, Units.smul_def,
+    map_zsmul M.d, M.leibniz m n _ x (by simpa using ha) hx,
+    (DifferentialGradedAlgebra.opposite R A).map_d a]
+  simp only [Units.smul_def, smul_add, smul_smul]
+  rw [← Units.val_mul, ← Units.val_mul, hA, hB, add_comm]
+
 /-- A left module over `A`, viewed as a right module over the graded opposite algebra. -/
 @[implicit_reducible] public noncomputable def leftToRightObject (M : LeftModule A) :
     DifferentialGradedModule
-      (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra := by
+      (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra :=
   let B := (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra
   letI : Module (MulOpposite B.A) M.M := Module.compHom M.M (leftToRightAction M)
   letI : IsScalarTower R (MulOpposite B.A) M.M :=
-    IsScalarTower.of_algebraMap_smul fun r x => leftToRight_base_smul M r x
-  refine
-    { M := M.M
-      grading := M.grading
-      decomposition := M.decomposition
-      smul_mem := ?_
-      d := M.d
-      d_comp_d := M.d_comp_d
-      d_mem := M.d_mem
-      leibniz := ?_ }
-  · intro n m x a hx ha
-    change (leftToRightAction M (MulOpposite.op a)) x ∈ M.grading (n + m)
-    rw [leftToRightAction_apply_mem M (m := m) (n := n) ha hx, Units.smul_def]
-    simpa [add_comm] using
-      zsmul_mem (M.smul_mem m n _ _ (by simpa using ha) hx) _
-  · intro n m x a hx ha
-    change M.d ((leftToRightAction M (MulOpposite.op a)) x) =
-      (leftToRightAction M (MulOpposite.op a)) (M.d x) +
-        (n.negOnePow : ℤˣ) •
-          ((leftToRightAction M (MulOpposite.op (B.d a))) x)
-    have haA : (DifferentialGradedAlgebra.opposite R A).equiv a ∈ A.grading m := by
-      simpa using ha
-    rw [leftToRightAction_apply_mem M ha hx,
-      leftToRightAction_apply_mem M ha (M.d_mem n x hx),
-      leftToRightAction_apply_mem M (B.d_mem m a ha) hx]
-    rw [Units.smul_def, map_zsmul M.d]
-    rw [M.leibniz m n ((DifferentialGradedAlgebra.opposite R A).equiv a) x haA hx]
-    rw [(DifferentialGradedAlgebra.opposite R A).map_d a]
-    simp only [Units.smul_def, smul_add, smul_smul]
-    have hA : (m * n).negOnePow.val * m.negOnePow.val =
-        (m * (n + 1)).negOnePow.val :=
-      congrArg Units.val (intNegOnePow_mul_succ m n)
-    have hB : n.negOnePow.val * ((m + 1) * n).negOnePow.val =
-        (m * n).negOnePow.val :=
-      congrArg Units.val (intNegOnePow_diff_succ m n)
-    rw [hA, hB, add_comm]
+    IsScalarTower.of_algebraMap_smul fun r x ↦ by exact leftToRight_base_smul M r x
+  { M := M.M
+    grading := M.grading
+    decomposition := M.decomposition
+    smul_mem n m x a hx ha := by
+      change leftToRightAction M (MulOpposite.op a) x ∈ M.grading (n + m)
+      rw [leftToRightAction_apply_mem M (m := m) (n := n) ha hx, Units.smul_def, add_comm]
+      exact zsmul_mem (M.smul_mem m n _ _ (by simpa using ha) hx) _
+    d := M.d
+    d_comp_d := M.d_comp_d
+    d_mem := M.d_mem
+    leibniz n m x a hx ha := by exact leftToRightAction_leibniz M n m x a hx ha }
+
+private lemma rightToLeftAction_leibniz
+    (M : DifferentialGradedModule
+      (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra)
+    (m n : ℤ) (a : A.A) (x : M.M) (ha : a ∈ A.grading m) (hx : x ∈ M.grading n) :
+    M.d (rightToLeftAction M a x) =
+      rightToLeftAction M (A.d a) x +
+        (m.negOnePow : ℤˣ) • rightToLeftAction M a (M.d x) := by
+  let b := (DifferentialGradedAlgebra.opposite R A).equiv.symm a
+  have hdb : (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra.d b =
+      (DifferentialGradedAlgebra.opposite R A).equiv.symm (A.d a) := by
+    apply (DifferentialGradedAlgebra.opposite R A).equiv.injective
+    rw [DifferentialGradedAlgebra.Opposite.map_d]
+    simp [b]
+  have h₁ : (m * n).negOnePow * n.negOnePow = ((m + 1) * n).negOnePow := by
+    rw [← Int.negOnePow_add, add_one_mul]
+  have h₂ : m.negOnePow * (m * (n + 1)).negOnePow = (m * n).negOnePow := by
+    rw [← intNegOnePow_mul_succ, mul_left_comm, Int.units_mul_self, mul_one]
+  rw [rightToLeftAction_apply_mem M ha hx, rightToLeftAction_apply_mem M (A.d_mem m a ha) hx,
+    rightToLeftAction_apply_mem M ha (M.d_mem n x hx), Units.smul_def, map_zsmul M.d,
+    M.leibniz_apply n x hx b, hdb]
+  simp only [Units.smul_def, smul_add, smul_smul]
+  rw [← Units.val_mul, ← Units.val_mul, h₁, h₂, add_comm]
 
 /-- A right module over the graded opposite algebra, viewed as a left module over `A`. -/
 @[implicit_reducible] public noncomputable def rightToLeftObject
     (M : DifferentialGradedModule
-      (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra) : LeftModule A := by
-  let B := (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra
-  let _ : Module A.A M.M := Module.compHom M.M (rightToLeftAction M)
+      (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra) : LeftModule A :=
+  letI : Module A.A M.M := Module.compHom M.M (rightToLeftAction M)
   letI : IsScalarTower R A.A M.M :=
-    IsScalarTower.of_algebraMap_smul fun r x => rightToLeft_base_smul M r x
-  refine
-    { M := M.M
-      grading := M.grading
-      decomposition := M.decomposition
-      smul_mem := ?_
-      d := M.d
-      d_comp_d := M.d_comp_d
-      d_mem := M.d_mem
-      leibniz := ?_ }
-  · intro m n a x ha hx
-    change (rightToLeftAction M a) x ∈ M.grading (m + n)
-    rw [rightToLeftAction_apply_mem M ha hx, Units.smul_def]
-    simpa [add_comm] using zsmul_mem (M.smul_mem n m x
-      ((DifferentialGradedAlgebra.opposite R A).equiv.symm a) hx (by simpa using ha)) _
-  · intro m n a x ha hx
-    let b := (DifferentialGradedAlgebra.opposite R A).equiv.symm a
-    have hb : b ∈ B.grading m := by
-      rw [DifferentialGradedAlgebra.Opposite.mem_grading_iff]
-      simpa [b] using ha
-    have hdb : B.d b = (DifferentialGradedAlgebra.opposite R A).equiv.symm (A.d a) := by
-      apply (DifferentialGradedAlgebra.opposite R A).equiv.injective
-      rw [DifferentialGradedAlgebra.Opposite.map_d]
-      simp [b]
-    change M.d ((rightToLeftAction M a) x) =
-      (rightToLeftAction M (A.d a)) x +
-        (m.negOnePow : ℤˣ) • ((rightToLeftAction M a) (M.d x))
-    rw [rightToLeftAction_apply_mem M ha hx,
-      rightToLeftAction_apply_mem M (A.d_mem m a ha) hx,
-      rightToLeftAction_apply_mem M ha (M.d_mem n x hx)]
-    rw [Units.smul_def, map_zsmul M.d]
-    rw [M.leibniz_apply n x hx b]
-    rw [hdb]
-    simp only [Units.smul_def, ← Int.cast_smul_eq_zsmul R, smul_add, smul_smul]
-    have h₁ : (m * n).negOnePow * n.negOnePow = ((m + 1) * n).negOnePow := by
-      rw [← Int.negOnePow_add]
-      exact congrArg Int.negOnePow (by ring : m * n + n = (m + 1) * n)
-    have h₂ : m.negOnePow * (m * (n + 1)).negOnePow = (m * n).negOnePow := by
-      calc
-        m.negOnePow * (m * (n + 1)).negOnePow =
-            m.negOnePow * ((m * n).negOnePow * m.negOnePow) := by
-              rw [intNegOnePow_mul_succ]
-        _ = (m * n).negOnePow * (m.negOnePow * m.negOnePow) := by ac_rfl
-        _ = (m * n).negOnePow := by rw [intNegOnePow_square, mul_one]
-    have h₁R : ((m * n).negOnePow.val : R) * (n.negOnePow.val : R) =
-        (((m + 1) * n).negOnePow.val : R) := by
-      rw [← Int.cast_mul]
-      exact congrArg (Int.cast : ℤ → R) (congrArg Units.val h₁)
-    have h₂R : (m.negOnePow.val : R) *
-        ((m * (n + 1)).negOnePow.val : R) = ((m * n).negOnePow.val : R) := by
-      rw [← Int.cast_mul]
-      exact congrArg (Int.cast : ℤ → R) (congrArg Units.val h₂)
-    rw [h₁R, h₂R]
-    dsimp only [b]
-    rw [add_comm]
+    IsScalarTower.of_algebraMap_smul fun r x ↦ by exact rightToLeft_base_smul M r x
+  { M := M.M
+    grading := M.grading
+    decomposition := M.decomposition
+    smul_mem m n a x ha hx := by
+      change rightToLeftAction M a x ∈ M.grading (m + n)
+      rw [rightToLeftAction_apply_mem M ha hx, Units.smul_def, add_comm]
+      exact zsmul_mem (M.smul_mem n m x _ hx (by simpa using ha)) _
+    d := M.d
+    d_comp_d := M.d_comp_d
+    d_mem := M.d_mem
+    leibniz m n a x ha hx := by exact rightToLeftAction_leibniz M m n a x ha hx }
 
 private lemma gradedSignTwistEquiv_natural {M N : Type w}
     [AddCommGroup M] [Module R M] (gM : ℤ → Submodule R M)
@@ -702,23 +634,9 @@ the identity on underlying linear maps. -/
           gradedSignTwistEquiv R N.M N.grading
             (gradedOppositeModuleRingEquiv R A (MulOpposite.op a) •
               gradedSignTwistEquiv R N.M N.grading (f.toFun x))
-        calc
-          _ = gradedSignTwistEquiv R N.M N.grading
-              (f.toFun (gradedOppositeModuleRingEquiv R A (MulOpposite.op a) •
-                gradedSignTwistEquiv R M.M M.grading x)) := by
-                  symm
-                  exact gradedSignTwistEquiv_natural (gM := M.grading)
-                    (gN := N.grading) f.toFun f.map_grading _
-          _ = gradedSignTwistEquiv R N.M N.grading
-              (gradedOppositeModuleRingEquiv R A (MulOpposite.op a) •
-                f.toFun (gradedSignTwistEquiv R M.M M.grading x)) := by
-                  rw [f.map_smul]
-          _ = _ :=
-            congrArg (gradedSignTwistEquiv R N.M N.grading)
-              (congrArg (fun y =>
-                gradedOppositeModuleRingEquiv R A (MulOpposite.op a) • y)
-                (gradedSignTwistEquiv_natural (gM := M.grading)
-                  (gN := N.grading) f.toFun f.map_grading x).symm)
+        exact (gradedSignTwistEquiv_natural M.grading N.grading f.toFun f.map_grading _).symm.trans
+          (congrArg _ ((f.map_smul _ _).trans (congrArg _
+            (gradedSignTwistEquiv_natural M.grading N.grading f.toFun f.map_grading x).symm)))
       map_grading := f.map_grading
       map_d := f.map_d }
   map_id := by intro M; apply DifferentialGradedModule.Hom.ext; rfl
@@ -741,25 +659,9 @@ the identity on underlying linear maps. -/
           gradedSignTwistEquiv R N.M N.grading
             ((gradedOppositeModuleRingEquiv R A).symm a •
               gradedSignTwistEquiv R N.M N.grading (f.toFun x))
-        calc
-          _ = gradedSignTwistEquiv R N.M N.grading
-              (f.toFun ((gradedOppositeModuleRingEquiv R A).symm a •
-                gradedSignTwistEquiv R M.M M.grading x)) := by
-                  symm
-                  exact gradedSignTwistEquiv_natural (gM := M.grading)
-                    (gN := N.grading) f.toFun f.map_grading _
-          _ = gradedSignTwistEquiv R N.M N.grading
-              ((gradedOppositeModuleRingEquiv R A).symm a •
-                f.toFun (gradedSignTwistEquiv R M.M M.grading x)) := by
-                  congr 1
-                  simpa only [MulOpposite.op_unop] using
-                    f.map_smul _ (MulOpposite.unop
-                      ((gradedOppositeModuleRingEquiv R A).symm a))
-          _ = _ :=
-            congrArg (gradedSignTwistEquiv R N.M N.grading)
-              (congrArg (fun y => (gradedOppositeModuleRingEquiv R A).symm a • y)
-                (gradedSignTwistEquiv_natural (gM := M.grading)
-                  (gN := N.grading) f.toFun f.map_grading x).symm)
+        exact (gradedSignTwistEquiv_natural M.grading N.grading f.toFun f.map_grading _).symm.trans
+          (congrArg _ ((f.map_smul _ _).trans (congrArg _
+            (gradedSignTwistEquiv_natural M.grading N.grading f.toFun f.map_grading x).symm)))
       map_grading := f.map_grading
       map_d := f.map_d }
   map_id := by intro M; apply LeftModule.Hom.ext; rfl
@@ -814,7 +716,7 @@ public noncomputable def leftRightUnitIso (M : LeftModule A) :
         intro a x
         dsimp [LinearMap.id]
         exact (rightToLeft_leftToRight_action (R := R) (A := A) M a x).symm
-      map_grading := fun _ _ hx => hx
+      map_grading := fun _ _ hx ↦ hx
       map_d := rfl }
   inv :=
     { toFun := LinearMap.id
@@ -822,7 +724,7 @@ public noncomputable def leftRightUnitIso (M : LeftModule A) :
         intro a x
         dsimp [LinearMap.id]
         exact rightToLeft_leftToRight_action (R := R) (A := A) M a x
-      map_grading := fun _ _ hx => hx
+      map_grading := fun _ _ hx ↦ hx
       map_d := rfl }
   hom_inv_id := by apply LeftModule.Hom.ext; rfl
   inv_hom_id := by apply LeftModule.Hom.ext; rfl
@@ -841,7 +743,7 @@ public noncomputable def leftRightCounitIso
         dsimp [LinearMap.id]
         exact leftToRight_rightToLeft_action (R := R) (A := A) M
           (MulOpposite.op a) x
-      map_grading := fun _ _ hx => hx
+      map_grading := fun _ _ hx ↦ hx
       map_d := rfl }
   inv :=
     { toFun := LinearMap.id
@@ -850,7 +752,7 @@ public noncomputable def leftRightCounitIso
         dsimp [LinearMap.id]
         exact (leftToRight_rightToLeft_action (R := R) (A := A) M
           (MulOpposite.op a) x).symm
-      map_grading := fun _ _ hx => hx
+      map_grading := fun _ _ hx ↦ hx
       map_d := rfl }
   hom_inv_id := by apply DifferentialGradedModule.Hom.ext; rfl
   inv_hom_id := by apply DifferentialGradedModule.Hom.ext; rfl
@@ -859,44 +761,18 @@ public noncomputable def leftRightCounitIso
 right differential graded modules over the graded opposite algebra. -/
 @[stacks 0FQ0]
 public noncomputable def leftRightEquivalence (R : Type u) [CommRing R]
-    (A : DifferentialGradedAlgebra.{u, v} R) : OppositeEquivalence R A := by
-  let E : LeftModule A ≌
-      DifferentialGradedModule
-        (DifferentialGradedAlgebra.opposite R A).toDifferentialGradedAlgebra := by
-    refine
-      { functor := leftToRightFunctor (R := R) (A := A)
-        inverse := rightToLeftFunctor (R := R) (A := A)
-        unitIso := NatIso.ofComponents
-          (fun M => leftRightUnitIso (R := R) (A := A) M) ?_
-        counitIso := NatIso.ofComponents
-          (fun M => leftRightCounitIso (R := R) (A := A) M) ?_
-        functor_unitIso_comp := ?_ }
-    · intro M N f
-      apply LeftModule.Hom.ext
-      rfl
-    · intro M N f
-      apply DifferentialGradedModule.Hom.ext
-      rfl
-    · intro M
-      apply DifferentialGradedModule.Hom.ext
-      rfl
-  refine
-    { equivalence := E
-      underlying := fun M => by
-        dsimp [E, leftToRightFunctor, leftToRightObject]
-        exact LinearEquiv.refl R M.M
-      grading := ?_
-      differential := ?_
-      naturality := ?_
-      action := ?_ }
-  · intro M n x
-    rfl
-  · intro M x
-    rfl
-  · intro M N f x
-    rfl
-  · intro M m n a x ha hx
-    dsimp [E, leftToRightFunctor, leftToRightObject]
-    exact leftToRightAction_apply_mem M ha hx
+    (A : DifferentialGradedAlgebra.{u, v} R) : OppositeEquivalence R A where
+  equivalence :=
+    { functor := leftToRightFunctor
+      inverse := rightToLeftFunctor
+      unitIso := NatIso.ofComponents leftRightUnitIso fun _ ↦ LeftModule.Hom.ext rfl
+      counitIso := NatIso.ofComponents leftRightCounitIso
+        fun _ ↦ DifferentialGradedModule.Hom.ext rfl
+      functor_unitIso_comp _ := DifferentialGradedModule.Hom.ext rfl }
+  underlying M := LinearEquiv.refl R M.M
+  grading _ _ _ := Iff.rfl
+  differential _ _ := rfl
+  naturality _ _ := rfl
+  action M m n a x ha hx := by exact leftToRightAction_apply_mem M ha hx
 
 end DifferentialGraded

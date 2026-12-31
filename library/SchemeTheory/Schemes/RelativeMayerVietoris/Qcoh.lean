@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeMayerVietoris/Qcoh.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.Tags.EgaSgaAttribute
 public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
 public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
 public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
@@ -13,61 +15,22 @@ public import SchemeTheory.Schemes.QcohLimits.Basic
 public import SchemeTheory.Schemes.RelativeMayerVietoris.Basic
 
 /-!
-# Quasi-coherence of the direct image along a quasi-compact quasi-separated morphism
+# The direct image of a quasi-coherent module is quasi-coherent
 
-Let `f : X ⟶ S` be a quasi-compact quasi-separated morphism of schemes. This file proves that
-`f_*` carries quasi-coherent `𝒪_X`-modules to quasi-coherent `𝒪_S`-modules, which is
-[Stacks, Tag 01LC](https://stacks.math.columbia.edu/tag/01LC).
-
-The proof is the one of the source. The statement is local on `S`, so one may assume `S` affine;
-then `X` is quasi-compact and quasi-separated, and the property
-
-`P W := f_* j_{W,*} j_W^* F` is quasi-coherent
-
-of an open `W` of `X` is established for every quasi-compact open by the induction principle
-[Stacks, Tag 08DR] (`DCAG.AlgebraicGeometry.CompactOpenInduction.of_isCompact`), whose
-inductive step is exactly degree-`0` relative Mayer–Vietoris:
-
-* for `W` affine open, `W.ι ≫ f` is a morphism of affine schemes, so `P W` is
-  [Stacks, Tag 02KG];
-* for the union step, `j_{U ⊔ V,*} j_{U ⊔ V}^* F` is the kernel of the difference of the two
-  restrictions on `j_{U,*} j_U^* F ⊞ j_{V,*} j_V^* F`
-  (`DCAG.AlgebraicGeometry.RelativeMayerVietoris.mayerVietorisIso`), and `f_*` is a right
-  adjoint, hence preserves that kernel and the biproduct; quasi-coherence is stable under
-  biproducts and kernels.
-
-Taking `W = ⊤` gives `f_* F` up to the isomorphism `F ≅ j_{⊤,*} j_⊤^* F`.
+Let `f : X ⟶ S` be a quasi-compact and quasi-separated morphism of schemes. Then `f_*` carries
+quasi-coherent modules to quasi-coherent modules. One may assume `S` affine. The property that `f_*
+j_{W,*} j_W^* F` is quasi-coherent holds for affine opens `W` and passes from `U`, `V` and `U ⊓ V`
+to `U ⊔ V` by Mayer–Vietoris, so it holds for all quasi-compact opens.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.isQuasicoherent_biprod`: a biproduct of two
-  quasi-coherent modules is quasi-coherent.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.topPushRestrictIso`: `F ≅ j_{⊤,*} j_⊤^* F`.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.isQuasicoherent_pushforward_sup`: the
-  Mayer–Vietoris step.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.isQuasicoherent_pushforward_of_isAffine`:
-  [Stacks, Tag 01LC] over an affine base.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.pushforward_isQuasicoherent`:
-  **[Stacks, Tag 01LC]**, the direct image of a quasi-coherent module along a quasi-compact
-  quasi-separated morphism is quasi-coherent.
-
-## Implementation notes
-
-Quasi-coherence is a class, and the closure properties used here are instances. Hypotheses that
-arrive as ordinary proofs are therefore reinstalled with `letI` immediately before the term that
-needs them, rather than being left as `have`s in the context, because an instance in the local
-context is not always consulted at the head of a goal whose type is a different spelling of the
-same category.
-
-`CategoryTheory.Limits.preservesBinaryBiproducts_of_preservesBinaryProducts` is not a global
-instance in Mathlib; it is installed locally here, which is what makes
-`CategoryTheory.Functor.mapBiprod` available for `f_*`.
+* `AlgebraicGeometry.pushforward_isQuasicoherent`: the theorem.
+* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.isQuasicoherent_pushforward_sup`: the step from `U`,
+  `V` and `U ⊓ V` to `U ⊔ V`.
 
 ## References
 
 * [Stacks Project, Tag 01LC](https://stacks.math.columbia.edu/tag/01LC)
-* [Stacks Project, Tag 02KG](https://stacks.math.columbia.edu/tag/02KG)
-* [Stacks Project, Tag 08DR](https://stacks.math.columbia.edu/tag/08DR)
 -/
 
 @[expose] public section
@@ -92,14 +55,6 @@ theorem isQuasicoherent_biprod {Y : Scheme.{u}} (M N : Y.Modules) (hM : M.IsQuas
     · exact hN
   exact (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso (biprod.isoCoprod M N).symm
     (QuasicoherentColimits.isQuasicoherent_colimit (pair M N) h)
-
-/-- A kernel of a morphism of quasi-coherent modules is quasi-coherent, with the hypotheses taken
-as plain proofs. -/
-theorem isQuasicoherent_kernel' {Y : Scheme.{u}} {M N : Y.Modules} (φ : M ⟶ N)
-    (hM : M.IsQuasicoherent) (hN : N.IsQuasicoherent) : (kernel φ).IsQuasicoherent :=
-  let := hM
-  let := hN
-  QcohLimits.isQuasicoherent_kernel φ
 
 /-! ### The whole space -/
 
@@ -126,12 +81,8 @@ noncomputable def topPushRestrictIso (F : X.Modules) : F ≅ pushRestrict F ⊤ 
 
 /-! ### The Mayer–Vietoris step -/
 
-/-- **The inductive step of [Stacks, Tag 01LC].** If `f_* j_{W,*} j_W^* F` is quasi-coherent for
-`W = U`, `W = V` and `W = U ⊓ V`, then it is quasi-coherent for `W = U ⊔ V`.
-
-Degree-`0` relative Mayer–Vietoris presents `j_{U ⊔ V,*} j_{U ⊔ V}^* F` as a kernel; `f_*` is a
-right adjoint, so it preserves that kernel, and it is additive, so it carries the biproduct to a
-biproduct. -/
+/-- If `f_* j_{W,*} j_W^* F` is quasi-coherent for `W = U`, `W = V` and `W = U ⊓ V`, then it is
+quasi-coherent for `W = U ⊔ V`. -/
 theorem isQuasicoherent_pushforward_sup (f : X ⟶ S) (F : X.Modules) (U V : X.Opens)
     (hU : ((Scheme.Modules.pushforward f).obj (pushRestrict F U)).IsQuasicoherent)
     (hV : ((Scheme.Modules.pushforward f).obj (pushRestrict F V)).IsQuasicoherent)
@@ -143,15 +94,15 @@ theorem isQuasicoherent_pushforward_sup (f : X ⟶ S) (F : X.Modules) (U V : X.O
       (Functor.mapBiprod (Scheme.Modules.pushforward f) _ _).symm
       (isQuasicoherent_biprod _ _ hU hV)
   have hker : (kernel ((Scheme.Modules.pushforward f).map (mvDiff F U V))).IsQuasicoherent :=
-    isQuasicoherent_kernel' _ hsrc hI
+    QcohLimits.isQuasicoherent_kernel _
   refine (SheafOfModules.isQuasicoherent S.ringCatSheaf).prop_of_iso
     (((Scheme.Modules.pushforward f).mapIso (mayerVietorisIso F U V) ≪≫
       PreservesKernel.iso (Scheme.Modules.pushforward f) (mvDiff F U V)).symm) hker
 
 /-! ### The theorem -/
 
-/-- **[Stacks, Tag 01LC] over an affine base.** For `f : X ⟶ S` quasi-compact and quasi-separated
-with `S` affine and `F` a quasi-coherent `𝒪_X`-module, `f_* F` is quasi-coherent. -/
+/-- The direct image of a quasi-coherent module along a quasi-compact and quasi-separated morphism
+to an affine scheme is quasi-coherent. -/
 theorem isQuasicoherent_pushforward_of_isAffine (f : X ⟶ S) [IsAffine S] [QuasiCompact f]
     [QuasiSeparated f] (F : X.Modules) [F.IsQuasicoherent] :
     ((Scheme.Modules.pushforward f).obj F).IsQuasicoherent := by
@@ -165,22 +116,24 @@ theorem isQuasicoherent_pushforward_of_isAffine (f : X ⟶ S) [IsAffine S] [Quas
       ((Scheme.Modules.pushforwardComp W.ι f).app (F.restrict W.ι)).symm
       (AffinePushforward.pushforward_isQuasicoherent_of_isAffineHom (W.ι ≫ f) (F.restrict W.ι))
   have htop := CompactOpenInduction.top_of_qcqs_over_affine
-    (P := fun W => ((Scheme.Modules.pushforward f).obj (pushRestrict F W)).IsQuasicoherent) h₁
-    (fun U V _ _ hU hV hI => isQuasicoherent_pushforward_sup f F U V hU hV hI) f
+    (P := fun W ↦ ((Scheme.Modules.pushforward f).obj (pushRestrict F W)).IsQuasicoherent) h₁
+    (fun U V _ _ hU hV hI ↦ isQuasicoherent_pushforward_sup f F U V hU hV hI) f
   exact (SheafOfModules.isQuasicoherent S.ringCatSheaf).prop_of_iso
     ((Scheme.Modules.pushforward f).mapIso (topPushRestrictIso F)).symm htop
 
-/-- **[Stacks, Tag 01LC].** The direct image of a quasi-coherent module along a quasi-compact
-quasi-separated morphism of schemes is quasi-coherent.
+end DCAG.AlgebraicGeometry.RelativeMayerVietoris
 
-The statement is local on the target: over an affine open `V` of `S` the restriction of `f_* F` is
-the direct image along `f ∣_ V` of the restriction of `F` to `f ⁻¹ᵁ V`, and `f ∣_ V` is again
-quasi-compact and quasi-separated with affine target. -/
-@[stacks 01LC]
-theorem pushforward_isQuasicoherent (f : X ⟶ S) [QuasiCompact f] [QuasiSeparated f]
-    (F : X.Modules) [F.IsQuasicoherent] :
+namespace AlgebraicGeometry
+
+open DCAG.AlgebraicGeometry DCAG.AlgebraicGeometry.RelativeMayerVietoris
+
+/-- **Direct images of quasi-coherent modules.**  The direct image of a quasi-coherent module along
+a quasi-compact and quasi-separated morphism of schemes is quasi-coherent. -/
+@[stacks 01LC, ega "III 1.4.10" "q = 0"]
+instance pushforward_isQuasicoherent {X S : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f]
+    [QuasiSeparated f] (F : X.Modules) [F.IsQuasicoherent] :
     ((Scheme.Modules.pushforward f).obj F).IsQuasicoherent := by
-  refine QuasicoherentColimits.isQuasicoherent_of_restrict_affineOpens _ fun V => ?_
+  refine QuasicoherentColimits.isQuasicoherent_of_restrict_affineOpens _ fun V ↦ ?_
   obtain ⟨V, hV⟩ := V
   have : IsAffine V.toScheme := hV
   have : (F.restrict (f ⁻¹ᵁ V).ι).IsQuasicoherent :=
@@ -189,6 +142,6 @@ theorem pushforward_isQuasicoherent (f : X ⟶ S) [QuasiCompact f] [QuasiSeparat
     ((AffinePushforward.restrictPushforwardIso f V).app F).symm
     (isQuasicoherent_pushforward_of_isAffine (f ∣_ V) (F.restrict (f ⁻¹ᵁ V).ι))
 
-end DCAG.AlgebraicGeometry.RelativeMayerVietoris
+end AlgebraicGeometry
 
 end

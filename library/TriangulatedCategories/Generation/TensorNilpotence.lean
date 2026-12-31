@@ -66,6 +66,11 @@ def tensorPowUnitIso : ∀ n : ℕ, tensorPow (𝟙_ C) n ≅ 𝟙_ C
   | 0 => Iso.refl _
   | n + 1 => ρ_ _ ≪≫ tensorPowUnitIso n
 
+/-- The identification of the tensor power $\mathbb 1^{\otimes 0}$ with the unit is the identity. -/
+@[simp]
+theorem tensorPowUnitIso_zero : tensorPowUnitIso (C := C) 0 = Iso.refl _ :=
+  rfl
+
 end MonoidalCategory
 
 namespace ObjectProperty

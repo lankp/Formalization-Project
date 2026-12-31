@@ -2,19 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Localization/LeftDerivedByResolutions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.Plus
 public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
 public import Mathlib.CategoryTheory.Functor.Derived.PointwiseLeftDerived
 public import Mathlib.CategoryTheory.GuitartExact.KanExtension
 public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
 public import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Constructor
 public import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Derives
-public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
-
-@[expose] public noncomputable section
 
 /-!
 # A resolving subcategory computes the localization, and the left derived functors
@@ -24,22 +23,14 @@ let `P` be a class of objects which *resolves* `C`: every object of `C` receives
 `W` from an object satisfying `P`. Then the inclusion of the objects satisfying `P` induces an
 equivalence of localized categories, and it is a left derivability structure.
 
-The consequences are the ones a derived functor is built from. A functor which inverts the
-morphisms of `W` between objects satisfying `P` has a pointwise total left derived functor; the
-counit of that derived functor is invertible on every object satisfying `P`; conversely, a
-comparison which is invertible on the objects satisfying `P` already exhibits its functor as the
-total left derived functor; and two such comparisons are related by a unique isomorphism
-compatible with them.
-
-Two auxiliary observations are recorded for their own sake: a right calculus of fractions on `W`
-restricts to one on the morphisms of `W` between objects satisfying `P`, corrected by resolving
-the auxiliary object that `W` returns; and the same correction shows the category of
-`P`-resolutions of an object is connected, which is what makes the derivability structure work.
+A functor that inverts the morphisms of `W` between objects satisfying `P` has a pointwise total
+left derived functor. A comparison `L ⋙ LF ⟶ F` exhibits `LF` as the total left derived functor if
+and only if it is an isomorphism at the objects satisfying `P`.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.RightAcyclicCriterion.inclusionLocalizerMorphism`: the inclusion of a
-  class of objects, as a morphism of localizers.
+* `CategoryTheory.LeftDerivedByResolutions.inclusionLocalizerMorphism`: the inclusion of a class
+  of objects, as a morphism of localizers.
 * `CategoryTheory.LeftDerivedByResolutions.inclusionLocalizedFunctor`: the induced functor on the
   localized categories.
 
@@ -50,9 +41,7 @@ the auxiliary object that `W` returns; and the same correction shows the categor
 * `CategoryTheory.LeftDerivedByResolutions.isLeftDerivabilityStructure_inclusionLocalizerMorphism`:
   and does so as a left derivability structure.
 * `CategoryTheory.LeftDerivedByResolutions.hasLeftResolutions_inclusionLocalizerMorphism_iff`:
-  the instance `(inclusionLocalizerMorphism W P).HasLeftResolutions` that the results below take
-  is the condition that every object of `C` receives a morphism of `W` from an object
-  satisfying `P`.
+  the class `HasLeftResolutions` for the inclusion says that `P` resolves `C`.
 * `CategoryTheory.LeftDerivedByResolutions.hasPointwiseLeftDerivedFunctor_of_hasLeftResolutions`:
   existence of the pointwise total left derived functor.
 * `CategoryTheory.LeftDerivedByResolutions.isIso_app_of_hasLeftResolutions`: its counit is
@@ -60,36 +49,17 @@ the auxiliary object that `W` returns; and the same correction shows the categor
 * `CategoryTheory.LeftDerivedByResolutions.isLeftDerivedFunctor_of_isIso_app_of_hasLeftResolutions`:
   the converse criterion.
 * `CategoryTheory.LeftDerivedByResolutions.isLeftDerivedFunctor_postcomp_of_hasLeftResolutions`:
-  such a left derived functor is absolute — it stays a left derived functor after composition
-  with any functor out of its target, which is what a derived adjunction requires of it.
+  such a left derived functor is absolute: it stays a left derived functor after composition with
+  any functor out of its target.
 * `CategoryTheory.LeftDerivedByResolutions.hasRightCalculusOfFractions_inverseImage_ι` and
-  `isConnected_leftResolution`: the two corrections that make the above work.
-
-Each of the five results on derived functors is also stated under its former name
-(`hasPointwiseLeftDerivedFunctor_of_resolutions`, `isIso_app_of_resolutions`,
-`isLeftDerivedFunctor_of_isIso_on_resolutions`, `isLeftDerivedFunctor_postcomp_of_resolutions`,
-`exists_leftDerivedIso_of_resolutions`), taking that condition as an explicit hypothesis `hP`.
-
-## Implementation notes
-
-This is deliberately generic: nothing here mentions modules, complexes or tensor products. It is
-stated for an arbitrary category with a right calculus of fractions and an arbitrary resolving
-class of objects, so that every construction of a left derived functor by resolutions — K-flat
-resolutions of complexes of modules being the case of interest — can cite it instead of
-re-deriving it. Anything found elsewhere in the tree proving these statements again is a
-duplicate of this file.
-
-The analogue for a *left* calculus of fractions is false: correcting the auxiliary object would
-need a morphism of `W` *into* an object satisfying `P`, which resolutions do not provide.
-
-Everything is public, including the auxiliary lemmas, because under the module system the
-exposed body of a public definition may not mention a private declaration, so the whole chain
-below a public result has to be public too.
+  `isConnected_leftResolution`: the calculus of fractions restricts to `P`, and the category of
+  resolutions of an object is connected.
 -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
   CategoryTheory.LocalizerMorphism
-open CategoryTheory.Functor.RightAcyclicCriterion (inclusionLocalizerMorphism)
 
 namespace CategoryTheory.LeftDerivedByResolutions
 
@@ -102,12 +72,7 @@ variable {C₁ : Type u₁} {C₂ : Type u₂} {H : Type u₃}
   {W₁ : MorphismProperty C₁} {W₂ : MorphismProperty C₂}
 
 /-- Along a left derivability structure `Φ`, the functor `F` has a pointwise left derived
-functor at `Φ.functor.obj X` if and only if `Φ.functor ⋙ F` has one at `X`.
-
-This is the left analogue of Mathlib's
-`LocalizerMorphism.hasPointwiseRightDerivedFunctorAt_iff_of_isRightDerivabilityStructure`,
-obtained by applying `TwoSquare.hasPointwiseRightKanExtensionAt_iff` to the transposed 2-square,
-which is Guitart exact by definition of a left derivability structure. -/
+functor at `Φ.functor.obj X` if and only if `Φ.functor ⋙ F` has one at `X`. -/
 public lemma hasPointwiseLeftDerivedFunctorAt_iff_of_isLeftDerivabilityStructure
     (Φ : LocalizerMorphism W₁ W₂) [Φ.IsLeftDerivabilityStructure] (F : C₂ ⥤ H) (X : C₁) :
     (Φ.functor ⋙ F).HasPointwiseLeftDerivedFunctorAt W₁ X ↔
@@ -125,10 +90,7 @@ public lemma hasPointwiseLeftDerivedFunctorAt_iff_of_isLeftDerivabilityStructure
     Functor.hasPointwiseRightKanExtensionAt_iff_of_iso W₂.Q F e]
 
 /-- If `Φ` is a left derivability structure which derives `F`, i.e. `Φ.functor ⋙ F` inverts `W₁`,
-then `F` has a pointwise left derived functor with respect to `W₂`.
-
-This is the left analogue of
-`CategoryTheory.LocalizerMorphism.Derives.hasPointwiseRightDerivedFunctor`. -/
+then `F` has a pointwise left derived functor with respect to `W₂`. -/
 public lemma hasPointwiseLeftDerivedFunctor_of_derives
     (Φ : LocalizerMorphism W₁ W₂) [Φ.IsLeftDerivabilityStructure] (F : C₂ ⥤ H)
     (h : Φ.Derives F) : F.HasPointwiseLeftDerivedFunctor W₂ := by
@@ -219,13 +181,20 @@ section Resolutions
 
 variable {C : Type u₁} [Category.{v₁} C]
 
+/-- The inclusion of a class of objects `P` of `C`, as a localizer morphism between the class of
+morphisms of `P` which belong to `W` and `W` itself. -/
+public abbrev inclusionLocalizerMorphism (W : MorphismProperty C) (P : ObjectProperty C) :
+    LocalizerMorphism (W.inverseImage P.ι) W where
+  functor := P.ι
+  map _ _ _ h := h
+
 /-- The inclusion of `P` has left resolutions (`LocalizerMorphism.HasLeftResolutions`) if and only
 if every object of `C` receives a morphism of `W` from an object satisfying `P`. -/
 public lemma hasLeftResolutions_inclusionLocalizerMorphism_iff (W : MorphismProperty C)
     (P : ObjectProperty C) :
     (inclusionLocalizerMorphism W P).HasLeftResolutions ↔
       ∀ X : C, ∃ (Y : C) (_ : P Y) (s : Y ⟶ X), W s := by
-  refine ⟨fun h X => ?_, fun hP X => ?_⟩
+  refine ⟨fun h X ↦ ?_, fun hP X ↦ ?_⟩
   · obtain ⟨R⟩ := h X
     exact ⟨R.X₁.obj, R.X₁.property, R.w, R.hw⟩
   · obtain ⟨Y, hY, s, hs⟩ := hP X
@@ -251,9 +220,7 @@ public lemma isConnected_leftResolution (W : MorphismProperty C)
   let b : N ⟶ L' := LeftResolution.Hom.mk (ObjectProperty.homMk (M.w ≫ ψ.f)) (by simp [N, hψ])
   exact Zigzag.of_inv_hom a b
 
-/-- Under the same assumptions, every arrow of `C` admits a `P`-resolution: resolve its target,
-turn the resulting left fraction into a right fraction, and resolve the auxiliary object of that
-right fraction. -/
+/-- Under the same assumptions, every arrow of `C` admits a `P`-resolution. -/
 public lemma hasLeftResolutions_arrow (W : MorphismProperty C)
     [W.HasRightCalculusOfFractions] (P : ObjectProperty C)
     [(inclusionLocalizerMorphism W P).HasLeftResolutions] :
@@ -279,12 +246,8 @@ private lemma homMk_comp_eq {P : ObjectProperty C} {A B₁ B₂ Y : P.FullSubcat
   rw [Category.assoc, Category.assoc, h]
 
 /-- If `W` has a right calculus of fractions and every object of `C` admits a morphism of `W`
-from an object satisfying `P`, then the class of morphisms of `P` which belong to `W` again has a
-right calculus of fractions: both axioms are those of `W`, corrected by resolving the auxiliary
-object that `W` hands back.
-
-The analogous statement for a *left* calculus of fractions is false: correcting the auxiliary
-object would need a morphism of `W` *into* an object satisfying `P`. -/
+from an object satisfying `P`, then the class of morphisms of `P` that belong to `W` has a right
+calculus of fractions. -/
 public lemma hasRightCalculusOfFractions_inverseImage_ι (W : MorphismProperty C)
     [W.HasRightCalculusOfFractions] (P : ObjectProperty C)
     [(inclusionLocalizerMorphism W P).HasLeftResolutions] :
@@ -313,80 +276,95 @@ public noncomputable abbrev inclusionLocalizedFunctor (W : MorphismProperty C)
     (W.inverseImage P.ι).Localization ⥤ W.Localization :=
   (inclusionLocalizerMorphism W P).localizedFunctor (W.inverseImage P.ι).Q W.Q
 
-/-- The inclusion of a class of objects which resolves every object of `C` is a localized
-equivalence, provided `W` has a right calculus of fractions.
+/-- The square of the inclusion and the two localization functors commutes. -/
+private noncomputable def inclusionLocalizerMorphismIso (W : MorphismProperty C)
+    (P : ObjectProperty C) :
+    (inclusionLocalizerMorphism W P).functor ⋙ W.Q ≅
+      (W.inverseImage P.ι).Q ⋙ inclusionLocalizedFunctor W P :=
+  ((inclusionLocalizerMorphism W P).catCommSq (W.inverseImage P.ι).Q W.Q).iso
 
-Essential surjectivity is `LocalizerMorphism.essSurj_of_hasLeftResolutions`. Fullness and
-faithfulness are the source's observation that a right fraction between two objects satisfying
-`P` can itself be resolved: every morphism of `W.Localization` between objects satisfying `P` is
-described by a right fraction (`Localization.exists_rightFraction`), whose auxiliary object may
-be replaced by a resolution of it, and two right fractions with the same image are related by a
-zigzag (`MorphismProperty.RightFraction.map_eq_iff`) whose apex may likewise be resolved. -/
+/-- A right fraction between two objects satisfying `P` can be resolved: `inclusionLocalizedFunctor`
+is full. -/
+private lemma full_inclusionLocalizedFunctor (W : MorphismProperty C)
+    [W.HasRightCalculusOfFractions] (P : ObjectProperty C)
+    [(inclusionLocalizerMorphism W P).HasLeftResolutions] :
+    (inclusionLocalizedFunctor W P).Full := by
+  have := hasRightCalculusOfFractions_inverseImage_ι W P
+  have := Localization.essSurj (W.inverseImage P.ι).Q (W.inverseImage P.ι)
+  let e := inclusionLocalizerMorphismIso W P
+  refine full_of_essSurj (W.inverseImage P.ι).Q _ (fun X₀ Y₀ h ↦ ?_)
+  obtain ⟨ψ, hψ⟩ := Localization.exists_rightFraction W.Q W
+    (e.hom.app X₀ ≫ h ≫ e.inv.app Y₀)
+  obtain ⟨M⟩ := ‹(inclusionLocalizerMorphism W P).HasLeftResolutions› ψ.X'
+  have hmem : (W.inverseImage P.ι) (ObjectProperty.homMk (M.w ≫ ψ.s) : M.X₁ ⟶ X₀) :=
+    W.comp_mem _ _ M.hw ψ.hs
+  refine ⟨(MorphismProperty.RightFraction.mk
+    (ObjectProperty.homMk (M.w ≫ ψ.s) : M.X₁ ⟶ X₀) hmem
+    (ObjectProperty.homMk (M.w ≫ ψ.f))).map (W.inverseImage P.ι).Q
+      (Localization.inverts _ _), ?_⟩
+  have key : (imageRightFraction (inclusionLocalizerMorphism W P)
+      (MorphismProperty.RightFraction.mk
+        (ObjectProperty.homMk (M.w ≫ ψ.s) : M.X₁ ⟶ X₀) hmem
+        (ObjectProperty.homMk (M.w ≫ ψ.f)))).map W.Q (Localization.inverts _ _)
+      = ψ.map W.Q (Localization.inverts _ _) := by
+    rw [MorphismProperty.RightFraction.map_eq_iff]
+    exact ⟨P.ι.obj M.X₁, 𝟙 _, M.w, by simp, by simp,
+      by simpa using W.comp_mem _ _ M.hw ψ.hs⟩
+  rw [imageRightFraction_map (inclusionLocalizerMorphism W P) (W.inverseImage P.ι).Q W.Q
+    (inclusionLocalizedFunctor W P) e, ← hψ] at key
+  rw [← cancel_mono (e.inv.app Y₀)]
+  simpa using key
+
+/-- A zigzag between two right fractions can be resolved: `inclusionLocalizedFunctor` is
+faithful. -/
+private lemma faithful_inclusionLocalizedFunctor (W : MorphismProperty C)
+    [W.HasRightCalculusOfFractions] (P : ObjectProperty C)
+    [(inclusionLocalizerMorphism W P).HasLeftResolutions] :
+    (inclusionLocalizedFunctor W P).Faithful := by
+  have := hasRightCalculusOfFractions_inverseImage_ι W P
+  have := Localization.essSurj (W.inverseImage P.ι).Q (W.inverseImage P.ι)
+  let e := inclusionLocalizerMorphismIso W P
+  refine faithful_of_essSurj (W.inverseImage P.ι).Q _ (fun X₀ Y₀ f₁ f₂ hf ↦ ?_)
+  obtain ⟨φ₁, h₁⟩ :=
+    Localization.exists_rightFraction (W.inverseImage P.ι).Q (W.inverseImage P.ι) f₁
+  obtain ⟨φ₂, h₂⟩ :=
+    Localization.exists_rightFraction (W.inverseImage P.ι).Q (W.inverseImage P.ι) f₂
+  have key : (imageRightFraction (inclusionLocalizerMorphism W P) φ₁).map W.Q
+        (Localization.inverts _ _)
+      = (imageRightFraction (inclusionLocalizerMorphism W P) φ₂).map W.Q
+        (Localization.inverts _ _) := by
+    rw [imageRightFraction_map (inclusionLocalizerMorphism W P) (W.inverseImage P.ι).Q W.Q
+        (inclusionLocalizedFunctor W P) e,
+      imageRightFraction_map (inclusionLocalizerMorphism W P) (W.inverseImage P.ι).Q W.Q
+        (inclusionLocalizedFunctor W P) e, ← h₁, ← h₂, hf]
+  rw [MorphismProperty.RightFraction.map_eq_iff] at key
+  obtain ⟨Z, t₁, t₂, hs, hff, ht⟩ := key
+  dsimp only [imageRightFraction] at hs hff ht
+  obtain ⟨M⟩ := ‹(inclusionLocalizerMorphism W P).HasLeftResolutions› Z
+  rw [h₁, h₂, MorphismProperty.RightFraction.map_eq_iff]
+  refine ⟨M.X₁, ObjectProperty.homMk (M.w ≫ t₁), ObjectProperty.homMk (M.w ≫ t₂), ?_, ?_, ?_⟩
+  · exact homMk_comp_eq M.w hs
+  · exact homMk_comp_eq M.w hff
+  · change W ((M.w ≫ t₁) ≫ P.ι.map φ₁.s)
+    rw [Category.assoc]
+    exact W.comp_mem _ _ M.hw ht
+
+/-- The inclusion of a class of objects which resolves every object of `C` is a localized
+equivalence, if `W` has a right calculus of fractions. -/
 public lemma isLocalizedEquivalence_inclusionLocalizerMorphism (W : MorphismProperty C)
     [W.HasRightCalculusOfFractions] (P : ObjectProperty C)
     [(inclusionLocalizerMorphism W P).HasLeftResolutions] :
     (inclusionLocalizerMorphism W P).IsLocalizedEquivalence := by
-  have hcof := hasRightCalculusOfFractions_inverseImage_ι W P
-  have e : (inclusionLocalizerMorphism W P).functor ⋙ W.Q ≅
-      (W.inverseImage P.ι).Q ⋙ inclusionLocalizedFunctor W P :=
-    ((inclusionLocalizerMorphism W P).catCommSq (W.inverseImage P.ι).Q W.Q).iso
-  have hE : (W.inverseImage P.ι).Q.EssSurj :=
-    Localization.essSurj (W.inverseImage P.ι).Q (W.inverseImage P.ι)
-  have hfull : (inclusionLocalizedFunctor W P).Full := by
-    refine full_of_essSurj (W.inverseImage P.ι).Q _ (fun X₀ Y₀ h => ?_)
-    obtain ⟨ψ, hψ⟩ := Localization.exists_rightFraction W.Q W
-      (e.hom.app X₀ ≫ h ≫ e.inv.app Y₀)
-    obtain ⟨M⟩ := ‹(inclusionLocalizerMorphism W P).HasLeftResolutions› ψ.X'
-    have hmem : (W.inverseImage P.ι) (ObjectProperty.homMk (M.w ≫ ψ.s) : M.X₁ ⟶ X₀) :=
-      W.comp_mem _ _ M.hw ψ.hs
-    refine ⟨(MorphismProperty.RightFraction.mk
-      (ObjectProperty.homMk (M.w ≫ ψ.s) : M.X₁ ⟶ X₀) hmem
-      (ObjectProperty.homMk (M.w ≫ ψ.f))).map (W.inverseImage P.ι).Q
-        (Localization.inverts _ _), ?_⟩
-    have key : (imageRightFraction (inclusionLocalizerMorphism W P)
-        (MorphismProperty.RightFraction.mk
-          (ObjectProperty.homMk (M.w ≫ ψ.s) : M.X₁ ⟶ X₀) hmem
-          (ObjectProperty.homMk (M.w ≫ ψ.f)))).map W.Q (Localization.inverts _ _)
-        = ψ.map W.Q (Localization.inverts _ _) := by
-      rw [MorphismProperty.RightFraction.map_eq_iff]
-      exact ⟨P.ι.obj M.X₁, 𝟙 _, M.w, by simp, by simp,
-        by simpa using W.comp_mem _ _ M.hw ψ.hs⟩
-    rw [imageRightFraction_map (inclusionLocalizerMorphism W P) (W.inverseImage P.ι).Q W.Q
-      (inclusionLocalizedFunctor W P) e, ← hψ] at key
-    rw [← cancel_mono (e.inv.app Y₀)]
-    simpa using key
-  have hfaith : (inclusionLocalizedFunctor W P).Faithful := by
-    refine faithful_of_essSurj (W.inverseImage P.ι).Q _ (fun X₀ Y₀ f₁ f₂ hf => ?_)
-    obtain ⟨φ₁, h₁⟩ :=
-      Localization.exists_rightFraction (W.inverseImage P.ι).Q (W.inverseImage P.ι) f₁
-    obtain ⟨φ₂, h₂⟩ :=
-      Localization.exists_rightFraction (W.inverseImage P.ι).Q (W.inverseImage P.ι) f₂
-    have key : (imageRightFraction (inclusionLocalizerMorphism W P) φ₁).map W.Q
-          (Localization.inverts _ _)
-        = (imageRightFraction (inclusionLocalizerMorphism W P) φ₂).map W.Q
-          (Localization.inverts _ _) := by
-      rw [imageRightFraction_map (inclusionLocalizerMorphism W P) (W.inverseImage P.ι).Q W.Q
-          (inclusionLocalizedFunctor W P) e,
-        imageRightFraction_map (inclusionLocalizerMorphism W P) (W.inverseImage P.ι).Q W.Q
-          (inclusionLocalizedFunctor W P) e, ← h₁, ← h₂, hf]
-    rw [MorphismProperty.RightFraction.map_eq_iff] at key
-    obtain ⟨Z, t₁, t₂, hs, hff, ht⟩ := key
-    dsimp only [imageRightFraction] at hs hff ht
-    obtain ⟨M⟩ := ‹(inclusionLocalizerMorphism W P).HasLeftResolutions› Z
-    rw [h₁, h₂, MorphismProperty.RightFraction.map_eq_iff]
-    refine ⟨M.X₁, ObjectProperty.homMk (M.w ≫ t₁), ObjectProperty.homMk (M.w ≫ t₂), ?_, ?_, ?_⟩
-    · exact homMk_comp_eq M.w hs
-    · exact homMk_comp_eq M.w hff
-    · change W ((M.w ≫ t₁) ≫ P.ι.map φ₁.s)
-      rw [Category.assoc]
-      exact W.comp_mem _ _ M.hw ht
   have hes : (inclusionLocalizedFunctor W P).EssSurj := by
     have := (inclusionLocalizerMorphism W P).essSurj_of_hasLeftResolutions W.Q
-    refine ⟨fun Y => ?_⟩
+    refine ⟨fun Y ↦ ?_⟩
     obtain ⟨X, ⟨eX⟩⟩ := Functor.EssSurj.mem_essImage
       (F := (inclusionLocalizerMorphism W P).functor ⋙ W.Q) Y
-    exact ⟨(W.inverseImage P.ι).Q.obj X, ⟨(e.app X).symm ≪≫ eX⟩⟩
-  exact ⟨{ faithful := hfaith, full := hfull, essSurj := hes }⟩
+    exact ⟨(W.inverseImage P.ι).Q.obj X,
+      ⟨((inclusionLocalizerMorphismIso W P).app X).symm ≪≫ eX⟩⟩
+  exact ⟨{ faithful := faithful_inclusionLocalizedFunctor W P
+           full := full_inclusionLocalizedFunctor W P
+           essSurj := hes }⟩
 
 /-- The inclusion of a class of objects which resolves every object of `C` is a left
 derivability structure, provided `W` has a right calculus of fractions: this is
@@ -414,7 +392,7 @@ public lemma hasPointwiseLeftDerivedFunctor_of_hasLeftResolutions
     F.HasPointwiseLeftDerivedFunctor W := by
   have := isLeftDerivabilityStructure_inclusionLocalizerMorphism W P
   exact hasPointwiseLeftDerivedFunctor_of_derives (inclusionLocalizerMorphism W P) F
-    (fun X Y s hs => hF (P.ι.map s) hs X.property Y.property)
+    (fun X Y s hs ↦ hF (P.ι.map s) hs X.property Y.property)
 
 /-- `hasPointwiseLeftDerivedFunctor_of_hasLeftResolutions`, with the existence of resolutions as
 the explicit hypothesis `hP` instead of an instance. -/
@@ -438,7 +416,7 @@ public lemma isIso_app_of_hasLeftResolutions
     [LF.IsLeftDerivedFunctor α W] (X : C) (hX : P X) : IsIso (α.app X) := by
   have := isLeftDerivabilityStructure_inclusionLocalizerMorphism W P
   exact isIso_app_of_derives (inclusionLocalizerMorphism W P) F
-    (fun X Y s hs => hF (P.ι.map s) hs X.property Y.property) L LF α ⟨X, hX⟩
+    (fun X Y s hs ↦ hF (P.ι.map s) hs X.property Y.property) L LF α ⟨X, hX⟩
 
 /-- `isIso_app_of_hasLeftResolutions`, with the existence of resolutions as the explicit
 hypothesis `hP` instead of an instance. -/
@@ -467,7 +445,7 @@ public lemma isLeftDerivedFunctor_of_isIso_app_of_hasLeftResolutions
   let β := F.totalLeftDerivedCounit L W
   let φ := G.leftDerivedLift β W LF α
   have hφ : IsIso φ := by
-    refine (NatTrans.isIso_iff_isIso_app _).2 fun Y => ?_
+    refine (NatTrans.isIso_iff_isIso_app _).2 fun Y ↦ ?_
     have := Localization.essSurj L W
     obtain ⟨X, hX, s, hs⟩ := hP (L.objPreimage Y)
     let e : L.obj X ≅ Y := Localization.isoOfHom L W s hs ≪≫ L.objObjPreimageIso Y
@@ -492,16 +470,10 @@ public lemma isLeftDerivedFunctor_of_isIso_on_resolutions
   have := (hasLeftResolutions_inclusionLocalizerMorphism_iff W P).2 hP
   isLeftDerivedFunctor_of_isIso_app_of_hasLeftResolutions W P F hF L LF α hα
 
-/-- **A left derived functor computed by resolutions is absolute.** If `α` exhibits `LF` as the
+/-- If `α` exhibits `LF` as the
 left derived functor of `F`, and `F` inverts the weak equivalences between objects of a
 resolving class `P`, then for *every* functor `G` out of the target the composite `LF ⋙ G` is
-the left derived functor of `F ⋙ G`, with the whiskered comparison.
-
-This is what a derived adjunction asks of its left derived functor
-(`CategoryTheory.Adjunction.derived` needs both derived functors to be absolute), and it is the
-reason absoluteness is formal for a functor derived by resolutions and not formal in general:
-the comparison of `F ⋙ G` is invertible on `P` because the comparison of `F` is, and a functor
-carries an isomorphism to an isomorphism. -/
+the left derived functor of `F ⋙ G`, with the whiskered comparison. -/
 public lemma isLeftDerivedFunctor_postcomp_of_hasLeftResolutions
     (W : MorphismProperty C) [W.HasRightCalculusOfFractions]
     (P : ObjectProperty C) [(inclusionLocalizerMorphism W P).HasLeftResolutions]
@@ -517,7 +489,7 @@ public lemma isLeftDerivedFunctor_postcomp_of_hasLeftResolutions
     dsimp only [Functor.comp_map]
     infer_instance
   refine isLeftDerivedFunctor_of_isIso_app_of_hasLeftResolutions W P (F ⋙ G) hFG L (LF ⋙ G) _
-    (fun X hX => ?_)
+    (fun X hX ↦ ?_)
   have := isIso_app_of_hasLeftResolutions W P F hF L LF α X hX
   rw [show ((Functor.associator L LF G).inv ≫ Functor.whiskerRight α G).app X
       = G.map (α.app X) by simp]

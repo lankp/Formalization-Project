@@ -2,51 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Deformation/ToposThickening/Trivialization/RingedToposComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposHom
-import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Composition of morphisms of ringed topoi
 
-A morphism of ringed topoi `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` is a morphism of the
-underlying topoi together with `f♯ : O_D ⟶ f_*O_C`. Composing two of them is
-`AlgebraicGeometry.RingedToposHom.comp`: the underlying morphisms of topoi compose, and the
-structure map of the composite is
-`O_E ⟶ g_*O_D ⟶ g_*f_*O_C ≅ (g ∘ f)_*O_C`, where the last step is the canonical comparison of
-successive direct images with the direct image of the composite. That comparison is the identity
-on sections.
-
 ## Main definitions
 
-* `DCAG.Sheaves.ToposPullback.pullbackRingSheafCompIso`: the comparison of iterated inverse
-  images of a sheaf of rings with the inverse image along the composite.
-* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafCompIso`: the same for sheaves of
-  commutative rings.
-* `DCAG.Sheaves.ToposPushforward.pushforwardCommRingCompIso`: the comparison of successive
-  direct images of a sheaf of commutative rings along morphisms of topoi with the direct image
-  along their composite.
-* `AlgebraicGeometry.RingedToposHom.comp`: composition of morphisms of ringed topoi.
-
-## Main results
-
-* `CategoryTheory.Functor.map_binaryOp_of_prodComparison`,
-  `.map_unaryOp_of_eq` and `.map_constOp_of_terminalComparison`: a transported binary, unary or
-  constant operation is computed by the operation it is transported from, for a
-  finite-product-preserving functor to types.
-* `DCAG.Sheaves.ToposPullback.pullbackRingSheafCompIso_hom_ringSheafMap` and
-  `.pullbackRingSheafCompIso_inv_ringSheafMap`: the comparison of iterated inverse images of a
-  sheaf of rings, and its inverse, are the identity on underlying sheaves of sets.
-* `DCAG.Sheaves.ToposPushforward.pushforwardCommRingCompIso_hom_forget`: the comparison of
-  direct images is the identity on underlying sheaves of sets.
-* `AlgebraicGeometry.RingedToposHom.comp_toToposHom`: the underlying morphism of topoi of a
-  composite is the composite of the underlying morphisms of topoi.
-* `AlgebraicGeometry.RingedToposHom.comp_fSharp_forget`: on underlying sheaves of sets, the
-  structure map of a composite is the composite of the structure maps.
+* `AlgebraicGeometry.RingedToposHom.comp`: the composition of two morphisms of ringed topoi.
+* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafCompIso`: successive images of a sheaf of
+  commutative rings are the image under the composite.
 
 ## References
 
@@ -227,9 +197,8 @@ lemma pullbackCommRingSheafCompIso_hom_forget :
     (sheafCompose J (forget CommRingCat.{ww})).map
         (pullbackCommRingSheafCompIso J K Φ Ψ O).hom =
       𝟙 (Φ.obj (Ψ.obj ((sheafCompose L (forget CommRingCat.{ww''})).obj O))) := by
-  rw [sheafCompose_forget_map_eq_forgetCommRingSheaf_map,
-    forgetCommRingSheaf_map_pullbackCommRingSheafCompIso_hom]
-  rfl
+  rw [sheafCompose_forget_map_eq_forgetCommRingSheaf_map]
+  exact congrArg _ (forgetCommRingSheaf_map_pullbackCommRingSheafCompIso_hom ..)
 
 end CommRingComp
 
@@ -288,10 +257,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
 
-/-- The composition of two morphisms of ringed topoi: the underlying morphisms of topoi compose,
-and the structure map of the composite is
-`O_Z ⟶ g_*O_Y ⟶ g_*f_*O_X ≅ (g ∘ f)_*O_X`, the last step being the canonical comparison of
-successive direct images with the direct image of the composite. -/
+/-- The composition of two morphisms of ringed topoi. The structure map of the composite is `O_Z ⟶
+g_*O_Y ⟶ g_*f_*O_X`. -/
 @[stacks 01D3 "part (3): composition"]
 noncomputable def comp (g : RingedToposHom Y Z) (f : RingedToposHom X Y) :
     RingedToposHom X Z where

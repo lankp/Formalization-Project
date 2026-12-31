@@ -116,8 +116,8 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasShift C ℤ]
 of `G` detect zero objects, so do the shifts of `G`. -/
 lemma isZeroDetecting_of_retract {H G : C} (r : Retract H G) (hH : IsZeroDetecting H) :
     IsZeroDetecting G := by
-  intro E hE
-  apply hH
+  refine isZeroDetecting_iff.mpr fun {E} hE ↦ ?_
+  apply isZeroDetecting_iff.mp hH
   intro n f
   rw [← cancel_epi ((shiftFunctor C n).map r.r), comp_zero]
   exact hE n _
@@ -125,8 +125,8 @@ lemma isZeroDetecting_of_retract {H G : C} (r : Retract H G) (hH : IsZeroDetecti
 /-- A shift `G⟦m⟧` of a zero-detecting object `G` is zero-detecting. -/
 lemma isZeroDetecting_shift (G : C) (m : ℤ) (hG : IsZeroDetecting G) :
     IsZeroDetecting (G⟦m⟧) := by
-  intro E hE
-  apply hG
+  refine isZeroDetecting_iff.mpr fun {E} hE ↦ ?_
+  apply isZeroDetecting_iff.mp hG
   intro n f
   let e : G⟦n⟧ ≅ (G⟦m⟧)⟦n - m⟧ := (shiftFunctorAdd' C m (n - m) n (by lia)).app G
   rw [← cancel_epi e.inv, comp_zero]
@@ -140,8 +140,8 @@ lemma isZeroDetecting_leftAdjoint_obj {C' : Type*} [Category* C'] [Preadditive C
     [HasShift C' ℤ] {F : C ⥤ C'} {G : C' ⥤ C} (adj : F ⊣ G) [F.CommShift ℤ]
     [G.PreservesZeroMorphisms] (hG : ∀ A : C', IsZero (G.obj A) → IsZero A) {P : C}
     (hP : IsZeroDetecting P) : IsZeroDetecting (F.obj P) := by
-  intro A hA
-  refine hG A (hP fun n f ↦ ?_)
+  refine isZeroDetecting_iff.mpr fun {A} hA ↦ ?_
+  refine hG A (isZeroDetecting_iff.mp hP fun n f ↦ ?_)
   have h0 := hA n (((F.commShiftIso n).app P).inv ≫ (adj.homEquiv _ _).symm f)
   have h1 : (adj.homEquiv _ _).symm f = 0 := by
     rwa [← cancel_epi ((F.commShiftIso n).app P).inv, comp_zero]

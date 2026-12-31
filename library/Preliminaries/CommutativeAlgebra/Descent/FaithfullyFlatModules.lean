@@ -2,66 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Descent/FaithfullyFlatModules.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.Flat.Equalizer
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-public import Mathlib.RingTheory.IsTensorProduct
-public import Mathlib.RingTheory.TensorProduct.IncludeLeftSubRight
-public import Mathlib.RingTheory.Finiteness.Descent
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Descent of modules along a flat ring map
 
-Let `R → S` be a ring map and let `N` be an `S`-module. A *descent datum* on `N` is an `S`-linear
-coaction `N →ₗ[S] S ⊗[R] N` which is counital and coassociative, i.e. precisely a coalgebra over
-the comonad on `S`-modules induced by the adjunction between extension and restriction of scalars
-along `R → S`. It is the normalised form of the more familiar gluing isomorphism
-`N ⊗[R] S ≅ S ⊗[R] N` together with its cocycle condition.
-
-Two further consequences of flatness are recorded here because they are the ring-level content of
-quasi-coherence statements: flat base change commutes with kernels, and membership in the image of
-a map is detected by a faithfully flat base change.
-
-Given such a datum, the *descended module* is the `R`-submodule
-`{n : N | coaction n = 1 ⊗ₜ n}` of `N`. The main theorem is that for `S` flat over `R` the
-inclusion of the descended module exhibits `N` as the base change of an `R`-module: descent data
-along a flat ring map are effective.
-
-When `S` is moreover faithfully flat over `R`, the construction is inverse to base change: for an
-`R`-module `M` the module `S ⊗[R] M` carries a canonical descent datum whose descended module is
-exactly the image of `M`. Equivalently, the Amitsur (descent) complex
-`M → S ⊗[R] M → S ⊗[R] S ⊗[R] M` is exact, which in the mirror-image spelling says that
-`M ⊗[R] S` is the equalizer of the two coaction maps into `M ⊗[R] (S ⊗[R] S)`. The case `M = R`
-of this is Mathlib's `Algebra.IsEffective.of_faithfullyFlat`.
+Let `S` be an `R`-algebra and `N` an `S`-module. A *descent datum* on `N` is a counital and
+coassociative `S`-linear map `N → S ⊗[R] N`.  The *descended module* is `{n | coaction n = 1 ⊗ n}`.
 
 ## Main definitions
 
-* `Module.Descent.counit`: for an `S`-module `N`, the `S`-linear map `S ⊗[R] N →ₗ[S] N`
-  given by `s ⊗ₜ n ↦ s • n`.
-* `Module.Descent.Datum`: a descent datum on an `S`-module relative to `R → S`.
-* `Module.Descent.Datum.descended`: the `R`-submodule of `N` cut out by a descent datum.
-* `Module.Descent.baseChange`: the canonical descent datum on a base-changed module.
+* `Module.Descent.counit`: the map `S ⊗[R] N → N`, `s ⊗ n ↦ s • n`.
+* `Module.Descent.Datum`, `Module.Descent.Datum.descended`: descent data and the descended module.
+* `Module.Descent.baseChange`: the descent datum on `S ⊗[R] M`.
 
 ## Main results
 
-* `Module.Descent.Datum.isBaseChange`: for `S` flat over `R`, the inclusion of the descended
-  module exhibits `N` as the base change of the descended module. This is effectivity of descent.
-* `Module.Descent.Datum.equivBaseChange`: the same statement as an `S`-linear equivalence
-  `S ⊗[R] descended ≃ₗ[S] N`.
-* `Module.Descent.descended_baseChange`: exactness of the Amitsur complex, in the form that the
-  equalizer of the two coactions on `S ⊗[R] M` is the image of `M`.
-* `Module.Descent.exact_mk_one` and `Module.Descent.exact_lTensor_includeLeftSubRight`: exactness
-  of the Amitsur complex `M → M ⊗[R] S → M ⊗[R] (S ⊗[R] S)`, in the two mirror-image spellings.
-  The latter generalises `Algebra.IsEffective.of_faithfullyFlat` from the module `R` to an
-  arbitrary module `M`.
-* `Module.Descent.mem_range_of_one_tmul_mem_range` and
-  `Module.Descent.surjective_of_forall_one_tmul_mem_range`: membership in the image of a map, and
-  hence its surjectivity, is detected by a faithfully flat base change.
+* `Module.Descent.Datum.isBaseChange`, `Module.Descent.Datum.equivBaseChange`: if `S` is flat over
+  `R`, then `N` is the base change of the descended module.
+* `Module.Descent.descended_baseChange`: if `S` is faithfully flat, then the descended module of
+  `S ⊗[R] M` is `M`.
+* `Module.Descent.exact_mk_one`: the sequence `M → S ⊗ M → S ⊗ S ⊗ M` is exact.
+* `Module.Descent.mem_range_of_one_tmul_mem_range`: an element lies in the image of a map if it does
+  so after a faithfully flat base change.
 
 ## References
 
@@ -97,10 +66,9 @@ lemma counit_comp_lTensor_mk_one :
 
 variable {R S N}
 
-/-- A descent datum on the `S`-module `N` relative to a ring map `R → S`: an `S`-linear coaction
-`N →ₗ[S] S ⊗[R] N` which is counital and coassociative. This is exactly a coalgebra over the
-comonad on `S`-modules induced by extension and restriction of scalars along `R → S`, and is the
-normalised form of a gluing isomorphism `N ⊗[R] S ≅ S ⊗[R] N` satisfying the cocycle condition. -/
+/-- A descent datum on the `S`-module `N` relative to `R → S`: a counital and coassociative
+`S`-linear map `N → S ⊗[R] N`. This is equivalent to an isomorphism `N ⊗[R] S ≃ S ⊗[R] N` with the
+cocycle condition. -/
 structure Datum (R S N : Type*) [CommRing R] [CommRing S] [Algebra R S] [AddCommGroup N]
     [Module R N] [Module S N] [IsScalarTower R S N] where
   /-- The coaction of the descent datum. -/
@@ -116,8 +84,8 @@ namespace Datum
 
 variable (d : Datum R S N)
 
-/-- The `S`-submodule of `S ⊗[R] N` on which the two coactions
-`S ⊗[R] N → S ⊗[R] (S ⊗[R] N)` agree. It is the base change of `Datum.descended`. -/
+/-- The `S`-submodule of `S ⊗[R] N` on which the two coactions `S ⊗[R] N → S ⊗[R] (S ⊗[R] N)` agree.
+It is the base change of `Datum.descended`. -/
 noncomputable def eqSubmodule : Submodule S (S ⊗[R] N) :=
   LinearMap.eqLocus (AlgebraTensorModule.lTensor S S (d.coaction.restrictScalars R))
     (AlgebraTensorModule.lTensor S S (TensorProduct.mk R S N 1))
@@ -172,8 +140,8 @@ section Flat
 
 variable [Module.Flat R S]
 
-/-- **Effectivity of flat descent for modules**, as an explicit isomorphism: for `S` flat over `R`,
-base changing the descended module of a descent datum recovers `N`. -/
+/-- Effectivity of flat descent for modules, as an explicit isomorphism: for `S` flat over `R`, base
+changing the descended module of a descent datum recovers `N`. -/
 noncomputable def equivBaseChange : S ⊗[R] d.descended ≃ₗ[S] N :=
   LinearMap.tensorEqLocusEquiv S S (d.coaction.restrictScalars R) (TensorProduct.mk R S N 1) ≪≫ₗ
     d.eqSubmoduleEquiv
@@ -184,12 +152,11 @@ lemma equivBaseChange_tmul (s : S) (m : d.descended) :
     d.equivBaseChange (s ⊗ₜ[R] m) = s • (m : N) := by
   change counit R S N ((LinearMap.tensorEqLocus S S (d.coaction.restrictScalars R)
       (TensorProduct.mk R S N 1) (s ⊗ₜ[R] m) : S ⊗[R] N)) = s • (m : N)
-  rw [LinearMap.tensorEqLocus_coe]
   rfl
 
-/-- **Effectivity of flat descent for modules.** For `S` flat over `R`, the inclusion of the
-module descended from a descent datum on an `S`-module `N` exhibits `N` as the base change of
-that `R`-module along `R → S`. -/
+/-- Effectivity of flat descent for modules. For `S` flat over `R`, the inclusion of the module
+descended from a descent datum on an `S`-module `N` exhibits `N` as the base change of that
+`R`-module along `R → S`. -/
 theorem isBaseChange : IsBaseChange S d.descended.subtype :=
   IsBaseChange.of_equiv d.equivBaseChange (by simp)
 
@@ -274,7 +241,7 @@ theorem bijective_toDescendedBaseChange :
   rw [h]
   exact (baseChange R S M).equivBaseChange.symm.bijective
 
-/-- **Exactness of the Amitsur complex**, in equalizer form: for `S` faithfully flat over `R`, the
+/-- Exactness of the Amitsur complex, in equalizer form: for `S` faithfully flat over `R`, the
 submodule of `S ⊗[R] M` on which the two coactions into `S ⊗[R] (S ⊗[R] M)` agree is the image of
 `M`. -/
 theorem descended_baseChange :
@@ -286,8 +253,8 @@ theorem descended_baseChange :
   · rintro x ⟨m, rfl⟩
     exact mk_one_mem_descended_baseChange R S M m
 
-/-- **Exactness of the Amitsur complex** `M → S ⊗[R] M → S ⊗[R] (S ⊗[R] M)`, for `S` faithfully
-flat over `R`. The two maps out of `S ⊗[R] M` are `s ⊗ₜ m ↦ s ⊗ₜ 1 ⊗ₜ m` and `x ↦ 1 ⊗ₜ x`. -/
+/-- Exactness of the Amitsur complex `M → S ⊗[R] M → S ⊗[R] (S ⊗[R] M)`, for `S` faithfully flat
+over `R`. The two maps out of `S ⊗[R] M` are `s ⊗ₜ m ↦ s ⊗ₜ 1 ⊗ₜ m` and `x ↦ 1 ⊗ₜ x`. -/
 theorem exact_mk_one :
     Function.Exact (TensorProduct.mk R S M 1)
       ((AlgebraTensorModule.lTensor S S (TensorProduct.mk R S M 1)).restrictScalars R -
@@ -305,12 +272,8 @@ section Image
 variable (R S) [Module.FaithfullyFlat R S]
 variable {M M' : Type*} [AddCommGroup M] [Module R M] [AddCommGroup M'] [Module R M']
 
-/-- Membership in the image of an `R`-linear map is detected by a faithfully flat base change: if
-`1 ⊗ₜ m'` lies in the image of the base change of `f`, then `m'` lies in the image of `f`.
-
-Over an affine base this is the ring-level content of surjectivity on global sections of a locally
-surjective map of quasi-coherent modules: local liftability of a single section forces that
-section to be globally a value. -/
+/-- Let `S` be faithfully flat over `R`. If `1 ⊗ m'` lies in the image of the base change of `f`,
+then `m'` lies in the image of `f`. -/
 theorem mem_range_of_one_tmul_mem_range (f : M →ₗ[R] M') {m' : M'}
     (h : (1 : S) ⊗ₜ[R] m' ∈ LinearMap.range (LinearMap.lTensor S f)) :
     m' ∈ LinearMap.range f := by
@@ -318,7 +281,7 @@ theorem mem_range_of_one_tmul_mem_range (f : M →ₗ[R] M') {m' : M'}
   have key : LinearMap.lTensor S (LinearMap.range f).mkQ ((1 : S) ⊗ₜ[R] m') = 0 := by
     rw [← hy, ← LinearMap.comp_apply, ← LinearMap.lTensor_comp,
       show (LinearMap.range f).mkQ ∘ₗ f = 0 from
-        LinearMap.ext fun x => (Submodule.Quotient.mk_eq_zero _).2 ⟨x, rfl⟩]
+        LinearMap.ext fun x ↦ (Submodule.Quotient.mk_eq_zero _).2 ⟨x, rfl⟩]
     simp
   rw [LinearMap.lTensor_tmul] at key
   exact (Submodule.Quotient.mk_eq_zero _).1

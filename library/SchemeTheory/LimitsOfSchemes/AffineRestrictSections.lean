@@ -2,58 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ModuleLimits/AffineRestrictSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import SchemeTheory.LimitsOfSchemes.AffineHom
 public import SchemeTheory.LimitsOfSchemes.RestrictSections
 
 /-!
-# A morphism over an affine open is a linear map on the sections over it
+# Morphisms over an affine open and linear maps of sections
 
-Let `X` be a scheme, let `M` and `N` be quasi-coherent `𝒪_X`-modules and let `O` be an
-**affine** open of `X`.  This file proves that a morphism `M|_O ⟶ N|_O` is the same datum as a
-`Γ(X, O)`-linear map `Γ(M, O) → Γ(N, O)`: the comparison
-`DCAG.AlgebraicGeometry.ModuleLimits.restrictSections`, which reads a morphism of the
-restrictions on the sections over each open `U ≤ O`, is injective and its value at `U = O` may
-be prescribed arbitrarily. This is the comparison
-`Hom_{𝒪_O}(M|_O, N|_O) ≅ Hom_{Γ(X,O)}(Γ(M, O), Γ(N, O))`.
-
-## Main definitions
-
-* `DCAG.AlgebraicGeometry.ModuleLimits.restrictTopLinearMap`: a `Γ(X, O)`-linear map on the
-  sections over `O`, read as a linear map on the global sections of the restrictions to the open
-  subscheme `O`.
+For quasi-coherent modules `M` and `N` on a scheme `X` and an affine open `O`, the morphisms
+`M|_O ⟶ N|_O` are the `Γ(X, O)`-linear maps `Γ(M, O) → Γ(N, O)`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ModuleLimits.exists_restrictSections_eq_of_isAffineOpen`:
-  **fullness.** Every `Γ(X, O)`-linear map `Γ(M, O) → Γ(N, O)` is the value at `O` of the
-  sectionwise family of a morphism `M|_O ⟶ N|_O`.
-* `DCAG.AlgebraicGeometry.ModuleLimits.restrictSections_ext_of_isAffineOpen`:
-  **faithfulness.** Two morphisms `M|_O ⟶ N|_O` whose sectionwise families agree at `O` are
-  equal.
-
-## Implementation notes
-
-The affine input is `DCAG.AlgebraicGeometry.ModuleLimits.exists_hom_app_top_eq` and
-`DCAG.AlgebraicGeometry.ModuleLimits.hom_ext_of_app_top`, the fullness and faithfulness of
-global sections on an affine scheme, applied to the affine scheme `O` and to the restrictions
-`M|_O` and `N|_O`, which are quasi-coherent. The global sections of `M|_O` are the sections of
-`M` over `O.ι ''ᵁ ⊤`, which is `O` only up to `AlgebraicGeometry.Scheme.Opens.ι_image_top`. No
-`eqToHom` is needed to pass between the two: both inclusions between `O` and `O.ι ''ᵁ ⊤` exist,
-so the two restriction maps of the presheaf along them are mutually inverse by
-`DCAG.AlgebraicGeometry.ModuleLimits.modules_presheaf_map_homOfLE_self`.
-
-The map `restrictTopLinearMap` is defined through
-`AlgebraicGeometry.Scheme.Modules.restrictAppIso`; its homogeneity compares the scalar actions
-of `Γ(O, ⊤)` and of `Γ(X, O.ι ''ᵁ ⊤)` through `AlgebraicGeometry.Scheme.Opens.ι_appIso`.
-
-## References
-
-* [Stacks Project, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
-* [Stacks Project, Tag 01ZR](https://stacks.math.columbia.edu/tag/01ZR)
+* `DCAG.AlgebraicGeometry.ModuleLimits.exists_restrictSections_eq_of_isAffineOpen`: every linear map
+  comes from a morphism.
+* `DCAG.AlgebraicGeometry.ModuleLimits.restrictSections_ext_of_isAffineOpen`: the morphism is
+  unique.
 -/
 
 @[expose] public section
@@ -67,12 +39,10 @@ namespace DCAG.AlgebraicGeometry.ModuleLimits
 
 variable {X : Scheme.{u}} {M N : X.Modules}
 
-/-! ### A linear map on the sections over an open, read on the open subscheme -/
+/-! ### Linear maps on the sections over an open -/
 
-/-- A `Γ(X, O)`-linear map on the sections of `M` and `N` over `O`, read as a linear map on the
-global sections of the restrictions of `M` and `N` to the open subscheme `O`.  The two
-hom-modules have different scalars — `Γ(X, O)` on one side and `Γ(O, ⊤) = Γ(X, O.ι ''ᵁ ⊤)` on
-the other — so the map is conjugated by the restriction maps between `O` and `O.ι ''ᵁ ⊤`. -/
+/-- A `Γ(X, O)`-linear map on the sections of `M` and `N` over `O`, as a linear map on the global
+sections of their restrictions to `O`. -/
 noncomputable def restrictTopLinearMap (O : X.Opens) (f : Γ(M, O) →ₗ[Γ(X, O)] Γ(N, O)) :
     Γ(Scheme.Modules.restrict M O.ι, ⊤) →ₗ[Γ(O.toScheme, ⊤)]
       Γ(Scheme.Modules.restrict N O.ι, ⊤) where
@@ -97,10 +67,10 @@ theorem restrictTopLinearMap_apply (O : X.Opens) (f : Γ(M, O) →ₗ[Γ(X, O)] 
         (f (M.presheaf.map (homOfLE O.ι_image_top.ge).op
           ((Scheme.Modules.restrictAppIso O.ι M ⊤).hom x)))) := rfl
 
-/-! ### The sectionwise family at the open itself -/
+/-! ### The action on the sections over the open itself -/
 
-/-- The value at `O` of the sectionwise family of a morphism of the restrictions to `O`, in
-terms of its action on global sections. -/
+/-- The value at `O` of the sectionwise family of a morphism of the restrictions to `O`, in terms of
+its action on global sections. -/
 theorem restrictSections_self (O : X.Opens)
     (θ : Scheme.Modules.restrict M O.ι ⟶ Scheme.Modules.restrict N O.ι) (m : Γ(M, O)) :
     restrictSections θ O le_rfl m
@@ -117,9 +87,8 @@ theorem restrictSections_self (O : X.Opens)
 
 /-! ### Fullness and faithfulness over an affine open -/
 
-/-- **Fullness over an affine open.** Every `Γ(X, O)`-linear map `Γ(M, O) → Γ(N, O)` between
-the sections of two quasi-coherent modules over an affine open is the value at `O` of the
-sectionwise family of a morphism `M|_O ⟶ N|_O`. -/
+/-- Every `Γ(X, O)`-linear map `Γ(M, O) → Γ(N, O)` between the sections of two quasi-coherent
+modules over an affine open comes from a morphism `M|_O ⟶ N|_O`. -/
 theorem exists_restrictSections_eq_of_isAffineOpen [M.IsQuasicoherent] [N.IsQuasicoherent]
     {O : X.Opens} (hO : IsAffineOpen O) (f : Γ(M, O) →ₗ[Γ(X, O)] Γ(N, O)) :
     ∃ θ : Scheme.Modules.restrict M O.ι ⟶ Scheme.Modules.restrict N O.ι,
@@ -128,12 +97,11 @@ theorem exists_restrictSections_eq_of_isAffineOpen [M.IsQuasicoherent] [N.IsQuas
   obtain ⟨θ, hθ⟩ := exists_hom_app_top_eq (X := O.toScheme)
     (F := Scheme.Modules.restrict M O.ι) (G := Scheme.Modules.restrict N O.ι)
     (restrictTopLinearMap O f)
-  refine ⟨θ, fun m => ?_⟩
+  refine ⟨θ, fun m ↦ ?_⟩
   rw [restrictSections_self, hθ, restrictTopLinearMap_apply]
   simp only [Iso.inv_hom_id_apply, modules_presheaf_map_homOfLE_self]
 
-/-- Two morphisms `M|_O ⟶ N|_O` whose sectionwise families agree at `O` agree on global
-sections. -/
+/-- Two morphisms `M|_O ⟶ N|_O` whose sectionwise families agree at `O` agree on global sections. -/
 theorem app_top_eq_of_restrictSections_self {O : X.Opens}
     {θ θ' : Scheme.Modules.restrict M O.ι ⟶ Scheme.Modules.restrict N O.ι}
     (h : ∀ m : Γ(M, O), restrictSections θ O le_rfl m = restrictSections θ' O le_rfl m)
@@ -147,9 +115,8 @@ theorem app_top_eq_of_restrictSections_self {O : X.Opens}
   exact (ConcreteCategory.bijective_of_isIso
     (Scheme.Modules.restrictAppIso O.ι N ⊤).hom).injective hb
 
-/-- **Faithfulness over an affine open.** Two morphisms `M|_O ⟶ N|_O` between the restrictions
-of two quasi-coherent modules to an affine open whose sectionwise families agree at `O` are
-equal. -/
+/-- Two morphisms `M|_O ⟶ N|_O` between the restrictions of two quasi-coherent modules to an affine
+open which agree on the sections over `O` are equal. -/
 theorem restrictSections_ext_of_isAffineOpen [M.IsQuasicoherent] [N.IsQuasicoherent]
     {O : X.Opens} (hO : IsAffineOpen O)
     {θ θ' : Scheme.Modules.restrict M O.ι ⟶ Scheme.Modules.restrict N O.ι}
@@ -159,5 +126,3 @@ theorem restrictSections_ext_of_isAffineOpen [M.IsQuasicoherent] [N.IsQuasicoher
   hom_ext_of_app_top (X := O.toScheme) (app_top_eq_of_restrictSections_self h)
 
 end DCAG.AlgebraicGeometry.ModuleLimits
-
-end

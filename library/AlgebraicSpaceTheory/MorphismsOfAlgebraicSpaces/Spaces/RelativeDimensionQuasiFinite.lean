@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeDimensionQuasiFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,26 +11,18 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDim
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFinite
 
 /-!
-# Locally quasi-finite morphisms of algebraic spaces are those of relative dimension zero
-
-A morphism of algebraic spaces which is locally of finite type is locally quasi-finite exactly
-when its relative dimension at every point of its source is zero. The statement holds for a
-morphism of arbitrary presheaves on the big fppf site: no algebraicity hypothesis is needed.
+# Locally quasi-finite morphisms have relative dimension zero
 
 ## Main results
 
-* `AlgebraicGeometry.locallyQuasiFinite_iff_forall_fiberDimensionAt_eq_zero`: a morphism of
-  schemes locally of finite type is locally quasi-finite if and only if the local dimension of
-  its fibre is zero at every point of its source.
-* `AlgebraicGeometry.Space.isLocallyQuasiFinite_iff_forall_hasRelativeDimensionAt_zero`: a
-  morphism of algebraic spaces locally of finite type is locally quasi-finite if and only if it
-  has relative dimension `0` at every point of its source.
+* `AlgebraicGeometry.locallyQuasiFinite_iff_forall_fiberDimensionAt_eq_zero`: the statement for
+  schemes.
+* `AlgebraicGeometry.Space.isLocallyQuasiFinite_iff_forall_hasRelativeDimensionAt_zero`: **Stacks
+  04NV**.
 
 ## References
 
-* [Stacks Project, Tag 0397](https://stacks.math.columbia.edu/tag/0397)
 * [Stacks Project, Tag 01TD](https://stacks.math.columbia.edu/tag/01TD)
-* [Stacks Project, Tag 03MJ](https://stacks.math.columbia.edu/tag/03MJ)
 * [Stacks Project, Tag 04NV](https://stacks.math.columbia.edu/tag/04NV)
 -/
 
@@ -42,9 +34,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism of schemes locally of finite type is locally quasi-finite exactly when the local
-dimension of its fibre is zero at every point of its source. -/
-public theorem locallyQuasiFinite_iff_forall_fiberDimensionAt_eq_zero {U V : Scheme.{u}}
+/-- A morphism of schemes locally of finite type is locally quasi-finite if and only if its fibres
+have dimension zero at every point. -/
+theorem locallyQuasiFinite_iff_forall_fiberDimensionAt_eq_zero {U V : Scheme.{u}}
     (h : U ⟶ V) [LocallyOfFiniteType h] :
     LocallyQuasiFinite h ↔
       ∀ u : U, topologicalKrullDimAt (h.fiber (h u)) (h.asFiber u) = 0 := by
@@ -59,9 +51,8 @@ namespace Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- A morphism `f : F ⟶ G` of presheaves over `S` on the big fppf site which is locally of finite
-type is locally quasi-finite exactly when it has relative dimension `0` at every point of its
-source. In particular this holds for a morphism of algebraic spaces over `S`. -/
+/-- **Stacks 04NV.** A morphism locally of finite type is locally quasi-finite if and only if it has
+relative dimension `0` at every point. -/
 @[stacks 04NV]
 theorem isLocallyQuasiFinite_iff_forall_hasRelativeDimensionAt_zero (f : F ⟶ G)
     (hf : IsLocallyOfFiniteType B S hS f) :

@@ -2,70 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/GrothendieckModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Zero
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
 public import Preliminaries.Injectives.DerivedCategory.Existence
+public import Preliminaries.Injectives.KInjective.Enlargement
 
 /-!
-# The locally small model of the derived category is the standard one, on the nose on objects
+# Two models of the derived category of a Grothendieck abelian category
 
-`HasDerivedCategory.{w} C` is the *choice* of a localization of `CochainComplex C ℤ` at the
-quasi-isomorphisms with morphisms in `Type w`. A Grothendieck abelian category locally small in
-`w` carries two such choices that both occur in this development: `HasDerivedCategory.standard C`,
-with morphisms in `max u v`, and `DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian C`
-(Tag 079Q), with morphisms in `w` — the latter being the one named
-`SheafOfModules.hasDerivedCategory` for sheaves of modules, so that a declaration stated in a file
-pinning `HasDerivedCategory.standard` and a declaration stated in a file activating that model are
-about *different* category structures, even when their objects are the same.
-
-`DCAG.Perfect.derivedEquivalence` already compares two arbitrary models. That comparison is
-built from `CategoryTheory.Localization.uniq` on the homotopy category, so it is choice-laden and
-in particular **not** the identity on objects: it cannot identify a term written at one model with
-the *same* term read at the other.
-
-This file supplies the comparison that can. Tag 079Q produces its model by
-`MorphismProperty.hasLocalizationOfLocallySmall`, which shrinks the morphisms of the standard
-model: the objects are literally the objects of the standard model and the localization functor is
-literally the standard one followed by `ShrinkHoms.equivalence`. So the comparison here is
-`ShrinkHoms.equivalence` itself, the identity on objects, and the two localization functors agree
-on the nose rather than up to isomorphism.
-
-What that buys is the transport of a *derived functor*: `Functor.mapDerivedCategory` is a lift
-along the localization functor of the source, so the two models give two lifts of one and the same
-functor, and uniqueness of lifts identifies them. Because the comparison is the identity on
-objects, the identification reads on an object of the derived category as an isomorphism between
-the two derived functors evaluated at the *same* object.
+The derived category of an abelian category `C` depends on the choice of a localization. Let `C` be
+a Grothendieck abelian category that is locally small in the universe `w`. Its standard derived
+category has morphisms in `max u v`, and that of Stacks 079Q has morphisms in `w`. The second arises
+from the first by shrinking the sets of morphisms. So the two are equivalent by a functor that is
+the identity on objects, and the functor induced by an exact functor has the same values on both.
 
 ## Main definitions
 
-* `DCAG.Injectives.grothendieckModelEquiv`: **the comparison equivalence** between the standard
-  model of the derived category and the model of Tag 079Q.
-* `DCAG.Injectives.mapDerivedCategoryModelIso`: the derived functor of an exact functor computed
-  at the standard model of its source is the comparison equivalence followed by the derived
-  functor computed at the model of Tag 079Q.
-* `DCAG.Injectives.mapDerivedCategoryObjIso`: that identification evaluated at an object.
-
-## Main results
-
-* `DCAG.Injectives.grothendieckModelEquiv_comp_Q`: the comparison carries the standard
-  localization functor to the one of Tag 079Q, by definition.
-
-## Implementation notes
-
-`locallySmall_standardDerivedCategory` is a one-line application of Mathlib's
-`MorphismProperty.locallySmall_of_hasLocalization`: a model with morphisms in `w` exists, and that
-alone forces every localization of the same morphism property to be locally `w`-small. The same
-fact is proved for an arbitrary model, with a direct K-injective-resolution proof, as the instance
-`DCAG.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`; it is not used here
-only because that file is not in this one's import closure, and nothing below reproves it.
-
-`LocallySmall` is a `Prop`, so the instance used to put the `ShrinkHoms` category structure on the
-standard model cannot disagree with the one baked into Tag 079Q's model: the two are equal by
-proof irrelevance, which is exactly what makes `grothendieckModelEquiv` typecheck and
-`grothendieckModelEquiv_comp_Q` hold by `rfl`.
+* `DCAG.Injectives.grothendieckModelEquiv`: the equivalence of the two derived categories.
+* `DCAG.Injectives.mapDerivedCategoryModelIso`: the functors on the two derived categories induced
+  by an exact functor agree.
+* `DCAG.Injectives.mapDerivedCategoryObjIso`: the same at an object.
 
 ## References
 
@@ -82,50 +51,41 @@ namespace DCAG.Injectives
 
 variable (C : Type u) [Category.{v} C] [Abelian C] [IsGrothendieckAbelian.{w} C]
 
-/-- The standard model of the derived category of a Grothendieck abelian category locally small
-in `w` is itself locally `w`-small: Tag 079Q provides a model with morphisms in `Type w`, and a
-localization of a morphism property is locally `w`-small as soon as one exists. -/
+/-- The standard derived category of a Grothendieck abelian category that is locally small in `w` is
+locally small in `w`. -/
 theorem locallySmall_standardDerivedCategory :
     LocallySmall.{w} (@DerivedCategory C _ _ (HasDerivedCategory.standard C)) :=
-  let := hasDerivedCategory_of_isGrothendieckAbelian.{w} C
+  let := hasDerivedCategoryOfIsGrothendieckAbelian.{w} C
   MorphismProperty.locallySmall_of_hasLocalization
     (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
     (@DerivedCategory.Q C _ _ (HasDerivedCategory.standard C))
 
 attribute [local instance] locallySmall_standardDerivedCategory
 
-/-- **The comparison equivalence between the two models of the derived category** of a
-Grothendieck abelian category locally small in `w`: the standard model, with morphisms in
-`max u v`, and the model of Tag 079Q, with morphisms in `w`.
-
-The second is obtained from the first by shrinking the morphisms, so the comparison is
-`ShrinkHoms.equivalence` and is the identity on objects
-(`grothendieckModelEquiv_functor_obj`). -/
+/-- The equivalence between the standard derived category of a Grothendieck abelian category and
+that with morphisms in `w`. It is the identity on objects. -/
 def grothendieckModelEquiv :
     @DerivedCategory C _ _ (HasDerivedCategory.standard C) ≌
-      @DerivedCategory C _ _ (hasDerivedCategory_of_isGrothendieckAbelian.{w} C) :=
+      @DerivedCategory C _ _ (hasDerivedCategoryOfIsGrothendieckAbelian.{w} C) :=
   ShrinkHoms.equivalence _
 
-/-- The comparison equivalence carries the standard localization functor to the localization
-functor of Tag 079Q's model, by definition. -/
+/-- The equivalence of the two derived categories commutes with the localization functors. -/
 theorem grothendieckModelEquiv_comp_Q :
     (@DerivedCategory.Q C _ _ (HasDerivedCategory.standard C)) ⋙
         (grothendieckModelEquiv.{w} C).functor =
-      @DerivedCategory.Q C _ _ (hasDerivedCategory_of_isGrothendieckAbelian.{w} C) := rfl
+      @DerivedCategory.Q C _ _ (hasDerivedCategoryOfIsGrothendieckAbelian.{w} C) := rfl
 
 variable {C₂ : Type u₂} [Category.{v₂} C₂] [Abelian C₂] [hd₂ : HasDerivedCategory.{w'} C₂]
   (F : C ⥤ C₂) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
-/-- **The derived functor of an exact functor does not depend on the chosen model of the source
-derived category.** Both candidates lift `F` on cochain complexes along the localization functor
-of their model, the comparison equivalence matches the two localization functors on the nose, and
-a lift along a localization is unique up to a unique isomorphism. -/
+/-- The functor on the standard derived category induced by an exact functor is the composite of the
+equivalence with that on the derived category with morphisms in `w`. -/
 def mapDerivedCategoryModelIso :
     @Functor.mapDerivedCategory C _ _ (HasDerivedCategory.standard C) C₂ _ _ hd₂ F _ _ _ ≅
       (grothendieckModelEquiv.{w} C).functor ⋙
         @Functor.mapDerivedCategory C _ _
-          (hasDerivedCategory_of_isGrothendieckAbelian.{w} C) C₂ _ _ hd₂ F _ _ _ :=
-  letI inst := hasDerivedCategory_of_isGrothendieckAbelian.{w} C
+          (hasDerivedCategoryOfIsGrothendieckAbelian.{w} C) C₂ _ _ hd₂ F _ _ _ :=
+  letI inst := hasDerivedCategoryOfIsGrothendieckAbelian.{w} C
   letI model : CochainComplex C ℤ ⥤ @DerivedCategory C₂ _ _ hd₂ :=
     F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ @DerivedCategory.Q C₂ _ _ hd₂
   letI : Localization.Lifting (@DerivedCategory.Q C _ _ (HasDerivedCategory.standard C))
@@ -139,16 +99,13 @@ def mapDerivedCategoryModelIso :
     ((grothendieckModelEquiv.{w} C).functor ⋙
       @Functor.mapDerivedCategory C _ _ inst C₂ _ _ hd₂ F _ _ _) (Iso.refl _)
 
-/-- **The two models compute the derived functor of an exact functor at the same object.** This is
-`mapDerivedCategoryModelIso` evaluated at an object, which is a comparison at the *same* object
-because the comparison equivalence is the identity on objects. -/
+/-- The functors on the two derived categories induced by an exact functor have isomorphic values at
+every object. -/
 def mapDerivedCategoryObjIso
     (Z : @DerivedCategory C _ _ (HasDerivedCategory.standard C)) :
     (@Functor.mapDerivedCategory C _ _ (HasDerivedCategory.standard C) C₂ _ _ hd₂ F _ _ _).obj Z ≅
       (@Functor.mapDerivedCategory C _ _
-        (hasDerivedCategory_of_isGrothendieckAbelian.{w} C) C₂ _ _ hd₂ F _ _ _).obj Z :=
+        (hasDerivedCategoryOfIsGrothendieckAbelian.{w} C) C₂ _ _ hd₂ F _ _ _).obj Z :=
   (mapDerivedCategoryModelIso C F).app Z
 
 end DCAG.Injectives
-
-end

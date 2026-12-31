@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/UniversalHomeomorphism/Defs/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,26 +12,17 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Universal homeomorphisms of schemes
 
-A morphism of schemes is a universal homeomorphism if every base change of it induces a
-homeomorphism on the underlying topological spaces.
+A morphism of schemes is a *universal homeomorphism* if every base change of it is a homeomorphism
+of the underlying topological spaces.
 
 ## Main definitions
 
-* `AlgebraicGeometry.UniversalHomeomorphism` is the property of being a universal
-  homeomorphism of schemes.
+* `AlgebraicGeometry.UniversalHomeomorphism`: a morphism is a universal homeomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.universalHomeomorphism_iff` unfolds the property in terms of all
-  pullback squares.
-* `AlgebraicGeometry.universalHomeomorphism_comp`: universal homeomorphisms are stable under
-  composition.
-
-## Implementation notes
-
-The definition uses `MorphismProperty.universally`, so it is independent of a chosen pullback
-object. Thus it quantifies over every pullback square presenting the base change, rather than
-choosing a displayed fibre product.
+* `AlgebraicGeometry.universalHomeomorphism_comp`: composites of universal homeomorphisms are
+  universal homeomorphisms.
 
 ## References
 
@@ -44,15 +35,15 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism of schemes is a universal homeomorphism if every base change is
-a homeomorphism on the underlying topological spaces. -/
+/-- **Stacks 04DD.** A morphism of schemes is a *universal homeomorphism* if every base change of it
+is a homeomorphism of the underlying topological spaces. -/
 @[mk_iff, stacks 04DD, ega "IV 2.4.2" "universal homeomorphism", sga "4 VIII 1.4"]
 class UniversalHomeomorphism {X Y : Scheme.{u}} (f : X ⟶ Y) : Prop where
   /-- Every base change of `f` is a homeomorphism on the underlying topological spaces. -/
   universally_isHomeomorph : (topologically @IsHomeomorph).universally f
 
 open CategoryTheory in
-/-- Universal homeomorphisms are stable under composition. -/
+/-- The composite of universal homeomorphisms is a universal homeomorphism. -/
 theorem universalHomeomorphism_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : UniversalHomeomorphism f) (hg : UniversalHomeomorphism g) :
     UniversalHomeomorphism (f ≫ g) := by

@@ -2,14 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechOfSheavesOfModules/SliceSiteComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.Additive
-public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
-public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingHomotopyEquivalence
-public import Preliminaries.CohomologyOfSheaves.Cech.ComplexComparison
+public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComplex
 public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.InjectiveVanishing
 
 /-!
@@ -22,8 +20,7 @@ Let `X` be a topological space carrying a sheaf of rings `R`, let `V` be an open
 * The **slice model** `DCAG.Cohomology.CechSheaf.cechComplex V U hU I` is
   `CategoryTheory.cechComplexFunctor` of the family `coverObject U hU` of objects of the slice
   category `Over V`, applied to the presheaf of `R(V)`-modules of sections on `Over V`. It is a
-  complex of `R(V)`-modules, and it is the complex the comparison from Čech cohomology to
-  derived sections is built on, hence the one [Stacks, Tag 01XD] is stated for.
+  complex of `R(V)`-modules.
 * The **explicit model** `DCAG.Cech.cechComplex U ℱ` has for its degree-`p` term the group of
   families `s_{i_0 … i_p} ∈ ℱ(U_{i_0} ∩ … ∩ U_{i_p})` and the alternating sum of the face
   restrictions for its differential. All of the alternating and ordered theory — Tags 01FH,
@@ -45,38 +42,6 @@ and commutes with the two differentials.
   exactly a family of sections over the intersections.
 * `toCochainFun_md`: taking components turns the slice differential into the explicit Čech
   differential of Tag 01FJ.
-
-## Implementation notes
-
-Everything is read off the element-level description of the slice model already available in
-`Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.InjectiveVanishing`:
-`mcomp` takes components, `mmk` builds a cochain from prescribed components, `mcech_ext` says a
-cochain is determined by its components and `mcomp_md` computes the differential
-componentwise. The only arithmetic added here is one restriction along
-`DCAG.Cech.cechComplexInter_eq`, the identification of the categorical product of the selected
-opens with their infimum: the slice model is indexed by the former and the explicit model by the
-latter. `res_ge_res_le` and `res_le_res_ge` absorb that restriction, which is why no `eqToHom`
-appears.
-
-The comparison is stated in abelian groups rather than in `R(V)`-modules because the explicit
-model is a complex of abelian groups: its degree-`p` term is a plain product of groups of
-sections, carrying no `R(V)`-action. Nothing is lost for the cohomology, since
-`forget₂ (ModuleCat R(V)) AddCommGrpCat` preserves homology: `homologyForgetIso` identifies the
-homology of `abCechComplex` with the abelian group underlying the homology of the slice model,
-and `isZero_cechComplex_homology_iff` transports vanishing in both directions.
-
-The index type is taken in the universe of the module values. The explicit cochain group is a
-product over the tuples of indices, so it lives in the maximum of the two universes, and the
-degree-`p` terms of the two models can only be compared when that maximum is the universe of
-the module values — the same constraint `DCAG.Cech.cechComplexObjIso` carries.
-
-Two elaboration hazards. `CechCochains.Cochain` is a `def`, so `rw` cannot see through an
-application of a cochain to a tuple; the file therefore carries
-`attribute [local implicit_reducible]` on both `CechCochains.Cochain` and `cechComplex`. And
-`cechComplex` takes a `UnivLE` instance argument: when its explicit arguments are postponed,
-instance search for `UnivLE.{?u, ?v}` assigns the module universe to be `0`, after which the
-complex has the wrong type and the error names an unrelated metavariable. Applying the
-universes explicitly, as in `cechComplex.{uX, uR, uM, uM}`, is the cure.
 
 ## References
 
@@ -142,7 +107,7 @@ the intersection of the members of the cover selected by that tuple. -/
 def toCochainFun {n : ℕ}
     (s : ToType (((cechComplexFunctor (coverObject U hU)).obj (sectionsPresheaf V I)).X n)) :
     CechCochains.Cochain (X := TopCat.of X) U (abSections I) n :=
-  fun x => res (abSections I) (DCAG.Cech.cechComplexInter_eq (X := TopCat.of X) U x).ge
+  fun x ↦ res (abSections I) (DCAG.Cech.cechComplexInter_eq (X := TopCat.of X) U x).ge
     (mcomp V U hU I s x)
 
 /-- The value of `toCochainFun` at a tuple is the component of the cochain there. -/
@@ -158,7 +123,7 @@ theorem toCochainFun_apply {n : ℕ}
 theorem toCochainFun_injective {n : ℕ} :
     Function.Injective (toCochainFun V U hU I (n := n)) := by
   intro s t h
-  refine mcech_ext V U hU I s t fun x => ?_
+  refine mcech_ext V U hU I s t fun x ↦ ?_
   have h2 := congrArg
     (res (abSections I) (DCAG.Cech.cechComplexInter_eq (X := TopCat.of X) U x).le)
     (congrFun h x)
@@ -169,10 +134,10 @@ theorem toCochainFun_injective {n : ℕ} :
 /-- **Every family of sections over the intersections is the family of components of a cochain
 of the slice model.** -/
 theorem toCochainFun_surjective {n : ℕ} :
-    Function.Surjective (toCochainFun V U hU I (n := n)) := fun f =>
-  ⟨mmk V U hU I fun x =>
+    Function.Surjective (toCochainFun V U hU I (n := n)) := fun f ↦
+  ⟨mmk V U hU I fun x ↦
       res (abSections I) (DCAG.Cech.cechComplexInter_eq (X := TopCat.of X) U x).le (f x),
-    funext fun x =>
+    funext fun x ↦
       (congrArg (res (abSections I) (DCAG.Cech.cechComplexInter_eq (X := TopCat.of X) U x).ge)
           (mcomp_mmk V U hU I _ x)).trans
         (res_ge_res_le (abSections I)
@@ -193,7 +158,7 @@ theorem toCochainFun_md {n : ℕ}
           (toCochainFun V U hU I s (y ∘ a.succAbove)) := rfl
   rw [hR, toCochainFun_apply,
     show mcomp V U hU I (md V U hU I s) y = _ from mcomp_md V U hU I s y, res_sum]
-  refine Finset.sum_congr rfl fun a _ => ?_
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [res_zsmul, res_res, toCochainFun_apply, res_res]
 
 end

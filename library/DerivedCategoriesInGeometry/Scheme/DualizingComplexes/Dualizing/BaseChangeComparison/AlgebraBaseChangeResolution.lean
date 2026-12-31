@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/AlgebraBaseChangeResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -11,31 +11,26 @@ public import Preliminaries.MoreOnAlgebra.AlgebraIsoComputation
 public import Preliminaries.MoreOnAlgebra.ExtensionSquareMate
 
 /-!
-# The base change of the algebra, at a resolution
+# Base change of a resolution of an algebra
 
-`Dualizing.derivedBaseChangeAlgebraIso` identifies the derived base change along `R → R'` of the
-algebra `A`, viewed as a degree-zero complex of `R`-modules, with `A ⊗_R R'` viewed as a
-degree-zero complex of `R'`-modules.  This file writes it as the comparison morphism of the model
-of derived base change at the degree-zero complex, followed by the class of one explicit chain map
-`Dualizing.algebraBaseChangeChain`, and deduces that a K-flat resolution `p : P ⟶ A[0]` over `R`
-base changes to a K-flat resolution `Dualizing.baseChangeResolution` of `(A ⊗_R R')[0]` over `R'`.
-That is the resolution at which the projection formula over `R' → A ⊗_R R'` is evaluated in the
-proof of [stacks 0E2A].
+Let `A` and `R'` be Tor independent algebras over `R`. The derived base change to `R'` of `A` in
+degree zero is `A ⊗_R R'` in degree zero. This isomorphism is the comparison of the derived with the
+termwise base change, followed by a morphism of complexes. So a K-flat resolution `P ⟶ A` over `R`
+gives a K-flat resolution `R' ⊗_R P ⟶ A ⊗_R R'` over `R'`.
 
 ## Main definitions
 
-* `Dualizing.algebraBaseChangeChain` — the chain map `R' ⊗_R A[0] ⟶ (A ⊗_R R')[0]`.
-* `Dualizing.baseChangeResolution` — the base change of a resolution of `A[0]`.
-
-* `Dualizing.extendScalarsCompIsoOfEq` — the composition isomorphism of two extensions of
-  scalars, retargeted along an equality of ring maps.
+* `Dualizing.extendScalarsCompIsoOfEq`: the isomorphism of extension of scalars along `f` and then
+  `h` with that along `hc = h ∘ f`.
+* `Dualizing.algebraBaseChangeChain`: the morphism of complexes `R' ⊗_R A ⟶ A ⊗_R R'` in degree
+  zero.
+* `Dualizing.baseChangeResolution`: the base change of a resolution of `A`.
 
 ## Main results
 
-* `Dualizing.derivedBaseChangeAlgebraIso_hom_eq_chain` — the base change of the algebra is the
-  comparison morphism followed by the class of `Dualizing.algebraBaseChangeChain`.
-* `Dualizing.quasiIso_baseChangeResolution` — the base change of a K-flat resolution of `A[0]` is
-  a quasi-isomorphism onto `(A ⊗_R R')[0]`; this is where Tor independence is used.
+* `Dualizing.derivedBaseChangeAlgebraIso_hom_eq_chain`: the isomorphism in terms of this morphism.
+* `Dualizing.quasiIso_baseChangeResolution`: the base change of a K-flat resolution is a
+  quasi-isomorphism.
 
 ## References
 
@@ -77,18 +72,18 @@ variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [
         (algebraMap A (TensorProduct R A R'))).mapHomologicalComplex
           (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
 
-/-- The composition isomorphism of extensions of scalars, retargeted along an equality of ring
-maps; its forward direction is `RingTheory.TorIndependence.extendScalarsCompInvOfEq`. -/
+/-- For ring maps with `h ∘ f = hc`, extension of scalars along `f` and then along `h` is extension
+of scalars along `hc`. -/
 def extendScalarsCompIsoOfEq {S : Type uR} {T : Type uA} {T' : Type uRp} [CommRing S]
     [CommRing T] [CommRing T'] (f : S →+* T) (h : T →+* T') (hc : S →+* T')
     (hfh : h.comp f = hc) :
     ModuleCat.extendScalars.{uR, uA, max v uR uA uRp} f ⋙
         ModuleCat.extendScalars.{uA, uRp, max v uR uA uRp} h ≅
       ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} hc :=
-  (DCAG.DerivedExtensionScalarsModelComp.extendScalarsComp.{uR, uA, uRp, v} f h).symm ≪≫
+  (ModuleCat.extendScalarsCompLarge.{uR, uA, uRp, v} f h).symm ≪≫
     eqToIso (congrArg ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} hfh)
 
-/-- The forward direction of `Dualizing.extendScalarsCompIsoOfEq`. -/
+/-- The morphism of `extendScalarsCompIsoOfEq` is `extendScalarsCompInvOfEq`. -/
 theorem extendScalarsCompIsoOfEq_hom {S : Type uR} {T : Type uA} {T' : Type uRp} [CommRing S]
     [CommRing T] [CommRing T'] (f : S →+* T) (h : T →+* T') (hc : S →+* T')
     (hfh : h.comp f = hc) :
@@ -101,8 +96,7 @@ variable [hA : baseChangeA.IsLeftDerivedFunctor comparisonA
   [hR : baseChangeR.IsLeftDerivedFunctor comparisonR
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} R) (ComplexShape.up ℤ))]
 
-/-- The degree-zero chain map carrying `R' ⊗_R A` to `A ⊗_R R'`, read off the base change of the
-algebra. -/
+/-- The morphism `R' ⊗_R A ⟶ A ⊗_R R'` of complexes of `R'`-modules in degree zero. -/
 def algebraBaseChangeChain :
     ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} (algebraMap R R')).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
@@ -142,7 +136,8 @@ def algebraBaseChangeChain :
       (ModuleCat.of (TensorProduct R A R') (ULift.{max v uR uA uRp} (TensorProduct R A R')))
 
 include hA hR in
-/-- **The base change of the algebra, as a comparison followed by a chain map.** -/
+/-- The isomorphism of the derived base change of `A` with `A ⊗_R R'` is the comparison of the
+derived with the termwise base change, followed by the class of `algebraBaseChangeChain`. -/
 theorem derivedBaseChangeAlgebraIso_hom_eq_chain :
     (derivedBaseChangeAlgebraIso.{uR, uA, uRp, v} hTor baseChangeR comparisonR hR
         baseChangeA comparisonA hA).hom =
@@ -174,16 +169,15 @@ theorem derivedBaseChangeAlgebraIso_hom_eq_chain :
   dsimp only [Functor.comp_map] at h1 h2
   rw [← reassoc_of% h1]
   congr 1
-  rw [← h3, reassoc_of% h2]
-  rfl
+  rw [← h3]
+  exact ((reassoc_of% h2) _).symm
 
 section Resolution
 
 variable (P : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
   (p : P ⟶ algebraComplex.{max v uRp} (algebraMap R A))
 
-/-- The resolution of the algebra over `R`, base changed to a resolution of `A ⊗_R R'` over
-`R'`. -/
+/-- For `p : P ⟶ A` over `R`, the composite `R' ⊗_R P ⟶ R' ⊗_R A ⟶ A ⊗_R R'` over `R'`. -/
 def baseChangeResolution :
     ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} (algebraMap R R')).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj P ⟶
@@ -194,7 +188,8 @@ def baseChangeResolution :
     algebraBaseChangeChain.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA comparisonA
 
 include hA hR in
-/-- The base change of a resolution, read against the base change of the algebra. -/
+/-- The comparison at `P`, followed by the class of `baseChangeResolution`, is the derived base
+change of `p`, followed by the isomorphism with `A ⊗_R R'`. -/
 theorem comparisonR_app_comp_Q_map_baseChangeResolution [QuasiIso p] :
     comparisonR.app P ≫ DerivedCategory.Q.map (baseChangeResolution.{uR, uA, uRp, v} baseChangeR
       comparisonR baseChangeA comparisonA P p) =
@@ -208,7 +203,7 @@ theorem comparisonR_app_comp_Q_map_baseChangeResolution [QuasiIso p] :
   exact (comparisonR.naturality p).symm
 
 include hTor hA hR in
-/-- **The base change of a K-flat resolution of the algebra is a resolution.** -/
+/-- The base change of a K-flat resolution of `A` is a quasi-isomorphism. -/
 theorem quasiIso_baseChangeResolution [QuasiIso p]
     (hP : CochainComplex.KFlat.{uR, max v uA uRp} P) :
     QuasiIso (baseChangeResolution.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA
@@ -220,7 +215,8 @@ theorem quasiIso_baseChangeResolution [QuasiIso p]
     comparisonR baseChangeA comparisonA P p
   have : IsIso (comparisonR.app P ≫ DerivedCategory.Q.map (baseChangeResolution.{uR, uA, uRp, v}
       baseChangeR comparisonR baseChangeA comparisonA P p)) := by
-    rw [h]; infer_instance
+    rw [h]
+    infer_instance
   exact IsIso.of_isIso_comp_left (comparisonR.app P) _
 
 end Resolution

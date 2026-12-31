@@ -1,63 +1,44 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/DerivedCategory.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/DerivedCategory.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/DerivedCategoryGeneral.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/DerivedTensorReseatGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; three files joined; one statement
+for sites with objects in any universe; shorter statements and docstrings.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.DerivedTensor.OnARingedSite
-public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
+public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.LeftDerivedFunctor
+public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncGEResolutions
+public import Preliminaries.DerivedCategories.KoszulSymmetric
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatLocalization
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorBoundedAbove
 
 /-!
 # The symmetric monoidal derived category of a ringed site
 
-For a ringed site `(C, O)` the derived category `D(Mod(O))` is symmetric monoidal, with tensor
-product the derived tensor product and unit the structure sheaf in degree zero.
+Let `(C, O)` be a ringed site. Its derived category `D(O)` is symmetric monoidal with the derived
+tensor product, and the unit is `O` in degree zero. The objects of `C` lie in any universe `c`; the
+morphisms, the sections and the modules lie in one universe `u`. The small étale site of an
+algebraic space is such a site.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.DerivedMonoidal.SymmetricMonoidalDerived`: a symmetric monoidal
-  structure on `D(Mod(O))` together with isomorphisms identifying its tensor product with the
-  total tensor product on K-flat complexes and its unit with the structure sheaf in degree zero.
-
-## Main results
-
 * `DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal`,
-  `DCAG.SheafOfModules.DerivedMonoidal.derivedSymmetric`: the symmetric monoidal
-  structure on `D(Mod(O))`.
-* `DCAG.SheafOfModules.DerivedMonoidal.symmetricMonoidalDerived`: that structure with its two
-  comparisons.
-
-## Implementation notes
-
-The construction is `CochainComplex.KFlatMonoidal.derivedSymmetric`, which localizes the
-symmetric monoidal structure on `Comp(Mod(O))` of Tag 0FPQ twice: first at the homotopy
-equivalences, which gives `K(Mod(O))`, then at the quasi-isomorphisms between K-flat objects,
-which gives `D(Mod(O))`. The coherence comes from `CategoryTheory.Localization.Monoidal`, and
-the associativity and commutativity constraints are the ones induced from `Comp(Mod(O))`, whose
-braiding is the Koszul symmetry of Tag 0FNG.
-
-The construction uses the existence of K-flat resolutions,
-`DCAG.DerivedTensor.RingedSite.exists_kFlat_quasiIso` (Tag 06YS). Since K-flat resolutions are
-assembled from free modules on the Yoneda presheaves, and
-`DCAG.PresheafOfModules.FlatFreeYoneda.isFlat_freeYoneda` requires the ring universe to equal
-the site's hom universe, all four universes of the source statement are taken equal to a single
-`u` and the site is small. The restriction is inherited from Tags 06YS and 06YU, not introduced
-here. The closure of the K-flat complexes under the tensor product and the unit, and the passage
-from K-flatness to K-flatness in the first variable, are *not* hypotheses: the right unitor, the
-associator and the braiding of `Comp(Mod(O))` prove them, so neither Tag 079R nor
-`StacksTag06YUFlatSymmetry.kFlatLeft_of_kFlat` is used.
-
-What is *not* recorded here is the compatibility of the comparison isomorphisms with the
-associator and the braiding — the clause "with usual associativity and commutativity
-constraints" of the source. It holds by construction, each constraint being the localization of
-the corresponding constraint of `Comp(Mod(O))`, but it is not stated as an equation, and for that
-reason no declaration in this file carries the project tag for Tag 0FPT.
+  `DCAG.SheafOfModules.DerivedMonoidal.derivedSymmetric`: the symmetric monoidal structure.
+* `DCAG.SheafOfModules.DerivedMonoidal.symmetricMonoidalDerived`: this structure with the comparison
+  `K ⊗ L ≅ Tot(K ⊗_O L)` for K-flat complexes and the isomorphism of its unit with `O`.
 
 ## References
 
+* [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
@@ -65,142 +46,178 @@ reason no declaration in this file carries the project tag for Tag 0FPT.
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
-universe d u
+universe d c u
 
 namespace DCAG.SheafOfModules.DerivedMonoidal
 
-variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
-  (R : Sheaf J CommRingCat.{u})
-variable [HasSheafify J AddCommGrpCat.{u}]
-  [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+variable {C : Type c} [Category.{u} C] {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{u})
+  [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- `Mod(O)`, the category of `O`-modules on the ringed site `(C, O)`. -/
-abbrev Mod := SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)
+/-- The category `Mod(O)` of `O`-modules on the ringed site `(C, O)`. -/
+abbrev Mod := SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} R)
 
-/-- `Comp(Mod(O))`, the category of cochain complexes of `O`-modules. -/
+/-- The category `Comp(Mod(O))` of cochain complexes of `O`-modules. -/
 abbrev Complexes := CochainComplex (Mod R) ℤ
 
-variable [HasDerivedCategory.{d} (Mod R)]
+/-- The unbounded derived category `D(O)` of `O`-modules. -/
+abbrev DerivedModules [HasDerivedCategory.{d} (Mod R)] := DerivedCategory (Mod R)
 
-/-- `D(Mod(O))`, the unbounded derived category of `O`-modules. -/
-abbrev DerivedModules := DerivedCategory (Mod R)
+attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
+  SheafOfModules.monoidalCategorySheafTensor SheafOfModules.symmetricCategorySheafTensor
+  SheafOfModules.monoidalPreadditiveSheafTensor
 
-attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
-  SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  SheafOfModules.monoidalClosedSheafTensor
-  SheafOfModules.preservesColimit_tensorRight_sheafTensor
-  CochainComplex.symmetricCategory
+/-! ### Colimits of modules and the tensor product -/
 
-omit [HasDerivedCategory.{d} (Mod R)] in
-/-- Every complex of `O`-modules receives a quasi-isomorphism from a complex that is K-flat with
-respect to `curriedTensor (Mod R)`, which is `DCAG.SheafOfModules.Tensor.sheafTensor R`. -/
+/-- The functor `M ⊗_O -` preserves small colimits (Tag 05NB). -/
+instance preservesColimitsOfSize_tensorLeft (M : Mod R) :
+    PreservesColimitsOfSize.{0, 0} (tensorLeft M) :=
+  letI := DCAG.SheafOfModules.preservesColimits_sheafTensorObj R M
+  preservesSmallestColimits_of_preservesColimits
+    ((DCAG.SheafOfModules.Tensor.sheafTensor R).obj M)
+
+/-- The functor `- ⊗_O M` preserves small colimits. -/
+instance preservesColimitsOfSize_tensorRight (M : Mod R) :
+    PreservesColimitsOfSize.{0, 0} (tensorRight M) :=
+  letI := DCAG.SheafOfModules.preservesColimits_sheafTensorFlipObj R M
+  preservesSmallestColimits_of_preservesColimits
+    ((DCAG.SheafOfModules.Tensor.sheafTensor R).flip.obj M)
+
+/-- `Mod(O)` has the colimits over small categories in the lowest universe. -/
+instance hasColimitsOfSize_mod : HasColimitsOfSize.{0, 0} (Mod R) :=
+  let _ : HasColimitsOfSize.{0, 0}
+      (PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} R).obj) :=
+    inferInstance
+  inferInstance
+
+/-- The tensor product of two graded `O`-modules exists. -/
+instance hasTensor_mod (X₁ X₂ : GradedObject ℤ (Mod R)) : GradedObject.HasTensor X₁ X₂ :=
+  fun _ ↦ ((hasColimitsOfSize_mod R).has_colimits_of_shape _).has_colimit _
+
+/-- The functor `X ⊗_O -` commutes with the coproducts of a threefold graded tensor product. -/
+instance hasTensor₄ObjExt_mod (X₁ X₂ X₃ X₄ : GradedObject ℤ (Mod R)) :
+    GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄ :=
+  inferInstance
+
+/-- The functor `- ⊗_O X` commutes with the coproducts of a graded tensor product. -/
+instance hasGoodTensor₁₂Tensor_mod (X₁ X₂ X₃ : GradedObject ℤ (Mod R)) :
+    GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃ :=
+  inferInstance
+
+/-- The functor `X ⊗_O -` commutes with the coproducts of a graded tensor product. -/
+instance hasGoodTensorTensor₂₃_mod (X₁ X₂ X₃ : GradedObject ℤ (Mod R)) :
+    GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃ :=
+  inferInstance
+
+/-- The functor `X ⊗_O -` preserves the initial object. -/
+instance preservesColimit_empty_tensorLeft_mod (X : Mod R) :
+    PreservesColimit (Functor.empty.{0} (Mod R)) ((curriedTensor (Mod R)).obj X) :=
+  inferInstanceAs (PreservesColimit _ (tensorLeft X))
+
+/-- The functor `- ⊗_O X` preserves the initial object. -/
+instance preservesColimit_empty_tensorRight_mod (X : Mod R) :
+    PreservesColimit (Functor.empty.{0} (Mod R)) ((curriedTensor (Mod R)).flip.obj X) :=
+  inferInstanceAs (PreservesColimit _ (tensorRight X))
+
+attribute [local instance] CochainComplex.symmetricCategory
+
+/-! ### The symmetric monoidal structure -/
+
+/-- Every complex of `O`-modules receives a quasi-isomorphism from a K-flat complex. -/
 theorem exists_kFlat_resolution (G : Complexes R) :
     ∃ (P : Complexes R) (f : P ⟶ G),
       CochainComplex.KFlatBifunctor.KFlat (curriedTensor (Mod R)) P ∧ QuasiIso f :=
-  DCAG.DerivedTensor.RingedSite.exists_kFlat_quasiIso R G
+  let ⟨P, f, hP, _, hf, _⟩ := DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution R G
+  ⟨P, f, hP, hf⟩
 
-/-- **The derived category of modules on a ringed site is monoidal**, under the derived
-tensor product. -/
+/-- A complex of `O`-modules is K-flat if the total complex of its tensor product with every acyclic
+complex is acyclic (Tag 06YN). -/
+abbrev KFlat (K : Complexes R) : Prop :=
+  CochainComplex.KFlatBifunctor.KFlat (DCAG.SheafOfModules.Tensor.sheafTensor.{c, u, u, u, u} R) K
+
+section
+
+variable [HasDerivedCategory.{d} (Mod R)]
+
+/-- The derived category of a ringed site is monoidal with the derived tensor product. -/
 @[instance_reducible]
 def derivedMonoidal : MonoidalCategory (DerivedModules R) :=
   CochainComplex.KFlatMonoidal.derivedMonoidal (Mod R) (exists_kFlat_resolution R)
 
-/-- **The derived category of modules on a ringed site is symmetric monoidal**, with the
-commutativity constraint induced by the Koszul symmetry of complexes. -/
+/-- The derived category of a ringed site is symmetric monoidal.  The braiding comes from the
+symmetry of complexes with the Koszul signs. -/
 @[instance_reducible]
-def derivedSymmetric :
-    @SymmetricCategory (DerivedModules R) _ (derivedMonoidal R) :=
+def derivedSymmetric : @SymmetricCategory (DerivedModules R) _ (derivedMonoidal R) :=
   CochainComplex.KFlatMonoidal.derivedSymmetric (Mod R) (exists_kFlat_resolution R)
 
-/-! ### The field types of `SymmetricMonoidalDerived` -/
+/-- The unit of the monoidal category `D(O)` is `O` in degree zero. -/
+def canonicalUnitIso :
+    letI := derivedMonoidal R
+    𝟙_ (DerivedModules R) ≅ (DerivedCategory.singleFunctor (Mod R) 0).obj
+      (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} R)) :=
+  CochainComplex.KFlatMonoidal.derivedUnitIso (Mod R) (exists_kFlat_resolution R)
 
-/-- A monoidal category structure on `D(Mod(O))`. -/
-abbrev Monoidal := MonoidalCategory (DerivedModules R)
-
-/-- A symmetry for a monoidal structure on `D(Mod(O))`. -/
-abbrev Symmetric [Monoidal R] := SymmetricCategory (DerivedModules R)
-
-/-- K-flatness of a complex of `O`-modules, Stacks Tag 06YN, in the spelling
-`DCAG.DerivedTensor.RingedSite` uses. -/
-abbrev KFlat (K : Complexes R) : Prop :=
-  CochainComplex.KFlatBifunctor.KFlat
-    (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R) K
-
-/-- On K-flat complexes the tensor product of `D(Mod(O))` is the image of the total tensor
-product `Tot(- ⊗_O -)`: this is what identifies it as the *derived* tensor product. -/
-abbrev Comparison [Monoidal R] :=
-  ∀ (K L : Complexes R), KFlat R K → KFlat R L →
+/-- For K-flat complexes the tensor product of a monoidal structure on `D(O)` is the total complex
+of `- ⊗_O -`. -/
+abbrev Comparison [MonoidalCategory (DerivedModules R)] :=
+  ∀ K L : Complexes R, KFlat R K → KFlat R L →
     Iso (C := DerivedModules R)
       (MonoidalCategoryStruct.tensorObj (C := DerivedModules R)
         ((DerivedCategory.Q (C := Mod R)).obj K) ((DerivedCategory.Q (C := Mod R)).obj L))
       ((DerivedCategory.Q (C := Mod R)).obj (K ⊗ L))
 
-/-- The unit of `D(Mod(O))` is the structure sheaf in degree zero. -/
-abbrev UnitIso [Monoidal R] :=
+/-- The unit of a monoidal structure on `D(O)` is `O` in degree zero. -/
+abbrev UnitIso [MonoidalCategory (DerivedModules R)] :=
   Iso (C := DerivedModules R) (𝟙_ (DerivedModules R))
-    ((DerivedCategory.Q (C := Mod R)).obj
-      ((CochainComplex.singleFunctor (Mod R) 0).obj
-        (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R))))
+    ((DerivedCategory.Q (C := Mod R)).obj ((CochainComplex.singleFunctor (Mod R) 0).obj
+      (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} R))))
 
-/-! ### The statement -/
-
-/-- A symmetric monoidal structure on the derived category of modules on a ringed site, whose
-tensor product is the derived tensor product — on K-flat complexes the total tensor product —
-and whose unit is the structure sheaf in degree zero. -/
-public structure SymmetricMonoidalDerived where
-  /-- The monoidal structure on `D(Mod(O))`. -/
-  monoidal : Monoidal R
-  /-- The symmetry of the monoidal structure `monoidal`. -/
-  symmetric : Symmetric R
-  /-- On K-flat complexes the tensor product is the image of the total tensor product. -/
+/-- A symmetric monoidal structure on `D(O)` whose tensor product is the derived tensor product: for
+K-flat complexes it is the total complex of `- ⊗_O -`.  The unit is `O` in degree zero. -/
+structure SymmetricMonoidalDerived where
+  /-- The monoidal structure. -/
+  monoidal : MonoidalCategory (DerivedModules R)
+  /-- The symmetry. -/
+  symmetric : SymmetricCategory (DerivedModules R)
+  /-- For K-flat complexes the tensor product is the total complex of `- ⊗_O -`. -/
   comparison : Comparison R
-  /-- The unit is the structure sheaf in degree zero. -/
+  /-- The unit is `O` in degree zero. -/
   unitIso : UnitIso R
 
-/-! ### The construction -/
-
-/-- **The derived category of modules on a ringed site is symmetric monoidal**, with tensor
-product the derived tensor product and unit the structure sheaf in degree zero. -/
-public def symmetricMonoidalDerived : SymmetricMonoidalDerived R where
+/-- The derived category of a ringed site is symmetric monoidal; the tensor product is the derived
+tensor product and the unit is `O` in degree zero. -/
+def symmetricMonoidalDerived : SymmetricMonoidalDerived R where
   monoidal := derivedMonoidal R
   symmetric := derivedSymmetric R
   comparison _ _ hK hL :=
     CochainComplex.KFlatMonoidal.derivedTensorIso (Mod R) (exists_kFlat_resolution R) hK hL
-  unitIso :=
-    CochainComplex.KFlatMonoidal.derivedUnitIso (Mod R) (exists_kFlat_resolution R)
+  unitIso := CochainComplex.KFlatMonoidal.derivedUnitIso (Mod R) (exists_kFlat_resolution R)
 
-/-! ### The monoidal structures on `Mod(O)` and `Comp(Mod(O))`, at pinned universes
+end
 
-The sections universe of `SheafOfModules.monoidalCategorySheafTensor` and of the three
-structures built on it is `max u v` in the two site universes, which instance synthesis has to
-solve from the `u` of `Mod R` at every use, and the whiskerings of the consumers cannot reduce
-through a monoidal structure on `Comp(Mod(O))` synthesized while those universes are unsolved.
-Each instance below fixes both site universes at the single universe `u`, which costs no
-generality: the site is `SmallCategory.{u}` and the sheaf of rings is `CommRingCat.{u}`. They are
-`local`: the consumers put them back in scope by name. -/
+/-! ### The monoidal structures with fixed universes
 
-/-- `Mod(O)` is monoidal, at pinned universes. -/
+The universe of the sections in `SheafOfModules.monoidalCategorySheafTensor` is a maximum, which
+Lean does not solve from `Mod R`. These instances fix it. They are local; other files name them. -/
+
+/-- `Mod(O)` is monoidal. -/
 @[instance_reducible] local instance monoidalCategoryMod : MonoidalCategory (Mod R) :=
-  SheafOfModules.monoidalCategorySheafTensor.{u, u} R
+  SheafOfModules.monoidalCategorySheafTensor.{u, c, u} R
 
-/-- `Mod(O)` is symmetric monoidal, at pinned universes. -/
+/-- `Mod(O)` is symmetric monoidal. -/
 @[instance_reducible] local instance symmetricCategoryMod : SymmetricCategory (Mod R) :=
-  SheafOfModules.symmetricCategorySheafTensor.{u, u} R
+  SheafOfModules.symmetricCategorySheafTensor.{u, c, u} R
 
-/-- `⊗_O` is bilinear on morphisms, at pinned universes. -/
+/-- The tensor product of `O`-modules is additive in both variables. -/
 local instance monoidalPreadditiveMod : MonoidalPreadditive (Mod R) :=
-  SheafOfModules.monoidalPreadditiveSheafTensor.{u, u} R
+  SheafOfModules.monoidalPreadditiveSheafTensor.{u, c, u} R
 
-/-- `Mod(O)` is monoidal closed, at pinned universes. -/
-@[instance_reducible] local instance monoidalClosedMod : MonoidalClosed (Mod R) :=
-  SheafOfModules.monoidalClosedSheafTensor.{u, u} R
+/-- `Mod(O)` is closed monoidal if the objects of the site lie in the universe of the sections. -/
+@[instance_reducible] local instance monoidalClosedMod {C : Type u} [SmallCategory.{u} C]
+    {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{u}) [HasSheafify J AddCommGrpCat.{u}]
+    [J.WEqualsLocallyBijective AddCommGrpCat.{u}] : MonoidalClosed (Mod R) :=
+  SheafOfModules.monoidalClosedSheafTensor.{u, u, u} R
 
-/-- The graded tensor products of `O`-modules exist. -/
-local instance hasTensorMod :
-    ∀ A B : GradedObject ℤ (Mod R), GradedObject.HasTensor A B :=
-  fun _ _ => inferInstance
-
-/-- `Comp(Mod(O))` is monoidal, at pinned universes. -/
+/-- `Comp(Mod(O))` is monoidal. -/
 @[instance_reducible] local instance monoidalComplexes : MonoidalCategory (Complexes R) :=
   HomologicalComplex.monoidalCategory _ _
 

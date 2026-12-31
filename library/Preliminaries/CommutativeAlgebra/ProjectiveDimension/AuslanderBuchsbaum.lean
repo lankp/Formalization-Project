@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/ProjectiveDimension/AuslanderBuchsbaum.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.Equidimensional
 import Preliminaries.CommutativeAlgebra.Depth.ShortExact
 import Preliminaries.CommutativeAlgebra.Depth.Dimension
 import Mathlib.RingTheory.PicardGroup
@@ -89,9 +90,7 @@ private theorem smul_top_ne_top (M : Type*) [AddCommGroup M] [Module R M] [Modul
   exact top_ne_bot this
 
 omit [IsNoetherianRing R] [IsLocalRing R] in
-/-- A multiple of an element of `M` by an element of `I` lies in `I • M`. This is
-`Submodule.smul_mem_smul` with the module `M` abstract, so that the `IsScalarTower R R M` it needs
-is discharged once, for a general `M`, rather than at each concrete module. -/
+/-- A multiple of an element of `M` by an element of `I` lies in `I • M`. -/
 private theorem smul_mem_smul_top (I : Ideal R) {M : Type*} [AddCommGroup M] [Module R M] {r : R}
     (hr : r ∈ I) (x : M) : r • x ∈ I • (⊤ : Submodule R M) :=
   Submodule.smul_mem_smul hr Submodule.mem_top
@@ -135,27 +134,27 @@ private theorem depth_congr (I : Ideal R) {M M₂ : Type*} [AddCommGroup M] [Mod
   unfold Module.depth
   by_cases hc : I • (⊤ : Submodule R M) = ⊤
   · rw [ite_eq_left hc, ite_eq_left (h₁ hc)]
-  · rw [ite_eq_right hc, ite_eq_right fun h => hc (h₂ h), hset]
+  · rw [ite_eq_right hc, ite_eq_right fun h ↦ hc (h₂ h), hset]
 
 /-- The depth of a nonzero finite free module of finite rank equals the depth of the ring. -/
 private theorem depth_pi : ∀ n : ℕ, n ≠ 0 →
     Module.depth R (maximalIdeal R) (Fin n → R) = Module.depth R (maximalIdeal R) R := by
   intro n
   induction n with
-  | zero => exact fun h => (h rfl).elim
+  | zero => exact fun h ↦ (h rfl).elim
   | succ m ih =>
     intro _
     obtain rfl | hm := Nat.eq_zero_or_pos m
     · exact depth_congr _ (LinearEquiv.funUnique (Fin 1) R R)
     · have ihm : Module.depth R (maximalIdeal R) (Fin m → R)
-          = Module.depth R (maximalIdeal R) R := ih (by omega)
+          = Module.depth R (maximalIdeal R) R := ih (by lia)
       have e : (Fin (m + 1) → R) ≃ₗ[R] R × (Fin m → R) :=
-        { toFun := fun f => (f 0, fun i => f i.succ)
-          invFun := fun p => Fin.cons p.1 p.2
-          map_add' := fun _ _ => rfl
-          map_smul' := fun _ _ => rfl
+        { toFun := fun f ↦ (f 0, fun i ↦ f i.succ)
+          invFun := fun p ↦ Fin.cons p.1 p.2
+          map_add' := fun _ _ ↦ rfl
+          map_smul' := fun _ _ ↦ rfl
           left_inv := Fin.cons_self_tail
-          right_inv := fun p => by ext <;> simp }
+          right_inv := fun p ↦ by ext <;> simp }
       rw [depth_congr _ e]
       have hex := Module.min_depth_le_depth_of_exact (R := R) (maximalIdeal R)
         (N' := R) (N := R × (Fin m → R)) (N'' := (Fin m → R))
@@ -180,9 +179,8 @@ private theorem depth_eq_depth_self_of_free (F : Type*) [AddCommGroup F] [Module
   rw [depth_congr _ b.equivFun, depth_pi n hn]
 
 omit [IsNoetherianRing R] [IsLocalRing R] in
-/-- **Dimension shift along a presentation.** If `p : P → M` is a surjection of `R`-modules with
-`P` projective and `M` has projective dimension at most `n + 1`, then its syzygy `ker p` has
-projective dimension at most `n`. -/
+/-- Let `p : P → M` be surjective with `P` projective. If `M` has projective dimension at most
+`n + 1`, then `ker p` has projective dimension at most `n`. -/
 private theorem hasProjectiveDimensionLE_ker {P M : Type v}
     [AddCommGroup P] [Module R P] [Module.Projective R P] [AddCommGroup M] [Module R M]
     {p : P →ₗ[R] M} (hp : Function.Surjective p) (n : ℕ)
@@ -206,24 +204,19 @@ private theorem depth_self_le_add_depth [Small.{v} R] (n : ℕ) :
     simp
   | succ m ih =>
     intro N _ _ _ _ h
-    obtain ⟨k, p₀, hp₀⟩ := Module.Finite.exists_fin' R N
-    have eF : Shrink.{v} (Fin k → R) ≃ₗ[R] (Fin k → R) := Shrink.linearEquiv R (Fin k → R)
-    have : Module.Finite R (Shrink.{v} (Fin k → R)) := Module.Finite.equiv eF.symm
-    have : Module.Free R (Shrink.{v} (Fin k → R)) := Module.Free.of_equiv eF.symm
-    set p : Shrink.{v} (Fin k → R) →ₗ[R] N := p₀ ∘ₗ (eF : Shrink.{v} (Fin k → R) →ₗ[R] (Fin k → R))
-    have hp : Function.Surjective p := hp₀.comp eF.surjective
-    have : Nontrivial (Shrink.{v} (Fin k → R)) := hp.nontrivial
-    have hdF : Module.depth R (maximalIdeal R) (Shrink.{v} (Fin k → R))
-        = Module.depth R (maximalIdeal R) R := depth_eq_depth_self_of_free _
+    obtain ⟨F, _, _, _, _, p, hp⟩ := Module.exists_finite_presentation R N
+    have : Nontrivial F := hp.nontrivial
+    have hdF : Module.depth R (maximalIdeal R) F = Module.depth R (maximalIdeal R) R :=
+      depth_eq_depth_self_of_free _
     have hex := Module.min_depth_le_depth_of_exact (R := R) (maximalIdeal R)
-      (N' := LinearMap.ker p) (N := Shrink.{v} (Fin k → R)) (N'' := N)
+      (N' := LinearMap.ker p) (N := F) (N'' := N)
       p.exact_subtype_ker_map (LinearMap.ker p).injective_subtype hp
     rcases min_le_iff.mp hex.2.1 with h1 | h1
     · rw [hdF] at h1
       exact h1.trans le_add_self
     · rcases subsingleton_or_nontrivial (LinearMap.ker p) with hs | hs
-      · have e : Shrink.{v} (Fin k → R) ≃ₗ[R] N :=
-          LinearEquiv.ofBijective p ⟨LinearMap.ker_eq_bot.mp Submodule.eq_bot_of_subsingleton, hp⟩
+      · have e : F ≃ₗ[R] N := LinearEquiv.ofBijective p
+          ⟨LinearMap.ker_eq_bot.mp Submodule.eq_bot_of_subsingleton, hp⟩
         rw [← depth_congr (maximalIdeal R) e, hdF]
         exact le_add_self
       · have : Module.Finite R (LinearMap.ker p) :=
@@ -238,8 +231,8 @@ private theorem depth_self_le_add_depth [Small.{v} R] (n : ℕ) :
             push_cast
             ring
 
-/-- **The easy half of the Auslander-Buchsbaum formula**: `depth_𝔪(R) ≤ pd_R(N) + depth_𝔪(N)`
-for every nonzero finite module `N` over a Noetherian local ring. -/
+/-- `depth_𝔪(R) ≤ pd_R(N) + depth_𝔪(N)` for a nonzero finite module `N` over a Noetherian local
+ring. -/
 private theorem depth_self_le_projectiveDimension_add_depth [Small.{v} R] (N : Type v)
     [AddCommGroup N] [Module R N] [Module.Finite R N] [Nontrivial N] :
     (Module.depth R (maximalIdeal R) R : WithBot ℕ∞) ≤
@@ -261,10 +254,7 @@ variable {R : Type u} [CommRing R] [IsNoetherianRing R] [IsLocalRing R] [Small.{
 
 /-! ### The reverse inequality -/
 
-/-- **Rees' theorem**, in the form used here: for a nonzero finite module `M` over a Noetherian
-local ring, `n ≤ depth_𝔪(M)` if and only if `Ext^i(κ, M)` vanishes for every `i < n`, where `κ`
-is the residue field. This is `ModuleCat.exists_isRegular_tfae` together with the existence of a
-maximal regular sequence (Tag 090R). -/
+/-- `depth_𝔪(M) ≥ n` if and only if `Ext^i(κ, M) = 0` for all `i < n`. -/
 @[ega "0 16.4.4" "n ≤ depth iff Ext^i(k",
   sga "2 III 2.2" "special case",
   sga "2 III 2.4" "(3)⇔(4)",
@@ -279,9 +269,9 @@ private theorem le_depth_iff_forall_subsingleton_ext (M : Type v) [AddCommGroup 
   have key : ∀ m : ℕ, (∀ i < m, Subsingleton
       (Abelian.Ext (ModuleCat.of R (Shrink.{v} (R ⧸ maximalIdeal R))) (ModuleCat.of R M) i)) ↔
       ∃ rs : List R, rs.length = m ∧ (∀ r ∈ rs, r ∈ maximalIdeal R) ∧
-        RingTheory.Sequence.IsRegular M rs := fun m =>
+        RingTheory.Sequence.IsRegular M rs := fun m ↦
     (ModuleCat.exists_isRegular_tfae (R := R) (maximalIdeal R) m (ModuleCat.of R M) hlt).out 2 4
-  refine ⟨fun h i hi => ?_, fun h => ?_⟩
+  refine ⟨fun h i hi ↦ ?_, fun h ↦ ?_⟩
   · obtain ⟨ss, hmem, hreg, hlen⟩ :=
       (Module.depth_quotSMulTop_succ_eq_depth_and_exists_isRegular_append
         (maximalIdeal R) M).2 (smul_top_ne_top M) [] (by simp)
@@ -304,18 +294,17 @@ private theorem not_subsingleton_ext_depth (M : Type v) [AddCommGroup M] [Module
       (Abelian.Ext (ModuleCat.of R (Shrink.{v} (R ⧸ maximalIdeal R))) (ModuleCat.of R M) t) := by
   intro hsub
   have hle : ((t + 1 : ℕ) : ℕ∞) ≤ Module.depth R (maximalIdeal R) M := by
-    refine (le_depth_iff_forall_subsingleton_ext M (t + 1)).2 fun i hi => ?_
+    refine (le_depth_iff_forall_subsingleton_ext M (t + 1)).2 fun i hi ↦ ?_
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
     · exact (le_depth_iff_forall_subsingleton_ext M t).1 ht.ge i hlt
     · exact hsub
   rw [ht] at hle
   have : t + 1 ≤ t := by exact_mod_cast hle
-  omega
+  lia
 
 omit [IsNoetherianRing R] [IsLocalRing R] in
-/-- **Dimension shifting for `Ext(κ, -)`.** If the first map of a short exact sequence induces the
-zero map on `Ext^t(X, -)` and `Ext^t(X, X₁)` has a nonzero element, then `t` is a successor `s + 1`
-and `Ext^s(X, X₃)` has a nonzero element. -/
+/-- Suppose the first map of a short exact sequence `0 → X₁ → X₂ → X₃ → 0` induces the zero map on
+`Ext^t(X, -)` and `Ext^t(X, X₁) ≠ 0`. Then `t = s + 1` and `Ext^s(X, X₃) ≠ 0` for some `s`. -/
 private theorem exists_ne_zero_ext_of_comp_eq_zero {S : ShortComplex (ModuleCat.{v} R)}
     (hS : S.ShortExact) (X : ModuleCat.{v} R) (t : ℕ)
     (hzero : ∀ x : Abelian.Ext X S.X₁ t, x.comp (Abelian.Ext.mk₀ S.f) (add_zero t) = 0)
@@ -328,7 +317,7 @@ private theorem exists_ne_zero_ext_of_comp_eq_zero {S : ShortComplex (ModuleCat.
       (a₁ := x) (a₂ := 0) (by simpa using hzero x)) hx
   | s + 1 =>
     obtain ⟨y, hy⟩ := Abelian.Ext.covariant_sequence_exact₁ X hS x (hzero x) rfl
-    refine ⟨s, rfl, y, fun hy0 => hx ?_⟩
+    refine ⟨s, rfl, y, fun hy0 ↦ hx ?_⟩
     rw [← hy, hy0]
     simp
 
@@ -342,7 +331,7 @@ private theorem mem_smul_top_of_range_le_smul_top {I : Ideal R} {K F : Type*} [A
   obtain ⟨n, ⟨b⟩⟩ : ∃ n : ℕ, Nonempty (Module.Basis (Fin n) R K) :=
     ⟨_, ⟨(Module.Free.chooseBasis R K).reindex (Fintype.equivFin _)⟩⟩
   have hrepr : φ = ∑ i, (b.coord i).smulRight (φ (b i)) := by
-    refine LinearMap.ext fun k => ?_
+    refine LinearMap.ext fun k ↦ ?_
     calc φ k = φ (∑ i, b.repr k i • b i) := by rw [b.sum_repr]
       _ = ∑ i, b.repr k i • φ (b i) := by simp only [map_sum, map_smul]
       _ = (∑ i, (b.coord i).smulRight (φ (b i))) k := by
@@ -350,25 +339,25 @@ private theorem mem_smul_top_of_range_le_smul_top {I : Ideal R} {K F : Type*} [A
   have hsmulRight : ∀ (i : Fin n) (y : F), y ∈ I • (⊤ : Submodule R F) →
       (b.coord i).smulRight y ∈ I • (⊤ : Submodule R (K →ₗ[R] F)) := by
     intro i y hy
-    refine Submodule.smul_induction_on hy (fun r hr z _ => ?_) (fun y₁ y₂ h₁ h₂ => ?_)
+    refine Submodule.smul_induction_on hy (fun r hr z _ ↦ ?_) (fun y₁ y₂ h₁ h₂ ↦ ?_)
     · have h : (b.coord i).smulRight (r • z) = r • (b.coord i).smulRight z := by
-        refine LinearMap.ext fun k => ?_
+        refine LinearMap.ext fun k ↦ ?_
         simp only [LinearMap.smulRight_apply, LinearMap.smul_apply]
         exact smul_comm _ _ _
       rw [h]
       exact Submodule.smul_mem_smul hr Submodule.mem_top
     · have h : (b.coord i).smulRight (y₁ + y₂)
           = (b.coord i).smulRight y₁ + (b.coord i).smulRight y₂ := by
-        refine LinearMap.ext fun k => ?_
+        refine LinearMap.ext fun k ↦ ?_
         simp [LinearMap.smulRight_apply, smul_add]
       rw [h]
       exact Submodule.add_mem _ h₁ h₂
   rw [hrepr]
-  exact Submodule.sum_mem _ fun i _ => hsmulRight i _ (hφ ⟨b i, rfl⟩)
+  exact Submodule.sum_mem _ fun i _ ↦ hsmulRight i _ (hφ ⟨b i, rfl⟩)
 
 omit [IsNoetherianRing R] in
-/-- A map out of a finite free module whose image lies in `𝔪 F` induces the zero map on
-`Ext^t(κ, -)`, because `𝔪` annihilates the residue field `κ` and hence every `Ext^t(κ, -)`. -/
+/-- A map into a finite free module `F` with image in `𝔪 F` induces the zero map on
+`Ext^t(κ, -)`. -/
 private theorem ext_comp_mk₀_eq_zero_of_range_le_smul_top {K F : Type v} [AddCommGroup K]
     [Module R K] [AddCommGroup F] [Module R F] [Module.Free R K] [Module.Finite R K]
     (φ : K →ₗ[R] F) (hφ : LinearMap.range φ ≤ maximalIdeal R • (⊤ : Submodule R F)) (t : ℕ)
@@ -383,9 +372,9 @@ private theorem ext_comp_mk₀_eq_zero_of_range_le_smul_top {K F : Type v} [AddC
     have h := Abelian.Ext.postcomp_smul_id_eq_zero_of_mem_annihilator
       (N := ModuleCat.of R (Shrink.{v} (R ⧸ maximalIdeal R))) (M := ModuleCat.of R F)
       (r := r) (hann hr) t
-    simpa [Abelian.Ext.mk₀_smul] using congrArg (fun f => (AddCommGrpCat.Hom.hom f) y) h
+    simpa [Abelian.Ext.mk₀_smul] using congrArg (fun f ↦ (AddCommGrpCat.Hom.hom f) y) h
   have hmem := mem_smul_top_of_range_le_smul_top (I := maximalIdeal R) φ hφ
-  refine Submodule.smul_induction_on hmem (fun r hr ψ _ => ?_) (fun ψ₁ ψ₂ h₁ h₂ => ?_)
+  refine Submodule.smul_induction_on hmem (fun r hr ψ _ ↦ ?_) (fun ψ₁ ψ₂ h₁ h₂ ↦ ?_)
   · have hof : ModuleCat.ofHom (r • ψ) = r • ModuleCat.ofHom (X := K) (Y := F) ψ := by
       ext k
       simp
@@ -398,64 +387,33 @@ private theorem ext_comp_mk₀_eq_zero_of_range_le_smul_top {K F : Type v} [AddC
     rw [hof, Abelian.Ext.mk₀_add, Abelian.Ext.comp_add, h₁, h₂, add_zero]
 
 omit [IsNoetherianRing R] in
-/-- **Existence of a minimal free cover.** A finite module `N` over a local ring is a quotient of
-a finite free module `F` by a submodule of `𝔪 F`: take a generating family of least cardinality;
-a relation with a unit coefficient would let one of its members be dropped. -/
+/-- A finite module over a local ring is a quotient of a finite free module `F` by a submodule of
+`𝔪 F`. -/
 private theorem exists_surjective_ker_le_smul_top (N : Type v) [AddCommGroup N] [Module R N]
     [Module.Finite R N] :
     ∃ (m : ℕ) (p : Shrink.{v} (Fin m → R) →ₗ[R] N), Function.Surjective p ∧
       LinearMap.ker p ≤ maximalIdeal R • (⊤ : Submodule R (Shrink.{v} (Fin m → R))) := by
-  classical
-  obtain ⟨m, f, hf, hmin⟩ : ∃ (m : ℕ) (f : Fin m → N), Submodule.span R (Set.range f) = ⊤ ∧
-      ∀ k < m, ∀ g : Fin k → N, Submodule.span R (Set.range g) ≠ ⊤ := by
-    have hex : ∃ m : ℕ, ∃ f : Fin m → N, Submodule.span R (Set.range f) = ⊤ :=
-      Submodule.fg_iff_exists_fin_generating_family.mp Module.Finite.fg_top
-    obtain ⟨f, hf⟩ := Nat.find_spec hex
-    exact ⟨Nat.find hex, f, hf, fun k hk g hg => Nat.find_min hex hk ⟨g, hg⟩⟩
-  have b : Module.Basis (Fin m) R (Shrink.{v} (Fin m → R)) :=
-    Module.Basis.ofEquivFun (Shrink.linearEquiv R (Fin m → R))
-  refine ⟨m, b.constr ℕ f, ?_, ?_⟩
-  · rwa [← LinearMap.range_eq_top, Module.Basis.constr_range]
-  · intro x hx
-    have hxsum : ∑ i, b.repr x i • f i = 0 := by
-      rw [LinearMap.mem_ker, Module.Basis.constr_apply_fintype] at hx
-      simpa [Module.Basis.equivFun_apply] using hx
-    have hcoord : ∀ i, b.repr x i ∈ maximalIdeal R := by
-      intro j
-      by_contra hj
-      have hunit : IsUnit (b.repr x j) := IsLocalRing.notMem_maximalIdeal.mp hj
-      have hmpos : 0 < m := j.pos
-      obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-      have hspan : Submodule.span R (Set.range (f ∘ j.succAbove)) = ⊤ := by
-        rw [eq_top_iff, ← hf, Submodule.span_le]
-        rintro y ⟨i, rfl⟩
-        by_cases hij : i = j
-        · subst hij
-          have hsum : b.repr x i • f i
-              = - ∑ l ∈ Finset.univ.erase i, b.repr x l • f l := by
-            rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)] at hxsum
-            exact eq_neg_of_add_eq_zero_left hxsum
-          have hmem : b.repr x i • f i ∈ Submodule.span R (Set.range (f ∘ i.succAbove)) := by
-            rw [hsum]
-            refine Submodule.neg_mem _ (Submodule.sum_mem _ fun l hl => ?_)
-            obtain ⟨z, hz⟩ := Fin.exists_succAbove_eq (Finset.ne_of_mem_erase hl)
-            exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨z, by simp [hz]⟩)
-          obtain ⟨u, hu⟩ := hunit
-          have : f i = (↑u⁻¹ : R) • (b.repr x i • f i) := by
-            rw [smul_smul, ← hu]
-            simp
-          rw [this]
-          exact Submodule.smul_mem _ _ hmem
-        · obtain ⟨z, hz⟩ := Fin.exists_succAbove_eq hij
-          exact Submodule.subset_span ⟨z, by simp [hz]⟩
-      exact hmin m' (by omega) (f ∘ j.succAbove) hspan
-    rw [← b.sum_repr x]
-    exact Submodule.sum_mem _ fun i _ => smul_mem_smul_top _ (hcoord i) (b i)
+  let c := Module.finBasis (ResidueField R) (TensorProduct R (ResidueField R) N)
+  choose f hf using fun i ↦ TensorProduct.mk_surjective R N _ residue_surjective (c i)
+  let b := Module.Basis.ofEquivFun (Shrink.linearEquiv.{v} R
+    (Fin (Module.finrank (ResidueField R) (TensorProduct R (ResidueField R) N)) → R))
+  refine ⟨_, b.constr ℕ f, ?_, fun x hx ↦ ?_⟩
+  · rw [← LinearMap.range_eq_top, Module.Basis.constr_range]
+    exact IsLocalRing.span_eq_top_of_tmul_eq_basis f c hf
+  have h : ∑ i, residue R (b.repr x i) • c i = 0 := by
+    have hx := congrArg (TensorProduct.mk R (ResidueField R) N 1) (LinearMap.mem_ker.mp hx)
+    rw [Module.Basis.constr_apply_fintype, map_sum, map_zero] at hx
+    rw [← hx]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [map_smul, hf, Module.Basis.equivFun_apply]
+    exact algebraMap_smul (ResidueField R) (b.repr x i) (c i)
+  rw [← b.sum_repr x]
+  exact Submodule.sum_mem _ fun i _ ↦ smul_mem_smul_top _
+    ((residue_eq_zero_iff _).mp (Fintype.linearIndependent_iff.mp c.linearIndependent _ h i)) (b i)
 
 omit [IsNoetherianRing R] [IsLocalRing R] [Small.{v} R] in
-/-- **Dimension shift along a presentation, the other way.** If `p : P → M` is a surjection with
-`P` projective whose syzygy `ker p` has projective dimension at most `n`, then `M` has projective
-dimension at most `n + 1`. -/
+/-- Let `p : P → M` be surjective with `P` projective. If `ker p` has projective dimension at most
+`n`, then `M` has projective dimension at most `n + 1`. -/
 private theorem hasProjectiveDimensionLE_of_ker {P M : Type v}
     [AddCommGroup P] [Module R P] [Module.Projective R P] [AddCommGroup M] [Module R M]
     {p : P →ₗ[R] M} (hp : Function.Surjective p) (n : ℕ)
@@ -464,142 +422,116 @@ private theorem hasProjectiveDimensionLE_of_ker {P M : Type v}
   exact (shortExact_ker_subtype hp).hasProjectiveDimensionLT_X₃_iff n
     (ModuleCat.projective_of_categoryTheory_projective (ModuleCat.of R P)) |>.mpr h
 
-/-- **The reverse inequality, by induction on the length of a projective resolution.** If `N` is
-nonzero and finite with `pd_R(N) = e ≤ n`, then `e + depth_𝔪(N) ≤ depth_𝔪(R)`. -/
-private theorem add_depth_le_depth_self (n : ℕ) :
-    ∀ (N : Type v) [AddCommGroup N] [Module R N] [Module.Finite R N] [Nontrivial N] (e : ℕ),
-      Module.projectiveDimension R N = (e : WithBot ℕ∞) → e ≤ n →
-        (e : ℕ∞) + Module.depth R (maximalIdeal R) N
-          ≤ Module.depth R (maximalIdeal R) R := by
-  induction n with
+omit [IsNoetherianRing R] [IsLocalRing R] [Small.{v} R] in
+/-- Let `p : P → N` be surjective with `P` projective. If `N` has projective dimension `e + 1`, then
+`ker p` is nonzero and has projective dimension `e`. -/
+private theorem nontrivial_and_projectiveDimension_ker_eq {P N : Type v}
+    [AddCommGroup P] [Module R P] [Module.Projective R P] [AddCommGroup N] [Module R N]
+    {p : P →ₗ[R] N} (hp : Function.Surjective p) {e : ℕ}
+    (he : Module.projectiveDimension R N = ((e + 1 : ℕ) : WithBot ℕ∞)) :
+    Nontrivial (LinearMap.ker p) ∧ Module.projectiveDimension R (LinearMap.ker p) = e := by
+  have hn : Nontrivial (LinearMap.ker p) := by
+    refine Submodule.nontrivial_iff_ne_bot.mpr fun h ↦ ?_
+    have : Module.Projective R N :=
+      .of_equiv (LinearEquiv.ofBijective p ⟨LinearMap.ker_eq_bot.mp h, hp⟩)
+    have h₀ := (CategoryTheory.projectiveDimension_le_iff (ModuleCat.of R N) 0).mpr
+      (have := ModuleCat.projective_of_categoryTheory_projective (ModuleCat.of R N); inferInstance)
+    exact absurd (he.symm.trans_le h₀) (by simp)
+  have hle : Module.projectiveDimension R (LinearMap.ker p) ≤ (e : WithBot ℕ∞) :=
+    (CategoryTheory.projectiveDimension_le_iff _ e).mpr (hasProjectiveDimensionLE_ker hp e
+      ((CategoryTheory.projectiveDimension_le_iff _ (e + 1)).mp he.le))
+  obtain ⟨j, hj⟩ := exists_nat_eq_projectiveDimension (LinearMap.ker p)
+    (ne_top_of_le_ne_top (by rw [← WithBot.coe_top]; exact_mod_cast ENat.natCast_ne_top e) hle)
+  refine ⟨hn, hle.antisymm ?_⟩
+  have h := (CategoryTheory.projectiveDimension_le_iff _ (j + 1)).mpr
+    (hasProjectiveDimensionLE_of_ker hp j
+      ((CategoryTheory.projectiveDimension_le_iff _ j).mp hj.le))
+  have : e + 1 ≤ j + 1 := by exact_mod_cast he.symm.trans_le h
+  rw [hj]
+  exact_mod_cast Nat.le_of_succ_le_succ this
+
+/-- Let `p : F → N` be surjective with `F` finite free, `N` finite and nonzero, and
+`K = ker p` nonzero and contained in `𝔪 F`. If `depth K < depth R` or `K` is free, then
+`depth N + 1 ≤ depth K`. -/
+private theorem depth_add_one_le_depth_ker {F N : Type v} [AddCommGroup F] [Module R F]
+    [Module.Finite R F] [Module.Free R F] [AddCommGroup N] [Module R N] [Module.Finite R N]
+    [Nontrivial N] {p : F →ₗ[R] N} (hp : Function.Surjective p) [Nontrivial (LinearMap.ker p)]
+    (hker : LinearMap.ker p ≤ maximalIdeal R • ⊤)
+    (h : Module.depth R (maximalIdeal R) (LinearMap.ker p) < Module.depth R (maximalIdeal R) R ∨
+      Module.Free R (LinearMap.ker p)) :
+    Module.depth R (maximalIdeal R) N + 1 ≤ Module.depth R (maximalIdeal R) (LinearMap.ker p) := by
+  have : Module.Finite R (LinearMap.ker p) := Module.Finite.iff_fg.mpr (IsNoetherian.noetherian _)
+  have : Nontrivial F := hp.nontrivial
+  obtain ⟨t, ht⟩ : ∃ t : ℕ, Module.depth R (maximalIdeal R) (LinearMap.ker p) = (t : ℕ∞) :=
+    Option.ne_none_iff_exists'.mp (depth_ne_top (LinearMap.ker p))
+  have hzero : ∀ x : Abelian.Ext (ModuleCat.of R (Shrink.{v} (R ⧸ maximalIdeal R)))
+      (ModuleCat.of R (LinearMap.ker p)) t,
+      x.comp (Abelian.Ext.mk₀ (ModuleCat.ofHom (LinearMap.ker p).subtype)) (add_zero t) = 0 := by
+    intro x
+    rcases h with h | h
+    · have hF : ((t + 1 : ℕ) : ℕ∞) ≤ Module.depth R (maximalIdeal R) F := by
+        rw [depth_eq_depth_self_of_free F]
+        exact Order.add_one_le_of_lt (ht ▸ h)
+      have := (le_depth_iff_forall_subsingleton_ext F (t + 1)).1 hF t t.lt_succ_self
+      exact Subsingleton.elim _ _
+    · exact ext_comp_mk₀_eq_zero_of_range_le_smul_top (LinearMap.ker p).subtype
+        (by rwa [Submodule.range_subtype]) t x
+  have := not_subsingleton_iff_nontrivial.mp (not_subsingleton_ext_depth _ t ht)
+  obtain ⟨x, hx⟩ := exists_ne (0 : Abelian.Ext (ModuleCat.of R (Shrink.{v} (R ⧸ maximalIdeal R)))
+    (ModuleCat.of R (LinearMap.ker p)) t)
+  obtain ⟨s, hts, y, hy⟩ :=
+    exists_ne_zero_ext_of_comp_eq_zero (shortExact_ker_subtype hp) _ t hzero x hx
+  rw [ht, hts, Nat.cast_succ]
+  gcongr
+  by_contra hcon
+  have h := (le_depth_iff_forall_subsingleton_ext N (s + 1)).1
+    (by exact_mod_cast Order.add_one_le_of_lt (not_le.mp hcon)) s s.lt_succ_self
+  exact hy (@Subsingleton.elim _ h _ _)
+
+/-- If `N` is nonzero and finite with `pd_R(N) = e`, then `e + depth_𝔪(N) ≤ depth_𝔪(R)`. -/
+private theorem add_depth_le_depth_self (e : ℕ) :
+    ∀ (N : Type v) [AddCommGroup N] [Module R N] [Module.Finite R N] [Nontrivial N],
+      Module.projectiveDimension R N = (e : WithBot ℕ∞) →
+        (e : ℕ∞) + Module.depth R (maximalIdeal R) N ≤ Module.depth R (maximalIdeal R) R := by
+  have hfree (N : Type v) [AddCommGroup N] [Module R N] [Module.Finite R N]
+      (h : Module.projectiveDimension R N = ((0 : ℕ) : WithBot ℕ∞)) : Module.Free R N :=
+    free_of_hasProjectiveDimensionLE_zero N
+      ((CategoryTheory.projectiveDimension_le_iff _ 0).mp h.le)
+  induction e with
   | zero =>
-    intro N _ _ _ _ e he hen
-    obtain rfl : e = 0 := Nat.le_zero.mp hen
-    have := free_of_hasProjectiveDimensionLE_zero N
-      ((CategoryTheory.projectiveDimension_le_iff _ 0).mp (le_of_eq he))
+    intro N _ _ _ _ he
+    have := hfree N he
     rw [depth_eq_depth_self_of_free N]
     simp
-  | succ n ih =>
-    intro N _ _ _ _ e he hen
-    match e with
-    | 0 => exact ih N 0 he n.zero_le
-    | e + 1 =>
-      -- a minimal free cover of `N`
-      obtain ⟨k, p, hp, hker⟩ := exists_surjective_ker_le_smul_top (R := R) N
-      set F := Shrink.{v} (Fin k → R) with hF
-      have eF : F ≃ₗ[R] (Fin k → R) := Shrink.linearEquiv R (Fin k → R)
-      have : Module.Finite R F := Module.Finite.equiv eF.symm
-      have : Module.Free R F := Module.Free.of_equiv eF.symm
-      have hntrF : Nontrivial F := hp.nontrivial
-      have hdF : Module.depth R (maximalIdeal R) F = Module.depth R (maximalIdeal R) R :=
-        depth_eq_depth_self_of_free F
-      have hfin : Module.Finite R (LinearMap.ker p) :=
-        Module.Finite.of_injective (LinearMap.ker p).subtype (LinearMap.ker p).injective_subtype
-      have hNle : HasProjectiveDimensionLE (ModuleCat.of R N) (e + 1) :=
-        (CategoryTheory.projectiveDimension_le_iff _ (e + 1)).mp (le_of_eq he)
-      have hKle : HasProjectiveDimensionLE (ModuleCat.of R (LinearMap.ker p)) e :=
-        hasProjectiveDimensionLE_ker hp e hNle
-      -- the syzygy is nonzero, since `N` is not free
-      have hntrK : Nontrivial (LinearMap.ker p) := by
-        rcases subsingleton_or_nontrivial (LinearMap.ker p) with hs | hs
-        · have hinj : Function.Injective p := by
-            rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
-            exact fun y hy => congrArg Subtype.val (Subsingleton.elim (⟨y, hy⟩ : LinearMap.ker p) 0)
-          have hiso : F ≃ₗ[R] N := LinearEquiv.ofBijective p ⟨hinj, hp⟩
-          have : Module.Free R N := Module.Free.of_equiv hiso
-          have : Projective (ModuleCat.of R N) :=
-            (IsProjective.iff_projective (ModuleCat.of R N)).mp inferInstance
-          have h0 : Module.projectiveDimension R N = 0 :=
-            ModuleCat.projectiveDimension_eq_zero_of_projective (ModuleCat.of R N)
-          rw [he] at h0
-          exact absurd (show (e + 1 : ℕ) = 0 by exact_mod_cast h0) (by omega)
-        · exact hs
-      -- the projective dimension of the syzygy
-      obtain ⟨j, hj, hje⟩ : ∃ j : ℕ, Module.projectiveDimension R (LinearMap.ker p)
-          = (j : WithBot ℕ∞) ∧ j ≤ e := by
-        have hlej : Module.projectiveDimension R (LinearMap.ker p) ≤ (e : WithBot ℕ∞) :=
-          (CategoryTheory.projectiveDimension_le_iff _ e).mpr hKle
-        obtain ⟨j, hj⟩ := exists_nat_eq_projectiveDimension (LinearMap.ker p)
-          (ne_top_of_le_ne_top
-            (by rw [← WithBot.coe_top]; exact_mod_cast ENat.natCast_ne_top e) hlej)
-        exact ⟨j, hj, by rw [hj] at hlej; exact_mod_cast hlej⟩
-      -- `pd_R(N) ≤ pd_R(ker p) + 1`
-      have hej : e ≤ j := by
-        have h1 : Module.projectiveDimension R N ≤ ((j + 1 : ℕ) : WithBot ℕ∞) :=
-          (CategoryTheory.projectiveDimension_le_iff _ (j + 1)).mpr
-            (hasProjectiveDimensionLE_of_ker hp j
-              ((CategoryTheory.projectiveDimension_le_iff _ j).mp (le_of_eq hj)))
-        rw [he] at h1
-        have : e + 1 ≤ j + 1 := by exact_mod_cast h1
-        omega
-      -- the depths, as natural numbers
+  | succ e ih =>
+    intro N _ _ _ _ he
+    obtain ⟨k, p, hp, hker⟩ := exists_surjective_ker_le_smul_top (R := R) N
+    have eF : Shrink.{v} (Fin k → R) ≃ₗ[R] (Fin k → R) := Shrink.linearEquiv R (Fin k → R)
+    have : Module.Finite R (Shrink.{v} (Fin k → R)) := Module.Finite.equiv eF.symm
+    have : Module.Free R (Shrink.{v} (Fin k → R)) := Module.Free.of_equiv eF.symm
+    obtain ⟨hn, hK⟩ := nontrivial_and_projectiveDimension_ker_eq hp he
+    have : Module.Finite R (LinearMap.ker p) := Module.Finite.iff_fg.mpr (IsNoetherian.noetherian _)
+    have hIH := ih (LinearMap.ker p) hK
+    refine le_trans ?_ hIH
+    rw [Nat.cast_succ, add_assoc, add_comm 1]
+    gcongr
+    refine depth_add_one_le_depth_ker hp hker ?_
+    rcases e with _ | e
+    · exact .inr (hfree _ hK)
+    · refine .inl (lt_of_lt_of_le ?_ hIH)
       obtain ⟨t, ht⟩ : ∃ t : ℕ, Module.depth R (maximalIdeal R) (LinearMap.ker p) = (t : ℕ∞) :=
         Option.ne_none_iff_exists'.mp (depth_ne_top (LinearMap.ker p))
-      obtain ⟨d, hd⟩ : ∃ d : ℕ, Module.depth R (maximalIdeal R) R = (d : ℕ∞) :=
-        Option.ne_none_iff_exists'.mp (depth_ne_top R)
-      -- the induction hypothesis, applied to the syzygy
-      have hIH : (j : ℕ∞) + Module.depth R (maximalIdeal R) (LinearMap.ker p)
-          ≤ Module.depth R (maximalIdeal R) R := ih (LinearMap.ker p) j hj (by omega)
-      -- the short exact sequence `0 → ker p → F → N → 0`
-      have hSE := shortExact_ker_subtype hp
-      -- the inclusion of the syzygy induces the zero map on `Ext^t(κ, -)`
-      have hzero : ∀ x : Abelian.Ext (ModuleCat.of R (Shrink.{v} (R ⧸ maximalIdeal R)))
-          (ModuleCat.of R (LinearMap.ker p)) t,
-          x.comp (Abelian.Ext.mk₀ (ModuleCat.ofHom (LinearMap.ker p).subtype))
-            (add_zero t) = 0 := by
-        by_cases hcase : t < d
-        · intro x
-          have hsub : Subsingleton (Abelian.Ext
-              (ModuleCat.of R (Shrink.{v} (R ⧸ maximalIdeal R))) (ModuleCat.of R F) t) :=
-            (le_depth_iff_forall_subsingleton_ext F d).1 (by rw [hdF, hd]) t hcase
-          exact Subsingleton.elim _ _
-        · -- then the syzygy is free, and its inclusion has all coefficients in `𝔪`
-          have hj0 : j = 0 := by
-            have h1 : (j : ℕ∞) + (t : ℕ∞) ≤ (d : ℕ∞) := by rw [← ht, ← hd]; exact hIH
-            have h2 : j + t ≤ d := by exact_mod_cast h1
-            omega
-          have := free_of_hasProjectiveDimensionLE_zero (LinearMap.ker p)
-            ((CategoryTheory.projectiveDimension_le_iff _ 0).mp (le_of_eq (hj0 ▸ hj)))
-          intro x
-          refine ext_comp_mk₀_eq_zero_of_range_le_smul_top (LinearMap.ker p).subtype ?_ t x
-          rw [Submodule.range_subtype]
-          exact hker
-      -- shifting the nonvanishing `Ext^t(κ, ker p)` down to `Ext^{t-1}(κ, N)`
-      have hntrExt : ¬ Subsingleton (Abelian.Ext
-          (ModuleCat.of R (Shrink.{v} (R ⧸ maximalIdeal R)))
-          (ModuleCat.of R (LinearMap.ker p)) t) := not_subsingleton_ext_depth _ t ht
-      have hntr : Nontrivial (Abelian.Ext
-          (ModuleCat.of R (Shrink.{v} (R ⧸ maximalIdeal R)))
-          (ModuleCat.of R (LinearMap.ker p)) t) := not_subsingleton_iff_nontrivial.mp hntrExt
-      obtain ⟨x, hx⟩ := exists_ne (0 : Abelian.Ext
-        (ModuleCat.of R (Shrink.{v} (R ⧸ maximalIdeal R)))
-        (ModuleCat.of R (LinearMap.ker p)) t)
-      obtain ⟨s, hts, y, hy⟩ := exists_ne_zero_ext_of_comp_eq_zero hSE _ t hzero x hx
-      have hNs : Module.depth R (maximalIdeal R) N ≤ (s : ℕ∞) := by
-        by_contra hcon
-        have hlt : ((s + 1 : ℕ) : ℕ∞) ≤ Module.depth R (maximalIdeal R) N := by
-          push_cast
-          exact Order.add_one_le_of_lt (not_le.mp hcon)
-        have hsub := (le_depth_iff_forall_subsingleton_ext N (s + 1)).1 hlt s (Nat.lt_succ_self s)
-        exact hy (@Subsingleton.elim _ hsub _ _)
-      calc ((e + 1 : ℕ) : ℕ∞) + Module.depth R (maximalIdeal R) N
-          ≤ ((j : ℕ∞) + 1) + (s : ℕ∞) := by
-            gcongr
-            · push_cast
-              have hej' : (e : ℕ∞) ≤ (j : ℕ∞) := by exact_mod_cast hej
-              exact add_le_add hej' le_rfl
-        _ = (j : ℕ∞) + (t : ℕ∞) := by rw [hts]; push_cast; ring
-        _ ≤ Module.depth R (maximalIdeal R) R := by rw [← ht]; exact hIH
+      rw [ht]
+      exact_mod_cast (by lia : t < e + 1 + t)
+
 end
 
-/-- **The Auslander-Buchsbaum formula.** Let `(R, 𝔪)` be a Noetherian local ring and let `M` be
-a nonzero finite `R`-module of finite projective dimension. Then
-`pd_R(M) + depth_𝔪(M) = depth_𝔪(R)`. The equality is read in `WithBot ℕ∞`; the hypotheses make
-all three quantities finite. -/
-@[stacks 090V "Stated with the sum on the left, in `WithBot ℕ∞`, for `Module.projectiveDimension`
-(Tag 00O4) and `Module.depth` along the maximal ideal (Tag 00LI).",
+/-- **Stacks 090V** (Auslander–Buchsbaum formula). Let `(R, 𝔪)` be a Noetherian local ring and `M` a
+nonzero finite `R`-module of finite projective dimension. Then
+`pd_R(M) + depth_𝔪(M) = depth_𝔪(R)`. -/
+@[stacks 090V,
   ega "0 17.3.4" "more general"]
-public theorem _root_.Module.projectiveDimension_add_depth_eq_depth_self {R : Type u} [CommRing R]
+theorem _root_.Module.projectiveDimension_add_depth_eq_depth_self {R : Type u} [CommRing R]
     [IsNoetherianRing R] [IsLocalRing R] [Small.{v} R] (M : Type v) [AddCommGroup M] [Module R M]
     [Module.Finite R M] [Nontrivial M] (hM : Module.projectiveDimension R M ≠ ⊤) :
     Module.projectiveDimension R M + (Module.depth R (IsLocalRing.maximalIdeal R) M : WithBot ℕ∞) =
@@ -607,10 +539,6 @@ public theorem _root_.Module.projectiveDimension_add_depth_eq_depth_self {R : Ty
   refine le_antisymm ?_ (depth_self_le_projectiveDimension_add_depth M)
   obtain ⟨e, he⟩ := exists_nat_eq_projectiveDimension M hM
   rw [he]
-  exact_mod_cast add_depth_le_depth_self e M e he le_rfl
+  exact_mod_cast add_depth_le_depth_self e M he
 
 end DCAG.ProjectiveDimension.DepthFormula
-
-namespace Module
-
-end Module

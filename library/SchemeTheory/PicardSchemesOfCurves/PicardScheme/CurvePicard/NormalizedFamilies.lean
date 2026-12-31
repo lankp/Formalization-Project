@@ -2,31 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/CurvePicard/NormalizedFamilies.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Divisors.PicardScheme.CurvePicard.NormalizedDivisors
-public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctorFpqcSheaf
-public import SchemeTheory.Schemes.QuasiCoherent.IdealSheafComap
 public import Preliminaries.SheavesOfModules.PicardScheme.PicardLocallyTrivial
-public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.CurvePicardScheme
 public import SchemeTheory.Descent.EffectiveEpi.QuasicoherentSectionsEqualizer.GlobalSections
+public import SchemeTheory.Divisors.PicardScheme.CurvePicard.NormalizedDivisors
+public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.FlatCover
+public import SchemeTheory.PicardSchemesOfCurves.PicardFunctor.FibreRank
+public import SchemeTheory.Schemes.QuasiCoherent.IdealSheafComap
+public import SchemeTheory.Varieties.TwoAffineCech.CurveCover
 
 /-!
-# Families of divisors with a normalized invertible sheaf
+# Effective divisors in Picard classes with a one-dimensional space of sections
 
-Let `X` be a geometrically irreducible smooth proper curve over a field `k`, covered by two
-affine opens, and `T` a scheme over `k`. Two degree-`d` families of divisors `D₁, D₂` on `X_T`
-(points of the Hilbert functor `Hilb^d_{X/k}(T)`) whose invertible sheaves differ by an invertible
-module on `T`, and such that every fibre of `𝒪(D₁)` has `H¹ = 0` and `dim H⁰ = 1`, are equal.
-This is the injectivity half of the proof of [Stacks, Tag 0B9X], reduced to affine charts of `T`
-on which the twisting module is trivial.
+Let $X$ be a smooth proper geometrically irreducible curve of genus $g$ over a field $k$, and let
+$T$ be a scheme over $k$. Consider Picard classes on $X_T = X \times_k T$ with $H^1 = 0$ and
+$\dim H^0 = 1$ on every fibre over $T$. Locally on $T$ such a class is the class of $\mathcal{O}(D)$
+for a relative effective divisor $D$ of degree $g$. The divisor is unique: if the classes of
+$\mathcal{O}(D)$ and $\mathcal{O}(D')$ differ by a class of $T$, then $D = D'$.
 
 ## Main results
 
-* `DCAG.PicardCurve.exists_chart`: an affine chart `Spec R ⟶ T` inside a given open.
-* `DCAG.PicardCurve.eq_of_picardClass_eq_add`: the injectivity statement.
+* `DCAG.PicardCurve.eq_of_picardClass_eq_add`: uniqueness.
+* `DCAG.PicardCurve.exists_hilbertFamily_picardClass_eq_of_section`: the zero scheme of a section
+  that is nonzero on every fibre is a divisor in the class.
+* `DCAG.PicardCurve.exists_hilbertFamily_picardClass_eq`: local existence.
+
+## References
+
+* [Stacks Project, Tag 0B9X](https://stacks.math.columbia.edu/tag/0B9X)
 -/
 
 @[expose] public noncomputable section
@@ -40,114 +47,129 @@ universe u
 
 namespace DCAG.PicardCurve
 
-/-- **Ideal sheaves agreeing on an open cover are equal.** -/
-theorem eq_of_comap_eq_of_isOpenImmersion {Y : Scheme.{u}} {ι : Type*} {Z : ι → Scheme.{u}}
-    (g : ∀ i, Z i ⟶ Y) [∀ i, IsOpenImmersion (g i)]
-    (hg : ⋃ i, Set.range (g i).base = Set.univ) {I J : Y.IdealSheafData}
-    (h : ∀ i, I.comap (g i) = J.comap (g i)) : I = J := by
-  have : ∀ p : Σ i, (Z i).affineOpens, IsAffine (p.2 : (Z p.1).Opens) := fun p => p.2.2
-  refine Scheme.IdealSheafData.eq_of_comap_eq_of_iUnion_range_eq_univ
-    (Z := fun p : Σ i, (Z i).affineOpens => ((p.2 : (Z p.1).Opens) : Scheme.{u}))
-    (fun p => (p.2 : (Z p.1).Opens).ι ≫ g p.1) ?_ fun p => ?_
-  · refine Set.eq_univ_of_forall fun y => ?_
-    obtain ⟨i, hi⟩ := Set.mem_iUnion.1 (hg ▸ Set.mem_univ y : y ∈ ⋃ i, Set.range (g i).base)
-    obtain ⟨z, rfl⟩ := hi
-    obtain ⟨W, hW, hzW, -⟩ := exists_isAffineOpen_mem_and_subset (X := Z i) (x := z)
-      (U := ⊤) trivial
-    refine Set.mem_iUnion.2 ⟨⟨i, ⟨W, hW⟩⟩, ⟨⟨z, hzW⟩, ?_⟩⟩
-    rfl
-  · rw [Scheme.IdealSheafData.comap_comp, Scheme.IdealSheafData.comap_comp, h p.1]
-
 variable {k : Type u} [Field k]
 
-/-- **An affine chart of a `k`-scheme inside a given open**: an open immersion `Spec R ⟶ T` from
-the spectrum of a `k`-algebra, through a given point, landing in a given open, over `k`. -/
-theorem exists_chart {T : Scheme.{u}} (a : T ⟶ Spec (.of k)) (O : T.Opens) (t : T)
+/-! ### Affine charts of the base -/
+
+/-- Every point of an open `O` of a scheme `T` over `k` lies in the image of an open immersion
+`Spec R ⟶ T` over `k` with image in `O`, for a `k`-algebra `R`. -/
+private theorem exists_chart {T : Scheme.{u}} (a : T ⟶ Spec (.of k)) (O : T.Opens) (t : T)
     (ht : t ∈ O) :
     ∃ (R : Type u) (_ : CommRing R) (_ : Algebra k R) (ι : Spec (.of R) ⟶ T),
       IsOpenImmersion ι ∧ Set.range ι ⊆ (O : Set T) ∧ t ∈ Set.range ι ∧
         Spec.map (CommRingCat.ofHom (algebraMap k R)) = ι ≫ a := by
   obtain ⟨V, hV, htV, hVO⟩ := exists_isAffineOpen_mem_and_subset (X := T) (x := t) (U := O) ht
-  let R : Type u := Γ(T, V)
-  let ι : Spec (.of R) ⟶ T := hV.fromSpec
-  let φ : CommRingCat.of k ⟶ CommRingCat.of R := Spec.preimage (ι ≫ a)
-  let : Algebra k R := φ.hom.toAlgebra
-  refine ⟨R, inferInstance, this, ι, inferInstance, ?_, ?_, ?_⟩
-  · change Set.range hV.fromSpec ⊆ _
-    rw [hV.range_fromSpec]; exact hVO
-  · change t ∈ Set.range hV.fromSpec
-    rw [hV.range_fromSpec]; exact htV
-  · change Spec.map (CommRingCat.ofHom φ.hom) = _
-    rw [CommRingCat.ofHom_hom, Spec.map_preimage]
+  have hr : Set.range hV.fromSpec = V := hV.range_fromSpec
+  exact ⟨Γ(T, V), inferInstance, (Spec.preimage (hV.fromSpec ≫ a)).hom.toAlgebra, hV.fromSpec,
+    inferInstance, hr.trans_subset hVO, hr.symm ▸ htV, Spec.map_preimage _⟩
 
-/-- A point of the corner of a cartesian square of schemes over two compatible points. -/
-theorem exists_preimage_of_isPullback {P X' Y Z : Scheme.{u}} {fst : P ⟶ X'} {snd : P ⟶ Y}
-    {f : X' ⟶ Z} {g : Y ⟶ Z} (h : IsPullback fst snd f g) (x : X') (y : Y) (hxy : f x = g y) :
-    ∃ p : P, fst p = x ∧ snd p = y := by
-  obtain ⟨z, hz₁, hz₂⟩ := Scheme.Pullback.exists_preimage_pullback x y hxy
-  refine ⟨h.isoPullback.inv z, ?_, ?_⟩
-  · rw [← Scheme.Hom.comp_apply, h.isoPullback_inv_fst, hz₁]
-  · rw [← Scheme.Hom.comp_apply, h.isoPullback_inv_snd, hz₂]
-
-/-- **The kernel of the residue map at a point is the image point.** For `g : Y ⟶ Spec R` and a
-point `y`, the kernel of the ring map `R → κ(y)` corresponding to `Spec κ(y) ⟶ Y ⟶ Spec R` is
-the prime `g(y)`. -/
-theorem ker_preimage_fromSpecResidueField_comp {R : Type u} [CommRing R] {Y : Scheme.{u}}
+/-- For a morphism `g : Y ⟶ Spec R` and a point `y` of `Y` the kernel of `R → κ(y)` is the
+prime `g y`. -/
+private theorem ker_preimage_fromSpecResidueField_comp {R : Type u} [CommRing R] {Y : Scheme.{u}}
     (g : Y ⟶ Spec (.of R)) (y : Y) :
     RingHom.ker (Spec.preimage (Y.fromSpecResidueField y ≫ g)).hom = (g y).asIdeal := by
-  set φ := Spec.preimage (Y.fromSpecResidueField y ≫ g)
-  have hφ : Spec.map φ = Y.fromSpecResidueField y ≫ g := Spec.map_preimage _
   let c : Spec (Y.residueField y) := IsLocalRing.closedPoint (Y.residueField y)
-  have h1 : Spec.map φ c = g y := by
-    rw [hφ, Scheme.Hom.comp_apply, Scheme.fromSpecResidueField_apply]
-  have h2 : (Spec.map φ c).asIdeal = Ideal.comap φ.hom c.asIdeal := rfl
-  have hc : c.asIdeal = ⊥ := by
-    change IsLocalRing.maximalIdeal _ = ⊥
-    exact IsLocalRing.maximalIdeal_eq_bot
-  have h3 : (g y).asIdeal = (Spec.map φ c).asIdeal := congrArg PrimeSpectrum.asIdeal h1.symm
-  rw [h3, h2, hc, RingHom.ker_eq_comap_bot]
+  have h : Spec.map (Spec.preimage (Y.fromSpecResidueField y ≫ g)) c = g y := by
+    rw [Spec.map_preimage, Scheme.Hom.comp_apply, Scheme.fromSpecResidueField_apply]
+  rw [← h, RingHom.ker_eq_comap_bot]
+  exact congrArg (Ideal.comap _) IsLocalRing.maximalIdeal_eq_bot.symm
 
-/-- A section whose pullback along a composite is nonzero has a nonzero pullback along the
-first map of the pullback along the second. -/
-theorem pullbackGlobalSections_ne_zero_of_comp {Y₁ Y₂ Y₃ : Scheme.{u}} (f₁ : Y₁ ⟶ Y₂)
-    (f₂ : Y₂ ⟶ Y₃) (F : Y₃.Modules) (s : Γ(F, ⊤))
-    (h : pullbackGlobalSections (f₁ ≫ f₂) F s ≠ 0) :
-    pullbackGlobalSections f₁ ((Scheme.Modules.pullback f₂).obj F)
-      (pullbackGlobalSections f₂ F s) ≠ 0 := by
-  intro h0
-  apply h
-  rw [← AlgebraicGeometry.SectionsEqualizer.pullbackGlobalSections_comp, h0, map_zero]
+/-- Let `Y' ⟶ S` be the base change of `Y ⟶ Spec R` along `g : S ⟶ Spec R`. If the pullback of a
+section `s` to the base change of `Y` to a field `K` is nonzero for all `R → K` with kernel `g x`,
+then the pullback of `s` to the fibre of `Y'` over `x` is nonzero. -/
+private theorem pullbackGlobalSections_fiberι_ne_zero {R : Type u} [CommRing R]
+    {S Y Y' : Scheme.{u}} {p : Y ⟶ Spec (.of R)} {p' : Y' ⟶ S} {q : Y' ⟶ Y}
+    {g : S ⟶ Spec (.of R)} (hq : IsPullback q p' p g) (L : Y.Modules) (s : Γ(L, ⊤)) (x : S)
+    (hs : ∀ (K : Type u) [Field K] (φ : R →+* K), RingHom.ker φ = (g x).asIdeal →
+      ∀ {Z : Scheme.{u}} (f : Z ⟶ Spec (.of K)) (r : Z ⟶ Y),
+        IsPullback r f p (Spec.map (CommRingCat.ofHom φ)) → pullbackGlobalSections r L s ≠ 0) :
+    pullbackGlobalSections (p'.fiberι x) _ (pullbackGlobalSections q L s) ≠ 0 := by
+  intro h
+  have hφ : Spec.map (CommRingCat.ofHom (Spec.preimage (S.fromSpecResidueField x ≫ g)).hom) =
+      S.fromSpecResidueField x ≫ g := Spec.map_preimage _
+  refine hs _ _ (ker_preimage_fromSpecResidueField_comp g x) (p'.fiberToSpecResidueField x)
+    (p'.fiberι x ≫ q) ?_ ?_
+  · exact hφ.symm ▸ (IsPullback.of_hasPullback p' _).paste_horiz hq
+  · rw [← AlgebraicGeometry.SectionsEqualizer.pullbackGlobalSections_comp, h, map_zero]
 
-/-- The base change of a proper morphism to the base of a `k`-scheme `T` is proper. -/
-private theorem isProper_baseChange_hom {X T : Scheme.{u}} (fX : X ⟶ Spec (.of k)) [IsProper fX]
-    (a : T ⟶ Spec (.of k)) : IsProper ((Over.pullback (Over.mk a).hom).obj (Over.mk fX)).hom :=
-  MorphismProperty.of_isPullback (IsPullback.of_hasPullback fX a) inferInstance
-
-/-- The base change of `fX` along a chart `ι : Spec R ⟶ T` over `k` is cartesian over
-`Spec R ⟶ Spec k`. -/
-private theorem isPullback_fst_baseChange_of_algebraMap {X T : Scheme.{u}}
-    (fX : X ⟶ Spec (.of k)) (a : T ⟶ Spec (.of k)) {R : Type u} [CommRing R] [Algebra k R]
-    (ι : Spec (.of R) ⟶ T) (h : Spec.map (CommRingCat.ofHom (algebraMap k R)) = ι ≫ a) :
-    IsPullback (pullback.fst fX (ι ≫ a))
-      ((Over.pullback (Over.mk (ι ≫ a)).hom).obj (Over.mk fX)).hom fX
+/-- For a `k`-algebra `R` the scheme `X ×_k Spec R` is the base change of `X` to `R`. -/
+private theorem isPullback_fst_chart {X : Scheme.{u}} (fX : X ⟶ Spec (.of k)) {R : Type u}
+    [CommRing R] [Algebra k R] {b : Spec (.of R) ⟶ Spec (.of k)}
+    (h : Spec.map (CommRingCat.ofHom (algebraMap k R)) = b) :
+    IsPullback (pullback.fst fX b) ((Over.pullback (Over.mk b).hom).obj (Over.mk fX)).hom fX
       (Spec.map (CommRingCat.ofHom (algebraMap k R))) :=
-  (congrArg (fun φ => IsPullback (pullback.fst fX (ι ≫ a)) _ fX φ) h).mpr
-    (IsPullback.of_hasPullback fX (ι ≫ a))
+  h.symm ▸ IsPullback.of_hasPullback fX b
+
+/-- The projection `X ×_k T ⟶ T` is proper if `X` is proper over `k`. -/
+private instance instIsProperPullbackObjHom {X : Scheme.{u}} (fX : X ⟶ Spec (.of k)) [IsProper fX]
+    (T : Over (Spec (.of k))) : IsProper ((Over.pullback T.hom).obj (Over.mk fX)).hom :=
+  MorphismProperty.of_isPullback (IsPullback.of_hasPullback fX T.hom) inferInstance
 
 section Families
 
 attribute [local instance] AlgebraicGeometry.smoothOfRelativeDimension_one_of_isCurve
 
-variable {X : Scheme.{u}} (fX : X ⟶ Spec (.of k))
-  [IsCurve k fX] [GeometricallyIrreducible fX] [Smooth fX] [IsProper fX]
-  (U : DCAG.TwoAffineCech.Cover.{u} → X.Opens) (hU : (⊤ : X.Opens) = ⨆ i, U i)
-  (hUaff : ∀ i, IsAffineOpen (U i))
+variable {X : Scheme.{u}} (fX : X ⟶ Spec (.of k)) [IsCurve k fX] [Smooth fX] [IsProper fX]
 
-omit [GeometricallyIrreducible fX] in
-include hU hUaff in
-/-- **Two degree-`d` families of divisors on `X_T` whose invertible sheaves differ by an
-invertible module on `T`, and whose sheaf has normalized fibres (`H¹ = 0`, `dim H⁰ = 1`), are
-equal.** -/
+omit [Smooth fX] [IsProper fX] in
+include fX in
+/-- A curve is covered by two affine opens. -/
+private theorem exists_affineCover : ∃ U : DCAG.TwoAffineCech.Cover.{u} → X.Opens,
+    (⊤ : X.Opens) = ⨆ i, U i ∧ ∀ i, IsAffineOpen (U i) := by
+  have : IsSeparated (terminal.from (Spec (.of k))) := inferInstance
+  have : X.IsSeparated := ⟨terminal.comp_from fX ▸ inferInstance⟩
+  have : IsNoetherian X := isNoetherian_of_locallyOfFiniteType (Y := Spec (.of k)) fX
+  exact DCAG.TwoAffineCech.exists_cover_isAffineOpen X
+    (IsCurve.topologicalKrullDim_eq_one (k := k) (f := fX)).le
+
+/-! ### Uniqueness -/
+
+omit [IsProper fX] in
+/-- The fibre ranks of the class of `𝒪(D)` are the dimensions of the cohomology of `𝒪(D)` on the
+fibres. -/
+private theorem finrank_fibreCohomology_divisorSheaf {T : Over (Spec (.of k))} {d : ℕ}
+    (D : DCAG.Hilbert.HilbertFamily (Over.mk fX) T d) (t : T.left) (n : ℕ) :
+    Module.finrank (T.left.residueField t) (fibreCohomology
+      ((Over.pullback T.hom).obj (Over.mk fX)).hom (divisorSheaf D.ideal) t n) =
+        classFibreRank ((Over.pullback T.hom).obj (Over.mk fX)).hom D.picardClass t n :=
+  (classFibreRank_picardClass _ _ (DCAG.Divisors.isInvertible_invertibleSheaf_picard D.ideal)
+    t n).symm
+
+/-- The base changes of two divisors `D₁` and `D₂` to a chart `g : Spec R ⟶ T` are equal if their
+classes agree there and `𝒪(D₁)` has `H¹ = 0` and `dim H⁰ = 1` on every fibre. -/
+private theorem baseChange_eq_of_chart {U : DCAG.TwoAffineCech.Cover.{u} → X.Opens}
+    (hU : (⊤ : X.Opens) = ⨆ i, U i) (hUaff : ∀ i, IsAffineOpen (U i))
+    {T : Scheme.{u}} (a : T ⟶ Spec (.of k)) {d : ℕ}
+    (D₁ D₂ : DCAG.Hilbert.HilbertFamily (Over.mk fX) (Over.mk a) d)
+    (h1 : ∀ t : T, classFibreRank ((Over.pullback (Over.mk a).hom).obj (Over.mk fX)).hom
+      D₁.picardClass t 1 = 0)
+    (h0 : ∀ t : T, classFibreRank ((Over.pullback (Over.mk a).hom).obj (Over.mk fX)).hom
+      D₁.picardClass t 0 = 1)
+    {R : Type u} [CommRing R] [Algebra k R] {b : Spec (.of R) ⟶ Spec (.of k)}
+    (hb : Spec.map (CommRingCat.ofHom (algebraMap k R)) = b)
+    (g : (Over.mk b : Over (Spec (.of k))) ⟶ Over.mk a)
+    (h : DCAG.Picard.schemePullbackClass (DCAG.Hilbert.familyBaseChangeMap (Over.mk fX) g)
+        D₂.picardClass =
+      DCAG.Picard.schemePullbackClass (DCAG.Hilbert.familyBaseChangeMap (Over.mk fX) g)
+        D₁.picardClass) :
+    DCAG.Hilbert.baseChange (Over.mk fX) g D₁ = DCAG.Hilbert.baseChange (Over.mk fX) g D₂ := by
+  have hrank (x : Spec (.of R)) (n : ℕ) := (finrank_fibreCohomology_divisorSheaf fX
+    (DCAG.Hilbert.baseChange (Over.mk fX) g D₁) x n).trans
+      ((congrArg (classFibreRank _ · x n) (D₁.picardClass_baseChange g).symm).trans
+        (classFibreRank_schemePullbackClass _ _ _ _
+          (DCAG.Hilbert.isPullback_familyBaseChangeMap (Over.mk fX) g) D₁.picardClass x n))
+  rw [DCAG.Hilbert.HilbertFamily.picardClass_baseChange,
+    DCAG.Hilbert.HilbertFamily.picardClass_baseChange] at h
+  obtain ⟨e⟩ := (DCAG.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).1 h
+  exact DCAG.Hilbert.HilbertFamily.ext <| eq_of_divisorSheaf_iso fX U hU hUaff _ _
+    (isPullback_fst_chart fX hb) _ _
+    (DCAG.Hilbert.baseChange (Over.mk fX) g D₁).isRelativeEffectiveCartierDivisor
+    (DCAG.Hilbert.baseChange (Over.mk fX) g D₂).isRelativeEffectiveCartierDivisor e
+    (fun x ↦ (hrank x 1).trans (h1 _)) fun x ↦ (hrank x 0).trans (h0 _)
+
+/-- **Uniqueness of the divisor.** Let `D₁` and `D₂` be relative effective divisors of degree `d` on
+`X_T` such that `𝒪(D₁)` has `H¹ = 0` and `dim H⁰ = 1` on every fibre. If the classes of `𝒪(D₁)` and
+`𝒪(D₂)` differ by a class of `T`, then `D₁ = D₂`. -/
 theorem eq_of_picardClass_eq_add {T : Scheme.{u}} (a : T ⟶ Spec (.of k)) {d : ℕ}
     (D₁ D₂ : DCAG.Hilbert.HilbertFamily (Over.mk fX) (Over.mk a) d)
     (N : DCAG.Picard.ofScheme T)
@@ -158,87 +180,77 @@ theorem eq_of_picardClass_eq_add {T : Scheme.{u}} (a : T ⟶ Spec (.of k)) {d : 
     (h0 : ∀ t : T, Module.finrank (T.residueField t) (fibreCohomology
       ((Over.pullback (Over.mk a).hom).obj (Over.mk fX)).hom (divisorSheaf D₁.ideal) t 0) = 1) :
     D₁ = D₂ := by
-  have hsm : SmoothOfRelativeDimension 1 (Over.mk fX).hom :=
-    AlgebraicGeometry.smoothOfRelativeDimension_one_of_isCurve k fX
-  set fT := ((Over.pullback (Over.mk a).hom).obj (Over.mk fX)).hom with hfT
-  have : IsProper fT := isProper_baseChange_hom fX a
-  have hD₁ := D₁.isEffectiveCartierDivisor_ideal
-  have hD₂ := D₂.isEffectiveCartierDivisor_ideal
-  have : (divisorSheaf D₁.ideal).IsQuasicoherent := DCAG.AbelMap.isQuasicoherent_divisorSheaf _
-  refine DCAG.Hilbert.HilbertFamily.ext ?_
-  choose O hO hNO using fun t : T => DCAG.Picard.exists_mem_schemePullbackClass_eq_zero N t
-  choose R instR instA ι hι hιO htι hRalg using fun t => exists_chart a (O t) t (hO t)
-  let g : ∀ t, (Over.mk (ι t ≫ a) : Over (Spec (.of k))) ⟶ Over.mk a := fun t =>
-    Over.homMk (ι t) rfl
-  let q : ∀ t, _ := fun t => DCAG.Hilbert.familyBaseChangeMap (Over.mk fX) (g t)
-  have hq : ∀ t, IsPullback (q t) ((Over.pullback (Over.mk (ι t ≫ a)).hom).obj (Over.mk fX)).hom
-      fT (ι t) := fun t => DCAG.Hilbert.isPullback_familyBaseChangeMap (Over.mk fX) (g t)
-  have : ∀ t, IsOpenImmersion (q t) := fun t =>
-    have := hι t
-    MorphismProperty.of_isPullback (hq t).flip inferInstance
-  have hcov : ⋃ t, Set.range (q t).base = Set.univ := by
-    refine Set.eq_univ_of_forall fun x => Set.mem_iUnion.2 ⟨fT x, ?_⟩
-    obtain ⟨z, hz⟩ := htι (fT x)
-    obtain ⟨p, hp, -⟩ := exists_preimage_of_isPullback (hq (fT x)) x z hz.symm
-    exact ⟨p, hp⟩
-  refine eq_of_comap_eq_of_isOpenImmersion q hcov fun t => ?_
-  let := instR t
-  let := instA t
-  let E₁ := DCAG.Hilbert.baseChange (Over.mk fX) (g t) D₁
-  let E₂ := DCAG.Hilbert.baseChange (Over.mk fX) (g t) D₂
-  change E₁.ideal = E₂.ideal
-  set fR := ((Over.pullback (Over.mk (ι t ≫ a)).hom).obj (Over.mk fX)).hom
-  have hRsq := isPullback_fst_baseChange_of_algebraMap fX a (ι t) (hRalg t)
-  have : SmoothOfRelativeDimension 1 fR :=
-    (smoothOfRelativeDimension_isStableUnderBaseChange 1).of_isPullback
-      (IsPullback.of_hasPullback fX (ι t ≫ a)) hsm
-  have hE : ∀ E : DCAG.Hilbert.HilbertFamily (Over.mk fX) (Over.mk (ι t ≫ a)) d,
-      IsRelativeEffectiveCartierDivisor fR E.ideal := fun E =>
-    have := E.isFiniteLocallyFreeOfRank
-    have : DCAG.Morphisms.IsFiniteLocallyFree (E.ideal.subschemeι ≫ fR) :=
-      DCAG.Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ d
-    isRelativeEffectiveCartierDivisor_of_isFiniteLocallyFree fR E.ideal
-  have hE₁ := hE E₁
-  have hE₂ := hE E₂
-  have : IsEffectiveCartierDivisor E₁.ideal := hE₁.1
-  have : IsEffectiveCartierDivisor E₂.ideal := hE₂.1
-  -- the two sheaves agree on the chart
-  have hpb : ∀ D : DCAG.Hilbert.HilbertFamily (Over.mk fX) (Over.mk a) d,
-      (DCAG.Hilbert.baseChange (Over.mk fX) (g t) D).picardClass =
-        DCAG.Picard.schemePullbackClass (q t) D.picardClass := fun D =>
-    (DCAG.Hilbert.HilbertFamily.schemePullbackClass_picardClass D
-      (DCAG.Hilbert.baseChange (Over.mk fX) (g t) D) (q t) rfl).symm
-  have hlift : Set.range (ι t).base ⊆ Set.range (O t).ι.base := by
-    rw [Scheme.Opens.range_ι]; exact hιO t
-  have hfac := IsOpenImmersion.lift_fac (O t).ι (ι t) hlift
-  have hNι : DCAG.Picard.schemePullbackClass (ι t) N = 0 := by
-    rw [← hfac, ← DCAG.Picard.schemePullbackClass_comp, hNO t]
+  obtain ⟨U, hU, hUaff⟩ := exists_affineCover fX
+  choose O hO hNO using DCAG.Picard.exists_mem_schemePullbackClass_eq_zero N
+  choose R instR instA ι hι hιO htι hRk using fun t ↦ exists_chart a (O t) t (hO t)
+  refine DCAG.Hilbert.hilbertFamily_ext_of_baseChange_eq (Over.mk fX)
+    (fun t ↦ (Over.homMk (ι t) rfl : Over.mk (ι t ≫ a) ⟶ Over.mk a))
+    (fun t ↦ have := hι t; inferInstanceAs (Flat (ι t))) (fun t ↦ ⟨t, htι t⟩) fun t ↦ ?_
+  have hN : DCAG.Picard.schemePullbackClass (ι t) N = 0 := by
+    rw [← IsOpenImmersion.lift_fac (O t).ι (ι t) ((hιO t).trans (O t).range_ι.superset),
+      ← DCAG.Picard.schemePullbackClass_comp, hNO t]
     exact map_zero (DCAG.Picard.schemePullbackClassHom _)
-  have hcls' : E₂.picardClass = E₁.picardClass := by
-    rw [hpb D₂, hpb D₁, hcls, DCAG.Picard.schemePullbackClass_add,
-      DCAG.Picard.schemePullbackClass_comp, (hq t).w, ← DCAG.Picard.schemePullbackClass_comp,
-      hNι]
-    rw [show DCAG.Picard.schemePullbackClass fR
-        (0 : DCAG.Picard.ofScheme (Spec (.of (R t)))) = 0
-      from map_zero (DCAG.Picard.schemePullbackClassHom _), add_zero]
-  obtain ⟨e⟩ := (DCAG.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).1 hcls'
-  -- the fibres on the chart are those of `D₁`
-  have : DCAG.Divisors.IsPullbackDefined (q t) D₁.ideal := hE₁.1
-  have hfib : ∀ (x : Spec (.of (R t))) (n : ℕ),
-      Module.finrank ((Spec (.of (R t))).residueField x)
-          (fibreCohomology fR (divisorSheaf E₁.ideal) x n) =
-        Module.finrank (T.residueField (ι t x))
-          (fibreCohomology fT (divisorSheaf D₁.ideal) (ι t x) n) :=
-    fun x n => DCAG.FibreCohomology.finrank_fibreCohomology_eq_of_isPullback fT
-      (divisorSheaf D₁.ideal) (q t) fR (ι t) (hq t) (divisorSheaf E₁.ideal)
-      (DCAG.Divisors.invertibleSheafPullbackIso (q t) D₁.ideal).symm x n
-  exact eq_of_divisorSheaf_iso fX U hU hUaff (pullback.fst fX (ι t ≫ a)) fR hRsq E₁.ideal E₂.ideal
-    hE₁ hE₂ e (fun x => (hfib x 1).trans (h1 _)) (fun x => (hfib x 0).trans (h0 _))
+  refine baseChange_eq_of_chart fX hU hUaff a D₁ D₂
+    (fun t ↦ (finrank_fibreCohomology_divisorSheaf fX D₁ t 1).symm.trans (h1 t))
+    (fun t ↦ (finrank_fibreCohomology_divisorSheaf fX D₁ t 0).symm.trans (h0 t)) (hRk t) _ ?_
+  rw [hcls, DCAG.Picard.schemePullbackClass_add, DCAG.Picard.schemePullbackClass_comp,
+    DCAG.Hilbert.familyBaseChangeMap_comp_hom, ← DCAG.Picard.schemePullbackClass_comp]
+  exact add_eq_left.2 ((congrArg _ hN).trans (map_zero (DCAG.Picard.schemePullbackClassHom _)))
 
-include hU hUaff in
-/-- **Locally on the base, a point of the Picard group with normalized fibres is the class of a
-family of divisors of degree `g`** ([Stacks, Tag 0B9X], the claim): around every point of `T`
-there is an open `O` and a degree-`g` family `D` on `X_O` with `[𝒪(D)] = x|_O`. -/
+/-! ### Existence -/
+
+/-- If the zero scheme `D` of a section of an invertible module `L` is an effective Cartier divisor,
+then `𝒪(D)` and `L` have the same class. -/
+private theorem picardClass_zeroScheme {Z : Scheme.{u}} (L : Z.Modules)
+    (hL : DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L)
+    [DCAG.SheafOfModules.IsInvertible Z.sheaf.obj Z.ringCatSheaf.property L] (s : Γ(L, ⊤))
+    [IsEffectiveCartierDivisor (zeroScheme Z L s)] :
+    DCAG.Divisors.picardClass (zeroScheme Z L s) =
+      DCAG.SheafOfModules.picardClass Z.presheaf Z.ringCatSheaf.2 L hL := by
+  have hs := DCAG.Divisors.sectionsOfTop_eval_top L s
+  have hreg := (isEffectiveCartierDivisor_zeroScheme_iff_isRegularSection Z L
+    (DCAG.Divisors.sectionsOfTop L s)).1 (hs.symm ▸ inferInstance)
+  have hinj := injective_smul_res_of_isRegularSection L _ hreg
+  rw [hs] at hinj
+  exact (DCAG.SheafOfModules.picardClass_eq_iff _ _ _ _ _ hL).2
+    ⟨(invertibleSheafIsoZeroScheme L s hinj).symm⟩
+
+variable [GeometricallyIrreducible fX]
+
+/-- **The divisor of a section.** Let `L` be an invertible module on `X_T` with `H¹ = 0` and
+`dim H⁰ = 1` on every fibre, and let `s` be a section of `L` that is nonzero on every fibre. Then
+the class of `L` is that of `𝒪(D)` for a relative effective divisor `D` of degree `g`, the zero
+scheme of `s`. -/
+theorem exists_hilbertFamily_picardClass_eq_of_section (T : Over (Spec (.of k)))
+    (L : ((Over.pullback T.hom).obj (Over.mk fX)).left.Modules)
+    (hL : DCAG.SheafOfModules.IsInvertible ((Over.pullback T.hom).obj (Over.mk fX)).left.presheaf
+      ((Over.pullback T.hom).obj (Over.mk fX)).left.ringCatSheaf.2 L) (s : Γ(L, ⊤))
+    (hs : ∀ t : T.left, pullbackGlobalSections
+      (((Over.pullback T.hom).obj (Over.mk fX)).hom.fiberι t) L s ≠ 0)
+    (h1 : ∀ t : T.left, Module.finrank (T.left.residueField t)
+      (fibreCohomology ((Over.pullback T.hom).obj (Over.mk fX)).hom L t 1) = 0)
+    (h0 : ∀ t : T.left, Module.finrank (T.left.residueField t)
+      (fibreCohomology ((Over.pullback T.hom).obj (Over.mk fX)).hom L t 0) = 1) :
+    ∃ D : DCAG.Hilbert.HilbertFamily (Over.mk fX) T (genus fX),
+      D.picardClass = DCAG.SheafOfModules.picardClass _ _ L hL := by
+  have hL' : DCAG.SheafOfModules.IsInvertible (pullback fX T.hom).sheaf.obj
+      (pullback fX T.hom).ringCatSheaf.property L := hL
+  have : DCAG.SheafOfModules.IsInvertible ((Over.pullback T.hom).obj (Over.mk fX)).left.sheaf.obj
+      ((Over.pullback T.hom).obj (Over.mk fX)).left.ringCatSheaf.property L := hL'
+  have hT : IsPullback (pullback.fst fX T.hom) ((Over.pullback T.hom).obj (Over.mk fX)).hom fX
+      T.hom := IsPullback.of_hasPullback _ _
+  have hD := isFiniteLocallyFreeOfRank_zeroScheme fX T.hom _ _ hT L s hs (genus fX) fun t ↦ by
+    rw [h0, h1]
+    push_cast
+    ring
+  have : IsEffectiveCartierDivisor (zeroScheme ((Over.pullback T.hom).obj (Over.mk fX)).left L s) :=
+    (isRelativeEffectiveCartierDivisor_zeroScheme fX T.hom _ _ hT L s hs).1
+  exact ⟨⟨zeroScheme _ L s, hD⟩, picardClass_zeroScheme L hL s⟩
+
+/-- **Local existence of the divisor.** Let `x` be a Picard class of `X_T` with `H¹ = 0` and
+`dim H⁰ = 1` on every fibre. Every point of `T` has an open neighbourhood `O` with a relative
+effective divisor `D` of degree `g` on `X_O` such that the class of `𝒪(D)` is the restriction
+of `x`. -/
 theorem exists_hilbertFamily_picardClass_eq {T : Scheme.{u}} (a : T ⟶ Spec (.of k))
     (x : DCAG.Picard.ofScheme ((Over.pullback (Over.mk a).hom).obj (Over.mk fX)).left)
     (h1 : ∀ t : T, classFibreRank ((Over.pullback (Over.mk a).hom).obj (Over.mk fX)).hom x t 1 = 0)
@@ -249,111 +261,38 @@ theorem exists_hilbertFamily_picardClass_eq {T : Scheme.{u}} (a : T ⟶ Spec (.o
       D.picardClass = DCAG.Picard.schemePullbackClass
         (DCAG.Hilbert.familyBaseChangeMap (Over.mk fX)
           (Over.homMk O.ι rfl : (Over.mk (O.ι ≫ a) : Over (Spec (.of k))) ⟶ Over.mk a)) x := by
-  set fT := ((Over.pullback (Over.mk a).hom).obj (Over.mk fX)).hom
-  have : IsProper fT := isProper_baseChange_hom fX a
-  obtain ⟨R, _, _, ι, hι, -, ⟨y₀, hy₀⟩, hRalg⟩ := exists_chart a ⊤ t₀ trivial
-  let g₁ : (Over.mk (ι ≫ a) : Over (Spec (.of k))) ⟶ Over.mk a := Over.homMk ι rfl
-  let q := DCAG.Hilbert.familyBaseChangeMap (Over.mk fX) g₁
-  set fR := ((Over.pullback (Over.mk (ι ≫ a)).hom).obj (Over.mk fX)).hom
-  have hq : IsPullback q fR fT ι := DCAG.Hilbert.isPullback_familyBaseChangeMap (Over.mk fX) g₁
-  have hRsq := isPullback_fst_baseChange_of_algebraMap fX a ι hRalg
-  let LR := (Scheme.Modules.pullback q).obj (rep x)
-  have hfibR : ∀ (z : Spec (.of R)) (n : ℕ),
-      Module.finrank ((Spec (.of R)).residueField z) (fibreCohomology fR LR z n) =
-        classFibreRank fT x (ι z) n := fun z n =>
-    DCAG.FibreCohomology.finrank_fibreCohomology_eq_of_isPullback fT (rep x) q fR ι hq LR
-      (Iso.refl _) z n
-  obtain ⟨s, OR, hOR, hy₀OR, hnz⟩ := DCAG.TwoAffineCech.exists_section_ne_zero_on_fieldPoints
-    fX U hU hUaff (pullback.fst fX (ι ≫ a)) fR hRsq LR
-    (fun z => (hfibR z 1).trans (h1 _)) (fun z => (hfibR z 0).trans (h0 _)) y₀
-  -- the open of `T`
-  let O : T.Opens := ⟨ι.base '' OR, ι.isOpenEmbedding.isOpenMap _ hOR⟩
-  have ht₀ : t₀ ∈ O := ⟨y₀, hy₀OR, hy₀⟩
-  have hOι : Set.range O.ι.base ⊆ Set.range ι.base := by
-    rw [Scheme.Opens.range_ι]; rintro _ ⟨z, -, rfl⟩; exact ⟨z, rfl⟩
-  let lam : (O : Scheme.{u}) ⟶ Spec (.of R) := IsOpenImmersion.lift ι O.ι hOι
-  have hlam : lam ≫ ι = O.ι := IsOpenImmersion.lift_fac ι O.ι hOι
-  have hlamOR : ∀ w, lam w ∈ OR := fun w => by
-    have hmem : O.ι w ∈ (O : Set T) := by rw [← Scheme.Opens.range_ι]; exact ⟨w, rfl⟩
-    obtain ⟨z, hz, hzw⟩ : O.ι w ∈ ι.base '' OR := hmem
-    have : ι z = ι (lam w) := by rw [hzw, ← Scheme.Hom.comp_apply, hlam]
-    rwa [ι.isOpenEmbedding.injective this] at hz
-  let g₂ : (Over.mk (O.ι ≫ a) : Over (Spec (.of k))) ⟶ Over.mk (ι ≫ a) :=
-    Over.homMk lam (by
-      change lam ≫ ι ≫ a = O.ι ≫ a
-      rw [← Category.assoc, hlam])
-  let μ := DCAG.Hilbert.familyBaseChangeMap (Over.mk fX) g₂
-  set fO := ((Over.pullback (Over.mk (O.ι ≫ a)).hom).obj (Over.mk fX)).hom
-  have hμ : IsPullback μ fO fR lam := DCAG.Hilbert.isPullback_familyBaseChangeMap (Over.mk fX) g₂
-  let LO := (Scheme.Modules.pullback μ).obj LR
-  let sO := pullbackGlobalSections μ LR s
-  have hLR : DCAG.Ample.IsInvertibleModule _ LR :=
-    DCAG.InvertiblePullback.isInvertibleModule_pullback q (rep x)
-  have hLO' : DCAG.Ample.IsInvertibleModule _ LO :=
-    DCAG.InvertiblePullback.isInvertibleModule_pullback μ LR
-  have hLO : SheafOfModules.IsInvertible
-      ((Over.pullback (Over.mk (O.ι ≫ a)).hom).obj (Over.mk fX)).left.sheaf.obj
-      ((Over.pullback (Over.mk (O.ι ≫ a)).hom).obj (Over.mk fX)).left.ringCatSheaf.property LO :=
-    hLO'
-  have hsO : ∀ w : (O : Scheme.{u}), pullbackGlobalSections (fO.fiberι w) LO sO ≠ 0 := by
-    intro w
-    refine pullbackGlobalSections_ne_zero_of_comp _ μ LR s ?_
-    set K := (O : Scheme.{u}).residueField w
-    set φ := Spec.preimage ((O : Scheme.{u}).fromSpecResidueField w ≫ lam)
-    have hφ :
-        Spec.map (CommRingCat.ofHom φ.hom) = (O : Scheme.{u}).fromSpecResidueField w ≫ lam := by
-      rw [CommRingCat.ofHom_hom]; exact Spec.map_preimage _
-    have hker : RingHom.ker φ.hom = (lam w).asIdeal := ker_preimage_fromSpecResidueField_comp lam w
-    have hsq : IsPullback (fO.fiberι w ≫ μ) (fO.fiberToSpecResidueField w) fR
-        (Spec.map (CommRingCat.ofHom φ.hom)) :=
-      (congrArg (fun ψ => IsPullback (fO.fiberι w ≫ μ) (fO.fiberToSpecResidueField w) fR ψ)
-        hφ).mpr ((IsPullback.of_hasPullback fO _).paste_horiz hμ)
-    exact hnz K φ.hom (lam w) (hlamOR w) hker _ _ hsq
-  -- the zero scheme
-  have hOsq : IsPullback (pullback.fst fX (O.ι ≫ a)) fO fX (O.ι ≫ a) :=
-    IsPullback.of_hasPullback fX (O.ι ≫ a)
-  have hfibO : ∀ (w : (O : Scheme.{u})) (n : ℕ),
-      Module.finrank ((O : Scheme.{u}).residueField w) (fibreCohomology fO LO w n) =
-        classFibreRank fT x (ι (lam w)) n := fun w n => by
-    have : IsProper fR := isProper_baseChange_hom fX _
-    rw [← hfibR]
-    exact DCAG.FibreCohomology.finrank_fibreCohomology_eq_of_isPullback fR LR μ fO lam hμ LO
-      (Iso.refl _) w n
-  have hχ : ∀ w : (O : Scheme.{u}),
-      (Module.finrank ((O : Scheme.{u}).residueField w) (fibreCohomology fO LO w 0) : ℤ) -
-        Module.finrank ((O : Scheme.{u}).residueField w) (fibreCohomology fO LO w 1) =
-          (genus fX : ℕ) + 1 - genus fX := fun w => by
-    rw [hfibO, hfibO, h0, h1]; push_cast; ring
-  have hrank := isFiniteLocallyFreeOfRank_zeroScheme fX (O.ι ≫ a) _ fO hOsq LO sO hsO
-    (genus fX) hχ
-  refine ⟨O, ht₀, ⟨zeroScheme _ LO sO, hrank⟩, ?_⟩
-  -- the class of the divisor
-  have hD := (isRelativeEffectiveCartierDivisor_zeroScheme fX (O.ι ≫ a) _ fO hOsq LO sO hsO).1
-  have hreg : IsRegularSection _ _ (DCAG.Divisors.sectionsOfTop LO sO) := by
-    have h := (isEffectiveCartierDivisor_zeroScheme_iff_isRegularSection _ LO
-      (DCAG.Divisors.sectionsOfTop LO sO)).1
-    rw [DCAG.Divisors.sectionsOfTop_eval_top] at h
-    exact h hD
-  have eD := invertibleSheafIsoZeroSchemeOfIsRegularSection LO
-    (DCAG.Divisors.sectionsOfTop LO sO) hreg
-  rw [DCAG.Divisors.sectionsOfTop_eval_top] at eD
-  have hcomp : μ ≫ q = DCAG.Hilbert.familyBaseChangeMap (Over.mk fX)
-      (Over.homMk O.ι rfl : (Over.mk (O.ι ≫ a) : Over (Spec (.of k))) ⟶ Over.mk a) := by
-    have hg : g₂ ≫ g₁ = (Over.homMk O.ι rfl :
-        (Over.mk (O.ι ≫ a) : Over (Spec (.of k))) ⟶ Over.mk a) := by
-      ext; exact hlam
-    rw [← hg]
-    unfold μ q DCAG.Hilbert.familyBaseChangeMap
-    rw [pullback.map_comp]
-    rfl
-  set y := DCAG.Picard.schemePullbackClass (μ ≫ q) x
-  obtain ⟨ey⟩ := nonempty_rep_schemePullbackClass_iso (μ ≫ q) x
-  have e : rep y ≅ invertibleSheaf' (zeroScheme _ LO sO) :=
-    ey ≪≫ (Scheme.Modules.pullbackComp μ q).symm.app (rep x) ≪≫ eD
-  rw [← hcomp]
-  exact ((DCAG.SheafOfModules.picardClass_eq_iff _ _ (invertibleSheaf' (zeroScheme _ LO sO))
-    (rep y) _ (DCAG.Picard.picardRepresentative _ y).property).2 ⟨e.symm⟩).trans
-    (DCAG.Picard.classOf_picardRepresentative _ y)
+  obtain ⟨U, hU, hUaff⟩ := exists_affineCover fX
+  obtain ⟨R, _, _, ι, _, -, ⟨y, rfl⟩, hR⟩ := exists_chart a ⊤ t₀ trivial
+  let g : (Over.mk (ι ≫ a) : Over (Spec (.of k))) ⟶ Over.mk a := Over.homMk ι rfl
+  let z := DCAG.Picard.schemePullbackClass (DCAG.Hilbert.familyBaseChangeMap (Over.mk fX) g) x
+  have hz (r : Spec (.of R)) (n : ℕ) := classFibreRank_schemePullbackClass _ _ _ _
+    (DCAG.Hilbert.isPullback_familyBaseChangeMap (Over.mk fX) g) x r n
+  obtain ⟨s, V, hV, hyV, hs⟩ := DCAG.TwoAffineCech.exists_section_ne_zero_on_fieldPoints
+    fX U hU hUaff _ _ (isPullback_fst_chart fX hR) (rep z)
+    (fun r ↦ (hz r 1).trans (h1 _)) (fun r ↦ (hz r 0).trans (h0 _)) y
+  -- the image of the neighbourhood `V` of `y`
+  let W : (Spec (.of R)).Opens := ⟨V, hV⟩
+  let j : (ι ''ᵁ W : T.Opens).toScheme ⟶ Spec (.of R) := (ι.isoImage W).inv ≫ W.ι
+  have hj : j ≫ ι = (ι ''ᵁ W).ι := (Category.assoc _ _ _).trans (ι.isoImage_inv_ι W)
+  have hjV (w) : j w ∈ V := W.range_ι.subset ⟨(ι.isoImage W).inv w, rfl⟩
+  let g' : (Over.mk ((ι ''ᵁ W).ι ≫ a) : Over (Spec (.of k))) ⟶ Over.mk (ι ≫ a) :=
+    Over.homMk j ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ a) hj))
+  have hg : g' ≫ g = Over.homMk (ι ''ᵁ W).ι rfl := Over.OverMorphism.ext hj
+  let q := DCAG.Hilbert.familyBaseChangeMap (Over.mk fX) g'
+  have hq := DCAG.Hilbert.isPullback_familyBaseChangeMap (Over.mk fX) g'
+  have hL := DCAG.InvertiblePullback.isInvertibleModule_pullback q (rep z)
+  obtain ⟨e⟩ := nonempty_rep_schemePullbackClass_iso q z
+  have hrank (w) (n : ℕ) := (finrank_fibreCohomology_congr
+    ((Over.pullback _).obj (Over.mk fX)).hom e w n).symm.trans
+      ((classFibreRank_schemePullbackClass _ q _ _ hq z w n).trans (hz _ n))
+  obtain ⟨D, hD⟩ := exists_hilbertFamily_picardClass_eq_of_section fX _ _ hL
+    (pullbackGlobalSections q (rep z) s) (fun w ↦ pullbackGlobalSections_fiberι_ne_zero hq _ s w
+      fun K _ φ hφ _ f r hr ↦ hs K φ (j w) (hjV w) hφ f r hr)
+    (fun w ↦ (hrank w 1).trans (h1 _)) fun w ↦ (hrank w 0).trans (h0 _)
+  refine ⟨ι ''ᵁ W, ⟨y, hyV, rfl⟩, D, hD.trans ?_⟩
+  rw [← hg, DCAG.Hilbert.familyBaseChangeMap_comp, ← DCAG.Picard.schemePullbackClass_comp]
+  exact ((DCAG.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).2 ⟨e.symm⟩).trans
+    (DCAG.Picard.classOf_picardRepresentative _ _)
 
 end Families
 

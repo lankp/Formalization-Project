@@ -2,34 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RelativeDualizing/AssociatedShiftFunctionRestrict.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DerivedStalkModel
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UbiquityDualizingComplexes.FlatBaseChange
 public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
 
 /-!
-# The dimension function of a complex is local
+# Normalization of the stalks of a complex is local
 
-Let `j : Y ⟶ X` be an open immersion of locally Noetherian schemes and `K ∈ D(𝒪_X)`. The stalk of
-`K|_Y` at `y` is the stalk of `K` at `j y`, read over `𝒪_{Y,y} ≅ 𝒪_{X,j y}`, so a shift of one is
-a normalized dualizing complex exactly when the same shift of the other is. Hence the function
-`δ` of [Stacks, Tag 0AWF] of `K|_Y` is the restriction of that of `K`.
+Let `j : Y ⟶ X` be an open immersion of locally Noetherian schemes and `E` a complex on `X`.  A
+shift of the stalk of `E|_Y` at `y` is a normalized dualizing complex if and only if the same shift
+of the stalk of `E` at `j(y)` is.
 
 ## Main results
 
-* `Dualizing.isNormalizedDualizingComplex_restrictScalars_of_bijective` — a normalized dualizing
-  complex stays normalized under restriction of scalars along a ring isomorphism.
-* `DCAG.Duality.isNormalizedDualizingComplex_derivedStalkOfComplex_restrict_iff` — the stalk of
-  the restriction of a complex is normalized exactly when the stalk of the complex is.
-
-## References
-
-* [Stacks Project, Tag 0AWF](https://stacks.math.columbia.edu/tag/0AWF)
-* [Stacks Project, Tag 0AWD](https://stacks.math.columbia.edu/tag/0AWD)
+* `Dualizing.isNormalizedDualizingComplex_restrictScalars_of_bijective`: normalized dualizing
+  complexes under restriction of scalars along an isomorphism of rings.
+* `DCAG.Duality.isNormalizedDualizingComplex_derivedStalkOfComplex_restrict_iff`: the equivalence.
 -/
 
 @[expose] public noncomputable section
@@ -42,10 +36,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace Dualizing
 
-/-- **Restriction of scalars along a ring isomorphism preserves normalized dualizing complexes.**
-For a bijective ring map `φ : A → B` of Noetherian local rings, restriction of scalars along `φ`
-is extension of scalars along `φ⁻¹`, a flat local map carrying the maximal ideal onto the maximal
-ideal, so [Stacks, Tag 0AWD] applies. -/
+/-- Restriction of scalars along an isomorphism of Noetherian local rings preserves normalized
+dualizing complexes. -/
 theorem isNormalizedDualizingComplex_restrictScalars_of_bijective {A B : Type u} [CommRing A]
     [CommRing B] [IsLocalRing A] [IsLocalRing B] [IsNoetherianRing A] [IsNoetherianRing B]
     (φ : A →+* B) (hφ : Function.Bijective φ) (M : DerivedCategory (ModuleCat.{u} B))
@@ -61,7 +53,7 @@ theorem isNormalizedDualizingComplex_restrictScalars_of_bijective {A B : Type u}
     IsLocalRing.map_ringEquiv_maximalIdeal e.symm
   have h := isNormalizedDualizingComplex_extendScalars_of_flat.{u, u, u} hmax M hM
   let : PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} (algebraMap B A)) :=
-    extendScalars_preservesFiniteLimits_of_flat' _ hflat
+    ModuleCat.extendScalars_preservesFiniteLimits_of_flat' _ hflat
   have eF : ModuleCat.extendScalars.{u, u, u} (algebraMap B A) ≅
       ModuleCat.restrictScalars.{u} φ :=
     DCAG.Duality.extendScalarsSymmIsoRestrictScalars e ≪≫
@@ -79,12 +71,12 @@ section OpenImmersion
 
 variable {X Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
 
-/-- The degreewise restriction of a complex along `j`. -/
+/-- The restriction of a complex along `j`. -/
 abbrev restrictComplex (E : CochainComplex X.Modules ℤ) : CochainComplex Y.Modules ℤ :=
   ((Scheme.Modules.restrictFunctor j).mapHomologicalComplex (ComplexShape.up ℤ)).obj E
 
-/-- **The stalk of a restricted complex.** The derived stalk of `E` at `j y` is the restriction of
-scalars along the stalk map of the derived stalk of `E|_Y` at `y`. -/
+/-- The stalk of `E` at `j(y)` is the stalk of `E|_Y` at `y`, with scalars restricted along
+`𝒪_{X,j(y)} ≅ 𝒪_{Y,y}`. -/
 theorem nonempty_derivedStalkOfComplex_iso_restrictScalars (y : Y)
     (E : CochainComplex X.Modules ℤ) :
     Nonempty (derivedStalkOfComplex (j y) E ≅
@@ -100,16 +92,13 @@ theorem nonempty_derivedStalkOfComplex_iso_restrictScalars (y : Y)
 
 variable [IsLocallyNoetherian X] [IsLocallyNoetherian Y]
 
-/-- **Normalization of a stalk is local.** For an open immersion `j : Y ⟶ X`, a complex `E` on
-`X`, `y ∈ Y` and `n ∈ ℤ`, the shifted derived stalk of `E|_Y` at `y` is a normalized dualizing
-complex over `𝒪_{Y,y}` exactly when the shifted derived stalk of `E` at `j y` is one over
-`𝒪_{X,j y}`. -/
+/-- For an open immersion `j : Y ⟶ X` and `y` in `Y`, the shift by `-n` of the stalk of `E|_Y` at
+`y` is a normalized dualizing complex if and only if that of the stalk of `E` at `j(y)` is. -/
 theorem isNormalizedDualizingComplex_derivedStalkOfComplex_restrict_iff (y : Y)
     (E : CochainComplex X.Modules ℤ) (n : ℤ) :
     Dualizing.IsNormalizedDualizingComplex.{u, u}
         ((derivedStalkOfComplex y (restrictComplex j E))⟦-n⟧) ↔
       Dualizing.IsNormalizedDualizingComplex.{u, u} ((derivedStalkOfComplex (j y) E)⟦-n⟧) := by
-  have := isIso_stalkMap_of_isOpenImmersion j y
   have hbij : Function.Bijective (j.stalkMap y).hom :=
     ConcreteCategory.bijective_of_isIso (j.stalkMap y)
   let R := ModuleCat.restrictScalars.{u} (j.stalkMap y).hom
@@ -117,8 +106,8 @@ theorem isNormalizedDualizingComplex_derivedStalkOfComplex_restrict_iff (y : Y)
   have eS : (derivedStalkOfComplex (j y) E)⟦-n⟧ ≅
       R.mapDerivedCategory.obj ((derivedStalkOfComplex y (restrictComplex j E))⟦-n⟧) :=
     (shiftFunctor _ (-n)).mapIso e ≪≫ ((R.mapDerivedCategory.commShiftIso (-n)).app _).symm
-  refine ⟨fun h => (Dualizing.isNormalizedDualizingComplex_congr.{u, u} eS).mpr
-    (Dualizing.isNormalizedDualizingComplex_restrictScalars_of_bijective _ hbij _ h), fun h => ?_⟩
+  refine ⟨fun h ↦ (Dualizing.isNormalizedDualizingComplex_congr.{u, u} eS).mpr
+    (Dualizing.isNormalizedDualizingComplex_restrictScalars_of_bijective _ hbij _ h), fun h ↦ ?_⟩
   let ψ : X.presheaf.stalk (j y) ≃+* Y.presheaf.stalk y := RingEquiv.ofBijective _ hbij
   let R' := ModuleCat.restrictScalars.{u} ψ.symm.toRingHom
   have h' := Dualizing.isNormalizedDualizingComplex_restrictScalars_of_bijective
@@ -135,5 +124,3 @@ theorem isNormalizedDualizingComplex_derivedStalkOfComplex_restrict_iff (y : Y)
 end OpenImmersion
 
 end DCAG.Duality
-
-end

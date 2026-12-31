@@ -2,52 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Fibres/ConnectedComponents.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Geometrically.Connected
-public import Mathlib.Topology.Connected.CardComponents
 public import SchemeTheory.MoreOnMorphisms.IrreducibleComponents
 public import SchemeTheory.Varieties.Geometrically.ConnectedBaseChange
 public import SchemeTheory.Varieties.Geometrically.ConnectedSeparablyClosed
-public import Preliminaries.Fields.Flat.FaithfullyFlat.Basic
-public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Connected components of the fibres of a morphism of schemes
 
-For a morphism of schemes `f : X ⟶ Y` we count the geometric connected components of the fibre
-over each point of `Y`. The count is independent of the chosen separably closed extension of
-the residue field, and both it and the locus of geometrically connected fibres are unchanged by
-arbitrary base change.
+The number of connected components of a geometric fibre does not depend on the separably closed
+extension of the residue field.  This number and the locus of geometrically connected fibres are
+compatible with base change.
 
 ## Main definitions
 
-* `AlgebraicGeometry.numGeometricConnectedComponents` counts the connected components of a
-  geometric fibre, with values in `ℕ∞`.
+* `AlgebraicGeometry.numGeometricConnectedComponents`: the number of connected components of the
+  geometric fibres.
 
 ## Main results
 
-* `AlgebraicGeometry.geometricallyConnected_fiber_locus_pullback` identifies the geometrically
-  connected fibre locus of a base-changed morphism with the inverse image of the original locus.
-* `AlgebraicGeometry.enatCard_connectedComponents_fiberBaseChange` identifies the count obtained
-  from any separably closed extension with the canonical count.
-* `AlgebraicGeometry.numGeometricConnectedComponents_eq_of_isPullback` says that this function
-  is preserved by base change.
-
-## Implementation notes
-
-The geometric-fibre construction `AlgebraicGeometry.geometricFiber` is shared with the count of
-irreducible components. The canonical count uses the absolute separable closure of the residue
-field. A base change is represented either by the canonical pullback projection
-`pullback.snd f g` or by an arbitrary pullback square, so the results also apply to any chosen
-model of the fibre product.
+* `AlgebraicGeometry.geometricallyConnected_fiber_locus_pullback`: the locus of geometrically
+  connected fibres is compatible with base change.
+* `AlgebraicGeometry.enatCard_connectedComponents_fiberBaseChange`: each separably closed extension
+  gives the same number.
+* `AlgebraicGeometry.numGeometricConnectedComponents_eq_of_isPullback`: the number is compatible
+  with base change.
 
 ## References
 
-* [Stacks Project, Tag 055E](https://stacks.math.columbia.edu/tag/055E)
-* [Stacks Project, Tag 055F](https://stacks.math.columbia.edu/tag/055F)
+* [Stacks Project, Tag 055E](055E)
+* [Stacks Project, Tag 055F](055F)
 -/
 
 @[expose] public section
@@ -60,8 +49,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 055E.** Formation of the locus where the fibres of a scheme morphism
-are geometrically connected commutes with arbitrary base change. -/
+/-- The locus of the points with geometrically connected fibre is compatible with base change. -/
 @[stacks 055E]
 theorem geometricallyConnected_fiber_locus_pullback
     {X Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) :
@@ -103,122 +91,45 @@ lemma enatCard_connectedComponents_iso
     ENat.card (ConnectedComponents A) = ENat.card (ConnectedComponents B) := by
   let e' := e.hom.homeomorph
   exact ENat.card_congr (e'.isQuotientMap.isCoinducing.connectedComponentsHomeomorph
-    (fun y => e'.isConnected_preimage.mpr isConnected_singleton)).toEquiv
+    (fun y ↦ e'.isConnected_preimage.mpr isConnected_singleton)).toEquiv
 
-private lemma enatCard_connectedComponents_pullback_assoc
-    {k L M : Type u} [Field k] [Field L] [Field M]
-    [Algebra k L] [Algebra k M] [Algebra L M]
-    [IsScalarTower k L M] {Z : Scheme.{u}}
-    (q : Z ⟶ Spec (.of k)) :
-    ENat.card (ConnectedComponents
-      ((pullback (pullback.snd q (Spec.map (CommRingCat.ofHom (algebraMap k L))))
-        (Spec.map (CommRingCat.ofHom (algebraMap L M))) : Scheme))) =
-      ENat.card (ConnectedComponents
-        ((pullback q (Spec.map (CommRingCat.ofHom (algebraMap k M))) : Scheme))) := by
-  apply enatCard_connectedComponents_iso
-  convert pullbackLeftPullbackSndIso q
-    (Spec.map (CommRingCat.ofHom (algebraMap k L)))
-    (Spec.map (CommRingCat.ofHom (algebraMap L M))) using 1
-  congr 2
-  rw [← Spec.map_comp]
-  congr 2
-  change algebraMap k M = (algebraMap L M).comp (algebraMap k L)
-  exact IsScalarTower.algebraMap_eq k L M
-
-private lemma enatCard_connectedComponents_fiber_isPullback
-    {X Y X' Y' : Scheme.{u}} (f : X ⟶ Y) (f' : X' ⟶ Y')
-    (i : X' ⟶ X) (g : Y' ⟶ Y) (h : IsPullback i f' f g) (y' : Y')
-    (K : Type u) [Field K] [Algebra (Y'.residueField y') K]
-    [Algebra (Y.residueField (g y')) K]
-    (hK : algebraMap (Y.residueField (g y')) K =
-      (algebraMap (Y'.residueField y') K).comp
-        (g.residueFieldMap y').hom) :
-    ENat.card (ConnectedComponents (geometricFiber f' y' K)) =
-      ENat.card (ConnectedComponents (geometricFiber f (g y') K)) := by
-  let : Algebra (Y.residueField (g y')) (Y'.residueField y') :=
-    RingHom.toAlgebra (g.residueFieldMap y').hom
-  have hf := isPullback_fiberToSpecResidueField_of_isPullback h y'
-  let e := hf.isoPullback
-  let i₁ := e.hom
-  let E : geometricFiber f' y' K ⟶
-      (pullback (pullback.snd (f.fiberToSpecResidueField (g y'))
-        (Spec.map (g.residueFieldMap y')))
-        (Spec.map (CommRingCat.ofHom (algebraMap (Y'.residueField y') K))) : Scheme) :=
-    pullback.map
-    (f'.fiberToSpecResidueField y')
-    (Spec.map (CommRingCat.ofHom (algebraMap (Y'.residueField y') K)))
-    (pullback.snd (f.fiberToSpecResidueField (g y'))
-      (Spec.map (g.residueFieldMap y')))
-    (Spec.map (CommRingCat.ofHom (algebraMap (Y'.residueField y') K)))
-    i₁ (𝟙 _) (𝟙 _) hf.isoPullback_hom_snd.symm (by simp)
-  have : IsIso E := by
-    dsimp only [E]
-    have hi : IsIso i₁ := e.isIso_hom
-    exact @CategoryTheory.Limits.pullback.map_isIso _ _ _ _ _ _ _ _
-      (f'.fiberToSpecResidueField y')
-      (Spec.map (CommRingCat.ofHom (algebraMap (Y'.residueField y') K)))
-      (inferInstance)
-      (pullback.snd (f.fiberToSpecResidueField (g y'))
-        (Spec.map (g.residueFieldMap y')))
-      (Spec.map (CommRingCat.ofHom (algebraMap (Y'.residueField y') K)))
-      (inferInstance) i₁ (𝟙 _) (𝟙 _) _ _ hi (inferInstance) (inferInstance)
-  have : IsScalarTower (Y.residueField (g y')) (Y'.residueField y') K :=
-    IsScalarTower.of_algebraMap_eq (fun x ↦ DFunLike.congr_fun hK x)
-  exact (enatCard_connectedComponents_iso (asIso E)).trans
-    (enatCard_connectedComponents_pullback_assoc
-      (k := Y.residueField (g y')) (L := Y'.residueField y') (M := K)
-      (f.fiberToSpecResidueField (g y')))
-
-/-- The number of geometric connected components of each fibre of a morphism of schemes. -/
-@[stacks 055F "the function",
-  ega "III 4.3.4" "geom. # of components",
-  ega "IV 15.5.3",
-  ega "IV 4.5.2" "more general"]
+/-- The number of connected components of the geometric fibre of `f` at each point.  See also [EGA
+IV, 4.5.2]. -/
+@[stacks 055F "the function", ega "III 4.3.4" "geom. # of components", ega "IV 15.5.3"]
 def numGeometricConnectedComponents (f : X ⟶ Y) : Y → ℕ∞ := fun y ↦
   ENat.card (ConnectedComponents
     (geometricFiber f y (SeparableClosure (Y.residueField y))))
 
-/-- Computing the number of connected components after extending a fibre to any separably closed
-extension gives the canonical number of geometric connected components. -/
-@[stacks 055F "well-definedness", ega "IV 15.5.3" "more general"]
+/-- The number of connected components of the geometric fibre over a separably closed extension `K`
+of `κ(y)` does not depend on `K`.  See also [EGA IV, 15.5.3]. -/
+@[stacks 055F "well-definedness"]
 theorem enatCard_connectedComponents_fiberBaseChange (f : X ⟶ Y) (y : Y)
     (K : Type u) [Field K] [Algebra (Y.residueField y) K] [IsSepClosed K] :
     ENat.card (ConnectedComponents (geometricFiber f y K)) =
       numGeometricConnectedComponents f y := by
-  unfold numGeometricConnectedComponents
-  let K₀ := SeparableClosure (Y.residueField y)
-  let Z := f.fiberToSpecResidueField y
   obtain ⟨M, _, _, _, _, _, _⟩ :=
-    exists_common_extension (Y.residueField y) K₀ K
+    exists_common_extension (Y.residueField y) (SeparableClosure (Y.residueField y)) K
   have h (L : Type u) [Field L] [Algebra (Y.residueField y) L] [IsSepClosed L]
       [Algebra L M] [IsScalarTower (Y.residueField y) L M] :
       ENat.card (ConnectedComponents (geometricFiber f y L)) =
-        ENat.card (ConnectedComponents (geometricFiber f y M)) := by
-    have h₁ := enatCard_connectedComponents_pullback (k := L) (L := M)
-      (pullback.snd Z (Spec.map (CommRingCat.ofHom (algebraMap (Y.residueField y) L))))
-    have h₂ := enatCard_connectedComponents_pullback_assoc (k := Y.residueField y)
-      (L := L) (M := M) Z
-    dsimp [geometricFiber, Z] at h₁ h₂ ⊢
-    exact h₁.symm.trans h₂
-  exact (h K).trans (h K₀).symm
+        ENat.card (ConnectedComponents (geometricFiber f y M)) :=
+    (enatCard_connectedComponents_pullback (L := M) (pullback.snd (f.fiberToSpecResidueField y)
+      (Spec.map (CommRingCat.ofHom (algebraMap (Y.residueField y) L))))).symm.trans
+        (enatCard_connectedComponents_iso (geometricFiberIso f y L M))
+  exact (h K).trans (h (SeparableClosure (Y.residueField y))).symm
 
-/-- The number of geometric connected components of fibres is preserved by arbitrary base
-change. -/
+/-- The number of connected components of the geometric fibres is compatible with base change. -/
 @[stacks 055F "base change"]
 theorem numGeometricConnectedComponents_eq_of_isPullback
     {X' Y' : Scheme.{u}} (f : X ⟶ Y) (f' : X' ⟶ Y') (i : X' ⟶ X) (g : Y' ⟶ Y)
     (h : IsPullback i f' f g) :
     numGeometricConnectedComponents f' = numGeometricConnectedComponents f ∘ g := by
   funext y'
-  let : Algebra (Y.residueField (g y')) (Y'.residueField y') :=
-    (g.residueFieldMap y').hom.toAlgebra
   let K := SeparableClosure (Y'.residueField y')
-  let : Field K := inferInstance
-  let : Algebra (Y'.residueField y') K := inferInstance
-  have h₁ := enatCard_connectedComponents_fiberBaseChange f' y' K
-  have h₂ := enatCard_connectedComponents_fiberBaseChange f (g y') K
-  have hb := enatCard_connectedComponents_fiber_isPullback f f' i g h y' K (by rfl)
-  exact h₁.symm.trans (hb.trans h₂)
+  let : Algebra (Y.residueField (g y')) K :=
+    ((algebraMap (Y'.residueField y') K).comp (g.residueFieldMap y').hom).toAlgebra
+  exact (enatCard_connectedComponents_iso (geometricFiberIsoOfIsPullback h y' K rfl)).trans
+    (enatCard_connectedComponents_fiberBaseChange f (g y') K)
 
 end AlgebraicGeometry
 

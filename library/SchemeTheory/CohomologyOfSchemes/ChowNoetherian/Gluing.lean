@@ -2,46 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ChowNoetherian/Gluing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.CohomologyOfSchemes.ChowNoetherian.Dominance
 public import SchemeTheory.LimitsOfSchemes.ProjectiveSpace
+public import SchemeTheory.MorphismsOfSchemes.LimitMorphismAt.Dominant
 
 /-!
-# Gluing the proper charts of Chow's lemma along a common dense open
+# Gluing proper morphisms along a common dense open
 
-Having immersed the common dense open `U` of a finite affine cover `X = ⋃ Vᵢ` into a scheme `P`
-projective over `S`, the Stacks proof of Chow's lemma over a Noetherian base (Tag 0200) forms,
-for each `i`, the fibre product of the scheme-theoretic image of `U` in `P` with `Vᵢ`, and glues
-these along the open subscheme of `P` they cover. The glued morphism to `X` is proper because it
-is proper over each `Vᵢ`, and it is an isomorphism over `U` because each chart already contains
-the whole inverse image of `U`.
-
-This file contains those two steps.
+Proper morphisms that are isomorphisms over one dense open glue.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_chart_of_image`: over an affine open `V ⊇ U` of `X`, the
-  scheme-theoretic image of `U` in `P` carries a proper chart.
-* `AlgebraicGeometry.exists_modification_of_dense_charts`: compatible proper charts over an open
-  cover of `X`, all containing a common scheme-theoretically dominant open `U`, glue to a proper
-  morphism to `X` which is an isomorphism over `U`.
-
-## Implementation notes
-
-`exists_chart_of_image` gets properness of its chart by factoring the comparison morphism
-`a.image ⟶ j.image` through a projective space over `S`: both composites are proper, so the
-comparison is proper by cancellation, and the chart is its base change.
-
-The gluing in `exists_modification_of_dense_charts` is `Scheme.Cover.glueMorphisms` over the
-cover of `O = ⨆ i, range (j i)` by the charts. Its cocycle condition is checked on `U`, where
-all the charts agree by construction, and propagated by
-`AlgebraicGeometry.eq_of_comp_isSchemeTheoreticallyDominant` — the target `X` is separated over
-`S`, which is where the separatedness hypothesis of Chow's lemma is used. Properness of the
-glued morphism is then Zariski-local on `X`, and over each member of the cover it follows from
-`AlgebraicGeometry.isIso_pullbackLift_of_isProper_of_isDominant`.
+* `AlgebraicGeometry.exists_chart_of_image`: let a dense open `U` of `X` be immersed into a proper
+  scheme `P` over `S`. The scheme-theoretic image of `U` contains a scheme proper over a given open
+  `V` that contains `U`.
+* `AlgebraicGeometry.exists_modification_of_dense_charts`: proper morphisms to the members of an
+  open covering of `X`, all isomorphisms over a common dense open `U`, glue to a proper morphism to
+  `X` which is an isomorphism over `U`.
 
 ## References
 
@@ -56,10 +38,9 @@ namespace AlgebraicGeometry
 
 universe u v
 
-/-- **The scheme-theoretic image of a dense open chart has a proper chart over each affine open
-of `X` containing it.** Here `a : U ⟶ P` is the chart of `U` in a scheme `P` proper over `S`,
-`j` is the chart of `V` in a projective space over `S`, and `r` is the projection of `P` onto
-that projective space through which `a` factors. -/
+/-- Let `U ⊆ V` be opens of `X` and let `U` be immersed into a proper scheme `P` over `S`.  An open
+subscheme of the scheme-theoretic image of `U` in `P` is proper over `V` and contains the inverse
+image of `U`. -/
 theorem exists_chart_of_image {X S P : Scheme.{u}} (f : X ⟶ S) (q : P ⟶ S) [IsProper q]
     (U V : X.Opens) (hUV : U ≤ V) (a : U.toScheme ⟶ P) [IsImmersion a] [QuasiCompact a] (n : ℕ)
     (j : V.toScheme ⟶ ProjectiveSpace n S) [IsImmersion j] [QuasiCompact j]
@@ -68,7 +49,7 @@ theorem exists_chart_of_image {X S P : Scheme.{u}} (f : X ⟶ S) (q : P ⟶ S) [
     ∃ (W : Scheme.{u}) (e : W ⟶ a.image) (p : W ⟶ V.toScheme) (s : U.toScheme ⟶ W),
       IsOpenImmersion e ∧ IsProper p ∧ s ≫ e = a.toImage ∧ s ≫ p = X.homOfLE hUV ∧
         e ≫ a.imageι ≫ q = p ≫ V.ι ≫ f := by
-  have : IsSchemeTheoreticallyDominant a.toImage := isSchemeTheoreticallyDominant_toImage a
+  have : IsSchemeTheoreticallyDominant a.toImage := a.isSchemeTheoreticallyDominant_toImage
   have hk : j.imageι.ker ≤ (a.imageι ≫ r).ker := by
     rw [Scheme.Hom.imageι, Scheme.IdealSheafData.ker_subschemeι]
     have H : (a.toImage ≫ (a.imageι ≫ r)).ker = (a.imageι ≫ r).ker := by
@@ -91,8 +72,8 @@ theorem exists_chart_of_image {X S P : Scheme.{u}} (f : X ⟶ S) (q : P ⟶ S) [
     pullback.lift_fst _ _ _, pullback.lift_snd _ _ _, ?_⟩
   rw [← hr'base, pullback.condition_assoc, Scheme.Hom.toImage_imageι_assoc, hj]
 
-/-- Scheme-theoretic dominance of `a` descends to `b` along an open immersion `c` with
-`b ≫ c = a`. -/
+/-- Scheme-theoretic dominance of `a` descends to `b` along an open immersion `c` with `b ≫ c = a`.
+-/
 private theorem isSchemeTheoreticallyDominant_of_comp_eq {A B C : Scheme.{u}} (b : A ⟶ B)
     (c : B ⟶ C) (a : A ⟶ C) (hbc : b ≫ c = a) [IsOpenImmersion c] [QuasiCompact a]
     [IsSchemeTheoreticallyDominant a] : IsSchemeTheoreticallyDominant b := by
@@ -109,10 +90,68 @@ private theorem snd_of_comp_eq_of_isDominant {X Y U V : Scheme.{u}}
   refine (P.cancel_left_of_respectsIso (pullback.lift a b h) _).mp ?_
   rwa [pullback.lift_snd]
 
-/-- **Compatible proper charts over an open cover of `X` glue to a proper modification which is
-an isomorphism over the common dense open.** The charts `W i` sit inside a scheme `Z` separated
-over `S` by open immersions `j i`, map properly to the members `V i` of an open cover of `X`,
-and all contain the fixed open `U` of `X` by maps `s i` compatible with both. -/
+/-- Two morphisms from opens `W` and `W'` of a scheme `O` over `S` to a separated scheme over `S`
+agree on the intersection if they agree on a scheme-theoretically dense open of `O` contained in
+both. -/
+private theorem fst_comp_eq_snd_comp_of_dominant {X S O U W W' : Scheme.{u}} (f : X ⟶ S)
+    [IsSeparated f] (r : O ⟶ S) (t : U ⟶ O) [QuasiCompact t] [IsSchemeTheoreticallyDominant t]
+    (k : W ⟶ O) (k' : W' ⟶ O) [IsOpenImmersion k] [IsOpenImmersion k'] (p : W ⟶ X) (p' : W' ⟶ X)
+    (s : U ⟶ W) (s' : U ⟶ W') (hs : s ≫ k = t) (hs' : s' ≫ k' = t) (hp : k ≫ r = p ≫ f)
+    (hp' : k' ≫ r = p' ≫ f) (hsp : s ≫ p = s' ≫ p') :
+    pullback.fst k k' ≫ p = pullback.snd k k' ≫ p' := by
+  let b := pullback.lift s s' (hs.trans hs'.symm)
+  have hb : b ≫ pullback.fst k k' = s := pullback.lift_fst _ _ _
+  have hb' : b ≫ pullback.snd k k' = s' := pullback.lift_snd _ _ _
+  have := isSchemeTheoreticallyDominant_of_comp_eq b (pullback.fst k k' ≫ k) t
+    (by rw [reassoc_of% hb, hs])
+  refine eq_of_comp_isSchemeTheoreticallyDominant b _ _ f ?_ ?_
+  · rw [Category.assoc, Category.assoc, ← hp, ← hp', pullback.condition_assoc]
+  · rw [reassoc_of% hb, reassoc_of% hb', hsp]
+
+/-- Let `V i` be an open covering of `X` whose members contain an open `U`, and let `W i` be an open
+covering of a separated scheme `O` over `S` whose members contain `U` and are proper over `V i`.
+Then `O` is proper over `X`, by a morphism which is an isomorphism over `U`. -/
+private theorem exists_isProper_of_dense_charts {X S O : Scheme.{u}} (f : X ⟶ S) [IsSeparated f]
+    (r : O ⟶ S) [IsSeparated r] (U : X.Opens) (t : U.toScheme ⟶ O) [IsOpenImmersion t]
+    [QuasiCompact t] [IsSchemeTheoreticallyDominant t] {I : Type u} [Nonempty I]
+    (V : I → X.Opens) (hV : IsOpenCover V) (hUV : ∀ i, U ≤ V i) (W : I → Scheme.{u})
+    (k : ∀ i, W i ⟶ O) (p : ∀ i, W i ⟶ (V i).toScheme) (s : ∀ i, U.toScheme ⟶ W i)
+    [∀ i, IsOpenImmersion (k i)] [∀ i, IsProper (p i)] (hk : ∀ x : O, ∃ i, x ∈ Set.range (k i))
+    (hsk : ∀ i, s i ≫ k i = t) (hsp : ∀ i, s i ≫ p i = X.homOfLE (hUV i))
+    (hbase : ∀ i, k i ≫ r = p i ≫ (V i).ι ≫ f) :
+    ∃ π : O ⟶ X, IsProper π ∧ r = π ≫ f ∧ t ≫ π = U.ι ∧ IsIso (π ∣_ U) := by
+  have hsι (i) : s i ≫ p i ≫ (V i).ι = U.ι := by rw [reassoc_of% hsp i, Scheme.homOfLE_ι]
+  let C : O.OpenCover :=
+    { I₀ := I, X := W, f := k
+      mem₀ := (Scheme.presieve₀_mem_precoverage_iff _).mpr ⟨hk, inferInstance⟩ }
+  have hcompat (i i' : I) := fst_comp_eq_snd_comp_of_dominant f r t (k i) (k i') (p i ≫ (V i).ι)
+    (p i' ≫ (V i').ι) (s i) (s i') (hsk i) (hsk i') (by rw [hbase, Category.assoc])
+    (by rw [hbase, Category.assoc]) (by rw [hsι, hsι])
+  let π : O ⟶ X := C.glueMorphisms (fun i => p i ≫ (V i).ι) hcompat
+  have hkπ (i : I) : k i ≫ π = p i ≫ (V i).ι := C.ι_glueMorphisms _ hcompat i
+  have hπ : r = π ≫ f := C.hom_ext _ _ fun i => by
+    change k i ≫ r = k i ≫ π ≫ f
+    rw [hbase, reassoc_of% hkπ i]
+  have htπ : t ≫ π = U.ι := by
+    let i : I := Classical.choice inferInstance
+    rw [← hsk i, Category.assoc, hkπ, hsι]
+  have : IsSeparated (π ≫ f) := hπ ▸ inferInstance
+  have : IsSeparated π := IsSeparated.of_comp π f
+  have hproper (i : I) : IsProper (pullback.snd π (V i).ι) := by
+    have : IsDominant (s i ≫ k i) := hsk i ▸ inferInstance
+    have : IsDominant (k i) := IsDominant.of_comp (s i) (k i)
+    exact snd_of_comp_eq_of_isDominant (P := @IsProper) (k i) (p i) (V i).ι π (hkπ i) inferInstance
+  have : IsIso (pullback.snd π U.ι) :=
+    snd_of_comp_eq_of_isDominant (P := MorphismProperty.isomorphisms Scheme) t (𝟙 U.toScheme) U.ι
+      π (by rw [htπ, Category.id_comp]) (MorphismProperty.isomorphisms.infer_property _)
+  refine ⟨π, (IsZariskiLocalAtTarget.iff_of_openCover (P := @IsProper)
+    (X.openCoverOfIsOpenCover V hV)).mpr hproper, hπ, htπ, ?_⟩
+  rw [morphismRestrict]
+  infer_instance
+
+/-- Let `V i` be an open covering of `X` whose members contain an open `U`, and let `W i` be opens
+of a separated scheme `Z` over `S` which contain `U`, are proper over `V i` and agree over `U`.  The
+`W i` glue to a proper morphism to `X` which is an isomorphism over `U`. -/
 theorem exists_modification_of_dense_charts {X S Z : Scheme.{u}} (f : X ⟶ S) [IsSeparated f]
     (q : Z ⟶ S) [IsSeparated q] (U : X.Opens) (a : U.toScheme ⟶ Z) [IsOpenImmersion a]
     [QuasiCompact a] [IsSchemeTheoreticallyDominant a] {I : Type u} [Nonempty I]
@@ -124,82 +163,27 @@ theorem exists_modification_of_dense_charts {X S Z : Scheme.{u}} (f : X ⟶ S) [
     ∃ (Y : Scheme.{u}) (e : Y ⟶ Z) (π : Y ⟶ X) (t : U.toScheme ⟶ Y),
       IsOpenImmersion e ∧ IsProper π ∧ e ≫ q = π ≫ f ∧ t ≫ e = a ∧ t ≫ π = U.ι ∧
         IsIso (π ∣_ U) := by
-  classical
   let O : Z.Opens := ⨆ i, (j i).opensRange
   have hjO (i) : Set.range (j i) ⊆ Set.range O.ι := by
     rw [Scheme.Opens.range_ι]
     exact le_iSup (fun i => (j i).opensRange) i
   let k (i) : W i ⟶ O.toScheme := IsOpenImmersion.lift O.ι (j i) (hjO i)
   have hk (i) : k i ≫ O.ι = j i := IsOpenImmersion.lift_fac _ _ _
-  have haO : Set.range a ⊆ Set.range O.ι := by
-    let i : I := Classical.choice inferInstance
-    rw [← hsj i]
-    exact (Set.range_comp_subset_range (s i) (j i)).trans (hjO i)
-  let t : U.toScheme ⟶ O.toScheme := IsOpenImmersion.lift O.ι a haO
-  have ht : t ≫ O.ι = a := IsOpenImmersion.lift_fac _ _ _
-  have hsk (i) : s i ≫ k i = t := by
-    apply (cancel_mono O.ι).mp
-    simp only [Category.assoc, hk, ht, hsj]
-  have hcompat (i i' : I) :
-      pullback.fst (k i) (k i') ≫ p i ≫ (V i).ι =
-        pullback.snd (k i) (k i') ≫ p i' ≫ (V i').ι := by
-    let b := pullback.lift (s i) (s i') ((hsk i).trans (hsk i').symm)
-    let c := pullback.fst (k i) (k i') ≫ k i ≫ O.ι
-    have hbc : b ≫ c = a := by
-      change pullback.lift (s i) (s i') _ ≫ pullback.fst (k i) (k i') ≫ k i ≫ O.ι = a
-      rw [pullback.lift_fst_assoc, ← Category.assoc, hsk, ht]
-    have := isSchemeTheoreticallyDominant_of_comp_eq b c a hbc
-    apply eq_of_comp_isSchemeTheoreticallyDominant b _ _ f
-    · simp only [Category.assoc, ← hbase]
-      rw [← hk i, ← hk i']
-      simp only [← Category.assoc, pullback.condition]
-    · change pullback.lift (s i) (s i') ((hsk i).trans (hsk i').symm) ≫
-          pullback.fst (k i) (k i') ≫ p i ≫ (V i).ι =
-        pullback.lift (s i) (s i') ((hsk i).trans (hsk i').symm) ≫
-          pullback.snd (k i) (k i') ≫ p i' ≫ (V i').ι
-      rw [pullback.lift_fst_assoc, pullback.lift_snd_assoc, ← Category.assoc, ← Category.assoc,
-        hsp, hsp, Scheme.homOfLE_ι, Scheme.homOfLE_ι]
-  let C : O.toScheme.OpenCover :=
-    { I₀ := I
-      X := W
-      f := k
-      mem₀ := by
-        rw [Scheme.presieve₀_mem_precoverage_iff]
-        refine ⟨fun x => ?_, inferInstance⟩
-        obtain ⟨i, y, hy⟩ := Opens.mem_iSup.mp x.2
-        exact ⟨i, y, O.ι.isOpenEmbedding.injective (by rw [← hk i] at hy; exact hy)⟩ }
-  let π : O.toScheme ⟶ X := C.glueMorphisms (fun i => p i ≫ (V i).ι) hcompat
-  have hkπ (i : I) : k i ≫ π = p i ≫ (V i).ι := C.ι_glueMorphisms _ hcompat i
-  have hπkey (i : I) : k i ≫ (O.ι ≫ q) = k i ≫ (π ≫ f) := by
-    rw [← Category.assoc, ← Category.assoc, hk, hkπ, Category.assoc, hbase]
-  have hπbase : O.ι ≫ q = π ≫ f := C.hom_ext _ _ hπkey
-  have : IsSeparated (π ≫ f) := by rw [← hπbase]; infer_instance
-  have : IsSeparated π := IsSeparated.of_comp π f
-  have htπ : t ≫ π = U.ι := by
-    let i : I := Classical.choice inferInstance
-    rw [← hsk i, Category.assoc, hkπ, ← Category.assoc, hsp, Scheme.homOfLE_ι]
-  have := isSchemeTheoreticallyDominant_of_comp_eq t O.ι a ht
+  let i₀ : I := Classical.choice inferInstance
+  let t : U.toScheme ⟶ O.toScheme := s i₀ ≫ k i₀
+  have ht : t ≫ O.ι = a := by rw [Category.assoc, hk, hsj]
+  have : IsOpenImmersion (t ≫ O.ι) := ht ▸ inferInstance
+  have : IsOpenImmersion t := IsOpenImmersion.of_comp t O.ι
   have : QuasiCompact (t ≫ O.ι) := ht ▸ inferInstance
   have : QuasiCompact t := QuasiCompact.of_comp t O.ι
-  have hproper (i : I) : IsProper (pullback.snd π (V i).ι) := by
-    have hdom : IsDominant (s i ≫ k i) := by
-      rw [hsk]
-      infer_instance
-    have : IsDominant (k i) := IsDominant.of_comp (s i) (k i)
-    exact snd_of_comp_eq_of_isDominant (P := @IsProper) (k i) (p i) (V i).ι π (hkπ i) inferInstance
-  have hc : IsOpenCover V := by
-    refine top_le_iff.mp fun x _ => ?_
-    obtain ⟨i, hi⟩ := hcover x
-    exact Opens.mem_iSup.mpr ⟨i, hi⟩
-  have : IsProper π :=
-    (IsZariskiLocalAtTarget.iff_of_openCover (P := @IsProper)
-      (X.openCoverOfIsOpenCover V hc)).mpr hproper
-  have htid : t ≫ π = 𝟙 U.toScheme ≫ U.ι := by simpa using htπ
-  have hiso : IsIso (pullback.snd π U.ι) :=
-    snd_of_comp_eq_of_isDominant (P := MorphismProperty.isomorphisms Scheme) t (𝟙 U.toScheme) U.ι
-      π htid (MorphismProperty.isomorphisms.infer_property _)
-  refine ⟨O.toScheme, O.ι, π, t, inferInstance, inferInstance, hπbase, ht, htπ, ?_⟩
-  rw [morphismRestrict]
-  infer_instance
+  have := isSchemeTheoreticallyDominant_of_comp_eq t O.ι a ht
+  have hV : IsOpenCover V := top_le_iff.mp fun x _ => Opens.mem_iSup.mpr (hcover x)
+  obtain ⟨π, hπ, hπf, htπ, hiso⟩ := exists_isProper_of_dense_charts f (O.ι ≫ q) U t V hV hUV W k p s
+    (fun x => by
+      obtain ⟨i, y, hy⟩ := Opens.mem_iSup.mp x.2
+      exact ⟨i, y, O.ι.isOpenEmbedding.injective (by rw [← hk i] at hy; exact hy)⟩)
+    (fun i => (cancel_mono O.ι).mp (by rw [Category.assoc, hk, hsj, ht])) hsp
+    fun i => by rw [reassoc_of% hk i, hbase]
+  exact ⟨O.toScheme, O.ι, π, t, inferInstance, hπ, hπf, ht, htπ, hiso⟩
 
 end AlgebraicGeometry

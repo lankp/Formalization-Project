@@ -2,72 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmpleChartsOverBase/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.AmpleEventualGeneration.Basic
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveFromSections.Basic
 public import SchemeTheory.ConstructionsOfSchemes.AmpleImmersionReduction.Generation
 public import SchemeTheory.ConstructionsOfSchemes.ProjGlobalSectionsAppTop.Consumers
 public import SchemeTheory.PropertiesOfSchemes.SectionExtension.AmpleConsumers
 
 /-!
-# Step 1 of Stacks Tag 01VS, with the clause over the base
+# Affine charts of an ample module over a base
 
-Step 1 of the proof of [Stacks, Tag 01VS] asks for a *finite* family of global sections of one
-common positive tensor power of an ample `L` whose nonvanishing opens are affine, cover `X`, **and
-each map into an affine open of the base `S`**. The last clause is what step 2 of the source
-consumes: it is the clause that makes the ring map `𝒪_S(Vᵢ) → 𝒪_X(X_{aᵢ})` a map of rings of
-global sections of two affine schemes, so that [Stacks, Tag 01T2] applies to it.
-
-`DCAG.AmpleImmersionReduction.exists_generating_family_of_isAmple` already supplies the family
-without that clause, and
-`../AmpleImmersionReduction/Basic.lean` records in its step 1 that the clause is missing and that
-its signature "mentions no base scheme at all", so the refinement was folded into the hypothesis
-`DCAG.AmpleImmersionReduction.ChartImmersion`. This file proves the clause instead.
-
-## The argument
-
-The refinement costs nothing beyond ampleness, because ampleness gives a *basis*, not merely a
-cover. For `x : X` pick any affine open `V ∋ f(x)` of `S` — the affine opens of a scheme are a
-basis, `AlgebraicGeometry.Scheme.isBasis_affineOpens` — and then apply clause (4) of
-[Stacks, Tag 01Q3] to the open `f⁻¹(V) ∋ x`:
-`DCAG.SectionExtension.isBasisAffineNonvanishing_of_isAmple` returns a degree `n ≥ 1` and a
-global section `s` of `L ^⊗ n` with `X_s` affine, containing `x` and **contained in `f⁻¹(V)`**.
-Quasi-compactness of `X` (part of ampleness) cuts the resulting cover down to a finite subfamily,
-and `DCAG.FinGenFromCover.exists_common_degree_family` equalises the degrees by replacing each
-member with a power of itself — which leaves `X_{aᵢ}` *unchanged*, so both the affineness and the
-containment in `f⁻¹(Vᵢ)` survive the equalisation. That is the whole point of stating the
-equalisation with `nvLocus L (a' i) = nvLocus L (a i)` rather than with an inclusion.
+Let `ℒ` be an ample invertible module on `X` and `f : X ⟶ S` a morphism. Finitely many sections of
+one power of `ℒ` have affine nonvanishing opens that cover `X`, each with image in an affine open of
+`S`. This is the first step of the embedding into projective space.
 
 ## Main results
 
-* `DCAG.AmpleChartsOverBase.exists_pos_affine_nvOpen_le_preimage`: the pointwise form — every
-  point of `X` lies in an affine `X_s`, for `s` a global section of a positive power of `L`, which
-  maps into an affine open of `S`.
-* `DCAG.AmpleChartsOverBase.exists_generating_family_over_of_isAmple`: **step 1 of
-  [Stacks, Tag 01VS] in full**, with every clause the source states. It is
-  `DCAG.AmpleImmersionReduction.exists_generating_family_of_isAmple` plus the clause over the
-  base.
-
-## What this does *not* do
-
-It does not prove `DCAG.AmpleImmersionReduction.ChartImmersion`, and it attaches no tag. Beyond
-step 1 that condition still owes the finite type generators of [Stacks, Tag 01T2], the
-equalisation of the degrees of those generators' numerators against the degree produced here, and
-the passage from surjectivity on each chart to `AlgebraicGeometry.IsImmersion`. What this file
-supplies towards it is exactly the cover refinement.
-
-The degree produced here is in general *larger* than the one
-`DCAG.AmpleImmersionReduction.exists_generating_family_of_isAmple` produces, and neither is
-canonical: both are products of the degrees occurring in one `Classical.choice`-chosen finite
-subcover.
+* `DCAG.AmpleChartsOverBase.exists_pos_affine_nvOpen_le_preimage`: every point has an affine
+  neighbourhood `X_s` with image in an affine open of `S`.
+* `DCAG.AmpleChartsOverBase.exists_generating_family_over_of_isAmple`: the family of sections.
+* `DCAG.AmpleChartsOverBase.exists_generating_family_finiteType_of_isAmple`: if `f` is locally of
+  finite type, the rings of the charts are of finite type over those of the affine opens of `S`.
 
 ## References
 
-* [Stacks Project, Tag 01VS](https://stacks.math.columbia.edu/tag/01VS)
 * [Stacks Project, Tag 01Q3](https://stacks.math.columbia.edu/tag/01Q3)
 * [Stacks Project, Tag 01T2](https://stacks.math.columbia.edu/tag/01T2)
-* [Stacks Project, Tag 01NE](https://stacks.math.columbia.edu/tag/01NE)
+* [Stacks Project, Tag 01VS](https://stacks.math.columbia.edu/tag/01VS)
 -/
 
 @[expose] public noncomputable section
@@ -91,16 +58,8 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable {X : Scheme.{u}} (L : X.Modules) [DCAG.Ample.IsInvertibleModule X L]
 
-/-! ### The pointwise refinement -/
-
-/-- **Every point lies in an affine `X_s` mapping into an affine open of the base.** The degree is
-positive, `s` is a global section of that power of `L`, and `X_s` is affine.
-
-The affine opens of `S` are a basis, so an affine `V ∋ f(x)` can be chosen first; clause (4) of
-[Stacks, Tag 01Q3] — which ampleness supplies unconditionally, by
-`DCAG.SectionExtension.isBasisAffineNonvanishing_of_isAmple` — then produces `X_s` *inside*
-`f⁻¹(V)`. Ampleness is used as a basis statement and not as a cover statement, and that is the
-only reason the refinement is free. -/
+/-- For an ample `ℒ` on `X` and a morphism `f : X ⟶ S`, every point of `X` lies in an affine open
+`X_s`, for a section `s` of a positive power of `ℒ`, with image in an affine open of `S`. -/
 theorem exists_pos_affine_nvOpen_le_preimage (hL : IsAmple X L) {S : Scheme.{u}} (f : X ⟶ S)
     (x : X) :
     ∃ (n : ℕ) (s : Γ(tensorPowModule X L (n : ℤ), ⊤)) (V : S.Opens),
@@ -113,83 +72,53 @@ theorem exists_pos_affine_nvOpen_le_preimage (hL : IsAmple X L) {S : Scheme.{u}}
     DCAG.SectionExtension.isBasisAffineNonvanishing_of_isAmple X L hL x (f ⁻¹ᵁ V) hxV
   exact ⟨n, s, V, hn, hV, haff, hxs, hsV⟩
 
-/-! ### Step 1 of Stacks Tag 01VS -/
+/-- A finite family of global sections, indexed by `Fin (n + 1)` after adding zeros. -/
+theorem exists_fin_family {M : X.Modules} {ι : Type*} [Finite ι] (t : ι → Γ(M, ⊤)) :
+    ∃ (n : ℕ) (s : Fin (n + 1) → Γ(M, ⊤)) (φ : ι → Fin (n + 1)),
+      (∀ i, s (φ i) = t i) ∧ ∀ j, s j = 0 ∨ ∃ i, φ i = j := by
+  obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin ι
+  exact ⟨n, Fin.lastCases 0 fun k ↦ t (e.symm k), fun i ↦ (e i).castSucc, fun i ↦ by simp,
+    Fin.lastCases (Or.inl (by simp)) fun k ↦ Or.inr ⟨e.symm k, by simp⟩⟩
 
-/-- **Step 1 of the proof of [Stacks, Tag 01VS], with every clause the source states.** From
-ampleness alone: one degree `N ≥ 1`, a family of global sections of `L ^⊗ N` indexed by
-`Fin (n + 1)` which generates every stalk, whose nonvanishing opens are affine, **and each of
-which maps into an affine open of `S`**.
-
-This is `DCAG.AmpleImmersionReduction.exists_generating_family_of_isAmple` with the last clause
-added. The construction is that theorem's, run on
-`DCAG.AmpleChartsOverBase.exists_pos_affine_nvOpen_le_preimage` instead of on the pointwise
-cover with no base clause, and it goes through because
-`DCAG.FinGenFromCover.exists_common_degree_family` leaves each `X_{aᵢ}` unchanged while
-equalising degrees. The padding index carries the zero section, whose nonvanishing open is `⊥`;
-it maps into the affine open `⊥` of `S`. -/
+/-- For an ample `ℒ` on `X` and a morphism `f : X ⟶ S`, finitely many global sections of one
+positive power of `ℒ` generate it, and their nonvanishing opens are affine, each with image in an
+affine open of `S`. -/
 theorem exists_generating_family_over_of_isAmple (hL : IsAmple X L) {S : Scheme.{u}} (f : X ⟶ S) :
     ∃ (N : ℕ) (n : ℕ) (s : Fin (n + 1) → Γ(tensorPowModule X L (N : ℤ), ⊤)),
       1 ≤ N ∧ GeneratesStalks s ∧ (∀ i, IsAffineOpen (nvCover s i)) ∧
         ∀ i, ∃ V : S.Opens, IsAffineOpen V ∧ nvCover s i ≤ f ⁻¹ᵁ V := by
-  classical
   have := hL.compactSpace
   choose m a V hm hVaff haff hmem hle using exists_pos_affine_nvOpen_le_preimage L hL f
   obtain ⟨F, hF⟩ := isCompact_univ.elim_finite_subcover
-    (fun y : X => (nvOpen (tensorPowModule X L (m y : ℤ)) (a y) : Set X))
-    (fun y => (nvOpen (tensorPowModule X L (m y : ℤ)) (a y)).2)
-    fun x _ => Set.mem_iUnion.mpr ⟨x, hmem x⟩
-  choose b hb using fun y : X =>
+    (fun y : X ↦ (nvOpen (tensorPowModule X L (m y : ℤ)) (a y) : Set X))
+    (fun y ↦ (nvOpen (tensorPowModule X L (m y : ℤ)) (a y)).2)
+    fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hmem x⟩
+  choose b hb using fun y : X ↦
     DCAG.AmpleFiniteAvoidance.exists_powSections_nvLocus_eq L (m y) (a y)
-  obtain ⟨N, b', hN, hb'⟩ :=
-    DCAG.FinGenFromCover.exists_common_degree_family L (ι := {y : X // y ∈ F})
-      (fun i => m i.1) (fun i => hm i.1) fun i => b i.1
-  choose t ht using fun i : {y : X // y ∈ F} =>
-    DCAG.FinGenFromCover.exists_global_nonvanishingLocus_eq L N (b' i)
-  set eqv := F.equivFin
-  set s : Fin (F.card + 1) → Γ(tensorPowModule X L (N : ℤ), ⊤) :=
-    Fin.lastCases 0 fun j => t (eqv.symm j) with hs
-  -- The padding chart is `⊥`, and the equalised family has exactly the original charts.
-  have hlast : nvCover s (Fin.last _) = ⊥ := by
-    rw [hs, nvCover, Fin.lastCases_last]
+  obtain ⟨N, b', hN, hb'⟩ := DCAG.FinGenFromCover.exists_common_degree_family L
+    (ι := {y : X // y ∈ F}) (fun i ↦ m i.1) (fun i ↦ hm i.1) fun i ↦ b i.1
+  choose t ht using fun i : {y : X // y ∈ F} ↦
+    DCAG.SectionExtension.exists_tensorPow_section_nonvanishingLocus_eq L N (b' i)
+  obtain ⟨n, s, φ, hs, h0⟩ := exists_fin_family t
+  have hcs (i) : nvCover s (φ i) = nvOpen (tensorPowModule X L (m i.1 : ℤ)) (a i.1) := by
     refine TopologicalSpace.Opens.ext ?_
-    rw [DCAG.NonvanishingOpen.coe_nonvanishingOpen, nonvanishingLocus_zero]
-    rfl
-  have hcs : ∀ j, nvCover s j.castSucc = nvOpen (tensorPowModule X L (m (eqv.symm j).1 : ℤ))
-      (a (eqv.symm j).1) := fun j => by
-    rw [hs, nvCover, Fin.lastCases_castSucc]
-    refine TopologicalSpace.Opens.ext ?_
-    rw [DCAG.NonvanishingOpen.coe_nonvanishingOpen,
+    rw [nvCover, hs, DCAG.NonvanishingOpen.coe_nonvanishingOpen,
       DCAG.NonvanishingOpen.coe_nonvanishingOpen, ht, hb', hb]
-  have hP : ∀ i, IsAffineOpen (nvCover s i) ∧
-      ∃ V : S.Opens, IsAffineOpen V ∧ nvCover s i ≤ f ⁻¹ᵁ V := by
-    refine Fin.lastCases ?_ fun j => ?_
-    · rw [hlast]
+  have hP (j) : IsAffineOpen (nvCover s j) ∧
+      ∃ V : S.Opens, IsAffineOpen V ∧ nvCover s j ≤ f ⁻¹ᵁ V := by
+    obtain h | ⟨i, rfl⟩ := h0 j
+    · rw [show nvCover s j = ⊥ from TopologicalSpace.Opens.ext (by
+        rw [nvCover, h, DCAG.NonvanishingOpen.coe_nonvanishingOpen, nonvanishingLocus_zero]; simp)]
       exact ⟨isAffineOpen_bot X, ⊥, isAffineOpen_bot S, bot_le⟩
-    · rw [hcs]
-      exact ⟨haff _, V _, hVaff _, hle _⟩
-  refine ⟨N, F.card, s, hN, ?_, fun i => (hP i).1, fun i => (hP i).2⟩
-  refine DCAG.AmpleImmersionReduction.generatesStalks_of_forall_exists_mem _ fun x => ?_
+    · exact hcs i ▸ ⟨haff _, V _, hVaff _, hle _⟩
+  refine ⟨N, n, s, hN, DCAG.AmpleImmersionReduction.generatesStalks_of_forall_exists_mem _
+    fun x ↦ ?_, fun i ↦ (hP i).1, fun i ↦ (hP i).2⟩
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (hF (Set.mem_univ x))
-  exact ⟨(eqv ⟨y, hy⟩).castSucc, by rwa [hcs, Equiv.symm_apply_apply]⟩
+  exact ⟨φ ⟨y, hy⟩, by rwa [hcs]⟩
 
-/-! ### Step 2's first input, from Mathlib -/
-
-/-- **Step 1 of [Stacks, Tag 01VS] together with the first input of step 2.** On each chart of the
-refined cover the ring map `𝒪_S(Vᵢ) ⟶ 𝒪_X(X_{aᵢ})` is of finite type.
-
-This is [Stacks, Tag 01T2], and **it is in Mathlib**: `LocallyOfFiniteType` is registered as a
-`AlgebraicGeometry.HasRingHomProperty` for `RingHom.FiniteType`
-(`Mathlib/AlgebraicGeometry/Morphisms/FiniteType.lean`), and
-`AlgebraicGeometry.HasRingHomProperty.appLE` is exactly the statement that the induced map between
-the sections over an affine open of the target and an affine open of the source inside its
-preimage has the ring-level property. No project tag `01T2` exists anywhere in this repository, so
-the statement looks absent; the content is not.
-
-What makes it applicable is the clause over the base — without an affine `V` containing the image
-of the chart there is no affine source of the ring map, which is why this could not be stated
-against `DCAG.AmpleImmersionReduction.exists_generating_family_of_isAmple`. What remains of step
-2 is [Stacks, Tag 01PW]: writing the finitely many algebra generators this produces as ratios
-`a_{ij} / aᵢ^{e_{ij}}`, and equalising the resulting degrees against `N`. -/
+/-- Let `ℒ` be ample on `X` and `f : X ⟶ S` locally of finite type. Finitely many global sections of
+one positive power of `ℒ` generate it, and their nonvanishing opens `X_i` are affine with image in
+affine opens `V_i` of `S` such that `Γ(S, V_i) ⟶ Γ(X, X_i)` is of finite type. -/
 theorem exists_generating_family_finiteType_of_isAmple (hL : IsAmple X L) {S : Scheme.{u}}
     (f : X ⟶ S) [LocallyOfFiniteType f] :
     ∃ (N : ℕ) (n : ℕ) (s : Fin (n + 1) → Γ(tensorPowModule X L (N : ℤ), ⊤)),
@@ -197,11 +126,9 @@ theorem exists_generating_family_finiteType_of_isAmple (hL : IsAmple X L) {S : S
         ∀ i, ∃ (V : S.Opens) (_ : IsAffineOpen V) (e : nvCover s i ≤ f ⁻¹ᵁ V),
           RingHom.FiniteType (f.appLE V (nvCover s i) e).hom := by
   obtain ⟨N, n, s, hN, hgen, haff, hover⟩ := exists_generating_family_over_of_isAmple L hL f
-  refine ⟨N, n, s, hN, hgen, haff, fun i => ?_⟩
+  refine ⟨N, n, s, hN, hgen, haff, fun i ↦ ?_⟩
   obtain ⟨V, hV, hle⟩ := hover i
   exact ⟨V, hV, hle, AlgebraicGeometry.HasRingHomProperty.appLE @LocallyOfFiniteType f
     ‹LocallyOfFiniteType f› ⟨V, hV⟩ ⟨nvCover s i, haff i⟩ hle⟩
 
 end DCAG.AmpleChartsOverBase
-
-end

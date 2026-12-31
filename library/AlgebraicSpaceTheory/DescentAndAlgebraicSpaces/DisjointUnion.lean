@@ -5,10 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductCountable
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.CoproductDisjointEtaleCovering
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoproductQuasiCompact
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparisonTopologies
 
 /-!
 # An algebraic space as the disjoint union of open subspaces
@@ -44,9 +42,7 @@ variable {ι : Type u} [Finite ι] {U : ι → AlgebraicSpaces B S hS} {X : Alge
   (j : ∀ i, U i ⟶ X)
 
 /-- Finitely many open immersions of algebraic spaces with pairwise disjoint images that cover the
-points of the target exhibit it as the disjoint union of the sources, as a sheaf.  AxiomMath's
-`isColimit_cofan_of_disjoint_etaleCovering` is the property among algebraic spaces; the disjoint
-union of the sheaves is an algebraic space. -/
+points of the target exhibit it as the disjoint union of the sources, as a sheaf. -/
 theorem nonempty_isColimit_of_isOpenImmersion (hj : ∀ i, IsOpenImmersion B S hS (j i).hom)
     (hd : Pairwise fun i l ↦ Disjoint (Set.range (pointsMap B S hS _ (j i).hom))
       (Set.range (pointsMap B S hS _ (j l).hom)))
@@ -62,7 +58,7 @@ theorem nonempty_isColimit_of_isOpenImmersion (hj : ∀ i, IsOpenImmersion B S h
   have hW : IsColimit (Cofan.mk W w) :=
     isColimitOfReflects F ((isColimitMapCoconeCofanMkEquiv F _ _).symm hc)
   have hX : IsColimit (Cofan.mk X j) :=
-    isColimit_cofan_of_disjoint_etaleCovering B S hS j
+    isColimitCofanOfDisjointEtaleCovering B S hS j
       (fun i ↦ mono_of_isOpenImmersion B S hS _ (hj i))
       ⟨X.2, fun i ↦ (U i).2, fun i ↦ isEtale_of_isOpenImmersion B S hS (hj i),
         Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2 (hcov x)⟩ hd

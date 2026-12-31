@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/TransitionReindexComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -67,7 +67,7 @@ theorem transitionReindex_comp (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ 
     (k : W' ⟶ W) (f : W ⟶ V) :
     transitionReindex B S hS F (transitionReindex B S hS F α f) k =
       transitionReindex B S hS F α (k ≫ f) :=
-  (modulePullbackCompIsoAssoc B S hS).modulePullbackReindex_comp k f α
+  modulePullbackReindex_comp B S hS k f α
 
 /-- Reindexing the identification of the inverse images along two equal morphisms is the
 identification along the two composites. -/

@@ -2,84 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePushforwardUnitLaws.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardCompIsoAssoc
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
-# The unit laws of the composition comparisons of Stacks 03LU
+# The unit laws for the direct image of modules
 
-Stacks 03LU attaches to a morphism `f : X ⟶ Y` of algebraic spaces the direct image `f_*` of
-`𝒪`-modules together with the comparison `f_* ∘ g_* ≅ (f ≫ g)_*`.  Pseudofunctoriality of that
-assignment asks for an identification `(𝟙 X)_* ≅ 𝟭` and for three coherences: associativity,
-which is `AlgebraicGeometry.Space.modulePushforwardCompIso_assoc`, and the two unit laws.
-
-This file proves that the two unit laws carry **no information beyond the associativity
-coherence**: as soon as the direct image along an identity is isomorphic to the identity functor
-by *some* isomorphism, there is a canonical isomorphism — a normalisation of the given one
-against the comparison at `(𝟙 X, 𝟙 X)` — for which both unit laws hold.  The structure
-`AlgebraicGeometry.Space.ModulePushforwardCoherence` is therefore equivalent to the bare
-statement `∀ X, (𝟙 X)_* ≅ 𝟭`, which mentions no comparison and no coherence.
-
-The mechanism is general and is isolated in the `CategoryTheory.Functor` namespace.  Let
-`P : 𝒜 ⥤ 𝒜` carry a composition comparison `m : P ⋙ P ≅ P` and let `v : P ≅ 𝟭 𝒜` be arbitrary.
-Transporting `m` along `v` turns it into an automorphism of `𝟭 𝒜`, and dividing `v` by that
-automorphism gives the unique isomorphism `P ≅ 𝟭 𝒜` carrying `m` to the unitor; this is
-`CategoryTheory.Functor.idIsoOfCompIso`.  The associativity coherence, read at a single object,
-says exactly that a comparison `P ⋙ F ≅ F` is determined at the objects in the image of `P`,
-and naturality then propagates it to all objects, where it becomes the unit law for the
-normalised isomorphism.
+The isomorphisms $g_*f_* ≅ (g ∘ f)_*$ on modules on the small étale sites are associative. If
+$(id_X)_*$ is isomorphic to the identity functor for every $X$, there are such isomorphisms for
+which the two unit laws hold.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.idIsoOfCompIso`: the normalisation of an isomorphism `P ≅ 𝟭` against a
-  composition comparison `P ⋙ P ≅ P`.
+* `CategoryTheory.Functor.idIsoOfCompIso`: for an endofunctor $P$ with isomorphisms $P ∘ P ≅ P$ and
+  $P ≅ id$, the isomorphism $P ≅ id$ compatible with the first.
+* `AlgebraicGeometry.Space.modulePushforwardCoherenceOfIdIso`: the direct image as a pseudofunctor,
+  from isomorphisms of $(id_X)_*$ with the identity.
 
 ## Main results
 
-* `CategoryTheory.Functor.compIso_eq_isoWhiskerRight_idIsoOfCompIso` and
-  `CategoryTheory.Functor.compIso_eq_isoWhiskerLeft_idIsoOfCompIso`: the two unit laws for the
-  normalised isomorphism, from the associativity cocycle law read at a single object.
-* `AlgebraicGeometry.Space.modulePushforwardCompIso_id_comp_app` and
-  `AlgebraicGeometry.Space.modulePushforwardCompIso_comp_id_app`: the associativity coherence of
-  Stacks 03LU at a triple two of whose members are identities, read at a single module.
-* `AlgebraicGeometry.Space.modulePushforwardCoherenceOfIdIso`: **the pseudofunctoriality data of
-  Stacks 03LU from the sole datum `(𝟙 X)_* ≅ 𝟭`**, the associativity coherence and both unit
-  laws being supplied.
-
-## Implementation notes
-
-What remains for an unconditional `AlgebraicGeometry.Space.ModulePushforwardCoherence` is
-therefore one isomorphism `modulePushforward B S hS (𝟙 X) ≅ 𝟭`, with no compatibility attached.
-Its underlying sheaf-of-sets half is cheap: `AlgebraicGeometry.Space.smallEtaleDirectImage` along
-an identity is the spaces-étale direct image of `AlgebraicGeometry.Space.spacesBaseChange_id`
-conjugated by the comparison equivalence of Stacks 03G1.  What is missing is the scalar half: the
-direct image restricts scalars along `AlgebraicGeometry.Space.structureSharp`, so the
-isomorphism exists exactly when the structure map of an identity is the identity under that
-conjugation, which is the statement that the étale chart `V` itself is initial among the charts
-of `X` over `X ×_X V` and that `AlgebraicGeometry.Space.chartBaseChangeMap` at it is an
-identity.
-
-Composition in `AlgebraicGeometry.Space.AlgebraicSpaces` is unital and associative by
-definitional unfolding, so `𝟙 X ≫ 𝟙 X` and `𝟙 X` are the same morphism, and the associativity
-coherence at `(𝟙 X, 𝟙 X, f)` is already a statement about the comparison at `(𝟙 X, f)`; the two
-spellings are not syntactically equal, and the rewrites along reflexivity below replace the
-longer one by the shorter.  Ascribing the shorter type to the whole cocycle equation instead
-sends the elaborator into a reduction of `AlgebraicGeometry.Space.modulePushforward` that does
-not terminate, for the reason recorded in the implementation notes of
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePushforwardCompTransport.lean`.
-
-Everything in the general section is stated at the level of isomorphisms of functors, with the
-passage to a single object confined to `CategoryTheory.Functor.cocycle_app_of_iso`, for the
-reason recorded in the implementation notes of
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePushforwardCompIsoAssoc.lean`.
+* `CategoryTheory.Functor.compIso_eq_isoWhiskerRight_idIsoOfCompIso`: the first unit law.
+* `CategoryTheory.Functor.compIso_eq_isoWhiskerLeft_idIsoOfCompIso`: the second unit law.
 
 ## References
 
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 * [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
 -/
 
@@ -93,20 +44,16 @@ universe v₁ v₂ u₁ u₂
 
 variable {A : Type u₁} [Category.{v₁} A] {C : Type u₂} [Category.{v₂} C]
 
-/-- An isomorphism of an endofunctor with the identity functor is carried by that endofunctor to
-its own component: `P.map (v.hom.app M) = v.hom.app (P.obj M)`.
-
-This is naturality of `v` at the component `v.hom.app M`, which is itself an isomorphism. -/
+/-- An endofunctor $P$ sends the component at $M$ of an isomorphism of $P$ with the identity to the
+component at $P(M)$. -/
 theorem map_app_of_isoToId {P : A ⥤ A} (v : P ≅ 𝟭 A) (M : A) :
     P.map (v.hom.app M) = v.hom.app (P.obj M) := by
   have h := v.hom.naturality (v.hom.app M)
   simp only [Functor.id_map] at h
   exact (cancel_mono (v.hom.app M)).1 h
 
-/-- **The normalisation of an isomorphism `P ≅ 𝟭` against a composition comparison.**  Given
-`m : P ⋙ P ≅ P` and an arbitrary isomorphism `v : P ≅ 𝟭`, this is the isomorphism `P ≅ 𝟭`
-obtained by dividing `v` by the automorphism of `𝟭` that `v` turns `m` into; it is the unique
-one carrying `m` to the unitor. -/
+/-- Let `m` be an isomorphism $P ∘ P ≅ P$ and `v` an isomorphism $P ≅ id$. The isomorphism $P ≅ id$
+that induces `m`. -/
 def idIsoOfCompIso {P : A ⥤ A} (m : P ⋙ P ≅ P) (v : P ≅ 𝟭 A) : P ≅ 𝟭 A :=
   (leftUnitor P).symm ≪≫ (isoWhiskerRight v P).symm ≪≫ m ≪≫ v
 
@@ -116,12 +63,9 @@ theorem idIsoOfCompIso_hom_app {P : A ⥤ A} (m : P ⋙ P ≅ P) (v : P ≅ 𝟭
       P.map (v.inv.app M) ≫ m.hom.app M ≫ v.hom.app M := by
   simp [idIsoOfCompIso]
 
-/-- **The first unit law for the normalised isomorphism.**  A comparison `c : P ⋙ F ≅ F` whose
-components at the objects in the image of `P` are the images under `F` of the components of
-`m : P ⋙ P ≅ P` is the comparison whiskered from
-`CategoryTheory.Functor.idIsoOfCompIso`.
-
-The hypothesis is the associativity cocycle law for `m` and `c`, read at a single object. -/
+/-- Let `c` be an isomorphism of $F ∘ P$ with $F$ whose component at $P(M)$ is the image under $F$
+of the component of `m` at $M$. Then `c` is induced by the isomorphism of $P$ with the identity
+given by `m`. -/
 theorem compIso_eq_isoWhiskerRight_idIsoOfCompIso {P : A ⥤ A} {F : A ⥤ C} (m : P ⋙ P ≅ P)
     (c : P ⋙ F ≅ F) (v : P ≅ 𝟭 A)
     (hc : ∀ M, c.hom.app (P.obj M) = F.map (m.hom.app M)) :
@@ -134,11 +78,9 @@ theorem compIso_eq_isoWhiskerRight_idIsoOfCompIso {P : A ⥤ A} {F : A ⥤ C} (m
   rw [← hnat, ← Category.assoc, ← F.map_comp, ← P.map_comp]
   simp
 
-/-- **The second unit law for the normalised isomorphism.**  A comparison `d : F ⋙ Q ≅ F` such
-that `Q` carries its components to the components of `m : Q ⋙ Q ≅ Q` is the comparison whiskered
-from `CategoryTheory.Functor.idIsoOfCompIso`.
-
-The hypothesis is the associativity cocycle law for `d` and `m`, read at a single object. -/
+/-- Let `d` be an isomorphism of $Q ∘ F$ with $F$ such that the component of `m` at $F(M)$ is the
+image under $Q$ of the component of `d` at $M$. Then `d` is induced by the isomorphism of $Q$ with
+the identity given by `m`. -/
 theorem compIso_eq_isoWhiskerLeft_idIsoOfCompIso {Q : C ⥤ C} {F : A ⥤ C} (m : Q ⋙ Q ≅ Q)
     (d : F ⋙ Q ≅ F) (v : Q ≅ 𝟭 C)
     (hd : ∀ M, m.hom.app (F.obj M) = Q.map (d.hom.app M)) :
@@ -151,8 +93,9 @@ theorem compIso_eq_isoWhiskerLeft_idIsoOfCompIso {Q : C ⥤ C} {F : A ⥤ C} (m 
   rw [hnat, ← map_app_of_isoToId v (F.obj M), ← Category.assoc, ← Q.map_comp]
   simp
 
-/-- If the last two legs of the cocycle law for `P` and `Q` are the same comparison `c`, then `r`
-carries the component of `P` to the component of `Q`. -/
+/-- Let `P` and `Q` be isomorphisms of $q ∘ p$ with $p$ and of $r ∘ q$ with $r$ that satisfy the
+associativity law with the same last factors. Then $r$ sends the components of `P` to the components
+of `Q`. -/
 private theorem map_app_eq_of_cocycle {B₀ B₁ B₂ : Type*} [Category B₀] [Category B₁] [Category B₂]
     {p : B₀ ⥤ B₁} {q : B₁ ⥤ B₁} {r : B₁ ⥤ B₂} {pqr : B₀ ⥤ B₂} (P : p ⋙ q ≅ p) (Q : q ⋙ r ≅ r)
     {c c' : p ⋙ r ≅ pqr} (h : isoWhiskerLeft p Q ≪≫ c = (associator p q r).symm ≪≫
@@ -171,9 +114,8 @@ universe u
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-- **Stacks 03LU, the associativity coherence at `(𝟙 X, 𝟙 X, f)`.**  The comparison
-`(𝟙 X)_* ∘ f_* ≅ f_*` at a direct image along `𝟙 X` is the image under `f_*` of the comparison
-`(𝟙 X)_* ∘ (𝟙 X)_* ≅ (𝟙 X)_*`. -/
+/-- The isomorphism $f_*(id_X)_* ≅ f_*$ at the direct image of $M$ along the identity is the image
+under $f_*$ of the isomorphism $(id_X)_*(id_X)_* ≅ (id_X)_*$ at $M$. -/
 theorem modulePushforwardCompIso_id_comp_app (f : X ⟶ Y)
     (M : Modules.{u, u} B S hS X.1 X.2) :
     (modulePushforwardCompIso B S hS (𝟙 X) f).hom.app
@@ -184,9 +126,8 @@ theorem modulePushforwardCompIso_id_comp_app (f : X ⟶ Y)
     (modulePushforwardCompIso B S hS (𝟙 X) f)
     (modulePushforwardCompIso_assoc B S hS (𝟙 X) (𝟙 X) f) rfl M).symm
 
-/-- **Stacks 03LU, the associativity coherence at `(f, 𝟙 Y, 𝟙 Y)`.**  The comparison
-`(𝟙 Y)_* ∘ (𝟙 Y)_* ≅ (𝟙 Y)_*` at a direct image along `f` is the image under `(𝟙 Y)_*` of the
-comparison `f_* ∘ (𝟙 Y)_* ≅ f_*`. -/
+/-- The isomorphism $(id_Y)_*(id_Y)_* ≅ (id_Y)_*$ at $f_*M$ is the image under $(id_Y)_*$ of the
+isomorphism $(id_Y)_*f_* ≅ f_*$ at $M$. -/
 theorem modulePushforwardCompIso_comp_id_app (f : X ⟶ Y)
     (M : Modules.{u, u} B S hS X.1 X.2) :
     (modulePushforwardCompIso B S hS (𝟙 Y) (𝟙 Y)).hom.app
@@ -197,13 +138,8 @@ theorem modulePushforwardCompIso_comp_id_app (f : X ⟶ Y)
     (modulePushforwardCompIso B S hS (𝟙 Y) (𝟙 Y))
     (modulePushforwardCompIso_assoc B S hS f (𝟙 Y) (𝟙 Y)) rfl M).symm
 
-/-- **Pseudofunctoriality of the direct image of `𝒪`-modules of Stacks 03LU from the sole datum
-`(𝟙 X)_* ≅ 𝟭`.**
-
-The associativity coherence is `AlgebraicGeometry.Space.modulePushforwardCompIso_assoc`, and both
-unit laws hold for the normalisation
-`CategoryTheory.Functor.idIsoOfCompIso` of the given isomorphism against the comparison at
-`(𝟙 X, 𝟙 X)`.  No compatibility is asked of the input. -/
+/-- Isomorphisms of $(id_X)_*$ with the identity for all $X$ make the direct image of modules a
+pseudofunctor. -/
 def modulePushforwardCoherenceOfIdIso
     (v : ∀ X : AlgebraicSpaces B S hS,
       modulePushforward B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.1 X.2)) :

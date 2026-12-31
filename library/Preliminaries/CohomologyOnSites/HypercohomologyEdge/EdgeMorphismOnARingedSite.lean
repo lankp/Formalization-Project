@@ -2,75 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/HypercohomologyEdge/EdgeMorphismOnARingedSite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.Injectives.KInjective.Enlargement
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import Preliminaries.DerivedCategories.DerivedCategory.Basic
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.DerivedCategories.DerivedTildeEquivalence.AbsoluteRightDerived
 public import Preliminaries.Injectives.KInjective.FunctorialResolution
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The hypercohomology edge morphism on a ringed site
+# The comparison of the cohomology of a right derived functor with the image of the cohomology
 
-Let `K ∈ D(O)` be a complex of sheaves of modules on a ringed site and `U` an object of the site.
-This file constructs the natural edge morphism `H^q(U, K) ⟶ H^0(U, H^q(K))` out of unbounded
-derived sections, the morphism in terms of which Stacks 0BKZ is stated, together with the general
-comparison machinery it is assembled from.
-
-The construction is in three layers, each stated for an arbitrary left exact additive functor
-`F : A ⥤ B` of abelian categories and only specialised to sections at the end.
-
-* On complexes: `F` being left exact, `F` commutes with cycles, so there is a canonical
-  comparison `H^q(F K) ⟶ F(H^q K)` (`homologyComparison`), natural in `K`.
-* On the homotopy category: that comparison inverts homotopy equivalences, hence descends
-  (`homologyComparisonOnHomotopy`).
-* On the derived category: if every complex of `A` admits a quasi-isomorphism to a K-injective
-  complex, then `RF ⋙ H^q` is again a right derived functor
-  (`homologyPostcompose_isRightDerivedFunctor`), so its universal property produces a unique
-  natural transformation `RF ⋙ H^q ⟶ H^q ⋙ F` extending the comparison
-  (`derivedHomologyComparison`).
+Let `F : A ⥤ B` be a left exact additive functor of abelian categories. For a complex `K` over `A`
+there is a comparison `H^q(F K) ⟶ F(H^q K)`. If every complex over `A` has a quasi-isomorphism to a
+K-injective complex and `RF` is the unbounded right derived functor of `F`, it extends uniquely to a
+natural transformation `H^q(RF K) ⟶ F(H^q K)` on the derived category. For the sections over an
+object `U` of a ringed site this is the edge morphism `H^q(U, K) ⟶ Γ(U, H^q(K))`.
 
 ## Main definitions
 
 * `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.homologyComparison`: the comparison
-  `H^q(F K) ⟶ F(H^q K)` on complexes.
-* `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.derivedHomologyComparison`: the edge
-  morphism `RF ⋙ H^q ⟶ H^q ⋙ F` of an
-  unbounded right derived functor.
-* `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.homotopySections` and
-  `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections`: the functor whose
-  unbounded right derived functor is `RΓ(U, -)`, and that derived functor.
+  `H^q(F K) ⟶ F(H^q K)` for a complex `K`.
+* `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.derivedHomologyComparison`: the comparison
+  `H^q(RF K) ⟶ F(H^q K)` for an object `K` of the derived category.
+* `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.homotopySections`,
+  `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections`: the sections over `U` on
+  the homotopy category and `RΓ(U, -)`.
 
 ## Main results
 
 * `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_cyclesComparison`: the comparison
-  on cycles is invertible.
+  `Z^q(F K) ⟶ F(Z^q K)` of cycles is an isomorphism.
 * `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.derivedHomologyComparison_fac_app`: the
-  factorisation that characterises the
-  edge morphism.
-
-## Implementation notes
-
-Sections are taken as `SheafOfModules.evaluation`, whose additivity is established here by
-unfolding it to the composite of the forgetful functor with evaluation of a presheaf of modules; it
-does not synthesise through the name.
-
-The site, morphism, ring-sheaf and module universes are independent, and so is the universe of the
-Grothendieck abelian structure. `IsGrothendieckAbelian` is an explicit hypothesis, used only to
-produce K-injective resolutions through `DCAG.Injectives.kInjectiveResolutionFunctor`.
-
-Unlike the source, the existence of K-injective resolutions is carried as an explicit
-hypothesis `hA` on the general lemmas rather than decided by cases inside the definition of the
-edge morphism: the definition is then the canonical comparison unconditionally, instead of
-agreeing with it only where resolutions happen to exist.
+  property that determines the comparison on the derived category.
 
 ## References
 
@@ -94,7 +73,7 @@ variable {A : Type uA} [Category.{vA} A] [Abelian A]
 section Complexes
 
 /-- The comparison `Z^q(F K) ⟶ F(Z^q K)` on cycles. -/
-public noncomputable def cyclesComparison (K : CochainComplex A ℤ) (q : ℤ) :
+def cyclesComparison (K : CochainComplex A ℤ) (q : ℤ) :
     ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).cycles q ⟶
       F.obj (K.cycles q) :=
   (KernelFork.isLimitMapConeEquiv
@@ -103,18 +82,18 @@ public noncomputable def cyclesComparison (K : CochainComplex A ℤ) (q : ℤ) :
     (KernelFork.ofι (((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).iCycles q)
       (((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).iCycles_d q (q + 1)))
 
-/-- `F` applied to the inclusion of cycles is a monomorphism. -/
-public lemma mono_map_iCycles (K : CochainComplex A ℤ) (q : ℤ) :
+/-- A left exact functor maps the inclusion of the cycles to a monomorphism. -/
+lemma mono_map_iCycles (K : CochainComplex A ℤ) (q : ℤ) :
     Mono (F.map (K.iCycles q)) :=
   Fork.IsLimit.mono
     (KernelFork.isLimitMapConeEquiv
       (KernelFork.ofι (K.iCycles q) (K.iCycles_d q (q + 1))) F
       (isLimitOfPreserves F (K.cyclesIsKernel q (q + 1) (by simp))))
 
-/-- The cycles comparison followed by `F` applied to the inclusion of cycles is the inclusion of
-the cycles of `F K`. -/
+/-- The composite of `Z^q(F K) ⟶ F(Z^q K)` with the image of the inclusion `Z^q K ⟶ K^q` is the
+inclusion `Z^q(F K) ⟶ F(K^q)`. -/
 @[reassoc]
-public lemma cyclesComparison_comp_map_iCycles (K : CochainComplex A ℤ) (q : ℤ) :
+lemma cyclesComparison_comp_map_iCycles (K : CochainComplex A ℤ) (q : ℤ) :
     cyclesComparison F K q ≫ F.map (K.iCycles q) =
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).iCycles q :=
   (KernelFork.isLimitMapConeEquiv
@@ -124,17 +103,16 @@ public lemma cyclesComparison_comp_map_iCycles (K : CochainComplex A ℤ) (q : �
       (((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).iCycles_d q (q + 1)))
     WalkingParallelPair.zero
 
-/-- The map `F(Z^q K) ⟶ Z^q(F K)` which an additive functor supplies with no exactness
-hypothesis; it is inverse to `cyclesComparison`. -/
-public noncomputable def cyclesComparisonInv (K : CochainComplex A ℤ) (q : ℤ) :
+/-- The map `F(Z^q K) ⟶ Z^q(F K)`, inverse to `cyclesComparison`. -/
+def cyclesComparisonInv (K : CochainComplex A ℤ) (q : ℤ) :
     F.obj (K.cycles q) ⟶ ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).cycles q :=
   ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).liftCycles
     (F.map (K.iCycles q)) (q + 1) (by simp)
     (by rw [show ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).d q (q + 1) =
         F.map (K.d q (q + 1)) from rfl, ← F.map_comp, K.iCycles_d, F.map_zero])
 
-/-- The cycles comparison is an isomorphism, `F` being left exact. -/
-public instance isIso_cyclesComparison (K : CochainComplex A ℤ) (q : ℤ) :
+/-- For a left exact functor `F` the comparison `Z^q(F K) ⟶ F(Z^q K)` is an isomorphism. -/
+instance isIso_cyclesComparison (K : CochainComplex A ℤ) (q : ℤ) :
     IsIso (cyclesComparison F K q) := by
   have := mono_map_iCycles F K q
   refine ⟨cyclesComparisonInv F K q, ?_, ?_⟩
@@ -146,9 +124,9 @@ public instance isIso_cyclesComparison (K : CochainComplex A ℤ) (q : ℤ) :
     rw [Category.assoc, cyclesComparison_comp_map_iCycles, cyclesComparisonInv,
       HomologicalComplex.liftCycles_i, Category.id_comp]
 
-/-- The cycles comparison is natural. -/
+/-- The comparison of cycles is natural in the complex. -/
 @[reassoc]
-public lemma cyclesComparison_naturality {K L : CochainComplex A ℤ} (f : K ⟶ L) (q : ℤ) :
+lemma cyclesComparison_naturality {K L : CochainComplex A ℤ} (f : K ⟶ L) (q : ℤ) :
     HomologicalComplex.cyclesMap ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map f) q ≫
         cyclesComparison F L q =
       cyclesComparison F K q ≫ F.map (HomologicalComplex.cyclesMap f q) := by
@@ -156,45 +134,50 @@ public lemma cyclesComparison_naturality {K L : CochainComplex A ℤ} (f : K ⟶
   apply (cancel_mono (F.map (L.iCycles q))).1
   rw [Category.assoc, cyclesComparison_comp_map_iCycles, HomologicalComplex.cyclesMap_i,
     Category.assoc, ← F.map_comp, HomologicalComplex.cyclesMap_i, F.map_comp,
-    cyclesComparison_comp_map_iCycles_assoc]
-  rfl
+    cyclesComparison_comp_map_iCycles_assoc, Functor.mapHomologicalComplex_map_f]
 
-/-- The comparison `H^q(F K) ⟶ F(H^q K)`, together with its defining factorisation through
-the projection from cycles. -/
-public noncomputable def homologyComparisonData (K : CochainComplex A ℤ) (q : ℤ) :
+/-- The composite of `F(K^{q-1}) ⟶ Z^q(F K)` with the comparison of cycles is the image of
+`K^{q-1} ⟶ Z^q K`. -/
+@[reassoc]
+lemma toCycles_comp_cyclesComparison (K : CochainComplex A ℤ) (q : ℤ) :
+    ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).toCycles (q - 1) q ≫
+      cyclesComparison F K q = F.map (K.toCycles (q - 1) q) := by
+  have := mono_map_iCycles F K q
+  apply (cancel_mono (F.map (K.iCycles q))).1
+  rw [Category.assoc, cyclesComparison_comp_map_iCycles, ← F.map_comp, K.toCycles_i]
+  exact ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).toCycles_i (q - 1) q
+
+/-- The comparison `H^q(F K) ⟶ F(H^q K)` with the property that determines it: its composite with
+`Z^q(F K) ⟶ H^q(F K)` is the one of `Z^q(F K) ⟶ F(Z^q K)` with `F(Z^q K) ⟶ F(H^q K)`. -/
+def homologyComparisonData (K : CochainComplex A ℤ) (q : ℤ) :
     { e : ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homology q ⟶
         F.obj (K.homology q) //
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homologyπ q ≫ e =
-        cyclesComparison F K q ≫ F.map (K.homologyπ q) } := by
-  have := mono_map_iCycles F K q
-  have he : ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).toCycles (q - 1) q ≫
-      cyclesComparison F K q = F.map (K.toCycles (q - 1) q) := by
-    apply (cancel_mono (F.map (K.iCycles q))).1
-    rw [Category.assoc, cyclesComparison_comp_map_iCycles, ← F.map_comp, K.toCycles_i]
-    exact ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).toCycles_i (q - 1) q
-  refine CokernelCofork.IsColimit.desc'
+        cyclesComparison F K q ≫ F.map (K.homologyπ q) } :=
+  CokernelCofork.IsColimit.desc'
     (((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homologyIsCokernel (q - 1) q (by simp))
-    (cyclesComparison F K q ≫ F.map (K.homologyπ q)) ?_
-  rw [← Category.assoc, he, ← F.map_comp, K.toCycles_comp_homologyπ, F.map_zero]
+    (cyclesComparison F K q ≫ F.map (K.homologyπ q)) (by
+      rw [← Category.assoc, toCycles_comp_cyclesComparison, ← F.map_comp,
+        K.toCycles_comp_homologyπ, F.map_zero])
 
-/-- The comparison `H^q(F K) ⟶ F(H^q K)` for a left exact additive functor `F`. -/
-public noncomputable def homologyComparison (K : CochainComplex A ℤ) (q : ℤ) :
+/-- The comparison `H^q(F K) ⟶ F(H^q K)` for a left exact additive functor `F` and a complex `K`. -/
+def homologyComparison (K : CochainComplex A ℤ) (q : ℤ) :
     ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homology q ⟶
       F.obj (K.homology q) :=
   (homologyComparisonData F K q).1
 
-/-- The projection from cycles followed by the homology comparison equals the cycles comparison
-followed by `F` applied to the projection from cycles. -/
+/-- The composite of `Z^q(F K) ⟶ H^q(F K)` with the comparison of cohomology is the one of the
+comparison of cycles with `F(Z^q K) ⟶ F(H^q K)`. -/
 @[reassoc]
-public lemma homologyπ_comp_homologyComparison (K : CochainComplex A ℤ) (q : ℤ) :
+lemma homologyπ_comp_homologyComparison (K : CochainComplex A ℤ) (q : ℤ) :
     ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homologyπ q ≫
         homologyComparison F K q =
       cyclesComparison F K q ≫ F.map (K.homologyπ q) :=
   (homologyComparisonData F K q).2
 
-/-- The homology comparison is natural. -/
+/-- The comparison of cohomology is natural in the complex. -/
 @[reassoc]
-public lemma homologyComparison_naturality {K L : CochainComplex A ℤ} (f : K ⟶ L) (q : ℤ) :
+lemma homologyComparison_naturality {K L : CochainComplex A ℤ} (f : K ⟶ L) (q : ℤ) :
     HomologicalComplex.homologyMap ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map f) q ≫
         homologyComparison F L q =
       homologyComparison F K q ≫ F.map (HomologicalComplex.homologyMap f q) := by
@@ -204,14 +187,8 @@ public lemma homologyComparison_naturality {K L : CochainComplex A ℤ} (f : K �
     Category.assoc, ← F.map_comp, ← HomologicalComplex.homologyπ_naturality, F.map_comp,
     homologyπ_comp_homologyComparison_assoc]
 
-/-! ### Naturality in the functor
-
-`cyclesComparison_naturality` and `homologyComparison_naturality` are naturality in the
-**complex**, with the functor fixed. The lemmas below are naturality in the **functor**, along a
-natural transformation `α : F ⟶ G` of two left exact additive functors, with the complex fixed. -/
-
-/-- The homology comparison as a natural transformation of functors on cochain complexes. -/
-public noncomputable def homologyComparisonNatTrans (q : ℤ) :
+/-- The comparison `H^q(F K) ⟶ F(H^q K)` as a natural transformation of functors on complexes. -/
+def homologyComparisonNatTrans (q : ℤ) :
     F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         HomologicalComplex.homologyFunctor B (ComplexShape.up ℤ) q ⟶
       HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) q ⋙ F where
@@ -222,8 +199,9 @@ end Complexes
 
 section Homotopy
 
-/-- The homology comparison descends to the homotopy category. -/
-public noncomputable def homologyComparisonOnHomotopy (q : ℤ) :
+/-- The comparison `H^q(F K) ⟶ F(H^q K)` as a natural transformation of functors on the homotopy
+category. -/
+def homologyComparisonOnHomotopy (q : ℤ) :
     F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         HomotopyCategory.homologyFunctor B (ComplexShape.up ℤ) q ⟶
       HomotopyCategory.homologyFunctor A (ComplexShape.up ℤ) q ⋙ F := by
@@ -246,9 +224,9 @@ public noncomputable def homologyComparisonOnHomotopy (q : ℤ) :
     (Fhom ⋙ hB) (HomotopyCategory.homologyFunctor A c q ⋙ F)
     (eR.hom ≫ homologyComparisonNatTrans F q ≫ eL.inv)
 
-/-- The descended comparison is invertible at (the image of) a cochain complex whose homology
-comparison is invertible. -/
-public lemma isIso_homologyComparisonOnHomotopy_app (K : CochainComplex A ℤ) (q : ℤ)
+/-- If the comparison is an isomorphism for a complex `K`, then so is the one on the homotopy
+category at `K`. -/
+lemma isIso_homologyComparisonOnHomotopy_app (K : CochainComplex A ℤ) (q : ℤ)
     [IsIso (homologyComparison F K q)] :
     IsIso ((homologyComparisonOnHomotopy F q).app
       ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K)) := by
@@ -264,59 +242,9 @@ section Derived
 
 variable [HasDerivedCategory A] [HasDerivedCategory B]
 
-/-- Postcomposing a right derived functor with a homology functor again gives a right derived
-functor, provided every complex admits a quasi-isomorphism to a K-injective complex. -/
-public theorem homologyPostcompose_isRightDerivedFunctor
-    (G : HomotopyCategory A (ComplexShape.up ℤ) ⥤ DerivedCategory B)
-    (R : DerivedCategory A ⥤ DerivedCategory B) (α : G ⟶ DerivedCategory.Qh ⋙ R)
-    [R.IsRightDerivedFunctor α (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))]
-    (hA : ∀ K : CochainComplex A ℤ, ∃ (I : CochainComplex A ℤ) (f : K ⟶ I),
-      I.IsKInjective ∧ QuasiIso f) (q : ℤ) :
-    (R ⋙ DerivedCategory.homologyFunctor B q).IsRightDerivedFunctor
-      (Functor.whiskerRight α (DerivedCategory.homologyFunctor B q) ≫
-        (Functor.associator _ _ _).hom)
-      (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) := by
-  let c := ComplexShape.up ℤ
-  let QA : HomotopyCategory A c ⥤ DerivedCategory A := DerivedCategory.Qh
-  let Q := HomotopyCategory.quotient A c
-  let W := HomotopyCategory.quasiIso A c
-  let H := DerivedCategory.homologyFunctor B q
-  let G' := G ⋙ H
-  have hpt :=
-    Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective G' hA
-  have : G'.HasPointwiseRightDerivedFunctor W := hpt.1
-  have : G'.HasRightDerivedFunctor W := inferInstance
-  let R' := G'.totalRightDerived QA W
-  let β := G'.totalRightDerivedUnit QA W
-  let α' := Functor.whiskerRight α H ≫ (Functor.associator _ _ _).hom
-  let τ := R'.rightDerivedDesc β W (R ⋙ H) α'
-  have hτ : ∀ X, IsIso (τ.app X) := by
-    intro X
-    rw [← NatTrans.isIso_app_iff_of_iso τ (QA.objObjPreimageIso X)]
-    obtain ⟨K, hK⟩ := HomotopyCategory.quotient_obj_surjective (QA.objPreimage X)
-    rw [← hK]
-    obtain ⟨I, f, hI, hf⟩ := hA K
-    have hinv : IsIso (QA.map (Q.map f)) :=
-      Localization.inverts QA W _
-        ((HomotopyCategory.quotient_map_mem_quasiIso_iff f).2 hf)
-    rw [NatTrans.isIso_app_iff_of_iso τ (asIso (QA.map (Q.map f)))]
-    have hβ : IsIso (β.app (Q.obj I)) :=
-      hpt.2 (D := DerivedCategory A) (L := QA) R' β I hI
-    have hα : IsIso (α.app (Q.obj I)) :=
-      (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
-        G hA).2 (D := DerivedCategory A) (L := QA) R α I hI
-    have hα' : IsIso (α'.app (Q.obj I)) := by
-      dsimp [α']
-      infer_instance
-    have hfac : β.app (Q.obj I) ≫ τ.app (QA.obj (Q.obj I)) = α'.app (Q.obj I) := by
-      simpa [τ] using R'.rightDerived_fac_app β W (R ⋙ H) α' (Q.obj I)
-    exact IsIso.of_isIso_fac_left hfac
-  exact (Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc
-    (RF := R') (α := β) (W := W) (G := R ⋙ H) (β := α')).2 (NatIso.isIso_of_isIso_app τ)
-
-/-- The homology comparison, transported to the source of the universal property of the
-unbounded right derived functor. -/
-public noncomputable def homotopyHomologyComparisonToDerived (q : ℤ) :
+/-- The comparison `H^q(F K) ⟶ F(H^q K)` on the homotopy category, with cohomology taken in the
+derived categories. -/
+def homotopyHomologyComparisonToDerived (q : ℤ) :
     (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ⋙
         DerivedCategory.homologyFunctor B q ⟶
       DerivedCategory.Qh ⋙ DerivedCategory.homologyFunctor A q ⋙ F := by
@@ -334,10 +262,10 @@ public noncomputable def homotopyHomologyComparisonToDerived (q : ℤ) :
   exact eSource.hom ≫ homologyComparisonOnHomotopy F q ≫ eTarget.inv ≫
     (Functor.associator QA HA F).hom
 
-/-- **The hypercohomology edge morphism** `H^q(RF K) ⟶ F(H^q K)` of an unbounded right derived
-functor: the unique natural transformation out of `RF ⋙ H^q`, as a right derived functor of
-`K ↦ H^q(F K)`, extending the homology comparison on the homotopy category. -/
-public noncomputable def derivedHomologyComparison
+/-- The comparison `H^q(RF K) ⟶ F(H^q K)` for an unbounded right derived functor `RF`: the natural
+transformation on the derived category that extends `H^q(F K) ⟶ F(H^q K)`. For sections over an
+object of a ringed site it is the edge morphism of [Stacks, Tag 0BKZ]. -/
+def derivedHomologyComparison
     (R : DerivedCategory A ⥤ DerivedCategory B)
     (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ R)
@@ -345,15 +273,17 @@ public noncomputable def derivedHomologyComparison
     (hA : ∀ K : CochainComplex A ℤ, ∃ (I : CochainComplex A ℤ) (f : K ⟶ I),
       I.IsKInjective ∧ QuasiIso f) (q : ℤ) :
     R ⋙ DerivedCategory.homologyFunctor B q ⟶ DerivedCategory.homologyFunctor A q ⋙ F :=
-  have := homologyPostcompose_isRightDerivedFunctor _ R α hA q
+  have := DCAG.SmallDerivedCategory.isRightDerivedFunctor_comp_of_exists_quasiIso_isKInjective
+    hA _ R α (DerivedCategory.homologyFunctor B q)
   (R ⋙ DerivedCategory.homologyFunctor B q).rightDerivedDesc
     (Functor.whiskerRight α (DerivedCategory.homologyFunctor B q) ≫
       (Functor.associator _ _ _).hom)
     (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))
     (DerivedCategory.homologyFunctor A q ⋙ F) (homotopyHomologyComparisonToDerived F q)
 
-/-- The defining factorisation of `derivedHomologyComparison`. -/
-public lemma derivedHomologyComparison_fac_app
+/-- The composite of `H^q(F K) ⟶ H^q(RF K)` with `derivedHomologyComparison` is the comparison
+`H^q(F K) ⟶ F(H^q K)`. -/
+lemma derivedHomologyComparison_fac_app
     (R : DerivedCategory A ⥤ DerivedCategory B)
     (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ R)
@@ -364,7 +294,8 @@ public lemma derivedHomologyComparison_fac_app
     (DerivedCategory.homologyFunctor B q).map (α.app K) ≫
         (derivedHomologyComparison F R α hA q).app (DerivedCategory.Qh.obj K) =
       (homotopyHomologyComparisonToDerived F q).app K := by
-  have := homologyPostcompose_isRightDerivedFunctor _ R α hA q
+  have := DCAG.SmallDerivedCategory.isRightDerivedFunctor_comp_of_exists_quasiIso_isKInjective
+    hA _ R α (DerivedCategory.homologyFunctor B q)
   simpa [derivedHomologyComparison] using
     (R ⋙ DerivedCategory.homologyFunctor B q).rightDerived_fac_app
       (Functor.whiskerRight α (DerivedCategory.homologyFunctor B q) ≫
@@ -372,15 +303,9 @@ public lemma derivedHomologyComparison_fac_app
       (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))
       (DerivedCategory.homologyFunctor A q ⋙ F) (homotopyHomologyComparisonToDerived F q) K
 
-/-! ### Naturality of the edge morphism in the functor
-
-The lemmas below are naturality in the **functor**, along a natural transformation `α : F ⟶ G` of
-two left exact additive functors, of `homotopyHomologyComparisonToDerived` and of the edge morphism
-`derivedHomologyComparison`. -/
-
-/-- The comparison transported to the derived level is invertible at (the image of) a complex
-whose own homology comparison is invertible. -/
-public lemma isIso_homotopyHomologyComparisonToDerived_app (K : CochainComplex A ℤ) (q : ℤ)
+/-- If the comparison is an isomorphism for a complex `K`, then so is
+`homotopyHomologyComparisonToDerived` at `K`. -/
+lemma isIso_homotopyHomologyComparisonToDerived_app (K : CochainComplex A ℤ) (q : ℤ)
     [IsIso (homologyComparison F K q)] :
     IsIso ((homotopyHomologyComparisonToDerived F q).app
       ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K)) := by
@@ -389,9 +314,9 @@ public lemma isIso_homotopyHomologyComparisonToDerived_app (K : CochainComplex A
   simp only [NatTrans.comp_app]
   infer_instance
 
-/-- **The edge morphism is invertible at a K-injective complex whose homology comparison is
-invertible.** -/
-public lemma isIso_derivedHomologyComparison_app_of_isKInjective
+/-- If the comparison `H^q(F I) ⟶ F(H^q I)` is an isomorphism for a K-injective complex `I`, then so
+is `H^q(RF I) ⟶ F(H^q I)`. -/
+lemma isIso_derivedHomologyComparison_app_of_isKInjective
     (R : DerivedCategory A ⥤ DerivedCategory B)
     (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ R)
@@ -422,15 +347,15 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Evaluation of a sheaf of modules at an object of the site is additive. -/
-public instance evaluation_additive (O : Sheaf J RingCat.{wRing}) (X : Cᵒᵖ) :
+/-- Evaluation of sheaves of modules at an object of the site is additive. -/
+instance evaluation_additive (O : Sheaf J RingCat.{wRing}) (X : Cᵒᵖ) :
     (SheafOfModules.evaluation.{wModule} O X).Additive := by
   dsimp [SheafOfModules.evaluation]
   infer_instance
 
-/-- Every complex of sheaves of modules over a Grothendieck abelian category of modules admits
-a quasi-isomorphism to a K-injective complex. -/
-public lemma exists_quasiIso_isKInjective_sheafOfModules (O : Sheaf J RingCat.{wRing})
+/-- If the sheaves of `O`-modules form a Grothendieck abelian category, then every complex of them
+has a quasi-isomorphism to a K-injective complex. -/
+lemma exists_quasiIso_isKInjective_sheafOfModules (O : Sheaf J RingCat.{wRing})
     [HasSheafify J AddCommGrpCat.{wModule}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}]
     [IsGrothendieckAbelian.{g} (SheafOfModules.{wModule} O)]
@@ -441,9 +366,9 @@ public lemma exists_quasiIso_isKInjective_sheafOfModules (O : Sheaf J RingCat.{w
     (DCAG.Injectives.kInjectiveResolutionInclusion (SheafOfModules.{wModule} O)).app K,
     inferInstance, inferInstance⟩
 
-/-- The homotopy-category functor whose unbounded right derived functor is derived sections
-over an object of the site. -/
-public noncomputable abbrev homotopySections (O : Sheaf J RingCat.{wRing}) (U : C)
+/-- The functor of sections over `U` on the homotopy category, whose right derived functor is
+`RΓ(U, -)`. -/
+abbrev homotopySections (O : Sheaf J RingCat.{wRing}) (U : C)
     [HasSheafify J AddCommGrpCat.{wModule}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}] :
     HomotopyCategory (SheafOfModules.{wModule} O) (ComplexShape.up ℤ) ⥤
@@ -451,8 +376,8 @@ public noncomputable abbrev homotopySections (O : Sheaf J RingCat.{wRing}) (U : 
   (SheafOfModules.evaluation O (op U)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh
 
-/-- **Unbounded derived sections over an object of a ringed site**, `RΓ(U, -)`. -/
-public noncomputable abbrev derivedSections (O : Sheaf J RingCat.{wRing}) (U : C)
+/-- The unbounded derived functor `RΓ(U, -)` of the sections over an object `U` of a ringed site. -/
+abbrev derivedSections (O : Sheaf J RingCat.{wRing}) (U : C)
     [HasSheafify J AddCommGrpCat.{wModule}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}]
     [(homotopySections O U).HasRightDerivedFunctor

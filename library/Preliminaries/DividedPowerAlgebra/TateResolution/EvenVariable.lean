@@ -2,53 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DividedPowers/TateResolution/EvenVariable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.Finsupp.Defs
 public import Preliminaries.DividedPowerAlgebra.TateResolution.Basic
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Adjoining an even divided-power variable
+# Adjoining an even divided power variable
 
-Let `A` be a strictly graded-commutative graded algebra and let `d` be a positive even integer.
-This file constructs the algebra obtained from `A` by adjoining one divided-power variable of
-degree `d`.  Its elements are the finite sums `∑ aₙ T⁽ⁿ⁾` with `aₙ ∈ A`, realized as the finitely
-supported families `ℕ →₀ A`, and its multiplication is determined by the divided-power rule
-`T⁽ⁿ⁾ T⁽ᵐ⁾ = (n + m).choose n • T⁽ⁿ⁺ᵐ⁾`.
-
-When `A` carries the grading `𝒜` and the new variable is given degree `d`, the degree-`m` piece of
-the result is `𝒜 m ⊕ 𝒜 (m - d) T ⊕ 𝒜 (m - 2d) T⁽²⁾ ⊕ ⋯`; coefficients beyond the displayed finite
-sum are forced to vanish.  These pieces form an internal grading, and they inherit strict graded
-commutativity as soon as `d` is even, since then no new sign can appear.
-
-The underlying coefficient algebra does not depend on the divided powers of `A`, and the grading is
-defined for every natural degree, so the constructions here apply in particular to every positive
-even degree of the source. Evenness enters only through the strict-commutativity instance, where it
-is supplied as `Fact (Even d)`.
+For a graded algebra $A$, the algebra $A\langle T \rangle$ has the elements $\sum a_n T^{(n)}$
+with $T^{(n)} T^{(m)} = \binom{n+m}{n} T^{(n+m)}$. If $T$ has degree $d$, then $a T^{(n)}$ has
+degree $\deg a + nd$. For even $d$ it is strictly graded-commutative if $A$ is.
 
 ## Main definitions
 
-* `DividedPowers.TateResolution.EvenVariableAlgebra` — the algebra of finite divided-power
-  polynomials in one variable over `A`.
-* `DividedPowers.TateResolution.EvenVariableAlgebra.monomial` — the divided-power monomial
-  `a T⁽ⁿ⁾`.
-* `DividedPowers.TateResolution.EvenVariableAlgebra.mul` — the binomially weighted product.
-* `DividedPowers.TateResolution.EvenVariableAlgebra.grade` — the homogeneous pieces when the
-  variable has degree `d`.
+* `DividedPowers.TateResolution.EvenVariableAlgebra`: the algebra, as finitely supported families
+  of coefficients.
+* `DividedPowers.TateResolution.EvenVariableAlgebra.monomial`: the element $a T^{(n)}$.
+* `DividedPowers.TateResolution.EvenVariableAlgebra.grade`: the homogeneous pieces.
 
 ## Main results
 
-* `DividedPowers.TateResolution.EvenVariableAlgebra.monomial_mul_monomial` — the defining
-  multiplication rule for divided-power monomials.
-* `DividedPowers.TateResolution.EvenVariableAlgebra.mem_grade_iff` — the homogeneous pieces are
-  cut out coefficientwise.
-* `DividedPowers.TateResolution.EvenVariableAlgebra.gradedAlgebra` — the internal direct-sum
-  grading, hence Mathlib's `DirectSum.decompose` API.
-* `DividedPowers.TateResolution.EvenVariableAlgebra.strictlyGradedComm` — strict graded
-  commutativity for an even variable, including vanishing odd squares.
+* `DividedPowers.TateResolution.EvenVariableAlgebra.gradedAlgebra`: the grading.
+* `DividedPowers.TateResolution.EvenVariableAlgebra.strictlyGradedComm`: strict graded
+  commutativity for even $d$.
 
 ## References
 
@@ -65,7 +43,7 @@ universe u v
 
 The coefficient at `n` is the coefficient of the formal symbol `T⁽ⁿ⁾`. -/
 @[ext, stacks 09PI "even_variable_algebra"]
-public structure EvenVariableAlgebra (A : Type v) [Ring A] where
+structure EvenVariableAlgebra (A : Type v) [Ring A] where
   /-- The finitely supported family of coefficients. -/
   coeff : ℕ →₀ A
 
@@ -78,54 +56,54 @@ variable {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
 noncomputable section
 
 /-- The equivalence with finitely supported coefficient families. -/
-public def coeffEquiv : EvenVariableAlgebra A ≃ (ℕ →₀ A) where
+def coeffEquiv : EvenVariableAlgebra A ≃ (ℕ →₀ A) where
   toFun := coeff
   invFun := EvenVariableAlgebra.mk
   left_inv _ := rfl
   right_inv _ := rfl
 
 /-- The additive group structure transported from `ℕ →₀ A` along `coeffEquiv`. -/
-public instance : AddCommGroup (EvenVariableAlgebra A) :=
+instance : AddCommGroup (EvenVariableAlgebra A) :=
   fast_instance% coeffEquiv.addCommGroup
 
 /-- The divided-power monomial `a T⁽ⁿ⁾`. -/
-public def monomial (n : ℕ) (a : A) : EvenVariableAlgebra A :=
+def monomial (n : ℕ) (a : A) : EvenVariableAlgebra A :=
   ⟨Finsupp.single n a⟩
 
 /-- The coefficient family of `a T⁽ⁿ⁾` is `Finsupp.single n a`. -/
-@[simp] public theorem coeff_monomial (n : ℕ) (a : A) :
+@[simp] theorem coeff_monomial (n : ℕ) (a : A) :
     (monomial n a).coeff = Finsupp.single n a := rfl
 
 /-- Each monomial constructor is injective on coefficients. -/
-public theorem monomial_injective (n : ℕ) : Function.Injective (monomial (A := A) n) := by
+theorem monomial_injective (n : ℕ) : Function.Injective (monomial (A := A) n) := by
   intro a b h
   simpa using congrArg (fun x : EvenVariableAlgebra A ↦ x.coeff n) h
 
 /-- The coefficient family of `0` is `0`. -/
-@[simp] public theorem coeff_zero : (0 : EvenVariableAlgebra A).coeff = 0 := rfl
+@[simp] theorem coeff_zero : (0 : EvenVariableAlgebra A).coeff = 0 := rfl
 
 /-- Coefficients of a sum are the sums of coefficients. -/
-@[simp] public theorem coeff_add (x y : EvenVariableAlgebra A) :
+@[simp] theorem coeff_add (x y : EvenVariableAlgebra A) :
     (x + y).coeff = x.coeff + y.coeff := rfl
 
 /-- Coefficients of a negation are the negated coefficients. -/
-@[simp] public theorem coeff_neg (x : EvenVariableAlgebra A) :
+@[simp] theorem coeff_neg (x : EvenVariableAlgebra A) :
     (-x).coeff = -x.coeff := rfl
 
 /-- The monomial with zero coefficient is zero. -/
-@[simp] public theorem monomial_zero (n : ℕ) : monomial n (0 : A) = 0 := by
+@[simp] theorem monomial_zero (n : ℕ) : monomial n (0 : A) = 0 := by
   ext
   simp [monomial]
 
 /-- The monomial `(a + b) T⁽ⁿ⁾` is `a T⁽ⁿ⁾ + b T⁽ⁿ⁾`. -/
-@[simp] public theorem monomial_add (n : ℕ) (a b : A) :
+@[simp] theorem monomial_add (n : ℕ) (a b : A) :
     monomial n (a + b) = monomial n a + monomial n b := by
   ext
   simp [monomial, Finsupp.single_add]
 
 /-- Induction on finite sums of divided-power monomials. -/
 @[elab_as_elim]
-public theorem induction_on {P : EvenVariableAlgebra A → Prop} (x : EvenVariableAlgebra A)
+theorem induction_on {P : EvenVariableAlgebra A → Prop} (x : EvenVariableAlgebra A)
     (zero : P 0) (add : ∀ n a y, P y → P (monomial n a + y)) : P x := by
   obtain ⟨x⟩ := x
   induction x using Finsupp.induction with
@@ -134,18 +112,18 @@ public theorem induction_on {P : EvenVariableAlgebra A → Prop} (x : EvenVariab
 
 /-- The binomially weighted convolution product. -/
 @[stacks 09PI "even_variable_algebra"]
-public def mul (x y : EvenVariableAlgebra A) : EvenVariableAlgebra A :=
+def mul (x y : EvenVariableAlgebra A) : EvenVariableAlgebra A :=
   ⟨x.coeff.sum fun n a ↦ y.coeff.sum fun m b ↦
     Finsupp.single (n + m) (Nat.choose (n + m) n • (a * b))⟩
 
 /-- Multiplication is the binomially weighted convolution product `mul`. -/
-public instance : Mul (EvenVariableAlgebra A) := ⟨mul⟩
+instance : Mul (EvenVariableAlgebra A) := ⟨mul⟩
 
 /-- The unit is the constant monomial `1 T⁽⁰⁾`. -/
-public instance : One (EvenVariableAlgebra A) := ⟨monomial 0 1⟩
+instance : One (EvenVariableAlgebra A) := ⟨monomial 0 1⟩
 
 /-- The divided-power rule `a T⁽ⁿ⁾ * b T⁽ᵐ⁾ = (n + m).choose n • (a * b) T⁽ⁿ⁺ᵐ⁾`. -/
-@[simp] public theorem monomial_mul_monomial (n m : ℕ) (a b : A) :
+@[simp] theorem monomial_mul_monomial (n m : ℕ) (a b : A) :
     monomial n a * monomial m b =
       monomial (n + m) (Nat.choose (n + m) n • (a * b)) := by
   classical
@@ -163,61 +141,22 @@ private theorem choose_assoc (n m k : ℕ) :
   simpa [Nat.add_sub_cancel_left, add_assoc, mul_comm] using
     (Nat.choose_mul (n := n + m + k) (k := n + m) (s := n) (Nat.le_add_right n m))
 
-/-- Multiplication is biadditive and absorbs zero. -/
-public instance : NonUnitalNonAssocRing (EvenVariableAlgebra A) where
-  zero_mul x := by
-    apply EvenVariableAlgebra.ext
-    simp [HMul.hMul, Mul.mul, mul]
-  mul_zero x := by
-    apply EvenVariableAlgebra.ext
-    simp [HMul.hMul, Mul.mul, mul]
-  left_distrib := by
-    intro x y z
-    apply EvenVariableAlgebra.ext
-    classical
-    simp only [HMul.hMul, Mul.mul, mul, coeff_add]
-    have h (n : ℕ) (a : A) :
-        (y.coeff + z.coeff).sum (fun m b ↦
-            Finsupp.single (n + m) (Nat.choose (n + m) n • (a * b))) =
-          y.coeff.sum (fun m b ↦
-            Finsupp.single (n + m) (Nat.choose (n + m) n • (a * b))) +
-          z.coeff.sum (fun m b ↦
-            Finsupp.single (n + m) (Nat.choose (n + m) n • (a * b))) := by
-      apply Finsupp.sum_add_index'
-      · intro m
-        simp
-      · intro m b c
-        simp [mul_add, Finsupp.single_add]
-    calc
-      _ = x.coeff.sum (fun n a ↦
-          y.coeff.sum (fun m b ↦
-            Finsupp.single (n + m) (Nat.choose (n + m) n • (a * b))) +
-          z.coeff.sum (fun m b ↦
-            Finsupp.single (n + m) (Nat.choose (n + m) n • (a * b)))) :=
-        Finsupp.sum_congr (fun n _ ↦ h n (x.coeff n))
-      _ = _ := Finsupp.sum_add
-  right_distrib := by
-    intro x y z
-    apply EvenVariableAlgebra.ext
-    classical
-    simp only [HMul.hMul, Mul.mul, mul, coeff_add]
-    apply Finsupp.sum_add_index'
-    · intro n
-      rw [Finsupp.sum]
-      apply Finset.sum_eq_zero
-      intro m hm
-      change Finsupp.single (n + m) (Nat.choose (n + m) n • ((0 : A) * z.coeff m)) = 0
-      rw [zero_mul, nsmul_zero, Finsupp.single_zero]
-    · intro n a b
-      calc
-        _ = z.coeff.sum (fun m c ↦
-            Finsupp.single (n + m) (Nat.choose (n + m) n • (a * c)) +
-            Finsupp.single (n + m) (Nat.choose (n + m) n • (b * c))) := by
-          apply Finsupp.sum_congr
-          intro m hm
-          change Finsupp.single (n + m) (Nat.choose (n + m) n • ((a + b) * z.coeff m)) = _
-          rw [add_mul, nsmul_add, Finsupp.single_add]
-        _ = _ := Finsupp.sum_add
+private def mulAddHom : (ℕ →₀ A) →+ (ℕ →₀ A) →+ (ℕ →₀ A) :=
+  Finsupp.liftAddHom fun n ↦ (Finsupp.liftAddHom fun m ↦ ((AddMonoidHom.mul (R := A)).compr₂
+    ((Finsupp.singleAddHom (n + m)).comp (nsmulAddMonoidHom (Nat.choose (n + m) n)))).flip).flip
+
+private theorem coeff_mul (x y : EvenVariableAlgebra A) :
+    (x * y).coeff = mulAddHom x.coeff y.coeff := by
+  change (x.coeff.sum fun n a ↦ y.coeff.sum fun m b ↦
+    Finsupp.single (n + m) (Nat.choose (n + m) n • (a * b))) = _
+  simp [mulAddHom, Finsupp.sum, AddMonoidHom.finsetSum_apply]
+
+/-- The product is biadditive. -/
+instance : NonUnitalNonAssocRing (EvenVariableAlgebra A) where
+  zero_mul x := EvenVariableAlgebra.ext (by simp [coeff_mul])
+  mul_zero x := EvenVariableAlgebra.ext (by simp [coeff_mul])
+  left_distrib x y z := EvenVariableAlgebra.ext (by simp [coeff_mul])
+  right_distrib x y z := EvenVariableAlgebra.ext (by simp [coeff_mul])
 
 private theorem one_mul_monomial (n : ℕ) (a : A) :
     (1 : EvenVariableAlgebra A) * monomial n a = monomial n a := by
@@ -230,7 +169,7 @@ private theorem monomial_mul_one (n : ℕ) (a : A) :
   simp
 
 /-- The constant monomial `1` is a two-sided unit. -/
-public instance : NonAssocRing (EvenVariableAlgebra A) where
+instance : NonAssocRing (EvenVariableAlgebra A) where
   one_mul := by
     intro x
     induction x using induction_on with
@@ -279,7 +218,7 @@ private theorem mul_assoc_left_monomial (n : ℕ) (a : A) (y z : EvenVariableAlg
     rw [mul_add, add_mul, add_mul, mul_add, hy, mul_assoc_two_monomials]
 
 /-- Multiplication is associative, so the even variable algebra is a ring. -/
-public instance : Ring (EvenVariableAlgebra A) where
+instance : Ring (EvenVariableAlgebra A) where
   mul_assoc := by
     intro x y z
     induction x using induction_on with
@@ -290,7 +229,7 @@ public instance : Ring (EvenVariableAlgebra A) where
       exact congrArg₂ (fun p q ↦ p + q) (mul_assoc_left_monomial n a y z) hx
 
 /-- The inclusion of the coefficient ring as constant divided-power polynomials. -/
-public def coeffEmbedding : A →+* EvenVariableAlgebra A where
+def coeffEmbedding : A →+* EvenVariableAlgebra A where
   toFun := monomial 0
   map_zero' := monomial_zero 0
   map_one' := rfl
@@ -298,10 +237,10 @@ public def coeffEmbedding : A →+* EvenVariableAlgebra A where
   map_mul' a b := by simp
 
 /-- The coefficient inclusion sends `a` to the constant monomial `a T⁽⁰⁾`. -/
-@[simp] public theorem coeffEmbedding_apply (a : A) : coeffEmbedding a = monomial 0 a := rfl
+@[simp] theorem coeffEmbedding_apply (a : A) : coeffEmbedding a = monomial 0 a := rfl
 
 /-- The image of a scalar `r : R` under the coefficient inclusion is central. -/
-public theorem algebraMap_commutes (r : R) (x : EvenVariableAlgebra A) :
+theorem algebraMap_commutes (r : R) (x : EvenVariableAlgebra A) :
     coeffEmbedding (algebraMap R A r) * x = x * coeffEmbedding (algebraMap R A r) := by
   induction x using induction_on with
   | zero => rw [mul_zero, zero_mul]
@@ -312,35 +251,35 @@ public theorem algebraMap_commutes (r : R) (x : EvenVariableAlgebra A) :
     rw [Algebra.commutes]
 
 /-- The `R`-algebra structure through the coefficient inclusion `A → EvenVariableAlgebra A`. -/
-public noncomputable instance : Algebra R (EvenVariableAlgebra A) :=
+noncomputable instance : Algebra R (EvenVariableAlgebra A) :=
   ((coeffEmbedding (A := A)).comp (algebraMap R A)).toAlgebra' algebraMap_commutes
 
 /-- The structure map sends `r` to the constant monomial `algebraMap R A r`. -/
-@[simp] public theorem algebraMap_apply (r : R) :
+@[simp] theorem algebraMap_apply (r : R) :
     algebraMap R (EvenVariableAlgebra A) r = monomial 0 (algebraMap R A r) := rfl
 
 /-- The coefficient inclusion as an `R`-algebra homomorphism. -/
 @[implicit_reducible]
-public def coeffAlgHom : A →ₐ[R] EvenVariableAlgebra A where
+def coeffAlgHom : A →ₐ[R] EvenVariableAlgebra A where
   __ := coeffEmbedding
   commutes' _ := rfl
 
 /-- The coefficient algebra homomorphism agrees with `coeffEmbedding`. -/
-@[simp] public theorem coeffAlgHom_apply (a : A) :
+@[simp] theorem coeffAlgHom_apply (a : A) :
     coeffAlgHom (R := R) a = coeffEmbedding a := rfl
 
 /-- The coefficient inclusion is injective. -/
-public theorem coeffEmbedding_injective : Function.Injective (coeffEmbedding (A := A)) :=
+theorem coeffEmbedding_injective : Function.Injective (coeffEmbedding (A := A)) :=
   monomial_injective 0
 
 /-- Scalars act on the coefficient of a monomial: `r • a T⁽ⁿ⁾ = (r • a) T⁽ⁿ⁾`. -/
-@[simp] public theorem smul_monomial (r : R) (n : ℕ) (a : A) :
+@[simp] theorem smul_monomial (r : R) (n : ℕ) (a : A) :
     r • monomial n a = monomial n (r • a) := by
   rw [Algebra.smul_def, algebraMap_apply, monomial_mul_monomial]
   simp [Algebra.smul_def]
 
 /-- Scalars act coefficientwise. -/
-@[simp] public theorem coeff_smul (r : R) (x : EvenVariableAlgebra A) :
+@[simp] theorem coeff_smul (r : R) (x : EvenVariableAlgebra A) :
     (r • x).coeff = r • x.coeff := by
   induction x using induction_on with
   | zero => simp
@@ -354,7 +293,7 @@ public theorem coeffEmbedding_injective : Function.Injective (coeffEmbedding (A 
 Its coefficient of `T⁽ⁿ⁾` lies in `𝒜 (m - n * d)` when `n * d ≤ m`, and is zero
 otherwise. -/
 @[stacks 09PI "even_variable_algebra"]
-public def grade (𝒜 : ℕ → Submodule R A) (d m : ℕ) :
+def grade (𝒜 : ℕ → Submodule R A) (d m : ℕ) :
     Submodule R (EvenVariableAlgebra A) where
   carrier := {x | ∀ n, x.coeff n ∈ if n * d ≤ m then 𝒜 (m - n * d) else ⊥}
   zero_mem' := by intro n; simp
@@ -378,24 +317,30 @@ public def grade (𝒜 : ℕ → Submodule R A) (d m : ℕ) :
       simp [hxn]
 
 /-- Membership in the displayed homogeneous piece is the coefficientwise degree condition. -/
-public theorem mem_grade_iff (𝒜 : ℕ → Submodule R A) (d m : ℕ)
+theorem mem_grade_iff (𝒜 : ℕ → Submodule R A) (d m : ℕ)
     (x : EvenVariableAlgebra A) :
     x ∈ grade 𝒜 d m ↔
       ∀ n, x.coeff n ∈ if n * d ≤ m then 𝒜 (m - n * d) else ⊥ :=
   Iff.rfl
 
+/-- For $nd \le m$ the coefficient of $T^{(n)}$ of an element of degree $m$ has degree $m - nd$. -/
+theorem coeff_mem_of_mem_grade {𝒜 : ℕ → Submodule R A} {d m : ℕ}
+    {x : EvenVariableAlgebra A} (hx : x ∈ grade 𝒜 d m) {n : ℕ} (hn : n * d ≤ m) :
+    x.coeff n ∈ 𝒜 (m - n * d) := by
+  simpa [hn] using (mem_grade_iff 𝒜 d m x).mp hx n
+
 /-- The monomial constructor as a linear map on coefficients. -/
-public def monomialLinearMap (n : ℕ) : A →ₗ[R] EvenVariableAlgebra A where
+def monomialLinearMap (n : ℕ) : A →ₗ[R] EvenVariableAlgebra A where
   toFun := monomial n
   map_add' := monomial_add n
   map_smul' r a := (smul_monomial r n a).symm
 
 /-- The linear map `monomialLinearMap n` sends `a` to `a T⁽ⁿ⁾`. -/
-@[simp] public theorem monomialLinearMap_apply (n : ℕ) (a : A) :
+@[simp] theorem monomialLinearMap_apply (n : ℕ) (a : A) :
     monomialLinearMap (R := R) n a = monomial n a := rfl
 
 /-- Expansion in divided-power monomials. -/
-public theorem sum_monomial (x : EvenVariableAlgebra A) :
+theorem sum_monomial (x : EvenVariableAlgebra A) :
     ∑ n ∈ x.coeff.support, monomial n (x.coeff n) = x := by
   apply EvenVariableAlgebra.ext
   change (show EvenVariableAlgebra A →+ (ℕ →₀ A) from
@@ -405,7 +350,7 @@ public theorem sum_monomial (x : EvenVariableAlgebra A) :
 
 /-- The monomial `a T⁽ⁿ⁾` has degree `m` if and only if `a ∈ 𝒜 (m - n * d)` when `n * d ≤ m`,
 and `a = 0` otherwise. -/
-@[simp] public theorem monomial_mem_grade_iff (𝒜 : ℕ → Submodule R A)
+@[simp] theorem monomial_mem_grade_iff (𝒜 : ℕ → Submodule R A)
     (d m n : ℕ) (a : A) :
     monomial n a ∈ grade 𝒜 d m ↔
       a ∈ if n * d ≤ m then 𝒜 (m - n * d) else ⊥ := by
@@ -417,23 +362,23 @@ and `a = 0` otherwise. -/
   · simp [Ne.symm hk]
 
 /-- Multiplying by `T⁽ⁿ⁾` shifts the coefficient degree by `n * d`. -/
-public theorem monomial_mem_grade (𝒜 : ℕ → Submodule R A) (d n k : ℕ)
+theorem monomial_mem_grade (𝒜 : ℕ → Submodule R A) (d n k : ℕ)
     {a : A} (ha : a ∈ 𝒜 k) : monomial n a ∈ grade 𝒜 d (k + n * d) := by
   simpa using (monomial_mem_grade_iff 𝒜 d (k + n * d) n a).2 (by simpa using ha)
 
 /-- The formal symbol `T⁽ⁿ⁾` has degree `n * d`. -/
-public theorem monomial_one_mem_grade (𝒜 : ℕ → Submodule R A)
+theorem monomial_one_mem_grade (𝒜 : ℕ → Submodule R A)
     [SetLike.GradedMonoid 𝒜] (d n : ℕ) : monomial n 1 ∈ grade 𝒜 d (n * d) := by
   simpa using monomial_mem_grade 𝒜 d n 0 (SetLike.one_mem_graded 𝒜)
 
 /-- A constant `a` has degree `m` in the even variable algebra if and only if `a ∈ 𝒜 m`. -/
-public theorem coeffEmbedding_mem_grade_iff (𝒜 : ℕ → Submodule R A)
+theorem coeffEmbedding_mem_grade_iff (𝒜 : ℕ → Submodule R A)
     (d m : ℕ) (a : A) : coeffEmbedding a ∈ grade 𝒜 d m ↔ a ∈ 𝒜 m := by
   simp
 
 /-- Induction within a homogeneous piece by its homogeneous monomials. -/
 @[elab_as_elim]
-public theorem homogeneous_induction_on {𝒜 : ℕ → Submodule R A} {d m : ℕ}
+theorem homogeneous_induction_on {𝒜 : ℕ → Submodule R A} {d m : ℕ}
     {P : EvenVariableAlgebra A → Prop} {x : EvenVariableAlgebra A}
     (hx : x ∈ grade 𝒜 d m) (zero : P 0)
     (monomial : ∀ n a, n * d ≤ m → a ∈ 𝒜 (m - n * d) → P (monomial n a))
@@ -456,7 +401,7 @@ public theorem homogeneous_induction_on {𝒜 : ℕ → Submodule R A} {d m : �
     exact ⟨(monomial_mem_grade_iff 𝒜 d m n _).2 hn', monomial n _ hle ha⟩
 
 /-- The homogeneous pieces `grade 𝒜 d` form a graded monoid. -/
-public instance gradedMonoid (𝒜 : ℕ → Submodule R A) [SetLike.GradedMonoid 𝒜]
+instance gradedMonoid (𝒜 : ℕ → Submodule R A) [SetLike.GradedMonoid 𝒜]
     (d : ℕ) : SetLike.GradedMonoid (grade 𝒜 d) where
   one_mem := by
     change monomial 0 1 ∈ grade 𝒜 d 0
@@ -472,10 +417,10 @@ public instance gradedMonoid (𝒜 : ℕ → Submodule R A) [SetLike.GradedMonoi
         rw [monomial_mul_monomial, monomial_mem_grade_iff]
         have hle : (n + k) * d ≤ i + j := by
           rw [add_mul]
-          omega
+          lia
         have heq : i + j - (n + k) * d = (i - n * d) + (j - k * d) := by
           rw [add_mul]
-          omega
+          lia
         rw [ite_eq_left hle, heq]
         exact nsmul_mem (SetLike.mul_mem_graded ha hb) _
       · intro y z hy hz hy' hz'
@@ -512,8 +457,8 @@ private theorem decomposeAddHom_monomial (𝒜 : ℕ → Submodule R A) [GradedA
   change (Finsupp.liftAddHom (decomposeMonomial 𝒜 d)) (Finsupp.single n a) = _
   rw [Finsupp.liftAddHom_apply_single]
   change DirectSum.toAddMonoid (fun k ↦ _) (DirectSum.decompose 𝒜 a) = _
-  rw [DirectSum.decompose_of_mem 𝒜 ha, DirectSum.toAddMonoid_of]
-  rfl
+  rw [DirectSum.decompose_of_mem 𝒜 ha]
+  exact DirectSum.toAddMonoid_of _ k _
 
 private theorem recompose_decompose (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜]
     (d : ℕ) (x : EvenVariableAlgebra A) :
@@ -540,12 +485,12 @@ private theorem decomposeAddHom_of_mem (𝒜 : ℕ → Submodule R A) [GradedAlg
     simp
   · intro n a hn ha h
     generalize hk : m - n * d = k at ha
-    have hm : m = k + n * d := by omega
+    have hm : m = k + n * d := by lia
     subst m
     exact decomposeAddHom_monomial 𝒜 d n k ha
   · intro x y hx hy hx' hy' h
-    rw [map_add, hx' hx, hy' hy, ← map_add]
-    rfl
+    rw [map_add, hx' hx, hy' hy]
+    exact (map_add (DirectSum.of (fun m ↦ grade 𝒜 d m) m) ⟨x, hx⟩ ⟨y, hy⟩).symm
 
 private theorem isInternal_grade (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜]
     (d : ℕ) : DirectSum.IsInternal (grade 𝒜 d) := by
@@ -562,14 +507,14 @@ private theorem isInternal_grade (𝒜 : ℕ → Submodule R A) [GradedAlgebra �
 
 /-- The shifted homogeneous pieces give an internal grading of the coefficient algebra. -/
 @[stacks 09PI "even_variable_algebra"]
-public instance gradedAlgebra (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜]
+instance gradedAlgebra (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜]
     (d : ℕ) : GradedAlgebra (grade 𝒜 d) where
   toDecomposition := DirectSum.IsInternal.chooseDecomposition _ (by exact isInternal_grade 𝒜 d)
 
 private theorem sub_mul_mod_two (d i n : ℕ) (hd : Even d) (hn : n * d ≤ i) :
     (i - n * d) % 2 = i % 2 := by
   have hnd : (n * d) % 2 = 0 := by simp [Nat.mul_mod, Nat.even_iff.mp hd]
-  omega
+  lia
 
 private theorem graded_comm_of_even (𝒜 : ℕ → Submodule R A)
     [IsStrictlyGradedComm 𝒜] (d : ℕ) (hd : Even d) {i j : ℕ}
@@ -602,7 +547,7 @@ private theorem odd_sq_zero_of_even (𝒜 : ℕ → Submodule R A)
   · simp
   · intro n a hn ha
     have hpar := sub_mul_mod_two d (2 * i + 1) n hd hn
-    have heq : 2 * ((2 * i + 1 - n * d) / 2) + 1 = 2 * i + 1 - n * d := by omega
+    have heq : 2 * ((2 * i + 1 - n * d) / 2) + 1 = 2 * i + 1 - n * d := by lia
     have hs : a ^ 2 = 0 := IsStrictlyGradedComm.odd_sq_zero (𝒜 := 𝒜)
       (d := (2 * i + 1 - n * d) / 2) (by simpa only [heq] using ha)
     rw [pow_two, monomial_mul_monomial, ← pow_two, hs, nsmul_zero, monomial_zero]
@@ -617,7 +562,7 @@ private theorem odd_sq_zero_of_even (𝒜 : ℕ → Submodule R A)
 
 /-- An even variable preserves strict graded commutativity, including vanishing odd squares. -/
 @[stacks 09PI "even_variable_algebra"]
-public instance strictlyGradedComm (𝒜 : ℕ → Submodule R A) [IsStrictlyGradedComm 𝒜]
+instance strictlyGradedComm (𝒜 : ℕ → Submodule R A) [IsStrictlyGradedComm 𝒜]
     (d : ℕ) [Fact (Even d)] : IsStrictlyGradedComm (grade 𝒜 d) where
   graded_comm := graded_comm_of_even 𝒜 d Fact.out
   odd_sq_zero := odd_sq_zero_of_even 𝒜 d Fact.out

@@ -2,38 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/MonomorphicFieldRepresentative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Monomorphisms
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.SeparatedQuasiFiniteEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFiniteTfae
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedAbsolute
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Unramified.Examples.OverField
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.AffineTarget
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.RelationFibers
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleFieldAtlas
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Monomorphic field-valued representatives of points
 
-Let `F` be an algebraic space over a scheme `S` and let `x` be a point of `|F|` with a
-field-valued representative `Spec k ⟶ F` whose two self-intersection projections are étale and
-quasi-compact. Then `x` has a *monomorphic* field-valued representative.
-
 ## Main results
 
-* `AlgebraicGeometry.Space.isSheaf_yoneda_obj`: a represented presheaf on the big fppf site is a
-  sheaf.
-* `AlgebraicGeometry.Space.exists_mono_yoneda_of_isPullback`: a morphism from a represented
-  presheaf into a sheaf descends along any faithfully flat morphism of finite presentation
-  with the same kernel pair, and the descended morphism is a monomorphism.
-* `hasMonomorphicFieldRepresentative_of_hasEtaleQuasiCompactFieldRepresentative`: a point with a
-  field-valued representative whose self-intersection projections are étale and quasi-compact has
-  a monomorphic field-valued representative, and
-  `hasEtaleQuasiCompactFieldRepresentative_iff_hasMonomorphicFieldRepresentative` is the
-  resulting equivalence; both are in the namespace `AlgebraicGeometry.Space`.
+* `AlgebraicGeometry.Space.exists_mono_yoneda_of_isPullback`: a morphism `h_U ⟶ F` to a sheaf
+  factors through a monomorphism `h_{U'} ⟶ F` for every faithfully flat morphism `U ⟶ U'` of finite
+  presentation with the same kernel pair
+* `Space.hasMonomorphicFieldRepresentative_of_hasEtaleQuasiCompactFieldRepresentative`:
+  a point of an algebraic space with a representative `Spec k ⟶ F` such that both projections of
+  `Spec k ×_F Spec k` are étale and quasi-compact has a representative that is a monomorphism
 
 ## References
 
-* [Stacks Project, Tag 03JU](https://stacks.math.columbia.edu/tag/03JU)
 * [Stacks Project, Tag 03BM](https://stacks.math.columbia.edu/tag/03BM)
+* [Stacks Project, Tag 03JU](https://stacks.math.columbia.edu/tag/03JU)
 -/
 
 @[expose] public section
@@ -48,16 +49,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Descending a morphism along the quotient of its kernel pair -/
 
-/-- The presheaf represented by an object of the big fppf site of `S` is a sheaf. -/
-theorem isSheaf_yoneda_obj (U : BigFppfOver B S hS) :
-    Presheaf.IsSheaf (BigFppfOver.topology B S hS) (yoneda.obj U) := by
-  have _ : B.topology.Subcanonical := BigFppfSite.subcanonical_topology B
-  have _ : (BigFppfOver.topology B S hS).Subcanonical := inferInstance
-  exact (isSheaf_iff_isSheaf_of_type _ _).mpr
-    (GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _)
-
-/-- If `G` is fully faithful and `G t, G s` is the kernel pair of `f`, then two maps `x, y` with
-`G x ≫ f = G y ≫ f` factor through the kernel pair `(t, s)`. -/
+/-- Let `G` be fully faithful and let `G t, G s` be the kernel pair of `f`. Morphisms `x, y : V ⟶ U`
+with `G x ≫ f = G y ≫ f` factor through `(t, s)`. -/
 private theorem exists_comp_eq_of_isPullback_map {C D : Type*} [Category C] [Category D]
     (G : C ⥤ D) [G.Full] [G.Faithful] {R U V : C} {Z : D} (t s : R ⟶ U) {f : G.obj U ⟶ Z}
     (hR : IsPullback (G.map t) (G.map s) f f) (x y : V ⟶ U) (h : G.map x ≫ f = G.map y ≫ f) :
@@ -65,11 +58,59 @@ private theorem exists_comp_eq_of_isPullback_map {C D : Type*} [Category C] [Cat
   ⟨G.preimage (hR.lift _ _ h), G.map_injective (by simp [hR.lift_fst _ _ h]),
     G.map_injective (by simp [hR.lift_snd _ _ h])⟩
 
-/-- Let `f : h_U ⟶ F` be a morphism from a represented presheaf to a sheaf on the big fppf
-site of `S`, with kernel pair represented by `t, s : R ⟶ U`, and let `π` be a morphism of
-`S`-schemes out of `U` which is flat, locally of finite presentation and surjective and whose
-kernel pair is again `t, s`. Then `π` comes from a morphism `m` of the site, and `f` factors
-through `h_m` by a monomorphism out of `h_{U'}`. -/
+/-- Let `F` be a sheaf on the big fppf site of `S`, let `U ⟶ U'` be a morphism with `h_U ⟶ h_{U'}`
+locally surjective, and let `h_U ⟶ F` be a morphism with the same composites with `t, s : R ⟶ U`,
+where `(t, s)` is the kernel pair of `U ⟶ U'`. Then `h_U ⟶ F` factors through `h_{U'}`. -/
+private theorem exists_yoneda_map_comp_eq {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F) {U R U' : BigFppfOver B S hS}
+    {m : U ⟶ U'} {f : yoneda.obj U ⟶ F} {t s : R ⟶ U} (hts : t ≫ m = s ≫ m)
+    (hf : yoneda.map t ≫ f = yoneda.map s ≫ f)
+    (hker : ∀ ⦃V : BigFppfOver B S hS⦄ (x y : V ⟶ U), x ≫ m = y ≫ m →
+      ∃ r : V ⟶ R, r ≫ t = x ∧ r ≫ s = y)
+    (hm : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) (yoneda.map m)) :
+    ∃ d : yoneda.obj U' ⟶ F, yoneda.map m ≫ d = f := by
+  let J := BigFppfOver.topology B S hS
+  let ff : J.yoneda.obj U ⟶ ⟨F, hF⟩ := ⟨f⟩
+  have hwm : J.yoneda.map t ≫ J.yoneda.map m = J.yoneda.map s ≫ J.yoneda.map m := by
+    rw [← Functor.map_comp, ← Functor.map_comp, hts]
+  have hwf : J.yoneda.map t ≫ ff = J.yoneda.map s ≫ ff := Sheaf.hom_ext_iff.mpr hf
+  obtain ⟨hcolim⟩ := Sheaf.nonempty_isColimitCoforkOfKernelPair _ _ (J.yoneda.map m) hwm
+    (fun V x y h ↦ hker x y h) hm
+  exact ⟨(hcolim.desc (Cofork.ofπ ff hwf)).hom, Sheaf.hom_ext_iff.mp
+    (Cofork.IsColimit.π_desc hcolim (t := Cofork.ofπ ff hwf))⟩
+
+/-- Let `m : U ⟶ U'` be a morphism with `h_U ⟶ h_{U'}` locally surjective, and let `h_U ⟶ F` be a
+morphism that factors through `d : h_{U'} ⟶ F`. If morphisms to `U` with equal composites to `F`
+have equal composites to `U'`, then `d` is a monomorphism. -/
+private theorem mono_of_yoneda_map_comp_eq {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {U U' : BigFppfOver B S hS} {m : U ⟶ U'} {f : yoneda.obj U ⟶ F} {d : yoneda.obj U' ⟶ F}
+    (hd : yoneda.map m ≫ d = f)
+    (hker : ∀ ⦃V : BigFppfOver B S hS⦄ (x y : V ⟶ U), yoneda.map x ≫ f = yoneda.map y ≫ f →
+      x ≫ m = y ≫ m)
+    (hm : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) (yoneda.map m)) :
+    Mono d := by
+  let J := BigFppfOver.topology B S hS
+  refine (NatTrans.mono_iff_mono_app _).2 fun V ↦ (CategoryTheory.mono_iff_injective _).2 ?_
+  obtain ⟨T⟩ := V
+  intro a b hab
+  have hab' : yoneda.map a ≫ d = yoneda.map b ≫ d :=
+    yonedaEquiv.injective (by rwa [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map,
+      yonedaEquiv_yoneda_map])
+  have hcomp {W : BigFppfOver B S hS} (c : W ⟶ U) (k : W ⟶ T) (e : T ⟶ U') (h : c ≫ m = k ≫ e) :
+      yoneda.map c ≫ f = yoneda.map k ≫ yoneda.map e ≫ d := by
+    rw [← hd, ← Functor.map_comp_assoc, h, Functor.map_comp_assoc]
+  refine Presheaf.eq_of_restrict_eq J (J.yoneda.obj U').property
+    (J.intersection_covering (Presheaf.imageSieve_mem J (yoneda.map m) a)
+      (Presheaf.imageSieve_mem J (yoneda.map m) b)) ?_
+  rintro W k ⟨⟨a', ha⟩, ⟨b', hb⟩⟩
+  have ha' : a' ≫ m = k ≫ a := ha
+  have hb' : b' ≫ m = k ≫ b := hb
+  exact ha'.symm.trans ((hker a' b' (by rw [hcomp a' k a ha', hcomp b' k b hb', hab'])).trans hb')
+
+/-- Let `f : h_U ⟶ F` be a morphism to a sheaf on the big fppf site of `S`, with kernel pair
+represented by `t, s : R ⟶ U`, and let `π` be a flat surjective morphism of `S`-schemes from `U`,
+locally of finite presentation, whose kernel pair is `(t, s)` as well. Then `π` is a morphism
+`m : U ⟶ U'` of the site, and `f` factors through `h_m` and a monomorphism `h_{U'} ⟶ F`. -/
 theorem exists_mono_yoneda_of_isPullback
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hFsh : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F)
@@ -81,162 +122,91 @@ theorem exists_mono_yoneda_of_isPullback
     (hπ : IsPullback ((Over.post B.inclusion).map t) ((Over.post B.inclusion).map s) π π) :
     ∃ (m : U ⟶ U') (d : yoneda.obj U' ⟶ F),
       (Over.post B.inclusion).map m = π ∧ Mono d ∧ yoneda.map m ≫ d = f := by
-  classical
   let J := BigFppfOver.topology B S hS
   let H : BigFppfOver B S hS ⥤ Over S := Over.post (X := B.obj hS) B.inclusion
-  have hHfull : H.Full := by change (Over.post (X := B.obj hS) B.inclusion).Full; infer_instance
-  have hHfaith : H.Faithful := by
-    change (Over.post (X := B.obj hS) B.inclusion).Faithful; infer_instance
-  let m : U ⟶ U' := H.preimage π
-  have hmπ : H.map m = π := Functor.map_preimage H π
-  have hts : t ≫ m = s ≫ m := by
-    refine H.map_injective ?_
+  have _ : H.Full := inferInstanceAs (Over.post (X := B.obj hS) B.inclusion).Full
+  have _ : H.Faithful := inferInstanceAs (Over.post (X := B.obj hS) B.inclusion).Faithful
+  obtain ⟨m, hmπ⟩ := H.map_surjective π
+  have hts : t ≫ m = s ≫ m := H.map_injective (by
     rw [Functor.map_comp, Functor.map_comp, hmπ]
-    exact hπ.w
-  have hp1 : Presheaf.IsLocallySurjective J (H.op.whiskerLeft (yoneda.map π)) :=
-    isLocallySurjective_pointsMap_of_flat_locallyOfFinitePresentation_surjective B S hS π
-  have hlocm : Presheaf.IsLocallySurjective J (yoneda.map m) := by
-    rw [show m = H.preimage π from rfl, ← pointsYonedaIso_inv_comp H π]
+    exact hπ.w)
+  have _ : Presheaf.IsLocallySurjective J (H.op.whiskerLeft (yoneda.map π)) :=
+    isLocallySurjective_points_map_of_fppf B S hS π
+  have hm : Presheaf.IsLocallySurjective J (yoneda.map m) := by
+    rw [← H.preimage_map m, hmπ, ← pointsYonedaIso_inv_comp H π]
     infer_instance
-  let RF : Sheaf J (Type u) := ⟨yoneda.obj R, isSheaf_yoneda_obj B S hS R⟩
-  let UF : Sheaf J (Type u) := ⟨yoneda.obj U, isSheaf_yoneda_obj B S hS U⟩
-  let U'F : Sheaf J (Type u) := ⟨yoneda.obj U', isSheaf_yoneda_obj B S hS U'⟩
-  let FF : Sheaf J (Type u) := ⟨F, hFsh⟩
-  let tf : RF ⟶ UF := ⟨yoneda.map t⟩
-  let sf : RF ⟶ UF := ⟨yoneda.map s⟩
-  let mf : UF ⟶ U'F := ⟨yoneda.map m⟩
-  let ff : UF ⟶ FF := ⟨f⟩
-  have hwm : tf ≫ mf = sf ≫ mf := by
-    apply Sheaf.hom_ext
-    change yoneda.map t ≫ yoneda.map m = yoneda.map s ≫ yoneda.map m
-    rw [← Functor.map_comp, ← Functor.map_comp, hts]
-  have hwf : tf ≫ ff = sf ≫ ff := Sheaf.hom_ext_iff.mpr hR.w
-  have hkerf : ∀ ⦃V : BigFppfOver B S hS⦄ (x y : V ⟶ U),
-      f.app (op V) (yonedaEquiv (yoneda.map x)) = f.app (op V) (yonedaEquiv (yoneda.map y)) →
-      ∃ r : V ⟶ R, r ≫ t = x ∧ r ≫ s = y := fun _ x y hxy ↦
-    exists_comp_eq_of_isPullback_map yoneda t s hR x y
-      (yonedaEquiv.injective (by rwa [yonedaEquiv_comp, yonedaEquiv_comp]))
-  have hkerm : ∀ ⦃V : BigFppfOver B S hS⦄ (x y : UF.obj.obj (op V)),
-      mf.hom.app (op V) x = mf.hom.app (op V) y →
-      ∃ r : RF.obj.obj (op V), tf.hom.app (op V) r = x ∧ sf.hom.app (op V) r = y := by
-    intro V x y hxy
-    refine exists_comp_eq_of_isPullback_map H t s hπ x y ?_
-    rw [← hmπ, ← Functor.map_comp, ← Functor.map_comp]
-    exact congrArg H.map (show x ≫ m = y ≫ m from hxy)
-  obtain ⟨hcolim⟩ := Sheaf.nonempty_isColimitCoforkOfKernelPair tf sf mf hwm hkerm hlocm
-  let d : U'F ⟶ FF := hcolim.desc (Cofork.ofπ ff hwf)
-  have hfac : mf ≫ d = ff := by
-    simpa only [Cofork.π_ofπ] using Cofork.IsColimit.π_desc hcolim (t := Cofork.ofπ ff hwf)
-  have hfac' : yoneda.map m ≫ d.hom = f := by
-    simpa using Sheaf.hom_ext_iff.mp hfac
-  refine ⟨m, d.hom, hmπ, ?_, hfac'⟩
-  refine (NatTrans.mono_iff_mono_app _).2 fun V ↦ (CategoryTheory.mono_iff_injective _).2 ?_
-  obtain ⟨T⟩ := V
-  intro a b hab
-  refine Sheaf.eq_of_eq_on_sieve (X := U'F)
-    (J.intersection_covering (Presheaf.imageSieve_mem J (yoneda.map m) a)
-      (Presheaf.imageSieve_mem J (yoneda.map m) b)) a b ?_
-  rintro W k ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩
-  change a' ≫ m = k ≫ a at ha'
-  change b' ≫ m = k ≫ b at hb'
-  have hdk : d.hom.app (op W) (k ≫ a) = d.hom.app (op W) (k ≫ b) := by
-    have hna := NatTrans.naturality_apply d.hom k.op a
-    have hnb := NatTrans.naturality_apply d.hom k.op b
-    change d.hom.app (op W) (k ≫ a) = F.map k.op (d.hom.app (op T) a) at hna
-    change d.hom.app (op W) (k ≫ b) = F.map k.op (d.hom.app (op T) b) at hnb
-    rw [hna, hnb, hab]
-  have hfab : f.app (op W) (yonedaEquiv (yoneda.map a')) =
-      f.app (op W) (yonedaEquiv (yoneda.map b')) := by
-    have hcomp : ∀ c : W ⟶ U, f.app (op W) (yonedaEquiv (yoneda.map c)) =
-        d.hom.app (op W) (c ≫ m) := by
-      intro c
-      rw [← hfac', yonedaEquiv_yoneda_map]
-      rfl
-    rw [hcomp, hcomp, ha', hb', hdk]
-  obtain ⟨r, hrt, hrs⟩ := hkerf a' b' hfab
-  change k ≫ a = k ≫ b
-  rw [← ha', ← hb', ← hrt, ← hrs, Category.assoc, Category.assoc, hts]
+  obtain ⟨d, hd⟩ := exists_yoneda_map_comp_eq B S hS hFsh hts hR.w (fun V x y h ↦
+    exists_comp_eq_of_isPullback_map H t s hπ x y
+      (by rw [← hmπ, ← Functor.map_comp, ← Functor.map_comp, h])) hm
+  refine ⟨m, d, hmπ, mono_of_yoneda_map_comp_eq B S hS hd (fun V x y h ↦ ?_) hm, hd⟩
+  obtain ⟨r, rfl, rfl⟩ := exists_comp_eq_of_isPullback_map yoneda t s hR x y h
+  rw [Category.assoc, Category.assoc, hts]
 
 /-! ### Monomorphic field-valued representatives -/
 
-/-- If `yoneda.map a` is a base change of `g` along `f` and `pullback.fst f g` is étale and
-quasi-compact after every representable base change, then `a` is étale and quasi-compact. -/
-private theorem etale_and_quasiCompact_of_isPullback_fst
-    {G K : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U R : BigFppfOver B S hS}
-    {f : yoneda.obj U ⟶ K} {g : G ⟶ K} (a : R ⟶ U) (b : yoneda.obj R ⟶ G)
-    (sq : IsPullback (yoneda.map a) b f g)
-    (h : (MorphismProperty.presheaf (MorphismProperty.inverseImage
-      ((@Etale.{u} : MorphismProperty Scheme.{u}) ⊓
-        (@QuasiCompact.{u} : MorphismProperty Scheme.{u}))
-      (BigFppfOver.toScheme B S hS))) (pullback.fst f g)) :
-    Etale ((BigFppfOver.toScheme B S hS).map a) ∧
-      QuasiCompact ((BigFppfOver.toScheme B S hS).map a) :=
-  h.property (𝟙 _) sq.isoPullback.hom a
-    (IsPullback.of_horiz_isIso ⟨by simp [sq.isoPullback_hom_fst]⟩)
+/-- An étale quasi-compact scheme over the spectrum of a field is affine, and finite locally free
+over it. -/
+private theorem isAffine_and_isFiniteLocallyFree_of_etale {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (p : FieldValuedPoint B S hS F) {R : BigFppfOver B S hS} (t : R ⟶ p.siteObject)
+    (ht : Etale ((BigFppfOver.toScheme B S hS).map t) ∧
+      QuasiCompact ((BigFppfOver.toScheme B S hS).map t)) :
+    IsAffine ((BigFppfOver.toScheme B S hS).obj R) ∧
+      DCAG.Morphisms.IsFiniteLocallyFree ((BigFppfOver.toScheme B S hS).map t) := by
+  obtain ⟨hetale, hqc⟩ := ht
+  have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj p.siteObject) :=
+    inferInstanceAs (IsAffine (Spec (.of p.carrier)))
+  obtain ⟨_, _⟩ := (etale_iff_unramified_over_field p.carrier
+    ((BigFppfOver.toScheme B S hS).map t)).mp hetale
+  have hR : IsAffine ((BigFppfOver.toScheme B S hS).obj R) :=
+    isAffine_of_unramified_quasiCompact p.carrier ((BigFppfOver.toScheme B S hS).map t)
+  exact ⟨hR, (DCAG.Morphisms.isFiniteLocallyFree_iff_of_specTarget _).mpr
+    ⟨isFinite_of_isAffine_of_etale_over_field p.carrier _, inferInstance, inferInstance⟩⟩
 
-/-- If a point of an algebraic space over `S` has a field-valued representative whose two
-self-intersection projections are étale and quasi-compact, then it has a monomorphic
-field-valued representative. -/
+/-- Field-valued points `p` and `q` of `F` represent the same point if `Spec k ⟶ F` factors through
+`Spec k' ⟶ F`. -/
+private theorem class_eq_class_of_yoneda_map_comp {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {p q : FieldValuedPoint B S hS F} (m : p.siteObject ⟶ q.siteObject)
+    (h : yoneda.map m ≫ fieldMorphism B S hS F q = fieldMorphism B S hS F p) :
+    q.class B S hS F = p.class B S hS F := by
+  refine ((FieldValuedPoint.class_eq_class_iff B S hS F p q).mpr
+    ⟨p, FieldValuedPoint.dominates_refl B S hS F p, m, ?_⟩).symm
+  have h' := congrArg yonedaEquiv h
+  rwa [← yonedaEquiv_naturality, yonedaEquiv_fieldMorphism, yonedaEquiv_fieldMorphism] at h'
+
+/-- If a point `x` of an algebraic space has a representative `Spec k ⟶ F` such that both
+projections of `Spec k ×_F Spec k` are étale and quasi-compact, then `x` has a representative that
+is a monomorphism: in [Stacks, Tag 03JU], (3) implies (4). -/
 theorem hasMonomorphicFieldRepresentative_of_hasEtaleQuasiCompactFieldRepresentative
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
     (x : points B S hS F) (h : HasEtaleQuasiCompactFieldRepresentative B S hS F x) :
     HasMonomorphicFieldRepresentative B S hS F x := by
-  classical
-  obtain ⟨p, hp, hfst, -⟩ := h
-  let Q := BigFppfOver.toScheme B S hS
+  obtain ⟨p, rfl, hfst, -⟩ := h
   let H : BigFppfOver B S hS ⥤ Over S := Over.post (X := B.obj hS) B.inclusion
   let f := fieldMorphism B S hS F p
-  let rep := hF.diagonal_representable.of_diag f
-  let R := rep.pullback f
-  let t : R ⟶ p.siteObject := rep.fst' f
-  let s : R ⟶ p.siteObject := rep.snd f
-  have hR : IsPullback (yoneda.map t) (yoneda.map s) f f := rep.isPullback' f
-  obtain ⟨htE, htQ⟩ :=
-    etale_and_quasiCompact_of_isPullback_fst B S hS t (yoneda.map s) hR hfst
-  obtain ⟨hsE, hsQ⟩ :=
-    etale_and_quasiCompact_of_isPullback_fst B S hS s (yoneda.map t) hR.flip hfst
-  have _ : IsAffine (Q.obj p.siteObject) := inferInstanceAs (IsAffine (Spec (.of p.carrier)))
-  have hRaff : IsAffine (Q.obj R) := by
-    obtain ⟨hft, hur⟩ := (etale_iff_unramified_over_field p.carrier (Q.map t)).mp htE
-    exact isAffine_of_unramified_quasiCompact p.carrier (Q.map t)
-  have hfl : ∀ u : R ⟶ p.siteObject, Etale (Q.map u) → QuasiCompact (Q.map u) →
-      DCAG.Morphisms.IsFiniteLocallyFree (Q.map u) := fun u hE hQ ↦
-    (DCAG.Morphisms.isFiniteLocallyFree_iff_of_specTarget (Q.map u)).mpr
-      ⟨isFinite_of_isAffine_of_etale_over_field p.carrier (Q.map u), inferInstance,
-        inferInstance⟩
-  have hflft := hfl t htE htQ
-  have hflfs := hfl s hsE hsQ
-  have _ : IsAffine (H.obj p.siteObject).left := ‹IsAffine (Q.obj p.siteObject)›
+  obtain ⟨R, t, s, hR⟩ := exists_isPullback_yoneda_map B S hS F hF f f
+  obtain ⟨hRaff, ht⟩ := isAffine_and_isFiniteLocallyFree_of_etale B S hS p t
+    (etale_and_quasiCompact_of_isPullback_fst B S hS t (yoneda.map s) hR hfst)
+  obtain ⟨-, hs⟩ := isAffine_and_isFiniteLocallyFree_of_etale B S hS p s
+    (etale_and_quasiCompact_of_isPullback_fst B S hS s (yoneda.map t) hR.flip hfst)
+  have _ : IsAffine (H.obj p.siteObject).left := inferInstanceAs (IsAffine (Spec (.of p.carrier)))
   have _ : IsAffine (H.obj R).left := hRaff
-  have _ : DCAG.Morphisms.IsFiniteLocallyFree (H.map t).left := hflft
-  have _ : DCAG.Morphisms.IsFiniteLocallyFree (H.map s).left := hflfs
+  have _ : DCAG.Morphisms.IsFiniteLocallyFree (H.map t).left := ht
+  have _ : DCAG.Morphisms.IsFiniteLocallyFree (H.map s).left := hs
   have _ : IsEquivalenceRelation (H.map t) (H.map s) :=
     isEquivalenceRelation_of_isPullback B S hS f t s hR
-  obtain ⟨A, _, g, π, hsize, hflf, hsurjπ, hpb⟩ :=
+  obtain ⟨A, _, g, π, hsize, hflf, hsurj, hpb⟩ :=
     exists_quotient_of_isFiniteLocallyFree_relation S (H.map t) (H.map s)
-  have hk' : B.Contains (Spec (CommRingCat.of A)) :=
-    lt_of_le_of_lt hsize p.siteObject.left.2
-  obtain ⟨m, d, hmπ, hmono, hfd⟩ :=
-    exists_mono_yoneda_of_isPullback B S hS hF.isSheaf f t s hR
-      (U' := Over.mk (⟨g⟩ : B.obj hk' ⟶ B.obj hS)) π
-      (DCAG.Morphisms.IsFiniteLocallyFree.flat π.left)
-      (DCAG.Morphisms.IsFiniteLocallyFree.locallyOfFinitePresentation π.left) hsurjπ hpb
-  obtain ⟨instAlg, instFinite, hAfield, -⟩ :=
-    exists_algebra_isField_of_isFinite_flat_surjective (A := A) p.carrier π.left
-      (DCAG.Morphisms.IsFiniteLocallyFree.isFinite π.left)
-      (DCAG.Morphisms.IsFiniteLocallyFree.flat π.left) hsurjπ
-  let instFieldA : Field A := hAfield.toField
-  let p' : FieldValuedPoint B S hS F :=
-    { carrier := A, field := instFieldA, contained := hk', toBase := g, value := yonedaEquiv d }
-  have hfield : fieldMorphism B S hS F p' = d := Equiv.symm_apply_apply _ _
-  refine ⟨p', ?_, by rwa [hfield]⟩
-  rw [← hp]
-  refine ((FieldValuedPoint.class_eq_class_iff B S hS F p p').mpr
-    ⟨p, FieldValuedPoint.dominates_refl B S hS F p,
-      (show p.siteObject ⟶ p'.siteObject from m), ?_⟩).symm
-  change F.map m.op (yonedaEquiv d) = p.value
-  rw [yonedaEquiv_naturality, hfd]
-  exact yonedaEquiv_fieldMorphism B S hS F p
+  have hA : B.Contains (Spec (CommRingCat.of A)) := hsize.trans_lt p.siteObject.left.2
+  have hflat := DCAG.Morphisms.IsFiniteLocallyFree.flat π.left
+  obtain ⟨m, d, -, hmono, hfd⟩ := exists_mono_yoneda_of_isPullback B S hS hF.isSheaf f t s hR
+    (U' := Over.mk (⟨g⟩ : B.obj hA ⟶ B.obj hS)) π hflat
+    (DCAG.Morphisms.IsFiniteLocallyFree.locallyOfFinitePresentation π.left) hsurj hpb
+  obtain ⟨_, _, hAfield, -⟩ := exists_algebra_isField_of_isFinite_flat_surjective (A := A) p.carrier
+    π.left (DCAG.Morphisms.IsFiniteLocallyFree.isFinite π.left) hflat hsurj
+  let q : FieldValuedPoint B S hS F :=
+    { carrier := A, field := hAfield.toField, contained := hA, toBase := g, value := yonedaEquiv d }
+  have hq : fieldMorphism B S hS F q = d := Equiv.symm_apply_apply _ _
+  exact ⟨q, class_eq_class_of_yoneda_map_comp B S hS (p := p) (q := q) m (by rwa [hq]), by rwa [hq]⟩
 
 end AlgebraicGeometry.Space
 

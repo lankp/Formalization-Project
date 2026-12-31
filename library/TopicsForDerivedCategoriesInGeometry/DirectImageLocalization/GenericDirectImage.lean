@@ -5,12 +5,12 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EulerCharacteristic.Defs
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Defs
 import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ClosedImmersionCoherentEquivalence
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentFiniteProduct
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.LiftDifferenceDescent
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.IntegralNoetherian
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.Regular
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardSupport
@@ -66,8 +66,6 @@ namespace DCAG.DirectImageLocalization
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W X Y : AlgebraicSpaces B S hS}
@@ -175,7 +173,7 @@ private def retractBiproductConst {C : Type*} [Category* C] [Preadditive C] [Has
 /-- The complex `i_*(𝒪_W^n)` is the sum of `n` copies of `i_*𝒪_W`. -/
 theorem nonempty_freePush_iso_biproduct (i : W ⟶ X) (n : ℕ) :
     Nonempty (freePush i n ≅ ⨁ fun _ : Fin n ↦ freePush i 1) :=
-  have := additive_modulePushforward B S hS i
+  have := modulePushforward_additive B S hS i
   ⟨(DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).mapIso
     ((modulePushforward B S hS i).mapIso (biproductConstIso _ n) ≪≫
       (modulePushforward B S hS i).mapBiproduct _) ≪≫

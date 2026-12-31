@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/MonoSubgroupoid.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -24,9 +24,9 @@ monomorphisms and that they intertwine the five structure morphisms.
 ## Main definitions
 
 * `DCAG.Groupoids.GroupoidScheme.MonoSubgroupoid` is the data above.
-* `DCAG.Groupoids.GroupoidScheme.MonoSubgroupoid.toGroupoidScheme` is **the groupoid scheme it
-  presents**, with the given schemes and structure morphisms.
-* `DCAG.Groupoids.GroupoidScheme.MonoSubgroupoid.hom` is **the morphism of groupoid schemes**
+* `DCAG.Groupoids.GroupoidScheme.MonoSubgroupoid.toGroupoidScheme` is the groupoid scheme it
+  presents, with the given schemes and structure morphisms.
+* `DCAG.Groupoids.GroupoidScheme.MonoSubgroupoid.hom` is the morphism of groupoid schemes
   from it to `G`, given by the two monomorphisms.
 
 ## Main results
@@ -36,19 +36,6 @@ monomorphisms and that they intertwine the five structure morphisms.
   schemes to the composite of their images.
 * `DCAG.Groupoids.GroupoidScheme.MonoSubgroupoid.comp_ιArrows_condition`: composability of a
   pair of generalized arrows is inherited by their images.
-
-## Implementation notes
-
-The monomorphism hypotheses are stated in `CategoryTheory.Over S`, where the groupoid axioms
-live.  `CategoryTheory.Over.mono_of_mono_left` reduces them to monomorphy of the underlying
-morphisms of schemes.
-
-The axioms of `DCAG.Groupoids.GroupoidScheme` which are stated on generalized points are
-proved here by transporting the generalized point along the monomorphism of arrow schemes.
-`DCAG.Groupoids.GroupoidScheme.MonoSubgroupoid.lift_comp_comp_ιArrows` takes the transported
-arrows as separate arguments together with equations identifying them, in the manner of
-`AlgebraicGeometry.GroupoidScheme.stabilizerLift`; this avoids rewriting underneath the
-composability witness of `CategoryTheory.Limits.pullback.lift`, which is a dependent position.
 
 ## References
 
@@ -130,7 +117,7 @@ theorem ιObjects_comp_identity : M.ιObjects ≫ G.identity = M.identity ≫ M.
 @[reassoc]
 theorem ιArrows_comp_inverse : M.ιArrows ≫ G.inverse = M.inverse ≫ M.ιArrows := M.inverse_ι.symm
 
-/-- **Composability of generalized arrows is inherited by their images.** -/
+/-- Composability of generalized arrows is inherited by their images. -/
 theorem comp_ιArrows_condition {T : Over S} {a b : T ⟶ M.arrows}
     (h : a ≫ M.source = b ≫ M.target) :
     (a ≫ M.ιArrows) ≫ G.source = (b ≫ M.ιArrows) ≫ G.target := by
@@ -183,8 +170,8 @@ theorem lift_comp_composables {T : Over S} (a b : T ⟶ M.arrows)
   · rw [Category.assoc, composables_fst, ← Category.assoc, pullback.lift_fst, pullback.lift_fst]
   · rw [Category.assoc, composables_snd, ← Category.assoc, pullback.lift_snd, pullback.lift_snd]
 
-/-- **A composite of two composable generalized arrows of the subgroupoid is carried by the
-monomorphism of arrow schemes to the composite of their images.** -/
+/-- A composite of two composable generalized arrows of the subgroupoid is carried by the
+monomorphism of arrow schemes to the composite of their images. -/
 theorem lift_comp_comp_ιArrows {T : Over S} (a b : T ⟶ M.arrows)
     (w : a ≫ M.source = b ≫ M.target) (a' b' : T ⟶ G.arrows)
     (ha : a ≫ M.ιArrows = a') (hb : b ≫ M.ιArrows = b')
@@ -298,7 +285,7 @@ theorem assoc (T : Over S) (f g h : T ⟶ M.arrows)
 
 /-! ### The groupoid scheme and the morphism to `G` -/
 
-/-- **The groupoid scheme presented by a subgroupoid presentation**, with the given schemes of
+/-- The groupoid scheme presented by a subgroupoid presentation, with the given schemes of
 objects and arrows and the given structure morphisms. -/
 noncomputable def toGroupoidScheme : GroupoidScheme S where
   objects := M.objects
@@ -338,7 +325,7 @@ noncomputable def toGroupoidScheme : GroupoidScheme S where
 /-- The inverse morphism of `M.toGroupoidScheme` is `M.inverse`. -/
 @[simp] theorem toGroupoidScheme_inverse : M.toGroupoidScheme.inverse = M.inverse := rfl
 
-/-- **The morphism of groupoid schemes from the presented subgroupoid to `G`**, given by the two
+/-- The morphism of groupoid schemes from the presented subgroupoid to `G`, given by the two
 monomorphisms. -/
 noncomputable def hom : GroupoidScheme.Hom M.toGroupoidScheme G where
   mapObjects := M.ιObjects
@@ -346,7 +333,7 @@ noncomputable def hom : GroupoidScheme.Hom M.toGroupoidScheme G where
   map_source := M.source_ι.symm
   map_target := M.target_ι.symm
   map_identity := M.identity_ι.symm
-  map_comp := fun _ a b w w' => M.lift_comp_comp_ιArrows a b w _ _ rfl rfl w'
+  map_comp := fun _ a b w w' ↦ M.lift_comp_comp_ιArrows a b w _ _ rfl rfl w'
 
 /-- The morphism of object schemes underlying `M.hom` is `M.ιObjects`. -/
 @[simp] theorem hom_mapObjects : M.hom.mapObjects = M.ιObjects := rfl

@@ -2,34 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativelyPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
-public import SchemeTheory.LimitsOfSchemes.Perfect.Limits
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import SchemeTheory.LimitsOfSchemes.Perfect.Limits
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 
 /-!
 # The relative descent situation
 
-Fix a directed inverse system of quasi-compact and quasi-separated schemes with affine
-transition morphisms and a chosen limit, and over one fixed stage a flat morphism of finite
-presentation. Its pullbacks to later stages and to the limit form the relative descent
-situation.
+Let `S = lim S_i` be a limit of quasi-compact and quasi-separated schemes with affine transition
+maps, and `X₀ ⟶ S₀` a flat morphism of finite presentation. The schemes `X_i = S_i ×_{S₀} X₀` form a
+system with limit `X = S ×_{S₀} X₀` [Stacks, Tag 0DI6].
 
 ## Main definitions
 
-* `AlgebraicGeometry.RelativeDescentSituation` packages the inverse system, its limit, and the
-  flat finitely presented morphism at the fixed stage.
-* `AlgebraicGeometry.RelativeDescentSituation.schemeAt` and
-  `AlgebraicGeometry.RelativeDescentSituation.limitScheme` are its base changes to a later stage
-  and to the limit.
-* `AlgebraicGeometry.RelativeDescentSituation.transition` and
-  `AlgebraicGeometry.RelativeDescentSituation.projection` are the canonical morphisms between
-  these base changes.
-* `AlgebraicGeometry.RelativeDescentSituation.toFixedStage` and
-  `AlgebraicGeometry.RelativeDescentSituation.limitToFixedStage` are the canonical maps to `X₀`.
+* `AlgebraicGeometry.RelativeDescentSituation`: the data `(S_i)` and `X₀ ⟶ S₀`.
+* `AlgebraicGeometry.RelativeDescentSituation.schemeAt`,
+  `AlgebraicGeometry.RelativeDescentSituation.limitScheme`: the schemes `X_i` and `X`.
+* `AlgebraicGeometry.RelativeDescentSituation.transition`,
+  `AlgebraicGeometry.RelativeDescentSituation.projection`: the morphisms `X_j ⟶ X_i` and `X ⟶ X_i`.
 
 ## References
 
@@ -44,9 +39,8 @@ universe v u
 
 namespace AlgebraicGeometry
 
-/-- The relative descent situation: a directed inverse limit of
-quasi-compact, quasi-separated schemes with affine transition maps, together with a flat
-morphism of finite presentation over a fixed stage. -/
+/-- The relative descent situation: a directed limit of quasi-compact and quasi-separated schemes
+with affine transition maps, and a flat morphism of finite presentation over one stage. -/
 @[stacks 0DI6]
 structure RelativeDescentSituation (I : Type v) [Preorder I] [IsDirected I (· ≤ ·)] where
   /-- The directed inverse system, its chosen limit, and its fixed index. -/
@@ -62,33 +56,35 @@ namespace RelativeDescentSituation
 
 variable {I : Type v} [Preorder I] [IsDirected I (· ≤ ·)]
 
-/-- The tail of the index set consisting of stages at or beyond the fixed stage. -/
+/-- The indices `i ≥ 0`, where `0` is the fixed index. It is reducible, so that the instances of the
+subtype apply. -/
 abbrev LaterIndex (D : RelativeDescentSituation.{v, u} I) := {i : I // D.descent.base ≤ i}
 
-/-- The transition morphism `Sᵢ ⟶ S₀` for a stage at or beyond the fixed stage. -/
+/-- The transition morphism `S_i ⟶ S₀`. It is reducible, as the schemes defined from it are
+pullbacks. -/
 abbrev baseMap (D : RelativeDescentSituation.{v, u} I) (i : D.LaterIndex) :
     D.descent.system.obj (op i.1) ⟶ D.descent.system.obj (op D.descent.base) :=
   D.descent.system.map (homOfLE i.2).op
 
-/-- The scheme `Xᵢ = Sᵢ ×_{S₀} X₀`. -/
+/-- The scheme `X_i = S_i ×_{S₀} X₀`. It is reducible, for the lemmas on pullbacks. -/
 abbrev schemeAt (D : RelativeDescentSituation.{v, u} I) (i : D.LaterIndex) : Scheme.{u} :=
   pullback D.X₀.hom (D.baseMap i)
 
-/-- The canonical morphism `f_{i0} : Xᵢ ⟶ X₀`. -/
+/-- The morphism `X_i ⟶ X₀`. It is reducible, for the instances of a base change. -/
 abbrev toFixedStage (D : RelativeDescentSituation.{v, u} I) (i : D.LaterIndex) :
     D.schemeAt i ⟶ D.X₀.left :=
   pullback.fst D.X₀.hom (D.baseMap i)
 
-/-- The scheme `X = S ×_{S₀} X₀`. -/
+/-- The scheme `X = S ×_{S₀} X₀`. It is reducible, for the lemmas on pullbacks. -/
 abbrev limitScheme (D : RelativeDescentSituation.{v, u} I) : Scheme.{u} :=
   pullback D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base))
 
-/-- The canonical morphism `f₀ : X ⟶ X₀`. -/
+/-- The morphism `X ⟶ X₀`. It is reducible, for the instances of a base change. -/
 abbrev limitToFixedStage (D : RelativeDescentSituation.{v, u} I) :
     D.limitScheme ⟶ D.X₀.left :=
   pullback.fst D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base))
 
-/-- The canonical transition morphism `f_{ji} : Xⱼ ⟶ Xᵢ` for `i ≤ j`. -/
+/-- The transition morphism `X_j ⟶ X_i` for `i ≤ j`. -/
 def transition (D : RelativeDescentSituation.{v, u} I) {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
     D.schemeAt j ⟶ D.schemeAt i :=
   pullback.lift (pullback.fst D.X₀.hom (D.baseMap j))
@@ -98,7 +94,7 @@ def transition (D : RelativeDescentSituation.{v, u} I) {i j : D.LaterIndex} (h :
         Subsingleton.elim ((homOfLE h).op ≫ (homOfLE i.2).op) (homOfLE j.2).op]
       exact pullback.condition)
 
-/-- The canonical projection `fᵢ : X ⟶ Xᵢ`. -/
+/-- The projection `X ⟶ X_i`. -/
 def projection (D : RelativeDescentSituation.{v, u} I) (i : D.LaterIndex) :
     D.limitScheme ⟶ D.schemeAt i :=
   pullback.lift (pullback.fst D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base)))

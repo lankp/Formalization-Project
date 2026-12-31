@@ -5,10 +5,13 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.TorIndependenceFlatBaseChange
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.TorIndependence
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorIndependenceComp
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 public import Preliminaries.Tags.Attribute
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.DiagonalIdeal
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Characterizations
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Diagonal
@@ -79,8 +82,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y T : AlgebraicSpaces B S hS} (f : Y ⟶ X) (t : T ⟶ X)
@@ -121,13 +122,12 @@ theorem torIndependent_diagonal_cubeMap (hfl : IsFlatHom f) :
       (pullback.diagonal f).hom (cubeMap f f t).hom := by
   have sqT := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f t)
   refine Space.TorIndependent.symm B S hS
-    (torIndependent_baseChange_product_of_isFlat B S hS (zx := 𝟙 Y) (zy := 𝟙 Y)
-    rfl sqT sqT
+    (torIndependent_baseChange_product_of_isFlat B S hS (zx := 𝟙 Y) sqT sqT
     (AlgebraicSpaces.isPullback_hom B S hS
       (IsPullback.of_hasPullback (pullback.snd f t) (pullback.snd f t)))
     (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f f))
     (cubeMap f f t) (by simp [cubeMap_eq]) (by simp [cubeMap_eq])
-    (pullback.diagonal f) (by simp) (by simp) hfl (AlgebraicSpace.isFlatHom_id Y))
+    (pullback.diagonal f) (by simp) hfl (AlgebraicSpace.isFlatHom_id Y))
 
 /-- **Proposition 11.4 for the cone `C_f`**, with only the hypotheses its proof uses (`f` proper
 and flat): `L(t')^*C_f ≅ C_{f'}`. -/

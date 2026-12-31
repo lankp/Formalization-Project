@@ -5,8 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Functions
+public import Preliminaries.CommutativeAlgebra.Localization.Glueing.IdealPowerTorsion
+public import Preliminaries.MoreOnAlgebra.IPowerTorsion.Resolution
 public import Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.DerivedRestrictTensorUnit
-public import Preliminaries.MoreOnAlgebra.Tor.FlatExtendRestrictCounitComplex
+public import Preliminaries.MoreOnAlgebra.Tor.FlatDerivedExtensionScalars
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.BimoduleCompositionUnitComplex
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.BimoduleTensorShift
 
@@ -91,13 +94,20 @@ theorem algebraTensorAssocIso_hom_comp_unit (Q : DerivedCategory (ModuleCat.{u} 
     (M : DerivedCategory (ModuleCat.{u} C)) :
     (((algebraTensorAssocIso k R R C).hom.app (diagonal k R)).app Q).app M ≫
         ((algebraTensor k R C).map ((bimoduleCompositionUnitIso k R C).hom.app Q)).app M =
-      (bimoduleTensorDiagonalIso k R).hom.app (((algebraTensor k R C).obj Q).obj M) :=
-  derivedRestrictTensorAssocIso_hom_comp_unit (isPushout_tripleTensor k R R C)
+      (bimoduleTensorDiagonalIso k R).hom.app (((algebraTensor k R C).obj Q).obj M) := by
+  have h₁ := (congrArg ((extendDiagonalComplexIso k R C).hom.f 0)
+    (extendDiagonalOne_eq k R C)).symm.trans (extendDiagonalComplexIso_hom_f_one k R C)
+  have h₂ := derivedBimoduleCompUnitIso_congr (tripleMul_comp_tripleRight k R C)
+    (tripleMul_comp_tripleOuter k R C) (extendDiagonalComplexIso k R C)
+    (extendDiagonalComplexIso_hom_f_one k R C)
+    (isIso_extendScalarsComparison_diagonalComplex k R C) h₁ (extendDiagonalOne_eq k R C)
+  refine (congrArg (fun α ↦ (((algebraTensorAssocIso k R R C).hom.app (diagonal k R)).app Q).app M ≫
+    ((algebraTensor k R C).map (α.hom.app Q)).app M) h₂).trans ?_
+  exact derivedRestrictTensorAssocIso_hom_comp_unit (isPushout_tripleTensor k R R C)
     (tripleLeft_comp_includeLeft k R R C) (tripleOuter_comp_includeRight k R R C)
     (flat_includeLeft k R C) (lmul'_comp_includeRight k R) (lmul'_comp_includeLeft k R)
     (tripleMul_comp_tripleRight k R C) (tripleMul_comp_tripleOuter k R C) (Iso.refl _)
-    (extendDiagonalComplexIso k R C) (δ := singleMk ((diagonalModuleEquiv k R).symm 1)) rfl
-    (extendDiagonalComplexIso_hom_f_one k R C)
+    (extendDiagonalComplexIso k R C) (δ := singleMk ((diagonalModuleEquiv k R).symm 1)) rfl h₁
     (isIso_extendScalarsComparison_diagonalComplex k R C) (bimoduleTensorDiagonalIso k R).hom
     (bimoduleTensorDiagonalIso_hom_app_eq k R) Q M
 

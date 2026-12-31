@@ -8,6 +8,7 @@ module
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.MateRestrict
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import TriangulatedCategories.Mates.Components
+import TriangulatedCategories.Basic
 import TriangulatedCategories.EquivalenceOn
 
 /-!
@@ -62,7 +63,7 @@ theorem isEquivalenceOn_of_le
 /-- A functor that is an equivalence `PA → PC` reflects isomorphisms between objects of `PA`. -/
 theorem isIso_map_iff_of_isEquivalenceOn {G : A ⥤ C} (hG : IsEquivalenceOn PA PC G)
     {X Y : A} (hX : PA X) (hY : PA Y) (φ : X ⟶ Y) : IsIso (G.map φ) ↔ IsIso φ := by
-  obtain ⟨h, _⟩ := hG
+  obtain ⟨h, _⟩ := isEquivalenceOn_iff_exists.1 hG
   let ψ : (⟨X, hX⟩ : PA.FullSubcategory) ⟶ ⟨Y, hY⟩ := ObjectProperty.homMk φ
   rw [show φ = ψ.hom from rfl, ObjectProperty.isIso_hom_iff,
     ← isIso_iff_of_reflects_iso ψ (resFunctor (PA := PA) (PB := PC) G h),
@@ -93,7 +94,7 @@ in `P'` if and only if its image lies in `Q'`. -/
 theorem prop_iff_of_isEquivalenceOn {P P' : ObjectProperty A} {Q Q' : ObjectProperty C}
     [P'.IsClosedUnderIsomorphisms] {F : A ⥤ C} (h : IsEquivalenceOn P Q F)
     (h' : IsEquivalenceOn P' Q' F) (hP : P' ≤ P) {X : A} (hX : P X) : P' X ↔ Q' (F.obj X) := by
-  refine ⟨h'.choose X, fun hQ ↦ ?_⟩
+  refine ⟨h'.prop_obj X, fun hQ ↦ ?_⟩
   obtain ⟨X', hX', ⟨e⟩⟩ := h'.exists_iso hQ
   obtain ⟨φ, hφ⟩ := (h.fullyFaithfulOn.map_bijective hX (hP _ hX')).2 e.hom
   have : IsIso φ := (isIso_map_iff_of_isEquivalenceOn h hX (hP _ hX') φ).1 (hφ ▸ inferInstance)
@@ -111,14 +112,13 @@ the mate of an isomorphism `α : G ⋙ L₂ ⟶ L₁ ⋙ H` is an isomorphism at
 subcategory: it is there the mate of the restriction of `α` (Lemma 2.3 (4)). -/
 theorem isIso_mate_app_of_isEquivalenceOn (X : B) (hX : PB X) :
     IsIso ((mate adj₁ adj₂ α).app X) := by
-  obtain ⟨hG, _⟩ := hG
-  obtain ⟨hH, _⟩ := hH
+  obtain ⟨hG, _⟩ := isEquivalenceOn_iff_exists.1 hG
+  obtain ⟨hH, _⟩ := isEquivalenceOn_iff_exists.1 hH
   have : IsIso (resTwoCell α hG hL₂ hL₁ hH) :=
     (isIso_resTwoCell_iff α hG hL₂ hL₁ hH).2 fun _ _ ↦ inferInstance
   have h := isIso_mate_of_isEquivalence (resAdj adj₁ hL₁ hR₁) (resAdj adj₂ hL₂ hR₂)
     (resTwoCell α hG hL₂ hL₁ hH)
-  rw [show mate (resAdj adj₁ hL₁ hR₁) (resAdj adj₂ hL₂ hR₂) (resTwoCell α hG hL₂ hL₁ hH) = _ from
-    mateEquiv_resTwoCell adj₁ adj₂ α hG hH hL₁ hR₁ hL₂ hR₂] at h
+  rw [mate_eq_mateEquiv, mateEquiv_resTwoCell, ← mate_eq_mateEquiv] at h
   exact (isIso_resTwoCell_iff _ hR₁ hG hH hR₂).1 h X hX
 
 include α hG hH hL₁ hR₁ hL₂ hR₂ in

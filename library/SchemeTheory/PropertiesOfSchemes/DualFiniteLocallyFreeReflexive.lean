@@ -7,8 +7,8 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Preliminaries.SheavesOfModules.StalkFreeBridge.StalkFree
-public import SchemeTheory.ChowHomologyAndChernClasses.BivariantLemmas.VirtualNormalBundleBaseChange
-public import SchemeTheory.ChowHomologyAndChernClasses.Modules.DualFiniteLocallyFree
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.DualPullback
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.FiniteLocallyFree
 public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 
 /-!

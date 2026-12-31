@@ -2,79 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/CompleteDevissage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Geometrically.Irreducible
-public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
-public import Mathlib.RingTheory.RingHom.Smooth
-public import Mathlib.RingTheory.Support
 public import Preliminaries.CommutativeAlgebra.RelativeDimension.Defs
 public import Preliminaries.Fields.PurelyTranscendental
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Complete dévissages
 
-Let `R → S` be a ring map of finite type, let `N` be a finite `S`-module and let `r` be a prime
-of `R`. A *complete dévissage of `N/S/R` over `r`* is a finite nonempty zigzag of `R`-algebras
-```
-    A₀      A₁           Aₙ
-  ↗    ↖  ↗    ↖  …  ↖  ↗
+Let `R → S` be of finite type, let `N` be a finite `S`-module and let `r` be a prime of `R`. A
+*complete dévissage of
+`N/S/R` over `r`* is a finite nonempty zigzag of `R`-algebras
+
+``` A₀ A₁ Aₙ ↗ ↖ ↗ ↖ … ↖ ↗
 S        B₀        B₁        Bₙ
 ```
-together with finite `Aᵢ`-modules `Mᵢ` and `Bᵢ`-module maps `αᵢ : Bᵢ^(⊕ rᵢ) → Mᵢ` satisfying the
-presentation, finiteness, smoothness, fibre and cokernel conditions of Stacks 05HX.  A *complete
-dévissage at a prime `q` of `S`* adds a compatible system of primes `qᵢ ⊆ Bᵢ` with the pure
-transcendence, uniqueness and relative dimension conditions of Stacks 05HZ, and also allows the
-empty dévissage of the zero module.
+
+with finite `Aᵢ`-modules `Mᵢ` and maps `αᵢ : Bᵢ^(⊕ rᵢ) → Mᵢ` of `Bᵢ`-modules that satisfy the
+conditions of Stacks 05HX. A
+*complete dévissage at a prime `q` of `S`* has in addition primes `qᵢ ⊆ Bᵢ` with the conditions of
+Stacks 05HZ.
 
 ## Main definitions
 
-* `Module.CompleteDevissage R S N r` is a complete dévissage of `N/S/R` over `r` (Stacks 05HX).
-* `Module.NonemptyCompleteDevissageAt R S N q` records the stage data of a nonempty complete
-  dévissage of `N/S/R` at `q`.
-* `Module.CompleteDevissageAt R S N q` is a complete dévissage of `N/S/R` at `q` (Stacks 05HZ),
-  allowing the empty dévissage of the zero module.
+* `Module.CompleteDevissage R S N r`: a complete dévissage of `N/S/R` over `r`.
+* `Module.NonemptyCompleteDevissageAt R S N q`: a complete dévissage of `N/S/R` at `q`.
+* `Module.CompleteDevissageAt R S N q`: the same, or the empty dévissage if `N = 0`.
 
 ## Implementation notes
 
-The base ring, the original algebra and the original module have independent universes.  The
-stage algebras live in the base ring's universe, which costs no generality because an algebra of
-finite type over `R` can be presented in `R`'s universe, and is what lets the fibre conditions be
-stated as properties of `Spec.map`.  The stage modules live in the original module's universe.
-
-The stages are indexed from zero: `Fin (stepCount + 1)` corresponds to the source's `1, …, n`,
-while `Fin stepCount` indexes the arrows between consecutive stages.  The finite direct sum
-`Bᵢ^(⊕ rᵢ)` is represented by `Fin rᵢ →₀ Bᵢ`.  The condition on `αᵢ` over the residue field is
-expressed by bijectivity of its scalar extension; its source and target are canonically the
-finite direct sum of residue fields and `Mᵢ ⊗[Bᵢ] κ(rBᵢ)`.
-
-The ideal `rBᵢ` is recorded as prime so that its residue field can be formed.  This is a
-consequence of smoothness and geometric irreducibility of the fibre and is proof data rather than
-an additional mathematical condition.  Vanishing of the final cokernel is expressed as
-surjectivity of the final map.
-
-For a dévissage at `q` the prime of the base is canonically `q.under R`, so it is not carried as
-redundant data.  The fibre ring is Mathlib's `(q.under R).Fiber Bᵢ = κ(q.under R) ⊗[R] Bᵢ`, and
-the fibre module is presented canonically as this ring tensored with `Mᵢ` over `Bᵢ`; by
-associativity of tensor products this is the source's `Mᵢ ⊗[R] κ(q.under R)`.  The point of the
-fibre corresponding to `qᵢ` is supplied by `PrimeSpectrum.primesOverOrderIsoFiber`.  Support is
-taken over the fibre ring, not over `Bᵢ` by restriction of scalars.  The `Bᵢ`-algebra structure
-on the fibre ring is `Algebra.TensorProduct.rightAlgebra`, and the fibre ring acts on the fibre
-module by multiplication on its first tensor factor.  The proof that this point belongs to the
-module's support is recorded so that the pointed local dimension can be formed.  The transition
-contraction uses the map `Bᵢ → Aᵢ₊₁`.
-
-The empty dévissage is a separate constructor of `Module.CompleteDevissageAt` and requires the
-original module to be zero.  It has no stage primes and imposes no support condition.  Stacks
-05HZ as printed has no empty case: its dévissages have stages `1, …, n` with `n ≥ 1`, and
-condition (4) places the first stage prime in the support of the fibre module, which forces
-`q` into the support of `N`.  So upstream no complete dévissage at `q` of `N` exists when
-`N_q = 0`, and the existence results Stacks 05I1 and 05HR need `N_q ≠ 0` as printed.  Admitting
-the empty dévissage of the zero module is the repository's convention for that case (recorded in
-`errata.md`); the nonempty case retains every condition of Stacks 05HZ.
+* The algebras `Aᵢ`, `Bᵢ` lie in the universe of `R` and the modules `Mᵢ` in that of `N`. The stages
+  are numbered from `0`.
+* That `rBᵢ` is prime follows from the other conditions; it is a field so that its residue field can
+  be formed.
+* The prime of the base below `q` is `q.under R`. The fibre ring is `(q.under R).Fiber Bᵢ`, and the
+  support of the fibre module is taken over it.
+* Stacks 05HZ has no empty dévissage. It is admitted here for `N = 0`, since without it the
+  existence results Stacks 05I1 and 05HR need `N_q ≠ 0`.
 
 ## References
 
@@ -90,13 +57,11 @@ universe u v w
 
 namespace Module
 
-/-- A **complete dévissage** of a finite `S`-module `N` over a prime ideal `r` of `R`.
-
-There are `stepCount + 1` stages. At stage `i`, `A i` and `B i` are `R`-algebras,
-`M i` is a finite `A i`-module, and `alpha i` maps a finite free `B i`-module to `M i`
-viewed as a `B i`-module through `toLeft i`. The maps `toRight` connect consecutive stages. -/
+/-- A complete dévissage of a finite `S`-module `N` over a prime `r` of `R`. The stages
+`0, …, stepCount` consist of `R`-algebras `A i` and `B i`, a finite `A i`-module `M i` and a map
+`alpha i` from a finite free `B i`-module to `M i`. -/
 @[stacks 05HX]
-public structure CompleteDevissage (R : Type u) (S : Type v) (N : Type w) [CommRing R]
+structure CompleteDevissage (R : Type u) (S : Type v) (N : Type w) [CommRing R]
     [CommRing S] [Algebra R S] [Algebra.FiniteType R S] [AddCommGroup N] [Module S N]
     [Module.Finite S N] (r : Ideal R) [r.IsPrime] where
   /-- The number of transitions; the number of stages is `stepCount + 1`. -/
@@ -170,57 +135,55 @@ variable {R : Type u} {S : Type v} {N : Type w} [CommRing R] [CommRing S] [Algeb
   [r.IsPrime]
 
 /-- The upper algebra at each stage is a commutative ring. -/
-public instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
+instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
     CommRing (D.A i) := D.commRingA i
 
 /-- The lower algebra at each stage is a commutative ring. -/
-public instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
+instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
     CommRing (D.B i) := D.commRingB i
 
 /-- The upper algebra at each stage is an `R`-algebra. -/
-public instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
+instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
     Algebra R (D.A i) := D.algebraRA i
 
 /-- The lower algebra at each stage is an `R`-algebra. -/
-public instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
+instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
     Algebra R (D.B i) := D.algebraRB i
 
 /-- The module at each stage is an additive commutative group. -/
-public instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
+instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
     AddCommGroup (D.M i) := D.addCommGroupM i
 
 /-- The module at each stage is a module over the upper algebra at that stage. -/
-public instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
+instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
     Module (D.A i) (D.M i) := D.moduleAM i
 
 /-- The module at each stage is finite over the upper algebra at that stage. -/
-public instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
+instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
     Module.Finite (D.A i) (D.M i) := D.finiteM i
 
 /-- The lower algebra at each stage is smooth over `R`. -/
-public instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
+instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
     Algebra.Smooth R (D.B i) := D.smooth i
 
 /-- The fibres of `Spec` of the lower algebra at each stage over `Spec R` are geometrically
   irreducible. -/
-public instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
+instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
     GeometricallyIrreducible (Spec.map (CommRingCat.ofHom (algebraMap R (D.B i)))) :=
   D.geometricallyIrreducibleFibers i
 
 /-- The extension of `r` to the lower algebra at each stage is prime. -/
-public instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
+instance (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
     (Ideal.map (algebraMap R (D.B i)) r).IsPrime := D.map_isPrime i
 
 end CompleteDevissage
 
-/-- A **nonempty complete dévissage at `q`** of a finite `S`-module `N`.
-
-At every stage this records a prime `lowerPrime i` of the smooth algebra `B i`, the unique
-prime `upperPrime i` of `A i` above it, and compatibility of these primes with the initial
-and transition maps.  The residue extension at `lowerPrime i` is purely transcendental, and
-the relative dimension of `B i` equals the local dimension of the support of the fibre
-module. -/
-public structure NonemptyCompleteDevissageAt (R : Type u) (S : Type v) (N : Type w)
+/-- A complete dévissage at `q` of a finite `S`-module `N`: a complete dévissage over the prime
+below `q` with a prime `lowerPrime i` of `B i` and the unique prime `upperPrime i` of `A i` above
+it, compatible with all maps. The residue field extension at `lowerPrime i` is purely
+transcendental, and the relative dimension of `B i` there is the local dimension of the support of
+the fibre module. -/
+structure NonemptyCompleteDevissageAt (R : Type u) (S : Type v) (N : Type w)
     [CommRing R] [CommRing S] [Algebra R S] [Algebra.FiniteType R S]
     [AddCommGroup N] [Module S N] [Module.Finite S N]
     (q : Ideal S) [q.IsPrime] where
@@ -300,23 +263,23 @@ variable {R : Type u} {S : Type v} {N : Type w} [CommRing R] [CommRing S] [Algeb
   {q : Ideal S} [q.IsPrime]
 
 /-- The chosen lower prime at each stage is prime. -/
-public instance (D : NonemptyCompleteDevissageAt R S N q)
+instance (D : NonemptyCompleteDevissageAt R S N q)
     (i : Fin (D.toCompleteDevissage.stepCount + 1)) :
     (D.lowerPrime i).IsPrime := D.lowerPrime_isPrime i
 
 /-- The chosen upper prime at each stage is prime. -/
-public instance (D : NonemptyCompleteDevissageAt R S N q)
+instance (D : NonemptyCompleteDevissageAt R S N q)
     (i : Fin (D.toCompleteDevissage.stepCount + 1)) :
     (D.upperPrime i).IsPrime := D.upperPrime_isPrime i
 
 /-- The chosen lower prime at each stage lies over the prime below `q`. -/
-public instance (D : NonemptyCompleteDevissageAt R S N q)
+instance (D : NonemptyCompleteDevissageAt R S N q)
     (i : Fin (D.toCompleteDevissage.stepCount + 1)) :
     (D.lowerPrime i).LiesOver (q.under R) := D.lowerPrime_liesOver i
 
 /-- The residue field at the chosen lower prime is an algebra over the residue field of the
   prime below `q`. -/
-public noncomputable instance (D : NonemptyCompleteDevissageAt R S N q)
+noncomputable instance (D : NonemptyCompleteDevissageAt R S N q)
     (i : Fin (D.toCompleteDevissage.stepCount + 1)) :
     Algebra (q.under R).ResidueField (D.lowerPrime i).ResidueField :=
   (Ideal.ResidueField.mapₐ (q.under R) (D.lowerPrime i)
@@ -325,18 +288,17 @@ public noncomputable instance (D : NonemptyCompleteDevissageAt R S N q)
 
 /-- The residue field at the chosen lower prime is purely transcendental over the residue
   field of the prime below `q`. -/
-public instance (D : NonemptyCompleteDevissageAt R S N q)
+instance (D : NonemptyCompleteDevissageAt R S N q)
     (i : Fin (D.toCompleteDevissage.stepCount + 1)) :
     PurelyTranscendental (q.under R).ResidueField (D.lowerPrime i).ResidueField :=
   D.residueField_purelyTranscendental i
 
 end NonemptyCompleteDevissageAt
 
-/-- A **complete dévissage at `q`** is either the empty dévissage of the zero module,
-or a nonempty dévissage with the prime and dimension conditions of Stacks 05HZ.  The empty case
-is the repository's convention for `N = 0`; Stacks 05HZ as printed has no empty case. -/
-@[stacks 05HZ "the empty dévissage of N = 0 is added as the repository's convention; the \
-  nonempty case is the printed definition"]
+/-- A complete dévissage at `q` is either the empty dévissage of the zero module, or a nonempty
+dévissage with the prime and dimension conditions of Stacks 05HZ. The empty case is the repository's
+convention for `N = 0`; Stacks 05HZ as printed has no empty case. -/
+@[stacks 05HZ]
 public inductive CompleteDevissageAt (R : Type u) (S : Type v) (N : Type w)
     [CommRing R] [CommRing S] [Algebra R S] [Algebra.FiniteType R S]
     [AddCommGroup N] [Module S N] [Module.Finite S N]
@@ -353,32 +315,32 @@ variable {R : Type u} {S : Type v} {N : Type w}
   [AddCommGroup N] [Module S N] [Module.Finite S N] {q : Ideal S} [q.IsPrime]
 
 /-- The number of stages, including zero for an empty dévissage. -/
-public def length : CompleteDevissageAt R S N q → ℕ
+def length : CompleteDevissageAt R S N q → ℕ
   | .empty _ => 0
   | .nonempty D => D.toCompleteDevissage.stepCount + 1
 
 /-- The smooth lower algebra at each stage. -/
-public def lowerAlgebra (D : CompleteDevissageAt R S N q) : Fin D.length → Type u :=
+def lowerAlgebra (D : CompleteDevissageAt R S N q) : Fin D.length → Type u :=
   match D with
   | .empty _ => Fin.elim0
   | .nonempty D => D.toCompleteDevissage.B
 
 /-- The lower algebra at each stage is a commutative ring. -/
-public instance (D : CompleteDevissageAt R S N q) (i : Fin D.length) :
+instance (D : CompleteDevissageAt R S N q) (i : Fin D.length) :
     CommRing (D.lowerAlgebra i) := by
   cases D with
   | empty _ => exact Fin.elim0 i
   | nonempty D => exact D.toCompleteDevissage.commRingB i
 
 /-- The lower algebra at each stage is an `R`-algebra. -/
-public instance (D : CompleteDevissageAt R S N q) (i : Fin D.length) :
+instance (D : CompleteDevissageAt R S N q) (i : Fin D.length) :
     Algebra R (D.lowerAlgebra i) := by
   cases D with
   | empty _ => exact Fin.elim0 i
   | nonempty D => exact D.toCompleteDevissage.algebraRB i
 
 /-- The rank of the finite free module at each stage. -/
-public def multiplicity (D : CompleteDevissageAt R S N q) : Fin D.length → ℕ :=
+def multiplicity (D : CompleteDevissageAt R S N q) : Fin D.length → ℕ :=
   match D with
   | .empty _ => Fin.elim0
   | .nonempty D => D.toCompleteDevissage.multiplicity
@@ -386,5 +348,3 @@ public def multiplicity (D : CompleteDevissageAt R S N q) : Fin D.length → ℕ
 end CompleteDevissageAt
 
 end Module
-
-end

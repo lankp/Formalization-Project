@@ -2,34 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedHomSliceTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.InternalHom.SheafHomSiteEquivalence
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomRestriction
+public import Preliminaries.CohomologyOnSites.InternalHom.PushforwardAlongEquivalence
+import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
 
 /-!
-# Derived internal Hom along a slice followed by an equivalence of ringed sites
+# The derived internal Hom along a slice followed by an equivalence of ringed sites
 
-Let `X` and `Y` be ringed sites, `U` an object of `X` and `e : Y ≌ X/U` an equivalence of the
-underlying sites with an invertible structure map `φ : 𝒪_Y ⟶ e_* 𝒪_{X/U}`. Reading a sheaf of
-`𝒪_X`-modules on `Y` is restricting it to the slice at `U` and transporting it along `e`. This
-file shows that the derived internal Hom commutes with this operation:
-
-`(R𝓗om_X(K, L))|_U ≅ R𝓗om_Y(K|_U, L|_U)`.
-
-It is Stacks 08JB for the slice at `U`
-(`AlgebraicGeometry.RingedSite.derivedHomRestriction`) followed by the invariance of the derived
-internal Hom under an equivalence of ringed sites
-(`AlgebraicGeometry.RingedSite.siteEquivDerivedSheafHomIsoOfIso`).
+Let `U` be an object of a ringed site `X` and `e : Y ≌ X/U` an equivalence of ringed sites, as for
+an open immersion of schemes or an étale chart of an algebraic space. The derived internal Hom
+commutes with the restriction of modules to `X/U` followed by `e_*`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.sliceEquivTransport`: restriction to the slice followed by the
-  transport along the equivalence.
-* `AlgebraicGeometry.RingedSite.sliceEquivTransportDerivedSheafHomIso`: the comparison of derived
-  internal Homs.
+* `AlgebraicGeometry.RingedSite.sliceEquivTransport`: restriction to `X/U` followed by `e_*`.
+* `AlgebraicGeometry.RingedSite.sliceEquivTransportDerivedSheafHomIso`: the isomorphism.
+
+## Main results
+
+* `AlgebraicGeometry.RingedSite.isKInjective_sliceEquivTransport`: `sliceEquivTransport` preserves
+  K-injective complexes.
 
 ## References
 
@@ -38,119 +35,94 @@ internal Hom under an equivalence of ringed sites
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits Opposite
-
-namespace AlgebraicGeometry.RingedSite
+open CategoryTheory CategoryTheory.Limits DCAG.SheafOfModules.Tensor Opposite
 
 universe u
 
+namespace AlgebraicGeometry.RingedSite
+
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible]
-  DCAG.SheafOfModules.Tensor.ringSheaf
-  CategoryTheory.sheafCompose
-  CategoryTheory.Functor.sheafPushforwardContinuous
-  ModuleCat.restrictScalars
-  ModuleCat.RestrictScalars.obj'
-  PresheafOfModules.pushforward
-  PresheafOfModules.pushforward₀
-  PresheafOfModules.pushforward₀Obj
-  PresheafOfModules.presheaf
-  PresheafOfModules.toPresheaf
-  PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj
-  SheafOfModules.pushforward
-  SheafOfModules.overFunctor
-  SheafOfModules.toSheaf
-  SheafOfModules.forget
+variable {X Y : RingedSite.{u, u, u}} (U : X.C) (e : Y.C ≌ (X.over U).C)
+  [e.functor.IsContinuous Y.J (X.over U).J] [e.inverse.IsContinuous (X.over U).J Y.J]
 
-section SliceTransport
+instance : (e.functor ⋙ overForget X U).IsContinuous Y.J X.J :=
+  Functor.isContinuous_comp e.functor (overForget X U) Y.J (X.over U).J X.J
 
-variable {X Y : RingedSite.{u, u, u}} (U : X.C) (eqv : Y.C ≌ (X.over U).C)
-  [hF : eqv.functor.IsContinuous Y.J (X.over U).J] [hI : eqv.inverse.IsContinuous (X.over U).J Y.J]
-  (φ : (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ⟶
-    (eqv.functor.sheafPushforwardContinuous RingCat.{u} Y.J (X.over U).J).obj
-      (DCAG.SheafOfModules.Tensor.ringSheaf (X.over U).O))
+variable (φ : ringSheaf Y.O ⟶
+    (e.functor.sheafPushforwardContinuous RingCat.{u} Y.J (X.over U).J).obj
+      (ringSheaf (X.over U).O))
 
-/-- The transport of modules along the equivalence of ringed sites from `Y` to the slice at `U`. -/
-abbrev sliceEquivPushforward :
-    SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (X.over U).O) ⥤
-      SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) :=
-  @SheafOfModules.pushforward.{u} _ _ _ _ Y.J (X.over U).J eqv.functor _ _ hF φ
+/-- `φ` as the morphism of sheaves of rings of the composite `Y ⥤ X/U ⥤ X`. -/
+def sliceEquivRingHom : ringSheaf Y.O ⟶
+    ((e.functor ⋙ overForget X U).sheafPushforwardContinuous RingCat.{u} Y.J X.J).obj
+      (ringSheaf X.O) := φ
 
-/-- Restriction to the slice at `U`, followed by the transport along an equivalence of ringed
-sites from `Y` to that slice. -/
+/-- Restriction of modules to `X/U` followed by `e_*`. -/
 abbrev sliceEquivTransport :
-    SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⥤
-      SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) :=
-  SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U ⋙
-    sliceEquivPushforward U eqv φ
+    SheafOfModules.{u} (ringSheaf X.O) ⥤ SheafOfModules.{u} (ringSheaf Y.O) :=
+  SheafOfModules.pushforward.{u} (sliceEquivRingHom U e φ)
 
-/-- Restriction to the slice followed by transport along the equivalence is additive. -/
-instance sliceEquivTransport_additive : (sliceEquivTransport U eqv φ).Additive :=
-  haveI :
-      (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U).Additive :=
-    SheafOfModules.overFunctor_additive _ _
-  haveI := pushforward_additive (X := X.over U) (Y := Y) eqv φ
-  Functor.instAdditiveComp _ _
+/-- `sliceEquivTransport` is the composite of the restriction to `X/U` and `e_*`. -/
+def overFunctorCompPushforwardIso :
+    (SheafOfModules.overFunctor.{u} (ringSheaf X.O) U :
+        SheafOfModules.{u} (ringSheaf X.O) ⥤ SheafOfModules.{u} (ringSheaf (X.over U).O)) ⋙
+      (SheafOfModules.pushforward.{u} φ :
+        SheafOfModules.{u} (ringSheaf (X.over U).O) ⥤ SheafOfModules.{u} (ringSheaf Y.O)) ≅
+      sliceEquivTransport U e φ :=
+  Iso.refl _
 
-variable [hφ : IsIso φ]
-  [hl : PreservesFiniteLimits
-    (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U)]
-  [hc : PreservesFiniteColimits
-    (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U)]
+variable [IsIso φ]
 
-omit hc in
-include hφ in
-/-- Restriction to the slice followed by transport along the equivalence preserves finite limits
-when `φ` is an isomorphism. -/
+instance : IsIso (sliceEquivRingHom U e φ) := ‹IsIso φ›
+
+/-- `sliceEquivTransport` is left exact. -/
 theorem sliceEquivTransport_preservesFiniteLimits :
-    PreservesFiniteLimits (sliceEquivTransport U eqv φ) :=
-  have := pushforward_preservesFiniteLimitsOfIso (X := X.over U) (Y := Y) eqv φ
-  comp_preservesFiniteLimits _ _
+    PreservesFiniteLimits (sliceEquivTransport U e φ) :=
+  let P : SheafOfModules.{u} (ringSheaf X.O) ⥤ SheafOfModules.{u} (ringSheaf (X.over U).O) :=
+    SheafOfModules.overFunctor.{u} (ringSheaf X.O) U
+  have : PreservesFiniteLimits P := inferInstanceAs <|
+    PreservesFiniteLimits (SheafOfModules.overFunctor.{u} (ringSheaf X.O) U)
+  let G : SheafOfModules.{u} (ringSheaf (X.over U).O) ⥤ SheafOfModules.{u} (ringSheaf Y.O) :=
+    SheafOfModules.pushforward.{u} φ
+  have : PreservesFiniteLimits G :=
+    preservesFiniteLimits_pushforward_of_equivalence e φ
+  comp_preservesFiniteLimits P G
 
-omit hl in
-include hφ in
-/-- Restriction to the slice followed by transport along the equivalence preserves finite
-colimits when `φ` is an isomorphism. -/
+/-- `sliceEquivTransport` is right exact. -/
 theorem sliceEquivTransport_preservesFiniteColimits :
-    PreservesFiniteColimits (sliceEquivTransport U eqv φ) :=
-  have := pushforward_preservesFiniteColimitsOfIso (X := X.over U) (Y := Y) eqv φ
-  comp_preservesFiniteColimits _ _
+    PreservesFiniteColimits (sliceEquivTransport U e φ) :=
+  let P : SheafOfModules.{u} (ringSheaf X.O) ⥤ SheafOfModules.{u} (ringSheaf (X.over U).O) :=
+    SheafOfModules.overFunctor.{u} (ringSheaf X.O) U
+  have : PreservesFiniteColimits P := inferInstanceAs <|
+    PreservesFiniteColimits (SheafOfModules.overFunctor.{u} (ringSheaf X.O) U)
+  let G : SheafOfModules.{u} (ringSheaf (X.over U).O) ⥤ SheafOfModules.{u} (ringSheaf Y.O) :=
+    SheafOfModules.pushforward.{u} φ
+  have : PreservesFiniteColimits G :=
+    preservesFiniteColimits_pushforward_of_equivalence e φ
+  comp_preservesFiniteColimits P G
 
-variable [HasSheafify X.J AddCommGrpCat.{u}] [HasSheafify (X.over U).J AddCommGrpCat.{u}]
+/-- `sliceEquivTransport` preserves K-injective complexes. -/
+theorem isKInjective_sliceEquivTransport
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) [I.IsKInjective] :
+    ((pushforwardComplex _ (sliceEquivRingHom U e φ)).obj I).IsKInjective :=
+  let I' : CochainComplex (SheafOfModules.{u} (ringSheaf (X.over U).O)) ℤ := restrictComplex X I U
+  have : I'.IsKInjective :=
+    DCAG.Cohomology.Localization.isKInjective_over X.J (ringSheaf X.O) U I
+  isKInjective_pushforward_of_equivalence (X := X.over U) (Y := Y) e φ I'
 
-/-- **The derived internal Hom commutes with restriction to a slice followed by an equivalence
-of ringed sites.** This is Stacks 08JB for the slice at `U` composed with the invariance of the
-derived internal Hom under an equivalence of ringed sites. -/
-def sliceEquivTransportDerivedSheafHomIso
-    (K L : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
-    haveI := sliceEquivTransport_preservesFiniteLimits U eqv φ
-    haveI := sliceEquivTransport_preservesFiniteColimits U eqv φ
-    (sliceEquivTransport U eqv φ).mapDerivedCategory.obj
+/-- `e_* (RSheafHom(K, L)|_U) ≅ RSheafHom(e_* (K|_U), e_* (L|_U))`. -/
+@[stacks 08JB]
+def sliceEquivTransportDerivedSheafHomIso [PreservesFiniteLimits (sliceEquivTransport U e φ)]
+    [PreservesFiniteColimits (sliceEquivTransport U e φ)]
+    (K L : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :
+    (sliceEquivTransport U e φ).mapDerivedCategory.obj
         (((derivedSheafHomBifunctor X).obj (op K)).obj L) ≅
       ((derivedSheafHomBifunctor Y).obj
-        (op ((sliceEquivTransport U eqv φ).mapDerivedCategory.obj K))).obj
-          ((sliceEquivTransport U eqv φ).mapDerivedCategory.obj L) :=
-  haveI := sliceEquivTransport_preservesFiniteLimits U eqv φ
-  haveI := sliceEquivTransport_preservesFiniteColimits U eqv φ
-  haveI := pushforward_preservesFiniteLimitsOfIso (X := X.over U) (Y := Y) eqv φ
-  haveI := pushforward_preservesFiniteColimitsOfIso (X := X.over U) (Y := Y) eqv φ
-  haveI :
-      (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U).Additive :=
-    SheafOfModules.overFunctor_additive _ _
-  haveI := pushforward_additive (X := X.over U) (Y := Y) eqv φ
-  let c := DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso
-    (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U)
-    (sliceEquivPushforward U eqv φ)
-  c.app _ ≪≫
-    (sliceEquivPushforward U eqv φ).mapDerivedCategory.mapIso
-      ((derivedHomRestriction X U).iso K L) ≪≫
-    siteEquivDerivedSheafHomIsoOfIso (X := X.over U) (Y := Y) eqv φ _ _ ≪≫
-    ((derivedSheafHomBifunctor Y).mapIso (c.app K).op).app _ ≪≫
-    ((derivedSheafHomBifunctor Y).obj _).mapIso (c.app L).symm
-
-end SliceTransport
+        (op ((sliceEquivTransport U e φ).mapDerivedCategory.obj K))).obj
+          ((sliceEquivTransport U e φ).mapDerivedCategory.obj L) :=
+  pushforwardDerivedSheafHomIso (e.functor ⋙ overForget X U) (sliceEquivRingHom U e φ)
+    (fun I _ ↦ isKInjective_sliceEquivTransport U e φ I) K L
 
 end AlgebraicGeometry.RingedSite
 

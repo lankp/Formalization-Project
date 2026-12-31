@@ -2,11 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpaceCoefficient/Trace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.TwistHom
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.CoefficientTopDegree
 public import SchemeTheory.CohomologyOfSchemes.CanonicalTwistDerived
 
 /-!
@@ -27,14 +27,11 @@ degree `n`, where it is `M`.
   `RΓ(ℙⁿ_R, (𝒪(-n-1) ⊗ p^*M~)[0])` vanishes.
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
+-- The locally small models of the derived categories, which are not global instances.
 attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open DCAG.AlgebraicGeometry.ProjPolyChart

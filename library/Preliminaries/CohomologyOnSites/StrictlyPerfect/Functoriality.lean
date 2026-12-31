@@ -2,40 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/Functoriality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; docstrings.
 -/
 module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.Shift
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.ConeOfAMorphism
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectComplexes
 
 /-!
-# Functoriality of strict perfectness
+# Functors and strictly perfect complexes
 
-Let `R` and `S` be sheaves of rings on sites and let `F` be an exact functor from `R`-modules to
-`S`-modules carrying the unit to the unit. Then `F` carries a direct summand of a finite free
-`R`-module to a direct summand of a finite free `S`-module, and hence a strictly perfect complex
-of `R`-modules to a strictly perfect complex of `S`-modules. Strict perfectness is also stable
-under shifting a complex.
-
-The case `F = SheafOfModules.overMap R f`, restriction of `R|_U`-modules along an arrow
-`f : V ⟶ U` of the site, is already recorded as
-`DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong`; this file supplies the general
-statement behind it, and the shift lemma, which the perfect-complexes sections need for functors
-other than restriction.
+Let `R` and `S` be sheaves of rings on two sites, and let `F` be a right exact functor from the
+`R`-modules to the `S`-modules that sends `R` to `S`. Then `F` sends direct summands of finite free
+modules to such modules, and strictly perfect complexes to strictly perfect complexes. A shift of a
+strictly perfect complex is strictly perfect.
 
 ## Main results
 
-* `SheafOfModules.isDirectSummandOfFiniteFree_map` and `SheafOfModules.isStrictlyPerfect_map`:
-  transport along an exact unit-preserving functor.
-* `SheafOfModules.isStrictlyPerfect_shift`: strict perfectness is stable under shifts.
-
-## Implementation notes
-
-A finite free module is a finite coproduct of copies of the unit, so only preservation of finite
-colimits is used, through `SheafOfModules.mapFreeIso`. The statements are for arbitrary sheaves
-of rings on sites, with the universe of the sections free, rather than for the structure sheaf of
-a ringed site at `Type`-valued sections.
+* `SheafOfModules.isDirectSummandOfFiniteFree_map`, `SheafOfModules.isStrictlyPerfect_map`
+* `SheafOfModules.isStrictlyPerfect_shift`
 
 ## References
 
@@ -57,11 +42,10 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} {R : S
   [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasSheafify K AddCommGrpCat.{w}] [K.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- An exact functor of sheaves of modules carrying the unit to the unit carries a direct summand
-of a finite free module to a direct summand of a finite free module: a finite free module is a
-finite coproduct of copies of the unit, which the functor preserves. -/
+/-- A right exact functor that sends the unit to the unit sends direct summands of finite free
+modules to direct summands of finite free modules. -/
 theorem isDirectSummandOfFiniteFree_map
-    (F : SheafOfModules.{w} R ⥤ SheafOfModules.{w} S) [F.Additive] [PreservesFiniteColimits F]
+    (F : SheafOfModules.{w} R ⥤ SheafOfModules.{w} S) [PreservesFiniteColimits F]
     (e : F.obj (unit R) ≅ unit S) (M : SheafOfModules.{w} R)
     (hM : IsDirectSummandOfFiniteFree R M) :
     IsDirectSummandOfFiniteFree S (F.obj M) := by
@@ -72,14 +56,14 @@ theorem isDirectSummandOfFiniteFree_map
   rw [Category.assoc, ← Category.assoc eF.inv, eF.inv_hom_id, Category.id_comp,
     ← Functor.map_comp, hjr, CategoryTheory.Functor.map_id]
 
-/-- An exact functor of sheaves of modules carrying the unit to the unit carries strictly perfect
-complexes to strictly perfect complexes. -/
+/-- A right exact functor that sends the unit to the unit sends strictly perfect complexes to
+strictly perfect complexes. -/
 theorem isStrictlyPerfect_map
     (F : SheafOfModules.{w} R ⥤ SheafOfModules.{w} S) [F.Additive] [PreservesFiniteColimits F]
     (e : F.obj (unit R) ≅ unit S) {P : CochainComplex (SheafOfModules.{w} R) ℤ}
     (hP : IsStrictlyPerfect R P) :
     IsStrictlyPerfect S ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P) where
-  bounded := hP.bounded.subset fun _ hi hz => hi (Functor.map_isZero F hz)
+  bounded := hP.bounded.subset fun _ hi hz ↦ hi (Functor.map_isZero F hz)
   termDirectSummand i := isDirectSummandOfFiniteFree_map F e (P.X i) (hP.termDirectSummand i)
 
 end Transport
@@ -89,7 +73,7 @@ section Shift
 variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} (R : Sheaf J RingCat.{w})
   [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- Strict perfectness is stable under shifting a complex: shifting only permutes the terms. -/
+/-- A shift of a strictly perfect complex is strictly perfect. -/
 theorem isStrictlyPerfect_shift {P : CochainComplex (SheafOfModules.{w} R) ℤ}
     (hP : IsStrictlyPerfect R P) (n : ℤ) : IsStrictlyPerfect R (P⟦n⟧) where
   bounded := by

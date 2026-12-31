@@ -2,27 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/AffinePointwiseRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePointwiseCriterion
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePointwiseLocalModel
 
 /-!
-# Stacks 0DJ8 (1) ⟹ (2) over a pushout square of rings
+# Pointwise base change over a pushout square of rings
 
-Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a pushout square of rings, `M` a complex of
-`A`-modules, `N` a complex of `A'`-modules and `ψ₀ : A' ⊗_A M ⟶ N`.  Suppose that for every prime
-`q` of `A'`, with images `p'`, `p` in `R'`, `R`, and `𝔮` in `A`, the map of Stacks 0DJ7 of the
-square of localizations `R_p → A_𝔮 → A'_q ← R'_{p'}` at the localization of `ψ₀` is invertible in
-every degree.  Then for a quasi-isomorphism `π : P ⟶ M` from a K-flat complex of `R`-modules the
-map of complexes `R' ⊗_R P ⟶ N`, `1 ⊗ x ↦ ψ₀(1 ⊗ π x)`, is a quasi-isomorphism.  This is the
-algebraic content of (1) ⟹ (2) of Stacks 0DJ8, through Algebra, Lemma 00HN.
+Let `R → A → A'`, `R → R' → A'` be a pushout square of rings, `M` a complex of `A`-modules, `N` one
+of `A'`-modules and `ψ₀ : A' ⊗_A M ⟶ N`. Suppose that for every prime of `A'` the map of [Stacks,
+Tag 0DJ7] of the square of local rings at `ψ₀` is invertible in every degree. Then for every
+quasi-isomorphism `π : P ⟶ M` from a K-flat complex of `R`-modules the map `R' ⊗_R P ⟶ N`, `1 ⊗ x ↦
+ψ₀(1 ⊗ π x)`, is a quasi-isomorphism. This is (1) ⇒ (2) of [Stacks, Tag 0DJ8] for rings.
 
 ## Main results
 
-* `RingTheory.TorIndependence.bijective_localizedModule_map_of_isIso_local`
-* `RingTheory.TorIndependence.quasiIso_of_bijective_localizedModule_map`
+* `RingTheory.TorIndependence.bijective_localizedModule_map_of_isIso_local`: the model map at one
+  prime.
+* `RingTheory.TorIndependence.quasiIso_of_bijective_localizedModule_map`: the conclusion from all
+  primes.
+
+## References
+
+* [Stacks Project, Tag 0DJ7](https://stacks.math.columbia.edu/tag/0DJ7)
+* [Stacks Project, Tag 0DJ8](https://stacks.math.columbia.edu/tag/0DJ8)
+* [Stacks Project, Tag 00HN](https://stacks.math.columbia.edu/tag/00HN)
 -/
 
 @[expose] public noncomputable section
@@ -38,6 +45,25 @@ namespace RingTheory.TorIndependence
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
+/-- Every `R`-algebra `R'` is a quotient of a flat `R`-algebra `R₀`, and has a K-flat resolution
+over `R₀`. -/
+theorem exists_flat_surjective_kFlat_resolution (R R' : Type u) [CommRing R] [CommRing R']
+    [Algebra R R'] :
+    ∃ (R₀ : Type u) (_ : CommRing R₀) (_ : Algebra R R₀) (_ : Algebra R₀ R')
+      (_ : IsScalarTower R R₀ R') (_ : Module.Flat R R₀) (F : CochainComplex (ModuleCat.{u} R₀) ℤ)
+      (ε : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R₀) 0).obj (ModuleCat.of R₀ R')),
+      Function.Surjective (algebraMap R₀ R') ∧ F.KFlat ∧ QuasiIso ε := by
+  let : Algebra (MvPolynomial R' R) R' :=
+    (MvPolynomial.aeval (R := R) (fun x : R' ↦ x)).toRingHom.toAlgebra
+  have : IsScalarTower R (MvPolynomial R' R) R' :=
+    IsScalarTower.of_algebraMap_eq fun r ↦
+      ((MvPolynomial.aeval (R := R) (fun x : R' ↦ x)).commutes r).symm
+  obtain ⟨F, ε, hF, -, hε, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{u, u}
+    ((CochainComplex.singleFunctor (ModuleCat.{u} (MvPolynomial R' R)) 0).obj
+      (ModuleCat.of (MvPolynomial R' R) R'))
+  exact ⟨MvPolynomial R' R, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, F, ε, fun x ↦ ⟨MvPolynomial.X x, MvPolynomial.aeval_X _ x⟩, hF, hε⟩
+
 variable {R A R' A' R₀ : Type u}
   [CommRing R] [CommRing A] [CommRing R'] [CommRing A'] [CommRing R₀]
   [Algebra R A] [Algebra R R'] [Algebra R A'] [Algebra A A'] [Algebra R' A']
@@ -46,7 +72,9 @@ variable {R A R' A' R₀ : Type u}
 
 local notation "B₀" => A ⊗[R] R₀
 
-/-- **The localization at a prime from a localized square.** -/
+/-- Let `q` be a prime of `A'` and `B` the localization of `A'` at `q`. If the base change map on
+cohomology in degree `n` is invertible for a square `R₁ → A₁ → B`, `R₁ → R'₁ → B` of localizations,
+then the cohomology of the model map in degree `n` becomes bijective after localization at `q`. -/
 theorem bijective_localizedModule_map_of_isIso_local
     (hsurj : Function.Surjective (algebraMap R₀ R'))
     (hpush : Function.Bijective (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')))
@@ -95,7 +123,8 @@ theorem bijective_localizedModule_map_of_isIso_local
     (R₀ := R₀) ε n q B hsurj hpush M N ψ₀ Z ζ hζ α hα
     ((isIso_local_iff_isLocalizedModule_modelKappa U W V hsurj ε hF hloc₁ eM α α₁ hα₁ n).1 hiso)
 
-/-- **(1) ⟹ (2) of Stacks 0DJ8 over a pushout square of rings, through its localizations.** -/
+/-- If the cohomology of the model map becomes bijective after localization at every prime of `A'`,
+then the map `κ₀ : R' ⊗_R P ⟶ N`, `1 ⊗ x ↦ ψ₀(1 ⊗ π x)`, is a quasi-isomorphism. -/
 theorem quasiIso_of_bijective_localizedModule_map
     (hsurj : Function.Surjective (algebraMap R₀ R'))
     (hpush : Function.Bijective (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')))
@@ -120,8 +149,44 @@ theorem quasiIso_of_bijective_localizedModule_map
     (hκ : ∀ n (x : P.X n), (κ₀.f n).hom ((1 : R') ⊗ₜ[R,algebraMap R R'] x) =
       (ψ₀.f n).hom ((1 : A') ⊗ₜ[A,algebraMap A A'] (show M.X n from (π.f n).hom x))) :
     QuasiIso κ₀ :=
-  quasiIso_of_bijective_cohomologyComparisonMap M N ψ₀ P hP π κ₀ hκ fun n =>
+  quasiIso_of_bijective_cohomologyComparisonMap M N ψ₀ P hP π κ₀ hκ fun n ↦
     bijective_cohomologyComparisonMap_of_localizations ε hF n hsurj hpush M N ψ₀
-      fun q _ => h n q
+      fun q _ ↦ h n q
+
+section RingMaps
+
+variable {R A R' B : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing B]
+
+/-- For a commutative square of ring maps `R → A → B`, `R → R' → B` and `ψ : K ⊗ᴸ_A B ⟶ E`: the map
+of [Stacks, Tag 0DJ7] at `ψ` is invertible in degree `n`.  Reducible, so that the results for
+algebras apply. -/
+abbrev IsIsoBaseChange (r : R →+* A) (s : R →+* R') (a : A →+* B) (b : R' →+* B)
+    (h : a.comp r = b.comp s) (K : DerivedCategory (ModuleCat.{u} A))
+    (E : DerivedCategory (ModuleCat.{u} B))
+    (ψ : (totalDerivedExtensionScalars.{u, u, u} a).functor.obj K ⟶ E) (n : ℤ) : Prop :=
+  letI := r.toAlgebra
+  letI := s.toAlgebra
+  letI := (a.comp r).toAlgebra
+  letI := a.toAlgebra
+  letI := b.toAlgebra
+  letI : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq' rfl
+  letI : IsScalarTower R R' B := IsScalarTower.of_algebraMap_eq' h
+  IsIso (ringBaseChangeCohomologyMap (R := R) (R' := R') K E ψ n)
+
+/-- For a commutative square of ring maps `R → A → B`, `R → R' → B`: the ring `B` is a localization
+of `A ⊗_R R'`.  Reducible, so that the results for algebras apply. -/
+abbrev IsTensorLocalization (r : R →+* A) (s : R →+* R') (a : A →+* B) (b : R' →+* B)
+    (h : a.comp r = b.comp s) : Prop :=
+  letI := r.toAlgebra
+  letI := s.toAlgebra
+  letI := (a.comp r).toAlgebra
+  letI := a.toAlgebra
+  letI := b.toAlgebra
+  letI : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq' rfl
+  letI : IsScalarTower R R' B := IsScalarTower.of_algebraMap_eq' h
+  letI := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := B)).toAlgebra
+  ∃ M : Submonoid (A ⊗[R] R'), IsLocalization M B
+
+end RingMaps
 
 end RingTheory.TorIndependence

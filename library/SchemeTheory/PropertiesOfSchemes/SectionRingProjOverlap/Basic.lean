@@ -2,54 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SectionRingProjOverlap/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.AmpleEventualGeneration.Basic
 public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Ample
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
 
 /-!
-# `X_a` and `D₊(a)`: the overlap calculus of the charts of `X ⟶ Proj Γ_*(X, L)`
-
-Let `X` be a scheme and `L` an invertible `𝒪_X`-module, and let
-`Γ_*(X, L) = ⨁_{n ≥ 0} Γ(X, L ^⊗ n)` be the graded section ring of Stacks Tag 01CV in the
-spelling `DCAG.GradedSections.sectionRing`, whose degree-`n` piece is
-`DCAG.GradedSections.powSections L n` and whose internal grading is
-`DCAG.AmpleFiniteAvoidance.grading`. A homogeneous element of degree `d` is
-`DirectSum.of (powSections L) d a`, and it has two opens attached to it:
-
-* `DCAG.AmpleFiniteAvoidance.nvOpen L a`, the nonvanishing open `X_a ⊆ X`;
-* `AlgebraicGeometry.Proj.basicOpen (grading L) (DirectSum.of _ d a)`, the chart
-  `D₊(a) ⊆ Proj Γ_*(X, L)`.
-
-Clause (1) of Stacks Tag 01PZ is the identity `f ⁻¹ᵁ D₊(a) = X_a` for the canonical morphism
-`f : X ⟶ Proj Γ_*(X, L)`. This file shows that the two sides have the same multiplicative
-calculus, so that the identity, once checked on a family of homogeneous elements, holds on the
-multiplicative set they generate.
+# Powers in the section ring
 
 ## Main results
 
-* `DCAG.SectionRingProjOverlap.of_pow_eq_of_powSec`: the `k`-th power of `DirectSum.of _ d a`
-  in `Γ_*(X, L)` is `DirectSum.of _ (d * k) (powSec L a k)`.
-  `DCAG.SectionRingProjOverlap.apply_of_pow` is the same read as the homogeneous component.
+* `DCAG.SectionRingProjOverlap.of_pow_eq_of_powSec`: the `k`-th power of a homogeneous element of
+  the section ring `⨁ Γ(X, L^⊗ n)` is the section `a^k` of `L^⊗ (d * k)`.
 
 ## References
 
-* [Stacks Project, Tag 01PZ](https://stacks.math.columbia.edu/tag/01PZ)
-* [Stacks Project, Tag 01Q1](https://stacks.math.columbia.edu/tag/01Q1)
 * [Stacks Project, Tag 01CV](https://stacks.math.columbia.edu/tag/01CV)
-* [Stacks Project, Tag 01CY](https://stacks.math.columbia.edu/tag/01CY)
-
-## What is not done
-
-The morphism `f : X ⟶ Proj Γ_*(X, L)` is not constructed here, so clause (1) of Stacks Tag 01PZ is
-not proved; what is proved is that the identity it asserts propagates along the multiplication of
-the section ring. Nothing is said about degree zero: `D₊(1) = ⊤` is Mathlib's
-`Proj.basicOpen_one`, and the matching `X_1 = X` is not proved here.
-
-No `@[stacks]` attribute is attached. These are overlap identities used for Tags 01PZ and 01Q1,
-not the statement of either.
+* [Stacks Project, Tag 01PZ](https://stacks.math.columbia.edu/tag/01PZ)
 -/
 
 @[expose] public noncomputable section
@@ -74,11 +46,8 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable {X : Scheme.{u}} (L : X.Modules)
 
-/-! ### The power of a homogeneous element, computed in the section ring -/
-
-/-- **The `k`-th power of a homogeneous element of `Γ_*(X, L)`.** The ring power of
-`DirectSum.of _ d a` is the `DirectSum.of` of `DCAG.SectionExtension.powSec`, in degree
-`d * k`. -/
+/-- The `k`-th power in the section ring of a homogeneous element `a` of degree `d` is
+`powSec L a k`, in degree `d * k`. -/
 theorem of_pow_eq_of_powSec {d : ℕ} (a : powSections L d) (k : ℕ) :
     DirectSum.of (powSections L) d a ^ k
       = DirectSum.of (powSections L) (d * k) (powSec L a k) := by
@@ -91,9 +60,7 @@ theorem of_pow_eq_of_powSec {d : ℕ} (a : powSections L d) (k : ℕ) :
             DirectSum.of (powSections L) d a
           = DirectSum.of (powSections L) (d * k + d) (mul (powSec L a k) a) :=
         DirectSum.of_mul_of (powSec L a k) a
-      rw [pow_succ, ih, hmul, powSec_succ]
-      rfl
+      rw [pow_succ, ih]
+      exact hmul
 
 end DCAG.SectionRingProjOverlap
-
-end

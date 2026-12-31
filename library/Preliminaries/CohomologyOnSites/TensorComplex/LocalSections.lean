@@ -2,81 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/TensorComplex/LocalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
 public import Preliminaries.CohomologyOnSites.InternalHom.CurryingOnASlice
 public import Preliminaries.CohomologyOnSites.InternalHom.EvaluationMorphism
-import Preliminaries.Tags.StacksAttribute
 
-/-! # Local sections of the total tensor complex, and the Leibniz rule
+/-!
+# The sections `k ⊗ l` of a total tensor product and the Leibniz rule
 
-Let `(C, O)` be a ringed site and let `K` and `L` be complexes of `O`-modules. The degree-`c`
-term of the total tensor complex `Tot(K ⊗_O L)` of Stacks 06YM is the coproduct over the pairs
-`t + r = c` of the sheaf tensor products `K^t ⊗_O L^r`, each of which is the sheafification of
-the objectwise tensor product. This file records the resulting *local pure tensors*: the local
-section `k ⊗ l` of `Tot(K ⊗_O L)^c` over an object `W` determined by a section `k` of `K^t` and
-a section `l` of `L^r` over `W`, its bilinearity, its compatibility with restriction, and the
-Koszul Leibniz rule
-
-`d(k ⊗ l) = (dk) ⊗ l + (-1)^t k ⊗ (dl)`.
-
-The restricted pure tensors `AlgebraicGeometry.RingedSite.tensorComplexOverSection` of
-`DCAG.Ch21.Sec34.TensorComplexOnASlice`, which by
-`AlgebraicGeometry.RingedSite.tensorComplexOverSection_hom_ext` generate the restriction of the
-total tensor complex to a slice site, are these same sections read on the slice; the
-identification is definitional and is recorded as
-`AlgebraicGeometry.RingedSite.tensorComplexOverSection_eq`.
-
-Together with the Leibniz rule
-`AlgebraicGeometry.RingedSite.applyHomSectionOver_differential` of the internal Hom complex,
-the Leibniz rule proved here is the last ingredient of the currying isomorphism of Stacks 0A90.
+Let `(C, O)` be a ringed site and let `K`, `L` be complexes of `O`-modules. Sections `k` of
+`K^t` and `l` of `L^r` over an object `W` define a section `k ⊗ l` of `Tot(K ⊗_O L)^(t + r)` over
+`W`. It is bilinear and compatible with restriction, and `d(k ⊗ l) = dk ⊗ l + (-1)^t k ⊗ dl`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.tensorComplexTmulMap`: the morphism of presheaves of `O`-modules
-  from the objectwise tensor product `K^t ⊗ L^r` to the degree-`c` term of `Tot(K ⊗_O L)`.
-* `AlgebraicGeometry.RingedSite.tensorComplexSection`: the local pure tensor `k ⊗ l`.
+* `AlgebraicGeometry.RingedSite.tensorComplexTmulMap`: the morphism of presheaves of modules
+  `K^t ⊗ L^r ⟶ Tot(K ⊗_O L)^c`.
+* `AlgebraicGeometry.RingedSite.tensorComplexSection`: the section `k ⊗ l`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.tensorComplexSection_add_left`, `_add_right`, `_smul_left`,
-  `_smul_right`, `_restrict`: bilinearity and compatibility with restriction.
-* `AlgebraicGeometry.RingedSite.ι_tensorComplex_d`: the differential of the total tensor complex
-  restricted to the `(t, r)` summand, as a morphism of sheaves of `O`-modules.
-* `AlgebraicGeometry.RingedSite.tensorComplexOverSection_d`: the Leibniz rule on the restricted
-  pure tensors.
-
-## Implementation notes
-
-The two halves of the Leibniz rule live at different spellings. The categorical half is the
-bicomplex computation of `CategoryTheory.HomologicalComplex.mapBifunctor.d_eq` together with
-`ι_D₁`/`ι_D₂` and `d₁_eq`/`d₂_eq`, whose Koszul signs are `ε₁ = 1` and `ε₂ = (-1)^t`; it is
-stated at the `HomologicalComplex.mapBifunctor` spelling of the total complex, since that is the
-spelling in which those lemmas are indexed — the `DCAG.SheafOfModules.Tensor.tensorComplex`
-  spelling is
-`rfl`-equal but is not seen through by the rewriting. The elementwise half evaluates it on a
-local pure tensor and then transports to the slice, which is a definitional step: restriction to
-the site over `U` is precomposition with `(Over.forget U).op`, so a morphism obtained by
-restriction acts on a section over `Over.mk g` by the action of the original morphism on the
-section over the source of `g`. That transport is left to a single `exact` rather than to a
-rewrite, because the restricted module of sections is a restriction of scalars of the original
-one and a rewrite across it leaves the goal ill-typed at the `implicit` transparency level.
-
-For the same reason the local pure tensors are introduced on the ambient site rather than on the
-slice: every bilinearity statement then has the scalars and the modules at one spelling, which
-is what makes `map_add`/`map_smul` applicable. The bilinearity of the objectwise tensor product
-is likewise stated over an abstract commutative ring, since
-`TensorProduct.add_tmul`/`tmul_smul` do not fire at the ring spelling `O(W)` carries here.
-
-The passage from the sheafified tensor product to the presheaf-level one is unit naturality
-of the sheafification `DCAG.SheafOfModules.Tensor.sheafification` that `⊗_O` is built from,
-`DCAG.SheafOfModules.Tensor.unit_naturality_apply`, applied to the whiskerings `dK ▷ L^r` and
-`K^t ◁ dL` of the monoidal structure on presheaves of modules — the two morphisms whose
-sheafifications are the actions of `⊗_O` on the differentials. The local pure tensors are
-accordingly built from the unit of `DCAG.SheafOfModules.Tensor.sheafificationAdjunction`, the
-unit of the sheafification that `⊗_O` ends with.
+* `AlgebraicGeometry.RingedSite.tensorComplexSection_restrict`: the restriction of `k ⊗ l`.
+* `AlgebraicGeometry.RingedSite.ι_tensorComplex_d`: the differential of `Tot(K ⊗_O L)` on
+  `K^t ⊗_O L^r`.
+* `AlgebraicGeometry.RingedSite.tensorComplexOverSection_d`: the Leibniz rule.
 
 ## References
 
@@ -86,7 +38,7 @@ unit of the sheafification that `⊗_O` ends with.
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite CochainComplex.HomComplex
+open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite DCAG.SheafOfModules.Tensor
 
 namespace AlgebraicGeometry.RingedSite
 
@@ -97,248 +49,193 @@ attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCa
 
 variable (X : RingedSite.{u, u, u})
 
-/-- A sum of morphisms of sheaves of `O`-modules acts on sections by addition. -/
+/-- The value of `f + g` at a section is the sum of the values of `f` and `g`. -/
 private lemma add_val_app_apply₀
-    {A B : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)} (f g : A ⟶ B)
+    {A B : SheafOfModules.{u} (ringSheaf X.O)} (f g : A ⟶ B)
     (W : X.Cᵒᵖ) (x : A.val.obj W) :
     (f + g).val.app W x = f.val.app W x + g.val.app W x := by
   with_unfolding_all rfl
 
-/-- An integer multiple of a morphism of sheaves of `O`-modules acts on sections by scaling. -/
-private lemma zsmul_val_app_apply₀
-    {A B : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)} (f : A ⟶ B)
-    (n : ℤ) (W : X.Cᵒᵖ) (x : A.val.obj W) :
-    ModuleCat.Hom.hom ((n • f).val.app W) x = n • ModuleCat.Hom.hom (f.val.app W) x := by
-  have hv : (n • f).val = n • f.val := by with_unfolding_all rfl
-  rw [hv, PresheafOfModules.zsmul_app, ModuleCat.hom_zsmul, LinearMap.smul_apply]
+/-- The value of `f ≫ g + n • (f' ≫ g')` at a section, for a unit `n` of `ℤ`. -/
+private lemma comp_add_units_smul_comp_val_app_apply
+    {A B B' D : SheafOfModules.{u} (ringSheaf X.O)} (f : A ⟶ B) (g : B ⟶ D) (f' : A ⟶ B')
+    (g' : B' ⟶ D) (n : ℤˣ) (W : X.Cᵒᵖ) (x : A.val.obj W) :
+    (f ≫ g + n • (f' ≫ g')).val.app W x =
+      g.val.app W (f.val.app W x) + n • g'.val.app W (f'.val.app W x) :=
+  (add_val_app_apply₀ X _ _ W x).trans
+    (congrArg _ (zsmul_val_app_apply (n : ℤ) (f' ≫ g') W x))
 
-/-- A unit multiple of a morphism of sheaves of `O`-modules acts on sections by scaling. -/
-private lemma units_zsmul_val_app_apply₀
-    {A B : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)} (f : A ⟶ B)
-    (n : ℤˣ) (W : X.Cᵒᵖ) (x : A.val.obj W) :
-    (n • f).val.app W x = n • (f.val.app W) x :=
-  zsmul_val_app_apply₀ X f (n : ℤ) W x
-
-/-- Applying a composite of morphisms of sheaves of `O`-modules to a local section. -/
-lemma val_app_comp_apply
-    {P Q R : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)} (φ : P ⟶ Q)
-    (ψ : Q ⟶ R) (W : X.Cᵒᵖ) (x : P.val.obj W) :
-    ((φ ≫ ψ).val.app W) x = (ψ.val.app W) ((φ.val.app W) x) := rfl
-
-/-- The identity morphism of complexes of `O`-modules acts on local sections as the identity. -/
+/-- The identity of a complex of `O`-modules acts on sections as the identity. -/
 lemma id_f_val_app_apply
-    (A : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) (d : ℤ)
+    (A : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) (d : ℤ)
     (W : X.C) (x : (A.X d).val.obj (op W)) :
     (HomologicalComplex.Hom.f (𝟙 A) d).val.app (op W) x = x := rfl
 
-/-- An isomorphism of sheaves of `O`-modules is bijective on the sections over every object. -/
+/-- An isomorphism of `O`-modules is bijective on the sections over every object. -/
 lemma bijective_val_app_of_iso
-    {P Q : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)} (φ : P ≅ Q)
+    {P Q : SheafOfModules.{u} (ringSheaf X.O)} (φ : P ≅ Q)
     (W : X.Cᵒᵖ) : Function.Bijective (φ.hom.val.app W) := by
   have hiso : IsIso (φ.hom.val.app W) :=
-    ((PresheafOfModules.evaluation (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj W).mapIso
-      ((SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).mapIso φ)).isIso_hom
+    ((PresheafOfModules.evaluation (ringSheaf X.O).obj W).mapIso
+      ((SheafOfModules.forget (ringSheaf X.O)).mapIso φ)).isIso_hom
   exact (ConcreteCategory.isIso_iff_bijective _).1 hiso
 
 variable [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u,
-    u} X.O))
+  [(sheafTensor.{u, u, u, u, u} X.O).Additive]
+  [∀ A, ((sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
+  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} X.O))
       (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)]
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor X.O) (ComplexShape.up ℤ)]
 
-variable (K L : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+variable (K L : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
 
-/-! ## Local pure tensors -/
+/-! ### The sections `k ⊗ l` -/
 
-/-- The morphism of presheaves of `O`-modules sending a pure tensor of local sections of `K^t`
-and `L^r` to the corresponding local section of the degree-`c` term of the total tensor complex:
-the sheafification unit followed by the inclusion of the `(t, r)` summand. -/
+/-- The morphism of presheaves of modules `K^t ⊗ L^r ⟶ Tot(K ⊗_O L)^c` for `t + r = c`: the unit of
+sheafification followed by the inclusion of `K^t ⊗_O L^r`. -/
 def tensorComplexTmulMap (t r c : ℤ) (htr : t + r = c) :
-    (K.X t).val ⊗ (L.X r).val ⟶
-      ((((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L).X c).val :=
-  (DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).unit.app
-      ((K.X t).val ⊗ (L.X r).val) ≫
-    (HomologicalComplex.ιMapBifunctor K L (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ) t r c (by simpa using htr)).val
+    (K.X t).val ⊗ (L.X r).val ⟶ ((((tensorComplex X.O).obj K).obj L).X c).val :=
+  (sheafificationAdjunction X.O).unit.app ((K.X t).val ⊗ (L.X r).val) ≫
+    (HomologicalComplex.ιMapBifunctor K L (sheafTensor X.O) (ComplexShape.up ℤ) t r c
+      (by simpa using htr)).val
 
 variable {K L}
 
-/-- The local pure tensor of a section of `K^t` and a section of `L^r` over an object `W`, as a
-section over `W` of the degree-`c` term of the total tensor complex. -/
+/-- The section `k ⊗ l` of `Tot(K ⊗_O L)^c` over `W`, for sections `k` of `K^t` and `l` of
+`L^r` over `W`. -/
 def tensorComplexSection (t r c : ℤ) (htr : t + r = c) {W : X.C}
     (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
-    ((((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L).X c).val.obj (op W) :=
-  (tensorComplexTmulMap X K L t r c htr).app (op W)
-    (k ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)] l)
+    ((((tensorComplex X.O).obj K).obj L).X c).val.obj (op W) :=
+  (tensorComplexTmulMap X K L t r c htr).app (op W) (k ⊗ₜ[(ringSheaf X.O).obj.obj (op W)] l)
 
-/-- The restricted pure tensor of `DCAG.Ch21.Sec34.TensorComplexOnASlice` is the local
-pure tensor of the ambient site: restriction to the site over `U` only reindexes the sections. -/
+/-- The section `k ⊗ l` of `Tot(K ⊗_O L)^c|_U` over `g : W ⟶ U` is the section `k ⊗ l` of
+`Tot(K ⊗_O L)^c` over `W`. -/
 lemma tensorComplexOverSection_eq (U : X.C) (t r c : ℤ) (htr : t + r = c) {W : X.C} (g : W ⟶ U)
     (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
     tensorComplexOverSection t r c htr g k l = tensorComplexSection X t r c htr k l := rfl
 
-/-- The local pure tensor is additive in the section of `K`. -/
+/-- The section `k ⊗ l` is additive in `k`. -/
 lemma tensorComplexSection_add_left (t r c : ℤ) (htr : t + r = c) {W : X.C}
     (k k' : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
     tensorComplexSection X t r c htr (k + k') l =
       tensorComplexSection X t r c htr k l + tensorComplexSection X t r c htr k' l := by
-  have h :=
-    TensorProduct.add_tmul (R := (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)) k k' l
+  have h := TensorProduct.add_tmul (R := (ringSheaf X.O).obj.obj (op W)) k k' l
   exact (congrArg _ h).trans (map_add _ _ _)
 
-/-- The local pure tensor is additive in the section of `L`. -/
+/-- The section `k ⊗ l` is additive in `l`. -/
 lemma tensorComplexSection_add_right (t r c : ℤ) (htr : t + r = c) {W : X.C}
     (k : (K.X t).val.obj (op W)) (l l' : (L.X r).val.obj (op W)) :
     tensorComplexSection X t r c htr k (l + l') =
       tensorComplexSection X t r c htr k l + tensorComplexSection X t r c htr k l' := by
-  have h :=
-    TensorProduct.tmul_add (R := (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)) k l l'
+  have h := TensorProduct.tmul_add (R := (ringSheaf X.O).obj.obj (op W)) k l l'
   exact (congrArg _ h).trans (map_add _ _ _)
 
-/-- The local pure tensor is linear in the section of `K`. -/
+/-- One has `(s • k) ⊗ l = s • (k ⊗ l)` for a section `s` of `O`. -/
 lemma tensorComplexSection_smul_left (t r c : ℤ) (htr : t + r = c) {W : X.C}
-    (s : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)) (k : (K.X t).val.obj (op W))
+    (s : (ringSheaf X.O).obj.obj (op W)) (k : (K.X t).val.obj (op W))
     (l : (L.X r).val.obj (op W)) :
     tensorComplexSection X t r c htr (s • k) l = s • tensorComplexSection X t r c htr k l := by
-  have h :=
-    TensorProduct.smul_tmul'
-      (R := (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)) s k l
+  have h := TensorProduct.smul_tmul' (R := (ringSheaf X.O).obj.obj (op W)) s k l
   exact (congrArg _ h.symm).trans (map_smul _ _ _)
 
-/-- The local pure tensor is linear in the section of `L`. -/
+/-- One has `k ⊗ (s • l) = s • (k ⊗ l)` for a section `s` of `O`. -/
 lemma tensorComplexSection_smul_right (t r c : ℤ) (htr : t + r = c) {W : X.C}
-    (s : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)) (k : (K.X t).val.obj (op W))
+    (s : (ringSheaf X.O).obj.obj (op W)) (k : (K.X t).val.obj (op W))
     (l : (L.X r).val.obj (op W)) :
     tensorComplexSection X t r c htr k (s • l) = s • tensorComplexSection X t r c htr k l := by
-  have h :=
-    TensorProduct.tmul_smul (R := (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)) s k l
+  have h := TensorProduct.tmul_smul (R := (ringSheaf X.O).obj.obj (op W)) s k l
   exact (congrArg _ h).trans (map_smul _ _ _)
 
-/-- The local pure tensor is compatible with restriction along an arrow of the site. -/
+/-- The restriction of `k ⊗ l` along `h : V ⟶ W` is `k|_V ⊗ l|_V`. -/
 lemma tensorComplexSection_restrict (t r c : ℤ) (htr : t + r = c) {W V : X.C} (h : V ⟶ W)
     (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
     tensorComplexSection X (K := K) (L := L) (W := V) t r c htr ((K.X t).val.map h.op k)
         ((L.X r).val.map h.op l) =
-      ((((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L).X c).val.map h.op
+      ((((tensorComplex X.O).obj K).obj L).X c).val.map h.op
         (tensorComplexSection X t r c htr k l) :=
   (congrArg (fun y ↦ (tensorComplexTmulMap X K L t r c htr).app (op V) y)
       (PresheafOfModulesOfCommRing.Monoidal.tensorObj_map_tmul h.op k l).symm).trans
     (PresheafOfModules.naturality_apply (tensorComplexTmulMap X K L t r c htr) h.op
-      (k ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)] l))
+      (k ⊗ₜ[(ringSheaf X.O).obj.obj (op W)] l))
 
-/-! ## The Leibniz rule -/
+/-! ### The Leibniz rule -/
 
 variable (K L)
 
-/-- **The differential of the total tensor complex on a summand.** On the `(t, r)` summand of
-the degree-`c` term of `Tot(K ⊗_O L)` the differential is `dK ⊗ 1` into the `(t + 1, r)` summand
-plus `(-1)^t` times `1 ⊗ dL` into the `(t, r + 1)` summand. The two Koszul signs are the
-`ε₁ = 1` and `ε₂ = (-1)^t` of the total complex of a bicomplex. -/
+/-- On `K^t ⊗_O L^r` the differential of `Tot(K ⊗_O L)` is `d_K ⊗ 1 + (-1)^t (1 ⊗ d_L)`. -/
 lemma ι_tensorComplex_d (t r c : ℤ) (htr : t + r = c) :
-    HomologicalComplex.ιMapBifunctor K L (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)
-        t r c (by simpa using htr) ≫
-      (HomologicalComplex.mapBifunctor K L (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-        (ComplexShape.up ℤ)).d c (c + 1) =
-    ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map (K.d t (t + 1))).app (L.X r) ≫
-        HomologicalComplex.ιMapBifunctor K L (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-          (ComplexShape.up ℤ) (t + 1) r (c + 1) (by simp; omega) +
-      t.negOnePow • (((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj (K.X t)).map (L.d r (r +
-        1)) ≫
-        HomologicalComplex.ιMapBifunctor K L (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-          (ComplexShape.up ℤ) t (r + 1) (c + 1) (by simp; omega)) := by
+    HomologicalComplex.ιMapBifunctor K L (sheafTensor X.O) (ComplexShape.up ℤ) t r c
+          (by simpa using htr) ≫
+        (HomologicalComplex.mapBifunctor K L (sheafTensor X.O) (ComplexShape.up ℤ)).d c (c + 1) =
+      ((sheafTensor X.O).map (K.d t (t + 1))).app (L.X r) ≫
+          HomologicalComplex.ιMapBifunctor K L (sheafTensor X.O) (ComplexShape.up ℤ)
+            (t + 1) r (c + 1) (by simp; lia) +
+        t.negOnePow • (((sheafTensor X.O).obj (K.X t)).map (L.d r (r + 1)) ≫
+          HomologicalComplex.ιMapBifunctor K L (sheafTensor X.O) (ComplexShape.up ℤ)
+            t (r + 1) (c + 1) (by simp; lia)) := by
   rw [HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add,
     HomologicalComplex.mapBifunctor.ι_D₁, HomologicalComplex.mapBifunctor.ι_D₂,
     HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ (ComplexShape.up_mk t (t + 1) rfl) r (c + 1)
       (show ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-        (t + 1, r) = c + 1 by simp; omega),
+        (t + 1, r) = c + 1 by simp; lia),
     HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ t (ComplexShape.up_mk r (r + 1) rfl) (c + 1)
       (show ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-        (t, r + 1) = c + 1 by simp; omega)]
+        (t, r + 1) = c + 1 by simp; lia)]
   have hε₁ : ComplexShape.ε₁ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)
       (t, r) = 1 := rfl
   have hε₂ : ComplexShape.ε₂ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)
       (t, r) = t.negOnePow := rfl
   rw [hε₁, hε₂, one_smul]
 
-/-- The right-hand side of `AlgebraicGeometry.RingedSite.ι_tensorComplex_d`, evaluated on the
-image of a pure tensor of local sections under the sheafification unit. -/
-private lemma ι_tensorComplex_d_rhs_apply (t r c : ℤ) {W : X.C}
-    (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W))
-    (h₁ : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-      (t + 1, r) = c + 1)
-    (h₂ : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-      (t, r + 1) = c + 1) :
-    ((((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map (K.d t (t + 1))).app (L.X r) ≫
-          HomologicalComplex.ιMapBifunctor K L (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-            (ComplexShape.up ℤ) (t + 1) r (c + 1) h₁ +
-        t.negOnePow • (((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj (K.X t)).map (L.d r (r +
-          1)) ≫
-          HomologicalComplex.ιMapBifunctor K L (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-            (ComplexShape.up ℤ) t (r + 1) (c + 1) h₂)).val.app (op W))
-        (((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).unit.app
-          ((K.X t).val ⊗ (L.X r).val)).app (op W)
-            (k ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)] l)) =
-      (HomologicalComplex.ιMapBifunctor K L (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-          (ComplexShape.up ℤ) (t + 1) r (c + 1) h₁).val.app (op W)
-          (((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).unit.app
-            ((K.X (t + 1)).val ⊗ (L.X r).val)).app (op W)
-              ((K.d t (t + 1)).val.app (op W)
-                k ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)] l)) +
-        t.negOnePow • (HomologicalComplex.ιMapBifunctor K L
-          (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-          (ComplexShape.up ℤ) t (r + 1) (c + 1) h₂).val.app (op W)
-          (((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).unit.app
-            ((K.X t).val ⊗ (L.X (r + 1)).val)).app (op W)
-              (k ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)]
-                (L.d r (r + 1)).val.app (op W) l)) := by
-  have hA := DCAG.SheafOfModules.Tensor.unit_naturality_apply
-    ((K.d t (t + 1)).val ▷ (L.X r).val) (op W)
-    (k ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)] l)
-  have hB := DCAG.SheafOfModules.Tensor.unit_naturality_apply
-    ((K.X t).val ◁ (L.d r (r + 1)).val) (op W)
-    (k ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)] l)
-  refine (add_val_app_apply₀ X _ _ (op W) _).trans ?_
-  refine congrArg₂ (· + ·) ?_ ?_
-  · exact congrArg (fun y ↦ (HomologicalComplex.ιMapBifunctor K L
-      (DCAG.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ) (t + 1) r (c + 1)
-        h₁).val.app
-        (op W) y) hA
-  · refine (units_zsmul_val_app_apply₀ X _ t.negOnePow (op W) _).trans ?_
-    exact congrArg (fun y ↦ t.negOnePow • (HomologicalComplex.ιMapBifunctor K L
-      (DCAG.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ) t (r + 1) (c + 1)
-        h₂).val.app
-        (op W) y) hB
+omit [(sheafTensor.{u, u, u, u, u} X.O).Additive]
+  [∀ A, ((sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
+  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} X.O))
+      (ComplexShape.up ℤ)),
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor X.O) (ComplexShape.up ℤ)] in
+/-- The value of `(d_K ⊗ 1) ≫ g + (-1)^t (1 ⊗ d_L) ≫ g'` at the section of `K^t ⊗_O L^r` that `k`
+and `l` define. -/
+private lemma tensorComplex_d_apply (t r : ℤ) {D : SheafOfModules.{u} (ringSheaf X.O)}
+    (g : ((sheafTensor X.O).obj (K.X (t + 1))).obj (L.X r) ⟶ D)
+    (g' : ((sheafTensor X.O).obj (K.X t)).obj (L.X (r + 1)) ⟶ D) {W : X.C}
+    (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
+    (((sheafTensor X.O).map (K.d t (t + 1))).app (L.X r) ≫ g +
+        t.negOnePow • (((sheafTensor X.O).obj (K.X t)).map (L.d r (r + 1)) ≫ g')).val.app (op W)
+        (((sheafificationAdjunction X.O).unit.app ((K.X t).val ⊗ (L.X r).val)).app (op W)
+          (k ⊗ₜ[(ringSheaf X.O).obj.obj (op W)] l)) =
+      g.val.app (op W)
+          (((sheafificationAdjunction X.O).unit.app ((K.X (t + 1)).val ⊗ (L.X r).val)).app (op W)
+            ((K.d t (t + 1)).val.app (op W) k ⊗ₜ[(ringSheaf X.O).obj.obj (op W)] l)) +
+        t.negOnePow • g'.val.app (op W)
+          (((sheafificationAdjunction X.O).unit.app ((K.X t).val ⊗ (L.X (r + 1)).val)).app (op W)
+            (k ⊗ₜ[(ringSheaf X.O).obj.obj (op W)] (L.d r (r + 1)).val.app (op W) l)) := by
+  have hA := unit_naturality_apply ((K.d t (t + 1)).val ▷ (L.X r).val) (op W)
+    (k ⊗ₜ[(ringSheaf X.O).obj.obj (op W)] l)
+  have hB := unit_naturality_apply ((K.X t).val ◁ (L.d r (r + 1)).val) (op W)
+    (k ⊗ₜ[(ringSheaf X.O).obj.obj (op W)] l)
+  exact (comp_add_units_smul_comp_val_app_apply X _ g _ g' _ (op W) _).trans
+    (congrArg₂ (· + t.negOnePow • ·) (congrArg (g.val.app (op W)) hA)
+      (congrArg (g'.val.app (op W)) hB))
 
 variable {K L}
 
-/-- **The Koszul Leibniz rule for the restricted total tensor complex.** The differential of
-`Tot(K ⊗_O L)|_U` takes the restricted pure tensor of a section `k` of `K^t` and a section `l`
-of `L^r` to `(dk) ⊗ l + (-1)^t k ⊗ (dl)`. Together with
-`AlgebraicGeometry.RingedSite.tensorComplexOverSection_hom_ext` this determines the
-differential. -/
+/-- The Leibniz rule `d(k ⊗ l) = dk ⊗ l + (-1)^t k ⊗ dl` for sections `k` of `K^t` and `l` of `L^r`
+over an object of `C/U`. -/
 lemma tensorComplexOverSection_d (U : X.C) (t r c c' : ℤ) (htr : t + r = c) (hc : c + 1 = c')
     {W : X.C} (g : W ⟶ U) (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
-    ((restrictComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L) U).d c
-      c').val.app
-        (op (Over.mk g)) (tensorComplexOverSection t r c htr g k l) =
-      tensorComplexOverSection (t + 1) r c' (by omega) g
+    ((restrictComplex X (((tensorComplex X.O).obj K).obj L) U).d c c').val.app (op (Over.mk g))
+        (tensorComplexOverSection t r c htr g k l) =
+      tensorComplexOverSection (t + 1) r c' (by lia) g
           ((K.d t (t + 1)).val.app (op W) k) l +
-        t.negOnePow • tensorComplexOverSection t (r + 1) c' (by omega) g k
+        t.negOnePow • tensorComplexOverSection t (r + 1) c' (by lia) g k
           ((L.d r (r + 1)).val.app (op W) l) := by
   subst hc
-  exact (congrArg (fun φ : ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj (K.X t)).obj (L.X r)
-    ⟶
-      (HomologicalComplex.mapBifunctor K L (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-        (ComplexShape.up ℤ)).X (c + 1) ↦ φ.val.app (op W)
-        (((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).unit.app
-          ((K.X t).val ⊗ (L.X r).val)).app (op W)
-            (k ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)] l)))
+  exact (congrArg (fun φ : ((sheafTensor X.O).obj (K.X t)).obj (L.X r) ⟶
+      (HomologicalComplex.mapBifunctor K L (sheafTensor X.O) (ComplexShape.up ℤ)).X (c + 1) ↦
+        φ.val.app (op W)
+          (((sheafificationAdjunction X.O).unit.app ((K.X t).val ⊗ (L.X r).val)).app (op W)
+            (k ⊗ₜ[(ringSheaf X.O).obj.obj (op W)] l)))
     (ι_tensorComplex_d X K L t r c htr)).trans
-      (ι_tensorComplex_d_rhs_apply X K L t r c k l _ _)
+      (tensorComplex_d_apply X K L t r _ _ k l)
 
 end AlgebraicGeometry.RingedSite
 

@@ -7,9 +7,16 @@ module
 
 public import Mathlib.RingTheory.AdicCompletion.LocalRing
 public import Mathlib.RingTheory.KrullDimension.Regular
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.Existence
+public import Preliminaries.CommutativeAlgebra.Smooth.Normal
 public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 public import Preliminaries.MoreOnAlgebra.AdicCompletion.PermanenceOfProperties
+public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.MinimalRegularPresentation
+public import Preliminaries.MoreOnAlgebra.FormalFibres.QuotientCompletion
+public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.DepthRegularityAndFibres
+public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.BettiNumberHypersurface
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.BettiNumberRegular
 

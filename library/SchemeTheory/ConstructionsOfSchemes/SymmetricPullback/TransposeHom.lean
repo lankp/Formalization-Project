@@ -2,28 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SymmetricPullback/TransposeHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
+public import Preliminaries.SheavesOfModules.SymmetricPullback.Commutes
 public import Preliminaries.SheavesOnSpaces.SymmetricPullback.Transpose
 
 /-!
-# The adjoint transpose of a homomorphism out of a pulled-back graded algebra
+# The adjoint transpose of a homomorphism of graded algebras
 
-`DCAG.RingedSpace.transposeUnitalHom` transposes a *unital* homomorphism `A ⟶ f_*C` of sheaves
-of graded algebras to a unital homomorphism `f^*A ⟶ C`.  Multiplicativity of the transpose uses
-only multiplicativity of the original, so the construction applies to an arbitrary homomorphism
-of sheaves of graded algebras; this file records that form.
+A homomorphism `A ⟶ f_*C` of sheaves of graded algebras has an adjoint transpose `f^*A ⟶ C`.
 
 ## Main definitions
 
-* `DCAG.RingedSpace.transposeHom`: the adjoint transpose of a homomorphism `A ⟶ f_*C`, as a
-  homomorphism `f^*A ⟶ C`.
-
-## Main results
-
-* `DCAG.RingedSpace.transposeHom_app`: its degreewise components are the adjoint transposes.
+* `DCAG.RingedSpace.transposeHom`: this transpose.
 -/
 
 @[expose] public section
@@ -41,13 +36,12 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   {A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf Y)}
   {C : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf X)}
 
-/-- The degreewise adjoint transpose of a homomorphism `A ⟶ f_*C`. -/
+/-- The degree-`n` part of the adjoint transpose of a homomorphism `A ⟶ f_*C`. -/
 noncomputable def transposeHomApp (h : Hom A (pushforwardAlgebra f C)) (n : ℤ) :
     (pullbackGradedAlgebra f A).piece n ⟶ C.piece n :=
   ((pullbackAdjunction f).homEquiv (A.piece n) (C.piece n)).symm (h.app n)
 
-/-- On the image of a section `a` of `A` under the pullback unit, the degreewise transpose of `h`
-agrees with `h`. -/
+/-- On the image of a section `a` of `A` in `f^*A`, the transpose of `h` has the value `h a`. -/
 lemma transposeHomApp_pullbackUnit (h : Hom A (pushforwardAlgebra f C)) (n : ℤ)
     (V : Opens Y.carrier) (a : (A.piece n).val.obj (op V)) :
     (transposeHomApp f h n).val.app (op ((opensMap f).obj V))
@@ -55,9 +49,7 @@ lemma transposeHomApp_pullbackUnit (h : Hom A (pushforwardAlgebra f C)) (n : ℤ
       (h.app n).val.app (op V) a :=
   homEquiv_symm_val_app_unit f (M := A.piece n) (N := C.piece n) (h.app n) (op V) a
 
-/-- The adjoint transpose of a homomorphism `A ⟶ f_*C` of sheaves of graded algebras, as a
-homomorphism `f^*A ⟶ C`. Both sides of multiplicativity are bilinear, so it is enough to check it
-on images of the pullback unit. -/
+/-- The adjoint transpose `f^*A ⟶ C` of a homomorphism `A ⟶ f_*C` of sheaves of graded algebras. -/
 noncomputable def transposeHom (h : Hom A (pushforwardAlgebra f C)) :
     Hom (pullbackGradedAlgebra f A) C where
   app := transposeHomApp f h
@@ -66,7 +58,7 @@ noncomputable def transposeHom (h : Hom A (pushforwardAlgebra f C)) :
     refine pullbackBilinear_ext f
       (bilinPostcomp ((pullbackGradedAlgebra f A).mul i j) (transposeHomApp f h (i + j)))
       ((((C.mul i j).compLeft (transposeHomApp f h i).val).compRight
-        (transposeHomApp f h j).val)) (fun V a b => ?_) U x y
+        (transposeHomApp f h j).val)) (fun V a b ↦ ?_) U x y
     change (transposeHomApp f h (i + j)).val.app (op ((opensMap f).obj V))
         (((pullbackGradedAlgebra f A).mul i j).app (op ((opensMap f).obj V))
           (pullbackUnit f (A.piece i) (op V) a) (pullbackUnit f (A.piece j) (op V) b)) =
@@ -79,7 +71,7 @@ noncomputable def transposeHom (h : Hom A (pushforwardAlgebra f C)) :
       transposeHomApp_pullbackUnit, transposeHomApp_pullbackUnit]
     exact h.map_mul i j (op V) a b
 
-/-- The degreewise components of `transposeHom f h` are the adjoint transposes of those of `h`. -/
+/-- The degree-`n` part of `transposeHom f h` is the adjoint transpose of that of `h`. -/
 @[simp] lemma transposeHom_app (h : Hom A (pushforwardAlgebra f C)) (n : ℤ) :
     (transposeHom f h).app n =
       ((pullbackAdjunction f).homEquiv (A.piece n) (C.piece n)).symm (h.app n) := rfl

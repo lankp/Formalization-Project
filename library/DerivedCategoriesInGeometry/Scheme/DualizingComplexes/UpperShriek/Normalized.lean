@@ -2,66 +2,62 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/UpperShriek/Normalized.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
-public import Mathlib.RingTheory.KrullDimension.Module
-public import Preliminaries.Tags.StacksAttribute
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DimensionFunction
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ExtDegreeBounds
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.MinimalPrimeNonvanishing
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedShift
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.MaximalIdeal
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DimensionFunctionSurjective
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.MinimalPrimeNonvanishing
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.Dualizing
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.PolynomialExtension
-public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorIso
-
 import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.MinimalPrimeNonvanishing
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Support
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.MaximalIdeal
+public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTor
 
 /-!
-# Algebraic upper shriek and normalized dualizing complexes
+# The upper shriek of a normalized dualizing complex
 
-Let `φ : R → A` be a finite type homomorphism of Noetherian rings with `R` local, let `m ⊆ A` be
-a maximal ideal lying over the maximal ideal of `R` and let `ω_R` be a normalized dualizing
-complex for `R`.  Then `φ^!(ω_R)_m` is a normalized dualizing complex for `A_m`.
+Let `f : R → A` be a homomorphism of finite type of Noetherian rings with `R` local, `m` a maximal
+ideal of `A` over the maximal ideal of `R`, and `ω` a normalized dualizing complex of `R`.  Then
+`f^!(ω)_m` is a normalized dualizing complex of `A_m` ([Stacks, Tag 0E9N]).  This rests on a
+criterion: a dualizing complex of a Noetherian local ring of dimension `d` is normalized if and only
+if its lowest cohomology module is in degree `-d`.
 
-Over a Noetherian local ring `A` of dimension `d`, a dualizing complex is normalized exactly when
-`-d` is the smallest index in which it has nonvanishing cohomology.
+## Main definitions
+
+* `Dualizing.homologyShiftIso`: `Hⁱ(K[n]) ≅ Hⁿ⁺ⁱ(K)`.
+* `Dualizing.derivedExtensionScalarsObjIso`: two constructions of the derived extension of scalars.
+* `Dualizing.derivedExtensionScalarsHomologyObjIso`: its cohomology along a flat homomorphism.
+* `Dualizing.derivedExtensionScalarsShiftIso`: its compatibility with shifts.
+* `Dualizing.PolynomialPresentation.homologyDerivedExtensionAtPrimeIso`: the cohomology of
+  `(K ⊗_R^L P)_m`.
 
 ## Main results
 
-* `Dualizing.isZero_homology_of_lt_neg_ringKrullDim` — a normalized dualizing complex has no
-  cohomology below degree `-dim(A)`.
-* `Dualizing.nontrivial_homology_neg_ringKrullDim` — and it does have cohomology in degree
-  `-dim(A)`.
-* `Dualizing.isNormalizedDualizingComplex_of_homology_bounds` — the converse: a dualizing
-  complex whose cohomology vanishes below `-dim(A)` and is nonzero in degree `-dim(A)` is
-  normalized.
-* `Dualizing.ringKrullDim_localizationAtPrime_mvPolynomial` — `dim(R[x_1, …, x_n]_m) = dim(R) + n`
-  for a maximal ideal `m` lying over the maximal ideal of `R`.
-* `Dualizing.PolynomialPresentation.dualizingDimension_derivedExtension` — the polynomial case:
-  the dimension function of `ω_R ⊗_R^L P` takes the value `-n` at such an `m`.
-* `Dualizing.PolynomialPresentation.upperShriekFunctor_localization_isNormalizedDualizingComplex`
-  — for every polynomial presentation of `φ`, `φ^!(ω_R)_m` is a normalized dualizing complex
-  for `A_m`.
+In the namespace `Dualizing`:
 
-## Implementation notes
-
-Upper shriek is only defined up to isomorphism, so the main statement is made for an arbitrary
-polynomial presentation of `φ`, as in [Stacks, Tag 0BZL]. The module universe is the ring
-universe.
+* `exists_minimalPrime_ringKrullDim_quotient_eq`: a minimal prime `p` with `dim(A/p) = dim(A)`.
+* `isZero_homology_of_lt_neg_ringKrullDim`: vanishing below degree `-d`.
+* `nontrivial_homology_neg_ringKrullDim`: nonvanishing in degree `-d`.
+* `isNormalizedDualizingComplex_of_homology_bounds`: the converse.
+* `ringKrullDim_localizationAtPrime_mvPolynomial_of_comap_isMaximal`: the dimension of
+  `R[x_1, …, x_n]_m` for a maximal ideal `m` over a maximal ideal of `R`.
+* `ringKrullDim_localizationAtPrime_mvPolynomial`: the case of a local ring `R`.
+* `isNormalizedDualizingComplex_shift_of_homologyIso`: ascent of normalized dualizing complexes
+  along a faithfully flat homomorphism of local rings.
+* `dualizingDimension_shift`: the dimension function of a shift.
+* `PolynomialPresentation.dualizingDimension_derivedExtension`: the dimension function of
+  `ω ⊗_R^L P` at `m`.
+* `PolynomialPresentation.upperShriekFunctor_localization_isNormalizedDualizingComplex`: the
+  statement on `f^!(ω)_m`.
 
 ## References
 
 * [Stacks Project, Tag 0E9N](https://stacks.math.columbia.edu/tag/0E9N)
-* [Stacks Project, Tag 0BZL](https://stacks.math.columbia.edu/tag/0BZL)
-* [Stacks Project, Tag 0A7Y](https://stacks.math.columbia.edu/tag/0A7Y)
 * [Stacks Project, Tag 0A7U](https://stacks.math.columbia.edu/tag/0A7U)
 * [Stacks Project, Tag 0A7V](https://stacks.math.columbia.edu/tag/0A7V)
-* [Stacks Project, Tag 00OP](https://stacks.math.columbia.edu/tag/00OP)
 -/
 
 @[expose] public section
@@ -74,37 +70,55 @@ universe u
 
 namespace Dualizing
 
-/-- Shifting reindexes cohomology: `H^i(K⟦n⟧) = H^{n+i}(K)`. -/
+/-- **`Hⁱ(K[n]) ≅ Hⁿ⁺ⁱ(K)`.** -/
 noncomputable def homologyShiftIso {A : Type u} [CommRing A]
     (K : DerivedCategory (ModuleCat.{u} A)) (n i : ℤ) :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj (K⟦n⟧) ≅
       (DerivedCategory.homologyFunctor (ModuleCat.{u} A) (n + i)).obj K :=
   ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).shiftIso n i (n + i) rfl).app K
 
-/-- Nonvanishing of an object of `ModuleCat A` is the negation of being a zero object. -/
+/-- A module is nontrivial if and only if it is not a zero object. -/
 private theorem not_isZero_iff_nontrivial {A : Type u} [CommRing A] (M : ModuleCat.{u} A) :
     ¬ Limits.IsZero M ↔ Nontrivial M := by
   rw [ModuleCat.isZero_iff_subsingleton, not_subsingleton_iff_nontrivial]
 
-/-- `H^i(K⟦n⟧)` vanishes if and only if `H^j(K)` does, where `n + i = j`. -/
+/-- `Hⁱ(K[n]) = 0` if and only if `Hʲ(K) = 0`, for `j = n + i`. -/
 private theorem isZero_homology_shift_iff {A : Type u} [CommRing A]
     (K : DerivedCategory (ModuleCat.{u} A)) (n i j : ℤ) (h : n + i = j) :
     Limits.IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj (K⟦n⟧)) ↔
       Limits.IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) j).obj K) := by
   subst h
-  exact ⟨fun hz => hz.of_iso (homologyShiftIso K n i).symm,
-    fun hz => hz.of_iso (homologyShiftIso K n i)⟩
+  exact ⟨fun hz ↦ hz.of_iso (homologyShiftIso K n i).symm,
+    fun hz ↦ hz.of_iso (homologyShiftIso K n i)⟩
 
-/-- A Noetherian local ring of dimension `d` has maximal ideal of height `d`. -/
+/-- The maximal ideal of a Noetherian local ring of dimension `d` has height `d`. -/
 private theorem height_maximalIdeal_eq_of_ringKrullDim_eq
-    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A] (d : ℕ)
+    {A : Type u} [CommRing A] [IsLocalRing A] (d : ℕ)
     (hd : ringKrullDim A = (d : WithBot ℕ∞)) :
     (IsLocalRing.maximalIdeal A).height = (d : ℕ∞) := by
   have h := IsLocalRing.maximalIdeal_height_eq_ringKrullDim (R := A)
   rw [hd] at h
   exact_mod_cast h
 
-/-- A Noetherian local ring of dimension `d` has a minimal prime `p` with `dim(A/p) = d`. -/
+/-- The lowest prime of a chain of primes is minimal if the length of the chain is the height of its
+highest prime. -/
+private theorem isMinimalPrime_head_of_height_last_eq {A : Type u} [CommRing A]
+    (l : LTSeries (PrimeSpectrum A)) (d : ℕ) (hlen : l.length = d)
+    (hheight : Order.height l.last = (d : ℕ∞)) : IsMinimalPrime l.head.asIdeal := by
+  rw [IsMinimalPrime.iff_minimal]
+  refine ⟨l.head.isPrime, fun q hq hle ↦ ?_⟩
+  by_contra hnot
+  have hlt : (⟨q, hq⟩ : PrimeSpectrum A) < l.head :=
+    lt_of_le_of_ne hle fun h ↦ hnot (le_of_eq (congrArg PrimeSpectrum.asIdeal h).symm)
+  have hbound := Order.length_le_height (p := l.cons (⟨q, hq⟩ : PrimeSpectrum A) hlt)
+    (x := l.last) (by rw [RelSeries.last_cons])
+  rw [hheight] at hbound
+  have hbound' : ((l.length + 1 : ℕ) : ℕ∞) ≤ (d : ℕ∞) := by
+    simpa [RelSeries.cons_length] using hbound
+  have hfin : l.length + 1 ≤ d := by exact_mod_cast hbound'
+  lia
+
+/-- **A Noetherian local ring of dimension `d` has a minimal prime `p` with `dim(A/p) = d`.** -/
 theorem exists_minimalPrime_ringKrullDim_quotient_eq
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A] (d : ℕ)
     (hd : ringKrullDim A = (d : WithBot ℕ∞)) :
@@ -119,37 +133,23 @@ theorem exists_minimalPrime_ringKrullDim_quotient_eq
   have hheight' : Order.height (⟨IsLocalRing.maximalIdeal A, hmp⟩ : PrimeSpectrum A)
       = (d : ℕ∞) := by
     rwa [← PrimeSpectrum.height_eq_orderHeight]
-  refine ⟨l.head, ?_, ?_⟩
-  · rw [IsMinimalPrime.iff_minimal]
-    refine ⟨l.head.isPrime, fun q hq hle => ?_⟩
-    by_contra hnot
-    have hlt : (⟨q, hq⟩ : PrimeSpectrum A) < l.head :=
-      lt_of_le_of_ne hle fun h => hnot (le_of_eq (congrArg PrimeSpectrum.asIdeal h).symm)
-    have hbound := Order.length_le_height
-      (p := l.cons (⟨q, hq⟩ : PrimeSpectrum A) hlt)
-      (x := (⟨IsLocalRing.maximalIdeal A, hmp⟩ : PrimeSpectrum A)) (by
-        rw [RelSeries.last_cons, hlast])
-    rw [hheight'] at hbound
-    have hbound' : ((l.length + 1 : ℕ) : ℕ∞) ≤ (d : ℕ∞) := by
-      simpa [RelSeries.cons_length] using hbound
-    have hfin : l.length + 1 ≤ d := by exact_mod_cast hbound'
-    omega
-  · have hcoh : ringKrullDim (A ⧸ l.head.asIdeal)
-        = (Order.coheight l.head : WithBot ℕ∞) := by
-      rw [ringKrullDim_quotient,
-        show PrimeSpectrum.zeroLocus (R := A) (l.head.asIdeal : Set A) = Set.Ici l.head from rfl,
-        Order.coheight_eq_krullDim_Ici]
-    have hge : (d : ℕ∞) ≤ Order.coheight l.head := by
-      have := Order.length_le_coheight_head (p := l)
-      rwa [hlend] at this
-    have hle : (Order.coheight l.head : WithBot ℕ∞) ≤ (d : WithBot ℕ∞) := by
-      rw [← hd]
-      exact Order.coheight_le_krullDim l.head
-    rw [hcoh]
-    exact le_antisymm hle (by exact_mod_cast hge)
+  refine ⟨l.head, isMinimalPrime_head_of_height_last_eq l d hlend (by rwa [hlast]), ?_⟩
+  have hcoh : ringKrullDim (A ⧸ l.head.asIdeal)
+      = (Order.coheight l.head : WithBot ℕ∞) := by
+    rw [ringKrullDim_quotient,
+      show PrimeSpectrum.zeroLocus (R := A) (l.head.asIdeal : Set A) = Set.Ici l.head from rfl,
+      Order.coheight_eq_krullDim_Ici]
+  have hge : (d : ℕ∞) ≤ Order.coheight l.head := by
+    have := Order.length_le_coheight_head (p := l)
+    rwa [hlend] at this
+  have hle : (Order.coheight l.head : WithBot ℕ∞) ≤ (d : WithBot ℕ∞) := by
+    rw [← hd]
+    exact Order.coheight_le_krullDim l.head
+  rw [hcoh]
+  exact le_antisymm hle (by exact_mod_cast hge)
 
-/-- A normalized dualizing complex over a Noetherian local ring of dimension `d` has no
-cohomology in degrees below `-d`. -/
+/-- **A normalized dualizing complex of a Noetherian local ring of dimension `d` has no cohomology
+in degrees below `-d`.** See also [Stacks, Tag 0A7U]. -/
 theorem isZero_homology_of_lt_neg_ringKrullDim
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (K : DerivedCategory (ModuleCat.{u} A)) (hK : IsNormalizedDualizingComplex.{u, u} K)
@@ -169,10 +169,10 @@ theorem isZero_homology_of_lt_neg_ringKrullDim
     (extFromUliftRing.{u, u} K i).toEquiv.nontrivial_congr.mpr
       ((not_isZero_iff_nontrivial _).mp hcon)
   have := ext_degree_mem_Icc_of_nontrivial.{u, u} (A := A) (M := ULift.{u} A) K hK d hsupp i hExt
-  exact absurd this.1 (by omega)
+  exact absurd this.1 (by lia)
 
-/-- A normalized dualizing complex over a Noetherian local ring of dimension `d` has nonzero
-cohomology in degree `-d`. -/
+/-- **A normalized dualizing complex of a Noetherian local ring of dimension `d` has cohomology in
+degree `-d`.** See also [Stacks, Tag 0A7V]. -/
 theorem nontrivial_homology_neg_ringKrullDim
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (K : DerivedCategory (ModuleCat.{u} A)) (hK : IsNormalizedDualizingComplex.{u, u} K)
@@ -190,7 +190,7 @@ theorem nontrivial_homology_neg_ringKrullDim
     not_nontrivial_iff_subsingleton.mp hcon
   exact (not_nontrivial_iff_subsingleton.mpr inferInstance) hloc
 
-/-- Shifting by `-0` does not affect being a normalized dualizing complex. -/
+/-- If `K[-0]` is a normalized dualizing complex, then so is `K`. -/
 private theorem isNormalizedDualizingComplex_of_shift_neg_zero
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (K : DerivedCategory (ModuleCat.{u} A))
@@ -199,8 +199,8 @@ private theorem isNormalizedDualizingComplex_of_shift_neg_zero
   (isNormalizedDualizingComplex_congr.{u, u} (K := K⟦-(0 : ℤ)⟧) (L := K)
     ((shiftFunctorZero' (DerivedCategory (ModuleCat.{u} A)) (-(0 : ℤ)) (by simp)).app K)).mp h
 
-/-- A dualizing complex over a Noetherian local ring of dimension `d` whose cohomology vanishes
-in every degree below `-d` and is nonzero in degree `-d` is normalized. -/
+/-- **A dualizing complex of a Noetherian local ring of dimension `d` is normalized if its lowest
+cohomology module is in degree `-d`.** -/
 theorem isNormalizedDualizingComplex_of_homology_bounds
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (L : DerivedCategory (ModuleCat.{u} A)) (hL : IsDualizingComplex L)
@@ -216,67 +216,69 @@ theorem isNormalizedDualizingComplex_of_homology_bounds
     have hnt := nontrivial_homology_neg_ringKrullDim.{u} (L⟦-n⟧) hn d hd
     exact (not_isZero_iff_nontrivial _).mpr hnt
       ((isZero_homology_shift_iff L (-n) (-(d : ℤ)) (-n + -(d : ℤ)) rfl).mpr
-        (hvanish _ (by omega)))
+        (hvanish _ (by lia)))
   have hge : 0 ≤ n := by
     by_contra hlt
     have hz := isZero_homology_of_lt_neg_ringKrullDim.{u} (L⟦-n⟧) hn d hd
-      (n + -(d : ℤ)) (by omega)
+      (n + -(d : ℤ)) (by lia)
     exact (not_isZero_iff_nontrivial _).mpr hnonzero
-      ((isZero_homology_shift_iff L (-n) (n + -(d : ℤ)) (-(d : ℤ)) (by omega)).mp hz)
+      ((isZero_homology_shift_iff L (-n) (n + -(d : ℤ)) (-(d : ℤ)) (by lia)).mp hz)
   obtain rfl : n = 0 := le_antisymm hle hge
   exact isNormalizedDualizingComplex_of_shift_neg_zero L hn
 
-/-- Let `R` be a Noetherian local ring of dimension `d` and let `m` be a maximal ideal of
-`R[x_1, …, x_n]` lying over the maximal ideal of `R`.  Then `dim(R[x_1, …, x_n]_m) = d + n`. -/
-@[ega "IV 5.5.3" "special case", ega "IV 5.6.1" "special case"]
+/-- **The dimension of a polynomial ring at a maximal ideal over a maximal ideal**: for a maximal
+ideal `m` of `R[x_1, …, x_n]` over a maximal ideal `q` of the Noetherian ring `R`, of height `d`,
+the dimension of `R[x_1, …, x_n]_m` is `d + n`.  See also [EGA IV, 5.5.3]. -/
+theorem ringKrullDim_localizationAtPrime_mvPolynomial_of_comap_isMaximal
+    {R : Type u} [CommRing R] [IsNoetherianRing R] (n : ℕ) (q : Ideal R) [q.IsMaximal]
+    (m : Ideal (MvPolynomial (Fin n) R)) [m.IsMaximal]
+    (hlies : m.comap (MvPolynomial.C : R →+* MvPolynomial (Fin n) R) = q)
+    (d : ℕ) (hd : q.height = (d : ℕ∞)) :
+    ringKrullDim (Localization.AtPrime m) = ((d + n : ℕ) : WithBot ℕ∞) := by
+  have halg : (algebraMap R (MvPolynomial (Fin n) R))
+      = (MvPolynomial.C : R →+* MvPolynomial (Fin n) R) := MvPolynomial.algebraMap_eq R (Fin n)
+  have hliesover : m.LiesOver q := ⟨by rw [Ideal.under_def, halg, hlies]⟩
+  have hgd : Algebra.HasGoingDown R (MvPolynomial (Fin n) R) := Algebra.HasGoingDown.of_flat
+  have hfibre : (m.map (Ideal.Quotient.mk (Ideal.map
+      (algebraMap R (MvPolynomial (Fin n) R)) q))).height = (n : ℕ∞) := by
+    rw [halg]
+    have hMmax : (m.map (Ideal.Quotient.mk (Ideal.map
+        (MvPolynomial.C : R →+* MvPolynomial (Fin n) R) q))).IsMaximal := by
+      refine Ideal.IsMaximal.map_of_surjective_of_ker_le Ideal.Quotient.mk_surjective ?_
+      rw [Ideal.mk_ker, Ideal.map_le_iff_le_comap, hlies]
+    have he : (MvPolynomial (Fin n) R ⧸ Ideal.map
+        (MvPolynomial.C : R →+* MvPolynomial (Fin n) R) q) ≃+*
+        MvPolynomial (Fin n) (R ⧸ q) :=
+      (MvPolynomial.quotientEquivQuotientMvPolynomial q).symm.toRingEquiv
+    have hMemax : (Ideal.map he (m.map (Ideal.Quotient.mk (Ideal.map
+        (MvPolynomial.C : R →+* MvPolynomial (Fin n) R) q)))).IsMaximal := inferInstance
+    rw [← he.height_map]
+    exact @height_maximal_ideal_eq (R ⧸ q) (Ideal.Quotient.field _) n _ hMemax
+  have hsplit := Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown
+    (R := R) (S := MvPolynomial (Fin n) R) q m
+  rw [IsLocalization.AtPrime.ringKrullDim_eq_height m (Localization.AtPrime m), hsplit,
+    hd, hfibre]
+  push_cast
+  rfl
+
+/-- **The dimension of a polynomial ring over a local ring**: for a maximal ideal `m` of
+`R[x_1, …, x_n]` over the maximal ideal of the Noetherian local ring `R`, of dimension `d`, the
+dimension of `R[x_1, …, x_n]_m` is `d + n`.  See also [EGA IV, 5.5.3]. -/
 theorem ringKrullDim_localizationAtPrime_mvPolynomial
     {R : Type u} [CommRing R] [IsNoetherianRing R] [IsLocalRing R] (n : ℕ)
     (m : Ideal (MvPolynomial (Fin n) R)) [m.IsMaximal]
     (hlies : m.comap (MvPolynomial.C : R →+* MvPolynomial (Fin n) R)
       = IsLocalRing.maximalIdeal R)
     (d : ℕ) (hd : ringKrullDim R = (d : WithBot ℕ∞)) :
-    ringKrullDim (Localization.AtPrime m) = ((d + n : ℕ) : WithBot ℕ∞) := by
-  have hImax : (IsLocalRing.maximalIdeal R).IsMaximal := IsLocalRing.maximalIdeal.isMaximal R
-  have halg : (algebraMap R (MvPolynomial (Fin n) R))
-      = (MvPolynomial.C : R →+* MvPolynomial (Fin n) R) := MvPolynomial.algebraMap_eq R (Fin n)
-  have hliesover : m.LiesOver (IsLocalRing.maximalIdeal R) := ⟨by
-    rw [Ideal.under_def, halg, hlies]⟩
-  have hgd : Algebra.HasGoingDown R (MvPolynomial (Fin n) R) := Algebra.HasGoingDown.of_flat
-  have hIheight := height_maximalIdeal_eq_of_ringKrullDim_eq d hd
-  have hfibre : (m.map (Ideal.Quotient.mk (Ideal.map
-      (algebraMap R (MvPolynomial (Fin n) R)) (IsLocalRing.maximalIdeal R)))).height
-      = (n : ℕ∞) := by
-    rw [halg]
-    have hMmax : (m.map (Ideal.Quotient.mk (Ideal.map
-        (MvPolynomial.C : R →+* MvPolynomial (Fin n) R)
-          (IsLocalRing.maximalIdeal R)))).IsMaximal := by
-      refine Ideal.IsMaximal.map_of_surjective_of_ker_le Ideal.Quotient.mk_surjective ?_
-      rw [Ideal.mk_ker, Ideal.map_le_iff_le_comap, hlies]
-    have he : (MvPolynomial (Fin n) R ⧸ Ideal.map
-        (MvPolynomial.C : R →+* MvPolynomial (Fin n) R) (IsLocalRing.maximalIdeal R)) ≃+*
-        MvPolynomial (Fin n) (R ⧸ IsLocalRing.maximalIdeal R) :=
-      (MvPolynomial.quotientEquivQuotientMvPolynomial
-        (IsLocalRing.maximalIdeal R)).symm.toRingEquiv
-    have hMemax : (Ideal.map he (m.map (Ideal.Quotient.mk (Ideal.map
-        (MvPolynomial.C : R →+* MvPolynomial (Fin n) R)
-          (IsLocalRing.maximalIdeal R))))).IsMaximal := inferInstance
-    rw [← he.height_map]
-    exact @height_maximal_ideal_eq (R ⧸ IsLocalRing.maximalIdeal R)
-      (Ideal.Quotient.field _) n _ hMemax
-  have hsplit := Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown
-    (R := R) (S := MvPolynomial (Fin n) R) (IsLocalRing.maximalIdeal R) m
-  rw [IsLocalization.AtPrime.ringKrullDim_eq_height m (Localization.AtPrime m), hsplit,
-    hIheight, hfibre]
-  push_cast
-  rfl
+    ringKrullDim (Localization.AtPrime m) = ((d + n : ℕ) : WithBot ℕ∞) :=
+  ringKrullDim_localizationAtPrime_mvPolynomial_of_comap_isMaximal n
+    (IsLocalRing.maximalIdeal R) m hlies d (height_maximalIdeal_eq_of_ringKrullDim_eq d hd)
 
 section BaseChange
 
 variable {A B : Type u} [CommRing A] [CommRing B]
 
-/-- Derived extension of scalars is the total left derived functor of termwise extension of
-scalars: the universe lift inside the construction is the identity when the two rings and the
-module carrier share a universe. -/
+/-- Derived extension of scalars is the total left derived functor of extension of scalars. -/
 noncomputable def derivedExtensionScalarsObjIso (g : A →+* B)
     (K : DerivedCategory (ModuleCat.{u} A)) :
     (DCAG.PseudoCoherence.derivedExtensionScalars g).obj K ≅
@@ -286,7 +288,7 @@ noncomputable def derivedExtensionScalarsObjIso (g : A →+* B)
   exact (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
     g).functor.mapIso ((uliftSelfIso.{u, u} A).app K)
 
-/-- Derived extension of scalars along a flat ring map commutes with cohomology. -/
+/-- **`Hⁱ(K ⊗_A^L B) ≅ Hⁱ(K) ⊗_A B`** for a flat homomorphism `A → B`. -/
 noncomputable def derivedExtensionScalarsHomologyObjIso (g : A →+* B) (hg : g.Flat)
     (K : DerivedCategory (ModuleCat.{u} A)) (i : ℤ) :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} B) i).obj
@@ -297,7 +299,7 @@ noncomputable def derivedExtensionScalarsHomologyObjIso (g : A →+* B) (hg : g.
       (derivedExtensionScalarsObjIso g K) ≪≫
     (CochainComplex.DerivedTensor.derivedExtensionScalarsHomologyIso.{u, u, u} g hg i).app K
 
-/-- Derived extension of scalars commutes with the shift. -/
+/-- **`K[n] ⊗_A^L B ≅ (K ⊗_A^L B)[n]`.** -/
 noncomputable def derivedExtensionScalarsShiftIso (g : A →+* B)
     (K : DerivedCategory (ModuleCat.{u} A)) (n : ℤ) :
     (DCAG.PseudoCoherence.derivedExtensionScalars g).obj (K⟦n⟧) ≅
@@ -310,7 +312,7 @@ noncomputable def derivedExtensionScalarsShiftIso (g : A →+* B)
 
 end BaseChange
 
-/-- Shifting a dualizing complex by `n` raises its dimension function by `n`. -/
+/-- **The dimension function of `K[n]` is that of `K` plus `n`.** -/
 theorem dualizingDimension_shift {A : Type u} [CommRing A] [IsNoetherianRing A]
     (K : DerivedCategory (ModuleCat.{u} A)) (hK : IsDualizingComplex K)
     (q : PrimeSpectrum A) (n : ℤ) :
@@ -320,15 +322,89 @@ theorem dualizingDimension_shift {A : Type u} [CommRing A] [IsNoetherianRing A]
   refine (isNormalizedDualizingComplex_congr.{u, u} ?_).mp (dualizingDimension_spec.{u, u} K hK q)
   refine (shiftFunctorAdd' (DerivedCategory (ModuleCat.{u} (Localization.AtPrime q.asIdeal)))
     n (-(dualizingDimension.{u, u} K q + n)) (-dualizingDimension.{u, u} K q)
-      (by omega)).app _ ≪≫ ?_
+      (by lia)).app _ ≪≫ ?_
   exact (shiftFunctor _ (-(dualizingDimension.{u, u} K q + n))).mapIso
     (derivedExtensionScalarsShiftIso (algebraMap A (Localization.AtPrime q.asIdeal)) K n).symm
 
-/-- Let `R` be a Noetherian local ring with a normalized dualizing complex `K`, let `p` be a
-polynomial presentation with `n` variables and let `m` be a maximal ideal of its polynomial
-algebra `P` lying over the maximal ideal of `R`.  Then the dimension function of `K ⊗_R^L P`
-takes the value `-n` at `m`; equivalently `(K ⊗_R^L P)_m[n]` is a normalized dualizing complex
-over `P_m`. -/
+/-- **Ascent of a normalized dualizing complex**: let `B → C` be a faithfully flat homomorphism of
+Noetherian local rings with `dim(C) = dim(B) + n`, `N` a normalized dualizing complex of `B` and `L`
+a dualizing complex of `C` with `Hⁱ(L) ≅ Hⁱ(N) ⊗_B C` for all `i`.  Then `L[n]` is normalized. -/
+theorem isNormalizedDualizingComplex_shift_of_homologyIso {B C : Type u} [CommRing B] [CommRing C]
+    [IsNoetherianRing B] [IsNoetherianRing C] [IsLocalRing B] [IsLocalRing C] [Algebra B C]
+    [Module.FaithfullyFlat B C] (d n : ℕ) (hB : ringKrullDim B = (d : WithBot ℕ∞))
+    (hC : ringKrullDim C = ((d + n : ℕ) : WithBot ℕ∞))
+    (N : DerivedCategory (ModuleCat.{u} B)) (hN : IsNormalizedDualizingComplex.{u, u} N)
+    (L : DerivedCategory (ModuleCat.{u} C)) (hL : IsDualizingComplex L)
+    (e : ∀ i : ℤ, (DerivedCategory.homologyFunctor (ModuleCat.{u} C) i).obj L ≅
+      (ModuleCat.extendScalars (algebraMap B C)).obj
+        ((DerivedCategory.homologyFunctor (ModuleCat.{u} B) i).obj N)) :
+    IsNormalizedDualizingComplex.{u, u} (L⟦(n : ℤ)⟧) := by
+  refine isNormalizedDualizingComplex_of_homology_bounds.{u} _
+    (isDualizingComplex_shift _ hL (n : ℤ)) (d + n) hC (fun i hi ↦ ?_) ?_
+  · refine Limits.IsZero.of_iso ?_ (homologyShiftIso.{u} L (n : ℤ) i)
+    refine Limits.IsZero.of_iso ?_ (e ((n : ℤ) + i))
+    refine Functor.map_isZero _ ?_
+    exact isZero_homology_of_lt_neg_ringKrullDim.{u} N hN d hB ((n : ℤ) + i) (by lia)
+  · have hnt := nontrivial_homology_neg_ringKrullDim.{u} N hN d hB
+    have htensor : Nontrivial (TensorProduct B C
+        ((DerivedCategory.homologyFunctor (ModuleCat.{u} B) (-(d : ℤ))).obj N)) :=
+      (Module.FaithfullyFlat.nontrivial_tensorProduct_iff_right B C).mpr hnt
+    have hext : Nontrivial ((ModuleCat.extendScalars (algebraMap B C)).obj
+        ((DerivedCategory.homologyFunctor (ModuleCat.{u} B) (-(d : ℤ))).obj N)) :=
+      (extendCarrierEquiv.{u, u} _).toEquiv.nontrivial_congr.mp htensor
+    have hLnt := ((e (-(d : ℤ))).toLinearEquiv.toEquiv.nontrivial_congr).mpr hext
+    have hidx : (n : ℤ) + (-((d + n : ℕ) : ℤ)) = -(d : ℤ) := by lia
+    refine (not_isZero_iff_nontrivial _).mp fun hz ↦ (not_isZero_iff_nontrivial _).mpr hLnt
+      ((isZero_homology_shift_iff _ _ _ _ hidx).mp hz)
+
+/-- **`Hⁱ((K ⊗_R^L P)_m) ≅ Hⁱ(K) ⊗_R P_m`** for a prime `m` of the polynomial algebra `P` of a
+presentation. -/
+noncomputable def PolynomialPresentation.homologyDerivedExtensionAtPrimeIso
+    {R A : Type u} [CommRing R] [CommRing A] {f : R →+* A} (p : PolynomialPresentation f)
+    (m : Ideal p.Poly) [m.IsPrime] (K : DerivedCategory (ModuleCat.{u} R)) (i : ℤ) :
+    (DerivedCategory.homologyFunctor (ModuleCat.{u} (Localization.AtPrime m)) i).obj
+        ((DCAG.PseudoCoherence.derivedExtensionScalars
+          (algebraMap p.Poly (Localization.AtPrime m))).obj (p.derivedExtension.{u, u}.obj K)) ≅
+      (ModuleCat.extendScalars (algebraMap R (Localization.AtPrime m))).obj
+        ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K) := by
+  have hcomp : (algebraMap p.Poly (Localization.AtPrime m)).comp
+      (MvPolynomial.C : R →+* p.Poly) = algebraMap R (Localization.AtPrime m) := by
+    ext r
+    rfl
+  refine derivedExtensionScalarsHomologyObjIso (algebraMap p.Poly (Localization.AtPrime m))
+    (RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat _ m.primeCompl)) _ i ≪≫ ?_
+  refine (ModuleCat.extendScalars (algebraMap p.Poly (Localization.AtPrime m))).mapIso
+    (p.derivedExtensionHomologyIso.{u, u} K i) ≪≫ ?_
+  refine ((ModuleCat.extendScalarsComp (MvPolynomial.C : R →+* p.Poly)
+    (algebraMap p.Poly (Localization.AtPrime m))).app
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K)).symm ≪≫ ?_
+  exact eqToIso (congrArg (fun φ ↦ (ModuleCat.extendScalars φ).obj
+    ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K)) hcomp)
+
+/-- For a local ring `R` and a prime `m` of the polynomial algebra `P` of a presentation over the
+maximal ideal of `R`, the ring `P_m` is faithfully flat over `R`. -/
+private theorem PolynomialPresentation.faithfullyFlat_localizationAtPrime
+    {R A : Type u} [CommRing R] [CommRing A] [IsLocalRing R] {f : R →+* A}
+    (p : PolynomialPresentation f) (m : Ideal p.Poly) [m.IsPrime]
+    (hlies : m.comap (MvPolynomial.C : R →+* p.Poly) = IsLocalRing.maximalIdeal R) :
+    Module.FaithfullyFlat R (Localization.AtPrime m) := by
+  have : Module.Flat p.Poly (Localization.AtPrime m) :=
+    IsLocalization.flat (Localization.AtPrime m) m.primeCompl
+  have : Module.Flat R (Localization.AtPrime m) :=
+    Module.Flat.trans R p.Poly (Localization.AtPrime m)
+  have : IsLocalHom (algebraMap R (Localization.AtPrime m)) := by
+    refine ⟨fun r hr ↦ ?_⟩
+    by_contra hnu
+    have hrm : r ∈ IsLocalRing.maximalIdeal R := (IsLocalRing.mem_maximalIdeal r).mpr hnu
+    have hCm : (MvPolynomial.C r : p.Poly) ∈ m := by
+      rwa [← hlies] at hrm
+    exact (IsLocalization.AtPrime.isUnit_to_map_iff (Localization.AtPrime m) m
+      (MvPolynomial.C r)).mp hr hCm
+  exact Module.FaithfullyFlat.of_flat_of_isLocalHom
+
+/-- **The dimension function of `K ⊗_R^L P` is `-n` at a maximal ideal over the maximal ideal of
+`R`**, for a normalized dualizing complex `K` of the Noetherian local ring `R` and the polynomial
+algebra `P` in `n` variables of a presentation. -/
 theorem PolynomialPresentation.dualizingDimension_derivedExtension
     {R A : Type u} [CommRing R] [CommRing A] [IsNoetherianRing R] [IsLocalRing R]
     {f : R →+* A} (p : PolynomialPresentation f)
@@ -338,91 +414,22 @@ theorem PolynomialPresentation.dualizingDimension_derivedExtension
     dualizingDimension.{u, u} (p.derivedExtension.{u, u}.obj K)
         (⟨m, inferInstance⟩ : PrimeSpectrum p.Poly) = -(p.variableCount : ℤ) := by
   obtain ⟨d, hd⟩ := DCAG.RegularLocalRing.KernelRegularity.exists_natCast_eq_ringKrullDim R
-  have hgflat : (algebraMap p.Poly (Localization.AtPrime m)).Flat :=
-    RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat (Localization.AtPrime m) m.primeCompl)
-  have hBnoeth : IsNoetherianRing (Localization.AtPrime m) :=
+  have : IsNoetherianRing (Localization.AtPrime m) :=
     IsLocalization.isNoetherianRing m.primeCompl (Localization.AtPrime m) inferInstance
   have hL : IsDualizingComplex (p.derivedExtension.{u, u}.obj K) :=
     mvPolynomialBaseChange_isDualizingComplex p.variableCount K hK.1
-  have hLB : IsDualizingComplex
-      ((DCAG.PseudoCoherence.derivedExtensionScalars
-        (algebraMap p.Poly (Localization.AtPrime m))).obj
-        (p.derivedExtension.{u, u}.obj K)) :=
-    isDualizingComplex_localization m.primeCompl _ hL
-  have halgcomp : (algebraMap p.Poly (Localization.AtPrime m)).comp
-      (MvPolynomial.C : R →+* p.Poly) = algebraMap R (Localization.AtPrime m) := by
-    ext r
-    rfl
-  have hflatPB : Module.Flat p.Poly (Localization.AtPrime m) :=
-    IsLocalization.flat (Localization.AtPrime m) m.primeCompl
-  have hflatRB : Module.Flat R (Localization.AtPrime m) :=
-    Module.Flat.trans R p.Poly (Localization.AtPrime m)
-  have hlocal : IsLocalHom (algebraMap R (Localization.AtPrime m)) := by
-    refine ⟨fun r hr => ?_⟩
-    by_contra hnu
-    have hrm : r ∈ IsLocalRing.maximalIdeal R := (IsLocalRing.mem_maximalIdeal r).mpr hnu
-    have hCm : (MvPolynomial.C r : p.Poly) ∈ m := by
-      rwa [← hlies] at hrm
-    exact (IsLocalization.AtPrime.isUnit_to_map_iff (Localization.AtPrime m) m
-      (MvPolynomial.C r)).mp hr hCm
-  have hff : Module.FaithfullyFlat R (Localization.AtPrime m) :=
-    Module.FaithfullyFlat.of_flat_of_isLocalHom
-  have hcomp : ∀ i : ℤ,
-      (DerivedCategory.homologyFunctor (ModuleCat.{u} (Localization.AtPrime m)) i).obj
-          ((DCAG.PseudoCoherence.derivedExtensionScalars
-            (algebraMap p.Poly (Localization.AtPrime m))).obj
-            (p.derivedExtension.{u, u}.obj K)) ≅
-        (ModuleCat.extendScalars (algebraMap R (Localization.AtPrime m))).obj
-          ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K) := by
-    intro i
-    refine derivedExtensionScalarsHomologyObjIso
-      (algebraMap p.Poly (Localization.AtPrime m)) hgflat _ i ≪≫ ?_
-    refine (ModuleCat.extendScalars (algebraMap p.Poly (Localization.AtPrime m))).mapIso
-      (p.derivedExtensionHomologyIso.{u, u} K i) ≪≫ ?_
-    refine ((ModuleCat.extendScalarsComp (MvPolynomial.C : R →+* p.Poly)
-      (algebraMap p.Poly (Localization.AtPrime m))).app
-        ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K)).symm ≪≫ ?_
-    exact eqToIso (by rw [halgcomp])
-  have hdim : ringKrullDim (Localization.AtPrime m) = ((d + p.variableCount : ℕ) : WithBot ℕ∞) :=
-    ringKrullDim_localizationAtPrime_mvPolynomial p.variableCount m hlies d hd
-  have hnorm : IsNormalizedDualizingComplex.{u, u}
-      (((DCAG.PseudoCoherence.derivedExtensionScalars
-        (algebraMap p.Poly (Localization.AtPrime m))).obj
-        (p.derivedExtension.{u, u}.obj K))⟦(p.variableCount : ℤ)⟧) := by
-    refine isNormalizedDualizingComplex_of_homology_bounds.{u} _
-      (isDualizingComplex_shift _ hLB (p.variableCount : ℤ)) (d + p.variableCount) hdim
-      (fun i hi => ?_) ?_
-    · refine Limits.IsZero.of_iso ?_ (homologyShiftIso.{u} _ (p.variableCount : ℤ) i)
-      refine Limits.IsZero.of_iso ?_ (hcomp ((p.variableCount : ℤ) + i))
-      refine Functor.map_isZero _ ?_
-      refine isZero_homology_of_lt_neg_ringKrullDim.{u} K hK d hd
-        ((p.variableCount : ℤ) + i) ?_
-      push_cast at hi ⊢
-      omega
-    · have hnt := nontrivial_homology_neg_ringKrullDim.{u} K hK d hd
-      have htensor : Nontrivial
-          (TensorProduct R (Localization.AtPrime m)
-            ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) (-(d : ℤ))).obj K)) :=
-        (Module.FaithfullyFlat.nontrivial_tensorProduct_iff_right R
-          (Localization.AtPrime m)).mpr hnt
-      have hext : Nontrivial
-          ((ModuleCat.extendScalars (algebraMap R (Localization.AtPrime m))).obj
-            ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) (-(d : ℤ))).obj K)) :=
-        (extendCarrierEquiv.{u, u} _).toEquiv.nontrivial_congr.mp htensor
-      have hLBnt := ((hcomp (-(d : ℤ))).toLinearEquiv.toEquiv.nontrivial_congr).mpr hext
-      have hidx : (p.variableCount : ℤ) + (-((d + p.variableCount : ℕ) : ℤ)) = -(d : ℤ) := by
-        push_cast
-        omega
-      refine (not_isZero_iff_nontrivial _).mp fun hz => (not_isZero_iff_nontrivial _).mpr hLBnt
-        ((isZero_homology_shift_iff _ _ _ _ hidx).mp hz)
+  have := p.faithfullyFlat_localizationAtPrime m hlies
+  have hnorm := isNormalizedDualizingComplex_shift_of_homologyIso d p.variableCount hd
+    (ringKrullDim_localizationAtPrime_mvPolynomial p.variableCount m hlies d hd) K hK _
+    (isDualizingComplex_localization m.primeCompl _ hL)
+    (p.homologyDerivedExtensionAtPrimeIso m K)
   refine ((dualizingDimension_eq_iff.{u, u} (p.derivedExtension.{u, u}.obj K) hL
     (⟨m, inferInstance⟩ : PrimeSpectrum p.Poly) (-(p.variableCount : ℤ))).mp ?_).symm
   rwa [neg_neg]
 
-/-- Let `φ : R → A` be a finite type homomorphism of Noetherian rings with `R` local, and let
-`m ⊆ A` be a maximal ideal lying over the maximal ideal of `R`.  If `ω_R` is a normalized
-dualizing complex for `R`, then `φ^!(ω_R)_m` is a normalized dualizing complex for `A_m`, for
-every polynomial presentation of `φ`. -/
+/-- **The localization `f^!(ω)_m` is a normalized dualizing complex of `A_m`** for a homomorphism
+`f : R → A` of finite type of Noetherian rings with `R` local, a maximal ideal `m` of `A` over the
+maximal ideal of `R`, and a normalized dualizing complex `ω` of `R`. -/
 @[stacks 0E9N]
 theorem PolynomialPresentation.upperShriekFunctor_localization_isNormalizedDualizingComplex
     {R A : Type u} [CommRing R] [CommRing A] [IsNoetherianRing R] [IsNoetherianRing A]
@@ -432,7 +439,6 @@ theorem PolynomialPresentation.upperShriekFunctor_localization_isNormalizedDuali
     IsNormalizedDualizingComplex.{u, u}
       ((DCAG.PseudoCoherence.derivedExtensionScalars
         (algebraMap A (Localization.AtPrime m))).obj (p.upperShriekFunctor.{u, u}.obj K)) := by
-  have hPnoeth : IsNoetherianRing p.Poly := inferInstance
   have hm' : (m.comap p.toRingHom).IsMaximal :=
     Ideal.comap_isMaximal_of_surjective _ p.surjective
   have hlies' : (m.comap p.toRingHom).comap (MvPolynomial.C : R →+* p.Poly)
@@ -454,7 +460,7 @@ theorem PolynomialPresentation.upperShriekFunctor_localization_isNormalizedDuali
     rw [p.upperShriekFunctor_obj.{u, u} K,
       dualizingDimension_shift.{u} _ hZ (⟨m, inferInstance⟩ : PrimeSpectrum A)
         (p.variableCount : ℤ), hdimZ]
-    omega
+    lia
   have hY : IsDualizingComplex (p.upperShriekFunctor.{u, u}.obj K) :=
     p.upperShriekFunctor_isDualizingComplex K hK.1
   have hspec := dualizingDimension_spec.{u, u} (p.upperShriekFunctor.{u, u}.obj K) hY

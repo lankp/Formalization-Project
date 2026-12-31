@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/HigherDirectImage/AbelianBaseChangeMapFunctoriality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -11,77 +12,26 @@ public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseCha
 /-!
 # Functoriality of the degreewise map on bounded below homotopy categories
 
-`DCAG.Cohomology.BaseChange.mapPlus` applies a natural transformation `τ : E ⟶ H` of
-additive functors degreewise on bounded below homotopy categories. This file equips it with
-the functoriality it needs in order to descend an identity between underived base change
-maps to the derived ones: it is compatible with identities, composition and whiskering, and
-it is compatible with `CategoryTheory.Functor.mapHomotopyCategoryPlusCompIso`, the
-comparison between the degreewise image of a composite of additive functors and the
-composite of the degreewise images.
-
-The main result is the degreewise image of a *pasting identity*. Writing a commutative
-square of additive functors as a transformation `τ : P ⋙ U ⟶ V ⋙ P'`, a horizontal pasting
-of two such squares expresses the square of the outer rectangle in terms of the squares of
-the two factors, read through comparisons `U₁ ⋙ U₂ ≅ U` and `V₁ ⋙ V₂ ≅ V` of the two
-composite horizontal legs. `DCAG.Cohomology.BaseChange.mapSquarePlus_paste_app` says that
-the degreewise image of such an identity is the pasting of the degreewise images, the two
-leg comparisons being replaced by their images under
-`CategoryTheory.Functor.mapHomotopyCategoryPlusCompIso`.
+`DCAG.Cohomology.BaseChange.mapPlus` applies a natural transformation of additive functors
+degreewise on bounded below homotopy categories. It is functorial, and it carries a pasting
+identity between squares of additive functors to the pasting identity of the degreewise images.
 
 ## Main definitions
 
-* `DCAG.Cohomology.BaseChange.mapPlusIso`: the degreewise image of an isomorphism of
-  additive functors.
+* `DCAG.Cohomology.BaseChange.mapPlusIso`: the degreewise image of an isomorphism.
 * `DCAG.Cohomology.BaseChange.mapSquarePlus`: the degreewise image of a square
-  `τ : F ⋙ G ⟶ G' ⋙ F'`, as a transformation between the composites of the degreewise
-  images. This is the normalized form in which a square enters
-  `DCAG.Cohomology.BaseChange.onHomotopy`.
+  `τ : F ⋙ G ⟶ G' ⋙ F'`.
 
 ## Main results
 
-* `DCAG.Cohomology.BaseChange.mapPlus_id` and
-  `DCAG.Cohomology.BaseChange.mapPlus_comp`: `mapPlus` is functorial.
-* `DCAG.Cohomology.BaseChange.paste_mapHomologicalComplex_app` and
-  `DCAG.Cohomology.BaseChange.paste_mapHomotopyCategory_app`: the pasting identity applied
-  degreewise to a complex, resp. to an object of the homotopy category.
-* `DCAG.Cohomology.BaseChange.mapPlus_paste_app` and
-  `DCAG.Cohomology.BaseChange.mapSquarePlus_paste_app`: **the degreewise image of a
-  pasting identity is the pasting of the degreewise images**, for `mapPlus` and for
-  `mapSquarePlus`.
-
-## Implementation notes
-
-*Why there are cancellation lemmas rather than identities.* For additive `F : A ⥤ B` and
-`G : B ⥤ C`, the two functors `(F ⋙ G).mapHomotopyCategoryPlus` and
-`F.mapHomotopyCategoryPlus ⋙ G.mapHomotopyCategoryPlus` are not equal — the induced functor
-on the homotopy category is a `CategoryTheory.Quotient.lift`, and a composite of lifts is
-not a lift of a composite — but they agree on *objects*, definitionally. Hence
-`CategoryTheory.Functor.mapHomotopyCategoryPlusCompIso (Iso.refl (F ⋙ G))` has identity
-components, yet the equation `component = 𝟙` cannot be used to rewrite: replacing a
-component by `𝟙 X` forces the two ends of the surrounding composite to be the *same*
-object, where they are merely definitionally equal, and the surrounding term stops being
-type-correct. The usable form is therefore the four cancellation lemmas
-`mapHomotopyCategoryPlusCompIso_refl_hom_comp` and friends, which rewrite a whole composite
-and so keep the ambient term type-correct.
-
-*Why the pasting identity is proved at three levels.* The hypothesis of the pasting law is
-an identity of components of underived natural transformations, one for each *object* of the
-source category. Turning it into an identity of maps of complexes is the business of
-`paste_mapHomologicalComplex_app`, where `HomologicalComplex.Hom.ext` reduces to the
-object-level hypothesis in each degree; `paste_mapHomotopyCategory_app` pushes that through
-the quotient by homotopy, and `mapSquarePlus_paste_app` through the inclusion of the bounded
-below subcategory. Each level is a separate declaration so that no single elaboration has to
-traverse all three.
-
-*Everything is generic.* No statement here mentions sheaves. The intended instances are the
-small étale and the topological base change maps, whose concrete coefficient categories make
-even `simp` on these rearrangements expensive; stated on variables they are cheap.
+* `DCAG.Cohomology.BaseChange.mapPlus_id`, `DCAG.Cohomology.BaseChange.mapPlus_comp`: `mapPlus`
+  is functorial.
+* `DCAG.Cohomology.BaseChange.mapPlus_paste_app`,
+  `DCAG.Cohomology.BaseChange.mapSquarePlus_paste_app`: the degreewise image of a pasting identity.
 
 ## References
 
 * [Stacks Project, Tag 0E47](https://stacks.math.columbia.edu/tag/0E47)
-
-Tags covered: none.
 -/
 
 @[expose] public noncomputable section
@@ -106,16 +56,14 @@ theorem mapPlus_app_hom {E H : A ⥤ B} [E.Additive] [H.Additive] (τ : E ⟶ H)
 theorem mapPlus_id (E : A ⥤ B) [E.Additive] :
     mapPlus (𝟙 E) = 𝟙 E.mapHomotopyCategoryPlus := by
   ext K
-  rw [mapPlus_app_hom, NatTrans.mapHomotopyCategory_id]
-  rfl
+  exact NatTrans.congr_app (NatTrans.mapHomotopyCategory_id _ E) K.obj
 
 /-- `mapPlus` is compatible with composition. -/
 theorem mapPlus_comp {E H I : A ⥤ B} [E.Additive] [H.Additive] [I.Additive]
     (τ : E ⟶ H) (τ' : H ⟶ I) :
     mapPlus (τ ≫ τ') = mapPlus τ ≫ mapPlus τ' := by
   ext K
-  rw [mapPlus_app_hom, NatTrans.mapHomotopyCategory_comp]
-  rfl
+  exact NatTrans.congr_app (NatTrans.mapHomotopyCategory_comp _ τ τ') K.obj
 
 /-- The degreewise image of an isomorphism of additive functors. -/
 def mapPlusIso {E H : A ⥤ B} [E.Additive] [H.Additive] (e : E ≅ H) :
@@ -166,19 +114,15 @@ variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* 
   (F : A ⥤ B) (F' : C ⥤ D) (G : B ⥤ D) (G' : A ⥤ C)
   [F.Additive] [F'.Additive] [G.Additive] [G'.Additive]
 
-/-- **The degreewise image of a square** `τ : F ⋙ G ⟶ G' ⋙ F'`, as a transformation between
-the composites of the degreewise images. This is the shape in which a square enters
-`DCAG.Cohomology.BaseChange.onHomotopy`. -/
+/-- The degreewise image of a square `τ : F ⋙ G ⟶ G' ⋙ F'`, as a transformation between the
+composites of the degreewise images. -/
 def mapSquarePlus (τ : F ⋙ G ⟶ G' ⋙ F') :
     F.mapHomotopyCategoryPlus ⋙ G.mapHomotopyCategoryPlus ⟶
       G'.mapHomotopyCategoryPlus ⋙ F'.mapHomotopyCategoryPlus :=
   (Functor.mapHomotopyCategoryPlusCompIso (Iso.refl (F ⋙ G))).hom ≫
     mapPlus τ ≫ (Functor.mapHomotopyCategoryPlusCompIso (Iso.refl (G' ⋙ F'))).inv
 
-/-- The components of `mapSquarePlus` are those of `mapPlus`: the two conjugating
-comparisons have identity components. The statement typechecks because
-`(F ⋙ G).mapHomotopyCategoryPlus` and the composite of the degreewise images agree on
-objects. -/
+/-- The components of `mapSquarePlus` are those of `mapPlus`. -/
 theorem mapSquarePlus_app (τ : F ⋙ G ⟶ G' ⋙ F') (K : HomotopyCategory.Plus A) :
     (mapSquarePlus F F' G G' τ).app K = (mapPlus τ).app K :=
   (mapHomotopyCategoryPlusCompIso_refl_hom_comp
@@ -206,10 +150,8 @@ variable {A₀ A₁ A₂ B₀ B₁ B₂ : Type*}
   (cU : U₁ ⋙ U₂ ≅ U) (cV : V₁ ⋙ V₂ ≅ V)
   (τ : P₀ ⋙ U ⟶ V ⋙ P₂) (τ₁ : P₀ ⋙ U₁ ⟶ V₁ ⋙ P₁) (τ₂ : P₁ ⋙ U₂ ⟶ V₂ ⋙ P₂)
 
-/-- **A pasting identity between squares of additive functors, applied degreewise to a
-complex.** The hypothesis is the pasting identity at each object of the source category; the
-conclusion is the same identity for the induced transformations on complexes, where it holds
-in every degree by the hypothesis. -/
+/-- A pasting identity between squares of additive functors holds for the induced transformations on
+complexes. -/
 theorem paste_mapHomologicalComplex_app {ι : Type*} (c : ComplexShape ι)
     (hτ : ∀ X, τ.app X = cU.inv.app (P₀.obj X) ≫ U₂.map (τ₁.app X) ≫
       τ₂.app (V₁.obj X) ≫ P₂.map (cV.hom.app X))
@@ -223,8 +165,8 @@ theorem paste_mapHomologicalComplex_app {ι : Type*} (c : ComplexShape ι)
   ext i
   simpa using hτ (L.X i)
 
-/-- **The pasting identity on the homotopy category.** The image of
-`paste_mapHomologicalComplex_app` under the quotient by homotopy. -/
+/-- A pasting identity between squares of additive functors holds for the induced transformations on
+homotopy categories. -/
 theorem paste_mapHomotopyCategory_app {ι : Type*} (c : ComplexShape ι)
     (hτ : ∀ X, τ.app X = cU.inv.app (P₀.obj X) ≫ U₂.map (τ₁.app X) ≫
       τ₂.app (V₁.obj X) ≫ P₂.map (cV.hom.app X))
@@ -236,10 +178,10 @@ theorem paste_mapHomotopyCategory_app {ι : Type*} (c : ComplexShape ι)
             (P₂.mapHomotopyCategory c).map
               ((NatTrans.mapHomotopyCategory cV.hom c).app M) := by
   obtain ⟨L⟩ := M
-  refine Eq.trans (congrArg (fun z => (HomotopyCategory.quotient B₂ c).map z)
-    (paste_mapHomologicalComplex_app cU cV τ τ₁ τ₂ c hτ L)) ?_
-  rw [Functor.map_comp, Functor.map_comp, Functor.map_comp]
-  rfl
+  exact (congrArg (HomotopyCategory.quotient B₂ c).map
+    (paste_mapHomologicalComplex_app cU cV τ τ₁ τ₂ c hτ L)).trans
+      ((Functor.map_comp _ _ _).trans (congrArg (_ ≫ ·)
+        ((Functor.map_comp _ _ _).trans (congrArg (_ ≫ ·) (Functor.map_comp _ _ _)))))
 
 end PasteComplexes
 
@@ -259,16 +201,8 @@ variable {A₀ A₁ A₂ B₀ B₁ B₂ : Type*}
   (cU : U₁ ⋙ U₂ ≅ U) (cV : V₁ ⋙ V₂ ≅ V)
   (τ : P₀ ⋙ U ⟶ V ⋙ P₂) (τ₁ : P₀ ⋙ U₁ ⟶ V₁ ⋙ P₁) (τ₂ : P₁ ⋙ U₂ ⟶ V₂ ⋙ P₂)
 
-/-- **The degreewise image on `HomotopyCategory.Plus` of a pasting identity between squares
-of additive functors is the pasting of the degreewise images.** The two comparisons `cU` and
-`cV` of the composite horizontal legs are replaced by their degreewise images under
-`CategoryTheory.Functor.mapHomotopyCategoryPlusCompIso`, and nothing else changes: no
-associator and no comparison for a composite enters, because the functors
-`(P ⋙ W).mapHomotopyCategoryPlus` and `P.mapHomotopyCategoryPlus ⋙
-W.mapHomotopyCategoryPlus` agree on objects.
-
-The hypothesis is exactly the underived pasting identity evaluated at each object, which is
-the form in which the pasting law for mates is proved. -/
+/-- The degreewise image on bounded below homotopy categories of a pasting identity between squares
+of additive functors is the pasting of the degreewise images. -/
 theorem mapPlus_paste_app
     (hτ : ∀ X, τ.app X = cU.inv.app (P₀.obj X) ≫ U₂.map (τ₁.app X) ≫
       τ₂.app (V₁.obj X) ≫ P₂.map (cV.hom.app X))
@@ -283,9 +217,7 @@ theorem mapPlus_paste_app
   ext
   exact paste_mapHomotopyCategory_app cU cV τ τ₁ τ₂ (ComplexShape.up ℤ) hτ K.obj
 
-/-- **The pasting law for `mapSquarePlus`**: the same statement as `mapPlus_paste_app` in
-the normalized square form in which a square enters
-`DCAG.Cohomology.BaseChange.onHomotopy`. -/
+/-- The degreewise image of a pasting identity, for `mapSquarePlus`. -/
 theorem mapSquarePlus_paste_app
     (hτ : ∀ X, τ.app X = cU.inv.app (P₀.obj X) ≫ U₂.map (τ₁.app X) ≫
       τ₂.app (V₁.obj X) ≫ P₂.map (cV.hom.app X))

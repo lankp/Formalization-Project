@@ -2,90 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistChartLocality/ChartGamma.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.ProjGradedModuleQcoh.ChartSections
+public import SchemeTheory.Varieties.TwistedSheaf.ZeroDimensionalTensor
+public import SchemeTheory.Varieties.CurveTensorEulerUnit.Symmetry
+public import SchemeTheory.Divisors.TwistedSheaf.PushforwardTwist
+public import SchemeTheory.Divisors.TwistedSheaf.DifferenceSequences
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessDevissage.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.AwayChart
 public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.ChartBaseChange
 public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.ChartQcoh
 public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.ChartTranspose
 public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.ComparisonSections
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The chart sections of the twist comparison, and the twist transport
+# The comparison map of twists is an isomorphism for a coefficient extension
 
-The affine invertibility criterion
-`DCAG.AlgebraicGeometry.TwistChartLocality.isIso_transpose_of_isIso_extension` is applied, in
-`library/SchemeTheory/ConstructionsOfSchemes/TwistChartLocality/ChartTranspose.lean`, to a transpose
-between
-the
-inverse images of two twisting sheaves along the chart spectra `AlgebraicGeometry.Proj.awayι`. It
-consumes the global sections of those inverse images as modules over the chart coordinate rings,
-so those modules have to be named: for a graded module `M` over a graded ring `𝒜` and `f`
-homogeneous of positive degree, the global sections of the inverse image of `M̃` along
-`awayι 𝒜 f` are the degree-zero localization `M₍f₎`.
-
-This file proves that, proves the general facts about an inverse adjoint transpose along an open
-immersion that the identification of the *morphism* needs, and closes the chain: the global
-sections of the chart transpose are the algebraic chart comparison, whose coefficient extension is
-invertible in degree one, so the chart inverse image of Tag 01MY's comparison map is invertible
-and the twist transport holds at the polynomial grading.
+For a graded module `M` over a graded ring `𝒜` and `f` homogeneous of positive degree, the global
+sections of the inverse image of `M̃` along the chart `Spec 𝒜₍f₎ ⟶ Proj 𝒜` are `M₍f₎`. The
+comparison map of twists is an isomorphism on charts of degree one, and hence for a change of the
+coefficient ring of a polynomial ring.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TwistChartLocality.restrictTranspose_app`: **the sections formula for
-  a transpose along an open immersion.** The transpose of `u : M ⟶ i_* N` along
-  `AlgebraicGeometry.Scheme.Modules.restrictAdjunction` acts on sections over an open of the
-  source as `u` acts on sections over its image.
-* `DCAG.AlgebraicGeometry.TwistChartLocality.homEquiv_symm_eq_restrict`: the transpose along the
-  inverse-image adjunction is that transpose, read through
+* `DCAG.AlgebraicGeometry.TwistChartLocality.restrictTranspose_app`: For `u : M ⟶ i_* N` with `i` an
+  open immersion, the transpose of `u` along `AlgebraicGeometry.Scheme.Modules.restrictAdjunction`
+  is on sections over an open `V` with image `W` the map `u` on sections over `W`.
+* `DCAG.AlgebraicGeometry.TwistChartLocality.homEquiv_symm_eq_restrict`: The inverse adjoint
+  transpose along an open immersion is the transpose along the restriction adjunction, under
   `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`.
 * `DCAG.AlgebraicGeometry.TwistChartLocality.chartTopDegreeZeroEquiv` and
-  `DCAG.AlgebraicGeometry.TwistChartLocality.chartΓIso`: **the chart sections.** The global
-  sections of the restriction, respectively of the inverse image, of `M̃` along the chart spectrum
-  of `f` are `M₍f₎`, linearly over `𝒜₍f₎`.
-* `DCAG.AlgebraicGeometry.TwistChartLocality.chartΓIso_moduleSpecΓ_chartAdjointTwistMap`: **the
-  Γ bridge.** The global sections of
-  `DCAG.AlgebraicGeometry.TwistChartLocality.chartAdjointTwistMap`, read through those chart
-  identifications, are the algebraic chart comparison
+  `DCAG.AlgebraicGeometry.TwistChartLocality.chartΓIso`: the global sections of `M̃` on the chart of
+  `f` are `M₍f₎`.
+* `DCAG.AlgebraicGeometry.TwistChartLocality.chartΓIso_moduleSpecΓ_chartAdjointTwistMap`: On global
+  sections, `DCAG.AlgebraicGeometry.TwistChartLocality.chartAdjointTwistMap` is
   `DCAG.AlgebraicGeometry.TwistChartLocality.twistDegreeZeroMap`.
 * `DCAG.AlgebraicGeometry.TwistChartLocality.isIso_transpose_chartAdjointTwistMap` and
-  `DCAG.AlgebraicGeometry.TwistChartLocality.isIso_pullback_awayι_map_twistMap`: **the chart
-  transpose and the chart inverse image of Tag 01MY's comparison map are invertible** at a
-  homogeneous element of degree one.
-* `DCAG.AlgebraicGeometry.TwistChartLocality.hasPolyTwistTransport`: **the twist transport at
-  the polynomial grading and the coefficient map `ULift ℤ → S`**, which is the form the
-  projective-space model comparison needs. It is weaker than clause (3) of [Stacks, Tag 01N2] —
-  specialized in the grading and in the coefficient map, and asserting only that the two
-  twisting sheaves are isomorphic rather than that the canonical comparison is an isomorphism —
-  and carries no project tag.
-
-## Implementation notes
-
-The two general facts are routed through `restrictAdjunction` rather than
-`AlgebraicGeometry.Scheme.Modules.pullbackPushforwardAdjunction` because only the former has a
-sections formula: `AlgebraicGeometry.Scheme.Modules.restrictAppIso` is the identity, so restricted
-sections over `V` *are* the sections over `i ''ᵁ V`, and
-`AlgebraicGeometry.Scheme.Modules.restrictAdjunction_unit_app_app` is an explicit restriction map,
-whereas the unit of the inverse-image adjunction admits no such description. The two transposes
-are then compared by `CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app`.
-
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.chartDegreeZeroEquiv` is **not** what the chart sections
-specialize: its target carries a `Module.compHom` along a ring homomorphism `𝒜₍f₎ ⟶ 𝒜₍g₎` in the
-type, so at `g = f` it is an equivalence for a second scalar action and not for the one the
-criterion consumes. What is reused instead are its two ingredients,
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.imageSectionsIso` at `V = ⊤` and
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv`, together with
-the scalar compatibility `AlgebraicGeometry.ProjectiveSpectrum.Proj.awayι_appIso_top_inv`.
-
-No local reducibility attribute is in force. `AlgebraicGeometry.moduleSpecΓFunctor` leaves its ring
-implicit, and solving for it by unification against `Spec ?R` exhausts the heartbeat budget, so the
-ring is supplied explicitly at every occurrence; the scalar action on its values is reached through
-`DCAG.AlgebraicGeometry.SectionsColimit.moduleSpecΓ_smul` rather than by a conversion, and
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.imageSectionsIso_smul` is applied as a term for the same
-reason.
+  `DCAG.AlgebraicGeometry.TwistChartLocality.isIso_pullback_awayι_map_twistMap`: on a chart of
+  degree one, the inverse image of the comparison map of twists is an isomorphism.
+* `DCAG.AlgebraicGeometry.TwistChartLocality.hasPolyTwistTransport`: In every degree, the inverse
+  image along `DCAG.ProjectiveCohomology.projModelMap` of the twisting sheaf of the integral model
+  is isomorphic to the twisting sheaf of `Proj S[T₀, …, Tₙ]`.
 
 ## References
 
@@ -101,6 +67,7 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open AlgebraicGeometry.Scheme.Modules
 open DCAG.GradedLocalization
 open scoped ChangeOfRings TensorProduct
+open DCAG.AlgebraicGeometry.ProjPolyChart (integralCoeffHom)
 
 namespace DCAG.AlgebraicGeometry.TwistChartLocality
 
@@ -113,16 +80,10 @@ section General
 variable {X Y : Scheme.{u}} (i : X ⟶ Y) [IsOpenImmersion i] (M : Y.Modules) (N : X.Modules)
   (u : M ⟶ (pushforward i).obj N)
 
-/-- **The transpose along the restriction adjunction, on sections.** For `u : M ⟶ i_* N` with `i`
-an open immersion, the transpose of `u` along `AlgebraicGeometry.Scheme.Modules.restrictAdjunction`
-acts on sections over an open `V` of the source whose image is `W` as `u` acts on sections over
-`W`.
-
-This is the defining property of the transpose read at `W`, where the unit of the restriction
-adjunction is the restriction map `Γ(M, W) ⟶ Γ(M, i ''ᵁ (i ⁻¹ᵁ W))` of
-`AlgebraicGeometry.Scheme.Modules.restrictAdjunction_unit_app_app`; the hypotheses make that
-restriction a map between equal opens. -/
-public theorem restrictTranspose_app (V : X.Opens) (W : Y.Opens) (hW : i ''ᵁ V = W)
+/-- For `u : M ⟶ i_* N` with `i` an open immersion, the transpose of `u` along
+`AlgebraicGeometry.Scheme.Modules.restrictAdjunction` is on sections over an open `V` with image `W`
+the map `u` on sections over `W`. -/
+theorem restrictTranspose_app (V : X.Opens) (W : Y.Opens) (hW : i ''ᵁ V = W)
     (hV : i ⁻¹ᵁ W = V) (x : Γ(M, W)) :
     (((restrictAdjunction i).homEquiv M N).symm u).app V
         ((imageSectionsIso i M V W hW).inv x) =
@@ -132,7 +93,7 @@ public theorem restrictTranspose_app (V : X.Opens) (W : Y.Opens) (hW : i ''ᵁ V
   have hdef : (restrictAdjunction i).unit.app M ≫ (pushforward i).map θ = u := by
     have h := ((restrictAdjunction i).homEquiv M N).apply_symm_apply u
     rwa [Adjunction.homEquiv_unit] at h
-  have hd2 := congrArg (fun h => Scheme.Modules.Hom.app h W) hdef
+  have hd2 := congrArg (fun h ↦ Scheme.Modules.Hom.app h W) hdef
   simp only [Hom.comp_app, pushforward_map_app] at hd2
   have hkey : M.presheaf.map (eqToHom hW).op =
       Hom.app ((restrictAdjunction i).unit.app M) W := by
@@ -154,15 +115,9 @@ private theorem restrictAdjunction_unit_comp_map_hom :
       (pullbackPushforwardAdjunction i).unit.app M :=
   Adjunction.unit_leftAdjointUniq_hom_app _ _ _
 
-/-- **The inverse adjoint transpose along an open immersion is the transpose along the restriction
-adjunction**, read through
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`.
-
-Both functors are left adjoint to the direct image, and
-`CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app` says the comparison of the two carries
-the unit of one to the unit of the other; so the two transposes of the same morphism differ by
-that comparison. -/
-public theorem homEquiv_symm_eq_restrict :
+/-- The inverse adjoint transpose along an open immersion is the transpose along the restriction
+adjunction, under `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`. -/
+theorem homEquiv_symm_eq_restrict :
     ((pullbackPushforwardAdjunction i).homEquiv M N).symm u =
       (restrictFunctorIsoPullback i).inv.app M ≫
         ((restrictAdjunction i).homEquiv M N).symm u := by
@@ -178,29 +133,27 @@ public theorem homEquiv_symm_eq_restrict :
 /-- The action on sections of a morphism of modules commutes with restriction to a smaller
 open. -/
 @[reassoc]
-public theorem app_naturality {X : Scheme.{u}} {M N : X.Modules} (φ : M ⟶ N) {V W : X.Opens}
+theorem app_naturality {X : Scheme.{u}} {M N : X.Modules} (φ : M ⟶ N) {V W : X.Opens}
     (h : V ⟶ W) :
     Scheme.Modules.Hom.app φ W ≫ N.presheaf.map h.op =
       M.presheaf.map h.op ≫ Scheme.Modules.Hom.app φ V :=
   (φ.mapPresheaf.naturality h.op).symm
 
-/-- **The unit of the inverse-image adjunction of an open immersion, on sections.** It is the
-restriction map `Γ(M, U) ⟶ Γ(M, i ''ᵁ (i ⁻¹ᵁ U))` of
-`AlgebraicGeometry.Scheme.Modules.restrictAdjunction_unit_app_app`, read into the restricted
-module and then carried to the inverse image. -/
+/-- On sections over `U`, the unit of the inverse-image adjunction of an open immersion `i` is the
+restriction `Γ(M, U) ⟶ Γ(M, i ''ᵁ (i ⁻¹ᵁ U))` followed by the comparison of the restricted module
+with the inverse image. -/
 @[reassoc]
-public theorem unit_app_eq_comp (U : Y.Opens) :
+theorem unit_app_eq_comp (U : Y.Opens) :
     Scheme.Modules.Hom.app ((pullbackPushforwardAdjunction i).unit.app M) U =
       M.presheaf.map (homOfLE (i.image_preimage_le U)).op ≫ (M.restrictAppIso i (i ⁻¹ᵁ U)).inv ≫
         Scheme.Modules.Hom.app ((restrictFunctorIsoPullback i).hom.app M) (i ⁻¹ᵁ U) := by
-  have h1 := congrArg (fun h => Scheme.Modules.Hom.app h U)
+  have h1 := congrArg (fun h ↦ Scheme.Modules.Hom.app h U)
     (restrictAdjunction_unit_comp_map_hom i M)
   simp only [Hom.comp_app, pushforward_map_app, restrictAdjunction_unit_app_app] at h1
-  rw [← h1]
-  rfl
+  exact h1.symm
 
-/-- **The unit of the inverse-image adjunction of an open immersion, on a section.** -/
-public theorem unit_app_apply (U : Y.Opens) (t : Γ(M, U)) :
+/-- The unit of the inverse-image adjunction of an open immersion, on a section. -/
+theorem unit_app_apply (U : Y.Opens) (t : Γ(M, U)) :
     Scheme.Modules.Hom.app ((pullbackPushforwardAdjunction i).unit.app M) U t =
       Scheme.Modules.Hom.app ((restrictFunctorIsoPullback i).hom.app M) (i ⁻¹ᵁ U)
         ((M.restrictAppIso i (i ⁻¹ᵁ U)).inv
@@ -209,15 +162,10 @@ public theorem unit_app_apply (U : Y.Opens) (t : Γ(M, U)) :
   refine Eq.trans (ConcreteCategory.comp_apply _ _ _) ?_
   exact ConcreteCategory.comp_apply _ _ _
 
-/-- **The sections of the unit over the image of an open immersion collapse to the identity.**
-The unit of the inverse-image adjunction at `U = i ''ᵁ ⊤`, followed by any two restriction maps of
-the inverse image down to the whole source and by the identification of the restricted sections
-over the source with `Γ(M, U)`, is the identity of `Γ(M, U)`.
-
-Everything in sight is a restriction map of `M` between opens between which there is exactly one
-morphism, the comparison of the restriction with the inverse image cancelling against its own
-inverse; so the composite is `M.presheaf.map` of an identity. -/
-public theorem collapse (U : Y.Opens) (hW : i ''ᵁ ⊤ = U) (V₂ : X.Opens)
+/-- At `U = i ''ᵁ ⊤`, the unit of the inverse-image adjunction of an open immersion `i`, followed by
+the restriction maps to the whole source and the identification of the sections there with `Γ(M,
+U)`, is the identity of `Γ(M, U)`. -/
+theorem collapse (U : Y.Opens) (hW : i ''ᵁ ⊤ = U) (V₂ : X.Opens)
     (h₂ : V₂ ⟶ i ⁻¹ᵁ U) (h₃ : (⊤ : X.Opens) ⟶ V₂) :
     M.presheaf.map (homOfLE (i.image_preimage_le U)).op ≫ (M.restrictAppIso i (i ⁻¹ᵁ U)).inv ≫
         Scheme.Modules.Hom.app ((restrictFunctorIsoPullback i).hom.app M) (i ⁻¹ᵁ U) ≫
@@ -237,9 +185,8 @@ public theorem collapse (U : Y.Opens) (hW : i ''ᵁ ⊤ = U) (V₂ : X.Opens)
   exact Eq.trans (congrArg M.presheaf.map (Subsingleton.elim _ (𝟙 (Opposite.op U))))
     (M.presheaf.map_id _)
 
-/-- **The collapse, on a section.** The element form of
-`DCAG.AlgebraicGeometry.TwistChartLocality.collapse`. -/
-public theorem collapse_apply (U : Y.Opens) (hW : i ''ᵁ ⊤ = U) (V₂ : X.Opens)
+/-- `DCAG.AlgebraicGeometry.TwistChartLocality.collapse` on a section. -/
+theorem collapse_apply (U : Y.Opens) (hW : i ''ᵁ ⊤ = U) (V₂ : X.Opens)
     (h₂ : V₂ ⟶ i ⁻¹ᵁ U) (h₃ : (⊤ : X.Opens) ⟶ V₂) (t : Γ(M, U)) :
     (imageSectionsIso i M ⊤ U hW).hom
         (Scheme.Modules.Hom.app ((restrictFunctorIsoPullback i).inv.app M) ⊤
@@ -254,11 +201,9 @@ public theorem collapse_apply (U : Y.Opens) (hW : i ''ᵁ ⊤ = U) (V₂ : X.Ope
     ConcreteCategory.id_apply] at h
   exact h
 
-/-- **The collapse, read off the unit of the inverse-image adjunction.** The unit of the
-inverse-image adjunction at the image of the whole source, followed by two restriction maps of the
-inverse image down to the whole source and by the identification of the restricted sections with
-`Γ(M, U)`, leaves a section unchanged. -/
-public theorem collapse_unit_apply (U : Y.Opens) (hW : i ''ᵁ ⊤ = U) (V₂ : X.Opens)
+/-- `DCAG.AlgebraicGeometry.TwistChartLocality.collapse` for the unit of the inverse-image
+adjunction. -/
+theorem collapse_unit_apply (U : Y.Opens) (hW : i ''ᵁ ⊤ = U) (V₂ : X.Opens)
     (h₂ : V₂ ⟶ i ⁻¹ᵁ U) (h₃ : (⊤ : X.Opens) ⟶ V₂) (t : Γ(M, U)) :
     (imageSectionsIso i M ⊤ U hW).hom
         (Scheme.Modules.Hom.app ((restrictFunctorIsoPullback i).inv.app M) ⊤
@@ -282,21 +227,13 @@ variable {S M : Type u} {σ τ : Type u}
   [SetLike.GradedSMul 𝒜 𝒨]
 
 /-- The image of the whole chart spectrum of `f` is the standard open `D₊(f)`. -/
-public theorem awayι_image_top {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
+theorem awayι_image_top {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
     AlgebraicGeometry.Proj.awayι 𝒜 f hf hd ''ᵁ ⊤ = AlgebraicGeometry.Proj.basicOpen 𝒜 f := by
   rw [Scheme.Hom.image_top_eq_opensRange, AlgebraicGeometry.Proj.opensRange_awayι]
 
-/-- **The global sections of the restriction of `M̃` to the chart of `f` are `M₍f₎`**, linearly
-over the chart's coordinate ring `𝒜₍f₎` and with no auxiliary ring homomorphism in sight.
-
-This is the whole-chart case of
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.chartDegreeZeroEquiv`, which it does *not* specialize:
-that statement compares the sections over a chart open with `M₍g₎` for the `g` cutting out its
-image and is therefore semilinear along a ring homomorphism `𝒜₍f₎ ⟶ 𝒜₍g₎` whose target module
-structure is a `Module.compHom` written into the type. Here the open is the whole chart, so the
-target is `AlgebraicGeometry.ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv`'s
-plain action, which is the one the affine invertibility criterion consumes. -/
-public def chartTopDegreeZeroEquiv {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
+/-- The global sections of the restriction of `M̃` to the chart of `f` are `M₍f₎`, linearly over
+`𝒜₍f₎`. -/
+def chartTopDegreeZeroEquiv {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
     (moduleSpecΓFunctor (R := CommRingCat.of (HomogeneousLocalization.Away 𝒜 f))).obj
         ((show (AlgebraicGeometry.Proj 𝒜).Modules from
           associatedModuleSheaf 𝒜 𝒨).restrict (AlgebraicGeometry.Proj.awayι 𝒜 f hf hd))
@@ -307,7 +244,7 @@ public def chartTopDegreeZeroEquiv {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0
     (AlgebraicGeometry.Proj.basicOpen 𝒜 f) (awayι_image_top 𝒜 hf hd)
   let Aeq := (AddEquiv.ofBijective I.hom.hom (ConcreteCategory.bijective_of_isIso I.hom)).trans
     E.toAddEquiv
-  refine { Aeq with map_smul' := fun r x => ?_ }
+  refine { Aeq with map_smul' := fun r x ↦ ?_ }
   change E (I.hom (r • x)) = r • E (I.hom x)
   rw [← DCAG.AlgebraicGeometry.SectionsColimit.moduleSpecΓ_smul
     (N.restrict (AlgebraicGeometry.Proj.awayι 𝒜 f hf hd)) r x]
@@ -319,13 +256,9 @@ public def chartTopDegreeZeroEquiv {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0
   rw [hscalar]
   exact E.map_smul r _
 
-/-- **The global sections of the inverse image of `M̃` along the chart spectrum of `f` are
-`M₍f₎`**, as a module over the chart's coordinate ring.
-
-The inverse image along an open immersion is the restriction, by
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`, and the restricted sections are
-`DCAG.AlgebraicGeometry.TwistChartLocality.chartTopDegreeZeroEquiv`. -/
-public def chartΓIso {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
+/-- The global sections of the inverse image of `M̃` on the spectrum of the chart of `f` are `M₍f₎`,
+as an `𝒜₍f₎`-module. -/
+def chartΓIso {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
     (moduleSpecΓFunctor (R := CommRingCat.of (HomogeneousLocalization.Away 𝒜 f))).obj
         ((pullback (AlgebraicGeometry.Proj.awayι 𝒜 f hf hd)).obj
           (associatedModuleSheaf 𝒜 𝒨)) ≅
@@ -340,7 +273,7 @@ public def chartΓIso {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
 `DCAG.AlgebraicGeometry.TwistChartLocality.chartΓIso` is, by construction, the comparison of the
 inverse image with the restriction, followed by the identification of restricted sections with
 sections over the image and by the standard-open identification. -/
-public theorem chartΓIso_hom_apply {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d)
+theorem chartΓIso_hom_apply {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d)
     (w : (moduleSpecΓFunctor (R := CommRingCat.of (HomogeneousLocalization.Away 𝒜 f))).obj
       ((pullback (AlgebraicGeometry.Proj.awayι 𝒜 f hf hd)).obj (associatedModuleSheaf 𝒜 𝒨))) :
     (chartΓIso 𝒜 𝒨 hf hd).hom w =
@@ -354,9 +287,9 @@ public theorem chartΓIso_hom_apply {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 
   rfl
 
 /-- The whole chart spectrum of `f` is the inverse image of the standard open `D₊(f)`. -/
-public theorem awayι_preimage_basicOpen_self {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
+theorem awayι_preimage_basicOpen_self {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
     AlgebraicGeometry.Proj.awayι 𝒜 f hf hd ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 f = ⊤ := by
-  refine TopologicalSpace.Opens.ext (Set.eq_univ_of_forall fun x => ?_)
+  refine TopologicalSpace.Opens.ext (Set.eq_univ_of_forall fun x ↦ ?_)
   have hx : (AlgebraicGeometry.Proj.awayι 𝒜 f hf hd).base x ∈
       AlgebraicGeometry.Proj.basicOpen 𝒜 f := by
     rw [← AlgebraicGeometry.Proj.opensRange_awayι 𝒜 f hf hd]
@@ -377,7 +310,7 @@ variable {A B : Type u} {σ τ : Type u}
 
 /-- The two factorizations of the chart square's diagonal have the same inverse image of
 `D₊(f)`. -/
-public theorem awayι_comp_map_preimage :
+theorem awayι_comp_map_preimage :
     (Spec.map (CommRingCat.ofHom (Away.map ψ f)) ≫
           AlgebraicGeometry.Proj.awayι 𝒜 f hf hd) ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 f =
       (AlgebraicGeometry.Proj.awayι ℬ (ψ f) (ψ.map_mem hf) hd ≫
@@ -386,7 +319,7 @@ public theorem awayι_comp_map_preimage :
 
 /-- The inverse image of `D₊(f)` along the chart square's diagonal is the whole chart spectrum
 of `ψ f`. -/
-public theorem comp_preimage_basicOpen_self :
+theorem comp_preimage_basicOpen_self :
     (Spec.map (CommRingCat.ofHom (Away.map ψ f)) ≫
           AlgebraicGeometry.Proj.awayι 𝒜 f hf hd) ⁻¹ᵁ
         AlgebraicGeometry.Proj.basicOpen 𝒜 f = ⊤ := by
@@ -398,11 +331,9 @@ public theorem comp_preimage_basicOpen_self :
     awayι_preimage_basicOpen_self 𝒜 hf hd]
   rfl
 
-/-- **The chart sections of the morphism the chart square's composite adjunction transposes.**
-Read through the chart identification of the target, it is the explicit pointwise comparison on
-sections over `D₊(f)`, everything else collapsing by
-`DCAG.AlgebraicGeometry.TwistChartLocality.collapse_unit_apply`. -/
-public theorem chartΓIso_chartPushforwardTwistMap
+/-- On sections over the chart of `f`, the morphism `chartPushforwardTwistMap` is the comparison map
+of twists on sections over `D₊(f)`. -/
+theorem chartΓIso_chartPushforwardTwistMap
     (x : Γ(twistingSheaf 𝒜 n, AlgebraicGeometry.Proj.basicOpen 𝒜 f)) :
     (chartΓIso ℬ (twistGrading (S := B) ℬ n) (ψ.map_mem hf) hd).hom
         (((pushforward (Spec.map (CommRingCat.ofHom (Away.map ψ f)))).obj
@@ -426,23 +357,19 @@ public theorem chartΓIso_chartPushforwardTwistMap
     (Scheme.Modules.Hom.app (DCAG.ProjTwistComparison.pushforwardTwistMap ψ hψ n)
       (AlgebraicGeometry.Proj.basicOpen 𝒜 f) x)
 
-/-- **The explicit pointwise comparison carries the section attached to an element of `𝒜(n)₍f₎` to
-the section attached to its image.** This is
-`DCAG.AlgebraicGeometry.TwistChartLocality.sectionsMap_degreeZeroToSection_val`, read as an
-identity of sections rather than pointwise: the inverse image of `D₊(f)` along
-`AlgebraicGeometry.Proj.map` *is* `D₊(ψ f)`, by `AlgebraicGeometry.Proj.map_preimage_basicOpen`,
-so no transport of opens intervenes. -/
-public theorem pushforwardTwistMap_degreeZeroToSection
+/-- The comparison map sends the section of an element of `𝒜(n)₍f₎` to the section of its image
+under `twistDegreeZeroMap`. -/
+theorem pushforwardTwistMap_degreeZeroToSection
     (z : GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 n) f) :
     Scheme.Modules.Hom.app (DCAG.ProjTwistComparison.pushforwardTwistMap ψ hψ n)
         (AlgebraicGeometry.Proj.basicOpen 𝒜 f)
         (degreeZeroToSection 𝒜 (twistGrading (S := A) 𝒜 n) f z) =
       degreeZeroToSection ℬ (twistGrading (S := B) ℬ n) (ψ f)
         (twistDegreeZeroMap 𝒜 ℬ ψ f n z) :=
-  Subtype.ext (funext fun y => sectionsMap_degreeZeroToSection_val 𝒜 ℬ ψ hψ n z y y.2)
+  Subtype.ext (funext fun y ↦ sectionsMap_degreeZeroToSection_val 𝒜 ℬ ψ hψ n z y y.2)
 
-/-- **The explicit pointwise comparison is the algebraic map, in degree-zero coordinates.** -/
-public theorem standardOpenEquiv_pushforwardTwistMap
+/-- The explicit pointwise comparison is the algebraic map, in degree-zero coordinates. -/
+theorem standardOpenEquiv_pushforwardTwistMap
     (x : (associatedModuleSheaf 𝒜 (twistGrading (S := A) 𝒜 n)).val.obj
       (.op (ProjectiveSpectrum.basicOpen 𝒜 f))) :
     associatedModuleSheafStandardOpenEquiv ℬ (twistGrading (S := B) ℬ n) (ψ.map_mem hf) hd
@@ -456,20 +383,9 @@ public theorem standardOpenEquiv_pushforwardTwistMap
   exact associatedModuleSheafStandardOpenEquiv_degreeZeroToSection ℬ
     (twistGrading (S := B) ℬ n) (ψ.map_mem hf) hd _
 
-/-- **THE Γ BRIDGE.** The global sections of
-`DCAG.AlgebraicGeometry.TwistChartLocality.chartAdjointTwistMap`, read through the chart
-identifications of its source and target, are the algebraic chart comparison
-`DCAG.AlgebraicGeometry.TwistChartLocality.twistDegreeZeroMap`.
-
-The transpose is taken along the chart of `Proj 𝒜`, so
-`DCAG.AlgebraicGeometry.TwistChartLocality.restrictTranspose_app` computes its sections over the
-whole chart spectrum as the sections of
-`DCAG.AlgebraicGeometry.TwistChartLocality.chartPushforwardTwistMap` over `D₊(f)`; those are the
-explicit pointwise comparison by
-`DCAG.AlgebraicGeometry.TwistChartLocality.chartΓIso_chartPushforwardTwistMap`, and that is the
-algebraic map by
-`DCAG.AlgebraicGeometry.TwistChartLocality.standardOpenEquiv_pushforwardTwistMap`. -/
-public theorem chartΓIso_moduleSpecΓ_chartAdjointTwistMap
+/-- On global sections, `DCAG.AlgebraicGeometry.TwistChartLocality.chartAdjointTwistMap` is
+`DCAG.AlgebraicGeometry.TwistChartLocality.twistDegreeZeroMap`. -/
+theorem chartΓIso_moduleSpecΓ_chartAdjointTwistMap
     (y : (moduleSpecΓFunctor (R := CommRingCat.of (HomogeneousLocalization.Away 𝒜 f))).obj
       ((pullback (AlgebraicGeometry.Proj.awayι 𝒜 f hf hd)).obj (twistingSheaf 𝒜 n))) :
     (chartΓIso ℬ (twistGrading (S := B) ℬ n) (ψ.map_mem hf) hd).hom
@@ -485,8 +401,8 @@ public theorem chartΓIso_moduleSpecΓ_chartAdjointTwistMap
     (chartPushforwardTwistMap 𝒜 ℬ ψ hψ hd hf n)
   refine Eq.trans (congrArg (ConcreteCategory.hom
     (chartΓIso ℬ (twistGrading (S := B) ℬ n) (ψ.map_mem hf) hd).hom)
-    (congrArg (fun m => ConcreteCategory.hom (Scheme.Modules.Hom.app m ⊤) y) hg)) ?_
-  refine Eq.trans (congrArg (fun w => ConcreteCategory.hom
+    (congrArg (fun m ↦ ConcreteCategory.hom (Scheme.Modules.Hom.app m ⊤) y) hg)) ?_
+  refine Eq.trans (congrArg (fun w ↦ ConcreteCategory.hom
       (chartΓIso ℬ (twistGrading (S := B) ℬ n) (ψ.map_mem hf) hd).hom
       (ConcreteCategory.hom (Scheme.Modules.Hom.app
         (((restrictAdjunction (AlgebraicGeometry.Proj.awayι 𝒜 f hf hd)).homEquiv _ _).symm
@@ -514,13 +430,13 @@ universe v v'
 
 variable {A B : Type u} {R : Type v} {R' : Type v'}
   [CommRing A] [CommRing B] [CommRing R] [CommRing R'] [Algebra R A] [Algebra R' B]
-  (𝒜 : ℕ → Submodule R A) (ℬ : ℕ → Submodule R' B) [GradedAlgebra 𝒜] [GradedAlgebra ℬ]
+  (𝒜 : ℕ → Submodule R A) (ℬ : ℕ → Submodule R' B) [_root_.GradedAlgebra 𝒜]
+  [_root_.GradedAlgebra ℬ]
   (ψ : 𝒜 →+*ᵍ ℬ) (hψ : ℬ₊ ≤ 𝒜₊.map ψ) {f : A} (hf : f ∈ 𝒜 1) (n : ℤ)
 
-/-- The algebraic chart comparison as a semilinear map: a morphism into the restriction of
-scalars of its target along the chart ring homomorphism, which is what
-`CategoryTheory.Adjunction.homEquiv` of `ModuleCat.extendRestrictScalarsAdj` transposes. -/
-public def twistDegreeZeroSemilinear :
+/-- `twistDegreeZeroMap` as a morphism of `𝒜₍f₎`-modules into the restriction of scalars of `ℬ(n)₍ψ
+f₎`. -/
+def twistDegreeZeroSemilinear :
     ModuleCat.of (Away 𝒜 f)
         (GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 n) f) ⟶
       (ModuleCat.restrictScalars (Away.map ψ f)).obj
@@ -530,20 +446,12 @@ public def twistDegreeZeroSemilinear :
       (ModuleCat.of (Away ℬ (ψ f))
         (GradedModuleDegreeZeroLocalization ℬ (twistGrading (S := B) ℬ n) (ψ f))))
     { toFun := twistDegreeZeroMap 𝒜 ℬ ψ f n
-      map_add' := fun a b => map_add (twistDegreeZeroMap 𝒜 ℬ ψ f n) a b
+      map_add' := fun a b ↦ map_add (twistDegreeZeroMap 𝒜 ℬ ψ f n) a b
       map_smul' := twistDegreeZeroMap_smul 𝒜 ℬ ψ f n }
 
-/-- **The extension of scalars of the algebraic chart comparison**, the morphism of
-`ModuleCat (ℬ₍ψ f₎)` out of `ℬ₍ψ f₎ ⊗_{𝒜₍f₎} 𝒜(n)₍f₎` that the affine invertibility criterion
-consumes.
-
-It is the inverse adjoint transpose of
-`DCAG.AlgebraicGeometry.TwistChartLocality.twistDegreeZeroSemilinear`, written out as the
-extension of scalars of that map followed by the counit rather than through
-`CategoryTheory.Equiv.symm`: in that form its value on a pure tensor is `ModuleCat.map_tmul`,
-which is a reflexivity, followed by
-`ModuleCat.extendRestrictScalarsAdj_counit_app_apply_one_tmul`. -/
-public def twistDegreeZeroExtension :
+/-- The morphism `ℬ₍ψ f₎ ⊗_{𝒜₍f₎} 𝒜(n)₍f₎ ⟶ ℬ(n)₍ψ f₎` of `ℬ₍ψ f₎`-modules given by
+`twistDegreeZeroMap`. -/
+def twistDegreeZeroExtension :
     (ModuleCat.extendScalars (Away.map ψ f)).obj
         (ModuleCat.of (Away 𝒜 f)
           (GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 n) f)) ⟶
@@ -554,8 +462,8 @@ public def twistDegreeZeroExtension :
       (ModuleCat.of (Away ℬ (ψ f))
         (GradedModuleDegreeZeroLocalization ℬ (twistGrading (S := B) ℬ n) (ψ f)))
 
-/-- **The extension of scalars of the chart comparison, on a pure tensor.** -/
-public theorem twistDegreeZeroExtension_tmul
+/-- The extension of scalars of the chart comparison, on a pure tensor. -/
+theorem twistDegreeZeroExtension_tmul
     (z : GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 n) f) :
     twistDegreeZeroExtension 𝒜 ℬ ψ n
         ((1 : Away ℬ (ψ f)) ⊗ₜ[Away 𝒜 f, Away.map ψ f] z) =
@@ -566,20 +474,9 @@ public theorem twistDegreeZeroExtension_tmul
       (GradedModuleDegreeZeroLocalization ℬ (twistGrading (S := B) ℬ n) (ψ f)))
     (twistDegreeZeroMap 𝒜 ℬ ψ f n z)
 
-/-- **The chart transpose of Tag 01MY's comparison map is invertible**, for `f` homogeneous of
-degree one.
-
-The affine criterion
-`DCAG.AlgebraicGeometry.TwistChartLocality.isIso_transpose_of_isIso_extension` applies: both
-chart modules are quasi-coherent by
-`DCAG.AlgebraicGeometry.TwistChartLocality.isQuasicoherent_pullback_awayι_twistingSheaf`, their
-global sections are the degree-zero localizations by
-`DCAG.AlgebraicGeometry.TwistChartLocality.chartΓIso`, the global sections of the transpose are
-the algebraic chart comparison by
-`DCAG.AlgebraicGeometry.TwistChartLocality.chartΓIso_moduleSpecΓ_chartAdjointTwistMap`, and the
-coefficient extension of that comparison is invertible in degree one by
-`DCAG.AlgebraicGeometry.TwistChartDegreeOne.isIso_of_tmul_eq_twistDegreeZeroMap`. -/
-public theorem isIso_transpose_chartAdjointTwistMap :
+/-- The transpose of the comparison map of twists on the chart of a homogeneous element of degree
+one is an isomorphism. -/
+theorem isIso_transpose_chartAdjointTwistMap :
     IsIso (transpose (CommRingCat.ofHom (Away.map ψ f))
       ((pullback (AlgebraicGeometry.Proj.awayι 𝒜 f hf Nat.one_pos)).obj (twistingSheaf 𝒜 n))
       ((pullback (AlgebraicGeometry.Proj.awayι ℬ (ψ f) (ψ.map_mem hf) Nat.one_pos)).obj
@@ -606,9 +503,9 @@ public theorem isIso_transpose_chartAdjointTwistMap :
     (chartΓIso_moduleSpecΓ_chartAdjointTwistMap 𝒜 ℬ ψ hψ Nat.one_pos hf n m).symm) ?_
   exact Iso.hom_inv_id_apply _ _
 
-/-- **The chart inverse image of Tag 01MY's comparison map is invertible at a degree-one
-element.** -/
-public theorem isIso_pullback_awayι_map_twistMap :
+/-- The inverse image of the comparison map of twists on the chart of a homogeneous element of
+degree one is an isomorphism. -/
+theorem isIso_pullback_awayι_map_twistMap :
     IsIso ((pullback (AlgebraicGeometry.Proj.awayι ℬ (ψ f) (ψ.map_mem hf) Nat.one_pos)).map
       (DCAG.ProjTwistComparison.twistMap ψ hψ n)) :=
   (isIso_pullback_awayι_map_twistMap_iff 𝒜 ℬ ψ hψ Nat.one_pos hf n).mpr
@@ -624,31 +521,15 @@ open DCAG.ProjectiveCohomology
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- **The twist transport for the polynomial grading and the coefficient map `ULift ℤ → S`.**
-The inverse image along `DCAG.ProjectiveCohomology.projModelMap` of the integral twisting sheaf
-is isomorphic to the twisting sheaf of `S[T₀, …, Tₙ]`, in every degree.
-
-`DCAG.AlgebraicGeometry.TwistChartLocality.hasPolyTwistTransport_of_forall_pullback_awayι`
-reduces this to the inverse images of Tag 01MY's comparison map along the chart spectra of the
-degree-one elements, and that is
-`DCAG.AlgebraicGeometry.TwistChartLocality.isIso_pullback_awayι_map_twistMap`.
-
-This is not clause (3) of [Stacks, Tag 01N2], which asks that the canonical comparison `θ` be an
-isomorphism for a graded algebra over an arbitrary base change: it is specialized to the
-polynomial grading and to the single coefficient map
-`DCAG.ProjectiveCohomology.fromULiftInt`, and its conclusion
-`DCAG.ProjectiveCohomology.HasPolyTwistTransport` records only that the two twisting sheaves
-are isomorphic, not which morphism realizes that. The underlying degree-one chart statement does
-invert the canonical comparison; the general statement is not proved. -/
-public theorem hasPolyTwistTransport (S : Type u) [CommRing S] (m : ℕ) :
+/-- In every degree, the inverse image along `DCAG.ProjectiveCohomology.projModelMap` of the
+twisting sheaf of the integral model is isomorphic to the twisting sheaf of `Proj S[T₀, …, Tₙ]`. -/
+theorem hasPolyTwistTransport (S : Type u) [CommRing S] (m : ℕ) :
     HasPolyTwistTransport S m :=
-  hasPolyTwistTransport_of_forall_pullback_awayι S m fun e _g hg =>
+  hasPolyTwistTransport_of_forall_pullback_awayι S m fun e _g hg ↦
     isIso_pullback_awayι_map_twistMap (polyGrading (ULift.{u} ℤ) m) (polyGrading S m)
-      (polyGradedMap (Fin (m + 1)) (fromULiftInt S))
-      (irrelevant_le_map_polyGradedMap (Fin (m + 1)) (fromULiftInt S)) hg e
+      (polyGradedMap (Fin (m + 1)) (integralCoeffHom S))
+      (irrelevant_le_map_polyGradedMap (Fin (m + 1)) (integralCoeffHom S)) hg e
 
 end Poly
 
 end DCAG.AlgebraicGeometry.TwistChartLocality
-
-end

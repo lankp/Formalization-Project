@@ -2,99 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SymmetricSituation/SliceRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExteriorSymmetricConstruction
-public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
-public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Sectionwise
 
 /-!
-# Restriction to a slice site commutes with the symmetric and tensor powers
-
-Quasi-coherence of a sheaf of modules is a condition on the *slice sites*: a
-`SheafOfModules.QuasicoherentData` presents `M.over (X i)` over the topology `J.over (X i)`, for
-a family `X` covering the terminal object. So in order to deduce quasi-coherence of a symmetric
-power `Symⁿ F` from a local trivialization of `F`, one first has to know that `Symⁿ` commutes
-with restriction to a slice site — the case of Tag 01CI for an open immersion, which
-`SheafOfModules.GradedAlgebra.pullbackComparison` supplies only as a morphism.
-
-This file proves that commutation, degreewise, for the symmetric and the tensor powers of
-`SheafOfModules.sheafifiedSymmetricAlgebra` and `SheafOfModules.sheafifiedTensorAlgebra`, and
-records the reduction of Tag 01CK that it buys. It is proved in two independent halves:
-
-* **the sheafification half**, `sheafificationRestrictionIso`, which holds for an arbitrary
-  continuous *and cocontinuous* functor of sites and is the module-level counterpart of
-  `DCAG.SheafOfModules.sheafificationWhiskerIso`;
-* **the sectionwise half**, `pushforward₀_symmetricAlgebraPiece`, which holds on the nose: the
-  presheaf `U ↦ Symⁿ_{O(U)}(F(U))` is defined section by section, so precomposing with a functor
-  of sites commutes with it definitionally.
-
-`Over.forget Y` is both continuous and cocontinuous for `J.over Y` and `J`, so the two halves
-compose to `symmetricPieceOverIso`.
+# Restriction of symmetric powers to an object of the site
 
 ## Main definitions
 
-* `DCAG.SliceAlgebra.sheafificationRestrictionComparison`: the comparison morphism from the
-  sheafification of a restricted presheaf of modules to the restriction of its sheafification,
-  as the adjoint transpose of the restricted sheafification unit.
-* `DCAG.SliceAlgebra.symmetricPieceOverIso`, `DCAG.SliceAlgebra.tensorPieceOverIso`: the
-  degree-`n` symmetric (resp. tensor) power of the restriction of `F` to the slice site over `Y`
-  is the restriction of the degree-`n` symmetric (resp. tensor) power of `F`.
+* `DCAG.SliceAlgebra.sheafificationRestrictionIso`: restriction along a continuous and cocontinuous
+  functor commutes with sheafification of modules.
+* `DCAG.SliceAlgebra.symmetricPieceOverIso`: the symmetric powers of a sheaf of modules commute with
+  restriction to `Y`.
 
 ## Main results
 
-* `DCAG.SliceAlgebra.isIso_sheafificationRestrictionComparison`: **restriction along a
-  continuous cocontinuous functor of sites commutes with sheafification of presheaves of
-  modules.**
-* `DCAG.SliceAlgebra.pushforward₀_symmetricAlgebraPiece`,
-  `DCAG.SliceAlgebra.pushforward₀_tensorAlgebraPiece`: the sectionwise powers commute with
-  restriction definitionally.
-* `DCAG.SliceAlgebra.isQuasicoherent_piece_of_presentations`: quasi-coherence of `Symⁿ F`
-  follows from a presentation of the degree-`n` symmetric power of `F.over (X i)` for each member
-  of a covering family. This is the sheaf-theoretic clause (5) of Tag 01CK with the
-  slice-restriction obligation discharged.
-
-## Implementation notes
-
-**No `@[stacks]` tag.** Tag 01CI asserts `f^*Sym(F) = Sym(f^*F)` for an arbitrary morphism of
-ringed spaces, compatibly with multiplication, the unit and the degree-one generators. What is
-proved here is the special case of a restriction to a slice site, degreewise, on the underlying
-sheaves of modules only — enough for quasi-coherence, which is a property of the underlying
-sheaf, and not the content of the tag.
-
-**Why the statements are generic in the functor of sites.** Stating the sectionwise commutation
-at the concrete `SheafOfModules.over` exhausts the elaborator's budget at `whnf`: the two
-`PresheafOfModules` structures are definitionally equal but not syntactically so, and comparing
-their `map`, `map_id` and `map_comp` fields unfolds `SymPow.symmetricPowerInt` on both sides.
-Stated for an abstract functor `H` and an abstract presheaf of commutative rings, where
-`isDefEq` has nothing to unfold, the same statement is `rfl`, and the specialization to
-`Over.forget Y` then only ever compares terms with the same head symbol. The same reason splits
-`pushforward_obj_eq_pushforward₀_obj` and `restrictScalars_id_obj` out as separate steps: the
-restriction of scalars along an identity is invisible objectwise but not structurally.
-
-**What is still missing for Tag 01CK.** `isQuasicoherent_piece_of_presentations` leaves exactly
-one obligation: a presentation of the degree-`n` symmetric power of a sheaf of modules that has
-a global presentation. That is Tag 01CJ at the sheaf level, together with the freeness of a
-symmetric power of a free sheaf of modules, which is available for plain modules
-(`SymPow.free_symmetricPower`) but not for sheaves. Of Tag 01CJ the surjectivity half is
-`SheafOfModules.epi_descComp_app_symmetric`: the degree-`n` symmetric power of an epimorphism of
-sheaves of modules is an epimorphism, in every degree and over an arbitrary site. Exactness at
-the middle term is not proved here.
-
-**The exterior analogue is absent on purpose.** The same statement for `exteriorAlgebraPiece`
-does *not* elaborate by `rfl` inside the default budget, where the symmetric and tensor ones do;
-nothing is claimed about it here. It is not needed by
-Tag 01OB and is left out rather than bought with a raised budget.
+* `DCAG.SliceAlgebra.isQuasicoherent_piece_of_presentations`: the symmetric powers of `F` are
+  quasi-coherent if those of its restrictions to a covering have presentations.
 
 ## References
 
 * [Stacks Project, Tag 01CI](https://stacks.math.columbia.edu/tag/01CI)
-* [Stacks Project, Tag 01CJ](https://stacks.math.columbia.edu/tag/01CJ)
 * [Stacks Project, Tag 01CK](https://stacks.math.columbia.edu/tag/01CK)
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
 -/
 
 @[expose] public section
@@ -114,7 +48,7 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   [H.IsContinuous J K] [H.IsCocontinuous J K]
   {R₀ : Dᵒᵖ ⥤ RingCat.{t}} (R : Sheaf K RingCat.{t})
 
-/-- The restriction of a sheaf of rings along a continuous functor of sites. -/
+/-- The restriction of a sheaf of rings along a functor of sites. -/
 abbrev restrictedRing : Sheaf J RingCat.{t} :=
   (H.sheafPushforwardContinuous RingCat.{t} J K).obj R
 
@@ -143,9 +77,8 @@ instance isLocallySurjective_restrictedRingMap :
 variable [K.WEqualsLocallyBijective AddCommGrpCat.{v}] [HasWeakSheafify K AddCommGrpCat.{v}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{v}] [HasWeakSheafify J AddCommGrpCat.{v}]
 
-/-- **The comparison morphism between the sheafification of a restricted presheaf of modules and
-the restriction of its sheafification**, as the adjoint transpose of the restricted
-sheafification unit. -/
+/-- The morphism from the sheafification of the restriction of `Q` to the restriction of its
+sheafification. -/
 noncomputable def sheafificationRestrictionComparison (Q : PresheafOfModules.{v} R₀) :
     (PresheafOfModules.sheafification (restrictedRingMap J K H α)).obj
         ((PresheafOfModules.pushforward₀ H R₀).obj Q) ⟶
@@ -155,10 +88,22 @@ noncomputable def sheafificationRestrictionComparison (Q : PresheafOfModules.{v}
     ((PresheafOfModules.pushforward₀ H R₀).map
       ((PresheafOfModules.sheafificationAdjunction α).unit.app Q))
 
-/-- **Restriction along a continuous cocontinuous functor of sites commutes with sheafification
-of presheaves of modules.** The restricted sheafification unit and the sheafification unit of the
-restricted presheaf are both locally bijective, so the morphism of sheafifications they factor
-through is too; `SheafOfModules.toSheaf` then reflects the isomorphism. -/
+omit [J.WEqualsLocallyBijective AddCommGrpCat.{v}] in
+/-- The morphism from the sheafification of `P` that a local isomorphism `P ⟶ F` gives is an
+isomorphism. -/
+private theorem isIso_homEquiv_symm_of_W {P : Cᵒᵖ ⥤ AddCommGrpCat.{v}}
+    {F : Sheaf J AddCommGrpCat.{v}} (f : P ⟶ (sheafToPresheaf J AddCommGrpCat.{v}).obj F)
+    (h : J.W f) :
+    IsIso (((sheafificationAdjunction J AddCommGrpCat.{v}).homEquiv P F).symm f) := by
+  refine (J.W_sheafToPresheaf_map_iff_isIso _).mp ?_
+  have hfac : CategoryTheory.toSheafify J P ≫ (sheafToPresheaf J AddCommGrpCat.{v}).map
+      (((CategoryTheory.sheafificationAdjunction J AddCommGrpCat.{v}).homEquiv P F).symm f) = f :=
+    CategoryTheory.toSheafify_sheafifyLift J _ _
+  rw [← hfac] at h
+  exact J.W.of_precomp (W' := J.W) _ _ (J.W_toSheafify _) h
+
+/-- The morphism `sheafificationRestrictionComparison` is an isomorphism for a continuous and
+cocontinuous functor. -/
 instance isIso_sheafificationRestrictionComparison (Q : PresheafOfModules.{v} R₀) :
     IsIso (sheafificationRestrictionComparison J K H α Q) := by
   have : Presheaf.IsLocallyInjective K (CategoryTheory.toSheafify K Q.presheaf) :=
@@ -183,26 +128,13 @@ instance isIso_sheafificationRestrictionComparison (Q : PresheafOfModules.{v} R�
           (Functor.whiskerLeft H.op (CategoryTheory.toSheafify K Q.presheaf)) :=
       PresheafOfModules.toSheaf_map_sheafificationHomEquiv_symm _ _
     rw [e]
-    apply (J.W_sheafToPresheaf_map_iff_isIso _).mp
-    have h := (J.W_iff_isLocallyBijective
+    exact isIso_homEquiv_symm_of_W J _ ((J.W_iff_isLocallyBijective
       (Functor.whiskerLeft H.op (CategoryTheory.toSheafify K Q.presheaf))).mpr
-      ⟨inferInstance, inferInstance⟩
-    have hfac : CategoryTheory.toSheafify J
-          ((PresheafOfModules.pushforward₀ H R₀).obj Q).presheaf ≫
-        (sheafToPresheaf J AddCommGrpCat.{v}).map
-          (((CategoryTheory.sheafificationAdjunction J AddCommGrpCat.{v}).homEquiv
-            ((PresheafOfModules.pushforward₀ H R₀).obj Q).presheaf
-            ((SheafOfModules.toSheaf (restrictedRing J K H R)).obj
-              ((SheafOfModules.pushforward (𝟙 (restrictedRing J K H R))).obj
-                ((PresheafOfModules.sheafification α).obj Q)))).symm
-            (Functor.whiskerLeft H.op (CategoryTheory.toSheafify K Q.presheaf))) =
-        Functor.whiskerLeft H.op (CategoryTheory.toSheafify K Q.presheaf) :=
-      CategoryTheory.toSheafify_sheafifyLift J _ _
-    rw [← hfac] at h
-    exact J.W.of_precomp (W' := J.W) _ _ (J.W_toSheafify _) h
+        ⟨inferInstance, inferInstance⟩)
   exact isIso_of_reflects_iso _ (SheafOfModules.toSheaf (restrictedRing J K H R))
 
-/-- **Restriction commutes with sheafification of presheaves of modules**, as an isomorphism. -/
+/-- Restriction along a continuous and cocontinuous functor commutes with sheafification of modules.
+-/
 noncomputable def sheafificationRestrictionIso (Q : PresheafOfModules.{v} R₀) :
     (PresheafOfModules.sheafification (restrictedRingMap J K H α)).obj
         ((PresheafOfModules.pushforward₀ H R₀).obj Q) ≅
@@ -220,9 +152,7 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   (O : Dᵒᵖ ⥤ CommRingCat.{w})
   (P : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat.{w}))
 
-/-- **The presheaf of sectionwise symmetric powers commutes with restriction along a functor of
-sites**, definitionally: it is defined section by section. This is the sectionwise half of
-Tag 01CI for a restriction. -/
+/-- The presheaf of symmetric powers commutes with restriction along a functor. -/
 theorem pushforward₀_symmetricAlgebraPiece (n : ℤ) :
     symPowInt (O := H.op ⋙ O) n
         ((PresheafOfModules.pushforward₀ H (O ⋙ forget₂ _ RingCat.{w})).obj P) =
@@ -246,9 +176,7 @@ variable {C : Type u₁} [Category.{v₁} C] (J : GrothendieckTopology C)
   [(J.over Y).WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify (J.over Y) AddCommGrpCat.{w}]
 
-/-- **Tag 01CI for the restriction to a slice site, degreewise.** The degree-`n` symmetric power
-of the restriction of `F` to the slice site over `Y` is the restriction of the degree-`n`
-symmetric power of `F`. -/
+/-- The symmetric powers of a sheaf of modules commute with restriction to `Y`. -/
 noncomputable def symmetricPieceOverIso (n : ℤ) :
     (sheafifiedSymmetricAlgebra (J.over Y) (Osharp := Osharp.over Y) (F.over Y)).piece n ≅
       ((sheafifiedSymmetricAlgebra J F).piece n).over Y :=
@@ -258,10 +186,8 @@ noncomputable def symmetricPieceOverIso (n : ℤ) :
     sheafificationRestrictionIso (J.over Y) J (Over.forget Y)
       (𝟙 (toRingCat J Osharp).obj) (symPowInt n F.val)
 
-/-- **Quasi-coherence of `Symⁿ F` from presentations of the symmetric powers of its restrictions
-to a cover.** With `symmetricPieceOverIso` the slice-restriction obligation of the sheaf-theoretic
-clause (5) of Tag 01CK is discharged, and what is left is exactly a presentation of a symmetric
-power over each member of the cover. -/
+/-- The symmetric powers of `F` are quasi-coherent if those of its restrictions to a covering have
+presentations. -/
 theorem isQuasicoherent_piece_of_presentations
     [∀ Z : C, (J.over Z).HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [∀ Z : C, HasSheafify (J.over Z) AddCommGrpCat.{w}]
@@ -271,7 +197,7 @@ theorem isQuasicoherent_piece_of_presentations
       (Osharp := Osharp.over (X i)) (F.over (X i))).piece n).Presentation) :
     ((sheafifiedSymmetricAlgebra J F).piece n).IsQuasicoherent := by
   refine SheafOfModules.QuasicoherentData.isQuasicoherent
-    { I := I, X := X, coversTop := hX, presentation := fun i => ?_ }
+    { I := I, X := X, coversTop := hX, presentation := fun i ↦ ?_ }
   have e := symmetricPieceOverIso J F (X i) n
   exact @SheafOfModules.Presentation.ofIsIso _ _ _ _ _ _ _ _ e.hom e.isIso_hom (pres i)
 

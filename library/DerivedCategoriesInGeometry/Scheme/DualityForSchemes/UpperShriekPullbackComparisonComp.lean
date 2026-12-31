@@ -2,51 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/UpperShriekPullbackComparisonComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekPullbackComparisonCanonical
-public import Preliminaries.Categories.Monoidal.ComparisonMapIdentity
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekPullbackComparisonCanonicalMaps
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulRegularRightAdjoint.SheafHom
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.OpenBaseChangeComparison
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.CompactificationMap
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.CompositionMonoidal
 
 /-!
-# The map `μ_{f,K}` and composition
+# Composition of upper shriek functors and derived pullback
 
-For morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of `AlgebraicGeometry.FTS S`, the maps `μ` of
-[Stacks, Tag 0B6T] for `f`, `g` and `g ∘ f` are compatible with the isomorphism
-`(g ∘ f)^! ≅ f^! ∘ g^!` of [Stacks, Tag 0ATX] (`DCAG.Duality.upperShriekCompIso`). The proof is
-the source's: compute `(g ∘ f)^!` through a compactification `P` of `X` over `Z` proper over a
-compactification `Ȳ` of `Y`, apply [Stacks, Tag 0B6R] to `P ⟶ Ȳ ⟶ Z`, restrict to the inverse
-image `Q` of `Y` by [Stacks, Tag 0B6P], and remove the auxiliary compactifications with the
-independence of `μ` of the compactification.
+For morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of `AlgebraicGeometry.FTS S`, let `P` be a
+compactification of `X` over `Z` that is proper over a compactification `Y'` of `Y`, and `Q` the
+inverse image of `Y` in `P`. The comparison `(f ≫ g)^! ⟶ f^! ∘ g^!` computed at `P` and `Q` is
+expressed by the base change map of the right adjoints along derived pullback.
 
 ## Main results
 
-* `DCAG.Duality.CompCompactification.upperShriekCompHom_app_eq` — the comparison
-  `(f ≫ g)^! ⟶ f^! ∘ g^!` at `P` and `Q` through the base change map along derived pullback.
+* `DCAG.Duality.CompCompactification.upperShriekCompHom_app_eq`: this expression.
 
 ## References
 
-* [Stacks Project, Tag 0B6T](https://stacks.math.columbia.edu/tag/0B6T)
 * [Stacks Project, Tag 0ATX](https://stacks.math.columbia.edu/tag/0ATX)
-* [Stacks Project, Tag 0B6R](https://stacks.math.columbia.edu/tag/0B6R)
-* [Stacks Project, Tag 0B6P](https://stacks.math.columbia.edu/tag/0B6P)
+* [Stacks Project, Tag 0B6T](https://stacks.math.columbia.edu/tag/0B6T)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+-- The locally small models of the derived categories.
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory
 open DCAG.Duality.DerivedPushforward
 
 universe u
 
-/-! ### Coherence of the composition isomorphisms of derived pullback for `X ⊆ Q ⊆ P ⟶ Ȳ ⟶ Z` -/
+/-! ### Coherence of the composition isomorphisms of derived pullback for `X ⊆ Q ⊆ P ⟶ Y' ⟶ Z` -/
 
 namespace DCAG.Duality.CompCompactification
 
@@ -54,8 +48,8 @@ variable {S : Scheme.{u}} [CompactSpace S] [QuasiSeparatedSpace S] {X Y Z : FTS 
   (f : X ⟶ Y) (g : Y ⟶ Z) (cg : CompactificationOf (Over.mk g.left))
   (cfg : CompactificationOf (Over.mk (f ≫ g).left))
 
-/-- The base change map `a_{P/Ȳ} ⋙ L(Q ⟶ P)^* ⟶ L(Y ⟶ Ȳ)^* ⋙ a_{Q/Y}` of the right adjoints for
-the cartesian square `Q ⊆ P` over `Y ⊆ Ȳ`, built with derived pullback. -/
+/-- The base change map `a_{P/Y'} ⋙ L(Q ⟶ P)^* ⟶ L(Y ⟶ Y')^* ⋙ a_{Q/Y}` of the right adjoints along
+derived pullback, for the cartesian square `Q ⊆ P` over `Y ⊆ Y'`. -/
 abbrev restrictBaseChange :=
   haveI := isIso_rightAdjointSquare_of_isOpenImmersion (pullback.fst (proj f g cg cfg) cg.immersion)
     (pullback.snd (proj f g cg cfg) cg.immersion) (proj f g cg cfg) cg.immersion
@@ -98,10 +92,9 @@ private lemma compHom_app_aux {C D : Type*} [Category C] [Category D] (F : C ⥤
       x ≫ (a ≫ b) ≫ F.map (u ≫ γ ≫ w) := by
   simp
 
-/-- **The comparison `(f ≫ g)^! ⟶ f^! ∘ g^!` at `P` and `Q` through derived pullback**: it is
-`L(X ⟶ P)^*` of `a_{P/Z} ≅ a_{P/Ȳ} ∘ a_{Ȳ/Z}`, the identification
-`L(X ⟶ P)^* ≅ L(Q ⟶ P)^* ⋙ L(X ⟶ Q)^*`, and `L(X ⟶ Q)^*` of the base change map along derived
-pullback for `Q ⊆ P` over `Y ⊆ Ȳ`. -/
+/-- The comparison `(f ≫ g)^! ⟶ f^! ∘ g^!` at `P` and `Q` is composed of `L(X ⟶ P)^*` of `a_{P/Z} ≅
+a_{P/Y'} ∘ a_{Y'/Z}`, the isomorphism `L(X ⟶ P)^* ≅ L(Q ⟶ P)^* ⋙ L(X ⟶ Q)^*`, and `L(X ⟶ Q)^*` of
+the base change map for `Q ⊆ P` over `Y ⊆ Y'`. -/
 theorem upperShriekCompHom_app_eq (K : quasiCoherentDerivedCategory Z.left) :
     (upperShriekCompHom f g cg cfg).app K =
       (quasiCoherentDerivedPullback' (ι f g cg cfg)).map
@@ -133,14 +126,13 @@ theorem upperShriekCompHom_app_eq (K : quasiCoherentDerivedCategory Z.left) :
   rw [hs, hm]
   exact compHom_app_aux _ _ _ _ _ _ _
 
-/-! ### The compatibility of `μ` with composition at the compactifications `P`, `Q` and `Ȳ` -/
+/-! ### The compatibility of `μ` with composition at the compactifications `P`, `Q` and `Y'` -/
 
 section Pentagon
 
 variable [AlgebraicGeometry.IsNoetherian S]
 
-/-- `𝒪_Z` is bounded below, so the map of [Stacks, Tag 0A9L] for `Q ⊆ P` over `Y ⊆ Ȳ` is
-invertible at `ā_Ȳ(𝒪_Z)`. -/
+/-- The map of [Stacks, Tag 0A9L] for `Q ⊆ P` over `Y ⊆ Y'` is invertible at `a_{Y'/Z}(𝒪_Z)`. -/
 instance isIso_restrictionMap_app_structureSheaf :
     IsIso ((restrictionMap f g cg cfg).app
       ((aBase g cg).obj (DerivedPushforward.derivedStructureSheaf Z.left))) :=
@@ -151,5 +143,3 @@ instance isIso_restrictionMap_app_structureSheaf :
 end Pentagon
 
 end DCAG.Duality.CompCompactification
-
-end

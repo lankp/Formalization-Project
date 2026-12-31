@@ -5,12 +5,34 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.RationalEquivalence.FlatPullbackPrincipalDivisor
+public import Mathlib.Data.ENat.BigOperators
+public import Mathlib.NumberTheory.RamificationInertia.Inertia
+public import Mathlib.Tactic
+public import Preliminaries.CommutativeAlgebra.Support.Finite
+public import Preliminaries.ModulesOnSites.Presheaf.WellPowered
+public import Preliminaries.SheavesOfModules.StalkAcyclic
+public import Preliminaries.SheavesOfModules.StalkTensor
+public import Preliminaries.Topology.Dimension.Codimension
+public import SchemeTheory.ChowHomologyAndChernClasses.ComponentMultiplicity
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+public import SchemeTheory.ChowHomologyAndChernClasses.ZeroScheme.Pullback
+public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.IdealSheafResolution
+public import SchemeTheory.Divisors.AssociatedPoints
+public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
+public import SchemeTheory.Divisors.Chow.Vocabulary.PrincipalCycle
+public import SchemeTheory.Divisors.EffectiveCartier.Codimension
+public import SchemeTheory.Divisors.EffectiveCartierComplement
+public import SchemeTheory.Divisors.EffectiveCartierStalk.Stalkwise
+public import SchemeTheory.Divisors.RegularImmersion.BaseChangeDivisor
 public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
 public import SchemeTheory.MorphismsOfSchemes.Birational.Dominant
+public import SchemeTheory.MorphismsOfSchemes.Chow.RelativeDimension
 public import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.ResidueFieldDegree
+public import SchemeTheory.MorphismsOfSchemes.QuasiSeparated.LocalizedRestriction
 public import SchemeTheory.PropertiesOfSchemes.Dimension
 public import SchemeTheory.PropertiesOfSchemes.NormalStalkDvr
+public import SchemeTheory.Varieties.Defs.Fibre
 public import SchemeTheory.Varieties.Geometric.BirationalIsomorphismLocusCodimensionZero
 public import SchemeTheory.Varieties.Geometric.BirationalIsomorphismLocusDVR
 import SchemeTheory.Divisors.GenericFunctions.Basic

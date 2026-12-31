@@ -2,50 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Simplicial/AbelianLowerShriek/Exact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import Mathlib.CategoryTheory.Adjunction.Additive
-public import Mathlib.CategoryTheory.Limits.ExactFunctor
-public import Mathlib.CategoryTheory.Sites.Abelian
 public import Mathlib.CategoryTheory.Sites.Pullback
 
 /-!
-# A lower shriek of abelian sheaves is exact as soon as it preserves monomorphisms
+# Exactness of the lower shriek of abelian sheaves
 
-The lower shriek of abelian sheaves along a continuous functor of sites is a left adjoint, so it
-is right exact for free. Its left exactness is the content of a theorem, but once it is known to
-preserve monomorphisms no further geometry is needed: a right exact additive functor between
-abelian categories which preserves monomorphisms preserves homology, hence all finite limits.
-This file isolates that passage, so that a proof of monomorphism preservation — the form in which
-left exactness of a lower shriek is usually established, and the form in which the comparison
-theorems for cohomology on a bigger site consume it — upgrades to full exactness.
+An additive right exact functor between abelian categories that preserves monomorphisms is exact.
+The lower shriek of abelian sheaves along a continuous functor is additive and right exact, so
+that its exactness follows if it preserves monomorphisms.
 
 ## Main results
 
-* `DCAG.Sites.AbelianLowerShriek.preservesFiniteLimits_of_preservesMonomorphisms`: a right
-  exact additive functor between abelian categories which preserves monomorphisms preserves
-  finite limits.
-* `DCAG.Sites.AbelianLowerShriek.exactFunctor_of_preservesMonomorphisms`: the same, stated as
-  exactness.
-
-## Implementation notes
-
-The hypothesis of the general statement is right exactness rather than the existence of a right
-adjoint, because that is all the argument uses and because the two lower-shriek functors of
-`Mathlib.CategoryTheory.Sites.Pullback` — the one built from an abstract right adjoint and the one
-built from left Kan extension and sheafification — are then both covered without transporting
-along their comparison isomorphism.
-
-Additivity of the lower shriek is deduced from additivity of restriction through the adjunction,
-rather than from preservation of biproducts, because restriction is additive at the level of
-presheaves and the hom-group of sheaves is the hom-group of the underlying presheaves.
-
-## References
-
-* [Stacks Project, Tag 09WG](https://stacks.math.columbia.edu/tag/09WG)
+* `DCAG.Sites.AbelianLowerShriek.exactFunctor_of_preservesMonomorphisms`: exactness from the
+  preservation of monomorphisms.
+* `DCAG.Sites.AbelianLowerShriek.additive_sheafPullback`,
+  `DCAG.Sites.AbelianLowerShriek.preservesFiniteColimits_sheafPullback`: the lower shriek is
+  additive and right exact.
 -/
 
 @[expose] public section
@@ -60,17 +39,15 @@ section Abstract
 
 variable {A : Type*} {B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
 
-/-- **A right exact additive functor between abelian categories which preserves monomorphisms
-preserves finite limits.** Right exactness gives the cokernel half of homology preservation and
-monomorphism preservation gives the kernel half, so the functor preserves homology; an additive
-functor preserving homology is left exact. -/
+/-- An additive right exact functor between abelian categories that preserves monomorphisms
+preserves finite limits. -/
 theorem preservesFiniteLimits_of_preservesMonomorphisms (F : A ⥤ B) [F.Additive]
     [PreservesFiniteColimits F] [F.PreservesMonomorphisms] : PreservesFiniteLimits F :=
   have : F.PreservesHomology := Functor.preservesHomology_of_preservesMonos_and_cokernels F
   F.preservesFiniteLimits_of_preservesHomology
 
-/-- **A right exact additive functor between abelian categories which preserves monomorphisms is
-exact.** -/
+/-- An additive right exact functor between abelian categories that preserves monomorphisms is
+exact. -/
 theorem exactFunctor_of_preservesMonomorphisms (F : A ⥤ B) [F.Additive]
     [PreservesFiniteColimits F] [F.PreservesMonomorphisms] : exactFunctor A B F :=
   (exactFunctor_iff F).2 ⟨preservesFiniteLimits_of_preservesMonomorphisms F, inferInstance⟩
@@ -83,8 +60,7 @@ variable {C : Type u} [Category.{v} C] {D : Type w} [Category.{v} D]
   (J : GrothendieckTopology C) (K : GrothendieckTopology D) (G : C ⥤ D)
   (A : Type*) [Category* A]
 
-/-- **Restriction of sheaves along a continuous functor is additive.** The hom-group of sheaves is
-the hom-group of the underlying presheaves, where restriction is precomposition. -/
+/-- The restriction of sheaves along a continuous functor is additive. -/
 instance additive_sheafPushforwardContinuous [Preadditive A] [G.IsContinuous J K] :
     (G.sheafPushforwardContinuous A J K).Additive where
   map_add := by intro X Y f g; ext U; exact rfl
@@ -92,15 +68,14 @@ instance additive_sheafPushforwardContinuous [Preadditive A] [G.IsContinuous J K
 variable [Abelian A] [G.IsContinuous J K] [HasWeakSheafify K A]
   [∀ P : Cᵒᵖ ⥤ A, G.op.HasLeftKanExtension P]
 
-/-- **The lower shriek of abelian sheaves is right exact.** It is a left adjoint of restriction. -/
+/-- The lower shriek of sheaves along a continuous functor preserves finite colimits. -/
 instance preservesFiniteColimits_sheafPullback :
     PreservesFiniteColimits
       (Functor.sheafPullbackConstruction.sheafPullback G A J K) :=
   have := (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous G A J K).isLeftAdjoint
   inferInstance
 
-/-- **The lower shriek of abelian sheaves is additive.** Restriction is additive and the lower
-shriek is its left adjoint. -/
+/-- The lower shriek of sheaves along a continuous functor is additive. -/
 instance additive_sheafPullback :
     (Functor.sheafPullbackConstruction.sheafPullback G A J K).Additive :=
   (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous G A J K).left_adjoint_additive
@@ -108,5 +83,3 @@ instance additive_sheafPullback :
 end Sites
 
 end DCAG.Sites.AbelianLowerShriek
-
-end

@@ -2,12 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorBifunctorStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationStalk
 public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
 public import Preliminaries.Tags.StacksAttribute
@@ -16,143 +45,26 @@ public import Preliminaries.SheavesOnSpaces.RingedSpace.OfSheaf
 /-!
 # The stalk of a tensor product of sheaves of modules, for the tensor bifunctor
 
-Let `X` be a topological space, `O♯` a sheaf of commutative rings on it and `F`, `G` sheaves of
-`O♯`-modules. Stacks Tag 01CB asserts that the stalk at `x` of `F ⊗_{O♯} G` is
-`F_x ⊗_{O♯_x} G_x`.
-
-That comparison is already on this branch, as
-  `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso`, but for the
-*bespoke* tensor product `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf` of
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace`. Every statement
-about
-  sheaves of modules on a site in this
-development instead uses `DCAG.SheafOfModules.Tensor.sheafTensor`, and this file supplies the
-comparison for that bifunctor. It contains **no new mathematics**: the two tensor products are
-the same construction, so the comparison is transported, not rebuilt. See the implementation
-notes for what the transport actually costs, which is not nothing.
-
 ## Main definitions
 
-* `AlgebraicGeometry.SheafOfModules.ringedSpaceOfSheaf`: a space together with a sheaf of
-  commutative rings on it, read as an `AlgebraicGeometry.RingedSpace`. This is the packaging
-  `Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace` states its
-  results over.
-* `PresheafOfModules.tensorSheafVal`: the tensor product sheaf
-  `((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj F).obj G`, read as a presheaf of modules
-  over the
-  presheaf of
-  commutative rings `O♯` rather than over the sheaf of rings — the shape
-  `PresheafOfModules.stalkMapL` and Mathlib's stalk module structure consume.
-* `PresheafOfModules.tensorSheafGerm`: the germ at `x` of the image, in the tensor product
-  sheaf, of a pure tensor `m ⊗ n` of sections over a neighbourhood of `x`. These germs span the
-  stalk, so they are what the comparison must be computed on.
-* `PresheafOfModules.tensorSheafStalkEquiv`: **the comparison**
-  `(((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj F).obj G)_x ≃ₗ[O♯_x] F_x ⊗_{O♯_x} G_x`.
+* `PresheafOfModules.tensorSheafVal`: the tensor product sheaf of `F` and `G`, as a presheaf of
+  `Osharp.obj`-modules.
+* `PresheafOfModules.tensorSheafGerm`: the germ at `x` of the image, in the tensor product sheaf, of
+  a pure tensor of sections.
+* `PresheafOfModules.tensorSheafStalkEquiv`: the stalk of a tensor product of sheaves of modules is
+  the tensor product of the stalks, for `DCAG.SheafOfModules.Tensor.sheafTensor`.
 
 ## Main results
 
-* `PresheafOfModules.tensorSheafGerm_eq`: `tensorSheafGerm` in the
-  `PresheafOfModules.tensorSheafUnit` spelling. That abbreviation is what morphisms out of a
-  tensor product sheaf — `PresheafOfModules.tensorSheafDesc`, and hence
-  `SheafOfModules.GradedAlgebra.generatorMul` — are stated with, so this lemma is the interface
-  between the comparison and those maps. It holds by `rfl`.
-* `PresheafOfModules.exists_tensorSheafStalkEquiv_of_moduleEq`: the comparison with the three
-  stalk module structures left as variables, which is the form in which the transport is
-  performed; see the implementation notes.
-* `PresheafOfModules.exists_tensorSheafStalkEquiv`: the comparison together with its
-  characterisation on `tensorSheafGerm`, in existence form. `tensorSheafStalkEquiv` and
-  `PresheafOfModules.tensorSheafStalkEquiv_tensorSheafGerm` are its two halves, extracted the
-  way `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso` is extracted from
-    `DCAG.SheafOfModules.TensorStalkRingedSpace.exists_tensorStalkIso`.
-* `PresheafOfModules.tensorSheafStalkEquiv_tensorSheafGerm`: the comparison carries the germ of
-  the image of `m ⊗ n` to `germ m ⊗ germ n`. This pins the comparison down, since those germs
-  span the stalk.
-
-## Implementation notes
-
-**This is a transport, and the two tensor products agree on the nose.** With
-`Y := ringedSpaceOfSheaf O♯`, both of
-`DCAG.SheafOfModules.TensorStalkRingedSpace.presheafTensor Y F G = PresheafOfModules.tensorObj F
-  G` and
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf Y F G =
-((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj F).obj G` hold by `rfl`, as does
-`structureSheafRing Y = CategoryTheory.Sheaf.toRingCat
-  J O♯`. So the hand-built
-tensor product of Tag 01CB is the one this development uses, before and after sheafification,
-and nothing has to be transported along an isomorphism. This extends the deduplication recorded
-in `Preliminaries.ModulesOnSites.Sheaf.TensorConstructionsAgree`, which identifies
-`DCAG.SheafOfModules.TensorStalkRingedSpace.presheafTensor` with `DCAG.presheafTensorObj` and with
-  Mathlib's monoidal product, to
-the third of the three objectwise-identical copies, `PresheafOfModules.tensorObj`. No fourth
-tensor product and no second stalk comparison is introduced here.
-
-**What the transport nevertheless costs: two module structures on one stalk.** The whole of the
-work below is that `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso` is an
-  `O♯_x`-linear equivalence for
-`DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule`, the module structure Tag 01CB builds by
-  choosing representatives on
-a neighbourhood, whereas every statement in this development — and in particular
-`PresheafOfModules.stalkMapL`, `PresheafOfModules.symPowStalkEquiv` and
-`DCAG.SheafOfModules.exact_iff_stalkFunctor_map_exact` — uses Mathlib's instance from
-`Mathlib/Algebra/Category/ModuleCat/Stalk.lean`, built from the colimit. The two are *equal*,
-by `DCAG.SheafOfModules.stalkModule_eq`, and that equality is reused rather than reproved; but
-they are not definitionally equal, and the equivalence's codomain `F_x ⊗_{O♯_x} G_x` depends on
-them, so the ascribed Mathlib-instance type does not accept `tensorStalkIso` directly.
-
-The equality is therefore discharged by `subst`, in
-`exists_tensorSheafStalkEquiv_of_moduleEq`, whose three module structures are *bound variables*
-precisely so that `subst` applies to them: the equalities `stalkModule_eq` provides have a
-constant on each side, so they can neither be `subst`ed nor — this was tried — rewritten with
-`rw`, which fails on the resulting goal with "the target expression is not type-correct under the
-`implicit` transparency level". Both hypotheses of
-`exists_tensorSheafStalkEquiv_of_moduleEq` are then supplied by `exact`-level unification, which
-is defeq-tolerant, and the whole file contains no rewrite across the two spellings.
-
-**No new `@[stacks 01CB]` attribute.** The tag is already carried by
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso`, which is the comparison; the
-  declarations here are a bridge to a
-second spelling of its statement, not a second proof of it, so tagging them would register one
-result twice.
-
-**Universes.** The space, the sheaf of rings and the module sections all live in a single
-universe `u`. This is inherited twice over and is not narrowed here: Tag 01CB's whole
-development is stated for `AlgebraicGeometry.RingedSpace.{u, u}` and `SheafOfModules.{u}`,
-and independently Mathlib's module structure on the stalk of a presheaf of modules exists only
-for `X : TopCat.{u}`, `R : X.Presheaf CommRingCat.{u}` and modules in `u`.
-`DCAG.SheafOfModules.Tensor.sheafTensor` keeps its two module universes independent, with the
-tensor product in
-their maximum; here both are `u`, so the explicit universe arguments `.{u, u, u, u, u}` are
-written out — left implicit they default to `0` and silently collapse the statement.
-
-**There are two independent proofs of Tag 01CB on this branch, and this file uses the first.**
-Besides `DCAG.SheafOfModules.TensorStalkRingedSpace.exists_presheafTensorStalkIso`, the statement
-  that the tensor product
-commutes with the filtered colimit defining the stalk is proved a second time, independently, in
-`DCAG.Ch20.Sec26.Tag08BQ`, as
-`AlgebraicGeometry.OXModule.presheafTensor_stalk_iso` — there for Mathlib's monoidal product of
-presheaves of modules, and with Mathlib's stalk module structure, so that route would not meet
-the instance clash above. It was not used, for two reasons. It produces a `ModuleCat`
-isomorphism rather than an `≃ₗ`, and its sheafified form
-`AlgebraicGeometry.OXModule.stalk_tensor_iso` is stated as a bare `Nonempty`, with no formula on
-germs; a comparison with no germ formula is not pinned down and cannot be composed with
-`PresheafOfModules.symPowStalkEquiv`, which is itself characterised only on germs. Rebuilding a
-germ-characterised `≃ₗ` from its presheaf-level half plus
-`AlgebraicGeometry.OXModule.sheafify_stalk_iso` is comparable work to the transport done here.
-The duplication is recorded rather than added to: **a third proof must not be written.**
-
-**The import of Tag 01CB.**
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace`
-  carries a forty-module Mathlib
-import list with no business in a foundation module, and it is pulled in here — through
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationStalk`, which is imported
-for
-`DCAG.SheafOfModules.stalkModule_eq`. That is the price of reusing the comparison instead of
-reproving it, and reproving it is the alternative: the content of
-`DCAG.SheafOfModules.TensorStalkRingedSpace.exists_presheafTensorStalkIso` is that the tensor
-  product commutes with the
-filtered colimit defining the stalk, in the ring and in both module arguments simultaneously,
-and pinned Mathlib has no form of that statement. Tag 01CB imports nothing from `DCAG`,
-so no import cycle is created by a consumer of this file.
+* `PresheafOfModules.tensorSheafGerm_eq`: `tensorSheafGerm` through
+  `PresheafOfModules.tensorSheafUnit`.
+* `PresheafOfModules.exists_tensorSheafStalkEquiv_of_moduleEq`: the comparison, with the three stalk
+  module structures left as variables.
+* `PresheafOfModules.exists_tensorSheafStalkEquiv`: There is a linear equivalence between the stalk
+  at `x` of the tensor product of `F` and `G` and the tensor product of their stalks, sending the
+  germ of `m ⊗ n` to the tensor product of the germs of `m` and `n`.
+* `PresheafOfModules.tensorSheafStalkEquiv_tensorSheafGerm`: the comparison on the germ of a pure
+  tensor of sections.
 
 ## References
 
@@ -189,8 +101,7 @@ noncomputable def tensorSheafGerm (U : Opens ↥X) (hx : x ∈ U)
       (PresheafOfModules.tensorObj F.val G.val))
       (op U) (m ⊗ₜ[Osharp.obj.obj (op U)] n))
 
-/-- `tensorSheafGerm` in the `PresheafOfModules.tensorSheafUnit` spelling, which is the one
-the maps out of a tensor product sheaf are stated with. -/
+/-- `tensorSheafGerm` through `PresheafOfModules.tensorSheafUnit`. -/
 theorem tensorSheafGerm_eq (U : Opens ↥X) (hx : x ∈ U)
     (m : F.val.obj (op U)) (n : G.val.obj (op U)) :
     tensorSheafGerm Osharp F G x U hx m n =
@@ -205,11 +116,14 @@ theorem exists_tensorSheafStalkEquiv_of_moduleEq
       ↑(TopCat.Presheaf.stalk F.val.presheaf x))
     (iG : Module ↑(TopCat.Presheaf.stalk Osharp.obj x)
       ↑(TopCat.Presheaf.stalk G.val.presheaf x))
-    (hT : DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule (ringedSpaceOfSheaf Osharp)
+    (hT : DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule
+      (AlgebraicGeometry.SheafOfModules.ringedSpaceOfSheaf Osharp)
       (tensorSheafVal Osharp F G) x = iT)
-    (hF : DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule (ringedSpaceOfSheaf Osharp) F.val
+    (hF : DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule
+      (AlgebraicGeometry.SheafOfModules.ringedSpaceOfSheaf Osharp) F.val
       x = iF)
-    (hG : DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule (ringedSpaceOfSheaf Osharp) G.val
+    (hG : DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule
+      (AlgebraicGeometry.SheafOfModules.ringedSpaceOfSheaf Osharp) G.val
       x = iG) :
     letI := iT; letI := iF; letI := iG;
     ∃ e : ↑(TopCat.Presheaf.stalk (tensorSheafVal Osharp F G).presheaf x)
@@ -223,15 +137,17 @@ theorem exists_tensorSheafStalkEquiv_of_moduleEq
   subst hT
   subst hF
   subst hG
-  exact ⟨DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso (ringedSpaceOfSheaf Osharp) x F
+  exact ⟨DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso
+    (AlgebraicGeometry.SheafOfModules.ringedSpaceOfSheaf Osharp) x F
     G,
-    fun U hx m n =>
-      DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso_germ (ringedSpaceOfSheaf Osharp) x
+    fun U hx m n ↦
+      DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso_germ
+        (AlgebraicGeometry.SheafOfModules.ringedSpaceOfSheaf Osharp) x
         F G U hx m n⟩
 
-/-- There is a linear equivalence between the stalk at `x` of the tensor product of `F` and `G`
-and the tensor product of their stalks, sending the germ of `m ⊗ n` to the tensor product of the
-germs of `m` and `n`. -/
+/-- There is a linear equivalence between the stalk at `x` of the tensor product of `F` and `G` and
+the tensor product of their stalks, sending the germ of `m ⊗ n` to the tensor product of the germs
+of `m` and `n`. -/
 theorem exists_tensorSheafStalkEquiv :
     ∃ e : ↑(TopCat.Presheaf.stalk (tensorSheafVal Osharp F G).presheaf x)
         ≃ₗ[↑(TopCat.Presheaf.stalk Osharp.obj x)]
@@ -242,13 +158,15 @@ theorem exists_tensorSheafStalkEquiv :
           TopCat.Presheaf.germ F.val.presheaf U x hx m ⊗ₜ
             TopCat.Presheaf.germ G.val.presheaf U x hx n :=
   exists_tensorSheafStalkEquiv_of_moduleEq Osharp F G x _ _ _
-    (DCAG.SheafOfModules.stalkModule_eq (ringedSpaceOfSheaf Osharp)
+    (DCAG.SheafOfModules.stalkModule_eq (AlgebraicGeometry.SheafOfModules.ringedSpaceOfSheaf Osharp)
       (tensorSheafVal Osharp F G) x)
-    (DCAG.SheafOfModules.stalkModule_eq (ringedSpaceOfSheaf Osharp) F.val x)
-    (DCAG.SheafOfModules.stalkModule_eq (ringedSpaceOfSheaf Osharp) G.val x)
+    (DCAG.SheafOfModules.stalkModule_eq (AlgebraicGeometry.SheafOfModules.ringedSpaceOfSheaf Osharp)
+      F.val x)
+    (DCAG.SheafOfModules.stalkModule_eq (AlgebraicGeometry.SheafOfModules.ringedSpaceOfSheaf Osharp)
+      G.val x)
 
-/-- **The stalk of a tensor product of sheaves of modules is the tensor product of the
-stalks**, for `DCAG.SheafOfModules.Tensor.sheafTensor`. -/
+/-- The stalk of a tensor product of sheaves of modules is the tensor product of the stalks, for
+`DCAG.SheafOfModules.Tensor.sheafTensor`. -/
 noncomputable def tensorSheafStalkEquiv :
     ↑(TopCat.Presheaf.stalk (tensorSheafVal Osharp F G).presheaf x)
         ≃ₗ[↑(TopCat.Presheaf.stalk Osharp.obj x)]

@@ -2,10 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FiniteType/SpecField.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.LinearAlgebra.Matrix.Nonsingular
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.LinearAlgebra.SymmetricAlgebra.Basis
+public import Mathlib.LinearAlgebra.TensorAlgebra.Basis
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.TotallySplit
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.ResidueField
 public import Mathlib.Data.List.TFAE
@@ -13,26 +49,16 @@ public import Preliminaries.CommutativeAlgebra.Jacobson.Nullstellensatz
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Finite-type morphisms from the spectrum of a field
+# Morphisms of finite type from the spectrum of a field
 
-A morphism from the spectrum of a field is of finite type if and only if it is locally of
-finite type. These conditions can equivalently be detected on an affine open neighbourhood of
-its image, either by finiteness of the corresponding ring map or by finiteness of the residue
-field extension at the image point.
+A morphism from the spectrum of a field `k` to a scheme is of finite type if and only if it is
+locally of finite type. This holds if and only if `k` is finite over the coordinate ring of an
+affine open neighbourhood of the image point `x`, and if and only if `x` is closed in such a
+neighbourhood and `k` is finite over `κ(x)`.
 
 ## Main results
 
-* `AlgebraicGeometry.finiteType_specField_tfae` gives the four equivalent characterizations of
-  a finite-type morphism from the spectrum of a field.
-
-## Implementation notes
-
-The four entries of the `List.TFAE` are the four numbered conditions in the source. In the
-first entry, Mathlib expresses "of finite type" as local finite type together with
-quasi-compactness. For an affine open `U`, its coordinate ring is `Γ(S, U)`; the map in the
-third entry is the map on sections followed by the canonical isomorphism `Γ(Spec(k), ⊤) ≅ k`.
-In the fourth entry, `Scheme.SpecToEquivOfField` supplies both the image point and the
-canonical embedding of its residue field into `k`.
+* `AlgebraicGeometry.finiteType_specField_tfae`: the equivalence of the four conditions.
 
 ## References
 
@@ -64,8 +90,7 @@ private lemma exists_finite_localization {R k : Type*} [CommRing R] [Field k]
   obtain ⟨a, -, alg, tower, fin⟩ :=
     exists_isField_localizationAway_and_finite_of_finiteType φ.range k Subtype.val_injective
   let := alg; have := tower; have := fin
-  obtain ⟨r, hr⟩ := φ.rangeRestrict_surjective a
-  subst a
+  obtain ⟨r, rfl⟩ := φ.rangeRestrict_surjective a
   have hunit : IsUnit (φ r) := by
     change IsUnit (algebraMap φ.range k (φ.rangeRestrict r))
     rw [IsScalarTower.algebraMap_apply φ.range (Localization.Away (φ.rangeRestrict r)) k]
@@ -121,23 +146,80 @@ private lemma finite_iff_closed_and_finite_residue {k : Type u} [Field k]
     rw [Set.range_unique, Set.singleton_eq_singleton_iff]
     apply i.isOpenEmbedding.injective
     change (d ≫ i) _ = _; rw [hd, Scheme.fromSpecResidueField_apply, hy]
-  constructor
-  · intro hg
-    refine ⟨?_, ?_⟩
-    · have heq : Set.range g = {g (IsLocalRing.closedPoint k)} := by
-        rw [Set.range_unique, Set.singleton_eq_singleton_iff]
-        exact congrArg g (Subsingleton.elim _ _)
-      rw [← heq]; exact g.isClosedMap.isClosed_range
-    · have : IsFinite (Spec.map e ≫ d) := hfac.symm ▸ hg
-      exact (IsFinite.SpecMap_iff e).mp (IsFinite.of_comp (Spec.map e) d)
+  refine ⟨fun hg => ⟨?_, ?_⟩, ?_⟩
+  · have heq : Set.range g = {g (IsLocalRing.closedPoint k)} := by
+      rw [Set.range_unique, Set.singleton_eq_singleton_iff]
+      exact congrArg g (Subsingleton.elim _ _)
+    rw [← heq]; exact g.isClosedMap.isClosed_range
+  · have : IsFinite (Spec.map e ≫ d) := hfac.symm ▸ hg
+    exact (IsFinite.SpecMap_iff e).mp (IsFinite.of_comp (Spec.map e) d)
   · rintro ⟨hc, he⟩
     have : IsFinite (Spec.map e) := (IsFinite.SpecMap_iff e).mpr he
     have : IsClosedImmersion d := .of_isPreimmersion d (hrd.symm ▸ hc)
     rw [← hfac]; infer_instance
 
-/-- **Stacks Project, Tag 01TA.** For a morphism from the spectrum of a field, being of finite
-type, being locally of finite type, admitting a finite affine coordinate-ring map around its
-image, and having closed image with finite residue field extension are equivalent. -/
+/-- A morphism from the spectrum of a field `k` with image in an affine open `U` factors through
+`U`, and the factor is finite if and only if `k` is finite over the coordinate ring of `U`. -/
+private lemma exists_comp_ι_eq_and_isFinite_iff {k : Type u} [Field k] {S : Scheme.{u}}
+    (f : Spec (.of k) ⟶ S) (U : S.affineOpens) (hU : ⊤ ≤ f ⁻¹ᵁ U.1) :
+    ∃ g : Spec (.of k) ⟶ U.1, g ≫ U.1.ι = f ∧
+      (IsFinite g ↔ (f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom).hom.Finite) := by
+  have hUaff : IsAffineOpen (U.1 : S.Opens) := U.2
+  refine ⟨Spec.map (f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom) ≫ hUaff.isoSpec.inv, ?_, ?_⟩
+  · rw [Category.assoc, IsAffineOpen.isoSpec_inv_ι]
+    exact specMap_appLE_fromSpec f U hU
+  · refine ⟨fun h => (IsFinite.SpecMap_iff _).mp (IsFinite.of_comp _ hUaff.isoSpec.inv),
+      fun h => ?_⟩
+    have := (IsFinite.SpecMap_iff _).mpr h
+    infer_instance
+
+/-- If the image of a morphism `f` from the spectrum of a field lies in an affine open `U` and the
+section `r` over `U` does not vanish at it, then it lies in `D(r)`. -/
+private lemma top_le_preimage_basicOpen {k : Type u} [Field k] {S : Scheme.{u}}
+    (f : Spec (.of k) ⟶ S) (U : S.affineOpens) (hU : ⊤ ≤ f ⁻¹ᵁ U.1) (r : Γ(S, U.1))
+    (hr : (f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom).hom r ≠ 0) :
+    (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ S.basicOpen r := by
+  intro x _
+  change f x ∈ S.basicOpen r
+  rw [← specMap_appLE_fromSpec f U hU]
+  change Spec.map _ x ∈ U.2.fromSpec ⁻¹ᵁ S.basicOpen r
+  rw [U.2.fromSpec_preimage_basicOpen]
+  change (f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom).hom r ∉ x.asIdeal
+  rw [Subsingleton.elim x (IsLocalRing.closedPoint k)]
+  change (f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom).hom r ∉ IsLocalRing.maximalIdeal k
+  simpa only [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, isUnit_iff_ne_zero, not_not] using hr
+
+/-- For a morphism locally of finite type from the spectrum of a field `k`, the image has an affine
+open neighbourhood over whose coordinate ring `k` is finite. -/
+private lemma exists_affineOpens_finite_appLE {k : Type u} [Field k] {S : Scheme.{u}}
+    (f : Spec (.of k) ⟶ S) [LocallyOfFiniteType f] :
+    ∃ (U : S.affineOpens) (hU : (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ U.1),
+      ((f.appLE U ⊤ hU) ≫ (Scheme.ΓSpecIso (.of k)).hom).hom.Finite := by
+  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
+    S.isBasis_affineOpens.exists_subset_of_mem_open
+      (Set.mem_univ (f (IsLocalRing.closedPoint k))) isOpen_univ
+  let V : S.affineOpens := ⟨U, hU⟩
+  have htop : (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ U := by
+    intro x _; change f x ∈ U
+    rwa [Subsingleton.elim x (IsLocalRing.closedPoint k)]
+  let φ := f.appLE U ⊤ htop ≫ (Scheme.ΓSpecIso (.of k)).hom
+  have hφ : φ.hom.FiniteType :=
+    (RingHom.FiniteType.of_surjective _
+      (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of k)).hom).2).comp
+      (f.finiteType_appLE hU (isAffineOpen_top _) htop)
+  obtain ⟨r, hr, hfin⟩ := exists_finite_localization φ.hom hφ
+  have hbasic := top_le_preimage_basicOpen f V htop r hr
+  refine ⟨⟨S.basicOpen r, hU.basicOpen r⟩, hbasic, ?_⟩
+  have := hU.isLocalization_basicOpen r
+  apply hfin Γ(S, S.basicOpen r)
+  change (S.presheaf.map (homOfLE (S.basicOpen_le r)).op ≫
+    (f.appLE (S.basicOpen r) ⊤ hbasic ≫ (Scheme.ΓSpecIso (.of k)).hom)).hom = φ.hom
+  rw [f.map_appLE_assoc]
+
+/-- **Stacks 01TA.** For a morphism from the spectrum of a field `k` to a scheme the following are
+equivalent: it is of finite type; it is locally of finite type; the image has an affine open
+neighbourhood over whose coordinate ring `k` is finite; the image is closed in an affine open
+neighbourhood and `k` is finite over its residue field. -/
 @[stacks 01TA]
 theorem finiteType_specField_tfae {k : Type u} [Field k] {S : Scheme.{u}}
     (f : Spec (.of k) ⟶ S) :
@@ -156,37 +238,7 @@ theorem finiteType_specField_tfae {k : Type u} [Field k] {S : Scheme.{u}}
           Module.Finite (S.residueField ((Scheme.SpecToEquivOfField k S) f).1) k] := by
   tfae_have 1 ↔ 2 :=
     ⟨And.left, fun h => ⟨h, ⟨fun U _ _ => (Set.toFinite (f ⁻¹' U)).isCompact⟩⟩⟩
-  tfae_have 2 → 3 := by
-    intro hf
-    obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
-      S.isBasis_affineOpens.exists_subset_of_mem_open
-        (Set.mem_univ (f (IsLocalRing.closedPoint k))) isOpen_univ
-    let V : S.affineOpens := ⟨U, hU⟩
-    have htop : (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ U := by
-      intro x _; change f x ∈ U
-      rwa [Subsingleton.elim x (IsLocalRing.closedPoint k)]
-    let φ := f.appLE U ⊤ htop ≫ (Scheme.ΓSpecIso (.of k)).hom
-    have hφ : φ.hom.FiniteType :=
-      (RingHom.FiniteType.of_surjective _
-        (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of k)).hom).2).comp
-        (f.finiteType_appLE hU (isAffineOpen_top _) htop)
-    obtain ⟨r, hr, hfin⟩ := exists_finite_localization φ.hom hφ
-    have hbasic : (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ S.basicOpen r := by
-      intro x _; change f x ∈ S.basicOpen r
-      rw [← specMap_appLE_fromSpec f V htop]
-      change Spec.map φ x ∈ hU.fromSpec ⁻¹ᵁ S.basicOpen r
-      rw [hU.fromSpec_preimage_basicOpen]
-      change φ.hom r ∉ x.asIdeal
-      rw [Subsingleton.elim x (IsLocalRing.closedPoint k)]
-      change φ.hom r ∉ IsLocalRing.maximalIdeal k
-      simpa only [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
-        isUnit_iff_ne_zero, not_not] using hr
-    refine ⟨⟨S.basicOpen r, hU.basicOpen r⟩, hbasic, ?_⟩
-    have := hU.isLocalization_basicOpen r
-    apply hfin Γ(S, S.basicOpen r)
-    change (S.presheaf.map (homOfLE (S.basicOpen_le r)).op ≫
-      (f.appLE (S.basicOpen r) ⊤ hbasic ≫ (Scheme.ΓSpecIso (.of k)).hom)).hom = φ.hom
-    rw [f.map_appLE_assoc]
+  tfae_have 2 → 3 := fun _ => exists_affineOpens_finite_appLE f
   tfae_have 3 → 2 := by
     rintro ⟨U, hU, hf⟩
     have hUaff : IsAffineOpen (U.1 : S.Opens) := U.2
@@ -194,33 +246,20 @@ theorem finiteType_specField_tfae {k : Type u} [Field k] {S : Scheme.{u}}
       (IsFinite.SpecMap_iff _).mpr hf
     have : IsOpenImmersion hUaff.fromSpec := hUaff.isOpenImmersion_fromSpec
     rw [← specMap_appLE_fromSpec f U hU]; infer_instance
-  tfae_have 3 ↔ 4 := by
-    constructor
-    · rintro ⟨U, hU, hf⟩
-      have hUaff : IsAffineOpen (U.1 : S.Opens) := U.2
-      let φ := f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom
-      let g := Spec.map φ ≫ hUaff.isoSpec.inv
-      have hgf : g ≫ U.1.ι = f := by
-        dsimp only [g]; rw [Category.assoc, IsAffineOpen.isoSpec_inv_ι]
-        exact specMap_appLE_fromSpec f U hU
-      have : IsFinite (Spec.map φ) := (IsFinite.SpecMap_iff _).mpr hf
-      obtain ⟨hc, he⟩ := (finite_iff_closed_and_finite_residue f g U.1.ι hgf).mp inferInstance
-      exact ⟨U, hU, g (IsLocalRing.closedPoint k),
-        congrArg (fun t : Spec (.of k) ⟶ S => t (IsLocalRing.closedPoint k)) hgf, hc, he⟩
-    · rintro ⟨U, hU, x, hx, hc, he⟩
-      have hUaff : IsAffineOpen (U.1 : S.Opens) := U.2
-      let φ := f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom
-      let g := Spec.map φ ≫ hUaff.isoSpec.inv
-      have hgf : g ≫ U.1.ι = f := by
-        dsimp only [g]; rw [Category.assoc, IsAffineOpen.isoSpec_inv_ι]
-        exact specMap_appLE_fromSpec f U hU
-      have hpoint : g (IsLocalRing.closedPoint k) = x := by
-        apply Subtype.ext
-        change (g ≫ U.1.ι) (IsLocalRing.closedPoint k) = x.1
-        rw [hgf, hx]; rfl
-      have hg : IsFinite g :=
-        (finite_iff_closed_and_finite_residue f g U.1.ι hgf).mpr ⟨hpoint.symm ▸ hc, he⟩
-      exact ⟨U, hU, (IsFinite.SpecMap_iff φ).mp (IsFinite.of_comp (Spec.map φ) hUaff.isoSpec.inv)⟩
+  tfae_have 3 → 4 := by
+    rintro ⟨U, hU, hf⟩
+    obtain ⟨g, hgf, hg⟩ := exists_comp_ι_eq_and_isFinite_iff f U hU
+    obtain ⟨hc, he⟩ := (finite_iff_closed_and_finite_residue f g U.1.ι hgf).mp (hg.mpr hf)
+    exact ⟨U, hU, g (IsLocalRing.closedPoint k),
+      congrArg (fun t : Spec (.of k) ⟶ S => t (IsLocalRing.closedPoint k)) hgf, hc, he⟩
+  tfae_have 4 → 3 := by
+    rintro ⟨U, hU, x, hx, hc, he⟩
+    obtain ⟨g, hgf, hg⟩ := exists_comp_ι_eq_and_isFinite_iff f U hU
+    have hpoint : g (IsLocalRing.closedPoint k) = x := by
+      exact Subtype.ext ((congrArg (fun t : Spec (.of k) ⟶ S => t (IsLocalRing.closedPoint k))
+        hgf).trans hx.symm)
+    exact ⟨U, hU, hg.mp <| (finite_iff_closed_and_finite_residue f g U.1.ι hgf).mpr
+      ⟨hpoint.symm ▸ hc, he⟩⟩
   tfae_finish
 
 end AlgebraicGeometry

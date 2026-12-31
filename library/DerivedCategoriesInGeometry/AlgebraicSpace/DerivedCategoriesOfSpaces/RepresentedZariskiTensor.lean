@@ -5,12 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedQuasicoherentDerivedSquare
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensorAnyModel
-public import Preliminaries.CohomologyOnSites.Monoidal.InterfaceDerivedTensorComparison
-public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategoryCone
+public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorComparison
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 
 /-!
 # Tensor products with derived pullbacks on the étale and the Zariski site of a scheme
@@ -60,8 +61,6 @@ noncomputable section
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -74,15 +73,15 @@ are found. -/
 abbrev RepresentedZariskiDerived (U : BigFppfOver B S hS) : Type (u + 1) :=
   DerivedCategory (SheafOfModules.{u}
     (DCAG.SheafOfModules.Tensor.ringSheaf
-      (J := (representedSchemeRepresentedZariskiRingedToposHom B S hS U).zariskiRingedTopos.J)
-      (representedSchemeRepresentedZariskiRingedToposHom B S hS U).zariskiRingedTopos.O))
+      (J := (representedScheme B S hS U).zariskiRingedTopos.J)
+      (representedScheme B S hS U).zariskiRingedTopos.O))
 
 /-- The derived tensor product on `D(𝒪_{U_0})`, for the ringed site of the Zariski topology of
 `U_0`.  An abbreviation, so that the lemmas on the functors it is composed of apply. -/
 abbrev representedZariskiDerivedTensor (U : BigFppfOver B S hS) :
     RepresentedZariskiDerived U ⥤ RepresentedZariskiDerived U ⥤ RepresentedZariskiDerived U :=
   (DCAG.SheafOfModules.canonicalDerivedTensorProduct.{u, u, u + 1}
-    (representedSchemeRepresentedZariskiRingedToposHom B S hS U).zariskiRingedSite).tensor
+    (representedScheme B S hS U).zariskiRingedSite).tensor
 
 /-- `Lε^*(E ⊗^L N) ≅ Lε^*E ⊗^L Lε^*N` for the comparison `ε` of the small étale and the
 Zariski ringed topos of `U` (Stacks 07A4), naturally in `E` and `N`. -/
@@ -93,11 +92,11 @@ def representedZariskiDerivedPullbackTensorIso (U : BigFppfOver B S hS) :
           (representedZariskiDerivedPullback B S hS U) ⋙
         Functor.uncurry.obj (smallEtaleDerivedTensor B S hS (representedSpace U)) :=
   derivedPullbackTensorIso (X := smallEtaleRingedTopos B S hS (representedSpace U))
-    (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS U).zariskiRingedTopos)
-    (representedZariskiRingedToposHomRepresentedZariskiRingedToposHom B S hS U)
+    (Y := (representedScheme B S hS U).zariskiRingedTopos)
+    (representedZariskiRingedToposHom B S hS U)
     (smallEtaleDerivedTensorProduct B S hS (representedSpace U))
     (DCAG.SheafOfModules.canonicalDerivedTensorProduct.{u, u, u + 1}
-      (representedSchemeRepresentedZariskiRingedToposHom B S hS U).zariskiRingedSite)
+      (representedScheme B S hS U).zariskiRingedSite)
 
 /-- The derived pullback `Lg_0^* : D(𝒪_{U_0}) ⥤ D(𝒪_{V_0})`, for `g_0` read as a morphism of
 Zariski ringed topoi.  An abbreviation, so that the lemmas on the functors it is composed of
@@ -105,8 +104,8 @@ apply. -/
 abbrev representedZariskiToposDerivedPullback :
     RepresentedZariskiDerived U ⥤ RepresentedZariskiDerived V :=
   derivedPullback
-    (X := (representedSchemeRepresentedZariskiRingedToposHom B S hS V).zariskiRingedTopos)
-    (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS U).zariskiRingedTopos)
+    (X := (representedScheme B S hS V).zariskiRingedTopos)
+    (Y := (representedScheme B S hS U).zariskiRingedTopos)
     (B.inclusion.map g.left).zariskiRingedToposHom
 
 /-- `Lε^*(E ⊗^L Lg_0^*N) ≅ Lε^*E ⊗^L Lg^*Lε^*N` for `g : V ⟶ U`: `Lε^*` commutes with the derived
@@ -129,12 +128,12 @@ def representedZariskiDerivedPullbackTensorPullbackIso (E : RepresentedZariskiDe
 /-- A quasi-coherent module `F` on the Zariski site is zero if and only if its pullback `ε^*F` to
 the small étale site is. -/
 theorem isZero_representedZariskiModulePullback_obj_iff
-    {F : (representedSchemeRepresentedZariskiRingedToposHom B S hS U).Modules}
+    {F : (representedScheme B S hS U).Modules}
     (hF : F.IsQuasicoherent) :
-    IsZero ((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS U).obj F) ↔
+    IsZero ((representedZariskiModulePullback B S hS U).obj F) ↔
       IsZero F := by
   refine ⟨fun h ↦ ?_, fun h ↦
-    (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS U).map_isZero h⟩
+    (representedZariskiModulePullback B S hS U).map_isZero h⟩
   have := isIso_of_isIso_representedZariskiModulePullback_map B S hS U hF hF (0 : F ⟶ F)
     ⟨0, h.eq_of_src _ _, h.eq_of_src _ _⟩
   rw [IsZero.iff_id_eq_zero, ← IsIso.hom_inv_id (0 : F ⟶ F), zero_comp]
@@ -167,7 +166,7 @@ lemmas on the functors it is composed of apply. -/
 abbrev representedZariskiTensorPullback (E : RepresentedZariskiDerived V)
     (N : RepresentedZariskiDerived U) : RepresentedZariskiDerived V :=
   ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
-    (representedSchemeRepresentedZariskiRingedToposHom B S hS V).toRingedSpace.sheaf).obj E).obj
+    (representedScheme B S hS V).toRingedSpace.sheaf).obj E).obj
     ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
       ((BigFppfOver.toScheme B S hS).map g).toLRSHom.toShHom).obj N)
 
@@ -181,7 +180,7 @@ def representedZariskiTensorPullbackIso (E : RepresentedZariskiDerived V)
   ((representedZariskiDerivedTensor V).obj E).mapIso
       ((Scheme.Hom.zariskiDerivedPullbackIso ((BigFppfOver.toScheme B S hS).map g)).app N) ≪≫
     ((DCAG.SheafOfModules.DerivedMonoidal.interfaceTensorCanonicalIso
-      (representedSchemeRepresentedZariskiRingedToposHom B S hS V).zariskiRingedSite).app E).app _
+      (representedScheme B S hS V).zariskiRingedSite).app E).app _
 
 /-- If `E` and `N` have quasi-coherent cohomology sheaves, then so has `E ⊗^L Lg_0^*N`
 (Stacks 08DW (1) and 08DX (1)). -/

@@ -58,7 +58,7 @@ import SchemeTheory.PropertiesOfSchemes.AmplePullback.Affine
 import SchemeTheory.Divisors.ReesAlgebra.BlowUp
 import SchemeTheory.Divisors.EffectiveCartierAffineLocal
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Compactification.ShriekComposition
-import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.AlgebraicGeometry.Duality.DualizingComplexUniqueness
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingComplexHomInvertible
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DerivedStalkModel
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.FiniteTwistedInverseImage
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekDualizingComplexOfCharts
@@ -74,7 +74,7 @@ import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.BlowupPropernessAnd
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionStructureSheafCoherent
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissageFiltration
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportTriangulated
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedModules
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FormalFunctionsGeometricStalk
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Proper
@@ -85,7 +85,7 @@ import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerived
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTopDegree
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedSingleCounit
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhoodImmersion
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhood
 import SchemeTheory.Varieties.NumericalIntersection
 import Preliminaries.DerivedCategories.Quotient
 import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
@@ -143,7 +143,7 @@ attribute [local instance] HasDerivedCategory.standard
 `Dualizing.IsDualizingComplex.derivedExtensionScalars_of_isRegularRingHom`. -/
 theorem lem_regular_klt_base_change {S S' : Type u} [CommRing S] [CommRing S'] [IsLocalRing S]
     [IsLocalRing S'] [IsNoetherianRing S] [IsNoetherianRing S'] {f : S →+* S'} [IsLocalHom f]
-    (hf : IsRegularRingHom f) {ω : DerivedCategory (ModuleCat.{u} S)}
+    (hf : RingHom.IsRegular f) {ω : DerivedCategory (ModuleCat.{u} S)}
     (hω : Dualizing.IsDualizingComplex ω) :
     Dualizing.IsDualizingComplex
       ((derivedExtensionScalarsGeneral.{u, u, u} f).functor.obj ω) :=
@@ -151,7 +151,7 @@ theorem lem_regular_klt_base_change {S S' : Type u} [CommRing S] [CommRing S'] [
 
 /-- **Lemma 9.33 (2)**, by `AlgebraicGeometry.isNormal_spec_of_isRegularRingHom`. -/
 theorem lem_regular_klt_pair_normal {S S' : CommRingCat.{u}} [IsNoetherianRing S]
-    [IsNoetherianRing S'] [IsNormal (Spec S)] (φ : S ⟶ S') (hφ : IsRegularRingHom φ.hom) :
+    [IsNoetherianRing S'] [IsNormal (Spec S)] (φ : S ⟶ S') (hφ : RingHom.IsRegular φ.hom) :
     IsNormal (Spec S') :=
   isNormal_spec_of_isRegularRingHom φ hφ
 
@@ -159,7 +159,7 @@ variable {S : Type u} [CommRing S] [IsLocalRing S] [IsNoetherianRing S]
 
 /-- **Lemma 9.33 (3)**, by `IsGRing.isRegularRingHom_adicCompletion`. -/
 theorem lem_regular_klt_cases_completion (hS : IsGRing S) :
-    IsRegularRingHom (algebraMap S (AdicCompletion (maximalIdeal S) S)) ∧
+    RingHom.IsRegular (algebraMap S (AdicCompletion (maximalIdeal S) S)) ∧
       IsLocalHom (algebraMap S (AdicCompletion (maximalIdeal S) S)) ∧
       IsExcellent (AdicCompletion (maximalIdeal S) S) :=
   hS.isRegularRingHom_adicCompletion
@@ -173,7 +173,7 @@ theorem lem_regular_klt_cases_strict_henselization (hS : IsGRing S) {A : Type u}
     let f := ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp
       (algebraMap (AdicCompletion (maximalIdeal S) S) A)).comp
         (algebraMap S (AdicCompletion (maximalIdeal S) S))
-    ∃ _ : IsLocalRing (AdicCompletion (maximalIdeal A) A), IsRegularRingHom f ∧ IsLocalHom f ∧
+    ∃ _ : IsLocalRing (AdicCompletion (maximalIdeal A) A), RingHom.IsRegular f ∧ IsLocalHom f ∧
       IsExcellent (AdicCompletion (maximalIdeal A) A) :=
   hS.isRegularRingHom_adicCompletion_strictHenselization K
 

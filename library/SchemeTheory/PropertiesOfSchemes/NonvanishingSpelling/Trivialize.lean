@@ -2,57 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NonvanishingSpelling/Trivialize.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import SchemeTheory.PropertiesOfSchemes.NonvanishingSpelling.Basic
 
 /-!
-# Stacks Tag 01CY, the trivialization clause, at the scheme spelling
+# A section trivializes an invertible module on its nonvanishing locus
 
-`library/Preliminaries/SheavesOfModules/NonvanishingTrivialize/Basic.lean` proves the trivialization
-clause of Stacks Tag 01CY -- a global section of an invertible module is a basis of that module on
-its nonvanishing locus -- for a **ringed space** with local stalks and a module over the
-`DCAG.SheafOfModules.TensorSheafification` packaging of its structure sheaf, which is the
-  spelling of the tagged statement. Every
-consumer in this repository works with a **scheme** `X`, a module `M : X.Modules` and a global
-section `s : Γ(M, ⊤)`. This file transports the clause to that spelling, across the identification
-of `library/SchemeTheory/PropertiesOfSchemes/NonvanishingSpelling/Basic.lean`.
+A global section `s` of an invertible module `M` on a scheme is a basis of `M` on its nonvanishing
+locus `X_s` ([Stacks, Tag 01CY]).
 
 ## Main results
 
-* `DCAG.NonvanishingSpelling.bijective_smul`: **the elementary content of the clause, and the
-  handle the consumers want.** For every open `W` inside the nonvanishing open of `s`, the map
-  `a ↦ a • s|_W` from `Γ(X, W)` to `Γ(M, W)` is bijective. Stated with Mathlib's
-  `Module Γ(X, U) Γ(M, U)` instance for a scheme, not with the ringed-space substitute
-  `DCAG.NonvanishingTrivialize.moduleSections` that the ringed-space spelling has to introduce.
-* `DCAG.NonvanishingSpelling.existsUnique_smul_eq`: the same statement as a division. Every
-  section of `M` over an open inside `X_s` is `a • s|_W` for exactly one `a : Γ(X, W)`. This is
-  the ratio `t / s` that the Stacks arguments around Tag 01PS and Tag 01CV write down.
-* `DCAG.NonvanishingSpelling.isIso_over_of_le` and
-  `DCAG.NonvanishingSpelling.isIso_over_nonvanishingOpen`: **the clause in the shape the
-  tagged statement gives it**, at the scheme spelling: the morphism `𝒪_X ⟶ M` determined by `s` is
-  an isomorphism after restriction to any open inside `X_s`, in particular to `X_s` itself.
-* `DCAG.NonvanishingSpelling.unitHom_app`: the morphism determined by `s` acts on sections over
-  `W` by multiplication by `s|_W`. This is what connects the two shapes above, and it is the
-  scheme-level restatement of `DCAG.NonvanishingTrivialize.unitHomEquiv_symm_app`.
-
-## The route
-
-There is nothing to prove. `DCAG.NonvanishingSpelling.nonvanishingOpen_symm_eq` identifies the
-two nonvanishing opens, so every hypothesis `W ≤ X_s` at one spelling is one at the other, and the
-remaining differences are definitional: `Γ(X, W)` is `X.presheaf.obj (op W)`, the two scalar
-actions on `Γ(M, W)` are both `(M.val.obj (op W)).isModule`, and the restriction of a global
-section along `W ⟶ ⊤` is the value at `W` of the restriction-compatible family that
-`DCAG.NonvanishingSpelling.sectionsEquiv` produces. Each statement below therefore applies the
-ringed-space theorem to `(sectionsEquiv X M).symm s` and lets the kernel check the spelling.
-
-The open occurs in the *type* of the morphism whose isomorphy the clause asserts, so a rewrite of
-the open inside `IsIso (φ.over U)` is a dependent one and is worth avoiding. It is avoided:
-`isIso_over_of_le` is transported first, with the open appearing only in a hypothesis `U ≤ X_s`
-where the identification is absorbed by `LE.le.trans_eq`, and `isIso_over_nonvanishingOpen` is
-then its instance at `U = X_s`, exactly as in the ringed-space file.
+* `DCAG.NonvanishingSpelling.bijective_smul`: the map `a ↦ a • s` from `Γ(X, W)` to `Γ(M, W)` is
+  bijective for `W ⊆ X_s`.
+* `DCAG.NonvanishingSpelling.isIso_over_nonvanishingOpen`: the morphism `𝒪_X ⟶ M` of `s` is an
+  isomorphism over `X_s`.
 
 ## References
 
@@ -74,42 +42,34 @@ variable (X : Scheme.{u}) (M : X.Modules) [DCAG.Ample.IsInvertibleModule X M]
 
 /-! ### Multiplication by a nonvanishing section -/
 
-/-- **The trivialization clause of Stacks Tag 01CY in elementary terms, at the scheme spelling.**
-Over every open inside the nonvanishing open of a global section `s` of an invertible
-`𝒪_X`-module on a scheme, multiplication by `s` is a bijection from `Γ(X, W)` to `Γ(M, W)`: `s`
-is a basis of `M` there. The scalar action is Mathlib's `Module Γ(X, U) Γ(M, U)`. -/
+/-- Multiplication by a global section `s` of an invertible module `M` is a bijection from `Γ(X, W)`
+to `Γ(M, W)` for every open `W` in the nonvanishing locus of `s` ([Stacks, Tag 01CY]). -/
 theorem bijective_smul (s : Γ(M, ⊤)) {W : X.Opens}
     (hW : W ≤ DCAG.NonvanishingOpen.nonvanishingOpen X M s) :
     Function.Bijective
-      fun a : Γ(X, W) => a • M.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op s :=
+      fun a : Γ(X, W) ↦ a • M.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op s :=
   DCAG.NonvanishingTrivialize.bijective_smul (X := X.toRingedSpace)
     (L := toSheafOfModules X M) ((sectionsEquiv X M).symm s)
     (hW.trans_eq (nonvanishingOpen_symm_eq X M s).symm)
 
-/-- **Division by a nonvanishing section.** Over an open inside the nonvanishing open of `s`,
-every section of `M` is a unique multiple of `s`; the unique scalar is the ratio `t / s`. This is
-`bijective_smul` restated, and it is the form in which the Stacks arguments for ampleness use the
-clause. -/
+/-- Every section of an invertible module `M` over an open in the nonvanishing locus of `s` is `a •
+s` for a unique function `a`. -/
 theorem existsUnique_smul_eq (s : Γ(M, ⊤)) {W : X.Opens}
     (hW : W ≤ DCAG.NonvanishingOpen.nonvanishingOpen X M s) (t : Γ(M, W)) :
     ∃! a : Γ(X, W), a • M.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op s = t :=
   (bijective_smul X M s hW).existsUnique t
 
-/-! ### The trivialization in the shape of the tagged statement -/
+/-! ### The morphism from the structure sheaf -/
 
 omit [DCAG.Ample.IsInvertibleModule X M] in
-/-- The morphism `𝒪_X ⟶ M` determined by a global section `s` acts on the sections over `W` by
-multiplication by `s|_W`. The scheme-level restatement of
-`DCAG.NonvanishingTrivialize.unitHomEquiv_symm_app`, and the bridge between the two shapes of
-the trivialization clause. Needs no invertibility: it is about the morphism, not about `X_s`. -/
+/-- The morphism `𝒪_X ⟶ M` of a global section `s` is multiplication by `s` on sections. -/
 theorem unitHom_app (s : Γ(M, ⊤)) (W : X.Opens) (a : Γ(X, W)) :
     ((toSheafOfModules X M).unitHomEquiv.symm ((sectionsEquiv X M).symm s)).val.app (op W) a
       = a • M.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op s :=
   DCAG.NonvanishingTrivialize.unitHomEquiv_symm_app ((sectionsEquiv X M).symm s) W a
 
-/-- **Stacks Tag 01CY, the trivialization, over an arbitrary open inside the nonvanishing
-locus**, at the scheme spelling: the morphism from the structure sheaf determined by `s` becomes
-an isomorphism after restriction to any open on which `s` does not vanish. -/
+/-- The morphism `𝒪_X ⟶ M` of a global section `s` of an invertible module is an isomorphism over
+every open in the nonvanishing locus of `s`. -/
 theorem isIso_over_of_le (s : Γ(M, ⊤)) {U : X.Opens}
     (hU : U ≤ DCAG.NonvanishingOpen.nonvanishingOpen X M s) :
     IsIso (((toSheafOfModules X M).unitHomEquiv.symm ((sectionsEquiv X M).symm s)).over U) :=
@@ -117,14 +77,11 @@ theorem isIso_over_of_le (s : Γ(M, ⊤)) {U : X.Opens}
     (L := toSheafOfModules X M) ((sectionsEquiv X M).symm s)
     (hU.trans_eq (nonvanishingOpen_symm_eq X M s).symm)
 
-/-- **Stacks Tag 01CY, the trivialization, at the scheme spelling.** A global section of an
-invertible `𝒪_X`-module on a scheme trivializes that module on its nonvanishing open: the
-morphism from the structure sheaf determined by the section is an isomorphism there. -/
+/-- The morphism `𝒪_X ⟶ M` of a global section `s` of an invertible module is an isomorphism over
+the nonvanishing locus of `s` ([Stacks, Tag 01CY]). -/
 instance isIso_over_nonvanishingOpen (s : Γ(M, ⊤)) :
     IsIso (((toSheafOfModules X M).unitHomEquiv.symm ((sectionsEquiv X M).symm s)).over
       (DCAG.NonvanishingOpen.nonvanishingOpen X M s)) :=
   isIso_over_of_le X M s le_rfl
 
 end DCAG.NonvanishingSpelling
-
-end

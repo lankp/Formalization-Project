@@ -2,14 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Stabilizer/EquivalenceRelationTrivial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
 public import Mathlib.CategoryTheory.EquivalenceRelation
 public import Preliminaries.Categories.Limits.PullbackAlongFactoringMono
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.GroupoidSchemes.Stabilizer.Basic
 
 /-!
@@ -32,24 +31,6 @@ a monomorphism along a morphism that factors through it is an isomorphism.
 * `AlgebraicGeometry.isIso_stabilizer_hom`: the stabilizer is the object scheme.
 * `AlgebraicGeometry.locallyQuasiFinite_stabilizer_hom`: hence the stabilizer is locally
   quasi-finite over the object scheme.
-
-## Implementation notes
-
-The last result is the form in which the hypothesis is consumed:
-`AlgebraicGeometry.exists_affine_slice_locallyQuasiFinite`, the library's [Stacks, Tag 04N0],
-asks for `LocallyQuasiFinite (stabilizer G).hom` as an instance, and the implementation notes of
-`Bootstrap/Spaces/Groupoids/EquivalenceRelationQuasiFiniteRefinement.lean`
-name the triviality of the stabilizer of an equivalence-relation groupoid as one of the four
-pieces of substrate that [Stacks, Tag 0489] needs and that this library did not record.  It is
-registered as an instance, so that Tag 04N0 applies to an equivalence-relation groupoid with no
-further argument.
-
-`AlgebraicGeometry.sourceTarget` is formed with the cartesian-monoidal `lift` into `U ⊗ U`, while
-`CategoryTheory.IsEquivalenceRelation` is a condition on the pair `(t, s)` directly; monicity of
-the one from joint monicity of the other is the first result, and is the only place the two
-encodings of the fibre square meet here.  The pre-relation form of the same monomorphism, with
-the binary product `U ⨯ U` instead, is
-`AlgebraicGeometry.GroupoidScheme.mono_groupoidPreRelation`.
 
 ## References
 
@@ -76,7 +57,7 @@ equivalence relation is a monomorphism: the pair is jointly monic, and the two p
 theorem mono_sourceTarget (G : GroupoidScheme S)
     [IsEquivalenceRelation G.target G.source] : Mono (sourceTarget G) := by
   obtain ⟨⟨E⟩⟩ := ‹IsEquivalenceRelation G.target G.source›
-  refine ⟨fun {_} a b h => E.right_cancellation a b ?_ ?_⟩
+  refine ⟨fun {_} a b h ↦ E.right_cancellation a b ?_ ?_⟩
   · simpa using congrArg (· ≫ fst G.objects G.objects) h
   · simpa using congrArg (· ≫ snd G.objects G.objects) h
 
@@ -88,13 +69,13 @@ theorem diagonal_eq_identity_comp_sourceTarget (G : GroupoidScheme S) :
   · simp [diagonal, sourceTarget, G.target_identity]
   · simp [diagonal, sourceTarget, G.source_identity]
 
-/-- **The stabilizer of an equivalence-relation groupoid scheme is its object scheme.** The
+/-- The stabilizer of an equivalence-relation groupoid scheme is its object scheme. The
 diagonal factors through the monomorphism `(t, s)`, so the pullback defining the stabilizer is
 the object scheme itself. -/
 theorem isIso_stabilizer_hom (G : GroupoidScheme S)
     [IsEquivalenceRelation G.target G.source] : IsIso (stabilizer G).hom := by
-  have _ : Mono (sourceTarget G) := mono_sourceTarget G
-  have _ : IsIso (pullback.snd (sourceTarget G) (diagonal G)) :=
+  have : Mono (sourceTarget G) := mono_sourceTarget G
+  have : IsIso (pullback.snd (sourceTarget G) (diagonal G)) :=
     isIso_pullback_snd_of_factors_through_mono (sourceTarget G) (diagonal G) G.identity
       (diagonal_eq_identity_comp_sourceTarget G).symm
   exact inferInstanceAs (IsIso ((Over.forget S).map (pullback.snd (sourceTarget G) (diagonal G))))
@@ -105,7 +86,7 @@ object scheme, being isomorphic to it.  This is the instance that
 asks for. -/
 instance locallyQuasiFinite_stabilizer_hom (G : GroupoidScheme S)
     [IsEquivalenceRelation G.target G.source] : LocallyQuasiFinite (stabilizer G).hom := by
-  have _ := isIso_stabilizer_hom G
+  have := isIso_stabilizer_hom G
   infer_instance
 
 end AlgebraicGeometry

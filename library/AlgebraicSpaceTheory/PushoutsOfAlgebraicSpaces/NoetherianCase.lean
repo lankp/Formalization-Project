@@ -2,50 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NagataCompactification/NoetherianCase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Stacks.ImmersionIntoQuotientStackSubspace
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypePermanence
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RangeOfMonomorphism
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.NoetherianOfFiniteTypeOverIntegers
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsOpenEmbedding
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactOpenSubspace
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.DenseAffine
+public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.EtaleSquareCompactification
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.NoetherianInduction
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Permanence
 
 /-!
-# Nagata's compactification theorem over a base of finite type over `Spec ℤ`
-
-Let `Y` be an algebraic space over `S` which is quasi-compact, quasi-separated and of finite
-type over `Spec ℤ`, and let `f : X ⟶ Y` be separated and of finite type. Then `X` has a
-compactification over `Y`.
-
-`X` is Noetherian, so it has a dense open affine subspace, which has a compactification over
-`Y`. By Noetherian induction there is a maximal open subspace `U ⊆ X` containing it which has a
-compactification over `Y`; `U` is dense. If `U ≠ X`, Stacks 0F4C gives a strictly larger open
-`U ⊂ W ⊆ X` and an elementary distinguished square `(U ⊆ W, V ⟶ W)` with `V` affine and
-`U ×_W V ⟶ U` of dense image. The affine `V` has a compactification over `Y`, so Stacks 0F4B
-gives one of `W`, contradicting maximality. Hence `U = X`.
+# Compactifications over a base of finite type over `Spec ℤ`
 
 ## Main results
 
-* `AlgebraicGeometry.Space.hasCompactification_of_isFiniteType_viewOverIntegers`: the theorem.
-
-## Implementation notes
-
-Stacks 0F4B is the explicit hypothesis `h0F4B`, supplied by
-`AlgebraicGeometry.Space.hasCompactification_of_isElementaryDistinguishedSquare`. It is stated
-as in the source, for an elementary distinguished square `(U₂ ⊆ U, f : U₁ ⟶ U)` in the sense of
-`AlgebraicGeometry.Space.IsElementaryDistinguishedSquare`, over a base which is quasi-compact,
-quasi-separated and of finite type over `Spec ℤ`; quasi-compactness and quasi-separatedness are
-the standing assumptions under which the source defines compactifications.
+* `AlgebraicGeometry.Space.hasCompactification_of_isFiniteType_viewOverIntegers`: a separated
+  morphism of finite type to a quasi-compact and quasi-separated algebraic space of finite type over
+  `Spec ℤ` has a compactification
 
 ## References
 
 * [Stacks Project, Tag 0F4D](https://stacks.math.columbia.edu/tag/0F4D)
-* [Stacks Project, Tag 0F4B](https://stacks.math.columbia.edu/tag/0F4B)
 * [Stacks Project, Tag 0F4C](https://stacks.math.columbia.edu/tag/0F4C)
 -/
 
@@ -61,122 +41,72 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
-/-- A dense range composed into an open embedding: if `g ∘ k` has dense range and `g` is an open
-embedding, then `k` has dense range. -/
-private theorem denseRange_of_comp_isOpenEmbedding {α β γ : Type*} [TopologicalSpace α]
-    [TopologicalSpace β] [TopologicalSpace γ] {k : α → β} {g : β → γ}
-    (hg : Topology.IsOpenEmbedding g) (h : DenseRange (g ∘ k)) : DenseRange k := by
-  have hd := h.preimage hg.isOpenMap
-  rwa [Set.range_comp, Set.preimage_image_eq _ hg.injective] at hd
+/-- If `u : D ⟶ X` is a monomorphism and `D ⟶ X ⟶ Y` has a compactification, so has the morphism
+from the image of `u` to `Y`. -/
+private theorem HasCompactification.range_ι_comp {D X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {u : D ⟶ X} [Mono u] {f : X ⟶ Y} (h : HasCompactification B S hS (u ≫ f)) :
+    HasCompactification B S hS ((Subfunctor.range u).ι ≫ f) := by
+  have e : (asIso (Subfunctor.toRange u)).inv ≫ u = (Subfunctor.range u).ι :=
+    (Iso.inv_comp_eq _).2 (Subfunctor.toRange_ι _).symm
+  rw [← e, Category.assoc]
+  exact HasCompactification.isIso_comp _ h
 
-/-- **Nagata's compactification theorem over a base of finite type over `Spec ℤ`.** Let `Y` be a
-quasi-compact and quasi-separated algebraic space of finite type over `Spec ℤ`, and let
-`f : X ⟶ Y` be separated and of finite type. Then `f` has a compactification.
+/-- Let `Y` be a quasi-compact and quasi-separated algebraic space of finite type over `Spec ℤ`, `X`
+Noetherian and `f : X ⟶ Y` separated and of finite type.  Let `U` be an open subspace of `X`, not
+all of `X`, with a compactification over `Y`.  Then a larger open subspace has one. -/
+private theorem exists_lt_isOpenSubspace_hasCompactification
+    {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
+    (hXN : IsNoetherian B S hS X) (hY : IsAlgebraicSpace B S hS Y)
+    (hYqc : IsQuasiCompactSpace B S hS Y) (hYqs : IsAbsolutelyQuasiSeparated B S hS Y)
+    (hYft : IsFiniteType B (⊤_ Scheme.{u}) B.contains_terminal
+      (terminal.from (viewOverIntegers B S hS Y)))
+    {f : X ⟶ Y} (hsep : IsSeparated B S hS f) (hft : IsFiniteType B S hS f) {U : Subfunctor X}
+    (hU : IsOpenSubspace B S hS U) (htop : U ≠ ⊤) (hUc : HasCompactification B S hS (U.ι ≫ f)) :
+    ∃ W : Subfunctor X, IsOpenSubspace B S hS W ∧ U < W ∧ HasCompactification B S hS (W.ι ≫ f) := by
+  obtain ⟨V, W, hW, hUW, f', hV, hét, -, hsq, -⟩ :=
+    exists_affine_etale_isElementaryDistinguishedSquare B S hS X hX hXN U hU htop
+  have hk : Subfunctor.homOfLe hUW.le ≫ W.ι = U.ι := Subfunctor.homOfLe_ι _
+  have : Mono (Subfunctor.homOfLe hUW.le) := mono_of_mono_fac hk
+  have hWi := isImmersion_of_isOpenImmersion B S hS hW.2
+  have hpft : IsFiniteType B S hS (W.ι ≫ f) :=
+    isFiniteType_comp' B S hS W.ι f hX hY ⟨isLocallyOfFiniteType_of_isImmersion B S hS W.ι hWi,
+      isQuasiCompact_ι_of_isNoetherian B S hS hX hXN hW⟩ hft
+  refine ⟨W, hW, hUW, hasCompactification_of_isElementaryDistinguishedSquare hW.1 hY hYqc hYqs
+    hYft (isSeparated_comp B S hS _ _ (isSeparated_of_isImmersion B S hS hWi) hsep) hpft hsq ?_ ?_⟩
+  · have hlft : IsLocallyOfFiniteType B S hS ((f' ≫ W.ι) ≫ f) :=
+      isLocallyOfFiniteType_comp' B S hS _ f hX hY
+        (isLocallyOfFiniteType_of_isEtale' B S hS _ hét) hft.1
+    rw [Category.assoc] at hlft
+    exact hasCompactification_yoneda_of_isLocallyOfFiniteType hY hYqc hYqs hYft V hV _ hlft
+  · exact HasCompactification.range_ι_comp (by rwa [reassoc_of% hk])
 
-Stacks 0F4B is the hypothesis `h0F4B`. -/
-theorem hasCompactification_of_isFiniteType_viewOverIntegers (hZ : B.Contains (⊤_ Scheme.{u}))
-    (h0F4B : ∀ {U Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hU : IsAlgebraicSpace B S hS U),
-      IsAlgebraicSpace B S hS Y → IsQuasiCompactSpace B S hS Y →
-      IsAbsolutelyQuasiSeparated B S hS hZ Y →
-      IsFiniteType B (⊤_ Scheme.{u}) hZ (terminal.from (viewOverIntegers B S hS hZ Y)) →
-      ∀ p : U ⟶ Y, IsSeparated B S hS p → IsFiniteType B S hS p →
-      ∀ (U₂ : Subfunctor U) {U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f₁ : U₁ ⟶ U),
-        IsElementaryDistinguishedSquare B S hS hU U₂ f₁ →
-        HasCompactification B S hS (f₁ ≫ p) → HasCompactification B S hS (U₂.ι ≫ p) →
-        (letI := pointTopology B S hS U
-         DenseRange (pointsMap B S hS (pullback f₁ U₂.ι) (pullback.fst f₁ U₂.ι ≫ f₁))) →
-        HasCompactification B S hS p)
+/-- Let `Y` be a quasi-compact and quasi-separated algebraic space of finite type over `Spec ℤ`, and
+`f : X ⟶ Y` a separated morphism of finite type.  Then `f` has a compactification. -/
+theorem hasCompactification_of_isFiniteType_viewOverIntegers
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (hYqc : IsQuasiCompactSpace B S hS Y)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y)
-    (hYft : IsFiniteType B (⊤_ Scheme.{u}) hZ (terminal.from (viewOverIntegers B S hS hZ Y)))
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS Y)
+    (hYft : IsFiniteType B (⊤_ Scheme.{u}) B.contains_terminal
+      (terminal.from (viewOverIntegers B S hS Y)))
     (f : X ⟶ Y) (hsep : IsSeparated B S hS f) (hft : IsFiniteType B S hS f) :
     HasCompactification B S hS f := by
-  classical
-  have hXN : IsNoetherian B S hS hZ X :=
-    isNoetherian_of_isFiniteType_of_isQuasiSeparated hZ hX hY f hft
+  have hXN : IsNoetherian B S hS X :=
+    isNoetherian_of_isFiniteType_of_isQuasiSeparated hX hY f hft
       (isQuasiSeparated_of_isSeparated B S hS hsep)
-      (isNoetherian_of_isFiniteType_viewOverIntegers B S hS hZ _ hY hYqs hYft)
-  -- A dense open affine with a compactification.
-  obtain ⟨D, u, -, hu, hdense, hDc⟩ := exists_dense_affine_openImmersion_hasCompactification hZ
+      (isNoetherian_of_isFiniteType_viewOverIntegers B S hS _ hY hYqs hYft)
+  obtain ⟨D, u, -, hu, -, hDc⟩ := exists_dense_affine_openImmersion_hasCompactification
     hX hXN hY hYqc hYqs hYft f hft.1
   have : Mono u := mono_of_isOpenImmersion B S hS u hu
-  let U₀ := Subfunctor.range u
-  have hU₀ : IsOpenSubspace B S hS U₀ :=
-    isOpenSubspace_range_of_isOpenImmersion_of_isAlgebraicSpace B S hS u
-      (isAlgebraicSpace_yoneda B S hS D) hu
-  have hU₀c : HasCompactification B S hS (U₀.ι ≫ f) := by
-    have e : (asIso (Subfunctor.toRange u)).inv ≫ u = U₀.ι :=
-      (Iso.inv_comp_eq _).2 (Subfunctor.toRange_ι _).symm
-    rw [← e, Category.assoc]
-    exact HasCompactification.isIso_comp _ hDc
-  -- A maximal compactifiable open subspace.
-  obtain ⟨U, hU, hU₀U, hUc, hmax⟩ :=
-    exists_maximal_isOpenSubspace_hasCompactification hZ hX hXN f U₀ hU₀ hU₀c
+  obtain ⟨U, hU, -, hUc, hmax⟩ :=
+    exists_maximal_isOpenSubspace_hasCompactification hX hXN f (Subfunctor.range u)
+      (isOpenSubspace_subfunctorRange B S hS
+        (isAlgebraicSpace_yoneda B S hS D) hu) hDc.range_ι_comp
   by_cases htop : U = ⊤
   · subst htop
     have h := HasCompactification.isIso_comp (inv (⊤ : Subfunctor X).ι) hUc
     rwa [IsIso.inv_hom_id_assoc] at h
-  exfalso
-  have hUdense : DenseRange (pointsMap B S hS U.toFunctor U.ι) := by
-    have hfac : (Subfunctor.toRange u ≫ Subfunctor.homOfLe hU₀U) ≫ U.ι = u := by
-      rw [Category.assoc, Subfunctor.homOfLe_ι, Subfunctor.toRange_ι]
-    refine hdense.mono ?_
-    rintro _ ⟨x, rfl⟩
-    rw [← hfac, pointsMap_comp]
-    exact ⟨_, rfl⟩
-  -- Stacks 0F4C.
-  obtain ⟨V, W, hW, hUW, f', hV, hét, -, hEDS, hdense'⟩ :=
-    exists_affine_etale_isElementaryDistinguishedSquare B S hS hZ X hX hXN U hU htop hUdense
-  refine hmax W hW hUW ?_
-  let k : U.toFunctor ⟶ W.toFunctor := Subfunctor.homOfLe hUW.le
-  have hk : k ≫ W.ι = U.ι := Subfunctor.homOfLe_ι _
-  have : Mono k := mono_of_mono_fac hk
-  let U₂ := Subfunctor.range k
-  have hWlft : IsLocallyOfFiniteType B S hS W.ι :=
-    isLocallyOfFiniteType_of_isImmersion B S hS W.ι (isImmersion_of_isOpenImmersion B S hS hW.2)
-  have hpsep : IsSeparated B S hS (W.ι ≫ f) :=
-    isSeparated_comp B S hS _ _
-      (isSeparated_of_isImmersion B S hS (isImmersion_of_isOpenImmersion B S hS hW.2)) hsep
-  have hpft : IsFiniteType B S hS (W.ι ≫ f) :=
-    isFiniteType_comp' B S hS W.ι f hX hY
-      ⟨hWlft, isQuasiCompact_ι_of_isNoetherian B S hS hZ hX hXN hW⟩ hft
-  refine h0F4B hW.1 hY hYqc hYqs hYft (W.ι ≫ f) hpsep hpft U₂ f' hEDS ?_ ?_ ?_
-  · -- The affine étale chart is compactifiable over `Y`.
-    have hlft : IsLocallyOfFiniteType B S hS ((f' ≫ W.ι) ≫ f) :=
-      isLocallyOfFiniteType_comp' B S hS _ f hX hY (isLocallyOfFiniteType_of_isEtale' B S hS _ hét)
-        hft.1
-    rw [Category.assoc] at hlft
-    exact hasCompactification_yoneda_of_isLocallyOfFiniteType hZ hY hYqc hYqs hYft V hV
-      _ hlft
-  · -- The open `U` is compactifiable over `Y`.
-    have e : (asIso (Subfunctor.toRange k)).inv ≫ k = U₂.ι :=
-      (Iso.inv_comp_eq _).2 (Subfunctor.toRange_ι _).symm
-    rw [← e, Category.assoc, ← Category.assoc k, hk]
-    exact HasCompactification.isIso_comp _ hUc
-  · -- The overlap has dense image in `W`.
-    have hcond : pullback.snd U.ι (f' ≫ W.ι) ≫ f' =
-        (pullback.fst U.ι (f' ≫ W.ι) ≫ Subfunctor.toRange k) ≫ U₂.ι := by
-      rw [Category.assoc, Subfunctor.toRange_ι]
-      apply (cancel_mono W.ι).1
-      rw [Category.assoc, Category.assoc, hk, pullback.condition]
-    let φ : pullback U.ι (f' ≫ W.ι) ⟶ pullback f' U₂.ι :=
-      pullback.lift (pullback.snd _ _) (pullback.fst _ _ ≫ Subfunctor.toRange k) hcond
-    have hφ : φ ≫ pullback.fst f' U₂.ι ≫ f' = pullback.fst U.ι (f' ≫ W.ι) ≫ k := by
-      rw [pullback.condition, ← Category.assoc, pullback.lift_snd, Category.assoc,
-        Subfunctor.toRange_ι]
-    have hkdense : DenseRange (pointsMap B S hS U.toFunctor k) := by
-      refine denseRange_of_comp_isOpenEmbedding (isOpenEmbedding_pointsMap B S hS W.ι hW.2) ?_
-      rwa [← pointsMap_comp, hk]
-    have hcomp : DenseRange (pointsMap B S hS _ (pullback.fst U.ι (f' ≫ W.ι) ≫ k)) := by
-      rw [pointsMap_comp]
-      exact hkdense.comp hdense' (continuous_pointsMap B S hS k)
-    refine hcomp.mono ?_
-    rintro _ ⟨x, rfl⟩
-    refine ⟨pointsMap B S hS _ φ x, ?_⟩
-    rw [← hφ, pointsMap_comp B S hS _ φ]
-    rfl
+  obtain ⟨W, hW, hUW, hWc⟩ := exists_lt_isOpenSubspace_hasCompactification hX hXN hY hYqc hYqs
+    hYft hsep hft hU htop hUc
+  exact (hmax W hW hUW hWc).elim
 
 end AlgebraicGeometry.Space
-
-end

@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FibreDimension/Bounded.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Sober.Defs
 public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.RingTheory.KrullDimension.Field
 public import Mathlib.RingTheory.KrullDimension.Polynomial
@@ -14,28 +15,14 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
 
 /-!
-# A uniform bound on the dimensions of the fibres
-
-The fibres of a finite-type morphism over a quasi-compact scheme have uniformly bounded
-dimension. Each fibre is a scheme of finite type over a field, so its local dimension at any
-point is finite; the loci where that local dimension is at most `n` are open and exhaust the
-source, so by compactness finitely many of them suffice and the largest `n` occurring is a
-bound for every fibre at once.
+# Boundedness of the dimensions of the fibres
 
 ## Main results
 
-* `AlgebraicGeometry.exists_topologicalKrullDimAt_le` bounds the local dimension of a scheme
-  locally of finite type over a field by a natural number.
-* `AlgebraicGeometry.exists_topologicalKrullDim_fiber_le` gives a natural-number bound for the
-  topological Krull dimensions of all scheme-theoretic fibres.
-
-## Implementation notes
-
-A finite-type morphism is expressed, following Mathlib, by the typeclasses
-`AlgebraicGeometry.LocallyOfFiniteType` and `AlgebraicGeometry.QuasiCompact`. Quasi-compactness
-of the target is expressed by `CompactSpace`. The bound is a natural number, coerced to the
-extended-valued codomain of `topologicalKrullDim`; this records in particular that every fibre
-has finite dimension.
+* `AlgebraicGeometry.exists_topologicalKrullDim_fiber_le`: the fibres of a morphism of finite type
+  to a quasi-compact scheme have bounded dimension.
+* `AlgebraicGeometry.exists_topologicalKrullDimAt_le`: a scheme locally of finite type over a field
+  has finite local dimension at every point.
 
 ## References
 
@@ -50,7 +37,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A scheme of finite type over a field has finite local dimension at every point. -/
+/-- A scheme locally of finite type over a field has finite local dimension at every point. -/
 theorem exists_topologicalKrullDimAt_le (Z : Scheme.{u}) (k : Type u) [Field k]
     (g : Z ⟶ Spec (.of k)) [LocallyOfFiniteType g] (z : Z) :
     ∃ n : ℕ, topologicalKrullDimAt Z z ≤ n := by
@@ -78,8 +65,8 @@ theorem exists_topologicalKrullDimAt_le (Z : Scheme.{u}) (k : Type u) [Field k]
     obtain ⟨n, rfl⟩ := ENat.ne_top_iff_exists.mp ha
     exact ⟨n, hlocal⟩
 
-/-- **Stacks Project, Tag 0A3V.** The dimensions of the fibres of a finite-type morphism to a
-quasi-compact scheme are bounded by a single natural number. -/
+/-- **Stacks 0A3V.** The dimensions of the fibres of a morphism of finite type to a quasi-compact
+scheme are bounded by a natural number. -/
 @[stacks 0A3V]
 public theorem exists_topologicalKrullDim_fiber_le
     {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f] [QuasiCompact f]

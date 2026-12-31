@@ -2,85 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FormallySmooth/EtaleCovering.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CoproductClopenSubspaces
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Coverings
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.CoproductSummands
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.RelativeProperties
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsPullback
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Coverings
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 
 /-!
-# Stability properties of the étale coverings of algebraic spaces
+# Composition and base change of étale coverings of algebraic spaces
 
-An étale covering of an algebraic space over a scheme is a family of étale morphisms of
-algebraic spaces whose images jointly cover its points; that condition,
-`AlgebraicGeometry.Space.IsEtaleCovering` (**Stacks 041E**), is declared in
-`AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Coverings` alongside the four other
-covering
-conditions of Stacks 03YH. This module proves the three axioms a collection of covering
-families must satisfy to present a topology: a singleton family on an isomorphism is a
-covering, the composites of a family of étale coverings over the members of an étale
-covering form an étale covering of the original algebraic space, and the base change of an
-étale covering along any morphism of algebraic spaces is an étale covering.
+Étale coverings of algebraic spaces are stable under composition and base change.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isEtaleCovering_comp`: **Stacks 041F**, a dependent family of
-  étale coverings composes to an étale covering.
-* `AlgebraicGeometry.Space.isEtaleCovering_pullback`: **Stacks 041F**, the base-change
-  clause.
-
-## Implementation notes
-
-Algebraic spaces are presheaves on the chosen big fppf site satisfying
-`AlgebraicGeometry.IsAlgebraicSpace`, and their morphisms are natural transformations. The
-union of images in the source is expressed as the union of ranges of the induced maps on
-`AlgebraicGeometry.Space.points`. The composite family is indexed by the dependent sum of
-the indexing types and its maps are composites of natural transformations.
-
-The base-change clause is stated for the presheaf fibre product and its first projection,
-which is what a consumer forming the fibre product by hand has; the proof bundles the three
-presheaves with their algebraicity, so that the cartesian square of Stacks 02X2 and the
-base-change stability of étaleness (Stacks 03FU) apply to it, and the joint-surjectivity
-clause is Stacks 03H4.
-
-The joint-surjectivity ingredient of the isomorphism clause, shared by all five covering
-notions of Stacks 03YH, is `AlgebraicGeometry.Space.pointsMap_surjective_of_isIso` in
-`AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CoproductClopenSubspaces`.
+* `AlgebraicGeometry.Space.isEtaleCovering_comp`
+* `AlgebraicGeometry.Space.isEtaleCovering_pullback`
 
 ## References
 
-* [Stacks Project, Tag 041F](https://stacks.math.columbia.edu/tag/041F)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 041F
 -/
 
 @[expose] public section
 
-open CategoryTheory
+open CategoryTheory CategoryTheory.Limits
 
 universe u v w
 
 namespace AlgebraicGeometry.Space
 
-/-- Every point of the target of an étale covering is the image of a point of some member. -/
-private theorem IsEtaleCovering.exists_pointsMap_eq
-    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {I : Type v}
-    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Y : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {f : ∀ i, Y i ⟶ X} (h : IsEtaleCovering B S hS Y f) (p : points B S hS X) :
-    ∃ i q, pointsMap B S hS (Y i) (f i) q = p := by
-  simpa only [Set.mem_iUnion, Set.mem_range] using
-    Set.eq_univ_iff_forall.mp h.jointly_surjective p
-
-/-- An étale covering of each member of an étale covering composes to an
-étale covering of the original algebraic space. -/
+/-- **Stacks 041F.** Étale coverings of the members of an étale covering compose to an étale
+covering. -/
 @[stacks 041F "etale_covering_comp"]
-public theorem isEtaleCovering_comp
+theorem isEtaleCovering_comp
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {I : Type v} (J : I → Type w)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -91,22 +51,18 @@ public theorem isEtaleCovering_comp
     (hf : IsEtaleCovering B S hS Xᵢ f)
     (hg : ∀ i, IsEtaleCovering B S hS (Xᵢⱼ i) (g i)) :
     IsEtaleCovering B S hS
-      (fun ij : (i : I) × J i => Xᵢⱼ ij.1 ij.2)
-      (fun ij => g ij.1 ij.2 ≫ f ij.1) := by
+      (fun ij : (i : I) × J i ↦ Xᵢⱼ ij.1 ij.2)
+      (fun ij ↦ g ij.1 ij.2 ≫ f ij.1) := by
   refine ⟨hf.target_isAlgebraicSpace,
-    (fun ij => (hg ij.1).source_isAlgebraicSpace ij.2),
-    (fun ij => isEtale_comp B S hS ((hg ij.1).etale ij.2) (hf.etale ij.1)), ?_⟩
-  refine Set.eq_univ_iff_forall.mpr fun p => ?_
-  obtain ⟨i, q, rfl⟩ := hf.exists_pointsMap_eq p
-  obtain ⟨j, r, rfl⟩ := (hg i).exists_pointsMap_eq q
-  refine Set.mem_iUnion.mpr ⟨⟨i, j⟩, Set.mem_range.mpr ⟨r, ?_⟩⟩
-  refine Quot.inductionOn r (fun t => ?_)
-  simp only [pointsMap_class]
-  rfl
+    (fun ij ↦ (hg ij.1).source_isAlgebraicSpace ij.2),
+    (fun ij ↦ isEtale_comp B S hS ((hg ij.1).etale ij.2) (hf.etale ij.1)), ?_⟩
+  refine (isJointlySurjective_iff B S hS _ _).2 fun p ↦ ?_
+  obtain ⟨i, q, rfl⟩ := (isJointlySurjective_iff B S hS _ _).1 hf.jointly_surjective p
+  obtain ⟨j, r, rfl⟩ := (isJointlySurjective_iff B S hS _ _).1 (hg i).jointly_surjective q
+  exact ⟨⟨i, j⟩, r, by rw [pointsMap_comp, Function.comp_apply]⟩
 
-/-- **Stacks 041F**, the base-change clause. The first projections of the presheaf fibre
-products of an étale covering of an algebraic space over `S` with a morphism `g` into its
-target form an étale covering of the source of `g`. -/
+/-- **Stacks 041F.** The base change of an étale covering of an algebraic space along a morphism of
+algebraic spaces is an étale covering. -/
 @[stacks 041F "etale_covering_base_change"]
 theorem isEtaleCovering_pullback
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -114,27 +70,21 @@ theorem isEtaleCovering_pullback
     (g : X' ⟶ X) (hX' : IsAlgebraicSpace B S hS X')
     (Y : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (f : ∀ i, Y i ⟶ X)
     (h : IsEtaleCovering B S hS Y f) :
-    IsEtaleCovering B S hS (fun i => CategoryTheory.Limits.pullback g (f i))
-      (fun i => CategoryTheory.Limits.pullback.fst g (f i)) := by
-  let XObj : AlgebraicSpaces B S hS := ⟨X, h.target_isAlgebraicSpace⟩
-  let X'Obj : AlgebraicSpaces B S hS := ⟨X', hX'⟩
-  let YObj (i : I) : AlgebraicSpaces B S hS := ⟨Y i, h.source_isAlgebraicSpace i⟩
-  let gObj : X'Obj ⟶ XObj := ObjectProperty.homMk g
-  let fObj (i : I) : YObj i ⟶ XObj := ObjectProperty.homMk (f i)
-  let pObj (i : I) : AlgebraicSpaces.fiberProduct B S hS gObj (fObj i) ⟶ X'Obj :=
-    ObjectProperty.homMk (CategoryTheory.Limits.pullback.fst g (f i))
-  let qObj (i : I) : AlgebraicSpaces.fiberProduct B S hS gObj (fObj i) ⟶ YObj i :=
-    ObjectProperty.homMk (CategoryTheory.Limits.pullback.snd g (f i))
-  have hsquare (i : I) : CategoryTheory.IsPullback (pObj i) (qObj i) gObj (fObj i) :=
-    AlgebraicSpaces.isPullback_fiberProduct B S hS gObj (fObj i)
-  refine ⟨hX', fun i => isAlgebraicSpace_pullback B S hS g (f i) hX'
-      (h.source_isAlgebraicSpace i) h.target_isAlgebraicSpace,
-    fun i => isEtale_of_isPullback B S hS (qObj i) (pObj i) (fObj i) gObj
-      (hsquare i).flip (h.etale i), ?_⟩
-  refine Set.eq_univ_of_forall fun x' => ?_
-  obtain ⟨i, y, hy⟩ := h.exists_pointsMap_eq (pointsMap B S hS X' g x')
-  obtain ⟨w, hwp, -⟩ := exists_point_of_isPullback B S hS (hsquare i) x' y hy.symm
-  exact Set.mem_iUnion.mpr ⟨i, Set.mem_range.mpr ⟨w, hwp⟩⟩
+    IsEtaleCovering B S hS (fun i ↦ CategoryTheory.Limits.pullback g (f i))
+      (fun i ↦ CategoryTheory.Limits.pullback.fst g (f i)) := by
+  let X₁ : AlgebraicSpaces B S hS := ⟨X, h.target_isAlgebraicSpace⟩
+  let X₁' : AlgebraicSpaces B S hS := ⟨X', hX'⟩
+  let Y₁ (i : I) : AlgebraicSpaces B S hS := ⟨Y i, h.source_isAlgebraicSpace i⟩
+  have hsq (i : I) := AlgebraicSpaces.isPullback_fiberProduct B S hS (F := X₁') (G := Y₁ i)
+    (H := X₁) (ObjectProperty.homMk g) (ObjectProperty.homMk (f i))
+  refine ⟨hX', fun i ↦ (AlgebraicSpaces.fiberProduct B S hS (F := X₁') (G := Y₁ i)
+    (H := X₁) (ObjectProperty.homMk g) (ObjectProperty.homMk (f i))).property,
+    fun i ↦ isEtale_of_isPullback B S hS _ _ _ _ (hsq i).flip (h.etale i),
+    (isJointlySurjective_iff B S hS _ _).2 fun x' ↦ ?_⟩
+  obtain ⟨i, y, hy⟩ := (isJointlySurjective_iff B S hS _ _).1 h.jointly_surjective
+    (pointsMap B S hS X' g x')
+  obtain ⟨w, hw, -⟩ := exists_point_of_isPullback B S hS (hsq i) x' y hy.symm
+  exact ⟨i, w, hw⟩
 
 end AlgebraicGeometry.Space
 

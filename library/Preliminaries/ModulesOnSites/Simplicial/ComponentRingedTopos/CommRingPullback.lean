@@ -2,62 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Simplicial/ComponentRingedTopos/CommRingPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.ToposCommRingImageAdjunction
 
 /-!
-# Dependence of the inverse image of sheaves of commutative rings on the pullback functor
+# The inverse image of sheaves of commutative rings as a functor of the pullback
 
-`DCAG.Sheaves.ToposPullback.pullbackCommRingSheaf J Φ O` transports the commutative ring
-operations of a sheaf of commutative rings `O` along a finite-product-preserving functor `Φ` of
-sheaves of sets. This file records how that construction depends on `Φ`: a natural
-transformation `Φ ⟶ Φ'` induces a map of the transported sheaves of commutative rings, a natural
-isomorphism `Φ ≅ Φ'` induces an isomorphism of the transported functors, and both are the given
-natural transformation on underlying sheaves of sets.
-
-As a consequence, the comparison with restriction along a continuous functor of sites is a
-natural isomorphism of functors (`restrictionCommRingNatIso`), and inverse image along a
-morphism of topoi whose set-level inverse image is isomorphic to restriction — as for a
-cocontinuous and continuous functor of sites — can be compared with restriction on sheaves of
-commutative rings.
+For a functor `Φ` between categories of sheaves of sets that preserves finite products,
+`pullbackCommRingSheaf J Φ 𝒪` is `Φ 𝒪` with the ring operations carried over. A natural
+transformation `Φ ⟶ Φ'` induces a morphism of these sheaves of rings.
 
 ## Main definitions
 
-* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafMapOfNatTrans`: the map of transported
-  sheaves of commutative rings induced by a natural transformation of pullback functors.
-* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafIsoOfNatIso` and
-  `.pullbackCommRingSheafFunctorIsoOfNatIso`: the isomorphism, and the isomorphism of functors,
-  induced by a natural isomorphism of pullback functors.
-* `DCAG.Sheaves.ToposPullback.restrictionCommRingNatIso`: the comparison of
-  `pullbackCommRingSheafFunctor` along restriction with restriction of sheaves of commutative
-  rings, as an isomorphism of functors.
-* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafFunctorId`: its identity case, transporting
-  the operations along the identity functor of sheaves of sets does nothing.
-
-## Implementation notes
-
-The induced map is built sheaf by sheaf and section by section from
-`CategoryTheory.Sheaf.ringObjHom`, which turns a natural transformation of
-finite-product-preserving functors to types into a ring homomorphism between the two
-transported ring structures. That is exactly the data `pullbackCommRingSheaf` is built from, so
-the induced map is the identity in no sense weaker than the construction itself: its underlying
-map of sheaves of sets is the given natural transformation on the nose, which is what
-`pullbackCommRingSheafMapOfNatTrans_forget` records as an `rfl`.
-
-Functoriality in the natural transformation (`pullbackCommRingSheafMapOfNatTrans_id` and
-`_comp`) is definitional, which is what makes `pullbackCommRingSheafIsoOfNatIso` cheap: its two
-identities are the two identities of the given isomorphism.
-
-Equations between morphisms of sheaves of commutative rings are proved by applying
-`sheafCompose J (forget CommRingCat)`, which is faithful because `forget CommRingCat` is, and
-then appealing to the two `_forget` lemmas. This is cheaper than the route through
-`fullyFaithfulForgetCommRingSheaf` used in
-`library/Preliminaries/ModulesOnSites/Sheaf/ToposCommRingImageAdjunction.lean`, because the
-hypotheses needed to mention the underlying sheaf of sets are present here anyway.
+* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafMapOfNatTrans`: the morphism of sheaves of rings
+  induced by a natural transformation.
+* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafIsoOfNatIso`,
+  `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafFunctorIsoOfNatIso`: the isomorphisms induced by
+  a natural isomorphism.
+* `DCAG.Sheaves.ToposPullback.restrictionCommRingNatIso`: for the restriction along a continuous
+  functor, the inverse image is the restriction of sheaves of commutative rings.
+* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafFunctorId`: for the identity, the inverse image
+  is the identity.
 
 ## References
 
@@ -88,10 +57,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   {Φ Φ' : Sheaf K (Type ww') ⥤ Sheaf J (Type ww)}
   [PreservesFiniteProducts Φ] [PreservesFiniteProducts Φ']
 
-/-- A natural transformation of finite-product-preserving functors of sheaves of sets induces a
-map of the sheaves of commutative rings obtained by transporting the operations of `O` along
-them. On sections it is the given natural transformation, read as a ring homomorphism by
-`CategoryTheory.Sheaf.ringObjHom`. -/
+/-- The morphism of sheaves of commutative rings induced by a natural transformation `Φ ⟶ Φ'` of
+functors that preserve finite products. -/
 noncomputable def pullbackCommRingSheafMapOfNatTrans (e : Φ ⟶ Φ')
     (O : Sheaf K CommRingCat.{ww'}) :
     pullbackCommRingSheaf J Φ O ⟶ pullbackCommRingSheaf J Φ' O :=
@@ -110,7 +77,7 @@ noncomputable def pullbackCommRingSheafMapOfNatTrans (e : Φ ⟶ Φ')
 omit [J.HasSheafCompose (forget RingCat.{ww})]
   [J.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
   [K.HasSheafCompose (forget₂ CommRingCat.{ww'} RingCat.{ww'})] in
-/-- Transporting along the identity natural transformation does nothing. -/
+/-- The identity natural transformation induces the identity. -/
 lemma pullbackCommRingSheafMapOfNatTrans_id (O : Sheaf K CommRingCat.{ww'}) :
     pullbackCommRingSheafMapOfNatTrans J (𝟙 Φ) O = 𝟙 (pullbackCommRingSheaf J Φ O) :=
   rfl
@@ -118,7 +85,7 @@ lemma pullbackCommRingSheafMapOfNatTrans_id (O : Sheaf K CommRingCat.{ww'}) :
 omit [J.HasSheafCompose (forget RingCat.{ww})]
   [J.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
   [K.HasSheafCompose (forget₂ CommRingCat.{ww'} RingCat.{ww'})] in
-/-- Transporting along a composite is the composite of the transports. -/
+/-- A composite of natural transformations induces the composite of the induced morphisms. -/
 lemma pullbackCommRingSheafMapOfNatTrans_comp
     {Φ'' : Sheaf K (Type ww') ⥤ Sheaf J (Type ww)} [PreservesFiniteProducts Φ'']
     (a : Φ ⟶ Φ') (b : Φ' ⟶ Φ'') (O : Sheaf K CommRingCat.{ww'}) :
@@ -126,9 +93,8 @@ lemma pullbackCommRingSheafMapOfNatTrans_comp
       pullbackCommRingSheafMapOfNatTrans J a O ≫ pullbackCommRingSheafMapOfNatTrans J b O :=
   rfl
 
-/-- A natural isomorphism of finite-product-preserving functors of sheaves of sets induces an
-isomorphism of the sheaves of commutative rings obtained by transporting the operations of `O`
-along them. -/
+/-- The isomorphism of sheaves of commutative rings induced by a natural isomorphism `Φ ≅ Φ'` of
+functors that preserve finite products. -/
 noncomputable def pullbackCommRingSheafIsoOfNatIso (e : Φ ≅ Φ')
     (O : Sheaf K CommRingCat.{ww'}) :
     pullbackCommRingSheaf J Φ O ≅ pullbackCommRingSheaf J Φ' O where
@@ -149,8 +115,7 @@ variable [J.HasSheafCompose (forget CommRingCat.{ww})]
 omit [J.HasSheafCompose (forget RingCat.{ww})]
   [J.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
   [K.HasSheafCompose (forget₂ CommRingCat.{ww'} RingCat.{ww'})] in
-/-- On underlying sheaves of sets, the isomorphism induced by a natural isomorphism of pullback
-functors is that natural isomorphism. -/
+/-- On underlying sheaves of sets, the isomorphism induced by a natural isomorphism `e` is `e`. -/
 @[simp]
 lemma pullbackCommRingSheafIsoOfNatIso_hom_forget (e : Φ ≅ Φ')
     (O : Sheaf K CommRingCat.{ww'}) :
@@ -159,7 +124,8 @@ lemma pullbackCommRingSheafIsoOfNatIso_hom_forget (e : Φ ≅ Φ')
       e.hom.app ((sheafCompose K (forget CommRingCat.{ww'})).obj O) :=
   rfl
 
-/-- The isomorphism of functors induced by a natural isomorphism of pullback functors. -/
+/-- The isomorphism of functors on sheaves of commutative rings induced by a natural isomorphism `Φ
+≅ Φ'`. -/
 noncomputable def pullbackCommRingSheafFunctorIsoOfNatIso (e : Φ ≅ Φ') :
     pullbackCommRingSheafFunctor J Φ ≅ pullbackCommRingSheafFunctor J Φ' :=
   NatIso.ofComponents (pullbackCommRingSheafIsoOfNatIso J e) fun a ↦ by
@@ -191,9 +157,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   [K.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
   (G : C ⥤ D) [G.IsContinuous J K]
 
-/-- **The comparison with restriction, as an isomorphism of functors.** For a continuous functor
-of sites, transporting the commutative ring operations along restriction of sheaves of sets is
-restriction of sheaves of commutative rings. Its components are `restrictionCommRingIso`. -/
+/-- For a continuous functor of sites, the inverse image of sheaves of commutative rings along the
+restriction of sheaves of sets is the restriction of sheaves of commutative rings. -/
 noncomputable def restrictionCommRingNatIso :
     pullbackCommRingSheafFunctor J (G.sheafPushforwardContinuous (Type ww) J K) ≅
       G.sheafPushforwardContinuous CommRingCat.{ww} J K :=
@@ -214,9 +179,7 @@ variable {C : Type uu} [Category.{vv} C] (J : GrothendieckTopology C)
   [J.HasSheafCompose (forget RingCat.{ww})]
   [J.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
 
-/-- **Transporting the operations along the identity does nothing.** Transporting the commutative
-ring operations of sheaves along the identity functor of sheaves of sets is isomorphic to the
-identity functor of sheaves of commutative rings. -/
+/-- The inverse image of sheaves of commutative rings along the identity is the identity. -/
 noncomputable def pullbackCommRingSheafFunctorId :
     pullbackCommRingSheafFunctor J (𝟭 (Sheaf J (Type ww))) ≅ 𝟭 (Sheaf J CommRingCat.{ww}) :=
   restrictionCommRingNatIso J J (𝟭 C)

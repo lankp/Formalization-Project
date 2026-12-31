@@ -2,12 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/ZeroSchemeExactSequence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Topology.Sheaves.LocallySurjective
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Preliminaries.ModulesOnSites.Sheaf.PushforwardRightExact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import Preliminaries.SheavesOfModules.ClosedPushforward.Basic
 public import SchemeTheory.Divisors.ZeroSchemeFactorization
 public import SchemeTheory.Divisors.ZeroSchemeRegular
@@ -16,48 +17,18 @@ public import SchemeTheory.Divisors.ZeroSchemeSequence
 /-!
 # The exact sequence of a regular section
 
-Let `L` be an invertible module on a scheme `X`, let `s` be a global section of `L`, write
-`f : 𝒪_X ⟶ L` for multiplication by `s` and let `i : Z(s) ⟶ X` be the inclusion of the zero
-scheme of `s` ([Stacks, Tag 02OQ]). [Stacks, Tag 0C6K](https://stacks.math.columbia.edu/tag/0C6K)
-asserts two things:
-
-1. the unit `g : L ⟶ i_* i^* L` of the pullback–pushforward adjunction realizes `i_* i^* L` as
-   the cokernel of `f`, i.e. there is an isomorphism `e : coker f ≅ i_* i^* L` with
-   `coker.π f ≫ e.hom = g`;
-2. if `s` is a nonzerodivisor ([Stacks, Tag 01WY]) then
-   `0 ⟶ 𝒪_X ⟶ L ⟶ i_* i^* L ⟶ 0` is short exact.
-
-Both are proved here.
+Let `s` be a global section of an invertible module `L` on a scheme `X`, let `f : 𝒪_X ⟶ L` be
+multiplication by `s`, let `i : Z(s) ⟶ X` be the zero scheme of `s` and `g : L ⟶ i_* i^* L` the unit
+of the adjunction. The morphism `g` is a cokernel of `f`, and if `s` is regular then `0 ⟶ 𝒪_X ⟶ L ⟶
+i_* i^* L ⟶ 0` is short exact ([Stacks, Tag 0C6K]).
 
 ## Main results
 
-* `AlgebraicGeometry.exists_cokernelIso_unit_zeroScheme`: the unit `g` realizes `i_* i^* L` as the
-  cokernel of `f`.
-* `AlgebraicGeometry.shortExact_zeroScheme_of_isRegularSection`: for a regular section,
-  `0 ⟶ 𝒪_X ⟶ L ⟶ i_* i^* L ⟶ 0` is short exact.
-* `AlgebraicGeometry.section_comp_unit_zeroScheme_eq_zero`: the composite `𝒪_X ⟶ L ⟶ i_* i^* L`
-  vanishes.
-* `AlgebraicGeometry.smul_eq_zero_of_mem_ker_subschemeι`: the defining ideal of the zero scheme
-  annihilates any quotient of `L` that kills `s`.
-
-## Implementation notes
-
-Sections of `𝒪_X`-modules are written in the `Γ` API of
-`Mathlib/AlgebraicGeometry/Modules/Sheaf.lean` (`Γ(M, U)`,
-`AlgebraicGeometry.Scheme.Modules.Hom.app`, `AlgebraicGeometry.Scheme.Modules.map_smul`)
-throughout, which is the spelling the zero-scheme API already uses and the one the
-`Module Γ(X, U) Γ(M, U)` instance is found at. The `ModuleCat` spelling `M.val.obj (op U)` works
-too, but mixing them does not: `Γ(X, U)` scalars acting on a `ModuleCat`-spelled section fails
-instance search.
-
-The one declaration that needs
-`attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules …` is
-`AlgebraicGeometry.isLocallySurjective_mapPresheaf_of_epi`, because `Epi` in `X.Modules` and `Epi`
-in `SheafOfModules X.ringCatSheaf` are different statements about the same morphism — the
-`Category X.Modules` instance has its own `Hom` field — and
-`DCAG.SheafOfModules.EpiMono.isLocallySurjective_of_epi` is stated for the latter. The attribute
-is confined to that declaration with `in`, because file-wide it makes `p.app` resolve through
-`SheafOfModules.Hom` and the `Γ`-level field notation stops working.
+* `AlgebraicGeometry.exists_cokernelIso_unit_zeroScheme`
+* `AlgebraicGeometry.shortExact_zeroScheme_of_isRegularSection`
+* `AlgebraicGeometry.section_comp_unit_zeroScheme_eq_zero`: multiplication by `s` followed by
+  restriction to its zero scheme is zero
+* `AlgebraicGeometry.smul_eq_zero_of_mem_ker_subschemeι`
 
 ## References
 
@@ -94,9 +65,9 @@ theorem isLocallySurjective_mapPresheaf_of_epi {A B : X.Modules} (p : A ⟶ B) [
     TopCat.Presheaf.IsLocallySurjective (Scheme.Modules.Hom.mapPresheaf p) :=
   DCAG.SheafOfModules.EpiMono.isLocallySurjective_of_epi p
 
-variable [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
+variable [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
 
-/-- **The pullback of a global section to its own zero scheme vanishes.** -/
+/-- The pullback of a global section to its own zero scheme vanishes. -/
 theorem pullbackGlobalSections_subschemeι_zeroScheme_eq_zero (s : Γ(L, ⊤)) :
     pullbackGlobalSections (zeroScheme X L s).subschemeι L s = 0 :=
   (pullbackSection_eq_zero_iff_factorsThrough_zeroScheme X L s
@@ -131,7 +102,7 @@ theorem sectionsMap_unit_zeroScheme_eq_zero (s : L.sections) :
     rw [htop, map_zero]
   exact h.symm.trans hmap
 
-/-- **Multiplication by `s` followed by restriction to its zero scheme is zero.** -/
+/-- Multiplication by `s` followed by restriction to its zero scheme is zero. -/
 theorem section_comp_unit_zeroScheme_eq_zero (s : L.sections) :
     let i := (zeroScheme X L (s.eval (op ⊤))).subschemeι
     let O : X.Modules := SheafOfModules.unit X.ringCatSheaf
@@ -144,10 +115,21 @@ theorem section_comp_unit_zeroScheme_eq_zero (s : L.sections) :
   exact PresheafOfModules.sections_ext _ _ fun U =>
     (sectionsMap_unit_zeroScheme_eq_zero X L s U).trans rfl
 
-/-- **The defining ideal of the zero scheme annihilates every quotient of `L` that kills `s`.** If
-`p : L ⟶ M` is an epimorphism of `𝒪_X`-modules killing the section `s`, then every function on an
-open `U` lying in the kernel of the comorphism of `Z(s) ⟶ X` annihilates every section of `M` over
-`U`. -/
+/-- If `p : L ⟶ M` kills the section `s` and `L` is trivial over the affine open `W`, then the ideal
+of `Z(s)` over `W` annihilates the image of `Γ(L, W)`. -/
+private lemma smul_app_eq_zero_of_mem_ideal_zeroScheme (s : L.sections) {M : X.Modules} (p : L ⟶ M)
+    (hp : ∀ W : X.Opens, Scheme.Modules.Hom.app p W
+      (L.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op (s.eval (op ⊤))) = 0)
+    (W : X.affineOpens) (e : Γ(L, W.1) ≃ₗ[Γ(X, W.1)] Γ(X, W.1)) (l : Γ(L, W.1)) (a : Γ(X, W.1))
+    (ha : a ∈ (zeroScheme X L (s.eval (op ⊤))).ideal W) :
+    a • Scheme.Modules.Hom.app p W.1 l = 0 := by
+  rw [zeroScheme_ideal_of_trivialization X L (s.eval (op ⊤)) W e _ rfl] at ha
+  obtain ⟨b, hb⟩ := smul_eq_of_coordinate e _ l a ha
+  rw [← Scheme.Modules.Hom.app_smul, hb, Scheme.Modules.Hom.app_smul, hp, smul_zero]
+
+/-- If `p : L ⟶ M` is an epimorphism of `𝒪_X`-modules killing the section `s`, then every function
+on an open `U` lying in the kernel of the comorphism of `Z(s) ⟶ X` annihilates every section of `M`
+over `U`. -/
 theorem smul_eq_zero_of_mem_ker_subschemeι (s : L.sections) (M : X.Modules) (p : L ⟶ M) [Epi p]
     (hp : ∀ W : X.Opens, Scheme.Modules.Hom.app p W
       (L.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op (s.eval (op ⊤))) = 0)
@@ -165,42 +147,20 @@ theorem smul_eq_zero_of_mem_ker_subschemeι (s : L.sections) (M : X.Modules) (p 
   have hWU : W.1 ≤ U := hWV₀.trans hV₀
   refine ⟨W.1, hWU, hxW, ?_⟩
   have hπ : Scheme.Modules.Hom.app p W.1 (L.presheaf.map (homOfLE hWV₀).op l) =
-      M.presheaf.map (homOfLE hWU).op m := by
-    calc Scheme.Modules.Hom.app p W.1 (L.presheaf.map (homOfLE hWV₀).op l)
-        = M.presheaf.map (homOfLE hWV₀).op (Scheme.Modules.Hom.app p V₀ l) :=
-          CategoryTheory.congr_fun
-            ((Scheme.Modules.Hom.mapPresheaf p).naturality (homOfLE hWV₀).op) l
-      _ = M.presheaf.map (homOfLE hWV₀).op (M.presheaf.map (homOfLE hV₀).op m) :=
-          congrArg (ConcreteCategory.hom (M.presheaf.map (homOfLE hWV₀).op)) hl
-      _ = M.presheaf.map (homOfLE hWU).op m := by
-          rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
-          rfl
-  set t := L.presheaf.map (homOfLE (le_top : W.1 ≤ ⊤)).op (s.eval (op ⊤))
-  have ht0 : Scheme.Modules.Hom.app p W.1 t = 0 := hp W.1
-  have hideal : (zeroScheme X L (s.eval (op ⊤))).ideal W =
-      Ideal.span ({e t} : Set Γ(X, W.1)) :=
-    zeroScheme_ideal_of_trivialization X L (s.eval (op ⊤)) W e _ rfl
-  have haI : X.presheaf.map (homOfLE hWU).op a ∈
-      Ideal.span ({e t} : Set Γ(X, W.1)) := by
-    rw [← hideal, ← (zeroScheme X L (s.eval (op ⊤))).ker_subschemeι_app W]
+      M.presheaf.map (homOfLE hWU).op m :=
+    (CategoryTheory.congr_fun
+      ((Scheme.Modules.Hom.mapPresheaf p).naturality (homOfLE hWV₀).op) l).trans
+        ((congrArg (ConcreteCategory.hom (M.presheaf.map (homOfLE hWV₀).op)) hl).trans
+          (CategoryTheory.congr_fun
+            (M.presheaf.map_comp (homOfLE hV₀).op (homOfLE hWV₀).op) m).symm)
+  have haI : X.presheaf.map (homOfLE hWU).op a ∈ (zeroScheme X L (s.eval (op ⊤))).ideal W := by
+    rw [← (zeroScheme X L (s.eval (op ⊤))).ker_subschemeι_app W]
     exact (DCAG.ClosedImmersion.closedQuotientOfClosedImmersion
       (zeroScheme X L (s.eval (op ⊤))).subschemeι).map_mem_kernelIdeal (homOfLE hWU).op a ha
-  obtain ⟨b, hb⟩ := smul_eq_of_coordinate e t
-    (L.presheaf.map (homOfLE hWV₀).op l) (X.presheaf.map (homOfLE hWU).op a) haI
-  calc M.presheaf.map (homOfLE hWU).op (a • m)
-      = X.presheaf.map (homOfLE hWU).op a • M.presheaf.map (homOfLE hWU).op m :=
-        M.map_smul _ _ _
-    _ = X.presheaf.map (homOfLE hWU).op a •
-          Scheme.Modules.Hom.app p W.1 (L.presheaf.map (homOfLE hWV₀).op l) := by rw [hπ]
-    _ = Scheme.Modules.Hom.app p W.1
-          (X.presheaf.map (homOfLE hWU).op a • L.presheaf.map (homOfLE hWV₀).op l) :=
-        (Scheme.Modules.Hom.app_smul p _ _).symm
-    _ = Scheme.Modules.Hom.app p W.1
-          (b • t) := by rw [hb]
-    _ = b • Scheme.Modules.Hom.app p W.1 t :=
-        Scheme.Modules.Hom.app_smul p _ _
-    _ = 0 := by rw [ht0, smul_zero]
-    _ = M.presheaf.map (homOfLE hWU).op 0 := (map_zero _).symm
+  have h := smul_app_eq_zero_of_mem_ideal_zeroScheme X L s p hp W e
+    (L.presheaf.map (homOfLE hWV₀).op l) _ haI
+  rw [hπ] at h
+  exact (M.map_smul _ _ _).trans (h.trans (map_zero _).symm)
 
 /-- In an adjunction `P ⊣ R`, if `P` kills `f` and the unit is an isomorphism at `coker f`, then
 `R (P N)` *is* the cokernel of `f`, compatibly with the unit. -/
@@ -233,9 +193,7 @@ theorem exists_cokernelIso_of_isIso_unit_app {A B : Type*} [Category A] [Categor
 
 /-- For an invertible module `L` on a scheme `X` and a global section `s`, the unit of the
 pullback–pushforward adjunction along the inclusion `i` of the zero scheme `Z(s)` realizes
-`i_* i^* L` as the cokernel of multiplication by `s`.
-
-No regularity hypothesis on `s` is needed. -/
+`i_* i^* L` as the cokernel of multiplication by `s`. -/
 @[stacks 0C6K "regular_section_sequence"]
 theorem exists_cokernelIso_unit_zeroScheme (s : L.sections) :
     let i := (zeroScheme X L (s.eval (op ⊤))).subschemeι
@@ -256,8 +214,9 @@ theorem exists_cokernelIso_unit_zeroScheme (s : L.sections) :
       rw [one_smul] at h
       exact h
     have h2 : Scheme.Modules.Hom.app (f ≫ cokernel.π f) W (1 : Γ(X, W)) = 0 := by
-      rw [cokernel.condition f, Scheme.Modules.Hom.zero_app]
-      rfl
+      rw [cokernel.condition f]
+      exact ConcreteCategory.congr_hom
+        (Scheme.Modules.Hom.zero_app (M := O) (N := cokernel f) (U := W)) (1 : Γ(X, W))
     rw [← hf1]
     exact h2
   have hiso : IsIso ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app (cokernel f)) :=

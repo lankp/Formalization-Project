@@ -2,44 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/ZariskiModuleChartComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Descent.ZariskiQuasicoherentDescent
-public import Preliminaries.SheavesOnSpaces.Sheaves.Modules.ModuleGlueing.Basic
-public import Preliminaries.Stacks.Sites.Descent.OfRefinement
-public import Preliminaries.SitesAndSheaves.Descent.SingletonCoalgebraObj
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import SchemeTheory.TopologiesOnSchemes.Fppf
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.ResidueField
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Criteria
+public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
+public import SchemeTheory.Descent.FpqcLocalAtTarget
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Presheaf.MonoidalClosed
+public import Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction
+public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
+public import Preliminaries.CommutativeAlgebra.Ideal.GoingUpGoingDown.Defs
+public import SchemeTheory.Descent.ZariskiHomAmalgamation
 
 /-!
-# The chart comparison for descent of modules along an open covering
+# Morphisms of restrictions of modules on sections
 
-This file supplies the dictionary between a descent datum for the pullback pseudofunctor of
-sheaves of modules along a covering by open subschemes and the glueing data of sheaves of
-`O`-modules of Stacks 00AM.  It is the input of the effectivity half of Stacks 023E, which is
-reduced in `library/SchemeTheory/Descent/ZariskiQuasicoherentDescent.lean` to the single
-statement `AlgebraicGeometry.ZariskiEssSurjToDescentDataOpens`.
+A morphism of the restrictions to an open `W` of two sheaves of modules on a scheme induces a linear
+map of the modules of sections over every open `V ≤ W`.  This map is functorial, commutes with
+restriction, and determines the morphism.
 
-The transition morphisms of a descent datum are indexed by an *arbitrary* object mapping to two
-members of the family, while a glueing datum compares sections over the *opens* contained in two
-members.  Translating between the two needs, for an open `V` contained in a member `W`, a
-comparison of the pullback to `V` of the pushforward of a module on `W` with the pullback along
-the inclusion `V ⟶ W`: this is `AlgebraicGeometry.openChartIso`.  Its compatibility with further
-pullback, `AlgebraicGeometry.pullHom_openChartIso_hom`, is what makes the transitions of the
-glueing datum compatible with restriction.
+## Main definitions
+
+* `AlgebraicGeometry.localAppFun`: the map of sections over `V`, as a function.
+* `AlgebraicGeometry.localAppEquiv`: the linear equivalence induced by an isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.localApp_comp`, `AlgebraicGeometry.localApp_id`: the sections map of a
-  morphism of restrictions is functorial.
-* `AlgebraicGeometry.app_comp_localApp`, `AlgebraicGeometry.restrictFunctor_map_comp_eq` and
-  `AlgebraicGeometry.pullback_map_comp_eq`: the three steps that promote an identity of sections
-  maps to an identity of morphisms of pullbacks along an open immersion.
+* `AlgebraicGeometry.localApp_comp`, `AlgebraicGeometry.localApp_id`: functoriality.
+* `AlgebraicGeometry.hom_ext_of_localApp_image`: a morphism of restrictions is determined by its
+  maps of sections.
+* `AlgebraicGeometry.restrictFunctor_map_comp_eq`: a triangle of morphisms of restrictions commutes
+  if it commutes on sections.
 
 ## References
 
 * [Stacks Project, Tag 00AM](https://stacks.math.columbia.edu/tag/00AM)
-* [Stacks Project, Tag 023E](https://stacks.math.columbia.edu/tag/023E)
 -/
 
 @[expose] public section
@@ -57,13 +66,13 @@ section LocalApp
 
 variable {X : Scheme.{u}} {W : X.Opens}
 
-/-- A round trip of restriction maps of a module inside a longer composite is the identity. -/
+/-- The composite of two restriction maps of a module from an open to itself is the identity. -/
 lemma presheaf_map_round_assoc (M : X.Modules) {P Q : (X.Opens)ᵒᵖ} (h₁ : P ⟶ Q) (h₂ : Q ⟶ P)
     {Z : Ab} (k : M.presheaf.obj P ⟶ Z) :
     M.presheaf.map h₁ ≫ M.presheaf.map h₂ ≫ k = k := by
   rw [presheaf_map_comp₂_assoc M h₁ h₂ (𝟙 _), CategoryTheory.Functor.map_id, Category.id_comp]
 
-/-- `AlgebraicGeometry.localApp` is multiplicative. -/
+/-- The map of sections of a composite is the composite of the maps of sections. -/
 lemma localApp_comp {A B C : X.Modules}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι)
     (ψ : Scheme.Modules.restrict B W.ι ⟶ Scheme.Modules.restrict C W.ι)
@@ -72,14 +81,14 @@ lemma localApp_comp {A B C : X.Modules}
   simp only [localApp, Scheme.Modules.Hom.comp_app, Category.assoc]
   rw [presheaf_map_round_assoc B _ _, Iso.hom_inv_id_assoc]
 
-/-- `AlgebraicGeometry.localApp` is unital. -/
+/-- The map of sections of the identity is the identity. -/
 lemma localApp_id (A : X.Modules) (V : X.Opens) (hV : V ≤ W) :
     localApp (𝟙 (Scheme.Modules.restrict A W.ι)) V hV = 𝟙 _ := by
   simp only [localApp, Scheme.Modules.Hom.id_app, Category.id_comp, Iso.inv_hom_id_assoc]
   rw [presheaf_map_comp₂ A _ _ (𝟙 _), CategoryTheory.Functor.map_id]
 
-/-- The sections map of the restriction of a global morphism, at an open of the form
-`W.ι ''ᵁ U`, is the component of that morphism. -/
+/-- The map of sections over `W.ι ''ᵁ U` of the restriction of a morphism of modules on `X` is
+the component of that morphism. -/
 lemma localApp_restrictFunctor_map_image {A B : X.Modules} (ψ : A ⟶ B) (U : W.toScheme.Opens) :
     localApp ((Scheme.Modules.restrictFunctor W.ι).map ψ) (W.ι ''ᵁ U)
         (Scheme.Opens.ι_image_le W U) = ψ.app (W.ι ''ᵁ U) := by
@@ -87,14 +96,14 @@ lemma localApp_restrictFunctor_map_image {A B : X.Modules} (ψ : A ⟶ B) (U : W
   simp only [Scheme.Modules.restrictAppIso, Iso.refl_inv, Iso.refl_hom]
   exact (Category.id_comp _).trans (Category.comp_id _)
 
-/-- The sections map over `V ≤ W` of a morphism of the restrictions to `W`, as a function on the
-underlying types of the modules of sections. -/
+/-- The map of sections over `V ≤ W` of a morphism of the restrictions to `W`, as a function on
+the modules of sections. -/
 noncomputable def localAppFun {A B : X.Modules}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι) (V : X.Opens)
     (hV : V ≤ W) : ToType (A.val.obj (op V)) → ToType (B.val.obj (op V)) :=
   fun s ↦ ConcreteCategory.hom (localApp φ V hV) s
 
-/-- `AlgebraicGeometry.localAppFun` is multiplicative. -/
+/-- `localAppFun` of a composite is the composite. -/
 lemma localAppFun_comp {A B C : X.Modules}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι)
     (ψ : Scheme.Modules.restrict B W.ι ⟶ Scheme.Modules.restrict C W.ι)
@@ -102,20 +111,20 @@ lemma localAppFun_comp {A B C : X.Modules}
     localAppFun (φ ≫ ψ) V hV s = localAppFun ψ V hV (localAppFun φ V hV s) :=
   ConcreteCategory.congr_hom (localApp_comp φ ψ V hV) s
 
-/-- `AlgebraicGeometry.localAppFun` is unital. -/
+/-- `localAppFun` of the identity is the identity. -/
 lemma localAppFun_id (A : X.Modules) (V : X.Opens) (hV : V ≤ W)
     (s : ToType (A.val.obj (op V))) :
     localAppFun (𝟙 (Scheme.Modules.restrict A W.ι)) V hV s = s :=
   ConcreteCategory.congr_hom (localApp_id A V hV) s
 
-/-- `AlgebraicGeometry.localAppFun` commutes with restriction of sections. -/
+/-- `localAppFun` commutes with the restriction of sections. -/
 lemma localAppFun_naturality {A B : X.Modules}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι) {V V' : X.Opens}
     (hV : V ≤ W) (hV' : V' ≤ W) (i : V' ⟶ V) (s : ToType (A.val.obj (op V))) :
     B.val.map i.op (localAppFun φ V hV s) = localAppFun φ V' hV' (A.val.map i.op s) :=
   ConcreteCategory.congr_hom (localApp_naturality φ hV hV' i) s
 
-/-- `AlgebraicGeometry.localAppFun` is linear over the functions on the open. -/
+/-- `localAppFun` is linear over the functions on the open. -/
 lemma localAppFun_smul {A B : X.Modules}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι) (V : X.Opens)
     (hV : V ≤ W) (r : ToType (X.ringCatSheaf.obj.obj (op V)))
@@ -123,9 +132,8 @@ lemma localAppFun_smul {A B : X.Modules}
     localAppFun φ V hV (r • s) = r • localAppFun φ V hV s :=
   localApp_smul φ V hV r s
 
-/-- **The sections equivalence of an isomorphism of restrictions.**  An isomorphism of the
-restrictions to an open `W` of two sheaves of modules induces, over every open `V ≤ W`, a
-linear equivalence of the modules of sections. -/
+/-- The linear equivalence of the modules of sections over `V ≤ W` induced by an isomorphism of
+the restrictions to `W`. -/
 noncomputable def localAppEquiv {A B : X.Modules}
     (φ : Scheme.Modules.restrict A W.ι ≅ Scheme.Modules.restrict B W.ι) (V : X.Opens)
     (hV : V ≤ W) :
@@ -141,9 +149,8 @@ noncomputable def localAppEquiv {A B : X.Modules}
   right_inv s := by
     rw [← localAppFun_comp, φ.inv_hom_id, localAppFun_id]
 
-/-- **A morphism of restrictions is determined by its sections maps.**  Two morphisms of the
-restrictions to `W` of two sheaves of modules agree as soon as their sections maps over the opens
-of the form `W.ι ''ᵁ U` agree. -/
+/-- Two morphisms of the restrictions to `W` agree if their maps of sections over the opens
+`W.ι ''ᵁ U` agree. -/
 lemma hom_ext_of_localApp_image {A B : X.Modules}
     (φ ψ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι)
     (h : ∀ U : W.toScheme.Opens, localApp φ (W.ι ''ᵁ U) (Scheme.Opens.ι_image_le W U) =
@@ -153,21 +160,15 @@ lemma hom_ext_of_localApp_image {A B : X.Modules}
   exact (cancel_mono (B.restrictAppIso W.ι U).hom).mp
     ((cancel_epi (A.restrictAppIso W.ι U).inv).mp h')
 
-/-- **From sections to the sections map.**  A triangle of sections maps over a single open `V`
-commutes as soon as it commutes on every section.
-
-The sections map is spelled with `CategoryTheory.ConcreteCategory.hom`, which is the spelling
-`AlgebraicGeometry.localAppFun` uses, so no further translation is needed.  The `ext` tactic
-would instead produce `AddCommGrpCat.Hom.hom`, in which none of the `localAppFun` lemmas apply. -/
+/-- A triangle of maps of sections over an open `V` commutes if it commutes on every section. -/
 lemma app_comp_localApp {G A B : X.Modules} {V : X.Opens} (hV : V ≤ W) (φ : G ⟶ A) (ψ : G ⟶ B)
     (θ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι)
     (h : ∀ s : ToType (G.val.obj (op V)), localAppFun θ V hV (φ.app V s) = ψ.app V s) :
     φ.app V ≫ localApp θ V hV = ψ.app V :=
   ConcreteCategory.ext_apply fun s ↦ (CategoryTheory.comp_apply _ _ s).trans (h s)
 
-/-- **From the sections maps to the morphism.**  A triangle whose slanted side is a morphism of
-restrictions commutes as soon as the triangles of sections maps over the opens contained in `W`
-commute. -/
+/-- A triangle with a morphism of restrictions to `W` as one side commutes if the triangles of
+the maps of sections over the opens contained in `W` commute. -/
 lemma restrictFunctor_map_comp_eq {G A B : X.Modules} (φ : G ⟶ A) (ψ : G ⟶ B)
     (θ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι)
     (h : ∀ (V : X.Opens) (hV : V ≤ W), φ.app V ≫ localApp θ V hV = ψ.app V) :

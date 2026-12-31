@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Picard/GaloisDescent/Pullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
@@ -14,63 +15,38 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Pullback on Picard groups
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces. The pullback of an invertible
-sheaf of `𝒪_Y`-modules is an invertible sheaf of `𝒪_X`-modules (Tag 0B8L), so `f` induces a map
-`f^* : Pic(Y) → Pic(X)` on Picard groups (Tag 01CX): represent a class by an invertible module,
-pull that module back, and take its class. The representative is the one chosen by the skeleton
-underlying the Picard group, so the map is a genuine function and not merely a relation, and
-`DCAG.Picard.pullbackClass_classOf` says that it sends the class of `L` to the class of `f^*L`
-whichever representative `L` is used.
-
-The map is a homomorphism because pullback commutes with the tensor product (Tag 01CD) and
-addition of Picard classes *is* the tensor product; it is functorial because pullback of sheaves
-of modules is, being an adjoint. Both facts are proved here by the same two-step argument: move
-the identity onto representatives with `pullbackClass_classOf`, then exhibit an isomorphism of
-invertible modules and appeal to `DCAG.SheafOfModules.picardClass_eq_iff`, under which
-equality of Picard classes is isomorphism of invertible modules.
+A morphism `f : X ⟶ Y` of ringed spaces induces a homomorphism `f^* : Pic(Y) → Pic(X)` that sends
+the class of an invertible module `L` to the class of `f^* L`. It is compatible with identities and
+composites.
 
 ## Main definitions
 
-* `DCAG.RingedSpace.structureIsSheaf` — the structure sheaf of a ringed space read as a sheaf
-  of not-necessarily-commutative rings, in the form the Picard group of Tag 01CX takes.
-* `DCAG.Picard.ofRingedSpace` — the Picard group of a ringed space.
-* `DCAG.Picard.ofScheme` — the Picard group of a scheme.
-* `DCAG.Picard.picardRepresentative` — the invertible module chosen to represent a class.
-* `DCAG.Picard.pullbackClass` — the pullback map on Picard groups.
-* `DCAG.Picard.pullbackClassHom` — the same map, as a homomorphism of abelian groups.
-* `DCAG.Picard.schemePullbackClass`, `DCAG.Picard.schemePullbackClassHom` — the same for a
-  morphism of schemes.
+* `DCAG.Picard.ofRingedSpace`, `DCAG.Picard.ofScheme`: the Picard group of a ringed space and of a
+  scheme.
+* `DCAG.Picard.picardRepresentative`: an invertible module in a given class.
+* `DCAG.Picard.pullbackClass`, `DCAG.Picard.pullbackClassHom`: the pullback as a map and as a
+  homomorphism, with `DCAG.Picard.schemePullbackClass` and `DCAG.Picard.schemePullbackClassHom` for
+  morphisms of schemes.
 
 ## Main results
 
-* `DCAG.Picard.pullbackClass_classOf` — pullback sends the class of `L` to the class of `f^*L`.
-* `DCAG.Picard.pullbackClass_add` — pullback is additive.
-* `DCAG.Picard.pullbackClass_id` — pullback along the identity is the identity.
-* `DCAG.Picard.pullbackClass_comp` — pullback along `f ≫ g` is `g^*` followed by `f^*`.
-* `DCAG.Picard.schemePullbackClass_add`, `DCAG.Picard.schemePullbackClass_id`,
-  `DCAG.Picard.schemePullbackClass_comp` — the same three for a morphism of schemes.
-
-## Implementation notes
-
-No `@[stacks]` attribute is attached. The additivity of pullback is the "homomorphism property"
-clause of Tag 0B9N, whose other six clauses concern the relative Picard functor and are not
-proved here; and nothing in this file is the content of Tag 01CX, 0B8L or 01CD, all three of
-which are already tagged where they are proved.
+* `DCAG.Picard.pullbackClass_classOf`: the class of `L` is sent to the class of `f^* L`.
+* `DCAG.Picard.pullbackClass_add`, `DCAG.Picard.pullbackClass_id`, `DCAG.Picard.pullbackClass_comp`:
+  the pullback is additive and functorial.
 
 ## References
 
 * [Stacks Project, Tag 01CX](https://stacks.math.columbia.edu/tag/01CX)
 * [Stacks Project, Tag 0B8L](https://stacks.math.columbia.edu/tag/0B8L)
 * [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 0B9N](https://stacks.math.columbia.edu/tag/0B9N)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry
 
-open DCAG.SheafOfModules (IsInvertible InvertibleModules PicardGroup isInvertible_tensorSheaf
-  picardClass picardClass_eq_iff picardClass_tensorSheaf)
+open DCAG.SheafOfModules (IsInvertible InvertibleModules PicardGroup tensorProduct_isInvertible
+  picardClass picardClassEquiv picardClass_eq_iff picardClass_tensorSheaf)
 
 open RingedSpaceModuleAdjunction (modulePullback structureSheafHom modulePushforward_isRightAdjoint)
 
@@ -80,15 +56,14 @@ universe u
 
 namespace DCAG.RingedSpace
 
-/-- The structure sheaf of a ringed space, read as a sheaf of (not necessarily commutative)
-rings: the sheaf condition in the form that the Picard group of Tag 01CX takes. -/
+/-- The structure sheaf of a ringed space is a sheaf of not necessarily commutative rings. It is an
+abbreviation, since the Picard group depends on it. -/
 abbrev structureIsSheaf (X : RingedSpace.{u, u}) :
     Presheaf.IsSheaf (Opens.grothendieckTopology X.carrier)
       (ringPresheaf X.presheaf) :=
   Presheaf.isSheaf_comp_of_isSheaf _ _ (forget₂ CommRingCat RingCat) X.IsSheaf
 
-/-- Tag 0B8L with invertibility of `L` taken as an ordinary hypothesis rather than as an
-instance, which is the form needed when the hypothesis comes from a bundled Picard class. -/
+/-- The pullback of an invertible module along a morphism of ringed spaces is invertible. -/
 theorem modulePullback_isInvertible_of {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (L : SheafOfModules.{u} (DCAG.SheafOfModules.TensorSheafification.structureSheaf Y.presheaf
       (structureIsSheaf Y)))
@@ -103,45 +78,41 @@ namespace DCAG.Picard
 open DCAG.RingedSpace (structureIsSheaf modulePullback_isInvertible_of comparisonBifunctorIso
   pullbackFunctor)
 
-/-- The Picard group of a ringed space: the abelian group of isomorphism classes of invertible
-sheaves of `𝒪_X`-modules under tensor product. -/
+/-- The Picard group of a ringed space `X`: the isomorphism classes of invertible `𝒪_X`-modules with
+the tensor product. It is an abbreviation, so that the results on `PicardGroup` apply. -/
 abbrev ofRingedSpace (X : RingedSpace.{u, u}) : Type (u + 1) :=
   PicardGroup X.presheaf (structureIsSheaf X)
 
-/-- The Picard group of a scheme. -/
+/-- The Picard group of a scheme. It is an abbreviation, so that the results on `PicardGroup`
+apply. -/
 abbrev ofScheme (X : Scheme.{u}) : Type (u + 1) := ofRingedSpace X.toRingedSpace
 
 variable {X Y Z : RingedSpace.{u, u}}
 
-/-- The invertible sheaf of modules representing a Picard class: the object that the skeleton
-of the category of invertible modules chooses in the isomorphism class. -/
+/-- An invertible module in a given Picard class. -/
 def picardRepresentative (X : RingedSpace.{u, u}) (x : ofRingedSpace X) :
     InvertibleModules X.presheaf (structureIsSheaf X) :=
   (fromSkeleton (InvertibleModules X.presheaf (structureIsSheaf X))).obj
-    ((picardGroupData X.presheaf (structureIsSheaf X)).classEquiv.symm x)
+    ((picardClassEquiv X.presheaf (structureIsSheaf X)).symm x)
 
-/-- The chosen representative of a Picard class does represent it. -/
+/-- The class of `picardRepresentative X x` is `x`. -/
 @[simp]
 theorem classOf_picardRepresentative (X : RingedSpace.{u, u}) (x : ofRingedSpace X) :
     picardClass X.presheaf (structureIsSheaf X) (picardRepresentative X x).obj
       (picardRepresentative X x).property = x := by
-  change (picardGroupData X.presheaf (structureIsSheaf X)).classEquiv
-    (toSkeleton (C := InvertibleModules X.presheaf (structureIsSheaf X))
-      ((fromSkeleton (InvertibleModules X.presheaf (structureIsSheaf X))).obj
-        ((picardGroupData X.presheaf (structureIsSheaf X)).classEquiv.symm x))) = x
-  rw [CategoryTheory.toSkeleton_fromSkeleton_obj]
-  exact Equiv.apply_symm_apply _ _
+  rw [picardClass]
+  exact (congrArg (picardClassEquiv _ _) (toSkeleton_fromSkeleton_obj _)).trans
+    (Equiv.apply_symm_apply _ _)
 
-/-- **Pullback on Picard groups.** The class of an invertible sheaf of `𝒪_Y`-modules is sent to
-the class of its pullback along `f`, which is invertible by Tag 0B8L. -/
+/-- The pullback `f^* : Pic(Y) → Pic(X)` along a morphism `f : X ⟶ Y`: the class of an invertible
+module is sent to the class of its pullback. -/
 @[ega "0 5.4.8" "more general"]
 def pullbackClass (f : X ⟶ Y) : ofRingedSpace Y → ofRingedSpace X := fun x ↦
   picardClass X.presheaf (structureIsSheaf X)
     ((pullbackFunctor f).obj (picardRepresentative Y x).obj)
     (modulePullback_isInvertible_of f _ (picardRepresentative Y x).property)
 
-/-- Pullback on Picard groups is computed on any representative, not only on the chosen one:
-the class of `L` goes to the class of `f^*L`. -/
+/-- The pullback of the class of `L` is the class of `f^* L`. -/
 theorem pullbackClass_classOf (f : X ⟶ Y)
     (L : SheafOfModules.{u} (DCAG.SheafOfModules.TensorSheafification.structureSheaf Y.presheaf
       (structureIsSheaf Y)))
@@ -153,8 +124,8 @@ theorem pullbackClass_classOf (f : X ⟶ Y)
   exact ((picardClass_eq_iff _ _ _ _ _ _).1
     (classOf_picardRepresentative Y (picardClass Y.presheaf (structureIsSheaf Y) L hL))).some
 
-/-- Pullback of a class is the class of any invertible module isomorphic to the pullback of the
-chosen representative. -/
+/-- The pullback of a class `x` is the class of an invertible module that is isomorphic to the
+pullback of the module of `x`. -/
 private theorem pullbackClass_eq_picardClass_of_iso (f : X ⟶ Y) (x : ofRingedSpace Y)
     (M : SheafOfModules.{u} (DCAG.SheafOfModules.TensorSheafification.structureSheaf X.presheaf
       (structureIsSheaf X)))
@@ -163,36 +134,24 @@ private theorem pullbackClass_eq_picardClass_of_iso (f : X ⟶ Y) (x : ofRingedS
     pullbackClass f x = picardClass X.presheaf (structureIsSheaf X) M hM :=
   (picardClass_eq_iff _ _ _ _ _ _).2 ⟨e⟩
 
-/-- Pullback on Picard groups is additive: addition of classes is the tensor product, and
-pullback commutes with the tensor product by Tag 01CD. -/
+/-- The pullback on Picard groups is additive, since the pullback of modules commutes with the
+tensor product. -/
 theorem pullbackClass_add (f : X ⟶ Y) (x y : ofRingedSpace Y) :
     pullbackClass f (x + y) = pullbackClass f x + pullbackClass f y := by
-  have hLinv : IsInvertible Y.presheaf (structureIsSheaf Y) (picardRepresentative Y x).obj :=
-    (picardRepresentative Y x).property
-  have hNinv : IsInvertible Y.presheaf (structureIsSheaf Y) (picardRepresentative Y y).obj :=
-    (picardRepresentative Y y).property
-  have hfL := modulePullback_isInvertible_of f (picardRepresentative Y x).obj hLinv
-  have hfN := modulePullback_isInvertible_of f (picardRepresentative Y y).obj hNinv
-  have hLN := @isInvertible_tensorSheaf _ _ _ Y.presheaf (structureIsSheaf Y) _ _ _ _ hLinv hNinv
-  have hfLN := @isInvertible_tensorSheaf _ _ _ X.presheaf (structureIsSheaf X) _ _ _ _ hfL hfN
+  have hL := (picardRepresentative Y x).property
+  have hN := (picardRepresentative Y y).property
+  have hfL := modulePullback_isInvertible_of f _ hL
+  have hfN := modulePullback_isInvertible_of f _ hN
+  have hLN := @tensorProduct_isInvertible _ _ _ Y.presheaf (structureIsSheaf Y) _ _ _ _ hL hN
+  have hfLN := @tensorProduct_isInvertible _ _ _ X.presheaf (structureIsSheaf X) _ _ _ _ hfL hfN
   rw [← classOf_picardRepresentative Y x, ← classOf_picardRepresentative Y y,
-    picardClass_tensorSheaf _ _ (picardRepresentative Y x).obj (picardRepresentative Y y).obj
-      (picardRepresentative Y x).property (picardRepresentative Y y).property hLN,
-    pullbackClass_classOf f (picardRepresentative Y x).obj,
-    pullbackClass_classOf f (picardRepresentative Y y).obj,
-    pullbackClass_classOf f ((((DCAG.SheafOfModules.Tensor.sheafTensor
-      ⟨Y.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (Y.presheaf) (forget₂ CommRingCat RingCat)
-        ((structureIsSheaf Y))⟩).obj ((picardRepresentative Y x).obj)).obj
-          ((picardRepresentative Y y).obj)))]
-  exact Eq.trans
-    ((picardClass_eq_iff _ _ _ _ _ hfLN).2
-      ⟨(comparisonBifunctorIso f).app
-        ((picardRepresentative Y x).obj, (picardRepresentative Y y).obj)⟩)
-    (picardClass_tensorSheaf X.presheaf (structureIsSheaf X)
-      ((pullbackFunctor f).obj (picardRepresentative Y x).obj)
-      ((pullbackFunctor f).obj (picardRepresentative Y y).obj) hfL hfN hfLN).symm
+    picardClass_tensorSheaf _ _ _ _ hL hN hLN, pullbackClass_classOf f _ hLN,
+    pullbackClass_classOf f _ hL, pullbackClass_classOf f _ hN,
+    picardClass_tensorSheaf _ _ _ _ hfL hfN hfLN]
+  exact (picardClass_eq_iff _ _ _ _ _ hfLN).2 ⟨(comparisonBifunctorIso f).app
+    ((picardRepresentative Y x).obj, (picardRepresentative Y y).obj)⟩
 
-/-- **Pullback on Picard groups, as a homomorphism of abelian groups.** -/
+/-- The pullback `f^* : Pic(Y) → Pic(X)` as a homomorphism of abelian groups. -/
 def pullbackClassHom (f : X ⟶ Y) : ofRingedSpace Y →+ ofRingedSpace X :=
   AddMonoidHom.mk' (pullbackClass f) (pullbackClass_add f)
 
@@ -230,12 +189,13 @@ section Schemes
 
 variable {X Y Z : Scheme.{u}}
 
-/-- **Pullback on the Picard groups of schemes**, read off the underlying morphism of ringed
-spaces. -/
+/-- The pullback on the Picard groups of schemes. It is an abbreviation, so that the results on
+`pullbackClass` apply. -/
 abbrev schemePullbackClass (f : X ⟶ Y) : ofScheme Y → ofScheme X :=
   pullbackClass f.toLRSHom.toShHom
 
-/-- Pullback on the Picard groups of schemes, as a homomorphism of abelian groups. -/
+/-- The pullback on the Picard groups of schemes as a homomorphism of abelian groups. It is an
+abbreviation, so that the results on `pullbackClassHom` apply. -/
 abbrev schemePullbackClassHom (f : X ⟶ Y) : ofScheme Y →+ ofScheme X :=
   pullbackClassHom f.toLRSHom.toShHom
 

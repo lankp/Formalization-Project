@@ -2,10 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Homology.Homotopy
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.Grp.AB
 public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraExtendScalars
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraInverseImage
@@ -13,38 +52,21 @@ public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraInverseImage
 /-!
 # Pullback of a sheaf of graded algebras along a morphism of ringed topoi
 
-A morphism of ringed topoi `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` pulls back a sheaf of graded
-`O_D`-algebras to a sheaf of graded `O_C`-algebras, degree by degree. Pullback of sheaves of
-modules is the inverse image followed by extension of scalars along the inverse-image form of
-the structure map, and the graded pullback is the composite of the two constructions of those
-two steps, so its homogeneous pieces are the module pullbacks of the original homogeneous
-pieces on the nose, not merely isomorphic to them.
+Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi and let `B` be a sheaf of
+graded `O_D`-algebras. The pullbacks `f^* Bⁿ` form a sheaf of graded `O_C`-algebras: the inverse
+image of `B` followed by extension of scalars along `f♯`. Its multiplication is
+`(a ⊗ x) · (c ⊗ y) = ac ⊗ xy`.
 
 ## Main definitions
 
-* `toposPullbackGradedAlgebra` is the pullback of a sheaf of graded algebras, and
-  `toposPullbackGradedAlgebraFunctor` is that construction as a functor.
-* `pullbackGeneratorSection` is the canonical local section of a pullback attached to a pure
-  tensor, and `IsInducedPullbackMultiplication` and `IsInducedPullbackUnit` say that the
-  multiplication and unit of a pullback are the induced ones, read on those sections.
-* `GradedAlgebraPullbackSpecification` bundles the degreewise object and morphism equations
-  with those two conditions.
-
-## Main results
-
-* `gradedAlgebraPullbackSpecification` and `nonempty_gradedAlgebraPullbackSpecification`: the
-  degreewise module pullbacks assemble into a functor of graded algebras with the induced
-  multiplication and unit.
-
-## Implementation notes
-
-The two steps are `DCAG.Sheaves.GradedAlgebraInverseImage.inverseImageGradedAlgebra`, which
-transports a graded algebra along the inverse image of the underlying morphism of topoi, and
-`DCAG.Sheaves.GradedAlgebraExtendScalars.extendScalarsGradedAlgebra`, which extends scalars
-along a morphism of presheaves of commutative rings. They compose on the nose because the
-inverse-image sheaf of rings is the sheaf of rings underlying a presheaf of commutative rings,
-by `DCAG.Sheaves.RingedToposModules.pullbackRingSheaf_eq_commRingSheaf`, and because the
-structure sheaf of rings of the source is the one underlying its presheaf of commutative rings.
+* `DCAG.Sheaves.GradedAlgebraPullback.toposPullbackGradedAlgebra`: the sheaf of graded algebras
+  `f^* B`
+* `DCAG.Sheaves.GradedAlgebraPullback.toposPullbackGradedAlgebraFunctor`: the functor `B ↦ f^* B`
+* `DCAG.Sheaves.GradedAlgebraPullback.IsInducedPullbackMultiplication`,
+  `DCAG.Sheaves.GradedAlgebraPullback.IsInducedPullbackUnit`: the conditions that the multiplication
+  and the unit are those of `B`
+* `DCAG.Sheaves.GradedAlgebraPullback.gradedAlgebraPullbackSpecification`: the functor `B ↦ f^* B`
+  with these properties
 
 ## References
 
@@ -75,13 +97,8 @@ variable {X Y : RingedTopos.{v, u, w}}
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (f : RingedToposHom X Y)
 
-/-- **Pullback of a sheaf of graded algebras along a morphism of ringed topoi.** The homogeneous
-pieces are the module pullbacks of the original homogeneous pieces, and the multiplication and
-unit are induced by the original ones.
-
-This is part (2) of Stacks 0FQX: the inverse image of the graded algebra along the underlying
-morphism of topoi, followed by extension of scalars along the inverse-image form of the
-structure map. -/
+/-- The pullback of a sheaf of graded algebras along a morphism of ringed topoi. Its pieces are the
+pullbacks of the pieces. -/
 public noncomputable def toposPullbackGradedAlgebra
     (B : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) :
     SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) :=
@@ -90,10 +107,7 @@ public noncomputable def toposPullbackGradedAlgebra
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O).property
     (inverseImageGradedAlgebra f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) B)
 
-/-- **Pullback of sheaves of graded algebras along a morphism of ringed topoi, as a functor.**
-It is the inverse image followed by extension of scalars, exactly as `pullbackModules` is for
-sheaves of modules, so its degreewise components are the module pullbacks of the degreewise
-components. -/
+/-- The pullback of sheaves of graded algebras along a morphism of ringed topoi, as a functor. -/
 public noncomputable def toposPullbackGradedAlgebraFunctor :
     SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ⥤
       SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) :=
@@ -104,19 +118,15 @@ public noncomputable def toposPullbackGradedAlgebraFunctor :
 
 /-! ### The characterisation of a pullback of sheaves of graded algebras -/
 
-/-- The inverse image of a homogeneous piece, before extension of scalars. -/
+/-- The inverse image of a homogeneous piece. -/
 public noncomputable abbrev inverseImagePiece
     (B : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) (n : ℤ) :
     SheafOfModules.{w}
       (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) :=
   (inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj (B.piece n)
 
-/-- **The canonical local sections of a specified pullback of a sheaf of graded algebras**: a
-pure tensor of a local section of the inverse image of a homogeneous piece, carried through the
-sheafification unit of the extension of scalars and then along the identification of the
-specified pullback with the module pullback. Extension of scalars is a sheafified tensor
-product, so these sections generate the pullback locally, and the multiplication and the unit
-of a pullback are pinned down by their values on them. -/
+/-- The section of `f^* Bⁿ` given by a section of the presheaf tensor product of `O_C` with the
+inverse image of `Bⁿ`. -/
 public noncomputable def pullbackGeneratorSection
     (A : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (B : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
@@ -128,9 +138,7 @@ public noncomputable def pullbackGeneratorSection
       (PresheafOfModules.sheafifyUnit (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj)
         ((changeOfRings (fSharpCommRing f)).obj (inverseImagePiece f B n).val)) U t)
 
-/-- **The multiplication of a specified pullback is the one induced by the original
-multiplication**: on the canonical local sections it is given by `(a ⊗ x) · (c ⊗ y) =
-ac ⊗ xy`, where `xy` is the inverse image of the multiplication of the original algebra. -/
+/-- The multiplication of `A` is that of the pullback of `B`: `(a ⊗ x) · (c ⊗ y) = ac ⊗ xy`. -/
 public def IsInducedPullbackMultiplication
     (A : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (B : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
@@ -150,8 +158,7 @@ public def IsInducedPullbackMultiplication
               (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) B).mul i j).app U
               x y)
 
-/-- **The unit of a specified pullback is the image of the original unit**: the canonical local
-section `1 ⊗ 1`, with `1` the inverse image of the unit of the original algebra. -/
+/-- The unit of `A` is that of the pullback of `B`: it is `1 ⊗ 1`. -/
 public def IsInducedPullbackUnit
     (A : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (B : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
@@ -163,13 +170,9 @@ public def IsInducedPullbackUnit
         (inverseImageGradedAlgebra f.toToposHom
           (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) B).one.eval U)
 
-/-- **A pullback of sheaves of graded algebras**: a functor of sheaves of graded algebras whose
-homogeneous pieces and degreewise components are the module pullbacks of the originals, and
-whose multiplication and unit are induced by the original ones.
-
-This is the full content of part (2) of Stacks 0FQX: the pullback is a construction on graded
-algebras, natural in the algebra, agreeing degreewise with the pullback of sheaves of modules
-of Stacks 03D6 and with the induced multiplication and unit. -/
+/-- The functors `F` from sheaves of graded `O_D`-algebras to sheaves of graded `O_C`-algebras such
+that the pieces of `F B` are the pullbacks of the pieces of `B`, with the multiplication and the
+unit of the pullback. -/
 public abbrev GradedAlgebraPullbackSpecification : Type _ :=
   { F : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ⥤
       SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) //
@@ -179,19 +182,17 @@ public abbrev GradedAlgebraPullbackSpecification : Type _ :=
       (∀ B, IsInducedPullbackMultiplication f (F.obj B) B (h B)) ∧
       (∀ B, IsInducedPullbackUnit f (F.obj B) B (h B)) }
 
-/-- The degreewise module pullbacks assemble into a functor of sheaves of graded algebras, with
-the induced multiplication and unit.
-
-This is the pullback half of Stacks 0FQX. -/
+/-- The pullbacks of the pieces of a sheaf of graded algebras form a sheaf of graded algebras with
+the multiplication and the unit of the pullback. -/
 @[stacks 0FQX "graded_algebra_pullback"]
 public noncomputable def gradedAlgebraPullbackSpecification :
     GradedAlgebraPullbackSpecification f :=
-  ⟨toposPullbackGradedAlgebraFunctor f, fun _ _ => rfl, fun _ _ _ _ => HEq.rfl,
-    fun B i j U => extendScalarsGradedAlgebra_mul_unit (fSharpCommRing f) X.J
+  ⟨toposPullbackGradedAlgebraFunctor f, fun _ _ ↦ rfl, fun _ _ _ _ ↦ HEq.rfl,
+    fun B i j U ↦ extendScalarsGradedAlgebra_mul_unit (fSharpCommRing f) X.J
       (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).property
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O).property
       (inverseImageGradedAlgebra f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) B) i j U,
-    fun B U => extendScalarsGradedAlgebra_one_eval (fSharpCommRing f) X.J
+    fun B U ↦ extendScalarsGradedAlgebra_one_eval (fSharpCommRing f) X.J
       (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).property
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O).property
       (inverseImageGradedAlgebra f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) B) U⟩

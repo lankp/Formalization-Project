@@ -2,39 +2,55 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/MapDerivedCategoryAdjunctionUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryFactorshQuotient
-public import SchemeTheory.EtaleCohomology.DerivedEtale
+public import Preliminaries.Categories.Comma.Over.EssentiallySmall
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMap
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationComparison
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.SheafifiedCohomologyPresheaf
 public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
+public import Preliminaries.CommutativeAlgebra.Etale.FilteredColimit.Basic
+public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.QuasiFiniteFactorization
+public import Preliminaries.CommutativeAlgebra.Smooth.InfinitesimalLifting
+public import Preliminaries.CommutativeAlgebra.Smooth.Syntomic
+public import Preliminaries.CommutativeAlgebra.UniversalHomeomorphism.Examples.GenerationCriteria
+public import Preliminaries.CommutativeAlgebra.Unramified.Properties
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.CompositionOfRightDerivedFunctors
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryFactorshQuotient
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
 public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
-public import Preliminaries.CohomologyOfSheaves.ModulePushforwardComparison.HigherDirectImages
 public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
-public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.ModulesOnSites.Sites.Cocontinuous.LowerShriekExactness
+public import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Criteria
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Preliminaries.SetTheory.Cutoff
+public import Preliminaries.SetTheory.Topologies.Etale
+public import Preliminaries.SheavesOfModules.RingedSpace.Flat
+public import Preliminaries.SitesAndSheaves.Pretopology.EquivalenceComparison
+public import Preliminaries.Topology.Separation.IsolatedPoint
+public import SchemeTheory.EtaleCohomology.DerivedEtale
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 
 /-!
-# The unit of a degreewise derived adjunction, read on the homotopy category
+# The unit of the adjunction between the derived categories, on the homotopy category
 
-Let `adj : F ⊣ G` be an adjunction of exact additive functors between abelian categories with
-derived categories, and let `CategoryTheory.Adjunction.mapDerivedCategory` be the induced
-adjunction `D(F) ⊣ D(G)` on unbounded derived categories. Its unit at the image under
-`DerivedCategory.Q` of a complex is `CategoryTheory.mapDerivedCategoryAdjunction_unit_app_Q`.
-This file computes its unit at the image under `DerivedCategory.Qh` of an object of the homotopy
-category, in the form of the factorization `CategoryTheory.Adjunction.derivedη_fac_app` of the
-unit of a derived adjunction in the sense of Maltsiniotis. It also shows that an adjunction whose
-left adjoint composed with its right adjoint is a left derived functor is determined by such a
-factorization of its unit.
+An adjunction `F ⊣ G` of exact additive functors between abelian categories induces an adjunction
+between the derived categories (`CategoryTheory.Adjunction.mapDerivedCategory`) and one between the
+homotopy categories of complexes.
 
 ## Main results
 
-* `CategoryTheory.mapDerivedCategoryAdjunction_unit_app_Qh`: the unit of
-  `CategoryTheory.Adjunction.mapDerivedCategory adj` at the image of an object of the homotopy
-  category, read through the comparisons `CategoryTheory.Functor.mapDerivedCategoryFactorsh`, is
-  the unit of the adjunction on homotopy categories.
+* `CategoryTheory.mapDerivedCategoryAdjunction_unit_app_Qh`: the unit of the first is the image of
+  the unit of the second.
 -/
 
 @[expose] public noncomputable section
@@ -45,16 +61,12 @@ universe w₁ w₂ v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
 
 namespace CategoryTheory.Adjunction
 
-/-! ### Two identities between composites of morphisms -/
-
 section Chase
 
 variable {𝒞 : Type u₁} [Category.{v₁} 𝒞] {𝒟 : Type u₂} [Category.{v₂} 𝒟]
 
-/-- Given functors `Ψ : 𝒞 ⥤ 𝒟` and `Φ : 𝒟 ⥤ 𝒞`, a square
-`v ≫ Φ.map (Ψ.map t) = t ≫ u ≫ b ≫ Φ.map a'` and left inverses `a` of `a'` and `e` of `e'`, the
-composites `v ≫ Φ.map (Ψ.map t ≫ a ≫ c)` and `(t ≫ u ≫ e') ≫ e ≫ b ≫ Φ.map c` are equal. -/
-theorem unitChase (Ψ : 𝒞 ⥤ 𝒟) (Φ : 𝒟 ⥤ 𝒞) {X Y N N' : 𝒞} {M W : 𝒟}
+/-- An identity between compositions, used to compare the units of two adjunctions. -/
+private theorem unitChase (Ψ : 𝒞 ⥤ 𝒟) (Φ : 𝒟 ⥤ 𝒞) {X Y N N' : 𝒞} {M W : 𝒟}
     (t : X ⟶ Y) (v : X ⟶ Φ.obj (Ψ.obj X)) (u : Y ⟶ N) (b : N ⟶ Φ.obj M)
     (a : Ψ.obj Y ⟶ M) (a' : M ⟶ Ψ.obj Y) (c : M ⟶ W) (e : N' ⟶ N) (e' : N ⟶ N')
     (hv : v ≫ Φ.map (Ψ.map t) = t ≫ u ≫ b ≫ Φ.map a')
@@ -71,8 +83,6 @@ end CategoryTheory.Adjunction
 
 namespace CategoryTheory
 
-/-! ### The unit of `Adjunction.mapDerivedCategory` on the homotopy category -/
-
 section
 
 variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [HasDerivedCategory.{w₁} A]
@@ -81,8 +91,7 @@ variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [HasDerivedCategory.{w�
   [PreservesFiniteLimits F] [PreservesFiniteColimits F]
   [PreservesFiniteLimits G] [PreservesFiniteColimits G]
 
-/-- `CategoryTheory.mapDerivedCategoryAdjunction_unit_app_Qh` at the quotient of a cochain
-complex `K`. -/
+/-- The statement of `mapDerivedCategoryAdjunction_unit_app_Qh` at the class of a complex `K`. -/
 private theorem mapDerivedCategoryAdjunction_unit_app_Qh_quotient_obj (adj : F ⊣ G)
     (K : CochainComplex A ℤ) :
     adj.mapDerivedCategory.unit.app
@@ -121,11 +130,9 @@ private theorem mapDerivedCategoryAdjunction_unit_app_Qh_quotient_obj (adj : F �
     (F.mapDerivedCategoryFactors.inv_hom_id_app K)
     ((DerivedCategory.quotientCompQhIso A).inv_hom_id_app _)
 
-/-- **The unit of the degreewise derived adjunction, at the image of an object of the homotopy
-category.** For an adjunction `adj : F ⊣ G` of exact additive functors, the unit of
-`CategoryTheory.Adjunction.mapDerivedCategory adj`, read through the comparisons
-`CategoryTheory.Functor.mapDerivedCategoryFactorsh` of the two derived functors, is the unit of
-the adjunction `K(F) ⊣ K(G)` on homotopy categories. -/
+/-- Let `F ⊣ G` be an adjunction of exact additive functors. The unit of the adjunction between the
+derived categories, at the image of an object `M` of the homotopy category, is the image of the unit
+of the adjunction between the homotopy categories. -/
 theorem mapDerivedCategoryAdjunction_unit_app_Qh (adj : F ⊣ G)
     (M : HomotopyCategory A (ComplexShape.up ℤ)) :
     adj.mapDerivedCategory.unit.app (DerivedCategory.Qh.obj M) ≫

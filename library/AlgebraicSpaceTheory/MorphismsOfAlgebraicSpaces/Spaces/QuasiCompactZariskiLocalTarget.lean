@@ -2,29 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasiCompactZariskiLocalTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CoproductClopenSubspaces
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactPointSpace
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representable
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenImmersionCoverRepresentable
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.CoproductSummands
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactEtaleLocalTarget
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenImmersionCoverRepresentable
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!
-# Quasi-compactness of a morphism of algebraic spaces is Zariski-local on the target
+# The points of the image of a monomorphism
 
-A morphism `f : X ⟶ Y` of algebraic spaces over a scheme `S` is quasi-compact if and only if
-there is a Zariski covering `Y = ⋃ Y i` such that each `f⁻¹(Y i) ⟶ Y i` is quasi-compact.
-
-A Zariski covering of `Y` is a family of open subspaces `W i` of `Y` whose point sets cover the
-space of points of `Y`, and the morphism `f⁻¹(W i) ⟶ W i` is the projection
-`pullback.snd f (W i).ι`.
+The image of a monomorphism of presheaves has the same points as the monomorphism.
 
 ## References
 
@@ -52,8 +44,8 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The point set of the range of a monomorphism of presheaves is the image of its map on
-points. -/
+/-- Let `k : F ⟶ G` be a monomorphism of presheaves. The points of its image are the images of the
+points of `F`. -/
 theorem range_pointsMap_ι_subfunctorRange {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (k : F ⟶ G) [Mono k] :
     Set.range (pointsMap B S hS (Subfunctor.range k).toFunctor (Subfunctor.range k).ι) =

@@ -5,7 +5,23 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.TwistOfFixing
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectionFormulaStructureSheaf
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ReflectsIsomorphismsAffineHom
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DeducingFullyFaithfulness.SpanningSet
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.InvertibleStalk
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.StandardModelShift
+public import Preliminaries.CommutativeAlgebra.FunctorsAndMorphisms.CoherentKernels.QuasiFiniteSupport
+public import SchemeTheory.AlgebraicCurves.InseparableGenusChangeFunctionField
+public import SchemeTheory.CohomologyOfSchemes.TwistedCohomologyLocalization.GradedModule
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistRank.TensorProduct
+public import SchemeTheory.Descent.SchemeProperty.Regular
+public import SchemeTheory.Divisors.EffectiveCartierStalk.VanishingIdealStalk
+public import SchemeTheory.Divisors.PicardUFD.ProjectiveSpace
+public import SchemeTheory.GroupoidSchemes.Differentials
+public import SchemeTheory.GroupoidSchemes.OverField.Irreducible
+public import SchemeTheory.PropertiesOfSchemes.AmplePullback.Affine
+public import SchemeTheory.PropertiesOfSchemes.DerivedVarieties.SiblingFunctors.CoherentDecomposition
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ProjectiveToAffine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.PerfectOfHomBounded
 public import Preliminaries.Categories.ObjectProperty.Linear
 public import Preliminaries.Tags.Attribute
@@ -174,7 +190,8 @@ theorem exists_kernel_isEquivalenceOn_boundedCoherentDerived
       (fourierMukai A.hom B.hom E) :=
     DCAG.CategoricalPreliminaries.isEquivalenceOn_iff_exists.2
       ⟨isQuasicoherent_homology_fourierMukai A.hom B.hom E hE',
-        isEquivalence_fourierMukaiQCoh_of_twistPerfect L₁ _ E hE' f hf hL₁⟩
+        isEquivalence_fourierMukaiQCoh_of_twistPerfect L₁ _ E hE' f (fun l l' hl hl' α ↦
+          (hf l l' hl hl' α).trans (congrArg _ (kernelIntegralTransformMap_app_eq _ _ _ _))) hL₁⟩
   exact ⟨E, hE, h,
     DCAG.IntegralTransform.isEquivalenceOn_boundedCoherentDerived_fourierMukai
     A.hom B.hom E hE h⟩

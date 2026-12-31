@@ -2,17 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/Compactification/RefinementSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Compactification.PreservesInterior
 
 /-!
-# The cartesian square of an interior-preserving refinement
+# The cartesian square of an interior-preserving morphism of compactifications
 
-Let `X` be a scheme over `S` and let `g : j ⟶ k` be a morphism of compactifications of `X` over
-`S`, with underlying morphism of ambient schemes `G = CompactificationOf.Hom.map g`.  Then
+A morphism `g : j ⟶ k` of compactifications of `X` over `S`, with underlying morphism `G` of ambient
+schemes, gives the commutative square
 
 ```
 X --j.immersion--> j.space
@@ -20,25 +21,15 @@ X --j.immersion--> j.space
 X --k.immersion--> k.space
 ```
 
-commutes, and it is **cartesian exactly when `g` preserves the interior**: the square is cartesian
-iff `G⁻¹(k(X)) = j(X)`, which is
-`AlgebraicGeometry.CompactificationOf.PreservesInterior` by definition.
-
 ## Main results
 
-All in the namespace `AlgebraicGeometry.CompactificationOf`.
-
-* `immersion_comp_homMap` and `homMap_comp_toBase` — the two commutativities carried by a
-  morphism of compactifications.
-* `homMap_comp` and `homMap_id` — the underlying morphism of ambient schemes is functorial.
-* `isPullback_of_preservesInterior` — the square above is cartesian.
-* `isProper_homMap` — a morphism of compactifications is proper.
+* `AlgebraicGeometry.CompactificationOf.isPullback_of_preservesInterior`: the square is cartesian
+  if `g` preserves the interior.
+* `AlgebraicGeometry.CompactificationOf.isProper_homMap`: `G` is proper.
 
 ## References
 
 * [Stacks Project, Tag 0ATU](https://stacks.math.columbia.edu/tag/0ATU)
-* [Stacks Project, Tag 0AA6](https://stacks.math.columbia.edu/tag/0AA6)
-* [Stacks Project, Tag 0AA0](https://stacks.math.columbia.edu/tag/0AA0)
 -/
 
 @[expose] public section
@@ -51,8 +42,7 @@ namespace AlgebraicGeometry.CompactificationOf
 
 variable {S : Scheme.{u}} {X : Over S}
 
-/-- A morphism of compactifications commutes with the open immersions: `j(X) ⊆ j.space` is
-carried into `k(X) ⊆ k.space`. -/
+/-- A morphism of compactifications commutes with the open immersions. -/
 theorem immersion_comp_homMap {j k : CompactificationOf X} (g : j ⟶ k) :
     j.immersion ≫ Hom.map g = k.immersion := by
   simpa [Hom.map] using congrArg (Over.forget S).map g.hom.w
@@ -62,34 +52,26 @@ theorem homMap_comp_toBase {j k : CompactificationOf X} (g : j ⟶ k) :
     Hom.map g ≫ k.toBase = j.toBase := by
   simp [Hom.map, CompactificationOf.toBase]
 
-/-- The underlying morphism of ambient schemes of the identity of a compactification is the
-identity of its ambient scheme. -/
+/-- The morphism of ambient schemes underlying an identity is the identity. -/
 @[simp]
 theorem homMap_id (j : CompactificationOf X) : Hom.map (𝟙 j) = 𝟙 j.space := rfl
 
-/-- The underlying morphism of ambient schemes of a composite of morphisms of compactifications is
-the composite of the underlying morphisms. -/
+/-- The morphism of ambient schemes underlying a composite is the composite. -/
 @[simp]
 theorem homMap_comp {j k l : CompactificationOf X} (g : j ⟶ k) (h : k ⟶ l) :
     Hom.map (g ≫ h) = Hom.map g ≫ Hom.map h := rfl
 
-/-- **A morphism of compactifications is proper.**  It is proper over the base, because the
-structure morphism of its source is, and the structure morphism of its target is separated. -/
+/-- **The morphism of ambient schemes underlying a morphism of compactifications is proper.** -/
 theorem isProper_homMap {j k : CompactificationOf X} (g : j ⟶ k) : IsProper (Hom.map g) := by
   have : IsProper (Hom.map g ≫ k.toBase) := by rw [homMap_comp_toBase]; infer_instance
   exact IsProper.of_comp _ k.toBase
 
-/-- **The square of an interior-preserving morphism of compactifications is cartesian.**  The two
-horizontal edges are the open immersions of the two compactifications and the left vertical edge
-is the identity of `X`; cartesianness of such a square is exactly the statement that the inverse
-image under `G` of the interior of `k` is the interior of `j`, which is
-`AlgebraicGeometry.CompactificationOf.PreservesInterior`. -/
+/-- **The square of an interior-preserving morphism of compactifications is cartesian.** -/
 theorem isPullback_of_preservesInterior {j k : CompactificationOf X} (g : j ⟶ k)
     (hg : PreservesInterior g) :
     IsPullback (𝟙 X.left) j.immersion k.immersion (Hom.map g) := by
   refine IsOpenImmersion.isPullback (𝟙 X.left) j.immersion k.immersion (Hom.map g)
-    (by simpa using immersion_comp_homMap g) ?_
-  apply TopologicalSpace.Opens.ext
+    (by simpa using immersion_comp_homMap g) (TopologicalSpace.Opens.ext ?_)
   simpa [Scheme.Hom.opensRange, PreservesInterior] using hg
 
 end AlgebraicGeometry.CompactificationOf

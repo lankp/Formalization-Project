@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/RegularLocalRing/AssociatedGradedPolynomial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Preliminaries.CommutativeAlgebra.Filtration.AssociatedGradedGenerators
 public import Preliminaries.CommutativeAlgebra.Filtration.AssociatedGradedGrading
@@ -13,84 +17,36 @@ public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
 import all Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
-@[expose] public section
-
-universe u
-
 /-!
-# The associated graded ring of a regular local ring is a graded polynomial algebra
-
-Proof of the graded-*ring* form of [StacksProject 00NO]: if `(R, 𝔪, κ)` is a regular local ring of
-dimension `d` and `xs = x_1, …, x_d` is a minimal set of generators of `𝔪`, then the canonical map
-of graded rings
-`κ[X_1, …, X_d] → Gr_𝔪(R) = ⨁_{n ≥ 0} 𝔪^n/𝔪^(n+1)`, `X_i ↦ x_i mod 𝔪^2`,
-is an isomorphism carrying the degree-`n` homogeneous polynomials onto `𝔪^n/𝔪^(n+1)`.
-
-`IsRegularLocalRing.isQuasiRegular` records 00NO as bijectivity of the canonical map of graded
-`κ[X_1, …, X_d]`-*modules* `κ[X_1, …, X_d] ⊗_κ (R/𝔪) → ⨁_{n ≥ 0} 𝔪^n/𝔪^(n+1)` of
-[StacksProject 061N]. That is the same
-mathematical content, but it is a statement about modules: it does not exhibit a homomorphism of
-*rings*, and a ring homomorphism is what is needed to compare `Proj` of the associated graded ring
-with projective space — for instance in [StacksProject 0AGQ], where the exceptional divisor of the
-blowup of a two-dimensional regular local ring is identified with `P^1_κ` by taking `Proj` of
-`κ ⊗_A ⨁_{n ≥ 0} 𝔪^n = ⨁_{n ≥ 0} 𝔪^n/𝔪^(n+1)`. This file supplies that ring homomorphism and
-proves it is a degree-preserving bijection.
+# The associated graded ring of a regular local ring
 
 ## Main definitions
 
-* `AssociatedGraded.degreeZeroRingHom`: the ring map `A → Gr_I(A)` placing an element of `A` in
-  degree `0`.
-* `AssociatedGraded.quotientRingHom`: the induced ring map `A/I → Gr_I(A)`.
-* `AssociatedGraded.polyGradedHom`: the ring map `(A/I)[X_1, …, X_c] → Gr_I(A)` determined by a
-  sequence `x_1, …, x_c` of elements of `I`, sending `X_i` to the class of `x_i` in degree one.
-  This is the surjection named in the source.
+* `AssociatedGraded.polyGradedHom`: the ring map `(A/I)[X_1, …, X_c] → Gr_I(A)` that sends `X_i` to
+  the class of `x_i` in degree one, for elements `x_1, …, x_c` of `I`.
 
 ## Main results
 
-* `AssociatedGraded.polyGradedHom_mem_grading`: `polyGradedHom` is a map of *graded* rings — a
-  homogeneous polynomial of degree `n` lands in the degree-`n` part `AssociatedGraded.grading I n`.
-  This holds for any sequence of elements of `I`, with no regularity hypothesis.
-* `AssociatedGraded.mem_grading_iff_exists_isHomogeneous`: `polyGradedHom` carries the degree-`n`
-  homogeneous polynomials *onto* `I^n/I^(n+1)`, as soon as `x_1, …, x_c` generates `I`.
-* `AssociatedGraded.bijective_polyGradedHom`: `polyGradedHom` is bijective as soon as
-  `x_1, …, x_c` generates `I` and the canonical map of [StacksProject 061N] is injective, that is,
-  as soon as `x_1, …, x_c` is a quasi-regular sequence.
-* `IsRegularLocalRing.gradedRing_maximalIdeal_isPolynomialAlgebra`: the statement of
-  [StacksProject 00NO] in its graded-ring form.
-
-## Implementation notes
-
-The source's `Gr_I(A)` is `AssociatedGraded.gradedRing I`, an *external* direct sum
-`⨁_{n ≥ 0} I^n/I^(n+1)` carrying a `DirectSum.GCommRing` structure, and its internal grading by
-additive subgroups is `AssociatedGraded.grading I`; the latter is what `AlgebraicGeometry.Proj`
-consumes. Being an isomorphism of graded rings is therefore recorded as two statements —
-bijectivity, and `mem_grading_iff_exists_isHomogeneous`, that the degree-`n` part of `Gr_I(A)` is
-exactly the image of the degree-`n` homogeneous polynomials — rather than as an isomorphism of a
-single bundled structure: no bundled type of graded ring isomorphisms between an external and an
-internal grading is available, and the two statements together say exactly that the degree-`n`
-homogeneous polynomials are carried bijectively onto `I^n/I^(n+1)`. The weaker one-sided form
-`polyGradedHom_mem_grading` is kept separately because it needs no hypothesis on `x` beyond
-`x i ∈ I`.
-
-The map is *defined*, not merely asserted to exist, and the source's description of it is its
-definition: `polyGradedHom` is `MvPolynomial.eval₂Hom` of the degree-zero coefficient map
-`A/I → Gr_I(A)` together with the assignment `X_i ↦ x_i mod I^2`. Being an `eval₂Hom` it is a ring
-homomorphism by construction, so no multiplicativity has to be checked; what the quasi-regularity
-input supplies is injectivity, and what `I = (x_1, …, x_c)` supplies is surjectivity.
-
-Injectivity is deduced from
-`DCAG.RegularLocalRing.Domain.coeff_mem_of_isHomogeneous_of_eval_mem` — quasi-regularity in
-its degreewise elementary form, that a homogeneous polynomial of degree `n` over `A` whose value
-at `x` lies in `I^(n+1)` has all its coefficients in `I`. Surjectivity is
-`Ideal.mem_span_pow_iff_exists_isHomogeneous`: an element of `I^n = (x_1, …, x_c)^n` is the value
-at `x` of a homogeneous polynomial of degree `n`.
+* `AssociatedGraded.polyGradedHom_mem_grading`: it maps homogeneous polynomials of degree `n` to
+  degree `n`.
+* `AssociatedGraded.mem_grading_iff_exists_isHomogeneous`: it maps them onto `I^n/I^(n+1)` if
+  `x_1, …, x_c` generates `I`.
+* `AssociatedGraded.bijective_polyGradedHom`: it is bijective if `x_1, …, x_c` is quasi-regular and
+  generates `I`.
+* `IsRegularLocalRing.gradedRing_maximalIdeal_isPolynomialAlgebra`: for a regular local ring
+  `(R, 𝔪, κ)` and a minimal generating sequence of `𝔪`, it is an isomorphism
+  `κ[X_1, …, X_d] ≅ Gr_𝔪(R)`.
 
 ## References
 
-* [StacksProject 00NO](https://stacks.math.columbia.edu/tag/00NO)
-* [StacksProject 061P](https://stacks.math.columbia.edu/tag/061P), for quasi-regular sequences
-* [StacksProject 07VD](https://stacks.math.columbia.edu/tag/07VD), for the associated graded ring
+* [Stacks Project, Tag 00NO](https://stacks.math.columbia.edu/tag/00NO)
+* [Stacks Project, Tag 061P](https://stacks.math.columbia.edu/tag/061P)
+* [Stacks Project, Tag 07VD](https://stacks.math.columbia.edu/tag/07VD)
 -/
+
+@[expose] public section
+
+universe u
 
 namespace AssociatedGraded
 
@@ -100,12 +56,11 @@ variable {A : Type u} [CommRing A]
 
 /-! ### Products of homogeneous classes -/
 
-/-- A product of elements of the ideal powers `I ^ d i` lies in `I ^ ∑ d i`: `Ideal.prod_mem_prod`
-read through `Finset.prod_pow_eq_pow_sum`. -/
+/-- A product of elements of the ideal powers `I ^ d i` lies in `I ^ ∑ d i`. -/
 theorem prod_mem_pow_sum (I : Ideal A) {c : ℕ} (d : Fin c → ℕ) (y : Fin c → A)
     (hy : ∀ i, y i ∈ I ^ d i) (s : Finset (Fin c)) :
     ∏ i ∈ s, y i ∈ I ^ ∑ i ∈ s, d i :=
-  Finset.prod_pow_eq_pow_sum s d I ▸ Ideal.prod_mem_prod fun i _ => hy i
+  Finset.prod_pow_eq_pow_sum s d I ▸ Ideal.prod_mem_prod fun i _ ↦ hy i
 
 /-- The class of an element of an ideal power depends only on the degree and the element. -/
 theorem classOfPow_congr (I : Ideal A) {m n : ℕ} (hmn : m = n) {a : ↥(I ^ m)}
@@ -156,8 +111,7 @@ theorem prod_classOfPow (I : Ideal A) {c : ℕ} (d : Fin c → ℕ) (y : Fin c �
 
 /-! ### The degree-zero coefficient map -/
 
-/-- **The ring map `A → Gr_I(A)`** placing an element of `A` in degree `0`. Composed with the
-inclusion of `AssociatedGraded.grading I 0` it is `AssociatedGraded.gradeZeroHom`. -/
+/-- The ring map `A → Gr_I(A)` onto degree `0`. -/
 noncomputable def degreeZeroRingHom (I : Ideal A) : A →+* gradedRing I where
   toFun a := classOfPow I 0 ⟨a, by simp⟩
   map_one' := classOfPow_zero_one I (by simp)
@@ -165,12 +119,11 @@ noncomputable def degreeZeroRingHom (I : Ideal A) : A →+* gradedRing I where
   map_zero' := map_zero (classOfPow I 0)
   map_add' a b := map_add (classOfPow I 0) ⟨a, by simp⟩ ⟨b, by simp⟩
 
-/-- **The ring map `A/I → Gr_I(A)`** onto the degree-zero part: an element of `I` has zero class
-in degree `0`, so the degree-zero coefficient map factors through `A/I`. -/
+/-- The ring map `A/I → Gr_I(A)` onto degree `0`. -/
 noncomputable def quotientRingHom (I : Ideal A) : (A ⧸ I) →+* gradedRing I :=
-  Ideal.Quotient.lift I (degreeZeroRingHom I) fun a ha => by
+  Ideal.Quotient.lift I (degreeZeroRingHom I) fun a ha ↦ by
     have hval : degreeZeroRingHom I a
-        = DirectSum.of (fun n => piece (M := A) I n) 0 (gradeZeroMk I a) := rfl
+        = DirectSum.of (fun n ↦ piece (M := A) I n) 0 (gradeZeroMk I a) := rfl
     rw [hval, (gradeZeroMk_eq_zero_iff I a).2 ha, map_zero]
 
 /-- `quotientRingHom I` sends the residue class of `a` to the class of `a` in degree `0`. -/
@@ -181,37 +134,35 @@ theorem quotientRingHom_mk (I : Ideal A) (a : A) (h : a ∈ I ^ 0) :
 
 variable {c : ℕ}
 
-/-- **The canonical graded ring map `(A/I)[X_1, …, X_c] → Gr_I(A)`** of [StacksProject 00NO],
-determined by a sequence `x_1, …, x_c` of elements of `I`: the coefficients are placed in degree
-`0` and `X_i` is sent to the class of `x_i` in degree `1`. -/
+/-- The ring map `(A/I)[X_1, …, X_c] → Gr_I(A)` that sends `X_i` to the class of `x_i` in degree
+`1`, for elements `x_1, …, x_c` of `I`. -/
 noncomputable def polyGradedHom (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I) :
     MvPolynomial (Fin c) (A ⧸ I) →+* gradedRing I :=
-  MvPolynomial.eval₂Hom (quotientRingHom I) fun i =>
+  MvPolynomial.eval₂Hom (quotientRingHom I) fun i ↦
     classOfPow I 1 ⟨x i, by rw [pow_one]; exact hx i⟩
 
 /-- A monomial `x^e` of degree `n` in elements of `I` lies in `I ^ n`. -/
 private theorem prod_pow_mem_pow_of_sum_eq (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I)
     (e : Fin c →₀ ℕ) {n : ℕ} (hn : ∑ i, e i = n) : ∏ i, x i ^ e i ∈ I ^ n :=
-  hn ▸ prod_mem_pow_sum I (fun i => e i) (fun i => x i ^ e i)
-    (fun i => Ideal.pow_mem_pow (hx i) _) Finset.univ
+  hn ▸ prod_mem_pow_sum I (fun i ↦ e i) (fun i ↦ x i ^ e i)
+    (fun i ↦ Ideal.pow_mem_pow (hx i) _) Finset.univ
 
-/-- The value of `polyGradedHom` on a monomial `X^e` with coefficient the class of `a : A`: it is
-the class of `a x^e` in degree `|e|`. -/
+/-- `polyGradedHom` sends `a X^e` to the class of `a x^e` in degree `|e|`. -/
 theorem polyGradedHom_monomial (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I)
     (e : Fin c →₀ ℕ) (a : A) {n : ℕ} (hn : ∑ i, e i = n)
     (hmem : a * ∏ i, x i ^ e i ∈ I ^ n) :
     polyGradedHom I x hx (MvPolynomial.monomial e (Ideal.Quotient.mk I a))
       = classOfPow I n ⟨a * ∏ i, x i ^ e i, hmem⟩ := by
   classical
-  have hone : ∀ i, x i ∈ I ^ 1 := fun i => by rw [pow_one]; exact hx i
-  have hpow : ∀ i, x i ^ e i ∈ I ^ e i := fun i => Ideal.pow_mem_pow (hx i) _
+  have hone : ∀ i, x i ∈ I ^ 1 := fun i ↦ by rw [pow_one]; exact hx i
+  have hpow : ∀ i, x i ^ e i ∈ I ^ e i := fun i ↦ Ideal.pow_mem_pow (hx i) _
   have hmem' := prod_pow_mem_pow_of_sum_eq I x hx e hn
   have hprod : ∏ i, (classOfPow I 1 ⟨x i, hone i⟩) ^ (e i)
       = classOfPow I n ⟨∏ i, x i ^ e i, hmem'⟩ := by
-    rw [Finset.prod_congr rfl fun i _ => classOfPow_one_pow I (hone i) (e i) (hpow i)]
-    exact prod_classOfPow I (fun i => e i) (fun i => x i ^ e i) hpow Finset.univ n _ hmem' hn rfl
+    rw [Finset.prod_congr rfl fun i _ ↦ classOfPow_one_pow I (hone i) (e i) (hpow i)]
+    exact prod_classOfPow I (fun i ↦ e i) (fun i ↦ x i ^ e i) hpow Finset.univ n _ hmem' hn rfl
   rw [polyGradedHom, MvPolynomial.eval₂Hom_monomial,
-    Finsupp.prod_fintype _ _ fun i => pow_zero _, hprod, quotientRingHom_mk I a (by simp),
+    Finsupp.prod_fintype _ _ fun i ↦ pow_zero _, hprod, quotientRingHom_mk I a (by simp),
     ← classOfPow_mul]
   exact classOfPow_congr I (zero_add n) rfl
 
@@ -221,18 +172,18 @@ theorem eval_mem_pow_of_isHomogeneous (I : Ideal A) (x : Fin c → A) (hx : ∀ 
     {P : MvPolynomial (Fin c) A} (hP : P.IsHomogeneous n) : MvPolynomial.eval x P ∈ I ^ n := by
   classical
   rw [MvPolynomial.eval_eq']
-  refine Submodule.sum_mem _ fun e he => ?_
+  refine Submodule.sum_mem _ fun e he ↦ ?_
   exact Ideal.mul_mem_left _ _ (prod_pow_mem_pow_of_sum_eq I x hx e
     (DCAG.RegularLocalRing.Domain.qrMdeg_eq_of_mem_support hP he))
 
-/-- **The value of `polyGradedHom` on the reduction of a homogeneous polynomial over `A`**: it is
-the class in degree `n` of the value of that polynomial at `x`. -/
+/-- `polyGradedHom` sends the reduction of a homogeneous polynomial `P` of degree `n` to the class
+of `P(x)` in degree `n`. -/
 theorem polyGradedHom_map (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I) {n : ℕ}
     {P : MvPolynomial (Fin c) A} (hP : P.IsHomogeneous n) :
     polyGradedHom I x hx (P.map (Ideal.Quotient.mk I))
       = classOfPow I n ⟨MvPolynomial.eval x P, eval_mem_pow_of_isHomogeneous I x hx hP⟩ := by
   classical
-  have hterm : ∀ e ∈ P.support, P.coeff e * ∏ i, x i ^ e i ∈ I ^ n := fun e he =>
+  have hterm : ∀ e ∈ P.support, P.coeff e * ∏ i, x i ^ e i ∈ I ^ n := fun e he ↦
     Ideal.mul_mem_left _ _ (prod_pow_mem_pow_of_sum_eq I x hx e
       (DCAG.RegularLocalRing.Domain.qrMdeg_eq_of_mem_support hP he))
   have hsum : (∑ e ∈ P.support.attach,
@@ -240,16 +191,16 @@ theorem polyGradedHom_map (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I
       = ⟨MvPolynomial.eval x P, eval_mem_pow_of_isHomogeneous I x hx hP⟩ := by
     refine Subtype.ext ?_
     rw [AddSubmonoidClass.coe_finsetSum,
-      Finset.sum_attach P.support fun e => P.coeff e * ∏ i, x i ^ e i]
+      Finset.sum_attach P.support fun e ↦ P.coeff e * ∏ i, x i ^ e i]
     exact (MvPolynomial.eval_eq' x P).symm
   calc polyGradedHom I x hx (P.map (Ideal.Quotient.mk I))
       = ∑ e ∈ P.support.attach,
           classOfPow I n ⟨P.coeff e.1 * ∏ i, x i ^ e.1 i, hterm e.1 e.2⟩ := by
         conv_lhs => rw [P.as_sum]
         simp only [map_sum]
-        rw [← Finset.sum_attach P.support fun e => polyGradedHom I x hx
+        rw [← Finset.sum_attach P.support fun e ↦ polyGradedHom I x hx
           (MvPolynomial.map (Ideal.Quotient.mk I) (MvPolynomial.monomial e (P.coeff e)))]
-        refine Finset.sum_congr rfl fun e _ => ?_
+        refine Finset.sum_congr rfl fun e _ ↦ ?_
         rw [MvPolynomial.map_monomial]
         exact polyGradedHom_monomial I x hx e.1 (P.coeff e.1)
           (DCAG.RegularLocalRing.Domain.qrMdeg_eq_of_mem_support hP e.2) (hterm e.1 e.2)
@@ -260,9 +211,7 @@ theorem polyGradedHom_map (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I
 
 /-! ### `polyGradedHom` is a map of graded rings -/
 
-/-- **`polyGradedHom` preserves degrees**: a homogeneous polynomial of degree `n` is sent into the
-degree-`n` part `AssociatedGraded.grading I n` of the associated graded ring. No hypothesis beyond
-`x i ∈ I` is needed. -/
+/-- `polyGradedHom` maps a homogeneous polynomial of degree `n` to degree `n`. -/
 theorem polyGradedHom_mem_grading (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I) {n : ℕ}
     {p : MvPolynomial (Fin c) (A ⧸ I)} (hp : p.IsHomogeneous n) :
     polyGradedHom I x hx p ∈ grading I n := by
@@ -272,7 +221,7 @@ theorem polyGradedHom_mem_grading (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x
     conv_lhs => rw [p.as_sum]
     rw [map_sum]
   rw [hexp]
-  refine AddSubgroup.sum_mem _ fun e he => ?_
+  refine AddSubgroup.sum_mem _ fun e he ↦ ?_
   obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (p.coeff e)
   rw [← ha, polyGradedHom_monomial I x hx e a
     (DCAG.RegularLocalRing.Domain.qrMdeg_eq_of_mem_support hp he)
@@ -285,7 +234,7 @@ degree `n`, when `x_1, …, x_c` generates `I`. -/
 private theorem exists_isHomogeneous_polyGradedHom_eq (I : Ideal A) (x : Fin c → A)
     (hx : ∀ i, x i ∈ I) (hI : Ideal.span (Set.range x) = I) (n : ℕ) (a : piece (M := A) I n) :
     ∃ p : MvPolynomial (Fin c) (A ⧸ I), p.IsHomogeneous n ∧
-      polyGradedHom I x hx p = DirectSum.of (fun k => piece (M := A) I k) n a := by
+      polyGradedHom I x hx p = DirectSum.of (fun k ↦ piece (M := A) I k) n a := by
   classical
   induction a using Submodule.Quotient.induction_on with
   | _ z =>
@@ -297,91 +246,68 @@ private theorem exists_isHomogeneous_polyGradedHom_eq (I : Ideal A) (x : Fin c �
     have hstep : classOfPow I n ⟨MvPolynomial.eval x P,
         eval_mem_pow_of_isHomogeneous I x hx hPhom⟩ = classOfPow I n ⟨(z : A), hz'⟩ :=
       classOfPow_congr I rfl hPev
-    rw [polyGradedHom_map I x hx hPhom, hstep]
-    rfl
+    exact (polyGradedHom_map I x hx hPhom).trans hstep
 
-/-- **`polyGradedHom` is onto each graded piece.** When `x_1, …, x_c` generates `I`, the degree-`n`
-part `AssociatedGraded.grading I n` of the associated graded ring consists exactly of the values of
-`polyGradedHom` on the homogeneous polynomials of degree `n`. Together with
-`bijective_polyGradedHom` this is the assertion that `polyGradedHom` is an isomorphism of *graded*
-rings: it is a bijection, and it carries the degree-`n` homogeneous polynomials onto
-`I^n/I^(n+1)`. No quasi-regularity is needed here. -/
+/-- If `x_1, …, x_c` generates `I`, the degree `n` part of `Gr_I(A)` consists of the values of
+`polyGradedHom` on homogeneous polynomials of degree `n`. -/
 theorem mem_grading_iff_exists_isHomogeneous (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I)
     (hI : Ideal.span (Set.range x) = I) (n : ℕ) (y : gradedRing I) :
     y ∈ grading I n ↔
       ∃ p : MvPolynomial (Fin c) (A ⧸ I), p.IsHomogeneous n ∧ polyGradedHom I x hx p = y := by
   classical
-  refine ⟨fun hy => ?_, fun ⟨p, hp, hpy⟩ => hpy ▸ polyGradedHom_mem_grading I x hx hp⟩
+  refine ⟨fun hy ↦ ?_, fun ⟨p, hp, hpy⟩ ↦ hpy ▸ polyGradedHom_mem_grading I x hx hp⟩
   obtain ⟨a, rfl⟩ := DCAG.ExternalGrading.mem_summand_iff.1 hy
   exact exists_isHomogeneous_polyGradedHom_eq I x hx hI n a
 
 /-! ### Bijectivity -/
 
-/-- **`polyGradedHom` is injective** when the canonical map of [StacksProject 061N] is injective,
-that is, when `x_1, …, x_c` is a quasi-regular sequence generating `I`. -/
+/-- If `x_1, …, x_c` is quasi-regular and generates `I`, then a homogeneous polynomial in the kernel
+of `polyGradedHom` vanishes. -/
+private theorem eq_zero_of_isHomogeneous_of_polyGradedHom_eq_zero (I : Ideal A) (x : Fin c → A)
+    (hx : ∀ i, x i ∈ I) (hI : Ideal.span (Set.range x) = I)
+    (hqr : Function.Injective (quasiRegularCanonicalMap (M := A) x))
+    {p : MvPolynomial (Fin c) (A ⧸ I)} {m : ℕ} (hp : p.IsHomogeneous m)
+    (h : polyGradedHom I x hx p = 0) : p = 0 := by
+  obtain ⟨q, rfl⟩ :=
+    MvPolynomial.map_surjective (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective p
+  have hq := MvPolynomial.homogeneousComponent_isHomogeneous m q
+  have hqp : (MvPolynomial.homogeneousComponent m q).map (Ideal.Quotient.mk I) =
+      q.map (Ideal.Quotient.mk I) := by
+    refine (MvPolynomial.ext _ _ fun e ↦ ?_).trans
+      ((MvPolynomial.homogeneousComponent_of_mem hp).trans (ite_eq_left rfl))
+    rw [MvPolynomial.coeff_map, MvPolynomial.coeff_homogeneousComponent,
+      MvPolynomial.coeff_homogeneousComponent, MvPolynomial.coeff_map]
+    split_ifs <;> simp
+  rw [← hqp, polyGradedHom_map I x hx hq] at h
+  have h := DirectSum.of_injective (β := fun k ↦ piece (M := A) I k) m (h.trans (map_zero _).symm)
+  have hmem : MvPolynomial.eval x (MvPolynomial.homogeneousComponent m q) ∈ Jid x ^ (m + 1) := by
+    have h := (Submodule.Quotient.mk_eq_zero _).mp h
+    rw [show Jid x = I from hI]
+    simpa only [Submodule.mem_comap, Submodule.coe_subtype, ring_power_eq] using h
+  rw [← hqp]
+  refine MvPolynomial.ext _ _ fun e ↦ ?_
+  rw [MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
+    Ideal.Quotient.eq_zero_iff_mem]
+  exact hI.le (DCAG.RegularLocalRing.Domain.coeff_mem_of_isHomogeneous_of_eval_mem hqr hq hmem e)
+
+/-- If `x_1, …, x_c` is quasi-regular and generates `I`, then `polyGradedHom` is injective. -/
 theorem injective_polyGradedHom (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I)
     (hI : Ideal.span (Set.range x) = I)
     (hqr : Function.Injective (quasiRegularCanonicalMap (M := A) x)) :
     Function.Injective (polyGradedHom I x hx) := by
-  classical
-  rw [injective_iff_map_eq_zero]
-  intro p hp
-  set N := p.totalDegree + 1 with hN
-  obtain ⟨q, hq⟩ := MvPolynomial.map_surjective (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective p
-  set P : ℕ → MvPolynomial (Fin c) A := fun m => MvPolynomial.homogeneousComponent m q with hP
-  have hPhom : ∀ m, (P m).IsHomogeneous m := fun m =>
-    MvPolynomial.homogeneousComponent_isHomogeneous m q
-  have hPmap : ∀ m, (P m).map (Ideal.Quotient.mk I) = MvPolynomial.homogeneousComponent m p :=
-    fun m => MvPolynomial.ext _ _ fun e => by
-      rw [← hq, MvPolynomial.coeff_map, MvPolynomial.coeff_homogeneousComponent,
-        MvPolynomial.coeff_homogeneousComponent, MvPolynomial.coeff_map]
-      split_ifs <;> simp
-  -- the image of `p` is the sum of the images of its homogeneous components
-  have hsum : ∑ m ∈ Finset.range N, DirectSum.of (fun k => piece (M := A) I k) m
-      (mk I m ⟨MvPolynomial.eval x (P m),
-        by simpa only [ring_power_eq] using eval_mem_pow_of_isHomogeneous I x hx (hPhom m)⟩)
-      = 0 := by
-    rw [← hp]
-    conv_rhs => rw [← MvPolynomial.sum_homogeneousComponent p]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun m _ => ?_
-    rw [← hPmap m, polyGradedHom_map I x hx (hPhom m)]
-    rfl
-  -- hence each homogeneous component vanishes
-  have hzero : ∀ m, MvPolynomial.homogeneousComponent m p = 0 := by
-    intro m
-    by_cases hm : m ∈ Finset.range N
-    · have hcomp := congrArg (homogeneousPart (fun k => piece (M := A) I k) m) hsum
-      rw [map_sum, map_zero] at hcomp
-      rw [Finset.sum_congr rfl
-        (fun j _ => homogeneousPart_of (fun k => piece (M := A) I k) m j _),
-        Finset.sum_ite_eq' (Finset.range N) m _, ite_eq_left hm] at hcomp
-      have hval : mk I m ⟨MvPolynomial.eval x (P m),
-          by simpa only [ring_power_eq] using eval_mem_pow_of_isHomogeneous I x hx (hPhom m)⟩
-          = 0 := by
-        have := congrArg (fun z => z m) hcomp
-        simpa using this
-      have hmem : MvPolynomial.eval x (P m) ∈ I ^ (m + 1) := by
-        rw [mk, Submodule.Quotient.mk_eq_zero] at hval
-        simpa only [Submodule.mem_comap, Submodule.coe_subtype, ring_power_eq] using hval
-      have hcoeff : ∀ e, (P m).coeff e ∈ I := fun e => by
-        have := DCAG.RegularLocalRing.Domain.coeff_mem_of_isHomogeneous_of_eval_mem hqr
-          (hPhom m) (by rwa [show Jid x = I from hI]) e
-        rwa [show Jid x = I from hI] at this
-      rw [← hPmap m]
-      refine MvPolynomial.ext _ _ fun e => ?_
-      rw [MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
-        Ideal.Quotient.eq_zero_iff_mem]
-      exact hcoeff e
-    · exact MvPolynomial.homogeneousComponent_eq_zero _ _ (by
-        simp only [Finset.mem_range, hN] at hm
-        omega)
-  conv_lhs => rw [← MvPolynomial.sum_homogeneousComponent p]
-  exact Finset.sum_eq_zero fun m _ => hzero m
+  refine (injective_iff_map_eq_zero _).mpr fun p hp ↦ ?_
+  have hhom (m : ℕ) := MvPolynomial.homogeneousComponent_isHomogeneous m p
+  choose y hy using fun m ↦ DCAG.ExternalGrading.mem_summand_iff.1
+    (polyGradedHom_mem_grading I x hx (hhom m))
+  rw [← MvPolynomial.sum_homogeneousComponent p] at hp ⊢
+  refine Finset.sum_eq_zero fun m hm ↦
+    eq_zero_of_isHomogeneous_of_polyGradedHom_eq_zero I x hx hI hqr (hhom m) ?_
+  have h := congrArg (homogeneousPart (fun k ↦ piece (M := A) I k) m) hp
+  rwa [map_sum, map_sum, map_zero, Finset.sum_congr rfl fun j _ ↦ by
+      rw [← hy j, homogeneousPart_of (fun k ↦ piece (M := A) I k) m j],
+    Finset.sum_ite_eq' _ m, ite_eq_left hm, hy] at h
 
-/-- **`polyGradedHom` is surjective** when `x_1, …, x_c` generates `I`: an element of
-`I^n/I^(n+1)` is represented by an element of `I^n = (x_1, …, x_c)^n`, hence by the value at `x` of
-a homogeneous polynomial of degree `n`. -/
+/-- If `x_1, …, x_c` generates `I`, then `polyGradedHom` is surjective. -/
 theorem surjective_polyGradedHom (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I)
     (hI : Ideal.span (Set.range x) = I) : Function.Surjective (polyGradedHom I x hx) := by
   classical
@@ -396,8 +322,7 @@ theorem surjective_polyGradedHom (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x 
     obtain ⟨pv, hpv⟩ := hv
     exact ⟨pu + pv, by rw [map_add, hpu, hpv]⟩
 
-/-- **`polyGradedHom` is bijective** when `x_1, …, x_c` is a quasi-regular sequence generating
-`I`. -/
+/-- If `x_1, …, x_c` is quasi-regular and generates `I`, then `polyGradedHom` is bijective. -/
 theorem bijective_polyGradedHom (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I)
     (hI : Ideal.span (Set.range x) = I)
     (hqr : Function.Injective (quasiRegularCanonicalMap (M := A) x)) :
@@ -409,5 +334,3 @@ end AssociatedGraded
 /-! ### Stacks 00NO in its graded-ring form -/
 
 open IsLocalRing
-
-end

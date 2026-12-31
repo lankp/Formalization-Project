@@ -2,48 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/More/GroupoidSituation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import Mathlib.CategoryTheory.Subobject.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import SchemeTheory.GroupoidSchemes.Basic
 
 /-!
-# The standing groupoid situations
-
-The openness results for the loci of a groupoid presentation are all stated for the same
-standing data: a groupoid scheme over a base whose source and target maps carry a regularity
-hypothesis, together with a morphism `g : U' ⟶ U` to its object scheme carrying the matching
-hypothesis.  The relevant morphism is the composite
-`h : U' ×_{g, U, t} R ⟶ R ⟶ U` of the projection to the arrow scheme with the source map, and
-the loci in question are opens of that fibre product.  Bundling the data once avoids repeating
-seven hypotheses in each statement.
-
-Two strengths of hypothesis are needed.  The Cohen–Macaulay and syntomic loci require the
-structure maps to be flat and locally of finite presentation.  The relative-dimension locus
-requires only that they be locally of finite type, which is the hypothesis under which
-relative dimension is defined at all; the weaker situation is recorded separately rather than
-derived, since the two are used by different results.
+# Groupoid schemes with a morphism to the scheme of objects
 
 ## Main definitions
 
-* `AlgebraicGeometry.FlatLocallyFinitelyPresentedGroupoidSituation` is the standing groupoid
-  situation with flat, locally finitely presented structure maps.
-* `AlgebraicGeometry.FlatLocallyFinitelyPresentedGroupoidSituation.fiberProduct` is
-  `U' ×_{g, U, t} R`.
-* `AlgebraicGeometry.FlatLocallyFinitelyPresentedGroupoidSituation.h` is the composite of its
-  projection to the arrow scheme with the source map.
-* `AlgebraicGeometry.LocallyOfFiniteTypeGroupoidSituation` is the same data under the weaker
-  hypothesis that the structure maps and `g` are locally of finite type, with
-  `fiberProduct` and `h` defined in the same way.
-
-## Implementation notes
-
-The object and arrow schemes of the groupoid are objects over the base, while `U'` and `g` are
-recorded in the category of schemes.  The projection denoted `pr₁` in the source is therefore
-the second categorical pullback projection, from `U' ×_{g, U, t} R` to `R`.
+* `AlgebraicGeometry.FlatLocallyFinitelyPresentedGroupoidSituation`: a groupoid scheme `(U, R, s, t,
+  c)` and `g : U' ⟶ U` with `s` and `t` flat and locally of finite presentation and `g` locally of
+  finite presentation.
+* `AlgebraicGeometry.LocallyOfFiniteTypeGroupoidSituation`: the same with `s`, `t` and `g` locally
+  of finite type.
 
 ## References
 
@@ -58,10 +36,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The standing situation of a groupoid scheme with flat, locally finitely
-presented source and target maps, together with a locally finitely presented
-morphism `g : U' ⟶ U` to its object scheme. -/
-public structure FlatLocallyFinitelyPresentedGroupoidSituation where
+/-- A groupoid scheme `(U, R, s, t, c)` with `s` and `t` flat and locally of finite presentation,
+and a morphism `g : U' ⟶ U` locally of finite presentation. -/
+structure FlatLocallyFinitelyPresentedGroupoidSituation where
   /-- The base scheme. -/
   S : Scheme.{u}
   /-- The groupoid scheme `(U, R, s, t, c, e, i)` over `S`. -/
@@ -93,24 +70,21 @@ attribute [instance]
 namespace FlatLocallyFinitelyPresentedGroupoidSituation
 
 /-- The fibre product `U' ×_{g, U, t} R`. -/
-public noncomputable def fiberProduct
+noncomputable def fiberProduct
     (D : FlatLocallyFinitelyPresentedGroupoidSituation) : Scheme.{u} :=
   pullback D.g D.groupoid.target.left
 
-/-- The map `h : U' ×_{g, U, t} R ⟶ U`, obtained by projecting to the arrow
-scheme `R` and then applying the source map `s`. -/
-public noncomputable def h
+/-- The morphism `h = s ∘ pr₁ : U' ×_{g, U, t} R ⟶ U`. -/
+noncomputable def h
     (D : FlatLocallyFinitelyPresentedGroupoidSituation) :
     D.fiberProduct ⟶ D.groupoid.objects.left :=
   pullback.snd D.g D.groupoid.target.left ≫ D.groupoid.source.left
 
 end FlatLocallyFinitelyPresentedGroupoidSituation
 
-/-- The standing situation of a groupoid scheme whose source and target maps, together with a
-morphism `g : U' ⟶ U` to its object scheme, are locally of finite type.  No flatness condition
-is imposed on either structure map.  This is the hypothesis under which the relative dimension
-of `h` is defined. -/
-public structure LocallyOfFiniteTypeGroupoidSituation where
+/-- A groupoid scheme `(U, R, s, t, c)` with `s` and `t` locally of finite type, and a morphism `g :
+U' ⟶ U` locally of finite type. -/
+structure LocallyOfFiniteTypeGroupoidSituation where
   /-- The base scheme. -/
   S : Scheme.{u}
   /-- The groupoid scheme `(U, R, s, t, c, e, i)` over `S`. -/
@@ -134,13 +108,12 @@ attribute [instance]
 namespace LocallyOfFiniteTypeGroupoidSituation
 
 /-- The fibre product `U' ×_{g, U, t} R`. -/
-public noncomputable def fiberProduct
+noncomputable def fiberProduct
     (D : LocallyOfFiniteTypeGroupoidSituation) : Scheme.{u} :=
   pullback D.g D.groupoid.target.left
 
-/-- The map `h : U' ×_{g, U, t} R ⟶ U`, obtained by projecting to the arrow
-scheme `R` and then applying the source map `s`. -/
-public noncomputable def h
+/-- The morphism `h = s ∘ pr₁ : U' ×_{g, U, t} R ⟶ U`. -/
+noncomputable def h
     (D : LocallyOfFiniteTypeGroupoidSituation) :
     D.fiberProduct ⟶ D.groupoid.objects.left :=
   pullback.snd D.g D.groupoid.target.left ≫ D.groupoid.source.left

@@ -5,20 +5,15 @@ Authors: Pat Lank
 -/
 module
 
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.Topology.KrullDimension
-public import Preliminaries.SheavesOfModules.DeRham.Complex.DifferentialForms
-public import SchemeTheory.ChowHomologyAndChernClasses.MeromorphicOrder.Stalk
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.StalkBasis
 public import SchemeTheory.DeRhamCohomology.DeRham.Complex.RelativeDifferentialForms
 
 import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerRank
-import SchemeTheory.ChowHomologyAndChernClasses.ChernComponent.Trivialization
 import SchemeTheory.ChowHomologyAndChernClasses.ChernComponentModuleIso
 import SchemeTheory.DeRhamCohomology.DeRham.Gysin.GysinChartRestriction
 import SchemeTheory.Divisors.DepthTwoReflexiveExtension.Restrict
 import SchemeTheory.MorphismsOfSchemes.Smooth.RelativeDimension
 import SchemeTheory.Varieties.Curve.SmoothRelativeDimension
-import SchemeTheory.Varieties.Defs.Dimension.NonemptyOpen
 import SchemeTheory.Varieties.Smooth.ConnectedRelativeDimension
 import SchemeTheory.Varieties.Smooth.SmoothLocus
 
@@ -84,7 +79,7 @@ theorem isTrivializedNear_relativeDifferentialForms (k : Type u) [Field k] [Perf
       ((topologicalKrullDim_eq_of_isOpen k Z f W W.isOpen ⟨z, hzW⟩).symm.trans hd)
     exact_mod_cast h
   have := AlgebraicGeometry.isFiniteLocallyFreeOfRank_relativeDifferentials n (W.ι ≫ f)
-  have : SheafOfModules.IsInvertible W.toScheme.presheaf W.toScheme.ringCatSheaf.2
+  have : DCAG.SheafOfModules.IsInvertible W.toScheme.presheaf W.toScheme.ringCatSheaf.2
       (Hom.relativeDifferentialForms (W.ι ≫ f) (n : ℤ)) :=
     Modules.isInvertible_exteriorPower_self (Hom.relativeDifferentials (W.ι ≫ f)) n
   let e := DCAG.AlgebraicGeometry.DifferentialsRestrict.relativeDifferentialFormsRestrictIso f W n

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorIso
 public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Defs
 public import Preliminaries.MoreOnAlgebra.Koszul.Tensor.Defs
 import Preliminaries.DerivedCategories.Sup

@@ -5,9 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleGeometricPointCriterion
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricStalkInvertible
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedInvertibleTrivial
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiRestriction
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.FlatTensorProduct
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleLocalBijectivity
+public import SchemeTheory.MoreOnFlatness.EtaleLocalization.EtalePullback
 
 /-!
 # The Zariski restriction of the module associated with a quasi-coherent module

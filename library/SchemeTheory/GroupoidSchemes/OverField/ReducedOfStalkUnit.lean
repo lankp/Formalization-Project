@@ -10,78 +10,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.AlgebraicGeometry.Geometrically.Connected
-public import Mathlib.AlgebraicGeometry.Geometrically.Irreducible
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Mathlib.Topology.Connected.Basic
-public import Mathlib.Topology.Irreducible
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.GroupoidSchemes.OverField.Irreducible
-public import SchemeTheory.GroupoidSchemes.Subgroups.Defs
 public import SchemeTheory.MorphismsOfSchemes.Flat.ClosedSubscheme
-public import SchemeTheory.Varieties.Geometrically.ConnectedCriterion
 public import SchemeTheory.Varieties.Pullback.StalkTensor
-public import SchemeTheory.GroupoidSchemes.OverField.IdentityComponent
-public import Preliminaries.CommutativeAlgebra.LocalRing.CounitalComulReduced
 public import Mathlib.AlgebraicGeometry.Group.Smooth
-public import Mathlib.AlgebraicGeometry.Pullbacks
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-public import Mathlib.RingTheory.RingHom.Flat
-public import Mathlib.Topology.Sober
-public import Mathlib.RingTheory.Ideal.MinimalPrime.Localization
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Mathlib.RingTheory.Henselian
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.RingTheory.SimpleRing.Principal
-public import SchemeTheory.GroupoidSchemes.OverField.QuasiCompact
-public import Mathlib.AlgebraicGeometry.Morphisms.RingHomProperties
-public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 public import Preliminaries.CommutativeAlgebra.Category.Ring.FinitePresentation
-public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import Mathlib.AlgebraicGeometry.Group.Affine
-public import Mathlib.CategoryTheory.Limits.Preserves.Over
-public import SchemeTheory.LimitsOfSchemes.FinitePresentationDescent
 public import SchemeTheory.LimitsOfSchemes.ClosedImmersionFinitePresentationLimit
-public import SchemeTheory.MoreOnFlatness.SubschemeFinitePresentation
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
-public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CommutativeAlgebra.Separable.PerfectField
 
 /-!
 # Reducing the reducedness of group schemes in characteristic zero to the unit of a nice group

@@ -2,68 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/QuasiCoherent/TildeTensorSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Schemes.QuasiCoherent.TildeTensorComparison
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
+public import SchemeTheory.Schemes.Schemes.ZariskiAndSeparation.AffineTensor
 
 /-!
-# Global sections of a tensor product of quasi-coherent modules on `Spec R`
+# Global sections of a tensor product of quasi-coherent modules on an affine scheme
 
-`SchemeTheory.Schemes.QuasiCoherent.TildeTensorComparison` proves the tensor half
-of Stacks 01I8 as a statement about *sheaves*: the comparison morphism
-`(M ⊗_R N)~ ⟶ M̃ ⊗_{𝒪_{Spec R}} Ñ` is an isomorphism.  This file reads that statement on *global
-sections*, which is the form the affine criterion
-`DCAG.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_moduleSpecΓ` and the reduction
-`DCAG.ProjectionFormula.isIso_projectionFormulaMap_iff_isIso_moduleSpecΓ` consume.
-
-The statement is proved for arbitrary quasi-coherent `F` and `G`, not only for associated sheaves:
-the canonical map `Γ(Spec R, F) ⊗_R Γ(Spec R, G) ⟶ Γ(Spec R, F ⊗ G)` is bijective.  The route is
-the associated-sheaf case, which is `TildeTensorComparison`'s theorem transported along
-`AlgebraicGeometry.tilde.isoTop`, together with naturality and the fact that a quasi-coherent
-module is isomorphic to the associated sheaf of its own global sections
-(`AlgebraicGeometry.isQuasicoherent_iff_isIso_fromTildeΓ`).
+For quasi-coherent modules `F` and `G` on `Spec R`, the map `Γ(F) ⊗_R Γ(G) ⟶ Γ(F ⊗ G)` is an
+isomorphism.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheafMapIso`: the tensor product of two
-  isomorphisms of sheaves of modules on a ringed space, as an isomorphism.
-* `AlgebraicGeometry.TildeTensor.gammaTensorMap`: the canonical `R`-linear map
-  `Γ(Spec R, F) ⊗_R Γ(Spec R, G) ⟶ Γ(Spec R, F ⊗ G)`, sending `s ⊗ t` to the image of `s ⊗ t`
-  under `DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection`.
-* `AlgebraicGeometry.TildeTensor.tildeTensorΓIso`: `M ⊗_R N ≅ Γ(Spec R, M̃ ⊗ Ñ)`.
-* `AlgebraicGeometry.TildeTensor.gammaTensorEquiv`: the same for quasi-coherent `F` and `G`.
-
-## Main results
-
-* `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheafMap_id` and
-  `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheafMap_comp`: functoriality of
-  `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheafMap`.  Both are proved `private`
-  elsewhere in this repository --- see the implementation notes --- so neither copy could be used
-  and they are proved again here.
-* `AlgebraicGeometry.TildeTensor.tildeTensorΓIso_hom_apply`: the isomorphism
-  `M ⊗_R N ≅ Γ(Spec R, M̃ ⊗ Ñ)` is `topTensorMap`.
-* `AlgebraicGeometry.TildeTensor.gammaTensorMap_naturality`: naturality of the canonical map, which
-  is naturality of the sheafification unit.
-* `AlgebraicGeometry.TildeTensor.bijective_gammaTensorMap`: **the tensor half of Stacks 01I8 on
-  global sections** --- the canonical map is bijective for quasi-coherent `F` and `G`.
-
-## Implementation notes
-
-The category of sheaves of modules on `Spec R` has two spellings in play --- `(Spec R).Modules`,
-which Mathlib's `tilde` machinery and `moduleSpecΓFunctor` are indexed by, and
-`SheafOfModules (structureSheafRing (Spec R).toRingedSpace)`, which
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf` is indexed by.  The two `Category`
-instances are equal but not syntactically equal.  Terms, morphisms and isomorphisms cross
-freely, so `modSheaf` and `modTensor` do the retyping once each on bare variables; *instance
-search* does not cross, which is why `isIso_specModules` exists rather than an `IsIso` being
-found.
+* `AlgebraicGeometry.TildeTensor.gammaTensorMap`: the map, for all modules `F` and `G`.
+* `AlgebraicGeometry.TildeTensor.gammaTensorEquiv`: the isomorphism.
 
 ## References
 
 * [Stacks Project, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
-* [Stacks Project, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
 -/
 
 @[expose] public noncomputable section
@@ -78,8 +68,10 @@ universe u
 
 namespace DCAG.SheafOfModules.TensorStalkRingedSpace
 
-variable {X : AlgebraicGeometry.RingedSpace.{u, u}}
+variable (X : AlgebraicGeometry.RingedSpace.{u, u})
+  (F G : SheafOfModules.{u} (structureSheafRing X)) (U : (Opens X.carrier)ᵒᵖ)
 
+variable {X} in
 /-- The tensor product of two isomorphisms of sheaves of modules. -/
 def tensorSheafMapIso {F F' G G' : SheafOfModules.{u} (structureSheafRing X)}
     (e : F ≅ F') (d : G ≅ G') :
@@ -90,29 +82,16 @@ def tensorSheafMapIso {F F' G G' : SheafOfModules.{u} (structureSheafRing X)}
   (Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
     ⟨X.presheaf, X.IsSheaf⟩)).mapIso (Iso.prod e d)
 
-/-- **The tensor product of two isomorphisms is an isomorphism.** -/
-instance isIso_tensorSheafMap {F F' G G' : SheafOfModules.{u} (structureSheafRing X)}
-    (φ : F ⟶ F') (ψ : G ⟶ G') [IsIso φ] [IsIso ψ] :
-    IsIso ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.presheaf, X.IsSheaf⟩)).map ((φ, ψ) : (F, G) ⟶ (F', G'))) :=
-  (tensorSheafMapIso (asIso φ) (asIso ψ)).isIso_hom
-
-/-- `toTensorSheafSection` is additive. -/
-lemma toTensorSheafSection_add (X) (F G : SheafOfModules.{u} (structureSheafRing X))
-    (U : (TopologicalSpace.Opens X.carrier)ᵒᵖ)
+/-- The map `F(U) ⊗ G(U) ⟶ (F ⊗ G)(U)` is additive. -/
+lemma toTensorSheafSection_add
     (t t' : TensorProduct (X.presheaf.obj U) (F.val.obj U) (G.val.obj U)) :
-    toTensorSheafSection X F G U (t + t')
-      = toTensorSheafSection X F G U t + toTensorSheafSection X F G U t' :=
+    toTensorSheafSection X F G U (t + t') =
+      toTensorSheafSection X F G U t + toTensorSheafSection X F G U t' :=
   map_add (((DCAG.SheafOfModules.Tensor.sheafificationAdjunction ⟨X.presheaf, X.IsSheaf⟩).unit.app
     (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)).app U).hom t t'
 
-/-- `toTensorSheafSection` is `𝒪_X(U)`-linear.  The scalar acting on the right is ascribed at
-`(DCAG.SheafOfModules.Tensor.ringSheaf ⟨X.presheaf, X.IsSheaf⟩).obj.obj U`, which is
-`X.presheaf.obj U` by one iota step; the module structure on the sections of a `sheafTensor`
-object is the one carried by that spelling, and instance search does not cross the
-difference. -/
-lemma toTensorSheafSection_smul (X) (F G : SheafOfModules.{u} (structureSheafRing X))
-    (U : (TopologicalSpace.Opens X.carrier)ᵒᵖ) (c : X.presheaf.obj U)
+/-- The map `F(U) ⊗ G(U) ⟶ (F ⊗ G)(U)` is linear over `𝒪_X(U)`. -/
+lemma toTensorSheafSection_smul (c : X.presheaf.obj U)
     (t : TensorProduct (X.presheaf.obj U) (F.val.obj U) (G.val.obj U)) :
     toTensorSheafSection X F G U (c • t) =
       (show (DCAG.SheafOfModules.Tensor.ringSheaf
@@ -128,112 +107,89 @@ namespace AlgebraicGeometry.TildeTensor
 
 variable {R : CommRingCat.{u}}
 
-/-! ### The canonical map `Γ(F) ⊗_R Γ(G) ⟶ Γ(F ⊗ G)` on `Spec R` -/
-
-/-- A sheaf of modules on `Spec R`, retyped over
-  `structureSheafRing`, which is the
-spelling `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf` is indexed by.  The crossing of
-  the `rfl`-equality of the two
-spellings of the structure sheaf is done here, once, on a bare variable. -/
+/-- A module on `Spec R` as a sheaf of modules on the ringed space.  An abbreviation, since the two
+categories agree by unfolding. -/
 abbrev modSheaf (F : (Spec R).Modules) :
     SheafOfModules.{u} (structureSheafRing (Spec R).toRingedSpace) := F
 
-/-- The tensor product of two sheaves of modules on `Spec R`, retyped as an object of
-`(Spec R).Modules`. -/
+/-- The tensor product of two modules on `Spec R`.  An abbreviation, so that the lemmas on
+`sheafTensor` apply. -/
 abbrev modTensor (F G : (Spec R).Modules) : (Spec R).Modules :=
   (((DCAG.SheafOfModules.Tensor.sheafTensor
     ⟨((Spec R).toRingedSpace).presheaf, ((Spec R).toRingedSpace).IsSheaf⟩).obj
       (modSheaf F)).obj (modSheaf G))
 
-/-- The global section of `F ⊗ G` attached to a pair of global sections of `F` and `G`. -/
-def gammaTmul (F G : (Spec R).Modules) (s : Γ(F, ⊤)) (t : Γ(G, ⊤)) :
-    ((((DCAG.SheafOfModules.Tensor.sheafTensor
-      ⟨((Spec R).toRingedSpace).presheaf, ((Spec R).toRingedSpace).IsSheaf⟩).obj
-        (modSheaf F)).obj (modSheaf G))).val.obj (op ⊤) :=
+/-! ### The map on global sections -/
+
+section Map
+
+variable (F G : (Spec R).Modules)
+
+/-- The global section of `F ⊗ G` of a pair of global sections. -/
+def gammaTmulG (s : Γ(F, ⊤)) (t : Γ(G, ⊤)) : Γ(modTensor F G, ⊤) :=
   toTensorSheafSection (Spec R).toRingedSpace (modSheaf F) (modSheaf G) (op ⊤)
     (s ⊗ₜ[(Spec R).presheaf.obj (op ⊤)] t)
 
-/-- `gammaTmul`, retyped into the global-sections module where `R` acts. -/
-def gammaTmulG (F G : (Spec R).Modules) (s : Γ(F, ⊤)) (t : Γ(G, ⊤)) : Γ(modTensor F G, ⊤) :=
-  gammaTmul F G s t
-
-/-- `gammaTmul` is additive in its left argument. -/
-lemma gammaTmul_add_left (F G : (Spec R).Modules) (s s' : Γ(F, ⊤)) (t : Γ(G, ⊤)) :
+/-- The global section of `F ⊗ G` is additive in the section of `F`. -/
+lemma gammaTmul_add_left (s s' : Γ(F, ⊤)) (t : Γ(G, ⊤)) :
     gammaTmulG F G (s + s') t = gammaTmulG F G s t + gammaTmulG F G s' t :=
   (congrArg _ (TensorProduct.add_tmul (R := (Spec R).presheaf.obj (op ⊤)) s s' t)).trans
     (toTensorSheafSection_add (Spec R).toRingedSpace (modSheaf F) (modSheaf G) (op ⊤) _ _)
 
-/-- `gammaTmul` is additive in its right argument. -/
-lemma gammaTmul_add_right (F G : (Spec R).Modules) (s : Γ(F, ⊤)) (t t' : Γ(G, ⊤)) :
+/-- The global section of `F ⊗ G` is additive in the section of `G`. -/
+lemma gammaTmul_add_right (s : Γ(F, ⊤)) (t t' : Γ(G, ⊤)) :
     gammaTmulG F G s (t + t') = gammaTmulG F G s t + gammaTmulG F G s t' :=
   (congrArg _ (TensorProduct.tmul_add (R := (Spec R).presheaf.obj (op ⊤)) s t t')).trans
     (toTensorSheafSection_add (Spec R).toRingedSpace (modSheaf F) (modSheaf G) (op ⊤) _ _)
 
-/-- `gammaTmulG` of a pair is `r • _` once the pure tensor is `cTop r • (s ⊗ₜ t)`. -/
-private lemma toTensorSheafSection_eq_smul_gammaTmulG (F G : (Spec R).Modules) (r : R)
-    (s : Γ(F, ⊤)) (t : Γ(G, ⊤))
-    (x : TensorProduct ((Spec R).presheaf.obj (op ⊤)) Γ(F, ⊤) Γ(G, ⊤))
-    (h : x = cTop r • (s ⊗ₜ[(Spec R).presheaf.obj (op ⊤)] t)) :
-    toTensorSheafSection (Spec R).toRingedSpace (modSheaf F) (modSheaf G) (op ⊤) x =
-      r • gammaTmulG F G s t :=
-  ((congrArg _ h).trans
-    (toTensorSheafSection_smul (Spec R).toRingedSpace (modSheaf F) (modSheaf G) (op ⊤)
-      (cTop r) _)).trans
+/-- The scalar in `Γ(Spec R, ⊤)` by which `r : R` acts on global sections. -/
+private def topScalar (r : R) : (Spec R).presheaf.obj (op ⊤) :=
+  ((Spec R).presheaf.map (Opens.leTop ⊤).op).hom (((Scheme.ΓSpecIso R).inv).hom r)
+
+private lemma toTensorSheafSection_topScalar_smul (r : R) (s : Γ(F, ⊤)) (t : Γ(G, ⊤)) :
+    toTensorSheafSection (Spec R).toRingedSpace (modSheaf F) (modSheaf G) (op ⊤)
+      (topScalar r • (s ⊗ₜ[(Spec R).presheaf.obj (op ⊤)] t)) = r • gammaTmulG F G s t :=
+  (toTensorSheafSection_smul (Spec R).toRingedSpace (modSheaf F) (modSheaf G) (op ⊤)
+    (topScalar r) _).trans
     (Scheme.Modules.smul_Spec_def (M := modTensor F G) r (gammaTmulG F G s t)).symm
 
-/-- `gammaTmul` is `R`-linear in its left argument: the `R`-action on global sections over
-`Spec R` is the `𝒪_{Spec R}(⊤)`-action through `cTop`. -/
-lemma gammaTmul_smul_left (F G : (Spec R).Modules) (r : R) (s : Γ(F, ⊤)) (t : Γ(G, ⊤)) :
-    gammaTmulG F G (r • s) t = r • gammaTmulG F G s t := by
-  have h1 : (r • s) ⊗ₜ[(Spec R).presheaf.obj (op ⊤)] t
-      = cTop r • (s ⊗ₜ[(Spec R).presheaf.obj (op ⊤)] t) :=
-    (congrArg (· ⊗ₜ[(Spec R).presheaf.obj (op ⊤)] t)
-      (Scheme.Modules.smul_Spec_def (M := F) r s)).trans (TensorProduct.smul_tmul' _ _ _)
-  exact toTensorSheafSection_eq_smul_gammaTmulG F G r s t _ h1
+/-- The global section of `F ⊗ G` is `R`-linear in the section of `F`. -/
+lemma gammaTmul_smul_left (r : R) (s : Γ(F, ⊤)) (t : Γ(G, ⊤)) :
+    gammaTmulG F G (r • s) t = r • gammaTmulG F G s t :=
+  (congrArg _ ((congrArg (· ⊗ₜ[(Spec R).presheaf.obj (op ⊤)] t)
+    (Scheme.Modules.smul_Spec_def (M := F) r s)).trans (TensorProduct.smul_tmul' _ _ _))).trans
+    (toTensorSheafSection_topScalar_smul F G r s t)
 
-/-- `gammaTmul` is `R`-linear in its right argument. -/
-lemma gammaTmul_smul_right (F G : (Spec R).Modules) (r : R) (s : Γ(F, ⊤)) (t : Γ(G, ⊤)) :
-    gammaTmulG F G s (r • t) = r • gammaTmulG F G s t := by
-  have h1 : s ⊗ₜ[(Spec R).presheaf.obj (op ⊤)] (r • t)
-      = cTop r • (s ⊗ₜ[(Spec R).presheaf.obj (op ⊤)] t) :=
-    (congrArg (s ⊗ₜ[(Spec R).presheaf.obj (op ⊤)] ·)
-      (Scheme.Modules.smul_Spec_def (M := G) r t)).trans (TensorProduct.tmul_smul _ _ _)
-  exact toTensorSheafSection_eq_smul_gammaTmulG F G r s t _ h1
+/-- The global section of `F ⊗ G` is `R`-linear in the section of `G`. -/
+lemma gammaTmul_smul_right (r : R) (s : Γ(F, ⊤)) (t : Γ(G, ⊤)) :
+    gammaTmulG F G s (r • t) = r • gammaTmulG F G s t :=
+  (congrArg _ ((congrArg (s ⊗ₜ[(Spec R).presheaf.obj (op ⊤)] ·)
+    (Scheme.Modules.smul_Spec_def (M := G) r t)).trans (TensorProduct.tmul_smul _ _ _))).trans
+    (toTensorSheafSection_topScalar_smul F G r s t)
 
-/-- **The canonical map on global sections** `Γ(Spec R, F) ⊗_R Γ(Spec R, G) ⟶ Γ(Spec R, F ⊗ G)`. -/
-def gammaTensorMap (F G : (Spec R).Modules) :
-    (Γ(F, ⊤) ⊗[R] Γ(G, ⊤)) →ₗ[R] Γ(modTensor F G, ⊤) :=
+/-- The map `Γ(F) ⊗_R Γ(G) ⟶ Γ(F ⊗ G)`. -/
+def gammaTensorMap : (Γ(F, ⊤) ⊗[R] Γ(G, ⊤)) →ₗ[R] Γ(modTensor F G, ⊤) :=
   TensorProduct.lift (LinearMap.mk₂ (R : Type u) (gammaTmulG F G)
     (gammaTmul_add_left F G) (gammaTmul_smul_left F G)
     (gammaTmul_add_right F G) (gammaTmul_smul_right F G))
 
-/-- `gammaTensorMap F G` sends `s ⊗ t` to `gammaTmulG F G s t`. -/
-@[simp] lemma gammaTensorMap_tmul (F G : (Spec R).Modules) (s : Γ(F, ⊤)) (t : Γ(G, ⊤)) :
+/-- The map `Γ(F) ⊗_R Γ(G) ⟶ Γ(F ⊗ G)` sends `s ⊗ t` to the section `gammaTmulG F G s t`. -/
+@[simp] lemma gammaTensorMap_tmul (s : Γ(F, ⊤)) (t : Γ(G, ⊤)) :
     gammaTensorMap F G (s ⊗ₜ[R] t) = gammaTmulG F G s t := rfl
 
-/-! ### Naturality -/
+end Map
 
-/-- **Moving `IsIso` from the Tag 01CB spelling of the category of modules on `Spec R` to
-`(Spec R).Modules`.**  The two categories carry equal but not syntactically equal `Category`
-instances; terms unify at default transparency, but instance search does not cross the
-difference, so an `IsIso` for one spelling is not found as an instance for the other. -/
-lemma isIso_specModules {F F' : (Spec R).Modules} {φ : F ⟶ F'}
-    (h : @IsIso (SheafOfModules.{u} (structureSheafRing (Spec R).toRingedSpace)) _
-      (modSheaf F) (modSheaf F') φ) : IsIso φ := h
-
-/-- A morphism of sheaves of modules on `Spec R`, read on global sections as an `R`-linear map. -/
+/-- A morphism of modules on `Spec R` on global sections, as an `R`-linear map. -/
 def gammaMap {F F' : (Spec R).Modules} (φ : F ⟶ F') : Γ(F, ⊤) →ₗ[R] Γ(F', ⊤) :=
   ((moduleSpecΓFunctor (R := R)).map φ).hom
 
-/-- `gammaMap` of an isomorphism is bijective. -/
+/-- An isomorphism of modules is bijective on global sections. -/
 lemma bijective_gammaMap {F F' : (Spec R).Modules} (φ : F ⟶ F') [IsIso φ] :
     Function.Bijective (gammaMap φ) :=
   (ConcreteCategory.isIso_iff_bijective ((moduleSpecΓFunctor (R := R)).map φ)).mp
     (Functor.map_isIso (moduleSpecΓFunctor (R := R)) φ)
 
-/-- **The canonical map on global sections is natural.**  This is naturality of the
-sheafification unit,
-  `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheafMap_app_toTensorSheafSection`. -/
+/-- The map `Γ(F) ⊗_R Γ(G) ⟶ Γ(F ⊗ G)` is natural in `F` and `G`. -/
 lemma gammaTensorMap_naturality {F F' G G' : (Spec R).Modules} (φ : F ⟶ F') (ψ : G ⟶ G')
     (x : Γ(F, ⊤) ⊗[R] Γ(G, ⊤)) :
     gammaMap ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor
@@ -241,109 +197,50 @@ lemma gammaTensorMap_naturality {F F' G G' : (Spec R).Modules} (φ : F ⟶ F') (
         ((φ, ψ) : (_, _) ⟶ (_, _))) (gammaTensorMap F G x)
       = gammaTensorMap F' G' (TensorProduct.map (gammaMap φ) (gammaMap ψ) x) := by
   induction x using TensorProduct.inductionOn with
-  | tmul leftSection rightSection =>
-      exact tensorSheafMap_app_toTensorSheafSection (Spec R).toRingedSpace
-        (modSheaf F) (modSheaf G) (modSheaf F') (modSheaf G') φ ψ ⊤ leftSection rightSection
-  | add left right left_eq right_eq => simp only [map_add, left_eq, right_eq]
+  | tmul s t =>
+    exact tensorSheafMap_app_toTensorSheafSection (Spec R).toRingedSpace
+      (modSheaf F) (modSheaf G) (modSheaf F') (modSheaf G') φ ψ ⊤ s t
+  | add x y hx hy => simp only [map_add, hx, hy]
 
-/-! ### The case of an associated sheaf -/
+/-! ### Quasi-coherent modules -/
 
-variable (M N : ModuleCat.{u} R)
-
-/-- **The tensor half of Stacks 01I8 on global sections, as an isomorphism of `R`-modules**:
-`M ⊗_R N ≅ Γ(Spec R, M̃ ⊗ Ñ)`.  This is `isIso_tildeTensorComparison` transported along the
-global-sections identification `AlgebraicGeometry.tilde.isoTop`. -/
-def tildeTensorΓIso : ModuleCat.of (R : Type u) (M ⊗[R] N) ≅
-    (moduleSpecΓFunctor (R := R)).obj (tildeTensor M N) :=
-  tilde.isoTop (ModuleCat.of (R : Type u) (M ⊗[R] N)) ≪≫
-    (moduleSpecΓFunctor (R := R)).mapIso (tildeTensorIso M N)
-
-/-- **The isomorphism `M ⊗_R N ≅ Γ(Spec R, M̃ ⊗ Ñ)` is `topTensorMap`.**  This is
-`tildeTensorComparison_app_top` together with the fact that the unit of `tilde ⊣ Γ` is
-`AlgebraicGeometry.tilde.toOpen` at `⊤`. -/
-lemma tildeTensorΓIso_hom_apply (z : M ⊗[R] N) :
-    (tildeTensorΓIso M N).hom.hom z = topTensorMap M N z :=
-  tildeTensorComparison_app_top M N z
-
-/-- The global-sections identification `A ≅ Γ(Ã, ⊤)` as an `R`-linear equivalence.  This is
-Mathlib's `AlgebraicGeometry.tilde.isoTop`. -/
-def topEquiv (A : ModuleCat.{u} R) : A ≃ₗ[R] Γ(tilde A, ⊤) := (tilde.isoTop A).toLinearEquiv
-
-/-- `topEquiv A` sends `a` to the global section `topSec A a`. -/
-@[simp] lemma topEquiv_apply (A : ModuleCat.{u} R) (a : A) : topEquiv A a = topSec A a := rfl
-
-/-- **The map on global sections of `(M ⊗_R N)~` is the canonical one.**  `topTensorMap` is
-`gammaTensorMap` for the two associated sheaves, read through `topEquiv`. -/
-lemma topTensorMap_eq :
-    topTensorMap M N =
-      (gammaTensorMap (tilde M) (tilde N)).comp
-        (TensorProduct.congr (topEquiv M) (topEquiv N)).toLinearMap :=
-  TensorProduct.ext' fun _ _ => rfl
-
-/-- **The tensor half of Stacks 01I8 on global sections, for associated sheaves**: the canonical
-map `M ⊗_R N ⟶ Γ(Spec R, M̃ ⊗ Ñ)` is bijective. -/
-lemma bijective_topTensorMap : Function.Bijective (topTensorMap M N) := by
-  have h := (ConcreteCategory.isIso_iff_bijective (tildeTensorΓIso M N).hom).mp
-    (tildeTensorΓIso M N).isIso_hom
-  rwa [show ((tildeTensorΓIso M N).hom.hom : (M ⊗[R] N) → _) = topTensorMap M N from
-    funext (tildeTensorΓIso_hom_apply M N)] at h
-
-/-- **The canonical map on global sections is bijective for two associated sheaves.** -/
-lemma bijective_gammaTensorMap_tilde :
+/-- For `R`-modules `M` and `N` the map `Γ(M̃) ⊗_R Γ(Ñ) ⟶ Γ(M̃ ⊗ Ñ)` is bijective. -/
+lemma bijective_gammaTensorMap_tilde (M N : ModuleCat.{u} R) :
     Function.Bijective (gammaTensorMap (tilde M) (tilde N)) := by
-  have h := bijective_topTensorMap M N
-  rw [topTensorMap_eq] at h
-  exact (Function.Bijective.of_comp_iff _
-    (TensorProduct.congr (topEquiv M) (topEquiv N)).bijective).mp h
+  let e := TensorProduct.congr (tilde.isoTop M).toLinearEquiv (tilde.isoTop N).toLinearEquiv
+  let d : ModuleCat.of R (M ⊗[R] N) ≅ (moduleSpecΓFunctor (R := R)).obj
+      (modTensor (tilde M) (tilde N)) :=
+    tilde.isoTop (ModuleCat.of R (M ⊗[R] N)) ≪≫
+      (moduleSpecΓFunctor (R := R)).mapIso (tildeTensorIso R M N)
+  have h : (gammaTensorMap (tilde M) (tilde N)).comp e.toLinearMap = d.hom.hom :=
+    TensorProduct.ext' fun m n ↦ (tildeTensorIso_hom_tmul R M N m n).symm
+  have h' : gammaTensorMap (tilde M) (tilde N) ∘ e = d.toLinearEquiv :=
+    congrArg (fun f : _ →ₗ[R] _ ↦ ⇑f) h
+  exact (Function.Bijective.of_comp_iff _ e.bijective).mp (h' ▸ d.toLinearEquiv.bijective)
 
-/-! ### The tensor half of Stacks 01I8 on global sections -/
+/-- For quasi-coherent modules `F` and `G` on `Spec R`, the map `Γ(F) ⊗_R Γ(G) ⟶ Γ(F ⊗ G)` is
+bijective. -/
+theorem bijective_gammaTensorMap (F G : (Spec R).Modules) [F.IsQuasicoherent]
+    [G.IsQuasicoherent] : Function.Bijective (gammaTensorMap F G) := by
+  let e := asIso F.fromTildeΓ
+  let d := asIso G.fromTildeΓ
+  let i : modTensor _ _ ≅ modTensor F G := tensorSheafMapIso (X := (Spec R).toRingedSpace) e d
+  have h : gammaTensorMap F G ∘ TensorProduct.map (gammaMap e.hom) (gammaMap d.hom) =
+      gammaMap i.hom ∘ gammaTensorMap _ _ :=
+    funext fun x ↦ (gammaTensorMap_naturality e.hom d.hom x).symm
+  refine (Function.Bijective.of_comp_iff _ (TensorProduct.congr
+    (.ofBijective _ (bijective_gammaMap e.hom))
+    (.ofBijective _ (bijective_gammaMap d.hom))).bijective).mp ?_
+  exact h ▸ (bijective_gammaMap i.hom).comp (bijective_gammaTensorMap_tilde _ _)
 
-/-- **The canonical map `Γ(F) ⊗_R Γ(G) ⟶ Γ(F ⊗ G)` is bijective for quasi-coherent `F` and
-`G`.**  This is the global-sections form of the tensor half of Stacks 01I8.
-
-Both `F` and `G` are isomorphic to the associated sheaf of their own global sections
-(`AlgebraicGeometry.isQuasicoherent_iff_isIso_fromTildeΓ`), so this follows from
-`bijective_gammaTensorMap_tilde` and `gammaTensorMap_naturality`. -/
-theorem bijective_gammaTensorMap (F G : (Spec R).Modules)
-    [F.IsQuasicoherent] [G.IsQuasicoherent] :
-    Function.Bijective (gammaTensorMap F G) := by
-  have hF : IsIso F.fromTildeΓ := inferInstance
-  have hG : IsIso G.fromTildeΓ := inferInstance
-  let e := @asIso (Spec R).Modules _ _ _ F.fromTildeΓ hF
-  let d := @asIso (Spec R).Modules _ _ _ G.fromTildeΓ hG
-  have hiso : @IsIso (Spec R).Modules _ _ (modTensor F G)
-      (tensorSheafMapIso (X := (Spec R).toRingedSpace) e d).hom :=
-    isIso_specModules (R := R)
-      (tensorSheafMapIso (X := (Spec R).toRingedSpace) e d).isIso_hom
-  have hmid : Function.Bijective
-      (gammaMap (R := R) (tensorSheafMapIso (X := (Spec R).toRingedSpace) e d).hom) :=
-    bijective_gammaMap (R := R)
-      (φ := (tensorSheafMapIso (X := (Spec R).toRingedSpace) e d).hom)
-  have hbe : Function.Bijective (gammaMap e.hom) := bijective_gammaMap (φ := e.hom)
-  have hbd : Function.Bijective (gammaMap d.hom) := bijective_gammaMap (φ := d.hom)
-  have hcomp : Function.Bijective
-      ((gammaTensorMap F G) ∘ (TensorProduct.map (gammaMap e.hom) (gammaMap d.hom))) := by
-    have he : ((gammaTensorMap F G) ∘
-          (TensorProduct.map (gammaMap e.hom) (gammaMap d.hom)) : _ → _) =
-        (gammaMap (R := R) (tensorSheafMapIso (X := (Spec R).toRingedSpace) e d).hom) ∘
-          (gammaTensorMap _ _) :=
-      funext fun x => (gammaTensorMap_naturality e.hom d.hom x).symm
-    rw [he]
-    exact hmid.comp (bijective_gammaTensorMap_tilde _ _)
-  refine (Function.Bijective.of_comp_iff _ ?_).mp hcomp
-  exact (TensorProduct.congr (LinearEquiv.ofBijective _ hbe)
-    (LinearEquiv.ofBijective _ hbd)).bijective
-
-/-- **The tensor half of Stacks 01I8 on global sections, as an isomorphism**: for quasi-coherent
-`F` and `G` on `Spec R`, `Γ(Spec R, F) ⊗_R Γ(Spec R, G) ≅ Γ(Spec R, F ⊗ G)`. -/
+/-- For quasi-coherent modules `F` and `G` on `Spec R`, `Γ(F) ⊗_R Γ(G) ≅ Γ(F ⊗ G)`. -/
 def gammaTensorEquiv (F G : (Spec R).Modules) [F.IsQuasicoherent] [G.IsQuasicoherent] :
     (Γ(F, ⊤) ⊗[R] Γ(G, ⊤)) ≃ₗ[R] Γ(modTensor F G, ⊤) :=
   LinearEquiv.ofBijective _ (bijective_gammaTensorMap F G)
 
-/-- `gammaTensorEquiv F G` sends `s ⊗ t` to `gammaTmulG F G s t`. -/
-@[simp] lemma gammaTensorEquiv_tmul (F G : (Spec R).Modules)
-    [F.IsQuasicoherent] [G.IsQuasicoherent] (s : Γ(F, ⊤)) (t : Γ(G, ⊤)) :
+/-- The isomorphism `Γ(F) ⊗_R Γ(G) ≅ Γ(F ⊗ G)` sends `s ⊗ t` to `gammaTmulG F G s t`. -/
+@[simp] lemma gammaTensorEquiv_tmul (F G : (Spec R).Modules) [F.IsQuasicoherent]
+    [G.IsQuasicoherent] (s : Γ(F, ⊤)) (t : Γ(G, ⊤)) :
     gammaTensorEquiv F G (s ⊗ₜ[R] t) = gammaTmulG F G s t := rfl
 
 end AlgebraicGeometry.TildeTensor
-end

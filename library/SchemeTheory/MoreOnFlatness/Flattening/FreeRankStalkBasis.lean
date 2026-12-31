@@ -2,41 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/FreeRankStalkBasis.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Geometrically.Irreducible
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
 public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.Sheaf
-public import SchemeTheory.MoreOnFlatness.Flattening.FreeRankLocus
-public import SchemeTheory.MoreOnFlatness.Flattening.FreeAtGenericPoints
-public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
-public import SchemeTheory.Schemes.QuasiCoherent.AffineLocalFree
 public import Preliminaries.SheavesOfModules.StalkFreeBridge.StalkFree
+public import Preliminaries.Topology.Sober.Defs
+public import SchemeTheory.MoreOnFlatness.BaseChangeTransition
+public import SchemeTheory.MoreOnFlatness.Flattening.FreeRankLocus
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
+public import SchemeTheory.Varieties.Defs.Dimension.NoetherianFibre
 
 /-!
-# The stalk basis at a point where a module is finite locally free of a fixed rank
-
-If a sheaf of modules on a scheme is finite locally free of rank `r` on a neighbourhood of a
-point — `AlgebraicGeometry.FreeAtPointOfRank` — then its stalk at that point is free with a basis
-indexed by `Fin r`.
+# Bases of the stalks of finite locally free modules
 
 ## Main results
 
-* `AlgebraicGeometry.exists_restrict_iso_free_le_of_freeAtPointOfRank`: the trivialisation can
-  be taken inside any prescribed open containing the point.
-* `AlgebraicGeometry.nonempty_basis_stalk_of_freeAtPointOfRank`: the statement above.
-
-## Implementation notes
-
-The rank datum on the neighbourhood is turned into an actual trivialisation over a possibly
-smaller open *of the ambient scheme* by
-`DCAG.Modules.exists_restrict_iso_free_of_isOpenImmersion`; that detour is what avoids the
-missing `𝒪`-linear comparison between the stalk of a restriction and the stalk of the module
-(Mathlib's `AlgebraicGeometry.Scheme.Modules.restrictStalkNatIso` compares them only as abelian
-groups). The trivialisation becomes a free presentation of rank `r` by
-`AlgebraicGeometry.Scheme.Modules.exists_generatingSections_of_restrict_iso_of_rank`, and
-`DCAG.StalkFreeBridge.nonempty_stalkLinearEquiv` reads off the stalk as a finitely supported
-function space, whose associated basis is reindexed to `Fin r`.
+* `AlgebraicGeometry.exists_restrict_iso_free_le_of_freeAtPointOfRank`: a module that is free of
+  rank `r` near a point is isomorphic to a free module of rank `r` on a neighbourhood in a given
+  open.
+* `AlgebraicGeometry.nonempty_basis_stalk_of_freeAtPointOfRank`: its stalk has a basis with `r`
+  elements.
 
 ## References
 
@@ -52,7 +41,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Finite local freeness of rank `r` of a pullback along an open immersion gives it for the
+/-- If the pullback of a module to an open is finite locally free of rank `r`, then so is its
 restriction. -/
 private theorem isFiniteLocallyFreeOfRank_restrict_of_invertible {X : Scheme.{u}}
     (F : X.Modules) (r : ℕ) (U : X.Opens)
@@ -64,8 +53,8 @@ private theorem isFiniteLocallyFreeOfRank_restrict_of_invertible {X : Scheme.{u}
     ((Scheme.Modules.isFiniteLocallyFreeOfRank_iff _ r).mpr
       { exists_isFiniteLocallyFreeOfRankData := h.exists_isFiniteLocallyFreeOfRankData })
 
-/-- **A module finite locally free of rank `r` near a point is free of rank `r` on an open
-neighbourhood inside any prescribed open containing the point.** -/
+/-- Let `F` be free of rank `r` near `x`.  Every open that contains `x` contains a neighbourhood of
+`x` on which `F` is isomorphic to the free module of rank `r`. -/
 theorem exists_restrict_iso_free_le_of_freeAtPointOfRank {X : Scheme.{u}} (F : X.Modules)
     (x : X) (r : ℕ) (V : X.Opens) (hxV : x ∈ V) (h : FreeAtPointOfRank F x r) :
     ∃ W : X.Opens, x ∈ W ∧ W ≤ V ∧
@@ -80,16 +69,12 @@ theorem exists_restrict_iso_free_le_of_freeAtPointOfRank {X : Scheme.{u}} (F : X
   rw [Scheme.Opens.opensRange_ι]
   exact inf_le_right
 
-/-- **The stalk of a module which is finite locally free of rank `r` near a point has a basis
-indexed by `Fin r`.** -/
+/-- The stalk at `x` of a module that is free of rank `r` near `x` has a basis with `r` elements. -/
 theorem nonempty_basis_stalk_of_freeAtPointOfRank {X : Scheme.{u}} (F : X.Modules) (x : X)
     (r : ℕ) (h : FreeAtPointOfRank F x r) :
     letI := DCAG.ModuleStalkSpecialization.stalkModule F x
     Nonempty (Module.Basis (Fin r) (X.presheaf.stalk x) (F.presheaf.stalk x)) := by
-  obtain ⟨U, hxU, hdata⟩ := h
-  have hres := isFiniteLocallyFreeOfRank_restrict_of_invertible F r U hdata
-  obtain ⟨W, hxW, -, ⟨e⟩⟩ :=
-    DCAG.Modules.exists_restrict_iso_free_of_isOpenImmersion U.ι F r ⟨x, hxU⟩ hres
+  obtain ⟨W, hxW, -, ⟨e⟩⟩ := exists_restrict_iso_free_le_of_freeAtPointOfRank F x r ⊤ trivial h
   obtain ⟨σ, hσ, ⟨eI⟩⟩ :=
     Scheme.Modules.exists_generatingSections_of_restrict_iso_of_rank F W r e
   have := hσ
@@ -97,5 +82,3 @@ theorem nonempty_basis_stalk_of_freeAtPointOfRank {X : Scheme.{u}} (F : X.Module
   exact ⟨(Module.Basis.ofRepr erep).reindex eI⟩
 
 end AlgebraicGeometry
-
-end

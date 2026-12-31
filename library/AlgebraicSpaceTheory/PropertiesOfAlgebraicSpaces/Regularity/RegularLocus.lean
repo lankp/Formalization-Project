@@ -5,12 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.Regular
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularLocus.Defs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import Preliminaries.Tags.Attribute
-public import SchemeTheory.MorphismsOfSchemes.SchemeJTwoLocal.JTwoTFAE
+public import SchemeTheory.MorphismsOfSchemes.SingularLocus.JTwoLocal
 
 /-!
 # The regular locus along an étale morphism
@@ -144,7 +147,7 @@ theorem regularLocus_nonempty [Nonempty (Pts X)]
     (h : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsReduced Y)) :
     (regularLocus X).Nonempty := by
   obtain ⟨T, a, hsurj, het, _⟩ := h
-  obtain ⟨w, -⟩ := (surjective_iff_surjective_pointsMap B S hS X.1 X.2 T a).1 hsurj
+  obtain ⟨w, -⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 T a).1 hsurj
     (Classical.arbitrary _)
   obtain ⟨x, hx⟩ := exists_mem_regularLocus ((BigFppfOver.toScheme B S hS).obj T)
     (schemePointsHomeomorph B S hS T w)

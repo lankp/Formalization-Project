@@ -90,7 +90,7 @@ theorem d_pow_eq_zero (d : A →ₗ[R] A) [IsDifferentialGradedAlgebra 𝒜 d] {
   | zero =>
     rw [pow_zero]
     exact IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) SetLike.GradedOne.one_mem
-  | succ m ih => rw [pow_succ, differential_mul_signRingHom 𝒜 d, ih, hdw]; simp
+  | succ m ih => rw [pow_succ, differential_mul_sign 𝒜 d, ih, hdw]; simp
 
 omit [IsStrictlyGradedComm 𝒜] in
 /-- The powers of two homologous cycles `s`, `w` are homologous, in a subring `B` which contains the
@@ -106,7 +106,7 @@ theorem exists_d_eq_pow_sub_pow (d : A →ₗ[R] A) [IsDifferentialGradedAlgebra
     obtain ⟨b, hb, hdb⟩ := ih
     refine ⟨b * s + (-1 : R) ^ (1 * (m • n)) • (w ^ m * z), add_mem (mul_mem hb hsB)
       (hB _ _ (mul_mem (pow_mem hwB m) hzB)), ?_⟩
-    rw [map_add, map_smul, differential_mul_signRingHom 𝒜 d, differential_mul_signRingHom 𝒜 d,
+    rw [map_add, map_smul, differential_mul_sign 𝒜 d, differential_mul_sign 𝒜 d,
       hdb, hds, hdwm, hz, signRingHom_of_mem 𝒜 1 _ (SetLike.pow_mem_graded m hw), mul_zero,
       add_zero, zero_mul, zero_add, smul_mul_assoc, smul_smul, ← mul_pow, neg_one_mul, neg_neg,
       one_pow, one_smul, pow_succ, pow_succ]

@@ -2,78 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Irreducible/DenseFibres.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.Topology.Irreducible
 
 /-!
 # Irreducibility from a dense set of irreducible fibres
 
-Let `f : X → Y` be a continuous open map, let `Y` be irreducible, and assume the set of points
-`y ∈ Y` whose fibre `f ⁻¹' {y}` is *irreducible* is dense in `Y`. Then `X` is irreducible.
-
-Mathlib's `IsPreirreducible.preimage_of_dense_isPreirreducible_fiber` is only the
-preirreducible half of this, and it is genuinely weaker: the empty set is preirreducible
-(`isPreirreducible_empty`), so its hypotheses are satisfied by a map all of whose fibres are
-empty, in which case `X` is empty and hence *not* irreducible. The missing ingredient is
-nonemptiness of `X`, and it comes from a single point of the dense set: its fibre is
-irreducible, hence nonempty. (Mathlib's `IsIrreducible.preimage_of_isPreirreducible_fiber`
-does reach an `IsIrreducible` conclusion, but it assumes *every* fibre is preirreducible, which
-is the hypothesis of Stacks 037A rather than the dense hypothesis used here.)
-
 ## Main results
 
-* `IsIrreducible.preimage_of_dense_isIrreducible_fiber`: the irreducible-valued form of
-  Mathlib's lemma — if `V` is irreducible, `f` is open, and the points of `V` with irreducible
-  fibre are dense in `V`, then `f ⁻¹' V` is irreducible.
-* `irreducibleSpace_of_isOpenMap_of_dense_isIrreducible_fiber`: the same statement for
-  `V = Set.univ`, with no continuity assumption on `f`.
+* `IsIrreducible.preimage_of_dense_isIrreducible_fiber`: the preimage of an irreducible set `V`
+  under an open map is irreducible if the points of `V` with irreducible fibre are dense in `V`.
+* `irreducibleSpace_of_isOpenMap_of_dense_isIrreducible_fiber`: the case where `V` is the whole
+  space.
+
+## Implementation notes
+
+Mathlib's `IsPreirreducible.preimage_of_dense_isPreirreducible_fiber` is the same statement for
+preirreducible sets, which can be empty.
 -/
 
 @[expose] public section
 
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
-/-- The irreducible-valued strengthening of
-`IsPreirreducible.preimage_of_dense_isPreirreducible_fiber`: if `V ⊆ Y` is irreducible, `f` is
-an open map, and the points of `V` whose fibre is *irreducible* are dense in `V`, then
-`f ⁻¹' V` is irreducible.
-
-Nonemptiness — which the preirreducible statement cannot supply, since the empty set is
-preirreducible — comes from any point of `V` with irreducible, hence nonempty, fibre. -/
+/-- Let `f : X → Y` be an open map and `V` an irreducible subset of `Y` such that the points of `V`
+with irreducible fibre are dense in `V`. Then the preimage of `V` is irreducible. -/
 theorem IsIrreducible.preimage_of_dense_isIrreducible_fiber
     {V : Set Y} (hV : IsIrreducible V) (f : X → Y) (hfopen : IsOpenMap f)
     (hfib : V ⊆ closure (V ∩ {y | IsIrreducible (f ⁻¹' {y})})) :
@@ -86,8 +43,8 @@ theorem IsIrreducible.preimage_of_dense_isIrreducible_fiber
   have hfx : f x = y' := hx
   exact ⟨x, by rw [Set.mem_preimage, hfx]; exact hy'V⟩
 
-/-- If `Y` is irreducible, `f : X → Y` is an open map, and the set of points of `Y` whose fibre
-is irreducible is dense, then `X` is irreducible. Continuity of `f` is not needed. -/
+/-- Let `f : X → Y` be an open map to an irreducible space such that the points with irreducible
+fibre are dense. Then `X` is irreducible. -/
 theorem irreducibleSpace_of_isOpenMap_of_dense_isIrreducible_fiber
     [IrreducibleSpace Y] {f : X → Y} (hfopen : IsOpenMap f)
     (hfib : Dense {y : Y | IsIrreducible (f ⁻¹' {y})}) :

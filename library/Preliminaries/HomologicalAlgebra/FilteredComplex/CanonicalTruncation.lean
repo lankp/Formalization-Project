@@ -2,42 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/SpectralSequence/FilteredComplex/CanonicalTruncation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.SingleHomology
-public import Mathlib.CategoryTheory.Abelian.Exact
-public import Preliminaries.DerivedCategories.DerivedCategory.Basic
-public import Preliminaries.DerivedCategories.Embedding.TruncLEDegreewise
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Preliminaries.HomologicalAlgebra.FilteredComplex.Defs
 public import Preliminaries.HomologicalAlgebra.Filtration.GradedPieces
 
 /-!
-# The canonical truncation filtration of a cochain complex
-
-Every cochain complex `K^•` of an abelian category carries the decreasing filtration by its
-canonical truncations, `F^pK^• = τ_{≤ -p}K^•`. This file builds that filtered complex, identifies
-its graded pieces, and records the resulting description in the derived category: the `p`-th
-graded piece represents `H^{-p}(K^•)[p]`.
+# The filtration of a complex by its canonical truncations
 
 ## Main definitions
 
-* `CochainComplex.liftTruncLE`: the factorization of a morphism out of a complex strictly bounded
-  above by `n` through the canonical truncation `τ_{≤ n}` of its target.
-* `CochainComplex.truncLEιOfLE`: the inclusion `τ_{≤ m}K^• ⟶ τ_{≤ n}K^•` for `m ≤ n`.
-* `CochainComplex.truncLETruncLEIso`: for `m ≤ n`, the identification of `τ_{≤ m}K^•` with
-  `τ_{≤ m}τ_{≤ n}K^•`.
-* `CochainComplex.canonicalTruncationFiltration`: the filtered complex `F^pK^• = τ_{≤ -p}K^•`.
-* `CochainComplex.truncationGradedPieceToSingle`: the comparison of `gr^p` with the single complex
-  on `H^{-p}(K^•)` in degree `-p`.
-* `CochainComplex.canonicalGradedPieceIso`: the resulting identification
-  `gr^pK^• ≅ H^{-p}(K^•)[p]` in the derived category.
+* `CochainComplex.canonicalTruncationFiltration`: the filtration `F^pX = τ_{≤ -p}X`.
+* `CochainComplex.canonicalGradedPieceIso`: its graded piece of index `p` is `H^{-p}(X)[p]` in the
+  derived category.
 
 ## Main results
 
-* `CochainComplex.quasiIso_truncationGradedPieceToSingle`: the comparison with the single complex
-  is a quasi-isomorphism.
+* `CochainComplex.quasiIso_truncationGradedPieceToSingle`: the graded piece of index `i` is
+  quasi-isomorphic to `H^{-i}(X)` in degree `-i`.
 -/
 
 @[expose] public noncomputable section
@@ -48,33 +37,32 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace CochainComplex
 
-/-- A morphism out of a complex which is strictly bounded above by `n` factors through the
-canonical truncation `τ_{≤ n}` of its target. -/
+/-- The morphism `X ⟶ τ_{≤ n}Y` given by `f : X ⟶ Y`, if `X` is zero in degrees above `n`. -/
 def liftTruncLE {C : Type*} [Category* C] [Abelian C]
     {X Y : CochainComplex C ℤ} (f : X ⟶ Y) (n : ℤ) [X.IsStrictlyLE n] :
     X ⟶ Y.truncLE n := inv (X.ιTruncLE n) ≫ CochainComplex.truncLEMap f n
 
-/-- The factorization `liftTruncLE` recovers the original morphism. -/
+/-- The morphism `liftTruncLE f n` followed by the inclusion `τ_{≤ n}Y ⟶ Y` is `f`. -/
 lemma liftTruncLE_ιTruncLE {C : Type*} [Category* C] [Abelian C]
     {X Y : CochainComplex C ℤ} (f : X ⟶ Y) (n : ℤ) [X.IsStrictlyLE n] :
     liftTruncLE f n ≫ Y.ιTruncLE n = f := by
   simp [liftTruncLE, CochainComplex.ιTruncLE_naturality]
 
-/-- The inclusion `τ_{≤ m} X ⟶ τ_{≤ n} X` of canonical truncations, for `m ≤ n`. -/
+/-- The inclusion `τ_{≤ m}X ⟶ τ_{≤ n}X` for `m ≤ n`. -/
 def truncLEιOfLE {C : Type*} [Category* C] [Abelian C]
     (X : CochainComplex C ℤ) {m n : ℤ} (h : m ≤ n) :
     X.truncLE m ⟶ X.truncLE n := by
   letI := (X.truncLE m).isStrictlyLE_of_le m n h
   exact liftTruncLE (X.ιTruncLE m) n
 
-/-- The inclusions of canonical truncations are compatible with the inclusions into `X`. -/
+/-- The inclusion `τ_{≤ m}X ⟶ τ_{≤ n}X` commutes with the inclusions into `X`. -/
 lemma truncLEιOfLE_ιTruncLE {C : Type*} [Category* C] [Abelian C]
     (X : CochainComplex C ℤ) {m n : ℤ} (h : m ≤ n) :
     truncLEιOfLE X h ≫ X.ιTruncLE n = X.ιTruncLE m := by
   have := (X.truncLE m).isStrictlyLE_of_le m n h
   exact liftTruncLE_ιTruncLE (X.ιTruncLE m) n
 
-/-- The inclusions of canonical truncations are monomorphisms. -/
+/-- The inclusion `τ_{≤ m}X ⟶ τ_{≤ n}X` is a monomorphism. -/
 instance truncLEιOfLE_mono {C : Type*} [Category* C] [Abelian C]
     (X : CochainComplex C ℤ) {m n : ℤ} (h : m ≤ n) :
     Mono (truncLEιOfLE X h) := by
@@ -83,7 +71,7 @@ instance truncLEιOfLE_mono {C : Type*} [Category* C] [Abelian C]
     infer_instance
   exact mono_of_mono_fac (truncLEιOfLE_ιTruncLE X h)
 
-/-- For `m ≤ n`, truncating `τ_{≤ n} X` at `m` gives back `τ_{≤ m} X`. -/
+/-- For `m ≤ n`, `τ_{≤ m}X ≅ τ_{≤ m}τ_{≤ n}X`. -/
 def truncLETruncLEIso {C : Type*} [Category* C] [Abelian C]
     (X : CochainComplex C ℤ) {m n : ℤ} (h : m ≤ n) :
     X.truncLE m ≅ (X.truncLE n).truncLE m := by
@@ -103,14 +91,13 @@ def truncLETruncLEIso {C : Type*} [Category* C] [Abelian C]
     rw [← Category.assoc (liftTruncLE (truncLEιOfLE X h) m),
       liftTruncLE_ιTruncLE, truncLEιOfLE_ιTruncLE, liftTruncLE_ιTruncLE]
 
-/-- The identification of `τ_{≤ m}X` with `τ_{≤ m}τ_{≤ n}X` is compatible with the inclusions of
-truncations. -/
+/-- The isomorphism `τ_{≤ m}X ≅ τ_{≤ m}τ_{≤ n}X` commutes with the inclusions into `τ_{≤ n}X`. -/
 lemma truncLETruncLEIso_hom_ιTruncLE {C : Type*} [Category* C] [Abelian C]
     (X : CochainComplex C ℤ) {m n : ℤ} (h : m ≤ n) :
     (truncLETruncLEIso X h).hom ≫ (X.truncLE n).ιTruncLE m = truncLEιOfLE X h :=
   liftTruncLE_ιTruncLE _ _
 
-/-- A complex filtered by its canonical truncations, `F^pX^• = τ_{≤ -p}X^•`. -/
+/-- The complex `X` with the filtration `F^pX = τ_{≤ -p}X`. -/
 def canonicalTruncationFiltration {C : Type*} [Category* C] [Abelian C]
     (X : CochainComplex C ℤ) : CochainComplex.Filtered C := by
   letI (n : ℤ) : Mono (X.ιTruncLE n) := by
@@ -123,19 +110,19 @@ def canonicalTruncationFiltration {C : Type*} [Category* C] [Abelian C]
           map := fun f ↦ MonoOver.homMk (truncLEιOfLE X (neg_le_neg (leOfHom f.unop)))
             (truncLEιOfLE_ιTruncLE X _) } }
 
-/-- The `i`-th graded piece of the canonical truncation filtration is the cokernel of the
-inclusion of truncations, computed inside `τ_{≤ -i}X^•`. -/
+/-- The graded piece of index `i` of the filtration by truncations is the cokernel of
+`τ_{≤ -(i+1)}τ_{≤ -i}X ⟶ τ_{≤ -i}X`. -/
 def truncationGradedPieceIsoCokernel {C : Type*} [Category* C] [Abelian C]
     (X : CochainComplex C ℤ) (i : ℤ) :
     (FilteredObject.gr i).obj (canonicalTruncationFiltration X) ≅
       ((X.truncLE (-i)).shortComplexTruncLE (-(i + 1))).X₃ := by
-  change cokernel (truncLEιOfLE X (show -(i + 1) ≤ -i by omega)) ≅
+  change cokernel (truncLEιOfLE X (show -(i + 1) ≤ -i by lia)) ≅
     cokernel ((X.truncLE (-i)).ιTruncLE (-(i + 1)))
-  exact cokernel.mapIso _ _ (truncLETruncLEIso X (by omega)) (Iso.refl _) (by
+  exact cokernel.mapIso _ _ (truncLETruncLEIso X (by lia)) (Iso.refl _) (by
     simpa only [Iso.refl_hom, Category.comp_id] using
-      (truncLETruncLEIso_hom_ιTruncLE X (show -(i + 1) ≤ -i by omega)).symm)
+      (truncLETruncLEIso_hom_ιTruncLE X (show -(i + 1) ≤ -i by lia)).symm)
 
-/-- The complex `τ_{≥ n} τ_{≤ n} X^•` is the single complex on `H^n(X^•)` in degree `n`. -/
+/-- The complex `τ_{≥ n}τ_{≤ n}X` is `H^n(X)` in degree `n`. -/
 def truncGETruncLEIsoSingle {C : Type*} [Category* C] [Abelian C]
     (X : CochainComplex C ℤ) (n : ℤ) :
     (X.truncLE n).truncGE n ≅
@@ -155,26 +142,26 @@ def truncGETruncLEIsoSingle {C : Type*} [Category* C] [Abelian C]
       asIso (HomologicalComplex.homologyMap (X.ιTruncLE n) n)
   exact eY ≪≫ (HomologicalComplex.single C (ComplexShape.up ℤ) n).mapIso eH
 
-/-- The canonical map from the `i`-th graded piece of the canonical truncation filtration to the
-single complex on `H^{-i}(X^•)` placed in degree `-i`. -/
+/-- The morphism from the graded piece of index `i` of the filtration by truncations to
+`H^{-i}(X)` in degree `-i`. -/
 def truncationGradedPieceToSingle {C : Type*} [Category* C] [Abelian C]
     (X : CochainComplex C ℤ) (i : ℤ) :
     (FilteredObject.gr i).obj (canonicalTruncationFiltration X) ⟶
       (HomologicalComplex.single C (ComplexShape.up ℤ) (-i)).obj (X.homology (-i)) :=
   (truncationGradedPieceIsoCokernel X i).hom ≫
-    (X.truncLE (-i)).shortComplexTruncLEX₃ToTruncGE (-(i + 1)) (-i) (by omega) ≫
+    (X.truncLE (-i)).shortComplexTruncLEX₃ToTruncGE (-(i + 1)) (-i) (by lia) ≫
     (truncGETruncLEIsoSingle X (-i)).hom
 
-/-- The comparison of a graded piece of the canonical truncation filtration with a single complex
-is a quasi-isomorphism. -/
+/-- The morphism from the graded piece of index `i` to `H^{-i}(X)` in degree `-i` is a
+quasi-isomorphism. -/
 lemma quasiIso_truncationGradedPieceToSingle {C : Type*} [Category* C] [Abelian C]
     (X : CochainComplex C ℤ) (i : ℤ) :
     QuasiIso (truncationGradedPieceToSingle X i) := by
   dsimp [truncationGradedPieceToSingle]
   infer_instance
 
-/-- The `p`-th graded piece of the canonical truncation filtration of `K^•` represents
-`H^n(K^•)[p]` in the derived category, where `n = -p`. -/
+/-- In the derived category, the graded piece of index `p` of the filtration of `K` by truncations
+is `H^n(K)[p]` for `n = -p`. -/
 def canonicalGradedPieceIso {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
     (K : CochainComplex A ℤ) (p n : ℤ) (hn : n = -p) :
     DerivedCategory.Q.obj
@@ -200,6 +187,6 @@ def canonicalGradedPieceIso {A : Type u} [Category.{v} A] [Abelian A] [HasDerive
   exact eQ ≪≫
     ((DerivedCategory.singleFunctorIsoCompQ A (-p)).app (K.homology (-p))).symm ≪≫
     (DerivedCategory.singleFunctor A (-p)).mapIso eH ≪≫
-    ((DerivedCategory.singleFunctors A).shiftIso p (-p) 0 (by omega)).symm.app _
+    ((DerivedCategory.singleFunctors A).shiftIso p (-p) 0 (by lia)).symm.app _
 
 end CochainComplex

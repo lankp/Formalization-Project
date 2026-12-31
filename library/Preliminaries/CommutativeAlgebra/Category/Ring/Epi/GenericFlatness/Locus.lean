@@ -2,49 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/Ring/Epi/GenericFlatness/Locus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-import Preliminaries.CommutativeAlgebra.Module.FinitePresentation
-public import Preliminaries.CommutativeAlgebra.FinitePresentation.FreeAway
-import Mathlib.Algebra.Category.ModuleCat.Biproducts
-import Mathlib.Algebra.Module.StablyFree.Basic
-import Mathlib.Data.Finsupp.PWO
-import Mathlib.Order.CompletePartialOrder
-import Mathlib.RingTheory.Etale.Weakly
-import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
-import Mathlib.RingTheory.MvPolynomial.Groebner
-import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
-import Mathlib.RingTheory.RegularLocalRing.Defs
-import Mathlib.RingTheory.RingHom.FiniteType
-import Mathlib.RingTheory.SimpleRing.Principal
-import Mathlib.RingTheory.TotallySplit
-import Mathlib.RingTheory.WittVector.IsPoly
-import Mathlib.Tactic.ENatToNat
-import Mathlib.Tactic.Monotonicity.Lemmas
-import Mathlib.Tactic.Polynomial.Basic
-import Mathlib.Tactic.ReduceModChar
-import Mathlib.Topology.Sheaves.Presheaf
-import Std.Tactic.BVDecide.Normalize.Prop
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.RingTheory.TotallySplit
 public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.GenericFlatness.Noetherian
+public import Preliminaries.CommutativeAlgebra.FinitePresentation.FreeAway
+public import Preliminaries.CommutativeAlgebra.Module.FinitePresentation
 import all Preliminaries.CommutativeAlgebra.Category.Ring.Epi.GenericFlatness.Noetherian
 
 /-!
-# The generic freeness locus (051W, 051X, 051Y)
+# The locus of generic freeness
 
-This file studies the locus `U(R → S, M)` of Equation 051V, the union of the standard opens `D(f)`
-over the `f` satisfying `Algebra.IsFinitePresentationFreeAway R S M f`: the condition passes to
-multiples (`Algebra.IsFinitePresentationFreeAway.of_dvd`), the locus is stable under extensions of
-the module (051W), it is local on the base (051X), and its density may be checked on a dense open
-(051Y). The overview of Stacks section 051Q and its implementation notes are the module docstring of
-`Preliminaries.CommutativeAlgebra.Category.Ring.Epi.GenericFlatness.Noetherian`.
+For a ring map `R → S` and an `S`-module `M` let `U(R → S, M) ⊆ Spec R` be the union of the `D(f)`
+over the `f` that satisfy `Algebra.IsFinitePresentationFreeAway R S M f`.
+
+## Main results
+
+* `Algebra.iUnion_basicOpen_isFinitePresentationFreeAway_inter_subset_of_shortExact`: for an exact
+  sequence `0 → M₁ → M₂ → M₃ → 0` the locus of `M₂` contains the intersection of those of `M₁` and
+  `M₃`.
+* `Algebra.image_comap_iUnion_basicOpen_isFinitePresentationFreeAway`:
+  `U(R_f → S_f, M_f) = D(f) ∩ U(R → S, M)`.
+
+## References
+
+* [Stacks Project, Tag 051W](https://stacks.math.columbia.edu/tag/051W)
+* [Stacks Project, Tag 051X](https://stacks.math.columbia.edu/tag/051X)
 -/
 
 @[expose] public section
 
-/-! ### The generic freeness locus (051W, 051X, 051Y) -/
+/-! ### The generic freeness locus -/
 
 section
 open PrimeSpectrum TensorProduct
@@ -61,10 +53,9 @@ private theorem isLocalization_away_algebraMapSubmonoid {A B : Type*} [CommRing 
   rw [← Submonoid.map_powers]
   exact Localization.isLocalization
 
-/-- **A localization of a module followed by a base change to a further localization of the ring
-is a localization.** If `l : M →ₗ[S] Mf` presents `Mf` as the localization of `M` at `T` and `Sf'`
-is a localization of `S` at `T'` through `Sf`, then `Sf' ⊗[Sf] Mf` is the localization of `M` at
-`T'`, both maps being base changes. -/
+/-- If `l : M →ₗ[S] Mf` presents `Mf` as the localization of `M` at `T` and `Sf'` is a localization
+of `S` at `T'` through `Sf`, then `Sf' ⊗[Sf] Mf` is the localization of `M` at `T'`, both maps being
+base changes. -/
 private theorem isLocalizedModule_mk_comp {S M : Type*} [CommRing S] [AddCommGroup M]
     [Module S M] (Sf : Type*) [CommRing Sf] [Algebra S Sf] {Mf : Type*} [AddCommGroup Mf]
     [Module S Mf] [Module Sf Mf] [IsScalarTower S Sf Mf] (Sf' : Type*) [CommRing Sf']
@@ -80,11 +71,11 @@ private theorem isLocalizedModule_mk_comp {S M : Type*} [CommRing S] [AddCommGro
 private theorem basicOpen_of_isUnit {R : Type*} [CommRing R] {u : R} (hu : IsUnit u) :
     basicOpen u = ⊤ := by
   ext p
-  simpa using fun hmem => p.isPrime.ne_top (p.asIdeal.eq_top_of_isUnit_mem hmem hu)
+  simpa using fun hmem ↦ p.isPrime.ne_top (p.asIdeal.eq_top_of_isUnit_mem hmem hu)
 
-/-- **Freeness over the base survives inverting an element of the base.** If `N` is free over `A`
-then `B_x ⊗[B] N` is free over `A_x` for every `x : A`: it is the localization of `N` at the
-powers of `x`, hence the base change `A_x ⊗[A] N`, and freeness is stable under base change. -/
+/-- If `N` is free over `A` then `B_x ⊗[B] N` is free over `A_x` for every `x : A`: it is the
+localization of `N` at the powers of `x`, hence the base change `A_x ⊗[A] N`, and freeness is stable
+under base change. -/
 private theorem free_tensor_of_free {A B N : Type*} [CommRing A] [CommRing B] [Algebra A B]
     [AddCommGroup N] [Module B N] [Module A N] [IsScalarTower A B N] [Module.Free A N] (x : A) :
     Module.Free (Localization.Away x)
@@ -100,11 +91,10 @@ private theorem free_tensor_of_free {A B N : Type*} [CommRing A] [CommRing B] [A
       (IsLocalizedModule.restrictScalars_powers x (TensorProduct.mk B
         (Localization (Algebra.algebraMapSubmonoid B (Submonoid.powers x))) N 1))).equiv
 
-/-- **Everything already nice makes every element good.** If `B` is of finite presentation and
-free over `A` and `N` is of finite presentation over `B` and free over `A`, then every `x : A`
-satisfies the condition 051U for `A → B` and `N`: all four properties survive inverting `x`, being
-stable under the base change along `A → A_x`. -/
-public theorem Algebra.isFinitePresentationFreeAway_of_finitePresentation_of_free {A B N : Type*}
+/-- If `B` is of finite presentation and free over `A` and `N` is of finite presentation over `B`
+and free over `A`, then every `x : A` satisfies the condition 051U for `A → B` and `N`: all four
+properties survive inverting `x`, being stable under the base change along `A → A_x`. -/
+theorem Algebra.isFinitePresentationFreeAway_of_finitePresentation_of_free {A B N : Type*}
     [CommRing A] [CommRing B] [Algebra A B] [AddCommGroup N] [Module B N] [Module A N]
     [IsScalarTower A B N] [Algebra.FinitePresentation A B] [Module.FinitePresentation B N]
     [Module.Free A B] [Module.Free A N] (x : A) :
@@ -115,11 +105,8 @@ public theorem Algebra.isFinitePresentationFreeAway_of_finitePresentation_of_fre
   ⟨Algebra.FinitePresentation.equiv e, inferInstance, Module.Free.of_equiv e.toLinearEquiv,
     free_tensor_of_free x⟩
 
-/-- **Goodness over the base and over a localization of the base agree.** Let `R → S` be a ring
-map, `M` an `S`-module, `f : R`, and let `R_f`, `S_f`, `M_f` be models of the localizations at the
-powers of `f`. Then, for `a : R`, the image of `a` in `R_f` satisfies the condition 051U for
-`R_f → S_f` and `M_f` exactly when `f * a` satisfies it for `R → S` and `M`: the canonical models
-of `(R_f)_a`, `(S_f)_a` and `(M_f)_a` are models of `R_{fa}`, `S_{fa}` and `M_{fa}`. -/
+/-- The image of `a` in `R_f` satisfies `Algebra.IsFinitePresentationFreeAway` for `R_f → S_f` and
+`M_f` if and only if `f * a` satisfies it for `R → S` and `M`. -/
 private theorem isFinitePresentationFreeAway_algebraMap_iff {R S M : Type*} [CommRing R]
     [CommRing S] [Algebra R S] [AddCommGroup M] [Module S M] (f a : R)
     (Rf : Type*) [CommRing Rf] [Algebra R Rf] [IsLocalization.Away f Rf]
@@ -154,9 +141,9 @@ private theorem isFinitePresentationFreeAway_algebraMap_iff {R S M : Type*} [Com
     (((TensorProduct.mk Sf (Localization (Algebra.algebraMapSubmonoid Sf
       (Submonoid.powers (algebraMap R Rf a)))) Mf 1).restrictScalars S).comp l)).symm
 
-/-- **The condition 051U passes to multiples.** If `g : R` satisfies the condition 051U for
-`R → S` and `M` and `g ∣ h`, then `h` satisfies it too, since `R_h` is a localization of `R_g`. -/
-public theorem Algebra.IsFinitePresentationFreeAway.of_dvd {R S M : Type*} [CommRing R]
+/-- If `g : R` satisfies the condition 051U for `R → S` and `M` and `g ∣ h`, then `h` satisfies it
+too, since `R_h` is a localization of `R_g`. -/
+theorem Algebra.IsFinitePresentationFreeAway.of_dvd {R S M : Type*} [CommRing R]
     [CommRing S] [Algebra R S] [AddCommGroup M] [Module S M] {g h : R}
     (hg : Algebra.IsFinitePresentationFreeAway R S M g) (hgh : g ∣ h) :
     Algebra.IsFinitePresentationFreeAway R S M h := by
@@ -172,11 +159,8 @@ public theorem Algebra.IsFinitePresentationFreeAway.of_dvd {R S M : Type*} [Comm
 
 /-! #### Extensions -/
 
-/-- **The condition 051U is stable under extensions.** If `0 → M₁ → M₂ → M₃ → 0` is a short exact
-sequence of `S`-modules and `f : R` satisfies the condition 051U for `M₁` and for `M₃`, then it
-satisfies it for `M₂`: inverting `f` is a flat base change, hence exact, so `M₂,f` is an extension
-of `M₃,f` by `M₁,f`, and both finite presentation over `S_f` and freeness over `R_f` pass to
-extensions. -/
+/-- In a short exact sequence the condition `Algebra.IsFinitePresentationFreeAway` for the outer
+modules implies it for the middle one. -/
 private theorem isFinitePresentationFreeAway_of_shortExact {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] {M₁ M₂ M₃ : Type*} [AddCommGroup M₁] [Module S M₁] [AddCommGroup M₂]
     [Module S M₂] [AddCommGroup M₃] [Module S M₃] (i : M₁ →ₗ[S] M₂) (q : M₂ →ₗ[S] M₃)
@@ -209,8 +193,7 @@ private theorem image_comap_basicOpen_algebraMap {R : Type*} [CommRing R] (f a :
       comap (algebraMap R Rf) ⁻¹' (basicOpen a : Set (PrimeSpectrum R)) := by ext q; simp
   rw [h, Set.image_preimage_eq_inter_range, localization_away_comap_range Rf f, Set.inter_comm]
 
-/-- **A good standard open of `Spec(R_f)` is a good standard open of `Spec R` inside `D(f)`.**
-For `g : R_f` good for `M_f` there is an `a : R` good for `M` whose standard open, intersected
+/-- For `g : R_f` good for `M_f` there is an `a : R` good for `M` whose standard open, intersected
 with `D(f)`, is the image of `D(g)`: writing `g = b / f ^ n` makes `D(g)` the standard open of the
 image of `b`, and `a = f * b` is good because the image of `b` is. -/
 private theorem exists_isFinitePresentationFreeAway_image_comap_basicOpen {R S M : Type*}
@@ -237,16 +220,11 @@ private theorem exists_isFinitePresentationFreeAway_image_comap_basicOpen {R S M
 
 namespace Algebra
 
-/-- **Stacks 051W**. Let `R → S` be a ring map and let `0 → M₁ → M₂ → M₃ → 0` be a short exact
-sequence of `S`-modules. Writing `U(R → S, M) = ⋃ {D(f) | Algebra.IsFinitePresentationFreeAway R S
-M f}` for the locus of Equation 051V, one has
-`U(R → S, M₁) ∩ U(R → S, M₃) ⊆ U(R → S, M₂)`: an extension of free modules is free and an
-extension of finitely presented modules is finitely presented, so if `f₁` and `f₃` satisfy
-Equation 051U for `M₁` and `M₃` then `f₁f₃` satisfies it for `M₂`. -/
-@[stacks 051W "The locus `U(R → S, M)` of Equation 051V, which has no separate definition here, is
-written out as the union of the standard opens `D(f)` over the `f` satisfying Equation 051U, i.e.
-over `Algebra.IsFinitePresentationFreeAway R S M f`. See the module docstring."]
-public theorem iUnion_basicOpen_isFinitePresentationFreeAway_inter_subset_of_shortExact
+/-- For a short exact sequence `0 → M₁ → M₂ → M₃ → 0` one has
+`U(R → S, M₁) ∩ U(R → S, M₃) ⊆ U(R → S, M₂)`, where `U(R → S, M)` is the union of the `D(f)` over
+the `f` with `Algebra.IsFinitePresentationFreeAway R S M f`. -/
+@[stacks 051W]
+theorem iUnion_basicOpen_isFinitePresentationFreeAway_inter_subset_of_shortExact
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     {M₁ M₂ M₃ : Type*} [AddCommGroup M₁] [Module S M₁] [AddCommGroup M₂] [Module S M₂]
     [AddCommGroup M₃] [Module S M₃] (i : M₁ →ₗ[S] M₂) (q : M₂ →ₗ[S] M₃)
@@ -265,18 +243,11 @@ public theorem iUnion_basicOpen_isFinitePresentationFreeAway_inter_subset_of_sho
   rw [basicOpen_mul]
   exact ⟨hpf₁, hpf₃⟩
 
-/-- **Stacks 051X**. Let `R → S` be a ring map, let `M` be an `S`-module and let `f : R`. Call
-`g` good for a module when it satisfies the condition `Algebra.IsFinitePresentationFreeAway` of
-Equation 051U, and let `U(R → S, M) ⊆ Spec R` be the union of the standard opens `D(g)` over the
-good `g` (Equation 051V). Then, under the identification of `Spec(R_f)` with `D(f)` given by
-`PrimeSpectrum.comap (algebraMap R R_f)`, one has
-`U(R_f → S_f, M_f) = D(f) ∩ U(R → S, M)`. Here `R_f`, `S_f` and `M_f` are arbitrary models of the
-localizations at the powers of `f`. -/
-@[stacks 051X "The locus `U(R → S, M)` of Equation 051V is written out as the union of the standard
-opens `D(g)` over the `g` satisfying 051U, cited as `Algebra.IsFinitePresentationFreeAway`; the
-identification `Spec(R_f) = D(f)` is the open embedding `PrimeSpectrum.comap (algebraMap R R_f)`,
-along which the left-hand side is pushed forward. See the module docstring."]
-public theorem image_comap_iUnion_basicOpen_isFinitePresentationFreeAway
+/-- Let `U(R → S, M)` be the union of the `D(g)` over the `g` with
+`Algebra.IsFinitePresentationFreeAway R S M g`. In `Spec R_f = D(f)` one has
+`U(R_f → S_f, M_f) = D(f) ∩ U(R → S, M)`. -/
+@[stacks 051X]
+theorem image_comap_iUnion_basicOpen_isFinitePresentationFreeAway
     {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S] [AddCommGroup M] [Module S M] (f : R)
     (Rf : Type*) [CommRing Rf] [Algebra R Rf] [IsLocalization.Away f Rf]
     (Sf : Type*) [CommRing Sf] [Algebra R Sf] [Algebra S Sf] [Algebra Rf Sf]
@@ -291,14 +262,14 @@ public theorem image_comap_iUnion_basicOpen_isFinitePresentationFreeAway
         ⋃ g ∈ {g : R | Algebra.IsFinitePresentationFreeAway R S M g},
           (basicOpen g : Set (PrimeSpectrum R)) := by
   rw [Set.image_iUnion₂, Set.inter_iUnion₂]
-  refine subset_antisymm (Set.iUnion₂_subset fun g hg => ?_) (Set.iUnion₂_subset fun a ha => ?_)
+  refine subset_antisymm (Set.iUnion₂_subset fun g hg ↦ ?_) (Set.iUnion₂_subset fun a ha ↦ ?_)
   · obtain ⟨b, hb, hgb⟩ :=
       exists_isFinitePresentationFreeAway_image_comap_basicOpen f Rf Sf Mf l hg
     rw [hgb]
-    exact Set.subset_biUnion_of_mem (u := fun c : R =>
+    exact Set.subset_biUnion_of_mem (u := fun c : R ↦
       (basicOpen f : Set (PrimeSpectrum R)) ∩ (basicOpen c : Set (PrimeSpectrum R))) hb
   · rw [← image_comap_basicOpen_algebraMap f a Rf]
-    exact Set.subset_biUnion_of_mem (u := fun c : Rf =>
+    exact Set.subset_biUnion_of_mem (u := fun c : Rf ↦
       comap (algebraMap R Rf) '' (basicOpen c : Set (PrimeSpectrum Rf)))
       ((isFinitePresentationFreeAway_algebraMap_iff f a Rf Sf Mf l).mpr
         (ha.of_dvd (dvd_mul_left a f)))
@@ -306,7 +277,5 @@ public theorem image_comap_iUnion_basicOpen_isFinitePresentationFreeAway
 end Algebra
 
 /-! #### Density -/
-
-end
 
 end

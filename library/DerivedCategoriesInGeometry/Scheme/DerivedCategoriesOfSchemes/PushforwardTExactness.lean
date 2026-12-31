@@ -2,73 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedAffineMorphism/PushforwardTExactness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOfSheaves.ToRingedSite
+public import Preliminaries.CohomologyOnSites.DerivedSections.SheafificationOfTheCohomologyPresheaf
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.DerivedCategories.ComponentIso
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
 public import Preliminaries.DerivedCategories.QuasiCoherent.Coherator.AffinePushforwardLeray
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
+public import Preliminaries.SitesAndSheaves.GlobalSections
+public import SchemeTheory.CohomologyOfSchemes.CoherentDevissage.Ideals
 public import SchemeTheory.LimitsOfSchemes.VanishingLocal
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
+public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 
 /-!
-# Direct image along an affine morphism is t-exact and conservative
+# Derived direct images along affine morphisms
 
-Let `f : W ⟶ Y` be an affine morphism of schemes.
+Let `f : W ⟶ Y` be an affine morphism of schemes and `E` a complex of `𝒪_W`-modules with
+quasi-coherent cohomology.  Then `Hⁱ(Rf_* E) ≅ f_* Hⁱ(E)` for all `i`.  A quasi-coherent module `M`
+with `f_* M = 0` is zero, so `Hⁱ(Rf_* E) = 0` if and only if `Hⁱ(E) = 0`.
 
-*Conservativity.* If `M` is a quasi-coherent `𝒪_W`-module with `f_*M = 0`, then `M = 0`. The
-inverse images of the affine opens of `Y` are affine opens of `W` covering it, the sections of
-`f_*M` over an affine open `V` of `Y` are the sections of `M` over `f⁻¹V`, and a quasi-coherent
-module on an affine scheme with no global sections vanishes.
+## Main definitions
 
-*T-exactness.* If `E` is an object of `D(𝒪_W)` whose cohomology sheaves are quasi-coherent, then
-`H^i(Rf_*E) ≅ f_*H^i(E)` for every `i`, with no boundedness hypothesis on `E`. Fix `i` and cut
-`E` down to a single sheaf placed in degree `i` by the two canonical truncations, neither of which
-changes `H^i(Rf_*-)`: from below because `Rf_*` does not raise cohomological degree on complexes
-with quasi-coherent cohomology ([Stacks, Tag 08D5] part (2) for an affine morphism), from above
-because `Rf_*` does not lower it. What is left is `τ_{≤ i}τ_{≥ i}E ≅ H^i(E)[-i]`, and on a
-single quasi-coherent sheaf the higher direct images vanish ([Stacks, Tag 01XC]), so
-`Rf_*(H^i(E)[-i]) = (f_*H^i(E))[-i]`.
-
-Together the two give the vanishing criterion `H^i(Rf_*E) = 0 ↔ H^i(E) = 0`.
-
-The remaining assertion of t-exactness — that the canonical comparison `f_*K ⟶ Rf_*K` is
-invertible for a complex `K` of quasi-coherent modules — is
-`AlgebraicGeometry.isIso_derivedPushforwardUnit_app_of_isAffineHom`, [Stacks, Tag 0G9N] for an
-affine morphism, and is used here rather than reproved.
+* `DCAG.AlgebraicGeometry.AffinePushforwardTExactness.derivedPushforwardSingleIso`: `f_* M ≅ Rf_*
+  M` for `M` quasi-coherent.
+* `DCAG.AlgebraicGeometry.AffinePushforwardTExactness.homologyDerivedPushforwardIso`: `Hⁱ(Rf_* E) ≅
+  f_* Hⁱ(E)`.
 
 ## Main results
 
-All names below are in the namespace `DCAG.AlgebraicGeometry.AffinePushforwardTExactness`.
-
-* `isZero_of_isZero_pushforward_of_isAffineHom` — `f_*` is conservative on quasi-coherent
-  `𝒪_W`-modules.
-* `derivedPushforwardSingleIso` and `homologyDerivedPushforwardSingleIso` — `(f_*M)[-n] ≅
-  Rf_*(M[-n])` and `H^n(Rf_*(M[-n])) ≅ f_*M` for `M` quasi-coherent.
-* `homologyDerivedPushforwardIso` — `H^i(Rf_*E) ≅ f_*H^i(E)`.
-* `isZero_homology_derivedPushforward_iff` — `H^i(Rf_*E) = 0 ↔ H^i(E) = 0`.
-
-## Implementation notes
-
-*The model of the derived categories is pinned.* Every input — [Stacks, Tag 0G9N] and the two
-bounds of [Stacks, Tag 08D5] for an affine morphism — is available only at
-`CategoryTheory.HasDerivedCategory.standard`, so the statements below are read there as well, and
-the category of modules is spelled `SheafOfModules (structureSheafRing W.toRingedSpace)`, which is
-the spelling of those inputs. The instance is declared with priority `10000`: the import closure
-contains the locally small instance `SheafOfModules.hasDerivedCategory` and at equal priority
-instance search would pick that one, making the statements mention a model their inputs are not
-stated at.
-
-*Conservativity is stated twice.* `AlgebraicGeometry.Scheme.Modules W` and
-`SheafOfModules (structureSheafRing W.toRingedSpace)` are definitionally equal but carry separately
-declared instances which instance search does not cross, so the statement whose inputs are in the
-first spelling is recorded there and transported once, by hand, to the second, where the derived
-statements use it.
+* `DCAG.AlgebraicGeometry.AffinePushforwardTExactness.isZero_of_isZero_pushforward_of_isAffineHom`:
+  `f_* M = 0` implies `M = 0`.
+* `DCAG.AlgebraicGeometry.AffinePushforwardTExactness.isZero_homology_derivedPushforward_iff`:
+  `Hⁱ(Rf_* E) = 0` if and only if `Hⁱ(E) = 0`.
 
 ## References
 
 * [Stacks Project, Tag 01XC](https://stacks.math.columbia.edu/tag/01XC)
-* [Stacks Project, Tag 08D4](https://stacks.math.columbia.edu/tag/08D4)
-* [Stacks Project, Tag 08D5](https://stacks.math.columbia.edu/tag/08D5)
-* [Stacks Project, Tag 0G9N](https://stacks.math.columbia.edu/tag/0G9N)
 -/
 
 @[expose] public noncomputable section
@@ -85,21 +63,21 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {W Y : Scheme.{u}}
 
-/-! ### Conservativity of the direct image -/
+/-! ### Modules -/
 
-/-- **The direct image along an affine morphism is conservative on quasi-coherent modules.** If
-`f : W ⟶ Y` is affine and `M` is a quasi-coherent `𝒪_W`-module with `f_*M = 0`, then `M = 0`. -/
+/-- Let `f : W ⟶ Y` be affine and `M` a quasi-coherent `𝒪_W`-module.  If `f_* M = 0`, then `M = 0`.
+-/
 theorem isZero_of_isZero_pushforward_of_isAffineHom (f : W ⟶ Y) [IsAffineHom f] (M : W.Modules)
     (hM : M.IsQuasicoherent) (h : IsZero ((Scheme.Modules.pushforward f).obj M)) : IsZero M := by
   classical
-  choose U hUaff hUmem _hUsub using fun w : W =>
+  choose U hUaff hUmem _hUsub using fun w : W ↦
     AlgebraicGeometry.exists_isAffineOpen_mem_and_subset (X := Y) (x := f.base w) (U := ⊤) trivial
   have hcover : ⨆ w : W, f ⁻¹ᵁ U w = ⊤ :=
-    eq_top_iff.2 fun w _ => Opens.mem_iSup.2 ⟨w, hUmem w⟩
+    eq_top_iff.2 fun w _ ↦ Opens.mem_iSup.2 ⟨w, hUmem w⟩
   refine TopDegreeBaseChange.isZero_of_isZero_restrict_cover
-    (fun w : W => f ⁻¹ᵁ U w) hcover M fun w => ?_
+    (fun w : W ↦ f ⁻¹ᵁ U w) hcover M fun w ↦ ?_
   have : IsAffine (f ⁻¹ᵁ U w : Scheme) := (hUaff w).preimage f
-  have hsec : IsZero ((SheafOfModules.evaluation Y.ringCatSheaf (op (U w))).obj
+  have hsec : IsZero ((_root_.SheafOfModules.evaluation Y.ringCatSheaf (op (U w))).obj
       ((Scheme.Modules.pushforward f).obj M)) := Functor.map_isZero _ h
   have himg : ((f ⁻¹ᵁ U w).ι ''ᵁ (⊤ : (f ⁻¹ᵁ U w : Scheme).Opens)) = f ⁻¹ᵁ U w := by
     rw [Scheme.Hom.image_top_eq_opensRange, Scheme.Opens.opensRange_ι]
@@ -109,18 +87,16 @@ theorem isZero_of_isZero_pushforward_of_isAffineHom (f : W ⟶ Y) [IsAffineHom f
   rw [himg]
   exact (ModuleCat.isZero_iff_subsingleton.mp hsec :)
 
-/-- **Conservativity of the direct image, in the spelling the derived statements use.** This is
-`isZero_of_isZero_pushforward_of_isAffineHom` with the category of `𝒪_W`-modules spelled
-`SheafOfModules (structureSheafRing W.toRingedSpace)`. -/
+/-- The statement `isZero_of_isZero_pushforward_of_isAffineHom` for sheaves of modules on ringed
+spaces. -/
 theorem isZero_of_isZero_modulePushforward_of_isAffineHom (f : W ⟶ Y) [IsAffineHom f]
     (M : SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) (hM : M.IsQuasicoherent)
     (h : IsZero ((modulePushforward f.toLRSHom.toShHom).obj M)) : IsZero M :=
   isZero_of_isZero_pushforward_of_isAffineHom f (M : W.Modules) hM h
 
-/-! ### The derived direct image of a single quasi-coherent sheaf -/
+/-! ### A quasi-coherent sheaf in one degree -/
 
-/-- Every term of the complex `M[-n]` concentrated in degree `n` is quasi-coherent when `M` is:
-the term in degree `n` is `M`, and the others are zero objects. -/
+/-- The terms of the complex with the quasi-coherent sheaf `M` in degree `n` are quasi-coherent. -/
 theorem isQuasicoherent_singleFunctor_obj_X (n : ℤ)
     (M : SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) (hM : M.IsQuasicoherent) (k : ℤ) :
     (((CochainComplex.singleFunctor
@@ -135,9 +111,7 @@ theorem isQuasicoherent_singleFunctor_obj_X (n : ℤ)
       (HomologicalComplex.isZero_single_obj_X
         (ComplexShape.up ℤ) n M k hk).isoZero.symm (ObjectProperty.prop_zero _)
 
-/-- **The derived direct image of a quasi-coherent sheaf placed in one degree is its ordinary
-direct image placed there**: `(f_*M)[-n] ≅ Rf_*(M[-n])` for `f` affine and `M` quasi-coherent.
-This is [Stacks, Tag 01XC] read in the unbounded derived category. -/
+/-- For `f` affine and `M` quasi-coherent, `(f_* M)[-n] ≅ Rf_*(M[-n])`.  See [Stacks, Tag 01XC]. -/
 def derivedPushforwardSingleIso (f : W ⟶ Y) [IsAffineHom f] (n : ℤ)
     (M : SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) (hM : M.IsQuasicoherent) :
     (DerivedCategory.singleFunctor
@@ -169,8 +143,7 @@ def derivedPushforwardSingleIso (f : W ⟶ Y) [IsAffineHom f] (n : ℤ)
         ((DerivedCategory.singleFunctorIsoCompQ
           (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) n).app M).symm)
 
-/-- **The direct image is the only cohomology sheaf of the derived direct image of a single
-sheaf**: `H^n(Rf_*(M[-n])) ≅ f_*M` for `f` affine and `M` quasi-coherent. -/
+/-- For `f` affine and `M` quasi-coherent, `Hⁿ(Rf_*(M[-n])) ≅ f_* M`. -/
 def homologyDerivedPushforwardSingleIso (f : W ⟶ Y) [IsAffineHom f] (n : ℤ)
     (M : SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) (hM : M.IsQuasicoherent) :
     (DerivedCategory.homologyFunctor
@@ -186,11 +159,41 @@ def homologyDerivedPushforwardSingleIso (f : W ⟶ Y) [IsAffineHom f] (n : ℤ)
       (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) n).app
       ((modulePushforward f.toLRSHom.toShHom).obj M)
 
-/-! ### T-exactness -/
+/-! ### Complexes -/
 
-/-- **The direct image along an affine morphism commutes with cohomology on complexes with
-quasi-coherent cohomology**: `H^i(Rf_*E) ≅ f_*H^i(E)`, with no boundedness hypothesis on `E`.
-This is the t-exactness of `Rf_* : D_QCoh(𝒪_W) ⥤ D_QCoh(𝒪_Y)` for an affine morphism. -/
+/-- If the cohomology of `E` is quasi-coherent, then so is that of `τ_{≤ i} τ_{≥ i} E`. -/
+theorem isQuasicoherent_homology_truncLE_truncGE
+    (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)))
+    (hcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
+      (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) i).obj E).IsQuasicoherent)
+    (i j : ℤ) :
+    ((DerivedCategory.homologyFunctor
+      (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) j).obj
+      ((DerivedCategory.TStructure.t.truncLE i).obj
+        ((DerivedCategory.TStructure.t.truncGE i).obj E))).IsQuasicoherent := by
+  let P := SheafOfModules.isQuasicoherent (structureSheafRing W.toRingedSpace)
+  have : P.ContainsZero := containsZero_isQuasicoherent W
+  exact DCAG.SmallDerivedCategory.prop_homologyFunctor_truncLE_obj P _
+    (fun j ↦ DCAG.SmallDerivedCategory.prop_homologyFunctor_truncGE_obj P E hcoh i j) i j
+
+/-- The complex `τ_{≤ i} τ_{≥ i} E` is a sheaf in degree `i`. -/
+theorem exists_iso_singleFunctor_truncLE_truncGE
+    (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing W.toRingedSpace))) (i : ℤ) :
+    ∃ M, Nonempty ((DerivedCategory.TStructure.t.truncLE i).obj
+      ((DerivedCategory.TStructure.t.truncGE i).obj E) ≅
+        (DerivedCategory.singleFunctor
+          (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) i).obj M) := by
+  let E₂ := (DerivedCategory.TStructure.t.truncLE i).obj
+    ((DerivedCategory.TStructure.t.truncGE i).obj E)
+  have : E₂.IsGE i := inferInstanceAs
+    (((DerivedCategory.TStructure.t.truncLE i).obj
+      ((DerivedCategory.TStructure.t.truncGE i).obj E)).IsGE i)
+  have : E₂.IsLE i := inferInstanceAs
+    (((DerivedCategory.TStructure.t.truncLE i).obj
+      ((DerivedCategory.TStructure.t.truncGE i).obj E)).IsLE i)
+  exact E₂.exists_iso_singleFunctor_obj_of_isGE_of_isLE i
+
+/-- For `f` affine and `E` with quasi-coherent cohomology, `Hⁱ(Rf_* E) ≅ f_* Hⁱ(E)`. -/
 def homologyDerivedPushforwardIso (f : W ⟶ Y) [IsAffineHom f]
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)))
     (hcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
@@ -201,53 +204,41 @@ def homologyDerivedPushforwardIso (f : W ⟶ Y) [IsAffineHom f]
       (modulePushforward f.toLRSHom.toShHom).obj
         ((DerivedCategory.homologyFunctor
           (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) i).obj E) := by
-  have hP := containsZero_isQuasicoherent W
-  let PA := SheafOfModules.isQuasicoherent (structureSheafRing W.toRingedSpace)
   let HA :=
     DerivedCategory.homologyFunctor (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) i
   let HB :=
     DerivedCategory.homologyFunctor (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) i
   let E₁ := (DerivedCategory.TStructure.t.truncGE i).obj E
-  have hcoh₁ : ∀ j : ℤ, PA ((DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) j).obj E₁) := fun j =>
-    @DCAG.SmallDerivedCategory.prop_homologyFunctor_truncGE_obj _ _ _ _ PA _ hP E hcoh i j
   let E₂ := (DerivedCategory.TStructure.t.truncLE i).obj E₁
-  have hcoh₂ : ∀ j : ℤ, PA ((DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) j).obj E₂) := fun j =>
-    @DCAG.SmallDerivedCategory.prop_homologyFunctor_truncLE_obj _ _ _ _ PA _ hP E₁ hcoh₁ i j
-  have _ : E₂.IsGE i := inferInstanceAs
-    (((DerivedCategory.TStructure.t.truncLE i).obj E₁).IsGE i)
-  have _ : E₂.IsLE i := inferInstanceAs
-    (((DerivedCategory.TStructure.t.truncLE i).obj E₁).IsLE i)
-  let M := (E₂.exists_iso_singleFunctor_obj_of_isGE_of_isLE i).choose
+  let M := (exists_iso_singleFunctor_truncLE_truncGE E i).choose
   let e : E₂ ≅ (DerivedCategory.singleFunctor
       (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) i).obj M :=
-    (E₂.exists_iso_singleFunctor_obj_of_isGE_of_isLE i).choose_spec.some
+    (exists_iso_singleFunctor_truncLE_truncGE E i).choose_spec.some
   let eM : HA.obj E₂ ≅ M := HA.mapIso e ≪≫
     (DerivedCategory.singleFunctorCompHomologyFunctorIso
       (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) i).app M
-  have hM : M.IsQuasicoherent := PA.prop_of_iso eM (hcoh₂ i)
+  have hM : M.IsQuasicoherent :=
+    (SheafOfModules.isQuasicoherent (structureSheafRing W.toRingedSpace)).prop_of_iso eM
+      (isQuasicoherent_homology_truncLE_truncGE E hcoh i i)
   have hπ := AlgebraicGeometry.isIso_homologyFunctor_map_derivedPushforward_truncGEπ
     f E hcoh i i le_rfl
   have hι := AlgebraicGeometry.isIso_homologyFunctor_map_derivedPushforward_truncLEι
     f E₁ i i le_rfl
-  have hgπ := DerivedCategory.isIso_homologyFunctor_map_truncGEπ i i le_rfl E
-  have hgι := DCAG.SmallDerivedCategory.isIso_homologyFunctor_map_truncLEι E₁ i i le_rfl
+  have hgπ := DerivedCategory.isIso_homologyMap_truncGEπ_app i i le_rfl E
+  have hgι := DerivedCategory.isIso_homologyMap_truncLEι_app i i le_rfl E₁
   let eE : HA.obj E ≅ M :=
     asIso (HA.map ((DerivedCategory.TStructure.t.truncGEπ i).app E)) ≪≫
       (asIso (HA.map ((DerivedCategory.TStructure.t.truncLEι i).app E₁))).symm ≪≫ eM
-  exact asIso (HB.map ((derivedPushforward f.toLRSHom.toShHom).map
-        ((DerivedCategory.TStructure.t.truncGEπ i).app E))) ≪≫
-      (asIso (HB.map ((derivedPushforward f.toLRSHom.toShHom).map
-        ((DerivedCategory.TStructure.t.truncLEι i).app E₁)))).symm ≪≫
-      HB.mapIso ((derivedPushforward f.toLRSHom.toShHom).mapIso e) ≪≫
-      homologyDerivedPushforwardSingleIso f i M hM ≪≫
-      ((modulePushforward f.toLRSHom.toShHom).mapIso eE).symm
+  let R := derivedPushforward f.toLRSHom.toShHom
+  exact asIso (HB.map (R.map ((DerivedCategory.TStructure.t.truncGEπ i).app E))) ≪≫
+    (asIso (HB.map (R.map ((DerivedCategory.TStructure.t.truncLEι i).app E₁)))).symm ≪≫
+    HB.mapIso (R.mapIso e) ≪≫ homologyDerivedPushforwardSingleIso f i M hM ≪≫
+    ((modulePushforward f.toLRSHom.toShHom).mapIso eE).symm
 
-/-! ### The vanishing criterion -/
+/-! ### Vanishing of cohomology -/
 
-/-- **A degree in which the cohomology of `E` vanishes is one in which the cohomology of `Rf_*E`
-vanishes**, for `f` affine and `E` with quasi-coherent cohomology. -/
+/-- Let `f` be affine and `E` have quasi-coherent cohomology.  If `Hⁱ(E) = 0`, then `Hⁱ(Rf_* E) =
+0`. -/
 theorem isZero_homology_derivedPushforward_of_isZero_homology (f : W ⟶ Y) [IsAffineHom f]
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)))
     (hcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
@@ -260,9 +251,8 @@ theorem isZero_homology_derivedPushforward_of_isZero_homology (f : W ⟶ Y) [IsA
   (Functor.map_isZero (modulePushforward f.toLRSHom.toShHom) h).of_iso
     (homologyDerivedPushforwardIso f E hcoh i)
 
-/-- **A degree in which the cohomology of `Rf_*E` vanishes is one in which the cohomology of `E`
-vanishes**, for `f` affine and `E` with quasi-coherent cohomology: `H^i(Rf_*E) = f_*H^i(E)` and
-`f_*` is conservative on quasi-coherent modules. -/
+/-- Let `f` be affine and `E` have quasi-coherent cohomology.  If `Hⁱ(Rf_* E) = 0`, then `Hⁱ(E) =
+0`. -/
 theorem isZero_homology_of_isZero_homology_derivedPushforward (f : W ⟶ Y) [IsAffineHom f]
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)))
     (hcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
@@ -275,8 +265,8 @@ theorem isZero_homology_of_isZero_homology_derivedPushforward (f : W ⟶ Y) [IsA
   isZero_of_isZero_modulePushforward_of_isAffineHom f _ (hcoh i)
     (h.of_iso (homologyDerivedPushforwardIso f E hcoh i).symm)
 
-/-- **The derived direct image along an affine morphism detects vanishing of cohomology**:
-`H^i(Rf_*E) = 0` exactly when `H^i(E) = 0`, for `E` with quasi-coherent cohomology. -/
+/-- Let `f` be affine and `E` have quasi-coherent cohomology.  Then `Hⁱ(Rf_* E) = 0` if and only if
+`Hⁱ(E) = 0`. -/
 theorem isZero_homology_derivedPushforward_iff (f : W ⟶ Y) [IsAffineHom f]
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)))
     (hcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
@@ -286,8 +276,8 @@ theorem isZero_homology_derivedPushforward_iff (f : W ⟶ Y) [IsAffineHom f]
         ((derivedPushforward f.toLRSHom.toShHom).obj E)) ↔
       IsZero ((DerivedCategory.homologyFunctor
         (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)) i).obj E) :=
-  ⟨fun h => isZero_homology_of_isZero_homology_derivedPushforward f E hcoh h,
-    fun h => isZero_homology_derivedPushforward_of_isZero_homology f E hcoh h⟩
+  ⟨fun h ↦ isZero_homology_of_isZero_homology_derivedPushforward f E hcoh h,
+    fun h ↦ isZero_homology_derivedPushforward_of_isZero_homology f E hcoh h⟩
 
 end DCAG.AlgebraicGeometry.AffinePushforwardTExactness
 

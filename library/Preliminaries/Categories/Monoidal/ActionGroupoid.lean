@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/ActionGroupoid.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,41 +14,9 @@ public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
 /-!
 # The action groupoid of a group object acting on an object
 
-Let `G` be a group object of a cartesian monoidal category with pullbacks, acting on an object
-`X`. Then `X` and `G ⊗ X` are the objects and the arrows of a groupoid object: the source of
-`(g, x)` is `x`, its target is `g • x`, the identity at `x` is `(1, x)`, the inverse of `(g, x)`
-is `(g⁻¹, g • x)`, and composition is multiplication in `G`.
-
-## Main definitions
-
-* `DCAG.Groupoids.GroupoidObjectData` is a groupoid object with a prescribed object of objects
-  and object of arrows.
-* `DCAG.Groupoids.ActionGroupoid.composition`, `DCAG.Groupoids.ActionGroupoid.identity` and
-  `DCAG.Groupoids.ActionGroupoid.inverse` are the composition, identity and inverse maps of
-  the action groupoid.
-
-## Main results
-
-* `DCAG.Groupoids.ActionGroupoid.composition_left_identity`,
-  `DCAG.Groupoids.ActionGroupoid.composition_right_identity`,
-  `DCAG.Groupoids.ActionGroupoid.composition_left_inverse`,
-  `DCAG.Groupoids.ActionGroupoid.composition_right_inverse` and
-  `DCAG.Groupoids.ActionGroupoid.composition_assoc` are the unit, inverse and associativity
-  axioms of the action groupoid, on generalized points.
-
-## Implementation notes
-
-The objects and the arrows are parameters of `DCAG.Groupoids.GroupoidObjectData` rather than
-fields, so that a construction producing a groupoid object on a prescribed pair of objects keeps
-those objects rather than replacing them by isomorphic ones. Associativity and the unit and
-inverse laws are stated on generalized points, which avoids choosing a model for the object of
-composable triples.
-
-## References
-
-* [Stacks Project, Tag 0231](https://stacks.math.columbia.edu/tag/0231)
-* [Stacks Project, Tag 0234](https://stacks.math.columbia.edu/tag/0234)
--/
+Let `G` be a group object of a cartesian monoidal category with pullbacks, acting on an object `X`.
+Then `X` and `G ⊗ X` are the objects and the arrows of a groupoid object: the arrow `(g, x)` goes
+from `x` to `g • x`, and composition is multiplication in `G`. -/
 
 @[expose] public section
 

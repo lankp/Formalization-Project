@@ -2,35 +2,62 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/Localization/InverseImageComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Homology.Homotopy
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.CategoryTheory.LocallyCartesianClosed.Over
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
 public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
 public import Preliminaries.ModulesOnSites.ToposThickening.Trivialization.AdjunctionForget
 public import Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposComp
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Comparisons of cartesian structures, inverse images and composite structure maps
-
-* Two cartesian monoidal structures on one category give the same functor `toOver F` up to a
-  canonical isomorphism, the product comparison of the identity functor read between the two
-  structures.
-* An isomorphism of the set-level inverse images of two morphisms of topoi lifts uniquely to an
-  isomorphism of their inverse images of sheaves of commutative rings.
-* On underlying sheaves of sets, the inverse-image form of the structure map of a composite of
-  morphisms of ringed topoi is the composite of the two inverse-image forms.
-
-## Main results
-
-* `CategoryTheory.Adjunction.comp_homEquiv_symm_apply` and `.comp_homEquiv_symm_comp`: the
-  adjunct of a morphism under a composite adjunction.
-
-## References
-
-* [Stacks Project, Tag 01D3](https://stacks.math.columbia.edu/tag/01D3)
-* [Stacks Project, Tag 00YV](https://stacks.math.columbia.edu/tag/00YV)
+# The adjunct of a morphism under a composite adjunction
 -/
 
 @[expose] public section
@@ -50,8 +77,8 @@ universe v₂ v₃ u₂ u₃
 variable {D : Type u₂} [Category.{v₂} D] {E : Type u₃} [Category.{v₃} E]
   {F : C ⥤ D} {G : D ⥤ C} {H : D ⥤ E} {I : E ⥤ D}
 
-/-- The adjunct of a morphism under a composite adjunction is its adjunct under the second
-factor, then under the first. -/
+/-- The adjunct of `a : A ⟶ G(I(B))` for the adjunction `H ∘ F ⊣ G ∘ I` is the adjunct for `H ⊣ I`
+of that for `F ⊣ G`. -/
 theorem comp_homEquiv_symm_apply (adj₁ : F ⊣ G) (adj₂ : H ⊣ I) (A : C) (B : E)
     (a : A ⟶ (I ⋙ G).obj B) :
     ((adj₁.comp adj₂).homEquiv A B).symm a =
@@ -61,5 +88,3 @@ theorem comp_homEquiv_symm_apply (adj₁ : F ⊣ G) (adj₂ : H ⊣ I) (A : C) (
 end Adjunction
 
 end CategoryTheory
-
-end

@@ -2,57 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/AdjunctionAlongAComposite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.CompositionUnconditional
 
 /-!
-# The derived pullback–pushforward adjunction along a composite
+# The derived pullback and pushforward adjunction along a composite
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` and `g : (Y, 𝒪_Y) ⟶ (Z, 𝒪_Z)` be morphisms of ringed spaces.
-`DCAG.Ch20.Sec28.Tag079WKFlat` gives the adjunction `Lf^* ⊣ Rf_*` for each of `f`, `g`
-and `f ≫ g`, and `DCAG.Ch20.Sec27Pullback.Tag0D5SKFlat` identifies
-`Lg^* ⋙ Lf^*` with `L(f ≫ g)^*`.  Transporting the composite adjunction along that
-identification makes `Rf_* ⋙ Rg_*` a right adjoint of `L(f ≫ g)^*`, and uniqueness of right
-adjoints then produces the composition isomorphism for derived pushforward and the coherence of
-the three adjunctions with it.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of ringed spaces. The adjunctions `Lf^* ⊣ Rf_*` and
+`Lg^* ⊣ Rg_*` and the isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` give an isomorphism
+`Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso` is the composition
-  isomorphism
-  `Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*` obtained from uniqueness of right adjoints.
+* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso`: the isomorphism.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction_comp`: the adjunction for `f
-  ≫ g` *is* the composite
-  adjunction transported along the two composition isomorphisms.
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction_comp_counit`: the counit for
-  `f ≫ g` is the composite of the
-  two counits under those isomorphisms.
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction_comp_homEquiv`:
-  transposition under the adjunction for
-  `f ≫ g` is successive transposition under the two adjunctions, which is the coherence needed
-  for vertical pasting of mates.
-
-## Implementation notes
-
-*Two composition isomorphisms for derived pushforward, and the bridge between them is open.*
-`DCAG.Cohomology.DerivedPushforwardComposition.derivedPushforwardCompIso` is the composition
-  isomorphism obtained from the
-universal property of the right derived functor, and it carries the hypothesis
-`DCAG.Cohomology.DerivedPushforwardComposition.PushforwardComputesDerived`.  The isomorphism
-  built here carries no hypothesis,
-because it comes from uniqueness of right adjoints instead.  The two are isomorphisms between
-the same pair of functors, but they are *not* known here to be the same map:
-`DCAG.Cohomology.DerivedPushforwardComposition.derivedPushforwardComparison` is characterized by
-  its factorization through the
-comparison `αgf`, and this one by its factorization through the units of the adjunctions.
-Identifying them is what would discharge the last hypothesis of Tag 0D5T, and that
-identification is not proved in this file.
+* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction_comp`: the adjunction for
+  `f ≫ g` is the composite of the adjunctions for `f` and `g`, under these isomorphisms.
 
 ## References
 
@@ -76,14 +46,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z)
 
-/-- The composition isomorphism `Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*` for the chosen derived
-pushforwards.
-
-Both functors are right adjoints of `L(f ≫ g)^*`: the composite of the two derived adjunctions
-is an adjunction `Lg^* ⋙ Lf^* ⊣ Rf_* ⋙ Rg_*`, and `DCAG.DerivedPullback.Composition` identifies
-  its left side with
-`L(f ≫ g)^*`.  The isomorphism is the uniqueness isomorphism of right adjoints, which is the
-construction the source proof of Tag 0D5T uses. -/
+/-- The isomorphism `Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*`. Both functors are right adjoint to `L(f ≫ g)^*`. -/
 def derivedPushforwardCompIso :
     derivedPushforward f ⋙ derivedPushforward g ≅ derivedPushforward (f ≫ g) :=
   Adjunction.rightAdjointUniq
@@ -91,11 +54,8 @@ def derivedPushforwardCompIso :
       (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f g))
     (derivedAdjunction (f ≫ g))
 
-/-- The derived adjunction for a composite is the composite adjunction, transported along the
-composition isomorphisms for derived pullback and derived pushforward.
-
-Two adjunctions between the same pair of functors agree as soon as their units do, and the unit
-of the uniqueness isomorphism of right adjoints is defined so that they do. -/
+/-- The derived adjunction for `f ≫ g` is the composite of the derived adjunctions for `f` and `g`,
+under the isomorphisms `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` and `Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*`. -/
 theorem derivedAdjunction_comp :
     (((derivedAdjunction g).comp (derivedAdjunction f)).ofNatIsoLeft
         (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f g)).ofNatIsoRight
@@ -136,7 +96,7 @@ theorem derivedAdjunction_comp_homEquiv
       (derivedAdjunction (f ≫ g)).homEquiv M K φ := by
   simpa only [Adjunction.homEquiv_ofNatIsoRight_apply, Adjunction.homEquiv_ofNatIsoLeft_apply,
     Adjunction.comp_homEquiv, Equiv.trans_apply] using
-    congrArg (fun a => a.homEquiv M K φ) (derivedAdjunction_comp f g)
+    congrArg (fun a ↦ a.homEquiv M K φ) (derivedAdjunction_comp f g)
 
 end
 

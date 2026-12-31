@@ -2,30 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/CurvePicard/FieldPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.PicardSchemesOfCurves.PicardFunctor.Surjective
 public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.CurvePicardBasePoints
 public import SchemeTheory.Varieties.PicardScheme.CurvePicard.FibreDegreeAdd
 
 /-!
-# The Picard functor of a curve at a test scheme with trivial Picard group
+# The Picard functor of a curve over a field extension
 
-Let `X` be a proper scheme over a field `k` with a rational point, satisfying the hypothesis of
-[Stacks, Tag 0B9N]. At every test scheme `T` with `Pic(T) = 0` — for instance the spectrum of a
-field ([Stacks, Tag 03QV]) — the fppf sheafification unit `Pic(X_T) ⟶ Pic_{X/k}(T)` is bijective:
-it is surjective by [Stacks, Tag 0B9N], and its kernel is the image of `Pic(T)` by exactness in
-the middle of the same sequence. This generalizes
-`DCAG.PicardFunctor.bijective_toPicardFunctorHom_baseOver` from the base to every such `T`.
+Let $X$ be a scheme over a field $k$ with a rational point, such that
+$\mathcal{O}_T \to f_{T,*}\mathcal{O}_{X_T}$ is an isomorphism for all test schemes $T$. If
+$\operatorname{Pic}(T) = 0$, for instance if $T$ is the spectrum of a field, then
+$\operatorname{Pic}(X_T) \to \operatorname{Pic}_{X/k}(T)$ is an isomorphism. For a curve $X$ and
+$T = \operatorname{Spec} K$ the degree on the fibre of an element of $\operatorname{Pic}_{X/k}(T)$
+is the degree of the corresponding class on the curve $X_K$.
+
+## Main definitions
+
+* `DCAG.PicardFunctor.picardAddEquivOfSubsingleton`: the isomorphism
+  $\operatorname{Pic}(X_T) \cong \operatorname{Pic}_{X/k}(T)$.
+* `DCAG.PicardFunctor.fieldObj`, `DCAG.PicardFunctor.fieldCurve`: the test scheme
+  $\operatorname{Spec} K$ and the curve $X_K$.
 
 ## Main results
 
-* `DCAG.PicardFunctor.bijective_toPicardFunctorHom_of_subsingleton`: if `Pic(T) = 0`, then
-  `Pic(X_T) ⟶ Pic_{X/k}(T)` is bijective.
-* `DCAG.PicardFunctor.picardAddEquivOfSubsingleton`: `Pic(X_T) ≅ Pic_{X/k}(T)`.
-* `DCAG.PicardFunctor.fibreDegree_fieldObj`: for a field extension `K/k`, the fibre degree of a
-  class on `X_K` is its degree on the curve `X_K` over `K`.
+* `DCAG.PicardFunctor.fibreDegree_fieldObj`: the comparison of the degrees.
+
+## References
+
+* [Stacks Project, Tag 0B9N](https://stacks.math.columbia.edu/tag/0B9N)
 -/
 
 @[expose] public noncomputable section
@@ -45,27 +54,24 @@ variable {k : Type u} [Field k] (B : BigFppfSite.{u}) {X : Scheme.{u}} (hX : B.C
   [Subsingleton (DCAG.Picard.ofScheme ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj T))]
 
 include σ hσ hOiso in
-/-- **At a test scheme with trivial Picard group the sheafification unit of the relative Picard
-presheaf is bijective.** -/
+/-- If `Pic(T) = 0`, then `Pic(X_T) → Pic_{X/k}(T)` is bijective. -/
 theorem bijective_toPicardFunctorHom_of_subsingleton :
     Function.Bijective (toPicardFunctorHom B hX hk f T) := by
-  refine ⟨fun a b hab => ?_, surjective_toPicardFunctorHom B hX hk f σ hσ hOiso T⟩
-  have hz : toPicardFunctorHom B hX hk f T (a - b) = 0 := by
-    rw [map_sub, hab, sub_self]
-  obtain ⟨N, hN⟩ := (exact_schemePullbackClass_baseChangeProj_toPicardFunctorHom
-    B hX hk f σ hσ hOiso T (a - b)).1 hz
-  rw [Subsingleton.elim N 0] at hN
-  rw [← sub_eq_zero, ← hN]
+  refine ⟨(injective_iff_map_eq_zero _).2 fun x hx ↦ ?_,
+    surjective_toPicardFunctorHom B hX hk f σ hσ hOiso T⟩
+  obtain ⟨y, rfl⟩ := (exact_schemePullbackClass_baseChangeProj_toPicardFunctorHom
+    B hX hk f σ hσ hOiso T x).1 hx
+  rw [Subsingleton.elim y 0]
   exact map_zero (DCAG.Picard.schemePullbackClassHom (baseChangeProj B hX hk f T))
 
 include σ hσ hOiso in
-/-- **`Pic(X_T) ≅ Pic_{X/k}(T)` at a test scheme `T` with trivial Picard group.** -/
+/-- **The isomorphism `Pic(X_T) ≅ Pic_{X/k}(T)`** for a test scheme `T` with `Pic(T) = 0`. -/
 def picardAddEquivOfSubsingleton :
     picardAt B hX hk f T ≃+ (picardFunctor B hX hk f).obj (op T) :=
-  { Equiv.ofBijective _ (bijective_toPicardFunctorHom_of_subsingleton B hX hk f σ hσ hOiso T) with
-    map_add' := map_add (toPicardFunctorHom B hX hk f T) }
+  AddEquiv.ofBijective (toPicardFunctorHom B hX hk f T)
+    (bijective_toPicardFunctorHom_of_subsingleton B hX hk f σ hσ hOiso T)
 
-/-! ### Points over a field: the fibre degree is the degree on `X_K` -/
+/-! ### Points over a field -/
 
 section Field
 
@@ -75,12 +81,14 @@ variable [IsCurve k (B.inclusion.map f)] [GeometricallyIrreducible (B.inclusion.
   [Smooth (B.inclusion.map f)] [IsProper (B.inclusion.map f)]
   (K : Type u) [Field K] [Algebra k K] (hK : B.Contains (Spec (.of K)))
 
-/-- **The test scheme `Spec K`** of the site, for a field extension `K/k`. -/
+/-- The test scheme `Spec K` for a field extension `K` of `k`. It is an abbreviation, so that its
+structure morphism is seen to be `Spec K ⟶ Spec k`. -/
 abbrev fieldObj : BigFppfOver B (Spec (.of k)) hk :=
   Over.mk (ObjectProperty.homMk (X := B.obj hK) (Y := B.obj hk)
     (Spec.map (CommRingCat.ofHom (algebraMap k K))))
 
-/-- The base change `X_K ⟶ Spec K`. -/
+/-- The base change `X_K ⟶ Spec K`. It is an abbreviation, so that the results on `baseChangeProj`
+apply. -/
 abbrev fieldCurve : baseChange B hX hk f (fieldObj B hk K hK) ⟶ Spec (.of K) :=
   baseChangeProj B hX hk f (fieldObj B hk K hK)
 
@@ -93,30 +101,25 @@ theorem isPullback_fieldCurve : IsPullback
     (Spec.map (CommRingCat.ofHom (algebraMap k K))) :=
   IsPullback.of_hasPullback _ _
 
-/-- **`X_K` is a proper curve over `K`.** -/
-theorem isCurve_fieldCurve : IsProper (fieldCurve B hX hk f K hK) ∧
-    IsCurve K (fieldCurve B hX hk f K hK) := by
-  have hZ := isPullback_fieldCurve B hX hk f K hK
-  have hP : IsProper (fieldCurve B hX hk f K hK) := DCAG.AbelMap.isProper_of_isPullback _ _ _ hZ
-  have hI := DCAG.AbelMap.isIntegral_of_isPullback _ _ _ hZ
-  have hd := DCAG.AbelMap.topologicalKrullDim_eq_one_of_isPullback _ _ _ hZ
-  exact ⟨hP, { toIsIntegral := hI, topologicalKrullDim_eq_one := hd }⟩
-
-/-- `X_K ⟶ Spec K` is proper. -/
+omit [IsCurve k (B.inclusion.map f)] [GeometricallyIrreducible (B.inclusion.map f)]
+  [Smooth (B.inclusion.map f)] in
+/-- `X_K` is proper over `K` if `X` is proper over `k`. -/
 instance isProper_fieldCurve : IsProper (fieldCurve B hX hk f K hK) :=
-  (isCurve_fieldCurve B hX hk f K hK).1
+  MorphismProperty.of_isPullback (isPullback_fieldCurve B hX hk f K hK) inferInstance
 
+omit [IsProper (B.inclusion.map f)] in
 /-- `X_K` is a curve over `K`. -/
-instance isCurve_fieldCurve' : IsCurve K (fieldCurve B hX hk f K hK) :=
-  (isCurve_fieldCurve B hX hk f K hK).2
+instance isCurve_fieldCurve : IsCurve K (fieldCurve B hX hk f K hK) :=
+  isCurve_of_isPullback _ _ _ (isPullback_fieldCurve B hX hk f K hK)
 
+omit [IsProper (B.inclusion.map f)] in
 /-- The topological Krull dimension of `X_K` is at most `1`. -/
 theorem topologicalKrullDim_fieldCurve_le :
-    topologicalKrullDim (baseChange B hX hk f (fieldObj B hk K hK)) ≤ 1 := by
-  rw [(isCurve_fieldCurve B hX hk f K hK).2.topologicalKrullDim_eq_one]
+    topologicalKrullDim (baseChange B hX hk f (fieldObj B hk K hK)) ≤ 1 :=
+  (IsCurve.topologicalKrullDim_eq_one (fieldCurve B hX hk f K hK)).le
 
-/-- **The fibre degree of a class on `X_K` at the point of `Spec K` is its degree on the curve
-`X_K` over `K`.** -/
+/-- **The degree on the fibre over the point of `Spec K` of an element of `Pic_{X/k}(Spec K)` is the
+degree of the corresponding Picard class on the curve `X_K` over `K`.** -/
 theorem fibreDegree_fieldObj (x : picardAt B hX hk f (fieldObj B hk K hK))
     (t : (BigFppfOver.toScheme B (Spec (.of k)) hk).obj (fieldObj B hk K hK)) :
     fibreDegree B hX hk f σ hσ hOiso (fieldObj B hk K hK)
@@ -124,22 +127,20 @@ theorem fibreDegree_fieldObj (x : picardAt B hX hk f (fieldObj B hk K hK))
       picardDegree K (fieldCurve B hX hk f K hK) (topologicalKrullDim_fieldCurve_le B hX hk f K hK)
         (DCAG.GluePicard.picardModelAddEquiv
           (baseChange B hX hk f (fieldObj B hk K hK)).toRingedSpace x) := by
-  obtain ⟨hP, hC⟩ := isCurve_fieldCurve B hX hk f K hK
-  have he : ∀ y : picardAt B hX hk f (fieldObj B hk K hK),
+  have he (y : picardAt B hX hk f (fieldObj B hk K hK)) :
       fibreEuler B hX hk f σ hσ hOiso (fieldObj B hk K hK)
         (toPicardFunctorHom B hX hk f (fieldObj B hk K hK) y) t =
-      DCAG.PicardCurve.classEuler (fieldCurve B hX hk f K hK) y := fun y => by
+      DCAG.PicardCurve.classEuler (fieldCurve B hX hk f K hK) y := by
     rw [fibreEuler, fibreRank_toPicardFunctorHom, fibreRank_toPicardFunctorHom]
-    exact congrArg₂ (fun a b : ℕ => (a : ℤ) - b)
-      (@DCAG.AbelMap.finrank_cohomologyOverField_eq_fibreCohomology _ _ _ _ hP _ _ t 0).symm
-      (@DCAG.AbelMap.finrank_cohomologyOverField_eq_fibreCohomology _ _ _ _ hP _ _ t 1).symm
-  have hd := @DCAG.PicardCurve.classEuler_sub_eq_picardDegree _ _ _ _ hP hC
+    exact congrArg₂ (fun a b : ℕ ↦ (a : ℤ) - b)
+      (DCAG.AbelMap.finrank_cohomologyOverField_eq_fibreCohomology _ _ t 0).symm
+      (DCAG.AbelMap.finrank_cohomologyOverField_eq_fibreCohomology _ _ t 1).symm
+  have hd := DCAG.PicardCurve.classEuler_sub_eq_picardDegree (fieldCurve B hX hk f K hK)
     (topologicalKrullDim_fieldCurve_le B hX hk f K hK)
-  have h1 := hd x
-  have h0 := hd 0
-  rw [map_zero, map_zero] at h0
-  rw [fibreDegree, ← (toPicardFunctorHom B hX hk f (fieldObj B hk K hK)).map_zero, he, he]
-  omega
+  have h₀ := hd 0
+  rw [map_zero, map_zero] at h₀
+  rw [fibreDegree, ← map_zero (toPicardFunctorHom B hX hk f (fieldObj B hk K hK)), he, he, ← hd x,
+    ← sub_eq_zero.1 h₀]
 
 end Field
 

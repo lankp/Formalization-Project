@@ -2,70 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleChartBridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
+public import SchemeTheory.Descent.FpqcQuasiFinite
+public import SchemeTheory.Descent.SchemeProperty.FpqcLocal
+public import SchemeTheory.TopologiesOnSchemes.Smooth.BigSite
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Diagonal
 public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
 
 /-!
-# From represented base changes to étale charts
+# Base changes to schemes and étale charts
 
-A property of morphisms of algebraic spaces over `S` can be expressed in two ways: by asking
-that every represented base change of the morphism has a property `P` of scheme morphisms, as
-`AlgebraicGeometry.Space.IsClosedImmersion` does, or by asking that `P` holds for the morphism
-of schemes underlying every commuting square of étale charts, as
-`AlgebraicGeometry.Space.IsLocallyOfFiniteType` does. This file proves that the first form
-implies the second, which is the implication of Stacks 03MJ carried as the hypothesis
-`AlgebraicGeometry.Space.PresheafImpliesHoldsOnEveryEtaleChart`, and discharges that hypothesis
-for the two properties the comparison of fibre products of Stacks 03KN needs.
-
-## Main definitions
-
-There are no new definitions.
+Let `P` be a property of morphisms of schemes that is preserved by composition with an étale
+morphism on the source. If every represented base change of a morphism has `P`, then the morphism
+has `P` on every étale chart.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.etale_of_comp_etale_chart` is the cancellation step: a morphism of
-  the site which factors one étale chart of a presheaf through another is étale.
-* `AlgebraicGeometry.Space.presheafImpliesHoldsOnEveryEtaleChart_of_etale_precomp` is the
-  implication of Stacks 03MJ, for a property of scheme morphisms which is preserved when an
-  étale morphism is composed in front of it, and
-  `AlgebraicGeometry.Space.presheafImpliesHoldsOnEveryEtaleChart_of_etale_le` is the same for a
-  property which is stable under composition and holds for the étale morphisms.
-* `AlgebraicGeometry.Space.presheafImpliesHoldsOnEveryEtaleChart_locallyOfFiniteType` and
-  `AlgebraicGeometry.Space.presheafImpliesHoldsOnEveryEtaleChart_locallyQuasiFinite` discharge
-  the hypothesis for being locally of finite type and for being locally of finite type and
-  locally quasi-finite.
-
-## Implementation notes
-
-Let `φ : G ⟶ H` be a morphism of presheaves every represented base change of which has `P`, and
-let `a : h_U ⟶ G` and `b : h_V ⟶ H` be étale charts sitting over `h : U ⟶ V`. Representability
-of `φ` turns `b` into a represented base change: it gives an object `W` of the site, a morphism
-`p : W ⟶ V` with `P` and a chart `c : h_W ⟶ G` fitting in a pullback square. The chart square
-then factors `h` as `l ≫ p` for a unique `l : U ⟶ W`, by the universal property of that square,
-and the whole content of the implication is that `l` is étale.
-
-That is the cancellation step. It is available at the level of schemes as
-`CategoryTheory.MorphismProperty.HasOfPostcompProperty`, which Mathlib has for étale morphisms,
-but `l` is only given as a morphism between two étale charts of `G`, and étaleness of a chart is
-a statement about all of its represented base changes rather than about a single scheme
-morphism. The step that transports it is the pullback of `a` along `c`: étaleness of the chart
-`a` makes its second projection étale, étaleness of the chart `c` makes its first projection
-étale, and the factorisation of `a` through `c` provides a section of that first projection
-whose composite with the second projection is `l`. Cancellation applies to the section, because
-the first projection is étale and the composite is an identity, and `l` is then a composite of
-two étale morphisms of schemes.
-
-The hypothesis on `P` is exactly what the last composition needs: `P` must survive composition
-with an étale morphism in front. Some such hypothesis is necessary, since for `P` the
-isomorphisms the implication is false — an identity has all of its represented base changes
-isomorphisms, while a non-surjective étale chart of its source is a chart square whose
-underlying scheme morphism is not an isomorphism. Both properties Stacks 03KN needs satisfy it,
-being stable under composition and holding for the étale morphisms; local quasi-finiteness of an
-étale morphism is `AlgebraicGeometry.locallyQuasiFinite_of_etale`.
+* `AlgebraicGeometry.Space.etale_of_comp_etale_chart`: a morphism of the site between two étale
+  charts of a presheaf is étale.
+* `AlgebraicGeometry.Space.presheafImpliesHoldsOnEveryEtaleChart_of_etale_precomp`: the statement
+  above.
+* `AlgebraicGeometry.Space.presheafImpliesHoldsOnEveryEtaleChart_locallyOfFiniteType`,
+  `AlgebraicGeometry.Space.presheafImpliesHoldsOnEveryEtaleChart_locallyQuasiFinite`: morphisms
+  locally of finite type and locally quasi-finite morphisms.
 
 ## References
 
@@ -85,8 +52,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Cancellation between two étale charts -/
 
-/-- A morphism `l : U ⟶ W` of the site which factors an étale chart `a : h_U ⟶ G` of a presheaf
-through an étale chart `c : h_W ⟶ G` of the same presheaf is étale. -/
+/-- Let `a : h_U ⟶ G` and `c : h_W ⟶ G` be étale charts of a presheaf. A morphism `l : U ⟶ W` of the
+site over `G` is étale. -/
 theorem etale_of_comp_etale_chart {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {U W : BigFppfOver B S hS} {a : yoneda.obj U ⟶ G} {c : yoneda.obj W ⟶ G} {l : U ⟶ W}
     (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -110,9 +77,9 @@ theorem etale_of_comp_etale_chart {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
 /-! ### The implication of Stacks 03MJ -/
 
-/-- **Stacks 03MJ, condition (1) from the represented base changes.** A property `P` of scheme
-morphisms which survives composition with an étale morphism in front of it holds on every étale
-chart of a morphism of presheaves all of whose represented base changes have `P`. -/
+/-- Let `P` be a property of morphisms of schemes such that `i ≫ p` has `P` if `i` is étale and `p`
+has `P`. If every represented base change of a morphism of presheaves has `P`, then the morphism has
+`P` on every étale chart, which is condition (1) of [Stacks, Tag 03MJ]. -/
 @[stacks 03MJ "condition (1) from the represented base changes"]
 theorem presheafImpliesHoldsOnEveryEtaleChart_of_etale_precomp (P : MorphismProperty Scheme.{u})
     (hP : ∀ {X Y Z : Scheme.{u}} (i : X ⟶ Y) (p : Y ⟶ Z), Etale i → P p → P (i ≫ p)) :
@@ -127,33 +94,31 @@ theorem presheafImpliesHoldsOnEveryEtaleChart_of_etale_precomp (P : MorphismProp
   rw [← hφ.rep.lift_snd (g := b) a h hi, Functor.map_comp]
   exact hP _ _ hl (hφ.property_snd b)
 
-/-- **Stacks 03MJ, condition (1) from the represented base changes.** A property `P` of scheme
-morphisms which is stable under composition and holds for the étale morphisms holds on every
-étale chart of a morphism of presheaves all of whose represented base changes have `P`. -/
+/-- Let `P` be a property of morphisms of schemes that is stable under composition and holds for
+étale morphisms. If every represented base change of a morphism of presheaves has `P`, then the
+morphism has `P` on every étale chart. -/
 theorem presheafImpliesHoldsOnEveryEtaleChart_of_etale_le (P : MorphismProperty Scheme.{u})
     [P.IsStableUnderComposition]
     (hle : (@Etale.{u} : MorphismProperty Scheme.{u}) ≤ P) :
     PresheafImpliesHoldsOnEveryEtaleChart B S hS P :=
   presheafImpliesHoldsOnEveryEtaleChart_of_etale_precomp B S hS P
-    fun i p hi hp => P.comp_mem i p (hle _ _ _ hi) hp
+    fun i p hi hp ↦ P.comp_mem i p (hle _ _ _ hi) hp
 
-/-- Being locally of finite type passes from the represented base changes of a morphism of
-algebraic spaces over `S` to its étale charts. -/
+/-- If every represented base change of a morphism is locally of finite type, then the morphism is
+locally of finite type on every étale chart. -/
 theorem presheafImpliesHoldsOnEveryEtaleChart_locallyOfFiniteType :
     PresheafImpliesHoldsOnEveryEtaleChart B S hS
       (@LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u}) :=
-  presheafImpliesHoldsOnEveryEtaleChart_of_etale_le B S hS _ fun _ _ f hf => by
-    have : Etale f := hf
-    infer_instance
+  presheafImpliesHoldsOnEveryEtaleChart_of_etale_le B S hS _
+    fun _ _ f (_ : Etale f) ↦ (inferInstance : LocallyOfFiniteType f)
 
-/-- Being locally of finite type and locally quasi-finite passes from the represented base
-changes of a morphism of algebraic spaces over `S` to its étale charts. -/
+/-- If every represented base change of a morphism is locally of finite type and locally
+quasi-finite, then so is the morphism on every étale chart. -/
 theorem presheafImpliesHoldsOnEveryEtaleChart_locallyQuasiFinite :
     PresheafImpliesHoldsOnEveryEtaleChart B S hS
       ((@LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u}) ⊓
         (@LocallyQuasiFinite.{u} : MorphismProperty Scheme.{u})) :=
-  presheafImpliesHoldsOnEveryEtaleChart_of_etale_precomp B S hS _ fun i p hi hp => by
-    have : Etale i := hi
+  presheafImpliesHoldsOnEveryEtaleChart_of_etale_precomp B S hS _ fun i p (_ : Etale i) hp ↦ by
     have : LocallyOfFiniteType p := hp.1
     have : LocallyQuasiFinite p := hp.2
     have : LocallyQuasiFinite i := (locallyQuasiFinite_of_etale i).2

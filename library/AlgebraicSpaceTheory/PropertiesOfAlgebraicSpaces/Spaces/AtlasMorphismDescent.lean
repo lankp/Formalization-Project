@@ -2,62 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AtlasMorphismDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Over
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Square
+public import Mathlib.CategoryTheory.Sites.Subcanonical
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
+public import SchemeTheory.TopologiesOnSchemes.Smooth.BigSite
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Descending a morphism of presheaves along a surjective étale atlas
-
-Let `F` be a presheaf on the big fppf site of a scheme `S` which is a sheaf and carries a
-surjective étale atlas `b : yoneda.obj U ⟶ F`, and let `W` be a sheaf. A morphism
-`k : yoneda.obj U ⟶ W` descends to `F` exactly when it is invariant under the kernel pair of `b`,
-and the descended morphism is unique; in particular `b` can be cancelled on the left.
-
-This file records those two statements with the kernel pair existentially quantified rather than
-supplied, which is the form a descent argument uses, together with the companion separatedness
-statement: a morphism out of a representable presheaf is determined by its restrictions along a
-covering family.
+# Descent of morphisms along an étale atlas
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_kernelPair_of_etale_atlas`: an étale atlas has a represented
+* `AlgebraicGeometry.Space.exists_kernelPair_of_etale_atlas`: an étale atlas has a representable
   kernel pair.
-* `AlgebraicGeometry.Space.existsUnique_hom_of_atlas_invariant`: a kernel-pair invariant morphism
-  out of a surjective étale atlas descends uniquely.
-* `AlgebraicGeometry.Space.hom_ext_of_etale_atlas`: a surjective étale atlas can be cancelled on
-  the left.
-
-## Implementation notes
-
-The kernel pair is represented because an étale morphism of presheaves is in particular
-relatively representable, which is the first component of
-`CategoryTheory.MorphismProperty.relative`; the two projections are the chosen pullback of the
-atlas along itself, with the first one carried back along Yoneda, which is full.
-
-The descent itself is `AlgebraicGeometry.existsUnique_desc_of_surjective_etale_atlas`, i.e. the
-fact that a surjective étale atlas is a coequalizer of its kernel pair in sheaves
-(**Stacks 0262**, part (3)). Cancelling the atlas on the left is the uniqueness half of the same
-statement applied to the common composite, so no separate local-surjectivity argument is needed.
-
-Both statements ask only for the sheaf condition on `F` and `W`, not for algebraicity: the
-representability of the atlas is already carried by the étaleness hypothesis.
-
-A morphism of the two presentations `R' ⇉ U` and `R ⇉ V` descends by the same token, which is
-the last step of the proof of Stacks 04KL: there the two presentations are `U ×_X U ⇉ U` of `X`
-and `V ×_Y V ⇉ V` of `Y`, and the compatibility of the morphism of charts with the two kernel
-pairs is what makes the two composites `U ×_X U ⟶ V ⟶ Y` agree. Only the source presentation
-needs to be an atlas; of the target one only a kernel pair is used, so no hypothesis on the
-target chart is required beyond the sheaf condition on `Y`.
+* `AlgebraicGeometry.Space.existsUnique_hom_of_atlas_invariant`: a morphism from a surjective étale
+  atlas that is invariant under the kernel pair descends uniquely.
+* `AlgebraicGeometry.Space.hom_ext_of_etale_atlas`: a surjective étale atlas is an epimorphism for
+  morphisms to sheaves.
 
 ## References
 
 * [Stacks Project, Tag 0262](https://stacks.math.columbia.edu/tag/0262)
-* [Stacks Project, Tag 03FR](https://stacks.math.columbia.edu/tag/03FR)
-* [Stacks Project, Tag 04KL](https://stacks.math.columbia.edu/tag/04KL)
 -/
 
 @[expose] public section
@@ -70,9 +41,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **An étale atlas of a presheaf has a represented kernel pair.** An étale morphism of
-presheaves is relatively representable, so the fibre product of the atlas with itself is
-represented by an object of the site. -/
+/-- An étale atlas of a presheaf has a kernel pair that is represented by an object of the site. -/
 theorem exists_kernelPair_of_etale_atlas {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {U : BigFppfOver B S hS} (b : yoneda.obj U ⟶ F)
     (hetale : (MorphismProperty.inverseImage
@@ -84,10 +53,9 @@ theorem exists_kernelPair_of_etale_atlas {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
   rw [yoneda.map_preimage]
   exact hetale.rep.isPullback b
 
-/-- **A morphism out of a surjective étale atlas which is invariant under every represented
-kernel pair of the atlas descends uniquely.** The atlas is a coequalizer of its kernel pair in
-sheaves (**Stacks 0262**, part (3)), so invariance is exactly the condition for a factorization,
-and the factorization is unique. -/
+/-- Let $b : U → F$ be a surjective étale atlas of a sheaf. A morphism from $U$ to a sheaf that is
+invariant under each represented kernel pair of `b` factors uniquely through `b` (compare Tag 0262
+(3)). -/
 theorem existsUnique_hom_of_atlas_invariant {F W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F)
     (hW : Presheaf.IsSheaf (BigFppfOver.topology B S hS) W)
@@ -107,10 +75,7 @@ theorem existsUnique_hom_of_atlas_invariant {F W : (BigFppfOver B S hS)ᵒᵖ �
   exact existsUnique_desc_of_surjective_etale_atlas B S hS hF b hR hsurj hetale hW k
     (hcompat R s t hR)
 
-/-- **A surjective étale atlas of a presheaf can be cancelled on the left.** Two morphisms into a
-sheaf agreeing after the atlas both factor the common composite through it, and that
-factorization is unique by
-`AlgebraicGeometry.Space.existsUnique_hom_of_atlas_invariant`. -/
+/-- Two morphisms from $F$ to a sheaf are equal if they agree on a surjective étale atlas. -/
 theorem hom_ext_of_etale_atlas {F W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F)
     (hW : Presheaf.IsSheaf (BigFppfOver.topology B S hS) W)
@@ -123,7 +88,7 @@ theorem hom_ext_of_etale_atlas {F W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
       (BigFppfOver.toScheme B S hS)).presheaf b)
     {f g : F ⟶ W} (hfg : b ≫ f = b ≫ g) : f = g := by
   obtain ⟨d, -, hu⟩ := existsUnique_hom_of_atlas_invariant B S hS hF hW b hsurj hetale (b ≫ f)
-    fun _ s t hR => by simp only [← Category.assoc, hR.w]
+    fun _ s t hR ↦ by simp only [← Category.assoc, hR.w]
   rw [hu f rfl, hu g hfg.symm]
 
 end AlgebraicGeometry.Space

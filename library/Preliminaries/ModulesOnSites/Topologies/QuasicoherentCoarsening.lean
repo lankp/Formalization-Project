@@ -2,52 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/QuasicoherentCoarsening.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.Restrict
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
-public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
-public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
-public import Preliminaries.ModulesOnSites.FlatMorphisms.RingedSites
 
 /-!
-# Coarsening the topology on a sheaf of modules, and quasi-coherence
+# Quasi-coherence and the comparison of two topologies
 
-Fix a category `C` carrying two Grothendieck topologies with `J' ≤ J`, and a sheaf of rings `R`
-for the finer topology `J`.  Then `R` is also a sheaf for `J'`, every `J`-sheaf of `R`-modules is
-a `J'`-sheaf of modules with the *same* underlying presheaf of modules, and the resulting
-comparison functor `SheafOfModules.ofLE` is fully faithful.  On the five sites associated with a
-category fibred in groupoids (Stacks 06TP) this is the comparison between the fppf category of
-modules and the Zariski, étale, smooth and syntomic ones.
-
-The comparison functor has a left adjoint, `SheafOfModules.sheafifyOfLE`: a `J'`-sheaf of modules
-is sent to the `J`-sheafification of its underlying presheaf of modules.  Because
-`SheafOfModules.ofLE` is fully faithful, the counit of the adjunction is an isomorphism
-(`SheafOfModules.sheafifyOfLEObjOfLEIso`).
-
-Quasi-coherence passes from a coarser topology to a finer one: a sheaf of modules for `J` whose
-underlying presheaf is quasi-coherent as a `J'`-sheaf of modules is quasi-coherent as a `J`-sheaf
-of modules.  This is one direction of Stacks 0EM8, and it holds on an arbitrary site.
+Let `J' ≤ J` be two topologies on a category and `R` a sheaf of rings for `J`. A sheaf of
+`R`-modules for `J` is a sheaf of modules for `J'`.
 
 ## Main definitions
 
-* `CategoryTheory.Sheaf.ofLE`: a sheaf for a finer topology, read as a sheaf for a coarser one.
-* `SheafOfModules.ofLE`: the induced fully faithful comparison of module categories.
-* `SheafOfModules.sheafifyOfLE` and `SheafOfModules.sheafifyOfLEAdjunction`: its left adjoint and
-  the adjunction.
+* `SheafOfModules.ofLE`: this functor, which is fully faithful.
+* `SheafOfModules.sheafifyOfLE`: its left adjoint, sheafification for `J`.
 
 ## Main results
 
-* `SheafOfModules.sheafifyOfLEObjOfLEIso`: the counit of the adjunction is an isomorphism.
-* `SheafOfModules.HasGlobalPresentation.of_functor`: a global presentation is carried by any
-  functor between categories of sheaves of modules on the same category of site objects that
-  preserves colimits and zero morphisms and matches up the two structure sheaves.
-* `SheafOfModules.HasGlobalPresentation.of_coarser` and
-  `SheafOfModules.IsQuasicoherentOnSite.of_coarser`: a global presentation, respectively
-  quasi-coherence, for a coarser topology gives one for a finer topology.
+* `SheafOfModules.IsQuasicoherentOnSite.of_coarser`: a sheaf of modules that is quasi-coherent for
+  `J'` is quasi-coherent for `J`.
 
 ## References
 
@@ -131,9 +114,8 @@ instance : (ofLE.{u, v, r, m} h R).Full := (fullyFaithfulOfLE h R).full
 /-- `SheafOfModules.ofLE` is faithful. -/
 instance : (ofLE.{u, v, r, m} h R).Faithful := (fullyFaithfulOfLE h R).faithful
 
-/-- The underlying presheaf of modules of a sheaf of modules for the coarser topology, taken over
-the ring sheaf for the finer topology: `SheafOfModules.forget` with its target written in terms of
-`R` rather than `R.ofLE h`. -/
+/-- The functor from sheaves of modules for the coarser topology to presheaves of modules over `R`.
+-/
 def forgetOfLE : SheafOfModules.{m} (R.ofLE h) ⥤ PresheafOfModules.{m} R.obj where
   obj M := M.val
   map f := f.val
@@ -149,8 +131,7 @@ section
 variable (h : J' ≤ J) (R : Sheaf J RingCat.{r})
   [J.WEqualsLocallyBijective AddCommGrpCat.{m}] [HasWeakSheafify J AddCommGrpCat.{m}]
 
-/-- The `J`-sheafification of a sheaf of modules for the coarser topology `J'`.  This is the left
-adjoint of `SheafOfModules.ofLE`. -/
+/-- The `J`-sheafification of a sheaf of modules for the coarser topology `J'`. -/
 noncomputable def sheafifyOfLE :
     SheafOfModules.{m} (R.ofLE h) ⥤ SheafOfModules.{m} R :=
   forgetOfLE h R ⋙ PresheafOfModules.sheafification (𝟙 R.obj)
@@ -178,9 +159,9 @@ noncomputable def sheafifyOfLEObjOfLEIso (M : SheafOfModules.{m} R) :
 
 end
 
-/-- A global presentation is carried along any functor between categories of sheaves of modules on
-one and the same category of site objects which preserves colimits and zero morphisms, matches the
-two structure sheaves, and takes the given module to the given module. -/
+/-- A functor between categories of sheaves of modules on one category carries a global presentation
+of `F` to one of its image, if it preserves colimits and zero morphisms and sends the structure
+sheaf to the structure sheaf. -/
 theorem HasGlobalPresentation.of_functor {J J' : GrothendieckTopology C}
     {R : Sheaf J RingCat.{r}} {S : Sheaf J' RingCat.{r}}
     {M : SheafOfModules.{m} S} {N : SheafOfModules.{m} R}
@@ -220,9 +201,8 @@ theorem HasGlobalPresentation.of_coarser {M : SheafOfModules.{m} R}
 
 end
 
-/-- Quasi-coherence of a sheaf of modules for a coarser topology implies quasi-coherence for a
-finer one.  On the five sites of Stacks 06TP this is the implication from the Zariski, étale,
-smooth or syntomic condition to the fppf condition in Stacks 0EM8. -/
+/-- A sheaf of modules that is quasi-coherent for the coarser topology is quasi-coherent for the
+finer one. -/
 theorem IsQuasicoherentOnSite.of_coarser {h : J' ≤ J} {R : Sheaf J RingCat.{r}}
     [∀ X : C, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{max u v r m}]
     [∀ X : C, HasWeakSheafify (J.over X) AddCommGrpCat.{max u v r m}]

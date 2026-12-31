@@ -2,83 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyIntegral/ReducedFibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; proofs, docstrings.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.GeometricallyIrreducible.Defs
 public import Preliminaries.CommutativeAlgebra.GeometricallyReduced.TensorProduct
-public import SchemeTheory.MoreOnMorphisms.GoodIrreducible
+public import SchemeTheory.MoreOnMorphisms.IrreducibleLocus
+public import SchemeTheory.MoreOnMorphisms.SpreadOut
 
 /-!
-# The fibre loci, described by one field per point
+# Fibre loci and residue fields
 
-`SchemeTheory.MoreOnMorphisms.ReducedLocus` defines `Algebra.fibreLocus A C P` by
-quantifying over *every* field `K` over `A` whose structure map has kernel `p`: the fibre at `p`
-has the property `P` when `P (C ⊗[A] K)` holds for all of them. That is Definition 030S of the
-source and its analogue for irreducibility, transported to fibres.
+Let `C` be an algebra over a ring `A` and `p` a prime of `A` with residue field `κ(p)`. The fields
+over `A` whose structure map has kernel `p` are the field extensions of `κ(p)`. A property of the
+rings `C ⊗[A] K`, for all such fields `K`, is therefore one of the base changes of the
+`κ(p)`-algebra `κ(p) ⊗[A] C` to field extensions of `κ(p)`.
 
-A fibre property written that way cannot be handed to the library's theory of geometrically reduced
-and geometrically irreducible algebras, which is stated for `Algebra.IsGeometricallyReduced` and
-`Algebra.IsGeometricallyIrreducible` over a single field. **This file closes that gap.** The
-quantifier over all fields over `A` with kernel `p` is exactly a quantifier over field extensions
-of the residue field `κ(p)`, so the fibre at `p` is governed by the single `κ(p)`-algebra
-`κ(p) ⊗[A] C`; and for reducedness the quantifier over field extensions of `κ(p)` collapses
-further, to the single field `AlgebraicClosure κ(p)`.
+## Main definitions
 
-The collapse for reducedness is the equivalence of Definition 030S with Mathlib's
-`Algebra.IsGeometricallyReduced`, which tests an algebraic closure alone
-(`Algebra.isGeometricallyReduced_field_iff`). It is items (5) and (6) of Stacks 030V,
-`Algebra.isGeometricallyReduced_tfae`, whose substance is Lemma 034N,
-`Algebra.IsGeometricallyReduced.isReduced_tensorProduct`; here it is stated as
-`Algebra.isGeometricallyReduced_iff_forall_isReduced_tensorProduct`, an `Iff` with the tensor
-factors in the order the fibre loci use. For irreducibility no collapse is needed:
-`Algebra.isGeometricallyIrreducible_iff_irreducibleSpace_primeSpectrum_tensorProduct` already
-states the all-extensions form.
-
-What has to be added in both cases is that the fields quantified over are precisely the field
-extensions of `κ(p)`. A field `K` over `A` with `ker (A → K) = p` has its structure map factoring
-through the injection `A ⧸ p ↪ K`, and `K` being a field that injection extends to the fraction
-field `κ(p)` of `A ⧸ p` (`IsFractionRing.lift`); conversely a field extension of `κ(p)` is a field
-over `A` with kernel `p`, because `κ(p) → K` is injective. The fibre `C ⊗[A] K` is then
-`(κ(p) ⊗[A] C) ⊗[κ(p)] K` by `Algebra.TensorProduct.cancelBaseChange`.
+* `Algebra.residueFieldLiftOfKerEq`: the homomorphism from `κ(p)` to a field over `A` with
+  kernel `p`.
+* `Algebra.fibreResidueFieldEquiv`: the isomorphism of `C ⊗[A] K` and `(κ(p) ⊗[A] C) ⊗[κ(p)] K`.
 
 ## Main results
 
-* `Algebra.mem_fibreLocus_iff_forall_residueFieldExtension`: for an iso-invariant property `P`, a
-  prime `p` lies in `Algebra.fibreLocus A C P` if and only if
-  `P ((κ(p) ⊗[A] C) ⊗[κ(p)] K)` holds for every field extension `K/κ(p)`.
-* `Algebra.mem_geometricallyReducedFibreLocus_iff` and
-  `Algebra.mem_geometricallyIrreducibleFibreLocus_iff`: the two loci of Stacks 05FT, described at
-  each point by `Algebra.IsGeometricallyReduced` and `Algebra.IsGeometricallyIrreducible` of the
-  single fibre algebra `κ(p) ⊗[A] C`. The first is the affine, fibrewise case of Stacks 0384.
-
-## Implementation notes
-
-The quantifier in `Algebra.fibreLocus` ranges over fields in the universe of `A`, and `κ(p)` and
-`AlgebraicClosure κ(p)` lie in that universe, so no universe change is involved; this is what makes
-the collapse of the quantifier an honest `Iff` rather than an implication in one universe.
-
-The residue field is Mathlib's `Ideal.ResidueField p`, which comes with
-`IsFractionRing (A ⧸ p) p.ResidueField` and `Ideal.ker_algebraMap_residueField`. The extension of
-`A ⧸ p ↪ K` to `κ(p) → K` is `Algebra.residueFieldLiftOfKerEq`; it is a ring homomorphism rather
-than an instance, because the `κ(p)`-algebra structure it puts on `K` depends on the proof
-`ker (A → K) = p` and so cannot be found by instance search. In the other direction
-`Algebra.ker_algebraMap_of_isScalarTower_residueField` recovers the kernel, so the two sides of
-`Algebra.mem_fibreLocus_iff_forall_residueFieldExtension` quantify over the same fields.
-
-The two factors of a fibre are ordered as in `Algebra.fibreLocus`, with the field on the right of
-`⊗[A]`, while `Algebra.IsGeometricallyReduced`, `Algebra.IsGeometricallyIrreducible` and Lemma 034N
-put the tested algebra on the left of its base change; `Algebra.TensorProduct.comm` mediates, and
-`Algebra.fibreResidueFieldEquiv` packages the whole comparison as one ring isomorphism. Nothing
-here needs `C` to be of finite type over `A`, or `A` to be Noetherian: every statement is about one
-point of `Spec A` at a time, which is why these are `Iff`s with no spreading-out content.
-
-Nothing here carries a `@[stacks 0384]` attribute. Stacks 0384 is a statement about schemes over a
-field and about geometric reducedness at a point; what is proved here is the consequence for the
-affine fibre of an algebra map, which is the instance of it that Stacks 0579 uses. Likewise
-`Algebra.isGeometricallyReduced_iff_forall_isReduced_tensorProduct` is not tagged 030S, which is a
-definition rather than a lemma, nor 030V, whose other items are not proved here.
+* `Algebra.mem_fibreLocus_iff_forall_residueFieldExtension`: the description of a fibre locus by
+  field extensions of residue fields.
+* `Algebra.mem_geometricallyIrreducibleFibreLocus_iff`: the fibre at `p` is geometrically
+  irreducible if and only if the algebra `κ(p) ⊗[A] C` is so over `κ(p)`.
 
 ## References
 
@@ -105,18 +58,16 @@ section ResidueField
 
 variable {p : Ideal A} [p.IsPrime]
 
-/-- **A field over `A` with kernel `p` is a field extension of `κ(p)`.** The structure map of a
-field `K` over `A` whose kernel is `p` factors through the injection `A ⧸ p ↪ K`, and `K` being a
-field that injection extends to the fraction field `κ(p)` of `A ⧸ p`. -/
+/-- The homomorphism from the residue field of a prime `p` of `A` to a field `K` over `A` whose
+structure map has kernel `p`. -/
 noncomputable def residueFieldLiftOfKerEq {K : Type u} [Field K] [Algebra A K]
     (hker : RingHom.ker (algebraMap A K) = p) : p.ResidueField →+* K :=
   IsFractionRing.lift (A := A ⧸ p) (K := p.ResidueField) (L := K)
-    (g := Ideal.Quotient.lift p (algebraMap A K) fun _ ha => hker.ge ha)
+    (g := Ideal.Quotient.lift p (algebraMap A K) fun _ ha ↦ hker.ge ha)
     (by rw [RingHom.injective_iff_ker_eq_bot, Ideal.ker_quotient_lift, hker,
       Ideal.map_quotient_self])
 
-/-- `Algebra.residueFieldLiftOfKerEq` is a map of algebras over `A`: it sends the image of `a : A`
-in `κ(p)` to the image of `a` in `K`. -/
+/-- The homomorphism from the residue field of `p` to `K` is one of `A`-algebras. -/
 theorem residueFieldLiftOfKerEq_algebraMap {K : Type u} [Field K] [Algebra A K]
     (hker : RingHom.ker (algebraMap A K) = p) (a : A) :
     residueFieldLiftOfKerEq hker (algebraMap A p.ResidueField a) = algebraMap A K a := by
@@ -124,9 +75,7 @@ theorem residueFieldLiftOfKerEq_algebraMap {K : Type u} [Field K] [Algebra A K]
     IsFractionRing.lift_algebraMap]
   exact Ideal.Quotient.lift_mk _ _ _
 
-/-- **A field extension of `κ(p)` is a field over `A` with kernel `p`.** The converse direction to
-`Algebra.residueFieldLiftOfKerEq`: if the structure map of a field `K` over `A` factors through
-`κ(p)`, its kernel is `p`, because `κ(p) → K` is injective and `A → κ(p)` has kernel `p`. -/
+/-- The structure map from `A` to a field extension of the residue field of `p` has kernel `p`. -/
 theorem ker_algebraMap_of_isScalarTower_residueField (K : Type u) [Field K] [Algebra A K]
     [Algebra p.ResidueField K] [IsScalarTower A p.ResidueField K] :
     RingHom.ker (algebraMap A K) = p := by
@@ -135,9 +84,8 @@ theorem ker_algebraMap_of_isScalarTower_residueField (K : Type u) [Field K] [Alg
   rw [IsScalarTower.algebraMap_eq A p.ResidueField K, ← RingHom.comap_ker, hinj,
     ← RingHom.ker_eq_comap_bot, Ideal.ker_algebraMap_residueField]
 
-/-- **The fibre at `p` is a base change of the fibre at `κ(p)`.** For a field `K` over `A` whose
-structure map factors through `κ(p)`, the ring `C ⊗[A] K` is the base change of the single
-`κ(p)`-algebra `κ(p) ⊗[A] C` along `κ(p) → K`. -/
+/-- For a field extension `K` of the residue field `κ(p)` of `p`, the isomorphism of `C ⊗[A] K` and
+`(κ(p) ⊗[A] C) ⊗[κ(p)] K`. -/
 noncomputable def fibreResidueFieldEquiv (A C : Type u) [CommRing A] [CommRing C] [Algebra A C]
     (p : Ideal A) [p.IsPrime] (K : Type u) [Field K] [Algebra A K] [Algebra p.ResidueField K]
     [IsScalarTower A p.ResidueField K] :
@@ -148,9 +96,9 @@ noncomputable def fibreResidueFieldEquiv (A C : Type u) [CommRing A] [CommRing C
 
 end ResidueField
 
-/-- **A fibre locus is governed by one algebra per point.** Let `P` be a property of rings
-invariant under ring isomorphism. A prime `p` of `A` lies in `Algebra.fibreLocus A C P` if and
-only if `P ((κ(p) ⊗[A] C) ⊗[κ(p)] K)` holds for every field extension `K/κ(p)`. -/
+/-- Let `P` be a property of rings invariant under isomorphism. A prime `p` of `A` lies in the fibre
+locus of `P` if and only if `(κ(p) ⊗[A] C) ⊗[κ(p)] K` has the property `P` for every field extension
+`K` of the residue field `κ(p)`. -/
 theorem mem_fibreLocus_iff_forall_residueFieldExtension
     {P : ∀ (R : Type u) [CommRing R], Prop}
     (hP : ∀ (R S : Type u) [CommRing R] [CommRing S], (R ≃+* S) → (P R ↔ P S))
@@ -159,21 +107,19 @@ theorem mem_fibreLocus_iff_forall_residueFieldExtension
       ∀ (K : Type u) [Field K] [Algebra p.asIdeal.ResidueField K],
         P ((p.asIdeal.ResidueField ⊗[A] C) ⊗[p.asIdeal.ResidueField] K) := by
   have := p.isPrime
-  refine ⟨fun h K _ _ => ?_, fun h K _ _ hker => ?_⟩
-  · let _ : Algebra A K := ((algebraMap p.asIdeal.ResidueField K).comp
+  refine ⟨fun h K _ _ ↦ ?_, fun h K _ _ hker ↦ ?_⟩
+  · let : Algebra A K := ((algebraMap p.asIdeal.ResidueField K).comp
       (algebraMap A p.asIdeal.ResidueField)).toAlgebra
     have : IsScalarTower A p.asIdeal.ResidueField K := .of_algebraMap_eq' rfl
     exact (hP _ _ (fibreResidueFieldEquiv A C p.asIdeal K)).mp
       (h K (ker_algebraMap_of_isScalarTower_residueField K))
-  · let _ : Algebra p.asIdeal.ResidueField K := (residueFieldLiftOfKerEq hker).toAlgebra
+  · let : Algebra p.asIdeal.ResidueField K := (residueFieldLiftOfKerEq hker).toAlgebra
     have : IsScalarTower A p.asIdeal.ResidueField K :=
-      .of_algebraMap_eq fun a => (residueFieldLiftOfKerEq_algebraMap hker a).symm
+      .of_algebraMap_eq fun a ↦ (residueFieldLiftOfKerEq_algebraMap hker a).symm
     exact (hP _ _ (fibreResidueFieldEquiv A C p.asIdeal K)).mpr (h K)
 
-/-- **The affine, fibrewise collapse of the quantifier for geometric irreducibility.** A prime `p`
-lies in the geometrically irreducible fibre locus of `C` — that is, `Spec (C ⊗[A] K)` is
-irreducible for every field `K` over `A` with `ker (A → K) = p` — if and only if the single fibre
-`κ(p) ⊗[A] C` is geometrically irreducible over `κ(p)`. -/
+/-- A prime `p` of `A` lies in the geometrically irreducible fibre locus of `C` if and only if
+`κ(p) ⊗[A] C` is geometrically irreducible over the residue field `κ(p)`. -/
 theorem mem_geometricallyIrreducibleFibreLocus_iff (p : PrimeSpectrum A) :
     p ∈ geometricallyIrreducibleFibreLocus A C ↔
       IsGeometricallyIrreducible p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[A] C) := by
@@ -181,8 +127,6 @@ theorem mem_geometricallyIrreducibleFibreLocus_iff (p : PrimeSpectrum A) :
   rw [geometricallyIrreducibleFibreLocus_eq_fibreLocus,
     isGeometricallyIrreducible_iff_irreducibleSpace_primeSpectrum_tensorProduct]
   exact mem_fibreLocus_iff_forall_residueFieldExtension
-    (fun _ _ _ _ e => irreducibleSpace_primeSpectrum_congr e) p
+    (fun _ _ _ _ e ↦ irreducibleSpace_primeSpectrum_congr e) p
 
 end Algebra
-
-end

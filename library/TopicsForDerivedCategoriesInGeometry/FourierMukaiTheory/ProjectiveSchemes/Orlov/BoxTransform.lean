@@ -59,6 +59,13 @@ def kernelIntegralTransformMap {K K' : DerivedCategory X.Modules} (a : K ⟶ K')
   Functor.whiskerRight ((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).map
     ((fourierMukaiPullback f g).map a)) (fourierMukaiPushforward f g)
 
+/-- The component at `E` of the transformation induced by `a : K ⟶ K'` is the value at `a` of the
+transform with kernel `E`. -/
+theorem kernelIntegralTransformMap_app_eq {K K' : DerivedCategory X.Modules} (a : K ⟶ K')
+    (E : DerivedCategory (pullback f g).Modules) :
+    (kernelIntegralTransformMap f g a).app E = (fourierMukai f g E).map a :=
+  rfl
+
 /-- The comparison `L g^* R f_*(K ⊗ E) ⊗ B ⟶ R pr_{2,*}(L pr_1^*K ⊗ (E ⊠ B))`: the composite of flat
 base change, the projection formula along `pr_2`, the compatibility of `L pr_1^*` with the derived
 tensor product and the associator. AxiomMath's `AlgebraicGeometry.boxTransformMap` is the same

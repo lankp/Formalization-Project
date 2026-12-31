@@ -2,48 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImage/RestrictionSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePushforwardQuasiCoherence
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CompactPerfect
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Exactness
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SupportedCompactGeneration
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.OpenBaseChange
 
 /-!
-# The twisted inverse image and restriction to opens: a support criterion
+# The twisted inverse image, restriction to opens, and supports
 
-Let `f : X ⟶ Y` be a morphism of quasi-compact quasi-separated schemes, `V ⊆ Y` a quasi-compact
-open with inverse image `U`, and `a`, `a'` the right adjoints of `Rf_*` and `R(f|_U)_*` on the
-quasi-coherent derived categories. [Stacks, Tag 0A9N] says that the canonical map
-`(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on `D^+_QCoh(𝒪_Y)` exactly when `a`
-carries every `Q ∈ D^+_QCoh(𝒪_Y)` supported on `Y \ V` to an object supported on `X \ U`, and
-likewise on all of `D_QCoh(𝒪_Y)`.
+Let `f : X ⟶ Y` be a morphism of quasi-compact and quasi-separated schemes, `j : V ⟶ Y` a
+quasi-compact open immersion with base change `j' : U ⟶ X`, and `a`, `a'` the right adjoints of
+`Rf_*` and `Rf'_*` on `D_QCoh`.  By [Stacks, Tag 0A9N], the map `(j')^* ∘ a ⟶ a' ∘ j^*` of
+[Stacks, Tag 0A9L] is invertible on `D⁺_QCoh(𝒪_Y)` if and only if `a(Q)|_U = 0` for every
+`Q ∈ D⁺_QCoh(𝒪_Y)` with `Q|_V = 0`, and likewise on `D_QCoh(𝒪_Y)`.
 
 ## Main results
 
-* `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_app_iff` — the map of Tag 0A9L is
-  invertible at `K` exactly when `(j')^* a(K) ⟶ (j')^* a(Rj_* j^* K)` is.
-* `DCAG.Duality.exists_cone_unit` — the cone `Q` of `K ⟶ Rj_* j^* K`: it restricts to zero on
-  `V`, is bounded below with `K`, and `a(Q)|_U = 0` forces the map of Tag 0A9L to be invertible
-  at `K`.
-* `DCAG.Duality.isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap_of_isBoundedBelow`
-  and `DCAG.Duality.isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap` — parts (1)
-  and (2) of Tag 0A9N, for an arbitrary cartesian square along an open immersion `j`.
-* `DCAG.Duality.isZero_restrict_twistedInverseImage_of_isBoundedBelow` — part (3), the support
-  condition passing from `D^+_QCoh` to `D_QCoh` when `a` commutes with direct sums.
-* `DCAG.Duality.twistedInverseImageRestrictionMap_isIso_iff` — **[Stacks, Tag 0A9N]**, all three
-  parts, for quasi-compact quasi-separated schemes, with no further hypothesis.
+* `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_app_iff`: the map is invertible at `K` if
+  and only if `(j')^*a(K) ⟶ (j')^*a(Rj_* j^*K)` is.
+* `DCAG.Duality.isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap_of_isBoundedBelow`,
+  `DCAG.Duality.isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap`: parts (1) and (2) of
+  [Stacks, Tag 0A9N] for any cartesian square along an open immersion.
+* `DCAG.Duality.isZero_restrict_twistedInverseImage_of_isBoundedBelow`: part (3).
+* `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_iff`: [Stacks, Tag 0A9N].
 
-"Supported on `Y \ V`" is read as "restricts to zero on `V`", which is the same condition: the
-cohomology sheaves of `Q|_V` are the restrictions of those of `Q`.
+## Implementation notes
+
+"Supported on `Y ∖ V`" is stated as "restricts to zero on `V`".
+
+## References
+
+* [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
+* [Stacks Project, Tag 0A9N](https://stacks.math.columbia.edu/tag/0A9N)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -57,7 +52,7 @@ namespace DCAG.Duality
 
 open OpenImmersion
 
-/-- The twisted inverse image is triangulated, for some commutation with the shift. -/
+/-- The twisted inverse image commutes with the shift so that it is a triangulated functor. -/
 private theorem exists_commShift_isTriangulated_twistedInverseImage {X Y : Scheme.{u}}
     (f : X ⟶ Y) (hpushf : ∀ (K : quasiCoherentDerivedCategory X) (i : ℤ),
       ((DerivedCategory.homologyFunctor Y.Modules i).obj
@@ -90,8 +85,8 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j :
   [(quasiCoherentDerivedPushforward f' hpushf').IsLeftAdjoint]
   (sq : IsPullback j' f' f j)
 
-/-- The map of [Stacks, Tag 0A9L] is invertible at `K` exactly when
-`(j')^* a(K) ⟶ (j')^* a(Rj_* j^* K)`, the image of the unit of `j^* ⊣ Rj_*`, is. -/
+/-- The map of [Stacks, Tag 0A9L] is invertible at `K` if and only if
+`(j')^*a(K) ⟶ (j')^*a(Rj_* j^*K)`, the image of the unit of `j^* ⊣ Rj_*`, is. -/
 theorem isIso_twistedInverseImageRestrictionMap_app_iff (K : quasiCoherentDerivedCategory Y) :
     IsIso ((twistedInverseImageRestrictionMap j' f' f j hpushj' hpushf hpushf' hpushj
       (isQuasicoherent_homology_derivedRestrict j) (isQuasicoherent_homology_derivedRestrict j')
@@ -110,8 +105,7 @@ theorem isIso_twistedInverseImageRestrictionMap_app_iff (K : quasiCoherentDerive
     Category.id_comp, Category.comp_id]
   exact isIso_comp_right_iff _ _
 
-/-- `j^*` of the unit `K ⟶ Rj_* j^* K` of the derived adjunction `j^* ⊣ Rj_*` is invertible: the
-counit is invertible and the triangle identity holds. -/
+/-- The restriction to `V` of the unit `K ⟶ Rj_* j^*K` is invertible. -/
 theorem isIso_derivedRestrict_map_unit_app (K : DerivedCategory Y.Modules) :
     IsIso ((derivedRestrict j).map ((derivedRestrictPushforwardAdjunction j).unit.app K)) := by
   rw [IsIso.eq_inv_of_inv_hom_id
@@ -121,22 +115,59 @@ theorem isIso_derivedRestrict_map_unit_app (K : DerivedCategory Y.Modules) :
 /-- Restriction along an open immersion preserves lower bounds of cohomology. -/
 theorem isGE_derivedRestrict_obj (K : DerivedCategory Y.Modules) (n : ℤ) [K.IsGE n] :
     ((derivedRestrict j).obj K).IsGE n :=
-  (DerivedCategory.isGE_iff _ _).2 fun i hi =>
+  (DerivedCategory.isGE_iff _ _).2 fun i hi ↦
     ((Scheme.Modules.restrictFunctor j).map_isZero (K.isZero_of_isGE n i hi)).of_iso
     (((Scheme.Modules.restrictFunctor j).mapDerivedCategoryHomologyIso i).app K)
 
 /-- Derived direct image preserves lower bounds of cohomology. -/
-theorem isGE_derivedPushforward_obj' {X Y : Scheme.{u}} (g : X ⟶ Y)
+theorem isGE_derivedPushforward_obj_of_isGE {X Y : Scheme.{u}} (g : X ⟶ Y)
     (K : DerivedCategory X.Modules) (n : ℤ) [K.IsGE n] :
     ((derivedPushforward g).obj K).IsGE n :=
   DCAG.SmallDerivedCategory.isGE_obj_of_isGE (Scheme.Modules.pushforward g)
     (derivedPushforward g) (derivedPushforwardUnit g)
-    (fun I hI => isIso_derivedPushforwardUnit_app_of_isKInjective g I hI) K n inferInstance
+    (fun I hI ↦ isIso_derivedPushforwardUnit_app_of_isKInjective g I hI) K n inferInstance
 
-/-- **The cone of the unit.** For `K ∈ D_QCoh(𝒪_Y)` the unit `K ⟶ Rj_* j^* K` sits in a
-distinguished triangle of `D_QCoh(𝒪_Y)` whose third vertex `Q` restricts to zero on `V` and is
-bounded below as soon as `K` is; and if `a(Q)` restricts to zero on `U` then the map of
-[Stacks, Tag 0A9L] is invertible at `K`. -/
+section Cone
+
+variable {K Q : quasiCoherentDerivedCategory Y}
+  {g : (quasiCoherentDerivedRestrict j (isQuasicoherent_homology_derivedRestrict j) ⋙
+    quasiCoherentDerivedPushforward j hpushj).obj K ⟶ Q} {h : Q ⟶ K⟦(1 : ℤ)⟧}
+
+/-- A cone of the unit `K ⟶ Rj_* j^*K` restricts to zero on `V`. -/
+private theorem isZero_derivedRestrict_cone_unit
+    (hT : Triangle.mk ((quasiCoherentDerivedRestrictAdjunction j
+      (isQuasicoherent_homology_derivedRestrict j) hpushj).unit.app K) g h ∈ distTriang _) :
+    IsZero ((derivedRestrict j).obj Q.obj) := by
+  have hT₂ := (derivedRestrict j).map_distinguished _ ((ObjectProperty.ι _).map_distinguished _ hT)
+  refine (Triangle.isZero₃_iff_isIso₁ _ hT₂).2 ?_
+  have hu := isIso_derivedRestrict_map_unit_app j K.obj
+  rw [← map_liftDerivedRestrictPushforwardAdjunction_unit_app j _ _
+    (isQuasicoherent_homology_derivedRestrict j) hpushj K] at hu
+  exact hu
+
+/-- If `K` is in degrees `≥ n`, then a cone of the unit `K ⟶ Rj_* j^*K` is in degrees `≥ n - 1`. -/
+private theorem isGE_cone_unit
+    (hT : Triangle.mk ((quasiCoherentDerivedRestrictAdjunction j
+      (isQuasicoherent_homology_derivedRestrict j) hpushj).unit.app K) g h ∈ distTriang _)
+    (n : ℤ) (hn : K.obj.IsGE n) : Q.obj.IsGE (n - 1) := by
+  have : DerivedCategory.TStructure.t.IsGE K.obj n := hn
+  have := isGE_derivedRestrict_obj j K.obj n
+  have h₂ : DerivedCategory.TStructure.t.IsGE
+      ((derivedPushforward j).obj ((derivedRestrict j).obj K.obj)) n :=
+    isGE_derivedPushforward_obj_of_isGE j _ n
+  have h₂' : DerivedCategory.TStructure.t.IsGE
+      ((derivedPushforward j).obj ((derivedRestrict j).obj K.obj)) (n - 1) :=
+    DerivedCategory.TStructure.t.isGE_of_ge _ (n - 1) n
+  have h₃ : DerivedCategory.TStructure.t.IsGE (K.obj⟦(1 : ℤ)⟧) (n - 1) :=
+    DerivedCategory.TStructure.t.isGE_shift K.obj n 1 (n - 1)
+  exact DerivedCategory.TStructure.t.isGE₂ _
+    (rot_of_distTriang _ ((ObjectProperty.ι _).map_distinguished _ hT)) (n - 1) h₂' h₃
+
+end Cone
+
+/-- **The cone of the unit.**  For `K ∈ D_QCoh(𝒪_Y)`, the unit `K ⟶ Rj_* j^*K` has a cone `Q` that
+restricts to zero on `V`, is in degrees `≥ n - 1` if `K` is in degrees `≥ n`, and for which
+`a(Q)|_U = 0` implies that the map of [Stacks, Tag 0A9L] is invertible at `K`. -/
 theorem exists_cone_unit (K : quasiCoherentDerivedCategory Y) :
     ∃ Q : quasiCoherentDerivedCategory Y,
       IsZero ((derivedRestrict j).obj Q.obj) ∧
@@ -148,42 +179,20 @@ theorem exists_cone_unit (K : quasiCoherentDerivedCategory Y) :
   let adjL := quasiCoherentDerivedRestrictAdjunction j
     (isQuasicoherent_homology_derivedRestrict j) hpushj
   obtain ⟨Q, g, h, hT⟩ := distinguished_cocone_triangle (adjL.unit.app K)
-  have hu : (ObjectProperty.ι _).map (adjL.unit.app K) =
-      (derivedRestrictPushforwardAdjunction j).unit.app K.obj :=
-    map_liftDerivedRestrictPushforwardAdjunction_unit_app j _ _ _ hpushj K
-  have hT₁ := (ObjectProperty.ι _).map_distinguished _ hT
-  refine ⟨Q, ?_, ?_, ?_⟩
-  · have hT₂ := (derivedRestrict j).map_distinguished _ hT₁
-    refine (Triangle.isZero₃_iff_isIso₁ _ hT₂).2 ?_
-    change IsIso ((derivedRestrict j).map ((ObjectProperty.ι _).map (adjL.unit.app K)))
-    rw [hu]
-    exact isIso_derivedRestrict_map_unit_app j K.obj
-  · intro n hn
-    have : DerivedCategory.TStructure.t.IsGE K.obj n := hn
-    have := isGE_derivedRestrict_obj j K.obj n
-    have h₂ : DerivedCategory.TStructure.t.IsGE
-        ((derivedPushforward j).obj ((derivedRestrict j).obj K.obj)) n :=
-      isGE_derivedPushforward_obj' j _ n
-    have h₂' : DerivedCategory.TStructure.t.IsGE
-        ((derivedPushforward j).obj ((derivedRestrict j).obj K.obj)) (n - 1) :=
-      DerivedCategory.TStructure.t.isGE_of_ge _ (n - 1) n
-    have h₃ : DerivedCategory.TStructure.t.IsGE (K.obj⟦(1 : ℤ)⟧) (n - 1) :=
-      DerivedCategory.TStructure.t.isGE_shift K.obj n 1 (n - 1)
-    exact DerivedCategory.TStructure.t.isGE₂ _ (rot_of_distTriang _ hT₁) (n - 1) h₂' h₃
-  · intro hQ
-    rw [isIso_twistedInverseImageRestrictionMap_app_iff]
-    obtain ⟨_, _⟩ := exists_commShift_isTriangulated_twistedInverseImage f hpushf
-    have hT' := (derivedRestrict j').map_distinguished _
-      ((ObjectProperty.ι _).map_distinguished _
-        ((twistedInverseImage f hpushf).map_distinguished _ hT))
-    have hiso := (Triangle.isZero₃_iff_isIso₁ _ hT').1 hQ
-    have : IsIso ((ObjectProperty.ι _).map
-        ((quasiCoherentDerivedRestrict j' (isQuasicoherent_homology_derivedRestrict j')).map
-          ((twistedInverseImage f hpushf).map (adjL.unit.app K)))) := hiso
-    exact isIso_of_reflects_iso _ (ObjectProperty.ι _)
+  refine ⟨Q, isZero_derivedRestrict_cone_unit j hpushj hT, isGE_cone_unit j hpushj hT,
+    fun hQ ↦ ?_⟩
+  rw [isIso_twistedInverseImageRestrictionMap_app_iff]
+  obtain ⟨_, _⟩ := exists_commShift_isTriangulated_twistedInverseImage f hpushf
+  have hT' := (derivedRestrict j').map_distinguished _
+    ((ObjectProperty.ι _).map_distinguished _
+      ((twistedInverseImage f hpushf).map_distinguished _ hT))
+  have : IsIso ((ObjectProperty.ι _).map
+      ((quasiCoherentDerivedRestrict j' (isQuasicoherent_homology_derivedRestrict j')).map
+        ((twistedInverseImage f hpushf).map (adjL.unit.app K)))) :=
+    (Triangle.isZero₃_iff_isIso₁ _ hT').1 hQ
+  exact isIso_of_reflects_iso _ (ObjectProperty.ι _)
 
-/-- If the map of [Stacks, Tag 0A9L] is invertible at an object `Q` restricting to zero on `V`,
-then `a(Q)` restricts to zero on `U`: it is then `(j')^* a(Rj_* j^* Q)` and `j^* Q = 0`. -/
+/-- If `Q|_V = 0` and the map of [Stacks, Tag 0A9L] is invertible at `Q`, then `a(Q)|_U = 0`. -/
 theorem isZero_of_isIso_twistedInverseImageRestrictionMap_app (Q : quasiCoherentDerivedCategory Y)
     (hQ : IsZero ((derivedRestrict j).obj Q.obj))
     (h : IsIso ((twistedInverseImageRestrictionMap j' f' f j hpushj' hpushf hpushf' hpushj
@@ -209,10 +218,9 @@ theorem isZero_of_isIso_twistedInverseImageRestrictionMap_app (Q : quasiCoherent
     ((quasiCoherentDerivedRestrict j' (isQuasicoherent_homology_derivedRestrict j')).map
       ((twistedInverseImage f hpushf).map (adjL.unit.app Q)))))
 
-/-- **[Stacks, Tag 0A9N] part (1), for an arbitrary cartesian square along an open immersion.**
-`a` carries every `Q ∈ D^+_QCoh(𝒪_Y)` restricting to zero on `V` to an object restricting to zero
-on `U` if and only if the map `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on
-every object of `D^+_QCoh(𝒪_Y)`. -/
+/-- **[Stacks, Tag 0A9N], part (1), for a cartesian square along an open immersion.**  One has
+`a(Q)|_U = 0` for all `Q ∈ D⁺_QCoh(𝒪_Y)` with `Q|_V = 0` if and only if the map
+`(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on `D⁺_QCoh(𝒪_Y)`. -/
 theorem isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap_of_isBoundedBelow :
     (∀ Q : quasiCoherentDerivedCategory Y, DerivedCategoryB.IsBoundedBelow Q.obj →
       IsZero ((derivedRestrict j).obj Q.obj) →
@@ -221,7 +229,7 @@ theorem isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap_of_isBounde
       IsIso ((twistedInverseImageRestrictionMap j' f' f j hpushj' hpushf hpushf' hpushj
         (isQuasicoherent_homology_derivedRestrict j)
         (isQuasicoherent_homology_derivedRestrict j') sq).app K) := by
-  refine ⟨fun h K ⟨n, hn⟩ => ?_, fun h Q hQb hQ =>
+  refine ⟨fun h K ⟨n, hn⟩ ↦ ?_, fun h Q hQb hQ ↦
     isZero_of_isIso_twistedInverseImageRestrictionMap_app j' f' f j hpushj' hpushf hpushf'
       hpushj sq Q hQ (h Q hQb)⟩
   have hGE : K.obj.IsGE n := (DerivedCategory.isGE_iff _ _).2 fun i hi ↦ hn i hi
@@ -229,10 +237,9 @@ theorem isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap_of_isBounde
   have := hQb n hGE
   exact hiso (h Q ⟨n - 1, fun i hi ↦ DerivedCategory.isZero_of_isGE _ (n - 1) i hi⟩ hQ)
 
-/-- **[Stacks, Tag 0A9N] part (2), for an arbitrary cartesian square along an open immersion.**
-`a` carries every `Q ∈ D_QCoh(𝒪_Y)` restricting to zero on `V` to an object restricting to zero
-on `U` if and only if the map `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on
-every object of `D_QCoh(𝒪_Y)`. -/
+/-- **[Stacks, Tag 0A9N], part (2), for a cartesian square along an open immersion.**  One has
+`a(Q)|_U = 0` for all `Q ∈ D_QCoh(𝒪_Y)` with `Q|_V = 0` if and only if the map
+`(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on `D_QCoh(𝒪_Y)`. -/
 theorem isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap :
     (∀ Q : quasiCoherentDerivedCategory Y, IsZero ((derivedRestrict j).obj Q.obj) →
         IsZero ((derivedRestrict j').obj ((twistedInverseImage f hpushf).obj Q).obj)) ↔
@@ -240,7 +247,7 @@ theorem isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap :
       IsIso ((twistedInverseImageRestrictionMap j' f' f j hpushj' hpushf hpushf' hpushj
         (isQuasicoherent_homology_derivedRestrict j)
         (isQuasicoherent_homology_derivedRestrict j') sq).app K) := by
-  refine ⟨fun h K => ?_, fun h Q hQ =>
+  refine ⟨fun h K ↦ ?_, fun h Q hQ ↦
     isZero_of_isIso_twistedInverseImageRestrictionMap_app j' f' f j hpushj' hpushf hpushf'
       hpushj sq Q hQ (h Q)⟩
   obtain ⟨Q, hQ, -, hiso⟩ := exists_cone_unit j' f' f j hpushj' hpushf hpushf' hpushj sq K
@@ -252,15 +259,16 @@ end Pointwise
 
 section Sums
 
-/-- The objects killed by a functor preserving direct sums are closed under direct sums. -/
-theorem isClosedUnderColimitsOfShape_kerProp {C D : Type*} [Category C] [Category D]
-    [HasZeroMorphisms D] (G : C ⥤ D) (J : Type*) [PreservesColimitsOfShape (Discrete J) G] :
+/-- The objects that a functor preserving direct sums maps to zero are closed under direct sums. -/
+theorem _root_.CategoryTheory.Pretriangulated.isClosedUnderColimitsOfShape_kerProp
+    {C D : Type*} [Category C] [Category D] [HasZeroMorphisms D] (G : C ⥤ D) (J : Type*)
+    [PreservesColimitsOfShape (Discrete J) G] :
     (CategoryTheory.Pretriangulated.kerProp G).IsClosedUnderColimitsOfShape (Discrete J) where
   colimitsOfShape_le := by
     rintro X ⟨h⟩
     change IsZero (G.obj X)
     rw [IsZero.iff_id_eq_zero]
-    refine (isColimitOfPreserves G h.isColimit).hom_ext fun k => ?_
+    refine (isColimitOfPreserves G h.isColimit).hom_ext fun k ↦ ?_
     have hk : IsZero (G.obj (h.diag.obj k)) := h.prop_diag_obj k
     exact hk.eq_of_src _ _
 
@@ -273,12 +281,9 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f : X ⟶ Y) (j : V ⟶ Y)
       ((derivedPushforward f).obj K.obj)).IsQuasicoherent)
   [(quasiCoherentDerivedPushforward f hpushf).IsLeftAdjoint]
 
-/-- **Part (3) of [Stacks, Tag 0A9N], with the boundedness of compact objects as a parameter.**
-If `a` commutes with direct sums and carries every `Q ∈ D^+_QCoh(𝒪_Y)` restricting to zero on `V`
-to an object restricting to zero on `U`, then it does so for every `Q ∈ D_QCoh(𝒪_Y)` restricting
-to zero on `V`. The objects `Q` with `a(Q)|_U = 0` form a localizing subcategory, and the kernel
-of restriction to `V` is the localizing subcategory generated by compact objects
-(`DCAG.Duality.SupportedGeneration.kernelDetected`), which are bounded below. -/
+/-- **[Stacks, Tag 0A9N], part (3).**  Let the compact objects of `D_QCoh(𝒪_Y)` be bounded below,
+and let `a` commute with direct sums.  If `a(Q)|_U = 0` for all `Q ∈ D⁺_QCoh(𝒪_Y)` with `Q|_V = 0`,
+then also for all `Q ∈ D_QCoh(𝒪_Y)` with `Q|_V = 0`. -/
 theorem isZero_restrict_twistedInverseImage_of_isBoundedBelow
     [∀ α : Type u, PreservesColimitsOfShape (Discrete α) (twistedInverseImage f hpushf)]
     (hbdd : ∀ K : quasiCoherentDerivedCategory Y, IsCompactObject.{u} K →
@@ -299,7 +304,7 @@ theorem isZero_restrict_twistedInverseImage_of_isBoundedBelow
   have := h₂
   have := h₃
   have : ∀ J : Type u, (CategoryTheory.Pretriangulated.kerProp G).IsClosedUnderColimitsOfShape
-      (Discrete J) := fun J => isClosedUnderColimitsOfShape_kerProp G J
+      (Discrete J) := fun J ↦ isClosedUnderColimitsOfShape_kerProp G J
   have hQ' : IsZero ((restrictedDerivedRestrict j).obj Q) :=
     IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) _ hQ
   have hloc := CategoryTheory.Pretriangulated.localizingClosure_of_isZero adjj K hKc hK0 hKdet hQ'
@@ -316,8 +321,7 @@ end Sums
 
 section Qcqs
 
-/-- In a cartesian square along an open immersion `j : V ⟶ Y` with `f` quasi-compact and `V`
-quasi-compact, the source `U` of the base change is quasi-compact. -/
+/-- In a cartesian square with `f` quasi-compact and `V` quasi-compact, `U` is quasi-compact. -/
 theorem compactSpace_of_isPullback {U X V Y : Scheme.{u}} {j' : U ⟶ X} {f' : U ⟶ V} {f : X ⟶ Y}
     {j : V ⟶ Y} (sq : IsPullback j' f' f j) [AlgebraicGeometry.QuasiCompact f] [CompactSpace V] :
     CompactSpace U :=
@@ -328,18 +332,18 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j :
   [IsOpenImmersion j] [CompactSpace X] [QuasiSeparatedSpace X] [CompactSpace Y]
   [QuasiSeparatedSpace Y] [CompactSpace V]
 
-/-- **[Stacks, Tag 0A9N].** Let `f : X ⟶ Y` be a morphism of quasi-compact quasi-separated schemes,
-`a` the right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`, `j : V ⟶ Y` the inclusion of a
-quasi-compact open and `j' : U ⟶ X` its base change, with `f' : U ⟶ V` and `a'` the right adjoint
-of `Rf'_*`. Then, writing `φ : (j')^* ∘ a ⟶ a' ∘ j^*` for the map of [Stacks, Tag 0A9L]:
-1. `a` carries every `Q ∈ D^+_QCoh(𝒪_Y)` supported on `Y ∖ V` to an object supported on `X ∖ U` if
-   and only if `φ` is invertible on `D^+_QCoh(𝒪_Y)`;
-2. the same holds with `D_QCoh(𝒪_Y)` in place of `D^+_QCoh(𝒪_Y)`;
-3. if `a` commutes with direct sums, the conditions of (1) imply those of (2).
-"Supported on `Y ∖ V`" is "restricts to zero on `V`". The square is an arbitrary cartesian square
-along `j`. -/
+/-- **[Stacks, Tag 0A9N].**  Let `f : X ⟶ Y` be a morphism of quasi-compact and quasi-separated
+schemes, `a` the right adjoint of `Rf_*` on `D_QCoh`, `j : V ⟶ Y` an open immersion with `V`
+quasi-compact and `j' : U ⟶ X` its base change.  Let `φ : (j')^* ∘ a ⟶ a' ∘ j^*` be the map of
+[Stacks, Tag 0A9L].
+
+1. `a(Q)|_U = 0` for all `Q ∈ D⁺_QCoh(𝒪_Y)` with `Q|_V = 0` if and only if `φ` is invertible on
+   `D⁺_QCoh(𝒪_Y)`.
+2. The same holds with `D_QCoh(𝒪_Y)` in place of `D⁺_QCoh(𝒪_Y)`.
+3. If `a` commutes with direct sums and `φ` is invertible on `D⁺_QCoh(𝒪_Y)`, then it is invertible
+   on `D_QCoh(𝒪_Y)`. -/
 @[stacks 0A9N]
-theorem twistedInverseImageRestrictionMap_isIso_iff (sq : IsPullback j' f' f j) :
+theorem isIso_twistedInverseImageRestrictionMap_iff (sq : IsPullback j' f' f j) :
     haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance
     haveI : QuasiSeparatedSpace V := j.isOpenEmbedding.quasiSeparatedSpace
     haveI : QuasiSeparatedSpace U := j'.isOpenEmbedding.quasiSeparatedSpace
@@ -370,7 +374,7 @@ theorem twistedInverseImageRestrictionMap_isIso_iff (sq : IsPullback j' f' f j) 
   · exact isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap j' f' f j _ _ _ _ sq
   · intro _ h K
     refine (isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap j' f' f j _ _ _ _
-      sq).1 (fun Q hQ => isZero_restrict_twistedInverseImage_of_isBoundedBelow j' f j _
+      sq).1 (fun Q hQ ↦ isZero_restrict_twistedInverseImage_of_isBoundedBelow j' f j _
       isBoundedBelow_of_isCompactObject ?_ Q hQ) K
     exact (isZero_restrict_twistedInverseImage_iff_isIso_restrictionMap_of_isBoundedBelow
       j' f' f j _ _ _ _ sq).2 h

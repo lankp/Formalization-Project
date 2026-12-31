@@ -2,24 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/PerfectSupportedExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationSquareStep
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationSquareGeometry
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCoherator
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenSubobjects
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QuasiSeparated
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.SchemeCase
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QcqsInduction
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenEnlargement
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.ElementaryDistinguishedSquareSubmodules
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackUnitComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClopenPartRepresentable
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationSquareStep
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCoherator
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.MapDerivedCategoryCocycle
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
 import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -44,36 +42,17 @@ with `α` and `β|_W` (Stacks 09IV).
 * `AlgebraicGeometry.Space.derivedEtaleRestrictComp_cocycle` and
   `AlgebraicGeometry.Space.derivedEtaleRestrictComp_hom_app_of_eq_id`: the associativity and unit
   laws of these comparisons.
-* `AlgebraicGeometry.Space.exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts`:
-  the construction of the proof, with the shape it produces:
-  `R|_W ≅ P ⊕ C` with `C ≅ P^{⊕ n₁}[1] ⊕ ⋯ ⊕ P^{⊕ nₘ}[m]` and `β|_W` equal to `α` on `P` and
-  to zero on `C`. This is the shape Stacks 09IW reads off the proof.
+* `AlgebraicGeometry.Space.exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts`: the
+  same with the shape of the complement: `R|_W ≅ P ⊕ C` with `C ≅ P^{⊕ n₁}[1] ⊕ ⋯ ⊕ P^{⊕ nₘ}[m]` and
+  `β|_W` equal to `α` on `P` and to zero on `C` (used in Stacks 09IW).
 * `AlgebraicGeometry.Space.exists_isPerfect_retract_restrict_of_supported`: **Stacks 09IV**.
 
 ## Implementation notes
-
-The proof is the source's. The induction principle of Stacks 09IT, on the quasi-compact open
-subspaces `D` of `X` containing `W`, reduces the statement to an elementary distinguished square
-`(W₁ ⊆ W₂, f : V ⟶ W₂)` with `V` affine. There
-`AlgebraicGeometry.Space.exists_glued_approximation` produces, from a perfect `R₁` on `W₁`
-supported on `T` with a morphism `R₁ ⟶ E|_{W₁}`, a perfect `R₂` on `W₂` supported on `T` with
-`R₂|_{W₁} ≅ R₁ ⊕ R₁[1]` and a morphism `R₂ ⟶ E|_{W₂}` restricting to the given one on the
-first summand and to zero on the second: Stacks 08EK and 08EH on `V` read through Stacks 071Q
-(`AlgebraicGeometry.Space.supportedLiftProperty_edsSnd`), glued by Stacks 08HB. If
-`R₁|_W ≅ P ⊕ C` then `R₂|_W ≅ (P ⊕ C) ⊕ (P ⊕ C)[1] ≅ P ⊕ (C ⊕ (P ⊕ C)[1])`, and the
-complementary summand is again a finite sum of positive shifts of `P`.
 
 "`P` is a direct summand of `R|_W` compatibly with `α` and `β|_W`" is read as: there are
 `s : P ⟶ R|_W` and `r : R|_W ⟶ P` with `s ≫ r = 𝟙 P` and `s ≫ β|_W = α`. Support on `T ∩ |W|`
 is support on the inverse image of `T` in `|W|`. Restriction to an open subspace is étale
 restriction of modules along its inclusion, `AlgebraicGeometry.Space.openSubspaceHom`.
-
-Tracking `β` through the induction needs the identifications of iterated restrictions to be
-coherent, which is what the cocycle and unit laws of
-`AlgebraicGeometry.Space.derivedEtaleRestrictComp` provide; they are the chain-level identities
-`SheafOfModules.pushforwardComp`, read on derived categories through
-`Dualizing.mapDerivedCategoryCompNatIso_cocycle` and
-`Dualizing.mapDerivedCategoryCompNatIso_hom_app_of_unit`.
 
 ## References
 
@@ -174,8 +153,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
   smallEtaleRingedSite_wEqualsLocallyBijective_over
@@ -218,7 +195,7 @@ theorem derivedEtaleRestrictComp_cocycle {A₁ A₂ A₃ A₄ : AlgebraicSpaces 
     (derivedEtaleRestrictComp f₁ f₂ k₁₂ hf₁ hf₂ hk₁₂ h₁₂).hom.app
         ((etaleModulePullback.{u, u} B S hS f₃ hf₃).mapDerivedCategory.obj K) ≫
       (derivedEtaleRestrictComp k₁₂ f₃ k hk₁₂ hf₃ hk h).hom.app K := by
-  refine Dualizing.mapDerivedCategoryCompNatIso_cocycle _ _ _ _ _ _ _ _ _ _ (fun M => ?_) K
+  refine Dualizing.mapDerivedCategoryCompNatIso_cocycle _ _ _ _ _ _ _ _ _ _ (fun M ↦ ?_) K
   subst h₁₂ h₂₃ h
   rfl
 
@@ -239,7 +216,7 @@ theorem derivedEtaleRestrictComp_hom_app_of_eq_id {X Y : AlgebraicSpaces B S hS}
     (derivedEtaleRestrictComp f g g hf hg hg h).hom.app K =
       (derivedEtaleRestrictIdIso f hf hfid).hom.app
         ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj K) := by
-  refine Dualizing.mapDerivedCategoryCompNatIso_hom_app_of_unit _ _ _ _ (fun M => ?_) K
+  refine Dualizing.mapDerivedCategoryCompNatIso_hom_app_of_unit _ _ _ _ (fun M ↦ ?_) K
   subst hfid
   rfl
 
@@ -252,7 +229,7 @@ theorem derivedEtaleRestrictComp_hom_app_of_eq_id' {X Y : AlgebraicSpaces B S hS
     (derivedEtaleRestrictComp f g f hf hg hf h).hom.app K =
       (etaleModulePullback.{u, u} B S hS f hf).mapDerivedCategory.map
         ((derivedEtaleRestrictIdIso g hg hgid).hom.app K) := by
-  refine Dualizing.mapDerivedCategoryCompNatIso_hom_app_of_unit' _ _ _ _ (fun M => ?_) K
+  refine Dualizing.mapDerivedCategoryCompNatIso_hom_app_of_unit' _ _ _ _ (fun M ↦ ?_) K
   subst hgid
   rfl
 
@@ -341,8 +318,95 @@ private theorem cohomologySupportedOn_restrict_of_comp_eq {X Y A : AlgebraicSpac
     (hR : CohomologySupportedOn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 ι.hom ⁻¹' T) R) :
     CohomologySupportedOn B S hS A.1 A.2 T' ((etaleDerivedRestrict f hf).obj R) := by
   subst hk
-  exact fun i x hx => hT x ((pointsMap_comp_apply B S hS f.hom ι.hom x).symm ▸
+  exact fun i x hx ↦ hT x ((pointsMap_comp_apply B S hS f.hom ι.hom x).symm ▸
     cohomologySupportedOn_etaleModulePullback B S hS f hf _ R hR i hx)
+
+/-- Let `o ≫ ι₂ = v ≫ ι₁` for étale `o : U ⟶ W`, `v : U ⟶ Y` over `X`, and let `Z ⟶ U` have
+composites `inc₂` and `inc₁` with `o` and `v`.  If `R₂|_U ≅ R₁|_U ⊕ R₁|_U[1]`, under which `φ|_U` is
+`β₁|_U` on the first summand and zero on the second, and `R₁|_Z ≅ P ⊕ C₁`, under which `β₁|_Z` is
+`α` on `P` and zero on `C₁`, then `R₂|_Z ≅ P ⊕ (C₁ ⊕ (P ⊕ C₁)[1])`, under which `φ|_Z` is `α` on
+`P` and zero on the rest. -/
+theorem exists_restrict_iso_biprod_of_restrict_iso_biprod {X Y Z W U : AlgebraicSpaces B S hS}
+    (ι₂ : W ⟶ X) (hι₂ : IsEtale B S hS ι₂.hom) (ι₁ : Y ⟶ X) (hι₁ : IsEtale B S hS ι₁.hom)
+    (o : U ⟶ W) (ho : IsEtale B S hS o.hom) (v : U ⟶ Y) (hv : IsEtale B S hS v.hom)
+    (k : U ⟶ X) (hk : IsEtale B S hS k.hom) (hok : o ≫ ι₂ = k) (hvk : v ≫ ι₁ = k)
+    (ιZ : Z ⟶ X) (hιZ : IsEtale B S hS ιZ.hom) (inc₁ : Z ⟶ Y) (hinc₁ : IsEtale B S hS inc₁.hom)
+    (inc₂ : Z ⟶ W) (hinc₂ : IsEtale B S hS inc₂.hom) (b : Z ⟶ U) (hb : IsEtale B S hS b.hom)
+    (h₁ : inc₁ ≫ ι₁ = ιZ) (h₂ : inc₂ ≫ ι₂ = ιZ) (hbv : b ≫ v = inc₁) (hbo : b ≫ o = inc₂)
+    (hbk : b ≫ k = ιZ) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    {P C₁ : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)}
+    (α : P ⟶ (etaleDerivedRestrict ιZ hιZ).obj E)
+    {R₁ : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)}
+    (β₁ : R₁ ⟶ (etaleDerivedRestrict ι₁ hι₁).obj E)
+    (e₁ : (etaleDerivedRestrict inc₁ hinc₁).obj R₁ ≅ P ⊞ C₁)
+    (hβ₁ : (etaleDerivedRestrict inc₁ hinc₁).map β₁ ≫
+        (derivedEtaleRestrictCompApp inc₁ ι₁ ιZ hinc₁ hι₁ hιZ h₁ E).hom =
+      e₁.hom ≫ biprod.fst ≫ α)
+    {R₂ : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)}
+    (φ : R₂ ⟶ (etaleDerivedRestrict ι₂ hι₂).obj E)
+    (f₂ : (etaleDerivedRestrict o ho).obj R₂ ≅
+      (etaleDerivedRestrict v hv).obj R₁ ⊞ ((etaleDerivedRestrict v hv).obj R₁)⟦(1 : ℤ)⟧)
+    (hφ : (etaleDerivedRestrict o ho).map φ =
+      f₂.hom ≫ biprod.fst ≫ (etaleDerivedRestrict v hv).map β₁ ≫
+        (derivedEtaleRestrictCompApp v ι₁ k hv hι₁ hk hvk E).hom ≫
+        (derivedEtaleRestrictCompApp o ι₂ k ho hι₂ hk hok E).inv) :
+    ∃ e₂ : (etaleDerivedRestrict inc₂ hinc₂).obj R₂ ≅ P ⊞ (C₁ ⊞ (P ⊞ C₁)⟦(1 : ℤ)⟧),
+      (etaleDerivedRestrict inc₂ hinc₂).map φ ≫
+        (derivedEtaleRestrictCompApp inc₂ ι₂ ιZ hinc₂ hι₂ hιZ h₂ E).hom =
+      e₂.hom ≫ biprod.fst ≫ α := by
+  refine ⟨(derivedEtaleRestrictCompApp b o inc₂ hb ho hinc₂ hbo R₂).symm ≪≫
+      (etaleDerivedRestrict b hb).mapIso f₂ ≪≫
+      mapBiprodShiftIso (etaleDerivedRestrict b hb) ((etaleDerivedRestrict v hv).obj R₁) ≪≫
+      biprod.mapIso (derivedEtaleRestrictCompApp b v inc₁ hb hv hinc₁ hbv R₁ ≪≫ e₁)
+        ((shiftFunctor _ (1 : ℤ)).mapIso
+          (derivedEtaleRestrictCompApp b v inc₁ hb hv hinc₁ hbv R₁ ≪≫ e₁)) ≪≫
+      biprod.associator _ _ _, ?_⟩
+  have hF₂φ : (etaleDerivedRestrict inc₂ hinc₂).map φ =
+      (derivedEtaleRestrictCompApp b o inc₂ hb ho hinc₂ hbo R₂).inv ≫
+        (etaleDerivedRestrict b hb).map ((etaleDerivedRestrict o ho).map φ) ≫
+        (derivedEtaleRestrictCompApp b o inc₂ hb ho hinc₂ hbo
+          ((etaleDerivedRestrict ι₂ hι₂).obj E)).hom := by
+    rw [derivedEtaleRestrictCompApp_naturality, Iso.inv_hom_id_assoc]
+  simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, biprod.mapIso_hom,
+    biprod.associator_hom, Category.assoc]
+  rw [hF₂φ]
+  simp only [Category.assoc]
+  simp only [← derivedEtaleRestrictCompApp_cocycle b o ι₂ inc₂ k ιZ hb ho hι₂ hinc₂ hk hιZ hbo hok
+    h₂ hbk E]
+  simp only [hφ, Functor.map_comp, Category.assoc, Iso.inv_hom_id_map_assoc]
+  simp only [derivedEtaleRestrictCompApp_cocycle b v ι₁ inc₁ k ιZ hb hv hι₁ hinc₁ hk hιZ hbv hvk
+    h₁ hbk E]
+  simp only [derivedEtaleRestrictCompApp_naturality_assoc b v inc₁ hb hv hinc₁ hbv, hβ₁,
+    biprod.lift_fst_assoc, biprod.map_fst_assoc, Category.assoc,
+    reassoc_of% (mapBiprodShiftIso_hom_fst (etaleDerivedRestrict b hb)
+      ((etaleDerivedRestrict v hv).obj R₁))]
+
+/-- Let `i : X ⟶ Y` and `ιY : Y ⟶ X` be étale with `i ≫ ιY = 𝟙`, and let `w : Z ⟶ X` be étale with
+`inc = w ≫ i`.  A morphism `β : R ⟶ E|_Y` gives a morphism `β' : R|_X ⟶ E` whose restriction to `Z`
+is that of `β`. -/
+theorem exists_hom_restrict_eq_of_section {X Y Z : AlgebraicSpaces B S hS} (i : X ⟶ Y)
+    (hi : IsEtale B S hS i.hom) (ιY : Y ⟶ X) (hιY : IsEtale B S hS ιY.hom) (w : Z ⟶ X)
+    (hw : IsEtale B S hS w.hom) (inc : Z ⟶ Y) (hinc : IsEtale B S hS inc.hom)
+    (h₁ : i ≫ ιY = 𝟙 X) (h₂ : w ≫ i = inc) (h₃ : inc ≫ ιY = w)
+    {R : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)}
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (β : R ⟶ (etaleDerivedRestrict ιY hιY).obj E) :
+    ∃ β' : (etaleDerivedRestrict i hi).obj R ⟶ E,
+      (etaleDerivedRestrict w hw).map β' =
+        (derivedEtaleRestrictCompApp w i inc hw hi hinc h₂ R).hom ≫
+          (etaleDerivedRestrict inc hinc).map β ≫
+          (derivedEtaleRestrictCompApp inc ιY w hinc hιY hw h₃ E).hom := by
+  have hid : IsEtale B S hS (𝟙 X : X ⟶ X).hom := isEtale_of_isIso B S hS (𝟙 X.1)
+  let τ := derivedEtaleRestrictIdIso (𝟙 X) hid rfl
+  have hw1 : w ≫ 𝟙 X = w := Category.comp_id _
+  have unit : (derivedEtaleRestrictCompApp w (𝟙 X) w hw hid hw hw1 E).hom =
+      (etaleDerivedRestrict w hw).map (τ.hom.app E) :=
+    derivedEtaleRestrictComp_hom_app_of_eq_id' _ (𝟙 X) hw hid rfl hw1 E
+  refine ⟨(etaleDerivedRestrict i hi).map β ≫
+    (derivedEtaleRestrictCompApp i ιY (𝟙 X) hi hιY hid h₁ E).hom ≫ τ.hom.app E, ?_⟩
+  rw [Functor.map_comp, Functor.map_comp, ← unit,
+    derivedEtaleRestrictCompApp_cocycle w i ιY inc (𝟙 X) w hw hi hιY hinc hid hw h₂ h₁ h₃ hw1 E,
+    derivedEtaleRestrictCompApp_naturality_assoc]
 
 attribute [local instance] pointTopology
 
@@ -460,8 +524,8 @@ theorem exists_glued_extension {X Y₁ Z W' : AlgebraicSpaces B S hS}
         (pointsMap B S hS W'.1 ι₂.hom ⁻¹' T)) ((etaleDerivedRestrict eU.inv hUi).obj R₁) := by
     refine cohomologySupportedOn_restrict_of_comp_eq eU.inv hUi ι₁
       ((edsOpenHom B S hS hsq).hom ≫ ι₂.hom)
-      (congrArg (fun g => g.hom) (E1.trans hkUdef.symm))
-      (fun x hx => ?_) hR₁T
+      (congrArg (fun g ↦ g.hom) (E1.trans hkUdef.symm))
+      (fun x hx ↦ ?_) hR₁T
     rwa [pointsMap_comp_apply] at hx
   obtain ⟨R₂, φ, f₂, hR₂, hR₂T, hφ⟩ := exists_glued_approximation B S hS hsq
     (pointsMap B S hS W'.1 ι₂.hom ⁻¹' T) hlift
@@ -471,45 +535,54 @@ theorem exists_glued_extension {X Y₁ Z W' : AlgebraicSpaces B S hS}
     ((etaleDerivedRestrict eU.inv hUi).map β₁ ≫
       (derivedEtaleRestrictCompApp eU.inv ι₁ kU hUi hι₁ hkU E1 E.obj).hom ≫
       (derivedEtaleRestrictCompApp (edsOpenHom B S hS hsq) ι₂ kU heo hι₂ hkU hkUdef E.obj).inv)
-  refine ⟨R₂, φ, hR₂, hR₂T,
-    (derivedEtaleRestrictCompApp b (edsOpenHom B S hS hsq) inc₂ hb heo hinc₂ E2 R₂).symm ≪≫
-      (etaleDerivedRestrict b hb).mapIso f₂ ≪≫
-      mapBiprodShiftIso (etaleDerivedRestrict b hb) ((etaleDerivedRestrict eU.inv hUi).obj R₁) ≪≫
-      biprod.mapIso (derivedEtaleRestrictCompApp b eU.inv inc₁ hb hUi hinc₁ E3 R₁ ≪≫ e₁)
-        ((shiftFunctor _ (1 : ℤ)).mapIso
-          (derivedEtaleRestrictCompApp b eU.inv inc₁ hb hUi hinc₁ E3 R₁ ≪≫ e₁)) ≪≫
-      biprod.associator _ _ _, ?_⟩
-  have hφ' : (etaleDerivedRestrict (edsOpenHom B S hS hsq) heo).map φ =
-      f₂.hom ≫ biprod.fst ≫ (etaleDerivedRestrict eU.inv hUi).map β₁ ≫
-        (derivedEtaleRestrictCompApp eU.inv ι₁ kU hUi hι₁ hkU E1 E.obj).hom ≫
-        (derivedEtaleRestrictCompApp (edsOpenHom B S hS hsq) ι₂ kU heo hι₂ hkU hkUdef
-          E.obj).inv := hφ
-  have hF₂φ : (etaleDerivedRestrict inc₂ hinc₂).map φ =
-      (derivedEtaleRestrictCompApp b (edsOpenHom B S hS hsq) inc₂ hb heo hinc₂ E2 R₂).inv ≫
-        (etaleDerivedRestrict b hb).map ((etaleDerivedRestrict (edsOpenHom B S hS hsq) heo).map φ) ≫
-        (derivedEtaleRestrictCompApp b (edsOpenHom B S hS hsq) inc₂ hb heo hinc₂ E2
-          ((etaleDerivedRestrict ι₂ hι₂).obj E.obj)).hom := by
-    rw [derivedEtaleRestrictCompApp_naturality, Iso.inv_hom_id_assoc]
-  simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, biprod.mapIso_hom,
-    biprod.associator_hom, Category.assoc]
-  rw [hF₂φ]
-  simp only [Category.assoc]
-  simp only [← derivedEtaleRestrictCompApp_cocycle b (edsOpenHom B S hS hsq) ι₂ inc₂ kU ιZ hb heo
-    hι₂ hinc₂ hkU hιZ E2 hkUdef h₂ E4 E.obj]
-  simp only [hφ', Functor.map_comp, Category.assoc, Iso.inv_hom_id_map_assoc]
-  simp only [derivedEtaleRestrictCompApp_cocycle b eU.inv ι₁ inc₁ kU ιZ hb hUi hι₁ hinc₁
-    hkU hιZ E3 E1 h₁ E4 E.obj]
-  simp only [derivedEtaleRestrictCompApp_naturality_assoc b eU.inv inc₁ hb hUi hinc₁ E3, hβ₁,
-    biprod.lift_fst_assoc, biprod.map_fst_assoc, Category.assoc,
-    reassoc_of% (mapBiprodShiftIso_hom_fst (etaleDerivedRestrict b hb)
-      ((etaleDerivedRestrict eU.inv hUi).obj R₁))]
+  exact ⟨R₂, φ, hR₂, hR₂T, exists_restrict_iso_biprod_of_restrict_iso_biprod ι₂ hι₂ ι₁ hι₁
+    (edsOpenHom B S hS hsq) heo eU.inv hUi kU hkU hkUdef E1 ιZ hιZ inc₁ hinc₁ inc₂ hinc₂ b hb h₁ h₂
+    E3 E2 E4 E.obj α β₁ e₁ hβ₁ φ f₂ hφ⟩
+
+/-- An open subspace `W₁ ⊆ W₂` of `X` is, over `W₂`, the open member of an elementary distinguished
+square of `W₂` given by its image. -/
+theorem exists_iso_edsOpen_of_le {X : AlgebraicSpaces B S hS} {W₁ W₂ : Subfunctor X.1}
+    (hW₁ : IsOpenSubspace B S hS W₁) (hW₂ : IsOpenSubspace B S hS W₂) (hle : W₁ ≤ W₂)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : V ⟶ W₂.toFunctor}
+    (hsq : IsElementaryDistinguishedSquare B S hS (openSubspaceSpace B S hS W₂ hW₂).2
+      (Subfunctor.range (Subfunctor.homOfLe hle)) f) :
+    ∃ e : openSubspaceSpace B S hS W₁ hW₁ ≅
+        edsOpen B S hS (W := openSubspaceSpace B S hS W₂ hW₂) hsq,
+      e.hom ≫ edsOpenHom B S hS (W := openSubspaceSpace B S hS W₂ hW₂) hsq =
+        openSubspaceInclusion hW₁ hW₂ hle :=
+  ⟨ObjectProperty.isoMk _ (asIso (Subfunctor.toRange (Subfunctor.homOfLe hle)) :
+      W₁.toFunctor ≅ (Subfunctor.range (Subfunctor.homOfLe hle)).toFunctor),
+    ObjectProperty.hom_ext _ (Subfunctor.toRange_ι (Subfunctor.homOfLe hle))⟩
+
+/-- The supported lifting property of `U ×_{W₂} V ⟶ V`, for an elementary distinguished square of a
+quasi-compact open subspace `W₂` of a quasi-separated `X` with `U` quasi-compact and `V` affine. -/
+theorem supportedLiftProperty_edsSnd_openSubspaceSpace
+    {X : AlgebraicSpaces B S hS} (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
+    {T : Set (points B S hS X.1)} (hT : IsClosed T)
+    (hTqc : IsQuasiCompact B S hS
+      ((openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι)
+    {W₂ : Subfunctor X.1} (hW₂ : IsOpenSubspace B S hS W₂) {Uo : Subfunctor W₂.toFunctor}
+    (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : V ⟶ W₂.toFunctor} (hV : IsAffineSpace B S hS V)
+    (hsq : IsElementaryDistinguishedSquare B S hS (openSubspaceSpace B S hS W₂ hW₂).2 Uo f) :
+    let Y₂ := openSubspaceSpace B S hS W₂ hW₂
+    SupportedLiftProperty B S hS (edsSnd B S hS (W := Y₂) hsq) (isEtale_edsSnd B S hS (W := Y₂) hsq)
+      (pointsMap B S hS (edsEtale B S hS (W := Y₂) hsq).1 (edsEtaleHom B S hS (W := Y₂) hsq).hom ⁻¹'
+        (pointsMap B S hS W₂.toFunctor W₂.ι ⁻¹' T)) := by
+  intro Y₂
+  have hT₂ : IsClosed (pointsMap B S hS W₂.toFunctor W₂.ι ⁻¹' T) :=
+    hT.preimage (continuous_pointsMap B S hS _)
+  have hUVqc : IsQuasiCompactSpace B S hS (edsInter B S hS (W := Y₂) hsq).1 :=
+    isQuasiCompactSpace_pullback B S hS Uo.ι f hsq.isOpenSubspace.1 Y₂.2 hUqc
+      hV.isQuasiCompactSpace (isAbsolutelyQuasiSeparated_of_isOpenSubspace B S hS hXqs W₂ hW₂)
+  exact supportedLiftProperty_edsSnd B S hS (W := Y₂) hsq hV hUVqc _ hT₂
+    (isQuasiCompact_openSubspacesOrderIso_symm_preimage B S hS X.2 hW₂.1 W₂.ι T hT hTqc hT₂)
 
 /-- **The inductive step.** Let `(W₁ ⊆ W₂, f : V ⟶ W₂)` be an elementary distinguished square of
-quasi-compact open subspaces of `X` containing `W`, with `V` affine. If the statement holds on
-`W₁`, it holds on `W₂`: the perfect object `R₁` on `W₁` and `R₁|_{W₁ ×_{W₂} V}` lifted to `V`
-glue to `R₂` with `R₂|_{W₁} ≅ R₁ ⊕ R₁[1]`, and `R₂|_W ≅ P ⊕ (C ⊕ (P ⊕ C)[1])`. -/
-theorem extendsSupportedPerfect_step (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hT : IsClosed T)
+quasi-compact open subspaces of `X` containing `W`, with `V` affine. If the statement holds on `W₁`,
+it holds on `W₂`. -/
+theorem extendsSupportedPerfect_step
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1) (hT : IsClosed T)
     (hTqc : IsQuasiCompact B S hS
       ((openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι)
     {W₁ W₂ : Subfunctor X.1} (hW₁ : IsOpenSubspace B S hS W₁) (hW₂ : IsOpenSubspace B S hS W₂)
@@ -520,41 +593,23 @@ theorem extendsSupportedPerfect_step (hZ : B.Contains (⊤_ Scheme.{u}))
     (IH : ExtendsSupportedPerfect hW T E P α W₁) :
     ExtendsSupportedPerfect hW T E P α W₂ := by
   intro hW₂' hWW₂
-  let Y₁ := openSubspaceSpace B S hS W₁ hW₁
   let Y₂ := openSubspaceSpace B S hS W₂ hW₂'
   let Uo := Subfunctor.range (Subfunctor.homOfLe hle)
   have hsq' : IsElementaryDistinguishedSquare B S hS Y₂.2 Uo f := hsq
   obtain ⟨R₁, β₁, hR₁, hR₁T, C₁, e₁, hC₁, hβ₁⟩ := IH hW₁ hWW₁
-  let φU : W₁.toFunctor ≅ Uo.toFunctor := asIso (Subfunctor.toRange (Subfunctor.homOfLe hle))
-  let eU : Y₁ ≅ edsOpen B S hS (W := Y₂) hsq' := ObjectProperty.isoMk _ φU
-  have hUi : IsEtale B S hS eU.inv.hom := isEtale_of_isIso B S hS φU.inv
-  have hUh : IsEtale B S hS eU.hom.hom := isEtale_of_isIso B S hS φU.hom
-  have hφU : φU.hom ≫ Uo.ι ≫ W₂.ι = W₁.ι := by
-    change Subfunctor.toRange (Subfunctor.homOfLe hle) ≫ Uo.ι ≫ W₂.ι = W₁.ι
-    rw [Subfunctor.toRange_ι_assoc, Subfunctor.homOfLe_ι]
+  obtain ⟨eU, heU⟩ := exists_iso_edsOpen_of_le hW₁ hW₂' hle hsq'
+  have hUi : IsEtale B S hS eU.inv.hom := isEtale_of_isIso B S hS eU.inv.hom
+  have hUh : IsEtale B S hS eU.hom.hom := isEtale_of_isIso B S hS eU.hom.hom
   have E1 : eU.inv ≫ openSubspaceHom B S hS W₁ hW₁ =
-      edsOpenHom B S hS (W := Y₂) hsq' ≫ openSubspaceHom B S hS W₂ hW₂' := by
-    apply ObjectProperty.hom_ext
-    change φU.inv ≫ W₁.ι = Uo.ι ≫ W₂.ι
-    rw [← hφU, Iso.inv_hom_id_assoc]
+      edsOpenHom B S hS (W := Y₂) hsq' ≫ openSubspaceHom B S hS W₂ hW₂' :=
+    (Iso.inv_comp_eq eU).2 ((openSubspaceInclusion_comp hW₁ hW₂' hle).symm.trans
+      ((congrArg (· ≫ _) heU.symm).trans (Category.assoc _ _ _)))
   have E2 : (openSubspaceInclusion hW hW₁ hWW₁ ≫ eU.hom) ≫ edsOpenHom B S hS (W := Y₂) hsq' =
-      openSubspaceInclusion hW hW₂' hWW₂ := by
-    apply ObjectProperty.hom_ext
-    refine (cancel_mono W₂.ι).1 ?_
-    change Subfunctor.homOfLe hWW₁ ≫ φU.hom ≫ Uo.ι ≫ W₂.ι = Subfunctor.homOfLe hWW₂ ≫ W₂.ι
-    rw [hφU, Subfunctor.homOfLe_ι, Subfunctor.homOfLe_ι]
-  -- the supported lifting property on the affine member
-  let T₂ : Set (points B S hS W₂.toFunctor) := pointsMap B S hS W₂.toFunctor W₂.ι ⁻¹' T
-  have hT₂ : IsClosed T₂ := hT.preimage (continuous_pointsMap B S hS _)
-  have hT₂qc := isQuasiCompact_openSubspacesOrderIso_symm_preimage B S hS X.2 hW₂'.1 W₂.ι T hT
-    hTqc hT₂
-  have hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor :=
-    IsQuasiCompactSpace.of_iso B S hS hW₁qc φU
-  have hW₂qs := isAbsolutelyQuasiSeparated_of_isOpenSubspace B S hS hZ hXqs W₂ hW₂'
-  have hUVqc : IsQuasiCompactSpace B S hS (edsInter B S hS (W := Y₂) hsq').1 :=
-    isQuasiCompactSpace_pullback B S hS hZ Uo.ι f hsq'.isOpenSubspace.1 Y₂.2 hUqc
-      hV.isQuasiCompactSpace hW₂qs
-  have hlift := supportedLiftProperty_edsSnd B S hS (W := Y₂) hsq' hV hUVqc T₂ hT₂ hT₂qc
+      openSubspaceInclusion hW hW₂' hWW₂ :=
+    (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) heU).trans (ObjectProperty.hom_ext _ rfl))
+  have hlift := supportedLiftProperty_edsSnd_openSubspaceSpace hXqs hT hTqc hW₂'
+    (IsQuasiCompactSpace.of_iso B S hS hW₁qc
+      (asIso (Subfunctor.toRange (Subfunctor.homOfLe hle)))) hV hsq'
   obtain ⟨R₂, β₂, hR₂, hR₂T, e₂, hβ₂⟩ := exists_glued_extension hsq' T
     (openSubspaceHom B S hS W₂ hW₂') (isEtale_openSubspaceHom B S hS W₂ hW₂') hlift
     (openSubspaceHom B S hS W₁ hW₁) (isEtale_openSubspaceHom B S hS W₁ hW₁) eU hUi
@@ -570,17 +625,16 @@ theorem extendsSupportedPerfect_step (hZ : B.Contains (⊤_ Scheme.{u}))
 
 end Extension
 
-/-- **The construction of Stacks 09IV, with the shape it produces.** Let `X` be a quasi-compact
-and quasi-separated algebraic space over `S`, `W ⊆ X` a quasi-compact open subspace, `T ⊆ |X|` a
-closed subset such that `X \ T ⟶ X` is quasi-compact, `E` an object of `D_QCoh(𝒪_X)` and
-`α : P ⟶ E|_W` a morphism from a perfect object `P` of `D(𝒪_W)` supported on `T ∩ |W|`. Then
-there are a perfect object `R` of `D(𝒪_X)` supported on `T`, a morphism `β : R ⟶ E` and an
-isomorphism `R|_W ≅ P ⊕ C` with `C ≅ P^{⊕ n₁}[1] ⊕ ⋯ ⊕ P^{⊕ nₘ}[m]`
-(`CategoryTheory.IsFiniteSumOfPositiveShifts`), under which `β|_W` is `α` on `P` and zero on
-`C`. This is the shape Stacks 09IW reads off the proof of Stacks 09IV. -/
+/-- **The construction of Stacks 09IV, with the shape it produces.** Let `X` be a quasi-compact and
+quasi-separated algebraic space over `S`, `W ⊆ X` a quasi-compact open subspace, `T ⊆ |X|` a closed
+subset such that `X \ T ⟶ X` is quasi-compact, `E` an object of `D_QCoh(𝒪_X)` and `α : P ⟶ E|_W` a
+morphism from a perfect object `P` of `D(𝒪_W)` supported on `T ∩ |W|`. Then there are a perfect
+object `R` of `D(𝒪_X)` supported on `T`, a morphism `β : R ⟶ E` and an isomorphism `R|_W ≅ P ⊕ C`
+with `C ≅ P^{⊕ n₁}[1] ⊕ ⋯ ⊕ P^{⊕ nₘ}[m]` (`CategoryTheory.IsFiniteSumOfPositiveShifts`), under which
+`β|_W` is `α` on `P` and zero on `C`. This is the form used in Stacks 09IW. -/
 theorem exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (X : AlgebraicSpaces B S hS)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (W : Subfunctor X.1) (hW : IsOpenSubspace B S hS W)
     (hWqc : IsQuasiCompactSpace B S hS W.toFunctor) (T : Set (points B S hS X.1))
     (hT : IsClosed T)
@@ -608,10 +662,10 @@ theorem exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts
           e.hom ≫ biprod.fst ≫ α := by
   have htop := isOpenSubspace_top (B := B) (S := S) (hS := hS) X.2
   obtain ⟨R, β, hR, hRT, C, e, hC, hβ⟩ :=
-    qcqs_induction_on_enlargement B S hS hZ X hXqc hXqs W hW hWqc
+    qcqs_induction_on_enlargement B S hS X hXqc hXqs W hW hWqc
       (ExtendsSupportedPerfect hW T E P α) (extendsSupportedPerfect_self hW T E P α hP hPT)
-      (fun W₁ W₂ hW₁ hW₂ hW₁qc _ hle hWW₁ _ f hV hsq IH =>
-        extendsSupportedPerfect_step hW T E P α hZ hXqs hT hTqc hW₁ hW₂ hW₁qc hle hWW₁ f hV hsq IH)
+      (fun W₁ W₂ hW₁ hW₂ hW₁qc _ hle hWW₁ _ f hV hsq IH ↦
+        extendsSupportedPerfect_step hW T E P α hXqs hT hTqc hW₁ hW₂ hW₁qc hle hWW₁ f hV hsq IH)
       htop le_top
   let φT : (⊤ : Subfunctor X.1).toFunctor ≅ X.1 := asIso (⊤ : Subfunctor X.1).ι
   let eT : openSubspaceSpace B S hS (⊤ : Subfunctor X.1) htop ≅ X := ObjectProperty.isoMk _ φT
@@ -619,47 +673,23 @@ theorem exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts
   have hιW := isEtale_openSubspaceHom B S hS W hW
   have hιT := isEtale_openSubspaceHom B S hS (⊤ : Subfunctor X.1) htop
   have hinc := isEtale_openSubspaceInclusion hW htop le_top
-  have hid : IsEtale B S hS (𝟙 X : X ⟶ X).hom := isEtale_of_isIso B S hS (𝟙 X.1)
   have hφT : φT.inv ≫ (⊤ : Subfunctor X.1).ι = 𝟙 X.1 := φT.inv_hom_id
-  have H1 : eT.inv ≫ openSubspaceHom B S hS (⊤ : Subfunctor X.1) htop = 𝟙 X :=
-    ObjectProperty.hom_ext _ hφT
+  have H1 : eT.inv ≫ openSubspaceHom B S hS _ htop = 𝟙 X := ObjectProperty.hom_ext _ hφT
   have H2 : openSubspaceHom B S hS W hW ≫ eT.inv = openSubspaceInclusion hW htop le_top := by
     apply ObjectProperty.hom_ext
     refine (cancel_mono (⊤ : Subfunctor X.1).ι).1 ?_
     change W.ι ≫ φT.inv ≫ (⊤ : Subfunctor X.1).ι = Subfunctor.homOfLe le_top ≫ _
     rw [hφT, Category.comp_id, Subfunctor.homOfLe_ι]
-  have H3 : openSubspaceHom B S hS W hW ≫ 𝟙 X = openSubspaceHom B S hS W hW :=
-    Category.comp_id _
-  let τ := derivedEtaleRestrictIdIso (𝟙 X) hid rfl
-  refine ⟨(etaleDerivedRestrict eT.inv hTi).obj R,
-    (etaleDerivedRestrict eT.inv hTi).map β ≫
-      (derivedEtaleRestrictCompApp eT.inv (openSubspaceHom B S hS (⊤ : Subfunctor X.1) htop)
-        (𝟙 X) hTi hιT hid H1 E.obj).hom ≫ τ.hom.app E.obj,
-    isPerfect_etaleModulePullback_standard B S hS eT.inv hTi R hR, ?_, C,
+  obtain ⟨β', hβ'⟩ := exists_hom_restrict_eq_of_section eT.inv hTi _ hιT _ hιW _ hinc H1 H2
+    (openSubspaceInclusion_comp hW htop le_top) E.obj β
+  refine ⟨(etaleDerivedRestrict eT.inv hTi).obj R, β',
+    isPerfect_etaleModulePullback_standard B S hS eT.inv hTi R hR,
+    cohomologySupportedOn_restrict_of_comp_eq eT.inv hTi _ (𝟙 X.1) hφT
+      (fun x hx ↦ by rwa [pointsMap_id] at hx) hRT, C,
     derivedEtaleRestrictCompApp (openSubspaceHom B S hS W hW) eT.inv
-      (openSubspaceInclusion hW htop le_top) hιW hTi hinc H2 R ≪≫ e, hC, ?_⟩
-  · exact cohomologySupportedOn_restrict_of_comp_eq eT.inv hTi _ (𝟙 X.1) hφT
-      (fun x hx => by rwa [pointsMap_id] at hx) hRT
-  · have cocycle := derivedEtaleRestrictCompApp_cocycle (openSubspaceHom B S hS W hW) eT.inv
-      (openSubspaceHom B S hS (⊤ : Subfunctor X.1) htop) (openSubspaceInclusion hW htop le_top)
-      (𝟙 X) (openSubspaceHom B S hS W hW) hιW hTi hιT hinc hid hιW H2 H1
-      (openSubspaceInclusion_comp hW htop le_top) H3 E.obj
-    have unit : (derivedEtaleRestrictCompApp (openSubspaceHom B S hS W hW) (𝟙 X)
-        (openSubspaceHom B S hS W hW) hιW hid hιW H3 E.obj).hom =
-        (etaleDerivedRestrict (openSubspaceHom B S hS W hW) hιW).map (τ.hom.app E.obj) :=
-      derivedEtaleRestrictComp_hom_app_of_eq_id' _ (𝟙 X) hιW hid rfl H3 E.obj
-    have hβ' : (etaleDerivedRestrict (openSubspaceInclusion hW htop le_top) hinc).map β ≫
-        (derivedEtaleRestrictCompApp (openSubspaceInclusion hW htop le_top)
-          (openSubspaceHom B S hS (⊤ : Subfunctor X.1) htop) (openSubspaceHom B S hS W hW)
-          hinc hιT hιW (openSubspaceInclusion_comp hW htop le_top) E.obj).hom =
-        e.hom ≫ biprod.fst ≫ α := hβ
-    change (etaleDerivedRestrict (openSubspaceHom B S hS W hW) hιW).map
-        ((etaleDerivedRestrict eT.inv hTi).map β ≫
-          (derivedEtaleRestrictCompApp eT.inv (openSubspaceHom B S hS (⊤ : Subfunctor X.1) htop)
-            (𝟙 X) hTi hιT hid H1 E.obj).hom ≫ τ.hom.app E.obj) = _
-    rw [Functor.map_comp, Functor.map_comp, ← unit, cocycle,
-      derivedEtaleRestrictCompApp_naturality_assoc, hβ']
-    simp only [Iso.trans_hom, Category.assoc]
+      (openSubspaceInclusion hW htop le_top) hιW hTi hinc H2 R ≪≫ e, hC, hβ'.trans ?_⟩
+  rw [Iso.trans_hom, Category.assoc]
+  exact congrArg (_ ≫ ·) hβ
 
 /-- **Stacks 09IV.** Let `S` be a scheme, `X` a quasi-compact and quasi-separated algebraic space
 over `S`, `W ⊆ X` a quasi-compact open subspace and `T ⊆ |X|` a closed subset such that
@@ -669,9 +699,8 @@ where `P` is a perfect object of `D(𝒪_W)` supported on `T ∩ W`. Then there 
 direct summand of `R|_W` in `D(𝒪_W)` compatibly with `α` and `β|_W`: there are
 `s : P ⟶ R|_W` and `r : R|_W ⟶ P` with `s ≫ r = 𝟙 P` and `s ≫ β|_W = α`. -/
 @[stacks 09IV]
-theorem exists_isPerfect_retract_restrict_of_supported
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+theorem exists_isPerfect_retract_restrict_of_supported (X : AlgebraicSpaces B S hS)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (W : Subfunctor X.1) (hW : IsOpenSubspace B S hS W)
     (hWqc : IsQuasiCompactSpace B S hS W.toFunctor) (T : Set (points B S hS X.1))
     (hT : IsClosed T)
@@ -697,7 +726,7 @@ theorem exists_isPerfect_retract_restrict_of_supported
         s ≫ (etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
           (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.map β = α := by
   obtain ⟨R, β, hR, hRT, C, e, -, hβ⟩ :=
-    exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts hZ X hXqc hXqs W hW hWqc
+    exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts X hXqc hXqs W hW hWqc
       T hT hTqc E P hP hPT α
   exact ⟨R, β, hR, hRT, biprod.inl ≫ e.inv, e.hom ≫ biprod.fst, by simp, by simp [hβ]⟩
 

@@ -2,72 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeSpec/QuasicoherentSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.Algebra.Category.Ring.Constructions
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 public import SchemeTheory.ConstructionsOfSchemes.RelativeSpec.PullbackSquare
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
 
 /-!
 # Restriction squares of the relative spectrum of a quasi-coherent algebra
 
-Let `X` be a scheme and let `A` be a sheaf of commutative `𝒪_X`-algebras whose underlying
-module is quasi-coherent. For nested affine opens `U ≤ U'` of `X` this file proves that the
-square
+Let `X` be a scheme and let `A` be a sheaf of commutative `𝒪_X`-algebras whose underlying module is
+quasi-coherent. For nested affine opens `U ≤ U'` of `X` the square
 ```
 Spec A(U)  ⟶  Spec A(U')
    ↓              ↓
    U       ⟶      U'
 ```
-is cartesian, which is Stacks Tag 01LN.
+is cartesian ([Stacks, Tag 01LN]).
 
 ## Main definitions
 
-* `DCAG.RelativeSpec.AlgebraSheaf` is a sheaf of commutative algebras over the structure
-  sheaf of a scheme, with `AlgebraSheaf.ringSheaf`, `AlgebraSheaf.structureMap` and
-  `AlgebraSheaf.underlyingModule` extracting the underlying sheaf of rings, the structure
-  morphism of sheaves of rings and the underlying `𝒪_X`-module.
-* `DCAG.RelativeSpec.AlgebraSheaf.IsQuasicoherent` is quasi-coherence of that module, and
-  `DCAG.RelativeSpec.RelativeSpecSituation` bundles a scheme together with a quasi-coherent
-  algebra over it.
-* `DCAG.RelativeSpec.AlgebraSheaf.algebraSections`,
-  `DCAG.RelativeSpec.AlgebraSheaf.algebraRestrict` and
-  `DCAG.RelativeSpec.AlgebraSheaf.algebraSectionsOfLE` are the three algebra structures on
+* `DCAG.RelativeSpec.AlgebraSheaf`: A sheaf of commutative `𝒪_X`-algebras on a scheme `X`, i.e. a
+  sheaf of commutative rings together with a morphism from the structure sheaf.
+* `DCAG.RelativeSpec.AlgebraSheaf.IsQuasicoherent`: An algebra sheaf is quasi-coherent when its
+  underlying module is quasi-coherent.
+* `DCAG.RelativeSpec.AlgebraSheaf.algebraSections`, `DCAG.RelativeSpec.AlgebraSheaf.algebraRestrict`
+  and `DCAG.RelativeSpec.AlgebraSheaf.algebraSectionsOfLE` are the three algebra structures on
   sections of an algebra sheaf over nested opens, and
   `DCAG.RelativeSpec.AlgebraSheaf.isScalarTower_sections` and
-  `DCAG.RelativeSpec.AlgebraSheaf.isScalarTower_restrict` are the two scalar towers they
-  form.
+  `DCAG.RelativeSpec.AlgebraSheaf.isScalarTower_restrict` are the two scalar towers they form.
 
 ## Main results
 
-* `DCAG.RelativeSpec.AlgebraSheaf.isPushout_sections` is the algebraic content: for a
-  quasi-coherent algebra and affine opens `U ≤ U'`, the sections form a pushout square
-  `A(U) = A(U') ⊗_{Γ(X, U')} Γ(X, U)` of commutative rings.
-* `DCAG.RelativeSpec.AlgebraSheaf.isPushout_app_map` is the same statement in `CommRingCat`.
-* `DCAG.RelativeSpec.isPullback_specMap_restriction` is Tag 01LN.
-
-## Implementation notes
-
-The whole content is the identification of Mathlib's `Algebra.IsPushout`, which is by
-definition an `IsBaseChange` statement, with the base-change statement
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.isBaseChange_restrictₗ` for the underlying
-module. The `Γ(X, U)`-module structure on the sections of `AlgebraSheaf.underlyingModule A`
-over `U` is obtained by restriction of scalars along the structure morphism, and the
-`Γ(X, U)`-algebra structure `AlgebraSheaf.algebraSections` on the same sections is obtained
-from the same ring map by `RingHom.toAlgebra`; the two induced module structures agree
-definitionally, so `AlgebraSheaf.isPushout_sections` is literally
-`isBaseChange_restrictₗ` for the underlying module, and no transport is needed.
-
-From there `CommRingCat.isPushout_of_isPushout` produces the categorical pushout square of
-rings (after a `CategoryTheory.IsPushout.flip`, since that lemma orients the square with the
-map of structure sheaves on the first edge), and `isPullback_specMap_of_isPushout` turns it
-into the cartesian square of spectra.
+* `DCAG.RelativeSpec.AlgebraSheaf.isPushout_sections`: For a quasi-coherent algebra sheaf and nested
+  affine opens `U ≤ U'`, the sections over `U` are the base change of the sections over `U'`, i.e.
+  `A(U) = A(U') ⊗_{Γ(X, U')} Γ(X, U)`.
+* `DCAG.RelativeSpec.AlgebraSheaf.isPushout_app_map`: The pushout square of `isPushout_sections`, as
+  a pushout square in `CommRingCat`: for a quasi-coherent algebra sheaf and nested affine opens `U ≤
+  U'`, the square formed by the structure morphisms of `A` at `U'` and `U` and the two restriction
+  maps is a pushout.
+* `DCAG.RelativeSpec.isPullback_specMap_restriction`: For nested affine opens `U ⊆ U'` of the base
+  of a relative spectrum situation, the square formed by the spectra of the sections of the
+  quasi-coherent algebra, the two open subschemes, and their canonical restriction morphisms is
+  cartesian.
 
 ## References
 
@@ -86,8 +66,7 @@ universe u
 namespace DCAG.RelativeSpec
 
 /-- A sheaf of commutative `𝒪_X`-algebras on a scheme `X`, i.e. a sheaf of commutative rings
-together with a morphism from the structure sheaf. -/
-@[ega "0 4.1.3" "special case"]
+together with a morphism from the structure sheaf. See also [EGA, 0 4.1.3]. -/
 abbrev AlgebraSheaf (X : Scheme.{u}) := Under X.sheaf
 
 namespace AlgebraSheaf
@@ -234,5 +213,3 @@ theorem isPullback_specMap_restriction (s : RelativeSpecSituation.{u})
     (AlgebraSheaf.isPushout_app_map s.algebra hU hU' h)
 
 end DCAG.RelativeSpec
-
-end

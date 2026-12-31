@@ -2,48 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorRaisedRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.Categories.Pullback
+public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.QuasiFiniteFactorization
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlatComp
+public import Preliminaries.CommutativeAlgebra.QuasiFinite.Descent
+public import Preliminaries.CommutativeAlgebra.Smooth.InfinitesimalLifting
+public import Preliminaries.CommutativeAlgebra.Smooth.Syntomic
+public import Preliminaries.CommutativeAlgebra.Unramified.Properties
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
 public import Preliminaries.ModulesOnSites.Sheaf.TensorLocallyFree
 public import Preliminaries.ModulesOnSites.Sheaf.TensorRaisedSymmetry
+public import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Criteria
+public import Preliminaries.MoreOnAlgebra.Etale.Height
+public import Preliminaries.MoreOnAlgebra.FaithfullyFlatDescent
+public import Preliminaries.SetTheory.EssentiallySmallSchemes
+public import Preliminaries.Topology.Separation.IsolatedPoint
 
 /-!
-# The tensor product commutes with restriction to a slice site
-
-Testing a local property of a tensor product on a covering needs the tensor product formed on a
-slice site to be the restriction to that slice of the tensor product formed on the whole site.
-`DCAG.SheafOfModules.TensorLocalProperties.tensorOverIso` is that comparison for the tensor
-product whose module universe equals the universe of the ring sheaf.  This file proves it for
-`DCAG.SheafOfModules.Tensor.sheafTensor`, the Stacks 0GMW tensor product, whose module universe
-is independent of the universe of the ring sheaf — which is the form needed at the raised
-universe in which a global presentation lives.
-
-## Main results
-
-* `DCAG.SheafOfModules.TensorRaised.presheafTensorRestrictIso`: the objectwise tensor product of
-  presheaves of modules commutes with restriction to a slice, which is computed objectwise.
-* `DCAG.SheafOfModules.TensorRaised.tensorOverRaisedIso`: **the tensor product of sheaves of
-  modules commutes with restriction to a slice.**
-
-## Implementation notes
-
-Both sides are sheafifications on the slice site: the left one of the objectwise tensor product of
-the restrictions, the right one — being a restriction of a sheafification — of the restriction of
-the objectwise tensor product.  The first receives the unit of its own sealed sheafification
-`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction` and the second the restriction of
-the sealed sheafification unit on the whole site, which is locally bijective because
-restriction along a cocontinuous functor preserves local injectivity and surjectivity.  The two
-sources are identified objectwise, so
-`DCAG.SheafOfModules.UliftTensor.isoOfLocallyBijective` applies.
-
-## References
-
-* [Stacks Project, Tag 0GMW](https://stacks.math.columbia.edu/tag/0GMW)
-* [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
+# The tensor product commutes with restriction to an object
 -/
 
 @[expose] public section
@@ -61,16 +42,14 @@ open DCAG.SheafOfModules.UliftTensor
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
-/-- Restriction of presheaves of modules to a slice site, at a module universe independent of the
-universe of the ring presheaf. -/
+/-- The restriction of presheaves of modules to an object. -/
 noncomputable abbrev presheafRestrictionRaised (O : Cᵒᵖ ⥤ CommRingCat.{w}) (V : C) :
     PresheafOfModules.{z} (O ⋙ forget₂ CommRingCat RingCat) ⥤
       PresheafOfModules.{z} (((Over.forget V).op ⋙ O) ⋙ forget₂ CommRingCat RingCat) :=
   PresheafOfModules.pushforward.{z} (F := Over.forget V)
     (𝟙 (((Over.forget V).op ⋙ O) ⋙ forget₂ CommRingCat.{w} RingCat.{w}))
 
-/-- The objectwise tensor product of presheaves of modules commutes with restriction to a slice
-site: both are computed objectwise, so the comparison is the identity on sections. -/
+/-- The tensor product of presheaves of modules commutes with restriction to an object. -/
 noncomputable def presheafTensorRestrictIso (O : Cᵒᵖ ⥤ CommRingCat.{w}) (V : C)
     (A B : PresheafOfModules.{z} (O ⋙ forget₂ CommRingCat RingCat)) :
     PresheafOfModules.tensorObj (O := (Over.forget V).op ⋙ O)
@@ -81,8 +60,7 @@ noncomputable def presheafTensorRestrictIso (O : Cᵒᵖ ⥤ CommRingCat.{w}) (V
   PresheafOfModules.isoMk (fun _ ↦ Iso.refl _)
     (by intro X Y f; exact ModuleCat.tensor_ext fun x y ↦ rfl)
 
-/-- **The tensor product of sheaves of modules commutes with restriction to a slice site**, at a
-module universe independent of the universe of the ring sheaf. -/
+/-- The tensor product of sheaves of modules commutes with restriction to an object. -/
 noncomputable def tensorOverRaisedIso (R : Sheaf J CommRingCat.{w}) (V : C)
     [HasWeakSheafify J AddCommGrpCat.{z}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
@@ -114,5 +92,3 @@ noncomputable def tensorOverRaisedIso (R : Sheaf J CommRingCat.{w}) (V : C)
     (presheafTensorRestrictIso.{u, v, w, z} R.obj V A.val B.val)
 
 end DCAG.SheafOfModules.TensorRaised
-
-end

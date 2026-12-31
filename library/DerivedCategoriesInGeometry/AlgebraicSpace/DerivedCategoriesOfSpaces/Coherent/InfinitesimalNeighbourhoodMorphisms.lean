@@ -55,8 +55,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] ObjectProperty.preservesFiniteLimits_ι_of_isWeakSerreClass
   ObjectProperty.preservesFiniteColimits_ι_of_isWeakSerreClass
 
@@ -242,7 +240,7 @@ private def supportedPushDerivedIso (n : ℕ) :
 /-- The infinitesimal neighbourhoods of a closed subspace of a Noetherian space are Noetherian. -/
 theorem isNoetherianSpace_nthOrderNeighbourhood (n : ℕ) :
     IsNoetherianSpace (closedSubspaceSpace B S hS X (nthOrderNeighbourhood B S hS X Z n)) :=
-  isNoetherian_closedSubfunctor B S hS B.contains_terminal X hX
+  isNoetherian_closedSubfunctor B S hS X hX
     (nthOrderNeighbourhood B S hS X Z n).2
 
 omit hX in

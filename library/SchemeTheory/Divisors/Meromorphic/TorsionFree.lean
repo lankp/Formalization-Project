@@ -2,33 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Meromorphic/TorsionFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Serre.Defs
+public import Mathlib.RingTheory.Flat.Equalizer
+public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.AlgebraicGeometry.FunctionField
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.MoreOnAlgebra.TorsionFree
-public import SchemeTheory.Divisors.Reflexive.Basic
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortExactSequence
-public import Preliminaries.SheavesOfModules.Flat.Stalk
+public import SchemeTheory.Divisors.Reflexive.Basic
 
 /-!
-# Torsion-free quasi-coherent modules on an integral scheme
-
-Torsion freeness of a quasi-coherent module on an integral scheme is a local condition: it can
-be tested at every stalk, or on the sections over every affine open. It is stable under
-extensions, and every flat quasi-coherent module is torsion free.
+# Torsion-free modules on an integral scheme
 
 ## Main results
 
-* `AlgebraicGeometry.isTorsionFree_iff_forall_stalk`: torsion freeness is detected at stalks.
-* `AlgebraicGeometry.isTorsionFree_iff_forall_isAffineOpen`: torsion freeness is detected on
-  the sections over affine opens.
-* `AlgebraicGeometry.isTorsionFree_middle_of_shortExact`: torsion freeness passes to the middle
-  term of a short exact sequence.
+* `AlgebraicGeometry.isTorsionFree_iff_forall_stalk`: a quasi-coherent module is torsion free if
+  and only if its stalks are.
+* `AlgebraicGeometry.isTorsionFree_iff_forall_isAffineOpen`: it is so if and only if its sections
+  over affine opens are.
+* `AlgebraicGeometry.isTorsionFree_middle_of_shortExact`: an extension of torsion-free modules is
+  torsion free.
 
 ## References
 
@@ -47,8 +44,37 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A nonzero element of the stalk of the structure sheaf killing an element of the stalk of `F`
-comes from sections `a ≠ 0`, `b` over an affine open with `a • b = 0` and `b` of the given germ. -/
+/-- If an element of the local ring kills an element of the stalk of `F`, then near the point they
+are germs of sections `a`, `b` with `a • b = 0`. -/
+private theorem exists_smul_eq_zero_of_stalk {X : Scheme.{u}} (F : X.Modules) (x : X)
+    (r : X.presheaf.stalk x) (m : ↑(F.presheaf.stalk x))
+    (hkill :
+      letI : Module (X.presheaf.stalk x) ↑(F.presheaf.stalk x) :=
+        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
+          (R := X.presheaf) F.val x
+      r • m = 0) :
+    ∃ (W : X.Opens) (hxW : x ∈ W) (a : Γ(X, W)) (b : Γ(F, W)),
+      (X.presheaf.germ W x hxW).hom a = r ∧ F.presheaf.germ W x hxW b = m ∧ a • b = 0 := by
+  obtain ⟨W₁, hxW₁, a, rfl⟩ := X.presheaf.exists_germ_eq r
+  obtain ⟨W₂, hxW₂, b, rfl⟩ := F.presheaf.exists_germ_eq m
+  let W : X.Opens := W₁ ⊓ W₂
+  have hxW : x ∈ W := ⟨hxW₁, hxW₂⟩
+  let a₀ : Γ(X, W) := X.presheaf.map (homOfLE inf_le_left).op a
+  let b₀ : Γ(F, W) := F.presheaf.map (homOfLE inf_le_right).op b
+  have ha₀ := X.presheaf.germ_res_apply (homOfLE (inf_le_left : W ≤ W₁)) x hxW a
+  have hb₀ := F.presheaf.germ_res_apply (homOfLE (inf_le_right : W ≤ W₂)) x hxW b
+  have hkill₀ : F.presheaf.germ W x hxW (a₀ • b₀) = F.presheaf.germ W x hxW 0 :=
+    (PresheafOfModules.germ_smul F.val x W hxW a₀ b₀).trans
+      ((congrArg₂ (· • ·) ha₀ hb₀).trans (hkill.trans (map_zero _).symm))
+  obtain ⟨W', hxW', i, _, heq⟩ := F.presheaf.germ_eq x hxW hxW (a₀ • b₀) 0 hkill₀
+  refine ⟨W', hxW', X.presheaf.map i.op a₀, F.presheaf.map i.op b₀,
+    (X.presheaf.germ_res_apply i x hxW' a₀).trans ha₀,
+    (F.presheaf.germ_res_apply i x hxW' b₀).trans hb₀, ?_⟩
+  rw [← F.map_smul]
+  simpa using heq
+
+/-- If a nonzero element of the local ring kills an element of the stalk of `F`, then on an affine
+open neighbourhood the latter is the germ of a section killed by a nonzero function. -/
 private theorem exists_affine_smul_eq_zero_of_stalk
     {X : Scheme.{u}} [IsIntegral X] (F : X.Modules) (x : X)
     (r : X.presheaf.stalk x) (m : ↑(F.presheaf.stalk x)) (hr : r ≠ 0)
@@ -59,51 +85,23 @@ private theorem exists_affine_smul_eq_zero_of_stalk
       r • m = 0) :
     ∃ (V : X.Opens) (hxV : x ∈ V), IsAffineOpen V ∧ ∃ (a : Γ(X, V)) (b : Γ(F, V)),
       a ≠ 0 ∧ a • b = 0 ∧ F.presheaf.germ V x hxV b = m := by
-  let : Module (X.presheaf.stalk x) ↑(F.presheaf.stalk x) :=
-    PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-      (R := X.presheaf) F.val x
-  obtain ⟨W₁, hW₁, hxW₁, a, ha⟩ :=
-    X.presheaf.exists_le_germ_eq r (show x ∈ (⊤ : X.Opens) from Set.mem_univ x)
-  obtain ⟨W₂, hW₂, hxW₂, b, hb⟩ :=
-    F.presheaf.exists_le_germ_eq m (show x ∈ (⊤ : X.Opens) from Set.mem_univ x)
-  let W : X.Opens := W₁ ⊓ W₂
-  have hxW : x ∈ W := ⟨hxW₁, hxW₂⟩
-  let i₁ := homOfLE (inf_le_left : W ≤ W₁)
-  let i₂ := homOfLE (inf_le_right : W ≤ W₂)
-  let a₀ : Γ(X, W) := X.presheaf.map i₁.op a
-  let b₀ : Γ(F, W) := F.presheaf.map i₂.op b
-  have ha₀ : (X.presheaf.germ W x hxW).hom a₀ = r :=
-    (X.presheaf.germ_res_apply i₁ x hxW a).trans ha
-  have hb₀ : F.presheaf.germ W x hxW b₀ = m :=
-    (F.presheaf.germ_res_apply i₂ x hxW b).trans hb
-  have hkill₀ : F.presheaf.germ W x hxW (a₀ • b₀) = 0 := calc
-    _ = (X.presheaf.germ W x hxW).hom a₀ • F.presheaf.germ W x hxW b₀ :=
-      PresheafOfModules.germ_smul F.val x W hxW a₀ b₀
-    _ = 0 := by rw [ha₀, hb₀, hkill]
-  obtain ⟨W', hxW', iW'W, _, heq⟩ :=
-    F.presheaf.germ_eq x hxW hxW (a₀ • b₀) 0 (by simpa using hkill₀)
-  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW'⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxW' W'.isOpen
-  have hVW'le : V ≤ W' := hVW'
-  let a' : Γ(X, W') := X.presheaf.map iW'W.op a₀
-  let b' : Γ(F, W') := F.presheaf.map iW'W.op b₀
-  let aV : Γ(X, V) := X.presheaf.map (homOfLE hVW'le).op a'
-  let bV : Γ(F, V) := F.presheaf.map (homOfLE hVW'le).op b'
-  have haV : (X.presheaf.germ V x hxV).hom aV = r :=
-    ((X.presheaf.germ_res_apply (homOfLE hVW'le) x hxV a').trans
-      (X.presheaf.germ_res_apply iW'W x hxW' a₀)).trans ha₀
-  have hbV : F.presheaf.germ V x hxV bV = m :=
-    ((F.presheaf.germ_res_apply (homOfLE hVW'le) x hxV b').trans
-      (F.presheaf.germ_res_apply iW'W x hxW' b₀)).trans hb₀
-  have haV_ne : aV ≠ 0 := fun hz => hr (by rw [← haV, hz, map_zero])
-  have hkillW' : a' • b' = 0 := by
-    change (X.presheaf.map iW'W.op a₀) • (F.presheaf.map iW'W.op b₀) = 0
-    rw [← F.map_smul]
-    simpa using heq
-  have hkillV : aV • bV = 0 := by
-    simpa only [F.map_smul, map_zero] using
-      congrArg (F.presheaf.map (homOfLE hVW'le).op) hkillW'
-  exact ⟨V, hxV, hV, aV, bV, haV_ne, hkillV, hbV⟩
+  obtain ⟨W, hxW, a, b, ha, hb, hab⟩ := exists_smul_eq_zero_of_stalk F x r m hkill
+  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hxW W.isOpen
+  have hVW' : V ≤ W := hVW
+  have haV := (X.presheaf.germ_res_apply (homOfLE hVW') x hxV a).trans ha
+  refine ⟨V, hxV, hV, X.presheaf.map (homOfLE hVW').op a, F.presheaf.map (homOfLE hVW').op b,
+    fun hz ↦ hr (by rw [← haV, hz, map_zero]), ?_,
+    (F.presheaf.germ_res_apply (homOfLE hVW') x hxV b).trans hb⟩
+  rw [← F.map_smul, hab, map_zero]
+
+/-- On an integral scheme, a section killed by a nonzero function is a torsion section. -/
+private theorem isTorsionSection_of_smul_eq_zero {X : Scheme.{u}} [IsIntegral X] (F : X.Modules)
+    {V : X.Opens} {a : Γ(X, V)} {b : Γ(F, V)} (ha : a ≠ 0) (hab : a • b = 0) :
+    IsTorsionSection F b := fun y hy ↦
+  ⟨(X.presheaf.germ V y hy).hom a,
+    fun hay ↦ ha (germ_injective_of_isIntegral X y hy (by simpa using hay)),
+    (PresheafOfModules.germ_smul F.val y V hy a b).symm.trans
+      ((congrArg _ hab).trans (map_zero _))⟩
 
 /-- A quasi-coherent module on an integral scheme is torsion free precisely when its
 stalk at every point is torsion free over the local ring at that point. -/
@@ -121,24 +119,13 @@ theorem isTorsionFree_iff_forall_stalk
     let : Module (X.presheaf.stalk x) ↑(F.presheaf.stalk x) :=
       PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
         (R := X.presheaf) F.val x
-    refine Module.isTorsionFree_iff_smul_eq_zero.mpr fun r m hkill =>
-      or_iff_not_imp_left.mpr fun hr => ?_
+    refine Module.isTorsionFree_iff_smul_eq_zero.mpr fun r m hkill ↦
+      or_iff_not_imp_left.mpr fun hr ↦ ?_
     obtain ⟨V, hxV, -, aV, bV, haV_ne, hkillV, hbV⟩ :=
       exists_affine_smul_eq_zero_of_stalk F x r m hr hkill
-    have htors : IsTorsionSection F bV := by
-      intro y hy
-      let : Module (X.presheaf.stalk y) ↑(F.presheaf.stalk y) :=
-        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-          (R := X.presheaf) F.val y
-      exact ⟨(X.presheaf.germ V y hy).hom aV,
-        fun hay => haV_ne (germ_injective_of_isIntegral X y hy (by simpa using hay)),
-        calc
-          _ = (F.presheaf.germ V y hy) (aV • bV) :=
-            (PresheafOfModules.germ_smul F.val y V hy aV bV).symm
-          _ = 0 := by rw [hkillV, map_zero]⟩
-    rw [← hbV, hF _ _ htors, map_zero]
-  · refine fun hstalk => (isTorsionFree_iff F).2 fun U s hs =>
-      TopCat.Presheaf.IsSheaf.section_ext (U := Opposite.op U) F.isSheaf fun x hx => ?_
+    rw [← hbV, hF _ _ (isTorsionSection_of_smul_eq_zero F haV_ne hkillV), map_zero]
+  · refine fun hstalk ↦ (isTorsionFree_iff F).2 fun U s hs ↦
+      TopCat.Presheaf.IsSheaf.section_ext (U := Opposite.op U) F.isSheaf fun x hx ↦ ?_
     let : Module (X.presheaf.stalk x) ↑(F.presheaf.stalk x) :=
       PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
         (R := X.presheaf) F.val x
@@ -180,21 +167,21 @@ theorem isTorsionFree_iff_forall_isAffineOpen
   · intro hF U hU
     by_cases hne : Nonempty U
     · have : IsDomain Γ(X, U) := IsIntegral.component_integral U
-      refine ⟨fun r hr s t hst => sub_eq_zero.mp (hF _ _ fun x hx => ?_)⟩
+      refine ⟨fun r hr s t hst ↦ sub_eq_zero.mp (hF _ _ fun x hx ↦ ?_)⟩
       let : Module (X.presheaf.stalk x) ↑(F.presheaf.stalk x) :=
         PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
           (R := X.presheaf) F.val x
       exact ⟨(X.presheaf.germ U x hx).hom r,
-        fun hrx => (isRegular_iff_ne_zero).mp hr
+        fun hrx ↦ (isRegular_iff_ne_zero).mp hr
           (germ_injective_of_isIntegral X x hx (by simpa using hrx)),
         calc
           _ = (F.presheaf.germ U x hx) (r • (s - t)) :=
             (PresheafOfModules.germ_smul F.val x U hx r (s - t)).symm
           _ = 0 := by rw [smul_sub, sub_eq_zero.mpr hst, map_zero]⟩
-    · exact ⟨fun r hr s t hst => TopCat.Presheaf.IsSheaf.section_ext (U := Opposite.op U)
-        F.isSheaf fun x hx => (hne ⟨⟨x, hx⟩⟩).elim⟩
-  · refine fun hF U s hs =>
-      TopCat.Presheaf.IsSheaf.section_ext (U := Opposite.op U) F.isSheaf fun x hx => ?_
+    · exact ⟨fun r hr s t hst ↦ TopCat.Presheaf.IsSheaf.section_ext (U := Opposite.op U)
+        F.isSheaf fun x hx ↦ (hne ⟨⟨x, hx⟩⟩).elim⟩
+  · refine fun hF U s hs ↦
+      TopCat.Presheaf.IsSheaf.section_ext (U := Opposite.op U) F.isSheaf fun x hx ↦ ?_
     obtain ⟨V, hxV, iVU, iVU', heq⟩ := F.presheaf.germ_eq x hx hx s 0 (by
       simpa using germ_eq_zero_of_affine_sections_torsionFree F hF s x hx hs)
     refine ⟨V, iVU.le, hxV, ?_⟩
@@ -209,7 +196,7 @@ lemma isTorsionFree_middle_of_shortExact {X : Scheme.{u}} [IsIntegral X]
     (h₁ : IsTorsionFree S.X₁)
     (h₃ : IsTorsionFree S.X₃) :
     IsTorsionFree S.X₂ := by
-  refine (isTorsionFree_iff_forall_stalk _).mpr fun x => ?_
+  refine (isTorsionFree_iff_forall_stalk _).mpr fun x ↦ ?_
   let := DCAG.SheafOfModules.FlatShortExact.stalkModule S.X₁ x
   let := DCAG.SheafOfModules.FlatShortExact.stalkModule S.X₂ x
   let := DCAG.SheafOfModules.FlatShortExact.stalkModule S.X₃ x
@@ -220,6 +207,6 @@ lemma isTorsionFree_middle_of_shortExact {X : Scheme.{u}} [IsIntegral X]
   obtain ⟨f, g, hf, hfg, _⟩ := DCAG.SheafOfModules.FlatShortExact.stalkShortExact S hS x
   change Module.IsTorsionFree (X.presheaf.stalk x) (DCAG.SheafOfModules.FlatShortExact.abStalk
     S.X₂ x)
-  exact isTorsionFree_of_injective_of_exact f g hf hfg
+  exact Module.isTorsionFree_of_injective_of_exact f g hf hfg
 
 end AlgebraicGeometry

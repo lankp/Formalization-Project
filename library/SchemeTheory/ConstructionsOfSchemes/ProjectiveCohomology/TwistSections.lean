@@ -2,71 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveCohomology/TwistSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import Preliminaries.CohomologyOfSheaves.CechToCohomology.AcyclicCovering
 public import SchemeTheory.CohomologyOfSchemes.ProjectiveCohomology.Basic
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
-import SchemeTheory.Divisors.ProjClosedSubschemeKernel
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Divisors.ProjClosedSubschemeKernel
 
 /-!
 # Sections of a twist of the structure sheaf on a standard open of `Proj`
 
-Let `A = ⨁_{d ≥ 0} 𝒜 d` be a graded ring and let `f ∈ 𝒜 k` be homogeneous of degree `k > 0`.
-This file identifies the sections of the twist `𝒪_{Proj A}(d)` over the standard open `D₊(f)`
-with the degree-`d` part of the localization `A[1/f]`, and shows that the family of degree
-parts really is a grading of `A[1/f]` by `ℤ`.
-
-The degree-`d` part is described concretely: it consists of the *single* fractions `a / fᵐ` with
-`a` homogeneous of degree `m * k + d`. That this set of fractions is already closed under
-addition and under multiplication by degree-zero fractions — so that no sums have to be taken —
-is the content of the comparison with
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.GradedModuleDegreeZeroLocalization`, which is defined
-as the span of those fractions.
-
-Specialized to the polynomial ring `A = R[T₀, …, Tₙ]` and to `f = T_{i₀} ⋯ T_{i_p}` a product of
-homogeneous coordinates, this is the identification
+Let `A = ⨁_{d ≥ 0} 𝒜 d` be a graded ring and let `f ∈ 𝒜 k` with `k > 0`. The localization `A[1/f]`
+is graded by `ℤ`, with the fractions `a / fᵐ`, `a` homogeneous of degree `m * k + d`, in degree `d`;
+this part is the module of sections of the twist `𝒪_{Proj A}(d)` over `D₊(f)`. For the polynomial
+ring this gives
 
 `Γ(D₊(T_{i₀} ⋯ T_{i_p}), 𝒪(d)) = (R[T₀, …, Tₙ, 1/(T_{i₀} ⋯ T_{i_p})])_d`
 
-of the Čech term appearing in the proof of [Stacks, Tag 01XT]. The standard open is the
-intersection of the coordinate charts `D₊(T_{i_j})`, by
-`DCAG.ProjectiveCohomology.iInf_basicOpen_eq_basicOpen_prod`.
+([Stacks, Tag 01XT]).
 
 ## Main definitions
 
-* `DCAG.ProjectiveCohomology.awayGrading`: the degree-`d` part of `A[1/f]`, as the set of
-  fractions `a / fᵐ` with `a` homogeneous of degree `m * k + d`.
+* `DCAG.ProjectiveCohomology.awayGrading`: The degree `d` part of the localization `A[1/f]` of a
+  graded ring at a homogeneous element of degree `k`: the fractions `a / fᵐ` whose numerator is
+  homogeneous of degree `m
 
 ## Main results
 
-* `DCAG.ProjectiveCohomology.mem_degreeZeroLocalization_twistGrading_iff`: the span defining
-  `A(d)₍f₎` is already the explicit set of fractions.
-* `DCAG.ProjectiveCohomology.sectionsTwistEquivAwayGrading`: **the sections of `𝒪(d)` over
-  `D₊(f)` are the degree-`d` part of `A[1/f]`.**
-* `DCAG.ProjectiveCohomology.coe_sectionsTwistEquivAwayGrading`: that identification is the
-  underlying map of the `A₍f₎`-linear equivalence `associatedModuleSheafStandardOpenEquiv`.
-
-The Laurent monomial basis of `R[T₀, …, Tₙ, 1/(T_{i₀} ⋯ T_{i_p})]`, its `ℤ^{n+1}`-graded
-description, is `DCAG.PartialLaurent.basisProdX`.
-
-## Implementation notes
-
-The degree parts are `AddSubgroup`s of the module localization `LocalizedModule.Away f A`,
-packaged as `Submodule ℤ` by `AddSubgroup.toIntSubmodule` so that the family has the same shape
-as `AlgebraicGeometry.ProjectiveSpectrum.Proj.integerGrading` and is eligible to carry a
-`DirectSum.Decomposition`. `LocalizedModule.Away f A` rather than `Localization.Away f` is used
-because that is where `GradedModuleDegreeZeroLocalization` lives.
-
-Two degenerate cases have to be carried through. A homogeneous element can lie in two different
-graded pieces only if it is zero, and a power of `f` can be zero, in which case the localization
-is the zero module; `localizedModule_eq_zero_of_pow_eq_zero` disposes of that branch.
-
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.mul_mem_integerGrading` comes from the private import
-`SchemeTheory.Divisors.ProjClosedSubschemeKernel`. Its natural home is
-`SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist`, where `integerGrading` is defined.
+* `DCAG.ProjectiveCohomology.mem_degreeZeroLocalization_twistGrading_iff`: An element of `A[1/f]`
+  lies in the degree-zero localization of the shifted module `A(d)` if and only if it is a fraction
+  `a / fᵐ` with `a` homogeneous of degree `m
+* `DCAG.ProjectiveCohomology.sectionsTwistEquivAwayGrading`: The sections of `𝒪_{Proj A}(d)` over
+  the standard open `D₊(f)` are the part of degree `d` of the localization `A[1/f]` ([Stacks, Tag
+  01M6 (3)], [Stacks, Tag 01XT]).
+* `DCAG.ProjectiveCohomology.coe_sectionsTwistEquivAwayGrading`: `sectionsTwistEquivAwayGrading` is
+  the underlying map of an `A₍f₎`-linear equivalence, namely of the `HomogeneousLocalization.Away 𝒜
+  f`-linear equivalence `associatedModuleSheafStandardOpenEquiv`.
 
 ## References
 
@@ -109,8 +85,8 @@ private theorem mul_mem_integerGrading_add_mul {x a : A} {c n m N : ℕ} {d : �
 
 /-- The degree `d` part of the localization `A[1/f]` of a graded ring at a homogeneous element
 of degree `k`, as an additive subgroup of the module localization: the fractions `a / fᵐ` whose
-numerator is homogeneous of degree `m * k + d`. -/
-@[ega "II 2.2.1", ega "II 2.2.7" "partial, special case", ega "II 8.2.1" "special case"]
+numerator is homogeneous of degree `m * k + d`. See also [EGA, II 2.2.7], [EGA, II 8.2.1]. -/
+@[ega "II 2.2.1"]
 def awayGradingAddSubgroup (hf : f ∈ 𝒜 k) (d : ℤ) :
     AddSubgroup (LocalizedModule.Away f A) where
   carrier := {z | ∃ (m : ℕ) (a : A), a ∈ integerGrading 𝒜 ((m * k : ℕ) + d) ∧
@@ -132,8 +108,9 @@ def awayGradingAddSubgroup (hf : f ∈ 𝒜 k) (d : ℤ) :
     exact ⟨m, -a, neg_mem h, LocalizedModule.mk_neg.symm⟩
 
 /-- The degree `d` part of the localization `A[1/f]` of a graded ring at a homogeneous element
-of degree `k`: the fractions `a / fᵐ` whose numerator is homogeneous of degree `m * k + d`. -/
-@[ega "II 2.2.1", ega "II 8.2.1" "special case"]
+of degree `k`: the fractions `a / fᵐ` whose numerator is homogeneous of degree `m * k + d`. See
+also [EGA, II 8.2.1]. -/
+@[ega "II 2.2.1"]
 def awayGrading (hf : f ∈ 𝒜 k) (d : ℤ) : Submodule ℤ (LocalizedModule.Away f A) :=
   AddSubgroup.toIntSubmodule (awayGradingAddSubgroup 𝒜 hf d)
 
@@ -155,10 +132,27 @@ theorem pow_degree_eq (hf : f ∈ 𝒜 k) {m c : ℕ} (hm : f ^ m ∈ 𝒜 c) :
   · exact Or.inr
       (DirectSum.degree_eq_of_mem_mem 𝒜 hm (by simpa using SetLike.pow_mem_graded m hf) h0)
 
-/-- **The span defining the degree-`d` part is already the set of single fractions.**
-An element of `A[1/f]` lies in the degree-zero localization of the shifted module `A(d)` exactly
-when it is a fraction `a / fᵐ` with `a` homogeneous of degree `m * k + d`. -/
-@[ega "II 8.2.7" "partial", ega "II 8.2.9" "partial"]
+/-- The degree `d` part of `A[1/f]` is stable under multiplication by homogeneous fractions of
+degree zero. -/
+theorem smul_mem_awayGrading (hf : f ∈ 𝒜 k) (d : ℤ)
+    (r : HomogeneousLocalization 𝒜 (Submonoid.powers f)) {z : LocalizedModule.Away f A}
+    (hz : z ∈ awayGrading 𝒜 hf d) : r • z ∈ awayGrading 𝒜 hf d := by
+  obtain ⟨m, a, ha, rfl⟩ := hz
+  obtain ⟨⟨i, num, ⟨x, hden⟩, hx⟩, rfl⟩ := HomogeneousLocalization.mk_surjective r
+  obtain ⟨j, hj⟩ := id hx
+  obtain rfl : f ^ j = x := hj
+  change Localization.mk (num : A) (⟨f ^ j, j, rfl⟩ : Submonoid.powers f) •
+    LocalizedModule.mk a (⟨f ^ m, m, rfl⟩ : Submonoid.powers f) ∈ _
+  rcases pow_degree_eq 𝒜 hf hden with h0 | hij
+  · convert zero_mem (awayGrading 𝒜 hf d)
+    exact localizedModule_eq_zero_of_pow_eq_zero h0 _
+  · rw [LocalizedModule.mk_smul_mk, show (⟨f ^ j, j, rfl⟩ * ⟨f ^ m, m, rfl⟩ : Submonoid.powers f) =
+      ⟨f ^ (j + m), j + m, rfl⟩ from Subtype.ext (pow_add f j m).symm]
+    exact mk_mem_awayGrading 𝒜 hf (mul_mem_integerGrading_add_mul 𝒜 num.2 hij ha rfl)
+
+/-- An element of `A[1/f]` lies in the degree-zero localization of the shifted module `A(d)` if and
+only if it is a fraction `a / fᵐ` with `a` homogeneous of degree `m * k + d`. See also [EGA, II
+8.2.7], [EGA, II 8.2.9]. -/
 theorem mem_degreeZeroLocalization_twistGrading_iff (hf : f ∈ 𝒜 k) (d : ℤ)
     (z : LocalizedModule.Away f A) :
     z ∈ GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 d) f ↔
@@ -179,31 +173,7 @@ theorem mem_degreeZeroLocalization_twistGrading_iff (hf : f ∈ 𝒜 k) (d : ℤ
         simpa using ha
     | zero => exact zero_mem _
     | add x y _ _ hx hy => exact add_mem hx hy
-    | smul r x _ hx =>
-      obtain ⟨m, a, ha, rfl⟩ := hx
-      obtain ⟨⟨i, num, den, hden⟩, rfl⟩ := HomogeneousLocalization.mk_surjective r
-      have hden' : ∃ j, f ^ j = (den : A) := hden
-      obtain ⟨j, hj⟩ := hden'
-      have hsmul : HomogeneousLocalization.mk
-            (⟨i, num, den, hden⟩ : HomogeneousLocalization.NumDenSameDeg 𝒜
-              (Submonoid.powers f)) •
-            LocalizedModule.mk a (⟨f ^ m, by exact ⟨m, rfl⟩⟩ : Submonoid.powers f) =
-          Localization.mk (num : A) (⟨(den : A), hden⟩ : Submonoid.powers f) •
-            LocalizedModule.mk a (⟨f ^ m, by exact ⟨m, rfl⟩⟩ : Submonoid.powers f) := rfl
-      rw [hsmul]
-      rcases pow_degree_eq 𝒜 hf (show f ^ j ∈ 𝒜 i by rw [hj]; exact den.2) with h0 | hik
-      · convert zero_mem (awayGrading 𝒜 hf d)
-        exact localizedModule_eq_zero_of_pow_eq_zero h0 _
-      · have hval : Localization.mk (num : A) (⟨(den : A), hden⟩ : Submonoid.powers f) •
-              LocalizedModule.mk a (⟨f ^ m, by exact ⟨m, rfl⟩⟩ : Submonoid.powers f) =
-            LocalizedModule.mk ((num : A) * a)
-              (⟨f ^ (j + m), by exact ⟨j + m, rfl⟩⟩ : Submonoid.powers f) := by
-          rw [LocalizedModule.mk_smul_mk]
-          refine congrArg₂ _ (by simp [smul_eq_mul]) (Subtype.ext ?_)
-          simpa [← hj] using (pow_add f j m).symm
-        rw [hval]
-        refine mk_mem_awayGrading 𝒜 hf ?_
-        exact mul_mem_integerGrading_add_mul 𝒜 num.2 hik ha rfl
+    | smul r x _ hx => exact smul_mem_awayGrading 𝒜 hf d r hx
   · rintro ⟨m, a, ha, rfl⟩
     refine Submodule.subset_span ⟨k, m, hf, a, ?_, rfl⟩
     have he : m • (k : ℤ) + d = ((m * k : ℕ) : ℤ) + d := by
@@ -219,10 +189,8 @@ section Sections
 variable {σ : Type*} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {f : A} {k : ℕ}
 
-/-- **The sections of `𝒪_{Proj A}(d)` over the standard open `D₊(f)` are the degree-`d` part of
-the localization `A[1/f]`.** This is the identification of the Čech terms in the proof of
-[Stacks, Tag 01XT]; it is [Stacks, Tag 01M6] part (3) for the shifted module `A(d)`, combined
-with the description of the degree-`d` part as single fractions. -/
+/-- The sections of `𝒪_{Proj A}(d)` over the standard open `D₊(f)` are the part of degree `d` of the
+localization `A[1/f]` ([Stacks, Tag 01M6 (3)], [Stacks, Tag 01XT]). -/
 def sectionsTwistEquivAwayGrading (hf : f ∈ 𝒜 k) (hk : 0 < k) (d : ℤ) :
     ((twistingSheaf 𝒜 d).val.obj (op (ProjectiveSpectrum.basicOpen 𝒜 f))) ≃+
       awayGrading 𝒜 hf d where
@@ -244,9 +212,9 @@ def sectionsTwistEquivAwayGrading (hf : f ∈ 𝒜 k) (hk : 0 < k) (d : ℤ) :
     refine Subtype.ext ?_
     simp
 
-/-- **`sectionsTwistEquivAwayGrading` is the underlying map of an `A₍f₎`-linear equivalence**,
-namely of the `HomogeneousLocalization.Away 𝒜 f`-linear equivalence
-`associatedModuleSheafStandardOpenEquiv`. -/
+/-- `sectionsTwistEquivAwayGrading` is the underlying map of an `A₍f₎`-linear equivalence, namely of
+the `HomogeneousLocalization.Away 𝒜 f`-linear equivalence `associatedModuleSheafStandardOpenEquiv`.
+-/
 theorem coe_sectionsTwistEquivAwayGrading (hf : f ∈ 𝒜 k) (hk : 0 < k) (d : ℤ)
     (s : (twistingSheaf 𝒜 d).val.obj (op (ProjectiveSpectrum.basicOpen 𝒜 f))) :
     ((sectionsTwistEquivAwayGrading 𝒜 hf hk d s : LocalizedModule.Away f A)) =
@@ -263,9 +231,8 @@ variable (R : Type u) [CommRing R]
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- An intersection of finitely many coordinate standard opens of `Proj R[T₀, …, Tₙ]`, read in
-the homogeneous spectrum rather than in the scheme. -/
-@[ega "II 2.3.3" "special case"]
+/-- The intersection of finitely many coordinate standard opens of `Proj R[T₀, …, Tₙ]`, in the
+homogeneous spectrum. See also [EGA, II 2.3.3]. -/
 theorem iInf_projectiveSpectrum_basicOpen_X {n r : ℕ} (s : Fin (r + 1) → Fin (n + 1)) :
     (⨅ j, ProjectiveSpectrum.basicOpen
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) (MvPolynomial.X (s j))) =
@@ -276,5 +243,3 @@ theorem iInf_projectiveSpectrum_basicOpen_X {n r : ℕ} (s : Fin (r + 1) → Fin
 end Polynomial
 
 end DCAG.ProjectiveCohomology
-
-end

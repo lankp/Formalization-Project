@@ -6,24 +6,10 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Mathlib.Algebra.Algebra.Rat
-public import Mathlib.AlgebraicGeometry.Geometrically.Integral
-public import Mathlib.AlgebraicGeometry.Group.Affine
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
-public import Mathlib.RingTheory.FiniteType
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
 public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Composite
 public import SchemeTheory.MoreOnGroupoidSchemes.Groupoids.OverField.Morphisms.Dimension
-public import SchemeTheory.Varieties.FibreDimension
-public import Preliminaries.Topology.Dimension.LocalKrullDim
 public import SchemeTheory.Varieties.Defs.Basic
-public import SchemeTheory.Varieties.Geometrically.IrreducibleSeparablyClosed
-public import SchemeTheory.Varieties.Geometrically.Reduced
 
 /-!
 # Products of varieties

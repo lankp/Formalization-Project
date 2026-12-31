@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Syntomic/RingHomProperty.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -16,38 +16,18 @@ public import Preliminaries.CommutativeAlgebra.Syntomic.BaseChange
 public import Preliminaries.CommutativeAlgebra.Syntomic.Morphisms
 
 /-!
-# Syntomic ring maps, and the morphism property they define
-
-A ring homomorphism is syntomic when it is syntomic as an algebra map for the induced algebra
-structure. This property is local in Mathlib's sense, respects isomorphisms, is stable under
-base change, and contains the identities; consequently syntomicity of a morphism of schemes is
-`affineLocally` of syntomicity of ring maps, which is recorded as a `HasRingHomProperty`
-instance.
+# Syntomic ring maps
 
 ## Main definitions
 
-* `RingHom.Syntomic` is syntomicity of a ring homomorphism.
+* `RingHom.Syntomic`: a ring map is syntomic.
 
 ## Main results
 
-* `RingHom.syntomic_propertyIsLocal`: syntomicity of ring maps is local.
-* `RingHom.syntomic_isStableUnderBaseChange`: syntomicity of ring maps is stable under base
-  change.
-* `AlgebraicGeometry.Syntomic.hasRingHomProperty`: a morphism of schemes is syntomic exactly
-  when it is affine-locally given by syntomic ring maps.
-
-## Implementation notes
-
-This is the single copy of the ring-map side of syntomicity. The characterizations,
-composition, base change and open-immersion results for syntomic morphisms are all consequences
-of the `HasRingHomProperty` instance proved here, together with Mathlib's general theory of
-morphism properties defined by properties of ring maps.
-
-The bridge is built by `HasRingHomProperty.locally_of_iff`, which matches the pointwise affine
-definition of `AlgebraicGeometry.SyntomicAt` against `RingHom.Locally RingHom.Syntomic`, and
-then transported by `HasRingHomProperty.copy` along
-`RingHom.locally_iff_of_localizationSpanTarget`, so the recorded ring-map property is
-`RingHom.Syntomic` itself rather than its local closure.
+* `RingHom.syntomic_propertyIsLocal`: being syntomic is a local property of ring maps.
+* `RingHom.syntomic_isStableUnderBaseChange`: syntomic ring maps are stable under base change.
+* `AlgebraicGeometry.Syntomic.hasRingHomProperty`: a morphism of schemes is syntomic if and only if
+  its ring maps on affine opens are.
 
 ## References
 
@@ -62,17 +42,16 @@ universe u
 
 namespace RingHom
 
-/-- A ring homomorphism is **syntomic** if it is syntomic as an algebra map for the algebra
-structure it induces. -/
+/-- A ring map `R → S` is *syntomic* if `S` is a syntomic `R`-algebra. -/
 def Syntomic {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S) : Prop :=
   letI := f.toAlgebra
   Algebra.Syntomic R S
 
-/-- Unfolding of `RingHom.Syntomic`. -/
+/-- The definition of a syntomic ring map. -/
 theorem syntomic_iff {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S) :
     f.Syntomic ↔ letI := f.toAlgebra; Algebra.Syntomic R S := Iff.rfl
 
-/-- A ring isomorphism is syntomic. -/
+/-- An isomorphism of rings is syntomic. -/
 theorem Syntomic.of_ringEquiv {R S : Type u} [CommRing R] [CommRing S] (e : R ≃+* S) :
     e.toRingHom.Syntomic := by
   let : Algebra R S := e.toRingHom.toAlgebra
@@ -80,7 +59,7 @@ theorem Syntomic.of_ringEquiv {R S : Type u} [CommRing R] [CommRing S] (e : R �
     (show R ≃ₐ[R] S from { e with commutes' := fun _ => rfl })
   exact Algebra.Smooth.syntomic R S
 
-/-- The composition of syntomic ring maps is syntomic. -/
+/-- A composition of syntomic ring maps is syntomic. -/
 private theorem syntomic_comp {R S T : Type u} [CommRing R] [CommRing S] [CommRing T]
     {f : R →+* S} {g : S →+* T} (hf : f.Syntomic) (hg : g.Syntomic) : (g.comp f).Syntomic := by
   let : Algebra R S := f.toAlgebra
@@ -91,7 +70,7 @@ private theorem syntomic_comp {R S T : Type u} [CommRing R] [CommRing S] [CommRi
   have : Algebra.Syntomic S T := hg
   exact Algebra.Syntomic.comp R S T
 
-/-- The structure map of a principal localization is syntomic. -/
+/-- The localization at one element is syntomic. -/
 private theorem syntomic_algebraMap_of_away {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     (r : R) [IsLocalization.Away r S] : (algebraMap R S).Syntomic := by
   have : Algebra.Smooth R S := Algebra.Smooth.of_isLocalization_Away r
@@ -99,12 +78,12 @@ private theorem syntomic_algebraMap_of_away {R S : Type u} [CommRing R] [CommRin
   rw [toAlgebra_algebraMap]
   exact Algebra.Smooth.syntomic R S
 
-/-- Syntomicity of ring maps is invariant under pre- and post-composition with isomorphisms. -/
+/-- Being syntomic is invariant under isomorphisms of the source and the target. -/
 theorem syntomic_respectsIso : RingHom.RespectsIso (@Syntomic.{u}) :=
   ⟨fun _ e hφ => syntomic_comp hφ (Syntomic.of_ringEquiv e),
     fun _ e hφ => syntomic_comp (Syntomic.of_ringEquiv e) hφ⟩
 
-/-- Simultaneous principal localization preserves syntomicity. -/
+/-- Syntomic ring maps are preserved by localization at one element. -/
 theorem syntomic_localizationAwayPreserves :
     RingHom.LocalizationAwayPreserves (@Syntomic.{u}) := by
   intro R S instR instS f r R' S' instR' instS' algRR' algSS' hlocR hlocS hf
@@ -123,8 +102,8 @@ theorem syntomic_localizationAwayPreserves :
   have : Algebra.Syntomic R S := (syntomic_iff f).mp hf
   exact Algebra.IsPushout.syntomic R S R' S'
 
-/-- Syntomicity of ring maps is stable under composition with a principal localization on
-either side. -/
+/-- Syntomic ring maps are stable under composition with localizations at one element on both sides.
+-/
 theorem syntomic_stableUnderCompositionWithLocalizationAway :
     RingHom.StableUnderCompositionWithLocalizationAway (@Syntomic.{u}) := by
   constructor
@@ -135,7 +114,8 @@ theorem syntomic_stableUnderCompositionWithLocalizationAway :
     have := hlocST
     exact syntomic_comp hf (syntomic_algebraMap_of_away (S := T) s)
 
-/-- Syntomicity of ring maps descends from a principal open cover of the target. -/
+/-- A ring map is syntomic if its composites with the localizations of the target at elements
+generating the unit ideal are. -/
 theorem syntomic_ofLocalizationSpanTarget :
     RingHom.OfLocalizationSpanTarget (@Syntomic.{u}) := by
   intro R S _ _ f s hs h
@@ -156,7 +136,7 @@ theorem syntomic_ofLocalizationSpanTarget :
         ((syntomic_iff _).mp (h ⟨g i, hts (t.equivFin.symm i).property⟩))).2)
   exact (RingHom.syntomic_iff_flat_and_isLocalCompleteIntersection f).mpr ⟨hflat, hci⟩
 
-/-- Syntomicity of ring maps is a local property in Mathlib's sense. -/
+/-- Being syntomic is a local property of ring maps. -/
 theorem syntomic_propertyIsLocal :
     RingHom.PropertyIsLocal (@Syntomic.{u}) :=
   { localizationAwayPreserves := syntomic_localizationAwayPreserves
@@ -166,7 +146,7 @@ theorem syntomic_propertyIsLocal :
     StableUnderCompositionWithLocalizationAwayTarget :=
       syntomic_stableUnderCompositionWithLocalizationAway.2 }
 
-/-- Syntomicity of ring maps is stable under base change. -/
+/-- Syntomic ring maps are stable under base change. -/
 theorem syntomic_isStableUnderBaseChange :
     RingHom.IsStableUnderBaseChange (@Syntomic.{u}) := by
   intro R S R' S' _ _ _ _ _ _ _ _ _ _ _ _ hf
@@ -174,7 +154,7 @@ theorem syntomic_isStableUnderBaseChange :
   rw [toAlgebra_algebraMap] at hf ⊢
   exact Algebra.IsPushout.syntomic R S R' S'
 
-/-- Identity ring maps are syntomic. -/
+/-- Identities of rings are syntomic. -/
 theorem syntomic_containsIdentities : RingHom.ContainsIdentities (@Syntomic.{u}) :=
   fun R _ => Syntomic.of_ringEquiv (RingEquiv.refl R)
 
@@ -182,8 +162,7 @@ end RingHom
 
 namespace AlgebraicGeometry
 
-/-- A morphism of schemes is syntomic exactly when it is affine-locally given by syntomic ring
-maps. -/
+/-- A morphism of schemes is syntomic if and only if its ring maps on affine opens are syntomic. -/
 instance Syntomic.hasRingHomProperty :
     HasRingHomProperty (@Syntomic.{u}) (@RingHom.Syntomic.{u}) := by
   have hlocal := RingHom.syntomic_propertyIsLocal

@@ -2,34 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ReesAlgebraTotalModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.UngradedRealizationModule
-public import SchemeTheory.Divisors.ReesAlgebraModule
+import Preliminaries.Tags.EgaSgaAttribute
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.GradedAlgebraToAlgebraSheaf
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Divisors.ReesAlgebraSheaf
 
 /-!
-# The total module of the Rees graded module of an ideal sheaf
+# The Rees algebra as a sheaf of commutative algebras
 
-Let `X` be a scheme, `ℐ ⊆ 𝒪_X` an ideal sheaf and `ℱ` an `𝒪_X`-module. The Rees algebra
-`𝓑 = ⨁ₙ ℐⁿ` (`DCAG.Blowup.reesGradedAlgebra`) is graded-commutative, so the graded `𝓑`-module
-`⨁ₙ ℐⁿℱ` (`DCAG.Blowup.reesGradedModule`) has a total module, a sheaf of modules over the
-ungraded sheaf of rings `⨁ₙ ℐⁿ`.
+Let `ℐ` be an ideal sheaf on a scheme `X`. The Rees algebra `⨁ₙ ℐⁿ` is commutative, so it is a sheaf
+of commutative algebras over `𝒪_X`.
 
 ## Main definitions
 
-* `DCAG.Blowup.isCommutative_reesGradedAlgebra`: the Rees algebra of an ideal sheaf is
-  graded-commutative.
-* `DCAG.Blowup.reesAlgebraSheaf`: the Rees algebra as a sheaf of commutative algebras over
-  `𝒪_X`, whose sheaf of rings is `DCAG.Blowup.reesUngradedSheaf`
-  (`DCAG.Blowup.ringSheaf_reesAlgebraSheaf`).
+* `DCAG.Blowup.reesAlgebraSheaf`
 
 ## References
 
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
+* [Stacks Project, Tag 01CF](https://stacks.math.columbia.edu/tag/01CF)
 * [Stacks Project, Tag 0897](https://stacks.math.columbia.edu/tag/0897)
 * [Stacks Project, Tag 02O8](https://stacks.math.columbia.edu/tag/02O8)
 -/
@@ -44,16 +39,16 @@ namespace DCAG.Blowup
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
-/-- The Rees algebra `⨁ₙ ℐⁿ` of an ideal sheaf is graded-commutative. -/
+/-- The Rees algebra of an ideal sheaf is commutative as a graded algebra. -/
 instance isCommutative_reesGradedAlgebra :
     (reesGradedAlgebra I).IsCommutative :=
-  ⟨fun i j U x y => reesMultiplication_comm I i j U x y⟩
+  ⟨fun i j U x y ↦ reesMultiplication_comm I i j U x y⟩
 
-/-- The Rees algebra of an ideal sheaf, as a sheaf of commutative algebras over `𝒪_X`. -/
+/-- The Rees algebra `⨁ₙ ℐⁿ` as a sheaf of commutative algebras over `𝒪_X`. -/
 @[sga "2 XII 4.2" "partial"]
 noncomputable abbrev reesAlgebraSheaf : DCAG.RelativeSpec.AlgebraSheaf X :=
   DCAG.RelativeSpec.gradedAlgebraSheaf X (reesGradedAlgebra I)
-    (fun i j W a b => reesMultiplication_comm I i j W a b)
+    (fun i j W a b ↦ reesMultiplication_comm I i j W a b)
 
 end DCAG.Blowup
 

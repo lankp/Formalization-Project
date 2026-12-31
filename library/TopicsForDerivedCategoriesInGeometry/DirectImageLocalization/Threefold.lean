@@ -5,10 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceWeakSerre
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedCohomologicalDimensionPlus
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ReesProjBaseChangeComposition
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Basic
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Dimension.FibreClosure
-public import Preliminaries.Topology.Dimension.KrullSupplement
-public import Preliminaries.Topology.Intersection.Projections.MovingFamilyDimension
+public import Preliminaries.Topology.Dimension.Krull
+public import Preliminaries.Topology.Dimension.NowhereDense
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Defs
 
 /-!
@@ -66,7 +71,7 @@ private theorem dimension_pullback_eq_zero_of_isIso (f : Y ⟶ X) [IsIso f] (s :
     (ObjectProperty.ι (IsAlgebraicSpace B S hS)).map_isIso (pullback.snd f s.hom)
   rw [dimension_eq_of_iso B S hS (pullback f s.hom).2 s.space.2 (asIso (pullback.snd f s.hom).hom),
     ← topologicalKrullDim_points_eq_dimension_of_isDecentSpace B S hS s.space.2 hs,
-    topologicalKrullDim_eq_zero_of_subsingleton]
+    topologicalKrullDim_eq_zero_of_discreteTopology_nonempty]
 
 namespace IsBirationalHom
 

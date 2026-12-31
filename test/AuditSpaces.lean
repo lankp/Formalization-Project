@@ -347,8 +347,8 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 -- AxiomMath, the derived tensor data: the compatibility with shifts and its transports
 #print axioms CategoryTheory.Localization.commShift₂Int_of_lifting₂
 #print axioms DCAG.SheafOfModules.toTensorCurried_commShift₂Int
-#print axioms CochainComplex.DerivedTensor.comparison_commShift_left_of_iso
-#print axioms CochainComplex.DerivedTensor.comparison_commShift_right_of_iso
+#print axioms CochainComplex.KFlatBifunctor.comparisonRight_commShift_left
+#print axioms CochainComplex.KFlatBifunctor.comparisonRight_commShift_right
 #print axioms DCAG.AlgebraicSpace.exists_isClosedPt_mem_closure
 -- Weak approximability of `D_{V(I)}(A)`
 -- (`library/DerivedCategoriesInGeometry/Scheme/WeakApproximability/`)
@@ -781,3 +781,9 @@ subset of `propext`, `Classical.choice`, `Quot.sound`.
 #print axioms CategoryTheory.Functor.isZero_obj_of_prop_obj
 -- (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleSheafify.lean`):
 #print axioms AlgebraicGeometry.Space.SmallEtale.instHasSheafifyAddCommGrpCat
+-- (`library/Preliminaries/DerivedCategories/ConeHomology.lean`):
+#print axioms DerivedCategory.mono_homologyFunctor_map_hom₃
+-- (`library/Preliminaries/DerivedCategories/HomAcyclic.lean`):
+#print axioms DerivedCategory.nonempty_hom_shift_equiv
+-- (`library/Preliminaries/Categories/Limits/SigmaDesc.lean`):
+#print axioms CategoryTheory.Limits.isIso_map_sigmaDesc_of_isZero

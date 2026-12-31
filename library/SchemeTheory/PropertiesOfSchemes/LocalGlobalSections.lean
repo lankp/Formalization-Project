@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import SchemeTheory.PropertiesOfSchemes.Normal
 import SchemeTheory.PropertiesOfSchemes.NormalConnectedIntegral

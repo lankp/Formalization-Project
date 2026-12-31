@@ -2,178 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/QuasiCoherent/ZariskiEssSurj.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Sites.Descent.DescentDataPrime
+public import SchemeTheory.Descent.QuasiCoherent.Zariski
 public import SchemeTheory.Descent.QuasiCoherent.ZariskiGluing
 
 /-!
-# Gluing sheaves of modules along a Zariski covering family
+# Gluing sheaves of modules along an open covering
 
-This file proves the remaining half of Sheaves, Section 00AK for sheaves of modules on a
-scheme: the gluing of the **sheaves** themselves, as opposed to the gluing of morphisms
-between them, which is
-`library/SchemeTheory/Descent/QuasiCoherent/ZariskiGluing.lean`.  In the language of
-descent data the statement is
-`(AlgebraicGeometry.modulePullbackPseudofunctor.toDescentData f).EssSurj` for a family of open
-immersions `f i : Y i ⟶ S` with `⨆ i, (f i).opensRange = ⊤`, and
-`DCAG.Descent.isEffective_of_essSurj_zariski` turns it into the effectivity half of Stacks
-023E, with no quasi-coherence side condition.
+A descent datum for sheaves of modules relative to a family of open immersions whose images cover a
+scheme `S` comes from a sheaf of modules on `S`: its sections over `V` are the families of sections
+of the members over the preimages of `V` that agree on the overlaps after the transitions.  Hence
+quasi-coherent descent data for such a family are effective.
 
 ## Main definitions
 
-* `DCAG.Descent.pushUnit`: for `g : Z ⟶ S`, `h : Z' ⟶ Z` and `h ≫ g = g'`, the pushforward
-  along `g` of the unit of `AlgebraicGeometry.Scheme.Modules.pullbackPushforwardAdjunction` at
-  `h`, as a natural transformation `g_* ⟶ h^* ⋙ g'_*` of functors `Z.Modules ⥤ S.Modules`.
-* `DCAG.Descent.pullbackCompHom`: the comparison `c^* h^* A ⟶ k^* A` attached to a
-  factorisation `c ≫ h = k`, with its invertibility.
-* `DCAG.Descent.glueMatched`: for families `β i j : P i ⟶ B i j` and `γ i j : P j ⟶ B i j`
-  of morphisms of `𝒪_S`-modules, **the sheaf of modules of families of sections matched by
-  `β` and `γ`**, realized as the multiequalizer of the multicospan `P i ⟶ B i j ⟵ P j`.
-  This is the object that the gluing of sheaves of modules along a Zariski covering family
-  produces; its sections are described by `DCAG.Descent.glueMatchedπ_app_injective` and
-  `DCAG.Descent.exists_glueMatchedπ_app`.
+* `DCAG.Descent.pushUnit`: the comparison `g_* A ⟶ (h ≫ g)_* h^* A`.
+* `DCAG.Descent.glueMatched`: the sheaf of modules of matched families of sections.
+* `DCAG.Descent.glueModule`: the sheaf of modules glued from a descent datum.
 
 ## Main results
 
-* `DCAG.Descent.unit_pullbackPushforwardAdjunction_comp`: the **unit cocycle**.  The unit of
-  the pullback-pushforward adjunction at a composite `c ≫ h` is the composite of the units at
-  `h` and at `c`, transported by
-  `AlgebraicGeometry.Scheme.Modules.pushforwardComp` and
-  `AlgebraicGeometry.Scheme.Modules.pullbackComp`.  This is a mate computation, resting on
-  Mathlib's `AlgebraicGeometry.Scheme.Modules.conjugateEquiv_pullbackComp_inv`, and it is the
-  one non-formal ingredient of this file.
-* `DCAG.Descent.pushUnit_comp`: consequently `DCAG.Descent.pushUnit` is itself compatible
-  with composition.  This is what lets a piece of a descent datum be restricted to a smaller
-  open in two steps, and it is `DCAG.Descent.descentShrink`'s characterisation.
-* `DCAG.Descent.isIso_pushUnit_app_app`: for an open immersion `h` the comparison is
-  invertible on sections over an open whose preimage lies in the range of `h`; at the
-  inclusions of opens this is `DCAG.Descent.isIso_descentRestrictUnit_app`.
-* `DCAG.Descent.pullHom_eq'`: `CategoryTheory.Pseudofunctor.LocallyDiscreteOpToCat.pullHom`
-  for `AlgebraicGeometry.modulePullbackPseudofunctor`, written out with
-  `AlgebraicGeometry.Scheme.Modules.pullbackComp`.  It holds by `rfl`; this generalises
-  `DCAG.Descent.pullHom_eq`, which is the case of a single morphism, to a morphism between
-  pullbacks along two different morphisms.
-* `DCAG.Descent.glueMatchedπ_app_injective` and `DCAG.Descent.exists_glueMatchedπ_app`:
-  over every open `V`, a section of `DCAG.Descent.glueMatched` *is* a family
-  `s i : Γ(P i, V)` with `(β i j).app V (s i) = (γ i j).app V (s j)`.  Note that the factors
-  of that product are modules over *different* rings `Γ(S, V ⊓ U i)`, which is why
-  `library/Preliminaries/SheavesOnSpaces/Glueing/AlgebraicStructure.lean` (Stacks 00AM), which glues
-  sheaves of modules over a *fixed* ring, does not apply.
-* `DCAG.Descent.essSurj_toDescentData_of_opens`: **the reduction of the general statement to
-  the case of a family of inclusions of opens.**  Given essential surjectivity of the descent
-  functor for every family `(W j).ι` of inclusions of opens covering a scheme, it holds for an
-  arbitrary family of open immersions with covering images, at an arbitrary index universe.
-  This uses the Zariski prestack instance
-  `DCAG.Descent.isPrestack_modulePullbackPseudofunctor` through Mathlib's
-  `CategoryTheory.Pseudofunctor.DescentData.isEquivalence_toDescentData_of_sieve_le`, and it
-  is what removes the universe difficulty: the images of a family indexed by any type are
-  indexed by a subtype of `S.Opens`, hence by a type in the universe of the schemes.
-* `DCAG.Descent.essSurj_toDescentData_opens`: **the gluing of sheaves of modules along a
-  family of inclusions of opens.**  For any family `U : I → S.Opens` — no covering hypothesis
-  is needed — the descent functor is essentially surjective, the preimage of a descent datum
-  `D` being `DCAG.Descent.glueModule D`.
-* `DCAG.Descent.essSurj_toDescentData_zariski`: consequently, by
-  `DCAG.Descent.essSurj_toDescentData_of_opens`, the descent functor is essentially
-  surjective for an arbitrary Zariski covering family, at an arbitrary index universe.
-* `DCAG.Descent.isEffective_zariski`, tagged `@[stacks 023E "zariski_effectivity"]`, and
-  `DCAG.Descent.isEffective_openCover`: **the effectivity half of Stacks 023E**, obtained
-  from the previous item through `DCAG.Descent.isEffective_of_essSurj_zariski`.  Together
-  with `DCAG.Descent.nonempty_fullyFaithful_canonicalDescentFunctor_zariski` of
-  `library/SchemeTheory/Descent/QuasiCoherent/ZariskiGluing.lean` this is all of
-  Stacks 023E for the Zariski topology.
-
-Stacks 023T is *not* a consequence: it is a statement about the **fpqc** topology, and the
-reductions it would be deduced from need
-`DCAG.Descent.qcohPseudofunctor.IsStack AlgebraicGeometry.Scheme.fpqcTopology`, which a
-Zariski instance cannot supply.
-
-## The shape of the gluing argument
-
-Let `D` be a descent datum for a family `U : I → S.Opens`, and write `Γ(a, V)` for the
-sections of `D.obj a` over `(U a).ι ⁻¹ᵁ V`.  The glued module is the multiequalizer
-`DCAG.Descent.glueModule` of the multicospan `DCAG.Descent.glueFst`,
-`DCAG.Descent.glueSnd` over the pairwise overlaps, so a section of it over `V` is a family
-of sections of the `D.obj a` over `V` matched by the transitions of `D`.
-
-1. Over an open `V ≤ U i` the `i`-th projection is bijective
-   (`DCAG.Descent.bijective_glueMatchedπ_app_glue`).  Injectivity holds because
-   `DCAG.Descent.glueSnd D i j` is invertible on sections over `V`
-   (`DCAG.Descent.isIso_glueSnd_app`), so the `j`-th component of a section is determined by
-   its `i`-th one.  For surjectivity the `j`-th component of the preimage of `t` is the image
-   of `t` under `glueFst D i j` followed by the inverse of `glueSnd D i j`, and the matching
-   condition for a pair `(j, k)` is `DCAG.Descent.glueFst_app_eq_glueSnd_app`: all three
-   overlaps are compared down to `U i ⊓ U j ⊓ U k` by `DCAG.Descent.exists_glueShrink`,
-   where `DCAG.Descent.glueTransition_comp` closes the argument, and the comparison for the
-   pair `(j, k)` is invertible over `V` precisely because `V ≤ U i`.
-2. Hence `(Scheme.Modules.restrictFunctor (U i).ι).map` of that projection is an isomorphism
-   (`DCAG.Descent.isIso_restrictFunctor_map_glueMatchedπ`), and
-   `DCAG.Descent.exists_pullbackIso` converts it into an isomorphism
-   `e i : (Scheme.Modules.pullback (U i).ι).obj (glueModule D) ≅ D.obj i` whose adjunct is the
-   projection.
-3. The descent-datum compatibility of the `e i` is checked over the *chosen* pullbacks
-   `DCAG.Descent.chosenPullbackOpens`, `DCAG.Descent.chosenPullback₃Opens` through
-   `CategoryTheory.Pseudofunctor.DescentData'.isoMk` and
-   `CategoryTheory.Pseudofunctor.DescentData'.descentDataEquivalence`.  There it is
-   `DCAG.Descent.descentData_comm_of_unit`: the two adjuncts agree after
-   `DCAG.Descent.pushUnit`, which is the multiequalizer condition
-   `DCAG.Descent.glueMatchedπ_comp`, and the adjunction bijection along `(U i ⊓ U j).ι` is
-   injective.
-
-## Implementation notes
-
-As in `ZariskiGluing.lean`, every comparison is stated so that the opens appearing in a
-composite are *syntactically* the same: the unit is pushed all the way down to `S`, so that
-each arrow is `AlgebraicGeometry.Scheme.Modules.Hom.app _ V` for one fixed open `V` of the
-base, and all the category-theoretic work happens one level up, between morphisms of
-`AlgebraicGeometry.Scheme.Modules`.
-
-Several statements below are proved at the level of natural transformations and then read on
-sections, rather than the other way round: a `rw` against a lemma stated for
-`AlgebraicGeometry.Scheme.Modules` does not fire on a term typed at
-`↑(AlgebraicGeometry.modulePullbackPseudofunctor.obj _)`, because the two carry different
-`CategoryTheory.Category` instances which are only definitionally equal.  Term-level
-`Eq.trans`, `congrArg` and `exact` check at default transparency and are used instead.
-
-Three devices keep this file inside the kernel's budget; removing any
-one of them turns a declaration below into a `(kernel) deterministic timeout`.
-
-* The comparison between the restrictions to `W` and to a smaller `W'` — morally
-  `DCAG.Descent.descentShrink` — is never written out at the inclusions of opens.  It is
-  produced as an **existential**, `DCAG.Descent.exists_restrictShrink`, from three lemmas
-  whose statements are the three clauses verbatim, so that nothing has to be compared.
-* `CategoryTheory.Pseudofunctor.LocallyDiscreteOpToCat.pullHom` appears only in statements
-  whose morphisms are *variables* (`DCAG.Descent.pullbackCompHom_comp_pullHom`); at
-  `AlgebraicGeometry.Scheme.homOfLE` it is expensive.  Likewise `D.obj` and `D.hom` are
-  retyped once and for all by `DCAG.Descent.descentObj` and `DCAG.Descent.descentHom`,
-  and the gluing works with `DCAG.Descent.glueRestrict`,
-  `DCAG.Descent.glueRestrictUnit` and `DCAG.Descent.glueTransition` rather than with
-  `DCAG.Descent.descentRestrict` and its companions, which are spelled with `D.obj`.
-* Two proofs of one inequality of opens are interchangeable by proof irrelevance, but
-  `AlgebraicGeometry.Scheme.Modules.pullbackCongr` wraps the morphism they produce in an
-  `CategoryTheory.eqToIso`, and crossing the difference there costs about thirty seconds of
-  kernel time.  So `DCAG.Descent.exists_glueShrink` takes the inequalities as arguments and
-  its proof spells them exactly as the lemmas it feeds expect.
-
-A consequence of the second device is that `DCAG.Descent.descentRestrict`,
-`DCAG.Descent.descentRestrictUnit`, `DCAG.Descent.descentTransition`,
-`DCAG.Descent.descentShrink` and the lemmas about them are no longer used by the gluing:
-their `DCAG.Descent.descentObj`-spelled counterparts `DCAG.Descent.glueRestrict`,
-`DCAG.Descent.glueRestrictUnit` and `DCAG.Descent.glueTransition` are.  The two families
-are definitionally the same objects and morphisms.
-
-`DCAG.Descent.pullbackCompHom` and `DCAG.Descent.pullbackCongr_rfl_hom` duplicate, at the
-level of morphisms, `DCAG.Sites.pullbackCompIso` and
-`DCAG.Sites.pullbackCongr_rfl_hom_app` of
-`library/SchemeTheory/TopologiesOnSchemes/ZariskiQuasicoherentSheaf.lean`.  They are
-restated here rather than imported because that file belongs to the Stacks 03DT tree and
-pulling it into a descent foundation module would invert the import order.
+* `DCAG.Descent.essSurj_toDescentData_opens`: descent data for the inclusions of open subschemes
+  come from sheaves of modules.
+* `DCAG.Descent.essSurj_toDescentData_zariski`: the same for open immersions that cover the scheme.
+* `DCAG.Descent.isEffective_zariski`, `DCAG.Descent.isEffective_openCover`: quasi-coherent descent
+  data are effective.
 
 ## References
 
 * [Stacks Project, Tag 00AK](https://stacks.math.columbia.edu/tag/00AK)
-* [Stacks Project, Tag 023D](https://stacks.math.columbia.edu/tag/023D)
 * [Stacks Project, Tag 023E](https://stacks.math.columbia.edu/tag/023E)
 -/
 
@@ -193,8 +55,8 @@ variable {S Z Z' Z'' : Scheme.{u}}
 
 /-! ### The pushforward of a unit -/
 
-/-- The pushforward along `g : Z ⟶ S` of the unit of the pullback-pushforward adjunction at
-`h : Z' ⟶ Z`, for a factorisation `h ≫ g = g'`. -/
+/-- The comparison `g_* A ⟶ g'_* h^* A` for a factorization `h ≫ g = g'`: the pushforward along
+`g` of the unit `A ⟶ h_* h^* A`. -/
 def pushUnit (g : Z ⟶ S) (h : Z' ⟶ Z) (g' : Z' ⟶ S) (hg : h ≫ g = g') :
     pushforward g ⟶ pullback h ⋙ pushforward g' where
   app A := (pushforward g).map ((pullbackPushforwardAdjunction h).unit.app A) ≫
@@ -208,35 +70,28 @@ def pushUnit (g : Z ⟶ S) (h : Z' ⟶ Z) (g' : Z' ⟶ S) (hg : h ≫ g = g') :
     congr 2
     simp
 
-/-- The component of `DCAG.Descent.pushUnit` at `A`: the pushforward along `g` of the unit
-at `A`, followed by `AlgebraicGeometry.Scheme.Modules.pushforwardComp` and
-`AlgebraicGeometry.Scheme.Modules.pushforwardCongr`. -/
+/-- The component of `pushUnit` at a sheaf of modules `A`. -/
 theorem pushUnit_app (g : Z ⟶ S) (h : Z' ⟶ Z) (g' : Z' ⟶ S) (hg : h ≫ g = g') (A : Z.Modules) :
     (pushUnit g h g' hg).app A = (pushforward g).map
       ((pullbackPushforwardAdjunction h).unit.app A) ≫
       (pushforwardComp h g).hom.app _ ≫ (pushforwardCongr hg).hom.app _ := rfl
 
-/-- The comparison of pushforwards along equal morphisms is the identity when the equality is
-`rfl`. -/
+/-- The comparison of the pushforwards along equal morphisms is the identity if the morphisms are
+the same. -/
 @[simp]
 theorem pushforwardCongr_rfl_hom (f : Z ⟶ S) (hf : f = f) :
     (pushforwardCongr hf).hom = 𝟙 _ := by
   ext : 3
   simp
 
-/-- The comparison of pullbacks along equal morphisms is the identity when the equality is
-reflexive. -/
+/-- The comparison of the pullbacks along equal morphisms is the identity if the morphisms are
+the same. -/
 @[simp]
 theorem pullbackCongr_rfl_hom (f : Z ⟶ S) (hf : f = f) :
     (pullbackCongr hf).hom = 𝟙 _ := rfl
 
-/-- **The unit cocycle.**  The unit of the pullback-pushforward adjunction at a composite
-`c ≫ h` is the composite of the units at `h` and at `c`, transported along
-`AlgebraicGeometry.Scheme.Modules.pushforwardComp` and
-`AlgebraicGeometry.Scheme.Modules.pullbackComp`.
-
-This is a mate computation: `pullbackComp` conjugates to `pushforwardComp`, which is Mathlib's
-`AlgebraicGeometry.Scheme.Modules.conjugateEquiv_pullbackComp_inv`. -/
+/-- The unit of the adjunction of pullback and pushforward at a composition `c ≫ h` is the
+composition of the units at `h` and at `c`. -/
 theorem unit_pullbackPushforwardAdjunction_comp (h : Z' ⟶ Z) (c : Z'' ⟶ Z') (A : Z.Modules) :
     (pullbackPushforwardAdjunction (c ≫ h)).unit.app A =
       (pullbackPushforwardAdjunction h).unit.app A ≫
@@ -252,9 +107,7 @@ theorem unit_pullbackPushforwardAdjunction_comp (h : Z' ⟶ Z) (c : Z'' ⟶ Z') 
   conv_rhs => rw [← Category.assoc, ← Category.assoc, key]
   simp [← Functor.map_comp]
 
-/-- The comparison `c^* h^* A ⟶ k^* A` attached to a factorisation `c ≫ h = k`.  It is
-stated at variable morphisms, and instantiated at the inclusions of opens below: the
-instantiated form is free, whereas the composite written out at those inclusions is not. -/
+/-- The isomorphism `c^* h^* A ⟶ k^* A` for a factorization `c ≫ h = k`. -/
 def pullbackCompHom (c : Z'' ⟶ Z') (h : Z' ⟶ Z) (k : Z'' ⟶ Z) (hk : c ≫ h = k)
     (A : Z.Modules) :
     (pullback c).obj ((pullback h).obj A) ⟶ (pullback k).obj A :=
@@ -267,7 +120,7 @@ instance (c : Z'' ⟶ Z') (h : Z' ⟶ Z) (k : Z'' ⟶ Z) (hk : c ≫ h = k) (A :
   have h₂ : IsIso ((pullbackCongr hk).hom.app A) := ((pullbackCongr hk).app A).isIso_hom
   @IsIso.comp_isIso _ _ _ _ _ _ _ h₁ h₂
 
-/-- **`DCAG.Descent.pushUnit` is compatible with composition.** -/
+/-- The comparison `pushUnit` is compatible with composition. -/
 theorem pushUnit_comp (g : Z ⟶ S) (h : Z' ⟶ Z) (c : Z'' ⟶ Z') (g' : Z' ⟶ S) (g'' : Z'' ⟶ S)
     (k : Z'' ⟶ Z) (hg : h ≫ g = g') (hg' : c ≫ g' = g'') (hk : c ≫ h = k) (A : Z.Modules) :
     (pushUnit g k g'' (by rw [← hk, Category.assoc, hg, hg'])).app A =
@@ -288,16 +141,45 @@ theorem pushUnit_comp (g : Z ⟶ S) (h : Z' ⟶ Z) (c : Z'' ⟶ Z') (g' : Z' ⟶
   rw [Subsingleton.elim (eqToHom e) (𝟙 _)]
   simp
 
-/-- On sections over `V`, the component of `DCAG.Descent.pushUnit` for the factorisation
-`h ≫ g` at `A` is `DCAG.Descent.unitApp h A (g ⁻¹ᵁ V)`. -/
+/-- The unit `M ⟶ g_* g^* M` on the sections over an open `V`. -/
+def unitApp (g : Z ⟶ S) (M : S.Modules) (V : S.Opens) :
+    Γ(M, V) ⟶ Γ((pullback g ⋙ pushforward g).obj M, V) :=
+  ((pullbackPushforwardAdjunction g).unit.app M).app V
+
+/-- The restriction map of a presheaf along a morphism between equal opens is an isomorphism. -/
+private theorem isIso_presheaf_map_of_eq {C : Type*} [Category C] {T : TopCat}
+    (F : (Opens T)ᵒᵖ ⥤ C) {U V : Opens T} (f : U ⟶ V) (e : U = V) : IsIso (F.map f.op) := by
+  subst e
+  rw [Subsingleton.elim f (𝟙 _), op_id, F.map_id]
+  infer_instance
+
+/-- For an open immersion `g`, the unit `M ⟶ g_* g^* M` is an isomorphism on the sections over an
+open contained in the image of `g`. -/
+theorem isIso_unitApp (g : Z ⟶ S) [IsOpenImmersion g] (M : S.Modules) (V : S.Opens)
+    (hV : V ≤ g.opensRange) : IsIso (unitApp g M V) := by
+  have hV' : g ''ᵁ (g ⁻¹ᵁ V) = V := by
+    rw [Scheme.Hom.image_preimage_eq_opensRange_inf, inf_eq_right.2 hV]
+  have h₁ : IsIso (((restrictAdjunction g).unit.app M).app V) := by
+    rw [restrictAdjunction_unit_app_app]
+    exact isIso_presheaf_map_of_eq _ _ hV'
+  have h₂ : unitApp g M V = ((restrictAdjunction g).unit.app M).app V ≫
+      ((pushforward g).map ((restrictFunctorIsoPullback g).hom.app M)).app V :=
+    (congrArg (fun ψ ↦ Scheme.Modules.Hom.app ψ V)
+      (Adjunction.unit_leftAdjointUniq_hom_app (restrictAdjunction g)
+        (pullbackPushforwardAdjunction g) M)).symm
+  rw [h₂]
+  infer_instance
+
+/-- On the sections over `V`, the comparison `g_* A ⟶ (h ≫ g)_* h^* A` is the unit
+`A ⟶ h_* h^* A` on the sections over the preimage of `V`. -/
 theorem pushUnit_app_app (g : Z ⟶ S) (h : Z' ⟶ Z) (A : Z.Modules) (V : S.Opens) :
     ((pushUnit g h (h ≫ g) rfl).app A).app V = unitApp h A (g ⁻¹ᵁ V) := by
   simp only [pushUnit_app, unitApp, Scheme.Modules.Hom.comp_app,
     pushforward_map_app, pushforwardComp_hom_app_app, pushforwardCongr_rfl_hom, NatTrans.id_app]
   exact Category.comp_id _
 
-/-- **The comparison is invertible on sections over an open whose preimage lies in the range.**
-This is `DCAG.Descent.isIso_unitApp`, pushed forward to the base. -/
+/-- For an open immersion `h`, the comparison `g_* A ⟶ g'_* h^* A` is an isomorphism on the
+sections over an open whose preimage under `g` is contained in the image of `h`. -/
 theorem isIso_pushUnit_app_app (g : Z ⟶ S) (h : Z' ⟶ Z) [IsOpenImmersion h] (g' : Z' ⟶ S)
     (hg : h ≫ g = g') (A : Z.Modules) (V : S.Opens) (hV : g ⁻¹ᵁ V ≤ h.opensRange) :
     IsIso (((pushUnit g h g' hg).app A).app V) := by
@@ -305,19 +187,8 @@ theorem isIso_pushUnit_app_app (g : Z ⟶ S) (h : Z' ⟶ Z) [IsOpenImmersion h] 
   rw [pushUnit_app_app]
   exact isIso_unitApp h A _ hV
 
-/-- `DCAG.Descent.isIso_pushUnit_app_app` at the inclusion of an open `W ≤ Ua`, over an open
-`V` with `V ⊓ Ua ≤ W`. -/
-private theorem isIso_pushUnit_homOfLE_app_of_inf_le {S : Scheme.{u}} (Ua W V : S.Opens)
-    (haW : W ≤ Ua) (A : Ua.toScheme.Modules) (hV : V ⊓ Ua ≤ W) :
-    IsIso (((pushUnit Ua.ι (S.homOfLE haW) W.ι (S.homOfLE_ι haW)).app A).app V) := by
-  refine isIso_pushUnit_app_app Ua.ι (S.homOfLE haW) W.ι (S.homOfLE_ι haW) A V ?_
-  rw [Scheme.opensRange_homOfLE]
-  intro x hx
-  exact hV ⟨hx, x.2⟩
-
-/-- `CategoryTheory.Pseudofunctor.LocallyDiscreteOpToCat.pullHom` for
-`AlgebraicGeometry.modulePullbackPseudofunctor`, written out.  This generalises
-`DCAG.Descent.pullHom_eq` to a morphism between pullbacks along two different morphisms. -/
+/-- The pullback along `c` of a morphism `f₁^* M₁ ⟶ f₂^* M₂`, as a morphism
+`(c ≫ f₁)^* M₁ ⟶ (c ≫ f₂)^* M₂`, in terms of the comparison isomorphisms. -/
 theorem pullHom_eq' {Z₁ Z₂ Y Y' : Scheme.{u}} {M₁ : Z₁.Modules} {M₂ : Z₂.Modules}
     (f₁ : Y ⟶ Z₁) (f₂ : Y ⟶ Z₂) (φ : (pullback f₁).obj M₁ ⟶ (pullback f₂).obj M₂)
     (c : Y' ⟶ Y) (gf₁ : Y' ⟶ Z₁) (gf₂ : Y' ⟶ Z₂) (h₁ : c ≫ f₁ = gf₁) (h₂ : c ≫ f₂ = gf₂) :
@@ -327,19 +198,14 @@ theorem pullHom_eq' {Z₁ Z₂ Y Y' : Scheme.{u}} {M₁ : Z₁.Modules} {M₂ : 
   subst h₁ h₂
   rfl
 
-/-- `DCAG.Descent.pullbackCompHom c h k hk A` is the forward morphism of the composite of
-the isomorphisms `(pullbackComp c h).app A` and `(pullbackCongr hk).app A`. -/
+/-- The comparison `c^* h^* A ⟶ k^* A` as an isomorphism. -/
 theorem pullbackCompHom_eq_hom (c : Z'' ⟶ Z') (h : Z' ⟶ Z) (k : Z'' ⟶ Z) (hk : c ≫ h = k)
     (A : Z.Modules) :
     pullbackCompHom c h k hk A =
       ((pullbackComp c h).app A ≪≫ (pullbackCongr hk).app A).hom := rfl
 
-/-- **`DCAG.Descent.pullbackCompHom` intertwines a morphism of pullbacks with its pullback
-along a further morphism.**  The pullback is given as a separate argument `ψ` together with the
-equation identifying it with
-`CategoryTheory.Pseudofunctor.LocallyDiscreteOpToCat.pullHom`, so that neither the statement nor
-the conclusion mentions `pullHom`: at the inclusions of opens the latter is what makes a
-statement kernel-time out. -/
+/-- The comparisons `c^* f^* ⟶ (c ≫ f)^*` intertwine a morphism of pullbacks with its pullback
+along `c`. -/
 theorem pullbackCompHom_comp_pullHom {Z₁ Z₂ Y Y' : Scheme.{u}} {M₁ : Z₁.Modules} {M₂ : Z₂.Modules}
     (f₁ : Y ⟶ Z₁) (f₂ : Y ⟶ Z₂) (φ : (pullback f₁).obj M₁ ⟶ (pullback f₂).obj M₂)
     (c : Y' ⟶ Y) (gf₁ : Y' ⟶ Z₁) (gf₂ : Y' ⟶ Z₂) (h₁ : c ≫ f₁ = gf₁) (h₂ : c ≫ f₂ = gf₂)
@@ -360,36 +226,30 @@ section Matched
 variable {I : Type u} {P : I → S.Modules} {B : I → I → S.Modules}
   (β : ∀ i j, P i ⟶ B i j) (γ : ∀ i j, P j ⟶ B i j)
 
-/-- The multicospan `P i ⟶ B i j ⟵ P j` whose multiequalizer is
-`DCAG.Descent.glueMatched`. -/
+/-- The diagram `P i ⟶ B i j ⟵ P j`. -/
 def matchedIndex : Limits.MulticospanIndex (.prod I) S.Modules where
   left := P
   right := fun p ↦ B p.1 p.2
   fst := fun p ↦ β p.1 p.2
   snd := fun p ↦ γ p.1 p.2
 
-/-- **The sheaf of modules of families of sections matched by `β` and `γ`.**  This is the
-object that the gluing of sheaves of modules along a Zariski covering family produces: over
-an open `V` its sections are the families `s i : Γ(P i, V)` with
-`(β i j).app V (s i) = (γ i j).app V (s j)`, by
-`DCAG.Descent.glueMatchedπ_app_injective` and `DCAG.Descent.exists_glueMatchedπ_app`. -/
+/-- The sheaf of modules whose sections over `V` are the families of sections `s i` of the `P i`
+over `V` such that `β i j` and `γ i j` send `s i` and `s j` to the same section of `B i j`. -/
 def glueMatched : S.Modules := Limits.multiequalizer (matchedIndex β γ)
 
-/-- The `i`-th component of a section of `DCAG.Descent.glueMatched`. -/
+/-- The projection from the sheaf of matched families to `P i`. -/
 def glueMatchedπ (i : I) : glueMatched β γ ⟶ P i := Limits.Multiequalizer.ι (matchedIndex β γ) i
 
-/-- The components of a section of `DCAG.Descent.glueMatched` are matched by `β` and `γ`. -/
+/-- The projections of the sheaf of matched families are matched by `β` and `γ`. -/
 theorem glueMatchedπ_comp (i j : I) :
     glueMatchedπ β γ i ≫ β i j = glueMatchedπ β γ j ≫ γ i j :=
   Limits.Multiequalizer.condition (matchedIndex β γ) (i, j)
 
-/-- Sections over a fixed open `V`, as a functor `S.Modules ⥤ Ab`.  On objects it is
-`fun M ↦ Γ(M, V)` and on morphisms `fun φ ↦ φ.app V`, both by definition. -/
+/-- The functor of sections over an open `V`. -/
 def matchedSectionsFunctor (V : S.Opens) : S.Modules ⥤ Ab.{u} :=
   Scheme.Modules.toPresheaf S ⋙ (CategoryTheory.evaluation _ _).obj (op V)
 
-/-- Taking sections over an open preserves limits, being a composite of two functors that
-do. -/
+/-- Taking sections over an open preserves limits. -/
 instance preservesLimitsMatchedSectionsFunctor (V : S.Opens) :
     Limits.PreservesLimitsOfSize.{u, u} (matchedSectionsFunctor (S := S) V) := by
   have h : Limits.PreservesLimitsOfSize.{u, u}
@@ -397,42 +257,40 @@ instance preservesLimitsMatchedSectionsFunctor (V : S.Opens) :
   unfold matchedSectionsFunctor
   exact Limits.comp_preservesLimits _ _
 
-/-- The multicospan of abelian groups obtained from `DCAG.Descent.matchedIndex` by taking
-sections over `V`. -/
+/-- The diagram of the sections over `V` of the diagram `P i ⟶ B i j ⟵ P j`. -/
 def matchedSectionsIndex (V : S.Opens) : Limits.MulticospanIndex (.prod I) Ab.{u} where
   left i := Γ(P i, V)
   right p := Γ(B p.1 p.2, V)
   fst p := (β p.1 p.2).app V
   snd p := (γ p.1 p.2).app V
 
-/-- Taking sections over `V` of `DCAG.Descent.matchedIndex` is
-`DCAG.Descent.matchedSectionsIndex`. -/
+/-- The sections over `V` of the diagram `P i ⟶ B i j ⟵ P j` are `matchedSectionsIndex`. -/
 def matchedComparison (V : S.Opens) :
     (matchedIndex β γ).multicospan ⋙ matchedSectionsFunctor V ≅
       (matchedSectionsIndex β γ V).multicospan :=
   Limits.WalkingMulticospan.functorExt (fun _ ↦ Iso.refl _) (fun _ ↦ Iso.refl _)
 
-/-- The sections of `DCAG.Descent.glueMatched` over `V`, as a multifork. -/
+/-- The sections over `V` of the sheaf of matched families, as a multifork. -/
 def matchedSectionsMultifork (V : S.Opens) :
     Limits.Multifork (matchedSectionsIndex β γ V) :=
   (Limits.Cone.postcompose (matchedComparison β γ V).hom).obj
     ((matchedSectionsFunctor V).mapCone (Limits.Multiequalizer.multifork (matchedIndex β γ)))
 
-/-- `DCAG.Descent.matchedSectionsMultifork` is a limit multifork. -/
+/-- The sections over `V` of the sheaf of matched families are a limit. -/
 def matchedSectionsMultiforkIsLimit (V : S.Opens) :
     Limits.IsLimit (matchedSectionsMultifork β γ V) :=
   (Limits.IsLimit.postcomposeHomEquiv (matchedComparison β γ V) _).symm
     (Limits.isLimitOfPreserves (matchedSectionsFunctor V)
       (Limits.limit.isLimit (matchedIndex β γ).multicospan))
 
-/-- The sections of `DCAG.Descent.glueMatched` over `V` are the multiequalizer, in abelian
-groups, of the sections of the `P i` and of the `B i j` over `V`. -/
+/-- The sections over `V` of the sheaf of matched families are the multiequalizer of the sections
+of the `P i` and the `B i j`. -/
 def matchedSectionsIso (V : S.Opens) :
     Γ(glueMatched β γ, V) ≅ Limits.multiequalizer (matchedSectionsIndex β γ V) :=
   Limits.IsLimit.conePointUniqueUpToIso (matchedSectionsMultiforkIsLimit β γ V)
     (Limits.limit.isLimit _)
 
-/-- `DCAG.Descent.matchedSectionsIso` is compatible with the projections. -/
+/-- The isomorphism `matchedSectionsIso` is compatible with the projections. -/
 theorem matchedSectionsIso_hom_comp (V : S.Opens) (i : I) :
     (matchedSectionsIso β γ V).hom ≫ Limits.Multiequalizer.ι (matchedSectionsIndex β γ V) i =
       (glueMatchedπ β γ i).app V :=
@@ -440,8 +298,7 @@ theorem matchedSectionsIso_hom_comp (V : S.Opens) (i : I) :
     (Limits.limit.isLimit (matchedSectionsIndex β γ V).multicospan)
     (Limits.WalkingMulticospan.left i)).trans (Category.comp_id _)
 
-/-- **A section of `DCAG.Descent.glueMatched` over an open is determined by its
-components.** -/
+/-- A section of the sheaf of matched families is determined by its components. -/
 theorem glueMatchedπ_app_injective (V : S.Opens) {x y : Γ(glueMatched β γ, V)}
     (h : ∀ i, (glueMatchedπ β γ i).app V x = (glueMatchedπ β γ i).app V y) : x = y := by
   refine (ConcreteCategory.bijective_of_isIso (matchedSectionsIso β γ V).hom).1 ?_
@@ -450,8 +307,8 @@ theorem glueMatchedπ_app_injective (V : S.Opens) {x y : Γ(glueMatched β γ, V
   rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, hi]
   exact h i
 
-/-- **Every matched family of sections over an open comes from a section of
-`DCAG.Descent.glueMatched`.** -/
+/-- Every matched family of sections over an open comes from a section of the sheaf of matched
+families. -/
 theorem exists_glueMatchedπ_app (V : S.Opens) (s : ∀ i, Γ(P i, V))
     (hs : ∀ i j, (β i j).app V (s i) = (γ i j).app V (s j)) :
     ∃ x : Γ(glueMatched β γ, V), ∀ i, (glueMatchedπ β γ i).app V x = s i := by
@@ -470,62 +327,13 @@ theorem exists_glueMatchedπ_app (V : S.Opens) (s : ∀ i, Γ(P i, V))
 
 end Matched
 
-/-! ### Reduction to a family of opens -/
-
-/-- **Essential surjectivity of the descent functor for an arbitrary Zariski covering family
-reduces to the case of a family of inclusions of opens.**  The reduction is Mathlib's
-`CategoryTheory.Pseudofunctor.DescentData.isEquivalence_toDescentData_of_sieve_le`, whose
-standing prestack hypothesis is
-`DCAG.Descent.isPrestack_modulePullbackPseudofunctor`, applied to the family of the images
-of the given morphisms; those images form a family of opens generating the same sieve, and
-they are indexed by a subtype of `S.Opens`, hence by a type in the universe of the schemes,
-whatever the universe of the original index type. -/
-theorem essSurj_toDescentData_of_opens
-    (hopens : ∀ (T : Scheme.{u}) (J : Type u) (W : J → T.Opens), ⨆ j, W j = ⊤ →
-      (modulePullbackPseudofunctor.toDescentData (fun j ↦ (W j).ι)).EssSurj)
-    {S : Scheme.{u}} {I : Type v} {Y : I → Scheme.{u}} (f : ∀ i, Y i ⟶ S)
-    [∀ i, IsOpenImmersion (f i)] (hf : ⨆ i, (f i).opensRange = ⊤) :
-    (modulePullbackPseudofunctor.toDescentData f).EssSurj := by
-  obtain ⟨K, W, hW, hfac⟩ : ∃ (K : Type u) (W : K → S.Opens), (⨆ j, W j = ⊤) ∧
-      ∀ j, ∃ (i : I) (b : (W j).toScheme ⟶ Y i), (W j).ι = b ≫ f i := by
-    refine ⟨↥(Set.range fun i ↦ (f i).opensRange), Subtype.val, le_antisymm le_top ?_, ?_⟩
-    · rw [← hf]
-      exact iSup_le fun i ↦ le_iSup Subtype.val
-        (⟨_, i, rfl⟩ : ↥(Set.range fun i ↦ (f i).opensRange))
-    · rintro ⟨_, i, rfl⟩
-      exact ⟨i, (f i).isoOpensRange.inv, ((f i).isoOpensRange_inv_comp).symm⟩
-  have hWι : ⨆ j, ((W j).ι).opensRange = ⊤ := by
-    simpa only [Scheme.Opens.opensRange_ι] using hW
-  have := hopens S K W hW
-  have := (fullyFaithfulToDescentData hWι).full
-  have := (fullyFaithfulToDescentData hWι).faithful
-  have : (modulePullbackPseudofunctor.toDescentData fun j ↦ (W j).ι).IsEquivalence := { }
-  have h₁ : Sieve.ofArrows _ (fun j ↦ (W j).ι) ∈ Scheme.zariskiTopology.{u} S := by
-    refine Precoverage.generate_mem_toGrothendieck ?_
-    rw [Scheme.ofArrows_mem_precoverage_iff]
-    refine ⟨fun x ↦ ?_, fun j ↦ inferInstance⟩
-    have hx : x ∈ ⨆ j, ((W j).ι).opensRange := by rw [hWι]; exact Opens.mem_top x
-    exact Opens.mem_iSup.1 hx
-  have h₂ : Sieve.ofArrows _ (fun j ↦ (W j).ι) ≤ Sieve.ofArrows Y f := by
-    intro T g hg
-    rw [Sieve.mem_ofArrows_iff] at hg ⊢
-    obtain ⟨j, a, rfl⟩ := hg
-    obtain ⟨i, b, hb⟩ := hfac j
-    exact ⟨i, a ≫ b, by rw [hb, Category.assoc]⟩
-  have := Pseudofunctor.DescentData.isEquivalence_toDescentData_of_sieve_le
-    modulePullbackPseudofunctor h₁ h₂ (f := f)
-  infer_instance
-
 /-! ### Comparisons between the restrictions to two opens -/
 
 section Opens
 
 variable (Ua Ub W W' V : S.Opens)
 
-/-- **`DCAG.Descent.pushUnit` at the inclusions of opens**, with the module kept behind a
-variable.  Restricting a module on `Ua` to `W ≤ Ua` and then to `W' ≤ W` is restricting it to
-`W'`; the second arrow is `DCAG.Descent.descentShrink`.  Keeping the module variable is what
-makes this statement cheap to elaborate; see the warning in the module docstring. -/
+/-- Restricting a module on `Ua` to `W ≤ Ua` and then to `W' ≤ W` is restricting it to `W'`. -/
 theorem pushUnit_comp_opens (hW' : W' ≤ W) (haW : W ≤ Ua) (A : Ua.toScheme.Modules) :
     (pushUnit Ua.ι (S.homOfLE haW) W.ι (S.homOfLE_ι haW)).app A ≫
         ((pushUnit W.ι (S.homOfLE hW') W'.ι (S.homOfLE_ι hW')).app
@@ -537,14 +345,16 @@ theorem pushUnit_comp_opens (hW' : W' ≤ W) (haW : W ≤ Ua) (A : Ua.toScheme.M
     (S.homOfLE (hW'.trans haW)) (S.homOfLE_ι haW) (S.homOfLE_ι hW')
     (S.homOfLE_homOfLE hW' haW) A).symm
 
-/-- `DCAG.Descent.isIso_pushUnit_app_app` at the inclusion of an open `W' ≤ W`. -/
+/-- The restriction of a module on `W` to `W' ≤ W` is an isomorphism on the sections over an open
+`V` with `V ⊓ W ≤ W'`. -/
 theorem isIso_pushUnit_homOfLE_app (hW' : W' ≤ W) (A : W.toScheme.Modules) (hV : V ⊓ W ≤ W') :
     IsIso (((pushUnit W.ι (S.homOfLE hW') W'.ι (S.homOfLE_ι hW')).app A).app V) := by
-  exact isIso_pushUnit_homOfLE_app_of_inf_le W W' V hW' A hV
+  refine isIso_pushUnit_app_app W.ι (S.homOfLE hW') W'.ι (S.homOfLE_ι hW') A V ?_
+  rw [Scheme.opensRange_homOfLE]
+  exact fun x hx ↦ hV ⟨hx, x.2⟩
 
-/-- **A morphism between restrictions to `W` is compatible with shrinking to `W' ≤ W`.**  The
-hypothesis `hθ` says that `θ'` is the pullback of `θ` along the inclusion of `W'`, in the form
-`DCAG.Descent.pullbackCompHom_comp_pullHom` produces it. -/
+/-- The restriction from `W` to `W' ≤ W` is compatible with a morphism `θ` over `W` and its
+pullback `θ'` over `W'`. -/
 theorem pushforward_map_comp_shrink (hW' : W' ≤ W) (haW : W ≤ Ua) (hbW : W ≤ Ub)
     (A : Ua.toScheme.Modules) (B : Ub.toScheme.Modules)
     (θ : (pullback (S.homOfLE haW)).obj A ⟶ (pullback (S.homOfLE hbW)).obj B)
@@ -567,8 +377,8 @@ theorem pushforward_map_comp_shrink (hW' : W' ≤ W) (haW : W ≤ Ua) (hbW : W �
   rw [← Category.assoc, NatTrans.naturality]
   simp only [Category.assoc, Functor.comp_map, ← Functor.map_comp, hθ]
 
-/-- **`DCAG.Descent.descentShrink` is invertible on sections over an open `V` with
-`V ⊓ W ≤ W'`.** -/
+/-- The restriction from `W` to `W' ≤ W` of a module on `Ub ≥ W` is an isomorphism on the
+sections over an open `V` with `V ⊓ W ≤ W'`. -/
 theorem isIso_shrink_app (hW' : W' ≤ W) (hbW : W ≤ Ub) (B : Ub.toScheme.Modules)
     (hV : V ⊓ W ≤ W') :
     IsIso (((pushUnit W.ι (S.homOfLE hW') W'.ι (S.homOfLE_ι hW')).app
@@ -581,8 +391,8 @@ theorem isIso_shrink_app (hW' : W' ≤ W) (hbW : W ≤ Ub) (B : Ub.toScheme.Modu
       (S.homOfLE (hW'.trans hbW)) (S.homOfLE_homOfLE hW' hbW) B)).app V) := inferInstance
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ h₁ h₂
 
-/-- **Restricting to `W` and then shrinking to `W' ≤ W` transports a morphism `θ` between
-restrictions to its pullback `θ'`.** -/
+/-- Restricting a module on `Ua` to `W'` and applying `θ'` is restricting it to `W`, applying `θ`
+and restricting to `W'`, if `θ'` is the pullback of `θ`. -/
 theorem pushUnit_comp_shrink (hW' : W' ≤ W) (haW : W ≤ Ua) (hbW : W ≤ Ub)
     (A : Ua.toScheme.Modules) (B : Ub.toScheme.Modules)
     (θ : (pullback (S.homOfLE haW)).obj A ⟶ (pullback (S.homOfLE hbW)).obj B)
@@ -607,7 +417,7 @@ end Opens
 
 /-! ### The unit of the adjunction as a comparison of pushforwards -/
 
-/-- **The unit along `g'` factors through the unit along `g`**, for `h ≫ g = g'`. -/
+/-- The unit along `g'` factors through the unit along `g`, for `h ≫ g = g'`. -/
 theorem unit_eq_pushUnit_comp (g : Z ⟶ S) (h : Z' ⟶ Z) (g' : Z' ⟶ S) (hg : h ≫ g = g')
     (M : S.Modules) :
     (pullbackPushforwardAdjunction g').unit.app M =
@@ -619,9 +429,8 @@ theorem unit_eq_pushUnit_comp (g : Z ⟶ S) (h : Z' ⟶ Z) (g' : Z' ⟶ S) (hg :
     unit_pullbackPushforwardAdjunction_comp]
   simp
 
-/-- **The adjunct of a morphism out of a pullback along `g'` is the adjunct along `g` followed
-by `DCAG.Descent.pushUnit`**, when the two morphisms correspond under
-`DCAG.Descent.pullbackCompHom`. -/
+/-- The adjoint of the pullback along `h` of a morphism `g^* M ⟶ K` is the adjoint of the
+morphism followed by the comparison `g_* K ⟶ g'_* h^* K`. -/
 theorem unit_comp_pushforward_map (g : Z ⟶ S) (h : Z' ⟶ Z) (g' : Z' ⟶ S) (hg : h ≫ g = g')
     {M : S.Modules} {K : Z.Modules} (ε : (pullback g).obj M ⟶ K)
     (ε' : (pullback g').obj M ⟶ (pullback h).obj K)
@@ -634,8 +443,8 @@ theorem unit_comp_pushforward_map (g : Z ⟶ S) (h : Z' ⟶ Z) (g' : Z' ⟶ S) (
   exact congrArg (fun x ↦ (pullbackPushforwardAdjunction g).unit.app M ≫ x)
     (NatTrans.naturality (pushUnit g h g' hg) ε).symm
 
-/-- The inverse of the composition isomorphism of `AlgebraicGeometry.modulePullbackPseudofunctor`
-for `c ≫ h = k`, at `A`, is `DCAG.Descent.pullbackCompHom c h k hk A`. -/
+/-- The inverse of the composition isomorphism of the pullback pseudofunctor is the comparison
+`c^* h^* A ⟶ k^* A`. -/
 theorem mapComp'_inv_app_eq (c : Z'' ⟶ Z') (h : Z' ⟶ Z) (k : Z'' ⟶ Z) (hk : c ≫ h = k)
     (A : Z.Modules) :
     (modulePullbackPseudofunctor.mapComp' h.op.toLoc c.op.toLoc k.op.toLoc
@@ -643,9 +452,8 @@ theorem mapComp'_inv_app_eq (c : Z'' ⟶ Z') (h : Z' ⟶ Z) (k : Z'' ⟶ Z) (hk 
       pullbackCompHom c h k hk A := by
   subst hk; rfl
 
-/-- The transition of the canonical descent datum of `M` is the comparison between the two
-descriptions of the pullback of `M`.  Stated for an arbitrary pseudofunctor, where no
-`CategoryTheory.Category` instance has to be compared. -/
+/-- The transitions of the canonical descent datum of `M` are compatible with the comparisons to
+the pullback of `M`. -/
 theorem ofObj_hom_comp_mapComp'_inv_app {C : Type u₂} [Category.{v₂} C]
     {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat} {ι : Type w} {S₀ : C} {X : ι → C}
     {f : ∀ i, X i ⟶ S₀} (M : F.obj (.mk (op S₀))) {T : C} (q : T ⟶ S₀) {i₁ i₂ : ι}
@@ -658,8 +466,8 @@ theorem ofObj_hom_comp_mapComp'_inv_app {C : Type u₂} [Category.{v₂} C]
   (Iso.comp_inv_eq ((Cat.Hom.toNatIso (F.mapComp' (f i₂).op.toLoc f₂.op.toLoc q.op.toLoc
     (by rw [← Quiver.Hom.comp_toLoc, ← op_comp, h₂]))).app M)).2 rfl
 
-/-- **The transition of the canonical descent datum of `N`, through
-`DCAG.Descent.pullbackCompHom`.** -/
+/-- The transitions of the canonical descent datum of a sheaf of modules `N` are compatible with
+the comparisons to the pullback of `N`. -/
 theorem ofObj_hom_comp_pullbackCompHom {I : Type v} {Y : I → Scheme.{u}} {f : ∀ i, Y i ⟶ S}
     (N : S.Modules) {T : Scheme.{u}} (q : T ⟶ S) {i₁ i₂ : I}
     (f₁ : T ⟶ Y i₁) (f₂ : T ⟶ Y i₂) (h₁ : f₁ ≫ f i₁ = q) (h₂ : f₂ ≫ f i₂ = q) :
@@ -674,26 +482,17 @@ section Retype
 variable {I : Type v} {U : I → S.Opens}
   (D : modulePullbackPseudofunctor.DescentData (fun i ↦ (U i).ι))
 
-/-- **`D.obj a`, retyped as an object of `(U a).toScheme.Modules`.**  A term of type
-`↑(AlgebraicGeometry.modulePullbackPseudofunctor.obj _)` is definitionally one of type
-`AlgebraicGeometry.Scheme.Modules`, but the two are not syntactically equal, and crossing
-between them repeatedly inside one declaration is what exhausts the kernel's budget here.
-Crossing once, in this definition and in `DCAG.Descent.descentHom`, keeps the statements
-below free. -/
+/-- The sheaf of modules on `U a` of a descent datum. -/
 def descentObj (a : I) : (U a).toScheme.Modules := D.obj a
 
-/-- **A transition of `D`, retyped at `DCAG.Descent.descentObj`.**  See the comment there. -/
+/-- The transition of a descent datum over a scheme mapping to `U a` and `U b`. -/
 def descentHom {T : Scheme.{u}} (q : T ⟶ S) {a b : I} (f₁ : T ⟶ (U a).toScheme)
     (f₂ : T ⟶ (U b).toScheme) (h₁ : f₁ ≫ (U a).ι = q) (h₂ : f₂ ≫ (U b).ι = q) :
     (pullback f₁).obj (descentObj D a) ⟶ (pullback f₂).obj (descentObj D b) :=
   D.hom q f₁ f₂ h₁ h₂
 
-/-- **`DCAG.Descent.pullbackCompHom` intertwines a transition of a descent datum with its
-pullback.**  This is `DCAG.Descent.pullbackCompHom_comp_pullHom` fed by
-`CategoryTheory.Pseudofunctor.DescentData.pullHom_hom`; it is stated at variable morphisms, and
-the conclusion mentions neither
-`CategoryTheory.Pseudofunctor.LocallyDiscreteOpToCat.pullHom` nor `D.hom`, which is what makes
-it usable at the inclusions of opens. -/
+/-- The comparisons `c^* f^* ⟶ (c ≫ f)^*` intertwine a transition of a descent datum with its
+pullback along `c`. -/
 theorem pullbackCompHom_comp_descentHom {T T' : Scheme.{u}} (q : T ⟶ S) (q' : T' ⟶ S)
     (c : T' ⟶ T) (hq : c ≫ q = q') {a b : I} (f₁ : T ⟶ (U a).toScheme)
     (f₂ : T ⟶ (U b).toScheme) (g₁ : T' ⟶ (U a).toScheme) (g₂ : T' ⟶ (U b).toScheme)
@@ -706,29 +505,22 @@ theorem pullbackCompHom_comp_descentHom {T T' : Scheme.{u}} (q : T ⟶ S) (q' : 
   pullbackCompHom_comp_pullHom f₁ f₂ (D.hom q f₁ f₂ hf₁ hf₂) c g₁ g₂ hg₁ hg₂ _
     (D.pullHom_hom c q q' hq f₁ f₂ hf₁ hf₂ g₁ g₂ hg₁ hg₂)
 
-/-- `CategoryTheory.Pseudofunctor.DescentData.hom_comp` at
-`DCAG.Descent.descentHom`. -/
+/-- The cocycle condition for the transitions of a descent datum. -/
 theorem descentHom_comp {T : Scheme.{u}} (q : T ⟶ S) {a b c : I} (f₁ : T ⟶ (U a).toScheme)
     (f₂ : T ⟶ (U b).toScheme) (f₃ : T ⟶ (U c).toScheme) (h₁ : f₁ ≫ (U a).ι = q)
     (h₂ : f₂ ≫ (U b).ι = q) (h₃ : f₃ ≫ (U c).ι = q) :
     descentHom D q f₁ f₂ h₁ h₂ ≫ descentHom D q f₂ f₃ h₂ h₃ = descentHom D q f₁ f₃ h₁ h₃ :=
   D.hom_comp q f₁ f₂ f₃ h₁ h₂ h₃
 
-/-- `CategoryTheory.Pseudofunctor.DescentData.hom_self` at
-`DCAG.Descent.descentHom`. -/
+/-- The transition of a descent datum at one morphism is the identity. -/
 theorem descentHom_self {T : Scheme.{u}} (q : T ⟶ S) {a : I} (f₁ : T ⟶ (U a).toScheme)
     (h₁ : f₁ ≫ (U a).ι = q) : descentHom D q f₁ f₁ h₁ h₁ = 𝟙 _ :=
   D.hom_self q f₁ h₁
 
 end Retype
 
-/-- **A morphism into a pushforward along an open immersion whose restriction is invertible is
-the adjunct of an isomorphism.**  This is the step from the projections of the glued module to
-the isomorphisms of a descent datum: it uses
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback` and
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorAdjCounitIso` (in the form of the counit of
-`AlgebraicGeometry.Scheme.Modules.restrictAdjunction`), and the isomorphism is returned as an
-existential together with the only property used, namely that `φ` is its adjunct. -/
+/-- A morphism `M ⟶ g_* K` along an open immersion `g` whose restriction to the source of `g` is
+an isomorphism is the adjoint of an isomorphism `g^* M ≅ K`. -/
 theorem exists_pullbackIso {X : Scheme.{u}} (g : X ⟶ S) [IsOpenImmersion g] {M : S.Modules}
     {K : X.Modules} (φ : M ⟶ (pushforward g).obj K)
     (hφ : IsIso ((restrictFunctor g).map φ)) :
@@ -750,13 +542,9 @@ theorem exists_pullbackIso {X : Scheme.{u}} (g : X ⟶ S) [IsOpenImmersion g] {M
     ← NatTrans.naturality_assoc (restrictAdjunction g).unit φ]
   simp
 
-/-- **The descent-datum compatibility over a chosen pullback.**  Let `g₁`, `g₂` be morphisms to
-`S`, let `q` factor through both via `p₁` and `p₂`, and let `ε₁`, `ε₂` be morphisms from the
-pullbacks of `N` whose adjuncts `φ₁`, `φ₂` satisfy the matching condition `h` over `q`.  Then
-the `ε` commute with any morphism `θ` of the pullbacks over `q` and with the comparison `ω` of
-the canonical descent datum of `N`.  This is the `comm` hypothesis of
-`CategoryTheory.Pseudofunctor.DescentData'.isoMk`; it is proved by the injectivity of the
-adjunction bijection along `q`. -/
+/-- Morphisms `ε₁ : g₁^* N ⟶ K₁` and `ε₂ : g₂^* N ⟶ K₂` commute with a morphism
+`θ : p₁^* K₁ ⟶ p₂^* K₂` over `T` and the canonical isomorphism `p₁^* g₁^* N ≅ p₂^* g₂^* N` if
+their adjoints agree in the pushforward of `p₂^* K₂`. -/
 theorem descentData_comm_of_unit {Z₁ Z₂ T : Scheme.{u}} {g₁ : Z₁ ⟶ S} {g₂ : Z₂ ⟶ S}
     {q : T ⟶ S} (p₁ : T ⟶ Z₁) (p₂ : T ⟶ Z₂) (hq₁ : p₁ ≫ g₁ = q) (hq₂ : p₂ ≫ g₂ = q)
     {N : S.Modules} {K₁ : Z₁.Modules} {K₂ : Z₂.Modules}
@@ -793,11 +581,9 @@ section Matched
 variable {I : Type u} {P : I → S.Modules} {B : I → I → S.Modules}
   (β : ∀ i j, P i ⟶ B i j) (γ : ∀ i j, P j ⟶ B i j)
 
-/-- **The `i`-th projection of `DCAG.Descent.glueMatched` is bijective on sections over an
-open where `γ i j` is invertible for every `j`.**  Injectivity: the `j`-th component of a
-section is determined by its `i`-th one.  Surjectivity: the `j`-th component of the preimage of
-`t` is the image of `t` under `β i j` followed by the inverse of `γ i j`, and the matching
-condition for a pair `(j, k)` is the hypothesis `hmatch`. -/
+/-- The projection from the sheaf of matched families to `P i` is bijective on the sections over
+an open `V` if every `γ i j` is an isomorphism over `V` and sections that match a section of
+`P i` match each other. -/
 theorem bijective_glueMatchedπ_app (V : S.Opens) (i : I)
     (hγ : ∀ j, IsIso ((γ i j).app V)) (hii : β i i = γ i i)
     (hmatch : ∀ (j k : I) (z : Γ(P i, V)) (x : Γ(P j, V)) (y : Γ(P k, V)),
@@ -829,7 +615,7 @@ end Matched
 
 /-! ### Chosen pullbacks of inclusions of opens -/
 
-/-- The intersection of two opens, as a chosen pullback of their inclusions. -/
+/-- The intersection of two opens, as the fibre product of their inclusions. -/
 def chosenPullbackOpens (U₁ U₂ : S.Opens) : Limits.ChosenPullback U₁.ι U₂.ι where
   pullback := (U₁ ⊓ U₂).toScheme
   p₁ := S.homOfLE inf_le_left
@@ -839,26 +625,22 @@ def chosenPullbackOpens (U₁ U₂ : S.Opens) : Limits.ChosenPullback U₁.ι U�
   p := (U₁ ⊓ U₂).ι
   hp₁ := S.homOfLE_ι _
 
-/-- The first projection of `DCAG.Descent.chosenPullbackOpens U₁ U₂` is the inclusion of
-`U₁ ⊓ U₂` into `U₁`. -/
+/-- The first projection is the inclusion of `U₁ ⊓ U₂` into `U₁`. -/
 @[simp]
 theorem chosenPullbackOpens_p₁ (U₁ U₂ : S.Opens) :
     (chosenPullbackOpens U₁ U₂).p₁ = S.homOfLE inf_le_left := rfl
 
-/-- The second projection of `DCAG.Descent.chosenPullbackOpens U₁ U₂` is the inclusion of
-`U₁ ⊓ U₂` into `U₂`. -/
+/-- The second projection is the inclusion of `U₁ ⊓ U₂` into `U₂`. -/
 @[simp]
 theorem chosenPullbackOpens_p₂ (U₁ U₂ : S.Opens) :
     (chosenPullbackOpens U₁ U₂).p₂ = S.homOfLE inf_le_right := rfl
 
-/-- The morphism to `S` of `DCAG.Descent.chosenPullbackOpens U₁ U₂` is the inclusion of
-`U₁ ⊓ U₂`. -/
+/-- The morphism to `S` is the inclusion of `U₁ ⊓ U₂`. -/
 @[simp]
 theorem chosenPullbackOpens_p (U₁ U₂ : S.Opens) :
     (chosenPullbackOpens U₁ U₂).p = (U₁ ⊓ U₂).ι := rfl
 
-/-- The threefold wide pullback of the inclusions of three opens, compatible with
-`DCAG.Descent.chosenPullbackOpens`. -/
+/-- The intersection of three opens, as a threefold fibre product of their inclusions. -/
 def chosenPullback₃Opens (U₁ U₂ U₃ : S.Opens) :
     Limits.ChosenPullback₃ (chosenPullbackOpens U₁ U₂) (chosenPullbackOpens U₂ U₃)
       (chosenPullbackOpens U₁ U₃) where
@@ -890,27 +672,23 @@ section Glue
 variable {I : Type u} {U : I → S.Opens}
   (D : modulePullbackPseudofunctor.DescentData (fun i ↦ (U i).ι))
 
-/-- The restriction of `D.obj a` to an open `W ≤ U a`, pushed forward to `S`.  This is
-`DCAG.Descent.descentRestrict` written with `DCAG.Descent.descentObj`, so that the
-comparisons of the section "Comparisons between the restrictions to two opens" apply to it
-without any defeq between the two spellings of `D.obj a`. -/
+/-- The restriction of the module of `D` on `U a` to an open `W ≤ U a`, pushed forward to `S`. -/
 def glueRestrict (W : S.Opens) (a : I) (ha : W ≤ U a) : S.Modules :=
   (pushforward W.ι).obj ((pullback (S.homOfLE ha)).obj (descentObj D a))
 
-/-- The comparison from the pushforward of `D.obj a` to its restriction to `W ≤ U a`. -/
+/-- The comparison from the pushforward of the module of `D` on `U a` to its restriction to
+`W ≤ U a`. -/
 def glueRestrictUnit (W : S.Opens) (a : I) (ha : W ≤ U a) :
     (pushforward (U a).ι).obj (descentObj D a) ⟶ glueRestrict D W a ha :=
   (pushUnit (U a).ι (S.homOfLE ha) W.ι (S.homOfLE_ι ha)).app (descentObj D a)
 
-/-- The transition of `D` over an open `W` contained in both `U a` and `U b`, pushed forward
-to `S`. -/
+/-- The transition of `D` over an open contained in `U a` and `U b`, pushed forward to `S`. -/
 def glueTransition (W : S.Opens) (a b : I) (ha : W ≤ U a) (hb : W ≤ U b) :
     glueRestrict D W a ha ⟶ glueRestrict D W b hb :=
   (pushforward W.ι).map
     (descentHom D W.ι (S.homOfLE ha) (S.homOfLE hb) (S.homOfLE_ι ha) (S.homOfLE_ι hb))
 
-/-- The transitions `DCAG.Descent.glueTransition` over `W` compose: the transition from `a` to
-`b` followed by the one from `b` to `c` is the transition from `a` to `c`. -/
+/-- The cocycle condition for the transitions over an open `W`. -/
 @[reassoc]
 theorem glueTransition_comp (W : S.Opens) (a b c : I) (ha : W ≤ U a) (hb : W ≤ U b)
     (hc : W ≤ U c) :
@@ -919,56 +697,48 @@ theorem glueTransition_comp (W : S.Opens) (a b c : I) (ha : W ≤ U a) (hb : W �
   ((pushforward W.ι).map_comp _ _).symm.trans
     (congrArg (pushforward W.ι).map (descentHom_comp D W.ι _ _ _ _ _ _))
 
-/-- The transition `DCAG.Descent.glueTransition` from `a` to itself over `W` is the identity,
-for any two proofs of `W ≤ U a`. -/
+/-- The transition from `a` to itself is the identity. -/
 theorem glueTransition_self (W : S.Opens) (a : I) (ha : W ≤ U a) (ha' : W ≤ U a) :
     glueTransition D W a a ha ha' = 𝟙 _ :=
   (congrArg (pushforward W.ι).map (descentHom_self D W.ι (S.homOfLE ha) (S.homOfLE_ι ha))).trans
     ((pushforward W.ι).map_id _)
 
-/-- The `(i, j)` entry of the multicospan whose multiequalizer glues `D`. -/
+/-- The restriction of the module of `D` on `U j` to the overlap `U i ⊓ U j`, pushed forward to
+`S`. -/
 def glueOverlap (i j : I) : S.Modules := glueRestrict D (U i ⊓ U j) j inf_le_right
 
-/-- Restrict `D.obj i` to the overlap `U i ⊓ U j` and apply the transition of `D`. -/
+/-- The restriction of the module on `U i` to the overlap `U i ⊓ U j`, followed by the transition
+of `D`. -/
 def glueFst (i j : I) : (pushforward (U i).ι).obj (descentObj D i) ⟶ glueOverlap D i j :=
   glueRestrictUnit D (U i ⊓ U j) i inf_le_left ≫
     glueTransition D (U i ⊓ U j) i j inf_le_left inf_le_right
 
-/-- Restrict `D.obj j` to the overlap `U i ⊓ U j`. -/
+/-- The restriction of the module on `U j` to the overlap `U i ⊓ U j`. -/
 def glueSnd (i j : I) : (pushforward (U j).ι).obj (descentObj D j) ⟶ glueOverlap D i j :=
   glueRestrictUnit D (U i ⊓ U j) j inf_le_right
 
-/-- **The module on `S` glued from a descent datum for a family of opens.**  Its sections over
-an open `V` are the families of sections of the `D.obj j` over `(U j).ι ⁻¹ᵁ V` that agree on the
-overlaps after the transitions of `D`. -/
+/-- The sheaf of modules on `S` glued from a descent datum for a family of opens: its sections
+over `V` are the families of sections of the modules on the `U j` over the `U j ⊓ V` that agree
+on the overlaps after the transitions of `D`. -/
 def glueModule : S.Modules :=
   glueMatched (P := fun j ↦ (pushforward (U j).ι).obj (descentObj D j)) (B := glueOverlap D)
     (glueFst D) (glueSnd D)
 
-/-- Over the overlap `U i ⊓ U i`, `DCAG.Descent.glueFst D i i` and
-`DCAG.Descent.glueSnd D i i` agree. -/
+/-- The two maps to the overlap of `U i` with itself agree. -/
 theorem glueFst_self (i : I) : glueFst D i i = glueSnd D i i :=
   (congrArg (fun φ ↦ glueRestrictUnit D (U i ⊓ U i) i inf_le_left ≫ φ)
       (glueTransition_self D (U i ⊓ U i) i inf_le_left inf_le_right)).trans
     (Category.comp_id _)
 
-/-- **`DCAG.Descent.glueSnd` is invertible on sections over an open `V` with
-`V ⊓ U j ≤ U i ⊓ U j`.** -/
+/-- The restriction to the overlap `U i ⊓ U j` is an isomorphism on the sections over an open `V`
+with `V ⊓ U j ≤ U i ⊓ U j`. -/
 theorem isIso_glueSnd_app (i j : I) (V : S.Opens) (hV : V ⊓ U j ≤ U i ⊓ U j) :
     IsIso ((glueSnd D i j).app V) := by
-  exact isIso_pushUnit_homOfLE_app_of_inf_le (U j) (U i ⊓ U j) V inf_le_right
-    (descentObj D j) hV
+  exact isIso_pushUnit_homOfLE_app (U j) (U i ⊓ U j) V inf_le_right (descentObj D j) hV
 
-/-- **The comparison between the restrictions to `W` and to a smaller open `W'`, in the
-vocabulary of `DCAG.Descent.glueRestrict`.**  The comparison is kept existential and the
-proofs of `W' ≤ U a`, `W' ≤ U b` are taken as arguments, so that a consumer using the lemma
-several times over one triple overlap gets syntactically identical restriction comparisons.
-
-Spelling the two `≤` proofs the same way matters for more than `rw`: feeding
-`AlgebraicGeometry.Scheme.homOfLE` two proofs of the same inequality is proof-irrelevant but
-*not* free, because `AlgebraicGeometry.Scheme.Modules.pullbackCongr` wraps the morphism in an
-`CategoryTheory.eqToIso`, and crossing that difference inside this proof costs about thirty
-seconds of kernel time. -/
+/-- For `W' ≤ W` contained in `U a` and `U b`, the restriction from `W` to `W'` is compatible
+with the restrictions from `U a` and `U b` and with the transitions, and it is an isomorphism on
+the sections over an open `V` with `V ⊓ W ≤ W'`. -/
 theorem exists_glueShrink (a b : I) (W W' : S.Opens) (hWa : W ≤ U a) (hWb : W ≤ U b)
     (ha : W' ≤ U a) (hb : W' ≤ U b) (hW' : W' ≤ W) :
     ∃ σ : glueRestrict D W b hWb ⟶ glueRestrict D W' b hb,
@@ -988,12 +758,33 @@ theorem exists_glueShrink (a b : I) (W W' : S.Opens) (hWa : W ≤ U a) (hWb : W 
         (S.homOfLE_homOfLE hW' hWa) (S.homOfLE_homOfLE hW' hWb) (S.homOfLE_ι _)
         (S.homOfLE_ι _))⟩
 
-/-- **The matching condition for a pair `(j, k)` follows from the matching conditions against a
-fixed `i` over an open contained in `U i`.**  This is the cocycle step of the gluing: the three
-comparisons down to `U i ⊓ U j ⊓ U k` turn the two hypotheses into statements about the
-transitions of `D` over that triple overlap, where `DCAG.Descent.glueTransition_comp` closes
-the argument; the comparison for the pair `(j, k)` is invertible on sections over `V` because
-`V ≤ U i`. -/
+/-- Let `T` be an open contained in `U a` and `U b`.  Sections `x` of `D.obj a` and `y` of `D.obj b`
+over `V` that match over `U a ⊓ U b` match over `T`, and the converse holds if `T` contains
+`V ⊓ (U a ⊓ U b)`. -/
+private theorem glueTransition_app_eq (a b : I) (T V : S.Opens) (ha : T ≤ U a) (hb : T ≤ U b)
+    (x : Γ((pushforward (U a).ι).obj (descentObj D a), V))
+    (y : Γ((pushforward (U b).ι).obj (descentObj D b), V)) :
+    ((glueFst D a b).app V x = (glueSnd D a b).app V y →
+      (glueTransition D T a b ha hb).app V ((glueRestrictUnit D T a ha).app V x) =
+        (glueRestrictUnit D T b hb).app V y) ∧
+    (V ⊓ (U a ⊓ U b) ≤ T →
+      (glueTransition D T a b ha hb).app V ((glueRestrictUnit D T a ha).app V x) =
+        (glueRestrictUnit D T b hb).app V y →
+      (glueFst D a b).app V x = (glueSnd D a b).app V y) := by
+  obtain ⟨σ, hiso, hsnd, hfst⟩ := exists_glueShrink D a b (U a ⊓ U b) T
+    inf_le_left inf_le_right ha hb (le_inf ha hb)
+  have h₁ : σ.app V ((glueFst D a b).app V x) =
+      (glueTransition D T a b ha hb).app V ((glueRestrictUnit D T a ha).app V x) :=
+    ConcreteCategory.congr_hom (congrArg (fun α ↦ Scheme.Modules.Hom.app α V)
+      ((Category.assoc _ _ _).trans hfst.symm)) x
+  have h₂ : σ.app V ((glueSnd D a b).app V y) = (glueRestrictUnit D T b hb).app V y :=
+    ConcreteCategory.congr_hom (congrArg (fun α ↦ Scheme.Modules.Hom.app α V) hsnd.symm) y
+  refine ⟨fun h ↦ by rw [← h₁, ← h₂, h], fun hV h ↦ ?_⟩
+  have := hiso V hV
+  exact (ConcreteCategory.bijective_of_isIso (σ.app V)).1 (by rw [h₁, h₂, h])
+
+/-- Over an open `V ≤ U i`, sections of `D.obj j` and `D.obj k` that match a section of `D.obj i`
+match each other. -/
 theorem glueFst_app_eq_glueSnd_app (i j k : I) (V : S.Opens) (hVi : V ≤ U i)
     (z : Γ((pushforward (U i).ι).obj (descentObj D i), V))
     (x : Γ((pushforward (U j).ι).obj (descentObj D j), V))
@@ -1001,63 +792,17 @@ theorem glueFst_app_eq_glueSnd_app (i j k : I) (V : S.Opens) (hVi : V ≤ U i)
     (hx : (glueSnd D i j).app V x = (glueFst D i j).app V z)
     (hy : (glueSnd D i k).app V y = (glueFst D i k).app V z) :
     (glueFst D j k).app V x = (glueSnd D j k).app V y := by
-  have hi3 : U i ⊓ U j ⊓ U k ≤ U i := inf_le_left.trans inf_le_left
-  have hj3 : U i ⊓ U j ⊓ U k ≤ U j := inf_le_left.trans inf_le_right
-  have hk3 : U i ⊓ U j ⊓ U k ≤ U k := inf_le_right
-  obtain ⟨σ₁, hiso₁, hsnd₁, hfst₁⟩ := exists_glueShrink D j k (U j ⊓ U k) (U i ⊓ U j ⊓ U k)
-    inf_le_left inf_le_right hj3 hk3 (le_inf hj3 hk3)
-  obtain ⟨σ₂, -, hsnd₂, hfst₂⟩ := exists_glueShrink D i j (U i ⊓ U j) (U i ⊓ U j ⊓ U k)
-    inf_le_left inf_le_right hi3 hj3 inf_le_left
-  obtain ⟨σ₃, -, hsnd₃, hfst₃⟩ := exists_glueShrink D i k (U i ⊓ U k) (U i ⊓ U j ⊓ U k)
-    inf_le_left inf_le_right hi3 hk3 (le_inf hi3 hk3)
-  have hiso := hiso₁ V (le_inf (le_inf (inf_le_left.trans hVi)
-    (inf_le_right.trans inf_le_left)) (inf_le_right.trans inf_le_right))
-  have app : ∀ {M N : S.Modules} {φ ψ : M ⟶ N}, φ = ψ → ∀ t : Γ(M, V),
-      Scheme.Modules.Hom.app φ V t = Scheme.Modules.Hom.app ψ V t :=
-    fun h t ↦ ConcreteCategory.congr_hom (congrArg (fun α ↦ Scheme.Modules.Hom.app α V) h) t
-  have g₁ : glueFst D j k ≫ σ₁ =
-      glueRestrictUnit D (U i ⊓ U j ⊓ U k) j hj3 ≫
-        glueTransition D (U i ⊓ U j ⊓ U k) j k hj3 hk3 :=
-    (Category.assoc _ _ _).trans hfst₁.symm
-  have g₂ : glueSnd D j k ≫ σ₁ = glueRestrictUnit D (U i ⊓ U j ⊓ U k) k hk3 := hsnd₁.symm
-  have g₃ : glueSnd D i j ≫ σ₂ = glueRestrictUnit D (U i ⊓ U j ⊓ U k) j hj3 := hsnd₂.symm
-  have g₄ : glueFst D i j ≫ σ₂ =
-      glueRestrictUnit D (U i ⊓ U j ⊓ U k) i hi3 ≫
-        glueTransition D (U i ⊓ U j ⊓ U k) i j hi3 hj3 :=
-    (Category.assoc _ _ _).trans hfst₂.symm
-  have g₅ : glueSnd D i k ≫ σ₃ = glueRestrictUnit D (U i ⊓ U j ⊓ U k) k hk3 := hsnd₃.symm
-  have g₆ : glueFst D i k ≫ σ₃ =
-      glueRestrictUnit D (U i ⊓ U j ⊓ U k) i hi3 ≫
-        glueTransition D (U i ⊓ U j ⊓ U k) i k hi3 hk3 :=
-    (Category.assoc _ _ _).trans hfst₃.symm
-  have e₁ : σ₁.app V ((glueFst D j k).app V x) =
-      (glueTransition D (U i ⊓ U j ⊓ U k) j k hj3 hk3).app V
-        ((glueRestrictUnit D (U i ⊓ U j ⊓ U k) j hj3).app V x) := app g₁ x
-  have e₂ : σ₁.app V ((glueSnd D j k).app V y) =
-      (glueRestrictUnit D (U i ⊓ U j ⊓ U k) k hk3).app V y := app g₂ y
-  have e₃ : σ₂.app V ((glueSnd D i j).app V x) =
-      (glueRestrictUnit D (U i ⊓ U j ⊓ U k) j hj3).app V x := app g₃ x
-  have e₄ : σ₂.app V ((glueFst D i j).app V z) =
-      (glueTransition D (U i ⊓ U j ⊓ U k) i j hi3 hj3).app V
-        ((glueRestrictUnit D (U i ⊓ U j ⊓ U k) i hi3).app V z) := app g₄ z
-  have e₅ : σ₃.app V ((glueSnd D i k).app V y) =
-      (glueRestrictUnit D (U i ⊓ U j ⊓ U k) k hk3).app V y := app g₅ y
-  have e₆ : σ₃.app V ((glueFst D i k).app V z) =
-      (glueTransition D (U i ⊓ U j ⊓ U k) i k hi3 hk3).app V
-        ((glueRestrictUnit D (U i ⊓ U j ⊓ U k) i hi3).app V z) := app g₆ z
-  have e₇ : (glueTransition D (U i ⊓ U j ⊓ U k) j k hj3 hk3).app V
-        ((glueTransition D (U i ⊓ U j ⊓ U k) i j hi3 hj3).app V
-          ((glueRestrictUnit D (U i ⊓ U j ⊓ U k) i hi3).app V z)) =
-      (glueTransition D (U i ⊓ U j ⊓ U k) i k hi3 hk3).app V
-        ((glueRestrictUnit D (U i ⊓ U j ⊓ U k) i hi3).app V z) :=
-    app (glueTransition_comp D (U i ⊓ U j ⊓ U k) i j k hi3 hj3 hk3) _
-  have hx' := congrArg (fun w ↦ Scheme.Modules.Hom.app σ₂ V w) hx
-  have hy' := congrArg (fun w ↦ Scheme.Modules.Hom.app σ₃ V w) hy
-  refine (ConcreteCategory.bijective_of_isIso (σ₁.app V)).1 ?_
-  rw [e₁, e₂, ← e₃, hx', e₄, e₇, ← e₆, ← hy', e₅]
+  have hi : U i ⊓ (U j ⊓ U k) ≤ U i := inf_le_left
+  have hj : U i ⊓ (U j ⊓ U k) ≤ U j := inf_le_right.trans inf_le_left
+  have hk : U i ⊓ (U j ⊓ U k) ≤ U k := inf_le_right.trans inf_le_right
+  refine (glueTransition_app_eq D j k _ V hj hk x y).2 (inf_le_inf_right _ hVi) ?_
+  rw [← (glueTransition_app_eq D i j _ V hi hj z x).1 hx.symm,
+    ← (glueTransition_app_eq D i k _ V hi hk z y).1 hy.symm]
+  exact ConcreteCategory.congr_hom (congrArg (fun α ↦ Scheme.Modules.Hom.app α V)
+    (glueTransition_comp D _ i j k hi hj hk)) _
 
-/-- **The `i`-th projection of the glued module is bijective on sections over an open contained
-in `U i`.** -/
+/-- The projection of the glued module to the module on `U i` is bijective on the sections over
+an open contained in `U i`. -/
 theorem bijective_glueMatchedπ_app_glue (i : I) (V : S.Opens) (hVi : V ≤ U i) :
     Function.Bijective ((glueMatchedπ (glueFst D) (glueSnd D) i).app V) :=
   bijective_glueMatchedπ_app (glueFst D) (glueSnd D) V i
@@ -1065,11 +810,7 @@ theorem bijective_glueMatchedπ_app_glue (i : I) (V : S.Opens) (hVi : V ≤ U i)
     (glueFst_self D i)
     (fun j k z a b ha hb ↦ glueFst_app_eq_glueSnd_app D i j k V hVi z a b ha hb)
 
-/-- **The `i`-th projection of the glued module becomes an isomorphism after restriction to
-`U i`.**  Every open of `(U i).toScheme` is of the form `(U i).ι ''ᵁ W₀`, which is contained in
-`U i`, and `AlgebraicGeometry.Scheme.Modules.restrictFunctor` is a pushforward along
-`AlgebraicGeometry.Scheme.Hom.opensFunctor`, so its action on sections is evaluation at that
-open. -/
+/-- The projection of the glued module to the module on `U i` is an isomorphism over `U i`. -/
 theorem isIso_restrictFunctor_map_glueMatchedπ (i : I) :
     IsIso ((restrictFunctor (U i).ι).map (glueMatchedπ (glueFst D) (glueSnd D) i)) := by
   rw [Scheme.Modules.Hom.isIso_iff_isIso_app]
@@ -1081,9 +822,8 @@ end Glue
 
 /-! ### Essential surjectivity -/
 
-/-- **Essential surjectivity of the descent functor for a family of inclusions of opens.**  No
-hypothesis on the family is needed: the glued module `DCAG.Descent.glueModule` restricts to
-the given descent datum over every member, whether or not they cover `S`. -/
+/-- For a family of open subschemes, every descent datum for sheaves of modules comes from a
+sheaf of modules on the scheme. -/
 theorem essSurj_toDescentData_opens {S : Scheme.{u}} {I : Type u} (U : I → S.Opens) :
     (modulePullbackPseudofunctor.toDescentData (fun i ↦ (U i).ι)).EssSurj where
   mem_essImage D := by
@@ -1101,30 +841,48 @@ theorem essSurj_toDescentData_opens {S : Scheme.{u}} {I : Type u} (U : I → S.O
       (chosenPullbackOpens (U i₁) (U i₂)).hp₂ (e i₁).hom (e i₂).hom _ _
       (ofObj_hom_comp_pullbackCompHom (glueModule D) _ _ _ _ _) hmatch
 
-/-- **Essential surjectivity of the descent functor for a Zariski covering family.**  With
-`DCAG.Descent.full_toDescentData` and
-`DCAG.Descent.faithful_toDescentData_of_iSup_opensRange_eq_top` this makes
-`CategoryTheory.Pseudofunctor.toDescentData` of
-`AlgebraicGeometry.modulePullbackPseudofunctor` an equivalence for such a family. -/
+/-- For a family of open subschemes that cover the scheme, the descent functor on sheaves of modules
+is an equivalence. -/
+private theorem isEquivalence_toDescentData_opens {S : Scheme.{u}} {I : Type u} (U : I → S.Opens)
+    (hU : ⨆ i, ((U i).ι).opensRange = ⊤) :
+    (modulePullbackPseudofunctor.toDescentData (fun i ↦ (U i).ι)).IsEquivalence where
+  faithful := (fullyFaithfulToDescentData hU).faithful
+  full := (fullyFaithfulToDescentData hU).full
+  essSurj := essSurj_toDescentData_opens U
+
+/-- For a family of open immersions whose images cover the target, every descent datum for sheaves
+of modules comes from a sheaf of modules. -/
 theorem essSurj_toDescentData_zariski {S : Scheme.{u}} {I : Type v} {Y : I → Scheme.{u}}
     (f : ∀ i, Y i ⟶ S) [∀ i, IsOpenImmersion (f i)] (hf : ⨆ i, (f i).opensRange = ⊤) :
-    (modulePullbackPseudofunctor.toDescentData f).EssSurj :=
-  essSurj_toDescentData_of_opens (fun _ _ V _ ↦ essSurj_toDescentData_opens V) f hf
+    (modulePullbackPseudofunctor.toDescentData f).EssSurj := by
+  let W : Set.range (fun i ↦ (f i).opensRange) → S.Opens := Subtype.val
+  have hW : ⨆ j, ((W j).ι).opensRange = ⊤ := by
+    simp only [Scheme.Opens.opensRange_ι]
+    exact iSup_range' (fun V : S.Opens ↦ V) _ |>.trans hf
+  have := isEquivalence_toDescentData_opens W hW
+  have h₁ : Sieve.ofArrows _ (fun j ↦ (W j).ι) ∈ Scheme.zariskiTopology.{u} S :=
+    Precoverage.generate_mem_toGrothendieck ((Scheme.ofArrows_mem_precoverage_iff _).2
+      ⟨fun x ↦ Opens.mem_iSup.1 (hW ▸ Opens.mem_top x), fun j ↦ inferInstance⟩)
+  have h₂ : Sieve.ofArrows _ (fun j ↦ (W j).ι) ≤ Sieve.ofArrows Y f := by
+    intro T g hg
+    rw [Sieve.mem_ofArrows_iff] at hg ⊢
+    obtain ⟨⟨_, i, rfl⟩, a, rfl⟩ := hg
+    exact ⟨i, a ≫ (f i).isoOpensRange.inv,
+      by rw [Category.assoc, (f i).isoOpensRange_inv_comp]⟩
+  have := Pseudofunctor.DescentData.isEquivalence_toDescentData_of_sieve_le
+    modulePullbackPseudofunctor h₁ h₂ (f := f)
+  infer_instance
 
-/-- **The effectivity half of Stacks 023E.**  Every quasi-coherent descent datum for a family
-of open immersions whose images cover the target is effective.  This is
-`DCAG.Descent.isEffective_of_essSurj_zariski` with its standing essential-surjectivity
-hypothesis discharged by `DCAG.Descent.essSurj_toDescentData_zariski`; the full faithfulness
-half is `DCAG.Descent.nonempty_fullyFaithful_canonicalDescentFunctor_zariski`. -/
-@[stacks 023E "zariski_effectivity"]
+/-- Every quasi-coherent descent datum for a family of open immersions whose images cover the
+target is effective. -/
+@[stacks 023E "effectivity"]
 theorem isEffective_zariski {S : Scheme.{u}} {I : Type v} {Y : I → Scheme.{u}}
     (f : ∀ i, Y i ⟶ S) [∀ i, IsOpenImmersion (f i)] (hf : ⨆ i, (f i).opensRange = ⊤)
     (D : QuasicoherentDescentData f) : D.IsEffective :=
   have := essSurj_toDescentData_zariski f hf
   isEffective_of_essSurj_zariski f hf D
 
-/-- **The effectivity half of Stacks 023E**, for an open covering of a scheme in the form of an
-`AlgebraicGeometry.Scheme.OpenCover`. -/
+/-- Every quasi-coherent descent datum for an open covering of a scheme is effective. -/
 theorem isEffective_openCover {S : Scheme.{u}} (𝒰 : Scheme.OpenCover.{v} S)
     (D : QuasicoherentDescentData 𝒰.f) : D.IsEffective :=
   isEffective_zariski 𝒰.f 𝒰.iSup_opensRange D

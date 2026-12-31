@@ -9,10 +9,11 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.ClosedImmersionPushforwardVanishing
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import Mathlib.AlgebraicGeometry.PullbackCarrier
-public import Preliminaries.CohomologyOfSheaves.BaseChange.TorIndependence.DerivedStalk
-public import Preliminaries.CohomologyOfSheaves.Perfect.DerivedStalk.ClosedImmersionPushforward
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangeMap
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CohomologyOfSheaves.BaseChange.DerivedStalk
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ClosedEmbedding
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
 
 /-!
 # Derived base change along a closed immersion, away from the closed subscheme

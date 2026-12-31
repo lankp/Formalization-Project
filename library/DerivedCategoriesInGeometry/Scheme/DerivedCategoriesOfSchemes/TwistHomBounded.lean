@@ -6,11 +6,28 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedCohomologyGrowth
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.DetectingBoundednessOfAPerfectComplex
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.KoszulTruncatedOrthogonality
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.LimitHomDescent.Counterexample
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectHomVanishingWindow
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulOrthogonality.AffineComparison
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulVanishing.OpenComplement
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointBoundedBelow
+public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectDualTensorHom
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryEquivalence
-public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.TensorPowCongrIntBidegree
-public import SchemeTheory.ChowHomologyAndChernClasses.ChernClassDerived.TwistByInvertible
+public import Preliminaries.DerivedCategories.Duality.KoszulOrthogonality.Abstract
+public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraDegreeZeroIso
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerCoherenceUnique
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerMapSuccessor
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerPullbackMultiplication
+public import SchemeTheory.AlgebraicAndFormalGeometry.Algebraization.CoherentTripleLength
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.DerivedTwist
+public import SchemeTheory.CohomologyOfSchemes.Coherent.HomColimit.FirstDisplaySurjectivity
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.Pasting
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.LaurentPullback
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.Quadruple
+public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.ThetaMultiplicativity
+public import SchemeTheory.Schemes.QcohPushforwardOpen.Basic
+public import SchemeTheory.Varieties.ProjectiveSpace.HyperplaneTwistSequence
 
 /-!
 # Morphisms from the powers of an invertible module to complexes in low degrees
@@ -54,7 +71,7 @@ theorem exists_forall_subsingleton_hom_tensorPowModule :
       (∀ j, ((DerivedCategory.homologyFunctor X.Modules j).obj S).IsQuasicoherent) →
         S.IsLE (-(d : ℤ)) → Subsingleton
           ((DerivedCategory.singleFunctor X.Modules 0).obj (tensorPowModule X L l) ⟶ S) := by
-  obtain ⟨a, b, -, h⟩ := DCAG.DerivedQCoh.exists_window_subsingleton_hom_of_isPerfect_qcqs X
+  obtain ⟨a, b, -, h⟩ := DCAG.DerivedQCoh.exists_window_subsingleton_hom_of_isPerfect X
     ((DerivedCategory.singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf))
     (DescentSituation.isPerfect_unitObj _)
   refine ⟨a.natAbs + 1, fun l S hS hS₀ ↦ ?_⟩
@@ -64,7 +81,7 @@ theorem exists_forall_subsingleton_hom_tensorPowModule :
   let e : F.obj ((DerivedCategory.singleFunctor X.Modules 0).obj (tensorPowModule X L l)) ≅
       (DerivedCategory.singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf) :=
     (T.mapDerivedCategorySingleFunctor 0).app _ ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso
-      (DCAG.AlgebraicGeometry.TensorPowCongrInt.tensorPowModuleInvIsoRight X L l)
+      (DCAG.AlgebraicGeometry.ThetaMul.tensorPowModuleInvIsoRight X L l)
   have eH (j : ℤ) : (DerivedCategory.homologyFunctor X.Modules j).obj (F.obj S) ≅
       T.obj ((DerivedCategory.homologyFunctor X.Modules j).obj S) :=
     (DCAG.PseudoCoherence.mapDerivedCategoryHomologyIso T j).app S

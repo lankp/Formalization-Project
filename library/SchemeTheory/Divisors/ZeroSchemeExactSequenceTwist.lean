@@ -2,128 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/ZeroSchemeExactSequenceTwist.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleCompare
-public import SchemeTheory.Divisors.ZeroSchemeExactSequence
-public import SchemeTheory.CohomologyOfSchemes.ProjectionFormulaInvertible.Basic
+public import Preliminaries.Categories.Monoidal.InternalHomTransfer
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleBraidingSelf
-public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
-public import Preliminaries.SheavesOfModules.Divisors.TensorPower
-public import Preliminaries.SheavesOfModules.Ample.DescentStep
-public import Mathlib.RingTheory.Ideal.Operations
-public import Mathlib.CategoryTheory.HomCongr
-public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
-public import Mathlib.CategoryTheory.Monoidal.CoherenceLemmas
-public import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
-public import Mathlib.Data.Int.Init
-public import Preliminaries.SheavesOfModules.Ample.AmpleCriteria
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalInduced
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
+public import SchemeTheory.CohomologyOfSchemes.ProjectionFormulaInvertible.Basic
+public import SchemeTheory.Divisors.ZeroSchemeExactSequence
 import Preliminaries.ModulesOnSites.Sheaf.TensorProductRightExact
 import SchemeTheory.CohomologyOfSchemes.ProjectionFormula.Basic
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The twisted exact sequence of a regular section
+# The exact sequence of a regular section, twisted by an invertible module
 
-Let `L` be an invertible module on a scheme `X`, let `s` be a regular global section of `L`
-([Stacks, Tag 01WY]) and let `i : Z(s) ⟶ X` be the inclusion of its zero scheme
-([Stacks, Tag 02OQ]). For an invertible module `M` on `X`, tensoring the sequence of
-[Stacks, Tag 0C6K] with `M` gives the short exact sequence
-
-`0 ⟶ M ⟶ M ⊗ L ⟶ i_* i^* (M ⊗ L) ⟶ 0`,
-
-whose first map is multiplication by `s` in the second factor and whose second map is the unit
-of the pullback–pushforward adjunction. This is the twisted form of
-`AlgebraicGeometry.shortExact_zeroScheme_of_isRegularSection`, and it is what computes the
-cohomology of a twist by an effective Cartier divisor.
+Let `s` be a regular section of an invertible module `L` on a scheme `X`, with zero scheme `i : Z ⟶
+X`, and `M` an invertible module. The sequence `0 ⟶ M ⟶ M ⊗ L ⟶ i_* i^* (M ⊗ L) ⟶ 0` given by `s` is
+exact.
 
 ## Main results
 
-* `AlgebraicGeometry.shortExact_zeroScheme_twist_of_isRegularSection`: **the twisted sequence
-  is short exact**, in the shape of the untwisted statement.
-* `AlgebraicGeometry.exists_cokernelIso_unit_zeroScheme_twist`: the unit realizes
-  `i_* i^* (M ⊗ L)` as the cokernel of multiplication by `s`, compatibly with the cokernel
-  projection. No regularity hypothesis is needed for this.
-* `AlgebraicGeometry.tensorSection_comp_unit_zeroScheme_eq_zero`: the composite of the two maps
-  of the twisted sequence vanishes.
-* `AlgebraicGeometry.isEquivalence_tensorLeft`: tensoring by an invertible module is an
-  equivalence, [Stacks, Tag 01CS] for the tensor product sheaf on a scheme.
-* `AlgebraicGeometry.pullback_whiskerLeft_eq_zero`: pullback kills a morphism tensored with an
-  invertible module as soon as it kills the morphism.
-* `AlgebraicGeometry.pullback_eq_zero_of_comp_unit_eq_zero` and
-  `AlgebraicGeometry.comp_unit_eq_zero_of_pullback_eq_zero`: for a closed immersion `i`, a
-  morphism is killed by `i^*` exactly when its composite with the unit of `i^* ⊣ i_*` vanishes.
-* `AlgebraicGeometry.essImage_tensor_pushforward`: a direct image along a morphism of schemes
-  stays a direct image after tensoring with an invertible module.
-
-The same three statements hold with the invertibility of `M` dropped — `M` an arbitrary
-`𝒪_X`-module and only `L` invertible — which is the form [Stacks, Tag 08A0] needs, its `M` being
-`ℱ(-1)` for a coherent `ℱ`:
-
-## Implementation notes
-
-**The shape of the argument.** The twisted sequence is *not* obtained by transporting the
-untwisted short exact sequence through the equivalence `M ⊗ -`: that would produce
-`M ⊗ i_* i^* L` as its third term, and identifying that term with `i_* i^* (M ⊗ L)`
-*compatibly with the unit* is extra work. Instead the cokernel criterion
-`AlgebraicGeometry.exists_cokernelIso_of_isIso_unit_app` is applied directly to the twisted
-map, and it produces the comparison with `i_* i^* (M ⊗ L)` together with its compatibility with
-the unit. That criterion asks for two things, and the equivalence `M ⊗ -` is used for both:
-
-* the composite of the twisted map with the unit vanishes. Equivalently, by the adjunction, the
-  twisted map is killed by `i^*`; and by [Stacks, Tag 01CD], which is unconditional here
-  (`DCAG.RingedSpace.comparisonNatTrans_app_isIso`), `i^*(M ⊗ -)` is `i^*M ⊗ i^*(-)`, while
-  tensoring by the invertible `i^*M` ([Stacks, Tag 0B8L]) is an equivalence and hence additive.
-  So the twisted map is killed because the untwisted one is.
-* the unit is an isomorphism at the cokernel of the twisted map. That cokernel is
-  `M ⊗ i_* i^* L`, because `M ⊗ -` is an equivalence and the untwisted cokernel is `i_* i^* L`
-  ([Stacks, Tag 0C6K]); and `M ⊗ i_* i^* L` is a direct image along `i` by the projection
-  formula for an invertible factor (`DCAG.ProjectionFormula.projectionFormulaIso`,
-  [Stacks, Tag 0FZE] in that case), so the essential-image half of [Stacks, Tag 08KS] applies.
-  Only an isomorphism of *objects* is needed here, which is why the projection formula is used
-  with no compatibility clause.
-
-**Where invertibility of `M` is actually used, and what replaces it.** Only two consequences of
-the equivalence `M ⊗ -` enter: that it sends the zero morphism to the zero morphism, and that it
-carries the untwisted cokernel to the twisted one. Both are consequences of right exactness of
-`M ⊗ -`, which holds for an arbitrary `M` by [Stacks, Tag 05NB]
-(`DCAG.SheafOfModules.TensorLocalProperties.preservesColimits_tensorSheafRight`, whose
-endofunctor is the monoidal `MonoidalCategory.tensorLeft` of this file on the nose). The third
-use, the projection formula, is replaced by
-`DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso`, which is general in both
-module arguments at the cost of requiring `i` to be a closed immersion — which the inclusion of a
-zero scheme is. Invertibility of `L` is *not* removable: it is what makes the untwisted sequence
-of [Stacks, Tag 0C6K] exist.
-
-**Which monoidal structure.** `DCAG.SheafOfModules.sheafTensorMonoidal`, whose
-tensor product is the tensor product sheaf of [Stacks, Tag 01CA] on the nose: its data are those
-of `DCAG.SheafOfModules.sheafTensorStruct`, so that `A ⊗ B` is computed by
-`DCAG.SheafOfModules.Tensor.sheafTensor`, `M ◁ g` is `DCAG.SheafOfModules.sheafifyWhiskerLeft`
-and `ρ_ M` is `DCAG.SheafOfModules.Invertible.tensorProductRightUnitor`, all by `rfl`. It is
-also the tensor product that the pullback comparison of Tag 01CD and the projection formula are
-stated for, so no comparison of tensor products intervenes below. The structure has the sheaf of
-rings and its sheaf condition as explicit arguments, so `attribute [local instance]` does not fire
-on it; it is re-exported here at a scheme as the local instance
-`AlgebraicGeometry.schemeModulesMonoidal`, as `DCAG.Divisors.schemeModulesMonoidal` does for
-the canonical section pairing.
-
-**Spelling.** The scheme-level `AlgebraicGeometry.Scheme.Modules.pushforward` and the
-ringed-space-level `DCAG.RingedSpace.pushforwardFunctor` the projection formula and Tag 01CD
-are stated for are equal by `rfl`, as are the two pullbacks and the two tensor products — but
-not *syntactically*, so `rw` cannot cross between them. Every step that does so is a `have`
-whose type is written in the scheme-level spelling and whose proof is the ringed-space-level
-lemma, which only has to be checked up to definitional equality. No transparency option is
-involved.
-
-**Why the tensor equivalence is applied as a term.**
-`AlgebraicGeometry.SheafOfModules.tensorLeftFunctor_isEquivalence` is an instance, but instance
-search does not find it at a scheme, because the sheaf-condition argument of the tensor functor
-then has to be unified under the `AlgebraicGeometry.Scheme.ringCatSheaf` spelling. It is
-therefore applied as a term, once, in `AlgebraicGeometry.isEquivalence_tensorLeft`.
+* `AlgebraicGeometry.exists_cokernelIso_unit_zeroScheme_twist`: the cokernel of the product with
+  `s`, for every section `s`.
+* `AlgebraicGeometry.shortExact_zeroScheme_twist_of_isRegularSection`
+* `AlgebraicGeometry.isEquivalence_tensorLeft`: the tensor product with an invertible module is an
+  equivalence.
 
 ## References
 
@@ -147,103 +54,84 @@ namespace AlgebraicGeometry
 
 open DCAG.SheafOfModules (sheafTensorMonoidal sheafTensorSymmetric)
 
-/-- The tensor product sheaf of [Stacks, Tag 01CA] as a monoidal structure on the
-`𝒪_X`-modules of a scheme. -/
+/-- The tensor product of modules on a scheme. -/
 local instance schemeModulesMonoidal (X : Scheme.{u}) : MonoidalCategory X.Modules :=
   sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property
 
-/-- The symmetry of [Stacks, Tag 01CU] on the `𝒪_X`-modules of a scheme. -/
+/-- The symmetry of the tensor product of modules on a scheme. -/
 local instance schemeModulesSymmetric (X : Scheme.{u}) : SymmetricCategory X.Modules :=
   sheafTensorSymmetric X.sheaf.obj X.ringCatSheaf.property
 
-/-- A morphism that is an isomorphism is a monomorphism. The hypothesis is an argument rather
-than an instance, so that it can be supplied up to definitional equality. -/
+/-- An isomorphism is a monomorphism. The hypothesis is an argument, to be given up to definitional
+equality. -/
 private theorem mono_of_isIso' {C : Type*} [Category C] {A B : C} (f : A ⟶ B) (hf : IsIso f) :
     Mono f := by
   have := hf
   infer_instance
 
-/-- A functor preserving monomorphisms carries a monomorphism to one. The hypothesis is an
-argument rather than an instance, so that it can be supplied up to definitional equality. -/
+/-- A functor that preserves monomorphisms preserves the monomorphism `f`. The hypothesis is an
+argument, to be given up to definitional equality. -/
 private theorem mono_map' {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
     [F.PreservesMonomorphisms] {A B : C} (f : A ⟶ B) (hf : Mono f) : Mono (F.map f) := by
   have := hf
   infer_instance
 
-/-- A composite of two monomorphisms is a monomorphism. Both hypotheses are arguments rather
-than instances, so that they can be supplied up to definitional equality. -/
+/-- The composite of two monomorphisms is one. The hypotheses are arguments, to be given up to
+definitional equality. -/
 private theorem mono_comp' {C : Type*} [Category C] {A B D : C} (f : A ⟶ B) (g : B ⟶ D)
     (hf : Mono f) (hg : Mono g) : Mono (f ≫ g) := by
   have := hf
   have := hg
   infer_instance
 
-/-- **Tensoring by an invertible module is an equivalence** of the category of `𝒪_X`-modules.
-This is [Stacks, Tag 01CS] for the tensor product sheaf. -/
+/-- The tensor product with an invertible module is an equivalence. -/
 theorem isEquivalence_tensorLeft (X : Scheme.{u}) (M : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] :
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] :
     (tensorLeft M).IsEquivalence :=
-  SheafOfModules.tensorLeftFunctor_isEquivalence X.sheaf.obj X.ringCatSheaf.property M
+  DCAG.SheafOfModules.tensorLeftFunctor_isEquivalence X.sheaf.obj X.ringCatSheaf.property M
 
-/-- Pullback kills `M ◁ g` when it kills `g`, as soon as tensoring by `h^* M` preserves zero
-morphisms. -/
+/-- If `h^* g = 0`, then `h^* (M ⊗ g) = 0`, given that the tensor product with `h^* M` preserves
+zero morphisms. -/
 private theorem pullback_whiskerLeft_eq_zero_of_preservesZeroMorphisms {X Z : Scheme.{u}}
     (h : Z ⟶ X) (M : X.Modules)
     [(tensorLeft ((Scheme.Modules.pullback h).obj M)).PreservesZeroMorphisms]
     {A B : X.Modules} (g : A ⟶ B) (hg : (Scheme.Modules.pullback h).map g = 0) :
     (Scheme.Modules.pullback h).map (M ◁ g) = 0 := by
-  have hzero : ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor
-      ⟨Z.toRingedSpace.presheaf, Z.toRingedSpace.IsSheaf⟩))).map
-      (((Scheme.Modules.pullback h).map (𝟙 M), (Scheme.Modules.pullback h).map g) :
-        ((Scheme.Modules.pullback h).obj M, (Scheme.Modules.pullback h).obj A) ⟶
-          ((Scheme.Modules.pullback h).obj M, (Scheme.Modules.pullback h).obj B)) = 0 := by
+  let T : Z.Modules × Z.Modules ⥤ Z.Modules := Functor.uncurry.obj
+    (DCAG.SheafOfModules.Tensor.sheafTensor ⟨Z.toRingedSpace.presheaf, Z.toRingedSpace.IsSheaf⟩)
+  let c := DCAG.RingedSpace.comparisonNatTrans h.toLRSHom.toShHom
+  let φ : ((M, A) : X.Modules × X.Modules) ⟶ ((M, B) : X.Modules × X.Modules) := (𝟙 M, g)
+  have hzero : T.map (((Scheme.Modules.pullback h).map (𝟙 M), (Scheme.Modules.pullback h).map g) :
+      ((Scheme.Modules.pullback h).obj M, (Scheme.Modules.pullback h).obj A) ⟶
+        ((Scheme.Modules.pullback h).obj M, (Scheme.Modules.pullback h).obj B)) = 0 := by
     rw [hg, CategoryTheory.Functor.map_id]
     exact (DCAG.SheafOfModules.Tensor.sheafTensor_uncurry_map _ _ _).trans
-      (CategoryTheory.Functor.map_zero (tensorLeft ((Scheme.Modules.pullback h).obj M))
-        ((Scheme.Modules.pullback h).obj A) ((Scheme.Modules.pullback h).obj B))
-  have hwhisker : ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor
-        ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩))).map
-        (((𝟙 M, g)) : ((M, A) : X.Modules × X.Modules) ⟶ ((M, B) : X.Modules × X.Modules)) =
-      M ◁ g :=
-    DCAG.SheafOfModules.Tensor.sheafTensor_uncurry_map _ (𝟙 M) g
-  have hnat : (Scheme.Modules.pullback h).map (M ◁ g) ≫
-        (DCAG.RingedSpace.comparisonNatTrans h.toLRSHom.toShHom).app
-          ((M, B) : X.Modules × X.Modules) =
-      (DCAG.RingedSpace.comparisonNatTrans h.toLRSHom.toShHom).app
-          ((M, A) : X.Modules × X.Modules) ≫
-        ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor
-          ⟨Z.toRingedSpace.presheaf, Z.toRingedSpace.IsSheaf⟩))).map
-          (((Scheme.Modules.pullback h).map (𝟙 M), (Scheme.Modules.pullback h).map g) :
-            ((Scheme.Modules.pullback h).obj M, (Scheme.Modules.pullback h).obj A) ⟶
-              ((Scheme.Modules.pullback h).obj M, (Scheme.Modules.pullback h).obj B)) := by
-    rw [← hwhisker]
-    exact (DCAG.RingedSpace.comparisonNatTrans h.toLRSHom.toShHom).naturality
-      (X := ((M, A) : X.Modules × X.Modules)) (Y := ((M, B) : X.Modules × X.Modules)) (𝟙 M, g)
-  have hiso : IsIso ((DCAG.RingedSpace.comparisonNatTrans h.toLRSHom.toShHom).app
-      ((M, B) : X.Modules × X.Modules)) :=
-    DCAG.RingedSpace.comparisonNatTrans_app_isIso h.toLRSHom.toShHom
-      ((M, B) : X.Modules × X.Modules)
-  exact (mono_of_isIso' _ hiso).right_cancellation _ _
-    ((hnat.trans (((congrArg (fun k =>
-      (DCAG.RingedSpace.comparisonNatTrans h.toLRSHom.toShHom).app
-        ((M, A) : X.Modules × X.Modules) ≫ k) hzero).trans comp_zero))).trans zero_comp.symm)
+      (CategoryTheory.Functor.map_zero (tensorLeft ((Scheme.Modules.pullback h).obj M)) _ _)
+  have hiso : IsIso (c.app ((M, B) : X.Modules × X.Modules)) :=
+    DCAG.RingedSpace.comparisonNatTrans_app_isIso h.toLRSHom.toShHom _
+  have hnat : ((Scheme.Modules.pullback h).map (M ◁ g) ≫
+      c.app ((M, B) : X.Modules × X.Modules) :
+      (Scheme.Modules.pullback h).obj (M ⊗ A) ⟶ T.obj
+        ((Scheme.Modules.pullback h).obj M, (Scheme.Modules.pullback h).obj B)) = 0 :=
+    (congrArg (fun k ↦ (Scheme.Modules.pullback h).map k ≫ c.app ((M, B) : X.Modules × X.Modules))
+      (DCAG.SheafOfModules.Tensor.sheafTensor_uncurry_map _ (𝟙 M) g).symm).trans
+        ((c.naturality φ).trans
+          ((congrArg (c.app ((M, A) : X.Modules × X.Modules) ≫ ·) hzero).trans comp_zero))
+  exact (mono_of_isIso' _ hiso).right_cancellation _ _ (hnat.trans zero_comp.symm)
 
-/-- **Tensoring with an invertible module preserves vanishing under pullback.** If `h^* g = 0`
-then `h^*(M ⊗ g) = 0`: by [Stacks, Tag 01CD] the comparison `h^*(M ⊗ -) ≅ h^*M ⊗ h^*(-)` is
-natural, and tensoring by the invertible `h^*M` ([Stacks, Tag 0B8L]) is an equivalence, hence
-kills the zero morphism. -/
+/-- If `M` is invertible and `h^* g = 0`, then `h^* (M ⊗ g) = 0`. -/
 theorem pullback_whiskerLeft_eq_zero {X Z : Scheme.{u}} (h : Z ⟶ X) (M : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] {A B : X.Modules}
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] {A B : X.Modules}
     (g : A ⟶ B) (hg : (Scheme.Modules.pullback h).map g = 0) :
     (Scheme.Modules.pullback h).map (M ◁ g) = 0 := by
-  have : SheafOfModules.IsInvertible Z.sheaf.obj Z.ringCatSheaf.property
+  have : DCAG.SheafOfModules.IsInvertible Z.sheaf.obj Z.ringCatSheaf.property
       ((Scheme.Modules.pullback h).obj M) :=
-    @DCAG.InvertiblePullback.isInvertible_pullback' _ _ h.toLRSHom.toShHom M ‹_›
+    @DCAG.InvertiblePullback.isInvertible_pullback _ _ h.toLRSHom.toShHom M ‹_›
   have := isEquivalence_tensorLeft Z ((Scheme.Modules.pullback h).obj M)
   exact pullback_whiskerLeft_eq_zero_of_preservesZeroMorphisms h M g hg
 
-/-- **A morphism killed by the unit of `i^* ⊣ i_*` is killed by `i^*`**, for `i` a closed
-immersion: the unit is an epimorphism and `i_*` is faithful ([Stacks, Tag 08KS]). -/
+/-- Let `i` be a closed immersion. If the composite of `g` and the unit of `i^* ⊣ i_*` is zero, then
+`i^* g = 0`. -/
 theorem pullback_eq_zero_of_comp_unit_eq_zero {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] {A B : X.Modules} (g : A ⟶ B)
     (hg : g ≫ (Scheme.Modules.pullbackPushforwardAdjunction i).unit.app B = 0) :
@@ -260,8 +148,7 @@ theorem pullback_eq_zero_of_comp_unit_eq_zero {X Z : Scheme.{u}} (i : Z ⟶ X)
   have := DCAG.ClosedImmersion.faithful_pushforward i
   exact ((Scheme.Modules.pushforward i).map_eq_zero_iff).mp ((cancel_epi _).mp h1)
 
-/-- **A morphism killed by `i^*` is killed by the unit of `i^* ⊣ i_*`**: the composite with the
-unit is the adjoint transpose of `i^*` of the morphism. -/
+/-- If `i^* g = 0`, then the composite of `g` and the unit of `i^* ⊣ i_*` is zero. -/
 theorem comp_unit_eq_zero_of_pullback_eq_zero {X Z : Scheme.{u}} (i : Z ⟶ X) {A B : X.Modules}
     (g : A ⟶ B) (hg : (Scheme.Modules.pullback i).map g = 0) :
     g ≫ (Scheme.Modules.pullbackPushforwardAdjunction i).unit.app B = 0 := by
@@ -271,23 +158,20 @@ theorem comp_unit_eq_zero_of_pullback_eq_zero {X Z : Scheme.{u}} (i : Z ⟶ X) {
     (Adjunction.unit_naturality _ g).symm
   rw [hnat, hg, CategoryTheory.Functor.map_zero, comp_zero]
 
-/-- **A direct image tensored with an invertible module is again a direct image.** This is the
-projection formula [Stacks, Tag 0FZE] for an invertible factor, which identifies `i_* N ⊗ M`
-with `i_*(N ⊗ i^* M)`, preceded by the symmetry of the tensor product. -/
+/-- The tensor product of an invertible module and a direct image is a direct image. -/
 theorem essImage_tensor_pushforward {X Z : Scheme.{u}} (i : Z ⟶ X) (N : Z.Modules)
-    (M : X.Modules) [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] :
+    (M : X.Modules) [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] :
     (Scheme.Modules.pushforward i).essImage (M ⊗ (Scheme.Modules.pushforward i).obj N) := by
-  have : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M :=
-    DCAG.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ ‹_›
+  have : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M := ‹_›
   have pf : ((Scheme.Modules.pushforward i).obj N ⊗ M) ≅
       (Scheme.Modules.pushforward i).obj (N ⊗ (Scheme.Modules.pullback i).obj M) :=
     DCAG.ProjectionFormula.projectionFormulaIso i.toLRSHom.toShHom N M
   exact ⟨_, ⟨(β_ M ((Scheme.Modules.pushforward i).obj N) ≪≫ pf).symm⟩⟩
 
-/-- Multiplication by a section in the second factor of `M ⊗ L`, followed by the unit of the
-zero scheme adjunction, vanishes as soon as pullback kills `M ◁ g` whenever it kills `g`. -/
+/-- The composite of the product with `s` and the restriction to the zero scheme of `s` is zero,
+given that `M ⊗ -` preserves the morphisms with pullback zero. -/
 private theorem tensorSection_comp_unit_zeroScheme_eq_zero_of_whisker (X : Scheme.{u})
-    (L : X.Modules) [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
+    (L : X.Modules) [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : L.sections) (M : X.Modules)
     (hM : ∀ {A B : X.Modules} (g : A ⟶ B),
       (Scheme.Modules.pullback (zeroScheme X L (s.eval (op ⊤))).subschemeι).map g = 0 →
@@ -299,13 +183,13 @@ private theorem tensorSection_comp_unit_zeroScheme_eq_zero_of_whisker (X : Schem
   have hw := hM _ (pullback_eq_zero_of_comp_unit_eq_zero _ _
     (section_comp_unit_zeroScheme_eq_zero X L s))
   refine (CategoryTheory.Functor.map_comp _ (ρ_ M).inv (M ◁ L.unitHomEquiv.symm s)).trans ?_
-  exact (congrArg (fun k => (Scheme.Modules.pullback
+  exact (congrArg (fun k ↦ (Scheme.Modules.pullback
     (zeroScheme X L (s.eval (op ⊤))).subschemeι).map (ρ_ M).inv ≫ k) hw).trans comp_zero
 
-/-- The unit is an isomorphism at the cokernel of multiplication by the section on `M ⊗ L`, when
-`M ⊗ -` is right exact and `M ⊗ i_* i^* L` is a direct image along `i`. -/
+/-- The cokernel of the product with `s` on `M ⊗ L` is a direct image from the zero scheme of `s`,
+given that `M ⊗ i_* i^* L` is one and `M ⊗ -` is right exact. -/
 private theorem isIso_unit_app_cokernel_tensorSection_of_essImage (X : Scheme.{u})
-    (L : X.Modules) [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
+    (L : X.Modules) [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : L.sections) (M : X.Modules) [(tensorLeft M).PreservesZeroMorphisms]
     [PreservesFiniteColimits (tensorLeft M)]
     (hess : (Scheme.Modules.pushforward (zeroScheme X L (s.eval (op ⊤))).subschemeι).essImage
@@ -328,26 +212,22 @@ private theorem isIso_unit_app_cokernel_tensorSection_of_essImage (X : Scheme.{u
   obtain ⟨N, ⟨eN⟩⟩ := hess
   exact (Adjunction.isIso_unit_app_iff_mem_essImage _).mpr ⟨N, ⟨eN ≪≫ ecok.symm⟩⟩
 
-/-- **Multiplication by a global section in the second factor of `M ⊗ L`, followed by
-restriction to the zero scheme of the section, is zero.** This is the vanishing of the composite
-in the twisted sequence; the untwisted vanishing is
-`AlgebraicGeometry.section_comp_unit_zeroScheme_eq_zero`. -/
+/-- The composite of the product with `s` on `M ⊗ L` and the restriction to the zero scheme of `s`
+is zero. -/
 theorem tensorSection_comp_unit_zeroScheme_eq_zero (X : Scheme.{u}) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
-    (M : X.Modules) [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] :
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
+    (M : X.Modules) [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] :
     ((ρ_ M).inv ≫ M ◁ L.unitHomEquiv.symm s) ≫
       (Scheme.Modules.pullbackPushforwardAdjunction
         (zeroScheme X L (s.eval (op ⊤))).subschemeι).unit.app (M ⊗ L) = 0 := by
   refine tensorSection_comp_unit_zeroScheme_eq_zero_of_whisker X L s M ?_
-  exact fun g hg => pullback_whiskerLeft_eq_zero _ M g hg
+  exact fun g hg ↦ pullback_whiskerLeft_eq_zero _ M g hg
 
-/-- **The unit is an isomorphism at the cokernel of multiplication by the section on `M ⊗ L`.**
-The cokernel is `M ⊗ i_* i^* L`, since tensoring by `M` is an equivalence and the untwisted
-cokernel is `i_* i^* L` ([Stacks, Tag 0C6K]); that is a direct image along `i`, so the
-essential-image half of [Stacks, Tag 08KS] applies. -/
+/-- The cokernel of the product with `s` on `M ⊗ L` is a direct image from the zero scheme of `s`.
+-/
 theorem isIso_unit_app_cokernel_tensorSection (X : Scheme.{u}) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
-    (M : X.Modules) [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] :
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
+    (M : X.Modules) [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] :
     IsIso ((Scheme.Modules.pullbackPushforwardAdjunction
         (zeroScheme X L (s.eval (op ⊤))).subschemeι).unit.app
       (cokernel ((ρ_ M).inv ≫ M ◁ L.unitHomEquiv.symm s))) := by
@@ -355,15 +235,11 @@ theorem isIso_unit_app_cokernel_tensorSection (X : Scheme.{u}) (L : X.Modules)
   exact isIso_unit_app_cokernel_tensorSection_of_essImage X L s M
     (essImage_tensor_pushforward _ _ M)
 
-/-- **The twisted form of [Stacks, Tag 0C6K], first assertion.** For invertible modules `L` and
-`M` on a scheme `X` and a global section `s` of `L`, the unit of the pullback–pushforward
-adjunction along the inclusion `i` of the zero scheme `Z(s)` realizes `i_* i^* (M ⊗ L)` as the
-cokernel of multiplication by `s` in the second factor of `M ⊗ L`.
-
-No regularity hypothesis on `s` is needed. -/
+/-- Let `i` be the inclusion of the zero scheme of a section `s` of `L`, and `M` invertible. The
+cokernel of the product with `s` from `M` to `M ⊗ L` is `i_* i^* (M ⊗ L)`. -/
 theorem exists_cokernelIso_unit_zeroScheme_twist (X : Scheme.{u}) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
-    (M : X.Modules) [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] :
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
+    (M : X.Modules) [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] :
     let i := (zeroScheme X L (s.eval (op ⊤))).subschemeι
     ∃ e : cokernel ((ρ_ M).inv ≫ M ◁ L.unitHomEquiv.symm s) ≅
         (Scheme.Modules.pushforward i).obj ((Scheme.Modules.pullback i).obj (M ⊗ L)),
@@ -375,18 +251,12 @@ theorem exists_cokernelIso_unit_zeroScheme_twist (X : Scheme.{u}) (L : X.Modules
     (Scheme.Modules.pullbackPushforwardAdjunction (zeroScheme X L (s.eval (op ⊤))).subschemeι) _
     (tensorSection_comp_unit_zeroScheme_eq_zero X L s M)
 
-/-- **The twisted form of [Stacks, Tag 0C6K], second assertion.** Let `L` be an invertible
-module on a scheme `X` with a regular global section `s` ([Stacks, Tag 01WY]), let `i` be the
-inclusion of the zero scheme of `s` and let `M` be an invertible module on `X`. Then
-
-`0 ⟶ M ⟶ M ⊗ L ⟶ i_* i^* (M ⊗ L) ⟶ 0`
-
-is short exact, the first map being multiplication by `s` in the second factor and the second
-the unit of `i^* ⊣ i_*`. -/
+/-- Let `i` be the inclusion of the zero scheme of a regular section `s` of `L`, and `M` invertible.
+The sequence `0 ⟶ M ⟶ M ⊗ L ⟶ i_* i^* (M ⊗ L) ⟶ 0` is exact. -/
 theorem shortExact_zeroScheme_twist_of_isRegularSection (X : Scheme.{u}) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
     (hs : IsRegularSection X.sheaf.obj X.ringCatSheaf.property s) (M : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] :
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] :
     let i := (zeroScheme X L (s.eval (op ⊤))).subschemeι
     let f : M ⟶ M ⊗ L := (ρ_ M).inv ≫ M ◁ L.unitHomEquiv.symm s
     let g : M ⊗ L ⟶ (Scheme.Modules.pushforward i).obj

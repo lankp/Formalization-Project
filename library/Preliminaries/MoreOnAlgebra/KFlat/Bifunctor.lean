@@ -2,19 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/Bifunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.Algebra.Homology.HomotopyCategory.Acyclic
-public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
-public import Mathlib.Algebra.Homology.QuasiIso
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
 
 /-!
 # K-flatness relative to an additive bifunctor
@@ -25,53 +26,27 @@ for which the total complexes `Tot(F(K₁, K₂))` of cochain complexes exist.  
 complex `K` of objects of `B` is *K-flat for `F`* when `Tot(F(G, K))` is acyclic for every
 acyclic cochain complex `G` of objects of `A`.
 
-This is the shape of K-flatness that the Stacks project uses on a ringed site `(C, O)`: there
-`A = B = D = Mod(O)` and `F = ⊗_O` is `DCAG.SheafOfModules.Tensor.sheafTensor`, so `Tot(F(G, K))`
-  is
-`DCAG.SheafOfModules.Tensor.tensorComplex` and the predicate is Stacks Tag 06YN.  Nothing in the
-  two-out-of
--three property below uses more than additivity of `F`, which is why it is proved here once for
-an arbitrary bifunctor.
-
 ## Main definitions
 
 * `CochainComplex.KFlatBifunctor.KFlat`: K-flatness of a complex relative to `F`.
 
 ## Main results
 
-* `CochainComplex.KFlatBifunctor.kFlat_obj₁_of_distTriang`,
-  `CochainComplex.KFlatBifunctor.kFlat_obj₂_of_distTriang`,
-  `CochainComplex.KFlatBifunctor.kFlat_obj₃_of_distTriang`: the two-out-of-three property of
-  K-flatness in a distinguished triangle of `K(B)`, one implication per vertex.
+* `CochainComplex.KFlatBifunctor.kFlat_obj₂_of_distTriang`,
+  `CochainComplex.KFlatBifunctor.kFlat_obj₃_of_distTriang`: in a distinguished triangle
+  of `K(B)`, K-flatness of the first and one other vertex gives that of the third one.
 * `CochainComplex.KFlatBifunctor.acyclic_mappingCone_of_kFlat`,
   `CochainComplex.KFlatBifunctor.quasiIso_of_kFlat`: `Tot(F(-, K))` for a K-flat `K` takes a
   morphism with acyclic mapping cone to one with acyclic mapping cone, hence preserves
   quasi-isomorphisms.
-
-## Implementation notes
-
-The three vertices of the triangle are given as cochain complexes rather than as objects of
-`K(B)`, because the objects of the homotopy category are definitionally those complexes and
-this is the form in which the Stacks statement is applied.
-
-The proof applies the functor `Φ_G = Tot(F(G, -)) : K(B) ⥤ K(D)` for a fixed acyclic `G` to
-the triangle.  That `Φ_G` is an exact functor of triangulated categories is
-`DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhi_isTriangulated` (Stacks Tag 0G6E), relative to
-  the
-commutation-with-shift datum `DCAG.SheafOfModules.Tensor.Reduction.bifunctorXi`.  By
-`DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhiFactors`, the vertex `Φ_G(K ᵢ)` of the image
-  triangle is
-isomorphic to the image in `K(D)` of `Tot(F(G, Kᵢ))`, so K-flatness of a vertex is exactly the
-statement that the corresponding vertex of the image triangle lies in
-`HomotopyCategory.subcategoryAcyclic D`.  The three implications are then the three closure
-properties `ObjectProperty.ext_of_isTriangulatedClosed₁`, `₂`, `₃` of that triangulated
-subcategory.
 
 ## References
 
 * [The Stacks Project, Tag 07A3](https://stacks.math.columbia.edu/tag/07A3)
 * [The Stacks Project, Tag 0G6E](https://stacks.math.columbia.edu/tag/0G6E)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Pretriangulated
 
@@ -103,13 +78,13 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
       K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
 
 /-- `Tot(F(K₁, K₂))`, the total complex of the double complex `(p, q) ↦ F(K₁ᵖ, K₂ᑫ)` built
-with the Koszul sign convention.  This is `Functor.map₂HomologicalComplex` applied to `F`. -/
-@[ega "0 11.3.1" "special case", sga "4 XVII 1.1.6" "special case"]
+with the Koszul sign convention.  This is `Functor.map₂HomologicalComplex` applied to `F`. See also
+[EGA, 0 11.3.1], [SGA, 4 XVII 1.1.6]. -/
 abbrev totalComplex (K₁ : CochainComplex A ℤ) (K₂ : CochainComplex B ℤ) : CochainComplex D ℤ :=
   ((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
     (ComplexShape.up ℤ)).obj K₁).obj K₂
 
-/-- A cochain complex `K` of objects of `B` is **K-flat for `F`** when the total complex
+/-- A cochain complex `K` of objects of `B` is K-flat for `F` when the total complex
 `Tot(F(G, K))` is acyclic for every acyclic cochain complex `G` of objects of `A`.  For
 `F = ⊗_O` on a ringed site this is Stacks Tag 06YN. -/
 def KFlat (K : CochainComplex B ℤ) : Prop :=
@@ -207,7 +182,7 @@ theorem acyclic_mappingCone_of_kFlat (K : CochainComplex B ℤ) (hK : KFlat F K)
   exact HomologicalComplex.ExactAt.of_iso (hK (CochainComplex.mappingCone f) hf n)
     (DCAG.SheafOfModules.Tensor.Reduction.bifunctorMappingConeIsoR F K f)
 
-/-- **The total tensor product with a K-flat complex preserves quasi-isomorphisms.**  A
+/-- The total tensor product with a K-flat complex preserves quasi-isomorphisms.  A
 quasi-isomorphism is a morphism with acyclic mapping cone, and `acyclic_mappingCone_of_kFlat`
 preserves that property. -/
 theorem quasiIso_of_kFlat (K : CochainComplex B ℤ) (hK : KFlat F K)

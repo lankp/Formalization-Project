@@ -1,8 +1,10 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImageFTS/Formalism.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -14,47 +16,34 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekAf
 /-!
 # The upper shriek formalism of a choice of compactifications
 
-The structure `DCAG.Duality.UpperShriek` bundles a functor `f^!` for every separated finite-type
-morphism `f` with Noetherian target, the comparisons `k^! ≅ f^! ∘ g^!` of [Stacks, Tag 0ATX] for
-factorizations `k = g ∘ f`, the unit `(𝟙_X)^! ≅ 𝟭`, and the associativity and unit laws of
-[Stacks, Tag 0ATY]. This file constructs it on `D⁺_QCoh` from compactification data: a
-compactification of every such morphism, which is exactly what Nagata's theorem [Stacks, Tag 0F41]
-provides.
+The structure `DCAG.Duality.UpperShriek` consists of a functor `f^!` for every separated
+finite-type morphism `f` with Noetherian target, comparisons `k^! ≅ f^! ∘ g^!` for `k = g ∘ f`
+([Stacks, Tag 0ATX]), a unit `(𝟙_X)^! ≅ 𝟭`, and the associativity and unit laws of
+[Stacks, Tag 0ATY]. A choice of a compactification for every such morphism, which exists by
+[Stacks, Tag 0F41], defines one on `D⁺_QCoh`.
 
 ## Main definitions
 
 * `DCAG.Duality.ftsOf`, `DCAG.Duality.ftsHomOf`: a separated finite-type morphism read as an
   object, and a morphism over the base read as a morphism, of `FTS_S`.
-* `DCAG.Duality.UpperShriek.ofCompactifications`: the upper shriek formalism on `D⁺_QCoh`
-  attached to a compactification of every shriekable morphism. The functors are those of
-  [Stacks, Tag 0A9Y], the comparisons those of [Stacks, Tag 0ATX] and the coherence is
-  `DCAG.Duality.upperShriekFactorIso_assoc`.
-* `DCAG.Duality.UpperShriek.shriekOfIsoOfIsProper`: for proper `f`, `f^!` is the right adjoint
-  `a` of `Rf_*` on `D⁺_QCoh`, and `DCAG.Duality.UpperShriek.twistedInverseImageObjIsoOfIsProper`,
-  the resulting `a(ω_Y^•) ≅ ω_X^•` of [Stacks, Tag 0AUD] for schemes separated over the base.
+* `DCAG.Duality.UpperShriek.ofCompactifications`: the upper shriek formalism on `D⁺_QCoh` attached
+  to a compactification of every shriekable morphism.
 * `DCAG.Duality.UpperShriek.shriekOfIsoOfIsOpenImmersion`: for an open immersion `j`, `j^!` is
-  restriction on `D⁺_QCoh` at any compactification ([Stacks, Tag 0AU0]).
-
-## Implementation notes
-
-*The base.* `f^!` is constructed for morphisms of `FTS_S`, and only the compactification and the
-underlying morphism of schemes enter the functor, not the base `S`. The functor of a shriekable
-`f : X ⟶ Y` is taken over `S = Y`, and the comparison of `k = g ∘ f` over the target of `g`.
+  restriction on `D⁺_QCoh` at any compactification [Stacks, Tag 0AU0].
 
 ## References
 
 * [Stacks Project, Tag 0A9Y](https://stacks.math.columbia.edu/tag/0A9Y)
+* [Stacks Project, Tag 0AA0](https://stacks.math.columbia.edu/tag/0AA0)
 * [Stacks Project, Tag 0ATX](https://stacks.math.columbia.edu/tag/0ATX)
 * [Stacks Project, Tag 0ATY](https://stacks.math.columbia.edu/tag/0ATY)
+* [Stacks Project, Tag 0AU0](https://stacks.math.columbia.edu/tag/0AU0)
 * [Stacks Project, Tag 0F41](https://stacks.math.columbia.edu/tag/0F41)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory
 
@@ -121,15 +110,11 @@ theorem factorIsoOf_assoc {W X Y Z : Scheme.{u}} {f : W ⟶ X} {g : X ⟶ Y} {h 
     rfl rfl rfl rfl (c f hf) (c g hg) (c h hh) (c (f ≫ g) hfg) (c (g ≫ h) hgh)
     (c ((f ≫ g) ≫ h) hk) K
 
-/-- **The upper shriek formalism of a choice of compactifications.** For a compactification
-`c f` of every separated finite-type `f` with Noetherian target, the functors `f^!` of
-[Stacks, Tag 0A9Y] on `D⁺_QCoh`, the comparisons `k^! ≅ f^! ∘ g^!` of [Stacks, Tag 0ATX] and
-their associativity of [Stacks, Tag 0ATY] (`DCAG.Duality.upperShriekFactorIso_assoc`). The unit
-`(𝟙_X)^! ≅ 𝟭` and its two laws, the rest of [Stacks, Tag 0ATY], are
-`DCAG.Duality.UpperShriek.unitIsoOf`, `DCAG.Duality.UpperShriek.factorIsoOf_id_comp` and
-`DCAG.Duality.UpperShriek.factorIsoOf_comp_id`. -/
+/-- The upper shriek formalism on `D⁺_QCoh` of a choice `c f` of a compactification for every
+separated finite-type morphism `f` with Noetherian target ([Stacks, Tag 0A9Y], [Stacks, Tag 0ATX],
+[Stacks, Tag 0ATY]). -/
 def ofCompactifications :
-    UpperShriek fun X : Scheme.{u} => quasiCoherentDerivedCategoryPlusOfModel X where
+    UpperShriek fun X : Scheme.{u} ↦ quasiCoherentDerivedCategoryPlusOfModel X where
   shriek f hf := shriekOf c f hf
   factorIso e hf hg hk := factorIsoOf c e hf hg hk
   factorIso_assoc efg egh ek ek' hf hg hh hfg hgh hk K :=
@@ -160,8 +145,8 @@ def shriekOfIsoOfIsProper {X Y : Scheme.{u}} (f : X ⟶ Y) (hf : IsShriekable f)
     Functor.isoWhiskerLeft (ObjectProperty.ι _) (upperShriekProperIso
       (ftsHomOf f hf.separatedFiniteType (isSeparatedFiniteType_id Y) (Category.comp_id f)))
 
-/-- **For a shriekable open immersion `j`, `j^!` is restriction** on `D⁺_QCoh`, at the
-compactification `c j` ([Stacks, Tag 0AU0] together with [Stacks, Tag 0AA0]). -/
+/-- For a shriekable open immersion `j`, `j^!` is restriction on `D⁺_QCoh`, at the compactification
+`c j` ([Stacks, Tag 0AU0] together with [Stacks, Tag 0AA0]). -/
 def shriekOfIsoOfIsOpenImmersion {X Y : Scheme.{u}} (j : X ⟶ Y) (hj : IsShriekable j)
     [IsOpenImmersion j] :
     shriekOf c j hj ⋙ ObjectProperty.ι _ ≅
@@ -204,5 +189,3 @@ def twistedInverseImageObjIsoOfIsProper {X Y S : Scheme.{u}} {f : X ⟶ Y} {q : 
 end UpperShriek
 
 end DCAG.Duality
-
-end

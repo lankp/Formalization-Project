@@ -5,21 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
-public import SchemeTheory.MorphismsOfSchemes.DimensionFormula.FunctionField
-public import SchemeTheory.PropertiesOfSchemes.CohenMacaulay
-public import SchemeTheory.PropertiesOfSchemes.Regular
-public import SchemeTheory.Varieties.BirationalForms.Basic
-public import SchemeTheory.Varieties.BirationalForms.Defs
-public import SchemeTheory.Varieties.BirationalForms.FunctionField
 public import SchemeTheory.Varieties.BirationalForms.Pushforward.Defs
 public import SchemeTheory.Varieties.CanonicalForms
-import Mathlib.AlgebraicGeometry.ValuativeCriterion
 import Preliminaries.CommutativeAlgebra.DeRham.WeightComparison
 import SchemeTheory.AlgebraicCurves.InseparableGenusChangeCurveDimension
-import SchemeTheory.MorphismsOfSchemes.Birational.Dominant
 import SchemeTheory.PropertiesOfSchemes.NormalCodimensionOne
-import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
 import SchemeTheory.Varieties.Curve.ModificationCurve
 
 /-!

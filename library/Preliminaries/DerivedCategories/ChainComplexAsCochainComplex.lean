@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/ChainComplexAsCochainComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -14,55 +15,26 @@ public import Mathlib.Data.Set.Finite.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A chain complex read as a cochain complex
+# Chain complexes as cochain complexes
 
-A `ℤ`-indexed chain complex and a `ℤ`-indexed cochain complex carry the same information: the
-two complex shapes `ComplexShape.down ℤ` and `ComplexShape.up ℤ` are exchanged by `n ↦ -n`.
-Mathlib records this as the equivalence of categories
-`ChainComplex.cochainComplexEquivalence`, built from the embedding of complex shapes
-`ComplexShape.embeddingUpIntDownInt`.
-
-This file gives the one object of that equivalence a name of its own, `asCochain`, and provides
-what a consumer of a chain complex needs in order to feed it to a cohomological construction:
-the degreewise and differentialwise descriptions, the identification of homology in degree `n`
-with homology of the original complex in degree `-n`, the fact that quasi-isomorphisms are
-reflected and preserved, and the reindexing of a complex concentrated in degree zero.
+The equivalence `ChainComplex.cochainComplexEquivalence` of Mathlib maps a chain complex `K` indexed
+by `ℤ` to the cochain complex with the term `K_{-n}` in degree `n`.
 
 ## Main definitions
 
-* `DCAG.ChainComplex.asCochain`: the cochain complex `n ↦ K_{-n}` attached to a chain
-  complex `K`.
-* `DCAG.ChainComplex.asCochainMap`: the morphism of cochain complexes attached to a morphism
-  of chain complexes.
-* `DCAG.ChainComplex.asCochainSingleZeroIso`: a chain complex concentrated in degree zero,
-  read as a cochain complex, is the cochain complex concentrated in degree zero on the same
-  object.
+* `DCAG.ChainComplex.asCochain`, `DCAG.ChainComplex.asCochainMap`: the cochain complex of a chain
+  complex, and of a morphism.
+* `DCAG.ChainComplex.asCochainSingleZeroIso`: the chain complex `A` in degree `0` gives the cochain
+  complex `A` in degree `0`.
 
 ## Main results
 
 * `DCAG.ChainComplex.quasiIsoAt_asCochainMap_iff`: a morphism of chain complexes is a
-  quasi-isomorphism in degree `-n` if and only if the associated morphism of cochain complexes
-  is one in degree `n`.
-* `DCAG.ChainComplex.quasiIso_asCochainMap`: **a quasi-isomorphism of chain complexes becomes
-  a quasi-isomorphism of cochain complexes.**
-* `DCAG.ChainComplex.isZero_asCochain_X_iff`: the degrees in which the cochain complex
-  vanishes are the negatives of those in which the chain complex vanishes, so a chain complex
-  with finitely many nonvanishing terms has a cochain complex with finitely many nonvanishing
-  terms.
-
-## Implementation notes
-
-`asCochain` is the restriction along `ComplexShape.embeddingUpIntDownInt`, so its term in degree
-`n` is *definitionally* `K.X (-n)` and its differential from `m` to `n` is definitionally
-`K.d (-m) (-n)`; the descriptions below are `rfl`, and that is what makes the identification of
-the short complexes computing homology available from `HomologicalComplex.restriction.sc'Iso`
-with no transport.
-
-The reindexing of a complex concentrated in degree zero cannot be an equality of complexes,
-because the degree-`n` term of `HomologicalComplex.single` is `if n = 0 then A else 0` and the
-two conditions `-n = 0` and `n = 0`, while equivalent, are not the same proposition. The
-isomorphism is therefore assembled degreewise out of `if_congr`; both complexes have vanishing
-differentials, so there is nothing to check for the compatibility.
+  quasi-isomorphism in degree `-n` if and only if the morphism of cochain complexes is one in degree
+  `n`.
+* `DCAG.ChainComplex.quasiIso_asCochainMap`: the functor preserves quasi-isomorphisms.
+* `DCAG.ChainComplex.isZero_asCochain_X_iff`: the cochain complex is zero in degree `n` if and only
+  if the chain complex is zero in degree `-n`.
 -/
 
 @[expose] public section
@@ -75,42 +47,31 @@ namespace DCAG.ChainComplex
 
 variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 
-/-- **A `ℤ`-indexed chain complex read as a `ℤ`-indexed cochain complex**: the complex whose
-term in degree `n` is `K_{-n}`, obtained by restricting along the embedding of complex shapes
-`n ↦ -n`. -/
+/-- The cochain complex with the term `K_{-n}` in degree `n`, for a chain complex `K` indexed by
+`ℤ`. -/
 @[ega "0 11.2.1"]
 noncomputable abbrev asCochain (K : _root_.ChainComplex C ℤ) : CochainComplex C ℤ :=
   K.restriction ComplexShape.embeddingUpIntDownInt
 
-/-- **A morphism of chain complexes read as a morphism of cochain complexes.** -/
+/-- The morphism of cochain complexes given by a morphism of chain complexes. -/
 noncomputable abbrev asCochainMap {K L : _root_.ChainComplex C ℤ} (f : K ⟶ L) :
     asCochain K ⟶ asCochain L :=
   restrictionMap f ComplexShape.embeddingUpIntDownInt
 
-/-- `asCochainMap` sends the identity of `K` to the identity of `asCochain K`. -/
-@[simp]
-theorem asCochainMap_id (K : _root_.ChainComplex C ℤ) : asCochainMap (𝟙 K) = 𝟙 _ := rfl
-
-/-- `asCochainMap` sends a composite of morphisms of chain complexes to the composite of the
-associated morphisms of cochain complexes. -/
-@[simp, reassoc]
-theorem asCochainMap_comp {K L M : _root_.ChainComplex C ℤ} (f : K ⟶ L) (g : L ⟶ M) :
-    asCochainMap (f ≫ g) = asCochainMap f ≫ asCochainMap g := rfl
-
-/-- `asCochain K` vanishes in degree `n` exactly when `K` vanishes in degree `-n`. -/
+/-- The term of `asCochain K` in degree `n` is zero if and only if the term of `K` in degree `-n`
+is. -/
 theorem isZero_asCochain_X_iff (K : _root_.ChainComplex C ℤ) (n : ℤ) :
     IsZero ((asCochain K).X n) ↔ IsZero (K.X (-n)) :=
   Iff.rfl
 
-/-- **The set of degrees in which `asCochain K` does not vanish is finite as soon as the set of
-degrees in which `K` does not vanish is**, being its image under `n ↦ -n`. -/
+/-- If `K` has finitely many nonzero terms, then so has `asCochain K`. -/
 theorem finite_not_isZero_asCochain_X (K : _root_.ChainComplex C ℤ)
     (h : {i : ℤ | ¬ IsZero (K.X i)}.Finite) :
     {i : ℤ | ¬ IsZero ((asCochain K).X i)}.Finite := by
-  refine (Set.Finite.image (fun i => -i) h).subset fun i hi => ?_
+  refine (Set.Finite.image (fun i ↦ -i) h).subset fun i hi ↦ ?_
   exact ⟨-i, (isZero_asCochain_X_iff K i).not.1 hi, neg_neg i⟩
 
-/-- The comparison isomorphisms of a restriction of complexes are natural in the complex. -/
+/-- The isomorphism of the terms of a restricted complex with those of the complex is natural. -/
 theorem restrictionXIso_hom_naturality {ι ι' : Type*} {c : ComplexShape ι}
     {c' : ComplexShape ι'} {K L : HomologicalComplex C c'} (φ : K ⟶ L)
     (e : c.Embedding c') [e.IsRelIff] {i : ι} {i' : ι'} (h : e.f i = i') :
@@ -123,9 +84,9 @@ section Homology
 
 variable [CategoryWithHomology C]
 
-/-- A morphism of complexes is a quasi-isomorphism in a degree in the image of an embedding of
-complex shapes if and only if its restriction along that embedding is one in the corresponding
-degree, provided the neighbouring degrees correspond as well. -/
+/-- Let `e` be an embedding of complex shapes that maps the degree `j` and its two neighbours to
+`j'` and its two neighbours. A morphism of complexes is a quasi-isomorphism in degree `j'` if and
+only if its restriction along `e` is one in degree `j`. -/
 theorem quasiIsoAt_restrictionMap_iff {ι ι' : Type*} {c : ComplexShape ι}
     {c' : ComplexShape ι'} {K L : HomologicalComplex C c'} (φ : K ⟶ L)
     (e : c.Embedding c') [e.IsRelIff]
@@ -139,18 +100,17 @@ theorem quasiIsoAt_restrictionMap_iff {ι ι' : Type*} {c : ComplexShape ι}
       (restriction.sc'Iso L e i j k hi' hj' hk' hi'' hk'')
       (by ext <;> exact restrictionXIso_hom_naturality φ e ‹_›))
 
-/-- **A morphism of chain complexes is a quasi-isomorphism in degree `-n` if and only if the
-associated morphism of cochain complexes is one in degree `n`.** -/
+/-- A morphism of chain complexes is a quasi-isomorphism in degree `-n` if and only if the morphism
+of cochain complexes is one in degree `n`. -/
 theorem quasiIsoAt_asCochainMap_iff {K L : _root_.ChainComplex C ℤ} (f : K ⟶ L) (n : ℤ) :
     QuasiIsoAt (asCochainMap f) n ↔ QuasiIsoAt f (-n) :=
   quasiIsoAt_restrictionMap_iff f ComplexShape.embeddingUpIntDownInt (n - 1) n (n + 1)
     (i' := -n + 1) (j' := -n) (k' := -n - 1)
-    (by simp) (by simp) (by simp; omega) (by simp) (by simp; omega)
+    (by simp) (by simp) (by simp; lia) (by simp) (by simp; lia)
     ((ComplexShape.down ℤ).prev_eq' (show -n + 1 = -n + 1 from rfl))
-    ((ComplexShape.down ℤ).next_eq' (show -n - 1 + 1 = -n by omega))
+    ((ComplexShape.down ℤ).next_eq' (show -n - 1 + 1 = -n by lia))
 
-/-- **A quasi-isomorphism of chain complexes becomes a quasi-isomorphism of cochain
-complexes.** -/
+/-- A quasi-isomorphism of chain complexes gives a quasi-isomorphism of cochain complexes. -/
 instance quasiIso_asCochainMap {K L : _root_.ChainComplex C ℤ} (f : K ⟶ L) [QuasiIso f] :
     QuasiIso (asCochainMap f) := by
   rw [quasiIso_iff]
@@ -164,13 +124,13 @@ section Single
 
 variable [HasZeroObject C]
 
-/-- **A chain complex concentrated in degree zero, read as a cochain complex, is the cochain
-complex concentrated in degree zero on the same object.** -/
+/-- The chain complex `A` in degree `0`, regarded as a cochain complex, is the cochain complex `A`
+in degree `0`. -/
 noncomputable def asCochainSingleZeroIso (A : C) :
     asCochain ((single C (ComplexShape.down ℤ) 0).obj A) ≅
       (single C (ComplexShape.up ℤ) 0).obj A :=
-  Hom.isoOfComponents (fun _ => eqToIso (if_congr neg_eq_zero rfl rfl))
-    (fun _ _ _ => comp_zero.trans zero_comp.symm)
+  Hom.isoOfComponents (fun _ ↦ eqToIso (if_congr neg_eq_zero rfl rfl))
+    (fun _ _ _ ↦ comp_zero.trans zero_comp.symm)
 
 end Single
 

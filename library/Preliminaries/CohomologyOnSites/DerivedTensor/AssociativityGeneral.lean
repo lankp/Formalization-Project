@@ -2,15 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/AssociativityGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Preliminaries.CohomologyOfSheaves.KFlat.TensorProduct
 public import Preliminaries.CohomologyOnSites.DerivedTensor.Associativity
-public import Preliminaries.CohomologyOnSites.Monoidal.DerivedTensorConstraintsGeneral
-public import Preliminaries.CohomologyOnSites.Monoidal.DerivedTensorReseatGeneral
-public import Preliminaries.CohomologyOnSites.Monoidal.InterfaceDerivedTensorComparisonGeneral
+public import Preliminaries.CohomologyOnSites.Monoidal.KFlatComplexes
 
 /-!
 # Associativity of the derived tensor product, for a site with objects in their own universe
@@ -41,7 +42,7 @@ complexes the K-flat comparisons carry the associator to that of the total tenso
 `Preliminaries.CohomologyOnSites.DerivedTensor.Associativity` states the associator
 for a `RingedSite.{u, u, u}`, through the small-site form of Stacks 0FPT. Here the site is a
 `RingedSite.{w, u, u}`; the monoidal structure is that of
-`DCAG.SheafOfModules.DerivedMonoidalGeneral.derivedMonoidal`, re-seated onto `T` by
+`DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal`, re-seated onto `T` by
 `CategoryTheory.MonoidalCategory.reseat`, so that its associator is computed on K-flat pairs.
 This applies to the small étale ringed site of an algebraic space.
 
@@ -69,38 +70,36 @@ variable {Y : AlgebraicGeometry.RingedSite.{w, u, u}}
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor
-  CochainComplex.symmetricCategory DerivedMonoidalGeneral.kFlatQ_isLocalization
-  DerivedMonoidalGeneral.kFlatQLeft_isLocalization
+  CochainComplex.symmetricCategory DerivedMonoidal.kFlatQ_isLocalization
+  DerivedMonoidal.kFlatQLeft_isLocalization
 
 attribute [local instance] CochainComplex.KFlatMonoidal.homotopyMonoidal
-  CochainComplex.KFlatMonoidal.homotopyBraided DerivedMonoidalGeneral.derivedMonoidal
-  DerivedMonoidalGeneral.derivedSymmetric
+  CochainComplex.KFlatMonoidal.homotopyBraided DerivedMonoidal.derivedMonoidal
+  DerivedMonoidal.derivedSymmetric
 
-attribute [local instance] DerivedMonoidalGeneral.homQMonoidal DerivedMonoidalGeneral.homQBraided
-  DerivedMonoidalGeneral.kFlatQMonoidal DerivedMonoidalGeneral.kFlatQBraided
-  DerivedMonoidalGeneral.kFlatQuotientMonoidal DerivedMonoidalGeneral.kFlatQuotientLaxBraided
-  DerivedMonoidalGeneral.kFlatComplexQMonoidal DerivedMonoidalGeneral.kFlatComplexQLaxBraided
+attribute [local instance] DerivedMonoidal.kFlatComplexQMonoidal
+  DerivedMonoidal.kFlatComplexQLaxBraided
 
 /-- The tensor product of the monoidal derived category of Tag 0FPT descends the total tensor
 product of K-flat complexes, the lifting isomorphism being the K-flat comparison
-`DCAG.SheafOfModules.DerivedMonoidalGeneral.kFlatComparison`. -/
+`DCAG.SheafOfModules.DerivedMonoidal.kFlatComparison`. -/
 @[instance_reducible]
 def monoidalTensorLifting :
-    Localization.Lifting₂ (DerivedMonoidalGeneral.kFlatComplexQ Y.O)
-      (DerivedMonoidalGeneral.kFlatComplexQ Y.O) (DerivedMonoidalGeneral.kFlatComplexQuasiIso Y.O)
-      (DerivedMonoidalGeneral.kFlatComplexQuasiIso Y.O)
-      (DerivedMonoidalGeneral.kFlatTensorSource Y.O)
+    Localization.Lifting₂ (DerivedMonoidal.kFlatComplexQ Y.O)
+      (DerivedMonoidal.kFlatComplexQ Y.O) (DerivedMonoidal.kFlatComplexQuasiIso Y.O)
+      (DerivedMonoidal.kFlatComplexQuasiIso Y.O)
+      (DerivedMonoidal.kFlatTensorSource Y.O)
       (curriedTensor (DerivedModules.{w, u, u, d} Y)) where
   iso := NatIso.ofComponents
-    (fun A ↦ NatIso.ofComponents (fun B ↦ DerivedMonoidalGeneral.kFlatComparison Y.O A.2 B.2)
+    (fun A ↦ NatIso.ofComponents (fun B ↦ DerivedMonoidal.kFlatComparison Y.O A.2 B.2)
       (fun {_ _} g ↦
-        Functor.LaxMonoidal.μ_natural_right (DerivedMonoidalGeneral.kFlatComplexQ Y.O) _ g))
+        Functor.LaxMonoidal.μ_natural_right (DerivedMonoidal.kFlatComplexQ Y.O) _ g))
     (fun {_ _} f ↦ by
       ext B
-      exact Functor.LaxMonoidal.μ_natural_left (DerivedMonoidalGeneral.kFlatComplexQ Y.O) f B)
+      exact Functor.LaxMonoidal.μ_natural_left (DerivedMonoidal.kFlatComplexQ Y.O) f B)
 
 attribute [local instance] monoidalTensorLifting
-  DerivedMonoidalGeneral.interfaceTensorLifting
+  DerivedMonoidal.interfaceTensorLifting
 
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
@@ -108,14 +107,14 @@ attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 derived tensor product**, as an isomorphism of bifunctors: both descend the total tensor
 product of K-flat complexes along the same localization. -/
 def monoidalTensorIso :
-    @curriedTensor (DerivedModules.{w, u, u, d} Y) _ (DerivedMonoidalGeneral.derivedMonoidal Y.O) ≅
+    @curriedTensor (DerivedModules.{w, u, u, d} Y) _ (DerivedMonoidal.derivedMonoidal Y.O) ≅
       T.tensor :=
   letI := monoidalTensorLifting (Y := Y)
-  letI := DerivedMonoidalGeneral.interfaceTensorLifting Y T
-  Localization.lift₂NatIso (DerivedMonoidalGeneral.kFlatComplexQ Y.O)
-    (DerivedMonoidalGeneral.kFlatComplexQ Y.O) (DerivedMonoidalGeneral.kFlatComplexQuasiIso Y.O)
-    (DerivedMonoidalGeneral.kFlatComplexQuasiIso Y.O) (DerivedMonoidalGeneral.kFlatTensorSource Y.O)
-    (DerivedMonoidalGeneral.kFlatTensorSource Y.O) (curriedTensor (DerivedModules.{w, u, u, d} Y))
+  letI := DerivedMonoidal.interfaceTensorLifting Y T
+  Localization.lift₂NatIso (DerivedMonoidal.kFlatComplexQ Y.O)
+    (DerivedMonoidal.kFlatComplexQ Y.O) (DerivedMonoidal.kFlatComplexQuasiIso Y.O)
+    (DerivedMonoidal.kFlatComplexQuasiIso Y.O) (DerivedMonoidal.kFlatTensorSource Y.O)
+    (DerivedMonoidal.kFlatTensorSource Y.O) (curriedTensor (DerivedModules.{w, u, u, d} Y))
     T.tensor (Iso.refl _)
 
 /-- **The comparison of the two bifunctors on a pair of K-flat complexes** is the K-flat
@@ -124,16 +123,16 @@ product. -/
 theorem monoidalTensorIso_hom_app_app (K L : CochainComplex (Modules.{w, u, u} Y) ℤ)
     (hK : IsKFlat Y.O K) (hL : IsKFlat Y.O L) :
     (T.monoidalTensorIso.hom.app (DerivedCategory.Q.obj K)).app (DerivedCategory.Q.obj L) =
-      (DerivedMonoidalGeneral.kFlatComparison Y.O hK hL).hom ≫ (T.comparison K L hK hL).inv := by
+      (DerivedMonoidal.kFlatComparison Y.O hK hL).hom ≫ (T.comparison K L hK hL).inv := by
   let := monoidalTensorLifting (Y := Y)
-  let := DerivedMonoidalGeneral.interfaceTensorLifting Y T
-  refine (Localization.lift₂NatTrans_app_app (DerivedMonoidalGeneral.kFlatComplexQ Y.O)
-    (DerivedMonoidalGeneral.kFlatComplexQ Y.O) (DerivedMonoidalGeneral.kFlatComplexQuasiIso Y.O)
-    (DerivedMonoidalGeneral.kFlatComplexQuasiIso Y.O) (DerivedMonoidalGeneral.kFlatTensorSource Y.O)
-    (DerivedMonoidalGeneral.kFlatTensorSource Y.O) (curriedTensor (DerivedModules.{w, u, u, d} Y))
+  let := DerivedMonoidal.interfaceTensorLifting Y T
+  refine (Localization.lift₂NatTrans_app_app (DerivedMonoidal.kFlatComplexQ Y.O)
+    (DerivedMonoidal.kFlatComplexQ Y.O) (DerivedMonoidal.kFlatComplexQuasiIso Y.O)
+    (DerivedMonoidal.kFlatComplexQuasiIso Y.O) (DerivedMonoidal.kFlatTensorSource Y.O)
+    (DerivedMonoidal.kFlatTensorSource Y.O) (curriedTensor (DerivedModules.{w, u, u, d} Y))
     T.tensor (Iso.refl _).hom
-    (⟨K, hK⟩ : (DerivedMonoidalGeneral.KFlatComplexes Y.O).FullSubcategory)
-    (⟨L, hL⟩ : (DerivedMonoidalGeneral.KFlatComplexes Y.O).FullSubcategory)).trans ?_
+    (⟨K, hK⟩ : (DerivedMonoidal.KFlatComplexes Y.O).FullSubcategory)
+    (⟨L, hL⟩ : (DerivedMonoidal.KFlatComplexes Y.O).FullSubcategory)).trans ?_
   simp only [Iso.refl_hom, NatTrans.id_app, Category.id_comp]
   rfl
 
@@ -142,8 +141,8 @@ on the nose, and the structure sheaf in degree zero as its unit. The coherence i
 Tag 0FPT, transported by `CategoryTheory.MonoidalCategory.reseat`. -/
 @[instance_reducible]
 def monoidal : MonoidalCategory (DerivedModules.{w, u, u, d} Y) :=
-  @reseat (DerivedModules.{w, u, u, d} Y) _ (DerivedMonoidalGeneral.derivedMonoidal Y.O) _ _
-    T.monoidalTensorIso (DerivedMonoidalGeneral.canonicalUnitIso Y.O)
+  @reseat (DerivedModules.{w, u, u, d} Y) _ (DerivedMonoidal.derivedMonoidal Y.O) _ _
+    T.monoidalTensorIso (DerivedMonoidal.canonicalUnitIso Y.O)
 
 /-- **Associativity of the derived tensor product**: `(K ⊗^L L) ⊗^L M ≅ K ⊗^L (L ⊗^L M)`. -/
 def associatorGeneral (K L M : DerivedModules.{w, u, u, d} Y) :
@@ -170,7 +169,7 @@ theorem associatorGeneral_hom (K L M : DerivedModules.{w, u, u, d} Y) :
           ((reseatIso T.monoidalTensorIso K L).inv ⊗ₘ 𝟙 M)) ≫
         (α_ K L M).hom ≫ (𝟙 K ⊗ₘ (reseatIso T.monoidalTensorIso L M).hom) ≫
           (reseatIso T.monoidalTensorIso K ((T.tensor.obj L).obj M)).hom :=
-  reseat_associator T.monoidalTensorIso (DerivedMonoidalGeneral.canonicalUnitIso Y.O) K L M
+  reseat_associator T.monoidalTensorIso (DerivedMonoidal.canonicalUnitIso Y.O) K L M
 
 omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasDerivedCategory.{d} (Modules.{w, u, u} Y)] in
@@ -186,37 +185,37 @@ theorem comparison_eq (A B : CochainComplex (Modules.{w, u, u} Y) ℤ) (hA : IsK
     (hB : IsKFlat Y.O B) :
     T.comparison A B hA hB =
       (reseatIso T.monoidalTensorIso (DerivedCategory.Q.obj A)
-        (DerivedCategory.Q.obj B)).symm ≪≫ DerivedMonoidalGeneral.kFlatComparison Y.O hA hB :=
+        (DerivedCategory.Q.obj B)).symm ≪≫ DerivedMonoidal.kFlatComparison Y.O hA hB :=
   iso_eq_symm_trans_of_eq (Iso.ext (T.monoidalTensorIso_hom_app_app A B hA hB))
 
 /-- The associativity of the K-flat comparisons of Tag 0FPT, read through the comparison
 `monoidalTensorIso` of the two bifunctors. -/
 private theorem reseat_kFlatComparison_associator {K L M : CochainComplex (Modules.{w, u, u} Y) ℤ}
-    (hK : DerivedMonoidalGeneral.KFlat Y.O K) (hL : DerivedMonoidalGeneral.KFlat Y.O L)
-    (hM : DerivedMonoidalGeneral.KFlat Y.O M) :
+    (hK : DerivedMonoidal.KFlat Y.O K) (hL : DerivedMonoidal.KFlat Y.O L)
+    (hM : DerivedMonoidal.KFlat Y.O M) :
     (T.tensor.map ((reseatIso T.monoidalTensorIso (DerivedCategory.Q.obj K)
         (DerivedCategory.Q.obj L)).symm ≪≫
-          DerivedMonoidalGeneral.kFlatComparison Y.O hK hL).hom).app
+          DerivedMonoidal.kFlatComparison Y.O hK hL).hom).app
           (DerivedCategory.Q.obj M) ≫
         ((reseatIso T.monoidalTensorIso (DerivedCategory.Q.obj (K ⊗ L))
-          (DerivedCategory.Q.obj M)).symm ≪≫ DerivedMonoidalGeneral.kFlatComparison Y.O
+          (DerivedCategory.Q.obj M)).symm ≪≫ DerivedMonoidal.kFlatComparison Y.O
             (CochainComplex.KFlatMonoidal.kFlat_tensor (Modules.{w, u, u} Y) hK hL) hM).hom ≫
           DerivedCategory.Q.map (α_ K L M).hom =
       (T.associatorGeneral (DerivedCategory.Q.obj K) (DerivedCategory.Q.obj L)
             (DerivedCategory.Q.obj M)).hom ≫
         (T.tensor.obj (DerivedCategory.Q.obj K)).map ((reseatIso T.monoidalTensorIso
           (DerivedCategory.Q.obj L) (DerivedCategory.Q.obj M)).symm ≪≫
-            DerivedMonoidalGeneral.kFlatComparison Y.O hL hM).hom ≫
+            DerivedMonoidal.kFlatComparison Y.O hL hM).hom ≫
           ((reseatIso T.monoidalTensorIso (DerivedCategory.Q.obj K)
-            (DerivedCategory.Q.obj (L ⊗ M))).symm ≪≫ DerivedMonoidalGeneral.kFlatComparison Y.O hK
+            (DerivedCategory.Q.obj (L ⊗ M))).symm ≪≫ DerivedMonoidal.kFlatComparison Y.O hK
               (CochainComplex.KFlatMonoidal.kFlat_tensor (Modules.{w, u, u} Y) hL hM)).hom :=
-  reseat_associativity T.monoidalTensorIso (DerivedMonoidalGeneral.kFlatComparison Y.O hK hL)
-    (DerivedMonoidalGeneral.kFlatComparison Y.O
+  reseat_associativity T.monoidalTensorIso (DerivedMonoidal.kFlatComparison Y.O hK hL)
+    (DerivedMonoidal.kFlatComparison Y.O
       (CochainComplex.KFlatMonoidal.kFlat_tensor (Modules.{w, u, u} Y) hK hL) hM)
-    (DerivedMonoidalGeneral.kFlatComparison Y.O hL hM)
-    (DerivedMonoidalGeneral.kFlatComparison Y.O hK
+    (DerivedMonoidal.kFlatComparison Y.O hL hM)
+    (DerivedMonoidal.kFlatComparison Y.O hK
       (CochainComplex.KFlatMonoidal.kFlat_tensor (Modules.{w, u, u} Y) hL hM))
-    (T.associatorGeneral_hom _ _ _) (DerivedMonoidalGeneral.kFlatComparison_associator Y.O hK hL hM)
+    (T.associatorGeneral_hom _ _ _) (DerivedMonoidal.kFlatComparison_associator Y.O hK hL hM)
 
 /-- **The associativity constraint of a derived tensor product is the associator of the total
 tensor product of complexes**: on K-flat complexes `K`, `L`, `M` the K-flat comparisons carry

@@ -2,10 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatOverTensorPullbackExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleLocalRingFibreProduct
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleGeometricPointCriterion
+public import Preliminaries.CohomologyOnSites.TorAmplitude.Stalks
+public import Preliminaries.MoreOnAlgebra.Tor.Independence
 public import Preliminaries.ModulesOnSites.ExtendScalarsTensorFlat
 public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkTensorSheafifyLocallySmall
 public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAcyclic
@@ -16,37 +21,29 @@ public import Preliminaries.CohomologyOfSheaves.KFlat.Defs
 public import Preliminaries.MoreOnAlgebra.TotalComplexTransport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureModuleStalkFunctorAtPoint
 public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedTensorPullbackSingle
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Perfect.TorIndependentDerivedPullback
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativeStalks
 
 /-!
-# Tensoring the inverse image with a module flat over the target is exact
+# Exactness of the tensor product with a module flat over the target
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces and `𝒢` an `𝒪_X`-module whose geometric stalks
-are flat over the étale local rings of `Y` (Stacks 05VU (2)). Then the functor
-`𝒩 ↦ 𝒢 ⊗_{𝒪_X} f^*𝒩` from `𝒪_Y`-modules to `𝒪_X`-modules is exact.
-
-Exactness is checked at the geometric points `x̄` of `X`. There the functor is the stalk at
-`ȳ = f ∘ x̄` followed by `N ↦ 𝒢_{x̄} ⊗_{𝒪_{X,x̄}} (𝒪_{X,x̄} ⊗_{𝒪_{Y,ȳ}} N)`
-(Stacks 03EL at a point and Stacks 05V5), which is `N ↦ 𝒢_{x̄} ⊗_{𝒪_{Y,ȳ}} N` and so exact.
+Let $f \colon X \to Y$ be a morphism of algebraic spaces and let `G` be an $\mathcal{O}_X$-module.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.tensorPullbackFunctor`: the functor `𝒩 ↦ 𝒢 ⊗ f^*𝒩`.
-* `AlgebraicGeometry.Space.tensorPullbackStalkIso`: its composite with the stalk functor at a
-  geometric point.
+* `AlgebraicGeometry.Space.tensorPullbackFunctor`: the functor from $\mathcal{O}_Y$-modules to
+  $\mathcal{O}_X$-modules that sends `N` to $G \otimes f^*N$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.flat_geometricStalk_of_isFlatOverAtGeometricPoint`
-* `AlgebraicGeometry.Space.preservesFiniteLimits_tensorPullbackFunctor_comp_stalk` and
-  `AlgebraicGeometry.Space.preservesFiniteColimits_tensorPullbackFunctor_comp_stalk`: the
-  functor followed by the stalk at a geometric point is exact.
+* `AlgebraicGeometry.Space.preservesFiniteColimits_tensorPullbackFunctor`: the functor is right
+  exact.
+* `AlgebraicGeometry.Space.preservesFiniteLimits_tensorPullbackFunctor`: it is left exact if `G` is
+  flat over `Y`.
 
 ## References
 
-* [Stacks Project, Tag 05VU](https://stacks.math.columbia.edu/tag/05VU)
 * [Stacks Project, Tag 05V5](https://stacks.math.columbia.edu/tag/05V5)
-* [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
+* [Stacks Project, Tag 05VU](https://stacks.math.columbia.edu/tag/05VU)
 -/
 
 @[expose] public noncomputable section
@@ -61,14 +58,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
   (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
 
-/-- The functor `𝒩 ↦ 𝒢 ⊗_{𝒪_X} f^*𝒩` from `𝒪_Y`-modules to `𝒪_X`-modules. -/
+/-- The functor from $\mathcal{O}_Y$-modules to $\mathcal{O}_X$-modules that sends `N` to $G \otimes
+f^*N$. -/
 def tensorPullbackFunctor :
     Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2 :=
   DCAG.Cohomology.DerivedPullbackOfToposHom.tensorPullback (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f) G
 
-/-- The stalk functor at a geometric point `x̄` of `X` after `𝒩 ↦ 𝒢 ⊗ f^*𝒩` is the stalk functor
-at `f ∘ x̄` followed by `N ↦ 𝒢_{x̄} ⊗ (𝒪_{X,x̄} ⊗ N)`. -/
+/-- The stalk of $G \otimes f^*N$ at a geometric point $\bar x$ is $G_{\bar x} \otimes
+(\mathcal{O}_{X, \bar x} \otimes N_{f(\bar x)})$, naturally in `N`. -/
 def tensorPullbackStalkIso (x : GeometricPoint B S hS X.1) :
     tensorPullbackFunctor f G ⋙ structureModuleStalkFunctorAtPoint B S hS X x ≅
       structureModuleStalkFunctorAtPoint B S hS Y (geometricPointMap f.hom x) ⋙
@@ -82,8 +80,28 @@ def tensorPullbackStalkIso (x : GeometricPoint B S hS X.1) :
     Functor.isoWhiskerRight (pullbackStalkFunctorIso f x) _ ≪≫
     Functor.associator _ _ _
 
-/-- **The stalk of a module flat over `Y` at `x̄` is flat over the stalk of `𝒪_Y` at `f ∘ x̄`**,
-through the homomorphism of structure-sheaf stalks along which Stacks 05V5 extends scalars. -/
+/-- The two forms of the stalk of `G` at a geometric point, as an isomorphism of abelian groups. -/
+private def structureModuleStalkAddEquiv (x : GeometricPoint B S hS X.1) :
+    ((structureModuleStalkFunctorAtPoint B S hS X x).obj G : Type u) ≃+
+      geometricModuleStalk B S hS X x G :=
+  (DCAG.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.1 x X.2)
+    (smallEtaleRingedTopos B S hS X).O G).symm.toAddEquiv.trans
+    (geometricModuleStalkAddEquiv B S hS X x G)
+
+/-- The isomorphism of the two forms of the stalk of `G` is linear over the isomorphism of the two
+forms of the stalk of the structure sheaf. -/
+private theorem structureModuleStalkAddEquiv_smul (x : GeometricPoint B S hS X.1)
+    (r : DCAG.ringFiber (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O.obj)
+    (m : ((structureModuleStalkFunctorAtPoint B S hS X x).obj G : Type u)) :
+    structureModuleStalkAddEquiv G x (r • m) =
+      pointStalkRingEquiv B S hS X x r • structureModuleStalkAddEquiv G x m :=
+  (congrArg (geometricModuleStalkAddEquiv B S hS X x G)
+    ((DCAG.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.1 x X.2)
+      (smallEtaleRingedTopos B S hS X).O G).symm.map_smul r m)).trans
+    (geometricModuleStalkAddEquiv_smul B S hS X x G r _)
+
+/-- If `G` is flat over `Y` at a geometric point of `X`, then its stalk is flat over the stalk of
+the structure sheaf of `Y` at the image. -/
 theorem flat_geometricStalk_of_isFlatOverAtGeometricPoint (x : GeometricPoint B S hS X.1)
     (hG : IsFlatOverAtGeometricPoint B S hS f G x) :
     letI : Module (DCAG.ringFiber (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
@@ -95,7 +113,6 @@ theorem flat_geometricStalk_of_isFlatOverAtGeometricPoint (x : GeometricPoint B 
         ((structureModuleStalkFunctorAtPoint B S hS X x).obj G) := by
   let R₀ := DCAG.ringFiber (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
     (smallEtaleRingedTopos B S hS Y).O.obj
-  let φ := smallEtaleStalkPullbackRingMap B S hS f x
   let N := geometricModuleStalk B S hS X x G
   let Ret := etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x)
   let eR := pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)
@@ -105,30 +122,21 @@ theorem flat_geometricStalk_of_isFlatOverAtGeometricPoint (x : GeometricPoint B 
   let : Algebra R₀ Ret := eR.toRingHom.toAlgebra
   let : Module R₀ N := Module.compHom N (γ.comp eR.toRingHom)
   have : IsScalarTower R₀ Ret N :=
-    ⟨fun r s n => by
+    ⟨fun r s n ↦ by
       change (γ (eR r * s)) • n = (γ (eR r)) • ((γ s) • n)
       rw [map_mul, mul_smul]⟩
   have : Module.Flat R₀ Ret := RingHom.Flat.of_bijective (f := eR.toRingHom) eR.bijective
   have : Module.Flat R₀ N := Module.Flat.trans _ Ret N
-  let : Module R₀ ((structureModuleStalkFunctorAtPoint B S hS X x).obj G) := Module.compHom _ φ
-  let L := DCAG.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.1 x X.2)
-    (smallEtaleRingedTopos B S hS X).O G
-  let ε := geometricModuleStalkAddEquiv B S hS X x G
-  let e : ((structureModuleStalkFunctorAtPoint B S hS X x).obj G : Type u) ≃+ N :=
-    L.symm.toAddEquiv.trans ε
-  have he : ∀ (r : R₀) (m : ((structureModuleStalkFunctorAtPoint B S hS X x).obj G : Type u)),
-      e (r • m) = γ (eR r) • e m := by
-    intro r m
-    have h : pointStalkRingEquiv B S hS X x (φ r) = γ (eR r) :=
-      congrArg (fun k : R₀ →+* _ => k r)
-        (pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap B S hS f x)
-    exact ((congrArg ε (L.symm.map_smul (φ r) m)).trans
-      (geometricModuleStalkAddEquiv_smul B S hS X x G (φ r) (L.symm m))).trans
-      (congrArg (· • ε (L.symm m)) h)
-  exact Module.Flat.of_linearEquiv (AddEquiv.toLinearEquiv e he)
+  let : Module R₀ ((structureModuleStalkFunctorAtPoint B S hS X x).obj G) :=
+    Module.compHom _ (smallEtaleStalkPullbackRingMap B S hS f x)
+  refine Module.Flat.of_linearEquiv
+    (AddEquiv.toLinearEquiv (R := R₀) (M₂ := N) (structureModuleStalkAddEquiv G x) fun r m ↦ ?_)
+  exact (structureModuleStalkAddEquiv_smul G x _ m).trans
+    (congrArg (fun k : R₀ →+* _ ↦ k r • structureModuleStalkAddEquiv G x m)
+      (pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap B S hS f x))
 
-/-- `𝒩 ↦ 𝒢 ⊗ f^*𝒩` followed by the stalk at a geometric point of `X` preserves finite limits when
-`𝒢` is flat over `Y` at that point. -/
+/-- If `G` is flat over `Y` at a geometric point of `X`, then the stalk of $G \otimes f^*N$ at the
+point is a left exact functor of `N`. -/
 theorem preservesFiniteLimits_tensorPullbackFunctor_comp_stalk (x : GeometricPoint B S hS X.1)
     (hG : IsFlatOverAtGeometricPoint B S hS f G x) :
     PreservesFiniteLimits
@@ -144,8 +152,7 @@ theorem preservesFiniteLimits_tensorPullbackFunctor_comp_stalk (x : GeometricPoi
     (flat_geometricStalk_of_isFlatOverAtGeometricPoint f G x hG)
   exact preservesFiniteLimits_of_natIso (tensorPullbackStalkIso f G x).symm
 
-/-- `𝒩 ↦ 𝒢 ⊗ f^*𝒩` followed by the stalk at a geometric point of `X` preserves finite
-colimits. -/
+/-- The stalk of $G \otimes f^*N$ at a geometric point of `X` is a right exact functor of `N`. -/
 theorem preservesFiniteColimits_tensorPullbackFunctor_comp_stalk (x : GeometricPoint B S hS X.1) :
     PreservesFiniteColimits
       (tensorPullbackFunctor f G ⋙ structureModuleStalkFunctorAtPoint B S hS X x) := by
@@ -159,30 +166,29 @@ theorem preservesFiniteColimits_tensorPullbackFunctor_comp_stalk (x : GeometricP
     ((structureModuleStalkFunctorAtPoint B S hS X x).obj G)
   exact preservesFiniteColimits_of_natIso (tensorPullbackStalkIso f G x).symm
 
-/-- `𝒩 ↦ 𝒢 ⊗ f^*𝒩` is right exact: `f^*` is a left adjoint and `𝒢 ⊗ -` is right exact. -/
+/-- The functor that sends `N` to $G \otimes f^*N$ is right exact. -/
 theorem preservesFiniteColimits_tensorPullbackFunctor :
     PreservesFiniteColimits (tensorPullbackFunctor f G) :=
   DCAG.Cohomology.DerivedPullbackOfToposHom.preservesFiniteColimits_tensorPullback
     (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y) _ G
 
-/-- `𝒩 ↦ 𝒢 ⊗ f^*𝒩` is additive, being right exact. -/
+/-- The functor that sends `N` to $G \otimes f^*N$ is additive. -/
 instance additive_tensorPullbackFunctor : (tensorPullbackFunctor f G).Additive := by
   have := preservesFiniteColimits_tensorPullbackFunctor f G
   have : PreservesBinaryBiproducts (tensorPullbackFunctor f G) :=
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   exact Functor.additive_of_preservesBinaryBiproducts _
 
-/-- **`𝒩 ↦ 𝒢 ⊗ f^*𝒩` is left exact when `𝒢` is flat over `Y`** at every geometric point of `X`:
-exactness of a short complex and injectivity of a map are read at the geometric points, where
-the functor is exact. -/
+/-- If `G` is flat over `Y` at every geometric point of `X`, then the functor that sends `N` to $G
+\otimes f^*N$ is left exact. -/
 theorem preservesFiniteLimits_tensorPullbackFunctor
     (hG : ∀ x, IsFlatOverAtGeometricPoint B S hS f G x) :
     PreservesFiniteLimits (tensorPullbackFunctor f G) := by
   refine (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono _).2
-    fun σ hσ => ⟨?_, ?_⟩
-  · refine (DCAG.shortComplex_exact_iff_forall_exact_map_sheafModuleFiberOfCommRing
+    fun σ hσ ↦ ⟨?_, ?_⟩
+  · refine (DCAG.exact_iff_forall_exact_map_sheafModuleFiberOfCommRing
       (smallEtaleRingedTopos B S hS X).O
-      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2)).2 ?_
+      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2) _).2 ?_
     rintro ⟨Φ, hΦ⟩
     obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
     have h₁ := preservesFiniteLimits_tensorPullbackFunctor_comp_stalk f G x (hG x)
@@ -194,19 +200,22 @@ theorem preservesFiniteLimits_tensorPullbackFunctor
           (tensorPullbackFunctor f G).obj σ.X₁)
         ((tensorPullbackFunctor f G).map σ.f) zero_comp
     refine (T.exact_iff_mono rfl).1 ?_
-    refine (DCAG.shortComplex_exact_iff_forall_exact_map_sheafModuleFiberOfCommRing
+    refine (DCAG.exact_iff_forall_exact_map_sheafModuleFiberOfCommRing
       (smallEtaleRingedTopos B S hS X).O
-      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2)).2 ?_
+      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2) _).2 ?_
     rintro ⟨Φ, hΦ⟩
     obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
     have h₁ := preservesFiniteLimits_tensorPullbackFunctor_comp_stalk f G x (hG x)
     have hz : (structureModuleStalkFunctorAtPoint B S hS X x).PreservesZeroMorphisms :=
-      DCAG.preservesZeroMorphisms_sheafModuleFiberOfCommRing
-        (smallEtaleRingedTopos B S hS X).O (etaleSitePoint B S hS X.1 x X.2)
+      inferInstanceAs (DCAG.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+        (smallEtaleRingedTopos B S hS X).O).PreservesZeroMorphisms
     refine ((T.map (structureModuleStalkFunctorAtPoint B S hS X x)).exact_iff_mono
       ((structureModuleStalkFunctorAtPoint B S hS X x).map_zero _ _)).2 ?_
-    exact inferInstanceAs (Mono
-      ((tensorPullbackFunctor f G ⋙ structureModuleStalkFunctorAtPoint B S hS X x).map σ.f))
+    have := h₁.preservesFiniteLimits WalkingCospan
+    have : (tensorPullbackFunctor f G ⋙
+        structureModuleStalkFunctorAtPoint B S hS X x).PreservesMonomorphisms :=
+      preservesMonomorphisms_of_preservesLimitsOfShape _
+    exact (tensorPullbackFunctor f G ⋙ structureModuleStalkFunctorAtPoint B S hS X x).map_mono σ.f
 
 end AlgebraicGeometry.Space
 

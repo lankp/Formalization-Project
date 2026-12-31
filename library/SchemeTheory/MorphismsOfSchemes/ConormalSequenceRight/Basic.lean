@@ -8,7 +8,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
 public import SchemeTheory.MorphismsOfSchemes.ConormalSheaf.Basic
-public import SchemeTheory.MorphismsOfSchemes.Differentials.DifferentialMap
+public import SchemeTheory.MorphismsOfSchemes.Differentials.Functoriality
 public import SchemeTheory.MorphismsOfSchemes.Differentials.OpenImmersion
 import Preliminaries.Tags.StacksAttribute
 

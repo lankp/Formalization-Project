@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/AbsoluteTensorModuleExtTotalNatural.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,44 +10,18 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.AbsoluteTensorModul
 public import Preliminaries.DifferentialGradedAlgebra.Module.AbsoluteTensorModuleLeftFunctor
 
 /-!
-# The change-of-rings tensor complex comparison is natural in the left variable
+# Naturality of the comparison with the change-of-rings tensor complex
 
-`DifferentialGraded.absExtTensorRightIso` identifies the change-of-rings tensor complex of Tag
-06Y6 built from the complex underlying `L` with the complex of homogeneous components of
-`DifferentialGradedModule.absoluteTensorModule L N`. This file makes that identification natural
-in `L`, which is the shape
-`CategoryTheory.LocalizerMorphism.isLeftDerivedFunctor_iff_precomp` consumes.
-
-Degreewise the square is checked on a bigraded summand through
-`HomologicalComplex.mapBifunctor.hom_ext`: on the summand `(A ⊗_R L^p) ⊗_A N^q` the induced map
-is `LinearMap.rTensor` of the base change of `φ` on `L^p`, and the identification sends
-`(a ⊗ x) ⊗ y` to the pure tensor `x ⊗ a y`, so both routes give `φ x ⊗ a y`.
+The isomorphism between the complex `(A ⊗_R L) ⊗_A N` and the complex of `A`-modules of `L ⊗_R N` is
+natural in the differential graded module `L`.
 
 ## Main definitions
 
-* `DifferentialGraded.absExtTensorRightNatIso`: **the comparison as an isomorphism of functors**
-  of the left variable.
-
-## Main results
-
-* `DifferentialGraded.absExtSummand_naturality`: the square on a bigraded summand.
-* `DifferentialGraded.absExtForward_naturality`: the square of complexes.
-
-## Implementation notes
-
-As in `library/Preliminaries/DifferentialGradedAlgebra/Module/AbsoluteTensorModuleExtTotal.lean`,
-every
-statement opens with `letI := f.toAlgebra`, because `ModuleCat.extendScalars` builds the algebra
-structure from the bare ring homomorphism and the degreewise identification holds by `rfl` only
-there. The whisker the bifunctor produces is converted to `LinearMap.rTensor` of the base-changed
-map by the `rfl` lemma `DifferentialGraded.curriedTensor_extendScalarsLarge_map` before the square
-is stated, for the same reason as for the differential: stated against the whisker, the defeq
-check exhausts the heartbeat budget.
+* `DifferentialGraded.absExtTensorRightNatIso`: the natural isomorphism
 
 ## References
 
-* [Stacks Project, Tag 06Y6](https://stacks.math.columbia.edu/tag/06Y6) is the derived
-  change-of-rings tensor product.
+* [Stacks Project, Tag 06Y6](https://stacks.math.columbia.edu/tag/06Y6)
 -/
 
 @[expose] public noncomputable section
@@ -77,11 +51,7 @@ attribute [local instance 10000] ModuleCat.liftedModuleMonoidalStruct
 
 variable {R A : Type u} [CommRing R] [CommRing A]
 
-/-! ### The induced map on the extended complex -/
-
-/-- The base change of a homomorphism of differential graded modules, as a morphism between the
-terms of the extended complexes. As with `DifferentialGraded.extendScalarsLargeDiff`, this
-spelling — not a `ModuleCat.of` one — is what can be rewritten inside the bifunctor's action. -/
+/-- The base change of a homomorphism of differential graded modules in degree `p`. -/
 def extendScalarsLargeMap (f : R →+* A) :
     letI := f.toAlgebra
     ∀ {A₁ : DifferentialGradedAlgebra.{u, u} R} {L L' : DifferentialGradedModule.{u, u, u} A₁}
@@ -93,21 +63,7 @@ def extendScalarsLargeMap (f : R →+* A) :
   exact (ModuleCat.ofHom (LinearMap.baseChange A (φ.gradedMap p)) :
     ModuleCat.of A (A ⊗[R] L.grading p) ⟶ ModuleCat.of A (A ⊗[R] L'.grading p))
 
-/-- In degree `p`, the base change of a homomorphism `φ` of differential graded modules is
-`DifferentialGraded.extendScalarsLargeMap f φ p`. -/
-theorem extendScalarsLarge_map_f (f : R →+* A) :
-    letI := f.toAlgebra
-    ∀ {A₁ : DifferentialGradedAlgebra.{u, u} R} {L L' : DifferentialGradedModule.{u, u, u} A₁}
-      (φ : L ⟶ L') (p : ℤ),
-      ((CochainComplex.extendScalarsLarge.{u, u, u} f).map φ.toCochainMap).f p =
-        extendScalarsLargeMap f φ p := by
-  let := f.toAlgebra
-  intro A₁ L L' φ p
-  rfl
-
-/-- The whisker of the bifunctor at the base-changed map, as `LinearMap.rTensor`:
-`DifferentialGraded.curriedTensor_map_app` after
-`DifferentialGraded.extendScalarsLarge_map_f`. -/
+/-- The map of tensor products given by a base change is `LinearMap.rTensor` of the base change. -/
 theorem curriedTensor_extendScalarsLarge_map (f : R →+* A) :
     letI := f.toAlgebra
     ∀ (N : DifferentialGradedModule.{u, u, u} (degreeZero R A))
@@ -120,13 +76,9 @@ theorem curriedTensor_extendScalarsLarge_map (f : R →+* A) :
           (LinearMap.baseChange A (φ.gradedMap p))) := by
   let := f.toAlgebra
   intro N A₁ L L' φ p q
-  rw [extendScalarsLarge_map_f f φ p]
   rfl
 
-/-! ### The square on a bigraded summand -/
-
-/-- **The comparison square on a bigraded summand**, in elements: both routes send `(a ⊗ x) ⊗ y`
-to the pure tensor `φ x ⊗ a y`. -/
+/-- The map `(A ⊗_R L^p) ⊗_A N^q → (L ⊗_R N)^n` is natural in `L`, on elements. -/
 theorem absModSummandToGrading_naturality (f : R →+* A) :
     letI := f.toAlgebra
     ∀ (N : DifferentialGradedModule.{u, u, u} (degreeZero R A))
@@ -145,12 +97,10 @@ theorem absModSummandToGrading_naturality (f : R →+* A) :
   change _ = (absModLeftMap φ N).toFun
     ((absModSummandToGrading L N p q n h ((a ⊗ₜ[R] x) ⊗ₜ[A] y) :
       (absoluteTensorModule L N).grading n) : L.M ⊗[R] N.M)
-  rw [absModSummandToGrading_tmul L N p q n h a x y, absModLeftMap_tmul]
-  rfl
+  rw [absModSummandToGrading_tmul L N p q n h a x y]
+  exact (absModLeftMap_tmul ..).symm
 
-/-- **The comparison square on a bigraded summand**, as an identity of morphisms of `A`-modules:
-the base change of `φ` tensored with `N^q` followed by the forward summand map is the forward
-summand map followed by `φ ⊗ 1` on the homogeneous component. -/
+/-- The map `(A ⊗_R L^p) ⊗_A N^q → (L ⊗_R N)^n` is natural in `L`. -/
 theorem absExtSummand_naturality (f : R →+* A) :
     letI := f.toAlgebra
     ∀ (N : DifferentialGradedModule.{u, u, u} (degreeZero R A))
@@ -173,12 +123,7 @@ theorem absExtSummand_naturality (f : R →+* A) :
       apply Subtype.ext
       exact absModSummandToGrading_naturality f N φ p q n h a x y
 
-/-! ### The square of complexes -/
-
-/-- **The forward comparison is natural in the left variable.** On the bigraded summand of
-degrees `(p, q)` the square is `DifferentialGraded.absExtSummand_naturality`: the only leg the
-bifunctor produces is `LinearMap.rTensor` of the base change of `φ` on `L^p`, the second
-argument being an identity. -/
+/-- The map of complexes from `(A ⊗_R L) ⊗_A N` to `L ⊗_R N` is natural in `L`. -/
 theorem absExtForward_naturality (f : R →+* A) :
     letI := f.toAlgebra
     ∀ (N : DifferentialGradedModule.{u, u, u} (degreeZero R A))
@@ -200,12 +145,8 @@ theorem absExtForward_naturality (f : R →+* A) :
     absExtForward_ι_comp]
   exact absExtSummand_naturality f N φ p q n hpq
 
-/-! ### The isomorphism of functors -/
-
-/-- **The change-of-rings tensor complex of Tag 06Y6 is the complex of homogeneous components of
-`L ⊗_R N`, naturally in `L`.** This is `DifferentialGraded.absExtTensorRightIso` as an
-isomorphism of functors of the left variable, which is the shape
-`CategoryTheory.LocalizerMorphism.isLeftDerivedFunctor_iff_precomp` asks for. -/
+/-- The isomorphism between the complex `(A ⊗_R L) ⊗_A N` and the complex of `A`-modules of
+`L ⊗_R N`, natural in `L`. -/
 def absExtTensorRightNatIso (f : R →+* A) :
     letI := f.toAlgebra
     ∀ (N : DifferentialGradedModule.{u, u, u} (degreeZero R A))
@@ -216,9 +157,9 @@ def absExtTensorRightNatIso (f : R →+* A) :
         absoluteTensorLeftFunctor (A := A₁) N ⋙ degreeZeroComponentFunctor R A := by
   letI := f.toAlgebra
   intro N A₁
-  refine NatIso.ofComponents (fun L => absExtTensorRightIso f N L) ?_
+  refine NatIso.ofComponents (fun L ↦ absExtTensorRightIso f N L) ?_
   intro L L' φ
-  exact HomologicalComplex.hom_ext _ _ (fun n => absExtForward_naturality f N φ n)
+  exact HomologicalComplex.hom_ext _ _ (fun n ↦ absExtForward_naturality f N φ n)
 
 end DifferentialGraded
 

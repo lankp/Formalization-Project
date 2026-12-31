@@ -1,86 +1,29 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/Acyclicity/TotallyAcyclicGlobalSections.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/Acyclicity/TotallyAcyclicAnySite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; the statements on global sections;
+docstrings.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
-public import Mathlib.CategoryTheory.Limits.Preserves.Finite
-public import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
-public import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
 public import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
-public import Mathlib.CategoryTheory.Sites.Adjunction
-public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
-public import Preliminaries.CohomologyOnSites.Sites.GlobalSections.ModuleCohomologyComparison
-public import Preliminaries.CohomologyOnSites.Acyclicity.TotallyAcyclicSheaves
+public import Preliminaries.CohomologyOnSites.Acyclicity.PushforwardOfAnInjective
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 
 /-!
-# A totally acyclic sheaf of modules is acyclic for global sections
+# Totally acyclic sheaves of modules and global sections
 
-Let `(C, J)` be a small site and `O` a sheaf of rings on it. A sheaf of `O`-modules whose
-underlying abelian sheaf is totally acyclic in the sense of Stacks 072Y — its cohomology over
-every sheaf of sets vanishes in positive degrees — is right acyclic for the global sections
-functor `Γ(C, -)` of Stacks 071H. This is part (3) of Stacks 0731.
-
-The proof is the one the source gives: part (3) is the special case of total acyclicity at
-`K = e`, the final object of the topos. Concretely, global sections of abelian sheaves are
-corepresented by the constant sheaf on `ℤ` (`ModuleSheafCohomology.globalSectionsRepresentation`),
-and that constant sheaf is the free abelian sheaf on the final presheaf of sets, so total
-acyclicity gives vanishing of `Ext^{n+1}` out of it; `Ext` out of a fixed object is the right
-derived functor of the corepresented functor, so the higher derived functors of
-`Γ(C, -)` on the underlying abelian sheaf vanish. Stacks 03FD transports that vanishing from
-the underlying abelian sheaf to the sheaf of modules, and
-`globalSectionsUnderlyingIso` identifies the module-valued global sections of 071H with the
-abelian-group-valued ones, so the vanishing is vanishing of `R^{n+1} Γ` in modules. Finally
-right acyclicity of a left exact functor is exactly vanishing of its higher right derived
-functors (Stacks 015C).
+The global sections of a sheaf of modules `M` over a sheaf of rings `R` are the morphisms `R ⟶ M`,
+and also the morphisms from the free abelian sheaf on one element to `M`. So the higher right
+derived functors of the global sections are zero on `M` if the abelian sheaf of `M` is totally
+acyclic.
 
 ## Main results
 
-* `DCAG.Cohomology.rightAcyclic_iff_isZero_rightDerived`: right acyclicity of an object for a
-  left exact functor is vanishing of all its higher `ℕ`-indexed right derived functors there.
-* `DCAG.Cohomology.rightDerived_comp_iso_of_preservesHomology`: postcomposing with a
-  homology-preserving functor commutes with right derived functors, object by object.
-
-## Implementation notes
-
-Global sections of a sheaf of modules are a limit over the site, computed sectionwise; that is
-the content of `moduleSectionsConeIsLimit`, and it is what makes
-`globalSectionsUnderlyingIso` an isomorphism and the global sections functor left exact.
-
-The universe of the `Ext`-groups witnessing total acyclicity is independent of the universe of
-the sheaves, as it is in `DCAG.Cohomology.IsTotallyAcyclic`; it is changed to the sheaf
-universe with `Abelian.Ext.chgUniv` where the derived-functor comparison needs it.
-
-Stating `Functor.rightAcyclic` requires a `HasRightDerivedFunctor` instance, and that is proved
-here rather than assumed: `SheafOfModules.{u} R` on a small site is Grothendieck abelian, hence
-has enough injectives, and the cheap instance that `EnoughInjectives` supplies is given
-precedence over the default route, which would try to prove termwise injectivity of an unknown
-complex. The only hypothesis on the module is therefore the total acyclicity the source assumes.
-
-Only part (3) of Stacks 0731 is proved here, and only its clause carries the tag. Parts (1),
-(2) and (4) — sections over an object of the site, sections against a presheaf of sets, and
-direct image along a morphism of ringed topoi — are proved elsewhere and by a different route:
-not through the comparison of `Ext` out of a sheafified free module with the derived functors
-of sections against an abelian presheaf that the source's argument suggests, but through the
-adapted-class criterion of Stacks 05T8. See
-`library/Preliminaries/CohomologyOnSites/Acyclicity/TotallyAcyclicDirectImage.lean` for
-part (4) and
-`StacksFrontier/CategoryTheory/Sites/Cohomology/Acyclicity/TotallyAcyclicSections.lean` for
-parts (1) and (2).
+* `DCAG.Cohomology.isZero_rightDerived_globalSectionsFunctor_of_isTotallyAcyclic`: this statement.
 
 ## References
 
@@ -91,54 +34,126 @@ parts (1) and (2).
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits Opposite
 
-universe x u
+universe u u'
 
 namespace DCAG.Cohomology
 
-/-! ### Right acyclicity in terms of the `ℕ`-indexed derived functors -/
+-- There is a second instance `Abelian (SheafOfModules R)`, at other universes.
+attribute [local instance 5000] SheafOfModules.instAbelian
 
-/-- For a left exact functor, right acyclicity of an object is vanishing of all its higher
-right derived functors there. This is Stacks 015C read through the comparison of the two
-indexings of the right derived functors. -/
-@[sga "4 V 0.4"]
-lemma rightAcyclic_iff_isZero_rightDerived
-    {A B : Type*} [Category A] [Category B] [Abelian A] [Abelian B]
-    [HasDerivedCategory A] [HasDerivedCategory B] [EnoughInjectives A]
-    (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F]
-    [(F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).HasRightDerivedFunctor
-      (HomotopyCategory.Plus.quasiIso A)] (M : A) :
-    F.rightAcyclic M ↔ ∀ p : ℕ, 0 < p → IsZero ((F.rightDerived p).obj M) := by
-  rw [(F.rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus M).2 inferInstance]
-  refine ⟨fun h p hp => ?_, fun h i hi => ?_⟩
-  · exact (DCAG.DerivedIndexing.isZero_rightDerived_obj_iff F p M).2
-      (h (p : ℤ) (by exact_mod_cast hp))
-  · obtain ⟨p, rfl⟩ := Int.eq_ofNat_of_zero_le hi.le
-    exact (DCAG.DerivedIndexing.isZero_rightDerived_obj_iff F p M).1
-      (h p (by exact_mod_cast hi))
+variable {C : Type u'} [Category.{u} C] (J : GrothendieckTopology C)
+  [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  (R : Sheaf J RingCat.{u})
 
-/-- Postcomposing with a homology-preserving functor commutes with right derived functors,
-object by object. -/
-theorem rightDerived_comp_iso_of_preservesHomology
-    {A B E : Type*} [Category A] [Category B] [Category E]
-    [Abelian A] [Abelian B] [Abelian E] [HasInjectiveResolutions A]
-    (F : A ⥤ B) [F.Additive] (G : B ⥤ E) [G.Additive] [G.PreservesHomology]
-    [(F ⋙ G).Additive] (i : ℕ) (Z : A) :
-    Nonempty (G.obj ((F.rightDerived i).obj Z) ≅ ((F ⋙ G).rightDerived i).obj Z) := by
-  let c := ComplexShape.up ℕ
-  let I := injectiveResolution Z
-  let K := (F.mapHomologicalComplex c).obj I.cocomplex
-  have hpres : G.obj ((HomologicalComplex.homologyFunctor B c i).obj K) ≅
-      (HomologicalComplex.homologyFunctor E c i).obj ((G.mapHomologicalComplex c).obj K) :=
-    (G.mapIso ((HomologicalComplex.homologyFunctorIso _ _ i).app K)) ≪≫
-      ((K.sc i).mapHomologyIso G).symm ≪≫
-      ((HomologicalComplex.homologyFunctorIso _ _ i).app
-        ((G.mapHomologicalComplex c).obj K)).symm
-  exact ⟨G.mapIso (I.isoRightDerivedObj F i) ≪≫ hpres ≪≫
-    (I.isoRightDerivedObj (F ⋙ G) i).symm⟩
+/-- The constant sheaf of sets with one element. -/
+abbrev finalSheaf : Sheaf J (Type u) :=
+  ⟨(Functor.const Cᵒᵖ).obj PUnit.{u + 1}, Presheaf.isSheaf_of_isTerminal J Types.isTerminalPUnit⟩
 
-/-! ### Part (3) of Stacks 0731 -/
+/-- The morphisms from `R` to `M` are the morphisms from the free abelian sheaf on one element to
+the abelian sheaf of `M`: both are the global sections of `M`. -/
+def unitHomEquivFreeFinal (M : SheafOfModules.{u} R) :
+    (SheafOfModules.unit R ⟶ M) ≃
+      ((Presheaf.freeAbelianSheaf J).obj (finalSheaf J).obj ⟶ (SheafOfModules.toSheaf R).obj M) :=
+  M.unitHomEquiv.trans ((Functor.sectionsEquivHom ((sheafToPresheaf J AddCommGrpCat.{u} ⋙
+      Presheaf.forgetAbelian).obj ((SheafOfModules.toSheaf R).obj M)) PUnit).trans
+    ((Presheaf.freeAbelianSheafAdj J).homEquiv (finalSheaf J).obj
+      ((SheafOfModules.toSheaf R).obj M)).symm)
 
--- As in `TotallyAcyclicDirectImage.lean`: `CategoryTheory.Functor.rightAcyclic` mentions
--- `HasRightDerivedFunctor`, and the cheap instance coming from `EnoughInjectives` is given
--- precedence over the route that would try to prove termwise injectivity of an unknown complex.
+omit [J.WEqualsLocallyBijective AddCommGrpCat] in
+/-- The bijection `unitHomEquivFreeFinal` on a morphism. -/
+lemma unitHomEquivFreeFinal_apply (M : SheafOfModules.{u} R) (a : SheafOfModules.unit R ⟶ M) :
+    unitHomEquivFreeFinal J R M a =
+      ((Presheaf.freeAbelianSheafAdj J).homEquiv (finalSheaf J).obj
+        ((SheafOfModules.toSheaf R).obj M)).symm
+        (Functor.sectionsEquivHom ((sheafToPresheaf J AddCommGrpCat.{u} ⋙
+          Presheaf.forgetAbelian).obj ((SheafOfModules.toSheaf R).obj M)) PUnit
+          (M.unitHomEquiv a)) := rfl
+
+omit [J.WEqualsLocallyBijective AddCommGrpCat] in
+/-- The bijection `unitHomEquivFreeFinal` is natural. -/
+lemma unitHomEquivFreeFinal_comp {M N : SheafOfModules.{u} R}
+    (a : SheafOfModules.unit R ⟶ M) (p : M ⟶ N) :
+    unitHomEquivFreeFinal J R N (a ≫ p) =
+      unitHomEquivFreeFinal J R M a ≫ (SheafOfModules.toSheaf R).map p := by
+  rw [unitHomEquivFreeFinal_apply, unitHomEquivFreeFinal_apply,
+    ← Adjunction.homEquiv_naturality_right_symm]
+  rfl
+
+omit [J.WEqualsLocallyBijective AddCommGrpCat] in
+/-- The bijection `unitHomEquivFreeFinal` is additive. -/
+lemma unitHomEquivFreeFinal_add (M : SheafOfModules.{u} R) (a b : SheafOfModules.unit R ⟶ M) :
+    unitHomEquivFreeFinal J R M (a + b) =
+      unitHomEquivFreeFinal J R M a + unitHomEquivFreeFinal J R M b := by
+  have h : ∀ c : SheafOfModules.unit R ⟶ M, unitHomEquivFreeFinal J R M c =
+      unitHomEquivFreeFinal J R _ (𝟙 _) ≫ (SheafOfModules.toSheaf R).map c := fun c => by
+    rw [← unitHomEquivFreeFinal_comp, Category.id_comp]
+  rw [h (a + b), h a, h b, Functor.map_add, Preadditive.comp_add]
+
+/-- The functors `Hom(R, -)` and `Hom(ℤ, -)` on sheaves of `R`-modules are isomorphic, where `ℤ` is
+the free abelian sheaf on one element. -/
+def unitCoyonedaIsoFreeAbelianSheaf :
+    preadditiveCoyoneda.obj (op (SheafOfModules.unit R)) ≅
+      SheafOfModules.toSheaf R ⋙
+        preadditiveCoyoneda.obj (op ((Presheaf.freeAbelianSheaf J).obj (finalSheaf J).obj)) :=
+  NatIso.ofComponents
+    (fun M => (AddEquiv.mk' (unitHomEquivFreeFinal J R M)
+      (unitHomEquivFreeFinal_add J R M)).toAddCommGrpIso)
+    (fun {M N} p => by
+      ext a
+      exact unitHomEquivFreeFinal_comp J R a p)
+
+variable [HasExt.{max u' u} (Sheaf J AddCommGrpCat.{u})] [EnoughInjectives (Sheaf J
+    AddCommGrpCat.{u})]
+  [EnoughInjectives (SheafOfModules.{u} R)] [HasExt.{max u' u} (SheafOfModules.{u} R)]
+
+/-- The group `Extⁿ(R, M)` of sheaves of modules is zero if the group `Extⁿ(ℤ, M)` of abelian
+sheaves is. -/
+lemma subsingleton_ext_unit (M : SheafOfModules.{u} R) (n : ℕ)
+    (hM : Subsingleton (Ext.{max u' u} ((Presheaf.freeAbelianSheaf J).obj (finalSheaf J).obj)
+      ((SheafOfModules.toSheaf R).obj M) n)) :
+    Subsingleton (Ext.{max u' u} (SheafOfModules.unit R) M n) := by
+  have : PreservesFiniteColimits (SheafOfModules.toSheaf.{u} R) :=
+    ModuleSheafCohomology.Univ.toSheaf_preservesFiniteColimits J R
+  have htf : ∀ U, Module.IsTorsionFree ℤ
+      (((Presheaf.freeAbelianSheaf J).obj (finalSheaf J).obj).obj.obj U) :=
+    ModuleSheafCohomology.isTorsionFree_sheafify J _ (fun V => by
+      change Module.IsTorsionFree ℤ (FreeAbelianGroup PUnit)
+      exact Module.Flat.isTorsionFree)
+  let c := (ModuleSheafCohomology.extComparisonIso (SheafOfModules.toSheaf R)
+    ((Presheaf.freeAbelianSheaf J).obj (finalSheaf J).obj) (SheafOfModules.unit R)
+    (fun I _ m e => ext_eq_zero_of_isTorsionFree_largeSite.{u} J R I _ htf m e)
+    (unitCoyonedaIsoFreeAbelianSheaf J R) n).app M
+  exact c.addCommGroupIsoToAddEquiv.subsingleton_congr.mpr hM
+
+/-- **Tag 0731 (3).** The higher right derived functors of the global sections are zero on a sheaf
+of modules with totally acyclic abelian sheaf. -/
+theorem isZero_rightDerived_globalSectionsFunctor_of_isTotallyAcyclic (M : SheafOfModules.{u} R)
+    (hM : IsTotallyAcyclic J ((SheafOfModules.toSheaf R).obj M)) (n : ℕ) (hn : 0 < n) :
+    IsZero (((SiteModules.globalSectionsFunctor.{u', u, u, u} R).rightDerived n).obj M) := by
+  obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  let I := injectiveResolution M
+  let E := SiteModules.globalSectionsFunctor.{u', u, u, u} R
+  let K := (E.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex
+  have hExt : Subsingleton (Ext.{max u' u} (SheafOfModules.unit R) M (n + 1)) :=
+    subsingleton_ext_unit J R M (n + 1) (hM (finalSheaf J) (n + 1) (by lia))
+  have hex : K.ExactAt (n + 1) := by
+    rw [HomologicalComplex.exactAt_iff' K n (n + 1) (n + 2) (by simp) (by simp),
+      ShortComplex.moduleCat_exact_iff]
+    intro x hx
+    let a := (I.cocomplex.X (n + 1)).unitHomEquiv.symm x
+    have hax : (I.cocomplex.X (n + 1)).unitHomEquiv a = x :=
+      (I.cocomplex.X (n + 1)).unitHomEquiv.apply_symm_apply x
+    have ha : a ≫ I.cocomplex.d (n + 1) (n + 2) = 0 := by
+      apply (I.cocomplex.X (n + 2)).unitHomEquiv.injective
+      rw [SheafOfModules.unitHomEquiv_comp_apply, hax]
+      exact hx.trans (Subtype.ext (funext fun X => rfl))
+    have he : I.extMk a (n + 2) rfl ha = 0 := Subsingleton.elim _ _
+    obtain ⟨b, hb⟩ := (I.extMk_eq_zero_iff a (n + 2) rfl ha n rfl).mp he
+    refine ⟨(I.cocomplex.X n).unitHomEquiv b, ?_⟩
+    change SheafOfModules.sectionsMap (I.cocomplex.d n (n + 1)) _ = x
+    rw [← SheafOfModules.unitHomEquiv_comp_apply, hb, hax]
+  exact hex.isZero_homology.of_iso (I.isoRightDerivedObj E (n + 1))
+
 end DCAG.Cohomology
+
+end

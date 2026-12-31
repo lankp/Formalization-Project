@@ -9,11 +9,10 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Ring
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.ProductWithGenerator.Defs
 public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
-public import Preliminaries.MoreOnAlgebra.Tor.Products
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.ProductFlatModule
 import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.CechFormula.Flatness
 import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
-import SchemeTheory.Varieties.Varieties.KunnethDegreeZeroNaturality
+import Preliminaries.MoreOnAlgebra.Tor.CohomologyProduct
 
 /-!
 # Products with a free generator of the cohomology

@@ -2,68 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ReesProjChartBridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
 public import SchemeTheory.Divisors.ReesProjBridge
 
 /-!
-# The identification of the blowup with the relative Proj of the Rees algebra, on the charts
+# The blowup and the relative `Proj` of the Rees algebra on charts
 
-`library/SchemeTheory/Divisors/ReesProjBridge.lean` identifies the relative `Proj` of
-`DCAG.Blowup.reesSheafGradedAlgebra I` with `AlgebraicGeometry.blowUp I` over the base, as an
-existential statement. That is enough to transport a *global* statement about closed subschemes
-of a relative `Proj` to the blowup, but not a statement read on the standard affine charts: the
-existential discards the chart data the comparison is built from.
-
-This file names the isomorphism and records how it acts on the charts. Over an affine open `U`
-of the base the chart of the relative `Proj` is `Proj` of the graded ring of sections of the
-`SheafGradedAlgebra`, the chart of the blowup is `Proj` of the graded ring of sections of
-`AlgebraicGeometry.reesSituation`, and the comparison of the two is `AlgebraicGeometry.Proj.map`
-of the graded ring isomorphism between them.
+The isomorphism from the relative `Proj` of the Rees algebra `DCAG.Blowup.reesSheafGradedAlgebra` to
+the blowup. Over an affine open it is `Proj` of an isomorphism of graded rings.
 
 ## Main definitions
 
-* `DCAG.Blowup.reesChartGradedHom`: the graded ring isomorphism of the two spellings of the
-  Rees algebra's sections over an affine open of the base, from the `SheafGradedAlgebra` to
-  `AlgebraicGeometry.reesSituation`.
-* `DCAG.Blowup.reesChartGradedInv`: its inverse.
-* `DCAG.Blowup.reesProjBlowUpIso`: **the identification of the relative `Proj` of the Rees
-  algebra with the blowup**, as a named isomorphism.
+* `DCAG.Blowup.reesChartGradedHom`: the isomorphism of the graded rings of sections over an affine
+  open.
+* `DCAG.Blowup.reesProjBlowUpIso`: the isomorphism of the schemes.
 
 ## Main results
 
-* `DCAG.Blowup.chart_reesProjBlowUpIso_hom`: **the identification carries the chart of the
-  relative `Proj` over an affine open to the chart of the blowup**, through the chart
-  isomorphism.
-
-## Implementation notes
-
-`AlgebraicGeometry.blowUp I` is, by definition, the relative `Proj` of
-`AlgebraicGeometry.reesSituation I` glued as a `DCAG.RelativeProj.Data`, so the comparison is
-a single application of `DCAG.AlgebraicGeometry.ProjPresentation.chartFamily` — the uniqueness
-half of Tag 01NQ for the colimit glueing — and its chart lemma
-`…RelativeProjDescent.ChartFamily.chart_iso_hom` is the chart statement wanted here.
-`DCAG.Blowup.exists_iso_relativeProj_reesSheafGradedAlgebra_blowUp` instead goes through the
-relative `Proj` of `DCAG.Blowup.reesSituation`, which is an intermediate step that has to be
-composed away afterwards; the graded comparison used here is the composite of the two
-comparisons that step is assembled from, namely `DCAG.Blowup.reesChartHom` and
-`DCAG.Blowup.ReesModel.sectionGradedHom`.
-
-`AlgebraicGeometry.Proj.map` is contravariant, so the chart comparison in the forward direction
-is `Proj.map` of the *inverse* graded homomorphism.
+* `DCAG.Blowup.chart_reesProjBlowUpIso_hom`: the isomorphism on the charts.
 
 ## References
 
 * [Stacks Project, Tag 01NQ](https://stacks.math.columbia.edu/tag/01NQ)
 * [Stacks Project, Tag 01OG](https://stacks.math.columbia.edu/tag/01OG)
-
-## Not done here
-
-No Stacks tag is claimed: the existence of the relative homogeneous spectrum is Tag 01NQ and is
-tagged where it is built, and a comparison of two constructions of it is not a labelled
-assertion of the source.
 -/
 
 @[expose] public noncomputable section
@@ -82,36 +47,35 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-! ### The graded comparison of the two spellings of the Rees algebra's sections -/
 
-/-- **The graded ring comparison of the two spellings of the Rees algebra's sections** over an
-affine open of the base: from the `SheafGradedAlgebra` substrate on which Tags 0801–0803 are
-stated to `AlgebraicGeometry.reesSituation`, out of which the blowup is glued. -/
-public def reesChartGradedHom (U : X.AffineZariskiSite) :
+/-- The homomorphism from the graded ring of sections of `reesSheafGradedAlgebra` to that of
+`AlgebraicGeometry.reesSituation`. -/
+def reesChartGradedHom (U : X.AffineZariskiSite) :
     ((reesSheafGradedAlgebra I).toGradedAlgebra).grading U →+*ᵍ
       (AlgebraicGeometry.reesSituation I).sectionRingGrading (siteAffineOpen U).1 :=
   ((reesSituationModel I).sectionGradedHom (siteAffineOpen U)).comp (reesChartHom I U)
 
-/-- The inverse of `DCAG.Blowup.reesChartGradedHom`. -/
-public def reesChartGradedInv (U : X.AffineZariskiSite) :
+/-- The inverse of `reesChartGradedHom`. -/
+def reesChartGradedInv (U : X.AffineZariskiSite) :
     (AlgebraicGeometry.reesSituation I).sectionRingGrading (siteAffineOpen U).1 →+*ᵍ
       ((reesSheafGradedAlgebra I).toGradedAlgebra).grading U :=
   (reesChartInv I U).comp ((reesSituationModel I).sectionGradedHomInv (siteAffineOpen U))
 
-/-- The inverse comparison of `ReesProjBridge.lean` undoes the comparison there. -/
-public theorem reesChartInv_comp_hom (U : X.AffineZariskiSite) :
+/-- `reesChartInv` is a left inverse of `reesChartHom`. -/
+theorem reesChartInv_comp_hom (U : X.AffineZariskiSite) :
     (reesChartInv I U).comp (reesChartHom I U) =
       GradedRingHom.id (((reesSheafGradedAlgebra I).toGradedAlgebra).grading U) :=
   situationSectionGradedInv_comp_hom (reesGradedAlgebra I) (reesIsCommutative I)
     (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) U.toOpens
 
-/-- The comparison of `ReesProjBridge.lean` undoes the inverse comparison there. -/
-public theorem reesChartHom_comp_inv (U : X.AffineZariskiSite) :
+/-- `reesChartInv` is a right inverse of `reesChartHom`. -/
+theorem reesChartHom_comp_inv (U : X.AffineZariskiSite) :
     (reesChartHom I U).comp (reesChartInv I U) =
       GradedRingHom.id ((reesSituation I).sectionRingGrading (siteAffineOpen U).1) :=
   situationSectionGradedHom_comp_inv (reesGradedAlgebra I) (reesIsCommutative I)
     (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) U.toOpens
 
-/-- The inverse comparison undoes the comparison, read on an element. -/
-public theorem reesChartGradedInv_hom_apply (U : X.AffineZariskiSite)
+/-- `reesChartGradedInv` is a left inverse of `reesChartGradedHom`, on elements. -/
+theorem reesChartGradedInv_hom_apply (U : X.AffineZariskiSite)
     (x : ((reesSheafGradedAlgebra I).toGradedAlgebra).ring U) :
     reesChartGradedInv I U (reesChartGradedHom I U x) = x := by
   have h := GradedRingHom.congr_fun (reesChartInv_comp_hom I U) x
@@ -120,8 +84,8 @@ public theorem reesChartGradedInv_hom_apply (U : X.AffineZariskiSite)
   exact congrArg (reesChartInv I U)
     ((reesSituationModel I).sectionInv_sectionHom (siteAffineOpen U) (reesChartHom I U x))
 
-/-- The comparison undoes the inverse comparison, read on an element. -/
-public theorem reesChartGradedHom_inv_apply (U : X.AffineZariskiSite)
+/-- `reesChartGradedInv` is a right inverse of `reesChartGradedHom`, on elements. -/
+theorem reesChartGradedHom_inv_apply (U : X.AffineZariskiSite)
     (y : (AlgebraicGeometry.reesSituation I).sectionRing (siteAffineOpen U).1) :
     reesChartGradedHom I U (reesChartGradedInv I U y) = y := by
   have h := GradedRingHom.congr_fun (reesChartHom_comp_inv I U)
@@ -133,26 +97,26 @@ public theorem reesChartGradedHom_inv_apply (U : X.AffineZariskiSite)
   rw [h]
   exact (reesSituationModel I).sectionHom_sectionInv (siteAffineOpen U) y
 
-/-- The inverse comparison undoes the comparison. -/
-public theorem reesChartGradedInv_comp_hom (U : X.AffineZariskiSite) :
+/-- `reesChartGradedInv` is a left inverse of `reesChartGradedHom`. -/
+theorem reesChartGradedInv_comp_hom (U : X.AffineZariskiSite) :
     (reesChartGradedInv I U).comp (reesChartGradedHom I U) =
       GradedRingHom.id (((reesSheafGradedAlgebra I).toGradedAlgebra).grading U) :=
   GradedRingHom.ext (reesChartGradedInv_hom_apply I U)
 
-/-- The comparison undoes the inverse comparison. -/
-public theorem reesChartGradedHom_comp_inv (U : X.AffineZariskiSite) :
+/-- `reesChartGradedInv` is a right inverse of `reesChartGradedHom`. -/
+theorem reesChartGradedHom_comp_inv (U : X.AffineZariskiSite) :
     (reesChartGradedHom I U).comp (reesChartGradedInv I U) =
       GradedRingHom.id ((AlgebraicGeometry.reesSituation I).sectionRingGrading
         (siteAffineOpen U).1) :=
   GradedRingHom.ext (reesChartGradedHom_inv_apply I U)
 
-/-- The comparison commutes with the restriction maps of the two spellings. -/
-public theorem reesChartGradedHom_comp_res (U V : X.AffineZariskiSite)
+/-- The homomorphisms `reesChartGradedHom` commute with restriction to a smaller affine open. -/
+theorem reesChartGradedHom_comp_res (U V : X.AffineZariskiSite)
     (h : U.toOpens ≤ V.toOpens) :
     (reesChartGradedHom I U).comp (((reesSheafGradedAlgebra I).toGradedAlgebra).res h) =
       ((DCAG.RelativeProj.Situation.chartData (AlgebraicGeometry.reesSituation I)).restrict
         (siteAffineOpen_le h)).comp (reesChartGradedHom I V) := by
-  refine GradedRingHom.ext fun x => ?_
+  refine GradedRingHom.ext fun x ↦ ?_
   have h1 : reesChartHom I U (((reesSheafGradedAlgebra I).toGradedAlgebra).res h x) =
       DCAG.RelativeProj.Situation.gradedSectionRestriction (reesSituation I)
         (siteAffineOpen U).1 (siteAffineOpen V).1 (siteAffineOpen_le h)
@@ -167,14 +131,13 @@ public theorem reesChartGradedHom_comp_res (U V : X.AffineZariskiSite)
   refine Eq.trans ?_ h2
   exact congrArg ((reesSituationModel I).sectionGradedHom (siteAffineOpen U)) h1
 
-/-- **The comparison carries the degree-zero identification of the `SheafGradedAlgebra` to that
-of `AlgebraicGeometry.reesSituation`.** -/
-public theorem strZero_comp_reesChartGradedHom (U : X.AffineZariskiSite) :
+/-- `reesChartGradedHom` is compatible with the maps from the functions on `U` in degree zero. -/
+theorem strZero_comp_reesChartGradedHom (U : X.AffineZariskiSite) :
     ((reesSheafGradedAlgebra I).toGradedAlgebra).strZero U ≫
         CommRingCat.ofHom (reesChartGradedHom I U).gradedZeroRingHom =
       (DCAG.RelativeProj.Situation.chartData
         (AlgebraicGeometry.reesSituation I)).base (siteAffineOpen U) := by
-  refine CommRingCat.hom_ext (RingHom.ext fun r => ?_)
+  refine CommRingCat.hom_ext (RingHom.ext fun r ↦ ?_)
   have e1 := ConcreteCategory.congr_hom (strZero_comp_reesChartHom I U) r
   have e2 := ConcreteCategory.congr_hom
     ((reesSituationModel I).sectionRingZeroMap_comp_sectionGradedHom (siteAffineOpen U)) r
@@ -188,10 +151,8 @@ public theorem strZero_comp_reesChartGradedHom (U : X.AffineZariskiSite) :
 
 /-! ### The identification with the blowup -/
 
-/-- The chart family that reads the charts of the blowup as a chart family for the Rees algebra
-on the `SheafGradedAlgebra` substrate. This is the datum
-`DCAG.Blowup.exists_iso_relativeProj_reesSheafGradedAlgebra_blowUp` discards. -/
-public def reesBlowUpChartFamily :
+/-- The charts of the blowup, as charts for the relative `Proj` of `reesSheafGradedAlgebra`. -/
+def reesBlowUpChartFamily :
     ChartFamily ((reesSheafGradedAlgebra I).toGradedAlgebra) (AlgebraicGeometry.blowUp I)
       (AlgebraicGeometry.blowUpToBase I) :=
   chartFamily (DCAG.RelativeProj.Situation.chartData (AlgebraicGeometry.reesSituation I))
@@ -200,33 +161,26 @@ public def reesBlowUpChartFamily :
     (reesChartGradedInv_comp_hom I) (reesChartGradedHom_comp_inv I)
     (reesChartGradedHom_comp_res I) (strZero_comp_reesChartGradedHom I)
 
-/-- The comparison of the irrelevant ideals that `AlgebraicGeometry.Proj.map` of the inverse
-graded comparison asks for; it is automatic for an isomorphism. Proved here rather than taken
-from `DCAG.AlgebraicGeometry.ProjPresentation.irrelevant_le_hn`, whose implicit arguments are
-too expensive to solve at these gradings. -/
-public theorem irrelevant_le_map_reesChartGradedInv (U : X.AffineZariskiSite) :
+/-- The irrelevant ideal is generated by the image of the irrelevant ideal under
+`reesChartGradedInv`. -/
+theorem irrelevant_le_map_reesChartGradedInv (U : X.AffineZariskiSite) :
     HomogeneousIdeal.irrelevant (((reesSheafGradedAlgebra I).toGradedAlgebra).grading U) ≤
       (HomogeneousIdeal.irrelevant
         ((AlgebraicGeometry.reesSituation I).sectionRingGrading
           (siteAffineOpen U).1)).map (reesChartGradedInv I U) := by
-  refine (HomogeneousIdeal.irrelevant_le _).2 fun n hn x hx => ?_
+  refine (HomogeneousIdeal.irrelevant_le _).2 fun n hn x hx ↦ ?_
   rw [← reesChartGradedInv_hom_apply I U x]
   exact Ideal.mem_map_of_mem _ (HomogeneousIdeal.mem_irrelevant_of_mem _ hn
     ((reesChartGradedHom I U).map_mem hx))
 
-/-- **The relative `Proj` of the Rees algebra of `I` on the `SheafGradedAlgebra` substrate is
-the blowup of `X` in `I`**, as a named isomorphism. This is
-`DCAG.Blowup.exists_iso_relativeProj_reesSheafGradedAlgebra_blowUp` with the witness named, so
-that its action on the charts can be recorded. -/
-public def reesProjBlowUpIso :
+/-- The relative `Proj` of `reesSheafGradedAlgebra` is the blowup in `I`. -/
+def reesProjBlowUpIso :
     (DCAG.AlgebraicGeometry.RelativeProj.relativeProj (reesSheafGradedAlgebra I)).scheme ≅
       AlgebraicGeometry.blowUp I :=
   (reesBlowUpChartFamily I).iso
 
-/-- **The identification with the blowup, read on the charts.** Over an affine open `U` of the
-base the chart of the relative `Proj` of the Rees algebra is carried to the chart of the blowup,
-through the chart comparison. -/
-public theorem chart_reesProjBlowUpIso_hom (U : X.AffineZariskiSite) :
+/-- Over an affine open, `reesProjBlowUpIso` is `Proj` of `reesChartGradedInv`. -/
+theorem chart_reesProjBlowUpIso_hom (U : X.AffineZariskiSite) :
     (DCAG.AlgebraicGeometry.RelativeProj.relativeProj
           (reesSheafGradedAlgebra I)).chart U.toOpens (isAffineOpen_toOpens U) ≫
         (reesProjBlowUpIso I).hom =

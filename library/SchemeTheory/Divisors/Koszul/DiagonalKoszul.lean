@@ -5,8 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.DiagonalConormal.Retraction
 public import Preliminaries.MoreOnAlgebra.Koszul.DiagonalIdeal
-public import SchemeTheory.ChowHomologyAndChernClasses.DenominatorQuotients.ComponentRatio
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.StalkBasisPullback
 public import SchemeTheory.Divisors.Koszul.CoordinateKernel
 public import SchemeTheory.Divisors.Koszul.KoszulOfZeroScheme
 public import SchemeTheory.EtaleCohomology.HenselianRings.EtaleLocalRingBaseChange

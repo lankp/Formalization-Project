@@ -2,82 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/TensorOfStrictlyPerfectComplexes.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; one isomorphism `M ⊗ O ≅ M` instead
+of two; docstrings; proofs.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Free
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexQuasiIso
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.ConeOfAMorphism
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectComplexes
+public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexHomotopy
+public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexQuasiIso
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 
 /-!
-# The total tensor complex of two strictly perfect complexes on a ringed site
+# The tensor product of strictly perfect complexes
 
-Let `(C, O)` be a ringed site. The total tensor complex `Tot(K ⊗_O L)` of two complexes of
-`O`-modules has as its degree-`c` term the coproduct, over the pairs `t + r = c`, of the sheaf
-tensor products `K^t ⊗_O L^r`. This file proves that `Tot(K ⊗_O L)` is strictly perfect as soon
-as `K` and `L` are: only finitely many of those summands are nonzero, and each of them is a
-direct summand of a finite free `O`-module because the tensor product of two finite free
-`O`-modules is finite free.
+Let `(C, O)` be a ringed site. The tensor product of two direct summands of finite free `O`-modules
+is a direct summand of a finite free module, and the tensor product of two strictly perfect
+complexes is strictly perfect.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.Tensor.sheafTensorUnitIsoLeft`: tensoring the structure sheaf with a
-  sheaf of `O`-modules returns the sheaf itself, together with
-  `DCAG.SheafOfModules.Tensor.sheafTensorUnitIsoLeft_hom_unit_tmul`, its effect on the local
-  pure tensor of the unit section.
-* `DCAG.SheafOfModules.Tensor.sheafTensorUnitIso`: tensoring a sheaf of `O`-modules with the
-  structure sheaf returns the sheaf itself.
-* `DCAG.SheafOfModules.Tensor.freeIsoBiproductFin`: the finite free `O`-module `O^{⊕n}` is
-  the direct sum of `n` copies of the structure sheaf.
+* `DCAG.SheafOfModules.Tensor.sheafTensorUnitIsoLeft`,
+  `DCAG.SheafOfModules.Tensor.sheafTensorUnitIsoRight`: the isomorphisms `O ⊗ M ≅ M` and
+  `M ⊗ O ≅ M`.
+* `DCAG.SheafOfModules.Tensor.tensorBicomplex`: the double complex with the terms `K^p ⊗ L^q`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.Tensor.isDirectSummandOfFiniteFree_biproduct`: a finite direct sum of
-  direct summands of finite free `O`-modules is one.
-* `DCAG.SheafOfModules.Tensor.isDirectSummandOfFiniteFree_tensor`: the tensor product of two
-  direct summands of finite free `O`-modules is one.
-* `DCAG.SheafOfModules.Tensor.isStrictlyPerfect_tensorComplex`: **Stacks 09J8.** The total
-  tensor complex of two strictly perfect complexes of `O`-modules is strictly perfect.
-
-## Implementation notes
-
-Strict perfectness is `IsStrictlyPerfect`, the predicate carrying Stacks 08FL, and the total
-tensor complex is `DCAG.SheafOfModules.Tensor.tensorComplex`, the one built from the sheaf
-tensor product of Stacks 06YM; neither notion is reintroduced here, and in particular the
-finite free `O`-modules are the `SheafOfModules.free (ULift (Fin n))` of Stacks 08FL and not a
-second copy of them.
-
-Those free modules are coproducts of copies of the structure sheaf, and `freeIsoBiproductFin`
-identifies them with the corresponding direct sums indexed by `Fin n`. Every manipulation below
-is then a manipulation of finite direct sums over index types in `Type`, which is what both
-`biproductBiproductIso` — collapsing an iterated finite direct sum into a single one indexed by
-a sigma type — and `biproduct.reindex` ask for. The index of the coproduct defining the free
-module, on the other hand, must live in the universe of the sections of the structure sheaf,
-whence the `ULift`.
-
-The only analytic ingredient is `sheafTensorUnitIso`. The sheaf tensor product of Stacks 06YM
-is the sheafification of the objectwise tensor product of the underlying presheaves of modules,
-so tensoring with the structure sheaf is the sheafification of the right unitor of that
-objectwise tensor product, followed by the counit of the sheafification adjunction, which is an
-isomorphism on a sheaf. No distributivity of the tensor product over infinite direct sums is
-needed: the two additivity hypotheses which `tensorComplex` carries anyway give its
-distributivity over the finite ones, and that is all the finite free modules require.
-
-The three universes are free and independent: the objects and the morphisms of the site, and
-the sections. The sections of the modules are taken in the same universe as the sections of the
-structure sheaf, as they must be for a module to be comparable with a finite free one.
+* `DCAG.SheafOfModules.Tensor.isDirectSummandOfFiniteFree_tensor`
+* `DCAG.SheafOfModules.Tensor.isStrictlyPerfect_tensorComplex`: Tag 09J8.
 
 ## References
 
 * [Stacks Project, Tag 09J8](https://stacks.math.columbia.edu/tag/09J8)
-* [Stacks Project, Tag 08FL](https://stacks.math.columbia.edu/tag/08FL)
 * [Stacks Project, Tag 06YM](https://stacks.math.columbia.edu/tag/06YM)
 -/
 
@@ -89,126 +53,80 @@ universe u v w
 
 namespace DCAG.SheafOfModules.Tensor
 
-section Biproducts
-
-variable {A : Type u} [Category.{v} A] [Preadditive A] [HasFiniteBiproducts A]
-
-/-- A finite direct sum of finite direct sums of copies of one object is again a finite direct
-sum of copies of it: the iterated direct sum is indexed by a finite sigma type, which is
-reindexed by `Fin N`.
-
-Applied to the structure sheaf of a ringed site, this says that a finite direct sum of finite
-free `O`-modules is a finite free `O`-module. -/
-theorem exists_iteratedBiproduct_iso (X : A) {ι : Type} [Finite ι] (n : ι → ℕ) :
-    ∃ N : ℕ, Nonempty ((⨁ fun i => ⨁ (fun _ : Fin (n i) => X)) ≅ ⨁ (fun _ : Fin N => X)) := by
+/-- A finite direct sum of finite direct sums of copies of `X` is a finite direct sum of copies of
+`X`. -/
+theorem exists_iteratedBiproduct_iso {A : Type*} [Category* A] [Preadditive A]
+    [HasFiniteBiproducts A] (X : A) {ι : Type} [Finite ι] (n : ι → ℕ) :
+    ∃ N : ℕ, Nonempty ((⨁ fun i ↦ ⨁ (fun _ : Fin (n i) ↦ X)) ≅ ⨁ (fun _ : Fin N ↦ X)) := by
   classical
   let _ := Fintype.ofFinite ι
   exact ⟨Fintype.card (Σ i, Fin (n i)),
-    ⟨biproductBiproductIso (fun i => Fin (n i)) (fun _ _ => X) ≪≫
-      (biproduct.reindex (Fintype.equivFin (Σ i, Fin (n i))).symm (fun _ => X)).symm⟩⟩
-
-end Biproducts
+    ⟨biproductBiproductIso (fun i ↦ Fin (n i)) (fun _ _ ↦ X) ≪≫
+      (biproduct.reindex (Fintype.equivFin (Σ i, Fin (n i))).symm (fun _ ↦ X)).symm⟩⟩
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (R : Sheaf J CommRingCat.{w})
   [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- Sheaves of `O`-modules have finite direct sums: they form an abelian category, hence have
-finite products, and a preadditive category with finite products has finite biproducts. -/
+/-- Sheaves of modules have finite direct sums. -/
 local instance hasFiniteBiproducts_sheafOfModules :
     HasFiniteBiproducts (SheafOfModules.{w} (ringSheaf R)) :=
   HasFiniteBiproducts.of_hasFiniteProducts
 
-/-- Tensoring a sheaf of `O`-modules with the structure sheaf returns the sheaf itself: the
-sheaf tensor product is the sheafification of the objectwise tensor product, the right unitor
-identifies that objectwise tensor product of the underlying presheaves with the underlying
-presheaf, and the counit of the sheafification adjunction is an isomorphism on a sheaf. -/
-def sheafTensorUnitIso (M : SheafOfModules.{w} (ringSheaf R)) :
-    ((sheafTensor R).obj M).obj (SheafOfModules.unit (ringSheaf R)) ≅ M :=
-  let : MonoidalCategory (PresheafOfModules.{w} (ringSheaf R).obj) :=
-    inferInstanceAs (MonoidalCategory
-      (PresheafOfModules.{w} (R.obj ⋙ forget₂ CommRingCat RingCat)))
-  (sheafification R).mapIso (ρ_ M.val) ≪≫ (asIso (sheafificationForgetAdjunction R).counit).app M
+/-! ### The unit -/
 
-/-! ### The left unit constraint, and its effect on sections -/
-
-section LeftUnitor
-
-/-- The monoidal structure on presheaves of modules over the underlying ring presheaf, which is
-the one the sheaf tensor product is the sheafification of. It is introduced as a local instance
-rather than inside the definitions below, so that the definitions are plain composites and the
-section computations can see through them. -/
+/-- The tensor product of presheaves of modules, whose sheafification is the tensor product of
+sheaves. -/
 local instance monoidalPresheavesOfModules :
     MonoidalCategory (PresheafOfModules.{w} (ringSheaf R).obj) :=
   inferInstanceAs (MonoidalCategory
     (PresheafOfModules.{w} (R.obj ⋙ forget₂ CommRingCat RingCat)))
 
-/-- **Tensoring the structure sheaf with a sheaf of `O`-modules returns the sheaf itself.** This
-is the left-hand companion of `DCAG.SheafOfModules.Tensor.sheafTensorUnitIso`, built the same
-way: the sheaf tensor product is the sheafification of the objectwise tensor product, the
-presheaf left unitor identifies that with the underlying presheaf, and the counit of the
-sheafification adjunction is an isomorphism on a sheaf. -/
+/-- The isomorphism `O ⊗ M ≅ M`. -/
 def sheafTensorUnitIsoLeft (M : SheafOfModules.{w} (ringSheaf R)) :
     ((sheafTensor R).obj (SheafOfModules.unit (ringSheaf R))).obj M ≅ M :=
   (sheafification R).mapIso (λ_ M.val) ≪≫ (asIso (sheafificationForgetAdjunction R).counit).app M
 
-/-- **Tensoring a sheaf of `O`-modules with the structure sheaf on the right returns the sheaf
-itself.** This is `sheafTensorUnitIso` again, but built as a plain composite rather than with the
-monoidal structure introduced by a `letI` in the body. A `letI` leaves a `let` in the term, which
-blocks every rewrite through the definition, so the form with the instance in scope is the one a
-computation can use. -/
+/-- The isomorphism `M ⊗ O ≅ M`. -/
 def sheafTensorUnitIsoRight (M : SheafOfModules.{w} (ringSheaf R)) :
     ((sheafTensor R).obj M).obj (SheafOfModules.unit (ringSheaf R)) ≅ M :=
   (sheafification R).mapIso (ρ_ M.val) ≪≫ (asIso (sheafificationForgetAdjunction R).counit).app M
 
-/-- **The right unit constraint is natural.** Both of its factors are: the presheaf right unitor
-is a monoidal structure constraint, and the counit of the sheafification adjunction is a natural
-transformation. -/
+/-- The isomorphism `M ⊗ O ≅ M` is natural. -/
 @[reassoc (attr := simp)]
 theorem sheafTensorUnitIsoRight_naturality {M M' : SheafOfModules.{w} (ringSheaf R)}
     (f : M ⟶ M') :
     ((sheafTensor R).map f).app (SheafOfModules.unit (ringSheaf R)) ≫
         (sheafTensorUnitIsoRight R M').hom =
       (sheafTensorUnitIsoRight R M).hom ≫ f := by
-  have hM (N : SheafOfModules.{w} (ringSheaf R)) : (sheafTensorUnitIsoRight R N).hom =
-      (sheafification R).map (ρ_ N.val).hom ≫ (sheafificationForgetAdjunction R).counit.app N :=
-    rfl
-  have hT : ((sheafTensor R).map f).app (SheafOfModules.unit (ringSheaf R)) =
-      (sheafification R).map (f.val ▷ (SheafOfModules.unit (ringSheaf R)).val) := rfl
-  rw [hM, hM, hT]
-  set SH := sheafification R
-  set EP := (sheafificationForgetAdjunction R).counit
-  exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (fun z => z ≫ EP.app M')
-      ((SH.map_comp _ _).symm.trans
-        (congrArg (fun z => SH.map z)
-          (MonoidalCategory.rightUnitor_naturality f.val)))).trans
-      ((congrArg (fun z => z ≫ EP.app M') (SH.map_comp _ _)).trans
-        ((Category.assoc _ _ _).trans
-          ((congrArg (fun z => SH.map (ρ_ M.val).hom ≫ z) (EP.naturality f)).trans
-            (Category.assoc _ _ _).symm))))
+  let S := sheafification R
+  let ε := (sheafificationForgetAdjunction R).counit
+  have h₁ : S.map (f.val ▷ (SheafOfModules.unit (ringSheaf R)).val) ≫ S.map (ρ_ M'.val).hom =
+      S.map (ρ_ M.val).hom ≫ S.map f.val :=
+    (S.map_comp _ _).symm.trans ((congrArg S.map (rightUnitor_naturality f.val)).trans
+      (S.map_comp _ _))
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ ε.app M') h₁).trans
+    ((Category.assoc _ _ _).trans ((congrArg (S.map (ρ_ M.val).hom ≫ ·) (ε.naturality f)).trans
+      (Category.assoc _ _ _).symm)))
 
-end LeftUnitor
+/-! ### Finite free modules -/
 
-/-- The finite free `O`-module `O^{⊕n}` is the direct sum of `n` copies of the structure sheaf:
-it is their coproduct by definition, and a finite coproduct in an additive category is a direct
-sum. The index of the coproduct lives in the universe of the sections, so the comparison also
-reindexes along `ULift (Fin n) ≃ Fin n`. -/
+/-- The free module on `n` generators is the direct sum of `n` copies of `O`. -/
 def freeIsoBiproductFin (n : ℕ) :
     SheafOfModules.free (R := ringSheaf R) (ULift.{w} (Fin n)) ≅
-      ⨁ (fun _ : Fin n => SheafOfModules.unit (ringSheaf R)) :=
-  Sigma.whiskerEquiv (f := fun _ : ULift.{w} (Fin n) => SheafOfModules.unit (ringSheaf R))
-      (g := fun _ : Fin n => SheafOfModules.unit (ringSheaf R)) Equiv.ulift
-      (fun _ => Iso.refl _) ≪≫
-    (biproduct.isoCoproduct (fun _ : Fin n => SheafOfModules.unit (ringSheaf R))).symm
+      ⨁ (fun _ : Fin n ↦ SheafOfModules.unit (ringSheaf R)) :=
+  Sigma.whiskerEquiv (f := fun _ : ULift.{w} (Fin n) ↦ SheafOfModules.unit (ringSheaf R))
+      (g := fun _ : Fin n ↦ SheafOfModules.unit (ringSheaf R)) Equiv.ulift
+      (fun _ ↦ Iso.refl _) ≪≫
+    (biproduct.isoCoproduct (fun _ : Fin n ↦ SheafOfModules.unit (ringSheaf R))).symm
 
-/-- Being a direct summand of a finite free `O`-module is being a retract of a finite direct
-sum of copies of the structure sheaf. -/
+/-- A module is a direct summand of a finite free module if and only if it is a retract of a direct
+sum of copies of `O` over some `Fin n`. -/
 theorem isDirectSummandOfFiniteFree_iff_retract_biproduct
     (F : SheafOfModules.{w} (ringSheaf R)) :
     IsDirectSummandOfFiniteFree (ringSheaf R) F ↔
       ∃ n : ℕ, Nonempty (Retract F
-        (⨁ (fun _ : Fin n => SheafOfModules.unit (ringSheaf R)))) := by
+        (⨁ (fun _ : Fin n ↦ SheafOfModules.unit (ringSheaf R)))) := by
   rw [isDirectSummandOfFiniteFree_iff_free]
   constructor
   · rintro ⟨n, i, r, hir⟩
@@ -217,30 +135,27 @@ theorem isDirectSummandOfFiniteFree_iff_retract_biproduct
     obtain ⟨i, r, h⟩ := ret.trans (freeIsoBiproductFin R n).symm.retract
     exact ⟨n, i, r, h⟩
 
-/-- A finite direct sum of direct summands of finite free `O`-modules is a direct summand of a
-finite free `O`-module: the direct sum of the retractions is a retraction off the direct sum of
-the finite free modules, which is again finite free. -/
+/-- A finite direct sum of direct summands of finite free modules is one. -/
 theorem isDirectSummandOfFiniteFree_biproduct {ι : Type} [Finite ι]
     (M : ι → SheafOfModules.{w} (ringSheaf R)) [HasBiproduct M]
     (hM : ∀ i, IsDirectSummandOfFiniteFree (ringSheaf R) (M i)) :
     IsDirectSummandOfFiniteFree (ringSheaf R) (⨁ M) := by
   classical
-  choose n ret using fun i =>
+  choose n ret using fun i ↦
     (isDirectSummandOfFiniteFree_iff_retract_biproduct R (M i)).mp (hM i)
-  let r : ∀ i, Retract (M i) (⨁ fun _ : Fin (n i) => SheafOfModules.unit (ringSheaf R)) :=
-    fun i => (ret i).some
+  let r : ∀ i, Retract (M i) (⨁ fun _ : Fin (n i) ↦ SheafOfModules.unit (ringSheaf R)) :=
+    fun i ↦ (ret i).some
   have hr : Retract (⨁ M)
-      (⨁ fun i => ⨁ (fun _ : Fin (n i) => SheafOfModules.unit (ringSheaf R))) :=
-    ⟨biproduct.map (fun i => (r i).i), biproduct.map (fun i => (r i).r), by
+      (⨁ fun i ↦ ⨁ (fun _ : Fin (n i) ↦ SheafOfModules.unit (ringSheaf R))) :=
+    ⟨biproduct.map (fun i ↦ (r i).i), biproduct.map (fun i ↦ (r i).r), by
       ext i
       simp [Retract.retract]⟩
   obtain ⟨N, ⟨e⟩⟩ := exists_iteratedBiproduct_iso (SheafOfModules.unit (ringSheaf R)) n
   exact (isDirectSummandOfFiniteFree_iff_retract_biproduct R _).mpr
     ⟨N, ⟨hr.trans e.retract⟩⟩
 
-/-- A colimit of a family of `O`-modules which are direct summands of finite free `O`-modules
-and all but finitely many of which are zero is itself a direct summand of a finite free
-`O`-module: the nonzero members form a finite direct sum with the same universal property. -/
+/-- A direct sum of direct summands of finite free modules, all but finitely many of which are zero,
+is one. -/
 theorem isDirectSummandOfFiniteFree_of_cofan {ι : Type}
     (M : ι → SheafOfModules.{w} (ringSheaf R)) (c : Cofan M) (hc : IsColimit c)
     (hfin : {i | ¬ IsZero (M i)}.Finite)
@@ -249,43 +164,39 @@ theorem isDirectSummandOfFiniteFree_of_cofan {ι : Type}
   classical
   let s := {i | ¬ IsZero (M i)}
   let _ : Fintype s := hfin.fintype
-  let N : s → SheafOfModules.{w} (ringSheaf R) := fun i => M i.1
+  let N : s → SheafOfModules.{w} (ringSheaf R) := fun i ↦ M i.1
   let t : Cofan M := Cofan.mk (⨁ N)
-    (fun i => if hi : i ∈ s then biproduct.ι N ⟨i, hi⟩ else 0)
+    (fun i ↦ if hi : i ∈ s then biproduct.ι N ⟨i, hi⟩ else 0)
   have ht : IsColimit t := by
-    refine Cofan.IsColimit.mk t (fun d => biproduct.desc (fun i => d.inj i.1)) ?_ ?_
+    refine Cofan.IsColimit.mk t (fun d ↦ biproduct.desc (fun i ↦ d.inj i.1)) ?_ ?_
     · intro d i
       by_cases hi : i ∈ s
       · simp [t, hi]
       · have hzero : IsZero (M i) := by simpa [s] using hi
         exact hzero.eq_of_src _ _
     · intro d f hf
-      refine biproduct.hom_ext' _ _ fun i => ?_
+      refine biproduct.hom_ext' _ _ fun i ↦ ?_
       simpa [t, i.2] using hf i.1
   exact IsDirectSummandOfFiniteFree.of_iso (ringSheaf R) (hc.coconePointUniqueUpToIso ht)
-    (isDirectSummandOfFiniteFree_biproduct R N (fun i => hM i.1))
+    (isDirectSummandOfFiniteFree_biproduct R N (fun i ↦ hM i.1))
 
 variable [∀ M, ((sheafTensor.{u, v, w, w, w} R).obj M).Additive]
 
-/-- The tensor product of two finite free `O`-modules is finite free: tensoring with a fixed
-`O`-module is additive, so it carries the direct sum of the copies of the structure sheaf in
-the second factor to the direct sum of copies of the first factor. -/
+/-- The tensor product `O^a ⊗ O^b` is a finite direct sum of copies of `O`. -/
 theorem exists_biproductUnit_tensor_iso (a b : ℕ) :
     ∃ N : ℕ, Nonempty
-      (((sheafTensor R).obj (⨁ fun _ : Fin a => SheafOfModules.unit (ringSheaf R))).obj
-        (⨁ fun _ : Fin b => SheafOfModules.unit (ringSheaf R)) ≅
-          ⨁ (fun _ : Fin N => SheafOfModules.unit (ringSheaf R))) := by
+      (((sheafTensor R).obj (⨁ fun _ : Fin a ↦ SheafOfModules.unit (ringSheaf R))).obj
+        (⨁ fun _ : Fin b ↦ SheafOfModules.unit (ringSheaf R)) ≅
+          ⨁ (fun _ : Fin N ↦ SheafOfModules.unit (ringSheaf R))) := by
   classical
-  let A := ⨁ fun _ : Fin a => SheafOfModules.unit (ringSheaf R)
+  let A := ⨁ fun _ : Fin a ↦ SheafOfModules.unit (ringSheaf R)
   let T := (sheafTensor R).obj A
   obtain ⟨N, ⟨e⟩⟩ := exists_iteratedBiproduct_iso (SheafOfModules.unit (ringSheaf R))
-    (fun _ : Fin b => a)
-  exact ⟨N, ⟨T.mapBiproduct (fun _ : Fin b => SheafOfModules.unit (ringSheaf R)) ≪≫
-    biproduct.mapIso (fun _ : Fin b => sheafTensorUnitIso R A) ≪≫ e⟩⟩
+    (fun _ : Fin b ↦ a)
+  exact ⟨N, ⟨T.mapBiproduct (fun _ : Fin b ↦ SheafOfModules.unit (ringSheaf R)) ≪≫
+    biproduct.mapIso (fun _ : Fin b ↦ sheafTensorUnitIsoRight R A) ≪≫ e⟩⟩
 
-/-- The tensor product of two direct summands of finite free `O`-modules is a direct summand of
-a finite free `O`-module: a retraction in either variable is carried along by the tensor
-product, and the tensor product of the two finite free modules is finite free. -/
+/-- The tensor product of two direct summands of finite free modules is one. -/
 theorem isDirectSummandOfFiniteFree_tensor
     (M N : SheafOfModules.{w} (ringSheaf R))
     (hM : IsDirectSummandOfFiniteFree (ringSheaf R) M)
@@ -296,13 +207,13 @@ theorem isDirectSummandOfFiniteFree_tensor
   obtain ⟨P, ⟨e⟩⟩ := exists_biproductUnit_tensor_iso R a b
   have h₁ : Retract (((sheafTensor R).obj M).obj N)
       (((sheafTensor R).obj M).obj
-        (⨁ fun _ : Fin b => SheafOfModules.unit (ringSheaf R))) :=
+        (⨁ fun _ : Fin b ↦ SheafOfModules.unit (ringSheaf R))) :=
     rN.map ((sheafTensor R).obj M)
   have h₂ : Retract
-      (((sheafTensor R).obj M).obj (⨁ fun _ : Fin b => SheafOfModules.unit (ringSheaf R)))
-      (((sheafTensor R).obj (⨁ fun _ : Fin a => SheafOfModules.unit (ringSheaf R))).obj
-        (⨁ fun _ : Fin b => SheafOfModules.unit (ringSheaf R))) :=
-    rM.map ((sheafTensor R).flip.obj (⨁ fun _ : Fin b => SheafOfModules.unit (ringSheaf R)))
+      (((sheafTensor R).obj M).obj (⨁ fun _ : Fin b ↦ SheafOfModules.unit (ringSheaf R)))
+      (((sheafTensor R).obj (⨁ fun _ : Fin a ↦ SheafOfModules.unit (ringSheaf R))).obj
+        (⨁ fun _ : Fin b ↦ SheafOfModules.unit (ringSheaf R))) :=
+    rM.map ((sheafTensor R).flip.obj (⨁ fun _ : Fin b ↦ SheafOfModules.unit (ringSheaf R)))
   exact (isDirectSummandOfFiniteFree_iff_retract_biproduct R _).mpr
     ⟨P, ⟨(h₁.trans h₂).trans e.retract⟩⟩
 
@@ -310,23 +221,14 @@ variable [(sheafTensor.{_, _, _, w, w} R).Additive]
   [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{w} (ringSheaf R)) (ComplexShape.up ℤ)),
     K₁.HasMapBifunctor K₂ (sheafTensor R) (ComplexShape.up ℤ)]
 
-/-- The bicomplex of sheaf tensor products of the terms of `K` and `L`, whose total complex is
-the total tensor complex of Stacks 06YM. It is an abbreviation, so that the coproduct
-decomposition of its total complex is matched by instance search. -/
+/-- The double complex with the terms `K^p ⊗ L^q`, whose total complex is `K ⊗ L`. -/
 abbrev tensorBicomplex (K L : CochainComplex (SheafOfModules.{w} (ringSheaf R)) ℤ) :
     HomologicalComplex₂ (SheafOfModules.{w} (ringSheaf R))
       (ComplexShape.up ℤ) (ComplexShape.up ℤ) :=
   (((sheafTensor R).mapBifunctorHomologicalComplex
     (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L
 
-/-- **Stacks 09J8.** The total tensor complex `Tot(K ⊗_O L)` of two strictly perfect complexes
-of `O`-modules on a ringed site is strictly perfect.
-
-Each degree of `Tot(K ⊗_O L)` is the coproduct of the `K^t ⊗_O L^r` with `t + r` that degree.
-Such a summand vanishes unless both `K^t` and `L^r` are nonzero, which happens for finitely
-many pairs only, so the degree vanishes outside the sum of the two ranges of nonvanishing; and
-each surviving summand is a direct summand of a finite free `O`-module because both of its
-factors are. -/
+/-- **Tag 09J8.** The tensor product of two strictly perfect complexes is strictly perfect. -/
 @[stacks 09J8]
 theorem isStrictlyPerfect_tensorComplex
     (K L : CochainComplex (SheafOfModules.{w} (ringSheaf R)) ℤ)
@@ -349,12 +251,12 @@ theorem isStrictlyPerfect_tensorComplex
     refine hn (DCAG.TotalComplexQuasiIso.isZero_cofan_pt _
       (Z.toGradedObject.isColimitCofanMapObj _ n) ?_)
     rintro ⟨⟨p, q⟩, hpq⟩
-    exact hz p q fun h => hnot ⟨p, h.1, q, h.2, hpq⟩
+    exact hz p q fun h ↦ hnot ⟨p, h.1, q, h.2, hpq⟩
   · intro n
     apply isDirectSummandOfFiniteFree_of_cofan R _ _
       (Z.toGradedObject.isColimitCofanMapObj _ n)
     · apply ((hK.bounded.prod hL.bounded).preimage
-        (f := fun i : {pq : ℤ × ℤ | pq.1 + pq.2 = n} => i.1) Subtype.val_injective.injOn).subset
+        (f := fun i : {pq : ℤ × ℤ | pq.1 + pq.2 = n} ↦ i.1) Subtype.val_injective.injOn).subset
       rintro ⟨⟨p, q⟩, hpq⟩ h
       change p ∈ s ∧ q ∈ t
       by_contra hh

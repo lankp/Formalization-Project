@@ -2,14 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Stabilizer/OverPullbackLeft.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Pullbacks
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 
 /-!
 # The underlying object of a fibre product formed in an over category
@@ -26,27 +25,13 @@ ambient category.
 
 ## Main results
 
-* `AlgebraicGeometry.overPullbackLeftIso_hom_fst`,
-  `AlgebraicGeometry.overPullbackLeftIso_hom_snd`,
-  `AlgebraicGeometry.overPullbackLeftIso_inv_fst` and
-  `AlgebraicGeometry.overPullbackLeftIso_inv_snd` compute it against the projections.
-
-## Implementation notes
-
-The statement is general in the ambient category rather than being restricted to schemes: the
-only inputs are fibre products in the ambient category, fibre products in the over category,
-and preservation of connected limits by the forgetful functor, which Mathlib supplies as
-`CategoryTheory.Over.preservesLimitsOfShape_forget_of_isConnected`. Consumers in the over
-category of a presheaf category need exactly this generality.
-
-The fibre product of the over category is taken as a hypothesis rather than derived from the
-one in the ambient category, so that the isomorphism is about whichever fibre product the
-caller's instance provides.
+* `AlgebraicGeometry.overPullbackLeftIso_hom_fst` and
+  `AlgebraicGeometry.overPullbackLeftIso_hom_snd` compute it against the projections.
 -/
 
 @[expose] public section
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open CategoryTheory CategoryTheory.Limits
 
 universe v u
 

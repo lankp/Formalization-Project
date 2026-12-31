@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/AlternatingCechModuleBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -11,121 +12,52 @@ public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleBaseRing
 public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleSectionsBaseChange
 
 /-!
-# Base change for the Čech complexes of a sheaf of modules
+# Base change of the Čech complexes of a module
 
-Let `φ : A →+* A'` be a ring map, let `f : X ⟶ Spec A` be a separated morphism, let
-`f' : X' ⟶ Spec A'` and `g : X' ⟶ X` make `X'` the base change of `X` along `Spec A' → Spec A`,
-and let `F` be a quasi-coherent `𝒪_X`-module. For a finite family `U : I → X.Opens` of affine
-opens and the inverse-image family `U' i = g ⁻¹ᵁ U (e i)` on `X'`, this file identifies the
-extension of scalars along `φ` of the two Čech complexes of `A`-modules of
-`SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleComplex` with the corresponding Čech
-complexes of `g^*F` over `A'`, compatibly with the canonical alternating-to-usual inclusion.
+Let `f : X ⟶ Spec A` be separated, `X'` its base change along `Spec A' ⟶ Spec A` with projection
+`g : X' ⟶ X`, `F` a quasi-coherent module on `X`, `U : I → X.Opens` a finite family of affine opens
+and `U' i = g ⁻¹ᵁ U (e i)` for a bijection `e : I' ≃ I`. Then the Čech complexes of `g^* F` for `U'`
+are the extensions of scalars of those of `F` for `U`.
 
 ## Main definitions
 
-* `DCAG.Cech.pullbackSections` is in the imported sections file; here
-  `DCAG.Cech.cochainBaseChange` is the induced comparison on Čech cochains: apply the
-  canonical comparison on sections in each tuple, after reindexing the tuple by `e` and
-  restricting along the identification `inter U' i = g ⁻¹ᵁ inter U (e ∘ i)`.
-* `DCAG.Cech.cochainBaseChangeₗ` and `DCAG.Cech.alternatingCochainBaseChangeₗ` are that
-  comparison as a map linear over the base ring `A`, on all cochains and on the alternating
-  cochains.
-* `DCAG.Cech.cechModuleComplexBaseChangeIso` and
-  `DCAG.Cech.alternatingCechModuleComplexBaseChangeIso` are the resulting isomorphisms of
-  complexes of `A'`-modules.
-* `DCAG.Cech.CechBaseChangeData` packages the two isomorphisms together with the compatibility
-  with the canonical inclusion, and `DCAG.Cech.cechBaseChangeData` constructs it.
-* `DCAG.Cech.sectionsRestrₗ` and `DCAG.Cech.sectionsCongrₗ` are restriction of sections as
-  a map, resp. an equivalence, linear over the base ring.
-* `DCAG.Cech.tupleEquiv` and `DCAG.Cech.ordIndexEquiv` reindex tuples, resp. strictly
-  increasing tuples, of indices along `e`.
+* `DCAG.Cech.cochainBaseChange`: the map of Čech cochains given by the pullback of sections
+* `DCAG.Cech.cechModuleComplexBaseChangeIso`, `DCAG.Cech.alternatingCechModuleComplexBaseChangeIso`:
+  the isomorphisms of complexes
+* `DCAG.Cech.CechBaseChangeData`, `DCAG.Cech.cechBaseChangeData`: the two together, with their
+  compatibility
 
 ## Main results
 
-* `DCAG.Cech.isBaseChange_pi`: base change commutes with finite products.
-* `DCAG.Cech.preimage_iInf`: the preimage of a finite intersection of opens is the
-  intersection of the preimages. Mathlib has `TopologicalSpace.Opens.map_iSup` but no `iInf`
-  counterpart, and the finiteness hypothesis is genuinely needed.
-* `DCAG.Cech.cochainBaseChange_cechD`, `DCAG.Cech.cochainBaseChange_isAlternating` and
-  `DCAG.Cech.cochainBaseChange_smul`: the comparison is a morphism of complexes, carries
-  alternating cochains to alternating cochains, and is semilinear over `φ`.
-* `DCAG.Cech.isBaseChange_pullbackSectionsBaseₗ`: over an affine open the sections of the
-  pullback are the base change of the sections *along `φ`* — the combination of the
-  `Γ(X, W)`-level statement of the imported sections file with the pushout square of the
-  structure sheaves.
-* `DCAG.Cech.isBaseChange_cochainBaseChangeₗ` and
-  `DCAG.Cech.isBaseChange_alternatingCochainBaseChangeₗ`: the comparison is bijective in every
-  degree.
-* `DCAG.Cech.baseChangeIso_inclusion_commutes`: base change preserves the canonical
-  alternating-to-usual Čech inclusion.
+* `DCAG.Cech.isBaseChange_pi`: a finite product of base changes is a base change.
+* `DCAG.Cech.isBaseChange_cochainBaseChangeₗ`,
+  `DCAG.Cech.isBaseChange_alternatingCochainBaseChangeₗ`: the maps of cochains are base changes
+  along `A → A'`.
+* `DCAG.Cech.baseChangeIso_inclusion_commutes`: the isomorphisms commute with the inclusion of the
+  alternating cochains.
 
 ## Implementation notes
 
-**Everything is the canonical comparison, and that is what makes the proof possible.** The
-degreewise comparison is built from the component of the unit of
-`AlgebraicGeometry.Scheme.Modules.pullbackPushforwardAdjunction`, so its compatibility with
-every restriction map is naturality of a morphism of sheaves and needs no proof. Commutation
-with the Čech differential, invariance of the alternating conditions and compatibility with the
-canonical inclusion are then all consequences of that one naturality; only *bijectivity* uses
-quasi-coherence, affineness and the cartesian square. An arbitrary isomorphism of sections would
-not commute with the differentials, so no non-canonical comparison can be used here.
-
-**Bijectivity is reduced to one affine open by two finite-product arguments.** In every degree
-the Čech cochains are, definitionally, a finite product of modules of sections — over all tuples
-for the usual complex, and over the *strictly increasing* tuples for the alternating one, via
-`DCAG.Cech.ordLinearEquiv`, which is the `A`-linear form of Stacks 01FJ. So
-`DCAG.Cech.isBaseChange_pi` plus a reindexing along `e` reduces both statements to the single
-affine open `CechCochains.inter U (e ∘ i)`, which is affine by `DCAG.Cech.inter_isAffineOpen`.
-The alternating submodule is *not* a direct summand — antisymmetrisation would need `p!`
-invertible — so its base change is not read off the product directly; the ordered description is
-what replaces that.
-
-**The linear order on `I'` is pulled back from `I`.** Neither statement mentions an order, so
-both are chosen inside the proof: `linearOrderOfSTO WellOrderingRel` on `I` and
-`LinearOrder.lift' e e.injective` on `I'`, which makes `e` an order isomorphism and hence
-`DCAG.Cech.ordIndexEquiv` available.
-
-**Spelling discipline around `ModuleCat.extendScalars`.** With `Algebra A A'` taken to be
-`φ.toAlgebra`, `(ModuleCat.extendScalars φ).obj M` *is* `ModuleCat.of A' (A' ⊗[A] M)`, so an
-`IsBaseChange` equivalence can be ascribed directly as the degreewise isomorphism. The object
-`(((ModuleCat.extendScalars φ).mapHomologicalComplex _).obj K).X p` is however only
-definitionally — not syntactically — `(ModuleCat.extendScalars φ).obj (K.X p)`, and `rw`/`simp`
-refuse any goal mixing the two. Each commutation is therefore stated at the *morphism* level in
-the unmixed spelling and discharged with `Eq.trans`/`congrArg`/`exact`, which tolerate defeq;
-the degreewise comparisons are pinned by `..._hom_one_tmul`, proved from
-`IsBaseChange.equiv_tmul`, and `ModuleCat.ExtendScalars.hom_ext` reduces every morphism identity
-out of an extension of scalars to its values on `1 ⊗ₜ s`.
-
-**`DCAG.Cech.restr_self` is public although it is only used in proofs**, because a public
-definition cannot reference a `private` declaration under the module system and
-`DCAG.Cech.sectionsCongrₗ` needs it.
-
-**No `@[stacks]` attribute.** Stacks 01FH already has its carriers for the two complexes and
-their inclusion. Stacks 01XL is the computation of `Rf_*F` by this complex, which is not proved
-here, and the base-change statement for `H^m` of Stacks 08FX is a different assertion. The
-content here is the auxiliary extension-of-scalars comparison that such a computation consumes.
+The alternating cochains are a product over the strictly increasing tuples, for orders on `I` and
+`I'` that are chosen in the proof. The terms of an extension of scalars of a complex are those of
+the terms only by definition, so equations are stated for morphisms and checked at `1 ⊗ₜ s`.
 
 ## References
 
 * [Stacks Project, Tag 01FH](https://stacks.math.columbia.edu/tag/01FH)
 * [Stacks Project, Tag 01FJ](https://stacks.math.columbia.edu/tag/01FJ)
 * [Stacks Project, Tag 01I9](https://stacks.math.columbia.edu/tag/01I9)
-* [Stacks Project, Tag 01XL](https://stacks.math.columbia.edu/tag/01XL)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite AlgebraicGeometry
 
 universe u
 
-noncomputable section
-
 namespace DCAG.Cech
 
-/-! ### Base change and finite products -/
-
-/-- **Base change commutes with finite products.** -/
+/-- A finite product of base changes along `A → A'` is a base change. -/
 theorem isBaseChange_pi {A A' : Type u} [CommRing A] [CommRing A'] [Algebra A A']
     {ι : Type u} [Finite ι] (M : ι → Type u) (N : ι → Type u)
     [∀ i, AddCommGroup (M i)] [∀ i, Module A (M i)]
@@ -143,8 +75,6 @@ theorem isBaseChange_pi {A A' : Type u} [CommRing A] [CommRing A'] [Algebra A A'
     TensorProduct.piRightHom_tmul, LinearEquiv.piCongrRight_apply, IsBaseChange.equiv_tmul,
     one_smul, LinearMap.pi_apply, LinearMap.coe_comp, Function.comp_apply, LinearMap.proj_apply]
 
-/-! ### Preimages of the intersections of a family of opens -/
-
 variable {X X' : Scheme.{u}} (g : X' ⟶ X)
 
 /-- The preimage of a finite intersection of opens is the intersection of the preimages. -/
@@ -155,27 +85,22 @@ theorem preimage_iInf {ι : Type*} [Finite ι] (V : ι → X.Opens) :
 
 variable {I I' : Type u} (U : I → X.Opens) (U' : I' → X'.Opens) (e : I' ≃ I)
 
-/-- If each `U' i` is the preimage of `U (e i)`, then the same holds for the intersections
-over a tuple of indices. -/
+/-- If `U' i` is the preimage of `U (e i)` for all `i`, then the same holds for intersections over
+tuples. -/
 theorem inter_eq_preimage (hU' : ∀ i, U' i = g ⁻¹ᵁ U (e i)) {p : ℕ} (i : Fin p → I') :
     CechCochains.inter U' i = g ⁻¹ᵁ CechCochains.inter U (e ∘ i) := by
-  simp only [CechCochains.inter, hU', preimage_iInf]
-  rfl
-
-/-! ### The comparison on Čech cochains -/
+  simp only [CechCochains.inter, hU', preimage_iInf, Function.comp_apply]
 
 variable (F : X.Modules) (hU' : ∀ i, U' i = g ⁻¹ᵁ U (e i))
 
-/-- The canonical comparison on sections is compatible with every restriction morphism of the
-poset of opens, not only with the ones spelled `homOfLE`. -/
+/-- Pullback of sections commutes with restriction. -/
 theorem map_comp_pullbackSections' {V W : X.Opens} (i : V ⟶ W) :
     F.presheaf.map i.op ≫ pullbackSections g F V =
       pullbackSections g F W ≫ ((Scheme.Modules.pullback g).obj F).presheaf.map
         ((Opens.map g.base).map i).op :=
   ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app F).mapPresheaf.naturality i.op
 
-/-- The elementwise form of `DCAG.Cech.map_comp_pullbackSections'`, with the restriction on
-the target spelled by an arbitrary inequality of opens. -/
+/-- Pullback of sections commutes with restriction, for sections over any opens in the preimages. -/
 theorem pullbackSections_restr {V W : X.Opens} (h : V ≤ W) {V' : X'.Opens}
     (h' : V' ≤ g ⁻¹ᵁ W) (hV' : V' ≤ g ⁻¹ᵁ V) (s : Γ(F, W)) :
     CechCochains.restr ((Scheme.Modules.pullback g).obj F).presheaf hV'
@@ -187,19 +112,18 @@ theorem pullbackSections_restr {V W : X.Opens} (h : V ≤ W) {V' : X'.Opens}
   change CechCochains.restr _ hV' (pullbackSections g F V (F.presheaf.map (homOfLE h).op s)) = _
   rw [hnat]
   change (((Scheme.Modules.pullback g).obj F).presheaf.map (homOfLE hV').op) _ = _
-  rw [← CategoryTheory.comp_apply, ← Functor.map_comp, ← op_comp]
-  rfl
+  rw [← CategoryTheory.comp_apply, ← Functor.map_comp]
+  exact congr($(congrArg ((Scheme.Modules.pullback g).obj F).presheaf.map
+    (Subsingleton.elim _ (homOfLE h').op)) (pullbackSections g F W s))
 
-/-- The canonical comparison on Čech cochains: apply the canonical comparison on sections in
-each tuple, after reindexing the tuple by `e` and restricting along the identification of the
-intersection with the preimage of the intersection. -/
+/-- The pullback of Čech cochains: at a tuple `i` it is the pullback of the value at `e ∘ i`. -/
 def cochainBaseChange (p : ℕ) (s : CechCochains.Cochain U F.presheaf p) :
     CechCochains.Cochain U' ((Scheme.Modules.pullback g).obj F).presheaf p := fun i ↦
   CechCochains.restr ((Scheme.Modules.pullback g).obj F).presheaf
     (inter_eq_preimage g U U' e hU' i).le
     ((pullbackSections g F (CechCochains.inter U (e ∘ i))) (s (e ∘ i)))
 
-/-- The value of the comparison on Čech cochains at a tuple. -/
+/-- The value at `i` of the pullback of a Čech cochain. -/
 private theorem cochainBaseChange_apply (p : ℕ) (s : CechCochains.Cochain U F.presheaf p)
     (i : Fin (p + 1) → I') :
     cochainBaseChange g U U' e F hU' p s i =
@@ -207,7 +131,7 @@ private theorem cochainBaseChange_apply (p : ℕ) (s : CechCochains.Cochain U F.
         (inter_eq_preimage g U U' e hU' i).le
         ((pullbackSections g F (CechCochains.inter U (e ∘ i))) (s (e ∘ i))) := rfl
 
-/-- The comparison on Čech cochains is additive. -/
+/-- Pullback of Čech cochains is additive. -/
 theorem cochainBaseChange_add (p : ℕ) (s t : CechCochains.Cochain U F.presheaf p) :
     cochainBaseChange g U U' e F hU' p (s + t) =
       cochainBaseChange g U U' e F hU' p s + cochainBaseChange g U U' e F hU' p t := by
@@ -221,7 +145,7 @@ private theorem cechD_apply {Y : TopCat} {J : Type*} (V : J → Opens Y)
       ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
         CechCochains.restr ℱ (CechCochains.inter_le_omit V i j) (s (i ∘ j.succAbove)) := rfl
 
-/-- The permutation identification is the restriction along the corresponding equality. -/
+/-- The isomorphism of sections for a permutation of a tuple is a restriction. -/
 private theorem permIso_eq_restr {Y : TopCat} {J : Type*} (V : J → Opens Y)
     (ℱ : TopCat.Presheaf Ab Y) {p : ℕ} (i : Fin (p + 1) → J) (σ : Equiv.Perm (Fin (p + 1)))
     (x : (ℱ.obj (op (CechCochains.inter V i)) : Type _)) :
@@ -231,7 +155,7 @@ private theorem permIso_eq_restr {Y : TopCat} {J : Type*} (V : J → Opens Y)
   rw [Subsingleton.elim (eqToHom (by rw [CechCochains.inter_comp_perm V i σ]))
     (homOfLE (CechCochains.inter_comp_perm V i σ).le)]
 
-/-- **The comparison on Čech cochains is a morphism of complexes.** -/
+/-- Pullback of Čech cochains commutes with the differentials. -/
 theorem cochainBaseChange_cechD (p : ℕ) (s : CechCochains.Cochain U F.presheaf p) :
     CechCochains.cechD U' ((Scheme.Modules.pullback g).obj F).presheaf p
         (cochainBaseChange g U U' e F hU' p s) =
@@ -244,8 +168,7 @@ theorem cochainBaseChange_cechD (p : ℕ) (s : CechCochains.Cochain U F.presheaf
   exact (pullbackSections_restr g F (CechCochains.inter_le_omit U (e ∘ i) j) _ _
     (s (e ∘ (i ∘ j.succAbove)))).symm
 
-/-- **The comparison on Čech cochains carries alternating cochains to alternating
-cochains.** -/
+/-- The pullback of an alternating Čech cochain is alternating. -/
 theorem cochainBaseChange_isAlternating (p : ℕ) (s : CechCochains.Cochain U F.presheaf p)
     (hs : CechCochains.IsAlternating U F.presheaf s) :
     CechCochains.IsAlternating U' ((Scheme.Modules.pullback g).obj F).presheaf
@@ -262,12 +185,10 @@ theorem cochainBaseChange_isAlternating (p : ℕ) (s : CechCochains.Cochain U F.
     exact pullbackSections_restr g F (CechCochains.inter_comp_perm U (e ∘ i) (Equiv.swap a b)).le
       _ _ (s (e ∘ i))
 
-/-! ### Semilinearity over the base rings -/
-
 variable {A A' : Type u} [CommRing A] [CommRing A'] (φ : A →+* A')
   (f : X ⟶ Spec (.of A)) (f' : X' ⟶ Spec (.of A'))
 
-/-- **The comparison on Čech cochains is semilinear over `φ`.** -/
+/-- Pullback of Čech cochains is semilinear over `φ`. -/
 theorem cochainBaseChange_smul
     (hbase : ∀ W : X.Opens,
       baseRingHom f W ≫ g.app W = CommRingCat.ofHom φ ≫ baseRingHom f' (g ⁻¹ᵁ W))
@@ -291,17 +212,14 @@ theorem cochainBaseChange_smul
     Scheme.Modules.map_smul, map_baseRingHom_apply]
   rfl
 
-/-! ### The comparison on sections of an affine open as a base change over the base ring -/
-
-/-- The `A`-module structure on the sections of the pullback, through `φ` and the structural
-map of `f'`. -/
+/-- The `A`-module structure on the sections of `g^* F` given by `φ`. -/
 @[instance_reducible]
 def baseSectionsModule (W' : X'.Opens) :
     Module A Γ((Scheme.Modules.pullback g).obj F, W') :=
   letI := sectionsModule f' ((Scheme.Modules.pullback g).obj F) W'
   Module.compHom _ φ
 
-/-- The scalar tower `A → A' → Γ(g^*F, W')`. -/
+/-- The rings `A` and `A'` and the sections of `g^* F` form a scalar tower. -/
 theorem isScalarTowerBaseSections (W' : X'.Opens) :
     letI : Algebra A A' := φ.toAlgebra
     letI := sectionsModule f' ((Scheme.Modules.pullback g).obj F) W'
@@ -315,7 +233,7 @@ theorem isScalarTowerBaseSections (W' : X'.Opens) :
 variable (hbase : ∀ W : X.Opens,
   baseRingHom f W ≫ g.app W = CommRingCat.ofHom φ ≫ baseRingHom f' (g ⁻¹ᵁ W))
 
-/-- The canonical comparison on sections, as a map linear over the base ring `A`. -/
+/-- Pullback of sections as an `A`-linear map. -/
 def pullbackSectionsBaseₗ (W : X.Opens) :
     letI := sectionsModule f F W
     letI := baseSectionsModule g F φ f' (g ⁻¹ᵁ W)
@@ -332,8 +250,9 @@ def pullbackSectionsBaseₗ (W : X.Opens) :
       rw [pullbackSections_smul]
       exact congrArg (· • pullbackSections g F W s) hb }
 
-/-- **The sections of the pullback of a quasi-coherent module over an affine open are the base
-change of the sections along `φ`.** -/
+/-- For a quasi-coherent module and an affine open `W` with affine preimage, pullback of sections
+over `W` is a base change along `A → A'` if `Γ(X', g ⁻¹ᵁ W)` is the pushout of `Γ(X, W)` and
+`A'`. -/
 theorem isBaseChange_pullbackSectionsBaseₗ [F.IsQuasicoherent] {W : X.Opens}
     (hW : IsAffineOpen W) (hW' : IsAffineOpen (g ⁻¹ᵁ W))
     (hpush : IsPushout (baseRingHom f W) (CommRingCat.ofHom φ)
@@ -355,9 +274,7 @@ theorem isBaseChange_pullbackSectionsBaseₗ [F.IsQuasicoherent] {W : X.Opens}
   let _ : Algebra A Γ(X', g ⁻¹ᵁ W) := ((g.app W).hom.comp (baseRingHom f W).hom).toAlgebra
   let _ := modulePullbackSections g F W
   have hw : ((g.app W).hom.comp (baseRingHom f W).hom) =
-      ((baseRingHom f' (g ⁻¹ᵁ W)).hom.comp φ) := by
-    have := congrArg CommRingCat.Hom.hom hpush.w
-    rwa [CommRingCat.hom_comp, CommRingCat.hom_comp] at this
+      ((baseRingHom f' (g ⁻¹ᵁ W)).hom.comp φ) := congrArg CommRingCat.Hom.hom hpush.w
   have _ : IsScalarTower A Γ(X, W) Γ(X', g ⁻¹ᵁ W) := IsScalarTower.of_algebraMap_eq' rfl
   have _ : IsScalarTower A A' Γ(X', g ⁻¹ᵁ W) := IsScalarTower.of_algebraMap_eq' hw
   have _ : IsScalarTower A Γ(X, W) Γ(F, W) := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
@@ -367,28 +284,20 @@ theorem isBaseChange_pullbackSectionsBaseₗ [F.IsQuasicoherent] {W : X.Opens}
       Γ((Scheme.Modules.pullback g).obj F, g ⁻¹ᵁ W) :=
     IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   have _ : IsScalarTower A Γ(X, W) Γ((Scheme.Modules.pullback g).obj F, g ⁻¹ᵁ W) :=
-    IsScalarTower.of_algebraMap_smul fun a x ↦ by
-      change ((g.app W).hom ((baseRingHom f W).hom a)) • x =
-        ((baseRingHom f' (g ⁻¹ᵁ W)).hom (φ a)) • x
-      exact congrArg (· • x) (DFunLike.congr_fun hw a)
-  have hps : Algebra.IsPushout A Γ(X, W) A' Γ(X', g ⁻¹ᵁ W) := by
-    refine (CommRingCat.isPushout_iff_isPushout (R := A) (R' := Γ(X, W)) (S := A')
-      (S' := Γ(X', g ⁻¹ᵁ W))).mp ?_
-    exact hpush
-  have _ : Algebra.IsPushout A A' Γ(X, W) Γ(X', g ⁻¹ᵁ W) := hps.symm
+    IsScalarTower.of_algebraMap_smul fun a x ↦ congrArg (· • x) (DFunLike.congr_fun hw a)
+  have _ : Algebra.IsPushout A A' Γ(X, W) Γ(X', g ⁻¹ᵁ W) :=
+    ((CommRingCat.isPushout_iff_isPushout (R := A) (R' := Γ(X, W)) (S := A')
+      (S' := Γ(X', g ⁻¹ᵁ W))).mp hpush).symm
   exact isBaseChange_restrictScalars_of_isPushout (pullbackSectionsₗ g F W)
     (isBaseChange_pullbackSectionsₗ g F hW hW')
 
-/-! ### The comparison on Čech cochains as a base change over the base ring -/
-
-/-- Restriction along the identity inequality is the identity. -/
+/-- Restriction from an open to itself is the identity. -/
 theorem restr_self {Y : TopCat} (ℱ : TopCat.Presheaf Ab Y) {V : Opens Y} (h : V ≤ V)
     (x : (ℱ.obj (op V) : Type _)) : CechCochains.restr ℱ h x = x := by
   unfold CechCochains.restr
-  rw [Subsingleton.elim (homOfLE h) (𝟙 V), op_id, ℱ.map_id]
-  rfl
+  exact congr($((congrArg ℱ.map (Subsingleton.elim _ _)).trans (ℱ.map_id _)) x)
 
-/-- Restriction of sections, as a map linear over the base ring. -/
+/-- Restriction of sections as an `A'`-linear map. -/
 def sectionsRestrₗ (G : X'.Modules) {V W : X'.Opens} (hWV : W ≤ V) :
     letI := sectionsModule f' G V
     letI := sectionsModule f' G W
@@ -402,7 +311,7 @@ def sectionsRestrₗ (G : X'.Modules) {V W : X'.Opens} (hWV : W ≤ V) :
       rw [Scheme.Modules.map_smul, map_baseRingHom_apply]
       rfl }
 
-/-- Restriction along an equality of opens, as a linear equivalence over the base ring. -/
+/-- Restriction of sections between equal opens as an `A'`-linear equivalence. -/
 def sectionsCongrₗ (G : X'.Modules) {V W : X'.Opens} (h : V = W) :
     letI := sectionsModule f' G V
     letI := sectionsModule f' G W
@@ -415,14 +324,14 @@ def sectionsCongrₗ (G : X'.Modules) {V W : X'.Opens} (h : V = W) :
     (LinearMap.ext fun x ↦
       ((CechCochains.restr_restr G.presheaf h.ge h.le x).trans (restr_self G.presheaf _ x)))
 
-/-- The `A`-module structure on the Čech cochains of the pullback, through `φ`. -/
+/-- The `A`-module structure on the Čech cochains of `g^* F` given by `φ`. -/
 @[instance_reducible]
 def baseCochainModule (p : ℕ) :
     Module A (CechCochains.Cochain U' ((Scheme.Modules.pullback g).obj F).presheaf p) :=
   letI := cochainModule f' U' ((Scheme.Modules.pullback g).obj F) p
   Module.compHom _ φ
 
-/-- The scalar tower `A → A' → Č^p` on the Čech cochains of the pullback. -/
+/-- The rings `A` and `A'` and the Čech cochains of `g^* F` form a scalar tower. -/
 theorem isScalarTowerBaseCochain (p : ℕ) :
     letI : Algebra A A' := φ.toAlgebra
     letI := cochainModule f' U' ((Scheme.Modules.pullback g).obj F) p
@@ -433,7 +342,7 @@ theorem isScalarTowerBaseCochain (p : ℕ) :
   let _ := baseCochainModule g U' F φ f' p
   IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
 
-/-- The comparison on Čech cochains, as a map linear over the base ring `A`. -/
+/-- Pullback of Čech cochains as an `A`-linear map. -/
 def cochainBaseChangeₗ (p : ℕ) :
     letI := cochainModule f U F p
     letI := baseCochainModule g U' F φ f' p
@@ -445,11 +354,58 @@ def cochainBaseChangeₗ (p : ℕ) :
     map_add' := cochainBaseChange_add g U U' e F hU' p
     map_smul' := fun a s ↦ cochainBaseChange_smul g U U' e F hU' φ f f' hbase p a s }
 
-/-- The reindexing of a tuple of indices along `e`, as an equivalence. -/
+/-- The bijection of tuples given by `e`. -/
 def tupleEquiv (p : ℕ) : (Fin (p + 1) → I) ≃ (Fin (p + 1) → I') :=
   Equiv.arrowCongr (Equiv.refl _) e.symm
 
-/-- **The Čech cochains of the pullback are the base change of the Čech cochains.** -/
+/-- Pullback of the sections over the intersection of the `U (e (j k))`, as a linear map to the
+sections over that of the `U' (j k)`. -/
+private def pullbackInterₗ {p : ℕ} (j : Fin (p + 1) → I') :
+    letI := sectionsModule f F (CechCochains.inter U (e ∘ j))
+    letI := baseSectionsModule g F φ f' (CechCochains.inter U' j)
+    Γ(F, CechCochains.inter U (e ∘ j)) →ₗ[A]
+      Γ((Scheme.Modules.pullback g).obj F, CechCochains.inter U' j) :=
+  letI : Algebra A A' := φ.toAlgebra
+  letI : ∀ W : X.Opens, Module A Γ(F, W) := fun _ ↦ sectionsModule f F _
+  letI : ∀ W' : X'.Opens, Module A' Γ((Scheme.Modules.pullback g).obj F, W') :=
+    fun _ ↦ sectionsModule f' _ _
+  letI : ∀ W' : X'.Opens, Module A Γ((Scheme.Modules.pullback g).obj F, W') :=
+    fun _ ↦ baseSectionsModule g F φ f' _
+  haveI : ∀ W' : X'.Opens, IsScalarTower A A' Γ((Scheme.Modules.pullback g).obj F, W') :=
+    fun _ ↦ isScalarTowerBaseSections g F φ f' _
+  ((sectionsCongrₗ f' ((Scheme.Modules.pullback g).obj F)
+    (inter_eq_preimage g U U' e hU' j).symm).restrictScalars A).toLinearMap.comp
+    (pullbackSectionsBaseₗ g F φ f f' hbase (CechCochains.inter U (e ∘ j)))
+
+/-- Pullback of sections over an intersection of affine opens is a base change along `A → A'`. -/
+private theorem isBaseChange_pullbackInterₗ [IsSeparated f] [F.IsQuasicoherent]
+    (hsq : IsPullback g f' f (Spec.map (CommRingCat.ofHom φ)))
+    (hUaff : ∀ i, IsAffineOpen (U i)) {p : ℕ} (j : Fin (p + 1) → I') :
+    letI : Algebra A A' := φ.toAlgebra
+    letI := sectionsModule f F (CechCochains.inter U (e ∘ j))
+    letI := sectionsModule f' ((Scheme.Modules.pullback g).obj F) (CechCochains.inter U' j)
+    letI := baseSectionsModule g F φ f' (CechCochains.inter U' j)
+    letI := isScalarTowerBaseSections g F φ f' (CechCochains.inter U' j)
+    IsBaseChange A' (pullbackInterₗ g U U' e F hU' φ f f' hbase j) := by
+  let _ : Algebra A A' := φ.toAlgebra
+  let _ : ∀ W : X.Opens, Module A Γ(F, W) := fun _ ↦ sectionsModule f F _
+  let _ : ∀ W' : X'.Opens, Module A' Γ((Scheme.Modules.pullback g).obj F, W') :=
+    fun _ ↦ sectionsModule f' _ _
+  let _ : ∀ W' : X'.Opens, Module A Γ((Scheme.Modules.pullback g).obj F, W') :=
+    fun _ ↦ baseSectionsModule g F φ f' _
+  have _ : ∀ W' : X'.Opens, IsScalarTower A A' Γ((Scheme.Modules.pullback g).obj F, W') :=
+    fun _ ↦ isScalarTowerBaseSections g F φ f' _
+  have hW : IsAffineOpen (CechCochains.inter U (e ∘ j)) := inter_isAffineOpen f U hUaff _
+  have h := isBaseChange_pullbackSectionsBaseₗ g F φ f f' hbase hW
+    (isAffineOpen_preimage_of_isPullback φ f f' g hsq hW)
+    (isPushout_baseRingHom φ f f' g hsq hW)
+  refine (IsBaseChange.iff_of_equiv_comm (LinearEquiv.refl A _)
+    (sectionsCongrₗ f' ((Scheme.Modules.pullback g).obj F)
+      (inter_eq_preimage g U U' e hU' j).symm) ?_).mp h
+  rfl
+
+/-- For a separated morphism, a quasi-coherent module and a finite family of affine opens, pullback
+of Čech cochains is a base change along `A → A'`. -/
 theorem isBaseChange_cochainBaseChangeₗ [Finite I] [IsSeparated f] [F.IsQuasicoherent]
     (hsq : IsPullback g f' f (Spec.map (CommRingCat.ofHom φ)))
     (hUaff : ∀ i, IsAffineOpen (U i)) (p : ℕ) :
@@ -471,22 +427,9 @@ theorem isBaseChange_cochainBaseChangeₗ [Finite I] [IsSeparated f] [F.IsQuasic
   let _ := isScalarTowerBaseCochain g U' F φ f' p
   have _ : ∀ W' : X'.Opens, IsScalarTower A A' Γ((Scheme.Modules.pullback g).obj F, W') :=
     fun _ ↦ isScalarTowerBaseSections g F φ f' _
-  let c : ∀ j : Fin (p + 1) → I', Γ(F, CechCochains.inter U (e ∘ j)) →ₗ[A]
-      Γ((Scheme.Modules.pullback g).obj F, CechCochains.inter U' j) := fun j ↦
-    ((sectionsCongrₗ f' ((Scheme.Modules.pullback g).obj F)
-      (inter_eq_preimage g U U' e hU' j).symm).restrictScalars A).toLinearMap.comp
-      (pullbackSectionsBaseₗ g F φ f f' hbase (CechCochains.inter U (e ∘ j)))
-  have hc : ∀ j, IsBaseChange A' (c j) := fun j ↦ by
-    have hWaff : IsAffineOpen (CechCochains.inter U (e ∘ j)) := inter_isAffineOpen f U hUaff _
-    have hkey := isBaseChange_pullbackSectionsBaseₗ g F φ f f' hbase hWaff
-      (isAffineOpen_preimage_of_isPullback φ f f' g hsq hWaff)
-      (isPushout_baseRingHom φ f f' g hsq hWaff)
-    refine (IsBaseChange.iff_of_equiv_comm (LinearEquiv.refl A _)
-      (sectionsCongrₗ f' ((Scheme.Modules.pullback g).obj F)
-        (inter_eq_preimage g U U' e hU' j).symm) ?_).mp hkey
-    rfl
   have _ : Finite I' := Finite.of_equiv I e.symm
-  have hpi := isBaseChange_pi _ _ c hc
+  have hpi := isBaseChange_pi _ _ (pullbackInterₗ g U U' e F hU' φ f f' hbase (p := p))
+    fun j ↦ isBaseChange_pullbackInterₗ g U U' e F hU' φ f f' hbase hsq hUaff j
   refine (IsBaseChange.iff_of_equiv_comm
     (LinearEquiv.piCongrLeft' A (fun i : Fin (p + 1) → I ↦ Γ(F, CechCochains.inter U i))
       (tupleEquiv e p))
@@ -494,9 +437,7 @@ theorem isBaseChange_cochainBaseChangeₗ [Finite I] [IsSeparated f] [F.IsQuasic
       (CechCochains.Cochain U' ((Scheme.Modules.pullback g).obj F).presheaf p)) ?_).mpr hpi
   rfl
 
-/-! ### The comparison on alternating Čech cochains -/
-
-/-- The `A`-module structure on the alternating Čech cochains of the pullback, through `φ`. -/
+/-- The `A`-module structure on the alternating Čech cochains of `g^* F` given by `φ`. -/
 @[instance_reducible]
 def baseAlternatingModule (p : ℕ) :
     letI := cochainModule f' U' ((Scheme.Modules.pullback g).obj F) p
@@ -504,7 +445,7 @@ def baseAlternatingModule (p : ℕ) :
   letI := cochainModule f' U' ((Scheme.Modules.pullback g).obj F) p
   Module.compHom _ φ
 
-/-- The scalar tower `A → A' → Č_alt^p` on the alternating cochains of the pullback. -/
+/-- The rings `A` and `A'` and the alternating Čech cochains of `g^* F` form a scalar tower. -/
 theorem isScalarTowerBaseAlternating (p : ℕ) :
     letI : Algebra A A' := φ.toAlgebra
     letI := cochainModule f' U' ((Scheme.Modules.pullback g).obj F) p
@@ -515,7 +456,7 @@ theorem isScalarTowerBaseAlternating (p : ℕ) :
   let _ := baseAlternatingModule g U' F φ f' p
   IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
 
-/-- The comparison on alternating Čech cochains, as a map linear over the base ring `A`. -/
+/-- Pullback of alternating Čech cochains as an `A`-linear map. -/
 def alternatingCochainBaseChangeₗ (p : ℕ) :
     letI := cochainModule f U F p
     letI := cochainModule f' U' ((Scheme.Modules.pullback g).obj F) p
@@ -531,13 +472,33 @@ def alternatingCochainBaseChangeₗ (p : ℕ) :
     map_smul' := fun a s ↦
       Subtype.ext (cochainBaseChange_smul g U U' e F hU' φ f f' hbase p a s.1) }
 
-/-! ### The base-change isomorphism of the usual Čech complex -/
+/-- The `A`-module structure, through `φ`, on the cochains of `g^* F` on ordered index sets. -/
+@[instance_reducible]
+private def baseOrdCochainModule [LinearOrder I'] (p : ℕ) :
+    Module A (CechCochains.OrdCochain U' ((Scheme.Modules.pullback g).obj F).presheaf p) :=
+  letI : ∀ W' : X'.Opens, Module A Γ((Scheme.Modules.pullback g).obj F, W') :=
+    fun _ ↦ baseSectionsModule g F φ f' _
+  inferInstanceAs (Module A (∀ j : CechCochains.OrdIndex (I := I') p,
+    Γ((Scheme.Modules.pullback g).obj F, CechCochains.inter U' j.1)))
+
+/-- The rings `A` and `A'` and the cochains of `g^* F` on ordered index sets form a scalar tower. -/
+private theorem isScalarTowerBaseOrdCochain [LinearOrder I'] (p : ℕ) :
+    letI : Algebra A A' := φ.toAlgebra
+    letI := ordCochainModule f' U' ((Scheme.Modules.pullback g).obj F) p
+    letI := baseOrdCochainModule g U' F φ f' p
+    IsScalarTower A A'
+      (CechCochains.OrdCochain U' ((Scheme.Modules.pullback g).obj F).presheaf p) := by
+  let _ : Algebra A A' := φ.toAlgebra
+  let _ := ordCochainModule f' U' ((Scheme.Modules.pullback g).obj F) p
+  let _ := baseOrdCochainModule g U' F φ f' p
+  exact IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
 
 variable [Finite I] [IsSeparated f] [F.IsQuasicoherent]
   (hsq : IsPullback g f' f (Spec.map (CommRingCat.ofHom φ)))
   (hUaff : ∀ i, IsAffineOpen (U i))
 
-/-- The degreewise base-change isomorphism for the usual Čech complex of `A`-modules. -/
+/-- The isomorphism of the extension of scalars of the Čech cochains of `F` with those of
+`g^* F`. -/
 def cechModuleObjBaseChangeIso (p : ℕ) :
     (ModuleCat.extendScalars φ).obj (cechModuleObj f U F p) ≅
       cechModuleObj f' U' ((Scheme.Modules.pullback g).obj F) p :=
@@ -548,8 +509,7 @@ def cechModuleObjBaseChangeIso (p : ℕ) :
   letI := isScalarTowerBaseCochain g U' F φ f' p
   (isBaseChange_cochainBaseChangeₗ g U U' e F hU' φ f f' hbase hsq hUaff p).equiv.toModuleIso
 
-/-- On a cochain pulled back along the unit, the degreewise base-change isomorphism is the
-comparison of Čech cochains. -/
+/-- The isomorphism `cechModuleObjBaseChangeIso` maps `1 ⊗ₜ s` to the pullback of `s`. -/
 theorem cechModuleObjBaseChangeIso_hom_one_tmul (p : ℕ)
     (s : CechCochains.Cochain U F.presheaf p) :
     letI : Algebra A A' := φ.toAlgebra
@@ -565,7 +525,7 @@ theorem cechModuleObjBaseChangeIso_hom_one_tmul (p : ℕ)
   ((isBaseChange_cochainBaseChangeₗ g U U' e F hU' φ f f' hbase hsq hUaff p).equiv_tmul 1 s).trans
     (one_smul _ _)
 
-/-- The degreewise base-change isomorphism commutes with the Čech differentials. -/
+/-- The isomorphisms `cechModuleObjBaseChangeIso` commute with the differentials. -/
 theorem cechModuleObjBaseChangeIso_comm (p : ℕ) :
     (cechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff p).hom ≫
         cechModuleDiff f' U' ((Scheme.Modules.pullback g).obj F) p =
@@ -583,7 +543,7 @@ theorem cechModuleObjBaseChangeIso_comm (p : ℕ) :
   exact (cechModuleObjBaseChangeIso_hom_one_tmul g U U' e F hU' φ f f' hbase hsq hUaff (p + 1)
     (CechCochains.cechD U F.presheaf p s)).symm
 
-/-- **The base-change isomorphism of the usual Čech complex of `A`-modules.** -/
+/-- The isomorphism of the extension of scalars of the Čech complex of `F` with that of `g^* F`. -/
 def cechModuleComplexBaseChangeIso :
     ((ModuleCat.extendScalars φ).mapHomologicalComplex (ComplexShape.up ℕ)).obj
         (cechModuleComplex f U F) ≅
@@ -594,9 +554,7 @@ def cechModuleComplexBaseChangeIso :
   rw [Functor.mapHomologicalComplex_obj_d, cechModuleComplex_d, cechModuleComplex_d]
   exact cechModuleObjBaseChangeIso_comm g U U' e F hU' φ f f' hbase hsq hUaff p
 
-/-! ### The base-change isomorphism of the alternating Čech complex -/
-
-/-- Reindexing strictly increasing tuples along an order isomorphism of index types. -/
+/-- The bijection of strictly increasing tuples given by an isomorphism of orders. -/
 def ordIndexEquiv {J J' : Type u} [LinearOrder J] [LinearOrder J'] (ε : J' ≃ J)
     (hε : StrictMono ε) (hε' : StrictMono ε.symm) (p : ℕ) :
     CechCochains.OrdIndex (I := J) p ≃ CechCochains.OrdIndex (I := J') p where
@@ -606,8 +564,7 @@ def ordIndexEquiv {J J' : Type u} [LinearOrder J] [LinearOrder J'] (ε : J' ≃ 
   right_inv j := Subtype.ext (funext fun k ↦ ε.symm_apply_apply (j.1 k))
 
 include hsq hUaff in
-/-- **The alternating Čech cochains of the pullback are the base change of the alternating
-Čech cochains.** -/
+/-- Pullback of alternating Čech cochains is a base change along `A → A'`. -/
 theorem isBaseChange_alternatingCochainBaseChangeₗ (p : ℕ) :
     letI : Algebra A A' := φ.toAlgebra
     letI := cochainModule f U F p
@@ -632,41 +589,18 @@ theorem isBaseChange_alternatingCochainBaseChangeₗ (p : ℕ) :
   let _ : LinearOrder I' := LinearOrder.lift' e e.injective
   let _ := ordCochainModule f U F p
   let _ := ordCochainModule f' U' ((Scheme.Modules.pullback g).obj F) p
-  let _ : Module A (CechCochains.OrdCochain U' ((Scheme.Modules.pullback g).obj F).presheaf p) :=
-    inferInstanceAs (Module A (∀ j : CechCochains.OrdIndex (I := I') p,
-      Γ((Scheme.Modules.pullback g).obj F, CechCochains.inter U' j.1)))
-  have _ : IsScalarTower A A'
-      (CechCochains.OrdCochain U' ((Scheme.Modules.pullback g).obj F).presheaf p) :=
-    inferInstanceAs (IsScalarTower A A' (∀ j : CechCochains.OrdIndex (I := I') p,
-      Γ((Scheme.Modules.pullback g).obj F, CechCochains.inter U' j.1)))
-  have hmono : StrictMono e := fun _ _ h ↦ h
-  have hmono' : StrictMono e.symm := fun a b h ↦ by
-    change e (e.symm a) < e (e.symm b)
-    rwa [e.apply_symm_apply, e.apply_symm_apply]
+  let _ := baseOrdCochainModule g U' F φ f' p
+  have _ := isScalarTowerBaseOrdCochain g U' F φ f' p
   have _ : Finite I' := Finite.of_equiv I e.symm
-  let c : ∀ j : CechCochains.OrdIndex (I := I') p, Γ(F, CechCochains.inter U (e ∘ j.1)) →ₗ[A]
-      Γ((Scheme.Modules.pullback g).obj F, CechCochains.inter U' j.1) := fun j ↦
-    ((sectionsCongrₗ f' ((Scheme.Modules.pullback g).obj F)
-      (inter_eq_preimage g U U' e hU' j.1).symm).restrictScalars A).toLinearMap.comp
-      (pullbackSectionsBaseₗ g F φ f f' hbase (CechCochains.inter U (e ∘ j.1)))
-  have hc : ∀ j, IsBaseChange A' (c j) := fun j ↦ by
-    have hWaff : IsAffineOpen (CechCochains.inter U (e ∘ j.1)) := inter_isAffineOpen f U hUaff _
-    have hkey := isBaseChange_pullbackSectionsBaseₗ g F φ f f' hbase hWaff
-      (isAffineOpen_preimage_of_isPullback φ f f' g hsq hWaff)
-      (isPushout_baseRingHom φ f f' g hsq hWaff)
-    refine (IsBaseChange.iff_of_equiv_comm (LinearEquiv.refl A _)
-      (sectionsCongrₗ f' ((Scheme.Modules.pullback g).obj F)
-        (inter_eq_preimage g U U' e hU' j.1).symm) ?_).mp hkey
-    rfl
-  refine (IsBaseChange.iff_of_equiv_comm
-    (ordLinearEquiv f U F p ≪≫ₗ LinearEquiv.piCongrLeft' A
+  have hpi := isBaseChange_pi _ _ _ fun j : CechCochains.OrdIndex (I := I') p ↦
+    isBaseChange_pullbackInterₗ g U U' e F hU' φ f f' hbase hsq hUaff j.1
+  exact (IsBaseChange.iff_of_equiv_comm (ordLinearEquiv f U F p ≪≫ₗ LinearEquiv.piCongrLeft' A
       (fun i : CechCochains.OrdIndex (I := I) p ↦ Γ(F, CechCochains.inter U i.1))
-      (ordIndexEquiv e hmono hmono' p))
-    (ordLinearEquiv f' U' ((Scheme.Modules.pullback g).obj F) p) ?_).mpr
-    (isBaseChange_pi _ _ c hc)
-  rfl
+      (ordIndexEquiv e (fun _ _ h ↦ h) (OrderIso.strictMono (OrderIso.symm ⟨e, Iff.rfl⟩)) p))
+    (ordLinearEquiv f' U' ((Scheme.Modules.pullback g).obj F) p) rfl).mpr hpi
 
-/-- The degreewise base-change isomorphism for the alternating Čech complex of `A`-modules. -/
+/-- The isomorphism of the extension of scalars of the alternating Čech cochains of `F` with those
+of `g^* F`. -/
 def alternatingCechModuleObjBaseChangeIso (p : ℕ) :
     (ModuleCat.extendScalars φ).obj (alternatingCechModuleObj f U F p) ≅
       alternatingCechModuleObj f' U' ((Scheme.Modules.pullback g).obj F) p :=
@@ -678,8 +612,7 @@ def alternatingCechModuleObjBaseChangeIso (p : ℕ) :
   (isBaseChange_alternatingCochainBaseChangeₗ g U U' e F hU' φ f f' hbase hsq hUaff
     p).equiv.toModuleIso
 
-/-- On an alternating cochain pulled back along the unit, the degreewise base-change
-isomorphism is the comparison of alternating Čech cochains. -/
+/-- The isomorphism `alternatingCechModuleObjBaseChangeIso` maps `1 ⊗ₜ s` to the pullback of `s`. -/
 theorem alternatingCechModuleObjBaseChangeIso_hom_one_tmul (p : ℕ)
     (s : alternatingCechModuleObj f U F p) :
     letI : Algebra A A' := φ.toAlgebra
@@ -694,8 +627,7 @@ theorem alternatingCechModuleObjBaseChangeIso_hom_one_tmul (p : ℕ)
   ((isBaseChange_alternatingCochainBaseChangeₗ g U U' e F hU' φ f f' hbase hsq hUaff
     p).equiv_tmul 1 s).trans (one_smul _ _)
 
-/-- The degreewise base-change isomorphism commutes with the alternating Čech
-differentials. -/
+/-- The isomorphisms `alternatingCechModuleObjBaseChangeIso` commute with the differentials. -/
 theorem alternatingCechModuleObjBaseChangeIso_comm (p : ℕ) :
     (alternatingCechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff p).hom ≫
         alternatingCechModuleDiff f' U' ((Scheme.Modules.pullback g).obj F) p =
@@ -721,7 +653,8 @@ theorem alternatingCechModuleObjBaseChangeIso_comm (p : ℕ) :
   exact (alternatingCechModuleObjBaseChangeIso_hom_one_tmul g U U' e F hU' φ f f' hbase hsq hUaff
     (p + 1) (alternatingCechModuleD f U F p s)).symm
 
-/-- **The base-change isomorphism of the alternating Čech complex of `A`-modules.** -/
+/-- The isomorphism of the extension of scalars of the alternating Čech complex of `F` with that of
+`g^* F`. -/
 def alternatingCechModuleComplexBaseChangeIso :
     ((ModuleCat.extendScalars φ).mapHomologicalComplex (ComplexShape.up ℕ)).obj
         (alternatingCechModuleComplex f U F) ≅
@@ -733,13 +666,13 @@ def alternatingCechModuleComplexBaseChangeIso :
     alternatingCechModuleComplex_d]
   exact alternatingCechModuleObjBaseChangeIso_comm g U U' e F hU' φ f f' hbase hsq hUaff p
 
-/-- **Base change preserves the canonical alternating-to-usual Čech comparison.** -/
+/-- The isomorphisms of Čech complexes commute with the inclusions of the alternating complexes. -/
 theorem baseChangeIso_inclusion_commutes :
     ((ModuleCat.extendScalars φ).mapHomologicalComplex (ComplexShape.up ℕ)).map
-        (alternatingCechModuleComplex_inclusion f U F) ≫
+        (alternatingCechModuleComplexInclusion f U F) ≫
       (cechModuleComplexBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff).hom =
     (alternatingCechModuleComplexBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff).hom ≫
-      alternatingCechModuleComplex_inclusion f' U' ((Scheme.Modules.pullback g).obj F) := by
+      alternatingCechModuleComplexInclusion f' U' ((Scheme.Modules.pullback g).obj F) := by
   refine HomologicalComplex.hom_ext _ _ (fun p ↦ ?_)
   refine ModuleCat.ExtendScalars.hom_ext fun s ↦ ?_
   change (cechModuleComplexBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff).hom.f p
@@ -753,39 +686,30 @@ theorem baseChangeIso_inclusion_commutes :
   exact congrArg Subtype.val (alternatingCechModuleObjBaseChangeIso_hom_one_tmul g U U' e F hU'
     φ f f' hbase hsq hUaff p s).symm
 
-end DCAG.Cech
-
-namespace DCAG.Cech
-
-/-! ### The base-change data of the Čech complexes -/
-
-/-- **The simultaneous base-change comparisons for the alternating and the usual Čech complex
-of a sheaf of modules, including compatibility with their canonical inclusion.** -/
+/-- Isomorphisms of the extensions of scalars of the two Čech complexes of `F` with those of `g^* F`
+that commute with the inclusions of the alternating complexes. -/
 structure CechBaseChangeData {A A' : Type u} [CommRing A] [CommRing A'] (φ : A →+* A')
     {X X' : Scheme.{u}} (f : X ⟶ Spec (.of A)) (f' : X' ⟶ Spec (.of A')) (g : X' ⟶ X)
     (F : X.Modules) {I I' : Type u} (U : I → X.Opens) (U' : I' → X'.Opens) where
-  /-- Extension of scalars of the alternating Čech complex is the alternating Čech complex of
-  the inverse-image family. -/
+  /-- The isomorphism for the alternating Čech complex. -/
   alternatingIso :
     ((ModuleCat.extendScalars φ).mapHomologicalComplex (ComplexShape.up ℕ)).obj
         (alternatingCechModuleComplex f U F) ≅
       alternatingCechModuleComplex f' U' ((Scheme.Modules.pullback g).obj F)
-  /-- The corresponding comparison for the usual Čech complex. -/
+  /-- The isomorphism for the Čech complex. -/
   usualIso :
     ((ModuleCat.extendScalars φ).mapHomologicalComplex (ComplexShape.up ℕ)).obj
         (cechModuleComplex f U F) ≅
       cechModuleComplex f' U' ((Scheme.Modules.pullback g).obj F)
-  /-- Base change preserves the canonical alternating-to-usual comparison. -/
+  /-- The isomorphisms commute with the inclusions. -/
   inclusion_commutes :
     ((ModuleCat.extendScalars φ).mapHomologicalComplex (ComplexShape.up ℕ)).map
-        (alternatingCechModuleComplex_inclusion f U F) ≫ usualIso.hom =
+        (alternatingCechModuleComplexInclusion f U F) ≫ usualIso.hom =
       alternatingIso.hom ≫
-        alternatingCechModuleComplex_inclusion f' U' ((Scheme.Modules.pullback g).obj F)
+        alternatingCechModuleComplexInclusion f' U' ((Scheme.Modules.pullback g).obj F)
 
-/-- **For a separated morphism to an affine base and a quasi-coherent module, base change of a
-finite family of affine opens carries the canonical Čech inclusion to the canonical inclusion
-on the inverse-image family.** Separatedness makes finite intersections of affine opens affine,
-so their sections commute with arbitrary base change. -/
+/-- The isomorphisms for a separated morphism to an affine base, a quasi-coherent module and a
+finite family of affine opens. -/
 def cechBaseChangeData {A A' : Type u} [CommRing A] [CommRing A'] (φ : A →+* A')
     {X X' : Scheme.{u}} (f : X ⟶ Spec (.of A)) [IsSeparated f] (f' : X' ⟶ Spec (.of A'))
     (g : X' ⟶ X) (hsq : IsPullback g f' f (Spec.map (CommRingCat.ofHom φ)))
@@ -801,7 +725,3 @@ def cechBaseChangeData {A A' : Type u} [CommRing A] [CommRing A'] (φ : A →+* 
     (fun W ↦ baseRingHom_comp_app φ f f' g hsq W) hsq hUaff
 
 end DCAG.Cech
-
-end
-
-end

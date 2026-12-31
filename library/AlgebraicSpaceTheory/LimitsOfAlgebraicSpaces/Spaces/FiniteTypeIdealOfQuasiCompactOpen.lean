@@ -2,92 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteTypeIdealOfQuasiCompactOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
-public import SchemeTheory.PropertiesOfSchemes.Scheme.QuasiCoherent.LocallyFreeSite
-public import Preliminaries.CohomologyOfSheaves.FiniteTypeDegreeZero
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentIrreducibleIdealInjection
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierDivisorSumEffective
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSupportSeparation
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenEnlargement
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjectExtensionQcqs
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HomOverIdealUnitLocus
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSupport
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedEtaleLocal
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedIdealSheafOfClosedSet
-public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeFromGlobalGenerators
-public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeOnSiteKernel
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePushforwardQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InjectiveQuasicoherentPushforward
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.FiniteType
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.VanishingCohomology
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.GroupoidSchemes.InvariantSubobject
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeGeneration
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
+public import SchemeTheory.Schemes.IdealSheafComapMul
 
 /-!
-# A quasi-compact open subspace is cut out by a finite type quasi-coherent ideal
+# A quasi-compact open subspace is the complement of an ideal of finite type
 
-Let `X` be a quasi-compact and quasi-separated algebraic space over a scheme `S` contained in a
-big fppf site `B`, and let `U ⊆ X` be a quasi-compact open subspace.  This file produces a
-quasi-coherent sheaf of ideals `ℐ ⊆ 𝒪_X` of finite type with `|X| ∖ |U| = |V(ℐ)|`, which is the
-implication (2) ⟹ (3) of Tag 0855.
-
-The argument is the source's.  Let `𝒥` be the sheaf of ideals cutting out the reduced closed
-subspace on `T = |X| ∖ |U|`: the source takes it from Stacks 03IQ (the reduced closed subspace
-on `T`), its quasi-coherence is Stacks 03MB, and the two are packaged as
-`AlgebraicGeometry.Space.exists_isQuasicoherentOnSite_idealZeroLocus_eq`.  On a chart of `X`
-which comes from a chart of `U` the ideal `𝒥` is the unit ideal, so the inclusion `𝒥 ⟶ 𝒪_X`
-becomes an isomorphism after restriction to the small étale site of `U`; in particular `𝒥|_U` is
-`𝒪_U`, which is of finite type. Tag 0853,
-`AlgebraicGeometry.Space.exists_etaleSubmodule_extension`, cuts `𝒥` down to a quasi-coherent
-submodule `M ⊆ 𝒥` of finite type which still agrees with `𝒥` over `U`, and the sheaf of ideals `ℐ`
-which is the image of `M` in `𝒪_X` is the required one: it is contained in `𝒥`, so its zero locus
-contains `T`, and it is the unit ideal on every chart of `X` coming from a chart of `U`, so its
-zero locus is contained in `T`.
+Let `X` be a quasi-compact and quasi-separated algebraic space and `U ⊆ X` a quasi-compact open
+subspace.  There is a quasi-coherent ideal `ℐ ⊆ 𝒪_X` of finite type with `|X| ∖ |U| = |V(ℐ)|`: the
+ideal of the reduced closed subspace on `|X| ∖ |U|` is `𝒪_U` over `U`, and by Stacks 0853 it has a
+quasi-coherent submodule of finite type with the same restriction to `U`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.idealSheaf_obj_smallEtalePostcomp_eq_top`: a sheaf of ideals whose
-  unit locus contains the image of an étale morphism is the whole structure sheaf on every chart
-  obtained by postcomposing a chart of the source, and
-  `AlgebraicGeometry.Space.surjective_idealSheaf_ι_val_app`: such a sheaf of ideals is surjective
-  on sections there.
-* `AlgebraicGeometry.Space.isIso_etaleModulePullback_map_idealSheaf_ι`: a sheaf of ideals which
-  is the unit ideal on every such chart restricts along the morphism to the whole structure
-  sheaf, and `AlgebraicGeometry.Space.isFiniteType_etaleModulePullback_unit`: the restriction of
-  the structure sheaf along an étale morphism is of finite type.
-* `AlgebraicGeometry.Space.exists_isFiniteTypeQuasicoherentIdeal_idealZeroLocus_eq_compl_range`:
-  the implication.
-* `AlgebraicGeometry.Space.hasFiniteTypeQuasicoherentIdealZeroLocus_of_isQuasiCompactSpace`:
-  **the implication (2) ⟹ (3) of Tag 0855**, in the shape of condition (3)
-  `AlgebraicGeometry.Space.HasFiniteTypeQuasicoherentIdealZeroLocus`.
-
-## Implementation notes
-
-Three passages are worth naming.
-
-* The restriction of `𝒥` to `U` is read as the étale pullback
-  `AlgebraicGeometry.Space.etaleModulePullback` along the inclusion, which is the form Tag 0853
-  speaks in, and the comparison `𝒥|_U ≅ 𝒪_U` is established on sections, through
-  `DCAG.SheafOfModulesEvaluation.isIso_of_forall_isIso_evaluation`: the sections of a pullback
-  along an étale morphism over a chart `V` of `U` *are*, by definition, the sections over the
-  composite chart of `X` — that reading is
-  `AlgebraicGeometry.Space.QuasiCoherentDescent.etaleModulePullback_map_val_app`, which holds by
-  `rfl` — and over such a chart `𝒥` is the unit ideal.
-* Tag 0853 concludes Mathlib's `SheafOfModules.IsFiniteType` while condition (3) of Tag 0855 is
-  stated with `SheafOfModules.IsFiniteTypeOnSite`, so both directions of the comparison of
-  Stacks 03DL(5) with Mathlib's predicate are used, namely
-  `DCAG.SheafOfModules.isFiniteTypeOnSite_of_isFiniteType` and
-  `DCAG.SheafOfModules.isFiniteType_of_isFiniteTypeOnSite`.  Finite type of `𝒪_U` is obtained
-  from finite type of `𝒪_X` by Stacks 03DO for the site predicate,
-  `AlgebraicGeometry.Space.isFiniteTypeOnSite_modulePullback`, rather than directly on the small
-  étale site of `U`, because the pullback of modules of Stacks 03LU is the functor for which that
-  statement is available; `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback` is
-  Stacks 03LW, which identifies it with étale restriction.
-* The passage from the submodule `M ⊆ 𝒥` produced by Tag 0853 to a sheaf of *ideals* is
-  `DCAG.SheafOfModules.monoRange`, the sectionwise image of a monomorphism of sheaves of
-  modules.  The order isomorphism between subobjects and sheaf submodules is not used: it is
-  pinned to a category whose objects and morphisms lie in the same universe and does not
-  instantiate at the small étale site of an algebraic space.
+* `AlgebraicGeometry.Space.isIso_etaleModulePullback_map_idealSheaf_ι`
+* `AlgebraicGeometry.Space.hasFiniteTypeQuasicoherentIdealZeroLocus_of_isQuasiCompactSpace`
 
 ## References
 
@@ -112,10 +64,8 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **A sheaf of ideals is the whole structure sheaf on a chart pushed forward along an étale
-morphism whose image lies in its unit locus.**  The points of such a chart of `X` are images of
-points of the chart of `Y`, hence lie in the unit locus, and a sheaf of ideals whose unit locus
-contains every point of a chart is the whole structure sheaf there. -/
+/-- Let `g : Y ⟶ X` be étale and `I` an ideal of `𝒪_X` whose unit locus contains the image of `Y`.
+Then `I` is `𝒪_X` on the charts of `Y`. -/
 theorem idealSheaf_obj_smallEtalePostcomp_eq_top {Y X : AlgebraicSpaces B S hS} (g : Y ⟶ X)
     (hg : IsEtale B S hS g.hom)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
@@ -126,19 +76,15 @@ theorem idealSheaf_obj_smallEtalePostcomp_eq_top {Y X : AlgebraicSpaces B S hS} 
   rintro _ ⟨y, rfl⟩
   exact hI ⟨pointsMap B S hS _ V.1.hom y, (pointsMap_comp_apply B S hS V.1.hom g.hom y).symm⟩
 
-/-- A sheaf of ideals which is the whole structure sheaf over a chart is surjective on sections
-over that chart: every section of `𝒪_X` there is a section of the sheaf of ideals. -/
+/-- If an ideal is `𝒪_X` on a chart, its inclusion is surjective on the sections over that chart. -/
 theorem surjective_idealSheaf_ι_val_app (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (W : SmallEtale B S hS X.1) (hW : I.obj (op W) = ⊤) :
     Function.Surjective (I.ι.val.app (op W)) :=
-  fun z => ⟨⟨z, by rw [hW]; exact Submodule.mem_top⟩, rfl⟩
+  fun z ↦ ⟨⟨z, by rw [hW]; exact Submodule.mem_top⟩, rfl⟩
 
-/-- **A sheaf of ideals which is the unit ideal on every chart coming from an étale morphism
-restricts along that morphism to the whole structure sheaf.**  The inclusion `ℐ ⟶ 𝒪_X` is
-injective on sections because it is a monomorphism and surjective on the relevant charts by
-`AlgebraicGeometry.Space.surjective_idealSheaf_ι_val_app`, and the sections of a pullback along
-an étale morphism over a chart of the source are the sections over the composite chart. -/
+/-- If an ideal of `𝒪_X` is `𝒪_X` on the charts of `Y`, for `Y` étale over `X`, then its restriction
+to `Y` is `𝒪_Y`. -/
 theorem isIso_etaleModulePullback_map_idealSheaf_ι {Y X : AlgebraicSpaces B S hS} (g : Y ⟶ X)
     (hg : IsEtale B S hS g.hom)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
@@ -146,17 +92,14 @@ theorem isIso_etaleModulePullback_map_idealSheaf_ι {Y X : AlgebraicSpaces B S h
       I.obj (op ((smallEtalePostcomp B S hS g hg).obj V)) = ⊤) :
     IsIso ((etaleModulePullback.{u, u} B S hS g hg).map I.ι) := by
   have : Mono I.ι.val := (SheafOfModules.forget _).map_mono I.ι
-  refine DCAG.SheafOfModulesEvaluation.isIso_of_forall_isIso_evaluation _ _ fun V => ?_
+  refine DCAG.SheafOfModulesEvaluation.isIso_of_forall_isIso_evaluation _ _ fun V ↦ ?_
   rw [ConcreteCategory.isIso_iff_bijective]
   refine ⟨PresheafOfModules.injective_of_mono I.ι.val
       (op ((smallEtalePostcomp B S hS g hg).obj V.unop)), ?_⟩
   exact surjective_idealSheaf_ι_val_app B S hS X I
     ((smallEtalePostcomp B S hS g hg).obj V.unop) (hI V.unop)
 
-/-- **The restriction of the structure sheaf along an étale morphism of algebraic spaces is of
-finite type.**  The structure sheaf is of finite type on any site; Stacks 03DO for the clause
-03DL(5) carries that to the pullback of modules of Stacks 03LU, and Stacks 03LW identifies that
-pullback with étale restriction. -/
+/-- The restriction of the structure sheaf along an étale morphism is of finite type. -/
 theorem isFiniteType_etaleModulePullback_unit {Y X : AlgebraicSpaces B S hS} (g : Y ⟶ X)
     (hg : IsEtale B S hS g.hom) :
     ((etaleModulePullback.{u, u} B S hS g hg).obj
@@ -169,106 +112,76 @@ theorem isFiniteType_etaleModulePullback_unit {Y X : AlgebraicSpaces B S hS} (g 
     (isFiniteTypeOnSite_modulePullback B S hS g _ hOX)).of_iso
       ((modulePullbackIsoEtaleModulePullback B S hS g hg).app _)
 
-/-- **A quasi-compact open subspace of a quasi-compact and quasi-separated algebraic space is the
-complement of the zero locus of a finite type quasi-coherent sheaf of ideals.**  This is the
-implication (2) ⟹ (3) of Tag 0855. -/
-theorem exists_isFiniteTypeQuasicoherentIdeal_idealZeroLocus_eq_compl_range
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
-    (hYqc : IsQuasiCompactSpace B S hS U.toFunctor) :
-    ∃ I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule,
-      IsFiniteTypeQuasicoherentIdeal B S hS X I ∧
-        (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ = idealZeroLocus B S hS X I := by
-  classical
-  let Y := openSubspaceSpace B S hS U hU
-  let j : Y ⟶ X := openSubspaceHom B S hS U hU
-  have hje : IsEtale B S hS j.hom := isEtale_openSubspaceHom B S hS U hU
-  set T : Set (points B S hS X.1) := (Set.range (pointsMap B S hS Y.1 j.hom))ᶜ with hTdef
-  have hTcl : IsClosed T := by
-    rw [hTdef]
-    exact (isOpen_range_pointsMap_of_isOpenImmersion B S hS j.hom hU.2).isClosed_compl
-  obtain ⟨J, hJq, hJzero⟩ := exists_isQuasicoherentOnSite_idealZeroLocus_eq B S hS X T hTcl
-  have hJunit : idealUnitLocus B S hS X J = Set.range (pointsMap B S hS Y.1 j.hom) := by
-    have h : (idealUnitLocus B S hS X J)ᶜ = (Set.range (pointsMap B S hS Y.1 j.hom))ᶜ := by
-      rw [← hTdef]
-      exact hJzero
-    simpa using congrArg compl h
-  have hJtop : ∀ V : SmallEtale B S hS Y.1,
-      J.obj (op ((smallEtalePostcomp B S hS j hje).obj V)) = ⊤ :=
-    fun V => idealSheaf_obj_smallEtalePostcomp_eq_top B S hS j hje J hJunit.ge V
-  obtain ⟨M, m, hmmono, hMq, hMft, hmsurj⟩ :
-      ∃ (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (m : M ⟶ J.toSheafOfModules),
-        Mono m ∧ M.IsQuasicoherentOnSite ∧ M.IsFiniteType ∧
-          ∀ V : SmallEtale B S hS Y.1,
-            Function.Surjective
-              (m.val.app (op ((smallEtalePostcomp B S hS j hje).obj V))) := by
-    have : IsIso ((etaleModulePullback.{u, u} B S hS j hje).map J.ι) :=
-      isIso_etaleModulePullback_map_idealSheaf_ι B S hS j hje J hJtop
-    have hft : ((etaleModulePullback.{u, u} B S hS j hje).obj J.toSheafOfModules).IsFiniteType :=
-      (isFiniteType_etaleModulePullback_unit B S hS j hje).of_iso
-        (asIso ((etaleModulePullback.{u, u} B S hS j hje).map J.ι)).symm
-    have hq :
-        ((etaleModulePullback.{u, u} B S hS j hje).obj
-          J.toSheafOfModules).IsQuasicoherentOnSite :=
-      isQuasicoherentOnSite_etaleModulePullback B S hS j hje J.toSheafOfModules hJq
-    set F := (etaleModulePullback.{u, u} B S hS j hje).obj J.toSheafOfModules
-    let eTop := DCAG.SheafOfModules.monoRangeIso (𝟙 F) inferInstance
-    obtain ⟨K, hKq, hKft, hK⟩ := exists_etaleSubmodule_extension B S hS hZ X hXqc hXqs U hU hYqc
-      J.toSheafOfModules hJq (DCAG.SheafOfModules.monoRange (𝟙 F) inferInstance)
-      (SheafOfModules.IsQuasicoherentOnSite.of_iso eTop hq) (hft.of_iso eTop)
-    refine ⟨_, K.ι, SheafOfModules.Submodule.instMonoι K, hKq, hKft, fun V z => ?_⟩
-    have hz : z ∈ (etaleSubmoduleRestrict B S hS j hje K).obj (op V) := by
-      rw [hK]
-      exact ⟨z, rfl⟩
-    exact ⟨⟨z, hz⟩, rfl⟩
-  have hmono : Mono (m ≫ J.ι) := mono_comp m J.ι
-  set I := DCAG.SheafOfModules.monoRange (m ≫ J.ι) hmono
-  have eI := DCAG.SheafOfModules.monoRangeIso (m ≫ J.ι) hmono
-  have hIJ : I ≤ J := DCAG.SheafOfModules.monoRange_le (m ≫ J.ι) hmono J m rfl
-  have hItop : ∀ V : SmallEtale B S hS Y.1,
-      I.obj (op ((smallEtalePostcomp B S hS j hje).obj V)) = ⊤ := fun V =>
-    LinearMap.range_eq_top.2
-      ((surjective_idealSheaf_ι_val_app B S hS X J
-        ((smallEtalePostcomp B S hS j hje).obj V) (hJtop V)).comp (hmsurj V))
-  refine ⟨I, ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso eI hMq,
-    DCAG.SheafOfModules.isFiniteTypeOnSite_of_isFiniteType _ (hMft.of_iso eI)⟩, ?_⟩
-  change T = idealZeroLocus B S hS X I
-  refine Set.eq_of_subset_of_subset ?_ ?_
-  · rw [← hJzero]
-    exact idealZeroLocus_antitone B S hS X hIJ
-  obtain ⟨A, a, haS, haE⟩ := Y.2.exists_atlas
-  have hsub : Set.range (pointsMap B S hS Y.1 j.hom) ⊆ idealUnitLocus B S hS X I := by
-    rintro _ ⟨y, rfl⟩
-    obtain ⟨w, hw⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 A a).1 haS y
-    refine range_subset_idealUnitLocus_of_eq_top B S hS X I
-      ((smallEtalePostcomp B S hS j hje).obj ⟨CostructuredArrow.mk a, haE⟩)
-      (hItop ⟨CostructuredArrow.mk a, haE⟩) ⟨w, ?_⟩
-    exact (pointsMap_comp_apply B S hS a j.hom w).trans
-      (congrArg (fun z => pointsMap B S hS Y.1 j.hom z) hw)
-  rw [hTdef]
-  exact Set.compl_subset_compl.2 hsub
+/-- If an ideal of `𝒪_X` is `𝒪_X` on the charts of `Y`, for `Y` étale over `X`, then its unit locus
+contains the image of `Y`. -/
+private theorem range_pointsMap_subset_idealUnitLocus {Y X : AlgebraicSpaces B S hS} (g : Y ⟶ X)
+    (hg : IsEtale B S hS g.hom)
+    (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
+    (hI : ∀ V : SmallEtale B S hS Y.1, I.obj (op ((smallEtalePostcomp B S hS g hg).obj V)) = ⊤) :
+    Set.range (pointsMap B S hS Y.1 g.hom) ⊆ idealUnitLocus B S hS X I := by
+  obtain ⟨A, a, ha, ha'⟩ := Y.2.exists_atlas
+  rintro _ ⟨y, rfl⟩
+  obtain ⟨w, rfl⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 A a).1 ha y
+  exact range_subset_idealUnitLocus_of_eq_top B S hS X I
+    ((smallEtalePostcomp B S hS g hg).obj ⟨CostructuredArrow.mk a, ha'⟩)
+    (hI ⟨CostructuredArrow.mk a, ha'⟩) ⟨w, pointsMap_comp_apply B S hS a g.hom w⟩
 
-/-- Let `X` be a quasi-compact and quasi-separated algebraic space over `S` and let `U ⊆ X` be an
-open subspace. If `U` is quasi-compact, then there is a finite type quasi-coherent sheaf of ideals
-`ℐ ⊆ 𝒪_X` with `|X| ∖ |U| = |V(ℐ)|`.
+/-- Let `J` be a quasi-coherent ideal of `𝒪_X` that is `𝒪_X` over a quasi-compact open subspace `U`.
+Then `J` contains a quasi-coherent ideal of finite type that is `𝒪_X` over `U`. -/
+private theorem exists_isFiniteTypeQuasicoherentIdeal_le
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1) {U : Subfunctor X.1}
+    (hU : IsOpenSubspace B S hS U) (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
+    (J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
+    (hJq : J.toSheafOfModules.IsQuasicoherentOnSite)
+    (hJ : ∀ V, J.obj (op ((smallEtalePostcomp B S hS (openSubspaceHom B S hS U hU)
+      (isEtale_openSubspaceHom B S hS U hU)).obj V)) = ⊤) :
+    ∃ I ≤ J, IsFiniteTypeQuasicoherentIdeal B S hS X I ∧
+      ∀ V, I.obj (op ((smallEtalePostcomp B S hS (openSubspaceHom B S hS U hU)
+        (isEtale_openSubspaceHom B S hS U hU)).obj V)) = ⊤ := by
+  have hj := isEtale_openSubspaceHom B S hS U hU
+  let P := etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS U hU) hj
+  have := isIso_etaleModulePullback_map_idealSheaf_ι B S hS _ hj J hJ
+  have hft : (P.obj J.toSheafOfModules).IsFiniteType :=
+    (isFiniteType_etaleModulePullback_unit B S hS _ hj).of_iso (asIso (P.map J.ι)).symm
+  let e := DCAG.SheafOfModules.monoRangeIso (𝟙 (P.obj J.toSheafOfModules)) inferInstance
+  obtain ⟨K, hKq, hKft, hK⟩ := exists_etaleSubmodule_extension B S hS X hXqc hXqs U hU hUqc
+    J.toSheafOfModules hJq _ (SheafOfModules.IsQuasicoherentOnSite.of_iso e
+      (isQuasicoherentOnSite_etaleModulePullback B S hS _ hj J.toSheafOfModules hJq))
+    (hft.of_iso e)
+  let L : SheafOfModules.{u} (structureRingSheaf B S hS X) := K.toSheafOfModules
+  let m : L ⟶ J.toSheafOfModules := K.ι
+  have : Mono m := SheafOfModules.Submodule.instMonoι K
+  have hm : Mono (m ≫ J.ι) := mono_comp m J.ι
+  have eI := DCAG.SheafOfModules.monoRangeIso (m ≫ J.ι) hm
+  refine ⟨_, DCAG.SheafOfModules.monoRange_le (m ≫ J.ι) hm J m rfl,
+    ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso eI hKq,
+      DCAG.SheafOfModules.isFiniteTypeOnSite_of_isFiniteType _ (hKft.of_iso eI)⟩,
+    fun V ↦ LinearMap.range_eq_top.2
+      ((surjective_idealSheaf_ι_val_app B S hS X J _ (hJ V)).comp fun z ↦ ?_)⟩
+  have hz : z ∈ (etaleSubmoduleRestrict B S hS _ hj K).obj (op V) := by
+    rw [hK]
+    exact ⟨z, rfl⟩
+  exact ⟨⟨z, hz⟩, rfl⟩
 
-This is
-`AlgebraicGeometry.Space.exists_isFiniteTypeQuasicoherentIdeal_idealZeroLocus_eq_compl_range`,
-which follows the source: the reduced sheaf of ideals of `|X| ∖ |U|` is cut down by Stacks 0853,
-`AlgebraicGeometry.Space.exists_etaleSubmodule_extension`, to a quasi-coherent sheaf of ideals of
-finite type with the same restriction to `U`. -/
+/-- Let `X` be a quasi-compact and quasi-separated algebraic space and `U ⊆ X` a quasi-compact open
+subspace.  There is a quasi-coherent ideal `ℐ ⊆ 𝒪_X` of finite type with `|X| ∖ |U| = |V(ℐ)|`. -/
 @[stacks 0855 "part (2) implies part (3)"]
-theorem hasFiniteTypeQuasicoherentIdealZeroLocus_of_isQuasiCompactSpace
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
+theorem hasFiniteTypeQuasicoherentIdealZeroLocus_of_isQuasiCompactSpace (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     {U : Subfunctor X.1} (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor) :
-    HasFiniteTypeQuasicoherentIdealZeroLocus B S hS X U :=
-  exists_isFiniteTypeQuasicoherentIdeal_idealZeroLocus_eq_compl_range B S hS hZ X hXqc hXqs U hU
-    hUqc
+    HasFiniteTypeQuasicoherentIdealZeroLocus B S hS X U := by
+  have hj := isEtale_openSubspaceHom B S hS U hU
+  obtain ⟨J, hJq, hJ⟩ := exists_isQuasicoherentOnSite_idealZeroLocus_eq B S hS X _
+    (isOpen_range_pointsMap_of_isOpenImmersion B S hS U.ι hU.2).isClosed_compl
+  obtain ⟨I, hIJ, hI, hItop⟩ := exists_isFiniteTypeQuasicoherentIdeal_le B S hS X hXqc hXqs hU
+    hUqc J hJq (idealSheaf_obj_smallEtalePostcomp_eq_top B S hS _ hj J (compl_injective hJ).ge)
+  refine ⟨I, hI, Set.Subset.antisymm ?_ ?_⟩
+  · rw [← hJ]
+    exact idealZeroLocus_antitone B S hS X hIJ
+  · exact Set.compl_subset_compl.2 (range_pointsMap_subset_idealUnitLocus B S hS _ hj I hItop)
 
 end AlgebraicGeometry.Space
 

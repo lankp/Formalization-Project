@@ -2,34 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/ExactOnAffineOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.EpiMono
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
 public import Mathlib.Algebra.Homology.ShortComplex.Ab
-public import Mathlib.Algebra.Homology.ShortComplex.Abelian
 public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.AlgebraicGeometry.Modules.Presheaf
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
 
 /-!
-# Exactness of sheaves of modules on a scheme is tested on affine opens
-
-Let `X` be a scheme.  A short complex `T` of `𝒪_X`-modules is exact with epimorphic second map as
-soon as, for every affine open `U` of `X`, the short complex of abelian groups of sections over
-`U` is: the affine opens form a basis of the topology of `X`, and both conditions are local
-surjectivity statements.
+# Exactness on affine opens
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.epi_of_surjective_of_isAffineOpen`: a morphism of `𝒪_X`-modules
-  which is surjective on sections over every affine open is an epimorphism.
-* `AlgebraicGeometry.Scheme.exact_and_epi_of_isAffineOpen`: a short complex of `𝒪_X`-modules
-  which is exact with epimorphic second map on sections over every affine open is exact with
-  epimorphic second map.
+* `AlgebraicGeometry.Scheme.epi_of_surjective_of_isAffineOpen`: a morphism of modules on a scheme is
+  an epimorphism if it is surjective on sections over every affine open.
+* `AlgebraicGeometry.Scheme.exact_and_epi_of_isAffineOpen`: a short complex of modules on a scheme
+  is exact with epimorphic second map if its sections over every affine open are.
 -/
 
 @[expose] public noncomputable section
@@ -42,21 +35,19 @@ namespace AlgebraicGeometry.Scheme
 
 variable {X : Scheme.{u}}
 
-/-- **A morphism of `𝒪_X`-modules which is surjective on sections over every affine open is an
-epimorphism**: it is locally surjective, the affine opens being a basis of the topology. -/
+/-- A morphism of modules on a scheme is an epimorphism if it is surjective on sections over every
+affine open. -/
 theorem epi_of_surjective_of_isAffineOpen {M N : SheafOfModules.{u} X.ringCatSheaf}
     (f : M ⟶ N) (hf : ∀ U : X.Opens, IsAffineOpen U → Function.Surjective (f.val.app (op U))) :
     Epi f := by
-  refine DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {U} s => ?_⟩
+  refine DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {U} s ↦ ?_⟩
   intro x hx
   obtain ⟨V, hV, hxV, hVU⟩ := (Opens.isBasis_iff_nbhd.1 X.isBasis_affineOpens) hx
   obtain ⟨t, ht⟩ := hf V hV (N.val.map (homOfLE hVU).op s)
   exact ⟨V, homOfLE hVU, ⟨t, ht⟩, hxV⟩
 
-/-- Over an open `U`, if the short complex of sections of `T` is exact, then the map from the
-first term of `T` to its cycles is surjective on sections: a section of the cycles is a section
-of the second term killed by the second map, hence comes from the first term, and the inclusion
-of the cycles stays injective on sections. -/
+/-- If the sections of a short complex over an open are exact, then the map from the first term to
+the cycles is surjective on sections over it. -/
 private theorem surjective_map_toCycles (T : ShortComplex (SheafOfModules.{u} X.ringCatSheaf))
     (U : X.Opens)
     (h : (T.map (SheafOfModules.evaluation X.ringCatSheaf (op U) ⋙
@@ -76,10 +67,8 @@ private theorem surjective_map_toCycles (T : ShortComplex (SheafOfModules.{u} X.
   rw [← Φ.map_comp, T.toCycles_i]
   exact hx
 
-/-- **A short complex of `𝒪_X`-modules which is exact with epimorphic second map on sections over
-every affine open is exact with epimorphic second map.**  Both the second map and the map from the
-first term to the cycles are then surjective on sections over every affine open, hence
-epimorphisms. -/
+/-- A short complex of modules on a scheme is exact with epimorphic second map if its sections over
+every affine open are. -/
 theorem exact_and_epi_of_isAffineOpen (T : ShortComplex (SheafOfModules.{u} X.ringCatSheaf))
     (h : ∀ U : X.Opens, IsAffineOpen U →
       (T.map (SheafOfModules.evaluation X.ringCatSheaf (op U) ⋙
@@ -87,11 +76,9 @@ theorem exact_and_epi_of_isAffineOpen (T : ShortComplex (SheafOfModules.{u} X.ri
         Epi (T.map (SheafOfModules.evaluation X.ringCatSheaf (op U) ⋙
           forget₂ _ AddCommGrpCat.{u})).g) :
     T.Exact ∧ Epi T.g := by
-  refine ⟨?_, epi_of_surjective_of_isAffineOpen _ fun U hU => ?_⟩
+  refine ⟨?_, epi_of_surjective_of_isAffineOpen _ fun U hU ↦ ?_⟩
   · rw [T.exact_iff_epi_toCycles]
-    exact epi_of_surjective_of_isAffineOpen _ fun U hU => surjective_map_toCycles T U (h U hU).1
+    exact epi_of_surjective_of_isAffineOpen _ fun U hU ↦ surjective_map_toCycles T U (h U hU).1
   · exact (AddCommGrpCat.epi_iff_surjective _).1 (h U hU).2
 
 end AlgebraicGeometry.Scheme
-
-end

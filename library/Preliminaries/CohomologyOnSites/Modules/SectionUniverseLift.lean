@@ -2,47 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Modules/SectionUniverseLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Categories.Abelian.DeltaFunctor.ComponentIso
+public import Preliminaries.Categories.FiberedInGroupoidsEquiv
+public import Preliminaries.Categories.TwoFibreProductOver
+public import Preliminaries.CohomologyOfSheaves.CechOfPresheavesOfModules.TermFunctorExactness
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.SheafifiedCohomologyPresheaf
+public import Preliminaries.HomologicalAlgebra.Homology.AlternatingCofaceMapComplex
+public import Preliminaries.ModulesOnSites.RingedToposHom
+public import Preliminaries.ModulesOnSites.Topologies.GlobalPresentationComparison
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.Restriction
+public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
+public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
+public import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality
+public import SchemeTheory.Descent.AssociatedModule.BaseRingedSite
+public import SchemeTheory.Descent.AssociatedModule.FullOnFree
+public import SchemeTheory.Descent.AssociatedModule.Quasicoherence
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleEssSurjReduction
+public import SchemeTheory.Descent.Topologies.BigFppfStructureSheaf
+public import SchemeTheory.EtaleCohomology.CechComparison.SmallEtaleHigherDirectImageVanishing
+public import SchemeTheory.EtaleCohomology.EtaleZariskiCohomology
+public import SchemeTheory.EtaleCohomology.SmallEtaleAbelianDerivedFunctors
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 public import Preliminaries.ModulesOnSites.Sheaf.UliftForPresentationPreservesInjectives
 public import Preliminaries.SitesAndSheaves.UniverseLiftDerived
 
 /-!
-# Cohomology of sheaves of modules does not depend on the universe of the sections
+# Cohomology of sheaves of modules and the universe of the sections
 
-Let `R` be a sheaf of rings on a site `C` and `M` a sheaf of `R`-modules. The cohomology
-`Hⁱ(C, M)` of Stacks 071H is the right derived functor of the global sections functor
-`DCAG.Cohomology.SiteModules.globalSectionsFunctor`, computed in the category of sheaves of
-modules whose sections lie in some universe. Raising that universe, by
-`SheafOfModules.uliftForPresentation`, does not change the cohomology: the cohomology of the
-lifted module is the universe lift of the cohomology of `M`, over the ring `Γ(C, R)` of global
-sections of the structure sheaf.
-
-Global sections commute with the lift on the nose, sectionwise. The lift of sheaves of modules
-is exact and carries injective objects to injective objects
-(`SheafOfModules.uliftForPresentationFunctor_preservesInjectiveObjects`), so it carries an
-injective resolution of `M` to one of its lift, and the universe lift of modules is exact, so it
-commutes with taking cohomology of the complex of global sections.
+Let `R` be a sheaf of rings on a site `C` and `M` a sheaf of `R`-modules. The cohomology `H^n(C, M)`
+is a derived functor on sheaves of modules with sections in a fixed universe. It does not depend on
+this universe.
 
 ## Main definitions
 
-* `DCAG.Cohomology.SiteModules.globalSectionsUliftIso`: global sections commute with the
-  universe lift of the sections, naturally in the sheaf of modules.
-* `DCAG.Cohomology.SiteModules.rightDerivedGlobalSectionsUliftIso`: **the cohomology of the
-  universe lift of a sheaf of modules is the universe lift of its cohomology**, naturally in the
-  sheaf of modules and in every degree.
-
-## Implementation notes
-
-The comparison is stated from the universe `max v r` of the hom-sets and the rings to a
-universe `max u v r t` containing the site as well, the generality in which
-`SheafOfModules.uliftForPresentationFunctor_preservesInjectiveObjects` holds. The abelian
-structures on both categories of sheaves of modules are Mathlib's `SheafOfModules.instAbelian`,
-whose instance arguments are propositions, so the derived functors do not depend on how those
-arguments are supplied.
+* `DCAG.Cohomology.SiteModules.globalSectionsUliftIso`: the global sections commute with the lift to
+  a larger universe.
+* `DCAG.Cohomology.SiteModules.rightDerivedGlobalSectionsUliftIso`: so does the cohomology.
 
 ## References
 
@@ -59,8 +58,8 @@ namespace DCAG.Cohomology.SiteModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (R : Sheaf J RingCat.{r})
 
-/-- The global sections of the universe lift of a sheaf of modules are, linearly over the ring
-of global sections of the structure sheaf, the universe lift of its global sections. -/
+/-- The global sections of the lift of `M` to a larger universe are the lift of the global sections
+of `M`. -/
 def globalSectionsUliftLinearEquiv (M : SheafOfModules.{m} R) :
     ULift.{t} M.sections ≃ₗ[RingCat.sectionsSubring R.obj]
       (SheafOfModules.uliftForPresentation.{u, v, r, m, t} M).sections where
@@ -75,9 +74,7 @@ def globalSectionsUliftLinearEquiv (M : SheafOfModules.{m} R) :
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- **Global sections commute with the universe lift of the sections**, naturally in the sheaf
-of modules: a compatible family of lifted sections is the lift of a compatible family of
-sections. -/
+/-- The functor of global sections commutes with the lift to a larger universe. -/
 def globalSectionsUliftIso :
     globalSectionsFunctor.{u, v, r, m} R ⋙ ModuleCat.uliftFunctor.{t} _ ≅
       SheafOfModules.uliftForPresentationFunctor.{u, v, r, m, t} ⋙
@@ -87,6 +84,7 @@ def globalSectionsUliftIso :
 
 section Derived
 
+-- The derived functors below are those for the abelian structure of Mathlib.
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable [HasSheafify J AddCommGrpCat.{max v r}] [J.WEqualsLocallyBijective AddCommGrpCat.{max v r}]
@@ -95,15 +93,8 @@ variable [HasSheafify J AddCommGrpCat.{max v r}] [J.WEqualsLocallyBijective AddC
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v r t}]
   [HasInjectiveResolutions (SheafOfModules.{max u v r t} R)]
 
-/-- **Cohomology of sheaves of modules commutes with the universe lift of the sections.**  For
-a sheaf of `R`-modules `M` with sections in the universe `max v r` of the hom-sets and the
-rings, and every degree `q`, the cohomology `H^q(C, M)` lifted to the universe `max u v r t` is
-`H^q` of the universe lift of `M`, naturally in `M`, as modules over the global sections of `R`.
-
-The lift of sheaves of modules is exact and preserves injective objects, the universe lift of
-modules is exact, and global sections commute with both
-(`DCAG.Cohomology.SiteModules.globalSectionsUliftIso`); this is
-`CategoryTheory.Functor.rightDerivedIsoOfSquare` applied to that square. -/
+/-- The cohomology of the lift of a sheaf of `R`-modules to a universe that contains the site is the
+lift of its cohomology, as modules over the ring of global sections of `R`. -/
 def rightDerivedGlobalSectionsUliftIso (q : ℕ) :
     (globalSectionsFunctor.{u, v, r, max v r} R).rightDerived q ⋙
         ModuleCat.uliftFunctor.{max u v r t} _ ≅

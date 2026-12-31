@@ -2,65 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjEulerSequence/StructureMorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
-public import SchemeTheory.MorphismsOfSchemes.Differentials.Relative
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RingedSpaceDifferentials
-public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Away
-public import Mathlib.RingTheory.Localization.Basic
-public import Preliminaries.MoreOnAlgebra.Derivation.Extension
-public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
-public import Mathlib.RingTheory.GradedAlgebra.FiniteType
-public import Mathlib.RingTheory.GradedAlgebra.Homogeneous.Maps
-public import Mathlib.RingTheory.MvPolynomial.Basic
-public import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
-public import Mathlib.Algebra.Order.AddTorsor
-public import Mathlib.RingTheory.Finiteness.Defs
-public import Mathlib.RingTheory.GradedAlgebra.Homogeneous.Ideal
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
+public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.ConstructionsOfSchemes.ProjMapData.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Comparison
 
 /-!
-# The coordinate derivatives annihilate the functions pulled back from the base
+# Functions pulled back along the structure morphism of `Proj`
 
-Let `R` be a commutative ring, grade `S = R[T₀, …, Tₙ]` by total degree and write `X = Proj S`
-for projective `n`-space over `R`, with structure morphism `f : X ⟶ Spec R`. A section of
-`𝒪_{Spec R}` pulls back along `f` to a section of `𝒪_X` which is locally a fraction of two
-*constant* polynomials, so every coordinate derivative `∂/∂Tⱼ` kills it. This file proves that and
-packages `∂/∂Tⱼ` as a derivation of `𝒪_X` relative to `f⁻¹ 𝒪_{Spec R}`, which is the form the
-Euler sequence needs.
+Let `𝒜` be a graded ring. A function `z ∈ 𝒜₀` on `Spec 𝒜₀` pulls back to the function `z / 1` on
+`Proj 𝒜`. For `Proj R[T₀, …, Tₙ] ⟶ Spec R` the function `r ∈ R` pulls back to `r / 1`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val`: the global sections of the
-  structure morphism `Proj 𝒜 ⟶ Spec 𝒜₀` of an arbitrary graded ring. A degree-zero element `z`
-  pulls back to the section whose value at every point is `z / 1`.
-* `DCAG.AlgebraicGeometry.ProjEulerSequence.projToSpecCoeff_appTop_val`: the same for
-  `Proj R[T] ⟶ Spec R`; a coefficient `r` pulls back to the section with value `C r / 1`
-  everywhere.
-
-## Implementation notes
-
-The description of the global sections of `AlgebraicGeometry.Proj.toSpecZero` is not in Mathlib,
-so it is proved here, for an arbitrary graded ring rather than only for a polynomial ring. The
-structure morphism is built from `AlgebraicGeometry.Proj.basicOpenToSpec` at the element `1`,
-whose standard open is everything, pre-composed with two isomorphisms that undo the passage to
-an open subscheme. Composing on the left with the inclusion of that standard open cancels both
-isomorphisms, which turns Mathlib's `AlgebraicGeometry.Proj.basicOpenToSpec_app_top` into a
-statement about `AlgebraicGeometry.Proj.toSpecZero` up to restriction maps — and restriction of
-a section of the structure sheaf of `Proj` is literal restriction of a function, so the
-restriction maps disappear as soon as the identity is evaluated at a point.
-
-Vanishing of `∂ⱼ` on a pulled-back section is a pointwise statement, so it is enough to produce,
-at each point `x` of `X`, a localization `A` of `R` and a ring homomorphism `A → S_{(x)}`
-carrying constants to constants whose image contains the value of the section: this is
-`DCAG.AlgebraicGeometry.ProjEulerSequence.pderivFiber_val_eq_zero_of_isLocalization`. Shrinking
-the open set of `Spec R` to a standard open `D(t)` containing the image of `x` makes
-`A = Γ(Spec R, D(t))`, which is the localization of `R` at the powers of `t`, and the
-homomorphism is `f^♯` followed by evaluation at `x`. No stalk is needed.
+* `DCAG.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val`: a degree-zero element `z` of `𝒜`
+  pulls back to the global section of `𝒪_{Proj 𝒜}` whose value at every homogeneous prime is the
+  fraction `z / 1`.
+* `DCAG.AlgebraicGeometry.ProjEulerSequence.projToSpecCoeff_appTop_val`: a coefficient `r : R` pulls
+  back along `Proj R[T] ⟶ Spec R` to the global section of `𝒪_X` whose value at every point is the
+  fraction `C r / 1`.
 
 ## References
 
@@ -83,16 +49,14 @@ variable {σ : Type*} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass
 
 attribute [local instance] ProjectiveSpectrum.isPrime
 
-/-- The homogeneous ideal of a point of `Proj 𝒜` is a prime ideal. Mathlib's
-`AlgebraicGeometry.ProjectiveSpectrum.isPrime` is not an instance at this spelling, so instance
-search needs this one. -/
+/-- The homogeneous ideal of a point of `Proj 𝒜` is a prime ideal. -/
 instance isPrime_toIdeal_of_point (x : ProjectiveSpectrum.top 𝒜) :
     x.asHomogeneousIdeal.toIdeal.IsPrime :=
   x.isPrime
 
-/-- **The structure morphism of `Proj 𝒜` read on the standard open of `1`.** That standard open
-is all of `Proj 𝒜`, and there the structure morphism `Proj 𝒜 ⟶ Spec 𝒜₀` is `Spec` of the
-inclusion of the degree-zero part into the degree-zero localization at the powers of `1`. -/
+/-- That standard open is all of `Proj 𝒜`, and there the structure morphism `Proj 𝒜 ⟶ Spec 𝒜₀` is
+`Spec` of the inclusion of the degree-zero part into the degree-zero localization at the powers of
+`1`. -/
 theorem ι_basicOpen_one_comp_toSpecZero :
     (Proj.basicOpen 𝒜 1).ι ≫ Proj.toSpecZero 𝒜 =
       Proj.basicOpenToSpec 𝒜 1 ≫
@@ -111,9 +75,8 @@ theorem ι_basicOpen_one_comp_toSpecZero :
     simp only [Category.assoc]
   rw [hsplit, key, Category.id_comp]
 
-/-- **The global sections of the structure morphism `Proj 𝒜 ⟶ Spec 𝒜₀`.** A degree-zero element
-`z` of `𝒜` pulls back to the global section of `𝒪_{Proj 𝒜}` whose value at every homogeneous
-prime is the fraction `z / 1`. -/
+/-- A degree-zero element `z` of `𝒜` pulls back to the global section of `𝒪_{Proj 𝒜}` whose value at
+every homogeneous prime is the fraction `z / 1`. -/
 theorem toSpecZero_appTop_val (z : 𝒜 0) (x : ProjectiveSpectrum.top 𝒜) :
     HomogeneousLocalization.val
         (((Proj.toSpecZero 𝒜).appTop
@@ -122,7 +85,7 @@ theorem toSpecZero_appTop_val (z : 𝒜 0) (x : ProjectiveSpectrum.top 𝒜) :
   have h := Scheme.Hom.congr_app (ι_basicOpen_one_comp_toSpecZero 𝒜) ⊤
   simp only [Scheme.Hom.comp_app, Scheme.Hom.preimage_top, Proj.basicOpenToSpec_app_top,
     Scheme.Opens.ι_appTop] at h
-  have h' := congrArg (fun φ => (Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv ≫ φ) h
+  have h' := congrArg (fun φ ↦ (Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv ≫ φ) h
   simp only [Category.assoc, Scheme.ΓSpecIso_naturality_assoc, Iso.inv_hom_id_assoc] at h'
   have h2 := DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp h') z
   have hx : x ∈ (Proj.basicOpen 𝒜 1).ι ''ᵁ ⊤ := by
@@ -168,9 +131,9 @@ theorem coe_projZeroRingHom'_algebraMap (r : R) :
     GradedRing.projZeroRingHom'_apply_coe, SetLike.GradeZero.coe_algebraMap]
   simp [MvPolynomial.algebraMap_eq]
 
-/-- **The structure morphism of projective space on global sections.** Composed with the
-identification of `R` with the global sections of `Spec R`, it is the identification of `R` with
-the degree-zero part of the grading followed by the structure morphism of `Proj`. -/
+/-- Composed with the identification of `R` with the global sections of `Spec R`, it is the
+identification of `R` with the degree-zero part of the grading followed by the structure morphism of
+`Proj`. -/
 theorem ΓSpecIso_inv_comp_projToSpecCoeff_appTop :
     (Scheme.ΓSpecIso (CommRingCat.of R)).inv ≫ (ProjPolyChart.projToSpecCoeff R n).appTop =
       CommRingCat.ofHom ((GradedRing.projZeroRingHom' (ProjPolyChart.polyGrading R n)).comp
@@ -180,9 +143,8 @@ theorem ΓSpecIso_inv_comp_projToSpecCoeff_appTop :
   rw [Scheme.ΓSpecIso_inv_naturality_assoc, ProjPolyChart.projToSpecCoeff]
   simp only [Scheme.Hom.appTop, Scheme.Hom.comp_app, Scheme.Hom.preimage_top]
 
-/-- **The global sections of the structure morphism of projective space.** A coefficient `r : R`
-pulls back along `Proj R[T] ⟶ Spec R` to the global section of `𝒪_X` whose value at every point
-is the fraction `C r / 1`. -/
+/-- A coefficient `r : R` pulls back along `Proj R[T] ⟶ Spec R` to the global section of `𝒪_X` whose
+value at every point is the fraction `C r / 1`. -/
 theorem projToSpecCoeff_appTop_val (r : R)
     (x : ProjectiveSpectrum.top (ProjPolyChart.polyGrading R n)) :
     HomogeneousLocalization.val
@@ -194,12 +156,10 @@ theorem projToSpecCoeff_appTop_val (r : R)
     (ΓSpecIso_inv_comp_projToSpecCoeff_appTop R n)) r
   rw [← coe_projZeroRingHom'_algebraMap R n r]
   refine Eq.trans (congrArg
-    (fun s : Γ(AlgebraicGeometry.Proj (ProjPolyChart.polyGrading R n), ⊤) =>
+    (fun s : Γ(AlgebraicGeometry.Proj (ProjPolyChart.polyGrading R n), ⊤) ↦
       HomogeneousLocalization.val (s.1 ⟨x, trivial⟩)) h) ?_
   exact toSpecZero_appTop_val (ProjPolyChart.polyGrading R n) _ x
 
 end Polynomial
 
 end DCAG.AlgebraicGeometry.ProjEulerSequence
-
-end

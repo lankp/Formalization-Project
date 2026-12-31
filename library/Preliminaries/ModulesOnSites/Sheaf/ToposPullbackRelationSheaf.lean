@@ -2,77 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullbackRelationSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackHomAlgebra
 
-/-! # The sheaf of relations among `n` sections, and its inverse image
+/-!
+# The sheaf of relations and its inverse image
 
-Let `(C, J)` be a site, `R` a sheaf of rings on it and `M` a sheaf of `R`-modules.  An
-`n`-term *relation* among sections of `M` over an object `U` is a pair of families
-`a : Fin n → R(U)`, `s : Fin n → M(U)` with `∑ᵢ aᵢ • sᵢ = 0`.  These are the sections of a
-sheaf of sets `relationSheaf R M n`, cut out of the finite product `Rⁿ ⨯ Mⁿ` by the vanishing
-of the contraction morphism `∑ᵢ aᵢ • sᵢ`; being a finite limit, it is carried to the
-corresponding sheaf by any left exact functor.
-
-That is what this file proves.  The contraction is built out of the scalar multiplication and
-addition morphisms of `M` as a sum of generalized elements of shape `Rⁿ ⨯ Mⁿ`
-(`Preliminaries.ModulesOnSites.Sheaf.ToposPullbackHomAlgebra`), so the transport
-statements of that file apply to it term by term, and the inverse image of the contraction of
-`R` and `M` is the contraction of the inverse-image sheaf of rings and the inverse-image module
-of Stacks 03D2 — conjugated by the canonical comparison isomorphism, which is an isomorphism
-precisely because the functor preserves finite products.
+Let `M` be a sheaf of `R`-modules on a site. A relation between `n` sections of `M` over `U`
+consists of sections `aᵢ` of `R` and `sᵢ` of `M` with `∑ᵢ aᵢ • sᵢ = 0`.
 
 ## Main definitions
 
-* `DCAG.Sheaves.RelationSheaf.relationAmbient`, `relationCoeff`, `relationElt`: the product
-  `Rⁿ ⨯ Mⁿ` and its two families of projections.
-* `DCAG.Sheaves.RelationSheaf.relationContract`: the contraction `∑ᵢ aᵢ • sᵢ`, as a morphism
-  of sheaves of sets out of `Rⁿ ⨯ Mⁿ`.
-* `DCAG.Sheaves.RelationSheaf.relationSheaf`: the sheaf of `n`-term relations, the equalizer
-  of the contraction and zero.
-* `DCAG.Sheaves.ToposPullback.relationAmbientComparison`: the comparison isomorphism
-  identifying the inverse image of `Rⁿ ⨯ Mⁿ` with the corresponding product for the
-  inverse-image sheaf of rings and module.
-
-## Main results
-
-* `DCAG.Sheaves.RelationSheaf.sections_relationContract`: on sections, the contraction is the
-  contraction.
-* `DCAG.Sheaves.ToposPullback.inv_comp_map_relationContract`: **the inverse image of the
-  contraction is the contraction of the inverse images.**
-* `DCAG.Sheaves.ToposPullback.relationSheafComparison` and
-  `relationSheafComparison_comp_map_relationIota`: every relation among sections of the
-  inverse-image module is the inverse image of a relation, as a generalized element.
-* `DCAG.Sheaves.ToposPullback.relationEqualizerIso` and
-  `isIso_relationSheafComparison`: that comparison is an **isomorphism** — the sheaf of
-  `n`-term relations of the inverse images *is* the inverse image of the sheaf of `n`-term
-  relations.  This is where left exactness of the inverse image is used, and it is the step the
-  source's proof of Stacks 05VD gets from the filteredness of a comma category.
-
-## Implementation notes
-
-**The contraction is a sum of generalized elements, not a composite written by hand.**  Writing
-`∑ᵢ aᵢ • sᵢ` as an explicit iterated composite of `moduleAddHom` and `moduleSMulHom` would need
-an induction on `n` and a reindexing isomorphism `Fin (n+1) ≃ Unit ⊕ Fin n` at every step.
-Instead the morphisms `Rⁿ ⨯ Mⁿ ⟶ M` are given the module structure of
-`CategoryTheory.Sheaf.homModule` and the contraction is literally the sum of the products of the
-projections.  Both of the statements the file exists for — the formula on sections and the
-inverse-image formula — are then `Finset.sum` images of the corresponding one-term statements,
-and no induction appears anywhere.
-
-**The comparison is built as an iterated isomorphism, not as a morphism proved invertible.**
-`CategoryTheory.Limits.PreservesLimitPair.iso` and `PreservesProduct.iso` are already
-isomorphisms whose `hom` fields are the two comparison morphisms, so composing them gives the
-comparison with its inverse in hand; asking instance search for
-`IsIso (prodComparison Φ _ _ ≫ prod.map (piComparison Φ _) (piComparison Φ _))` does not
-succeed, which is why it is not done that way.
-
-**Universes.**  The two sites and the two section universes are independent throughout; no
-`HasSheafify` and no smallness hypothesis is used in this file.  The equalizer exists in any
-category of sheaves of types because limits of sheaves are computed objectwise.
+* `DCAG.Sheaves.RelationSheaf.relationSheaf`: the sheaf of relations between `n` sections of `M`.
+* `DCAG.Sheaves.ToposPullback.relationSheafIsoPullback`: its inverse image is the sheaf of relations
+  of the inverse image of `M`.
 
 ## References
 
@@ -93,9 +40,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})]
   (R : Sheaf J RingCat.{w}) (M : SheafOfModules.{w} R) (n : ℕ)
 
-/-- The sheaf of sets `Rⁿ ⨯ Mⁿ` whose sections over `U` are the pairs consisting of `n` sections
-of the sheaf of rings and `n` sections of the sheaf of modules.  An `n`-term relation is such a
-pair satisfying one equation. -/
+/-- The sheaf of sets `Rⁿ ⨯ Mⁿ` whose sections over `U` are the pairs consisting of `n` sections of
+the sheaf of rings and `n` sections of the sheaf of modules. -/
 abbrev relationAmbient : Sheaf J (Type w) :=
   (∏ᶜ fun _ : Fin n => ringSheaf R) ⨯ (∏ᶜ fun _ : Fin n => moduleSheaf R M)
 
@@ -173,13 +119,7 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (R : Sheaf K RingCat.{ww'}) (M : SheafOfModules.{ww'} R) (n : ℕ)
 
 /-- The canonical comparison identifying the inverse image of `Rⁿ ⨯ Mⁿ` with the product of the
-inverse images.  It is an isomorphism because `Φ` preserves finite products.
-
-The codomain is written with `Φ.obj (ringSheaf R)` and `Φ.obj (moduleSheaf R M)` rather than with
-the underlying sheaves of the inverse-image sheaf of rings and module of Stacks 03D2.  Those are
-equal by `rfl`, and the consumer-facing statements below are at the second spelling; but every
-*rewrite* in the proofs has to happen at one fixed spelling, since `rw` unifies at reducible
-transparency and does not cross the two. -/
+inverse images. -/
 def relationAmbientComparison :
     Φ.obj (relationAmbient R M n) ≅
       (∏ᶜ fun _ : Fin n => Φ.obj (ringSheaf R)) ⨯ (∏ᶜ fun _ : Fin n => Φ.obj (moduleSheaf R M)) :=
@@ -223,8 +163,7 @@ lemma relationAmbientComparison_inv_comp_map_relationElt (i : Fin n) :
 
 omit [J.HasSheafCompose (forget RingCat.{ww})]
   [J.HasSheafCompose (forget AddCommGrpCat.{ww})] in
-/-- The `hom` form of `relationAmbientComparison_inv_comp_map_relationCoeff`, with both sides
-written at the `Φ.obj` spelling so that `rw` can use it. -/
+/-- The coefficients of a relation under the comparison isomorphism of products. -/
 lemma hom_comp_fstπ (i : Fin n) :
     (relationAmbientComparison J Φ R M n).hom ≫
         Limits.prod.fst ≫ Limits.Pi.π (fun _ : Fin n => Φ.obj (ringSheaf R)) i =
@@ -234,8 +173,7 @@ lemma hom_comp_fstπ (i : Fin n) :
 
 omit [J.HasSheafCompose (forget RingCat.{ww})]
   [J.HasSheafCompose (forget AddCommGrpCat.{ww})] in
-/-- The `hom` form of `relationAmbientComparison_inv_comp_map_relationElt`, with both sides
-written at the `Φ.obj` spelling. -/
+/-- The sections of a relation under the comparison isomorphism of products. -/
 lemma hom_comp_sndπ (i : Fin n) :
     (relationAmbientComparison J Φ R M n).hom ≫
         Limits.prod.snd ≫ Limits.Pi.π (fun _ : Fin n => Φ.obj (moduleSheaf R M)) i =
@@ -245,9 +183,8 @@ lemma hom_comp_sndπ (i : Fin n) :
 
 omit [J.HasSheafCompose (forget RingCat.{ww})]
   [J.HasSheafCompose (forget AddCommGrpCat.{ww})] in
-/-- **Two generalized elements of the inverse image of `Rⁿ ⨯ Mⁿ` with the same coefficients and
-the same elements agree.**  This is the joint monicity of the inverse images of the `2n`
-projections, and it is how a square of morphisms into that inverse image is checked. -/
+/-- Two generalized elements of the inverse image of `Rⁿ ⨯ Mⁿ` with the same coefficients and the
+same elements agree. -/
 lemma hom_ext_map_relationAmbient {Z : Sheaf J (Type ww)}
     {u v : Z ⟶ Φ.obj (relationAmbient R M n)}
     (h₁ : ∀ i : Fin n, u ≫ Φ.map (relationCoeff R M n i) = v ≫ Φ.map (relationCoeff R M n i))
@@ -275,10 +212,7 @@ lemma inverseImageModuleElt_relationElt (i : Fin n) :
       relationElt (pullbackRingSheaf J Φ R) (pullbackModuleObj J Φ R M) n i :=
   relationAmbientComparison_inv_comp_map_relationElt J Φ R M n i
 
-/-- **The inverse image of the contraction is the contraction of the inverse images.**  This is
-the statement that makes an `n`-term relation a condition stable under inverse image: the
-contraction morphism of the inverse-image sheaf of rings and module is the inverse image of the
-contraction morphism, conjugated by the canonical comparison isomorphism. -/
+/-- The inverse image of the contraction is the contraction of the inverse images. -/
 theorem inv_comp_map_relationContract :
     (relationAmbientComparison J Φ R M n).inv ≫ Φ.map (relationContract R M n) =
       relationContract (pullbackRingSheaf J Φ R) (pullbackModuleObj J Φ R M) n := by
@@ -286,9 +220,8 @@ theorem inv_comp_map_relationContract :
     (relationAmbientComparison J Φ R M n).inv
     (fun i : Fin n => relationCoeff R M n i • relationElt R M n i)).trans ?_
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [inverseImageModuleElt_smul, inverseImageRingElt_relationCoeff,
-    inverseImageModuleElt_relationElt]
-  rfl
+  rw [inverseImageModuleElt_smul, inverseImageRingElt_relationCoeff]
+  exact congrArg _ (inverseImageModuleElt_relationElt ..)
 
 /-- The inverse image of the zero morphism out of `Rⁿ ⨯ Mⁿ` is the zero morphism. -/
 lemma inv_comp_map_zero :
@@ -298,10 +231,8 @@ lemma inv_comp_map_zero :
         moduleSheaf (pullbackRingSheaf J Φ R) (pullbackModuleObj J Φ R M)) :=
   inverseImageModuleElt_zero J Φ (relationAmbientComparison J Φ R M n).inv
 
-/-- The generalized element of `Rⁿ ⨯ Mⁿ` underlying a relation of the inverse images equalizes
-the inverse image of the contraction and the inverse image of zero.  This is the hypothesis the
-equalizer presentation of the sheaf of relations needs, and it is exactly
-`inv_comp_map_relationContract` together with `inv_comp_map_zero`. -/
+/-- The generalized element of `Rⁿ ⨯ Mⁿ` underlying a relation of the inverse images equalizes the
+inverse image of the contraction and the inverse image of zero. -/
 lemma relationIota_comp_inv_comp_map_relationContract :
     (relationIota (pullbackRingSheaf J Φ R) (pullbackModuleObj J Φ R M) n ≫
         (relationAmbientComparison J Φ R M n).inv) ≫ Φ.map (relationContract R M n) =
@@ -320,15 +251,8 @@ lemma relationIota_comp_inv_comp_map_relationContract :
       (comp_hom_moduleZero (relationIota (pullbackRingSheaf J Φ R)
         (pullbackModuleObj J Φ R M) n)).symm
 
-/-- The morphism of sheaves of sets comparing the sheaf of `n`-term relations of the
-inverse-image sheaf of rings and module with the inverse image of the sheaf of `n`-term
-relations.
-
-**This is the direction that uses left exactness**, and it is the whole point of presenting a
-relation as a section of a finite limit: every relation among sections of the inverse-image
-module is, as a generalized element, the inverse image of a relation downstairs.  The sheaf of
-relations is an equalizer, `Φ` preserves it, and the two morphisms being equalized correspond
-under the comparison isomorphism by `inv_comp_map_relationContract` and `inv_comp_map_zero`. -/
+/-- The morphism of sheaves of sets comparing the sheaf of `n`-term relations of the inverse-image
+sheaf of rings and module with the inverse image of the sheaf of `n`-term relations. -/
 def relationSheafComparison [PreservesFiniteLimits Φ] :
     relationSheaf (pullbackRingSheaf J Φ R) (pullbackModuleObj J Φ R M) n ⟶
       Φ.obj (relationSheaf R M n) :=
@@ -338,15 +262,13 @@ def relationSheafComparison [PreservesFiniteLimits Φ] :
       (relationIota_comp_inv_comp_map_relationContract J Φ R M n) ≫
     (Limits.PreservesEqualizer.iso Φ (relationContract R M n) 0).inv
 
-/-- The comparison morphism is compatible with the two inclusions into the ambient product: a
-relation of the inverse images, viewed as a generalized element of the inverse image of the sheaf
-of relations, has the expected coefficients and elements. -/
+/-- The morphism `relationSheafComparison` commutes with the inclusions into the products. -/
 lemma relationSheafComparison_comp_map_relationIota [PreservesFiniteLimits Φ] :
     relationSheafComparison J Φ R M n ≫ Φ.map (relationIota R M n) =
       relationIota (pullbackRingSheaf J Φ R) (pullbackModuleObj J Φ R M) n ≫
         (relationAmbientComparison J Φ R M n).inv := by
-  erw [relationSheafComparison, Category.assoc, Limits.PreservesEqualizer.iso_inv_ι,
-    Limits.equalizer.lift_ι]
+  exact (Category.assoc ..).trans ((congrArg (_ ≫ ·)
+    (Limits.PreservesEqualizer.iso_inv_ι ..)).trans (Limits.equalizer.lift_ι ..))
 
 /-- The `hom` form of `inv_comp_map_relationContract`. -/
 lemma hom_comp_relationContract :
@@ -364,8 +286,7 @@ lemma hom_comp_zero :
   ((Iso.inv_comp_eq _).1 (inv_comp_map_zero J Φ R M n)).symm
 
 /-- The generalized element of `(f⁻¹R)ⁿ ⨯ (f⁻¹M)ⁿ` underlying a point of the equalizer of the
-inverse images is a relation.  This is the hypothesis needed for the morphism inverse to
-`relationSheafComparison`. -/
+inverse images is a relation. -/
 lemma equalizerι_comp_hom_comp_relationContract :
     (Limits.equalizer.ι (Φ.map (relationContract R M n))
           (Φ.map (0 : relationAmbient R M n ⟶ moduleSheaf R M)) ≫
@@ -461,9 +382,7 @@ def relationEqualizerIso :
       (relationAmbientComparison J Φ R M n).hom_inv_id) ?_
     exact (Category.comp_id _).trans (Category.id_comp _).symm
 
-/-- **The comparison morphism is an isomorphism.**  A relation among sections of the
-inverse-image module is not merely the image of a relation downstairs: the sheaf of relations of
-the inverse images *is* the inverse image of the sheaf of relations. -/
+/-- The morphism `relationSheafComparison` is an isomorphism. -/
 instance isIso_relationSheafComparison [PreservesFiniteLimits Φ] :
     IsIso (relationSheafComparison J Φ R M n) :=
   ((relationEqualizerIso J Φ R M n).trans
@@ -482,9 +401,8 @@ lemma relationSheafIsoPullback_inv_comp_relationIota [PreservesFiniteLimits Φ] 
     (relationSheafIsoPullback J Φ R M n).inv ≫
         relationIota (pullbackRingSheaf J Φ R) (pullbackModuleObj J Φ R M) n =
       Φ.map (relationIota R M n) ≫ (relationAmbientComparison J Φ R M n).hom := by
-  erw [Iso.inv_comp_eq, ← Category.assoc, relationSheafIsoPullback, asIso_hom,
-    relationSheafComparison_comp_map_relationIota, Category.assoc, Iso.inv_hom_id,
-    Category.comp_id]
+  refine (Iso.inv_comp_eq _).2 (Eq.symm ((Category.assoc ..).symm.trans ?_))
+  exact (Iso.eq_comp_inv _).1 (relationSheafComparison_comp_map_relationIota J Φ R M n)
 
 end DCAG.Sheaves.ToposPullback
 

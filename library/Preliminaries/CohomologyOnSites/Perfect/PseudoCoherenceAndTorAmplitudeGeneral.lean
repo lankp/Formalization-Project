@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/PseudoCoherenceAndTorAmplitudeGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,7 +10,7 @@ public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasShea
 public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherentObjects
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FlatnessOfFiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
 public import Preliminaries.CohomologyOnSites.TorAmplitude.LocallyFiniteTorDimension
 import Preliminaries.Tags.StacksAttribute
 
@@ -50,7 +50,7 @@ every `m`.
 This file carries **no** `@[stacks 08G8]` attribute: the full statement of Stacks 08G8 is an
 equivalence, and only the implication (1) ⟹ (2) is proved here, so the tag would sit on a
 strictly weaker statement. The converse implication, which goes through Stacks 08G7
-(`DCAG.SheafOfModules.DerivedTensorProduct.torAmplitudePerfectnessCriterion_general`), and the
+(`DCAG.SheafOfModules.DerivedTensorProduct.isPerfect_of_hasTorAmplitude`), and the
 equivalence that the two assemble into — which is where the tag sits — are in
 `StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/PerfectnessCriterion.lean`.
 

@@ -1,36 +1,34 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/Limits/AffineTransition.lean,
 StacksFrontier/AlgebraicGeometry/Limits/DescendingAffineOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.LimitsOfSchemes.AffineTransition
+public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A point in every member of a descending family of nonempty affine opens
+# Limits of affine schemes and descending families of affine opens
 
-Let `U` be a scheme and let `V` be a family of affine opens of `U`, nonempty and directed
-downwards — for instance a descending sequence `V 0 ⊇ V 1 ⊇ V 2 ⊇ …`. Then some point of `U`
-lies in every `V i`.
+A diagram of affine schemes has the spectrum of the colimit of the rings of global sections as its
+limit. So a descending family of nonempty affine opens has a common point.
+
+## Main definitions
+
+* `AlgebraicGeometry.Scheme.affineLimitCone`: the limit cone.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.exists_mem_of_directed_isAffineOpen`: for a family of nonempty
-  affine opens indexed by a nonempty directed preorder of the scheme's own universe and
-  antitone in the index, a point of `U` lying in all of them.
-* `AlgebraicGeometry.Scheme.exists_mem_iInter_of_antitone_isAffineOpen`: the same for a
-  descending sequence `V : ℕ → U.Opens`.
-
-## Implementation notes
-
-The index type of the general statement lives in the scheme's universe, as the existence of the
-limit of the members requires; the sequence version is taken at `ULift.{u} ℕ`.
+* `AlgebraicGeometry.Scheme.exists_mem_of_directed_isAffineOpen`: the common point of a directed
+  family.
+* `AlgebraicGeometry.Scheme.exists_mem_iInter_of_antitone_isAffineOpen`: the case of a sequence.
 
 ## References
 
-* [Stacks Project, Tag 01Z2](https://stacks.math.columbia.edu/tag/01Z2)
 * [Stacks Project, Tag 01YW](https://stacks.math.columbia.edu/tag/01YW)
 -/
 
@@ -42,10 +40,30 @@ universe u
 
 namespace AlgebraicGeometry.Scheme
 
+variable {I : Type u} [Category.{u} I] (D : I ⥤ Scheme.{u}) [∀ i, IsAffine (D.obj i)]
+
+/-- The limit cone of a diagram of affine schemes, with apex the spectrum of the colimit of the
+rings of global sections. -/
+@[stacks 01YW,
+  sga "4 VII 5.1" "all schemes affine"]
+noncomputable def affineLimitCone : LimitCone D :=
+  letI e : D ⟶ (D ⋙ Scheme.Γ.rightOp) ⋙ Scheme.Spec := Functor.whiskerLeft D ΓSpec.adjunction.unit
+  haveI (i : I) : IsIso (e.app i) := IsAffine.affine
+  haveI : IsIso e := NatIso.isIso_of_isIso_app e
+  ⟨_, (IsLimit.postcomposeInvEquiv (asIso e) _).symm
+    (isLimitOfPreserves Scheme.Spec (limit.isLimit (D ⋙ Scheme.Γ.rightOp)))⟩
+
+add_to_stacks 01YV "the construction of the limit when all the schemes of the system are affine: \
+the limit cone is `Spec` of the colimit of the rings of global sections (Lemma 01YW)"
+  AlgebraicGeometry.Scheme.affineLimitCone
+end AlgebraicGeometry.Scheme
+
+namespace AlgebraicGeometry.Scheme
+
 variable {U : Scheme.{u}} {ι : Type u} [Preorder ι]
 
-/-- The inverse system of the members of an antitone family of opens of `U`, indexed by the
-opposite of the index preorder, with the inclusions as transition morphisms. -/
+/-- The inverse system of the members of an antitone family of opens of `U`, indexed by the opposite
+of the index preorder, with the inclusions as transition morphisms. -/
 private noncomputable def descendingOpensDiagram (V : ι → U.Opens) (hV : Antitone V) :
     ιᵒᵖ ⥤ Scheme.{u} where
   obj i := (V i.unop : Scheme.{u})
@@ -73,15 +91,13 @@ theorem exists_mem_of_directed_isAffineOpen [Nonempty ι] [IsDirected ι (· ≤
     (hne : ∀ i, (V i : Set U).Nonempty) : ∃ x : U, ∀ i, x ∈ V i := by
   classical
   have hiA : ∀ i : ιᵒᵖ, IsAffine ((descendingOpensDiagram V hanti).obj i) :=
-    fun i => haff i.unop
-  have hcpt : ∀ i : ιᵒᵖ, CompactSpace ((descendingOpensDiagram V hanti).obj i) := fun i => by
-    have := hiA i; infer_instance
-  have hnei : ∀ i : ιᵒᵖ, Nonempty ((descendingOpensDiagram V hanti).obj i) := fun i => by
-    obtain ⟨x, hx⟩ := hne i.unop
-    exact ⟨⟨x, hx⟩⟩
+    fun i ↦ haff i.unop
+  have hcpt : ∀ i : ιᵒᵖ, CompactSpace ((descendingOpensDiagram V hanti).obj i) := fun i ↦
+    have := hiA i; inferInstance
+  have hnei : ∀ i : ιᵒᵖ, Nonempty ((descendingOpensDiagram V hanti).obj i) := fun i ↦
+    (hne i.unop).to_subtype
   have hah : ∀ {i j : ιᵒᵖ} (f : i ⟶ j),
-      IsAffineHom ((descendingOpensDiagram V hanti).map f) := by
-    intro i j f
+      IsAffineHom ((descendingOpensDiagram V hanti).map f) := fun {i j} f ↦ by
     have h₁ : IsAffine ((V i.unop : Scheme.{u})) := haff i.unop
     have h₂ : IsAffine ((V j.unop : Scheme.{u})) := haff j.unop
     exact inferInstanceAs (IsAffineHom (U.homOfLE (hanti (leOfHom f.unop))))
@@ -95,24 +111,22 @@ theorem exists_mem_of_directed_isAffineOpen [Nonempty ι] [IsDirected ι (· ≤
     rw [← c.w f, Category.assoc, descendingOpensDiagram_map_ι]
   obtain ⟨i₀⟩ := ‹Nonempty ι›
   refine ⟨(c.π.app (Opposite.op i₀) ≫ descendingOpensDiagramι V hanti (Opposite.op i₀)).base z,
-    fun i => ?_⟩
+    fun i ↦ ?_⟩
   obtain ⟨j, hj₀, hji⟩ := directed_of (· ≤ ·) i₀ i
-  have e := congrArg (fun f => f.base z)
+  have e := congrArg (fun f ↦ f.base z)
     ((hconst (j := Opposite.op i₀) (Opposite.op (homOfLE hj₀))).symm.trans
       (hconst (j := Opposite.op i) (Opposite.op (homOfLE hji))))
   change _ ∈ (V i : Set U)
   rw [e, ← range_descendingOpensDiagramι V hanti i]
   exact ⟨(c.π.app (Opposite.op i)).base z, rfl⟩
 
-/-- A descending sequence of nonempty affine opens of a scheme has a point of the scheme in
-every member. -/
+/-- A descending sequence of nonempty affine opens of a scheme has a point of the scheme in every
+member. -/
 theorem exists_mem_iInter_of_antitone_isAffineOpen (V : ℕ → U.Opens) (hanti : Antitone V)
     (haff : ∀ n, IsAffineOpen (V n)) (hne : ∀ n, (V n : Set U).Nonempty) :
     ∃ x : U, ∀ n, x ∈ V n := by
   obtain ⟨x, hx⟩ := exists_mem_of_directed_isAffineOpen (ι := ULift.{u} ℕ)
-    (fun i => V i.down) (fun _ _ h => hanti h) (fun i => haff i.down) fun i => hne i.down
-  exact ⟨x, fun n => hx ⟨n⟩⟩
+    (fun i ↦ V i.down) (fun _ _ h ↦ hanti h) (fun i ↦ haff i.down) fun i ↦ hne i.down
+  exact ⟨x, fun n ↦ hx ⟨n⟩⟩
 
 end AlgebraicGeometry.Scheme
-
-end

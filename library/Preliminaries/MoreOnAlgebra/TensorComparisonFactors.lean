@@ -2,52 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorComparisonFactors.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
+public import Preliminaries.Categories.Adjunction.BaseChangeSquare
+public import Preliminaries.MoreOnAlgebra.AlgebraActionTensorComparison
+public import Preliminaries.MoreOnAlgebra.BaseChangeSquareModels
+public import Preliminaries.MoreOnAlgebra.ComparisonMateDualizing
+public import Preliminaries.MoreOnAlgebra.Dualizing.Complexes.Uniqueness
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnitSquare
+public import Preliminaries.MoreOnAlgebra.TensorBaseChangeBridge
+public import Preliminaries.MoreOnAlgebra.TensorBaseChangeIdentification
 public import Preliminaries.MoreOnAlgebra.TensorComparisonReduction
-public import Preliminaries.MoreOnAlgebra.RestrictionIsoComputation
-public import Preliminaries.MoreOnAlgebra.BridgeA.Basic
-import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarRestrictionTransport
+import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransport
 
 /-!
-# The factors of the tensor comparison at a K-flat complex
+# Base change in two steps at a K-flat complex
 
-`Dualizing.tensorComparisonCompatibility_of_kFlat` reduces the obligation
-`Dualizing.TensorComparisonCompatibility` to the classes of K-flat complexes of `R`-modules.  At
-such a class the four factors of `DCAG.CategoryTheory.BaseChange.tensorComparisonOfIso` are
-`pf.inv`, `Θ.inv`, `Rf'` of `γ.hom` and `pf'.hom`, and three of them were not available in the
-shape the comparison reads them:
-
-* `Dualizing.derivedBaseChangeSquareIso` had no component formula at all — only the equation
-  `Dualizing.derivedBaseChangeSquareIso_hom_app_comp_comparison` against the composite comparison
-  along the bottom-and-right edge.  That comparison is invertible at a K-flat complex, by
-  `DCAG.DerivedExtensionScalarsModelComp.isIso_compComparisonOfEq_app_of_kFlat`, so the
-  equation determines the component there.
-* `Dualizing.restrictionBaseChangeIsoGeneral_inv_app_q_obj` computes `Θ.inv` at the class of a
-  complex of `A`-modules, while the comparison reads it at `Ff X`.
-* `Dualizing.derivedExtendRestrictScalarsTensorIso_hom_app_q_obj` computes `pf'.hom` at the class
-  of a K-flat complex of `R'`-modules, while the comparison reads it at `baseChangeR X`.
-
-Both mismatches are transports along a comparison morphism that is invertible at a K-flat
-complex, and the complexes that appear — the degreewise extensions of scalars of a K-flat complex
-along `R → A` and along `R → R'` — are themselves K-flat, by
-`CochainComplex.KFlat.ScalarBaseChange.kFlat_extendScalars`.  This file records the two
-invertibilities and the three component formulas.
+Let `R → A` and `R → R'` be homomorphisms of commutative rings. The morphism from the derived base
+change of a complex of `R`-modules along `R → R' → A ⊗_R R'`, taken in two steps, to the base change
+of the complex is an isomorphism for K-flat complexes.
 
 ## Main results
 
-* `Dualizing.isIso_compComparisonOfEq_right_app_of_kFlat` and
-  `Dualizing.derivedBaseChangeSquareIso_hom_app_q_obj` — **the component formula for the
-  base-change square isomorphism** at the class of a K-flat complex, and the invertibility that
-  makes the characterizing equation determine it.
-
-## Implementation notes
-
-No `@[stacks]` attribute is placed here: `Dualizing.TensorComparisonCompatibility` is still open,
-so nothing in this file covers a tag.  What is closed is the availability of its factors in the
-shape the comparison consumes them.
+* `Dualizing.isIso_compComparisonOfEq_right_app_of_kFlat`: the statement above.
 
 ## References
 
@@ -109,12 +90,8 @@ variable [hf : Ff.IsLeftDerivedFunctor alphaf
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} R') (ComplexShape.up ℤ))]
 
 include hR hi in
-/-- **The composite comparison along the bottom-and-right edge of the square is invertible at a
-K-flat complex.**  This is
-`DCAG.DerivedExtensionScalarsModelComp.isIso_compComparisonOfEq_app_of_kFlat` at the two
-edges `R → R'` and `R' → A ⊗_R R'`; it is what makes
-`Dualizing.derivedBaseChangeSquareIso_hom_app_comp_comparison` determine the component of the
-square isomorphism. -/
+/-- Let `P` be a K-flat complex of `R`-modules. The morphism from the derived base change of `P`
+along `R → R' → A ⊗_R R'` to the base change of the complex `P` is an isomorphism. -/
 theorem isIso_compComparisonOfEq_right_app_of_kFlat
     (P : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
     (hP : CochainComplex.KFlat.{uR, max v uA uRp} P) :
@@ -139,5 +116,3 @@ theorem isIso_compComparisonOfEq_right_app_of_kFlat
     algebraMap_tensorProduct_comp_right P hP
 
 end Dualizing
-
-end

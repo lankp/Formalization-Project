@@ -7,6 +7,7 @@ module
 
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealBijection
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.IdealSmulOfAffineCharts
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChangePasting
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.BaseIdeal.Defs
 
 /-!

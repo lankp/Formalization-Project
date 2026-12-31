@@ -2,56 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePullbackCompIsoEtaleRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.Canonical
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.EtaleComparison
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.RestrictExtensionByZero
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackAssoc
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackQuasicoherence
 public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
 
 /-!
-# Iterated étale restriction against the comparison of inverse images along a composite
+# Étale restriction of modules and composition
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces. The inverse image of `𝒪_Y`-modules along
-`f` is étale restriction, by `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback`.
-Étale restriction composes strictly, whereas the inverse image composes only up to the comparison
-`AlgebraicGeometry.Space.modulePullbackCompIso`. This file shows that the two are compatible, in
-the sense of `AlgebraicGeometry.Space.QuasiCoherentDescent.ModulePullbackCompIsoEtaleRestriction`,
-provided the two adjunctions between étale restriction along a composite and the direct image
-along that composite have the same unit.
+Let `h : D ⟶ A` and `g : A ⟶ C` be étale morphisms of algebraic spaces. The inverse image of modules
+along an étale morphism is étale restriction (Stacks 03LW). Étale restrictions compose strictly, the
+inverse images only up to `modulePullbackCompIso`. That the two are compatible is
+`AlgebraicGeometry.Space.modulePullbackCompIso_hom_comp_etaleRestriction`, once the
+adjunction defined here is known to have the same unit as the one for `h ≫ g`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.etaleRestrictionRingMap`: the structure map along which étale
-  restriction of modules is taken, the identity.
-* `AlgebraicGeometry.Space.etaleModulePullbackComp`: the identification of iterated étale
-  restriction of modules with étale restriction along the composite chart.
-* `AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction`: the adjunction between étale
-  restriction along a composite and the direct image along the composite, assembled from the two
-  factors.
-
-## Main results
-
-* `CategoryTheory.Adjunction.leftAdjointUniq_hom_congr_unit`: the comparison of two left
-  adjoints of one functor depends on the second adjunction only through its unit.
-* `CategoryTheory.Adjunction.leftAdjointUniq_hom_ofNatIsoLeft`: transporting the second left
-  adjoint along a natural isomorphism composes that isomorphism onto the comparison.
-* `SheafOfModules.val_app_apply_congr`: equal morphisms of sheaves of modules agree on
-  sections.
-* `AlgebraicGeometry.Space.etaleRestrictionRingMap_comp` and
-  `AlgebraicGeometry.Space.etaleModulePullbackComp_hom_app_val_app`: iterated étale restriction
-  is restriction along the composite chart, with the identity on sections.
-* `AlgebraicGeometry.Space.modulePullbackCompIso_hom_comp_etaleRestriction`: granted the
-  equality of the two units, `modulePullbackCompIso` followed by
-  `modulePullbackIsoEtaleModulePullback` is `modulePullbackIsoEtaleModulePullback` in each factor
-  followed by the strict composition of étale restrictions.
-* `AlgebraicGeometry.Space.etaleRestrictionComp_of_unit`: the same statement read on sections,
-  at a single composable pair for which the two units agree.
-* `AlgebraicGeometry.Space.modulePullbackCompIsoEtaleRestriction_of_unit`: granted the same
-  equality at every composable pair,
-  `AlgebraicGeometry.Space.QuasiCoherentDescent.ModulePullbackCompIsoEtaleRestriction` holds.
+* `AlgebraicGeometry.Space.etaleModulePullbackComp`: iterated étale restriction is étale
+  restriction along the composite.
+* `AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction`: the adjunction for `h ≫ g` composed
+  from those for `g` and `h`.
 
 ## References
 
@@ -74,16 +51,16 @@ universe v₁ v₂ u₁ u₂
 
 variable {CC : Type u₁} [Category.{v₁} CC] {DD : Type u₂} [Category.{v₂} DD]
 
-/-- The comparison of two left adjoints of one functor depends on the second adjunction only
-through its unit. -/
+/-- The comparison of two left adjoints of a functor depends on the second adjunction only through
+its unit. -/
 theorem leftAdjointUniq_hom_congr_unit {F F' : CC ⥤ DD} {G : DD ⥤ CC} (adj1 : F ⊣ G)
     (adj2 adj3 : F' ⊣ G) (hu : adj2.unit = adj3.unit) :
     (leftAdjointUniq adj1 adj2).hom = (leftAdjointUniq adj1 adj3).hom := by
   refine natTrans_ext adj1 fun A ↦ ?_
   rw [unit_leftAdjointUniq_hom_app, unit_leftAdjointUniq_hom_app, hu]
 
-/-- The comparison of a left adjoint with a transport of a second one along a natural
-isomorphism is the comparison with the second one, followed by that isomorphism. -/
+/-- If the second adjunction is transported along `iso : F' ≅ F''`, then the comparison of left
+adjoints is composed with `iso`. -/
 theorem leftAdjointUniq_hom_ofNatIsoLeft {F F' F'' : CC ⥤ DD} {G : DD ⥤ CC} (adj1 : F ⊣ G)
     (adj2 : F' ⊣ G) (iso : F' ≅ F'') :
     (leftAdjointUniq adj1 (adj2.ofNatIsoLeft iso)).hom =
@@ -95,27 +72,13 @@ theorem leftAdjointUniq_hom_ofNatIsoLeft {F F' F'' : CC ⥤ DD} {G : DD ⥤ CC} 
 
 end CategoryTheory.Adjunction
 
-namespace SheafOfModules
-
-universe w vv uu
-
-variable {T : Type uu} [Category.{vv} T] {J : GrothendieckTopology T} {O : Sheaf J RingCat.{w}}
-
-/-- Equal morphisms of sheaves of modules agree on sections. -/
-theorem val_app_apply_congr {M N : SheafOfModules.{w} O} {x y : M ⟶ N} (e : x = y) (U : Tᵒᵖ)
-    (m : M.val.obj U) :
-    x.val.app U m = y.val.app U m := by
-  rw [e]
-
-end SheafOfModules
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {A C D X Y : AlgebraicSpaces B S hS}
 
-/-- The structure map along which étale restriction of modules along an étale `f : X ⟶ Y` is
-taken: the identity of the structure sheaf of `X`. -/
+/-- The homomorphism of structure sheaves for étale restriction along `f : X ⟶ Y`: the identity of
+`𝒪_X`. -/
 def etaleRestrictionRingMap (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⟶
       ((smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous RingCat.{u}
@@ -124,8 +87,7 @@ def etaleRestrictionRingMap (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
         (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) :=
   𝟙 _
 
-/-- Reading a section of an inverse image along an étale morphism is
-`modulePullbackIsoEtaleModulePullback` evaluated on that section. -/
+/-- The function `etaleSect` is given by `modulePullbackIsoEtaleModulePullback`. -/
 theorem etaleSect_eq (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (M : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtale B S hS X.1)
     (m : ((modulePullback B S hS f).obj M).val.obj (op U)) :
@@ -138,8 +100,7 @@ section Comp
 variable (h : D ⟶ A) (g : A ⟶ C) (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g.hom)
     (hhg : IsEtale B S hS (h ≫ g).hom)
 
-/-- The composite of postcomposition along `h` and postcomposition along `g` is continuous for
-the étale topologies of the small étale sites. -/
+/-- The composite of the functors of small étale sites given by `h` and `g` is continuous. -/
 local instance smallEtaleRingedSite_isContinuous_smallEtalePostcomp_comp :
     (smallEtalePostcomp B S hS h hh ⋙ smallEtalePostcomp B S hS g hg).IsContinuous
       (smallEtaleRingedSite B S hS D.1 D.2).J (smallEtaleRingedSite B S hS C.1 C.2).J :=
@@ -147,7 +108,8 @@ local instance smallEtaleRingedSite_isContinuous_smallEtalePostcomp_comp :
     (smallEtalePostcomp B S hS g hg) (smallEtaleRingedSite B S hS D.1 D.2).J
     (smallEtaleRingedSite B S hS A.1 A.2).J (smallEtaleRingedSite B S hS C.1 C.2).J
 
-/-- The structure map along which étale restriction along a composite of charts is taken. -/
+/-- The homomorphism of structure sheaves for the composite of étale restrictions along `g` and
+`h`. -/
 def etaleRestrictionRingMapComp :
     (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS D.1 D.2).O) ⟶
       ((smallEtalePostcomp B S hS h hh ⋙
@@ -157,7 +119,7 @@ def etaleRestrictionRingMapComp :
         (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS C.1 C.2).O) :=
   𝟙 _
 
-/-- Iterated étale restriction of modules is étale restriction along the composite. -/
+/-- Étale restriction along `g` and then along `h` is étale restriction along `h ≫ g`. -/
 def etaleModulePullbackComp :
     etaleModulePullback.{u, u} B S hS g hg ⋙ etaleModulePullback.{u, u} B S hS h hh ≅
       etaleModulePullback.{u, u} B S hS (h ≫ g) hhg :=
@@ -169,7 +131,7 @@ def etaleModulePullbackComp :
         (F := smallEtalePostcomp B S hS h hh ⋙ smallEtalePostcomp B S hS g hg)
         (etaleRestrictionRingMapComp B S hS h g hh hg))
 
-/-- Iterated étale restriction is restriction along the composite, on sections. -/
+/-- The isomorphism `etaleModulePullbackComp` is the identity on sections. -/
 theorem etaleModulePullbackComp_hom_app_val_app (M : Modules.{u, u} B S hS C.1 C.2)
     (U : SmallEtale B S hS D.1)
     (m : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj
@@ -177,9 +139,8 @@ theorem etaleModulePullbackComp_hom_app_val_app (M : Modules.{u, u} B S hS C.1 C
     ((etaleModulePullbackComp B S hS h g hh hg hhg).hom.app M).val.app (op U) m = m :=
   rfl
 
-/-- The adjunction between étale restriction along a composite and the direct image along the
-composite, assembled from the two étale restriction adjunctions and the comparison
-`modulePushforwardCompIso` of direct images. -/
+/-- The adjunction between étale restriction and direct image along `h ≫ g` that is composed from
+those for `g` and `h`. -/
 def etaleModulePullbackCompAdjunction :
     etaleModulePullback.{u, u} B S hS (h ≫ g) hhg ⊣ modulePushforward B S hS (h ≫ g) :=
   (((etaleModulePullbackAdjunction B S hS g hg).comp
@@ -187,84 +148,15 @@ def etaleModulePullbackCompAdjunction :
       (modulePushforwardCompIso B S hS h g)).ofNatIsoLeft
     (etaleModulePullbackComp B S hS h g hh hg hhg)
 
-/-- If the two adjunctions of étale restriction along the composite `h ≫ g` have the same unit,
-then `modulePullbackCompIso` followed by `modulePullbackIsoEtaleModulePullback` is
-`modulePullbackIsoEtaleModulePullback` in each factor, followed by the strict composition
-`etaleModulePullbackComp` of étale restrictions. -/
-theorem modulePullbackCompIso_hom_comp_etaleRestriction
-    (hu : (etaleModulePullbackCompAdjunction B S hS h g hh hg hhg).unit =
-      (etaleModulePullbackAdjunction B S hS (h ≫ g) hhg).unit) :
-    (modulePullbackCompIso B S hS h g).hom ≫
-        (modulePullbackIsoEtaleModulePullback B S hS (h ≫ g) hhg).hom =
-      Functor.whiskerLeft (modulePullback B S hS g)
-          (modulePullbackIsoEtaleModulePullback B S hS h hh).hom ≫
-        Functor.whiskerRight (modulePullbackIsoEtaleModulePullback B S hS g hg).hom
-            (etaleModulePullback.{u, u} B S hS h hh) ≫
-          (etaleModulePullbackComp B S hS h g hh hg hhg).hom := by
-  have hΦ : ∀ {X' Y' : AlgebraicSpaces B S hS} (f : X' ⟶ Y') (hf : IsEtale B S hS f.hom),
-      (Adjunction.leftAdjointUniq (modulePullbackAdjunction B S hS f)
-          (etaleModulePullbackAdjunction B S hS f hf)).hom =
-        (modulePullbackIsoEtaleModulePullback B S hS f hf).hom := by
-    intro X' Y' f hf
-    rw [show etaleModulePullbackAdjunction B S hS f hf =
-        (modulePullbackAdjunction B S hS f).ofNatIsoLeft
-          (modulePullbackIsoEtaleModulePullback B S hS f hf) from rfl,
-      Adjunction.leftAdjointUniq_hom_ofNatIsoLeft, Adjunction.leftAdjointUniq_refl,
-      Category.id_comp]
-  have hC : modulePullbackCompIso B S hS h g =
-      Adjunction.leftAdjointUniq (moduleCompAdjunction B S hS h g)
-        (modulePullbackAdjunction B S hS (h ≫ g)) := rfl
-  rw [hC, ← hΦ (h ≫ g) hhg, Adjunction.leftAdjointUniq_trans, ← hΦ h hh, ← hΦ g hg,
-    Adjunction.whiskerLeft_leftAdjointUniq_hom _ _ (modulePullbackAdjunction B S hS g),
-    Adjunction.whiskerRight_leftAdjointUniq_hom _ _
-      (etaleModulePullbackAdjunction B S hS h hh),
-    Adjunction.leftAdjointUniq_trans_assoc,
-    ← Adjunction.leftAdjointUniq_hom_ofNatIsoRight _ _ (modulePushforwardCompIso B S hS h g),
-    ← Adjunction.leftAdjointUniq_hom_ofNatIsoLeft]
-  exact Adjunction.leftAdjointUniq_hom_congr_unit _ _ _ hu.symm
-
-/-- Étale restriction of a morphism of modules is that morphism read over the composite
-chart. -/
+/-- The étale restriction of a morphism `φ` has over a chart `U` the value of `φ` over `U` as a
+chart of the target. -/
 theorem etaleModulePullback_map_val_app {M N : Modules.{u, u} B S hS A.1 A.2} (φ : M ⟶ N)
     (U : SmallEtale B S hS D.1)
     (m : ((etaleModulePullback.{u, u} B S hS h hh).obj M).val.obj (op U)) :
     ((etaleModulePullback.{u, u} B S hS h hh).map φ).val.app (op U) m =
       φ.val.app (op ((smallEtalePostcomp B S hS h hh).obj U)) m := rfl
 
-/-- If the two adjunctions of étale restriction along the composite `h ≫ g` have the same unit,
-then reading a section of the iterated inverse image along `h` and `g` through
-`modulePullbackCompIso` is reading it over the two charts in turn. -/
-theorem etaleRestrictionComp_of_unit
-    (hu : (etaleModulePullbackCompAdjunction B S hS h g hh hg hhg).unit =
-      (etaleModulePullbackAdjunction B S hS (h ≫ g) hhg).unit) :
-    QuasiCoherentDescent.EtaleRestrictionComp B S hS h g hh hg hhg where
-  comp_app M U m := by
-    have key := CategoryTheory.NatTrans.congr_app
-      (modulePullbackCompIso_hom_comp_etaleRestriction B S hS h g hh hg hhg hu) M
-    rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, Functor.whiskerLeft_app,
-      Functor.whiskerRight_app] at key
-    have key2 := SheafOfModules.val_app_apply_congr key (op U) m
-    simp only [SheafOfModules.comp_val_app_apply,
-      etaleModulePullbackComp_hom_app_val_app B S hS h g hh hg hhg,
-      etaleModulePullback_map_val_app B S hS h hh] at key2
-    rwa [← etaleSect_eq B S hS h hh ((modulePullback B S hS g).obj M) U m,
-      ← etaleSect_eq B S hS g hg M ((smallEtalePostcomp B S hS h hh).obj U),
-      ← etaleSect_eq B S hS (h ≫ g) hhg M U] at key2
-
 end Comp
-
-/-- If along every composable pair of étale morphisms the two adjunctions of étale restriction
-along the composite have the same unit, then reading a section of an iterated inverse image
-through `modulePullbackCompIso` is reading it over the two charts in turn. -/
-theorem modulePullbackCompIsoEtaleRestriction_of_unit
-    (hu : ∀ {C A D : AlgebraicSpaces B S hS} (h : D ⟶ A) (g : A ⟶ C)
-      (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g.hom)
-      (hhg : IsEtale B S hS (h ≫ g).hom),
-      (etaleModulePullbackCompAdjunction B S hS h g hh hg hhg).unit =
-        (etaleModulePullbackAdjunction B S hS (h ≫ g) hhg).unit) :
-    QuasiCoherentDescent.ModulePullbackCompIsoEtaleRestriction B S hS where
-  comp_app h g hh hg hhg M U m :=
-    (etaleRestrictionComp_of_unit B S hS h g hh hg hhg (hu h g hh hg hhg)).comp_app M U m
 
 end AlgebraicGeometry.Space
 

@@ -9,6 +9,7 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Compactificat
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Defs
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekDualizingComplexOfCharts
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekEtale
+public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 public import Preliminaries.Tags.Attribute
 
 /-!

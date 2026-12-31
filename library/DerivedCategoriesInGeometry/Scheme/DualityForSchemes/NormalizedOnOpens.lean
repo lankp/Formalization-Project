@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/NormalizedOnOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -14,9 +15,8 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.NormalizedDua
 Fix an upper shriek formalism `A` (`DCAG.Duality.UpperShriek`), a morphism `p : X ⟶ S` of
 finite type with Noetherian target and a complex `ω_S^•` on `S`. The definition of a complex
 normalized relative to `ω_S^•` in [Stacks, Tag 0AU5] is made relative to a finite covering of
-`X` by opens separated over `S`. The discussion before [Stacks, Tag 0AUA] uses the covering-free
-form: isomorphisms `K|_W ≅ ω_W^•` for every open `W` separated over `S`, compatible with
-restriction. This file defines that form and passes from it to the form relative to a covering.
+`X` by opens separated over `S`. The form without a covering consists of isomorphisms
+`K|_W ≅ ω_W^•` for every open `W` separated over `S`, compatible with restriction.
 
 ## Main definitions
 
@@ -39,7 +39,7 @@ universe u v v' w w'
 
 namespace DCAG.Duality
 
-/-- **A dualizing complex normalized relative to `ω_S^•`**, the covering-free notion of the
+/-- A dualizing complex normalized relative to `ω_S^•`, the covering-free notion of the
 discussion before [Stacks, Tag 0AUA]: a complex `K` on `X` with isomorphisms
 `α_W : K|_W ≅ ω_W^• = (W → S)^! ω_S^•` for every open `W` separated over `S`, compatible with
 restriction. -/
@@ -72,5 +72,3 @@ def toNormalized (𝒦 : NormalizedOnOpens A hp ωS) {ι : Type w} (𝒰 : Separ
 end NormalizedOnOpens
 
 end DCAG.Duality
-
-end

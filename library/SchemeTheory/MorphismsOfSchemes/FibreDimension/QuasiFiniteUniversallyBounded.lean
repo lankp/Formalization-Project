@@ -2,77 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FibreDimension/QuasiFiniteUniversallyBounded.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.UniversallyBounded
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.RankFromBasis
 public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.FiniteFactorization
+public import Preliminaries.Categories.PullbackCancelMono
 
 /-!
-# A quasi-finite morphism with quasi-compact source has universally bounded fibres
-
-A locally quasi-finite morphism of finite type whose source is quasi-compact has universally
-bounded fibres.
+# Quasi-finite morphisms have universally bounded fibres
 
 ## Main results
 
-* `AlgebraicGeometry.finrank_le_of_surjective_appTop` transfers a bound on the dimension of the
-  global sections of a scheme over a field to a scheme mapping into it by a morphism that is
-  surjective on global sections.
-* `AlgebraicGeometry.isAffine_and_finrank_le_of_isOpenImmersion`: an open subscheme of an affine
-  scheme whose global sections are finite dimensional over a field is affine and its global
-  sections have no larger dimension.
-* `AlgebraicGeometry.finrank_le_sum_of_openCover` bounds the dimension of the global sections of
-  a scheme over a field by the sum of the bounds on the members of a finite open cover.
-* `AlgebraicGeometry.finrank_le_of_isPullback_of_isFinite` bounds the dimension of the global
-  sections of a field-valued base change of a finite morphism of affine schemes by the number of
-  module generators of the source.
-* `AlgebraicGeometry.exists_finrank_fibre_bound_of_affine_pair`: for a pair of affine opens `U`
-  of the source and `V` of the target with `f '' U ⊆ V`, the global sections of every
-  field-valued base change of `U.ι ≫ f` are finite dimensional of dimension bounded
-  independently of the base change.
-* `AlgebraicGeometry.boundsFiberDegrees_of_openCover_of_finrank_le` turns such bounds on the
-  members of a finite open cover of the source into a bound on the degrees of the fibres.  It is
-  the finrank-data form; `AlgebraicGeometry.boundsFiberDegrees_of_openCover` of
-  `AlgebraicSpaceTheory.DecentAlgebraicSpaces.UniversallyBoundedFibresOpenCover` is the
-  statement whose hypothesis is a degree bound on each member, and neither hypothesis implies
-  the other.
-* `AlgebraicGeometry.hasUniversallyBoundedFibers_of_locallyQuasiFinite` is Tag 03JA.
-
-## Implementation notes
-
-Following the convention of Tag 01TD recorded in
-`library/SchemeTheory/MorphismsOfSchemes/QuasiFinite/Defs.lean`, "`f` is quasi-finite" is
-expressed by the two typeclasses `AlgebraicGeometry.LocallyOfFiniteType` and
-`AlgebraicGeometry.LocallyQuasiFinite`; quasi-compactness of the source is `CompactSpace`.
-
-The argument is carried out in terms of the dimension of the ring of global sections of a fibre
-over the residue field, not in terms of the rank of Tag 03J4 itself. The two are interchangeable
-over a field — `DCAG.Morphisms.isFiniteLocallyFreeOfRank_of_basis` produces the rank from a
-basis of the global sections — and only the production is needed, at the very last step. Working
-with dimensions makes the two composition steps of the proof elementary: the dimension is
-monotone along a morphism that is surjective on global sections, and subadditive along a finite
-open cover.
-
-That a fibre is a *finite* scheme over the residue field is not assumed but derived: once its
-global sections are known to be finite dimensional over the residue field, the fibre is
-quasi-compact, and `AlgebraicGeometry.IsFinite.of_locallyQuasiFinite` applies because the
-spectrum of a field is Artinian.
-
-The one place an open immersion has to be turned into a closed immersion is
-`AlgebraicGeometry.isAffine_and_finrank_le_of_isOpenImmersion`: an affine scheme whose global
-sections are a finite dimensional algebra over a field is Artinian, hence discrete, so every
-subset of it is closed and an open immersion into it is a closed immersion. This is what makes
-the restriction of a fibre to an open chart cost nothing in dimension, and it is why the general
-composition law for bounded fibre degrees (Tag 03J6) is not needed here.
+* `AlgebraicGeometry.hasUniversallyBoundedFibers_of_locallyQuasiFinite`: a locally quasi-finite
+  morphism of finite type with quasi-compact source has universally bounded fibres.
+* `AlgebraicGeometry.exists_finrank_fibre_bound_of_affine_pair`: the bound for the restriction to an
+  affine open.
+* `AlgebraicGeometry.boundsFiberDegrees_of_openCover_of_finrank_le`: the bound from a finite open
+  cover of the source.
+* `AlgebraicGeometry.finrank_le_of_isPullback_of_isFinite`: the bound for a finite morphism of
+  affine schemes.
+* `AlgebraicGeometry.finrank_le_of_surjective_appTop`,
+  `AlgebraicGeometry.isAffine_and_finrank_le_of_isOpenImmersion`,
+  `AlgebraicGeometry.finrank_le_sum_of_openCover`: the dimension of the ring of global sections of a
+  scheme over a field, for a surjection of the rings, an open subscheme and an open cover.
 
 ## References
 
 * [Stacks Project, Tag 03JA](https://stacks.math.columbia.edu/tag/03JA)
 * [Stacks Project, Tag 03GU](https://stacks.math.columbia.edu/tag/03GU)
-* [Stacks Project, Tag 03J4](https://stacks.math.columbia.edu/tag/03J4)
 -/
 
 @[expose] public section
@@ -83,21 +43,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A pullback square whose right-hand leg is composed with a monomorphism on both sides is
-again a pullback square. This holds in any category; it is stated here because that is where it
-is used. -/
-theorem isPullback_comp_mono {C : Type*} [Category C] {P T V Y S : C} {a : P ⟶ T} {b : P ⟶ S}
-    {π : T ⟶ V} {c : S ⟶ V} (h : IsPullback a b π c) (v : V ⟶ Y) [Mono v] :
-    IsPullback a b (π ≫ v) (c ≫ v) := by
-  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk (W := P) (by
-    rw [← Category.assoc, ← Category.assoc, h.w])
-    (fun s => h.lift s.fst s.snd
-      ((cancel_mono v).mp (by simpa only [Category.assoc] using s.condition)))
-    (fun _ => h.lift_fst _ _ _) (fun _ => h.lift_snd _ _ _)
-    (fun _ _ h₁ h₂ => h.hom_ext (by rw [h₁, h.lift_fst]) (by rw [h₂, h.lift_snd])))
-
-/-- Precomposition with a morphism carries the algebra structure that a morphism to the spectrum
-of a ring puts on the global sections of its source to the one its composite puts there. -/
+/-- For a morphism `Z' ⟶ Z` over a field `K`, the structure map of the `K`-algebra `Γ(Z', ⊤)` is
+that of `Γ(Z, ⊤)` followed by pullback of sections. -/
 theorem appTop_algebraMap_comp {K : Type u} [Field K] {Z Z' : Scheme.{u}}
     (p : Z ⟶ Spec (.of K)) (ι : Z' ⟶ Z) :
     letI : Algebra K ↑Γ(Z, ⊤) := ((Scheme.ΓSpecIso (.of K)).inv ≫ p.appTop).hom.toAlgebra
@@ -109,8 +56,7 @@ theorem appTop_algebraMap_comp {K : Type u} [Field K] {Z Z' : Scheme.{u}}
     ((Scheme.ΓSpecIso (.of K)).inv ≫ (ι ≫ p).appTop).hom _
   rw [Scheme.Hom.comp_appTop, Category.assoc]
 
-/-- Precomposition with `ι` as a linear map between the global sections, which are algebras over a
-field in the base. -/
+/-- Pullback of global sections along a morphism over a field `K`, as a `K`-linear map. -/
 private noncomputable def appTopLinearMap {K : Type u} [Field K] {Z Z' : Scheme.{u}}
     (p : Z ⟶ Spec (.of K)) (ι : Z' ⟶ Z) :
     letI : Algebra K ↑Γ(Z, ⊤) := ((Scheme.ΓSpecIso (.of K)).inv ≫ p.appTop).hom.toAlgebra
@@ -121,8 +67,8 @@ private noncomputable def appTopLinearMap {K : Type u} [Field K] {Z Z' : Scheme.
   let : Algebra K ↑Γ(Z', ⊤) := ((Scheme.ΓSpecIso (.of K)).inv ≫ (ι ≫ p).appTop).hom.toAlgebra
   exact (AlgHom.mk (ι.appTop.hom : _ →+* _) (appTop_algebraMap_comp p ι)).toLinearMap
 
-/-- A morphism that is surjective on global sections does not increase the dimension of the
-global sections over a field in the base. -/
+/-- If a morphism `Z' ⟶ Z` over a field `K` is surjective on global sections and `Γ(Z, ⊤)` has
+dimension at most `n`, so has `Γ(Z', ⊤)`. -/
 theorem finrank_le_of_surjective_appTop {K : Type u} [Field K] {Z Z' : Scheme.{u}}
     (p : Z ⟶ Spec (.of K)) (ι : Z' ⟶ Z) (hι : Function.Surjective ι.appTop.hom) (n : ℕ)
     (h : letI : Algebra K ↑Γ(Z, ⊤) := ((Scheme.ΓSpecIso (.of K)).inv ≫ p.appTop).hom.toAlgebra
@@ -141,11 +87,8 @@ theorem finrank_le_of_surjective_appTop {K : Type u} [Field K] {Z Z' : Scheme.{u
         rwa [LinearMap.range_eq_top.mpr hLsurj, finrank_top] at hr
     _ ≤ n := hle
 
-/-- An open subscheme of an affine scheme whose global sections are a finite dimensional algebra
-over a field in the base is affine, and its global sections have no larger dimension.
-
-The affine scheme is Artinian, hence discrete, so the open immersion is also a closed immersion
-and is therefore surjective on global sections. -/
+/-- An open subscheme of an affine scheme over a field `K` whose ring has dimension at most `n` is
+affine, and its ring has dimension at most `n`. -/
 theorem isAffine_and_finrank_le_of_isOpenImmersion {K : Type u} [Field K] {Z Z' : Scheme.{u}}
     [IsAffine Z] (p : Z ⟶ Spec (.of K)) (ι : Z' ⟶ Z) [IsOpenImmersion ι] (n : ℕ)
     (h : letI : Algebra K ↑Γ(Z, ⊤) := ((Scheme.ΓSpecIso (.of K)).inv ≫ p.appTop).hom.toAlgebra
@@ -162,8 +105,8 @@ theorem isAffine_and_finrank_le_of_isOpenImmersion {K : Type u} [Field K] {Z Z' 
   exact ⟨isAffine_of_isAffineHom ι, finrank_le_of_surjective_appTop p ι
     (Scheme.Hom.app_surjective ι ⊤ (isAffineOpen_top Z)) n h⟩
 
-/-- The global sections of a scheme over a field have dimension at most the sum of bounds on the
-dimensions of the global sections of the members of a finite open cover. -/
+/-- The dimension of the ring of global sections of a scheme over a field is at most the sum of
+bounds for the members of a finite open cover. -/
 theorem finrank_le_sum_of_openCover {K : Type u} [Field K] {Z : Scheme.{u}}
     (p : Z ⟶ Spec (.of K)) (𝒰 : Z.OpenCover) [Fintype 𝒰.I₀] (n : 𝒰.I₀ → ℕ)
     (h : ∀ i, letI : Algebra K ↑Γ(𝒰.X i, ⊤) :=
@@ -185,7 +128,7 @@ theorem finrank_le_sum_of_openCover {K : Type u} [Field K] {Z : Scheme.{u}}
       simpa using (Module.finrank_pi_fintype (R := K) (M := fun i : 𝒰.I₀ => ↑Γ(𝒰.X i, ⊤)))
     _ ≤ ∑ i, n i := Finset.sum_le_sum fun i _ => (h i).2
 
-/-- A scheme with no points has global sections of dimension zero over any field in the base. -/
+/-- The ring of global sections of the empty scheme has dimension zero. -/
 theorem finrank_eq_zero_of_isEmpty {K : Type u} [Field K] {Z : Scheme.{u}} [IsEmpty Z]
     (p : Z ⟶ Spec (.of K)) :
     letI : Algebra K ↑Γ(Z, ⊤) := ((Scheme.ΓSpecIso (.of K)).inv ≫ p.appTop).hom.toAlgebra
@@ -196,13 +139,24 @@ theorem finrank_eq_zero_of_isEmpty {K : Type u} [Field K] {Z : Scheme.{u}} [IsEm
       ⟨fun q ↦ (isEmptyElim (Z.isoSpec.inv q : Z) : False)⟩
   exact ⟨inferInstance, Module.finrank_zero_of_subsingleton⟩
 
-/-- A field-valued base change of a finite morphism of affine schemes has global sections of
-dimension at most the number of generators of the global sections of the source as a module over
-the global sections of the target.
+/-- If `B` is generated by `n` elements as a module over `A`, a base change `D` of `B` along `A → C`
+is generated by `n` elements over `C`. -/
+private theorem exists_span_range_eq_top_of_isPushout {A B C D : Type*} [CommRing A] [CommRing B]
+    [CommRing C] [CommRing D] [Algebra A B] [Algebra A C] [Algebra A D] [Algebra B D] [Algebra C D]
+    [IsScalarTower A B D] [IsScalarTower A C D] [Algebra.IsPushout A C B D] {n : ℕ} (s : Fin n → B)
+    (hs : Submodule.span A (Set.range s) = ⊤) :
+    ∃ t : Fin n → D, Submodule.span C (Set.range t) = ⊤ := by
+  let e : C ⊗[A] B ≃ₗ[C] D := (Algebra.IsPushout.equiv A C B D).toLinearEquiv
+  have h : Submodule.span C (TensorProduct.mk A C B 1 '' Set.range s) = ⊤ := by
+    rw [← Submodule.baseChange_span, hs, Submodule.baseChange_top]
+  have h' := congrArg (Submodule.map e.toLinearMap) h
+  rw [Submodule.map_span, Submodule.map_top, LinearMap.range_eq_top.mpr e.surjective,
+    ← Set.range_comp, ← Set.range_comp] at h'
+  exact ⟨_, h'⟩
 
-The square of global sections is a pushout of commutative rings, so the global sections of the
-base change are the tensor product of those of the source with the field, and the images of the
-generators span it. -/
+/-- Let `T ⟶ V` be a finite morphism of affine schemes such that `Γ(T, ⊤)` is generated by `n`
+elements over `Γ(V, ⊤)`. The base change to the spectrum of a field `K` has a ring of global
+sections of dimension at most `n` over `K`. -/
 theorem finrank_le_of_isPullback_of_isFinite {T V P : Scheme.{u}} {K : Type u} [Field K]
     (π : T ⟶ V) [IsFinite π] [IsAffine V] {c : Spec (.of K) ⟶ V}
     {fst : P ⟶ T} {snd : P ⟶ Spec (.of K)} (sq : IsPullback fst snd π c)
@@ -220,40 +174,22 @@ theorem finrank_le_of_isPullback_of_isFinite {T V P : Scheme.{u}} {K : Type u} [
     .of_algebraMap_eq' (congrArg CommRingCat.Hom.hom hpush.1.1)
   have hpush' : Algebra.IsPushout ↑Γ(V, ⊤) ↑Γ(Spec (.of K), ⊤) ↑Γ(T, ⊤) ↑Γ(P, ⊤) :=
     CommRingCat.isPushout_iff_isPushout.mp hpush
-  set e := (Algebra.IsPushout.equiv ↑Γ(V, ⊤) ↑Γ(Spec (.of K), ⊤) ↑Γ(T, ⊤)
-    ↑Γ(P, ⊤)).toLinearEquiv with he
-  have hspanT : Submodule.span ↑Γ(Spec (.of K), ⊤)
-      (Set.range (fun i : Fin n => (1 : ↑Γ(Spec (.of K), ⊤)) ⊗ₜ[↑Γ(V, ⊤)] s i)) = ⊤ := by
-    have h0 : Submodule.baseChange ↑Γ(Spec (.of K), ⊤)
-        (Submodule.span ↑Γ(V, ⊤) (Set.range s)) = ⊤ := by
-      rw [hs, Submodule.baseChange_top]
-    rw [Submodule.baseChange_span] at h0
-    have himg : (TensorProduct.mk ↑Γ(V, ⊤) ↑Γ(Spec (.of K), ⊤) ↑Γ(T, ⊤) 1) '' Set.range s =
-        Set.range (fun i : Fin n => (1 : ↑Γ(Spec (.of K), ⊤)) ⊗ₜ[↑Γ(V, ⊤)] s i) := by
-      rw [← Set.range_comp]
-      rfl
-    rwa [himg] at h0
-  have hspanP : Submodule.span ↑Γ(Spec (.of K), ⊤)
-      (Set.range (fun i : Fin n => e ((1 : ↑Γ(Spec (.of K), ⊤)) ⊗ₜ[↑Γ(V, ⊤)] s i))) = ⊤ := by
-    have h1 := congrArg (Submodule.map e.toLinearMap) hspanT
-    rw [Submodule.map_span, Submodule.map_top, LinearMap.range_eq_top.mpr e.surjective] at h1
-    rw [← h1, ← Set.range_comp]
-    rfl
+  obtain ⟨t, ht⟩ := exists_span_range_eq_top_of_isPushout
+    (C := Γ(Spec (.of K), ⊤)) (D := Γ(P, ⊤)) s hs
   let algK : Algebra K ↑Γ(Spec (.of K), ⊤) := (Scheme.ΓSpecIso (.of K)).inv.hom.toAlgebra
   let algKP : Algebra K ↑Γ(P, ⊤) := ((Scheme.ΓSpecIso (.of K)).inv ≫ snd.appTop).hom.toAlgebra
   have htowerK : IsScalarTower K ↑Γ(Spec (.of K), ⊤) ↑Γ(P, ⊤) := .of_algebraMap_eq' rfl
   have hsurjK : Function.Surjective (algebraMap K ↑Γ(Spec (.of K), ⊤)) :=
     ((ConcreteCategory.isIso_iff_bijective (Scheme.ΓSpecIso (.of K)).inv).1 inferInstance).2
-  have hspanK : Submodule.span K
-      (Set.range (fun i : Fin n => e ((1 : ↑Γ(Spec (.of K), ⊤)) ⊗ₜ[↑Γ(V, ⊤)] s i))) = ⊤ := by
-    rw [← Submodule.restrictScalars_span K ↑Γ(Spec (.of K), ⊤) hsurjK, hspanP]
-    rfl
+  have hspanK : Submodule.span K (Set.range t) = ⊤ :=
+    (Submodule.restrictScalars_span K ↑Γ(Spec (.of K), ⊤) hsurjK _).symm.trans
+      (congrArg (Submodule.restrictScalars K) ht)
   refine ⟨Module.finite_def.mpr
     (Submodule.fg_iff_exists_fin_generating_family.mpr ⟨n, _, hspanK⟩), ?_⟩
   simpa using finrank_le_of_span_eq_top hspanK
 
-/-- If the image of `U` under `f` lies in `V` and the point `q` misses `V`, then any scheme
-completing `U.ι ≫ f` and `q` to a commutative square has no points. -/
+/-- If `f` maps `U` into `V` and the image of `q : Spec K ⟶ Y` does not lie in `V`, every scheme
+over `U` and `Spec K` with the same morphism to `Y` is empty. -/
 private theorem isEmpty_of_commSq_of_not_range_subset {X Y W : Scheme.{u}} {K : Type u} [Field K]
     (f : X ⟶ Y) {U : X.Opens} {V : Y.Opens} (hUV : U ≤ f ⁻¹ᵁ V) {q : Spec (.of K) ⟶ Y}
     {w₁ : W ⟶ U.toScheme} {w₂ : W ⟶ Spec (.of K)} (sq : CommSq w₁ w₂ (U.ι ≫ f) q)
@@ -269,14 +205,50 @@ private theorem isEmpty_of_commSq_of_not_range_subset {X Y W : Scheme.{u}} {K : 
   rw [Scheme.Opens.range_ι, hzx, ← sq.w]
   simpa using hUV hmem
 
-/-- For a quasi-finite morphism `f` and a pair of affine opens `U` of the source and `V` of the
-target with `f '' U ⊆ V`, there is a bound, independent of the base, on the dimension of the
-global sections of every field-valued base change of `U.ι ≫ f`; moreover every such base change
-is affine.
+/-- Let `v ∘ π ∘ j` be the composite of an open immersion, a finite morphism of affine schemes with
+`n` generators, and a monomorphism. Its base change to the spectrum of a field `K` along a morphism
+that factors through `v` is affine, with a ring of dimension at most `n` over `K`. -/
+private theorem isAffine_and_finrank_le_of_factorization {U T V Y : Scheme.{u}} [IsAffine V]
+    (π : T ⟶ V) [IsFinite π] (j : U ⟶ T) [IsOpenImmersion j] (v : V ⟶ Y) [Mono v]
+    {n : ℕ} (s : Fin n → ↑Γ(T, ⊤))
+    (hs : letI := π.appTop.hom.toAlgebra
+      Submodule.span ↑Γ(V, ⊤) (Set.range s) = ⊤)
+    {K : Type u} [Field K] (q' : Spec (.of K) ⟶ V) {W : Scheme.{u}} {w₁ : W ⟶ U}
+    {w₂ : W ⟶ Spec (.of K)} (sq : IsPullback w₁ w₂ (j ≫ π ≫ v) (q' ≫ v)) :
+    IsAffine W ∧
+      letI : Algebra K ↑Γ(W, ⊤) := ((Scheme.ΓSpecIso (.of K)).inv ≫ w₂.appTop).hom.toAlgebra
+      Module.Finite K ↑Γ(W, ⊤) ∧ Module.finrank K ↑Γ(W, ⊤) ≤ n := by
+  have : IsAffine T := isAffine_of_isAffineHom π
+  have sqD : IsPullback (pullback.fst π q') (pullback.snd π q') π q' :=
+    IsPullback.of_hasPullback π q'
+  have sqD' := CategoryTheory.isPullback_comp_mono sqD v
+  have : IsAffine (pullback π q') := IsAffine.of_isPullback sqD
+  have hDbound := finrank_le_of_isPullback_of_isFinite π sqD s hs
+  have sqE : IsPullback (pullback.fst j (pullback.fst π q'))
+      (pullback.snd j (pullback.fst π q')) j (pullback.fst π q') :=
+    IsPullback.of_hasPullback _ _
+  have hEopen : IsOpenImmersion (pullback.snd j (pullback.fst π q')) :=
+    MorphismProperty.IsStableUnderBaseChange.of_isPullback sqE inferInstance
+  have sqE' : IsPullback (pullback.fst j (pullback.fst π q'))
+      (pullback.snd j (pullback.fst π q') ≫ pullback.snd π q') (j ≫ π ≫ v) (q' ≫ v) :=
+    sqE.paste_vert sqD'
+  obtain ⟨hEaff, hEbound⟩ := isAffine_and_finrank_le_of_isOpenImmersion
+    (pullback.snd π q') (pullback.snd j (pullback.fst π q')) n hDbound
+  set i := IsPullback.isoIsPullback U (Spec (.of K)) sqE' sq with hi
+  have hileg : i.inv ≫ (pullback.snd j (pullback.fst π q') ≫ pullback.snd π q') = w₂ := by
+    rw [← IsPullback.isoIsPullback_hom_snd U (Spec (.of K)) sqE' sq, ← hi,
+      ← Category.assoc, i.inv_hom_id, Category.id_comp]
+  have hisurj : Function.Surjective i.inv.appTop.hom :=
+    ((ConcreteCategory.isIso_iff_bijective
+      (Scheme.Hom.appTop i.inv)).1 (Functor.map_isIso Scheme.Γ i.inv.op)).2
+  refine ⟨isAffine_of_isAffineHom i.inv, ?_⟩
+  have hres := finrank_le_of_surjective_appTop
+    (pullback.snd j (pullback.fst π q') ≫ pullback.snd π q') i.inv hisurj n hEbound
+  rwa [hileg] at hres
 
-The bound is the number of generators of the finite subalgebra produced for the restriction of
-`f` to `U` over `V` by Zariski's main theorem, Tag 03GU. A base change along a point of `V` is
-the base change of the finite half of that factorization, restricted to an open subscheme. -/
+/-- Let `f : X ⟶ Y` be locally of finite type and locally quasi-finite, and let `U` and `V` be
+affine opens with `U ⊆ f⁻¹(V)`. The base changes of `U ⟶ Y` to spectra of fields are affine, and the
+dimensions of their rings are bounded by one natural number. -/
 theorem exists_finrank_fibre_bound_of_affine_pair {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] [LocallyQuasiFinite f] {U : X.Opens} {V : Y.Opens}
     (hU : IsAffineOpen U) (hV : IsAffineOpen V) (hUV : U ≤ f ⁻¹ᵁ V) :
@@ -298,47 +270,15 @@ theorem exists_finrank_fibre_bound_of_affine_pair {X Y : Scheme.{u}} (f : X ⟶ 
   have hcomp : U.ι ≫ f = j ≫ π ≫ V.ι := by
     rw [← Category.assoc, hfac, Scheme.Hom.resLE_comp_ι]
   by_cases hran : Set.range q.base ⊆ Set.range V.ι.base
-  · -- the base point lies in `V`, so `q` factors through `V`
-    set q' := IsOpenImmersion.lift V.ι q hran
-    have hq'fac : q' ≫ V.ι = q := IsOpenImmersion.lift_fac V.ι q hran
-    -- base change of the finite half
-    have sqD : IsPullback (pullback.fst π q') (pullback.snd π q') π q' :=
-      IsPullback.of_hasPullback π q'
-    have sqD' : IsPullback (pullback.fst π q') (pullback.snd π q') (π ≫ V.ι) q := by
-      simpa only [hq'fac] using isPullback_comp_mono sqD V.ι
-    have : IsAffine (pullback π q') := IsAffine.of_isPullback sqD
-    have hDbound := finrank_le_of_isPullback_of_isFinite π sqD s hs
-    -- base change of the open-immersion half
-    have sqE : IsPullback (pullback.fst j (pullback.fst π q'))
-        (pullback.snd j (pullback.fst π q')) j (pullback.fst π q') :=
-      IsPullback.of_hasPullback _ _
-    have hEopen : IsOpenImmersion (pullback.snd j (pullback.fst π q')) :=
-      MorphismProperty.IsStableUnderBaseChange.of_isPullback sqE inferInstance
-    have sqE' : IsPullback (pullback.fst j (pullback.fst π q'))
-        (pullback.snd j (pullback.fst π q') ≫ pullback.snd π q') (U.ι ≫ f) q := by
-      rw [hcomp]
-      exact sqE.paste_vert sqD'
-    obtain ⟨hEaff, hEbound⟩ := isAffine_and_finrank_le_of_isOpenImmersion
-      (pullback.snd π q') (pullback.snd j (pullback.fst π q')) n hDbound
-    -- transport along the canonical isomorphism of the two pullbacks
-    set i := IsPullback.isoIsPullback U.toScheme (Spec (.of K)) sqE' sq with hi
-    have hileg : i.inv ≫ (pullback.snd j (pullback.fst π q') ≫ pullback.snd π q') = w₂ := by
-      rw [← IsPullback.isoIsPullback_hom_snd U.toScheme (Spec (.of K)) sqE' sq, ← hi,
-        ← Category.assoc, i.inv_hom_id, Category.id_comp]
-    have hisurj : Function.Surjective i.inv.appTop.hom :=
-      ((ConcreteCategory.isIso_iff_bijective
-        (Scheme.Hom.appTop i.inv)).1 (Functor.map_isIso Scheme.Γ i.inv.op)).2
-    refine ⟨isAffine_of_isAffineHom i.inv, ?_⟩
-    have hres := finrank_le_of_surjective_appTop
-      (pullback.snd j (pullback.fst π q') ≫ pullback.snd π q') i.inv hisurj n hEbound
-    rwa [hileg] at hres
+  · rw [hcomp, ← IsOpenImmersion.lift_fac V.ι q hran] at sq
+    exact isAffine_and_finrank_le_of_factorization π j V.ι s hs _ sq
   · -- the base point misses `V`, so the base change has no points
     have : IsEmpty W := isEmpty_of_commSq_of_not_range_subset f hUV sq.toCommSq hran
     obtain ⟨hfin, hz⟩ := finrank_eq_zero_of_isEmpty w₂
     exact ⟨inferInstance, hfin, hz.le.trans n.zero_le⟩
 
-/-- The affine neighbourhood data used to cover the source: for every point of the source there
-is an affine open containing it whose image lies in an affine open of the target. -/
+/-- Every point of the source has an affine open neighbourhood that is mapped into an affine open of
+the target. -/
 private theorem exists_affine_pair {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) :
     ∃ (U : X.Opens) (V : Y.Opens), IsAffineOpen U ∧ IsAffineOpen V ∧ x ∈ U ∧ U ≤ f ⁻¹ᵁ V := by
   obtain ⟨_, ⟨V, hV, rfl⟩, hfxV, -⟩ :=
@@ -347,21 +287,21 @@ private theorem exists_affine_pair {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) :
     X.isBasis_affineOpens.exists_subset_of_mem_open hfxV (f ⁻¹ᵁ V).isOpen
   exact ⟨U, V, hU, hV, hxU, hUV⟩
 
-/-- A choice of affine neighbourhood data at each point of the source. -/
+/-- A choice of affine opens as in `exists_affine_pair`. -/
 private noncomputable def affinePair {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) :
     {p : X.Opens × Y.Opens // IsAffineOpen p.1 ∧ IsAffineOpen p.2 ∧ x ∈ p.1 ∧ p.1 ≤ f ⁻¹ᵁ p.2} :=
   Classical.choice (show Nonempty _ from by
     obtain ⟨U, V, hU, hV, hxU, hUV⟩ := exists_affine_pair f x
     exact ⟨⟨(U, V), hU, hV, hxU, hUV⟩⟩)
 
-/-- The open cover of the source by the chosen affine neighbourhoods. -/
+/-- The open cover of the source by the affine opens of `affinePair`. -/
 private noncomputable def affinePairCover {X Y : Scheme.{u}} (f : X ⟶ Y) : X.OpenCover :=
   Scheme.Cover.mkOfCovers (J := X) (obj := fun x => (affinePair f x).1.1.toScheme)
     (map := fun x => (affinePair f x).1.1.ι)
     (fun x => ⟨x, ⟨x, (affinePair f x).2.2.2.1⟩, rfl⟩)
 
-/-- The `i`-th member of the open cover of a pullback induced by an open cover of the left factor
-lies over the right factor through the second projection of the corresponding pullback. -/
+/-- The members of the open cover of `X ×_Z Y` given by an open cover of `X`, followed by the
+projection to `Y`, are the projections of the members' fibre products. -/
 private theorem openCoverOfLeft_f_snd {X Y Z : Scheme.{u}} (𝒰 : X.OpenCover)
     (f : X ⟶ Z) (g : Y ⟶ Z) (i : 𝒰.I₀) :
     (Scheme.Pullback.openCoverOfLeft 𝒰 f g).f i ≫ pullback.snd f g =
@@ -370,14 +310,27 @@ private theorem openCoverOfLeft_f_snd {X Y Z : Scheme.{u}} (𝒰 : X.OpenCover)
       (by rw [Category.comp_id, Category.id_comp]) ≫ pullback.snd f g = _
   rw [pullback.lift_snd, Category.comp_id]
 
-/-- A locally quasi-finite morphism whose source has a finite open cover on each member of which
-the global sections of every field-valued base change are affine and of dimension at most `n i`
-has fibre degrees bounded by the sum of the `n i`.
+/-- If the base changes of a member of an open cover of `X` to the spectrum of a field `K` are
+affine with rings of dimension at most `n`, so is the member of the induced open cover of
+`X ×_Y Spec K`. -/
+private theorem isAffine_and_finrank_le_openCoverOfLeft {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (𝒰 : X.OpenCover) {K : Type u} [Field K] (q : Spec (.of K) ⟶ Y) (i : 𝒰.I₀) {n : ℕ}
+    (h : IsPullback (pullback.fst (𝒰.f i ≫ f) q) (pullback.snd (𝒰.f i ≫ f) q) (𝒰.f i ≫ f) q →
+      IsAffine (pullback (𝒰.f i ≫ f) q) ∧
+        letI := ((Scheme.ΓSpecIso (.of K)).inv ≫ (pullback.snd (𝒰.f i ≫ f) q).appTop).hom.toAlgebra
+        Module.Finite K ↑Γ(pullback (𝒰.f i ≫ f) q, ⊤) ∧
+          Module.finrank K ↑Γ(pullback (𝒰.f i ≫ f) q, ⊤) ≤ n) :
+    IsAffine ((Scheme.Pullback.openCoverOfLeft 𝒰 f q).X i) ∧
+      letI := ((Scheme.ΓSpecIso (.of K)).inv ≫
+        ((Scheme.Pullback.openCoverOfLeft 𝒰 f q).f i ≫ pullback.snd f q).appTop).hom.toAlgebra
+      Module.Finite K ↑Γ((Scheme.Pullback.openCoverOfLeft 𝒰 f q).X i, ⊤) ∧
+        Module.finrank K ↑Γ((Scheme.Pullback.openCoverOfLeft 𝒰 f q).X i, ⊤) ≤ n := by
+  rw [openCoverOfLeft_f_snd 𝒰 f q i]
+  exact h (IsPullback.of_hasPullback _ _)
 
-The fibre over a point is covered by the base changes of the members of the cover, so its global
-sections are finite dimensional of dimension at most that sum; being quasi-compact and locally
-quasi-finite over the Artinian spectrum of the residue field, the fibre is a finite scheme and
-its degree is exactly that dimension. -/
+/-- Let `f` be locally quasi-finite and let the source have a finite open cover whose members `i`
+have affine base changes to spectra of fields with rings of dimension at most `n i`. Then the
+degrees of the fibres of `f` are bounded by the sum of the `n i`. -/
 theorem boundsFiberDegrees_of_openCover_of_finrank_le {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyQuasiFinite f]
     (𝒰 : X.OpenCover) [Fintype 𝒰.I₀] (n : 𝒰.I₀ → ℕ)
@@ -392,34 +345,14 @@ theorem boundsFiberDegrees_of_openCover_of_finrank_le {X Y : Scheme.{u}} (f : X 
   intro y
   let : Fintype (Scheme.Pullback.openCoverOfLeft 𝒰 f (Y.fromSpecResidueField y)).I₀ :=
     inferInstanceAs (Fintype 𝒰.I₀)
-  have hleg : ∀ i : 𝒰.I₀,
-      (Scheme.Pullback.openCoverOfLeft 𝒰 f (Y.fromSpecResidueField y)).f i ≫
-          f.fiberToSpecResidueField y =
-        pullback.snd (𝒰.f i ≫ f) (Y.fromSpecResidueField y) :=
-    openCoverOfLeft_f_snd 𝒰 f _
-  have hchart : ∀ i : 𝒰.I₀,
-      IsAffine ((Scheme.Pullback.openCoverOfLeft 𝒰 f (Y.fromSpecResidueField y)).X i) ∧
-      let : Algebra ↑(Y.residueField y)
-          ↑Γ((Scheme.Pullback.openCoverOfLeft 𝒰 f (Y.fromSpecResidueField y)).X i, ⊤) :=
-        ((Scheme.ΓSpecIso (Y.residueField y)).inv ≫
-          ((Scheme.Pullback.openCoverOfLeft 𝒰 f (Y.fromSpecResidueField y)).f i ≫
-            f.fiberToSpecResidueField y).appTop).hom.toAlgebra
-      Module.Finite ↑(Y.residueField y)
-          ↑Γ((Scheme.Pullback.openCoverOfLeft 𝒰 f (Y.fromSpecResidueField y)).X i, ⊤) ∧
-        Module.finrank ↑(Y.residueField y)
-          ↑Γ((Scheme.Pullback.openCoverOfLeft 𝒰 f (Y.fromSpecResidueField y)).X i, ⊤) ≤ n i := by
-    intro i
-    have hi := h i ↑(Y.residueField y) inferInstance (Y.fromSpecResidueField y)
-      (pullback (𝒰.f i ≫ f) (Y.fromSpecResidueField y))
-      (pullback.fst (𝒰.f i ≫ f) (Y.fromSpecResidueField y))
-      (pullback.snd (𝒰.f i ≫ f) (Y.fromSpecResidueField y))
-      (IsPullback.of_hasPullback _ _)
-    rwa [← hleg i] at hi
+  have hchart := fun i =>
+    isAffine_and_finrank_le_openCoverOfLeft f 𝒰 (Y.fromSpecResidueField y) i (h i _ _ _ _ _ _)
   have hsections := finrank_le_sum_of_openCover (f.fiberToSpecResidueField y)
     (Scheme.Pullback.openCoverOfLeft 𝒰 f (Y.fromSpecResidueField y)) n fun i => (hchart i).2
   have : ∀ i, CompactSpace
       ((Scheme.Pullback.openCoverOfLeft 𝒰 f (Y.fromSpecResidueField y)).X i) := fun i => by
-    have := (hchart i).1
+    have : IsAffine ((Scheme.Pullback.openCoverOfLeft 𝒰 f (Y.fromSpecResidueField y)).X i) :=
+      (hchart i).1
     infer_instance
   have : CompactSpace (f.fiber y) :=
     Scheme.OpenCover.compactSpace (Scheme.Pullback.openCoverOfLeft 𝒰 f
@@ -437,8 +370,8 @@ theorem boundsFiberDegrees_of_openCover_of_finrank_le {X Y : Scheme.{u}} (f : X 
       (Module.finrank ↑(Y.residueField y) ↑Γ(f.fiber y, ⊤))
       ⟨Module.finBasisOfFinrankEq ↑(Y.residueField y) ↑Γ(f.fiber y, ⊤) rfl⟩⟩
 
-/-- **Stacks 03JA.** A locally quasi-finite morphism of finite type whose source is quasi-compact
-has universally bounded fibres. -/
+/-- **Stacks 03JA.** A locally quasi-finite morphism of finite type with quasi-compact source has
+universally bounded fibres. -/
 @[stacks 03JA]
 theorem hasUniversallyBoundedFibers_of_locallyQuasiFinite {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] [LocallyQuasiFinite f] [CompactSpace X] :

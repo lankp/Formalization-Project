@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineOverFromAffineChartsAlgebraic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
@@ -13,43 +14,16 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChart
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SchematicLocusRelativeSizeBound
 
 /-!
-# A sheaf over an algebraic space which is affine over its affine charts
-
-Let `X` be an algebraic space over `S` and `π : F ⟶ X` a morphism from an fppf sheaf `F` whose
-base change to every affine étale chart `V` of `X` is represented by an affine scheme `W_V`.  This
-file shows that `F` is an algebraic space and `π` is affine, provided the sizes of the `W_V` are
-bounded by one cardinal below the cutoff of the site.
+# Sheaves that are affine over the affine opens of an atlas
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas`: the statement
-  over the affine opens of one surjective étale atlas `U ⟶ X`.
-
-## Implementation notes
-
-**The proof.**  Over an affine open `V` of the atlas `U` the base change `F ×_X V` is the affine
-scheme `W_V`, so `F ×_X U` is glued from the `W_V` along the affine opens of `U`
-(`AlgebraicGeometry.Space.exists_representing_over_of_openCover_of_size_le`) and is a scheme
-affine over `U`.  Affine morphisms descend effectively along surjective étale morphisms
-(`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isAffineHom`), so Stacks 03I2
-(`AlgebraicGeometry.Space.isAlgebraicSpace_and_presheaf_of_surjectiveEtaleChart_of_descent`)
-makes `F` an algebraic space and `π` representable and affine.
-
-**Why the uniform size bound `μ` is needed.**  Without it the statement is false in this
-size-bounded site.  The cutoff `κ` of a big fppf site is a strong limit of uncountable
-cofinality, but need not be regular: take `κ = ℶ_{ω₁}`.  Let `X` be the disjoint union of `ω₁`
-copies of `Spec 𝔽_p` (an object of the site) and `K_α`, `α < ω₁`, fields with `#K_α` cofinal in
-`κ`; let `F` be the functor of points of the scheme `∐_α Spec K_α` over `X`, restricted to the
-site.  An affine étale chart of `X` is quasi-compact, so meets finitely many components, and the
-base change of `F` to it is an affine object of the site.  But `F` has no atlas in the site: a
-surjective étale scheme over `Spec K_α` has residue fields of cardinality at least `#K_α`, so an
-atlas of `F` would have size at least `κ`.  The gluing of the `W_V` over the affine opens of an
-atlas needs exactly a bound on their sizes uniform below the cutoff, because the number of those
-opens may reach the cofinality of `κ`.
+* `AlgebraicGeometry.Space.isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas`: a sheaf over an
+  algebraic space whose base changes to the affine opens of an atlas are affine schemes of bounded
+  size is an algebraic space, affine over the base.
 
 ## References
 
-* [Stacks Project, Tag 03I2](https://stacks.math.columbia.edu/tag/03I2)
 * [Stacks Project, Tag 03WG](https://stacks.math.columbia.edu/tag/03WG)
 * [Stacks Project, Tag 081V](https://stacks.math.columbia.edu/tag/081V)
 -/
@@ -64,12 +38,47 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **A sheaf over an algebraic space which is a bounded affine scheme over the affine opens of an
-atlas is an algebraic space, affine over the base.**  Let `a : U ⟶ Y` be a surjective étale atlas
-of an algebraic space `Y` and `π : F ⟶ Y` a morphism from an fppf sheaf.  If over every affine open
-`V` of `U` the base change of `π` along `V ⟶ U ⟶ Y` is represented by an affine scheme of size at
-most `μ`, for one cardinal `μ` below the cutoff, then `F` is an algebraic space and `π` is
-representable with affine represented base changes. -/
+/-- Let `F` be a sheaf over an algebraic space `Y` whose base changes to the affine opens of an
+atlas `U` are affine schemes of size at most `μ`, for a cardinal `μ` below the cutoff.  The base
+change of `F` to `U` is representable and affine over `U`. -/
+private theorem presheaf_isAffineHom_pullback_snd
+    {Y F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
+    (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F) (π : F ⟶ Y)
+    {U : BigFppfOver B S hS} {a : yoneda.obj U ⟶ Y} {μ : Cardinal.{u}} (hμ : μ < B.cutoff)
+    (h : ∀ (V : BigFppfOver B S hS) (u : V ⟶ U),
+      _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map u) →
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V) →
+      ∃ (W : BigFppfOver B S hS) (p : yoneda.obj W ⟶ F) (q : W ⟶ V),
+        IsPullback p (yoneda.map q) π (yoneda.map u ≫ a) ∧
+          IsAffine ((BigFppfOver.toScheme B S hS).obj W) ∧
+          ((BigFppfOver.toScheme B S hS).obj W).size ≤ μ) :
+    (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsAffineHom.{u} :
+      MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf (pullback.snd π a) := by
+  have : MorphismProperty.RespectsIso (@_root_.AlgebraicGeometry.IsAffineHom.{u}) :=
+    MorphismProperty.IsStableUnderBaseChange.respectsIso
+  choose V u hu hurange hV using fun O ↦ BigFppfOver.exists_affineOpen_restrict B S hS U O
+  choose W p q hpb hW hWsize using fun O ↦ h (V O) (u O) (hu O) (hV O)
+  have hpbU := IsPullback.of_hasPullback π a
+  obtain ⟨Y₀, e, P, hP, hQP⟩ := exists_representing_over_of_openCover_of_size_le B S hS
+    isZariskiLocalAtTarget_isAffineHom
+    (BigFppfOver.isSheaf_pullback_yoneda_obj π a hF hY.isSheaf) (pullback.snd π a) hu
+    (fun y ↦ by
+      obtain ⟨O, hO⟩ := TopologicalSpace.Opens.mem_iSup.1
+        ((iSup_affineOpens_eq_top ((BigFppfOver.toScheme B S hS).obj U)).ge (Set.mem_univ y))
+      exact ⟨O, by rwa [hurange O]⟩)
+    (fun O ↦ IsPullback.of_right' (hpb O) hpbU)
+    (fun O ↦ by
+      have := hV O
+      have := hW O
+      infer_instance)
+    hμ hWsize
+  rw [show pullback.snd π a = e.hom ≫ yoneda.map P by rw [← hP, Iso.hom_inv_id_assoc]]
+  exact MorphismProperty.RespectsIso.precomp _ e.hom _
+    ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ P).2 hQP)
+
+/-- Let `F` be a sheaf over an algebraic space `Y` whose base changes to the affine opens of a
+surjective étale atlas are affine schemes of size at most `μ`, for a cardinal `μ` below the cutoff.
+Then `F` is an algebraic space, representable and affine over `Y`. -/
 theorem isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas
     {Y F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
     (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F) (π : F ⟶ Y)
@@ -89,44 +98,11 @@ theorem isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas
     IsAlgebraicSpace B S hS F ∧
       (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsAffineHom.{u} :
         MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf π := by
-  have hRI : MorphismProperty.RespectsIso (@_root_.AlgebraicGeometry.IsAffineHom.{u}) :=
+  have : MorphismProperty.RespectsIso (@_root_.AlgebraicGeometry.IsAffineHom.{u}) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
-  -- the affine opens of the atlas, as objects of the site
-  choose V u hu hurange hVaff using
-    fun O => BigFppfOver.exists_affineOpen_restrict B S hS U O
-  choose W p q hpb hWaff hWsize using fun O => h (V O) (u O) (hu O) (hVaff O)
-  have hpbU : IsPullback (pullback.fst π a) (pullback.snd π a) π a := IsPullback.of_hasPullback π a
-  -- over each affine open, the base change of `F ×_Y U ⟶ U` is the affine scheme `W`
-  have hpb' : ∀ O, IsPullback (hpbU.lift (p O) (yoneda.map (q O) ≫ yoneda.map (u O))
-      (by rw [(hpb O).w, Category.assoc])) (yoneda.map (q O)) (pullback.snd π a)
-      (yoneda.map (u O)) := fun O => IsPullback.of_right' (hpb O) hpbU
-  have hQp : ∀ O, _root_.AlgebraicGeometry.IsAffineHom
-      ((BigFppfOver.toScheme B S hS).map (q O)) := fun O => by
-    have := hVaff O
-    have := hWaff O
-    infer_instance
-  obtain ⟨Y₀, e, P, hP, hQP⟩ := exists_representing_over_of_openCover_of_size_le B S hS
-    isZariskiLocalAtTarget_isAffineHom
-    (BigFppfOver.isSheaf_pullback_yoneda_obj π a hF hY.isSheaf) (pullback.snd π a)
-    hu (fun y => by
-      have hy : y ∈ (⊤ : ((BigFppfOver.toScheme B S hS).obj U).Opens) := trivial
-      rw [← iSup_affineOpens_eq_top] at hy
-      obtain ⟨O, hO⟩ := TopologicalSpace.Opens.mem_iSup.1 hy
-      exact ⟨O, by rw [hurange O]; exact hO⟩)
-    hpb' hQp hμ hWsize
-  -- so `F ×_Y U ⟶ U` is representable and affine
-  have hV : (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsAffineHom.{u} :
-      MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf
-        (pullback.snd π a) := by
-    have h1 : (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsAffineHom.{u} :
-        MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map P) :=
-      (presheaf_yoneda_map_iff B S hS inferInstance P).2 hQP
-    have h2 : pullback.snd π a = e.hom ≫ yoneda.map P := by
-      rw [← hP, Iso.hom_inv_id_assoc]
-    rw [h2]
-    exact MorphismProperty.RespectsIso.precomp _ e.hom _ h1
   exact isAlgebraicSpace_and_presheaf_of_surjectiveEtaleChart_of_descent
-    (isEffectiveDescentAlongSurjectiveEtale_isAffineHom B S hS) hF hY hs he hV
+    (isEffectiveDescentAlongSurjectiveEtale_isAffineHom B S hS) hF hY hs he
+      (presheaf_isAffineHom_pullback_snd B S hS hY hF π hμ h)
 
 end AlgebraicGeometry.Space
 

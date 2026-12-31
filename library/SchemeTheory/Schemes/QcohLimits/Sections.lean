@@ -2,47 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QcohLimits/Sections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
 
 /-!
 # Sections of a kernel of a morphism of modules on a scheme
 
-Let `X` be a scheme and let `φ : M ⟶ N` be a morphism of `𝒪_X`-modules.  Limits of sheaves of
-modules are computed on sections, so for every open `W` the sections `Γ(kernel φ, W)` are the
-kernel of the map `φ.app W` on sections. In particular the map on sections induced by
-`kernel.ι φ` is injective, and the pair of maps on sections induced by `kernel.ι φ` and `φ` is
-exact.
+Let `φ : M ⟶ N` be a morphism of `𝒪_X`-modules on a scheme `X`.  The sections of `kernel φ` over an
+open are the kernel of the map on sections.
 
-The file also contains the map on sections of a morphism of modules, as a linear map over the
-sections of the structure sheaf on an open containing the one in question, and the linear
-equivalence onto a kernel provided by an injective linear map which is exact at its target.
+## Main definitions
+
+* `DCAG.AlgebraicGeometry.QcohLimits.appₗ`, `DCAG.AlgebraicGeometry.QcohLimits.appOfLEₗ`: the map on
+  the sections over `U`, or over an open `W ≤ U`, as a `Γ(X, U)`-linear map
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.QcohLimits.injective_app_kernel_ι` and
-  `DCAG.AlgebraicGeometry.QcohLimits.exact_app_kernel`: the two facts about sections of a
-  kernel described above.
-* `DCAG.AlgebraicGeometry.QcohLimits.appₗ` and
-  `DCAG.AlgebraicGeometry.QcohLimits.appOfLEₗ`: the map on sections of a morphism of
-  `𝒪_X`-modules as a linear map over `Γ(X, U)`, for sections over `U` itself and for sections
-  over an open `W ≤ U`.
-* `DCAG.AlgebraicGeometry.QcohLimits.kerEquivOfExact`: an injective linear map whose image is
-  the kernel of a second map is a linear equivalence onto that kernel.
+* `DCAG.AlgebraicGeometry.QcohLimits.injective_app_kernel_ι`
+* `DCAG.AlgebraicGeometry.QcohLimits.exact_app_kernel`
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 
 universe u
-
-noncomputable section
 
 namespace DCAG.AlgebraicGeometry.QcohLimits
 
@@ -150,7 +140,3 @@ def kerEquivOfExact {R A B C : Type u} [CommRing R] [AddCommGroup A] [AddCommGro
     ⟨fun _ _ h ↦ hinj (congrArg Subtype.val h), fun b ↦ ((hex b.1).mp b.2).imp fun _ ↦ Subtype.ext⟩
 
 end DCAG.AlgebraicGeometry.QcohLimits
-
-end
-
-end

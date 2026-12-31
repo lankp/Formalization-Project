@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/ZariskiTopology/StandardCoverings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -12,13 +13,10 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Standard Zariski coverings
 
-A standard Zariski covering of an affine scheme is a finite Zariski covering whose
-members identify with standard affine opens of the scheme.
-
 ## Main definitions
 
-* `AlgebraicGeometry.IsStandardZariskiCovering` is the predicate that a Zariski covering is
-  finite and each of its maps identifies its source with a basic open of the target.
+* `AlgebraicGeometry.IsStandardZariskiCovering`: a finite covering of an affine scheme by standard
+  opens.
 
 ## References
 
@@ -33,9 +31,10 @@ universe u v
 
 namespace AlgebraicGeometry
 
-/-- A Zariski covering of an affine scheme `T` is standard if it has finitely many members and
-every member identifies with a standard affine open `T.basicOpen f` of the target. -/
-@[stacks 020R] public abbrev IsStandardZariskiCovering {T : Scheme.{u}} [IsAffine T]
+/-- A Zariski covering of an affine scheme `T` is standard if it is finite and every member is a
+standard open `D(f)` of `T`.  It is an abbreviation, so that a proof is a pair. -/
+@[stacks 020R]
+abbrev IsStandardZariskiCovering {T : Scheme.{u}} [IsAffine T]
     (𝒰 : T.Cover.{v} Scheme.zariskiPrecoverage) : Prop :=
   Finite 𝒰.I₀ ∧ ∀ j, ∃ f : Γ(T, ⊤), ∃ e : 𝒰.X j ≅ (T.basicOpen f).toScheme,
     𝒰.f j = e.hom ≫ (T.basicOpen f).ι

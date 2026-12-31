@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/ProjectiveResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.CategoryTheory.Abelian.Projective.Extend
 public import Preliminaries.MoreOnAlgebra.KFlat.Flat
@@ -13,13 +14,8 @@ public import Preliminaries.MoreOnAlgebra.KFlat.Flat
 /-!
 # The cochain complex of a projective resolution is K-flat
 
-A projective resolution of an `R`-module is, read as a cochain complex concentrated in
-nonpositive degrees, a bounded above complex of projective — hence flat — modules, so
-`CochainComplex.KFlat.kFlat_of_flat` (Stacks 064K) applies to it.
-
-This is the statement every computation of `Tor` through a projective resolution needs in order
-to use a K-flat model, and it is kept here, next to Stacks 064K itself, rather than restated in
-each such file.
+A projective resolution of a module over a commutative ring, as a cochain complex in nonpositive
+degrees, is K-flat.
 
 ## Main results
 
@@ -31,17 +27,16 @@ each such file.
 * [Stacks Project, Tag 064K](https://stacks.math.columbia.edu/tag/064K)
 -/
 
-open CategoryTheory
-
 @[expose] public section
+
+open CategoryTheory
 
 namespace CochainComplex.KFlat
 
 universe u v
 
-/-- **The cochain complex of a projective resolution is K-flat.** Its terms are projective,
-hence flat, and it is concentrated in nonpositive degrees, so Stacks 064K applies. -/
-public theorem kFlat_projectiveResolution {R : Type u} [CommRing R]
+/-- The cochain complex of a projective resolution is K-flat. -/
+theorem kFlat_projectiveResolution {R : Type u} [CommRing R]
     {X : ModuleCat.{max u v} R} (Q : ProjectiveResolution X) : Q.cochainComplex.KFlat := by
   have : ∀ n : ℤ, Module.Flat R (Q.cochainComplex.X n) := fun n ↦ by
     have : Module.Projective R (Q.cochainComplex.X n) :=
@@ -50,5 +45,3 @@ public theorem kFlat_projectiveResolution {R : Type u} [CommRing R]
   exact CochainComplex.KFlat.kFlat_of_flat Q.cochainComplex 0
 
 end CochainComplex.KFlat
-
-end

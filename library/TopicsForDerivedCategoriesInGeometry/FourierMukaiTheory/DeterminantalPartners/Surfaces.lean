@@ -62,7 +62,7 @@ variable (S : Scheme.{u})
 theorem isFiniteLocallyFreeOfRank_twistOne_biprod_twistTwo :
     SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (twistOne S ⊞ twistTwo S : (projectiveThreeSpace S).Modules) 2 :=
-  have h : AlgebraicGeometry.SheafOfModules.IsInvertible (projectiveThreeSpace S).presheaf
+  have h : DCAG.SheafOfModules.IsInvertible (projectiveThreeSpace S).presheaf
     (projectiveThreeSpace S).ringCatSheaf.property (twistOne S) :=
     isInvertible_tautologicalDatumTwist _
   Scheme.Modules.isFiniteLocallyFreeOfRank_biprod_of_isInvertible _ _ h
@@ -154,7 +154,7 @@ instance : IsProper (structureMorphism Q) :=
 
 /-- The surfaces are closed subschemes of a projective space. -/
 theorem isHProjective_structureMorphism :
-    DCAG.HProjective.IsHProjective (structureMorphism Q) :=
+    AlgebraicGeometry.IsProjectiveMorphism (structureMorphism Q) :=
   isHProjective_projectiveBundleToBase_comp _ _
 
 end StructureMorphism

@@ -2,46 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/DescentSituationMorphismDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingMorphisms
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Isomorphism
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ApproximationSteps
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.Perfect.Limits
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SeparationAxioms
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 
 /-!
-# A morphism over a stage of Situation 084R as a morphism descent system
+# A morphism over the stage of a descent situation
 
-Situation 084R, carried by `AlgebraicGeometry.Space.DescentSituation`, fixes a directed inverse
-system of quasi-compact and quasi-separated algebraic spaces over `S` with affine transition
-morphisms, a chosen limit and a chosen stage. Situation 084W, carried by
-`AlgebraicGeometry.Space.MorphismDescentSystem`, fixes the same data together with a morphism of
-quasi-compact quasi-separated algebraic spaces over the chosen stage.
-
-This file reads a morphism over the chosen stage of a descent situation as a morphism descent
-system, and as a situation of Stacks 084W in the sense of
-`AlgebraicGeometry.Space.MorphismDescentSituation`.
+The situation of [Stacks Project, Tag 084R], `AlgebraicGeometry.Space.DescentSituation`, consists of
+a directed system of quasi-compact and quasi-separated algebraic spaces over `S` with affine
+transition morphisms, a limit and a stage. With a morphism of quasi-compact and quasi-separated
+algebraic spaces over the stage it gives the situation of [Stacks Project, Tag 084W].
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.DescentSituation.morphismDescentSystem`: the morphism descent system
-  of a morphism between two algebraic spaces of finite presentation over the chosen stage of a
-  descent situation, given a bound on the size of the index.
-* `AlgebraicGeometry.Space.DescentSituation.morphismDescentSituation`: the same morphism as a
-  situation of Stacks 084W, with no bound on the index.
+* `AlgebraicGeometry.Space.DescentSituation.morphismDescentSystem`: the situation of [Stacks
+  Project, Tag 084W] attached to a morphism `f₀ : X₀ ⟶ Y₀` of algebraic spaces of finite
+  presentation over the chosen stage of a descent situation, for an index with
+  `#I < B.cutoff.ord.cof`.
+* `AlgebraicGeometry.Space.DescentSituation.morphismDescentSituation`: the situation of [Stacks
+  Project, Tag 084W] attached to a morphism `f₀ : X₀ ⟶ Y₀` of algebraic spaces of finite
+  presentation over the chosen stage of a descent situation, with no bound on the size of the index.
 
 ## Main results
 
-* `DescentSituation.exists_isIso_mapAt_of_isIso_mapLimit`,
-  `DescentSituation.exists_isIso_mapAt_of_isIso_mapLimit_of_isSiteSmall` and
-  `DescentSituation.exists_isIso_mapAt_of_isIso_mapLimit_of_siteContainsBaseChangeLimits`:
-  Stacks 084S in Situation 084R. A morphism locally of finite presentation between algebraic
-  spaces of finite presentation over the chosen stage whose base change to the limit is an
-  isomorphism has an isomorphism as its base change to some later stage.
+* `AlgebraicGeometry.Space.DescentSituation.exists_isIso_mapAt_of_isIso_mapLimit`: [Stacks Project,
+  Tag 084S] in Situation 084R. Let `f₀ : X₀ ⟶ Y₀` be a morphism of algebraic spaces of finite
+  presentation over the chosen stage of a descent situation. If `f₀` is locally of finite
+  presentation and its base change to the limit is an isomorphism, then its base change to some
+  later stage is an isomorphism.
 
 ## References
 
@@ -63,19 +70,18 @@ namespace AlgebraicGeometry.Space
 namespace DescentSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
-  (D : DescentSituation B S hS hZ I)
+  {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
+  (D : DescentSituation B S hS I)
 
-/-- The morphism descent system of a morphism over the chosen stage of a descent situation: given
-two algebraic spaces of finite presentation over the stage of a descent situation, a morphism
-between them over the stage, and the bound `#I < B.cutoff.ord.cof` on the index, the situation
-of Stacks 084W attached to that morphism. -/
+/-- The situation of [Stacks Project, Tag 084W] attached to a morphism `f₀ : X₀ ⟶ Y₀` of algebraic
+spaces of finite presentation over the chosen stage of a descent situation, for an index with
+`#I < B.cutoff.ord.cof`. -/
 noncomputable def morphismDescentSystem (hI : #I < B.cutoff.ord.cof)
     (X₀ Y₀ : Over (D.system.obj (op D.base)))
     (hX₀ : IsAlgebraicSpace B S hS X₀.left) (hY₀ : IsAlgebraicSpace B S hS Y₀.left)
     (hX₀fp : IsFinitePresentation B S hS X₀.hom)
     (hY₀fp : IsFinitePresentation B S hS Y₀.hom) (f₀ : X₀ ⟶ Y₀) :
-    MorphismDescentSystem B S hS hZ I where
+    MorphismDescentSystem B S hS I where
   base := D.system
   indexSize := hI
   base_isAlgebraicSpace := D.algebraicSpace
@@ -98,13 +104,13 @@ noncomputable def morphismDescentSystem (hI : #I < B.cutoff.ord.cof)
     isQuasiCompactSpace_of_isFinitePresentation B S hS X₀.hom (D.algebraicSpace D.base)
       (D.quasiCompact D.base) hX₀fp
   source₀_quasiSeparated :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hX₀ (D.quasiSeparated D.base)
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hX₀ (D.quasiSeparated D.base)
       hX₀fp.2.2
   target₀_quasiCompact :=
     isQuasiCompactSpace_of_isFinitePresentation B S hS Y₀.hom (D.algebraicSpace D.base)
       (D.quasiCompact D.base) hY₀fp
   target₀_quasiSeparated :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hY₀ (D.quasiSeparated D.base)
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hY₀ (D.quasiSeparated D.base)
       hY₀fp.2.2
 
 section Data
@@ -153,10 +159,10 @@ theorem morphismDescentSystem_map₀ :
 
 end Data
 
-/-- **Stacks 084S in Situation 084R.** Let `f₀ : X₀ ⟶ Y₀` be a morphism between two algebraic
-spaces of finite presentation over the chosen stage of a descent situation. If `f₀` is locally
-of finite presentation and its base change to the limit is an isomorphism, then its base change
-to some later stage is an isomorphism. -/
+/-- [Stacks Project, Tag 084S] in Situation 084R. Let `f₀ : X₀ ⟶ Y₀` be a morphism of algebraic
+spaces of finite presentation over the chosen stage of a descent situation. If `f₀` is locally of
+finite presentation and its base change to the limit is an isomorphism, then its base change to some
+later stage is an isomorphism. -/
 theorem exists_isIso_mapAt_of_isIso_mapLimit (hI : #I < B.cutoff.ord.cof)
     (X₀ Y₀ : Over (D.system.obj (op D.base)))
     (hX₀ : IsAlgebraicSpace B S hS X₀.left) (hY₀ : IsAlgebraicSpace B S hS Y₀.left)
@@ -168,22 +174,17 @@ theorem exists_isIso_mapAt_of_isIso_mapLimit (hI : #I < B.cutoff.ord.cof)
       IsIso ((D.morphismDescentSystem hI X₀ Y₀ hX₀ hY₀ hX₀fp hY₀fp f₀).mapAt i hi) :=
   MorphismDescentSystem.exists_isIso_mapAt _ hiso hfp
 
-/-! ### Asking nothing of the index
+/-! ### Systems with an arbitrary index -/
 
-The same construction as a situation of Stacks 084W in the sense of
-`AlgebraicGeometry.Space.MorphismDescentSituation`, which needs no bound on the index, and
-Stacks 084S for it under smallness of the system for the site. -/
-
-/-- A morphism over the chosen stage of a descent situation as a situation of Stacks 084W: given
-two algebraic spaces of finite presentation over the stage of a descent situation and a morphism
-between them over the stage, the situation of Stacks 084W attached to that morphism, with no
-bound on the size of the index. -/
+/-- The situation of [Stacks Project, Tag 084W] attached to a morphism `f₀ : X₀ ⟶ Y₀` of algebraic
+spaces of finite presentation over the chosen stage of a descent situation, with no bound on the
+size of the index. -/
 noncomputable def morphismDescentSituation
     (X₀ Y₀ : Over (D.system.obj (op D.base)))
     (hX₀ : IsAlgebraicSpace B S hS X₀.left) (hY₀ : IsAlgebraicSpace B S hS Y₀.left)
     (hX₀fp : IsFinitePresentation B S hS X₀.hom)
     (hY₀fp : IsFinitePresentation B S hS Y₀.hom) (f₀ : X₀ ⟶ Y₀) :
-    MorphismDescentSituation B S hS hZ I where
+    MorphismDescentSituation B S hS I where
   base := D.system
   base_isAlgebraicSpace := D.algebraicSpace
   transition_affine := D.transition_affine
@@ -205,13 +206,13 @@ noncomputable def morphismDescentSituation
     isQuasiCompactSpace_of_isFinitePresentation B S hS X₀.hom (D.algebraicSpace D.base)
       (D.quasiCompact D.base) hX₀fp
   source₀_quasiSeparated :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hX₀ (D.quasiSeparated D.base)
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hX₀ (D.quasiSeparated D.base)
       hX₀fp.2.2
   target₀_quasiCompact :=
     isQuasiCompactSpace_of_isFinitePresentation B S hS Y₀.hom (D.algebraicSpace D.base)
       (D.quasiCompact D.base) hY₀fp
   target₀_quasiSeparated :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hY₀ (D.quasiSeparated D.base)
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hY₀ (D.quasiSeparated D.base)
       hY₀fp.2.2
 
 section SituationData
@@ -221,14 +222,13 @@ variable (X₀ Y₀ : Over (D.system.obj (op D.base)))
   (hX₀fp : IsFinitePresentation B S hS X₀.hom) (hY₀fp : IsFinitePresentation B S hS Y₀.hom)
   (f₀ : X₀ ⟶ Y₀)
 
-/-- The inverse system of the situation of a morphism over the chosen stage is the
-inverse system of the descent situation. -/
+/-- The inverse system of the situation of a morphism over the chosen stage is the inverse system of
+the descent situation. -/
 @[simp]
 theorem morphismDescentSituation_base :
     (D.morphismDescentSituation X₀ Y₀ hX₀ hY₀ hX₀fp hY₀fp f₀).base = D.system := rfl
 
-/-- The distinguished stage of the situation is the chosen stage of the descent
-situation. -/
+/-- The distinguished stage of the situation is the chosen stage of the descent situation. -/
 @[simp]
 theorem morphismDescentSituation_initial :
     (D.morphismDescentSituation X₀ Y₀ hX₀ hY₀ hX₀fp hY₀fp f₀).initial = D.base := rfl
@@ -260,11 +260,11 @@ theorem morphismDescentSituation_map₀ :
 
 end SituationData
 
-/-- **Stacks 084S in Situation 084R, under the chapter's convention.** Let `f₀ : X₀ ⟶ Y₀` be a
-morphism between two algebraic spaces of finite presentation over the chosen stage of a descent
-situation. If `f₀` is locally of finite presentation and its base change to the limit is an
-isomorphism, then its base change to some later stage is an isomorphism. Here the system is
-assumed to satisfy the convention of Section 70.2 (tag 07SD) in place of a bound on the index. -/
+/-- [Stacks Project, Tag 084S] in Situation 084R, for a system which satisfies the site convention
+`SiteContainsBaseChangeLimits`. Let `f₀ : X₀ ⟶ Y₀` be a morphism of algebraic spaces of finite
+presentation over the chosen stage of a descent situation. If `f₀` is locally of finite presentation
+and its base change to the limit is an isomorphism, then its base change to some later stage is an
+isomorphism. -/
 theorem exists_isIso_mapAt_of_isIso_mapLimit_of_siteContainsBaseChangeLimits
     (hconv : SiteContainsBaseChangeLimits B S hS D.system)
     (X₀ Y₀ : Over (D.system.obj (op D.base)))

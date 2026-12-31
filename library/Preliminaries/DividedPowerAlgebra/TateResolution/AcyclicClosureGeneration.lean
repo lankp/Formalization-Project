@@ -101,7 +101,7 @@ private theorem mul_mem_lowDegreePart (n i j : ℕ) (x : T.A) (hx : x ∈ T.grad
     · rw [add_zero] at h
       subst h
       rw [ite_eq_right (by lia), ite_eq_left rfl] at hxL
-      rw [← mul_comm_of_mem_grade_even' T.grade (k := 0) hy x]
+      rw [← evenPart_mul_comm T.grade (Submodule.mem_iSup_of_mem 0 hy) x]
       exact T.grade_zero_mul_mem hy hxL
     · rw [ite_eq_left (by lia)] at hxL hyL
       exact Submodule.mem_sup_left

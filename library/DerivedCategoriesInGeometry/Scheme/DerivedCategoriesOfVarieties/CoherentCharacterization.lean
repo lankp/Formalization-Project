@@ -1,167 +1,231 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/DerivedVarieties/CoherentCharacterization.lean
+StacksFrontier/AlgebraicGeometry/DerivedVarieties/CoherentCharacterizationFiniteExt.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TotalExtDimensionOverAField
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ExtFinitenessUnconditional
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectHomVanishingWindow
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentComplex.PerfectBoundedCoherent
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Perfect.BeilinsonCoherentCharacterization
-import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Algebra.Homology.DerivedCategory.Linear
+public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectDualAtTheSpaceHypothesis
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.FiniteFreeRepresentation
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.LocalApproximation
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.VanishingCohomology
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomShift
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import Preliminaries.SetTheory.CardinalSumFinite
+public import SchemeTheory.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
 
 /-!
-# Characterizing coherent modules on a scheme proper over a field
+# Ext groups from perfect to bounded coherent complexes
 
-Let `X` be a scheme proper over a field `k` and let `K` be an object of `D_QCoh(𝒪_X)`.
-[Stacks, Tag 0FYD] asserts that the following are *equivalent*:
-
-1. `K` is in `D^b_Coh(𝒪_X)`, and
-2. `∑_{i ∈ ℤ} dim_k Ext^i_X(E, K)` is finite for every perfect object `E` of `D(𝒪_X)`.
-
-This file proves the implication (1) ⇒ (2) along the source's route, through
-[Stacks, Tag 0FYC], with that tag's two inputs as arguments. The tag itself — both implications,
-with no hypothesis beyond `X` proper over `k` and `K` in `D_QCoh(𝒪_X)` — is
-`CoherentCharacterizationConverse.derivedCategoryBBounded_iff_cardinalSum_rank_ext_lt_aleph0`
-of `StacksFrontier/AlgebraicGeometry/DerivedVarieties/CoherentCharacterizationConverse.lean`; the
-implication (1) ⇒ (2) with both inputs proved is
-`cardinalSum_rank_ext_lt_aleph0_of_derivedCategoryBBounded'` of
-`Scheme/DerivedCategoriesOfVarieties/CoherentCharacterizationFiniteExt.lean`.
-
-The sum in (2) is the cardinal sum `Cardinal.sum` of the `k`-ranks of the `Ext` modules over the
-whole of `ℤ`, and "finite" is `< ℵ₀`; so (2) is the finiteness of the *total* dimension, not the
-weaker statement that each `Ext^i_X(E, K)` is finite-dimensional.
+Let `X` be a scheme proper over a field `k` and `K` an object of `D^b_Coh(𝒪_X)`.  For every perfect
+object `E` of `D(𝒪_X)` the space `⨁ᵢ Extⁱ_X(E, K)` is finite-dimensional over `k`.
 
 ## Main results
 
-All four live in the namespace
-`DCAG.AlgebraicGeometry.DerivedVarieties.CoherentCharacterization`.
-
-* `lt_aleph0_cardinalSum_iff`: a cardinal sum is finite exactly when every summand is finite and
-  only finitely many summands are nonzero.
-* `cardinalSum_rank_ext_lt_aleph0_iff_hasFiniteTotalExt`: finiteness of
-  `∑_{i ∈ ℤ} dim_k Ext^i_X(E, K)` is the library's `HasFiniteTotalExt`, that is, condition (3) of
-  [Stacks, Tag 0FYB] read at a single `E`.
-
-## Implementation notes
-
-**The two hypotheses that (1) ⇒ (2) carries are inherited, not introduced here.** They come from
-the attribute of this library's [Stacks, Tag 0FYC], namely
-`DCAG.AlgebraicGeometry.ProperSupportCoherent.cardinalSum_rank_ext_lt_aleph0`, which takes them
-as arguments:
-
-* `hExtFinite`: each `Ext^i_X(E, K)` is a finite `k`-module. This is [Stacks, Tag 0D0D], which
-  the library now carries in full, as
-  `DCAG.AlgebraicGeometry.ProperSupportCoherent.moduleFinite_ext_of_proper` of
-  `Scheme/DerivedCategoriesOfSchemes/ExtFinitenessUnconditional.lean`; the
-  hypothesis is inherited from this library's [Stacks, Tag 0FYC] and is dischargeable there.
-* `D`: the dual perfect complex `E^∨` of [Stacks, Tag 08DQ], carried as the data
-  `DCAG.DerivedQCoh.DualPerfectComplexData` because there is no absolute derived internal hom
-  on `D(𝒪_X)` in this library.
-
-Both are hypotheses *on a perfect object `E`*, so they are quantified over `E` here, 0FYD's
-condition (2) being a statement about every perfect `E` whereas [Stacks, Tag 0FYC] is a statement
-about one. Neither hypothesis asserts (2): `hExtFinite` is finiteness of the individual summands,
-which leaves the number of nonzero degrees unbounded, and `D` is a complex together with three of
-its properties.
-
-**The converse (2) ⇒ (1)** is proved in
-`StacksFrontier/AlgebraicGeometry/DerivedVarieties/CoherentCharacterizationConverse.lean`, through
-[Stacks, Tags 0CSJ, 09IQ and 0CSK] and the exceptional sequence on `ℙᵐ_k`; that file also states
-the equivalence.
-
-**Spellings.** All of them are the library's and none is introduced here. `D^b_Coh(𝒪_X)` is
-`DerivedCategoryB.derivedCategoryBBounded` at the coherence predicate; `Ext^i_X(E, K)` is
-`DerivedCategory.Ext`, that is `Hom_{D(𝒪_X)}(E, K⟦i⟧)`; perfectness is
-`DCAG.Cohomology.PerfectComplexes.IsPerfect`; "proper over a field" is `IsProper` on the
-structure morphism of an object of `Over (Spec k)`; the `k`-module structure in which `dim_k` is
-taken is `AlgebraicGeometry.modulesLinear`, induced by that structure morphism; and the
-conjunction form of the finiteness condition is
-`DCAG.AlgebraicGeometry.BeilinsonCoherentCharacterization.HasFiniteTotalExt`. `RΓ(X, -)` enters
-as a functor together with the structure morphism carrying the right-derived-functor instance,
-exactly as in [Stacks, Tag 0FYC]; that is a device for model independence and not a hypothesis on
-the geometry. The derived category is the standard model, at the priority used by
-[Stacks, Tag 0FYC], since that is the model its input [Stacks, Tag 09M4] is baked at.
+* `isLE_derivedSheafHom_of_isPerfect`: `R𝓗om(E, K)` is bounded above for `E` perfect and `K` bounded
+  above.
+* `finite_setOf_not_subsingleton_ext_of_isPerfect`: on a Noetherian scheme only finitely many
+  `Extⁿ_X(E, K)` are nonzero.
+* `hasFiniteTotalExt_of_derivedCategoryBBounded`: the finiteness above.
 
 ## References
 
 * [Stacks Project, Tag 0FYD](https://stacks.math.columbia.edu/tag/0FYD)
-* [Stacks Project, Tag 0FYC](https://stacks.math.columbia.edu/tag/0FYC)
-* [Stacks Project, Tag 0FYB](https://stacks.math.columbia.edu/tag/0FYB)
-* [Stacks Project, Tag 0GET](https://stacks.math.columbia.edu/tag/0GET)
-* [Stacks Project, Tag 0DI1](https://stacks.math.columbia.edu/tag/0DI1)
-* [Stacks Project, Tag 0D0D](https://stacks.math.columbia.edu/tag/0D0D)
-* [Stacks Project, Tag 08DQ](https://stacks.math.columbia.edu/tag/08DQ)
 -/
 
 @[expose] public noncomputable section
 
-open AlgebraicGeometry CategoryTheory
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.Cohomology (sectionsFunctor)
 
-universe v u
+universe u
 
 namespace DCAG.AlgebraicGeometry.DerivedVarieties.CoherentCharacterization
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-/-- The canonical `k`-linear structure on `𝒪_X`-modules for a scheme `X` over `Spec k`, induced
-by the structure morphism. It is `AlgebraicGeometry.modulesLinear`, the structure in which the
-dimensions below are taken, and it is installed locally because it depends on that morphism. -/
-local instance linearModulesOverTheField {k : Type u} [Field k]
-    (X : Over (Spec (CommRingCat.of k))) : Linear k X.left.Modules :=
-  AlgebraicGeometry.modulesLinear k X
+attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
+  DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
+  DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
 
-/-! ### Finiteness of a cardinal sum -/
+/-! ### The derived internal Hom out of a perfect object -/
 
-/-- **A cardinal sum is finite exactly when every summand is finite and only finitely many
-summands are nonzero.**
+/-- The derived tensor product of an object in degrees `≤ a` and an object in degrees `≤ b` is in
+degrees `≤ a + b`. -/
+private theorem isLE_derivedTensor (X : Scheme.{u}) (K L : DerivedCategory X.Modules) (a b : ℤ)
+    (hK : K.IsLE a) (hL : L.IsLE b) :
+    (((DCAG.SheafOfModules.derivedTensor X.sheaf).obj K).obj L).IsLE (a + b) := by
+  have h (K' L' : DCAG.DerivedTensor.RingedSite.DerivedModules X.sheaf) (hK' : K'.IsLE a)
+      (hL' : L'.IsLE b) :
+      (((DCAG.SheafOfModules.derivedTensor X.sheaf).obj K').obj L').IsLE (a + b) :=
+    DCAG.DerivedTensor.RingedSite.isLE_derivedTensorProduct X.sheaf
+      (_root_.AlgebraicGeometry.RingedSite.derivedTensorProductDatumOfSite
+        (DCAG.SheafOfModules.ringedSite X.sheaf)
+        (DCAG.SheafOfModules.canonicalDerivedTensorProduct
+          (DCAG.SheafOfModules.ringedSite X.sheaf)))
+      K' L' a b
+  exact h K L hK hL
 
-The implication from right to left is
-`DCAG.AlgebraicGeometry.ProperSupportCoherent.lt_aleph0_cardinalSum`. For the other, each
-summand is bounded by the sum, and picking an element of each nonzero summand embeds the support
-into the disjoint union, which is finite. -/
-theorem lt_aleph0_cardinalSum_iff {ι : Type u} {f : ι → Cardinal.{max u v}} :
-    Cardinal.sum f < Cardinal.aleph0 ↔
-      ((∀ i, f i < Cardinal.aleph0) ∧ {i | f i ≠ 0}.Finite) := by
-  refine ⟨fun h => ⟨fun i => lt_of_le_of_lt (Cardinal.le_sum f i) h, ?_⟩,
-    fun h => ProperSupportCoherent.lt_aleph0_cardinalSum h.2 h.1⟩
-  have hmk : Cardinal.sum f = Cardinal.mk (Σ i, (f i).out) := rfl
-  rw [hmk, Cardinal.lt_aleph0_iff_finite] at h
-  have hne : ∀ i, f i ≠ 0 → Nonempty (f i).out := by
-    intro i hi
-    rw [← not_isEmpty_iff, ← Cardinal.mk_eq_zero_iff, Cardinal.mk_out]
-    exact hi
-  rw [← Set.finite_coe_iff]
-  refine Finite.of_injective
-    (fun i : ↑{i : ι | f i ≠ 0} => (⟨i.1, (hne i.1 i.2).some⟩ : Σ i, (f i).out)) ?_
-  intro a b hab
-  exact Subtype.ext (congrArg Sigma.fst hab)
+/-- On a Noetherian scheme `R𝓗om(E, K)` is bounded above for `E` perfect and `K` bounded above. -/
+theorem isLE_derivedSheafHom_of_isPerfect (X : Scheme.{u}) [_root_.AlgebraicGeometry.IsNoetherian X]
+    (E K : DerivedCategory X.Modules)
+    (hE : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) E)
+    (d : ℤ) (hK : K.IsLE d) :
+    ∃ q : ℤ, (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj K).IsLE q := by
+  obtain ⟨u, hu⟩ := (DCAG.AlgebraicGeometry.PerfectCohomology.isBoundedCoherent_of_isPerfect X _
+    (DCAG.SheafOfModules.isPerfect_derivedDual_of_isPerfectSpace X.toRingedSpace E hE)).1.2
+  have := isLE_derivedTensor X K (DCAG.SheafOfModules.derivedDual X.sheaf E) d u hK
+    ((DerivedCategory.isLE_iff _ u).mpr hu)
+  have := DCAG.SheafOfModules.isIso_derivedTensorDualToSheafHom_of_isPerfectSpace
+    X.toRingedSpace E K hE
+  exact ⟨d + u, DerivedCategory.TStructure.t.isLE_of_iso
+    (asIso (DCAG.SheafOfModules.derivedTensorDualToSheafHom X.sheaf E K)) (d + u)⟩
 
-/-! ### The two spellings of condition (2) -/
+/-! ### Hypercohomology of complexes with quasi-coherent cohomology -/
 
-section Conditions
+section Bridge
 
-variable {k : Type u} [Field k] (X : Over (Spec (CommRingCat.of k)))
+open DCAG.Cohomology.ModuleSections DCAG.AlgebraicGeometry.ProperSupportCoherent
 
-/-- **Finiteness of `∑_{i ∈ ℤ} dim_k Ext^i_X(E, K)` is the library's `HasFiniteTotalExt`.** The
-sum of cardinals is `< ℵ₀` exactly when every `Ext^i_X(E, K)` is a finite `k`-module and only
-finitely many of them are nonzero, which is
-`DCAG.AlgebraicGeometry.BeilinsonCoherentCharacterization.HasFiniteTotalExt`, that is,
-condition (3) of [Stacks, Tag 0FYB] read at a single perfect object.
+variable (X : Scheme.{u})
 
-A finite `k`-module is one of finite rank, and a module has rank zero exactly when it is
-subsingleton, so the two conjuncts match the two conjuncts of `lt_aleph0_cardinalSum_iff`. -/
-theorem cardinalSum_rank_ext_lt_aleph0_iff_hasFiniteTotalExt
-    (E K : DerivedCategory X.left.Modules) :
-    Cardinal.sum (fun n : ℤ => Module.rank k (DerivedCategory.Ext E K n)) < Cardinal.aleph0 ↔
-      BeilinsonCoherentCharacterization.HasFiniteTotalExt k X E K := by
-  rw [lt_aleph0_cardinalSum_iff]
-  simp only [Module.rank_lt_aleph0_iff, ne_eq, rank_zero_iff]
-  rfl
+/-- Global sections of modules on the ringed site of `X`, with values in modules over `Γ(X, 𝒪_X)`.
+-/
+private abbrev siteTopSections :
+    _root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
+        (DCAG.SheafOfModules.ringedSite X.sheaf).O) ⥤ ModuleCat.{u} Γ(X, ⊤) :=
+  sectionsFunctor X ⊤
 
-end Conditions
+private instance : (siteTopSections X).Additive where
+  map_add := rfl
+
+/-- Global sections with the scalars forgotten are the abelian global sections of the ringed site.
+-/
+private def topSectionsForgetIso :
+    siteTopSections X ⋙ forget₂ (ModuleCat.{u} Γ(X, ⊤)) AddCommGrpCat.{u} ≅
+      moduleGlobalSections (DCAG.SheafOfModules.ringedSite X.sheaf) :=
+  DCAG.Cohomology.ModuleComparison.evaluationCompForgetIso
+      (DCAG.SheafOfModules.Tensor.ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O) ⊤ ≪≫
+    Functor.isoWhiskerLeft
+      (_root_.SheafOfModules.toSheaf (DCAG.SheafOfModules.Tensor.ringSheaf
+          (DCAG.SheafOfModules.ringedSite X.sheaf).O))
+      (abelianGlobalSectionsTopIso X.sheaf).symm
+
+/-- If the derived global sections of `W`, as a complex of `Γ(X, 𝒪_X)`-modules, have no cohomology
+in degree `n`, neither have those with values in abelian groups. -/
+private theorem isZero_homology_derivedModuleGlobalSections (n : ℤ)
+    (W : DerivedCategory (_root_.SheafOfModules.{u}
+      (DCAG.SheafOfModules.Tensor.ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O)))
+    (h : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, ⊤)) n).obj
+      ((derivedLinearSections (Z := DCAG.SheafOfModules.ringedSite X.sheaf)
+        (siteTopSections X)).obj W))) :
+    IsZero ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} n).obj
+      ((derivedModuleGlobalSections (DCAG.SheafOfModules.ringedSite X.sheaf)).obj W)) := by
+  let T := forget₂ (ModuleCat.{u} Γ(X, ⊤)) AddCommGrpCat.{u}
+  exact (Functor.map_isZero T h).of_iso
+    ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} n).mapIso
+        ((derivedLinearSectionsForgetIso (Z := DCAG.SheafOfModules.ringedSite X.sheaf)
+          (siteTopSections X) (topSectionsForgetIso X)).app W).symm ≪≫
+      (DCAG.Homology.derivedHomologyIso T n).app _)
+
+/-- `Hom(E, K⟦n⟧) = 0` if `RΓ(X, R𝓗om(E, K))` has no cohomology in degree `n`. -/
+private theorem subsingleton_hom_shift_of_isZero (n : ℤ)
+    (E K : DerivedCategory (_root_.SheafOfModules.{u}
+      (DCAG.SheafOfModules.Tensor.ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O)))
+    (h : IsZero ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} n).obj
+      (((_root_.AlgebraicGeometry.RingedSite.globalDerivedHom
+        (DCAG.SheafOfModules.ringedSite X.sheaf)).obj (op E)).obj K))) :
+    Subsingleton (E ⟶ K⟦n⟧) :=
+  have := AddCommGrpCat.subsingleton_of_isZero h
+  (_root_.AlgebraicGeometry.RingedSite.globalDerivedHomDegreeEquiv
+    (DCAG.SheafOfModules.ringedSite X.sheaf) E K n).toEquiv.symm.subsingleton
+
+end Bridge
+
+/-! ### Finiteness -/
+
+variable {X : Scheme.{u}} [_root_.AlgebraicGeometry.IsNoetherian X]
+  {E K : DerivedCategory X.Modules}
+
+/-- For `E` perfect and `K` in `D^b_Coh(𝒪_X)` the cohomology of `R𝓗om(E, K)` is quasi-coherent. -/
+private theorem isQuasicoherent_homology_derivedSheafHom
+    (hE : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) E)
+    (hK : DerivedCategoryB.derivedCategoryBBounded (fun M : X.Modules ↦ M.IsCoherent) K) (i : ℤ) :
+    ((DerivedCategory.homologyFunctor X.Modules i).obj
+      (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj K)).IsQuasicoherent := by
+  have hE' := DCAG.AlgebraicGeometry.PerfectCohomology.isBoundedCoherent_of_isPerfect X E hE
+  have h := _root_.AlgebraicGeometry.derivedCategoryBPlus_isCoherent_derivedSheafHom X E K
+    ⟨hE'.1.2, hE'.2⟩
+    ⟨hK.1.1, hK.2⟩
+  have : _root_.SheafOfModules.IsCoherent ((DerivedCategory.homologyFunctor X.Modules i).obj
+      (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj K)) :=
+    h.2 i
+  exact SheafOfModules.isQuasicoherent_of_isCoherent _
+
+/-- For `E` perfect and `K` in `D^b_Coh(𝒪_X)`, `Extⁿ_X(E, K) = 0` for all large `n`. -/
+private theorem exists_forall_subsingleton_ext_of_isPerfect
+    (hE : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) E)
+    (hK : DerivedCategoryB.derivedCategoryBBounded (fun M : X.Modules ↦ M.IsCoherent) K) :
+    ∃ m : ℤ, ∀ n : ℤ, m < n → Subsingleton (DerivedCategory.Ext E K n) := by
+  obtain ⟨d, hd⟩ := hK.1.2
+  obtain ⟨q, hq⟩ := isLE_derivedSheafHom_of_isPerfect X E K hE d ((K.isLE_iff d).mpr hd)
+  let RΓ := ProperSupportCoherent.derivedLinearSections
+    (Z := DCAG.SheafOfModules.ringedSite X.sheaf) (siteTopSections X)
+  let α := ProperSupportCoherent.derivedLinearSectionsUnit
+    (Z := DCAG.SheafOfModules.ringedSite X.sheaf) (siteTopSections X)
+  have hα : RΓ.IsRightDerivedFunctor α (HomotopyCategory.quasiIso (_root_.SheafOfModules.{u}
+    (DCAG.SheafOfModules.Tensor.ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O))
+      (ComplexShape.up ℤ)) := inferInstance
+  obtain ⟨N, hN⟩ :=
+    @_root_.AlgebraicGeometry.isLE_rightDerivedSections_obj_of_isQuasicoherent X _ _ RΓ α hα
+  have := hN _ q (isQuasicoherent_homology_derivedSheafHom hE hK) hq
+  exact ⟨q + N - 1, fun n hn ↦ subsingleton_hom_shift_of_isZero X n E K
+    (isZero_homology_derivedModuleGlobalSections X n _
+      (DerivedCategory.isZero_of_isLE _ (q + N - 1) n hn (hX := this)))⟩
+
+/-- On a Noetherian scheme, for `E` perfect and `K` in `D^b_Coh(𝒪_X)`, `Extⁿ_X(E, K) = 0` for all
+but finitely many `n`. -/
+theorem finite_setOf_not_subsingleton_ext_of_isPerfect
+    (hE : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) E)
+    (hK : DerivedCategoryB.derivedCategoryBBounded (fun M : X.Modules ↦ M.IsCoherent) K) :
+    {n : ℤ | ¬ Subsingleton (DerivedCategory.Ext E K n)}.Finite := by
+  obtain ⟨m, hm⟩ := exists_forall_subsingleton_ext_of_isPerfect hE hK
+  obtain ⟨b, hb⟩ :=
+    (DCAG.AlgebraicGeometry.PerfectCohomology.isBoundedCoherent_of_isPerfect X E hE).1.2
+  obtain ⟨c, hc⟩ := hK.1.1
+  have hEb : E.IsLE b := (E.isLE_iff b).mpr hb
+  have hKc : K.IsGE c := (K.isGE_iff c).mpr hc
+  refine (Set.finite_Icc (c - b) m).subset fun n hn ↦ ⟨?_, not_lt.1 fun h ↦ hn (hm n h)⟩
+  refine not_lt.1 fun h ↦ hn ?_
+  have hKn : (K⟦n⟧).IsGE (c - n) := DerivedCategory.TStructure.t.isGE_shift K c n (c - n) (by lia)
+  exact subsingleton_of_forall_eq 0 fun f ↦
+    DerivedCategory.TStructure.t.zero_of_isLE_of_isGE f b (c - n) (by lia) hEb hKn
+
+/-- **[Stacks, Tag 0FYD], (1) ⇒ (2).** Let `X` be a scheme proper over a field `k` and `K` an object
+of `D^b_Coh(𝒪_X)`. For every perfect object `E` of `D(𝒪_X)` each `Extⁿ_X(E, K)` is
+finite-dimensional over `k`, and all but finitely many are zero. -/
+theorem hasFiniteTotalExt_of_derivedCategoryBBounded {k : Type u} [Field k]
+    (X : Over (Spec (CommRingCat.of k))) [IsProper X.hom] (K : DerivedCategory X.left.Modules)
+    (hK : DerivedCategoryB.derivedCategoryBBounded (fun M : X.left.Modules ↦ M.IsCoherent) K)
+    (E : DerivedCategory X.left.Modules)
+    (hE : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.left.toRingedSpace) E) :
+    BeilinsonCoherentCharacterization.HasFiniteTotalExt k X E K :=
+  have := ComponentDegrees.isNoetherian_of_isProper_over_field k X.hom
+  have hE' := DCAG.AlgebraicGeometry.PerfectCohomology.isBoundedCoherent_of_isPerfect X.left E hE
+  ⟨ProperSupportCoherent.moduleFinite_ext_of_proper X E K ⟨hE'.1.2, hE'.2⟩ ⟨hK.1.1, hK.2⟩,
+    finite_setOf_not_subsingleton_ext_of_isPerfect hE hK⟩
 
 end DCAG.AlgebraicGeometry.DerivedVarieties.CoherentCharacterization
-
-end

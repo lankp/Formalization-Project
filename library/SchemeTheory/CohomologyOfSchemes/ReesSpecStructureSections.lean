@@ -2,69 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FormalFunctions/ReesSpecStructureSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.SpecReesRelativeSpec
 public import SchemeTheory.CohomologyOfSchemes.ReesComapLocallySurjective
-public import SchemeTheory.ConstructionsOfSchemes.RelativeSpecBaseChange.AffineBaseChange
-public import SchemeTheory.MorphismsOfSchemes.Affine.RelativeSpecCriterion
 public import SchemeTheory.ConstructionsOfSchemes.AlgebraPullbackQcoh.Basic
 
 /-!
-# The closed immersion `X' ⟶ Spec(B) ×_{Spec A} X`, with its algebra map computed
+# The relative spectrum of the Rees algebra as a closed subscheme
 
-[Stacks, Tag 0897]'s base change needs the structure morphism `f' : X' ⟶ Spec B`, and
-`cmp` needs the ring map `specAlgebraRingHom B f' : B →+* Γ(X', ⊤)` it induces on global
-sections. `DCAG.Cohomology.FormalFunctions.reesRelativeSpecToPullback` produces such an `f'`,
-but its algebra map cannot be computed: it is built from
-`DCAG.AffineAlgebraEquivalence.relativeSpecBaseChangeIso`, hence from `overRelativeSpecIso`
-and `relativeSpecOverIso`, and none of those has any characterisation on sections.
-
-This file builds the closed immersion again, the other way round: out of
-`DCAG.AffineAlgebraEquivalence.overHomOfAlgebraHom`, whose defining property
-`pushforwardAlgebraMap_overHomOfAlgebraHom` says exactly what algebra map it induces. The
-comparison of the base change with the relative spectrum of `f^* B̃` is
-`AlgebraicGeometry.relativeSpecOverIsoOfAlgebraIso`, which is built the same way, so its
-algebra map is computed too.
+Let `X` be a scheme over `Spec A`, `I` an ideal of `A` with Rees algebra `B`, and `X'` the relative
+spectrum of `⨁ₙ (I 𝒪_X)ⁿ`.  The surjection from the inverse image of the algebra `B` to
+`⨁ₙ (I 𝒪_X)ⁿ` defines a closed immersion `X' ⟶ Spec B ×_{Spec A} X`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.FormalFunctions.reesPullbackAlgebra`: `f^* B̃`.
-* `DCAG.Cohomology.FormalFunctions.reesPullbackAlgebraIso`:
-  **`f^* B̃ ≅ pr₂_* 𝒪_{Spec(B) ×_{Spec A} X}`**, the base-change comparison of [Stacks, Tag 01SA]
-  at the Rees algebra.
-* `DCAG.Cohomology.FormalFunctions.reesClosedImmersion`: **`X' ⟶ Spec(B) ×_{Spec A} X`**.
+* `reesPullbackAlgebra`, `reesPullbackAlgebraIso`: the inverse image of the algebra `B` on `X`.
+* `reesClosedImmersion`: the closed immersion.
 
 ## Main results
 
-* `DCAG.Cohomology.FormalFunctions.isClosedImmersion_reesClosedImmersion`: it is a closed
-  immersion, because `DCAG.Cohomology.FormalFunctions.baseReesComapPullbackHom` is locally
-  surjective.
-* `DCAG.Cohomology.FormalFunctions.pushforwardAlgebraMap_reesClosedImmersionOver`: **its
-  algebra map is `ψ`**, between the two identifications.
-* `DCAG.Cohomology.FormalFunctions.appTop_reesClosedImmersion`: its ring map on global
-  sections is the `⊤`-component of that algebra map.
-* `DCAG.Cohomology.FormalFunctions.appTop_pullbackFst`: the ring map of the projection
-  `Spec(B) ×_{Spec A} X ⟶ Spec B` on global sections is the algebra-pullback unit followed by
-  the base-change comparison of [Stacks, Tag 01SA].
-* `DCAG.Cohomology.FormalFunctions.appTop_reesSpecStructure`: **the ring map of
-  `f' : X' ⟶ Spec B` on global sections is the algebra-pullback unit followed by `ψ`**, which is
-  the form `DCAG.Blowup.reesComapPullbackHom_app_unit` computes.
-
-## Implementation notes
-
-`DCAG.Cohomology.FormalFunctions.reesPullbackAlgebraIso` and
-`DCAG.Cohomology.FormalFunctions.reesPullbackRelativeSpecIso` are made locally irreducible
-after the one `rfl` that needs to see through them: a `rw` whose motive mentions either of them
-unfolded makes the kernel time out.
+* `isClosedImmersion_reesClosedImmersion`: it is a closed immersion.
+* `appTop_reesSpecStructure`: the homomorphism from `B` to the functions on `X'`.
 
 ## References
 
-* [Stacks Project, Tag 0897](https://stacks.math.columbia.edu/tag/0897)
-* [Stacks Project, Tag 01SA](https://stacks.math.columbia.edu/tag/01SA)
-* [Stacks Project, Tag 01S8](https://stacks.math.columbia.edu/tag/01S8)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01S8, 01SA, 0897
 -/
 
 @[expose] public noncomputable section
@@ -80,25 +44,21 @@ namespace DCAG.Cohomology.FormalFunctions
 
 variable {A : Type u} [CommRing A] (I : Ideal A) (X : Over (Spec (.of A)))
 
-/-- `Spec B ⟶ Spec A` is affine. -/
+/-- The morphism `Spec B ⟶ Spec A` is affine. -/
 instance isAffineHom_reesSpecToBase : AlgebraicGeometry.IsAffineHom (reesSpecToBase I) :=
   inferInstance
 
-/-- Hence so is the projection of the base change `Spec(B) ×_{Spec A} X ⟶ X`. -/
+/-- The projection `Spec B ×_{Spec A} X ⟶ X` is affine. -/
 instance isAffineHom_pullbackSnd_reesSpecToBase :
     AlgebraicGeometry.IsAffineHom
       (pullback.snd (Over.mk (reesSpecToBase I)).hom X.hom) :=
   isAffineHom_pullback_hom X.hom (reesSpecToBase I)
 
-/-- `f^* B̃`, the algebra pullback of the Rees algebra sheaf of `Spec A` along `f : X ⟶ Spec A`.
-This is the sheaf of `𝒪_X`-algebras whose relative spectrum is the honest base change
-`Spec(B) ×_{Spec A} X`. -/
+/-- The inverse image on `X` of the algebra `B` over `Spec A`. -/
 abbrev reesPullbackAlgebra : AlgebraSheaf X.left :=
   (algebraPullback X.hom).obj (specReesAlgebraSheaf I)
 
-/-- **`f^* B̃ ≅ pr₂_* 𝒪_{Spec(B) ×_{Spec A} X}`**: the base-change comparison of
-[Stacks, Tag 01SA], composed with the identification of `B̃` with the pushed-forward structure
-sheaf of `Spec B ⟶ Spec A`. -/
+/-- The inverse image of `B` is the direct image of the structure sheaf of `Spec B ×_{Spec A} X`. -/
 def reesPullbackAlgebraIso :
     reesPullbackAlgebra I X ≅
       pushforwardAlgebra ((Over.pullback X.hom).obj (Over.mk (reesSpecToBase I))).hom :=
@@ -106,7 +66,8 @@ def reesPullbackAlgebraIso :
   (algebraPullback X.hom).mapIso (specReesAlgebraSheafIso I) ≪≫
     asIso (baseChangeAlgebraHom X.hom (Over.mk (reesSpecToBase I)))
 
-/-- The base-change comparison cancels the first factor of `reesPullbackAlgebraIso`. -/
+/-- The base change homomorphism, followed by the inverse of the isomorphism above, is the inverse
+image of the isomorphism over `Spec A`. -/
 theorem baseChangeAlgebraHom_comp_reesPullbackAlgebraIso_inv :
     baseChangeAlgebraHom X.hom (Over.mk (reesSpecToBase I)) ≫ (reesPullbackAlgebraIso I X).inv =
       (algebraPullback X.hom).map (specReesAlgebraSheafIso I).inv :=
@@ -114,16 +75,14 @@ theorem baseChangeAlgebraHom_comp_reesPullbackAlgebraIso_inv :
   Iso.hom_inv_id_assoc (asIso (baseChangeAlgebraHom X.hom (Over.mk (reesSpecToBase I))))
     ((algebraPullback X.hom).mapIso (specReesAlgebraSheafIso I)).inv
 
-/-- **The honest base change `Spec(B) ×_{Spec A} X` is the relative spectrum of `f^* B̃`**, as an
-isomorphism over `X` whose algebra map is `reesPullbackAlgebraIso` — which is what makes the ring
-map of the closed immersion below computable. -/
+/-- The scheme `Spec B ×_{Spec A} X` is the relative spectrum of the inverse image of `B`. -/
 def reesPullbackRelativeSpecIso :
     ((Over.pullback X.hom).obj (Over.mk (reesSpecToBase I)) : Over X.left) ≅
       Over.mk (relativeSpecToBase (reesPullbackAlgebra I X)) :=
   relativeSpecOverIsoOfAlgebraIso _ (reesPullbackAlgebra I X)
     (reesPullbackAlgebraIso I X).symm
 
-/-- **`X' = Spec_X(⨁ₙ ℐⁿ) ⟶ Spec(B) ×_{Spec A} X`**, as a morphism over `X`. -/
+/-- The morphism `X' ⟶ Spec B ×_{Spec A} X` over `X`. -/
 def reesClosedImmersionOver :
     (Over.mk (relativeSpecToBase (reesAlgebraSheaf (baseIdealSheaf A I X.hom))) : Over X.left) ⟶
       (Over.pullback X.hom).obj (Over.mk (reesSpecToBase I)) :=
@@ -131,13 +90,11 @@ def reesClosedImmersionOver :
       (reesAlgebraSheaf (baseIdealSheaf A I X.hom)) (baseReesComapPullbackHom I X) ≫
     (reesPullbackRelativeSpecIso I X).inv
 
-/-- **`X' ⟶ Spec(B) ×_{Spec A} X`.** -/
+/-- The morphism `X' ⟶ Spec B ×_{Spec A} X`. -/
 def reesClosedImmersion : (reesRelativeSpec I X).left ⟶ pullback (reesSpecToBase I) X.hom :=
   (reesClosedImmersionOver I X).left
 
-/-- **It is a closed immersion**: the first factor is one because
-`DCAG.Cohomology.FormalFunctions.baseReesComapPullbackHom` is locally surjective, and the
-second is an isomorphism. -/
+/-- The morphism `X' ⟶ Spec B ×_{Spec A} X` is a closed immersion. -/
 theorem isClosedImmersion_reesClosedImmersion :
     AlgebraicGeometry.IsClosedImmersion (reesClosedImmersion I X) :=
   have hci := DCAG.RelativeSpecClosedImmersion.isClosedImmersion_relativeSpecMapOfAlgebraHom
@@ -148,8 +105,8 @@ theorem isClosedImmersion_reesClosedImmersion :
       inferInstance
   @AlgebraicGeometry.IsClosedImmersion.comp _ _ _ _ _ hci inferInstance
 
-/-- The inverse of the comparison is the morphism `fromRelativeSpecOfAlgebraIso` of
-[Stacks, Tag 01S8], whose algebra map is computed. -/
+/-- The inverse of the isomorphism with the relative spectrum is the morphism given by the
+isomorphism of algebras. -/
 theorem reesPullbackRelativeSpecIso_inv :
     (reesPullbackRelativeSpecIso I X).inv =
       fromRelativeSpecOfAlgebraIso _ (reesPullbackAlgebra I X)
@@ -171,7 +128,7 @@ theorem pushforwardAlgebraMap_reesPullbackRelativeSpecIso_inv :
     pushforwardAlgebraMap ((reesPullbackRelativeSpecIso I X).inv) =
       (reesPullbackAlgebraIso I X).symm.hom ≫
         (pushforwardAlgebraIso (reesPullbackAlgebra I X)).inv :=
-  (congrArg (fun u => pushforwardAlgebraMap u) (reesPullbackRelativeSpecIso_inv I X)).trans
+  (congrArg (fun u ↦ pushforwardAlgebraMap u) (reesPullbackRelativeSpecIso_inv I X)).trans
     (pushforwardAlgebraMap_fromRelativeSpecOfAlgebraIso _ (reesPullbackAlgebra I X)
       (reesPullbackAlgebraIso I X).symm)
 
@@ -184,10 +141,7 @@ theorem pushforwardAlgebraMap_relativeSpecMap_baseReesComapPullbackHom :
         (pushforwardAlgebraIso (reesAlgebraSheaf (baseIdealSheaf A I X.hom))).inv :=
   pushforwardAlgebraMap_relativeSpecMapOfAlgebraHom _ _ _
 
-/-- **The algebra map of the closed immersion is `ψ`**, between the two identifications. This is
-the point of building the closed immersion out of `overHomOfAlgebraHom`: its ring map on global
-sections is then computable, and nothing about
-`DCAG.AffineAlgebraEquivalence.pushforwardAlgebraIso` at the open `⊤` is needed. -/
+/-- The homomorphism of algebras of the closed immersion is the surjection to `⨁ₙ (I 𝒪_X)ⁿ`. -/
 theorem pushforwardAlgebraMap_reesClosedImmersionOver :
     pushforwardAlgebraMap (reesClosedImmersionOver I X) =
       (reesPullbackAlgebraIso I X).inv ≫ baseReesComapPullbackHom I X ≫
@@ -206,8 +160,8 @@ theorem appTop_reesClosedImmersion :
     (preimage_le_preimage_preimage _ _)]
   exact (reesClosedImmersion I X).appLE_eq_app
 
-/-- The canonical map attached to the fibre-product projection is the adjunct of the base-change
-comparison; this is how that comparison was defined. -/
+/-- The homomorphism of algebras of the projection to `Spec B` corresponds to the base change
+homomorphism. -/
 theorem homEquiv_baseChangeAlgebraHom :
     pushforwardAlgebraMap (baseChangeProjection X.hom (Over.mk (reesSpecToBase I))) =
       (algebraPullbackPushforwardAdjunction X.hom).homEquiv _ _
@@ -218,7 +172,7 @@ theorem homEquiv_baseChangeAlgebraHom :
         ((Over.pullback X.hom).obj (Over.mk (reesSpecToBase I))).hom)).apply_symm_apply
     (pushforwardAlgebraMap (baseChangeProjection X.hom (Over.mk (reesSpecToBase I))))).symm
 
-/-- **The ring map of the projection `Spec(B) ×_{Spec A} X ⟶ Spec B` on global sections**: the
+/-- The ring map of the projection `Spec(B) ×_{Spec A} X ⟶ Spec B` on global sections: the
 unit of the algebra-pullback adjunction, followed by the base-change comparison. -/
 theorem appTop_pullbackFst :
     (pullback.fst (Over.mk (reesSpecToBase I)).hom X.hom).appTop =
@@ -229,7 +183,7 @@ theorem appTop_pullbackFst :
     homEquiv_baseChangeAlgebraHom, Adjunction.homEquiv_unit]
   rfl
 
-/-- **The ring map of the closed immersion on global sections** is `ψ`, between the two
+/-- The ring map of the closed immersion on global sections is `ψ`, between the two
 identifications. -/
 theorem appTop_reesClosedImmersion_eq :
     (reesClosedImmersion I X).appTop =
@@ -240,7 +194,7 @@ theorem appTop_reesClosedImmersion_eq :
   rw [← appTop_reesClosedImmersion, pushforwardAlgebraMap_reesClosedImmersionOver]
   rfl
 
-/-- The unit of the algebra-pullback adjunction is natural in the algebra sheaf, read at `⊤`. -/
+/-- The unit of the inverse image of algebras is natural, on global sections. -/
 theorem unit_app_top_naturality :
     ((algebraPullbackPushforwardAdjunction X.hom).unit.app
           (pushforwardAlgebra (Over.mk (reesSpecToBase I)).hom)).right.hom.app (op ⊤) ≫
@@ -248,13 +202,11 @@ theorem unit_app_top_naturality :
       (specReesAlgebraSheafIso I).inv.right.hom.app (op ⊤) ≫
         ((algebraPullbackPushforwardAdjunction X.hom).unit.app
           (specReesAlgebraSheaf I)).right.hom.app (op ⊤) :=
-  congrArg (fun φ => φ.right.hom.app (op ⊤))
+  congrArg (fun φ ↦ φ.right.hom.app (op ⊤))
     ((algebraPullbackPushforwardAdjunction X.hom).unit.naturality
       (specReesAlgebraSheafIso I).inv).symm
 
-/-- A rearrangement of five composable morphisms, proved in an abstract category: at the
-concrete types below `simp` and `rw` cannot associate the composites, because the underlying
-space of a scheme has two spellings. -/
+/-- An identity for composites of morphisms. -/
 private theorem comp_rearrange {C : Type*} [Category C] {w x y z t v : C}
     (u : w ⟶ x) (bc : x ⟶ y) (pinv : y ⟶ z) (au : x ⟶ z) (sinv : w ⟶ v) (uf : v ⟶ z)
     (rest : z ⟶ t) (h1 : bc ≫ pinv = au) (h2 : u ≫ au = sinv ≫ uf) :
@@ -262,8 +214,8 @@ private theorem comp_rearrange {C : Type*} [Category C] {w x y z t v : C}
   rw [← Category.assoc sinv uf rest, ← h2, ← h1]
   simp only [Category.assoc]
 
-/-- **The ring map of `f' : X' ⟶ Spec B` on global sections**, reduced to the algebra-pullback
-unit followed by `ψ`. This is the form `DCAG.Blowup.reesComapPullbackHom_app_unit` computes. -/
+/-- On global sections, the homomorphism of `X' ⟶ Spec B` is the unit of the inverse image, followed
+by the surjection to `⨁ₙ (I 𝒪_X)ⁿ`. -/
 theorem appTop_reesSpecStructure :
     (reesClosedImmersion I X ≫
         pullback.fst (Over.mk (reesSpecToBase I)).hom X.hom).appTop =
@@ -276,11 +228,9 @@ theorem appTop_reesSpecStructure :
   have h1 : (baseChangeAlgebraHom X.hom (Over.mk (reesSpecToBase I))).right.hom.app (op ⊤) ≫
       (reesPullbackAlgebraIso I X).inv.right.hom.app (op ⊤) =
       ((algebraPullback X.hom).map (specReesAlgebraSheafIso I).inv).right.hom.app (op ⊤) :=
-    congrArg (fun φ => φ.right.hom.app (op (⊤ : X.left.Opens)))
+    congrArg (fun φ ↦ φ.right.hom.app (op (⊤ : X.left.Opens)))
       (baseChangeAlgebraHom_comp_reesPullbackAlgebraIso_inv I X)
   rw [Scheme.Hom.comp_appTop, appTop_pullbackFst, appTop_reesClosedImmersion_eq]
   exact comp_rearrange _ _ _ _ _ _ _ h1 (unit_app_top_naturality I X)
 
 end DCAG.Cohomology.FormalFunctions
-
-end

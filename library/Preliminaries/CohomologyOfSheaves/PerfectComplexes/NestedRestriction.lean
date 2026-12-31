@@ -2,37 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/NestedRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.BoundedApproximation
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.AlgebraicGeometry.ResidueField
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.RingTheory.LocalRing.Module
+public import Mathlib.Topology.Sheaves.LocallySurjective
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Defs
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.CorrespondingOpens
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictModules
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Moving a complex on an open of an open back to one open of `X`
+# Complexes on an open subspace of an open subspace
 
-Let `X` be a ringed space, `U` an open subspace and `V` an open subspace of `U`, and let `W` be
-the image of `V` in `X`. The categories of modules on `(X|_U)|_V` and on `X|_W` are identified by
-`AlgebraicGeometry.RingedSpace.nestedModulesEquivalence`, and its effect on restricted complexes
-is `AlgebraicGeometry.RingedSpace.nestedComplexIso`. This file transports a complex along this
-identification together with its strict perfection and with a quasi-isomorphism into a
-restriction of a complex on `X`.
+Let `X` be a ringed space, `U` an open subspace and `V` an open subspace of `U` with image `W` in
+`X`. The categories of modules on `(X|_U)|_V` and on `X|_W` are equivalent.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSpace.nestedComplex`: the complex on `X|_W` corresponding to a
-  complex on `(X|_U)|_V`.
+* `AlgebraicGeometry.RingedSpace.nestedComplex`: the complex on `X|_W` that corresponds to a complex
+  on `(X|_U)|_V`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSpace.restrictModules_preservesHomology`: restriction to an open
+* `restrictModules_preservesHomology`: the restriction to an open
   subspace preserves homology.
-* `AlgebraicGeometry.RingedSpace.isStrictlyPerfect_nestedComplex`: the transport preserves
-  strict perfection.
-* `AlgebraicGeometry.RingedSpace.exists_quasiIso_nestedComplex` and
-  `AlgebraicGeometry.RingedSpace.exists_quasiIso_nestedComplex_restrictComplex`: a
-  quasi-isomorphism into the twice-restricted complex becomes a quasi-isomorphism into the
-  restriction of the original complex to `W`.
+* `AlgebraicGeometry.RingedSpace.isStrictlyPerfect_nestedComplex`: the equivalence preserves
+  strictly perfect complexes.
+* `AlgebraicGeometry.RingedSpace.exists_quasiIso_nestedComplex`: it is compatible with
+  quasi-isomorphisms to restrictions of a complex on `X`.
 
 ## References
 
@@ -49,65 +60,58 @@ universe u
 
 variable {X : RingedSpace.{u, u}}
 
-attribute [local instance 10] nestedModulesEquivalence_functor_additive
-
 /-- Restriction to an open subspace preserves homology. -/
 theorem restrictModules_preservesHomology (X : RingedSpace.{u, u}) (U : Opens X.carrier) :
-    (restrictModules.{u, u} X U).PreservesHomology := by
-  have : PreservesFiniteLimits (restrictModules.{u, u} X U) :=
-    restrictModules_preservesFiniteLimits X U
-  have : PreservesFiniteColimits (restrictModules.{u, u} X U) :=
-    restrictModules_preservesFiniteColimits X U
-  have : (restrictModules.{u, u} X U).PreservesEpimorphisms :=
-    preservesEpimorphisms_of_preservesColimitsOfShape _
-  exact Functor.preservesHomology_of_preservesEpis_and_kernels _
+    (restrictModules.{u, u, u} X U).PreservesHomology :=
+  inferInstance
 
-/-- The complex of modules on the open subspace of `X` cut out by the image of `V`, obtained
-from a complex of modules on `(X|_U)|_V` by the nested identification. -/
+/-- The complex of modules on the image of `V` in `X` that corresponds to a complex on
+`(X|_U)|_V`. -/
 def nestedComplex (U : Opens X.carrier)
     (V : Opens (X.restrict U.isOpenEmbedding).carrier)
     (Q : CochainComplex
-      (OXMod.{u, u} ((X.restrict U.isOpenEmbedding).restrict V.isOpenEmbedding)) ℤ) :
+      (OXMod.{u, u, u} ((X.restrict U.isOpenEmbedding).restrict V.isOpenEmbedding)) ℤ) :
     CochainComplex
-      (OXMod.{u, u} (X.restrict (U.isOpenEmbedding.functor.obj V).isOpenEmbedding)) ℤ :=
-  ((nestedModulesEquivalence U V).functor.mapHomologicalComplex (ComplexShape.up ℤ)).obj Q
+      (OXMod.{u, u, u} (X.restrict (U.isOpenEmbedding.functor.obj V).isOpenEmbedding)) ℤ :=
+  ((CorrespondingOpens.ofSub U V).compare.mapHomologicalComplex (ComplexShape.up ℤ)).obj Q
 
-/-- The nested identification preserves strict perfection. -/
+/-- If `Q` is strictly perfect, then so is `nestedComplex U V Q`. -/
 theorem isStrictlyPerfect_nestedComplex (U : Opens X.carrier)
     (V : Opens (X.restrict U.isOpenEmbedding).carrier)
     {Q : CochainComplex
-      (OXMod.{u, u} ((X.restrict U.isOpenEmbedding).restrict V.isOpenEmbedding)) ℤ}
+      (OXMod.{u, u, u} ((X.restrict U.isOpenEmbedding).restrict V.isOpenEmbedding)) ℤ}
     (hQ : IsStrictlyPerfect Q) : IsStrictlyPerfect (nestedComplex U V Q) :=
-  isStrictlyPerfect_nestedModulesEquivalence U V Q hQ
+  (CorrespondingOpens.ofSub U V).isStrictlyPerfect_compare hQ
 
-/-- A quasi-isomorphism into the restriction to `V` of the restriction of `C` to `U` becomes,
-under the nested identification, a quasi-isomorphism into the restriction of `C` to the open
-subspace of `X` cut out by the image of `V`. -/
+/-- For corresponding opens, a quasi-isomorphism into the twofold restriction of `C` becomes a
+quasi-isomorphism into the restriction of `C`. -/
+theorem CorrespondingOpens.exists_quasiIso_compare {U : Opens X.carrier}
+    (D : CorrespondingOpens X U) (C : CochainComplex (OXMod.{u, u, u} X) ℤ)
+    {Q : CochainComplex (OXMod.{u, u, u} D.subspace) ℤ}
+    (β : Q ⟶ restrictComplex (restrictComplex C U) D.sub) (hβ : QuasiIso β) :
+    ∃ f : (D.compare.mapHomologicalComplex (ComplexShape.up ℤ)).obj Q ⟶
+      restrictComplex C D.base, QuasiIso f :=
+  ⟨(D.compare.mapHomologicalComplex (ComplexShape.up ℤ)).map β ≫
+    (D.restrictComplexCompareIso C).hom, inferInstance⟩
+
+/-- A quasi-isomorphism from `Q` to `(C|_U)|_V` gives one from `nestedComplex U V Q` to the
+restriction of `C` to the image of `V`. -/
 theorem exists_quasiIso_nestedComplex (U : Opens X.carrier)
     (V : Opens (X.restrict U.isOpenEmbedding).carrier)
-    (C : CochainComplex (OXMod.{u, u} X) ℤ)
+    (C : CochainComplex (OXMod.{u, u, u} X) ℤ)
     {Q : CochainComplex
-      (OXMod.{u, u} ((X.restrict U.isOpenEmbedding).restrict V.isOpenEmbedding)) ℤ}
+      (OXMod.{u, u, u} ((X.restrict U.isOpenEmbedding).restrict V.isOpenEmbedding)) ℤ}
     (β : Q ⟶ restrictComplex (restrictComplex C U) V) (hβ : QuasiIso β) :
     ∃ f : nestedComplex U V Q ⟶ restrictComplex C (U.isOpenEmbedding.functor.obj V),
-      QuasiIso f := by
-  have hEq : (nestedModulesEquivalence U V).functor.IsEquivalence :=
-    (nestedModulesEquivalence U V).isEquivalence_functor
-  have hPH : (nestedModulesEquivalence U V).functor.PreservesHomology := inferInstance
-  have h₁ : QuasiIso (((nestedModulesEquivalence U V).functor.mapHomologicalComplex
-      (ComplexShape.up ℤ)).map β) := inferInstance
-  have h₂ : QuasiIso (nestedComplexIso U V C).hom := inferInstance
-  exact ⟨((nestedModulesEquivalence U V).functor.mapHomologicalComplex
-    (ComplexShape.up ℤ)).map β ≫ (nestedComplexIso U V C).hom,
-    quasiIso_comp _ _ (hφ := h₁) (hφ' := h₂)⟩
+      QuasiIso f :=
+  (CorrespondingOpens.ofSub U V).exists_quasiIso_compare C β hβ
 
-/-- A quasi-isomorphism into the restriction of `C` to `U`, restricted to `V` and moved by the
-nested identification, gives a quasi-isomorphism into the restriction of `C` to the open subspace
-of `X` cut out by the image of `V`. -/
+/-- A quasi-isomorphism from `P` to `C|_U` gives one from `nestedComplex U V (P|_V)` to the
+restriction of `C` to the image of `V`. -/
 theorem exists_quasiIso_nestedComplex_restrictComplex (U : Opens X.carrier)
     (V : Opens (X.restrict U.isOpenEmbedding).carrier)
-    (C : CochainComplex (OXMod.{u, u} X) ℤ)
-    {P : CochainComplex (OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ}
+    (C : CochainComplex (OXMod.{u, u, u} X) ℤ)
+    {P : CochainComplex (OXMod.{u, u, u} (X.restrict U.isOpenEmbedding)) ℤ}
     (g : P ⟶ restrictComplex C U) (hg : QuasiIso g) :
     ∃ f : nestedComplex U V (restrictComplex P V) ⟶
         restrictComplex C (U.isOpenEmbedding.functor.obj V), QuasiIso f := by

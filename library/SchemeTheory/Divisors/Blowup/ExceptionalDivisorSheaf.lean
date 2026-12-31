@@ -5,6 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+import Mathlib.Algebra.Module.StablyFree.FreeOfInvertible
+import Mathlib.CategoryTheory.Abelian.Projective.Extend
+import Mathlib.Order.Interval.Finset.Box
+import Mathlib.RingTheory.Ideal.UFD
+import Mathlib.RingTheory.LocalRing.MaximalIdeal.Square
+import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
+import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
 public import SchemeTheory.Divisors.DivisorIdeal.Regular
 public import SchemeTheory.Divisors.DivisorSheaf.Operations
 public import SchemeTheory.Divisors.ProjectiveSpaceEmbeddingTwist
@@ -60,7 +67,7 @@ private theorem nonempty_divisorSheaf_zsmul_iso_of_additive {X : Scheme.{u}} [Is
     have := hinv k
     have := hinv l
     refine ((X.picardClass_eq_iff _ _ _ _).2 ?_).trans (X.picardClass_tensorSheaf _ _ (hinv k)
-      (hinv l) (isInvertible_tensorSheaf X.presheaf X.ringCatIsSheaf _ _)).symm
+      (hinv l) (tensorProduct_isInvertible X.presheaf X.ringCatIsSheaf _ _)).symm
     obtain ⟨e⟩ := nonempty_tensor_divisorSheaf_iso (hp k) (hp l)
     exact ⟨eqToIso (by rw [add_smul]) ≪≫ e.symm⟩
   let g : ℤ →+ X.picardGroup := .mk' (fun k ↦ X.picardClass _ (hT k)) hadd

@@ -2,69 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleCounit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.Descent.AssociatedModule.RestrictScalarsBaseChange
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleCartesian
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleEssSurjReduction
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleEssentialImage
 public import SchemeTheory.PropertiesOfSchemes.CartesianQuasicoherent
 
 /-!
-# The counit of the associated-module adjunction of the small étale site
+# The equivalence of quasi-coherent modules on a scheme and on its small étale site
 
-Let `S` be a scheme contained in a big étale site `B` and let `𝒢` be a sheaf of modules on the
-small étale site of `S`.  Write `𝓕` for the restriction of `𝒢` along the inclusion of the small
-Zariski site of `S`.  This file studies the counit `𝓕^a ⟶ 𝒢` of the associated-module adjunction
-at `𝒢`, which is the candidate isomorphism exhibiting `𝒢` as an associated module.
+Let `S` be a scheme of a big étale site and `𝒢` a quasi-coherent sheaf of modules on the small étale
+site of `S`. The restriction `𝓕` of `𝒢` to the small Zariski site of `S` is quasi-coherent, and the
+counit `𝓕^a ⟶ 𝒢` of the associated-module adjunction is an isomorphism. Hence `𝓕 ↦ 𝓕^a` is an
+equivalence from the quasi-coherent `𝒪_S`-modules to the quasi-coherent modules on the small étale
+site.
 
-When `𝓕` is quasi-coherent the counit is an isomorphism over every open of `S`: the unit of the
-adjunction is an isomorphism at a quasi-coherent module by Stacks 0GN7, and the triangle identity
-makes the restriction of the counit its inverse.  It is then an isomorphism outright: both `𝓕^a`
-and `𝒢` are quasi-coherent on the site, hence cartesian between affine objects, so the
-base-change square along a morphism from an affine object to an open of `S` propagates
-bijectivity from the opens to the affine objects lying over them, and those cover.  This reduces
-the essential surjectivity of `𝓕 ↦ 𝓕^a` to one statement about the right adjoint: that it carries
-quasi-coherent modules on `S_étale` to quasi-coherent `𝒪_S`-modules.
+## Main definitions
+
+* `AlgebraicGeometry.SmallEtale.associatedModuleEquivalence'`: the equivalence
+  `QCoh(𝒪_S) ≌ QCoh(S_étale, 𝒪)`.
 
 ## Main results
 
-* `SheafOfModules.isIso_val_app_of_isIso` and `SheafOfModules.bijective_val_app_of_isIso`: an
-  isomorphism of sheaves of modules is an isomorphism, and is bijective, on sections.
-* `AlgebraicGeometry.SmallEtale.isIso_restrictModule_map_counit`: the restriction of the counit
-  along the inclusion of the small Zariski site is an isomorphism.
-* `AlgebraicGeometry.SmallEtale.bijective_counit_val_app_opensObj`: the counit is bijective on
-  sections over every open of `S`.
-* `AlgebraicGeometry.SmallEtale.bijective_counit_val_app_of_isAffine` and
-  `AlgebraicGeometry.SmallEtale.bijective_counit_val_app_openSubObj`: the counit is bijective on
-  sections over an affine object lying over an affine open of `S`.
-* `AlgebraicGeometry.SmallEtale.isIso_counit`: **the counit is an isomorphism.**
-* `AlgebraicGeometry.SmallEtale.essImage_associatedModuleQcoh_of_isQuasicoherent_restrictModule`
-  and its global form
-  `AlgebraicGeometry.SmallEtale.quasicoherentIsEssImageAssociatedModule_of_isQuasicoherent_\
-  restrictModule`: **Stacks 03DX (2) at `τ = étale`, essential surjectivity**, over
-  quasi-coherence of the restriction alone.
-* `AlgebraicGeometry.SmallEtale.isQuasicoherent_restrictModule`: that hypothesis is a theorem, and
-  `AlgebraicGeometry.SmallEtale.quasicoherentIsEssImageAssociatedModule`,
-  `AlgebraicGeometry.SmallEtale.isEquivalence_associatedModuleQcohOnSite'` and
-  `AlgebraicGeometry.SmallEtale.associatedModuleEquivalence'` are the resulting unconditional
-  forms.
-
-## Implementation notes
-
-Every statement up to `AlgebraicGeometry.SmallEtale.isQuasicoherent_restrictModule` carries
-quasi-coherence of `(restrictModule B S hS).obj 𝒢` as an explicit hypothesis, and none of those
-is tagged: a hypothesis is part of a citation.  Discharging it is a statement about the Zariski
-site of `S` with no reference to the étale site, namely that the base-change comparison of a
-module is bijective on nested affine opens.  The two unconditional statements of clause (2) that
-follow are registered against Tag 03DX by name at the end of the file.
-
-Clause (2) of Stacks 03DX quantifies over `τ ∈ {Zariski, étale}`, and only `τ = étale` is treated
-here and in the clause strings of the tree.  The reason is the counit argument below, not the
-absence of a functor at `τ = Zariski`: that functor is
-`AlgebraicGeometry.SmallZariski.associatedModule`, over
-`AlgebraicGeometry.SmallZariski.structureSheaf`.
+* `AlgebraicGeometry.SmallEtale.isQuasicoherent_restrictModule`: the restriction of a quasi-coherent
+  module to the small Zariski site is quasi-coherent.
+* `AlgebraicGeometry.SmallEtale.isIso_counit`: the counit at a quasi-coherent module is an
+  isomorphism.
+* `AlgebraicGeometry.SmallEtale.quasicoherentIsEssImageAssociatedModule`: every quasi-coherent
+  module on the small étale site is the associated module of a quasi-coherent `𝒪_S`-module.
 
 ## References
 
@@ -82,7 +51,7 @@ universe u u₁ v₁
 namespace SheafOfModules
 
 /-- An isomorphism of sheaves of modules is an isomorphism on sections over every object. -/
-public theorem isIso_val_app_of_isIso {C : Type u₁} [Category.{v₁} C]
+theorem isIso_val_app_of_isIso {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}} {M N : SheafOfModules.{u} R}
     (φ : M ⟶ N) (hφ : IsIso φ) (T : Cᵒᵖ) :
     IsIso (φ.val.app T) := by
@@ -90,7 +59,7 @@ public theorem isIso_val_app_of_isIso {C : Type u₁} [Category.{v₁} C]
   exact (SheafOfModules.evaluation _ T).map_isIso φ
 
 /-- An isomorphism of sheaves of modules is bijective on sections over every object. -/
-public theorem bijective_val_app_of_isIso {C : Type u₁} [Category.{v₁} C]
+theorem bijective_val_app_of_isIso {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}} {M N : SheafOfModules.{u} R}
     (φ : M ⟶ N) (hφ : IsIso φ) (T : Cᵒᵖ) :
     Function.Bijective (φ.val.app T) :=
@@ -103,11 +72,9 @@ namespace AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **The restriction of the counit to the small Zariski site is an isomorphism.**  If the
-restriction `𝓕` of `𝒢` along the inclusion of the small Zariski site of `S` is quasi-coherent,
-then the unit of the associated-module adjunction at `𝓕` is an isomorphism by Stacks 0GN7, and
-the triangle identity exhibits the restriction of the counit at `𝒢` as its inverse. -/
-public theorem isIso_restrictModule_map_counit
+/-- If the restriction of `𝒢` to the small Zariski site is quasi-coherent, then the restriction
+of the counit at `𝒢` to the small Zariski site is an isomorphism. -/
+theorem isIso_restrictModule_map_counit
     (G : SheafOfModules.{u} (structureSheaf B S hS))
     (h : SheafOfModules.IsQuasicoherent (R := S.ringCatSheaf)
       ((restrictModule B S hS).obj G)) :
@@ -124,10 +91,9 @@ public theorem isIso_restrictModule_map_counit
   exact IsIso.of_isIso_comp_left
     ((associatedModuleAdjunction B S hS).unit.app ((restrictModule B S hS).obj G)) _
 
-/-- **The counit is bijective on sections over an open of `S`.**  Over the object of the small
-étale site attached to an open `V` of `S` the counit is the section-wise inverse of the unit of
-the adjunction, by `AlgebraicGeometry.SmallEtale.isIso_restrictModule_map_counit`. -/
-public theorem bijective_counit_val_app_opensObj
+/-- If the restriction of `𝒢` to the small Zariski site is quasi-coherent, then the counit at `𝒢`
+is bijective on sections over every open of `S`. -/
+theorem bijective_counit_val_app_opensObj
     (G : SheafOfModules.{u} (structureSheaf B S hS))
     (h : SheafOfModules.IsQuasicoherent (R := S.ringCatSheaf)
       ((restrictModule B S hS).obj G)) (V : S.Opens) :
@@ -137,13 +103,29 @@ public theorem bijective_counit_val_app_opensObj
     ((restrictModule B S hS).map ((associatedModuleAdjunction B S hS).counit.app G))
     (isIso_restrictModule_map_counit B S hS G h) (op V)
 
-/-- **The counit is bijective on sections over an affine object lying over an affine open.**
-Both `𝓕^a` and `𝒢` are quasi-coherent on the small étale site, hence cartesian between affine
-objects; the base-change square of
-`DCAG.PresheafOfModules.restrictionBaseChange_naturality` along a morphism `T ⟶ V` therefore
-has three bijective sides, the third being the counit over `V`. -/
-public theorem bijective_counit_val_app_of_isAffine
-    (G : SheafOfModules.{u} (structureSheaf B S hS)) (hG : G.IsQuasicoherentOnSite)
+/-- Let `θ : P ⟶ Q` be a morphism of presheaves of modules that are both cartesian over
+`f : X ⟶ Y`. If `θ` is bijective on sections over `X`, then it is bijective on sections over `Y`. -/
+private theorem bijective_val_app_of_bijective_restrictionBaseChange {C : Type*} [Category C]
+    {R : Cᵒᵖ ⥤ CommRingCat.{u}}
+    {P Q : PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat RingCat.{u})} (θ : P ⟶ Q)
+    {X Y : Cᵒᵖ} (f : X ⟶ Y)
+    (hP : Function.Bijective (DCAG.PresheafOfModules.restrictionBaseChange (R := R) P f))
+    (hQ : Function.Bijective (DCAG.PresheafOfModules.restrictionBaseChange (R := R) Q f))
+    (hθ : Function.Bijective (θ.app X)) : Function.Bijective (θ.app Y) := by
+  have := (ConcreteCategory.isIso_iff_bijective _).2 hP
+  have := (ConcreteCategory.isIso_iff_bijective _).2 hQ
+  have : IsIso (θ.app X) := (ConcreteCategory.isIso_iff_bijective _).2 hθ
+  have : IsIso (DCAG.PresheafOfModules.restrictionBaseChange (R := R) P f ≫ θ.app Y) := by
+    rw [← DCAG.PresheafOfModules.restrictionBaseChange_naturality (R := R) θ f]
+    exact IsIso.comp_isIso' (Functor.map_isIso _ _) ‹_›
+  exact (ConcreteCategory.isIso_iff_bijective _).1
+    (IsIso.of_isIso_comp_left (DCAG.PresheafOfModules.restrictionBaseChange (R := R) P f) _)
+
+/-- If `𝒢` is cartesian on affine objects and its restriction to the small Zariski site is
+quasi-coherent, then the counit at `𝒢` is bijective on sections over every affine object that maps
+to an affine open of `S`. -/
+theorem bijective_counit_val_app_of_isAffine_of_isCartesianOnAffines
+    (G : SheafOfModules.{u} (structureSheaf B S hS)) (hG : IsCartesianOnAffines B S hS G)
     (h : SheafOfModules.IsQuasicoherent (R := S.ringCatSheaf)
       ((restrictModule B S hS).obj G))
     {T : SmallEtale B S hS}
@@ -153,88 +135,73 @@ public theorem bijective_counit_val_app_of_isAffine
     (g : T ⟶ (opensToSmallEtale B S hS).obj V) :
     Function.Bijective
       (((associatedModuleAdjunction B S hS).counit.app G).val.app (op T)) := by
-  classical
-  set θ := (associatedModuleAdjunction B S hS).counit.app G with hθ
-  have hqa : ((associatedModule B S hS).obj ((restrictModule B S hS).obj G)
-      ).IsQuasicoherentOnSite :=
-    isQuasicoherentOnSite_associatedModule_of_isQuasicoherent B S hS _ h
-  have hG' := bijective_restrictionBaseChange_of_isQuasicoherentOnSite B S hS G hG hT hV g
-  have hA' := bijective_restrictionBaseChange_of_isQuasicoherentOnSite B S hS
-    ((associatedModule B S hS).obj ((restrictModule B S hS).obj G)) hqa hT hV g
-  have hV' : Function.Bijective (θ.val.app (op ((opensToSmallEtale B S hS).obj V))) :=
-    bijective_counit_val_app_opensObj B S hS G h V
-  have hVi : IsIso (θ.val.app (op ((opensToSmallEtale B S hS).obj V))) :=
-    (ConcreteCategory.isIso_iff_bijective _).2 hV'
-  have hE : Function.Bijective ((ModuleCat.extendScalars
-      ((commStructurePresheaf B S hS).map g.op).hom).map
-      (θ.val.app (op ((opensToSmallEtale B S hS).obj V)))) :=
-    ConcreteCategory.bijective_of_isIso
-      (f := ((ModuleCat.extendScalars ((commStructurePresheaf B S hS).map g.op).hom).mapIso
-        (@asIso _ _ _ _ _ hVi)).hom)
-  have hsq := DCAG.PresheafOfModules.restrictionBaseChange_naturality
-    (R := commStructurePresheaf B S hS) θ.val g.op
-  have hpt : ∀ x, DCAG.PresheafOfModules.restrictionBaseChange
-        (R := commStructurePresheaf B S hS) G.val g.op
-        ((ModuleCat.extendScalars ((commStructurePresheaf B S hS).map g.op).hom).map
-          (θ.val.app (op ((opensToSmallEtale B S hS).obj V))) x) =
-      θ.val.app (op T) (DCAG.PresheafOfModules.restrictionBaseChange
-        (R := commStructurePresheaf B S hS)
-        ((associatedModule B S hS).obj ((restrictModule B S hS).obj G)).val g.op x) :=
-    fun x => ConcreteCategory.congr_hom hsq x
-  have hcomp : Function.Bijective (fun x => θ.val.app (op T)
-      (DCAG.PresheafOfModules.restrictionBaseChange
-        (R := commStructurePresheaf B S hS)
-        ((associatedModule B S hS).obj ((restrictModule B S hS).obj G)).val g.op x)) := by
-    refine (funext hpt : _ = _) ▸ ?_
-    exact hG'.comp hE
-  exact (hA'.of_comp_iff _).1 hcomp
+  exact bijective_val_app_of_bijective_restrictionBaseChange (R := commStructurePresheaf B S hS)
+    ((associatedModuleAdjunction B S hS).counit.app G).val g.op
+    (bijective_restrictionBaseChange_of_isQuasicoherentOnSite B S hS _
+      (isQuasicoherentOnSite_associatedModule_of_isQuasicoherent B S hS _ h) hT hV g)
+    (hG g hT hV) (bijective_counit_val_app_opensObj B S hS G h V)
 
-/-- The affine opens of an object of the small étale site lying over an affine open `U` of `S`
-map to the object attached to `U`. -/
-public noncomputable def openSubHomOver (T : SmallEtale B S hS) {V : T.obj.left.obj.Opens}
+/-- If `𝒢` and its restriction to the small Zariski site are quasi-coherent, then the counit at
+`𝒢` is bijective on sections over every affine object that maps to an affine open of `S`. -/
+theorem bijective_counit_val_app_of_isAffine
+    (G : SheafOfModules.{u} (structureSheaf B S hS)) (hG : G.IsQuasicoherentOnSite)
+    (h : SheafOfModules.IsQuasicoherent (R := S.ringCatSheaf)
+      ((restrictModule B S hS).obj G))
+    {T : SmallEtale B S hS}
+    (hT : AlgebraicGeometry.IsAffine ((toScheme B S hS).obj T))
+    {V : S.Opens} (hV : AlgebraicGeometry.IsAffine
+      ((toScheme B S hS).obj ((opensToSmallEtale B S hS).obj V)))
+    (g : T ⟶ (opensToSmallEtale B S hS).obj V) :
+    Function.Bijective
+      (((associatedModuleAdjunction B S hS).counit.app G).val.app (op T)) :=
+  bijective_counit_val_app_of_isAffine_of_isCartesianOnAffines B S hS G
+    (isCartesianOnAffines_of_isQuasicoherentOnSite B S hS G hG) h hT hV g
+
+/-- The morphism from an open `V` of an object of the small étale site to an open `U` of `S` that
+contains the image of `V`. -/
+noncomputable def openSubHomOver (T : SmallEtale B S hS) {V : T.obj.left.obj.Opens}
     {U : S.Opens} (hVU : V ≤ T.obj.hom.hom ⁻¹ᵁ U) :
     openSubObj B S hS T V ⟶ (opensToSmallEtale B S hS).obj U :=
   homOfRangeLe B S hS U (by rintro z ⟨w, rfl⟩; exact hVU w.2)
 
-/-- **The counit is bijective on sections over an affine open of an object lying over an affine
-open of `S`.**  These are the members of
-`AlgebraicGeometry.SmallEtale.affineSubordinateCover`. -/
-public theorem bijective_counit_val_app_openSubObj
-    (G : SheafOfModules.{u} (structureSheaf B S hS)) (hG : G.IsQuasicoherentOnSite)
+/-- If `𝒢` is cartesian on affine objects and its restriction to the small Zariski site is
+quasi-coherent, then the counit at `𝒢` is bijective on sections over every affine open, of an object
+of the small étale site, that lies over an affine open of `S`. -/
+theorem bijective_counit_val_app_openSubObj_of_isCartesianOnAffines
+    (G : SheafOfModules.{u} (structureSheaf B S hS)) (hG : IsCartesianOnAffines B S hS G)
     (h : SheafOfModules.IsQuasicoherent (R := S.ringCatSheaf)
       ((restrictModule B S hS).obj G))
     (T : SmallEtale B S hS) {V : T.obj.left.obj.Opens} (hV : IsAffineOpen V)
     {U : S.Opens} (hU : IsAffineOpen U) (hVU : V ≤ T.obj.hom.hom ⁻¹ᵁ U) :
     Function.Bijective (((associatedModuleAdjunction B S hS).counit.app G).val.app
       (op (openSubObj B S hS T V))) :=
-  bijective_counit_val_app_of_isAffine B S hS G hG h
+  bijective_counit_val_app_of_isAffine_of_isCartesianOnAffines B S hS G hG h
     (T := openSubObj B S hS T V) hV (V := U) hU (openSubHomOver B S hS T hVU)
 
-/-- **The counit is an isomorphism** whenever `𝒢` is quasi-coherent on the small étale site and
-its restriction to the small Zariski site is quasi-coherent.  It is bijective over the affine
-opens lying over affine opens of `S`, which cover every object, so it is locally bijective; both
-source and target are sheaves. -/
-public theorem isIso_counit
-    (G : SheafOfModules.{u} (structureSheaf B S hS)) (hG : G.IsQuasicoherentOnSite)
+/-- If `𝒢` is cartesian on affine objects and its restriction to the small Zariski site is
+quasi-coherent, then the counit at `𝒢` is an isomorphism. -/
+theorem isIso_counit_of_isCartesianOnAffines
+    (G : SheafOfModules.{u} (structureSheaf B S hS)) (hG : IsCartesianOnAffines B S hS G)
     (h : SheafOfModules.IsQuasicoherent (R := S.ringCatSheaf)
       ((restrictModule B S hS).obj G)) :
     IsIso ((associatedModuleAdjunction B S hS).counit.app G) := by
-  set θ := (associatedModuleAdjunction B S hS).counit.app G with hθ
+  set θ := (associatedModuleAdjunction B S hS).counit.app G
   have hbij : ∀ (T : SmallEtale B S hS) (i : (affineSubordinateCover B S hS T).I₀),
       Function.Bijective (((sheafToPresheaf (topology B S hS) AddCommGrpCat.{u}).map
         ((SheafOfModules.toSheaf (structureSheaf B S hS)).map θ)).app
-        (op ((affineSubordinateCover B S hS T).X i))) := fun T i =>
-    bijective_counit_val_app_openSubObj B S hS G hG h T i.down.1.2 i.down.2.1.2 i.down.2.2
+        (op ((affineSubordinateCover B S hS T).X i))) := fun T i ↦
+    bijective_counit_val_app_openSubObj_of_isCartesianOnAffines B S hS G hG h T
+      i.down.1.2 i.down.2.1.2 i.down.2.2
   have hcov : ∀ (T : SmallEtale B S hS) (W : Sieve T),
       (∀ i, W ((affineSubordinateCover B S hS T).f i)) → W ∈ topology B S hS T :=
-    fun T W hW => (topology B S hS).superset_covering
+    fun T W hW ↦ (topology B S hS).superset_covering
       (by rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]; exact hW)
       (mem_topology_sieve₀_affineSubordinateCover B S hS T)
   have hinj : Sheaf.IsLocallyInjective
       ((SheafOfModules.toSheaf (structureSheaf B S hS)).map θ) := by
     rw [← Sheaf.isLocallyInjective_sheafToPresheaf_map_iff]
-    refine ⟨fun {T} x y hxy => hcov T.unop _ fun i => (hbij T.unop i).1 ?_⟩
-    have hn := fun z => ConcreteCategory.congr_hom
+    refine ⟨fun {T} x y hxy ↦ hcov T.unop _ fun i ↦ (hbij T.unop i).1 ?_⟩
+    have hn := fun z ↦ ConcreteCategory.congr_hom
       (((sheafToPresheaf (topology B S hS) AddCommGrpCat.{u}).map
         ((SheafOfModules.toSheaf (structureSheaf B S hS)).map θ)).naturality
         ((affineSubordinateCover B S hS T.unop).f i).op) z
@@ -242,43 +209,29 @@ public theorem isIso_counit
   have hsurj : Sheaf.IsLocallySurjective
       ((SheafOfModules.toSheaf (structureSheaf B S hS)).map θ) := by
     rw [← Sheaf.isLocallySurjective_sheafToPresheaf_map_iff]
-    exact ⟨fun {T} s => hcov T _ fun i => (hbij T i).2 _⟩
+    exact ⟨fun {T} s ↦ hcov T _ fun i ↦ (hbij T i).2 _⟩
   have hiso := (Sheaf.isLocallyBijective_iff_isIso
     ((SheafOfModules.toSheaf (structureSheaf B S hS)).map θ)).1 ⟨hinj, hsurj⟩
   exact (isIso_iff_of_reflects_iso θ (SheafOfModules.toSheaf (structureSheaf B S hS))).1 hiso
 
-/-- **Stacks 03DX (2) at `τ = étale`, essential surjectivity at one module**, over
-quasi-coherence of the restriction of `𝒢` to the small Zariski site: `𝒢` is the associated
-module of that restriction, the isomorphism being the counit. -/
-public theorem essImage_associatedModuleQcoh_of_isQuasicoherent_restrictModule
+/-- If `𝒢` and its restriction to the small Zariski site are quasi-coherent, then the counit at
+`𝒢` is an isomorphism. -/
+theorem isIso_counit
     (G : SheafOfModules.{u} (structureSheaf B S hS)) (hG : G.IsQuasicoherentOnSite)
     (h : SheafOfModules.IsQuasicoherent (R := S.ringCatSheaf)
       ((restrictModule B S hS).obj G)) :
-    (associatedModuleQcoh B S hS).essImage G :=
-  ⟨⟨(restrictModule B S hS).obj G, h⟩,
-    ⟨@asIso _ _ _ _ _ (isIso_counit B S hS G hG h)⟩⟩
+    IsIso ((associatedModuleAdjunction B S hS).counit.app G) :=
+  isIso_counit_of_isCartesianOnAffines B S hS G
+    (isCartesianOnAffines_of_isQuasicoherentOnSite B S hS G hG) h
 
-/-- **Stacks 03DX (2) at `τ = étale`, essential surjectivity**, over quasi-coherence of the
-restriction to the small Zariski site of every quasi-coherent module on `S_étale`.  This is
-`AlgebraicGeometry.SmallEtale.QuasicoherentIsEssImageAssociatedModule` reduced to that one
-statement about the right adjoint. -/
-public theorem quasicoherentIsEssImageAssociatedModule_of_isQuasicoherent_restrictModule
-    (h : ∀ G : SheafOfModules.{u} (structureSheaf B S hS), G.IsQuasicoherentOnSite →
-      SheafOfModules.IsQuasicoherent (R := S.ringCatSheaf) ((restrictModule B S hS).obj G)) :
-    QuasicoherentIsEssImageAssociatedModule B S hS := fun G hG =>
-  essImage_associatedModuleQcoh_of_isQuasicoherent_restrictModule B S hS G hG (h G hG)
-
-/-! ### Quasi-coherence of the restriction, and the unconditional statements -/
-
-/-- **The restriction of a quasi-coherent module on `S_étale` to the small Zariski site of `S` is
-quasi-coherent.**  Its base-change comparison between nested affine opens is the comparison of
-`𝒢` between the corresponding affine objects of the small étale site, which is bijective. -/
-public theorem isQuasicoherent_restrictModule
+/-- The restriction of a quasi-coherent module on the small étale site of `S` to the small Zariski
+site is quasi-coherent. -/
+theorem isQuasicoherent_restrictModule
     (G : SheafOfModules.{u} (structureSheaf B S hS)) (hG : G.IsQuasicoherentOnSite) :
     SheafOfModules.IsQuasicoherent (R := S.ringCatSheaf)
       ((restrictModule B S hS).obj G) := by
   refine DCAG.AlgebraicGeometry.CartesianQuasicoherent.isQuasicoherent_of_bijective_restriction
-    _ fun V V' hV hV' hle => bijective_restrictionBaseChange_restrictModule B S hS G hle ?_
+    _ fun V V' hV hV' hle ↦ bijective_restrictionBaseChange_restrictModule B S hS G hle ?_
   have aV : AlgebraicGeometry.IsAffine
       ((toScheme B S hS).obj ((opensToSmallEtale B S hS).obj V)) := hV
   have aV' : AlgebraicGeometry.IsAffine
@@ -286,34 +239,33 @@ public theorem isQuasicoherent_restrictModule
   exact bijective_restrictionBaseChange_of_isQuasicoherentOnSite B S hS G hG aV' aV
     ((opensToSmallEtale B S hS).map (homOfLE hle))
 
-/-- **Stacks 03DX (2) at `τ = étale`, essential surjectivity, with no hypothesis.**  Every
-quasi-coherent `𝒪`-module on `S_étale` is isomorphic to `𝓕^a` for a quasi-coherent `𝒪_S`-module
-`𝓕`, namely for its own restriction to the small Zariski site of `S`. -/
-public theorem quasicoherentIsEssImageAssociatedModule :
-    QuasicoherentIsEssImageAssociatedModule B S hS :=
-  quasicoherentIsEssImageAssociatedModule_of_isQuasicoherent_restrictModule B S hS
-    (isQuasicoherent_restrictModule B S hS)
+/-- Every quasi-coherent module on the small étale site of `S` is isomorphic to the associated
+module of a quasi-coherent `𝒪_S`-module, namely of its restriction to the small Zariski site. -/
+@[stacks 03DX "(2), small étale site"]
+theorem quasicoherentIsEssImageAssociatedModule :
+    SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} (structureSheaf B S hS) ≤
+      (associatedModuleQcoh B S hS).essImage := fun G hG ↦
+  have h := isQuasicoherent_restrictModule B S hS G hG
+  have := isIso_counit B S hS G hG h
+  ⟨⟨(restrictModule B S hS).obj G, h⟩, ⟨asIso ((associatedModuleAdjunction B S hS).counit.app G)⟩⟩
 
-/-- **The equivalence of categories `QCoh(𝒪_S) ≌ QCoh(S_étale, 𝒪)`, with no hypothesis**, with
-`𝓕 ↦ 𝓕^a` as its functor: `AlgebraicGeometry.SmallEtale.associatedModuleEquivalence` with its
-essential-surjectivity hypothesis discharged by
-`AlgebraicGeometry.SmallEtale.quasicoherentIsEssImageAssociatedModule`. -/
-public noncomputable def associatedModuleEquivalence' :
+/-- The functor `𝓕 ↦ 𝓕^a` is an equivalence from the quasi-coherent `𝒪_S`-modules to the
+quasi-coherent modules on the small étale site of `S`. -/
+theorem isEquivalence_associatedModuleQcohOnSite' :
+    (associatedModuleQcohOnSite B S hS).IsEquivalence where
+  full := (fullyFaithfulAssociatedModuleQcohOnSite B S hS).full
+  faithful := (fullyFaithfulAssociatedModuleQcohOnSite B S hS).faithful
+  essSurj := ⟨fun G ↦
+    have ⟨𝓕, ⟨e⟩⟩ := quasicoherentIsEssImageAssociatedModule B S hS G.obj G.property
+    ⟨𝓕, ⟨ObjectProperty.isoMk _ e⟩⟩⟩
+
+/-- The equivalence of categories `QCoh(𝒪_S) ≌ QCoh(S_étale, 𝒪)` with functor `𝓕 ↦ 𝓕^a`. -/
+noncomputable def associatedModuleEquivalence' :
     (SheafOfModules.isQuasicoherent S.ringCatSheaf).FullSubcategory ≌
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (structureSheaf B S hS)).FullSubcategory :=
-  associatedModuleEquivalence B S hS (quasicoherentIsEssImageAssociatedModule B S hS)
-
-/-! ### Tag registration for clause (2) at `τ = étale`
-
-Clause (2) of Stacks 03DX at `τ = étale` is exactly the two unconditional statements above, so
-each is registered against the tag by name rather than restated. `add_to_stacks` is a command,
-not a declaration, so these are line comments: a `/-- -/` doc comment here is a parse error. -/
-
--- Essential surjectivity of the clause's functor.
-add_to_stacks 03DX "clause (2) at τ = étale: essential surjectivity of 𝓕 ↦ 𝓕^a onto the \
-quasi-coherent 𝒪-modules of the small étale site of S, with no hypothesis"
-  quasicoherentIsEssImageAssociatedModule
+  have := isEquivalence_associatedModuleQcohOnSite' B S hS
+  (associatedModuleQcohOnSite B S hS).asEquivalence
 
 end AlgebraicGeometry.SmallEtale
 

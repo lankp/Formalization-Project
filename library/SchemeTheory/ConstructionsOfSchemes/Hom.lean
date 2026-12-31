@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/ModuleGlueing/Hom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -11,51 +12,27 @@ public import SchemeTheory.ConstructionsOfSchemes.Descent
 /-!
 # Morphisms of glueing data of sheaves of modules
 
-A glueing datum of sheaves of `O`-modules is a sheaf on each member of a family of opens together
-with comparison isomorphisms over the overlaps. A family of morphisms of the chart sheaves
-commuting with the comparisons induces a morphism of the glued sheaves, acting coordinatewise on
-the glued sections
-`F(W) = eq( ∏ i, F i (W ⊓ U i)  ⇉  ∏ i j, F i (W ⊓ U i ⊓ U j) )`
-of `DCAG.SheafOfModules.OModuleGlueData.sectionsSubmodule`. The induced morphism is determined
-by, and functorial in, that family.
-
-This is done for three shapes of glueing datum:
-
-* for an `OModuleGlueData` on a topological space, a family of morphisms of local presheaves;
-* for a `ModulesGlueData` on a scheme, a family of morphisms of the chart sheaves of modules;
-* for a `ModulesDirectedGlueData` on a scheme, the same family, asked to commute only with the
-  comparisons attached to *inclusions* of charts.
+A family of morphisms of the chart sheaves commuting with the comparisons of two glueing data
+induces a morphism of the glued sheaves, functorially. This is done for glueing data on a
+topological space (`OModuleGlueData`), on a scheme (`ModulesGlueData`), and along a locally directed
+cover (`ModulesDirectedGlueData`); in the last case only the comparisons attached to inequalities
+`i ≤ j` are considered.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.OModuleGlueData.Hom`: a morphism of glueing data — a family of morphisms
-  of the chart sheaves commuting with the restriction maps and with the comparisons.
-* `DCAG.SheafOfModules.OModuleGlueData.Hom.glued`: **the induced morphism of glued sheaves.**
-* `DCAG.SheafOfModules.ModulesGlueData.Hom` and
-  `DCAG.SheafOfModules.ModulesGlueData.Hom.glued`: the same on a scheme, with the chart data a
-  family of morphisms of sheaves of modules.
-* `DCAG.SheafOfModules.ModulesDirectedGlueData.Hom` and
-  `DCAG.SheafOfModules.ModulesDirectedGlueData.Hom.glued`: the same for a locally directed
-  datum.
+* `DCAG.SheafOfModules.OModuleGlueData.Hom`, `DCAG.SheafOfModules.ModulesGlueData.Hom`,
+  `DCAG.SheafOfModules.ModulesDirectedGlueData.Hom`: morphisms of glueing data.
+* `DCAG.SheafOfModules.OModuleGlueData.Hom.glued`, `DCAG.SheafOfModules.ModulesGlueData.Hom.glued`,
+  `DCAG.SheafOfModules.ModulesDirectedGlueData.Hom.glued`: the induced morphisms of the glued
+  sheaves.
 
 ## Main results
 
-* `DCAG.SheafOfModules.OModuleGlueData.Hom.glued_eq_id` and
-  `DCAG.SheafOfModules.OModuleGlueData.Hom.glued_eq_comp`, with their scheme and directed
-  analogues: a family of identities induces the identity, and a family of composites induces the
-  composite.
-* `DCAG.SheafOfModules.ModulesDirectedGlueData.Hom.app_pairTrans`: a family commuting with the
-  comparisons of the inclusions commutes with the pairwise comparisons glued from them.
-
-## Implementation notes
-
-The `O(W)`-action on the ambient product `∏ i, F i (W ⊓ U i)` is the local instance
-`DCAG.SheafOfModules.OModuleGlueData.sectionsProductModule`, installed locally here; a statement
-mentioning `sectionsSubmodule` does not elaborate without it.
-
-A goal naming the comparisons of two different glueing data over the same open is not
-type-correct at `implicit` transparency, so such goals are handled by `Eq.trans` and `congrArg`
-on explicit morphisms rather than by `rw`.
+* `DCAG.SheafOfModules.OModuleGlueData.Hom.glued_eq_id`,
+  `DCAG.SheafOfModules.OModuleGlueData.Hom.glued_eq_comp`, and the same for the two other kinds of
+  data: identities induce the identity, and composites the composite.
+* `DCAG.SheafOfModules.ModulesDirectedGlueData.Hom.app_pairTrans`: a morphism of locally directed
+  data commutes with the comparisons of arbitrary pairs of charts.
 
 ## References
 
@@ -79,10 +56,8 @@ attribute [local instance] OModuleGlueData.sectionsProductModule
 
 namespace OModuleGlueData
 
-/-- **A morphism of glueing data of sheaves of `O`-modules.** For each index a morphism of the
-chart sheaves — a family of linear maps on sections over the opens contained in that chart,
-compatible with the restriction maps — such that the comparison isomorphisms of the two data are
-intertwined by it over every overlap. -/
+/-- A morphism of glueing data of sheaves of `O`-modules: a morphism of the sheaves on each chart,
+compatible with the comparisons over the overlaps. -/
 structure Hom (D E : OModuleGlueData O U) where
   /-- The morphism of the `i`-th chart sheaves, on sections over an open contained in `U i`. -/
   app : ∀ (i : ι) {V : Opens X} (hV : V ≤ U i),
@@ -99,9 +74,10 @@ namespace Hom
 
 variable {D E : OModuleGlueData O U}
 
-/-- **Coordinatewise application carries the glued sections into the glued sections.** -/
+/-- A morphism of glueing data, applied in each coordinate, carries glued sections to glued
+sections. -/
 theorem sections_mem (τ : Hom D E) (W : Opens X) (s : D.sectionsSubmodule W) :
-    (fun i => τ.app i (inf_le_right : W ⊓ U i ≤ U i) (s.1 i)) ∈ E.sectionsSubmodule W := by
+    (fun i ↦ τ.app i (inf_le_right : W ⊓ U i ≤ U i) (s.1 i)) ∈ E.sectionsSubmodule W := by
   intro i j
   rw [← τ.app_map i (inf_le_right : W ⊓ U i ≤ U i)
       (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i) (s.1 i),
@@ -120,19 +96,19 @@ def sectionsLinearMap (τ : Hom D E) (W : Opens X) :
     ModuleCat.of (ToType (O.obj.obj (op W))) (D.sectionsSubmodule W) →ₗ[ToType (O.obj.obj (op W))]
       ModuleCat.of (ToType (O.obj.obj (op W))) (E.sectionsSubmodule W) where
   toFun := τ.sectionsFun W
-  map_add' s t := Subtype.ext (funext fun i => map_add (τ.app i inf_le_right) (s.1 i) (t.1 i))
-  map_smul' r s := Subtype.ext (funext fun i =>
+  map_add' s t := Subtype.ext (funext fun i ↦ map_add (τ.app i inf_le_right) (s.1 i) (t.1 i))
+  map_smul' r s := Subtype.ext (funext fun i ↦
     map_smul (τ.app i (inf_le_right : W ⊓ U i ≤ U i))
       (O.obj.map (homOfLE (inf_le_left : W ⊓ U i ≤ W)).op r) (s.1 i))
 
-/-- **The morphism of glued presheaves of `O`-modules induced by a morphism of glueing data.** -/
+/-- The morphism of glued presheaves of `O`-modules induced by a morphism of glueing data. -/
 def gluedPresheafHom (τ : Hom D E) : D.gluedPresheafOfModules ⟶ E.gluedPresheafOfModules where
   app W := ModuleCat.ofHom (τ.sectionsLinearMap W.unop)
   naturality {W W'} g := by
-    refine ModuleCat.hom_ext (LinearMap.ext fun s => Subtype.ext (funext fun i => ?_))
+    refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ Subtype.ext (funext fun i ↦ ?_))
     exact τ.app_map i inf_le_right (inf_le_inf_right (U i) g.unop.le) (s.1 i)
 
-/-- **The morphism of glued sheaves of `O`-modules induced by a morphism of glueing data.** -/
+/-- The morphism of glued sheaves of `O`-modules induced by a morphism of glueing data. -/
 def glued (τ : Hom D E) : D.glued ⟶ E.glued := ⟨τ.gluedPresheafHom⟩
 
 /-- Two morphisms of glued sheaves agree if they agree coordinatewise on glued sections. -/
@@ -140,22 +116,22 @@ private theorem glued_hom_ext {φ ψ : D.glued ⟶ E.glued}
     (h : ∀ (W : Opens X) (s : ToType (D.glued.val.obj (op W))) (i : ι),
       ((φ.val.app (op W)).hom s).1 i = ((ψ.val.app (op W)).hom s).1 i) :
     φ = ψ :=
-  _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun _ =>
-    ModuleCat.hom_ext (LinearMap.ext fun s => Subtype.ext (funext (h _ s))))
+  _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun _ ↦
+    ModuleCat.hom_ext (LinearMap.ext fun s ↦ Subtype.ext (funext (h _ s))))
 
-/-- **A family of identities induces the identity morphism.** -/
+/-- A family of identities induces the identity morphism. -/
 theorem glued_eq_id (τ : Hom D D)
     (h : ∀ (i : ι) {V : Opens X} (hV : V ≤ U i) (s : (D.sheaf i).obj V hV),
       τ.app i hV s = s) :
     τ.glued = 𝟙 D.glued :=
-  glued_hom_ext fun _ s i => h i inf_le_right (s.1 i)
+  glued_hom_ext fun _ s i ↦ h i inf_le_right (s.1 i)
 
-/-- **A family of composites induces the composite morphism.** -/
+/-- A family of composites induces the composite morphism. -/
 theorem glued_eq_comp {F : OModuleGlueData O U} (τ : Hom D E) (σ : Hom E F) (ρ : Hom D F)
     (h : ∀ (i : ι) {V : Opens X} (hV : V ≤ U i) (s : (D.sheaf i).obj V hV),
       ρ.app i hV s = σ.app i hV (τ.app i hV s)) :
     ρ.glued = τ.glued ≫ σ.glued :=
-  glued_hom_ext fun _ s i => h i inf_le_right (s.1 i)
+  glued_hom_ext fun _ s i ↦ h i inf_le_right (s.1 i)
 
 end Hom
 
@@ -173,8 +149,8 @@ namespace ModulesGlueData
 
 variable {f : ∀ i, Y i ⟶ S} [∀ i, IsOpenImmersion (f i)]
 
-/-- The chart morphism of a family of morphisms of the chart sheaves, read on sections over an
-open of the base, as a map linear over the functions on that open. -/
+/-- The chart morphism of a family of morphisms of the chart sheaves, read on sections over an open
+of the base, as a map linear over the functions on that open. -/
 abbrev chartSecMap {D E : ModulesGlueData S f} (chart : ∀ i, D.mod i ⟶ E.mod i) (i : ι)
     (V : S.Opens) :
     openSections (f i) (D.mod i) V →ₗ[ToType (S.ringCatSheaf.obj.obj (op V))]
@@ -187,14 +163,13 @@ abbrev chartSec {D E : ModulesGlueData S f} (chart : ∀ i, D.mod i ⟶ E.mod i)
     ToType (openSections (f i) (E.mod i) V) :=
   chartSecMap chart i V t
 
-/-- **A morphism of glueing data of sheaves of modules on a scheme.** A morphism of the sheaves
-of modules on each chart, such that the comparison isomorphisms of the two data are intertwined
-by it on sections over every open contained in two charts. -/
+/-- A morphism of glueing data of sheaves of modules on a scheme: a morphism of the sheaves on each
+chart, compatible with the comparisons over every open contained in two charts. -/
 structure Hom (D E : ModulesGlueData S f) where
   /-- The morphism of the sheaves of modules on the `i`-th chart. -/
   chart : ∀ i, D.mod i ⟶ E.mod i
-  /-- The chart morphisms intertwine the comparison isomorphisms, on sections over an open
-  contained in both charts. -/
+  /-- The chart morphisms intertwine the comparison isomorphisms, on sections over an open contained
+  in both charts. -/
   chart_trans : ∀ (i j : ι) {V : S.Opens} (hi : V ≤ (f i).opensRange)
       (hj : V ≤ (f j).opensRange) (t : ToType (openSections (f i) (D.mod i) V)),
     chartSec chart j V (D.trans i j hi hj t)
@@ -212,10 +187,10 @@ def toOModuleGlueHom (τ : Hom D E) :
     ((Scheme.Modules.pushforward (f i)).map (τ.chart i)).val (homOfLE hWV).op s
   app_trans i j {_} hi hj s := τ.chart_trans i j hi hj s
 
-/-- **The morphism of glued sheaves of modules induced by a morphism of glueing data.** -/
+/-- The morphism of glued sheaves of modules induced by a morphism of glueing data. -/
 def glued (τ : Hom D E) : D.glued ⟶ E.glued := τ.toOModuleGlueHom.glued
 
-/-- **A family of identities induces the identity morphism.** -/
+/-- A family of identities induces the identity morphism. -/
 theorem glued_eq_id (τ : Hom D D) (h : ∀ i, τ.chart i = 𝟙 (D.mod i)) :
     τ.glued = 𝟙 D.glued := by
   refine τ.toOModuleGlueHom.glued_eq_id ?_
@@ -224,9 +199,9 @@ theorem glued_eq_id (τ : Hom D D) (h : ∀ i, τ.chart i = 𝟙 (D.mod i)) :
       = 𝟙 ((Scheme.Modules.pushforward (f i)).obj (D.mod i)) := by
     rw [h i]
     exact (Scheme.Modules.pushforward (f i)).map_id (D.mod i)
-  exact congrArg (fun φ => (φ.val.app (op V)).hom s) e
+  exact congrArg (fun φ ↦ (φ.val.app (op V)).hom s) e
 
-/-- **A family of composites induces the composite morphism.** -/
+/-- A family of composites induces the composite morphism. -/
 theorem glued_eq_comp {F : ModulesGlueData S f} (τ : Hom D E) (σ : Hom E F) (ρ : Hom D F)
     (h : ∀ i, ρ.chart i = τ.chart i ≫ σ.chart i) :
     ρ.glued = τ.glued ≫ σ.glued := by
@@ -236,7 +211,7 @@ theorem glued_eq_comp {F : ModulesGlueData S f} (τ : Hom D E) (σ : Hom E F) (�
       = (Scheme.Modules.pushforward (f i)).map (τ.chart i)
         ≫ (Scheme.Modules.pushforward (f i)).map (σ.chart i) := by
     rw [h i, Functor.map_comp]
-  exact congrArg (fun φ => (φ.val.app (op V)).hom s) e
+  exact congrArg (fun φ ↦ (φ.val.app (op V)).hom s) e
 
 end Hom
 
@@ -248,21 +223,20 @@ namespace ModulesDirectedGlueData
 
 variable [Preorder ι] {f : ∀ i, Y i ⟶ S} [∀ i, IsOpenImmersion (f i)]
 
-/-- The chart morphism of a family of morphisms of the chart sheaves, read on sections over an
-open of the base. -/
+/-- The chart morphism of a family of morphisms of the chart sheaves, read on sections over an open
+of the base. -/
 abbrev chartSec {D E : ModulesDirectedGlueData S f} (chart : ∀ i, D.mod i ⟶ E.mod i) (i : ι)
     (V : S.Opens) (t : ToType (openSections (f i) (D.mod i) V)) :
     ToType (openSections (f i) (E.mod i) V) :=
   (((Scheme.Modules.pushforward (f i)).map (chart i)).val.app (op V)).hom t
 
-/-- **A morphism of locally directed glueing data of sheaves of modules on a scheme.** A morphism
-of the sheaves of modules on each chart, asked to intertwine only the comparison isomorphisms
-attached to *inclusions* `i ≤ j` of charts. -/
+/-- A morphism of locally directed glueing data: a morphism of the sheaves of modules on each chart,
+compatible with the comparisons attached to the inequalities `i ≤ j`. -/
 structure Hom (D E : ModulesDirectedGlueData S f) where
   /-- The morphism of the sheaves of modules on the `i`-th chart. -/
   chart : ∀ i, D.mod i ⟶ E.mod i
-  /-- The chart morphisms intertwine the comparison isomorphism attached to an inclusion of
-  charts, on sections over an open contained in the smaller chart. -/
+  /-- The chart morphisms intertwine the comparison isomorphism attached to an inclusion of charts,
+  on sections over an open contained in the smaller chart. -/
   chart_trans : ∀ {i j : ι} (h : i ≤ j) {V : S.Opens} (hV : V ≤ (f i).opensRange)
       (t : ToType (openSections (f i) (D.mod i) V)),
     chartSec chart j V (D.trans h hV t) = E.trans h hV (chartSec chart i V t)
@@ -300,52 +274,16 @@ theorem sec_pairEquiv (τ : Hom D E) {i j : ι} (k : ι) (hki : k ≤ i) (hkj : 
   (τ.chart_trans hkj hV ((D.trans hki hV).symm t)).trans
     (congrArg (E.trans hkj hV) (τ.sec_trans_symm hki hV t))
 
-/-- **The chart morphisms intertwine the pairwise comparisons** glued from the comparisons of the
-inclusions. -/
+/-- The chart morphisms commute with the comparisons of arbitrary pairs of charts. -/
 theorem app_pairTrans (τ : Hom D E) (i j : ι) {V : S.Opens}
     (hV : V ≤ (f i).opensRange ⊓ (f j).opensRange)
     (t : ToType (openSections (f i) (D.mod i) V)) :
     τ.sec j V (D.pairTrans i j hV t) = E.pairTrans i j hV (τ.sec i V t) := by
-  have key : ∀ m : {m : ι // m ≤ i ∧ m ≤ j},
-      E.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) (τ.sec j V (D.pairTrans i j hV t))
-        = E.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V)
-            (E.pairTrans i j hV (τ.sec i V t)) := by
-    intro m
-    calc E.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V)
-              (τ.sec j V (D.pairTrans i j hV t))
-        = τ.sec j (V ⊓ (f m.1).opensRange)
-            (D.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) (D.pairTrans i j hV t)) :=
-          (τ.sec_res j inf_le_left _).symm
-      _ = τ.sec j (V ⊓ (f m.1).opensRange)
-            (D.pairTrans i j (inf_le_left.trans hV)
-              (D.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t)) :=
-          congrArg (τ.sec j (V ⊓ (f m.1).opensRange))
-            (D.pairTrans_map i j hV inf_le_left t).symm
-      _ = τ.sec j (V ⊓ (f m.1).opensRange)
-            (D.pairEquiv m.1 m.2.1 m.2.2
-              (inf_le_right : V ⊓ (f m.1).opensRange ≤ (f m.1).opensRange)
-              (D.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t)) :=
-          congrArg (τ.sec j (V ⊓ (f m.1).opensRange))
-            (D.pairTrans_eq i j m.2.1 m.2.2 inf_le_right _)
-      _ = E.pairEquiv m.1 m.2.1 m.2.2
-            (inf_le_right : V ⊓ (f m.1).opensRange ≤ (f m.1).opensRange)
-            (τ.sec i (V ⊓ (f m.1).opensRange)
-              (D.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t)) :=
-          τ.sec_pairEquiv m.1 m.2.1 m.2.2 inf_le_right _
-      _ = E.pairEquiv m.1 m.2.1 m.2.2
-            (inf_le_right : V ⊓ (f m.1).opensRange ≤ (f m.1).opensRange)
-            (E.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) (τ.sec i V t)) :=
-          congrArg (E.pairEquiv m.1 m.2.1 m.2.2 inf_le_right) (τ.sec_res i inf_le_left t)
-      _ = E.pairTrans i j (inf_le_left.trans hV)
-            (E.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) (τ.sec i V t)) :=
-          (E.pairTrans_eq i j m.2.1 m.2.2 inf_le_right _).symm
-      _ = E.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V)
-            (E.pairTrans i j hV (τ.sec i V t)) :=
-          E.pairTrans_map i j hV inf_le_left (τ.sec i V t)
-  exact (E.pre_isSheaf j ((f i).opensRange ⊓ (f j).opensRange)).eq_of_locally_eq
-    (hV := hV)
-    (fun m : {m : ι // m ≤ i ∧ m ≤ j} => V ⊓ (f m.1).opensRange) (fun _ => inf_le_left)
-    (D.le_iSup_inf_opensRange (hV.trans inf_le_left) (hV.trans inf_le_right)) key
+  refine E.eq_of_res_eq _ j (D.le_iSup_inf_opensRange (hV.trans inf_le_left)
+    (hV.trans inf_le_right)) fun ⟨m, hmi, hmj⟩ W hW hWm ↦ ?_
+  rw [← τ.sec_res j hW, ← D.pairTrans_map i j hV hW, ← E.pairTrans_map i j hV hW,
+    D.pairTrans_eq i j hmi hmj hWm, E.pairTrans_eq i j hmi hmj hWm, ← τ.sec_res i hW,
+    τ.sec_pairEquiv m hmi hmj hWm]
 
 /-- The underlying morphism of the pairwise glueing data. -/
 def toModulesGlueHom (τ : Hom D E) :
@@ -353,20 +291,20 @@ def toModulesGlueHom (τ : Hom D E) :
   chart := τ.chart
   chart_trans i j {_} hi hj t := τ.app_pairTrans i j (le_inf hi hj) t
 
-/-- **The morphism of glued sheaves of modules induced by a morphism of locally directed glueing
-data.** -/
+/-- The morphism of glued sheaves of modules induced by a morphism of locally directed glueing
+data. -/
 def glued (τ : Hom D E) : D.glued ⟶ E.glued := τ.toModulesGlueHom.glued
 
-/-- **A family of identities induces the identity morphism.** -/
+/-- A family of identities induces the identity morphism. -/
 theorem glued_eq_id (τ : Hom D D) (h : ∀ i, τ.chart i = 𝟙 (D.mod i)) :
     τ.glued = 𝟙 D.glued :=
-  τ.toModulesGlueHom.glued_eq_id fun i => h i
+  τ.toModulesGlueHom.glued_eq_id fun i ↦ h i
 
-/-- **A family of composites induces the composite morphism.** -/
+/-- A family of composites induces the composite morphism. -/
 theorem glued_eq_comp {F : ModulesDirectedGlueData S f} (τ : Hom D E) (σ : Hom E F)
     (ρ : Hom D F) (h : ∀ i, ρ.chart i = τ.chart i ≫ σ.chart i) :
     ρ.glued = τ.glued ≫ σ.glued :=
-  τ.toModulesGlueHom.glued_eq_comp σ.toModulesGlueHom ρ.toModulesGlueHom fun i => h i
+  τ.toModulesGlueHom.glued_eq_comp σ.toModulesGlueHom ρ.toModulesGlueHom fun i ↦ h i
 
 end Hom
 

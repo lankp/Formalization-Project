@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPointIso
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.BoundedCoherent.SingleModule
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Permanence
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedProjectionFormula
@@ -65,8 +67,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -244,12 +244,13 @@ theorem exists_spanTransform_properRightAdjointKernel_graphKernel_iso :
     (g ≫ f) f hS' hgf hf (graphKernelQc f g hS' hf hg hgor) hK.1.isPseudoCoherent hK.2.2 _ adjZ).1
     (qcTransform (g ≫ f) f hS' hgf hf (graphKernelQc f g hS' hf hg hgor))
     (qcSymmTransform (g ≫ f) f hS' hgf hf (properRightAdjointKernel (g ≫ f) f hS' hgf hf adjZ
-      (graphKernelQc f g hS' hf hg hgor))) (Iso.refl _) (Iso.refl _)
+      (graphKernelQc f g hS' hf hg hgor))) (transformCompιIso _ _ _ _ _)
+    (transformCompιIso _ _ _ _ _)
   obtain ⟨e⟩ := nonempty_transformOver_graphKernel_iso f g hf
   -- `Φ ≅ Rg_*` on `D_qc`, and uniqueness of right adjoints
   let e' : qcTransform (g ≫ f) f hS' hgf hf (graphKernelQc f g hS' hf hg hgor) ≅
       pushQc g hn.isQcqsHom.qc hn.isQcqsHom.qs :=
-    ((Dqc Y).fullyFaithfulι.whiskeringRight _).preimageIso e
+    ((Dqc Y).fullyFaithfulι.whiskeringRight _).preimageIso (transformCompιIso _ _ _ _ _ ≪≫ e)
   let r := (adj.ofNatIsoLeft e').rightAdjointUniq (upperTimesAdj g hn.isQcqsHom)
   let c := Compactification.ofIsProper g hg
   let Ω := (upperShriek c hY.1 hY.2.1).obj (structureQcObj Y)
@@ -260,7 +261,7 @@ theorem exists_spanTransform_properRightAdjointKernel_graphKernel_iso :
     (Functor.leftUnitor _).symm ≪≫
     Functor.isoWhiskerRight (tensorQcBiFlipStructureIso Y).symm _ ≪≫
     (pullQcTensorUpperShriekIso hn hgfl c).symm
-  exact ⟨Ω, hΩ, ⟨Functor.isoWhiskerRight i (Dqc W).ι⟩⟩
+  exact ⟨Ω, hΩ, ⟨(transformCompιIso _ _ _ _ _).symm ≪≫ Functor.isoWhiskerRight i (Dqc W).ι⟩⟩
 
 /-- **Proposition 7.3** (`prop:compare_dsg_for_smooth`), the kernel of the right adjoint: it is
 relatively perfect over `W` and `Y`.  Here `f` is proper, `g` is proper and Gorenstein, and `S'` is

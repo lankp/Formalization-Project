@@ -2,33 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/NormalCoproduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.AlgebraicGeometry.Noetherian
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
 public import SchemeTheory.PropertiesOfSchemes.AlgebraicGeometry.Properties.Noetherian
 public import SchemeTheory.PropertiesOfSchemes.Normal
 
 /-!
-# Normal locally Noetherian schemes as disjoint unions
-
-A locally Noetherian scheme is normal exactly when it is a disjoint union of normal integral
-schemes, and a Noetherian scheme is normal exactly when it is a *finite* such disjoint union.
+# Normal locally Noetherian schemes
 
 ## Main results
 
-* `AlgebraicGeometry.isNormal_iff_exists_iso_coproduct_integral_normal` characterizes normal
-  locally Noetherian schemes as coproducts of normal integral schemes.
-* `AlgebraicGeometry.isNormal_iff_exists_iso_finite_coproduct_integral_normal` characterizes
-  normal Noetherian schemes as finite coproducts of normal integral schemes.
-
-## Implementation notes
-
-A disjoint union is represented by an isomorphism with the categorical coproduct of a family of
-schemes; the index type may be empty, as required for the empty scheme, and is required to be
-finite only in the Noetherian case.
+* `AlgebraicGeometry.isNormal_iff_exists_iso_coproduct_integral_normal`: a locally Noetherian scheme
+  is normal if and only if it is a disjoint union of integral normal schemes ([Stacks, Tag 033N]).
+* `AlgebraicGeometry.isNormal_iff_exists_iso_finite_coproduct_integral_normal`: a Noetherian scheme
+  is normal if and only if it is a finite disjoint union of integral normal schemes ([Stacks, Tag
+  033M]).
 
 ## References
 
@@ -44,10 +37,10 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A locally Noetherian scheme is normal if and only if it is isomorphic to a coproduct of normal
-integral schemes. -/
+/-- A locally Noetherian scheme is normal if and only if it is a disjoint union of integral normal
+schemes ([Stacks, Tag 033N]). -/
 @[stacks 033N]
-public theorem isNormal_iff_exists_iso_coproduct_integral_normal
+theorem isNormal_iff_exists_iso_coproduct_integral_normal
     (X : Scheme.{u}) [IsLocallyNoetherian X] :
     IsNormal X ↔
       ∃ (ι : Type u) (Y : ι → Scheme.{u})
@@ -55,10 +48,10 @@ public theorem isNormal_iff_exists_iso_coproduct_integral_normal
         Nonempty (X ≅ ∐ Y) :=
   isNormal_iff_exists_iso_coproduct (X := X) (finite_irreducibleComponents_of_isCompact X)
 
-/-- A Noetherian scheme is normal if and only if it is isomorphic to a finite coproduct of normal
-integral schemes. -/
+/-- A Noetherian scheme is normal if and only if it is a finite disjoint union of integral normal
+schemes ([Stacks, Tag 033M]). -/
 @[stacks 033M]
-public theorem isNormal_iff_exists_iso_finite_coproduct_integral_normal
+theorem isNormal_iff_exists_iso_finite_coproduct_integral_normal
     (X : Scheme.{u}) [IsNoetherian X] :
     IsNormal X ↔
       ∃ (ι : Type u) (_ : Finite ι) (Y : ι → Scheme.{u})
@@ -82,5 +75,3 @@ public theorem isNormal_iff_exists_iso_finite_coproduct_integral_normal
   · rintro ⟨ι, _, Y, hnormalY, hintegralY, e⟩; exact h.mpr ⟨ι, Y, hnormalY, hintegralY, e⟩
 
 end AlgebraicGeometry
-
-end

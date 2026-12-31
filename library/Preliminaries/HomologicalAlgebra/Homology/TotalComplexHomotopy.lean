@@ -2,41 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/Algebra/Homology/TotalComplexHomotopy.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.Homotopy
-public import Mathlib.Algebra.Homology.TotalComplexSymmetry
+public import Mathlib.Algebra.Homology.TotalComplex
 
-/-! # The total complex of homotopic maps of double complexes
+/-!
+# Homotopies on total complexes
 
-Stacks 0G6A and 0G6B, second points: if two maps `f, g : A → B` of double complexes are
-homotopic when the double complexes are regarded as complexes of complexes, then
-`Tot(f), Tot(g) : Tot(A) → Tot(B)` are homotopic. In 0G6B the double complexes are complexes of
-columns, which is Mathlib's `HomologicalComplex₂ C c₁ c₂`, and a homotopy is a `Homotopy f g`
-there; the induced homotopy on the total complexes is `h^{p, q}` on the summand `A^{p, q}`. In
-0G6A they are complexes of rows, which is the `flip`, a homotopy is a `Homotopy` between the
-flipped maps, and the induced homotopy is `(-1)^p h^{p, q}`.
+## Main definitions
 
-Mathlib has these statements only for the double complexes `F(K₁, K₂)` built from a bifunctor
-(`HomologicalComplex.mapBifunctorMapHomotopy₁` and `₂`). Here they are proved for an arbitrary
-bicomplex over any complex shapes with a `TotalComplexShape`:
+* `HomologicalComplex₂.totalMapHomotopy₂`: a homotopy between two morphisms of double complexes,
+  as complexes of rows, gives a homotopy on the total complexes.
 
-* `totalMapHomotopy₁ h : Homotopy (total.map f c₁₂) (total.map g c₁₂)` from `h : Homotopy f g`;
-  on the summand `(i₁, i₂)` it is `ε₁ (c₁.prev i₁, i₂) • h.hom i₁ (c₁.prev i₁)`, which for
-  `ℤ`-cochain shapes is Stacks' unsigned `h^{p, q}` (`ιTotal_totalMapHomotopy₁_hom`);
-* `totalMapHomotopy₂ h` from a homotopy `h` between the flipped maps, obtained from the first
-  by transport along `totalFlipIso`, exactly as Mathlib derives `mapBifunctorMapHomotopy₂`; the
-  transported sign is `ε₂ (i₁, c₂.prev i₂)`, Stacks' `(-1)^p`.
+## References
 
-The proofs follow Mathlib's `Mathlib.Algebra.Homology.BifunctorHomotopy` with the bifunctor
-stripped out. The other points of the two remarks remain open here: point 1, the compatibility
-with shifts, is Mathlib's `totalShift₁Iso`/`totalShift₂Iso` (attributed in
-`StacksCore.Algebra.Homology.TotalComplexShift`); point 3, that `h ↦ h'` is compatible with the
-identification of self-homotopies with maps to the shift; and point 4, the comparison of the
-connecting morphisms of a termwise split short exact sequence of double complexes and of its
-total complexes.
+* [Stacks Project, Tag 0G6A](https://stacks.math.columbia.edu/tag/0G6A)
 -/
 
 @[expose] public section
@@ -57,33 +41,36 @@ variable (h₂ : Homotopy ((flipFunctor C c₁ c₂).map f) ((flipFunctor C c₁
 
 namespace totalMapHomotopy
 
-/-- The components of a homotopy between the flipped maps `f, g : K ⟶ L`, i.e. of a homotopy of
-maps of complexes of rows, retyped as morphisms between the terms of `K` and `L`. -/
+/-- The component `K^{i₁,i₂} ⟶ L^{i₁,i₂'}` of a homotopy between two morphisms of the flipped
+double complexes. -/
 def rowHom (i₂ i₂' : I₂) (i₁ : I₁) : (K.X i₁).X i₂ ⟶ (L.X i₁).X i₂' := (h₂.hom i₂ i₂').f i₁
 
 attribute [local implicit_reducible] HomologicalComplex₂.flipFunctor HomologicalComplex₂.flip
 
+/-- The component from `i₂` to `i₂'` is zero unless `i₂'` precedes `i₂`. -/
 lemma rowHom_zero (i₂ i₂' : I₂) (i₁ : I₁) (hi : ¬ c₂.Rel i₂' i₂) : rowHom h₂ i₂ i₂' i₁ = 0 := by
   dsimp only [rowHom]
   rw [h₂.zero _ _ hi, HomologicalComplex.zero_f]
 
+/-- The components of the homotopy commute with the first differentials. -/
 @[reassoc]
 lemma rowHom_comm (i₂ i₂' : I₂) (i₁ i₁' : I₁) :
     rowHom h₂ i₂ i₂' i₁ ≫ (L.d i₁ i₁').f i₂' = (K.d i₁ i₁').f i₂ ≫ rowHom h₂ i₂ i₂' i₁' :=
   (h₂.hom i₂ i₂').comm i₁ i₁'
 
+/-- The homotopy relation `f = d₂ ≫ h + h ≫ d₂ + g` at `(i₁, i₂)`. -/
 lemma rowHom_comm' (i₁ : I₁) (i₂ : I₂) :
     (f.f i₁).f i₂ = (K.X i₁).d i₂ (c₂.next i₂) ≫ rowHom h₂ (c₂.next i₂) i₂ i₁ +
       rowHom h₂ i₂ (c₂.prev i₂) i₁ ≫ (L.X i₁).d (c₂.prev i₂) i₂ + (g.f i₁).f i₂ :=
-  congrArg (fun ψ => ψ.f i₁) (h₂.comm i₂)
+  congrArg (fun ψ ↦ ψ.f i₁) (h₂.comm i₂)
 
-/-- Auxiliary definition for `totalMapHomotopy₂`: the homotopy on the total complexes, given on
-the summand `(i₁, i₂)` by `ε₂ (i₁, c₂.prev i₂) • rowHom h₂ i₂ (c₂.prev i₂) i₁` into the summand
-`(i₁, c₂.prev i₂)`. -/
+/-- The homotopy on the total complexes: on the summand `(i₁, i₂)` it is the component of the
+given homotopy with the sign `ε₂`. -/
 noncomputable def hom₂ (j j' : I₁₂) : (K.total c₁₂).X j ⟶ (L.total c₁₂).X j' :=
-  K.totalDesc (fun i₁ i₂ _ => ComplexShape.ε₂ c₁ c₂ c₁₂ (i₁, c₂.prev i₂) •
+  K.totalDesc (fun i₁ i₂ _ ↦ ComplexShape.ε₂ c₁ c₂ c₁₂ (i₁, c₂.prev i₂) •
     rowHom h₂ i₂ (c₂.prev i₂) i₁ ≫ L.ιTotalOrZero c₁₂ i₁ (c₂.prev i₂) j')
 
+/-- The homotopy on the total complexes on the summand `(i₁, i₂')`. -/
 @[reassoc]
 lemma ιTotal_hom₂ (i₁ : I₁) (i₂ i₂' : I₂) (j j' : I₁₂)
     (hj : ComplexShape.π c₁ c₂ c₁₂ (i₁, i₂') = j) (h' : c₂.prev i₂' = i₂) :
@@ -92,6 +79,7 @@ lemma ιTotal_hom₂ (i₁ : I₁) (i₂ i₂' : I₂) (j j' : I₁₂)
   subst h'
   simp [hom₂]
 
+/-- The homotopy on the total complexes is zero from degree `j` to `j'` unless `j'` precedes `j`. -/
 lemma zero₂ (j j' : I₁₂) (hj : ¬ c₁₂.Rel j' j) : hom₂ h₂ c₁₂ j j' = 0 := by
   ext i₁ i₂ h'
   dsimp [hom₂]
@@ -104,6 +92,7 @@ lemma zero₂ (j j' : I₁₂) (hj : ¬ c₁₂.Rel j' j) : hom₂ h₂ c₁₂ 
     exact ComplexShape.rel_π₂ _ _ _ h₃
   · rw [rowHom_zero _ _ _ _ h₃, zero_comp, smul_zero]
 
+/-- The homotopy on the total complexes anticommutes with the first differentials. -/
 lemma comm₂_aux {i₂ i₂' : I₂} (hi₂ : c₂.Rel i₂ i₂') {i₁ i₁' : I₁} (hi₁ : c₁.Rel i₁ i₁') (j : I₁₂)
     (hj : ComplexShape.π c₁ c₂ c₁₂ (i₁, i₂') = j) :
     ComplexShape.ε₂ c₁ c₂ c₁₂ (i₁, i₂) • rowHom h₂ i₂' i₂ i₁ ≫ L.d₁ c₁₂ i₁ i₂ j =
@@ -118,6 +107,19 @@ lemma comm₂_aux {i₂ i₂' : I₂} (hi₂ : c₂.Rel i₂ i₂') {i₁ i₁' 
     ComplexShape.ε₁_ε₂ c₁₂ hi₁ hi₂, neg_mul, mul_comm, Units.neg_smul, neg_inj,
     smul_left_cancel_iff, ← Category.assoc, ← Category.assoc, rowHom_comm]
 
+/-- The first differential followed by the homotopy on the total complexes is zero on a summand
+`(i₁, i₂)` such that nothing precedes `i₂`. -/
+lemma d₁_comp_hom₂_of_not_rel {i₁ : I₁} {i₂ : I₂} (hi : ¬ c₂.Rel (c₂.prev i₂) i₂) (j : I₁₂)
+    (hj : ComplexShape.π c₁ c₂ c₁₂ (i₁, i₂) = j) :
+    K.d₁ c₁₂ i₁ i₂ (c₁₂.next j) ≫ hom₂ h₂ c₁₂ (c₁₂.next j) j = 0 := by
+  by_cases h₁ : c₁.Rel i₁ (c₁.next i₁)
+  · by_cases h : c₁₂.Rel j (c₁₂.next j)
+    · simp [K.d₁_eq _ h₁ _ _ (by rw [← ComplexShape.next_π₁ c₂ c₁₂ h₁ i₂, hj]),
+        ιTotal_hom₂ _ _ _ _ _ _ _ _ rfl, rowHom_zero _ _ _ _ hi]
+    · rw [zero₂ _ _ _ _ h, comp_zero]
+  · rw [K.d₁_eq_zero _ _ _ _ h₁, zero_comp]
+
+/-- The homotopy relation on the total complexes. -/
 lemma comm₂ (j : I₁₂) :
     (total.map f c₁₂).f j =
       (K.total c₁₂).d j (c₁₂.next j) ≫ hom₂ h₂ c₁₂ (c₁₂.next j) j +
@@ -146,23 +148,14 @@ lemma comm₂ (j : I₁₂) :
       by_cases h₄ : c₁.Rel i₁ (c₁.next i₁)
       · exact comm₂_aux h₂ c₁₂ h₃ h₄ j hij
       · simp [L.d₁_eq_zero _ _ _ _ h₄, K.d₁_eq_zero _ _ _ _ h₄]
-    · rw [rowHom_zero _ _ _ _ h₃]
-      simp only [zero_comp, smul_zero, zero_eq_neg]
-      by_cases h₄ : c₁.Rel i₁ (c₁.next i₁)
-      · by_cases h₅ : c₁₂.Rel j (c₁₂.next j)
-        · simp [K.d₁_eq _ h₄ _ _ (by rw [← ComplexShape.next_π₁ c₂ c₁₂ h₄ i₂, hij]),
-            Linear.units_smul_comp, Category.assoc, ιTotal_hom₂ _ _ _ _ _ _ _ _ rfl,
-            rowHom_zero _ _ _ _ h₃, zero_comp, smul_zero, comp_zero, smul_zero]
-        · rw [zero₂ _ _ _ _ h₅, comp_zero]
-      · simp_all [K.d₁_eq_zero]
+    · rw [rowHom_zero _ _ _ _ h₃, zero_comp, smul_zero, zero_comp,
+        d₁_comp_hom₂_of_not_rel h₂ c₁₂ h₃ j hij, neg_zero]
 
 end totalMapHomotopy
 
 open totalMapHomotopy in
-/-- **Stacks 0G6A**, second point: a homotopy between maps `f, g` of bicomplexes regarded as
-complexes of rows, i.e. between the flipped maps, induces a homotopy between `Tot(f)` and `Tot(g)`;
-on the summand `(i₁, i₂)` it is `ε₂ (i₁, c₂.prev i₂) • h.hom i₂ (c₂.prev i₂)`, which for
-`ℤ`-cochain shapes is the tag's `(-1)^p h^{p, q}` on `A^{p, q}`. -/
+/-- A homotopy between two morphisms of double complexes, regarded as complexes of rows, gives a
+homotopy between the morphisms of total complexes. -/
 @[implicit_reducible, stacks 0G6A "point 2: `Tot` of maps homotopic as complexes of rows are
   homotopic; any shapes"]
 noncomputable def totalMapHomotopy₂ : Homotopy (total.map f c₁₂) (total.map g c₁₂) where

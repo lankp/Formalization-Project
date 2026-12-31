@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorPowerMultiplication.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,24 +14,19 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # The canonical multiplication on the tensor powers of an invertible sheaf of modules
 
-Let `O` be a sheaf of commutative rings on a site and let `L` be an invertible sheaf of
-`O`-modules. The integer tensor powers `L^{⊗ n}`, defined as the powers of the autoequivalence
-`e = - ⊗_O L` applied to the structure sheaf, carry canonical multiplication isomorphisms
-`L^{⊗ n} ⊗_O L^{⊗ m} ≅ L^{⊗ (n + m)}`, obtained from the addition law for the integer powers of
-`e` and the identification of `(e ^ m).functor` with `- ⊗_O L^{⊗ m}`.
-
 ## Main definitions
 
-* `DCAG.SheafOfModules.TensorPower.tensorSheafMapIso`: the tensor product sheaf of two
-  isomorphisms.
+* `DCAG.SheafOfModules.TensorPower.tensorSheafMapIso`: the tensor product sheaf of two isomorphisms
+  of sheaves of modules.
 
 ## Main results
 
-* `DCAG.Equivalence.powSucc_app`: the successor comparison `DCAG.Equivalence.powSuccIso` is
-  the addition law `CategoryTheory.Equivalence.powAdd` at right exponent one, evaluated at an
-  object.
-* `DCAG.SheafOfModules.TensorPower.tensorPowerReindex_eq_eqToIso`: reindexing a tensor power
-  along an equality of exponents is the transport isomorphism.
+* `DCAG.Equivalence.powSucc_app_ofNat`: `DCAG.Equivalence.powSucc_app` at a non-negative exponent.
+* `DCAG.Equivalence.powSucc_app_negSucc`: `DCAG.Equivalence.powSucc_app` at a negative exponent.
+* `DCAG.Equivalence.powSucc_app`: the successor comparison `powSuccIso` is the addition law
+  `CategoryTheory.Equivalence.powAdd` at right exponent one, evaluated at an object.
+* `DCAG.SheafOfModules.TensorPower.tensorPowerReindex_eq_eqToIso`: Reindexing a tensor power along
+  an equality of exponents is the transport isomorphism.
 
 ## References
 
@@ -65,7 +61,7 @@ theorem powSucc_app_ofNat : (k : ℕ) → (M : A) →
           (Int.ofNat 1) rfl).inv.app M = 𝟙 _ := rfl
       have h2 : (CategoryTheory.Equivalence.powStepUp e (Int.ofNat 1)
           (Int.ofNat 1 + 1) rfl).hom.app M = 𝟙 _ := rfl
-      have ha := (congrArg (fun g => e.functor.map g) h1).trans (e.functor.map_id _)
+      have ha := (congrArg (fun g ↦ e.functor.map g) h1).trans (e.functor.map_id _)
       have ih := congrArg Iso.hom (powSucc_app_ofNat 0 (e.functor.obj M))
       rw [CategoryTheory.Equivalence.powSucc_succ e (Int.ofNat 0)
         (Int.ofNat 1) (Int.ofNat 1 + 1) rfl rfl]
@@ -75,35 +71,36 @@ theorem powSucc_app_ofNat : (k : ℕ) → (M : A) →
           (Int.ofNat (k + 2)) rfl).inv.app M = 𝟙 _ := rfl
       have h2 : (CategoryTheory.Equivalence.powStepUp e (Int.ofNat (k + 2))
           (Int.ofNat (k + 2) + 1) rfl).hom.app M = 𝟙 _ := rfl
-      have ha := (congrArg (fun g => e.functor.map g) h1).trans (e.functor.map_id _)
+      have ha := (congrArg (fun g ↦ e.functor.map g) h1).trans (e.functor.map_id _)
       have ih := congrArg Iso.hom (powSucc_app_ofNat (k + 1) (e.functor.obj M))
       rw [CategoryTheory.Equivalence.powSucc_succ e (Int.ofNat (k + 1))
         (Int.ofNat (k + 2)) (Int.ofNat (k + 2) + 1) rfl rfl]
       exact Iso.ext ((id_comp' _ ha _).trans ((comp_id' _ h2 _).trans ih))
 
+/-- `DCAG.Equivalence.powSucc_app` at the exponent `-1`. -/
+private theorem powSucc_app_neg_one (M : A) :
+    (CategoryTheory.Equivalence.powSucc e (Int.negSucc 0) (Int.negSucc 0 + 1) rfl).app M =
+      powSuccIso e (Int.negSucc 0) M := by
+  have hstep := CategoryTheory.Equivalence.powAdd_pred e 0 1 1 0 (Int.negSucc 0) rfl rfl rfl
+  simp only [CategoryTheory.Equivalence.powAdd_one_right] at hstep
+  have h1 : (CategoryTheory.Equivalence.powStepDown e 0 (Int.negSucc 0) rfl).inv.app M = 𝟙 _ := rfl
+  have ha := (congrArg (fun g ↦ (e ^ (1 : ℤ)).functor.map g) h1).trans
+    ((e ^ (1 : ℤ)).functor.map_id _)
+  have hb : (CategoryTheory.Equivalence.powSucc e 0 1 rfl).hom.app (e.inverse.obj M) = 𝟙 _ := rfl
+  have hc : (CategoryTheory.Equivalence.powStepDown e 1 0 rfl).hom.app M =
+      e.counitIso.hom.app M := by
+    rw [CategoryTheory.Equivalence.powStepDown_of_pos e (n := (1 : ℤ)) (p := (0 : ℤ)) rfl one_pos]
+    exact id_comp' _ rfl _
+  change (CategoryTheory.Equivalence.powSucc e (Int.negSucc 0) 0 rfl).app M =
+    powSuccIso e (Int.negSucc 0) M
+  rw [hstep]
+  exact Iso.ext ((id_comp' _ ha _).trans ((id_comp' _ hb _).trans hc))
+
 /-- `DCAG.Equivalence.powSucc_app` at a negative exponent. -/
 theorem powSucc_app_negSucc : (k : ℕ) → (M : A) →
     (CategoryTheory.Equivalence.powSucc e (Int.negSucc k) (Int.negSucc k + 1) rfl).app M =
       powSuccIso e (Int.negSucc k) M
-  | 0, M => by
-      have hstep := CategoryTheory.Equivalence.powAdd_pred e 0 1 1 0 (Int.negSucc 0)
-        rfl rfl rfl
-      simp only [CategoryTheory.Equivalence.powAdd_one_right] at hstep
-      have h1 : (CategoryTheory.Equivalence.powStepDown e 0 (Int.negSucc 0) rfl).inv.app M =
-          𝟙 _ := rfl
-      have ha := (congrArg (fun g => (e ^ (1 : ℤ)).functor.map g) h1).trans
-        ((e ^ (1 : ℤ)).functor.map_id _)
-      have hb : (CategoryTheory.Equivalence.powSucc e 0 1 rfl).hom.app (e.inverse.obj M) =
-          𝟙 _ := rfl
-      have hc : (CategoryTheory.Equivalence.powStepDown e 1 0 rfl).hom.app M =
-          e.counitIso.hom.app M := by
-        rw [CategoryTheory.Equivalence.powStepDown_of_pos e (n := (1 : ℤ)) (p := (0 : ℤ))
-          rfl one_pos]
-        exact id_comp' _ rfl _
-      change (CategoryTheory.Equivalence.powSucc e (Int.negSucc 0) 0 rfl).app M =
-        powSuccIso e (Int.negSucc 0) M
-      rw [hstep]
-      exact Iso.ext ((id_comp' _ ha _).trans ((id_comp' _ hb _).trans hc))
+  | 0, M => powSucc_app_neg_one e M
   | 1, M => by
       have hstep := CategoryTheory.Equivalence.powAdd_pred e (Int.negSucc 0) 1
         (Int.negSucc 0 + 1) (Int.negSucc 0) (Int.negSucc 1) rfl rfl rfl
@@ -112,7 +109,7 @@ theorem powSucc_app_negSucc : (k : ℕ) → (M : A) →
           (Int.negSucc 1) rfl).inv.app M = 𝟙 _ := rfl
       have h2 : (CategoryTheory.Equivalence.powStepDown e (Int.negSucc 0 + 1)
           (Int.negSucc 0) rfl).hom.app M = 𝟙 _ := rfl
-      have ha := (congrArg (fun g => (e ^ (1 : ℤ)).functor.map g) h1).trans
+      have ha := (congrArg (fun g ↦ (e ^ (1 : ℤ)).functor.map g) h1).trans
         ((e ^ (1 : ℤ)).functor.map_id _)
       have ih := congrArg Iso.hom (powSucc_app_negSucc 0 (e.inverse.obj M))
       change (CategoryTheory.Equivalence.powSucc e (Int.negSucc 1) (Int.negSucc 0) rfl).app M =
@@ -127,7 +124,7 @@ theorem powSucc_app_negSucc : (k : ℕ) → (M : A) →
           (Int.negSucc (k + 2)) rfl).inv.app M = 𝟙 _ := rfl
       have h2 : (CategoryTheory.Equivalence.powStepDown e (Int.negSucc (k + 1) + 1)
           (Int.negSucc (k + 1)) rfl).hom.app M = 𝟙 _ := rfl
-      have ha := (congrArg (fun g => (e ^ (1 : ℤ)).functor.map g) h1).trans
+      have ha := (congrArg (fun g ↦ (e ^ (1 : ℤ)).functor.map g) h1).trans
         ((e ^ (1 : ℤ)).functor.map_id _)
       have ih := congrArg Iso.hom (powSucc_app_negSucc (k + 1) (e.inverse.obj M))
       change (CategoryTheory.Equivalence.powSucc e (Int.negSucc (k + 2))
@@ -135,8 +132,8 @@ theorem powSucc_app_negSucc : (k : ℕ) → (M : A) →
       rw [hstep]
       exact Iso.ext ((id_comp' _ ha _).trans ((comp_id' _ h2 _).trans ih))
 
-/-- The successor comparison `powSuccIso` is the addition law
-`CategoryTheory.Equivalence.powAdd` at right exponent one, evaluated at an object. -/
+/-- The successor comparison `powSuccIso` is the addition law `CategoryTheory.Equivalence.powAdd` at
+right exponent one, evaluated at an object. -/
 theorem powSucc_app (n : ℤ) (M : A) :
     (CategoryTheory.Equivalence.powSucc e n (n + 1) rfl).app M = powSuccIso e n M := by
   match n with

@@ -2,15 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/LocalModels.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.StrictlyPerfectApproximations
 public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalRepresentationOfADerivedMap
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedLocalApproximations
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedLocalApproximationsGeneral
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalLifting
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.Functoriality
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 import Preliminaries.Tags.StacksAttribute
@@ -40,7 +39,7 @@ Perfectness of `E` requires a strictly perfect model locally above *every* objec
 the hypothesis provides one only above a covering of the final object `T`. The two are
 reconciled by pulling the covering sieve of `T` back along the unique arrow `U ⟶ T`; the models
 are then restricted along arrows of the site, which is
-`DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general`.
+`SheafOfModules.isStrictlyPerfect_overMap`.
 
 The hypothesis is an isomorphism with the *derived* restriction `E|_V`, as in the source, rather
 than with the image of the restriction of a chosen representative of `E`. The passage between
@@ -115,31 +114,8 @@ theorem exists_coveringSieve_quasiIso_of_derivedIso (V : X.C)
               f).mapHomologicalComplex (ComplexShape.up ℤ)).obj P ⟶
             ((SheafOfModules.overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
               f).mapHomologicalComplex (ComplexShape.up ℤ)).obj F,
-          QuasiIso β := by
-  obtain ⟨S, hS, hβ⟩ := exists_coveringSieve_complexMap X V hP e.hom
-  refine ⟨S, hS, ?_⟩
-  intro W f hf
-  obtain ⟨hsheaf, hlocal, hadd, hlim, hcolim, β, hcomm⟩ := hβ f hf
-  let := hsheaf
-  let := hlocal
-  let : HasDerivedCategory
-      (SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W)) :=
-    HasDerivedCategory.standard _
-  let := hadd
-  let := hlim
-  let := hcolim
-  have hcomp : IsIso
-      ((SheafOfModules.overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-          f).mapDerivedCategory.map e.hom ≫
-        (SheafOfModules.overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-          f).mapDerivedCategoryFactors.hom.app F) :=
-    inferInstance
-  rw [hcomm] at hcomp
-  exact ⟨β, (DerivedCategory.isIso_Q_map_iff_quasiIso _ β).mp
-    ((isIso_comp_left_iff
-      ((SheafOfModules.overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-        f).mapDerivedCategoryFactors.hom.app P)
-      (DerivedCategory.Q.map β)).mp hcomp)⟩
+          QuasiIso β :=
+  SheafOfModules.exists_coveringSieve_quasiIso hP e
 
 omit [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasDerivedCategory.{d} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))] in
@@ -165,7 +141,7 @@ private theorem exists_coveringSieve_quasiIso_models (V : X.C)
   let := hβ
   let c := (DCAG.SheafOfModules.overFunctorMapComplexIso
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g).app K
-  refine ⟨_, DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general
+  refine ⟨_, SheafOfModules.isStrictlyPerfect_overMap
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hP, β ≫ c.hom, ?_⟩
   let : IsIso c.hom := c.isIso_hom
   infer_instance

@@ -2,60 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/SingleMemberSite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.MemberSiteModel
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.MemberSiteComparison
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.MemberSiteInclusion
 
 /-!
-# The charts of a single étale morphism as a site
-
-For a single surjective étale morphism `g : Y ⟶ X` of algebraic spaces, the site of the charts
-of the members of the one-member family `{g}` is the site of the charts of `Y`, with the morphisms
-of the induced charts of `X`, and the Comparison Lemma
-`AlgebraicGeometry.Space.QuasiCoherentDescent.memberRestrictionEquivalence` specializes to it.
-The objects of `AlgebraicGeometry.Space.QuasiCoherentDescent.SingleSite` are the charts of `Y`
-with no index carried alongside, and the sections of the restriction of an `𝒪_X`-module over a
-chart of `Y`, and the ring they are a module over, are by definition those on the small étale
-site of `Y`.
+# The site of the charts of one étale morphism
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.SingleSite`: the charts of `Y`, with the
-  morphisms of the induced charts of `X`.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.singleObj` and `…singleHom`: a chart of `Y` and a
-  morphism of the induced charts of `X`, read as an object and a morphism of that site.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.singleRing` and `…singleRestriction`: the
-  structure sheaf of `X` and the `𝒪_X`-modules, read on that site.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.singleRestrictionEquivalence`: **the Comparison
-  Lemma for one surjective étale morphism** — restriction of `𝒪_X`-modules to the charts of `Y`
-  is an equivalence onto the modules over the restricted structure sheaf.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.SingleSite`: the category of the étale charts of
+  `Y`, with the morphisms of the charts of `X` that they give by an étale morphism `g : Y ⟶ X`.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.singleInclusion`: the functor from the small étale
+  site of `Y` to this site.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.singleRestrictionEquivalence`: for `g` surjective,
+  the modules on `X` are equivalent to those on this site.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.isCoverDense_singleFunctor`: the charts of `Y`
-  are cover dense in the small étale site of `X`, for a surjective étale `g`.
-
-## Implementation notes
-
-The index type is `PUnit.{u + 1}`, not `Unit`, because
-`AlgebraicGeometry.Space.QuasiCoherentDescent.memberRestrictionEquivalence` is built for a family
-indexed by a type in the universe of the schemes; a covering indexed by `Unit` is carried to one
-indexed by `PUnit.{u + 1}` by `AlgebraicGeometry.Space.IsEtaleCovering.reindex`.
-
-## References
-
-* [Stacks Project, Tag 03DG](https://stacks.math.columbia.edu/tag/03DG)
-* [Stacks Project, Tag 04W6](https://stacks.math.columbia.edu/tag/04W6)
-* [Stacks Project, Tag 03M3](https://stacks.math.columbia.edu/tag/03M3)
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.isSheaf_of_isSheaf_singleInclusion'`: a presheaf on
+  this site whose restriction to the small étale site of `Y` is a sheaf is a sheaf.
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
-universe u
+universe w u
 
 namespace AlgebraicGeometry.Space.QuasiCoherentDescent
 
@@ -64,16 +41,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The one-member family attached to a single morphism of algebraic spaces, indexed by the
 one-element type of the universe of the schemes. -/
-abbrev singleFamily : PUnit.{u + 1} → AlgebraicSpaces B S hS := fun _ => Y
+abbrev singleFamily : PUnit.{u + 1} → AlgebraicSpaces B S hS := fun _ ↦ Y
 
 /-- The one-member family of morphisms attached to a single morphism. -/
-abbrev singleMap : ∀ i : PUnit.{u + 1}, singleFamily B S hS (Y := Y) i ⟶ X := fun _ => g
+abbrev singleMap : ∀ i : PUnit.{u + 1}, singleFamily B S hS (Y := Y) i ⟶ X := fun _ ↦ g
 
 /-- Every member of the one-member family is étale. -/
-abbrev singleEtale : ∀ i, IsEtale B S hS (singleMap B S hS g i).hom := fun _ => hg
+abbrev singleEtale : ∀ i, IsEtale B S hS (singleMap B S hS g i).hom := fun _ ↦ hg
 
-/-- **The site of the charts of a single étale morphism**: the charts of `Y`, with the morphisms
-of the induced charts of `X`. -/
+/-- The site of the charts of a single étale morphism: the charts of `Y`, with the morphisms of the
+induced charts of `X`. -/
 abbrev SingleSite : Type (u + 1) :=
   MemberSite B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g) (singleEtale B S hS g hg)
 
@@ -96,14 +73,27 @@ abbrev singleTopology : GrothendieckTopology (SingleSite B S hS g hg) :=
   memberTopology B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g)
     (singleEtale B S hS g hg)
 
-/-- **The charts of a surjective étale morphism are cover dense in the small étale site of the
-target.**  Here `g` is given as an étale covering of `X` indexed by `Unit`. -/
+/-- The functor from the small étale site of `Y` to the site of the charts of `g`. -/
+abbrev singleInclusion : SmallEtale B S hS Y.1 ⥤ SingleSite B S hS g hg :=
+  memberInclusion B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g)
+    (singleEtale B S hS g hg) PUnit.unit
+
+/-- A presheaf of abelian groups on the site of the charts of `g` is a sheaf if its restriction to
+the small étale site of `Y` is. -/
+theorem isSheaf_of_isSheaf_singleInclusion' (Q : (SingleSite B S hS g hg)ᵒᵖ ⥤ AddCommGrpCat.{w})
+    (hQ : Presheaf.IsSheaf (SmallEtale.topology B S hS Y.1)
+      ((singleInclusion B S hS g hg).op ⋙ Q)) :
+    Presheaf.IsSheaf (singleTopology B S hS g hg) Q :=
+  isSheaf_of_forall_memberInclusion B S hS _ _ _ Q fun _ ↦ hQ
+
+/-- The charts of a surjective étale morphism are cover dense in the small étale site of the
+target. -/
 theorem isCoverDense_singleFunctor
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Y.1) (fun _ => g.hom)) :
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit ↦ Y.1) (fun _ ↦ g.hom)) :
     (singleFunctor B S hS g hg).IsCoverDense (SmallEtale.topology B S hS X.1) :=
   isCoverDense_memberFunctor B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g)
     (singleEtale B S hS g hg)
-    (hcov.reindex B S hS (σ := fun _ : PUnit.{u + 1} => ()) fun _ => ⟨PUnit.unit, rfl⟩)
+    (hcov.reindex B S hS (σ := fun _ : PUnit.{u + 1} ↦ ()) fun _ ↦ ⟨PUnit.unit, rfl⟩)
 
 section CoverDense
 
@@ -120,15 +110,15 @@ abbrev singleRestriction :
   memberRestriction B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g)
     (singleEtale B S hS g hg)
 
-/-- **The Comparison Lemma for the charts of one surjective étale morphism.**  Restriction of
-`𝒪_X`-modules to the charts of `Y` is an equivalence onto the modules over the restricted
-structure sheaf. -/
+/-- The Comparison Lemma for the charts of one surjective étale morphism. Restriction of
+`𝒪_X`-modules to the charts of `Y` is an equivalence onto the modules over the restricted structure
+sheaf. -/
 def singleRestrictionEquivalence :
     Modules.{u, u} B S hS X.1 X.2 ≌ SheafOfModules.{u} (singleRing B S hS g hg) :=
   memberRestrictionEquivalence B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g)
     (singleEtale B S hS g hg)
 
-/-- **Restriction of `𝒪_X`-modules to the charts of `g` is an equivalence.** -/
+/-- Restriction of `𝒪_X`-modules to the charts of `g` is an equivalence. -/
 instance isEquivalence_singleRestriction : (singleRestriction B S hS g hg).IsEquivalence :=
   isEquivalence_memberRestriction B S hS (singleFamily B S hS (Y := Y)) (singleMap B S hS g)
     (singleEtale B S hS g hg)

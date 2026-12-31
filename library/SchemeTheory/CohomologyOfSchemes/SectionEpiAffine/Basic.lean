@@ -2,82 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SectionEpiAffine/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.Cech.AffineVanishing
 public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
-public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyGlue.AffineOpenVanishing
-public import Preliminaries.CohomologyOfSheaves.CechElementChase.Basic
+public import Preliminaries.DerivedCategories.CartanEilenbergResolutions.Basic
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.SheafifiedCohomologyPresheaf
+public import Preliminaries.CohomologyOfSheaves.CechVanishingCriteria.SurjectiveOnSections
+public import Preliminaries.CohomologyOfSheaves.SectionsExact.Basic
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
+public import Preliminaries.DerivedCategories.RightDerivedDeltaEpi
+public import SchemeTheory.CohomologyOfSchemes.Cech.AffineVanishing
+public import SchemeTheory.CohomologyOfSchemes.SheafOfModulesEnoughInjectives
 public import SchemeTheory.Schemes.QcohLimits.Basic
 
 /-!
-# A sheaf epimorphism of quasi-coherent modules is surjective on sections over an affine open
+# Sections of an epimorphism over an affine open
 
-Let `X` be a scheme, `ψ : M ⟶ N` an epimorphism of quasi-coherent `𝒪_X`-modules and `U ⊆ X` an
-affine open. Then `Γ(U, M) → Γ(U, N)` is surjective. Equivalently `Γ(U, -)` is exact on
-quasi-coherent modules, which is the `H¹`-vanishing half of [Stacks, Tag 01XB]. The statement is
-an input to [Stacks, Tag 0817], extracted from the proof of [Stacks, Tag 01XB].
-
-The proof assembles the following.
-
-* `DCAG.CechElementChase.epi_secF_map_g` is [Stacks, Tag 01EU]: for a short exact sequence of
-  `𝒪_X`-modules whose first term has vanishing higher Čech cohomology for a set `Cov` of
-  coverings, and for an open `W` every covering of which is refined by one in `Cov`, the last map
-  is surjective on sections over `W`.
-* The affine-open vanishing of [Stacks, Tag 01XB] supplies both hypotheses at
-  an affine open, with `Cov` the finite standard coverings:
-  `DCAG.Cohomology.AffineOpen.cechCohomologyIsZero_of_mem_standardCovers` is the Čech vanishing
-  and `DCAG.Cohomology.AffineOpen.exists_standardCover_refines` is the cofinality.
-* The short exact sequence is `0 → ker ψ → M → N → 0`, and its first term is quasi-coherent by
-  `DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel`, which is what makes the Čech
-  vanishing applicable to it.
-
-## Main definitions
-
-* `DCAG.SectionEpiAffine.standardCovers`: the finite standard coverings of the affine opens of
-  `X`, as a set of `DCAG.CohomologyVanishing.OpenCover`s.
-
-## Main results
-
-* `DCAG.SectionEpiAffine.epi_secF_map_of_isAffineOpen`: `Γ(U, -)` carries an epimorphism of
-  quasi-coherent `𝒪_X`-modules to an epimorphism, for `U` an affine open.
-* `DCAG.SectionEpiAffine.surjective_app_of_isAffineOpen`: the same statement, read on elements.
-* `DCAG.SectionEpiAffine.hasVanishingHigherCech_standardCovers` and
-  `DCAG.SectionEpiAffine.exists_standardCover_refines`: the two hypotheses of
-  [Stacks, Tag 01EU], in the vocabulary it is stated in.
-
-## Implementation notes
-
-**There are two `OpenCover` structures, and the two halves of the argument use different ones.**
-`DCAG.Cohomology.Basis.OpenCover` (the cover type of [Stacks, Tag 01EW]) is what Tag 01XB and
-its cofinality lemma speak about; `DCAG.CohomologyVanishing.OpenCover` is what the element
-chase of [Stacks, Tag 01EU] speaks about. The two are field-for-field identical and are *not* the
-same type, so `ofBasisCover` and `toBasisCover` convert. Because they agree on `ι`, `carrier` and
-`obj`, everything stated about a cover transports by definitional unfolding and not by rewriting:
-the two spellings of `Refines` are the same proposition, and so are the two spellings of
-`CechCohomologyIsZero`, both of which depend on the cover only through `obj`. That is why
-`exists_standardCover_refines` below can return the refinement produced by Tag 01XB unchanged,
-and why `hasVanishingHigherCech_standardCovers` is one `exact`.
-
-**No quasi-compactness or quasi-separatedness of `X` is used.** The quasi-compactness the argument
-needs is that of the affine open `U`, and it enters inside Tag 01XB's cofinality lemma, in the
-algebraic form `Ideal.span_eq_top_iff_finite`. So no hypotheses `[CompactSpace X]` or
-`[QuasiSeparatedSpace X]` are needed.
+* `DCAG.SectionEpiAffine.surjective_app_of_shortExact`: let `0 ⟶ M₁ ⟶ M₂ ⟶ M₃ ⟶ 0` be a short exact
+  sequence of modules on a scheme with `M₁` quasi-coherent. Over an affine open, every section of
+  `M₃` is the image of a section of `M₂`.
+* `DCAG.SectionEpiAffine.surjective_app_of_isAffineOpen`: an epimorphism of quasi-coherent modules
+  is surjective on sections over an affine open.
 
 ## References
 
-* [Stacks Project, Tag 01XB](https://stacks.math.columbia.edu/tag/01XB)
 * [Stacks Project, Tag 01EU](https://stacks.math.columbia.edu/tag/01EU)
-* [Stacks Project, Tag 0817](https://stacks.math.columbia.edu/tag/0817)
+* [Stacks Project, Tag 01XB](https://stacks.math.columbia.edu/tag/01XB)
 -/
 
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open AlgebraicGeometry
-open DCAG.CohomologyVanishing
 
 universe u
 
@@ -85,72 +43,31 @@ namespace DCAG.SectionEpiAffine
 
 variable (X : Scheme.{u})
 
-/-! ### Transporting a covering between the two `OpenCover` structures -/
+/-- Let `0 ⟶ M₁ ⟶ M₂ ⟶ M₃ ⟶ 0` be a short exact sequence of modules with `M₁` quasi-coherent. The
+map from the sections of `M₂` to those of `M₃` over an affine open is an epimorphism. -/
+theorem epi_secF_map_of_shortExact {S : ShortComplex X.Modules} (hS : S.ShortExact)
+    [S.X₁.IsQuasicoherent] (U : X.Opens) (hU : IsAffineOpen U) :
+    Epi ((secF X.ringCatSheaf U).map S.g) :=
+  have key (T : ShortComplex (SheafOfModules.{u} X.ringCatSheaf)) (hT : T.ShortExact)
+      (h : IsZero (((secF X.ringCatSheaf U).rightDerived 1).obj T.X₁)) :
+      Epi ((secF X.ringCatSheaf U).map T.g) :=
+    DCAG.Cohomology.RightDerivedDelta.epi_map_g_of_isZero_rightDerived_one hT _ h
+  key S hS (DCAG.Cohomology.Cech.isZero_hgroup_of_isAffineOpen X S.X₁ U hU 1 one_pos)
 
-/-- A `DCAG.Cohomology.Basis.OpenCover`, read as a `DCAG.CohomologyVanishing.OpenCover`. The
-two structures have the same four fields; see the implementation notes. -/
-def ofBasisCover (W : DCAG.Cohomology.Basis.OpenCover ↥X) : OpenCover ↥X where
-  ι := W.ι
-  carrier := W.carrier
-  obj := W.obj
-  iSup_eq := W.iSup_eq
+/-- Let `0 ⟶ M₁ ⟶ M₂ ⟶ M₃ ⟶ 0` be a short exact sequence of modules with `M₁` quasi-coherent. Over
+an affine open, every section of `M₃` is the image of a section of `M₂`. -/
+theorem surjective_app_of_shortExact {S : ShortComplex X.Modules} (hS : S.ShortExact)
+    [S.X₁.IsQuasicoherent] (U : X.Opens) (hU : IsAffineOpen U) :
+    Function.Surjective (S.g.val.app (op U)) :=
+  (AddCommGrpCat.epi_iff_surjective _).1 (epi_secF_map_of_shortExact X hS U hU)
 
-/-- A `DCAG.CohomologyVanishing.OpenCover`, read as a `DCAG.Cohomology.Basis.OpenCover`. -/
-def toBasisCover (W : OpenCover ↥X) : DCAG.Cohomology.Basis.OpenCover ↥X where
-  ι := W.ι
-  carrier := W.carrier
-  obj := W.obj
-  iSup_eq := W.iSup_eq
-
-/-- **The finite standard open coverings of the affine opens of `X`**, as a set of
-`DCAG.CohomologyVanishing.OpenCover`s: the image of
-`DCAG.Cohomology.AffineOpen.standardCovers` under `ofBasisCover`. This is the `Cov` that
-[Stacks, Tag 01EU] is applied to. -/
-def standardCovers : Set (OpenCover ↥X) :=
-  ofBasisCover X '' DCAG.Cohomology.AffineOpen.standardCovers X
-
-/-! ### The two hypotheses of [Stacks, Tag 01EU] at an affine open -/
-
-/-- **A quasi-coherent module has vanishing higher Čech cohomology for the finite standard
-coverings.** This is `DCAG.Cohomology.AffineOpen.cechCohomologyIsZero_of_mem_standardCovers`,
-which is [Stacks, Tag 01X9] after reindexing, stated for `standardCovers`. -/
-theorem hasVanishingHigherCech_standardCovers (F : X.Modules) [F.IsQuasicoherent] :
-    HasVanishingHigherCech X.ringCatSheaf (standardCovers X) F := by
-  rintro V ⟨W, hW, rfl⟩ p hp
-  exact DCAG.Cohomology.AffineOpen.cechCohomologyIsZero_of_mem_standardCovers X F hW p hp
-
-/-- **Every covering of an affine open is refined by a finite standard one.** This is
-`DCAG.Cohomology.AffineOpen.exists_standardCover_refines`, the only hypothesis of
-[Stacks, Tag 01EU] with mathematical content, stated for `standardCovers`. -/
-theorem exists_standardCover_refines (U : X.Opens) (hU : IsAffineOpen U)
-    (𝒲 : OpenCover ↥X) (h𝒲 : 𝒲.carrier = U) :
-    ∃ V ∈ standardCovers X, V.Refines 𝒲 := by
-  obtain ⟨W, hW, -, hrefines⟩ :=
-    DCAG.Cohomology.AffineOpen.exists_standardCover_refines X U hU (toBasisCover X 𝒲) h𝒲
-  exact ⟨ofBasisCover X W, ⟨W, hW, rfl⟩, hrefines⟩
-
-/-! ### Sections over an affine open are surjective -/
-
-/-- **`Γ(U, -)` preserves epimorphisms of quasi-coherent modules over an affine open `U`.** The
-short exact sequence `0 → ker ψ → M → N → 0` has quasi-coherent first term, so
-[Stacks, Tag 01EU] applies with `Cov` the finite standard coverings of the affine opens. -/
-theorem epi_secF_map_of_isAffineOpen {M N : X.Modules} (ψ : M ⟶ N)
-    [M.IsQuasicoherent] [N.IsQuasicoherent] [Epi ψ] (U : X.Opens) (hU : IsAffineOpen U) :
-    Epi ((secF X.ringCatSheaf U).map ψ) := by
-  have hker : (kernel ψ).IsQuasicoherent :=
-    DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel ψ
-  have hS : (ShortComplex.mk (kernel.ι ψ) ψ (kernel.condition ψ)).ShortExact :=
-    { exact := ShortComplex.exact_kernel ψ }
-  exact DCAG.CechElementChase.epi_secF_map_g X.ringCatSheaf _ hS
-    (hasVanishingHigherCech_standardCovers X (kernel ψ)) U (exists_standardCover_refines X U hU)
-
-/-- **An epimorphism of quasi-coherent `𝒪_X`-modules is surjective on sections over an affine
-open**, read on elements: `epi_secF_map_of_isAffineOpen` through
-`AddCommGrpCat.epi_iff_surjective`. -/
+/-- An epimorphism of quasi-coherent modules is surjective on sections over an affine open. -/
 theorem surjective_app_of_isAffineOpen {M N : X.Modules} (ψ : M ⟶ N)
     [M.IsQuasicoherent] [N.IsQuasicoherent] [Epi ψ] (U : X.Opens) (hU : IsAffineOpen U) :
     Function.Surjective (ψ.val.app (op U)) :=
-  (AddCommGrpCat.epi_iff_surjective _).1 (epi_secF_map_of_isAffineOpen X ψ U hU)
+  have : (kernel ψ).IsQuasicoherent := DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel ψ
+  surjective_app_of_shortExact X (S := .mk (kernel.ι ψ) ψ (kernel.condition ψ))
+    { exact := ShortComplex.exact_kernel ψ } U hU
 
 end DCAG.SectionEpiAffine
 

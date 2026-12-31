@@ -2,10 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Module/Projective/NilpotentIdeal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.RingTheory.Smooth.Quotient
 
 import Preliminaries.CommutativeAlgebra.Nakayama
@@ -34,11 +39,8 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 universe u v
 
-/-- A map that becomes injective after reduction modulo `N' ⊆ P` and `N ⊆ M` has its kernel
-inside `N'`. This is the injectivity counterpart of Nakayama's surjectivity criterion
-(`LinearMap.surjective_of_surjective_comp_mkQ_of_isNilpotent`, Stacks 00DV (11)), and needs
-no hypothesis on `N` and `N'`. -/
-public theorem LinearMap.ker_le_of_comp_mkQ_eq_of_injective {R : Type*} [Ring R] {P : Type*}
+/-- If a map is injective modulo submodules `N ⊆ M` and `N' ⊆ P`, its kernel lies in `N'`. -/
+theorem LinearMap.ker_le_of_comp_mkQ_eq_of_injective {R : Type*} [Ring R] {P : Type*}
     [AddCommGroup P] [Module R P] {M : Type*} [AddCommGroup M] [Module R M] {N' : Submodule R P}
     {N : Submodule R M} {f : P →ₗ[R] M} {g : (P ⧸ N') →ₗ[R] M ⧸ N}
     (hfg : N.mkQ ∘ₗ f = g ∘ₗ N'.mkQ) (hg : Function.Injective g) : LinearMap.ker f ≤ N' :=
@@ -47,19 +49,10 @@ public theorem LinearMap.ker_le_of_comp_mkQ_eq_of_injective {R : Type*} [Ring R]
         rw [hfg, LinearMap.ker_comp_of_ker_eq_bot _ (LinearMap.ker_eq_bot_of_injective hg)]
     _ = N' := Submodule.ker_mkQ _
 
-/-- A map into a flat module which is surjective modulo a nilpotent ideal `I` and whose kernel
-is contained in `I • P` is bijective.
-
-Surjectivity is Nakayama for a nilpotent ideal
-(`LinearMap.surjective_of_surjective_comp_mkQ_of_isNilpotent`, Stacks 00DV (11)). For injectivity,
-flatness of `M` turns the containment `ker f ≤ I • P` into `ker f = I • ker f`
-(`LinearMap.ker_inf_smul_top_eq_smul_of_flat`, which is the vanishing of `Tor₁(M, R ⧸ I)` in the
-form Mathlib states it), and nilpotence of `I` kills that
-(`Submodule.eq_bot_of_le_smul_of_isNilpotent`, Stacks 00DV (9)). The containment is the only thing
-that needs flatness: without it one knows `ker f ≤ I • P` but has no equation for the nilpotence
-induction to start from. -/
+/-- Let `f` be a map to a flat module that is surjective modulo a nilpotent ideal `I`. If the kernel
+of `f` lies in `I` times its source, then `f` is bijective. -/
 @[sga "3 III 3.3" "more general", sga "3 VIB 6.2.2" "more general", sga "3 VIIB 0.3.7" "partial"]
-public theorem LinearMap.bijective_of_isNilpotent_of_ker_le_smul_top
+theorem LinearMap.bijective_of_isNilpotent_of_ker_le_smul_top
     {R : Type*} [CommRing R] {I : Ideal R}
     {P : Type*} [AddCommGroup P] [Module R P] {M : Type*} [AddCommGroup M] [Module R M]
     [Module.Flat R M] (hI : IsNilpotent I) (f : P →ₗ[R] M)
@@ -77,7 +70,7 @@ namespace DCAG.Projective.NilpotentDescent
 `R`-module such that `M/IM` is a projective `R ⧸ I`-module. Then `M` is a projective
 `R`-module. -/
 @[stacks 05CG, sga "5 XV 3.Lemma3" "(ii) flat ⇒ projective"]
-public theorem _root_.Module.Flat.projective_of_isNilpotent_of_projective_quotient_smul_top
+theorem _root_.Module.Flat.projective_of_isNilpotent_of_projective_quotient_smul_top
     {R : Type u} [CommRing R] {I : Ideal R} {M : Type v} [AddCommGroup M] [Module R M]
     [Module.Flat R M] (hI : IsNilpotent I)
     (hM : Module.Projective (R ⧸ I) (M ⧸ I • (⊤ : Submodule R M))) :
@@ -96,10 +89,3 @@ public theorem _root_.Module.Flat.projective_of_isNilpotent_of_projective_quotie
   exact e.surjective.comp (Submodule.mkQ_surjective _)
 
 end DCAG.Projective.NilpotentDescent
-
-@[expose] public section
-
-end
-
-@[expose] public section
-

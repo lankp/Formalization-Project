@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/RelativeDimension/Semicontinuity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -36,7 +37,7 @@ Let `S` be an `R`-algebra of finite type.
 
 @[expose] public section
 
-@[expose] public section
+section
 
 namespace DCAG.RelativeDimension.Semicontinuity
 
@@ -61,12 +62,8 @@ theorem exists_nat_eq_of_zero_le_of_le_nat {x : WithBot ℕ∞} {n : ℕ} (h₀ 
 
 /-! ### The dimension of a fibre of a quasi-finite cover of affine space -/
 
-/-- A fibre of an algebra which is quasi-finite over a polynomial algebra `R[t_i ; i ∈ σ]` in
-finitely many variables has Krull dimension at most `#σ`.
-
-The fibre `κ(𝔭) ⊗_R T` is `κ(𝔭)[t_i] ⊗_{R[t_i]} T`, the base change of `R[t_i] → T` along
-`R[t_i] → κ(𝔭)[t_i]`, hence quasi-finite over the polynomial algebra `κ(𝔭)[t_i]` over the field
-`κ(𝔭)`; Stacks 00QG then bounds its dimension by `#σ`. -/
+/-- If `T` is quasi-finite over `R[t_i ; i ∈ σ]` with `σ` finite, the fibres of `T` over `R` have
+dimension at most `#σ`. -/
 private theorem ringKrullDim_fiber_le_natCard {R T σ : Type*} [CommRing R] [CommRing T]
     [Algebra R T] [Finite σ] [Algebra (MvPolynomial σ R) T]
     [IsScalarTower R (MvPolynomial σ R) T] [Algebra.QuasiFinite (MvPolynomial σ R) T]
@@ -94,77 +91,18 @@ private theorem ringKrullDim_fiber_le_natCard {R T σ : Type*} [CommRing R] [Com
   exact (ringKrullDim_eq_of_ringEquiv e).trans_le
     (ringKrullDim_le_natCard_of_quasiFinite_mvPolynomial 𝔭.ResidueField)
 
-/-! ### Locality of the relative dimension -/
-
-/-- The relative dimension at a prime `𝔮` of `S` outside `V(g)` is at most the dimension of the
-whole fibre of `Spec S_g → Spec R` through `𝔮`.
-
-`Spec S_g → Spec S` is an open embedding onto `D(g)`, so it carries the fibre of
-`Spec S_g → Spec R` over `𝔭 = R ∩ 𝔮` open-embeddingly into the fibre of `Spec S → Spec R` over
-`𝔭`, taking the point above `𝔮` to `𝔮`; the dimension at a point is unchanged by an open
-embedding and is at most the dimension of the whole space. -/
-public theorem relativeDimensionAt_le_ringKrullDim_fiber {R S : Type*} [CommRing R]
-    [CommRing S] [Algebra R S] (g : S) (Sg : Type*) [CommRing Sg] [Algebra S Sg]
-    [IsLocalization.Away g Sg] [Algebra R Sg] [IsScalarTower R S Sg] (𝔮 : PrimeSpectrum S)
-    (𝔭 : PrimeSpectrum R) (h𝔭 : PrimeSpectrum.comap (algebraMap R S) 𝔮 = 𝔭)
-    (hg : 𝔮 ∈ PrimeSpectrum.basicOpen g) :
-    Algebra.relativeDimensionAt R 𝔮.asIdeal ≤ ringKrullDim (𝔭.asIdeal.Fiber Sg) := by
-  subst h𝔭
-  obtain ⟨qg, hqg⟩ : 𝔮 ∈ Set.range (PrimeSpectrum.comap (algebraMap S Sg)) := by
-    rwa [PrimeSpectrum.localization_away_comap_range Sg g]
-  have hcomp : PrimeSpectrum.comap (algebraMap R Sg)
-      = PrimeSpectrum.comap (algebraMap R S) ∘ PrimeSpectrum.comap (algebraMap S Sg) := by
-    rw [IsScalarTower.algebraMap_eq R S Sg, ← PrimeSpectrum.comap_comp]
-  have hB : PrimeSpectrum.comap (algebraMap R Sg) ⁻¹' {PrimeSpectrum.comap (algebraMap R S) 𝔮}
-      = PrimeSpectrum.comap (algebraMap S Sg) ⁻¹'
-          (PrimeSpectrum.comap (algebraMap R S) ⁻¹'
-            {PrimeSpectrum.comap (algebraMap R S) 𝔮}) := by
-    rw [hcomp, Set.preimage_comp]
-  have hmem : qg ∈ PrimeSpectrum.comap (algebraMap S Sg) ⁻¹'
-      (PrimeSpectrum.comap (algebraMap R S) ⁻¹'
-        {PrimeSpectrum.comap (algebraMap R S) 𝔮}) := by
-    simp only [Set.mem_preimage, hqg, Set.mem_singleton_iff]
-  have hpt : (PrimeSpectrum.comap (algebraMap R S) ⁻¹'
-        {PrimeSpectrum.comap (algebraMap R S) 𝔮}).restrictPreimage
-      (PrimeSpectrum.comap (algebraMap S Sg)) ⟨qg, hmem⟩ = ⟨𝔮, rfl⟩ := Subtype.ext hqg
-  calc Algebra.relativeDimensionAt R 𝔮.asIdeal
-      = topologicalKrullDimAt ↥(PrimeSpectrum.comap (algebraMap R S) ⁻¹'
-            {PrimeSpectrum.comap (algebraMap R S) 𝔮})
-          ((PrimeSpectrum.comap (algebraMap R S) ⁻¹'
-            {PrimeSpectrum.comap (algebraMap R S) 𝔮}).restrictPreimage
-              (PrimeSpectrum.comap (algebraMap S Sg)) ⟨qg, hmem⟩) := by
-        rw [hpt, Algebra.relativeDimensionAt]
-    _ = topologicalKrullDimAt ↥(PrimeSpectrum.comap (algebraMap S Sg) ⁻¹'
-          (PrimeSpectrum.comap (algebraMap R S) ⁻¹'
-            {PrimeSpectrum.comap (algebraMap R S) 𝔮})) ⟨qg, hmem⟩ :=
-        ((PrimeSpectrum.localization_away_isOpenEmbedding Sg g).restrictPreimage
-          (PrimeSpectrum.comap (algebraMap R S) ⁻¹'
-            {PrimeSpectrum.comap (algebraMap R S) 𝔮})).topologicalKrullDimAt_eq _
-    _ ≤ topologicalKrullDim ↥(PrimeSpectrum.comap (algebraMap S Sg) ⁻¹'
-          (PrimeSpectrum.comap (algebraMap R S) ⁻¹'
-            {PrimeSpectrum.comap (algebraMap R S) 𝔮})) :=
-        topologicalKrullDimAt_le_topologicalKrullDim _
-    _ = ringKrullDim ((PrimeSpectrum.comap (algebraMap R S) 𝔮).asIdeal.Fiber Sg) := by
-        rw [← hB, ← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
-        exact IsHomeomorph.topologicalKrullDim_eq _
-          (PrimeSpectrum.preimageHomeomorphFiber R Sg
-            (PrimeSpectrum.comap (algebraMap R S) 𝔮)).isHomeomorph
-
 /-! ### Stacks 00QH -/
 
-/-- **The fibres of a principal neighbourhood.** Let `R → S` be of finite type and let `𝔮` be a
-prime of `S` with `dim_𝔮(S/R) ≤ n`. There is a `g ∈ S`, `g ∉ 𝔮`, such that every fibre of
-`Spec(S_g) → Spec(R)` has dimension at most `n`: after inverting `g` the algebra `S_g` is
-quasi-finite over `R[t_1, …, t_m]`, `m = dim_𝔮(S/R)` (Lemma 00QE), and the fibres of such an
-algebra have dimension at most `m` (Lemma 00QG). -/
-public theorem _root_.Algebra.exists_notMem_ringKrullDim_fiber_le {R S : Type*} [CommRing R]
+/-- Let `S` be an `R`-algebra of finite type and `𝔮` a prime of `S` with `dim_𝔮(S/R) ≤ n`. There is
+a `g ∉ 𝔮` such that every fibre of `Spec S_g → Spec R` has dimension at most `n`. -/
+theorem _root_.Algebra.exists_notMem_ringKrullDim_fiber_le {R S : Type*} [CommRing R]
     [CommRing S] [Algebra R S] [Algebra.FiniteType R S] (𝔮 : Ideal S) [𝔮.IsPrime] {n : ℕ}
     (h𝔮 : Algebra.relativeDimensionAt R 𝔮 ≤ (n : WithBot ℕ∞)) :
     ∃ g ∉ 𝔮, ∀ (p : Ideal R) [p.IsPrime],
       ringKrullDim (p.Fiber (Localization.Away g)) ≤ (n : WithBot ℕ∞) := by
   obtain ⟨m, hm, hmn⟩ := exists_nat_eq_of_zero_le_of_le_nat
     (by rw [Algebra.relativeDimensionAt]; exact topologicalKrullDimAt_nonneg _) h𝔮
-  obtain ⟨g, hg, ψ, hqf⟩ := exists_quasiFinite_mvPolynomial_away (R := R) 𝔮 hm
+  obtain ⟨g, hg, ψ, hqf⟩ := Algebra.exists_quasiFinite_mvPolynomial_away (R := R) 𝔮 hm
   let _ : Algebra (MvPolynomial (Fin m) R) (Localization.Away g) := ψ.toRingHom.toAlgebra
   have : IsScalarTower R (MvPolynomial (Fin m) R) (Localization.Away g) :=
     IsScalarTower.of_algebraMap_eq fun x ↦ (ψ.commutes x).symm
@@ -173,15 +111,10 @@ public theorem _root_.Algebra.exists_notMem_ringKrullDim_fiber_le {R S : Type*} 
   simp only [Nat.card_eq_fintype_card, Fintype.card_fin]
   exact_mod_cast hmn
 
-/-- **Stacks 00QH.** Let `R → S` be a finite type ring map and let `n : ℕ`. The set of primes `𝔮`
-of `S` at which the fibre of `Spec S → Spec R` has dimension at most `n`, that is
-`dim_𝔮(S/R) ≤ n`, is open in `Spec S`. Equivalently, every prime `𝔮` with `dim_𝔮(S/R) = n` has an
-open neighbourhood `V` in `Spec S` such that `dim_{𝔮'}(S/R) ≤ n` for all `𝔮' ∈ V`. -/
-@[stacks 00QH "The source's open neighbourhood `V` of a single prime `𝔮` with `dim_𝔮(S/R) = n` is
-pinned as the sublevel set `{𝔮 | dim_𝔮(S/R) ≤ n}`, whose openness the remark following the lemma
-in the source gives as an equivalent reading of it; `dim_𝔮(S/R)` is `Algebra.relativeDimensionAt R
-𝔮` (tag 00QD)."]
-public theorem _root_.Algebra.isOpen_setOf_relativeDimensionAt_le {R S : Type*} [CommRing R]
+/-- **Stacks 00QH.** Let `S` be an `R`-algebra of finite type. For every `n` the primes `𝔮` of `S`
+with `dim_𝔮(S/R) ≤ n` form an open set. -/
+@[stacks 00QH]
+theorem _root_.Algebra.isOpen_setOf_relativeDimensionAt_le {R S : Type*} [CommRing R]
     [CommRing S]
     [Algebra R S] [Algebra.FiniteType R S] (n : ℕ) :
     IsOpen {𝔮 : PrimeSpectrum S |
@@ -189,25 +122,9 @@ public theorem _root_.Algebra.isOpen_setOf_relativeDimensionAt_le {R S : Type*} 
   refine isOpen_iff_forall_mem_open.mpr fun 𝔮 h𝔮 ↦ ?_
   obtain ⟨g, hg, hfib⟩ := Algebra.exists_notMem_ringKrullDim_fiber_le (R := R) 𝔮.asIdeal h𝔮
   exact ⟨(PrimeSpectrum.basicOpen g : Set (PrimeSpectrum S)), fun 𝔮' h𝔮' ↦
-    (relativeDimensionAt_le_ringKrullDim_fiber g (Localization.Away g) 𝔮' _ rfl h𝔮').trans
+    (Algebra.relativeDimensionAt_le_ringKrullDim_fiber_away g _ 𝔮'.asIdeal h𝔮').trans
       (hfib _), (PrimeSpectrum.basicOpen g).isOpen, hg⟩
 
 end DCAG.RelativeDimension.Semicontinuity
-
-end
-
-@[expose] public section
-
-namespace Algebra
-
-end Algebra
-
-end
-
-@[expose] public section
-
-end
-
-@[expose] public section
 
 end

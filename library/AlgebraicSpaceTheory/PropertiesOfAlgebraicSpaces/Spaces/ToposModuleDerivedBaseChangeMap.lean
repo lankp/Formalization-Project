@@ -2,40 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ToposModuleDerivedBaseChangeMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BasePasting.DerivedTransport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ToposModuleDerivedBaseChangeHorizontal
 
 /-!
 # The derived base change map of a square of algebraic spaces
 
-For a commutative square
-
-```
-  X' ———→ X
-   | f'    | f
-   v       v
-  Y' ———→ Y
-      g
-```
-
-of algebraic spaces, this file defines the base change map `g^*Rf_* ⟶ Rf'_*(g')^*` on the bounded
-below derived categories of modules over `AlgebraicGeometry.Space.Modules`, identifies it with
-`DCAG.Cohomology.ToposBaseChange.baseChangeMap` of the square of small étale ringed topoi, and
-proves its horizontal pasting law.
-
 ## Main definitions
 
 * `AlgebraicGeometry.Space.toposModuleDerivedBaseChangeMap`: the base change map
-  `g^*Rf_* ⟶ Rf'_*(g')^*` of a commutative square of algebraic spaces.
+  `g^*Rf_* ⟶ Rf'_*(g')^*` of a commutative square `g' ≫ f = f' ≫ g` of algebraic spaces.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.toposModuleDerivedBaseChangeMap_horizontal`: the base change map of a
-  pasted rectangle is the composite of the base change maps of its two squares, through the
-  comparisons of the derived inverse images along the composite horizontal legs.
+  rectangle is the composite of the base change maps of its two squares.
 
 ## References
 
@@ -65,8 +51,8 @@ variable (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
     [PreservesFiniteLimits (modulePullback B S hS g)]
     [PreservesFiniteColimits (modulePullback B S hS g)]
 
-/-- The base change map `g^*Rf_* ⟶ Rf'_*(g')^*` of a commutative square of algebraic spaces,
-on the bounded below derived categories of `AlgebraicGeometry.Space.Modules`: the morphism
+/-- The base change map `g^*Rf_* ⟶ Rf'_*(g')^*` of a commutative square of algebraic spaces, on the
+bounded below derived categories of `AlgebraicGeometry.Space.Modules`: the morphism
 `DCAG.Cohomology.BaseChange.derived` induced by the degree-zero base change map
 `AlgebraicGeometry.Space.toposModuleBaseChangeMap` and the derived-functor unit of `g^*`. -/
 def toposModuleDerivedBaseChangeMap (comm : g' ≫ f = f' ≫ g) :
@@ -96,10 +82,9 @@ variable {X'' Y'' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (f' : X' ⟶ Y') (f'' 
     [PreservesFiniteLimits (modulePullback B S hS g'')]
     [PreservesFiniteColimits (modulePullback B S hS g'')]
 
-/-- For two commutative squares of algebraic spaces sharing a vertical edge, the base change map
-of the pasted rectangle, evaluated at an object, is the composite of the base change maps of the
-two squares, read through the comparisons of the derived inverse images along the two composite
-horizontal legs. -/
+/-- For two commutative squares of algebraic spaces with a common vertical edge, the base change map
+of the rectangle is the composite of those of the two squares, up to the comparisons of the derived
+inverse images along the composite horizontal morphisms. -/
 theorem toposModuleDerivedBaseChangeMap_horizontal (comm : g' ≫ f = f' ≫ g)
     (comm' : g'' ≫ f' = f'' ≫ h)
     (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2)) :
@@ -122,5 +107,3 @@ theorem toposModuleDerivedBaseChangeMap_horizontal (comm : g' ≫ f = f' ≫ g)
 end Horizontal
 
 end AlgebraicGeometry.Space
-
-end

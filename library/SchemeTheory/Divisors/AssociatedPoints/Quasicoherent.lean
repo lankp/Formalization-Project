@@ -2,35 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/AssociatedPoints/Quasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
-public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
 public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
 public import SchemeTheory.Schemes.QcohLimits.Basic
 
 /-!
-# Quasi-coherence of the structure sheaf and of images
-
-The structure sheaf of a scheme is quasi-coherent as a module over itself, and the image of a
-morphism of quasi-coherent modules is quasi-coherent.
+# Quasi-coherence of images
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit`:
-  the structure sheaf is quasi-coherent as
-  a module over itself.
-* `AlgebraicGeometry.isQuasicoherent_image`: the image of a morphism of quasi-coherent modules
-  is quasi-coherent.
-
-## Implementation notes
-
-Both statements are consequences of material already in the library: the first is
-`DCAG.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit`, and the second follows
-from the closure of quasi-coherence under kernels and cokernels, because the categorical image
-in an abelian category is the kernel of the cokernel projection.
+* `AlgebraicGeometry.isQuasicoherent_image`: the image of a morphism of quasi-coherent modules is
+  quasi-coherent.
 
 ## References
 

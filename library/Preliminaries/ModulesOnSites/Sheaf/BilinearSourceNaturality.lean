@@ -2,81 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/BilinearSourceNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.BilinearNaturality
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
-public import Preliminaries.Tags.StacksAttribute
 
-/-! # Naturality in the source of the bilinear-pairing bijections
-
-The chain of bijections which proves Stacks 03EL compares morphisms out of `f^*(F ⊗ G)` with
-morphisms out of `f^*F ⊗ f^*G` for a morphism of ringed topoi, and the comparison is asserted to
-be natural in `F` and in `G`. `Preliminaries.ModulesOnSites.Sheaf.BilinearNaturality`
-supplies the naturality of each link of that chain in the sheaf of *values*; this file supplies
-the naturality in the two *source* modules, which is the other half of what the Yoneda step
-needs.
-
-Naturality in the source is with respect to precomposition. On the bilinear-pairing side the
-operation is precomposition of a pairing with a product `prod.map (s) (t)` of the underlying
-morphisms of sheaves of sets; on the tensor-product side it is precomposition with the
-functorial image of `s ⊗ₘ t`. The two are matched by
-`DCAG.SheafOfModules.tensorHomOfPairing_precomp`.
-
-The file also records the two general tools the assembly of Tag 03EL runs on: the universal
-property of the tensor product sheaf at the generality in which the inverse image of a structure
-sheaf is available (a presheaf of commutative rings whose underlying presheaf of rings is a
-sheaf, rather than a sheaf of commutative rings), and the fact that a family of hom-set
-bijections natural in both variables is an isomorphism of functors.
+/-!
+# Naturality of bilinear pairings in the source
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.tensorSheafHomEquivPresheafTensorHom` and
-  `DCAG.SheafOfModules.bilinearEquivTensorSheafHom`: the universal property of the tensor
-  product sheaf `DCAG.SheafOfModules.Tensor.sheafTensor`, i.e. `Hom_A(F ⊗_A G, N) =
-    Bilin_A(F × G, N)`, for a
-  presheaf of commutative rings `A` whose underlying presheaf of rings is a sheaf. These
-  generalise `DCAG.SheafOfModules.tensorHomEquivPresheafTensorHom` and
-  `DCAG.SheafOfModules.bilinearEquivTensorHom`, which are stated for a sheaf of commutative
-  rings; the two agree because
-  `DCAG.SheafOfModules.commRingSheaf_eq_underlyingRingSheafOfSite` holds by definition.
-* `CategoryTheory.Functor.natIsoOfHomEquiv`: two functors with a family of hom-set bijections
-  natural in the source and in the target are isomorphic.
+* `CategoryTheory.Functor.natIsoOfHomEquiv`: the isomorphism of functors of a natural bijection
+  between the morphisms out of their values.
+* `DCAG.SheafOfModules.bilinearEquivTensorSheafHom`: bilinear pairings are morphisms out of the
+  tensor product sheaf.
 
 ## Main results
 
-* `DCAG.SheafOfModules.IsBilinearPairing.precomp`: a bilinear pairing precomposed with a
-  product of morphisms of sheaves of modules is bilinear.
-* `DCAG.SheafOfModules.tensorHomOfPairing_precomp`: the morphism out of the objectwise tensor
-  product determined by a bilinear pairing is natural in the two source modules.
-* `DCAG.SheafOfModules.bilinearEquivTensorSheafHom_naturality` and
-  `DCAG.SheafOfModules.bilinearEquivTensorSheafHom_precomp`: the universal property of the
-  tensor product sheaf is natural in the sheaf of values and in the two source modules.
-* `DCAG.SheafOfModules.inverseImagePairingEquiv_precomp` and
-  `DCAG.SheafOfModules.inverseImageBilinearEquiv_precomp`: the bijection between pairings of
-  the inverse images and pairings into the direct image is natural in the two source modules.
-
-## Implementation notes
-
-`DCAG.SheafOfModules.inverseImagePairingEquiv_precomp` is proved in term mode. Its two sides
-spell one object two ways — the source of the pairing upstairs is
-`moduleSheaf _ ((inverseImageModules f O).obj F)` in the statement of
-`DCAG.SheafOfModules.inverseImagePairingEquiv` and `f.inverseImage.obj (moduleSheaf O F)` in
-its `@[simp]` characterisation — and the two are definitionally equal only at default
-transparency, so `rw` reports "did not find an occurrence" on a pattern that is visibly present,
-with Lean's own note that the goal is not type-correct at the `implicit` level. `congrArg` and
-`Eq.trans` do the same work and type-check at default transparency.
-
-`DCAG.SheafOfModules.tensorSheafHomEquivPresheafTensorHom` is defined as the hom-set
-bijection of `DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`, the adjunction of the
-sealed sheafification which ends `DCAG.SheafOfModules.Tensor.sheafTensor`, with the plain
-forgetful functor as right adjoint. This lets
-`CategoryTheory.Adjunction.homEquiv_naturality_right_symm` and `..._left_symm` be applied to it
-directly, and the inverse bijection is the direction the chain of Tag 03EL traverses.
-Accordingly, naturality in the two source modules is stated with
-`(DCAG.SheafOfModules.Tensor.sheafification _).map (PresheafOfModules.tensorHom s.val u.val)`.
+* `DCAG.SheafOfModules.bilinearEquivTensorSheafHom_precomp`,
+  `DCAG.SheafOfModules.inverseImageBilinearEquiv_precomp`: the bijections for tensor products and
+  for inverse images are natural in both sources.
 
 ## References
 
@@ -132,9 +79,8 @@ lemma isIso_app_natTransOfHomEquiv
     rw [Equiv.apply_symm_apply, Category.id_comp] at h
     exact h
 
-/-- **A family of hom-set bijections natural in the source and in the target is an isomorphism
-of functors.** This is the Yoneda step: the two functors corepresent the same functor of the
-target, uniformly in the source. -/
+/-- A family of hom-set bijections natural in the source and in the target is an isomorphism of
+functors. -/
 def natIsoOfHomEquiv
     (hN : ∀ (a : A) {N N' : B} (k : N ⟶ N') (g : Φ.obj a ⟶ N), e a N' (g ≫ k) = e a N g ≫ k)
     (hA : ∀ {a a' : A} (u : a ⟶ a') (N : B) (g : Φ.obj a' ⟶ N),
@@ -168,13 +114,11 @@ lemma pairingApp_prodMap_comp (q : moduleSheaf R A' ⨯ moduleSheaf R B' ⟶ mod
         ((moduleSheafFunctor R).map t) ≫ q) U a b =
       pairingApp R q U ((sectionsFunctor J U).map ((moduleSheafFunctor R).map s) a)
         ((sectionsFunctor J U).map ((moduleSheafFunctor R).map t) b) := by
-  rw [pairingApp, (sectionsFunctor J U).map_comp_apply, Functor.map_prodMap_apply,
+  simp [pairingApp, Functor.map_prodMap_apply,
     Functor.map_fst_prodObjMk, Functor.map_snd_prodObjMk]
-  rfl
 
-/-- A bilinear pairing precomposed with a product of morphisms of sheaves of modules is
-bilinear, because a morphism of sheaves of modules is additive and linear on sections. This is
-the action of `Bilin_O(- × -, N)` on morphisms. -/
+/-- A bilinear pairing precomposed with a product of morphisms of sheaves of modules is bilinear,
+because a morphism of sheaves of modules is additive and linear on sections. -/
 lemma IsBilinearPairing.precomp
     {q : moduleSheaf R A' ⨯ moduleSheaf R B' ⟶ moduleSheaf R N}
     (hq : IsBilinearPairing R q) (s : A ⟶ A') (t : B ⟶ B') :
@@ -205,8 +149,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (DCAG.PresheafOfModules.ChangeOfRings.ringPresheaf O)}
   {A A' B B' N : SheafOfModules.{w} (commRingSheaf J O hO)}
 
-/-- **The universal property of the objectwise tensor product is natural in the two source
-modules.** -/
+/-- The universal property of the objectwise tensor product is natural in the two source modules. -/
 lemma tensorHomOfPairing_precomp
     {q : moduleSheaf (commRingSheaf J O hO) A' ⨯ moduleSheaf (commRingSheaf J O hO) B' ⟶
       moduleSheaf (commRingSheaf J O hO) N}
@@ -230,11 +173,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (DCAG.PresheafOfModules.ChangeOfRings.ringPresheaf A)}
   {F F' G G' N N' : SheafOfModules.{w} (commRingSheaf J A hA)}
 
-/-- Morphisms of sheaves of modules out of the tensor product sheaf `F ⊗_A G` of Tag 05NA are
-the same thing as morphisms of presheaves of modules out of the objectwise tensor product of the
-underlying presheaves: the tensor product sheaf is the sheafification of the latter. This is
-`DCAG.SheafOfModules.tensorHomEquivPresheafTensorHom` with the sheaf of rings presented as a
-presheaf of commutative rings whose underlying presheaf of rings is a sheaf. -/
+/-- Morphisms out of the tensor product sheaf of `F` and `G` are morphisms out of the tensor product
+of the presheaves of modules `F` and `G`. -/
 def tensorSheafHomEquivPresheafTensorHom :
     (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
       ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).obj F).obj G ⟶
@@ -244,12 +184,8 @@ def tensorSheafHomEquivPresheafTensorHom :
     ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).homEquiv
       (_root_.PresheafOfModules.tensorObj F.val G.val) N
 
-/-- **The tensor product sheaf represents bilinear pairings**, for a presheaf of commutative
-rings whose underlying presheaf of rings is a sheaf. This is
-`DCAG.SheafOfModules.bilinearEquivTensorHom` at the generality in which the inverse image of
-a structure sheaf along a morphism of topoi is available: that inverse image is a presheaf of
-commutative rings with a sheaf condition on its underlying presheaf of rings, and is never
-presented as a sheaf of commutative rings. -/
+/-- The tensor product sheaf represents bilinear pairings, for a presheaf of commutative rings whose
+underlying presheaf of rings is a sheaf. -/
 def bilinearEquivTensorSheafHom :
     { q : moduleSheaf (commRingSheaf J A hA) F ⨯ moduleSheaf (commRingSheaf J A hA) G ⟶
         moduleSheaf (commRingSheaf J A hA) N //
@@ -287,7 +223,7 @@ lemma tensorSheafHomEquivPresheafTensorHom_symm_precomp
       ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩)
     (_root_.PresheafOfModules.tensorHom s.val u.val) t
 
-/-- **The universal property of the tensor product sheaf is natural in the sheaf of values.** -/
+/-- The universal property of the tensor product sheaf is natural in the sheaf of values. -/
 lemma bilinearEquivTensorSheafHom_naturality
     (q : { q : moduleSheaf (commRingSheaf J A hA) F ⨯ moduleSheaf (commRingSheaf J A hA) G ⟶
         moduleSheaf (commRingSheaf J A hA) N //
@@ -300,8 +236,7 @@ lemma bilinearEquivTensorSheafHom_naturality
       (tensorHomOfPairing_comp (hO := hA) q.2 k)).trans
     (tensorSheafHomEquivPresheafTensorHom_symm_naturality (hA := hA) _ k)
 
-/-- **The universal property of the tensor product sheaf is natural in the two source
-modules.** -/
+/-- The universal property of the tensor product sheaf is natural in the two source modules. -/
 lemma bilinearEquivTensorSheafHom_precomp
     (q : { q : moduleSheaf (commRingSheaf J A hA) F' ⨯ moduleSheaf (commRingSheaf J A hA) G' ⟶
         moduleSheaf (commRingSheaf J A hA) N //
@@ -320,7 +255,7 @@ lemma bilinearEquivTensorSheafHom_precomp
 
 /-- The inverse of `DCAG.SheafOfModules.bilinearEquivTensorSheafHom` is natural in the sheaf of
 values: the bilinear pairing of a morphism composed with `k` is the original pairing composed with
-`k`. This is the direction the chain of bijections of Tag 03EL traverses. -/
+`k`. -/
 lemma bilinearEquivTensorSheafHom_symm_naturality
     (t : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
       ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).obj F).obj G ⟶ N)
@@ -403,9 +338,8 @@ lemma inverseImagePairingEquiv_precomp (u : F ⟶ F') (v : G ⟶ G')
       (moduleSheaf (inverseImageRingSheaf f O) N) m) key).trans
     (f.adj.homEquiv_naturality_left _ _)
 
-/-- **The bilinear pairings of the inverse images are the bilinear pairings into the direct
-image, naturally in the two source modules.** This is the naturality in `F` and `G` of step 3
-of the chain of bijections of Tag 03EL. -/
+/-- The bilinear pairings of the inverse images are the bilinear pairings into the direct image,
+naturally in the two source modules. -/
 lemma inverseImageBilinearEquiv_precomp (u : F ⟶ F') (v : G ⟶ G')
     (q : { q : moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F') ⨯
         moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G') ⟶

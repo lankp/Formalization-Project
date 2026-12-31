@@ -2,35 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleModuleExtensionByZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Mathlib.CategoryTheory.Sites.Abelian
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullback
-public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackEssentiallySmall
 
 /-!
 # Extension by zero of modules along an étale morphism of algebraic spaces
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`. Restriction of modules along `f` is `AlgebraicGeometry.Space.etaleModulePullback`,
-restriction along postcomposition of étale charts. This file constructs its left adjoint,
-*extension by zero* `f_!`, the lower shriek of the morphism of ringed topoi attached to `f`, with
-the module sections in the universe `u` of the schemes.
+Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`.  The restriction of modules along
+`f` has a left adjoint `f_!`, the extension by zero.  This is Stacks 03DI for the small étale sites.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.etaleModuleLowerShriek` is `f_! : Mod(𝒪_X) ⥤ Mod(𝒪_Y)`.
-* `AlgebraicGeometry.Space.etaleModuleLowerShriekAdjunction` is the adjunction `f_! ⊣ f^*`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isRightAdjoint_etaleModulePullback`: restriction of modules along an
-  étale morphism of algebraic spaces has a left adjoint.
-* `AlgebraicGeometry.Space.etaleModuleLowerShriek_additive` and
-  `AlgebraicGeometry.Space.preservesFiniteColimits_etaleModuleLowerShriek`: extension by zero is
-  additive and preserves finite colimits.
+* `AlgebraicGeometry.Space.etaleModuleLowerShriek`: the functor `f_! : Mod(𝒪_X) ⥤ Mod(𝒪_Y)`.
+* `AlgebraicGeometry.Space.etaleModuleLowerShriekAdjunction`: the adjunction `f_! ⊣ f^*`.
 
 ## References
 
@@ -49,9 +39,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-- Restriction of modules along an étale morphism of algebraic spaces has a left adjoint, with
-the module sections in the universe `u` of the schemes. -/
-theorem isRightAdjoint_etaleModulePullback (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
+/-- The restriction of modules along an étale morphism of algebraic spaces has a left adjoint. -/
+instance isRightAdjoint_etaleModulePullback (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (etaleModulePullback.{u, u} B S hS f hf).IsRightAdjoint := by
   have h₁ : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.1 X.2).C :=
     inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS X.1))
@@ -67,35 +56,29 @@ theorem isRightAdjoint_etaleModulePullback (f : X ⟶ Y) (hf : IsEtale B S hS f.
     (smallEtaleRingedSite B S hS Y.1 Y.2).J (smallEtalePostcomp B S hS f hf)
     (smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS f hf) _ _ _ h₃ h₄
 
-/-- Restriction of modules along an étale morphism of algebraic spaces has a left adjoint. -/
-instance instIsRightAdjointEtaleModulePullback (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
-    (etaleModulePullback.{u, u} B S hS f hf).IsRightAdjoint :=
-  isRightAdjoint_etaleModulePullback B S hS f hf
-
-/-- Extension by zero along an étale morphism `f : X ⟶ Y` of algebraic spaces: the lower
-shriek `f_! : Mod(𝒪_X) ⥤ Mod(𝒪_Y)`, the left adjoint of restriction of modules along `f`. -/
+/-- The extension by zero `f_! : Mod(𝒪_X) ⥤ Mod(𝒪_Y)` along an étale morphism `f : X ⟶ Y`: the left
+adjoint of the restriction of modules. -/
 def etaleModuleLowerShriek (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2 :=
   (etaleModulePullback.{u, u} B S hS f hf).leftAdjoint
 
-/-- Extension by zero is left adjoint to restriction of modules along an étale morphism of
-algebraic spaces: `f_! ⊣ f^*`, with unit `M ⟶ (f_! M)|_X` and counit `f_!(N|_X) ⟶ N`. -/
+/-- Extension by zero along an étale morphism is left adjoint to the restriction of modules. -/
 def etaleModuleLowerShriekAdjunction (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     etaleModuleLowerShriek B S hS f hf ⊣ etaleModulePullback.{u, u} B S hS f hf :=
   Adjunction.ofIsRightAdjoint (etaleModulePullback.{u, u} B S hS f hf)
 
-/-- Extension by zero along an étale morphism of algebraic spaces is a left adjoint. -/
+/-- Extension by zero of modules along an étale morphism is a left adjoint. -/
 instance isLeftAdjoint_etaleModuleLowerShriek (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (etaleModuleLowerShriek B S hS f hf).IsLeftAdjoint :=
   (etaleModuleLowerShriekAdjunction B S hS f hf).isLeftAdjoint
 
-/-- Extension by zero along an étale morphism of algebraic spaces is additive. -/
+/-- Extension by zero of modules along an étale morphism is additive. -/
 instance etaleModuleLowerShriek_additive (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (etaleModuleLowerShriek B S hS f hf).Additive :=
   letI : (etaleModulePullback.{u, u} B S hS f hf).Additive := { map_add := rfl }
   (etaleModuleLowerShriekAdjunction B S hS f hf).left_adjoint_additive
 
-/-- Extension by zero along an étale morphism of algebraic spaces preserves finite colimits. -/
+/-- Extension by zero of modules along an étale morphism is right exact. -/
 instance preservesFiniteColimits_etaleModuleLowerShriek (f : X ⟶ Y)
     (hf : IsEtale B S hS f.hom) :
     PreservesFiniteColimits (etaleModuleLowerShriek B S hS f hf) :=

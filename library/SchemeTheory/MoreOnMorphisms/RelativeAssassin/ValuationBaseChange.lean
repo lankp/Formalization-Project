@@ -2,53 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/RelativeAssassin/ValuationBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import Mathlib.RingTheory.Valuation.ValuationRing
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.EssFiniteType
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
+public import Preliminaries.CommutativeAlgebra.Nagata.Finiteness
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.Localization
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.N1Criterion
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.NagataScheme
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.ConstructionsOfSchemes.Nagata
+public import SchemeTheory.MoreOnMorphisms.Basic
 public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
 public import SchemeTheory.Schemes.Valuative.Specialization
 
 /-!
-# A valuation-ring base change through a component of a fibre
+# Base change to a valuation ring through a component of a fibre
 
-Let `f : X ⟶ S` be a morphism of schemes, `y` a point of `X`, and `Y` the reduced closed
-subscheme supported on the closure of `y`. Given a point `s` of `S` and a generic point `ξ` of an
-irreducible component of the fibre of `Y ⟶ S` over `s`, there is a valuation ring `A` and a
-morphism `Spec A ⟶ S` sending the generic point to `f y` and the closed point to `s`, such that
-after base change along it the picture is reproduced: the base-changed `Y` has a generic point of
-a component of its fibre over the generic point of `Spec A` lying above `y`, the reduced closed
-subscheme supported on the closure of that point is integral, and its fibre over the closed point
-of `Spec A` has a generic point of a component lying above the image of `ξ`.
-
-The valuation ring is the one witnessing the specialization `y ⤳ x`, where `x` is the image of
-`ξ` in `X`; the resulting morphism `Spec A ⟶ S` lifts to a section of the base change, and the
-two generic points are obtained from the generic point of the irreducible component containing
-the image of that section.
+Let `f : X ⟶ S` be a morphism, `y` a point of `X`, and `Y` the reduced closed subscheme on the
+closure of `y`.
 
 ## Main results
 
-* `DCAG.RelativeAssassin.exists_valuation_base_change_generic_component`
-
-## Implementation notes
-
-The integral closed subscheme supported on the closure of a point is represented by the
-vanishing ideal sheaf of that closure, and a point of a fibre is represented in the
-scheme-theoretic fibre of the composite of its closed immersion with the structure morphism. The
-base change is Mathlib's chosen pullback, and the base-changed closed subscheme is the pullback
-of its ideal sheaf. The second closure is again given its canonical reduced induced structure.
+* `DCAG.RelativeAssassin.exists_valuation_base_change_generic_component`: for a generic point of a
+  component of the fibre of `Y` over `s`, there is a base change to a valuation ring with the
+  generic point over `f y` and the closed point over `s` in which these data come from the generic
+  and the closed fibre.
 
 ## References
 
-* [Stacks Project, Tag 0GSH](https://stacks.math.columbia.edu/tag/0GSH)
+* [Stacks Project, Tag 0GSH](0GSH)
 * [EGA IV, Proposition 12.1.1.5]
 -/
 
@@ -60,8 +45,7 @@ universe u
 
 namespace DCAG.RelativeAssassin
 
-/-- Every point of a sober space is a specialization of the generic point of an irreducible
-component. -/
+/-- A point of a quasi-sober space is a specialization of the generic point of a component. -/
 private lemma exists_generic_point_of_component_specializing
     {T : Type*} [TopologicalSpace T] [QuasiSober T] (z : T) :
     ∃ η : T, closure ({η} : Set T) ∈ irreducibleComponents T ∧ η ⤳ z := by
@@ -72,33 +56,39 @@ private lemma exists_generic_point_of_component_specializing
   · rwa [hCirr.closure_genericPoint hCclosed]
   · exact (hCirr.isGenericPoint_genericPoint hCclosed).specializes mem_irreducibleComponent
 
-/-- A generalization of a generic point of an irreducible component equals that point. -/
+/-- The only generalization of the generic point of a component of a `T₀` space is the point itself.
+-/
 private lemma eq_of_component_generic_point_generalization
     {T : Type*} [TopologicalSpace T] [T0Space T] {x z : T}
     (hx : closure ({x} : Set T) ∈ irreducibleComponents T) (hzx : z ⤳ x) : z = x :=
   T0Space.t0 (hzx.antisymm (specializes_iff_closure_subset.mpr
     (hx.2 isIrreducible_singleton.closure (specializes_iff_closure_subset.mp hzx))))
 
-private lemma apply_fiberι {X S : Scheme.{u}} (w : X ⟶ S) (s : S) (z : w.fiber s) :
-    w (w.fiberι s z) = s := by
-  have hmem : w.fiberι s z ∈ w ⁻¹' ({s} : Set S) := by
-    rw [← Scheme.Hom.range_fiberι]
-    exact ⟨z, rfl⟩
-  simpa only [Set.mem_preimage, Set.mem_singleton_iff] using hmem
+/-- The reduced closed subscheme on the closure of a point is integral. -/
+theorem isIntegral_subscheme_vanishingIdeal_closure {X : Scheme.{u}} (y : X) :
+    IsIntegral
+      (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y} : Set X))).subscheme := by
+  have := Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal (Closeds.closure ({y} : Set X))
+  have := Scheme.IdealSheafData.irreducibleSpace_subscheme X
+    (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y} : Set X))) (by
+      rw [Scheme.IdealSheafData.range_subschemeι,
+        Scheme.IdealSheafData.coe_support_vanishingIdeal]
+      exact isIrreducible_singleton.closure)
+  exact isIntegral_of_irreducibleSpace_of_isReduced _
 
-/-- Applying both sides of `a ≫ b = c` to a point. -/
+/-- If `a ≫ b = c`, then `b (a z) = c z`. -/
 private lemma apply_comp_eq {X Y Z : Scheme.{u}} {a : X ⟶ Y} {b : Y ⟶ Z} {c : X ⟶ Z}
     (h : a ≫ b = c) (z : X) : b (a z) = c z := by
   rw [← h, Scheme.Hom.comp_apply]
 
-/-- The closed immersion of a closed subscheme sends every point into the support. -/
+/-- The points of a closed subscheme are in its support. -/
 private lemma subschemeι_mem_support {X : Scheme.{u}} (Y : X.IdealSheafData) (z : Y.subscheme) :
     Y.subschemeι z ∈ (Y.support : Set X) := by
   rw [← Scheme.IdealSheafData.range_subschemeι]
   exact ⟨z, rfl⟩
 
-/-- Every point of `X` over `s` is a specialization of the image of a generic point of an
-irreducible component of the fibre of `w` over `s`. -/
+/-- A point of `X` over `s` is a specialization of the generic point of a component of the fibre
+over `s`. -/
 lemma exists_fiber_component_generic_specializes {X S : Scheme.{u}} (w : X ⟶ S) {s : S}
     (t : X) (ht : w t = s) :
     ∃ η : w.fiber s, closure ({η} : Set (w.fiber s)) ∈ irreducibleComponents (w.fiber s) ∧
@@ -107,9 +97,9 @@ lemma exists_fiber_component_generic_specializes {X S : Scheme.{u}} (w : X ⟶ S
     exists_generic_point_of_component_specializing ((w.fiberHomeo s).symm ⟨t, ht⟩)
   exact ⟨η, hη, by simpa only [w.fiberι_fiberHomeo_symm] using hspec.map (w.fiberι s).continuous⟩
 
-/-- If `m : W ⟶ V` lies over `g : S' ⟶ S` and sends a point `t` over `s'` to a generic point `ξ`
-of an irreducible component of the fibre of `h : V ⟶ S` over `g s'`, then `m` sends some generic
-point of an irreducible component of the fibre of `v : W ⟶ S'` over `s'` to `ξ`. -/
+/-- Let `m : W ⟶ V` lie over `g : S' ⟶ S`, and let `m` map a point over `s'` to a generic point `ξ`
+of a component of the fibre of `V` over `g s'`.  Then `m` maps some generic point of a component of
+the fibre of `W` over `s'` to `ξ`. -/
 lemma exists_fiber_component_generic_map_eq {W V S' S : Scheme.{u}} {m : W ⟶ V} {v : W ⟶ S'}
     {h : V ⟶ S} {g : S' ⟶ S} (hcomm : m ≫ h = v ≫ g) {s' : S'} {s : S} (hs : g s' = s)
     {ξ : h.fiber s} (hξ : closure ({ξ} : Set (h.fiber s)) ∈ irreducibleComponents (h.fiber s))
@@ -119,7 +109,7 @@ lemma exists_fiber_component_generic_map_eq {W V S' S : Scheme.{u}} {m : W ⟶ V
   obtain ⟨ζ, hζ, hspec⟩ := exists_fiber_component_generic_specializes v t ht
   refine ⟨ζ, hζ, ?_⟩
   have hbase : h (m (v.fiberι s' ζ)) = s := by
-    simpa only [Scheme.Hom.comp_apply, apply_fiberι, hs] using
+    simpa only [Scheme.Hom.comp_apply, Scheme.Hom.apply_fiberι, hs] using
       apply_comp_eq hcomm (v.fiberι s' ζ)
   have hζ' : h.fiberι s ((h.fiberHomeo s).symm ⟨m (v.fiberι s' ζ), hbase⟩) =
       m (v.fiberι s' ζ) := h.fiberι_fiberHomeo_symm s _
@@ -130,8 +120,8 @@ lemma exists_fiber_component_generic_map_eq {W V S' S : Scheme.{u}} {m : W ⟶ V
     exact hspec.map m.continuous
   rw [← hζ', heq]
 
-/-- A point of a base-changed closed subscheme over `s'` is a specialization of a generic point
-of an irreducible component of the fibre over `s'` of that closed subscheme. -/
+/-- Let `x'` over `s'` be a point of the inverse image of a closed subscheme `Y`.  Then `x'` is a
+specialization of the generic point of a component of the fibre over `s'` of this inverse image. -/
 lemma exists_fiber_component_generic_comap {X X' S' : Scheme.{u}} (Y : X.IdealSheafData)
     (p : X' ⟶ X) (q : X' ⟶ S') {x' : X'} (hx' : p x' ∈ (Y.support : Set X)) {s' : S'}
     (hs' : q x' = s') :
@@ -141,7 +131,7 @@ lemma exists_fiber_component_generic_comap {X X' S' : Scheme.{u}} (Y : X.IdealSh
       p ((Y.comap p).subschemeι (((Y.comap p).subschemeι ≫ q).fiberι s' η)) ∈
         (Y.support : Set X) ∧
       (Y.comap p).subschemeι (((Y.comap p).subschemeι ≫ q).fiberι s' η) ⤳ x' := by
-  have hmem : ∀ w, p ((Y.comap p).subschemeι w) ∈ (Y.support : Set X) := fun w => by
+  have hmem : ∀ w, p ((Y.comap p).subschemeι w) ∈ (Y.support : Set X) := fun w ↦ by
     have h := subschemeι_mem_support (Y.comap p) w
     rw [Scheme.IdealSheafData.support_comap, Closeds.coe_preimage] at h
     exact h
@@ -155,10 +145,10 @@ lemma exists_fiber_component_generic_comap {X X' S' : Scheme.{u}} (Y : X.IdealSh
   rw [← ht]
   exact hspec.map (Y.comap p).subschemeι.continuous
 
-/-- Let `p, q` form a square over `f, g`, and let `y' ⤳ x'` in `X'`, where `x'` lies over `s'`
-and maps to a generic point `ξ` of a component of the fibre of `Y ⟶ S` over `g s'`, and where
-`p` maps the closure of `y'` into `Y`. Then the fibre over `s'` of the reduced closure of `y'`
-has a generic point of a component mapping to `ξ`. -/
+/-- Let `p, q` form a square over `f, g`, and let `y' ⤳ x'` in `X'`.  Let `x'` lie over `s'` and map
+to a generic point `ξ` of a component of the fibre of `Y` over `g s'`, and let `p` map the closure
+of `y'` into `Y`.  Then the fibre over `s'` of the closure of `y'` has a generic point of a
+component that maps to `ξ`. -/
 lemma exists_fiber_component_closure_map_eq {X S X' S' : Scheme.{u}} {f : X ⟶ S}
     {Y : X.IdealSheafData} {s : S} {ξ : (Y.subschemeι ≫ f).fiber s}
     (hξ : closure ({ξ} : Set ((Y.subschemeι ≫ f).fiber s)) ∈
@@ -194,8 +184,28 @@ lemma exists_fiber_component_closure_map_eq {X S X' S' : Scheme.{u}} {f : X ⟶ 
     (Y.subschemeι.isEmbedding.injective (by rw [hmx, ht, hpx']))
   exact ⟨ζ, hζcomp, by rw [← hmx, hζ]⟩
 
-/-- A valuation-ring base change through a prescribed generic point of a component of
-the fibre of the integral closure of a point. -/
+/-- Let `y ⤳ x` in `X`.  Then there are a valuation ring `A`, a morphism `g : Spec A ⟶ S`, and a
+section of the base change of `X` along `g` that maps the generic point over `y` and the closed
+point over `x`. -/
+private lemma exists_valuationRing_section {X S : Scheme.{u}} (f : X ⟶ S) {y x : X} (h : y ⤳ x) :
+    ∃ (A : Type u) (_ : CommRing A) (_ : IsDomain A) (_ : ValuationRing A)
+      (g : Spec (.of A) ⟶ S) (σ : Spec (.of A) ⟶ pullback f g),
+      (∀ z, pullback.snd f g (σ z) = z) ∧
+      pullback.fst f g (σ (genericPoint (Spec (.of A)))) = y ∧
+      pullback.fst f g (σ (closedPoint A)) = x := by
+  obtain ⟨A, _, _, _, F, _, hη, hc, _⟩ :=
+    AlgebraicGeometry.exists_valuation_ring_of_specializes X h (X.residueField y) (Iso.refl _).hom
+  let σ : Spec (.of A) ⟶ pullback f (F ≫ f) := pullback.lift F (𝟙 _) (by simp)
+  have hσ := apply_comp_eq (pullback.lift_fst _ _ _ : σ ≫ pullback.fst f (F ≫ f) = F)
+  exact ⟨A, _, ‹_›, ‹_›, F ≫ f, σ, fun z ↦ by
+    simpa using apply_comp_eq (pullback.lift_snd _ _ _ : σ ≫ pullback.snd f (F ≫ f) = 𝟙 _) z,
+    (hσ _).trans hη, (hσ _).trans hc⟩
+
+/-- Let `Y` be the reduced closed subscheme on the closure of `y`, and `ξ` a generic point of a
+component of the fibre of `Y` over `s`.  Then there are a valuation ring `A` and `g : Spec A ⟶ S`
+with the generic point over `f y` and the closed point over `s`, such that the base change of `Y`
+has a generic point `η` of a component of its generic fibre over `y`, and the closure of the image
+of `η` has a generic point of a component of its closed fibre over the image of `ξ`. -/
 @[stacks 0GSH]
 theorem exists_valuation_base_change_generic_component
     {X S : Scheme.{u}} (f : X ⟶ S) (y : X)
@@ -228,58 +238,28 @@ theorem exists_valuation_base_change_generic_component
             closure ({ξ'} : Set ((Y'.subschemeι ≫ q).fiber (closedPoint A))) ∈
               irreducibleComponents ((Y'.subschemeι ≫ q).fiber (closedPoint A)) ∧
             p (Y'.subschemeι ((Y'.subschemeι ≫ q).fiberι (closedPoint A) ξ')) = x)) := by
-  classical
+  subst hx
   have hYc : (Y.support : Set X) = closure {y} := by
-    rw [hY, Scheme.IdealSheafData.coe_support_vanishingIdeal]
-    rfl
-  have hxY : x ∈ closure {y} := by
-    rw [← hYc, ← Scheme.IdealSheafData.range_subschemeι]
-    exact ⟨(Y.subschemeι ≫ f).fiberι s ξ, hx⟩
-  let K : Type u := X.residueField y
-  let : Field K := inferInstance
-  obtain ⟨A, hAComm, hADomain, hAVal, F, e, hFη, hFclosed, _⟩ :=
-    AlgebraicGeometry.exists_valuation_ring_of_specializes X
-      (specializes_iff_mem_closure.mpr hxY) K (Iso.refl _).hom
-  let : CommRing A := hAComm
-  let : IsDomain A := hADomain
-  let : ValuationRing A := hAVal
-  let S' : Scheme := Spec (.of A)
-  let ηA : S' := genericPoint S'
-  let sA : S' := closedPoint A
-  let g : S' ⟶ S := F ≫ f
-  have hgs : g sA = s := by
-    change f (F sA) = s
-    rw [hFclosed, ← hx]
-    exact apply_fiberι (Y.subschemeι ≫ f) s ξ
-  let p : pullback f g ⟶ X := pullback.fst f g
-  let q : pullback f g ⟶ S' := pullback.snd f g
-  let σ : S' ⟶ pullback f g := pullback.lift F (𝟙 S') (by simp [g])
-  have hpσ : ∀ z, p (σ z) = F z := apply_comp_eq (pullback.lift_fst _ _ _ : σ ≫ p = F)
-  have hqσ : ∀ z, q (σ z) = z := fun z => by
-    simpa using apply_comp_eq (pullback.lift_snd _ _ _ : σ ≫ q = 𝟙 S') z
-  have hσY : p (σ ηA) ∈ (Y.support : Set X) := by rw [hpσ, hFη, hYc]; exact subset_closure rfl
-  obtain ⟨η, hηcomp, hy'Y, hηspec⟩ := exists_fiber_component_generic_comap Y p q hσY (hqσ ηA)
-  have hp'y : p ((Y.comap p).subschemeι (((Y.comap p).subschemeι ≫ q).fiberι ηA η)) = y := by
-    refine T0Space.t0 (Specializes.antisymm ?_ ?_)
-    · rw [← hFη, ← hpσ]
-      exact hηspec.map p.continuous
-    · rw [hYc] at hy'Y
-      exact specializes_iff_mem_closure.mpr hy'Y
-  obtain ⟨ζ, hζcomp, hζ⟩ := exists_fiber_component_closure_map_eq hξ
-    (pullback.condition : p ≫ f = q ≫ g) hgs
-    (hηspec.trans ((genericPoint_specializes sA).map σ.continuous)) (hqσ sA)
-    (by rw [hpσ, hx]; exact hFclosed)
-    (closure_minimal (Set.singleton_subset_iff.mpr hy'Y)
-      (Y.support.isClosed.preimage p.continuous))
-  refine ⟨A, hAComm, hADomain, hAVal, g, by change f (F ηA) = f y; rw [hFη], hgs, ?_⟩
-  dsimp only
-  refine ⟨η, hηcomp, hp'y, ?_, ζ, hζcomp, hζ.trans hx⟩
-  refine @isIntegral_of_irreducibleSpace_of_isReduced _ ?_ ?_
-  · exact Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal _
-  · refine Scheme.IdealSheafData.irreducibleSpace_subscheme _ _ ?_
-    rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal]
-    exact isIrreducible_singleton.closure
+    rw [hY]
+    exact Scheme.IdealSheafData.coe_support_vanishingIdeal _
+  obtain ⟨A, _, _, _, g, σ, hσ, hση, hσc⟩ := exists_valuationRing_section f
+    (specializes_iff_mem_closure.mpr
+      (hYc ▸ subschemeι_mem_support Y ((Y.subschemeι ≫ f).fiberι s ξ)))
+  have hg (z) : g z = f (pullback.fst f g (σ z)) := by
+    rw [apply_comp_eq pullback.condition, Scheme.Hom.comp_apply, hσ]
+  have hgs : g (closedPoint A) = s :=
+    (hg _).trans ((congrArg f hσc).trans ((Y.subschemeι ≫ f).apply_fiberι s ξ))
+  obtain ⟨η, hη, hηY, hησ⟩ := exists_fiber_component_generic_comap Y (pullback.fst f g)
+    (pullback.snd f g) (hση ▸ hYc ▸ subset_closure rfl) (hσ (genericPoint (Spec (.of A))))
+  have hηy : pullback.fst f g ((Y.comap (pullback.fst f g)).subschemeι
+      (((Y.comap (pullback.fst f g)).subschemeι ≫ pullback.snd f g).fiberι _ η)) = y :=
+    ((hση ▸ hησ.map (pullback.fst f g).continuous).antisymm
+      (specializes_iff_mem_closure.mpr (hYc ▸ hηY))).eq
+  obtain ⟨ζ, hζ, hζx⟩ := exists_fiber_component_closure_map_eq hξ pullback.condition hgs
+    (hησ.trans ((genericPoint_specializes (closedPoint A)).map σ.continuous)) (hσ _) hσc
+    (closure_minimal (Set.singleton_subset_iff.mpr hηY)
+      (Y.support.isClosed.preimage (pullback.fst f g).continuous))
+  exact ⟨A, _, ‹_›, ‹_›, g, (hg _).trans (congrArg f hση), hgs, η, hη, hηy,
+    isIntegral_subscheme_vanishingIdeal_closure _, ζ, hζ, hζx⟩
 
 end DCAG.RelativeAssassin
-
-end

@@ -2,71 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/RelativeAssassin/ValuationClosedFibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.RingTheory.Valuation.ValuationRing
+public import Mathlib.Algebra.Module.LocalizedModule.Away
+public import Mathlib.AlgebraicGeometry.FunctionField
+public import Mathlib.RingTheory.GradedAlgebra.HomogeneousLocalization
 public import Preliminaries.CommutativeAlgebra.AssociatedPrime.FlatOverValuationRing
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.Flat.ShortExact
+public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Defs
 public import SchemeTheory.Divisors.AssociatedPoints.PullbackStalk
 public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
 public import SchemeTheory.MorphismsOfSchemes.Support.ClosedFibreGenericPoint
 public import SchemeTheory.MorphismsOfSchemes.Support.FibreStalkModule
 public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
-public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
 /-!
 # Relative associated points in the closed fibre over a valuation ring
 
-Let `A` be a valuation ring, `f : X ⟶ Spec A` a morphism locally of finite type and `F` a
-quasi-coherent `𝒪_X`-module of finite type. Let `y` be a point of `Ass_{X/Spec A}(F)` lying over
-the generic point of `Spec A`, let `Y` be the reduced closed subscheme supported on the closure
-of `y`, and let `ξ` be a generic point of an irreducible component of the fibre of `Y` over the
-closed point of `Spec A`. If `F` is flat over `Spec A` at the image `x` of `ξ` in `X`, then `x`
-again lies in `Ass_{X/Spec A}(F)`.
-
-This is the case of a valuation base to which the general statement about relative associated
-points in fibres of such a closure is reduced.
-
 ## Main results
 
-* `DCAG.RelativeAssassin.stalkFibreIdeal_eq_bot_genericPoint`
-* `DCAG.RelativeAssassin.mem_associatedPrimes_stalk_of_mem_relativeAssassin`
-* `DCAG.RelativeAssassin.mem_relativeAssassin_of_isGenericPoint_closedFibre`
-
-## Implementation notes
-
-The argument is the commutative algebra of
-`DCAG.ValuationRingFibre.maximalIdeal_mem_associatedPrimes_quotient` read through the local
-ring `B = 𝒪_{X,x}` and the stalk `N = F_x`, which `B` makes a finite module and `A` a flat one:
-
-* the `A`-algebra structure on `B`, its essential finiteness and the `A`-flatness of `N` come
-  from `DCAG.BaseStalk`, which needs only that `x` lies over the closed point of `Spec A`;
-* the prime `q` of `B` belonging to `y` is the contraction of the maximal ideal of `𝒪_{X,y}`
-  along the comparison of local rings, and that comparison exhibits `𝒪_{X,y}` and `F_y` as the
-  localizations of `B` and `N` at `q` (`DCAG.StalkSpecialization` and
-  `DCAG.ModuleStalkSpecialization`), which is the shape in which the algebra takes its
-  localized hypothesis;
-* the radical hypothesis `√(q + 𝔪_A B) = 𝔪_B` is
-  `DCAG.ClosedFibreGenericPoint.radical_under_sup_stalkFibreIdeal`, the genericity of `ξ` in
-  its component read on the stalk.
-
-Both ends are translated by the fibre dictionary
-`DCAG.Divisors.isAssociatedPoint_pullback_iff_quotient`: membership in the relative assassin
-is a condition on `F_x ⧸ 𝔪_{Spec A, f x}·F_x`. Over the generic point of the spectrum of a
-domain that ideal is zero, which is what turns the hypothesis on `y` into a statement about
-`F_y` itself rather than a quotient of it; over the closed point it is the ideal the algebra
-quotients by. The algebra delivers Mathlib's radical notion of associated prime and the relative
-assassin wants the Stacks Project's strict one, so the conclusion is upgraded by
-`DCAG.FibreStalkModule.isAssociatedPrimeStacks_maximalIdeal_of_mem_associatedPrimes`, whose
-Noetherian hypothesis is on the closed fibre `B ⧸ 𝔪_A B` — essentially of finite type over the
-residue field of `A` — and not on `B`, which need not be Noetherian.
+* `DCAG.RelativeAssassin.mem_relativeAssassin_of_isGenericPoint_closedFibre`: over a valuation ring,
+  let `Y` be the closure of a relative associated point `y` of `F` in the generic fibre.  Then a
+  generic point of a component of the closed fibre of `Y` is a relative associated point of `F` if
+  `F` is flat over the base there.
 
 ## References
 
-* [Stacks Project, Tag 0GSI](https://stacks.math.columbia.edu/tag/0GSI)
-* [Stacks Project, Tag 0GSG](https://stacks.math.columbia.edu/tag/0GSG)
+* [Stacks Project, Tag 0GSI](0GSI)
+* [Stacks Project, Tag 0GSG](0GSG)
 -/
 
 @[expose] public noncomputable section
@@ -77,9 +43,8 @@ universe u
 
 namespace DCAG.RelativeAssassin
 
-/-- Over the generic point of the spectrum of a domain the fibre ideal `𝔪_{f y}·𝒪_{X,y}`
-vanishes: the local ring of `Spec A` there is the fraction field of `A`. -/
-@[ega "II 7.3.2" "partial"]
+/-- Over the generic point of the spectrum of a domain, the ideal `𝔪_{f y} 𝒪_{X,y}` is `0`.  See
+also [EGA II, 7.3.2]. -/
 theorem stalkFibreIdeal_eq_bot_genericPoint {A : Type u} [CommRing A] [IsDomain A]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of A)) (y : X)
     (hy : f y = genericPoint (Spec (.of A))) : f.stalkFibreIdeal y = ⊥ := by
@@ -89,9 +54,8 @@ theorem stalkFibreIdeal_eq_bot_genericPoint {A : Type u} [CommRing A] [IsDomain 
     inferInstanceAs (Field (Spec (.of A)).functionField)
   exact IsLocalRing.maximalIdeal_eq_bot
 
-/-- A point of `Ass_{X/Spec A}(F)` lying over the generic point of the spectrum of a domain has
-the maximal ideal of its local ring among the associated primes of the stalk `F_y` itself: the
-fibre there is the whole generic fibre, so no quotient intervenes. -/
+/-- For a point `y` of the relative assassin of `F` over the generic point of the spectrum of a
+domain, the maximal ideal of `𝒪_{X,y}` is an associated prime of `F_y`. -/
 theorem mem_associatedPrimes_stalk_of_mem_relativeAssassin
     {A : Type u} [CommRing A] [IsDomain A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
     (F : X.Modules) (y : X) (hy : y ∈ DCAG.Divisors.relativeAssassin f F)
@@ -110,14 +74,97 @@ theorem mem_associatedPrimes_stalk_of_mem_relativeAssassin
     (Submodule.quotEquivOfEqBot
       ((⊥ : Ideal (X.presheaf.stalk y)) • (⊤ : Submodule (X.presheaf.stalk y)
         (F.presheaf.stalk y))) (by simp))]
-  exact DCAG.FibreStalkModule.mem_associatedPrimes_of_isAssociatedPrimeStacks hys
+  exact hys.isAssociatedPrime
 
-/-- **Relative associated points in the closed fibre over a valuation ring.** Let `A` be a
-valuation ring, `f : X ⟶ Spec A` locally of finite type and `F` a quasi-coherent finite type
-`𝒪_X`-module. Let `y ∈ Ass_{X/Spec A}(F)` lie over the generic point of `Spec A` and let `Y` be
-the reduced closed subscheme supported on the closure of `y`. Then a generic point of an
-irreducible component of the fibre of `Y` over the closed point of `Spec A` whose image in `X`
-is a point where `F` is flat over `Spec A` has that image in `Ass_{X/Spec A}(F)`. -/
+/-- Let `A` be a valuation ring, `f : X ⟶ Spec A` locally of finite type, `F` of finite type and
+flat over `A` at a point `x` over the closed point, and `y` a generization of `x` such that the
+maximal ideal of `𝒪_{X,y}` is an associated prime of `F_y`.  If `𝔪_x` is the radical of the sum of
+the prime of `y` and `𝔪_A 𝒪_{X,x}`, then it is an associated prime of `F_x / 𝔪_A F_x`. -/
+private theorem maximalIdeal_mem_associatedPrimes_quotient_stalkFibreIdeal
+    {A : Type u} [CommRing A] [IsDomain A] [ValuationRing A] {X : Scheme.{u}}
+    (f : X ⟶ Spec (.of A)) [LocallyOfFiniteType f] (F : X.Modules) [F.IsQuasicoherent]
+    [F.IsFiniteType] {x y : X} (hx : f x = closedPoint A) (hyx : y ⤳ x)
+    (hflat : IsFlatOverAt f.toLRSHom.toShHom F x)
+    (hy : letI := DCAG.ModuleStalkSpecialization.stalkModule F y
+      maximalIdeal (X.presheaf.stalk y) ∈
+        associatedPrimes (X.presheaf.stalk y) (F.presheaf.stalk y))
+    (hrad : ((maximalIdeal (X.presheaf.stalk y)).comap (X.presheaf.stalkSpecializes hyx).hom ⊔
+      f.stalkFibreIdeal x).radical = maximalIdeal (X.presheaf.stalk x)) :
+    letI := DCAG.ModuleStalkSpecialization.stalkModule F x
+    maximalIdeal (X.presheaf.stalk x) ∈ associatedPrimes (X.presheaf.stalk x)
+      (F.presheaf.stalk x ⧸ (f.stalkFibreIdeal x •
+        (⊤ : Submodule (X.presheaf.stalk x) (F.presheaf.stalk x)))) := by
+  let _ : Algebra A (X.presheaf.stalk x) := (DCAG.BaseStalk.baseStalkHom f x hx).hom.toAlgebra
+  have : IsLocalHom (algebraMap A (X.presheaf.stalk x)) :=
+    DCAG.BaseStalk.isLocalHom_baseStalkHom f x hx
+  have : Algebra.EssFiniteType A (X.presheaf.stalk x) :=
+    DCAG.BaseStalk.essFiniteType_baseStalk f x hx
+  let _ := DCAG.ModuleStalkSpecialization.stalkModule F x
+  let _ : Module A (F.presheaf.stalk x) := DCAG.BaseStalk.baseStalkModule f F x hx
+  have : IsScalarTower A (X.presheaf.stalk x) (F.presheaf.stalk x) :=
+    .of_algebraMap_smul fun _ _ ↦ rfl
+  have : Module.Finite (X.presheaf.stalk x) (F.presheaf.stalk x) :=
+    SheafOfModules.finite_stalk X.sheaf F x
+  have : Module.Flat A (F.presheaf.stalk x) := DCAG.BaseStalk.flat_of_isFlatOverAt f F x hx hflat
+  let _ : Algebra (X.presheaf.stalk x) (X.presheaf.stalk y) :=
+    (X.presheaf.stalkSpecializes hyx).hom.toAlgebra
+  have : ((maximalIdeal (X.presheaf.stalk y)).under (X.presheaf.stalk x)).IsPrime :=
+    Ideal.comap_isPrime _ _
+  have := DCAG.StalkSpecialization.isLocalization_atPrime_stalkSpecializes hyx
+  let _ := DCAG.ModuleStalkSpecialization.stalkSpecializesModule F hyx
+  let _ := DCAG.ModuleStalkSpecialization.stalkModule F y
+  have : IsScalarTower (X.presheaf.stalk x) (X.presheaf.stalk y) (F.presheaf.stalk y) :=
+    .of_algebraMap_smul fun _ _ ↦ rfl
+  have := DCAG.ModuleStalkSpecialization.isLocalizedModule_atPrime_stalkSpecializes F hyx
+  rw [← DCAG.BaseStalk.map_maximalIdeal_baseStalkHom f x hx] at hrad ⊢
+  exact DCAG.ValuationRingFibre.maximalIdeal_mem_associatedPrimes_quotient (A := A)
+    (DCAG.ModuleStalkSpecialization.stalkSpecializesₗ F hyx) hrad hy
+
+/-- For `f : X ⟶ Spec A` locally of finite type and `x` over the closed point of the local ring `A`,
+the ring `𝒪_{X,x} / 𝔪_A 𝒪_{X,x}` is Noetherian. -/
+private theorem isNoetherianRing_quotient_stalkFibreIdeal {A : Type u} [CommRing A]
+    [IsLocalRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A)) [LocallyOfFiniteType f] {x : X}
+    (hx : f x = closedPoint A) :
+    IsNoetherianRing (X.presheaf.stalk x ⧸ f.stalkFibreIdeal x) := by
+  let _ : Algebra A (X.presheaf.stalk x) := (DCAG.BaseStalk.baseStalkHom f x hx).hom.toAlgebra
+  have : Algebra.EssFiniteType A (X.presheaf.stalk x) :=
+    DCAG.BaseStalk.essFiniteType_baseStalk f x hx
+  let _ : Field (A ⧸ maximalIdeal A) := Ideal.Quotient.field _
+  have hI : (maximalIdeal A).map (algebraMap A (X.presheaf.stalk x)) = f.stalkFibreIdeal x :=
+    DCAG.BaseStalk.map_maximalIdeal_baseStalkHom f x hx
+  rw [← hI]
+  exact Algebra.EssFiniteType.isNoetherianRing (A ⧸ maximalIdeal A) _
+
+/-- Let `𝒪_{X,x} / 𝔪_{f x} 𝒪_{X,x}` be Noetherian.  If the maximal ideal of `𝒪_{X,x}` is an
+associated prime of `F_x / 𝔪_{f x} F_x`, then `x` is in the relative assassin of `F`. -/
+private theorem mem_relativeAssassin_of_maximalIdeal_mem_associatedPrimes {X S : Scheme.{u}}
+    (f : X ⟶ S) (F : X.Modules) (x : X)
+    [IsNoetherianRing (X.presheaf.stalk x ⧸ f.stalkFibreIdeal x)]
+    (h : letI := DCAG.ModuleStalkSpecialization.stalkModule F x
+      maximalIdeal (X.presheaf.stalk x) ∈ associatedPrimes (X.presheaf.stalk x)
+        (F.presheaf.stalk x ⧸ (f.stalkFibreIdeal x •
+          (⊤ : Submodule (X.presheaf.stalk x) (F.presheaf.stalk x))))) :
+    x ∈ DCAG.Divisors.relativeAssassin f F := by
+  let _ := DCAG.ModuleStalkSpecialization.stalkModule F x
+  have : Nontrivial (X.presheaf.stalk x ⧸ f.stalkFibreIdeal x) :=
+    Ideal.Quotient.nontrivial_iff.mpr (f.stalkFibreIdeal_ne_top x)
+  have : IsLocalRing (X.presheaf.stalk x ⧸ f.stalkFibreIdeal x) :=
+    .of_surjective' (Ideal.Quotient.mk _) Ideal.Quotient.mk_surjective
+  let _ := DCAG.FibreStalkModule.quotSMulTopModule (f.stalkFibreIdeal x) (F.presheaf.stalk x)
+  have := DCAG.FibreStalkModule.isScalarTower_quotSMulTop (f.stalkFibreIdeal x)
+    (F.presheaf.stalk x)
+  rw [DCAG.Divisors.mem_relativeAssassin]
+  refine ⟨f x, f.asFiber x, ?_, f.fiberι_asFiber x⟩
+  rw [DCAG.Divisors.mem_associatedPoints_iff,
+    DCAG.Divisors.isAssociatedPoint_pullback_fiberι_iff]
+  have h' := DCAG.FibreStalkModule.isAssociatedPrimeStacks_maximalIdeal_of_mem_associatedPrimes
+    (f.stalkFibreIdeal x) h
+  exact h'
+
+/-- Let `A` be a valuation ring and `f : X ⟶ Spec A` locally of finite type.  Let `y` be in the
+relative assassin of `F` over the generic point, `Y` the reduced closed subscheme on the closure of
+`y`, and `ξ` a generic point of a component of the closed fibre of `Y`.  If `F` is flat over `A` at
+the image of `ξ` in `X`, then this image is in the relative assassin of `F`. -/
 theorem mem_relativeAssassin_of_isGenericPoint_closedFibre
     {A : Type u} [CommRing A] [IsDomain A] [ValuationRing A]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of A)) [LocallyOfFiniteType f]
@@ -134,95 +181,17 @@ theorem mem_relativeAssassin_of_isGenericPoint_closedFibre
     Y.subschemeι ((Y.subschemeι ≫ f).fiberι (closedPoint A) ξ)
       ∈ DCAG.Divisors.relativeAssassin f F := by
   subst hY
-  set x := (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y} : Set X))).subschemeι
-    (((Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({y} : Set X))).subschemeι ≫ f).fiberι (closedPoint A) ξ)
-  have hx : f x = closedPoint A :=
-    DCAG.ClosedFibreGenericPoint.apply_fiberι_comp f
-      (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y} : Set X))).subschemeι
-      (closedPoint A) ξ
-  have hyx : y ⤳ x :=
-    DCAG.ClosedFibreGenericPoint.specializes_subschemeι_vanishingIdeal_closure y
-      (((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({y} : Set X))).subschemeι ≫ f).fiberι (closedPoint A) ξ)
-  have hyJ : y ∈ (Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({y} : Set X))).support :=
-    DCAG.ClosedFibreGenericPoint.mem_support_vanishingIdeal_closure y
-  let : Algebra A (X.presheaf.stalk x) := (DCAG.BaseStalk.baseStalkHom f x hx).hom.toAlgebra
-  let : IsLocalHom (algebraMap A (X.presheaf.stalk x)) :=
-    DCAG.BaseStalk.isLocalHom_baseStalkHom f x hx
-  let : Algebra.EssFiniteType A (X.presheaf.stalk x) :=
-    DCAG.BaseStalk.essFiniteType_baseStalk f x hx
-  let : Module (X.presheaf.stalk x) (F.presheaf.stalk x) :=
-    DCAG.ModuleStalkSpecialization.stalkModule F x
-  let : Module A (F.presheaf.stalk x) := DCAG.BaseStalk.baseStalkModule f F x hx
-  let : IsScalarTower A (X.presheaf.stalk x) (F.presheaf.stalk x) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-  let : Module.Finite (X.presheaf.stalk x) (F.presheaf.stalk x) :=
-    SheafOfModules.finite_stalk X.sheaf F x
-  let : Module.Flat A (F.presheaf.stalk x) :=
-    DCAG.BaseStalk.flat_of_isFlatOverAt f F x hx hflat
-  let : Algebra (X.presheaf.stalk x) (X.presheaf.stalk y) :=
-    (X.presheaf.stalkSpecializes hyx).hom.toAlgebra
-  let : ((maximalIdeal (X.presheaf.stalk y)).under (X.presheaf.stalk x)).IsPrime :=
-    Ideal.comap_isPrime _ _
-  let : IsLocalization.AtPrime (X.presheaf.stalk y)
-      ((maximalIdeal (X.presheaf.stalk y)).under (X.presheaf.stalk x)) :=
-    DCAG.StalkSpecialization.isLocalization_atPrime_stalkSpecializes hyx
-  let : Module (X.presheaf.stalk x) (F.presheaf.stalk y) :=
-    DCAG.ModuleStalkSpecialization.stalkSpecializesModule F hyx
-  let : Module (X.presheaf.stalk y) (F.presheaf.stalk y) :=
-    DCAG.ModuleStalkSpecialization.stalkModule F y
-  let : IsScalarTower (X.presheaf.stalk x) (X.presheaf.stalk y) (F.presheaf.stalk y) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-  let : IsLocalizedModule
-      ((maximalIdeal (X.presheaf.stalk y)).under (X.presheaf.stalk x)).primeCompl
-      (DCAG.ModuleStalkSpecialization.stalkSpecializesₗ F hyx) :=
-    DCAG.ModuleStalkSpecialization.isLocalizedModule_atPrime_stalkSpecializes F hyx
-  have hI : Ideal.map (algebraMap A (X.presheaf.stalk x)) (maximalIdeal A)
-      = f.stalkFibreIdeal x := DCAG.BaseStalk.map_maximalIdeal_baseStalkHom f x hx
-  have hqrad : (((maximalIdeal (X.presheaf.stalk y)).under (X.presheaf.stalk x)) ⊔
-      Ideal.map (algebraMap A (X.presheaf.stalk x)) (maximalIdeal A)).radical
-      = maximalIdeal (X.presheaf.stalk x) := by
-    rw [hI]
-    exact DCAG.ClosedFibreGenericPoint.radical_under_sup_stalkFibreIdeal f
-      (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y} : Set X)))
-      (closedPoint A) ξ (by simpa only [genericPoints, Set.mem_ofPred_eq] using hξ) hyJ hyx
-  have hcore := DCAG.ValuationRingFibre.maximalIdeal_mem_associatedPrimes_quotient
-    (A := A) (DCAG.ModuleStalkSpecialization.stalkSpecializesₗ F hyx) hqrad
-    (mem_associatedPrimes_stalk_of_mem_relativeAssassin f F y hy hyt)
-  let : Field (A ⧸ maximalIdeal A) := Ideal.Quotient.field _
-  let : IsNoetherianRing ((X.presheaf.stalk x) ⧸
-      Ideal.map (algebraMap A (X.presheaf.stalk x)) (maximalIdeal A)) :=
-    Algebra.EssFiniteType.isNoetherianRing (A ⧸ maximalIdeal A) _
-  let : Nontrivial ((X.presheaf.stalk x) ⧸
-      Ideal.map (algebraMap A (X.presheaf.stalk x)) (maximalIdeal A)) :=
-    Ideal.Quotient.nontrivial_iff.mpr (hI ▸ f.stalkFibreIdeal_ne_top x)
-  let : IsLocalRing ((X.presheaf.stalk x) ⧸
-      Ideal.map (algebraMap A (X.presheaf.stalk x)) (maximalIdeal A)) :=
-    IsLocalRing.of_surjective' (Ideal.Quotient.mk _) Ideal.Quotient.mk_surjective
-  let : Module ((X.presheaf.stalk x) ⧸
-        Ideal.map (algebraMap A (X.presheaf.stalk x)) (maximalIdeal A))
-      ((F.presheaf.stalk x) ⧸
-        (Ideal.map (algebraMap A (X.presheaf.stalk x)) (maximalIdeal A) •
-          (⊤ : Submodule (X.presheaf.stalk x) (F.presheaf.stalk x)))) :=
-    DCAG.FibreStalkModule.quotSMulTopModule _ _
-  let : IsScalarTower (X.presheaf.stalk x) ((X.presheaf.stalk x) ⧸
-        Ideal.map (algebraMap A (X.presheaf.stalk x)) (maximalIdeal A))
-      ((F.presheaf.stalk x) ⧸
-        (Ideal.map (algebraMap A (X.presheaf.stalk x)) (maximalIdeal A) •
-          (⊤ : Submodule (X.presheaf.stalk x) (F.presheaf.stalk x)))) :=
-    DCAG.FibreStalkModule.isScalarTower_quotSMulTop _ _
-  have hstrict :=
-    DCAG.FibreStalkModule.isAssociatedPrimeStacks_maximalIdeal_of_mem_associatedPrimes
-      (Ideal.map (algebraMap A (X.presheaf.stalk x)) (maximalIdeal A)) hcore
-  rw [hI] at hstrict
-  rw [DCAG.Divisors.mem_relativeAssassin]
-  refine ⟨f x, f.asFiber x, ?_, f.fiberι_asFiber x⟩
-  rw [DCAG.Divisors.mem_associatedPoints_iff,
-    DCAG.Divisors.isAssociatedPoint_pullback_fiberι_iff]
-  exact hstrict
+  let Y := Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y} : Set X))
+  have hx := DCAG.ClosedFibreGenericPoint.apply_fiberι_comp f Y.subschemeι (closedPoint A) ξ
+  have hyx := DCAG.ClosedFibreGenericPoint.specializes_subschemeι_vanishingIdeal_closure y
+    ((Y.subschemeι ≫ f).fiberι (closedPoint A) ξ)
+  have := isNoetherianRing_quotient_stalkFibreIdeal f hx
+  refine mem_relativeAssassin_of_maximalIdeal_mem_associatedPrimes f F
+    (Y.subschemeι ((Y.subschemeι ≫ f).fiberι (closedPoint A) ξ)) <|
+    maximalIdeal_mem_associatedPrimes_quotient_stalkFibreIdeal f F hx hyx hflat
+      (mem_associatedPrimes_stalk_of_mem_relativeAssassin f F y hy hyt) ?_
+  exact DCAG.ClosedFibreGenericPoint.radical_under_sup_stalkFibreIdeal f Y (closedPoint A) ξ
+    (by simpa only [genericPoints, Set.mem_ofPred_eq] using hξ)
+    (DCAG.ClosedFibreGenericPoint.mem_support_vanishingIdeal_closure y) hyx
 
 end DCAG.RelativeAssassin
-
-end

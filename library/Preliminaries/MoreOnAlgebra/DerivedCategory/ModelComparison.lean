@@ -2,45 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/ModelComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Ulift
+public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.CategoryTheory.Abelian.Refinements
+public import Mathlib.RingTheory.Coalgebra.CoassocSimps
+public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.DerivedCategories.CompactObjects.CompactGenerators
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorsOnDerivedCategories
+public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelEquivalence
 public import Preliminaries.MoreOnAlgebra.Perfect.Characterizing
-
-@[expose] public noncomputable section
+public import Preliminaries.MoreOnAlgebra.Perfect.FibreCriterion.FibreCohomologyVanishing
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Ext
 
 /-!
-# Comparing two chosen models of the derived category
+# The comparison of two derived categories of an abelian category
 
-`HasDerivedCategory.{w} C` is the assumption that a localization of `CochainComplex C ℤ` at the
-quasi-isomorphisms has been *chosen*, with morphisms in `Type w`. Two such choices give two
-categories `DerivedCategory C`, and a statement proved for one says nothing about the other until
-it is transported. `DCAG.Perfect.derivedEquivalence` already compares them: it takes both
-`HasDerivedCategory` instances as explicit arguments and is therefore model-generic even though it
-lives in a file that pins `HasDerivedCategory.standard`.
-
-This file packages that comparison with the three further pieces a transport needs: the comparison
-read on the localizations of *cochain complexes* rather than of the homotopy category, the same in
-the other direction, and additivity.
-
-The two directions are deliberately asymmetric. `modelCompQIso` is the comparison itself, lifted
-from the homotopy category. Its companion `modelInverseCompQIso` is *defined* as the inverse of
-`modelCompQIso` corrected by the unit of the equivalence, which is what makes
-`modelInverseCompQIso_fac` hold by construction; that single equation is what a coherence chase
-over a transport of normalized derived-functor data reduces to.
+The derived category of an abelian category depends on the choice of a localization. The equivalence
+`DCAG.Perfect.derivedEquivalence` compares two choices. Here it is related to the localization
+functors on complexes.
 
 ## Main definitions
 
-* `DCAG.Perfect.derivedEquivalence` — the comparison equivalence of two chosen models.
-* `DCAG.DerivedModel.modelCompQIso` — it identifies the two localization functors out of
-  cochain complexes.
-* `DCAG.DerivedModel.modelInverseCompQIso` — the comparison in the other direction.
+* `DCAG.DerivedModel.modelCompQIso`: the equivalence commutes with the localization functors.
+* `DCAG.DerivedModel.modelInverseCompQIso`: its inverse commutes with the localization functors.
 
 ## Main results
 
-* `DCAG.DerivedModel.modelEquiv_functor_additive` — the comparison is additive.
+* `DCAG.DerivedModel.modelEquiv_functor_additive`: the equivalence is additive.
 -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits
 open DCAG.Perfect (derivedEquivalence)
@@ -51,28 +52,25 @@ namespace DCAG.DerivedModel
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- The comparison equivalence identifies the two localizations of cochain complexes: it is a
-lifting of the comparison of the two localizations of the homotopy category. -/
+/-- The equivalence of two derived categories commutes with the localization functors. -/
 def modelCompQIso (h₁ : HasDerivedCategory.{w} C) (h₂ : HasDerivedCategory.{z} C) :
-    @DerivedCategory.Q C _ _ h₁ ⋙ (derivedEquivalence h₁ h₂).functor ≅ @DerivedCategory.Q C _ _ h₂
-        :=
+    @DerivedCategory.Q C _ _ h₁ ⋙ (derivedEquivalence h₁ h₂).functor ≅
+      @DerivedCategory.Q C _ _ h₂ :=
   Functor.isoWhiskerRight (@DerivedCategory.quotientCompQhIso C _ _ h₁).symm _ ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (Localization.compUniqFunctor _ _ _) ≪≫
     @DerivedCategory.quotientCompQhIso C _ _ h₂
 
-/-- The comparison in the other direction: the inverse of the equivalence also identifies the two
-localizations, by inverting `modelCompQIso` and cancelling the unit. -/
+/-- The inverse of the equivalence of two derived categories commutes with the localization
+functors. -/
 def modelInverseCompQIso (h₁ : HasDerivedCategory.{w} C) (h₂ : HasDerivedCategory.{z} C) :
-    @DerivedCategory.Q C _ _ h₂ ⋙ (derivedEquivalence h₁ h₂).inverse ≅ @DerivedCategory.Q C _ _ h₁
-        :=
+    @DerivedCategory.Q C _ _ h₂ ⋙ (derivedEquivalence h₁ h₂).inverse ≅
+      @DerivedCategory.Q C _ _ h₁ :=
   Functor.isoWhiskerRight (modelCompQIso h₁ h₂).symm (derivedEquivalence h₁ h₂).inverse ≪≫
     Functor.isoWhiskerLeft (@DerivedCategory.Q C _ _ h₁) (derivedEquivalence h₁ h₂).unitIso.symm ≪≫
     (@DerivedCategory.Q C _ _ h₁).rightUnitor
 
-/-- The comparison equivalence is additive: a functor out of a localization of the homotopy
-category is additive as soon as its composite with the localization is, and that composite is the
-other localization functor. -/
+/-- The equivalence of two derived categories is additive. -/
 theorem modelEquiv_functor_additive (h₁ : HasDerivedCategory.{w} C)
     (h₂ : HasDerivedCategory.{z} C) : (derivedEquivalence h₁ h₂).functor.Additive := by
   let := h₁
@@ -82,5 +80,3 @@ theorem modelEquiv_functor_additive (h₁ : HasDerivedCategory.{w} C)
   exact Functor.additive_of_iso (Localization.compUniqFunctor _ _ _).symm
 
 end DCAG.DerivedModel
-
-end

@@ -2,45 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GeometricModuleStalkBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkComparison
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStalkPullbackEtaleLocalRing
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.CompositionAcrossUniverses
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Composition
 
 /-!
 # The geometric stalk of a pullback of modules
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`, let `x̄` be a geometric
-point of `X` with image `f ∘ x̄`, and let `G` be an `𝒪_Y`-module.  The stalk at `x̄` of the
-pullback `f^*G` of Stacks 03LU is the base change of the stalk of `G` at `f ∘ x̄` along the
-canonical homomorphism `𝒪_{Y, f ∘ x̄} ⟶ 𝒪_{X, x̄}` of étale local rings of Stacks 04NG:
-
-`(f^*G)_{x̄} ≅ 𝒪_{X, x̄} ⊗_{𝒪_{Y, f ∘ x̄}} G_{f ∘ x̄}`.
-
-This is the base-change clause of Stacks 05VQ.
+Let $f : X → Y$ be a morphism of algebraic spaces, $\bar x$ a geometric point of $X$ and $G$ an
+$𝒪_Y$-module. Then $(f^*G)_{\bar x} ≅ 𝒪_{X, \bar x} ⊗_{𝒪_{Y, f(\bar x)}} G_{f(\bar x)}$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.geometricModuleStalkPullbackIso`: the base-change formula.
+* `AlgebraicGeometry.Space.geometricModuleStalkPullbackIso`: this isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap`: the
-  comparison of the structure-sheaf stalks with the étale local rings turns the homomorphism of
-  stalk rings along which Stacks 05V5 extends scalars into the homomorphism of étale local rings
-  of Stacks 04NG.
-
-## Implementation notes
-
-The étale local ring of an algebraic space is a colimit over the étale neighbourhoods of the
-geometric point and so lives one universe above the stalk of the structure sheaf at the
-corresponding point of the site. The two-step base changes are therefore compared with the
-object-level `ModuleCat.extendScalarsCompObjIso`, which works across universes, rather than the
-isomorphism of functors `ModuleCat.extendScalarsComp`.
+* `AlgebraicGeometry.Space.pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap`: the map of
+  stalks of the structure sheaves is the map of étale local rings of Tag 04NG.
 
 ## References
 
@@ -64,36 +47,22 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
 
-/-- The comparisons of Stacks 05VQ carry the homomorphism of stalk rings of Stacks 05V5 to the
-homomorphism of étale local rings of Stacks 04NG: the square
-
-```
-(𝒪_Y)_{f ∘ x̄} ---> (𝒪_X)_{x̄}
-     |                  |
-     v                  v
- 𝒪_{Y, f ∘ x̄} ---> 𝒪_{X, x̄}
-```
-
-whose vertical maps are the comparisons of the structure-sheaf stalks with the étale local
-rings, commutes. -/
+/-- The identification of the stalks of the structure sheaves with the étale local rings sends the
+map of stalks at $f(\bar x)$ and $\bar x$ to the map of étale local rings of Tag 04NG. -/
 theorem pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap :
     (pointStalkRingEquiv B S hS X x).toRingHom.comp
         (smallEtaleStalkPullbackRingMap B S hS f x) =
       (etaleLocalRingMap X.2 f.hom x).comp
         (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).toRingHom := by
   rw [← smallEtaleStalkPullbackEtaleLocalRingMap_eq]
-  exact RingHom.ext fun z => congrArg (fun w => pointStalkRingEquiv B S hS X x
+  exact RingHom.ext fun z ↦ congrArg (fun w ↦ pointStalkRingEquiv B S hS X x
     (smallEtaleStalkPullbackRingMap B S hS f x w))
     ((pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).symm_apply_apply z).symm
 
 variable (G : Modules.{u, u} B S hS Y.1 Y.2)
 
-/-- The stalk at a geometric point `x̄` of the
-pullback of an `𝒪_Y`-module `G` along a morphism `f : X ⟶ Y` of algebraic spaces is the base
-change of the stalk of `G` at the image point `f ∘ x̄` along the canonical homomorphism
-`𝒪_{Y, f ∘ x̄} ⟶ 𝒪_{X, x̄}` of étale local rings of Stacks 04NG:
-
-`(f^*G)_{x̄} ≅ 𝒪_{X, x̄} ⊗_{𝒪_{Y, f ∘ x̄}} G_{f ∘ x̄}`. -/
+/-- The stalk at a geometric point $\bar x$ of the pullback $f^*G$ is isomorphic to $𝒪_{X, \bar x}
+⊗_{𝒪_{Y, f(\bar x)}} G_{f(\bar x)}$ (Tag 05VQ). -/
 @[stacks 05VQ "the base-change formula `(f^*G)_x̄ ≅ 𝒪_{X, x̄} ⊗_{𝒪_{Y, f ∘ x̄}} G_{f ∘ x̄}` for the
 geometric stalk of a pullback of modules"]
 def geometricModuleStalkPullbackIso :
@@ -117,7 +86,7 @@ def geometricModuleStalkPullbackIso :
         (DCAG.moduleStalkLarge
           (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
           (smallEtaleRingedTopos B S hS Y).O G) ≪≫
-    eqToIso (congrArg (fun φ => (ModuleCat.extendScalars φ).obj
+    eqToIso (congrArg (fun φ ↦ (ModuleCat.extendScalars φ).obj
         (DCAG.moduleStalkLarge
           (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
           (smallEtaleRingedTopos B S hS Y).O G))

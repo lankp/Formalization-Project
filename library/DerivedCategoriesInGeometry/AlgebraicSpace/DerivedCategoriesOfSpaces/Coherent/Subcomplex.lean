@@ -41,9 +41,6 @@ universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y' Y : AlgebraicSpaces B S hS}
 
@@ -147,7 +144,7 @@ private lemma isDirectedOrder_coherentSubobjects
 quasi-coherent modules.  If `g^*Mⁿ` is coherent, then there are coherent submodules `Nⁱ ⊆ Mⁱ` with
 `g^*(Nⁿ + d(Nⁿ⁻¹)) = g^*Mⁿ`. -/
 private lemma exists_isIso_modulePullback_map_subobjectSpan
-    (hY : Space.IsNoetherian B S hS B.contains_terminal Y.1) (hY' : IsQuasiCompactSpace B S hS Y'.1)
+    (hY : Space.IsNoetherian B S hS Y.1) (hY' : IsQuasiCompactSpace B S hS Y'.1)
     (hg : IsFlat B S hS g.hom) (M : CochainComplex (Space.Modules.{u, u} B S hS Y.1 Y.2) ℤ)
     (hM : ∀ n, (M.X n).IsQuasicoherentOnSite) {n : ℤ}
     (hgM : isCoherent.{u, u} B S hS Y'.1 Y'.2 ((modulePullback B S hS g).obj (M.X n))) :
@@ -158,7 +155,7 @@ private lemma exists_isIso_modulePullback_map_subobjectSpan
     ⟨hY.2.2⟩
   let I := ∀ n, {N : Subobject (M.X n) // coherentSubobjectProperty B S hS Y.1 Y.2 (M.X n) N}
   have hcol (n : ℤ) := have := hM n
-    isFiltered_and_nonempty_isColimit_coherentSubobjectCocone B.contains_terminal hY (M.X n)
+    isFiltered_and_nonempty_isColimit_coherentSubobjectCocone hY (M.X n)
   let N₀ : I := fun n ↦ ⟨_, (hcol n).1.nonempty.some.property⟩
   have : Nonempty I := ⟨N₀⟩
   have : IsDirectedOrder I := isDirectedOrder_coherentSubobjects M.X hM
@@ -182,7 +179,7 @@ and `M` a bounded complex of quasi-coherent `𝒪_Y`-modules such that `g^*M` is
 `isFiltered_and_nonempty_isColimit_coherentSubobjectCocone`), and `g^*` is exact and commutes with
 filtered colimits. -/
 theorem exists_mono_isCoherent_isIso_modulePullback_map
-    (hY : Space.IsNoetherian B S hS B.contains_terminal Y.1) (hY' : IsQuasiCompactSpace B S hS Y'.1)
+    (hY : Space.IsNoetherian B S hS Y.1) (hY' : IsQuasiCompactSpace B S hS Y'.1)
     (hg : IsFlat B S hS g.hom)
     (M : CochainComplex (Space.Modules.{u, u} B S hS Y.1 Y.2) ℤ) (a b : ℤ)
     [M.IsStrictlyGE a] [M.IsStrictlyLE b] (hM : ∀ n, (M.X n).IsQuasicoherentOnSite)

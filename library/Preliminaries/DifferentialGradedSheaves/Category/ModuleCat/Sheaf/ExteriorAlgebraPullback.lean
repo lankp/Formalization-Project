@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ExteriorAlgebraPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -15,96 +16,39 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Pullback and the exterior algebra of a sheaf of modules
 
-Let `f : X ⟶ Y` be a morphism of ringed spaces and let `F` be a sheaf of `O_Y`-modules.
-Stacks 01CI asserts `f^* ⋀(F) = ⋀(f^*F)`. This file builds the canonical comparison
-morphism, in the only direction that the pullback adjunction supplies it, and shows that the
-three compatibilities of the source — with multiplication, with the unit, and with the
-degree-one generators — determine it uniquely.
-
-The exterior algebra is used here only through its universal property: a sheaf of graded
-algebras `A` with a degree-one generator `ι : F ⟶ A.piece 1` that is initial among graded
-algebras with a square-zero degree-one generator. Everything below takes that universal
-property as a hypothesis rather than a construction, so nothing here depends on an
-unconstructed exterior algebra.
-
-The comparison is produced as an adjoint transpose. The pushforward `f_*B` of a graded
-algebra on `X` is again a graded algebra (`GradedAlgebra.pushforward`): multiplication in a
-sheaf of graded algebras is sectionwise bilinear, so pushing it forward is just reindexing
-the opens, and no tensor product of sheaves of modules is involved. A square-zero generator
-`κ : f^*F ⟶ B.piece 1` transposes to a square-zero generator `F ⟶ (f_*B).piece 1`, so the
-universal property of `A` yields a unique unital homomorphism `A ⟶ f_*B`, whose degreewise
-adjoint transposes are the comparison morphisms `f^*(A.piece n) ⟶ B.piece n`.
+Let `f : X ⟶ Y` be a morphism of ringed sites and let `F` be a sheaf of `O_Y`-modules. The exterior
+algebra of `F` is the initial sheaf of graded algebras `A` with a morphism `F ⟶ A¹` whose values
+have square zero. The direct image of a sheaf of graded algebras on `X` is a sheaf of graded
+algebras on `Y`, so that the universal property and the adjunction give a morphism
+`f^* ⋀(F) ⟶ ⋀(f^*F)`. It is the only morphism that is compatible with the multiplications, the units
+and the generators.
 
 ## Main definitions
 
-* `SheafOfModules.GradedAlgebra.UnitalHom` is a homomorphism of sheaves of graded algebras
-  that also preserves the degree-zero unit.
-* `SheafOfModules.GradedAlgebra.SquareZero` says every local section of `M` has square zero
-  under a degree-one generator `M ⟶ A.piece 1`.
-* `SheafOfModules.GradedAlgebra.IsUniversal` is the common shape of the universal properties
-  that cut out the tensor, exterior and symmetric algebras of a sheaf of modules: a degree-one
-  generator with a given property `P` of generators, initial among those with `P`.
-* `SheafOfModules.GradedAlgebra.IsExteriorAlgebra` is the universal property of the exterior
-  algebra: the `P = SquareZero` instance of `IsUniversal`.
-* `SheafOfModules.GradedAlgebra.pushforward` is the pushforward of a sheaf of graded algebras
-  along a continuous functor and a morphism of sheaves of rings.
-* `SheafOfModules.GradedAlgebra.pullbackComparison` is the canonical comparison
-  `f^*(A.piece n) ⟶ B.piece n`, and `pullbackComparisonSigma` its direct-sum form.
+* `SheafOfModules.GradedAlgebra.UnitalHom`: homomorphisms of sheaves of graded algebras that
+  preserve the unit
+* `SheafOfModules.GradedAlgebra.SquareZero`: the condition that the values of `M ⟶ A¹` have square
+  zero
+* `SheafOfModules.GradedAlgebra.IsUniversal`: the universal property for a condition `P` on
+  morphisms `M ⟶ A¹`
+* `SheafOfModules.GradedAlgebra.IsExteriorAlgebra`: the universal property of the exterior algebra
+* `SheafOfModules.GradedAlgebra.pushforward`: the direct image of a sheaf of graded algebras
+* `SheafOfModules.GradedAlgebra.pullbackComparison`,
+  `SheafOfModules.GradedAlgebra.pullbackComparisonSigma`: the morphism `f^* ⋀(F) ⟶ ⋀(f^*F)` in each
+  degree and on direct sums
 
 ## Main results
 
-* `IsUniversal.desc`, `desc_extends`, `desc_unique`, `hom_ext` and `eq_id` are the
-  universal-property API, proved once for every property `P`.
-* `IsUniversal.descIsIso`: the comparison homomorphism between two algebras universal for the
-  same property has a two-sided inverse unital homomorphism, so `IsUniversal.pieceIso` is an
-  isomorphism *of graded algebras*, not merely a degreewise isomorphism of sheaves of modules.
-* `IsExteriorAlgebra.pieceIso`: two exterior algebras of the same sheaf of modules are
-  isomorphic in every degree, canonically.
-* `squareZero_pushforwardGenerator`: a square-zero degree-one generator of a graded algebra
-  on `X` pushes forward to one on `Y`.
-* `pullbackComparison_mul`, `pullbackComparison_one`, `pullbackComparison_generator`: the
-  comparison is multiplicative and unital on pulled-back sections and matches the degree-one
-  generators.
-* `pullbackComparisonSigma_ι`, `pullbackComparisonSigma_unique`,
-  `isIso_pullbackComparisonSigma`: the direct-sum comparison restricts to the degreewise ones,
-  is determined by that, and is invertible as soon as every degreewise comparison is.
-
-## Implementation notes
-
-The comparison is a morphism, not yet an isomorphism, and that is the state of the
-mathematics rather than a choice. Invertibility is proved in the source by producing a map
-back out of the universal property of `⋀(f^*F)`, and that requires `f^*(⋀ F)` to carry a
-graded algebra structure, i.e. a multiplication `f^*(A.piece i) × f^*(A.piece j) ⟶
-f^*(A.piece (i + j))`. The pullback functor available here, `modulePullback`, is defined
-abstractly as `(modulePushforward f).leftAdjoint`: it has no description of its sections, so
-such a multiplication can only come from pullback commuting with tensor products, Stacks
-01CD, which is not yet available. `isIso_pullbackComparisonSigma` and
-`isIso_pullbackComparison_of_isZero` are stated so that supplying invertibility degreewise is
-all that remains.
-
-The pushforward is stated for an arbitrary continuous functor and morphism of sheaves of
-rings, matching `SheafOfModules.pushforward`, and specializes to ringed spaces through
-`RingedSpaceModuleAdjunction.structureSheafHom`. The universes of the site, the sheaf of
-rings and the homogeneous pieces stay independent, as in
-`Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedDegreeColimits`; the
-ringed-space section
-collapses them to one universe only because `modulePullback` itself does.
-
-`IsUniversal` takes its property as `P : ∀ B, (M ⟶ B.piece 1) → Prop`, quantified over the
-algebra, because `SquareZero` and the commutation condition cutting out the symmetric algebra
-are conditions on a generator of a *varying* algebra: the test objects `B` of the universal
-property each carry their own copy. `IsExteriorAlgebra` is its instance at `P = SquareZero`,
-by definition rather than up to an equivalence, so the two APIs are the same API.
-
-`SquareZero` quantifies over *all* local sections of `M`, not only over the sections of a
-generating family. That is what the source says and it is what the universal property needs;
-note that for a pullback `f^*F` it is strictly stronger than the condition on pulled-back
-sections alone, unless one knows that pulled-back sections generate locally.
+* `SheafOfModules.GradedAlgebra.IsUniversal.pieceIso`: two algebras with the same universal property
+  are isomorphic
+* `SheafOfModules.GradedAlgebra.pullbackComparison_mul`,
+  `SheafOfModules.GradedAlgebra.pullbackComparison_one`,
+  `SheafOfModules.GradedAlgebra.pullbackComparison_generator`: the comparison morphism is compatible
+  with the multiplications, the units and the generators
 
 ## References
 
 * [Stacks Project, Tag 01CI](https://stacks.math.columbia.edu/tag/01CI)
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
 -/
 
 @[expose] public section
@@ -152,8 +96,8 @@ def comp (g : UnitalHom A B) (h : UnitalHom B D) : UnitalHom A D where
   app n := g.app n ≫ h.app n
   map_mul i j U x y := by
     change (h.app (i + j)).val.app U ((g.app (i + j)).val.app U _) = _
-    rw [g.map_mul, h.map_mul]
-    rfl
+    rw [g.map_mul]
+    exact h.map_mul ..
   map_one U := by
     change (h.app 0).val.app U ((g.app 0).val.app U _) = _
     rw [g.map_one, h.map_one]
@@ -175,13 +119,9 @@ def SquareZero {A : GradedAlgebra.{t, a} R} (ι : M ⟶ A.piece 1) : Prop :=
   ∀ (U : Cᵒᵖ) (s : M.val.obj U),
     (A.mul 1 1).app U (ι.val.app U s) (ι.val.app U s) = 0
 
-/-- `A` with the degree-one generator `ι` is universal for the property `P` of degree-one
-generators: `ι` has `P`, and every generator with `P` is obtained from `ι` by a unique unital
-homomorphism.
-
-The three universal properties of Section 17.21 are the instances `P = fun _ _ => True`
-(the tensor algebra), `P = SquareZero` (the exterior algebra, which is `IsExteriorAlgebra`)
-and `P = PairwiseCommutes` (the symmetric algebra). -/
+/-- The sheaf of graded algebras `A` with the morphism `ι : M ⟶ A¹` is universal for the condition
+`P`: the morphism `ι` satisfies `P`, and every morphism `M ⟶ B¹` that satisfies `P` is the composite
+of `ι` with a unique unital homomorphism `A ⟶ B`. -/
 def IsUniversal (P : ∀ B : GradedAlgebra.{t, a} R, (M ⟶ B.piece 1) → Prop)
     (A : GradedAlgebra.{t, a} R) (ι : M ⟶ A.piece 1) : Prop :=
   P A ι ∧
@@ -222,9 +162,8 @@ theorem eq_id (hA : IsUniversal P A ι) {g : UnitalHom A A} (hg : ι ≫ g.app 1
     g = UnitalHom.id A :=
   (hA.2 A ι hA.1).unique hg (by simp)
 
-/-- The comparison homomorphism between two graded algebras universal for the same property is
-a two-sided inverse to the comparison the other way: the two algebras are isomorphic *as
-sheaves of graded algebras*, by a unital isomorphism. -/
+/-- If `A` and `B` are universal for the same condition, then the homomorphisms `A ⟶ B` and `B ⟶ A`
+are inverse to each other. -/
 theorem descIsIso (hA : IsUniversal P A ι) (hB : IsUniversal P B κ) :
     (hA.desc B κ hB.1).comp (hB.desc A ι hA.1) = UnitalHom.id A ∧
       (hB.desc A ι hA.1).comp (hA.desc B κ hB.1) = UnitalHom.id B := by
@@ -239,9 +178,9 @@ noncomputable def pieceIso (hA : IsUniversal P A ι) (hB : IsUniversal P B κ) (
   hom := (hA.desc B κ hB.1).app n
   inv := (hB.desc A ι hA.1).app n
   hom_inv_id := by
-    simpa using congrArg (fun g : UnitalHom A A => g.app n) (hA.descIsIso hB).1
+    simpa using congrArg (fun g : UnitalHom A A ↦ g.app n) (hA.descIsIso hB).1
   inv_hom_id := by
-    simpa using congrArg (fun g : UnitalHom B B => g.app n) (hA.descIsIso hB).2
+    simpa using congrArg (fun g : UnitalHom B B ↦ g.app n) (hA.descIsIso hB).2
 
 /-- The forward map of `pieceIso` is the comparison homomorphism in that degree. -/
 @[simp] theorem pieceIso_hom (hA : IsUniversal P A ι) (hB : IsUniversal P B κ) (n : ℤ) :
@@ -272,11 +211,10 @@ theorem pieceIso_one (hA : IsUniversal P A ι) (hB : IsUniversal P B κ) (U : C�
 
 end IsUniversal
 
-/-- `A` with its degree-one generator `ι` is *the* exterior algebra of `M`: the generator has
-square zero, and `A` is initial among graded algebras equipped with a square-zero degree-one
-generator. This is the `P = SquareZero` instance of `IsUniversal`. -/
+/-- The sheaf of graded algebras `A` with the morphism `ι : M ⟶ A¹` is the exterior algebra of `M`:
+it is universal for the morphisms whose values have square zero. -/
 def IsExteriorAlgebra (A : GradedAlgebra.{t, a} R) (ι : M ⟶ A.piece 1) : Prop :=
-  IsUniversal (fun _ κ => SquareZero κ) A ι
+  IsUniversal (fun _ κ ↦ SquareZero κ) A ι
 
 namespace IsExteriorAlgebra
 
@@ -341,7 +279,7 @@ noncomputable def pushforward (A : GradedAlgebra.{t, a} R) : GradedAlgebra.{t, a
       map_smul_left U r x y := (A.mul i j).map_smul_left (G.op.obj U) (φ.hom.app U r) x y
       map_smul_right U r x y := (A.mul i j).map_smul_right (G.op.obj U) (φ.hom.app U r) x y
       naturality f x y := (A.mul i j).naturality (G.op.map f) x y }
-  one := PresheafOfModules.sectionsMk (fun U => A.one.eval (G.op.obj U))
+  one := PresheafOfModules.sectionsMk (fun U ↦ A.one.eval (G.op.obj U))
     (by intro _ _ f; exact PresheafOfModules.sections_property A.one (G.op.map f))
   mul_assoc i j k U x y z := A.mul_assoc i j k (G.op.obj U) x y z
   one_mul i U x := A.one_mul i (G.op.obj U) x
@@ -381,7 +319,6 @@ theorem homEquiv_val_app {M : SheafOfModules.{u} (structureSheafRing Y)}
     (((modulePullbackPushforwardAdjunction f).homEquiv M N) h).val.app U x =
       h.val.app ((opensMap f).op.obj U)
         (((modulePullbackPushforwardAdjunction f).unit.app M).val.app U x) := by
-  rw [Adjunction.homEquiv_unit]
   rfl
 
 /-- The adjoint transpose of a morphism out of a pullback, evaluated on the pullback-unit
@@ -394,7 +331,6 @@ theorem homEquiv_symm_val_app_unit {M : SheafOfModules.{u} (structureSheafRing Y
         (((modulePullbackPushforwardAdjunction f).unit.app M).val.app U x) =
       h.val.app U x := by
   conv_rhs => rw [← ((modulePullbackPushforwardAdjunction f).homEquiv M N).apply_symm_apply h]
-  rw [Adjunction.homEquiv_unit]
   rfl
 
 variable {F : SheafOfModules.{u} (structureSheafRing Y)}
@@ -437,9 +373,8 @@ of a graded algebra on `X` with a square-zero generator of `f⁻¹F`. -/
 noncomputable def pushforwardDesc : UnitalHom A (pushforwardRingedSpace f B) :=
   hA.desc _ (pushforwardGenerator f κ) (squareZero_pushforwardGenerator f hκ)
 
-/-- The canonical comparison morphism from the pullback of the exterior algebra of `F` to the
-exterior algebra of the pullback of `F`, in each degree. It is the adjoint transpose of the
-unique unital homomorphism `A ⟶ f_*B` extending the pushed-forward generator. -/
+/-- The morphism `f^* ⋀ⁿ(F) ⟶ ⋀ⁿ(f^*F)`: the transpose of the homomorphism `⋀(F) ⟶ f_* ⋀(f^*F)`
+given by the universal property. -/
 noncomputable def pullbackComparison (n : ℤ) :
     (modulePullback f).obj (A.piece n) ⟶ B.piece n :=
   ((modulePullbackPushforwardAdjunction f).homEquiv (A.piece n) (B.piece n)).symm
@@ -485,27 +420,27 @@ theorem pullbackComparison_generator (U : (Opens Y.carrier)ᵒᵖ) (s : F.val.ob
       κ.val.app ((opensMap f).op.obj U)
         (((modulePullbackPushforwardAdjunction f).unit.app F).val.app U s) := by
   rw [pullbackComparison_unit, ← pushforwardGenerator_val_app]
-  exact congrArg (fun h : F ⟶ (pushforwardRingedSpace f B).piece 1 => h.val.app U s)
+  exact congrArg (fun h : F ⟶ (pushforwardRingedSpace f B).piece 1 ↦ h.val.app U s)
     (hA.desc_extends _ (pushforwardGenerator f κ) (squareZero_pushforwardGenerator f hκ))
 
 /-- The comparison on the underlying direct-sum sheaves: the pullback of the direct sum of the
 homogeneous pieces maps to the direct sum of the homogeneous pieces of the pullback. -/
 noncomputable def pullbackComparisonSigma :
-    (modulePullback f).obj (∐ fun n : ℕ => A.piece (n : ℤ)) ⟶ ∐ fun n : ℕ => B.piece (n : ℤ) :=
-  (PreservesCoproduct.iso (modulePullback f) fun n : ℕ => A.piece (n : ℤ)).hom ≫
-    Limits.Sigma.map fun n : ℕ => pullbackComparison f hA hκ (n : ℤ)
+    (modulePullback f).obj (∐ fun n : ℕ ↦ A.piece (n : ℤ)) ⟶ ∐ fun n : ℕ ↦ B.piece (n : ℤ) :=
+  (PreservesCoproduct.iso (modulePullback f) fun n : ℕ ↦ A.piece (n : ℤ)).hom ≫
+    Limits.Sigma.map fun n : ℕ ↦ pullbackComparison f hA hκ (n : ℤ)
 
 /-- The direct-sum comparison restricts on each homogeneous summand to the degreewise
 comparison. -/
 theorem pullbackComparisonSigma_ι (n : ℕ) :
-    (modulePullback f).map (Sigma.ι (fun m : ℕ => A.piece (m : ℤ)) n) ≫
+    (modulePullback f).map (Sigma.ι (fun m : ℕ ↦ A.piece (m : ℤ)) n) ≫
         pullbackComparisonSigma f hA hκ =
-      pullbackComparison f hA hκ (n : ℤ) ≫ Sigma.ι (fun m : ℕ => B.piece (m : ℤ)) n := by
-  have h : (modulePullback f).map (Sigma.ι (fun m : ℕ => A.piece (m : ℤ)) n) ≫
-        (PreservesCoproduct.iso (modulePullback f) fun m : ℕ => A.piece (m : ℤ)).hom =
-      Sigma.ι (fun m : ℕ => (modulePullback f).obj (A.piece (m : ℤ))) n :=
+      pullbackComparison f hA hκ (n : ℤ) ≫ Sigma.ι (fun m : ℕ ↦ B.piece (m : ℤ)) n := by
+  have h : (modulePullback f).map (Sigma.ι (fun m : ℕ ↦ A.piece (m : ℤ)) n) ≫
+        (PreservesCoproduct.iso (modulePullback f) fun m : ℕ ↦ A.piece (m : ℤ)).hom =
+      Sigma.ι (fun m : ℕ ↦ (modulePullback f).obj (A.piece (m : ℤ))) n :=
     IsColimit.comp_coconePointUniqueUpToIso_hom
-      (isColimitOfHasCoproductOfPreservesColimit (modulePullback f) fun m : ℕ => A.piece (m : ℤ))
+      (isColimitOfHasCoproductOfPreservesColimit (modulePullback f) fun m : ℕ ↦ A.piece (m : ℤ))
       (colimit.isColimit _) (Discrete.mk n)
   rw [pullbackComparisonSigma, ← Category.assoc, h, Limits.Sigma.ι_map]
 

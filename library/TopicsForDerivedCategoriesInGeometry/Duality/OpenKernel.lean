@@ -122,7 +122,7 @@ theorem isIso_openAdj_counit : IsIso (openAdj v hv hvqc).counit := by
     have h := isIso_pullPushAdj_counit_app v hét F.obj inferInstance
     refine (ObjectProperty.isIso_hom_iff _).1 ?_
     rw [ι_map_quasicoherentDerivedModuleAdjunction_counit_app]
-    exact h
+    rwa [pullPushAdj_eq] at h
   exact NatIso.isIso_of_isIso_app _
 
 end Open
@@ -200,7 +200,7 @@ theorem openKernel :
   have hη : IsIso ((pullPushAdj v).unit.app E.obj) := (Triangle.isZero₃_iff_isIso₁ _ hT).1 hz
   refine (ObjectProperty.isIso_hom_iff _).1 ?_
   rw [ι_map_quasicoherentDerivedModuleAdjunction_unit_app]
-  exact hη
+  rwa [pullPushAdj_eq] at hη
 
 include hv hvqc hXqc hXqs in
 /-- **The core of Stacks 0A9C for algebraic spaces**: for an open immersion `v : V ⟶ X`, `X`
@@ -244,7 +244,7 @@ theorem exists_isCompactObject_hom_biprod_shift
   have : L.Additive := adj.left_adjoint_additive
   have : PreservesBinaryBiproducts L := preservesBinaryBiproducts_of_preservesBiproducts L
   obtain ⟨M, hMc, hMgen⟩ :=
-    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS B.contains_terminal X hXqc
+    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS X hXqc
       hXqs
   have hM : (ObjectProperty.ofObj (fun _ : PUnit.{u + 1} ↦ M)).IsWeakTriangulatedGenerator := by
     convert hMgen using 1

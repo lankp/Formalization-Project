@@ -2,16 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImage/BaseChangeRestrictionComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.ProperRestriction
 
 /-!
-# The base change map of Tag 0AA6 along an open immersion is the map of Tag 0A9L
+# The base change map along an open immersion and restriction to opens
 
-Let
+For a cartesian square of schemes
 
 ```
 U --j'--> X
@@ -21,44 +22,28 @@ v         v
 V --j---> Y
 ```
 
-be a cartesian square of schemes in which `j` (hence `j'`) is an open immersion, and write `a`,
-`a'` for the twisted inverse images of `f`, `f'` of [Stacks, Tag 0A9E]. The source attaches two
-transformations `D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_U)` to it:
-
-* the base change map `L(j')^* ∘ a ⟶ a' ∘ Lj^*` of [Stacks, Tag 0AA6],
-  `DCAG.Duality.twistedInverseImageBaseChangeMap`, built from the derived pullbacks;
-* the map `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L],
-  `DCAG.Duality.OpenImmersion.twistedInverseImageRestrictionMap`, built from the exact
-  restrictions.
-
-The source says that the second "is a special case" of the first. Here this is made precise: both
-`Lj^*` and `j^*` are left adjoint to `Rj_*` on the quasi-coherent derived categories, so they are
-identified by the uniqueness of adjoints (`quasiCoherentDerivedPullbackIsoRestrict`), and through
-that identification one map is invertible at an object exactly when the other is
-(`isIso_twistedInverseImageBaseChangeMap_app_iff`). So [Stacks, Tag 0A9P] (2) gives the
-invertibility of the base change map of Tag 0AA6 on `D^+_QCoh(𝒪_Y)` for `f` proper over a
-Noetherian `Y` (`isIso_twistedInverseImageBaseChangeMap_app_of_isProper`).
+with `j` an open immersion, let `a`, `a'` be the right adjoints of `Rf_*`, `Rf'_*` on `D_QCoh`
+([Stacks, Tag 0A9E]).  The base change map `L(j')^*a(K) ⟶ a'(Lj^*K)` of [Stacks, Tag 0AA6] is
+invertible if and only if the map `(j')^*a(K) ⟶ a'(j^*K)` of [Stacks, Tag 0A9L] is.  So it is
+invertible for `K ∈ D⁺_QCoh(𝒪_Y)`, `f` proper and `Y` Noetherian.
 
 ## Main results
 
-All in the namespace `DCAG.Duality`.
-
-* `twistedInverseImageBaseChangeMap_app_eq` — the base change map of Tag 0AA6 on an object.
-* `isIso_twistedInverseImageBaseChangeMap_app_iff` — invertibility of the one map is invertibility
-  of the other.
-* `isIso_twistedInverseImageBaseChangeMap_app_of_isProper` — the base change map of Tag 0AA6 is
-  invertible on `D^+_QCoh(𝒪_Y)` when `f` is proper and `Y` Noetherian.
+* `DCAG.Duality.twistedInverseImageBaseChangeMap_app_eq`: the base change map at an object.
+* `DCAG.Duality.isIso_twistedInverseImageBaseChangeMap_app_iff`: one map is invertible if and only
+  if the other is.
+* `DCAG.Duality.isIso_twistedInverseImageBaseChangeMap_app_of_isProper`: the base change map is
+  invertible on `D⁺_QCoh(𝒪_Y)` for `f` proper and `Y` Noetherian.
 
 ## References
 
-* [Stacks Project, Tag 0AA6](https://stacks.math.columbia.edu/tag/0AA6)
+* [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
 * [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
 * [Stacks Project, Tag 0A9P](https://stacks.math.columbia.edu/tag/0A9P)
+* [Stacks Project, Tag 0AA6](https://stacks.math.columbia.edu/tag/0AA6)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -89,8 +74,8 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j :
   (sq : IsPullback j' f' f j)
   [IsIso (twistedInverseImagePushforwardBaseChange j' f' f j hpushj' hpushf hpushf' hpushj sq)]
 
-/-- **The base change map of [Stacks, Tag 0AA6] on an object**: `L(j')^*` of `a` of the unit of
-`Lj^* ⊣ Rj_*`, then `L(j')^*` of `ξ⁻¹`, then the counit of `L(j')^* ⊣ Rj'_*`. -/
+/-- **The base change map of [Stacks, Tag 0AA6] at an object**: the unit of `Lj^* ⊣ Rj_*`, then
+`ξ⁻¹`, then the counit of `L(j')^* ⊣ Rj'_*`. -/
 theorem twistedInverseImageBaseChangeMap_app_eq (K : quasiCoherentDerivedCategory Y) :
     (twistedInverseImageBaseChangeMap j' f' f j hpushj' hpushf hpushf' hpushj sq).app K =
       (quasiCoherentDerivedPullback' j').map ((twistedInverseImage f hpushf).map
@@ -106,14 +91,8 @@ theorem twistedInverseImageBaseChangeMap_app_eq (K : quasiCoherentDerivedCategor
 
 variable [IsOpenImmersion j] [IsOpenImmersion j']
 
-/-- **The base change map of [Stacks, Tag 0AA6] along an open immersion is invertible at an
-object exactly when the map of [Stacks, Tag 0A9L] is.** Both are invertible exactly when the
-image of the unit `K ⟶ Rj_*(K|_V)` under `a` and restriction to `U` is: for the second this is
-`DCAG.Duality.isIso_twistedInverseImageRestrictionMap_app_iff`, and for the first the same
-argument applies once the counit of `L(j')^* ⊣ Rj'_*` is known to be invertible, which it is
-because `L(j')^*` and `(j')^*` are both left adjoint to `Rj'_*`
-(`quasiCoherentDerivedPullbackIsoRestrict`). The units of `Lj^* ⊣ Rj_*` and `j^* ⊣ Rj_*` differ by
-the same identification. -/
+/-- **The base change map of [Stacks, Tag 0AA6] along an open immersion is invertible at an object
+if and only if the map of [Stacks, Tag 0A9L] is.** -/
 theorem isIso_twistedInverseImageBaseChangeMap_app_iff (K : quasiCoherentDerivedCategory Y) :
     IsIso ((twistedInverseImageBaseChangeMap j' f' f j hpushj' hpushf hpushf' hpushj sq).app K) ↔
       IsIso ((twistedInverseImageRestrictionMap j' f' f j hpushj' hpushf hpushf' hpushj
@@ -130,7 +109,7 @@ theorem isIso_twistedInverseImageBaseChangeMap_app_iff (K : quasiCoherentDerived
   let e' := adj₂'.leftAdjointUniq adj₁'
   let a := twistedInverseImage f hpushf
   have hc₂ : IsIso adj₂'.counit := isIso_liftDerivedRestrictPushforwardAdjunction_counit j' _ _ _ _
-  have hc₁ : ∀ Z, IsIso (adj₁'.counit.app Z) := fun Z =>
+  have hc₁ : ∀ Z, IsIso (adj₁'.counit.app Z) := fun Z ↦
     IsIso.of_isIso_fac_left (Adjunction.leftAdjointUniq_hom_app_counit adj₂' adj₁' Z)
   have hη : adj₁.unit.app K = adj₂.unit.app K ≫
       (quasiCoherentDerivedPushforward j hpushj).map (e.hom.app K) :=
@@ -140,10 +119,8 @@ theorem isIso_twistedInverseImageBaseChangeMap_app_iff (K : quasiCoherentDerived
     ← NatIso.isIso_map_iff e' (a.map (adj₁.unit.app K)), hη, Functor.map_comp, Functor.map_comp]
   exact isIso_comp_right_iff _ _
 
-/-- **The base change map of [Stacks, Tag 0AA6] is invertible on `D^+_QCoh` for a proper
-morphism over a Noetherian scheme and an open immersion of the base.** This is
-[Stacks, Tag 0A9P] (2), `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_app_of_isProper`,
-read through `isIso_twistedInverseImageBaseChangeMap_app_iff`. -/
+/-- **The base change map of [Stacks, Tag 0AA6] along an open immersion is invertible on
+`D⁺_QCoh(𝒪_Y)`** for `f` proper and `Y` Noetherian ([Stacks, Tag 0A9P], part (2)). -/
 theorem isIso_twistedInverseImageBaseChangeMap_app_of_isProper [IsNoetherian Y] [IsProper f]
     (K : quasiCoherentDerivedCategory Y) (hK : DerivedCategoryB.IsBoundedBelow K.obj) :
     IsIso ((twistedInverseImageBaseChangeMap j' f' f j hpushj' hpushf hpushf' hpushj sq).app K) :=

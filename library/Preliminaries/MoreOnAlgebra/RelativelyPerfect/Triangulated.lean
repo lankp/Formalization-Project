@@ -2,65 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/RelativelyPerfect/Triangulated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Preliminaries.DerivedCategories.Quotient
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Characterization
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.RelativelyPerfect
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Defs
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
 
 /-!
-# Relatively perfect objects form a saturated triangulated subcategory
+# Relatively perfect complexes form a triangulated subcategory
 
-Let `R → A` be a flat ring map of finite presentation. The objects of `D(A)` that are perfect
-relative to `R` (Stacks 0DHS) form a strictly full, saturated, triangulated subcategory of
-`D(A)`: the property is closed under isomorphisms, it contains the zero object and is closed
-under shifts and extensions, and it passes to direct summands.
+Let `R → A` be flat and of finite presentation. The objects of `D(A)` that are perfect relative to
+`R` form a triangulated subcategory that is closed under isomorphisms.
 
 ## Main definitions
 
-* `PseudoCoherence.relativelyPerfect`: relative perfectness packaged as an object property.
+* `PseudoCoherence.relativelyPerfect`: the property of the objects.
 
 ## Main results
 
-* `PseudoCoherence.isClosedUnderIsomorphisms_relativelyPerfect`,
-  `PseudoCoherence.isTriangulated_relativelyPerfect` and
-  `PseudoCoherence.isSaturated_relativelyPerfect` (Stacks 0DHT): the three assertions whose
-  conjunction says that the relatively perfect objects form a strictly full saturated
-  triangulated subcategory.
+* `PseudoCoherence.isClosedUnderIsomorphisms_relativelyPerfect` and
+  `PseudoCoherence.isTriangulated_relativelyPerfect`: the two statements.
 
 ## Implementation notes
 
-Strict fullness is `CategoryTheory.ObjectProperty.IsClosedUnderIsomorphisms`, the
-triangulated-subcategory condition is `CategoryTheory.ObjectProperty.IsTriangulated` and
-saturation is `CategoryTheory.ObjectProperty.IsSaturated` (Stacks 05RB).
-
-Pseudo-coherence over `A` contributes through its own providers: it is preserved by isomorphisms
-(`DCAG.PseudoCoherence.IsPseudoCoherent.ofIso`), holds for a zero object
-(`DCAG.PseudoCoherence.pseudoCoherent_of_isZero`), satisfies two-out-of-three in a
-distinguished triangle (Stacks 064V) and passes to direct summands (Stacks 064X).
-
-Finite Tor dimension over `R` contributes through Stacks 066G for summands, and through the
-propagation of Tor amplitude along a distinguished triangle (Stacks 0655), proved here for the
-derived tensor product of `Preliminaries.MoreOnAlgebra.TorAmplitude.Defs` with independent ring and
-module universes.
-
-The derived tensor product is supplied as data, in the shape used by Stacks 0DHS: the bifunctor,
-its comparison with termwise tensoring and the universal property making each `- ⊗ᴸ M[0]` a total
-left derived functor. Closure under shifts and extensions needs each `- ⊗ᴸ M[0]` to be exact, so
-its shift compatibility and triangulatedness are supplied too.
+The derived tensor product is given by its universal property, and the functors `- ⊗ᴸ M` are assumed
+to be exact.
 
 ## References
 
-* [The Stacks Project, Lemma 15.85.2 (0DHT)](https://stacks.math.columbia.edu/tag/0DHT)
+* [Stacks Project, Tag 0DHT](https://stacks.math.columbia.edu/tag/0DHT)
+* [Stacks Project, Tag 0655](https://stacks.math.columbia.edu/tag/0655)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated ZeroObject
 
@@ -89,7 +68,7 @@ variable {R : Type u} [CommRing R]
         ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj M)).IsLeftDerivedFunctor
       (comparison M) (HomologicalComplex.quasiIso (ModuleCat.{v} R) (ComplexShape.up ℤ)))
 
-/-- Widening the interval weakens Tor amplitude. -/
+/-- Tor amplitude in an interval implies that in a larger one. -/
 private lemma hasTorAmplitude_mono (K : DerivedCategory (ModuleCat.{v} R)) {a b a' b' : ℤ}
     (ha : a' ≤ a) (hb : b ≤ b')
     (h : HasTorAmplitude derivedTensor comparison isLeftDerived K a b) :
@@ -97,9 +76,9 @@ private lemma hasTorAmplitude_mono (K : DerivedCategory (ModuleCat.{v} R)) {a b 
   intro M i hi
   refine h M i ?_
   simp only [Set.mem_Icc, not_and, not_le] at hi ⊢
-  omega
+  lia
 
-/-- Tor amplitude only depends on the isomorphism class of the object. -/
+/-- An object isomorphic to one with Tor amplitude in `[a, b]` has Tor amplitude in `[a, b]`. -/
 private lemma hasTorAmplitude_of_iso {X Y : DerivedCategory (ModuleCat.{v} R)} (e : X ≅ Y)
     {a b : ℤ} (h : HasTorAmplitude derivedTensor comparison isLeftDerived X a b) :
     HasTorAmplitude derivedTensor comparison isLeftDerived Y a b := fun M i hi ↦
@@ -108,7 +87,7 @@ private lemma hasTorAmplitude_of_iso {X Y : DerivedCategory (ModuleCat.{v} R)} (
       ((derivedTensor.mapIso e).app
         ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj M))).symm
 
-/-- Finite Tor dimension only depends on the isomorphism class of the object. -/
+/-- An object isomorphic to one of finite Tor dimension has finite Tor dimension. -/
 private lemma hasFiniteTorDimension_of_iso {X Y : DerivedCategory (ModuleCat.{v} R)} (e : X ≅ Y)
     (h : HasFiniteTorDimension derivedTensor comparison isLeftDerived X) :
     HasFiniteTorDimension derivedTensor comparison isLeftDerived Y := by
@@ -124,10 +103,7 @@ variable
       ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj M)).IsTriangulated)
 
 include commShift triangulated in
-/-- The three propagation rules of Stacks 0655 for the certified derived tensor product: in a
-distinguished triangle, Tor amplitude of two of the vertices in the displayed ranges forces Tor
-amplitude of the third. Each `- ⊗ᴸ M[0]` is exact, so it carries the triangle to a distinguished
-triangle, and the claim is read off the long exact cohomology sequence. -/
+/-- The Tor amplitude of two objects of a distinguished triangle bounds that of the third. -/
 private lemma hasTorAmplitude_of_distinguished
     (T : Triangle (DerivedCategory (ModuleCat.{v} R))) (hT : T ∈ distinguishedTriangles)
     (a b : ℤ) :
@@ -152,19 +128,18 @@ private lemma hasTorAmplitude_of_distinguished
     refine hex.isZero_of_both_zeros ((h₂ M i hi).eq_zero_of_src _)
       ((h₁ M (i + 1) ?_).eq_zero_of_tgt _)
     simp only [Set.mem_Icc, not_and, not_le] at hi ⊢
-    omega
+    lia
   · have hex := DerivedCategory.HomologySequence.exact₂ _ (key M) i
     exact hex.isZero_of_both_zeros ((h₁ M i hi).eq_zero_of_src _)
       ((h₃ M i hi).eq_zero_of_tgt _)
-  · have hex := DerivedCategory.HomologySequence.exact₁ _ (key M) (i - 1) i (by omega)
+  · have hex := DerivedCategory.HomologySequence.exact₁ _ (key M) (i - 1) i (by lia)
     refine hex.isZero_of_both_zeros ((h₃ M (i - 1) ?_).eq_zero_of_src _)
       ((h₂ M i hi).eq_zero_of_tgt _)
     simp only [Set.mem_Icc, not_and, not_le] at hi ⊢
-    omega
+    exact fun h ↦ by linarith [hi (by linarith)]
 
 include commShift triangulated in
-/-- Two-out-of-three for finite Tor dimension in a distinguished triangle: the intervals are
-widened to a common one and the propagation rules of Stacks 0655 apply. -/
+/-- If two objects of a distinguished triangle have finite Tor dimension, so has the third. -/
 private lemma hasFiniteTorDimension_of_distinguished
     (T : Triangle (DerivedCategory (ModuleCat.{v} R))) (hT : T ∈ distinguishedTriangles) :
     (HasFiniteTorDimension derivedTensor comparison isLeftDerived T.obj₁ →
@@ -182,17 +157,16 @@ private lemma hasFiniteTorDimension_of_distinguished
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨a₁, b₁, h₁⟩ ⟨a₂, b₂, h₂⟩
     exact ⟨min (a₁ - 1) a₂, max (b₁ - 1) b₂,
-      (key _ _).1 (mono _ (by omega) (by omega) h₁) (mono _ (by omega) (by omega) h₂)⟩
+      (key _ _).1 (mono _ (by lia) (by lia) h₁) (mono _ (by lia) (by lia) h₂)⟩
   · rintro ⟨a₁, b₁, h₁⟩ ⟨a₃, b₃, h₃⟩
     exact ⟨min a₁ a₃, max b₁ b₃,
-      (key _ _).2.1 (mono _ (by omega) (by omega) h₁) (mono _ (by omega) (by omega) h₃)⟩
+      (key _ _).2.1 (mono _ (by lia) (by lia) h₁) (mono _ (by lia) (by lia) h₃)⟩
   · rintro ⟨a₂, b₂, h₂⟩ ⟨a₃, b₃, h₃⟩
     exact ⟨min (a₂ - 1) a₃ + 1, max (b₂ - 1) b₃ + 1,
-      (key _ _).2.2 (mono _ (by omega) (by omega) h₂) (mono _ (by omega) (by omega) h₃)⟩
+      (key _ _).2.2 (mono _ (by lia) (by lia) h₂) (mono _ (by lia) (by lia) h₃)⟩
 
 include commShift triangulated in
-/-- A zero object has finite Tor dimension: each `- ⊗ᴸ M[0]` is additive, hence sends a zero
-object to a zero object. -/
+/-- The zero object has finite Tor dimension. -/
 private lemma hasFiniteTorDimension_zero :
     HasFiniteTorDimension derivedTensor comparison isLeftDerived
       (0 : DerivedCategory (ModuleCat.{v} R)) := by
@@ -205,10 +179,8 @@ private lemma hasFiniteTorDimension_zero :
 
 end Triangle
 
-/-- An object property of a pretriangulated category that contains the zero object, is closed
-under isomorphisms and satisfies the first and third two-out-of-three rules in a distinguished
-triangle is stable under all integer shifts: a shift by `n` is reached from the contractible
-triangles by induction on `n`. -/
+/-- A property that holds for zero and passes to the first and to the third object of a
+distinguished triangle passes to all shifts. -/
 private lemma isStableUnderShift_of_twoOutOfThree {C : Type*} [Category* C] [HasZeroObject C]
     [HasShift C ℤ] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
     (P : ObjectProperty C) [P.IsClosedUnderIsomorphisms] [P.ContainsZero]
@@ -227,7 +199,7 @@ private lemma isStableUnderShift_of_twoOutOfThree {C : Type*} [Category* C] [Has
             (𝟙 ((X⟦-(n : ℤ) - 1⟧)⟦(1 : ℤ)⟧)))
           (contractible_distinguished₂ (X⟦-(n : ℤ) - 1⟧)) P.prop_zero
         exact P.prop_of_iso
-          ((shiftFunctorAdd' C (-(n : ℤ) - 1) 1 (-(n : ℤ)) (by omega)).app X) hn⟩
+          ((shiftFunctorAdd' C (-(n : ℤ) - 1) 1 (-(n : ℤ)) (by lia)).app X) hn⟩
 
 section Subcategory
 
@@ -254,14 +226,11 @@ variable {R : Type u} {A : Type v} [CommRing R] [CommRing A] [Algebra R A]
     (derivedTensor.flip.obj
       ((DerivedCategory.singleFunctor (ModuleCat.{max u v w} R) 0).obj M)).IsTriangulated)
 
-/-- The objects of `D(A)` that are perfect relative to `R` (Stacks 0DHS), viewed as a property
-of the objects of `D(A)`. -/
+/-- The property of an object of `D(A)` to be perfect relative to `R`. -/
 def relativelyPerfect : ObjectProperty (DerivedCategory (ModuleCat.{max u v w} A)) :=
   IsRelativelyPerfect derivedTensor comparison isLeftDerived
 
-/-- For a flat, finitely presented ring map `R → A`, the objects of `D(A)` perfect relative to
-`R` form a *strictly full* subcategory: relative perfectness is invariant under isomorphism in
-`D(A)`. -/
+/-- An object isomorphic to a relatively perfect one is relatively perfect. -/
 @[stacks 0DHT]
 theorem isClosedUnderIsomorphisms_relativelyPerfect :
     (relativelyPerfect.{u, v, w} (A := A) derivedTensor comparison
@@ -271,9 +240,7 @@ theorem isClosedUnderIsomorphisms_relativelyPerfect :
       ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory.mapIso e) h.2⟩⟩
 
 include commShift triangulated in
-/-- Two out of three for relative perfectness in a distinguished triangle of `D(A)`: restriction
-of scalars to `R` is exact, so it carries the triangle to a distinguished triangle of `D(R)`,
-where finite Tor dimension propagates; pseudo-coherence propagates by Stacks 064V. -/
+/-- If two objects of a distinguished triangle are relatively perfect, so is the third. -/
 private lemma relativelyPerfect_of_distinguished
     (T : Triangle (DerivedCategory (ModuleCat.{max u v w} A)))
     (hT : T ∈ distinguishedTriangles) :
@@ -291,10 +258,8 @@ private lemma relativelyPerfect_of_distinguished
     fun h₂ h₃ ↦ ⟨hpc.2.2 h₂.1 h₃.1, htor.2.2 h₂.2 h₃.2⟩⟩
 
 include commShift triangulated in
-/-- For a flat, finitely presented ring map `R → A`, the objects of `D(A)` perfect relative to
-`R` form a *triangulated* subcategory: the property contains the zero object, is stable under all
-shifts, and is closed under extensions. -/
-@[stacks 0DHT, sga "6 III 4.2" "affine case, flat f.p."]
+/-- The relatively perfect objects form a triangulated subcategory. See also [SGA, 6 III 4.2]. -/
+@[stacks 0DHT]
 theorem isTriangulated_relativelyPerfect :
     (relativelyPerfect.{u, v, w} (A := A) derivedTensor comparison
       isLeftDerived).IsTriangulated := by

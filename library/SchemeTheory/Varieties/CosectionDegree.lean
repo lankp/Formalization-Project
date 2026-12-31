@@ -47,10 +47,10 @@ namespace AlgebraicGeometry
 are zero, for all sections `s` of `M`. -/
 theorem Scheme.Modules.pullback_map_comp_pullbackUnitIso_hom_eq_zero_iff {X Y : Scheme.{u}}
     (g : X ⟶ Y) {M : Y.Modules} (Λ : M ⟶ Y.unitModule) :
-    (pullback g).map Λ ≫ (pullbackUnitIso g).hom = 0 ↔
+    (pullback g).map Λ ≫ (Scheme.Modules.pullbackUnitIso g).hom = 0 ↔
       ∀ (V : Y.Opens) (s : Γ(M, V)), g.app V (Λ.app V s) = 0 := by
   rw [← ((pullbackPushforwardAdjunction g).homEquiv _ _).injective.eq_iff,
-    Adjunction.homEquiv_naturality_left, pullbackUnitIso_homEquiv]
+    Adjunction.homEquiv_naturality_left, Scheme.Modules.pullbackUnitIso_homEquiv]
   have h0 : (pullbackPushforwardAdjunction g).homEquiv _ _ (0 : (pullback g).obj M ⟶ X.unitModule) =
       0 := by
     rw [Adjunction.homEquiv_unit, Functor.map_zero, Limits.comp_zero]
@@ -65,10 +65,11 @@ variable {X Y : Scheme.{u}} (g : X ⟶ Y) {M : Y.Modules} (Λ : M ⟶ Y.unitModu
 `g^* M ⟶ 𝒪_X` of `Λ` is not zero. -/
 theorem Scheme.Modules.pullback_map_comp_pullbackUnitIso_hom_ne_zero {x : X} {V : Y.Opens}
     (s : Γ(M, V)) (hs : g x ∈ Y.basicOpen (Λ.app V s : Γ(Y, V))) :
-    (pullback g).map Λ ≫ (pullbackUnitIso g).hom ≠ 0 := by
+    (pullback g).map Λ ≫ (Scheme.Modules.pullbackUnitIso g).hom ≠ 0 := by
   intro h
   let a : Γ(Y, V) := Λ.app V s
-  have h1 : g.app V a = 0 := (pullback_map_comp_pullbackUnitIso_hom_eq_zero_iff g Λ).1 h V s
+  have h1 : g.app V a = 0 :=
+    (Scheme.Modules.pullback_map_comp_pullbackUnitIso_hom_eq_zero_iff g Λ).1 h V s
   have h2 : x ∈ g ⁻¹ᵁ Y.basicOpen a := hs
   rw [Scheme.preimage_basicOpen, h1, Scheme.basicOpen_zero] at h2
   exact h2
@@ -77,11 +78,11 @@ theorem Scheme.Modules.pullback_map_comp_pullbackUnitIso_hom_ne_zero {x : X} {V 
 `g^* M ⟶ 𝒪_X` of `Λ` is not an isomorphism. -/
 theorem Scheme.Modules.not_isIso_pullback_map_comp_pullbackUnitIso_hom {x : X}
     (h : ∀ (V : Y.Opens) (s : Γ(M, V)), g x ∉ Y.basicOpen (Λ.app V s : Γ(Y, V))) :
-    ¬ IsIso ((pullback g).map Λ ≫ (pullbackUnitIso g).hom) := by
+    ¬ IsIso ((pullback g).map Λ ≫ (Scheme.Modules.pullbackUnitIso g).hom) := by
   intro hiso
   let p := X.fromSpecResidueField x
-  have h1 : (pullback (p ≫ g)).map Λ ≫ (pullbackUnitIso (p ≫ g)).hom = 0 := by
-    refine (pullback_map_comp_pullbackUnitIso_hom_eq_zero_iff _ Λ).2 fun V s ↦ ?_
+  have h1 : (pullback (p ≫ g)).map Λ ≫ (Scheme.Modules.pullbackUnitIso (p ≫ g)).hom = 0 := by
+    refine (Scheme.Modules.pullback_map_comp_pullbackUnitIso_hom_eq_zero_iff _ Λ).2 fun V s ↦ ?_
     let a : Γ(Y, V) := Λ.app V s
     refine (basicOpen_eq_bot_iff ((p ≫ g).app V a)).1 ?_
     rw [← Scheme.preimage_basicOpen]
@@ -90,9 +91,10 @@ theorem Scheme.Modules.not_isIso_pullback_map_comp_pullbackUnitIso_hom {x : X}
     have h3 : (p ≫ g) q = g x := by rw [Scheme.Hom.comp_apply, h2]
     exact h3 ▸ hq
   have h1' := (pullbackComp p g).inv.naturality Λ
-  rw [← pullbackUnitIso_comp, reassoc_of% h1', Preadditive.IsIso.comp_left_eq_zero,
+  rw [← Scheme.Modules.pullbackUnitIso_comp, reassoc_of% h1', Preadditive.IsIso.comp_left_eq_zero,
     ← Functor.map_comp_assoc] at h1
-  have h2 : (pullbackUnitIso p).hom = 0 := by rwa [Preadditive.IsIso.comp_left_eq_zero] at h1
+  have h2 : (Scheme.Modules.pullbackUnitIso p).hom = 0 := by
+    rwa [Preadditive.IsIso.comp_left_eq_zero] at h1
   have h3 : IsIso (0 : (pullback p).obj X.unitModule ⟶ (Spec (X.residueField x)).unitModule) :=
     h2 ▸ inferInstance
   have h4 := (Limits.isIsoZeroEquiv _ _ h3).2
@@ -106,12 +108,12 @@ invertible at the image of a point of `C` and all values of `Λ` vanish at the i
 point, then `N` has negative degree [Stacks, Tag 0B40]. -/
 theorem invertibleCurveDegree_neg_of_cosection (k : Type u) [Field k] {C : Scheme.{u}}
     (f : C ⟶ Spec (.of k)) [IsCurve k f] [IsProper f] (g : C ⟶ Y)
-    (N : C.Modules) [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property N]
+    (N : C.Modules) [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property N]
     (e : (Scheme.Modules.pullback g).obj M ≅ N) {x x' : C} {V : Y.Opens} (s : Γ(M, V))
     (hs : g x ∈ Y.basicOpen (Λ.app V s : Γ(Y, V)))
     (h : ∀ (V : Y.Opens) (s : Γ(M, V)), g x' ∉ Y.basicOpen (Λ.app V s : Γ(Y, V))) :
     invertibleCurveDegree k f (IsCurve.topologicalKrullDim_eq_one (k := k) (f := f)).le N < 0 := by
-  have : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property C.unitModule :=
+  have : DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property C.unitModule :=
     DCAG.SheafOfModules.isInvertible_unit _ _
   let φ := (Scheme.Modules.pullback g).map Λ ≫ (Scheme.Modules.pullbackUnitIso g).hom
   have hφ : e.inv ≫ φ ≠ 0 := by

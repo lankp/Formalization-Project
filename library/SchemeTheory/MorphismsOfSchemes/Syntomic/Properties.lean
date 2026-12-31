@@ -2,33 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Syntomic/Properties.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.RingHomProperty
 public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 
 /-!
-# Syntomic morphisms are flat, locally of finite presentation, and universally open
-
-A syntomic morphism of schemes is locally of finite presentation and flat, and therefore
-universally open.
+# Properties of syntomic morphisms
 
 ## Main results
 
-* `AlgebraicGeometry.locallyOfFinitePresentation`: every syntomic morphism is locally of finite
+* `AlgebraicGeometry.locallyOfFinitePresentation`: a syntomic morphism is locally of finite
   presentation.
-* `AlgebraicGeometry.flat`: every syntomic morphism is flat.
-* `AlgebraicGeometry.universallyOpen_of_syntomic`: every syntomic morphism is universally open.
-
-## Implementation notes
-
-Local finite presentation and flatness are Mathlib's morphism properties
-`AlgebraicGeometry.LocallyOfFinitePresentation` and `AlgebraicGeometry.Flat`. Both are checked
-on the affine neighbourhoods witnessing syntomicity at a point, using that a syntomic algebra is
-of finite presentation and flat. Universal openness then follows from Mathlib's
-`UniversallyOpen.of_flat`.
+* `AlgebraicGeometry.flat`: a syntomic morphism is flat.
+* `AlgebraicGeometry.universallyOpen_of_syntomic`: a syntomic morphism is universally open.
 
 ## References
 
@@ -45,7 +35,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A syntomic morphism of schemes is locally of finite presentation. -/
+/-- **Stacks 01UK.** A syntomic morphism is locally of finite presentation. -/
 @[stacks 01UK]
 lemma locallyOfFinitePresentation {X S : Scheme.{u}} {f : X ⟶ S}
     (hf : Syntomic f) : LocallyOfFinitePresentation f := by
@@ -59,7 +49,7 @@ lemma locallyOfFinitePresentation {X S : Scheme.{u}} {f : X ⟶ S}
   let := (f.appLE V.1 U.1 hUV).hom.toAlgebra
   exact Algebra.Syntomic.finitePresentation
 
-/-- A syntomic morphism of schemes is flat. -/
+/-- **Stacks 01UL.** A syntomic morphism is flat. -/
 @[stacks 01UL]
 lemma flat {X S : Scheme.{u}} {f : X ⟶ S} (hf : Syntomic f) : Flat f := by
   apply (HasRingHomProperty.iff_exists_appLE (P := @Flat) (Q := RingHom.Flat)
@@ -71,7 +61,7 @@ lemma flat {X S : Scheme.{u}} {f : X ⟶ S} (hf : Syntomic f) : Flat f := by
   let := (f.appLE V.1 U.1 hUV).hom.toAlgebra
   exact hsyn.flat
 
-/-- A syntomic morphism of schemes is universally open. -/
+/-- **Stacks 056F.** A syntomic morphism is universally open. -/
 @[stacks 056F]
 theorem universallyOpen_of_syntomic {X S : Scheme.{u}} {f : X ⟶ S}
     (hf : Syntomic f) : UniversallyOpen f :=

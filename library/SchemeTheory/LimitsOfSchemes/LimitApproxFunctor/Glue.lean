@@ -1,110 +1,30 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/Limits/FiniteTypeApproximation/GlueOverlap.lean,
 StacksFrontier/AlgebraicGeometry/LimitApproxFunctor/Glue.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import SchemeTheory.LimitsOfSchemes.FiniteTypeApproximation.GlueOverlap
 public import SchemeTheory.Schemes.NoetherianApproximation.GluePair
 
 /-!
 # Functoriality of glueing two schemes along a common open subscheme
 
-Let `f : W ⟶ X` and `g : W ⟶ Y` be open immersions, so that `AlgebraicGeometry.Scheme.gluePair`
-`f g` glues `X` to `Y` along `W`.  A second such pair `f' : W' ⟶ X'`, `g' : W' ⟶ Y'` together
-with a triple of morphisms `w : W ⟶ W'`, `x : X ⟶ X'`, `y : Y ⟶ Y'` commuting with the two
-pairs induces a morphism of the glueings.  This file builds that morphism, proves the two
-identities which make the construction functorial, and identifies the two legs of the source
-glueing as the inverse images of the two legs of the target glueing.
+Morphisms `W ⟶ W'`, `X ⟶ X'`, `Y ⟶ Y'` compatible with open immersions `X ⟵ W ⟶ Y` and
+`X' ⟵ W' ⟶ Y'` induce a morphism of the glueings. It is affine if the two outer ones are and `W` is
+the inverse image of `W'` in both.
 
-This is the content of gap (b) of Tag 07RN at the level of a single glueing: at each finite
-stage of the approximating system the model of the part already approximated is glued to an
-affine scheme along their common open, and the transition morphisms of the new system are the
-induced morphisms of glueings.
+## Main definitions
 
-## What is proved, and the route
+* `AlgebraicGeometry.Scheme.gluePairMap`: the morphism.
 
-* `AlgebraicGeometry.Scheme.gluePairInl_eq_gluePairInr_iff`: a point of the first leg of a
-  glueing is a point of the second exactly when both come from one point of the common open
-  subscheme.  This is Mathlib's `AlgebraicGeometry.Scheme.IsLocallyDirected.ι_eq_ι_iff` for the
-  two-legged wide span, where the only index carrying morphisms to both legs is the apex, so
-  that the two transition morphisms in the statement are forced to be `f` and `g`.
+## Main results
 
-* `AlgebraicGeometry.Scheme.preimage_opensRange_gluePairInl` and
-  `AlgebraicGeometry.Scheme.preimage_opensRange_gluePairInr` — the two legs of a glueing meet
-  exactly in the common open subscheme — are imported from
-  `SchemeTheory.LimitsOfSchemes.FiniteTypeApproximation.GlueOverlap` and used below.
-
-* `AlgebraicGeometry.Scheme.gluePairMap` is the induced morphism, defined as
-  `AlgebraicGeometry.Scheme.gluePairDesc` of the two composites with the legs of the target;
-  the compatibility it needs is the commutation of the triple with the two pairs together with
-  `AlgebraicGeometry.Scheme.gluePair_condition`.  Its two defining equations
-  `AlgebraicGeometry.Scheme.gluePairInl_gluePairMap` and
-  `AlgebraicGeometry.Scheme.gluePairInr_gluePairMap` come for free from the universal property,
-  and from them `AlgebraicGeometry.Scheme.gluePairMap_id` and
-  `AlgebraicGeometry.Scheme.gluePairMap_comp` follow by
-  `AlgebraicGeometry.Scheme.gluePair_hom_ext`.
-
-* `AlgebraicGeometry.Scheme.preimage_opensRange_gluePairInl_gluePairMap`: if the common open
-  subschemes correspond, in the sense that the inverse image of the image of `g'` under `y` is
-  the image of `g`, then the first leg of the source glueing is the inverse image of the first
-  leg of the target glueing.  The proof needs no case analysis on the source point in the
-  inclusion that matters: the image of a point under the induced morphism lies inside the image
-  of the first leg of the target, hence inside its image of the whole of `X'`, so the point
-  itself comes from the first leg of the source.  Only the reverse inclusion is a computation,
-  and it is one application of the leg equation.  With
-  `AlgebraicGeometry.IsOpenImmersion.isPullback` this gives
-  `AlgebraicGeometry.Scheme.isPullback_gluePairInl_gluePairMap`, the cartesian square an
-  approximating system requires of its open subsystem.
-
-* `AlgebraicGeometry.Scheme.isAffineHom_gluePairMap`: the induced morphism is affine as soon as
-  `x` and `y` are and the two common opens correspond.  Affineness is local on the target, the
-  two legs cover the target glueing by
-  `AlgebraicGeometry.Scheme.gluePair_opensRange_sup`, and over each leg the induced morphism is,
-  by the two cartesian squares, the corresponding member of the triple.
-
-## Universe situation
-
-Everything here is in one scheme universe, with no index category in sight; the glueing is a
-colimit over `CategoryTheory.Limits.WidePushoutShape WalkingPair`, which is a small category in
-any universe.  No universe is tied to another.
-
-## Transparency gotchas
-
-* Membership in the inverse image of an open under a morphism of schemes is *not* syntactically
-  the membership of the image of the point, so no rewrite reaches inside one.  Each step that
-  moves between the two forms here is an `exact` or a `show` up to definitional equality.
-
-* `AlgebraicGeometry.Scheme.Hom.opensRange` takes the open-immersion instance as an argument, so
-  rewriting a morphism underneath it fails with a motive error.  Where that is needed —
-  `AlgebraicGeometry.preimage_opensRange_of_isPullback` in the sibling file — the rewrite is done
-  by `simp only`, which transports the instance, rather than by `rewrite`.
-
-* The instance `AlgebraicGeometry.HasAffineProperty` for affine morphisms is *not* found by
-  instance search at the default transparency for types, so neither
-  `CategoryTheory.MorphismProperty.RespectsIso` nor
-  `AlgebraicGeometry.IsZariskiLocalAtTarget` for affine morphisms is available as written.
-  Mathlib's own file on affine morphisms turns a compiler option on for exactly this, declaration
-  by declaration.  Here the same effect is obtained inside one section by making
-  `CategoryTheory.MorphismProperty` and `AlgebraicGeometry.AffineTargetMorphismProperty`
-  reducible for implicit arguments, which is enough for both instances to fire.  Reading the
-  failure as a missing result would be a mistake: both instances exist.
-
-## What is NOT done here
-
-Nothing here mentions a diagram of schemes, an inverse limit or the approximation structure of
-Tag 07RN.  The induction over the finitely many affine opens — gap (c) — is untouched, and so is
-step (iii), the identification of the ambient scheme as the inverse limit of the glued stages.
-No inhabitant of `AlgebraicGeometry.Scheme.FiniteTypeApproximation` is built here, Tag 07RN is
-not proved, and no tag attribute is attached to anything in this file.
-
-## References
-
-* [Stacks Project, Tag 07RN](https://stacks.math.columbia.edu/tag/07RN)
-* [Stacks Project, Tag 01JA](https://stacks.math.columbia.edu/tag/01JA)
+* `AlgebraicGeometry.Scheme.isAffineHom_gluePairMap`: affineness.
 -/
 
 @[expose] public section
@@ -113,14 +33,54 @@ open CategoryTheory CategoryTheory.Limits TopologicalSpace
 
 universe u
 
+namespace AlgebraicGeometry
+
+namespace Scheme
+
+variable {W X Y : Scheme.{u}} (f : W ⟶ X) (g : W ⟶ Y) [IsOpenImmersion f] [IsOpenImmersion g]
+
+/-- Points of two distinct outer objects of the glueing diagram that become equal in the colimit
+come from a point of the centre. -/
+private lemma exists_map_init_eq_of_ι_eq_ι {i j : WalkingPair} (hij : i ≠ j) {x y}
+    (h : colimit.ι (gluePairDiagram f g) (some i) x = colimit.ι (gluePairDiagram f g) (some j) y) :
+    ∃ z, (gluePairDiagram f g).map (WidePushoutShape.Hom.init i) z = x := by
+  obtain ⟨k, fi, fj, z, hzi, -⟩ := (Scheme.IsLocallyDirected.ι_eq_ι_iff (gluePairDiagram f g)).mp h
+  match k, fi, fj with
+  | none, WidePushoutShape.Hom.init _, _ => exact ⟨z, hzi⟩
+  | some _, fi, fj => cases fi; cases fj; exact (hij rfl).elim
+
+/-- The inverse image of the first leg of a glueing under the second is the image of `g`. -/
+lemma preimage_opensRange_gluePairInl :
+    gluePairInr f g ⁻¹ᵁ (gluePairInl f g).opensRange = g.opensRange := by
+  apply Opens.ext
+  apply Set.Subset.antisymm
+  · rintro x ⟨y, hxy⟩
+    exact exists_map_init_eq_of_ι_eq_ι f g (by simp) hxy.symm
+  · rintro x ⟨z, rfl⟩
+    exact ⟨f z, by rw [← Scheme.Hom.comp_apply, gluePair_condition, Scheme.Hom.comp_apply]⟩
+
+/-- The inverse image of the second leg of a glueing under the first is the image of `f`. -/
+lemma preimage_opensRange_gluePairInr :
+    gluePairInl f g ⁻¹ᵁ (gluePairInr f g).opensRange = f.opensRange := by
+  apply Opens.ext
+  apply Set.Subset.antisymm
+  · rintro x ⟨y, hxy⟩
+    exact exists_map_init_eq_of_ι_eq_ι f g (by simp) hxy.symm
+  · rintro x ⟨z, rfl⟩
+    exact ⟨g z, by rw [← Scheme.Hom.comp_apply, ← gluePair_condition, Scheme.Hom.comp_apply]⟩
+
+end Scheme
+
+end AlgebraicGeometry
+
 namespace AlgebraicGeometry.Scheme
 
 section Points
 
 variable {W X Y : Scheme.{u}} (f : W ⟶ X) (g : W ⟶ Y) [IsOpenImmersion f] [IsOpenImmersion g]
 
-/-- A point of the first leg of a glueing is a point of the second leg exactly when both come
-from one point of the common open subscheme. -/
+/-- A point of the first leg of a glueing equals one of the second leg if and only if both come from
+a point of the common open subscheme. -/
 lemma gluePairInl_eq_gluePairInr_iff {p : X} {q : Y} :
     gluePairInl f g p = gluePairInr f g q ↔ ∃ z : W, f z = p ∧ g z = q := by
   rw [IsLocallyDirected.ι_eq_ι_iff]
@@ -140,8 +100,8 @@ variable {W X Y W' X' Y' : Scheme.{u}} {f : W ⟶ X} {g : W ⟶ Y} {f' : W' ⟶ 
   [IsOpenImmersion f] [IsOpenImmersion g] [IsOpenImmersion f'] [IsOpenImmersion g']
   (w : W ⟶ W') (x : X ⟶ X') (y : Y ⟶ Y')
 
-/-- The morphism of glueings induced by a triple of morphisms commuting with the two pairs of
-open immersions being glued along. -/
+/-- The morphism of glueings induced by morphisms commuting with the two pairs of open
+immersions. -/
 noncomputable def gluePairMap (hx : f ≫ x = w ≫ f') (hy : g ≫ y = w ≫ g') :
     gluePair f g ⟶ gluePair f' g' :=
   gluePairDesc f g (x ≫ gluePairInl f' g') (y ≫ gluePairInr f' g') <| by
@@ -161,8 +121,8 @@ lemma gluePairInr_gluePairMap :
     gluePairInr f g ≫ gluePairMap w x y hx hy = y ≫ gluePairInr f' g' :=
   gluePairInr_desc _ _ _ _ _
 
-/-- The induced morphism of glueings sends the image of a point `p` of the first leg to the image
-of `x p`. -/
+/-- The induced morphism of glueings sends the image of a point `p` of the first leg to the image of
+`x p`. -/
 lemma gluePairInl_gluePairMap_apply (p : X) :
     gluePairMap w x y hx hy (gluePairInl f g p) = gluePairInl f' g' (x p) := by
   rw [← Scheme.Hom.comp_apply, gluePairInl_gluePairMap, Scheme.Hom.comp_apply]
@@ -173,8 +133,8 @@ lemma gluePairInr_gluePairMap_apply (q : Y) :
     gluePairMap w x y hx hy (gluePairInr f g q) = gluePairInr f' g' (y q) := by
   rw [← Scheme.Hom.comp_apply, gluePairInr_gluePairMap, Scheme.Hom.comp_apply]
 
-/-- If `y ⁻¹ᵁ U` is the image of `g` and the image of `q` under `φ` lies in the range of `a'`,
-then `q` lies in the image of `g`. -/
+/-- If `y ⁻¹ᵁ U` is the image of `g` and the image of `q` under `φ` lies in the range of `a'`, then
+`q` lies in the image of `g`. -/
 private lemma exists_eq_of_apply_mem_opensRange {W B B' G G' A' : Scheme.{u}} {g : W ⟶ B}
     {U : B'.Opens} {y : B ⟶ B'} {b : B ⟶ G} {b' : B' ⟶ G'} {a' : A' ⟶ G'} [IsOpenImmersion a']
     [IsOpenImmersion g] (φ : G ⟶ G') (hU : y ⁻¹ᵁ U = g.opensRange)
@@ -182,9 +142,8 @@ private lemma exists_eq_of_apply_mem_opensRange {W B B' G G' A' : Scheme.{u}} {g
     (h : φ (b q) ∈ a'.opensRange) : ∃ z, g z = q :=
   hU.le (show q ∈ y ⁻¹ᵁ U from hpre _ (hφ ▸ h))
 
-/-- The first leg of the source glueing is the inverse image of the first leg of the target
-glueing, as soon as the common open subscheme is the inverse image of the common open
-subscheme. -/
+/-- The first leg of the source glueing is the inverse image of that of the target if the common
+open subscheme is the inverse image of the common open subscheme. -/
 lemma preimage_opensRange_gluePairInl_gluePairMap
     (hg : y ⁻¹ᵁ g'.opensRange = g.opensRange) :
     gluePairMap w x y hx hy ⁻¹ᵁ (gluePairInl f' g').opensRange =
@@ -200,9 +159,8 @@ lemma preimage_opensRange_gluePairInl_gluePairMap
   · obtain ⟨p, rfl⟩ := ht
     exact ⟨x p, (gluePairInl_gluePairMap_apply w x y hx hy p).symm⟩
 
-/-- The second leg of the source glueing is the inverse image of the second leg of the target
-glueing, as soon as the common open subscheme is the inverse image of the common open
-subscheme. -/
+/-- The second leg of the source glueing is the inverse image of that of the target if the common
+open subscheme is the inverse image of the common open subscheme. -/
 lemma preimage_opensRange_gluePairInr_gluePairMap
     (hf : x ⁻¹ᵁ f'.opensRange = f.opensRange) :
     gluePairMap w x y hx hy ⁻¹ᵁ (gluePairInr f' g').opensRange =
@@ -218,13 +176,13 @@ lemma preimage_opensRange_gluePairInr_gluePairMap
   · obtain ⟨q, rfl⟩ := ht
     exact ⟨y q, (gluePairInr_gluePairMap_apply w x y hx hy q).symm⟩
 
-/-- **The first legs form a cartesian square.** -/
+/-- The first legs form a cartesian square. -/
 lemma isPullback_gluePairInl_gluePairMap (hg : y ⁻¹ᵁ g'.opensRange = g.opensRange) :
     IsPullback x (gluePairInl f g) (gluePairInl f' g') (gluePairMap w x y hx hy) :=
   IsOpenImmersion.isPullback _ _ _ _ (gluePairInl_gluePairMap w x y hx hy)
     (preimage_opensRange_gluePairInl_gluePairMap w x y hx hy hg)
 
-/-- **The second legs form a cartesian square.** -/
+/-- The second legs form a cartesian square. -/
 lemma isPullback_gluePairInr_gluePairMap (hf : x ⁻¹ᵁ f'.opensRange = f.opensRange) :
     IsPullback y (gluePairInr f g) (gluePairInr f' g') (gluePairMap w x y hx hy) :=
   IsOpenImmersion.isPullback _ _ _ _ (gluePairInr_gluePairMap w x y hx hy)
@@ -235,8 +193,8 @@ section Affine
 attribute [local implicit_reducible] CategoryTheory.MorphismProperty
   AlgebraicGeometry.AffineTargetMorphismProperty
 
-/-- The restriction of a morphism to the image of an open immersion is affine as soon as the
-second leg of a cartesian square over that open immersion is. -/
+/-- The restriction of a morphism to the image of an open immersion is affine if its base change
+along that open immersion is. -/
 private lemma isAffineHom_morphismRestrict_of_isPullback {A B A' B' : Scheme.{u}} {m : A ⟶ B}
     {iB : B' ⟶ B} [IsOpenImmersion iB] {iA : A' ⟶ A} {m' : A' ⟶ B'}
     (h : IsPullback iA m' m iB) [IsAffineHom m'] : IsAffineHom (m ∣_ iB.opensRange) := by
@@ -247,9 +205,7 @@ private lemma isAffineHom_morphismRestrict_of_isPullback {A B A' B' : Scheme.{u}
     MorphismProperty.cancel_left_of_respectsIso (P := @IsAffineHom)]
   infer_instance
 
-/-- **A morphism of glueings is affine as soon as its two legs are.**  Affineness is local on
-the target and the two legs of the target glueing cover it; over each of them the morphism is,
-by the two cartesian squares, the corresponding leg of the triple. -/
+/-- A morphism of glueings is affine if its two legs are. -/
 lemma isAffineHom_gluePairMap [IsAffineHom x] [IsAffineHom y]
     (hf : x ⁻¹ᵁ f'.opensRange = f.opensRange) (hg : y ⁻¹ᵁ g'.opensRange = g.opensRange) :
     IsAffineHom (gluePairMap w x y hx hy) := by

@@ -2,59 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/GeometricPointFiber.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Sites.EtalePoint
-public import Mathlib.CategoryTheory.Elements
-public import Mathlib.CategoryTheory.Limits.FinallySmall
-public import Mathlib.CategoryTheory.Limits.Types.Colimits
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import Mathlib.FieldTheory.KrullTopology
 public import SchemeTheory.EtaleCohomology.NeighborhoodsStalksPoints.Basic
-public import SchemeTheory.EtaleCohomology.GaloisActionStalks.Basic
 public import SchemeTheory.TopologiesOnSchemes.Etale.Sites
+import Mathlib.AlgebraicGeometry.Sites.EtalePoint
 import Preliminaries.SetTheory.FiniteType
 
 /-!
 # Stalks on the small étale site
 
-Let `B` be a big étale site containing a scheme `S`, and let `s` be a geometric point of `S`.
-Each object of the small étale site of `S` has a set of lifts of `s`, and these sets form a
-functor to `Type u`; its category of elements is the category of étale neighborhoods of `s`
-inside the chosen site. The stalk of a presheaf on the small étale site at `s` is the colimit
-of the presheaf over that category.
-
 ## Main definitions
 
-* `AlgebraicGeometry.geometricPointFiber`: the functor sending an object of the small étale
-  site to its set of lifts of the geometric point.
-* `AlgebraicGeometry.etaleStalk`: the colimit of a presheaf over those lifts.
+* `AlgebraicGeometry.geometricPointFiber`: the functor of lifts of a geometric point.
+* `AlgebraicGeometry.etaleStalk`: the stalk of a presheaf at a geometric point.
 
 ## Main results
 
-* `AlgebraicGeometry.SmallEtale.toScheme_map_comp`: a morphism of the small étale site commutes
-  with the structure morphisms to `S`.
-* `AlgebraicGeometry.isCofiltered_geometricPointFiber_elements`: the étale neighborhoods form a
+* `AlgebraicGeometry.isCofiltered_geometricPointFiber_elements`: étale neighbourhoods form a
   cofiltered category.
-* `AlgebraicGeometry.geometricPointFiber_initiallySmall`: the étale neighborhoods have a small
-  cofinal subcategory.
-* `AlgebraicGeometry.hasColimitsOfShape_geometricPointFiber`: stalks exist in every category
-  with small colimits in the universe of the schemes, including sets, abelian groups and rings.
-
-## Implementation notes
-
-The stalk is formed in an arbitrary category admitting the relevant colimit, so the same name
-applies to presheaves of sets, abelian groups and rings. Although the objects of the
-neighborhood category live one universe higher, affine refinements give an initially small
-family. We obtain that family from Mathlib's point `AlgebraicGeometry.Scheme.pointSmallEtale`
-of the small étale site: every affine refinement fits below the chosen site's cutoff, because
-its size is at most that of the base. Thus ordinary set- and ring-valued stalks need no extra
-colimit-existence assumption.
+* `AlgebraicGeometry.geometricPointFiber_initiallySmall`: this category has a small initial
+  subcategory.
 
 ## References
 
@@ -72,8 +43,8 @@ namespace AlgebraicGeometry
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : GeometricPoint S)
 
-/-- A morphism of the small étale site of `S` commutes with the structure morphisms to `S`. -/
-public theorem SmallEtale.toScheme_map_comp {U V : SmallEtale B S hS} (f : U ⟶ V) :
+/-- The morphisms of the small étale site of `S` are morphisms over `S`. -/
+theorem SmallEtale.toScheme_map_comp {U V : SmallEtale B S hS} (f : U ⟶ V) :
     (SmallEtale.toScheme B S hS).map f ≫ B.inclusion.map V.obj.hom =
       B.inclusion.map U.obj.hom := by
   change B.inclusion.map ((SmallEtale.inclusion B S hS).map f).left ≫
@@ -81,21 +52,18 @@ public theorem SmallEtale.toScheme_map_comp {U V : SmallEtale B S hS} (f : U ⟶
   simpa only [SmallEtale.inclusion, ObjectProperty.ι_obj, ← Functor.map_comp] using
     congrArg B.inclusion.map (Over.w ((SmallEtale.inclusion B S hS).map f))
 
-/-- The lifts of a geometric point to objects of the small étale site, i.e. the functor
-
-`u : S_étale ⟶ Sets`, `U ↦ {ū such that (U, ū) is an étale neighbourhood of s̄}`
-
-sending `U` to the morphisms `s̄ ⟶ U` over `S`. -/
+/-- The functor `U ↦ Hom_S(s, U)` from the small étale site of `S` to sets, for a geometric point
+`s`. Its elements are the étale neighbourhoods of `s`. -/
 @[implicit_reducible, stacks 04FM "the functor `u : U ↦ |U_s̄|`"]
-public def geometricPointFiber : SmallEtale B S hS ⥤ Type u where
+def geometricPointFiber : SmallEtale B S hS ⥤ Type u where
   obj U := {p : s.source ⟶ (SmallEtale.toScheme B S hS).obj U //
     p ≫ B.inclusion.map U.obj.hom = s.hom}
-  map {U V} f := ↾ (fun p => ⟨p.1 ≫ (SmallEtale.toScheme B S hS).map f, by
+  map {U V} f := ↾ (fun p ↦ ⟨p.1 ≫ (SmallEtale.toScheme B S hS).map f, by
     rw [Category.assoc, SmallEtale.toScheme_map_comp, p.2]⟩)
   map_id U := by ext; simp
   map_comp f g := by ext; simp
 
-/-- Forget the size cutoff on an étale neighborhood. -/
+/-- The functor from the étale neighbourhoods in the chosen site to all étale neighbourhoods. -/
 private def neighborhoodInclusion : (geometricPointFiber B S hS s).Elements ⥤
     (Scheme.pointSmallEtale s.hom).fiber.Elements where
   obj U := .mk (obj := MorphismProperty.Over.mk _ (B.inclusion.map U.obj.obj.hom) U.obj.property)
@@ -107,15 +75,15 @@ private def neighborhoodInclusion : (geometricPointFiber B S hS s).Elements ⥤
 
 private instance : (neighborhoodInclusion B S hS s).Faithful where
   map_injective h := Functor.Elements.hom_ext <| ObjectProperty.hom_ext _ <|
-    Over.OverMorphism.ext <| ObjectProperty.hom_ext _ <| congrArg (fun k => k.hom.left) h
+    Over.OverMorphism.ext <| ObjectProperty.hom_ext _ <| congrArg (fun k ↦ k.hom.left) h
 
 private instance : (neighborhoodInclusion B S hS s).Full where
   map_surjective f :=
     ⟨Functor.Elements.homMk (ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk f.hom.left)
-      (ObjectProperty.hom_ext _ f.hom.w))) (Subtype.ext (congrArg (fun k => k.left) f.map_val)),
+      (ObjectProperty.hom_ext _ f.hom.w))) (Subtype.ext (congrArg (fun k ↦ k.left) f.map_val)),
       Functor.Elements.hom_ext (MorphismProperty.Over.Hom.ext rfl)⟩
 
-/-- Every neighborhood has an affine refinement inside the chosen size cutoff. -/
+/-- Every étale neighbourhood has a refinement by an affine one in the chosen site. -/
 private theorem exists_neighborhood_refinement
     (U : (Scheme.pointSmallEtale s.hom).fiber.Elements) :
     ∃ V, IsAffine ((SmallEtale.toScheme B S hS).obj V.1) ∧
@@ -140,44 +108,85 @@ private theorem exists_neighborhood_refinement
     ⟨Functor.Elements.homMk (MorphismProperty.Over.homMk j rfl (by trivial))
       (Over.OverMorphism.ext hy)⟩⟩
 
-/-- The étale neighborhoods of a geometric point inside the chosen site are cofiltered: two
-neighborhoods are both refined by a third, and two morphisms of neighborhoods are equalized by
-a further refinement. -/
-public instance isCofiltered_geometricPointFiber_elements :
+/-- The category of étale neighbourhoods of a geometric point is cofiltered. -/
+instance isCofiltered_geometricPointFiber_elements :
     IsCofiltered (geometricPointFiber B S hS s).Elements :=
   IsCofiltered.of_exists_of_isCofiltered_of_fullyFaithful
     (neighborhoodInclusion B S hS s)
-    (fun U => (exists_neighborhood_refinement B S hS s U).imp fun _ h => h.2)
+    (fun U ↦ (exists_neighborhood_refinement B S hS s U).imp fun _ h ↦ h.2)
 
-/-- The neighborhoods of a geometric point in the chosen small étale site admit a
-universe-`u` cofinal subcategory. -/
+/-- The category of étale neighbourhoods of a geometric point has a small initial subcategory. -/
 @[stacks 040R "small neighborhood basis"]
-public instance geometricPointFiber_initiallySmall :
+instance geometricPointFiber_initiallySmall :
     InitiallySmall.{u} (geometricPointFiber B S hS s).Elements := by
   let G := neighborhoodInclusion B S hS s
   obtain ⟨T, hT, h⟩ := InitiallySmall.exists_small_weakly_initial_set.{u}
     (Scheme.pointSmallEtale s.hom).fiber.Elements
-  choose V _hVaff hV using fun t : T => exists_neighborhood_refinement B S hS s t.1
+  choose V _hVaff hV using fun t : T ↦ exists_neighborhood_refinement B S hS s t.1
   have : Small.{u} T := hT
   apply initiallySmall_of_small_weakly_initial_set (Set.range V)
   intro U
   obtain ⟨t, ht, ⟨f⟩⟩ := h (G.obj U)
   exact ⟨V ⟨t, ht⟩, Set.mem_range_self _, ⟨G.preimage ((hV ⟨t, ht⟩).some ≫ f)⟩⟩
 
-/-- The opposite of the category of étale neighborhoods of a geometric point has colimits in
-every category with small colimits. -/
-public instance hasColimitsOfShape_geometricPointFiber {A : Type v} [Category.{w} A]
+/-- Colimits over the étale neighbourhoods of a geometric point exist in a category with small
+colimits. -/
+instance hasColimitsOfShape_geometricPointFiber {A : Type v} [Category.{w} A]
     [HasColimitsOfSize.{u, u} A] :
     HasColimitsOfShape (geometricPointFiber B S hS s).Elementsᵒᵖ A :=
   hasColimitsOfShape_of_finallySmall _ _
 
-/-- The stalk of a presheaf on the small étale site at a geometric point, as the colimit over
-its étale neighborhoods. -/
+/-- A morphism of étale neighbourhoods is a morphism of `S`-schemes that respects the lifts of the
+geometric point. -/
+def etaleNeighborhoodHom
+    (U V : (geometricPointFiber B S hS s).Elements)
+    (f : (SmallEtale.toScheme B S hS).obj U.1 ⟶
+      (SmallEtale.toScheme B S hS).obj V.1)
+    (hf : f ≫ B.inclusion.map V.1.obj.hom = B.inclusion.map U.1.obj.hom)
+    (hp : U.2.1 ≫ f = V.2.1) : U ⟶ V :=
+  ⟨ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk f) (ObjectProperty.hom_ext _ hf)),
+    Subtype.ext hp⟩
+
+/-- Morphisms of étale neighbourhoods are equal if the morphisms of schemes are. -/
+lemma etaleNeighborhoodHom_ext
+    {B : BigEtaleSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {s : GeometricPoint S}
+    {U V : (geometricPointFiber B S hS s).Elements} {f g : U ⟶ V}
+    (h : (SmallEtale.toScheme B S hS).map f.1 = (SmallEtale.toScheme B S hS).map g.1) :
+    f = g := by
+  apply Functor.Elements.hom_ext
+  apply ObjectProperty.hom_ext
+  apply Over.OverMorphism.ext
+  apply ObjectProperty.hom_ext
+  exact h
+
+/-- Let `j : Spec R ⟶ S` be an open immersion, `f : Y ⟶ S` a morphism and `p : Spec K ⟶ Y` a point
+of `Y` over a point of `Spec R`. Then `p` factors through an affine open `Spec C` of `Y` whose image
+is in that of `Spec R`. -/
+theorem Scheme.exists_affine_factorization {S Y : Scheme.{u}} {R : CommRingCat.{u}} {K : Type u}
+    [Field K] (j : Spec R ⟶ S) [IsOpenImmersion j] (f : Y ⟶ S) (p : Spec (.of K) ⟶ Y)
+    (p₀ : Spec (.of K) ⟶ Spec R) (hp : p₀ ≫ j = p ≫ f) :
+    ∃ (C : CommRingCat.{u}) (i : Spec C ⟶ Y) (_ : IsOpenImmersion i) (g : Spec C ⟶ Spec R)
+      (q : Spec (.of K) ⟶ Spec C), g ≫ j = i ≫ f ∧ q ≫ i = p ∧ q ≫ g = p₀ := by
+  have hx : p default ∈ f ⁻¹ᵁ j.opensRange :=
+    ⟨p₀ default, congrArg (fun q : Spec (.of K) ⟶ S ↦ q default) hp⟩
+  obtain ⟨C, i, hi, hxC, hC⟩ := Scheme.exists_affine_mem_range_and_range_subset hx
+  let g : Spec C ⟶ Spec R := IsOpenImmersion.lift j (i ≫ f) (by
+    rintro _ ⟨z, rfl⟩
+    exact hC ⟨z, rfl⟩)
+  let q : Spec (.of K) ⟶ Spec C := IsOpenImmersion.lift i p (by
+    rintro _ ⟨z, rfl⟩
+    obtain rfl : z = default := Subsingleton.elim _ _
+    exact hxC)
+  have hg : g ≫ j = i ≫ f := IsOpenImmersion.lift_fac _ _ _
+  have hq : q ≫ i = p := IsOpenImmersion.lift_fac _ _ _
+  refine ⟨C, i, hi, g, q, hg, hq, (cancel_mono j).1 ?_⟩
+  rw [Category.assoc, hg, ← Category.assoc, hq, hp]
+
+/-- The stalk of a presheaf on the small étale site at a geometric point: the colimit of its values
+on étale neighbourhoods. -/
 @[stacks 040R]
-public def etaleStalk {A : Type v} [Category.{w} A] (F : (SmallEtale B S hS)ᵒᵖ ⥤ A)
+def etaleStalk {A : Type v} [Category.{w} A] (F : (SmallEtale B S hS)ᵒᵖ ⥤ A)
     [HasColimit ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ F)] : A :=
   colimit ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ F)
 
 end AlgebraicGeometry
-
-end

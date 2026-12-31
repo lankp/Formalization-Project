@@ -2,99 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistChartLocality/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.ProjTwistMono.Trivialized
+public import SchemeTheory.Varieties.TwistedSheaf.ZeroDimensionalTensor
+public import SchemeTheory.Varieties.CurveTensorEulerUnit.Symmetry
+public import SchemeTheory.Divisors.TwistedSheaf.PushforwardTwist
+public import SchemeTheory.Divisors.TwistedSheaf.DifferenceSequences
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessDevissage.Basic
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.Descent.Finite
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
+public import Preliminaries.CommutativeAlgebra.ColimitPresentation.FinitePresentation
+public import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux1
+public import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux4
 public import SchemeTheory.ConstructionsOfSchemes.ProjModelStructureMap.TwistTransport
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Twist.Comparison
+public import SchemeTheory.GroupoidSchemes.IdealSheafComap
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Flat
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Isomorphism
+public import SchemeTheory.LimitsOfSchemes.FlatImageSystem
+public import SchemeTheory.LimitsOfSchemes.ImageSystemComparison
+public import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
+public import SchemeTheory.MorphismsOfSchemes.Flat.SchemeTheoreticImage
 
 /-!
-# The twist transport of a coefficient extension, reduced to the standard charts
+# The comparison map of twists for a coefficient extension, on standard opens
 
-The twist transport for a change of coefficient ring of a polynomial algebra is carried, in this
-library, by the hypothesis `DCAG.ProjectiveCohomology.HasPolyTwistTransport`: that the inverse
-image along `DCAG.ProjectiveCohomology.projModelMap` of the twisting sheaf of `ℤ[T₀, …, Tₙ]` is
-isomorphic to the twisting sheaf of `S[T₀, …, Tₙ]`, in every degree. Six tags hang off it. This
-file reduces it to a chart-local statement.
-
-That hypothesis is weaker than Tag 01N2's twist assertion, which is about the canonical
-comparison for an arbitrary graded algebra and an arbitrary base change, and nothing here or
-downstream of it carries that tag.
-
-Two steps, both of them changes of form rather than mathematics.
-
-First, `projModelMap n f` is by definition `AlgebraicGeometry.Proj.map` of the graded map
-`DCAG.ProjectiveCohomology.polyGradedMap`, and `DCAG.ProjTwistComparison.twistMap` is a
-morphism of exactly the shape the hypothesis asks for an isomorphism of — its target is the
-twisting sheaf itself, not an inverse image of it along the inclusion of a domain of definition.
-So the hypothesis follows from invertibility of that comparison map, with nothing to transport.
-
-Second, invertibility of a morphism of sheaves of modules is local on the base, and for a graded
-map whose domain of definition is everything the standard opens `D₊(ψ f)` with `f` homogeneous of
-positive degree cover the base. So invertibility of the comparison map follows from invertibility
-of each of its restrictions to such an open.
+Let `S` be a commutative ring. The inverse image of the twisting sheaf of `Proj ℤ[T₀, …, Tₙ]` on
+`Proj S[T₀, …, Tₙ]` is the twisting sheaf if the comparison map is an isomorphism. It is one if its
+restrictions to the standard opens `D₊(ψ f)`, with `f` homogeneous of positive degree, are.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TwistChartLocality.hasPolyTwistTransport_of_isIso_twistMap`:
-  **the bridge to the carried hypothesis.** If the comparison map of
-  `DCAG.ProjectiveCohomology.polyGradedMap` at `ULift ℤ → S` is invertible in every degree,
-  then `DCAG.ProjectiveCohomology.HasPolyTwistTransport` holds.
-
-## What this does not prove
-
-The reduction below is **not** the one that discharges
-`DCAG.ProjectiveCohomology.HasPolyTwistTransport`, and **no project tag attribute is attached
-here.** The hypothesis of the reduction is strictly stronger than its conclusion.
-`HasPolyTwistTransport` is proved in
-`library/SchemeTheory/ConstructionsOfSchemes/TwistChartLocality/ChartGamma.lean`, by
-`DCAG.AlgebraicGeometry.TwistChartLocality.hasPolyTwistTransport`, along the chain the
-implementation notes below describe.
-
-The chart-local statement this file envisaged runs as follows. By
-`DCAG.AlgebraicGeometry.TwistChartLocality.map_homEquiv_symm` the restriction of the
-comparison map to a chart is again an inverse adjoint transpose, of a morphism built from
-`DCAG.ProjTwistComparison.pushforwardTwistMap`, which has a formula on sections; by
-`DCAG.AlgebraicGeometry.TwistChartLocality.isIso_transpose_of_isIso_extension` such a
-transpose over an affine base is invertible as soon as the base change of its global sections
-is; and the base change of the global sections in question is
-`DCAG.ProjStandardOpenBaseChange.standardOpenBaseChange`, read in the chart-sections model
-through `DCAG.AlgebraicGeometry.TwistAwayBridge.twistAwayEquiv`. The steps still missing
-between those are listed in the implementation notes.
-
-## Implementation notes
-
-The reduction is stated for a hypothesis `DCAG.AlgebraicGeometry.ProjShared.mapDomain 𝒜 ℬ ψ =
-⊤` rather than for `ℬ₊ ≤ 𝒜₊.map ψ`, which is what `AlgebraicGeometry.Proj.map` takes: the two
-say the same thing, but only the first is in the form
-`DCAG.AlgebraicGeometry.ProjShared.mem_mapDomain_iff` consumes, and that membership
-characterisation is exactly the cover.
-
-The reduction below is stated for the *restrictions* to the standard opens, and that is not the
-form the chart algebra is available in. The chain that discharges it therefore does not pass
-through this file: `library/SchemeTheory/ConstructionsOfSchemes/TwistChartLocality/AwayChart.lean`
-changes the
-form to the inverse images along the chart spectra `AlgebraicGeometry.Proj.awayι`, which are
-morphisms out of literal affine spectra, and from there
-
-* `library/SchemeTheory/ConstructionsOfSchemes/TwistChartLocality/ChartTranspose.lean` identifies
-  the chart
-  inverse image of the comparison map with an inverse adjoint transpose along `Spec.map` of the
-  chart ring homomorphism, which removes both the conjugation this file used to record as owed
-  and the transport along `AlgebraicGeometry.Scheme.isoSpec`, the chart being a spectrum on the
-  nose rather than only up to isomorphism;
-* `library/SchemeTheory/ConstructionsOfSchemes/TwistChartLocality/ChartQcoh.lean` discharges the
-  quasi-coherence of the two inverse images;
-* `library/SchemeTheory/ConstructionsOfSchemes/TwistChartLocality/ChartBaseChange.lean` discharges
-  the
-  invertibility of the coefficient extension of the chart comparison, for `f` of degree one.
-
-* `library/SchemeTheory/ConstructionsOfSchemes/TwistChartLocality/ChartGamma.lean` identifies the
-  global
-  sections of that transpose with the algebraic map of degree-zero localizations
-  `𝒜(n)₍f₎ → ℬ(n)₍ψ f₎`, and closes the chain.
+* `DCAG.AlgebraicGeometry.TwistChartLocality.hasPolyTwistTransport_of_isIso_twistMap`: The inverse
+  image of the twisting sheaf of the integral model is the twisting sheaf of `Proj S[T₀, …, Tₙ]` if
+  the comparison map is an isomorphism in every degree.
 
 ## References
 
@@ -107,6 +54,7 @@ morphisms out of literal affine spectra, and from there
 
 open AlgebraicGeometry CategoryTheory HomogeneousIdeal
 open DCAG.AlgebraicGeometry.ProjShared
+open DCAG.AlgebraicGeometry.ProjPolyChart (integralCoeffHom)
 
 namespace DCAG.AlgebraicGeometry.TwistChartLocality
 
@@ -117,7 +65,7 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 universe u
 
-/-! ### The bridge to the carried hypothesis -/
+/-! ### The transport of the twists -/
 
 section Transport
 
@@ -125,21 +73,15 @@ open DCAG.ProjectiveCohomology
 
 variable (S : Type u) [CommRing S] (n : ℕ)
 
-/-- **The carried hypothesis of the twist transport follows from invertibility of the comparison
-map.** `DCAG.ProjectiveCohomology.projModelMap` is `AlgebraicGeometry.Proj.map` of
-`DCAG.ProjectiveCohomology.polyGradedMap`, and the target of
-`DCAG.ProjTwistComparison.twistMap` is the twisting sheaf itself, so an invertible comparison
-map is literally the isomorphism that
-`DCAG.ProjectiveCohomology.HasPolyTwistTransport` asserts to exist. -/
-public theorem hasPolyTwistTransport_of_isIso_twistMap
+/-- The inverse image of the twisting sheaf of the integral model is the twisting sheaf of `Proj
+S[T₀, …, Tₙ]` if the comparison map is an isomorphism in every degree. -/
+theorem hasPolyTwistTransport_of_isIso_twistMap
     (h : ∀ d : ℤ, IsIso (DCAG.ProjTwistComparison.twistMap
-      (polyGradedMap (Fin (n + 1)) (fromULiftInt S))
-      (irrelevant_le_map_polyGradedMap (Fin (n + 1)) (fromULiftInt S)) d)) :
+      (polyGradedMap (Fin (n + 1)) (integralCoeffHom S))
+      (irrelevant_le_map_polyGradedMap (Fin (n + 1)) (integralCoeffHom S)) d)) :
     HasPolyTwistTransport S n := by
-  refine fun d => ⟨@asIso _ _ _ _ _ (h d)⟩
+  refine fun d ↦ ⟨@asIso _ _ _ _ _ (h d)⟩
 
 end Transport
 
 end DCAG.AlgebraicGeometry.TwistChartLocality
-
-end

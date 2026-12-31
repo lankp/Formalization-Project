@@ -2,83 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentClosure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentGrothendieck
 public import SchemeTheory.Descent.SectionUniverseLiftColimits
-public import Mathlib.CategoryTheory.ObjectProperty.FiniteProducts
-public import Mathlib.CategoryTheory.Preadditive.Biproducts
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Biproducts
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Closure of quasi-coherence under finite products
+# Finite products of quasi-coherent modules on a site
 
-Stacks 03M1 asserts that quasi-coherent modules on an algebraic space are closed, inside all
-modules, under kernels, cokernels, extensions, direct sums and arbitrary colimits; the four
-clauses that `AlgebraicGeometry.Space.quasicoherentSheaves_abelian_of_closure` and
-`AlgebraicGeometry.Space.quasicoherentSheaves_isGrothendieckAbelian_of_closure` consume are
-closure under kernels, cokernels, finite products and filtered colimits.  This file proves the
-third of them, for an arbitrary ringed site, from the single geometric input that *having a
-global presentation is stable under restriction along a morphism of the site*.
-
-## Main definitions
-
-* the universe-lift functor `SheafOfModules.uliftForPresentationFunctor` is
-  `SheafOfModules.uliftForPresentation` of the sections of a sheaf of modules, as a functor; its
-  action on morphisms is the existing `SheafOfModules.uliftForPresentationMap`.
+The quasi-coherent modules on a ringed site are closed under finite products if global presentations
+restrict along the morphisms of the site.
 
 ## Main results
 
-* `CategoryTheory.Limits.isColimitCokernelCoforkBiprodMap`: in a preadditive category, a binary
-  biproduct of two cokernel coforks is a cokernel cofork.
-* `SheafOfModules.HasGlobalPresentation.biprod`: a binary biproduct of modules with global
-  presentations has a global presentation.  This is unconditional.
-* `SheafOfModules.IsQuasicoherentOnSite.biprod`: a binary biproduct of quasi-coherent modules is
-  quasi-coherent, given restriction-stability of global presentations.
-* `SheafOfModules.isClosedUnderBinaryProducts_isQuasicoherentOnSite`,
-  `SheafOfModules.isClosedUnderBinaryCoproducts_isQuasicoherentOnSite` and
-  `SheafOfModules.isClosedUnderFiniteProducts_isQuasicoherentOnSite`: the same statement as the
-  three `CategoryTheory.ObjectProperty` closure classes, and
-  `SheafOfModules.IsQuasicoherentOnSite.coprod` for the direct sum of two modules.
-
-## Implementation notes
-
-Quasi-coherence is `SheafOfModules.IsQuasicoherentOnSite`, Stacks 03DL(6), and a global
-presentation is `SheafOfModules.HasGlobalPresentation`, Stacks 03DE(6); nothing is restated.
-
-A binary product of sheaves of modules is a binary biproduct — the category is preadditive and
-has all finite limits — so the whole argument is carried out for
-`CategoryTheory.Limits.biprod`, which is simultaneously the product the `ObjectProperty` class
-asks about and the coproduct that a presentation is assembled from.  Concretely: the two
-presenting families of copies of the structure sheaf add up to one family indexed by the sum of
-the two index types, by the existing
-`SheafOfModules.isColimitCofanSumOfBinaryCofan`; the biproduct of the two presenting cokernel
-coforks is a cokernel cofork, which is `isColimitCokernelCoforkBiprodMap` and needs only
-preadditivity; and the universe lift of a biproduct is the biproduct of the universe lifts,
-because that lift preserves finite limits — it is the sectionwise `ULift` of abelian groups, so
-this is `CategoryTheory.Limits.preservesFiniteLimits_of_reflects_of_preserves` applied to the
-faithful inclusion of sheaves of modules into presheaves of abelian groups.
-
-Restriction-stability of global presentations is a hypothesis and not a theorem here.  It is the
-one thing the refinement step needs and the one thing that is not formal: `M` and `N` are
-presented on two possibly different coverings of an object `U`, the intersection of the two
-covering sieves is covering because a Grothendieck topology is closed under binary
-intersections, but the members of the intersection are arrows factoring through members of the
-two given families, so both presentations have to be transported along those factorizations.
-The statement of the hypothesis is literally that of
-`DCAG.SheafOfModules.hasGlobalPresentation_overMap` in
-`DCAG.Ch18.Sec23.QuasicoherenceLocalOnCover`, and it is discharged by a one-line
-application in
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentFiniteProducts`, which turns
-the three closure theorems below into unconditional instances.
-
-No `@[stacks 03M1]` tag is carried: every statement about quasi-coherence here is conditional on
-that hypothesis, and 03M1 has no finite-product clause of its own — the clause it does have is
-about arbitrary direct sums, which no refinement of coverings can reach, since a Grothendieck
-topology is not closed under infinite intersections.
+* `CategoryTheory.Limits.isColimitCokernelCoforkBiprodMap`: the biproduct of two cokernel coforks is
+  a cokernel cofork.
+* `SheafOfModules.HasGlobalPresentation.biprod`: the biproduct of two modules with global
+  presentations has a global presentation.
+* `SheafOfModules.IsQuasicoherentOnSite.biprod`,
+  `SheafOfModules.isClosedUnderFiniteProducts_isQuasicoherentOnSite`: closure under biproducts and
+  finite products.
 
 ## References
 
@@ -86,7 +37,6 @@ topology is not closed under infinite intersections.
 * [Stacks Project, Tag 0GNB](https://stacks.math.columbia.edu/tag/0GNB)
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 * [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
-* [Stacks Project, Tag 077V](https://stacks.math.columbia.edu/tag/077V)
 -/
 
 @[expose] public section
@@ -101,6 +51,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 variable {R : Sheaf J RingCat.{r}}
 
+/-- The universe lift of sheaves of modules preserves finite limits. -/
 instance uliftForPresentationFunctor_preservesFiniteLimits :
     PreservesFiniteLimits (uliftForPresentationFunctor.{u, v, r, m, t} (R := R)) := by
   let G := SheafOfModules.forget.{max t m} R ⋙ PresheafOfModules.toPresheaf R.obj
@@ -120,7 +71,7 @@ namespace CategoryTheory.Limits
 
 variable {D : Type u} [Category.{v} D] [Preadditive D]
 
-/-- The biproduct of two composable pairs of morphisms with zero composite has zero composite. -/
+/-- The biproduct of two pairs of morphisms with zero composite has zero composite. -/
 theorem biprod_map_comp_biprod_map_eq_zero {Q₁ P₁ N₁ Q₂ P₂ N₂ : D}
     [HasBinaryBiproduct Q₁ Q₂] [HasBinaryBiproduct P₁ P₂] [HasBinaryBiproduct N₁ N₂]
     {a₁ : Q₁ ⟶ P₁} {b₁ : P₁ ⟶ N₁} {a₂ : Q₂ ⟶ P₂} {b₂ : P₂ ⟶ N₂}
@@ -130,7 +81,7 @@ theorem biprod_map_comp_biprod_map_eq_zero {Q₁ P₁ N₁ Q₂ P₂ N₂ : D}
   · rw [comp_zero, biprod.inl_map_assoc, biprod.inl_map, ← Category.assoc, h₁, zero_comp]
   · rw [comp_zero, biprod.inr_map_assoc, biprod.inr_map, ← Category.assoc, h₂, zero_comp]
 
-/-- A binary biproduct of two cokernel coforks is a cokernel cofork. -/
+/-- The biproduct of two cokernel coforks is a cokernel cofork. -/
 noncomputable def isColimitCokernelCoforkBiprodMap {Q₁ P₁ N₁ Q₂ P₂ N₂ : D}
     [HasBinaryBiproduct Q₁ Q₂] [HasBinaryBiproduct P₁ P₂] [HasBinaryBiproduct N₁ N₂]
     {a₁ : Q₁ ⟶ P₁} {b₁ : P₁ ⟶ N₁} {a₂ : Q₂ ⟶ P₂} {b₂ : P₂ ⟶ N₂}
@@ -164,8 +115,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
 private instance : HasBinaryBiproducts (SheafOfModules.{m} R) :=
   HasBinaryBiproducts.of_hasBinaryProducts
 
-/-- A functor preserving finite limits between preadditive categories sends a binary biproduct to
-the binary biproduct of the images. -/
+/-- A functor preserving finite limits between preadditive categories preserves binary biproducts.
+-/
 private noncomputable def mapBiprodOfPreservesFiniteLimits {D E : Type*} [Category D] [Category E]
     [Preadditive D] [Preadditive E] [HasBinaryBiproducts E] (F : D ⥤ E) [PreservesFiniteLimits F]
     [F.PreservesZeroMorphisms] (M N : D) [HasBinaryBiproduct M N] :
@@ -173,10 +124,7 @@ private noncomputable def mapBiprodOfPreservesFiniteLimits {D E : Type*} [Catego
   have := preservesBinaryBiproducts_of_preservesBinaryProducts F
   F.mapBiprod M N
 
-/-- A binary biproduct of two sheaves of modules with global presentations has a global
-presentation: the two presenting families of copies of the structure sheaf become one family
-indexed by the sum of the two index types, and the biproduct of the two presenting cokernel
-coforks is again one. -/
+/-- The biproduct of two sheaves of modules with global presentations has a global presentation. -/
 theorem HasGlobalPresentation.biprod {M N : SheafOfModules.{m} R} [HasBinaryBiproduct M N]
     (hM : M.HasGlobalPresentation) (hN : N.HasGlobalPresentation) :
     (M ⊞ N).HasGlobalPresentation := by
@@ -197,15 +145,13 @@ theorem HasGlobalPresentation.biprod {M N : SheafOfModules.{m} R} [HasBinaryBipr
   · exact (isColimitCokernelCoforkBiprodMap hab₁ hb₁ hab₂ hb₂).ofIsoColimit
       (Cofork.ext e.symm rfl)
 
-/-- Restriction to a slice of the site preserves finite limits, hence binary biproducts: it is
-the direct image along `CategoryTheory.Over.forget`. -/
+/-- Restriction to a slice of the site preserves finite limits. -/
 theorem preservesFiniteLimits_overFunctor (R : Sheaf J RingCat.{r}) (X : C) :
     PreservesFiniteLimits (overFunctor.{m} R X) :=
   preservesFiniteLimits_pushforward _
 
-/-- If the restrictions of `M` and of `N` to a slice of the site have global presentations, so
-does the restriction of their biproduct: restriction preserves finite limits, hence biproducts,
-and a biproduct of globally presented modules is globally presented. -/
+/-- The restriction of a biproduct to a slice of the site has a global presentation if those of the
+two modules have. -/
 theorem HasGlobalPresentation.over_biprod {M N : SheafOfModules.{m} R}
     [HasBinaryBiproduct M N] (X : C)
     (hM : (M.over X).HasGlobalPresentation) (hN : (N.over X).HasGlobalPresentation) :
@@ -216,13 +162,8 @@ theorem HasGlobalPresentation.over_biprod {M N : SheafOfModules.{m} R}
     (mapBiprodOfPreservesFiniteLimits (overFunctor.{m} R X) M N).symm
     (HasGlobalPresentation.biprod.{max u v, v, r, m} hM hN)
 
-/-- Quasi-coherence is stable under binary biproducts, as soon as having a global presentation
-is stable under restriction along an arbitrary morphism of the site.
-
-The hypothesis is the only non-formal input: `M` and `N` are presented on possibly different
-coverings of an object `U`, and the intersection of the two covering sieves is covering, but
-its members are arrows factoring through members of the two given families, so the two
-presentations have to be moved along those factorizations. -/
+/-- The biproduct of two quasi-coherent modules is quasi-coherent, if global presentations restrict
+along the morphisms of the site. -/
 theorem IsQuasicoherentOnSite.biprod
     (hres : ∀ (M : SheafOfModules.{m} R) {X Y : C}, (X ⟶ Y) →
       (M.over Y).HasGlobalPresentation → (M.over X).HasGlobalPresentation)
@@ -253,8 +194,8 @@ theorem IsQuasicoherentOnSite.biprod
 section Closure
 
 variable (R) in
-/-- Quasi-coherence of sheaves of modules on a site is closed under binary products, as soon as
-having a global presentation is stable under restriction along a morphism of the site. -/
+/-- The quasi-coherent modules on a site are closed under binary products, if global presentations
+restrict along the morphisms of the site. -/
 theorem isClosedUnderBinaryProducts_isQuasicoherentOnSite
     (hres : ∀ (M : SheafOfModules.{m} R) {X Y : C}, (X ⟶ Y) →
       (M.over Y).HasGlobalPresentation → (M.over X).HasGlobalPresentation) :
@@ -269,13 +210,8 @@ theorem isClosedUnderBinaryProducts_isQuasicoherentOnSite
     exact IsQuasicoherentOnSite.biprod hres (hG ⟨WalkingPair.left⟩) (hG ⟨WalkingPair.right⟩))
 
 variable (R) in
-/-- Quasi-coherence of sheaves of modules on a site is closed under binary coproducts, as soon
-as having a global presentation is stable under restriction along a morphism of the site.
-
-A binary coproduct of sheaves of modules is a binary biproduct, so this is the same statement
-as closure under binary products; it is the binary case of the direct-sum clause of
-Stacks 03M1. -/
-@[ega "0 5.1.3" "special case"]
+/-- The quasi-coherent modules on a site are closed under binary coproducts, if global presentations
+restrict along the morphisms of the site. -/
 theorem isClosedUnderBinaryCoproducts_isQuasicoherentOnSite
     (hres : ∀ (M : SheafOfModules.{m} R) {X Y : C}, (X ⟶ Y) →
       (M.over Y).HasGlobalPresentation → (M.over X).HasGlobalPresentation) :
@@ -291,12 +227,8 @@ theorem isClosedUnderBinaryCoproducts_isQuasicoherentOnSite
     exact IsQuasicoherentOnSite.biprod hres (hG ⟨WalkingPair.left⟩) (hG ⟨WalkingPair.right⟩))
 
 variable (R) in
-/-- **Stacks 03M1, finite products, reduced to restriction-stability of global presentations.**
-Quasi-coherence of sheaves of modules on a site is closed under finite products.
-
-This is the third of the four closure properties that
-`SheafOfModules.abelian_fullSubcategory_isQuasicoherentOnSite` consumes.  Closure under the
-empty product is `SheafOfModules.isQuasicoherentOnSite_containsZero` and is unconditional. -/
+/-- The quasi-coherent modules on a site are closed under finite products, if global presentations
+restrict along the morphisms of the site. -/
 theorem isClosedUnderFiniteProducts_isQuasicoherentOnSite
     (hres : ∀ (M : SheafOfModules.{m} R) {X Y : C}, (X ⟶ Y) →
       (M.over Y).HasGlobalPresentation → (M.over X).HasGlobalPresentation) :

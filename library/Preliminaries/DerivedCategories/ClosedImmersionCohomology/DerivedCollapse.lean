@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedImmersionCohomology/DerivedCollapse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
+public import Mathlib.CategoryTheory.Sites.EpiMono
+public import Mathlib.Geometry.RingedSpace.OpenImmersion
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import Preliminaries.DerivedCategories.DerivedCategory.CompositionComparisonIso
 public import Preliminaries.DerivedCategories.DerivedCategory.CompositionOfRightDerivedFunctors
@@ -13,43 +17,18 @@ public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.SheafifiedCoho
 public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationComparison
 
 /-!
-# Collapsing the derived functor of a composite along an exact functor with acyclic values
+# Right derived functors of a composition with an exact functor
 
-Let `F : 𝒜 ⥤ ℬ` be an exact additive functor and `G : ℬ ⥤ 𝒞` an additive functor. The right
-derived functors of the composite split,
-
-`Rⁿ(G ∘ F) ≅ F ⋙ Rⁿ G`,
-
-as soon as `F` carries injective objects of `𝒜` to objects that are *right acyclic* for `G`.
-That hypothesis is strictly weaker than asking `F` to preserve injective objects, which is what
-`DCAG.Cohomology.CompositeRightDerived.compRightDerivedNatIso` assumes: an injective object is
-right acyclic for every additive functor, so preservation of injectives implies acyclicity of
-the values, and the converse fails. The weaker hypothesis is the one available for the
-pushforward of sheaves of modules, where [Stacks, Tag 01EX] part (2) gives acyclicity of `f_*I`
-for the sections functor while `f_*` genuinely does not preserve injectives.
+Let `F : A ⥤ B` and `G : B ⥤ D` be additive functors of abelian categories such that `F` maps
+injective objects to right `G`-acyclic objects. Then `R(G ∘ F) ≅ RG ∘ RF`, and
+`Rⁿ(G ∘ F) ≅ Rⁿ G ∘ F` if `F` is exact.
 
 ## Main results
 
-* `DCAG.Cohomology.AcyclicCollapse.isIso_derivedComposition`: the canonical comparison
-  `R(G ∘ F) ⟶ RG ∘ RF` of [Stacks, Tag 05T2] on the bounded below derived categories is
-  invertible under the acyclicity hypothesis. This is [Stacks, Tag 015M] read off its criterion.
-* `DCAG.Cohomology.AcyclicCollapse.rightDerivedCompIsoOfAcyclic`: the resulting splitting
-  `(F ⋙ G).rightDerived n ≅ F ⋙ G.rightDerived n` for Mathlib's `ℕ`-indexed right derived
-  functors.
-
-## Implementation notes
-
-Exactness of `F` is used exactly once, to identify `RF` with `F`: the unit
-`F.rightDerivedFunctorPlusUnith` of the bounded below right derived functor is invertible for an
-exact functor (`DCAG.Cohomology.HigherDirectImage.isIso_rightDerivedFunctorPlusUnit`), so
-`RF` carries an object placed in degree zero to `F` of it placed in degree zero. Without
-exactness the same acyclicity hypothesis still gives the invertibility of the comparison
-`R(G ∘ F) ⟶ RG ∘ RF`, which is `isIso_derivedComposition` below; it is the degreewise splitting
-that needs `RF = F`.
-
-The passage between the derived-category convention `rightDerivedPlus` and the
-injective-resolution convention `rightDerived` is
-`DCAG.Cohomology.HigherDirectImagePresheaf.derivedPlusToStandard`.
+* `DCAG.Cohomology.AcyclicCollapse.isIso_derivedComposition`: the morphism
+  `R(G ∘ F) ⟶ RG ∘ RF` on bounded below derived categories is an isomorphism.
+* `DCAG.Cohomology.AcyclicCollapse.rightDerivedCompIsoOfAcyclic`: the isomorphism
+  `(F ⋙ G).rightDerived n ≅ F ⋙ G.rightDerived n` for `F` exact.
 
 ## References
 
@@ -71,33 +50,29 @@ variable {A B D : Type*} [Category* A] [Category* B] [Category* D]
   [EnoughInjectives A] [EnoughInjectives B]
   (F : A ⥤ B) (G : B ⥤ D) [F.Additive] [G.Additive]
 
-/-- **The canonical comparison is invertible when `F` sends injectives to `G`-acyclic objects.**
-This is the criterion of [Stacks, Tag 015M], `Functor.isIso_iff_rightAcyclic_obj_injective`,
-applied to the comparison pinned by `CategoryTheory.Functor.rightComparisonUnit`. No exactness
-of `F` is needed. -/
+/-- If `F` maps injective objects to right `G`-acyclic objects, then the morphism
+`R(G ∘ F) ⟶ RG ∘ RF` on bounded below derived categories is an isomorphism
+([Stacks, Tag 015M]). -/
 theorem isIso_derivedComposition
     (hac : ∀ I : A, Injective I → G.rightAcyclic (F.obj I)) :
     IsIso (Functor.rightDerivedFunctorPlusComp F G) :=
   (Functor.isIso_iff_rightAcyclic_obj_injective _ _ (Functor.rightDerivedFunctorPlusComp F G)
     (Functor.rightDerivedFunctorPlusComp_fac F G)).2 hac
 
-/-- **The bounded below right derived functor of an exact `F` carries an object placed in degree
-zero to `F` of it placed in degree zero.** -/
+/-- For `F` exact, `RF(X[0]) ≅ F(X)[0]`, naturally in the object `X`. -/
 noncomputable def singleFunctorIso [PreservesFiniteLimits F] [PreservesFiniteColimits F] :
     DerivedCategory.Plus.singleFunctor A 0 ⋙ F.rightDerivedFunctorPlus ≅
       F ⋙ DerivedCategory.Plus.singleFunctor B 0 :=
   have : F.PreservesHomology := Functor.preservesHomologyOfExact F
   have : IsIso F.rightDerivedFunctorPlusUnith :=
-    DCAG.Cohomology.HigherDirectImage.isIso_rightDerivedFunctorPlusUnit F
+    Functor.isIso_rightDerivedFunctorPlusUnit_of_preservesHomology F
   Functor.isoWhiskerRight (Functor.singleFunctorPlusIsoCompQh 0) F.rightDerivedFunctorPlus ≪≫
     Functor.isoWhiskerLeft (HomotopyCategory.Plus.singleFunctor A 0)
       (asIso F.rightDerivedFunctorPlusUnith).symm ≪≫
     Functor.mapSingleFunctorCompQhIso F
 
-/-- **The derived functor of a composite splits along an exact functor with `G`-acyclic values
-on injectives.** For `F` exact and additive carrying every injective object to an object right
-acyclic for the additive `G`, the `n`-th right derived functor of `G ∘ F` is `F` followed by the
-`n`-th right derived functor of `G`. -/
+/-- If `F` is exact and maps injective objects to right `G`-acyclic objects, then
+`Rⁿ(G ∘ F) ≅ Rⁿ G ∘ F`. -/
 noncomputable def rightDerivedCompIsoOfAcyclic
     [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     (hac : ∀ I : A, Injective I → G.rightAcyclic (F.obj I)) (n : ℕ) :

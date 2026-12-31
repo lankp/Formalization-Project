@@ -5,13 +5,13 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.RelativeLocalCriteria
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.OpenSubobject
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteAffineProper
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentModulePullback
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherence.EtaleLocal
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Coherence
-public import SchemeTheory.MorphismsOfSchemes.ImmersionTwistGapUniform
+public import SchemeTheory.MorphismsOfSchemes.StalkwiseGeneration.Ample
 public import SchemeTheory.MorphismsOfSchemes.QuasiProjective.HProjective
 public import SchemeTheory.MorphismsOfSchemes.RelativeAmple.Basic
 public import SchemeTheory.MorphismsOfSchemes.SectionRatioNoAmple.Pullback
@@ -24,7 +24,7 @@ A step of GL26 **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`): a morphi
 between affine schemes factors as an open immersion followed by a proper (indeed projective)
 morphism (`exists_isOpenImmersion_isProper_of_isAffine`): it is quasi-affine, the structure sheaf of
 the affine target is ample (Stacks 01QE), so it is H-quasi-projective (AxiomMath's
-`isHQuasiProjective_of_isAmple_base_of_isQuasiAffineHom`, with `immersionTwistGapUniform`), and an
+`isHQuasiProjective_of_isAmple_base_of_isQuasiAffineHom`), and an
 H-quasi-projective morphism is an open immersion into a projective one (the closure in `ℙⁿ`).
 
 ## Main results
@@ -58,8 +58,8 @@ theorem exists_isOpenImmersion_isProper_of_isAffine {V U : Scheme.{u}} (h : V �
   have hamp : DCAG.Ample.IsAmple U (DCAG.Ample.unitModule U) :=
     (DCAG.RelativeAmple.isQuasiAffine_iff_isAmple_of_iso_unitModule U _ (Iso.refl _)).1
       inferInstance
-  have hq := DCAG.SectionRatioNoAmple.isHQuasiProjective_of_isAmple_base_of_isQuasiAffineHom
-    DCAG.VeryAmplePowersUniformDegree.immersionTwistGapUniform h _ hamp
+  have hq := DCAG.SectionRatioNoAmple.isHQuasiProjective_of_isAmple_base_of_isQuasiAffineHom h _
+    hamp
   obtain ⟨V', j, p, hj, hp, hfac⟩ :=
     exists_isOpenImmersion_isProjectiveMorphism_of_isHQuasiProjective hq
   exact ⟨V', j, p, hj, isProper_of_isProjectiveMorphism p hp, hfac⟩
@@ -130,8 +130,8 @@ theorem exists_compactification_dplusCoh_upperShriek
     LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B S hS).map g)
   have hTqc : IsQuasiCompactSpace B S hS (yoneda.obj T) :=
     isQuasiCompactSpace_yoneda_obj B S hS inferInstance
-  have hTqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (yoneda.obj T) :=
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal T).2
+  have hTqs : IsAbsolutelyQuasiSeparated B S hS (yoneda.obj T) :=
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS T).2
       inferInstance
   let c : Compactification (representedSpaceMap B S hS g) :=
     { space := representedSpace T

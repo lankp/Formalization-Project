@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjPoint/RestrictionDatum.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
@@ -10,36 +10,22 @@ public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProj
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjQuadruplesRestrict
 
 /-!
-# The restriction datum of the functor of quadruples in Situation 0849
+# The algebras at scheme points and their restriction maps
 
-In Situation 0849 the restrictions `f^*𝒜` of the graded algebra `𝒜` to the scheme points
-`f : T ⟶ X` (`AlgebraicGeometry.Space.RelativeProjSituation.pointAlgebra`) form the datum
-`AlgebraicGeometry.Space.GradedAlgebraPoints` of Stacks 084A, and the inverses of the comparisons
-`τ^*(f^*𝒜) ⟶ (f ∘ τ)^*𝒜` of `AlgebraicGeometry.Space.pointComparison` make it a restriction datum
-`AlgebraicGeometry.Space.GradedAlgebraRestriction`: the comparisons are isomorphisms in every
-degree (`AlgebraicGeometry.Space.isIso_pointComparison_app`), they satisfy the cocycle law
-(`AlgebraicGeometry.Space.pointComparison_comp_app`), and the identity law is a consequence of the
-cocycle law at the identity together with invertibility.
+Let `𝒜` be the graded algebra of a relative Proj situation on `X`.  The graded algebras `f^*𝒜` on
+the scheme points `f` of `X`, with their restriction maps, are the data from which the functor of
+quadruples of Stacks 084A is built.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.RelativeProjSituation.gradedAlgebraPoints`: the datum `f ↦ f^*𝒜`.
-* `AlgebraicGeometry.Space.RelativeProjSituation.pointRestrict`: the restriction map
-  `(f ∘ τ)^*𝒜 ⟶ τ^*(f^*𝒜)`, the inverse of the comparison.
-* `AlgebraicGeometry.Space.RelativeProjSituation.gradedAlgebraRestriction`: the restriction
-  datum.
-
-## Main results
-
-* `AlgebraicGeometry.Space.RelativeProjSituation.pointRestrict_comp`: the cocycle law.
-* `AlgebraicGeometry.Space.RelativeProjSituation.pointComparisonUnital_id_app`: the comparison
-  along an identity is the canonical identification `(𝟙 T)^*𝒜_f ≅ 𝒜_f`.
-* `AlgebraicGeometry.Space.RelativeProjSituation.pointRestrict_id`: the identity law.
+* `AlgebraicGeometry.Space.RelativeProjSituation.gradedAlgebraPoints`: the graded algebras at the
+  scheme points.
+* `AlgebraicGeometry.Space.RelativeProjSituation.gradedAlgebraRestriction`: their restriction maps.
 
 ## References
 
+* [Stacks Project, Tag 0849](https://stacks.math.columbia.edu/tag/0849)
 * [Stacks Project, Tag 084A](https://stacks.math.columbia.edu/tag/084A)
-* [Stacks Project, Tag 084B](https://stacks.math.columbia.edu/tag/084B)
 -/
 
 @[expose] public noncomputable section
@@ -55,15 +41,13 @@ namespace RelativeProjSituation
 
 variable (s : RelativeProjSituation.{u, u})
 
-/-- **The restrictions `f^*𝒜` of the graded algebra of Situation 0849 to the scheme points of the
-algebraic space**, as the datum of Stacks 084A. -/
+/-- The graded algebras `f^*𝒜` at the scheme points `f` of `X`. -/
 def gradedAlgebraPoints : GradedAlgebraPoints s.site s.base s.containsBase s.space.1 where
   algebra T f := zariskiReading T (etalePointAlgebra s.algebra T f)
 
 variable {s}
 
-/-- The comparison of the restricted algebras along a morphism of test objects, as a unital
-homomorphism. -/
+/-- The comparison `τ^*(f^*𝒜) ⟶ f'^*𝒜`, for `f' = f ∘ τ`, as a unital homomorphism. -/
 def pointComparisonUnital {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
     (f : yoneda.obj T ⟶ s.space.1) (f' : yoneda.obj T' ⟶ s.space.1) (hf : yoneda.map τ ≫ f = f') :
     SheafOfModules.GradedAlgebra.UnitalHom
@@ -74,14 +58,14 @@ def pointComparisonUnital {T T' : BigFppfOver s.site s.base s.containsBase} (τ 
     (pointComparison s.algebra τ f f' hf)
     (isIso_pointComparison_app s.algebra s.isQuasicoherent τ f f' hf 0)
 
-/-- The comparison `pointComparisonUnital` is an isomorphism in every degree. -/
+/-- The comparison `pointComparisonUnital` is an isomorphism in each degree. -/
 instance isIso_pointComparisonUnital_app {T T' : BigFppfOver s.site s.base s.containsBase}
     (τ : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.1) (f' : yoneda.obj T' ⟶ s.space.1)
     (hf : yoneda.map τ ≫ f = f') (n : ℤ) : IsIso ((pointComparisonUnital τ f f' hf).app n) :=
   isIso_pointComparison_app s.algebra s.isQuasicoherent τ f f' hf n
 
-/-- **The restriction map of the restriction datum** `(f ∘ τ)^*𝒜 ⟶ τ^*(f^*𝒜)`: the inverse of the
-comparison `pointComparisonUnital`. -/
+/-- The restriction map `f'^*𝒜 ⟶ τ^*(f^*𝒜)`, for `f' = f ∘ τ`: the inverse of
+`pointComparisonUnital`. -/
 def pointRestrict {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
     (f : yoneda.obj T ⟶ s.space.1) (f' : yoneda.obj T' ⟶ s.space.1) (hf : yoneda.map τ ≫ f = f') :
     SheafOfModules.GradedAlgebra.UnitalHom (s.gradedAlgebraPoints.algebra T' f')
@@ -89,7 +73,7 @@ def pointRestrict {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶
         (s.gradedAlgebraPoints.algebra T f)) :=
   (pointComparisonUnital τ f f' hf).inverse
 
-/-- **The cocycle law of the comparisons**, degreewise. -/
+/-- The comparison along `τ' ≫ τ` is the composite of those along `τ` and `τ'`. -/
 theorem pointComparisonUnital_comp_app {T T' T'' : BigFppfOver s.site s.base s.containsBase}
     (τ : T' ⟶ T) (τ' : T'' ⟶ T') (f : yoneda.obj T ⟶ s.space.1)
     (f' : yoneda.obj T' ⟶ s.space.1) (f'' : yoneda.obj T'' ⟶ s.space.1) (hf : yoneda.map τ ≫ f = f')
@@ -101,7 +85,7 @@ theorem pointComparisonUnital_comp_app {T T' T'' : BigFppfOver s.site s.base s.c
           ((pointComparisonUnital τ f f' hf).app n) ≫ (pointComparisonUnital τ' f' f'' hf').app n :=
   pointComparison_comp_app s.algebra τ τ' f f' f'' hf hf' hf'' n
 
-/-- Cancellation of the two inverted comparisons in the cocycle law. -/
+/-- Two pairs of mutually inverse morphisms cancel in the composite of the comparisons. -/
 private theorem cancel_aux {X Y Z : Scheme.{u}} (g : X ⟶ Y) (g' : Y ⟶ Z) {M : Z.Modules}
     {N : Y.Modules} {P : X.Modules} (c : (Scheme.Modules.pullback g').obj M ⟶ N)
     (d : N ⟶ (Scheme.Modules.pullback g').obj M) (hcd : c ≫ d = 𝟙 _)
@@ -114,7 +98,7 @@ private theorem cancel_aux {X Y Z : Scheme.{u}} (g : X ⟶ Y) (g' : Y ⟶ Z) {M 
   rw [← Functor.map_comp_assoc, hcd]
   simp
 
-/-- **The cocycle law of the restriction maps.** -/
+/-- The restriction map along `τ' ≫ τ` is the composite of those along `τ` and `τ'`. -/
 theorem pointRestrict_comp {T T' T'' : BigFppfOver s.site s.base s.containsBase}
     (τ : T' ⟶ T) (τ' : T'' ⟶ T') (f : yoneda.obj T ⟶ s.space.1)
     (f' : yoneda.obj T' ⟶ s.space.1) (f'' : yoneda.obj T'' ⟶ s.space.1) (hf : yoneda.map τ ≫ f = f')
@@ -128,7 +112,7 @@ theorem pointRestrict_comp {T T' T'' : BigFppfOver s.site s.base s.containsBase}
             ((BigFppfOver.toScheme s.site s.base s.containsBase).map τ)
             ((BigFppfOver.toScheme s.site s.base s.containsBase).map (τ' ≫ τ))
             ((BigFppfOver.toScheme s.site s.base s.containsBase).map_comp τ' τ).symm)) := by
-  refine SheafOfModules.GradedAlgebra.UnitalHom.ext fun n => ?_
+  refine SheafOfModules.GradedAlgebra.UnitalHom.ext fun n ↦ ?_
   have h := pointComparisonUnital_comp_app τ τ' f f' f'' hf hf' hf'' n
   have hcan : DCAG.AlgebraicGeometry.ModuleLimits.canHom
       ((BigFppfOver.toScheme s.site s.base s.containsBase).map τ')
@@ -148,10 +132,8 @@ theorem pointRestrict_comp {T T' T'' : BigFppfOver s.site s.base s.containsBase}
     (@IsIso.hom_inv_id _ _ _ _ _ (isIso_pointComparisonUnital_app τ f f' hf n)) _ _
     (@IsIso.hom_inv_id _ _ _ _ _ (isIso_pointComparisonUnital_app τ' f' f'' hf' n))
 
-/-- A degreewise isomorphism `c : g^*M ⟶ M` along `g = 𝟙` which satisfies the cocycle law
-`c ∘ g^*c ∘ (pullbackComp g g)⁻¹ = c` is the canonical identification of the inverse image along
-the identity with the identity: the cocycle law at the identity forces `g^*c ≫ c = g^*c ≫ ε`, and
-`g^*c` is invertible. -/
+/-- Let `g = 𝟙`, and `c : g^*M ⟶ M` an isomorphism equal to `g^*c ≫ c` up to
+`(g ≫ g)^*M ≅ g^*(g^*M)`.  Then `c` is the canonical isomorphism. -/
 private theorem idem_aux {X : Scheme.{u}} (g : X ⟶ X) (hg : g = 𝟙 X) (hgg : g ≫ g = g)
     (M : X.Modules)
     (c : (Scheme.Modules.pullback g).obj M ⟶ M) [hc : IsIso c]
@@ -180,7 +162,7 @@ private theorem idem_aux {X : Scheme.{u}} (g : X ⟶ X) (hg : g = 𝟙 X) (hgg :
   rw [this]
   simp [Scheme.Modules.pullbackCongr]
 
-/-- **The comparison along the identity is the canonical identification**, degreewise. -/
+/-- The comparison along the identity is the canonical isomorphism. -/
 theorem pointComparisonUnital_id_app (T : BigFppfOver s.site s.base s.containsBase)
     (f : yoneda.obj T ⟶ s.space.1) (n : ℤ) :
     (pointComparisonUnital (𝟙 T) f f (by simp)).app n =
@@ -195,11 +177,12 @@ theorem pointComparisonUnital_id_app (T : BigFppfOver s.site s.base s.containsBa
     (pointComparisonUnital_comp_app (𝟙 T) (𝟙 T) f f f (by simp) (by simp) (by simp) n)
   exact HEq.rfl
 
+/-- If `d` is inverse to `c = a ≫ b`, then `d ≫ a ≫ b` is the identity. -/
 private theorem inv_comp_aux {X : Scheme.{u}} {M N P : X.Modules} (d : N ⟶ M) (c : M ⟶ N)
     (hdc : d ≫ c = 𝟙 _) (a : M ⟶ P) (b : P ⟶ N) (h : c = a ≫ b) : d ≫ a ≫ b = 𝟙 _ := by
   rw [← h, hdc]
 
-/-- **The identity law of the restriction maps.** -/
+/-- The restriction map along the identity is the inverse of the canonical isomorphism. -/
 theorem pointRestrict_id (T : BigFppfOver s.site s.base s.containsBase)
     (f : yoneda.obj T ⟶ s.space.1) :
     (pointRestrict (𝟙 T) f f (by simp)).comp
@@ -207,7 +190,7 @@ theorem pointRestrict_id (T : BigFppfOver s.site s.base s.containsBase)
             ((BigFppfOver.toScheme s.site s.base s.containsBase).map_id T)).comp
           (DCAG.Conormal.gradedPullbackId (s.gradedAlgebraPoints.algebra T f))) =
       SheafOfModules.GradedAlgebra.UnitalHom.id (s.gradedAlgebraPoints.algebra T f) := by
-  refine SheafOfModules.GradedAlgebra.UnitalHom.ext fun n => ?_
+  refine SheafOfModules.GradedAlgebra.UnitalHom.ext fun n ↦ ?_
   simp only [SheafOfModules.GradedAlgebra.UnitalHom.comp_app,
     SheafOfModules.GradedAlgebra.UnitalHom.inverse_app, pointRestrict]
   exact inv_comp_aux _ _
@@ -215,8 +198,7 @@ theorem pointRestrict_id (T : BigFppfOver s.site s.base s.containsBase)
     (pointComparisonUnital_id_app T f n)
 
 variable (s) in
-/-- **The restriction datum of Situation 0849**: the restrictions `f^*𝒜` of the graded algebra to
-the scheme points of the algebraic space, with the restriction maps `pointRestrict`. -/
+/-- The restriction maps between the graded algebras `f^*𝒜` at the scheme points of `X`. -/
 def gradedAlgebraRestriction : GradedAlgebraRestriction s.gradedAlgebraPoints where
   restrict τ f f' hf := pointRestrict τ f f' hf
   isIso_restrict_app τ f f' hf n :=

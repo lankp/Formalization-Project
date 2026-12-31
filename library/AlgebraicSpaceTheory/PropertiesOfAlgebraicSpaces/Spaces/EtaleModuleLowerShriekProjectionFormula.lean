@@ -2,49 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleModuleLowerShriekProjectionFormula.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReasonableDenseSchematicLocus
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackSlice
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackTensorSections
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleMorphism
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtale
-public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackProjectionFormula
-public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorIsoSections
-
 public import Preliminaries.CohomologyOnSites.InternalHom.EssentiallySmallInternalHomPushforward
-
+public import Preliminaries.DerivedCategories.HomotopyCategory.HomComplexFromSingle
+public import Preliminaries.Injectives.Ext.SpectralSequenceIntoFunctoriality
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorIsoSections
+public import SchemeTheory.Descent.LocalProperties.Regular
 public meta import Preliminaries.HomologicalAlgebra.HEqCongr
 
 /-!
 # The projection formula for extension by zero along an étale morphism
 
 For an étale morphism `a : X' ⟶ X` of algebraic spaces, the projection map
-`AlgebraicGeometry.Space.etaleModuleLowerShriekProjectionMap` is built from the comparison of
-Stacks 03EL for the morphism of small étale ringed topoi, transported to étale restriction
-`a^*M = M|_{X'}` along Stacks 03LW. This file computes that transported comparison on local
-sections: on a sheafified pure tensor `s ⊗ t` of sections over a chart `V` of `X'` its inverse is
-the sheafified pure tensor `s ⊗ t` over the composite chart of `X`, so it introduces no twist.
-Together with Stacks 04M0 on slices this makes the map of Stacks 08JF for `a^*` invertible, and
-hence the projection map an isomorphism.
+`AlgebraicGeometry.Space.etaleModuleLowerShriekProjectionMap` is built from the comparison of Stacks
+03EL for the morphism of small étale ringed topoi, transported to étale restriction `a^*M = M|_{X'}`
+along Stacks 03LW.
 
 ## Main results
 
-* `DerivedPullbackOfToposHom.pullbackTensorIsoOfIso_inv_val_app_toSheafify_pushforward`, in
-  the namespace `DCAG.Cohomology`: the generic statement, for a morphism of ringed topoi whose
-  pullback is identified with a pushforward compatibly with the units of Tag 03CZ.
+* `DerivedPullbackOfToposHom.pullbackTensorIsoOfIso_inv_val_app_toSheafify_pushforward`, in the
+  namespace `DCAG.Cohomology`: the generic statement, for a morphism of ringed topoi whose pullback
+  is identified with a pushforward compatibly with the units of Tag 03CZ.
 * `AlgebraicGeometry.Space.etaleModulePullback_restrFun_hom_existsUnique`: morphisms of restricted
-  modules over a slice of `X'` are morphisms over the slice of `X` at the composite chart
-  (Stacks 04M0), the slice hypothesis of the Fausk–Hu–May argument for the projection map.
+  modules over a slice of `X'` are morphisms over the slice of `X` at the composite chart (Stacks
+  04M0).
 * `AlgebraicGeometry.Space.isIso_etaleModuleLowerShriekProjectionMap`: the projection map
   `a_!(A ⊗ a^*M) ⟶ a_!A ⊗ M` is an isomorphism.
-
-## References
-
-* [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
-* [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
-* [Stacks Project, Tag 08JF](https://stacks.math.columbia.edu/tag/08JF)
 -/
 
 @[expose] public noncomputable section
@@ -77,11 +68,10 @@ variable {X Y : RingedTopos.{u, c, u}}
   (f : AlgebraicGeometry.RingedToposHom X Y)
 
 omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
-/-- **Stacks 03EL transported to a pushforward, on local sections.** If the pullback of `f` is
-identified, through `toModulesHom_eq_toRingedToposModulesHom` and `e`, with the pushforward along
-a continuous functor `F`, compatibly with an identification `ε : f⁻¹ ≅ F_*` on the units of
-Tag 03CZ, then the inverse of the transported comparison sends the sheafified pure tensor `x ⊗ y`
-over `U` to the sheafified pure tensor `x ⊗ y` over `F U`. -/
+/-- If the inverse image along `f` is identified with the pushforward along a continuous functor
+`F`, compatibly with an isomorphism `ε : f⁻¹ ≅ F_*` on the units of Stacks 03CZ, then the inverse of
+the comparison of Stacks 03EL sends the class of `x ⊗ y` over `U` to the class of `x ⊗ y` over
+`F U`. -/
 theorem pullbackTensorIsoOfIso_inv_val_app_toSheafify_pushforward
     (F : X.C ⥤ Y.C) [F.IsContinuous X.J Y.J]
     (ε : f.toRingedToposModulesHom.toToposHom.inverseImage ≅
@@ -120,8 +110,7 @@ theorem pullbackTensorIsoOfIso_inv_val_app_toSheafify_pushforward
     (pullbackTensorIsoUncurried f) rfl A M U x y
 
 omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
-/-- **Stacks 03EL transported to a pushforward, as the tensor hypothesis of the map of Stacks
-08JF.** Under the hypotheses of `pullbackTensorIsoOfIso_inv_val_app_toSheafify_pushforward`, the
+/-- Under the hypotheses of `pullbackTensorIsoOfIso_inv_val_app_toSheafify_pushforward`, the
 transported comparison satisfies `AlgebraicGeometry.RingedSite.PushforwardTensorCompat`. -/
 theorem pushforwardTensorCompat_pullbackTensorIsoOfIso
     (F : X.C ⥤ Y.C) [F.IsContinuous X.J Y.J]
@@ -165,8 +154,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
-/-- `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback_unit_app` with the composite
-read on sections. -/
+/-- `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback_unit_app` on sections. -/
 private theorem modulePullbackIsoEtaleModulePullback_unit_app_val_app (a : X' ⟶ X)
     (ha : IsEtale B S hS a.hom)
     (G : Modules.{u, u} B S hS X.1 X.2) (U : (SmallEtale B S hS X'.1)ᵒᵖ)
@@ -181,9 +169,9 @@ private theorem modulePullbackIsoEtaleModulePullback_unit_app_val_app (a : X' �
       ((etaleModuleInverseImageIsoRestrictionTransport B S hS a ha).hom.app G).val.app U m :=
   modulePullbackIsoEtaleModulePullback_unit_app B S hS a ha G U m
 
-/-- **Stacks 03LW, canonicity, at the unit of Tag 03CZ of the morphism of ringed topoi**: the
-comparison of the pullback of modules with étale restriction sends the unit of a section `m` of
-the inverse image to the comparison of Stacks 03LQ applied to `m`. -/
+/-- Stacks 03LW, canonicity, at the unit of Tag 03CZ of the morphism of ringed topoi: the comparison
+of the pullback of modules with étale restriction sends the unit of a section `m` of the inverse
+image to the comparison of Stacks 03LQ applied to `m`. -/
 theorem modulePullbackIsoEtaleModulePullback_hom_app_structureAdjunction_unit (a : X' ⟶ X)
     (ha : IsEtale B S hS a.hom)
     (G : SheafOfModules.{u}
@@ -200,15 +188,15 @@ theorem modulePullbackIsoEtaleModulePullback_hom_app_structureAdjunction_unit (a
             (smallEtaleRingedToposHom B S hS a).toRingedToposModulesHom.toToposHom
             ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O))).obj
               G)).val.app U m) =
-      ((smallToposMorphismTypeU_inverseImageIso B S hS a ha).hom.app
+      ((smallToposMorphismTypeUInverseImageIso B S hS a ha).hom.app
         (Sheaf.moduleSheaf.{u, u, u + 1}
           ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O)) G)).hom.app
           U m :=
   modulePullbackIsoEtaleModulePullback_unit_app_val_app a ha G U m
 
-/-- **Stacks 04M0 on morphisms of restricted modules.** For an étale `a : X' ⟶ X` and a chart `U`
-of `X'`, every morphism `(a^*M)|_U ⟶ (a^*K)|_U` of restricted modules is, section by section, a
-unique morphism `M|_{aU} ⟶ K|_{aU}` over the slice at the composite chart. -/
+/-- Stacks 04M0 on morphisms of restricted modules. For an étale `a : X' ⟶ X` and a chart `U` of
+`X'`, every morphism `(a^*M)|_U ⟶ (a^*K)|_U` of restricted modules is, section by section, a unique
+morphism `M|_{aU} ⟶ K|_{aU}` over the slice at the composite chart. -/
 theorem etaleModulePullback_restrFun_hom_existsUnique (a : X' ⟶ X) (ha : IsEtale B S hS a.hom)
     (U : (smallEtaleRingedSite B S hS X'.1 X'.2).C) (M K : Modules.{u, u} B S hS X.1 X.2)
     (ψ : (restrFun (smallEtaleRingedSite B S hS X'.1 X'.2).O.obj U).obj
@@ -226,77 +214,40 @@ theorem etaleModulePullback_restrFun_hom_existsUnique (a : X' ⟶ X) (ha : IsEta
       ∀ {T : (smallEtaleRingedSite B S hS X'.1 X'.2).C} (q : T ⟶ U)
         (y : (RingedSite.valOf (smallEtaleRingedSite B S hS X'.1 X'.2)
           ((etaleModulePullback B S hS a ha).obj M)).obj (op T)),
-        AnyUniverse.sectionOfRestr (smallEtaleRingedSite B S hS X'.1 X'.2).O.obj
+        sectionOfRestr (smallEtaleRingedSite B S hS X'.1 X'.2).O.obj
             (RingedSite.valOf (smallEtaleRingedSite B S hS X'.1 X'.2)
               ((etaleModulePullback B S hS a ha).obj K)) U q
             ((ψ.app (op (Over.mk q))).hom
-              (AnyUniverse.restrSection (smallEtaleRingedSite B S hS X'.1 X'.2).O.obj
+              (restrSection (smallEtaleRingedSite B S hS X'.1 X'.2).O.obj
                 (RingedSite.valOf (smallEtaleRingedSite B S hS X'.1 X'.2)
                   ((etaleModulePullback B S hS a ha).obj M))
                 U q y)) =
-          AnyUniverse.sectionOfRestr (smallEtaleRingedSite B S hS X.1 X.2).O.obj
+          sectionOfRestr (smallEtaleRingedSite B S hS X.1 X.2).O.obj
             (RingedSite.valOf (smallEtaleRingedSite B S hS X.1 X.2) K)
             ((ringedSitePostcomp B S hS a ha).obj U) ((ringedSitePostcomp B S hS a ha).map q)
             ((α.app (op (Over.mk ((ringedSitePostcomp B S hS a ha).map q)))).hom
-              (AnyUniverse.restrSection (smallEtaleRingedSite B S hS X.1 X.2).O.obj
+              (restrSection (smallEtaleRingedSite B S hS X.1 X.2).O.obj
                 (RingedSite.valOf (smallEtaleRingedSite B S hS X.1 X.2) M)
                 ((ringedSitePostcomp B S hS a ha).obj U) ((ringedSitePostcomp B S hS a ha).map q)
                 y)) := by
-  let E : Over U ≌ Over ((ringedSitePostcomp B S hS a ha).obj U) :=
-    SmallEtale.postcompOverEquivalence B S hS a ha U
-  have hc1 : E.functor.IsContinuous ((smallEtaleRingedSite B S hS X'.1 X'.2).J.over U)
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over ((ringedSitePostcomp B S hS a ha).obj U)) :=
-    SmallEtale.isContinuous_overPostcomp B S hS a ha U
-  have hc2 : E.inverse.IsContinuous
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over ((ringedSitePostcomp B S hS a ha).obj U))
-      ((smallEtaleRingedSite B S hS X'.1 X'.2).J.over U) :=
-    SmallEtale.isContinuous_postcompOverInverse B S hS a ha U
-  let RY := (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)
-  let RX := (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
-  let φ : RY.over U ⟶ (E.functor.sheafPushforwardContinuous RingCat.{u}
-      ((smallEtaleRingedSite B S hS X'.1 X'.2).J.over U)
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over ((ringedSitePostcomp B S hS a ha).obj U))).obj
-      (RX.over ((ringedSitePostcomp B S hS a ha).obj U)) := 𝟙 _
-  let ψ' : RX.over ((ringedSitePostcomp B S hS a ha).obj U) ⟶
-      (E.inverse.sheafPushforwardContinuous RingCat.{u}
-        ((smallEtaleRingedSite B S hS X.1 X.2).J.over ((ringedSitePostcomp B S hS a ha).obj U))
-        ((smallEtaleRingedSite B S hS X'.1 X'.2).J.over U)).obj (RY.over U) := 𝟙 _
-  have H₁ : Functor.whiskerRight (NatTrans.op E.counit)
-      (RX.over ((ringedSitePostcomp B S hS a ha).obj U)).obj =
-      ψ'.hom ≫ E.inverse.op.whiskerLeft φ.hom := by
-    ext : 2
-    exact rfl
-  have H₂ : φ.hom ≫ E.functor.op.whiskerLeft ψ'.hom ≫
-      Functor.whiskerRight (NatTrans.op E.unit) (RY.over U).obj = 𝟙 (RY.over U).obj := by
-    ext : 2
-    exact rfl
-  let e₀ := SheafOfModules.pushforwardPushforwardEquivalence.{u} E φ ψ' H₁ H₂
-  let hff := e₀.fullyFaithfulFunctor
-  let ψs : e₀.functor.obj (M.over ((ringedSitePostcomp B S hS a ha).obj U)) ⟶
-      e₀.functor.obj (K.over ((ringedSitePostcomp B S hS a ha).obj U)) := ⟨ψ⟩
-  let β := hff.preimage ψs
-  have hβ : e₀.functor.map β = ψs := hff.map_preimage ψs
-  refine ⟨β.val, fun {T} q y ↦ ?_, fun α' hα' ↦ ?_⟩
-  · exact (congrArg (fun f : e₀.functor.obj (M.over ((ringedSitePostcomp B S hS a ha).obj U)) ⟶
-      e₀.functor.obj (K.over ((ringedSitePostcomp B S hS a ha).obj U)) ↦
+  let e := overPostcompModuleEquivalence B S hS a ha U
+  let ψs : e.functor.obj (M.over ((ringedSitePostcomp B S hS a ha).obj U)) ⟶
+      e.functor.obj (K.over ((ringedSitePostcomp B S hS a ha).obj U)) := ⟨ψ⟩
+  have hβ : e.functor.map (e.functor.preimage ψs) = ψs := e.functor.map_preimage ψs
+  refine ⟨(e.functor.preimage ψs).val, fun {T} q y ↦ ?_, fun α' hα' ↦ ?_⟩
+  · exact (congrArg (fun f : e.functor.obj (M.over ((ringedSitePostcomp B S hS a ha).obj U)) ⟶
+      e.functor.obj (K.over ((ringedSitePostcomp B S hS a ha).obj U)) ↦
         (f.val.app (op (Over.mk q))).hom y) hβ).symm
   · let β' : M.over ((ringedSitePostcomp B S hS a ha).obj U) ⟶
         K.over ((ringedSitePostcomp B S hS a ha).obj U) := ⟨α'⟩
-    have h : e₀.functor.map β' = e₀.functor.map β := by
-      rw [hβ]
-      apply SheafOfModules.hom_ext
-      apply _root_.PresheafOfModules.hom_ext
-      intro W
-      obtain ⟨W⟩ := W
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro x
-      exact (hα' W.hom x).symm
-    exact congrArg SheafOfModules.Hom.val (hff.map_injective h)
+    refine congrArg SheafOfModules.Hom.val (e.functor.map_injective (a₁ := β') ?_)
+    rw [hβ]
+    refine SheafOfModules.hom_ext (_root_.PresheafOfModules.hom_ext fun W ↦
+      ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_))
+    exact (hα' W.unop.hom x).symm
 
-/-- **The tensor hypothesis of the map of Stacks 08JF for étale restriction**: the comparison of
-Stacks 03EL, transported to `a^*M = M|_{X'}` along Stacks 03LW, is the identity on sheafified
-local pure tensors. -/
+/-- For `a : X' ⟶ X` étale, the comparison of Stacks 03EL, transported to `a^*M = M|_{X'}` along
+Stacks 03LW, is the identity on sheafified local pure tensors. -/
 theorem pushforwardTensorCompat_etaleModulePullback (a : X' ⟶ X) (ha : IsEtale B S hS a.hom) :
     @RingedSite.PushforwardTensorCompat (smallEtaleRingedSite B S hS X'.1 X'.2)
       (smallEtaleRingedSite B S hS X.1 X.2) _ _ _ _ (smallEtalePostcomp B S hS a ha)
@@ -308,14 +259,13 @@ theorem pushforwardTensorCompat_etaleModulePullback (a : X' ⟶ X) (ha : IsEtale
           modulePullbackIsoEtaleModulePullback B S hS a ha)) :=
   DCAG.Cohomology.DerivedPullbackOfToposHom.pushforwardTensorCompat_pullbackTensorIsoOfIso
     (smallEtaleRingedToposHom B S hS a)
-    (smallEtalePostcomp B S hS a ha) (smallToposMorphismTypeU_inverseImageIso B S hS a ha) _
+    (smallEtalePostcomp B S hS a ha) (smallToposMorphismTypeUInverseImageIso B S hS a ha) _
     _ (pullbackModulesIsoModulePullback_eq_eqToIso a)
     (modulePullbackIsoEtaleModulePullback B S hS a ha)
     (modulePullbackIsoEtaleModulePullback_hom_app_structureAdjunction_unit a ha)
 
-/-- **The slice hypothesis of the map of Stacks 08JF for étale restriction** (Stacks 04M0):
-morphisms of restricted modules over a slice of `X'` come from unique morphisms over the slice of
-`X` at the composite chart. -/
+/-- For `a : X' ⟶ X` étale, morphisms of restricted modules over a slice of `X'` come from unique
+morphisms over the slice of `X` at the composite chart (Stacks 04M0). -/
 theorem pushforwardSliceUnique_etaleModulePullback (a : X' ⟶ X) (ha : IsEtale B S hS a.hom) :
     @RingedSite.PushforwardSliceUnique (smallEtaleRingedSite B S hS X'.1 X'.2)
       (smallEtaleRingedSite B S hS X.1 X.2) (smallEtalePostcomp B S hS a ha)
@@ -328,10 +278,10 @@ theorem pushforwardSliceUnique_etaleModulePullback (a : X' ⟶ X) (ha : IsEtale 
     fun α' h' ↦ huniq α' fun q y ↦
       eq_of_heq_of_eq_of_heq (by heq_congr) (h' q y) (by heq_congr)⟩
 
-/-- **The projection formula for extension by zero along an étale morphism.** For an étale
-`a : X' ⟶ X` of algebraic spaces, the projection map `a_!(A ⊗ a^*M) ⟶ a_!A ⊗ M` is an
-isomorphism: its transpose is the map `a^*H(M, K) ⟶ H(a^*M, a^*K)` of Stacks 08JF, which is
-invertible on sections over every chart. -/
+/-- The projection formula for extension by zero along an étale morphism. For an étale `a : X' ⟶ X`
+of algebraic spaces, the projection map `a_!(A ⊗ a^*M) ⟶ a_!A ⊗ M` is an isomorphism: its transpose
+is the map `a^*H(M, K) ⟶ H(a^*M, a^*K)` of Stacks 08JF, which is invertible on sections over every
+chart. -/
 theorem isIso_etaleModuleLowerShriekProjectionMap (a : X' ⟶ X) (ha : IsEtale B S hS a.hom)
     (A : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X'))
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :
@@ -356,5 +306,3 @@ theorem isIso_etaleModuleLowerShriekProjectionMap (a : X' ⟶ X) (ha : IsEtale B
       (pushforwardSliceUnique_etaleModulePullback a ha) M)
 
 end AlgebraicGeometry.Space
-
-end

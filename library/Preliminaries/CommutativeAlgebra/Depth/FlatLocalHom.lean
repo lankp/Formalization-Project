@@ -2,10 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Depth/FlatLocalHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.CategoryTheory.Abelian.Refinements
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.NormNum.Ordinal
@@ -43,7 +50,8 @@ import Mathlib.Tactic.ENatToNat
 import Mathlib.RingTheory.Flat.Equalizer
 import Mathlib.Topology.Sheaves.Init
 import Std.Tactic.BVDecide.Normalize.Prop
-import Preliminaries.CommutativeAlgebra.Matrix.CommSemiring
+public import Mathlib.LinearAlgebra.Matrix.Nonsingular
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
 public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroCriterion
@@ -55,55 +63,24 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Depth along a flat local homomorphism
 
-Let `R → S` be a local homomorphism of Noetherian local rings, let `M` be a finite `R`-module and
-let `N` be a finite `S`-module which is flat over `R`. Then
-
-`depth_S(N ⊗_R M) = depth_R(M) + depth_S(N/𝔪_R N)`,
-
-the depths being taken along the maximal ideal of the ring each module is written over. Taking
-`M = R` and `N = S`, a flat local homomorphism `R → S` of local rings with `S` Noetherian
-satisfies `depth(S) = depth(R) + depth(S/𝔪_R S)`.
-
 ## Main results
 
-* `Module.depth_tensorProduct_of_flat`: `depth_S(N ⊗_R M) = depth_R(M) + depth_S(N/𝔪_R N)` for
-  `N` flat over `R`.
+* `Module.depth_tensorProduct_of_flat`: let `R → S` be a local homomorphism of Noetherian local
+  rings, `M` a finite `R`-module and `N` a finite `S`-module flat over `R`. Then
+  `depth_S(N ⊗_R M) = depth_R(M) + depth_S(N/𝔪_R N)`.
 * `Module.depth_self_eq_depth_self_add_depth_quotient_map_maximalIdeal`:
-  `depth_{𝔪_S}(S) = depth_{𝔪_R}(R) + depth_{𝔪_S}(S/𝔪_R S)` for a flat local homomorphism
-  `R → S` onto a Noetherian local ring.
-* `DCAG.Depth.FlatLocalFibreRing.depth_quotient_smul_top`: for ideals `I` and `J` of `A`, the
-  `I`-depth of the `A`-module `A ⧸ J • ⊤` is that of the quotient ring `A ⧸ J`.
+  `depth(S) = depth(R) + depth(S/𝔪_R S)` for a flat local homomorphism `R → S` with `S` Noetherian.
+* `DCAG.Depth.FlatLocalFibreRing.depth_quotient_smul_top`: the depth of `A ⧸ J` along `I` is that of
+  the ring `A ⧸ J` along the image of `I`.
 
 ## Implementation notes
 
-Depth is `Module.depth`, a value in `ℕ∞` which is `⊤` exactly when the ideal saturates the
-module; with that convention the formula also covers `M = 0` and `N = 0`, where both sides are
-`⊤`.
-
-The tensor product is written `N ⊗[R] M`, because the `S`-module structure on a tensor product
-over `R` is carried by the left factor (`TensorProduct.AlgebraTensorModule`, through
-`IsScalarTower R S N`); it is the `S`-module `M ⊗_R N` by `TensorProduct.comm`. The fibre
-`N/𝔪_R N` is spelled `N ⧸ ((maximalIdeal R).map (algebraMap R S) • ⊤)`: `𝔪_R N` is the
-`S`-submodule `(𝔪_R S) • N` of `N`.
-
-The depth of the fibre `N/𝔪_R N`, and of the fibre ring `S/𝔪_R S`, is taken over `S` along
-`𝔪_S`. This is its depth over `S/𝔪_R S` along the maximal ideal `𝔪_S/𝔪_R S`: an element of `S`
-acts on `N/𝔪_R N` and on its quotients as its class in `S/𝔪_R S` does, and `𝔪_S` surjects onto
-`𝔪_S/𝔪_R S`, so the regular sequences of the two kinds correspond, length by length.
-
-In the ring case `IsNoetherianRing R` is not assumed: a flat local homomorphism is faithfully flat
-(`Module.FaithfullyFlat.of_flat_of_isLocalHom`), and Noetherianity descends along a faithfully
-flat ring map, so it follows from the remaining hypotheses.
+The depth of a fibre is taken over `S`.
 
 ## References
 
 * [Stacks Project, Tag 0337](https://stacks.math.columbia.edu/tag/0337)
 * [Stacks Project, Tag 0338](https://stacks.math.columbia.edu/tag/0338)
-* [EGA IV, Proposition 6.3.1]
-
-## Tags
-
-depth, flat module, local homomorphism, tensor product, base change, fibre ring
 -/
 
 @[expose] public section
@@ -112,7 +89,7 @@ universe u v
 
 open IsLocalRing Pointwise TensorProduct
 
-@[expose] public section
+section
 
 namespace DCAG.Depth.FlatLocalAdditivity
 
@@ -138,13 +115,13 @@ private lemma depth_eq_iSup (I : Ideal R) (h : I • (⊤ : Submodule R M) ≠ �
 private lemma smul_le_smul_of_mem {I : Ideal R} {f : R} (hf : f ∈ I) (P : Submodule R M) :
     f • P ≤ I • P := by
   rw [← Submodule.ideal_span_singleton_smul]
-  refine Submodule.smul_le.mpr fun r hr n hn => ?_
+  refine Submodule.smul_le.mpr fun r hr n hn ↦ ?_
   exact Submodule.smul_mem_smul (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hf) hr) hn
 
 /-- A submodule whose quotient is trivial is everything. -/
 private lemma eq_top_of_top_quotient_eq_bot (P : Submodule R M)
     (h : (⊤ : Submodule R (M ⧸ P)) = ⊥) : P = ⊤ := by
-  refine Submodule.eq_top_iff'.mpr fun x => ?_
+  refine Submodule.eq_top_iff'.mpr fun x ↦ ?_
   have hx : P.mkQ x ∈ (⊥ : Submodule R (M ⧸ P)) := h ▸ Submodule.mem_top
   rw [Submodule.mem_bot, Submodule.mkQ_apply] at hx
   simpa using (Submodule.Quotient.mk_eq_zero P).mp hx
@@ -153,7 +130,7 @@ private lemma eq_top_of_top_quotient_eq_bot (P : Submodule R M)
 length one. -/
 private lemma isRegular_singleton {I : Ideal R} (h : I • (⊤ : Submodule R M) ≠ ⊤) {f : R}
     (hf : f ∈ I) (hreg : IsSMulRegular M f) : RingTheory.Sequence.IsRegular M [f] := by
-  have hne : f • (⊤ : Submodule R M) ≠ ⊤ := fun hc =>
+  have hne : f • (⊤ : Submodule R M) ≠ ⊤ := fun hc ↦
     h (le_antisymm le_top ((le_of_eq hc.symm).trans
       (smul_le_smul_of_mem hf (⊤ : Submodule R M))))
   have : Nontrivial (QuotSMulTop f M) := Submodule.Quotient.nontrivial_iff.mpr hne
@@ -198,7 +175,7 @@ private lemma smul_top_ne_top [IsLocalRing R] [Module.Finite R M] [Nontrivial M]
 /-- Every ideal saturates a trivial module. -/
 private lemma smul_top_eq_top_of_subsingleton (I : Ideal R) [Subsingleton M] :
     I • (⊤ : Submodule R M) = ⊤ := by
-  refine Submodule.eq_top_iff'.mpr fun x => ?_
+  refine Submodule.eq_top_iff'.mpr fun x ↦ ?_
   have hx : x = 0 := Subsingleton.elim x 0
   rw [hx]
   exact Submodule.zero_mem _
@@ -223,11 +200,10 @@ private lemma depth_quotSMulTop_eq_iff [IsNoetherianRing R] [Module.Finite R M] 
 
 /-- A module with finite depth has an ideal that does not saturate it. -/
 private lemma smul_top_ne_top_of_depth_ne_top {I : Ideal R} (h : Module.depth R I M ≠ ⊤) :
-    I • (⊤ : Submodule R M) ≠ ⊤ := fun hc => h (depth_eq_top_of_smul_top I hc)
+    I • (⊤ : Submodule R M) ≠ ⊤ := fun hc ↦ h (depth_eq_top_of_smul_top I hc)
 
-/-- **The socle of a module of depth zero is nonzero.** Over a Noetherian local ring, if no
-element of the maximal ideal is a nonzerodivisor on a finite module `M`, then some nonzero
-`z ∈ M` is killed by the whole maximal ideal — that is, `𝔪` is an associated prime of `M`. -/
+/-- Let `M` be a finite module over a Noetherian local ring. If no element of `𝔪` is a
+nonzerodivisor on `M`, then `𝔪` kills some nonzero element of `M`. -/
 @[ega "0 16.4.2" "necessity, special case",
   ega "0 16.4.6" "(i)",
   ega "0 17.3.1.2" "special case",
@@ -238,39 +214,14 @@ private lemma exists_ne_zero_maximalIdeal_smul_eq_zero [IsNoetherianRing R] [IsL
   have hsub : ((maximalIdeal R : Ideal R) : Set R) ⊆
       ⋃ p ∈ associatedPrimes R M, ((p : Ideal R) : Set R) := by
     rw [biUnion_associatedPrimes_eq_compl_regular R M]
-    exact fun f hf => h f hf
-  obtain ⟨p, hp, hle⟩ := (Ideal.subset_union_prime_finite (f := fun q : Ideal R => q)
-    (associatedPrimes.finite R M) ⊥ ⊥ (fun q hq _ _ => hq.isPrime)).mp hsub
-  have hpm : p = maximalIdeal R :=
-    ((maximalIdeal.isMaximal R).eq_of_le hp.isPrime.ne_top hle).symm
-  obtain ⟨x, hx⟩ := hp.eq_radical_colon
-  rw [hpm] at hx
-  have hann : ∀ a : R, a ∈ (⊥ : Submodule R M).colon {x} ↔ a • x = 0 := by
-    intro a
-    rw [Submodule.mem_colon_singleton, Submodule.mem_bot]
-  have hx0 : x ≠ 0 := by
-    intro hxz
-    refine (maximalIdeal.isMaximal R).ne_top ?_
-    rw [hx, Ideal.radical_eq_top.mpr ?_]
-    refine Ideal.eq_top_iff_one _ |>.mpr ?_
-    rw [hann, hxz, smul_zero]
-  obtain ⟨n, hn⟩ := Ideal.exists_pow_le_of_le_radical_of_fg (le_of_eq hx)
-    (IsNoetherian.noetherian (maximalIdeal R))
-  have hpow : ∀ a ∈ (maximalIdeal R) ^ n, a • x = 0 := fun a ha => (hann a).mp (hn ha)
-  clear hx hann hn hsub hpm hle hp h
-  induction n generalizing x with
-  | zero =>
-    exact absurd (by simpa using hpow 1 (by simp)) hx0
-  | succ m IH =>
-    by_cases hcase : ∀ a ∈ (maximalIdeal R) ^ m, a • x = 0
-    · exact IH x hx0 hcase
-    · push Not at hcase
-      obtain ⟨w, hw, hwy⟩ := hcase
-      refine ⟨w • x, hwy, fun a ha => ?_⟩
-      rw [smul_smul]
-      refine hpow (a * w) ?_
-      rw [pow_succ, mul_comm a w]
-      exact Ideal.mul_mem_mul hw ha
+    exact fun f hf ↦ h f hf
+  obtain ⟨p, hp, hle⟩ := (Ideal.subset_union_prime_finite (f := fun q : Ideal R ↦ q)
+    (associatedPrimes.finite R M) ⊥ ⊥ (fun q hq _ _ ↦ hq.isPrime)).mp hsub
+  obtain ⟨-, x, hx⟩ := isAssociatedPrime_iff.mp hp
+  rw [(maximalIdeal.isMaximal R).eq_of_le hp.isPrime.ne_top hle, hx]
+  refine ⟨x, ?_, fun a ha ↦ by simpa [Submodule.mem_colon_singleton] using ha⟩
+  rintro rfl
+  exact hp.isPrime.ne_top (by simp [hx])
 
 end Depth
 
@@ -286,12 +237,7 @@ omit [IsNoetherianRing R] [IsNoetherianRing S] in
 /-- The image of the maximal ideal of `R` in `S` lies in the maximal ideal of `S`. -/
 private lemma map_maximalIdeal_le :
     (maximalIdeal R).map (algebraMap R S) ≤ maximalIdeal S := by
-  rw [Ideal.map_le_iff_le_comap]
-  intro a ha
-  rw [Ideal.mem_comap, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
-  rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] at ha
-  refine fun hu => ha ?_
-  exact IsLocalHom.map_nonunit (f := algebraMap R S) a hu
+  exact ((local_hom_TFAE (algebraMap R S)).out 1 3).mp ‹_›
 
 omit [IsNoetherianRing R] [IsNoetherianRing S] [IsLocalRing R] [IsLocalRing S]
   [IsLocalHom (algebraMap R S)] in
@@ -299,39 +245,7 @@ omit [IsNoetherianRing R] [IsNoetherianRing S] [IsLocalRing R] [IsLocalRing S]
 private lemma restrictScalars_map_smul_top (I : Ideal R) :
     ((I.map (algebraMap R S)) • (⊤ : Submodule S N)).restrictScalars R
       = I • (⊤ : Submodule R N) := by
-  refine le_antisymm ?_ ?_
-  · intro x hx
-    have hstab : ∀ (s : S) (y : N), y ∈ I • (⊤ : Submodule R N) →
-        s • y ∈ I • (⊤ : Submodule R N) := by
-      intro s y hy
-      refine Submodule.smul_induction_on hy ?_ ?_
-      · intro a ha n _
-        rw [smul_comm]
-        exact Submodule.smul_mem_smul ha trivial
-      · intro y z hy hz
-        rw [smul_add]
-        exact Submodule.add_mem _ hy hz
-    rw [Submodule.restrictScalars_mem] at hx
-    refine Submodule.smul_induction_on hx ?_ ?_
-    · intro j hj n _
-      refine Submodule.span_induction
-        (p := fun (j : S) _ => ∀ n : N, j • n ∈ I • (⊤ : Submodule R N)) ?_ ?_ ?_ ?_ hj n
-      · intro s hs n
-        obtain ⟨a, ha, rfl⟩ := hs
-        rw [algebraMap_smul]
-        exact Submodule.smul_mem_smul ha trivial
-      · intro n; simp
-      · intro x y _ _ hx hy n
-        rw [add_smul]
-        exact Submodule.add_mem _ (hx n) (hy n)
-      · intro s x _ hx n
-        rw [smul_assoc]
-        exact hstab s _ (hx n)
-    · intro y z hy hz
-      exact Submodule.add_mem _ hy hz
-  · refine Submodule.smul_le.mpr fun a ha n _ => ?_
-    rw [Submodule.restrictScalars_mem, ← algebraMap_smul (A := S) (r := a)]
-    exact Submodule.smul_mem_smul (Ideal.mem_map_of_mem _ ha) trivial
+  rw [Ideal.smul_restrictScalars, Submodule.restrictScalars_top]
 
 omit [IsNoetherianRing R] [IsLocalRing R] in
 /-- A tensor product with a trivial right factor is trivial. -/
@@ -341,7 +255,7 @@ private lemma subsingleton_tensorProduct_right [Subsingleton M] : Subsingleton (
     induction w using TensorProduct.inductionOn with
     | tmul n m => rw [Subsingleton.elim m 0, TensorProduct.tmul_zero]
     | add x y hx hy => rw [hx, hy, add_zero]
-  exact ⟨fun x y => by rw [h x, h y]⟩
+  exact ⟨fun x y ↦ by rw [h x, h y]⟩
 
 omit [IsNoetherianRing R] [IsLocalRing R] in
 /-- A tensor product with a trivial left factor is trivial. -/
@@ -359,7 +273,7 @@ private lemma subsingleton_of_subsingleton_fibre [Module.Finite S N]
   have hbot : (⊤ : Submodule S N) = ⊥ :=
     Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ ⊤ Module.Finite.fg_top (by rw [htop])
       (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]; exact map_maximalIdeal_le)
-  refine ⟨fun x y => ?_⟩
+  refine ⟨fun x y ↦ ?_⟩
   have hx : x ∈ (⊥ : Submodule S N) := hbot ▸ Submodule.mem_top
   have hy : y ∈ (⊥ : Submodule S N) := hbot ▸ Submodule.mem_top
   rw [Submodule.mem_bot] at hx hy
@@ -381,17 +295,6 @@ private lemma smul_mk_eq_zero (f : S) (n : N) :
     f • (Submodule.Quotient.mk n : QuotSMulTop f N) = 0 := by
   rw [← Submodule.Quotient.mk_smul]
   exact (Submodule.Quotient.mk_eq_zero _).mpr (Submodule.smul_mem_pointwise_smul n f ⊤ trivial)
-
-omit [IsNoetherianRing R] [IsNoetherianRing S] [IsLocalRing R] [IsLocalRing S]
-  [IsLocalHom (algebraMap R S)] in
-/-- Multiplication by `f` kills `(N/fN) ⊗_R M`. -/
-private lemma smul_quotSMulTop_tensor_eq_zero (f : S) (w : (QuotSMulTop f N) ⊗[R] M) :
-    f • w = 0 := by
-  induction w with
-  | tmul x m =>
-    obtain ⟨n, rfl⟩ := Submodule.Quotient.mk_surjective (f • ⊤ : Submodule S N) x
-    rw [TensorProduct.smul_tmul', smul_mk_eq_zero, TensorProduct.zero_tmul]
-  | add x y hx hy => rw [smul_add, hx, hy, add_zero]
 
 /-- Two successive quotients of a module may be taken in either order. -/
 private def quotQuotComm (A B : Submodule S N) :
@@ -421,46 +324,12 @@ private def fibreQuotSMulTopEquiv (I : Ideal S) (f : S) :
     quotQuotComm _ _ ≪≫ₗ
       Submodule.quotEquivOfEq _ _ (pointwise_smul_top_map_mkQ f _).symm
 
-/-- **Right exactness of the tensor product in the left factor.** For `f ∈ S`,
-`(N ⊗_R M)/f(N ⊗_R M)` is `(N/fN) ⊗_R M`, as `S`-modules. -/
+/-- The isomorphism `(N ⊗_R M)/f(N ⊗_R M) ≃ (N/fN) ⊗_R M` for `f ∈ S`. -/
 private noncomputable def quotSMulTopTensorEquiv (f : S) :
     QuotSMulTop f (N ⊗[R] M) ≃ₗ[S] (QuotSMulTop f N) ⊗[R] M :=
-  LinearEquiv.ofLinearMap
-    (Submodule.liftQ _ (AlgebraTensorModule.map
-        (Submodule.mkQ (f • ⊤ : Submodule S N)) (LinearMap.id : M →ₗ[R] M))
-      (by
-        intro w hw
-        obtain ⟨w', -, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).mp hw
-        rw [LinearMap.mem_ker, map_smul, smul_quotSMulTop_tensor_eq_zero]))
-    (AlgebraTensorModule.lift (Submodule.liftQ _
-        (AlgebraTensorModule.curry
-          (Submodule.mkQ (f • ⊤ : Submodule S (N ⊗[R] M)))) (by
-        intro n hn
-        obtain ⟨n', -, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).mp hn
-        rw [LinearMap.mem_ker]
-        refine LinearMap.ext fun m => ?_
-        simp only [AlgebraTensorModule.curry_apply, TensorProduct.curry_apply,
-          LinearMap.coe_restrictScalars, Submodule.mkQ_apply, LinearMap.zero_apply]
-        rw [← TensorProduct.smul_tmul']
-        exact (Submodule.Quotient.mk_eq_zero _).mpr
-          (Submodule.smul_mem_pointwise_smul _ f ⊤ trivial))))
-    (by
-      refine LinearMap.ext fun w => ?_
-      simp only [LinearMap.comp_apply, LinearMap.id_apply]
-      induction w with
-      | tmul x m =>
-        obtain ⟨n, rfl⟩ := Submodule.Quotient.mk_surjective (f • ⊤ : Submodule S N) x
-        rfl
-      | add x y hx hy => rw [map_add, map_add, hx, hy])
-    (by
-      refine LinearMap.ext fun w => ?_
-      simp only [LinearMap.comp_apply, LinearMap.id_apply]
-      obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective (f • ⊤ : Submodule S (N ⊗[R] M)) w
-      induction v with
-      | tmul n m => rfl
-      | add x y hx hy =>
-        rw [Submodule.Quotient.mk_add] at *
-        rw [map_add, map_add, hx, hy])
+  QuotSMulTop.equivQuotTensor f (N ⊗[R] M) ≪≫ₗ
+    (AlgebraTensorModule.assoc R S S (S ⧸ Ideal.span {f}) N M).symm ≪≫ₗ
+      AlgebraTensorModule.congr (QuotSMulTop.equivQuotTensor f N).symm (.refl R M)
 
 omit [IsNoetherianRing R] [IsNoetherianRing S] [IsLocalRing R] [IsLocalRing S]
   [IsLocalHom (algebraMap R S)] in
@@ -471,7 +340,7 @@ private lemma range_lTensor_smul_top_subtype (f : R) :
       = (algebraMap R S f) • (⊤ : Submodule S (N ⊗[R] M)) := by
   refine le_antisymm ?_ ?_
   · rw [LinearMap.range_le_iff_comap]
-    refine Submodule.eq_top_iff'.mpr fun w => ?_
+    refine Submodule.eq_top_iff'.mpr fun w ↦ ?_
     rw [Submodule.mem_comap]
     induction w with
     | tmul n y =>
@@ -492,15 +361,13 @@ private lemma range_lTensor_smul_top_subtype (f : R) :
       induction w with
       | tmul n m =>
         refine ⟨n ⊗ₜ[R] ⟨f • m, Submodule.smul_mem_pointwise_smul _ _ _ Submodule.mem_top⟩, ?_⟩
-        rw [AlgebraTensorModule.lTensor_tmul, algebraMap_smul, ← TensorProduct.tmul_smul]
-        rfl
+        simp [AlgebraTensorModule.lTensor_tmul, algebraMap_smul, ← TensorProduct.tmul_smul]
       | add u v hu hv => rw [smul_add]; exact Submodule.add_mem _ hu hv
     intro x hx
     obtain ⟨w, -, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).mp hx
     exact key w
 
-/-- **Right exactness of the tensor product in the right factor.** For `f ∈ R`,
-`N ⊗_R (M/fM)` is `(N ⊗_R M)/f(N ⊗_R M)`, as `S`-modules. -/
+/-- The isomorphism `N ⊗_R (M/fM) ≃ (N ⊗_R M)/f(N ⊗_R M)` for `f ∈ R`. -/
 private noncomputable def tensorQuotSMulTopEquiv (f : R) :
     N ⊗[R] (QuotSMulTop f M) ≃ₗ[S] QuotSMulTop (algebraMap R S f) (N ⊗[R] M) :=
   AlgebraTensorModule.tensorQuotientEquiv S R N (f • ⊤ : Submodule R M) ≪≫ₗ
@@ -524,8 +391,7 @@ private theorem isSMulRegular_and_flat_quotSMulTop [Module.Finite S N] [Module.F
   have hcomm : ∀ x, e (Submodule.mapQ (maximalIdeal R • (⊤ : Submodule R N))
       (maximalIdeal R • (⊤ : Submodule R N)) ((LinearMap.lsmul S N f).restrictScalars R)
       (Submodule.smul_top_le_comap_smul_top _ _) x) = f • e x := by
-    intro x
-    obtain ⟨n, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+    rintro ⟨n⟩
     rfl
   have hmapQ : Function.Injective (Submodule.mapQ (maximalIdeal R • (⊤ : Submodule R N))
       (maximalIdeal R • (⊤ : Submodule R N)) ((LinearMap.lsmul S N f).restrictScalars R)
@@ -535,15 +401,15 @@ private theorem isSMulRegular_and_flat_quotSMulTop [Module.Finite S N] [Module.F
     change f • e x = f • e y
     rw [← hcomm, ← hcomm, hxy]
   obtain ⟨hinj, hflat⟩ :=
-    Module.Flat.injective_and_flat_quotient_range_of_injective_mapQ_maximalIdeal_of_isNoetherianRing
+    Module.Flat.injective_and_flat_quotient_range_of_injective_mapQ
       (S := S) ((LinearMap.lsmul S N f).restrictScalars R) hmapQ
   refine ⟨hinj, ?_⟩
   have hrange : LinearMap.range ((LinearMap.lsmul S N f).restrictScalars R)
       = (f • (⊤ : Submodule S N)).restrictScalars R := by
-    refine Submodule.ext fun x => ?_
+    refine Submodule.ext fun x ↦ ?_
     simp only [LinearMap.mem_range, LinearMap.coe_restrictScalars, LinearMap.lsmul_apply,
       Submodule.restrictScalars_mem, Submodule.mem_smul_pointwise_iff_exists]
-    exact ⟨fun ⟨n, h⟩ => ⟨n, trivial, h⟩, fun ⟨n, _, h⟩ => ⟨n, h⟩⟩
+    exact ⟨fun ⟨n, h⟩ ↦ ⟨n, trivial, h⟩, fun ⟨n, _, h⟩ ↦ ⟨n, h⟩⟩
   exact Module.Flat.of_linearEquiv
     (Submodule.quotEquivOfEq _ _ hrange ≪≫ₗ Submodule.Quotient.restrictScalarsEquiv R _).symm
 
@@ -560,7 +426,7 @@ private theorem isSMulRegular_tensorProduct_left (f : S)
     simp only [LinearMap.coe_restrictScalars, Submodule.mkQ_apply,
       Submodule.Quotient.mk_eq_zero, Submodule.mem_smul_pointwise_iff_exists, Set.mem_range,
       LinearMap.lsmul_apply]
-    exact ⟨fun ⟨y, _, h⟩ => ⟨y, h⟩, fun ⟨y, h⟩ => ⟨y, trivial, h⟩⟩
+    exact ⟨fun ⟨y, _, h⟩ ↦ ⟨y, h⟩, fun ⟨y, h⟩ ↦ ⟨y, trivial, h⟩⟩
   have hsurj : Function.Surjective
       ((Submodule.mkQ (f • ⊤ : Submodule S N)).restrictScalars R) :=
     Submodule.mkQ_surjective (f • ⊤ : Submodule S N)
@@ -625,6 +491,33 @@ private theorem depth_fibre_quotSMulTop (f : S) :
         (QuotSMulTop f (N ⧸ ((maximalIdeal R).map (algebraMap R S) • (⊤ : Submodule S N)))) :=
   Module.depth_eq_depth_of_linearEquiv _ (fibreQuotSMulTopEquiv _ f)
 
+omit [IsNoetherianRing R] [IsNoetherianRing S] [IsLocalRing R] [IsLocalRing S]
+  [IsLocalHom (algebraMap R S)] in
+/-- Let `N` be flat over `R` and let `I` be the annihilator of `z ∈ M`. Then `n ⊗ z = 0` in
+`N ⊗_R M` if and only if `n ∈ IN`. -/
+private theorem tmul_eq_zero_iff_mem_smul_top [Module.Flat R N] {I : Ideal R} {z : M}
+    (hz : ∀ a, a ∈ I ↔ a • z = 0) (n : N) :
+    n ⊗ₜ[R] z = 0 ↔ n ∈ I • (⊤ : Submodule R N) := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · let ι : (R ⧸ I) →ₗ[R] M :=
+      Submodule.liftQ I (LinearMap.toSpanSingleton R M z) fun a ha ↦ (hz a).mp ha
+    have hι : Function.Injective ι := by
+      refine (injective_iff_map_eq_zero ι).mpr fun x hx ↦ ?_
+      obtain ⟨r, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+      exact (Submodule.Quotient.mk_eq_zero _).mpr ((hz r).mpr hx)
+    have h1 : n ⊗ₜ[R] (Submodule.Quotient.mk (1 : R) : R ⧸ I) = 0 :=
+      Module.Flat.lTensor_preserves_injective_linearMap (M := N) ι hι <| by
+        rw [map_zero, LinearMap.lTensor_tmul]
+        exact (congrArg (n ⊗ₜ[R] ·) (one_smul R z)).trans h
+    have key := TensorProduct.tensorQuotEquivQuotSMul_tmul_mk (M := N) I n 1
+    rw [one_smul] at key
+    exact (Submodule.Quotient.mk_eq_zero _).mp
+      (key.symm.trans ((congrArg (TensorProduct.tensorQuotEquivQuotSMul N I) h1).trans
+        (map_zero _)))
+  · refine Submodule.smul_induction_on h (fun a ha n _ ↦ ?_) fun u v hu hv ↦ ?_
+    · rw [TensorProduct.smul_tmul, (hz a).mp ha, TensorProduct.tmul_zero]
+    · rw [TensorProduct.add_tmul, hu, hv, add_zero]
+
 omit [IsLocalHom (algebraMap R S)] in
 /-- If `M` has depth zero over `R` and the fibre `N/𝔪_R N` has depth zero over `S`, then
 `N ⊗_R M` has depth zero over `S`. -/
@@ -639,68 +532,21 @@ private theorem depth_tensorProduct_eq_zero [Module.Finite R M] [Module.Finite S
     exists_ne_zero_maximalIdeal_smul_eq_zero ((depth_eq_zero_iff _ hMtop).mp hM)
   obtain ⟨y, hy0, hy⟩ :=
     exists_ne_zero_maximalIdeal_smul_eq_zero ((depth_eq_zero_iff _ hNtop).mp hN)
-  set ι : (R ⧸ (maximalIdeal R : Submodule R R)) →ₗ[R] M :=
-    Submodule.liftQ _ (LinearMap.toSpanSingleton R M z)
-      (fun a ha => by
-        rw [LinearMap.mem_ker, LinearMap.toSpanSingleton_apply]
-        exact hz a ha) with hιdef
-  have hιinj : Function.Injective ι := by
-    refine (injective_iff_map_eq_zero ι).mpr fun x hx => ?_
-    obtain ⟨r, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    refine (Submodule.Quotient.mk_eq_zero _).mpr ?_
-    by_contra hrn
-    have hu : IsUnit r := by
-      simpa [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] using hrn
-    have hrz : r • z = 0 := hx
-    exact hz0 (hu.isSMulRegular M (by simpa using hrz))
-  set ψ : N →ₗ[S] N ⊗[R] M :=
-    { toFun := fun n => n ⊗ₜ[R] z
-      map_add' := fun a b => TensorProduct.add_tmul a b z
-      map_smul' := fun s n => (TensorProduct.smul_tmul' s n z).symm } with hψdef
-  have hker : ((maximalIdeal R).map (algebraMap R S) • (⊤ : Submodule S N))
-      ≤ LinearMap.ker ψ := by
-    intro x hx
-    have hx' : x ∈ maximalIdeal R • (⊤ : Submodule R N) := by
-      rw [← restrictScalars_map_smul_top (R := R) (S := S) (N := N) (maximalIdeal R)]
-      exact hx
-    refine Submodule.smul_induction_on hx' ?_ ?_
-    · intro a ha n _
-      rw [LinearMap.mem_ker]
-      change (a • n) ⊗ₜ[R] z = 0
-      rw [TensorProduct.smul_tmul, hz a ha, TensorProduct.tmul_zero]
-    · intro u v hu hv
-      exact Submodule.add_mem _ hu hv
-  have hψinj : Function.Injective (Submodule.liftQ _ ψ hker) := by
-    refine (injective_iff_map_eq_zero _).mpr fun q hq => ?_
-    obtain ⟨n, rfl⟩ := Submodule.Quotient.mk_surjective _ q
-    have hnz : n ⊗ₜ[R] z = 0 := hq
-    have h1 : (ι.lTensor N)
-        (n ⊗ₜ[R] (Submodule.Quotient.mk (1 : R) :
-          R ⧸ (maximalIdeal R : Submodule R R))) = 0 := by
-      rw [LinearMap.lTensor_tmul]
-      change n ⊗ₜ[R] (LinearMap.toSpanSingleton R M z) (1 : R) = 0
-      rw [LinearMap.toSpanSingleton_apply, one_smul]
-      exact hnz
-    have h2 : n ⊗ₜ[R] (Submodule.Quotient.mk (1 : R) :
-        R ⧸ (maximalIdeal R : Submodule R R)) = 0 :=
-      Module.Flat.lTensor_preserves_injective_linearMap ι hιinj (by rw [h1, map_zero])
-    have h3 : (Submodule.Quotient.mk n :
-        N ⧸ (maximalIdeal R • (⊤ : Submodule R N))) = 0 := by
-      have hzero := congrArg (TensorProduct.tensorQuotEquivQuotSMul N (maximalIdeal R)) h2
-      rw [map_zero] at hzero
-      have key := TensorProduct.tensorQuotEquivQuotSMul_tmul_mk (M := N) (maximalIdeal R) n 1
-      rw [one_smul] at key
-      exact key.symm.trans hzero
-    refine (Submodule.Quotient.mk_eq_zero _).mpr ?_
-    rw [← Submodule.restrictScalars_mem (S := R), restrictScalars_map_smul_top]
-    exact (Submodule.Quotient.mk_eq_zero _).mp h3
-  have hw0 : (Submodule.liftQ _ ψ hker) y ≠ 0 := fun hc => hy0 (hψinj (by rw [hc, map_zero]))
+  obtain ⟨n, rfl⟩ := Submodule.Quotient.mk_surjective _ y
+  have hann (a : R) : a ∈ maximalIdeal R ↔ a • z = 0 :=
+    ⟨hz a, fun h ↦ by_contra fun ha ↦
+      hz0 ((not_not.mp ha : IsUnit a).isSMulRegular M (by simpa using h))⟩
+  have hmem (n : N) : n ⊗ₜ[R] z = 0 ↔
+      n ∈ (maximalIdeal R).map (algebraMap R S) • (⊤ : Submodule S N) := by
+    rw [tmul_eq_zero_iff_mem_smul_top hann, ← restrictScalars_map_smul_top (S := S),
+      Submodule.restrictScalars_mem]
+  have hw0 : n ⊗ₜ[R] z ≠ 0 := fun h ↦
+    hy0 ((Submodule.Quotient.mk_eq_zero _).mpr ((hmem n).mp h))
   have hfin := finite_tensorProduct (R := R) (S := S) (M := M) (N := N)
   have hnt : Nontrivial (N ⊗[R] M) := ⟨⟨_, 0, hw0⟩⟩
-  refine (depth_eq_zero_iff (maximalIdeal S) smul_top_ne_top).mpr fun g hg hreg => ?_
-  have hgw : g • (Submodule.liftQ _ ψ hker) y = 0 := by
-    rw [← LinearMap.map_smul, hy g hg, map_zero]
-  exact hw0 (hreg (by simpa using hgw))
+  refine (depth_eq_zero_iff (maximalIdeal S) smul_top_ne_top).mpr fun g hg hreg ↦ hw0 (hreg ?_)
+  have hgn := (hmem (g • n)).mpr ((Submodule.Quotient.mk_eq_zero _).mp (hy g hg))
+  simpa [TensorProduct.smul_tmul'] using hgn
 
 end Bridges
 
@@ -732,50 +578,36 @@ private theorem depth_tensorProduct_aux (n : ℕ) :
   obtain ⟨hane, hbne⟩ := hne
   obtain ⟨a, ha⟩ := ENat.ne_top_iff_exists.mp hane
   obtain ⟨b, hb⟩ := ENat.ne_top_iff_exists.mp hbne
-  rw [← ha, ← hb] at hn
-  have hab : a + b = n := by exact_mod_cast hn
-  rcases Nat.eq_zero_or_pos b with hb0 | hbpos
-  · rcases Nat.eq_zero_or_pos a with ha0 | hapos
-    · have h0 : Module.depth S (maximalIdeal S) (N ⊗[R] M) = 0 :=
-        depth_tensorProduct_eq_zero (by rw [← ha, ha0]; rfl) (by rw [← hb, hb0]; rfl)
-      rw [h0, show n = 0 from by omega]
-      simp
+  obtain rfl : a + b = n := by rw [← ha, ← hb] at hn; exact_mod_cast hn
+  rcases b with _ | b
+  · rcases a with _ | a
+    · exact depth_tensorProduct_eq_zero ha.symm hb.symm
     · obtain ⟨f, hfmem, hfreg⟩ := exists_isSMulRegular_of_depth_ne_zero (maximalIdeal R)
-        (smul_top_ne_top_of_depth_ne_top hane) (by rw [← ha]; exact_mod_cast hapos.ne')
-      have hc := (depth_quotSMulTop_eq_iff (M := M) hfmem hfreg (a := a - 1)).mpr
-        (by rw [← ha, Nat.sub_add_cancel hapos])
-      have h2 : Module.depth S (maximalIdeal S) (N ⊗[R] (QuotSMulTop f M))
-          = ((a - 1 : ℕ) : ℕ∞) := by
-        refine IH (a - 1) (by omega) (QuotSMulTop f M) N ?_
-        rw [hc, ← hb, hb0, Nat.cast_zero, add_zero]
-      rw [← hab, hb0, add_zero, ← Nat.sub_add_cancel hapos]
+        (smul_top_ne_top_of_depth_ne_top hane) (by simp [← ha])
       refine (depth_quotSMulTop_eq_iff (M := N ⊗[R] M) (map_maximalIdeal_le
         (Ideal.mem_map_of_mem _ hfmem)) (isSMulRegular_tensorProduct_right f hfreg)).mp ?_
-      rw [depth_quotSMulTop_tensorProduct_right f, h2]
+      rw [depth_quotSMulTop_tensorProduct_right f]
+      refine IH a (by lia) (QuotSMulTop f M) N ?_
+      rw [(depth_quotSMulTop_eq_iff hfmem hfreg).mpr ha.symm, ← hb, Nat.cast_zero, add_zero]
   · obtain ⟨f, hfmem, hfreg⟩ := exists_isSMulRegular_of_depth_ne_zero (maximalIdeal S)
-      (smul_top_ne_top_of_depth_ne_top hbne) (by rw [← hb]; exact_mod_cast hbpos.ne')
-    have hc := (depth_quotSMulTop_eq_iff hfmem hfreg (a := b - 1)).mpr
-      (by rw [← hb, Nat.sub_add_cancel hbpos])
+      (smul_top_ne_top_of_depth_ne_top hbne) (by simp [← hb])
     obtain ⟨hfregN, hflat⟩ := isSMulRegular_and_flat_quotSMulTop f hfreg
-    have h2 : Module.depth S (maximalIdeal S) ((QuotSMulTop f N) ⊗[R] M)
-        = ((a + (b - 1) : ℕ) : ℕ∞) := by
-      refine IH (a + (b - 1)) (by omega) M (QuotSMulTop f N) ?_
-      rw [depth_fibre_quotSMulTop f, hc, ← ha, Nat.cast_add]
-    rw [← hab, show a + b = a + (b - 1) + 1 by omega]
     refine (depth_quotSMulTop_eq_iff (M := N ⊗[R] M) hfmem
       (isSMulRegular_tensorProduct_left f hfregN hflat)).mp ?_
-    rw [depth_quotSMulTop_tensorProduct_left f, h2]
+    rw [depth_quotSMulTop_tensorProduct_left f]
+    refine IH (a + b) (by lia) M (QuotSMulTop f N) ?_
+    rw [depth_fibre_quotSMulTop f, (depth_quotSMulTop_eq_iff hfmem hfreg).mpr hb.symm, ← ha,
+      Nat.cast_add]
 
 end Main
 
 open Module in
-/-- **Depth is additive along a flat local homomorphism.** Let `R → S` be a local homomorphism
-of Noetherian local rings, let `M` be a finite `R`-module and let `N` be a finite `S`-module
-flat over `R`. Then `depth_S(N ⊗_R M) = depth_R(M) + depth_S(N/𝔪_R N)`. -/
-@[stacks 0338 "The fibre `N/𝔪_R N` has its depth taken over `S` along `𝔪_S` rather than over \
-  `S/𝔪_R S`, which is the same value, and the tensor product is written with `N` on the left.", ega
+/-- Let `R → S` be a local homomorphism of Noetherian local rings, let `M` be a finite `R`-module
+and let `N` be a finite `S`-module flat over `R`. Then
+`depth_S(N ⊗_R M) = depth_R(M) + depth_S(N/𝔪_R N)`. -/
+@[stacks 0338, ega
     "IV 6.3.1", ega "IV 6.3.4" "more general", sga "2 III 2.11" "special case"]
-public theorem _root_.Module.depth_tensorProduct_of_flat {R S M N : Type*} [CommRing R] [CommRing S]
+theorem _root_.Module.depth_tensorProduct_of_flat {R S M N : Type*} [CommRing R] [CommRing S]
     [IsNoetherianRing R] [IsNoetherianRing S] [IsLocalRing R] [IsLocalRing S] [Algebra R S]
     [IsLocalHom (algebraMap R S)] [AddCommGroup M] [Module R M] [Module.Finite R M]
     [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N] [Module.Finite S N]
@@ -814,29 +646,20 @@ end
 
 open IsLocalRing TensorProduct
 
-@[expose] public section
-
-namespace Module
-
-end Module
-
-end
-
 open IsLocalRing RingTheory.Sequence TensorProduct
-
-@[expose] public section
 
 namespace DCAG.Depth.FlatLocalFibreRing
 
 /-- An ideal `J` of a commutative ring `A` acting on `A` is `J` again, so the `I`-depth of the
 `A`-module `A ⧸ J • ⊤` is the `I`-depth of the quotient ring `A ⧸ J`. -/
-public lemma depth_quotient_smul_top {A : Type*} [CommRing A] (I J : Ideal A) :
+lemma depth_quotient_smul_top {A : Type*} [CommRing A] (I J : Ideal A) :
     Module.depth A I (A ⧸ (J • (⊤ : Submodule A A))) = Module.depth A I (A ⧸ J) :=
   Module.depth_eq_depth_of_linearEquiv I (Submodule.quotEquivOfEq _ _ (by simp))
 
-/-- The source of a flat local homomorphism onto a Noetherian local ring is Noetherian. -/
+/-- If `R → S` is a flat local homomorphism of local rings with `S` Noetherian, then `R` is
+Noetherian. -/
 @[ega "0 6.5.2" "special case", ega "0 6.6.2" "special case"]
-public lemma isNoetherianRing_of_flat_of_isLocalHom (R S : Type*) [CommRing R] [CommRing S]
+lemma isNoetherianRing_of_flat_of_isLocalHom (R S : Type*) [CommRing R] [CommRing S]
     [IsLocalRing R] [IsLocalRing S] [IsNoetherianRing S] [Algebra R S]
     [IsLocalHom (algebraMap R S)] [Module.Flat R S] :
     IsNoetherianRing R :=
@@ -845,16 +668,10 @@ public lemma isNoetherianRing_of_flat_of_isLocalHom (R S : Type*) [CommRing R] [
     (isNoetherian_of_linearEquiv (AlgebraTensorModule.rid R S S).symm)
 
 open Module in
-/-- **Depth is additive along a flat local homomorphism.** Let `R → S` be a flat local
-homomorphism of local rings with `S` Noetherian, with maximal ideals `𝔪_R` and `𝔪_S`. Then
-`depth_{𝔪_S}(S) = depth_{𝔪_R}(R) + depth_{𝔪_S}(S/𝔪_R S)`, where `𝔪_R S` is the ideal of `S`
-generated by the image of `𝔪_R`. The depth of the fibre `S/𝔪_R S` is taken over `S` along `𝔪_S`,
-which is its depth as a local ring in its own right. -/
-@[stacks 0337 "Stated for `Module.depth` along the maximal ideals (Tag 00LI), with the fibre \
-  ring spelled as the `S`-module `S ⧸ 𝔪_R S`, of the same depth as the local ring `S/𝔪_R S`, \
-  and with `IsNoetherianRing R` dropped, being a consequence of faithful flatness. See the \
-  module docstring.", ega "IV 6.3.1" "case M = R, N = S", sga "2 III 2.11" "M = A"]
-public theorem _root_.Module.depth_self_eq_depth_self_add_depth_quotient_map_maximalIdeal
+/-- Let `R → S` be a flat local homomorphism of local rings with `S` Noetherian. Then
+`depth(S) = depth(R) + depth(S/𝔪_R S)`, the last depth being taken over `S`. -/
+@[stacks 0337, ega "IV 6.3.1" "case M = R, N = S", sga "2 III 2.11" "M = A"]
+theorem _root_.Module.depth_self_eq_depth_self_add_depth_quotient_map_maximalIdeal
     (R S : Type*) [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S] [IsNoetherianRing S]
     [Algebra R S] [IsLocalHom (algebraMap R S)] [Module.Flat R S] :
     depth S (IsLocalRing.maximalIdeal S) S =
@@ -866,13 +683,3 @@ public theorem _root_.Module.depth_self_eq_depth_self_add_depth_quotient_map_max
     Module.depth_tensorProduct_of_flat (M := R), depth_quotient_smul_top]
 
 end DCAG.Depth.FlatLocalFibreRing
-
-end
-
-@[expose] public section
-
-namespace Module
-
-end Module
-
-end

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/EquivalenceRelation/Transfer.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,57 +14,11 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Transferring an internal equivalence relation along a functor
+# Internal equivalence relations and functors
 
-An internal equivalence relation is a pair of parallel morphisms together with reflexivity,
-symmetry and transitivity morphisms and the requirement that the pair be jointly monic. All
-of that data is preserved by a functor, and the joint monicity is the only part which is not:
-it is a condition on *all* test objects of the target category. This file records the three
-transfers which make an internal equivalence relation available in a different category:
-
-* *forgetting a slice*, from `CategoryTheory.Over X` to the ambient category;
-* *reflecting* along a fully faithful functor, up to an isomorphism of the relation object;
-* *pushing forward* along a functor preserving binary products and pullbacks, where joint
-  monicity is monicity of the induced morphism to the product and therefore transfers.
-
-## Main definitions
-
-* `CategoryTheory.EquivalenceRelation.reflect` is the internal equivalence relation obtained
-  by reflecting one along a fully faithful functor.
-
-## Main results
-
-* `CategoryTheory.jointlyMono₂_left` and `CategoryTheory.isEquivalenceRelation_left`: the
-  underlying pair of morphisms of a jointly monic pair, respectively of an internal
-  equivalence relation, in a slice category is again one.
-* `CategoryTheory.isEquivalenceRelation_of_map` and
-  `CategoryTheory.isEquivalenceRelation_of_map_of_iso`: a pair of parallel morphisms whose
-  image under a fully faithful functor is an internal equivalence relation is one, the second
-  allowing the image of the relation object to be named only up to isomorphism.
-* `CategoryTheory.jointlyMono₂_map` and `CategoryTheory.isEquivalenceRelation_map`: a jointly
-  monic pair, respectively an internal equivalence relation, is carried to one by a functor
-  preserving binary products and pullbacks.
-
-## Implementation notes
-
-Joint monicity in a slice category transfers to the ambient category because a test morphism
-`f : Y ⟶ R.left` is itself a morphism of the slice from `Over.mk (f ≫ R.hom)`, and its
-competitor lies over the same structure morphism as soon as the two agree after one of the
-projections. This is the converse of `CategoryTheory.jointlyMono₂_of_left`.
-
-Reflection needs a pullback of the pair in the source category — the transitivity datum of an
-internal equivalence relation carries a *limiting* cone, which cannot be manufactured from the
-image — but it does not need the functor to preserve that pullback: the image of the chosen
-cone is a cone over the image pair, and the limiting cone carried by the image relation
-receives it. Reflexivity, symmetry and transitivity are then preimages of composites, and
-joint monicity and the three identities follow from faithfulness.
-
-Pushing forward is the argument of
-`AlgebraicGeometry.Space.isEquivalenceRelation_of_isPullback` in general form: joint monicity
-of `p₁, p₂` is monicity of `prod.lift p₁ p₂`, a functor preserving pullbacks preserves
-monomorphisms, and a functor preserving binary products identifies the image of the product
-with the product of the images.
--/
+An internal equivalence relation is transported along the forgetful functor of a slice category,
+reflected by a fully faithful functor, up to an isomorphism of the relation, and preserved by a
+functor that preserves binary products and pullbacks. -/
 
 @[expose] public section
 
@@ -106,10 +61,8 @@ theorem isEquivalenceRelation_left {X : C} {R U : Over X} (p₁ p₂ : R ⟶ U)
 
 /-! ### Reflecting along a fully faithful functor -/
 
-/-- Reflect an internal equivalence relation along a fully faithful functor: if the image of a
-pair of parallel morphisms, precomposed with an isomorphism of the relation object, carries an
-internal equivalence relation, then so does the pair itself. The chosen pullback of the pair
-provides the limiting cone of the transitivity datum. -/
+/-- A fully faithful functor reflects internal equivalence relations, up to an isomorphism of the
+relation. -/
 noncomputable def EquivalenceRelation.reflect (F : C ⥤ D) [F.Full] [F.Faithful] {R X : C}
     {A : D} (i : A ≅ F.obj R) (p₁ p₂ : R ⟶ X) [HasPullback p₂ p₁]
     (e : EquivalenceRelation (i.hom ≫ F.map p₁) (i.hom ≫ F.map p₂)) :
@@ -128,43 +81,21 @@ noncomputable def EquivalenceRelation.reflect (F : C ⥤ D) [F.Full] [F.Faithful
   have hksnd : k ≫ et.c.snd = F.map (pullback.snd p₂ p₁) ≫ i.inv :=
     PullbackCone.IsLimit.lift_snd _ _ _ _
   { right_cancellation Y f g h₁ h₂ := by
-      apply F.map_injective
-      have hfg : F.map f ≫ i.inv = F.map g ≫ i.inv := by
-        refine e.right_cancellation _ _ ?_ ?_
-        · simpa using congrArg F.map h₁
-        · simpa using congrArg F.map h₂
-      simpa using congrArg (· ≫ i.hom) hfg
+      have hfg : F.map f ≫ i.inv = F.map g ≫ i.inv :=
+        e.right_cancellation _ _ (by simpa using congrArg F.map h₁)
+          (by simpa using congrArg F.map h₂)
+      exact F.map_injective (by simpa using congrArg (· ≫ i.hom) hfg)
     r := F.preimage (er.r ≫ i.hom)
-    reflexivity₁ := by
-      apply F.map_injective
-      simp only [F.map_comp, F.map_preimage]
-      rw [Category.assoc, er.reflexivity₁, F.map_id]
-    reflexivity₂ := by
-      apply F.map_injective
-      simp only [F.map_comp, F.map_preimage]
-      rw [Category.assoc, er.reflexivity₂, F.map_id]
+    reflexivity₁ := F.map_injective (by simp [er.reflexivity₁])
+    reflexivity₂ := F.map_injective (by simp [er.reflexivity₂])
     s := F.preimage (i.inv ≫ es.s ≫ i.hom)
-    symmetry₁ := by
-      apply F.map_injective
-      simp only [F.map_comp, F.map_preimage]
-      rw [Category.assoc, Category.assoc, es.symmetry₁, Iso.inv_hom_id_assoc]
-    symmetry₂ := by
-      apply F.map_injective
-      simp only [F.map_comp, F.map_preimage]
-      rw [Category.assoc, Category.assoc, es.symmetry₂, Iso.inv_hom_id_assoc]
+    symmetry₁ := F.map_injective (by simp [es.symmetry₁])
+    symmetry₂ := F.map_injective (by simp [es.symmetry₂])
     c := pullback.cone p₂ p₁
     isLimit := pullback.isLimit p₂ p₁
     t := F.preimage (k ≫ et.t ≫ i.hom)
-    transitivity₁ := by
-      apply F.map_injective
-      simp only [F.map_comp, F.map_preimage]
-      rw [Category.assoc, Category.assoc, et.transitivity₁, ← Category.assoc, hkfst]
-      simp
-    transitivity₂ := by
-      apply F.map_injective
-      simp only [F.map_comp, F.map_preimage]
-      rw [Category.assoc, Category.assoc, et.transitivity₂, ← Category.assoc, hksnd]
-      simp }
+    transitivity₁ := F.map_injective (by simp [et.transitivity₁, reassoc_of% hkfst])
+    transitivity₂ := F.map_injective (by simp [et.transitivity₂, reassoc_of% hksnd]) }
 
 /-- A pair of parallel morphisms whose image under a fully faithful functor, precomposed with an
 isomorphism of the relation object, is an internal equivalence relation is itself an internal
@@ -184,10 +115,10 @@ theorem jointlyMono₂_map (G : C ⥤ D) [HasBinaryProducts C]
     [PreservesLimitsOfShape (Discrete WalkingPair) G] [PreservesLimitsOfShape WalkingCospan G]
     {R X : C} (p₁ p₂ : R ⟶ X) (h : JointlyMono₂ p₁ p₂) :
     JointlyMono₂ (G.map p₁) (G.map p₂) := by
-  have _ : Mono (prod.lift p₁ p₂) := ⟨fun a b hab => h.right_cancellation a b
+  have _ : Mono (prod.lift p₁ p₂) := ⟨fun a b hab ↦ h.right_cancellation a b
     (by simpa using congrArg (· ≫ prod.fst) hab) (by simpa using congrArg (· ≫ prod.snd) hab)⟩
   have _ : Mono (G.map (prod.lift p₁ p₂)) := preserves_mono_of_preservesLimit G _
-  refine ⟨fun _ a b h₁ h₂ => (cancel_mono (G.map (prod.lift p₁ p₂))).mp
+  refine ⟨fun _ a b h₁ h₂ ↦ (cancel_mono (G.map (prod.lift p₁ p₂))).mp
     ((cancel_mono (PreservesLimitPair.iso G X X).hom).mp (prod.hom_ext ?_ ?_))⟩
   · simpa [PreservesLimitPair.iso_hom, ← G.map_comp] using h₁
   · simpa [PreservesLimitPair.iso_hom, ← G.map_comp] using h₂

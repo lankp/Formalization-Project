@@ -2,21 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelocalizeDerivedTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleModelDerivedEquivalence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RelocalizeDerived
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleModelDerivedEquivalence
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCategorySections
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
+public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
+public import Preliminaries.DerivedCategories.DerivedCategory.LeftDerivedOfExactFunctor
 
 /-!
 # The relocalization of derived categories and the derived tensor product
 
-Let `g : T ⟶ S` be a morphism of a big fppf site and `X` an algebraic space over `T`, with
-lower-shriek extension `Λ X` over `S`. The derived equivalence `ρ : D(𝒪_X) ≌ D(𝒪_{Λ X})` of
-`AlgebraicGeometry.Space.relocalizeDerivedFunctor` is the derived pullback along the morphism of
-ringed topoi given by the equivalence of small étale sites, so Stacks 07A4 makes it compatible
-with the derived tensor product: `ρ(K ⊗^L L) ≅ ρ K ⊗^L ρ L`.
+Let `g : T ⟶ S` be a morphism of a big fppf site and `X` an algebraic space over `T`. The
+equivalence `ρ : D(𝒪_X) ≌ D(𝒪_{Λ X})` of `AlgebraicGeometry.Space.relocalizeDerivedFunctor` is a
+derived pullback, so it is compatible with the derived tensor product.
 
 ## Main definitions
 
@@ -25,6 +28,14 @@ with the derived tensor product: `ρ(K ⊗^L L) ≅ ρ K ⊗^L ρ L`.
 * `AlgebraicGeometry.Space.relocalizeDerivedPullbackIso`: its derived pullback is `ρ`.
 * `AlgebraicGeometry.Space.relocalizeDerivedTensorIso`: `ρ(K ⊗^L L) ≅ ρ K ⊗^L ρ L`, naturally in
   `(K, L)`.
+
+## References
+
+* [Stacks, Tag 07A4], [Stacks, Tag 06YY]
+
+## Tags
+
+algebraic space, derived tensor product, change of base
 -/
 
 @[expose] public noncomputable section
@@ -42,8 +53,7 @@ variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Co
   (g : B.obj hT ⟶ B.obj hS) (X : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u)
   (hX : IsAlgebraicSpace B T hT X)
 
-/-- The equivalence of small étale sites `(Λ X)_{étale} ⟶ X_{étale}`, as a morphism of ringed
-sites: the functor is that of the equivalence and the structure map is the counit. -/
+/-- The equivalence `(Λ X)_{étale} ⟶ X_{étale}` as a morphism of ringed sites. -/
 def relocalizeRingedSiteHom :
     RingedSite.HomGeneral
       (smallEtaleRingedSite B S hS _ (isAlgebraicSpace_relocalize' B hT hS g X hX))
@@ -68,8 +78,7 @@ def relocalizePushforwardModulesIso :
           SheafOfModules.{u} (ringedToposStructureRingSheaf B T hT ⟨X, hX⟩)) :=
   (relocalizeRingedSiteHom B hT hS g X hX).pushforwardToposIsoGeneral ≪≫ Iso.refl _
 
-/-- The pullback of modules along `relocalizeRingedToposHom` is the relocalization of modules:
-both are left adjoint to its inverse. -/
+/-- The pullback of modules along `relocalizeRingedToposHom` is the relocalization of modules. -/
 def relocalizePullbackModulesIso :
     DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
         (X := smallEtaleRingedTopos B S hS
@@ -85,7 +94,7 @@ def relocalizePullbackModulesIso :
   relocalizeModulesEquivalenceSymmFunctorIso B hT hS g X hX
 
 open DCAG.Cohomology.DerivedPullbackOfToposHom in
-/-- The derived pullback along `relocalizeRingedToposHom` exists (Stacks 06YY). -/
+/-- The derived pullback along `relocalizeRingedToposHom` exists ([Stacks, Tag 06YY]). -/
 instance hasLeftDerivedFunctor_relocalizePullbackOnHomotopy :
     (pullbackOnHomotopy (relocalizeRingedToposHom B hT hS g X hX)).HasLeftDerivedFunctor
     (quasiIsoTarget (Y := smallEtaleRingedTopos B T hT ⟨X, hX⟩)) :=
@@ -95,30 +104,30 @@ instance hasLeftDerivedFunctor_relocalizePullbackOnHomotopy :
     (Y := smallEtaleRingedTopos B T hT ⟨X, hX⟩) (relocalizeRingedToposHom B hT hS g X hX)
 
 open DCAG.Cohomology.DerivedPullbackOfToposHom in
-/-- **The relocalization of derived categories is a derived pullback**: the derived pullback
-along `relocalizeRingedToposHom` is `relocalizeDerivedFunctor`, the pullback of modules being
-exact. -/
+/-- **The relocalization of derived categories is a derived pullback**, that along
+`relocalizeRingedToposHom`. -/
 def relocalizeDerivedPullbackIso :
     derivedPullback (X := smallEtaleRingedTopos B S hS
           ⟨_, isAlgebraicSpace_relocalize' B hT hS g X hX⟩)
         (Y := smallEtaleRingedTopos B T hT ⟨X, hX⟩) (relocalizeRingedToposHom B hT hS g X hX) ≅
       relocalizeDerivedFunctor B hT hS g X hX :=
-  @DCAG.Homology.leftDerivedIsoMapDerivedCategoryOfIso _ _ _ _ _ _ _ _ _
-    (relocalizeModulesEquivalence B hT hS g X hX).functor
-    (RingedToposHom.pullbackModules_additive (relocalizeRingedToposHom B hT hS g X hX))
-    (Functor.additive_of_preserves_binary_products _)
-    _ _ _
+  let F := DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+    (X := smallEtaleRingedTopos B S hS ⟨_, isAlgebraicSpace_relocalize' B hT hS g X hX⟩)
+    (Y := smallEtaleRingedTopos B T hT ⟨X, hX⟩)
+    (relocalizeRingedToposHom B hT hS g X hX).toModulesHom
+  let G : type_of% F := (relocalizeModulesEquivalence B hT hS g X hX).functor
+  haveI : F.Additive :=
+    RingedToposHom.pullbackModules_additive (relocalizeRingedToposHom B hT hS g X hX)
+  haveI : G.Additive := relocalizeModulesEquivalence_functor_additive B hT hS g X hX
+  haveI : G.IsEquivalence :=
+    inferInstanceAs (relocalizeModulesEquivalence B hT hS g X hX).functor.IsEquivalence
+  DCAG.Homology.leftDerivedIsoMapDerivedCategoryOfIso F G _
     (derivedPullbackComparison (relocalizeRingedToposHom B hT hS g X hX))
-    (inferInstanceAs
-      ((derivedPullback (relocalizeRingedToposHom B hT hS g X hX)).IsLeftDerivedFunctor
-        (derivedPullbackComparison (relocalizeRingedToposHom B hT hS g X hX))
-        (quasiIsoTarget (Y := smallEtaleRingedTopos B T hT ⟨X, hX⟩))))
     (relocalizePullbackModulesIso B hT hS g X hX)
 
 open DCAG.Cohomology.DerivedPullbackOfToposHom in
-/-- **The relocalization of derived categories carries the derived tensor product to the derived
-tensor product**, `ρ(K ⊗^L L) ≅ ρ K ⊗^L ρ L` naturally in `(K, L)`. This is Stacks 07A4 for
-`relocalizeRingedToposHom`, read through `relocalizeDerivedPullbackIso`. -/
+/-- **Relocalization and the derived tensor product**: `ρ(K ⊗^L L) ≅ ρ K ⊗^L ρ L`, naturally in
+`(K, L)`, by [Stacks, Tag 07A4] for `relocalizeRingedToposHom`. -/
 def relocalizeDerivedTensorIso :
     Functor.uncurry.obj (smallEtaleDerivedTensor B T hT ⟨X, hX⟩) ⋙
         relocalizeDerivedFunctor B hT hS g X hX ≅

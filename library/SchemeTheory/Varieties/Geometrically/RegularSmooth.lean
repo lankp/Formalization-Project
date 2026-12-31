@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Geometrically/RegularSmooth.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
@@ -14,20 +15,12 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Geometric regularity and smoothness over a field
 
-A scheme locally of finite type over a field is geometrically regular at a point exactly when
-its structure morphism is smooth at that point.
+A scheme locally of finite type over a field is geometrically regular at a point if and only if its
+structure morphism is smooth there.
 
 ## Main results
 
-* `AlgebraicGeometry.isGeometricallyRegularAt_iff_smoothAt` characterizes geometric regularity
-  at a point as smoothness there.
-
-## Implementation notes
-
-Local finite type is expressed by the typeclass `AlgebraicGeometry.LocallyOfFiniteType` for the
-chosen morphism to the spectrum of the field. Geometric regularity is the pointwise predicate
-`AlgebraicGeometry.IsGeometricallyRegularAt`, and smoothness at a point is
-`InfinitesimalLifting.SmoothAt`.
+* `AlgebraicGeometry.isGeometricallyRegularAt_iff_smoothAt`: the statement above.
 
 ## References
 
@@ -44,9 +37,8 @@ open scoped TensorProduct
 
 universe u
 
-
-/-- For a Noetherian local algebra over a field, geometric regularity is formal smoothness for
-the adic topology of the maximal ideal. -/
+/-- A Noetherian local algebra over a field is geometrically regular if and only if it is formally
+smooth for the topology defined by its maximal ideal. -/
 @[ega "0 19.0.2",
   ega "0 19.6.5" "more general",
   ega "0 19.6.6" "more general",
@@ -69,7 +61,7 @@ private lemma isGeometricallyRegular_iff_formallySmoothNAdic
   obtain hk | ⟨p, hp, hkp⟩ := CharP.exists' k
   · have : CharZero k := hk
     rw [← (formalSmoothness_maximalIdeal_characterizations k A).1]
-    refine ⟨fun h => ?_, fun h => ?_⟩
+    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
     · have : IsRegularRing (k ⊗[k] A) := h.isRegularRing_tensorProduct k
       have : IsRegularRing A :=
         IsRegularRing.of_ringEquiv (Algebra.TensorProduct.lid k A).toRingEquiv
@@ -81,8 +73,25 @@ private lemma isGeometricallyRegular_iff_formallySmoothNAdic
     have := hkp
     exact ((formalSmoothness_maximalIdeal_characterizations k A).2 p).out 1 2
 
-/-- For an essentially finite type Noetherian local algebra, adic formal smoothness gives
-formal smoothness. -/
+/-- Let `A` be a `k`-algebra formally smooth for the `I`-adic topology. A homomorphism `a : A → B`
+that vanishes on a power of `I` lifts along every surjection `B' → B` with kernel of square zero. -/
+private lemma exists_comp_eq_of_formallySmoothNAdic {k A B' B : Type u} [Field k] [CommRing A]
+    [CommRing B'] [CommRing B] [Algebra k A] [Algebra k B'] [Algebra k B] {I : Ideal A}
+    (h : RingHom.FormallySmoothNAdic.{u} (algebraMap k A) I)
+    (φ : B' →ₐ[k] B) (hφ : Function.Surjective φ) (hsq : RingHom.ker φ ^ 2 = ⊥)
+    (a : A →ₐ[k] B) (n : ℕ) (hn : I ^ n ≤ RingHom.ker a) :
+    ∃ g : A →ₐ[k] B', φ.comp g = a := by
+  let e : (B' ⧸ RingHom.ker φ) ≃ₐ[k] B := Ideal.quotientKerAlgEquivOfSurjective hφ
+  let ψ : A →ₐ[k] B' ⧸ RingHom.ker φ := e.symm.toAlgHom.comp a
+  obtain ⟨g, hg, hgk⟩ := h B' (RingHom.ker φ) hsq (algebraMap k B') ψ ψ.comp_algebraMap
+    ⟨n + 1, by lia, fun z hz ↦ by
+      have hz : a z = 0 := hn (Ideal.pow_le_pow_right n.le_succ hz)
+      simp [ψ, hz]⟩
+  refine ⟨⟨g, RingHom.congr_fun hgk⟩, AlgHom.ext fun z ↦ ?_⟩
+  exact (congrArg e (RingHom.congr_fun hg z)).trans (e.apply_symm_apply (a z))
+
+/-- A Noetherian local algebra essentially of finite type over a field is formally smooth if it is
+so for the topology defined by its maximal ideal. -/
 @[ega "0 22.6.7" "(i), b)⇒a), case k = k₀"]
 private lemma formallySmooth_of_formallySmoothNAdic_of_essFiniteType
     (k : Type u) (A : Type u) [Field k] [CommRing A] [Algebra k A]
@@ -93,40 +102,13 @@ private lemma formallySmooth_of_formallySmoothNAdic_of_essFiniteType
   intro B' B _ _ _ _ _ _ _ _ φ hφ hsq _ a ha
   have : IsLocalHom a.toRingHom := ha.isLocalHom
   obtain ⟨n, hn⟩ := (isArtinianRing_iff_isNilpotent_maximalIdeal B).mp inferInstance
-  have hker : (IsLocalRing.maximalIdeal A) ^ n ≤ RingHom.ker a.toRingHom := by
-    intro z hz
-    rw [RingHom.mem_ker]
-    have hz' : a z ∈ (IsLocalRing.maximalIdeal B) ^ n := by
-      have hzmap := Ideal.mem_map_of_mem a.toRingHom hz
-      rw [Ideal.map_pow] at hzmap
-      exact pow_le_pow_left' (IsLocalRing.map_maximalIdeal_le a.toRingHom) n hzmap
-    simpa [hn] using hz'
-  let e := φ.toRingHom.quotientKerEquivOfSurjective hφ
-  let ψ : A →+* B' ⧸ RingHom.ker φ.toRingHom := e.symm.toRingHom.comp a.toRingHom
-  obtain ⟨g, hg, hgk⟩ :=
-    h B' (RingHom.ker φ.toRingHom) hsq (algebraMap k B') ψ
-      (by
-        change (e.symm.toRingHom.comp a.toRingHom).comp (algebraMap k A) =
-          (Ideal.Quotient.mk _).comp (algebraMap k B')
-        rw [RingHom.comp_assoc,
-          show a.toRingHom.comp (algebraMap k A) = algebraMap k B from RingHom.ext a.commutes,
-          show algebraMap k B = φ.toRingHom.comp (algebraMap k B') from
-            RingHom.ext fun r => (φ.commutes r).symm,
-          ← RingHom.comp_assoc]
-        exact congrArg (fun q => q.comp (algebraMap k B'))
-          (RingHom.quotientKerEquivOfSurjective_symm_comp hφ))
-      ⟨n + 1, by omega, by
-        intro z hz
-        change e.symm (a z) = 0
-        rw [show a z = 0 from hker (Ideal.pow_le_pow_right n.le_succ hz), map_zero]⟩
-  refine ⟨⟨g, RingHom.congr_fun hgk⟩, ?_⟩
-  ext z
-  apply e.symm.injective
-  change e.symm (φ (g z)) = e.symm (a z)
-  exact (RingHom.congr_fun (RingHom.quotientKerEquivOfSurjective_symm_comp hφ) (g z)).trans
-    (RingHom.congr_fun hg z)
+  refine exists_comp_eq_of_formallySmoothNAdic h φ hφ hsq a n fun z hz ↦ ?_
+  have hzmap := Ideal.mem_map_of_mem a.toRingHom hz
+  rw [Ideal.map_pow] at hzmap
+  have hz' := pow_le_pow_left' (IsLocalRing.map_maximalIdeal_le a.toRingHom) n hzmap
+  rwa [hn] at hz'
 
-/-- Formal smoothness gives adic formal smoothness for every ideal. -/
+/-- A formally smooth algebra is formally smooth for the topology defined by any ideal. -/
 private lemma formallySmoothNAdic_of_formallySmooth
     (k : Type u) (A : Type u) [Field k] [CommRing A] [Algebra k A]
     (h : Algebra.FormallySmooth k A) (I : Ideal A) :
@@ -137,13 +119,13 @@ private lemma formallySmoothNAdic_of_formallySmooth
   obtain ⟨g, hg⟩ := h.exists_lift J ⟨2, hJ⟩ ψₐ
   exact ⟨g.toRingHom, congrArg AlgHom.toRingHom hg, g.comp_algebraMap⟩
 
-/-- **Stacks Project, Tag 038X.** For a scheme locally of finite type over a field, geometric
-regularity at a point is equivalent to smoothness of the structure morphism at that point. -/
+/-- A scheme locally of finite type over a field is geometrically regular at a point if and only if
+its structure morphism is smooth there. -/
 @[stacks 038X,
   ega "IV 17.5.2" "base a field, pointwise",
   ega "IV 17.5.5" "base = Spec k",
   ega "IV 17.15.2" "more general", sga "1 II 5.4" "more general"]
-public lemma isGeometricallyRegularAt_iff_smoothAt
+lemma isGeometricallyRegularAt_iff_smoothAt
     {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     [LocallyOfFiniteType f] (x : X) :
     IsGeometricallyRegularAt f x ↔ InfinitesimalLifting.SmoothAt f x := by
@@ -164,7 +146,7 @@ public lemma isGeometricallyRegularAt_iff_smoothAt
   have : Algebra.EssFiniteType k R :=
     Algebra.EssFiniteType.of_isLocalization (R := k) (S := R) (f.base x).asIdeal.primeCompl
   have : Algebra.EssFiniteType k A := Algebra.EssFiniteType.comp k R A
-  refine ⟨fun h => ?_, fun h => ?_⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · exact InfinitesimalLifting.formallySmooth_stalkMap_smoothAt f x
       (Algebra.FormallySmooth.iff_restrictScalars.mp
         (formallySmooth_of_formallySmoothNAdic_of_essFiniteType k A

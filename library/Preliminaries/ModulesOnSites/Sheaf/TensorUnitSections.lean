@@ -2,133 +2,60 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorUnitSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Free
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
-public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
-public import Mathlib.CategoryTheory.Retract
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparison
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
-public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
-# The unitors of the tensor product sheaf, on local sections
+# The unitors of the tensor product sheaf on sections
 
-Let `(C, J, 𝒪)` be a ringed site.  The tensor product sheaf of Stacks Tag 01CA,
-`DCAG.SheafOfModules.TensorSheafification.tensorSheaf`, is the sheafification of the objectwise
-  tensor product of the
-underlying presheaves of modules, and the structure sheaf is the unit for it: there is a
-canonical isomorphism `A ⊗_𝒪 𝒪 ≅ A`, and dually `𝒪 ⊗_𝒪 A ≅ A`.  This file constructs those two
-isomorphisms for an arbitrary ringed site and, which is the point of the file, **computes all
-four of them on local sections**: the forward maps send the sheafification-unit image of a pure
-tensor `x ⊗ r` (respectively `r ⊗ x`) to `r • x`, and the inverse maps send a local section `x`
-to the image of `x ⊗ 1` (respectively `1 ⊗ x`).
+Let `A` be a sheaf of modules on a ringed site.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.tensorSheafUnitRightIso` and
-  `DCAG.SheafOfModules.tensorSheafUnitLeftIso`: the right and left unitors
-  `A ⊗_𝒪 𝒪 ≅ A` and `𝒪 ⊗_𝒪 A ≅ A` of the tensor product sheaf on a ringed site.
-* `DCAG.RingedSpace.tensorSheafUnitRightIso` and
-  `DCAG.RingedSpace.tensorSheafUnitLeftIso`: the same two isomorphisms on a ringed space, typed
-  over the tensor bifunctor `DCAG.RingedSpace.tensorSheaf` of Tag 0GMW.
-* `AlgebraicGeometry.SheafOfModules.tensorSheafUnitRightIso` and
-  `AlgebraicGeometry.SheafOfModules.tensorSheafUnitLeftIso`: the same two isomorphisms again, in
-  the `DCAG.SheafOfModules.TensorStalkRingedSpace` spelling of the tensor product sheaf.
-
-## Main results
-
-* `DCAG.SheafOfModules.tensorSheafUnitRightIso_hom_toSheafify_tmul` and
-  `DCAG.SheafOfModules.tensorSheafUnitLeftIso_hom_toSheafify_tmul`: **the section formulas**
-  `ρ(x ⊗ r) = r • x` and `λ(r ⊗ x) = r • x`, where `x ⊗ r` means the image under the unit of
-  `DCAG.SheafOfModules.Tensor.sheafificationAdjunction` of the pure tensor of local sections.
-* `DCAG.SheafOfModules.tensorSheafUnitRightIso_inv_app` and
-  `DCAG.SheafOfModules.tensorSheafUnitLeftIso_inv_app`: the inverses are `x ↦ x ⊗ 1` and
-  `x ↦ 1 ⊗ x`.
-* `DCAG.RingedSpace.tensorSheafUnitRightIso_hom_tensorSheafUnit_tmul`,
-  `tensorSheafUnitLeftIso_hom_tensorSheafUnit_tmul` and their two `_inv_app_tensorSheafUnit`
-  companions: the same four formulas on a ringed space, in the spelling of Tag 0GMW.
-* `AlgebraicGeometry.SheafOfModules.tensorSheafUnitRightIso_hom_toTensorSheafSection`,
-  `tensorSheafUnitLeftIso_hom_toTensorSheafSection` and the two `_inv_app` companions: the same
-  four formulas again, written with
-    `DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection`, the canonical map on
-  sections `F(U) ⊗_{𝒪(U)} G(U) → (F ⊗_{𝒪_X} G)(U)`.
+* `DCAG.SheafOfModules.tensorSheafUnitRightIso`: the isomorphism `A ⊗ 𝒪 ≅ A`. It sends `x ⊗ₜ r` to
+  `r • x`.
+* `DCAG.SheafOfModules.tensorSheafUnitLeftIso`: the isomorphism `𝒪 ⊗ A ≅ A`. It sends `r ⊗ₜ x` to `r
+  • x`.
 
 ## Implementation notes
 
-**Why a section formula is not a formality.** The monoidal structure on sheaves of modules of
-`Preliminaries.ModulesOnSites.Sheaf.Monoidal` is obtained by localizing the presheaf
-monoidal structure along sheafification, so its unitors come from the universal property of the
-localization and have no explicit description; that file's implementation notes say so.  What is
-explicit is the *presheaf* right unitor, `PresheafOfModules.monoidalCategoryStruct`'s
-`rightUnitor`, whose action on sections is Mathlib's
-`ModuleCat.MonoidalCategory.rightUnitor_hom_apply`.  The two isomorphisms here are therefore
-built by transporting the presheaf unitors through the sealed sheafification
-`DCAG.SheafOfModules.Tensor.sheafification` that `sheafTensor` is built from — its `mapIso (ρ_
-A.val)` followed by `DCAG.SheafOfModules.sheafificationCounitIso`, the counit of
-`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction` at a sheaf — and the section
-formulas follow from naturality of the sheafification unit
-(`DCAG.SheafOfModules.Tensor.unit_naturality_apply`) together with the right triangle
-identity of that adjunction.  The first three lemmas of the file record the same two facts for
-`DCAG.SheafOfModules.sheafifyFunctor` and `DCAG.SheafOfModules.sheafifyValIso` of
-`Preliminaries.ModulesOnSites.Sheaf.Monoidal`.  No statement here mentions
-`MonoidalCategory (SheafOfModules _)`, so nothing in this file depends on which monoidal
-structure one puts on sheaves of modules.
-
-**The spelling of the structure sheaf of rings.**  Everything is phrased through
-`DCAG.SheafOfModules.Tensor.ringSheaf ⟨𝒪, _⟩`, the sheaf of rings
-`𝒪 ⋙ forget₂ CommRingCat RingCat` of the ringed site, at the anonymous-constructor index
-`⟨𝒪, _⟩` that this file's tensor products
-(`DCAG.SheafOfModules.Tensor.sheafTensor ⟨𝒪, _⟩`) are themselves indexed at.  This is
-load-bearing: with `DCAG.SheafOfModules.TensorSheafification.structureSheaf` in the types, `ρ_
-  A.val` fails to elaborate with
-"failed to synthesize `MonoidalCategoryStruct (PresheafOfModules
-  (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪
-h𝒪).obj)`", because Mathlib's monoidal structure on presheaves of modules is indexed by a ring
-presheaf of the syntactic shape `𝒪 ⋙ forget₂ CommRingCat RingCat` and instance search does not
-unfold a plain `def` to see it.  `DCAG.SheafOfModules.Tensor.ringSheaf` is itself a plain
-`def`, so it is declared `local implicit_reducible` below: that is what lets the unitors of
-`PresheafOfModules (Tensor.ringSheaf ⟨𝒪, _⟩).obj` be recognised as unitors of the tensor
-bifunctor of `⟨𝒪, _⟩.obj`.  This is the same difficulty recorded in
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.LocalFiniteFreeSummand` and in the implementation
-notes of `Preliminaries.ModulesOnSites.Sheaf.Monoidal`.
-
-**Three tensor-product constructions, one object.**
-  `DCAG.SheafOfModules.TensorSheafification.tensorSheaf 𝒪 h𝒪 A B`,
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf X A B` and
-  `(DCAG.RingedSpace.tensorSheaf X).obj (A, B)` are equal
-by `rfl` on a ringed space (with `𝒪 = X.presheaf`), as are the three structure sheaves of rings,
-so the ringed-space statements below are definitional specialisations of the ringed-site ones
-and no bridge is constructed.
-
-**One term, three spellings, and why.**  The ringed-space declarations delegate to the
-ringed-site ones and the `DCAG.SheafOfModules.TensorStalkRingedSpace` ones delegate to the
-  `DCAG.RingedSpace` ones, so there
-is a single underlying isomorphism; what the retypings buy is that a calculation can stay in one
-spelling.  That matters: a `rw` on a goal mentioning two of the spellings fails with "the target
-expression is not type-correct under the `implicit` transparency level", because unfolding
-`DCAG.RingedSpace.structureRingSheaf` exposes `CategoryTheory.Sheaf.toRingCat _ X.sheaf` and
-`X.sheaf : TopCat.Sheaf CommRingCat _` does not reduce at that transparency.  This is the same
-pattern as `DCAG.RingedSpace.pullbackFunctor` and `pushforwardFunctor`.
-
-**Relation to the two isomorphisms already in the tree.**
-`DCAG.SheafOfModules.TensorOver.tensorUnitRightIso`
-(`library/Preliminaries/SheavesOfModules/TensorCoherence/Basic.lean`) is this file's right unitor
-for
-the slice site over an open of a ringed space, and is the instance
-`𝒪 = (X.sheaf.over U).obj` of `DCAG.SheafOfModules.tensorSheafUnitRightIso`; it carries no
-section formula.  `AlgebraicGeometry.SheafOfModules.tensorSheafUnitRightIso` used to be declared
-in `library/SchemeTheory/Varieties/CurveTensorEuler/Basic.lean` with the same type and the
-same body; it is declared here instead, so that the section formulas can live beside it and so
-that a consumer of the unitor does not have to import the Euler-characteristic development.
-DEDUP OWED: `TensorOver.tensorUnitRightIso` should be replaced by
-`tensorSheafUnitRightIso (X.sheaf.over U).obj (TensorOver.hOU U)`.
+The isomorphisms are repeated for a ringed space.
 
 ## References
 
@@ -155,22 +82,18 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
-/-! ### Sections of the sealed sheafification and of its counit -/
+/-! ### Sections of the sheafification and the counit -/
 
 section Sealed
 
 variable (R : Sheaf J CommRingCat.{w})
 
-/-- A sheaf of modules is the sealed sheafification `DCAG.SheafOfModules.Tensor.sheafification`
-of its underlying presheaf of modules: the counit of
-`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction` at `A`, an isomorphism because the
-forgetful functor from sheaves of modules is fully faithful. -/
+/-- The sheafification of the presheaf of modules of a sheaf of modules `A` is `A`. -/
 noncomputable def sheafificationCounitIso (A : SheafOfModules.{w} (Tensor.ringSheaf R)) :
     (Tensor.sheafification R).obj A.val ≅ A :=
   (asIso (Tensor.sheafificationForgetAdjunction R).counit).app A
 
-/-- `sheafificationCounitIso` undoes the sheafification unit on local sections of `A`.  This is
-the right triangle identity of `DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`. -/
+/-- `sheafificationCounitIso` undoes the sheafification unit on local sections of `A`. -/
 private lemma sheafificationCounitIso_hom_unit_apply
     (A : SheafOfModules.{w} (Tensor.ringSheaf R)) (V : Cᵒᵖ) (x : A.val.obj V) :
     (sheafificationCounitIso R A).hom.val.app V
@@ -217,11 +140,7 @@ end Sealed
 
 /-! ### The right unitor -/
 
-/-- **The right unitor of the tensor product sheaf of Tag 01CA on a ringed site**:
-`A ⊗_𝒪 𝒪 ≅ A`.  It is the presheaf right unitor, which is objectwise the canonical
-`M ⊗_R R ≅ M`, carried through the sheafification `DCAG.SheafOfModules.Tensor.sheafification`
-that `sheafTensor` is built from, followed by the counit of
-`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction` at `A`. -/
+/-- The right unitor of the tensor product sheaf: `A ⊗_𝒪 𝒪 ≅ A`. -/
 noncomputable def tensorSheafUnitRightIso (A : SheafOfModules.{w} (Tensor.ringSheaf
       ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩)) :
     (((DCAG.SheafOfModules.Tensor.sheafTensor
@@ -234,9 +153,7 @@ noncomputable def tensorSheafUnitRightIso (A : SheafOfModules.{w} (Tensor.ringSh
     sheafificationCounitIso
       ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩ A
 
-/-- **The section formula for the right unitor**: on the image under the sheafification unit of
-the pure tensor of a local section `x` of `A` with a local section `r` of the structure sheaf,
-the right unitor is `r • x`. -/
+/-- The isomorphism `A ⊗ 𝒪 ≅ A` sends `x ⊗ₜ r` to `r • x`. -/
 lemma tensorSheafUnitRightIso_hom_toSheafify_tmul (A : SheafOfModules.{w} (Tensor.ringSheaf
       ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩))
     (V : Cᵒᵖ) (x : A.val.obj V) (r : (Tensor.ringSheaf
@@ -253,7 +170,7 @@ lemma tensorSheafUnitRightIso_hom_toSheafify_tmul (A : SheafOfModules.{w} (Tenso
   (sheafificationCounitIso_hom_map_unit_apply _ A (ρ_ A.val).hom V _).trans
     (ModuleCat.MonoidalCategory.rightUnitor_hom_apply x r)
 
-/-- **The inverse right unitor on local sections**: tensoring with the unit section `1`. -/
+/-- The inverse right unitor on local sections: tensoring with the unit section `1`. -/
 lemma tensorSheafUnitRightIso_inv_app (A : SheafOfModules.{w} (Tensor.ringSheaf
       ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩))
     (V : Cᵒᵖ) (x : A.val.obj V) :
@@ -275,8 +192,7 @@ lemma tensorSheafUnitRightIso_inv_app (A : SheafOfModules.{w} (Tensor.ringSheaf
 
 /-! ### The left unitor -/
 
-/-- **The left unitor of the tensor product sheaf of Tag 01CA on a ringed site**:
-`𝒪 ⊗_𝒪 A ≅ A`. -/
+/-- The left unitor of the tensor product sheaf: `𝒪 ⊗_𝒪 A ≅ A`. -/
 noncomputable def tensorSheafUnitLeftIso (A : SheafOfModules.{w} (Tensor.ringSheaf
       ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩)) :
     (((DCAG.SheafOfModules.Tensor.sheafTensor
@@ -290,7 +206,7 @@ noncomputable def tensorSheafUnitLeftIso (A : SheafOfModules.{w} (Tensor.ringShe
     sheafificationCounitIso
       ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩ A
 
-/-- **The section formula for the left unitor**. -/
+/-- The isomorphism `𝒪 ⊗ A ≅ A` sends `r ⊗ₜ x` to `r • x`. -/
 lemma tensorSheafUnitLeftIso_hom_toSheafify_tmul (A : SheafOfModules.{w} (Tensor.ringSheaf
       ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩))
     (V : Cᵒᵖ) (r : (Tensor.ringSheaf
@@ -308,8 +224,7 @@ lemma tensorSheafUnitLeftIso_hom_toSheafify_tmul (A : SheafOfModules.{w} (Tensor
   (sheafificationCounitIso_hom_map_unit_apply _ A (λ_ A.val).hom V _).trans
     (ModuleCat.MonoidalCategory.leftUnitor_hom_apply r x)
 
-/-- **The inverse left unitor on local sections**: tensoring with the unit section `1` on the
-left. -/
+/-- The inverse left unitor on local sections: tensoring with the unit section `1` on the left. -/
 lemma tensorSheafUnitLeftIso_inv_app (A : SheafOfModules.{w} (Tensor.ringSheaf
       ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩))
     (V : Cᵒᵖ) (x : A.val.obj V) :
@@ -337,36 +252,23 @@ open PresheafOfModules
 variable (X : _root_.AlgebraicGeometry.RingedSpace.{u, u})
   (A : _root_.SheafOfModules.{u} (structureRingSheaf X))
 
-/-! ### The unitors on a ringed space, in the `DCAG.RingedSpace` spelling of Tag 0GMW
+/-! ### The unitors on a ringed space -/
 
-These are the ringed-site unitors above, specialised to the site of opens of a ringed space and
-typed over `DCAG.RingedSpace.tensorSheaf` and `DCAG.RingedSpace.structureRingSheaf` — the
-spelling the comparison morphism of Tag 01CD and the projection-formula morphism are written
-against.  The `DCAG.SheafOfModules.TensorStalkRingedSpace` spelling of the same two isomorphisms
-  is in the next section.
-
-They are plain `def`s rather than `abbrev`s on purpose, and that is load-bearing: a *reducible*
-retyping is unfolded by `rw`'s motive type-check, which then sees
-`CategoryTheory.Sheaf.toRingCat _ X.sheaf` with `X.sheaf : TopCat.Sheaf CommRingCat _`, and
-reports the motive ill-typed at `implicit` transparency, because `TopCat.Sheaf` does not unfold
-there either.  An opaque constant is invisible to that check, and then every `rw` in a
-calculation that mentions the unitor goes through. -/
-
-/-- The right unitor `A ⊗_{𝒪_X} 𝒪_X ≅ A`, typed over `DCAG.RingedSpace.tensorSheaf`. -/
+/-- The right unitor `A ⊗_{𝒪_X} 𝒪_X ≅ A` of sheaves of modules on a ringed space. -/
 noncomputable def tensorSheafUnitRightIso :
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor
         ⟨((X)).presheaf, ((X)).IsSheaf⟩))).obj
       (A, _root_.SheafOfModules.unit (structureRingSheaf X)) ≅ A :=
   DCAG.SheafOfModules.tensorSheafUnitRightIso X.sheaf.obj (structureRingSheaf X).property A
 
-/-- The left unitor `𝒪_X ⊗_{𝒪_X} A ≅ A`, typed over `DCAG.RingedSpace.tensorSheaf`. -/
+/-- The left unitor `𝒪_X ⊗_{𝒪_X} A ≅ A` of sheaves of modules on a ringed space. -/
 noncomputable def tensorSheafUnitLeftIso :
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor
         ⟨((X)).presheaf, ((X)).IsSheaf⟩))).obj
       (_root_.SheafOfModules.unit (structureRingSheaf X), A) ≅ A :=
   DCAG.SheafOfModules.tensorSheafUnitLeftIso X.sheaf.obj (structureRingSheaf X).property A
 
-/-- **The right unitor on local sections**, in the spelling of Tag 0GMW. -/
+/-- The isomorphism `A ⊗ 𝒪 ≅ A` sends `x ⊗ₜ r` to `r • x`. -/
 lemma tensorSheafUnitRightIso_hom_tensorSheafUnit_tmul (U : (Opens X.carrier)ᵒᵖ)
     (x : A.val.obj U) (r : (structureRingSheaf X).obj.obj U) :
     (tensorSheafUnitRightIso X A).hom.val.app U
@@ -378,7 +280,7 @@ lemma tensorSheafUnitRightIso_hom_tensorSheafUnit_tmul (U : (Opens X.carrier)ᵒ
   DCAG.SheafOfModules.tensorSheafUnitRightIso_hom_toSheafify_tmul X.sheaf.obj
     (structureRingSheaf X).property A U x r
 
-/-- **The left unitor on local sections**, in the spelling of Tag 0GMW. -/
+/-- The isomorphism `𝒪 ⊗ A ≅ A` sends `r ⊗ₜ x` to `r • x`. -/
 lemma tensorSheafUnitLeftIso_hom_tensorSheafUnit_tmul (U : (Opens X.carrier)ᵒᵖ)
     (r : (structureRingSheaf X).obj.obj U) (x : A.val.obj U) :
     (tensorSheafUnitLeftIso X A).hom.val.app U
@@ -398,28 +300,21 @@ variable (X : RingedSpace.{u, u})
   (F : _root_.SheafOfModules.{u} (structureSheafRing
     X))
 
-/-! ### The unitors on a ringed space, in the `DCAG.SheafOfModules.TensorStalkRingedSpace`
-  spelling of Tag 01CA
+/-! ### The unitors on a ringed space -/
 
-The same two isomorphisms once more, re-typed over
-  `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf`.  There is one
-underlying term: these delegate to the `DCAG.RingedSpace` declarations above, which delegate to
-the ringed-site ones, and the three spellings of the tensor product sheaf agree by `rfl`. -/
-
-/-- **The right unitor of the tensor product sheaf**: `ℱ ⊗_{𝒪_X} 𝒪_X ≅ ℱ` for the tensor
-product of Tag 01CA on a ringed space. -/
+/-- The right unitor of the tensor product sheaf: `ℱ ⊗_{𝒪_X} 𝒪_X ≅ ℱ`. -/
 noncomputable def tensorSheafUnitRightIso :
     (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj
       ((_root_.SheafOfModules.unit (structureSheafRing X)))) ≅ F :=
   DCAG.RingedSpace.tensorSheafUnitRightIso X F
 
-/-- **The left unitor of the tensor product sheaf**: `𝒪_X ⊗_{𝒪_X} ℱ ≅ ℱ`. -/
+/-- The left unitor of the tensor product sheaf: `𝒪_X ⊗_{𝒪_X} ℱ ≅ ℱ`. -/
 noncomputable def tensorSheafUnitLeftIso :
     (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
       ((_root_.SheafOfModules.unit (structureSheafRing X)))).obj (F)) ≅ F :=
   DCAG.RingedSpace.tensorSheafUnitLeftIso X F
 
-/-- **The section formula for the left unitor on a ringed space**. -/
+/-- On a ringed space, the isomorphism `𝒪 ⊗ A ≅ A` sends `r ⊗ₜ x` to `r • x`. -/
 lemma tensorSheafUnitLeftIso_hom_toTensorSheafSection (U : (Opens X.carrier)ᵒᵖ)
     (r : (structureSheafRing X).obj.obj U) (x :
       F.val.obj U) :

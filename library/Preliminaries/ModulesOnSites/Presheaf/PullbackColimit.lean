@@ -2,133 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/PullbackColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pullback
 public import Preliminaries.ModulesOnSites.Presheaf.PullbackModel
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
+public import Preliminaries.ModulesOnSites.Presheaf.Tensor
 
 /-!
-# A concrete model for the pullback of presheaves of modules: the colimit factor
+# The pullback of presheaves of modules as a colimit
 
-Mathlib defines `PresheafOfModules.pullback φ`, for `φ : S ⟶ F.op ⋙ R` a morphism of presheaves
-of rings, as `(PresheafOfModules.pushforward φ).leftAdjoint`: an abstract left adjoint, with no
-description of its sections.  Since `pushforward φ = pushforward₀ F R ⋙ restrictScalars φ`, and
-left adjoints of a composite compose in the other order, that left adjoint factors as
-
-`pullback φ ≅ extendScalars φ ⋙ L₀`,
-
-where `extendScalars φ` is objectwise extension of scalars — built, with its adjunction, in
-`Preliminaries.ModulesOnSites.Presheaf.PullbackModel` — and `L₀` is the left adjoint
-of `PresheafOfModules.pushforward₀ F R`.  This file builds `L₀` as the objectwise colimit
-
-`(L₀ A)(U) = colim_{(V, U ⟶ F V)} R(U) ⊗_{R(F V)} A(V)`
-
-over the comma category `CostructuredArrow F.op U`, together with its adjunction, and so
-completes the concrete model: `pullbackIso` identifies Mathlib's abstract `pullback` with the
-composite, and `pullbackObjIso` reads off its sections.
-
-For `F = Opens.map f` the index category is filtered
-(`DCAG.PullbackModel.isFiltered_costructuredArrow_opensMap`, restated as the instance
-`isFiltered_index`), so the colimit is a filtered colimit, which is the form Stacks 01CD needs.
+Let `F : C ⥤ D` be a functor and `R` a presheaf of commutative rings on `D`. The left adjoint of the
+restriction of presheaves of modules along `F` sends `A` to the presheaf `U ↦ colim R(U) ⊗ A(V)`,
+the colimit over the morphisms `U ⟶ F(V)` and the tensor products over `R(F(V))`.
 
 ## Main definitions
 
-* `DCAG.PullbackColimit.baseChangeHom`: the base change of a semilinear map along a
-  *triangle* of ring homomorphisms (the case `σ = id` of
-  `DCAG.PullbackModel.baseChangeMap`), read as a morphism between the two base changes
-  rather than into a restriction of scalars.
-* `DCAG.PullbackColimit.diagram`: the diagram
-  `(V, U ⟶ F V) ↦ R(U) ⊗_{R(F V)} A(V)` over `CostructuredArrow F.op U` whose colimit is
-  `(L₀ A)(U)`, with `diagramObj` and `diagramMap` its values on objects and morphisms.
-* `DCAG.PullbackColimit.germ`: the image in the colimit of a pure tensor `r ⊗ a`, and
-  `DCAG.PullbackColimit.unit` the germ `1 ⊗ a` at the terminal index `(V, 𝟙)`, which is the
-  unit of the adjunction on sections.
-* `DCAG.PullbackColimit.obj`: the value of `L₀` on an object, as a presheaf of modules, with
-  restriction maps `restrictionMap` built from `restrictionCocone`.
-* `DCAG.PullbackColimit.toPushforward`, `fromPushforward` and
-  `DCAG.PullbackColimit.homEquiv`: the two adjoint transposes and the bijection they form.
-* `DCAG.PullbackColimit.colimitPullback`: **`L₀` itself**, and
-  `DCAG.PullbackColimit.colimitPullbackAdjunction` its adjunction.
-* `DCAG.PullbackColimit.modelAdjunction`: the composite adjunction
-  `extendScalars α ⋙ L₀ ⊣ pushforward α`.
-
-## Main results
-
-* `DCAG.PullbackColimit.hom_ext`: a morphism out of the colimit is determined by its values
-  on the germs `1 ⊗ a`.
-* `DCAG.PullbackColimit.colimitPullbackAdjunction`: **the objectwise colimit is left adjoint
-  to `PresheafOfModules.pushforward₀ F R`**, hence the instance
-  `isRightAdjoint_pushforward₀` (which Mathlib has for `pushforward φ` but not for
-  `pushforward₀`) and `colimitPullbackIsoLeftAdjoint`, identifying the construction with the
-  abstract left adjoint.
-* `DCAG.PullbackColimit.pullbackIso`: **Mathlib's `PresheafOfModules.pullback` is objectwise
-  extension of scalars followed by the objectwise colimit**, canonically.  No smallness
-  hypothesis beyond the one Mathlib itself uses for `pullback` is needed, and the isomorphism
-  is produced by the construction rather than by the adjoint functor theorem.
-* `DCAG.PullbackColimit.obj_map_germ`, `restrictionMap_germ`, `descMap_germ`,
-  `toPushforward_app_apply`, `unit_restrict`: the restriction maps, the functoriality and both
-  directions of the adjunction isomorphism, computed on germs of pure tensors.
-
-## Implementation notes
-
-The functoriality of `L₀` in the module argument is *not* constructed by hand: only the value
-on objects and the hom bijection, natural in the target, are given, and
-`CategoryTheory.Adjunction.leftAdjointOfEquiv` produces the functor and
-`Adjunction.adjunctionOfEquivLeft` the adjunction from that datum.  This is why `colimitPullback`
-has no `map_id`/`map_comp` obligations here.
-
-Two instance-hygiene difficulties recur, and both are handled structurally rather than by
-transparency options.
-
-The first is the one `PullbackModel` describes: `(ModuleCat.extendScalars f).obj M` has
-underlying type `B ⊗[A] M` only for the `Module A B` structure that `ModuleCat.restrictScalars f`
-installs, which is definitionally but not syntactically `Module.compHom B f`, and a `rw` or
-`simp` lemma whose left-hand side mentions a bare `⊗ₜ` silently fails to fire.  Every statement
-here is therefore phrased through `DCAG.PullbackModel.tmul`, and the computation rules
-`tmul_add`, `tmul_one_add`, `tmul_one_smul`, `tmul_smul_right` are derived from the fact that
-the unit of `ModuleCat.extendRestrictScalarsAdj` *is* `m ↦ tmul f 1 m` (`adj_unit_apply`), so
-that additivity and semilinearity come from its being a morphism of `ModuleCat` rather than from
-`TensorProduct` lemmas that would need the instance spelled a particular way.
-
-The second is that a ring of sections carries two definitionally equal `Ring` structures, one
-through `R.obj U` as a `CommRingCat` and one through `(R ⋙ forget₂ CommRingCat RingCat).obj U`
-as a `RingCat`, and that the sections of `pushforward₀ F R M` over `V` are `M(F V)` in the first
-spelling and `((pushforward₀ F R).obj M).obj V` in the second.  Mixing them makes a term
-type-incorrect at `implicit` transparency, which is what `rw` reports.  `pushforwardApp` fixes
-one spelling for the components of a morphism into a pushforward, and `unit` is typed through
-`colimit (diagram ...)` rather than through `obj`, for the same reason.
-
-**Universes.**  The two sites are `C D : Type u` with `[SmallCategory C] [SmallCategory D]`, and
-the rings and the module sections are at a free universe `w` subject to `[UnivLE.{u, w}]`: the
-sections may live in any universe at least as large as the sites'.  Three constraints produce
-that shape and nothing else does.
-
-* The module universe must be at least the site universe, which is what `UnivLE.{u, w}` says.
-  `SmallCategory` makes the index category `CostructuredArrow F.op U` a `u`-small category, and
-  `ModuleCat.{w}` has colimits of that shape exactly then; this is the only use of smallness.
-  The hypothesis is stated as `UnivLE` rather than by spelling the sections'
-  universe `max u w`, because a `max` in that position makes every call site solve
-  `max ?w u =?= u` for a metavariable, which is not uniquely solvable and costs enough
-  elaboration time that `PullbackMonoidalSite.presheafPullbackMonoidal` runs out of heartbeats.
-* The ring universe must equal the module universe, because `ModuleCat.extendScalars` for
-  `f : A →+* B` with `A B : Type t` lands in `ModuleCat.{max t v}`, so `diagramObj` stays in
-  one universe only when the ring universe is at most the module universe, and
-  `ModuleCat.extendScalars` is stated with its two rings in one universe.  `CommRingCat` rather
-  than `RingCat` is forced by `ModuleCat.extendScalars` too, which exists only for commutative
-  rings.
-* The two sites must share a universe.  This one is a limitation of instance resolution, not of
-  the mathematics: with `C : Type u` and `D : Type u'` the colimit `colimit (diagram F R A U)`
-  is rejected, because the index category's smallness decomposes into `Small.{_, u} C` and
-  `Small.{_, u'} D` and `UnivLE.self` solves the second by assigning the module universe
-  metavariable to `u'`, after which `max u u' w =?= u'` fails.  The failure survives spelling
-  the codomain of `colimit` out and supplying `HasColimit` as a local instance.
-
-`(PresheafOfModules.pushforward φ).IsRightAdjoint` is *not* taken from Mathlib, whose instance
-is restricted to module sections in the sites' own universe; `isRightAdjoint_pushforward` below
-derives it from `modelAdjunction` instead, which is what makes `pullbackIso` available at the
-larger module universe.
+* `DCAG.PullbackColimit.colimitPullback`: this functor.
+* `DCAG.PullbackColimit.colimitPullbackAdjunction`: the adjunction.
+* `DCAG.PullbackColimit.pullbackIso`: the pullback of presheaves of modules is extension of scalars,
+  followed by this functor.
 
 ## References
 
@@ -154,9 +49,7 @@ section BaseChange
 
 variable {A A' B : Type u} [CommRing A] [CommRing A'] [CommRing B]
 
-/-- The base change of a semilinear map along a *triangle* of ring homomorphisms: the case
-`σ = id` of `DCAG.PullbackModel.baseChangeMap`, read as a morphism between the base changes
-themselves rather than into a restriction of scalars. -/
+/-- The morphism `r ⊗ m ↦ r ⊗ φ(m)` of base changes of a semilinear map `φ`. -/
 noncomputable def baseChangeHom (αV : A →+* B) (αW : A' →+* B) {ρ : A →+* A'}
     (hα : ∀ r, αV r = αW (ρ r)) {M : ModuleCat.{u} A} {M' : ModuleCat.{u} A'}
     (φ : ↑M →ₛₗ[ρ] ↑M') :
@@ -208,8 +101,7 @@ include hUL
 omit hUL in
 /-- The restriction map of `R` along an identity is the identity, on elements. -/
 lemma map_id_hom_apply (U : Dᵒᵖ) (s : ↑(R.obj U)) : (R.map (𝟙 U)).hom s = s := by
-  rw [R.map_id]
-  rfl
+  simp
 
 omit hUL in
 /-- The scalars of two terms of the diagram are compatible: a morphism `ψ : T ⟶ T'` of the
@@ -225,8 +117,7 @@ omit hUL in
 lemma scalars_comm_restrict {U U' : Dᵒᵖ} (g : U ⟶ U') (T : CostructuredArrow F.op U)
     (r : ↑(R.obj (F.op.obj T.left))) :
     (R.map g).hom ((R.map T.hom).hom r) = (R.map (T.hom ≫ g)).hom r := by
-  rw [R.map_comp]
-  rfl
+  simp
 
 /-- The term `R(U) ⊗_{R(F V)} A(V)` of the colimit, at the object `T = (V, U ⟶ F V)` of the
 index category. -/
@@ -268,9 +159,7 @@ noncomputable def diagram (U : Dᵒᵖ) :
 
 /-! ### Germs -/
 
-/-- The image in the colimit of the pure tensor `r ⊗ a`.  Every section of the colimit is a
-sum of such germs, and `hom_ext` says that a morphism out of the colimit is determined by its
-values on the germs `1 ⊗ a`. -/
+/-- The image of the pure tensor `r ⊗ a` in the colimit. -/
 noncomputable def germ {U : Dᵒᵖ} (T : CostructuredArrow F.op U) (r : ↑(R.obj U))
     (a : A.obj T.left) : ↑(colimit (diagram F R A U)) :=
   colimit.ι (diagram F R A U) T (tmul (R.map T.hom).hom r a)
@@ -357,8 +246,8 @@ lemma restrictionMap_germ {U U' : Dᵒᵖ} (g : U ⟶ U') (T : CostructuredArrow
   ConcreteCategory.congr_hom (colimit.ι_desc (restrictionCocone F R A g) T)
     (tmul (R.map T.hom).hom r a)
 
-/-- **The value of `L₀` on an object**: the presheaf of `R`-modules whose sections over `U`
-are the colimit `colim_{V, U ⟶ F V} R(U) ⊗_{R(F V)} A(V)`. -/
+/-- The value of `L₀` on an object: the presheaf of `R`-modules whose sections over `U` are the
+colimit `colim_{V, U ⟶ F V} R(U) ⊗_{R(F V)} A(V)`. -/
 noncomputable def obj : PresheafOfModules.{w} (R ⋙ forget₂ CommRingCat RingCat) where
   obj U := colimit (diagram F R A U)
   map g := restrictionMap F R A g
@@ -445,9 +334,8 @@ noncomputable def toPushforward (x : obj F R A ⟶ M) :
     rw [← unit_restrict]
     exact naturality_apply x (F.op.map g) (unit F R A V a)
 
-/-- The component at `V` of a morphism `A ⟶ pushforward₀ F R M`, read as a map into
-`M(F V)`.  The value of `Hom.app` carries the scalar ring in the `pushforward₀` spelling, and
-rewriting through `M`'s own restriction maps needs it in `M`'s spelling. -/
+/-- The component at `V` of a morphism from `A` to the restriction of `M` along `F`, as a map `A(V)
+⟶ M(F(V))`. -/
 noncomputable def pushforwardApp (u : A ⟶ (pushforward₀OfCommRingCat F R).obj M) (V : Cᵒᵖ)
     (a : A.obj V) : M.obj (F.op.obj V) :=
   Hom.app u V a
@@ -515,8 +403,8 @@ noncomputable def fromPushforward (u : A ⟶ (pushforward₀OfCommRingCat F R).o
         = M.restrictₛₗ g (M.restrictₛₗ T.hom (pushforwardApp F R u T.left a))
     rw [restrictₛₗ_comp_apply]
 
-/-- **Extension of scalars and the filtered colimit are left adjoint to the pushforward of
-presheaves of modules**, on hom sets: the bijection of the adjunction `L₀ ⊣ pushforward₀`. -/
+/-- Extension of scalars and the filtered colimit are left adjoint to the pushforward of presheaves
+of modules, on hom sets: the bijection of the adjunction `L₀ ⊣ pushforward₀`. -/
 noncomputable def homEquiv (A : PresheafOfModules.{w} ((F.op ⋙ R) ⋙ forget₂ _ _))
     (M : PresheafOfModules.{w} (R ⋙ forget₂ CommRingCat RingCat)) :
     (obj F R A ⟶ M) ≃ (A ⟶ (pushforward₀OfCommRingCat F R).obj M) where
@@ -551,15 +439,15 @@ lemma homEquiv_naturality (A : PresheafOfModules.{w} ((F.op ⋙ R) ⋙ forget₂
   refine PresheafOfModules.hom_ext fun V => ?_
   rfl
 
-/-- **`L₀`: the left adjoint of `PresheafOfModules.pushforward₀ F R`**, as the objectwise
-filtered colimit `U ↦ colim_{V, U ⟶ F V} R(U) ⊗_{R(F V)} A(V)`. -/
+/-- `L₀`: the left adjoint of `PresheafOfModules.pushforward₀ F R`, as the objectwise filtered
+colimit `U ↦ colim_{V, U ⟶ F V} R(U) ⊗_{R(F V)} A(V)`. -/
 noncomputable def colimitPullback :
     PresheafOfModules.{w} ((F.op ⋙ R) ⋙ forget₂ CommRingCat RingCat) ⥤
       PresheafOfModules.{w} (R ⋙ forget₂ CommRingCat RingCat) :=
   Adjunction.leftAdjointOfEquiv (G := pushforward₀OfCommRingCat F R) (homEquiv F R)
     (homEquiv_naturality F R)
 
-/-- **The adjunction `L₀ ⊣ pushforward₀ F R`.** -/
+/-- The functor `colimitPullback F R` is left adjoint to the restriction along `F`. -/
 noncomputable def colimitPullbackAdjunction :
     colimitPullback F R ⊣ pushforward₀OfCommRingCat F R :=
   Adjunction.adjunctionOfEquivLeft (G := pushforward₀OfCommRingCat F R) (homEquiv F R)
@@ -595,26 +483,20 @@ abbrev toRingCatPullback : (S ⋙ forget₂ CommRingCat RingCat) ⟶
     F.op ⋙ (R ⋙ forget₂ CommRingCat RingCat) :=
   toRingCat α
 
-/-- **Extension of scalars followed by the objectwise colimit is left adjoint to the
-pushforward**: the concrete model for `PresheafOfModules.pullback`. -/
+/-- Extension of scalars followed by the objectwise colimit is left adjoint to the pushforward: the
+concrete model for `PresheafOfModules.pullback`. -/
 noncomputable def modelAdjunction :
     extendScalars α ⋙ colimitPullback F R ⊣ PresheafOfModules.pushforward.{w}
       (toRingCatPullback α) :=
   (extendScalarsAdjunction α).comp (colimitPullbackAdjunction F R)
 
-/-- **The pushforward of presheaves of modules along `α` is a right adjoint**, at any universe
-of module sections: `modelAdjunction` exhibits a left adjoint for it. Mathlib's own instance
-`PresheafOfModules.instIsRightAdjointPushforward` is restricted to module sections in the
-universe of the two sites, so it does not apply here; the model does, because the colimit
-computing it is taken in `ModuleCat.{w}` and only needs the index category to be
-`u`-small. -/
+/-- The pushforward of presheaves of modules along `α` is a right adjoint. -/
 instance isRightAdjoint_pushforward :
     (PresheafOfModules.pushforward.{w} (toRingCatPullback α)).IsRightAdjoint :=
   (modelAdjunction α).isRightAdjoint
 
-/-- **The concrete model for the pullback of presheaves of modules**: Mathlib's abstract
-`PresheafOfModules.pullback` is canonically isomorphic to objectwise extension of scalars
-followed by the objectwise filtered colimit. -/
+/-- The pullback of presheaves of modules is extension of scalars, followed by `colimitPullback F
+R`. -/
 noncomputable def pullbackIso :
     PresheafOfModules.pullback.{w} (toRingCatPullback α) ≅
       extendScalars α ⋙ colimitPullback F R :=
@@ -629,15 +511,6 @@ end Pullback
 section Topology
 
 variable {X Y : TopCat.{u}} (f : X ⟶ Y)
-
-/-- For `F = Opens.map f` the index category of the colimit is filtered, by
-`DCAG.PullbackModel.isFiltered_costructuredArrow_opensMap`: the opens `V` of `Y` with
-`U ⊆ f⁻¹V` contain `⊤` and are closed under intersection.  So the colimit computing `L₀`,
-and hence the pullback of presheaves of modules along a continuous map, is a *filtered*
-colimit. -/
-instance isFiltered_index (U : (Opens ↑X)ᵒᵖ) :
-    IsFiltered (CostructuredArrow (Opens.map f).op U) :=
-  isFiltered_costructuredArrow_opensMap f U.unop
 
 end Topology
 

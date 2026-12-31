@@ -12,7 +12,7 @@ public import Preliminaries.Tags.Attribute
 /-!
 # Objects of finite flat dimension
 
-The objects of finite flat dimension of the results of [GL26] stated in `Preprints/`.  It holds the
+The objects of finite flat dimension of the results of [GL26] stated in `preprints/`.  It holds the
 definition only; its API is in
 `library/TopicsForDerivedCategoriesInGeometry/Perfectness/Characterization.lean`, which imports this
 file.

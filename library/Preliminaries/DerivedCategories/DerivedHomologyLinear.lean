@@ -2,95 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedHomologyLinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib
+public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Mathlib.Algebra.Homology.DerivedCategory.Linear
 public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.DerivedCategories.HomologyFunctorLinear
 
 /-!
-# Homology is linear, and the connecting map of the homology sequence is natural
-
-Two facts about the homology of complexes over an `R`-linear abelian category that Mathlib states
-only for short complexes, respectively only for a morphism of short exact sequences of cochain
-complexes.
-
-The first is linearity of homology in the morphism. Mathlib has
-`CategoryTheory.ShortComplex.homologyMap_smul` and leaves the homological-complex version as a
-`TODO`; it follows at once, because the short complex attached to a complex in a degree is
-`R`-linear in the morphism by construction. Linearity then passes to the derived category: the
-homology functor on `DerivedCategory C` lifts the one on `CochainComplex C ℤ` along the
-localization functor, and `CategoryTheory.Localization.functor_linear_iff` says a lift of a linear
-functor along a linear localization functor is linear.
-
-Linearity is what makes the homology of a complex of modules a module over the base ring in the
-expected way: multiplication by a scalar on the complex induces multiplication by that scalar on
-homology.
-
-The second is the naturality of `DerivedCategory.HomologySequence.δ` in the triangle. The
-connecting map is `Functor.shiftMap` of the third map of the triangle, and `Functor.shiftMap`
-absorbs a composition on either side, so the third square of a morphism of triangles turns into
-the naturality square for `δ`. Mathlib proves this only for `triangleOfSESδ`, i.e. for triangles
-coming from a short exact sequence of cochain complexes; the statement below is for an arbitrary
-morphism of triangles.
+# The cohomology functors of a derived category are linear
 
 ## Main results
 
-* `DCAG.HomologyLinear.homologyMap_smul` — homology of homological complexes is linear in the
-  morphism.
-* `DCAG.HomologyLinear.derivedHomologyFunctor_linear` — the homology functor on the derived
-  category is linear.
+* `DerivedCategory.homologyFunctor_linear`: if `C` is `R`-linear, then so are the functors
+  `H^n : D(C) ⥤ C`.
 -/
 
-@[expose] public noncomputable section
+@[expose] public section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+open CategoryTheory
 
-universe t w v u
+namespace DerivedCategory
 
-namespace DCAG.HomologyLinear
+/-- If `C` is `R`-linear, then so are the cohomology functors `H^q : D(C) ⥤ C`. -/
+instance homologyFunctor_linear {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
+    (R : Type*) [Ring R] [Linear R C] (q : ℤ) : Functor.Linear R (homologyFunctor C q) :=
+  (Localization.functor_linear_iff Q (HomologicalComplex.quasiIso C (.up ℤ)) R
+    (Q ⋙ homologyFunctor C q) (homologyFunctor C q)).mp
+      (Functor.linear_of_iso R (homologyFunctorFactors C q).symm)
 
-section Linear
-
-variable {R : Type t} [Ring R] {C : Type u} [Category.{v} C] [Preadditive C]
-  [CategoryTheory.Linear R C] [CategoryWithHomology C] {ι : Type*} {c : ComplexShape ι}
-
-/-- **Homology of homological complexes is linear in the morphism.** This is
-`CategoryTheory.ShortComplex.homologyMap_smul` transported along the construction of the homology
-of a complex in a degree as the homology of a short complex, which is itself linear in the
-morphism. -/
-theorem homologyMap_smul {K L : HomologicalComplex C c} (φ : K ⟶ L) (a : R) (i : ι) :
-    HomologicalComplex.homologyMap (a • φ) i = a • HomologicalComplex.homologyMap φ i :=
-  have h : (HomologicalComplex.shortComplexFunctor C c i).map (a • φ) =
-      a • (HomologicalComplex.shortComplexFunctor C c i).map φ := by
-    apply ShortComplex.Hom.ext <;> rfl
-  (congrArg (fun ψ ↦ ShortComplex.homologyMap ψ) h).trans
-    (ShortComplex.homologyMap_smul ((HomologicalComplex.shortComplexFunctor C c i).map φ) a)
-
-/-- The homology functor on homological complexes is linear. -/
-instance homologyFunctor_linear (i : ι) :
-    Functor.Linear R (HomologicalComplex.homologyFunctor C c i) where
-  map_smul {_ _} φ a := homologyMap_smul φ a i
-
-end Linear
-
-section Derived
-
-variable {R : Type t} [Ring R] {C : Type u} [Category.{v} C] [Abelian C]
-  [CategoryTheory.Linear R C] [HasDerivedCategory.{w} C]
-
-/-- **The homology functor on the derived category is linear.** It lifts the homology functor on
-cochain complexes, which is linear, along the localization functor, which is linear. -/
-instance derivedHomologyFunctor_linear (n : ℤ) :
-    Functor.Linear R (DerivedCategory.homologyFunctor C n) :=
-  letI := DerivedCategory.liftingHomologyFunctor (C := C) n
-  (CategoryTheory.Localization.functor_linear_iff DerivedCategory.Q
-    (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)) R _ _).1
-    (homologyFunctor_linear n)
-
-end Derived
-
-end DCAG.HomologyLinear
+end DerivedCategory
 
 end

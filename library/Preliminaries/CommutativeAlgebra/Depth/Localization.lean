@@ -2,10 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Depth/Localization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.RingTheory.Ideal.MinimalPrime.Colon
+public import Mathlib.RingTheory.PicardGroup
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.RingTheory.Regular.Flat
 import Mathlib.RingTheory.WittVector.IsPoly
@@ -38,13 +45,9 @@ Let `(R, 𝔪)` be a Noetherian local ring.
 
 @[expose] public section
 
-@[expose] public section
-
 namespace DCAG.Depth.LocalizedInfimum
 
 open Ideal IsLocalRing Module Pointwise RingTheory.Sequence
-
-universe u v w x y
 
 section Depth
 
@@ -62,9 +65,7 @@ private theorem le_depth_quotSMulTop [IsNoetherianRing R] {x : R} (hx : x ∈ I)
 
 end Depth
 
-/-- **Localizing at `𝔭` costs nothing.** The image in `R_𝔭` of a weakly `M`-regular sequence with
-all terms in `𝔭` is a weakly `M_𝔭`-regular sequence of the same length with all terms in the
-maximal ideal of `R_𝔭`, so its length is at most `depth_{𝔭R_𝔭}(M_𝔭)`. -/
+/-- A weakly `M`-regular sequence in `𝔭` has length at most `depth(M_𝔭)`. -/
 private theorem length_le_depth_localized_of_isWeaklyRegular {R : Type*} [CommRing R]
     {M : Type*} [AddCommGroup M] [Module R M] [Module.Finite R M] (p : Ideal R) [p.IsPrime]
     (Rₚ : Type*) [CommRing Rₚ] [Algebra R Rₚ] [IsLocalization.AtPrime Rₚ p] [IsLocalRing Rₚ]
@@ -82,13 +83,8 @@ private theorem length_le_depth_localized_of_isWeaklyRegular {R : Type*} [CommRi
 
 end DCAG.Depth.LocalizedInfimum
 
-end
-
-@[expose] public section
-
 namespace DCAG.Depth.LocalizedCoheightBound
 
--- The `universe` command above is scoped to a section that has already been closed.
 universe u v
 
 open Ideal IsLocalRing Module Order RingTheory.Sequence
@@ -97,11 +93,11 @@ section
 
 variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
 
-/-- **Prime avoidance for the associated primes.** An ideal contained in no associated prime of a
-finite module over a Noetherian ring contains a nonzerodivisor on that module. -/
+/-- An ideal that lies in no associated prime of a finite module `M` over a Noetherian ring contains
+a nonzerodivisor on `M`. -/
 private theorem exists_mem_isSMulRegular_of_forall_not_le [IsNoetherianRing R] [Module.Finite R M]
     {I : Ideal R} (h : ∀ q ∈ associatedPrimes R M, ¬ I ≤ q) : ∃ x ∈ I, IsSMulRegular M x := by
-  have hns : ¬ ((I : Set R) ⊆ ⋃ q ∈ associatedPrimes R M, (q : Set R)) := fun hsub => by
+  have hns : ¬ ((I : Set R) ⊆ ⋃ q ∈ associatedPrimes R M, (q : Set R)) := fun hsub ↦ by
     obtain ⟨q, hq, hle⟩ := (I.subset_union_prime_finite (associatedPrimes.finite R M) (f := id)
       0 0 fun _ hq _ _ ↦ hq.isPrime).1 (by simpa only [id] using hsub)
     exact h q hq hle
@@ -119,17 +115,15 @@ private theorem depth_le_coheight_of_le_of_mem_associatedPrimes [IsNoetherianRin
   have hqp : q.IsPrime := hq.isPrime
   have h : (depth R (maximalIdeal R) M : WithBot ℕ∞) ≤
       (coheight (⟨q, hqp⟩ : PrimeSpectrum R) : WithBot ℕ∞) := by
-    rw [coheight_eq_ringKrullDim_quotient ⟨q, hqp⟩]
+    rw [PrimeSpectrum.coheight_eq_ringKrullDim_quotient ⟨q, hqp⟩]
     exact Module.depth_le_ringKrullDim_quotient_of_mem_associatedPrimes hq
   exact (WithBot.coe_le_coe.mp h).trans
     (coheight_anti ((PrimeSpectrum.asIdeal_le_asIdeal _ _).mp hpq))
 
 end
 
-/-- **The induction of Stacks 0FCC, over a fixed ring.** If `n ≤ depth_𝔪(M)`, then there is a
-weakly `M`-regular sequence with all terms in `𝔭` whose length `r` satisfies
-`n ≤ r + coheight 𝔭`. The module varies along the induction, `M` being replaced by `M/xM`, so it
-is quantified over inside, while the ring stays fixed. -/
+/-- If `n ≤ depth_𝔪(M)`, then `𝔭` contains a weakly `M`-regular sequence of length `r` with
+`n ≤ r + coheight 𝔭`. -/
 private theorem exists_isWeaklyRegular_length_add_coheight {R : Type u} [CommRing R]
     [IsNoetherianRing R] [IsLocalRing R] (p : Ideal R) [hp : p.IsPrime] (n : ℕ) :
     ∀ (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M],
@@ -146,7 +140,7 @@ private theorem exists_isWeaklyRegular_length_add_coheight {R : Type u} [CommRin
     · exact ⟨[], by simp, IsWeaklyRegular.nil R M, by simpa using hle⟩
     · -- `𝔭` is contained in no associated prime of `M`, so it contains a nonzerodivisor.
       obtain ⟨x, hxp, hxreg⟩ := exists_mem_isSMulRegular_of_forall_not_le (I := p)
-        fun q hq hpq => hle (hd.trans (depth_le_coheight_of_le_of_mem_associatedPrimes p hq hpq))
+        fun q hq hpq ↦ hle (hd.trans (depth_le_coheight_of_le_of_mem_associatedPrimes p hq hpq))
       obtain ⟨rs, hmem, hreg, hlen⟩ := ih (QuotSMulTop x M)
         (DCAG.Depth.LocalizedInfimum.le_depth_quotSMulTop _ (le_maximalIdeal hp.ne_top hxp) hxreg
           hd)
@@ -157,15 +151,10 @@ private theorem exists_isWeaklyRegular_length_add_coheight {R : Type u} [CommRin
         _ = ((x :: rs).length : ℕ∞) + coheight (⟨p, hp⟩ : PrimeSpectrum R) := by
             push_cast [List.length_cons]; ring
 
-/-- **Depth drops by at most `dim(R/𝔭)` under localization.** Let `(R, 𝔪)` be a Noetherian
-local ring, `M` a finite `R`-module and `𝔭 ⊆ R` a prime ideal. Then
-`depth_𝔪(M) ≤ depth_{𝔭R_𝔭}(M_𝔭) + dim(R/𝔭)`. The localization is presented abstractly: `Rₚ`
-is any localization of `R` at `𝔭` and `f : M →ₗ[R] Mₚ` any localization of `M` at `𝔭`. The
-inequality is read in `WithBot ℕ∞`, where `ringKrullDim` lives. -/
-@[stacks 0FCC "Stated in `WithBot ℕ∞` with the smaller side on the left, for `Module.depth`
-(Tag 00LI) along the maximal ideals of `R` and of `Rₚ`, and with the localizations presented by
-`IsLocalization.AtPrime` and `IsLocalizedModule`."]
-public theorem _root_.Module.depth_le_depth_localized_add_ringKrullDim_quotient {R : Type*}
+/-- **Stacks 0FCC.** Let `(R, 𝔪)` be a Noetherian local ring, `M` a finite `R`-module and `𝔭 ⊆ R` a
+prime ideal. Then `depth_𝔪(M) ≤ depth_{𝔭R_𝔭}(M_𝔭) + dim(R/𝔭)`. -/
+@[stacks 0FCC]
+theorem _root_.Module.depth_le_depth_localized_add_ringKrullDim_quotient {R : Type*}
     [CommRing R]
     [IsNoetherianRing R] [IsLocalRing R] (M : Type*) [AddCommGroup M] [Module R M]
     [Module.Finite R M] (p : Ideal R) [p.IsPrime] (Rₚ : Type*) [CommRing Rₚ] [Algebra R Rₚ]
@@ -174,7 +163,8 @@ public theorem _root_.Module.depth_le_depth_localized_add_ringKrullDim_quotient 
     [IsLocalizedModule p.primeCompl f] :
     (depth R (IsLocalRing.maximalIdeal R) M : WithBot ℕ∞) ≤
       (depth Rₚ (IsLocalRing.maximalIdeal Rₚ) Mₚ : WithBot ℕ∞) + ringKrullDim (R ⧸ p) := by
-  rw [← coheight_eq_ringKrullDim_quotient ⟨p, inferInstance⟩, ← WithBot.coe_add, WithBot.coe_le_coe,
+  rw [← PrimeSpectrum.coheight_eq_ringKrullDim_quotient ⟨p, inferInstance⟩, ← WithBot.coe_add,
+    WithBot.coe_le_coe,
     ← ENat.forall_natCast_le_iff_le]
   intro n hn
   obtain ⟨rs, hmem, hreg, hlen⟩ := exists_isWeaklyRegular_length_add_coheight p n M hn
@@ -183,13 +173,3 @@ public theorem _root_.Module.depth_le_depth_localized_add_ringKrullDim_quotient 
     le_rfl)
 
 end DCAG.Depth.LocalizedCoheightBound
-
-end
-
-@[expose] public section
-
-namespace Module
-
-end Module
-
-end

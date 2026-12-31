@@ -2,10 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Curves/NodeStalkCompleteIntersection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
 public import Preliminaries.Tags.StacksAttribute
 public import Mathlib.Data.List.TFAE
 public import Mathlib.AlgebraicGeometry.AlgClosed.Basic
@@ -104,17 +110,12 @@ public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
 public import Mathlib.RingTheory.KrullDimension.Module
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.GoodElement
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DimensionDrop
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.RegularSequenceExtension
 public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Defs
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
 public import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization
 public import Preliminaries.CommutativeAlgebra.Support.Basic
 public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-public import Preliminaries.MoreOnAlgebra.LocalRings.SquareZeroLifting
-public import Preliminaries.MoreOnAlgebra.LocalRings.ArtinianSmallExtensions
 public import Preliminaries.MoreOnAlgebra.LocalRings.LiftingCriterion
 public import Preliminaries.MoreOnAlgebra.LocalRings.CoefficientFieldsAndRegularity
 public import Mathlib.RingTheory.Henselian
@@ -191,12 +192,10 @@ public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.TFAE
 public import Preliminaries.CommutativeAlgebra.Henselian.Criteria
 public import Preliminaries.CommutativeAlgebra.Henselian.FiniteType.Basic.EtaleSection
 public import Preliminaries.CommutativeAlgebra.Henselian.FiniteType.Basic.QuasiFiniteSplit
-public import Preliminaries.CommutativeAlgebra.Henselian.FiniteType.Basic.ArtinianIdempotents
 public import Preliminaries.CommutativeAlgebra.Henselian.FiniteType.Basic.ProductOfLocalRings
 public import Preliminaries.CommutativeAlgebra.NoetherNormalization.Basic
 public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 public import Mathlib.RingTheory.KrullDimension.Regular
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.PowerSeriesSurjection
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.CompleteNoetherian
 public import Preliminaries.MoreOnAlgebra.AdicCompletion.PermanenceOfProperties
 public import Preliminaries.CommutativeAlgebra.Nagata.CompleteLocalRing
@@ -241,8 +240,7 @@ public import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
 public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.OfTensorProductBijective
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.FiniteAlgebra
-public import Preliminaries.CommutativeAlgebra.DimensionFormula.OneGeneratorStep
-public import Preliminaries.CommutativeAlgebra.DimensionFormula.GeneratorInduction
+public import Preliminaries.CommutativeAlgebra.DimensionFormula.Basic
 public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Stability
 public import Preliminaries.CommutativeAlgebra.KrullDimension.IntegralExtension
 public import Mathlib.RingTheory.LocalRing.Length
@@ -292,13 +290,13 @@ public import Mathlib.Algebra.CharP.Reduced
 public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyInjective
 public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
 public import Preliminaries.CommutativeAlgebra.Separable.Basic
-public import SchemeTheory.MorphismsOfSchemes.BirationalDenseOpenIso.Basic
+public import SchemeTheory.MorphismsOfSchemes.Birational.ClosedDenseOpenIso
 public import SchemeTheory.MorphismsOfSchemes.NagataNormalization.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting
 public import SchemeTheory.Varieties.NormalizationFieldExtension.Basic
 public import SchemeTheory.MorphismsOfSchemes.NormalizationBaseChange.Normal
 public import SchemeTheory.MorphismsOfSchemes.NormalizationBaseChange.Reduction
-public import SchemeTheory.MorphismsOfSchemes.NormalizationBirational.Basic
+public import SchemeTheory.MorphismsOfSchemes.Normalization.GenericPointResidueSpectrum
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.BaseChange
 public import SchemeTheory.Varieties.FindingAffineOpens.OpenImmersionCriterion
 public import SchemeTheory.Varieties.GeometricFieldChange.QuasiFiniteCodimensionOne
@@ -320,7 +318,6 @@ public import Mathlib.RingTheory.SurjectiveOnStalks
 public import Mathlib.Algebra.Group.Pi.Units
 public import Mathlib.RingTheory.Localization.Ideal
 public import Mathlib.AlgebraicGeometry.Fiber
-public import SchemeTheory.MorphismsOfSchemes.Normalization.Stalk
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.Topology.Irreducible
 public import Mathlib.AlgebraicGeometry.Morphisms.Integral
@@ -388,56 +385,58 @@ public import Preliminaries.CommutativeAlgebra.CompleteIntersection.LocalRing
 public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 
 /-!
-# The local ring at a node is a complete intersection
+# Complete intersection local rings of a scheme over a field
 
-Let `k` be a field. For a scheme `X` locally of finite type over `k` the two renderings of
-"the local ring at a point is a complete intersection" agree: the base-dependent one of
-Definition 00SD and the completion-based one of Definition 09Q3. At a node of a one-dimensional
-such scheme the second holds, because the completed local ring is a two-variable power-series
-ring modulo a nondegenerate binary quadratic form.
+Let `X` be a scheme locally of finite type over a field `k`.  The local ring at a point of `X` is a
+complete intersection over `k`, that is, a quotient of a regular local `k`-algebra essentially of
+finite type by a regular sequence, if and only if its completion is a quotient of a regular local
+ring by a regular sequence.
 
 ## Main results
 
-* `AlgebraicGeometry.isCompleteIntersection_stalk_iff_isCompleteIntersectionRing` — at a point
-  of a scheme locally of finite type over a field, `IsCompleteIntersection` over the field and
-  `LocalCompleteIntersection.IsCompleteIntersectionRing` agree.
-
-## Implementation notes
-
-The first result is Stacks 09Q6 (1) read at a stalk: an affine open neighbourhood presents the
-stalk as a localization at a prime of a finite type `k`-algebra, and both predicates transport
-along the comparison isomorphism with `Localization.AtPrime`.
-
-The second goes through condition (3) of Stacks 0C49, which supplies the presentation
-`𝒪_{X,x}^∧ ≅ κ(x)[[s, t]]/(a s² + b s t + c t²)` with `4ac - b² ≠ 0`. The quadratic form is a
-nonzero element of the maximal ideal of the regular local ring `κ(x)[[s, t]]`, hence a regular
-sequence of length one, which is exactly the data Definition 09Q3 asks for.
+* `AlgebraicGeometry.isCompleteIntersection_stalk_iff_isCompleteIntersectionRing`: the two notions
+  agree for the local rings of `X`.
 
 ## References
 
+* [Stacks Project, Tag 00SD](https://stacks.math.columbia.edu/tag/00SD)
+* [Stacks Project, Tag 09Q3](https://stacks.math.columbia.edu/tag/09Q3)
 * [Stacks Project, Tag 09Q6](https://stacks.math.columbia.edu/tag/09Q6)
-* [Stacks Project, Tag 0C49](https://stacks.math.columbia.edu/tag/0C49)
-* [Stacks Project, Tag 0C4D](https://stacks.math.columbia.edu/tag/0C4D)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory AlgebraicGeometry IsLocalRing MvPowerSeries
+open CategoryTheory
 
 universe u
 
 namespace AlgebraicGeometry
 
-/-! ### The two renderings of a complete-intersection local ring agree at a stalk -/
+/-- Let `S` be an algebra of finite type over a field `k` and `L` its localization at a prime.
+Then `L` is a complete intersection over `k` if and only if it is a complete intersection ring. -/
+private theorem isCompleteIntersection_iff_isCompleteIntersectionRing_of_isLocalization
+    (k S L : Type u) [Field k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S]
+    (q : Ideal S) [q.IsPrime] [CommRing L] [IsLocalRing L] [IsNoetherianRing L] [Algebra k L]
+    [Algebra S L] [IsScalarTower k S L] [IsLocalization.AtPrime L q] :
+    IsCompleteIntersection k L ↔ LocalCompleteIntersection.IsCompleteIntersectionRing L := by
+  have : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing k S
+  have : IsNoetherianRing (Localization.AtPrime q) :=
+    IsLocalization.isNoetherianRing q.primeCompl _ inferInstance
+  let e : L ≃+* Localization.AtPrime q :=
+    (IsLocalization.algEquiv q.primeCompl L (Localization.AtPrime q)).toRingEquiv
+  have hL := (IsCompleteIntersection.localization_atPrime_tfae.{u, u, u, u} k S q L).out 1 2
+  have hq := (IsCompleteIntersection.localization_atPrime_tfae.{u, u, u, u} k S q
+    (Localization.AtPrime q)).out 1 2
+  refine (hL.trans hq.symm).trans
+    ((LocalCompleteIntersection.isCompleteIntersection_atPrime_iff_isCompleteIntersectionRing
+      k S q).trans ?_)
+  exact ⟨LocalCompleteIntersection.isCompleteIntersectionRing_of_ringEquiv e.symm,
+    LocalCompleteIntersection.isCompleteIntersectionRing_of_ringEquiv e⟩
 
-/-- **Stacks Project, Tag 09Q6, part (1), at a stalk.** For a scheme locally of finite type over
-a field `k`, the local ring at a point is a complete intersection over `k` in the sense of
-Definition 00SD if and only if it is a complete intersection ring in the completion-based sense
-of Definition 09Q3.
-
-An affine open neighbourhood presents the stalk as the localization of a finite type
-`k`-algebra at a prime, where Stacks 09Q6 (1) applies; both predicates transport along the
-comparison isomorphism with `Localization.AtPrime`. -/
+/-- Let `X` be a scheme locally of finite type over a field `k`.  The local ring of `X` at a point
+is a complete intersection over `k` if and only if it is a complete intersection ring, that is, its
+completion is the quotient of a regular local ring by a regular sequence
+([Stacks, Tag 09Q6, part (1)]). -/
 theorem isCompleteIntersection_stalk_iff_isCompleteIntersectionRing
     (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f]
     (x : X) :
@@ -451,72 +450,24 @@ theorem isCompleteIntersection_stalk_iff_isCompleteIntersectionRing
     ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
       X.presheaf.germ ⊤ x (by simp)).hom.toAlgebra
   have _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  obtain ⟨-, ⟨U₀, hU₀, rfl⟩, hxU, -⟩ :=
+  obtain ⟨-, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-  let U : X.affineOpens := ⟨U₀, hU₀⟩
-  let _ : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.1) := (f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-  let _ : Algebra k Γ(X, U.1) :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-  let _ : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
-    (X.presheaf.germ U.1 x hxU).hom.toAlgebra
-  have _ : IsScalarTower k Γ(X, U.1) (X.presheaf.stalk x) := by
-    apply IsScalarTower.of_algebraMap_eq
-    intro z
-    simp only [RingHom.algebraMap_toAlgebra]
-    change (X.presheaf.germ ⊤ x (by simp))
-        (((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom z) =
-      (X.presheaf.germ U.1 x hxU)
-        ((f.appTop ≫ X.presheaf.map (homOfLE le_top).op)
-          (((Scheme.ΓSpecIso (.of k)).inv).hom z))
-    simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply]
-    rw [← X.presheaf.germ_res_apply (homOfLE le_top) x hxU]
-  -- `Γ(X, U)` is of finite type over `k`, through `Γ(Spec k, ⊤)`.
-  have _ : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, U.1) :=
-    f.finiteType_appLE (isAffineOpen_top _) U.2 (by simp)
-  let _ : Algebra k Γ(Spec (.of k), ⊤) :=
-    (CommRingCat.ofHom (RingHom.id k) ≫ (Scheme.ΓSpecIso (.of k)).inv).hom.toAlgebra
-  have hbij : Function.Bijective (algebraMap k Γ(Spec (.of k), ⊤)) := by
-    change Function.Bijective
-      (((Scheme.ΓSpecIso (.of k)).inv).hom.comp (RingHom.id k))
-    exact (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of k)).inv).comp
-      Function.bijective_id
-  have _ : IsScalarTower k Γ(Spec (.of k), ⊤) Γ(X, U.1) := by
-    apply IsScalarTower.of_algebraMap_eq
-    intro z
-    simp only [RingHom.algebraMap_toAlgebra]
-    change ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom z =
-      (f.appLE ⊤ U.1 (by simp)).hom
-        ((CommRingCat.ofHom (RingHom.id k) ≫ (Scheme.ΓSpecIso (.of k)).inv).hom z)
-    simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply]
-    rfl
-  have _ : Algebra.FiniteType k Γ(Spec (.of k), ⊤) :=
-    RingHom.finiteType_algebraMap.mp
-      (RingHom.FiniteType.of_surjective (algebraMap k Γ(Spec (.of k), ⊤)) hbij.2)
-  have _ : Algebra.FiniteType k Γ(X, U.1) :=
-    Algebra.FiniteType.trans (inferInstance : Algebra.FiniteType k Γ(Spec (.of k), ⊤))
-      (inferInstance : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, U.1))
-  let q : Ideal Γ(X, U.1) := (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
-  have _ : q.IsPrime := (U.2.primeIdealOf ⟨x, hxU⟩).isPrime
-  have _ : IsLocalization.AtPrime (X.presheaf.stalk x) q := U.2.isLocalization_stalk ⟨x, hxU⟩
-  have _ : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  have _ : IsNoetherianRing (Localization.AtPrime q) :=
-    IsLocalization.isNoetherianRing q.primeCompl _ inferInstance
-  -- Both predicates transport along the comparison with `Localization.AtPrime q`.
-  let eStalk : X.presheaf.stalk x ≃ₐ[Γ(X, U.1)] Localization.AtPrime q :=
-    IsLocalization.algEquiv q.primeCompl (X.presheaf.stalk x) (Localization.AtPrime q)
-  have hCI : IsCompleteIntersection k (X.presheaf.stalk x) ↔
-      IsCompleteIntersection k (Localization.AtPrime q) :=
-    ((IsCompleteIntersection.localization_atPrime_tfae.{u, u, u, u} k Γ(X, U.1) q
-        (X.presheaf.stalk x)).out 1 2).trans
-      ((IsCompleteIntersection.localization_atPrime_tfae.{u, u, u, u} k Γ(X, U.1) q
-        (Localization.AtPrime q)).out 1 2).symm
-  have hCIR : LocalCompleteIntersection.IsCompleteIntersectionRing (X.presheaf.stalk x) ↔
-      LocalCompleteIntersection.IsCompleteIntersectionRing (Localization.AtPrime q) :=
-    ⟨LocalCompleteIntersection.isCompleteIntersectionRing_of_ringEquiv eStalk.toRingEquiv,
-      LocalCompleteIntersection.isCompleteIntersectionRing_of_ringEquiv eStalk.toRingEquiv.symm⟩
-  rw [hCI, hCIR]
-  exact LocalCompleteIntersection.isCompleteIntersection_atPrime_iff_isCompleteIntersectionRing
-    k Γ(X, U.1) q
+  let φ : CommRingCat.of k ⟶ Γ(X, U) := (Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U (by simp)
+  let _ : Algebra k Γ(X, U) := φ.hom.toAlgebra
+  let _ : Algebra Γ(X, U) (X.presheaf.stalk x) := (X.presheaf.germ U x hxU).hom.toAlgebra
+  have hφ : (Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x (by simp) =
+      φ ≫ X.presheaf.germ U x hxU :=
+    ((Category.assoc _ _ _).trans (congrArg _ ((Category.assoc _ _ _).trans
+      (congrArg _ (X.presheaf.germ_res (homOfLE le_top) x hxU))))).symm
+  have _ : IsScalarTower k Γ(X, U) (X.presheaf.stalk x) :=
+    .of_algebraMap_eq fun z ↦ congrArg (fun ψ ↦ ψ.hom z) hφ
+  have _ : Algebra.FiniteType k Γ(X, U) :=
+    (f.finiteType_appLE (isAffineOpen_top _) hU (by simp)).comp
+      (.of_surjective _ (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of k)).inv).2)
+  have _ : IsLocalization.AtPrime (X.presheaf.stalk x) (hU.primeIdealOf ⟨x, hxU⟩).asIdeal :=
+    hU.isLocalization_stalk ⟨x, hxU⟩
+  exact isCompleteIntersection_iff_isCompleteIntersectionRing_of_isLocalization k Γ(X, U)
+    (X.presheaf.stalk x) (hU.primeIdealOf ⟨x, hxU⟩).asIdeal
 
 end AlgebraicGeometry
 

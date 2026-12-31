@@ -5,10 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Quot.CurvesH01Inputs
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperNormalIntegralChart
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Quot.GlobalFunctionsChartPullback
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.GlobalFunctionsOfScheme
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStructureMapComp
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSharpGlobalFunctions
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Quot.CurvesH01
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Central
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.EndPullback
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.RepresentedGlobalSections
@@ -86,14 +87,14 @@ theorem surjective_structureMapApp_of_surjective {X Y : AlgebraicSpaces B S hS} 
   let c : globalFunctions B S hS X.1 :=
     ⟨fun U ↦ σ.val (terminalChartIndex B S hS f V hV U.unop), fun {U W} h ↦ by
       have hσ := σ.property (StructuredArrow.homMk h (Quiver.Hom.unop_inj
-        ((isTerminal_chartBaseChange_of_isIso B S hS f V hV).hom_ext _ _)) :
+        ((isTerminalChartBaseChange B S hS f V hV).hom_ext _ _)) :
           terminalChartIndex B S hS f V hV U.unop ⟶ terminalChartIndex B S hS f V hV W.unop)
       exact hσ⟩
   obtain ⟨a, ha⟩ := hs c
   refine ⟨a, e.injective (Subtype.ext (funext fun j ↦ ?_))⟩
   have hj : σ.val j = σ.val (terminalChartIndex B S hS f V hV j.right.unop) := by
     have hσ := σ.property (StructuredArrow.homMk (𝟙 j.right) (Quiver.Hom.unop_inj
-      ((isTerminal_chartBaseChange_of_isIso B S hS f V hV).hom_ext _ _)) :
+      ((isTerminalChartBaseChange B S hS f V hV).hom_ext _ _)) :
         j ⟶ terminalChartIndex B S hS f V hV j.right.unop)
     refine Eq.trans ?_ hσ
     exact (congrArg (fun φ ↦ φ (σ.val j))

@@ -39,10 +39,10 @@ acts by $\chi_i$.
 open CategoryTheory MvPolynomial RingTheory.Sequence
 
 open DerivedCategory (derivedCategoryBBounded_restrictScalars exists_forall_lt_subsingleton_ext
-  restrictExt)
+  restrictExt restrictExt_apply)
 
 open Algebra.Extension (apply_mem_ker conormalBasis conormalBasis_coord_conormalClass conormalClass
-  span_conormalClass)
+  conormalClass_eq ofSurjectiveHom_toAlgHom_apply span_conormalClass)
 
 open scoped TensorProduct nonZeroDivisors
 
@@ -250,7 +250,8 @@ lemma exists_diagonalExtSMul_eq (hS : Function.Surjective (IsScalarTower.toAlgHo
   have : Module.Projective k (Algebra.Extension.ofSurjective _ hS).Ring :=
     inferInstanceAs (Module.Projective k S)
   rw [conormalExtClass_comp_map]
-  exact (exact_diagonalExtSMul_shiftedHomMap _ hs hker hsker ν' hν' M N m x).1 hx
+  exact (exact_diagonalExtSMul_shiftedHomMap _ hs hker hsker ν' hν' M N m x).1
+    ((restrictExt_apply S M N (m + 2) x).symm.trans hx)
 
 end Kernel
 
@@ -366,10 +367,20 @@ private lemma dual_last_eq_comp_cotangentMap (hzero : ∀ i : Fin n, ψ (f i.cas
   rintro _ ⟨j, rfl⟩
   refine (hν _ j).trans ?_
   induction j using Fin.lastCases with
-  | last => exact (ite_eq_left rfl).trans hν₁.symm
+  | last =>
+    have h : Algebra.Extension.Cotangent.map g₁ (conormalClass hker (Fin.last n)) =
+        Algebra.Extension.Cotangent.mk ⟨_, hs⟩ :=
+      (congrArg (Algebra.Extension.Cotangent.map g₁) (conormalClass_eq hker _)).trans <|
+        (Algebra.Extension.Cotangent.map_mk g₁ _).trans <|
+        congrArg Algebra.Extension.Cotangent.mk (Subtype.ext
+          (ofSurjectiveHom_toAlgHom_apply hφ hS ψ hcomp _))
+    exact (ite_eq_left rfl).trans ((congrArg ν₁ h).trans hν₁).symm
   | cast j =>
     have h : Algebra.Extension.Cotangent.map g₁ (conormalClass hker j.castSucc) = 0 :=
-      (congrArg Algebra.Extension.Cotangent.mk (Subtype.ext (hzero j))).trans (map_zero _)
+      (congrArg (Algebra.Extension.Cotangent.map g₁) (conormalClass_eq hker _)).trans <|
+        (Algebra.Extension.Cotangent.map_mk g₁ _).trans <|
+        (congrArg Algebra.Extension.Cotangent.mk (Subtype.ext
+          ((ofSurjectiveHom_toAlgHom_apply hφ hS ψ hcomp _).trans (hzero j)))).trans (map_zero _)
     exact (ite_eq_right (Fin.castSucc_ne_last j)).trans
       ((congrArg ν₁ h).trans (map_zero ν₁)).symm
 

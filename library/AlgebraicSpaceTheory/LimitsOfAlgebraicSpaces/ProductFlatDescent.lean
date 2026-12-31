@@ -2,54 +2,66 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/ProductFlatDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: split in two; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; split in two and revised.
 -/
 module
 
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeAmple
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ProductLimitSituation
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ProductChart
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.FlatLocusGeometricPoint
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleGeometricPointCriterion
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleIso
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FinitePresentationChartRestriction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.FiniteType
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.VanishingCohomology
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.SheavesOfModules.PicardGroup.Descent
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleQuotients.Basic
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import SchemeTheory.Divisors.NormInvertible.Cocycle
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
 public import SchemeTheory.LimitsOfSchemes.RelativeApproximation.FlatDescent
-public import SchemeTheory.MoreOnFlatness.FlatteningFunctor.ModuleIsoFlatness
 public import SchemeTheory.MoreOnFlatness.FlatteningStratification.AffineFlatness
-public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.PullbackFlatness
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ProductChart
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 
 /-!
-# Descending flatness of a module along a limit of base changes
+# Flatness of a module on the products of an algebraic space with a system of affine schemes
 
-Let `X₀` be an algebraic space over `S` and `T : I ⥤ (Sch/S)` a cofiltered system of affine
-schemes over `S` with limit `c`. For a quasi-coherent module `𝒢` of finite presentation on a
-base change `h_{T i₀} ⨯ X₀` whose pullback to `h_{c.pt} ⨯ X₀` is flat over `c.pt`, the pullback of
-`𝒢` to some `h_{T j} ⨯ X₀` is already flat over `T j`, provided `X₀` is locally of finite
-presentation over `S`. This is Limits of Spaces, Lemma 70.6.12.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.productChartMap`: the chart `U₀ ×_{T₀} V ⟶ h_V ⨯ X₀` obtained from
-  a chart `U₀ ⟶ h_{T₀} ⨯ X₀` and a morphism `V ⟶ T₀`.
-* `AlgebraicGeometry.Space.productChartDiagram`: the commuting square of étale charts of the
-  projection `h_V ⨯ X₀ ⟶ h_V` it forms with the identity chart of `V`.
+Let `X₀` be an algebraic space over `S` and `T` a cofiltered system of affine schemes over `S` with
+limit `c`.  Let `𝒢` be a finitely presented module on `X₀ ×_S T i₀`.  If the inverse image of `𝒢` to
+`X₀ ×_S c.pt` is flat over `c.pt`, then its inverse image to some `X₀ ×_S T j` is flat over `T j`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isFlatOver_productSpaceFst_iff`: flatness over `V` of the pullback of
-  a quasi-coherent module to `h_V ⨯ X₀` is flatness over `V` of the Zariski pullback of its
-  restriction to `U₀`.
-* `AlgebraicGeometry.eventually_isFlatOver_pullback_snd`: for a cofiltered system `E` of affine
-  schemes with limit `c` and `f : X ⟶ E i` locally of finite presentation, flatness over `c.pt`
-  of the pullback of a quasi-coherent module of finite presentation to `X ×_{E i} c.pt` descends
-  to flatness over `E j` of its pullback to some `X ×_{E i} E j`.
-* `AlgebraicGeometry.Space.eventually_isFlatOver_productSpaceFst`: flatness over `c.pt` of the
-  pullback of `𝒢` to `h_{c.pt} ⨯ X₀` descends to flatness over `T j` of its pullback to some
-  `h_{T j} ⨯ X₀`.
+* `AlgebraicGeometry.eventually_isFlatOver_pullback_snd`: the case of schemes.
+* `AlgebraicGeometry.Space.isFlatOver_productSpaceFst_iff`: flatness is tested on an étale chart.
+* `AlgebraicGeometry.Space.eventually_isFlatOver_productSpaceFst`
+
+## References
+
+* [Stacks Project, Limits of Algebraic Spaces, Lemma 70.6.12]
 -/
 
 @[expose] public section
@@ -62,11 +74,7 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X₀ : AlgebraicSpaces B S hS)
   {T₀ : BigFppfOver B S hS} {U₀ : BigFppfOver B S hS}
-  (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).1)
-
-/-! ### Charts of the base changes -/
-
-variable {a₀}
+  {a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).1}
 
 /-- A property of schemes stable under base change passes from a chart to its base change. -/
 private theorem presheaf_productChartMap (P : MorphismProperty Scheme.{u})
@@ -117,10 +125,9 @@ noncomputable def productChartDiagram {V : BigFppfOver B S hS} (k : V ⟶ T₀) 
   g := pullback.snd _ _
   comm := (productChartMap_fst X₀ a₀ k).trans (Category.comp_id _).symm
 
-/-! ### Flatness on the charts -/
-
-/-- **Flatness over `V` of the pullback of a quasi-coherent module to `h_V ⨯ X₀` is flatness of
-the Zariski pullback of its restriction to the chart `U₀` over `V`.** -/
+/-- Let `U₀ ⟶ h_{T₀} ⨯ X₀` be an étale surjective chart.  The inverse image to `h_V ⨯ X₀` of a
+quasi-coherent module `G` is flat over `V` if and only if the inverse image to `U₀ ×_{T₀} V` of its
+restriction to `U₀` is. -/
 theorem isFlatOver_productSpaceFst_iff
     (hs₀ : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a₀)
@@ -147,12 +154,12 @@ theorem isFlatOver_productSpaceFst_iff
         ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map
             (pullback.fst (productChartBase X₀ a₀) k))).obj
           (restrictToChart B S hS (productSpace X₀ T₀).2 G (productBaseChart X₀ ha₀))) :=
-    forall_congr' fun x => (flatOverAt_iff_of_iso _ e x).symm
-  refine ⟨fun h => hd.1 (h _), fun h => ?_⟩
+    forall_congr' fun x ↦ (flatOverAt_iff_of_iso _ e x).symm
+  refine ⟨fun h ↦ hd.1 (h _), fun h ↦ ?_⟩
   refine (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS (productSpaceFst X₀ V) _).2
-    fun xbar => isFlatOver_of_isFlatOverOnChartDiagram_of_surjective B S hS
+    fun xbar ↦ isFlatOver_of_isFlatOverOnChartDiagram_of_surjective B S hS
       (productSpaceFst X₀ V) _ (productChartDiagram X₀ ha₀ k) ?_ (hd.2 h) xbar
-  exact (surjective_iff_surjective_pointsMap B S hS _ (productSpace X₀ V).2 _ _).mp
+  exact (presheafSurjective_iff_isSurjective_yoneda B S hS _ (productSpace X₀ V).2 _ _).mp
     (productChartMap_surjective X₀ hs₀ k)
 
 end AlgebraicGeometry.Space
@@ -161,8 +168,7 @@ namespace AlgebraicGeometry
 
 open RingedSpaceModuleAdjunction
 
-/-- **Flatness of a module of finite presentation over the second factor descends along a
-limit.** Let `E` be a cofiltered system of affine schemes with limit `c`, `f : X ⟶ E i` a
+/-- Let `E` be a cofiltered system of affine schemes with limit `c`, `f : X ⟶ E i` a
 morphism locally of finite presentation from an affine scheme and `F` a quasi-coherent module of
 finite presentation on `X`. If the pullback of `F` to `X ×_{E i} c.pt` is flat over `c.pt`, then
 its pullback to some `X ×_{E i} E j` is flat over `E j`. -/
@@ -193,8 +199,7 @@ open RingedSpaceModuleAdjunction
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X₀ : AlgebraicSpaces B S hS)
 
-/-- The flatness condition on the chart `U₀ ×_{T₀} V` of `h_V ⨯ X₀`, read on the fibre product
-of schemes. -/
+/-- The criterion `isFlatOver_productSpaceFst_iff` on the fibre product of schemes. -/
 private theorem isFlatOver_productSpaceFst_iff_scheme {T₀ U₀ : BigFppfOver B S hS}
     {a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ T₀).1}
     (ha₀ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -212,17 +217,17 @@ private theorem isFlatOver_productSpaceFst_iff_scheme {T₀ U₀ : BigFppfOver B
             (pullback.fst ((BigFppfOver.toScheme B S hS).map (productChartBase X₀ a₀))
               ((BigFppfOver.toScheme B S hS).map k)).toLRSHom.toShHom).obj
           (restrictToChart B S hS (productSpace X₀ T₀).2 G (productBaseChart X₀ ha₀))) :=
-  have hq :
-      (restrictToChart B S hS (productSpace X₀ T₀).2 G (productBaseChart X₀ ha₀)).IsQuasicoherent :=
-    isQuasicoherent_restrictToChart B S hS (productSpace X₀ T₀) G hG _
+  let F : ((BigFppfOver.toScheme B S hS).obj U₀).Modules :=
+    restrictToChart B S hS (productSpace X₀ T₀).2 G (productBaseChart X₀ ha₀)
+  have : F.IsQuasicoherent := isQuasicoherent_restrictToChart B S hS (productSpace X₀ T₀) G hG _
   let e := PreservesPullback.iso (BigFppfOver.toScheme B S hS) (productChartBase X₀ a₀) k
   (isFlatOver_productSpaceFst_iff X₀ ha₀ hs₀ G hG k).trans <| by
     rw [← PreservesPullback.iso_hom_fst (BigFppfOver.toScheme B S hS) (productChartBase X₀ a₀) k,
       ← PreservesPullback.iso_hom_snd (BigFppfOver.toScheme B S hS) (productChartBase X₀ a₀) k]
-    exact (@isFlatOver_pullback_iff_of_iso _ _ _ _ _ _ e _ hq).symm.trans
+    exact (isFlatOver_pullback_iff_of_iso _ _ e F).symm.trans
       (isFlatOver_iff_of_moduleIso _ ((DCAG.ProjectiveBundleQuotients.pullbackIso _).app _))
 
-/-- **Flatness of a module descends along a limit of base changes.** Let `T` be a cofiltered
+/-- Let `T` be a cofiltered
 system of affine schemes over `S` with limit `c`, and `𝒢` a quasi-coherent module of finite
 presentation on `h_{T i₀} ⨯ X₀`, which is quasi-compact and locally of finite presentation over
 `T i₀`. If the pullback of `𝒢` to `h_{c.pt} ⨯ X₀` is flat over `c.pt`, then its pullback to some
@@ -243,7 +248,7 @@ theorem eventually_isFlatOver_productSpaceFst {I : Type u} [Category.{u} I] [IsC
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _
       (productSpace X₀ (T.obj i₀)).2).mp hqc
   have ha₀ := (isEtale_iff_presheaf_of_yoneda B S hS a₀).mp ha₀'
-  have : ∀ j, IsAffine ((T ⋙ BigFppfOver.toScheme B S hS).obj j) := fun j =>
+  have : ∀ j, IsAffine ((T ⋙ BigFppfOver.toScheme B S hS).obj j) := fun j ↦
     inferInstanceAs (IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj j)))
   have : LocallyOfFinitePresentation
       ((BigFppfOver.toScheme B S hS).map (productChartBase X₀ a₀)) :=

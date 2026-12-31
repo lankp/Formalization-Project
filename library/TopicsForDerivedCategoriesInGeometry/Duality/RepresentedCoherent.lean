@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.RepresentedCoherentEquivalence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Bounded
@@ -91,10 +92,7 @@ section Transfer
 
 attribute [local instance 20000] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 attribute [local instance 100] HasDerivedCategory.standard
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 open AlgebraicGeometry.Space AlgebraicGeometry.C1764Prereq
@@ -109,9 +107,9 @@ theorem coh_representedZariskiPullback_iff
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (N : ((BigFppfOver.toScheme B S hS).obj T).Modules) (hN : N.IsQuasicoherent) :
     AlgebraicSpace.coh (representedSpace T)
-        ((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T).obj N) ↔
+        ((representedZariskiModulePullback B S hS T).obj N) ↔
       _root_.SheafOfModules.IsCoherent N := by
-  let e := (representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction
+  let e := (representedZariskiModulePullbackAssociatedModuleIso
     B S hS T).app N
   have key := isCoherent_representedQuasicoherentSchemeEquivalence_iff B S hS T ⟨N, hN⟩
   refine (coh_iff_isCoherent (representedSpace T) _).trans (Iff.trans ?_ key)
@@ -191,19 +189,19 @@ theorem dplusCoh_representedRightAdjoint
     [IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     [IsProper ((BigFppfOver.toScheme B S hS).map g)]
     (hXqc : IsQuasiCompactSpace B S hS (yoneda.obj T'))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (yoneda.obj T'))
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS (yoneda.obj T'))
     (hYqc : IsQuasiCompactSpace B S hS (yoneda.obj T))
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (yoneda.obj T))
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS (yoneda.obj T))
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).1
       (representedSpace T).2)
     (hE : DCAG.AlgebraicSpace.DplusCoh (representedSpace T) E.obj) :
-    haveI := isLeftAdjoint_quasicoherentDerivedPushforward B.contains_terminal
+    haveI := isLeftAdjoint_quasicoherentDerivedPushforward
       (representedSpaceMap B S hS g)
       hXqc hXqs hYqs
     DCAG.AlgebraicSpace.DplusCoh (representedSpace T')
       ((quasicoherentDerivedPushforward B S hS (representedSpaceMap B S hS g)
-          (representedSpaceMap_isQuasiCompact B.contains_terminal g hXqc hYqs)
-          (representedSpaceMap_isQuasiSeparated B.contains_terminal g hXqs)).rightAdjoint.obj
+          (representedSpaceMap_isQuasiCompact g hXqc hYqs)
+          (representedSpaceMap_isQuasiSeparated g hXqs)).rightAdjoint.obj
             E).obj := by
   let eqT := representedDualityQuasicoherentDerivedEquivalence B S hS T
   let eqT' := representedDualityQuasicoherentDerivedEquivalence B S hS T'
@@ -216,14 +214,14 @@ theorem dplusCoh_representedRightAdjoint
   have ha := derivedCategoryBPlus_twistedInverseImage_of_isProper
     ((BigFppfOver.toScheme B S hS).map g) M hM
   have h1 := (dplusCoh_representedDuality_iff T' _).2 ha
-  have := isLeftAdjoint_quasicoherentDerivedPushforward B.contains_terminal
+  have := isLeftAdjoint_quasicoherentDerivedPushforward
     (representedSpaceMap B S hS g)
     hXqc hXqs hYqs
   let R := (quasicoherentDerivedPushforward B S hS (representedSpaceMap B S hS g)
-    (representedSpaceMap_isQuasiCompact B.contains_terminal g hXqc hYqs)
-    (representedSpaceMap_isQuasiSeparated B.contains_terminal g hXqs)).rightAdjoint
+    (representedSpaceMap_isQuasiCompact g hXqc hYqs)
+    (representedSpaceMap_isQuasiSeparated g hXqs)).rightAdjoint
   let e :=
-    (representedRightAdjointIso B.contains_terminal g hXqc hXqs hYqc hYqs).app M ≪≫ R.mapIso
+    (representedRightAdjointIso g hXqc hXqs hYqc hYqs).app M ≪≫ R.mapIso
       (eqT.counitIso.app E)
   exact DCAG.Reflexivity.dplusCoh_of_iso ((ObjectProperty.ι _).mapIso e) h1
 

@@ -2,73 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/WeaklyAssociated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.TotallySplit
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Tactic.ReduceModChar
+public import Preliminaries.CommutativeAlgebra.Ideal.SymbolicPower
 public import Mathlib.AlgebraicGeometry.Fiber
 public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs
 public import SchemeTheory.Divisors.AssociatedPoints
 
 /-!
-# Weakly associated points of a sheaf of modules on a scheme
+# Weakly associated points of a sheaf of modules
 
-Let `X` be a scheme and let `F` be an `𝒪_X`-module. A point `x : X` is *weakly associated* to
-`F` when the maximal ideal `𝔪_x` of the local ring `𝒪_{X, x}` is a weakly associated prime of
-the `𝒪_{X, x}`-module `F_x`, that is, when `𝔪_x` is minimal among the primes containing the
-annihilator of some element of the stalk `F_x`. The weakly associated points of the scheme `X`
-itself are those of its structure sheaf.
-
-This file also defines the *relative assassin* `Ass_{X/S}(F)` of an `𝒪_X`-module along a
-morphism `f : X ⟶ S`: the union over the points of `S` of the images in `X` of the associated
-points of the restriction of `F` to the scheme-theoretic fibre.
+A point `x` of a scheme `X` is weakly associated to an `𝒪_X`-module `F` if the maximal ideal of
+`𝒪_{X, x}` is minimal among the primes that contain the annihilator of some element of `F_x`.
 
 ## Main definitions
 
-* `DCAG.Divisors.IsWeaklyAssociatedPoint` is the predicate that a point of a scheme is weakly
-  associated to a sheaf of modules on it.
-* `DCAG.Divisors.weaklyAssociatedPoints` is the set `WeakAss(F)` of weakly associated points
-  of a sheaf of modules.
-* `DCAG.Divisors.schemeWeaklyAssociatedPoints` is the set `WeakAss(X)` of weakly associated
-  points of a scheme.
-* `DCAG.Divisors.relativeAssassin` is the relative assassin `Ass_{X/S}(F)`.
+* `DCAG.Divisors.IsWeaklyAssociatedPoint`: the predicate.
+* `DCAG.Divisors.weaklyAssociatedPoints`: the set `WeakAss(F)`.
+* `DCAG.Divisors.schemeWeaklyAssociatedPoints`: the set `WeakAss(X)`, for the structure sheaf.
+* `DCAG.Divisors.relativeAssassin`: the relative assassin `Ass_{X/S}(F)`, the union of the
+  associated points of the restrictions of `F` to the fibres of `X ⟶ S`.
 
 ## Main results
 
-* `DCAG.Divisors.mem_weaklyAssociatedPoints_iff` and
-  `DCAG.Divisors.mem_schemeWeaklyAssociatedPoints_iff` identify membership in the two sets
-  with the corresponding pointwise predicate.
-* `DCAG.Divisors.isWeaklyAssociatedPoint_iff_exists_radical_annihilator_eq` and
-  `DCAG.Divisors.isWeaklyAssociatedPoint_iff_forall_exists_pow_smul_eq_zero` describe the
-  predicate purely in terms of the stalk: the minimality clause of the underlying
-  ring-theoretic definition may be traded, over the local ring `𝒪_{X, x}`, for an equality of
-  radicals of annihilators, or read elementwise.
-* `DCAG.Divisors.IsAssociatedPoint.isWeaklyAssociatedPoint`: an associated point is weakly
-  associated, so `Ass(F) ⊆ WeakAss(F)` (`DCAG.Divisors.associatedPoints_subset`).
-* `DCAG.Divisors.IsWeaklyAssociatedPoint.nontrivial`: a weakly associated point has nonzero
-  stalk.
-* `DCAG.Divisors.mem_relativeAssassin`: the pointwise description of the relative assassin.
-
-## Implementation notes
-
-The ring-theoretic notion is `IsWeaklyAssociatedPrime` of Stacks tag 0547, in
-`library/Preliminaries/CommutativeAlgebra/Ideal/WeaklyAssociatedPrime/Defs.lean`, which asks for an
-element whose
-annihilator has the given prime as a *minimal* prime. It is therefore weaker than the
-associated-prime notion `IsAssociatedPrimeStacks` of tag 00LA used by
-`DCAG.Divisors.IsAssociatedPoint`, which asks for the annihilator to be equal to the prime.
-
-The module structure on the stalk is `AlgebraicGeometry.Scheme.Modules.moduleStalk`, the
-instance restated at the shape an `X.Modules` presents; see the implementation notes of
-`library/SchemeTheory/Divisors/AssociatedPoints.lean`.
-
-Both notions are defined for every sheaf of modules: quasi-coherence is not used to form them,
-so this is more general than the source, which states the definitions for a quasi-coherent
-sheaf. In the same way the relative assassin is formed for every sheaf of modules.
-
-The restriction of a module to the fibre over `s : S` is its pullback along
-`AlgebraicGeometry.Scheme.Hom.fiberι`, and the associated points of that restriction are
-carried into `X` by the same morphism.
+* `DCAG.Divisors.isWeaklyAssociatedPoint_iff_exists_radical_annihilator_eq`: the maximal ideal is
+  the radical of the annihilator of an element of the stalk.
+* `DCAG.Divisors.IsAssociatedPoint.isWeaklyAssociatedPoint`: associated points are weakly
+  associated.
+* `DCAG.Divisors.IsWeaklyAssociatedPoint.nontrivial`: the stalk at a weakly associated point is
+  nonzero.
 
 ## References
 
@@ -86,18 +57,16 @@ namespace DCAG.Divisors
 
 variable {X : Scheme.{u}}
 
-/-- **Stacks 056L, part (1).** A point `x` is *weakly associated* to an `𝒪_X`-module `F` when
-the maximal ideal of the local ring `𝒪_{X, x}` is a weakly associated prime of the stalk
-`F_x`, that is, when it is minimal among the primes containing the annihilator of some element
-of `F_x`. -/
+/-- A point `x` is *weakly associated* to an `𝒪_X`-module `F` when the maximal ideal of the local
+ring `𝒪_{X, x}` is a weakly associated prime of the stalk `F_x`, that is, when it is minimal among
+the primes containing the annihilator of some element of `F_x`. -/
 @[stacks 056L "part (1)"]
 abbrev IsWeaklyAssociatedPoint (F : X.Modules) (x : X) : Prop :=
   IsWeaklyAssociatedPrime (X.presheaf.stalk x)
     (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)
     (IsLocalRing.maximalIdeal (X.presheaf.stalk x))
 
-/-- **Stacks 056L, part (2).** The set `WeakAss(F)` of points weakly associated to an
-`𝒪_X`-module `F`. -/
+/-- The set `WeakAss(F)` of points weakly associated to an `𝒪_X`-module `F`. -/
 @[stacks 056L "part (2)"]
 abbrev weaklyAssociatedPoints (F : X.Modules) : Set X := {x | IsWeaklyAssociatedPoint F x}
 
@@ -108,8 +77,8 @@ theorem mem_weaklyAssociatedPoints_iff (F : X.Modules) (x : X) :
     x ∈ weaklyAssociatedPoints F ↔ IsWeaklyAssociatedPoint F x :=
   Iff.rfl
 
-/-- **Stacks 056L, part (3).** The weakly associated points `WeakAss(X)` of a scheme `X` are
-the weakly associated points of its structure sheaf. -/
+/-- The weakly associated points `WeakAss(X)` of a scheme `X` are the weakly associated points of
+its structure sheaf. -/
 @[stacks 056L "part (3)"]
 abbrev schemeWeaklyAssociatedPoints (X : Scheme.{u}) : Set X :=
   weaklyAssociatedPoints (SheafOfModules.unit X.ringCatSheaf)
@@ -130,23 +99,21 @@ theorem isWeaklyAssociatedPoint_iff_exists_radical_annihilator_eq {F : X.Modules
       ∃ m : TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x,
         (Submodule.span (X.presheaf.stalk x) {m}).annihilator.radical =
           IsLocalRing.maximalIdeal (X.presheaf.stalk x) :=
-  weaklyAssociated_maximalIdeal_iff_exists_radical_eq
+  isWeaklyAssociatedPrime_maximalIdeal_iff_exists_radical_eq
     (N := TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)
 
-/-- **Stacks 0589** at a point of a scheme: an associated point is weakly associated. The
-annihilator of a witnessing element is then the maximal ideal itself, which is therefore
-trivially minimal among the primes containing it. -/
+/-- An associated point is weakly associated ([Stacks, Tag 0589]). -/
 theorem IsAssociatedPoint.isWeaklyAssociatedPoint {F : X.Modules} {x : X}
     (h : IsAssociatedPoint F x) : IsWeaklyAssociatedPoint F x := by
   obtain ⟨m, hm⟩ := isAssociatedPoint_iff_annihilator_span_eq.mp h
   exact ⟨m, ⟨⟨(IsLocalRing.maximalIdeal.isMaximal _).isPrime, hm.le⟩,
-    fun q hq _ => hm.ge.trans hq.2⟩⟩
+    fun q hq _ ↦ hm.ge.trans hq.2⟩⟩
 
 /-- `Ass(F) ⊆ WeakAss(F)`: the associated points of a sheaf of modules on a scheme are weakly
 associated. -/
 theorem associatedPoints_subset (F : X.Modules) :
     associatedPoints F ⊆ weaklyAssociatedPoints F :=
-  fun _ hx => hx.isWeaklyAssociatedPoint
+  fun _ hx ↦ hx.isWeaklyAssociatedPoint
 
 /-- The stalk of `F` at a weakly associated point is nonzero: the annihilator of `0` is the
 whole ring, whose radical is not the maximal ideal. -/
@@ -154,15 +121,15 @@ theorem IsWeaklyAssociatedPoint.nontrivial {F : X.Modules} {x : X}
     (h : IsWeaklyAssociatedPoint F x) :
     Nontrivial (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) := by
   obtain ⟨m, hm⟩ := isWeaklyAssociatedPoint_iff_exists_radical_annihilator_eq.mp h
-  refine ⟨m, 0, fun hm0 => ?_⟩
+  refine ⟨m, 0, fun hm0 ↦ ?_⟩
   refine (IsLocalRing.maximalIdeal.isMaximal (X.presheaf.stalk x)).ne_top ?_
   rw [← hm, hm0, Submodule.span_zero_singleton, Submodule.annihilator_bot, Ideal.radical_top]
 
 variable {S : Scheme.{u}}
 
-/-- **Stacks Project, Tag 05AT.** The *relative assassin* `Ass_{X/S}(F)` of an `𝒪_X`-module
-along `f : X ⟶ S` is the union over the points of `S` of the images in `X` of the associated
-points of the restriction of `F` to the scheme-theoretic fibre. -/
+/-- The *relative assassin* `Ass_{X/S}(F)` of an `𝒪_X`-module along `f : X ⟶ S` is the union over
+the points of `S` of the images in `X` of the associated points of the restriction of `F` to the
+scheme-theoretic fibre. -/
 @[stacks 05AT]
 noncomputable def relativeAssassin (f : X ⟶ S) (F : X.Modules) : Set X :=
   ⋃ s : S, f.fiberι s '' associatedPoints ((Scheme.Modules.pullback (f.fiberι s)).obj F)

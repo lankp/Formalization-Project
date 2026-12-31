@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/FiberedInGroupoids/DiscretePresheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -13,21 +13,9 @@ public import Mathlib.CategoryTheory.Groupoid.Discrete
 /-!
 # Types as discrete groupoids
 
-A type becomes a groupoid by taking its discrete category, and a map of types becomes a
-functor between the discrete categories. This is Mathlib's `CategoryTheory.typeToCat`
-corestricted to groupoids, which is what turns a set-valued presheaf into a presheaf of
-groupoids and so into a category fibred in groupoids whose fibres are discrete.
-
-## Main definitions
-
-* `CategoryTheory.typeToGrpd`: the functor sending a type to its discrete groupoid.
-
-## Implementation notes
-
-The functoriality proofs are obtained from those of `CategoryTheory.typeToCat` by applying
-`CategoryTheory.Cat.Hom.toFunctor`, so the two functors agree after composing with the
-forgetful functor from groupoids to categories, by construction rather than by a lemma.
--/
+`CategoryTheory.typeToGrpd` is Mathlib's `CategoryTheory.typeToCat` with values in groupoids. It
+turns a presheaf of sets into a presheaf of groupoids, and so into a category fibred in groupoids
+with discrete fibres. -/
 
 @[expose] public section
 

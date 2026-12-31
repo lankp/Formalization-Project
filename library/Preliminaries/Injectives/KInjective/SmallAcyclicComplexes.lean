@@ -2,46 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Injectives/KInjective/SmallAcyclicComplexes.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
-public import Mathlib.Algebra.Homology.HomologicalComplexLimits
-public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
 public import Mathlib.CategoryTheory.Abelian.Subobject
-public import Mathlib.SetTheory.Cardinal.Order
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Injectives.Size.BoundedSizeObjects
 
 /-!
 # Small acyclic complexes in a Grothendieck abelian category
 
-Let `C` be a Grothendieck abelian category. Tag 079K produces a single cardinal
-`acyclicComplexSizeBound C`, built from the size of a separator of `C` by iterating the
-source's cardinal function, such that
-
-* every nonzero acyclic cochain complex contains a nonzero bounded-above acyclic subcomplex all
-  of whose terms have size at most that cardinal, and
-* every acyclic cochain complex is an epimorphic image of a coproduct of such small
-  bounded-above acyclic complexes.
+The size of an object is the cardinality of its set of subobjects.
 
 ## Main definitions
 
-* `DCAG.Injectives.acyclicComplexSizeBound`: the uniform cardinal bound of the source.
+* `DCAG.Injectives.acyclicComplexSizeBound`: a cardinal that depends on the category.
 
 ## Main results
 
 * `DCAG.Injectives.exists_small_boundedAbove_acyclic_subcomplex`: every nonzero acyclic complex
-  contains a nonzero small bounded-above acyclic subcomplex.
-
-## Implementation notes
-
-The size of an object is the cardinality of its type of subobjects, shrunk to the independent
-Grothendieck universe `w` in which `C` has colimits; well-poweredness of a Grothendieck abelian
-category is what makes this a cardinal in `w`. A subcomplex is a monomorphism of cochain
-complexes, and "bounded above" is stated as vanishing of the terms above some integer rather
-than through a boundedness class.
+  contains a nonzero acyclic subcomplex that is bounded above and has terms of size at most this
+  cardinal.
 
 ## References
 
@@ -59,9 +42,8 @@ namespace DCAG.Injectives
 variable {C : Type u} [Category.{v} C] [Abelian C]
   [IsGrothendieckAbelian.{w} C]
 
-/-- A cardinal which uniformly bounds the sizes of the terms of the small bounded-above acyclic
-complexes: the supremum over `n` of the `(n + 1)`-st iterate of `κ ↦ #(Subobject (∐_κ U))` at
-`#(Subobject U)`, where `U` is the separator of `C`. -/
+/-- The supremum over `n` of the values of the `(n + 1)`-st iterate of `κ ↦ #(Subobject (∐_κ U))`
+at `#(Subobject U)`, for the separator `U` of `C`. -/
 @[stacks 079K "the cardinal"]
 noncomputable def acyclicComplexSizeBound (C : Type u) [Category.{v} C] [Abelian C]
     [IsGrothendieckAbelian.{w} C] : Cardinal.{w} :=
@@ -70,10 +52,11 @@ noncomputable def acyclicComplexSizeBound (C : Type u) [Category.{v} C] [Abelian
     Cardinal.mk (Shrink.{w} (Subobject (∐ fun (_ : κ.out) ↦ U)))
   ⨆ n : ℕ, c^[n + 1] (Cardinal.mk (Shrink.{w} (Subobject U)))
 
--- Sizes are taken in the universe of small colimits, using well-poweredness.
+/-- The size of an object, as a cardinal of the universe of the colimits of `C`. -/
 private noncomputable def size (X : C) : Cardinal.{w} :=
   Cardinal.mk (Shrink.{w} (Subobject X))
 
+/-- The size of a coproduct of `κ` copies of the separator. -/
 private noncomputable def cardFn (κ : Cardinal.{w}) : Cardinal.{w} :=
   size (∐ fun (_ : κ.out) ↦ separator C)
 
@@ -117,72 +100,32 @@ private lemma size_le_cardFn : size (separator C) ≤ cardFn (C := C) (size (sep
     ((equivShrink.{w} _) (⊥ : Subobject (separator C)))
   exact size_mono (Sigma.ι (fun (_ : (size (separator C)).out) ↦ separator C) i)
 
-private theorem hasCoproduct_hom (U X : C) :
-    HasCoproduct (fun (_ : U ⟶ X) ↦ U) := by
-  have : HasCoproduct (fun (_ : Shrink.{w} (U ⟶ X)) ↦ U) := inferInstance
-  exact hasCoproduct_of_equiv_of_iso
-    (fun (_ : Shrink.{w} (U ⟶ X)) ↦ U) (fun (_ : U ⟶ X) ↦ U)
-    (equivShrink _) (fun _ ↦ Iso.refl U)
-
--- An epimorphism onto `N` restricts to an epimorphism on a subobject of size at most
--- `cardFn (size N)` (Tag 079J).
+/-- An epimorphism onto `N` restricts to an epimorphism from a subobject of size at most
+`cardFn (size N)` ([Stacks, Tag 079J]). -/
 private theorem exists_small_epi {M N : C} (π : M ⟶ N) [Epi π] :
     ∃ S : Subobject M, Epi (S.arrow ≫ π) ∧ size (S : C) ≤ cardFn (C := C) (size N) := by
   classical
   let U := separator C
   let I := Shrink.{w} (Subobject N)
-  have (X : C) : HasCoproduct (fun (_ : U ⟶ X) ↦ U) := hasCoproduct_hom U X
-  let e : (∐ fun (_ : U ⟶ M) ↦ U) ⟶ M := Sigma.desc (fun f ↦ f)
-  have : Epi e := (isSeparator_iff_epi U).1 (isSeparator_separator C) M
-  have hchoose : ∀ S : Subobject N, S ≠ ⊤ →
-      ∃ f : U ⟶ M, ¬ S.Factors (f ≫ π) := by
-    intro S hS
-    by_contra h
-    push Not at h
-    let l : (∐ fun (_ : U ⟶ M) ↦ U) ⟶ (S : C) :=
-      Sigma.desc (fun f ↦ S.factorThru (f ≫ π) (h f))
-    have hl : e ≫ π = l ≫ S.arrow := by
-      apply Sigma.hom_ext
-      intro f
-      simp [e, l]
-    have hE : Epi (e ≫ π) := inferInstance
-    rw [hl] at hE
-    have : Epi S.arrow := epi_of_epi l S.arrow
-    have : IsIso S.arrow := isIso_of_mono_of_epi _
-    exact hS ((Subobject.isIso_arrow_iff_eq_top S).1 this)
-  let φ : I → (U ⟶ M) := fun i ↦
-    if hS : (equivShrink.{w} (Subobject N)).symm i = ⊤ then 0
-    else (hchoose _ hS).choose
-  have hφ (S : Subobject N) (hS : S ≠ ⊤) :
-      ¬ S.Factors (φ ((equivShrink.{w} _) S) ≫ π) := by
-    simpa only [φ, Equiv.symm_apply_apply, dite_eq_right hS] using (hchoose S hS).choose_spec
+  choose f hf using fun (S : Subobject N) (hS : S ≠ ⊤) ↦
+    (isSeparator_separator C).exists_not_factors_comp π hS
+  let φ (i : I) : U ⟶ M := if hS : (equivShrink.{w} (Subobject N)).symm i = ⊤ then 0 else f _ hS
   let q : (∐ fun (_ : I) ↦ U) ⟶ M := Sigma.desc φ
-  have hqπ : Epi (q ≫ π) := by
-    have htop : imageSubobject (q ≫ π) = ⊤ := by
-      by_contra htop
-      let S := imageSubobject (q ≫ π)
-      apply hφ S htop
-      have hs : S.Factors (q ≫ π) := by
-        dsimp [S]
-        simpa using imageSubobject_factors_comp_self (q ≫ π)
-          (𝟙 (∐ fun (_ : I) ↦ U))
-      obtain ⟨k, hk⟩ := hs
-      refine ⟨Sigma.ι (fun (_ : I) ↦ U) ((equivShrink.{w} _) S) ≫ k, ?_⟩
-      rw [Category.assoc, hk, ← Category.assoc, Sigma.ι_comp_desc]
-    have : IsIso (imageSubobject (q ≫ π)).arrow :=
-      (Subobject.isIso_arrow_iff_eq_top _).2 htop
-    rw [← imageSubobject_arrow_comp (q ≫ π)]
-    infer_instance
-  refine ⟨imageSubobject q, ?_, ?_⟩
-  · have hfac : q ≫ π = factorThruImageSubobject q ≫
-        ((imageSubobject q).arrow ≫ π) := by
-      rw [← Category.assoc, imageSubobject_arrow_comp]
-    rw [hfac] at hqπ
-    exact epi_of_epi (factorThruImageSubobject q) _
-  · refine (size_epi (factorThruImageSubobject q)).trans ?_
-    let α : (size N).out ≃ I := Cardinal.outMkEquiv
-    exact size_mono ((Sigma.reindex α (fun (_ : I) ↦ U)).symm.hom)
+  have hqπ : Epi (q ≫ π) := Abelian.epi_of_forall_exists_not_factors _ fun S hS ↦
+    ⟨_, Sigma.ι _ (equivShrink.{w} _ S), by
+      have hφ : φ (equivShrink.{w} _ S) = f S hS := by
+        simp only [φ, Equiv.symm_apply_apply, dite_eq_right hS]
+      rw [Sigma.ι_comp_desc_assoc, hφ]
+      exact hf S hS⟩
+  let α : (size N).out ≃ I := Cardinal.outMkEquiv
+  refine ⟨imageSubobject q, ?_, (size_epi (factorThruImageSubobject q)).trans
+    (size_mono (Sigma.reindex α fun (_ : I) ↦ U).symm.hom)⟩
+  rw [← imageSubobject_arrow_comp q, Category.assoc] at hqπ
+  exact epi_of_epi (factorThruImageSubobject q) _
 
+/-- An exact sequence `X₁ ⟶ X₂ ⟶ X₃` and a square from `d : Y ⟶ Z` to `X₂ ⟶ X₃` with vertical
+monomorphisms: there is an exact sequence `X ⟶ Y ⟶ Z` with a monomorphism `X ⟶ X₁` compatible with
+these, and `X` has size at most `cardFn (size Y)`. -/
 private lemma exists_small_extension (T : ShortComplex C) (hT : T.Exact)
     {Y Z : C} (d : Y ⟶ Z) (i : Y ⟶ T.X₂) (j : Z ⟶ T.X₃) [Mono i] [Mono j]
     (comm : i ≫ T.g = d ≫ j) :
@@ -215,7 +158,7 @@ private lemma exists_small_extension (T : ShortComplex C) (hT : T.Exact)
     exact hS
   · exact hsize.trans (cardFn_mono (size_mono (kernel.ι d)))
 
--- Two adjacent terms of the subcomplex, with their inclusions and an iterative size bound.
+/-- Two adjacent terms of a subcomplex, with their inclusions and a bound for the size. -/
 private structure Stage (K : ChainComplex C ℕ) (n : ℕ) where
   X₀ : C
   X₁ : C
@@ -229,6 +172,7 @@ private structure Stage (K : ChainComplex C ℕ) (n : ℕ) where
 
 attribute [instance] Stage.mono_i₀ Stage.mono_i₁
 
+/-- A further term for a stage. -/
 private structure Extension {K : ChainComplex C ℕ} {n : ℕ} (S : Stage K n) where
   X : C
   d : X ⟶ S.X₁
@@ -241,6 +185,7 @@ private structure Extension {K : ChainComplex C ℕ} {n : ℕ} (S : Stage K n) w
 
 attribute [instance] Extension.mono_i
 
+/-- Every stage in an acyclic complex has a further term. -/
 private noncomputable def extendStage {K : ChainComplex C ℕ} (hK : K.Acyclic)
     {n : ℕ} (S : Stage K n) : Extension S := Classical.choice (by
   have hT : (K.sc' (n + 2) (n + 1) n).Exact :=
@@ -260,6 +205,7 @@ private noncomputable def extendStage {K : ChainComplex C ℕ} (hK : K.Acyclic)
   exact hb.trans (by
     simpa only [Function.iterate_succ_apply'] using cardFn_mono S.bound))
 
+/-- The next stage. -/
 private noncomputable abbrev nextStage {K : ChainComplex C ℕ} (hK : K.Acyclic)
     {n : ℕ} (S : Stage K n) : Stage K (n + 1) where
   X₀ := S.X₁
@@ -270,16 +216,19 @@ private noncomputable abbrev nextStage {K : ChainComplex C ℕ} (hK : K.Acyclic)
   comm := (extendStage hK S).comm
   bound := (extendStage hK S).bound
 
+/-- The stages that follow a stage in degree `0`. -/
 private noncomputable abbrev stages {K : ChainComplex C ℕ} (hK : K.Acyclic)
     (S : Stage K 0) : (n : ℕ) → Stage K n
   | 0 => S
   | n + 1 => nextStage hK (stages hK S n)
 
+/-- The subcomplex given by the stages. -/
 private noncomputable def smallChain {K : ChainComplex C ℕ} (hK : K.Acyclic)
     (S : Stage K 0) : ChainComplex C ℕ :=
   ChainComplex.of (fun n ↦ (stages hK S n).X₀) (fun n ↦ (stages hK S n).d)
     (fun n ↦ (extendStage hK (stages hK S n)).zero)
 
+/-- Its inclusion. -/
 private noncomputable def smallChainι {K : ChainComplex C ℕ} (hK : K.Acyclic)
     (S : Stage K 0) : smallChain hK S ⟶ K :=
   ChainComplex.ofHom (fun n ↦ (stages hK S n).i₀) (fun n ↦ by
@@ -314,6 +263,7 @@ private lemma smallChain_acyclic {K : ChainComplex C ℕ} (hK : K.Acyclic)
     simp only [smallChain_d]
     exact (extendStage hK (stages hK S n)).exact
 
+/-- The first stage: the images of `ψ` and of its composite with the differential. -/
 private noncomputable def initialStage (K : ChainComplex C ℕ)
     (ψ : separator C ⟶ K.X 1) : Stage K 0 where
   X₀ := image (ψ ≫ K.d 1 0)
@@ -385,6 +335,31 @@ private lemma isIso_ιTruncLE_f (M : CochainComplex C ℤ) (n : ℤ) :
     decide
   infer_instance
 
+omit [IsGrothendieckAbelian.{w} C] in
+/-- The extension of a monomorphism of complexes to a larger shape is a monomorphism. -/
+private lemma mono_extendMap {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
+    {K L : HomologicalComplex C c} (f : K ⟶ L) [Mono f] (e : c.Embedding c') :
+    Mono (HomologicalComplex.extendMap f e) := by
+  refine HomologicalComplex.mono_of_mono_f _ fun i ↦ ?_
+  by_cases hi : ∃ j, e.f j = i
+  · obtain ⟨j, hj⟩ := hi
+    rw [HomologicalComplex.extendMap_f f e hj]
+    infer_instance
+  · exact (K.isZero_extend_X e i (by simpa using hi)).mono _
+
+omit [IsGrothendieckAbelian.{w} C] in
+/-- The extension of an acyclic complex to a larger shape is acyclic. -/
+private lemma acyclic_extend {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
+    {K : HomologicalComplex C c} (hK : K.Acyclic) (e : c.Embedding c') :
+    (K.extend e).Acyclic := by
+  intro i
+  by_cases hi : ∃ j, e.f j = i
+  · obtain ⟨j, hj⟩ := hi
+    exact (K.extend_exactAt_iff e hj).2 (hK j)
+  · exact K.extend_exactAt e i (by simpa using hi)
+
+/-- A morphism from the separator to a term of an acyclic complex factors through an acyclic
+subcomplex that is bounded above and has terms of bounded size. -/
 private lemma exists_small_factorization (M : CochainComplex C ℤ) (hM : M.Acyclic)
     (n : ℤ) (ψ : separator C ⟶ M.X n) :
     ∃ (N : CochainComplex C ℤ) (f : N ⟶ M) (g : separator C ⟶ N.X n),
@@ -395,7 +370,7 @@ private lemma exists_small_factorization (M : CochainComplex C ℤ) (hM : M.Acyc
   let e := ComplexShape.embeddingUpIntLE (n + 1)
   let K := HomologicalComplex.truncLE' M e
   have hn : e.f 1 = n := by simp [e]
-  have hK : K.Acyclic := fun i => (K.extend_exactAt_iff e (rfl : e.f i = e.f i)).1
+  have hK : K.Acyclic := fun i ↦ (K.extend_exactAt_iff e (rfl : e.f i = e.f i)).1
     (((HomologicalComplex.Acyclic.truncLE hM e) (e.f i)).of_iso (M.truncLEIso e))
   let t : K.extend e ⟶ M := (M.truncLEIso e).inv ≫ HomologicalComplex.ιTruncLE M e
   have : Mono t := by dsimp [t]; infer_instance
@@ -408,27 +383,12 @@ private lemma exists_small_factorization (M : CochainComplex C ℤ) (hM : M.Acyc
   obtain ⟨L, f, g, hf, hL, hg, hb⟩ := exists_small_chain K hK (ψ ≫ inv r)
   let F : L.extend e ⟶ M := HomologicalComplex.extendMap f e ≫ t
   let G : separator C ⟶ (L.extend e).X n := g ≫ (L.extendXIso e hn).inv
-  have hfm : Mono (HomologicalComplex.extendMap f e) := by
-    apply HomologicalComplex.mono_of_mono_f
-    intro i
-    by_cases hi : ∃ j, e.f j = i
-    · obtain ⟨j, hj⟩ := hi
-      rw [HomologicalComplex.extendMap_f f e hj]
-      infer_instance
-    · exact (L.isZero_extend_X e i (by simpa using hi)).mono _
-  refine ⟨L.extend e, F, G, inferInstance, ?_, ?_, ⟨n + 1, ?_⟩, ?_⟩
-  · intro i
-    by_cases hi : ∃ j, e.f j = i
-    · obtain ⟨j, hj⟩ := hi
-      exact (L.extend_exactAt_iff e hj).2 (hL j)
-    · exact L.extend_exactAt e i (by simpa using hi)
-  · change (g ≫ (L.extendXIso e hn).inv) ≫
-      ((HomologicalComplex.extendMap f e).f n ≫ t.f n) = ψ
-    rw [HomologicalComplex.extendMap_f f e hn]
-    calc
-      _ = (g ≫ f.f 1) ≫ r := by simp [r, Category.assoc]
-      _ = ψ := by rw [hg]; simp
-  · exact fun i hi =>
+  have := mono_extendMap f e
+  refine ⟨L.extend e, F, G, inferInstance, acyclic_extend hL e, ?_, ⟨n + 1, ?_⟩, ?_⟩
+  · have h : G ≫ F.f n = (g ≫ f.f 1) ≫ r := by
+      simp [G, F, r, HomologicalComplex.extendMap_f f e hn]
+    rw [h, hg, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+  · exact fun i hi ↦
       L.isZero_extend_X e i ((ComplexShape.notMem_range_embeddingUpIntLE_iff (n + 1) i).2 hi)
   · intro i
     by_cases hi : ∃ j, e.f j = i
@@ -439,14 +399,15 @@ private lemma exists_small_factorization (M : CochainComplex C ℤ) (hM : M.Acyc
 omit [IsGrothendieckAbelian.{w} C] in
 private lemma exists_not_isZero_X (M : CochainComplex C ℤ) (hM₀ : ¬ IsZero M) :
     ∃ n : ℤ, ¬ IsZero (M.X n) := by
-  by_contra! h
+  by_contra h
+  push Not at h
   apply hM₀
   rw [IsZero.iff_id_eq_zero]
   ext n
   exact (h n).eq_of_src _ _
 
-/-- Every nonzero acyclic complex contains a nonzero bounded-above acyclic subcomplex
-whose terms have uniformly bounded size. -/
+/-- Every nonzero acyclic complex contains a nonzero acyclic subcomplex that is bounded above and
+has terms of size at most `acyclicComplexSizeBound C`. -/
 @[stacks 079K "part (1)"]
 theorem exists_small_boundedAbove_acyclic_subcomplex
     (M : CochainComplex C ℤ) (hM : M.Acyclic) (hM₀ : ¬ IsZero M) :
@@ -459,7 +420,8 @@ theorem exists_small_boundedAbove_acyclic_subcomplex
         acyclicComplexSizeBound (C := C) := by
   obtain ⟨n, hn⟩ := exists_not_isZero_X M hM₀
   obtain ⟨ψ, hψ⟩ : ∃ ψ : separator C ⟶ M.X n, ψ ≠ 0 := by
-    by_contra! h
+    by_contra h
+    push Not at h
     apply hn
     rw [IsZero.iff_id_eq_zero]
     apply (isSeparator_separator C).def

@@ -2,46 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatteningBlowupComposite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupAnyCentre
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupExistence
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FlatteningBlowupEtaleBase
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.QuotientFunctorBaseChange
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.AdmissibleBlowupDominating
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformFlatCompositionUnassumed
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformProperties
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.ModulePullbackAlongIso
 
 /-!
-# A flattened strict transform stays flattened after a further blowup
+# A flat strict transform stays flat after a further blowup
 
-Let `g : T ⟶ W` be an algebraic space over `W`, let `G` be a quasi-coherent `𝒪_T`-module and
-let `c : W₁ ⟶ W` be the blowup of `W` in a closed subspace `Z` such that the strict transform
-of `G` is of finite presentation and flat over `W₁`.  For a finitely presented closed subspace
-`Z' ⊆ W`, the blowup `c₂ : W₂ ⟶ W₁` of `W₁` in `c⁻¹(Z')` composes with `c` to the blowup of `W`
-in `Z + Z'` (Stacks 085Y), and the strict transform of `G` along `c₂ ≫ c` is again of finite
-presentation and flat, over `W₂`: it is the strict transform along `c₂` of the strict transform
-along `c` (Stacks 0868, part (1)), and the latter being flat, its strict transform along `c₂` is
-its pullback (Stacks 0865, part (2)), which is of finite presentation and flat over `W₂`
-(Stacks 03DO, 05VW).
-
-This is the middle of the second paragraph of the proof of Stacks 087C: there `W` is an affine
-étale chart of the base, `c` the blowup produced by the case of schemes, and `Z + Z'` the
-inverse image of the centre provided by Stacks 087B.
+Let `c : W₁ ⟶ W` be the blowup of `W` in `Z` such that the strict transform of a module `G` is of
+finite presentation and flat over `W₁`.  The same holds after the blowup of `W₁` in the inverse
+image of a further closed subspace `Z'` of `W`; the composite is the blowup of `W` in `Z + Z'`.
+This is a step of the proof of Stacks 087C.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.compl_subspacePointSet_subset_range_of_isBlowupAlong`: a blowup is
-  surjective on points over the complement of its centre.
-* `AlgebraicGeometry.Space.isCompositeCentre_sumClosedSubspaces`: the sum `Z + Z'` satisfies the
-  condition on the composite centre of Stacks 0868 for `c` and `c⁻¹(Z')`.
-* `AlgebraicGeometry.Space.exists_isBlowupAlong_sum_isFinitePresentation_isFlatOver`: the
-  statement above, by part (1) of Stacks 0868
-  (`exists_strictTransformSheaf_comp_iso`) and part (2) of Stacks 0865
-  (`isIso_strictTransformSheafQuotient_of_isFlatOverAtGeometricPoint`).
+* `AlgebraicGeometry.Space.isFinitePresentationOnSite_isFlatOver_strictTransformSheaf`: the strict
+  transform of a flat module of finite presentation.
+* `AlgebraicGeometry.Space.exists_isBlowupAlong_sum_isFinitePresentation_isFlatOver`: the further
+  blowup.
 
 ## References
 
@@ -61,8 +43,7 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **A blowup is surjective on points over the complement of its centre**, being an isomorphism
-there (Stacks 085T, part (1)). -/
+/-- A blowup is surjective on the points outside its centre (Stacks 085T, part (1)). -/
 theorem compl_subspacePointSet_subset_range_of_isBlowupAlong {W W₁ : AlgebraicSpaces B S hS}
     {Z : ClosedSubspaces B S hS W.1} {c : W₁ ⟶ W} (hc : IsBlowupAlong B S hS Z c) :
     (subspacePointSet B S hS W.1 Z.1)ᶜ ⊆ Set.range (pointsMap B S hS W₁.1 c.hom) := by
@@ -76,9 +57,8 @@ theorem compl_subspacePointSet_subset_range_of_isBlowupAlong {W W₁ : Algebraic
   rw [← pointsMap_comp_apply, ← (Subfunctor.isPullback_preimage c.hom O.1).w,
     pointsMap_comp_apply, hr]
 
-/-- **The sum is a composite centre.**  For the blowup `c : W₁ ⟶ W` of `W` in `Z` and a closed
-subspace `Z' ⊆ W`, the points of `Z + Z'` are those of `Z` together with the image of the points
-of `c⁻¹(Z')`: off `Z` the blowup is surjective. -/
+/-- Let `c : W₁ ⟶ W` be the blowup of `W` in `Z`, and `Z'` a closed subspace of `W`.  Then
+`|Z + Z'| = |Z| ∪ |c|(|c⁻¹(Z')|)`. -/
 theorem isCompositeCentre_sumClosedSubspaces {W W₁ : AlgebraicSpaces B S hS}
     {Z : ClosedSubspaces B S hS W.1} {c : W₁ ⟶ W} (hc : IsBlowupAlong B S hS Z c)
     (Z' : ClosedSubspaces B S hS W.1) :
@@ -97,17 +77,36 @@ theorem isCompositeCentre_sumClosedSubspaces {W W₁ : AlgebraicSpaces B S hS}
       · exact Or.inr ⟨hp, compl_subspacePointSet_subset_range_of_isBlowupAlong hc hpZ⟩
   · exact Set.union_subset_union_right _ Set.inter_subset_left
 
-/-- **A flattened strict transform stays flattened after a further blowup in a finitely
-presented centre**, by Stacks 0865 part (2) and Stacks 0868 part (1).
-Let `c : W₁ ⟶ W` be the blowup of `W` in `Z` and let `G` be a quasi-coherent `𝒪_T`-module on
-`g : T ⟶ W` whose strict transform along `c` is of finite presentation and flat over `W₁`.
-For a finitely presented `Z' ⊆ W` there is a blowup `c₂ : W₂ ⟶ W₁` with `c₂ ≫ c` the blowup of
-`W` in `Z + Z'`, along which the strict transform of `G` is of finite presentation and flat
-over `W₂`. -/
+/-- Let `c : W₁ ⟶ W` be the blowup of `W` in `Z`, and `G` a module of finite presentation on `T`,
+flat over `W`.  Then the strict transform of `G` is of finite presentation and flat over `W₁`. -/
+theorem isFinitePresentationOnSite_isFlatOver_strictTransformSheaf
+    {W T W₁ : AlgebraicSpaces B S hS} (g : T ⟶ W) (G : Modules.{u, u} B S hS T.1 T.2)
+    (hfp : G.IsFinitePresentationOnSite) (hflat : IsFlatOver B S hS T.2 g.hom G)
+    {Z : ClosedSubspaces B S hS W.1} {c : W₁ ⟶ W} (hc : IsBlowupAlong B S hS Z c) :
+    (strictTransformSheaf B S hS g c (Z.1.preimage c.hom) G).IsFinitePresentationOnSite ∧
+      IsFlatOver B S hS (strictTransformPullback B S hS g c).2
+        (strictTransformPullbackToBlowUp B S hS g c).hom
+        (strictTransformSheaf B S hS g c (Z.1.preimage c.hom) G) := by
+  have hqc : G.IsQuasicoherentOnSite := inferInstance
+  have := isIso_strictTransformSheafQuotient_of_isFlatOverAtGeometricPoint B S hS g c Z G hqc hc
+    fun xbar _ ↦ (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS _ G).1 hflat xbar
+  have eQ := (asIso (strictTransformSheafQuotient B S hS g c (Z.1.preimage c.hom) G)).symm
+  have hQfp := isFinitePresentationOnSite_modulePullback B S hS
+    (strictTransformPullbackToSource B S hS g c) _ hfp
+  have hQqc := (inferInstance : ((modulePullback B S hS
+    (strictTransformPullbackToSource B S hS g c)).obj G).IsQuasicoherentOnSite)
+  exact ⟨SheafOfModules.IsFinitePresentationOnSite.of_iso eQ.symm hQfp,
+    (isFlatOver_iff_of_iso B S hS _ _ eQ).2 (isFlatOver_modulePullback B S hS
+      (AlgebraicSpaces.isPullback_fiberProduct B S hS g c) G hflat)⟩
+
+/-- Let `c : W₁ ⟶ W` be the blowup of `W` in `Z`, and `G` a module on `T` whose strict transform
+along `c` is of finite presentation and flat over `W₁`.  Then, for each closed subspace `Z'` of `W`,
+there is a morphism `c₂ : W₂ ⟶ W₁` such that `c₂ ≫ c` is the blowup of `W` in `Z + Z'` and the
+strict transform of `G` along `c₂ ≫ c` is of finite presentation and flat over `W₂`. -/
 theorem exists_isBlowupAlong_sum_isFinitePresentation_isFlatOver
     {W T W₁ : AlgebraicSpaces B S hS} (g : T ⟶ W) (G : Modules.{u, u} B S hS T.1 T.2)
     {Z : ClosedSubspaces B S hS W.1} (Z' : ClosedSubspaces B S hS W.1)
-    (hZ' : IsFinitePresentation B S hS Z'.1.ι) {c : W₁ ⟶ W} (hc : IsBlowupAlong B S hS Z c)
+    {c : W₁ ⟶ W} (hc : IsBlowupAlong B S hS Z c)
     (hfp : (strictTransformSheaf B S hS g c (Z.1.preimage c.hom) G).IsFinitePresentationOnSite)
     (hflat : IsFlatOver B S hS (strictTransformPullback B S hS g c).2
       (strictTransformPullbackToBlowUp B S hS g c).hom
@@ -120,41 +119,19 @@ theorem exists_isBlowupAlong_sum_isFinitePresentation_isFlatOver
         (strictTransformPullbackToBlowUp B S hS g (c₂ ≫ c)).hom
         (strictTransformSheaf B S hS g (c₂ ≫ c)
           ((sumClosedSubspaces B S hS W Z Z').1.preimage (c₂ ≫ c).hom) G) := by
-  obtain ⟨W₂, c₂, hc₂⟩ := exists_isBlowupAlong_of_isFinitePresentation
-    (preimageClosedSubspace c Z') (isFinitePresentation_ι_preimage c Z' hZ')
+  obtain ⟨W₂, c₂, hc₂⟩ := exists_isBlowupAlong (preimageClosedSubspace c Z')
   have hY := hc.comp_sumClosedSubspaces hc₂
   obtain ⟨e, -, hblow, cmp, -⟩ := exists_strictTransformSheaf_comp_iso B S hS g c c₂
     Z (preimageClosedSubspace c Z') (sumClosedSubspaces B S hS W Z Z') G hc hc₂
     (isCompositeCentre_sumClosedSubspaces hc Z') hY
-  set G₁ := strictTransformSheaf B S hS g c (Z.1.preimage c.hom) G
-  have hG₁ : G₁.IsQuasicoherentOnSite := have := hfp; inferInstance
-  have hiso := isIso_strictTransformSheafQuotient_of_isFlatOverAtGeometricPoint B S hS
-    (strictTransformPullbackToBlowUp B S hS g c) c₂ (preimageClosedSubspace c Z') G₁ hG₁ hc₂
-    fun xbar _ =>
-      (have := hG₁; (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS _ G₁).1 hflat xbar)
-  set Q := (modulePullback B S hS (strictTransformPullbackToSource B S hS
-    (strictTransformPullbackToBlowUp B S hS g c) c₂)).obj G₁
-  have eQ := cmp ≪≫ (asIso (strictTransformSheafQuotient B S hS
-    (strictTransformPullbackToBlowUp B S hS g c) c₂ ((preimageClosedSubspace c Z').1.preimage
-      c₂.hom) G₁)).symm
-  have hQfp : Q.IsFinitePresentationOnSite :=
-    isFinitePresentationOnSite_modulePullback B S hS _ _ hfp
-  have hQqc : Q.IsQuasicoherentOnSite := have := hQfp; inferInstance
-  have hQflat : IsFlatOver B S hS _ (strictTransformPullbackToBlowUp B S hS
-      (strictTransformPullbackToBlowUp B S hS g c) c₂).hom Q :=
-    have := hG₁
-    have := hQqc
-    isFlatOver_modulePullback B S hS (AlgebraicSpaces.isPullback_fiberProduct B S hS _ _) G₁ hflat
-  set N := strictTransformSheaf B S hS g (c₂ ≫ c)
-    ((sumClosedSubspaces B S hS W Z Z').1.preimage (c₂ ≫ c).hom) G
-  have hNfp : N.IsFinitePresentationOnSite :=
-    (isFinitePresentationOnSite_modulePullback_iso_iff e N).1
-      (SheafOfModules.IsFinitePresentationOnSite.of_iso eQ.symm hQfp)
+  obtain ⟨hQfp, hQflat⟩ :=
+    isFinitePresentationOnSite_isFlatOver_strictTransformSheaf _ _ hfp hflat hc₂
+  have hNfp := (isFinitePresentationOnSite_modulePullback_iso_iff e _).1
+    (SheafOfModules.IsFinitePresentationOnSite.of_iso cmp.symm hQfp)
   refine ⟨W₂, c₂, hY, hNfp, ?_⟩
-  have hNqc : N.IsQuasicoherentOnSite := have := hNfp; inferInstance
-  refine (isFlatOver_modulePullback_iso_iff e _ N hNqc).1 ?_
+  refine (isFlatOver_modulePullback_iso_iff e _ _ inferInstance).1 ?_
   rw [hblow]
-  exact (isFlatOver_iff_of_iso B S hS _ _ eQ).2 hQflat
+  exact (isFlatOver_iff_of_iso B S hS _ _ cmp).2 hQflat
 
 end AlgebraicGeometry.Space
 

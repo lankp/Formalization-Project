@@ -2,80 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/CechReindex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Preliminaries.SitesAndSheaves.CechComplex
 
 /-!
-# Reindexing the Čech complex along an equivalence of index types
+# The Čech complex and a change of the index type
 
-Mathlib's `CategoryTheory.cechComplexFunctor` is attached to a *family* `U : ι → C`, not to the
-set of its members, and its degree `n` term is a product indexed by the tuples
-`Fin (n + 1) → ι`. Two families that differ by a bijection of index types therefore have Čech
-complexes that are isomorphic but not equal.
-
-Given `U : ι → C` and an equivalence `e : ι' ≃ ι`, the Čech complex of the reindexed family
-`fun i ↦ U (e i)` is isomorphic to the Čech complex of `U`, compatibly with the differentials,
-and hence has the same cohomology.
-
-The index types `ι` and `ι'` are allowed to live in **different universes**: a covering produced
-as a finite family is indexed by `Fin n : Type 0`, while a covering packaged as a structure whose
-index type is required to live in the universe of the ambient space is indexed by some `Type u`.
-Statements about the two are not interchangeable, and `ULift` does not help — the two Čech
-complexes are genuinely different objects, built from products over different index types, and
-must be compared by a map.
-
-## Main definitions
-
-* `DCAG.CategoryTheory.CechReindex.fwd`: the comparison map, in each degree, from the Čech
-  complex of `U` to the Čech complex of the reindexed family. Its component at the tuple
-  `x : Fin (n + 1) → ι'` is the projection of the Čech complex of `U` onto the factor indexed by
-  the reindexed tuple `fun a ↦ e (x a)`.
-* `DCAG.CategoryTheory.CechReindex.bwd`: the inverse comparison map, built from `e.symm`.
-* `DCAG.CategoryTheory.CechReindex.cechIso`: the resulting isomorphism of cochain complexes.
-
-## Main results
-
-* `DCAG.CategoryTheory.CechReindex.isZero_homology_of_reindex`: vanishing of the Čech
-  cohomology of `U` in a degree transfers to the reindexed family.
-* `DCAG.CategoryTheory.CechReindex.fwd_comm`: the comparison map commutes with the Čech
-  differentials.
-
-## Implementation notes
-
-**Why `fun i ↦ U (e i)` and not `U ∘ e`.** The two are definitionally equal, but the comparison
-map is built by feeding a projection of one Čech complex into the universal property of the
-other, and that only elaborates when the two intersection objects are syntactically close
-enough: `inter (fun i ↦ U (e i)) x` and `inter U (fun a ↦ e (x a))` both beta-reduce to the
-product of the `U (e (x a))`, whereas spelling either side with `Function.comp` interposes a
-definition the unifier then has to be asked to unfold. For the same reason the tuples are
-written `fun a ↦ e (x a)` rather than `e ∘ x` throughout.
-
-**Why the proofs are in term mode.** The two Čech complexes have degree `n` terms whose factors
-are *definitionally* but not syntactically equal, so a `rewrite` that replaces a projection of
-one complex by a projection of the other leaves a goal that is type-correct only after `inter`
-is unfolded. Any later `rewrite` in the same goal then fails to find its pattern. Every
-composite below is therefore assembled with `Eq.trans` and `congrArg`, which do their unification
-at default transparency, and `rewrite` is used only inside a single step that does not change the
-target object of the morphism.
-
-**The one `eqToHom`.** The forward map needs no transport: its components are literally
-projections of the Čech complex of `U`. The backward map does, because its component at a tuple
-`y : Fin (n + 1) → ι` is a projection at the tuple `fun a ↦ e (e.symm (y a))`, which equals `y`
-only propositionally. That single transport is isolated in `bwd` and discharged by `pi_congr`,
-which is proved by substituting the equality of tuples; no `eqToHom` appears in the statement of
-any result below except `bwd_comp_π`, which unfolds the definition of `bwd`.
-
-**Degreewise, then assembled.** `fwd` is defined one degree at a time and shown to be a
-degreewise isomorphism commuting with the differentials, and only then assembled by
-`HomologicalComplex.Hom.isoOfComponents`. Going through `CategoryTheory.Limits.FormalCoproduct`
-instead — an isomorphism of formal coproducts induces one of Čech complexes, by functoriality of
-`FormalCoproduct.cechFunctor` — is shorter but **cannot** be used here: `FormalCoproduct.{w} C`
-fixes the universe of the index type in the category itself, so two families indexed in different
-universes give objects of two different categories and there is no isomorphism to speak of.
--/
+For a family `U : ι → C` and an equivalence `e : ι' ≃ ι`, the Čech complexes of `U` and of
+`fun i ↦ U (e i)` are isomorphic, and so have the same cohomology. The index types may lie in
+different universes. -/
 
 @[expose] public section
 
@@ -94,9 +34,8 @@ variable {C : Type u} [Category.{v} C] {A : Type u'} [Category.{v'} A]
 
 variable [HasProducts.{w} A] (U : ι → C) (P : Cᵒᵖ ⥤ A)
 
-/-- **Projections at equal tuples agree.** Two equal tuples select the same factor of the degree
-`n` term of the Čech complex, and the projections onto those factors agree after the transport
-induced by the equality. -/
+/-- The projections to the factors at two equal tuples agree, up to the isomorphism that the
+equality induces. -/
 theorem pi_congr {n : ℕ} {x y : Fin (n + 1) → ι} (h : x = y) :
     π U P n x ≫ eqToHom (congrArg (fun z ↦ P.obj (op (inter U z))) h) = π U P n y := by
   subst h
@@ -106,11 +45,8 @@ theorem pi_congr {n : ℕ} {x y : Fin (n + 1) → ι} (h : x = y) :
 
 variable [HasProducts.{w'} A] (e : ι' ≃ ι)
 
-/-- **The comparison map from the Čech complex of `U` to that of the reindexed family**, in
-degree `n`. Its component at the tuple `x : Fin (n + 1) → ι'` is the projection of the degree
-`n` term of the Čech complex of `U` onto the factor indexed by the reindexed tuple
-`fun a ↦ e (x a)`; no transport is needed because the two intersection objects agree by
-`inter_reindex`. -/
+/-- The map in degree `n` from the Čech complex of `U` to that of the reindexed family. Its
+component at `x : Fin (n + 1) → ι'` is the projection to the factor at `fun a ↦ e (x a)`. -/
 noncomputable def fwd (n : ℕ) :
     ((cechComplexFunctor U).obj P).X n ⟶
       ((cechComplexFunctor (fun i ↦ U (e i))).obj P).X n :=
@@ -123,10 +59,8 @@ theorem fwd_comp_π (n : ℕ) (x : Fin (n + 1) → ι') :
     fwd U P e n ≫ π (fun i ↦ U (e i)) P n x = π U P n (fun a ↦ e (x a)) :=
   lift_comp_π _ P _ x
 
-/-- **The comparison map from the Čech complex of the reindexed family to that of `U`**, in
-degree `n`. Its component at the tuple `y : Fin (n + 1) → ι` is the projection of the reindexed
-Čech complex at `fun a ↦ e.symm (y a)`, transported along the equality
-`(fun a ↦ e (e.symm (y a))) = y`. -/
+/-- The map in degree `n` from the Čech complex of the reindexed family to that of `U`. Its
+component at `y : Fin (n + 1) → ι` is the projection to the factor at `fun a ↦ e.symm (y a)`. -/
 noncomputable def bwd (n : ℕ) :
     ((cechComplexFunctor (fun i ↦ U (e i))).obj P).X n ⟶
       ((cechComplexFunctor U).obj P).X n :=
@@ -160,9 +94,8 @@ theorem bwd_comp_fwd (n : ℕ) : bwd U P e n ≫ fwd U P e n = 𝟙 _ :=
       (bwd_comp_π U P e n (fun a ↦ e (x a)))).trans
         (pi_congr (fun i ↦ U (e i)) P (funext fun a ↦ e.symm_apply_apply (x a)))
 
-/-- **The comparison map followed by the Čech differential of the reindexed family**,
-componentwise: the alternating sum of the restrictions along the face maps, read in the Čech
-complex of `U`. -/
+/-- The components of `fwd` followed by the Čech differential are alternating sums of restrictions
+along the face maps. -/
 theorem fwd_comp_d_comp_π (n : ℕ) (x : Fin (n + 2) → ι') :
     fwd U P e n ≫ ((cechComplexFunctor (fun i ↦ U (e i))).obj P).d n (n + 1) ≫
         π (fun i ↦ U (e i)) P (n + 1) x =
@@ -174,9 +107,8 @@ theorem fwd_comp_d_comp_π (n : ℕ) (x : Fin (n + 2) → ι') :
   rw [Preadditive.comp_zsmul, fwd_comp_π_assoc]
   exact rfl
 
-/-- **The Čech differential of `U` followed by the comparison map**, componentwise: the same
-alternating sum. The two Čech complexes have the same face maps because reindexing a tuple
-commutes with omitting one of its entries. -/
+/-- The components of the Čech differential followed by `fwd` are alternating sums of restrictions
+along the face maps. -/
 theorem d_comp_fwd_comp_π (n : ℕ) (x : Fin (n + 2) → ι') :
     ((cechComplexFunctor U).obj P).d n (n + 1) ≫ fwd U P e (n + 1) ≫
         π (fun i ↦ U (e i)) P (n + 1) x =
@@ -186,7 +118,7 @@ theorem d_comp_fwd_comp_π (n : ℕ) (x : Fin (n + 2) → ι') :
   (congrArg (((cechComplexFunctor U).obj P).d n (n + 1) ≫ ·)
       (fwd_comp_π U P e (n + 1) x)).trans (d_comp_π U P n (fun a ↦ e (x a)))
 
-/-- **The comparison map commutes with the Čech differentials.** -/
+/-- The maps `fwd` commute with the Čech differentials. -/
 theorem fwd_comm (n : ℕ) :
     fwd U P e n ≫ ((cechComplexFunctor (fun i ↦ U (e i))).obj P).d n (n + 1) =
       ((cechComplexFunctor U).obj P).d n (n + 1) ≫ fwd U P e (n + 1) :=
@@ -194,8 +126,7 @@ theorem fwd_comm (n : ℕ) :
     rw [Category.assoc, Category.assoc]
     exact (fwd_comp_d_comp_π U P e n x).trans (d_comp_fwd_comp_π U P e n x).symm
 
-/-- **The Čech complexes of a family and of its reindexing along an equivalence are
-isomorphic.** -/
+/-- The Čech complexes of a family and of its reindexing along an equivalence are isomorphic. -/
 noncomputable def cechIso :
     (cechComplexFunctor U).obj P ≅ (cechComplexFunctor (fun i ↦ U (e i))).obj P :=
   HomologicalComplex.Hom.isoOfComponents
@@ -208,8 +139,7 @@ noncomputable def cechIso :
       obtain rfl : j = i + 1 := hij.symm
       exact fwd_comm U P e i)
 
-/-- **Čech cohomology is invariant under reindexing the family along an equivalence.** If the
-degree `n` Čech cohomology of `U` vanishes, so does that of the reindexed family. -/
+/-- If the Čech cohomology of `U` vanishes in degree `n`, so does that of the reindexed family. -/
 theorem isZero_homology_of_reindex [CategoryWithHomology A] (n : ℕ)
     (h : IsZero (((cechComplexFunctor U).obj P).homology n)) :
     IsZero (((cechComplexFunctor (fun i ↦ U (e i))).obj P).homology n) :=

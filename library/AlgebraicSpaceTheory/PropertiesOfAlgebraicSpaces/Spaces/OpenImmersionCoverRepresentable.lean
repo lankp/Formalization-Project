@@ -2,89 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/OpenImmersionCoverRepresentable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductDecomposition
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representable
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FlatFieldCover
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CoproductClopenSubspaces
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.ZariskiCoverSizeBound
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.CoproductSummands
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.PointSetCoverLocallySurjective
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 
 /-!
-# Representability from a covering by representable open subfunctors
+# Sheaves covered by representable open subfunctors
 
-Let `F` be a sheaf for the fppf topology of the big fppf site of a scheme `S`, and let
-`k i : yoneda.obj (W i) ⟶ F` be a family of morphisms from representable presheaves, each a
-representable open immersion, whose point sets cover the point space of `F`. Then `F` is
-representable, provided the index type and the sizes of the `W i` stay below the site's cutoff.
-
-This is the shape in which a geometric construction produces a Zariski covering: what such a
-construction knows about its charts is that their *point sets* exhaust the point space, not that
-the induced morphism out of the coproduct is locally surjective, which is what the glueing step
-`AlgebraicGeometry.isRepresentable_of_zariskiCover_of_size_le` asks for. The passage between the
-two is `AlgebraicGeometry.Space.isLocallySurjective_sigmaDesc_of_range_eq_openSubspaceOfPoints`,
-which is stated for charts whose ranges are the open subfunctors cut out by their point sets;
-this file supplies that identification for an arbitrary representable open immersion, so that
-only the point-set covering has to be checked.
-
-## Main definitions
-
-No new definitions are introduced.
+A sheaf for the fppf topology that has representable open immersions $W_i → G$ whose images cover
+the points of $G$ is representable, when the index set and the schemes $W_i$ are small enough for
+the site.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.isSurjective_of_isLocallySurjective`: a locally surjective morphism of
-  presheaves is surjective on the point sets of Tag 03BU.
-* `AlgebraicGeometry.Space.range_eq_openSubspaceOfPoints_of_isOpenImmersion`: the range of a
-  representable open immersion from a representable presheaf is the open subspace cut out by its
-  point set.
-* `AlgebraicGeometry.Space.isLocallySurjective_sigmaDesc_of_isOpenImmersion`: **part (2) of Tag
-  03BZ for representable open subfunctors.** A family of representable open immersions whose
-  point sets cover induces a locally surjective morphism out of the coproduct.
-* `AlgebraicGeometry.Space.isRepresentable_of_isOpenImmersion_cover`: **Tag 01JJ for the big fppf
-  site of `S` in point-set form.** A sheaf covered by representable open subfunctors whose point
-  sets exhaust its point space is representable.
-* `AlgebraicGeometry.Space.isRepresentable_of_isOpenImmersion_cover_of_chart` is the same with
-  the point-set covering tested against one locally surjective morphism, which is the shape a
-  quotient construction supplies.
-
-## Implementation notes
-
-Part (2) of Tag 03BZ is not available for an arbitrary family of open subspaces: as
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/OpenSubspaceCorrespondence.lean`
-records, it needs Tag 03H5
-for the morphism out of a coproduct of open subspaces, which is not relatively representable
-without Tag 02WO. For *representable* pieces no such input is needed, because
-`AlgebraicGeometry.Space.isLocallySurjective_sigmaDesc_of_range_eq_openSubspaceOfPoints` argues
-one test object at a time and never forms the coproduct of the subspaces.
-
-The identification of the range with the open subspace cut out by the point set uses both halves
-of part (1) of Tag 03BZ. A representable open immersion is a monomorphism, so
-`CategoryTheory.Subfunctor.toRange` is an isomorphism onto its range; algebraicity and openness
-of the inclusion of the range transport along it, which makes the range an *open subspace*, and
-`AlgebraicGeometry.Space.le_of_range_pointsMap_ι_subset` then compares it with the subspace cut
-out by the point set in one direction. The other direction is immediate and needs no openness:
-every point of a section in the range of a morphism is in the image of that morphism on points.
-Notably no hypothesis that the ambient presheaf is an algebraic space is used anywhere, which
-matters because the intended application is to a quotient sheaf whose representability is the
-conclusion.
-
-Surjectivity on points from local surjectivity is proved from the same two geometric inputs the
-representable case uses — joint surjectivity of a covering sieve on the points of the underlying
-scheme, and the residue field at a point as an object of the site — and not from
-`AlgebraicGeometry.Space.isSurjective_of_presheafSurjective`, which would need the morphism to be
-relatively representable.
+  presheaves is surjective on points.
+* `AlgebraicGeometry.Space.range_eq_openSubspaceOfPoints_of_isOpenImmersion`: the image of an open
+  immersion from a representable presheaf is the open subspace on its set of points.
+* `AlgebraicGeometry.Space.isLocallySurjective_sigmaDesc_of_isOpenImmersion`: open immersions from
+  representable presheaves whose images cover the points are jointly locally surjective.
+* `AlgebraicGeometry.Space.isRepresentable_of_isOpenImmersion_cover`: a sheaf with such a covering
+  is representable.
 
 ## References
 
-* [Stacks Project, Tag 03BZ](https://stacks.math.columbia.edu/tag/03BZ)
-* [Stacks Project, Tag 03BU](https://stacks.math.columbia.edu/tag/03BU)
 * [Stacks Project, Tag 01JJ](https://stacks.math.columbia.edu/tag/01JJ)
 * [Stacks Project, Tag 02YU](https://stacks.math.columbia.edu/tag/02YU)
+* [Stacks Project, Tag 03BU](https://stacks.math.columbia.edu/tag/03BU)
+* [Stacks Project, Tag 03BZ](https://stacks.math.columbia.edu/tag/03BZ)
 -/
 
 @[expose] public section
@@ -102,18 +51,7 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **A locally surjective morphism of presheaves is surjective on the point sets of Tag 03BU.**
-No representability of the morphism or of either presheaf is needed, in contrast with
-`AlgebraicGeometry.Space.isSurjective_of_presheafSurjective`, which tests surjectivity after
-every represented base change.
-
-A point of the target is a section over the spectrum of a field inside the site. Its image sieve
-is a covering sieve, and every covering sieve of the big fppf site over `S` is jointly surjective
-on the points of the underlying scheme
-(`AlgebraicGeometry.BigFppfOver.exists_mem_arrows_mem_range`), so some arrow of it carries a lift
-of the section. The residue field at a point of that arrow's source is again an object of the
-site, by `AlgebraicGeometry.Space.exists_fieldSpec_at_point`, and restricting the lift there
-gives a field-valued point of the source whose image dominates the given point. -/
+/-- A locally surjective morphism of presheaves on the big fppf site is surjective on points. -/
 theorem isSurjective_of_isLocallySurjective {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ G)
     (hf : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) f) :
     IsSurjective B S hS f := by
@@ -137,27 +75,17 @@ theorem isSurjective_of_isLocallySurjective {F : (BigFppfOver B S hS)ᵒᵖ ⥤ 
   change G.map (σ ≫ g).op q.value = f.app _ (F.map σ.op t)
   rw [NatTrans.naturality_apply f σ.op t, ht, op_comp, G.map_comp, types_comp_apply]
 
-/-- The range of a morphism from a representable presheaf is contained in the open subspace cut
-out by its point set: every point of a section in the range is the image of a point of the
-source. -/
-theorem range_le_openSubspaceOfPoints_range {W : BigFppfOver B S hS} (k : yoneda.obj W ⟶ G) :
-    Subfunctor.range k ≤
-      openSubspaceOfPoints B S hS G (Set.range (pointsMap B S hS (yoneda.obj W) k)) := by
-  intro T x hx
-  obtain ⟨t, ht⟩ := hx
-  rw [mem_openSubspaceOfPoints_iff]
-  rintro y ⟨p, rfl⟩
-  have hx' : yonedaEquiv.symm x = yonedaEquiv.symm t ≫ k := by
-    rw [yonedaEquiv_symm_naturality_right, ht]
-  rw [hx', pointsMap_comp_apply]
-  exact ⟨_, rfl⟩
+/-- The image of a morphism of presheaves lies in the open subspace on the image of its points. -/
+theorem range_le_openSubspaceOfPoints_range {A : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (k : A ⟶ G) :
+    Subfunctor.range k ≤ openSubspaceOfPoints B S hS G (Set.range (pointsMap B S hS A k)) := by
+  rintro T _ ⟨a, rfl⟩
+  have he : yonedaEquiv.symm (k.app T a) = yonedaEquiv.symm a ≫ k :=
+    (yonedaEquiv_symm_naturality_right _ _ _).symm
+  rw [mem_openSubspaceOfPoints_iff, he, pointsMap_comp]
+  exact Set.range_comp_subset_range _ _
 
-/-- **Stacks 03BZ, part (1), at a representable open immersion.** The range of a representable
-open immersion from a representable presheaf is the open subspace cut out by its point set.
-
-This is the hypothesis which
-`AlgebraicGeometry.Space.isLocallySurjective_sigmaDesc_of_range_eq_openSubspaceOfPoints` asks
-for, and it holds with no hypothesis on the ambient presheaf. -/
+/-- The image of an open immersion from a representable presheaf is the open subspace on the set of
+its points. -/
 theorem range_eq_openSubspaceOfPoints_of_isOpenImmersion {W : BigFppfOver B S hS}
     (k : yoneda.obj W ⟶ G) (hk : IsOpenImmersion B S hS k) :
     Subfunctor.range k =
@@ -175,31 +103,20 @@ theorem range_eq_openSubspaceOfPoints_of_isOpenImmersion {W : BigFppfOver B S hS
   refine le_of_range_pointsMap_ι_subset B S hS ⟨hspace, hι⟩ ?_
   rw [range_pointsMap_ι_openSubspaceOfPoints, range_pointsMap_ι_range]
 
-/-- **Part (2) of Stacks 03BZ for representable open subfunctors.** A family of representable
-open immersions into a presheaf on the big fppf site of `S` whose point sets cover the point
-space of the target induces a locally surjective morphism out of the coproduct.
-
-For an arbitrary family of open subspaces this implication is not available — it needs Tag 03H5
-and, through it, Tag 02WO — but for representable pieces it follows from
-`AlgebraicGeometry.Space.isLocallySurjective_sigmaDesc_of_range_eq_openSubspaceOfPoints`, which
-tests one object of the site at a time and never forms the coproduct of the subspaces. -/
+/-- Open immersions $W_i → G$ from representable presheaves whose images cover the points of $G$
+give a locally surjective morphism $∐ W_i → G$. -/
 theorem isLocallySurjective_sigmaDesc_of_isOpenImmersion {ι : Type u}
     {W : ι → BigFppfOver B S hS} (k : ∀ i, yoneda.obj (W i) ⟶ G)
     (hk : ∀ i, IsOpenImmersion B S hS (k i))
     (hcov : ⋃ i, Set.range (pointsMap B S hS (yoneda.obj (W i)) (k i)) = Set.univ) :
     Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) (Sigma.desc k) :=
   isLocallySurjective_sigmaDesc_of_range_eq_openSubspaceOfPoints B S hS _
-    (fun i => isOpen_range_pointsMap_of_isOpenImmersion B S hS (k i) (hk i)) hcov k
-    (fun i => range_eq_openSubspaceOfPoints_of_isOpenImmersion B S hS (k i) (hk i))
+    (fun i ↦ isOpen_range_pointsMap_of_isOpenImmersion B S hS (k i) (hk i)) hcov k
+    (fun i ↦ range_eq_openSubspaceOfPoints_of_isOpenImmersion B S hS (k i) (hk i))
 
-/-- **Tag 01JJ for the big fppf site of `S`, in point-set form.** A sheaf for the fppf topology
-of the big fppf site of `S` which admits a family of representable open immersions whose point
-sets cover its point space is representable, provided the index type has cardinality below the
-site's cutoff and the sources have size uniformly below it.
-
-This is `AlgebraicGeometry.isRepresentable_of_zariskiCover_of_size_le` with its local
-surjectivity hypothesis replaced by the point-set covering, which is what a geometric
-construction of the charts actually delivers. -/
+/-- Let $G$ be a sheaf for the fppf topology with open immersions $W_i → G$ from representable
+presheaves whose images cover the points of $G$. If the index set and the sizes of the $W_i$ are
+bounded below the cutoff of the site, then $G$ is representable. -/
 theorem isRepresentable_of_isOpenImmersion_cover
     (hG : Presheaf.IsSheaf (BigFppfOver.topology B S hS) G)
     {ι : Type u} (hι : #ι < B.cutoff) {μ : Cardinal.{u}} (hμ : μ < B.cutoff)
@@ -211,14 +128,9 @@ theorem isRepresentable_of_isOpenImmersion_cover
   isRepresentable_of_zariskiCover_of_size_le B S hS hG hι hμ W hW k hk
     (isLocallySurjective_sigmaDesc_of_isOpenImmersion B S hS k hk hcov)
 
-/-- **Tag 01JJ for the big fppf site of `S`, with the point-set covering tested on a chart.**
-The same conclusion as `AlgebraicGeometry.Space.isRepresentable_of_isOpenImmersion_cover`, with
-the point-set covering replaced by the containment of the point set of one locally surjective
-morphism into the union of the point sets of the charts.
-
-This is the form a quotient construction supplies: the canonical projection onto a quotient
-sheaf is locally surjective, so it suffices to see that every point coming from the objects of
-the relation already lies on one of the charts. -/
+/-- The statement of `AlgebraicGeometry.Space.isRepresentable_of_isOpenImmersion_cover`, with the
+condition that the images of the $W_i$ contain the image of a locally surjective morphism $F → G$ on
+points. -/
 theorem isRepresentable_of_isOpenImmersion_cover_of_chart
     (hG : Presheaf.IsSheaf (BigFppfOver.topology B S hS) G)
     {ι : Type u} (hι : #ι < B.cutoff) {μ : Cardinal.{u}} (hμ : μ < B.cutoff)

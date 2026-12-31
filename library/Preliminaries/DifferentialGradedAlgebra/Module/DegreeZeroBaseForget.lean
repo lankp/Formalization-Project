@@ -2,37 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/DegreeZeroBaseForget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.DifferentialGradedAlgebra.Module.DegreeZeroAlgebra
 
 /-!
-# The total-direct-sum functor over the base ring, forgotten to complexes
+# Complexes of `R`-modules as differential graded modules over `R`
 
-Let `R` be a commutative ring. A cochain complex `K` of `R`-modules becomes a differential
-graded module over `R` placed in degree zero, by
-`DifferentialGradedModule.degreeZeroTotalFunctor R R`, and the complex of `R`-modules
-underlying that differential graded module is `K` again. This file records that identification
-as an isomorphism of functors.
-
-The point is that the two sides reach their `R`-module structures by different routes: the
-complex underlying a differential graded module is built from the homogeneous components of its
-total module, whose scalars come from the ambient algebra by restriction along `R → R`, whereas
-`K` carries the `R`-module structures of its own terms.
-`DifferentialGradedModule.degreeZeroTotalForgetIso` identifies the first with the second *up to
-restriction of scalars along* `algebraMap R R`, and that restriction is the identity.
+A complex `K` of `R`-modules is a differential graded module over `R` in degree zero, and the
+underlying complex of that module is `K`.
 
 ## Main definitions
 
-* `DifferentialGradedModule.degreeZeroTotalForgetSelfIso`: **summing a complex of `R`-modules up
-  and forgetting back down is the identity.**
+* `DifferentialGradedModule.degreeZeroTotalForgetSelfIso`: the natural isomorphism
 
 ## References
 
-* [Stacks Project, Tag 09JI](https://stacks.math.columbia.edu/tag/09JI) for differential graded
-  modules.
+* [Stacks Project, Tag 09JI](https://stacks.math.columbia.edu/tag/09JI)
 -/
 
 @[expose] public section
@@ -43,13 +31,8 @@ universe u
 
 namespace DifferentialGradedModule
 
-/-- **Summing a cochain complex of `R`-modules up and forgetting back down is the identity.**
-The composite of `DifferentialGradedModule.degreeZeroTotalFunctor R R` with the forgetful
-functor to complexes of `R`-modules is the identity functor on
-`CochainComplex (ModuleCat R) ℤ`.
-
-This is `DifferentialGradedModule.degreeZeroTotalForgetIso` at `A = R`, where the restriction of
-scalars along `algebraMap R R` that appears there is the identity functor. -/
+/-- The composite `CochainComplex (ModuleCat R) ℤ ⥤ Mod(R, d) ⥤ CochainComplex (ModuleCat R) ℤ` is
+the identity. -/
 noncomputable def degreeZeroTotalForgetSelfIso (R : Type u) [CommRing R] :
     degreeZeroTotalFunctor R R ⋙ forgetToCochainComplex (degreeZero R R) ≅
       𝟭 (CochainComplex (ModuleCat.{u} R) ℤ) :=

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Noetherian/GenericPointsDenseOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,13 +12,10 @@ public import Mathlib.Topology.Sober
 /-!
 # Generic points of a Noetherian space lie in every dense open subset
 
-In a Noetherian space a generic point of an irreducible component lies in every dense open
-subset.
-
 ## Main results
 
-* `TopologicalSpace.NoetherianSpace.mem_of_mem_genericPoints_of_dense`: a generic point of an
-  irreducible component of a Noetherian space belongs to every dense open subset.
+* `TopologicalSpace.NoetherianSpace.mem_of_mem_genericPoints_of_dense`: the generic points of the
+  irreducible components of a Noetherian space lie in every dense open subset.
 -/
 
 @[expose] public section
@@ -27,7 +24,7 @@ open TopologicalSpace
 
 namespace TopologicalSpace
 
-/-- In a Noetherian space a generic point of an irreducible component lies in every dense open
+/-- A generic point of an irreducible component of a Noetherian space lies in every dense open
 subset. -/
 theorem NoetherianSpace.mem_of_mem_genericPoints_of_dense {T : Type*} [TopologicalSpace T]
     [NoetherianSpace T] {D : Set T} (hD : IsOpen D) (hd : Dense D) {x : T}

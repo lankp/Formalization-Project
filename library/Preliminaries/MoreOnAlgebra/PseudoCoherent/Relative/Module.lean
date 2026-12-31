@@ -2,14 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Relative/Module.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Defs
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Module
-public import Preliminaries.MoreOnAlgebra.FinitePresentation.Relative
+public import Preliminaries.MoreOnAlgebra.FinitePresentation.Transport
 public import Preliminaries.MoreOnAlgebra.FinitePresentationRel.Basic
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Module
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Defs
 
 /-!
 # Relative pseudo-coherence of modules
@@ -66,7 +66,7 @@ private theorem restricted_single_pseudoCoherentFrom_iff
   let : Module S M := Module.compHom M f
   let e := ((ModuleCat.restrictScalars.{u} f).mapDerivedCategorySingleFunctor 0).app
     (ModuleCat.of A M)
-  exact ⟨fun h => pseudoCoherentFrom_of_iso h e, fun h => pseudoCoherentFrom_of_iso h e.symm⟩
+  exact ⟨fun h ↦ pseudoCoherentFrom_of_iso h e, fun h ↦ pseudoCoherentFrom_of_iso h e.symm⟩
 
 private theorem finite_compHom_iff_of_surjective
     {S : Type u} {A : Type u} [CommRing S] [CommRing A]
@@ -75,10 +75,10 @@ private theorem finite_compHom_iff_of_surjective
     @Module.Finite S M _ _ (Module.compHom M f) ↔ Module.Finite A M := by
   let : Algebra S A := f.toAlgebra
   let : Module S M := Module.compHom M f
-  let : IsScalarTower S A M := ⟨fun s a m => by
+  let : IsScalarTower S A M := ⟨fun s a m ↦ by
     change (f s * a) • m = f s • a • m
     rw [mul_smul]⟩
-  refine ⟨fun _ => Module.Finite.of_restrictScalars_finite S A M, fun _ => ?_⟩
+  refine ⟨fun _ ↦ Module.Finite.of_restrictScalars_finite S A M, fun _ ↦ ?_⟩
   have : Module.Finite S A := Module.Finite.of_surjective (Algebra.linearMap S A) hf
   exact Module.Finite.trans A M
 
@@ -100,7 +100,7 @@ private theorem moduleRelativelyPseudoCoherentFrom_zero_iff
     [Algebra.FiniteType R A] (M : Type u) [AddCommGroup M] [Module A M] :
     IsModuleRelativelyPseudoCoherentFrom (R := R) (A := A) M 0 ↔ Module.Finite A M := by
   simp only [IsModuleRelativelyPseudoCoherentFrom, IsRelativelyPseudoCoherentFrom]
-  refine ⟨fun h => ?_, fun h n α hα => ?_⟩
+  refine ⟨fun h ↦ ?_, fun h n α hα ↦ ?_⟩
   · obtain ⟨n, α, hα⟩ :=
       (Algebra.FiniteType.iff_quotient_mvPolynomial'' (R := R) (S := A)).mp inferInstance
     have h064T := compHom_isModulePseudoCoherentFrom_iff M α.toRingHom
@@ -118,8 +118,8 @@ private theorem moduleRelativelyPseudoCoherentFrom_neg_one_iff
     IsModuleRelativelyPseudoCoherentFrom (R := R) (A := A) M (-1) ↔
       Module.FinitePresentationRel R A M := by
   simp only [IsModuleRelativelyPseudoCoherentFrom, IsRelativelyPseudoCoherentFrom]
-  refine ⟨fun h => ?_, fun h n α hα => ?_⟩
-  · refine Module.FinitePresentationRel.finitePresentationRel_of_allPresentations fun n α hα => ?_
+  refine ⟨fun h ↦ ?_, fun h n α hα ↦ ?_⟩
+  · refine Module.FinitePresentationRel.finitePresentationRel_of_allPresentations fun n α hα ↦ ?_
     have h064T := compHom_isModulePseudoCoherentFrom_iff M α.toRingHom
     rw [← h064T.2.1, ← restricted_single_pseudoCoherentFrom_iff M α.toRingHom (-1)]
     exact h n α hα
@@ -137,7 +137,7 @@ private theorem moduleRelativelyPseudoCoherentFrom_neg_nat_iff
       ∀ (n : ℕ) (α : MvPolynomial (Fin n) R →ₐ[R] A), Function.Surjective α →
         @HasFiniteFreeResolutionOfLength _ _ M _ (Module.compHom M α.toRingHom) d := by
   simp only [IsModuleRelativelyPseudoCoherentFrom, IsRelativelyPseudoCoherentFrom]
-  refine forall_congr' fun n => forall_congr' fun α => forall_congr' fun _ => ?_
+  refine forall_congr' fun n ↦ forall_congr' fun α ↦ forall_congr' fun _ ↦ ?_
   have h064T := compHom_isModulePseudoCoherentFrom_iff M α.toRingHom
   rw [restricted_single_pseudoCoherentFrom_iff M α.toRingHom (-(d : ℤ)), h064T.2.2.1 d]
 
@@ -150,22 +150,22 @@ private theorem moduleRelativelyPseudoCoherent_iff_resolutions
       ∀ (n : ℕ) (α : MvPolynomial (Fin n) R →ₐ[R] A), Function.Surjective α →
         Nonempty (@FiniteFreeModuleResolution _ _ M _ (Module.compHom M α.toRingHom)) := by
   simp only [IsModuleRelativelyPseudoCoherent, IsRelativelyPseudoCoherent]
-  refine ⟨fun h n α hα => ?_, fun h m n α hα => ?_⟩
+  refine ⟨fun h n α hα ↦ ?_, fun h m n α hα ↦ ?_⟩
   · have h064T := compHom_isModulePseudoCoherentFrom_iff M α.toRingHom
     rw [← h064T.2.2.2]
-    exact (pseudoCoherent_iff_all _).mpr fun m =>
+    exact (pseudoCoherent_iff_all _).mpr fun m ↦
       (restricted_single_pseudoCoherentFrom_iff M α.toRingHom m).mp (h m n α hα)
   · have h064T := compHom_isModulePseudoCoherentFrom_iff M α.toRingHom
     rw [restricted_single_pseudoCoherentFrom_iff M α.toRingHom m]
     exact (pseudoCoherent_iff_all _).mp (h064T.2.2.2.mpr (h n α hα)) m
 
-/-- **Stacks 0675.** For a module over a finite-type `R`-algebra, relative
+/-- Stacks 0675. For a module over a finite-type `R`-algebra, relative
 pseudo-coherence in degrees `0`, `-1`, and `-d` is equivalent respectively to finite
 generation, relative finite presentation, and the existence over every polynomial presentation
 of a finite free resolution through degree `d`. Relative pseudo-coherence is equivalent to the
 existence over every polynomial presentation of an infinite finite free resolution. -/
 @[stacks 0675]
-public theorem moduleRelativelyPseudoCoherent_iff_finiteness_and_resolutions
+theorem moduleRelativelyPseudoCoherent_iff_finiteness_and_resolutions
     {R : Type u} {A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     [Algebra.FiniteType R A] (M : Type u) [AddCommGroup M] [Module A M] :
     (IsModuleRelativelyPseudoCoherentFrom (R := R) (A := A) M 0 ↔

@@ -2,37 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasiCompactSurjection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactPointSpace
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.Topology.Sober.Defs
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
 
 /-!
-# Quasi-compactness ascends along a surjection of algebraic spaces
+# The image of a quasi-compact algebraic space
 
-Tag 040W has two parts. The first is the slogan that the image of a quasi-compact algebraic
-space under a surjective morphism is quasi-compact: if `f : X ⟶ Y` is surjective and `X` is
-quasi-compact in the sense of Tag 03E3, then so is `Y`. The second is the relative form: in a
-commuting triangle `p = f ≫ q` with `f` surjective, quasi-compactness of `p` in the sense of
-Tag 03HE forces quasi-compactness of `q`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.IsQuasiCompactSpace.of_isSurjective` is part (1).
-
-## Implementation notes
-
-Surjectivity is Tag 03ME, `AlgebraicGeometry.Space.IsSurjective`, surjectivity of the induced
-map on point sets. Part (1) is the topological statement `Function.Surjective.compactSpace`
-transported across Tag 03E4, `AlgebraicGeometry.Space.isQuasiCompactSpace_iff_compactSpace_points`,
-which needs both `X` and `Y` algebraic. Part (2) applies part (1) to the comparison map
-`T ×_Z X ⟶ T ×_Z Y`, a base change of `f` and hence surjective by Tag 03MH; both fibre products
-are algebraic spaces by Tag 02X2, `AlgebraicGeometry.isAlgebraicSpace_pullback`.
+If `X ⟶ Y` is surjective and `X` is quasi-compact, then `Y` is quasi-compact.
 
 ## References
 
@@ -58,9 +43,8 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **Stacks 040W, part (1).** The image of a quasi-compact algebraic space under a
-surjective morphism of algebraic spaces over `S` is quasi-compact: if `f : X ⟶ Y` is
-surjective on points and `X` is quasi-compact, then `Y` is quasi-compact. -/
+/-- Let `X ⟶ Y` be a surjective morphism of algebraic spaces. If `X` is quasi-compact, then so is
+`Y`. -/
 @[stacks 040W "part (1): quasi-compactness of the target"]
 theorem IsQuasiCompactSpace.of_isSurjective {f : X ⟶ Y}
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)

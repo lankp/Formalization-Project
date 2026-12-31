@@ -2,15 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/PseudoCoherentMap/Absolute.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Composition
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
 public import Preliminaries.MoreOnAlgebra.RingTheory.PseudoCoherentMap.Defs
-
-@[expose] public section
 
 /-!
 # Relative pseudo-coherence over a pseudo-coherent ring map
@@ -23,21 +21,12 @@ when it is `m`-pseudo-coherent, and relatively pseudo-coherent exactly when pseu
 
 * `PseudoCoherence.relativelyPseudoCoherent_iff_pseudoCoherent` (Stacks 0DHQ).
 
-## Implementation notes
-
-The two assertions the source separates by “respectively” are packaged as a conjunction. The
-finite-type instance that the relative notions require is extracted from the pseudo-coherent
-ring map hypothesis.
-
-Taking `R → A → A` in Stacks 067D reduces the claim to the case `R = A`, where the empty
-polynomial presentation `A[∅] ≅ A` is available: restriction of scalars along it changes nothing,
-so Stacks 064Z and the presentation-independence of Stacks 065H identify relative
-pseudo-coherence over `A` with pseudo-coherence over `A`.
-
 ## References
 
 * [The Stacks Project, Lemma 15.83.11 (0DHQ)](https://stacks.math.columbia.edu/tag/0DHQ)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 open DCAG.PseudoCoherence
@@ -48,30 +37,11 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-private lemma isPseudoCoherentFrom_iff_of_iso
-    {S : Type u} [Ring S] {K L : DerivedCategory (ModuleCat.{u} S)} (e : K ≅ L) (m : ℤ) :
-    IsPseudoCoherentFrom K m ↔ IsPseudoCoherentFrom L m :=
-  ⟨fun h ↦ h.ofIso e, fun h ↦ h.ofIso e.symm⟩
 
 private lemma isPseudoCoherent_iff_of_iso
     {S : Type u} [Ring S] {K L : DerivedCategory (ModuleCat.{u} S)} (e : K ≅ L) :
     IsPseudoCoherent K ↔ IsPseudoCoherent L :=
   ⟨fun h ↦ h.ofIso e, fun h ↦ h.ofIso e.symm⟩
-
-private lemma isModulePseudoCoherent_of_finite_free
-    {S : Type u} [Ring S] (M : Type u) [AddCommGroup M] [Module S M]
-    [Module.Finite S M] [Module.Free S M] : IsModulePseudoCoherent (R := S) M := by
-  let E := (HomologicalComplex.single (ModuleCat.{u} S) (ComplexShape.up ℤ) 0).obj
-    (ModuleCat.of S M)
-  refine ⟨E, ⟨⟨0, inferInstance⟩, ?_⟩, ⟨Iso.refl _⟩⟩
-  intro i
-  by_cases hi : i = 0
-  · subst i
-    change Module.Finite S M ∧ Module.Free S M
-    exact ⟨inferInstance, inferInstance⟩
-  · have : Subsingleton (E.X i) := ModuleCat.subsingleton_of_isZero
-      (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 (ModuleCat.of S M) i hi)
-    exact ⟨Module.Finite.of_finite, Module.Free.of_subsingleton S _⟩
 
 private lemma isModulePseudoCoherent_restrictScalars_ringEquiv
     {S : Type u} {T : Type u} [Ring S] [Ring T] (e : S ≃+* T) :
@@ -101,7 +71,7 @@ private lemma selfRelativePseudoCoherentFrom_iff
   have hPresentation :
       IsPseudoCoherentFrom (F.mapDerivedCategory.obj (DerivedCategory.Q.obj L)) m ↔
         IsPseudoCoherentFrom (DerivedCategory.Q.obj L) m :=
-    (isPseudoCoherentFrom_iff_of_iso (F.mapDerivedCategoryFactors.app L) m).trans
+    (isPseudoCoherentFrom_iso_iff (F.mapDerivedCategoryFactors.app L) m).trans
       hRestriction.symm
   exact ⟨fun h ↦ hPresentation.mp (h 0 f e.surjective), fun h ↦
     (isPseudoCoherentFrom_polynomialPresentation_independent
@@ -116,13 +86,13 @@ private lemma selfRelativePseudoCoherent_iff
   exact forall_congr' fun m ↦ selfRelativePseudoCoherentFrom_iff L m
 
 /-- Relative `m`-pseudo-coherence over `R` is invariant under isomorphism in `D(A)`. -/
-public lemma isRelativelyPseudoCoherentFrom_iff_of_iso
+lemma isRelativelyPseudoCoherentFrom_iff_of_iso
     {R : Type u} {A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     [Algebra.FiniteType R A] {K L : DerivedCategory (ModuleCat.{u} A)} (e : K ≅ L) (m : ℤ) :
     IsRelativelyPseudoCoherentFrom (R := R) K m ↔
       IsRelativelyPseudoCoherentFrom (R := R) L m :=
   forall_congr' fun _ ↦ forall_congr' fun f ↦ imp_congr_right fun _ ↦
-    isPseudoCoherentFrom_iff_of_iso
+    isPseudoCoherentFrom_iso_iff
       ((ModuleCat.restrictScalars.{u} f.toRingHom).mapDerivedCategory.mapIso e) m
 
 private lemma isRelativelyPseudoCoherent_iff_of_iso
@@ -131,11 +101,11 @@ private lemma isRelativelyPseudoCoherent_iff_of_iso
     IsRelativelyPseudoCoherent (R := R) K ↔ IsRelativelyPseudoCoherent (R := R) L :=
   forall_congr' fun m ↦ isRelativelyPseudoCoherentFrom_iff_of_iso e m
 
-/-- **Stacks 0DHQ.** Let `R → A` be a pseudo-coherent ring map. An object of `D(A)` is
+/-- Stacks 0DHQ. Let `R → A` be a pseudo-coherent ring map. An object of `D(A)` is
 `m`-pseudo-coherent relative to `R` exactly when it is `m`-pseudo-coherent, and it is
 pseudo-coherent relative to `R` exactly when it is pseudo-coherent. -/
 @[stacks 0DHQ]
-public theorem relativelyPseudoCoherent_iff_pseudoCoherent
+theorem relativelyPseudoCoherent_iff_pseudoCoherent
     {R : Type u} {A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (hRA : Algebra.PseudoCoherent R A)
     (K : DerivedCategory (ModuleCat.{u} A)) (m : ℤ) :
@@ -148,7 +118,7 @@ public theorem relativelyPseudoCoherent_iff_pseudoCoherent
     (DerivedCategory.Q.obj L) m
   exact ⟨(isRelativelyPseudoCoherentFrom_iff_of_iso e m).symm.trans
       (hcomp.1.symm.trans
-        ((selfRelativePseudoCoherentFrom_iff L m).trans (isPseudoCoherentFrom_iff_of_iso e m))),
+        ((selfRelativePseudoCoherentFrom_iff L m).trans (isPseudoCoherentFrom_iso_iff e m))),
     (isRelativelyPseudoCoherent_iff_of_iso e).symm.trans
       (hcomp.2.symm.trans
         ((selfRelativePseudoCoherent_iff L).trans (isPseudoCoherent_iff_of_iso e)))⟩

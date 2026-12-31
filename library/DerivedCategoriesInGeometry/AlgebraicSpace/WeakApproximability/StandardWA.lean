@@ -128,9 +128,6 @@ universe u
 
 open _root_.AlgebraicGeometry AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 -- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -176,8 +173,7 @@ theorem exists_weakApproximationData_eq_of_edsEtale
     {Uo : Subfunctor X.1} {fV : V ⟶ X.1}
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
     (hXqs : IsQuasiSeparatedSpace X)
-    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS
-      B.contains_terminal V)
+    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS V)
     {Z : Set (points B S hS X.1)} (hZc : IsClosed Z)
     (hZT : Z ⊆ (Set.range (pointsMap B S hS (edsOpen B S hS hsq).1 (edsOpenHom B S hS hsq).hom))ᶜ)
     (WY : WeakApproximationData.{u} (DqcZ (edsEtale B S hS hsq) (edsW hsq Z)))
@@ -250,8 +246,7 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
-    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS
-      B.contains_terminal V)
+    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS V)
     (hU : SatisfiesStandardWA (edsOpen B S hS hsq))
     (hY : SatisfiesStandardWA (edsEtale B S hS hsq)) :
     SatisfiesStandardWA X := by
@@ -259,7 +254,7 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
   let j := edsOpenHom B S hS hsq
   have hj : IsOpenImmersion B S hS j.hom := hsq.isOpenSubspace.2
   have hjqc : IsQuasiCompact B S hS j.hom :=
-    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal X.2
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2
       hXqs hUqc j.hom
   -- the recollement (GL26 Lemma A.4)
   obtain ⟨R, ⟨eL⟩, ⟨eS⟩, ⟨eJ⟩⟩ :=
@@ -322,9 +317,7 @@ theorem exists_weakApproximationData_dqcZ_standard
   let e := (toDqcSupported X T).asEquivalence
   let : e.functor.CommShift ℤ := (inferInstance : (toDqcSupported X T).CommShift ℤ)
   have : e.functor.IsTriangulated := (inferInstance : (toDqcSupported X T).IsTriangulated)
-  have : e.functor.Additive := ⟨fun {E F f g} ↦ by
-    ext
-    exact (ιZ X T).map_add⟩
+  have : e.functor.Additive := (inferInstance : (toDqcSupported X T).Additive)
   let := e.commShiftInverse ℤ
   have := e.commShift_of_functor ℤ
   have : e.inverse.IsTriangulated := e.toAdjunction.isTriangulated_rightAdjoint
@@ -387,7 +380,8 @@ theorem le_zero_inverse_supportedComparison_iff
       DerivedCategory.TStructure.t.le 0 Y.obj := by
   let e := (Affine.supportedComparison U I hI).asEquivalence
   let φ : (Affine.derivedAssociated U).obj (e.inverse.obj Y).obj ≅ Y.obj :=
-    (DqcSupported (Affine.space U) (Affine.zeroLocusPoints U I)).ι.mapIso (e.counitIso.app _)
+    eqToIso (Affine.supportedComparison_obj_obj U I hI _).symm ≪≫
+      (DqcSupported (Affine.space U) (Affine.zeroLocusPoints U I)).ι.mapIso (e.counitIso.app _)
   exact (DerivedCategory.TStructure.t.le_iff_isLE _ _).trans
     ((isLE_derivedAssociated_iff U _ 0).symm.trans
       ((DerivedCategory.TStructure.t.le_iff_isLE _ _).symm.trans
@@ -405,13 +399,9 @@ theorem exists_triangulatedEquivalence_supportedComparison
       e.functor.IsTriangulated ∧ e.inverse.IsTriangulated ∧
       ∀ Y, DerivedCategory.TStructure.t.le 0 (e.inverse.obj Y).obj ↔
         DerivedCategory.TStructure.t.le 0 Y.obj := by
-  have : PreservesFiniteLimits (Affine.associated U) :=
-    AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated B S hS U
   have := Affine.isEquivalence_supportedComparison U I hI
-  let P := DqcSupported (Affine.space U) (Affine.zeroLocusPoints U I)
   let F := Affine.supportedComparison U I hI
-  let : F.CommShift ℤ := ObjectProperty.commShiftLift P _ _
-  have : F.IsTriangulated := ObjectProperty.isTriangulated_lift P _ _
+  obtain ⟨_, _⟩ := Affine.exists_commShift_isTriangulated_supportedComparison U I hI
   let e := F.asEquivalence
   let : e.functor.CommShift ℤ := (inferInstance : F.CommShift ℤ)
   have : e.functor.IsTriangulated := (inferInstance : F.IsTriangulated)
@@ -489,13 +479,12 @@ theorem satisfiesStandardWA_of_qcqs
     satisfiesStandardWA_of_iso satisfiesStandardWA_of_isEmpty
     (fun Y V Uo f hsq hYqc hYqs hUqc hUqs hVa hU ↦ ?_) X hXqc hXqs
   have hVqc := hVa.isQuasiCompactSpace
-  have hVqs := IsAffineSpace.isAbsolutelyQuasiSeparated B S hS B.contains_terminal hVa
+  have hVqs := IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hVa
   obtain ⟨T, hT, ⟨eV⟩⟩ := hVa
   have hY : SatisfiesStandardWA (edsEtale B S hS hsq) :=
     satisfiesStandardWA_of_iso (X := Affine.space T) (Y := edsEtale B S hS hsq) eV.symm
       (isQuasiCompact_yoneda_of_compact B S hS T inferInstance)
-      (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS
-        B.contains_terminal T hT)
+      (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS T hT)
       hVqc hVqs (satisfiesStandardWA_space T)
   exact satisfiesStandardWA_of_isElementaryDistinguishedSquare
     hsq hYqc hYqs hUqc hVqc hVqs hU hY

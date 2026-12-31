@@ -120,22 +120,19 @@ theorem pullbackUnitIso_hom_comp_unitScalar_eq_zero_iff (g : T ⟶ X) (r : Γ(T,
   rw [Preadditive.IsIso.comp_left_eq_zero, ← unitScalar_zero, unitScalar_injective.eq_iff]
 
 /-- The structure sheaf is invertible. -/
-theorem isInvertible_unitModule (X : Scheme.{u}) : AlgebraicGeometry.SheafOfModules.IsInvertible
+theorem isInvertible_unitModule (X : Scheme.{u}) : DCAG.SheafOfModules.IsInvertible
     X.presheaf X.ringCatSheaf.property (Scheme.unitModule X) :=
-  DCAG.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _
-    (DCAG.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.property)
+  DCAG.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.property
 
 /-- An invertible sheaf on a scheme with nonzero functions is not zero. -/
 theorem Modules.not_isZero_of_isInvertible [Nontrivial Γ(T, ⊤)] (L : T.Modules)
-    [h : AlgebraicGeometry.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L] :
+    [h : DCAG.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L] :
     ¬ IsZero L := by
   intro h0
   let q : Scheme.unitModule T ⟶ L := 0
   have hq : Epi q := ⟨fun _ _ _ ↦ h0.eq_of_src _ _⟩
   have hi : IsIso q := @DCAG.SheafOfModules.isIso_of_epi_of_isInvertible _ _ _ q hq
-    ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr
-      (isInvertible_unitModule T))
-    ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr h)
+    (isInvertible_unitModule T) h
   have h1 : IsZero (Scheme.unitModule T) := h0.of_iso (asIso q)
   have h2 : unitScalar (1 : Γ(T, ⊤)) = unitScalar 0 := h1.eq_of_src _ _
   exact one_ne_zero (unitScalar_injective h2)

@@ -147,10 +147,10 @@ private theorem exists_hom_app_appK_eq (L : X.Modules)
 AxiomMath's `nonempty_unit_iso_meromorphicSectionSheaf`; the inverses of the images of local
 generators of `L` are the local equations of the divisor. -/
 theorem exists_isDivisorEmbedding [IsIntegral X] (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
     ∃ (D : X.CartierDivisor) (j : L ⟶ (totalQuotientSheafAsModule X : X.Modules)),
       IsDivisorEmbedding j D := by
-  have hL : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L := ‹_›
+  have hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L := ‹_›
   obtain ⟨e⟩ := nonempty_unit_iso_meromorphicSectionSheaf X L
     (weaklyAssociatedPointsOfScheme_eq_genericPoints X).subset
     (fun V _ ↦ finite_irreducibleComponents_of_irreducibleSpace X V)
@@ -257,7 +257,7 @@ open DCAG.Divisors
 
 omit N in
 /-- The germs of a local generator of an invertible module are bases of the stalks. -/
-theorem isStalkBasis_germ [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+theorem isStalkBasis_germ [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     {V : X.Opens} {l : Γ(L, V)} (h : ∀ (W : X.Opens) (h : W ≤ V) (m : Γ(L, W)),
       ∃ a : Γ(X, W), m = a • L.presheaf.map (homOfLE h).op l) {x : X} (hx : x ∈ V) :
     IsStalkBasis L x (L.presheaf.germ V x hx l) := by
@@ -309,8 +309,8 @@ theorem res_eq_mul_res_of_smul {j : L ⟶ (totalQuotientSheafAsModule X : X.Modu
 /-- If `l` and `n` are generators of the invertible modules `L` and `N` over `V`, then `l ⊗ n` is a
 generator of `L ⊗ N`. -/
 private theorem exists_eq_smul_sectionTmul
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] {V : X.Opens} {l : Γ(L, V)}
+    [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] {V : X.Opens} {l : Γ(L, V)}
     {n : Γ(N, V)}
     (hl : ∀ (W : X.Opens) (h : W ≤ V) (m : Γ(L, W)),
       ∃ a : Γ(X, W), m = a • L.presheaf.map (homOfLE h).op l)
@@ -362,10 +362,8 @@ private theorem IsDivisorEmbedding.exists_generator_sectionTmul
           ∃ a : Γ(X, W), m = a • (Scheme.Modules.tensorObj L N).presheaf.map (homOfLE h).op
             (sectionTmul L N V l n) := by
   let T := Scheme.Modules.tensorObj L N
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
-    h₁.isInvertible.toAlgebraicGeometry
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N :=
-    h₂.isInvertible.toAlgebraicGeometry
+  have : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := h₁.isInvertible
+  have : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N := h₂.isInvertible
   obtain ⟨V₁, hx₁, l, v, hv, hl, hgl⟩ := h₁.exists_generator x
   obtain ⟨V₂, hx₂, n, w, hw, hn, hgn⟩ := h₂.exists_generator x
   obtain ⟨V₃, hx₃, t, r, -, ht, -⟩ := hj'.exists_generator x
@@ -430,9 +428,8 @@ theorem IsDivisorEmbedding.exists_tensor [IsIntegral X]
   let T := Scheme.Modules.tensorObj L N
   have := h₁.isInvertible
   have := h₂.isInvertible
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 T :=
-    (DCAG.SheafOfModules.isInvertible_tensorSheaf X.presheaf X.ringCatSheaf.2 L
-      N).toAlgebraicGeometry
+  have : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 T :=
+    DCAG.SheafOfModules.tensorProduct_isInvertible X.presheaf X.ringCatSheaf.2 L N
   obtain ⟨D', j', hj'⟩ := exists_isDivisorEmbedding T
   have hloc := h₁.exists_generator_sectionTmul h₂ hj'
   choose V hx l n v w c hv hw hl hn hc hgl hgn hgT using hloc
@@ -490,9 +487,9 @@ private theorem exists_isDivisorEmbedding_unit :
 /-- An embedding of an invertible module `L` with divisor `D` gives an embedding of `L^{⊗ m}` with
 divisor `mD`; so `𝒪_X(D)^{⊗ m} ≅ 𝒪_X(mD)`. -/
 theorem IsDivisorEmbedding.exists_tensorPower [IsIntegral X] {L : X.Modules}
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     {j : L ⟶ (totalQuotientSheafAsModule X : X.Modules)} (hj : IsDivisorEmbedding j D) (m : ℕ) :
-    ∃ j' : (DCAG.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (m : ℤ) :
+    ∃ j' : (DCAG.SheafOfModules.TensorPower.tensorPower X.presheaf X.ringCatSheaf.2 L (m : ℤ) :
       X.Modules) ⟶ (totalQuotientSheafAsModule X : X.Modules), IsDivisorEmbedding j' (m • D) := by
   induction m with
   | zero =>
@@ -501,17 +498,17 @@ theorem IsDivisorEmbedding.exists_tensorPower [IsIntegral X] {L : X.Modules}
     exact ⟨j₀, h₀⟩
   | succ m ih =>
     obtain ⟨j', h'⟩ := ih
-    let P : X.Modules := DCAG.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L
+    let P : X.Modules := DCAG.SheafOfModules.TensorPower.tensorPower X.presheaf X.ringCatSheaf.2 L
       (m : ℤ)
     obtain ⟨j'', h''⟩ := IsDivisorEmbedding.exists_tensor (L := P) (N := L) h' hj
     rw [succ_nsmul]
-    exact ⟨_, IsDivisorEmbedding.of_iso (DCAG.SheafOfModules.Invertible.tensorPowerSuccIso
+    exact ⟨_, IsDivisorEmbedding.of_iso (DCAG.SheafOfModules.TensorPower.tensorPowerSuccIso
       X.presheaf X.ringCatSheaf.2 L (m : ℤ)).symm h''⟩
 
 /-- `𝒪_X(D)^{⊗ m} ≅ 𝒪_X(mD)`. -/
 theorem Scheme.CartierDivisor.nonempty_tensorPower_iso [IsIntegral X] (D : X.CartierDivisor)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 D.sheaf] (m : ℕ) :
-    Nonempty ((DCAG.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 D.sheaf
+    [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 D.sheaf] (m : ℕ) :
+    Nonempty ((DCAG.SheafOfModules.TensorPower.tensorPower X.presheaf X.ringCatSheaf.2 D.sheaf
       (m : ℤ) : X.Modules) ≅ (m • D).sheaf) :=
   let ⟨_, h⟩ := (isDivisorEmbedding_ι D).exists_tensorPower m
   h.nonempty_iso
@@ -519,7 +516,7 @@ theorem Scheme.CartierDivisor.nonempty_tensorPower_iso [IsIntegral X] (D : X.Car
 /-- **[GW20, Proposition 11.27], for an integral scheme**: every invertible module is isomorphic to
 `𝒪_X(D)` for a Cartier divisor `D`. -/
 theorem Scheme.CartierDivisor.exists_iso_sheaf [IsIntegral X] (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
     ∃ D : X.CartierDivisor, Nonempty (L ≅ D.sheaf) :=
   let ⟨D, _, h⟩ := exists_isDivisorEmbedding L
   ⟨D, h.nonempty_iso⟩

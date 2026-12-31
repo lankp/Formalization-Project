@@ -61,7 +61,7 @@ theorem exists_isInvertible_dualizingSheaf_iso_of_isGorenstein {k : Type u} [Fie
     {Z C : Scheme.{u}} (f : Z ⟶ Spec (.of k)) [IsSeparated f] [LocallyOfFiniteType f]
     [QuasiCompact f] [IsLocallyNoetherian Z] [IsIntegral Z] (i : C ⟶ Z)
     (hC : ∀ c, Dualizing.IsGorensteinLocalRing (Z.presheaf.stalk (i c))) :
-    ∃ N : C.Modules, AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N ∧
+    ∃ N : C.Modules, DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N ∧
       Nonempty ((dpull i).obj ((DerivedCategory.singleFunctor Z.Modules 0).obj (dualizingSheaf f)) ≅
         (DerivedCategory.singleFunctor C.Modules 0).obj N) := by
   obtain ⟨L, hL, ⟨a⟩, -⟩ := exists_isInvertible_derivedPullback_dualizingSheaf_iso f
@@ -209,7 +209,7 @@ $\mathbf{L}e^*\omega_{Y_1} \cong L$.  Then $\mathcal{H}^i(\mathbf{L}e^*\mathbf{L
 theorem exists_isInvertible_homology_tensor_iso [IsIntegral Y₁] :
     have := isNoetherian_of_locallyOfFiniteType f₁
     ∃ L : (fieldGorensteinLocus f₁).toScheme.Modules,
-      AlgebraicGeometry.SheafOfModules.IsInvertible (fieldGorensteinLocus f₁).toScheme.presheaf
+      DCAG.SheafOfModules.IsInvertible (fieldGorensteinLocus f₁).toScheme.presheaf
         (fieldGorensteinLocus f₁).toScheme.ringCatSheaf.2 L ∧
       Nonempty ((dpull (fieldGorensteinLocus f₁).ι).obj
           ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
@@ -304,7 +304,7 @@ every curve $C$ in $Y_1$ which is contained in $(\iota_{y'}')^{-1}(\operatorname
 theorem invertibleCurveDegree_dualizingSheaf_eq_zero [IsIntegral Y₁] [IsClosedImmersion i]
     [IsCurve k (i ≫ f₁)] (hC : ∀ c, fibreInclusionSnd f₁ f₂ hy' (i c) ∈ derivedSupp E)
     (N : C.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N]
+    [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N]
     (e : (dpull i).obj ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
       (DerivedCategory.singleFunctor C.Modules 0).obj N) :
     invertibleCurveDegree k (i ≫ f₁)

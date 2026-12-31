@@ -2,69 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Slicing/MaximalSlice.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
-public import Mathlib.RingTheory.KrullDimension.Field
-public import Mathlib.RingTheory.KrullDimension.Polynomial
 public import SchemeTheory.GroupoidSchemes.GroupSchemeProperties.Dimension
 public import SchemeTheory.MoreOnGroupoidSchemes.CohenMacaulayLocus
-public import SchemeTheory.MoreOnGroupoidSchemes.DoubleRestriction
 public import SchemeTheory.MoreOnGroupoidSchemes.DoubleRestrictionDescent
-public import SchemeTheory.MoreOnGroupoidSchemes.GroupoidSituation
-public import SchemeTheory.MoreOnGroupoidSchemes.RestrictionProperties
+public import SchemeTheory.MoreOnGroupoidSchemes.MaximalLocus
 public import SchemeTheory.MoreOnGroupoidSchemes.SliceDimensionDrop
-public import SchemeTheory.MoreOnGroupoidSchemes.SliceSituation
-public import SchemeTheory.MoreOnGroupoidSchemes.SourceFiberIdentity
-public import SchemeTheory.GroupoidSchemes.Stabilizer.Basic
-public import SchemeTheory.GroupoidSchemes.Stabilizer.Restriction
-public import SchemeTheory.MoreOnMorphisms.Composition
-public import SchemeTheory.MoreOnMorphisms.FlatLocus
 public import SchemeTheory.MoreOnMorphisms.FppfLocalTarget
 public import SchemeTheory.MoreOnMorphisms.LocusBaseChange
-public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MoreOnMorphisms.Witnesses
 public import SchemeTheory.MorphismsOfSchemes.FiniteType.SpecField
-public import SchemeTheory.MorphismsOfSchemes.FiniteTypePoint
-public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import SchemeTheory.Varieties.Defs.Fibre
-import SchemeTheory.Descent.GermSourceAndTarget.Flat
-import SchemeTheory.Descent.FiniteLocallyFree.FpqcDescent
-import SchemeTheory.LimitsOfSchemes.Invertible
-public import SchemeTheory.Varieties.Defs.Fibre
-public import Preliminaries.CommutativeAlgebra.KrullDimension.FiniteTypeNeTop
-public import Preliminaries.SetTheory.ENat.WithBotNatCast
 
 /-!
 # A maximal slice of a Cohen–Macaulay groupoid scheme
 
-Let `(U, R, s, t, c, e, i)` be a groupoid scheme over a scheme `S` with stabilizer group
-scheme `G → U`, and assume `s` and `t` are Cohen–Macaulay and locally of finite presentation.
-At every finite type point `u` of `U` there is an affine slice `g : U' ⟶ U`, an immersion
-through `u` locally of finite presentation, whose restricted groupoid again has Cohen–Macaulay
-source and target maps locally of finite presentation and for which the source fibre has, at
-the identity arrow, exactly the dimension of the stabilizer fibre.
-
 ## Main results
 
-* `AlgebraicGeometry.exists_affine_slice_dim_eq_stabilizer` is the slice, with all six
-  conclusions of the source.
-
-## Implementation notes
-
-The slice is produced by minimising the dimension of the restricted source fibre at the
-identity arrow over all affine Cohen–Macaulay slices through `u`: the inequality
-`dim(G'_u) ≤ dim_{e(u)}(F'_u)` always holds, and strict inequality would let Tag 0461 produce
-a strictly smaller slice, contradicting minimality. This replaces the source's induction on
-`dim_{e(u)}(F_u)`, which is finite because `s` is locally of finite type; well-foundedness of
-`<` on `WithBot ℕ∞` does the same work.
-
-Cohen--Macaulayness of a morphism carries its locally Noetherian fibre witness, so it is
-bundled as `cohenMacaulayLocallyOfFinitePresentation`, a morphism property stable under base
-change and composition; this is what lets the restricted source and target maps be obtained
-from the single morphism `h : U' ×_{g,U,t} R ⟶ U` by Tags 04MP and 04MV, and what lets Tag
-04MX descend the property along a composition of slices.
+* `AlgebraicGeometry.exists_affine_slice_dim_eq_stabilizer`: a groupoid scheme with Cohen–Macaulay
+  source and target maps has, through each point of finite type, an affine slice whose source fibre
+  has at the identity the dimension of the stabilizer.
 
 ## References
 
@@ -81,13 +41,6 @@ namespace AlgebraicGeometry
 
 open Set Topology
 
-private theorem locallyOfFiniteType_of_locallyOfFinitePresentation
-    {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFinitePresentation f] :
-    LocallyOfFiniteType f := by
-  refine ⟨fun {U} hU {V} hV hVU => ?_⟩
-  exact RingHom.FiniteType.of_finitePresentation
-    (f.finitePresentation_appLE hU hV hVU)
-
 private theorem stabilizerFiber_dim_eq_localDim
     {S : Scheme.{u}} (G : GroupoidScheme S)
     [LocallyOfFinitePresentation G.source.left] (x : G.objects.left)
@@ -97,15 +50,13 @@ private theorem stabilizerFiber_dim_eq_localDim
   let f := (stabilizer G).hom
   let Z := f.fiber x
   let k := G.objects.left.residueField x
-  let : LocallyOfFiniteType G.source.left :=
-    locallyOfFiniteType_of_locallyOfFinitePresentation G.source.left
-  let : IsImmersion (stabilizerArrow G) := AlgebraicGeometry.stabilizerArrow_isImmersion G
-  let : LocallyOfFiniteType (stabilizerArrow G) := inferInstance
+  have : IsImmersion (stabilizerArrow G) := AlgebraicGeometry.stabilizerArrow_isImmersion G
+  have : LocallyOfFiniteType (stabilizerArrow G) := inferInstance
   have hs : stabilizerArrow G ≫ G.source.left = f := by
     have h := congrArg Over.Hom.left
       (stabilizerArrowHom_source G (𝟙 (stabilizer G)))
     simpa [f, stabilizerArrowHom, stabilizerArrow] using h
-  let : LocallyOfFiniteType f := by
+  have : LocallyOfFiniteType f := by
     rw [← hs]
     infer_instance
   let : Z.Over (Spec (.of k)) := ⟨f.fiberToSpecResidueField x⟩
@@ -115,7 +66,7 @@ private theorem stabilizerFiber_dim_eq_localDim
       change GrpObj (stabilizer G)
       exact (AlgebraicGeometry.stabilizerGroupStructure G).1
     exact Over.grpObjMkPullbackSnd
-  let : LocallyOfFiniteType (Z ↘ Spec (.of k)) := by
+  have : LocallyOfFiniteType (Z ↘ Spec (.of k)) := by
     change LocallyOfFiniteType (pullback.snd f (G.objects.left.fromSpecResidueField x))
     infer_instance
   exact AlgebraicGeometry.topologicalKrullDim_eq_topologicalKrullDimAt_of_groupScheme k Z p
@@ -142,12 +93,12 @@ private theorem stabilizerFiberToSourceFiber_comp
 private theorem stabilizerFiberToSourceFiber_isEmbedding
     {S : Scheme.{u}} (G : GroupoidScheme S) (x : G.objects.left) :
     Topology.IsEmbedding (stabilizerFiberToSourceFiber G x) := by
-  have hsource : Topology.IsEmbedding (G.source.left.fiberι x) := by
-    exact (show IsPreimmersion (G.source.left.fiberι x) from inferInstance).isEmbedding
+  have hsource : Topology.IsEmbedding (G.source.left.fiberι x) :=
+    (show IsPreimmersion (G.source.left.fiberι x) from inferInstance).isEmbedding
   have hcomp : Topology.IsEmbedding
       (stabilizerFiberToSourceFiber G x ≫ G.source.left.fiberι x) := by
     rw [stabilizerFiberToSourceFiber_comp]
-    let : IsImmersion (stabilizerArrow G) := AlgebraicGeometry.stabilizerArrow_isImmersion G
+    have : IsImmersion (stabilizerArrow G) := AlgebraicGeometry.stabilizerArrow_isImmersion G
     change Topology.IsEmbedding
       ((stabilizerArrow G) ∘ ((stabilizer G).hom.fiberι x))
     exact (show Topology.IsEmbedding (stabilizerArrow G) from
@@ -168,12 +119,12 @@ private theorem stabilizerFiber_dim_le_sourceFiber_localDim
   rw [hpq] at hle
   exact hgrp ▸ hle
 
-/-- The identity section of the stabilizer lies over each point `x`. -/
+/-- The identity section of the stabilizer maps `x` over `x`. -/
 private theorem stabilizer_hom_stabilizerOne {S : Scheme.{u}} (G : GroupoidScheme S)
     (x : G.objects.left) : (stabilizer G).hom ((stabilizerOne G).left x) = x := by
   have h := (stabilizerOne G).w
   change (stabilizerOne G).left ≫ (stabilizer G).hom = 𝟙 _ at h
-  exact congrArg (fun f => f x) h
+  exact congrArg (fun f ↦ f x) h
 
 private noncomputable def stabilizerFiberIdentityPoint
     {S : Scheme.{u}} (G : GroupoidScheme S) (x : G.objects.left) :
@@ -184,8 +135,8 @@ private theorem stabilizerOne_arrow_eq_identity
     {S : Scheme.{u}} (G : GroupoidScheme S) :
     (stabilizerOne G).left ≫ stabilizerArrow G = G.identity.left := by
   have hh : (stabilizerOne G).left ≫ stabilizerArrow G =
-      𝟙 G.objects.left ≫ G.identity.left := by
-    exact congrArg Over.Hom.left (pullback.lift_fst _ _ _)
+      𝟙 G.objects.left ≫ G.identity.left :=
+    congrArg Over.Hom.left (pullback.lift_fst _ _ _)
   simpa only [Category.id_comp] using hh
 
 private theorem stabilizerFiberToSourceFiber_maps_identity
@@ -195,15 +146,15 @@ private theorem stabilizerFiberToSourceFiber_maps_identity
   let a := (stabilizerOne G).left x
   have ha : (stabilizer G).hom a = x := stabilizer_hom_stabilizerOne G x
   let p : (stabilizer G).hom.fiber x := ha ▸ (stabilizer G).hom.asFiber a
-  have hp : (stabilizer G).hom.fiberι x p = a := by
-    exact fiberι_cast_asFiber _ a ha
+  have hp : (stabilizer G).hom.fiberι x p = a :=
+    DCAG.Flatness.fiberι_cast_asFiber _ a ha
   have hs : G.source.left (G.identity.left x) = x := by
     have he := congrArg Over.Hom.left G.source_identity
     change G.identity.left ≫ G.source.left = 𝟙 _ at he
-    exact congrArg (fun f => f x) he
+    exact congrArg (fun f ↦ f x) he
   let q : G.source.left.fiber x := hs ▸ G.source.left.asFiber (G.identity.left x)
-  have hq : G.source.left.fiberι x q = G.identity.left x := by
-    exact fiberι_cast_asFiber _ (G.identity.left x) hs
+  have hq : G.source.left.fiberι x q = G.identity.left x :=
+    DCAG.Flatness.fiberι_cast_asFiber _ (G.identity.left x) hs
   change stabilizerFiberToSourceFiber G x p = q
   apply (G.source.left.fiberι x).isEmbedding.injective
   change (stabilizerFiberToSourceFiber G x ≫ G.source.left.fiberι x) p =
@@ -217,8 +168,8 @@ private theorem stabilizerFiber_dim_le_sourceFiberIdentity_localDim
     {S : Scheme.{u}} (G : GroupoidScheme S)
     [LocallyOfFinitePresentation G.source.left] (x : G.objects.left) :
     topologicalKrullDim ((stabilizer G).hom.fiber x) ≤
-      topologicalKrullDimAt (G.source.left.fiber x) (sourceFiberIdentity G x) := by
-  exact stabilizerFiber_dim_le_sourceFiber_localDim G x
+      topologicalKrullDimAt (G.source.left.fiber x) (sourceFiberIdentity G x) :=
+  stabilizerFiber_dim_le_sourceFiber_localDim G x
     (stabilizerFiberIdentityPoint G x) (sourceFiberIdentity G x)
     (stabilizerFiberToSourceFiber_maps_identity G x)
 
@@ -228,8 +179,8 @@ private theorem stabilizerFiber_dim_lt_sourceFiberIdentity_localDim_of_ne
     (hne : topologicalKrullDim ((stabilizer G).hom.fiber x) ≠
       topologicalKrullDimAt (G.source.left.fiber x) (sourceFiberIdentity G x)) :
     topologicalKrullDim ((stabilizer G).hom.fiber x) <
-      topologicalKrullDimAt (G.source.left.fiber x) (sourceFiberIdentity G x) := by
-  exact (stabilizerFiber_dim_le_sourceFiberIdentity_localDim G x).lt_of_ne hne
+      topologicalKrullDimAt (G.source.left.fiber x) (sourceFiberIdentity G x) :=
+  (stabilizerFiber_dim_le_sourceFiberIdentity_localDim G x).lt_of_ne hne
 
 private theorem restrictionArrowsToArrows_isImmersion
     {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S}
@@ -241,17 +192,17 @@ private theorem restrictionArrowsToArrows_isImmersion
   have hg : IsImmersion ((Over.forget S).map g) := by
     change IsImmersion g.left
     infer_instance
-  have htarget : IsImmersion (pullback.snd g G.target).left := by
-    exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
+  have htarget : IsImmersion (pullback.snd g G.target).left :=
+    MorphismProperty.IsStableUnderBaseChange.of_isPullback
       ((IsPullback.of_hasPullback g G.target).map (Over.forget S)) hg
-  have hsource : IsImmersion (pullback.fst G.source g).left := by
-    exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
+  have hsource : IsImmersion (pullback.fst G.source g).left :=
+    MorphismProperty.IsStableUnderBaseChange.of_isPullback
       ((IsPullback.of_hasPullback G.source g).flip.map (Over.forget S)) hg
-  let : IsImmersion (pullback.snd g G.target).left := htarget
-  let : IsImmersion (pullback.fst G.source g).left := hsource
-  let : IsImmersion
-      (pullback.fst (pullback.snd g G.target) (pullback.fst G.source g)).left := by
-    exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
+  have : IsImmersion (pullback.snd g G.target).left := htarget
+  have : IsImmersion (pullback.fst G.source g).left := hsource
+  have : IsImmersion
+      (pullback.fst (pullback.snd g G.target) (pullback.fst G.source g)).left :=
+    MorphismProperty.IsStableUnderBaseChange.of_isPullback
       ((IsPullback.of_hasPullback (pullback.snd g G.target)
         (pullback.fst G.source g)).flip.map (Over.forget S)) hsource
   exact IsImmersion.comp _ _
@@ -264,11 +215,11 @@ private theorem restrictionMapArrows_isImmersion
     have h : IsIso ((Over.forget D.S).map (eqToHom D.restriction.arrows_eq)) := inferInstance
     change IsIso ((Over.forget D.S).map (eqToHom D.restriction.arrows_eq))
     exact h
-  let : IsIso ((eqToHom D.restriction.arrows_eq).left) := heq
-  let : IsOpenImmersion (eqToHom D.restriction.arrows_eq).left := by
+  have : IsIso ((eqToHom D.restriction.arrows_eq).left) := heq
+  have : IsOpenImmersion (eqToHom D.restriction.arrows_eq).left := by
     infer_instance
-  let : IsImmersion (eqToHom D.restriction.arrows_eq).left := inferInstance
-  let : IsImmersion
+  have : IsImmersion (eqToHom D.restriction.arrows_eq).left := inferInstance
+  have : IsImmersion
       (restrictionArrowsToArrows D.groupoid D.g).left :=
     restrictionArrowsToArrows_isImmersion D.groupoid D.g
   change IsImmersion
@@ -284,12 +235,6 @@ private theorem exists_affine_open_nbhd_le {X : Scheme.{u}} (W : X.Opens) (x : X
   rcases hV with ⟨V, hV, rfl⟩
   exact ⟨V, hV, hxV, hVW⟩
 
-/- `natCast_ne_top_withBot` was re-proved here. It is public in
-`library/Preliminaries/SetTheory/ENat/WithBotNatCast.lean:23`, the module that exists for exactly
-this --
-its docstring records that several modules had each proved the `WithBot ℕ∞` form for
-themselves. The uses below name that one. -/
-
 private theorem sourceFiberIdentity_has_finite_dimension_bound
     {S : Scheme.{u}} (G : GroupoidScheme S)
     [LocallyOfFinitePresentation G.source.left] (x : G.objects.left) :
@@ -297,7 +242,7 @@ private theorem sourceFiberIdentity_has_finite_dimension_bound
       (sourceFiberIdentity G x) ≤ (n : WithBot ℕ∞) := by
   let k := G.objects.left.residueField x
   let f := G.source.left.fiberToSpecResidueField x
-  let : LocallyOfFiniteType f := by
+  have : LocallyOfFiniteType f := by
     change LocallyOfFiniteType
       (pullback.snd G.source.left (G.objects.left.fromSpecResidueField x))
     infer_instance
@@ -310,9 +255,7 @@ private theorem dimension_lt_nat_of_add_one_eq {a b : WithBot ℕ∞} {n : ℕ}
   rw [hab]
   exact hb
 
-/-- A Cohen--Macaulay morphism is flat: flatness of the stalk map at a point is the first
-conjunct of Cohen--Macaulayness there, and flatness of a morphism is flatness of every stalk
-map. -/
+/-- A Cohen–Macaulay morphism is flat. -/
 @[stacks 045R "flatness of a Cohen-Macaulay morphism"]
 theorem flat_of_isCohenMacaulay {X Y : Scheme.{u}}
     (f : X ⟶ Y) (hf : ∀ y : Y, IsLocallyNoetherian (f.fiber y))
@@ -337,70 +280,6 @@ private theorem target_flat_of_isCohenMacaulay {S : Scheme.{u}}
   rcases ht with ⟨hf, hcm⟩
   exact flat_of_isCohenMacaulay G.target.left hf hcm
 
-private theorem openImmersion_cohenMacaulayAt {X Y : Scheme.{u}}
-    (i : X ⟶ Y) [IsOpenImmersion i] (x : X) :
-    let hf : ∀ y : Y, IsLocallyNoetherian (i.fiber y) := fun y => by
-      let : LocallyOfFiniteType (i.fiberToSpecResidueField y) := by
-        change LocallyOfFiniteType (pullback.snd i (Y.fromSpecResidueField y))
-        infer_instance
-      exact LocallyOfFiniteType.isLocallyNoetherian (i.fiberToSpecResidueField y)
-    Scheme.Hom.IsCohenMacaulayAt i hf x := by
-  let hf : ∀ y : Y, IsLocallyNoetherian (i.fiber y) := fun y => by
-    let : LocallyOfFiniteType (i.fiberToSpecResidueField y) := by
-      change LocallyOfFiniteType (pullback.snd i (Y.fromSpecResidueField y))
-      infer_instance
-    exact LocallyOfFiniteType.isLocallyNoetherian (i.fiberToSpecResidueField y)
-  change AlgebraicGeometry.IsFlatAt i.toLRSHom.toShHom x ∧
-    IsCohenMacaulayLocalRing ((i.fiber (i x)).presheaf.stalk (i.asFiber x))
-  constructor
-  · exact (Flat.iff_flat_stalkMap i).mp inferInstance x
-  · let g := i.fiberToSpecResidueField (i x)
-    have hsurj : Function.Surjective g := by
-      intro z
-      refine ⟨i.asFiber x, ?_⟩
-      dsimp [g]
-      exact Subsingleton.elim _ _
-    have : IsOpenImmersion g := by
-      change IsOpenImmersion (pullback.snd i (Y.fromSpecResidueField (i x)))
-      infer_instance
-    have : Flat g := inferInstance
-    have : Surjective g := (surjective_iff g).2 hsurj
-    have : Epi g.base := (TopCat.epi_iff_surjective _).mpr hsurj
-    have : IsIso g := IsOpenImmersion.isIso g
-    have hgz : g (i.asFiber x) = IsLocalRing.closedPoint (Y.residueField (i x)) := by
-      dsimp [g]
-      exact Scheme.Hom.fiberToSpecResidueField_apply i (i x) (i.asFiber x)
-    have eCongr :
-        (Spec (Y.residueField (i x))).presheaf.stalk (g (i.asFiber x)) ≅
-          (Spec (Y.residueField (i x))).presheaf.stalk
-            (IsLocalRing.closedPoint (Y.residueField (i x))) := by
-      rw [hgz]
-    let e : (i.fiber (i x)).presheaf.stalk (i.asFiber x) ≃+* _ :=
-      ((asIso (g.stalkMap (i.asFiber x))).commRingCatIsoToRingEquiv).symm.trans
-        eCongr.commRingCatIsoToRingEquiv |>.trans
-        (AlgebraicGeometry.stalkClosedPointIso (Y.residueField (i x))).commRingCatIsoToRingEquiv
-    let A := (i.fiber (i x)).presheaf.stalk (i.asFiber x)
-    let : IsLocallyNoetherian (i.fiber (i x)) := hf (i x)
-    have hdim : ringKrullDim A = 0 := by
-      rw [ringKrullDim_eq_of_ringEquiv e]
-      exact ringKrullDim_eq_zero_of_field _
-    have hmax : Module.IsMaximalCohenMacaulay A A :=
-      Module.isMaximalCohenMacaulay_self_of_ringKrullDim_eq_zero hdim
-    have hI : IsLocalRing.maximalIdeal A • (⊤ : Submodule A A) ≠ ⊤ := by
-      simpa [smul_eq_mul, Ideal.mul_top] using
-        (IsLocalRing.maximalIdeal.isMaximal A).ne_top
-    have hdepthSup :
-        (Module.depthSup A (IsLocalRing.maximalIdeal A) A : WithBot ℕ∞) = ringKrullDim A := by
-      change (Module.depth A (IsLocalRing.maximalIdeal A) A : WithBot ℕ∞) = ringKrullDim A
-        at hmax
-      rw [Module.depth, ite_eq_right hI, ← Module.depthSup_eq_iSup] at hmax
-      exact hmax
-    change IsCohenMacaulayModule A A
-    change Module.depthSup A (IsLocalRing.maximalIdeal A) A =
-      (Module.supportDim A A : WithBot ℕ∞)
-    rw [Module.supportDim_self_eq_ringKrullDim]
-    exact hdepthSup
-
 private abbrev cohenMacaulayLocallyOfFinitePresentation : MorphismProperty Scheme.{u} :=
   (@LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) ⊓
     cohenMacaulayWithLocallyNoetherianFibers
@@ -419,8 +298,8 @@ private theorem cohenMacaulayLocallyOfFinitePresentation_baseChange :
       cohenMacaulayWithLocallyNoetherianFibers
   apply MorphismProperty.IsStableUnderBaseChange.of_forall_exists_isPullback
   intro X Y Z f g _ hg
-  let : LocallyOfFinitePresentation g := hg.1
-  let : Flat g := flat_of_isCohenMacaulay g hg.2.choose hg.2.choose_spec
+  have : LocallyOfFinitePresentation g := hg.1
+  have : Flat g := flat_of_isCohenMacaulay g hg.2.choose hg.2.choose_spec
   refine ⟨pullback g f, pullback.snd g f, pullback.fst g f,
     (IsPullback.of_hasPullback g f).flip, inferInstance, ?_⟩
   refine ⟨isLocallyNoetherian_fiber_of_locallyOfFiniteType (pullback.snd g f), ?_⟩
@@ -434,8 +313,8 @@ private theorem cohenMacaulayLocallyOfFinitePresentation_comp
     (hf : cohenMacaulayLocallyOfFinitePresentation f)
     (hg : cohenMacaulayLocallyOfFinitePresentation g) :
     cohenMacaulayLocallyOfFinitePresentation (f ≫ g) := by
-  let : LocallyOfFinitePresentation f := hf.1
-  let : LocallyOfFinitePresentation g := hg.1
+  have : LocallyOfFinitePresentation f := hf.1
+  have : LocallyOfFinitePresentation g := hg.1
   refine ⟨inferInstance, isLocallyNoetherian_fiber_of_locallyOfFiniteType (f ≫ g), ?_⟩
   exact AlgebraicGeometry.isCohenMacaulay_comp f g hf.2.choose hg.2.choose _
     hf.2.choose_spec hg.2.choose_spec
@@ -449,27 +328,12 @@ private theorem restrictedGroupoid_cohenMacaulayLocallyOfFinitePresentation
   exact ⟨AlgebraicGeometry.restriction_source_mem D.groupoid D.g D.restriction _ h,
     AlgebraicGeometry.restriction_target_mem D.groupoid D.g D.restriction _ h⟩
 
-private lemma isOpen_flatLocus {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [LocallyOfFinitePresentation f] :
-    IsOpen {x : X | AlgebraicGeometry.IsFlatAt f.toLRSHom.toShHom x} := by
-  let := DCAG.AlgebraicGeometry.ModuleLimits.isFinitePresentation_unit X
-  have hset : {x : X | AlgebraicGeometry.IsFlatAt f.toLRSHom.toShHom x} =
-      {x : X | AlgebraicGeometry.IsFlatOverAt f.toLRSHom.toShHom
-        (SheafOfModules.unit X.ringCatSheaf) x} := by
-    ext x
-    exact AlgebraicGeometry.MorphismOfGerms.flat_stalkMap_iff_isFlatOverAt_unit f x
-  rw [hset]
-  exact AlgebraicGeometry.isOpen_setOf_flatOverAt f (SheafOfModules.unit X.ringCatSheaf)
-
-private lemma flat_open_restriction {X Y : Scheme.{u}} (f : X ⟶ Y)
-    (V : X.Opens) (hV : ∀ x ∈ V, AlgebraicGeometry.IsFlatAt f.toLRSHom.toShHom x) :
-    Flat (V.ι ≫ f) := by
-  rw [Flat.iff_flat_stalkMap]
-  intro x
-  rw [Scheme.Hom.stalkMap_comp]
-  change ((V.ι.stalkMap x).hom.comp (f.stalkMap (V.ι x)).hom).Flat
-  exact (hV (V.ι x) x.2).comp
-    ((Flat.iff_flat_stalkMap V.ι).mp inferInstance x)
+/-- `f` is Cohen–Macaulay at a point of an open `V` if and only if its restriction to `V` is. -/
+private lemma isCohenMacaulayAt_opensι_iff {X Y : Scheme.{u}} (f : X ⟶ Y) (V : X.Opens)
+    (hf : ∀ y : Y, IsLocallyNoetherian (f.fiber y))
+    (hV : ∀ y : Y, IsLocallyNoetherian ((V.ι ≫ f).fiber y)) (x : V.toScheme) :
+    Scheme.Hom.IsCohenMacaulayAt f hf (V.ι x) ↔ Scheme.Hom.IsCohenMacaulayAt (V.ι ≫ f) hV x :=
+  isCohenMacaulayAt_iff_of_comp_eq f (V.ι ≫ f) V.ι (𝟙 Y) (Category.comp_id _).symm hf hV x
 
 private lemma isOpen_cohenMacaulayLocus {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFinitePresentation f]
@@ -477,23 +341,15 @@ private lemma isOpen_cohenMacaulayLocus {X Y : Scheme.{u}} (f : X ⟶ Y)
     IsOpen {x : X | Scheme.Hom.IsCohenMacaulayAt f hf x} := by
   rw [isOpen_iff_forall_mem_open]
   intro x hx
-  let V : X.Opens := ⟨{x | AlgebraicGeometry.IsFlatAt f.toLRSHom.toShHom x},
-    isOpen_flatLocus f⟩
-  let : Flat (V.ι ≫ f) := flat_open_restriction f V (fun _ h => h)
-  let hfV := isLocallyNoetherian_fiber_of_locallyOfFiniteType (V.ι ≫ f)
-  let hι := isLocallyNoetherian_fiber_of_locallyOfFiniteType V.ι
-  let W : V.toScheme.Opens :=
-    ⟨{z | Scheme.Hom.IsCohenMacaulayAt (V.ι ≫ f) hfV z},
-      AlgebraicGeometry.isOpen_setOf_isCohenMacaulayAt (V.ι ≫ f)⟩
-  refine ⟨V.ι '' (W : Set V.toScheme), ?_,
-    V.ι.isOpenEmbedding.isOpenMap _ W.2, ?_⟩
-  · rintro _ ⟨z, hz, rfl⟩
-    exact AlgebraicGeometry.isCohenMacaulayAt_right_of_comp_of_flatAt V.ι f hf hfV z hz
-      ((Flat.iff_flat_stalkMap V.ι).mp inferInstance z)
-  · let z : V.toScheme := ⟨x, hx.1⟩
-    refine ⟨z, ?_, rfl⟩
-    exact AlgebraicGeometry.isCohenMacaulayAt_comp V.ι f hι hf hfV z
-      (openImmersion_cohenMacaulayAt V.ι z) hx
+  let V : X.Opens := ⟨_, isOpen_setOf_isFlatAt f⟩
+  have : Flat (V.ι ≫ f) := flat_of_subset_setOf_isFlatAt f V le_rfl
+  have key := isCohenMacaulayAt_opensι_iff f V hf
+    (isLocallyNoetherian_fiber_of_locallyOfFiniteType (V.ι ≫ f))
+  refine ⟨V.ι '' {z | _}, ?_,
+    V.ι.isOpenEmbedding.isOpenMap _ (isOpen_setOf_isCohenMacaulayAt (V.ι ≫ f)),
+    ⟨⟨x, hx.1⟩, (key _).mp hx, rfl⟩⟩
+  rintro _ ⟨z, hz, rfl⟩
+  exact (key z).mpr hz
 
 private theorem exists_open_cm_near_point
     (D : FlatLocallyFinitelyPresentedGroupoidSituation)
@@ -506,41 +362,37 @@ private theorem exists_open_cm_near_point
         IsLocallyNoetherian ((((pullback.fst D.g D.groupoid.target.left) ⁻¹ᵁ W).ι ≫ D.h).fiber y),
         Scheme.Hom.IsCohenMacaulay
           (((pullback.fst D.g D.groupoid.target.left) ⁻¹ᵁ W).ι ≫ D.h) hfW := by
-  let f := D.h
-  let : LocallyOfFinitePresentation f := by
+  have : LocallyOfFinitePresentation D.h := by
     change LocallyOfFinitePresentation
       (pullback.snd D.g D.groupoid.target.left ≫ D.groupoid.source.left)
     infer_instance
-  let hf0 : ∀ y : D.groupoid.objects.left, IsLocallyNoetherian (f.fiber y) := hf
-  let p := pullback.fst D.g D.groupoid.target.left
-  let V : D.fiberProduct.Opens :=
-    ⟨{z | Scheme.Hom.IsCohenMacaulayAt f hf0 z},
-      isOpen_cohenMacaulayLocus f hf0⟩
-  let hfV : ∀ y : D.groupoid.objects.left,
-      IsLocallyNoetherian ((V.ι ≫ f).fiber y) :=
-    fun y => isLocallyNoetherian_fiber_of_locallyOfFiniteType (V.ι ≫ f) y
-  let hfι : ∀ y : D.fiberProduct, IsLocallyNoetherian (V.ι.fiber y) :=
-    fun y => isLocallyNoetherian_fiber_of_locallyOfFiniteType V.ι y
-  have hV : Scheme.Hom.IsCohenMacaulay (V.ι ≫ f)
-      hfV := by
-    intro z
-    have hz : Scheme.Hom.IsCohenMacaulayAt f hf0 (V.ι z) := z.2
-    have hVι : Scheme.Hom.IsCohenMacaulayAt V.ι hfι z := openImmersion_cohenMacaulayAt V.ι z
-    exact AlgebraicGeometry.isCohenMacaulayAt_comp V.ι f
-      hfι hf0 hfV
-      z hVι hz
-  obtain ⟨W, hW⟩ :=
-    AlgebraicGeometry.exists_open_with_preimage_maximal_cohenMacaulayLocus D
-  have hVW : V ≤ p ⁻¹ᵁ W := (mem_upperBounds.mp hW.2) V ⟨hfV, hV⟩
-  have hxV : x ∈ V := hcm
-  have hxW : p x ∈ W := hVW hxV
-  exact ⟨W, hxW, hW.1⟩
+  let V : D.fiberProduct.Opens := ⟨_, isOpen_cohenMacaulayLocus D.h hf⟩
+  have hV := isLocallyNoetherian_fiber_of_locallyOfFiniteType (V.ι ≫ D.h)
+  obtain ⟨W, hW⟩ := exists_open_with_preimage_maximal_cohenMacaulayLocus D
+  have hVW : V ≤ _ := hW.2 ⟨hV, fun z ↦ (isCohenMacaulayAt_opensι_iff D.h V hf hV z).mp z.2⟩
+  exact ⟨W, hVW hcm, hW.1⟩
 
 private theorem openImmersion_cohenMacaulayLocallyOfFinitePresentation
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] :
-    cohenMacaulayLocallyOfFinitePresentation f := by
-  exact ⟨inferInstance, isLocallyNoetherian_fiber_of_locallyOfFiniteType f,
-    openImmersion_cohenMacaulayAt f⟩
+    cohenMacaulayLocallyOfFinitePresentation f :=
+  ⟨inferInstance, isLocallyNoetherian_fiber_of_locallyOfFiniteType f,
+    Scheme.Hom.isCohenMacaulayAt_of_isOpenImmersion f _⟩
+
+/-- Let `k : X ⟶ X'` be an open immersion into an open `V` on which `h` is Cohen–Macaulay and
+locally of finite presentation.  Then so is `k ≫ h`. -/
+private theorem cohenMacaulayLocallyOfFinitePresentation_of_range_subset {X X' Y : Scheme.{u}}
+    (k : X ⟶ X') [IsOpenImmersion k] (V : X'.Opens) (hk : Set.range k ⊆ V) (h : X' ⟶ Y)
+    (H : cohenMacaulayLocallyOfFinitePresentation (V.ι ≫ h)) :
+    cohenMacaulayLocallyOfFinitePresentation (k ≫ h) := by
+  let r := IsOpenImmersion.lift V.ι k (by simpa only [Scheme.Opens.range_ι] using hk)
+  have hr : r ≫ V.ι = k := IsOpenImmersion.lift_fac _ _ _
+  have : IsOpenImmersion (r ≫ V.ι) := by
+    rw [hr]
+    infer_instance
+  have : IsOpenImmersion r := IsOpenImmersion.of_comp r V.ι
+  have h' := cohenMacaulayLocallyOfFinitePresentation_comp
+    (openImmersion_cohenMacaulayLocallyOfFinitePresentation r) H
+  rwa [← Category.assoc, hr] at h'
 
 private noncomputable abbrev cohenMacaulayFlatSituation
     {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S}
@@ -555,8 +407,8 @@ private noncomputable abbrev cohenMacaulayFlatSituation
       IsLocallyNoetherian (G.target.left.fiber y),
       Scheme.Hom.IsCohenMacaulay G.target.left hf) :
     FlatLocallyFinitelyPresentedGroupoidSituation := by
-  let : Flat G.source.left := source_flat_of_isCohenMacaulay G hs
-  let : Flat G.target.left := target_flat_of_isCohenMacaulay G ht
+  have : Flat G.source.left := source_flat_of_isCohenMacaulay G hs
+  have : Flat G.target.left := target_flat_of_isCohenMacaulay G ht
   exact ⟨S, G, U'.left, g.left⟩
 
 private theorem exists_open_cohenMacaulay_slice
@@ -581,52 +433,33 @@ private theorem exists_open_cohenMacaulay_slice
   let A := cohenMacaulayFlatSituation D.groupoid D.g hs ht
   let e : D.arrowSource.left ≅ A.fiberProduct :=
     PreservesPullback.iso (Over.forget D.S) D.g D.groupoid.target
-  let : LocallyOfFinitePresentation A.h := by
-    change LocallyOfFinitePresentation
-      (pullback.snd D.g.left D.groupoid.target.left ≫ D.groupoid.source.left)
-    infer_instance
-  have he : e.hom ≫ A.h = D.sourceMap.left := by
-    change e.hom ≫ pullback.snd D.g.left D.groupoid.target.left ≫
-      D.groupoid.source.left = _
-    have H := congrArg (fun k => k ≫ D.groupoid.source.left)
+  have : LocallyOfFinitePresentation A.h := inferInstanceAs (LocallyOfFinitePresentation
+    (pullback.snd D.g.left D.groupoid.target.left ≫ D.groupoid.source.left))
+  have he : e.hom ≫ A.h = D.sourceMap.left := (Category.assoc _ _ _).symm.trans <|
+    congrArg (· ≫ D.groupoid.source.left)
       (PreservesPullback.iso_hom_snd (Over.forget D.S) D.g D.groupoid.target)
-    exact (Category.assoc _ _ _).symm.trans H
   have hep : e.hom ≫ pullback.fst D.g.left D.groupoid.target.left =
       (pullback.fst D.g D.groupoid.target).left :=
     PreservesPullback.iso_hom_fst (Over.forget D.S) D.g D.groupoid.target
-  let hfA := isLocallyNoetherian_fiber_of_locallyOfFiniteType A.h
-  have hc : Scheme.Hom.IsCohenMacaulayAt (e.hom ≫ A.h)
-      (isLocallyNoetherian_fiber_of_locallyOfFiniteType (e.hom ≫ A.h)) x := by
-    simpa only [he] using hcm
-  have hcA : Scheme.Hom.IsCohenMacaulayAt A.h hfA (e.hom x) :=
-    AlgebraicGeometry.isCohenMacaulayAt_right_of_comp_of_flatAt e.hom A.h hfA _ x hc
-      ((Flat.iff_flat_stalkMap e.hom).mp inferInstance x)
-  obtain ⟨W, hxW, hW⟩ := exists_open_cm_near_point A (e.hom x) hfA hcA
-  have hxW' : D.u' ∈ W := by
-    change (e.hom ≫ pullback.fst D.g.left D.groupoid.target.left) x ∈ W at hxW
-    rw [hep] at hxW
-    exact hx ▸ hxW
-  let V : D.arrowSource.left.Opens :=
-    ((pullback.fst D.g D.groupoid.target).left) ⁻¹ᵁ W
-  let V₀ : A.fiberProduct.Opens := (pullback.fst A.g A.groupoid.target.left) ⁻¹ᵁ W
-  have hV : V ≤ e.hom ⁻¹ᵁ V₀ := by
-    intro z hz
-    change (e.hom ≫ pullback.fst D.g.left D.groupoid.target.left) z ∈ W
-    rwa [hep]
-  let j := e.hom.resLE V₀ V hV
-  let : IsOpenImmersion j := by
-    let : IsOpenImmersion (j ≫ V₀.ι) := by
-      dsimp only [j]
-      rw [Scheme.Hom.resLE_comp_ι]
-      infer_instance
-    exact IsOpenImmersion.of_comp j V₀.ι
-  have hj : j ≫ (V₀.ι ≫ A.h) = V.ι ≫ D.sourceMap.left := by
-    dsimp only [j]
-    rw [← Category.assoc, Scheme.Hom.resLE_comp_ι, Category.assoc, he]
-  have hP : cohenMacaulayLocallyOfFinitePresentation (j ≫ (V₀.ι ≫ A.h)) :=
-    cohenMacaulayLocallyOfFinitePresentation_comp
-      (openImmersion_cohenMacaulayLocallyOfFinitePresentation j) ⟨inferInstance, hW⟩
-  exact ⟨W, hxW', hj ▸ hP⟩
+  have hfA := isLocallyNoetherian_fiber_of_locallyOfFiniteType A.h
+  obtain ⟨W, hxW, hW⟩ := exists_open_cm_near_point A (e.hom x) hfA <|
+    (isCohenMacaulayAt_iff_of_comp_eq A.h D.sourceMap.left e.hom (𝟙 _)
+      (he.trans (Category.comp_id _).symm) hfA hf x).mpr hcm
+  have hW' (z : D.arrowSource.left) (hz : (pullback.fst D.g D.groupoid.target).left z ∈ W) :
+      e.hom z ∈ (pullback.fst A.g A.groupoid.target.left) ⁻¹ᵁ W :=
+    show (e.hom ≫ pullback.fst D.g.left D.groupoid.target.left) z ∈ W from hep ▸ hz
+  refine ⟨W, hx ▸ (congrArg (· x ∈ W) hep).mp hxW, ?_⟩
+  let V := (pullback.fst D.g D.groupoid.target).left ⁻¹ᵁ W
+  have h : (V.ι ≫ e.hom) ≫ A.h = V.ι ≫ D.sourceMap.left :=
+    (Category.assoc _ _ _).trans (congrArg (V.ι ≫ ·) he)
+  have : IsOpenImmersion (V.ι ≫ e.hom) :=
+    MorphismProperty.comp_mem _ _ _ inferInstance (IsOpenImmersion.of_isIso e.hom)
+  rw [← h]
+  refine cohenMacaulayLocallyOfFinitePresentation_of_range_subset (V.ι ≫ e.hom)
+    ((pullback.fst A.g A.groupoid.target.left) ⁻¹ᵁ W) ?_ A.h
+    ⟨locallyOfFinitePresentation_comp _ _, hW⟩
+  rintro _ ⟨z, rfl⟩
+  exact hW' _ z.2
 
 private theorem pullback_comp_left_square {C : Type*} [Category C] [HasPullbacks C]
     {U V R X : C} (g : U ⟶ X) (t : R ⟶ X) (j : V ⟶ U) :
@@ -654,41 +487,17 @@ private theorem cohenMacaulay_sourceMap_open_refinement (D : SliceSituation.{u})
   have hq : IsPullback q (pullback.fst (j ≫ D.g) D.groupoid.target)
       (pullback.fst D.g D.groupoid.target) j :=
     pullback_comp_left_square D.g D.groupoid.target j
-  let : IsOpenImmersion q.left :=
+  have : IsOpenImmersion q.left :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (hq.flip.map (Over.forget D.S)) (inferInstance : IsOpenImmersion j.left)
-  let V : (pullback D.g D.groupoid.target).left.Opens :=
-    ((pullback.fst D.g D.groupoid.target).left) ⁻¹ᵁ W
-  have hqV : Set.range q.left ⊆ (V : Set (pullback D.g D.groupoid.target).left) := by
-    rintro _ ⟨z, rfl⟩
-    have hp := congrArg (fun k => k.left z) (pullback.lift_fst
-      (pullback.fst (j ≫ D.g) D.groupoid.target ≫ j)
-      (pullback.snd (j ≫ D.g) D.groupoid.target)
-      (show (pullback.fst (j ≫ D.g) D.groupoid.target ≫ j) ≫ D.g =
-        pullback.snd (j ≫ D.g) D.groupoid.target ≫ D.groupoid.target by
-        simp [Category.assoc, pullback.condition]))
-    change (pullback.fst D.g D.groupoid.target).left (q.left z) ∈ W
-    exact hp.symm ▸ hjW ⟨_, rfl⟩
-  have hqRange : Set.range q.left ⊆ Set.range V.ι := by
-    simpa only [Scheme.Opens.range_ι] using hqV
-  let r := IsOpenImmersion.lift V.ι q.left hqRange
-  have hr : r ≫ V.ι = q.left := IsOpenImmersion.lift_fac _ _ _
-  let : IsOpenImmersion (r ≫ V.ι) := by rw [hr]; infer_instance
-  let : IsOpenImmersion r := IsOpenImmersion.of_comp r V.ι
-  have hqr' : q ≫ (pullback.snd D.g D.groupoid.target ≫ D.groupoid.source) =
-      pullback.snd (j ≫ D.g) D.groupoid.target ≫ D.groupoid.source :=
-    (Category.assoc _ _ _).symm.trans
-      (congrArg (· ≫ D.groupoid.source) (pullback.lift_snd _ _ _))
-  have hqr : q.left ≫ D.sourceMap.left =
-      (pullback.snd (j ≫ D.g) D.groupoid.target ≫ D.groupoid.source).left :=
-    congrArg Over.Hom.left hqr'
-  have hP := cohenMacaulayLocallyOfFinitePresentation_comp
-    (openImmersion_cohenMacaulayLocallyOfFinitePresentation r) hW
-  have hcomp : r ≫ V.ι ≫ D.sourceMap.left =
-      (pullback.snd (j ≫ D.g) D.groupoid.target ≫ D.groupoid.source).left :=
-    (Category.assoc _ _ _).symm.trans
-      ((congrArg (· ≫ D.sourceMap.left) hr).trans hqr)
-  exact hcomp ▸ hP
+  have hqs : q ≫ D.sourceMap = pullback.snd (j ≫ D.g) D.groupoid.target ≫ D.groupoid.source :=
+    pullback.lift_snd_assoc _ _ _ _
+  rw [← hqs]
+  refine cohenMacaulayLocallyOfFinitePresentation_of_range_subset q.left _ ?_ D.sourceMap.left hW
+  rintro _ ⟨z, rfl⟩
+  change (q ≫ pullback.fst D.g D.groupoid.target).left z ∈ W
+  rw [hq.w]
+  exact hjW ⟨_, rfl⟩
 
 private theorem isFiniteTypePoint_of_immersion {X Y : Scheme.{u}}
     (f : X ⟶ Y) [IsImmersion f] (x : X)
@@ -701,14 +510,14 @@ private theorem isFiniteTypePoint_of_immersion {X Y : Scheme.{u}}
     intro z
     obtain ⟨b, hb⟩ := h z
     exact ⟨Y.residue (f x) b, hb⟩
-  let : IsIso (f.residueFieldMap x) :=
+  have : IsIso (f.residueFieldMap x) :=
     (ConcreteCategory.isIso_iff_bijective _).mpr
       ⟨(f.residueFieldMap x).hom.injective, hres⟩
-  let : LocallyOfFiniteType (Y.fromSpecResidueField (f x)) := hx.1
-  let : LocallyOfFiniteType (X.fromSpecResidueField x ≫ f) := by
+  have : LocallyOfFiniteType (Y.fromSpecResidueField (f x)) := hx.1
+  have : LocallyOfFiniteType (X.fromSpecResidueField x ≫ f) := by
     rw [← Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField]
     infer_instance
-  let : LocallyOfFiniteType (X.fromSpecResidueField x) :=
+  have : LocallyOfFiniteType (X.fromSpecResidueField x) :=
     locallyOfFiniteType_of_comp (X.fromSpecResidueField x) f
   exact ((AlgebraicGeometry.finiteType_specField_tfae (X.fromSpecResidueField x)).out 2 1).mp
     (inferInstance : LocallyOfFiniteType (X.fromSpecResidueField x))
@@ -722,13 +531,13 @@ private lemma fiber_localDim_le {X Y X' Y' : Scheme.{u}}
     (p : f.fiber y) (q : f'.fiber y')
     (hp : a (f.fiberι y p) = f'.fiberι y' q) :
     topologicalKrullDimAt (f.fiber y) p ≤ topologicalKrullDimAt (f'.fiber y') q := by
-  let F : f.fiber y → f' ⁻¹' {y'} := fun z =>
+  let F : f.fiber y → f' ⁻¹' {y'} := fun z ↦
     ⟨a (f.fiberι y z), by
       change (a ≫ f') (f.fiberι y z) = y'
       rw [h, Scheme.Hom.comp_apply]
       exact (congrArg b (f.fiberHomeo y z).2).trans hy⟩
-  have hF : Topology.IsEmbedding F := by
-    exact Topology.IsEmbedding.subtypeVal.of_comp_iff.mp
+  have hF : Topology.IsEmbedding F :=
+    Topology.IsEmbedding.subtypeVal.of_comp_iff.mp
       (ha.comp (f.fiberι y).isEmbedding)
   have hq : F p = f'.fiberHomeo y' q := Subtype.ext hp
   have hle := topologicalKrullDimAt_le_of_isEmbedding hF p
@@ -748,10 +557,10 @@ private lemma fiber_localDim_eq {X Y X' Y' : Scheme.{u}}
   · apply (cancel_mono b).mp
     simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
     rw [← h, IsIso.inv_hom_id_assoc]
-  · rw [← hy, ← Scheme.Hom.comp_apply, IsIso.hom_inv_id]
-    rfl
-  · rw [← hp, ← Scheme.Hom.comp_apply, IsIso.hom_inv_id]
-    rfl
+  · exact (congrArg (inv b) hy).symm.trans
+      (congrArg (fun k : Y ⟶ Y ↦ k y) (IsIso.hom_inv_id b))
+  · exact (congrArg (inv a) hp).symm.trans
+      (congrArg (fun k : X ⟶ X ↦ k (f.fiberι y p)) (IsIso.hom_inv_id a))
 
 private lemma restriction_target_arrow {S : Scheme.{u}} (G : GroupoidScheme S)
     {U' : Over S} (g : U' ⟶ G.objects) :
@@ -798,7 +607,7 @@ private lemma restriction_fiber_dim_eq (D : SliceSituation.{u}) [IsImmersion D.g
     (Over.forget D.S).mapIso (eqToIso D.restriction.objects_eq)
   have hsource : eA.hom ≫ D.restrictedSource =
       D.restrictedGroupoid.source.left ≫ eO.hom := by
-    have h := congrArg (fun f => (f ≫ eqToHom D.restriction.objects_eq).left)
+    have h := congrArg (fun f ↦ (f ≫ eqToHom D.restriction.objects_eq).left)
       D.restriction.source_eq
     simpa [Category.assoc, eA, eO, SliceSituation.restrictedSource,
       SliceSituation.restrictedGroupoid] using h.symm
@@ -810,7 +619,7 @@ private lemma restriction_fiber_dim_eq (D : SliceSituation.{u}) [IsImmersion D.g
   rw [show D.restrictedGroupoid.source.left.fiberι D.restrictedObjectPoint
       (sourceFiberIdentity D.restrictedGroupoid D.restrictedObjectPoint) =
       D.restrictedGroupoid.identity.left D.restrictedObjectPoint from
-        fiberι_cast_asFiber _ _ _]
+        DCAG.Flatness.fiberι_cast_asFiber _ _ _]
   change ((D.restriction.groupoid.identity ≫ eqToHom D.restriction.arrows_eq ≫
     restrictionArrowsToArrows D.groupoid D.g).left) D.restrictedObjectPoint = _
   rw [← D.restriction.mapArrows_eq]
@@ -828,18 +637,14 @@ private lemma refinement_dim_le (D : SliceSituation.{u}) [IsImmersion D.g.left]
         E.sliceIdentityPoints.restrictedSourceIdentity ≤
       topologicalKrullDimAt D.restrictedSourceFiber
         D.sliceIdentityPoints.restrictedSourceIdentity := by
-  dsimp only
-  let E : SliceSituation := ⟨D.S, D.groupoid, V, j ≫ D.g, D.u, v,
-    (congrArg D.g.left hv).trans D.mapsTo⟩
+  intro E
   let a := restrictionArrowsToArrows D.groupoid (j ≫ D.g)
   let s := restrictionSource D.groupoid (j ≫ D.g)
   let t := restrictionTarget D.groupoid (j ≫ D.g)
-  have hs : (s ≫ j) ≫ D.g = a ≫ D.groupoid.source := by
-    rw [Category.assoc]
-    exact AlgebraicGeometry.GroupoidScheme.restriction_condition _ _
-  have ht : (t ≫ j) ≫ D.g = a ≫ D.groupoid.target := by
-    rw [Category.assoc]
-    exact restriction_target_arrow _ _
+  have hs : (s ≫ j) ≫ D.g = a ≫ D.groupoid.source :=
+    (Category.assoc _ _ _).trans (GroupoidScheme.restriction_condition _ _)
+  have ht : (t ≫ j) ≫ D.g = a ≫ D.groupoid.target :=
+    (Category.assoc _ _ _).trans (restriction_target_arrow _ _)
   let l := restrictionLift D.groupoid D.g (s ≫ j) (t ≫ j) a hs ht
   have hl : l ≫ restrictionArrowsToArrows D.groupoid D.g = a :=
     restrictionLift_arrow _ _ _ _ _ _ _
@@ -847,7 +652,6 @@ private lemma refinement_dim_le (D : SliceSituation.{u}) [IsImmersion D.g.left]
     restrictionLift_source _ _ _ _ _ _ _
   have : IsImmersion (j ≫ D.g).left := IsImmersion.comp j.left D.g.left
   have hem : Topology.IsEmbedding l.left := by
-    have hl' := congrArg Over.Hom.left hl
     apply (restrictionArrowsToArrows_isImmersion D.groupoid D.g).isEmbedding.of_comp_iff.mp
     change Topology.IsEmbedding (l ≫ restrictionArrowsToArrows D.groupoid D.g).left
     rw [hl]
@@ -883,13 +687,43 @@ private lemma restriction_mapObjects_point (D : SliceSituation.{u}) :
   change D.g.left ((eqToHom D.restriction.objects_eq).left D.restrictedObjectPoint) = D.u
   rw [restrictedObjectPoint_map, D.mapsTo]
 
-/-- The map on objects of the restriction to an immersion `g` is again an immersion. -/
+/-- The map on objects of the restriction along an immersion is an immersion. -/
 private lemma restriction_mapObjects_isImmersion (D : SliceSituation.{u}) [IsImmersion D.g.left] :
     IsImmersion D.restriction.hom.mapObjects.left := by
   let eO : D.restrictedGroupoid.objects.left ≅ D.U'.left :=
     (Over.forget D.S).mapIso (eqToIso D.restriction.objects_eq)
   rw [D.restriction.mapObjects_eq]
   exact IsImmersion.comp eO.hom D.g.left
+
+/-- The arrows of the restriction along `j ≫ g` map to those of the restriction along `j` of the
+restriction along `g`. -/
+private lemma exists_restrictionArrows_lift (D : SliceSituation.{u}) {V : Over D.S}
+    (j : V ⟶ D.restrictedGroupoid.objects) :
+    ∃ m : restrictionArrows D.groupoid (j ≫ D.restriction.hom.mapObjects) ⟶
+        restrictionArrows D.restrictedGroupoid j,
+      m ≫ restrictionSource D.restrictedGroupoid j =
+          restrictionSource D.groupoid (j ≫ D.restriction.hom.mapObjects) ∧
+        m ≫ restrictionArrowsToArrows D.restrictedGroupoid j ≫ D.restriction.hom.mapArrows =
+          restrictionArrowsToArrows D.groupoid (j ≫ D.restriction.hom.mapObjects) := by
+  let g := j ≫ D.restriction.hom.mapObjects
+  obtain ⟨l, hls, hlt, hla⟩ := exists_restriction_lift D.groupoid D.g D.restriction
+    (restrictionSource D.groupoid g ≫ j) (restrictionTarget D.groupoid g ≫ j)
+    (restrictionArrowsToArrows D.groupoid g)
+    ((GroupoidScheme.restriction_condition D.groupoid g).symm.trans (Category.assoc _ _ _).symm)
+    ((restriction_target_arrow D.groupoid g).symm.trans (Category.assoc _ _ _).symm)
+  exact ⟨restrictionLift D.restrictedGroupoid j _ _ l hls.symm hlt.symm,
+    restrictionLift_source _ _ _ _ _ _ _, (Category.assoc _ _ _).symm.trans
+      ((congrArg (· ≫ D.restriction.hom.mapArrows)
+        (restrictionLift_arrow _ _ _ _ _ _ _)).trans hla)⟩
+
+private lemma restriction_mapArrows_identity (D : SliceSituation.{u}) :
+    D.restriction.hom.mapArrows.left
+      (D.restrictedGroupoid.identity.left D.restrictedObjectPoint) =
+        D.groupoid.identity.left D.u := by
+  change (D.restriction.groupoid.identity ≫ D.restriction.hom.mapArrows).left
+    D.restrictedObjectPoint = _
+  rw [← D.restriction.hom.map_identity]
+  exact congrArg D.groupoid.identity.left (restriction_mapObjects_point D)
 
 private lemma composite_restriction_dim_le (D : SliceSituation.{u})
     [IsImmersion D.g.left] {V : Over D.S}
@@ -905,64 +739,90 @@ private lemma composite_restriction_dim_le (D : SliceSituation.{u})
         K.sliceIdentityPoints.restrictedSourceIdentity ≤
       topologicalKrullDimAt E.restrictedSourceFiber
         E.sliceIdentityPoints.restrictedSourceIdentity := by
-  dsimp only
-  let E : SliceSituation := ⟨D.S, D.restrictedGroupoid, V, j,
-    D.restrictedObjectPoint, v, hv⟩
-  let K : SliceSituation := ⟨D.S, D.groupoid, V,
-    j ≫ D.restriction.hom.mapObjects, D.u, v,
-    (congrArg D.restriction.hom.mapObjects.left hv).trans (restriction_mapObjects_point D)⟩
-  let s := restrictionSource D.groupoid K.g
-  let t := restrictionTarget D.groupoid K.g
-  let a := restrictionArrowsToArrows D.groupoid K.g
-  obtain ⟨l, hls, hlt, hla⟩ := exists_restriction_lift D.groupoid D.g D.restriction
-    (s ≫ j) (t ≫ j) a
-    ((AlgebraicGeometry.GroupoidScheme.restriction_condition D.groupoid K.g).symm.trans
-      (Category.assoc _ _ _).symm)
-    ((restriction_target_arrow D.groupoid K.g).symm.trans (Category.assoc _ _ _).symm)
-  let m := restrictionLift D.restrictedGroupoid j s t l hls.symm hlt.symm
-  have hms : m ≫ restrictionSource D.restrictedGroupoid j = s :=
-    restrictionLift_source _ _ _ _ _ _ _
-  have hma : m ≫ restrictionArrowsToArrows D.restrictedGroupoid j ≫
-      D.restriction.hom.mapArrows = a :=
-    (Category.assoc _ _ _).symm.trans
-      ((congrArg (· ≫ D.restriction.hom.mapArrows)
-        (restrictionLift_arrow D.restrictedGroupoid j s t l hls.symm hlt.symm)).trans hla)
+  intro E K
+  obtain ⟨m, hms, hma⟩ := exists_restrictionArrows_lift D j
   have himo := restriction_mapObjects_isImmersion D
-  let : IsImmersion K.g.left :=
+  have : IsImmersion K.g.left :=
     @IsImmersion.comp _ _ _ j.left D.restriction.hom.mapObjects.left inferInstance himo
-  have htEmb : Topology.IsEmbedding
-      (restrictionArrowsToArrows D.restrictedGroupoid j ≫
-        D.restriction.hom.mapArrows).left :=
+  have ht : Topology.IsEmbedding (restrictionArrowsToArrows D.restrictedGroupoid j ≫
+      D.restriction.hom.mapArrows).left :=
     (restrictionMapArrows_isImmersion D).isEmbedding.comp
       (restrictionArrowsToArrows_isImmersion D.restrictedGroupoid j).isEmbedding
-  have hmEmb : Topology.IsEmbedding m.left := by
-    apply htEmb.of_comp_iff.mp
-    change Topology.IsEmbedding
-      (m ≫ restrictionArrowsToArrows D.restrictedGroupoid j ≫
-        D.restriction.hom.mapArrows).left
+  have hm : Topology.IsEmbedding m.left := by
+    apply ht.of_comp_iff.mp
+    change Topology.IsEmbedding (m ≫ restrictionArrowsToArrows D.restrictedGroupoid j ≫
+      D.restriction.hom.mapArrows).left
     rw [hma]
     exact (restrictionArrowsToArrows_isImmersion D.groupoid K.g).isEmbedding
   apply fiber_localDim_le K.restrictedSource E.restrictedSource m.left (𝟙 V.left)
-    (by
-      change (m ≫ restrictionSource D.restrictedGroupoid j).left = s.left ≫ 𝟙 _
-      rw [hms, Category.comp_id]) hmEmb v v rfl
-  apply htEmb.injective
+    ((congrArg Over.Hom.left hms).trans (Category.comp_id _).symm) hm v v rfl
+  apply ht.injective
   rw [K.sliceIdentityPoints.restrictedSourceIdentity_fiberι,
     E.sliceIdentityPoints.restrictedSourceIdentity_fiberι]
-  change ((m ≫ restrictionArrowsToArrows D.restrictedGroupoid j ≫
-    D.restriction.hom.mapArrows).left) K.sliceIdentityPoints.restrictedIdentity = _
-  rw [hma, K.sliceIdentityPoints.restrictedIdentity_arrow]
-  change D.groupoid.identity.left D.u = D.restriction.hom.mapArrows.left
-    ((restrictionArrowsToArrows D.restrictedGroupoid j).left
-      E.sliceIdentityPoints.restrictedIdentity)
-  rw [E.sliceIdentityPoints.restrictedIdentity_arrow]
-  change D.groupoid.identity.left D.u =
-    (D.restriction.groupoid.identity ≫ D.restriction.hom.mapArrows).left
-      D.restrictedObjectPoint
-  rw [← D.restriction.hom.map_identity]
-  change D.groupoid.identity.left D.u = D.groupoid.identity.left
-    (D.restriction.hom.mapObjects.left D.restrictedObjectPoint)
-  rw [restriction_mapObjects_point]
+  refine (congrArg (fun k ↦ k.left K.sliceIdentityPoints.restrictedIdentity) hma).trans
+    (K.sliceIdentityPoints.restrictedIdentity_arrow.trans ?_)
+  exact ((congrArg D.restriction.hom.mapArrows.left
+    E.sliceIdentityPoints.restrictedIdentity_arrow).trans (restriction_mapArrows_identity D)).symm
+
+private lemma cohenMacaulay_secondSourceMap (D : SliceSituation.{u}) {V : Over D.S}
+    (j : V ⟶ D.restriction.groupoid.objects)
+    (hj : cohenMacaulayLocallyOfFinitePresentation
+      (pullback.snd j D.restriction.groupoid.target ≫ D.restriction.groupoid.source).left) :
+    cohenMacaulayLocallyOfFinitePresentation
+      (secondSourceMap D.groupoid D.g (j ≫ eqToHom D.restriction.objects_eq)).left := by
+  have := cohenMacaulayLocallyOfFinitePresentation_baseChange.{u}
+  let o := eqToHom D.restriction.objects_eq
+  let a := eqToHom D.restriction.arrows_eq
+  have hs : a ≫ restrictionSource D.groupoid D.g = D.restriction.groupoid.source ≫ o := by
+    rw [D.restriction.source_eq]
+    simp [a, o]
+  have ht : D.restriction.groupoid.target ≫ o = a ≫ restrictionTarget D.groupoid D.g := by
+    rw [D.restriction.target_eq]
+    simp [a, o]
+  let q : pullback j D.restriction.groupoid.target ⟶
+      pullback (j ≫ o) (restrictionTarget D.groupoid D.g) :=
+    pullback.map _ _ _ _ (𝟙 _) a o (Category.id_comp _).symm ht
+  have : IsIso q := pullback.map_isIso _ _ _ _ _ _ _ _ _
+  have : IsIso q.left := inferInstanceAs (IsIso ((Over.forget D.S).map q))
+  have : IsIso o.left := inferInstanceAs (IsIso ((Over.forget D.S).map o))
+  have hq : q ≫ secondSourceMap D.groupoid D.g (j ≫ o) =
+      (pullback.snd j D.restriction.groupoid.target ≫ D.restriction.groupoid.source) ≫ o := by
+    rw [secondSourceMap, Category.assoc, ← hs]
+    exact (pullback.lift_snd_assoc _ _ _ _).trans (Category.assoc _ _ _)
+  have hq' : q.left ≫ (secondSourceMap D.groupoid D.g (j ≫ o)).left = _ ≫ o.left :=
+    congrArg Over.Hom.left hq
+  refine (MorphismProperty.cancel_left_of_respectsIso _ q.left _).mp ?_
+  rw [hq']
+  exact (MorphismProperty.cancel_right_of_respectsIso _ _ o.left).mpr hj
+
+private lemma isLocalAtTarget_cohenMacaulayLocallyOfFinitePresentation :
+    cohenMacaulayLocallyOfFinitePresentation.{u}.IsLocalAtTarget Scheme.fppfPrecoverage := by
+  have : MorphismProperty.IsLocalAtTarget
+      (@LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) Scheme.fppfPrecoverage :=
+    DCAG.Descent.locallyOfFinitePresentation_isLocalAtTarget_fpqc.of_le
+      Scheme.fppfPrecoverage_le_fpqcPrecoverage
+  exact MorphismProperty.IsLocalAtTarget.inf _ cohenMacaulayWithLocallyNoetherianFibers
+
+/-- A morphism that is flat and locally of finite presentation is an fppf covering of its image. -/
+private lemma exists_fppf_factorization_opens {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f]
+    [LocallyOfFinitePresentation f] :
+    ∃ (W : Y.Opens) (k : X ⟶ W.toScheme), k ≫ W.ι = f ∧ Set.range f = W ∧
+      Presieve.singleton k ∈ Scheme.fppfPrecoverage W.toScheme := by
+  let W : Y.Opens := ⟨Set.range f, f.isOpenMap.isOpen_range⟩
+  have hf : Set.range f ⊆ Set.range W.ι := by
+    rw [Scheme.Opens.range_ι]
+    exact subset_rfl
+  let k := IsOpenImmersion.lift W.ι f hf
+  have hk : k ≫ W.ι = f := IsOpenImmersion.lift_fac _ _ _
+  have sq := IsOpenImmersion.isPullback_lift_id f W.ι hf
+  have : Flat k := MorphismProperty.of_isPullback sq.flip ‹Flat f›
+  have : LocallyOfFinitePresentation k :=
+    MorphismProperty.of_isPullback sq.flip ‹LocallyOfFinitePresentation f›
+  have : Surjective k := ⟨fun y ↦ by
+    obtain ⟨x, hx⟩ := y.2
+    exact ⟨x, W.ι.isOpenEmbedding.injective
+      ((congrArg (fun l : X ⟶ Y ↦ l x) hk).trans hx)⟩⟩
+  exact ⟨W, k, hk, rfl, k.singleton_mem_fppfPrecoverage⟩
 
 private lemma cohenMacaulay_sourceMap_comp (D : SliceSituation.{u})
     (hD : cohenMacaulayLocallyOfFinitePresentation D.sourceMap.left)
@@ -972,126 +832,23 @@ private lemma cohenMacaulay_sourceMap_comp (D : SliceSituation.{u})
     cohenMacaulayLocallyOfFinitePresentation
       (pullback.snd (j ≫ D.restriction.hom.mapObjects) D.groupoid.target ≫
         D.groupoid.source).left := by
-  let := cohenMacaulayLocallyOfFinitePresentation_baseChange.{u}
-  let : MorphismProperty.IsLocalAtTarget
-      (@LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) Scheme.fppfPrecoverage :=
-    DCAG.Descent.locallyOfFinitePresentation_isLocalAtTarget_fpqc.of_le
-      Scheme.fppfPrecoverage_le_fpqcPrecoverage
-  let : MorphismProperty.IsLocalAtTarget
-      cohenMacaulayLocallyOfFinitePresentation.{u} Scheme.fppfPrecoverage :=
-    MorphismProperty.IsLocalAtTarget.inf (@LocallyOfFinitePresentation)
-      cohenMacaulayWithLocallyNoetherianFibers
-  let o : D.restriction.groupoid.objects ⟶ D.U' := eqToHom D.restriction.objects_eq
-  let a : D.restriction.groupoid.arrows ⟶ restrictionArrows D.groupoid D.g :=
-    eqToHom D.restriction.arrows_eq
-  have ho : IsIso o := by dsimp only [o]; infer_instance
-  have ha : IsIso a := by dsimp only [a]; infer_instance
-  let j₀ : V ⟶ D.U' := j ≫ o
-  have hs : a ≫ restrictionSource D.groupoid D.g =
-      D.restriction.groupoid.source ≫ o := by
-    rw [D.restriction.source_eq]
-    dsimp only [a, o]
-    simp
-  have ht : D.restriction.groupoid.target ≫ o =
-      a ≫ restrictionTarget D.groupoid D.g := by
-    rw [D.restriction.target_eq]
-    dsimp only [a, o]
-    simp
-  let q : pullback j D.restriction.groupoid.target ⟶
-      pullback j₀ (restrictionTarget D.groupoid D.g) :=
-    pullback.map j D.restriction.groupoid.target j₀
-      (restrictionTarget D.groupoid D.g) (𝟙 _) a o (by simp [j₀]) ht
-  have hqiso : IsIso q :=
-    @pullback.map_isIso _ _ _ _ _ _ _ _ j D.restriction.groupoid.target _ j₀
-      (restrictionTarget D.groupoid D.g) _ (𝟙 _) a o (by simp [j₀]) ht
-      inferInstance ha ho
-  have hq : q ≫ secondSourceMap D.groupoid D.g j₀ =
-      (pullback.snd j D.restriction.groupoid.target ≫
-        D.restriction.groupoid.source) ≫ o := by
-    have h1 : q ≫ pullback.snd j₀ (restrictionTarget D.groupoid D.g) =
-        pullback.snd j D.restriction.groupoid.target ≫ a :=
-      pullback.lift_snd _ _ _
-    calc q ≫ secondSourceMap D.groupoid D.g j₀
-        = (q ≫ pullback.snd j₀ (restrictionTarget D.groupoid D.g)) ≫
-            restrictionSource D.groupoid D.g := (Category.assoc _ _ _).symm
-      _ = (pullback.snd j D.restriction.groupoid.target ≫ a) ≫
-            restrictionSource D.groupoid D.g :=
-          congrArg (· ≫ restrictionSource D.groupoid D.g) h1
-      _ = pullback.snd j D.restriction.groupoid.target ≫
-            (a ≫ restrictionSource D.groupoid D.g) := Category.assoc _ _ _
-      _ = pullback.snd j D.restriction.groupoid.target ≫
-            (D.restriction.groupoid.source ≫ o) :=
-          congrArg (pullback.snd j D.restriction.groupoid.target ≫ ·) hs
-      _ = (pullback.snd j D.restriction.groupoid.target ≫
-            D.restriction.groupoid.source) ≫ o := (Category.assoc _ _ _).symm
-  have hinv : secondSourceMap D.groupoid D.g j₀ =
-      inv q ≫ (pullback.snd j D.restriction.groupoid.target ≫
-        D.restriction.groupoid.source) ≫ o :=
-    (IsIso.inv_hom_id_assoc q (secondSourceMap D.groupoid D.g j₀)).symm.trans
-      (congrArg (inv q ≫ ·) hq)
-  let : IsIso (inv q).left :=
-    inferInstanceAs (IsIso ((Over.forget D.S).map (inv q)))
-  let : IsIso o.left := inferInstanceAs (IsIso ((Over.forget D.S).map o))
-  have key : (inv q).left ≫ (pullback.snd j D.restriction.groupoid.target ≫
-        D.restriction.groupoid.source).left ≫ o.left =
-      (secondSourceMap D.groupoid D.g j₀).left :=
-    congrArg Over.Hom.left hinv.symm
-  have hsecond : cohenMacaulayLocallyOfFinitePresentation
-      (secondSourceMap D.groupoid D.g j₀).left := by
-    have hP := cohenMacaulayLocallyOfFinitePresentation_comp
-      (openImmersion_cohenMacaulayLocallyOfFinitePresentation (inv q).left)
-      (cohenMacaulayLocallyOfFinitePresentation_comp hj
-        (openImmersion_cohenMacaulayLocallyOfFinitePresentation o.left))
-    exact key ▸ hP
-  let f := D.sourceMap.left
-  let : LocallyOfFinitePresentation f := hD.1
-  let : Flat f := flat_of_isCohenMacaulay f hD.2.choose hD.2.choose_spec
-  let W : D.groupoid.objects.left.Opens := ⟨Set.range f, f.isOpenMap.isOpen_range⟩
-  have hfW : Set.range f ⊆ Set.range W.ι := by
-    rw [Scheme.Opens.range_ι]
-    exact Subset.rfl
-  let fW := IsOpenImmersion.lift W.ι f hfW
-  have hfac : fW ≫ W.ι = f := IsOpenImmersion.lift_fac _ _ _
-  have sq := IsOpenImmersion.isPullback_lift_id f W.ι hfW
-  let : Flat fW := MorphismProperty.IsStableUnderBaseChange.of_isPullback sq.flip
-    (inferInstance : Flat f)
-  let : LocallyOfFinitePresentation fW :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback sq.flip
-      (inferInstance : LocallyOfFinitePresentation f)
-  let : Surjective fW := ⟨by
-    intro y
-    obtain ⟨x, hx⟩ := y.2
-    refine ⟨x, W.ι.isOpenEmbedding.injective ?_⟩
-    change (fW ≫ W.ι) x = _
-    rw [hfac]
-    exact hx⟩
-  obtain ⟨k, hk, hPk⟩ := AlgebraicGeometry.descent_to_open_image
-    D.groupoid D.g j₀ Scheme.fppfPrecoverage
-    cohenMacaulayLocallyOfFinitePresentation W fW hfac rfl
-    fW.singleton_mem_fppfPrecoverage hsecond
-  have hP := cohenMacaulayLocallyOfFinitePresentation_comp hPk
+  have := cohenMacaulayLocallyOfFinitePresentation_baseChange.{u}
+  have := isLocalAtTarget_cohenMacaulayLocallyOfFinitePresentation.{u}
+  have : LocallyOfFinitePresentation D.sourceMap.left := hD.1
+  have : Flat D.sourceMap.left := flat_of_isCohenMacaulay _ hD.2.choose hD.2.choose_spec
+  obtain ⟨W, k, hk, hW, hk'⟩ := exists_fppf_factorization_opens D.sourceMap.left
+  obtain ⟨l, hl, hPl⟩ := descent_to_open_image D.groupoid D.g
+    (j ≫ eqToHom D.restriction.objects_eq) Scheme.fppfPrecoverage
+    cohenMacaulayLocallyOfFinitePresentation W k hk hW hk' (cohenMacaulay_secondSourceMap D j hj)
+  have hP := cohenMacaulayLocallyOfFinitePresentation_comp hPl
     (openImmersion_cohenMacaulayLocallyOfFinitePresentation W.ι)
-  rw [hk] at hP
-  have hg : j ≫ D.restriction.hom.mapObjects = j₀ ≫ D.g := by
+  rw [hl] at hP
+  have hg : j ≫ D.restriction.hom.mapObjects =
+      (j ≫ eqToHom D.restriction.objects_eq) ≫ D.g := by
     rw [D.restriction.mapObjects_eq]
     exact (Category.assoc _ _ _).symm
-  let P' (k : V ⟶ D.groupoid.objects) : Prop :=
-    cohenMacaulayLocallyOfFinitePresentation
-      (pullback.snd k D.groupoid.target ≫ D.groupoid.source).left
-  have hh : P' (j₀ ≫ D.g) := hP
-  exact (congrArg P' hg).mpr hh
-
-private lemma zero_le_localDim {X : Type*} [TopologicalSpace X] (x : X) :
-    0 ≤ topologicalKrullDimAt X x := by
-  rw [topologicalKrullDimAt]
-  refine le_iInf fun U => ?_
-  have hne : topologicalKrullDim U.1 ≠ ⊥ := by
-    rw [Ne, topologicalKrullDim_eq_bot_iff_isEmpty]
-    exact fun h => h.elim ⟨x, U.2.1⟩
-  generalize topologicalKrullDim U.1 = d at hne ⊢
-  cases d with
-  | bot => exact (hne rfl).elim
-  | coe a => simp
+  exact (congrArg (fun k : V ⟶ D.groupoid.objects ↦ cohenMacaulayLocallyOfFinitePresentation
+    (pullback.snd k D.groupoid.target ≫ D.groupoid.source).left) hg).mpr hP
 
 private lemma exists_nat_eq_of_bounds {d : WithBot ℕ∞} (h0 : 0 ≤ d)
     {n : ℕ} (hn : d ≤ n) : ∃ m : ℕ, d = m := by
@@ -1134,8 +891,8 @@ private lemma affineCohenMacaulaySlice_nonempty {S : Scheme.{u}} (G : GroupoidSc
   obtain ⟨W, hW, huW, -⟩ := exists_affine_open_nbhd_le ⊤ u (by trivial)
   let V : Over S := Over.mk (W.ι ≫ G.objects.hom)
   let g : V ⟶ G.objects := Over.homMk W.ι
-  let : IsOpenImmersion g.left := (inferInstance : IsOpenImmersion W.ι)
-  let : IsOpenImmersion (pullback.snd g G.target).left :=
+  have : IsOpenImmersion g.left := (inferInstance : IsOpenImmersion W.ι)
+  have : IsOpenImmersion (pullback.snd g G.target).left :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       ((IsPullback.of_hasPullback g G.target).map (Over.forget S))
       (inferInstance : IsOpenImmersion W.ι)
@@ -1157,7 +914,7 @@ private lemma exists_affineCohenMacaulaySlice_smaller {S : Scheme.{u}}
     ∃ A : AffineCohenMacaulaySlice G u, A.dimension <
       topologicalKrullDimAt (G.source.left.fiber u) (sourceFiberIdentity G u) := by
   obtain ⟨n, hn⟩ := sourceFiberIdentity_has_finite_dimension_bound G u
-  obtain ⟨m, hm⟩ := exists_nat_eq_of_bounds (zero_le_localDim _) hn
+  obtain ⟨m, hm⟩ := exists_nat_eq_of_bounds (topologicalKrullDimAt_nonneg _) hn
   obtain ⟨U', g, u', hgu, hAffine, hImm, hLfp, hx, hdrop⟩ :=
     exists_affine_slice_dim_sub_one G u hs ht hu hdim
   let D : SliceSituation := ⟨S, G, U', g, u, u', hgu⟩
@@ -1168,7 +925,7 @@ private lemma exists_affineCohenMacaulaySlice_smaller {S : Scheme.{u}}
   obtain ⟨B, hB, huB, hBW⟩ := exists_affine_open_nbhd_le W u' huW
   let V : Over S := Over.mk (B.ι ≫ U'.hom)
   let j : V ⟶ U' := Over.homMk B.ι
-  let : IsOpenImmersion j.left := (inferInstance : IsOpenImmersion B.ι)
+  have : IsOpenImmersion j.left := (inferInstance : IsOpenImmersion B.ι)
   let v : V.left := ⟨u', huB⟩
   have hjW : Set.range j.left ⊆ W := by
     rintro _ ⟨z, rfl⟩
@@ -1183,13 +940,47 @@ private lemma exists_affineCohenMacaulaySlice_smaller {S : Scheme.{u}}
 
 end
 
-/-- **Stacks Project, Tag 04MZ.** Let `(U, R, s, t, c, e, i)` be a groupoid scheme whose source
-and target maps are Cohen--Macaulay and locally of finite presentation, and let `u` be a finite
-type point of `U`. Then there are an affine scheme `U'` and a morphism `g : U' ⟶ U` which is an
-immersion through `u` and locally of finite presentation, such that `h : U' ×_{g,U,t} R ⟶ U`
-and the source and target maps of the restricted groupoid are again Cohen--Macaulay and locally
-of finite presentation, and the restricted source fibre `F'_u` has at the identity arrow exactly
-the dimension of the restricted stabilizer fibre `G'_u`. -/
+/-- If the source fibre of the restriction along a slice has at the identity another dimension than
+the stabilizer, there is a slice of smaller dimension. -/
+private lemma exists_dimension_lt {S : Scheme.{u}} {G : GroupoidScheme S} {u : G.objects.left}
+    (hu : IsFiniteTypePoint u) (A : AffineCohenMacaulaySlice G u)
+    (hne : A.dimension ≠ topologicalKrullDim A.situation.restrictedStabilizerFiber) :
+    ∃ K : AffineCohenMacaulaySlice G u, K.dimension < A.dimension := by
+  let D := A.situation
+  have : IsImmersion D.g.left := A.immersion
+  have : LocallyOfFinitePresentation D.g.left := A.locallyOfFinitePresentation
+  have hP := restrictedGroupoid_cohenMacaulayLocallyOfFinitePresentation D A.sourceProperty
+  have : LocallyOfFinitePresentation D.restrictedGroupoid.source.left := hP.1.1
+  have : LocallyOfFinitePresentation D.restrictedGroupoid.target.left := hP.2.1
+  have himo := restriction_mapObjects_isImmersion D
+  have hfpo : LocallyOfFinitePresentation D.restriction.hom.mapObjects.left := by
+    rw [D.restriction.mapObjects_eq]
+    exact locallyOfFinitePresentation_comp
+      ((Over.forget S).mapIso (eqToIso D.restriction.objects_eq)).hom D.g.left
+  have hfin : IsFiniteTypePoint D.restrictedObjectPoint :=
+    isFiniteTypePoint_of_immersion D.restriction.hom.mapObjects.left _
+      (by rwa [restriction_mapObjects_point])
+  obtain ⟨E, hE⟩ := exists_affineCohenMacaulaySlice_smaller D.restrictedGroupoid
+    D.restrictedObjectPoint hfin hP.1.2 hP.2.2 <|
+      stabilizerFiber_dim_lt_sourceFiberIdentity_localDim_of_ne _ _
+        fun h ↦ hne ((restriction_fiber_dim_eq D).symm.trans h.symm)
+  have : IsImmersion E.g.left := E.immersion
+  have : LocallyOfFinitePresentation E.g.left := E.locallyOfFinitePresentation
+  refine ⟨⟨E.U', E.g ≫ D.restriction.hom.mapObjects, E.point,
+    (congrArg D.restriction.hom.mapObjects.left E.mapsTo).trans (restriction_mapObjects_point D),
+    E.affine, @IsImmersion.comp _ _ _ E.g.left D.restriction.hom.mapObjects.left E.immersion himo,
+    @locallyOfFinitePresentation_comp _ _ _ E.g.left D.restriction.hom.mapObjects.left
+      E.locallyOfFinitePresentation hfpo,
+    cohenMacaulay_sourceMap_comp D A.sourceProperty E.g E.sourceProperty⟩, ?_⟩
+  exact (composite_restriction_dim_le D E.g E.point E.mapsTo).trans_lt
+    (hE.trans_eq (restriction_fiber_dim_eq D))
+
+/-- Let `(U, R, s, t, c, e, i)` be a groupoid scheme with `s` and `t` Cohen–Macaulay and locally of
+finite presentation, and `u` a point of finite type of `U`.  Then there is an affine `g : U' ⟶ U`,
+an immersion through `u` locally of finite presentation, such that `U' ×_{g,U,t} R ⟶ U` and the
+source and target maps of the restricted groupoid are Cohen–Macaulay and locally of finite
+presentation, and its source fibre over `u` has at the identity the dimension of the stabilizer over
+`u`. -/
 @[stacks 04MZ]
 public theorem exists_affine_slice_dim_eq_stabilizer {S : Scheme.{u}}
     (G : GroupoidScheme S) (u : G.objects.left)
@@ -1225,58 +1016,16 @@ public theorem exists_affine_slice_dim_eq_stabilizer {S : Scheme.{u}}
       topologicalKrullDimAt D.restrictedSourceFiber
           D.sliceIdentityPoints.restrictedSourceIdentity =
         topologicalKrullDim D.restrictedStabilizerFiber := by
-  classical
-  have hnonempty := affineCohenMacaulaySlice_nonempty G u hs
-  obtain ⟨d, ⟨A, rfl⟩, hmin⟩ :=
-    (wellFounded_lt (α := WithBot ℕ∞)).has_min
-      (Set.range (AffineCohenMacaulaySlice.dimension (G := G) (u := u)))
-      (Set.range_nonempty _)
-  let D := A.situation
-  let : IsImmersion D.g.left := A.immersion
-  have hP := restrictedGroupoid_cohenMacaulayLocallyOfFinitePresentation D A.sourceProperty
-  let : LocallyOfFinitePresentation D.restrictedGroupoid.source.left := hP.1.1
-  let : LocallyOfFinitePresentation D.restrictedGroupoid.target.left := hP.2.1
-  have himo := restriction_mapObjects_isImmersion D
-  let := himo
-  have hfinite : AlgebraicGeometry.IsFiniteTypePoint D.restrictedObjectPoint :=
-    isFiniteTypePoint_of_immersion D.restriction.hom.mapObjects.left
-      D.restrictedObjectPoint (by rw [restriction_mapObjects_point]; exact hu)
-  have heq : topologicalKrullDimAt
-      (D.restrictedGroupoid.source.left.fiber D.restrictedObjectPoint)
-      (sourceFiberIdentity D.restrictedGroupoid D.restrictedObjectPoint) =
-        topologicalKrullDim D.restrictedStabilizerFiber := by
-    by_contra hne
-    have hlt := stabilizerFiber_dim_lt_sourceFiberIdentity_localDim_of_ne
-      D.restrictedGroupoid D.restrictedObjectPoint (Ne.symm hne)
-    obtain ⟨E, hE⟩ := exists_affineCohenMacaulaySlice_smaller D.restrictedGroupoid
-      D.restrictedObjectPoint hfinite hP.1.2 hP.2.2 hlt
-    let : IsImmersion E.g.left := E.immersion
-    let : LocallyOfFinitePresentation E.g.left := E.locallyOfFinitePresentation
-    let : LocallyOfFinitePresentation D.g.left := A.locallyOfFinitePresentation
-    have hfpo : LocallyOfFinitePresentation D.restriction.hom.mapObjects.left := by
-      rw [D.restriction.mapObjects_eq]
-      exact locallyOfFinitePresentation_comp
-        ((Over.forget S).mapIso (eqToIso D.restriction.objects_eq)).hom D.g.left
-    let := hfpo
-    let K : AffineCohenMacaulaySlice G u :=
-      ⟨E.U', E.g ≫ D.restriction.hom.mapObjects, E.point,
-        (congrArg D.restriction.hom.mapObjects.left E.mapsTo).trans
-          (restriction_mapObjects_point D), E.affine,
-        @IsImmersion.comp _ _ _ E.g.left D.restriction.hom.mapObjects.left
-          E.immersion himo,
-        @locallyOfFinitePresentation_comp _ _ _ E.g.left
-          D.restriction.hom.mapObjects.left E.locallyOfFinitePresentation hfpo,
-        cohenMacaulay_sourceMap_comp D A.sourceProperty E.g E.sourceProperty⟩
-    apply hmin K.dimension ⟨K, rfl⟩
-    have hcomp := composite_restriction_dim_le D E.g E.point E.mapsTo
-    have hstrict := hcomp.trans_lt hE
-    rw [restriction_fiber_dim_eq D] at hstrict
-    exact hstrict
+  have := affineCohenMacaulaySlice_nonempty G u hs
+  obtain ⟨_, ⟨A, rfl⟩, hmin⟩ := (wellFounded_lt (α := WithBot ℕ∞)).has_min
+    (Set.range (AffineCohenMacaulaySlice.dimension (G := G) (u := u))) (Set.range_nonempty _)
+  have hP := restrictedGroupoid_cohenMacaulayLocallyOfFinitePresentation A.situation
+    A.sourceProperty
   refine ⟨A.U', A.g, A.point, A.mapsTo, A.affine, A.immersion,
     A.locallyOfFinitePresentation, A.sourceProperty.1, A.sourceProperty.2,
     hP.1.1, hP.1.2, hP.2.1, hP.2.2, ?_⟩
-  exact (restriction_fiber_dim_eq D).symm.trans heq
+  by_contra hne
+  obtain ⟨K, hK⟩ := exists_dimension_lt hu A hne
+  exact hmin K.dimension ⟨K, rfl⟩ hK
 
 end AlgebraicGeometry
-
-end

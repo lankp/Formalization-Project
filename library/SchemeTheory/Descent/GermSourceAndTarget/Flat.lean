@@ -2,62 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/GermSourceAndTarget/Flat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.RingTheory.RingHom.Flat
-public import Mathlib.Topology.Category.TopCat.OpenNhds
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOnSpaces.PresheafOfModules.StalkMap
 public import SchemeTheory.Descent.Germ.Flat
 public import SchemeTheory.Descent.Germ.Local
-public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
 public import SchemeTheory.MoreOnFlatness.Morphisms.FlatMorphisms.EtaleBase
-public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.PullbackFlatness
-public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import Preliminaries.SheavesOnSpaces.PresheafOfModules.StalkMap
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
+public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
 
 /-!
-# Flatness at a point is étale local on the source and target
+# Flatness of a morphism of germs is étale local on the source and the target
 
-A morphism of germs of schemes is flat when some representing morphism on an open
-neighbourhood of the distinguished point induces a flat map of local rings there. This file
-proves that this property is unchanged along étale changes of both the source and the target
-germ, so that it is étale local on the source and target in the sense of
-`AlgebraicGeometry.MorphismOfGerms.IsEtaleLocalOnSourceAndTarget`.
-
-The proof reduces the two directions of an étale square to the two composition statements for
-flatness of a module over a base: flatness over the target is unchanged when the base is
-replaced by an étale intermediate scheme, and it is unchanged under pullback along a flat
-morphism. Both are applied to the structure sheaf of the source regarded as a module over
-itself, which identifies them with flatness of the stalk map.
-
-## Main definitions
-
-No new definitions are introduced: flatness of a morphism of germs is
-`AlgebraicGeometry.MorphismOfGerms.IsFlat`, which this file imports.
+A morphism of germs is flat if a representative is flat at the distinguished point. This does not
+change under étale morphisms to the source and the target germ.
 
 ## Main results
 
-* `AlgebraicGeometry.MorphismOfGerms.isEtaleLocalOnSourceAndTarget_isFlat`: flatness of the
-  map on local rings of a morphism of germs is étale local on the source and target.
-
-## Implementation notes
-
-The map on local rings of a germ morphism is represented by the stalk map of any representative
-on a neighbourhood of the distinguished point. Flatness is expressed by the *existence* of a
-representative with flat stalk map, which avoids choosing a representative in the definition;
-that this is independent of the representative is the content of the private lemma
-transporting flatness along agreement near the distinguished point.
-
-Flatness of the stalk map of a morphism of schemes is matched with flatness of the structure
-sheaf as a module over the base through a linear equivalence between the stalk of the unit
-sheaf of modules and the stalk of the structure sheaf; this is needed because the two
-predicates are stated for different objects, one for a morphism of ringed spaces and one for a
-module over it.
+* `AlgebraicGeometry.MorphismOfGerms.isEtaleLocalOnSourceAndTarget_isFlat`: the statement above.
+* `AlgebraicGeometry.MorphismOfGerms.flat_stalkMap_iff_isFlatOverAt_unit`: a morphism of schemes is
+  flat at a point if and only if the structure sheaf of the source, as a module, is flat over the
+  target there.
 
 ## References
 
@@ -74,19 +40,18 @@ namespace AlgebraicGeometry
 
 namespace MorphismOfGerms
 
-section Helpers
+section Schemes
 
-/-- A section of the structure presheaf, read as a section of the structure presheaf regarded
-as a module over itself.  The two carriers are the same type; recording the identification
-keeps the statements below well-typed without unfolding `PresheafOfModules.unit`. -/
+/-- A section of the structure presheaf as a section of `PresheafOfModules.unit`; both types are the
+same. -/
 private def unitSection {X : TopCat.{u}} (R : TopCat.Presheaf CommRingCat.{u} X)
     (U : Opens X) :
     ToType (R.obj (Opposite.op U)) ≃
       ToType ((PresheafOfModules.unit (R ⋙ forget₂ _ RingCat.{u})).obj (Opposite.op U)) :=
   Equiv.refl _
 
-/-- The same identification, read through the underlying presheaf of abelian groups, which is
-the spelling the germ map uses. -/
+/-- A section of the structure presheaf as a section of the presheaf of abelian groups of
+`PresheafOfModules.unit`; both types are the same. -/
 private def unitSectionPresheaf {X : TopCat.{u}} (R : TopCat.Presheaf CommRingCat.{u} X)
     (U : Opens X) :
     ToType (R.obj (Opposite.op U)) ≃
@@ -141,8 +106,7 @@ private lemma unitGerm_zero {X : TopCat.{u}} (R : TopCat.Presheaf CommRingCat.{u
       U x hxU (unitSectionPresheaf R U 0) = 0 := by
   rw [unitSectionPresheaf_zero, map_zero]
 
-/-- The stalk of the structure presheaf regarded as a module over itself is free of rank one on
-the germ of the unit section. -/
+/-- The stalk of `PresheafOfModules.unit R` is the stalk of `R`. -/
 private noncomputable def unitStalkLinearEquiv {X : TopCat.{u}}
     (R : TopCat.Presheaf CommRingCat.{u} X) (x : X) :
     ToType (R.stalk x) ≃ₗ[ToType (R.stalk x)]
@@ -178,8 +142,8 @@ private noncomputable def unitStalkLinearEquiv {X : TopCat.{u}}
       exact ⟨R.germ U x hxU ((unitSectionPresheaf R U).symm m₀), by
         rw [key, Equiv.apply_symm_apply]; exact hm₀⟩
 
-/-- Flatness of a morphism of ringed spaces at a point is flatness over the target of the
-structure sheaf, regarded as a module over itself, at that point. -/
+/-- A morphism of ringed spaces is flat at `x` if and only if the structure sheaf of its source, as
+a module, is flat over the target at `x`. -/
 private lemma isFlatAt_iff_isFlatOverAt_unit {T U : RingedSpace.{u}} (f : T ⟶ U) (x : T) :
     IsFlatAt f x ↔ IsFlatOverAt f (SheafOfModules.unit (structureSheafRing T)) x := by
   let M : PresheafOfModules.{u} (T.presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u}) :=
@@ -205,35 +169,34 @@ private lemma isFlatAt_iff_isFlatOverAt_unit {T U : RingedSpace.{u}} (f : T ⟶ 
         (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) M.presheaf x) := hf
     exact Module.Flat.of_linearEquiv e'.symm
 
-/-- Flatness of the stalk map of a morphism of schemes at a point is flatness over the target
-of the structure sheaf, regarded as a module over itself, at that point. -/
-public lemma flat_stalkMap_iff_isFlatOverAt_unit {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) :
+/-- The stalk map of a morphism of schemes at `x` is flat if and only if the structure sheaf of its
+source, as a module, is flat over the target at `x`. -/
+lemma flat_stalkMap_iff_isFlatOverAt_unit {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) :
     (f.stalkMap x).hom.Flat ↔
       IsFlatOverAt f.toLRSHom.toShHom (SheafOfModules.unit X.ringCatSheaf) x := by
   change IsFlatAt f.toLRSHom.toShHom x ↔ _
   exact isFlatAt_iff_isFlatOverAt_unit f.toLRSHom.toShHom x
 
-/-- Flatness of the stalk map of a representative of a morphism of germs at the distinguished
-point. -/
+/-- The stalk map of a representative at the distinguished point is flat. -/
 private abbrev RepresentativeFlat {X Y : GermOfScheme.{u}} (f : Representative X Y) : Prop :=
   (f.hom.stalkMap ⟨X.point, f.mem_source⟩).hom.Flat
 
-/-- Flatness of a stalk map only depends on the point through its identity. -/
+/-- Flatness of the stalk maps at equal points. -/
 private lemma flat_stalkMap_congr_point {X Y : Scheme.{u}} (f : X ⟶ Y)
     (x x' : X) (h : x = x') :
     (f.stalkMap x).hom.Flat ↔ (f.stalkMap x').hom.Flat := by
   cases h
   rfl
 
-/-- Flatness of a stalk map only depends on the morphism through its identity. -/
+/-- Flatness of the stalk maps of equal morphisms. -/
 private lemma flat_stalkMap_congr_hom {X Y : Scheme.{u}}
     (f g : X ⟶ Y) (h : f = g) (x : X) :
     (f.stalkMap x).hom.Flat ↔ (g.stalkMap x).hom.Flat := by
   cases h
   rfl
 
-/-- Restricting a representative to a smaller neighbourhood does not change flatness at the
-distinguished point. -/
+/-- A representative is flat at the distinguished point if and only if its restriction to a smaller
+neighbourhood is. -/
 private lemma representativeFlat_restrictRepresentative {X Y : GermOfScheme.{u}}
     (f : Representative X Y) (U : X.scheme.Opens)
     (hxU : X.point ∈ U) (hU : U ≤ f.source) :
@@ -252,7 +215,8 @@ private lemma representativeFlat_restrictRepresentative {X Y : GermOfScheme.{u}}
   exact (RingHom.Flat.comp_iff_of_bijective_left (f := (f.hom.stalkMap (i xU)).hom) hbij).trans
     (flat_stalkMap_congr_point f.hom (i xU) _ (Scheme.homOfLE_apply' hU X.point hxU))
 
-/-- Representatives agreeing near the distinguished point are simultaneously flat there. -/
+/-- Of two representatives that agree near the distinguished point, one is flat there if and only if
+the other is. -/
 private lemma representativeFlat_congr_agreeNear {X Y : GermOfScheme.{u}}
     (f g : Representative X Y) (h : f.AgreeNear g) :
     RepresentativeFlat f ↔ RepresentativeFlat g := by
@@ -262,9 +226,8 @@ private lemma representativeFlat_congr_agreeNear {X Y : GermOfScheme.{u}}
   rw [← representativeFlat_restrictRepresentative f U hxU hUf,
     ← representativeFlat_restrictRepresentative g U hxU hUg, heq]
 
-/-- Along a flat morphism of schemes, the pullback of the structure sheaf of the target is the
-structure sheaf of the source. -/
-private noncomputable def pullbackUnitIso {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f] :
+/-- The pullback of the structure sheaf along a morphism of schemes is the structure sheaf. -/
+private noncomputable def pullbackUnitIso {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (modulePullback f.toLRSHom.toShHom).obj (SheafOfModules.unit Y.ringCatSheaf) ≅
       SheafOfModules.unit X.ringCatSheaf := by
   let f' : X.toRingedSpace ⟶ Y.toRingedSpace := f.toLRSHom.toShHom
@@ -275,8 +238,21 @@ private noncomputable def pullbackUnitIso {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat
   have : IsIso α := by dsimp [α]; infer_instance
   exact (asIso α :)
 
-/-- Flatness over the target at a point transfers along an isomorphism of modules on a ringed
-space. -/
+/-- An isomorphism of sheaves of modules is bijective on stalks. -/
+private lemma bijective_stalkMapLinear_of_iso {Y : RingedSpace.{u, u}}
+    {G G' : SheafOfModules.{u} (structureSheafRing Y)} (e : G ≅ G') (y : Y) :
+    Function.Bijective (stalkMapLinear (R := Y.presheaf) G.val G'.val e.hom.val y) := by
+  let eP : G.val ≅ G'.val :=
+    { hom := e.hom.val
+      inv := e.inv.val
+      hom_inv_id := congrArg (fun φ : G ⟶ G ↦ φ.val) e.hom_inv_id
+      inv_hom_id := congrArg (fun φ : G' ⟶ G' ↦ φ.val) e.inv_hom_id }
+  let q := (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).mapIso
+    ((PresheafOfModules.toPresheaf (Y.presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u})).mapIso eP)
+  change Function.Bijective (ConcreteCategory.hom q.hom)
+  exact ConcreteCategory.bijective_of_isIso q.hom
+
+/-- If `G ≅ G'` and `G` is flat over `S` at `y`, then so is `G'`. -/
 private lemma isFlatOverAt_of_iso {Y S : RingedSpace.{u, u}}
     (p : Y ⟶ S) {G G' : SheafOfModules.{u} (structureSheafRing Y)}
     (e : G ≅ G') (y : Y) (hG : IsFlatOverAt p G y) : IsFlatOverAt p G' y := by
@@ -295,17 +271,7 @@ private lemma isFlatOverAt_of_iso {Y S : RingedSpace.{u, u}}
   let : Module.Flat (S.presheaf.stalk (p.hom.base y))
       (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) M.presheaf y) := hG
   let eL := stalkMapLinear M N e.hom.val y
-  have hbij : Function.Bijective eL := by
-    let eP : M ≅ N :=
-      { hom := e.hom.val
-        inv := e.inv.val
-        hom_inv_id := congrArg (fun φ : G ⟶ G => φ.val) e.hom_inv_id
-        inv_hom_id := congrArg (fun φ : G' ⟶ G' => φ.val) e.inv_hom_id }
-    let qIso := (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).mapIso
-      ((PresheafOfModules.toPresheaf (Y.presheaf ⋙
-        forget₂ CommRingCat.{u} RingCat.{u})).mapIso eP)
-    change Function.Bijective (ConcreteCategory.hom qIso.hom)
-    exact (ConcreteCategory.isIso_iff_bijective qIso.hom).mp (Iso.isIso_hom qIso)
+  have hbij : Function.Bijective eL := bijective_stalkMapLinear_of_iso e y
   let eY : (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) M.presheaf y) ≃ₗ[
       S.presheaf.stalk (p.hom.base y)]
       (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) N.presheaf y) :=
@@ -316,15 +282,13 @@ private lemma isFlatOverAt_of_iso {Y S : RingedSpace.{u, u}}
         exact eL.map_smul _ _ }
   exact Module.Flat.of_linearEquiv eY.symm
 
-/-- Flatness over the target at a point is invariant under an isomorphism of modules on a
-ringed space. -/
+/-- For `G ≅ G'`, `G` is flat over `S` at `y` if and only if `G'` is. -/
 private lemma isFlatOverAt_iff_of_iso {Y S : RingedSpace.{u, u}}
     (p : Y ⟶ S) {G G' : SheafOfModules.{u} (structureSheafRing Y)}
     (e : G ≅ G') (y : Y) : IsFlatOverAt p G y ↔ IsFlatOverAt p G' y :=
   ⟨isFlatOverAt_of_iso p e y, isFlatOverAt_of_iso p e.symm y⟩
 
-/-- Flatness of a stalk map is unchanged when the target is replaced by an étale intermediate
-scheme. -/
+/-- For `g` étale, `f ≫ g` is flat at `x` if and only if `f` is. -/
 private lemma flat_stalkMap_comp_right_iff {X Y Z : Scheme.{u}}
     (f : X ⟶ Y) (g : Y ⟶ Z) [Etale g] (x : X) :
     ((f ≫ g).stalkMap x).hom.Flat ↔ (f.stalkMap x).hom.Flat := by
@@ -333,7 +297,7 @@ private lemma flat_stalkMap_comp_right_iff {X Y Z : Scheme.{u}}
   rw [flat_stalkMap_iff_isFlatOverAt_unit, flat_stalkMap_iff_isFlatOverAt_unit]
   exact isFlatOverAt_comp_iff_of_etale f g (SheafOfModules.unit X.ringCatSheaf) x
 
-/-- Flatness of a stalk map is unchanged when the source is replaced by an étale cover of it. -/
+/-- For `a` étale, `a ≫ f` is flat at `x` if and only if `f` is flat at `a x`. -/
 private lemma flat_stalkMap_comp_left_iff {X Y Z : Scheme.{u}}
     (a : X ⟶ Y) (f : Y ⟶ Z) [Etale a] (x : X) :
     ((a ≫ f).stalkMap x).hom.Flat ↔ (f.stalkMap (a x)).hom.Flat := by
@@ -344,8 +308,8 @@ private lemma flat_stalkMap_comp_left_iff {X Y Z : Scheme.{u}}
       (isFlatOverAt_iff_modulePullback_isFlatOverAt a f G x (Flat.stalkMap a x)).symm.trans
         (flat_stalkMap_iff_isFlatOverAt_unit f (a x)).symm
 
-/-- In a commutative square of schemes with étale vertical arrows, the horizontal arrows have
-simultaneously flat stalk maps at corresponding points. -/
+/-- In a commutative square with `a` and `b` étale, `h` is flat at `a x` if and only if `h'` is flat
+at `x`. -/
 private lemma flat_stalkMap_iff_of_etale_square
     {U' U V' V : Scheme.{u}}
     (a : U' ⟶ U) (b : V' ⟶ V) (h' : U' ⟶ V') (h : U ⟶ V)
@@ -358,17 +322,15 @@ private lemma flat_stalkMap_iff_of_etale_square
       flat_stalkMap_congr_hom (a ≫ h) (h' ≫ b) hsq x
     _ ↔ (h'.stalkMap x).hom.Flat := flat_stalkMap_comp_right_iff h' b x
 
-/-- Precomposing a representative with an étale representative does not change flatness at the
-distinguished point. -/
+/-- For an étale representative `a`, the composite of `a` and `r` is flat at the distinguished point
+if and only if `r` is. -/
 private lemma representativeFlat_compRepresentative_left
     {X Y Z : GermOfScheme.{u}}
     (a : Representative X Y) (r : Representative Y Z) [Etale a.hom] :
     RepresentativeFlat (compRepresentative a r) ↔ RepresentativeFlat r := by
   let c := compRepresentative a r
   let k := (a.source.ι.isoImage (a.hom ⁻¹ᵁ r.source)).inv ≫ (a.hom ∣_ r.source)
-  have hk : k ≫ r.hom = c.hom := by
-    dsimp [k, c, compRepresentative]
-    rfl
+  have hk : k ≫ r.hom = c.hom := rfl
   have hp : k ⟨X.point, c.mem_source⟩ = ⟨Y.point, r.mem_source⟩ := by
     apply Subtype.ext
     change r.source.ι ((a.hom ∣_ r.source)
@@ -386,8 +348,8 @@ private lemma representativeFlat_compRepresentative_left
   exact (flat_stalkMap_iff_of_etale_square k (𝟙 Z.scheme) c.hom r.hom
     (by rw [hk]; rfl) x).symm
 
-/-- Postcomposing a representative with an étale representative does not change flatness at
-the distinguished point. -/
+/-- For an étale representative `b`, the composite of `r` and `b` is flat at the distinguished point
+if and only if `r` is. -/
 private lemma representativeFlat_compRepresentative_right
     {X Y Z : GermOfScheme.{u}}
     (r : Representative X Y) (b : Representative Y Z) [Etale b.hom] :
@@ -403,9 +365,7 @@ private lemma representativeFlat_compRepresentative_right
       _ = (r.source.ι.isoImage W).inv ≫ ((r.hom ∣_ b.source) ≫ b.source.ι) := by
         rw [morphismRestrict_ι]
       _ = j ≫ b.source.ι := by simp [j, Category.assoc]
-  have hcomp : j ≫ b.hom = c.hom := by
-    dsimp [j, c, W, compRepresentative]
-    rfl
+  have hcomp : j ≫ b.hom = c.hom := rfl
   let x : c.source.toScheme := ⟨X.point, c.mem_source⟩
   have hinc : i ≫ r.source.ι = c.source.ι := by
     dsimp [i, c, W, compRepresentative]
@@ -415,7 +375,7 @@ private lemma representativeFlat_compRepresentative_right
     apply Subtype.ext
     change r.source.ι (i x) = X.point
     exact (Scheme.Hom.comp_apply i r.source.ι x).symm.trans
-      (congrArg (fun m : c.source.toScheme ⟶ X.scheme => m x) hinc)
+      (congrArg (fun m : c.source.toScheme ⟶ X.scheme ↦ m x) hinc)
   have : Etale i := by dsimp [i]; infer_instance
   change (c.hom.stalkMap x).hom.Flat ↔ (r.hom.stalkMap ⟨X.point, r.mem_source⟩).hom.Flat
   rw [← hi]
@@ -423,11 +383,12 @@ private lemma representativeFlat_compRepresentative_right
     ((flat_stalkMap_comp_right_iff j b.hom x).trans
       (flat_stalkMap_iff_of_etale_square i b.source.ι j r.hom hsquare x).symm)
 
-end Helpers
+end Schemes
 
-section Helpers
+section Germs
 
-/-- Flatness of a morphism of germs is flatness of any one of its representatives. -/
+/-- A morphism of germs is flat if and only if a given representative is flat at the distinguished
+point. -/
 private lemma isFlat_iff_representativeFlat {X Y : GermOfScheme.{u}}
     (f : MorphismOfGerms X Y) (g : Representative X Y) (hg : mk g = f) :
     IsFlat f ↔ RepresentativeFlat g := by
@@ -435,7 +396,7 @@ private lemma isFlat_iff_representativeFlat {X Y : GermOfScheme.{u}}
   rintro ⟨g', rfl, hflat⟩
   exact (representativeFlat_congr_agreeNear g' g (mk_eq_mk_iff.mp hg.symm)).mp hflat
 
-/-- Precomposing with an étale morphism of germs does not change flatness. -/
+/-- For `a` étale, `comp a h` is flat if and only if `h` is. -/
 private lemma isFlat_comp_left_iff
     {X Y Z : GermOfScheme.{u}} (a : MorphismOfGerms X Y) (h : MorphismOfGerms Y Z)
     (ha : IsEtale a) : IsFlat (comp a h) ↔ IsFlat h := by
@@ -447,7 +408,7 @@ private lemma isFlat_comp_left_iff
   rw [isFlat_iff_representativeFlat (comp a h) c hc,
     isFlat_iff_representativeFlat h r hr, representativeFlat_compRepresentative_left aR r]
 
-/-- Postcomposing with an étale morphism of germs does not change flatness. -/
+/-- For `b` étale, `comp h b` is flat if and only if `h` is. -/
 private lemma isFlat_comp_right_iff
     {X Y Z : GermOfScheme.{u}} (h : MorphismOfGerms X Y) (b : MorphismOfGerms Y Z)
     (hb : IsEtale b) : IsFlat (comp h b) ↔ IsFlat h := by
@@ -459,10 +420,9 @@ private lemma isFlat_comp_right_iff
   rw [isFlat_iff_representativeFlat (comp h b) c hc,
     isFlat_iff_representativeFlat h r hr, representativeFlat_compRepresentative_right r bR]
 
-end Helpers
+end Germs
 
-/-- Flatness of the map on local rings of a morphism of germs is étale local on
-both source and target. -/
+/-- Flatness of morphisms of germs is étale local on the source and the target. -/
 @[stacks 04ND]
 theorem isEtaleLocalOnSourceAndTarget_isFlat :
     IsEtaleLocalOnSourceAndTarget (@IsFlat.{u}) := by

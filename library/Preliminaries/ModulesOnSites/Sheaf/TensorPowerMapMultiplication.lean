@@ -2,58 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorPowerMapMultiplication.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerCoherenceUnique
-public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerMapSuccessor
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerIntegerCoherence
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerRestriction
+import Preliminaries.ModulesOnSites.Sheaf.TensorPowerCoherenceUnique
+import Preliminaries.ModulesOnSites.Sheaf.TensorPowerMapSuccessor
 
 /-!
-# The comparison of tensor powers along a functor is multiplicative
+# Tensor powers along a functor that respects tensor products
 
-Let `L` be an invertible sheaf of modules on a ringed site and let `R` be a functor to sheaves of
-modules on a second ringed site, equipped with a tensorator `R(M ⊗ N) ≅ R M ⊗ R N` and an
-identification `R 𝒪 ≅ 𝒪'` of the structure sheaves.
-`DCAG.SheafOfModules.TensorPower.mapTensorPowerIso` compares the integral tensor powers,
-`R(L^{⊗ n}) ≅ (R L)^{⊗ n}`. This file transports the coherent multiplication
-`L^{⊗ n} ⊗ L^{⊗ m} ≅ L^{⊗ (n + m)}` along that comparison, shows that the transported family
-satisfies the normalisations of a coherent multiplication, and deduces that the comparison
-carries the coherent multiplication for `L` to the one for `R L`.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.TensorPower.tensorPowerComparison`: the comparison
-  `R(L^{⊗ n}) ≅ (R L)^{⊗ n}`, i.e. `mapTensorPowerIso` for the tensorator restricted to the
-  second slot.
-* `DCAG.SheafOfModules.TensorPower.mulIsoOfComparison`: the transported multiplication
-  `(R L)^{⊗ n} ⊗ (R L)^{⊗ m} ≅ (R L)^{⊗ (n + m)}`.
-* `DCAG.SheafOfModules.TensorPower.IsNaturalLeft`, `IsNaturalRight`, `IsLeftUnital`,
-  `IsRightUnital`, `IsAssociative` and `IsSymmetric`: the compatibilities of the tensorator with
-  the naturality, unit, associativity and symmetry constraints of the tensor product.
-* `DCAG.SheafOfModules.TensorPower.tensorPowerCoherenceOfComparison`: the transported family,
-  bundled as a `TensorPowerCoherence` for `R L`.
-
-## Main results
-
-* `DCAG.SheafOfModules.TensorPower.tensorPowerComparison_reindex`: the comparison commutes with
-  reindexing along an equality of exponents.
-* `DCAG.SheafOfModules.TensorPower.mulIsoOfComparison_zero_right`,
-  `mulIsoOfComparison_zero_left`, `mulIsoOfComparison_one_right`, `mulIsoOfComparison_assoc` and
-  `mulIsoOfComparison_comm`: the five normalisations of a coherent multiplication for the
-  transported multiplication.
-* `DCAG.SheafOfModules.TensorPower.mapTensorPowerIso_mul_zero_right`: the comparison carries
-  the coherent multiplication in degree `(n, 0)` to the right unit constraint.
-* `DCAG.SheafOfModules.TensorPower.mulIsoOfComparison_eq` and
-  `map_coherentMulIso_tensorPowerComparison`: the comparison of integral tensor powers is
-  multiplicative — it carries the coherent multiplication for `L` to the one for `R L`, in every
-  pair of degrees.
+Let `R` be a functor between categories of sheaves of modules with isomorphisms `R(A ⊗ N) ≅ R(A) ⊗
+R(N)` and `R(O) ≅ O'` that respect the associators, unitors and braidings.
 
 ## References
 
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
-* [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
 -/
 
 @[expose] public noncomputable section
@@ -75,53 +41,47 @@ section Transfer
 
 variable {M : Type u} [Category.{v} M] [MonoidalCategory M]
 
-/-- Transfer of the right unit constraint: whiskering an isomorphism onto the unit and then
-using the unit constraint is the unit constraint followed by the isomorphism. -/
+/-- The right unitor after a morphism to the unit. -/
 @[reassoc]
-public theorem whiskerLeft_rightUnitor_transfer {A B Z : M} (f : A ⟶ B) (g : Z ⟶ 𝟙_ M) :
+theorem whiskerLeft_rightUnitor_transfer {A B Z : M} (f : A ⟶ B) (g : Z ⟶ 𝟙_ M) :
     (A ◁ g) ≫ (ρ_ A).hom ≫ f = (f ⊗ₘ g) ≫ (ρ_ B).hom := by
   rw [tensorHom_def', Category.assoc, MonoidalCategory.rightUnitor_naturality]
 
-/-- Transfer of the left unit constraint: whiskering a morphism into the unit on the left and
-then using the unit constraint is a tensor product of morphisms followed by the unit
-constraint. -/
+/-- The left unitor after a morphism to the unit. -/
 @[reassoc]
-public theorem whiskerRight_leftUnitor_transfer {A B Z : M} (f : A ⟶ B) (g : Z ⟶ 𝟙_ M) :
+theorem whiskerRight_leftUnitor_transfer {A B Z : M} (f : A ⟶ B) (g : Z ⟶ 𝟙_ M) :
     (g ▷ A) ≫ (λ_ A).hom ≫ f = (g ⊗ₘ f) ≫ (λ_ B).hom := by
   rw [tensorHom_def, Category.assoc, MonoidalCategory.leftUnitor_naturality]
 
-/-- Transfer of a factorised whiskering: whiskering a composite on the left and then whiskering
-on the right splits as a tensor product of morphisms followed by the remaining whiskering. -/
+/-- Tensor products of a composition and of a morphism exchange. -/
 @[reassoc]
-public theorem whiskerLeft_whiskerRight_transfer {A B Z Z' W : M} (f : A ⟶ B) (h : Z ⟶ Z')
+theorem whiskerLeft_whiskerRight_transfer {A B Z Z' W : M} (f : A ⟶ B) (h : Z ⟶ Z')
     (k : Z' ⟶ W) : (A ◁ (h ≫ k)) ≫ (f ▷ W) = (f ⊗ₘ h) ≫ (B ◁ k) := by
   rw [MonoidalCategory.whiskerLeft_comp, Category.assoc, whisker_exchange, tensorHom_def',
     Category.assoc]
 
-/-- Absorbing a left whiskering into the second factor of a tensor product of morphisms. -/
+/-- `(A ⊗ x) ≫ (f ⊗ y) = f ⊗ (x ≫ y)`. -/
 @[reassoc]
-public theorem whiskerLeft_comp_tensorHom {A B Z Z' W : M} (f : A ⟶ B) (x : Z ⟶ Z') (y : Z' ⟶ W) :
+theorem whiskerLeft_comp_tensorHom {A B Z Z' W : M} (f : A ⟶ B) (x : Z ⟶ Z') (y : Z' ⟶ W) :
     (A ◁ x) ≫ (f ⊗ₘ y) = f ⊗ₘ (x ≫ y) := by
   rw [← MonoidalCategory.id_tensorHom, MonoidalCategory.tensorHom_comp_tensorHom,
     Category.id_comp]
 
-/-- Absorbing a right whiskering into the first factor of a tensor product of morphisms. -/
+/-- `(x ⊗ Z) ≫ (f ⊗ y) = (x ≫ f) ⊗ y`. -/
 @[reassoc]
-public theorem whiskerRight_comp_tensorHom {A A' B Z W : M} (x : A ⟶ A') (f : A' ⟶ B)
+theorem whiskerRight_comp_tensorHom {A A' B Z W : M} (x : A ⟶ A') (f : A' ⟶ B)
     (y : Z ⟶ W) : (x ▷ Z) ≫ (f ⊗ₘ y) = (x ≫ f) ⊗ₘ y := by
   rw [← MonoidalCategory.tensorHom_id, MonoidalCategory.tensorHom_comp_tensorHom,
     Category.id_comp]
 
-/-- Absorbing a left whiskering after a tensor product of morphisms. -/
+/-- `(f ⊗ g) ≫ (B ⊗ k) = f ⊗ (g ≫ k)`. -/
 @[reassoc]
-public theorem tensorHom_comp_whiskerLeft {A B Z Z' W : M} (f : A ⟶ B) (g : Z ⟶ Z')
+theorem tensorHom_comp_whiskerLeft {A B Z Z' W : M} (f : A ⟶ B) (g : Z ⟶ Z')
     (k : Z' ⟶ W) : (f ⊗ₘ g) ≫ (B ◁ k) = f ⊗ₘ (g ≫ k) := by
   rw [← MonoidalCategory.id_tensorHom, MonoidalCategory.tensorHom_comp_tensorHom,
     Category.comp_id]
 
-/-- A square `b ≫ t ≫ μ = c ≫ p` with `c = c₁ ≫ s`, a square for `s ≫ p`, a naturality square
-in the second slot and factorisations of `r` and `t` combine to
-`(b ≫ t) ≫ μ = (b ≫ t) ≫ t₀ ≫ s'`. -/
+/-- The square of the multiplication with the first power, composed from smaller squares. -/
 private theorem oneRight_transfer {S A N A' N' Q S₁ S₂ L : M} {b : S ⟶ A ⊗ N}
     {t : A ⊗ N ⟶ A' ⊗ N'} {μ : A' ⊗ N' ⟶ Q} {c : S ⟶ S₂} {c₁ : S ⟶ S₁} {s : S₁ ⟶ S₂}
     {p : S₂ ⟶ Q} {b₁ : S₁ ⟶ A ⊗ L} {pₙ : A ⟶ A'} {s' : A' ⊗ L ⟶ Q} {r : N ⟶ L}
@@ -134,8 +94,7 @@ private theorem oneRight_transfer {S A N A' N' Q S₁ S₂ L : M} {b : S ⟶ A �
   rw [hspec, hc, Category.assoc, hsucc, reassoc_of% hnat, hr, ht, ht₀,
     whiskerLeft_whiskerRight_transfer_assoc]
 
-/-- Two squares around a naturality square in the first slot compose to
-`b ≫ (x ⊗ₘ pₖ) ≫ (μ ▷ D) ≫ μ₂ = c' ≫ c₂ ≫ p₂`. -/
+/-- The left side of the associativity law, composed from smaller squares. -/
 private theorem assocLeft_transfer {S A B C D E A₂ S₂ Y G : M} {b : S ⟶ A ⊗ B} {x : A ⟶ C}
     {pₖ : B ⟶ D} {μ : C ⟶ E} {μ₂ : E ⊗ D ⟶ G} {c : A ⟶ A₂} {p : A₂ ⟶ E} {c' : S ⟶ S₂}
     {b₂ : S₂ ⟶ A₂ ⊗ B} {c₂ : S₂ ⟶ Y} {p₂ : Y ⟶ G}
@@ -144,8 +103,7 @@ private theorem assocLeft_transfer {S A B C D E A₂ S₂ Y G : M} {b : S ⟶ A 
   rw [tensorHom_comp_whiskerRight_assoc, h₁, ← whiskerRight_comp_tensorHom, Category.assoc,
     reassoc_of% h₂, h₃]
 
-/-- A square for the associator, two squares around a naturality square in the second slot and a
-reindexing square compose to an evaluation of the right-hand side of an associativity law. -/
+/-- The right side of the associativity law, composed from smaller squares. -/
 private theorem assocRight_transfer {S AB A B C A' B' C' BC K NK T S' S'' X Y Y' : M}
     {b : S ⟶ AB ⊗ C} {bₙₘ : AB ⟶ A ⊗ B} {pₙ : A ⟶ A'} {pₘ : B ⟶ B'} {pₖ : C ⟶ C'}
     {μₘₖ : B' ⊗ C' ⟶ K} {μₙ : A' ⊗ K ⟶ NK} {ε : NK ⟶ T} {a : S ⟶ S'} {bₙ : S' ⟶ A ⊗ BC}
@@ -164,8 +122,7 @@ private theorem assocRight_transfer {S AB A B C A' B' C' BC K NK T S' S'' X Y Y'
   simp only [Category.assoc]
   rw [reassoc_of% hnat, reassoc_of% hn, hre]
 
-/-- An associativity law follows from evaluations `hL` and `hR` of its two sides, once the tensor
-products of morphisms and the associativity constraint are written in the monoidal structure. -/
+/-- The associativity law follows from those of the two sides. -/
 private theorem assoc_transfer {S AB A B C A' B' C' E K NK G : M} {b : S ⟶ AB ⊗ C}
     {τ : AB ⊗ C ⟶ (A' ⊗ B') ⊗ C'} {bₙₘ : AB ⟶ A ⊗ B} {t : A ⊗ B ⟶ A' ⊗ B'} {pₙ : A ⟶ A'}
     {pₘ : B ⟶ B'} {pₖ : C ⟶ C'} {l : (A' ⊗ B') ⊗ C' ⟶ E ⊗ C'} {μ : A' ⊗ B' ⟶ E}
@@ -181,8 +138,7 @@ private theorem assoc_transfer {S AB A B C A' B' C' E K NK G : M} {b : S ⟶ AB 
   simp only [Category.assoc]
   rw [hτ, ht, hl, has, hl', hL, h, hR]
 
-/-- A commutativity law follows from the defining squares of both sides, naturality of the
-symmetry constraint, a compatibility `hsym` with it, and a reindexing square. -/
+/-- The commutativity law, composed from smaller squares. -/
 private theorem comm_transfer [BraidedCategory M] {S A B A' B' Q Q' S' Y Z : M}
     {b : S ⟶ A ⊗ B} {t : A ⊗ B ⟶ A' ⊗ B'} {μ : A' ⊗ B' ⟶ Q} {c : S ⟶ Y} {p : Y ⟶ Q}
     {σ : S ⟶ S'} {c' : S' ⟶ Z} {r : Z ⟶ Y} {p' : Z ⟶ Q'} {ε : Q' ⟶ Q} {pₙ : A ⟶ A'}
@@ -198,8 +154,7 @@ private theorem comm_transfer [BraidedCategory M] {S A B A' B' Q Q' S' Y Z : M}
 
 end Transfer
 
-/-- A functor carries a factorisation of a composite to a factorisation of the image of the
-composite, followed by any morphism. -/
+/-- A functor preserves a factorization of a composition. -/
 private theorem map_comp_transfer {𝒜 ℬ : Type*} [Category 𝒜] [Category ℬ] (F : 𝒜 ⥤ ℬ)
     {X Y Z X₁ X₂ X₃ : 𝒜} {W : ℬ} {f : X ⟶ Y} {g : Y ⟶ Z} {f₁ : X ⟶ X₁} {f₂ : X₁ ⟶ X₂}
     {f₃ : X₂ ⟶ X₃} {f₄ : X₃ ⟶ Z} (h : f ≫ g = f₁ ≫ f₂ ≫ f₃ ≫ f₄) (q : F.obj Z ⟶ W) :
@@ -217,17 +172,14 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (R : Sheaf J
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}] in
-/-- Restricting scalars along the identity does not change a morphism of presheaves of modules
-into the underlying presheaf of a sheaf of modules. -/
+/-- Restriction of scalars along the identity preserves morphisms. -/
 private lemma comp_forgetCompRestrictScalarsIdIso_inv_app
     {P : PresheafOfModules.{w} (ringSheaf R).obj} (M : _root_.SheafOfModules.{w} (ringSheaf R))
     (f : P ⟶ M.val) : f ≫ (forgetCompRestrictScalarsIdIso R).inv.app M = f := by
   ext X x
   rfl
 
-/-- After the sealed sheafification of a morphism into the underlying presheaf of a sheaf of
-modules, the counits of `sheafificationForgetAdjunction R` and `sheafificationAdjunction R`
-agree. -/
+/-- The counits of the two adjunctions of sheafification agree on a morphism to a sheaf. -/
 private lemma sheafification_map_comp_forget_counit_app
     {P : PresheafOfModules.{w} (ringSheaf R).obj} (M : _root_.SheafOfModules.{w} (ringSheaf R))
     (f : P ⟶ M.val) :
@@ -249,29 +201,24 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
-/-! ### The degree-`(n, 0)` law of the chosen coherence datum, at the field spelling -/
-
-/-- The degree-`(n, 0)` normalisation of the coherent multiplication, stated against
-the right unit constraint `DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso` of the tensor product
-sheaf. -/
-public theorem coherentMulIso_zero_right_tensorSheaf
+/-- The multiplication by `L^{⊗ 0}` on the right is the right unitor. -/
+theorem coherentMulIso_zero_right_tensorSheaf
     (L : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
     [IsInvertible O hO L] (n : ℤ) :
     coherentMulIso O hO L n 0 ≪≫ tensorPowerReindex O hO L (Int.add_zero n) =
       DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O hO (tensorPower O hO L n) :=
   (tensorPowerCoherence O hO L).mul_zero_right n
 
-/-- The identification of the first tensor power with `L` is the left unit constraint of the
-tensor product sheaf. -/
-public theorem tensorPowerOneIso_eq_tensorSheafLeftUnitor
+/-- The isomorphism `L^{⊗ 1} ≅ L` is the left unitor. -/
+theorem tensorPowerOneIso_eq_tensorSheafLeftUnitor
     (L : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
     [IsInvertible O hO L] :
     tensorPowerOneIso O hO L = DCAG.SheafOfModules.tensorSheafLeftUnitor O hO L :=
   Iso.ext (sheafification_map_comp_forget_counit_app
     ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩ L _)
 
-/-- Right tensoring by a sheaf of modules acts on an isomorphism as right whiskering. -/
-public theorem tensorRightFunctor_map_iso_hom
+/-- The functor `- ⊗ N` takes `i` to `i ⊗ N`. -/
+theorem tensorRightFunctor_map_iso_hom
     {A B : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)} (i : A ≅ B)
     (N : _root_.SheafOfModules.{w}
@@ -282,9 +229,8 @@ public theorem tensorRightFunctor_map_iso_hom
   congrArg Iso.hom ((tensorSheafMapIso_refl_right_eq_map O hO i N).symm.trans
     (tensorSheafMapIso_refl_right O hO i N))
 
-/-- The degree-`(n, 1)` normalisation of the coherent multiplication, stated against
-the tensor product sheaf of an identity with the identification of the first power. -/
-public theorem coherentMulIso_one_right_tensorSheaf
+/-- The multiplication by `L^{⊗ 1}` on the right is that by `L`. -/
+theorem coherentMulIso_one_right_tensorSheaf
     (L : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
     [IsInvertible O hO L] (n : ℤ) :
     coherentMulIso O hO L n 1 =
@@ -292,9 +238,8 @@ public theorem coherentMulIso_one_right_tensorSheaf
         tensorPowerSuccIso O hO L n :=
   (tensorPowerCoherence O hO L).mul_one_right n
 
-/-- The degree-`(0, n)` normalisation of the coherent multiplication, stated against
-the left unit constraint of the tensor product sheaf. -/
-public theorem coherentMulIso_zero_left_tensorSheaf
+/-- The multiplication by `L^{⊗ 0}` on the left is the left unitor. -/
+theorem coherentMulIso_zero_left_tensorSheaf
     (L : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
     [IsInvertible O hO L] (n : ℤ) :
     coherentMulIso O hO L 0 n ≪≫ tensorPowerReindex O hO L (Int.zero_add n) =
@@ -325,21 +270,18 @@ variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
     _root_.SheafOfModules.unit
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O' hO'))
 
-/-- The comparison `R(L^{⊗ n}) ≅ (R L)^{⊗ n}` determined by a tensorator: it is
-`DCAG.SheafOfModules.TensorPower.mapTensorPowerIso` for the tensor comparison the tensorator
-restricts to when its second slot is `L`. -/
-public def tensorPowerComparison (n : ℤ) :
+/-- The isomorphism `R(L^{⊗ n}) ≅ R(L)^{⊗ n}`. -/
+def tensorPowerComparison (n : ℤ) :
     R.obj (tensorPower O hO L n) ≅ tensorPower O' hO' (R.obj L) n :=
   mapTensorPowerIso O hO O' hO' R L (fun M ↦ β M L) hunit n
 
-/-- In degree zero the comparison of tensor powers is the comparison of the structure sheaves. -/
-public theorem tensorPowerComparison_zero :
+/-- `tensorPowerComparison` for `n = 0` is `R(O) ≅ O'`. -/
+theorem tensorPowerComparison_zero :
     tensorPowerComparison O hO O' hO' R L β hunit 0 = hunit :=
   mapTensorPowerIso_zero O hO O' hO' R L (fun M ↦ β M L) hunit
 
-/-- In degree one the comparison of tensor powers is the tensorator at the structure sheaf,
-followed by the comparison of the structure sheaves tensored on the right by `R L`. -/
-public theorem tensorPowerComparison_one :
+/-- `tensorPowerComparison` for `n = 1` is `R(O ⊗ L) ≅ R(O) ⊗ R(L) ≅ O' ⊗ R(L)`. -/
+theorem tensorPowerComparison_one :
     tensorPowerComparison O hO O' hO' R L β hunit 1 =
       β (_root_.SheafOfModules.unit
           (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) L ≪≫
@@ -348,10 +290,9 @@ public theorem tensorPowerComparison_one :
             (R.obj L)).mapIso hunit :=
   mapTensorPowerIso_one O hO O' hO' R L (fun M ↦ β M L) hunit
 
-/-- The comparison of tensor powers commutes with the successor comparison, in every integer
-degree. -/
+/-- `tensorPowerComparison` respects `L^{⊗ n} ⊗ L ≅ L^{⊗ (n + 1)}`. -/
 @[reassoc]
-public theorem map_tensorPowerSuccIso_tensorPowerComparison (n : ℤ) :
+theorem map_tensorPowerSuccIso_tensorPowerComparison (n : ℤ) :
     R.map (tensorPowerSuccIso O hO L n).hom ≫
         (tensorPowerComparison O hO O' hO' R L β hunit (n + 1)).hom =
       (β (tensorPower O hO L n) L).hom ≫
@@ -361,8 +302,8 @@ public theorem map_tensorPowerSuccIso_tensorPowerComparison (n : ℤ) :
     (tensorPowerComparison O hO O' hO' R L β hunit n) (R.obj L)]
   exact mapTensorPowerIso_tensorPowerSuccIso O hO O' hO' R L (fun M ↦ β M L) hunit n
 
-/-- The comparison of tensor powers commutes with reindexing along an equality of exponents. -/
-public theorem tensorPowerComparison_reindex {a b : ℤ} (h : a = b) :
+/-- `tensorPowerComparison` respects equalities of exponents. -/
+theorem tensorPowerComparison_reindex {a b : ℤ} (h : a = b) :
     R.map (tensorPowerReindex O hO L h).hom ≫
         (tensorPowerComparison O hO O' hO' R L β hunit b).hom =
       (tensorPowerComparison O hO O' hO' R L β hunit a).hom ≫
@@ -370,9 +311,8 @@ public theorem tensorPowerComparison_reindex {a b : ℤ} (h : a = b) :
   subst h
   simp
 
-/-- The multiplication on the integral tensor powers of `R L` transported along the comparison
-from the coherent multiplication for `L`. -/
-public def mulIsoOfComparison (n m : ℤ) :
+/-- The multiplication of the `R(L)^{⊗ n}` that comes from that of the `L^{⊗ n}`. -/
+def mulIsoOfComparison (n m : ℤ) :
     (((DCAG.SheafOfModules.Tensor.sheafTensor
       ⟨O', Presheaf.isSheaf_of_isSheaf_comp _ (O') (forget₂ CommRingCat RingCat) (hO')⟩).obj
         ((tensorPower O' hO' (R.obj L) n))).obj ((tensorPower O' hO' (R.obj L) m))) ≅
@@ -383,11 +323,9 @@ public def mulIsoOfComparison (n m : ℤ) :
     R.mapIso (coherentMulIso O hO L n m) ≪≫
     tensorPowerComparison O hO O' hO' R L β hunit (n + m)
 
-/-- The defining property of the transported multiplication: the tensorator and the comparison of
-the two factors, followed by it, is the coherent multiplication followed by the comparison of the
-product. -/
+/-- `tensorPowerComparison` takes the multiplication of the `L^{⊗ n}` to `mulIsoOfComparison`. -/
 @[reassoc]
-public theorem mulIsoOfComparison_spec (n m : ℤ) :
+theorem mulIsoOfComparison_spec (n m : ℤ) :
     (β (tensorPower O hO L n) (tensorPower O hO L m)).hom ≫
         (tensorSheafMapIso O' hO' (tensorPowerComparison O hO O' hO' R L β hunit n)
           (tensorPowerComparison O hO O' hO' R L β hunit m)).hom ≫
@@ -396,10 +334,9 @@ public theorem mulIsoOfComparison_spec (n m : ℤ) :
         (tensorPowerComparison O hO O' hO' R L β hunit (n + m)).hom :=
   (whisker_eq _ (Iso.hom_inv_id_assoc _ _)).trans (Iso.hom_inv_id_assoc _ _)
 
-/-- The defining property of the transported multiplication, with the comparison of the two
-factors written as a tensor product of morphisms in the strict monoidal structure. -/
+/-- `mulIsoOfComparison_spec` with the tensor product of morphisms. -/
 @[reassoc]
-public theorem mulIsoOfComparison_spec_tensorHom (n m : ℤ) :
+theorem mulIsoOfComparison_spec_tensorHom (n m : ℤ) :
     (β (tensorPower O hO L n) (tensorPower O hO L m)).hom ≫
         ((tensorPowerComparison O hO O' hO' R L β hunit n).hom ⊗ₘ
           (tensorPowerComparison O hO O' hO' R L β hunit m).hom) ≫
@@ -409,8 +346,7 @@ public theorem mulIsoOfComparison_spec_tensorHom (n m : ℤ) :
   rw [← tensorSheafMapIso_hom_eq]
   exact mulIsoOfComparison_spec O hO O' hO' R L β hunit n m
 
-/-- If a coherent multiplication is a morphism `u` followed by a reindexing, the comparison carries
-it to the comparison of `u` followed by the reindexing of the transported tensor powers. -/
+/-- `tensorPowerComparison` respects a composition with an equality of exponents. -/
 private theorem map_comp_reindex_of_eq_comp_inv {a b : ℤ} (h : a = b)
     {X : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)}
@@ -422,8 +358,7 @@ private theorem map_comp_reindex_of_eq_comp_inv {a b : ℤ} (h : a = b)
   rw [hc, R.map_comp, Category.assoc, ← tensorPowerComparison_reindex O hO O' hO' R L β hunit h,
     ← R.map_comp_assoc, ← R.map_comp_assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-/-- A unit-type normalisation of the transported multiplication follows from its image under the
-comparison, written with the defining property of the transported multiplication. -/
+/-- A formula for `mulIsoOfComparison` follows from that for the `L^{⊗ n}`. -/
 private theorem mulIsoOfComparison_reindex_eq {n m k : ℤ} (h : n + m = k)
     (U : (((DCAG.SheafOfModules.Tensor.sheafTensor
       ⟨O', Presheaf.isSheaf_of_isSheaf_comp _ (O') (forget₂ CommRingCat RingCat) (hO')⟩).obj
@@ -443,28 +378,28 @@ private theorem mulIsoOfComparison_reindex_eq {n m k : ℤ} (h : n + m = k)
 
 /-! ### The compatibilities of the tensorator taken as inputs -/
 
-/-- Naturality of the tensorator in its first slot. -/
-public def IsNaturalLeft : Prop :=
+/-- The isomorphisms `β : R(A ⊗ N) ≅ R(A) ⊗ R(N)` are natural in `A`. -/
+def IsNaturalLeft : Prop :=
   ∀ {M M' N : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)} (u : M ⟶ M'),
     R.map (u ▷ N) ≫ (β M' N).hom = (β M N).hom ≫ (R.map u ▷ R.obj N)
 
-/-- Naturality of the tensorator in its second slot. -/
-public def IsNaturalRight : Prop :=
+/-- The isomorphisms `β : R(A ⊗ N) ≅ R(A) ⊗ R(N)` are natural in `N`. -/
+def IsNaturalRight : Prop :=
   ∀ {M N N' : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)} (v : N ⟶ N'),
     R.map (M ◁ v) ≫ (β M N').hom = (β M N).hom ≫ (R.obj M ◁ R.map v)
 
-/-- Compatibility of the tensorator with the associativity constraints of the tensor product. -/
-public def IsAssociative : Prop :=
+/-- The isomorphisms `β` respect the associators. -/
+def IsAssociative : Prop :=
   ∀ M N P : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO),
     R.map (α_ M N P).hom ≫ (β M (N ⊗ P)).hom ≫ (R.obj M ◁ (β N P).hom) =
       (β (M ⊗ N) P).hom ≫ ((β M N).hom ▷ R.obj P) ≫
         (α_ (R.obj M) (R.obj N) (R.obj P)).hom
 
-/-- Compatibility of the tensorator with the left unit constraints of the tensor product. -/
-public def IsLeftUnital : Prop :=
+/-- The isomorphisms `β` respect the left unitors. -/
+def IsLeftUnital : Prop :=
   ∀ M : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO),
     R.map (λ_ M).hom =
@@ -472,8 +407,8 @@ public def IsLeftUnital : Prop :=
           (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))) M).hom ≫
         (hunit.hom ▷ R.obj M) ≫ (λ_ (R.obj M)).hom
 
-/-- Compatibility of the tensorator with the symmetry constraints of the tensor product. -/
-public def IsSymmetric : Prop :=
+/-- The isomorphisms `β` respect the braidings. -/
+def IsSymmetric : Prop :=
   ∀ M N : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO),
     R.map (β_ M N).hom ≫ (β N M).hom =
@@ -481,8 +416,8 @@ public def IsSymmetric : Prop :=
 
 /-! ### The degree-`(n, 0)` normalisation -/
 
-/-- Compatibility of the tensorator with the right unit constraints of the tensor product. -/
-public def IsRightUnital : Prop :=
+/-- The isomorphisms `β` respect the right unitors. -/
+def IsRightUnital : Prop :=
   ∀ M : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO),
     R.map (DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O hO M).hom =
@@ -491,9 +426,8 @@ public def IsRightUnital : Prop :=
         (tensorSheafMapIso O' hO' (Iso.refl (R.obj M)) hunit).hom ≫
         (DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O' hO' (R.obj M)).hom
 
-/-- The comparison of tensor powers carries the right unit constraint of the `n`-th power to the
-right unit constraint of the `n`-th power of `R L`. -/
-public theorem map_tensorSheafRightUnitor_tensorPowerComparison
+/-- `tensorPowerComparison` respects the right unitors. -/
+theorem map_tensorSheafRightUnitor_tensorPowerComparison
     (hright : IsRightUnital O hO O' hO' R β hunit) (n : ℤ) :
     R.map (DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O hO (tensorPower O hO L n)).hom ≫
         (tensorPowerComparison O hO O' hO' R L β hunit n).hom =
@@ -510,9 +444,9 @@ public theorem map_tensorSheafRightUnitor_tensorPowerComparison
   exact (eq_whisker (hright (tensorPower O hO L n)) _).trans
     ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans e)))
 
-/-- The comparison of tensor powers carries the coherent multiplication in degree `(n, 0)` to the
-right unit constraint of the tensor product sheaf. -/
-public theorem mapTensorPowerIso_mul_zero_right
+/-- `tensorPowerComparison` takes the multiplication by `L^{⊗ 0}` on the right to the right unitor.
+-/
+theorem mapTensorPowerIso_mul_zero_right
     (hright : IsRightUnital O hO O' hO' R β hunit) (n : ℤ) :
     R.map (coherentMulIso O hO L n 0).hom ≫
         (tensorPowerComparison O hO O' hO' R L β hunit (n + 0)).hom ≫
@@ -528,9 +462,8 @@ public theorem mapTensorPowerIso_mul_zero_right
       (congrArg Iso.hom (coherentMulIso_zero_right_tensorSheaf O hO L n)))).trans
     (map_tensorSheafRightUnitor_tensorPowerComparison O hO O' hO' R L β hunit hright n)
 
-/-- The transported multiplication satisfies the degree-`(n, 0)` normalisation: multiplying by
-the zeroth power on the right is the right unit constraint of the tensor product sheaf. -/
-public theorem mulIsoOfComparison_zero_right
+/-- `mulIsoOfComparison` for `n` and `0` is the right unitor. -/
+theorem mulIsoOfComparison_zero_right
     (hright : IsRightUnital O hO O' hO' R β hunit) (n : ℤ) :
     mulIsoOfComparison O hO O' hO' R L β hunit n 0 ≪≫
         tensorPowerReindex O' hO' (R.obj L) (Int.add_zero n) =
@@ -541,9 +474,8 @@ public theorem mulIsoOfComparison_zero_right
 
 /-! ### The degree-`(0, n)` normalisation -/
 
-/-- The comparison of tensor powers carries the left unit constraint of the `n`-th power to the
-left unit constraint of the `n`-th power of `R L`. -/
-public theorem map_tensorSheafLeftUnitor_tensorPowerComparison
+/-- `tensorPowerComparison` respects the left unitors. -/
+theorem map_tensorSheafLeftUnitor_tensorPowerComparison
     (hleft : IsLeftUnital O hO O' hO' R β hunit) (n : ℤ) :
     R.map (DCAG.SheafOfModules.tensorSheafLeftUnitor O hO (tensorPower O hO L n)).hom ≫
         (tensorPowerComparison O hO O' hO' R L β hunit n).hom =
@@ -562,9 +494,8 @@ public theorem map_tensorSheafLeftUnitor_tensorPowerComparison
   exact (eq_whisker hl _).trans
     ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans e)))
 
-/-- The transported multiplication satisfies the degree-`(0, n)` normalisation: multiplying by
-the zeroth power on the left is the left unit constraint of the tensor product sheaf. -/
-public theorem mulIsoOfComparison_zero_left
+/-- `mulIsoOfComparison` for `0` and `n` is the left unitor. -/
+theorem mulIsoOfComparison_zero_left
     (hleft : IsLeftUnital O hO O' hO' R β hunit) (n : ℤ) :
     mulIsoOfComparison O hO O' hO' R L β hunit 0 n ≪≫
         tensorPowerReindex O' hO' (R.obj L) (Int.zero_add n) =
@@ -578,9 +509,8 @@ public theorem mulIsoOfComparison_zero_left
 
 /-! ### The degree-`(n, 1)` normalisation -/
 
-/-- The comparison of tensor powers carries the identification of the first power with `L` to
-the identification of the first power with `R L`. -/
-public theorem map_tensorPowerOneIso_tensorPowerComparison
+/-- `tensorPowerComparison` respects the isomorphisms `L^{⊗ 1} ≅ L`. -/
+theorem map_tensorPowerOneIso_tensorPowerComparison
     (hleft : IsLeftUnital O hO O' hO' R β hunit) :
     R.map (tensorPowerOneIso O hO L).hom =
       (tensorPowerComparison O hO O' hO' R L β hunit 1).hom ≫
@@ -603,9 +533,8 @@ public theorem map_tensorPowerOneIso_tensorPowerComparison
     tensorPowerOneIso_eq_tensorSheafLeftUnitor O' hO' (R.obj L), ← hpc1]
   exact key.trans (Category.assoc _ _ _).symm
 
-/-- The transported multiplication satisfies the degree-`(n, 1)` normalisation: multiplying by
-the first power is one more iteration of right tensoring. -/
-public theorem mulIsoOfComparison_one_right
+/-- `mulIsoOfComparison` for `n` and `1` is the multiplication by `R(L)`. -/
+theorem mulIsoOfComparison_one_right
     (hleft : IsLeftUnital O hO O' hO' R β hunit)
     (hnatR : IsNaturalRight O hO O' hO' R β) (n : ℤ) :
     mulIsoOfComparison O hO O' hO' R L β hunit n 1 =
@@ -629,26 +558,25 @@ public theorem mulIsoOfComparison_one_right
     (congrArg Iso.hom (tensorSheafMapIso_refl_left O' hO' (tensorPower O' hO' (R.obj L) n)
       (tensorPowerOneIso O' hO' (R.obj L))))
 
-
 /-! ### The associativity normalisation -/
 
-/-- Naturality of the tensorator in its first slot, read from right to left. -/
+/-- The isomorphisms `β` are natural in the first variable. -/
 @[reassoc]
-public theorem beta_whiskerRight (hnatL : IsNaturalLeft O hO O' hO' R β)
+theorem beta_whiskerRight (hnatL : IsNaturalLeft O hO O' hO' R β)
     {A A' N : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)} (u : A ⟶ A') :
     (β A N).hom ≫ (R.map u ▷ R.obj N) = R.map (u ▷ N) ≫ (β A' N).hom := (hnatL u).symm
 
-/-- Naturality of the tensorator in its second slot, read from right to left. -/
+/-- The isomorphisms `β` are natural in the second variable. -/
 @[reassoc]
-public theorem beta_whiskerLeft (hnatR : IsNaturalRight O hO O' hO' R β)
+theorem beta_whiskerLeft (hnatR : IsNaturalRight O hO O' hO' R β)
     {A N N' : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)} (v : N ⟶ N') :
     (β A N).hom ≫ (R.obj A ◁ R.map v) = R.map (A ◁ v) ≫ (β A N').hom := (hnatR v).symm
 
-/-- Compatibility of the tensorator with the associator, read from right to left. -/
+/-- The isomorphisms `β` respect the associators. -/
 @[reassoc]
-public theorem beta_associator (hassoc : IsAssociative O hO O' hO' R β)
+theorem beta_associator (hassoc : IsAssociative O hO O' hO' R β)
     (A N P : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) :
     (β (A ⊗ N) P).hom ≫ ((β A N).hom ▷ R.obj P) ≫
@@ -656,9 +584,8 @@ public theorem beta_associator (hassoc : IsAssociative O hO O' hO' R β)
       R.map (α_ A N P).hom ≫ (β A (N ⊗ P)).hom ≫ (R.obj A ◁ (β N P).hom) :=
   (hassoc A N P).symm
 
-/-- The associativity normalisation of the coherent multiplication, stated against
-the associativity constraint of the tensor product sheaf. -/
-public theorem coherentMulIso_assoc_tensorSheaf (n m k : ℤ) :
+/-- The multiplication of tensor powers is associative. -/
+theorem coherentMulIso_assoc_tensorSheaf (n m k : ℤ) :
     tensorSheafMapIso O hO (coherentMulIso O hO L n m)
           (Iso.refl (tensorPower O hO L k)) ≪≫
         coherentMulIso O hO L (n + m) k =
@@ -670,10 +597,8 @@ public theorem coherentMulIso_assoc_tensorSheaf (n m k : ℤ) :
         tensorPowerReindex O hO L (Int.add_assoc n m k).symm :=
   (tensorPowerCoherence O hO L).mul_assoc n m k
 
-/-- The left-hand side of the associativity law for the transported multiplication, preceded by
-the tensorator and the comparisons, is the image under `R` of the left-hand side of the
-associativity law for `L`, followed by the comparison. -/
-public theorem mulIsoOfComparison_assoc_left
+/-- The left side of the associativity law of `mulIsoOfComparison`. -/
+theorem mulIsoOfComparison_assoc_left
     (hnatL : IsNaturalLeft O hO O' hO' R β) (n m k : ℤ) :
     (β (tensorPower O hO L n ⊗ tensorPower O hO L m) (tensorPower O hO L k)).hom ≫
         (((β (tensorPower O hO L n) (tensorPower O hO L m)).hom ≫
@@ -695,10 +620,8 @@ public theorem mulIsoOfComparison_assoc_left
     (beta_whiskerRight O hO O' hO' R β hnatL (coherentMulIso O hO L n m).hom)
     (mulIsoOfComparison_spec_tensorHom O hO O' hO' R L β hunit (n + m) k)
 
-/-- The right-hand side of the associativity law for the transported multiplication, preceded by
-the tensorator and the comparisons, is the image under `R` of the right-hand side of the
-associativity law for `L`, followed by the comparison. -/
-public theorem mulIsoOfComparison_assoc_right
+/-- The right side of the associativity law of `mulIsoOfComparison`. -/
+theorem mulIsoOfComparison_assoc_right
     (hnatR : IsNaturalRight O hO O' hO' R β) (hassoc : IsAssociative O hO O' hO' R β)
     (n m k : ℤ) :
     (β (tensorPower O hO L n ⊗ tensorPower O hO L m) (tensorPower O hO L k)).hom ≫
@@ -724,9 +647,30 @@ public theorem mulIsoOfComparison_assoc_right
     (mulIsoOfComparison_spec_tensorHom O hO O' hO' R L β hunit n (m + k))
     (tensorPowerComparison_reindex O hO O' hO' R L β hunit (Int.add_assoc n m k).symm)
 
-/-- The transported multiplication satisfies the associativity normalisation: it respects the
-associativity constraint of the tensor product sheaf. -/
-public theorem mulIsoOfComparison_assoc
+/-- The multiplication of tensor powers is associative, on the morphisms of the strict monoidal
+structure. -/
+private theorem whiskerRight_coherentMulIso_comp (n m k : ℤ) :
+    (@MonoidalCategory.whiskerRight _ _
+      (DCAG.SheafOfModules.Strict.monoidalCategory O hO).toMonoidalCategoryStruct _ _
+      (coherentMulIso O hO L n m).hom (tensorPower O hO L k)) ≫
+      (coherentMulIso O hO L (n + m) k).hom =
+    (α_ (tensorPower O hO L n) (tensorPower O hO L m)
+        (tensorPower O hO L k)).hom ≫
+      (tensorPower O hO L n ◁ (coherentMulIso O hO L m k).hom) ≫
+      (coherentMulIso O hO L n (m + k)).hom ≫
+      (tensorPowerReindex O hO L (Int.add_assoc n m k).symm).hom := by
+  have h := congrArg Iso.hom (coherentMulIso_assoc_tensorSheaf O hO L n m k)
+  have e₁ := (tensorSheafMapIso_hom_eq O hO (coherentMulIso O hO L n m)
+    (Iso.refl (tensorPower O hO L k))).trans (MonoidalCategory.tensorHom_id _ _)
+  have eα := (congrArg Iso.hom (DCAG.SheafOfModules.associator_eq_tensorSheafAssociator O hO
+    (tensorPower O hO L n) (tensorPower O hO L m) (tensorPower O hO L k))).symm
+  have e₂ := (tensorSheafMapIso_hom_eq O hO (Iso.refl (tensorPower O hO L n))
+    (coherentMulIso O hO L m k)).trans (MonoidalCategory.id_tensorHom _ _)
+  exact ((eq_whisker e₁ _).symm.trans h).trans
+    ((eq_whisker eα _).trans (whisker_eq _ (eq_whisker e₂ _)))
+
+/-- `mulIsoOfComparison` is associative. -/
+theorem mulIsoOfComparison_assoc
     (hnatL : IsNaturalLeft O hO O' hO' R β) (hnatR : IsNaturalRight O hO O' hO' R β)
     (hassoc : IsAssociative O hO O' hO' R β) (n m k : ℤ) :
     tensorSheafMapIso O' hO' (mulIsoOfComparison O hO O' hO' R L β hunit n m)
@@ -748,26 +692,8 @@ public theorem mulIsoOfComparison_assoc
         R.map (tensorPower O hO L n ◁ (coherentMulIso O hO L m k).hom) ≫
         R.map (coherentMulIso O hO L n (m + k)).hom ≫
         R.map (tensorPowerReindex O hO L (Int.add_assoc n m k).symm).hom ≫
-        (tensorPowerComparison O hO O' hO' R L β hunit (n + m + k)).hom := by
-    have hsrc : (@MonoidalCategory.whiskerRight _ _
-          (DCAG.SheafOfModules.Strict.monoidalCategory O hO).toMonoidalCategoryStruct _ _
-          (coherentMulIso O hO L n m).hom (tensorPower O hO L k)) ≫
-          (coherentMulIso O hO L (n + m) k).hom =
-        (α_ (tensorPower O hO L n) (tensorPower O hO L m)
-            (tensorPower O hO L k)).hom ≫
-          (tensorPower O hO L n ◁ (coherentMulIso O hO L m k).hom) ≫
-          (coherentMulIso O hO L n (m + k)).hom ≫
-          (tensorPowerReindex O hO L (Int.add_assoc n m k).symm).hom := by
-      have h := congrArg Iso.hom (coherentMulIso_assoc_tensorSheaf O hO L n m k)
-      have e₁ := (tensorSheafMapIso_hom_eq O hO (coherentMulIso O hO L n m)
-        (Iso.refl (tensorPower O hO L k))).trans (MonoidalCategory.tensorHom_id _ _)
-      have eα := (congrArg Iso.hom (DCAG.SheafOfModules.associator_eq_tensorSheafAssociator O hO
-        (tensorPower O hO L n) (tensorPower O hO L m) (tensorPower O hO L k))).symm
-      have e₂ := (tensorSheafMapIso_hom_eq O hO (Iso.refl (tensorPower O hO L n))
-        (coherentMulIso O hO L m k)).trans (MonoidalCategory.id_tensorHom _ _)
-      exact ((eq_whisker e₁ _).symm.trans h).trans
-        ((eq_whisker eα _).trans (whisker_eq _ (eq_whisker e₂ _)))
-    exact map_comp_transfer R hsrc _
+        (tensorPowerComparison O hO O' hO' R L β hunit (n + m + k)).hom :=
+    map_comp_transfer R (whiskerRight_coherentMulIso_comp O hO L n m k) _
   refine iso_cancel_left
     (β (tensorPower O hO L n ⊗ tensorPower O hO L m) (tensorPower O hO L k) ≪≫
       tensorSheafMapIso O' hO' (β (tensorPower O hO L n) (tensorPower O hO L m) ≪≫
@@ -784,18 +710,16 @@ public theorem mulIsoOfComparison_assoc
 
 /-! ### The commutativity normalisation -/
 
-/-- The commutativity normalisation of the coherent multiplication, stated against
-the symmetry constraint of the tensor product sheaf. -/
-public theorem coherentMulIso_comm_tensorSheaf (n m : ℤ) :
+/-- The multiplication of tensor powers is commutative. -/
+theorem coherentMulIso_comm_tensorSheaf (n m : ℤ) :
     coherentMulIso O hO L n m =
       DCAG.SheafOfModules.tensorSheafBraiding O hO (tensorPower O hO L n)
           (tensorPower O hO L m) ≪≫
         coherentMulIso O hO L m n ≪≫ tensorPowerReindex O hO L (Int.add_comm m n) :=
   (tensorPowerCoherence O hO L).mul_comm n m
 
-/-- The transported multiplication satisfies the commutativity normalisation: it is unchanged by
-the symmetry constraint of the tensor product sheaf. -/
-public theorem mulIsoOfComparison_comm
+/-- `mulIsoOfComparison` is commutative. -/
+theorem mulIsoOfComparison_comm
     (hsym : IsSymmetric O hO O' hO' R β) (n m : ℤ) :
     mulIsoOfComparison O hO O' hO' R L β hunit n m =
       DCAG.SheafOfModules.tensorSheafBraiding O' hO' (tensorPower O' hO' (R.obj L) n)
@@ -821,10 +745,8 @@ public theorem mulIsoOfComparison_comm
 
 /-! ### The transported multiplication is the coherent multiplication -/
 
-/-- The transported multiplication, as a coherent multiplication on the integral tensor powers
-of `R L`: it satisfies the two unit normalisations, the degree-`(n, 1)` normalisation,
-associativity and commutativity. -/
-public def tensorPowerCoherenceOfComparison
+/-- `mulIsoOfComparison` as a coherent multiplication of the `R(L)^{⊗ n}`. -/
+def tensorPowerCoherenceOfComparison
     (hleft : IsLeftUnital O hO O' hO' R β hunit)
     (hright : IsRightUnital O hO O' hO' R β hunit)
     (hnatL : IsNaturalLeft O hO O' hO' R β) (hnatR : IsNaturalRight O hO O' hO' R β)
@@ -839,8 +761,8 @@ public def tensorPowerCoherenceOfComparison
   mul_assoc := mulIsoOfComparison_assoc O hO O' hO' R L β hunit hnatL hnatR hassoc
   mul_comm := mulIsoOfComparison_comm O hO O' hO' R L β hunit hsym
 
-/-- The transported multiplication is the coherent multiplication for `R L`. -/
-public theorem mulIsoOfComparison_eq
+/-- `mulIsoOfComparison` is `coherentMulIso` for `R(L)`. -/
+theorem mulIsoOfComparison_eq
     (hleft : IsLeftUnital O hO O' hO' R β hunit)
     (hright : IsRightUnital O hO O' hO' R β hunit)
     (hnatL : IsNaturalLeft O hO O' hO' R β) (hnatR : IsNaturalRight O hO O' hO' R β)
@@ -850,11 +772,9 @@ public theorem mulIsoOfComparison_eq
     (tensorPowerCoherenceOfComparison O hO O' hO' R L β hunit hleft hright hnatL hnatR hassoc
       hsym) n m
 
-/-- The comparison of integral tensor powers is multiplicative: it carries the coherent
-multiplication `L^{⊗ n} ⊗ L^{⊗ m} ≅ L^{⊗ (n + m)}` for `L` to the one for `R L`, in every pair of
-degrees. -/
+/-- The isomorphisms `R(L^{⊗ n}) ≅ R(L)^{⊗ n}` are multiplicative. -/
 @[reassoc]
-public theorem map_coherentMulIso_tensorPowerComparison
+theorem map_coherentMulIso_tensorPowerComparison
     (hleft : IsLeftUnital O hO O' hO' R β hunit)
     (hright : IsRightUnital O hO O' hO' R β hunit)
     (hnatL : IsNaturalLeft O hO O' hO' R β) (hnatR : IsNaturalRight O hO O' hO' R β)
@@ -869,5 +789,3 @@ public theorem map_coherentMulIso_tensorPowerComparison
     mulIsoOfComparison_spec]
 
 end DCAG.SheafOfModules.TensorPower
-
-end

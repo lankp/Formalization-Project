@@ -2,65 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/SquareZeroExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
 public import Preliminaries.SheavesOfModules.Differentials
 public import Preliminaries.MoreOnAlgebra.Smooth.SqZeroAlgebra
 public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The square-zero extension of a sheaf of commutative rings by a sheaf of modules
 
-For a sheaf of commutative rings `O` on a topological space `Z` and a sheaf of `O`-modules `N`,
-the sections of `O` and of `N` over an open `V` assemble into the trivial square-zero extension
-`O(V) ⋉ N(V)`, and these form a sheaf of commutative rings on `Z`, written `O ⋉ N` below.
-
-The point of the construction is that a relative derivation of `O` with values in `N` is the same
-thing as a section of the projection `O ⋉ N ⟶ O` which is trivial on the base: the Leibniz rule
-is exactly multiplicativity of `a ↦ (a, d a)`. Combined with an adjunction, this turns a statement
-about derivations into a statement about morphisms of sheaves of rings, which is how
-`AlgebraicGeometry.SheafOfModules.isInverseImageDerivationComparison` is proved.
-
 ## Main definitions
 
-* `AlgebraicGeometry.SheafOfModules.sqZeroPresheaf`: the presheaf of commutative rings
-  `V ↦ O(V) ⋉ N(V)`.
-* `AlgebraicGeometry.SheafOfModules.sectionRestrict`: the restriction maps of `N`, as additive
-  maps between the plain section groups.
+* `AlgebraicGeometry.SheafOfModules.sectionRestrict`: restriction of sections of a sheaf of modules,
+  as an additive map between the plain section groups.
+* `AlgebraicGeometry.SheafOfModules.sqZeroPresheaf`: the presheaf of commutative rings whose
+  sections over an open `V` are the trivial square-zero extension of `O(V)` by `N(V)`.
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.sqZeroPresheaf_isSheaf`: the square-zero extension is a
-  sheaf, because a section of it is a pair of sections and restriction acts componentwise.
-
-## Implementation notes
-
-The pure-algebra half of the construction — the square-zero extension of one commutative ring by
-one module, a map satisfying the Leibniz rule read as a ring homomorphism into it, and its
-functoriality — is `DCAG.Smooth.sqZeroRingHom` and `DCAG.Smooth.sqZeroMap` of
-`Preliminaries.MoreOnAlgebra.Smooth.SqZeroAlgebra`, which this file imports rather than
-repeating. The construction here is the general one: the square-zero extension of the structure
-sheaf of a scheme, `DCAG.Smooth.sqZeroSheaf`, is this one at `O := X.sheaf` and is defined as
-such.
-
-Two instances are supplied that Mathlib's do not cover. Mathlib has
-`Module (R.obj X) (M.obj X)` for `M : PresheafOfModules (R ⋙ forget₂ CommRingCat RingCat)`, but
-here the ring presheaf arrives as `(underlyingRingSheaf O).obj`, which is only *definitionally*
-`O.obj ⋙ forget₂ _ _`, so instance search cannot see it; `sqZeroPresheaf` needs the module
-structure over the commutative ring of sections to form the square-zero extension at all. They
-are `scoped` to `AlgebraicGeometry.SheafOfModules` so that they are active exactly where that
-spelling is used. `DCAG.Smooth.moduleMulOpposite`, the action of the opposite ring that
-`TrivSqZeroExt.commRing` asks for, is a local instance of its own file and has to be re-enabled
-here.
-
-The second components of sections are carried in two definitionally equal spellings,
-`N.val.obj V` and `N.val.presheaf.obj V`. Restriction is packaged as `sectionRestrict` in the
-first spelling, which is the one the derivations use, while the sheaf condition has to be stated
-in the second, which is the one carrying a genuine functor and hence Mathlib's gluing lemma. Both
-forms of the component lemma for restriction are therefore provided.
+* `AlgebraicGeometry.SheafOfModules.moduleSections`: the sections of a sheaf of modules over `O`
+  form a module over the commutative ring of sections of `O`.
+* `AlgebraicGeometry.SheafOfModules.modulePresheafSections`:
+  `AlgebraicGeometry.SheafOfModules.moduleSections` for the sections of the presheaf of a sheaf
+  of modules, the one used by its underlying presheaf of abelian groups.
+* `AlgebraicGeometry.SheafOfModules.sectionRestrict_smul`: restriction of sections is semilinear
+  over the restriction map of `O`.
+* `AlgebraicGeometry.SheafOfModules.sqZeroPresheaf_map_fst`: the first component of a restriction in
+  the square-zero extension.
+* `AlgebraicGeometry.SheafOfModules.sqZeroPresheaf_map_snd_presheaf`: the second component of a
+  restriction in the square-zero extension.
+* `AlgebraicGeometry.SheafOfModules.sqZeroPresheaf_isSheaf`: the square-zero extension of a sheaf of
+  commutative rings by a sheaf of modules is a sheaf.
 
 ## References
 
@@ -90,8 +66,7 @@ it. -/
 scoped instance moduleSections (V : (Opens Z)ᵒᵖ) : Module ↥(O.obj.obj V) ↥(N.val.obj V) :=
   (N.val.obj V).isModule
 
-/-- `AlgebraicGeometry.SheafOfModules.moduleSections` at the other spelling of the sections of a
-sheaf of modules, the one used by its underlying presheaf of abelian groups. -/
+/-- The module structure on the sections of the underlying presheaf of abelian groups. -/
 scoped instance modulePresheafSections (V : (Opens Z)ᵒᵖ) :
     Module ↥(O.obj.obj V) ↥(N.val.presheaf.obj V) :=
   (N.val.obj V).isModule
@@ -105,18 +80,14 @@ noncomputable def sectionRestrict {V V' : (Opens Z)ᵒᵖ} (h : V ⟶ V') :
 
 /-- Restriction along the identity is the identity. -/
 theorem sectionRestrict_id_apply (V : (Opens Z)ᵒᵖ) (m : ↥(N.val.obj V)) :
-    sectionRestrict N (𝟙 V) m = m := by
-  change (N.val.presheaf.map (𝟙 V)).hom m = m
-  rw [CategoryTheory.Functor.map_id]
-  rfl
+    sectionRestrict N (𝟙 V) m = m :=
+  ConcreteCategory.congr_hom (N.val.presheaf.map_id V) m
 
 /-- Restriction along a composite is the composite of the restrictions. -/
 theorem sectionRestrict_comp_apply {V V' V'' : (Opens Z)ᵒᵖ} (h : V ⟶ V') (h' : V' ⟶ V'')
     (m : ↥(N.val.obj V)) :
-    sectionRestrict N (h ≫ h') m = sectionRestrict N h' (sectionRestrict N h m) := by
-  change (N.val.presheaf.map (h ≫ h')).hom m = _
-  rw [CategoryTheory.Functor.map_comp]
-  rfl
+    sectionRestrict N (h ≫ h') m = sectionRestrict N h' (sectionRestrict N h m) :=
+  ConcreteCategory.congr_hom (N.val.presheaf.map_comp h h') m
 
 /-- Restriction of sections is semilinear over the restriction map of `O`. -/
 theorem sectionRestrict_smul {V V' : (Opens Z)ᵒᵖ} (h : V ⟶ V')
@@ -158,16 +129,13 @@ theorem sqZeroPresheaf_map_fst {V V' : (Opens Z)ᵒᵖ} (h : V ⟶ V')
     (((sqZeroPresheaf O N).map h).hom x).fst = (O.obj.map h).hom x.fst :=
   sqZeroMap_fst _ _ (sectionRestrict_smul h) x
 
-/-- The second component of a restriction in the square-zero extension, in the spelling used by
-the underlying presheaf of abelian groups of `N`. -/
+/-- The second component of a restriction in the square-zero extension. -/
 theorem sqZeroPresheaf_map_snd_presheaf {V V' : (Opens Z)ᵒᵖ} (h : V ⟶ V')
     (x : (sqZeroPresheaf O N).obj V) :
     (((sqZeroPresheaf O N).map h).hom x).snd = (N.val.presheaf.map h).hom x.snd :=
   sqZeroMap_snd _ _ (sectionRestrict_smul h) x
 
-/-- **The square-zero extension of a sheaf of commutative rings by a sheaf of modules is a
-sheaf.** A section of it is a pair of a section of `O` and a section of `N`, and restriction acts
-componentwise, so a compatible family glues componentwise and uniquely. -/
+/-- The square-zero extension of a sheaf of commutative rings by a sheaf of modules is a sheaf. -/
 theorem sqZeroPresheaf_isSheaf : TopCat.Presheaf.IsSheaf (sqZeroPresheaf O N) := by
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]
   intro ι U sf hsf

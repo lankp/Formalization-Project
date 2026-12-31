@@ -2,110 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/IdealZeroLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FlatFieldCover
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBridge
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointTopologyEtaleOpen
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.CategoryTheory.Limits.Shapes.CombinedProducts
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentFromCoherence
-public import SchemeTheory.Descent.SurjectiveEtaleDescent
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!
 # The zero locus of a sheaf of ideals on an algebraic space
 
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B`, and let
-`ℐ ⊆ 𝒪_X` be a sheaf of ideals on its small étale site, that is, a sheaf submodule of the unit
-module of the structure sheaf.  This file defines the point set `|V(ℐ)|` of the closed subspace
-cut out by `ℐ`, shows it is closed, and uses it to state the third condition of Stacks 0855.
-
-The point set is defined directly, as the complement of the *unit locus*: the set of points of
-`X` lying in the image of an étale chart `V` on which `ℐ` is the whole structure sheaf,
-`ℐ(V) = 𝒪_X(V)`.  For a sheaf of ideals on a scheme this is the familiar description
-`V(ℐ) = {x ∣ ℐ_x ≠ 𝒪_x}`, since the Zariski opens form a basis and `ℐ_x = 𝒪_x` exactly when
-`1 ∈ ℐ(U)` for some open `U ∋ x`; on the small étale site of an algebraic space the étale charts
-play the part of the basis, and their images are open by clause (3) of Stacks 03BX.
-
-The *closed subspace* `V(ℐ)` itself is not constructed here, and nothing below asserts that the
-point set defined here is the point set of a closed subspace.  Producing the closed subspace from
-`ℐ` is the surjectivity direction of Stacks 03MB, which is unavailable; see the section "What is
-not proved" of
-`AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealBijection`.  The whole
-point of taking the point set as the primitive notion is that it needs none of that: the
-statement of Stacks 0855(3) only ever refers to `|V(ℐ)|`.
-
 ## Main definitions
 
-* `AlgebraicGeometry.Space.idealUnitLocus` is the open set of points of `X` at which the sheaf of
-  ideals is the whole structure sheaf, and `AlgebraicGeometry.Space.idealZeroLocus` is its
-  complement `|V(ℐ)|`.
-* `AlgebraicGeometry.Space.IsFiniteTypeQuasicoherentIdeal` is the property of a sheaf of ideals
-  on `X` of being quasi-coherent and of finite type, in the senses of Stacks 03DL(6) and
-  03DL(5).
-* `AlgebraicGeometry.Space.HasFiniteTypeQuasicoherentIdealZeroLocus` is condition (3) of
-  Stacks 0855: the complement of the point set of an open subspace is the zero locus of some
-  finite type quasi-coherent sheaf of ideals.
+* `AlgebraicGeometry.Space.idealZeroLocus`: the points of `X` at which a sheaf of ideals is not the
+  structure sheaf; `AlgebraicGeometry.Space.idealUnitLocus` is its complement.
+* `AlgebraicGeometry.Space.IsFiniteTypeQuasicoherentIdeal`: a sheaf of ideals is quasi-coherent and
+  of finite type.
+* `AlgebraicGeometry.Space.HasFiniteTypeQuasicoherentIdealZeroLocus`: the complement of a
+  subfunctor is the zero locus of a quasi-coherent sheaf of ideals of finite type.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpen_idealUnitLocus` and
-  `AlgebraicGeometry.Space.isClosed_idealZeroLocus`: the unit locus is open and the zero locus is
-  closed.
-* `AlgebraicGeometry.Space.mem_idealUnitLocus_iff_exists_over` and
-  `AlgebraicGeometry.Space.mem_idealZeroLocus_iff_forall_over`: **both loci are read on a chart
-  by the charts over it.** This is the form in which they are tested chart by chart, and it needs
-  no comparison between the small étale site of `X` and the Zariski site of a chart.
-* `AlgebraicGeometry.Space.idealZeroLocus_antitone`: a larger sheaf of ideals has a smaller zero
-  locus.
+* `AlgebraicGeometry.Space.isOpen_idealUnitLocus`: the unit locus is open.
+* `AlgebraicGeometry.Space.mem_idealUnitLocus_iff_exists_over`: on a chart it is computed by the
+  charts over it.
 
 ## Implementation notes
 
-Quasi-coherence is `SheafOfModules.IsQuasicoherentOnSite` and finite type is
-`SheafOfModules.IsFiniteTypeOnSite`, the forms of Stacks 03DL(6) and 03DL(5) which need no
-sheafification instance; they are applied to the sheaf of modules
-`SheafOfModules.Submodule.toSheafOfModules` associated with the sheaf of ideals.  Before this
-file no sheaf of ideals on an algebraic space had been asserted quasi-coherent at all, not even
-hypothetically: the only ideal sheaf in the library is
-`AlgebraicGeometry.Space.definingIdealSheaf`, which lands in the sheaf submodules of `𝒪_X` and
-whose quasi-coherence is explicitly not claimed.
-
-A sheaf of ideals is recorded as a `SheafOfModules.Submodule` of
-`SheafOfModules.unit (structureRingSheaf B S hS X)` rather than as an `𝒪_X`-module with a
-monomorphism into `𝒪_X`, because that is the form `definingIdealSheaf` already takes and because
-the condition `ℐ(V) = 𝒪_X(V)` defining the unit locus is then literally an equality of
-submodules, needing no comparison of two subobjects.
-
-Openness of the unit locus is clause (3) of Stacks 03BX in the form
-`AlgebraicGeometry.Space.isOpenMap_pointsMap_of_presheafEtale`: the structure morphism of an
-étale chart is presheaf-étale by definition of the small étale site, hence open on points, so the
-unit locus is a union of open ranges.  This is the same argument as for
-`AlgebraicGeometry.Space.isOpen_zeroImages`, the difference being that the condition selecting
-the charts is `ℐ(V) = 𝒪_X(V)` rather than the vanishing of a prescribed section, and that the
-union is taken in the point set of `X` itself rather than in that of a fixed chart.
-
-The two chart criteria are what makes the point-set definition workable: the chart witnessing
-membership in the unit locus can be replaced by its fibre product with a prescribed chart `V`,
-which is again an étale chart of `X` because the structure morphism of a chart is relatively
-representable and étale after every represented base change, and a point of each factor with the
-same image in `X` lifts to the fibre product by
-`AlgebraicGeometry.Space.exists_points_of_isPullback`. The sheaf of ideals stays the whole
-structure sheaf after restriction because restriction carries `1` to `1`; that is
-`SheafOfModules.Submodule.unit_obj_eq_top_of_map`, stated for an arbitrary site.
-
-`idealZeroLocus_top` is where the atlas enters: every point of an algebraic space lies in the
-image of an étale chart, namely of the atlas of
-`AlgebraicGeometry.IsAlgebraicSpace.exists_atlas`, whose structure morphism is surjective on
-points by `AlgebraicGeometry.Space.presheafSurjective_iff_isSurjective_yoneda`.  The atlas is
-itself an object of the small étale site, since `exists_atlas` already asserts the presheaf-étale
-property that membership in the site requires.
+The zero locus is a set of points; the closed subspace is not constructed.
 
 ## References
 
@@ -126,9 +59,7 @@ namespace SheafOfModules.Submodule
 variable {C : Type*} [Category C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
   {M : SheafOfModules.{u} R}
 
-/-- **A sheaf of ideals which is the whole structure sheaf on an object is the whole structure
-sheaf on every object below it.** Restriction carries `1` to `1`, and every section of the unit
-module is a multiple of `1`. -/
+/-- A sheaf of ideals that is the structure sheaf on an object is so on every object below it. -/
 theorem unit_obj_eq_top_of_map (I : (SheafOfModules.unit R).Submodule) {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (h : I.obj X = ⊤) : I.obj Y = ⊤ := by
   refine eq_top_iff.2 fun s _ ↦ ?_
@@ -154,17 +85,15 @@ attribute [local instance] pointTopology
 
 /-! ### The zero locus of a sheaf of ideals -/
 
-/-- The sieve on an étale chart of `X` consisting of the charts over it on which `ℐ` is the
-whole structure sheaf. -/
+/-- The charts over an étale chart of `X` on which `ℐ` is the structure sheaf. -/
 def unitSieve (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (P : SmallEtale B S hS X.1) : Sieve P where
   arrows Y _ := I.obj (op Y) = ⊤
   downward_closed hg k := SheafOfModules.Submodule.unit_obj_eq_top_of_map I k.op hg
 
-/-- The **unit locus** of a sheaf of ideals `ℐ ⊆ 𝒪_X` on an algebraic space: the set of points of
-`X` lying in the image of an étale chart `V` on which `ℐ` is the whole structure sheaf.  It is the
-complement of `AlgebraicGeometry.Space.idealZeroLocus`, and it is open. -/
+/-- The points of `X` in the image of an étale chart on which the sheaf of ideals `ℐ ⊆ 𝒪_X` is
+`𝒪_X`. -/
 def idealUnitLocus (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) :
     Set (points B S hS X.1) :=
@@ -172,8 +101,8 @@ def idealUnitLocus (X : AlgebraicSpaces B S hS)
     x ∈ Set.range (pointsMap B S hS
       (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom)}
 
-/-- A point lies in the unit locus exactly when some étale chart on which the sheaf of ideals is
-the whole structure sheaf has it in its image. -/
+/-- A point lies in the unit locus if and only if it is in the image of an étale chart on which the
+sheaf of ideals is the structure sheaf. -/
 theorem mem_idealUnitLocus_iff (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (x : points B S hS X.1) :
@@ -183,34 +112,20 @@ theorem mem_idealUnitLocus_iff (X : AlgebraicSpaces B S hS)
           (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom) :=
   Iff.rfl
 
-/-- **The unit locus of a sheaf of ideals is open.** It is the union, over the étale charts on
-which the sheaf of ideals is the whole structure sheaf, of their images, and the image of an étale
-chart is open by clause (3) of Stacks 03BX. -/
+/-- The unit locus of a sheaf of ideals is open. -/
 theorem isOpen_idealUnitLocus (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) :
     IsOpen (idealUnitLocus B S hS X I) := by
-  have hrw : idealUnitLocus B S hS X I =
-      ⋃ V : SmallEtale B S hS X.1,
-        {x | I.obj (op V) = ⊤ ∧ x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom)} := by
+  have h : idealUnitLocus B S hS X I = ⋃ (V : SmallEtale B S hS X.1) (_ : I.obj (op V) = ⊤),
+      Set.range (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom) := by
     ext x
-    simp only [mem_idealUnitLocus_iff, Set.mem_iUnion, Set.mem_ofPred_eq]
-  rw [hrw]
-  refine isOpen_iUnion fun V ↦ ?_
-  by_cases hV : I.obj (op V) = ⊤
-  · simp only [hV, true_and]
-    exact (isOpenMap_pointsMap_of_presheafEtale B S hS V.1.hom V.property).isOpen_range
-  · simp only [hV, false_and, Set.ofPred_false]
-    exact isOpen_empty
+    simp only [mem_idealUnitLocus_iff, Set.mem_iUnion, exists_prop]
+  rw [h]
+  exact isOpen_iUnion fun V ↦ isOpen_iUnion fun _ ↦
+    (isOpenMap_pointsMap_of_presheafEtale B S hS V.1.hom V.property).isOpen_range
 
-/-- **The unit locus is read on a chart by the charts over it.** A point of an étale chart `V` of
-`X` maps into the unit locus of a sheaf of ideals exactly when it lies in the image of an étale
-chart *over* `V` on which the sheaf of ideals is the whole structure sheaf.
-
-The chart witnessing membership can be moved over `V` by replacing it with its fibre product with
-`V`, which is again an étale chart of `X`; a point of each factor with the same image in `X`
-lifts to the fibre product by `AlgebraicGeometry.Space.exists_points_of_isPullback`, and the
-sheaf of ideals stays the whole structure sheaf under restriction. -/
+/-- A point of an étale chart `V` of `X` maps into the unit locus if and only if it is in the image
+of an étale chart over `V` on which the sheaf of ideals is the structure sheaf. -/
 theorem mem_idealUnitLocus_iff_exists_over (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (V : SmallEtale B S hS X.1)
@@ -245,18 +160,15 @@ theorem mem_idealUnitLocus_iff_exists_over (X : AlgebraicSpaces B S hS)
       (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) α z)
       (CostructuredArrow.w g.hom).symm
 
-/-- The point set `|V(ℐ)|` of the closed subspace cut out by a sheaf of ideals `ℐ ⊆ 𝒪_X` on an
-algebraic space: the complement of `AlgebraicGeometry.Space.idealUnitLocus`, that is, the set of
-points at which `ℐ` is not the whole structure sheaf.
-
-The closed subspace `V(ℐ)` itself is not constructed; see the module documentation. -/
+/-- The point set `|V(ℐ)|`: the points of `X` at which the sheaf of ideals `ℐ ⊆ 𝒪_X` is not `𝒪_X`.
+-/
 def idealZeroLocus (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) :
     Set (points B S hS X.1) :=
   (idealUnitLocus B S hS X I)ᶜ
 
-/-- A point lies in the zero locus of a sheaf of ideals exactly when no étale chart whose image
-contains it has the sheaf of ideals equal to the whole structure sheaf. -/
+/-- A point lies in the zero locus if and only if it is in the image of no étale chart on which the
+sheaf of ideals is the structure sheaf. -/
 theorem mem_idealZeroLocus_iff (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (x : points B S hS X.1) :
@@ -279,21 +191,15 @@ theorem idealZeroLocus_antitone (X : AlgebraicSpaces B S hS)
     idealZeroLocus B S hS X J ⊆ idealZeroLocus B S hS X I :=
   Set.compl_subset_compl.2 (idealUnitLocus_mono B S hS X hIJ)
 
-/-! ### Condition (3) of Stacks 0855 -/
+/-! ### Quasi-coherent sheaves of ideals of finite type -/
 
-/-- A sheaf of ideals `ℐ ⊆ 𝒪_X` on an algebraic space is a **finite type quasi-coherent sheaf of
-ideals** when the associated `𝒪_X`-module is quasi-coherent and of finite type, in the senses of
-Stacks 03DL(6) and 03DL(5). -/
+/-- A sheaf of ideals `ℐ ⊆ 𝒪_X` is quasi-coherent and of finite type. -/
 def IsFiniteTypeQuasicoherentIdeal (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) : Prop :=
   I.toSheafOfModules.IsQuasicoherentOnSite ∧ I.toSheafOfModules.IsFiniteTypeOnSite
 
-/-- **Condition (3) of Stacks 0855.** A subfunctor `U` of an algebraic space `X` has the property
-that the complement of its point set in `|X|` is the zero locus of a finite type quasi-coherent
-sheaf of ideals `ℐ ⊆ 𝒪_X`.
-
-The zero locus is `AlgebraicGeometry.Space.idealZeroLocus`, the point set of `V(ℐ)` taken as a
-primitive; see the module documentation for why the closed subspace `V(ℐ)` is not formed. -/
+/-- Condition (3) of [Stacks, Tag 0855]: the complement of the points of a subfunctor `U` of `X` is
+the zero locus of a quasi-coherent sheaf of ideals of finite type. -/
 def HasFiniteTypeQuasicoherentIdealZeroLocus (X : AlgebraicSpaces B S hS)
     (U : Subfunctor X.1) : Prop :=
   ∃ I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule,
@@ -301,5 +207,3 @@ def HasFiniteTypeQuasicoherentIdealZeroLocus (X : AlgebraicSpaces B S hS)
       (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ = idealZeroLocus B S hS X I
 
 end AlgebraicGeometry.Space
-
-end

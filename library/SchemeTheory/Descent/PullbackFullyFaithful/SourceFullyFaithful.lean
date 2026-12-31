@@ -2,31 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/PullbackFullyFaithful/SourceFullyFaithful.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Sites.Fpqc
 public import SchemeTheory.Descent.Germs.PullbackFullyFaithful
 public import SchemeTheory.Descent.PullbackFullyFaithful.Equivalence
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Fully faithful pullback of descent data from an fpqc source
+# Pullback of descent data from an fpqc source is fully faithful
 
-Let `f : X ⟶ X'` be a morphism of schemes over `S`. If `X ⟶ S` is an fpqc covering, then
-pullback from descent data relative to `X' ⟶ S` to descent data relative to `X ⟶ S` is fully
-faithful.
-
-## Main results
-
-* `AlgebraicGeometry.pullbackFunctor_fullyFaithful_of_source_fpqc` states the full
-  faithfulness of pullback when its source covers the base fpqc-locally.
-
-## Implementation notes
-
-An fpqc covering by the single morphism `X ⟶ S` is expressed by membership of its singleton
-presieve in `AlgebraicGeometry.Scheme.fpqcPrecoverage`.
+`AlgebraicGeometry.pullbackFunctor_fullyFaithful_of_source_fpqc`: let `f : X ⟶ X'` be a morphism of
+schemes over `S`.  If `X ⟶ S` is an fpqc covering, pullback along `f` from descent data for `X' ⟶ S`
+to descent data for `X ⟶ S` is fully faithful.
 
 ## References
 

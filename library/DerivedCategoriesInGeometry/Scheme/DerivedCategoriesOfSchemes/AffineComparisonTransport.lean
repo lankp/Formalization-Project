@@ -2,75 +2,67 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/AffineComparisonTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.EventualExtVanishing
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Pushforward
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SupportedDevissage
+public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasqueModulesAreAcyclic
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.DerivedSectionsOfAPushforward
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Triangles
-public import Preliminaries.DerivedCategories.DerivedQCoh.DerivedEquivalence
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.CorrespondingOpens
+public import Preliminaries.CommutativeAlgebra.ModuleLimits.MapDescent
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationHomology
+public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
+public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Pullback
+public import SchemeTheory.LimitsOfSchemes.AffineTilde
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
+public import SchemeTheory.LimitsOfSchemes.IndexHomUniverse
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.Relative
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
 /-!
-# The comparison functor of Stacks 06VT on an arbitrary affine scheme
+# Complexes of quasi-coherent modules on an affine scheme
 
-`DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence` states that the comparison
-functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of [Stacks, Tag 06VT] is an equivalence for
-`X = Spec R`. The dévissage of [Stacks, Tag 09T6] needs it for an arbitrary *affine* scheme,
-which is isomorphic to a spectrum but not equal to one, so the statement has to be transported
-along an isomorphism of schemes.
-
-The transport is formal. An isomorphism `e : X ≅ Y` induces an equivalence
-`Mod(𝒪_X) ≌ Mod(𝒪_Y)` by restriction along `e.inv` and `e.hom`; this carries quasi-coherent
-modules to quasi-coherent modules in both directions, hence restricts to an equivalence
-`QCoh(𝒪_X) ≌ QCoh(𝒪_Y)`, and it induces an equivalence of the unbounded derived categories which
-again restricts to `D_QCoh(𝒪_X) ≌ D_QCoh(𝒪_Y)`. The two comparison functors sit in a commuting
-square with these equivalences, so one is an equivalence exactly when the other is.
+For an affine scheme `X`, the functor `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an equivalence. This is known
+for the spectrum of a ring and is invariant under isomorphisms of schemes.
 
 ## Main definitions
 
-* `DCAG.DerivedQCoh.liftObjectPropertyEquivalence` — an equivalence of categories preserving a
-  pair of object properties restricts to their full subcategories.
-* `DCAG.DerivedQCoh.modulesRestrictAlong` — restriction of modules along a morphism of schemes
-  in the `AlgebraicGeometry.SheafOfModules` spelling.
-* `DCAG.DerivedQCoh.modulesRestrictionEquivalence` — the equivalence of module categories
-  attached to an isomorphism of schemes.
+* `DCAG.DerivedQCoh.liftObjectPropertyEquivalence`: the restriction of an equivalence to full
+  subcategories.
+* `DCAG.DerivedQCoh.modulesRestrictionEquivalence`: the equivalence of the categories of modules
+  given by an isomorphism of schemes.
 
 ## Main results
 
-* `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_schemeIso` — the comparison
-  functor of [Stacks, Tag 06VT] is an equivalence at `X` as soon as it is at an isomorphic
-  scheme.
-* `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_isAffine` — **the
-  comparison functor of [Stacks, Tag 06VT] is an equivalence on every affine scheme.**
+* `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_isAffine`
 
 ## Implementation notes
 
-The derived categories are the locally small ones; see the implementation notes of
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/SupportedDevissage.lean`.
-This is forced here, the
-affine input `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence` being available at
-that model only.
-
-Everything is spelled over `AlgebraicGeometry.SheafOfModules X.ringCatSheaf` rather than
-`AlgebraicGeometry.Scheme.Modules X`, which is why `DCAG.DerivedQCoh.modulesRestrictAlong`
-exists: the two spellings of the category of `𝒪_X`-modules are definitionally equal but carry
-separately declared `Category` and `Preadditive` instances, so an exactness instance proved for
-one is not *found* for the other, and the comparison functor of [Stacks, Tag 06VT] is stated in
-the first. This is the device of `DCAG.DerivedQCoh.modulesPushforward`.
+The derived categories are the locally small ones of
+`Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`.
 
 ## References
 
 * [Stacks Project, Tag 06VT](https://stacks.math.columbia.edu/tag/06VT)
 * [Stacks Project, Tag 08D9](https://stacks.math.columbia.edu/tag/08D9)
-* [Stacks Project, Tag 09T6](https://stacks.math.columbia.edu/tag/09T6)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
+-- The locally small derived categories of sheaves of modules.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -82,50 +74,45 @@ universe v u
 
 namespace DCAG.DerivedQCoh
 
-attribute [local instance] preservesFiniteLimits_restrictFunctor
+attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
 
 /-! ### Restricting an equivalence to full subcategories -/
 
-/-- **An equivalence preserving a pair of object properties restricts to their full
-subcategories.** If `e : A ≌ B` carries the objects with `P` into those with `Q` and `e.inverse`
-carries `Q` into `P`, the two restrictions form an equivalence
-`P.FullSubcategory ≌ Q.FullSubcategory`, with unit and counit those of `e`. -/
+/-- An equivalence `e : A ≌ B` that maps `P` to `Q`, and whose inverse maps `Q` to `P`, restricts to
+an equivalence of the full subcategories. -/
 def liftObjectPropertyEquivalence {A : Type u} [Category.{v} A] {B : Type u} [Category.{v} B]
     (e : A ≌ B) (P : ObjectProperty A) (Q : ObjectProperty B)
     (hF : ∀ X, P X → Q (e.functor.obj X)) (hG : ∀ Y, Q Y → P (e.inverse.obj Y)) :
     P.FullSubcategory ≌ Q.FullSubcategory :=
-  CategoryTheory.Equivalence.mk (Q.lift (P.ι ⋙ e.functor) fun X => hF X.obj X.property)
-    (P.lift (Q.ι ⋙ e.inverse) fun Y => hG Y.obj Y.property)
+  CategoryTheory.Equivalence.mk (Q.lift (P.ι ⋙ e.functor) fun X ↦ hF X.obj X.property)
+    (P.lift (Q.ι ⋙ e.inverse) fun Y ↦ hG Y.obj Y.property)
     (Functor.fullyFaithfulCancelRight P.ι (Functor.isoWhiskerLeft P.ι e.unitIso))
     (Functor.fullyFaithfulCancelRight Q.ι (Functor.isoWhiskerLeft Q.ι e.counitIso))
 
 /-! ### Restriction of modules along a morphism of schemes -/
 
-/-- Restriction of modules along a morphism of schemes, with domain and codomain spelled
-`SheafOfModules.{u} X.ringCatSheaf` rather than `AlgebraicGeometry.Scheme.Modules X`; see the
-implementation notes of this file. -/
+/-- Restriction of modules along an open immersion of schemes, as a functor between categories of
+sheaves of modules. -/
 def modulesRestrictAlong {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] :
     SheafOfModules.{u} Y.ringCatSheaf ⥤ SheafOfModules.{u} X.ringCatSheaf :=
   Scheme.Modules.restrictFunctor f
 
-/-- `DCAG.DerivedQCoh.modulesRestrictAlong` is additive. -/
+/-- Restriction along an open immersion is additive. -/
 instance modulesRestrictAlong_additive {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] :
     (modulesRestrictAlong f).Additive :=
   inferInstanceAs ((Scheme.Modules.restrictFunctor f).Additive)
 
-/-- `DCAG.DerivedQCoh.modulesRestrictAlong` is left exact along an open immersion. -/
+/-- Restriction along an open immersion is left exact. -/
 instance modulesRestrictAlong_preservesFiniteLimits {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsOpenImmersion f] : PreservesFiniteLimits (modulesRestrictAlong f) :=
-  preservesFiniteLimits_restrictFunctor f
+  Scheme.Modules.restrictFunctor_preservesFiniteLimits f
 
-/-- `DCAG.DerivedQCoh.modulesRestrictAlong` is right exact along an open immersion. -/
+/-- Restriction along an open immersion is right exact. -/
 instance modulesRestrictAlong_preservesFiniteColimits {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsOpenImmersion f] : PreservesFiniteColimits (modulesRestrictAlong f) :=
   inferInstanceAs (PreservesFiniteColimits (Scheme.Modules.restrictFunctor f))
 
-/-- **Restriction along an isomorphism of schemes is an equivalence of module categories.**
-Restriction along `e.inv` and along `e.hom` are mutually inverse, the comparisons being the
-compatibilities of restriction with composition and with the identity. -/
+/-- The equivalence of the categories of modules given by an isomorphism of schemes. -/
 def modulesRestrictionEquivalence {X Y : Scheme.{u}} (e : X ≅ Y) :
     SheafOfModules.{u} X.ringCatSheaf ≌ SheafOfModules.{u} Y.ringCatSheaf :=
   CategoryTheory.Equivalence.mk (modulesRestrictAlong e.inv) (modulesRestrictAlong e.hom)
@@ -137,7 +124,8 @@ def modulesRestrictionEquivalence {X Y : Scheme.{u}} (e : X ≅ Y) :
 
 /-! ### Transport of the comparison equivalence -/
 
-/-- An exact functor carries objects of `D_P` into `D_Q` if it carries `P` into `Q`. -/
+/-- If an exact functor maps objects with the property `P` to objects with the property `Q`, then
+the induced functor maps `D_P` to `D_Q`. -/
 private theorem derivedCategoryB_obj_mapDerivedCategory
     {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
     {D : Type*} [Category D] [Abelian D] [HasDerivedCategory D]
@@ -145,15 +133,64 @@ private theorem derivedCategoryB_obj_mapDerivedCategory
     (P : ObjectProperty C) (Q : ObjectProperty D) [Q.IsClosedUnderIsomorphisms]
     (h : ∀ X, P X → Q (F.obj X)) (K : DerivedCategory C)
     (hK : DerivedCategoryB.derivedCategoryB P K) :
-    DerivedCategoryB.derivedCategoryB Q (F.mapDerivedCategory.obj K) := fun n =>
+    DerivedCategoryB.derivedCategoryB Q (F.mapDerivedCategory.obj K) := fun n ↦
   Q.prop_of_iso
     ((DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso F n).app K).symm
     (h _ (hK n))
 
-/-- **The comparison functor of [Stacks, Tag 06VT] is an equivalence at `X` as soon as it is at
-an isomorphic scheme.** An isomorphism `e : X ≅ Y` induces equivalences
-`QCoh(𝒪_X) ≌ QCoh(𝒪_Y)` and `D_QCoh(𝒪_X) ≌ D_QCoh(𝒪_Y)` compatible with the two comparison
-functors; a functor whose composite with an equivalence is an equivalence is one. -/
+/-- The restriction of a quasi-coherent module along an open immersion is quasi-coherent. -/
+private theorem isQuasicoherent_modulesRestrictAlong {A B : Scheme.{u}} (f : A ⟶ B)
+    [IsOpenImmersion f] (M : SheafOfModules.{u} B.ringCatSheaf)
+    (hM : SheafOfModules.isQuasicoherent B.ringCatSheaf M) :
+    SheafOfModules.isQuasicoherent A.ringCatSheaf ((modulesRestrictAlong f).obj M) :=
+  have : M.IsQuasicoherent := hM
+  Scheme.Modules.isQuasicoherent_restrictFunctor f M
+
+/-- An exact equivalence of the categories of modules of two schemes that preserves quasi-coherent
+modules transports the equivalence `D(QCoh(𝒪_Y)) ⥤ D_QCoh(𝒪_Y)`. -/
+private theorem derivedQuasicoherentComparison_isEquivalence_of_equivalence {X Y : Scheme.{u}}
+    (E : SheafOfModules.{u} X.ringCatSheaf ≌ SheafOfModules.{u} Y.ringCatSheaf)
+    [E.functor.Additive] [E.inverse.Additive] [PreservesFiniteLimits E.functor]
+    [PreservesFiniteColimits E.functor] [PreservesFiniteLimits E.inverse]
+    [PreservesFiniteColimits E.inverse]
+    (hF : ∀ M, SheafOfModules.isQuasicoherent X.ringCatSheaf M →
+      SheafOfModules.isQuasicoherent Y.ringCatSheaf (E.functor.obj M))
+    (hG : ∀ M, SheafOfModules.isQuasicoherent Y.ringCatSheaf M →
+      SheafOfModules.isQuasicoherent X.ringCatSheaf (E.inverse.obj M))
+    [(derivedQuasicoherentComparison.{u} Y).IsEquivalence] :
+    (derivedQuasicoherentComparison.{u} X).IsEquivalence := by
+  let Eq := liftObjectPropertyEquivalence E (SheafOfModules.isQuasicoherent X.ringCatSheaf)
+    (SheafOfModules.isQuasicoherent Y.ringCatSheaf) hF hG
+  have hEqf : Eq.functor.Additive := Functor.additive_of_preserves_binary_products _
+  let ED := CategoryTheory.Equivalence.mapDerivedCategory E
+  let EDq := liftObjectPropertyEquivalence ED
+    (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf))
+    (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent Y.ringCatSheaf))
+    (derivedCategoryB_obj_mapDerivedCategory E.functor _ _ hF)
+    (derivedCategoryB_obj_mapDerivedCategory E.inverse _ _ hG)
+  let e1 : Eq.functor.mapDerivedCategory ⋙ derivedQuasicoherentComparison.{u} Y ≅
+      derivedQuasicoherentComparison.{u} X ⋙ EDq.functor :=
+    Functor.fullyFaithfulCancelRight
+      (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent Y.ringCatSheaf)).ι
+      (Functor.isoWhiskerLeft Eq.functor.mapDerivedCategory
+          (derivedQuasicoherentComparisonCompι.{u} Y) ≪≫
+        (DCAG.Cohomology.PerfectComplexTriangles.mapDerivedCategoryCompIso Eq.functor
+          (SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι).symm ≪≫
+        DCAG.Cohomology.PerfectComplexTriangles.mapDerivedCategoryIsoOfNatIso
+          (Eq.functor ⋙ (SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι)
+          ((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι ⋙ E.functor) (Iso.refl _) ≪≫
+        DCAG.Cohomology.PerfectComplexTriangles.mapDerivedCategoryCompIso
+          (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι E.functor ≪≫
+        Functor.isoWhiskerRight (derivedQuasicoherentComparisonCompι.{u} X).symm
+          E.functor.mapDerivedCategory)
+  have : Eq.functor.mapDerivedCategory.IsEquivalence :=
+    (CategoryTheory.Equivalence.mapDerivedCategory Eq).isEquivalence_functor
+  have : (derivedQuasicoherentComparison.{u} X ⋙ EDq.functor).IsEquivalence :=
+    Functor.isEquivalence_of_iso e1
+  exact Functor.isEquivalence_of_comp_right (derivedQuasicoherentComparison.{u} X) EDq.functor
+
+/-- Let `X ≅ Y`. If `D(QCoh(𝒪_Y)) ⥤ D_QCoh(𝒪_Y)` is an equivalence, then so is
+`D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)`. -/
 theorem derivedQuasicoherentComparison_isEquivalence_of_schemeIso {X Y : Scheme.{u}} (e : X ≅ Y)
     [(derivedQuasicoherentComparison.{u} Y).IsEquivalence] :
     (derivedQuasicoherentComparison.{u} X).IsEquivalence := by
@@ -168,51 +205,10 @@ theorem derivedQuasicoherentComparison_isEquivalence_of_schemeIso {X Y : Scheme.
     modulesRestrictAlong_preservesFiniteLimits e.hom
   have hEic : PreservesFiniteColimits E.inverse :=
     modulesRestrictAlong_preservesFiniteColimits e.hom
-  have hq : ∀ {A B : Scheme.{u}} (f : A ⟶ B) [IsOpenImmersion f]
-      (M : SheafOfModules.{u} B.ringCatSheaf), SheafOfModules.isQuasicoherent B.ringCatSheaf M →
-      SheafOfModules.isQuasicoherent A.ringCatSheaf ((modulesRestrictAlong f).obj M) :=
-    fun f _ M hM => by
-      have : M.IsQuasicoherent := hM
-      exact Scheme.Modules.isQuasicoherent_restrictFunctor f M
-  have hF := hq e.inv
-  have hG := hq e.hom
-  let Eq := liftObjectPropertyEquivalence E (SheafOfModules.isQuasicoherent X.ringCatSheaf)
-    (SheafOfModules.isQuasicoherent Y.ringCatSheaf) hF hG
-  have hEqf : Eq.functor.Additive := Functor.additive_of_preserves_binary_products _
-  let ED := DCAG.DerivedQCoh.Equivalence.mapDerivedCategory E
-  have hDF := derivedCategoryB_obj_mapDerivedCategory E.functor _ _ hF
-  have hDG := derivedCategoryB_obj_mapDerivedCategory E.inverse _ _ hG
-  let EDq := liftObjectPropertyEquivalence ED
-    (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf))
-    (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent Y.ringCatSheaf)) hDF hDG
-  let e0 : Eq.functor ⋙ (SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι ≅
-      (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι ⋙ E.functor := Iso.refl _
-  let e1 : Eq.functor.mapDerivedCategory ⋙ derivedQuasicoherentComparison.{u} Y ≅
-      derivedQuasicoherentComparison.{u} X ⋙ EDq.functor :=
-    Functor.fullyFaithfulCancelRight
-      (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent Y.ringCatSheaf)).ι
-      (Functor.isoWhiskerLeft Eq.functor.mapDerivedCategory
-          (derivedQuasicoherentComparisonCompι.{u} Y) ≪≫
-        (DCAG.Cohomology.PerfectComplexTriangles.mapDerivedCategoryCompIso Eq.functor
-          (SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι).symm ≪≫
-        DCAG.Cohomology.PerfectComplexTriangles.mapDerivedCategoryIsoOfNatIso _ _ e0 ≪≫
-        DCAG.Cohomology.PerfectComplexTriangles.mapDerivedCategoryCompIso
-          (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι E.functor ≪≫
-        Functor.isoWhiskerRight (derivedQuasicoherentComparisonCompι.{u} X).symm
-          E.functor.mapDerivedCategory)
-  have : Eq.functor.mapDerivedCategory.IsEquivalence :=
-    (DCAG.DerivedQCoh.Equivalence.mapDerivedCategory Eq).isEquivalence_functor
-  have : (derivedQuasicoherentComparison.{u} X ⋙ EDq.functor).IsEquivalence :=
-    Functor.isEquivalence_of_iso e1
-  exact Functor.isEquivalence_of_comp_right (derivedQuasicoherentComparison.{u} X) EDq.functor
+  exact derivedQuasicoherentComparison_isEquivalence_of_equivalence E
+    (isQuasicoherent_modulesRestrictAlong e.inv) (isQuasicoherent_modulesRestrictAlong e.hom)
 
-/-- **The comparison functor of [Stacks, Tag 06VT] is an equivalence on every affine scheme.**
-An affine scheme is isomorphic to `Spec Γ(X, ⊤)` by `AlgebraicGeometry.Scheme.isoSpec`, where the
-assertion is `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence`, and
-`DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_schemeIso` transports it.
-
-This is the base case of the dévissage of [Stacks, Tag 09T6], where the affine open `U ⊆ X` is
-not literally a spectrum. -/
+/-- For an affine scheme `X`, the functor `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an equivalence. -/
 theorem derivedQuasicoherentComparison_isEquivalence_of_isAffine (X : Scheme.{u}) [IsAffine X] :
     (derivedQuasicoherentComparison.{u} X).IsEquivalence :=
   have := derivedQuasicoherentComparison_isEquivalence (Γ(X, ⊤))

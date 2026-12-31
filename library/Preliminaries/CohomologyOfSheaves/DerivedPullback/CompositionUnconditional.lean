@@ -2,74 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/CompositionUnconditional.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.FiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
+public import Preliminaries.MoreOnAlgebra.KFlat.Iso
+public import Preliminaries.SheavesOnSpaces.RingedSpace.StalkModulePullback
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Composition
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnconditional
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
 
 /-!
-# Composition of derived pullbacks, with no resolving datum left over
+# The composition isomorphism of derived pullbacks
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` and `g : (Y, 𝒪_Y) ⟶ (Z, 𝒪_Z)` be morphisms of ringed spaces.
-`DCAG.Ch20.Sec27Pullback.Tag0D5S` proves the composition formula for derived pullback
-relative to two classes of complexes `P` on `Z` and `Q` on `Y` and five hypotheses about them.
-This file discharges all five at the K-flat classes, so Tag 0D5S holds for the canonical derived
-pullbacks `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback` with no hypothesis
-  beyond the two morphisms.
-
-The five inputs and their suppliers:
-
-* `hP`, that the K-flat complexes of `𝒪_Z`-modules resolve every complex, is
-  `DCAG.Cohomology.KFlatDerivedPullback.hasResolutions_isKFlat`;
-* `hinvgf`, that degreewise pullback along `f ≫ g` inverts the quasi-isomorphisms between
-  K-flat complexes, is
-    `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackInvertsQuasiIso_isKFlat`;
-* `hstab`, stability of K-flatness under degreewise pullback along `g`, is Tag 06YC, as
-  `DCAG.SheafOfModules.KFlatPullback.kFlat_pullback`;
-* `hεg` and `hεf`, invertibility of the two comparison maps on the K-flat classes, are
-  `DCAG.DerivedPullback.Composition.isIso_app_of_resolving` at the same two suppliers.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of ringed spaces. The canonical comparison
+`Lg^* ⋙ Lf^* ⟶ L(f ≫ g)^*` is an isomorphism, since the K-flat complexes are resolving classes for
+the three pullbacks.
 
 ## Main definitions
 
-* `DCAG.DerivedPullback.Composition.derivedPullbackCompComparisonCanonical` is the canonical
-  comparison
-  `Lg^* ⋙ Lf^* ⟶ L(f ≫ g)^*` between the canonical derived pullbacks.
-* `DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical` is the resulting natural
-  isomorphism.
-
-Everything below that mentions a derived category carries the `HasDerivedCategory` binders, so
-it holds at an arbitrary model of the three categories rather than only at
-`HasDerivedCategory.standard`: a consumer working at another model — the locally small one of
-`Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`, say — reads these off directly.
+* `DCAG.DerivedPullback.Composition.derivedPullbackCompComparisonCanonical`: the comparison
+  `Lg^* ⋙ Lf^* ⟶ L(f ≫ g)^*`.
+* `DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical`: the resulting isomorphism.
 
 ## Main results
 
-* `DCAG.DerivedPullback.Composition.isKFlat_pullback`: degreewise pullback carries the K-flat
-  class on `Z` into the
-  K-flat class on `Y`, read on the unbounded homotopy categories.
-* `DCAG.DerivedPullback.Composition.isIso_derivedPullbackComparison_app_of_isKFlat`: the
-  canonical comparison for
-  `Lf^*` is invertible at every K-flat complex.
-
-## Implementation notes
-
-*Why the comparison keeps its parametric definition.*  Everything below instantiates the
-declarations of `DCAG.Ch20.Sec27Pullback.Tag0D5S` rather than restating them, so there is
-one comparison map in the development and the unconditional statement is literally about it.
-
-*The orientation.*  `DCAG.DerivedPullback.Composition.modulePullbackComp` reads left to right
-  along the composite,
-`g^* ⋙ f^* ≅ (f ≫ g)^*`, and the comparison inherits that direction:
-`Lg^* ⋙ Lf^* ⟶ L(f ≫ g)^*`.
-
-*Crossing the two spellings of the sheaf of rings.*  `structureSheafRing Y`
-and `DCAG.SheafOfModules.Tensor.ringSheaf Y.sheaf` are `rfl`-equal but the first is a `def`, so
-  the passage
-is made inside term-mode proofs, where the conversion check runs at default transparency; this
-is the same device as in `DCAG.Ch20.Sec27Pullback.Tag06YJ`.
+* `DCAG.DerivedPullback.Composition.isKFlat_pullback`: degreewise pullback preserves K-flat
+  complexes.
 
 ## References
 
@@ -92,12 +53,8 @@ noncomputable section
 
 variable {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z)
 
-/-- **Stacks 06YC on the homotopy category.**  Degreewise pullback along `g` carries the K-flat
-class on `Z` into the K-flat class on `Y`.
-
-This is the hypothesis `hstab` of the composition formula.  Nothing happens on passage to the
-homotopy category: the underlying complex of `K(g^*) K` is `g^*` of the underlying complex of
-`K`, so the statement is Tag 06YC at `K.as`. -/
+/-- Degreewise pullback along `g` carries K-flat complexes on `Z` to K-flat complexes on `Y`. See
+[Stacks, Tag 06YC]. -/
 theorem isKFlat_pullback (K : HomotopyCategory (ModuleSheaves Z) (ComplexShape.up ℤ))
     (hK : DCAG.Cohomology.KFlatDerivedPullback.IsKFlat Z K) :
     DCAG.Cohomology.KFlatDerivedPullback.IsKFlat Y
@@ -107,32 +64,10 @@ theorem isKFlat_pullback (K : HomotopyCategory (ModuleSheaves Z) (ComplexShape.u
 section
 
 variable [HasDerivedCategory.{w₁} (ModuleSheaves X)] [HasDerivedCategory.{w₂} (ModuleSheaves Y)]
-
-/-- The canonical comparison `Q ⋙ Lf^* ⟶ K(f^*)` is invertible at every K-flat complex of
-`𝒪_Y`-modules, at an arbitrary model of the two derived categories.
-
-This is the hypotheses `hεg` and `hεf` of the composition formula: `isIso_app_of_resolving` at
-the resolving datum of Tags 06YJ and 079W. -/
-theorem isIso_derivedPullbackComparison_app_of_isKFlat
-    (M : HomotopyCategory (ModuleSheaves Y) (ComplexShape.up ℤ))
-    (hM : DCAG.Cohomology.KFlatDerivedPullback.IsKFlat Y M) :
-    IsIso ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f).app M) :=
-  isIso_app_of_resolving f (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
-    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f)
-      (DCAG.Cohomology.KFlatDerivedPullback.IsKFlat Y)
-    (DCAG.Cohomology.KFlatDerivedPullback.hasResolutions_isKFlat Y)
-    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackInvertsQuasiIso_isKFlat f) M hM
-
-end
-
-section
-
-variable [HasDerivedCategory.{w₁} (ModuleSheaves X)] [HasDerivedCategory.{w₂} (ModuleSheaves Y)]
   [HasDerivedCategory.{w₃} (ModuleSheaves Z)]
 
-/-- The canonical comparison `Lg^* ⋙ Lf^* ⟶ L(f ≫ g)^*` between the canonical derived
-pullbacks of Stacks 06YJ, which exist for every morphism of ringed spaces, at an arbitrary
-model of the three derived categories. -/
+/-- The canonical comparison `Lg^* ⋙ Lf^* ⟶ L(f ≫ g)^*`. It is reducible since it only abbreviates
+`derivedPullbackCompComparison` at the chosen derived pullbacks. -/
 abbrev derivedPullbackCompComparisonCanonical :
     DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g ⋙
       DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f ⟶
@@ -145,8 +80,8 @@ abbrev derivedPullbackCompComparisonCanonical :
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison g)
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison (f ≫ g))
 
-/-- The natural isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` between the canonical derived pullbacks,
-for arbitrary composable morphisms of ringed spaces. -/
+/-- The isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` for morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of ringed
+spaces. See [Stacks, Tag 0D5S]. -/
 def derivedPullbackCompIsoCanonical :
     DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g ⋙
       DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f ≅
@@ -162,8 +97,8 @@ def derivedPullbackCompIsoCanonical :
     (DCAG.Cohomology.KFlatDerivedPullback.hasResolutions_isKFlat Z)
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackInvertsQuasiIso_isKFlat (f ≫ g))
     (isKFlat_pullback g)
-    (isIso_derivedPullbackComparison_app_of_isKFlat g)
-    (isIso_derivedPullbackComparison_app_of_isKFlat f)
+    (DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_isKFlat g)
+    (DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_isKFlat f)
 
 /-- The underlying map of `derivedPullbackCompIsoCanonical` is the canonical comparison. -/
 @[simp]

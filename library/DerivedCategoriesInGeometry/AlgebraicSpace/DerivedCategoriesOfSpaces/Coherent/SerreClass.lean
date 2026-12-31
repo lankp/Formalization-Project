@@ -5,14 +5,17 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineHigherPushforwardVanishing
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentAbelian
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentNoetherian
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSubquotientNoetherian
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteDirectImageCoherence
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FiniteTypeQuotient
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoheratorFlatPushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSheavesAbelian
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Defs
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
 public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeFromGlobalGenerators
 public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeOnSiteKernel
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 public import Preliminaries.Tags.Attribute
 
 /-!
@@ -48,9 +51,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (X : AlgebraicSpaces B S hS)
@@ -105,8 +105,7 @@ By `Space.exists_finiteTypeQuasicoherentSubobject_epi_comp`, `f` restricts to an
 a quasi-coherent submodule of finite type of `M`, which is coherent by AxiomMath's
 `Space.isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType` (Stacks 07UB). -/
 theorem exists_cohInQcoh_epi_comp
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS
-      B.contains_terminal X.1)
+    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     ⦃M N : QuasicoherentSheaves.{u, u} B S hS X.1 X.2⦄ (f : M ⟶ N) (hf : Epi f)
     (hN : cohInQcoh X N) :
     ∃ (M' : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) (g : M' ⟶ M),

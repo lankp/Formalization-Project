@@ -2,16 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/GlobalDerivedHomBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedSheafHomPushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedPullbackTensorRight
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangeSheafHom
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedBaseChange
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleDerivedPullbackSheafHomMap
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedTorIndependentBaseChange
-public import Preliminaries.Categories.Adjunction.BaseChangeSquare
-public import Preliminaries.Categories.Adjunction.BaseChangeSquareMates
 
 /-!
 # The base change map of global derived Homs over an affine base
@@ -71,8 +70,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {U' U : BigF
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] [IsAffine ((BigFppfOver.toScheme B S hS).obj U')]
 
 /-- **`RΓ(X, -)` over an affine base, with its left adjoint**: for `f : X ⟶ U` with `U` affine
-representable, `Lf^* ∘ Φ_R ⊣ RΓ(U, Rf_* -)`, the composite of the adjunction `Φ_R ⊣ RΓ(U, -)` and
-Stacks 07A6. -/
+representable, `Lf^* ∘ Φ_R ⊣ RΓ(U, Rf_* -)`. -/
 def affineBaseDerivedSectionsAdjunction {X : AlgebraicSpaces B S hS}
     (f : X ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩) :
     representedAffineDerivedAssociated B S hS U ⋙ smallEtaleDerivedModulePullback B S hS f ⊣
@@ -248,32 +246,15 @@ theorem isIso_globalDerivedHomBaseChangeMap_of_isIso_derivedPushforward
       (smallEtaleDerivedPullbackSheafHomMap g' M K))) :
     IsIso (globalDerivedHomBaseChangeMap B S hS g f f' g' sq.w M K) := by
   refine isIso_globalDerivedHomBaseChangeMap_of_isIso B S hS g f f' g' sq hfqc hfqs hTor M K hH ?_
-  have hn := (affineBaseDerivedSectionsPushforwardIso B S hS g f f' g' sq.w).hom.naturality
-    (smallEtaleDerivedPullbackSheafHomMap g' M K)
   have := hφ
-  have h₀ : IsIso (((derivedPushforward (X := smallEtaleRingedTopos B S hS X')
-        (Y := smallEtaleRingedTopos B S hS X) (smallEtaleRingedToposHom B S hS g')) ⋙
-        (derivedModulePushforward B S hS f ⋙ representedAffineDerivedSections B S hS U)).map
-          (smallEtaleDerivedPullbackSheafHomMap g' M K) ≫
-      (affineBaseDerivedSectionsPushforwardIso B S hS g f f' g' sq.w).hom.app _) := by
-    have : IsIso (((derivedPushforward (X := smallEtaleRingedTopos B S hS X')
-        (Y := smallEtaleRingedTopos B S hS X) (smallEtaleRingedToposHom B S hS g')) ⋙
-        (derivedModulePushforward B S hS f ⋙ representedAffineDerivedSections B S hS U)).map
-          (smallEtaleDerivedPullbackSheafHomMap g' M K)) := by
-      rw [Functor.comp_map]
-      infer_instance
-    infer_instance
-  rw [hn] at h₀
   have h₁ : IsIso ((ModuleCat.restrictScalars
       (representedAffineCommRingCatHom B S hS g).hom).mapDerivedCategory.map
       ((representedAffineDerivedSections B S hS U').map ((derivedModulePushforward B S hS f').map
         (smallEtaleDerivedPullbackSheafHomMap g' M K)))) :=
-    @IsIso.of_isIso_comp_left _ _ _ _ _
-      ((affineBaseDerivedSectionsPushforwardIso B S hS g f f' g' sq.w).hom.app _)
-      (((derivedModulePushforward B S hS f' ⋙ representedAffineDerivedSections B S hS U') ⋙
-        (ModuleCat.restrictScalars
-          (representedAffineCommRingCatHom B S hS g).hom).mapDerivedCategory).map
-          (smallEtaleDerivedPullbackSheafHomMap g' M K)) _ h₀
+    (NatIso.isIso_map_iff (affineBaseDerivedSectionsPushforwardIso B S hS g f f' g' sq.w)
+      (smallEtaleDerivedPullbackSheafHomMap g' M K)).1
+      (@Functor.map_isIso _ _ _ _ _ _ (derivedModulePushforward B S hS f ⋙
+        representedAffineDerivedSections B S hS U) _ hφ)
   rw [DerivedCategory.isIso_iff]
   intro n
   have := ((ModuleCat.restrictScalars

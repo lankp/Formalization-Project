@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/ComplexesHomotopySquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,37 +10,18 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.DGCategoryComp
 public import Preliminaries.DifferentialGradedAlgebra.Module.DGCategoryHomotopyCategory
 
 /-!
-# The quotient square of differential graded modules and their differential graded category
+# Complexes and homotopy classes in the differential graded category of modules
 
-Let `A` be a differential graded algebra over a commutative ring `R`. There are two routes from
-the category of complexes of the differential graded category `Mod^dg(A)` to the homotopy
-category `K(Mod^dg(A))`:
-
-* through the ordinary categories: read a closed degree-zero homogeneous map as a homomorphism of
-  differential graded modules (`DifferentialGradedModule.dgCategoryCompEquivalence`), pass to the
-  ordinary homotopy category of differential graded modules
-  (`DifferentialGradedModule.toHomotopyCategory`), and compare that with `K(Mod^dg(A))` by
-  `DifferentialGradedModule.homotopyCategoryEquivalence`;
-* directly, by `DGCategory.compToK`.
-
-This file proves that the two agree. The comparison is an *equality* of functors in the direction
-in which the comparison of homotopy categories appears covariantly, since both composites are the
-identity on objects and send a closed degree-zero morphism to its own homotopy class; the two
-isomorphisms obtained from it by moving the comparison to the other side across its unit and
-counit are recorded as well.
-
-The second of those, `DifferentialGradedModule.complexesQuotientSquareIso`, is the only usable
-description of `(homotopyCategoryEquivalence A).inverse` on the image of `DGCategory.compToK`:
-that inverse is the one manufactured by `CategoryTheory.Functor.asEquivalence`, whose action on
-objects goes through `Exists.choose` and therefore computes on nothing.
+The functor from the category of complexes of `Mod^dg(A)` to its homotopy category is the quotient
+functor of differential graded modules to their homotopy category, under the equivalences of these
+categories with those of differential graded modules.
 
 ## Main results
 
-* `DifferentialGradedModule.complexesHomotopySquare`: **the square commutes**, as an equality of
-  functors `Comp(Mod^dg(A)) ⥤ K(Mod^dg(A))`.
-* `DifferentialGradedModule.modulesHomotopySquareIso` and
-  `DifferentialGradedModule.complexesQuotientSquareIso`: the two isomorphisms obtained from it by
-  transposing one of the two comparison equivalences.
+* `DifferentialGradedModule.complexesHomotopySquare`: the square of functors commutes
+* `DifferentialGradedModule.modulesHomotopySquareIso`,
+  `DifferentialGradedModule.complexesQuotientSquareIso`: the squares with an inverse of one of the
+  two equivalences
 
 ## References
 
@@ -57,10 +38,8 @@ universe u
 
 variable {R : Type u} [CommRing R]
 
-/-- Homotopy classes of closed degree-zero morphisms between equal objects, with equal underlying
-maps, are equal. The statement is heterogeneous because the two classes live in the morphism types
-of possibly distinct pairs of objects, which is the shape `CategoryTheory.Functor.hext` leaves
-behind. -/
+/-- The homotopy classes of two closed morphisms of degree zero with equal underlying maps, between
+equal objects, are heterogeneously equal. -/
 private theorem cocycleClass_heq {A : DifferentialGradedAlgebra.{u, u} R}
     {L M L' M' : DifferentialGradedModule.{u, u, u} A} (hL : L = L') (hM : M = M')
     (f : (dgCategory.{u, u, u} A).Cocycle L M) (g : (dgCategory.{u, u, u} A).Cocycle L' M')
@@ -71,11 +50,8 @@ private theorem cocycleClass_heq {A : DifferentialGradedAlgebra.{u, u} R}
   subst M'
   exact heq_of_eq (congrArg (Quotient.mk _) (Subtype.ext (Subtype.ext (eq_of_heq h))))
 
-/-- **The quotient square commutes.** Reading a closed degree-zero homogeneous morphism as a
-homomorphism of differential graded modules, passing to the ordinary homotopy category and
-comparing with the homotopy category of the differential graded category is the canonical functor
-`Comp(Mod^dg(A)) ⥤ K(Mod^dg(A))`. Both composites are the identity on objects and send a morphism
-to its own homotopy class, so this is an equality of functors and not merely an isomorphism. -/
+/-- The functor `Comp(Mod^dg(A)) ⥤ K(Mod^dg(A))` is the composite
+`Comp(Mod^dg(A)) ⥤ Mod(A, d) ⥤ K(A, d) ⥤ K(Mod^dg(A))`. -/
 theorem complexesHomotopySquare (A : DifferentialGradedAlgebra.{u, u} R) :
     (dgCategoryCompEquivalence A).1.functor ⋙ toHomotopyCategory A ⋙
         (homotopyCategoryEquivalence A).functor =
@@ -96,9 +72,8 @@ theorem complexesHomotopySquare (A : DifferentialGradedAlgebra.{u, u} R) :
         ((dgCategoryCompEquivalence A).2.1 Y) c f
         ((heq_of_eq hc).trans ((dgCategoryCompEquivalence A).2.2 X Y f))))
 
-/-- **The square with the comparison of categories of complexes transposed.** Passing from
-differential graded modules to the homotopy category of the differential graded category is
-reading a homomorphism as a closed degree-zero morphism and taking its homotopy class. -/
+/-- The composite `Mod(A, d) ⥤ Comp(Mod^dg(A)) ⥤ K(Mod^dg(A))` is
+`Mod(A, d) ⥤ K(A, d) ⥤ K(Mod^dg(A))`. -/
 def modulesHomotopySquareIso (A : DifferentialGradedAlgebra.{u, u} R) :
     toHomotopyCategory A ⋙ (homotopyCategoryEquivalence A).functor ≅
       (dgCategoryCompEquivalence A).1.inverse ⋙ DGCategory.compToK (dgCategory.{u, u, u} A) :=
@@ -108,12 +83,8 @@ def modulesHomotopySquareIso (A : DifferentialGradedAlgebra.{u, u} R) :
     Functor.associator E.inverse E.functor Q ≪≫
     Functor.isoWhiskerLeft E.inverse (eqToIso (complexesHomotopySquare A))
 
-/-- **The square with the comparison of homotopy categories transposed.** This is the description
-of `(DifferentialGradedModule.homotopyCategoryEquivalence A).inverse` restricted along
-`DGCategory.compToK`: on a closed degree-zero morphism it is the homotopy class of the
-corresponding homomorphism of differential graded modules. Since that inverse is the one
-`CategoryTheory.Functor.asEquivalence` manufactures from essential surjectivity, nothing else
-describes it. -/
+/-- The composite `Comp(Mod^dg(A)) ⥤ K(Mod^dg(A)) ⥤ K(A, d)` is
+`Comp(Mod^dg(A)) ⥤ Mod(A, d) ⥤ K(A, d)`. -/
 def complexesQuotientSquareIso (A : DifferentialGradedAlgebra.{u, u} R) :
     (dgCategoryCompEquivalence A).1.functor ⋙ toHomotopyCategory A ≅
       DGCategory.compToK (dgCategory.{u, u, u} A) ⋙ (homotopyCategoryEquivalence A).inverse :=

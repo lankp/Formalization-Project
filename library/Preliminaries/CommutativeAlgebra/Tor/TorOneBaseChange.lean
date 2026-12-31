@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Tor/TorOneBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -53,15 +54,13 @@ noncomputable instance extendScalars_additive {R S : Type u} [CommRing R] [CommR
 variable {F2 F1 F0 : Type u} [AddCommGroup F2] [Module R F2] [AddCommGroup F1] [Module R F1]
   [AddCommGroup F0] [Module R F0]
 
-/-- The `R`-linear identity between the ambient `R`-module structure on `S` (via
-`Algebra R S`) and the one used by `ModuleCat.extendScalars (algebraMap R S)` (via
-`restrictScalars`).  These structures agree propositionally (`Algebra.smul_def`) but are
-distinct instances, so we record the transport explicitly. -/
+/-- The identity of `S`, as an `R`-linear equivalence from `S` to the restriction of scalars of
+`S`. -/
 noncomputable def restrictScalarsSelfEquiv (R S : Type u) [CommRing R] [CommRing S]
     [Algebra R S] :
     (S) ≃ₗ[R] ((ModuleCat.restrictScalars (algebraMap R S)).obj (ModuleCat.of S S) : Type u) where
-  toFun := id; invFun := id; left_inv := fun _ => rfl; right_inv := fun _ => rfl
-  map_add' := fun _ _ => rfl
+  toFun := id; invFun := id; left_inv := fun _ ↦ rfl; right_inv := fun _ ↦ rfl
+  map_add' := fun _ _ ↦ rfl
   map_smul' := by intro r s; change (r • s : S) = _; rw [Algebra.smul_def]; rfl
 
 /-- The induced `R`-linear transport on tensor products. -/
@@ -97,5 +96,3 @@ noncomputable def tensorEquivExtendScalars (S : Type u) [CommRing S] [Algebra R 
     | add x y hx hy => rw [map_add, smul_add, map_add, hx, hy, smul_add]
 
 end DCAG.TorOneBaseChange
-
-end

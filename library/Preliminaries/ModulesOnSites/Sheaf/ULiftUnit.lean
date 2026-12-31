@@ -2,46 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ULiftUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ExtensionByZeroUnitULift
-public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import Mathlib.CategoryTheory.Sites.LocallySurjective
+public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+public import Preliminaries.ModulesOnSites.Sheaf.ExtensionByZeroUnitULift
 
 /-!
-# Maps out of the universe-lifted unit object
-
-Let `R : Sheaf J RingCat.{u}` be a sheaf of rings on a site and let
-`DCAG.SheafOfModules.moduleULift` be the sectionwise universe lift of sheaves of modules. The
-lift `uliftUnit R` of the unit object `SheafOfModules.unit R` to module universe `max u t` is free
-of rank one: a morphism out of it is the same as a section of the target.
-
-At an arbitrary module universe we also construct the local closure of a submodule of the
-underlying presheaf of a sheaf of modules, the image factorisation of a morphism of sheaves of
-modules through the local closure of its range, and the sectionwise kernel as a submodule of a
-sheaf, and we give conditions under which the universe lift preserves cokernels and short exact
-sequences.
+# The lift of sheaves of modules to a larger universe preserves cokernels
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.moduleULiftFullyFaithful`: the sectionwise universe lift of sheaves of
-  modules is fully faithful.
-* `DCAG.SheafOfModules.localClosure`: the local closure of a submodule of the underlying
-  presheaf of a sheaf of modules, as a submodule of the sheaf.
-* `DCAG.SheafOfModules.toLocalClosureRange`: the factorisation of a morphism of sheaves of
-  modules through the local closure of its sectionwise range.
-* `DCAG.SheafOfModules.kerSubmodule`: the sectionwise kernel of a morphism of sheaves of
-  modules, as a submodule of the source.
-
-## Main results
-
-* `DCAG.SheafOfModules.isColimitCokernelCoforkMapModuleULift`: the universe lift carries a
-  locally surjective `π` killing `f` to a cokernel of the lift of `f`, provided every section
-  killed by `π` lies in the local closure of the range of `f`.
+* `DCAG.SheafOfModules.moduleULiftFullyFaithful`: the lift is fully faithful.
+* `DCAG.SheafOfModules.localClosure`: the subsheaf of the sections that lie locally in a submodule.
+* `DCAG.SheafOfModules.kerSubmodule`: the kernel of a morphism as a subsheaf.
+* `DCAG.SheafOfModules.isColimitCokernelCoforkMapModuleULift`: the lift of a cokernel is a cokernel.
 
 ## References
 
@@ -52,6 +30,40 @@ sequences.
 
 open CategoryTheory Opposite
 
+namespace DCAG.PresheafOfModules.Submodule
+
+universe w v₁ u₁ u
+
+variable {C : Type u₁} [Category.{v₁} C] {R : Cᵒᵖ ⥤ RingCat.{u}} {M : PresheafOfModules.{w} R}
+
+/-- The submodule of the sections that lie in `N` after restriction along a covering sieve. -/
+def sheafify (N : M.Submodule) (J : GrothendieckTopology C) : M.Submodule where
+  obj X :=
+    { carrier := (N.toSubfunctor.sheafify J).obj X
+      add_mem' := by
+        intro x y hx hy
+        refine J.superset_covering ?_ (J.intersection_covering hx hy)
+        rintro V g ⟨hg₁, hg₂⟩
+        change M.map g.op (x + y) ∈ N.obj (op V)
+        rw [map_add]
+        exact add_mem hg₁ hg₂
+      zero_mem' := by
+        refine J.superset_covering ?_ (J.top_mem _)
+        intro V g _
+        change M.map g.op 0 ∈ N.obj (op V)
+        rw [map_zero]
+        exact zero_mem _
+      smul_mem' := by
+        intro a x hx
+        refine J.superset_covering ?_ hx
+        intro V g hg
+        change M.map g.op (a • x) ∈ N.obj (op V)
+        rw [M.map_smul]
+        exact (N.obj (op V)).smul_mem _ hg }
+  map i _ hx := (N.toSubfunctor.sheafify J).map i hx
+
+end DCAG.PresheafOfModules.Submodule
+
 namespace DCAG.SheafOfModules
 
 universe t v u u₁ v₁
@@ -59,7 +71,7 @@ universe t v u u₁ v₁
 variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
   (R : Sheaf J RingCat.{u})
 
-/-- The `R(X)`-module structure on the universe-lifted sections of a presheaf of modules. -/
+/-- The module structure on the lifted sections of a presheaf of modules. -/
 local instance moduleULiftModule (M : PresheafOfModules.{v} R.obj) (X : Cᵒᵖ) :
     Module (R.obj.obj X) ((M.presheaf ⋙ AddCommGrpCat.uliftFunctor.{t}).obj X) :=
   inferInstanceAs (Module _ (ULift.{t} (M.obj X)))
@@ -68,7 +80,7 @@ local instance moduleULiftModule (M : PresheafOfModules.{v} R.obj) (X : Cᵒᵖ)
 instance : (moduleULift.{t, v} R).Additive where
   map_add := by intros; ext X x; rfl
 
-/-- Raising the universe of the sections of a sheaf of modules is fully faithful. -/
+/-- The lift of sheaves of modules to a larger universe is fully faithful. -/
 def moduleULiftFullyFaithful : (moduleULift.{t, v} R).FullyFaithful where
   preimage f :=
     ⟨{ app := fun X => (ModuleCat.fullyFaithfulUliftFunctor _).preimage (f.val.app X)
@@ -79,7 +91,7 @@ def moduleULiftFullyFaithful : (moduleULift.{t, v} R).FullyFaithful where
 
 variable {R}
 
-/-! ### Local closures of submodules, and local surjectivity of cokernel projections -/
+/-! ### Sections that lie locally in a submodule -/
 
 section LocalClosure
 
@@ -104,34 +116,11 @@ lemma mem_presheafRangeSubmodule_obj {M N : PresheafOfModules.{v} R.obj} (f : M 
     (x : N.obj X) : x ∈ (presheafRangeSubmodule f).obj X ↔ ∃ m, f.app X m = x :=
   Iff.rfl
 
-/-- The local closure of a submodule `N` of the underlying presheaf of a sheaf of modules: the
-sections lying in `N` after restriction along the arrows of some covering sieve. -/
-noncomputable def localClosurePresheaf (M : _root_.SheafOfModules.{v} R)
-    (N : M.val.Submodule) : M.val.Submodule where
-  obj X :=
-    { carrier := {s | N.toSubfunctor.sieveOfSection s ∈ J X.unop}
-      zero_mem' := by
-        refine J.superset_covering (fun Y g _ => ?_) (J.top_mem X.unop)
-        change M.val.map g.op 0 ∈ N.obj (op Y)
-        simp only [map_zero]
-        exact (N.obj (op Y)).zero_mem
-      add_mem' := fun {a b} ha hb => by
-        refine J.superset_covering (fun Y g hg => ?_) (J.intersection_covering ha hb)
-        change M.val.map g.op (a + b) ∈ N.obj (op Y)
-        rw [map_add]
-        exact (N.obj (op Y)).add_mem hg.1 hg.2
-      smul_mem' := fun r a ha => by
-        refine J.superset_covering (fun Y g hg => ?_) ha
-        change M.val.map g.op (r • a) ∈ N.obj (op Y)
-        rw [M.val.map_smul]
-        exact (N.obj (op Y)).smul_mem _ hg }
-  map {X Y} g := fun _ hs => (N.toSubfunctor.sheafify J).map g hs
-
 /-- The local closure of a submodule of the underlying presheaf of a sheaf of modules, as a
 submodule of the sheaf. -/
 noncomputable def localClosure (M : _root_.SheafOfModules.{v} R) (N : M.val.Submodule) :
     M.Submodule where
-  toSubmodule := localClosurePresheaf M N
+  toSubmodule := PresheafOfModules.Submodule.sheafify N J
   isSheaf := ((N.toSubfunctor.sheafify J).isSheaf_iff (isSheaf_forgetPresheaf M)).1
     (N.toSubfunctor.sheafify_isSheaf (isSheaf_forgetPresheaf M))
 
@@ -210,8 +199,7 @@ theorem epi_toLocalClosureRange {M N : _root_.SheafOfModules.{v} R} (f : M ⟶ N
     Epi (toLocalClosureRange f) :=
   EpiMono.epi_of_isLocallySurjective _ (isLocallySurjective_toLocalClosureRange f)
 
-/-- The universe lift of a locally surjective morphism of sheaves of modules is locally
-surjective. -/
+/-- The lift of a locally surjective morphism of sheaves of modules is locally surjective. -/
 theorem isLocallySurjective_moduleULift_map {M N : _root_.SheafOfModules.{v} R} (φ : M ⟶ N)
     (h : Presheaf.IsLocallySurjective J ((PresheafOfModules.toPresheaf R.obj).map φ.val)) :
     Presheaf.IsLocallySurjective J ((PresheafOfModules.toPresheaf R.obj).map
@@ -228,27 +216,17 @@ instance evaluationAdditive (X : Cᵒᵖ) : (_root_.SheafOfModules.evaluation.{v
   dsimp [_root_.SheafOfModules.evaluation]
   infer_instance
 
-/-- A monomorphism of sheaves of modules is sectionwise injective. -/
+/-- A monomorphism of sheaves of modules is injective on sections. -/
 theorem injective_app_of_mono {M N : _root_.SheafOfModules.{v} R} (φ : M ⟶ N) [Mono φ]
-    (X : Cᵒᵖ) : Function.Injective (φ.val.app X) := by
-  have hz : kernel.ι φ = 0 :=
-    (Preadditive.mono_iff_cancel_zero φ).1 inferInstance _ _ (kernel.condition φ)
-  have hki : kernel.ι ((_root_.SheafOfModules.evaluation R X).map φ) = 0 := by
-    rw [← PreservesKernel.iso_inv_ι (_root_.SheafOfModules.evaluation R X) φ, hz,
-      Functor.map_zero, comp_zero]
-  rw [← ModuleCat.mono_iff_injective, Preadditive.mono_iff_cancel_zero]
-  intro _ g hg
-  rw [← kernel.lift_ι ((_root_.SheafOfModules.evaluation R X).map φ) g hg, hki, comp_zero]
-  rfl
+    (X : Cᵒᵖ) : Function.Injective (φ.val.app X) :=
+  PresheafOfModules.injective_of_mono ((_root_.SheafOfModules.forget R).map φ) X
 
 /-! ### Separatedness, and killing the local closure of a range -/
 
 /-- If `a ≫ b = 0`, then `b` kills every value of `a`. -/
 lemma val_app_apply_eq_zero {A B D : _root_.SheafOfModules.{v} R} (a : A ⟶ B) (b : B ⟶ D)
-    (h : a ≫ b = 0) (X : Cᵒᵖ) (x : A.val.obj X) : b.val.app X (a.val.app X x) = 0 := by
-  change (a ≫ b).val.app X x = 0
-  rw [h]
-  rfl
+    (h : a ≫ b = 0) (X : Cᵒᵖ) (x : A.val.obj X) : b.val.app X (a.val.app X x) = 0 :=
+  congrArg (fun t : A ⟶ D ↦ t.val.app X x) h
 
 /-- A section of a sheaf of modules that restricts to zero along every arrow of a covering sieve is
 zero. -/
@@ -270,8 +248,8 @@ theorem app_eq_zero_of_mem_localClosure {F G Z : _root_.SheafOfModules.{v} R} (f
   exact (PresheafOfModules.naturality_apply k.val g.op x).symm.trans
     (hm ▸ val_app_apply_eq_zero f k hk (op Y) m)
 
-/-- The universe lift carries the local closure of the range of `f` into the local closure of the
-range of the universe lift of `f`. -/
+/-- The lift of a section that lies locally in the image of `f` lies locally in the image of the
+lift of `f`. -/
 theorem mem_localClosure_moduleULift_map {F G : _root_.SheafOfModules.{v} R} (f : F ⟶ G)
     {X : Cᵒᵖ} (x : G.val.obj X)
     (hx : x ∈ (localClosure G (presheafRangeSubmodule f.val)).obj X) :
@@ -318,8 +296,7 @@ noncomputable def isLimitKernelForkKerSubmodule {M N : _root_.SheafOfModules.{v}
       sheafFactorThruSubmodule_ι a _ _⟩)
 
 /-- Let `a ≫ φ = 0` with `kernel.lift φ a` an epimorphism, and suppose epimorphisms of
-`SheafOfModules.{v} R` are locally surjective. Then every section killed by `φ` lies in the local
-closure of the range of `a`. -/
+`SheafOfModules.{v} R` are locally surjective. -/
 theorem mem_localClosure_of_epi_kernelLift {A M N : _root_.SheafOfModules.{v} R}
     (a : A ⟶ M) (φ : M ⟶ N) (ha : a ≫ φ = 0) (hlift : Epi (kernel.lift φ a ha))
     (hepi : ∀ {P Q : _root_.SheafOfModules.{v} R} (ψ : P ⟶ Q), Epi ψ →
@@ -357,8 +334,7 @@ variable [HasSheafify J AddCommGrpCat.{max v t}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max v t}]
 
 /-- Let `π : G ⟶ Q` be locally surjective and kill `f`, and assume that every section of `G` killed
-by `π` lies in the local closure of the range of `f`. Then the universe lift of `π` is a cokernel
-of the universe lift of `f`. -/
+by `π` lies in the local closure of the range of `f`. -/
 noncomputable def isColimitCokernelCoforkMapModuleULift
     {F G Q : _root_.SheafOfModules.{v} R} (f : F ⟶ G) (π : G ⟶ Q) (w : f ≫ π = 0)
     (hπ : Presheaf.IsLocallySurjective J ((PresheafOfModules.toPresheaf R.obj).map π.val))

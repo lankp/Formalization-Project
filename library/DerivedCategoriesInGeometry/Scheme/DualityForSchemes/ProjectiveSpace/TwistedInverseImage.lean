@@ -1,48 +1,43 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpace/TwistedInverseImage.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Exactness
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectiveSpace.ExampleGenerator.Koszul
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectiveSpace.ExampleGenerator.KoszulQuasiCoherent
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCompactGeneration
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsPushforwardAnyModel
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpace.DirectImage
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpace.StructureSheafPullback
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingModule
 public import Preliminaries.Categories.Adjunction.UnitCommutativeEnd
-public import Preliminaries.DerivedCategories.FullSubcategoryGenerator
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryEquivalence
+public import Preliminaries.DifferentialGradedAlgebra.Module.DegreeZeroShift
 public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorFullyFaithful
 public import Preliminaries.DifferentialGradedAlgebra.Module.WeakGeneratorIsoCriterion
-public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.ZeroTwist
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
+public import SchemeTheory.MorphismsOfSchemes.AffineSpaceImmersion.Projective
 
 /-!
 # The twisted inverse image of the structure sheaf along `P^n_A → Spec A`
 
-Let `A` be a ring, `X = P^n_A = Proj A[T₀, …, Tₙ]`, `f : X ⟶ Spec A` the structure morphism and
-`a` the right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_{Spec A})`. Then
-`a(𝒪_{Spec A}) ≅ 𝒪_X(-n-1)[n]`. This is the content of [Stacks, Tag 0A9W] for the trivial
-bundle over an affine base.
+Let `A` be a ring, `f : X = P^n_A = Proj A[T₀, …, Tₙ] ⟶ Spec A` the structure morphism and `a` the
+right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_{Spec A})`. Then `a(𝒪_{Spec A}) ≅ 𝒪_X(-n-1)[n]`.
+This is [Stacks, Tag 0A9W] for the trivial bundle over an affine base.
 
-The proof is the source's. `Rf_*(𝒪_X(-n-1)[n]) ≅ 𝒪_{Spec A}`, and the adjoint `c` of such an
-isomorphism is tested against the generators `𝒪_X, 𝒪_X(-1), …, 𝒪_X(-n)` of `D_QCoh(𝒪_X)`
-([Stacks, Tag 0A9V]). Against `𝒪_X(-i)`, `1 ≤ i ≤ n`, both sides vanish, because
-`Rf_* 𝒪_X(d) = 0` for `-n ≤ d ≤ -1`. Against `𝒪_X = Lf^* 𝒪_{Spec A}` the map is bijective
-because the unit `𝒪_{Spec A} ⟶ Rf_* Lf^* 𝒪_{Spec A}` is invertible: it is split by the counit,
-and the endomorphisms of `𝒪_{Spec A}` commute.
+The adjoint of an isomorphism `Rf_*(𝒪_X(-n-1)[n]) ≅ 𝒪_{Spec A}` is an isomorphism, as it is one on
+morphisms from the shifts of the generators `𝒪_X, 𝒪_X(-1), …, 𝒪_X(-n)` ([Stacks, Tag 0A9V]).
+
+## References
+
+* [Stacks Project, Tag 0A9V](https://stacks.math.columbia.edu/tag/0A9V)
+* [Stacks Project, Tag 0A9W](https://stacks.math.columbia.edu/tag/0A9W)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
 open Opposite
@@ -102,26 +97,26 @@ variable {C D : Type*} [Category C] [Category D]
 
 /-- Precomposition with an isomorphism `e : P ≅ P'` is bijective on morphisms into `K`. -/
 private theorem bijective_precomp_hom {P P' : C} (e : P ≅ P') (K : C) :
-    Function.Bijective (fun f : P' ⟶ K => e.hom ≫ f) :=
-  ⟨fun x y h => by simpa using congrArg (e.inv ≫ ·) h, fun g => ⟨e.inv ≫ g, by simp⟩⟩
+    Function.Bijective (fun f : P' ⟶ K ↦ e.hom ≫ f) :=
+  ⟨fun x y h ↦ by simpa using congrArg (e.inv ≫ ·) h, fun g ↦ ⟨e.inv ≫ g, by simp⟩⟩
 
 /-- Bijectivity of `f ↦ f ≫ b` on morphisms out of `P` depends on `P` only up to isomorphism. -/
 theorem bijective_comp_of_iso {P P' K X : C} (e : P ≅ P') (b : K ⟶ X)
-    (h : Function.Bijective (fun f : P' ⟶ K => f ≫ b)) :
-    Function.Bijective (fun f : P ⟶ K => f ≫ b) := by
-  refine (Function.Bijective.of_comp_iff (fun f : P ⟶ K => f ≫ b)
+    (h : Function.Bijective (fun f : P' ⟶ K ↦ f ≫ b)) :
+    Function.Bijective (fun f : P ⟶ K ↦ f ≫ b) := by
+  refine (Function.Bijective.of_comp_iff (fun f : P ⟶ K ↦ f ≫ b)
     (bijective_precomp_hom e K)).1 ?_
   convert (bijective_precomp_hom e X).comp h using 1
-  exact funext fun f => Category.assoc ..
+  exact funext fun f ↦ Category.assoc ..
 
 /-- Bijectivity of a functor on morphisms out of `P` depends on `P` only up to isomorphism. -/
 theorem bijective_map_of_iso (R : C ⥤ D) {P P' : C} (K : C) (e : P ≅ P')
-    (h : Function.Bijective (fun f : P' ⟶ K => R.map f)) :
-    Function.Bijective (fun f : P ⟶ K => R.map f) := by
-  refine (Function.Bijective.of_comp_iff (fun f : P ⟶ K => R.map f)
+    (h : Function.Bijective (fun f : P' ⟶ K ↦ R.map f)) :
+    Function.Bijective (fun f : P ⟶ K ↦ R.map f) := by
+  refine (Function.Bijective.of_comp_iff (fun f : P ⟶ K ↦ R.map f)
     (bijective_precomp_hom e K)).1 ?_
   convert (bijective_precomp_hom (R.mapIso e) _).comp h using 1
-  exact funext fun f => R.map_comp ..
+  exact funext fun f ↦ R.map_comp ..
 
 end Bijective
 
@@ -156,8 +151,8 @@ theorem forall_eq_zero_twist_of_succ (i j q : ℤ)
     (h : ∀ g : twistD A n (i + 1) ⟶ (twistD A n (j + 1))⟦q⟧, g = 0)
     (g : twistD A n i ⟶ (twistD A n j)⟦q⟧) : g = 0 := by
   let T := (twistFunctor A n).mapDerivedCategory
-  have : T.IsEquivalence := DCAG.Cohomology.isEquivalence_mapDerivedCategory _
-  let e : ∀ d : ℤ, T.obj (twistD A n d) ≅ twistD A n (d + 1) := fun d =>
+  have : T.IsEquivalence := DCAG.Injectives.mapDerivedCategory_isEquivalence _
+  let e : ∀ d : ℤ, T.obj (twistD A n d) ≅ twistD A n (d + 1) := fun d ↦
     ((twistFunctor A n).mapDerivedCategorySingleFunctor 0).app _ ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso
         (DCAG.AlgebraicGeometry.ProjTwistPowers.twistMulIso _
@@ -171,16 +166,16 @@ theorem forall_eq_zero_twist_of_add (q : ℤ) (k : ℕ) (i j i' j' : ℤ) (hi : 
     (g : twistD A n i ⟶ (twistD A n j)⟦q⟧) : g = 0 := by
   induction k generalizing i j with
   | zero =>
-    obtain rfl : i' = i := by omega
-    obtain rfl : j' = j := by omega
+    obtain rfl : i' = i := by lia
+    obtain rfl : j' = j := by lia
     exact h g
   | succ k ih =>
     exact forall_eq_zero_twist_of_succ A n i j q
-      (ih (i + 1) (j + 1) (by push_cast at hi; omega) (by push_cast at hj; omega)) g
+      (ih (i + 1) (j + 1) (by push_cast at hi; lia) (by push_cast at hj; lia)) g
 
 /-! ### The twists `𝒪(-1), …, 𝒪(-n)` against `𝒪(-n-1)[n]` and against `a(𝒪)` -/
 
-/-- **`Hom(𝒪, 𝒪(d)[q]) = 0` for `-n ≤ d ≤ -1`**: `𝒪_X = Lf^*𝒪_{Spec A}` and `Rf_* 𝒪(d) = 0`. -/
+/-- `Hom(𝒪, 𝒪(d)[q]) = 0` for `-n ≤ d ≤ -1`: `𝒪_X = Lf^*𝒪_{Spec A}` and `Rf_* 𝒪(d) = 0`. -/
 theorem forall_eq_zero_twist_zero (d : ℤ) (h₁ : -(n : ℤ) ≤ d) (h₂ : d < 0) (q : ℤ)
     (g : twistD A n 0 ⟶ (twistD A n d)⟦q⟧) : g = 0 := by
   have : (derivedPullback (projStructureMorphism A n)).IsLeftAdjoint :=
@@ -189,18 +184,18 @@ theorem forall_eq_zero_twist_zero (d : ℤ) (h₁ : -(n : ℤ) ≤ d) (h₂ : d 
     DCAG.AlgebraicGeometry.ProjEulerSequence.twistingSheafZeroIsoUnit (polyGrading A n)
   refine forall_eq_zero_of_iso ((DerivedCategory.singleFunctor (𝐏).Modules 0).mapIso e₀ ≪≫
       (derivedPullbackStructureSheafIso (projStructureMorphism A n)).symm) (Iso.refl _) ?_ g
-  exact forall_eq_zero_of_adjunction (derivedAdjunction (projStructureMorphism A n)) fun _ =>
+  exact forall_eq_zero_of_adjunction (derivedAdjunction (projStructureMorphism A n)) fun _ ↦
     (((shiftFunctor _ q).map_isZero (isZero_derivedPushforward_twist A n d h₁ h₂ 0)).of_iso
       (((derivedPushforward (projStructureMorphism A n)).commShiftIso q).app _)).eq_of_tgt _ _
 
-/-- **`Hom(𝒪(-i)[p], 𝒪(-n-1)[n]) = 0` for `1 ≤ i ≤ n`.** -/
+/-- `Hom(𝒪(-i)[p], 𝒪(-n-1)[n]) = 0` for `1 ≤ i ≤ n`. -/
 theorem forall_eq_zero_twist_top (i : ℕ) (hi₁ : 1 ≤ i) (hi₂ : i ≤ n) (p : ℤ)
     (g : (twistD A n (-(i : ℤ)))⟦p⟧ ⟶ (twistD A n (-(n : ℤ) - 1))⟦(n : ℤ)⟧) : g = 0 :=
-  forall_eq_zero_of_shift p (fun g' => forall_eq_zero_of_iso (Iso.refl _)
+  forall_eq_zero_of_shift p (fun g' ↦ forall_eq_zero_of_iso (Iso.refl _)
     ((shiftFunctorAdd' _ (n : ℤ) (-p) (n - p) (by ring)).symm.app _)
     (forall_eq_zero_twist_of_add A n ((n : ℤ) - p) i (-(i : ℤ)) (-(n : ℤ) - 1) 0
       (-(n : ℤ) - 1 + i) (by ring) rfl
-      (forall_eq_zero_twist_zero A n _ (by omega) (by omega) _)) g') g
+      (forall_eq_zero_twist_zero A n _ (by lia) (by lia) _)) g') g
 
 /-! ### `D_QCoh` of an affine scheme -/
 
@@ -208,7 +203,7 @@ section Affine
 
 variable (R : CommRingCat.{u})
 
-/-- **The endomorphisms of `𝒪` in `D_QCoh(𝒪_{Spec R})` commute.** -/
+/-- The endomorphisms of `𝒪` in `D_QCoh(𝒪_{Spec R})` commute. -/
 theorem structureSheaf_endomorphisms_commute
     (g h : DCAG.Duality.DerivedPushforward.derivedStructureSheaf (Spec R) ⟶
       DCAG.Duality.DerivedPushforward.derivedStructureSheaf (Spec R)) : g ≫ h = h ≫ g :=
@@ -246,7 +241,7 @@ def twistShiftQ (d k : ℤ) : quasiCoherentDerivedCategory 𝐏 :=
     have h0 := DCAG.Duality.DerivedPushforward.derivedCategoryB_singleFunctor_obj _
       (isQuasicoherent_twist A n d)
     exact ObjectProperty.prop_of_iso _
-      (((DerivedCategory.singleFunctors _).shiftIso (-k) k 0 (by omega)).app (twist A n d))
+      (((DerivedCategory.singleFunctors _).shiftIso (-k) k 0 (by lia)).app (twist A n d))
       (ObjectProperty.le_shift _ (-k) _ h0)⟩
 
 /-- `𝒪(-n-1)[n]`, as an object of `D_QCoh(𝒪_X)`. -/
@@ -267,7 +262,7 @@ def pullStructureSheafIso : (pullQ A n).obj 𝐒 ≅ twistShiftQ A n 0 0 :=
       ((DCAG.AlgebraicGeometry.ProjEulerSequence.twistingSheafZeroIsoUnit (polyGrading A n) :
         twist A n 0 ≅ SheafOfModules.unit (𝐏).ringCatSheaf)).symm)
 
-/-- **The unit `𝒪_{Spec A} ⟶ Rf_* Lf^* 𝒪_{Spec A}` is an isomorphism.** -/
+/-- The unit `𝒪_{Spec A} ⟶ Rf_* Lf^* 𝒪_{Spec A}` is an isomorphism. -/
 instance isIso_pullPushAdj_unit_app : IsIso ((pullPushAdj A n).unit.app 𝐒) :=
   Adjunction.isIso_unit_app_of_iso_of_commute (pullPushAdj A n) 𝐒
     ((pushTwistZeroIso A n).symm ≪≫ (pushQ A n).mapIso (pullStructureSheafIso A n).symm)
@@ -283,19 +278,19 @@ abbrev pushTwistedAdj : pushQ A n ⊣ twistedQ A n :=
   twistedInverseImageAdjunction (projStructureMorphism A n)
     (isQuasicoherent_homology_derivedPushforward_of_qcqs (projStructureMorphism A n))
 
-/-- **The trace map `c : 𝒪(-n-1)[n] ⟶ a(𝒪_{Spec A})`**, adjoint to `Rf_*(𝒪(-n-1)[n]) ≅ 𝒪`. -/
+/-- The trace map `c : 𝒪(-n-1)[n] ⟶ a(𝒪_{Spec A})`, adjoint to `Rf_*(𝒪(-n-1)[n]) ≅ 𝒪`. -/
 def traceMap : topTwist A n ⟶ (twistedQ A n).obj 𝐒 :=
   (pushTwistedAdj A n).homEquiv _ _ (pushTopTwistIso A n).hom
 
 /-- The generators `𝒪, 𝒪(-1), …, 𝒪(-n)` of `D_QCoh(𝒪_X)`. -/
 def twistGen : ObjectProperty (quasiCoherentDerivedCategory 𝐏) :=
-  fun E => ∃ i : Fin (n + 1), Nonempty (E ≅ twistShiftQ A n (-(i : ℤ)) 0)
+  fun E ↦ ∃ i : Fin (n + 1), Nonempty (E ≅ twistShiftQ A n (-(i : ℤ)) 0)
 
-/-- **[Stacks, Tag 0A9V]**, as a property of objects of `D_QCoh(𝒪_X)`. -/
+/-- [Stacks, Tag 0A9V], as a property of objects of `D_QCoh(𝒪_X)`. -/
 theorem isWeakTriangulatedGenerator_twistGen : (twistGen A n).IsWeakTriangulatedGenerator :=
-  ObjectProperty.isWeakTriangulatedGenerator_of_forall_hom_eq_zero _ _ fun K hK hvan =>
-    isZero_of_quasiCoherentHomology_of_forall_hom_twistSum_eq_zero A n K hK fun j g => by
-        refine biproduct.hom_ext' _ _ fun i => ?_
+  ObjectProperty.isWeakTriangulatedGenerator_of_forall_hom_eq_zero _ _ fun K hK hvan ↦
+    isZero_of_quasiCoherentHomology_of_forall_hom_twistSum_eq_zero A n K hK fun j g ↦ by
+        refine biproduct.hom_ext' _ _ fun i ↦ ?_
         exact (hvan (twistShiftQ A n (-(i : ℤ)) 0) ⟨i, ⟨Iso.refl _⟩⟩ j _).trans comp_zero.symm
 
 /-- `Hom(𝒪(-i)[p], 𝒪(-n-1)[n]) = 0` in `D_QCoh(𝒪_X)` for `1 ≤ i ≤ n`. -/
@@ -306,7 +301,7 @@ theorem forall_eq_zero_twistShiftQ_topTwist (i : ℕ) (hi₁ : 1 ≤ i) (hi₂ :
     ((ObjectProperty.ι _).commShiftIso p).app _
   let e₂ : (ObjectProperty.ι _).obj (topTwist A n) ≅ (twistD A n (-(n : ℤ) - 1))⟦(n : ℤ)⟧ :=
     (((DerivedCategory.singleFunctors (𝐏).Modules).shiftIso (n : ℤ) (-(n : ℤ)) 0
-      (by omega)).app (twist A n (-(n : ℤ) - 1))).symm
+      (by lia)).app (twist A n (-(n : ℤ) - 1))).symm
   exact forall_eq_zero_of_faithful (ObjectProperty.ι _)
     (forall_eq_zero_of_iso e₁ e₂ (forall_eq_zero_twist_top A n i hi₁ hi₂ p)) g
 
@@ -314,25 +309,24 @@ theorem forall_eq_zero_twistShiftQ_topTwist (i : ℕ) (hi₁ : 1 ≤ i) (hi₂ :
 theorem forall_eq_zero_twistShiftQ_twisted (i : ℕ) (hi₁ : 1 ≤ i) (hi₂ : i ≤ n) (p : ℤ)
     (g : (twistShiftQ A n (-(i : ℤ)) 0)⟦p⟧ ⟶ (twistedQ A n).obj 𝐒) : g = 0 := by
   have : (twistedQ A n).IsRightAdjoint := (pushTwistedAdj A n).isRightAdjoint
-  refine forall_eq_zero_of_adjunction' (pushTwistedAdj A n) (fun g' => ?_) g
+  refine forall_eq_zero_of_adjunction' (pushTwistedAdj A n) (fun g' ↦ ?_) g
   refine (IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) _ ?_).eq_of_src _ _
   exact ((shiftFunctor _ p).map_isZero (isZero_derivedPushforward_twist A n (-(i : ℤ))
-      (by omega) (by omega) 0)).of_iso
+      (by lia) (by lia) 0)).of_iso
     ((derivedPushforward (projStructureMorphism A n)).mapIso
         (((ObjectProperty.ι _).commShiftIso p).app _) ≪≫
       ((derivedPushforward (projStructureMorphism A n)).commShiftIso p).app _)
 
-/-- `Rf_*` is bijective on `Hom(𝒪[-a], 𝒪(-n-1)[n])`, because `𝒪 = Lf^*𝒪_{Spec A}` and the unit of
-`Lf^* ⊣ Rf_*` is invertible at the shifts of `𝒪_{Spec A}`. -/
+/-- The functor `Rf_*` is bijective on `Hom(𝒪[-a], 𝒪(-n-1)[n])`. -/
 theorem bijective_pushQ_map_twistZero (a : ℤ) :
-    Function.Bijective (fun f : (twistShiftQ A n 0 0)⟦a⟧ ⟶ topTwist A n => (pushQ A n).map f) := by
+    Function.Bijective (fun f : (twistShiftQ A n 0 0)⟦a⟧ ⟶ topTwist A n ↦ (pushQ A n).map f) := by
   let := (pullPushAdj A n).leftAdjointCommShift ℤ
   have : IsIso ((pullPushAdj A n).unit.app (𝐒⟦a⟧)) :=
     Adjunction.isIso_unit_app_of_iso_of_commute (pullPushAdj A n) (𝐒⟦a⟧)
       ((shiftFunctor _ a).mapIso (asIso ((pullPushAdj A n).unit.app 𝐒)) ≪≫
         (((pushQ A n).commShiftIso a).app _).symm ≪≫
         (pushQ A n).mapIso (((pullQ A n).commShiftIso a).app 𝐒).symm)
-      (fun g h => by
+      (fun g h ↦ by
         obtain ⟨g', rfl⟩ := (shiftFunctor _ a).map_surjective g
         obtain ⟨h', rfl⟩ := (shiftFunctor _ a).map_surjective h
         rw [← Functor.map_comp, ← Functor.map_comp, structureSheaf_endomorphisms_commute])
@@ -341,34 +335,34 @@ theorem bijective_pushQ_map_twistZero (a : ℤ) :
       (((pullQ A n).commShiftIso a).app 𝐒).symm)
     (Adjunction.bijective_map_leftAdjoint_obj_of_isIso_unit_app (pullPushAdj A n) (𝐒⟦a⟧) _)
 
-/-- **The trace map `c : 𝒪(-n-1)[n] ⟶ a(𝒪_{Spec A})` is an isomorphism.** -/
+/-- The trace map `c : 𝒪(-n-1)[n] ⟶ a(𝒪_{Spec A})` is an isomorphism. -/
 instance isIso_traceMap : IsIso (traceMap A n) := by
-  refine (isWeakTriangulatedGenerator_twistGen A n).isIso_of_bijective_comp_shiftClosure _
-    fun P hP => ?_
+  refine (isWeakTriangulatedGenerator_twistGen A n).isIso_of_bijective_comp _
+    fun P hP ↦ ?_
   obtain ⟨Q, a, eP, i, ⟨eQ⟩⟩ := hP
   refine bijective_comp_of_iso (eP ≪≫ (shiftFunctor _ a).mapIso eQ) _ ?_
   rcases Nat.eq_zero_or_pos (i : ℕ) with h0 | hpos
   · rw [show (-(i : ℤ)) = 0 by simp [h0]]
-    have hfun : (fun f : (twistShiftQ A n 0 0)⟦a⟧ ⟶ topTwist A n => f ≫ traceMap A n) =
-        (pushTwistedAdj A n).homEquiv _ _ ∘ (fun g => g ≫ (pushTopTwistIso A n).hom) ∘
-          (fun f => (pushQ A n).map f) :=
-      funext fun f => ((pushTwistedAdj A n).homEquiv_naturality_left f _).symm
+    have hfun : (fun f : (twistShiftQ A n 0 0)⟦a⟧ ⟶ topTwist A n ↦ f ≫ traceMap A n) =
+        (pushTwistedAdj A n).homEquiv _ _ ∘ (fun g ↦ g ≫ (pushTopTwistIso A n).hom) ∘
+          (fun f ↦ (pushQ A n).map f) :=
+      funext fun f ↦ ((pushTwistedAdj A n).homEquiv_naturality_left f _).symm
     rw [hfun]
     refine ((pushTwistedAdj A n).homEquiv _ _).bijective.comp
       (Function.Bijective.comp ?_ (bijective_pushQ_map_twistZero A n a))
-    exact ⟨fun x y hxy => by simpa using congrArg (· ≫ (pushTopTwistIso A n).inv) hxy,
-      fun g => ⟨g ≫ (pushTopTwistIso A n).inv, by simp⟩⟩
-  · have h₁ := forall_eq_zero_twistShiftQ_topTwist A n i hpos (by omega) a
-    have h₂ := forall_eq_zero_twistShiftQ_twisted A n i hpos (by omega) a
-    exact ⟨fun x y _ => (h₁ x).trans (h₁ y).symm, fun g => ⟨0, zero_comp.trans (h₂ g).symm⟩⟩
+    exact ⟨fun x y hxy ↦ by simpa using congrArg (· ≫ (pushTopTwistIso A n).inv) hxy,
+      fun g ↦ ⟨g ≫ (pushTopTwistIso A n).inv, by simp⟩⟩
+  · have h₁ := forall_eq_zero_twistShiftQ_topTwist A n i hpos (by lia) a
+    have h₂ := forall_eq_zero_twistShiftQ_twisted A n i hpos (by lia) a
+    exact ⟨fun x y _ ↦ (h₁ x).trans (h₁ y).symm, fun g ↦ ⟨0, zero_comp.trans (h₂ g).symm⟩⟩
 
-/-- **`a(𝒪_{Spec A}) ≅ 𝒪(-n-1)[n]` on `P^n_A`**, for `a` the right adjoint of
+/-- `a(𝒪_{Spec A}) ≅ 𝒪(-n-1)[n]` on `P^n_A`, for `a` the right adjoint of
 `Rf_* : D_QCoh(𝒪_{P^n_A}) ⥤ D_QCoh(𝒪_{Spec A})`: the content of [Stacks, Tag 0A9W] for the trivial
 bundle of rank `n + 1` over an affine base. The isomorphism is the trace map `traceMap`. -/
 def topTwistIsoTwisted : topTwist A n ≅ (twistedQ A n).obj 𝐒 :=
   asIso (traceMap A n)
 
-/-- **`a(𝒪_{Spec A}) ≅ 𝒪(-n-1)[n]` on `P^n_A`**, for the twisted inverse image along
+/-- `a(𝒪_{Spec A}) ≅ 𝒪(-n-1)[n]` on `P^n_A`, for the twisted inverse image along
 `projToSpecCoeff A n` with any proof that `Rf_*` preserves quasi-coherent cohomology. -/
 def topTwistIsoTwistedInverseImage
     (hpush : ∀ (K : quasiCoherentDerivedCategory 𝐏) (i : ℤ),

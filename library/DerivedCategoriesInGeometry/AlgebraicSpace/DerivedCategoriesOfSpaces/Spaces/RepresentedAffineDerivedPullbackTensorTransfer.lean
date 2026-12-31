@@ -2,13 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffineDerivedPullbackTensorTransfer.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedPullbackTensorCompat
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineBaseChangeCompCriterion
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapTensorProduct
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedPullbackTensorCompat
 
 /-!
 # Stacks 0DKH for derived tensor products on affine representables
@@ -39,16 +38,13 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace DCAG.Generic
 
-/-- The bookkeeping of the transfer of Stacks 0DKH along Stacks 07A4, for arbitrary morphisms:
-the compatibility `hD` of 07A4 with the base change isomorphism up to a central `s₃`, moved past
-`m` by the naturality squares `h₁`, `h₂`, `hB`. -/
+/-- The transfer of Stacks 0DKH along Stacks 07A4, for arbitrary morphisms: the compatibility `hD`
+of 07A4 with the base change isomorphism up to a central `s₃`, moved past `m` by the naturality
+squares `h₁`, `h₂`, `hB`. -/
 theorem tensorTransfer_chain_eq {C : Type*} {_ : Category C}
     {o₀ o₁ o₂ o₃ o₄ q₁ q₂ q₃ q₄ q₅ q₆ : C}
     (lb : o₀ ⟶ o₁) (bt : o₁ ⟶ o₂) (ei : o₂ ⟶ o₃) (m : o₃ ⟶ o₄) (s₃ : o₃ ⟶ o₃) (s₄ : o₄ ⟶ o₄)
@@ -77,7 +73,8 @@ theorem isIso_comp_map_comp_comp {C D : Type*} {_ : Category C} {_ : Category D}
   rw [← Category.assoc a a' s, F.map_comp, ← Category.assoc]
   infer_instance
 
-/-- The bookkeeping of the transport of Stacks 07A4 followed by `E ⊗ᴸ φ` along isomorphisms. -/
+/-- The transport of Stacks 07A4 followed by `E ⊗ᴸ φ` along isomorphisms, for arbitrary morphisms.
+-/
 theorem tensorTransport_square {C : Type*} {_ : Category C} {o₀ o₁ o₂ o₃ q₁ q₂ q₃ q₄ : C}
     (Lm : o₀ ⟶ o₁) (t₁ : o₁ ⟶ o₂) (p₁ : o₂ ⟶ o₃) (t : o₀ ⟶ q₁) (u : q₁ ⟶ q₂) (v : q₂ ⟶ o₂)
     (q : q₂ ⟶ q₃) (r : q₃ ⟶ o₃) (s : q₁ ⟶ q₄) (u' : q₄ ⟶ q₃)
@@ -85,8 +82,8 @@ theorem tensorTransport_square {C : Type*} {_ : Category C} {o₀ o₁ o₂ o₃
     Lm ≫ t₁ ≫ p₁ = (t ≫ s) ≫ u' ≫ r := by
   rw [reassoc_of% hn, hv, reassoc_of% hu, Category.assoc]
 
-/-- The bookkeeping of the transport of the map attached to `φ` along the counit and a K-flat
-model. -/
+/-- The transport of the map attached to `φ` along the counit and a K-flat model, for arbitrary
+morphisms. -/
 theorem counitTransport_square {C : Type*} {_ : Category C} {o₀ o₁ o₂ o₃ q₁ q₂ q₃ : C}
     (Lb : o₀ ⟶ o₂) (l₁ : o₀ ⟶ o₁) (l₂ : o₁ ⟶ o₂) (φ : o₂ ⟶ o₃) (β₀ : o₁ ⟶ q₂) (m₀ : q₂ ⟶ q₃)
     (ε : q₃ ⟶ o₃) (β₁ : o₀ ⟶ q₁) (dN : q₁ ⟶ q₂) (mm : q₁ ⟶ q₃) (φ₁ : o₀ ⟶ q₃)
@@ -376,55 +373,8 @@ theorem isIso_representedAffineTensorTransfer_iff
             Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)).tensor.obj
             ((representedAffineDerivedExtension B S hS g₀').functor.obj
             (DerivedCategory.Q.obj P))).obj M'))))) :=
-  isIso_smallEtaleDerivedBaseChangeComp_iff_of_iso B S hS (representedSpaceMap B S hS f₀)
-    (representedSpaceMap B S hS g₀) (representedSpaceMap B S hS f₀')
-    (representedSpaceMap B S hS g₀') (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀)
-    (((smallEtaleDerivedTensor B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).obj
-        ((representedAffineToposDerivedAssociated B S hS U).obj (DerivedCategory.Q.obj P))).obj
-        ((representedAffineToposDerivedAssociated B S hS U).obj (DerivedCategory.Q.obj N)))
-    (((smallEtaleDerivedTensor B S hS ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩).obj
-        ((smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g₀')).obj
-        ((representedAffineToposDerivedAssociated B S hS U).obj (DerivedCategory.Q.obj P)))).obj
-        ((representedAffineToposDerivedAssociated B S hS U').obj M'))
-    (((smallEtaleDerivedPullbackTensorIso (representedSpaceMap B S hS g₀')).hom.app
-        ((representedAffineToposDerivedAssociated B S hS U).obj (DerivedCategory.Q.obj P),
-        (representedAffineToposDerivedAssociated B S hS U).obj (DerivedCategory.Q.obj N))) ≫
-        (((smallEtaleDerivedTensor B S hS ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩).obj
-        ((smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g₀')).obj
-        ((representedAffineToposDerivedAssociated B S hS U).obj (DerivedCategory.Q.obj P)))).map
-        ((representedAffineToposDerivedBaseChangeIso B S hS g₀').hom.app (DerivedCategory.Q.obj N) ≫
-        (representedAffineToposDerivedAssociated B S hS U').map φ₀)))
-    ((representedAffineToposDerivedAssociated B S hS U).obj
-        (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).tensor.obj (DerivedCategory.Q.obj P)).obj
-        (DerivedCategory.Q.obj N)))
-    ((representedAffineToposDerivedAssociated B S hS U').obj
-        (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)).tensor.obj
-        ((representedAffineDerivedExtension B S hS g₀').functor.obj
-        (DerivedCategory.Q.obj P))).obj M'))
-    ((representedAffineToposDerivedBaseChangeIso B S hS g₀').hom.app
-        (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).tensor.obj (DerivedCategory.Q.obj P)).obj
-        (DerivedCategory.Q.obj N)) ≫ (representedAffineToposDerivedAssociated B S hS U').map
-        ((RingTheory.TorIndependence.extensionTensorIso
-        (representedAffineCommRingCatHom B S hS g₀').hom).iso.inv.app
-        ((DerivedCategory.Q.obj P), (DerivedCategory.Q.obj N)) ≫
-        ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)).tensor.obj
-        ((representedAffineDerivedExtension B S hS g₀').functor.obj (DerivedCategory.Q.obj P))).map
-        φ₀ ≫ (c • 𝟙 (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)).tensor.obj
-        ((representedAffineDerivedExtension B S hS g₀').functor.obj
-        (DerivedCategory.Q.obj P))).obj M') :
-        (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)).tensor.obj
-        ((representedAffineDerivedExtension B S hS g₀').functor.obj
-        (DerivedCategory.Q.obj P))).obj M') ⟶
-        (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)).tensor.obj
-        ((representedAffineDerivedExtension B S hS g₀').functor.obj
-        (DerivedCategory.Q.obj P))).obj M'))))
+  isIso_smallEtaleDerivedBaseChangeComp_iff_of_iso B S hS _ _ _ _
+    (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀) _ _ _ _ _ _
     (((representedAffineDerivedTensorBifunctorIso B S hS U).app (DerivedCategory.Q.obj P)).app
         (DerivedCategory.Q.obj N))
     ((((smallEtaleDerivedTensor B S hS ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩).mapIso
@@ -504,32 +454,7 @@ theorem isIso_representedAffineBaseChangeComp_tensor_of_compat
               (representedAffineToposDerivedAssociated B S hS U').map φ₀))) := by
   refine (isIso_representedAffineTensorTransfer_iff B S hS f₀ g₀ f₀' g₀' w₀ P N M' φ₀ c
     hD).mpr ?_
-  have key2 := isIso_representedAffineBaseChangeComp_iff B S hS f₀ g₀ f₀' g₀' w₀
-    (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).tensor.obj (DerivedCategory.Q.obj P)).obj
-        (DerivedCategory.Q.obj N)) (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)).tensor.obj
-        ((representedAffineDerivedExtension B S hS g₀').functor.obj
-        (DerivedCategory.Q.obj P))).obj M')
-    ((RingTheory.TorIndependence.extensionTensorIso
-        (representedAffineCommRingCatHom B S hS g₀').hom).iso.inv.app
-        ((DerivedCategory.Q.obj P), (DerivedCategory.Q.obj N)) ≫
-        ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)).tensor.obj
-        ((representedAffineDerivedExtension B S hS g₀').functor.obj (DerivedCategory.Q.obj P))).map
-        φ₀ ≫ (c • 𝟙 (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)).tensor.obj
-        ((representedAffineDerivedExtension B S hS g₀').functor.obj
-        (DerivedCategory.Q.obj P))).obj M') :
-        (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)).tensor.obj
-        ((representedAffineDerivedExtension B S hS g₀').functor.obj
-        (DerivedCategory.Q.obj P))).obj M') ⟶
-        (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-        Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)).tensor.obj
-        ((representedAffineDerivedExtension B S hS g₀').functor.obj
-        (DerivedCategory.Q.obj P))).obj M')))
-  refine key2.mpr ?_
+  refine (isIso_representedAffineBaseChangeComp_iff B S hS f₀ g₀ f₀' g₀' w₀ _ _ _).mpr ?_
   exact isIso_representedAffineTensorTransfer_ring B S hS f₀ g₀ f₀' g₀' w₀ P N M' φ₀ c hcu
     ((isIso_representedAffineBaseChangeComp_iff B S hS f₀ g₀ f₀' g₀' w₀ (DerivedCategory.Q.obj N)
         M' φ₀).mp hφ)
@@ -574,7 +499,7 @@ theorem isIso_representedAffineBaseChangeComp_tensor_of_kFlat
             ((representedAffineToposDerivedBaseChangeIso B S hS g₀').hom.app
                 (DerivedCategory.Q.obj N) ≫
               (representedAffineToposDerivedAssociated B S hS U').map φ₀))) :=
-  (exists_representedAffineDerivedPullbackTensorCompat B S hS g₀').elim fun c hc =>
+  (exists_representedAffineDerivedPullbackTensorCompat B S hS g₀').elim fun c hc ↦
     isIso_representedAffineBaseChangeComp_tensor_of_compat B S hS f₀ g₀ f₀' g₀' w₀ P N M' φ₀ c hc.1
       (hc.2 P N hP hN hPf hNf) hφ
 
@@ -719,7 +644,7 @@ theorem isIso_representedAffineBaseChangeComp_tensor
                 (representedSpaceMap B S hS g₀')).obj E)).map φ)) := by
   have key : ∀ Y, ∃ P : CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ,
       P.KFlat ∧ (∀ n, Module.Flat Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) (P.X n)) ∧
-        Nonempty (DerivedCategory.Q.obj P ≅ Y) := fun Y => by
+        Nonempty (DerivedCategory.Q.obj P ≅ Y) := fun Y ↦ by
     obtain ⟨P, p, hp⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{u, u}
       (DerivedCategory.Q.objPreimage Y)
     have : QuasiIso p := hp.2.2.1

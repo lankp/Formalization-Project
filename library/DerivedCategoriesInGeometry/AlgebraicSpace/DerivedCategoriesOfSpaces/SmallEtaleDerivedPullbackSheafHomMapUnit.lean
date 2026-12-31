@@ -2,33 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SmallEtaleDerivedPullbackSheafHomMapUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleDerivedPullbackSheafHomMap
-public import Preliminaries.DerivedCategories.Shift.TensorRightOfShiftedUnit
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSheafHomShiftedUnit
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackLocallyFree
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackTriangulated
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleDerivedPullbackSheafHomMap
+public import Mathlib.AlgebraicGeometry.Sites.ConstantSheaf
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackModelAbstract
+public import Preliminaries.CohomologyOnSites.DerivedTensor.Associativity
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSheafHomShiftedUnit
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomLocalization
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomShift
+public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorComparison
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.DerivedCategories.Shift.TensorRightOfShiftedUnit
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 
 /-!
 # The map of Stacks 08I3 on algebraic spaces out of a translate of the structure sheaf
 
 Let `f : X ⟶ Y` be a morphism of algebraic spaces. The canonical map of Stacks 08I3,
 `Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K, Lf^*L)`
-(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackSheafHomMap`), is an isomorphism for every
-`L` when `K` is isomorphic to a translate `𝒪_Y[0]⟦n⟧` of the structure sheaf. This is the unit
-case of the dévissage to perfect `K`, with every translate included, which is what the
-dévissage consumes.
-
-The argument uses no compatibility of Stacks 07A4 with a unitor. The map is the transpose of
-`Lf^*R𝓗om(K, L) ⊗^L Lf^*K ≅ Lf^*(R𝓗om(K, L) ⊗^L K) ⟶ Lf^*L`, so it is invertible as soon as
-tensoring with `K` on `Y` and with `Lf^*K` on `X` are equivalences
-(`DCAG.Cohomology.DerivedInternalHomPullback.Transpose.isIso_homComparison_of_isEquivalence`).
-For `K ≅ 𝒪_Y[0]⟦n⟧` we have `Lf^*K ≅ 𝒪_X[0]⟦n⟧`, and on either space `R𝓗om(𝒪[0]⟦n⟧, -)` is the
-translation `(-)⟦-n⟧` (`AlgebraicGeometry.RingedSite.derivedSheafHomShiftedUnitIso` on the
-model), an equivalence, so its left adjoint `- ⊗^L 𝒪[0]⟦n⟧` is one too.
+(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackSheafHomMap`), is an isomorphism for every `L`
+when `K` is isomorphic to a translate `𝒪_Y[0]⟦n⟧` of the structure sheaf.
 
 ## Main definitions
 
@@ -64,7 +61,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
-attribute [local instance 2000] abelian_ringedToposStructureRingSheafModules
+attribute [local instance 2000] abelianSmallEtaleModules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -78,8 +75,7 @@ abbrev smallEtaleShiftedUnit (X : AlgebraicSpaces B S hS) (n : ℤ) :
       (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)))⟦n⟧
 
 /-- **`R𝓗om(P, -)` is an autoequivalence of `D(𝒪_X)` when `P` is a translate of the structure
-sheaf.** On the model it is the translation `(-)⟦-n⟧`, and the derived equivalence with the
-model carries `𝒪_X[0]⟦n⟧` to the translate of the structure sheaf of the model. -/
+sheaf.** -/
 theorem isEquivalence_smallEtaleDerivedSheafHom_obj_of_iso (X : AlgebraicSpaces B S hS)
     {P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))} (n : ℤ)
     (e : P ≅ smallEtaleShiftedUnit B S hS X n) :
@@ -96,9 +92,7 @@ theorem isEquivalence_smallEtaleDerivedSheafHom_obj_of_iso (X : AlgebraicSpaces 
     ((E.functor ⋙ (RingedSite.derivedSheafHomBifunctor M).obj (op (E.functor.obj P))) ⋙
       E.inverse).IsEquivalence
 
-/-- **Tensoring with a translate of the structure sheaf is an autoequivalence of `D(𝒪_X)`**: it is
-left adjoint to `R𝓗om(P, -)`, an equivalence by
-`AlgebraicGeometry.Space.isEquivalence_smallEtaleDerivedSheafHom_obj_of_iso`. -/
+/-- **Tensoring with a translate of the structure sheaf is an autoequivalence of `D(𝒪_X)`.** -/
 theorem isEquivalence_tensorRightOf_smallEtaleDerivedTensor_of_iso (X : AlgebraicSpaces B S hS)
     {P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))} (n : ℤ)
     (e : P ≅ smallEtaleShiftedUnit B S hS X n) :
@@ -112,8 +106,7 @@ theorem isEquivalence_tensorRightOf_smallEtaleDerivedTensor_of_iso (X : Algebrai
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- **`Lf^*(𝒪_Y[0]⟦n⟧) ≅ 𝒪_X[0]⟦n⟧`**: the derived pullback commutes with the translation and
-carries the structure sheaf to the structure sheaf. -/
+/-- `Lf^*(𝒪_Y[0]⟦n⟧) ≅ 𝒪_X[0]⟦n⟧`: the derived pullback of a translate of the structure sheaf. -/
 def smallEtaleDerivedModulePullbackShiftedUnitIso (f : X ⟶ Y) (n : ℤ) :
     (smallEtaleDerivedModulePullback B S hS f).obj (smallEtaleShiftedUnit B S hS Y n) ≅
       smallEtaleShiftedUnit B S hS X n :=
@@ -135,8 +128,8 @@ theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_iso_shiftedUnit (f : X ⟶
     (tensorHomEquivNaturalLeft_smallEtale B S hS Y) (tensorHomEquivNaturalLeft_smallEtale B S hS X)
     K L
 
-/-- **Stacks 08I3 at the structure sheaf placed in an arbitrary degree**: `𝒪_Y[0]` placed in
-degree `i` is the translate `𝒪_Y[0]⟦-i⟧`. -/
+/-- **Stacks 08I3 at the structure sheaf placed in an arbitrary degree**: for `f : X ⟶ Y` and
+`K = 𝒪_Y[-i]`, the map `Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K, Lf^*L)` is an isomorphism for every `L`. -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_singleFunctor_unit (f : X ⟶ Y) (i : ℤ)
     (L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
     IsIso (smallEtaleDerivedPullbackSheafHomMap f
@@ -144,7 +137,7 @@ theorem isIso_smallEtaleDerivedPullbackSheafHomMap_singleFunctor_unit (f : X ⟶
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) i).obj
         (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y))) L) :=
   isIso_smallEtaleDerivedPullbackSheafHomMap_of_iso_shiftedUnit f (-i)
-    (((DerivedCategory.singleFunctors _).shiftIso (-i) i 0 (by omega)).app _).symm L
+    (((DerivedCategory.singleFunctors _).shiftIso (-i) i 0 (by lia)).app _).symm L
 
 end AlgebraicGeometry.Space
 

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModulePushforwardPresentationExactSequence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
@@ -16,83 +16,12 @@ public import Preliminaries.Tags.StacksAttribute
 public meta import Preliminaries.HomologicalAlgebra.HEqCongr
 
 /-!
-# The exact sequence of an étale presentation for the direct image of modules
+# The exact sequence of an étale presentation for modules
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`, let `U → X` be a surjective étale morphism from a scheme, put `R = U ×_X U` with its
-two projections `t, s : R → U`, and let `a : U → Y` and `b : R → Y` be the induced morphisms.
-Stacks 03M8 asserts that for every `𝒪_X`-module `F` there is an exact sequence
-
-`0 → f_*F → a_*(F|_U) → b_*(F|_R)`
-
-in `Mod(𝒪_Y)` whose second arrow is the difference `t^* - s^*`.
-
-This file proves it, `AlgebraicGeometry.Space.exact_moduleChartDirectImage`, with the terms
-and arrows of the source:
-
-* `f_*F`, `a_*(F|_U)` and `b_*(F|_R)` are `AlgebraicGeometry.Space.modulePushforward` along `f`,
-  along `a = τ ≫ f` and along `b = ρ ≫ f` of `F` and of its étale restrictions
-  `AlgebraicGeometry.Space.etaleModulePullback` to the chart `τ : U ⟶ X` and to the relation
-  `ρ : R ⟶ X`;
-* the first arrow is `AlgebraicGeometry.Space.moduleChartDirectImageUnitArrow`, the direct image
-  along `f` of the unit `F ⟶ τ_*(F|_U)` followed by the comparison `f_* ∘ τ_* ≅ a_*` of
-  Stacks 03LU;
-* the arrows `t^*` and `s^*` are `AlgebraicGeometry.Space.moduleChartDirectImageParallelArrow`
-  at the factorizations `t ≫ τ = ρ` and `s ≫ τ = ρ`: the direct image along `f` of the unit of
-  restriction along `t` (resp. `s`), conjugated by the comparisons of Stacks 03LU.
-
-These are morphisms of `𝒪_Y`-modules by construction, and the conclusion is exactness of the
-short complex `f_*F → a_*(F|_U) → b_*(F|_R)` with second arrow `t^* - s^*`, together with the
-injectivity of the first arrow, in the abelian category `Mod(𝒪_Y)`.
-
-## Proof
-
-The functor `CategoryTheory.Sheaf.moduleSheafFunctor` taking a sheaf of modules to its underlying
-sheaf of sets reflects the limits of forks
-(`DCAG.Sheaves.RingedToposModules.isLimitForkOfIsLimitForkModuleSheaf`), and on underlying
-sheaves of sets the sequence is the limiting fork
-`AlgebraicGeometry.Space.isLimitForkSheafChartDirectImageCanonical`, which is the sheaf
-condition of Stacks 03H7 for the covering `{V ×_Y U → V ×_Y X}` read on every étale chart `V` of
-`Y`.  What this file adds is the identification of the three arrows of the module sequence, on
-underlying sheaves of sets, with the three arrows of that fork:
-
-* `AlgebraicGeometry.Space.heq_moduleSheafFunctor_map_moduleChartDirectImageUnitArrow` for the
-  first arrow,
-* `AlgebraicGeometry.Space.heq_moduleSheafFunctor_map_moduleRestrictionUnitArrow` and
-  `AlgebraicGeometry.Space.heq_moduleSheafFunctor_map_moduleChartDirectImageParallelArrow` for
-  `t^*` and `s^*`,
-
-each assembled from the factor comparisons
-`AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePushforward_map_unit_app` (the unit of
-étale restriction) and
-`AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePushforwardCompIso_hom_app` and `..._inv_app`
-(the comparisons of Stacks 03LU).  From them,
-`AlgebraicGeometry.Space.moduleChartDirectImage_fork_condition` is the statement that the
-sequence is a complex (the image functor is faithful), and
-`AlgebraicGeometry.Space.nonempty_isLimitForkModuleChartDirectImage` that the first arrow is the
-equalizer of `t^*` and `s^*`; in a preadditive category this is the kernel of `t^* - s^*`.
-
-## Implementation notes
-
-The identifications are stated as heterogeneous equalities, because the two sides are morphisms
-between objects that agree only definitionally: the sheaf of sets underlying `f_*F` is the direct
-image of the sheaf of sets underlying `F` by `rfl`
-(`AlgebraicGeometry.Space.moduleSheaf_modulePushforward`), and similarly for the restrictions.
-The arrows themselves are definitions whose bodies are composites, and a composite is typed at
-the middle object of its first factor while its second factor is typed at its own source, which
-is written differently (`(τ_* ⋙ f_*).obj M` against `f_*.obj (τ_*.obj M)`, `(𝟭 _).obj M` against
-`M`).  Every such re-reading is made by the congruence lemmas of the first section, with the
-equality of objects supplied by `CategoryTheory.Functor.comp_obj` and
-`CategoryTheory.Functor.id_obj`, and the comparisons between the same morphism under two
-spellings are closed by the tactics `heq_congr` and `heq_split_map_comp` of
-`library/Preliminaries/HomologicalAlgebra/HEqCongr.lean`, which build the congruence proof directly
-and leave the
-remaining checks between objects to the kernel.  Asking the elaborator to unify those spellings
-instead exceeds the default heartbeat budget.
-
-The equalizer form is stated as `Nonempty (IsLimit _)` in a theorem: as a definition its
-fork-condition proof would be abstracted into an auxiliary lemma whose statement the kernel
-would have to compare with the elaborated one.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces, `U` a surjective étale chart of `X` and `R = U
+×_X U`. Let `a : U ⟶ Y` and `b : R ⟶ Y` be the composites with `f`. For an `𝒪_X`-module `F` the
+sequence `0 ⟶ f_*F ⟶ a_*(F|_U) ⟶ b_*(F|_R)` is exact. The last arrow is the difference of the
+restrictions along the two projections (Stacks 03M8).
 
 ## References
 
@@ -139,8 +68,7 @@ private theorem map_eq_comp_of_eq (G : C ⥤ D) {X Y Z : C} {k : X ⟶ Z} (f : X
     (hk : k = f ≫ g) : G.map k = G.map f ≫ G.map g := by
   rw [hk, G.map_comp]
 
-/-- A fork is a limit as soon as a fork with the same three objects and heterogeneously equal
-arrows is. -/
+/-- A fork is a limit if a fork with equal objects and heterogeneously equal arrows is. -/
 private noncomputable def isLimitForkOfHEq {A M N A' M' N' : C} {ι : A ⟶ M} {φ ψ : M ⟶ N}
     {ι' : A' ⟶ M'} {φ' ψ' : M' ⟶ N'} (w : ι ≫ φ = ι ≫ ψ) (w' : ι' ≫ φ' = ι' ≫ ψ')
     (hA : A = A') (hM : M = M') (hN : N = N') (hι : HEq ι ι') (hφ : HEq φ φ') (hψ : HEq ψ ψ')
@@ -167,9 +95,10 @@ private theorem moduleSheaf_restriction_unit_obj {τ : U ⟶ X} (hτ : IsEtale B
   (moduleSheaf_modulePushforward_etaleModulePullback B S hS τ τ hτ F).trans
     (Functor.comp_obj _ _ _).symm
 
-/-! ### The factors of the arrows, on underlying sheaves of sets -/
+/-! ### The underlying maps of sheaves of sets -/
 
-/-- The unit factor `f_*(F ⟶ τ_*(F|_U))`, on underlying sheaves of sets. -/
+/-- The direct image along `f` of the unit `F ⟶ τ_*(F|_U)` is that of the underlying sheaves of
+sets. -/
 private theorem heq_moduleSheaf_unit (f : X ⟶ Y) {τ : U ⟶ X} (hτ : IsEtale B S hS τ.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
@@ -181,7 +110,7 @@ private theorem heq_moduleSheaf_unit (f : X ⟶ Y) {τ : U ⟶ X} (hτ : IsEtale
     (heq_map (smallEtaleDirectImage B S hS f) _ _ (Functor.id_obj _).symm
       (moduleSheaf_restriction_unit_obj B S hS hτ F) HEq.rfl)
 
-/-- The composition comparison `τ_* ⋙ f_* ≅ (τ ≫ f)_*`, on underlying sheaves of sets. -/
+/-- The isomorphism `f_*τ_*(F|_U) ≅ (τ ≫ f)_*(F|_U)` is that of the underlying sheaves of sets. -/
 private theorem heq_moduleSheaf_compIso_hom (f : X ⟶ Y) {τ : U ⟶ X} (hτ : IsEtale B S hS τ.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
@@ -194,7 +123,7 @@ private theorem heq_moduleSheaf_compIso_hom (f : X ⟶ Y) {τ : U ⟶ X} (hτ : 
       ((etaleModulePullback.{u, u} B S hS τ hτ).obj F))).trans
     (heq_app _ _ _ _ rfl rfl HEq.rfl rfl)
 
-/-- The inverse composition comparison, on underlying sheaves of sets. -/
+/-- The inverse of `f_*τ_*(F|_U) ≅ (τ ≫ f)_*(F|_U)` is that of the underlying sheaves of sets. -/
 private theorem heq_moduleSheaf_compIso_inv (f : X ⟶ Y) {τ : U ⟶ X} (hτ : IsEtale B S hS τ.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
@@ -209,7 +138,7 @@ private theorem heq_moduleSheaf_compIso_inv (f : X ⟶ Y) {τ : U ⟶ X} (hτ : 
 
 /-! ### The arrows -/
 
-/-- **The first arrow of Stacks 03M8 on underlying sheaves of sets.** -/
+/-- The arrow `f_*F ⟶ a_*(F|_U)` of modules is that of the underlying sheaves of sets. -/
 theorem heq_moduleSheafFunctor_map_moduleChartDirectImageUnitArrow (f : X ⟶ Y) {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
@@ -239,8 +168,7 @@ theorem heq_moduleSheafFunctor_map_moduleChartDirectImageUnitArrow (f : X ⟶ Y)
         (Functor.comp_obj _ _ _).symm
     · exact heq_app _ _ _ _ rfl rfl HEq.rfl rfl
 
-
-/-- **The arrow `τ_*(F|_U) ⟶ ρ_*(F|_R)` of a factorization, on underlying sheaves of sets.** -/
+/-- The arrow `τ_*(F|_U) ⟶ ρ_*(F|_R)` of modules is that of the underlying sheaves of sets. -/
 theorem heq_moduleSheafFunctor_map_moduleRestrictionUnitArrow {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) {h : R ⟶ U} (hh : IsEtale B S hS h.hom) {ρ : R ⟶ X}
     (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ) (F : Modules.{u, u} B S hS X.1 X.2) :
@@ -266,19 +194,8 @@ theorem heq_moduleSheafFunctor_map_moduleRestrictionUnitArrow {τ : U ⟶ X}
   case ha =>
     refine HEq.trans ?_ ((heq_moduleSheaf_unit B S hS τ hh
       ((etaleModulePullback.{u, u} B S hS τ hτ).obj F)).trans ?_)
-    · refine heq_map _ _ _ ?_ rfl ?_
-      · exact congrArg (modulePushforward B S hS τ).obj
-          (Functor.id_obj ((etaleModulePullback.{u, u} B S hS τ hτ).obj F)).symm
-      · refine heq_map _ _ _ (Functor.id_obj ((etaleModulePullback.{u, u} B S hS τ hτ).obj F)).symm
-          rfl ?_
-        dsimp only [Functor.id_obj]
-        exact heq_app_id _ _ _ _ rfl HEq.rfl rfl
-    · exact heq_map _ _ _
-        (congrArg (𝟭 (Sheaf (SmallEtale.topology B S hS U.1) (Type u))).obj
-          (moduleSheaf_etaleModulePullback B S hS τ hτ F))
-        (congrArg (smallEtaleSetRestriction B S hS h hh ⋙ smallEtaleDirectImage B S hS h).obj
-          (moduleSheaf_etaleModulePullback B S hS τ hτ F))
-        (heq_app _ _ _ _ rfl rfl HEq.rfl (moduleSheaf_etaleModulePullback B S hS τ hτ F))
+    · heq_congr
+    · heq_congr
   case hb =>
     refine HEq.trans ?_ ((heq_moduleSheaf_compIso_hom B S hS τ hh
       ((etaleModulePullback.{u, u} B S hS τ hτ).obj F)).trans ?_)
@@ -288,8 +205,22 @@ theorem heq_moduleSheafFunctor_map_moduleRestrictionUnitArrow {τ : U ⟶ X}
           (moduleSheaf_etaleModulePullback B S hS τ hτ F)).trans
           (smallEtaleSetRestriction_comp_obj B S hS h τ hh hτ hρ _))
 
+/-- The underlying sheaf of sets of `f_*τ_*(F|_U)` is that of `F|_U`, pushed forward twice. -/
+private theorem moduleSheaf_modulePushforward_comp_etaleModulePullback (f : X ⟶ Y) {τ : U ⟶ X}
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).obj
+        ((modulePushforward B S hS τ ⋙ modulePushforward B S hS f).obj
+          ((etaleModulePullback.{u, u} B S hS τ hτ).obj F)) =
+      (smallEtaleDirectImage B S hS τ ⋙ smallEtaleDirectImage B S hS f).obj
+        ((smallEtaleSetRestriction B S hS τ hτ).obj
+          ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F)) :=
+  (congrArg (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).obj
+    (Functor.comp_obj _ _ _)).trans ((moduleSheaf_modulePushforward B S hS f _).trans
+      ((congrArg (smallEtaleDirectImage B S hS f).obj
+        (moduleSheaf_modulePushforward_etaleModulePullback B S hS τ τ hτ F)).trans
+        (Functor.comp_obj _ _ _).symm))
 
-/-- **The second arrow `a_*(F|_U) ⟶ b_*(F|_R)` of Stacks 03M8 on underlying sheaves of sets.** -/
+/-- The arrow `a_*(F|_U) ⟶ b_*(F|_R)` of modules is that of the underlying sheaves of sets. -/
 theorem heq_moduleSheafFunctor_map_moduleChartDirectImageParallelArrow (f : X ⟶ Y) {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) {h : R ⟶ U} (hh : IsEtale B S hS h.hom) {ρ : R ⟶ X}
     (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ) (F : Modules.{u, u} B S hS X.1 X.2) :
@@ -297,17 +228,7 @@ theorem heq_moduleSheafFunctor_map_moduleChartDirectImageParallelArrow (f : X �
         (moduleChartDirectImageParallelArrow B S hS f hτ hh hρ hfac F))
       (chartDirectImageParallelArrow B S hS f hτ hh hρ hfac
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F)) := by
-  have o2 : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).obj
-      ((modulePushforward B S hS τ ⋙ modulePushforward B S hS f).obj
-        ((etaleModulePullback.{u, u} B S hS τ hτ).obj F)) =
-      (smallEtaleDirectImage B S hS τ ⋙ smallEtaleDirectImage B S hS f).obj
-        ((smallEtaleSetRestriction B S hS τ hτ).obj
-          ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F)) :=
-    (congrArg (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).obj
-      (Functor.comp_obj _ _ _)).trans ((moduleSheaf_modulePushforward B S hS f _).trans
-        ((congrArg (smallEtaleDirectImage B S hS f).obj
-          (moduleSheaf_modulePushforward_etaleModulePullback B S hS τ τ hτ F)).trans
-          (Functor.comp_obj _ _ _).symm))
+  have o2 := moduleSheaf_modulePushforward_comp_etaleModulePullback B S hS f hτ F
   refine (heq_of_eq (map_eq_comp_of_eq (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)) _ _
       (moduleChartDirectImageParallelArrow.eq_1 B S hS f hτ hh hρ hfac F))).trans
     (HEq.trans (heq_comp _ _ _ _ ?o1 o2 ?o3 ?hinv ?hrest)
@@ -315,9 +236,7 @@ theorem heq_moduleSheafFunctor_map_moduleChartDirectImageParallelArrow (f : X �
   case o1 => exact moduleSheaf_modulePushforward_etaleModulePullback B S hS (τ ≫ f) τ hτ F
   case o3 => exact moduleSheaf_modulePushforward_etaleModulePullback B S hS (ρ ≫ f) ρ hρ F
   case hinv =>
-    refine HEq.trans ?_ ((heq_moduleSheaf_compIso_inv B S hS f hτ F).trans ?_)
-    · heq_congr
-    · heq_congr
+    refine HEq.trans ?_ ((heq_moduleSheaf_compIso_inv B S hS f hτ F).trans ?_) <;> heq_congr
   case hrest =>
     heq_split_map_comp
     refine (heq_comp _ _ _ _ o2 ?p2
@@ -334,21 +253,19 @@ theorem heq_moduleSheafFunctor_map_moduleChartDirectImageParallelArrow (f : X �
             ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F))
           (moduleSheaf_modulePushforward_etaleModulePullback B S hS τ τ hτ F)
           (moduleSheaf_modulePushforward_etaleModulePullback B S hS ρ ρ hρ F)
-          (heq_moduleSheafFunctor_map_moduleRestrictionUnitArrow B S hS hτ hh hρ hfac F)).trans ?_))
-      · heq_congr
-      · heq_congr
+          (heq_moduleSheafFunctor_map_moduleRestrictionUnitArrow B S hS hτ hh hρ hfac F)).trans
+            ?_)) <;> heq_congr
     case hhom =>
-      refine HEq.trans ?_ ((heq_moduleSheaf_compIso_hom B S hS f hρ F).trans ?_)
-      · heq_congr
-      · heq_congr
+      refine HEq.trans ?_ ((heq_moduleSheaf_compIso_hom B S hS f hρ F).trans ?_) <;> heq_congr
 
-/-! ### The sequence -/
+/-! ### The exact sequence -/
 
 section Sequence
 
 variable (f : X ⟶ Y) {U R : SmallEtale B S hS X.1}
 
-/-- The parallel arrow of the chart `R ⟶ U` on underlying sheaves of sets. -/
+/-- The arrow `a_*(F|_U) ⟶ b_*(F|_R)` of a morphism of charts `R ⟶ U` is that of the underlying
+sheaves of sets. -/
 private theorem heq_parallel_chart (t : R ⟶ U) (F : Modules.{u, u} B S hS X.1 X.2) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         (moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
@@ -363,8 +280,7 @@ private theorem heq_parallel_chart (t : R ⟶ U) (F : Modules.{u, u} B S hS X.1 
     ((comparisonFunctor B S hS X).obj R).2
     (Over.w ((comparisonFunctor B S hS X).map t).hom) F
 
-/-- The image under the sheaf-of-sets functor of the first arrow followed by a parallel arrow is
-the corresponding composite of sheaves of sets. -/
+/-- The composite `f_*F ⟶ a_*(F|_U) ⟶ b_*(F|_R)` is that of the underlying sheaves of sets. -/
 private theorem heq_moduleSheafFunctor_map_comp (t : R ⟶ U) (F : Modules.{u, u} B S hS X.1 X.2) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         (moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 F ≫
@@ -387,10 +303,8 @@ private theorem heq_moduleSheafFunctor_map_comp (t : R ⟶ U) (F : Modules.{u, u
   · heq_congr
   · heq_congr
 
-/-- **The sequence of Stacks 03M8 is a complex**: the first arrow followed by `t^*` agrees with the
-first arrow followed by `s^*`.  It is the corresponding statement on underlying sheaves of sets,
-`AlgebraicGeometry.Space.fork_condition_chartDirectImageCanonical`, carried back along the
-faithful functor to sheaves of sets. -/
+/-- The composites of `f_*F ⟶ a_*(F|_U)` with the arrows of two morphisms of charts `R ⇉ U` agree.
+-/
 theorem moduleChartDirectImage_fork_condition (t s : R ⟶ U) (F : Modules.{u, u} B S hS X.1 X.2) :
     moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 F ≫
         moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
@@ -411,7 +325,8 @@ theorem moduleChartDirectImage_fork_condition (t s : R ⟶ U) (F : Modules.{u, u
     (HEq.trans ?_ (h2.symm.trans ?_))))))
   all_goals heq_congr
 
-/-- The first arrow composed with the difference `t^* - s^*` is zero. -/
+/-- The composite of `f_*F ⟶ a_*(F|_U)` with the difference of the arrows of two morphisms of charts
+`R ⇉ U` is zero. -/
 theorem moduleChartDirectImage_comp_sub_eq_zero (t s : R ⟶ U)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 F ≫
@@ -424,14 +339,13 @@ theorem moduleChartDirectImage_comp_sub_eq_zero (t s : R ⟶ U)
   (Preadditive.comp_sub _ _ _).trans
     (sub_eq_zero.mpr (moduleChartDirectImage_fork_condition B S hS f t s F))
 
-/-- **The equalizer form of Stacks 03M8.**  For a surjective étale scheme chart `U` of `X`, the
-relation `R = U ×_X U` with its two projections `t, s`, and an `𝒪_X`-module `F`, the first arrow
-`f_*F ⟶ a_*(F|_U)` is an equalizer of `t^*, s^* : a_*(F|_U) ⟶ b_*(F|_R)` in `Mod(𝒪_Y)`. -/
+/-- Let `U` be a surjective étale chart of `X` and `R = U ×_X U`. For an `𝒪_X`-module `F`, the arrow
+`f_*F ⟶ a_*(F|_U)` is the equalizer of `a_*(F|_U) ⇉ b_*(F|_R)`. -/
 theorem nonempty_isLimitForkModuleChartDirectImage (hU : IsSurjective B S hS U.1.hom)
     {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U)))
     (F : Modules.{u, u} B S hS X.1 X.2) :
     Nonempty (IsLimit (Fork.ofι
       (moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 F)
@@ -451,23 +365,13 @@ theorem nonempty_isLimitForkModuleChartDirectImage (hU : IsSurjective B S hS U.1
   case hφ => exact heq_parallel_chart B S hS f t F
   case hψ => exact heq_parallel_chart B S hS f s F
 
-/-- **Stacks 03M8.**  Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S`, let `U` be a
-surjective étale scheme chart of `X` with structure morphism `τ`, let `R = U ×_X U` (the
-cartesian square `hR` in the spaces-étale site of `X`) with its two projections `t, s : R ⟶ U`
-and structure morphism `ρ`, and put `a = τ ≫ f`, `b = ρ ≫ f`.  For every `𝒪_X`-module `F` the
-sequence
-
-`0 → f_*F → a_*(F|_U) → b_*(F|_R)`
-
-of `𝒪_Y`-modules, whose first arrow is `AlgebraicGeometry.Space.moduleChartDirectImageUnitArrow`
-and whose second arrow is the difference `t^* - s^*` of the two arrows
-`AlgebraicGeometry.Space.moduleChartDirectImageParallelArrow`, is exact: the short complex is
-exact and its first arrow is a monomorphism. -/
+/-- Let `U` be a surjective étale chart of `X` and `R = U ×_X U`. For an `𝒪_X`-module `F` the
+sequence `0 ⟶ f_*F ⟶ a_*(F|_U) ⟶ b_*(F|_R)` of `𝒪_Y`-modules is exact. -/
 @[stacks 03M8]
 theorem exact_moduleChartDirectImage (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U)))
     (F : Modules.{u, u} B S hS X.1 X.2) :
     (ShortComplex.mk
         (moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 F)

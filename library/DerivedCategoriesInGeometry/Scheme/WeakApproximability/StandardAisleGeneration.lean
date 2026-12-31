@@ -89,7 +89,7 @@ theorem coprod_shiftTail_Q_single_zero (M : ModuleCat.{u} A) :
     let e := (HomologicalComplex.single (ModuleCat.{u} A)
       (ComplexShape.up ℤ) (-(k : ℤ))).mapIso (R.cochainComplexXIso (-(k : ℤ)) k ≪≫ eI)
     refine (Coprod.{u} (shiftTail G 0)).prop_of_iso (DerivedCategory.Q.mapIso e).symm
-      (coprod_Q_single_free A (.of_mem _ ⟨k, by lia, ⟨?_⟩⟩) I)
+      (coprod_Q_single_free A (.of_mem _ (shiftTail_iff.mpr ⟨k, by lia, ⟨?_⟩⟩)) I)
     exact (((DerivedCategory.singleFunctors (ModuleCat.{u} A)).shiftIso
       (k : ℤ) (-k) 0 (by lia)).app (ModuleCat.of A A)).symm
   have hR := coprod_Q_obj_projective_of_isStrictlyLE_zero

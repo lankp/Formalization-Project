@@ -2,40 +2,62 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/GenericPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Preliminaries.CommutativeAlgebra.MinimalPrimes.Reduced
 public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.Topology.Dimension.CounterexampleCodimension
+public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Std.Tactic.BVDecide.Normalize.Prop
+public import Mathlib.AlgebraicGeometry.Limits
+public import Preliminaries.CommutativeAlgebra.MinimalPrimes.Reduced
 
 /-!
-# Affine neighborhoods of generic points of irreducible components
+# Affine neighbourhoods of generic points
 
-In a quasi-separated scheme, the generic points of any finite family of distinct irreducible
-components admit pairwise disjoint affine open neighborhoods. Their union is affine, and hence
-the generic points also lie in one affine open; adding any further point of the scheme, the
-resulting finite set still lies in a single affine open.
+Let `X` be a quasi-separated scheme.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_pairwise_disjoint_affine_opens_of_generic_points` constructs the
-  disjoint affine neighborhoods and records that their union is affine.
-* `AlgebraicGeometry.exists_affine_open_containing_generic_points` gives one affine open
-  containing all the generic points.
-* `AlgebraicGeometry.exists_affineOpen_mem_of_genericPoints_irreducibleComponents` adds an
-  arbitrary point of the scheme to that affine open.
-
-## Implementation notes
-
-The finite list in the source is represented by an arbitrary finite index type, respectively by
-a function from `Fin n`. Pairwise distinctness of the indexed irreducible components is expressed
-by injectivity of the family, and generic points are recorded using `IsGenericPoint` without
-making a choice of them. The union of the neighborhoods is their supremum in the lattice of open
-subsets.
+* `AlgebraicGeometry.exists_pairwise_disjoint_affine_opens_of_generic_points`: the generic points of
+  finitely many irreducible components have pairwise disjoint affine open neighbourhoods whose union
+  is affine ([Stacks, Tag 01ZV]).
+* `AlgebraicGeometry.exists_affineOpen_mem_of_genericPoints_irreducibleComponents`: these generic
+  points and a further point lie in one affine open ([Stacks, Tag 01ZX]).
 
 ## References
 
@@ -51,8 +73,8 @@ universe u v
 
 namespace AlgebraicGeometry
 
-/-- The prime of an affine open corresponding to the generic point of an irreducible component
-is a minimal prime of the ring of sections. -/
+/-- The prime of an affine open given by the generic point of an irreducible component is minimal.
+-/
 private lemma primeIdealOf_mem_minimalPrimes {X : Scheme.{u}} (U : X.Opens)
     (hU : IsAffineOpen U) (Z : Set X) (hZ : Z ∈ irreducibleComponents X)
     (η : X) (hη : IsGenericPoint η Z) (hηU : η ∈ U) :
@@ -62,9 +84,8 @@ private lemma primeIdealOf_mem_minimalPrimes {X : Scheme.{u}} (U : X.Opens)
   have hpgen : IsGenericPoint p (hU.fromSpec ⁻¹' Z) := by
     rw [isGenericPoint_iff_specializes]
     intro q
-    rw [← hU.fromSpec.isOpenEmbedding.isInducing.specializes_iff, hpη,
-      hη.specializes_iff_mem]
-    rfl
+    rw [← hU.fromSpec.isOpenEmbedding.isInducing.specializes_iff, hpη]
+    exact hη.specializes_iff_mem
   change p.asIdeal ∈ minimalPrimes Γ(X, U)
   rw [← PrimeSpectrum.vanishingIdeal_singleton p,
     PrimeSpectrum.vanishingIdeal_mem_minimalPrimes]
@@ -72,8 +93,8 @@ private lemma primeIdealOf_mem_minimalPrimes {X : Scheme.{u}} (U : X.Opens)
   rw [hpgen.def]
   exact preimage_mem_irreducibleComponents hZ hU.fromSpec.isOpenEmbedding ⟨η, hη.mem, p, hpη⟩
 
-/-- Inside an affine open containing the generic point of an irreducible component, there is a
-smaller affine open neighbourhood disjoint from a given compact open avoiding that point. -/
+/-- The generic point of an irreducible component that is not in a quasi-compact open `W` has an
+affine open neighbourhood that is disjoint from `W` and contained in a given affine one. -/
 private lemma exists_affineOpen_le_disjoint {X : Scheme.{u}} [QuasiSeparatedSpace X]
     (W U : X.Opens) (hW : IsCompact (W : Set X)) (hU : IsAffineOpen U)
     (Z : Set X) (hZ : Z ∈ irreducibleComponents X)
@@ -83,7 +104,7 @@ private lemma exists_affineOpen_le_disjoint {X : Scheme.{u}} [QuasiSeparatedSpac
   have hTcompact : IsCompact (T : Set (PrimeSpectrum Γ(X, U))) :=
     hU.fromSpec.isOpenEmbedding.isInducing.isCompact_preimage'
       (QuasiSeparatedSpace.inter_isCompact (U : Set X) (W : Set X)
-        U.isOpen hU.isCompact W.isOpen hW) (hU.range_fromSpec ▸ fun y hy => hy.1)
+        U.isOpen hU.isCompact W.isOpen hW) (hU.range_fromSpec ▸ fun y hy ↦ hy.1)
   have hpT : hU.primeIdealOf ⟨η, hηU⟩ ∉ T := by
     intro hp
     change hU.fromSpec (hU.primeIdealOf ⟨η, hηU⟩) ∈ U ⊓ W at hp
@@ -112,9 +133,16 @@ section PairwiseDisjoint
 
 variable {X : AlgebraicGeometry.Scheme.{u}} {ι : Type v} [Finite ι]
 
-/-- **Stacks Project, Tag 01ZV.** A finite family of distinct irreducible components
-of a quasi-separated scheme has pairwise disjoint affine open neighborhoods of its
-generic points; the union of these neighborhoods is affine. -/
+/-- The generic point of an irreducible component lies in no other irreducible component. -/
+private lemma eq_of_genericPoint_mem {Y : Type*} [TopologicalSpace Y] {Z Z' : Set Y}
+    (hZ : Z ∈ irreducibleComponents Y) (hZ' : Z' ∈ irreducibleComponents Y) {η : Y}
+    (hη : IsGenericPoint η Z) (h : η ∈ Z') : Z = Z' := by
+  have hle : Z ⊆ Z' := hη ▸ closure_minimal (Set.singleton_subset_iff.mpr h)
+    (isClosed_of_mem_irreducibleComponents _ hZ')
+  exact hle.antisymm (hZ.2 hZ'.1 hle)
+
+/-- The generic points of finitely many irreducible components of a quasi-separated scheme have
+pairwise disjoint affine open neighbourhoods whose union is affine ([Stacks, Tag 01ZV]). -/
 @[stacks 01ZV "pairwise disjoint neighborhoods"]
 theorem exists_pairwise_disjoint_affine_opens_of_generic_points
     [QuasiSeparatedSpace X] (Z : ι → Set X)
@@ -126,46 +154,37 @@ theorem exists_pairwise_disjoint_affine_opens_of_generic_points
       Pairwise (Disjoint on U) ∧
       AlgebraicGeometry.IsAffineOpen (iSup U) := by
   classical
-  let C : ι → Set X := fun i => ⋃ j : {j // j ≠ i}, Z j
+  let C : ι → Set X := fun i ↦ ⋃ j : {j // j ≠ i}, Z j
   have hC_closed (i : ι) : IsClosed (C i) :=
-    isClosed_iUnion_of_finite fun j => isClosed_of_mem_irreducibleComponents _ (hZ j)
+    isClosed_iUnion_of_finite fun j ↦ isClosed_of_mem_irreducibleComponents _ (hZ j)
   have hηC (i : ι) : η i ∉ C i := by
     intro hi
     obtain ⟨j, hij⟩ := Set.mem_iUnion.mp hi
-    have hsub : Z i ⊆ Z j := by
-      rw [← hη i]
-      exact closure_minimal (Set.singleton_subset_iff.mpr hij)
-        (isClosed_of_mem_irreducibleComponents _ (hZ j))
-    exact j.property (hZ_injective (Set.Subset.antisymm hsub ((hZ i).2 (hZ j).1 hsub)).symm)
-  choose S hS_aff hηS hSC using fun i =>
+    exact j.2 (hZ_injective (eq_of_genericPoint_mem (hZ i) (hZ j) (hη i) hij)).symm
+  choose S hS_aff hηS hSC using fun i ↦
     X.isBasis_affineOpens.exists_subset_of_mem_open (hηC i)
       (hC_closed i).isOpen_compl
   choose V hV_eq using hS_aff
   have hV_aff (i : ι) : AlgebraicGeometry.IsAffineOpen (V i) := (hV_eq i).1
-  have hηV (i : ι) : η i ∈ V i := by
-    change η i ∈ (V i : Set X)
-    simpa only [(hV_eq i).2] using hηS i
+  have hηV (i : ι) : η i ∈ V i := (hV_eq i).2.ge (hηS i)
   have hVC (i : ι) : (V i : Set X) ⊆ (C i)ᶜ := (hV_eq i).2 ▸ hSC i
   have hηW (i : ι) : η i ∉ (⨆ j : {j // j ≠ i}, V j) := by
     intro hi
     obtain ⟨j, hij⟩ := TopologicalSpace.Opens.mem_iSup.mp hi
-    have : η i ∈ C j := by
-      simp only [C, Set.mem_iUnion]
-      exact ⟨⟨i, Ne.symm j.property⟩, (hη i).mem⟩
-    exact hVC j hij this
-  choose U hU_aff hηU hUV hUW using fun i =>
+    exact hVC j hij (Set.mem_iUnion.mpr ⟨⟨i, Ne.symm j.2⟩, (hη i).mem⟩)
+  choose U hU_aff hηU hUV hUW using fun i ↦
     exists_affineOpen_le_disjoint (⨆ j : {j // j ≠ i}, V j) (V i)
       (by
         rw [TopologicalSpace.Opens.coe_iSup]
-        exact isCompact_iUnion fun j => (hV_aff j).isCompact)
+        exact isCompact_iUnion fun j ↦ (hV_aff j).isCompact)
       (hV_aff i) (Z i) (hZ i) (η i) (hη i) (hηV i) (hηW i)
-  have hU_disj : Pairwise (Disjoint on U) := fun i j hij =>
+  have hU_disj : Pairwise (Disjoint on U) := fun i j hij ↦
     (hUW i).mono_right <| (hUV j).trans <|
-      le_iSup (fun k : {k // k ≠ i} => V k) ⟨j, Ne.symm hij⟩
+      le_iSup (fun k : {k // k ≠ i} ↦ V k) ⟨j, Ne.symm hij⟩
   exact ⟨U, hU_aff, hηU, hU_disj, IsAffineOpen.iSup_of_disjoint hU_aff hU_disj⟩
 
-/-- **Stacks Project, Tag 01ZV.** The generic points of a finite family of distinct
-irreducible components of a quasi-separated scheme lie in a single affine open. -/
+/-- The generic points of finitely many irreducible components of a quasi-separated scheme lie in
+one affine open ([Stacks, Tag 01ZV]). -/
 @[stacks 01ZV "common affine neighborhood"]
 theorem exists_affine_open_containing_generic_points
     [QuasiSeparatedSpace X] (Z : ι → Set X)
@@ -174,13 +193,12 @@ theorem exists_affine_open_containing_generic_points
     ∃ U : X.Opens, AlgebraicGeometry.IsAffineOpen U ∧ ∀ i, η i ∈ U := by
   obtain ⟨U, -, hηU, -, hsup⟩ :=
     exists_pairwise_disjoint_affine_opens_of_generic_points Z hZ hZ_injective η hη
-  exact ⟨iSup U, hsup, fun i => le_iSup U i (hηU i)⟩
+  exact ⟨iSup U, hsup, fun i ↦ le_iSup U i (hηU i)⟩
 
 end PairwiseDisjoint
 
-/-- **Stacks Project, Tag 01ZX.** In a quasi-separated scheme, any point and
-the generic points of finitely many pairwise distinct irreducible components
-are contained in a common affine open. -/
+/-- The generic points of finitely many irreducible components of a quasi-separated scheme and a
+further point lie in one affine open ([Stacks, Tag 01ZX]). -/
 @[stacks 01ZX]
 theorem exists_affineOpen_mem_of_genericPoints_irreducibleComponents
     (X : Scheme.{u}) [QuasiSeparatedSpace X] {n : ℕ}

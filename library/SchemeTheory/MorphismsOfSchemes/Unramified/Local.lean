@@ -2,50 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Unramified/Local.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Data.List.TFAE
 public import Mathlib.RingTheory.RingHom.FinitePresentation
 public import Preliminaries.CommutativeAlgebra.Unramified.Properties
+public import SchemeTheory.MorphismsOfSchemes.RingHomPropertyCovers
 public import SchemeTheory.MorphismsOfSchemes.Unramified.Defs
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Characterizations of unramified morphisms
+# Unramified morphisms and open covers
 
-Unramifiedness and G-unramifiedness of a morphism of schemes may be checked on every pair of
-compatible affine opens, on arbitrary open coverings by unramified morphisms, or on affine open
-coverings by unramified ring maps. Both properties are also preserved when the source and target
-are restricted to compatible open subschemes.
-
-## Main definitions
-
-No new definitions are introduced.
+Being unramified, and being G-unramified, can be checked on all compatible affine opens, on open
+covers and on affine open covers.
 
 ## Main results
 
-* `AlgebraicGeometry.unramified_tfae` gives four equivalent characterizations of an unramified
-  morphism.
-* `AlgebraicGeometry.gUnramified_tfae` gives the corresponding characterizations for
-  G-unramifiedness.
-
-## Implementation notes
-
-The four entries of each `List.TFAE` are, in order, global unramifiedness, the condition on every
-compatible pair of affine opens, an open-covering criterion using restricted morphisms, and an
-affine-open-covering criterion using maps on rings of sections. The two restriction lemmas state
-the respective clauses following the list of equivalent conditions in the source.
-
-`Algebra.Unramified` on a ring map is the conjunction of `RingHom.FormallyUnramified` and
-`RingHom.FiniteType`, and `Algebra.GUnramified` replaces the latter by
-`RingHom.FinitePresentation`. Both conjunctions are local on the source, so unramifiedness and
-G-unramifiedness are `affineLocally` of a ring-homomorphism property. That identification is
-recorded here as `AlgebraicGeometry.unramified_iff_affineLocally` and
-`AlgebraicGeometry.gUnramified_iff_affineLocally`, together with the
-`AlgebraicGeometry.HasRingHomProperty` instances in conjunctive form, so that every later
-consequence of locality is derived from one copy rather than reconstructed.
+* `AlgebraicGeometry.unramified_tfae`: the characterizations of unramified morphisms.
+* `AlgebraicGeometry.gUnramified_tfae`: the characterizations of G-unramified morphisms.
 
 ## References
 
@@ -60,7 +38,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Unramifiedness of a ring homomorphism, as a property of the induced algebra, is local. -/
+/-- Being unramified is a local property of ring maps. -/
 public theorem unramified_ringHom_propertyIsLocal : RingHom.PropertyIsLocal
     (fun {R S : Type u} [CommRing R] [CommRing S] (g : R →+* S) =>
       letI := g.toAlgebra; Algebra.Unramified R S) := by
@@ -76,8 +54,7 @@ public theorem unramified_ringHom_propertyIsLocal : RingHom.PropertyIsLocal
   rw [e]
   exact RingHom.FormallyUnramified.propertyIsLocal.and RingHom.finiteType_isLocal
 
-/-- Unramifiedness of a ring homomorphism is stable under precomposition with a localization
-away from an element of the source. -/
+/-- Unramified ring maps are stable under precomposition with a localization at one element. -/
 public theorem unramified_ringHom_stableUnderCompositionWithLocalizationAwaySource :
     RingHom.StableUnderCompositionWithLocalizationAwaySource
       (fun {R S : Type u} [CommRing R] [CommRing S] (g : R →+* S) =>
@@ -89,8 +66,7 @@ public theorem unramified_ringHom_stableUnderCompositionWithLocalizationAwaySour
   have : Algebra.Unramified R S := Algebra.Unramified.of_isLocalization_Away r
   exact Algebra.Unramified.comp R S T
 
-/-- An unramified morphism of schemes is exactly one that is affine-locally given by unramified
-maps on rings of sections. -/
+/-- A morphism of schemes is unramified if and only if its ring maps on affine opens are. -/
 public lemma unramified_iff_affineLocally {X S : Scheme.{u}} (f : X ⟶ S) :
     Unramified f ↔
       affineLocally (fun {R S : Type u} [CommRing R] [CommRing S] (g : R →+* S) =>
@@ -108,8 +84,8 @@ public lemma unramified_iff_affineLocally {X S : Scheme.{u}} (f : X ⟶ S) :
     obtain ⟨U, V, hx, e, he⟩ := h x
     exact ⟨V.1, V.2, hx, U.1, U.2, e, he⟩
 
-/-- Unramifiedness of scheme morphisms is the affine-local property attached to the conjunction
-of formal unramifiedness and local finite type of ring maps. -/
+/-- A morphism of schemes is unramified if and only if its ring maps on affine opens are formally
+unramified and of finite type. -/
 public instance hasRingHomProperty_unramified :
     HasRingHomProperty (fun {X S : Scheme.{u}} (f : X ⟶ S) ↦ Unramified f)
       (fun {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S) ↦
@@ -130,25 +106,15 @@ public instance hasRingHomProperty_unramified :
     exact ⟨RingHom.formallyUnramified_algebraMap.mp hu.1,
       RingHom.finiteType_algebraMap.mp hu.2⟩
 
-/-- A morphism property local at the source and the target holds for `f` once it holds for the
-restrictions of `f` to an open cover of the target and open covers of the preimages. -/
-private theorem IsZariskiLocalAtSource.of_isOpenCover_resLE {P : MorphismProperty Scheme.{u}}
-    [IsZariskiLocalAtSource P] [IsZariskiLocalAtTarget P] [P.RespectsRight @IsOpenImmersion]
-    {X S : Scheme.{u}} {f : X ⟶ S} {J : Type u} {V : J → S.Opens} (hV : IsOpenCover V)
-    (hU : ∀ j, ∃ (I : Type u) (U : I → X.Opens) (hU : (⨆ i, U i) = f ⁻¹ᵁ V j),
-      ∀ i, P (f.resLE (V j) (U i) ((le_iSup U i).trans hU.le))) :
-    P f := by
-  refine (IsZariskiLocalAtSource.iff_exists_resLE (P := P)).mpr fun x => ?_
-  obtain ⟨j, hj⟩ : ∃ j, f x ∈ V j := by
-    simpa using (show f x ∈ ⨆ j, V j from (by rw [hV]; trivial))
-  obtain ⟨I, U, hUeq, hP⟩ := hU j
-  obtain ⟨i, hi⟩ : ∃ i, x ∈ U i := by
-    simpa using (show x ∈ ⨆ i, U i from (by rw [hUeq]; exact hj))
-  exact ⟨V j, U i, hi, _, hP i⟩
 
-/-- The four characterizations of an unramified morphism: the global condition, the condition on
-every compatible pair of affine opens, an open-covering criterion, and an affine-open-covering
-criterion on rings of sections. -/
+/-- **Stacks 02G6, for unramified morphisms.** For a morphism of schemes `f : X ⟶ S`, the following
+are equivalent:
+1. `f` is unramified;
+2. for all affine opens `U` of `X` and `V` of `S` with `U ⊆ f⁻¹(V)`, the ring map `Γ(S, V) → Γ(X,
+U)` is unramified;
+3. there are an open cover of `S` and open covers of the preimages of its members such that the
+restrictions of `f` are unramified;
+4. there are such covers by affine opens with unramified ring maps. -/
 @[stacks 02G6 "unramified characterization"]
 public theorem unramified_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
     List.TFAE [
@@ -173,57 +139,17 @@ public theorem unramified_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
                 let hUV : U i ≤ f ⁻¹ᵁ V j := (le_iSup U i).trans hU.le
                 letI : Algebra Γ(S, V j) Γ(X, U i) := (f.appLE (V j) (U i) hUV).hom.toAlgebra
                 Algebra.Unramified Γ(S, V j) Γ(X, U i)] := by
-  let Q : ∀ {R S : Type u} [CommRing R] [CommRing S], (R →+* S) → Prop := fun
-      {R S} _ _ g => let := g.toAlgebra; Algebra.Unramified R S
-  let P : MorphismProperty Scheme.{u} := affineLocally Q
-  have h12 : Unramified f ↔ P f := unramified_iff_affineLocally f
-  let : HasRingHomProperty P Q := ⟨unramified_ringHom_propertyIsLocal, rfl⟩
+  let Q : ∀ {A B : Type u} [CommRing A] [CommRing B], (A →+* B) → Prop :=
+    fun {A B} _ _ g => letI := g.toAlgebra; Algebra.Unramified A B
+  let P : MorphismProperty Scheme.{u} := fun _ _ f => Unramified f
+  have hP : P = affineLocally Q :=
+    MorphismProperty.ext _ _ fun _ _ f => unramified_iff_affineLocally f
+  have : HasRingHomProperty P Q := ⟨unramified_ringHom_propertyIsLocal, hP⟩
   have : P.Respects @IsOpenImmersion := HasRingHomProperty.respects_isOpenImmersion (P := P)
     unramified_ringHom_stableUnderCompositionWithLocalizationAwaySource
-  tfae_have 1 ↔ 2 := by
-    rw [h12]
-    change affineLocally Q f ↔ _
-    rw [affineLocally_iff_forall_isAffineOpen]
-    constructor
-    · intro h U hU V hV e
-      exact h hV hU e
-    · intro h V hV U hU e
-      exact h U hU V hV e
-  tfae_have 1 ↔ 3 := by
-    constructor
-    · intro hf
-      refine ⟨ULift.{u} Unit, fun _ => ⊤, ?_, fun _ => ?_⟩
-      · simp [IsOpenCover]
-      · exact ⟨X.affineOpens, fun U => U.1, iSup_affineOpens_eq_top X, fun U =>
-          (unramified_iff_affineLocally _).mpr
-            (IsZariskiLocalAtSource.resLE (P := P) (by simp) (h12.mp hf))⟩
-    · rintro ⟨J, V, hV, hU⟩
-      refine h12.mpr (IsZariskiLocalAtSource.of_isOpenCover_resLE (P := P) hV fun j => ?_)
-      obtain ⟨I, U, hUeq, hP⟩ := hU j
-      exact ⟨I, U, hUeq, fun i => (unramified_iff_affineLocally _).mp (hP i)⟩
-  tfae_have 1 ↔ 4 := by
-    constructor
-    · intro hf
-      refine ⟨S.affineOpens, fun V => V.1, iSup_affineOpens_eq_top S,
-        fun V => V.2, fun V => ?_⟩
-      let U : { U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ V.1 } → X.Opens := fun i => i.1.1
-      have hU : (⨆ i, U i) = f ⁻¹ᵁ V.1 := by
-        refine le_antisymm (iSup_le fun i => i.2) fun x hx => ?_
-        obtain ⟨W, hW, hxW, hWle⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hx
-        exact (le_iSup U ⟨⟨W, hW⟩, hWle⟩) hxW
-      exact ⟨_, U, hU, fun i => i.1.2, fun i => tfae_1_iff_2.mp hf (U i) i.1.2 V.1 V.2 _⟩
-    · rintro ⟨J, V, hV, hVa, hU⟩
-      refine h12.mpr (IsZariskiLocalAtSource.of_isOpenCover_resLE (P := P) hV fun j => ?_)
-      obtain ⟨I, U, hUeq, hUa, hP⟩ := hU j
-      refine ⟨I, U, hUeq, fun i => ?_⟩
-      have : IsAffine (U i) := hUa i
-      have : IsAffine (V j) := hVa j
-      rw [HasRingHomProperty.iff_of_isAffine (P := P)]
-      exact (unramified_ringHom_propertyIsLocal.respectsIso.arrow_mk_iso_iff
-        (arrowResLEAppIso f (V j) (U i) _)).mpr (hP i)
-  tfae_finish
+  exact HasRingHomProperty.tfae_appLE P Q f
 
-/-- G-unramifiedness of a ring homomorphism, as a property of the induced algebra, is local. -/
+/-- Being G-unramified is a local property of ring maps. -/
 public theorem gUnramified_ringHom_propertyIsLocal : RingHom.PropertyIsLocal
     (fun {R S : Type u} [CommRing R] [CommRing S] (g : R →+* S) =>
       letI := g.toAlgebra; Algebra.GUnramified R S) := by
@@ -240,8 +166,7 @@ public theorem gUnramified_ringHom_propertyIsLocal : RingHom.PropertyIsLocal
   rw [e]
   exact RingHom.FormallyUnramified.propertyIsLocal.and RingHom.finitePresentation_isLocal
 
-/-- G-unramifiedness of a ring homomorphism is stable under precomposition with a localization
-away from an element of the source. -/
+/-- G-unramified ring maps are stable under precomposition with a localization at one element. -/
 public theorem gUnramified_ringHom_stableUnderCompositionWithLocalizationAwaySource :
     RingHom.StableUnderCompositionWithLocalizationAwaySource
       (fun {R S : Type u} [CommRing R] [CommRing S] (g : R →+* S) =>
@@ -253,8 +178,7 @@ public theorem gUnramified_ringHom_stableUnderCompositionWithLocalizationAwaySou
   have : Algebra.GUnramified R S := Algebra.GUnramified.of_isLocalization_Away r
   exact Algebra.GUnramified.comp R S T
 
-/-- A G-unramified morphism of schemes is exactly one that is affine-locally given by
-G-unramified maps on rings of sections. -/
+/-- A morphism of schemes is G-unramified if and only if its ring maps on affine opens are. -/
 public lemma gUnramified_iff_affineLocally {X S : Scheme.{u}} (f : X ⟶ S) :
     GUnramified f ↔
       affineLocally (fun {R S : Type u} [CommRing R] [CommRing S] (g : R →+* S) =>
@@ -272,8 +196,8 @@ public lemma gUnramified_iff_affineLocally {X S : Scheme.{u}} (f : X ⟶ S) :
     obtain ⟨U, V, hx, e, he⟩ := h x
     exact ⟨V.1, V.2, hx, U.1, U.2, e, he⟩
 
-/-- G-unramifiedness of scheme morphisms is the affine-local property attached to the conjunction
-of formal unramifiedness and local finite presentation of ring maps. -/
+/-- A morphism of schemes is G-unramified if and only if its ring maps on affine opens are formally
+unramified and of finite presentation. -/
 @[ega "IV 17.3.1"]
 public instance hasRingHomProperty_gUnramified :
     HasRingHomProperty (fun {X S : Scheme.{u}} (f : X ⟶ S) ↦ GUnramified f)
@@ -296,9 +220,14 @@ public instance hasRingHomProperty_gUnramified :
     exact ⟨RingHom.formallyUnramified_algebraMap.mp hu.1,
       RingHom.finitePresentation_algebraMap.mp hu.2⟩
 
-/-- The four characterizations of a G-unramified morphism: the global condition, the condition on
-every compatible pair of affine opens, an open-covering criterion, and an affine-open-covering
-criterion on rings of sections. -/
+/-- **Stacks 02G6, for G-unramified morphisms.** For a morphism of schemes `f : X ⟶ S`, the
+following are equivalent:
+1. `f` is G-unramified;
+2. for all affine opens `U` of `X` and `V` of `S` with `U ⊆ f⁻¹(V)`, the ring map `Γ(S, V) → Γ(X,
+U)` is G-unramified;
+3. there are an open cover of `S` and open covers of the preimages of its members such that the
+restrictions of `f` are G-unramified;
+4. there are such covers by affine opens with G-unramified ring maps. -/
 @[stacks 02G6 "G-unramified characterization"]
 public theorem gUnramified_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
     List.TFAE [
@@ -323,54 +252,14 @@ public theorem gUnramified_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
                 let hUV : U i ≤ f ⁻¹ᵁ V j := (le_iSup U i).trans hU.le
                 letI : Algebra Γ(S, V j) Γ(X, U i) := (f.appLE (V j) (U i) hUV).hom.toAlgebra
                 Algebra.GUnramified Γ(S, V j) Γ(X, U i)] := by
-  let Q : ∀ {R S : Type u} [CommRing R] [CommRing S], (R →+* S) → Prop := fun
-      {R S} _ _ g => let := g.toAlgebra; Algebra.GUnramified R S
-  let P : MorphismProperty Scheme.{u} := affineLocally Q
-  have h12 : GUnramified f ↔ P f := gUnramified_iff_affineLocally f
-  let : HasRingHomProperty P Q := ⟨gUnramified_ringHom_propertyIsLocal, rfl⟩
+  let Q : ∀ {A B : Type u} [CommRing A] [CommRing B], (A →+* B) → Prop :=
+    fun {A B} _ _ g => letI := g.toAlgebra; Algebra.GUnramified A B
+  let P : MorphismProperty Scheme.{u} := fun _ _ f => GUnramified f
+  have hP : P = affineLocally Q :=
+    MorphismProperty.ext _ _ fun _ _ f => gUnramified_iff_affineLocally f
+  have : HasRingHomProperty P Q := ⟨gUnramified_ringHom_propertyIsLocal, hP⟩
   have : P.Respects @IsOpenImmersion := HasRingHomProperty.respects_isOpenImmersion (P := P)
     gUnramified_ringHom_stableUnderCompositionWithLocalizationAwaySource
-  tfae_have 1 ↔ 2 := by
-    rw [h12]
-    change affineLocally Q f ↔ _
-    rw [affineLocally_iff_forall_isAffineOpen]
-    constructor
-    · intro h U hU V hV e
-      exact h hV hU e
-    · intro h V hV U hU e
-      exact h U hU V hV e
-  tfae_have 1 ↔ 3 := by
-    constructor
-    · intro hf
-      refine ⟨ULift.{u} Unit, fun _ => ⊤, ?_, fun _ => ?_⟩
-      · simp [IsOpenCover]
-      · exact ⟨X.affineOpens, fun U => U.1, iSup_affineOpens_eq_top X, fun U =>
-          (gUnramified_iff_affineLocally _).mpr
-            (IsZariskiLocalAtSource.resLE (P := P) (by simp) (h12.mp hf))⟩
-    · rintro ⟨J, V, hV, hU⟩
-      refine h12.mpr (IsZariskiLocalAtSource.of_isOpenCover_resLE (P := P) hV fun j => ?_)
-      obtain ⟨I, U, hUeq, hP⟩ := hU j
-      exact ⟨I, U, hUeq, fun i => (gUnramified_iff_affineLocally _).mp (hP i)⟩
-  tfae_have 1 ↔ 4 := by
-    constructor
-    · intro hf
-      refine ⟨S.affineOpens, fun V => V.1, iSup_affineOpens_eq_top S,
-        fun V => V.2, fun V => ?_⟩
-      let U : { U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ V.1 } → X.Opens := fun i => i.1.1
-      have hU : (⨆ i, U i) = f ⁻¹ᵁ V.1 := by
-        refine le_antisymm (iSup_le fun i => i.2) fun x hx => ?_
-        obtain ⟨W, hW, hxW, hWle⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hx
-        exact (le_iSup U ⟨⟨W, hW⟩, hWle⟩) hxW
-      exact ⟨_, U, hU, fun i => i.1.2, fun i => tfae_1_iff_2.mp hf (U i) i.1.2 V.1 V.2 _⟩
-    · rintro ⟨J, V, hV, hVa, hU⟩
-      refine h12.mpr (IsZariskiLocalAtSource.of_isOpenCover_resLE (P := P) hV fun j => ?_)
-      obtain ⟨I, U, hUeq, hUa, hP⟩ := hU j
-      refine ⟨I, U, hUeq, fun i => ?_⟩
-      have : IsAffine (U i) := hUa i
-      have : IsAffine (V j) := hVa j
-      rw [HasRingHomProperty.iff_of_isAffine (P := P)]
-      exact (gUnramified_ringHom_propertyIsLocal.respectsIso.arrow_mk_iso_iff
-        (arrowResLEAppIso f (V j) (U i) _)).mpr (hP i)
-  tfae_finish
+  exact HasRingHomProperty.tfae_appLE P Q f
 
 end AlgebraicGeometry

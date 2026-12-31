@@ -2,77 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartFibrePropertyDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresCardinality
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FibreDegreeStratification
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Reasonable
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.FiniteFpqcLocalAtTarget
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointTopologyEtaleOpen
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint
 
 /-!
-# The fibre locus of a chart descends to the space
+# Properties of the fibres of a representable morphism to an algebraic space
 
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B`, let
-`f : h_V ⟶ X` be a morphism from a representable presheaf, and let `a : h_A ⟶ X` be a chart.
-For a morphism property `P` of schemes, consider the condition "the represented fibre of `f`
-over a field-valued point of `X` satisfies `P`". This file proves that the condition depends
-only on the *class* of that field-valued point, that is, only on the corresponding point of
-`X` in the sense of Tag 03BU, and draws the consequence for the chart: the set of points of
-`h_A` at which the fibre satisfies `P` is the preimage along the chart of a set of points of
-`X`, and when it is closed and the chart is surjective étale, that set of points of `X` is
-closed.
-
-This is the step of the proof of Stacks 07S8 which turns a stratification of the chart into a
-stratification of the space: in the source it reads "the formation of these closed subsets
-commutes with base change … in other words the closed subsets `Y_r ⊂ U` are `R`-invariant …
-this means that `|Y_r|` is the inverse image of a closed subset `Z_r ⊂ |X|`". Nothing here is
-a Stacks tag of its own.
-
-## Main definitions
-
-No new definitions are introduced.
+Let `f : V ⟶ X` be a representable morphism from a scheme and `P` a property of morphisms of schemes
+that is local on the target for the fpqc topology. Whether the fibre of `f` over a point with values
+in a field has `P` depends only on the point of `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.property_representedFibre_iff_of_dominates` and
-  `AlgebraicGeometry.Space.property_representedFibre_iff_of_class_eq`: the property `P` of the
-  represented fibre of `f` over a field-valued point of `X` is unchanged when that point is
-  replaced by one it dominates, and therefore depends only on its class. These are the general
-  forms, for an arbitrary morphism property local at the target for the fpqc topology, of the
-  invariance which the proof of Tag 086T establishes for the degree-at-least condition.
-
-## Implementation notes
-
-The invariance under domination is the argument of the source read for a single property. A
-morphism of field spectra is by itself an fpqc covering
-(`AlgebraicGeometry.Space.fpqc_singleton_of_fieldSpecHom`), so a property local at the target
-for the fpqc topology may be tested after base change along it
-(`AlgebraicGeometry.Space.property_iff_fpqc_singleton_pullback`); the two represented fibres
-differ by exactly that base change, up to the two reassociations
-`AlgebraicGeometry.Space.property_representedPullback_assoc` and
-`AlgebraicGeometry.Space.property_map_pullback_snd_iff_pullback_fst`, which only need `P` to
-respect isomorphisms.
-
-`AlgebraicGeometry.Space.FibreDegreeGe` and the three private lemmas
-`fibreDegreeGe_iff_sourceIso`, `fibreDegreeGe_iff_sitePullback` and
-`fibreDegreeGe_iff_representedPullback_assoc` of
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/FibreDegreeStratification.lean` are the
-special case of
-the lemmas of this file for the disjunction of two properties; they are private there, so they
-cannot be reused, and they are subsumed by the general forms proved here.
-
-The descent of the locus is the quotient-map property of a surjective étale chart on points,
-`AlgebraicGeometry.Space.isQuotientMap_pointsMap_of_presheafEtale`, which is clause (3) of
-Tag 03BX together with clause (2): a set of points of `X` is closed exactly when its preimage
-in the chart is closed, and the preimage of the image of a saturated set is the set itself.
+* `AlgebraicGeometry.Space.property_representedFibre_iff_of_dominates`: invariance under extension
+  of the field.
+* `AlgebraicGeometry.Space.property_representedFibre_iff_of_class_eq`: the fibres over two points
+  with values in fields that give the same point of `X`.
 
 ## References
 
-* [Stacks Project, Tag 03BU](https://stacks.math.columbia.edu/tag/03BU)
-* [Stacks Project, Tag 03BX](https://stacks.math.columbia.edu/tag/03BX)
 * [Stacks Project, Tag 02VO](https://stacks.math.columbia.edu/tag/02VO)
-* [Stacks Project, Tag 07S8](https://stacks.math.columbia.edu/tag/07S8)
+* [Stacks Project, Tag 03BU](https://stacks.math.columbia.edu/tag/03BU)
 -/
 
 @[expose] public section
@@ -87,23 +45,16 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Reassociating a represented fibre -/
-
-/-- A morphism property respecting isomorphisms holds of one projection of a pullback exactly
-when it holds of the other projection of the swapped pullback. -/
+/-- A property that respects isomorphisms holds for one projection of a fibre product if and only if
+it holds for the corresponding projection of the fibre product with the factors exchanged. -/
 private theorem property_pullback_snd_iff_fst
     (P : MorphismProperty Scheme.{u}) [P.RespectsIso] {X Y Z : Scheme.{u}} (f : X ⟶ Z)
     (g : Y ⟶ Z) : P (pullback.snd f g) ↔ P (pullback.fst g f) := by
   rw [← pullbackSymmetry_hom_comp_fst f g]
   exact P.cancel_left_of_respectsIso _ _
 
-/-- A morphism property respecting isomorphisms holds of the underlying morphism of schemes of
-a fibre product formed in the site exactly when it holds of the corresponding projection of the
-fibre product of the underlying schemes: the forgetful functor to schemes preserves pullbacks,
-so the two differ by an isomorphism of the source.
-
-This is the general form of the private lemma `fibreDegreeGe_iff_sitePullback` of
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/FibreDegreeStratification.lean`. -/
+/-- A property that respects isomorphisms holds for a projection of a fibre product in the site if
+and only if it holds for that of the fibre product of schemes. -/
 theorem property_map_pullback_snd_iff_pullback_fst
     (P : MorphismProperty Scheme.{u}) [P.RespectsIso]
     {A C T : BigFppfOver B S hS} (a : A ⟶ T) (c : C ⟶ T) :
@@ -120,12 +71,8 @@ theorem property_map_pullback_snd_iff_pullback_fst
   rw [← he, P.cancel_left_of_respectsIso]
   exact property_pullback_snd_iff_fst P _ _
 
-/-- Representing the fibre product of `f` with a chart precomposed by a morphism of the site is
-the same as restricting the already represented fibre product along that morphism, for any
-morphism property respecting isomorphisms.
-
-This is the general form of the private lemma `fibreDegreeGe_iff_representedPullback_assoc` of
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/FibreDegreeStratification.lean`. -/
+/-- A property that respects isomorphisms holds for the fibre product of `f` with `T ⟶ A ⟶ X` if and
+only if it holds for the base change to `T` of the fibre product with `A ⟶ X`. -/
 theorem property_representedPullback_assoc
     (P : MorphismProperty Scheme.{u}) [P.RespectsIso]
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {V A T : BigFppfOver B S hS}
@@ -149,15 +96,8 @@ theorem property_representedPullback_assoc
   exact (MorphismProperty.cancel_left_of_respectsIso P (T'.mapIso e).hom
     (T'.map (hf.snd (yoneda.map c ≫ a)))).symm
 
-/-! ### Invariance of the fibre property under the point class -/
-
-/-- **The property `P` of the represented fibre of `f` is unchanged when a field-valued point
-of the target is replaced by one it dominates.** The two represented fibres differ by a base
-change along a morphism of spectra of fields, which is an fpqc covering, so a property local at
-the target for the fpqc topology cannot distinguish them.
-
-This is the general form of the private lemma `fibreDegreeGe_iff_fieldPoint_dominates` of
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/FibreDegreeStratification.lean`. -/
+/-- A property that is local on the target for the fpqc topology holds for the fibre of `f` over a
+point with values in a field if and only if it holds after extension of the field. -/
 theorem property_representedFibre_iff_of_dominates
     (P : MorphismProperty Scheme.{u}) [P.RespectsIso]
     (hloc : MorphismProperty.IsLocalAtTarget P Scheme.fpqcPrecoverage)
@@ -184,13 +124,8 @@ theorem property_representedFibre_iff_of_dominates
   exact (hext.trans ((property_pullback_snd_iff_fst P _ _).trans
     (property_map_pullback_snd_iff_pullback_fst B S hS P (hf.snd αp) c).symm)).trans hrepr.symm
 
-/-- **The property `P` of the represented fibre of `f` over a field-valued point of the target
-depends only on the class of that point**, that is, only on the corresponding point of `X` in
-the sense of Tag 03BU. Two field-valued points have the same class exactly when they have a
-common extension, and the fibre property is invariant under domination.
-
-This is the general form of the private lemma `fibreDegreeGe_iff_fieldPoint_class_eq` of
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/FibreDegreeStratification.lean`. -/
+/-- A property that is local on the target for the fpqc topology holds for the fibre of `f` over one
+of two equivalent points with values in fields if and only if it holds over the other. -/
 theorem property_representedFibre_iff_of_class_eq
     (P : MorphismProperty Scheme.{u}) [P.RespectsIso]
     (hloc : MorphismProperty.IsLocalAtTarget P Scheme.fpqcPrecoverage)
@@ -205,5 +140,3 @@ theorem property_representedFibre_iff_of_class_eq
     (property_representedFibre_iff_of_dominates B S hS P hloc f hf q r hq).symm
 
 end AlgebraicGeometry.Space
-
-end

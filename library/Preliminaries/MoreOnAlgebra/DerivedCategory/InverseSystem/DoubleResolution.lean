@@ -2,21 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/InverseSystem/DoubleResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
 public import Mathlib.Algebra.Homology.Double
+public import Mathlib.Algebra.Homology.HomotopyCategory.SingleFunctors
+public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.Algebra.Homology.SingleHomology
 
 /-!
-# Two-term double resolutions of a short exact sequence
+# Two-term resolutions given by short exact sequences
 
-A short exact sequence `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` in an abelian category resolves its kernel by the
-two-term complex concentrated in degrees zero and one with differential its epimorphism, and an
-additive functor preserves that quasi-isomorphism as soon as it keeps the sequence exact. A
-cochain complex supported in degrees zero and one is isomorphic to such a two-term complex.
+A short exact sequence `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` in an abelian category gives a quasi-isomorphism from
+`X₁` to the complex `X₂ ⟶ X₃` in degrees `0` and `1`. An additive functor preserves it if the image
+of the sequence is exact.
+
+## Main definitions
+
+* `DCAG.DoubleResolution.shortExactResolutionUnit`: the morphism from `X₁` to the complex.
+* `DCAG.DoubleResolution.isoDoubleOfSupport`: a complex in degrees `0` and `1` is given by its
+  differential.
+
+## Main results
+
+* `DCAG.DoubleResolution.map_shortExactResolutionUnit_quasiIso`: the image of the morphism under an
+  additive functor is a quasi-isomorphism if that of the sequence is short exact.
 -/
 
 @[expose] public section
@@ -25,8 +37,8 @@ open CategoryTheory Limits
 
 namespace DCAG.DoubleResolution
 
-/-- The morphism of cochain complexes from `S.X₁` in degree zero to the two-term complex
-`S.X₂ ⟶ S.X₃` in degrees zero and one with differential `S.g`, given by `S.f` in degree zero. -/
+/-- The morphism from `X₁` in degree `0` to the complex `X₂ ⟶ X₃` in degrees `0` and `1` given by
+the morphism `X₁ ⟶ X₂`. -/
 noncomputable def shortExactResolutionUnit
     {C : Type*} [Category* C] [Abelian C] (S : ShortComplex C) :
     (CochainComplex.singleFunctor C 0).obj S.X₁ ⟶
@@ -37,17 +49,17 @@ noncomputable def shortExactResolutionUnit
       obtain rfl : j = 1 := by simpa using hj.symm
       simp [HomologicalComplex.double_d])
 
-/-- In degree zero, `shortExactResolutionUnit S` is `S.f` composed with the identifications of the
-degree-zero objects with `S.X₁` and `S.X₂`. -/
-lemma shortExactResolutionUnit_f_zero
+/-- In degree `0` the morphism `shortExactResolutionUnit S` is `S.f`. -/
+theorem shortExactResolutionUnit_f_zero
     {C : Type*} [Category* C] [Abelian C] (S : ShortComplex C) :
     (shortExactResolutionUnit S).f 0 =
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 S.X₁).hom ≫
         S.f ≫ (HomologicalComplex.doubleXIso₀ S.g (by rfl)).inv := by
   apply HomologicalComplex.mkHomFromSingle_f
 
-/-- Auxiliary form of `map_shortExactResolutionUnit_quasiIsoAt_zero`. -/
-private theorem map_shortExactResolutionUnit_quasiIsoAt_zero_aux
+/-- Let `F` be additive. If `F(X₁) ⟶ F(X₂) ⟶ F(X₃)` is exact and `F(X₁) ⟶ F(X₂)` is a monomorphism,
+then the image of `shortExactResolutionUnit S` under `F` is a quasi-isomorphism in degree `0`. -/
+theorem map_shortExactResolutionUnit_quasiIsoAt_zero
     {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     (F : C ⥤ D) [F.Additive] (S : ShortComplex C) (hS : (S.map F).Exact)
     [Mono (F.map S.f)] :
@@ -75,8 +87,9 @@ private theorem map_shortExactResolutionUnit_quasiIsoAt_zero_aux
     rw [shortExactResolutionUnit_f_zero, F.map_comp, F.map_comp]
     infer_instance
 
-/-- Auxiliary form of `map_shortExactResolutionUnit_quasiIso`. -/
-private theorem map_shortExactResolutionUnit_quasiIso_aux
+/-- Let `F` be additive. If the image of `S` under `F` is short exact, then that of
+`shortExactResolutionUnit S` is a quasi-isomorphism. -/
+theorem map_shortExactResolutionUnit_quasiIso
     {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     (F : C ⥤ D) [F.Additive] (S : ShortComplex C) (hS : (S.map F).ShortExact) :
     QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map
@@ -89,7 +102,7 @@ private theorem map_shortExactResolutionUnit_quasiIso_aux
   intro i
   by_cases hi : i = 0
   · subst i
-    exact map_shortExactResolutionUnit_quasiIsoAt_zero_aux F S hS.exact
+    exact map_shortExactResolutionUnit_quasiIsoAt_zero F S hS.exact
   · rw [quasiIsoAt_iff_exactAt _ i
       ((G.obj ((CochainComplex.singleFunctor C 0).obj S.X₁)).sc i |>.exact_of_isZero_X₂
         (F.map_isZero (HomologicalComplex.isZero_single_obj_X _ 0 _ i hi)))]
@@ -106,14 +119,14 @@ private theorem map_shortExactResolutionUnit_quasiIso_aux
         (F.map_isZero (HomologicalComplex.isZero_double_X S.g
           (show (ComplexShape.up ℤ).Rel 0 1 by rfl) i hi hi₁))
 
-/-- For a short exact sequence `S`, the morphism `shortExactResolutionUnit S` is a
-quasi-isomorphism. -/
+/-- If `S` is short exact, then `shortExactResolutionUnit S` is a quasi-isomorphism. -/
 theorem shortExactResolutionUnit_quasiIso
     {C : Type*} [Category* C] [Abelian C] (S : ShortComplex C) (hS : S.ShortExact) :
-    QuasiIso (shortExactResolutionUnit S) := by
-  exact map_shortExactResolutionUnit_quasiIso_aux (𝟭 C) S hS
+    QuasiIso (shortExactResolutionUnit S) :=
+  map_shortExactResolutionUnit_quasiIso (𝟭 C) S hS
 
-/-- A complex supported in degrees zero and one is determined by its differential. -/
+/-- A complex that is zero outside the degrees `0` and `1` is isomorphic to the two-term complex
+given by its differential. -/
 noncomputable def isoDoubleOfSupport
     {C : Type*} [Category* C] [HasZeroMorphisms C] [HasZeroObject C]
     (K : CochainComplex C ℤ) {X Y : C} (f : X ⟶ Y)
@@ -123,7 +136,7 @@ noncomputable def isoDoubleOfSupport
     K ≅ HomologicalComplex.double f (show (ComplexShape.up ℤ).Rel 0 1 by rfl) := by
   classical
   let L := HomologicalComplex.double f (show (ComplexShape.up ℤ).Rel 0 1 by rfl)
-  let e : ∀ i : ℤ, K.X i ≅ L.X i := fun i =>
+  let e : ∀ i : ℤ, K.X i ≅ L.X i := fun i ↦
     if h₀ : i = 0 then (K.XIsoOfEq h₀) ≪≫ e₀ ≪≫
       (HomologicalComplex.doubleXIso₀ f (by rfl)).symm ≪≫ (L.XIsoOfEq h₀).symm
     else if h₁ : i = 1 then (K.XIsoOfEq h₁) ≪≫ e₁ ≪≫
@@ -135,9 +148,8 @@ noncomputable def isoDoubleOfSupport
   have hij' : i + 1 = j := hij
   by_cases hi₀ : i = 0
   · subst i
-    obtain rfl : j = 1 := by omega
-    simp only [e, dite_eq_left]
-    simp only [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, Iso.symm_hom,
+    obtain rfl : j = 1 := by lia
+    simp only [e, dite_eq_left, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, Iso.symm_hom,
       Iso.trans_hom, Category.id_comp]
     dsimp [L]
     rw [HomologicalComplex.double_d _ _ (by norm_num)]
@@ -146,28 +158,7 @@ noncomputable def isoDoubleOfSupport
     simp
   · by_cases hi₁ : i = 1
     · subst i
-      exact (HomologicalComplex.isZero_double_X f (by rfl) j (by omega) (by omega)).eq_of_tgt _ _
+      exact (HomologicalComplex.isZero_double_X f (by rfl) j (by lia) (by lia)).eq_of_tgt _ _
     · exact (hz i hi₀ hi₁).eq_of_src _ _
 
-/-- If `F` is additive, `S.map F` is exact and `F.map S.f` is a monomorphism, then the image of
-`shortExactResolutionUnit S` under `F` is a quasi-isomorphism in degree zero. -/
-theorem map_shortExactResolutionUnit_quasiIsoAt_zero
-    {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
-    (F : C ⥤ D) [F.Additive] (S : ShortComplex C) (hS : (S.map F).Exact)
-    [Mono (F.map S.f)] :
-    QuasiIsoAt ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map
-      (shortExactResolutionUnit S)) 0 := by
-  exact map_shortExactResolutionUnit_quasiIsoAt_zero_aux F S hS
-
-/-- Applying a functor to the augmentation of a two-term resolution preserves its quasi-isomorphism
-whenever the resulting short sequence is exact. -/
-theorem map_shortExactResolutionUnit_quasiIso
-    {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
-    (F : C ⥤ D) [F.Additive] (S : ShortComplex C) (hS : (S.map F).ShortExact) :
-    QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map
-      (shortExactResolutionUnit S)) := by
-  exact map_shortExactResolutionUnit_quasiIso_aux F S hS
-
 end DCAG.DoubleResolution
-
-end

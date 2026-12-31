@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Abelian/RightDerivedTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,53 +11,11 @@ public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
 public import Preliminaries.Categories.Abelian.RightDerivedPostcompose
 
 /-!
-# Transporting a right derived functor along an equivalence of its source
+# Right derived functors and a functor of the source
 
-Let `F : C' ⥤ D` be an additive functor out of an abelian category with injective resolutions.
-`CategoryTheory.Functor.rightDerivedCompIso` of
-`library/Preliminaries/Categories/Abelian/RightDerivedPostcompose.lean` pulls an exact functor out
-of
-`F.rightDerived n` on the **right**. This file does the same on the **left**: if
-`G : C ⥤ C'` is additive, preserves homology and sends injective objects to injective objects —
-for instance if it is an equivalence — then
-
-`(G ⋙ F).rightDerived n ≅ G ⋙ F.rightDerived n`.
-
-The module docstring of `StacksFrontier/CategoryTheory/Abelian/LeftDerivedTransport.lean` records
-that its own source transport, `CategoryTheory.Functor.compLeftDerivedIso`, "has no right derived
-analogue in this library". It has one now: everything below is the mirror of the `Source` section
-of that file, with projective resolutions replaced by injective ones and
-`CategoryTheory.Functor.mapProjectiveResolution` by `mapInjectiveResolution`, which Mathlib does
-not have; it is the library's `CategoryTheory.Functor.mapInjectiveResolution` of
-`library/Preliminaries/Categories/Abelian/RightDerivedPostcompose.lean`.
-
-## Main definitions
-
-* `CategoryTheory.Functor.mapInjectiveResolutionIso`: such a functor carries the chosen injective
-  resolution of an object to the chosen injective resolution of its image, up to canonical
-  homotopy equivalence.
-* `CategoryTheory.Functor.rightDerivedToHomotopyCategoryIso`: the same statement read as an
-  isomorphism of functors `G.rightDerivedToHomotopyCategory ≅ G ⋙ injectiveResolutions C'`.
-* `CategoryTheory.Functor.compRightDerivedIso`:
-  `(G ⋙ F).rightDerived n ≅ G ⋙ F.rightDerived n`.
-* `CategoryTheory.Equivalence.compRightDerivedIso`: the same for an equivalence of the source,
-  whose three hypotheses on `G` are then automatic.
-
-## Implementation notes
-
-`CategoryTheory.InjectiveResolution.desc` descends a morphism `f : X ⟶ Y` to a map of
-resolutions `I_X.cocomplex ⟶ I_Y.cocomplex` with its two arguments in the opposite order to the
-projective `lift`; apart from that bookkeeping every proof is the dual of its left derived
-counterpart. The augmentation of a mapped resolution is `G` applied to the augmentation, after
-the comparison `HomologicalComplex.singleMapHomologicalComplex` of the two ways of forming the
-complex concentrated in degree zero, and `mapInjectiveResolution_desc_comm` is the naturality of
-that comparison.
-
-The image of an injective resolution is the library's
-`CategoryTheory.Functor.mapInjectiveResolution` (`RightDerivedPostcompose.lean`), which takes
-`G.PreservesHomology` and so discharges the quasi-isomorphism of the mapped augmentation by
-instance search; it is used here rather than redefined.
--/
+Let `F : C' ⥤ D` be an additive functor from an abelian category with enough injectives, and
+`G : C ⥤ C'` an additive functor that preserves homology and injective objects, for instance an
+equivalence. Then `(G ⋙ F).rightDerived n ≅ G ⋙ F.rightDerived n`. -/
 
 @[expose] public noncomputable section
 
@@ -96,13 +55,8 @@ lemma mapInjectiveResolution_desc_comm {X Y : C} (f : X ⟶ Y) :
     CochainComplex.single₀_map_f_zero] at h0
   exact h0
 
-/-- **A functor preserving injectives and homology carries a chosen injective resolution to an
-injective resolution.** The image under `G` of the chosen injective resolution of `X` is
-isomorphic in the homotopy category to the chosen injective resolution of `G.obj X`.
-
-Two injective resolutions of one object are homotopy equivalent, and the image of an injective
-resolution under `G` is an injective resolution of the image (`mapInjectiveResolution`), so this
-is `CategoryTheory.InjectiveResolution.iso` for that resolution. -/
+/-- The image under `G` of the chosen injective resolution of `X` is isomorphic in the homotopy
+category to the chosen injective resolution of `G.obj X`. -/
 def mapInjectiveResolutionIso (X : C) :
     (injectiveResolutions C').obj (G.obj X) ≅
       (G.mapHomologicalComplex (ComplexShape.up ℕ) ⋙
@@ -110,9 +64,7 @@ def mapInjectiveResolutionIso (X : C) :
           (injectiveResolution X).cocomplex :=
   (G.mapInjectiveResolution (injectiveResolution X)).iso
 
-/-- The comparison `CategoryTheory.Functor.mapInjectiveResolutionIso` against the functoriality
-of the chosen injective resolutions: the image of the descent of `f` to the chosen resolutions is
-the map induced by `G.map f`. -/
+/-- The isomorphism `mapInjectiveResolutionIso` is natural. -/
 lemma mapInjectiveResolutionIso_inv_naturality {X Y : C} (f : X ⟶ Y) :
     (mapInjectiveResolutionIso G X).inv ≫ (injectiveResolutions C').map (G.map f) =
       (G.mapHomologicalComplex (ComplexShape.up ℕ) ⋙
@@ -124,16 +76,14 @@ lemma mapInjectiveResolutionIso_inv_naturality {X Y : C} (f : X ⟶ Y) :
     (G.mapInjectiveResolution (injectiveResolution Y)) _
     (mapInjectiveResolution_desc_comm G f)
 
-/-- **A functor preserving injectives and homology carries the chosen injective resolutions to
-the chosen injective resolutions, naturally.** For such a `G`, the functor
-`G.rightDerivedToHomotopyCategory` — the chosen injective resolution followed by `G` — is the
-chosen injective resolution of the image. -/
+/-- A functor `G` that preserves homology and injective objects carries the chosen injective
+resolutions to the chosen injective resolutions, naturally. -/
 def rightDerivedToHomotopyCategoryIso :
     G.rightDerivedToHomotopyCategory ≅ G ⋙ injectiveResolutions C' :=
   NatIso.ofComponents
-    (fun X => (injectiveResolution X).isoRightDerivedToHomotopyCategoryObj G ≪≫
+    (fun X ↦ (injectiveResolution X).isoRightDerivedToHomotopyCategoryObj G ≪≫
       (mapInjectiveResolutionIso G X).symm)
-    (fun {X Y} f => by
+    (fun {X Y} f ↦ by
       simp only [Iso.trans_hom, Iso.symm_hom, Functor.comp_map, Category.assoc]
       rw [← Category.assoc,
         InjectiveResolution.isoRightDerivedToHomotopyCategoryObj_hom_naturality f
@@ -142,20 +92,15 @@ def rightDerivedToHomotopyCategoryIso :
           (InjectiveResolution.desc_commutes_zero f _ _) G,
         Category.assoc, mapInjectiveResolutionIso_inv_naturality])
 
-/-- The comparison `CategoryTheory.Functor.rightDerivedToHomotopyCategoryIso` after
-postcomposition with an additive functor `F`: the right derived functor of `G ⋙ F` is computed
-from the chosen injective resolutions of the source of `G`, and that of `F` from those of its
-target. -/
+/-- The isomorphism `rightDerivedToHomotopyCategoryIso` followed by an additive functor `F`. -/
 def compRightDerivedToHomotopyCategoryIso (F : C' ⥤ D) [F.Additive] :
     (G ⋙ F).rightDerivedToHomotopyCategory ≅ G ⋙ F.rightDerivedToHomotopyCategory :=
   Functor.isoWhiskerLeft (injectiveResolutions C)
       (G.mapHomotopyCategoryCompIso (Iso.refl (G ⋙ F)) (ComplexShape.up ℕ)).symm ≪≫
     Functor.isoWhiskerRight (rightDerivedToHomotopyCategoryIso G) (F.mapHomotopyCategory _)
 
-/-- **A functor preserving injectives and homology may be pulled out of a right derived functor
-on the left.** If `G : C ⥤ C'` is additive, preserves homology and preserves injective objects —
-for instance if it is an equivalence — then `(G ⋙ F).rightDerived n ≅ G ⋙ F.rightDerived n` for
-every additive `F : C' ⥤ D`, naturally in the object of `C`. -/
+/-- If `G : C ⥤ C'` is additive and preserves homology and injective objects, then
+`(G ⋙ F).rightDerived n ≅ G ⋙ F.rightDerived n` for every additive functor `F : C' ⥤ D`. -/
 def compRightDerivedIso (F : C' ⥤ D) [F.Additive] (n : ℕ) :
     (G ⋙ F).rightDerived n ≅ G ⋙ F.rightDerived n :=
   Functor.isoWhiskerRight (compRightDerivedToHomotopyCategoryIso G F)

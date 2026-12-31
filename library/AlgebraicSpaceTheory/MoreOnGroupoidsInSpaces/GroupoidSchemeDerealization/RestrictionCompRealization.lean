@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/GroupoidSchemeDerealization/RestrictionCompRealization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -53,8 +54,8 @@ theorem exists_etale_scheme_of_isRepresentable (G : GroupoidScheme S) (C : BigFp
     rw [hspec]
     exact presheaf_etale_of_isEtale_iso C hS U'.obj (representingSchemeIso C hS U'.obj).symm
       g.hom hg
-  have hetale := (presheaf_yoneda_map_iff C S hS
-    AlgebraicGeometry.Etale.etale_isStableUnderBaseChange
+  have hetale := (AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff C S hS
+    @AlgebraicGeometry.Etale.{u}
     (schemeSiteMap C hS (contains_representingScheme C hS U'.obj) hU
       (derealize C hS U'.obj hU g.hom))).1 hpre
   rw [toScheme_map_schemeSiteMap_eq] at hetale

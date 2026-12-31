@@ -30,7 +30,8 @@ category `𝒜`:
 
 ## Implementation notes
 
-The proof uses AxiomMath's `isIso_homologyMap_truncLTι_app` and `isIso_homologyMap_truncGEπ_app`.
+The proof uses AxiomMath's `isIso_homologyMap_truncLTι_app` and
+`DerivedCategory.isIso_homologyMap_truncGEπ_app`.
 
 ## References
 
@@ -245,7 +246,7 @@ private theorem isSumOfShifts_truncTriangle_obj₃ [V.IsLE b]
     inferInstanceAs ((TStructure.t (C := C)).IsLE ((TStructure.t.truncGE b).obj V) b)
   obtain ⟨A, ⟨eA⟩⟩ := exists_iso_singleFunctor_obj_of_isGE_of_isLE (truncTriangle V b).obj₃ b
   have hA : IsFiniteSumOf O A := by
-    have := isIso_homologyMap_truncGEπ_app b b le_rfl V
+    have := DerivedCategory.isIso_homologyMap_truncGEπ_app b b le_rfl V
     exact hV.of_iso ((asIso ((homologyFunctor C b).map ((TStructure.t.truncGEπ b).app V)) :) ≪≫
       (homologyFunctor C b).mapIso eA ≪≫ (singleFunctorCompHomologyFunctorIso C b).app A)
   exact (isSumOfShifts_singleFunctor hA b).of_iso eA.symm

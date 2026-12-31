@@ -2,102 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjStalkGlobalSections/TwistTrivialization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
+public import SchemeTheory.ConstructionsOfSchemes.ProjStalkGlobalSections.Exactness
 public import SchemeTheory.ConstructionsOfSchemes.ProjTrivialization.Basic
 public import SchemeTheory.Divisors.ProjClosedSubschemeKernel
 public import SchemeTheory.PropertiesOfSchemes.ProjPolyChart.Cover
 
 /-!
-# Consecutive twists agree at a stalk, by multiplication by a degree-one element
+# Multiplication by a degree-one element on the stalks of the twists
 
-Let `S` be a nonnegatively graded ring, `X = Proj(S)`, and let `x` be a point of `X`, that is a
-homogeneous prime `p` not containing the irrelevant ideal. Let `f ∈ S₁` be a degree-one element
-with `f ∉ p`. Then multiplication by `f ^ k` is an isomorphism
-
-`(S(d))₍p₎ ≅ (S(d + k))₍p₎`
-
-between the degree-zero parts of the localizations at `p` of consecutive twists of the regular
-module. The reason is purely arithmetic: an element of `(S(d))₍p₎` is a sum of fractions `m / s`
-with `m` and `s` homogeneous and `deg m - deg s = d`, multiplying the numerator by `f` raises
-that difference by exactly one, and `f` is invertible in the localization at `p` because
-`f ∉ p`.
-
-Combined with the identification of `(S(0))₍p₎` with the local ring `S₍p₎` this gives the case
-needed for the Euler sequence, `d = -1` and `k = 1`: **the stalk of `𝒪_X(-1)` at `x` is the
-stalk of `𝒪_X` at `x`**. The passage from the stalk of the twisting sheaf to the degree-zero part
-is `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalkLinearEquiv` of
-Stacks Tag 01M7, and the passage from the structure-sheaf stalk to `S₍p₎` is
-`AlgebraicGeometry.Proj.stalkIso'`.
-
-This is the stalk form of the trivialization of the twisting sheaves over a standard open
-`D₊(f)` proved in
-`DCAG.AlgebraicGeometry.ProjTrivialization.twistingSheafOverBasicOpenIsoUnit`; it is proved
-directly here rather than by localizing that statement, because the stalk is a submodule of the
-localization at `p` cut out by a degree condition, so the argument is one line of degree
-bookkeeping on each spanning fraction and needs no gluing.
+Let `S` be a nonnegatively graded ring, `x` a point of `Proj(S)` with homogeneous prime `p`, and `f
+∈ S₁` with `f ∉ p`. Multiplication by `f ^ k` maps the degree-zero part `S(d)₍p₎` onto `S(d +
+k)₍p₎`, with inverse the multiplication by `1 / f ^ k`; and `S(0)₍p₎` is the local ring `S₍p₎`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.mulFiber`: multiplication by an element of
-  the localization of `S` at the homogeneous prime of a point, as an endomorphism of the fibre.
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.powFiber` and
-  `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.powFiberInv`: `f ^ k` and its inverse in
-  that localization.
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.toFiber` and
-  `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.degreeZeroModuleAtZeroEquiv`: the local ring
-  `S₍p₎` as the degree-zero part of the untwisted module.
+* `mulFiber`: multiplication by an element of the localization of `S` at the homogeneous prime of
+  `x`, as an endomorphism of the fibre at `x` that is linear over the degree-zero subring `S₍ₓ₎`.
+* `powFiber`: the image `f ^ k / 1` of `f ^ k` in the localization of `S` at the homogeneous prime
+  of `x`.
+* `powFiberInv`: the inverse `1 / f ^ k` of `f ^ k` in the localization of `S` at the homogeneous
+  prime of `x`, for `f` outside that prime.
+* `toFiber`: the local ring `S₍ₓ₎`, mapped into the fibre at `x` as the `S₍ₓ₎`-multiples of the
+  fraction `1 / 1`.
+* `degreeZeroModuleAtZeroEquiv`: the degree-zero part of the untwisted module at `x` is the local
+  ring `S₍p₎`; an element `r` corresponds to `r · (1 / 1)`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.degreeZeroModuleAt_twistGrading_eq_span`: the
-  degree-zero part of a twist is spanned by the single fractions of the appropriate degrees.
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.powFiber_smul_mem_degreeZeroModuleAt` and
-  `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.powFiberInv_smul_mem_degreeZeroModuleAt`:
-  multiplication by `f ^ k` raises the twist by `k` and division by `f ^ k` lowers it by `k`.
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.range_toFiber`: the degree-zero part of the
-  untwisted module is the set of multiples of `1 / 1`, so it is free of rank one over `S₍p₎`.
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.exists_X_notMem_asHomogeneousIdeal`: at every
-  point of `Proj R[T₀, …, Tₙ]` some variable is a degree-one element outside the homogeneous
-  prime, so the hypotheses above are satisfiable at every point.
-
-## Implementation notes
-
-All equivalences are linear over `HomogeneousLocalization.AtPrime 𝒮 p`, the local ring `S₍p₎`,
-because that is the ring `degreeZeroModuleAt` is a `Submodule` over. The stalk-level statements
-are then read over the structure-sheaf stalk, which acts through
-`AlgebraicGeometry.Proj.stalkIso'`, exactly as `associatedModuleSheafStalkLinearEquiv` does.
-
-The whole file is pointwise arithmetic in one localization because of two definitional
-coincidences recorded in
-`library/SchemeTheory/ConstructionsOfSchemes/ProjTrivialization/Basic.lean`: `Localization
-p.primeCompl` and
-`LocalizedModule p.primeCompl S` are the *same* type, both unfolding to `OreLocalization`, so
-the fibres of every twist of the regular module are the one local ring; and the action of
-`Localization p.primeCompl` on that module is ring multiplication. Only the degree condition
-distinguishes one twist from the next, which is why `mulFiber` can be a single endomorphism of
-the fibre whose restrictions to the various degree-zero parts are the comparison maps.
-
-Two pitfalls cost time:
-
-* The module structure in the type of
-  `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.degreeZeroModuleAt` is introduced by `letI`
-  in that declaration's statement. Repeating it as a `local instance` with the identical body,
-  rather than repeating the `letI` in every statement here, is enough for the two to be
-  identified.
-* Rewriting inside the fibres produces goals that are "not type-correct under the `implicit`
-  transparency level", the problem that
-  `attribute [local instance_reducible] ProjectiveSpectrum.top` and
-  `attribute [local implicit_reducible] TopCat.Sheaf sheafCompose` address in the neighbouring
-  files. Here it is avoided instead: the germ computation rule chains the existing equations with
-  `Eq.trans` rather than rewriting with them, so no transparency attribute is needed.
-
-The general form of the last result — for `𝒮` generated in degree one over `𝒮 0`, every point of
-`Proj 𝒮` has a degree-one element outside its homogeneous prime — is
-`DCAG.AlgebraicGeometry.TwistRigidityDegreeOne.exists_degreeOne_notMem_of_adjoin_eq_top`, and
-is not restated here.
+* `degreeZeroModuleAt_twistGrading_eq_span`: the degree-zero part of the localization of the twist
+  `S(d)` at `x` is spanned by the single fractions `m / s` with `s` homogeneous of some degree `j`
+  and `m` of degree `j + d`.
+* `powFiber_smul_mem_degreeZeroModuleAt`: for `f` of degree one, multiplication by `f ^ k` maps
+  `S(d)₍p₎` into `S(d + k)₍p₎`.
+* `powFiberInv_smul_mem_degreeZeroModuleAt`: for `f` of degree one outside the prime of `x`,
+  multiplication by `1 / f ^ k` maps `S(d + k)₍p₎` into `S(d)₍p₎`.
+* `range_toFiber`: the degree-zero part of the untwisted module at `x` is the set of
+  `S₍p₎`-multiples of `1 / 1`.
+* `exists_X_notMem_asHomogeneousIdeal`: at every point of `Proj R[T₀, …, Tₙ]` some variable lies
+  outside the homogeneous prime.
 
 ## References
 
@@ -122,8 +70,8 @@ variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClas
 local instance (x : ProjectiveSpectrum.top 𝒮) : x.asHomogeneousIdeal.toIdeal.IsPrime :=
   x.isPrime
 
-/-- The degree-zero prime localization `S₍ₓ₎` acts on the fibre at `x` through its inclusion
-into the full localization of `S` at the homogeneous prime of `x`. -/
+/-- The local ring `S₍p₎` acts on the fibre at `x` through its inclusion into the localization of
+`S` at `p`. -/
 local instance fiberModule (x : ProjectiveSpectrum.top 𝒮) :
     Module (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
       (ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x) :=
@@ -140,8 +88,8 @@ theorem degreeZeroModuleAt_twistGrading_eq_span (d : ℤ) (x : ProjectiveSpectru
           m ∈ integerGrading 𝒮 ((j : ℤ) + d) ∧ (s : S) ∈ 𝒮 j ∧
             z = LocalizedModule.mk m s} := rfl
 
-/-- Multiplication by an element of the localization of `S` at the homogeneous prime of `x`, as
-an endomorphism of the fibre at `x` that is linear over the degree-zero subring `S₍ₓ₎`. -/
+/-- Multiplication by an element of the localization of `S` at the homogeneous prime of `x`, as an
+endomorphism of the fibre at `x` that is linear over the degree-zero subring `S₍ₓ₎`. -/
 noncomputable def mulFiber (x : ProjectiveSpectrum.top 𝒮)
     (u : Localization x.asHomogeneousIdeal.toIdeal.primeCompl) :
     ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x
@@ -177,14 +125,13 @@ theorem mulFiber_one (x : ProjectiveSpectrum.top 𝒮)
 
 variable {f : S}
 
-/-- The image `f ^ k / 1` of `f ^ k` in the localization of `S` at the homogeneous prime
-of `x`. -/
+/-- The image `f ^ k / 1` of `f ^ k` in the localization of `S` at the homogeneous prime of `x`. -/
 noncomputable def powFiber (f : S) (k : ℕ) (x : ProjectiveSpectrum.top 𝒮) :
     Localization x.asHomogeneousIdeal.toIdeal.primeCompl :=
   Localization.mk (f ^ k) 1
 
-/-- The inverse `1 / f ^ k` of `f ^ k` in the localization of `S` at the homogeneous prime of
-`x`, which exists because `f` does not lie in that prime. -/
+/-- The inverse `1 / f ^ k` of `f ^ k` in the localization of `S` at the homogeneous prime of `x`,
+for `f` outside that prime. -/
 noncomputable def powFiberInv (f : S) (k : ℕ) {x : ProjectiveSpectrum.top 𝒮}
     (hx : f ∉ x.asHomogeneousIdeal) :
     Localization x.asHomogeneousIdeal.toIdeal.primeCompl :=
@@ -218,9 +165,7 @@ private theorem mulFiber_mem_of_forall (d d' : ℤ) (x : ProjectiveSpectrum.top 
   exact (Submodule.map_span_le _ _ _).mpr
     (by rintro _ ⟨j, m, s, hm, hs, rfl⟩; exact h j m s hm hs) ⟨z, hz, rfl⟩
 
-/-- **Multiplication by `f ^ k` raises the twist by `k`.** For `f` homogeneous of degree one,
-multiplying the numerator of a degree-zero fraction of `S(d)` by `f ^ k` raises the difference
-of the degrees of numerator and denominator by exactly `k`. -/
+/-- For `f` of degree one, multiplication by `f ^ k` maps `S(d)₍p₎` into `S(d + k)₍p₎`. -/
 theorem powFiber_smul_mem_degreeZeroModuleAt (hf : f ∈ 𝒮 1) (k : ℕ) (d : ℤ)
     (x : ProjectiveSpectrum.top 𝒮)
     {z : ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x}
@@ -236,9 +181,8 @@ theorem powFiber_smul_mem_degreeZeroModuleAt (hf : f ∈ 𝒮 1) (k : ℕ) (d : 
   have h := mul_mem_integerGrading 𝒮 hfk hm
   rwa [show (k : ℤ) + ((j : ℤ) + d) = (j : ℤ) + (d + k) by ring] at h
 
-/-- **Division by `f ^ k` lowers the twist by `k`.** For `f` homogeneous of degree one outside
-the homogeneous prime of `x`, multiplying the denominator of a degree-zero fraction of
-`S(d + k)` by `f ^ k` lowers the difference of the degrees by exactly `k`. -/
+/-- For `f` of degree one outside the prime of `x`, multiplication by `1 / f ^ k` maps `S(d + k)₍p₎`
+into `S(d)₍p₎`. -/
 theorem powFiberInv_smul_mem_degreeZeroModuleAt (hf : f ∈ 𝒮 1) (k : ℕ) (d : ℤ)
     {x : ProjectiveSpectrum.top 𝒮} (hx : f ∉ x.asHomogeneousIdeal)
     {z : ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x}
@@ -254,34 +198,31 @@ theorem powFiberInv_smul_mem_degreeZeroModuleAt (hf : f ∈ 𝒮 1) (k : ℕ) (d
     ⟨f ^ k, x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hx k⟩ * s, ?_, ?_, rfl⟩
   · rwa [show ((j + k : ℕ) : ℤ) + d = (j : ℤ) + (d + k) by push_cast; ring]
   · have h := SetLike.mul_mem_graded hfk hs
-    rwa [show k + j = j + k by omega] at h
+    rwa [show k + j = j + k by lia] at h
 
-/-- The local ring `S₍ₓ₎`, mapped into the fibre at `x` as the `S₍ₓ₎`-multiples of the fraction
-`1 / 1`. -/
+/-- The local ring `S₍ₓ₎`, mapped into the fibre at `x` as the `S₍ₓ₎`-multiples of the fraction `1 /
+1`. -/
 noncomputable def toFiber (x : ProjectiveSpectrum.top 𝒮) :
     HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal
       →ₗ[HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal]
         ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x :=
   LinearMap.toSpanSingleton _ _ (LocalizedModule.mk 1 1)
 
-/-- The map into the fibre is the inclusion of a homogeneous fraction into the full
-localization. -/
+/-- The map into the fibre is the inclusion of a homogeneous fraction into the full localization. -/
 theorem toFiber_apply (x : ProjectiveSpectrum.top 𝒮)
     (r : HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal) :
     toFiber 𝒮 x r = HomogeneousLocalization.val r := by
   change HomogeneousLocalization.val r * Localization.mk (1 : S) 1 = _
   rw [Localization.mk_one, mul_one]
 
-/-- The map of `S₍ₓ₎` into the fibre is injective, because the value of a homogeneous fraction
-determines it. -/
+/-- The map of `S₍p₎` into the fibre is injective. -/
 theorem injective_toFiber (x : ProjectiveSpectrum.top 𝒮) :
-    Function.Injective (toFiber 𝒮 x) := fun r r' h =>
+    Function.Injective (toFiber 𝒮 x) := fun r r' h ↦
   HomogeneousLocalization.val_injective _
     ((toFiber_apply 𝒮 x r).symm.trans (h.trans (toFiber_apply 𝒮 x r')))
 
-/-- **The degree-zero part of the untwisted module at `x` is the set of `S₍ₓ₎`-multiples of
-`1 / 1`**, hence free of rank one: a fraction `m / s` with `m` and `s` homogeneous of the same
-degree is itself a scalar, and conversely every scalar is such a fraction. -/
+/-- The degree-zero part of the untwisted module at `x` is the set of `S₍p₎`-multiples of `1 / 1`.
+-/
 theorem range_toFiber (x : ProjectiveSpectrum.top 𝒮) :
     LinearMap.range (toFiber 𝒮 x) = degreeZeroModuleAt 𝒮 (twistGrading (S := S) 𝒮 0) x := by
   rw [toFiber, ← LinearMap.span_singleton_eq_range,
@@ -305,8 +246,8 @@ theorem range_toFiber (x : ProjectiveSpectrum.top 𝒮) :
       (LocalizedModule.mk 1 1) = _
     rw [HomogeneousLocalization.val_mk, mulFiber_mk, mul_one, mul_one]
 
-/-- **The degree-zero part of the untwisted module at `x`, identified with the local ring
-`S₍ₓ₎`.** The identification sends `r` to the fraction `r · (1 / 1)`. -/
+/-- The degree-zero part of the untwisted module at `x` is the local ring `S₍p₎`; an element `r`
+corresponds to `r · (1 / 1)`. -/
 noncomputable def degreeZeroModuleAtZeroEquiv (x : ProjectiveSpectrum.top 𝒮) :
     HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal
       ≃ₗ[HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal]
@@ -314,14 +255,14 @@ noncomputable def degreeZeroModuleAtZeroEquiv (x : ProjectiveSpectrum.top 𝒮) 
   (LinearEquiv.ofInjective (toFiber 𝒮 x) (injective_toFiber 𝒮 x)).trans
     (LinearEquiv.ofEq _ _ (range_toFiber 𝒮 x))
 
-/-- The inverse identification is pinned down by its value in the localization: a degree-zero
-element of the untwisted fibre is the fraction it already is. -/
+/-- The element of `S₍p₎` which corresponds to an element of the untwisted module has the same value
+in the localization. -/
 theorem val_degreeZeroModuleAtZeroEquiv_symm (x : ProjectiveSpectrum.top 𝒮)
     (w : degreeZeroModuleAt 𝒮 (twistGrading (S := S) 𝒮 0) x) :
     HomogeneousLocalization.val ((degreeZeroModuleAtZeroEquiv 𝒮 x).symm w) =
       (w : ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x) :=
   (toFiber_apply 𝒮 x _).symm.trans
-    (congrArg (fun z : degreeZeroModuleAt 𝒮 (twistGrading (S := S) 𝒮 0) x =>
+    (congrArg (fun z : degreeZeroModuleAt 𝒮 (twistGrading (S := S) 𝒮 0) x ↦
       (z : ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x))
       ((degreeZeroModuleAtZeroEquiv 𝒮 x).apply_symm_apply w))
 
@@ -339,9 +280,7 @@ section Polynomial
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- **At every point of `Proj R[T₀, …, Tₙ]` some variable lies outside the homogeneous prime**,
-because the standard opens `D₊(Tᵢ)` cover. This supplies the degree-one element that identifies
-consecutive twists at a stalk. -/
+/-- At every point of `Proj R[T₀, …, Tₙ]` some variable lies outside the homogeneous prime. -/
 theorem exists_X_notMem_asHomogeneousIdeal (R : Type u) [CommRing R] (n : ℕ)
     (x : AlgebraicGeometry.Proj (ProjPolyChart.polyGrading R n)) :
     ∃ i : Fin (n + 1),

@@ -2,73 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Compactification/ProperSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
-public import Mathlib.Topology.Constructible
-public import SchemeTheory.Divisors.Admissible
+public import SchemeTheory.Descent.Etale.FpqcDescentApplication.OpenImmersion
+public import SchemeTheory.Descent.SchemeProperty.UniversallyInjective
 public import SchemeTheory.MoreOnFlatness.Blowup.Separation
-public import SchemeTheory.MoreOnFlatness.Compactification.NagataInputs
-public import SchemeTheory.MoreOnFlatness.Flattening.Compactifications
-public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
-public import SchemeTheory.MorphismsOfSchemes.Closure.SchemeTheoreticallyDense
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Proper extensions, their sections and their boundaries
+# Sections of proper morphisms and boundaries
 
-The construction of a compactification out of two compactifiable open subschemes manipulates
-*proper extensions*: an open `W` of a scheme `U`, an open `V` of an ambient scheme `Y`, an open
-immersion `e : W ⟶ V` and a proper morphism `p : V ⟶ U` with `e ≫ p = W.ι`. This file collects
-the elementary facts about such data that the construction uses: that `e` is a closed immersion
-into suitable opens of `V`, that `p` is an isomorphism over `W` when `e` is dense, that the
-*boundary* `V.ι '' (p ⁻¹' Wᶜ)` is disjoint from the range of `e`, and that these properties are
-transported along admissible blowups and into fibre products.
+Let `V` be an open of a scheme `Y`, `p : V ⟶ U` a proper morphism and `e : W ⟶ V` a section
+of `p` over an open `W` of `U`.  The boundary is the set of the points of `V` that do not lie over
+`W`.
 
 ## Main results
 
-* `DCAG.Compactification.exists_dense_compactification_of_compactification`: a compactification
-  may be shrunk to one whose interior is scheme-theoretically dense.
-* `DCAG.Compactification.proper_graph_closedImmersion` and
-  `DCAG.Compactification.proper_graph_restrict_closedImmersion`: the graph of a proper extension
-  is a closed immersion into the fibre product, and remains one after restricting the ambient
-  scheme to an open.
-* `DCAG.Compactification.section_closedImmersion_of_isSeparated`,
-  `DCAG.Compactification.section_closedImmersion_in_open`,
-  `DCAG.Compactification.section_closedImmersion_in_fiberProduct` and
-  `DCAG.Compactification.section_closedImmersion_away_from_boundary`: a section of a separated
-  morphism is a closed immersion, and the section `e` of a proper extension is a closed immersion
-  into any open of `V` that contains its range and lies over `W`.
-* `DCAG.Compactification.isIso_restrict_of_proper_dense_open_section` and
-  `DCAG.Compactification.isIso_restrict_proper_extension_image`: a proper morphism with a dense
-  open section is an isomorphism over the section's target; cutting a proper extension down to
-  the scheme-theoretic image of its section achieves this.
-* `DCAG.Compactification.isOpenImmersion_lift_admissibleBlowup` and
-  `DCAG.Compactification.transport_proper_extension_across_blowup`: proper extensions and their
-  sections are carried along an admissible blowup of the ambient scheme.
-* `DCAG.Compactification.blowup_separates_proper_preimages_of_open_complements`: for a cover of
-  `U` by two quasi-compact opens, an admissible blowup separates the closures of the two
-  corresponding boundaries.
-
-## Implementation notes
-
-The boundary of a proper extension is written out as the set `V.ι.base '' (p.base ⁻¹' Wᶜ)` and
-the open complement of its closure as the bundled open `⟨(closure B)ᶜ, _⟩`; the statements that
-mention it therefore open with `let` bindings reproducing those two definitions, so that the
-consumers can discharge them by `rfl`.
-
-`DCAG.Compactification.preimage_subset_of_injOn_and_range` is purely topological (indeed purely
-set-theoretic) and is stated for bare functions; the scheme-level consequence is
-`DCAG.Compactification.disjoint_image_boundaries_of_isIso_near_closure`.
+* `DCAG.Compactification.isClosedImmersion_lift_of_section`: let `T` be an open of `Y` that contains
+  `W` and contains no point of the boundary. Then `W ⟶ U ×_S T` is a closed immersion.
+* `DCAG.Compactification.section_range_disjoint_boundary_closure`: the section does not meet the
+  closure of the boundary.
+* `DCAG.Compactification.blowup_separates_proper_preimages_of_open_complements`: if `U` is the union
+  of two opens, then after a `V`-admissible blowup the closures of the sets of points over the two
+  complements are disjoint.
+* `DCAG.Compactification.disjoint_image_boundaries_of_isIso_near_closure`: a criterion for the
+  inverse images of two closed sets in a fibre product to be disjoint.
+* `DCAG.Compactification.isNoetherian_of_isProper`: a scheme proper over a Noetherian scheme is
+  Noetherian.
 
 ## References
 
-* [Stacks Project, Tag 0F40](https://stacks.math.columbia.edu/tag/0F40)
-* [Stacks Project, Tag 0F3V](https://stacks.math.columbia.edu/tag/0F3V)
 * [Stacks Project, Tag 0ATU](https://stacks.math.columbia.edu/tag/0ATU)
+* [Stacks Project, Tag 0F3V](https://stacks.math.columbia.edu/tag/0F3V)
+* [Stacks Project, Tag 0F40](https://stacks.math.columbia.edu/tag/0F40)
 -/
 
 @[expose] public noncomputable section
@@ -79,56 +48,19 @@ universe u
 
 namespace DCAG.Compactification
 
-/-- A quasi-compact compactification may be replaced by one whose interior is
-scheme-theoretically dense: take the scheme-theoretic image of the open immersion. -/
-theorem exists_dense_compactification_of_compactification
-    {S X : Scheme.{u}} (f : X ⟶ S)
-    (h : ∃ j : AlgebraicGeometry.CompactificationOf (Over.mk f),
-      QuasiCompact j.immersion) :
-    ∃ j : AlgebraicGeometry.CompactificationOf (Over.mk f),
-      QuasiCompact j.immersion ∧
-        AlgebraicGeometry.Scheme.Opens.IsSchemeTheoreticallyDense j.immersion.opensRange := by
-  classical
-  obtain ⟨j, hj⟩ := h
-  let m : j.immersion.image ⟶ S := j.immersion.imageι ≫ j.toBase
-  have hcomm : j.immersion ≫ j.toBase = f := by
-    simp [AlgebraicGeometry.CompactificationOf.immersion,
-      AlgebraicGeometry.CompactificationOf.toBase]
-  have hkm : j.immersion.toImage ≫ m = f := by
-    dsimp [m]
-    rw [← Category.assoc, Scheme.Hom.toImage_imageι]
-    exact hcomm
-  have hopen : IsOpenImmersion j.immersion.toImage :=
-    AlgebraicGeometry.isOpenImmersion_toImage j.immersion (Or.inl hj)
-  have hproper : IsProper m := by
-    dsimp [m]
-    infer_instance
-  let j' : AlgebraicGeometry.CompactificationOf (Over.mk f) :=
-    ⟨StructuredArrow.mk
-      (Over.homMk j.immersion.toImage hkm : Over.mk f ⟶ Over.mk m),
-      ⟨hopen, hproper⟩⟩
-  have hqc : QuasiCompact j'.immersion := by
-    change QuasiCompact j.immersion.toImage
-    infer_instance
-  refine ⟨j', hqc, ?_⟩
-  simpa [j', AlgebraicGeometry.CompactificationOf.immersion,
-    AlgebraicGeometry.CompactificationOf.space] using
-    AlgebraicGeometry.isSchemeTheoreticallyDense_toImage j.immersion (Or.inl hj)
-
-/-- Applying the underlying maps of an equality of composites to a point. -/
+/-- The maps on points of an equality `f ≫ g = h`. -/
 private theorem comp_base_apply_eq {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z}
-    (H : f ≫ g = h) (x : X) : g.base (f.base x) = h.base x := by
-  rw [← H]
-  rfl
+    (H : f ≫ g = h) (x : X) : g.base (f.base x) = h.base x :=
+  congrArg (fun k : X ⟶ Z ↦ k.base x) H
 
-/-- A map whose image lies over `V` factors set-theoretically through `c ⁻¹ᵁ V`. -/
+/-- If `c ∘ v` has values in `V`, then `v` has values in the inverse image of `V`. -/
 private theorem range_subset_range_ι_preimage {A X Y : Scheme.{u}} (c : X ⟶ Y) (V : Y.Opens)
     (v : A ⟶ X) (h : ∀ a, c.base (v.base a) ∈ V) :
     Set.range v.base ⊆ Set.range (c ⁻¹ᵁ V).ι.base := by
   rintro _ ⟨a, rfl⟩
   exact ⟨⟨v.base a, h a⟩, rfl⟩
 
-/-- A section of `p` over `W` factors through `p ⁻¹ᵁ W` as a section of `p ∣_ W`. -/
+/-- A section of `p` over `W` is a section of the restriction of `p` to the inverse image of `W`. -/
 private theorem exists_section_restrict {U Z : Scheme.{u}} (W : U.Opens) (p : Z ⟶ U)
     (e : W.toScheme ⟶ Z) [IsOpenImmersion e] (he : e ≫ p = W.ι) :
     ∃ s : W.toScheme ⟶ (p ⁻¹ᵁ W).toScheme, IsOpenImmersion s ∧
@@ -141,10 +73,8 @@ private theorem exists_section_restrict {U Z : Scheme.{u}} (W : U.Opens) (p : Z 
   rw [Category.assoc, morphismRestrict_ι, ← Category.assoc, IsOpenImmersion.lift_fac, he,
     Category.id_comp]
 
-/-- The graph of a proper morphism `p : V ⟶ U` defined on an open `V` of a scheme `Y` separated
-over `S` is a closed immersion into `U ×_S Y`: it is proper because its composite with the first
-projection is `p`, and a monomorphism because its composite with the second projection is the
-inclusion of `V`. -/
+/-- Let `V` be an open of a scheme `Y` separated over `S`.  The graph `V ⟶ U ×_S Y` of a proper
+morphism `V ⟶ U` over `S` is a closed immersion. -/
 theorem proper_graph_closedImmersion {S U Y : Scheme.{u}}
     (f : U ⟶ S) (q : Y ⟶ S) [IsSeparated q]
     (V : Y.Opens) (p : V.toScheme ⟶ U) [IsProper p]
@@ -160,9 +90,8 @@ theorem proper_graph_closedImmersion {S U Y : Scheme.{u}}
   exact (IsClosedImmersion.iff_isProper_and_mono m).2
     ⟨IsProper.of_comp m (pullback.fst f q), mono_of_mono m (pullback.snd f q)⟩
 
-/-- Restricting the ambient scheme to an open `T` turns the graph of a proper morphism
-`p : V ⟶ U` into a closed immersion of `V ∩ T` into `U ×_S T`, compatibly with both
-projections. -/
+/-- Let `V` and `T` be opens of a scheme `Y` separated over `S`.  The graph `V ∩ T ⟶ U ×_S T` of a
+proper morphism `V ⟶ U` over `S` is a closed immersion. -/
 theorem proper_graph_restrict_closedImmersion {S U Y : Scheme.{u}}
     (f : U ⟶ S) (q : Y ⟶ S) [IsSeparated q]
     (V : Y.Opens) (p : V.toScheme ⟶ U) [IsProper p]
@@ -171,53 +100,27 @@ theorem proper_graph_restrict_closedImmersion {S U Y : Scheme.{u}}
       IsClosedImmersion g ∧
       g ≫ pullback.fst f (T.ι ≫ q) = (V.ι ⁻¹ᵁ T).ι ≫ p ∧
       g ≫ pullback.snd f (T.ι ≫ q) = V.ι ∣_ T := by
-  let m : V.toScheme ⟶ pullback f q := pullback.lift p V.ι h
-  have : IsClosedImmersion m := proper_graph_closedImmersion f q V p h
-  let R : (pullback f q).Opens := (pullback.snd f q) ⁻¹ᵁ T
-  have hEq : m ⁻¹ᵁ R = V.ι ⁻¹ᵁ T := by
-    ext x
-    change (m ≫ pullback.snd f q).base x ∈ (T : Set Y) ↔
-      V.ι.base x ∈ (T : Set Y)
-    rw [show m ≫ pullback.snd f q = V.ι from pullback.lift_snd _ _ _]
-  let β : (V.ι ⁻¹ᵁ T).toScheme ≅ (m ⁻¹ᵁ R).toScheme :=
-    (V.toScheme).isoOfEq hEq.symm
-  let α : pullback f (T.ι ≫ q) ≅ R.toScheme :=
-    (pullbackLeftPullbackSndIso f q T.ι).symm ≪≫
-      pullbackRestrictIsoRestrict (pullback.snd f q) T
+  have := proper_graph_closedImmersion f q V p h
+  let t : pullback f (T.ι ≫ q) ⟶ pullback f q :=
+    pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ T.ι) (by simp [pullback.condition])
   let g : (V.ι ⁻¹ᵁ T).toScheme ⟶ pullback f (T.ι ≫ q) :=
-    β.hom ≫ (m ∣_ R) ≫ α.inv
-  have : IsClosedImmersion g := by dsimp [g]; infer_instance
-  refine ⟨g, inferInstance, ?_, ?_⟩
-  · have hαfst : α.inv ≫ pullback.fst f (T.ι ≫ q) =
-        R.ι ≫ pullback.fst f q := by
-      dsimp [α]
-      simp only [Category.assoc,
-        pullbackLeftPullbackSndIso_hom_fst]
-      simpa only [Category.assoc] using congrArg
-        (fun z : R.toScheme ⟶ pullback f q => z ≫ pullback.fst f q)
-        (pullbackRestrictIsoRestrict_inv_fst (pullback.snd f q) T)
-    calc
-      g ≫ pullback.fst f (T.ι ≫ q) =
-          β.hom ≫ (m ∣_ R) ≫ (R.ι ≫ pullback.fst f q) := by
-            simp only [g, Category.assoc, hαfst]
-      _ = (V.ι ⁻¹ᵁ T).ι ≫ p := by
-        simp [β, m]
-  · have hαsnd : α.inv ≫ pullback.snd f (T.ι ≫ q) =
-        pullback.snd f q ∣_ T := by
-      dsimp [α, morphismRestrict]
-      simp only [Category.assoc,
-        pullbackLeftPullbackSndIso_hom_snd]
-    calc
-      g ≫ pullback.snd f (T.ι ≫ q) =
-          β.hom ≫ (m ∣_ R) ≫ (pullback.snd f q ∣_ T) := by
-            simp only [g, Category.assoc, hαsnd]
-      _ = V.ι ∣_ T := by
-        apply (cancel_mono T.ι).1
-        simp [β, R, m, Category.assoc, morphismRestrict_ι]
+    pullback.lift ((V.ι ⁻¹ᵁ T).ι ≫ p) (V.ι ∣_ T) (by
+      rw [Category.assoc, h, ← Category.assoc, ← Category.assoc, morphismRestrict_ι])
+  have ht : IsPullback (pullback.snd f (T.ι ≫ q)) t T.ι (pullback.snd f q) := by
+    refine (IsPullback.of_right (h₁₂ := pullback.fst f q) (h₂₂ := q) (v₁₃ := f) ?_
+      (pullback.lift_snd _ _ _) (IsPullback.of_hasPullback f q)).flip
+    rw [pullback.lift_fst]
+    exact IsPullback.of_hasPullback f (T.ι ≫ q)
+  have hg : IsPullback g (V.ι ⁻¹ᵁ T).ι t (pullback.lift p V.ι h) := by
+    refine IsPullback.of_right (h₁₂ := pullback.snd f (T.ι ≫ q)) (h₂₂ := pullback.snd f q)
+      (v₁₃ := T.ι) ?_ (by ext <;> simp [g, t, morphismRestrict_ι]) ht
+    rw [pullback.lift_snd, pullback.lift_snd]
+    exact isPullback_morphismRestrict V.ι T
+  exact ⟨g, MorphismProperty.of_isPullback hg.flip inferInstance, pullback.lift_fst _ _ _,
+    pullback.lift_snd _ _ _⟩
 
-/-- A section of a separated morphism is a closed immersion: it is the base change of the
-diagonal along the graph of the section. -/
-@[ega "I 5.4.2" "special case", ega "I 5.4.6", sga "3 VIB 5.6.3" "(i) ⇒ (ii)"]
+/-- A section of a separated morphism is a closed immersion.  See also [EGA, I 5.4.2]. -/
+@[ega "I 5.4.6", sga "3 VIB 5.6.3" "(i) ⇒ (ii)"]
 theorem section_closedImmersion_of_isSeparated {T U : Scheme.{u}}
     (p : T ⟶ U) [IsSeparated p] (s : U ⟶ T)
     (hs : s ≫ p = 𝟙 U) : IsClosedImmersion s := by
@@ -228,8 +131,8 @@ theorem section_closedImmersion_of_isSeparated {T U : Scheme.{u}}
   have hcomp : IsClosedImmersion (graph ≫ pullback.snd (s ≫ p) p) := inferInstance
   rwa [show graph ≫ pullback.snd (s ≫ p) p = s from pullback.lift_snd _ _ _] at hcomp
 
-/-- The section `e` of a proper morphism `p : Z ⟶ U` defined over an open `W` is a closed
-immersion into any open `T` of `Z` which contains the range of `e` and lies over `W`. -/
+/-- Let `p : Z ⟶ U` be proper and `e` a section of `p` over the open `W`.  Then `e` is a closed
+immersion into every open of `Z` that contains its image and lies over `W`. -/
 theorem section_closedImmersion_in_open {U Z : Scheme.{u}}
     (W : U.Opens) (p : Z ⟶ U) [IsProper p]
     (e : W.toScheme ⟶ Z) [IsOpenImmersion e] (he : e ≫ p = W.ι)
@@ -252,283 +155,46 @@ theorem section_closedImmersion_in_open {U Z : Scheme.{u}}
   have : IsClosedImmersion (eT ≫ i) := by rw [heTi]; exact hsclosed
   exact IsClosedImmersion.of_comp eT i
 
-/-- Density of a dense map persists after factoring it through an open `N` of its target. -/
-private theorem denseRange_of_comp_ι_eq {A Y : Scheme.{u}} (N : Y.Opens) (e : A ⟶ Y)
-    (l : A ⟶ N.toScheme) (hl : l ≫ N.ι = e) (hdense : DenseRange e) : DenseRange l := by
-  have hpre : N.ι.base ⁻¹' Set.range e.base = Set.range l.base := by
-    ext x
-    constructor
-    · rintro ⟨a, ha⟩
-      exact ⟨a, N.ι.isOpenEmbedding.injective (by rw [comp_base_apply_eq hl, ha])⟩
-    · rintro ⟨a, rfl⟩
-      exact ⟨a, (comp_base_apply_eq hl a).symm⟩
-  rw [denseRange_iff_closure_range]
-  have hclosed := N.ι.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage
-    N.ι.continuous (Set.range e.base)
-  rw [hpre, hdense.closure_range] at hclosed
-  simpa using hclosed.symm
-
-/-- A proper map with a dense open section is an isomorphism above the
-section's open target. -/
-theorem isIso_restrict_of_proper_dense_open_section
-    {U Z : Scheme.{u}} (W : U.Opens) (p : Z ⟶ U) [IsProper p]
-    (e : W.toScheme ⟶ Z) [IsOpenImmersion e]
-    (he : e ≫ p = W.ι) (hdense : DenseRange e) : IsIso (p ∣_ W) := by
-  let O : Z.Opens := p ⁻¹ᵁ W
-  obtain ⟨s, _, hsO, hs⟩ := exists_section_restrict W p e he
-  have : IsClosedImmersion s :=
-    section_closedImmersion_of_isSeparated (p ∣_ W) s hs
-  have hdenseS : DenseRange s := denseRange_of_comp_ι_eq O e s hsO hdense
-  have hsurj : Surjective s := by
-    rw [surjective_iff]
-    have hclosed : IsClosed (Set.range s.base) := s.isClosedEmbedding.isClosed_range
-    exact Set.range_eq_univ.mp (by
-      rw [← hclosed.closure_eq]
-      exact hdenseS.closure_range)
-  have : IsIso s := (isIso_iff_isOpenImmersion_and_surjective s).2
-    ⟨inferInstance, hsurj⟩
-  have hcomp : IsIso (s ≫ (p ∣_ W)) := by rw [hs]; infer_instance
-  exact IsIso.of_isIso_comp_left s (p ∣_ W)
-
-/-- Density of an open immersion persists after restricting its target to an
-open containing its image. -/
-theorem denseRange_lift_open_of_denseRange
-    {A Y : Scheme.{u}} (N : Y.Opens) (e : A ⟶ Y)
-    [IsOpenImmersion e] (hdense : DenseRange e)
-    (hsub : Set.range e.base ⊆ Set.range N.ι.base) :
-    DenseRange (IsOpenImmersion.lift N.ι e hsub) :=
-  denseRange_of_comp_ι_eq N e _ (IsOpenImmersion.lift_fac _ _ _) hdense
-
-/-- Cutting a proper extension to the scheme-theoretic image of its open
-section makes the extension an isomorphism above the section's target. -/
-theorem isIso_restrict_proper_extension_image
-    {U Y : Scheme.{u}} (W : U.Opens) (V : Y.Opens)
+/-- Let `V` and `T` be opens of a scheme `Y` separated over `S`, `p : V ⟶ U` a proper morphism over
+`S` and `e` a section of `p` over the open `W` of `U`.  If `e` factors through `T` and `V ∩ T` lies
+over `W`, then `W ⟶ U ×_S T` is a closed immersion. -/
+theorem isClosedImmersion_lift_of_section {S U Y : Scheme.{u}}
+    (f : U ⟶ S) (q : Y ⟶ S) [IsSeparated q] (W : U.Opens) (V T : Y.Opens)
     (e : W.toScheme ⟶ V.toScheme) [IsOpenImmersion e]
-    (p : V.toScheme ⟶ U) [IsProper p]
-    (he : e ≫ p = W.ι)
-    (hqc : QuasiCompact (e ≫ V.ι)) :
-    let a : W.toScheme ⟶ Y := e ≫ V.ι
-    let i : a.image ⟶ Y := a.imageι
-    let _ : a.image.Opens := i ⁻¹ᵁ V
-    IsIso (((i ∣_ V) ≫ p) ∣_ W) := by
-  let a : W.toScheme ⟶ Y := e ≫ V.ι
-  let i : a.image ⟶ Y := a.imageι
-  let O : a.image.Opens := i ⁻¹ᵁ V
-  let k : O.toScheme ⟶ V.toScheme := i ∣_ V
-  let pE : O.toScheme ⟶ U := k ≫ p
-  let : QuasiCompact a := hqc
-  have : IsOpenImmersion a := by dsimp [a]; infer_instance
-  have : IsOpenImmersion a.toImage :=
-    AlgebraicGeometry.isOpenImmersion_toImage a (Or.inl inferInstance)
-  have hsub : Set.range a.toImage.base ⊆ Set.range O.ι.base :=
-    range_subset_range_ι_preimage i V a.toImage fun x => by
-      rw [comp_base_apply_eq (Scheme.Hom.toImage_imageι a)]
-      exact (e.base x).2
-  let eE : W.toScheme ⟶ O.toScheme := IsOpenImmersion.lift O.ι a.toImage hsub
-  have heEO : eE ≫ O.ι = a.toImage := IsOpenImmersion.lift_fac _ _ _
-  have : IsOpenImmersion (eE ≫ O.ι) := by rw [heEO]; infer_instance
-  have : IsOpenImmersion eE := IsOpenImmersion.of_comp eE O.ι
-  have hdenseE : DenseRange eE :=
-    denseRange_lift_open_of_denseRange O a.toImage a.toImage.denseRange hsub
-  have : IsProper pE := by dsimp [pE, k, i]; infer_instance
-  have heEk : eE ≫ k = e := by
-    apply (cancel_mono V.ι).1
-    calc
-      (eE ≫ k) ≫ V.ι = eE ≫ O.ι ≫ i := by
-        rw [Category.assoc, morphismRestrict_ι]
-      _ = a.toImage ≫ i := by rw [← Category.assoc, heEO]
-      _ = a := Scheme.Hom.toImage_imageι a
-      _ = e ≫ V.ι := rfl
-  have heEp : eE ≫ pE = W.ι := by
-    change eE ≫ (k ≫ p) = W.ι
-    rw [← Category.assoc, heEk]
-    exact he
-  exact isIso_restrict_of_proper_dense_open_section W pE eE heEp hdenseE
-
-/-- The section of a proper extension lifts to a closed immersion into the fibre product
-`U ×_S T`, for an open `T` of the ambient scheme containing the section's range and lying
-over `W`. -/
-theorem section_closedImmersion_in_fiberProduct {S U Y : Scheme.{u}}
-    (f : U ⟶ S) (q : Y ⟶ S) [IsSeparated q]
-    (W : U.Opens) (V T : Y.Opens)
-    (e : W.toScheme ⟶ V.toScheme) [IsOpenImmersion e]
-    (p : V.toScheme ⟶ U) [IsProper p] (he : e ≫ p = W.ι)
-    (h : p ≫ f = V.ι ≫ q)
-    (gT : W.toScheme ⟶ T.toScheme)
-    (hgT : gT ≫ T.ι = e ≫ V.ι)
-    (hcross : W.ι ≫ f = gT ≫ (T.ι ≫ q))
-    (hET : Set.range e.base ⊆ Set.range (V.ι ⁻¹ᵁ T).ι)
-    (hTW : V.ι ⁻¹ᵁ T ≤ p ⁻¹ᵁ W) :
+    (p : V.toScheme ⟶ U) [IsProper p] (he : e ≫ p = W.ι) (h : p ≫ f = V.ι ≫ q)
+    (gT : W.toScheme ⟶ T.toScheme) (hgT : gT ≫ T.ι = e ≫ V.ι)
+    (hcross : W.ι ≫ f = gT ≫ (T.ι ≫ q)) (hTW : V.ι ⁻¹ᵁ T ≤ p ⁻¹ᵁ W) :
     IsClosedImmersion (pullback.lift W.ι gT hcross) := by
-  let s : W.toScheme ⟶ (V.ι ⁻¹ᵁ T).toScheme :=
-    IsOpenImmersion.lift (V.ι ⁻¹ᵁ T).ι e hET
-  have : IsClosedImmersion s :=
-    section_closedImmersion_in_open W p e he (V.ι ⁻¹ᵁ T)
-      (by simpa only [Scheme.Opens.range_ι] using hET) hTW
-  obtain ⟨g, hg, hgfst, hgsnd⟩ :=
-    proper_graph_restrict_closedImmersion f q V p h T
-  let : IsClosedImmersion g := hg
-  have hsg : s ≫ g = pullback.lift W.ι gT hcross := by
+  have hET : Set.range e.base ⊆ (V.ι ⁻¹ᵁ T : Set V.toScheme) := by
+    rintro _ ⟨w, rfl⟩
+    change (e ≫ V.ι).base w ∈ T
+    rw [← comp_base_apply_eq hgT]
+    exact (gT w).2
+  have := section_closedImmersion_in_open W p e he (V.ι ⁻¹ᵁ T) hET hTW
+  obtain ⟨g, hg, hgfst, hgsnd⟩ := proper_graph_restrict_closedImmersion f q V p h T
+  have hs : IsOpenImmersion.lift (V.ι ⁻¹ᵁ T).ι e (by simpa using hET) ≫ g =
+      pullback.lift W.ι gT hcross := by
     apply pullback.hom_ext
-    · calc
-        s ≫ g ≫ pullback.fst f (T.ι ≫ q) =
-            s ≫ (V.ι ⁻¹ᵁ T).ι ≫ p := by
-              simpa only [Category.assoc] using congrArg (fun k => s ≫ k) hgfst
-        _ = e ≫ p := by rw [← Category.assoc, IsOpenImmersion.lift_fac]
-        _ = W.ι := he
-        _ = pullback.lift W.ι gT hcross ≫ pullback.fst f (T.ι ≫ q) :=
-          (pullback.lift_fst _ _ _).symm
-    · have hsgT : s ≫ (V.ι ∣_ T) = gT := by
-        apply (cancel_mono T.ι).1
-        calc
-          (s ≫ (V.ι ∣_ T)) ≫ T.ι =
-              s ≫ (V.ι ⁻¹ᵁ T).ι ≫ V.ι := by
-                rw [Category.assoc, morphismRestrict_ι]
-          _ = e ≫ V.ι := by rw [← Category.assoc, IsOpenImmersion.lift_fac]
-          _ = gT ≫ T.ι := hgT.symm
-      calc
-        s ≫ g ≫ pullback.snd f (T.ι ≫ q) = s ≫ (V.ι ∣_ T) := by
-          simpa only [Category.assoc] using congrArg (fun k => s ≫ k) hgsnd
-        _ = gT := hsgT
-        _ = pullback.lift W.ι gT hcross ≫ pullback.snd f (T.ι ≫ q) :=
-          (pullback.lift_snd _ _ _).symm
-  rw [← hsg]
+    · rw [Category.assoc, hgfst, pullback.lift_fst, IsOpenImmersion.lift_fac_assoc, he]
+    · rw [Category.assoc, hgsnd, pullback.lift_snd, ← cancel_mono T.ι, Category.assoc,
+        morphismRestrict_ι, IsOpenImmersion.lift_fac_assoc, hgT]
+  rw [← hs]
   infer_instance
 
-/-- The section of a proper extension is a closed immersion into the open complement of the
-closure of the boundary, as soon as its range misses that closure. -/
-theorem section_closedImmersion_away_from_boundary {U Y : Scheme.{u}}
-    (W : U.Opens) (V : Y.Opens)
-    (e : W.toScheme ⟶ V.toScheme) [IsOpenImmersion e]
-    (p : V.toScheme ⟶ U) [IsProper p] (he : e ≫ p = W.ι)
-    (hsection : Disjoint (Set.range (e ≫ V.ι).base)
-      (closure (V.ι.base '' (p.base ⁻¹' ((W : Set U)ᶜ))))) :
-    let B : Set Y := V.ι.base '' (p.base ⁻¹' ((W : Set U)ᶜ))
-    let T : Y.Opens := ⟨(closure B)ᶜ, isClosed_closure.isOpen_compl⟩
-    ∃ hET : Set.range e.base ⊆ Set.range (V.ι ⁻¹ᵁ T).ι,
-      IsClosedImmersion (IsOpenImmersion.lift (V.ι ⁻¹ᵁ T).ι e hET) := by
-  let B : Set Y := V.ι.base '' (p.base ⁻¹' ((W : Set U)ᶜ))
-  let T : Y.Opens := ⟨(closure B)ᶜ, isClosed_closure.isOpen_compl⟩
-  have hET : Set.range e.base ⊆ (V.ι ⁻¹ᵁ T : Set V.toScheme) := by
-    rintro y ⟨w, rfl⟩
-    change V.ι.base (e.base w) ∉ closure B
-    exact Set.disjoint_left.mp hsection ⟨w, rfl⟩
-  have hTW : V.ι ⁻¹ᵁ T ≤ p ⁻¹ᵁ W := by
-    intro y hy
-    change p.base y ∈ (W : Set U)
-    by_contra hnot
-    exact (hy : V.ι.base y ∉ closure B) (subset_closure ⟨y, hnot, rfl⟩)
-  exact ⟨by simpa only [Scheme.Opens.range_ι] using hET,
-    section_closedImmersion_in_open W p e he (V.ι ⁻¹ᵁ T) hET hTW⟩
-
-/-- The source of a proper morphism to a Noetherian scheme is Noetherian. -/
+/-- A scheme proper over a Noetherian scheme is Noetherian. -/
 theorem isNoetherian_of_isProper {X S : Scheme.{u}}
     (f : X ⟶ S) [IsNoetherian S] [IsProper f] : IsNoetherian X := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have : CompactSpace X := (quasiCompact_iff_compactSpace f).mp inferInstance
   exact ⟨⟩
 
-/-- The lift of an open immersion through a blowup that is trivial over its
-range is again an open immersion. -/
-theorem isOpenImmersion_lift_admissibleBlowup
-    {U X X' : Scheme.{u}} (u : U ⟶ X) [IsOpenImmersion u]
-    (b : X' ⟶ X) (v : U ⟶ X')
-    (hb : DCAG.Blowup.IsAdmissibleBlowup u.opensRange b)
-    (hvb : v ≫ b = u) : IsOpenImmersion v := by
-  let O : X'.Opens := b ⁻¹ᵁ u.opensRange
-  have hrange : Set.range v.base ⊆ Set.range O.ι.base :=
-    range_subset_range_ι_preimage b u.opensRange v fun y => by
-      rw [comp_base_apply_eq hvb]
-      exact ⟨y, rfl⟩
-  let l : U ⟶ O.toScheme := IsOpenImmersion.lift O.ι v hrange
-  let m : O.toScheme ⟶ u.opensRange.toScheme := b ∣_ u.opensRange
-  have : IsIso m :=
-    AlgebraicGeometry.isIso_morphismRestrict_of_isAdmissibleBlowup u.opensRange b hb
-  have : IsOpenImmersion m := IsOpenImmersion.of_isIso _
-  have hlm : (l ≫ m) ≫ u.opensRange.ι = u :=
-    calc
-      (l ≫ m) ≫ u.opensRange.ι = l ≫ O.ι ≫ b := by
-        rw [Category.assoc, morphismRestrict_ι]
-      _ = v ≫ b := by rw [← Category.assoc, IsOpenImmersion.lift_fac]
-      _ = u := hvb
-  have : IsOpenImmersion ((l ≫ m) ≫ u.opensRange.ι) := by rw [hlm]; infer_instance
-  have : IsOpenImmersion (l ≫ m) :=
-    IsOpenImmersion.of_comp (l ≫ m) u.opensRange.ι
-  have : IsOpenImmersion l := IsOpenImmersion.of_comp l m
-  rw [← IsOpenImmersion.lift_fac O.ι v hrange]
-  infer_instance
-
-/-- A proper extension of `W` inside `V` is carried along a `V`-admissible blowup `c : Y' ⟶ Y`
-to a proper extension inside the inverse image of `V`, isomorphically and compatibly with all
-the structure morphisms. -/
-theorem transport_proper_extension_across_blowup {U Y Y' : Scheme.{u}}
-    (W : U.Opens) (V : Y.Opens)
-    (e : W.toScheme ⟶ V.toScheme) [IsOpenImmersion e]
-    (p : V.toScheme ⟶ U) [IsProper p] (he : e ≫ p = W.ι)
-    (c : Y' ⟶ Y) (hc : DCAG.Blowup.IsAdmissibleBlowup V c) :
-    ∃ (V' : Y'.Opens) (k : V'.toScheme ⟶ V.toScheme)
-      (e' : W.toScheme ⟶ V'.toScheme)
-      (p' : V'.toScheme ⟶ U),
-      V' = c ⁻¹ᵁ V ∧ IsIso k ∧ k ≫ V.ι = V'.ι ≫ c ∧
-      e' ≫ k = e ∧ p' = k ≫ p ∧
-      IsOpenImmersion e' ∧ IsProper p' ∧ e' ≫ p' = W.ι ∧
-      e' ≫ V'.ι ≫ c = e ≫ V.ι := by
-  let V' : Y'.Opens := c ⁻¹ᵁ V
-  let cV : V'.toScheme ⟶ V.toScheme := c ∣_ V
-  let : IsIso cV := AlgebraicGeometry.isIso_morphismRestrict_of_isAdmissibleBlowup V c hc
-  let e' : W.toScheme ⟶ V'.toScheme := e ≫ inv cV
-  let p' : V'.toScheme ⟶ U := cV ≫ p
-  have : IsOpenImmersion e' := by dsimp [e']; infer_instance
-  have : IsProper p' := by dsimp [p']; infer_instance
-  have he' : e' ≫ p' = W.ι := by simp [e', p', he]
-  have hcomm : e' ≫ V'.ι ≫ c = e ≫ V.ι := by
-    calc
-      e' ≫ V'.ι ≫ c = e' ≫ (V'.ι ≫ c) := by simp only
-      _ = e' ≫ (cV ≫ V.ι) := by rw [morphismRestrict_ι c V]
-      _ = e ≫ V.ι := by simp [e', Category.assoc]
-  have he'k : e' ≫ cV = e := by simp [e', Category.assoc]
-  exact ⟨V', cV, e', p', rfl, inferInstance,
-    morphismRestrict_ι c V, he'k, rfl,
-    inferInstance, inferInstance, he', hcomm⟩
-
-/-- The boundary of a proper extension is carried to the boundary of its transport along a
-blowup: the inverse image of the image of `p ⁻¹' T` is the image of `p' ⁻¹' T`. -/
-theorem preimage_image_transport {U Y Y' : Scheme.{u}}
-    (V : Y.Opens) (V' : Y'.Opens) (c : Y' ⟶ Y)
-    (hV' : V' = c ⁻¹ᵁ V) (k : V'.toScheme ⟶ V.toScheme) [IsIso k]
-    (hk : k ≫ V.ι = V'.ι ≫ c)
-    (p : V.toScheme ⟶ U) (p' : V'.toScheme ⟶ U) (hp : p' = k ≫ p)
-    (T : Set U) :
-    c.base ⁻¹' (V.ι.base '' (p.base ⁻¹' T)) =
-      V'.ι.base '' (p'.base ⁻¹' T) := by
-  subst hp
-  ext x
-  constructor
-  · rintro ⟨v, hvT, hvx⟩
-    have hxV : c.base x ∈ (V : Set Y) := by
-      rw [← hvx]
-      exact v.2
-    have hxV' : x ∈ (V' : Set Y') := by
-      rw [hV']
-      exact hxV
-    let x' : V'.toScheme := ⟨x, hxV'⟩
-    have hkx : k.base x' = v := by
-      apply V.ι.isOpenEmbedding.injective
-      exact (comp_base_apply_eq hk x').trans hvx.symm
-    refine ⟨x', ?_, rfl⟩
-    change p.base (k.base x') ∈ T
-    rwa [hkx]
-  · rintro ⟨x', hx'T, rfl⟩
-    refine ⟨k.base x', ?_, comp_base_apply_eq hk x'⟩
-    exact hx'T
-
-/-- An open subscheme which is a compact space is a compact subset. -/
+/-- The underlying set of a quasi-compact open subscheme is compact. -/
 private theorem isCompact_of_compactSpace_toScheme {X : Scheme.{u}} (U : X.Opens)
     [CompactSpace U.toScheme] : IsCompact (U : Set X) := by
   simpa [Scheme.Hom.coe_opensRange] using isCompact_univ.image U.ι.continuous
 
-/-- For a cover of a quasi-compact quasi-separated scheme by two quasi-compact opens, the
-inverse images of the two complements are disjoint closed constructible subsets. -/
+/-- Let a quasi-compact and quasi-separated scheme `X` be the union of two quasi-compact opens.  The
+inverse images of the two complements are closed, constructible and disjoint. -/
 theorem preimage_complements_closed_constructible_disjoint
     {X Y : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X] (p : Y ⟶ X)
     (U₁ U₂ : X.Opens) [QuasiCompact U₁.ι] [QuasiCompact U₂.ι]
@@ -555,8 +221,9 @@ theorem preimage_complements_closed_constructible_disjoint
     p.isConstructible_preimage (hconstructible U₁),
     p.isConstructible_preimage (hconstructible U₂), hdisjoint.preimage _⟩
 
-/-- Given a cover of `U` by two quasi-compact opens, a `V`-admissible blowup of the ambient
-scheme separates the closures of the two boundaries of a proper extension. -/
+/-- Let `V` be an open of `Y`, `p : V ⟶ U` a proper morphism and `U` the union of two quasi-compact
+opens.  There is a `V`-admissible blowup of `Y` in which the closures of the sets of points over the
+two complements are disjoint. -/
 theorem blowup_separates_proper_preimages_of_open_complements
     {S U Y : Scheme.{u}} [CompactSpace S] [QuasiSeparatedSpace S]
     [CompactSpace U] [QuasiSeparatedSpace U]
@@ -578,8 +245,8 @@ theorem blowup_separates_proper_preimages_of_open_complements
   exact AlgebraicGeometry.exists_isAdmissibleBlowup_disjoint_closures
     V hVcompact _ _ hsets.1 hsets.2.1 hsets.2.2.1 hsets.2.2.2.1 hsets.2.2.2.2
 
-/-- The range of the section of a proper extension is disjoint from the closure of the
-boundary: it is an open set disjoint from the boundary itself. -/
+/-- The image of a section of `p` over `W` does not meet the closure of the set of points of `V`
+that do not lie over `W`. -/
 theorem section_range_disjoint_boundary_closure
     {U Y : Scheme.{u}} (W : U.Opens) (V : Y.Opens)
     (e : W.toScheme ⟶ V.toScheme) (p : V.toScheme ⟶ U)
@@ -599,24 +266,9 @@ theorem section_range_disjoint_boundary_closure
     exact hzW (by rw [hzx, comp_base_apply_eq he]; exact x.2)
   exact hEB.closure_right hE
 
-/-- The part of `V` lying in the open complement of the closure of the boundary lies over
-`W`. -/
-theorem open_compl_closure_boundary_le_preimage
-    {U Y : Scheme.{u}} (W : U.Opens) (V : Y.Opens)
-    (p : V.toScheme ⟶ U) :
-    let B : Set Y := V.ι.base '' (p.base ⁻¹' ((W : Set U)ᶜ))
-    let T : Y.Opens := ⟨(closure B)ᶜ, isClosed_closure.isOpen_compl⟩
-    V.ι ⁻¹ᵁ T ≤ p ⁻¹ᵁ W := by
-  dsimp
-  intro y hy
-  change p.base y ∈ (W : Set U)
-  by_contra hnot
-  have hB : V.ι.base y ∈
-      V.ι.base '' (p.base ⁻¹' ((W : Set U)ᶜ)) := ⟨y, hnot, rfl⟩
-  exact hy (subset_closure hB)
-
-/-- The closed image of one boundary piece excludes the other boundary
-piece, provided the first projection pulls closure back to closure. -/
+/-- Let `B` be closed and disjoint from `C`.  If the inverse image of `A` under `p` lies in that of
+`B` under `q` and inverse images under `p` commute with the closure of `A`, then the inverse images
+of the closure of `A` and of `C` are disjoint. -/
 theorem disjoint_cross_boundary_of_closure_preimage
     {X Y Z : Scheme.{u}} (p : Z ⟶ X) (q : Z ⟶ Y)
     (A : Set X) (B C : Set Y) (hB : IsClosed B) (hBC : Disjoint B C)
@@ -626,8 +278,8 @@ theorem disjoint_cross_boundary_of_closure_preimage
   (hBC.preimage _).mono_left <|
     hclosure.trans <| (closure_mono hAB).trans (hB.preimage q.continuous).closure_subset
 
-/-- An isomorphism above a neighbourhood of a closure pulls that closure
-back inside the closure of the pulled-back set. -/
+/-- If `p` is an isomorphism over a neighbourhood of the closure of `A`, then the inverse image of
+the closure of `A` lies in the closure of the inverse image of `A`. -/
 theorem preimage_closure_subset_of_isIso_restrict
     {X Y : Scheme.{u}} (p : X ⟶ Y) (N : Y.Opens) (A : Set Y)
     (hAN : closure A ⊆ (N : Set Y)) [IsIso (p ∣_ N)] :
@@ -657,7 +309,7 @@ theorem preimage_closure_subset_of_isIso_restrict
     exact comp_base_apply_eq (morphismRestrict_ι p N) z' ▸ hz'
   exact closure_mono hsub hXcl
 
-/-- An isomorphism on an open has at most one point over each point of that open. -/
+/-- A morphism that is an isomorphism over the open `N` is injective on the inverse image of `N`. -/
 theorem injOn_preimage_of_isIso_restrict
     {X Y : Scheme.{u}} (p : X ⟶ Y) (N : Y.Opens) [IsIso (p ∣_ N)] :
     Set.InjOn p.base (p.base ⁻¹' (N : Set Y)) := by
@@ -672,8 +324,8 @@ theorem injOn_preimage_of_isIso_restrict
     exact hxy
   exact congrArg Subtype.val ((p ∣_ N).isOpenEmbedding.injective hxy')
 
-/-- If the first projection is injective near a boundary set, points of the
-scheme-theoretic image over that set come from any family covering it. -/
+/-- Let `p` be injective over `N`, `B ⊆ N` and every point of `B` the image of some `a w`.  If `q`
+maps the `a w` over `B` to `C`, then `q` maps the inverse image of `B` to `C`. -/
 theorem preimage_subset_of_injOn_and_range
     {X Y Z W : Type*} (p : Z → X) (q : Z → Y) (a : W → Z)
     (B : Set X) (C : Set Y) (N : Set X)
@@ -689,8 +341,10 @@ theorem preimage_subset_of_injOn_and_range
   rw [← haz]
   exact hmap haw
 
-/-- Boundary separation on the second factor pulls back to the image once the
-first projection is an isomorphism near the closure of its boundary. -/
+/-- Let `p : Z ⟶ X` be an isomorphism over a neighbourhood of the closure of `B` and `q : Z ⟶ Y`.
+Suppose that `B` lies in the image of `a : W ⟶ Z` and that `q` maps the points of `W` over `B` to
+the closure of `C`.  If the closures of `C` and `D` are disjoint, then so are the inverse images of
+the closures of `B` and `D`. -/
 theorem disjoint_image_boundaries_of_isIso_near_closure
     {X Y Z W : Scheme.{u}} (p : Z ⟶ X) (q : Z ⟶ Y) (a : W ⟶ Z)
     (N : X.Opens) (B : Set X) (C D : Set Y)
@@ -710,7 +364,8 @@ theorem disjoint_image_boundaries_of_isIso_near_closure
     (closure D) isClosed_closure hdisj hpre
     (preimage_closure_subset_of_isIso_restrict p N B hBN)
 
-/-- Precomposing with an isomorphism preserves being an isomorphism over an open. -/
+/-- If `p` is an isomorphism over `U` and `e` an isomorphism, then `e ≫ p` is an isomorphism over
+`U`. -/
 theorem isIso_restrict_of_iso_over {X Y Z : Scheme.{u}}
     (e : X ≅ Y) (p : Y ⟶ Z) (U : Z.Opens)
     [IsIso (p ∣_ U)] : IsIso ((e.hom ≫ p) ∣_ U) := by
@@ -720,5 +375,3 @@ theorem isIso_restrict_of_iso_over {X Y Z : Scheme.{u}}
   exact IsIso.comp_isIso' he inferInstance
 
 end DCAG.Compactification
-
-end

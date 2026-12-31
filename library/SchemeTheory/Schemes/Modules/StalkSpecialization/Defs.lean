@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Topology.Sheaves.CommRingCat
+public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.SheavesOnSpaces.Category.ModuleCat.Sheaf.PullbackStalkColimit
 
 /-!

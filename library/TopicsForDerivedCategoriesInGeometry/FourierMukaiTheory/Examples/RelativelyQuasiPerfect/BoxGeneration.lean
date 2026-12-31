@@ -3,6 +3,29 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
 import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
@@ -39,8 +62,6 @@ open _root_.AlgebraicGeometry AlgebraicGeometry.Space
 open DCAG.RelativelyQuasiPerfect
 open DCAG.AlgebraicSpace
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
   AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
@@ -89,7 +110,7 @@ theorem isCompactGeneratorQc_boxObj_of_factorization_nonVacuity
     (𝟙 X) (𝟙 X) hXqs hXqc hXqs hXqc hXqs P P hP hP
     (𝟙 X) (isEtale_id B S hS X.1) (AlgebraicSpace.isSurjective_id X) hXqc hXqs (𝟙 X) (𝟙 X)
     (isOpenImmersion_of_isIso B S hS (𝟙 X.1))
-      ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal
+      ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS)
         X.2 hXqs hXqc _)
     (isAffineHom_id X.1) rfl⟩
 
@@ -116,10 +137,9 @@ theorem isZero_of_orthogonal_box_unit_iff_nonVacuity
   obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc X hXqc hXqs
   obtain ⟨hWqc, hWqs⟩ := pullback_isQcqs (𝟙 X) (𝟙 X) hXqs hXqc hXqs hXqc hXqs
   exact ⟨P, hP, isZero_of_orthogonal_box_unit_iff (𝟙 X) (𝟙 X) (qcObj P) hP.2
-    ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal X.2
+    ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2
       hXqs hWqc _)
       ((AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
-        B.contains_terminal
       (pullback (𝟙 X) (𝟙 X)).2 hWqs _)⟩
 
 end DCAG.Examples

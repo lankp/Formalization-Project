@@ -2,13 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/HomogeneousQuotient/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.RingTheory.GradedAlgebra.RingHom
 public import SchemeTheory.Divisors.HomogeneousQuotient.Defs
-public import Mathlib.RingTheory.GradedAlgebra.Homogeneous.Maps
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Scheme
 
 /-!
 # The quotient map of a homogeneous ideal as a graded ring homomorphism
@@ -21,13 +21,13 @@ commutes with taking graded components. For `ℕ`-graded `A`, `projQuotient` is 
 
 ## Main definitions
 
-* `DCAG.RingTheory.HomogeneousQuotient.quotientMk`: the quotient map as a bundled graded ring
-  homomorphism `𝒜 →+*ᵍ quotientGrading 𝒜 I`.
+* `DCAG.RingTheory.HomogeneousQuotient.quotientMk`: the quotient map `A → A ⧸ I`, for `I` a
+  homogeneous ideal, as a graded ring homomorphism `𝒜 →+*ᵍ quotientGrading 𝒜 I`
 
 ## Main results
 
-* `DCAG.RingTheory.HomogeneousQuotient.surjective_gradedAddHom_quotientMk`: the quotient map
-  is surjective in every degree.
+* `DCAG.RingTheory.HomogeneousQuotient.surjective_gradedAddHom_quotientMk`: the quotient map is
+  surjective in every degree: the degree-`i` piece of `A ⧸ I` is by construction the image of `𝒜 i`
 
 ## References
 

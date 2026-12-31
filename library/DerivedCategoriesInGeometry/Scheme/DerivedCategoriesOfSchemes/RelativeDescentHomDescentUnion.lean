@@ -2,44 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativeDescentHomDescentUnion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentHomDescentExtensionByZero
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentHomDescentTriangle
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentMayerVietorisStageCover
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentPerfectInduction
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentSituationIso
-public import Preliminaries.CohomologyOfSheaves.MayerVietoris.ExtSequence
 
 /-!
-# The union step of Stacks 0DI7 through the Mayer--Vietoris triangle
+# Descent of derived morphisms: induction on quasi-compact opens
 
-For a ringed space covered by two opens `U` and `V`, every object `E` of the derived category
-sits in the distinguished triangle of Stacks 08BU
-
-  `j_{U∩V!}(E|_{U∩V}) ⟶ j_{U!}(E|_U) ⊕ j_{V!}(E|_V) ⟶ E ⟶ j_{U∩V!}(E|_{U∩V})[1]`.
-
-This file reads that triangle at the concrete derived functors `D(j^*) ⋙ D(j_!)` and uses it
-for the union step of the induction of Stacks 08DR in the proof of Stacks 0DI7: the conclusion of
-0DI7 for the shifts of a first argument, on the restrictions to two quasi-compact opens `U₀`, `V₀`
-of `X₀` and to their intersection, gives it on the restriction to `U₀ ∪ V₀`. On `U₀ ∪ V₀` the
-triangle has third vertex the restriction of the first argument, and the conclusion at an
-extension by zero `j_{A!}(E|_A)` is the conclusion on `A`.
+In the relative descent situation of [Stacks, Tag 0DI6], descent of derived morphisms on the
+restrictions to quasi-compact opens `U₀`, `V₀` and `U₀ ∩ V₀` of `X₀`, for all shifts of the first
+argument, gives it on the restriction to `U₀ ∪ V₀`, by the distinguished triangle
+`j_!(E|_{U∩V}) ⟶ j_!(E|_U) ⊕ j_!(E|_V) ⟶ E` of [Stacks, Tag 08BU].  So by induction on quasi-compact
+opens, [Stacks, Tag 08DR], it holds on `X₀` if it holds on the affine opens lying over an affine
+open of `S₀`.
 
 ## Main results
 
 * `DCAG.ExtensionByZero.exists_distTriang_derivedExtensionRestriction`: the triangle of
-  Stacks 08BU at the concrete derived functors of extension by zero of a restriction.
-* `DCAG.ExtensionByZero.derivedExtensionRestrictionShiftIso`: extension by zero of the
-  restriction commutes with the shift.
-* `AlgebraicGeometry.RelativeDescentSituation.restrictHomDescent_shift_sup`: **the union step.**
+  [Stacks, Tag 08BU].
+* `AlgebraicGeometry.RelativeDescentSituation.restrictHomDescent_shift_sup`: the step from `U₀`,
+  `V₀` and `U₀ ∩ V₀` to `U₀ ∪ V₀`.
+* `homDescent_of_restrictHomDescent_shift_isAffineOpenOverAffine` in
+  `AlgebraicGeometry.RelativeDescentSituation`: the reduction to affine opens.
 
 ## References
 
-* [Stacks Project, Tag 08BU](https://stacks.math.columbia.edu/tag/08BU)
+* [Stacks Project, Tag 0DI6](https://stacks.math.columbia.edu/tag/0DI6)
 * [Stacks Project, Tag 0DI7](https://stacks.math.columbia.edu/tag/0DI7)
+* [Stacks Project, Tag 08BU](https://stacks.math.columbia.edu/tag/08BU)
+* [Stacks Project, Tag 08DR](https://stacks.math.columbia.edu/tag/08DR)
 -/
 
 @[expose] public noncomputable section
@@ -55,8 +50,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 
-/-- **The Mayer--Vietoris triangle of Stacks 08BU at the concrete derived functors.** For two
-opens `U` and `V` covering `X` and an object `E` of `D(𝒪_X)` there is a distinguished triangle
+/-- **The Mayer--Vietoris triangle, [Stacks, Tag 08BU].**  For two opens `U` and `V` covering `X`
+and an object `E` of `D(𝒪_X)` there is a distinguished triangle
 `j_{U∩V!}(E|_{U∩V}) ⟶ j_{U!}(E|_U) ⊕ j_{V!}(E|_V) ⟶ E ⟶ j_{U∩V!}(E|_{U∩V})[1]`. -/
 theorem exists_distTriang_derivedExtensionRestriction (U V : Opens X) (hUV : U ⊔ V = ⊤)
     (E : DerivedCategory (SheafOfModules.{u} O)) :
@@ -74,7 +69,7 @@ theorem exists_distTriang_derivedExtensionRestriction (U V : Opens X) (hUV : U �
     (derivedExtensionRestrictionFactorsh O (U ⊓ V)).inv
   exact ⟨_, _, _, hT E⟩
 
-/-- Extension by zero of the restriction to an open commutes with the shift. -/
+/-- The isomorphism `j_!((E⟦n⟧)|_U) ≅ (j_!(E|_U))⟦n⟧`. -/
 def derivedExtensionRestrictionShiftIso (U : Opens X)
     (E : DerivedCategory (SheafOfModules.{u} O)) (n : ℤ) :
     (derivedExtensionRestriction O U).obj (E⟦n⟧) ≅
@@ -91,8 +86,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] (D : RelativeDescentSituation.{u, u} I)
 
-/-- The conclusion of Stacks 0DI7 on a quasi-compact open depends only on the isomorphism class
-of the first argument. -/
+/-- Descent of derived morphisms on a quasi-compact open is invariant under an isomorphism of the
+first argument. -/
 theorem restrictHomDescent_of_iso_fst
     {M M' : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.left.toRingedSpace))}
     (e : M ≅ M') (L : DerivedCategory (SheafOfModules.{u}
@@ -102,7 +97,7 @@ theorem restrictHomDescent_of_iso_fst
   (D.restrict U₀ hU₀).homDescent_of_iso_fst _
     ((derivedPullback U₀.ι.toLRSHom.toShHom).mapIso e) h
 
-/-- The preimage of a quasi-compact open `U₀ ⊆ W₀` in `W₀` is quasi-compact. -/
+/-- For opens `U₀ ≤ W₀` with `U₀` quasi-compact, the preimage of `U₀` in `W₀` is quasi-compact. -/
 theorem isCompact_preimage_ι {X : Scheme.{u}} {U₀ W₀ : X.Opens}
     (hU₀ : IsCompact (U₀ : Set X)) (hUW : U₀ ≤ W₀) :
     IsCompact ((W₀.ι ⁻¹ᵁ U₀ : (W₀ : Scheme.{u}).Opens) : Set W₀.toScheme) := by
@@ -110,7 +105,8 @@ theorem isCompact_preimage_ι {X : Scheme.{u}} {U₀ W₀ : X.Opens}
   rw [Scheme.Opens.range_ι]
   exact hUW
 
-/-- The conclusion of Stacks 0DI7 for all shifts of a first argument passes to biproducts. -/
+/-- If derived morphisms out of every shift of `X` and `Y` descend, then so do those out of every
+shift of `X ⊞ Y`. -/
 theorem homDescent_shift_biprod (X Y L : DerivedCategory (SheafOfModules.{u}
       (structureSheafRing D.X₀.left.toRingedSpace)))
     (hX : ∀ n : ℤ, D.HomDescent (X⟦n⟧) L) (hY : ∀ n : ℤ, D.HomDescent (Y⟦n⟧) L) (n : ℤ) :
@@ -124,8 +120,9 @@ theorem homDescent_shift_biprod (X Y L : DerivedCategory (SheafOfModules.{u}
 variable (K₀ L₀ : DerivedCategory (SheafOfModules.{u}
   (structureSheafRing D.X₀.left.toRingedSpace)))
 
-/-- The conclusion of Stacks 0DI7, on `U₀ ∪ V₀`, at the extension by zero from the open cut out
-by a quasi-compact `U₀ ≤ U₀ ∪ V₀` of the shifted restriction of the first argument. -/
+/-- For quasi-compact opens `U₀ ≤ W₀`, descent of derived morphisms `K₀⟦n⟧ ⟶ L₀` on `U₀` gives
+descent on `W₀` of derived morphisms out of the `n`-th shift of the extension by zero of `K₀|_{U₀}`.
+-/
 theorem homDescent_restrict_derivedExtensionRestriction_shift {U₀ W₀ : D.X₀.left.Opens}
     (hU₀ : IsCompact (U₀ : Set D.X₀.left)) (hW₀ : IsCompact (W₀ : Set D.X₀.left))
     (hUW : U₀ ≤ W₀) (n : ℤ) (h : D.RestrictHomDescent (K₀⟦n⟧) L₀ U₀ hU₀) :
@@ -143,12 +140,9 @@ theorem homDescent_restrict_derivedExtensionRestriction_shift {U₀ W₀ : D.X�
   exact (D.restrict W₀ hW₀).homDescent_of_iso_fst _
     (derivedExtensionRestrictionShiftIso _ _ _ n) h₃
 
-/-- **The union step of the induction of Stacks 08DR for Stacks 0DI7.** If the conclusion of
-the tag holds for every shift of the first argument on the restrictions to quasi-compact opens
-`U₀`, `V₀` and `U₀ ∩ V₀`, then it holds for every shift of the first argument on the restriction
-to `U₀ ∪ V₀`. The Mayer--Vietoris triangle of Stacks 08BU on `U₀ ∪ V₀` exhibits the restriction
-of the first argument as the third vertex of a triangle whose other vertices are extensions by
-zero from the three opens. -/
+/-- **Descent of derived morphisms on a union.**  If derived morphisms out of every shift of `K₀`
+descend on the quasi-compact opens `U₀`, `V₀` and `U₀ ∩ V₀` of `X₀`, then they descend on
+`U₀ ∪ V₀`. -/
 theorem restrictHomDescent_shift_sup (U₀ V₀ : D.X₀.left.Opens)
     (hU₀ : IsCompact (U₀ : Set D.X₀.left)) (hV₀ : IsCompact (V₀ : Set D.X₀.left))
     (hinf : IsCompact ((U₀ ⊓ V₀ : D.X₀.left.Opens) : Set D.X₀.left))
@@ -164,22 +158,22 @@ theorem restrictHomDescent_shift_sup (U₀ V₀ : D.X₀.left.Opens)
     ((derivedPullback (U₀ ⊔ V₀).ι.toLRSHom.toShHom).obj K₀)
   have h₁ : ∀ m : ℤ, (D.restrict (U₀ ⊔ V₀) hsup).HomDescent
       ((Triangle.mk f g h).obj₁⟦m⟧) ((derivedPullback (U₀ ⊔ V₀).ι.toLRSHom.toShHom).obj L₀) :=
-    fun m => D.homDescent_restrict_derivedExtensionRestriction_shift K₀ L₀ hinf hsup
+    fun m ↦ D.homDescent_restrict_derivedExtensionRestriction_shift K₀ L₀ hinf hsup
       (inf_le_left.trans le_sup_left) m (hC m)
   have h₂ : ∀ m : ℤ, (D.restrict (U₀ ⊔ V₀) hsup).HomDescent
       ((Triangle.mk f g h).obj₂⟦m⟧) ((derivedPullback (U₀ ⊔ V₀).ι.toLRSHom.toShHom).obj L₀) :=
-    fun m => (D.restrict (U₀ ⊔ V₀) hsup).homDescent_shift_biprod _ _ _
-      (fun k => D.homDescent_restrict_derivedExtensionRestriction_shift K₀ L₀ hU₀ hsup le_sup_left
+    fun m ↦ (D.restrict (U₀ ⊔ V₀) hsup).homDescent_shift_biprod _ _ _
+      (fun k ↦ D.homDescent_restrict_derivedExtensionRestriction_shift K₀ L₀ hU₀ hsup le_sup_left
         k (hU k))
-      (fun k => D.homDescent_restrict_derivedExtensionRestriction_shift K₀ L₀ hV₀ hsup le_sup_right
+      (fun k ↦ D.homDescent_restrict_derivedExtensionRestriction_shift K₀ L₀ hV₀ hsup le_sup_right
         k (hV k)) m
   exact (D.restrict (U₀ ⊔ V₀) hsup).homDescent_of_iso_fst _
     (((derivedPullback (U₀ ⊔ V₀).ι.toLRSHom.toShHom).commShiftIso n).app K₀).symm
     ((D.restrict (U₀ ⊔ V₀) hsup).homDescent_shift_obj₃ _ _ hT h₁ h₂ n)
 
-/-- **The induction of Stacks 08DR for Stacks 0DI7, run on the shifts of the first argument.**
-If the conclusion of the tag holds for every shift of `K₀` on the restriction to every affine open
-of `X₀` lying over an affine open of `S₀`, then it holds for `K₀` and `L₀` themselves. -/
+/-- **Reduction of descent of derived morphisms, [Stacks, Tag 0DI7], to affine opens.**  If derived
+morphisms out of every shift of `K₀` descend on each affine open of `X₀` lying over an affine open
+of `S₀`, then derived morphisms `K₀ ⟶ L₀` descend. -/
 theorem homDescent_of_restrictHomDescent_shift_isAffineOpenOverAffine
     (haffine : ∀ (V₀ : D.X₀.left.Opens) (hV₀ : IsAffineOpen V₀),
       D.IsAffineOpenOverAffine V₀ → ∀ n : ℤ, D.RestrictHomDescent (K₀⟦n⟧) L₀ V₀ hV₀.isCompact) :
@@ -193,11 +187,11 @@ theorem homDescent_of_restrictHomDescent_shift_isAffineOpenOverAffine
       D.RestrictHomDescent (K₀⟦n⟧) L₀ W h := by
     intro W hW
     refine _root_.DCAG.AlgebraicGeometry.CompactOpenInduction.of_isCompact_of_basis
-      (P := fun W => ∀ (h : IsCompact (W : Set D.X₀.left)) (n : ℤ),
+      (P := fun W ↦ ∀ (h : IsCompact (W : Set D.X₀.left)) (n : ℤ),
         D.RestrictHomDescent (K₀⟦n⟧) L₀ W h)
-      (Q := fun W => D.IsAffineOpenOverAffine W) D.isAffineOpenOverAffine_bot
-      (fun _ _ hle hQ => D.isAffineOpenOverAffine_mono hle hQ)
-      D.exists_isAffineOpen_isAffineOpenOverAffine (fun V hV hQ _ => haffine V hV hQ) ?_
+      (Q := fun W ↦ D.IsAffineOpenOverAffine W) D.isAffineOpenOverAffine_bot
+      (fun _ _ hle hQ ↦ D.isAffineOpenOverAffine_mono hle hQ)
+      D.exists_isAffineOpen_isAffineOpenOverAffine (fun V hV hQ _ ↦ haffine V hV hQ) ?_
       W hW hW
     intro U V hU hV hVQ hPU hPV hPinf hsupc
     have hinf : IsCompact ((U ⊓ V : D.X₀.left.Opens) : Set D.X₀.left) :=

@@ -2,61 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/GorensteinFieldExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.RingTheory.Localization.Submodule
 public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Relative
-public import Preliminaries.CommutativeAlgebra.EssFiniteType.TensorLocalization
+import Preliminaries.CommutativeAlgebra.EssFiniteType.TensorLocalization
 public import Preliminaries.MoreOnAlgebra.Dualizing.GorensteinLocalCompleteIntersection
-public import Preliminaries.MoreOnAlgebra.Dualizing.GorensteinLocalization
+import Preliminaries.MoreOnAlgebra.Dualizing.GorensteinLocalization
 
 /-!
-# Gorensteinness after a finitely generated extension of the ground field
+# Gorenstein algebras after an extension of the ground field
 
-Let `k` be a field, let `R` be a Noetherian `k`-algebra and let `K/k` be a field extension which
-is finitely generated as a field extension. This file proves that if `R` is Gorenstein then so is
-`R ⊗_k K`.
+Let `R` be a Gorenstein algebra over a field `k` and `K/k` a finitely generated extension of fields.
+Then `R ⊗_k K` is Gorenstein.
 
 ## Main results
 
-* `Dualizing.isGorensteinRing_tensorProduct_of_essFiniteType_fieldExtension` — Tag 0BJN,
-  clause (A): a Noetherian Gorenstein algebra over a field stays Gorenstein after base change
-  along a finitely generated field extension of the ground field.
-
-This file proves clause (A) only. Clauses (B), (C), (D) and (E) of Tag 0BJN, and the conjunction
-of all five that carries the tag whole, are in
-`library/DerivedCategoriesInGeometry/Scheme/DualizingComplexes/GorensteinFormalFibreAxioms.lean`.
-
-## The argument
-
-Write `K` as a localization of a `k`-subalgebra `C ⊆ K` which is a global complete intersection
-over `k`, in such a way that `R ⊗_k K` is a localization of `R ⊗_k C`
-(`DCAG.EssFiniteType.exists_isGlobalCompleteIntersectionOver_isLocalization_tensorProduct`).
-A global complete intersection over a field is a relative global complete intersection over that
-field, and that property is stable under base change along `k → R`, so `R → R ⊗_k C` is a
-relative global complete intersection, hence a local complete intersection ring map. Tag 0DWA
-then makes `R ⊗_k C` Gorenstein, and `R ⊗_k K` is Gorenstein because Gorensteinness passes to
-localizations.
+* `Dualizing.isGorensteinRing_tensorProduct_of_essFiniteType_fieldExtension`: the statement above.
 
 ## Implementation notes
 
-Noetherianness of `R ⊗_k K` is not a hypothesis but a consequence: `K` is essentially of finite
-type over `k`, hence `R ⊗_k K` is essentially of finite type over the Noetherian ring `R`. Since
-`Dualizing.IsGorensteinRing` cannot be spelled without it, the instance is supplied by a `letI`
-inside the statement, as in `Dualizing.isGorensteinRing_of_isLocalization`.
-
-The three rings `k`, `R` and `K` live in three independent universes. The intermediate ring
-`R ⊗_k C` shares the universe `max v w` of `R ⊗_k K`, because `C` is a subalgebra of `K`, so the
-single-universe hypothesis of `Dualizing.isGorensteinRing_of_isLocalization` is met without
-collapsing any universe of the statement.
-
-Neither the `C`-algebra structure on `R ⊗_k C` nor the `(R ⊗_k C)`-algebra structure on `R ⊗_k K`
-is a global instance: the first is `Algebra.TensorProduct.rightAlgebra`, made a local instance
-below, and the second is existentially quantified in
-`DCAG.EssFiniteType.exists_isGlobalCompleteIntersectionOver_isLocalization_tensorProduct`.
+That `R ⊗_k K` is Noetherian follows; it is a `letI` in the statement, since `IsGorensteinRing`
+needs it. The four other axioms of a formal fibre property are in
+`DerivedCategoriesInGeometry.Scheme.DualizingComplexes.GorensteinFormalFibreAxioms`.
 
 ## References
 
@@ -75,15 +44,10 @@ namespace Dualizing
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- **Stacks Project, Tag 0BJN, clause (A).** Let `k` be a field, `R` a Noetherian `k`-algebra and
-`K/k` an extension of fields which is finitely generated as a field extension. If `R` is
-Gorenstein, then `R ⊗_k K` is Gorenstein.
-
-The extension `K/k` is a localization of a global complete intersection `C` over `k`; base
-changing `C` along `k → R` gives a relative global complete intersection `R → R ⊗_k C`, so
-`R ⊗_k C` is Gorenstein by Tag 0DWA, and `R ⊗_k K` is a localization of `R ⊗_k C`. -/
+/-- Let `R` be a Gorenstein algebra over a field `k` and `K/k` a finitely generated extension of
+fields. Then `R ⊗_k K` is Gorenstein. -/
 @[stacks 0BJN "gorenstein_field_extension"]
-public theorem isGorensteinRing_tensorProduct_of_essFiniteType_fieldExtension
+theorem isGorensteinRing_tensorProduct_of_essFiniteType_fieldExtension
     {k : Type u} {R : Type v} {K : Type w}
     [Field k] [CommRing R] [Field K] [Algebra k R] [Algebra k K]
     [IsNoetherianRing R] [Algebra.EssFiniteType k K]
@@ -109,5 +73,3 @@ public theorem isGorensteinRing_tensorProduct_of_essFiniteType_fieldExtension
     (Algebra.algebraMapSubmonoid (R ⊗[k] C) M) (R ⊗[k] K)
 
 end Dualizing
-
-end

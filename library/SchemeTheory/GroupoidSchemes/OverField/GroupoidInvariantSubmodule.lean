@@ -2,21 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/OverField/GroupoidInvariantSubmodule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.CardinalGeneratedColimit.Basic
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Connected
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.Coherence
+public import SchemeTheory.CohomologyOfSchemes.CoherentAbelian.HigherDirectImage
+public import SchemeTheory.MoreOnFlatness.PureModules.Purity
 public import SchemeTheory.Descent.SectionsPullbackComparison.GeneratingFamily
-public import Mathlib.CategoryTheory.Abelian.Basic
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.AbelianImages
-public import Mathlib.CategoryTheory.Preadditive.Biproducts
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
-public import SchemeTheory.GroupoidSchemes.Pullback
-public import SchemeTheory.MoreOnGroupoidSchemes.OverPullback
 public import SchemeTheory.GroupoidSchemes.Modules.CoherentPullbackPushforward
-public import SchemeTheory.Schemes.QcohLimits.Basic
+public import SchemeTheory.PropertiesOfSchemes.CardinalGeneratedColimit.Basic
+public import SchemeTheory.PropertiesOfSchemes.GabberResult.Colimit
 
 /-!
 # Invariant submodules of a quasi-coherent module on a groupoid scheme
@@ -27,70 +28,25 @@ satisfies the cocycle and identity conditions.  A *submodule* of `(F, α)` is a 
 `𝒢 ⊆ F` with `α(t^*𝒢) = s^*𝒢` inside `s^*F`; flatness of `s` and `t` makes the two pullbacks
 exact, so they preserve subsheaves and the condition is meaningful.
 
-This file produces such submodules.  A candidate subsheaf is described, as in Gabber's theorem
-for a single scheme, by a compatible family of submodules `N V ⊆ Γ(F, V)` indexed by the affine
-opens `V` of `U` (`DCAG.AlgebraicGeometry.GabberColimit.IsCompatible`), and the extra condition
-imposed by `α` is `IsInvariant`: for affine opens `V`, `V'` of `U` and an affine open `W` of `R`
-with `W ⊆ t⁻¹V` and `W ⊆ s⁻¹V'`, the descent morphism carries the pullbacks along `t` of the
-sections in `N V` into the span of the pullbacks along `s` of the sections in `N V'`.  Over such a
-triple `Γ(t^*F, W)` is `Γ(R, W) ⊗_{Γ(U, V)} Γ(F, V)` (Stacks 01I9), so this is the condition on
-`N_i ⊗_{A_i, t} B_{ijk}` which the source writes down.
-
-Two things are then proved.  *Invariance implies that `α` restricts*: the subsheaf cut out by an
-invariant compatible family carries a descent morphism, satisfying the cocycle and identity
-conditions, for which the inclusion is a morphism of quasi-coherent modules on the groupoid
-scheme.  Only the inclusion `α(t^*𝒢) ⊆ s^*𝒢` is needed for this, the reverse inclusion being a
-consequence of the cocycle condition through
-`DCAG.Groupoids.GroupoidScheme.QuasicoherentModule.alpha_isIso`.  And *invariant families exist
-in abundance*: a bounded family of sections is contained in a bounded family whose spans are
-compatible and invariant, by the source's closure construction run over the affine opens of `U`
-together with the affine opens of `R`.
+A subsheaf of `F` is described by a compatible family of submodules `N V ⊆ Γ(F, V)` indexed by the
+affine opens `V` of `U`.  The family is invariant when, for affine opens `V`, `V'` of `U` and an
+affine open `W` of `R` with `W ⊆ t⁻¹V` and `W ⊆ s⁻¹V'`, the morphism `α` carries the pullbacks along
+`t` of the sections in `N V` into the span of the pullbacks along `s` of the sections in `N V'`.
+Then `α` restricts to the subsheaf, and every bounded family of sections is contained in a bounded
+family whose spans are compatible and invariant.
 
 ## Main results
 
 * `exists_bounded_closure`: a family of sets of size at most `κ` is contained in one of size at
-  most `κ` which is closed under a family of at most `κ` enlargement operators at each index, each
-  producing at most `κ` new elements from a single old one.  This is the cardinal arithmetic of
-  the source's `𝒮 ↦ 𝒮'` iteration, in the form in which the compatibility and the invariance
-  conditions are closed off simultaneously.
+  most `κ` which is closed under a family of at most `κ` enlargement operators at each index.
 * `isBasis_affineOpens_over₂`: the affine opens of a scheme which lie over an affine open under
-  each of two given morphisms form a basis of its topology.  This is what makes the invariance
-  condition, imposed only on such triples, say something about all of `s^*F`.
+  each of two given morphisms form a basis of its topology.
 * `IsTransitionInvariant` and `transition_comp_cokernelπ_eq_zero`: the invariance condition and
-  the vanishing it implies, for an arbitrary pair of morphisms `t s : R ⟶ U` and an arbitrary
-  morphism `α : t^*F ⟶ s^*F`, with no groupoid structure.
-* `exists_bounded_invariant_compatible_family`: **the closure step**, producing the invariant
-  compatible family of bounded spans.  It uses only `t`, `s` and `α`.
+  the vanishing it implies, for morphisms `t s : R ⟶ U` and `α : t^*F ⟶ s^*F`.
+* `exists_bounded_invariant_compatible_family`: the invariant compatible family of bounded spans.
 * `exists_transitionInvariant_mono_of_section`: for `κ` infinite dominating the numbers of affine
   opens of `U` and of `R` and `s` flat, every section of `F` over an open lies in a `κ`-generated
-  quasi-coherent submodule to which `α` restricts.  No cocycle condition is used; this is the form
-  in which the closure step is transported to a groupoid in algebraic spaces.
-
-## Implementation notes
-
-The descent morphism on the subsheaf is obtained from `CategoryTheory.Abelian.monoLift`: the
-composite `t^*𝒢 → t^*F → s^*F → coker(s^*𝒢 → s^*F)` is zero, so the middle composite factors
-through the monomorphism `s^*𝒢 → s^*F`.  No exactness of `s^*` is needed for the factorisation
-itself — a monomorphism in an abelian category is the kernel of its cokernel — only the fact that
-`s^*` carries the inclusion of the subsheaf to a monomorphism, which is where flatness of `s` is
-used.  That the composite vanishes is checked on sections, over the affine opens of `R` lying over
-affine opens of `U` along both `s` and `t`: there `Γ(t^*𝒢, W)` is spanned by the pullbacks of the
-sections of `𝒢` over the affine open below (`AlgebraicGeometry.span_pullbackSection_eq_top`), so
-the invariance condition is exactly what is needed, and such opens form a basis.
-
-The cocycle and the identity conditions for the restricted descent morphism are deduced from those
-of `α` by cancelling the monomorphism `(c ≫ s)^*𝒢 → (c ≫ s)^*F` resp. `𝒢 → F`, using the
-naturality of `DCAG.Groupoids.reindexHom`,
-`DCAG.Groupoids.GroupoidScheme.successiveDescent` and
-`DCAG.Groupoids.GroupoidScheme.identityDescent` in the module.  Flatness of `c ≫ s` is the
-instance `DCAG.Groupoids.GroupoidScheme.flat_comp_source`.
-
-The three enlargement operators of the closure are collected into one sum type `InvArrow`, whose
-summands are the restriction of a section to a smaller affine open, the finite set of sections
-over a larger affine open generating a given section over a smaller one, and the finite set of
-sections over `V'` whose pullbacks along `s` generate the image under `α` of the pullback along `t`
-of a given section over `V`.  They are packaged as top-level definitions `invSrc` and `invGen`
-rather than inlined, so that the dependent types of the closure lemma reduce by iota.
+  quasi-coherent submodule to which `α` restricts.
 
 ## References
 
@@ -102,7 +58,6 @@ rather than inlined, so that the dependent types of the closure lemma reduce by 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite AlgebraicGeometry
-open DCAG.Groupoids DCAG.Groupoids.GroupoidScheme
 open DCAG.AlgebraicGeometry.CardinalGeneration
 open DCAG.AlgebraicGeometry.GabberColimit
 
@@ -129,7 +84,7 @@ private theorem mk_le_of_subsingleton_of_aleph0_le {A : Type u} {κ : Cardinal.{
     (hκ : Cardinal.aleph0 ≤ κ) {s : Set A} (hs : s.Subsingleton) : Cardinal.mk s ≤ κ :=
   (Cardinal.mk_le_one_iff_set_subsingleton.mpr hs).trans (Cardinal.one_le_aleph0.trans hκ)
 
-/-- **Closure of a bounded family of sets under bounded enlargements.**  Let `M i` be a family of
+/-- Closure of a bounded family of sets under bounded enlargements.  Let `M i` be a family of
 types, let `S₀ i ⊆ M i` be sets of size at most an infinite cardinal `κ`, and for every index `i`
 let `ar i` be a type of at most `κ` enlargement operators at `i`, the operator `a` producing from
 a single element of `M (src i a)` a set of at most `κ` elements of `M i`.  Then the family `S₀` is
@@ -181,22 +136,9 @@ private theorem mem_of_mem_span_of_semilinear {R S A B : Type u} [CommRing R] [C
   | add y z _ _ hy hz => simpa [hadd] using P.add_mem hy hz
   | smul r y _ hy => simpa [hsmul] using P.smul_mem (φ r) hy
 
-/-- A map which is additive and semilinear along a ring homomorphism, and which kills every
-element of a set, kills the span of that set. -/
-private theorem eq_zero_of_mem_span_of_semilinear {R S A B : Type u} [CommRing R] [CommRing S]
-    [AddCommGroup A] [Module R A] [AddCommGroup B] [Module S B] (φ : R →+* S) (h : A → B)
-    (hadd : ∀ x y, h (x + y) = h x + h y) (hzero : h 0 = 0)
-    (hsmul : ∀ (r : R) (x : A), h (r • x) = φ r • h x) {s : Set A} (hs : ∀ x ∈ s, h x = 0)
-    {x : A} (hx : x ∈ Submodule.span R s) : h x = 0 := by
-  induction hx using Submodule.span_induction with
-  | mem y hy => exact hs y hy
-  | zero => exact hzero
-  | add y z _ _ hy hz => rw [hadd, hy, hz, add_zero]
-  | smul r y _ hy => rw [hsmul, hy, smul_zero]
-
 /-! ### Opens lying over affine opens along two morphisms -/
 
-/-- **The affine opens lying over affine opens along two morphisms form a basis.**  For morphisms
+/-- The affine opens lying over affine opens along two morphisms form a basis.  For morphisms
 `f : Y ⟶ X` and `f' : Y ⟶ X'` of schemes, the affine opens `W` of `Y` for which there are affine
 opens `V ⊆ X` and `V' ⊆ X'` with `W ⊆ f⁻¹V` and `W ⊆ f'⁻¹V'` form a basis of the topology of
 `Y`. -/
@@ -221,11 +163,6 @@ theorem isBasis_affineOpens_over₂ {X X' Y : Scheme.{u}} (f : Y ⟶ X) (f' : Y 
 
 /-! ### Sections of morphisms of modules -/
 
-private theorem app_comp_apply {X : Scheme.{u}} {A B C : X.Modules} (f : A ⟶ B) (g : B ⟶ C)
-    (O : X.Opens) (y : Γ(A, O)) : (f ≫ g).app O y = g.app O (f.app O y) := by
-  rw [Scheme.Modules.Hom.comp_app]
-  rfl
-
 private theorem app_zero_apply {X : Scheme.{u}} {A B : X.Modules} (O : X.Opens) (y : Γ(A, O)) :
     (0 : A ⟶ B).app O y = (0 : Γ(B, O)) := rfl
 
@@ -242,12 +179,12 @@ theorem sections_eq_of_locally_eq {X : Scheme.{u}} (A : X.Modules) {O : X.Opens}
       A.presheaf.map (homOfLE hWO).op a = A.presheaf.map (homOfLE hWO).op b) : a = b := by
   classical
   choose W hWO hyW hab using fun y : O ↦ h y.1 y.2
-  refine (CardinalGeneration.asSheaf A).eq_of_locally_eq' W O (fun y ↦ homOfLE (hWO y)) ?_ a b
+  refine TopCat.Sheaf.eq_of_locally_eq' ⟨A.presheaf, A.isSheaf⟩ W O (fun y ↦ homOfLE (hWO y)) ?_ a b
     fun y ↦ hab y
   intro y hyO
   exact Opens.mem_iSup.mpr ⟨⟨y, hyO⟩, hyW ⟨y, hyO⟩⟩
 
-/-- **Two morphisms of `𝒪_X`-modules agreeing on the sections over a basis are equal.** -/
+/-- Two morphisms of `𝒪_X`-modules agreeing on the sections over a basis are equal. -/
 theorem hom_ext_of_isBasis {X : Scheme.{u}} {A Z : X.Modules} (ψ χ : A ⟶ Z) {B : Set X.Opens}
     (hB : Opens.IsBasis B) (h : ∀ W ∈ B, ∀ z : Γ(A, W), ψ.app W z = χ.app W z) : ψ = χ := by
   refine Scheme.Modules.hom_ext ψ χ fun O ↦ ?_
@@ -275,8 +212,8 @@ variable {U R : Scheme.{u}} (t s : R ⟶ U) (F : U.Modules)
   (α : (Scheme.Modules.pullback t).obj F ⟶ (Scheme.Modules.pullback s).obj F)
   (N : ∀ V : U.affineOpens, Submodule Γ(U, V.1) Γ(F, V.1))
 
-/-- **The condition imposed on a family of submodules of the sections by a morphism
-`α : t^*F ⟶ s^*F`.**  For two morphisms `t s : R ⟶ U` of schemes, a family of submodules
+/-- The condition imposed on a family of submodules of the sections by a morphism
+`α : t^*F ⟶ s^*F`.  For two morphisms `t s : R ⟶ U` of schemes, a family of submodules
 `N V ⊆ Γ(F, V)` over the affine opens of `U` is *invariant* under `α` if, for all affine opens `V`,
 `V'` of `U` and every affine open `W` of `R` with `W ⊆ t⁻¹V` and `W ⊆ s⁻¹V'`, `α` sends the
 pullback along `t` of a section in `N V` into the `Γ(R, W)`-span of the pullbacks along `s` of the
@@ -316,50 +253,43 @@ private theorem cokernelπ_pullbackSection_eq_zero (V' : U.Opens)
           (mkSection F N hN n' hmem)) :=
     (pullbackSectionHom_naturality s (compatibleModuleι F N hN) V' W hs
       (mkSection F N hN n' hmem)).symm
-  rw [hz, ← app_comp_apply, cokernel.condition, app_zero_apply]
+  rw [hz, ← comp_app_apply, cokernel.condition, app_zero_apply]
 
 include hN in
-/-- The composite `t^*𝒢 → t^*F → s^*F → coker(s^*𝒢 → s^*F)` vanishes when the family is invariant.
-It is enough to check this on the sections over the affine opens of the arrow scheme lying over
-affine opens of the object scheme along both the source and the target: those sections are spanned
-by the pullbacks along `t` of the sections of `𝒢`, the invariance condition puts the image of such
-a pullback in the span of the pullbacks along `s` of sections of `𝒢`, and the projection to the
-cokernel kills that span. -/
+/-- If the family is invariant, then `t^*𝒢 → t^*F → s^*F → coker(s^*𝒢 → s^*F)` kills the pullback
+along `t` of a section of `𝒢`. -/
+private theorem transition_comp_cokernelπ_pullbackSection_eq_zero
+    (hinv : IsTransitionInvariant t s F α N) (V V' : U.affineOpens) (W : R.affineOpens)
+    (ht : W.1 ≤ t ⁻¹ᵁ V.1) (hs : W.1 ≤ s ⁻¹ᵁ V'.1) (a : Γ(compatibleModule F N hN, V.1)) :
+    ((Scheme.Modules.pullback t).map (compatibleModuleι F N hN) ≫ α ≫
+        cokernel.π ((Scheme.Modules.pullback s).map (compatibleModuleι F N hN))).app W.1
+      (pullbackSectionHom t (compatibleModule F N hN) V.1 W.1 ht a) = 0 := by
+  rw [comp_app_apply, comp_app_apply, pullbackSectionHom_naturality]
+  refine (Submodule.mem_bot Γ(R, W.1)).1 (mem_of_mem_span_of_semilinear (RingHom.id Γ(R, W.1))
+    (fun w ↦ (cokernel.π ((Scheme.Modules.pullback s).map (compatibleModuleι F N hN))).app W.1 w)
+    (fun x y ↦ by rw [map_add]) (by rw [map_zero]) (fun r x ↦ Scheme.Modules.Hom.app_smul _ r x) ⊥
+    ?_ (hinv V V' W ht hs _
+      ((isLocallyIn_iff_mem F N hN V _).1 (isLocallyIn_valSection F N hN a))))
+  rintro w ⟨n, hn, rfl⟩
+  exact (Submodule.mem_bot _).2 (cokernelπ_pullbackSection_eq_zero s F N hN V'.1 V'.2 W.1 hs n hn)
+
+/-- The composite `t^*𝒢 → t^*F → s^*F → coker(s^*𝒢 → s^*F)` vanishes when the family is
+invariant. -/
 theorem transition_comp_cokernelπ_eq_zero (hinv : IsTransitionInvariant t s F α N) :
     (Scheme.Modules.pullback t).map (compatibleModuleι F N hN) ≫ α ≫
         cokernel.π ((Scheme.Modules.pullback s).map (compatibleModuleι F N hN)) = 0 := by
-  classical
-  have hq : (compatibleModule F N hN).IsQuasicoherent := isQuasicoherent_sheafSubmodule F N hN
+  have : (compatibleModule F N hN).IsQuasicoherent := isQuasicoherent_sheafSubmodule F N hN
   refine hom_ext_of_isBasis _ 0 (isBasis_affineOpens_over₂ t s) ?_
-  rintro W ⟨hWaff, ⟨V, hV, ht⟩, ⟨V', hV', hs⟩⟩ z
+  rintro W ⟨hW, ⟨V, hV, ht⟩, ⟨V', hV', hs⟩⟩ z
   rw [app_zero_apply]
-  have hspan := span_pullbackSection_eq_top t (compatibleModule F N hN) hV hWaff ht
-  have hgen : ∀ y ∈ Set.range (fun a : Γ(compatibleModule F N hN, V) ↦
-      pullbackSectionHom t (compatibleModule F N hN) V W ht a),
-      ((Scheme.Modules.pullback t).map (compatibleModuleι F N hN) ≫ α ≫
-          cokernel.π ((Scheme.Modules.pullback s).map
-            (compatibleModuleι F N hN))).app W y = 0 := by
-    rintro y ⟨a, rfl⟩
-    rw [app_comp_apply, app_comp_apply,
-      show ((Scheme.Modules.pullback t).map (compatibleModuleι F N hN)).app W
-          (pullbackSectionHom t (compatibleModule F N hN) V W ht a) =
-          pullbackSectionHom t F V W ht
-            (valSection F N hN a) from
-        pullbackSectionHom_naturality t (compatibleModuleι F N hN) V W ht a]
-    refine eq_zero_of_mem_span_of_semilinear (RingHom.id Γ(R, W))
-      (fun w ↦ (cokernel.π ((Scheme.Modules.pullback s).map
-        (compatibleModuleι F N hN))).app W w)
-      (fun x y ↦ by rw [map_add]) (by rw [map_zero])
-      (fun r x ↦ Scheme.Modules.Hom.app_smul _ r x) ?_
-      (hinv ⟨V, hV⟩ ⟨V', hV'⟩ ⟨W, hWaff⟩ ht hs _
-        ((isLocallyIn_iff_mem F N hN ⟨V, hV⟩ _).mp (isLocallyIn_valSection F N hN a)))
-    rintro w ⟨n'', hn'', rfl⟩
-    exact cokernelπ_pullbackSection_eq_zero s F N hN V' hV' W hs n'' hn''
-  exact eq_zero_of_mem_span_of_semilinear (RingHom.id Γ(R, W))
+  refine (Submodule.mem_bot Γ(R, W)).1 (mem_of_mem_span_of_semilinear (RingHom.id Γ(R, W))
     (fun y ↦ ((Scheme.Modules.pullback t).map (compatibleModuleι F N hN) ≫ α ≫
       cokernel.π ((Scheme.Modules.pullback s).map (compatibleModuleι F N hN))).app W y)
-    (fun x y ↦ by rw [map_add]) (by rw [map_zero])
-    (fun r x ↦ Scheme.Modules.Hom.app_smul _ r x) hgen (hspan.ge Submodule.mem_top)
+    (fun x y ↦ by rw [map_add]) (by rw [map_zero]) (fun r x ↦ Scheme.Modules.Hom.app_smul _ r x) ⊥
+    ?_ ((span_pullbackSection_eq_top t (compatibleModule F N hN) hV hW ht).ge Submodule.mem_top))
+  rintro _ ⟨a, rfl⟩
+  exact (Submodule.mem_bot _).2 (transition_comp_cokernelπ_pullbackSection_eq_zero t s F α N hN hinv
+    ⟨V, hV⟩ ⟨V', hV'⟩ ⟨W, hW⟩ ht hs a)
 
 end TransitionInvariant
 
@@ -370,7 +300,7 @@ section Existence
 variable {U R : Scheme.{u}} (t s : R ⟶ U) (F : U.Modules) [F.IsQuasicoherent]
   (α : (Scheme.Modules.pullback t).obj F ⟶ (Scheme.Modules.pullback s).obj F)
 
-/-- **A finite set of sections expressing the image of a pullback under a transition morphism.**
+/-- A finite set of sections expressing the image of a pullback under a transition morphism.
 For morphisms `t s : R ⟶ U`, a morphism `α : t^*F ⟶ s^*F`, affine opens `V`, `V'` of `U`, an
 affine open `W` of `R` and a
 section `n` of `F` over `V`, there are finitely many sections of `F` over `V'` whose pullbacks
@@ -434,12 +364,28 @@ def invGen
   | .inr (.inl V₀) => fun y ↦ gres V V₀ y
   | .inr (.inr p) => fun n ↦ gα p.1 V p.2 n
 
-/-- **The closure step producing an invariant compatible family.**  Let `t s : R ⟶ U` be morphisms
+omit [SheafOfModules.IsQuasicoherent F] in
+/-- The spans of a family of sets are invariant under `α` if `α` sends the pullback along `t` of a
+section in the family into the span of the pullbacks along `s` of the sections in the family. -/
+private theorem isTransitionInvariant_span {T : ∀ V : U.affineOpens, Set Γ(F, V.1)}
+    (h : ∀ (V V' : U.affineOpens) (W : R.affineOpens) (ht : W.1 ≤ t ⁻¹ᵁ V.1)
+      (hs : W.1 ≤ s ⁻¹ᵁ V'.1), ∀ n ∈ T V, α.app W.1 (pullbackSectionHom t F V.1 W.1 ht n) ∈
+        Submodule.span Γ(R, W.1) (pullbackSectionHom s F V'.1 W.1 hs '' T V')) :
+    IsTransitionInvariant t s F α (fun V ↦ Submodule.span Γ(U, V.1) (T V)) := by
+  intro V V' W ht hs n hn
+  refine mem_of_mem_span_of_semilinear (t.appLE V.1 W.1 ht).hom
+    (fun m ↦ α.app W.1 (pullbackSectionHom t F V.1 W.1 ht m))
+    (fun x y ↦ by rw [map_add, map_add]) (by rw [map_zero, map_zero])
+    (fun r x ↦ ?_) _ (fun m hm ↦ ?_) hn
+  · rw [← Scheme.Modules.Hom.app_smul]
+    exact congrArg _ (pullbackSectionHom_smul t F V.1 W.1 ht r x)
+  · exact Submodule.span_mono (Set.image_mono Submodule.subset_span) (h V V' W ht hs m hm)
+
+/-- The closure step producing an invariant compatible family.  Let `t s : R ⟶ U` be morphisms
 of schemes, `F` a quasi-coherent `𝒪_U`-module and `α : t^*F ⟶ s^*F` a morphism, and let `κ` be an
 infinite cardinal bounding the numbers of affine opens of `U` and of `R`.  Then every family of at
 most `κ` sections of `F` over each affine open of `U` is contained in such a family whose spans
-form a compatible family of submodules invariant under `α`, i.e. the sections of a candidate
-`κ`-generated submodule of `(F, α)`. -/
+form a compatible family of submodules invariant under `α`. -/
 theorem exists_bounded_invariant_compatible_family {κ : Cardinal.{u}}
     (hκ : Cardinal.aleph0 ≤ κ) (hU : Cardinal.mk U.affineOpens ≤ κ)
     (hR : Cardinal.mk R.affineOpens ≤ κ)
@@ -449,51 +395,27 @@ theorem exists_bounded_invariant_compatible_family {κ : Cardinal.{u}}
       (∀ V, S₀ V ⊆ T V) ∧ (∀ V, Cardinal.mk ↥(T V) ≤ κ) ∧
       IsCompatible F (fun V ↦ Submodule.span Γ(U, V.1) (T V)) ∧
       IsTransitionInvariant t s F α (fun V ↦ Submodule.span Γ(U, V.1) (T V)) := by
-  classical
   choose gres hgresfin hgresspan using exists_finite_subset_span F
   choose gα hgαfin hgαspan using exists_finite_subset_span_alpha t s F α
-  have hgbd : ∀ (V : U.affineOpens) (a : InvArrow U R)
-      (x : Γ(F, (invSrc U R a).1)), Cardinal.mk ↥(invGen F gres gα V a x) ≤ κ := by
-    intro V a
+  have hgbd (V : U.affineOpens) (a : InvArrow U R) (x : Γ(F, (invSrc U R a).1)) :
+      Cardinal.mk ↥(invGen F gres gα V a x) ≤ κ := by
     obtain V₀ | V₀ | p := a
-    · exact fun x ↦ mk_le_of_subsingleton_of_aleph0_le hκ (by rintro y ⟨h1, rfl⟩ z ⟨h2, rfl⟩; rfl)
-    · exact fun y ↦ ((hgresfin V V₀ y).lt_aleph0.le).trans hκ
-    · exact fun n ↦ ((hgαfin p.1 V p.2 n).lt_aleph0.le).trans hκ
+    · exact mk_le_of_subsingleton_of_aleph0_le hκ (by rintro y ⟨h1, rfl⟩ z ⟨h2, rfl⟩; rfl)
+    · exact ((hgresfin V V₀ x).lt_aleph0.le).trans hκ
+    · exact ((hgαfin p.1 V p.2 x).lt_aleph0.le).trans hκ
   obtain ⟨T, hTb, hT₀, hTcl⟩ :=
-    exists_bounded_closure (fun _ : U.affineOpens ↦ invSrc U R)
-      (invGen F gres gα) hκ
+    exists_bounded_closure (fun _ : U.affineOpens ↦ invSrc U R) (invGen F gres gα) hκ
       (fun _ ↦ mk_sum_le_of_le hκ hU (mk_sum_le_of_le hκ hU (mk_prod_le_of_le hκ hU hR)))
       hgbd S₀ h₀
-  · have hres : ∀ (V V₀ : U.affineOpens) (h : V.1 ≤ V₀.1) (x : Γ(F, V₀.1)),
-        x ∈ T V₀ → F.presheaf.map (homOfLE h).op x ∈ T V :=
-      fun V V₀ h x hx ↦ hTcl V (.inl V₀) x hx ⟨h, rfl⟩
-    have hgenres : ∀ (V V₀ : U.affineOpens) (y : Γ(F, V₀.1)),
-        y ∈ T V₀ → gres V V₀ y ⊆ T V := fun V V₀ y hy ↦ hTcl V (.inr (.inl V₀)) y hy
-    have hgenα : ∀ (V V' : U.affineOpens) (W : R.affineOpens)
-        (n : Γ(F, V.1)), n ∈ T V → gα V V' W n ⊆ T V' :=
-      fun V V' W n hn ↦ hTcl V' (.inr (.inr (V, W))) n hn
-    refine ⟨T, hT₀, hTb, ?_, ?_⟩
-    · refine isCompatible_span F T fun V V' h ↦ le_antisymm ?_ ?_
-      · refine Submodule.span_le.mpr fun y hy ↦ ?_
-        exact Submodule.span_mono (Set.image_mono (hgenres V V' y hy)) (hgresspan V V' y h)
-      · refine Submodule.span_le.mpr ?_
-        rintro z ⟨x, hx, rfl⟩
-        exact Submodule.subset_span (hres V' V h x hx)
-    · intro V V' W ht hs n hn
-      refine mem_of_mem_span_of_semilinear (t.appLE V.1 W.1 ht).hom
-        (fun m ↦ α.app W.1
-          (pullbackSectionHom t F V.1 W.1 ht m))
-        (fun x y ↦ by rw [map_add, map_add]) (by rw [map_zero, map_zero])
-        (fun r x ↦ ?_) _ (fun m hm ↦ ?_) hn
-      · rw [show pullbackSectionHom t F V.1 W.1 ht (r • x) =
-              t.appLE V.1 W.1 ht r •
-                pullbackSectionHom t F V.1 W.1 ht x from
-            pullbackSectionHom_smul t F V.1 W.1 ht r x,
-          Scheme.Modules.Hom.app_smul]
-      · refine Submodule.span_mono (Set.image_mono ?_) (hgαspan V V' W m ht hs)
-        exact fun z hz ↦ Submodule.subset_span (hgenα V V' W m hm hz)
+  refine ⟨T, hT₀, hTb, isCompatible_span F T fun V V' h ↦ le_antisymm ?_ ?_,
+    isTransitionInvariant_span t s F α fun V V' W ht hs n hn ↦ ?_⟩
+  · exact Submodule.span_le.2 fun y hy ↦ Submodule.span_mono
+      (Set.image_mono (hTcl V (.inr (.inl V')) y hy)) (hgresspan V V' y h)
+  · exact Submodule.span_mono (Set.image_subset_iff.2 fun x hx ↦ hTcl V' (.inl V) x hx ⟨h, rfl⟩)
+  · exact Submodule.span_mono (Set.image_mono (hTcl V' (.inr (.inr (V, W))) n hn))
+      (hgαspan V V' W n ht hs)
 
-/-- **A section of `F` lies in a bounded invariant compatible family.**  This is the common first
+/-- A section of `F` lies in a bounded invariant compatible family.  This is the common first
 step of the existence results below: the family of spans of the sets `T V` is compatible and
 invariant, the sets are bounded by `κ`, and the given section is locally in the family. -/
 private theorem exists_invariant_compatible_family_of_section {κ : Cardinal.{u}}
@@ -508,7 +430,7 @@ private theorem exists_invariant_compatible_family_of_section {κ : Cardinal.{u}
     fun V ↦ mk_le_of_subsingleton_of_aleph0_le hκ (by rintro a ⟨ha, rfl⟩ b ⟨hb, rfl⟩; rfl)
   exact ⟨T, hTb, hN, hinv, fun V h ↦ Submodule.subset_span (hT₀ V ⟨h, rfl⟩)⟩
 
-/-- **Every section of `F` lies in a bounded submodule invariant under `α`.**  Let `t s : R ⟶ U`
+/-- Every section of `F` lies in a bounded submodule invariant under `α`.  Let `t s : R ⟶ U`
 be morphisms of schemes with `s` flat, let `F` be a quasi-coherent `𝒪_U`-module and
 `α : t^*F ⟶ s^*F` a morphism, and let `κ` be an infinite cardinal dominating the numbers of affine
 opens of `U` and of `R`.  Then every section of `F` over an open of `U` is a section of a

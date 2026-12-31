@@ -2,57 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartOpenRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupport
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
 
 /-!
-# Zariski opens of an étale chart along a morphism of charts
+# Morphisms of étale charts restricted to opens
 
-Let `F` be a presheaf on the big fppf site of `S` and let `g : V ⟶ U` be a morphism of étale
-charts of `F`, with underlying morphism of schemes `chartSchemeMap g : chartScheme V ⟶
-chartScheme U`.  For a Zariski open `O` of the larger chart scheme, its preimage
-`chartSchemeMap g ⁻¹ᵁ O` is a Zariski open of the smaller one, and the restriction of
-`chartSchemeMap g` to those opens is again a morphism of étale charts of `F`.
-
-That assignment is what makes `AlgebraicGeometry.Space.openChartFunctor`, and with it the
-restriction of a module to a chart, functorial in the chart as well as in the open: it is a
-natural transformation from the preimage functor followed by the open charts of the smaller
-chart to the open charts of the larger one.
+Let $g : V → U$ be a morphism of étale charts of a presheaf $F$ on the big fppf site of $S$. For an
+open $O$ of $U$, the restriction $g^{-1}(O) → O$ is again a morphism of étale charts of $F$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartSchemeMap` names the morphism of schemes underlying a morphism
-  of étale charts.
-* `AlgebraicGeometry.Space.openSubSchemeHomOfRestrict`,
-  `AlgebraicGeometry.Space.openSubHomOfRestrict`: the restriction of a morphism of the big
-  fppf site to an open of the target and its preimage, read in `Sch_κ` and in the big fppf
-  category over `S`.
-* `AlgebraicGeometry.Space.openChartRestrict` is the induced morphism of étale charts
-  `openChart V (chartSchemeMap g ⁻¹ᵁ O) ⟶ openChart U O`.
+* `AlgebraicGeometry.Space.chartSchemeMap`: the morphism of schemes underlying a morphism of étale
+  charts.
+* `AlgebraicGeometry.Space.openSubHomOfRestrict`: the restriction $σ^{-1}(O) → O$ of a morphism of
+  the big fppf site over $S$.
+* `AlgebraicGeometry.Space.openChartRestrict`: the restriction $g^{-1}(O) → O$ as a morphism of
+  étale charts.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.openSubHomOfRestrict_comp_openSubHom`: the restriction is a
-  morphism over the ambient objects, which is `AlgebraicGeometry.morphismRestrict_ι`.
-* `AlgebraicGeometry.Space.openChartRestrict_comp_openChartInclusion`: the triangle of the
-  induced morphism of charts over the inclusions of the opens.
-* `AlgebraicGeometry.Space.openChartRestrict_openChartHomOfLE`: naturality in the open.
-
-## Implementation notes
-
-The morphism of schemes is `AlgebraicGeometry.morphismRestrict`, written `f ∣_ O`, and every
-compatibility proved here reduces, after cancelling the monomorphism `O.ι`, to
-`AlgebraicGeometry.morphismRestrict_ι`.  Nothing uses that the charts are étale: the whole file
-is about the open subobjects of an object of the big fppf site and the triangle over `F`, and
-the étale hypothesis enters only through the ambient category
-`AlgebraicGeometry.Space.SmallEtale`.
-
-The naturality statement is phrased with `CategoryTheory.Functor.op`-free data — a natural
-transformation of functors out of `(chartScheme U).Opens` — so that it can be whiskered on
-either side when it is applied to presheaves of modules.
+* `AlgebraicGeometry.Space.openSubHomOfRestrict_comp_openSubHom`,
+  `AlgebraicGeometry.Space.openChartRestrict_comp_openChartInclusion`: the restrictions are
+  compatible with the inclusions of the opens.
 
 ## References
 
@@ -78,24 +57,23 @@ abbrev chartSchemeMap {U V : SmallEtale B S hS F} (g : V ⟶ U) :
   (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map g)
 
 variable {B S hS F} in
-/-- The triangle of a morphism of étale charts over `F`. -/
+/-- A morphism of étale charts of `F` commutes with the maps to `F`. -/
 theorem yoneda_map_toOver_map_comp_hom {U V : SmallEtale B S hS F} (g : V ⟶ U) :
     yoneda.map ((SmallEtale.toOver B S hS F).map g) ≫ U.obj.hom = V.obj.hom :=
   ((SmallEtale.inclusion B S hS F).map g).w
 
-/-! ### Restricting a morphism of the site to an open and its preimage -/
+/-! ### Restriction of a morphism of the site to an open and its preimage -/
 
 variable {B S hS F} in
-/-- The morphism of `Sch_κ` underlying `AlgebraicGeometry.Space.openSubHomOfRestrict`: the
-restriction of a morphism to an open of its target and the preimage of that open. -/
+/-- The restriction $σ^{-1}(O) → O$ of a morphism `σ`, in the category `Sch_κ` of the site. -/
 noncomputable def openSubSchemeHomOfRestrict {A A' : BigFppfOver B S hS} (σ : A' ⟶ A)
     (O : ((BigFppfOver.toScheme B S hS).obj A).Opens) :
     (openSub A' ((BigFppfOver.toScheme B S hS).map σ ⁻¹ᵁ O)).left ⟶ (openSub A O).left :=
   ObjectProperty.homMk ((BigFppfOver.toScheme B S hS).map σ ∣_ O)
 
 variable {B S hS F} in
-/-- The underlying morphism of schemes of
-`AlgebraicGeometry.Space.openSubSchemeHomOfRestrict` is the restricted morphism. -/
+/-- The morphism of schemes underlying `AlgebraicGeometry.Space.openSubSchemeHomOfRestrict` is the
+restricted morphism. -/
 theorem inclusion_map_openSubSchemeHomOfRestrict {A A' : BigFppfOver B S hS} (σ : A' ⟶ A)
     (O : ((BigFppfOver.toScheme B S hS).obj A).Opens) :
     B.inclusion.map (openSubSchemeHomOfRestrict σ O) =
@@ -103,8 +81,8 @@ theorem inclusion_map_openSubSchemeHomOfRestrict {A A' : BigFppfOver B S hS} (σ
   rfl
 
 variable {B S hS F} in
-/-- `AlgebraicGeometry.Space.openSubSchemeHomOfRestrict` followed by the inclusion of the open
-is the inclusion of its preimage followed by the morphism. -/
+/-- The restriction $σ^{-1}(O) → O$ followed by the inclusion of $O$ is the inclusion of $σ^{-1}(O)$
+followed by `σ`. -/
 theorem openSubSchemeHomOfRestrict_comp_left {A A' : BigFppfOver B S hS} (σ : A' ⟶ A)
     (O : ((BigFppfOver.toScheme B S hS).obj A).Opens) :
     openSubSchemeHomOfRestrict σ O ≫ (openSubHom A O).left =
@@ -120,8 +98,7 @@ theorem openSubSchemeHomOfRestrict_comp_left {A A' : BigFppfOver B S hS} (σ : A
   exact morphismRestrict_ι _ O
 
 variable {B S hS F} in
-/-- The restriction of a morphism of the big fppf category over `S` to an open of its target
-and the preimage of that open. -/
+/-- The restriction $σ^{-1}(O) → O$ of a morphism `σ` of the big fppf site over $S$. -/
 noncomputable def openSubHomOfRestrict {A A' : BigFppfOver B S hS} (σ : A' ⟶ A)
     (O : ((BigFppfOver.toScheme B S hS).obj A).Opens) :
     openSub A' ((BigFppfOver.toScheme B S hS).map σ ⁻¹ᵁ O) ⟶ openSub A O :=
@@ -132,19 +109,18 @@ noncomputable def openSubHomOfRestrict {A A' : BigFppfOver B S hS} (σ : A' ⟶ 
       Over.w σ])
 
 variable {B S hS F} in
-/-- `AlgebraicGeometry.Space.openSubHomOfRestrict` is a morphism over the two ambient
-objects. -/
+/-- The restriction $σ^{-1}(O) → O$ followed by the inclusion of $O$ is the inclusion of $σ^{-1}(O)$
+followed by `σ`, over $S$. -/
 theorem openSubHomOfRestrict_comp_openSubHom {A A' : BigFppfOver B S hS} (σ : A' ⟶ A)
     (O : ((BigFppfOver.toScheme B S hS).obj A).Opens) :
     openSubHomOfRestrict σ O ≫ openSubHom A O =
       openSubHom A' ((BigFppfOver.toScheme B S hS).map σ ⁻¹ᵁ O) ≫ σ :=
   Over.OverMorphism.ext (openSubSchemeHomOfRestrict_comp_left σ O)
 
-/-! ### Restricting a morphism of étale charts to an open and its preimage -/
+/-! ### Restriction of a morphism of étale charts to an open and its preimage -/
 
-/-- The morphism of étale charts of `F` induced by a morphism of charts `g : V ⟶ U` and a
-Zariski open `O` of the larger chart scheme: it restricts `chartSchemeMap g` to `O` and its
-preimage. -/
+/-- The morphism of étale charts $g^{-1}(O) → O$ given by a morphism of étale charts $g : V → U$ and
+an open $O$ of $U$. -/
 noncomputable def openChartRestrict {U V : SmallEtale B S hS F} (g : V ⟶ U)
     (O : (chartScheme U).Opens) :
     openChart B S hS F V (chartSchemeMap g ⁻¹ᵁ O) ⟶ openChart B S hS F U O :=
@@ -158,8 +134,8 @@ noncomputable def openChartRestrict {U V : SmallEtale B S hS F} (g : V ⟶ U)
         ← yoneda.map_comp, ← yoneda.map_comp,
         openSubHomOfRestrict_comp_openSubHom ((SmallEtale.toOver B S hS F).map g) O]))
 
-/-- The restriction of a morphism of charts to an open and its preimage is compatible with the
-inclusions of those opens into the two charts. -/
+/-- The restriction $g^{-1}(O) → O$ followed by the inclusion of $O$ in $U$ is the inclusion of
+$g^{-1}(O)$ in $V$ followed by $g$. -/
 theorem openChartRestrict_comp_openChartInclusion {U V : SmallEtale B S hS F} (g : V ⟶ U)
     (O : (chartScheme U).Opens) :
     openChartRestrict B S hS F g O ≫ openChartInclusion B S hS F U O =

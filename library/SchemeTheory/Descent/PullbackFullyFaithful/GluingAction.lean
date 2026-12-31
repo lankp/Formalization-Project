@@ -2,46 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/PullbackFullyFaithful/GluingAction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.Descent.Scheme.DescentData
 
 /-!
-# The gluing action of a descent datum for a single morphism
+# The gluing action of a descent datum for one morphism
 
-A descent datum `D` for a single morphism `a : X ⟶ S` consists of a scheme `V` over `X`
-together with an isomorphism over `X ×_S X` between the two pullbacks of `V`, subject to the
-cocycle condition. Evaluating that isomorphism on the second factor turns it into an *action*:
-a point of `V` lying over `x₀ : T ⟶ X` is carried to a point of `V` lying over any other
-`x₁ : T ⟶ X` with `x₀ ≫ a = x₁ ≫ a`.
+A descent datum for `a : X ⟶ S` is a scheme `V` over `X` with a gluing isomorphism over `X ×_S X`
+that satisfies the cocycle condition.  Its second component is an *action*: it carries a point of
+`V` over `x₀ : T ⟶ X` to a point of `V` over `x₁ : T ⟶ X`, if `x₀ ≫ a = x₁ ≫ a`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.gluingAction` is the action as a morphism of `S`-schemes
-  `V ×_S X ⟶ V`, with `AlgebraicGeometry.DescentData.actOn` its transport to the literal
-  fibre product.
-* `AlgebraicGeometry.DescentData.act` applies it to a generalised point.
+* `AlgebraicGeometry.DescentData.gluingAction`: the action as a morphism `V ×_S X ⟶ V` over `S`.
+* `AlgebraicGeometry.DescentData.actOn`: the same on the fibre product of schemes.
+* `AlgebraicGeometry.DescentData.act`: the action on a point `T ⟶ V`.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.act_act` is the cocycle condition in the form the action
-  needs: acting twice is acting once.
-* `AlgebraicGeometry.DescentData.act_self` says that the action along the structure morphism
-  of the point itself is trivial.
-* `AlgebraicGeometry.DescentData.act_naturality` says that a morphism of descent data
-  commutes with the action.
+* `AlgebraicGeometry.DescentData.act_act`: to act twice is to act once; this is the cocycle
+  condition.
+* `AlgebraicGeometry.DescentData.act_self`: a point is fixed by the action along its own image in
+  `X`.
+* `AlgebraicGeometry.DescentData.act_naturality`: morphisms of descent data commute with the action.
 
 ## Implementation notes
 
-The gluing isomorphism of `AlgebraicGeometry.DescentData` is phrased with binary products in
-`Over S`, while the pullback functors on descent data are described by the literal fibre
-products of schemes. The two models are compared by `CategoryTheory.Over.prodLeftIsoPullback`,
-so the cocycle condition is first restated as an identity between `gluingAction` composed with
-`CategoryTheory.Limits.prod.lift`s and then transported along that comparison. Phrasing the
-action on generalised points keeps the triple products of the cocycle condition out of every
-later argument: `act_act` and `act_self` are all that is needed.
+The gluing isomorphism is stated with products in `Over S`, the pullback functors with fibre
+products of schemes; `CategoryTheory.Over.prodLeftIsoPullback` compares them.
 
 ## References
 
@@ -350,34 +341,18 @@ lemma map_act_structure {D E : DescentData (fun _ : Unit ↦ a)} (g : D ⟶ E)
   exact h
 
 /-- A morphism of descent data commutes with the gluing action. -/
+@[reassoc]
 lemma act_naturality {D E : DescentData (fun _ : Unit ↦ a)} (g : D ⟶ E)
     (v : T ⟶ (D.obj ()).left) (x : T ⟶ X)
     (h : v ≫ (D.obj ()).hom ≫ a = x ≫ a) :
     D.act v x h ≫ (g.hom ()).left =
       E.act (v ≫ (g.hom ()).left) x (map_act_structure g v x h) := by
-  have hcomm : prod.map ((Over.map a).map (g.hom ())) (𝟙 (Over.mk a)) ≫ E.gluingAction =
-      D.gluingAction ≫ (Over.map a).map (g.hom ()) := by
-    simpa only [Category.assoc, prod.map_snd] using
-      congrArg (fun k ↦ k ≫ prod.snd) (g.comm () ())
-  let W : Over S := Over.mk (x ≫ a)
-  let vv : W ⟶ (Over.map a).obj (D.obj ()) := Over.homMk v h
-  let xx : W ⟶ Over.mk a := Over.homMk x rfl
-  have hmap : prod.lift vv xx ≫ prod.map ((Over.map a).map (g.hom ())) (𝟙 (Over.mk a)) =
-      prod.lift (vv ≫ (Over.map a).map (g.hom ())) xx := by
-    simp
-  have hmid : prod.lift (vv ≫ (Over.map a).map (g.hom ())) xx ≫ E.gluingAction =
-      prod.lift vv xx ≫ D.gluingAction ≫ (Over.map a).map (g.hom ()) := by
-    rw [← hmap, Category.assoc, hcomm]
-  have hL : (prod.lift (vv ≫ (Over.map a).map (g.hom ())) xx ≫ E.gluingAction).left =
-      E.act (v ≫ (g.hom ()).left) x (map_act_structure g v x h) :=
-    E.lift_gluingAction_left (vv ≫ (Over.map a).map (g.hom ())) xx
-      (map_act_structure g v x h)
-  have hR : (prod.lift vv xx ≫ D.gluingAction ≫ (Over.map a).map (g.hom ())).left =
-      D.act v x h ≫ (g.hom ()).left := by
-    have h1 : (prod.lift vv xx ≫ D.gluingAction).left = D.act v x h :=
-      D.lift_gluingAction_left vv xx h
-    rw [← Category.assoc, Over.comp_left, h1, Over.map_map_left]
-  exact hR.symm.trans ((congrArg Over.Hom.left hmid).symm.trans hL)
+  have h' : sourceMap (f := fun _ : Unit ↦ a) (i := ()) (g.hom ()) a ≫ E.actOn =
+      D.actOn ≫ (g.hom ()).left := by
+    simpa only [actOn, Category.assoc] using comm_iff.1 (g.comm () ())
+  rw [act, Category.assoc, ← h', ← Category.assoc, act]
+  congr 1
+  apply pullback.hom_ext <;> simp
 
 end Act
 

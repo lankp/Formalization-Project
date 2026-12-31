@@ -2,30 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CompactSubset/ClosedMapIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.CompactSubset.CohomologyOfClosedMap
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Cohomology on a quasi-compact separated subset is the colimit over its neighbourhoods
+# Injectivity of the comparison map for the cohomology of a subset
 
-Let `X` be a topological space, let `Z ⊆ X` be a quasi-compact subset any two distinct points of
-which have disjoint open neighbourhoods in `X`, and let `F` be a sheaf of abelian groups on `X`.
-The canonical comparison map
+Let `Z` be a subset of a topological space `X`. If the canonical map
 
-`DCAG.Topology.cohomologyOfClosedMap : colim_{U ⊇ Z open} H^p(U, F) ⟶ H^p(Z, F|_Z)`,
+`DCAG.Topology.cohomologyOfClosedMap : colim_{U ⊇ Z open} H^p(U, F) ⟶ H^p(Z, F|_Z)`
 
-is an isomorphism in every degree.
+is bijective for every sheaf `F` of abelian groups, then in degree `p + 1` it is injective.
 
 ## Main results
 
-* `DCAG.Topology.surjective_cohomologyOfClosedMap_succ` and
-  `DCAG.Topology.injective_cohomologyOfClosedMap_succ`: if the comparison map is bijective in
-  degree `p` for every abelian sheaf, then it is surjective, respectively injective, in degree
-  `p + 1` for the first term of a short exact sequence with injective middle term.
+* `DCAG.Topology.injective_cohomologyOfClosedMap_succ`: the statement above, for the first term of a
+  short exact sequence with injective middle term.
 
 ## References
 
@@ -121,14 +117,38 @@ section DimensionShift
 
 variable [HasExt.{u} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})]
   [HasExt.{u} (Sheaf (Opens.grothendieckTopology (TopCat.of Z)) AddCommGrpCat.{u})]
-  (hZ : IsCompact Z)
-  (hSep : ∀ x ∈ Z, ∀ y ∈ Z, x ≠ y →
-    ∃ A B : Set X, IsOpen A ∧ IsOpen B ∧ x ∈ A ∧ y ∈ B ∧ Disjoint A B)
   (p : ℕ)
   (ih : ∀ G : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u},
     Function.Bijective (cohomologyOfClosedMap Z G p))
   (S : ShortComplex (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}))
   (hS : S.ShortExact) (hinj : Injective S.X₂)
+
+include ih hS in
+/-- Let the comparison map in degree `p` be bijective for every abelian sheaf on `X`, and let `b` be
+a class of degree `p` of the third term of a short exact sequence, on an open neighbourhood of `Z`.
+If the connecting homomorphism on `Z` maps its image to zero, then `b` comes from a class of the
+second term on another neighbourhood, up to restriction to a smaller one. -/
+private theorem exists_colimit_ι_eq_of_comp_extClass_eq_zero {U : (OpenNhdsSet Z)ᵒᵖ}
+    (b : Ext.{u} ((freeYoneda (Opens.grothendieckTopology X)).obj U.unop.obj) S.X₃ p)
+    (h : Ext.comp (cohomologyOfClosedMap Z S.X₃ p
+        (colimit.ι (openNeighborhoodCohomology Z S.X₃ p) U b))
+      (Ext.mapExactFunctor (restrictionFunctor X Z) hS.extClass) rfl = 0) :
+    ∃ (V : (OpenNhdsSet Z)ᵒᵖ)
+      (y : Ext.{u} ((freeYoneda (Opens.grothendieckTopology X)).obj V.unop.obj) S.X₂ p),
+      colimit.ι (openNeighborhoodCohomology Z S.X₃ p) U b =
+        colimit.ι (openNeighborhoodCohomology Z S.X₃ p) V
+          (Ext.comp y (Ext.mk₀ S.g) (add_zero p)) := by
+  have hLS : (S.map (restrictionFunctor X Z)).ShortExact :=
+    hS.map_of_exact (restrictionFunctor X Z)
+  rw [Ext.mapExactFunctor_extClass (restrictionFunctor X Z) hS] at h
+  obtain ⟨x₂, hx₂⟩ := Ext.covariant_sequence_exact₃
+    ((freeYoneda (Opens.grothendieckTopology (TopCat.of Z))).obj ⊤) hLS _ rfl h
+  obtain ⟨d, hd⟩ := (ih S.X₂).2 x₂
+  obtain ⟨V, y, rfl⟩ := exists_colimit_ι_ext Z S.X₂ p d
+  refine ⟨V, y, (ih S.X₃).1 (Eq.trans ?_
+    (cohomologyOfClosedMap_ι_comp Z (Ext.mk₀ S.g) p p (add_zero p) V y).symm)⟩
+  rw [hd, Ext.mapExactFunctor_mk₀]
+  exact hx₂.symm
 
 include ih hS hinj in
 /-- If the comparison map in degree `p` is bijective for every abelian sheaf on `X`, then it is
@@ -137,8 +157,6 @@ injective. -/
 theorem injective_cohomologyOfClosedMap_succ :
     Function.Injective (cohomologyOfClosedMap Z S.X₁ (p + 1)) := by
   have := hinj
-  have hLS : (S.map (restrictionFunctor X Z)).ShortExact :=
-    hS.map_of_exact (restrictionFunctor X Z)
   suffices hker : ∀ c : ToType (colimit (openNeighborhoodCohomology Z S.X₁ (p + 1))),
       cohomologyOfClosedMap Z S.X₁ (p + 1) c = 0 → c = 0 from
     (injective_iff_map_eq_zero
@@ -154,21 +172,7 @@ theorem injective_cohomologyOfClosedMap_succ :
     (cohomologyOfClosedMap_ι_comp Z hS.extClass p (p + 1) rfl U b).symm.trans
       ((congrArg (fun t ↦ cohomologyOfClosedMap Z S.X₁ (p + 1)
         (colimit.ι (openNeighborhoodCohomology Z S.X₁ (p + 1)) U t)) hb).trans hc0)
-  have h3 : Ext.comp (cohomologyOfClosedMap Z S.X₃ p
-        (colimit.ι (openNeighborhoodCohomology Z S.X₃ p) U b)) hLS.extClass rfl = 0 := by
-    rwa [← Ext.mapExactFunctor_extClass (restrictionFunctor X Z) hS]
-  obtain ⟨x₂, hx₂⟩ := Ext.covariant_sequence_exact₃
-    ((freeYoneda (Opens.grothendieckTopology (TopCat.of Z))).obj ⊤) hLS _ rfl h3
-  obtain ⟨d, hd⟩ := (ih S.X₂).2 x₂
-  obtain ⟨V, yV, rfl⟩ := exists_colimit_ι_ext Z S.X₂ p d
-  have h4 : colimit.ι (openNeighborhoodCohomology Z S.X₃ p) U b =
-      colimit.ι (openNeighborhoodCohomology Z S.X₃ p) V
-        (Ext.comp yV (Ext.mk₀ S.g) (add_zero p)) := by
-    refine (ih S.X₃).1 ?_
-    refine Eq.trans ?_
-      (cohomologyOfClosedMap_ι_comp Z (Ext.mk₀ S.g) p p (add_zero p) V yV).symm
-    rw [hd, Ext.mapExactFunctor_mk₀]
-    exact hx₂.symm
+  obtain ⟨V, yV, h4⟩ := exists_colimit_ι_eq_of_comp_extClass_eq_zero Z p ih S hS b h2
   obtain ⟨W, g, f, hfg⟩ := exists_comp_eq_of_colimit_ι_eq Z S.X₃ p b _ h4
   refine colimit_ι_eq_zero_of_comp_eq_zero Z S.X₁ (p + 1) g x ?_
   have hy' : Ext.comp (Ext.comp yV (Ext.mk₀ S.g) (add_zero p)) hS.extClass rfl = 0 := by

@@ -2,10 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedQuasicoherentDerivedSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import Preliminaries.SitesAndSheaves.Simplicial.AbelianLowerShriek.Exact
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentChartSchemeNonAffine
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleQuasicoherent
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedZariskiDerivedPullbackSquare
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonTransport
 public import SchemeTheory.CohomologyOfSchemes.TruncationTowerAnyModel
@@ -16,31 +33,33 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Stacks 08GH: derived pullback and direct image of representable algebraic spaces
+# Derived pullback and direct image for schemes and for the algebraic spaces they represent
 
-Let `g : T' ⟶ T` be a morphism of the big fppf site over `S`, with underlying morphism of
-schemes `g_0 : X'_0 ⟶ X_0` and represented morphism of algebraic spaces `f : X' ⟶ X`.  This file
-proves Stacks 08GH: under the equivalences `D_QCoh(𝒪_{X_0}) ≌ D_QCoh(𝒪_X)` of Stacks 071Q,
-`Lg_0^*` corresponds to `Lf^*`, and, for `f` quasi-compact and quasi-separated, `Rg_{0,*}`
-corresponds to `Rf_*`.
-
-The scheme-side functors are those of Stacks 08DW and 08D5, at the locally small model of
-`D(𝒪_{X_0})` (`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`); the space-side ones are
-those of Stacks 08F4 and 08FA.  The squares on the unbounded derived categories,
-`AlgebraicGeometry.Space.representedZariskiToposDerivedPullbackCompIso` and its conjugate, are
-stated with `g_0` read as a morphism of Zariski ringed topoi at the standard model; the
-comparison with Stacks 08DW and 08D5 is `AlgebraicGeometry.Scheme.Hom.zariskiDerivedPullbackIso`
-(the two are left derived functors of isomorphic functors) followed by
-`DCAG.DerivedModel.derivedPullbackModelIso`, and likewise for direct images.
+Let `g : T' ⟶ T` be a morphism of schemes and `f` the morphism of algebraic spaces it represents.
+Under the equivalences of the categories `D_QCoh` of a scheme and of its algebraic space, `Lg^*`
+corresponds to `Lf^*`, and `Rg_*` to `Rf_*` if `f` is quasi-compact and quasi-separated.
 
 ## Main definitions
 
-* `DCAG.Duality.quasiCoherentDerivedCategoryModelEquiv`: `D_QCoh(𝒪_X)` at the standard and at
-  the locally small model.
-* `AlgebraicGeometry.Space.representedDualityQuasicoherentDerivedEquivalence`: Stacks 071Q for a
-  representable algebraic space, at the locally small model of `D(𝒪_{X_0})`.
-* `AlgebraicGeometry.Space.representedQuasicoherentDerivedPullbackIso` and
-  `AlgebraicGeometry.Space.representedQuasicoherentDerivedPushforwardIso`: the two squares.
+* `DCAG.Duality.quasiCoherentDerivedCategoryModelEquiv`: the categories `D_QCoh` of a scheme in the
+  standard and in the locally small model of the derived category are equivalent.
+* `AlgebraicGeometry.Space.representedDualityQuasicoherentDerivedEquivalence`: the equivalence
+  between the scheme and the algebraic space, in the locally small model.
+* `AlgebraicGeometry.Space.representedQuasicoherentDerivedPullbackIso`: the square for pullbacks.
+* `AlgebraicGeometry.Space.representedQuasicoherentDerivedPushforwardIso`: the square for direct
+  images.
+
+## Implementation notes
+
+The functors for schemes are defined in the locally small model of the derived category, and the
+morphism `ε` of ringed topoi in the standard one. A part of the file compares the two.
+
+## References
+
+* [Stacks Project, Tag 08GH](https://stacks.math.columbia.edu/tag/08GH)
+* [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
+* [Stacks Project, Tag 08DW](https://stacks.math.columbia.edu/tag/08DW)
+* [Stacks Project, Tag 08D5](https://stacks.math.columbia.edu/tag/08D5)
 -/
 
 -- This file uses the locally small derived-category models below, which are not
@@ -55,21 +74,18 @@ open DCAG.Cohomology.DerivedPullbackOfToposHom
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace DCAG.DerivedModel
 
 universe v w
 
 variable (C : Type u) [Category.{v} C] [Abelian C] [IsGrothendieckAbelian.{w} C]
 
-/-- **The comparison of the standard and the locally small model commutes with cohomology**:
-`H^n` of the locally small model, after the comparison, is `H^n` of the standard model. -/
+/-- The equivalence of the standard and the locally small model of `D(𝒪_X)` commutes with
+cohomology. -/
 def grothendieckModelEquivHomologyIso (n : ℤ) :
     (DCAG.Injectives.grothendieckModelEquiv.{w} C).functor ⋙
         @DerivedCategory.homologyFunctor C _ _
-          (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{w} C) n ≅
+          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{w} C) n ≅
       @DerivedCategory.homologyFunctor C _ _ (HasDerivedCategory.standard C) n :=
   letI := HasDerivedCategory.standard C
   letI : Localization.Lifting DerivedCategory.Q
@@ -77,10 +93,10 @@ def grothendieckModelEquivHomologyIso (n : ℤ) :
       (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n)
       ((DCAG.Injectives.grothendieckModelEquiv.{w} C).functor ⋙
         @DerivedCategory.homologyFunctor C _ _
-          (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{w} C) n) :=
+          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{w} C) n) :=
     ⟨(Functor.associator _ _ _).symm ≪≫
       @DerivedCategory.homologyFunctorFactors C _ _
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{w} C) n⟩
+        (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{w} C) n⟩
   letI : Localization.Lifting DerivedCategory.Q
       (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
       (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n)
@@ -94,8 +110,7 @@ end DCAG.DerivedModel
 
 namespace DCAG.Duality
 
-/-- **`D_QCoh(𝒪_X)` at the standard model is `D_QCoh(𝒪_X)` at the locally small model**: the
-comparison of the two models of `D(𝒪_X)` preserves the cohomology sheaves. -/
+/-- The categories `D_QCoh(𝒪_X)` in the standard and in the locally small model are equivalent. -/
 def quasiCoherentDerivedCategoryModelEquiv (X : AlgebraicGeometry.Scheme.{u}) :
     @quasiCoherentDerivedCategory X (HasDerivedCategory.standard X.Modules) ≌
       quasiCoherentDerivedCategory X :=
@@ -121,23 +136,23 @@ section
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- The derived pullback along a morphism of schemes read as a morphism of Zariski ringed topoi
-exists. -/
+/-- The derived pullback along the morphism of Zariski ringed topoi of a morphism of schemes exists.
+-/
 instance hasLeftDerivedFunctor_pullbackOnHomotopy_zariskiRingedToposHom :
     (pullbackOnHomotopy (X := X.zariskiRingedTopos) (Y := Y.zariskiRingedTopos)
       f.zariskiRingedToposHom).HasLeftDerivedFunctor (quasiIsoTarget (Y := Y.zariskiRingedTopos)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy (X := X.zariskiRingedTopos) (Y := Y.zariskiRingedTopos)
     f.zariskiRingedToposHom
 
-/-- `zariskiPullbackModulesIsoSchemeModules` with the pullback of modules of ringed spaces as
-target. -/
+/-- The pullback of modules along the morphism of Zariski ringed topoi of `f` is that along the
+morphism of ringed spaces. -/
 def zariskiPullbackModulesIsoModulePullback :
     f.zariskiRingedToposHom.toModulesHom.pullbackModules ≅
       RingedSpaceModuleAdjunction.modulePullback f.toLRSHom.toShHom :=
   f.zariskiPullbackModulesIsoSchemeModules
 
-/-- Degreewise pullback along `f` read as a morphism of Zariski ringed topoi is degreewise pullback
-along `f` read as a morphism of ringed spaces. -/
+/-- The pullback of complexes along the morphism of Zariski ringed topoi of `f` is that along the
+morphism of ringed spaces. -/
 def zariskiPullbackOnHomotopyIso :
     pullbackOnHomotopy (X := X.zariskiRingedTopos) (Y := Y.zariskiRingedTopos)
         f.zariskiRingedToposHom ≅
@@ -148,7 +163,8 @@ def zariskiPullbackOnHomotopyIso :
     f.zariskiPullbackModulesIsoModulePullback (ComplexShape.up ℤ)) DerivedCategory.Qh
 
 omit f in
-/-- The localization functor of `D(𝒪_Y)` at the standard model, at the Zariski-topos spelling. -/
+/-- The functor from complexes of modules on the Zariski ringed topos of `Y` to `D(𝒪_Y)` is a
+localization. -/
 theorem isLocalization_zariskiQh (Y : Scheme.{u}) :
     (@DerivedCategory.Qh (SheafOfModules.{u}
         ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.zariskiRingedTopos.J)
@@ -157,9 +173,8 @@ theorem isLocalization_zariskiQh (Y : Scheme.{u}) :
       (quasiIsoTarget (Y := Y.zariskiRingedTopos)) :=
   inferInstance
 
-/-- Derived pullback along `f` read as a morphism of ringed spaces is a left derived functor of
-degreewise pullback along `f` read as a morphism of ringed spaces, as a functor out of the homotopy
-category of `𝒪_Y`-modules spelled through the Zariski ringed topos. -/
+/-- The derived pullback along the morphism of ringed spaces of `f` is a left derived functor of the
+pullback of complexes on Zariski ringed topoi. -/
 theorem isLeftDerivedFunctor_derivedPullback_zariski :
     @Functor.IsLeftDerivedFunctor _ _ _ _ _ _
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f.toLRSHom.toShHom) _
@@ -178,8 +193,8 @@ theorem isLeftDerivedFunctor_derivedPullback_zariski :
     inferInstance
   @Functor.IsLeftDerivedFunctor.mk _ _ _ _ _ _ _ _ _ _ _ (isLocalization_zariskiQh Y) h.1
 
-/-- Derived pullback along `f` read as a morphism of Zariski ringed topoi is derived pullback
-along `f` read as a morphism of ringed spaces, both at the standard model. -/
+/-- The derived pullback along the morphism of Zariski ringed topoi of `f` is that along the
+morphism of ringed spaces. -/
 def zariskiDerivedPullbackIso :
     derivedPullback (X := X.zariskiRingedTopos) (Y := Y.zariskiRingedTopos)
         f.zariskiRingedToposHom ≅
@@ -192,8 +207,8 @@ def zariskiDerivedPullbackIso :
     (quasiIsoTarget (Y := Y.zariskiRingedTopos)) (isLocalization_zariskiQh Y)
     (isLeftDerivedFunctor_derivedPullback_zariski f) inferInstance (zariskiPullbackOnHomotopyIso f)
 
-/-- **Derived pullback along `f` read as a morphism of Zariski ringed topoi, at the standard
-model, is `Lf^*` of Stacks 08DW at the locally small model**, up to the comparison of models. -/
+/-- The derived pullback along the morphism of Zariski ringed topoi of `f`, in the standard model,
+is `Lf^*` in the locally small model. -/
 def zariskiDerivedPullbackModelIso :
     derivedPullback (X := X.zariskiRingedTopos) (Y := Y.zariskiRingedTopos)
         f.zariskiRingedToposHom ⋙ (DCAG.DerivedModel.schemeModulesComparison X).functor ≅
@@ -202,15 +217,15 @@ def zariskiDerivedPullbackModelIso :
   Functor.isoWhiskerRight (zariskiDerivedPullbackIso f) _ ≪≫
     DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom
 
-/-- `zariskiPushforwardModulesIsoSchemeModules` with the direct image of modules of ringed
-spaces as target. -/
+/-- The direct image of modules along the morphism of Zariski ringed topoi of `f` is that along the
+morphism of ringed spaces. -/
 def zariskiPushforwardModulesIsoModulePushforward :
     f.zariskiRingedToposHom.pushforwardModules ≅
       RingedSpaceModuleAdjunction.modulePushforward f.toLRSHom.toShHom :=
   f.zariskiPushforwardModulesIsoSchemeModules
 
-/-- Degreewise direct image along `f` read as a morphism of Zariski ringed topoi is degreewise
-direct image along `f` read as a morphism of ringed spaces. -/
+/-- The direct image of complexes along the morphism of Zariski ringed topoi of `f` is that along
+the morphism of ringed spaces. -/
 def zariskiPushforwardOnHomotopyIso :
     DCAG.Cohomology.DerivedPushforward.pushforwardOnHomotopy (X := X.zariskiRingedTopos)
         (Y := Y.zariskiRingedTopos) f.zariskiRingedToposHom ≅
@@ -222,8 +237,8 @@ def zariskiPushforwardOnHomotopyIso :
     f.zariskiPushforwardModulesIsoModulePushforward (ComplexShape.up ℤ)) DerivedCategory.Qh
 
 omit f in
-/-- The localization functor of `D(𝒪_X)` at the standard model, at the Zariski-topos spelling,
-is a localization at the quasi-isomorphisms of the source spelling. -/
+/-- The functor from complexes of modules on the Zariski ringed topos of `X` to `D(𝒪_X)` is a
+localization at the quasi-isomorphisms of complexes on the ringed space. -/
 theorem isLocalization_zariskiQh_source (X : Scheme.{u}) :
     (@DerivedCategory.Qh (SheafOfModules.{u}
         ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.zariskiRingedTopos.J)
@@ -232,9 +247,8 @@ theorem isLocalization_zariskiQh_source (X : Scheme.{u}) :
       (DCAG.Cohomology.DerivedPushforward.sourceQuasiIso X.zariskiRingedTopos) :=
   inferInstance
 
-/-- Derived direct image along `f` read as a morphism of ringed spaces is a right derived functor
-of degreewise direct image, as a functor out of the homotopy category of `𝒪_X`-modules spelled
-through the Zariski ringed topos. -/
+/-- The derived direct image along the morphism of ringed spaces of `f` is a right derived functor
+of the direct image of complexes on Zariski ringed topoi. -/
 theorem isRightDerivedFunctor_derivedPushforward_zariski :
     @Functor.IsRightDerivedFunctor _ _ _ _ _ _
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f.toLRSHom.toShHom) _
@@ -254,8 +268,8 @@ theorem isRightDerivedFunctor_derivedPushforward_zariski :
     inferInstance
   @Functor.IsRightDerivedFunctor.mk _ _ _ _ _ _ _ _ _ _ _ (isLocalization_zariskiQh_source X) h.1
 
-/-- Derived direct image along `f` read as a morphism of Zariski ringed topoi is derived direct
-image along `f` read as a morphism of ringed spaces, both at the standard model. -/
+/-- The derived direct image along the morphism of Zariski ringed topoi of `f` is that along the
+morphism of ringed spaces. -/
 def zariskiDerivedPushforwardIso :
     DCAG.Cohomology.DerivedPushforward.derivedPushforward (X := X.zariskiRingedTopos)
         (Y := Y.zariskiRingedTopos) f.zariskiRingedToposHom ≅
@@ -271,8 +285,8 @@ def zariskiDerivedPushforwardIso :
     (isLocalization_zariskiQh_source X) inferInstance
     (isRightDerivedFunctor_derivedPushforward_zariski f) (zariskiPushforwardOnHomotopyIso f)
 
-/-- **Derived direct image along `f` read as a morphism of Zariski ringed topoi, at the standard
-model, is `Rf_*` at the locally small model**, up to the comparison of models. -/
+/-- The derived direct image along the morphism of Zariski ringed topoi of `f`, in the standard
+model, is `Rf_*` in the locally small model. -/
 def zariskiDerivedPushforwardModelIso :
     DCAG.Cohomology.DerivedPushforward.derivedPushforward (X := X.zariskiRingedTopos)
         (Y := Y.zariskiRingedTopos) f.zariskiRingedToposHom ⋙
@@ -291,15 +305,15 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Stacks 071Q for a representable algebraic space, at the locally small model of
-`D(𝒪_{X_0})`**: the equivalence `D_QCoh(𝒪_{X_0}) ≌ D_QCoh(𝒪_X)` of Stacks 08GH and 0E6E. -/
+/-- The categories `D_QCoh` of a scheme, in the locally small model, and of the algebraic space it
+represents are equivalent. -/
 def representedDualityQuasicoherentDerivedEquivalence (T : BigFppfOver B S hS) :
     DCAG.Duality.quasiCoherentDerivedCategory
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T) ≌
+        (representedScheme B S hS T) ≌
       QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).1
         (representedSpace T).2 :=
   (DCAG.Duality.quasiCoherentDerivedCategoryModelEquiv
-      (representedSchemeRepresentedZariskiRingedToposHom B S hS T)).symm.trans
+      (representedScheme B S hS T)).symm.trans
     (representedZariskiQuasicoherentDerivedEquivalence B S hS T)
 
 variable {B S hS} {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
@@ -308,87 +322,85 @@ section
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- The first square of Stacks 08GH on the unbounded derived categories, with `D(𝒪_{X_0})` at the
-locally small model: `Lε_T^* ⋙ Lf^* ≅ Lg_0^* ⋙ Lε_{T'}^*` after the comparison of models. -/
+/-- For `D` of a scheme in the locally small model, `Lε^*` followed by `Lf^*` is `Lg^*` followed by
+`Lε^*`. -/
 def representedDerivedPullbackSquareIso :
     (DCAG.DerivedModel.schemeModulesComparison
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T)).inverse ⋙
+        (representedScheme B S hS T)).inverse ⋙
         representedZariskiDerivedPullback B S hS T ⋙
         smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g) ≅
       DCAG.Duality.derivedPullback (B.inclusion.map g.left) ⋙
         (DCAG.DerivedModel.schemeModulesComparison
-          (representedSchemeRepresentedZariskiRingedToposHom B S hS T')).inverse ⋙
+          (representedScheme B S hS T')).inverse ⋙
         representedZariskiDerivedPullback B S hS T' :=
   Functor.isoWhiskerLeft _ (representedZariskiToposDerivedPullbackCompIso B S hS g) ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight ((CatCommSq.hInv
       (DCAG.DerivedModel.schemeModulesComparison
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T))
+        (representedScheme B S hS T))
       (derivedPullback
-          (X := (representedSchemeRepresentedZariskiRingedToposHom B S hS T').zariskiRingedTopos)
-          (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
+          (X := (representedScheme B S hS T').zariskiRingedTopos)
+          (Y := (representedScheme B S hS T).zariskiRingedTopos)
           (B.inclusion.map g.left).zariskiRingedToposHom)
       (DCAG.Duality.derivedPullback (B.inclusion.map g.left))
       (DCAG.DerivedModel.schemeModulesComparison
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T'))
+        (representedScheme B S hS T'))
       ⟨((B.inclusion.map g.left).zariskiDerivedPullbackModelIso).symm⟩).iso) _ ≪≫
     Functor.associator _ _ _
 
-/-- The second square of Stacks 08GH on the unbounded derived categories, precomposed with
-`Lε_{T'}^*`: `Lε_{T'}^* ⋙ Rf_* ⋙ Rε_{T,*} ≅ Lε_{T'}^* ⋙ Rε_{T',*} ⋙ Rg_{0,*}`. -/
+/-- The functor `Lε^*` followed by `Rf_*` and `Rε_*` is `Lε^*` followed by `Rε_*` and `Rg_*`. -/
 def representedDerivedPushforwardSquareIso :
     representedZariskiDerivedPullback B S hS T' ⋙
         derivedModulePushforward B S hS (representedSpaceMap B S hS g) ⋙
         representedZariskiDerivedPushforward B S hS T ≅
       representedZariskiDerivedPullback B S hS T' ⋙ representedZariskiDerivedPushforward B S hS T' ⋙
         DCAG.Cohomology.DerivedPushforward.derivedPushforward
-          (X := (representedSchemeRepresentedZariskiRingedToposHom B S hS T').zariskiRingedTopos)
-          (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
+          (X := (representedScheme B S hS T').zariskiRingedTopos)
+          (Y := (representedScheme B S hS T).zariskiRingedTopos)
           (B.inclusion.map g.left).zariskiRingedToposHom :=
   Functor.isoWhiskerLeft _ (representedZariskiToposDerivedPushforwardCompIso B S hS g)
 
-/-- `Rg_{0,*}` at the locally small model, conjugated by the comparison of models, is `Rg_{0,*}`
-read as a morphism of Zariski ringed topoi at the standard model. -/
+/-- The functor `Rg_*` in the locally small model is the derived direct image along the morphism of
+Zariski ringed topoi in the standard model. -/
 def representedDerivedPushforwardModelIso :
     (DCAG.DerivedModel.schemeModulesComparison
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T')).inverse ⋙
+        (representedScheme B S hS T')).inverse ⋙
         DCAG.Cohomology.DerivedPushforward.derivedPushforward
-          (X := (representedSchemeRepresentedZariskiRingedToposHom B S hS T').zariskiRingedTopos)
-          (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
+          (X := (representedScheme B S hS T').zariskiRingedTopos)
+          (Y := (representedScheme B S hS T).zariskiRingedTopos)
           (B.inclusion.map g.left).zariskiRingedToposHom ⋙
         (DCAG.DerivedModel.schemeModulesComparison
-          (representedSchemeRepresentedZariskiRingedToposHom B S hS T)).functor ≅
+          (representedScheme B S hS T)).functor ≅
       @DCAG.Duality.derivedPushforward _ _ (B.inclusion.map g.left)
         (Scheme.Modules.hasDerivedCategory _) (Scheme.Modules.hasDerivedCategory _) :=
   (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight ((CatCommSq.hInv
       (DCAG.DerivedModel.schemeModulesComparison
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T'))
+        (representedScheme B S hS T'))
       (DCAG.Cohomology.DerivedPushforward.derivedPushforward
-          (X := (representedSchemeRepresentedZariskiRingedToposHom B S hS T').zariskiRingedTopos)
-          (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
+          (X := (representedScheme B S hS T').zariskiRingedTopos)
+          (Y := (representedScheme B S hS T).zariskiRingedTopos)
           (B.inclusion.map g.left).zariskiRingedToposHom)
       (@DCAG.Duality.derivedPushforward _ _ (B.inclusion.map g.left)
         (Scheme.Modules.hasDerivedCategory _) (Scheme.Modules.hasDerivedCategory _))
       (DCAG.DerivedModel.schemeModulesComparison
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T))
+        (representedScheme B S hS T))
       ⟨((B.inclusion.map g.left).zariskiDerivedPushforwardModelIso).symm⟩).iso) _ ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _
       (DCAG.DerivedModel.schemeModulesComparison
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T)).counitIso ≪≫
+        (representedScheme B S hS T)).counitIso ≪≫
     Functor.rightUnitor _
 
 end
 
-/-- The equivalence of `representedDualityQuasicoherentDerivedEquivalence`, followed by the
-inclusion of `D_QCoh(𝒪_X)`, is the inclusion of `D_QCoh(𝒪_{X_0})` followed by the comparison
-of models and `Lε^*`. -/
+/-- The equivalence `representedDualityQuasicoherentDerivedEquivalence` is the restriction of `Lε^*`
+to `D_QCoh`. -/
 def representedQuasicoherentDerivedEquivalenceFunctorCompιIso (U : BigFppfOver B S hS) :
     (representedDualityQuasicoherentDerivedEquivalence B S hS U).functor ⋙ ObjectProperty.ι _ ≅
       ObjectProperty.ι _ ⋙
         (DCAG.DerivedModel.schemeModulesComparison
-          (representedSchemeRepresentedZariskiRingedToposHom B S hS U)).inverse ⋙
+          (representedScheme B S hS U)).inverse ⋙
         representedZariskiDerivedPullback B S hS U :=
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (ObjectProperty.liftCompιIso _ _ _) ≪≫
@@ -396,10 +408,8 @@ def representedQuasicoherentDerivedEquivalenceFunctorCompιIso (U : BigFppfOver 
     Functor.isoWhiskerRight (ObjectProperty.liftCompιIso _ _ _) _ ≪≫
     Functor.associator _ _ _
 
-/-- **Stacks 08GH, the first square**: for a morphism `g : T' ⟶ T` of the big fppf site over
-`S`, with underlying morphism of schemes `g_0` and represented morphism of algebraic spaces `f`,
-`Lg_0^* : D_QCoh(𝒪_{X_0}) ⥤ D_QCoh(𝒪_{X'_0})` and `Lf^* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_{X'})` correspond
-under the equivalences of Stacks 071Q. -/
+/-- Let `g` be a morphism of schemes and `f` the morphism of algebraic spaces it represents. Then
+`Lg^*` and `Lf^*` on `D_QCoh` correspond under the equivalences of the categories `D_QCoh`. -/
 def representedQuasicoherentDerivedPullbackIso :
     DCAG.Duality.quasiCoherentDerivedPullback' (B.inclusion.map g.left) ⋙
         (representedDualityQuasicoherentDerivedEquivalence B S hS T').functor ≅
@@ -424,24 +434,23 @@ section
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- `Lε^*` on `D_QCoh`, followed by the inclusion, is the inclusion followed by `Lε^*`. -/
+/-- The functor `Lε^*` on `D_QCoh` is the restriction of `Lε^*`. -/
 def representedZariskiQuasicoherentDerivedPullbackCompιIso (U : BigFppfOver B S hS) :
     representedZariskiQuasicoherentDerivedPullback B S hS U ⋙ ObjectProperty.ι _ ≅
       ObjectProperty.ι _ ⋙ representedZariskiDerivedPullback B S hS U :=
   ObjectProperty.liftCompιIso _ _ _
 
-/-- `Rε_*` on `D_QCoh`, followed by the inclusion, is the inclusion followed by `Rε_*`. -/
+/-- The functor `Rε_*` on `D_QCoh` is the restriction of `Rε_*`. -/
 def representedZariskiQuasicoherentDerivedPushforwardCompιIso (U : BigFppfOver B S hS) :
     representedZariskiQuasicoherentDerivedPushforward B S hS U ⋙ ObjectProperty.ι _ ≅
       ObjectProperty.ι _ ⋙ representedZariskiDerivedPushforward B S hS U :=
   ObjectProperty.liftCompιIso _ _ _
 
-/-- On `D_QCoh(𝒪_{X_0})` at the standard model, `Lε^* ⋙ Rε_*` is the identity: the unit of the
-equivalence of Stacks 071Q. -/
+/-- On `D_QCoh` of a scheme, `Lε^*` followed by `Rε_*` is the identity. -/
 def representedZariskiQuasicoherentUnitIso (U : BigFppfOver B S hS) :
     (ObjectProperty.ι _ :
         DCAG.Duality.quasiCoherentDerivedCategory
-          (representedSchemeRepresentedZariskiRingedToposHom B S hS U) ⥤ _) ⋙
+          (representedScheme B S hS U) ⥤ _) ⋙
         representedZariskiDerivedPullback B S hS U ⋙ representedZariskiDerivedPushforward B S hS U ≅
       ObjectProperty.ι _ :=
   (Functor.associator _ _ _).symm ≪≫
@@ -457,16 +466,15 @@ def representedZariskiQuasicoherentUnitIso (U : BigFppfOver B S hS) :
 variable (hfqc : IsQuasiCompact B S hS (representedSpaceMap B S hS g).hom)
   (hfqs : IsQuasiSeparated B S hS (representedSpaceMap B S hS g).hom)
 
-/-- **The second square of Stacks 08GH at the standard model of `D(𝒪_{X_0})`**: on
-`D_QCoh(𝒪_{X'_0})`, `Rg_{0,*}` (with `g_0` read as a morphism of Zariski ringed topoi) is the
-conjugate of `Rf_* : D_QCoh(𝒪_{X'}) ⥤ D_QCoh(𝒪_X)` by the equivalences of Stacks 071Q. -/
+/-- On `D_QCoh` in the standard model, the derived direct image of `g` is `Lε^*` followed by `Rf_*`
+and `Rε_*`. -/
 def representedZariskiQuasicoherentDerivedPushforwardSquareIso :
     (ObjectProperty.ι _ :
         DCAG.Duality.quasiCoherentDerivedCategory
-          (representedSchemeRepresentedZariskiRingedToposHom B S hS T') ⥤ _) ⋙
+          (representedScheme B S hS T') ⥤ _) ⋙
         DCAG.Cohomology.DerivedPushforward.derivedPushforward
-          (X := (representedSchemeRepresentedZariskiRingedToposHom B S hS T').zariskiRingedTopos)
-          (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
+          (X := (representedScheme B S hS T').zariskiRingedTopos)
+          (Y := (representedScheme B S hS T).zariskiRingedTopos)
           (B.inclusion.map g.left).zariskiRingedToposHom ≅
       ((representedZariskiQuasicoherentDerivedEquivalence B S hS T').functor ⋙
         quasicoherentDerivedPushforward B S hS (representedSpaceMap B S hS g) hfqc hfqs ⋙
@@ -495,15 +503,14 @@ end AlgebraicGeometry.Space
 
 namespace DCAG.Duality
 
-/-- The comparison of models on `D_QCoh`, followed by the inclusion, is the inclusion followed by
-the comparison of models. -/
+/-- The equivalence of the models on `D_QCoh` is the restriction of that on `D(𝒪_X)`. -/
 def quasiCoherentDerivedCategoryModelEquivFunctorCompιIso (X : AlgebraicGeometry.Scheme.{u}) :
     (quasiCoherentDerivedCategoryModelEquiv X).functor ⋙ ObjectProperty.ι _ ≅
       ObjectProperty.ι _ ⋙ (DCAG.DerivedModel.schemeModulesComparison X).functor :=
   ObjectProperty.liftCompιIso _ _ _
 
-/-- The inverse comparison of models on `D_QCoh`, followed by the inclusion, is the inclusion
-followed by the inverse comparison of models. -/
+/-- The inverse of the equivalence of the models on `D_QCoh` is the restriction of that on `D(𝒪_X)`.
+-/
 def quasiCoherentDerivedCategoryModelEquivInverseCompιIso (X : AlgebraicGeometry.Scheme.{u}) :
     (quasiCoherentDerivedCategoryModelEquiv X).inverse ⋙ ObjectProperty.ι _ ≅
       ObjectProperty.ι _ ⋙ (DCAG.DerivedModel.schemeModulesComparison X).inverse :=
@@ -519,36 +526,36 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T' T : BigF
 variable (hfqc : IsQuasiCompact B S hS (representedSpaceMap B S hS g).hom)
   (hfqs : IsQuasiSeparated B S hS (representedSpaceMap B S hS g).hom)
 
-/-- `Rg_{0,*}` at the locally small model on `D_QCoh(𝒪_{X'_0})`, read at the standard model. -/
+/-- The functor `Rg_*` on `D_QCoh` in the locally small model is the derived direct image in the
+standard model. -/
 def representedQuasicoherentDerivedPushforwardModelIso :
     (ObjectProperty.ι _ :
         DCAG.Duality.quasiCoherentDerivedCategory
-          (representedSchemeRepresentedZariskiRingedToposHom B S hS T') ⥤ _) ⋙
+          (representedScheme B S hS T') ⥤ _) ⋙
         DCAG.Duality.derivedPushforward (B.inclusion.map g.left) ≅
       (DCAG.Duality.quasiCoherentDerivedCategoryModelEquiv
-          (representedSchemeRepresentedZariskiRingedToposHom B S hS T')).inverse ⋙
+          (representedScheme B S hS T')).inverse ⋙
         (ObjectProperty.ι _ ⋙
           DCAG.Cohomology.DerivedPushforward.derivedPushforward
-            (X := (representedSchemeRepresentedZariskiRingedToposHom B S hS T').zariskiRingedTopos)
-            (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
+            (X := (representedScheme B S hS T').zariskiRingedTopos)
+            (Y := (representedScheme B S hS T).zariskiRingedTopos)
             (B.inclusion.map g.left).zariskiRingedToposHom) ⋙
         (DCAG.DerivedModel.schemeModulesComparison
-          (representedSchemeRepresentedZariskiRingedToposHom B S hS T)).functor :=
+          (representedScheme B S hS T)).functor :=
   Functor.isoWhiskerLeft _ (representedDerivedPushforwardModelIso g).symm ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight
       (DCAG.Duality.quasiCoherentDerivedCategoryModelEquivInverseCompιIso
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T')).symm _ ≪≫
+        (representedScheme B S hS T')).symm _ ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (Functor.associator _ _ _).symm
 
-/-- **The second square of Stacks 08GH on the inclusion of `D_QCoh`**: on `D_QCoh(𝒪_{X'_0})` at the
-locally small model, `Rg_{0,*}` is the conjugate of `Rf_* : D_QCoh(𝒪_{X'}) ⥤ D_QCoh(𝒪_X)` by the
-equivalences of Stacks 071Q. -/
+/-- On `D_QCoh` in the locally small model, `Rg_*` is the functor that corresponds to `Rf_*` under
+the equivalences. -/
 def representedQuasicoherentDerivedPushforwardSquareIso :
     (ObjectProperty.ι _ :
         DCAG.Duality.quasiCoherentDerivedCategory
-          (representedSchemeRepresentedZariskiRingedToposHom B S hS T') ⥤ _) ⋙
+          (representedScheme B S hS T') ⥤ _) ⋙
         DCAG.Duality.derivedPushforward (B.inclusion.map g.left) ≅
       ((representedDualityQuasicoherentDerivedEquivalence B S hS T').functor ⋙
         quasicoherentDerivedPushforward B S hS (representedSpaceMap B S hS g) hfqc hfqs ⋙
@@ -557,43 +564,43 @@ def representedQuasicoherentDerivedPushforwardSquareIso :
   representedQuasicoherentDerivedPushforwardModelIso g ≪≫
     Functor.isoWhiskerLeft
       (DCAG.Duality.quasiCoherentDerivedCategoryModelEquiv
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T')).inverse
+        (representedScheme B S hS T')).inverse
       (Functor.isoWhiskerRight
           (representedZariskiQuasicoherentDerivedPushforwardSquareIso g hfqc hfqs)
           (DCAG.DerivedModel.schemeModulesComparison
-            (representedSchemeRepresentedZariskiRingedToposHom B S hS T)).functor ≪≫
+            (representedScheme B S hS T)).functor ≪≫
         Functor.associator _ _ _ ≪≫
         Functor.isoWhiskerLeft
           ((representedZariskiQuasicoherentDerivedEquivalence B S hS T').functor ⋙
             quasicoherentDerivedPushforward B S hS (representedSpaceMap B S hS g) hfqc hfqs ⋙
             (representedZariskiQuasicoherentDerivedEquivalence B S hS T).inverse)
           (DCAG.Duality.quasiCoherentDerivedCategoryModelEquivFunctorCompιIso
-            (representedSchemeRepresentedZariskiRingedToposHom B S hS T)).symm)
+            (representedScheme B S hS T)).symm)
 
 include hfqc hfqs in
-/-- `Rg_{0,*}` carries `D_QCoh(𝒪_{X'_0})` into `D_QCoh(𝒪_{X_0})` when the represented morphism of
-algebraic spaces is quasi-compact and quasi-separated. -/
+/-- Let the morphism of algebraic spaces represented by `g` be quasi-compact and quasi-separated.
+Then `Rg_*` maps complexes with quasi-coherent cohomology to such complexes. -/
 theorem isQuasicoherent_homology_derivedPushforward_representedSchemeMap
     (K : DCAG.Duality.quasiCoherentDerivedCategory
-      (representedSchemeRepresentedZariskiRingedToposHom B S hS T')) (i : ℤ) :
+      (representedScheme B S hS T')) (i : ℤ) :
     ((DerivedCategory.homologyFunctor (AlgebraicGeometry.Scheme.Modules
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T)) i).obj
+        (representedScheme B S hS T)) i).obj
       ((DCAG.Duality.derivedPushforward (B.inclusion.map g.left)).obj K.obj)).IsQuasicoherent :=
   (SheafOfModules.isQuasicoherent _).prop_of_iso
     ((DerivedCategory.homologyFunctor (AlgebraicGeometry.Scheme.Modules
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T)) i).mapIso
+        (representedScheme B S hS T)) i).mapIso
       ((representedQuasicoherentDerivedPushforwardSquareIso g hfqc hfqs).app K).symm)
     ((((representedDualityQuasicoherentDerivedEquivalence B S hS T').functor ⋙
         quasicoherentDerivedPushforward B S hS (representedSpaceMap B S hS g) hfqc hfqs ⋙
         (representedDualityQuasicoherentDerivedEquivalence B S hS T).inverse).obj K).property i)
 
-/-- A functor `F : D_QCoh(𝒪_{X'_0}) ⥤ D_QCoh(𝒪_{X_0})` lifting `Rg_{0,*}` is the conjugate of
-`Rf_* : D_QCoh(𝒪_{X'}) ⥤ D_QCoh(𝒪_X)` by the equivalences of Stacks 071Q. -/
+/-- Every functor on `D_QCoh` that is the restriction of `Rg_*` corresponds to `Rf_*` under the
+equivalences. -/
 def representedQuasicoherentDerivedPushforwardIsoOfCompιIso
     (F : DCAG.Duality.quasiCoherentDerivedCategory
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T') ⥤
+        (representedScheme B S hS T') ⥤
       DCAG.Duality.quasiCoherentDerivedCategory
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T))
+        (representedScheme B S hS T))
     (e : F ⋙ ObjectProperty.ι _ ≅
       ObjectProperty.ι _ ⋙ DCAG.Duality.derivedPushforward (B.inclusion.map g.left)) :
     F ⋙ (representedDualityQuasicoherentDerivedEquivalence B S hS T).functor ≅
@@ -607,10 +614,9 @@ def representedQuasicoherentDerivedPushforwardIsoOfCompιIso
         (representedDualityQuasicoherentDerivedEquivalence B S hS T).counitIso ≪≫
       Functor.rightUnitor _)
 
-/-- **Stacks 08GH, the second square**: for a morphism `g : T' ⟶ T` of the big fppf site over `S`
-whose represented morphism of algebraic spaces `f` is quasi-compact and quasi-separated, with
-underlying morphism of schemes `g_0`, `Rg_{0,*} : D_QCoh(𝒪_{X'_0}) ⥤ D_QCoh(𝒪_{X_0})` and
-`Rf_* : D_QCoh(𝒪_{X'}) ⥤ D_QCoh(𝒪_X)` correspond under the equivalences of Stacks 071Q. -/
+/-- Let `g` be a morphism of schemes such that the morphism `f` of algebraic spaces it represents is
+quasi-compact and quasi-separated. Then `Rg_*` and `Rf_*` on `D_QCoh` correspond under the
+equivalences of the categories `D_QCoh`. -/
 def representedQuasicoherentDerivedPushforwardIso :
     DCAG.Duality.quasiCoherentDerivedPushforward (B.inclusion.map g.left)
         (isQuasicoherent_homology_derivedPushforward_representedSchemeMap g hfqc hfqs) ⋙

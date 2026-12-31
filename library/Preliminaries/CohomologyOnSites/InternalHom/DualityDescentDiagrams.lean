@@ -2,72 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DualityDescentDiagrams.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Category
 
 /-!
-# The diagram chases of the derived-duality cluster, over an abstract category
+# Commutative diagrams for the derived internal Hom
 
-The derived-duality cluster of **Stacks 0FPC** and **Stacks 0FPU** -- the composition law (C) of
-the composition morphism of Stacks 0A8V against the application morphism of Stacks 08J8, the two
-unit laws (UL) and (UR), the equation (E1) tying the comparison of Stacks 08I1 to the evaluation
-of the derived dual, and the compatibility of the associativity constraint of Stacks 0FPT with
-the canonical map of Stacks 06YU -- is proved twice in this development: for a ringed space, in
-`Preliminaries.CohomologyOfSheaves.InternalHom.CompositionApplicationLaw` and its
-neighbours, and for a ringed site, in
-`StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.CompositionApplicationLawOnASite` and
-its neighbours.
-
-Every one of those proofs ends in a diagram chase that mentions no sheaf, no complex and no
-derived category: a transport of a square along isomorphisms of its corners, or a paste of two
-squares. **Those chases are collected here**, over an arbitrary category and -- where a
-bifunctor is involved -- over an arbitrary bifunctor, with every object and morphism a variable.
-Each is used by `exact` on the two sides, which is the point: the goals they are applied to
-mention the source of a derived internal Hom at two definitionally equal spellings, so they are
-not type-correct at the `implicit` transparency level and no rewriting tactic acts on them. One
-`exact` against a statement whose every corner is a variable pays that crossing once.
+This file has commutative diagrams in an arbitrary category that relate composition, evaluation and
+the tensor product of the derived internal Hom at derived objects and at complexes.
 
 ## Main results
 
 * `DCAG.Cohomology.DualityDescent.inv_comp_eq_of_transport`,
-  `DCAG.Cohomology.DualityDescent.leg_of_inv_comp`: a leg built from the inverse of an
-  isomorphism transported along a naturality square, in the two shapes the unit laws use beside
-  `DCAG.SheafOfModules.transport_leg`.
-* `DCAG.Cohomology.DualityDescent.bifunctor_target_naturality`: the paste of a bifunctor
-  contravariant in its first variable and covariant in its second out of a naturality square in
-  the second variable, the counterpart of `DCAG.SheafOfModules.hom_bifunctor_paste`.
-* `DCAG.Cohomology.DualityDescent.comp_app_descent`: the composition law against application,
-  descended along three comparisons.
-* `DCAG.Cohomology.DualityDescent.assoc_descent`: descent of an associativity square along
-  isomorphisms of its three variables.
-* `DCAG.Cohomology.DualityDescent.paste_composition_unit`: a composition law and a right unit
-  law paste into a contraction law, over an arbitrary monoidal category.
-
-## Implementation notes
-
-Four further chases of the cluster — `DCAG.SheafOfModules.transport_leg`,
-`DCAG.SheafOfModules.hom_bifunctor_paste`, `DCAG.SheafOfModules.paste_cancel` and
-`DCAG.SheafOfModules.map_op_app_comp` — are stated, in exactly this generality, in
-`Preliminaries.CohomologyOfSheaves.InternalHom.DerivedApplicationUnitLaw`, and the
-ringed-site unit laws read them from there rather than from a second copy here.
-
-## Nothing here is tagged
-
-These are statements of elementary category theory, asserted by no published statement of the
-source.
-
-## References
-
-* [Stacks Project, Tag 0A8V](https://stacks.math.columbia.edu/tag/0A8V)
-* [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
-* [Stacks Project, Tag 08I1](https://stacks.math.columbia.edu/tag/08I1)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
-* [Stacks Project, Tag 0FPC](https://stacks.math.columbia.edu/tag/0FPC)
-* [Stacks Project, Tag 0FPU](https://stacks.math.columbia.edu/tag/0FPU)
+  `DCAG.Cohomology.DualityDescent.leg_of_inv_comp`: a morphism in terms of isomorphic objects.
+* `DCAG.Cohomology.DualityDescent.bifunctor_target_naturality`: a square for a bifunctor that is
+  contravariant in the first variable.
+* `DCAG.Cohomology.DualityDescent.comp_app_descent`: composition and evaluation.
+* `DCAG.Cohomology.DualityDescent.assoc_descent`: an associativity square and isomorphisms of its
+  objects.
+* `DCAG.Cohomology.DualityDescent.paste_composition_unit`: composition, evaluation and the right
+  unit.
 -/
 
 @[expose] public noncomputable section
@@ -78,9 +36,8 @@ namespace DCAG.Cohomology.DualityDescent
 
 /-! ### Transport of a leg along a naturality square -/
 
-/-- A retraction and a cancelling isomorphism are stripped off a commuting square. Stated over
-an arbitrary category with every object and morphism a variable, for the reason given on
-`DCAG.SheafOfModules.transport_leg`. -/
+/-- Let `A`, `A'`, `c` and `t` be isomorphisms with `w ≫ A' = A ≫ c⁻¹`. Then `A'⁻¹ ≫ q` is
+determined by the composite `A⁻¹ ≫ w ≫ q ≫ t`. -/
 theorem inv_comp_eq_of_transport {D : Type*} [Category D]
     {FHc FHm Hc Hm T S : D} (A : FHc ≅ Hc) (A' : FHm ≅ Hm) (c : Hm ≅ Hc)
     (w : FHc ⟶ FHm) (q : FHm ⟶ T) (t : T ≅ S) {m : Hc ⟶ S} {g : Hm ⟶ T}
@@ -94,9 +51,8 @@ theorem inv_comp_eq_of_transport {D : Type*} [Category D]
   rw [← hrhs, ← hlanded, ← Category.assoc A.inv, hAw]
   simp
 
-/-- A leg is cancelled off the front of a composite that an isomorphism factors. Stated over an
-arbitrary category with every object and morphism a variable, for the reason given on
-`DCAG.SheafOfModules.transport_leg`. -/
+/-- Let `c` and `t` be isomorphisms. Then `w ≫ q'` is determined by the composite
+`c⁻¹ ≫ w ≫ q' ≫ t`. -/
 theorem leg_of_inv_comp {D : Type*} [Category D] {a b p q r : D}
     (c : a ≅ p) (w : a ⟶ b) (q' : b ⟶ q) (t : q ≅ r) {m : p ⟶ r} {g : a ⟶ q}
     (h1 : c.inv ≫ w ≫ q' ≫ t.hom = m) (h2 : c.hom ≫ m ≫ t.inv = g) :
@@ -106,9 +62,9 @@ theorem leg_of_inv_comp {D : Type*} [Category D] {a b p q r : D}
 
 /-! ### Pastes for a bifunctor contravariant in its first variable -/
 
-/-- A square of a bifunctor contravariant in its first variable and covariant in its second,
-pasted out of a naturality square in the *second* variable. The second-variable counterpart of
-`DCAG.SheafOfModules.hom_bifunctor_paste`. -/
+/-- Let `F` be a bifunctor that is contravariant in the first variable. For a morphism `a` and a
+commutative square `n ≫ φ' = φ ≫ m` the morphisms that `a`, `n` and `φ'` and that `φ`, `a` and `m`
+induce are equal. -/
 theorem bifunctor_target_naturality {D : Type*} [Category D] (F : Dᵒᵖ ⥤ D ⥤ D)
     {A A' M M' N N' : D} (a : A' ⟶ A) (m : M ⟶ M') (φ : N ⟶ M) (φ' : N' ⟶ M') (n : N ⟶ N')
     (h : n ≫ φ' = φ ≫ m) :
@@ -119,10 +75,9 @@ theorem bifunctor_target_naturality {D : Type*} [Category D] (F : Dᵒᵖ ⥤ D 
 
 /-! ### Descent of the composition law along comparisons -/
 
-/-- **Composition against application, transported along comparisons**, for an arbitrary
-bifunctor `F`. The conclusion is an identity of morphisms out of `F(F(RH, RG), QP)`; after
-precomposition with the invertible `F(F(σH, σG), QP)` both sides are computed by the hypotheses
-on the source side of the comparisons `σ`. -/
+/-- Let `F` be a bifunctor, and let `σH : QH ≅ RH`, `σG : QG ≅ RG` and `σE : QE ⟶ RE`. If a
+composition `F(RH, RG) ⟶ RE` and evaluations are given on `QH`, `QG` and `QE` by morphisms that are
+compatible with each other, then they are compatible on `RH`, `RG` and `RE`. -/
 theorem comp_app_descent {C : Type*} [Category C] (F : C ⥤ C ⥤ C)
     {QH QG QE RH RG RE QP QJ QI THG THGP TGP THGP2 THJ : C}
     (σH : QH ⟶ RH) (σG : QG ⟶ RG) (σE : QE ⟶ RE) (hσH : IsIso σH) (hσG : IsIso σG)
@@ -163,10 +118,9 @@ theorem comp_app_descent {C : Type*} [Category C] (F : C ⥤ C ⥤ C)
 
 /-! ### Descent of an associativity square -/
 
-/-- **Descent of an associativity square along isomorphisms**, for an arbitrary bifunctor `F`
-with a family of associativity morphisms. If the square holds for `A'`, `B'`, `D'`, the maps `t`
-are natural along `a`, `b`, `d`, `q` and the associativity morphisms are natural along `a`, `b`,
-`d`, with `a`, `b`, `d` invertible, then it holds for `A`, `B`, `D`. -/
+/-- Let `F` be a bifunctor with natural associativity morphisms, and let `a : A' ≅ A`, `b : B' ≅ B`,
+`d : D' ≅ D`. If natural morphisms `t` are compatible with associativity for `A'`, `B'`, `D'`, then
+they are so for `A`, `B`, `D`. -/
 theorem assoc_descent {C : Type*} [Category C] (F : C ⥤ C ⥤ C)
     {A A' B B' D D' AB AB' BD BD' L L' R R' : C}
     (a : A' ⟶ A) (b : B' ⟶ B) (d : D' ⟶ D) [IsIso a] [IsIso b] [IsIso d]
@@ -204,17 +158,9 @@ theorem assoc_descent {C : Type*} [Category C] (F : C ⥤ C ⥤ C)
 
 /-! ### The paste of a composition law with a right unit law -/
 
-/-- **A composition law and a right unit law paste into a contraction law.** Over an arbitrary
-monoidal category: if a morphism `cmp : H ⊗ D ⟶ P` satisfies the composition law `hC` against
-`appP`, `ev` and `appU`, and `v : M ⟶ H` satisfies the right unit law `hUR` against `appU`, then
-`v ▷ D ≫ cmp` contracts against `ev`.
-
-Stated with every object and morphism a variable, and applied by `exact`: the derived-level
-goals it is applied to mention the source of a derived internal Hom at two definitionally equal
-spellings, across which no rewriting tactic fires, and one `exact` pays that crossing once. The
-three moves are `CategoryTheory.MonoidalCategory.comp_whiskerRight`, the naturality of the
-associator in its left variable, and the interchange law; no braiding and no coherence diagram
-is used. -/
+/-- Let `cmp : H ⊗ D ⟶ P` be compatible with the evaluations `appP`, `ev` and `appU`, and let
+`v : M ⟶ H` be the transpose of `ρ_ M` under `appU`. Then
+`(v ▷ D ≫ cmp) ▷ L ≫ appP` is `M ◁ ev` up to the associator and the right unitor. -/
 theorem paste_composition_unit {C : Type*} [Category C] [MonoidalCategory C]
     {M H D L P : C} (v : M ⟶ H) (cmp : H ⊗ D ⟶ P) (ev : D ⊗ L ⟶ 𝟙_ C)
     (appP : P ⊗ L ⟶ M) (appU : H ⊗ 𝟙_ C ⟶ M)

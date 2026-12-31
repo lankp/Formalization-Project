@@ -2,53 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/IdealPowerChartComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerAffineChartSections
+public import SchemeTheory.PropertiesOfSchemes.IdealPowerMultiple
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerQuasicoherent
 public import SchemeTheory.CohomologyOfSchemes.IdealPowerSmul.IdealSmul
 
 /-!
-# The sections of `ℐᵏ𝒢` over a general open of a chart's scheme
+# Ideal powers over the opens of a chart's scheme
 
-Let `F` be an algebraic space, let `ℐ ⊆ 𝒪_F` be a quasi-coherent sheaf of ideals and `𝒢` a
-quasi-coherent `𝒪_F`-module. This file describes the sections of `ℐᵏ𝒢` over a general open of a
-chart's scheme in terms of the sections of `ℐᵏ𝒢` over the affine étale charts that the affine
-opens inside it cut out.
-
-A section of a module `F` on a scheme over an arbitrary open `U` lies in `I ^ n • F` exactly when
-its restriction to every affine open `W` contained in `U` lies in `I(W) ^ n • Γ(F, W)`. Over an
-affine open, the sections on the chart's scheme and on the space are related by an additive
-comparison that is semilinear over a surjective ring map, and membership in `J ^ k • ⊤` descends
-along such a comparison.
+Let `ℐ` be a quasi-coherent sheaf of ideals and `𝒢` a quasi-coherent module on an algebraic space,
+and `Mc` a quasi-coherent module on a scheme `T` whose sections over affine opens are compared with
+those of `𝒢` over affine étale charts.  A section of `Mc` over an open lies in `Iᵏ Mc` if its
+comparisons lie in `ℐᵏ𝒢`.
 
 ## Main definitions
 
-* `DCAG.Submodule.mapSemilinear`: the image of a submodule under a semilinear additive
-  isomorphism, as a submodule over the target ring.
+* `Submodule.mapSemilinear`: the image of a submodule under an additive isomorphism that is
+  semilinear over a surjective ring map.
 
 ## Main results
 
-* `DCAG.Submodule.mem_pow_smul_top_of_mem_map_pow_smul_top`: membership in `J ^ k • ⊤`
-  descends along a semilinear additive isomorphism over a surjective ring map.
-* `DCAG.AlgebraicGeometry.IdealPowerSmul.mem_obj_idealPowSmul_iff` and
-  `DCAG.AlgebraicGeometry.IdealPowerSmul.mem_obj_idealPowSmul_of_forall_affineOpens`: a section
-  of `F` over an arbitrary open lies in `I ^ n • F` exactly when its restriction to every affine
-  open `W` inside it lies in `I(W) ^ n • Γ(F, W)`.
-* `AlgebraicGeometry.Space.mem_pow_ideal_smul_top_of_mem_chartSubmodule`: a section whose
-  comparison lies in the sections of `ℐᵏ𝒢` over an affine étale chart lies in `J ^ k • ⊤`, for
-  any ideal `J` carried by the comparison onto the ideal of sections of `ℐ` over that chart.
-* `AlgebraicGeometry.Space.mem_obj_idealPowSmul_of_forall_chart`: a section of a module on a
-  chart's scheme over a general open lies in `I ^ k • ·` as soon as, over every affine open inside
-  it, its comparison lies in the sections of `ℐᵏ𝒢` over the étale chart that affine open cuts
-  out.
+* `Submodule.mem_pow_smul_top_of_mem_map_pow_smul_top`: membership in `Jᵏ · M` descends along such
+  an isomorphism.
+* `mem_obj_idealPowSmul_of_forall_chart`: the comparison over an open.
 
 ## References
 
-* [Stacks Project, Tag 07UM](https://stacks.math.columbia.edu/tag/07UM)
-* [Stacks Project, Tag 01YB](https://stacks.math.columbia.edu/tag/01YB)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01YB, 03DX, 07UM
 -/
 
 @[expose] public noncomputable section
@@ -84,7 +69,7 @@ theorem mem_pow_smul_top_of_mem_map_pow_smul_top (g : R →+* R') (hg : Function
     x ∈ J ^ k • (⊤ : Submodule R M) := by
   have hle : (J.map g) ^ k • (⊤ : Submodule R' M') ≤
       mapSemilinear g hg e he (J ^ k • (⊤ : Submodule R M)) := by
-    refine Submodule.smul_le.2 fun r hr y _ => ?_
+    refine Submodule.smul_le.2 fun r hr y _ ↦ ?_
     rw [← Ideal.map_pow] at hr
     obtain ⟨b, hb, rfl⟩ := (Ideal.mem_map_iff_of_surjective g hg).1 hr
     refine ⟨b • e.symm y, Submodule.smul_mem_smul hb Submodule.mem_top, ?_⟩
@@ -98,26 +83,16 @@ namespace DCAG.AlgebraicGeometry.IdealPowerSmul
 
 variable {T : Scheme.{u}}
 
-/-! ### Membership in `I ^ n • F` at a general open -/
+/-! ### Membership in `I ^ n • F` over an open -/
 
-/-- A section of `F` over an arbitrary open `U` lies in `I ^ n • F` exactly when its restriction
-to every affine open `W` inside `U` lies in `I(W) ^ n · Γ(F, W)`. -/
+/-- A section of `F` over an open `U` lies in `I ^ n • F` if and only if its restriction to every
+affine open `W ≤ U` lies in `I(W) ^ n • Γ(F, W)`. -/
 theorem mem_obj_idealPowSmul_iff (I : T.IdealSheafData) (n : ℕ) (F : T.Modules)
     [F.IsQuasicoherent] {U : T.Opens} (s : Γ(F, U)) :
     s ∈ (idealPowSmul I n F).toSubmodule.obj (op U) ↔
       ∀ (W : T.affineOpens) (h : W.1 ≤ U),
         F.presheaf.map (homOfLE h).op s
           ∈ I.ideal W ^ n • (⊤ : Submodule Γ(T, W.1) Γ(F, W.1)) := Iff.rfl
-
-/-- A section over `U` whose restriction to every affine open `W` inside `U` lies in
-`I(W) ^ n · Γ(F, W)` is a section of `I ^ n • F` over `U`. -/
-theorem mem_obj_idealPowSmul_of_forall_affineOpens (I : T.IdealSheafData) (n : ℕ) (F : T.Modules)
-    [F.IsQuasicoherent] {U : T.Opens} {s : Γ(F, U)}
-    (h : ∀ (W : T.affineOpens) (hW : W.1 ≤ U),
-      F.presheaf.map (homOfLE hW).op s
-        ∈ I.ideal W ^ n • (⊤ : Submodule Γ(T, W.1) Γ(F, W.1))) :
-    s ∈ (idealPowSmul I n F).toSubmodule.obj (op U) :=
-  (mem_obj_idealPowSmul_iff I n F s).2 h
 
 end DCAG.AlgebraicGeometry.IdealPowerSmul
 
@@ -126,15 +101,11 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-/-! ### The transport step at an affine chart -/
+/-! ### Over an affine chart -/
 
-/-- A section `x` of a module on a chart's scheme over an open `V` whose comparison lies in the
-sections of `ℐᵏ𝒢` over an affine étale chart `P` lies in `J ^ k • ⊤`.
-
-Here `P` is the étale chart which `V` cuts out, `g` is a surjective ring map from the functions on
-`V` to the sections of `𝒪_F` over `P`, `e` is an additive comparison of the sections of the
-module on `V` with the sections of `𝒢` over `P`, semilinear over `g`, and `J` is an ideal of the
-functions on `V` carried by `g` onto the ideal of sections of `ℐ` over `P`. -/
+/-- Let the sections `Γ(Mc, V)` be compared with the sections of `𝒢` over an affine étale chart `P`,
+semilinearly over a surjective ring map that carries the ideal `J` onto `ℐ(P)`.  A section whose
+comparison lies in `ℐᵏ𝒢` lies in `Jᵏ · Γ(Mc, V)`. -/
 theorem mem_pow_ideal_smul_top_of_mem_chartSubmodule
     (ℐ : IdealSheaves B S hS F hF) (hℐ : ℐ.toSheafOfModules.IsQuasicoherentOnSite)
     (𝒢 : Modules.{u, u} B S hS F hF) (h𝒢 : 𝒢.IsQuasicoherentOnSite) (k : ℕ)
@@ -149,15 +120,14 @@ theorem mem_pow_ideal_smul_top_of_mem_chartSubmodule
     (hx : e x ∈ chartSubmodule B S hS F hF (idealPowSubmodule ℐ k 𝒢) P) :
     x ∈ J ^ k • (⊤ : Submodule Γ(T, V) Γ(Mc, V)) := by
   refine DCAG.Submodule.mem_pow_smul_top_of_mem_map_pow_smul_top g hg e he J k ?_
-  rwa [hJ, ← chartSubmodule_idealPowSubmodule_eq_of_isQuasicoherentOnSite B S hS F hF ℐ k 𝒢
-    h𝒢 hℐ P hP]
+  rwa [hJ, ← chartSubmodule_idealPowSubmodule_eq_of_isAffine B S hS F hF ℐ 𝒢
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS F hF 𝒢 h𝒢)
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS F hF ℐ.toSheafOfModules hℐ) k hP]
 
-/-! ### The two steps together -/
+/-! ### Over an open of the scheme -/
 
-/-- A section of a module on a chart's scheme over an open `U` lies in `I ^ k • ·` as soon as,
-for every affine open `W` inside `U`, its comparison lies in the sections of `ℐᵏ𝒢` over the
-affine étale chart that `W` cuts out. The chart data is indexed by the affine opens contained in
-`U`. -/
+/-- A section of `Mc` over an open `U` lies in `Iᵏ Mc` if for every affine open `W ≤ U` its
+comparison lies in the sections of `ℐᵏ𝒢` over the affine étale chart that belongs to `W`. -/
 theorem mem_obj_idealPowSmul_of_forall_chart
     (ℐ : IdealSheaves B S hS F hF) (hℐ : ℐ.toSheafOfModules.IsQuasicoherentOnSite)
     (𝒢 : Modules.{u, u} B S hS F hF) (h𝒢 : 𝒢.IsQuasicoherentOnSite) (k : ℕ)
@@ -178,8 +148,8 @@ theorem mem_obj_idealPowSmul_of_forall_chart
       e W hW (Mc.presheaf.map (homOfLE hW).op x)
         ∈ chartSubmodule B S hS F hF (idealPowSubmodule ℐ k 𝒢) (P W hW)) :
     x ∈ (DCAG.AlgebraicGeometry.IdealPowerSmul.idealPowSmul I k Mc).toSubmodule.obj (op U) :=
-  DCAG.AlgebraicGeometry.IdealPowerSmul.mem_obj_idealPowSmul_of_forall_affineOpens I k Mc
-    fun W hW => mem_pow_ideal_smul_top_of_mem_chartSubmodule B S hS F hF ℐ hℐ 𝒢 h𝒢 k Mc
+  (DCAG.AlgebraicGeometry.IdealPowerSmul.mem_obj_idealPowSmul_iff I k Mc x).2
+    fun W hW ↦ mem_pow_ideal_smul_top_of_mem_chartSubmodule B S hS F hF ℐ hℐ 𝒢 h𝒢 k Mc
       (P W hW) (hP W hW) (g W hW) (hg W hW) (e W hW) (he W hW) (I.ideal W) (hJ W hW) (hx W hW)
 
 end AlgebraicGeometry.Space

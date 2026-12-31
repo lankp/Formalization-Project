@@ -2,44 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/OpenLift/KoszulLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.KoszulCohomologyComparison
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.KoszulCohomologyBijective
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.KoszulDerivedSystemPerfect
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.TensorProduct
 
 /-!
-# Lifting a map out of the structure sheaf over a quasi-compact open
+# Morphisms from the structure sheaf of a quasi-compact open of an affine scheme
 
-Let `A` be a commutative ring, `X = Spec A` and `U ⊆ X` a quasi-compact open. Writing `U` as a
-finite union `D(f₁) ∪ ⋯ ∪ D(f_r)` of basic opens, the inverse system `e ↦ Iₑ` of sheafified
-truncated Koszul complexes `Koszul.DerivedSystem.koszulDerivedSystem` consists of perfect objects
-of `D(𝒪_X)` equipped with maps `Iₑ ⟶ 𝒪_X` which become isomorphisms after restriction to `U`. Every
-map `𝒪_X|_U ⟶ E|_U` into the restriction of an object of `D_QCoh(𝒪_X)` is the restriction of a map
-`Iₑ ⟶ E` for some `e`, read through the isomorphism `𝒪_X|_U ≅ Iₑ|_U`. This is the case `E = 𝒪_X` of
-[Stacks, Tag 08EH].
+Let `X = Spec A`, `U = D(f₁) ∪ ⋯ ∪ D(f_r)` and `E` an object of `D(𝒪_X)` with quasi-coherent
+cohomology. The truncated Koszul complexes of the powers of `f₁, …, f_r` form an inverse system of
+perfect objects `I_e` with morphisms `I_e ⟶ 𝒪_X` that are isomorphisms on `U`.
 
 ## Main results
 
-* `DCAG.DerivedQCoh.OpenLift.exists_unionOfBasicOpens_eq`: a quasi-compact open of `Spec A` is
-  the union `Koszul.DerivedSystem.unionOfBasicOpens f` of the basic opens of a finite family.
-* `DCAG.DerivedQCoh.OpenLift.exists_koszulDerivedSystem_lift`: the lifting statement for the
-  union of a given finite family of basic opens.
-* `DCAG.DerivedQCoh.OpenLift.exists_isPerfect_lift_of_structureSheaf_unionOfBasicOpens`: the
-  lifting statement for the union of a given finite family of basic opens, with the perfectness
-  of the source recorded.
-* `DCAG.DerivedQCoh.OpenLift.exists_isPerfect_lift_of_structureSheaf`: the same for an
-  arbitrary quasi-compact open.
+* `DCAG.DerivedQCoh.OpenLift.exists_koszulDerivedSystem_lift`: every morphism `𝒪_U ⟶ E|_U` is the
+  restriction of a morphism `I_e ⟶ E` for some `e`, up to the isomorphism `I_e|_U ≅ 𝒪_U`.
+* `DCAG.DerivedQCoh.OpenLift.exists_isPerfect_lift_of_structureSheaf`: the statement for a
+  quasi-compact open `U`, with a perfect object in place of `I_e`.
 
 ## References
 
-* [Stacks Project, Tag 08EH](https://stacks.math.columbia.edu/tag/08EH)
-* [Stacks Project, Tag 08DC](https://stacks.math.columbia.edu/tag/08DC)
-* [Stacks Project, Tag 08DD](https://stacks.math.columbia.edu/tag/08DD)
+* [Stacks, Tag 08EH](https://stacks.math.columbia.edu/tag/08EH)
+* [Stacks, Tag 08DC](https://stacks.math.columbia.edu/tag/08DC)
+* [Stacks, Tag 08DD](https://stacks.math.columbia.edu/tag/08DD)
 -/
 
 @[expose] public noncomputable section
@@ -55,8 +44,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 /-! ### Quasi-compact opens of an affine scheme -/
 
-/-- A quasi-compact open of `Spec A` is the union `unionOfBasicOpens f` of the basic opens of a
-finite family `f : Fin r → A`. -/
+/-- A quasi-compact open of `Spec A` is the union of the basic opens of finitely many elements of
+`A`. -/
 theorem exists_unionOfBasicOpens_eq {A : CommRingCat.{u}} (U : (Spec A).Opens)
     (hU : IsCompact (U : Set (Spec A))) :
     ∃ (r : ℕ) (f : Fin r → A), unionOfBasicOpens f = U := by
@@ -83,9 +72,9 @@ theorem exists_unionOfBasicOpens_eq {A : CommRingCat.{u}} (U : (Spec A).Opens)
 
 variable {A : CommRingCat.{u}} {r : ℕ}
 
-/-- Let `U` be the union of the basic opens of a finite family. For `E` in `D_QCoh(𝒪_X)`, every
-map `𝒪_X|_U ⟶ E|_U` out of the restriction of the structure sheaf is the restriction of a map
-`Iₑ ⟶ E` out of a stage of the Koszul system, read through the restriction of `Iₑ ⟶ 𝒪_X`. -/
+/-- Let `U` be the union of the basic opens of `f₁, …, f_r` and let `E` have quasi-coherent
+cohomology. For every morphism `α : 𝒪_U ⟶ E|_U` there are an index `e` and a morphism `γ : I_e ⟶ E`
+whose restriction to `U` is that of `I_e ⟶ 𝒪_X` followed by `α`. -/
 theorem exists_koszulDerivedSystem_lift (f : Fin r → A) (E : derivedCat A)
     (hE : DCAG.DerivedQCoh.IsDQCoh (R := (Spec A).ringCatSheaf) E)
     (α : (restrictionToUnion f).obj (structureSheafObject A) ⟶ (restrictionToUnion f).obj E) :
@@ -102,9 +91,8 @@ theorem exists_koszulDerivedSystem_lift (f : Fin r → A) (E : derivedCat A)
     rw [← cohomologyComparisonHom_colimit_ι f E e γ, hγ, hx]
   rw [← restrictionIsoOfUnion_inv, ← h, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
 
-/-- Let `U` be the union of the basic opens of a finite family. For `E` in `D_QCoh(𝒪_X)`, every
-map `𝒪_X|_U ⟶ E|_U` is the restriction of a map `I ⟶ E` out of a perfect object `I` of `D(𝒪_X)`,
-read through the restriction of a map `I ⟶ 𝒪_X` that becomes invertible on `U`. -/
+/-- The statement of `exists_isPerfect_lift_of_structureSheaf` for the union of the basic opens of
+`f₁, …, f_r`. -/
 theorem exists_isPerfect_lift_of_structureSheaf_unionOfBasicOpens (f : Fin r → A)
     (E : derivedCat A) (hE : DCAG.DerivedQCoh.IsDQCoh (R := (Spec A).ringCatSheaf) E)
     (α : (restrictionToUnion f).obj (structureSheafObject A) ⟶ (restrictionToUnion f).obj E) :
@@ -117,9 +105,10 @@ theorem exists_isPerfect_lift_of_structureSheaf_unionOfBasicOpens (f : Fin r →
   exact ⟨(koszulDerivedSystem f).obj (op e), isPerfect_koszulDerivedSystem_obj f e,
     canonicalKoszulToStructureSheaf f e, γ, isIso_restrictionToUnion_map_canonical f e, hγ⟩
 
-/-- Let `U` be a quasi-compact open of `X = Spec A`. For `E` in `D_QCoh(𝒪_X)`, every map
-`𝒪_X|_U ⟶ E|_U` extends to a perfect object of `D(𝒪_X)` mapping to `𝒪_X` by a map that becomes
-invertible on `U`. -/
+/-- Let `U` be a quasi-compact open of `X = Spec A` and let `E` in `D(𝒪_X)` have quasi-coherent
+cohomology. For every morphism `α : 𝒪_U ⟶ E|_U` there are a perfect object `I` and morphisms
+`β : I ⟶ 𝒪_X` and `γ : I ⟶ E` such that `β|_U` is an isomorphism and `β|_U` followed by `α` is
+`γ|_U`. -/
 theorem exists_isPerfect_lift_of_structureSheaf {A : CommRingCat.{u}} (U : (Spec A).Opens)
     (hU : IsCompact (U : Set (Spec A))) (E : derivedCat A)
     (hE : DCAG.DerivedQCoh.IsDQCoh (R := (Spec A).ringCatSheaf) E)
@@ -136,5 +125,3 @@ theorem exists_isPerfect_lift_of_structureSheaf {A : CommRingCat.{u}} (U : (Spec
   exact exists_isPerfect_lift_of_structureSheaf_unionOfBasicOpens f E hE α
 
 end DCAG.DerivedQCoh.OpenLift
-
-end

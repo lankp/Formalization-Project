@@ -2,57 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/Fibres/Dimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionAtPoint
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionChart
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DimensionEtaleInvariance
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Comparison
 
 /-!
-# The dimension of a fibre of a morphism of algebraic spaces
+# The dimension of a fibre
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` and let `y` be a point of
-`Y`. The *fibre dimension* of `f` at `y` is the least bound `d` for which `f` has relative
-dimension `≤ d` at every point of `X` above `y`; it is `⊥` when there is no such point, that
-is when `y` is not in the image of `|f|`. This is the quantity (1) of **Stacks 0D4M**, and the
-source lemma identifies it with the dimension of the algebraic space `X_k` cut out by any
-field-valued representative of `y`.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.fiberDimension` is the fibre dimension of a morphism of presheaves
-  at a point of its target.
-
-## Main results
-
-* `AlgebraicGeometry.Space.relativeDimensionAt_fieldTarget_iff_dimensionAtPoint`: when the
-  target is the presheaf represented by the spectrum of a field, having relative dimension `d`
-  at a point is having absolute dimension `d` at that point. This is the step that turns a
-  relative-dimension bound over a field-valued point into a statement about the dimension of
-  the fibre.
-* `AlgebraicGeometry.Space.dimensionAtPoint_ne_bot`: an algebraic space has dimension `≠ ⊥` at
-  each of its points, so only an empty fibre produces the value `⊥`.
-* `AlgebraicGeometry.Space.dimension_eq_of_iso`: isomorphic algebraic spaces have the same
-  dimension.
-
-## Implementation notes
-
-Values lie in `WithBot ℕ∞`: the source's `-∞` is `⊥`, and the bound is formed as an infimum, so
-an empty fibre receives `⊥` from the empty infimum. A field-valued point of the target
-determines a morphism from its representable field spectrum by Yoneda, and the fibre is the
-presheaf pullback along that morphism.
-
-`AlgebraicGeometry.Space.fiberDimension` carries no algebraicity hypothesis: the infimum is
-meaningful for an arbitrary presheaf, and the hypotheses enter only in the results about it.
-
-`AlgebraicGeometry.fiberDimensionAt_comp_openImmersion` is a scheme-level statement about the
-local dimension of a fibre; it is stated in the `AlgebraicGeometry` namespace rather than
-`AlgebraicGeometry.Space` because no algebraic space occurs in it.
+The dimension of the fibre of a morphism of algebraic spaces over a point `y` of the target is the
+least `d` such that the morphism has relative dimension at most `d` at every point over `y`; it is
+`⊥` if there is none.
 
 ## References
 
@@ -67,26 +30,15 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The fibre of a morphism to the spectrum of a field is the whole source, so the local
-dimension of a fibre coincides with the local dimension of the source. -/
+/-- The local dimension of a scheme over a field is the local dimension of the fibre of its
+structure morphism. -/
 theorem topologicalKrullDimAt_fiber_eq_of_field {k : Type u} [Field k]
     {U : Scheme.{u}} (f : U ⟶ Spec (.of k)) (x : U) :
     topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) = topologicalKrullDimAt U x := by
-  let s : Set U := f ⁻¹' {f x}
-  have hs : s = Set.univ := by
-    ext z
-    simp only [Set.mem_univ, iff_true]
-    exact Subsingleton.elim _ _
-  have hxs : x ∈ s := rfl
-  let e₁ := f.fiberHomeo (f x)
-  let e₂ : ↥s ≃ₜ U := (Homeomorph.setCongr hs).trans (Homeomorph.Set.univ U)
-  let e : f.fiber (f x) ≃ₜ U := e₁.trans e₂
-  have hfi : e₁ (f.asFiber x) = ⟨x, hxs⟩ := Subtype.ext (Scheme.Hom.fiberι_asFiber f x)
-  have hp : e (f.asFiber x) = x := by
-    dsimp [e, e₂]
-    rw [hfi]
-    change ((Homeomorph.setCongr hs) (⟨x, hxs⟩ : s) : Set.univ) = x
-    rfl
+  have hs : f ⁻¹' {f x} = Set.univ := Set.eq_univ_of_forall fun _ ↦ Subsingleton.elim _ _
+  let e : f.fiber (f x) ≃ₜ U :=
+    (f.fiberHomeo (f x)).trans ((Homeomorph.setCongr hs).trans (Homeomorph.Set.univ U))
+  have hp : e (f.asFiber x) = x := Scheme.Hom.fiberι_asFiber f x
   exact (topologicalKrullDimAt_eq_of_homeomorph e (f.asFiber x)).trans
     (congrArg (topologicalKrullDimAt U) hp)
 
@@ -94,9 +46,7 @@ namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- An isomorphism of presheaves on the big fppf site of `S` is étale: composing with it is an
-isomorphism of arrows, and the étale property of a relatively representable morphism is
-invariant under isomorphism of arrows. -/
+/-- An isomorphism of presheaves on the big fppf site is étale. -/
 theorem isEtale_of_iso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : F ≅ G) :
     IsEtale B S hS e.hom := by
   intro U φ hφ
@@ -111,8 +61,7 @@ theorem isEtale_of_iso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : F ≅ 
       (Arrow.isoMk (Iso.refl (yoneda.obj U)) e
         (Category.id_comp (φ ≫ e.hom)))).mp hφ
 
-/-- Isomorphic algebraic spaces have the same dimension: an isomorphism is étale in both
-directions, and an étale morphism preserves the dimension at a point. -/
+/-- Isomorphic algebraic spaces have the same dimension. -/
 theorem dimension_eq_of_iso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G) (e : F ≅ G) :
     dimension B S hS F hF = dimension B S hS G hG := by
@@ -124,8 +73,8 @@ theorem dimension_eq_of_iso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   · rw [dimensionAtPoint_eq_of_isEtale B S hS hG hF e.inv (isEtale_of_iso B S hS e.symm) y]
     exact le_iSup_of_le (pointsMap B S hS G e.inv y) le_rfl
 
-/-- The field-valued point of the presheaf represented by the site object a field-valued point
-determines: the same field and structure morphism, with the identity as its section. -/
+/-- The field-valued point of the spectrum of its field that a field-valued point `p` gives, with
+the identity as its value. -/
 noncomputable def fieldPointOfYoneda {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (p : FieldValuedPoint B S hS F) :
     FieldValuedPoint B S hS (yoneda.obj (p.siteObject B S hS F)) where
@@ -135,9 +84,8 @@ noncomputable def fieldPointOfYoneda {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   toBase := p.toBase
   value := 𝟙 (p.siteObject B S hS F)
 
-/-- **Stacks 0D4M.** When the target of a morphism of algebraic spaces is the presheaf
-represented by the spectrum of a field, relative dimension `d` at a point is absolute
-dimension `d` at that point: over a field the fibre of a chart is the chart itself. -/
+/-- Let `f` be a morphism from an algebraic space `F` to the spectrum of a field. It has relative
+dimension `d` at `x` if and only if `F` has dimension `d` at `x`. -/
 theorem relativeDimensionAt_fieldTarget_iff_dimensionAtPoint
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
     {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (p : FieldValuedPoint B S hS G)
@@ -174,8 +122,7 @@ theorem relativeDimensionAt_fieldTarget_iff_dimensionAtPoint
       c.representative c.maps_to).symm ▸ Iff.rfl
   exact ⟨fun hall ↦ hdimOfChart.mp (hall c), fun hdim ↦ hiff.mpr ⟨c, hdimOfChart.mpr hdim⟩⟩
 
-/-- An algebraic space has dimension `≠ ⊥` at every one of its points: the dimension there is
-the local dimension of an étale chart at a point above it, which is never `⊥`. -/
+/-- The dimension of an algebraic space at a point is not `⊥`. -/
 theorem dimensionAtPoint_ne_bot (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hF : IsAlgebraicSpace B S hS F) (x : points B S hS F) :
     dimensionAtPoint B S hS F hF x ≠ ⊥ := by
@@ -184,12 +131,8 @@ theorem dimensionAtPoint_ne_bot (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
   exact topologicalKrullDimAt_ne_bot
     (X := ↥((BigFppfOver.toScheme B S hS).obj U)) (schemePoint B S hS U p)
 
-/-- **Stacks 0D4M, quantity (1).** The dimension of the fibre of a morphism of presheaves over
-a point `y` of the target: the least `d` for which the morphism has relative dimension `≤ d` at
-every point above `y`.
-
-It is `⊥` exactly when no point lies above `y`, the infimum then being over all of
-`WithBot ℕ∞`. -/
+/-- The dimension of the fibre of a morphism `f` of presheaves over a point `y`: the least `d` such
+that `f` has relative dimension at most `d` at every point over `y`. -/
 noncomputable def fiberDimension {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y)
     (y : points B S hS Y) : WithBot ℕ∞ :=
   sInf {d : WithBot ℕ∞ | ∀ x : points B S hS X, pointsMap B S hS X f x = y →

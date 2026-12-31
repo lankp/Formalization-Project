@@ -2,50 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/StrictTransformAdmissibleOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Divisors.StrictTransformOffExceptional
+public import SchemeTheory.Divisors.AlgebraicGeometry.StrictTransform.Basic
+public import SchemeTheory.Divisors.ReesAlgebra.BlowUp
 public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.EtaleSquare
 public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackRestrict
 public import SchemeTheory.PropertiesOfSchemes.SupportedSectionsDisjointOpen
 
 /-!
-# The strict transform over the admissible open is the pullback
+# The strict transform of a module over an open that does not meet the center
 
-Let `f : X ⟶ S` be a morphism, `I` a centre on `S` supported away from an open `U ⊆ S`, and `F`
-a module on `X`. Over the inverse image of `U` in the base change `X ×_S S'` the exceptional
-divisor is absent, so the quotient defining the strict transform divides out nothing: the strict
-transform of `F` *is* the pullback of `F` there.
-
-Consequently the two properties of `F` that [Stacks, Tag 0815] assumes over `U` — finite
-presentation and flatness over the base — are inherited by the strict transform over the inverse
-image of `U`. That is what makes the induction of 0815 able to re-enter itself after a blowup:
-the hypotheses on the open survive the blowup.
+Let `f : X ⟶ S` be a morphism of schemes, `I` an ideal sheaf on `S`, `U` an open of `S` that does
+not meet the support of `I`, and `F` a module on `X`. Over the inverse image of `U`, the strict
+transform of `F` is its pullback. Hence it is of finite presentation there, or flat over the blowup,
+if `F` is so over `U`.
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_pullback_π_strictTransformSheaf_of_disjoint_support`: the quotient map
-  onto the strict transform is an isomorphism over the inverse image of `U`.
-* `AlgebraicGeometry.isFinitePresentation_strictTransformSheaf_on_admissible_open`: the strict
-  transform is of finite presentation there.
-* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_on_admissible_open`: the strict transform is
-  flat over the blowup there.
-* `AlgebraicGeometry.isFiniteType_strictTransformSheaf`: the strict transform of a module of
-  finite type is of finite type, over the whole blowup.
-
-## Implementation notes
-
-The disjointness used is `Disjoint U (Supp I)`, one of the two conditions making the blowup
-`U`-admissible; the other, finite presentation of the centre, plays no role here.
-
-The vanishing of the supported sections over an open disjoint from the support is
-`DCAG.Modules.isIso_pullback_supportedSections_quotient`, which is stated for
-`AlgebraicGeometry.SheafOfModules.supportedSectionsSubmodule`; the strict transform is built from
-`AlgebraicGeometry.Scheme.Modules.supportedSectionsι`, and the two submodules are the same
-submodule — the sections whose germs vanish off the subset — so that statement applies
-directly.
+* `AlgebraicGeometry.isIso_pullback_π_strictTransformSheaf_of_disjoint_support`
+* `AlgebraicGeometry.isFinitePresentation_strictTransformSheaf_on_admissible_open`
+* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_on_admissible_open`
 
 ## References
 
@@ -64,8 +43,7 @@ namespace AlgebraicGeometry
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (I : S.IdealSheafData) (F : X.Modules)
 
-/-- The strict transform of a module of finite type is of finite type: it is a quotient of the
-pullback of the module to the base change. -/
+/-- The strict transform of a module of finite type is of finite type. -/
 theorem isFiniteType_strictTransformSheaf [F.IsFiniteType] :
     (DCAG.StrictTransform.sheaf f (blowUpToBase I) (exceptionalIdeal I) F).IsFiniteType := by
   have _ : ((Scheme.Modules.pullback (pullback.fst f (blowUpToBase I))).obj F).IsFiniteType :=
@@ -75,8 +53,7 @@ theorem isFiniteType_strictTransformSheaf [F.IsFiniteType] :
     (DCAG.StrictTransform.π f (blowUpToBase I) (exceptionalIdeal I) F) inferInstance
     (coequalizer.π_epi)
 
-/-- The inverse image in the base change of an open of `S` disjoint from the support of the
-centre is disjoint from the inverse image of the exceptional divisor. -/
+/-- The inverse image of `U` in `X ×_S S'` does not meet that of the exceptional divisor. -/
 theorem disjoint_preimage_exceptionalPreimage (U : S.Opens)
     (hUI : Disjoint (U : Set S) (I.support : Set S)) :
     Disjoint
@@ -96,10 +73,8 @@ theorem disjoint_preimage_exceptionalPreimage (U : S.Opens)
   exact ((hUI.preimage (blowUpToBase I).base).preimage
     (pullback.snd f (blowUpToBase I)).base)
 
-/-- **Over the inverse image of an open disjoint from the centre, the strict transform is the
-pullback.** The quotient map `pr_X^* F ⟶ F'` becomes an isomorphism there, because the sections
-divided out are supported on the inverse image of the exceptional divisor, which that open
-misses. -/
+/-- Over the inverse image of `U`, the quotient map from the pullback of `F` to its strict transform
+is an isomorphism. -/
 theorem isIso_pullback_π_strictTransformSheaf_of_disjoint_support (U : S.Opens)
     (hUI : Disjoint (U : Set S) (I.support : Set S)) :
     IsIso ((Scheme.Modules.pullback
@@ -111,14 +86,14 @@ theorem isIso_pullback_π_strictTransformSheaf_of_disjoint_support (U : S.Opens)
     (pullback.snd f (blowUpToBase I) ⁻¹ᵁ (blowUpToBase I ⁻¹ᵁ U))
     (disjoint_preimage_exceptionalPreimage f I U hUI)
 
-/-- The two inverse images of an open `U ⊆ S` in the base change `X ×_S S'` agree. -/
+/-- The two inverse images of `U` in `X ×_S S'` agree. -/
 private theorem preimage_fst_eq_preimage_snd (U : S.Opens) :
     pullback.fst f (blowUpToBase I) ⁻¹ᵁ (f ⁻¹ᵁ U) =
       pullback.snd f (blowUpToBase I) ⁻¹ᵁ (blowUpToBase I ⁻¹ᵁ U) := by
   rw [← Scheme.Hom.comp_preimage, pullback.condition, Scheme.Hom.comp_preimage]
 
-/-- **The strict transform is of finite presentation over the admissible open.** There it is the
-pullback of `F`, which is of finite presentation over the inverse image of `U` by hypothesis. -/
+/-- If `F` is of finite presentation over `U`, then so is its strict transform over the inverse
+image of `U`. -/
 theorem isFinitePresentation_strictTransformSheaf_on_admissible_open (U : S.Opens)
     (hUI : Disjoint (U : Set S) (I.support : Set S))
     (hfp : ((Scheme.Modules.pullback (f ⁻¹ᵁ U).ι).obj F).IsFinitePresentation) :
@@ -139,13 +114,8 @@ theorem isFinitePresentation_strictTransformSheaf_on_admissible_open (U : S.Open
       (blowUpToBase I ⁻¹ᵁ U)).toScheme.ringCatSheaf).prop_of_iso
     (@asIso _ _ _ _ _ hiso) hP
 
-/-- Flatness over the base, on the preimage of an open of the target, transports along a map of
-modules which becomes an isomorphism there.
-
-Stated for an arbitrary morphism and an arbitrary map of modules rather than for the quotient
-map onto a strict transform: specialising the statement makes the elaborator unfold the strict
-transform while checking the `whnf` of the restricted morphism, which exhausts the heartbeat
-budget. -/
+/-- Let `α : M ⟶ N` be a morphism of modules that is an isomorphism over the inverse image of `V`.
+If `M` is flat over `V`, then so is `N`. -/
 theorem isFlatOver_restrict_of_isIso_pullback_map {Y T : Scheme.{u}} (g : Y ⟶ T)
     {M N : Y.Modules} (α : M ⟶ N) (V : T.Opens)
     (hiso : IsIso ((Scheme.Modules.pullback (g ⁻¹ᵁ V).ι).map α))
@@ -155,9 +125,8 @@ theorem isFlatOver_restrict_of_isIso_pullback_map {Y T : Scheme.{u}} (g : Y ⟶ 
       ((Scheme.Modules.pullback (g ⁻¹ᵁ V).ι).obj N) :=
   fun x ↦ isFlatOverAt_of_moduleIso (g ∣_ V).toLRSHom.toShHom (@asIso _ _ _ _ _ hiso) x (h x)
 
-/-- **The strict transform is flat over the blowup over the admissible open.** There it is the
-pullback of `F`, which is flat over `U` by hypothesis, and flatness over the base is stable
-under base change. -/
+/-- If a quasi-coherent module `F` is flat over `U`, then its strict transform is flat over the
+inverse image of `U` in the blowup. -/
 theorem isFlatOver_strictTransformSheaf_on_admissible_open (hF : F.IsQuasicoherent)
     (U : S.Opens) (hUI : Disjoint (U : Set S) (I.support : Set S))
     (hflat : IsFlatOver (f ∣_ U).toLRSHom.toShHom

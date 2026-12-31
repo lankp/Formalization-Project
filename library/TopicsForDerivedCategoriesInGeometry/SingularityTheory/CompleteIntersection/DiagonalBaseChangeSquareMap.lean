@@ -87,15 +87,27 @@ def diagonalBaseChangeBarComplexSquareMap :
     (extensionTensorMap P) (extensionTensorMap P') _ (map_comp_extensionTensorMap g)
     (diagonalBarResolutionMap g.toAlgHom)
 
+/-- The components of the morphism of tensored bar complexes are induced by those of the morphism of
+bar resolutions. -/
+lemma diagonalBaseChangeBarComplexSquareMap_f (n : ℕ) :
+    (diagonalBaseChangeBarComplexSquareMap g).f n =
+      extendScalarsSquareMap (Algebra.TensorProduct.map g.toAlgHom g.toAlgHom).toRingHom
+        (extensionTensorMap P) (extensionTensorMap P') _ (map_comp_extensionTensorMap g)
+        ((diagonalBarResolutionMap g.toAlgHom).f n) :=
+  extendScalarsSquareMapComplex_f ..
+
 /-- In degree one, the morphism of tensored bar complexes sends the cycle
 $1 \otimes a \otimes 1$ to $1 \otimes g(a) \otimes 1$. -/
 lemma diagonalBaseChangeBarComplexSquareMap_f_one_conormalCycle (a : P.Ring) :
     (diagonalBaseChangeBarComplexSquareMap g).f 1 (conormalCycle P a) =
-      conormalCycle P' (g.toAlgHom a) :=
-  (extendScalarsSquareMap_mk _ _ _ _ (map_comp_extensionTensorMap g) _ 1 _).trans
-    (congrArg₂ (fun t y ↦ ExtendScalars.mk (extensionTensorMap P') t y) (map_one _)
-      ((diagonalBarObjMap_barOne g.toAlgHom 1 (a ⊗ₜ[k] 1)).trans
-        (congrArg₂ (barOne k P'.Ring) (map_one _) (by simp))))
+      conormalCycle P' (g.toAlgHom a) := by
+  rw [conormalCycle_eq, conormalCycle_eq]
+  exact (ConcreteCategory.congr_hom (diagonalBaseChangeBarComplexSquareMap_f g 1) _).trans <|
+    (extendScalarsSquareMap_mk _ _ _ _ (map_comp_extensionTensorMap g) _ 1 _).trans
+      (congrArg₂ (fun t y ↦ ExtendScalars.mk (extensionTensorMap P') t y) (map_one _)
+        ((ConcreteCategory.congr_hom (diagonalBarResolutionMap_f g.toAlgHom 1) _).trans
+          ((diagonalBarObjMap_barOne g.toAlgHom 1 (a ⊗ₜ[k] 1)).trans
+            (congrArg₂ (barOne k P'.Ring) (map_one _) (by simp)))))
 
 /-- The morphism $\mathcal T_{S/A} \to \mathcal T_{R/A'}$ of `D(S ⊗[k] S)` induced by a morphism
 of extensions over `q : S → R`, where $\mathcal T_{R/A'}$ is regarded as an object of
@@ -191,12 +203,13 @@ lemma homologyMap_diagonalBaseChangeBarComplexSquareMap_zero :
   have nat := extendScalarsSquareMap_naturality
     (Algebra.TensorProduct.map g.toAlgHom g.toAlgHom).toRingHom (extensionTensorMap P)
     (extensionTensorMap P') _ (map_comp_extensionTensorMap g)
-    (diagonalBarObjMap g.toAlgHom 1) (diagonalBarObjMap g.toAlgHom 0)
+    ((diagonalBarResolutionMap g.toAlgHom).f 0) (diagonalModuleMap g.toAlgHom)
     ((diagonalBarResolution k P.Ring).π.f 0) ((diagonalBarResolution k P'.Ring).π.f 0)
     (by
       rw [diagonalBarResolution_π, diagonalBarResolution_π, barResolutionAugmentation_f_zero,
-        barResolutionAugmentation_f_zero]
+        barResolutionAugmentation_f_zero, diagonalBarResolutionMap_f, ← diagonalBarObjMap_zero]
       exact diagonalBarObjMap_comp_map_barD g.toAlgHom 0)
+  rw [← diagonalBaseChangeBarComplexSquareMap_f] at nat
   have base := extendScalarsSquareMap_comp_map_extendScalarsDiagonalModuleHom g
   have h₁ := (diagonalBarResolution k P'.Ring).homologyπ_comp_homologyZeroToObj
     (extendScalars.{u, u, u} (extensionTensorMap P'))
@@ -290,7 +303,10 @@ lemma cotangentToHomology_comp_homologyMap_square :
   refine ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_)
   obtain ⟨i, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective c
   have hz := algebraMap_toAlgHom_eq_zero_of_mem_ker g i
-  have hc := diagonalBaseChangeBarComplexSquareMap_f_one_conormalCycle g (i : P.Ring)
+  have hc : (diagonalBaseChangeBarComplexSquareMap g).f 1 (conormalCycleKer P i).1 =
+      conormalCycle P' (g.toAlgHom i) := by
+    rw [coe_conormalCycleKer]
+    exact diagonalBaseChangeBarComplexSquareMap_f_one_conormalCycle g (i : P.Ring)
   have hd := (congrArg ((diagonalBaseChangeBarComplex P').d 1 0).hom hc).trans
     (d_conormalCycle_eq_zero P' _ hz)
   have h₁ := HomologicalComplex.homologyMap_moduleCatHomologyClass 2 1 0 (by simp) (by simp)
@@ -302,13 +318,14 @@ lemma cotangentToHomology_comp_homologyMap_square :
       ⟨(diagonalBaseChangeBarComplexSquareMap g).f 1 (conormalCycleKer P i).1, hd⟩ hd
   refine (congrArg (fun w ↦ (mapExactHomologyIso (tensorRestrict k S R) _ 1).hom.hom
     ((HomologicalComplex.homologyMap (diagonalBaseChangeBarComplexSquareMap g) 1).hom w))
-      (cotangentToHomology_mk P i)).trans ?_
+      ((cotangentToHomology_mk P i).trans (conormalHomologyClass_eq P i))).trans ?_
   refine (congrArg (mapExactHomologyIso (tensorRestrict k S R) _ 1).hom.hom h₁).trans
     (h₂.trans ?_)
   refine (congrArg ((diagonalBaseChangeBarComplex P').moduleCatHomologyClass 2 1 0 (by simp)
-    (by simp)) (Subtype.ext hc :
+    (by simp)) (Subtype.ext (hc.trans
+      (coe_conormalCycleKer P' ⟨g.toAlgHom i, RingHom.mem_ker.2 hz⟩).symm) :
       _ = conormalCycleKer P' ⟨g.toAlgHom i, RingHom.mem_ker.2 hz⟩)).trans ?_
-  exact (cotangentToHomology_mk P' _).symm.trans
+  exact ((conormalHomologyClass_eq P' _).symm.trans (cotangentToHomology_mk P' _).symm).trans
     (congrArg (cotangentToHomology P').hom (Algebra.Extension.Cotangent.map_mk g i).symm)
 
 variable [Module.Projective k S] [Module.Projective k R]

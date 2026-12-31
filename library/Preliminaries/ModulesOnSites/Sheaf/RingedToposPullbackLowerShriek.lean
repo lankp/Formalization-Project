@@ -2,86 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposPullbackLowerShriek.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.LowerShriek
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackEssentiallySmall
 public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback
 public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleRestriction
 public import Preliminaries.ModulesOnSites.ToposThickening.Trivialization.AdjunctionForget
-import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Sheaf.LowerShriek
 
 /-!
-# A left adjoint of the pullback of sheaves of modules
+# A left adjoint of the inverse image of sheaves of modules
 
-Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi in the sense of
-Stacks 01D3. Its pullback of sheaves of modules `f^*G = O_C ⊗_{f⁻¹O_D} f⁻¹G` of Stacks 03D6 is a
-left adjoint, of the direct image `f_*`. This file gives a criterion for it to be a *right*
-adjoint as well, i.e. for the **lower shriek** `f_!` left adjoint to `f^*` to exist:
-
-* the structure map `f⁻¹O_D ⟶ O_C` is an isomorphism, so that extension of scalars along it is an
-  equivalence rather than merely a left adjoint; and
-* the inverse image of sheaves of modules has a left adjoint, which it does whenever `f⁻¹` is
-  restriction along a continuous functor of sites whose source is essentially small.
-
-Both hypotheses hold for the inclusion of a full subsite which is continuous and cocontinuous and
-carries the restricted structure sheaf, which is the situation of Stacks 0788; the lower shriek it
-produces is the one of Stacks 0789.
+Let `v` be a continuous functor from an essentially small site.
 
 ## Main results
 
-* `SheafOfModules.isEquivalence_restrictScalars`: restriction of scalars along an isomorphism of
-  sheaves of rings is an equivalence. This reads off
-  `DCAG.Sheaves.RingedPoint.restrictScalarsEquivalenceOfIso`, which already constructs that
-  equivalence; nothing is reproved.
-* `DCAG.Sheaves.ToposPullback.isRightAdjoint_restrictionModules`: restriction of sheaves of
-  modules along a continuous functor of sites has a left adjoint when the source site is
-  essentially small.
-* `DCAG.Sheaves.ToposPullback.isRightAdjoint_pullbackModuleFunctor_restriction`: hence so does
-  the inverse image of sheaves of modules along the morphism of topoi whose inverse image is that
-  restriction.
-* `AlgebraicGeometry.RingedToposHom.forgetRing_map_fSharpInverseImage`: the two forms of the
-  inverse-image structure map — the one at `CommRingCat` obtained from `f♯` through the
-  adjunction for sheaves of commutative rings, and the one at `RingCat` obtained from it through
-  the adjunction for sheaves of rings — have the same underlying morphism of sheaves of sets.
-  The docstring of `AlgebraicGeometry.RingedToposHom.fSharpInverseImageRing` records that this
-  identification had not been made; it is made here, and it is what transports invertibility from
-  the one form to the other.
-* `AlgebraicGeometry.RingedToposHom.isIso_fSharpInverseImageRing`: consequently the `RingCat`
-  form is invertible as soon as the `CommRingCat` form is.
-
-## Implementation notes
-
-The pullback of Stacks 03D6 is the inverse image followed by extension of scalars, and a composite
-of two right adjoints is a right adjoint; so the criterion is proved factor by factor and no
-identification of `f^*` with restriction is needed. That identification — the content of
-Stacks 0788 for a subsite inclusion — would be a strictly stronger statement, and it is not
-required for the existence of the lower shriek.
-
-Invertibility of the structure map is stated for the `CommRingCat` form
-`AlgebraicGeometry.RingedToposHom.fSharpInverseImage`, because that is the form in which the
-constructions of ringed topoi produce it, while extension of scalars consumes the `RingCat` form;
-`forgetRing_map_fSharpInverseImage` is the bridge. It is proved by transposing both forms across
-the *same* adjunction of sheaves of sets, which is legitimate because
-`(sheafCompose Y.J (forget RingCat)).map f.fSharpRing` and `Y.forgetRing.map f.fSharp` are equal
-on the nose: forgetting commutativity and then forgetting the ring operations is forgetting the
-ring operations.
-
-Restriction of scalars along an isomorphism is an equivalence, and that is what makes extension of
-scalars along the structure map a *right* adjoint: it is a left adjoint of an equivalence, hence
-the quasi-inverse of it, hence has an adjoint on both sides. The equivalence itself is
-`DCAG.Sheaves.RingedPoint.restrictScalarsEquivalenceOfIso`; only its registration as an
-instance is added here.
-
-Restriction of sheaves of modules along a continuous functor is
-`SheafOfModules.pushforward` at the identity structure map, so its left adjoint is Mathlib's
-`SheafOfModules.PullbackConstruction.adjunction`; the identity morphism of sheaves of rings is
-written with its type ascribed, as the extension-by-zero declarations do, because `𝟙 R` does not
-support field notation.
+* `DCAG.Sheaves.ToposPullback.isRightAdjoint_pullbackModuleFunctor_restriction`: the inverse image
+  of sheaves of modules along the morphism of topoi whose inverse image is restriction along `v` has
+  a left adjoint.
 
 ## References
 
@@ -106,12 +48,8 @@ universe uw uv uu
 variable {C : Type uu} [Category.{uv} C] {J : GrothendieckTopology C}
   {R R' : Sheaf J RingCat.{uw}}
 
-/-- **Restriction of scalars along an isomorphism of sheaves of rings is an equivalence** of the
-categories of sheaves of modules. The equivalence is
-`DCAG.Sheaves.RingedPoint.restrictScalarsEquivalenceOfIso`, whose functor is restriction of
-scalars along the *inverse* of the given isomorphism; applying it to the inverse isomorphism of
-`α` therefore returns `restrictScalars α` on the nose. Instance, so that the quasi-inverse and
-the adjunctions on both sides are available by instance search. -/
+/-- Restriction of scalars along an isomorphism of sheaves of rings is an equivalence of the
+categories of sheaves of modules. -/
 instance isEquivalence_restrictScalars (α : R ⟶ R') [IsIso α] :
     (restrictScalars.{uw} α).IsEquivalence :=
   (DCAG.Sheaves.RingedPoint.restrictScalarsEquivalenceOfIso
@@ -130,9 +68,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   [EssentiallySmall.{ww} C] [LocallySmall.{ww} D]
   [HasWeakSheafify K AddCommGrpCat.{ww}] [K.WEqualsLocallyBijective AddCommGrpCat.{ww}]
 
-/-- **Restriction of sheaves of modules along a continuous functor of sites has a left adjoint**
-as soon as the source site is essentially small in the universe of the sheaf of rings and of the
-module sections. This is the lower shriek for modules over the restricted sheaf of rings. -/
+/-- The restriction of sheaves of modules along a continuous functor from an essentially small site
+has a left adjoint. -/
 instance isRightAdjoint_restrictionModules : (restrictionModules J K G O).IsRightAdjoint :=
   have _ : (PresheafOfModules.pushforward.{ww} (F := G) (R := O.obj)
       (S := (inverseImageRing J K G O).obj)
@@ -147,15 +84,8 @@ section
 
 variable [J.HasSheafCompose (forget RingCat.{ww})] [J.HasSheafCompose (forget AddCommGrpCat.{ww})]
 
-/-- **The inverse image of sheaves of modules along the morphism of topoi presented by a
-continuous functor of sites has a left adjoint**, when the source site is essentially small in the
-universe of the sheaf of rings and of the module sections.
-
-The inverse image is restriction of modules followed by restriction of scalars along the
-comparison `DCAG.Sheaves.ToposPullback.restrictionRingIso` of the inverse-image sheaf of rings
-with the restricted one (`restrictionModuleIso`, which is Stacks 03D2 for a continuous functor);
-restriction has a left adjoint, and restriction of scalars along an isomorphism is an
-equivalence. -/
+/-- If the inverse image of a morphism of topoi is restriction along a continuous functor from an
+essentially small site, then the inverse image of sheaves of modules has a left adjoint. -/
 instance isRightAdjoint_pullbackModuleFunctor_restriction :
     (pullbackModuleFunctor J (G.sheafPushforwardContinuous (Type ww) J K) O).IsRightAdjoint :=
   have _ : (restrictionModules J K G O ⋙
@@ -178,11 +108,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   (f : RingedToposHom X Y)
 
-/-- **The two forms of the inverse-image structure map agree on underlying sheaves of sets.** The
-`CommRingCat` form `f.fSharpInverseImage` is the transpose of `f♯` under the adjunction
-`f⁻¹ ⊣ f_*` for sheaves of commutative rings, and the `RingCat` form `f.fSharpInverseImageRing`
-is the transpose of the same `f♯` under the adjunction for sheaves of rings; both transposes are
-computed by the transpose for sheaves of sets, of one and the same morphism. -/
+/-- The two forms of the inverse-image structure map agree on underlying sheaves of sets. -/
 theorem forgetRing_map_fSharpInverseImage :
     X.forgetRing.map f.fSharpInverseImage =
       (sheafCompose X.J (forget RingCat.{w})).map f.fSharpInverseImageRing := by
@@ -190,9 +116,8 @@ theorem forgetRing_map_fSharpInverseImage :
   exact (congrArg (f.toToposHom.adj.homEquiv _ _).symm (fSharpInverseImageRing_adjunct f)).trans
     (Equiv.symm_apply_apply _ _)
 
-/-- If the `CommRingCat` form of the inverse-image structure map is invertible, so is the
-`RingCat` form: the two have the same underlying morphism of sheaves of sets, and a morphism of
-sheaves of rings whose underlying morphism of sheaves of sets is invertible is invertible. -/
+/-- If `f⁻¹O_D ⟶ O_C` is an isomorphism of sheaves of commutative rings, then it is an isomorphism
+of sheaves of rings. -/
 instance isIso_fSharpInverseImageRing [IsIso f.fSharpInverseImage] :
     IsIso f.fSharpInverseImageRing := by
   have _ : IsIso ((sheafCompose X.J (forget RingCat.{w})).map f.fSharpInverseImageRing) := by

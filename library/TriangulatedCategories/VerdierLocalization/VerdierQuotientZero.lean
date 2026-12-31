@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.Tactic.Ring
 public import Preliminaries.DerivedCategories.Quotient
 public import Preliminaries.Tags.Attribute
 

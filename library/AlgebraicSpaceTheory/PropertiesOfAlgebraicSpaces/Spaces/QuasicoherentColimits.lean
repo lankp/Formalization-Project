@@ -2,80 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentColimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentGrothendieck
-public import Mathlib.CategoryTheory.Category.ULift
-public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
-public import Mathlib.CategoryTheory.ObjectProperty.ColimitsOfShape
+public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Limits.Shapes.CombinedProducts
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Mathlib.CategoryTheory.ObjectProperty.Kernels
+public import Preliminaries.ModulesOnSites.Colimits
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
 
 /-!
-# Arbitrary colimits of quasi-coherent modules, reduced to direct sums and cokernels
+# Colimits of quasi-coherent modules
 
-Stacks 03M1 asserts six closure properties of the quasi-coherent modules on an algebraic space
-inside all modules.  This file proves that the *second* of them, closure under arbitrary
-colimits, is a formal consequence of the *first* and the cokernel half of the *third*: a
-colimit is a cokernel of a map between two direct sums of the terms of the diagram, so an
-object property closed under direct sums and under cokernels is closed under colimits of every
-shape.
-
-No geometry is used, and the reduction is carried out for an arbitrary property of objects of
-an arbitrary preadditive category; the geometric statements are instantiations of it.
+A property of objects of a preadditive category that is closed under coproducts and cokernels is
+closed under colimits. In particular quasi-coherent modules on a site are closed under colimits as
+soon as they are closed under direct sums and cokernels.
 
 ## Main results
 
-* `CategoryTheory.ObjectProperty.isClosedUnderColimitsOfShape_of_small`: a property of objects
-  of a preadditive category with cokernels, closed under isomorphisms, under cokernels and
-  under the two relevant coproducts, is closed under colimits of a given *small* shape.
-* `CategoryTheory.ObjectProperty.isClosedUnderColimitsOfShape_of_coproducts`: the same with the
-  shape category's objects and morphisms in independent universes.
-* `SheafOfModules.isClosedUnderColimitsOfShape_isQuasicoherentOnSite_of_coproducts`:
-  quasi-coherence of sheaves of modules on a site is closed under colimits of a given shape as
-  soon as it is closed under direct sums and under cokernels.
-* `AlgebraicGeometry.Space.isClosedUnderColimitsOfShape_quasicoherentSheaves` and
-  `AlgebraicGeometry.Space.isQuasicoherent_colimit`: **the colimit clause of Stacks 03M1 for an
-  algebraic space, reduced to its direct-sum clause and its cokernel clause.**
-
-## Implementation notes
-
-The colimit of `D : K ⥤ C` is the coequalizer of the two canonical maps
-
-`∐_{(f : j ⟶ k)} D j ⟶ ∐_k D k`,
-
-which is Mathlib's `CategoryTheory.Limits.colimitCoconeOfCoequalizerAndCoproduct`; in a
-preadditive category that coequalizer is the cokernel of the difference of the two maps, by
-`CategoryTheory.Preadditive.isColimitCoforkOfCokernelCofork`.  So both coproducts and one
-cokernel suffice, and nothing about the shape `K` beyond the existence of those coproducts is
-needed.
-
-Mathlib's construction is stated for a `CategoryTheory.SmallCategory` shape, that is, for a
-shape whose morphisms live in the universe of its objects.  The shape of the colimit clause of
-Stacks 03M1 has independent universes, so the general statement is obtained from the small one
-by transporting along `CategoryTheory.AsSmall.equiv`, which replaces `K` by an equivalent
-small category with objects and morphisms in `Type (max w w')`.  The index types of the two
-coproducts then also live in `Type (max w w')`, which is why the direct-sum hypothesis is
-asked for every index type of that universe: an arbitrary direct sum is exactly what Stacks
-03M1(1) provides, and no refinement of coverings is involved here.
-
-The existence of the coproducts and of the cokernels is a hypothesis, not a theorem: the
-category of sheaves of modules on a site has them only when presheaves of abelian groups in
-the module universe can be sheafified, which for the small étale site of an algebraic space
-over `Scheme.{u}` happens at the module universe `u` and at every module universe at least
-`u + 1`, by `AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedSite_addCommGrpCat` and
-`AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedSite_addCommGrpCat`.  The
-module universe itself stays free throughout.
-
-No `@[stacks 03M1]` attribute is carried.  Every statement about quasi-coherence below is
-conditional on the direct-sum and cokernel clauses of that same tag, neither of which is
-available in either tree: the cokernel clause exists only as the undischarged typeclass
-hypothesis `(SheafOfModules.isQuasicoherentOnSite _).IsClosedUnderCokernels` of
-`AlgebraicGeometry.Space.quasicoherentSheaves_abelian_of_closure`, and the direct-sum clause
-is not proved anywhere — `AlgebraicGeometry.Space.isClosedUnderFiniteProducts_quasicoherentSheaves`
-reaches only *finite* direct sums, and only conditionally.  What is new here is that the colimit
-clause needs nothing beyond those two.
+* `CategoryTheory.ObjectProperty.isClosedUnderColimitsOfShape_of_coproducts`: a property closed
+  under coproducts and cokernels is closed under colimits.
+* `SheafOfModules.isClosedUnderColimitsOfShape_isQuasicoherentOnSite_of_coproducts`: the case of
+  quasi-coherent modules on a site.
 
 ## References
 
@@ -96,13 +49,9 @@ namespace CategoryTheory.ObjectProperty
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCokernels C] (P : ObjectProperty C)
   [P.IsClosedUnderIsomorphisms] [P.IsClosedUnderCokernels]
 
-/-- A property of objects of a preadditive category with cokernels, closed under isomorphisms,
-under cokernels, and under the coproducts indexed by the objects and by the morphisms of a
-small category `K`, is closed under colimits of shape `K`.
-
-The colimit of a diagram is the coequalizer of the two canonical maps from the coproduct over
-the morphisms to the coproduct over the objects, and in a preadditive category that
-coequalizer is the cokernel of their difference. -/
+/-- Let `P` be a property of objects of a preadditive category that is closed under isomorphisms,
+cokernels and the coproducts indexed by the objects and by the morphisms of a small category `K`.
+Then `P` is closed under colimits of shape `K`. -/
 theorem isClosedUnderColimitsOfShape_of_small (K : Type w) [SmallCategory K]
     [HasColimitsOfShape (Discrete K) C]
     [HasColimitsOfShape (Discrete (Σ p : K × K, p.1 ⟶ p.2)) C]
@@ -112,12 +61,12 @@ theorem isClosedUnderColimitsOfShape_of_small (K : Type w) [SmallCategory K]
   have : HasCoequalizers C := hasCoequalizers_of_hasCokernels
   refine IsClosedUnderColimitsOfShape.mk' ?_
   rintro _ ⟨D, hD⟩
-  have h1 : P (∐ fun f : Σ p : K × K, p.1 ⟶ p.2 => D.obj f.1.1) :=
+  have h1 : P (∐ fun f : Σ p : K × K, p.1 ⟶ p.2 ↦ D.obj f.1.1) :=
     P.prop_colimit (Discrete.functor _) fun _ ↦ hD _
   have h2 : P (∐ fun k ↦ D.obj k) := P.prop_colimit (Discrete.functor _) fun _ ↦ hD _
-  set s : (∐ fun f : Σ p : K × K, p.1 ⟶ p.2 => D.obj f.1.1) ⟶ (∐ fun k ↦ D.obj k) :=
+  set s : (∐ fun f : Σ p : K × K, p.1 ⟶ p.2 ↦ D.obj f.1.1) ⟶ (∐ fun k ↦ D.obj k) :=
     Sigma.desc fun f ↦ D.map f.2 ≫ colimit.ι (Discrete.functor D.obj) ⟨f.1.2⟩ with hsdef
-  set t : (∐ fun f : Σ p : K × K, p.1 ⟶ p.2 => D.obj f.1.1) ⟶ (∐ fun k ↦ D.obj k) :=
+  set t : (∐ fun f : Σ p : K × K, p.1 ⟶ p.2 ↦ D.obj f.1.1) ⟶ (∐ fun k ↦ D.obj k) :=
     Sigma.desc fun f ↦ colimit.ι (Discrete.functor D.obj) ⟨f.1.1⟩ with htdef
   have h3 : P (cokernel (s - t)) := P.prop_cokernel _ h1 h2
   have e1 : colimit D ≅ coequalizer s t :=
@@ -127,12 +76,8 @@ theorem isClosedUnderColimitsOfShape_of_small (K : Type w) [SmallCategory K]
       (isColimitCoforkOfCokernelCofork (cokernelIsCokernel (s - t)))
   exact P.prop_of_iso (e1.trans e2).symm h3
 
-/-- A property of objects of a preadditive category with cokernels, closed under isomorphisms,
-under cokernels and under arbitrary coproducts, is closed under colimits of any shape whose
-objects and morphisms live in the universes of the coproducts.
-
-The shape is replaced by the equivalent small category `CategoryTheory.AsSmall`, for which
-`CategoryTheory.ObjectProperty.isClosedUnderColimitsOfShape_of_small` applies. -/
+/-- A property of objects of a preadditive category that is closed under isomorphisms, cokernels and
+coproducts is closed under colimits. -/
 theorem isClosedUnderColimitsOfShape_of_coproducts (K : Type w) [Category.{w'} K]
     [HasCoproducts.{max w w'} C]
     (hsum : ∀ I : Type (max w w'), P.IsClosedUnderColimitsOfShape (Discrete I)) :
@@ -150,15 +95,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
   [HasWeakSheafify J AddCommGrpCat.{m}] [J.WEqualsLocallyBijective AddCommGrpCat.{m}]
 
 variable (R) in
-/-- **The colimit clause of Stacks 03M1 on a site, reduced to its direct-sum clause and its
-cokernel clause.**  Quasi-coherence of sheaves of modules on a site is closed under colimits
-of a given shape as soon as it is closed under arbitrary direct sums and under cokernels.
-
-The hypotheses are closure properties of quasi-coherence itself, which is what distinguishes
-this from `SheafOfModules.isClosedUnderColimitsOfShape_isQuasicoherentOnSite` of
-`StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.Descent.QuasicoherentTransfer`: that one is
-Stacks 0GNC and asks instead for the quasi-coherent modules to be the essential image of a
-colimit-preserving fully faithful functor. -/
+/-- Quasi-coherent modules on a site are closed under colimits of shape `K` as soon as they are
+closed under direct sums and cokernels. -/
 theorem isClosedUnderColimitsOfShape_isQuasicoherentOnSite_of_coproducts
     (K : Type w) [Category.{w'} K]
     [HasCoproducts.{max w w'} (SheafOfModules.{m} R)]
@@ -170,40 +108,5 @@ theorem isClosedUnderColimitsOfShape_isQuasicoherentOnSite_of_coproducts
   ObjectProperty.isClosedUnderColimitsOfShape_of_coproducts _ K hsum
 
 end SheafOfModules
-
-namespace AlgebraicGeometry.Space
-
-variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
-
-section Colimits
-
-variable [HasWeakSheafify (smallEtaleRingedSite B S hS F hF).J AddCommGrpCat.{m}]
-  [((smallEtaleRingedSite B S hS F hF).J).WEqualsLocallyBijective AddCommGrpCat.{m}]
-
-/-- **Stacks 03M1, colimits, on an algebraic space, reduced to the direct-sum and cokernel
-clauses of the same tag.**  Quasi-coherence of `𝒪_F`-modules is closed under colimits of a
-given shape as soon as it is closed under arbitrary direct sums and under cokernels.
-
-This is the `AlgebraicGeometry.Space.quasicoherentSheaves_isGrothendieckAbelian_of_closure`
-hypothesis `hfc`, for an arbitrary shape rather than only a filtered one. -/
-theorem isClosedUnderColimitsOfShape_quasicoherentSheaves (K : Type w) [Category.{w'} K]
-    [HasCoproducts.{max w w'} (Modules.{u, m} B S hS F hF)]
-    (hsum : ∀ I : Type (max w w'),
-      (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
-        ((DCAG.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS F hF).O))).IsClosedUnderColimitsOfShape (Discrete I))
-    (hcoker : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O))).IsClosedUnderCokernels) :
-    (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O))).IsClosedUnderColimitsOfShape K :=
-  SheafOfModules.isClosedUnderColimitsOfShape_isQuasicoherentOnSite_of_coproducts _ K hsum
-    hcoker
-
-end Colimits
-
-end AlgebraicGeometry.Space
 
 end

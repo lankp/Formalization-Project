@@ -2,46 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImage/DerivedPullbackUnitLaws.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.DerivedPullbackUnitLawsOfRingedSpace
-
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Basic
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekAffineComparison.OpenImmersion
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
 
 /-!
-# The two unit laws for the composition isomorphism of derived pullback, for schemes
+# Derived pullback along the identity of a scheme
 
-`DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical_id_comp_anyModel` and
-`...derivedPullbackCompIsoCanonical_comp_id_anyModel` prove the two unit laws for the
-composition isomorphism of derived pullback of [Stacks, Tag 0D5S] at an arbitrary model of the
-derived categories. This file reads them for a morphism of schemes at the locally small model
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`, where `DCAG.Duality.derivedPullback`
-and `DCAG.Duality.derivedPullbackCompIso` live.
-
-These two statements are exactly the hypothesis `hpull` that conditions (b) and (c) of
-[Stacks, Tag 0ATY] were carrying in
-`StacksFrontier.AlgebraicGeometry.Duality.TwistedInverseImage.CompositionUnits`; with them the
-two conditions are unconditional.
+For morphisms of schemes, the isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of [Stacks, Tag 0D5S] is the
+whiskered isomorphism `L(𝟙)^* ≅ 𝟭` if `f` or `g` is an identity.
 
 ## Main results
 
-All in the namespace `DCAG.Duality`.
-
-* `derivedPullbackCompIso_id_comp` and `derivedPullbackCompIso_comp_id` — **the two unit laws**
-  `L(𝟙 Y ≫ g)^* = Lg^* ⋙ L(𝟙 Y)^* ≅ Lg^*` and `L(f ≫ 𝟙 Y)^* = L(𝟙 Y)^* ⋙ Lf^* ≅ Lf^*`.
+* `DCAG.Duality.derivedPullbackCompIso_id_comp`, `DCAG.Duality.derivedPullbackCompIso_comp_id`: the
+  unit laws.
 
 ## References
 
 * [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
-* [Stacks Project, Tag 0ATY](https://stacks.math.columbia.edu/tag/0ATY)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- `D(R)` for a sheaf of rings and `D(𝒪_X)` in the locally small models, which are not global
+-- instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -56,22 +44,16 @@ universe u
 
 namespace DCAG.Duality
 
-/-- **The left unit law for the composition isomorphism of derived pullback on a scheme**, at the
-locally small model: `L(𝟙 Y ≫ g)^* = Lg^* ⋙ L(𝟙 Y)^* ≅ Lg^*` is the identification of
-`L(𝟙 Y)^*` with the identity, whiskered by `Lg^*`.
-
-This is `derivedPullbackCompIsoCanonical_id_comp_anyModel` at the underlying morphism of ringed
-spaces; it is the hypothesis `hpull` that
-`DCAG.Duality.twistedInverseImageCompIso_id_comp_eq_rightUnitor_symm` was carrying. -/
+/-- **The left unit law for the composition of derived pullbacks of schemes**: the isomorphism
+`Lg^* ⋙ L(𝟙 Y)^* ≅ L(𝟙 Y ≫ g)^*` is the whiskered isomorphism `L(𝟙 Y)^* ≅ 𝟭`. -/
 theorem derivedPullbackCompIso_id_comp (Y : Scheme.{u}) {Z : Scheme.{u}} (g : Y ⟶ Z) :
     derivedPullbackCompIso (𝟙 Y) g =
       isoWhiskerLeft (derivedPullback g) (derivedPullbackIdIso Y) ≪≫
         rightUnitor (derivedPullback g) :=
   derivedPullbackCompIsoCanonical_id_comp_anyModel (Scheme.Hom.toLRSHom g).toShHom
 
-/-- **The right unit law for the composition isomorphism of derived pullback on a scheme**, at
-the locally small model. This is the hypothesis `hpull` that
-`DCAG.Duality.twistedInverseImageCompIso_comp_id_eq_leftUnitor_symm` was carrying. -/
+/-- **The right unit law for the composition of derived pullbacks of schemes**: the isomorphism
+`L(𝟙 Y)^* ⋙ Lf^* ≅ L(f ≫ 𝟙 Y)^*` is the whiskered isomorphism `L(𝟙 Y)^* ≅ 𝟭`. -/
 theorem derivedPullbackCompIso_comp_id {X Y : Scheme.{u}} (f : X ⟶ Y) :
     derivedPullbackCompIso f (𝟙 Y) =
       isoWhiskerRight (derivedPullbackIdIso Y) (derivedPullback f) ≪≫

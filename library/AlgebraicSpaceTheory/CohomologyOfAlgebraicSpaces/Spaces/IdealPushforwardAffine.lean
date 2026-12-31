@@ -2,50 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/IdealPushforwardAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSections
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.LimitClosedImmersion
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineHomTfaeComplete
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChangeRestriction
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.SitesAndSheaves.SlicePost.Continuous
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!
-# Projecting an ideal through an affine morphism of algebraic spaces
-
-Let `f : Y ⟶ X` be an affine morphism of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`, let `F` be an `𝒪_Y`-module on the small étale site of `Y` and let `I ⊆ 𝒪_X` be a
-sheaf of ideals on the small étale site of `X`.  Multiplying the direct image `f_*F` by `I`
-agrees with pushing forward the product of `F` by the inverse-image ideal `f⁻¹I`:
-
-`I · f_*F = f_*((f⁻¹I) · F)`.
+# Functions and ideals on étale charts
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartSectionsRing` is the ring of regular functions on an étale
-  chart, and `AlgebraicGeometry.Space.chartSectionsIdeal` the sections of a sheaf of ideals over
-  one.
-* `AlgebraicGeometry.Space.chartIdealPullbackHom` is the pullback of regular functions
-  `𝒪_X(Q) ⟶ 𝒪_Y(Q ×_X Y)` along `f` over an étale chart `Q` of `X`, that is, the structure map
-  of Stacks 03G8 for a representable morphism read on sections over one chart.
-* `AlgebraicGeometry.Space.pushforwardIdealMultipleSections` is the ideal multiple `I · f_*F`
-  of the direct image, on sections over an étale chart of `X`.
-* `AlgebraicGeometry.Space.pullbackIdealMultipleSections` is the multiple of `F` by the
-  inverse-image ideal, on sections over the base-changed chart of `Y`.
+* `AlgebraicGeometry.Space.chartRing`: the ring of functions on an étale chart.
+* `AlgebraicGeometry.Space.chartSectionsIdeal`: the ideal of the sections of a sheaf of ideals over
+  an étale chart.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.ideal_smul_pushforward_sections_eq` identifies the two submodules
-  sectionwise over every étale chart of `X`.  This is the chart-sections form of the identity
-  of Stacks 0GF8.
 * `AlgebraicGeometry.Space.relativelyRepresentable_hom_of_isAffineHom`: an affine morphism of
   algebraic spaces is representable.
 
 ## References
 
-* [Stacks Project, Tag 0GF8](https://stacks.math.columbia.edu/tag/0GF8)
-* [Stacks Project, Tag 01YP](https://stacks.math.columbia.edu/tag/01YP)
 * [Stacks Project, Tag 03WF](https://stacks.math.columbia.edu/tag/03WF)
 -/
 
@@ -69,26 +55,10 @@ theorem relativelyRepresentable_hom_of_isAffineHom (f : Y ⟶ X)
     (hf : IsAffineHom B S hS f.hom) : yoneda.relativelyRepresentable f.hom :=
   (presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS Y.2 X.2 hf).1
 
-/-- The ring `𝒪_Z(Q)` of regular functions on an étale chart `Q` of an algebraic space `Z`, as
-the sections over `Q` of `AlgebraicGeometry.Space.smallEtaleRingSheaf`. -/
-abbrev chartSectionsRing (Z : AlgebraicSpaces B S hS) (Q : SmallEtale B S hS Z.1) : Type u :=
-  (smallEtaleRingSheaf B S hS Z.1 Z.2).obj.obj (op Q)
-
-/-- Regular functions on an étale chart form a *commutative* ring, extending the ring structure
-of `AlgebraicGeometry.Space.chartSectionsRing`. -/
-instance chartSectionsRing_commRing (Z : AlgebraicSpaces B S hS) (Q : SmallEtale B S hS Z.1) :
-    CommRing (chartSectionsRing B S hS Z Q) :=
-  letI r : Ring (chartSectionsRing B S hS Z Q) := inferInstance
-  { r with
-    mul_comm := by
-      change ∀ a b : (structureSheaf B S hS Z.1 Z.2).obj.obj (op Q), a * b = b * a
-      exact fun a b => mul_comm a b }
-
-/-- The sections over an étale chart `Q` of a sheaf of ideals `I ⊆ 𝒪_Z`, as an ideal of
-`AlgebraicGeometry.Space.chartSectionsRing`. -/
+/-- The ideal `I(Q)` of `𝒪_Z(Q)`, for a sheaf of ideals `I` of `𝒪_Z` and an étale chart `Q`. -/
 abbrev chartSectionsIdeal (Z : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z.1 Z.2)).Submodule)
-    (Q : SmallEtale B S hS Z.1) : Ideal (chartSectionsRing B S hS Z Q) :=
+    (Q : SmallEtale B S hS Z.1) : Ideal (chartRing B S hS Z.1 Z.2 Q) :=
   I.obj (op Q)
 
 end AlgebraicGeometry.Space

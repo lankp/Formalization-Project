@@ -114,8 +114,8 @@ public abbrev negTwistFunctor (k : ℕ) : (bundle E hqc).Modules ⥤ (bundle E h
 public instance isInvertible_piece (d : ℤ) :
     DCAG.SheafOfModules.IsInvertible (bundle E hqc).presheaf (bundle E hqc).ringCatSheaf.2
       (D.algebra.piece d) :=
-  DCAG.AlgebraicGeometry.TwistMapsInvertible.twistData_stacksIsInvertible D
-    (DCAG.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra E hqc) d
+  DCAG.AlgebraicGeometry.TwistMapsInvertible.twistData_isInvertible D
+    (DCAG.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra E) d
 
 /-- The associativity isomorphism `(⋀ᵖ K ⊗ 𝒪(1)) ⊗ 𝒪(-p-1) ≅ ⋀ᵖ K ⊗ (𝒪(1) ⊗ 𝒪(-p-1))`. -/
 public def koszulAssoc (p : ℕ) :
@@ -142,8 +142,7 @@ public def koszulTwistMulIso (p : ℕ) :
   ((DCAG.SheafOfModules.Tensor.sheafTensor (bundle E hqc).sheaf).obj
       ((kernelAlgebras E hqc D).exteriorPower p)).mapIso
     (@asIso _ _ _ _ (twistMul D ((1 : ℕ) : ℤ) (-((p + 1 : ℕ) : ℤ)))
-        (isIso_twistMul D (DCAG.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra
-          E hqc) _ _) ≪≫
+        (isIso_twistMul D (DCAG.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra E) _ _) ≪≫
       eqToIso (congrArg D.algebra.piece (by push_cast; ring)))
 
 /-- **`(⋀ᵖ K ⊗ 𝒪(1)) ⊗ 𝒪(-p-1) ≅ ⋀ᵖ K ⊗ 𝒪(-p)`**, by the associativity of the tensor product and

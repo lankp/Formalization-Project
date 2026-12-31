@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Syntomic/FiberDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Sober.Defs
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Comparison
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.Local
 public import Mathlib.AlgebraicGeometry.Fiber
@@ -15,40 +17,14 @@ public import Preliminaries.CommutativeAlgebra.CompleteIntersection.AtPrime.Crit
 public import Preliminaries.Topology.Dimension.Krull
 
 /-!
-# Fibre dimension of a syntomic morphism
+# Dimension of the fibres of a relative global complete intersection
 
-For a relative global complete intersection presentation, the local dimension of the fibre at
-every point is the number of variables minus the number of relations. Consequently the local
-fibre dimension of a syntomic morphism is locally constant on the source, and a syntomic
-morphism of constant fibre dimension `d` is said to be syntomic of relative dimension `d`.
-
-## Main definitions
-
-* `AlgebraicGeometry.SyntomicOfRelativeDimension` expresses syntomicity with constant fibre
-  dimension `d`.
-
-## Main results
-
-* `AlgebraicGeometry.fiberDimensionAt_eq_card_sub_card` computes the dimension at a point of
-  every fibre of a relative global complete intersection presentation.
-
-## Implementation notes
-
-The chosen presentation is indexed by arbitrary finite types, so its numbers of variables and
-relations are `Nat.card ι` and `Nat.card σ`. The point of the fibre over `f x` corresponding to
-`x` is `f.asFiber x`, and its dimension is `topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x)`,
-valued in `WithBot ℕ∞`. `SyntomicOfRelativeDimension` is an abbreviation so its two conditions
-can be used directly.
-
-Local constancy is reduced to the affine case by `fiberDimensionAt_eq_of_open_square`, which
-transports the fibre dimension across a commutative square of open immersions; this is what
-lets the computation on a standard syntomic chart be read back on `X`.
+* `AlgebraicGeometry.fiberDimensionAt_eq_card_sub_card`: the fibres of a relative global complete
+  intersection with `n` variables and `c` equations have dimension `n - c` at every point.
 
 ## References
 
 * [Stacks Project, Tag 02K0](https://stacks.math.columbia.edu/tag/02K0)
-* [Stacks Project, Tag 02K1](https://stacks.math.columbia.edu/tag/02K1)
-* [Stacks Project, Tag 02K2](https://stacks.math.columbia.edu/tag/02K2)
 -/
 
 @[expose] public section
@@ -59,8 +35,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A global complete intersection over a field has the same dimension at every point of its
-spectrum. -/
+/-- The spectrum of a global complete intersection `A` over a field has dimension `dim A` at every
+point. -/
 private lemma localDimension_eq_of_globalCompleteIntersection
     {k A : Type*} [Field k] [CommRing A] [Algebra k A]
     (h : IsGlobalCompleteIntersection k A) (x : PrimeSpectrum A) :
@@ -84,7 +60,7 @@ private lemma localDimension_eq_of_globalCompleteIntersection
     have : Nontrivial (Localization.Away g) :=
       PrimeSpectrum.nonempty_iff_nontrivial.mp ⟨y⟩
     exact (not_subsingleton_iff_nontrivial.mpr this) hs
-  have hdimloc := gci_localization_dim k A g n c rel e hdim hne
+  have hdimloc := ringKrullDim_localizationAway_quotient_span_range k A g n c rel e hdim hne
   have hlow : ringKrullDim A ≤
       topologicalKrullDimAt (PrimeSpectrum A) x := by
     rw [hdim, ← hdimloc]
@@ -95,8 +71,8 @@ private lemma localDimension_eq_of_globalCompleteIntersection
     exact le_iSup _ x
   exact le_antisymm hupp hlow
 
-/-- Every fibre of a relative global complete intersection presentation is a global complete
-intersection over the residue field. -/
+/-- The fibres of a relative global complete intersection are global complete intersections over the
+residue fields. -/
 private lemma globalCompleteIntersection_fiber
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     {ι σ : Type*} [Finite ι] [Finite σ] (P : Algebra.Presentation R S ι σ)
@@ -114,9 +90,8 @@ private lemma globalCompleteIntersection_fiber
     ((Ideal.quotientEquivAlgOfEq p.ResidueField Q.span_range_relation_eq_ker).trans
       (Q.quotientEquiv.restrictScalars p.ResidueField)).symm, hcn, hd⟩
 
-/-- **Stacks 02K0.** For a presentation
-`S = R[x₁, …, xₙ]/(f₁, …, fᶜ)` which is a relative global complete intersection, the
-dimension at every point of the fibre of `Spec S → Spec R` is `n - c`. -/
+/-- **Stacks 02K0.** Let `S = R[x₁, …, xₙ]/(f₁, …, f_c)` be a relative global complete intersection.
+The fibres of `Spec S ⟶ Spec R` have dimension `n - c` at every point. -/
 @[stacks 02K0]
 lemma fiberDimensionAt_eq_card_sub_card
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]

@@ -2,13 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RestrictScalarsColimits/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
 
 /-!
 # Restriction of scalars along a morphism of sheaves of rings preserves colimits
@@ -19,17 +18,17 @@ colimits and finite limits.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RestrictScalarsColimits.preservesColimitsOfShape_of_isIso_counit`: if
-  `L ⊣ U` is an adjunction whose counit is an isomorphism, the source of `L` has colimits of shape
-  `K`, and `L ⋙ G` preserves colimits of shape `K`, then `G` preserves colimits of shape `K`.
-* `DCAG.AlgebraicGeometry.RestrictScalarsColimits.preservesColimitsOfShape_toSheaf`: the
-  functor `SheafOfModules.toSheaf R`, which forgets the module structure of a sheaf of modules,
-  preserves colimits.
-* `DCAG.AlgebraicGeometry.RestrictScalarsColimits.preservesColimitsOfShape_restrictScalars`
-  and its `PreservesColimitsOfSize` and `PreservesFiniteColimits` variants: restriction of
-  scalars along a morphism of sheaves of rings preserves colimits.
+* `DCAG.AlgebraicGeometry.RestrictScalarsColimits.preservesColimitsOfShape_of_isIso_counit`: Let
+  `adj : L ⊣ U` be an adjunction whose counit is an isomorphism. If the source of `L` has colimits
+  of shape `K` and `L ⋙ G` preserves them, then `G` preserves them.
+* `DCAG.AlgebraicGeometry.RestrictScalarsColimits.preservesColimitsOfShape_toSheaf`: The functor
+  `SheafOfModules.toSheaf R`, which sends a sheaf of modules to its underlying sheaf of abelian
+  groups, preserves colimits of shape `K`.
+* `DCAG.AlgebraicGeometry.RestrictScalarsColimits.preservesColimitsOfShape_restrictScalars` and its
+  `PreservesColimitsOfSize` and `PreservesFiniteColimits` variants: restriction of scalars along a
+  morphism of sheaves of rings preserves colimits.
 * `DCAG.AlgebraicGeometry.RestrictScalarsColimits.preservesFiniteLimits_restrictScalars`:
-  restriction of scalars preserves finite limits.
+  Restriction of scalars along a morphism of sheaves of rings preserves finite limits.
 -/
 
 @[expose] public section
@@ -133,5 +132,3 @@ instance preservesFiniteLimits_restrictScalars :
 end Sheaf
 
 end DCAG.AlgebraicGeometry.RestrictScalarsColimits
-
-end

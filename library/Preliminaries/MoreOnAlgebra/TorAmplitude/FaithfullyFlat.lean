@@ -2,32 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/FaithfullyFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.CategoryTheory.Monoidal.Tor
-public import Mathlib.CategoryTheory.Adjunction.Additive
-public import Mathlib.Algebra.Homology.Monoidal
+public import Mathlib.Algebra.Category.ModuleCat.Descent
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
 public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Category.ModuleCat.Descent
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-public import Mathlib.CategoryTheory.Monoidal.Limits.Preserves
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
-public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
-public import Mathlib.Algebra.Homology.Embedding.Extend
-public import Mathlib.Algebra.Homology.HomotopyCategory.SingleFunctors
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
+public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Preliminaries.MoreOnAlgebra.Homology.KFlat
-
-@[expose] public section
-
--- Required by the carrier-level definitional steps of the `restrictScalars`/`extendScalars`
--- component isos below; without it they no longer elaborate in reasonable time.
-set_option backward.isDefEq.respectTransparency false
+public import Preliminaries.MoreOnAlgebra.TensorComplex.BifunctorSingleLeftComplex
 
 /-!
 # Tor-amplitude under faithfully flat base change
@@ -46,24 +33,13 @@ tor-amplitude in `[a, b]` over `R` (Stacks 0DJF).
 * `derivedTensorHomology_isZero_iff_extendScalars`: for every `R`-module `M` and every `i`,
   `H^i(K ⊗_R^L M)` vanishes if and only if `H^i((K ⊗_A^L B) ⊗_R^L M)` does.
 * `hasTorAmplitudeIn_iff_extendScalars`: Stacks 0DJF.
-
-## Implementation notes
-
-* Objects of `D(R)` are represented by cochain complexes `CochainComplex (ModuleCat R) ℤ`, with
-  cohomological indexing; cohomology is `HomologicalComplex.homology`, and its vanishing is
-  `IsZero` in `ModuleCat R`.
-* Mathlib has no derived tensor product on the derived category. The derived tensor product
-  `K ⊗_R^L M` with a module `M` is modelled by the total tensor complex `K ⊗ P` for a projective
-  resolution `P → M`, placed in nonpositive degrees via `ComplexShape.embeddingDownNat`; its
-  cohomology is the hyper-Tor `H^i(K ⊗_R^L M)` (Stacks 0654).
-* As `B` is flat over `A`, the derived base change `K ⊗_A^L B` is represented by the termwise
-  extension of scalars `CochainComplex.extendScalars` applied to `K`.
-* Tor-amplitude over `R` is tor-amplitude of the complex obtained by restriction of scalars along
-  `R → A` (resp. `R → B`). The ring maps are algebra structures with `IsScalarTower R A B`, and the
-  modules quantified over live in the universe `u` of the rings.
-* The rings and modules share one universe `u`: the monoidal structure used for `tensorLeft` is
-  `ModuleCat.monoidalCategory`, which Mathlib states only for modules in the universe of the ring.
 -/
+
+@[expose] public section
+
+-- Required by the carrier-level definitional steps of the `restrictScalars`/`extendScalars`
+-- component isos below; without it they no longer elaborate in reasonable time.
+set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory Limits MonoidalCategory
 
@@ -129,8 +105,8 @@ structure. -/
 noncomputable def restrictScalarsSelfEquiv (R A : Type u) [CommRing R] [CommRing A] [Algebra R A] :
     ((ModuleCat.restrictScalars (algebraMap R A)).obj (ModuleCat.of A A) : Type u) ≃ₗ[R] A :=
   { Equiv.refl A with
-    map_add' := fun _ _ => rfl
-    map_smul' := fun r b => by
+    map_add' := fun _ _ ↦ rfl
+    map_smul' := fun r b ↦ by
       rw [ModuleCat.restrictScalars.smul_def]
       simp only [RingHom.id_apply, smul_eq_mul, Algebra.smul_def]; rfl }
 
@@ -152,7 +128,7 @@ noncomputable def extendScalarsCarrierEquiv (R A : Type u) [CommRing R] [CommRin
       simp only [E, TensorProduct.congr_tmul, LinearEquiv.refl_apply]; rfl
   | add x y hx hy => rw [smul_add, map_add, map_add, hx, hy, smul_add]
 
-/-- **Faithfully-flat reflection (module level).** If `A → B` is faithfully flat then for an
+/-- Faithfully-flat reflection (module level). If `A → B` is faithfully flat then for an
 `A`-module `NA`, `NA ⊗_A B = 0 ↔ NA = 0`, phrased as `IsZero` of `extendScalars`. -/
 theorem isZero_extendScalars_iff {A B : Type u} [CommRing A] [CommRing B] [Algebra A B]
     [Module.FaithfullyFlat A B] (NA : ModuleCat.{u} A) :
@@ -175,13 +151,13 @@ noncomputable def restrictTensorLeftExtendSummandIso (R A : Type u) [CommRing R]
   letI : Module R ((K.X i) : Type u) :=
     (inferInstance : Module R ((ModuleCat.restrictScalars (algebraMap R A)).obj (K.X i) : Type u))
   letI : IsScalarTower R A ((K.X i) : Type u) :=
-    .of_algebraMap_smul fun _ _ => rfl
+    .of_algebraMap_smul fun _ _ ↦ rfl
   letI : IsScalarTower R A (TensorProduct R ((K.X i) : Type u) ((P.X k) : Type u)) := inferInstance
   letI : IsScalarTower R A
       ((ModuleCat.restrictScalars (algebraMap R A)).obj
         (((curriedTensor (ModuleCat.{u} A)).obj (K.X i)).obj
           (((CochainComplex.extendScalars (algebraMap R A)).obj P).X k)) : Type u) :=
-    .of_algebraMap_smul fun _ _ => rfl
+    .of_algebraMap_smul fun _ _ ↦ rfl
   have e :
       ((ModuleCat.restrictScalars (algebraMap R A)).obj
         (((curriedTensor (ModuleCat.{u} A)).obj (K.X i)).obj
@@ -205,7 +181,7 @@ theorem restrictTensorLeftExtendSummandIso_hom_tmul (R A : Type u) [CommRing R]
   let : Module R ((K.X i) : Type u) :=
     (inferInstance : Module R ((ModuleCat.restrictScalars (algebraMap R A)).obj (K.X i) : Type u))
   let : IsScalarTower R A ((K.X i) : Type u) :=
-    .of_algebraMap_smul fun _ _ => rfl
+    .of_algebraMap_smul fun _ _ ↦ rfl
   change (TensorProduct.AlgebraTensorModule.cancelBaseChange R A A ((K.X i) : Type u)
       ((P.X k) : Type u)) ((TensorProduct.congr (LinearEquiv.refl A ((K.X i) : Type u))
         (extendScalarsCarrierEquiv R A (P.X k))) (x ⊗ₜ[A] (a ⊗ₜ[R] q))) = (a • x) ⊗ₜ[R] q
@@ -214,7 +190,7 @@ theorem restrictTensorLeftExtendSummandIso_hom_tmul (R A : Type u) [CommRing R]
       ((P.X k) : Type u)) (x ⊗ₜ[A] (a ⊗ₜ[R] q)) = (a • x) ⊗ₜ[R] q
   rw [TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul]
 
-/-- **Per-degree component iso for the projection formula.** In each total degree `j`, the
+/-- Per-degree component iso for the projection formula. In each total degree `j`, the
 restriction of the A-side total tensor complex `K ⊗_A (A ⊗_R P)` is `R`-linearly isomorphic to
 the degree-`j` object of the R-side total tensor complex `(restrict K) ⊗_R P`. -/
 noncomputable def restrictTensorLeftExtendComponentsIso (R A : Type u)
@@ -225,7 +201,7 @@ noncomputable def restrictTensorLeftExtendComponentsIso (R A : Type u)
         ((tensorLeft K).obj ((CochainComplex.extendScalars (algebraMap R A)).obj P))).X j
       ≅ ((tensorLeft ((CochainComplex.restrictScalars (algebraMap R A)).obj K)).obj P).X j := by
   let F := ModuleCat.restrictScalars (algebraMap R A)
-  let p : ℤ × ℤ → ℤ := fun x => x.1 + x.2
+  let p : ℤ × ℤ → ℤ := fun x ↦ x.1 + x.2
   let Z : GradedObject (ℤ × ℤ) (ModuleCat.{u} A) :=
     ((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} A)) ℤ ℤ).obj K.X).obj
       ((CochainComplex.extendScalars (algebraMap R A)).obj P).X
@@ -233,10 +209,10 @@ noncomputable def restrictTensorLeftExtendComponentsIso (R A : Type u)
     ((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj
       ((CochainComplex.restrictScalars (algebraMap R A)).obj K).X).obj P.X
   exact IsColimit.coconePointsIsoOfNatIso (isColimitOfPreserves F (Z.isColimitCofanMapObj p j))
-    (Z'.isColimitCofanMapObj p j) (Discrete.natIso fun x =>
+    (Z'.isColimitCofanMapObj p j) (Discrete.natIso fun x ↦
       restrictTensorLeftExtendSummandIso R A K P x.as.1.1 x.as.1.2)
 
-/-- **Colimit-injection interaction for the component iso.** The component iso `.hom`
+/-- Colimit-injection interaction for the component iso. The component iso `.hom`
 (built as `IsColimit.coconePointsIsoOfNatIso` of the antidiagonal-fiber coproduct cofans)
 intertwines the cofan injections `ιMapObj` on the two sides with the per-summand iso
 `restrictTensorLeftExtendSummandIso`. -/
@@ -246,24 +222,24 @@ theorem restrictTensorLeftExtendComponentsIso_ι (R A : Type u) [CommRing R] [Co
     (ModuleCat.restrictScalars (algebraMap R A)).map
         ((((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} A)) ℤ ℤ).obj K.X).obj
             ((CochainComplex.extendScalars (algebraMap R A)).obj P).X).ιMapObj
-            (fun x => x.1 + x.2) (i₁, i₂) j h)
+            (fun x ↦ x.1 + x.2) (i₁, i₂) j h)
         ≫ (restrictTensorLeftExtendComponentsIso R A K P j).hom
       = (restrictTensorLeftExtendSummandIso R A K P i₁ i₂).hom
         ≫ (((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj
             ((CochainComplex.restrictScalars (algebraMap R A)).obj K).X).obj P.X).ιMapObj
-              (fun x => x.1 + x.2) (i₁, i₂) j h := by
+              (fun x ↦ x.1 + x.2) (i₁, i₂) j h := by
   unfold restrictTensorLeftExtendComponentsIso
   have key := IsColimit.comp_coconePointsIsoOfNatIso_hom
     (isColimitOfPreserves (ModuleCat.restrictScalars (algebraMap R A))
       ((((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} A)) ℤ ℤ).obj
           K.X).obj
         ((CochainComplex.extendScalars (algebraMap R A)).obj P).X).isColimitCofanMapObj
-          (fun x => x.1 + x.2) j))
+          (fun x ↦ x.1 + x.2) j))
     ((((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj
         ((CochainComplex.restrictScalars (algebraMap R A)).obj K).X).obj P.X).isColimitCofanMapObj
-          (fun x => x.1 + x.2) j)
-    (Discrete.natIso (fun x => restrictTensorLeftExtendSummandIso R A K P x.as.1.1 x.as.1.2))
-    (Discrete.mk (⟨(i₁, i₂), h⟩ : ((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})))
+          (fun x ↦ x.1 + x.2) j)
+    (Discrete.natIso (fun x ↦ restrictTensorLeftExtendSummandIso R A K P x.as.1.1 x.as.1.2))
+    (Discrete.mk (⟨(i₁, i₂), h⟩ : ((fun x : ℤ × ℤ ↦ x.1 + x.2) ⁻¹' {j})))
   rw [Discrete.natIso_hom_app] at key
   exact key
 
@@ -288,7 +264,7 @@ private theorem restrictScalars_tensor_extend_hom_ext (R A : Type u) [CommRing R
     | add c d hc hd => rw [TensorProduct.tmul_add, map_add, map_add, hc, hd]
     | tmul a q => exact h x a q
 
-/-- **d₁-square (naturality of the summand iso in the `K`-variable).** The per-summand
+/-- d₁-square (naturality of the summand iso in the `K`-variable). The per-summand
 projection-formula iso `restrictTensorLeftExtendSummandIso` is natural with respect to
 the (`A`-linear) `K`-differential `K.d i₁ i₁'` whiskered on the right by the `P`-factor. -/
 theorem restrictTensorLeftExtendSummandIso_naturality_left (R A : Type u) [CommRing R] [CommRing A]
@@ -306,9 +282,9 @@ theorem restrictTensorLeftExtendSummandIso_naturality_left (R A : Type u) [CommR
   let : Module R ((K.X i₁') : Type u) :=
     (inferInstance : Module R ((ModuleCat.restrictScalars (algebraMap R A)).obj (K.X i₁') : Type u))
   let hst1 : IsScalarTower R A ((K.X i₁) : Type u) :=
-    .of_algebraMap_smul fun _ _ => rfl
+    .of_algebraMap_smul fun _ _ ↦ rfl
   let hst1' : IsScalarTower R A ((K.X i₁') : Type u) :=
-    .of_algebraMap_smul fun _ _ => rfl
+    .of_algebraMap_smul fun _ _ ↦ rfl
   refine restrictScalars_tensor_extend_hom_ext R A K P _ _ _ _ ?_
   intro x a q
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
@@ -332,7 +308,7 @@ theorem restrictTensorLeftExtendSummandIso_naturality_left (R A : Type u) [CommR
   exact hR.trans ((congrArg (· ⊗ₜ[R] q) (map_smul (K.d i₁ i₁').hom (@id A a) x)).trans
     (restrictTensorLeftExtendSummandIso_hom_tmul R A K P _ _ _ _ _).symm)
 
-/-- **d₂-square (naturality of the summand iso in the `P`-variable).** The per-summand
+/-- d₂-square (naturality of the summand iso in the `P`-variable). The per-summand
 projection-formula iso is natural with respect to the (`R`-linear) `P`-differential `P.d i₂ i₂'`
 whiskered on the left by the `K`-factor. -/
 theorem restrictTensorLeftExtendSummandIso_naturality_right (R A : Type u) [CommRing R] [CommRing A]
@@ -348,7 +324,7 @@ theorem restrictTensorLeftExtendSummandIso_naturality_right (R A : Type u) [Comm
   let : Module R ((K.X i₁) : Type u) :=
     (inferInstance : Module R ((ModuleCat.restrictScalars (algebraMap R A)).obj (K.X i₁) : Type u))
   let hst1 : IsScalarTower R A ((K.X i₁) : Type u) :=
-    .of_algebraMap_smul fun _ _ => rfl
+    .of_algebraMap_smul fun _ _ ↦ rfl
   refine restrictScalars_tensor_extend_hom_ext R A K P _ _ _ _ ?_
   intro x a q
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
@@ -459,7 +435,7 @@ private theorem comm_of_summands {S₁ S₂ : Type u} [CommRing S₁] [CommRing 
     c i ≫ ((tensorLeft K').obj Q').d i j = F.map (((tensorLeft K).obj Q).d i j) ≫ c j := by
   refine IsColimit.hom_ext (isColimitOfPreserves F
     ((((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} S₁)) ℤ ℤ).obj K.X).obj
-      Q.X).isColimitCofanMapObj (fun x => x.1 + x.2) i)) (fun b => ?_)
+      Q.X).isColimitCofanMapObj (fun x ↦ x.1 + x.2) i)) (fun b ↦ ?_)
   obtain ⟨⟨i₁, i₂⟩, (hb : i₁ + i₂ = i)⟩ := b
   have hj : i + 1 = j := hij
   change F.map (HomologicalComplex.ιMapBifunctor K Q (curriedTensor (ModuleCat.{u} S₁))
@@ -478,7 +454,7 @@ private theorem comm_of_summands {S₁ S₂ : Type u} [CommRing S₁] [CommRing 
   rw [HomologicalComplex.mapBifunctor.d_eq, HomologicalComplex.mapBifunctor.d_eq]
   simp only [Preadditive.comp_add, HomologicalComplex.mapBifunctor.ι_D₁,
     HomologicalComplex.mapBifunctor.ι_D₂, Functor.map_add, Preadditive.add_comp]
-  exact congr_arg₂ (· + ·) (hd₁ i₁ i₂ j (by omega)) (hd₂ i₁ i₂ j (by omega))
+  exact congr_arg₂ (· + ·) (hd₁ i₁ i₂ j (by lia)) (hd₂ i₁ i₂ j (by lia))
 
 /-- The `d₁`-part (the `K`-differential) of the total differential commutes with the
 projection-formula component isos. -/
@@ -498,7 +474,7 @@ theorem restrictTensorLeftExtendIso_d₁_comm (R A : Type u) [CommRing R] [CommR
     ((CochainComplex.extendScalars (algebraMap R A)).obj P)
     ((CochainComplex.restrictScalars (algebraMap R A)).obj K) P
     (restrictTensorLeftExtendSummandIso R A K P)
-    (fun j => (restrictTensorLeftExtendComponentsIso R A K P j).hom)
+    (fun j ↦ (restrictTensorLeftExtendComponentsIso R A K P j).hom)
     (restrictTensorLeftExtendComponentsIso_ι R A K P)
     (restrictTensorLeftExtendSummandIso_naturality_left R A K P) i₁ i₂ j hπ
 
@@ -520,7 +496,7 @@ theorem restrictTensorLeftExtendIso_d₂_comm (R A : Type u) [CommRing R] [CommR
     ((CochainComplex.extendScalars (algebraMap R A)).obj P)
     ((CochainComplex.restrictScalars (algebraMap R A)).obj K) P
     (restrictTensorLeftExtendSummandIso R A K P)
-    (fun j => (restrictTensorLeftExtendComponentsIso R A K P j).hom)
+    (fun j ↦ (restrictTensorLeftExtendComponentsIso R A K P j).hom)
     (restrictTensorLeftExtendComponentsIso_ι R A K P)
     (restrictTensorLeftExtendSummandIso_naturality_right R A K P) i₁ i₂ j hπ
 
@@ -539,10 +515,10 @@ theorem restrictTensorLeftExtendIso_comm (R A : Type u) [CommRing R] [CommRing A
     ((CochainComplex.extendScalars (algebraMap R A)).obj P)
     ((CochainComplex.restrictScalars (algebraMap R A)).obj K) P
     (restrictTensorLeftExtendSummandIso R A K P)
-    (fun j => (restrictTensorLeftExtendComponentsIso R A K P j).hom)
+    (fun j ↦ (restrictTensorLeftExtendComponentsIso R A K P j).hom)
     (restrictTensorLeftExtendComponentsIso_ι R A K P)
-    (fun i₁ i₂ j hπ => restrictTensorLeftExtendIso_d₁_comm R A K P i₁ i₂ j hπ)
-    (fun i₁ i₂ j hπ => restrictTensorLeftExtendIso_d₂_comm R A K P i₁ i₂ j hπ) i j hij
+    (fun i₁ i₂ j hπ ↦ restrictTensorLeftExtendIso_d₁_comm R A K P i₁ i₂ j hπ)
+    (fun i₁ i₂ j hπ ↦ restrictTensorLeftExtendIso_d₂_comm R A K P i₁ i₂ j hπ) i j hij
 
 /-- For a complex `K` of `A`-modules and a complex `P` of `R`-modules, the restriction of scalars
 of `K ⊗_A (A ⊗_R P)` to `R` is isomorphic to `restrictScalars K ⊗_R P`. -/
@@ -553,8 +529,8 @@ noncomputable def restrictTensorLeftExtendIso (R A : Type u) [CommRing R] [CommR
         ((tensorLeft K).obj ((CochainComplex.extendScalars (algebraMap R A)).obj P))
       ≅ (tensorLeft ((CochainComplex.restrictScalars (algebraMap R A)).obj K)).obj P :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun j => restrictTensorLeftExtendComponentsIso R A K P j)
-    (fun i j hij => restrictTensorLeftExtendIso_comm R A K P i j hij)
+    (fun j ↦ restrictTensorLeftExtendComponentsIso R A K P j)
+    (fun i j hij ↦ restrictTensorLeftExtendIso_comm R A K P i j hij)
 
 /-- Restricting `derivedTensorHomologyA R A K M i` along `R → A` gives the `i`-th cohomology of
 the derived tensor product of `K`, viewed as a complex of `R`-modules, with `M`. -/
@@ -565,7 +541,6 @@ noncomputable def derivedTensorHomologyARestrictIso (R A : Type u) [CommRing R] 
   set D : CochainComplex (ModuleCat.{u} A) ℤ :=
     (tensorLeft K).obj
       ((CochainComplex.extendScalars (algebraMap R A)).obj (projResComplex M))
-  -- `((F.mapHomologicalComplex c).obj D).sc i = (D.sc i).map F` definitionally.
   have e1 :
       (ModuleCat.restrictScalars (algebraMap R A)).obj (D.homology i)
         ≅ ((CochainComplex.restrictScalars (algebraMap R A)).obj D).homology i :=
@@ -590,7 +565,7 @@ noncomputable def extendTensorLeftComponentsIso (A B : Type u) [CommRing A] [Com
       ≅ ((tensorLeft ((CochainComplex.extendScalars (algebraMap A B)).obj K)).obj
           ((CochainComplex.extendScalars (algebraMap A B)).obj Q)).X j := by
   let G := ModuleCat.extendScalars (algebraMap A B)
-  let p : ℤ × ℤ → ℤ := fun x => x.1 + x.2
+  let p : ℤ × ℤ → ℤ := fun x ↦ x.1 + x.2
   let Z : GradedObject (ℤ × ℤ) (ModuleCat.{u} A) :=
     ((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} A)) ℤ ℤ).obj
         K.X).obj Q.X
@@ -599,7 +574,7 @@ noncomputable def extendTensorLeftComponentsIso (A B : Type u) [CommRing A] [Com
       ((CochainComplex.extendScalars (algebraMap A B)).obj K).X).obj
         ((CochainComplex.extendScalars (algebraMap A B)).obj Q).X
   exact IsColimit.coconePointsIsoOfNatIso (isColimitOfPreserves G (Z.isColimitCofanMapObj p j))
-    (Z'.isColimitCofanMapObj p j) (Discrete.natIso fun x =>
+    (Z'.isColimitCofanMapObj p j) (Discrete.natIso fun x ↦
       (Functor.Monoidal.μIso G (K.X x.as.1.1) (Q.X x.as.1.2)).symm)
 
 /-- Colimit-injection interaction for the component iso (analogue of
@@ -608,27 +583,27 @@ theorem extendTensorLeftComponentsIso_ι (A B : Type u) [CommRing A] [CommRing B
     [Algebra A B] (K Q : CochainComplex (ModuleCat.{u} A) ℤ) (i₁ i₂ j : ℤ) (h : i₁ + i₂ = j) :
     (ModuleCat.extendScalars (algebraMap A B)).map
         ((((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} A)) ℤ ℤ).obj K.X).obj
-            Q.X).ιMapObj (fun x => x.1 + x.2) (i₁, i₂) j h)
+            Q.X).ιMapObj (fun x ↦ x.1 + x.2) (i₁, i₂) j h)
         ≫ (extendTensorLeftComponentsIso A B K Q j).hom
       = (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B)) (K.X i₁)
           (Q.X i₂)).symm.hom
         ≫ (((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} B)) ℤ ℤ).obj
             ((CochainComplex.extendScalars (algebraMap A B)).obj K).X).obj
               ((CochainComplex.extendScalars (algebraMap A B)).obj Q).X).ιMapObj
-              (fun x => x.1 + x.2) (i₁, i₂) j h := by
+              (fun x ↦ x.1 + x.2) (i₁, i₂) j h := by
   unfold extendTensorLeftComponentsIso
   have key := IsColimit.comp_coconePointsIsoOfNatIso_hom
     (isColimitOfPreserves (ModuleCat.extendScalars (algebraMap A B))
       ((((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} A)) ℤ ℤ).obj
           K.X).obj
-        Q.X).isColimitCofanMapObj (fun x => x.1 + x.2) j))
+        Q.X).isColimitCofanMapObj (fun x ↦ x.1 + x.2) j))
     ((((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} B)) ℤ ℤ).obj
         ((CochainComplex.extendScalars (algebraMap A B)).obj K).X).obj
           ((CochainComplex.extendScalars (algebraMap A B)).obj Q).X).isColimitCofanMapObj
-          (fun x => x.1 + x.2) j)
-    (Discrete.natIso (fun x => (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B))
+          (fun x ↦ x.1 + x.2) j)
+    (Discrete.natIso (fun x ↦ (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B))
       (K.X x.as.1.1) (Q.X x.as.1.2)).symm))
-    (Discrete.mk (⟨(i₁, i₂), h⟩ : ((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})))
+    (Discrete.mk (⟨(i₁, i₂), h⟩ : ((fun x : ℤ × ℤ ↦ x.1 + x.2) ⁻¹' {j})))
   rw [Discrete.natIso_hom_app] at key
   exact key
 
@@ -681,9 +656,9 @@ theorem extendTensorLeftIso_d₁_comm (A B : Type u) [CommRing A] [CommRing B] [
   exact d₁_comm_of_summands (ModuleCat.extendScalars (algebraMap A B)) K Q
     ((CochainComplex.extendScalars (algebraMap A B)).obj K)
     ((CochainComplex.extendScalars (algebraMap A B)).obj Q)
-    (fun i₁ i₂ => (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B)) (K.X i₁)
+    (fun i₁ i₂ ↦ (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B)) (K.X i₁)
       (Q.X i₂)).symm)
-    (fun j => (extendTensorLeftComponentsIso A B K Q j).hom)
+    (fun j ↦ (extendTensorLeftComponentsIso A B K Q j).hom)
     (extendTensorLeftComponentsIso_ι A B K Q)
     (extendTensorLeftIso_naturality_left A B K Q) i₁ i₂ j hπ
 
@@ -702,9 +677,9 @@ theorem extendTensorLeftIso_d₂_comm (A B : Type u) [CommRing A] [CommRing B] [
   exact d₂_comm_of_summands (ModuleCat.extendScalars (algebraMap A B)) K Q
     ((CochainComplex.extendScalars (algebraMap A B)).obj K)
     ((CochainComplex.extendScalars (algebraMap A B)).obj Q)
-    (fun i₁ i₂ => (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B)) (K.X i₁)
+    (fun i₁ i₂ ↦ (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B)) (K.X i₁)
       (Q.X i₂)).symm)
-    (fun j => (extendTensorLeftComponentsIso A B K Q j).hom)
+    (fun j ↦ (extendTensorLeftComponentsIso A B K Q j).hom)
     (extendTensorLeftComponentsIso_ι A B K Q)
     (extendTensorLeftIso_naturality_right A B K Q) i₁ i₂ j hπ
 
@@ -721,14 +696,14 @@ theorem extendTensorLeftIso_comm (A B : Type u) [CommRing A] [CommRing B] [Algeb
   exact comm_of_summands (ModuleCat.extendScalars (algebraMap A B)) K Q
     ((CochainComplex.extendScalars (algebraMap A B)).obj K)
     ((CochainComplex.extendScalars (algebraMap A B)).obj Q)
-    (fun i₁ i₂ => (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B)) (K.X i₁)
+    (fun i₁ i₂ ↦ (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B)) (K.X i₁)
       (Q.X i₂)).symm)
-    (fun j => (extendTensorLeftComponentsIso A B K Q j).hom)
+    (fun j ↦ (extendTensorLeftComponentsIso A B K Q j).hom)
     (extendTensorLeftComponentsIso_ι A B K Q)
-    (fun i₁ i₂ j hπ => extendTensorLeftIso_d₁_comm A B K Q i₁ i₂ j hπ)
-    (fun i₁ i₂ j hπ => extendTensorLeftIso_d₂_comm A B K Q i₁ i₂ j hπ) i j hij
+    (fun i₁ i₂ j hπ ↦ extendTensorLeftIso_d₁_comm A B K Q i₁ i₂ j hπ)
+    (fun i₁ i₂ j hπ ↦ extendTensorLeftIso_d₂_comm A B K Q i₁ i₂ j hπ) i j hij
 
-/-- **Monoidal base-change complex iso.** `extendScalars (A→B)` lifted to cochain complexes
+/-- Monoidal base-change complex iso. `extendScalars (A→B)` lifted to cochain complexes
 commutes with `tensorLeft`: `extend (K ⊗_A Q) ≅ (extend K) ⊗_B (extend Q)`. -/
 noncomputable def extendTensorLeftIso (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
     (K Q : CochainComplex (ModuleCat.{u} A) ℤ) :
@@ -736,10 +711,10 @@ noncomputable def extendTensorLeftIso (A B : Type u) [CommRing A] [CommRing B] [
       ≅ (tensorLeft ((CochainComplex.extendScalars (algebraMap A B)).obj K)).obj
           ((CochainComplex.extendScalars (algebraMap A B)).obj Q) :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun j => extendTensorLeftComponentsIso A B K Q j)
-    (fun i j hij => extendTensorLeftIso_comm A B K Q i j hij)
+    (fun j ↦ extendTensorLeftComponentsIso A B K Q j)
+    (fun i j hij ↦ extendTensorLeftIso_comm A B K Q i j hij)
 
-/-- **Scalar-tower identity for `CochainComplex.extendScalars`.**
+/-- Scalar-tower identity for `CochainComplex.extendScalars`.
 `extend (R→B) P ≅ extend (A→B) (extend (R→A) P)`
 as cochain complexes, from `ModuleCat.extendScalarsComp` and `IsScalarTower`. -/
 noncomputable def extendComplexTowerIso (R A B : Type u) [CommRing R] [CommRing A] [CommRing B]
@@ -756,6 +731,23 @@ noncomputable def extendComplexTowerIso (R A B : Type u) [CommRing R] [CommRing 
 
 end ExtendTensorLeft
 
+/-- For `R → A → B`, a complex `K` of `A`-modules and a complex `P` of `R`-modules,
+`(K ⊗_A B) ⊗_R P ≅ (K ⊗_A (A ⊗_R P)) ⊗_A B` over `R`. -/
+noncomputable def restrictExtendTensorLeftIso (R A B : Type u) [CommRing R] [CommRing A]
+    [CommRing B] [Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
+    (K : CochainComplex (ModuleCat.{u} A) ℤ) (P : CochainComplex (ModuleCat.{u} R) ℤ) :
+    (tensorLeft ((CochainComplex.restrictScalars (algebraMap R B)).obj
+        ((CochainComplex.extendScalars (algebraMap A B)).obj K))).obj P ≅
+      (CochainComplex.restrictScalars (algebraMap R B)).obj
+        ((CochainComplex.extendScalars (algebraMap A B)).obj ((tensorLeft K).obj
+          ((CochainComplex.extendScalars (algebraMap R A)).obj P))) :=
+  (restrictTensorLeftExtendIso R B
+    ((CochainComplex.extendScalars (algebraMap A B)).obj K) P).symm ≪≫
+    (CochainComplex.restrictScalars (algebraMap R B)).mapIso
+      ((tensorLeft ((CochainComplex.extendScalars (algebraMap A B)).obj K)).mapIso
+          (extendComplexTowerIso R A B P) ≪≫
+        (extendTensorLeftIso A B K ((CochainComplex.extendScalars (algebraMap R A)).obj P)).symm)
+
 /-- The `R`-side derived-tensor homology of the base change
 `(CochainComplex.extendScalars (algebraMap A B)) K` is isomorphic to the restriction to `R` of the
 `extendScalars (A→B)` of the `A`-module lift `derivedTensorHomologyA R A K M i`. -/
@@ -767,7 +759,6 @@ noncomputable def derivedTensorHomologyBIso (R A B : Type u) [CommRing R] [CommR
           ((CochainComplex.extendScalars (algebraMap A B)).obj K)) M i
       ≅ (ModuleCat.restrictScalars (algebraMap R B)).obj
           ((ModuleCat.extendScalars (algebraMap A B)).obj (derivedTensorHomologyA R A K M i)) := by
-  set P := projResComplex M
   set G := ModuleCat.extendScalars (algebraMap A B)
   set ResB := ModuleCat.restrictScalars (algebraMap R B)
   have : G.Additive :=
@@ -777,7 +768,7 @@ noncomputable def derivedTensorHomologyBIso (R A B : Type u) [CommRing R] [CommR
       (RingHom.flat_algebraMap_iff.mpr ‹Module.Flat A B›)
   have : G.PreservesHomology := Functor.preservesHomologyOfExact G
   set D : CochainComplex (ModuleCat.{u} A) ℤ :=
-    (tensorLeft K).obj ((CochainComplex.extendScalars (algebraMap R A)).obj P)
+    (tensorLeft K).obj ((CochainComplex.extendScalars (algebraMap R A)).obj (projResComplex M))
   have eHomG : G.obj (D.homology i)
       ≅ ((CochainComplex.extendScalars (algebraMap A B)).obj D).homology i :=
     (ShortComplex.mapHomologyIso (D.sc i) G).symm
@@ -787,176 +778,11 @@ noncomputable def derivedTensorHomologyBIso (R A B : Type u) [CommRing R] [CommR
             ((CochainComplex.extendScalars (algebraMap A B)).obj D)).homology i :=
     (ShortComplex.mapHomologyIso
       (((CochainComplex.extendScalars (algebraMap A B)).obj D).sc i) ResB).symm
-  let e1 := restrictTensorLeftExtendIso R B
-    ((CochainComplex.extendScalars (algebraMap A B)).obj K) P
-  let e2 := extendTensorLeftIso A B K ((CochainComplex.extendScalars (algebraMap R A)).obj P)
-  let eStep2 :
-      (tensorLeft ((CochainComplex.extendScalars (algebraMap A B)).obj K)).obj
-        ((CochainComplex.extendScalars (algebraMap R B)).obj P)
-        ≅ (CochainComplex.extendScalars (algebraMap A B)).obj D :=
-    ((tensorLeft ((CochainComplex.extendScalars (algebraMap A B)).obj K)).mapIso
-      (extendComplexTowerIso R A B P))
-      ≪≫ e2.symm
-  let eComplex :
-      (tensorLeft ((CochainComplex.restrictScalars (algebraMap R B)).obj
-          ((CochainComplex.extendScalars (algebraMap A B)).obj K))).obj P
-        ≅ (CochainComplex.restrictScalars (algebraMap R B)).obj
-            ((CochainComplex.extendScalars (algebraMap A B)).obj D) :=
-    e1.symm ≪≫ (CochainComplex.restrictScalars (algebraMap R B)).mapIso eStep2
   exact (HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) i).mapIso
-      eComplex
+      (restrictExtendTensorLeftIso R A B K (projResComplex M))
     ≪≫ eHomRes.symm ≪≫ ResB.mapIso eHomG.symm
 
-/-! ## Comparison with Mathlib's `Tor`
-
-When the first argument is a module placed in degree `0`, `derivedTensorHomology` is Mathlib's
-`Tor`. -/
-
-/-- In the total tensor complex `single₀ N ⊗ C`, the antidiagonal summand `(i₁, i₂)` is the zero
-object whenever `i₁ ≠ 0`. -/
-theorem isZero_single_tensorLeft_summand {R : Type u} [CommRing R] (N : ModuleCat.{u} R)
-    (C : CochainComplex (ModuleCat.{u} R) ℤ) (i₁ i₂ : ℤ) (h : i₁ ≠ 0) :
-    Limits.IsZero
-      ((((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj
-        ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X).obj C.X) (i₁, i₂)) := by
-  have hz : Limits.IsZero (((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X i₁) :=
-    HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 N i₁ h
-  change Limits.IsZero (((curriedTensor (ModuleCat.{u} R)).obj
-      (((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X i₁)).obj (C.X i₂))
-  rw [ModuleCat.isZero_iff_subsingleton] at hz ⊢
-  have : Subsingleton (TensorProduct R (↥(((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
-      N).X i₁)) (↥(C.X i₂))) :=
-    Unique.instSubsingleton
-  exact this
-
-/-- The `(0, j)` antidiagonal summand of `single₀ N ⊗ C` equals the degree-`j` object of the
-degreewise complex `(tensorLeft N).mapHomologicalComplex C`. -/
-theorem single_tensorLeft_mapObjFun_eq {R : Type u} [CommRing R] (N : ModuleCat.{u} R)
-    (C : CochainComplex (ModuleCat.{u} R) ℤ) (j : ℤ)
-    (b : ↑((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})) (hi : b.1.1 = 0) :
-    (((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj
-      ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X).obj C.X).mapObjFun
-        (fun x => x.1 + x.2) j b
-    = (((tensorLeft N).mapHomologicalComplex (ComplexShape.up ℤ)).obj C).X j := by
-  obtain ⟨⟨i₁, i₂⟩, hb⟩ := b
-  simp only [Set.mem_preimage, Set.mem_singleton_iff] at hb
-  simp only at hi
-  subst hi
-  have : i₂ = j := by omega
-  subst this
-  rfl
-
-/-- Per-degree component iso: the colimit-collapse of the antidiagonal coproduct
-(all summands but `(0, j)` are zero) identifies `(single₀ N ⊗ C).X j` with `(N ⊗ C.X j)`. -/
-noncomputable def singleTensorLeftComponentsIso {R : Type u} [CommRing R]
-    (N : ModuleCat.{u} R) (C : CochainComplex (ModuleCat.{u} R) ℤ) (j : ℤ) :
-    ((tensorLeft ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N)).obj C).X j
-      ≅ (((tensorLeft N).mapHomologicalComplex (ComplexShape.up ℤ)).obj C).X j := by
-  let p : ℤ × ℤ → ℤ := fun x => x.1 + x.2
-  let Z : GradedObject (ℤ × ℤ) (ModuleCat.{u} R) :=
-    ((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj
-      ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X).obj C.X
-  let RHS : ModuleCat.{u} R := (((tensorLeft N).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj C).X j
-  have iLHS : IsColimit (Z.cofanMapObj p j) := Z.isColimitCofanMapObj p j
-  have h0 : p (0, j) = j := by change (0:ℤ) + j = j; ring
-  let injFn : (b : ↑(p ⁻¹' {j})) → Z.mapObjFun p j b ⟶ RHS :=
-    fun b => if hi : b.1.1 = 0 then eqToHom (single_tensorLeft_mapObjFun_eq N C j b hi) else 0
-  refine
-    { hom := Cofan.IsColimit.desc iLHS injFn
-      inv := Z.ιMapObj p (0, j) j h0
-      hom_inv_id := ?_
-      inv_hom_id := ?_ }
-  · apply Cofan.IsColimit.hom_ext iLHS
-    intro b
-    rw [← Category.assoc, Cofan.IsColimit.fac iLHS injFn b]
-    erw [Category.comp_id]
-    by_cases hi : b.1.1 = 0
-    · obtain ⟨⟨i₁, i₂⟩, hb⟩ := b
-      simp only [Set.mem_preimage, Set.mem_singleton_iff] at hb
-      dsimp only [p] at hb
-      simp only at hi
-      subst hi
-      have hj : i₂ = j := by omega
-      subst hj
-      change injFn ⟨(0,i₂), _⟩ ≫ Z.ιMapObj p (0, i₂) i₂ h0 = (Z.cofanMapObj p i₂).inj ⟨(0,i₂), _⟩
-      simp only [injFn, dite_eq_left]
-      rw [show (eqToHom (single_tensorLeft_mapObjFun_eq N C i₂ ⟨(0,i₂), hb⟩ rfl)) = 𝟙 _ from rfl,
-          Category.id_comp]
-      rfl
-    · exact (isZero_single_tensorLeft_summand N C b.1.1 b.1.2 hi).eq_of_src _ _
-  · rw [show Z.ιMapObj p (0, j) j h0 = (Z.cofanMapObj p j).inj ⟨(0,j), h0⟩ from rfl,
-      Cofan.IsColimit.fac iLHS injFn ⟨(0,j), h0⟩]
-    change injFn ⟨(0,j), h0⟩ = 𝟙 RHS
-    simp only [injFn, dite_eq_left]
-    rfl
-
-/-- Differential compatibility: the per-degree component isos
-`singleTensorLeftComponentsIso` commute with the total differential of `single₀ N ⊗ C` (whose
-`d₁` part vanishes, the single complex having zero differential) and the degreewise differential of
-`(tensorLeft N).mapHomologicalComplex C` (the `d₂` part with Koszul sign `ε₂(0,·)=1`). -/
-theorem singleTensorLeftComponentsIso_comm {R : Type u} [CommRing R] (N : ModuleCat.{u} R)
-    (C : CochainComplex (ModuleCat.{u} R) ℤ) (i j : ℤ) (hij : (ComplexShape.up ℤ).Rel i j) :
-    (singleTensorLeftComponentsIso N C i).hom ≫ (((tensorLeft N).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj C).d i j
-      = ((tensorLeft ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
-          N)).obj C).d i j
-        ≫ (singleTensorLeftComponentsIso N C j).hom := by
-  let p : ℤ × ℤ → ℤ := fun x => x.1 + x.2
-  let Z : GradedObject (ℤ × ℤ) (ModuleCat.{u} R) :=
-    ((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj
-      ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X).obj C.X
-  refine Cofan.IsColimit.hom_ext (Z.isColimitCofanMapObj p i) _ _ fun b => ?_
-  by_cases hi : b.1.1 = 0
-  · obtain ⟨⟨i₁, i₂⟩, hb⟩ := b
-    simp only [Set.mem_preimage, Set.mem_singleton_iff] at hb
-    dsimp only [p] at hb
-    simp only at hi
-    subst hi
-    have hi2 : i₂ = i := by omega
-    subst hi2
-    have hjv : i₂ + 1 = j := hij
-    subst hjv
-    rw [← Category.assoc]
-    have hL : (Z.cofanMapObj p i₂).inj ⟨(0,i₂), hb⟩
-        ≫ (singleTensorLeftComponentsIso N C i₂).hom = 𝟙 _ :=
-      (singleTensorLeftComponentsIso N C i₂).inv_hom_id
-    rw [hL, Category.id_comp, ← Category.assoc]
-    have hR : (Z.cofanMapObj p i₂).inj ⟨(0,i₂), hb⟩
-        ≫ ((tensorLeft ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
-            N)).obj C).d i₂ (i₂+1)
-      = HomologicalComplex.ιMapBifunctor ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N)
-          C
-          (curriedTensor (ModuleCat.{u} R)) (ComplexShape.up ℤ) 0 i₂ i₂ hb
-        ≫ (HomologicalComplex.mapBifunctor ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
-            N) C
-            (curriedTensor (ModuleCat.{u} R)) (ComplexShape.up ℤ)).d i₂ (i₂+1) :=
-                rfl
-    rw [hR]
-    have hrel1 : (ComplexShape.up ℤ).Rel (0:ℤ) 1 := rfl
-    have hrel2 : (ComplexShape.up ℤ).Rel i₂ (i₂+1) := rfl
-    have hπ1 :
-        (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) ((0:ℤ)+1, i₂) = i₂+1 := by
-      change (1:ℤ) + i₂ = i₂+1; ring
-    have hπ2 :
-        (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) ((0:ℤ), i₂+1) = i₂+1 := by
-      change (0:ℤ) + (i₂+1) = i₂+1; ring
-    rw [HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add,
-        HomologicalComplex.mapBifunctor.ι_D₁, HomologicalComplex.mapBifunctor.ι_D₂,
-        HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ hrel1 i₂ (i₂+1) hπ1,
-        HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ 0 hrel2 (i₂+1) hπ2]
-    rw [CochainComplex.singleFunctor_obj_d N 0 0 1]
-    simp only [Functor.map_zero, Limits.zero_app, Limits.zero_comp, smul_zero, zero_add]
-    rw [show (ComplexShape.up ℤ).ε₂ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (0, i₂) = 1 from rfl,
-        one_smul, Category.assoc,
-      show HomologicalComplex.ιMapBifunctor ((CochainComplex.singleFunctor (ModuleCat.{u} R)
-        0).obj N) C
-          (curriedTensor (ModuleCat.{u} R)) (ComplexShape.up ℤ) 0 (i₂+1) (i₂+1) hπ2
-        ≫ (singleTensorLeftComponentsIso N C (i₂+1)).hom = 𝟙 _
-        from (singleTensorLeftComponentsIso N C (i₂+1)).inv_hom_id,
-      Category.comp_id]
-    rfl
-  · exact (isZero_single_tensorLeft_summand N C b.1.1 b.1.2 hi).eq_of_src _ _
+/-! ## Comparison with Mathlib's `Tor` -/
 
 /-- Tensoring a complex `C` on the left with the module `N` placed in degree `0` is isomorphic
 to applying `N ⊗ -` to `C` degreewise. -/
@@ -964,8 +790,7 @@ noncomputable def singleTensorLeftMapHomologicalComplexIso {R : Type u} [CommRin
     (N : ModuleCat.{u} R) (C : CochainComplex (ModuleCat.{u} R) ℤ) :
     (tensorLeft ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N)).obj C
       ≅ ((tensorLeft N).mapHomologicalComplex (ComplexShape.up ℤ)).obj C :=
-  HomologicalComplex.Hom.isoOfComponents (fun j => singleTensorLeftComponentsIso N C j)
-    (fun i j hij => singleTensorLeftComponentsIso_comm N C i j hij)
+  HomologicalComplex.mapBifunctorSingleLeftIso (curriedTensor (ModuleCat.{u} R)) N C
 
 /-! ## Main statements -/
 
@@ -997,14 +822,14 @@ theorem hasTorAmplitudeIn_iff_extendScalars
     HasTorAmplitude ((CochainComplex.restrictScalars (algebraMap R A)).obj K) a b ↔
       HasTorAmplitude ((CochainComplex.restrictScalars (algebraMap R B)).obj
         ((CochainComplex.extendScalars (algebraMap A B)).obj K)) a b :=
-  ⟨fun h M i hi => (derivedTensorHomology_isZero_iff_extendScalars R A B K M i).mp
+  ⟨fun h M i hi ↦ (derivedTensorHomology_isZero_iff_extendScalars R A B K M i).mp
       (h.isZero M hi),
-    fun h M i hi => (derivedTensorHomology_isZero_iff_extendScalars R A B K M i).mpr
+    fun h M i hi ↦ (derivedTensorHomology_isZero_iff_extendScalars R A B K M i).mpr
       (h.isZero M hi)⟩
 
 /-- A homotopy equivalence of `ℕ`-indexed chain complexes extends to a homotopy equivalence of
 the associated cochain complexes in nonpositive degrees. -/
-public noncomputable def homotopyEquivExtendDownNat
+noncomputable def homotopyEquivExtendDownNat
     {C : Type*} [Category C] [Preadditive C] [HasZeroObject C]
     {K L : ChainComplex C ℕ} (h : HomotopyEquiv K L) :
     HomotopyEquiv (K.extend ComplexShape.embeddingDownNat)

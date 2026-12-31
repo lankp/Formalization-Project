@@ -2,41 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SiteGluingBySize.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenCoverSpace
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ZariskiGluingInSite
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Gluing in the big fppf site from a bound on the glued scheme
+# Representability of a sheaf from an open covering of bounded size
 
-Let `K` be a presheaf on the big fppf site over `S` with a family of relatively representable
-open immersions `c i : Ci i ⟶ K` covering `K`, and let `h : H ⟶ K` be a morphism from a sheaf `H`
-whose base changes along the `c i` are representable. Then `H` is representable as soon as the
-scheme glued from those base changes lies in the site, or as soon as the index type and the
-sources `X i` of the base changes are bounded by `size T ^ ℵ₀` for an object `T` of the site.
+Let `c i : C i ⟶ K` be representable open immersions of presheaves on the big fppf site of
+`S` that cover `K`, and `h : H ⟶ K` a morphism from a sheaf whose base changes along the `c i` are
+representable.  Then `H` is representable if there are at most `|T| ^ ℵ₀` of them, each of size at
+most `|T| ^ ℵ₀`, for some scheme `T` of the site.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.presheaf_openImmersions_of_isPullback`: the base changes of the
-  covering family are again relatively representable open immersions.
-* `AlgebraicGeometry.Space.isLocallySurjective_sigmaDesc_of_locally_covering`: the canonical
-  morphism from the coproduct of the representables to the sheaf is locally surjective.
-* `AlgebraicGeometry.Space.isRepresentable_of_locally_covering_of_le_power`: the sheaf is
-  representable when `#I ≤ T.size ^ ℵ₀` and every source `X i` of the base changes has size at
-  most `T.size ^ ℵ₀`, for `T` an object of the site.
-
-## Implementation notes
-
-The containment hypothesis of
-`AlgebraicGeometry.Space.isRepresentable_of_locally_covering_of_contains` is stated against an
-explicitly supplied proof `hpopen` that the base changes are open immersions, so that it can name
-the glue datum `AlgebraicGeometry.Space.schemeGlueData`. Since
-`CategoryTheory.MorphismProperty.presheaf` is a proposition, the glue datum does not depend on
-which proof is supplied.
+* `AlgebraicGeometry.Space.isRepresentable_of_locally_covering_of_le_power`
 
 ## References
 
@@ -54,8 +37,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The base change of a relatively representable open immersion along a morphism to the
-covered presheaf is again one. -/
+/-- Representable open immersions of presheaves are stable under base change. -/
 theorem presheaf_openImmersions_of_isPullback
     {K : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {I : Type u}
     {Ci : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {c : ∀ i, Ci i ⟶ K}
@@ -67,9 +49,8 @@ theorem presheaf_openImmersions_of_isPullback
   (MorphismProperty.relative_isStableUnderBaseChange (openImmersionOver B S hS)).of_isPullback
     (hp i).flip (hopen i)
 
-/-- The canonical morphism from the coproduct of the representables `X i` to the sheaf `H` is
-locally surjective: every section of `H` lies, on a covering sieve, in the image of one of the
-base changes `p i` of the covering family. -/
+/-- If the `c i` cover `K` and `h_{X i}` is the fibre product of `H` and `C i` over `K`, then
+`∐ h_{X i} ⟶ H` is locally surjective. -/
 theorem isLocallySurjective_sigmaDesc_of_locally_covering
     {K : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {I : Type u}
     {Ci : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (c : ∀ i, Ci i ⟶ K)
@@ -79,31 +60,22 @@ theorem isLocallySurjective_sigmaDesc_of_locally_covering
     (p : ∀ i, yoneda.obj (X i) ⟶ H.obj) (q : ∀ i, yoneda.obj (X i) ⟶ Ci i)
     (hp : ∀ i, IsPullback (p i) (q i) h (c i)) :
     Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) (Sigma.desc p) := by
-  classical
   constructor
   intro U s
-  refine (BigFppfOver.topology B S hS).superset_covering ?_
-    (sieveOfSection_iSup_range_mem B S hS c hcov (U := op U) (h.app (op U) s))
-  rintro W f2 hf2
-  have hf2' : K.map f2.op (h.app (op U) s) ∈
-      (⨆ i, Subfunctor.range (c i)).obj (op W) := hf2
-  rw [Subfunctor.iSup_obj] at hf2'
-  obtain ⟨i, y, hy⟩ : ∃ i, ∃ y, (c i).app (op W) y = K.map f2.op (h.app (op U) s) := by
-    simpa using hf2'
-  let sig : yoneda.obj W ⟶ H.obj := yonedaEquiv.symm (H.obj.map f2.op s)
-  let tau : yoneda.obj W ⟶ Ci i := yonedaEquiv.symm y
-  have hcomm : sig ≫ h = tau ≫ c i := yonedaEquiv.injective <| by
-    rw [yonedaEquiv_comp, yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply, hy,
-      NatTrans.naturality_apply h f2.op s]
-  refine ⟨(Sigma.ι (fun k => yoneda.obj (X k)) i).app (op W)
-    (yonedaEquiv ((hp i).lift sig tau hcomm)), ?_⟩
-  rw [← NatTrans.comp_app_apply, Sigma.ι_comp_desc, ← yonedaEquiv_comp, (hp i).lift_fst,
-    Equiv.apply_symm_apply]
+  have hs : h.app (op U) s ∈ ((⨆ i, Subfunctor.range (c i)).sheafify
+      (BigFppfOver.topology B S hS)).obj (op U) := hcov ▸ trivial
+  refine (BigFppfOver.topology B S hS).superset_covering (fun W a ha ↦ ?_) hs
+  obtain ⟨i, y, hy⟩ : ∃ i, ∃ y, (c i).app (op W) y = K.map a.op (h.app (op U) s) := by
+    simpa [Subfunctor.sieveOfSection, Subfunctor.iSup_obj] using ha
+  obtain ⟨x, hx, -⟩ := Types.exists_of_isPullback ((hp i).map ((evaluation _ _).obj (op W)))
+    (H.obj.map a.op s) y ((NatTrans.naturality_apply h a.op s).trans hy.symm)
+  refine ⟨(Sigma.ι (fun k ↦ yoneda.obj (X k)) i).app (op W) x, ?_⟩
+  rw [← NatTrans.comp_app_apply, Sigma.ι_comp_desc]
+  exact hx
 
-/-- A sheaf with a morphism to a presheaf `K` whose base changes along a family of representable
-open immersions covering `K` are representable is itself representable, as soon as the index type
-and the sources `X i` of the base changes are bounded by `size T ^ ℵ₀` for a single object `T` of
-the site. -/
+/-- Let the representable open immersions `c i : C i ⟶ K` cover `K`, and let `h_{X i}` be the fibre
+product of a sheaf `H` and `C i` over `K`.  If there are at most `|T| ^ ℵ₀` indices and each `X i`
+has size at most `|T| ^ ℵ₀`, where `T` is a scheme of the site, then `H` is representable. -/
 theorem isRepresentable_of_locally_covering_of_le_power
     {K : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {I : Type u}
     {Ci : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (c : ∀ i, Ci i ⟶ K)
@@ -116,10 +88,10 @@ theorem isRepresentable_of_locally_covering_of_le_power
     {T : Scheme.{u}} (hT : B.Contains T) (hIT : #I ≤ T.size ^ ℵ₀)
     (hX : ∀ i, ((BigFppfOver.toScheme B S hS).obj (X i)).size ≤ T.size ^ ℵ₀) :
     H.obj.IsRepresentable :=
-  isRepresentable_of_openCover_of_le_power p
-    (fun i ↦ presheaf_openImmersions_of_isPullback B S hS hopen hp i) hT hIT hX
+  have hκ := Cardinal.power_aleph0_lt_of_isStrongPrelimit B.aleph0_lt_cutoff
+    B.cutoff_isStrongPrelimit hT
+  isRepresentable_of_openCharts H X p
+    (presheaf_openImmersions_of_isPullback B S hS hopen hp) (hIT.trans_lt hκ) hκ hX
     (isLocallySurjective_sigmaDesc_of_locally_covering B S hS c hcov H h p q hp)
 
 end AlgebraicGeometry.Space
-
-end

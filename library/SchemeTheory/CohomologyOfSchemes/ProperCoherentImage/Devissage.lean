@@ -2,69 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProperCoherentImage/Devissage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.ProperCoherentImage.Basic
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
-public import Preliminaries.SheavesOfModules.CoherentAbelian.Basic
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionCoherentImage.Basic
-public import SchemeTheory.CohomologyOfSchemes.IdealPowerSmul.Splitting
-public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
+public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.IntegralSupport
+public import SchemeTheory.CohomologyOfSchemes.ProperCoherentImage.Basic
 
 /-!
-# Dévissage for coherence of higher direct images
+# Higher direct images in short exact sequences
 
-For a morphism of schemes `f : X ⟶ S`, write `P F` for the assertion that every higher direct
-image `R ᵖ f_* F` of an `𝒪_X`-module `F` is coherent. The property `P` holds on the zero module
-and is stable under extensions, for an arbitrary morphism `f`. When `f` is proper and `S` is
-affine and locally Noetherian, `X` is Noetherian, and the dévissage of coherent modules on a
-Noetherian scheme [Stacks, Tag 01YG] then shows that `P` holds on every coherent `𝒪_X`-module as
-soon as it holds on the direct images of quasi-coherent ideal sheaves on integral closed
-subschemes of `X`. Conversely, those direct images are themselves coherent, so the two
-statements are equivalent.
-
-All declarations are in the namespace `AlgebraicGeometry.ProperCoherentImage`.
+If the first two and the last two terms of an exact sequence of five modules are coherent, then so
+is the middle one.  Hence, for a morphism `f` and a short exact sequence, coherence of all `Rᵖ f_*`
+of the outer terms gives that of the middle term.
 
 ## Main definitions
 
-* `higherDirectImageDeltaFunctor`: the higher direct images along a morphism of schemes, as a
-  cohomological `δ`-functor.
-* `HigherDirectImageIsCoherentOnIntegralIdeals`: the statement that, for every proper morphism
-  to an affine locally Noetherian scheme, `P` holds on the direct image of every quasi-coherent
-  ideal sheaf on every integral closed subscheme.
+* `AlgebraicGeometry.ProperCoherentImage.higherDirectImageDeltaFunctor`: the `Rᵖ f_*` as a
+  `δ`-functor.
 
 ## Main results
 
-* `isCoherent_higherDirectImage_X₂_of_shortExact`: the property `P` is stable under extensions.
-* `isCoherent_higherDirectImage_terminal`: `P` holds on the zero module.
-* `isNoetherian_of_isProper_of_isAffine`: the source of a proper morphism to an affine locally
-  Noetherian scheme is Noetherian.
-
-## Implementation notes
-
-The higher direct image `R ᵖ f_* F₂` of the middle term of a short exact sequence
-`0 ⟶ F₁ ⟶ F₂ ⟶ F₃ ⟶ 0` is an extension of a subobject of `R ᵖ f_* F₃` by a quotient of
-`R ᵖ f_* F₁`, and coherence does not pass to arbitrary subobjects or quotients. The quotient is
-the cokernel of `δ : R ᵖ⁻¹ f_* F₃ ⟶ R ᵖ f_* F₁` and the subobject is the kernel of
-`δ : R ᵖ f_* F₃ ⟶ R ᵖ⁺¹ f_* F₁`, so extension-stability follows from the five-term criterion
-[Stacks, Tag 02MO (2)] for the weak Serre class of coherent modules, stated here as
-`isCoherent_of_exact₄`. In degree `0` the first arrow of the five-term sequence is replaced by
-`R ⁰ f_* F₁ --0--> R ⁰ f_* F₁`, whose exactness at the middle says that
-`R ⁰ f_* F₁ ⟶ R ⁰ f_* F₂` is a monomorphism.
-
-`CategoryTheory.DeltaFunctor.functor n` of `higherDirectImageDeltaFunctor f` is the `n`-th
-higher direct image only after unfolding the definition, so it is written out at each use
-rather than bound with `have`, which would make it opaque.
+* `AlgebraicGeometry.ProperCoherentImage.isCoherent_of_exact₄`,
+  `AlgebraicGeometry.ProperCoherentImage.isCoherent_higherDirectImage_X₂_of_shortExact`: these
+  statements.
 
 ## References
 
-* [Stacks Project, Tag 02O5](https://stacks.math.columbia.edu/tag/02O5)
-* [Stacks Project, Tag 01YG](https://stacks.math.columbia.edu/tag/01YG)
-* [Stacks Project, Tag 01YF](https://stacks.math.columbia.edu/tag/01YF)
-* [Stacks Project, Tag 02MO](https://stacks.math.columbia.edu/tag/02MO)
-* [Stacks Project, Tag 05TE](https://stacks.math.columbia.edu/tag/05TE)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 010Q, 01YG
 -/
 
 @[expose] public section
@@ -83,8 +51,8 @@ section FiveTerm
 variable {Y : Type u} [TopologicalSpace Y]
   {R : Sheaf (Opens.grothendieckTopology Y) RingCat.{u}}
 
-/-- If `A₀ ⟶ A₁ ⟶ A₂ ⟶ A₃ ⟶ A₄` is an exact sequence of sheaves of modules, given as three
-exact short complexes, and `A₀`, `A₁`, `A₃`, `A₄` are coherent, then so is `A₂`. -/
+/-- Let `A₀ ⟶ A₁ ⟶ A₂ ⟶ A₃ ⟶ A₄` be an exact sequence of modules with `A₀`, `A₁`, `A₃` and `A₄`
+coherent.  Then `A₂` is coherent. -/
 theorem isCoherent_of_exact₄ {A₀ A₁ A₂ A₃ A₄ : SheafOfModules.{u} R}
     {f₀ : A₀ ⟶ A₁} {f₁ : A₁ ⟶ A₂} {f₂ : A₂ ⟶ A₃} {f₃ : A₃ ⟶ A₄}
     (w₀ : f₀ ≫ f₁ = 0) (w₁ : f₁ ≫ f₂ = 0) (w₂ : f₂ ≫ f₃ = 0)
@@ -93,8 +61,8 @@ theorem isCoherent_of_exact₄ {A₀ A₁ A₂ A₃ A₄ : SheafOfModules.{u} R}
     (h₀ : A₀.IsCoherent) (h₁ : A₁.IsCoherent) (h₃ : A₃.IsCoherent) (h₄ : A₄.IsCoherent) :
     A₂.IsCoherent :=
   ObjectProperty.prop_mid_of_exact₄
-    (P := fun M : SheafOfModules.{u} R => M.IsCoherent)
-    (fun _ hA => ObjectProperty.prop_obj₂_of_exact _ _ hA)
+    (P := fun M : SheafOfModules.{u} R ↦ M.IsCoherent)
+    (fun _ hA ↦ ObjectProperty.prop_obj₂_of_exact _ _ hA)
     w₀ w₁ w₂ e₀ e₁ e₂ h₀ h₁ h₃ h₄
 
 end FiveTerm
@@ -103,10 +71,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-! ### The long exact sequence of higher direct images -/
 
-/-- The higher direct images `R ᵖ f_*` along a morphism of schemes `f`, as a cohomological
-`δ`-functor ([Stacks, Tag 010Q]): the long sequence
-`0 ⟶ f_* F₁ ⟶ f_* F₂ ⟶ f_* F₃ ⟶ R ¹ f_* F₁ ⟶ ⋯` attached to a short exact sequence of
-`𝒪_X`-modules is exact, and its connecting morphisms are natural in the sequence. -/
+/-- The higher direct images `Rᵖ f_*` as a cohomological `δ`-functor. -/
 noncomputable def higherDirectImageDeltaFunctor {X S : Scheme.{u}} (f : X ⟶ S) :
     CategoryTheory.DeltaFunctor X.Modules S.Modules :=
   DCAG.DerivedIndexing.rightDerivedPlusDeltaFunctor (Scheme.Modules.pushforward f)
@@ -115,18 +80,17 @@ noncomputable def higherDirectImageDeltaFunctor {X S : Scheme.{u}} (f : X ⟶ S)
 
 /-! ### The two dévissage inputs -/
 
-/-- Every higher direct image of the terminal, that is zero, `𝒪_X`-module is coherent. -/
+/-- The higher direct images of the zero module are coherent. -/
 theorem isCoherent_higherDirectImage_terminal {X S : Scheme.{u}} (f : X ⟶ S) (p : ℕ) :
     (((Scheme.Modules.pushforward f).rightDerivedPlus (p : ℤ)).obj (⊤_ X.Modules)).IsCoherent := by
   refine ObjectProperty.prop_of_isZero
-    (P := fun M : SheafOfModules.{u} S.ringCatSheaf => M.IsCoherent) ?_
+    (P := fun M : SheafOfModules.{u} S.ringCatSheaf ↦ M.IsCoherent) ?_
   change IsZero (((higherDirectImageDeltaFunctor f).functor p).obj (⊤_ X.Modules))
   exact Functor.map_isZero _ ((isZero_zero X.Modules).of_iso
     (HasZeroObject.zeroIsoTerminal (C := X.Modules)).symm)
 
-/-- Let `f : X ⟶ S` be a morphism of schemes and `0 ⟶ F₁ ⟶ F₂ ⟶ F₃ ⟶ 0` a short exact
-sequence of `𝒪_X`-modules. If every higher direct image of `F₁` and every higher direct image
-of `F₃` along `f` is coherent, then so is every higher direct image of `F₂`. -/
+/-- If all higher direct images of `T.X₁` and `T.X₃` in a short exact sequence `T` are coherent,
+then so are those of `T.X₂`. -/
 theorem isCoherent_higherDirectImage_X₂_of_shortExact {X S : Scheme.{u}} (f : X ⟶ S)
     {T : ShortComplex X.Modules} (hT : T.ShortExact)
     (h₁ : ∀ p : ℕ, (((Scheme.Modules.pushforward f).rightDerivedPlus (p : ℤ)).obj T.X₁).IsCoherent)
@@ -163,36 +127,12 @@ theorem isCoherent_higherDirectImage_X₂_of_shortExact {X S : Scheme.{u}} (f : 
 
 /-! ### Noetherianness of the source -/
 
-/-- The source of a proper morphism to an affine locally Noetherian scheme is Noetherian. -/
+/-- A scheme that is proper over an affine locally Noetherian scheme is Noetherian. -/
 theorem isNoetherian_of_isProper_of_isAffine {X S : Scheme.{u}} (f : X ⟶ S) [IsAffine S]
     [IsLocallyNoetherian S] [IsProper f] : IsNoetherian X :=
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   ⟨⟩
 
-/-! ### The dévissage reduction -/
-
-/-- The statement that, for every proper morphism to an affine locally Noetherian scheme, every
-higher direct image of the direct image of a quasi-coherent ideal sheaf on an integral closed
-subscheme of the source is coherent. -/
-def HigherDirectImageIsCoherentOnIntegralIdeals : Prop :=
-  ∀ (X S : Scheme.{u}) (f : X ⟶ S), IsAffine S → IsLocallyNoetherian S → IsProper f →
-    ∀ {Z : Scheme.{u}} (i : Z ⟶ X), IsClosedImmersion i → IsIntegral Z →
-      ∀ I : (SheafOfModules.unit Z.ringCatSheaf).Submodule,
-        I.toSheafOfModules.IsQuasicoherent → ∀ p : ℕ,
-          (((Scheme.Modules.pushforward f).rightDerivedPlus (p : ℤ)).obj
-            ((Scheme.Modules.pushforward i).obj I.toSheafOfModules)).IsCoherent
-
-/-- `HigherDirectImageIsCoherentOverAffineBase` implies
-`HigherDirectImageIsCoherentOnIntegralIdeals`. -/
-theorem higherDirectImageIsCoherentOnIntegralIdeals_of_overAffineBase
-    (haff : HigherDirectImageIsCoherentOverAffineBase.{u}) :
-    HigherDirectImageIsCoherentOnIntegralIdeals.{u} := by
-  intro X S f hS hN hf Z i hi _hZ I hI p
-  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  exact haff X S f ‹_› ‹_› ‹_› _
-    (ClosedImmersionCoherentImage.isCoherent_pushforward_submodule_unit i I hI) p
 
 end AlgebraicGeometry.ProperCoherentImage
-
-end

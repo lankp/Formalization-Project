@@ -27,8 +27,9 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
 * `layer`: an import against "Architecture" in AGENTS.md (a library module importing a root file or
   a test module; a module importing one of a higher tier; a module of the first tier importing
   a file taken from AxiomMath; a module of the second tier importing one that
-  `scripts/axiommath/spaces-imports.txt` does not list; a file taken from AxiomMath importing one
-  of ours), or a top-level entry of the repository that the table `TOP` below does not know;
+  `scripts/axiommath/spaces-imports.txt` does not list; a file taken from AxiomMath importing a
+  root file or a test module, while it may import a library module of ours), or a top-level
+  entry of the repository that the table `TOP` below does not know;
 * `taken`: a file with AxiomMath's notice that does not name its origin and its change, or a file
   listed there that has no notice, does not exist, or that no root file, test, statement or example needs;
 * `test-not-run`: a file of `test/` that nothing compiles: no library of `lakefile.toml`
@@ -61,7 +62,7 @@ MATHLIB = {'Mathlib', 'Batteries', 'Lean', 'Std', 'Init', 'Qq', 'Aesop', 'Plausi
 NOTICES = tuple(f'/-\n{x} AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit '
                 for x in ('From', 'Added to'))
 # The whole notice: the origin and the licence.  A file `From` AxiomMath also says who changed it.
-NOTICE = re.compile(r'/-\n(?:From|Added to) AxiomMath/Stacks \(\S+\), commit \w+[^\n]*:\n\S+\.lean\n'
+NOTICE = re.compile(r'/-\n(?:From|Added to) AxiomMath/Stacks \(\S+\), commit \w+[^\n]*:\n\S+\.lean\b'
                     r'(?:(?!-/).)*Released under Apache 2\.0 license', re.S)
 # Build warnings without a linter name, by the words of their message.
 MESSAGES = [('designed for use with the module system', 'module-system-import'),
@@ -163,11 +164,12 @@ def source_findings(files, root=ROOT):
         for f in {taken[i] for i in imports(text[todo.pop()]) if i in taken} & text.keys() - need:
             need.add(f)
             todo.append(f)
+    ours = {module(f) for f in lean if f.startswith('library/') and not is_root(module(f))}
     for f in taken.values():
         if f in text and f not in need:
             found['taken', f] += 1
         for i in imports(text.pop(f, '')):
-            if i.split('.')[0] not in MATHLIB and i not in taken:
+            if i.split('.')[0] not in MATHLIB and i not in taken and i not in ours:
                 found['layer', f] += 1
     lean = list(text)
     for f, t in text.items():
@@ -354,10 +356,13 @@ def self_test():
                {'taken': 1}),
               ('a taken file without its origin', {'library/Ax/A.lean': axiom.replace('S/A.lean\n', '')}, {'taken': 1}),
               ('a taken file without its notice', {'library/Ax/A.lean': axiom[axiom.index('module'):]},
-               {'header': 1, 'module-docstring': 1, 'root-import': 1, 'layer': 2}),
+               {'header': 1, 'module-docstring': 1, 'root-import': 1, 'layer': 1}),
               ('a taken file that nothing needs', {'library/C.lean': SELF_FILES['library/C.lean'].replace(
                   'import all Ax.C\n', '')}, {'taken': 1}),
-              ('a taken file that imports ours', {'library/Ax/A.lean': axiom + 'import A\n'}, {'layer': 1})]
+              ('a taken file that imports ours', {'library/Ax/A.lean': axiom + 'import A\n'}, {}),
+              ('a taken file that imports a root', {
+                  'library/Ax/A.lean': axiom + 'import DerivedCategoriesAndAlgebraicGeometry\n'}, {'layer': 1}),
+              ('a taken file that imports a test', {'library/Ax/A.lean': axiom + 'import T\n'}, {'layer': 1})]
     failures = 0
     with tempfile.TemporaryDirectory() as tmp:
         for k, (name, changes, want) in enumerate(cases):

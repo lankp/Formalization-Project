@@ -2,53 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/SiteConventionCartesian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, documentation, imports and
+proofs revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.BaseChangeLimitsConvention
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ClosedImmersionDescent.PreimagesAndRepresentations
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ClosedImmersionDescent.AffinePullbackSystem
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ClosedImmersionDescent.EventualImmersion
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SiteConventionRelocalize
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ClosedImmersionDescent.PreimagesAndRepresentations
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Limits.LimitTail
+public import SchemeTheory.LimitsOfSchemes.RelativeApproximation.ClosedImmersionDescent
 
 /-!
-# The chapter's convention on the site passes to cartesian subsystems
+# The convention on limits in the site passes to cartesian subsystems
 
-Section 70.2 of the source (tag 07SD) assumes that every ring it considers has its spectrum in
-the big fppf site. For an inverse system `D` of presheaves on the big fppf site of `S` with
-affine transition morphisms this is `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`: for
-every stage `D i` and every affine scheme-valued point `Z ⟶ D i`, the limit of the affine
-schemes `Z ×_{D i} D k`, `k` over `i`, lies in the site.
-
-Let `α : D' ⟶ G ⋙ D` be a natural transformation, along a reindexing `G : J ⥤ I`, all of whose
-naturality squares are cartesian. Then for a scheme-valued point `g : Z ⟶ D' j` the base changes
-`Z ×_{D' j} D' k` are the base changes `Z ×_{D (G j)} D (G k)` along `g ≫ α j`, by pasting
-cartesian squares. So if, for every `j`, the stages over `j` are initial among the stages over
-`G j`, the schemes the convention speaks about for `D'` are among those it speaks about for `D`,
-and the convention for `D` gives it for `D'`.
-
-The case in view is the system of inverse images of an open subspace `V` of a stage `D i₀` in the
-later stages: this is a cartesian subsystem of the restriction of `D` to the tail of the index
-above `i₀`, and the slices of the tail are the slices of the index.
+[Stacks Project, Tag 07SD] assumes that every ring considered has its spectrum in the big fppf site.
+For an inverse system `D` this is `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`. Let `G` be
+a reindexing and `D' ⟶ G ⋙ D` a natural transformation with cartesian naturality squares, such that
+for every `j` the stages of `D'` over `j` are initial among the stages of `D` over `G j`. If `D`
+satisfies the convention, then so does `D'`. An example is the system of inverse images of an open
+subspace of a stage in the later stages.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits.of_isPullback`: the convention passes
-  along a cartesian natural transformation whose reindexing has initial slices.
-* `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits.preimageDiagram`: the convention passes
-  to a system of inverse images of a subfunctor.
-* `AlgebraicGeometry.initial_post_limitTailForget`: the slices of the tail of a preorder above an
-  element are initial in the slices of the preorder.
-
-## Implementation notes
-
-`AlgebraicGeometry.Space.SiteContainsBaseChangeLimits.comp_subtypeGe` and
-`AlgebraicGeometry.Space.SiteContainsBaseChangeLimits.baseChangeOverSystem` treat the tail and
-the base change separately, along an equivalence of slices; the system of inverse images is the
-two at once, and is not syntactically a base change system, so it is handled here directly by the
-cartesian-square criterion, through
-`AlgebraicGeometry.BigFppfOver.LimitInSite.comp_initial`.
+* `AlgebraicGeometry.initial_post_limitTailForget`: the functor from the slices of the tail of a
+  directed preorder above `i₀` to the slices of the preorder is initial.
+* `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits.of_isPullback`: let `α : D' ⟶ G ⋙ D` be a
+  natural transformation whose naturality squares are cartesian, along a functor `G` for which the
+  stages over `j` are initial among the stages over `G j`. If `D` has affine transition morphisms
+  and satisfies the site convention, then so does `D'`.
+* `AlgebraicGeometry.Space.SiteContainsBaseChangeLimits.preimageDiagram`: let `τ : G ⋙ D ⟶ const T`
+  be a natural transformation to a constant system and `V` a subfunctor of `T`, where the stages
+  over `j` are initial among the stages over `G j`. If `D` has affine transition morphisms and
+  satisfies the site convention, then so does the system of inverse images of `V`.
 
 ## References
 
@@ -64,21 +50,12 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The inclusion of the tail of a preorder above `i₀`, as a functor between the opposite
-categories. -/
-abbrev limitTailForget {I : Type u} [Preorder I] (i₀ : I) : (LimitTail I i₀)ᵒᵖ ⥤ Iᵒᵖ :=
-  (limitTailOverEquiv i₀).functor ⋙ Over.forget (op i₀)
-
-/-- **The slices of the tail are initial in the slices of the preorder.** The tail of a preorder
-above `i₀` is upward closed, so every element above a member of the tail lies in the tail. -/
+/-- The functor from the slices of the tail of a directed preorder above `i₀` to the slices of the
+preorder is initial. -/
 instance initial_post_limitTailForget {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
     (i₀ : I) (j : (LimitTail I i₀)ᵒᵖ) :
     (Over.post (X := j) (limitTailForget i₀)).Initial := by
-  have _ : IsDirected (LimitTail I i₀) (· ≤ ·) := by
-    refine ⟨fun x y => ?_⟩
-    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.1 y.1
-    exact ⟨⟨k, x.2.trans hxk⟩, hxk, hyk⟩
-  refine Functor.initial_of_exists_of_isCofiltered _ (fun d => ?_) (fun {d c} s s' => ?_)
+  refine Functor.initial_of_exists_of_isCofiltered _ (fun d ↦ ?_) (fun {d c} s s' ↦ ?_)
   · have hd : j.unop.1 ≤ d.left.unop := leOfHom d.hom.unop
     let c : Over j := Over.mk (X := j) (Y := op ⟨d.left.unop, j.unop.2.trans hd⟩)
       (homOfLE (show j.unop ≤ ⟨d.left.unop, j.unop.2.trans hd⟩ from hd)).op
@@ -99,15 +76,15 @@ variable {I J : Type u} [Category.{u} I] [Category.{u} J]
   (g : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj Z) ⟶ D'.obj j)
 
 include hα in
-/-- A base change of a stage of `D'` along `g` is the base change of the corresponding stage of
-`D` along `g ≫ α j`, by pasting cartesian squares. -/
+/-- A base change of a stage of `D'` along `g` is the base change of the corresponding stage of `D`
+along `g ≫ α j`. -/
 theorem isPullback_stageBaseChangeFst_comp_app (k : Over j) :
     IsPullback (stageBaseChangeFst B S hS j D' Z g k ≫ α.app k.left)
       (stageBaseChangeSnd B S hS j D' Z g k) (D.map (G.map k.hom)) (g ≫ α.app j) :=
   ((isPullback_stageBaseChange B S hS j D' Z g k).flip.paste_vert (hα k.hom)).flip
 
-/-- The comparison of the base changes of `D'` along `g` with those of `D` along `g ≫ α j`, at
-one stage over `j`. -/
+/-- The isomorphism from the base change along `g` of a stage of `D'` to the base change along
+`g ≫ α j` of the corresponding stage of `D`. -/
 def stageBaseChangeCartesianIsoApp (k : Over j) :
     (stageBaseChangeDiagram B S hS j D' Z g).obj k ≅
       (stageBaseChangeDiagram B S hS (G.obj j) D Z (g ≫ α.app j)).obj ((Over.post G).obj k) :=
@@ -129,59 +106,75 @@ theorem stageBaseChangeCartesianIsoApp_hom_snd (k : Over j) :
       stageBaseChangeSnd B S hS j D' Z g k :=
   IsPullback.isoIsPullback_hom_snd _ _ _ _
 
-/-- **The base changes of a cartesian subsystem.** The diagram of base changes of `D'` along `g`
-is the restriction along `Over.post G` of the diagram of base changes of `D` along `g ≫ α j`. -/
+/-- The comparison `stageBaseChangeCartesianIsoApp` is natural after the first projection. -/
+theorem stageBaseChangeCartesianIsoApp_naturality_fst {k k' : Over j} (m : k ⟶ k') :
+    ((stageBaseChangeDiagram B S hS j D' Z g).map m ≫
+        (stageBaseChangeCartesianIsoApp G α hα j Z g k').hom) ≫
+          stageBaseChangeFst B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k') =
+      ((stageBaseChangeCartesianIsoApp G α hα j Z g k).hom ≫
+        (Over.post G ⋙ stageBaseChangeDiagram B S hS (G.obj j) D Z (g ≫ α.app j)).map m) ≫
+          stageBaseChangeFst B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k') := by
+  have h1 := stageBaseChangeDiagram_map_comp_fst B S hS (G.obj j) D Z (g ≫ α.app j)
+    ((Over.post G).map m)
+  have h2 := stageBaseChangeDiagram_map_comp_fst B S hS j D' Z g m
+  have e1 : (stageBaseChangeDiagram B S hS j D' Z g).map m ≫
+      (stageBaseChangeCartesianIsoApp G α hα j Z g k').hom ≫
+        stageBaseChangeFst B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k') =
+      stageBaseChangeFst B S hS j D' Z g k ≫ α.app k.left ≫ D.map (G.map m.left) := by
+    rw [stageBaseChangeCartesianIsoApp_hom_fst]
+    exact (Category.assoc _ _ _).symm.trans <|
+      (congrArg (· ≫ α.app k'.left) h2).trans <| (Category.assoc _ _ _).trans <|
+        congrArg (stageBaseChangeFst B S hS j D' Z g k ≫ ·) (α.naturality m.left)
+  have e2 : (stageBaseChangeCartesianIsoApp G α hα j Z g k).hom ≫
+      (Over.post G ⋙ stageBaseChangeDiagram B S hS (G.obj j) D Z (g ≫ α.app j)).map m ≫
+        stageBaseChangeFst B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k') =
+      stageBaseChangeFst B S hS j D' Z g k ≫ α.app k.left ≫ D.map (G.map m.left) := by
+    rw [Functor.comp_map]
+    exact (congrArg ((stageBaseChangeCartesianIsoApp G α hα j Z g k).hom ≫ ·) h1).trans <|
+      (Category.assoc _ _ _).symm.trans <|
+        (congrArg (· ≫ D.map (G.map m.left))
+          (stageBaseChangeCartesianIsoApp_hom_fst G α hα j Z g k)).trans
+          (Category.assoc _ _ _)
+  simpa only [Category.assoc] using e1.trans e2.symm
+
+/-- The comparison `stageBaseChangeCartesianIsoApp` is natural after the second projection. -/
+theorem stageBaseChangeCartesianIsoApp_naturality_snd {k k' : Over j} (m : k ⟶ k') :
+    ((stageBaseChangeDiagram B S hS j D' Z g).map m ≫
+        (stageBaseChangeCartesianIsoApp G α hα j Z g k').hom) ≫
+          stageBaseChangeSnd B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k') =
+      ((stageBaseChangeCartesianIsoApp G α hα j Z g k).hom ≫
+        (Over.post G ⋙ stageBaseChangeDiagram B S hS (G.obj j) D Z (g ≫ α.app j)).map m) ≫
+          stageBaseChangeSnd B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k') := by
+  have h1 := stageBaseChangeDiagram_map_comp_snd B S hS (G.obj j) D Z (g ≫ α.app j)
+    ((Over.post G).map m)
+  have h2 := stageBaseChangeDiagram_map_comp_snd B S hS j D' Z g m
+  have e1 : (stageBaseChangeDiagram B S hS j D' Z g).map m ≫
+      (stageBaseChangeCartesianIsoApp G α hα j Z g k').hom ≫
+        stageBaseChangeSnd B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k') =
+      stageBaseChangeSnd B S hS j D' Z g k := by
+    rw [stageBaseChangeCartesianIsoApp_hom_snd, h2]
+  have e2 : (stageBaseChangeCartesianIsoApp G α hα j Z g k).hom ≫
+      (Over.post G ⋙ stageBaseChangeDiagram B S hS (G.obj j) D Z (g ≫ α.app j)).map m ≫
+        stageBaseChangeSnd B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k') =
+      stageBaseChangeSnd B S hS j D' Z g k := by
+    rw [Functor.comp_map, h1, stageBaseChangeCartesianIsoApp_hom_snd]
+  simpa only [Category.assoc] using e1.trans e2.symm
+
+/-- The diagram of base changes of `D'` along `g` is the restriction along `Over.post G` of the
+diagram of base changes of `D` along `g ≫ α j`. -/
 def stageBaseChangeCartesianIso :
     stageBaseChangeDiagram B S hS j D' Z g ≅
       Over.post G ⋙ stageBaseChangeDiagram B S hS (G.obj j) D Z (g ≫ α.app j) :=
-  NatIso.ofComponents (stageBaseChangeCartesianIsoApp G α hα j Z g) (fun {k k'} m => by
-    refine (isPullback_stageBaseChange B S hS (G.obj j) D Z (g ≫ α.app j)
-      ((Over.post G).obj k')).hom_ext ?_ ?_
-    · have h1 := stageBaseChangeDiagram_map_comp_fst B S hS (G.obj j) D Z (g ≫ α.app j)
-        ((Over.post G).map m)
-      have h2 := stageBaseChangeDiagram_map_comp_fst B S hS j D' Z g m
-      have e1 : (stageBaseChangeDiagram B S hS j D' Z g).map m ≫
-          (stageBaseChangeCartesianIsoApp G α hα j Z g k').hom ≫
-            stageBaseChangeFst B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k') =
-          stageBaseChangeFst B S hS j D' Z g k ≫ α.app k.left ≫ D.map (G.map m.left) := by
-        rw [stageBaseChangeCartesianIsoApp_hom_fst]
-        exact (Category.assoc _ _ _).symm.trans <|
-          (congrArg (· ≫ α.app k'.left) h2).trans <| (Category.assoc _ _ _).trans <|
-            congrArg (stageBaseChangeFst B S hS j D' Z g k ≫ ·) (α.naturality m.left)
-      have e2 : (stageBaseChangeCartesianIsoApp G α hα j Z g k).hom ≫
-          (Over.post G ⋙ stageBaseChangeDiagram B S hS (G.obj j) D Z (g ≫ α.app j)).map m ≫
-            stageBaseChangeFst B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k') =
-          stageBaseChangeFst B S hS j D' Z g k ≫ α.app k.left ≫ D.map (G.map m.left) := by
-        rw [Functor.comp_map]
-        exact (congrArg ((stageBaseChangeCartesianIsoApp G α hα j Z g k).hom ≫ ·) h1).trans <|
-          (Category.assoc _ _ _).symm.trans <|
-            (congrArg (· ≫ D.map (G.map m.left))
-              (stageBaseChangeCartesianIsoApp_hom_fst G α hα j Z g k)).trans
-              (Category.assoc _ _ _)
-      simpa only [Category.assoc] using e1.trans e2.symm
-    · have h1 := stageBaseChangeDiagram_map_comp_snd B S hS (G.obj j) D Z (g ≫ α.app j)
-        ((Over.post G).map m)
-      have h2 := stageBaseChangeDiagram_map_comp_snd B S hS j D' Z g m
-      have e1 : (stageBaseChangeDiagram B S hS j D' Z g).map m ≫
-          (stageBaseChangeCartesianIsoApp G α hα j Z g k').hom ≫
-            stageBaseChangeSnd B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k') =
-          stageBaseChangeSnd B S hS j D' Z g k := by
-        rw [stageBaseChangeCartesianIsoApp_hom_snd, h2]
-      have e2 : (stageBaseChangeCartesianIsoApp G α hα j Z g k).hom ≫
-          (Over.post G ⋙ stageBaseChangeDiagram B S hS (G.obj j) D Z (g ≫ α.app j)).map m ≫
-            stageBaseChangeSnd B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k') =
-          stageBaseChangeSnd B S hS j D' Z g k := by
-        rw [Functor.comp_map, h1, stageBaseChangeCartesianIsoApp_hom_snd]
-      simpa only [Category.assoc] using e1.trans e2.symm)
+  NatIso.ofComponents (stageBaseChangeCartesianIsoApp G α hα j Z g) fun {_ k'} m ↦
+    (isPullback_stageBaseChange B S hS (G.obj j) D Z (g ≫ α.app j) ((Over.post G).obj k')).hom_ext
+      (stageBaseChangeCartesianIsoApp_naturality_fst G α hα j Z g m)
+      (stageBaseChangeCartesianIsoApp_naturality_snd G α hα j Z g m)
 
 end Cartesian
 
-/-- **The convention passes along a cartesian natural transformation.** Let `α : D' ⟶ G ⋙ D` be a
-natural transformation all of whose naturality squares are cartesian, along a reindexing `G` for
-which the stages over `j` are initial among the stages over `G j`. If `D` has affine transition
-morphisms and satisfies the chapter's convention, so does `D'`: the base changes of `D'` along a
-scheme-valued point `g` of `D' j` are those of `D` along `g ≫ α j`, restricted along an initial
-functor. -/
+/-- Let `α : D' ⟶ G ⋙ D` be a natural transformation whose naturality squares are cartesian, along a
+functor `G` for which the stages over `j` are initial among the stages over `G j`. If `D` has affine
+transition morphisms and satisfies the site convention, then so does `D'`. -/
 theorem SiteContainsBaseChangeLimits.of_isPullback {I J : Type u} [Category.{u} I]
     [Category.{u} J] {D : I ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {D' : J ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (G : J ⥤ I)
@@ -204,12 +197,10 @@ theorem SiteContainsBaseChangeLimits.of_isPullback {I J : Type u} [Category.{u} 
     (Functor.isoWhiskerRight e (BigFppfOver.toScheme B S hS))
     (BigFppfOver.LimitInSite.comp_initial (Over.post G) hL)
 
-/-- **The convention passes to a system of inverse images.** Let `τ : G ⋙ D ⟶ const T` be a
-natural transformation to a constant system and `V` a subfunctor of `T`. The inverse images of
-`V` in the stages of `G ⋙ D` form a cartesian subsystem
-(`CategoryTheory.Subfunctor.isPullback_preimageDiagram_map`), so if the stages over `j` are
-initial among the stages over `G j`, the convention for `D` gives it for the system of inverse
-images. -/
+/-- Let `τ : G ⋙ D ⟶ const T` be a natural transformation to a constant system and `V` a subfunctor
+of `T`, where the stages over `j` are initial among the stages over `G j`. If `D` has affine
+transition morphisms and satisfies the site convention, then so does the system of inverse images of
+`V`. -/
 theorem SiteContainsBaseChangeLimits.preimageDiagram {I J : Type u} [Category.{u} I]
     [Category.{u} J] {D : I ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (G : J ⥤ I)
     [∀ j : J, (Over.post (X := j) G).Initial] {T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -218,9 +209,9 @@ theorem SiteContainsBaseChangeLimits.preimageDiagram {I J : Type u} [Category.{u
     (hconv : SiteContainsBaseChangeLimits B S hS D) :
     SiteContainsBaseChangeLimits B S hS (Subfunctor.preimageDiagram τ V) :=
   SiteContainsBaseChangeLimits.of_isPullback G
-    { app := fun j => (V.preimage (τ.app j)).ι
-      naturality := fun {j k} f => by simp [Subfunctor.preimageDiagram] }
-    (fun f => Subfunctor.isPullback_preimageDiagram_map τ V f) hAffine hconv
+    { app := fun j ↦ (V.preimage (τ.app j)).ι
+      naturality := fun {j k} f ↦ by simp [Subfunctor.preimageDiagram] }
+    (fun f ↦ Subfunctor.isPullback_preimageDiagram_map τ V f) hAffine hconv
 
 end Space
 

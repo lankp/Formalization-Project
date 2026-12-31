@@ -2,49 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/ZariskisMainTheorem.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.LocalProperties.Exactness
 public import Mathlib.RingTheory.RingHom.Surjective
-public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.RingTheory.ZariskisMainTheorem
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.IsLocalHomeomorph
-public import Mathlib.Topology.Sheaves.Init
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Zariski's Main Theorem
@@ -68,39 +34,11 @@ Let `S` be a quasi-finite `R`-algebra of finite type and `S'` the integral closu
 
 @[expose] public section
 
-@[expose] public section
-
-end
-
-@[expose] public section
+open Polynomial
 
 open Polynomial
 
-end
-
-@[expose] public section
-
-end
-
-@[expose] public section
-
 open Polynomial
-
-end
-
-@[expose] public section
-
-end
-
-@[expose] public section
-
-open Polynomial
-
-end
-
-end
-
-@[expose] public section
 
 open Topology
 
@@ -174,8 +112,8 @@ theorem exists_pow_mul_eq_of_awayMap_surjective {A B : Type*} [CommRing A] [Comm
   obtain ⟨⟨_, j, rfl⟩, hc⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers (f g)) _).mp happ
   exact ⟨y, j + k, j, by rw [pow_add]; linear_combination hc⟩
 
-/-- A linear map `l` induces a surjection on localizations at `T` as soon as every element of the
-target is, up to a unit of `T`, in the image of `l`. -/
+/-- A linear map `l` induces a surjection on localizations at `T` if every element of the target is,
+up to a unit of `T`, in the image of `l`. -/
 theorem LocalizedModule.map_surjective_of_forall_exists_smul_eq {R M N : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] (T : Submonoid R)
     (l : M →ₗ[R] N) (h : ∀ b : N, ∃ (a : M) (t : T), (t : R) • b = l a) :
@@ -208,10 +146,7 @@ theorem awayMap_bijective_of_basicOpen_subset_range {A B : Type*} [CommRing A] [
   set algA := algebraMap A A' with halgA
   have hcompat : ∀ w : A, φ (algA w) = algebraMap B B' (f w) := fun w ↦ by
     rw [hφ, halgA, Localization.awayMap, IsLocalization.Away.map, IsLocalization.map_eq]
-  have hφ_inj : Function.Injective φ := by
-    rw [hφ]
-    unfold Localization.awayMap IsLocalization.Away.map
-    exact IsLocalization.map_injective_of_injective _ _ _ hf
+  have hφ_inj : Function.Injective φ := IsLocalization.map_injective_of_injective _ _ _ hf
   change Function.Bijective (Algebra.linearMap A' B')
   apply bijective_of_localized_maximal
   intro J hJ
@@ -261,9 +196,8 @@ private theorem st2_surj_lemma (S'' : Subalgebra R S) (gi : S'')
   have hu : u * algebraMap S Sgi (gi : S) = 1 := by
     rw [mul_comm, ← hcompat, ← map_mul, IsLocalization.Away.mul_invSelf, map_one]
   have hu_mem : u ∈ φ.range := ⟨_, rfl⟩
-  have key : ∀ a : S, algebraMap S Sgi a ∈ φ.range := by
-    intro a
-    have ha : a ∈ Algebra.adjoin R (gens : Set S) := by rw [hgens]; trivial
+  have key (a : S) : algebraMap S Sgi a ∈ φ.range := by
+    have ha : a ∈ Algebra.adjoin R (gens : Set S) := hgens ▸ Algebra.mem_top
     induction ha using Algebra.adjoin_induction with
     | mem s hs =>
       obtain ⟨y, K, M, hy⟩ := hwit s hs
@@ -272,8 +206,7 @@ private theorem st2_surj_lemma (S'' : Subalgebra R S) (gi : S'')
       have huK : (u * algebraMap S Sgi gi) ^ K = 1 := by rw [hu, one_pow]
       have : algebraMap S Sgi s = u ^ K * (algebraMap S Sgi gi ^ M * algebraMap S Sgi y) := by
         linear_combination -algebraMap S Sgi s * huK + u ^ K * hy'
-      rw [this]
-      exact mul_mem (pow_mem hu_mem K) (mul_mem (pow_mem (mem _ gi.2) M) (mem _ y.2))
+      exact this ▸ mul_mem (pow_mem hu_mem K) (mul_mem (pow_mem (mem _ gi.2) M) (mem _ y.2))
     | algebraMap r => exact mem _ (S''.algebraMap_mem r)
     | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
     | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
@@ -326,17 +259,11 @@ theorem exists_finite_subalgebra_awayMap_bijective [Algebra.FiniteType R S]
       ⟨⟨y ⟨t, ht⟩ ⟨s, hs⟩, Algebra.subset_adjoin (Or.inr ⟨(⟨t, ht⟩, ⟨s, hs⟩), rfl⟩)⟩,
         K ⟨t, ht⟩ ⟨s, hs⟩, M ⟨t, ht⟩ ⟨s, hs⟩, hy ⟨t, ht⟩ ⟨s, hs⟩⟩
 
-/-- There is an `R`-subalgebra `S''` of `S`, contained in the integral closure `S'` and finite as
-an `R`-module, such that `Spec(S) → Spec(S'')` is an open topological embedding and
-`S''_g → S_g` is bijective for every `g ∈ S''` whose basic open `D(g)` lies in the image of that
-map. -/
-@[stacks 00QB "(3)",
-  ega "III 4.4.3" "affine case, X=X'",
-  ega "IV 8.12.6" "affine case",
-  ega "IV 18.12.13" "affine case",
-  ega "III 4.4.6" "special case",
-  ega "IV 8.12.9" "Affine case",
-  sga "1 VIII 6.4" "affine case"]
+/-- The integral closure of `R` in `S` contains a finite `R`-subalgebra `S''` such that
+`Spec S → Spec S''` is an open embedding and `S''_g → S_g` is bijective for all `g ∈ S''` with
+`D(g)` in its image. See also [EGA, III 4.4.3], [EGA, IV 8.12.6], [EGA, IV 18.12.13],
+[SGA, 1 VIII 6.4]. -/
+@[stacks 00QB "(3)"]
 theorem quasiFinite_exists_finite_subalgebra
     [Algebra.FiniteType R S] [Algebra.QuasiFinite R S] :
     ∃ S'' : Subalgebra R S, S'' ≤ integralClosure R S ∧ Module.Finite R S'' ∧
@@ -353,5 +280,3 @@ theorem quasiFinite_exists_finite_subalgebra
     exact ⟨⟨t, ht⟩, htq, hbij⟩
   exact ⟨S'', hle, hfin, isOpenEmbedding_comap_of_forall_exists_awayMap_bijective _ H,
     awayMap_bijective_of_basicOpen_subset_range _ Subtype.val_injective H⟩
-
-end

@@ -2,40 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Meromorphic/TotalQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.CategoryTheory.Sites.LeftExact
-public import Mathlib.Topology.Sheaves.CommRingCat
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The sheaf of total quotient rings
-
-For a sheaf of commutative rings `O` on a topological space, localize the ring of sections on
-an open set at those sections whose germ at every point of that open set is a nonzerodivisor.
-Sheafifying gives the *sheaf of total quotient rings* of `O`, together with a canonical
-morphism from `O`, which makes it a sheaf of `O`-algebras. For a scheme this is the sheaf of
-total quotient rings of the scheme.
+# The sheaf of meromorphic functions
 
 ## Main definitions
 
-* `AlgebraicGeometry.totalQuotientSheaf`: the sheafification of the presheaf of total quotient
-  rings of a sheaf of commutative rings on a topological space.
-* `AlgebraicGeometry.toTotalQuotientSheaf`: its canonical morphism from the given sheaf.
+* `AlgebraicGeometry.totalQuotientSheaf`: the sheafification of the presheaf that localizes a sheaf
+  of commutative rings at the sections with nonzerodivisors as germs.
+* `AlgebraicGeometry.toTotalQuotientSheaf`: the map to it.
 * `AlgebraicGeometry.Scheme.totalQuotientSheaf`, `AlgebraicGeometry.Scheme.toTotalQuotientSheaf`:
-  the same construction for the structure sheaf of a scheme.
-
-## Implementation notes
-
-Mathlib's `TopCat.Presheaf.totalQuotientPresheaf` performs the objectwise localization. Its
-denominator submonoid on `U` consists precisely of the sections whose germs at all points of
-`U` belong to `nonZeroDivisors`; in particular those sections are themselves nonzerodivisors.
-The definitions sheafify that presheaf and compose the objectwise localization map with the
-sheafification unit. The scheme-level pair is the specialization of the topological-space pair
-at the structure sheaf, so every statement about one applies to the other.
+  the same for the structure sheaf of a scheme.
 
 ## References
 

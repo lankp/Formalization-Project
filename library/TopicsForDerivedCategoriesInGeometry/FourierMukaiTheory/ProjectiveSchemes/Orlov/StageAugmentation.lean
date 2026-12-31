@@ -5,9 +5,12 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.SingleQuasiCoherent
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverField.Duality
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ExtFinitenessUnconditional
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentComplex.PerfectBoundedCoherent
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtensionZeroCoherent.BoundedCoherentTriangulated
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverField.CoherentTracePairing
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverField.WeakSerreDegreeZero
 public import SchemeTheory.CohomologyOfSchemes.ProperCoherentImage.Basic
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.ProjectiveSchemes.Orlov.PostnikovComparison
 
@@ -67,7 +70,7 @@ theorem kernelIntegralTransformMap_app_diagonalTransformIso_hom {X : Scheme.{u}}
     (kernelIntegralTransformMap f f a).app _ ≫ (diagonalTransformIso f K').hom =
       (diagonalTransformIso f K).hom ≫ a := by
   have h₁ := (kernelIntegralTransformMap f f a).naturality (diagonalKernelIsoSingle f).inv
-  have h₂ := (diagonalFourierMukaiIsIdentity f inferInstance).some.hom.naturality a
+  have h₂ := (fourierMukaiDiagonalKernelIso f).hom.naturality a
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₁.symm).trans
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h₂).trans (Category.assoc _ _ _).symm)))
 

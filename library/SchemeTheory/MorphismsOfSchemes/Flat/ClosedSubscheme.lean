@@ -2,56 +2,65 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Flat/ClosedSubscheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Std.Tactic.BVDecide.Normalize.Prop
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.AlgebraicGeometry.Morphisms.FlatMono
 public import Preliminaries.CommutativeAlgebra.Ideal.Pure
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Flat closed subschemes and generalization-stable closed subsets
+# Flat closed subschemes
 
-For a scheme `X`, taking the underlying closed subset is a bijection from the flat closed
-subschemes of `X` to the closed subsets of `X` stable under generalization. A morphism of schemes
-whose set-theoretic image lies in such a subscheme factors uniquely through it.
-
-A connected component of a scheme is closed and stable under generalization, so it carries a
-canonical closed subscheme structure, namely the unique one whose closed immersion is flat.
+The underlying closed subset gives a bijection from the closed subschemes of a scheme `X` with flat
+inclusion to the closed subsets of `X` stable under generalization. A morphism to `X` whose image
+lies in such a closed subscheme factors uniquely through it.
 
 ## Main results
 
-* `AlgebraicGeometry.support_bijOn_flat_closedImmersions`: taking the support is a bijection
-  between flat closed subschemes and generalization-stable closed subsets.
-* `AlgebraicGeometry.existsUnique_lift_of_flat_closedImmersion`: a morphism whose image lies in
-  a flat closed subscheme factors uniquely through it.
-* `AlgebraicGeometry.support_connectedComponentIdealSheaf` and
-  `AlgebraicGeometry.flat_subschemeι_connectedComponentIdealSheaf`: the canonical structure on a
-  connected component is supported on it and has flat closed immersion, and
-  `AlgebraicGeometry.eq_connectedComponentIdealSheaf_of_flat` shows it is the only such.
-
-## Implementation notes
-
-Closed subschemes are represented by `AlgebraicGeometry.Scheme.IdealSheafData`, and their
-underlying closed subsets by `AlgebraicGeometry.Scheme.IdealSheafData.support`. The bijection is
-therefore stated as a `Set.BijOn` between the flat ideal sheaves and the generalization-stable
-members of `TopologicalSpace.Closeds X`.
-
-Flatness of a closed subscheme is equivalent to purity of each of its ideals over an affine open,
-and `Ideal.zeroLocus_inj_of_pure` makes a pure ideal recoverable from its vanishing locus. The
-surjectivity half of the bijection glues the affine-local pure ideals produced by
-`exists_isPure_zeroLocus_eq` with `AlgebraicGeometry.Scheme.IdealSheafData.mkOfMemSupportIff`; the
-required compatibility with restriction to a standard open is purity of the image ideal under a
-localization, isolated as `Ideal.Pure` of `Ideal.map`.
-
-The factorization statement records uniqueness as well as existence, since a closed immersion is
-a monomorphism.
+* `AlgebraicGeometry.support_bijOn_flat_closedImmersions`: the bijection.
+* `AlgebraicGeometry.existsUnique_lift_of_flat_closedImmersion`: the factorization.
 
 ## References
 
 * [Stacks Project, Tag 04PW](https://stacks.math.columbia.edu/tag/04PW)
-* [Stacks Project, Tag 04PX](https://stacks.math.columbia.edu/tag/04PX)
 -/
 
 @[expose] public section
@@ -93,30 +102,30 @@ private noncomputable def affinePureIdeal {X : Scheme.{u}} (Z : Closeds X)
     (hgen : StableUnderGeneralization (Z : Set X)) (U : X.affineOpens) :
     Ideal Γ(X, U) :=
   Classical.choose <|
-    exists_isPure_zeroLocus_eq
+    exists_pure_zeroLocus_eq
       (U.2.fromSpec ⁻¹' (Z : Set X))
       (Z.isClosed.preimage U.2.fromSpec.continuous)
       (hgen.preimage U.2.fromSpec.continuous)
 
+/-- The ideal `affinePureIdeal Z hgen U` is pure, and its vanishing locus is the preimage of `Z`. -/
 private lemma affinePureIdeal_spec {X : Scheme.{u}} (Z : Closeds X)
     (hgen : StableUnderGeneralization (Z : Set X)) (U : X.affineOpens) :
     (affinePureIdeal Z hgen U).Pure ∧
       PrimeSpectrum.zeroLocus (affinePureIdeal Z hgen U : Set Γ(X, U)) =
         U.2.fromSpec ⁻¹' (Z : Set X) :=
   Classical.choose_spec <|
-    exists_isPure_zeroLocus_eq _ (Z.isClosed.preimage U.2.fromSpec.continuous)
+    exists_pure_zeroLocus_eq _ (Z.isClosed.preimage U.2.fromSpec.continuous)
       (hgen.preimage U.2.fromSpec.continuous)
 
-/-- The pure ideals cut out by a generalization-stable closed subset are compatible with
-restriction along a standard open: both sides have the same vanishing locus, and purity makes
-that enough. -/
+/-- The pure ideals of a closed subset stable under generalization are compatible with restriction
+to a basic open. -/
 private lemma affinePureIdeal_map {X : Scheme.{u}} (Z : Closeds X)
     (hgen : StableUnderGeneralization (Z : Set X)) (U : X.affineOpens) (f : Γ(X, U)) :
     (affinePureIdeal Z hgen U).map
         (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom =
       affinePureIdeal Z hgen (X.affineBasicOpen f) := by
   let V := X.affineBasicOpen f
-  let F := X.presheaf.map (homOfLE (X.basicOpen_le f)).op
+  let F : Γ(X, U) ⟶ Γ(X, V) := X.presheaf.map (homOfLE (X.basicOpen_le f)).op
   let : Algebra Γ(X, U) Γ(X, X.basicOpen f) := F.hom.toAlgebra
   let : IsLocalization (Submonoid.powers f) Γ(X, X.basicOpen f) :=
     U.2.isLocalization_basicOpen f
@@ -124,17 +133,12 @@ private lemma affinePureIdeal_map {X : Scheme.{u}} (Z : Closeds X)
   have hPureMap : ((affinePureIdeal Z hgen U).map F.hom).Pure :=
     pure_map_of_isLocalization (R := Γ(X, U)) (S := Γ(X, X.basicOpen f))
       (Submonoid.powers f) (affinePureIdeal Z hgen U)
-  have hzeroMap : PrimeSpectrum.zeroLocus
-      (((affinePureIdeal Z hgen U).map F.hom : Ideal Γ(X, V)) : Set Γ(X, V)) =
-      PrimeSpectrum.comap F.hom ⁻¹' PrimeSpectrum.zeroLocus
-        (affinePureIdeal Z hgen U : Set Γ(X, U)) := by
-    ext p
-    simp only [PrimeSpectrum.mem_zeroLocus]
-    exact Ideal.map_le_iff_le_comap
   have hzeroEq : PrimeSpectrum.zeroLocus
       (((affinePureIdeal Z hgen U).map F.hom : Ideal Γ(X, V)) : Set Γ(X, V)) =
       PrimeSpectrum.zeroLocus (affinePureIdeal Z hgen V : Set Γ(X, V)) := by
-    rw [hzeroMap, (affinePureIdeal_spec Z hgen U).2, (affinePureIdeal_spec Z hgen V).2]
+    refine (PrimeSpectrum.zeroLocus_span _).trans ?_
+    rw [← PrimeSpectrum.preimage_comap_zeroLocus, (affinePureIdeal_spec Z hgen U).2,
+      (affinePureIdeal_spec Z hgen V).2]
     have hmap : (fun p : PrimeSpectrum Γ(X, V) =>
         U.2.fromSpec (PrimeSpectrum.comap F.hom p)) = fun p => V.2.fromSpec p := by
       funext p
@@ -150,6 +154,8 @@ private lemma affinePureIdeal_map {X : Scheme.{u}} (Z : Closeds X)
     ((affinePureIdeal Z hgen U).map F.hom)
     (affinePureIdeal Z hgen V) hPureMap (affinePureIdeal_spec Z hgen V).1).mp hzeroEq
 
+/-- A point of `U` lies in `Z` if and only if it lies in the vanishing locus of
+`affinePureIdeal Z hgen U`. -/
 private lemma affinePureIdeal_mem_support_iff {X : Scheme.{u}} (Z : Closeds X)
     (hgen : StableUnderGeneralization (Z : Set X)) (U : X.affineOpens) (x : X) (hxU : x ∈ U.1) :
     x ∈ (Z : Set X) ↔ x ∈ X.zeroLocus (U := U.1) (affinePureIdeal Z hgen U) := by
@@ -172,6 +178,7 @@ private noncomputable def idealSheafOfClosedGeneralizationStable {X : Scheme.{u}
     (Z : Set X)
     (affinePureIdeal_mem_support_iff Z hgen)
 
+/-- If the inclusion of a closed subscheme is flat, its ideals over affine opens are pure. -/
 private lemma pure_ideal_of_flat_subscheme {X : Scheme.{u}} (I : X.IdealSheafData)
     [Flat I.subschemeι] (U : X.affineOpens) : (I.ideal U).Pure := by
   have hflat : (I.subschemeι.app U.1).hom.Flat := by
@@ -181,6 +188,7 @@ private lemma pure_ideal_of_flat_subscheme {X : Scheme.{u}} (I : X.IdealSheafDat
   exact (RingHom.Flat.comp_iff_of_bijective_left
     (ConcreteCategory.bijective_of_isIso (I.subschemeObjIso U).inv)).mp hflat
 
+/-- If the ideals of a closed subscheme over affine opens are pure, its inclusion is flat. -/
 private lemma flat_subscheme_of_pure_ideals {X : Scheme.{u}} (I : X.IdealSheafData)
     (hI : ∀ U, (I.ideal U).Pure) : Flat I.subschemeι := by
   rw [flat_iff]
@@ -192,9 +200,8 @@ private lemma flat_subscheme_of_pure_ideals {X : Scheme.{u}} (I : X.IdealSheafDa
   let g : W.toScheme ⟶ U.toScheme := I.subschemeι.resLE U W le_rfl
   have hg : Flat g := by
     have : IsAffine (W.toScheme) := hW
-    rw [HasRingHomProperty.iff_of_isAffine (P := @Flat)]
-    rw [Scheme.Hom.appTop, Scheme.Hom.resLE_app_top,
-      Scheme.Hom.appLE_eq_app, I.subschemeι_app U₀]
+    rw [HasRingHomProperty.iff_of_isAffine (P := @Flat), Scheme.Hom.appTop,
+      Scheme.Hom.resLE_app_top, Scheme.Hom.appLE_eq_app, I.subschemeι_app U₀]
     have hquot' : (CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal U₀))).hom.Flat := hI U₀
     have hiso {A B : CommRingCat.{u}} (e : A ⟶ B) [IsIso e] : e.hom.Flat :=
       RingHom.Flat.of_bijective (ConcreteCategory.bijective_of_isIso _)
@@ -238,8 +245,8 @@ private theorem eq_of_flat_subschemeι_of_support_eq {X : Scheme.{u}} (I J : X.I
   have := pure_ideal_of_flat_subscheme J U
   exact (Ideal.zeroLocus_inj_of_pure (I := I.ideal U) (J := J.ideal U)).mp hzeroSpec
 
-/-- Taking the support is a bijection from the flat closed subschemes of a scheme to the closed
-subsets stable under generalization. -/
+/-- **Stacks 04PW.** Taking the support is a bijection from the closed subschemes of a scheme with
+flat inclusion to the closed subsets stable under generalization. -/
 @[stacks 04PW "bijection"]
 public theorem support_bijOn_flat_closedImmersions (X : Scheme.{u}) :
     Set.BijOn (fun I : X.IdealSheafData => I.support)
@@ -256,8 +263,8 @@ public theorem support_bijOn_flat_closedImmersions (X : Scheme.{u}) :
   · exact fun Z hZ => ⟨idealSheafOfClosedGeneralizationStable Z hZ,
       flat_subscheme_of_pure_ideals _ fun U => (affinePureIdeal_spec Z hZ U).1, rfl⟩
 
-/-- A morphism whose set-theoretic image lies in a flat closed subscheme factors uniquely
-through it. -/
+/-- **Stacks 04PW.** A morphism whose image lies in a closed subscheme with flat inclusion factors
+uniquely through it. -/
 @[stacks 04PW "factorization", ega "I 4.1.8" "special case"]
 public theorem existsUnique_lift_of_flat_closedImmersion {X Y : Scheme.{u}}
     (I : X.IdealSheafData) [Flat I.subschemeι] (g : Y ⟶ X)

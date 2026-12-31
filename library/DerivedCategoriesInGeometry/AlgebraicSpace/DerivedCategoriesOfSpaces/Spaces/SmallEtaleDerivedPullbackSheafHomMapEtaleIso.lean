@@ -2,25 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackSheafHomMapEtaleIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleLowerShriekProjectionFormula
 
 /-!
-# The map of Stacks 08JF along an étale morphism of algebraic spaces is invertible
-
-For an étale morphism `a : X' ⟶ X` of algebraic spaces and `M`, `K` in `D(𝒪_X)`, the map
-`La^*R𝓗om(M, K) ⟶ R𝓗om(La^*M, La^*K)` of Stacks 08JF is an isomorphism: extension by zero
-`a_!` is left adjoint to `a^*` and satisfies the projection formula
-(`AlgebraicGeometry.Space.isIso_etaleModuleLowerShriekProjectionMap`), so the map is the
-comparison of internal Homs along `a^*` of
-`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isIso_etaleModuleLowerShriekProjectionMap`.
+# The derived internal Hom commutes with étale pullback
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`.
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`: for an étale
+  morphism `a`, the map `La^* RHom(M, K) ⟶ RHom(La^* M, La^* K)` is an isomorphism.
 
 ## References
 
@@ -36,8 +30,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /- The standard model of the derived category: the derived functors this file uses (derived
 pullback, pushforward, tensor product and internal Hom on ringed sites and topoi) are stated
@@ -50,8 +42,8 @@ attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqual
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **The map of Stacks 08JF along an étale morphism is invertible.** For `a : X' ⟶ X` étale
-and `M`, `K` in `D(𝒪_X)`, `La^*R𝓗om(M, K) ⟶ R𝓗om(La^*M, La^*K)` is an isomorphism. -/
+/-- Let `a : X' ⟶ X` be an étale morphism of algebraic spaces and `M`, `K` in `D(𝒪_X)`. Then `La^*
+RHom(M, K) ⟶ RHom(La^* M, La^* K)` is an isomorphism. -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale {X X' : AlgebraicSpaces B S hS}
     (a : X' ⟶ X) (ha : IsEtale B S hS a.hom)
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :

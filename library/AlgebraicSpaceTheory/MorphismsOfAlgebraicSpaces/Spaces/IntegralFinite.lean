@@ -2,65 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/IntegralFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Finite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineAtlas
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
 
 /-!
-# Comparison lemmas for integral and finite morphisms of algebraic spaces
+# Properties of morphisms of algebraic spaces on affine base changes
 
-A morphism of algebraic spaces over a scheme `S` is *integral*, respectively *finite*, when
-its base change along every morphism from an affine object of the big fppf site of `S` is
-represented by an affine object of the site whose projection to the test object is an
-integral, respectively finite, morphism of schemes. Both properties are instances of a
-single pattern: a property `Q` of scheme morphisms tested on exactly those base changes.
-
-This file isolates that pattern as
-`AlgebraicGeometry.Space.HoldsOnAffineBaseChange`, identifies the two properties of
-Stacks 03ZP with its instances, and proves, for an arbitrary `Q`, the comparisons with the
-other three conditions of Stacks 03ZQ which do not require descent along a covering.
+Finite, integral and affine morphisms of algebraic spaces are defined by a property `Q` of their
+base changes to affine schemes. This file treats an arbitrary `Q`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.HoldsOnAffineBaseChange` says that a property `Q` of scheme
-  morphisms holds on the represented base changes of a morphism of presheaves along the
-  morphisms out of the affine objects of the site.
+* `AlgebraicGeometry.Space.HoldsOnAffineBaseChange`: the base change to every affine scheme is
+  affine and has `Q`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIntegralHom_iff_holdsOnAffineBaseChange` and
-  `AlgebraicGeometry.Space.isFinite_iff_holdsOnAffineBaseChange` identify
-  `AlgebraicGeometry.Space.IsIntegralHom` and `AlgebraicGeometry.Space.IsFinite` with the
-  instances of the pattern at Mathlib's `AlgebraicGeometry.IsIntegralHom` and
-  `AlgebraicGeometry.IsFinite`.
-* `AlgebraicGeometry.Space.isZariskiLocalAtTarget_isIntegralHom` and
-  `AlgebraicGeometry.Space.isZariskiLocalAtTarget_isFinite`: integrality and finiteness of a
-  morphism of schemes are Zariski local at the target.
-* `AlgebraicGeometry.Space.HoldsOnAffineBaseChange.of_isPullback` is stability of the
-  pattern under base change.
-* `AlgebraicGeometry.Space.HoldsOnAffineBaseChange.of_presheaf` derives the pattern from
-  representability together with `Q` on every represented base change, the implication
-  (1) ⇒ (2) of Stacks 03ZQ.
-* `AlgebraicGeometry.Space.HoldsOnAffineBaseChange.exists_etaleChart` and
-  `AlgebraicGeometry.Space.HoldsOnAffineBaseChange.exists_zariskiCover` propagate the
-  pattern to a surjective étale chart of the target and to the trivial Zariski covering of
-  the target, the implications (2) ⇒ (3) and (2) ⇒ (4) of Stacks 03ZQ.
-* `AlgebraicGeometry.Space.HoldsOnAffineBaseChange.exists_affine_coproduct_atlas` refines the
-  first of these to the chart of Stacks 03FX, a disjoint union of affine objects of the site,
-  over each summand of which the base change of the morphism is *represented* by an affine
-  object of the site with `Q`.
-* `AlgebraicGeometry.Space.isAffine_of_isIntegralHom` and
-  `AlgebraicGeometry.Space.isAffine_of_isFinite` are the affineness of the source of an
-  integral, respectively finite, morphism of schemes with affine target.
+* `AlgebraicGeometry.Space.isIntegralHom_iff_holdsOnAffineBaseChange`,
+  `AlgebraicGeometry.Space.isFinite_iff_holdsOnAffineBaseChange`: integral and finite morphisms are
+  examples.
+* `AlgebraicGeometry.Space.HoldsOnAffineBaseChange.of_isPullback`: the property is stable under base
+  change.
+* `AlgebraicGeometry.Space.HoldsOnAffineBaseChange.of_presheaf`: a representable morphism whose
+  represented base changes have `Q` has the property.
+* `AlgebraicGeometry.Space.HoldsOnAffineBaseChange.exists_etaleChart`,
+  `AlgebraicGeometry.Space.HoldsOnAffineBaseChange.exists_zariskiCover`: the property on an étale
+  chart and on a Zariski covering of the target.
 
 ## References
 
-* [Stacks Project, Tag 03FX](https://stacks.math.columbia.edu/tag/03FX)
 * [Stacks Project, Tag 03ZP](https://stacks.math.columbia.edu/tag/03ZP)
 * [Stacks Project, Tag 03ZQ](https://stacks.math.columbia.edu/tag/03ZQ)
 -/
@@ -75,11 +53,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- A property `Q` of scheme morphisms *holds on the affine base changes* of a morphism
-`f : X ⟶ Y` of presheaves on the big fppf site of `S` when, for every object `Z` of the site
-with affine underlying scheme and every morphism `g` from `yoneda.obj Z` to `Y`, the base
-change of `f` along `g` is represented by an object `W` of the site with affine underlying
-scheme whose projection to `Z` has `Q`. -/
+/-- A morphism `f : X ⟶ Y` of presheaves has the property `Q` on affine base changes if its base
+change to each affine scheme `Z` is an affine scheme whose projection to `Z` has `Q`. -/
 abbrev HoldsOnAffineBaseChange (Q : MorphismProperty Scheme.{u})
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) : Prop :=
   ∀ (Z : BigFppfOver B S hS),
@@ -92,16 +67,14 @@ abbrev HoldsOnAffineBaseChange (Q : MorphismProperty Scheme.{u})
 
 variable {B S hS}
 
-/-- Integrality of a morphism of algebraic spaces is the general affine-base-change pattern
-at Mathlib's `AlgebraicGeometry.IsIntegralHom`. -/
+/-- A morphism is integral if and only if it is integral on affine base changes. -/
 theorem isIntegralHom_iff_holdsOnAffineBaseChange
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) :
     IsIntegralHom B S hS f ↔
       HoldsOnAffineBaseChange B S hS @_root_.AlgebraicGeometry.IsIntegralHom f :=
   Iff.rfl
 
-/-- Finiteness of a morphism of algebraic spaces is the general affine-base-change pattern at
-Mathlib's `AlgebraicGeometry.IsFinite`. -/
+/-- A morphism is finite if and only if it is finite on affine base changes. -/
 theorem isFinite_iff_holdsOnAffineBaseChange
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) :
     IsFinite B S hS f ↔
@@ -112,25 +85,24 @@ theorem isFinite_iff_holdsOnAffineBaseChange
   · obtain ⟨W, p, q, hpb, hW, hQ⟩ := h Z hZ g
     exact ⟨W, p, q, hW, hQ, hpb⟩
 
-/-- An integral morphism of schemes has affine source over an affine target. -/
+/-- The source of an integral morphism of schemes with affine target is affine. -/
 @[ega "II 6.1.2" "affine base"]
 theorem isAffine_of_isIntegralHom {Z W : Scheme.{u}} (p : W ⟶ Z)
     (hp : _root_.AlgebraicGeometry.IsIntegralHom p) (hZ : IsAffine Z) : IsAffine W :=
   isAffine_of_isAffineHom p
 
-/-- A finite morphism of schemes has affine source over an affine target. -/
+/-- The source of a finite morphism of schemes with affine target is affine. -/
 theorem isAffine_of_isFinite {Z W : Scheme.{u}} (p : W ⟶ Z)
     (hp : _root_.AlgebraicGeometry.IsFinite p) (hZ : IsAffine Z) : IsAffine W :=
   isAffine_of_isAffineHom p
 
-/-- Integrality of a morphism of schemes is Zariski local at the target. -/
-@[sga "4 IV 8.5.5" "special case"]
+/-- Integral morphisms of schemes are Zariski local on the target. See also [SGA, 4 IV 8.5.5]. -/
 theorem isZariskiLocalAtTarget_isIntegralHom :
     IsZariskiLocalAtTarget (@_root_.AlgebraicGeometry.IsIntegralHom.{u}) :=
   @HasAffineProperty.instIsZariskiLocalAtTarget _ _
     _root_.AlgebraicGeometry.IsIntegralHom.hasAffineProperty
 
-/-- Finiteness of a morphism of schemes is Zariski local at the target. -/
+/-- Finite morphisms of schemes are Zariski local on the target. -/
 @[ega "II 6.3.10"]
 theorem isZariskiLocalAtTarget_isFinite :
     IsZariskiLocalAtTarget (@_root_.AlgebraicGeometry.IsFinite.{u}) := by
@@ -142,10 +114,7 @@ theorem isZariskiLocalAtTarget_isFinite :
 
 variable {Q : MorphismProperty Scheme.{u}} {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- The general affine-base-change pattern is stable under base change: if `f'` is the base
-change of `f` along an arbitrary morphism of presheaves, in the sense that it sits in a
-Cartesian square over `f`, then `Q` holds on the affine base changes of `f'` as soon as it
-holds on those of `f`. -/
+/-- The property `Q` on affine base changes is stable under base change. -/
 theorem HoldsOnAffineBaseChange.of_isPullback
     {X' Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ Y} {g : Y' ⟶ Y}
     {k : X' ⟶ X} {f' : X' ⟶ Y'} (sq : IsPullback k f' f g)
@@ -155,9 +124,9 @@ theorem HoldsOnAffineBaseChange.of_isPullback
   obtain ⟨W, p, q, hpb, hW, hQ⟩ := hf Z hZ (h ≫ g)
   exact ⟨W, p, _, IsPullback.of_right' hpb sq, hW, hQ⟩
 
-/-- Suppose that a morphism of schemes with `Q` and affine target has affine source. If `f` is
-representable and all of its represented base changes have `Q`, then `Q` holds on the affine
-base changes of `f`. -/
+/-- **Stacks 03ZQ, (1) ⟹ (2).** Suppose that a morphism of schemes with `Q` and affine target has
+affine source. If the represented base changes of `f` have `Q`, then `f` has `Q` on affine base
+changes. -/
 theorem HoldsOnAffineBaseChange.of_presheaf
     (hQaff : ∀ {Z W : Scheme.{u}} (p : W ⟶ Z), Q p → IsAffine Z → IsAffine W)
     {f : X ⟶ Y}
@@ -166,8 +135,8 @@ theorem HoldsOnAffineBaseChange.of_presheaf
   ⟨hf.rep.pullback g, hf.rep.snd g, hf.rep.fst g, hf.rep.isPullback g,
     hQaff _ (hf.property_snd g) hZ, hf.property_snd g⟩
 
-/-- If `Q` holds on the affine base changes of `f`, then it does so after base change along some
-surjective étale morphism from a representable presheaf onto the target. -/
+/-- **Stacks 03ZQ, (2) ⟹ (3).** If `f` has `Q` on affine base changes, then so does its base change
+to some surjective étale chart of the target. -/
 theorem HoldsOnAffineBaseChange.exists_etaleChart {f : X ⟶ Y}
     (hY : IsAlgebraicSpace B S hS Y) (hf : HoldsOnAffineBaseChange B S hS Q f) :
     ∃ (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ Y),
@@ -179,8 +148,8 @@ theorem HoldsOnAffineBaseChange.exists_etaleChart {f : X ⟶ Y}
   obtain ⟨U, g, hsurj, hetale⟩ := hY.exists_atlas
   exact ⟨U, g, hsurj, hetale, hf.of_isPullback (IsPullback.of_hasPullback f g)⟩
 
-/-- If `Q` holds on the affine base changes of `f`, then it does so on the base changes of `f`
-along the members of some Zariski covering of the target. -/
+/-- **Stacks 03ZQ, (2) ⟹ (4).** If `f` has `Q` on affine base changes, then so do its base changes
+to the members of some Zariski covering of the target. -/
 theorem HoldsOnAffineBaseChange.exists_zariskiCover {f : X ⟶ Y}
     (hY : IsAlgebraicSpace B S hS Y) (hf : HoldsOnAffineBaseChange B S hS Q f) :
     ∃ (I : Type u) (U : I → Subfunctor Y),

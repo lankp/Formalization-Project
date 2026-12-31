@@ -2,79 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjSituation/QuasiCompact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.Divisors.ReesAlgebra.BlowUp
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import Preliminaries.MoreOnAlgebra.Fitting.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.GroupoidSchemes.IdealSheafComap
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleSectionsBaseChange
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjQuasiCompact
 public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
+public import SchemeTheory.Divisors.ReesAlgebra.BlowUp
 
 /-!
 # Quasi-compactness of a relative `Proj`, and of a blowup in a finite-type ideal
 
-The structure morphism of a relative `Proj` is quasi-compact as soon as each of its charts is a
-quasi-compact scheme: the part of the relative `Proj` lying over an affine open `W` of the base
-*is* the chart over `W`, by `DCAG.RelativeProj.Situation.relativeProjChart_isPullback`, and
-quasi-compactness of a morphism is tested on affine opens of the target.
-
-For the blowup of a scheme `X` in a quasi-coherent ideal sheaf `I` the charts are the projective
-spectra of the graded rings of local sections of the Rees algebra, and this file shows each of
-them is quasi-compact when `I` is of finite type. Over an affine open `V` the degree `n` sections
-of the Rees algebra are the elements of the `n`-th power `I(V)ⁿ`, so finitely many generators of
-`I(V)` give finitely many degree-one elements of the section ring whose standard opens cover the
-chart; `AlgebraicGeometry.Proj.compactSpace_iff` then applies.
+The structure morphism of a relative `Proj` is quasi-compact if each of its charts is a
+quasi-compact scheme. The blowup of a scheme in a quasi-coherent ideal of finite type is
+quasi-compact over the scheme.
 
 ## Main definitions
 
-* `DCAG.Blowup.reesSectionAmbient`: the ambient function of a degree `n` section of the Rees
-  algebra over an affine open, an element of the `n`-th power of the ideal there.
-* `DCAG.Blowup.reesSectionLift`: a degree `n` section of the Rees algebra with a prescribed
-  ambient function.
-* `DCAG.Blowup.reesLiftIdeal`: the ideal of ambient functions whose degree `n` lift lies in a
-  given ideal of the graded section ring.
+* `DCAG.Blowup.reesSectionAmbient`: the ambient function of a degree `n` section of the Rees algebra
+  of `I` over the affine open `V`: its image in `Γ(X, V)` under the identification of the degree `n`
+  sections with `I(V)ⁿ`
+* `DCAG.Blowup.reesSectionLift`: a degree `n` section of the Rees algebra of `I` over `V` whose
+  ambient function is the given element of `I(V)ⁿ`
+* `DCAG.Blowup.reesLiftIdeal`: the ideal of `Γ(X, V)` of the functions whose chosen lift to degree
+  `n` of the Rees algebra lies in the ideal `T`
 
 ## Main results
 
 * `DCAG.RelativeProj.Situation.quasiCompact_relativeProjToBase`: the structure morphism of a
-  relative `Proj` whose charts are quasi-compact is quasi-compact.
-* `DCAG.Blowup.compactSpace_proj_reesSectionRingGrading`: the blowup chart over an affine open
-  on which the ideal is finitely generated is quasi-compact.
-* `DCAG.Blowup.quasiCompact_blowUpToBase`: the blowup of a scheme in a finite-type
-  quasi-coherent ideal sheaf is quasi-compact over the scheme.
-
-## Implementation notes
-
-`AlgebraicGeometry.reesSituation` carries its affine-local description through
-`AlgebraicGeometry.reesAlgebraData`, which is a `Classical.choice` of
-`AlgebraicGeometry.exists_reesAlgebraData` and is therefore *not* reducible to the concrete
-`AlgebraicGeometry.reesGradedAlgebra`. So the degree `n` sections over an affine open are reached
-only through the fields of `AlgebraicGeometry.ReesAlgebraData` — `pieceEquiv` and its
-multiplicativity — and not through the ambient-function lemmas of
-`library/SchemeTheory/Divisors/ReesAlgebra/Basic.lean`, which are stated for the concrete
-construction and are in any case `private` there.
-
-Two bookkeeping points govern the shape of the proofs.
-
-`AlgebraicGeometry.ReesAlgebraData.pieceEquiv` is indexed by `n : ℤ` with its target
-`I(V) ^ n.toNat`, while `DCAG.RelativeProj.Situation.sectionPieces` is indexed by `n : ℕ`.
-Rewriting
-`((n : ℤ)).toNat = n` inside a membership statement is not type-correct, because the subtype the
-element lives in mentions the exponent; the cure used here is to transport along the *ideal*
-equality `I(V) ^ ((n : ℤ)).toNat = I(V) ^ n` with `Eq.le`, where the motive is plain membership.
-
-`DCAG.RelativeProj.Situation.SectionRingStructure.mul_homogeneous` is an `HEq`, because the
-product of a degree `n` and a degree `m` section lands in `sectionPieces ((n + m : ℕ) : ℤ)` while
-the graded algebra's multiplication lands in `sectionPieces ((n : ℤ) + (m : ℤ))`. The two degrees
-are equal but not definitionally so, so the multiplicativity of the ambient function is proved by
-generalizing the degree to a variable `k : ℤ`, substituting `k = (n : ℤ) + (m : ℤ)`, and only then
-using `eq_of_heq`.
-
-Multiplication by a scalar is written `x * c` rather than `c * x`, and the inductive step uses
-`I(V) ^ (n + 1) = I(V) ^ n * I(V)`, so that every degree appearing is of the form `n + m` with the
-second summand a literal: `n + 0` and `n + 1` reduce to `n` and `n.succ` definitionally, whereas
-`0 + n` does not.
+  relative `Proj` with quasi-compact charts is quasi-compact
+* `DCAG.Blowup.compactSpace_proj_reesSectionRingGrading`: the `Proj` of the Rees algebra over an
+  affine open on which the ideal is finitely generated is quasi-compact
+* `DCAG.Blowup.quasiCompact_blowUpToBase`: the blowup of a scheme in a finite-type quasi-coherent
+  ideal sheaf is quasi-compact over the scheme
 
 ## References
 
@@ -92,9 +60,7 @@ universe u
 
 namespace DCAG.RelativeProj.Situation
 
-/-- **The structure morphism of a relative `Proj` with quasi-compact charts is quasi-compact.**
-Quasi-compactness of a morphism is tested on the affine opens of the target, and the part of the
-relative `Proj` lying over an affine open of the base is exactly the chart there. -/
+/-- The structure morphism of a relative `Proj` with quasi-compact charts is quasi-compact. -/
 public theorem quasiCompact_relativeProjToBase (s : Situation.{u})
     (hc : ∀ W : s.base.affineOpens, CompactSpace (Proj (s.sectionRingGrading W.1))) :
     QuasiCompact (relativeProjToBase s) := by
@@ -114,12 +80,7 @@ open DCAG.RelativeProj
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData) (V : X.affineOpens)
 
-/-! ### The ambient function of a section of the Rees algebra
-
-Over an affine open `V`, `AlgebraicGeometry.ReesAlgebraData.pieceEquiv` identifies the degree `n`
-sections of the Rees algebra of `I` with the `n`-th power of `I(V)`. Composing with the inclusion
-of that power into `Γ(X, V)` gives an injective additive, multiplicative map, which is all the
-span argument below needs. -/
+/-! ### The ambient function of a section of the Rees algebra -/
 
 /-- The ambient function of a degree `n` section of the Rees algebra of `I` over the affine open
 `V`: its image in `Γ(X, V)` under the identification of the degree `n` sections with `I(V)ⁿ`. -/
@@ -128,10 +89,12 @@ public def reesSectionAmbient (n : ℕ)
   (((AlgebraicGeometry.reesAlgebraData I).pieceEquiv (n : ℤ) (Int.natCast_nonneg n) V a :
     ↥(I.ideal V ^ ((n : ℤ)).toNat)) : Γ(X, V.1))
 
+/-- The ambient function of the zero section is zero. -/
 @[simp]
 public theorem reesSectionAmbient_zero (n : ℕ) : reesSectionAmbient I V n 0 = 0 := by
   simp [reesSectionAmbient]
 
+/-- The ambient function is additive. -/
 public theorem reesSectionAmbient_add (n : ℕ)
     (a b : (AlgebraicGeometry.reesSituation I).sectionPieces V.1 n) :
     reesSectionAmbient I V n (a + b) =
@@ -189,22 +152,26 @@ public def reesSectionLift (n : ℕ) (y : ↥(I.ideal V ^ n)) :
     (AlgebraicGeometry.reesSituation I).sectionPieces V.1 n :=
   (exists_reesSectionAmbient_eq I V n y.1 y.2).choose
 
+/-- The ambient function of the lift of `y` is `y`. -/
 @[simp]
 public theorem reesSectionAmbient_reesSectionLift (n : ℕ) (y : ↥(I.ideal V ^ n)) :
     reesSectionAmbient I V n (reesSectionLift I V n y) = y.1 :=
   (exists_reesSectionAmbient_eq I V n y.1 y.2).choose_spec
 
+/-- A section is the lift of its ambient function. -/
 public theorem reesSectionLift_reesSectionAmbient (n : ℕ)
     (a : (AlgebraicGeometry.reesSituation I).sectionPieces V.1 n)
     (h : reesSectionAmbient I V n a ∈ I.ideal V ^ n) :
     reesSectionLift I V n ⟨reesSectionAmbient I V n a, h⟩ = a :=
   reesSectionAmbient_injective I V n (reesSectionAmbient_reesSectionLift I V n _)
 
+/-- The lift of zero is zero. -/
 public theorem reesSectionLift_zero (n : ℕ) (h : (0 : Γ(X, V.1)) ∈ I.ideal V ^ n) :
     reesSectionLift I V n ⟨0, h⟩ = 0 :=
   reesSectionAmbient_injective I V n (by
     rw [reesSectionAmbient_reesSectionLift, reesSectionAmbient_zero])
 
+/-- The lift is additive. -/
 public theorem reesSectionLift_add (n : ℕ) (x y : Γ(X, V.1)) (hx : x ∈ I.ideal V ^ n)
     (hy : y ∈ I.ideal V ^ n) (hxy : x + y ∈ I.ideal V ^ n) :
     reesSectionLift I V n ⟨x + y, hxy⟩ =
@@ -213,6 +180,7 @@ public theorem reesSectionLift_add (n : ℕ) (x y : Γ(X, V.1)) (hx : x ∈ I.id
     rw [reesSectionAmbient_reesSectionLift, reesSectionAmbient_add,
       reesSectionAmbient_reesSectionLift, reesSectionAmbient_reesSectionLift])
 
+/-- The lift is multiplicative. -/
 public theorem reesSectionLift_mul (n m : ℕ) (x y : Γ(X, V.1)) (hx : x ∈ I.ideal V ^ n)
     (hy : y ∈ I.ideal V ^ m) (hxy : x * y ∈ I.ideal V ^ (n + m)) :
     reesSectionLift I V (n + m) ⟨x * y, hxy⟩ =
@@ -225,6 +193,7 @@ public theorem reesSectionLift_mul (n m : ℕ) (x y : Γ(X, V.1)) (hx : x ∈ I.
 
 variable (T : Ideal ((AlgebraicGeometry.reesSituation I).sectionRing V.1))
 
+/-- Every function lies in the zeroth power of the ideal. -/
 public theorem mem_ideal_pow_zero (r : Γ(X, V.1)) : r ∈ I.ideal V ^ 0 := by simp
 
 /-- The inclusion of a graded piece into the section ring turns the graded product into the ring
@@ -238,9 +207,8 @@ private theorem of_gmul_eq_mul (n m : ℕ)
         DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) m b :=
   (DirectSum.of_mul_of (A := (AlgebraicGeometry.reesSituation I).sectionPieces V.1) a b).symm
 
-/-- The ambient functions of degree `n` whose chosen lift lies in the ideal `T` of the graded
-section ring. It is an ideal of `Γ(X, V)` because the lift is additive and turns multiplication by
-a function into multiplication by a degree-zero section. -/
+/-- The ideal of `Γ(X, V)` of the functions whose chosen lift to degree `n` of the Rees algebra lies
+in the ideal `T`. -/
 public def reesLiftIdeal (n : ℕ) : Ideal Γ(X, V.1) where
   carrier := {x | ∃ h : x ∈ I.ideal V ^ n,
     DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) n
@@ -254,31 +222,13 @@ public def reesLiftIdeal (n : ℕ) : Ideal Γ(X, V.1) where
   smul_mem' := by
     rintro c x ⟨hx, hxT⟩
     refine ⟨Submodule.smul_mem _ c hx, ?_⟩
-    have hmulamb : reesSectionAmbient I V n
-          (GradedMonoid.GMul.mul (reesSectionLift I V n ⟨x, hx⟩)
-            (reesSectionLift I V 0 ⟨c, mem_ideal_pow_zero I V c⟩)) =
-        reesSectionAmbient I V n (reesSectionLift I V n ⟨x, hx⟩) *
-          reesSectionAmbient I V 0 (reesSectionLift I V 0 ⟨c, mem_ideal_pow_zero I V c⟩) :=
-      reesSectionAmbient_mul I V n 0 _ _
+    have hc := mem_ideal_pow_zero I V c
+    have h : x * c ∈ I.ideal V ^ (n + 0) := Ideal.mul_mem_right c _ hx
     have heq : reesSectionLift I V n ⟨c • x, Submodule.smul_mem _ c hx⟩ =
-        GradedMonoid.GMul.mul (reesSectionLift I V n ⟨x, hx⟩)
-          (reesSectionLift I V 0 ⟨c, mem_ideal_pow_zero I V c⟩) := by
-      refine reesSectionAmbient_injective I V n ?_
-      rw [reesSectionAmbient_reesSectionLift, hmulamb, reesSectionAmbient_reesSectionLift,
-        reesSectionAmbient_reesSectionLift]
-      simp [smul_eq_mul, mul_comm]
-    rw [heq]
-    have hof : DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) n
-        (GradedMonoid.GMul.mul (reesSectionLift I V n ⟨x, hx⟩)
-          (reesSectionLift I V 0 ⟨c, mem_ideal_pow_zero I V c⟩)) =
-        DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) n
-            (reesSectionLift I V n ⟨x, hx⟩) *
-          DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) 0
-            (reesSectionLift I V 0 ⟨c, mem_ideal_pow_zero I V c⟩) :=
-      (DirectSum.of_mul_of (A := (AlgebraicGeometry.reesSituation I).sectionPieces V.1)
-        (i := n) (j := 0) _ _).symm
-    rw [hof]
-    exact Ideal.mul_mem_right _ _ hxT
+        reesSectionLift I V (n + 0) ⟨x * c, h⟩ :=
+      congrArg (reesSectionLift I V n) (Subtype.ext (mul_comm c x))
+    rw [heq, reesSectionLift_mul I V n 0 x c hx hc h]
+    exact (of_gmul_eq_mul I V n 0 _ _).symm ▸ Ideal.mul_mem_right _ _ hxT
 
 /-- Once every element of the ideal has its degree-one lift in `T`, every element of every
 positive power has its lift in `T`: a product of an element of `I(V)ⁿ` and an element of `I(V)`
@@ -296,11 +246,20 @@ public theorem pow_succ_le_reesLiftIdeal (h1 : I.ideal V ≤ reesLiftIdeal I V T
   rw [of_gmul_eq_mul I V n 1]
   exact Ideal.mul_mem_left _ _ hcT
 
+/-- Once every element of the ideal has its degree-one lift in `T`, the ideal `T` contains every
+homogeneous element of positive degree. -/
+private theorem mem_of_mem_sectionRingGrading (h1 : I.ideal V ≤ reesLiftIdeal I V T 1) {n : ℕ}
+    (hn : 0 < n) {z : (AlgebraicGeometry.reesSituation I).sectionRing V.1}
+    (hz : z ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading V.1 n) : z ∈ T := by
+  rw [Situation.sectionRingGrading, AddMonoidHom.mem_range] at hz
+  obtain ⟨a, rfl⟩ := hz
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
+  obtain ⟨_, hT⟩ := pow_succ_le_reesLiftIdeal I V T h1 m (reesSectionAmbient_mem I V (m + 1) a)
+  rwa [reesSectionLift_reesSectionAmbient] at hT
+
 variable {I V} in
-/-- **The blowup chart over an affine open on which the ideal is finitely generated is
-quasi-compact.** Finitely many generators of `I(V)` lift to finitely many degree-one elements of
-the graded section ring; the irrelevant ideal is contained in the ideal they span, because the
-degree `n` sections are `I(V)ⁿ` and `I(V)ⁿ = I(V)ⁿ⁻¹ · I(V)` for `n ≥ 1`. -/
+/-- The `Proj` of the Rees algebra over an affine open on which the ideal is finitely generated is
+quasi-compact. -/
 public theorem compactSpace_proj_reesSectionRingGrading (hI : (I.ideal V).FG) :
     CompactSpace
       (AlgebraicGeometry.Proj ((AlgebraicGeometry.reesSituation I).sectionRingGrading V.1)) := by
@@ -320,15 +279,6 @@ public theorem compactSpace_proj_reesSectionRingGrading (hI : (I.ideal V).FG) :
     exact ⟨hG1 x hx, Ideal.subset_span (by
       rw [hF]
       exact Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨⟨x, hx⟩, Finset.mem_attach _ _, rfl⟩))⟩
-  have hhom : ∀ (n : ℕ), 0 < n →
-      ∀ z ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading V.1 n, z ∈ T := by
-    intro n hn z hz
-    rw [Situation.sectionRingGrading, AddMonoidHom.mem_range] at hz
-    obtain ⟨a, rfl⟩ := hz
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    obtain ⟨_hmem, hT'⟩ :=
-      pow_succ_le_reesLiftIdeal I V T h1 m (reesSectionAmbient_mem I V (m + 1) a)
-    rwa [reesSectionLift_reesSectionAmbient] at hT'
   rw [AlgebraicGeometry.Proj.compactSpace_iff]
   refine ⟨F, ?_, ?_⟩
   · intro f hf
@@ -340,12 +290,11 @@ public theorem compactSpace_proj_reesSectionRingGrading (hI : (I.ideal V).FG) :
     intro z hz
     simp only [Set.mem_iUnion, SetLike.mem_coe] at hz
     obtain ⟨i, hi, hz⟩ := hz
-    exact Ideal.le_radical (hhom i hi z hz)
+    exact Ideal.le_radical (mem_of_mem_sectionRingGrading I V T h1 hi hz)
 
 variable {I} in
-/-- **The blowup of a scheme in a finite-type quasi-coherent ideal sheaf is quasi-compact over the
-scheme.** This is the quasi-compactness half of the relative ampleness of the blowup twist, Stacks
-tag 02NS, and the half that does not mention the twist. -/
+/-- The blowup of a scheme in a finite-type quasi-coherent ideal sheaf is quasi-compact over the
+scheme. -/
 public theorem quasiCompact_blowUpToBase (hI : I.IsFiniteType) :
     QuasiCompact (blowUpToBase I) :=
   Situation.quasiCompact_relativeProjToBase (AlgebraicGeometry.reesSituation I) fun W =>

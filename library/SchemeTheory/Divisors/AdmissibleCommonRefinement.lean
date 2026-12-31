@@ -2,54 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/AdmissibleCommonRefinement.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.AdmissibleDominating
 public import SchemeTheory.Divisors.AdmissibleExtension
-public import SchemeTheory.Divisors.IsomorphismOffCenter.Basic
-public import SchemeTheory.MoreOnFlatness.Blowup.Separation
 public import SchemeTheory.Divisors.Transform.InverseImageCentre
-public import SchemeTheory.MoreOnFlatness.BlowingUp.FiniteTypeIdealSheaf
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import SchemeTheory.MoreOnFlatness.Blowup.Separation
 
 /-!
-# Tools for refining two admissible blowups to a common one
+# Sections and strict transforms for admissible blowups
 
-This file collects the steps of [Stacks, Tag 0F3X] that are statements about admissible blowups
-alone, so that they can be reused by the rest of the Nagata compactification chain.
+Let `V` be an open of a scheme `X`. A `V`-admissible blowup has a section over every open subscheme
+of `V`, and the strict transform of a scheme `Z` over `X` along it is an admissible blowup of `Z`
+for the inverse image of `V`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_lift_of_isIso_morphismRestrict` and
-  `AlgebraicGeometry.exists_section_of_isAdmissibleBlowup`: **a `V`-admissible blowup has a
-  section over any open immersion landing in `V`.** This is what produces the morphism from the
-  common open subscheme into the blown-up schemes.
-* `AlgebraicGeometry.isAdmissibleBlowup_strictTransformToSource`: **the strict transform of `Z`
-  along a `V`-admissible blowup of `X` is a `p⁻¹(V)`-admissible blowup of `Z`**, where
-  `p : Z ⟶ X` is the structure morphism. This is [Stacks, Tag 080E]: that strict transform is the
-  blowup of `Z` in the inverse image of the centre.
-* `AlgebraicGeometry.opensRange_eq_preimage_of_isIso_pullbackSnd`: a section of a morphism over an
-  open subscheme has image exactly the inverse image of that open, as soon as the fibre product is
-  trivial there.
-* `AlgebraicGeometry.isClosedImmersion_lift_of_isProper`: **the overlap stays closed after a
-  proper modification.** If the graph of a pair of morphisms out of `Z` is a closed immersion into
-  `X₁ ×_S X₂` and `W ⟶ Z` is proper, then the graph of the lifted pair is a closed immersion into
-  `Y₁ ×_S Y₂`.
-
-## Implementation notes
-
-The section of a blowup over the admissible open is the inverse of the restriction of the blowup
-morphism there, which is an isomorphism by [Stacks, Tag 02OS]
-(`AlgebraicGeometry.isIso_blowUpToBase_restrict_of_subset_compl_support`); the open immersion is
-first factored through that open by `AlgebraicGeometry.IsOpenImmersion.lift`.
-
-The last statement is [Stacks, Tag 01W6] in the form
-`AlgebraicGeometry.IsClosedImmersion.iff_isProper_and_mono`: the lifted graph is proper, being
-a factor of the composite of a proper morphism with a closed immersion through a separated
-morphism, and it is a monomorphism because its first component is.
+* `AlgebraicGeometry.exists_section_of_isAdmissibleBlowup`
+* `AlgebraicGeometry.isAdmissibleBlowup_strictTransformToSource`
+* `AlgebraicGeometry.isClosedImmersion_lift_of_isProper`: the graph of two morphisms after proper
+  modifications.
 
 ## References
 
@@ -67,8 +43,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism which restricts to an isomorphism over an open subscheme has a section over any
-open immersion whose image lies in that open. -/
+/-- If `b` is an isomorphism over `V`, then every open immersion with image in `V` lifts along `b`.
+-/
 theorem exists_lift_of_isIso_morphismRestrict {X Y Z : Scheme.{u}} (b : Y ⟶ X) (V : X.Opens)
     [IsIso (b ∣_ V)] (j : Z ⟶ X) [IsOpenImmersion j] (hj : j.opensRange ≤ V) :
     ∃ v : Z ⟶ Y, v ≫ b = j := by
@@ -83,13 +59,12 @@ theorem exists_lift_of_isIso_morphismRestrict {X Y Z : Scheme.{u}} (b : Y ⟶ X)
         rw [IsIso.inv_hom_id_assoc]
     _ = j := IsOpenImmersion.lift_fac _ _ _
 
-/-- **A `V`-admissible blowup has a section over any open immersion landing in `V`.** The blowup
-morphism is an isomorphism over the complement of its centre, and `V` avoids that centre. -/
+/-- Every open immersion with image in `V` lifts along a `V`-admissible blowup. -/
 theorem exists_section_of_isAdmissibleBlowup {X X' Z : Scheme.{u}} {V : X.Opens} {b : X' ⟶ X}
     (hb : DCAG.Blowup.IsAdmissibleBlowup V b) (j : Z ⟶ X) [IsOpenImmersion j]
     (hj : j.opensRange ≤ V) : ∃ v : Z ⟶ X', v ≫ b = j := by
   obtain ⟨I, hfp, hdisj, e, he⟩ := (DCAG.Blowup.isAdmissibleBlowup_iff V b).mp hb
-  have hsub : (V : Set X) ⊆ (I.support : Set X)ᶜ := fun x hx hc =>
+  have hsub : (V : Set X) ⊆ (I.support : Set X)ᶜ := fun x hx hc ↦
     Set.disjoint_left.mp hdisj hx hc
   have _ : IsIso (blowUpToBase I ∣_ V) :=
     isIso_blowUpToBase_restrict_of_subset_compl_support I V hsub
@@ -97,10 +72,8 @@ theorem exists_section_of_isAdmissibleBlowup {X X' Z : Scheme.{u}} {V : X.Opens}
   have hinv : e.inv ≫ b = blowUpToBase I := by rw [← he, Iso.inv_hom_id_assoc]
   exact ⟨v₀ ≫ e.inv, by rw [Category.assoc, hinv, hv₀]⟩
 
-/-- **Stacks Project, Tag 080E, as an admissibility statement.** Let `p : Z ⟶ X` be a morphism and
-let `I` be a finitely presented centre on `X` avoiding an open `V`. The structure morphism to `Z`
-of the strict transform of `Z` along the blowup of `X` in `I` is a `p⁻¹(V)`-admissible blowup:
-that strict transform is the blowup of `Z` in the inverse image of `I`. -/
+/-- Let `p : Z ⟶ X` be a morphism and `I` a center on `X` of finite presentation that does not meet
+`V`. The strict transform of `Z` is a `p⁻¹ V`-admissible blowup of `Z`. -/
 theorem isAdmissibleBlowup_strictTransformToSource {X Z : Scheme.{u}} (p : Z ⟶ X) (V : X.Opens)
     (I : X.IdealSheafData) (hI : FinitePresentation I.subschemeι)
     (hd : Disjoint (V : Set X) (I.support : Set X)) :
@@ -119,8 +92,8 @@ theorem isAdmissibleBlowup_strictTransformToSource {X Z : Scheme.{u}} (p : Z ⟶
     exact Set.disjoint_left.mp hd h1 h2
   · exact Over.w (strictTransformBlowUpIso p I).hom
 
-/-- **A section of a morphism over an open subscheme has image exactly the inverse image of that
-open**, provided the fibre product of the morphism with that open is trivial. -/
+/-- Let `s` be a section of `q : Z ⟶ X` over an open of `X` over which `q` is an isomorphism. The
+image of `s` is the inverse image of this open. -/
 theorem opensRange_eq_preimage_of_isIso_pullbackSnd {U Z X : Scheme.{u}}
     (s : U ⟶ Z) (q : Z ⟶ X) (j : U ⟶ X) [IsOpenImmersion s] [IsOpenImmersion j]
     (hs : s ≫ q = j) [IsIso (pullback.snd q j.opensRange.ι)] :
@@ -142,11 +115,10 @@ theorem opensRange_eq_preimage_of_isIso_pullbackSnd {U Z X : Scheme.{u}}
     Scheme.Pullback.range_fst]
   simp
 
-/-- **The overlap of two schemes over a base stays closed after a proper modification.** Let
-`p₁ : Z ⟶ X₁` and `p₂ : Z ⟶ X₂` be morphisms over `S` whose graph is a closed immersion into
-`X₁ ×_S X₂`, let `b₁ : Y₁ ⟶ X₁` and `b₂ : Y₂ ⟶ X₂` be separated, and let `c : W ⟶ Z` be proper
-with lifts `j₁ : W ⟶ Y₁` and `j₂ : W ⟶ Y₂` of `c ≫ p₁` and `c ≫ p₂`, with `j₁` a monomorphism.
-Then the graph of `(j₁, j₂)` is a closed immersion into `Y₁ ×_S Y₂`. -/
+/-- Let `p₁ : Z ⟶ X₁` and `p₂ : Z ⟶ X₂` be morphisms over `S` such that `(p₁, p₂)` is a closed
+immersion, `b₁ : Y₁ ⟶ X₁` and `b₂ : Y₂ ⟶ X₂` separated and `c : W ⟶ Z` proper. If `j₁` and `j₂` are
+lifts of `c ≫ p₁` and `c ≫ p₂` to `Y₁` and `Y₂` and `j₁` is a monomorphism, then `(j₁, j₂)` is a
+closed immersion. -/
 theorem isClosedImmersion_lift_of_isProper {S X₁ X₂ Y₁ Y₂ Z W : Scheme.{u}}
     (f₁ : X₁ ⟶ S) (f₂ : X₂ ⟶ S) [IsSeparated f₁] [IsSeparated f₂]
     (p₁ : Z ⟶ X₁) (p₂ : Z ⟶ X₂) (hp : p₁ ≫ f₁ = p₂ ≫ f₂)

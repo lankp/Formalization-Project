@@ -2,162 +2,110 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Module/IPowerTorsion/Resolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Functions
+public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Algebra.Exact.Basic
-public import Mathlib.RingTheory.Ideal.Quotient.Basic
 public import Preliminaries.MoreOnAlgebra.IPowerTorsion
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Resolutions of ideal-power torsion modules
 
-An `I`-power torsion module over a commutative ring has a resolution whose terms are direct sums
-of quotients of the ring by positive powers of `I`. Each element `x` of such a module is killed by
-some `I^n`, so it is hit by a map `R ⧸ I^n → M`; assembling one such quotient for every element
-gives a surjection from a direct sum, and iterating on the kernel — which is again `I`-power
-torsion — produces the resolution.
+Let `I` be an ideal of `R`.  An element of an `I`-power torsion module `M` is the image of `1` under
+a map `R ⧸ I ^ n → M`.  All these maps together give a surjection from a direct sum onto `M`, whose
+kernel is again `I`-power torsion.
 
 ## Main results
 
-* `exists_directSum_quotient_resolution`: an `I`-power torsion module admits an exact resolution
-  by direct sums of modules of the form `R ⧸ I ^ n` with `n > 0`.
-
-## Implementation notes
-
-The terms of the resolution are the standard external direct sums, and exactness of the augmented
-complex is expressed with `Function.Exact`. The iteration is carried by an auxiliary `Stage`
-structure bundling a module with its `I`-power torsion witness, so that the kernel at each step
-can be fed back in; a `ULift` puts the given module and the successive kernels in one universe.
+* `exists_directSum_quotient_resolution`: an `I`-power torsion module has a resolution by direct
+  sums of modules `R ⧸ I ^ n` with `n > 0`.
 
 ## References
 
-* [The Stacks Project, Tag 05E8](https://stacks.math.columbia.edu/tag/05E8)
+* [Stacks Project, Tag 05E8](https://stacks.math.columbia.edu/tag/05E8)
 -/
 
-@[expose] public section
+public section
 
 universe u v w
 
 open scoped DirectSum
 
+variable {R : Type u} [CommRing R] {I : Ideal R}
+
+/-- A direct sum of modules `R ⧸ I ^ n i` is `I`-power torsion. -/
+private lemma isIPowerTorsion_directSum_quotient {ι : Type w} (n : ι → ℕ) :
+    Module.IsIPowerTorsion R (⨁ i, R ⧸ I ^ n i) I := fun x ↦ by
+  classical
+  induction x using DirectSum.induction_on with
+  | zero => exact ⟨1, one_pos, fun a _ ↦ smul_zero a⟩
+  | of i x =>
+    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
+    refine ⟨n i + 1, (n i).succ_pos, fun a ha ↦ ?_⟩
+    change a • DirectSum.lof R ι (fun i ↦ R ⧸ I ^ n i) i _ = 0
+    rw [← map_smul, show a • Ideal.Quotient.mk (I ^ n i) x = 0 from
+      Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mul_mem_right _ _
+        (Ideal.pow_le_pow_right (n i).le_succ ha)), map_zero]
+  | add x y hx hy =>
+    obtain ⟨n, hn, hx⟩ := hx
+    obtain ⟨m, -, hy⟩ := hy
+    refine ⟨n + m, by lia, fun a ha ↦ ?_⟩
+    rw [smul_add, hx a (Ideal.pow_le_pow_right (by lia) ha),
+      hy a (Ideal.pow_le_pow_right (by lia) ha), add_zero]
+
 section
 
-variable (R : Type u) [CommRing R] (I : Ideal R)
-variable {N : Type w} [AddCommGroup N] [Module R N]
+variable {N : Type w} [AddCommGroup N] [Module R N] (hN : Module.IsIPowerTorsion R N I)
 
-private noncomputable def exponent (hN : IsIPowerTorsion R N I) (x : N) : ℕ :=
-  (hN x).choose
+include hN in
+private lemma exists_exponent :
+    ∃ n : N → ℕ, ∀ x, 0 < n x ∧ I ^ n x ≤ LinearMap.ker (LinearMap.toSpanSingleton R N x) :=
+  Classical.axiomOfChoice fun x ↦ hN x
 
-private lemma exponent_pos (hN : IsIPowerTorsion R N I) (x : N) :
-    0 < exponent R I hN x :=
-  (hN x).choose_spec.1
+/-- For each `x ∈ N` a positive power of `I` that annihilates `x`. -/
+private noncomputable def exponent : N → ℕ := (exists_exponent hN).choose
 
-private noncomputable def cyclicMap (x : N) : R →ₗ[R] N where
-  toFun r := r • x
-  map_add' r s := add_smul r s x
-  map_smul' r s := by simp [mul_smul]
+private lemma exponent_spec (x : N) : 0 < exponent hN x ∧
+    I ^ exponent hN x ≤ LinearMap.ker (LinearMap.toSpanSingleton R N x) :=
+  (exists_exponent hN).choose_spec x
 
-private lemma pow_le_ker_cyclicMap (hN : IsIPowerTorsion R N I) (x : N) :
-    I ^ exponent R I hN x ≤ LinearMap.ker (cyclicMap R x) :=
-  fun r hr ↦ (hN x).choose_spec.2 r hr
+open scoped Classical in
+/-- The map from the direct sum of the modules `R ⧸ I ^ exponent hN x`, `x ∈ N`, to `N` that sends
+`1` in the summand of `x` to `x`. -/
+private noncomputable def cover : (⨁ x, R ⧸ I ^ exponent hN x) →ₗ[R] N :=
+  DirectSum.toModule R N N fun x ↦ (I ^ exponent hN x).liftQ (LinearMap.toSpanSingleton R N x)
+    (exponent_spec hN x).2
 
-private noncomputable def quotientMap (hN : IsIPowerTorsion R N I) (x : N) :
-    R ⧸ I ^ exponent R I hN x →ₗ[R] N :=
-  Submodule.liftQ (I ^ exponent R I hN x) (cyclicMap R x)
-    (pow_le_ker_cyclicMap R I hN x)
+open scoped Classical in
+private lemma cover_surjective : Function.Surjective (cover hN) := fun x ↦
+  ⟨DirectSum.lof R N _ x (Submodule.Quotient.mk 1),
+    (DirectSum.toModule_lof R _ _).trans (one_smul R x)⟩
 
-private noncomputable def presentationMap (hN : IsIPowerTorsion R N I) :
-    DirectSum N (fun x ↦ R ⧸ I ^ exponent R I hN x) →ₗ[R] N :=
-  let := Classical.decEq N
-  DirectSum.toModule R N N (quotientMap R I hN)
+end
 
-private lemma presentationMap_surjective (hN : IsIPowerTorsion R N I) :
-    Function.Surjective (presentationMap R I hN) := by
-  classical
-  intro x
-  refine ⟨DirectSum.lof R N (fun y ↦ R ⧸ I ^ exponent R I hN y) x
-    (Submodule.Quotient.mk (1 : R)), ?_⟩
-  rw [presentationMap, DirectSum.toModule_lof]
-  change (I ^ exponent R I hN x).liftQ (cyclicMap R x) _
-      (Submodule.Quotient.mk (1 : R)) = x
-  rw [Submodule.liftQ_apply]
-  simp [cyclicMap]
+/-- An `I`-power torsion module, as an object of the category of modules. -/
+private abbrev TorsionModule (I : Ideal R) :=
+  {N : ModuleCat.{max u v} R // Module.IsIPowerTorsion R N I}
 
-private lemma quotient_smul_eq_zero {n : ℕ} (r : R) (hr : r ∈ I ^ n)
-    (x : R ⧸ I ^ n) : r • x = 0 := by
-  obtain ⟨s, rfl⟩ := x.exists_rep
-  change Ideal.Quotient.mk (I ^ n) (r * s) = 0
-  rw [Ideal.Quotient.eq_zero_iff_mem]
-  exact (I ^ n).mul_mem_right s hr
+/-- The kernel of the surjection `cover`. -/
+private noncomputable def TorsionModule.syzygy (N : TorsionModule.{u, v} I) :
+    TorsionModule.{u, v} I :=
+  ⟨.of R (LinearMap.ker (cover N.2)), fun x ↦ by
+    obtain ⟨n, hn, hx⟩ := isIPowerTorsion_directSum_quotient.{u, max u v} (exponent N.2) x.1
+    exact ⟨n, hn, fun a ha ↦ Subtype.ext (hx a ha)⟩⟩
 
-private lemma directSum_isIPowerTorsion (hN : IsIPowerTorsion R N I) :
-    IsIPowerTorsion R
-      (DirectSum N (fun x ↦ R ⧸ I ^ exponent R I hN x)) I := by
-  classical
-  intro x
-  let k := 1 + x.support.sum (exponent R I hN)
-  refine ⟨k, by simp [k], fun r hr ↦ ?_⟩
-  ext j
-  by_cases hj : j ∈ x.support
-  · have hjle : exponent R I hN j ≤ x.support.sum (exponent R I hN) :=
-      Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) hj
-    exact quotient_smul_eq_zero R I r
-      (Ideal.pow_le_pow_right (hjle.trans (Nat.le_add_left _ 1)) hr) (x j)
-  · have hxj : x j = 0 := by simpa [DFinsupp.mem_support_iff] using hj
-    change r • x j = 0
-    simp [hxj]
-
-/-- `I`-power torsion passes to a module admitting an injective linear map into a torsion one. -/
-private lemma isIPowerTorsion_of_injective {P : Type*} [AddCommGroup P] [Module R P]
-    (f : N →ₗ[R] P) (hf : Function.Injective f) (hP : IsIPowerTorsion R P I) :
-    IsIPowerTorsion R N I := fun x ↦ by
-  obtain ⟨n, hn, hx⟩ := hP (f x)
-  exact ⟨n, hn, fun r hr ↦ hf (by rw [map_smul, hx r hr, map_zero])⟩
-
-private def uliftDown (M : Type v) [AddCommGroup M] [Module R M] :
-    ULift.{max u v} M →ₗ[R] M where
-  toFun x := x.down
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-private lemma uliftDown_injective (M : Type v) [AddCommGroup M] [Module R M] :
-    Function.Injective (uliftDown R M) := fun _ _ h ↦ ULift.ext h
-
-private structure Stage where
-  carrier : Type (max u v)
-  addCommGroup : AddCommGroup carrier
-  module : Module R carrier
-  torsion : IsIPowerTorsion R carrier I
-
-attribute [local instance] Stage.addCommGroup Stage.module
-
-private noncomputable def Stage.next (s : Stage R I) : Stage R I where
-  carrier := LinearMap.ker (presentationMap R I s.torsion)
-  addCommGroup := inferInstance
-  module := inferInstance
-  torsion := isIPowerTorsion_of_injective R I (LinearMap.ker _).subtype
-    (Submodule.injective_subtype _) (directSum_isIPowerTorsion R I s.torsion)
-
-private noncomputable def stages (M : Type v) [AddCommGroup M] [Module R M]
-    (hM : IsIPowerTorsion R M I) : ℕ → Stage R I
-  | 0 =>
-      { carrier := ULift.{max u v} M
-        addCommGroup := ULift.addCommGroup
-        module := ULift.module'
-        torsion := isIPowerTorsion_of_injective R I (uliftDown R M) (uliftDown_injective R M) hM }
-  | n + 1 => (stages M hM n).next
-
-/-- **Stacks 05E8.** An `I`-power torsion module admits an exact resolution whose terms are
-direct sums of quotients of the ring by positive powers of `I`. -/
+/-- An `I`-power torsion module has a resolution whose terms are direct sums of quotients of the
+ring by positive powers of `I`. -/
 @[stacks 05E8]
-public theorem exists_directSum_quotient_resolution
+theorem exists_directSum_quotient_resolution
     (R : Type u) [CommRing R] (I : Ideal R)
     (M : Type v) [AddCommGroup M] [Module R M]
-    (hM : IsIPowerTorsion R M I) :
+    (hM : Module.IsIPowerTorsion R M I) :
     ∃ (α : ℕ → Type (max u v)) (n : ∀ i, α i → ℕ),
       (∀ i a, 0 < n i a) ∧
         ∃ (d : ∀ i,
@@ -166,39 +114,24 @@ public theorem exists_directSum_quotient_resolution
           (ε : DirectSum (α 0) (fun a ↦ R ⧸ I ^ n 0 a) →ₗ[R] M),
           Function.Surjective ε ∧ Function.Exact (d 0) ε ∧
             ∀ i, Function.Exact (d (i + 1)) (d i) := by
-  classical
-  let S := stages R I M hM
-  let α : ℕ → Type (max u v) := fun i ↦ (S i).carrier
-  let n : ∀ i, α i → ℕ := fun i ↦ exponent R I (S i).torsion
-  let p : ∀ i, DirectSum (α i) (fun a ↦ R ⧸ I ^ n i a) →ₗ[R] (S i).carrier :=
-    fun i ↦ presentationMap R I (S i).torsion
-  let e : ∀ i, (S (i + 1)).carrier →ₗ[R] LinearMap.ker (p i) := fun i ↦
-    { toFun x := ⟨x.1, x.2⟩
-      map_add' _ _ := rfl
-      map_smul' _ _ := rfl }
-  have he : ∀ i, Function.Surjective (e i) := fun i x ↦ ⟨⟨x.1, x.2⟩, Subtype.ext rfl⟩
-  let d : ∀ i, DirectSum (α (i + 1)) (fun a ↦ R ⧸ I ^ n (i + 1) a) →ₗ[R]
-      DirectSum (α i) (fun a ↦ R ⧸ I ^ n i a) :=
-    fun i ↦ (LinearMap.ker (p i)).subtype ∘ₗ e i ∘ₗ p (i + 1)
-  let ε : DirectSum (α 0) (fun a ↦ R ⧸ I ^ n 0 a) →ₗ[R] M :=
-    uliftDown R M ∘ₗ p 0
-  have hd : ∀ i, d i = ((LinearMap.ker (p i)).subtype ∘ₗ e i) ∘ₗ p (i + 1) := fun _ ↦ rfl
-  have hdp : ∀ i, Function.Exact (d i) (p i) := fun i ↦ by
-    rw [hd i,
-      (presentationMap_surjective R I (S (i + 1)).torsion).comp_exact_iff_exact,
-      (he i).comp_exact_iff_exact]
-    exact LinearMap.exact_subtype_ker_map (p i)
-  refine ⟨α, n, fun i a ↦ exponent_pos R I (S i).torsion a, d, ε, ?_, ?_, fun i ↦ ?_⟩
-  · intro x
-    obtain ⟨y, hy⟩ := presentationMap_surjective R I (S 0).torsion (ULift.up x)
-    exact ⟨y, congrArg ULift.down hy⟩
-  · exact (uliftDown_injective R M).comp_exact_iff_exact.mpr (hdp 0)
-  · have hei : Function.Injective ((LinearMap.ker (p i)).subtype ∘ₗ e i) :=
-      (LinearMap.ker (p i)).subtype_injective.comp
-        (fun _ _ h ↦ Subtype.ext (congrArg Subtype.val h))
-    rw [hd i, hei.comp_exact_iff_exact]
-    exact hdp (i + 1)
-
-end
-
-end
+  let N₀ : TorsionModule.{u, v} I := ⟨.of R (ULift.{max u v} M), fun x ↦ by
+    obtain ⟨n, hn, hx⟩ := hM x.down
+    exact ⟨n, hn, fun a ha ↦ ULift.ext (hx a ha)⟩⟩
+  let N (i : ℕ) : TorsionModule.{u, v} I := TorsionModule.syzygy^[i] N₀
+  let e (i : ℕ) : (N (i + 1)).1 ≃ₗ[R] LinearMap.ker (cover (N i).2) :=
+    LinearEquiv.cast (M := fun K : TorsionModule.{u, v} I ↦ K.1)
+      (Function.iterate_succ_apply' TorsionModule.syzygy i N₀)
+  let j (i : ℕ) := (LinearMap.ker (cover (N i).2)).subtype ∘ₗ (e i).toLinearMap
+  have hj (i : ℕ) : Function.Injective (j i) := Subtype.val_injective.comp (e i).injective
+  have hd (i : ℕ) : Function.Exact (j i ∘ₗ cover (N (i + 1)).2) (cover (N i).2) := by
+    rw [(cover_surjective _).comp_exact_iff_exact, (e i).surjective.comp_exact_iff_exact]
+    exact LinearMap.exact_subtype_ker_map _
+  let ε : (⨁ x, R ⧸ I ^ exponent N₀.2 x) →ₗ[R] M :=
+    ULift.moduleEquiv.toLinearMap ∘ₗ cover N₀.2
+  have hε : Function.Surjective ε := ULift.down_surjective.comp (cover_surjective _)
+  have hdε : Function.Exact (j 0 ∘ₗ cover (N 1).2) ε :=
+    ULift.down_injective.comp_exact_iff_exact.mpr (hd 0)
+  refine ⟨fun i ↦ (N i).1, fun i ↦ exponent (N i).2, fun i a ↦ (exponent_spec (N i).2 a).1,
+    fun i ↦ j i ∘ₗ cover (N (i + 1)).2, ε, hε, hdε, fun i ↦ ?_⟩
+  rw [(hj i).comp_exact_iff_exact]
+  exact hd (i + 1)

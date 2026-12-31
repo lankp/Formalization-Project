@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/EvaluationPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -15,35 +15,28 @@ public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The bidual map of a perfect object is an isomorphism
+# The evaluation morphism for a perfect object
 
-Let `(C, O)` be a ringed site and let `K` be a perfect object of `D(O)`. This file proves that
-the canonical map `K ⟶ (K^∨)^∨`, `AlgebraicGeometry.RingedSite.derivedBidual`, is an
-isomorphism.
+Let `(C, O)` be a ringed site and `K` a perfect object of `D(O)`. The morphism
+`RSheafHom(L, M) ⊗ᴸ K ⟶ RSheafHom(RSheafHom(K, L), M)` is an isomorphism for all `L` and `M`. In
+particular `K ⟶ (K^∨)^∨` is an isomorphism, where `K^∨ = RSheafHom(K, O)`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.quasiIso_evaluationMap_of_quasiIsoModels`: model independence of
-  quasi-isomorphy of the evaluation morphism of Stacks 0A92 in its K-flat source.
-* `AlgebraicGeometry.RingedSite.isIso_derivedSheafHomEvaluation_of_isPerfect`: the evaluation
-  morphism of Stacks 0A97 is an isomorphism as soon as its tensor factor is perfect, with no
-  condition on the other two objects.
-* `AlgebraicGeometry.RingedSite.isIso_derivedBidual_of_isPerfect`: the map `K ⟶ (K^∨)^∨` is an
-  isomorphism for a perfect `K`.
+* `AlgebraicGeometry.RingedSite.isIso_derivedSheafHomEvaluation_of_isPerfect`: the first statement.
+* `AlgebraicGeometry.RingedSite.isIso_derivedBidual_of_isPerfect`: the second statement.
 
 ## References
 
-* [Stacks Project, Lemma 36.10.12 (Tag 08JJ)](https://stacks.math.columbia.edu/tag/08JJ)
-* [Stacks Project, Lemma 20.49.6 (Tag 0A92)](https://stacks.math.columbia.edu/tag/0A92)
-* [Stacks Project, Lemma 20.49.7 (Tag 0A97)](https://stacks.math.columbia.edu/tag/0A97)
-* [Stacks Project, Definition 20.48.1 (Tag 08G5)](https://stacks.math.columbia.edu/tag/08G5)
-* [Stacks Project, Lemma 20.26.6 (Tag 06YU)](https://stacks.math.columbia.edu/tag/06YU)
+* [Stacks Project, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ)
+* [Stacks Project, Tag 0A92](https://stacks.math.columbia.edu/tag/0A92)
+* [Stacks Project, Tag 0A97](https://stacks.math.columbia.edu/tag/0A97)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open DCAG.SheafOfModules.Tensor (sheafTensor)
+open DCAG.SheafOfModules.Tensor (ringSheaf sheafTensor)
 
 universe u
 
@@ -55,31 +48,19 @@ attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCa
   ringSheafOverSectionsCommRing
 
 variable (X : RingedSite.{u, u, u})
-  [HasSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ V : X.C, HasSheafify (X.J.over V) AddCommGrpCat.{u}]
   [∀ V : X.C, (X.J.over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})]
-  [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [(sheafTensor.{u, u, u} X.O).Additive]
-  [∀ A, ((sheafTensor.{u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : CochainComplex
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor X.O) (ComplexShape.up ℤ)]
 
 omit [∀ V : X.C, HasSheafify (X.J.over V) AddCommGrpCat.{u}]
   [∀ V : X.C, (X.J.over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})]
-  [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- **Quasi-isomorphy of the evaluation morphism of Stacks 0A92 does not depend on which K-flat
-model of the source is used.** Let `A` and `A₀` be K-flat complexes of `O`-modules with the same
-class in `D(O)`, and let `B`, `C` be K-injective. Then
-
-`Tot(SheafHom(B, C) ⊗_O A) ⟶ SheafHom(SheafHom(A, B), C)`
-
-is a quasi-isomorphism, then so is the same morphism formed at `A₀`. -/
-theorem quasiIso_evaluationMap_of_quasiIsoModels
-    {A A₀ B C : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+  [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
+/-- Let `A` and `A₀` be K-flat complexes which are isomorphic in `D(O)`, and let `B` and `C` be
+K-injective. If `Tot(SheafHom(B, C) ⊗ A) ⟶ SheafHom(SheafHom(A, B), C)` is a quasi-isomorphism, then
+so is the morphism for `A₀`. -/
+private theorem quasiIso_evaluationMap_of_quasiIsoModels
+    {A A₀ B C : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (hA : DCAG.SheafOfModules.IsKFlat X.O A)
     (hA₀ : DCAG.SheafOfModules.IsKFlat X.O A₀)
     [B.IsKInjective] [C.IsKInjective]
@@ -99,67 +80,49 @@ section Perfect
 
 variable (T : DCAG.SheafOfModules.DerivedTensorProduct X) (Hd : DerivedInternalHom X)
 
-/-- The isomorphism in `D(O)` induced by a quasi-isomorphism of complexes. -/
-private def asIsoQMap {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜] [HasDerivedCategory 𝒜]
-    {K L : CochainComplex 𝒜 ℤ} {φ : K ⟶ L} (hφ : QuasiIso φ) :
-    DerivedCategory.Q.obj K ≅ DerivedCategory.Q.obj L :=
-  @asIso _ _ _ _ _ ((DerivedCategory.isIso_Q_map_iff_quasiIso (φ := φ)).2 hφ)
-
 omit [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
-/-- **The evaluation morphism of derived internal Homs of Stacks 0A97 is an isomorphism at a
-perfect tensor factor.** For objects `K`, `L`, `M` of `D(O)` with `K` perfect,
-
-`ev : RSheafHom(L, M) ⊗^L_O K ⟶ RSheafHom(RSheafHom(K, L), M)`
-
-is an isomorphism. -/
+/-- If `K` is perfect, then `RSheafHom(L, M) ⊗ᴸ K ⟶ RSheafHom(RSheafHom(K, L), M)` is an
+isomorphism. -/
 theorem isIso_derivedSheafHomEvaluation_of_isPerfect
-    (K L M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+    (K L M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))
     (hK : X.IsPerfect K) :
     IsIso (derivedSheafHomEvaluation X T Hd K L M) := by
   obtain ⟨E, hE, ⟨eE⟩⟩ := hK
   obtain ⟨ι, V, hV, hP⟩ := exists_coversTop_isStrictlyPerfect_of_isPerfectComplex X E hE
   obtain ⟨A, fA, hAkf, hAflat, hAq, hAepi, hArestr⟩ :=
     DCAG.SheafOfModules.KFlatRestriction.exists_kFlatResolution_restriction_forall X.O E
+  have : IsIso (DerivedCategory.Q.map fA) := (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 hAq
   refine isIso_derivedSheafHomEvaluation_of_coversTop X T Hd K L M hAkf
-    (asIsoQMap hAq ≪≫ eE) (kInjectiveModelIso X L) (kInjectiveModelIso X M) hV ?_
+    (asIso (DerivedCategory.Q.map fA) ≪≫ eE) (kInjectiveModelIso X L) (kInjectiveModelIso X M) hV ?_
   intro i
-  let : HasSheafify (X.over (V i)).J AddCommGrpCat.{u} :=
-    show HasSheafify (X.J.over (V i)) AddCommGrpCat.{u} from inferInstance
-  let : (X.over (V i)).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    show (X.J.over (V i)).WEqualsLocallyBijective AddCommGrpCat.{u} from inferInstance
   obtain ⟨P, hPsp, q, hq⟩ := hP i
-  have : (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-      (V i)).PreservesHomology :=
+  have : (SheafOfModules.overFunctor.{u} (ringSheaf X.O) (V i)).PreservesHomology :=
     DCAG.SheafOfModules.preservesHomology_overFunctor (V i)
-  have hKi (N : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+  have hKi (N : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
       [N.IsKInjective] :
       (show CochainComplex (SheafOfModules.{u}
-        (DCAG.SheafOfModules.Tensor.ringSheaf (X.over (V i)).O)) ℤ from
+        (ringSheaf (X.over (V i)).O)) ℤ from
         restrictComplex X N (V i)).IsKInjective :=
     DCAG.Cohomology.Localization.isKInjective_over X.J
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) (V i) N
+      (ringSheaf X.O) (V i) N
   have := hKi (kInjectiveModel X L)
   have := hKi (kInjectiveModel X M)
-  let := DCAG.SheafOfModules.Tensor.sheafTensor_obj_additive.{u, u, u, u, u}
-    (X.over (V i)).O
+  have : IsIso (DerivedCategory.Q.map q) :=
+    (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 inferInstance
+  let e := asIso (DerivedCategory.Q.map q)
+  have : IsIso (DerivedCategory.Q.map (restrictComplexMap X (V i) fA)) :=
+    (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 inferInstance
   exact quasiIso_evaluationMap_of_quasiIsoModels (X.over (V i))
     (kFlat_of_isStrictlyPerfect (X.over (V i)) P hPsp) (hArestr (V i))
-    (asIsoQMap hq ≪≫ (asIsoQMap (inferInstance : QuasiIso (restrictComplexMap X (V i) fA))).symm)
+    (e ≪≫ (asIso (DerivedCategory.Q.map (restrictComplexMap X (V i) fA))).symm)
     (quasiIso_evaluationMap_of_isStrictlyPerfect (X.over (V i)) P _ _ hPsp)
 
 omit [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
-/-- **The bidual map of a perfect object is an isomorphism.** For a perfect object
-`K` of `D(O)` the canonical map
-
-`K ⟶ (K^∨)^∨`
-
-of `AlgebraicGeometry.RingedSite.derivedBidual` is an isomorphism, where `K^∨` is the derived
-dual `RSheafHom(K, O)`. -/
-@[stacks 08JJ "the canonical map `K ⟶ (K^∨)^∨` is an isomorphism for a perfect object `K` of \
-`D(O)`, where `K^∨` is the derived dual `RSheafHom_O(K, O)`; this is one of the four assertions \
-of the tag, and the hypothesis is perfection of `K` alone"]
+/-- For `K` perfect the canonical map `K ⟶ (K^∨)^∨` is an isomorphism, where `K^∨` is
+`RSheafHom(K, O)`. -/
+@[stacks 08JJ "the canonical map `K ⟶ (K^∨)^∨` is an isomorphism for perfect `K`"]
 theorem isIso_derivedBidual_of_isPerfect
-    (K : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+    (K : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))
     (hK : X.IsPerfect K) :
     IsIso (derivedBidual X T K) :=
   (isIso_derivedBidual_iff X T K).2

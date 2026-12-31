@@ -2,50 +2,68 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TopDegreeBaseChange/CohomologyDirectSums.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.TopDegreeBaseChange.CoproductsFromFiltered
-public import Preliminaries.CohomologyOfSheaves.FilteredColimits.ModuleCohomologyDeltaFunctor
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Sites.EpiMono
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.Categories.Abelian.DeltaFunctor.FilteredColimit
+public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
+public import Preliminaries.CohomologyOfSheaves.CechVanishingCriteria.OnABasis
 public import Preliminaries.CohomologyOfSheaves.FilteredColimits.CohomologyOverAQuasiCompactOpen
+public import Preliminaries.CohomologyOfSheaves.FilteredColimits.ModuleCohomologyDeltaFunctor
+public import Preliminaries.CohomologyOfSheaves.FilteredColimits.SectionsOverAQuasiCompactOpen
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.Restriction
+public import Preliminaries.SitesAndSheaves.QuasiCompact.ObjectsAndColimits
+public import Preliminaries.Topology.Bases.QuasiCompactOpens
+public import SchemeTheory.CohomologyOfSchemes.TopDegreeBaseChange.CoproductsFromFiltered
 
 /-!
-# Cohomology over a quasi-compact open commutes with direct sums
+# Cohomology over a compact open and direct sums
 
-[Stacks, Tag 01FF] says that on a ringed space with a basis of quasi-compact opens whose
-pairwise intersections are quasi-compact, cohomology over a quasi-compact open commutes with
-*directed* colimits of sheaves of modules. The proof of [Stacks, Tag 0EX3] (b) cites it for
-"commutes with *direct sums*", which is a different statement: a coproduct is not a directed
-colimit, it is the directed colimit of its finite sub-coproducts.
-
-This file supplies the direct-sum form. The cohomology functors are additive — which is not an
-instance anywhere, and is read off the `δ`-functor structure of
-`DCAG.Cohomology.ModuleDelta.cohomologyDeltaFunctor` — so they preserve finite coproducts, and
-`DCAG.CoproductsFromFiltered.preservesColimitsOfShape_discrete` promotes that together with
-Tag 01FF to preservation of arbitrary coproducts.
+Let `X` be a ringed space with a basis of compact opens whose intersections are compact.  The
+cohomology of modules over a compact open commutes with filtered colimits and with direct sums.
 
 ## Main results
 
-* `DCAG.Cohomology.DirectSum.additive_Hfunctor`: the cohomology functor `H^q(U, -)` is
-  additive.
-* `DCAG.Cohomology.DirectSum.preservesColimitsOfShape_Hfunctor_of_isFiltered`: [Stacks, Tag
-  01FF] as preservation of filtered colimits rather than as invertibility of the canonical map.
-* `DCAG.Cohomology.DirectSum.preservesColimitsOfShape_discrete_Hfunctor`: **cohomology over a
-  quasi-compact open commutes with arbitrary direct sums.**
-
-## Implementation notes
-
-The tag attribute of [Stacks, Tag 01FF] is **withheld**: the tag states the directed-system
-form, which is already carried by
-`DCAG.Cohomology.Vanishing.isIso_colimit_post_Hfunctor_of_isCompact`, and the statements here
-are consequences of it with an extra additivity input rather than members of a covering set for
-it.
+* `preservesColimitsOfShape_Hfunctor_of_isFiltered`: the statement for filtered colimits.
+* `preservesColimitsOfShape_discrete_Hfunctor`: the statement for direct sums.
 
 ## References
 
-* [Stacks Project, Tag 01FF](https://stacks.math.columbia.edu/tag/01FF)
-* [Stacks Project, Tag 0EX3](https://stacks.math.columbia.edu/tag/0EX3)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 01FF
 -/
 
 @[expose] public section
@@ -62,37 +80,24 @@ variable {X : Type u} [TopologicalSpace X]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
   [EnoughInjectives (SheafOfModules.{u} R)]
 
-/-- **The cohomology functor `H^q(U, -)` is additive.** It is a right derived functor of an
-additive functor, which Mathlib does not record as additive; what does record it is the
-`δ`-functor `DCAG.Cohomology.ModuleDelta.cohomologyDeltaFunctor`, whose degree-`q` component
-is `H^q(U, -)` by definition and whose additivity is one of its fields. -/
+/-- The functor `H^q(U, -)` is additive. -/
 theorem additive_Hfunctor (U : Opens X) (q : ℕ) : (Hfunctor R U q).Additive :=
   (ModuleDelta.cohomologyDeltaFunctor R U).additive q
 
 attribute [local instance] additive_Hfunctor
 
-/-- **[Stacks, Tag 01FF] as a preservation statement.** On a ringed space with a basis of
-quasi-compact opens whose pairwise intersections are quasi-compact, cohomology over a
-quasi-compact open preserves filtered colimits. This is
-`DCAG.Cohomology.Vanishing.isIso_colimit_post_Hfunctor_of_isCompact` read through
-`CategoryTheory.Limits.preservesColimit_of_isIso_post`. -/
+/-- The cohomology of modules over a compact open commutes with filtered colimits. -/
 theorem preservesColimitsOfShape_Hfunctor_of_isFiltered
     (hBasis : PrespectralSpace X) (hInter : QuasiSeparatedSpace X)
     (U : Opens X) (hU : IsCompact (U : Set X)) (q : ℕ)
     (I : Type u) [SmallCategory I] [IsFiltered I] :
     PreservesColimitsOfShape I (Hfunctor R U q) :=
-  ⟨fun {F} =>
+  ⟨fun {F} ↦
     have : IsIso (colimit.post F (Hfunctor R U q)) :=
-      Vanishing.isIso_colimit_post_Hfunctor_of_isCompact R hBasis hInter F U hU q
+      Vanishing.isIso_colimit_post_Hfunctor_of_isCompact R F U hU q
     preservesColimit_of_isIso_post (F := F) (G := Hfunctor R U q)⟩
 
-/-- **Cohomology over a quasi-compact open commutes with arbitrary direct sums.** The
-hypotheses are those of [Stacks, Tag 01FF]; the direct sums come from its directed colimits
-through `DCAG.CoproductsFromFiltered.preservesColimitsOfShape_discrete`, additivity supplying
-the finite coproducts.
-
-This is the input the proof of [Stacks, Tag 0EX3] (b) needs from Tag 01FF in order to run
-`DCAG.EilenbergWatts.iso`, which asks for direct sums and not for directed colimits. -/
+/-- The cohomology of modules over a compact open commutes with direct sums. -/
 theorem preservesColimitsOfShape_discrete_Hfunctor
     (hBasis : PrespectralSpace X) (hInter : QuasiSeparatedSpace X)
     (U : Opens X) (hU : IsCompact (U : Set X)) (q : ℕ) (J : Type u) :
@@ -102,5 +107,3 @@ theorem preservesColimitsOfShape_discrete_Hfunctor
   CoproductsFromFiltered.preservesColimitsOfShape_discrete (Hfunctor R U q)
 
 end DCAG.Cohomology.DirectSum
-
-end

@@ -2,60 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/RegularSectionIntegral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
+public import SchemeTheory.PropertiesOfSchemes.Stalk
+public import SchemeTheory.Schemes.TorsionQuasicoherent.Local
 public import SchemeTheory.Divisors.TorsionQuasicoherent.Basic
 public import SchemeTheory.Divisors.ZeroSchemeRegular
 
 /-!
-# A nonzero section of an invertible module on an integral scheme is regular
+# Sections of invertible modules on integral schemes
 
-Let `X` be an integral scheme and `L` an invertible `𝒪_X`-module. This file proves that a
-global section of `L` that is nonzero is a nonzerodivisor, that is, that multiplication by it
-is a monomorphism `𝒪_X ⟶ L` in the sense of [Stacks, Tag 01WY].
+Let `L` be an invertible module on an integral scheme `X`. A nonzero global section of `L` is
+regular, and its zero scheme is an effective Cartier divisor. A global section that vanishes on a
+nonempty open is zero.
 
 ## Main results
 
-* `AlgebraicGeometry.eq_zero_of_map_le_top_eq_zero_of_isIntegral`: a global section of `L` whose
-  restriction to one nonempty open vanishes is zero.
-* `AlgebraicGeometry.eq_of_smul_map_le_top_eq_of_isIntegral`: multiplication by a nonzero global
-  section of `L` is injective on the sections of the structure sheaf over every open.
-* `AlgebraicGeometry.isRegularSection_of_eval_top_ne_zero`: a nonzero global section of `L` is a
-  nonzerodivisor.
-* `AlgebraicGeometry.isEffectiveCartierDivisor_zeroScheme_of_ne_zero`: the zero scheme of a
-  nonzero global section of `L` is an effective Cartier divisor.
-
-## Implementation notes
-
-The three statements are proved in that order, and the second two are the nonzerodivisor
-argument of `AlgebraicGeometry.isEffectiveCartierDivisor_zeroScheme_iff_isRegularSection` with
-the source of the cancellation changed. There, on a trivializing affine open `U` with
-`e : Γ(L, U) ≃ₗ Γ(X, U)`, the coordinate `a = e (s|_U)` has nonzerodivisor germs because the
-zero scheme of `s` is an effective Cartier divisor. Here `Γ(X, U)` is a domain, by
-`AlgebraicGeometry.IsIntegral.component_integral` and the nonemptiness of `U`, and `a ≠ 0`, so
-the cancellation is `mul_right_cancel₀`. Nothing about divisors is used.
-
-So the mathematical content is confined to the first statement, and it is the one place where
-the module has to be invertible rather than merely quasi-coherent: the restriction maps of a
-quasi-coherent module on an integral scheme are not injective in general — a torsion module is
-the counterexample — and invertibility rules torsion out one trivializing open at a time. The
-generic point `η` lies in every nonempty open, so after intersecting a trivializing affine open
-`V` with the given nonempty open the germ of `s` at `η` vanishes on `V`; then
-`DCAG.AlgebraicGeometry.TorsionQuasicoherent.exists_ne_zero_smul_eq_zero`, which is the half
-of [Stacks, Tag 0AXR] stating that such a section is annihilated by a nonzero function, gives
-`b • s|_V = 0` with `b ≠ 0`, and `e` turns that into `b * a = 0` in the domain `Γ(X, V)`. Hence
-`s` dies on every trivializing affine open, and the opens of that kind cover `X`.
-
-Components of a global section are spelled as restrictions from `⊤`, never as `s.eval (.op U)`
-retyped at `Γ(L, U)`, for the reason `ZeroSchemeRegular.lean` gives: the retyping is erased by
-`simp`, which then loses the `Γ(X, U)`-module structure on `Γ(L, U)`.
-
-`AlgebraicGeometry.isEffectiveCartierDivisor_zeroScheme_of_ne_zero` is the same statement read
-through [Stacks, Tag 02OR] (4), and is stated for a global section in the form `Γ(L, ⊤)` rather
-than for an element of `L.sections`, because that is the form a section produced by a
-construction has; the compatible family of its restrictions is built inside the proof.
+* `AlgebraicGeometry.eq_zero_of_map_le_top_eq_zero_of_isIntegral`
+* `AlgebraicGeometry.isRegularSection_of_eval_top_ne_zero`
+* `AlgebraicGeometry.isEffectiveCartierDivisor_zeroScheme_of_ne_zero`
 
 ## References
 
@@ -74,12 +44,11 @@ universe u
 namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}} [IsIntegral X] (L : X.Modules)
-  [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
+  [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
 
 include L in
-/-- On a trivializing affine open of an integral scheme, a section of an invertible module whose
-germ at the generic point vanishes is zero: it is annihilated by a nonzero function, and its
-coordinate under the trivialization lives in a domain. -/
+/-- A section of `L` over an affine open on which `L` is trivial is zero if its germ at the generic
+point is. -/
 private theorem eq_zero_of_germ_genericPoint_eq_zero (U : X.affineOpens) [Nonempty U.1]
     (e : Γ(L, U.1) ≃ₗ[Γ(X, U.1)] Γ(X, U.1)) {s : Γ(L, U.1)}
     (hs : L.presheaf.germ U.1 (genericPoint X) (genericPoint_mem U.1) s = 0) :
@@ -92,10 +61,8 @@ private theorem eq_zero_of_germ_genericPoint_eq_zero (U : X.affineOpens) [Nonemp
   simpa using e.injective (by simpa using hes)
 
 include L in
-/-- **A global section of an invertible module on an integral scheme that dies on one nonempty
-open is zero.** The generic point lies in that open and in every trivializing affine open, so
-the section has vanishing germ at the generic point of each trivializing affine open and
-therefore vanishes on it; those opens cover the space. -/
+/-- A global section of an invertible module on an integral scheme is zero if it vanishes on a
+nonempty open. -/
 theorem eq_zero_of_map_le_top_eq_zero_of_isIntegral (s : Γ(L, ⊤)) {U : X.Opens} [Nonempty U]
     (hU : L.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op s = 0) : s = 0 := by
   have hUne : (U : Set X).Nonempty := Set.nonempty_coe_sort.mp ‹Nonempty U›
@@ -123,10 +90,8 @@ theorem eq_zero_of_map_le_top_eq_zero_of_isIntegral (s : Γ(L, ⊤)) {U : X.Open
     eq_zero_of_germ_genericPoint_eq_zero L V e hgerm, map_zero]
 
 include L in
-/-- **Cancelling a nonzero global section of an invertible module on an integral scheme.**
-Multiplication by such a section is injective on the sections of the structure sheaf over every
-open: on a trivializing affine open the identity becomes one in the domain `Γ(X, U)` with a
-nonzero factor to cancel. -/
+/-- Multiplication by a nonzero global section of an invertible module on an integral scheme is
+injective on the functions on every open. -/
 theorem eq_of_smul_map_le_top_eq_of_isIntegral (s : Γ(L, ⊤)) (hs : s ≠ 0)
     (T : X.Opens) {r t : Γ(X, T)}
     (hrt : r • L.presheaf.map (homOfLE (le_top : T ≤ ⊤)).op s =
@@ -141,7 +106,7 @@ theorem eq_of_smul_map_le_top_eq_of_isIntegral (s : Γ(L, ⊤)) (hs : s ≠ 0)
     intro h0
     refine hs (eq_zero_of_map_le_top_eq_zero_of_isIntegral L s (U := U.1) (e.injective ?_))
     rw [map_zero, ← hadef, h0]
-  have hres := congrArg (fun z : Γ(L, T) => L.presheaf.map (homOfLE hUT).op z) hrt
+  have hres := congrArg (fun z : Γ(L, T) ↦ L.presheaf.map (homOfLE hUT).op z) hrt
   simp only [Scheme.Modules.map_smul, Scheme.Modules.map_map_le_top L s hUT] at hres
   have hcoord (q : Γ(X, U.1)) :
       e (q • L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op s) = q * a := by
@@ -150,37 +115,31 @@ theorem eq_of_smul_map_le_top_eq_of_isIntegral (s : Γ(L, ⊤)) (hs : s ≠ 0)
       (X.presheaf.map (homOfLE hUT).op).hom t * a := by
     simpa only [hcoord] using congrArg e hres
   have : IsDomain Γ(X, U.1) := IsIntegral.component_integral U.1
-  rw [← congrArg (fun φ => φ r) (X.presheaf.germ_res (homOfLE hUT) x hxU),
-    ← congrArg (fun φ => φ t) (X.presheaf.germ_res (homOfLE hUT) x hxU)]
+  rw [← congrArg (fun φ ↦ φ r) (X.presheaf.germ_res (homOfLE hUT) x hxU),
+    ← congrArg (fun φ ↦ φ t) (X.presheaf.germ_res (homOfLE hUT) x hxU)]
   exact congrArg (X.presheaf.germ U.1 x hxU).hom (mul_right_cancel₀ ha hprod)
 
 include L in
-/-- **A nonzero global section of an invertible module on an integral scheme is a
-nonzerodivisor**, in the sense of [Stacks, Tag 01WY]: multiplication by it is a monomorphism
-`𝒪_X ⟶ L`. -/
+/-- A nonzero global section of an invertible module on an integral scheme is regular. -/
 theorem isRegularSection_of_eval_top_ne_zero (s : L.sections) (hs : s.eval (op ⊤) ≠ 0) :
     IsRegularSection X.sheaf.obj X.ringCatSheaf.property s := by
   have hreflect : Functor.ReflectsMonomorphisms (SheafOfModules.forget X.ringCatSheaf) :=
     Functor.reflectsMonomorphisms_of_faithful _
   refine hreflect.reflects (L.unitHomEquiv.symm s) ?_
-  refine PresheafOfModules.mono_of_injective fun T r t hrt => ?_
+  refine PresheafOfModules.mono_of_injective fun T r t hrt ↦ ?_
   refine eq_of_smul_map_le_top_eq_of_isIntegral L (s.eval (op ⊤)) hs T.unop ?_
   rwa [← Scheme.Modules.unitHomEquiv_symm_app_apply L s T.unop r,
     ← Scheme.Modules.unitHomEquiv_symm_app_apply L s T.unop t]
 
 include L in
-/-- **The zero scheme of a nonzero global section of an invertible module on an integral scheme
-is an effective Cartier divisor.** The section is a nonzerodivisor, and the zero scheme of a
-nonzerodivisor section is an effective Cartier divisor by [Stacks, Tag 02OR] (4). -/
+/-- The zero scheme of a nonzero global section of an invertible module on an integral scheme is an
+effective Cartier divisor. -/
 theorem isEffectiveCartierDivisor_zeroScheme_of_ne_zero (s : Γ(L, ⊤)) (hs : s ≠ 0) :
     DCAG.Divisors.IsEffectiveCartierDivisor (zeroScheme X L s) := by
   let t : L.sections := L.val.sectionsMk
-    (fun U => L.val.map (homOfLE (show U.unop ≤ ⊤ from le_top)).op s) (by
+    (fun U ↦ L.val.map (homOfLE (show U.unop ≤ ⊤ from le_top)).op s) (by
       intro U V f
-      change L.presheaf.map f (L.presheaf.map (homOfLE le_top).op s) =
-        L.presheaf.map (homOfLE le_top).op s
-      rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
-      rfl)
+      exact (ConcreteCategory.congr_hom (L.presheaf.map_comp (homOfLE le_top).op f) s).symm)
   have heval : t.eval (op ⊤) = s := by
     change L.presheaf.map (𝟙 (op ⊤)) s = s
     simp

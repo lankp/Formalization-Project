@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/PerfectEtaleLocalSliceRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
@@ -12,39 +12,32 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.Ma
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtalePostcompCocontinuous
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectEtaleLocal
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleStructureSheafPerfect
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectnessAlongACocontinuousFunctor
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleEquivalence
 public import Preliminaries.ModulesOnSites.Sheaf.SiteEquivalenceTransport
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
 
 /-!
-# Perfectness on an algebraic space is local for the étale topology, through slice restriction
+# Perfect complexes on an algebraic space are étale local
 
-Let `S` be a scheme and `X` an algebraic space over `S`.  Perfect objects of `D(𝒪_X)`, in the
-sense of Stacks 08G5 on the small étale ringed site, behave as the source uses them throughout
-Derived Categories of Spaces:
+For an étale morphism `f : Y ⟶ X` and an étale chart `V` of `Y`, the slices of the small étale sites
+of `Y` and `X` at `V` are equivalent, and so are the modules on them. So a complex on `X` is perfect
+if its restrictions to the members of an étale covering are.
 
-* the restriction of a perfect object along an étale morphism `f : U ⟶ X` is perfect;
-* an object whose restrictions to the members of an étale covering `{U_i ⟶ X}` are perfect is
-  perfect; in particular perfectness may be checked on the two members of an elementary
-  distinguished square, which is the form in which Stacks 08HK, 09IV and 08HB use it.
+## Main definitions
 
-The source treats both as evident ("being perfect is local on `X_étale`").  The library's
-statement of the local nature of perfectness, `AlgebraicGeometry.RingedSite.isPerfect_of_locally`,
-is stated for a `RingedSite.{u, u, 0}` and does not reach the small étale ringed site of an
-algebraic space, which is a `RingedSite.{u + 1, u, u}`; the general-universe forms used here are
-`AlgebraicGeometry.RingedSite.isPerfect_mapDerivedCategory_of_isCocontinuous_of_sliceFunctors` and
-`AlgebraicGeometry.RingedSite.isPerfect_of_forall_isPerfect_mapDerivedCategory`.
-
-The comparison between a slice of the small étale site of `U` at a chart `V` and the slice of
-the small étale site of `X` at the composite chart is the slice form of Stacks 04M0,
-`AlgebraicGeometry.Space.smallEtaleRingedSitePostcompOverEquivalence`.  Restriction of modules
-along it matches the structure sheaves and commutes with restriction to slices on the nose, so
-the squares the transfer principles ask for are identities.
+* `AlgebraicGeometry.Space.etaleSliceRestriction`,
+  `AlgebraicGeometry.Space.etaleSliceRestrictionEquivalence`: the equivalence of the modules on the
+  slices.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.etaleSliceRestrictionEquivalence`: restriction of modules along the
-  slice form of Stacks 04M0 is an equivalence (restriction along an étale morphism preserving
-  perfectness is `AlgebraicGeometry.Space.isPerfect_etaleModulePullback_standard`).
 * `AlgebraicGeometry.Space.isPerfect_of_isEtaleCovering`: perfectness descends along an étale
   covering.
 
@@ -72,9 +65,9 @@ section Slice
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- Restriction of modules from the slice of the small étale site of `Y` at the composite chart
-`f ∘ V` to the slice of the small étale site of `X` at the chart `V`, along the slice form of
-Stacks 04M0.  The structure sheaves agree on the nose, so no change of scalars occurs. -/
+/-- Let `f` be an étale morphism of algebraic spaces and `V` an étale chart of its source. The
+functor from modules on the slice of the site of the target at `V` to modules on the slice of the
+site of the source. -/
 abbrev etaleSliceRestriction (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf
@@ -85,8 +78,7 @@ abbrev etaleSliceRestriction (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
   SheafOfModules.pushforward
     (F := (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).functor) (𝟙 _)
 
-/-- The restriction of modules along the slice form of Stacks 04M0 is an equivalence: it is the
-reindexing of modules along an equivalence of sites. -/
+/-- The functor `etaleSliceRestriction` as an equivalence. -/
 def etaleSliceRestrictionEquivalence (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf
@@ -99,47 +91,44 @@ def etaleSliceRestrictionEquivalence (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).over
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj V))
 
-/-- The slice restriction `AlgebraicGeometry.Space.etaleSliceRestriction` is additive. -/
+/-- The functor `etaleSliceRestriction` is additive. -/
 instance etaleSliceRestriction_additive (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     (etaleSliceRestriction B S hS f hf V).Additive :=
   inferInstanceAs (SheafOfModules.pushforward
     (F := (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).functor) (𝟙 _)).Additive
 
-/-- The slice restriction `AlgebraicGeometry.Space.etaleSliceRestriction` is an equivalence. -/
+/-- The functor `etaleSliceRestriction` is an equivalence. -/
 instance etaleSliceRestriction_isEquivalence (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     (etaleSliceRestriction B S hS f hf V).IsEquivalence :=
   inferInstanceAs (etaleSliceRestrictionEquivalence B S hS f hf V).functor.IsEquivalence
 
-/-- The slice restriction `AlgebraicGeometry.Space.etaleSliceRestriction` preserves finite
-limits. -/
+/-- The functor `etaleSliceRestriction` preserves finite limits. -/
 instance etaleSliceRestriction_preservesFiniteLimits (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     PreservesFiniteLimits (etaleSliceRestriction B S hS f hf V) :=
   inferInstance
 
-/-- The slice restriction `AlgebraicGeometry.Space.etaleSliceRestriction` preserves finite
-colimits. -/
+/-- The functor `etaleSliceRestriction` preserves finite colimits. -/
 instance etaleSliceRestriction_preservesFiniteColimits (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     PreservesFiniteColimits (etaleSliceRestriction B S hS f hf V) :=
   inferInstance
 
-/-- The inverse of the slice restriction. -/
+/-- The inverse of the equivalence `etaleSliceRestriction`. -/
 abbrev etaleSliceExtension (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :=
   (etaleSliceRestrictionEquivalence B S hS f hf V).inverse
 
-/-- The inverse `AlgebraicGeometry.Space.etaleSliceExtension` of the slice restriction is
-additive. -/
+/-- The functor `etaleSliceExtension` is additive. -/
 instance etaleSliceExtension_additive (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     (etaleSliceExtension B S hS f hf V).Additive :=
   Functor.additive_of_preserves_binary_products _
 
-/-- Restricting an `𝒪_Y`-module to the slice at `f ∘ V` and then along the slice comparison is
-restricting its étale pullback to the slice at `V`; the two are equal. -/
+/-- The restriction of a module to the slice of the target at `V`, followed by
+`etaleSliceRestriction`, is the restriction of its étale pullback to the slice at `V`. -/
 def etaleSliceRestrictionSquare (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     SheafOfModules.overFunctor.{u}
@@ -151,7 +140,7 @@ def etaleSliceRestrictionSquare (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
           (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) V :=
   Iso.refl _
 
-/-- The slice restriction carries the unit to the unit, on the nose. -/
+/-- The functor `etaleSliceRestriction` maps the structure sheaf to the structure sheaf. -/
 def etaleSliceRestrictionUnitIso (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     (etaleSliceRestriction B S hS f hf V).obj (SheafOfModules.unit _) ≅
@@ -162,8 +151,7 @@ end Slice
 
 /-! ### Restriction along an étale morphism -/
 
-/-- Postcomposition with an étale morphism is cocontinuous for the topologies of the small étale
-ringed sites. -/
+/-- The functor of small étale sites given by composition with an étale morphism is cocontinuous. -/
 instance smallEtaleRingedSitePostcomp_isCocontinuous {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (smallEtaleRingedSitePostcomp B S hS f hf).IsCocontinuous
@@ -177,9 +165,8 @@ section Descent
 variable {I : Type} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B S hS)
   (f : ∀ i, Yi i ⟶ X) (hf : ∀ i, IsEtale B S hS (f i).hom)
 
-/-- **Perfectness descends along an étale covering.**  Let `{f_i : U_i ⟶ X}` be an étale covering
-of an algebraic space `X` and `E` an object of `D(𝒪_X)`.  If every restriction `E|_{U_i}` is
-perfect, then `E` is perfect. -/
+/-- Let `{f_i : U_i ⟶ X}` be an étale covering of an algebraic space and `E` in `D(𝒪_X)`. If every
+restriction `E|_{U_i}` is perfect, then `E` is perfect. -/
 theorem isPerfect_of_isEtaleCovering
     (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))

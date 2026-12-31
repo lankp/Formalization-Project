@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorPowerConstraints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
 public import Mathlib.RingTheory.Nilpotent.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandSheafify
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
@@ -14,22 +16,39 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # The commutativity constraint on the tensor powers of an invertible sheaf of modules
 
-Let `O` be a sheaf of commutative rings on a site `(C, J)` and let `L` be an invertible sheaf of
-`O`-modules. We prove that the braiding `M ⊗_O M ≅ M ⊗_O M` of an invertible sheaf of modules
-with itself is the identity, so that the multiplication isomorphisms
-`L^{⊗ n} ⊗_O L^{⊗ n} ≅ L^{⊗ 2n}` satisfy the commutativity constraint.
+## Main definitions
+
+* `DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso`: tensoring a sheaf of modules on the right by
+  the structure sheaf gives it back: the right unit constraint of the presheaf tensor product,
+  followed by the counit of sheafification.
 
 ## Main results
 
-* `DCAG.SheafOfModules.tensorSheafBraiding_self_eq_refl`: the braiding `M ⊗_O M ≅ M ⊗_O M` of
-  an invertible sheaf of modules with itself is the identity.
-* `DCAG.SheafOfModules.exists_braiding_smul`: the braiding of an invertible sheaf of modules
-  with itself acts on sections as multiplication by a compatible family of scalars.
-* `DCAG.SheafOfModules.eq_zero_of_dualBasis_smul_tmul_self` and
-  `DCAG.SheafOfModules.eq_one_of_dualBasis_smul_tmul_self`: a scalar which fixes the symmetric
-  square `x k ⊗ x k` of every member of a dual basis for a pairing `ψ : M ⊗ N ⟶ R` is `1`.
-* `DCAG.SheafOfModules.exists_dualBasis_cover`: a locally surjective pairing of presheaves of
-  modules admits a dual basis on a covering of every object.
+* `DCAG.SheafOfModules.eq_zero_of_mul_sq_eq_zero`: if an element `δ` of a commutative ring
+  annihilates the square of every member of a finite family of elements which sum to `1`, then `δ =
+  0`.
+* `DCAG.SheafOfModules.eq_zero_of_dualBasis_smul_tmul_self`: Let `ψ : M ⊗ N → R` be a pairing
+  admitting a dual basis `x`, `y`, i.e. one with `∑ ψ (x k ⊗ y k) = 1`.
+* `DCAG.SheafOfModules.eq_one_of_dualBasis_smul_tmul_self`: a scalar fixing the symmetric square `x
+  k ⊗ x k` of every member of a dual basis `x`, `y` for a pairing `ψ : M ⊗ N → R` is `1`.
+* `DCAG.SheafOfModules.exists_sieve_forall`: a finite family of covering sieves is refined by a
+  single covering sieve.
+* `DCAG.SheafOfModules.commRingTensorSheafificationStructureSheafObj`: the sections of
+  `DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO'` form a commutative ring.
+* `DCAG.SheafOfModules.sheafify_map_toSheafify_app`: sheafifying a morphism of presheaves of modules
+  acts on the sections in the image of the sheafification unit by acting on their preimages.
+* `DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso_hom_app`: the value of
+  `tensorLeftFunctorObjUnitIso` on the image of a pure tensor `s ⊗ r` under the sheafification unit
+  is the scalar multiple `r • s`.
+* `DCAG.SheafOfModules.exists_smul_of_isInvertible`: an endomorphism of an invertible sheaf of
+  modules is multiplication by a compatible family of sections of the structure sheaf.
+* `DCAG.SheafOfModules.exists_braiding_smul`: the braiding of an invertible sheaf of modules with
+  itself is multiplication by a compatible family of sections of the structure sheaf.
+* `DCAG.SheafOfModules.exists_dualBasis_cover`: on a covering of any object, a locally surjective
+  pairing of presheaves of modules admits a dual basis: finitely many sections of each factor whose
+  pairings sum to `1`.
+* `DCAG.SheafOfModules.tensorSheafBraiding_self_eq_refl`: the braiding of an invertible sheaf of
+  modules with itself is the identity.
 
 ## References
 
@@ -74,9 +93,8 @@ theorem eq_zero_of_mul_sq_eq_zero {R : Type*} [CommRing R] {n : ℕ} (c : Fin n 
     exact h i
   simpa using hle h3
 
-/-- Let `ψ : M ⊗ N → R` be a pairing admitting a dual basis `x`, `y`, i.e. one with
-`∑ ψ (x k ⊗ y k) = 1`. If a scalar `δ` annihilates the symmetric square `x k ⊗ x k` of every
-member of the dual basis, then `δ = 0`. -/
+/-- Let `ψ : M ⊗ N → R` be a pairing admitting a dual basis `x`, `y`, i.e. one with `∑ ψ (x k ⊗ y k)
+= 1`. -/
 theorem eq_zero_of_dualBasis_smul_tmul_self {R : Type*} [CommRing R] {M N : Type*}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (ψ : M ⊗[R] N →ₗ[R] R) {n : ℕ} (x : Fin n → M) (y : Fin n → N)
@@ -91,8 +109,8 @@ theorem eq_zero_of_dualBasis_smul_tmul_self {R : Type*} [CommRing R] {M N : Type
     simp [hg, hφ, TensorProduct.lid_tmul, smul_eq_mul]
   rwa [h1, smul_eq_mul, ← pow_two] at h0
 
-/-- A scalar fixing the symmetric square `x k ⊗ x k` of every member of a dual basis `x`, `y` for
-a pairing `ψ : M ⊗ N → R` is `1`. -/
+/-- A scalar fixing the symmetric square `x k ⊗ x k` of every member of a dual basis `x`, `y` for a
+pairing `ψ : M ⊗ N → R` is `1`. -/
 theorem eq_one_of_dualBasis_smul_tmul_self {R : Type*} [CommRing R] {M N : Type*}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (ψ : M ⊗[R] N →ₗ[R] R) {n : ℕ} (x : Fin n → M) (y : Fin n → N)
@@ -144,8 +162,8 @@ theorem sheafify_map_toSheafify_app
   congrArg (fun φ ↦ φ.app X a)
     ((TensorSheafification.sheafifyAdjunction O hO).unit.naturality f).symm
 
-/-- Tensoring a sheaf of modules on the right by the structure sheaf gives it back: the right
-unit constraint of the presheaf tensor product, followed by the counit of sheafification. -/
+/-- Tensoring a sheaf of modules on the right by the structure sheaf gives it back: the right unit
+constraint of the presheaf tensor product, followed by the counit of sheafification. -/
 noncomputable def tensorLeftFunctorObjUnitIso
     (P : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
@@ -181,68 +199,56 @@ theorem tensorLeftFunctorObjUnitIso_hom_app
           ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩) P)).trans
       (ModuleCat.MonoidalCategory.rightUnitor_hom_apply s r))
 
-/-- The braiding of an invertible sheaf of modules with itself acts on sections as
-multiplication by a compatible family of sections of the structure sheaf. -/
-theorem exists_braiding_smul (M : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
-    [IsInvertible O hO M] :
-    ∃ c : ∀ X : Cᵒᵖ, (TensorSheafification.structureSheaf O hO).obj.obj X,
-      (∀ {X Y : Cᵒᵖ} (f : X ⟶ Y),
-          (TensorSheafification.structureSheaf O hO).obj.map f (c X) = c Y) ∧
-        ∀ (X : Cᵒᵖ) (s : ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} (J := J)
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat
-        RingCat) hO⟩).obj (M)).obj (M))).val.obj X),
-          (tensorSheafBraiding O hO M M).hom.val.app X s =
-            @HSMul.hSMul ((DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} (J := J)
-              ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).obj.obj X)
-              _ _ _ (c X) s := by
-  let : IsInvertible O hO ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} (J := J)
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).obj (M)).obj
-        (M))) :=
-    isInvertible_tensorSheaf O hO M M
-  set P : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO) :=
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} (J := J)
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).obj M).obj M
-  set F := (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).obj P
+/-- The structure sheaf as a sheaf of rings. -/
+local notation "𝒮" => TensorSheafification.structureSheaf O hO
+
+/-- The structure sheaf as a sheaf of commutative rings. -/
+local notation "𝓡" =>
+  (ObjectProperty.FullSubcategory.mk O
+    (Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO) : Sheaf J CommRingCat)
+
+/-- An endomorphism of an invertible sheaf of modules is multiplication by a compatible family of
+sections of the structure sheaf. -/
+theorem exists_smul_of_isInvertible (P : SheafOfModules.{w} 𝒮) [IsInvertible O hO P] (φ : P ⟶ P) :
+    ∃ c : ∀ X : Cᵒᵖ, (𝒮).obj.obj X,
+      (∀ {X Y : Cᵒᵖ} (f : X ⟶ Y), (𝒮).obj.map f (c X) = c Y) ∧
+        ∀ (X : Cᵒᵖ) (s : P.val.obj X), φ.val.app X s = c X • s := by
+  set F := (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} 𝓡).obj P
   set κ := tensorLeftFunctorObjUnitIso O hO P
-  set e := F.preimage (κ.hom ≫ (tensorSheafBraiding O hO M M).hom ≫ κ.inv) with hedef
-  have key : F.map e ≫ κ.hom = κ.hom ≫ (tensorSheafBraiding O hO M M).hom := by
-    refine (congrArg (fun morphism => morphism ≫ κ.hom)
-      (F.map_preimage (κ.hom ≫ (tensorSheafBraiding O hO M M).hom ≫ κ.inv))).trans ?_
-    exact (Category.assoc κ.hom ((tensorSheafBraiding O hO M M).hom ≫ κ.inv) κ.hom).trans
-      (congrArg (fun morphism => κ.hom ≫ morphism)
-        ((Category.assoc (tensorSheafBraiding O hO M M).hom κ.inv κ.hom).trans
-          ((congrArg (fun morphism => (tensorSheafBraiding O hO M M).hom ≫ morphism)
-            κ.inv_hom_id).trans (Category.comp_id _))))
-  refine ⟨fun X ↦ e.val.app X (1 : (TensorSheafification.structureSheaf O hO).obj.obj X),
-    fun {X Y} f ↦ ?_, fun X s ↦ ?_⟩
-  · exact (PresheafOfModules.naturality_apply e.val f
-      (1 : (TensorSheafification.structureSheaf O hO).obj.obj X)).symm.trans
-        (congrArg (e.val.app Y) (PresheafOfModules.unit_map_one _ f))
-  · have hRHS : (κ.hom ≫ (tensorSheafBraiding O hO M M).hom).val.app X
-        (((Tensor.sheafificationAdjunction
-          ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).unit.app
-          (P.val ⊗ 𝟙_ (PresheafOfModules.{w} (TensorSheafification.structureSheaf O hO).obj))).app X
-            (s ⊗ₜ (1 : (TensorSheafification.structureSheaf O hO).obj.obj X))) =
-        (tensorSheafBraiding O hO M M).hom.val.app X s :=
-      congrArg (fun z ↦ (tensorSheafBraiding O hO M M).hom.val.app X z)
+  set e := F.preimage (κ.hom ≫ φ ≫ κ.inv)
+  have key : F.map e ≫ κ.hom = κ.hom ≫ φ :=
+    (Iso.eq_comp_inv κ).1 ((F.map_preimage _).trans (Category.assoc _ _ _).symm)
+  refine ⟨fun X ↦ e.val.app X (1 : (𝒮).obj.obj X), fun {X Y} f ↦ ?_, fun X s ↦ ?_⟩
+  · exact (PresheafOfModules.naturality_apply e.val f (1 : (𝒮).obj.obj X)).symm.trans
+      (congrArg (e.val.app Y) (PresheafOfModules.unit_map_one _ f))
+  · have hs : (κ.hom ≫ φ).val.app X (((Tensor.sheafificationAdjunction 𝓡).unit.app
+        (P.val ⊗ 𝟙_ (PresheafOfModules.{w} (𝒮).obj))).app X (s ⊗ₜ (1 : (𝒮).obj.obj X))) =
+        φ.val.app X s :=
+      congrArg (fun z ↦ φ.val.app X z)
         ((tensorLeftFunctorObjUnitIso_hom_app O hO P X s 1).trans
           ((P.val.obj X).isModule.one_smul s))
-    refine hRHS.symm.trans ((congrArg (fun φ ↦ φ.val.app X
-      (((Tensor.sheafificationAdjunction
-        ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).unit.app
-        (P.val ⊗ 𝟙_ (PresheafOfModules.{w} (TensorSheafification.structureSheaf O hO).obj))).app X
-          (s ⊗ₜ (1 : (TensorSheafification.structureSheaf O hO).obj.obj X)))) key).symm.trans ?_)
-    exact (congrArg (fun z ↦ κ.hom.val.app X z)
-        (Tensor.unit_naturality_apply
-          (R := ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩)
-          (P.val ◁ e.val) X
-          (s ⊗ₜ (1 : (TensorSheafification.structureSheaf O hO).obj.obj X)))).trans
+    refine hs.symm.trans ((congrArg (fun f ↦ f.val.app X (((Tensor.sheafificationAdjunction
+      𝓡).unit.app (P.val ⊗ 𝟙_ (PresheafOfModules.{w} (𝒮).obj))).app X
+        (s ⊗ₜ (1 : (𝒮).obj.obj X)))) key).symm.trans ?_)
+    exact (congrArg (fun z ↦ κ.hom.val.app X z) (Tensor.unit_naturality_apply (R := 𝓡)
+      (P.val ◁ e.val) X (s ⊗ₜ (1 : (𝒮).obj.obj X)))).trans
       (tensorLeftFunctorObjUnitIso_hom_app O hO P X s _)
 
+/-- The braiding of an invertible sheaf of modules with itself is multiplication by a compatible
+family of sections of the structure sheaf. -/
+theorem exists_braiding_smul (M : SheafOfModules.{w} 𝒮) [IsInvertible O hO M] :
+    ∃ c : ∀ X : Cᵒᵖ, (𝒮).obj.obj X,
+      (∀ {X Y : Cᵒᵖ} (f : X ⟶ Y), (𝒮).obj.map f (c X) = c Y) ∧
+        ∀ (X : Cᵒᵖ) (s : (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} 𝓡).obj
+          M).obj M).val.obj X), (tensorSheafBraiding O hO M M).hom.val.app X s =
+            @HSMul.hSMul ((DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} 𝓡).obj.obj X)
+              _ _ _ (c X) s :=
+  have := tensorProduct_isInvertible O hO M M
+  exists_smul_of_isInvertible O hO _ (tensorSheafBraiding O hO M M).hom
+
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}] in
-/-- On a covering of any object, a locally surjective pairing of presheaves of modules admits a
-dual basis: finitely many sections of each factor whose pairings sum to `1`. -/
+/-- On a covering of any object, a locally surjective pairing of presheaves of modules admits a dual
+basis: finitely many sections of each factor whose pairings sum to `1`. -/
 theorem exists_dualBasis_cover
     {Lp Np : PresheafOfModules.{w} (ringPresheaf O)}
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (ringPresheaf O)))
@@ -259,83 +265,77 @@ theorem exists_dualBasis_cover
   exact (map_sum _ _ _).symm.trans ((congrArg (fun z ↦ ψ.app (op V) z) hxy).trans
     (ht.trans (PresheafOfModules.unit_map_one _ _)))
 
+/-- If the braiding of `M` with itself is multiplication by `c` over `X`, then `c • (a ⊗ a)` and `a
+⊗ a` have the same image in the tensor product sheaf. -/
+private theorem unit_app_smul_tmul_self {Mp : PresheafOfModules.{w} (𝒮).obj}
+    (hMp : Presheaf.IsSheaf J Mp.presheaf) {X : Cᵒᵖ} {c : (𝒮).obj.obj X}
+    (hc : ∀ s : (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} 𝓡).obj
+      (⟨Mp, hMp⟩ : SheafOfModules.{w} 𝒮)).obj (⟨Mp, hMp⟩ : SheafOfModules.{w} 𝒮)).val.obj X,
+        (tensorSheafBraiding O hO (⟨Mp, hMp⟩ : SheafOfModules.{w} 𝒮) ⟨Mp, hMp⟩).hom.val.app X s =
+          @HSMul.hSMul ((DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} 𝓡).obj.obj X) _ _ _ c s)
+    (a : Mp.obj X) :
+    ((Tensor.sheafificationAdjunction 𝓡).unit.app (Mp ⊗ Mp)).app X
+        (c • (a ⊗ₜ[(𝒮).obj.obj X] a)) =
+      ((Tensor.sheafificationAdjunction 𝓡).unit.app (Mp ⊗ Mp)).app X (a ⊗ₜ[(𝒮).obj.obj X] a) :=
+  ((((Tensor.sheafificationAdjunction 𝓡).unit.app (Mp ⊗ Mp)).app X).hom.map_smul c
+    (a ⊗ₜ[(𝒮).obj.obj X] a)).trans
+    ((hc (((Tensor.sheafificationAdjunction 𝓡).unit.app (Mp ⊗ Mp)).app X (a ⊗ₜ a))).symm.trans
+      (Tensor.unit_naturality_apply (R := 𝓡) (β_ Mp Mp).hom X (a ⊗ₜ a)))
+
+/-- Let `c` be a compatible family of sections of the structure sheaf such that `c • (a ⊗ a)` and `a
+⊗ a` have the same image in the tensor product sheaf for every section `a`. -/
+private theorem exists_cover_eq_one {Mp Np : PresheafOfModules.{w} (𝒮).obj}
+    (ψ : Mp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (𝒮).obj)) {c : ∀ X : Cᵒᵖ, (𝒮).obj.obj X}
+    (hcnat : ∀ {X Y : Cᵒᵖ} (f : X ⟶ Y), (𝒮).obj.map f (c X) = c Y)
+    (hfix : ∀ (X : Cᵒᵖ) (a : Mp.obj X),
+      ((Tensor.sheafificationAdjunction 𝓡).unit.app (Mp ⊗ Mp)).app X
+          (c X • (a ⊗ₜ[(𝒮).obj.obj X] a)) =
+        ((Tensor.sheafificationAdjunction 𝓡).unit.app (Mp ⊗ Mp)).app X (a ⊗ₜ[(𝒮).obj.obj X] a))
+    {V : C} {n : ℕ} {x : Fin n → Mp.obj (op V)} {y : Fin n → Np.obj (op V)}
+    (hxy : ∑ j, ψ.app (op V) (x j ⊗ₜ y j) = (1 : O.obj (op V))) :
+    ∃ S ∈ J V, ∀ ⦃W : C⦄ (g : W ⟶ V), S g → c (op W) = 1 := by
+  obtain ⟨S, hS, hSx⟩ := exists_sieve_forall
+    (fun k ↦ Presheaf.equalizerSieve (F := (Mp ⊗ Mp).presheaf) (X := op V)
+      (c (op V) • (x k ⊗ₜ[(𝒮).obj.obj (op V)] x k)) (x k ⊗ₜ[(𝒮).obj.obj (op V)] x k))
+    (fun k ↦ Presheaf.equalizerSieve_mem J ((PresheafOfModules.toPresheaf _).map
+      ((Tensor.sheafificationAdjunction 𝓡).unit.app (Mp ⊗ Mp))) _ _ (hfix (op V) (x k)))
+  refine ⟨S, hS, fun W g hg ↦ eq_one_of_dualBasis_smul_tmul_self (ψ.app (op W)).hom
+    (fun k ↦ Mp.map g.op (x k)) (fun k ↦ Np.map g.op (y k)) ?_ fun k ↦ ?_⟩
+  · refine (Finset.sum_congr rfl fun k _ ↦
+      PresheafOfModules.naturality_apply ψ g.op (x k ⊗ₜ y k)).trans ?_
+    refine ((map_sum _ _ _).symm.trans (congrArg _ hxy)).trans ?_
+    exact PresheafOfModules.unit_map_one _ g.op
+  · have h : (Mp ⊗ Mp).map g.op (c (op V) • (x k ⊗ₜ[(𝒮).obj.obj (op V)] x k)) =
+        (Mp ⊗ Mp).map g.op (x k ⊗ₜ[(𝒮).obj.obj (op V)] x k) := hSx g hg k
+    exact (congrArg (fun z ↦ z • (Mp ⊗ Mp).map g.op (x k ⊗ₜ[(𝒮).obj.obj (op V)] x k))
+      (hcnat g.op)).symm.trans
+      (((Mp ⊗ Mp).map_smul g.op (c (op V)) (x k ⊗ₜ[(𝒮).obj.obj (op V)] x k)).symm.trans h)
+
 /-- The braiding of an invertible sheaf of modules with itself is the identity. -/
-theorem tensorSheafBraiding_self_eq_refl
-    (M : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) [IsInvertible O hO M] :
+theorem tensorSheafBraiding_self_eq_refl (M : SheafOfModules.{w} 𝒮) [IsInvertible O hO M] :
     tensorSheafBraiding O hO M M = Iso.refl _ := by
-  obtain ⟨Mp, hMp, rfl⟩ :
-      ∃ (Mp : PresheafOfModules.{w} (TensorSheafification.structureSheaf O hO).obj)
-        (hMp : Presheaf.IsSheaf J Mp.presheaf),
-        M = (⟨Mp, hMp⟩ : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) :=
+  obtain ⟨Mp, hMp, rfl⟩ : ∃ (Mp : PresheafOfModules.{w} (𝒮).obj)
+      (hMp : Presheaf.IsSheaf J Mp.presheaf), M = (⟨Mp, hMp⟩ : SheafOfModules.{w} 𝒮) :=
     ⟨M.val, M.isSheaf, rfl⟩
   obtain ⟨Np, ψ, hsurj, hinj⟩ := exists_locallyBijective_pairing (hO := hO) hMp inferInstance
-  obtain ⟨c, hcnat, hc⟩ :=
-    exists_braiding_smul O hO
-      (⟨Mp, hMp⟩ : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
-  have hfix : ∀ (X : Cᵒᵖ) (a : Mp.obj X),
-      ((Tensor.sheafificationAdjunction
-        ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).unit.app
-          (Mp ⊗ Mp)).app X (c X • (a ⊗ₜ[(TensorSheafification.structureSheaf O hO).obj.obj X] a)) =
-        ((Tensor.sheafificationAdjunction
-          ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).unit.app
-            (Mp ⊗ Mp)).app X (a ⊗ₜ[(TensorSheafification.structureSheaf O hO).obj.obj X] a) := by
-    intro X a
-    refine ((((Tensor.sheafificationAdjunction
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).unit.app
-        (Mp ⊗ Mp)).app X).hom.map_smul (c X)
-      (a ⊗ₜ[(TensorSheafification.structureSheaf O hO).obj.obj X] a)).trans ?_
-    exact (hc X (((Tensor.sheafificationAdjunction
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).unit.app
-        (Mp ⊗ Mp)).app X (a ⊗ₜ a))).symm.trans
-      (Tensor.unit_naturality_apply
-        (R := ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩)
-        (β_ Mp Mp).hom X (a ⊗ₜ a))
-  have hone : ∀ X : Cᵒᵖ, c X = 1 := by
-    have hdown : ∀ {Y Z : C} (g : Z ⟶ Y), c (op Y) = 1 → c (op Z) = 1 := fun {Y Z} g h ↦ by
-      rw [← hcnat g.op, h]
-      exact PresheafOfModules.unit_map_one _ g.op
-    set T : (U : C) → Sieve U := fun U ↦
-      { arrows := fun V _ ↦ c (op V) = 1
-        downward_closed := fun hf g ↦ hdown g hf }
-    have hT : ∀ U : C, T U ∈ J U := by
-      intro U
-      obtain ⟨S₁, hS₁, hS₁spec⟩ := exists_dualBasis_cover (J := J) O ψ U
-      refine J.transitive hS₁ (T U) fun {V} {g} hg ↦ ?_
-      obtain ⟨n, x, y, hxy⟩ := hS₁spec g hg
-      obtain ⟨S₂, hS₂, hS₂spec⟩ := exists_sieve_forall
-        (fun k ↦ Presheaf.equalizerSieve (F := (Mp ⊗ Mp).presheaf) (X := op V)
-          (c (op V) • (x k ⊗ₜ[(TensorSheafification.structureSheaf O hO).obj.obj (op V)] x k))
-          (x k ⊗ₜ[(TensorSheafification.structureSheaf O hO).obj.obj (op V)] x k))
-        (fun k ↦ Presheaf.equalizerSieve_mem J
-          ((PresheafOfModules.toPresheaf _).map ((Tensor.sheafificationAdjunction
-            ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).unit.app
-              (Mp ⊗ Mp)))
-          _ _ (hfix (op V) (x k)))
-      refine J.superset_covering (fun W g' hg' ↦ ?_) hS₂
-      refine eq_one_of_dualBasis_smul_tmul_self (ψ.app (op W)).hom
-        (fun k ↦ Mp.map g'.op (x k)) (fun k ↦ Np.map g'.op (y k)) ?_ fun k ↦ ?_
-      · have h3 : ∀ k, ψ.app (op W) (Mp.map g'.op (x k) ⊗ₜ Np.map g'.op (y k))
-            = (𝟙_ (PresheafOfModules.{w} (TensorSheafification.structureSheaf O hO).obj)).map g'.op
-                (ψ.app (op V) (x k ⊗ₜ y k)) := fun k ↦
-          PresheafOfModules.naturality_apply ψ g'.op (x k ⊗ₜ y k)
-        refine (Finset.sum_congr rfl fun k _ ↦ h3 k).trans ?_
-        refine ((map_sum _ _ _).symm.trans (congrArg _ hxy)).trans ?_
-        exact PresheafOfModules.unit_map_one _ g'.op
-      · have h2 : (Mp ⊗ Mp).map g'.op
-              (c (op V) • (x k ⊗ₜ[(TensorSheafification.structureSheaf O hO).obj.obj (op V)] x k)) =
-            (Mp ⊗ Mp).map g'.op
-              (x k ⊗ₜ[(TensorSheafification.structureSheaf O hO).obj.obj (op V)] x k) :=
-          hS₂spec g' hg' k
-        exact (congrArg (fun z ↦ z • (Mp ⊗ Mp).map g'.op
-                (x k ⊗ₜ[(TensorSheafification.structureSheaf O hO).obj.obj (op V)] x k))
-              (hcnat g'.op)).symm.trans
-          (((Mp ⊗ Mp).map_smul g'.op (c (op V))
-            (x k ⊗ₜ[(TensorSheafification.structureSheaf O hO).obj.obj (op V)] x k)).symm.trans h2)
-    intro X
-    refine (SheafOfModules.unit
-      (TensorSheafification.structureSheaf O hO)).isSheaf.isSeparated X.unop (T X.unop) (hT X.unop)
-        (c X) (1 : (TensorSheafification.structureSheaf O hO).obj.obj (op X.unop)) fun Y f hf ↦ ?_
-    exact (hcnat f.op).trans (hf.trans (PresheafOfModules.unit_map_one _ f.op).symm)
+  obtain ⟨c, hcnat, hc⟩ := exists_braiding_smul O hO (⟨Mp, hMp⟩ : SheafOfModules.{w} 𝒮)
+  have hdown : ∀ {Y Z : C} (g : Z ⟶ Y), c (op Y) = 1 → c (op Z) = 1 := fun {Y Z} g h ↦ by
+    rw [← hcnat g.op, h]
+    exact PresheafOfModules.unit_map_one _ g.op
+  set T : (U : C) → Sieve U := fun U ↦
+    { arrows := fun V _ ↦ c (op V) = 1
+      downward_closed := fun hf g ↦ hdown g hf }
+  have hT : ∀ U : C, T U ∈ J U := fun U ↦ by
+    obtain ⟨S₁, hS₁, hS₁x⟩ := exists_dualBasis_cover (J := J) O ψ U
+    refine J.transitive hS₁ (T U) fun {V} {g} hg ↦ ?_
+    obtain ⟨n, x, y, hxy⟩ := hS₁x g hg
+    obtain ⟨S₂, hS₂, h⟩ := exists_cover_eq_one O hO ψ hcnat
+      (fun X a ↦ unit_app_smul_tmul_self O hO hMp (hc X) a) hxy
+    exact J.superset_covering (fun W g' hg' ↦ h g' hg') hS₂
+  have hone : ∀ X : Cᵒᵖ, c X = 1 := fun X ↦
+    (SheafOfModules.unit 𝒮).isSheaf.isSeparated X.unop (T X.unop) (hT X.unop) (c X)
+      (1 : (𝒮).obj.obj (op X.unop)) fun Y f hf ↦
+        (hcnat f.op).trans (hf.trans (PresheafOfModules.unit_map_one _ f.op).symm)
   refine Iso.ext (SheafOfModules.Hom.ext (PresheafOfModules.hom_ext fun X ↦
     ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)))
   rw [hc X s, hone X]

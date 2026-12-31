@@ -2,13 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/PseudoCoherenceGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.CorrespondingOpens
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
 public import Preliminaries.CohomologyOnSites.Perfect.PseudoCoherenceAndTorAmplitudeGeneral
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherentObjects
+public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
 
 /-!
 # A perfect object is pseudo-coherent, at independent universes
@@ -73,7 +77,7 @@ variable [HasDerivedCategory.{d} (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor
 omit [∀ (U : X.C), (X.J.over U).HasSheafCompose (forget₂ RingCat AddCommGrpCat)] in
 /-- A perfect object of `D(O)` is `n`-pseudo-coherent for every `n`, at independent
 universes, the sections of the modules in a universe `m` of their own.
-`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_isPerfect_general` is the case where the
+`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_isPerfect` is the case where the
 modules and the structure sheaf share a universe. -/
 theorem isPseudoCoherentFrom_of_isPerfect_anyModuleUniverse
     {E : DerivedCategory (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}

@@ -2,56 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/LocalProperties/Criterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Sites.Etale
 public import Mathlib.AlgebraicGeometry.Sites.Fpqc
-public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-public import Mathlib.AlgebraicGeometry.Cover.QuasiCompact
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Mathlib.CategoryTheory.ObjectProperty.SiteLocal
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.BaseChange
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.Properties
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.RingHomProperty
 
 /-!
-# Checking locality of a property of schemes on affine morphisms
+# Local properties of schemes: a criterion on affine schemes
 
-A property of schemes which is local in the Zariski topology is local in a finer topology
-as soon as it can be checked on morphisms of *affine* schemes: it must ascend along a
-morphism of affine schemes of the relevant kind, and descend along a surjective one.
-
-The five topologies of the source are fpqc, fppf, étale, smooth and syntomic, with the
-corresponding classes of morphisms flat, flat of finite presentation, étale, smooth and
-syntomic.
+A property of schemes that is local in the Zariski topology is local in the fppf, étale, smooth or
+syntomic topology if it ascends along the morphisms of affine schemes of this kind and descends
+along the surjective ones.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocal_zariskiPrecoverage_of_openCover` reduces Zariski locality,
-  the standing hypothesis of the five criteria, to a statement about open subschemes and
-  open covers.
-* `AlgebraicGeometry.isLocal_fppfPrecoverage_of_affine` is the fppf case.
-* `AlgebraicGeometry.isLocal_etalePrecoverage_of_affine` is the étale case.
-* `AlgebraicGeometry.isLocal_smoothPrecoverage_of_affine` is the smooth case.
-* `AlgebraicGeometry.isLocal_syntomicPrecoverage_of_affine` is the syntomic case.
+* `AlgebraicGeometry.isLocal_zariskiPrecoverage_of_openCover`: a property is Zariski local if it
+  passes to open subschemes and holds for a scheme covered by open subschemes that have it.
+* `AlgebraicGeometry.isLocal_fppfPrecoverage_of_affine`,
+  `AlgebraicGeometry.isLocal_etalePrecoverage_of_affine`,
+  `AlgebraicGeometry.isLocal_smoothPrecoverage_of_affine`,
+  `AlgebraicGeometry.isLocal_syntomicPrecoverage_of_affine`: the criterion for the four topologies.
 
 ## Implementation notes
 
-Four of the five topologies are given by `AlgebraicGeometry.Scheme.precoverage` applied to
-the class of covering morphisms, and the criterion is proved once for any class which is
-stable under base change, Zariski local at the source and universally open. The fpqc
-precoverage carries the extra quasi-compactness condition on the covering family and is
-handled separately; there the finite refinement provided by
-`AlgebraicGeometry.QuasiCompactCover.exists_isAffineOpen_of_isCompact` replaces the
-openness argument.
-
-The fppf hypotheses are stated with `AlgebraicGeometry.FinitePresentation`, as in the
-source, whereas Mathlib's fppf precoverage uses local finite presentation; on a morphism of
-affine schemes the two agree.
+The fppf case is stated with `AlgebraicGeometry.FinitePresentation`; Mathlib's precoverage has local
+finite presentation, which is the same for morphisms of affine schemes.
 
 ## References
 
@@ -74,21 +56,31 @@ theorem isLocal_zariskiPrecoverage_of_openCover (P : ObjectProperty Scheme.{u})
     (hCover : ∀ {X : Scheme.{u}} (U : X → X.Opens), IsOpenCover U →
       (∀ x, P (U x).toScheme) → P X) :
     ObjectProperty.IsLocal P Scheme.zariskiPrecoverage := by
-  refine ObjectProperty.IsLocal.mk_of_zeroHypercover fun X 𝒰 => ?_
+  refine ObjectProperty.IsLocal.mk_of_zeroHypercover fun X 𝒰 ↦ ?_
   have hdata : (∀ x : X, ∃ i, x ∈ Set.range (𝒰.f i).base) ∧
       ∀ i, IsOpenImmersion (𝒰.f i) := by
     simpa [Scheme.zariskiPrecoverage] using 𝒰.mem₀
-  let V : 𝒰.I₀ → X.Opens := fun i => (𝒰.f i).opensRange
+  let V : 𝒰.I₀ → X.Opens := fun i ↦ (𝒰.f i).opensRange
   have he (i : 𝒰.I₀) : 𝒰.X i ≅ (V i).toScheme :=
     have : IsOpenImmersion (𝒰.f i) := hdata.2 i
     IsOpenImmersion.isoOfRangeEq (𝒰.f i) (V i).ι (by simp [V])
-  let j : X → 𝒰.I₀ := fun x => Classical.choose (hdata.1 x)
-  exact ⟨fun hX i => ObjectProperty.IsClosedUnderIsomorphisms.of_iso (he i).symm
+  let j : X → 𝒰.I₀ := fun x ↦ Classical.choose (hdata.1 x)
+  exact ⟨fun hX i ↦ ObjectProperty.IsClosedUnderIsomorphisms.of_iso (he i).symm
       (hOpen (V i) hX),
-    fun hU => hCover (fun x => V (j x))
-      (TopologicalSpace.IsOpenCover.mk (top_le_iff.mp fun x _ =>
+    fun hU ↦ hCover (fun x ↦ V (j x))
+      (TopologicalSpace.IsOpenCover.mk (top_le_iff.mp fun x _ ↦
         Opens.mem_iSup.mpr ⟨x, Classical.choose_spec (hdata.1 x)⟩))
-      fun x => ObjectProperty.IsClosedUnderIsomorphisms.of_iso (he (j x)) (hU (j x))⟩
+      fun x ↦ ObjectProperty.IsClosedUnderIsomorphisms.of_iso (he (j x)) (hU (j x))⟩
+
+/-- Étale morphisms of schemes are smooth. -/
+theorem etale_le_smooth : (@Etale.{u} : MorphismProperty Scheme.{u}) ≤ @Smooth :=
+  fun _ _ f hf ↦ have : Etale f := hf; inferInstance
+
+/-- An affine scheme is locally Noetherian if its ring of global sections is Noetherian. -/
+theorem isLocallyNoetherian_of_isNoetherianRing_Γ (S : Scheme.{u}) [IsAffine S]
+    (h : IsNoetherianRing Γ(S, ⊤)) : IsLocallyNoetherian S :=
+  isLocallyNoetherian_of_affine_cover (S := fun _ : Unit ↦ ⟨⊤, isAffineOpen_top S⟩) (by simp)
+    fun _ ↦ h
 
 /-- A Zariski-local property of schemes passes to an open subscheme. -/
 private lemma objectProperty_of_isOpenImmersion (P : ObjectProperty Scheme.{u})
@@ -112,13 +104,13 @@ private lemma objectProperty_of_affine_covering_family (P : ObjectProperty Schem
   have instOpen (i : ι) : UniversallyOpen (f i) := hOpen (f i) (hM i)
   let O (i : ι) : U.Opens := ⟨Set.range (f i), (f i).isOpenMap.isOpen_range⟩
   have hO : IsOpenCover O :=
-    TopologicalSpace.IsOpenCover.mk (top_le_iff.mp fun x _ => Opens.mem_iSup.mpr (hCover x))
+    TopologicalSpace.IsOpenCover.mk (top_le_iff.mp fun x _ ↦ Opens.mem_iSup.mpr (hCover x))
   let 𝒪 : U.OpenCover := U.openCoverOfIsOpenCover O hO
-  refine (ObjectProperty.iff_of_zeroHypercover 𝒪).2 fun i => ?_
-  refine (ObjectProperty.iff_of_zeroHypercover ((𝒪.X i).affineCover)).2 fun j => ?_
+  refine (ObjectProperty.iff_of_zeroHypercover 𝒪).2 fun i ↦ ?_
+  refine (ObjectProperty.iff_of_zeroHypercover ((𝒪.X i).affineCover)).2 fun j ↦ ?_
   let a : (𝒪.X i).affineCover.X j ⟶ U := (𝒪.X i).affineCover.f j ≫ 𝒪.f i
   have hsurj : Surjective (pullback.fst a (f i)) := by
-    refine ⟨fun w => ?_⟩
+    refine ⟨fun w ↦ ?_⟩
     obtain ⟨v, hv⟩ : a w ∈ Set.range (f i) := ((𝒪.X i).affineCover.f j w).property
     obtain ⟨z, hzW, -⟩ :=
       Scheme.Pullback.exists_preimage_pullback (f := a) (g := f i) w v hv.symm
@@ -138,10 +130,10 @@ private lemma objectProperty_of_morphismProperty (P : ObjectProperty Scheme.{u})
       M f → P U → P V)
     {X Y : Scheme.{u}} (f : Y ⟶ X) (hMf : M f) (hX : P X) : P Y := by
   let 𝒰 := X.affineCover
-  refine ObjectProperty.of_zeroHypercover (𝒰.pullback₁ f) fun i => ?_
+  refine ObjectProperty.of_zeroHypercover (𝒰.pullback₁ f) fun i ↦ ?_
   have : IsAffine (𝒰.X i) := Scheme.isAffine_affineCover X i
   let Z := pullback f (𝒰.f i)
-  refine ObjectProperty.of_zeroHypercover Z.affineCover fun j => ?_
+  refine ObjectProperty.of_zeroHypercover Z.affineCover fun j ↦ ?_
   exact hAsc _ (IsZariskiLocalAtSource.comp (MorphismProperty.pullback_snd f (𝒰.f i) hMf)
     (Z.affineCover.f j)) ((ObjectProperty.iff_of_zeroHypercover 𝒰).mp hX i)
 
@@ -157,7 +149,7 @@ private lemma objectProperty_of_cover (P : ObjectProperty Scheme.{u})
     {X : Scheme.{u}} (E : X.Cover (Scheme.precoverage M))
     (hPX : ∀ i, P (E.X i)) : P X := by
   let 𝒰 := X.affineCover
-  refine ObjectProperty.of_zeroHypercover 𝒰 fun a => ?_
+  refine ObjectProperty.of_zeroHypercover 𝒰 fun a ↦ ?_
   let E' := Precoverage.ZeroHypercover.pullback₁ (𝒰.f a) E
   let A (i : E'.I₀) := (E'.X i).affineCover
   let V (p : Σ i, (A i).I₀) := (A p.1).X p.2
@@ -175,7 +167,7 @@ private lemma objectProperty_of_cover (P : ObjectProperty Scheme.{u})
     exact ⟨⟨i, j⟩, w, show E'.f i ((A i).f j w) = x by rw [hw, hz]⟩
   exact objectProperty_of_affine_covering_family P M hOpen hDesc (U := 𝒰.X a)
     (ι := Σ i, (A i).I₀) (V := V)
-    (fun p => Scheme.isAffine_affineCover (E'.X p.1) p.2) g hM hV hCover
+    (fun p ↦ Scheme.isAffine_affineCover (E'.X p.1) p.2) g hM hV hCover
 
 /-- A Zariski-local property of schemes is local for the precoverage of a class `M` of
 morphisms which is stable under base change, Zariski local at the source and universally
@@ -197,9 +189,9 @@ private theorem isLocal_precoverage_of_affine (P : ObjectProperty Scheme.{u})
   of_presieve {X R} hR h := by
     obtain ⟨E, rfl⟩ :=
       (Precoverage.mem_iff_exists_zeroHypercover (J := Scheme.precoverage M)).mp hR
-    exact objectProperty_of_cover P M hOpen hDesc E fun i => h (E.presieve₀_f i)
+    exact objectProperty_of_cover P M hOpen hDesc E fun i ↦ h (E.presieve₀_f i)
 
-/-- **Stacks Project, Tag 0349.** A Zariski-local property of schemes which ascends along
+/-- A Zariski-local property of schemes which ascends along
 flat morphisms of finite presentation of affine schemes and descends along the surjective
 ones is fppf local. -/
 @[stacks 0349 "fppf case"]
@@ -221,14 +213,14 @@ theorem isLocal_fppfPrecoverage_of_affine (P : ObjectProperty Scheme.{u})
       ((@Flat ⊓ @LocallyOfFinitePresentation) : MorphismProperty Scheme.{u}) :=
     MorphismProperty.IsLocalAtSource.inf (@Flat) (@LocallyOfFinitePresentation)
   refine isLocal_precoverage_of_affine P (@Flat ⊓ @LocallyOfFinitePresentation)
-    (fun f hf => ?_) (fun f hf hU => ?_) (fun f hf hsurj hV => ?_)
+    (fun f hf ↦ ?_) (fun f hf hU ↦ ?_) (fun f hf hsurj hV ↦ ?_)
   · have : Flat f := hf.1
     have : LocallyOfFinitePresentation f := hf.2
     infer_instance
   · exact ascends f hf.1 ⟨hf.2, inferInstance, inferInstance⟩ hU
   · exact descends f hf.1 ⟨hf.2, inferInstance, inferInstance⟩ hsurj hV
 
-/-- **Stacks Project, Tag 0349.** A Zariski-local property of schemes which ascends along
+/-- A Zariski-local property of schemes which ascends along
 étale morphisms of affine schemes and descends along the surjective ones is étale local. -/
 @[stacks 0349 "étale case"]
 theorem isLocal_etalePrecoverage_of_affine (P : ObjectProperty Scheme.{u})
@@ -240,9 +232,9 @@ theorem isLocal_etalePrecoverage_of_affine (P : ObjectProperty Scheme.{u})
     ObjectProperty.IsLocal P Scheme.etalePrecoverage := by
   have := HasRingHomProperty.instIsZariskiLocalAtSource (P := @Etale) (Q := RingHom.Etale)
   exact isLocal_precoverage_of_affine P @Etale
-    (fun f hf => have : Etale f := hf; inferInstance) ascends descends
+    (fun f hf ↦ have : Etale f := hf; inferInstance) ascends descends
 
-/-- **Stacks Project, Tag 0349.** A Zariski-local property of schemes which ascends along
+/-- A Zariski-local property of schemes which ascends along
 smooth morphisms of affine schemes and descends along the surjective ones is smooth
 local. -/
 @[stacks 0349 "smooth case"]
@@ -255,9 +247,9 @@ theorem isLocal_smoothPrecoverage_of_affine (P : ObjectProperty Scheme.{u})
     ObjectProperty.IsLocal P (Scheme.precoverage @Smooth) := by
   have := HasRingHomProperty.instIsZariskiLocalAtSource (P := @Smooth) (Q := RingHom.Smooth)
   exact isLocal_precoverage_of_affine P @Smooth
-    (fun f hf => have : Smooth f := hf; inferInstance) ascends descends
+    (fun f hf ↦ have : Smooth f := hf; inferInstance) ascends descends
 
-/-- **Stacks Project, Tag 0349.** A Zariski-local property of schemes which ascends along
+/-- A Zariski-local property of schemes which ascends along
 syntomic morphisms of affine schemes and descends along the surjective ones is syntomic
 local. -/
 @[stacks 0349 "syntomic case"]
@@ -268,7 +260,7 @@ theorem isLocal_syntomicPrecoverage_of_affine (P : ObjectProperty Scheme.{u})
     (descends : ∀ {X S : Scheme.{u}} [IsAffine X] [IsAffine S] (f : X ⟶ S),
       Syntomic f → Surjective f → P X → P S) :
     ObjectProperty.IsLocal P (Scheme.precoverage @Syntomic) :=
-  isLocal_precoverage_of_affine P @Syntomic (fun _ hf => universallyOpen_of_syntomic hf)
+  isLocal_precoverage_of_affine P @Syntomic (fun _ hf ↦ universallyOpen_of_syntomic hf)
     ascends descends
 
 end AlgebraicGeometry

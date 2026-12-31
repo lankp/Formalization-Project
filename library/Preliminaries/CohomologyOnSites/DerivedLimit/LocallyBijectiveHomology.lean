@@ -2,118 +2,101 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedLimit/LocallyBijectiveHomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.AB
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Localization
 public import Preliminaries.CohomologyOnSites.DerivedLimit.OlssonLaszloSituation
-public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Recognising a homology isomorphism of complexes of sheaves of modules locally
+# A local criterion for isomorphisms of associated sheaves
 
-Let `C` be a site, `O` a sheaf of rings on it, and `f` a morphism of cochain complexes of
-`O`-modules. Whether `f` induces an isomorphism on the degree-`j` homology *sheaf* is a local
-question: the homology sheaf is the sheafification of the presheaf-level homology, so `f` is a
-homology isomorphism exactly when the presheaf-level homology map is locally bijective.
-
-This file proves that equivalence and the local criterion that goes with it. The criterion is
-the one the convergence argument for derived inverse limits uses, and it is shaped by the
-hypotheses of the Olsson--Laszlo situation of Stacks 0D6R: there is a class `B` of objects
-covering every object of the site, and each `V ∈ B` carries a cofinal system of coverings. Over
-such a `V` one is allowed to replace the map by a locally bijective approximation, and only has
-to check invertibility on the members of the distinguished coverings.
+Let `B` be a class of objects of a site that cover every object, each with a cofinal system of
+coverings.
 
 ## Main results
 
-* `DCAG.Cohomology.mem_of_pullback_mem_preZeroHypercover`: transitivity of a topology against
-  a covering family.
-* `DCAG.Cohomology.CofinalCoveringSystem.exists_cov_arrows_mem`: a covering sieve is refined
-  by a distinguished covering family of a cofinal system.
-* `DCAG.Cohomology.w_of_cofinal_local_isomorphisms`: the local criterion for a map of
-  presheaves of abelian groups to be locally bijective.
-
-## Implementation notes
-
-Local bijectivity is `CategoryTheory.GrothendieckTopology.W` for presheaves of abelian groups,
-which is the class of maps inverted by sheafification; the identification with pointwise local
-injectivity and surjectivity is `GrothendieckTopology.W_iff_isLocallyBijective`. Working with
-presheaves of abelian groups rather than of modules is what makes that identification available:
-the module structure plays no part in the local criterion, and the comparison with modules is
-`PresheafOfModules.inverseImage_W_toPresheaf_eq_inverseImage_isomorphisms`.
-
-Covering families are `PreZeroHypercover`, covering when the sieve they generate belongs to the
-topology, matching `DCAG.Cohomology.CofinalCoveringSystem`.
+* `DCAG.Cohomology.w_of_cofinal_local_isomorphisms`: a map of presheaves of abelian groups is
+  locally bijective if over every `V ∈ B` it is a locally bijective map after a map that is an
+  isomorphism on the members of the chosen coverings of `V`.
 
 ## References
 
 * [Stacks Project, Tag 0D6T](https://stacks.math.columbia.edu/tag/0D6T)
-* [Stacks Project, Tag 0D6R](https://stacks.math.columbia.edu/tag/0D6R)
 -/
 
-@[expose] public noncomputable section
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
 namespace DCAG.Cohomology
 
-universe v u wRing wModule
+universe v u wModule
 
-/-- **A sieve is covering as soon as its pullback to the members of a covering family is.**
-Transitivity of a Grothendieck topology, in the form in which a `PreZeroHypercover` supplies
-the covering family.
+variable {C : Type u} [Category.{v} C]
 
-Used in the local-to-global step of Stacks 0D6T. -/
+/-- A sieve on `V` is covering if its pullbacks to the members of a covering of `V` are. -/
 @[sga "3 IV 4.2.3" "(C 5)", sga "4 II 1.1" "more general"]
-lemma mem_of_pullback_mem_preZeroHypercover
-    {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
+lemma mem_of_pullback_mem_preZeroHypercover (J : GrothendieckTopology C)
     {V : C} (𝒰 : PreZeroHypercover V) (h𝒰 : 𝒰.sieve₀ ∈ J V)
     (R : Sieve V) (hR : ∀ i, R.pullback (𝒰.f i) ∈ J (𝒰.X i)) : R ∈ J V := by
-  apply J.transitive h𝒰 R
+  refine J.transitive h𝒰 R ?_
   rintro W f ⟨Y, g, k, ⟨i⟩, rfl⟩
   simpa only [Sieve.pullback_comp] using J.pullback_stable g (hR i)
 
-/-- **Every covering sieve is refined by a member of a cofinal covering system.** Concretely,
-there is a distinguished covering family all of whose members belong to the sieve.
-
-The cofinal systems are those of Stacks 0D6R, used in the proof of Stacks 0D6T. -/
-lemma CofinalCoveringSystem.exists_cov_arrows_mem
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {V : C}
-    (Cov : DCAG.Cohomology.CofinalCoveringSystem J V) (R : Sieve V) (hR : R ∈ J V) :
-    ∃ 𝒰, Cov.cov 𝒰 ∧ ∀ i, R (𝒰.f i) := by
-  have h : R.arrows.preZeroHypercover.sieve₀ = R := by
-    change Sieve.generate R.arrows.preZeroHypercover.presieve₀ = R
-    simp
-  obtain ⟨𝒰, h𝒰, ⟨f⟩⟩ := Cov.cofinal R.arrows.preZeroHypercover (by rw [h]; exact hR)
-  exact ⟨𝒰, h𝒰, fun i => h ▸ f.sieve₀_le_sieve₀ _ (𝒰.sieve₀_f i)⟩
-
-/-- A sieve is covering if, for a covering sieve `R`, it contains every member of each
-distinguished covering whose members lie in `R`. -/
-private theorem mem_of_forall_cov_arrows_mem
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {V : C}
-    (Cov : DCAG.Cohomology.CofinalCoveringSystem J V) {R : Sieve V} (hR : R ∈ J V)
-    (S : Sieve V) (h : ∀ 𝒰, Cov.cov 𝒰 → (∀ i, R (𝒰.f i)) → ∀ i, S (𝒰.f i)) : S ∈ J V := by
-  obtain ⟨𝒰, h𝒰, he⟩ := CofinalCoveringSystem.exists_cov_arrows_mem Cov R hR
-  apply J.superset_covering _ (Cov.isCover 𝒰 h𝒰)
+/-- Let `R` be a covering sieve of `V`.  A sieve is covering if it contains the members of every
+covering in a cofinal system whose members lie in `R`. -/
+private lemma mem_of_forall_cov_arrows_mem {J : GrothendieckTopology C} {V : C}
+    (S : CofinalCoveringSystem J V) {R : Sieve V} (hR : R ∈ J V) (T : Sieve V)
+    (h : ∀ 𝒰, S.cov 𝒰 → (∀ i, R (𝒰.f i)) → ∀ i, T (𝒰.f i)) : T ∈ J V := by
+  obtain ⟨𝒰, h𝒰, he⟩ := S.exists_cov_arrows_mem R hR
+  refine J.superset_covering ?_ (S.isCover 𝒰 h𝒰)
   rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
   exact h 𝒰 h𝒰 he
 
-/-- **Local isomorphisms over a cofinal system of coverings of a locally covering class of
-objects give a local isomorphism.** Let `B` be a class of objects covering every object of the
-site, each `V ∈ B` carrying a cofinal system of coverings. A map `φ : P ⟶ Q` of presheaves of
-abelian groups is locally bijective as soon as it factors, over each `V ∈ B`, as a map which is
-an isomorphism on the members of every distinguished covering of `V` followed by a locally
-bijective map.
+section Factorization
 
-Local injectivity and local surjectivity are each checked by covering an object by members of
-`B` and then refining by a distinguished covering of each member, on which the first factor of
-the factorisation is invertible.
+variable {J : GrothendieckTopology C} [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}]
+  {V : C} (S : CofinalCoveringSystem J V) {P Q R : Cᵒᵖ ⥤ AddCommGrpCat.{wModule}} {φ : P ⟶ Q}
+  (ψ : P ⟶ R) (τ : R ⟶ Q) (h : ψ ≫ τ = φ) (hτ : J.W τ)
+  (hψ : ∀ 𝒰, S.cov 𝒰 → ∀ i, IsIso (ψ.app (.op (𝒰.X i))))
+include S h hτ hψ
 
-The hypotheses are those available in the Olsson--Laszlo situation of Stacks 0D6R, and this is
-the local criterion the proof of Stacks 0D6T applies. -/
+/-- If `φ : P ⟶ Q` is a locally bijective map after a map that is an isomorphism on the members of a
+cofinal system of coverings of `V`, then two sections over `V` with the same image under `φ` agree
+locally. -/
+private lemma equalizerSieve_mem_of_factorization (x y : ToType (P.obj (.op V)))
+    (hxy : φ.app (.op V) x = φ.app (.op V) y) : Presheaf.equalizerSieve x y ∈ J V := by
+  subst h
+  have := ((J.W_iff_isLocallyBijective τ).1 hτ).1
+  refine mem_of_forall_cov_arrows_mem S (Presheaf.equalizerSieve_mem J τ (ψ.app (.op V) x)
+    (ψ.app (.op V) y) hxy) _ fun 𝒰 h𝒰 he i ↦ ?_
+  have := hψ 𝒰 h𝒰 i
+  exact (ConcreteCategory.bijective_of_isIso (ψ.app (.op (𝒰.X i)))).1
+    ((ψ.naturality_apply (𝒰.f i).op x).trans
+      ((he i).trans (ψ.naturality_apply (𝒰.f i).op y).symm))
+
+/-- If `φ : P ⟶ Q` is a locally bijective map after a map that is an isomorphism on the members of a
+cofinal system of coverings of `V`, then a section of `Q` over `V` lies locally in the image of
+`φ`. -/
+private lemma imageSieve_mem_of_factorization (y : ToType (Q.obj (.op V))) :
+    Presheaf.imageSieve φ y ∈ J V := by
+  subst h
+  have := ((J.W_iff_isLocallyBijective τ).1 hτ).2
+  refine mem_of_forall_cov_arrows_mem S (Presheaf.imageSieve_mem J τ y) _ fun 𝒰 h𝒰 he i ↦ ?_
+  obtain ⟨z, hz⟩ := he i
+  have := hψ 𝒰 h𝒰 i
+  obtain ⟨x, rfl⟩ := (ConcreteCategory.bijective_of_isIso (ψ.app (.op (𝒰.X i)))).2 z
+  exact ⟨x, hz⟩
+
+end Factorization
+
+/-- Let `B` be a class of objects that cover every object of the site, each with a cofinal system of
+coverings.  A map `φ` of presheaves of abelian groups is locally bijective if for every `V ∈ B` it
+is a composite `ψ ≫ τ` with `τ` locally bijective and `ψ` an isomorphism on the members of the
+chosen coverings of `V`. -/
 theorem w_of_cofinal_local_isomorphisms
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
     [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}]
@@ -125,57 +108,18 @@ theorem w_of_cofinal_local_isomorphisms
     (hφ : ∀ V (hV : B V), ∃ (R : Cᵒᵖ ⥤ AddCommGrpCat.{wModule})
       (ψ : P ⟶ R) (τ : R ⟶ Q), ψ ≫ τ = φ ∧ J.W τ ∧
       ∀ 𝒰, (Cov V hV).cov 𝒰 → ∀ i, IsIso (ψ.app (.op (𝒰.X i)))) : J.W φ := by
-  apply (J.W_iff_isLocallyBijective φ).2
-  constructor
-  · constructor
-    intro U x y hxy
-    obtain ⟨𝒱, h𝒱, h𝒱B⟩ := hB U.unop
-    apply mem_of_pullback_mem_preZeroHypercover J 𝒱 h𝒱
-    intro k
-    let V := 𝒱.X k
-    let g := 𝒱.f k
-    let x' := P.map g.op x
-    let y' := P.map g.op y
-    have hxy' : φ.app (.op V) x' = φ.app (.op V) y' := by
-      dsimp [x', y']
-      rw [NatTrans.naturality_apply, NatTrans.naturality_apply, hxy]
-    obtain ⟨R, ψ, τ, hfac, hτ, hψ⟩ := hφ V (h𝒱B k)
-    have := (J.W_iff_isLocallyBijective τ).1 hτ |>.1
-    have heq : τ.app (.op V) (ψ.app (.op V) x') =
-        τ.app (.op V) (ψ.app (.op V) y') := by
-      change (ψ ≫ τ).app _ x' = (ψ ≫ τ).app _ y'
-      simpa only [hfac] using hxy'
-    refine mem_of_forall_cov_arrows_mem (Cov V (h𝒱B k))
-      (Presheaf.equalizerSieve_mem J τ (ψ.app (.op V) x') (ψ.app (.op V) y') heq) _ ?_
-    intro 𝒰 h𝒰 he i
-    have := hψ 𝒰 h𝒰 i
-    have hh := (ConcreteCategory.bijective_of_isIso (ψ.app (.op (𝒰.X i)))).1
-    have hei : P.map (𝒰.f i).op x' = P.map (𝒰.f i).op y' :=
-      hh ((ψ.naturality_apply (𝒰.f i).op x').trans
-        ((he i).trans (ψ.naturality_apply (𝒰.f i).op y').symm))
-    simpa [Presheaf.equalizerSieve, Sieve.pullback, x', y', g, V,
-      ← ConcreteCategory.comp_apply, ← CategoryTheory.Functor.map_comp] using hei
-  · constructor
-    intro U y
-    obtain ⟨𝒱, h𝒱, h𝒱B⟩ := hB U
-    apply mem_of_pullback_mem_preZeroHypercover J 𝒱 h𝒱
-    intro k
+  refine (J.W_iff_isLocallyBijective φ).2 ⟨⟨fun {U} x y hxy ↦ ?_⟩, ⟨fun {U} y ↦ ?_⟩⟩
+  · obtain ⟨𝒱, h𝒱, hB𝒱⟩ := hB U.unop
+    refine mem_of_pullback_mem_preZeroHypercover J 𝒱 h𝒱 _ fun k ↦ ?_
+    obtain ⟨R, ψ, τ, h, hτ, hψ⟩ := hφ _ (hB𝒱 k)
+    have hk := equalizerSieve_mem_of_factorization _ ψ τ h hτ hψ (P.map (𝒱.f k).op x)
+      (P.map (𝒱.f k).op y) (by rw [NatTrans.naturality_apply, NatTrans.naturality_apply, hxy])
+    refine J.superset_covering (fun W g hg ↦ ?_) hk
+    simpa [Presheaf.equalizerSieve] using hg
+  · obtain ⟨𝒱, h𝒱, hB𝒱⟩ := hB U
+    refine mem_of_pullback_mem_preZeroHypercover J 𝒱 h𝒱 _ fun k ↦ ?_
+    obtain ⟨R, ψ, τ, h, hτ, hψ⟩ := hφ _ (hB𝒱 k)
     rw [Presheaf.pullback_imageSieve]
-    let V := 𝒱.X k
-    let y' := Q.map (𝒱.f k).op y
-    obtain ⟨R, ψ, τ, hfac, hτ, hψ⟩ := hφ V (h𝒱B k)
-    have := (J.W_iff_isLocallyBijective τ).1 hτ |>.2
-    refine mem_of_forall_cov_arrows_mem (Cov V (h𝒱B k)) (Presheaf.imageSieve_mem J τ y') _ ?_
-    intro 𝒰 h𝒰 he i
-    obtain ⟨z, hz⟩ := he i
-    have := hψ 𝒰 h𝒰 i
-    obtain ⟨x, hx⟩ := (ConcreteCategory.bijective_of_isIso (ψ.app (.op (𝒰.X i)))).2 z
-    refine ⟨x, ?_⟩
-    rw [← hfac]
-    change τ.app _ (ψ.app _ x) = _
-    rw [hx]
-    exact hz
+    exact imageSieve_mem_of_factorization _ ψ τ h hτ hψ _
 
 end DCAG.Cohomology
-
-end

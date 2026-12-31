@@ -2,48 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PushforwardColimits/Affine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.PushforwardColimits.Gamma
 
 /-!
-# Direct image between affine schemes commutes with colimits of quasi-coherent modules
+# Colimits of quasi-coherent modules and direct images between affine schemes
 
-`DCAG.AlgebraicGeometry.PushforwardColimits.preservesColimit_pushforward_specMap` is the
-statement for a morphism of the form `Spec.map φ`.  This file conjugates it with
-`AlgebraicGeometry.Scheme.isoSpec` to get the statement for an arbitrary morphism between affine
-schemes.  The conjugation needs that the direct image along an *isomorphism* of schemes is an
-equivalence of categories of modules, which is proved here and is of independent use.
+The direct image along a morphism of affine schemes commutes with colimits of quasi-coherent
+modules.
 
 ## Main definitions
 
 * `DCAG.AlgebraicGeometry.PushforwardColimits.pushforwardEquiv`: the direct image along an
-  isomorphism of schemes, as an equivalence between the categories of modules.
+  isomorphism of schemes, as an equivalence of categories of modules.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.PushforwardColimits.isEquivalence_pushforward_of_isIso`: the direct
-  image along an isomorphism of schemes is an equivalence; in particular it preserves all
-  colimits and all limits.
-* `DCAG.AlgebraicGeometry.PushforwardColimits.preservesColimit_pushforward_of_isAffine`: the
-  direct image along a morphism between affine schemes preserves the colimit of a diagram of
-  quasi-coherent modules.
-
-## Implementation notes
-
-The equivalence is `CategoryTheory.Equivalence.mk`, which adjusts the unit so that no coherence
-has to be proved: the two composites of the direct images along `e.hom` and `e.inv` are
-isomorphic to the identity functors by `AlgebraicGeometry.Scheme.Modules.pushforwardComp`,
-`AlgebraicGeometry.Scheme.Modules.pushforwardCongr` and
-`AlgebraicGeometry.Scheme.Modules.pushforwardId`, and that is all that is supplied.
-
-The factorisation of an arbitrary morphism of affine schemes is the one used by
-`DCAG.AlgebraicGeometry.AffinePushforward.isQuasicoherent_pushforward_of_isAffine`, namely
-`g = Y.isoSpec.hom ≫ (Spec.map g.appTop ≫ Z.isoSpec.inv)`; the quasi-coherence of the diagram
-transported to `Spec Γ(Y, ⊤)` is
-`DCAG.AlgebraicGeometry.AffinePushforward.isQuasicoherent_pushforward_of_isIso`.
+* `DCAG.AlgebraicGeometry.PushforwardColimits.isEquivalence_pushforward_of_isIso`: the direct image
+  along an isomorphism is an equivalence.
+* `DCAG.AlgebraicGeometry.PushforwardColimits.preservesColimit_pushforward_of_isAffine`: the direct
+  image along a morphism of affine schemes preserves colimits of quasi-coherent modules.
 
 ## References
 
@@ -65,29 +46,27 @@ variable {Y Z : Scheme.{u}}
 
 /-! ### Direct image along an isomorphism of schemes -/
 
-/-- For an isomorphism `e : Y ≅ Z` of schemes, the direct image along `e.hom` followed by the
-direct image along `e.inv` is the identity. -/
+/-- The direct image along an isomorphism of schemes, followed by the direct image along its
+inverse, is the identity. -/
 def pushforwardCompHomInv (e : Y ≅ Z) :
     Scheme.Modules.pushforward e.hom ⋙ Scheme.Modules.pushforward e.inv ≅ 𝟭 Y.Modules :=
   Scheme.Modules.pushforwardComp e.hom e.inv ≪≫
     Scheme.Modules.pushforwardCongr e.hom_inv_id ≪≫ Scheme.Modules.pushforwardId Y
 
-/-- For an isomorphism `e : Y ≅ Z` of schemes, the direct image along `e.inv` followed by the
-direct image along `e.hom` is the identity. -/
+/-- The direct image along the inverse of an isomorphism of schemes, followed by the direct image
+along the isomorphism, is the identity. -/
 def pushforwardCompInvHom (e : Y ≅ Z) :
     Scheme.Modules.pushforward e.inv ⋙ Scheme.Modules.pushforward e.hom ≅ 𝟭 Z.Modules :=
   Scheme.Modules.pushforwardComp e.inv e.hom ≪≫
     Scheme.Modules.pushforwardCongr e.inv_hom_id ≪≫ Scheme.Modules.pushforwardId Z
 
-/-- **The direct image along an isomorphism of schemes is an equivalence** between the categories
-of modules, with quasi-inverse the direct image along the inverse isomorphism. -/
+/-- The direct image along an isomorphism of schemes is an equivalence of categories of modules. -/
 def pushforwardEquiv (e : Y ≅ Z) : Y.Modules ≌ Z.Modules :=
   CategoryTheory.Equivalence.mk (Scheme.Modules.pushforward e.hom)
     (Scheme.Modules.pushforward e.inv)
     (pushforwardCompHomInv e).symm (pushforwardCompInvHom e)
 
-/-- The direct image along an invertible morphism of schemes is an equivalence.  In particular it
-preserves all colimits. -/
+/-- The direct image along an isomorphism of schemes is an equivalence. -/
 instance isEquivalence_pushforward_of_isIso (g : Y ⟶ Z) [IsIso g] :
     (Scheme.Modules.pushforward g).IsEquivalence :=
   (pushforwardEquiv (asIso g)).isEquivalence_functor
@@ -98,10 +77,8 @@ variable {K : Type u₂} [Category.{v₂} K] [HasColimitsOfShape K AddCommGrpCat
   [∀ R : CommRingCat.{u}, HasColimitsOfShape K (ModuleCat.{u} R)]
   [∀ W : Scheme.{u}, HasColimitsOfShape K W.Modules]
 
-/-- **The direct image along a morphism of affine schemes preserves colimits of quasi-coherent
-modules.**  The morphism is factored as an isomorphism, a morphism of spectra and an
-isomorphism; the two isomorphisms contribute equivalences and the middle factor is
-`preservesColimit_pushforward_specMap`. -/
+/-- The direct image along a morphism of affine schemes preserves colimits of quasi-coherent
+modules. -/
 theorem preservesColimit_pushforward_of_isAffine [IsAffine Y] [IsAffine Z] (g : Y ⟶ Z)
     {D : K ⥤ Y.Modules} (hD : ∀ k, (D.obj k).IsQuasicoherent) :
     PreservesColimit D (Scheme.Modules.pushforward g) := by
@@ -128,7 +105,5 @@ theorem preservesColimit_pushforward_of_isAffine [IsAffine Y] [IsAffine Z] (g : 
   exact preservesColimit_of_natIso D e.symm
 
 end DCAG.AlgebraicGeometry.PushforwardColimits
-
-end
 
 end

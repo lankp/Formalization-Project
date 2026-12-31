@@ -2,48 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/StalkExactness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Colimits
-public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
 public import Preliminaries.CohomologyOfSheaves.Perfect.SupportedCohomology
-public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
+public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
 
 /-!
-# Exactness of the stalk functor on sheaves of modules
-
-Let `O` be a sheaf of rings on a topological space `X` and `x` a point. The stalk functor
-`AlgebraicGeometry.SheafOfModules.stalkFunctor O x`, from sheaves of `O`-modules to modules
-over the stalk of `O`, is exact: it preserves finite limits as well as all colimits.
+# Exactness of the stalk and support of cohomology
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.instPreservesFiniteColimitsStalkFunctor`: the stalk functor
-  preserves finite colimits. Left exactness is *not* proved here: it is
-  `AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits` of
-  `library/Preliminaries/ModulesOnSites/Sheaf/StalkwiseExactness.lean`, which this file
-  imports, and together with it the stalk functor is exact.
-* `AlgebraicGeometry.SheafOfModules.isZero_stalkFunctor_obj_iff`: its value is a zero object
-  exactly when the stalk of the underlying sheaf of abelian groups is.
-* `AlgebraicGeometry.cohomologySupportedOn_obj₂_of_distinguished`: cohomological support on a
-  subset is a two-out-of-three property for distinguished triangles in the derived category of
-  sheaves of modules.
-
-## Implementation notes
-
-Left exactness of the stalk functor on sheaves of *modules* is imported from
-`Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness`, which obtains it by
-reflection along `forget₂ (ModuleCat _) AddCommGrpCat`; it is not reproved here. What remains
-is `instPreservesFiniteLimitsPresheafStalkFunctor`, the abelian-group statement one level down:
-the stalk functor on presheaves of abelian groups preserves finite limits because it is a
-colimit over the filtered category of open neighbourhoods of `x`, where `AddCommGrpCat`
-satisfies AB5.
-
-The two-out-of-three property for cohomological support is then the exactness of the stalk
-functor applied to the three-term exact sequence of cohomology sheaves attached to a
-distinguished triangle: the outer stalks vanish, hence so does the middle one.
+* `AlgebraicGeometry.SheafOfModules.instPreservesFiniteLimitsPresheafStalkFunctor`: the stalk of
+  presheaves of abelian groups preserves finite limits.
+* `AlgebraicGeometry.SheafOfModules.instPreservesFiniteColimitsStalkFunctor`: the stalk of sheaves
+  of modules preserves finite colimits.
+* `AlgebraicGeometry.SheafOfModules.isZero_stalkFunctor_obj_iff`: the stalk is zero as a module if
+  and only if it is zero as an abelian group.
+* `AlgebraicGeometry.cohomologySupportedOn_obj₂_of_distinguished`: if the cohomology of two vertices
+  of a distinguished triangle is supported on `T`, then so is that of the middle one.
 
 ## References
 
@@ -61,20 +44,19 @@ namespace AlgebraicGeometry.SheafOfModules
 
 variable {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (x : X)
 
-/-- The stalk functor on presheaves of abelian groups preserves finite limits: it is a colimit
-over the filtered category of open neighbourhoods of `x`. -/
+/-- The stalk of presheaves of abelian groups preserves finite limits. -/
 instance instPreservesFiniteLimitsPresheafStalkFunctor :
     PreservesFiniteLimits (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x) := by
   change PreservesFiniteLimits
     ((Functor.whiskeringLeft _ _ AddCommGrpCat.{u}).obj (OpenNhds.inclusion x).op ⋙ colim)
   infer_instance
 
-/-- The stalk functor on sheaves of modules preserves finite colimits. -/
+/-- The stalk of sheaves of modules preserves finite colimits. -/
 instance instPreservesFiniteColimitsStalkFunctor :
     PreservesFiniteColimits (stalkFunctor O x) := inferInstance
 
-/-- The stalk of a sheaf of modules vanishes as a module exactly when it vanishes as an
-abelian group: the two have the same carrier. -/
+/-- The stalk of a sheaf of modules is zero as a module if and only if it is zero as an abelian
+group. -/
 theorem isZero_stalkFunctor_obj_iff (M : _root_.SheafOfModules.{u} O) :
     IsZero ((stalkFunctor O x).obj M) ↔
       IsZero (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) (X := X) M.val.presheaf x) := by
@@ -87,12 +69,8 @@ namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- **Cohomological support is a two-out-of-three property.** If the first and third vertices
-of a distinguished triangle have all their cohomology supported on `T`, so does the second.
-
-The stalk functor at a point outside `T` is exact, so it carries the three-term exact sequence
-`H^i(E₁) ⟶ H^i(E₂) ⟶ H^i(E₃)` of cohomology sheaves to an exact sequence of modules whose
-outer terms vanish. -/
+/-- Let `E₁ ⟶ E₂ ⟶ E₃ ⟶` be a distinguished triangle in the derived category of sheaves of modules.
+If the cohomology of `E₁` and `E₃` is supported on `T`, then so is that of `E₂`. -/
 theorem cohomologySupportedOn_obj₂_of_distinguished {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (T : Set X)
     (S : Triangle (DerivedCategory (_root_.SheafOfModules.{u} O)))

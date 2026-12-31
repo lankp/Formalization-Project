@@ -2,126 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineVanishingBoundedBelow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
-public import Preliminaries.DerivedCategories.AffineVanishingUnbounded
+public import Preliminaries.Categories.Abelian.RightDerivedPostcompose
 public import Preliminaries.CohomologyOnSites.Acyclicity.TotallyAcyclicGlobalSections
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Preliminaries.CohomologyOfSheaves.CechVanishingCriteria.OnABasis
-public import SchemeTheory.CohomologyOfSchemes.Cech.StandardCoverVanishing
+public import Preliminaries.DerivedCategories.AffineVanishingUnbounded
+public import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelpers
 public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.CohomologyOfSchemes.Cech.AffineVanishing
 
 /-!
-# Bounded below affine vanishing
+# Derived global sections of a bounded below complex on an affine scheme
 
-Let `X` be an *affine* scheme over a commutative ring `A`, with structure morphism
-`f : X ⟶ Spec A`, and let `K` be a cochain complex of `𝒪_X`-modules which is bounded below and
-whose terms are quasi-coherent. Then the canonical comparison
-`AlgebraicGeometry.globalSectionsComplexComparison`
-$$ Q(\Gamma(X, K^\bullet)) \longrightarrow R\Gamma(X, Q(K^\bullet)) $$
-in `D(A)` is an isomorphism: the complex of `A`-linear global sections of `K` already computes
-the *unbounded* derived global sections of the object it represents. This is the bounded below
-case of the affine vanishing of Stacks 08D4, and it is the bounded input on which the
-`E = R\lim \tau_{\geq -n}E` argument of that tag rests.
-
-The two ingredients were already available and are joined here.
-
-**Serre vanishing.** `DCAG.Cohomology.Cech.isZero_hgroup_of_isAffineOpen`
-(Stacks 01XB) says that `Hᵖ(U, F) = 0` for `p > 0`, `U` an affine open and `F` quasi-coherent.
-It is stated for the `ℕ`-indexed, `AddCommGrpCat`-valued cohomology `Hgroup` of
-Stacks Tag 01E3, i.e. for the right derived functors of
-`secF 𝒪_X U = SheafOfModules.toSheaf 𝒪_X ⋙ Γ(U, -)`.
-
-**Leray's acyclicity lemma.** The library's
-`AlgebraicGeometry.isIso_globalSectionsComplexComparison_of_plus_of_rightAcyclic`
-says that the comparison is invertible at a bounded below complex whose terms are right acyclic
-for `A`-linear global sections. Right acyclicity (Stacks 0157) is a statement about the
-`ℤ`-indexed `Functor.rightDerivedPlus` of `AlgebraicGeometry.globalSectionsOver`, which takes
-values in `ModuleCat A`.
-
-Joining them is the content of this file, and it is three steps.
-
-1. The two global sections functors agree: `secF 𝒪_X ⊤` is *literally* `Γ(X, -)` followed by the
-   forgetful functor `ModuleCat A ⥤ AddCommGrpCat`, both being "the sections over `⊤`, with the
-   module structure forgotten". This is `globalSectionsOver_comp_forget₂`, an equality of
-   functors.
-2. Forgetting the `A`-module structure is an exact functor, so it commutes with right derived
-   functors (`DCAG.Cohomology.rightDerived_comp_iso_of_preservesHomology`); and an
-   `A`-module whose underlying abelian group is zero is zero. So the vanishing of Serre's
-   `AddCommGrpCat`-valued `Hᵖ` is the vanishing of `R ᵖΓ(X, -)` in `ModuleCat A`.
-3. Right acyclicity of an object for a left exact functor is vanishing of all its higher
-   `ℕ`-indexed right derived functors there, by
-   `DCAG.Cohomology.rightAcyclic_iff_isZero_rightDerived` — which is Stacks 015C read through
-   the comparison `DCAG.DerivedIndexing.isZero_rightDerived_obj_iff` of the `ℕ`- and
-   `ℤ`-indexed right derived functors.
+Let `X` be an affine scheme over a ring `A`.  For a bounded below complex `K` of quasi-coherent
+modules, the complex of global sections `Γ(X, K)` computes `RΓ(X, K)` in `D(A)`.
 
 ## Main results
 
-* `AlgebraicGeometry.isZero_rightDerived_globalSectionsOver_of_isQuasicoherent` — Serre vanishing
-  for the `ModuleCat A`-valued higher right derived functors of `Γ(X, -)`.
-* `AlgebraicGeometry.rightAcyclic_globalSectionsOver_of_isQuasicoherent` — a quasi-coherent
-  module on an affine scheme is right acyclic for `A`-linear global sections.
-* `AlgebraicGeometry.isIso_globalSectionsComplexComparison_of_plus_of_isQuasicoherent` —
-  **bounded below affine vanishing**: the comparison `Q(Γ(X, K)) ⟶ RΓ(X, Q(K))` is invertible for
-  a bounded below complex of quasi-coherent modules on an affine scheme.
-
-## Implementation notes
-
-`X.Modules` and `SheafOfModules X.ringCatSheaf` are definitionally equal but carry separately
-declared `Category` and `Preadditive` instances that instance search does not cross; see the
-implementation notes of `library/Preliminaries/DerivedCategories/DerivedGlobalSections.lean`.
-Everything
-below is phrased in the `X.Modules` view, the one `AlgebraicGeometry.globalSectionsOver` uses,
-and the crossing to Serre vanishing — whose conclusion is spelled over
-`SheafOfModules X.ringCatSheaf` — happens only by passing a term, which unification handles.
-
-Step 1 needs no construction: `AlgebraicGeometry.globalSectionsOver` is an `abbrev` whose body is
-`SheafOfModules.evaluation X.ringCatSheaf (op ⊤) ⋙ ModuleCat.restrictScalars …`, and composing
-with `forget₂ (ModuleCat A) AddCommGrpCat` reaches `M.val.presheaf.obj (op ⊤)`, which is what
-`secF X.ringCatSheaf ⊤` is. The equality is therefore `rfl`, and it is recorded as a theorem only
-to name the identification; the proofs below use the two spellings interchangeably.
-
-The hypotheses are `IsAffine X` and quasi-coherence of the terms, not `X = Spec R`: Serre
-vanishing is available over every affine open, so there is no reason to specialize, and the
-derived Spec–Γ comparison needs the statement for `𝟙 (Spec R)`, which is the special case.
-
-## What is not done
-
-`@[stacks 08D4]` is not placed here, and is not needed here: that tag's covering set is complete
-in `library/Preliminaries/DerivedCategories/Duality/AffineVanishing/DerivedBounds.lean` and
-`library/Preliminaries/DerivedCategories/Duality/DerivedAmplitude/UpperBounds.lean`. What is proved
-here is
-the bounded below input to the affine case, which is not one of the tag's clauses. Nor is
-`@[stacks 015E]` placed, for the
-reason given in the implementation notes of
-`library/Preliminaries/DerivedCategories/AffineVanishingUnbounded.lean`. The hypothesis of
-`AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_unit_app` quantifies over *all*
-complexes of `R`-modules, so the derived Spec–Γ unit does not yet follow from the bounded below
-case alone.
+* `AlgebraicGeometry.isZero_rightDerived_globalSectionsOver_of_isQuasicoherent`: the higher right
+  derived functors of `Γ(X, -)` with values in `A`-modules vanish on quasi-coherent modules.
+* `AlgebraicGeometry.isIso_globalSectionsComplexComparison_of_plus_of_isQuasicoherent`: the morphism
+  `Γ(X, K) ⟶ RΓ(X, K)` is an isomorphism.
 
 ## References
 
 * [Stacks Project, Tag 01XB](https://stacks.math.columbia.edu/tag/01XB)
 * [Stacks Project, Tag 08D4](https://stacks.math.columbia.edu/tag/08D4)
-* [Stacks Project, Tag 015C](https://stacks.math.columbia.edu/tag/015C)
-* [Stacks Project, Tag 015E](https://stacks.math.columbia.edu/tag/015E)
-* [Stacks Project, Tag 0157](https://stacks.math.columbia.edu/tag/0157)
-* [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(𝒪_X)` for a scheme.
+-- The locally small models of the derived categories, which are not global instances.
 attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -137,14 +48,8 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
 
 /-! ### `A`-linear global sections and abelian-group-valued sheaf cohomology -/
 
-/-- **Serre vanishing for `A`-linear global sections.** On an affine scheme over `A` the higher
-right derived functors of `Γ(X, -) : Mod(𝒪_X) ⥤ ModuleCat A` vanish on a quasi-coherent module.
-
-This is `DCAG.Cohomology.Cech.isZero_hgroup_of_isAffineOpen` (Stacks 01XB) at
-the affine open `⊤`, transported from `AddCommGrpCat` to `ModuleCat A`: forgetting the
-`A`-module structure is exact, hence commutes with right derived functors
-(`DCAG.Cohomology.rightDerived_comp_iso_of_preservesHomology`), and an `A`-module with zero
-underlying abelian group is zero. -/
+/-- On an affine scheme over `A`, the higher right derived functors of `Γ(X, -)` with values in
+`A`-modules vanish on quasi-coherent modules. -/
 theorem isZero_rightDerived_globalSectionsOver_of_isQuasicoherent [IsAffine X]
     (F : X.Modules) [F.IsQuasicoherent] (p : ℕ) (hp : 0 < p) :
     IsZero (((globalSectionsOver f).rightDerived p).obj F) := by
@@ -152,8 +57,8 @@ theorem isZero_rightDerived_globalSectionsOver_of_isQuasicoherent [IsAffine X]
       forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u}).rightDerived p).obj F) :=
     DCAG.Cohomology.Cech.isZero_hgroup_of_isAffineOpen X F ⊤
       (isAffineOpen_top X) p hp
-  obtain ⟨e⟩ := DCAG.Cohomology.rightDerived_comp_iso_of_preservesHomology
-    (globalSectionsOver f) (forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u}) p F
+  have e := (CategoryTheory.Functor.rightDerivedCompIso
+    (globalSectionsOver f) (forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u}) p).symm.app F
   exact ModuleCat.isZero_iff_subsingleton.mpr
     (AddCommGrpCat.subsingleton_of_isZero
       (show IsZero (((globalSectionsOver f).rightDerived p ⋙
@@ -161,28 +66,18 @@ theorem isZero_rightDerived_globalSectionsOver_of_isQuasicoherent [IsAffine X]
 
 variable [HasDerivedCategory.{w₁} X.Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} A)]
 
-/-- **A quasi-coherent module on an affine scheme is right acyclic for `A`-linear global
-sections** (Stacks 0157 for `Γ(X, -)`). Right acyclicity of an object for a left exact functor is
-vanishing of all its higher right derived functors there — Stacks 015C, read through the
-comparison of the `ℕ`- and `ℤ`-indexed right derived functors — and that vanishing is Serre
-vanishing. -/
+/-- A quasi-coherent module on an affine scheme over `A` is right acyclic for the global sections
+with values in `A`-modules. -/
 theorem rightAcyclic_globalSectionsOver_of_isQuasicoherent [IsAffine X]
     (F : X.Modules) [F.IsQuasicoherent] :
     (globalSectionsOver f).rightAcyclic F :=
-  (DCAG.Cohomology.rightAcyclic_iff_isZero_rightDerived (globalSectionsOver f) F).2
+  (CategoryTheory.rightAcyclic_iff_isZero_rightDerived (globalSectionsOver f) F).2
     fun p hp => isZero_rightDerived_globalSectionsOver_of_isQuasicoherent f F p hp
 
 /-! ### Bounded below affine vanishing -/
 
-/-- **Bounded below affine vanishing.** Let `X` be an affine scheme over a commutative ring `A`
-and let `K` be a bounded below cochain complex of quasi-coherent `𝒪_X`-modules. Then the
-comparison `Q(Γ(X, K)) ⟶ RΓ(X, Q(K))` in `D(A)` is an isomorphism: the complex of `A`-linear
-global sections of `K` computes the unbounded derived global sections.
-
-This is the bounded below case of the affine vanishing of Stacks 08D4, and the bounded input of
-the `E = R\lim \tau_{\geq -n}E` argument for an unbounded complex. It is Leray's acyclicity
-lemma, `AlgebraicGeometry.isIso_globalSectionsComplexComparison_of_plus_of_rightAcyclic`, applied
-to the right acyclicity supplied by Serre vanishing. -/
+/-- Let `X` be an affine scheme over `A` and `K` a bounded below complex of quasi-coherent modules.
+The morphism `Γ(X, K) ⟶ RΓ(X, K)` of `D(A)` is an isomorphism. -/
 theorem isIso_globalSectionsComplexComparison_of_plus_of_isQuasicoherent [IsAffine X]
     (K : CochainComplex X.Modules ℤ) (hK : CochainComplex.plus X.Modules K)
     (hqc : ∀ n : ℤ, (K.X n).IsQuasicoherent) :

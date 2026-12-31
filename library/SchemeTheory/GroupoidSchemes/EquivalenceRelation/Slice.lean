@@ -2,48 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/EquivalenceRelation/Slice.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.GroupoidSchemes.Relations.PreRelations
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# An internal equivalence relation in a slice category, read on the underlying morphisms
+# Internal equivalence relations on points and in a slice category
 
-A pre-relation `j : R ⟶ U ×_S U` of schemes over `S` is an internal equivalence relation as soon
-as the pair of *underlying* morphisms `R.left ⟶ U.left` is one in the category of schemes. The
-converse is immediate — `CategoryTheory.Over.forget` is faithful and preserves what is needed —
-but this direction is the useful one: an equivalence relation is almost always built in the
-ambient category, where the relation object is a coproduct or a disjoint union of graphs, and
-then has to be read in the slice category, which is where
-`DCAG.Groupoids.IsEtaleEquivalenceRelation` lives.
-
-The statement allows the relation object to be presented through an isomorphism `R' ≅ R.left`,
-because the ambient-category construction usually produces a coproduct taken in the ambient
-category while `R.left` is the underlying object of a coproduct taken in the slice category, and
-those two are isomorphic rather than equal.
+An internal equivalence relation `p, q : R ⟶ U` induces an equivalence relation on the morphisms
+from every object to `U`. A pre-relation over a scheme `S` is an internal equivalence relation as
+soon as its two underlying morphisms of schemes are.
 
 ## Main results
 
-* `DCAG.Groupoids.equivalence_of_equivalenceRelation_hom`: an internal equivalence relation
-  induces an equivalence relation on the `T`-valued points of its target, for every `T`.
-
-## Implementation notes
-
-The proof goes through the pointwise characterisation
-`DCAG.Groupoids.isEquivalenceRelation_iff_mono_and_isPreEquivalenceRelation` (Stacks 043C,
-parts (2)-(4)) rather than through the structure fields. Transporting the fields directly would
-require a limiting pullback cone in the slice category, hence a construction of pullbacks there;
-the pointwise route needs only that a morphism of the ambient category between objects of the
-slice category which commutes with one of the two projections already lies over `S`, which is
-`CategoryTheory.Over.w`.
+* `CategoryTheory.EquivalenceRelation.equivalence_rel`: the relation on the `T`-valued points.
+* `AlgebraicGeometry.jointlyMono₂_of_mono_prodLift`: a pair of morphisms is jointly monic as
+  soon as the morphism it induces to the product of its targets is a monomorphism.
+* `DCAG.Groupoids.isEquivalenceRelation_of_left`: a pre-relation over a base scheme is an
+  internal equivalence relation as soon as its two underlying morphisms of schemes are.
 
 ## References
 
-* [Stacks Project, Tag 043C](https://stacks.math.columbia.edu/tag/043C)
 * [Stacks Project, Tag 022P](https://stacks.math.columbia.edu/tag/022P)
+* [Stacks Project, Tag 02WS](https://stacks.math.columbia.edu/tag/02WS)
+* [Stacks Project, Tag 043C](https://stacks.math.columbia.edu/tag/043C)
 -/
 
 @[expose] public section
@@ -52,16 +37,15 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-namespace DCAG.Groupoids
+namespace CategoryTheory.EquivalenceRelation
 
-open AlgebraicGeometry
+variable {C : Type*} [Category C] {R U : C} {p q : R ⟶ U}
 
-/-- **An internal equivalence relation induces an equivalence relation on points.** For an
-internal equivalence relation `p, q : R ⟶ U` and any object `T`, the relation on `T ⟶ U` which
-holds of `x` and `y` when some `T ⟶ R` has images `x` and `y` is an equivalence relation. -/
-theorem equivalence_of_equivalenceRelation_hom {C : Type*} [Category C] {R U : C}
-    {p q : R ⟶ U} (e : EquivalenceRelation p q) (T : C) :
-    Equivalence (fun x y : T ⟶ U => ∃ r : T ⟶ R, r ≫ p = x ∧ r ≫ q = y) := by
+/-- The relation which an internal equivalence relation induces on the morphisms from a fixed
+object to `U` is an equivalence relation. -/
+@[sga "3 IV 3.1.1" "more general"]
+theorem equivalence_rel (e : EquivalenceRelation p q) (T : C) :
+    _root_.Equivalence (fun x y : T ⟶ U ↦ ∃ r : T ⟶ R, r ≫ p = x ∧ r ≫ q = y) := by
   constructor
   · intro x
     exact ⟨x ≫ e.r, by simp, by simp⟩
@@ -69,12 +53,57 @@ theorem equivalence_of_equivalenceRelation_hom {C : Type*} [Category C] {R U : C
     exact ⟨r ≫ e.s, by rw [Category.assoc, e.symmetry₁, hr₂],
       by rw [Category.assoc, e.symmetry₂, hr₁]⟩
   · rintro x y z ⟨r, hr₁, hr₂⟩ ⟨r', hr₁', hr₂'⟩
-    let l := PullbackCone.IsLimit.lift e.isLimit r r' (hr₂.trans hr₁'.symm)
-    refine ⟨l ≫ e.t, ?_, ?_⟩
+    refine ⟨PullbackCone.IsLimit.lift e.isLimit r r' (hr₂.trans hr₁'.symm) ≫ e.t, ?_, ?_⟩
     · rw [Category.assoc, e.transitivity₁, ← Category.assoc,
         PullbackCone.IsLimit.lift_fst, hr₁]
     · rw [Category.assoc, e.transitivity₂, ← Category.assoc,
         PullbackCone.IsLimit.lift_snd, hr₂']
+
+end CategoryTheory.EquivalenceRelation
+
+namespace AlgebraicGeometry
+
+/-- A pair of morphisms with a common source is jointly monic as soon as the morphism it induces
+to the product of its two targets is a monomorphism. -/
+theorem jointlyMono₂_of_mono_prodLift {C : Type*} [Category C] {R X₁ X₂ : C}
+    (p₁ : R ⟶ X₁) (p₂ : R ⟶ X₂) [HasBinaryProduct X₁ X₂] (hmono : Mono (prod.lift p₁ p₂)) :
+    JointlyMono₂ p₁ p₂ := by
+  have := hmono
+  refine ⟨fun {T} f g h₁ h₂ ↦ ?_⟩
+  refine (cancel_mono (prod.lift p₁ p₂)).1 (prod.hom_ext ?_ ?_)
+  · simpa only [Category.assoc, prod.lift_fst] using h₁
+  · simpa only [Category.assoc, prod.lift_snd] using h₂
+
+end AlgebraicGeometry
+
+namespace DCAG.Groupoids
+
+open AlgebraicGeometry
+
+/-- A pre-relation over a base scheme is an internal equivalence relation as soon as its two
+underlying morphisms of schemes are. -/
+theorem isEquivalenceRelation_of_left {S : Scheme.{u}} {R U : Over S} (j : PreRelation R U)
+    (h : IsEquivalenceRelation j.target.left j.source.left) :
+    IsEquivalenceRelation j.target j.source := by
+  obtain ⟨e⟩ := h.nonempty_equivalenceRelation
+  refine (isEquivalenceRelation_iff_mono_and_isPreEquivalenceRelation j).mpr ⟨⟨?_⟩, ?_⟩
+  · intro T f g hfg
+    exact Over.OverMorphism.ext (e.right_cancellation f.left g.left
+      (by simpa [PreRelation.target] using congrArg (fun v ↦ Over.Hom.left (v ≫ prod.fst)) hfg)
+      (by simpa [PreRelation.source] using congrArg (fun v ↦ Over.Hom.left (v ≫ prod.snd)) hfg))
+  · intro T
+    have hrel (x y : T ⟶ U) : j.Rel x y ↔
+        ∃ r : T.left ⟶ R.left, r ≫ j.target.left = x.left ∧ r ≫ j.source.left = y.left := by
+      refine ⟨fun ⟨r, h₁, h₂⟩ ↦ ⟨r.left, ?_, ?_⟩, fun ⟨r, h₁, h₂⟩ ↦ ?_⟩
+      · simpa using congrArg Over.Hom.left h₁
+      · simpa using congrArg Over.Hom.left h₂
+      · have hw : r ≫ R.hom = T.hom := by
+          rw [← Over.w j.target, ← Category.assoc, h₁, Over.w x]
+        exact ⟨Over.homMk r hw, Over.OverMorphism.ext h₁, Over.OverMorphism.ext h₂⟩
+    have he := e.equivalence_rel T.left
+    exact ⟨fun x ↦ (hrel x x).mpr (he.refl x.left),
+      fun hxy ↦ (hrel _ _).mpr (he.symm ((hrel _ _).mp hxy)),
+      fun hxy hyz ↦ (hrel _ _).mpr (he.trans ((hrel _ _).mp hxy) ((hrel _ _).mp hyz))⟩
 
 end DCAG.Groupoids
 

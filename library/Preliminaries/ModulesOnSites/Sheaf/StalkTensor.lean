@@ -2,116 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/StalkTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.RingTheory.Flat.EquationalCriterion
 public import Preliminaries.ModulesOnSites.Sheaf.FlatEquivalence
 public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
 public import Preliminaries.ModulesOnSites.Sheaf.SheafFlatCover
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Flat
 
 /-!
-# Flatness of the stalk of a flat sheaf of modules
+# The stalks of a flat sheaf of modules are flat
 
-Let `(C, J)` be a site, `O` a sheaf of commutative rings on it, and `F` a sheaf of `O`-modules.
-Stacks 05VB asserts that if `F` is flat — that is, if tensoring with `F` is an exact endofunctor
-of sheaves of `O`-modules (Stacks 03ER (3)) — then for every point `Φ` of the site the stalk
-`F_Φ` is a flat module over the stalk `O_Φ`.
-
-The proof here goes through the *local equational criterion* rather than through a comparison of
-the stalk of a tensor product with the tensor product of the stalks. Stacks 08FC (1) ⟹ (2), which
-is `DCAG.SheafOfModules.hasLocalSingleRelationFactorizations_of_isFlat_freeUniverse`, says that
-a flat sheaf of modules has the property that every relation `∑ᵢ aᵢ • sᵢ = 0` among its sections
-over an object `U` has, on a covering sieve of `U`, a factorisation `sᵢ|_V = ∑_k B_{ki} tₖ` of
-the restricted sections through a finite free module by a matrix `B` with
-`∑ᵢ B_{ki} aᵢ|_V = 0`. That is exactly
-the shape of Mathlib's `Module.IsTrivialRelation`, and by
-`Module.Flat.iff_forall_isTrivialRelation` (Stacks 00HK) the triviality of every relation is
-flatness. So the whole content of 05VB is the transport of a relation between the stalk and a
-neighbourhood: a relation among germs comes from a relation among sections over a single
-neighbourhood (`DCAG.exists_germ_relation`), and a factorisation over a member of a covering
-sieve through which the point factors gives, on taking germs, a factorisation in the stalk
-(`DCAG.exists_germ_factorization`).
-
-## Main definitions
-
-* `DCAG.stalkRingEquiv Φ O` : the comparison `DCAG.commRingSheafFiberIso` between the
-  `CommRingCat`-valued stalk of `O` and the `RingCat`-valued stalk of its underlying sheaf of
-  rings, packaged as a `RingEquiv`. It is needed because `DCAG.moduleStalk` is a module over
-  the former by restriction of scalars along the latter, while the germ maps land in the latter.
+Let `Φ` be a point of a ringed site.
 
 ## Main results
 
-* `DCAG.exists_toPresheafFiber_family` : a *finite family* of elements of the fibre of a
-  presheaf at a point of a site consists of germs of sections over one common neighbourhood,
-  which may moreover be chosen to refine a prescribed neighbourhood. Mathlib has the cases of
-  one and two elements (`GrothendieckTopology.Point.toPresheafFiber_jointly_surjective` and
-  `…₂`); the refinement clause is what lets the ring germs and the module germs of a relation be
-  put over the same object.
-* `DCAG.exists_germ_relation` : a relation `∑ᵢ bᵢ • yᵢ = 0` among germs at `Φ` is the germ of a
-  relation `∑ᵢ aᵢ • sᵢ = 0` among sections over a single neighbourhood of `Φ`.
-* `DCAG.flat_of_ringEquiv_of_forall_exists_factorization` : a purely algebraic bridge. It
-  deduces `Module.Flat R M` from a relation-factorisation criterion stated over a second ring `S`
-  isomorphic to `R` and acting compatibly on `M`.
-* `DCAG.isFlatModuleStalk_of_hasLocalSingleRelationFactorizations` : the stalk of a sheaf of
-  modules satisfying the single-relation local factorisation criterion of Stacks 08FC (2) is a
-  flat module over the stalk of the structure sheaf. This is the universe-general form of the
-  result, and the one to reuse.
-* `DCAG.isFlatModuleStalk_of_isFlat_freeUniverse` : the statement of **Stacks 05VB** at a free
-  section universe, obtained by combining the previous result with Stacks 08FC (1) ⟹ (2). The
-  tagged form of 05VB is `DCAG.isFlatModuleStalk_of_isFlat` in
-  `DCAG.Ch18.Sec39.Tag05VB`, which is stated at `max v w`; see the implementation notes.
-* `DCAG.SheafOfModules.isFlat_of_mono_sheafTensorRight_map` : flatness of a sheaf of modules
-  follows from the single statement that tensoring with it keeps the first map of a short exact
-  sequence a monomorphism. This reduces the converse half of Stacks 05VC to one named gap.
-
-## Implementation notes
-
-**Universes.** Every result of this file keeps the site universes `u` and `v` and the section
-universe `w` independent, assuming only `LocallySmall.{w} C` (which
-`DCAG.presheafModuleFiber` requires) and `Φ : J.Point.{w}`. Its only extra input,
-`DCAG.SheafOfModules.hasLocalSingleRelationFactorizations_of_isFlat_freeUniverse`
-(Stacks 08FC (1) ⟹ (2)), is itself stated at a free section universe `w` and asks nothing of
-`w` beyond the three sheafification hypotheses that 05VB already carries. So no narrowing to
-`max v w` is needed here, and none is imposed: a ringed site whose section universe is smaller
-than its morphism universe is covered.
-
-This is why `DCAG.isFlatModuleStalk_of_isFlat_freeUniverse` exists alongside the tagged
-`DCAG.isFlatModuleStalk_of_isFlat` of `DCAG.Ch18.Sec39.Tag05VB`: the latter is stated
-with the module universe fixed to `max v w`, so it cannot be instantiated at a free `w`
-(`max v ?w =?= w` is not solvable), and `DCAG.forall_isFlatModuleStalk_of_isFlat` below —
-which is stated at a free `w` — cannot be deduced from it. The two say the same thing about
-05VB; only the free-universe one is proved here, and the tag sits on the other.
-
-**Why the ring isomorphism is needed.** `DCAG.moduleStalk Φ O F` is, by construction, the
-`RingCat`-valued stalk of `F` with its scalars restricted along
-`DCAG.commRingSheafFiberIso Φ O`, so that it is a module over the `CommRingCat`-valued stalk
-`O_Φ` — which is the only one of the two carrying a `CommRing` instance, and so the only one over
-which `Module.Flat` and `Module.IsTrivialRelation` can be stated. The germ maps, by contrast,
-land in the `RingCat`-valued stalk. Rather than transport each germ, the whole relation-chasing
-argument is run over the `RingCat`-valued stalk and the single crossing is confined to
-`DCAG.flat_of_ringEquiv_of_forall_exists_factorization`, where the two ring structures and the
-two module structures are explicit variables and no instance search can pick the wrong one.
-
-**Two spellings of the same sections.** A presheaf of modules `M` over `R` has, for `f : X ⟶ Y`,
-a restriction `M.map f` whose value is typed as an element of
-`(ModuleCat.restrictScalars (R.map f).hom).obj (M.obj Y)` rather than of `M.obj Y`. The two are
-equal types with *different* `AddCommMonoid` instances found by typeclass search, so a
-`Finset.sum` formed at the first spelling is not the sum `map_sum` expects. Every restriction in
-this file is therefore written through the bundled semilinear map
-`PresheafOfModules.restrictₛₗ`, and every germ through the bundled `AddMonoidHom`
-`DCAG.toPresheafModuleFiber`; `rfl` bridges the remaining `0 = 0`.
-
-**The converse of 05VC is not proved.** By
-`DCAG.SheafOfModules.isFlat_of_mono_sheafTensorRight_map` it reduces to showing that
-`(DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj F` preserves the monomorphism of a short
-exact sequence, which in turn reduces, via `DCAG.mono_of_mono_sheafModuleFiber`, to a
-comparison of the stalk of a tensor product of sheaves of modules with the tensor product of the
-stalks (Stacks 03EL and 05V3) at the level of a general *site*. That comparison exists for a
-ringed *space* (`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso`) but not for a
-site, and it is not built here.
+* `DCAG.isFlatModuleStalk_of_isFlat_freeUniverse`: the stalk at `Φ` of a flat sheaf of modules is
+  flat over the stalk of the structure sheaf.
+* `DCAG.SheafOfModules.isFlat_of_mono_sheafTensorRight_map`: a sheaf of modules is flat if the
+  tensor product with it preserves monomorphisms.
 
 ## References
 
@@ -228,8 +139,8 @@ lemma exists_germ_relation (Φ : J.Point.{w}) {R : Cᵒᵖ ⥤ RingCat.{w}} (M :
   · rw [Φ.toPresheafFiber_w_apply h v R (a i), hv]; exact ha i
   · exact (toPresheafModuleFiber_restrictₛₗ Φ M h hv _).trans (hs i)
   · have h0 : (M.restrictₛₗ h.op) (∑ i, a i • M.restrictₛₗ g.op (s₁ i)) = 0 := by
-      rw [PresheafOfModules.restrictₛₗ_apply, hz, map_zero]
-      rfl
+      rw [PresheafOfModules.restrictₛₗ_apply, hz]
+      exact (map_zero ..)
     rw [map_sum] at h0
     simpa only [LinearMap.map_smulₛₗ] using h0
 
@@ -293,7 +204,7 @@ end Flat
 
 end General
 
-/-! ### Stacks 05VB, and the two halves of Stacks 05VC -/
+/-! ### Flatness of stalks -/
 
 section FlatFreeUniverse
 
@@ -304,16 +215,8 @@ variable [LocallySmall.{w} C]
   (O : Sheaf J CommRingCat.{w})
   (F : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O))
 
-/-- **Stacks 05VB at a free section universe.** The stalk at a point of a site of a flat sheaf
-of modules is a flat module over the stalk of the structure sheaf.
-
-This is the general form of 05VB: the module universe `w` is independent of the morphism
-universe `v`. The tagged form of 05VB, `DCAG.isFlatModuleStalk_of_isFlat`, fixes the module
-universe to `max v w`, and so does not specialise to a free `w` — the unifier is left with
-`max v ?w =?= w`. The hypotheses are otherwise the same (`HasWeakSheafify`, not `HasSheafify`),
-and the two statements say the same thing about 05VB; the tag therefore sits on the other one,
-and this form exists for the consumers that need a free `w` — here
-`DCAG.forall_isFlatModuleStalk_of_isFlat`. -/
+/-- The stalk at a point of a site of a flat sheaf of modules is flat over the stalk of the
+structure sheaf. -/
 theorem isFlatModuleStalk_of_isFlat_freeUniverse (Φ : J.Point.{w})
     (hF : AlgebraicGeometry.SheafOfModules.IsFlat F) :
     IsFlatModuleStalk Φ O F :=
@@ -324,23 +227,13 @@ end FlatFreeUniverse
 
 namespace SheafOfModules
 
-variable [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-  [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
+variable [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
   [HasSheafify J AddCommGrpCat.{w}]
   (O : Sheaf J CommRingCat.{w})
   (F : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O))
 
-/-- A sheaf of modules is flat as soon as tensoring with it keeps the first map of every short
-exact sequence a monomorphism.
-
-Flatness is exactness of `(DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj F`, and its
-right-exactness half holds for every sheaf of modules
-(`DCAG.preservesFiniteColimits_sheafTensorRight`, part of Stacks 03EX). Left exactness is, by
-`CategoryTheory.Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono`, the conjunction of
-the exactness of the image of a short exact sequence — which right exactness already supplies —
-with the preservation of its monomorphism. So the monomorphism clause is all that is left, and
-this lemma is the statement of that reduction. It is the form in which the converse half of
-Stacks 05VC is still open. -/
+/-- A sheaf of modules is flat if the tensor product with it takes the first morphism of every short
+exact sequence to a monomorphism. -/
 theorem isFlat_of_mono_sheafTensorRight_map
     (h : ∀ S : ShortComplex
         (_root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)),

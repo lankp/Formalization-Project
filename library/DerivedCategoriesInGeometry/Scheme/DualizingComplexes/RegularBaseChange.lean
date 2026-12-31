@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.Dualizing.Gorenstein
 public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
@@ -12,12 +16,14 @@ public import Preliminaries.MoreOnAlgebra.RegularRingHom
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 public import Preliminaries.Tags.Attribute
 import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
-import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.RelativeComposition
+import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransportModels
+import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.FlatAlgebraBaseChange
+import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.RelativeDualizing
+import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.RelativeDualizingBaseChange
 import Preliminaries.CommutativeAlgebra.Length.RegularLocalHom
-import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
 import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
 import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
-import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
+import Preliminaries.MoreOnAlgebra.BaseChange
 import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomFinite
 import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomothety.HomothetyOverRing
 import Preliminaries.MoreOnAlgebra.Dualizing.FiniteMapDualizing
@@ -27,9 +33,11 @@ import Preliminaries.MoreOnAlgebra.Dualizing.RelativeHomothetySelfExt
 import Preliminaries.MoreOnAlgebra.Dualizing.ResidueFieldShift
 import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDualityRing.Basic
 import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDualityRing.Ext
+import Preliminaries.MoreOnAlgebra.GRing.Henselization
 import Preliminaries.MoreOnAlgebra.HomComplex.RHom.HomModuleBaseChange
-import Preliminaries.MoreOnAlgebra.Tor.DerivedFibreBoundedBelow
+import Preliminaries.MoreOnAlgebra.Tor.DerivedFibre
 import Preliminaries.Tags.StacksAttribute
+import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
 
 /-!
 # Dualizing complexes under regular local homomorphisms
@@ -156,7 +164,7 @@ private noncomputable def homologyDerivedHomEquivExt {R S : Type u} [CommRing R]
       DerivedCategory.Ext ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj
         ((ModuleCat.restrictScalars q).obj (ModuleCat.of S (ULift.{u} S)))) K i :=
   (derivedCoextendScalarsHomologyLinearEquivExt.{u, u} q (derivedHom.{u, u, u} q)
-    ((coextendScalarsToDerivedCategory q).totalRightDerivedUnit DerivedCategory.Qh
+    ((coextendScalarsToDerivedCategory.{u, u} q).totalRightDerivedUnit DerivedCategory.Qh
       (HomotopyCategory.quasiIso (ModuleCat.{u} R) (.up ℤ)))).linearEquiv K i
 
 /-- The groups $\operatorname{Ext}^i_A(k,\omega)$ for the residue field `k` and a dualizing complex
@@ -350,7 +358,7 @@ theorem IsDualizingComplex.derivedExtensionScalars_of_isGorensteinLocalRing [Alg
 omit [IsNoetherianRing A] [IsNoetherianRing B] in
 /-- The closed fibre of a regular local homomorphism is a regular local ring. -/
 theorem isRegularLocalRing_closedFiber_of_isRegularRingHom {f : A →+* B} [IsLocalHom f]
-    (hf : IsRegularRingHom f) : IsRegularLocalRing (B ⧸ (maximalIdeal A).map f) := by
+    (hf : RingHom.IsRegular f) : IsRegularLocalRing (B ⧸ (maximalIdeal A).map f) := by
   algebraize [f]
   have : Algebra.IsGeometricallyRegular (maximalIdeal A).ResidueField ((maximalIdeal A).Fiber B) :=
     (hf.2 (maximalIdeal A)).2
@@ -376,7 +384,7 @@ It holds for all Noetherian local rings: neither the excellence of the two rings
 that they contain $\mathbb{Q}$ is used. -/
 @[paper Lan26m "lem:regular-klt-base-change"]
 theorem IsDualizingComplex.derivedExtensionScalars_of_isRegularRingHom {f : A →+* B} [IsLocalHom f]
-    (hf : IsRegularRingHom f) (hω : IsDualizingComplex ω) :
+    (hf : RingHom.IsRegular f) (hω : IsDualizingComplex ω) :
     IsDualizingComplex ((derivedExtensionScalarsGeneral.{u, u, u} f).functor.obj ω) := by
   algebraize [f]
   have := isRegularLocalRing_closedFiber_of_isRegularRingHom hf

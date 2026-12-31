@@ -2,34 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/HomogeneousAwayMapCriteria/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.ProjAwayBaseChange.Basic
 
 /-!
-# Injectivity and surjectivity criteria for a map of homogeneous away-localizations
+# Injectivity and surjectivity of `𝒜_{(f)} → ℬ_{(g f)}`
 
-Let `g : 𝒜 →+*ᵍ ℬ` be a homomorphism of graded rings and let `f ∈ 𝒜 d` be homogeneous. The
-degree-zero part of the localization away from `f` is `HomogeneousLocalization.Away 𝒜 f`, whose
-elements are the fractions `a / f ^ n` with `a ∈ 𝒜 (n • d)`, and `g` induces
-`HomogeneousLocalization.Away.map g f : Away 𝒜 f →+* Away ℬ (g f)`. This file gives criteria,
-in terms of homogeneous elements of the degrees `n • d`, for this map to be injective or
-surjective, the graded analogues of `IsLocalization.Away.map_injective_iff` and
-`IsLocalization.Away.map_surjective_iff`.
+A graded ring map `g : 𝒜 →+*ᵍ ℬ` and a homogeneous `f ∈ 𝒜 d` induce the map
+`HomogeneousLocalization.Away.map g f` on degree-zero localizations.  Its elements are the fractions
+`a / fⁿ` with `a` of degree `n • d`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.HomogeneousAwayMap.awayMk_mem_ker_awayMap_iff`: a fraction
-  `a / f ^ n` lies in the kernel of the induced map exactly when `f ^ k * a` lies in the kernel
-  of `g` for some `k`.
-* `DCAG.AlgebraicGeometry.HomogeneousAwayMap.awayMap_injective_iff`: the induced map is
-  injective exactly when every homogeneous `a` of a degree `n • d` with `g a = 0` is killed by a
-  power of `f`.
-* `DCAG.AlgebraicGeometry.HomogeneousAwayMap.awayMap_surjective_iff`: the induced map is
-  surjective exactly when, for every `b ∈ ℬ (n • d)`, some `g f ^ k * b` is the image of an
-  element of `𝒜 ((k + n) • d)`.
+* `DCAG.AlgebraicGeometry.HomogeneousAwayMap.awayMk_mem_ker_awayMap_iff`: its kernel.
+* `DCAG.AlgebraicGeometry.HomogeneousAwayMap.awayMap_injective_iff`: when it is injective.
+* `DCAG.AlgebraicGeometry.HomogeneousAwayMap.awayMap_surjective_iff`: when it is surjective.
 -/
 
 @[expose] public section
@@ -42,9 +32,9 @@ variable {ι A σ B τ : Type*} [CommRing A] [SetLike σ A] [AddSubgroupClass σ
   [AddCommMonoid ι] [DecidableEq ι] {𝒜 : ι → σ} [GradedRing 𝒜]
   [CommRing B] [SetLike τ B] [AddSubgroupClass τ B] {ℬ : ι → τ} [GradedRing ℬ]
 
-/-- A fraction `a / f ^ n` lies in the kernel of `HomogeneousLocalization.Away.map g f` if and
-only if `f ^ k * a` lies in the kernel of `g` for some `k`. -/
-public theorem awayMk_mem_ker_awayMap_iff (g : 𝒜 →+*ᵍ ℬ) {d : ι} {f : A} (hf : f ∈ 𝒜 d)
+/-- A fraction `a / fⁿ` lies in the kernel of `𝒜_{(f)} → ℬ_{(g f)}` if and only if `g` sends some
+`fᵏ a` to zero. -/
+theorem awayMk_mem_ker_awayMap_iff (g : 𝒜 →+*ᵍ ℬ) {d : ι} {f : A} (hf : f ∈ 𝒜 d)
     (n : ℕ) (a : A) (ha : a ∈ 𝒜 (n • d)) :
     HomogeneousLocalization.Away.mk 𝒜 hf n a ha ∈
         RingHom.ker (HomogeneousLocalization.Away.map g f) ↔
@@ -54,11 +44,10 @@ public theorem awayMk_mem_ker_awayMap_iff (g : 𝒜 →+*ᵍ ℬ) {d : ι} {f : 
   simp only [RingHom.mem_ker, map_mul, map_pow, RingHom.coe_coe,
     GradedRingHom.coe_toRingHom]
 
-/-- The graded analogue of `IsLocalization.Away.map_injective_iff`: for a homomorphism
-`g : 𝒜 →+*ᵍ ℬ` of graded rings and a homogeneous `f ∈ 𝒜 d`, the induced map
-`HomogeneousLocalization.Away 𝒜 f →+* HomogeneousLocalization.Away ℬ (g f)` is injective exactly
-when every homogeneous element of a degree `n • d` killed by `g` is killed by a power of `f`. -/
-public theorem awayMap_injective_iff (g : 𝒜 →+*ᵍ ℬ) {d : ι} {f : A} (hf : f ∈ 𝒜 d) :
+/-- The map `𝒜_{(f)} → ℬ_{(g f)}` is injective if and only if every `a` of a degree `n • d` with
+`g a = 0` is annihilated by a power of `f`.  This is the graded form of
+`IsLocalization.Away.map_injective_iff`. -/
+theorem awayMap_injective_iff (g : 𝒜 →+*ᵍ ℬ) {d : ι} {f : A} (hf : f ∈ 𝒜 d) :
     Function.Injective (HomogeneousLocalization.Away.map g f) ↔
       ∀ (n : ℕ) (a : A), a ∈ 𝒜 (n • d) → g a = 0 → ∃ m : ℕ, f ^ m * a = 0 := by
   constructor
@@ -77,12 +66,10 @@ public theorem awayMap_injective_iff (g : 𝒜 →+*ᵍ ℬ) {d : ι} {f : A} (h
     refine (ProjAwayBaseChange.awayMk_eq_zero_iff 𝒜 hf n a ha).mpr ⟨m + k, ?_⟩
     rw [pow_add, mul_assoc, hm]
 
-/-- The graded analogue of `IsLocalization.Away.map_surjective_iff`: for a homomorphism
-`g : 𝒜 →+*ᵍ ℬ` of graded rings and a homogeneous `f ∈ 𝒜 d`, the induced map
-`HomogeneousLocalization.Away 𝒜 f →+* HomogeneousLocalization.Away ℬ (g f)` is surjective exactly
-when, for every homogeneous `b ∈ ℬ (n • d)`, some multiple `g f ^ k * b` lies in the image of the
-homogeneous component `𝒜 ((k + n) • d)`. -/
-public theorem awayMap_surjective_iff (g : 𝒜 →+*ᵍ ℬ) {d : ι} {f : A} (hf : f ∈ 𝒜 d) :
+/-- The map `𝒜_{(f)} → ℬ_{(g f)}` is surjective if and only if, for every `b` of a degree `n • d`,
+some `(g f)ᵏ b` is the image of an element of degree `(k + n) • d`.  This is the graded form of
+`IsLocalization.Away.map_surjective_iff`. -/
+theorem awayMap_surjective_iff (g : 𝒜 →+*ᵍ ℬ) {d : ι} {f : A} (hf : f ∈ 𝒜 d) :
     Function.Surjective (HomogeneousLocalization.Away.map g f) ↔
       ∀ (n : ℕ) (b : B), b ∈ ℬ (n • d) →
         ∃ (k : ℕ) (a : A), a ∈ 𝒜 ((k + n) • d) ∧ g a = g f ^ k * b := by

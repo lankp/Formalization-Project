@@ -2,39 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleBaseChangePasting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChange
 
 /-!
-# Chart base change is cartesian over a morphism of charts
+# The base change of a morphism of charts
 
-Let `f : X ⟶ Y` be a representable morphism of algebraic spaces over a scheme `S`. Base change
-along `f` of étale scheme charts of `Y` is the functor
-`AlgebraicGeometry.Space.smallBaseChange` of Stacks 03G2, part (4). For a single chart
-`W ⟶ Y` the defining square is cartesian over `f`, which is
-`AlgebraicGeometry.Space.smallBaseChange_isPullback`. This file records the *relative* form: for
-a morphism `k : V ⟶ W` of étale charts of `Y`, the square
-```
-V ×_Y X --> W ×_Y X
-   |           |
-   v           v
-   V -- k -->  W
-```
-is cartesian as well — the base change of `V` along `f` is the fibre product of `k` with the
-base change of `W`.
+## Main definitions
+
+* `AlgebraicGeometry.Space.representablePullbackMap`: the base change along `f` of a morphism of
+  étale charts of `Y`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.representablePullbackMap_isPullback`: the relative square is
-  cartesian in presheaves.
-* `AlgebraicGeometry.Space.representablePullbackMap_isPullback_site`: the same square is
-  cartesian in the big fppf site.
-* `AlgebraicGeometry.Space.representablePullbackMap_isPullback_scheme`: and therefore cartesian
-  on the underlying schemes.
+* `AlgebraicGeometry.Space.representablePullbackMap_isPullback`: the square of the base change of a
+  morphism of charts is cartesian.
+* `AlgebraicGeometry.Space.representablePullbackMap_isPullback_site`: the square of
+  `representablePullbackMap_isPullback` is cartesian in the site.
+* `AlgebraicGeometry.Space.representablePullbackMap_isPullback_scheme`: the square of
+  `representablePullbackMap_isPullback` is cartesian for the schemes.
 
 ## References
 
@@ -53,16 +43,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
 
-/-- The base change along `f` of a morphism of étale charts of `Y`, written as the morphism into
-the chosen representable pullback induced by the universal property. -/
+/-- The base change along `f` of a morphism of étale charts of `Y`. -/
 abbrev representablePullbackMap {V W : SmallEtale B S hS Y.1} (k : V ⟶ W) :
     hf.pullback V.1.hom ⟶ hf.pullback W.1.hom :=
   hf.lift (hf.fst V.1.hom) (hf.snd V.1.hom ≫ k.hom.left)
     (representablePullback_lift_cond B S hS f hf k)
 
-/-- **Stacks 03G2, part (4)**, relative form. For a morphism `k : V ⟶ W` of étale scheme charts
-of `Y` the square formed by the two cartesian projections of base change along `f` and by `k` is
-cartesian in presheaves. -/
+/-- The square of the base change of a morphism of charts is cartesian. -/
 theorem representablePullbackMap_isPullback {V W : SmallEtale B S hS Y.1} (k : V ⟶ W) :
     IsPullback (yoneda.map (representablePullbackMap B S hS f hf k))
       (yoneda.map (hf.snd V.1.hom)) (yoneda.map (hf.snd W.1.hom))
@@ -82,17 +69,13 @@ theorem representablePullbackMap_isPullback {V W : SmallEtale B S hS Y.1} (k : V
   rw [hfstV, hw]
   exact hf.isPullback V.1.hom
 
-/-- **Stacks 03G2, part (4)**, relative form, in the site. The relative base-change square of
-`AlgebraicGeometry.Space.representablePullbackMap_isPullback` is cartesian already in the big
-fppf site of `S`. -/
+/-- The square of `representablePullbackMap_isPullback` is cartesian in the site. -/
 theorem representablePullbackMap_isPullback_site {V W : SmallEtale B S hS Y.1} (k : V ⟶ W) :
     IsPullback (representablePullbackMap B S hS f hf k) (hf.snd V.1.hom)
       (hf.snd W.1.hom) k.hom.left :=
   IsPullback.of_map_of_faithful yoneda (representablePullbackMap_isPullback B S hS f hf k)
 
-/-- **Stacks 03G2, part (4)**, relative form, on underlying schemes. The base change along `f` of
-an étale chart of `Y` given over another chart `W` is the fibre product of schemes of that chart
-with the base change of `W`. -/
+/-- The square of `representablePullbackMap_isPullback` is cartesian for the schemes. -/
 theorem representablePullbackMap_isPullback_scheme {V W : SmallEtale B S hS Y.1} (k : V ⟶ W) :
     IsPullback
       ((BigFppfOver.toScheme B S hS).map (representablePullbackMap B S hS f hf k))

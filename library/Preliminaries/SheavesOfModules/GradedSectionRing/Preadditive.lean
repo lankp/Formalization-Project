@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GradedSectionRing/Preadditive.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Presheaf.MonoidalClosed
+public import Preliminaries.ModulesOnSites.Differentials
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
 public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
@@ -15,22 +19,38 @@ public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 /-!
 # Biadditivity of the tensor product of sheaves of modules
 
-The tensor product of sheaves of `𝒪`-modules is biadditive: the monoidal structure
-`DCAG.SheafOfModules.monoidalCategory` is `CategoryTheory.MonoidalPreadditive`.
+## Main definitions
+
+* `CategoryTheory.tensorLeftIsoOfAdditiveSection`: tensoring on the left with `X : D`, computed in
+  `C` and transported back: if `ι` is a section of a monoidal functor `L`, then `- ↦ X ⊗ -` is
+  isomorphic to `- ↦ L (ι X ⊗ ι -)`.
+* `CategoryTheory.tensorRightIsoOfAdditiveSection`: tensoring on the right with `X : D`, computed in
+  `C` and transported back: if `ι` is a section of a monoidal functor `L`, then `- ↦ - ⊗ X` is
+  isomorphic to `- ↦ L (ι - ⊗ ι X)`.
+* `DCAG.SheafOfModules.sheafifySection`: the right adjoint of the sheafification adjunction is a
+  section of sheafification: the counit of the adjunction, as an isomorphism from the composite to
+  the identity functor.
 
 ## Main results
 
-* `CategoryTheory.monoidalPreadditive_of_additiveSection`: if `L : C ⥤ D` is an additive monoidal
-  functor out of a monoidal preadditive category and `L` has an additive section `ι : D ⥤ C`, that
-  is, an additive functor with `ι ⋙ L ≅ 𝟭 D`, then `D` is monoidal preadditive.
-* `PresheafOfModules.monoidalPreadditive`: presheaves of modules are monoidal preadditive.
-* `DCAG.SheafOfModules.monoidalPreadditive`: sheaves of modules are monoidal preadditive for
-  `DCAG.SheafOfModules.monoidalCategory`.
-
-## References
-
-* [The Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
-* [The Stacks Project, Tag 01CV](https://stacks.math.columbia.edu/tag/01CV)
+* `CategoryTheory.tensorLeft_additive_of_additiveSection`: if `L` is an additive monoidal functor
+  out of a monoidal preadditive category with an additive section `ι`, then tensoring on the left
+  with any `X : D` is additive.
+* `CategoryTheory.tensorRight_additive_of_additiveSection`: if `L` is an additive monoidal functor
+  out of a monoidal preadditive category with an additive section `ι`, then tensoring on the right
+  with any `X : D` is additive.
+* `CategoryTheory.monoidalPreadditive_of_additiveSection`: Transport of biadditivity along an
+  additive monoidal functor with an additive section.
+* `PresheafOfModules.monoidalPreadditive`: the tensor product of sheaves of modules is biadditive:
+  the monoidal structure `monoidalCategory` on sheaves of modules is
+  `CategoryTheory.MonoidalPreadditive`.
+* `DCAG.SheafOfModules.sheafifyFunctor_monoidal`: sheafification of presheaves of modules is a
+  monoidal functor for `monoidalCategory`.
+* `DCAG.SheafOfModules.sheafifyFunctor_additive`: sheafification of presheaves of modules is an
+  additive functor.
+* `DCAG.SheafOfModules.monoidalPreadditive`: **The tensor product of sheaves of modules is
+  biadditive**: the monoidal structure `monoidalCategory` on sheaves of modules is
+  `CategoryTheory.MonoidalPreadditive`.
 -/
 
 @[expose] public section
@@ -47,8 +67,8 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
   [Preadditive C] [Preadditive D] [MonoidalCategory C] [MonoidalCategory D]
   (L : C ⥤ D) [L.Monoidal] [L.Additive] (ι : D ⥤ C) (hι : ι.Additive) (c : ι ⋙ L ≅ 𝟭 D)
 
-/-- Tensoring on the left with `X : D`, computed in `C` and transported back: if `ι` is a section
-of a monoidal functor `L`, then `- ↦ X ⊗ -` is isomorphic to `- ↦ L (ι X ⊗ ι -)`. -/
+/-- Tensoring on the left with `X : D`, computed in `C` and transported back: if `ι` is a section of
+a monoidal functor `L`, then `- ↦ X ⊗ -` is isomorphic to `- ↦ L (ι X ⊗ ι -)`. -/
 noncomputable def tensorLeftIsoOfAdditiveSection (X : D) :
     tensorLeft X ≅ ι ⋙ tensorLeft (ι.obj X) ⋙ L :=
   (curriedTensor D).mapIso (c.app X).symm ≪≫
@@ -84,18 +104,15 @@ lemma tensorRight_additive_of_additiveSection (X : D) : (tensorRight X).Additive
   Functor.additive_of_iso (tensorRightIsoOfAdditiveSection L ι c X).symm
 
 include L hι c in
-/-- **Transport of biadditivity along an additive monoidal functor with an additive section.**
-If `L : C ⥤ D` is an additive monoidal functor from a monoidal preadditive category, and `L` has an
-additive section `ι` (an additive functor with `ι ⋙ L ≅ 𝟭 D`), then the monoidal structure of `D`
-is biadditive as well. -/
+/-- Transport of biadditivity along an additive monoidal functor with an additive section. -/
 theorem monoidalPreadditive_of_additiveSection : MonoidalPreadditive D := by
   have := tensorLeft_additive_of_additiveSection L ι hι c
   have := tensorRight_additive_of_additiveSection L ι hι c
   exact
     { whiskerLeft_zero := (tensorLeft _).map_zero _ _
       zero_whiskerRight := (tensorRight _).map_zero _ _
-      whiskerLeft_add := fun _ _ => (tensorLeft _).map_add
-      add_whiskerRight := fun _ _ => (tensorRight _).map_add }
+      whiskerLeft_add := fun _ _ ↦ (tensorLeft _).map_add
+      add_whiskerRight := fun _ _ ↦ (tensorRight _).map_add }
 
 end AdditiveSection
 
@@ -107,7 +124,8 @@ universe u
 
 variable {C : Type*} [Category* C] {R : Cᵒᵖ ⥤ CommRingCat.{u}}
 
-/-- The tensor product of presheaves of modules is biadditive. -/
+/-- The tensor product of sheaves of modules is biadditive: the monoidal structure
+`monoidalCategory` on sheaves of modules is `CategoryTheory.MonoidalPreadditive`. -/
 noncomputable instance monoidalPreadditive :
     MonoidalPreadditive (PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat.{u} RingCat.{u})) where
   whiskerLeft_zero := by
@@ -144,8 +162,8 @@ instance sheafifyFunctor_additive : (sheafifyFunctor 𝒪 h𝒪).Additive :=
   (DCAG.SheafOfModules.TensorSheafification.sheafifyAdjunction 𝒪 h𝒪).left_adjoint_additive
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The right adjoint of the sheafification adjunction is a section of sheafification: the counit
-of the adjunction, as an isomorphism from the composite to the identity functor. -/
+/-- The right adjoint of the sheafification adjunction is a section of sheafification: the counit of
+the adjunction, as an isomorphism from the composite to the identity functor. -/
 noncomputable def sheafifySection :
     (SheafOfModules.forget (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪) ⋙
         PresheafOfModules.restrictScalars (𝟙

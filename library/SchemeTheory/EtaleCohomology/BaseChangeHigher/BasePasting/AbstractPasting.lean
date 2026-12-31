@@ -2,68 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/BaseChangeHigher/BasePasting/AbstractPasting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BaseChangeCondition
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorPlusComparisons
-public import Preliminaries.DerivedCategories.DerivedCategory.CompositionComparisonIso
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMap
 public import Preliminaries.DerivedCategories.DerivedCategory.BaseChangeBoundedBelow
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.EtaleCohomology.BaseChangeContinuous
-public import Mathlib.CategoryTheory.Sites.Pullback
-public import Mathlib.CategoryTheory.Adjunction.CompositionIso
-public import SchemeTheory.TopologiesOnSchemes.Etale.SmallEtaleBaseChange
-public import Mathlib.CategoryTheory.Sites.ConstantSheaf
-public import Mathlib.CategoryTheory.Sites.Over
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
 
 /-!
-# The pasting law for derived comparisons of squares of additive functors
+# The base change map of a composition of squares
 
-For a commutative square of additive functors whose horizontal functors are exact, the bounded
-below derived comparison is the descent of the degreewise comparison along the derived-functor
-unit.  This file reads that comparison at a bounded below complex, records the right derived
-functors of exact functors and their composition isomorphism, and proves
-`DCAG.Cohomology.BaseChange.derived_paste`: the comparison of a horizontally pasted rectangle
-is the comparison of the first square carried by `RH`, followed by that of the second square.
+Let `F`, `F'`, `F''` be the vertical and `G`, `G'`, `H`, `H'` the horizontal functors of two squares
+with common side `F'`, and let `G`, `G'`, `H` and `H'` be exact. The base change map of the composed
+square on derived categories is the composition of those of the two squares.
 
-See `StacksFrontier.AlgebraicGeometry.EtaleCohomology.BaseChangeHigher.BasePasting` for an
-overview.
+## Main definitions
+
+* `DCAG.Cohomology.BaseChange.pasteTrans`: the transformation of the composed square.
+* `DCAG.Cohomology.BaseChange.exactDerivedCompIso`: `R(H ∘ G) ≅ RH ∘ RG` for exact functors.
+
+## Main results
+
+* `DCAG.Cohomology.BaseChange.derived_paste_app`: the base change map of the composed square.
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry AlgebraicGeometry.Scheme
-
-universe u
 
 namespace DCAG.Cohomology.BaseChange
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
-/-! ### Reassociation in an arbitrary category -/
-
-section Reassoc
+section Diagram
 
 variable {𝒞 : Type*} [Category* 𝒞]
 
-/-- Reassociating a threefold composite in front of a morphism. -/
-public theorem assoc₃ {X₀ X₁ X₂ X₃ Y : 𝒞} (a : X₀ ⟶ X₁) (b : X₁ ⟶ X₂) (c : X₂ ⟶ X₃)
-    (t : X₃ ⟶ Y) : (a ≫ b ≫ c) ≫ t = a ≫ b ≫ c ≫ t := by
-  simp
-
-/-- Reassociating a fourfold composite in front of a morphism. -/
-public theorem assoc₄ {X₀ X₁ X₂ X₃ X₄ Y : 𝒞} (a : X₀ ⟶ X₁) (b : X₁ ⟶ X₂) (c : X₂ ⟶ X₃)
-    (d : X₃ ⟶ X₄) (t : X₄ ⟶ Y) : (a ≫ b ≫ c ≫ d) ≫ t = a ≫ b ≫ c ≫ d ≫ t := by
-  simp
-
-/-- **The shape of the pasting chase, in an arbitrary category.**  Given a fourfold composite
-rewritten by `h₁`, a naturality square `h₂`, the second square's step `h₃`, and the two
-contractions `h₄` and `h₅`, the composite of the fourfold one with `c₁ ≫ c₂` is `q ≫ e₃ ≫ w`. -/
-public theorem chaseAux {X₀ X₁ X₂ X₃ X₄ X₅ X₆ Y₁ Y₂ Y₃ Z₁ W₁ W₂ : 𝒞}
+/-- A composition of morphisms that five commutative diagrams rewrite. -/
+private theorem comp_eq_comp_of_five_squares {X₀ X₁ X₂ X₃ X₄ X₅ X₆ Y₁ Y₂ Y₃ Z₁ W₁ W₂ : 𝒞}
     {a₁ : X₀ ⟶ X₁} {a₂ : X₁ ⟶ X₂} {a₃ : X₂ ⟶ X₃} {a₄ : X₃ ⟶ X₄}
     {c₁ : X₄ ⟶ X₅} {c₂ : X₅ ⟶ X₆}
     {b₁ : X₀ ⟶ Y₁} {b₂ : Y₁ ⟶ Y₂} {b₃ : Y₂ ⟶ Y₃} {b₄ : Y₃ ⟶ X₄}
@@ -76,12 +59,9 @@ public theorem chaseAux {X₀ X₁ X₂ X₃ X₄ X₅ X₆ Y₁ Y₂ Y₃ Z₁ 
     (h₄ : e₄ ≫ d₂ ≫ c₂ = w)
     (h₅ : b₁ ≫ e₂ = q) :
     a₁ ≫ a₂ ≫ a₃ ≫ a₄ ≫ c₁ ≫ c₂ = q ≫ e₃ ≫ w := by
-  rw [← h₅, ← h₄, ← assoc₄ a₁ a₂ a₃ a₄, h₁, assoc₄, Category.assoc b₁ e₂,
-    ← Category.assoc b₄ c₁ c₂, h₂, Category.assoc, ← assoc₃ b₂ b₃ d₁, h₃, assoc₃]
+  rw [reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃, h₄, reassoc_of% h₅]
 
-end Reassoc
-
-/-! ### The composition isomorphism of induced degreewise functors -/
+end Diagram
 
 section Degreewise
 
@@ -89,30 +69,28 @@ variable {A B D : Type*} [Category* A] [Category* B] [Category* D]
   [Abelian A] [Abelian B] [Abelian D]
   (F : A ⥤ B) (G : B ⥤ D) [F.Additive] [G.Additive]
 
-/-- **The functor induced on bounded below homotopy categories by a composite is the composite
-of the induced functors**, on objects. -/
-public theorem mapHomotopyCategoryPlus_comp_obj (K : HomotopyCategory.Plus A) :
+/-- The functor of `G ∘ F` on bounded below homotopy categories is the composition, on objects. -/
+theorem mapHomotopyCategoryPlus_comp_obj (K : HomotopyCategory.Plus A) :
     (F ⋙ G).mapHomotopyCategoryPlus.obj K =
       G.mapHomotopyCategoryPlus.obj (F.mapHomotopyCategoryPlus.obj K) := rfl
 
-/-- The composition isomorphism of the functors induced on bounded below homotopy categories by
-two composable additive functors is an identity morphism. -/
-public theorem map_mapHomotopyCategoryPlusCompIso_hom_app {T : Type*} [Category* T]
+/-- The isomorphism of the functor of `G ∘ F` on homotopy categories with the composition is the
+identity. -/
+theorem map_mapHomotopyCategoryPlusCompIso_hom_app {T : Type*} [Category* T]
     (Φ : HomotopyCategory.Plus D ⥤ T) (K : HomotopyCategory.Plus A) :
     Φ.map ((Functor.mapHomotopyCategoryPlusCompIso (Iso.refl (F ⋙ G))).hom.app K) =
       𝟙 (Φ.obj (G.mapHomotopyCategoryPlus.obj (F.mapHomotopyCategoryPlus.obj K))) :=
   Φ.map_id _
 
-/-- The inverse form of `map_mapHomotopyCategoryPlusCompIso_hom_app`. -/
-public theorem map_mapHomotopyCategoryPlusCompIso_inv_app {T : Type*} [Category* T]
+/-- The inverse of the isomorphism of the functor of `G ∘ F` with the composition is the identity.
+-/
+theorem map_mapHomotopyCategoryPlusCompIso_inv_app {T : Type*} [Category* T]
     (Φ : HomotopyCategory.Plus D ⥤ T) (K : HomotopyCategory.Plus A) :
     Φ.map ((Functor.mapHomotopyCategoryPlusCompIso (Iso.refl (F ⋙ G))).inv.app K) =
       𝟙 (Φ.obj (G.mapHomotopyCategoryPlus.obj (F.mapHomotopyCategoryPlus.obj K))) :=
   Φ.map_id _
 
 end Degreewise
-
-/-! ### The derived comparison at a bounded below complex -/
 
 section Abstract
 
@@ -122,24 +100,22 @@ variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* 
   (F : A ⥤ B) (F' : C ⥤ D) (G : B ⥤ D) (G' : A ⥤ C)
   [F.Additive] [F'.Additive] [G.Additive] [G'.Additive]
 
-/-- The unit exhibiting `RF ⋙ RG` as a right derived functor of degreewise `F` followed by
-`RG`: the derived-functor unit of `RF`, whiskered with `RG`. -/
-public def compUnit :
+/-- The transformation `RG(F(K)) ⟶ RG(RF(K))` for a bounded below complex `K`. -/
+def compUnit :
     (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh) ⋙ G.rightDerivedFunctorPlus ⟶
       DerivedCategory.Plus.Qh ⋙ (F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus) :=
   Functor.whiskerRight F.rightDerivedFunctorPlusUnith G.rightDerivedFunctorPlus ≫
     (Functor.associator _ _ _).hom
 
-/-- `RF ⋙ RG` is a right derived functor of degreewise `F` followed by `RG`, with unit
-`compUnit`: on a bounded below complex of injectives the unit of `RF` is already invertible. -/
-public instance isRightDerivedFunctor_compUnit :
+/-- The composition `RG ∘ RF` is a right derived functor of `RG ∘ F`. -/
+instance isRightDerivedFunctor_compUnit :
     (F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus).IsRightDerivedFunctor
       (compUnit F G) (HomotopyCategory.Plus.quasiIso A) :=
   (HomotopyCategory.Plus.localizerMorphism_derives _).isRightDerivedFunctor_of_isIso
     (compUnit F G) (fun K ↦ by dsimp [compUnit]; infer_instance)
 
-/-- The component of `compUnit` at a bounded below complex. -/
-public theorem compUnit_app (K : HomotopyCategory.Plus A) :
+/-- `compUnit` at a complex `K` is `RG` of `F(K) ⟶ RF(K)`. -/
+theorem compUnit_app (K : HomotopyCategory.Plus A) :
     (compUnit F G).app K =
       G.rightDerivedFunctorPlus.map (F.rightDerivedFunctorPlusUnith.app K) := by
   simp [compUnit]
@@ -148,20 +124,17 @@ variable (τ : F ⋙ G ⟶ G' ⋙ F')
   (e : G.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ≅
     DerivedCategory.Plus.Qh ⋙ G.rightDerivedFunctorPlus)
 
-/-- The characterization of `DCAG.Cohomology.BaseChange.derived`, read at a bounded below
-complex: the derived comparison precomposed with the unit of `RF` is `onHomotopy`. -/
+/-- The transformation `derived` at a complex, after `RG(F(K)) ⟶ RG(RF(K))`, is `onHomotopy`. -/
 @[reassoc]
-public theorem derived_fac_app (K : HomotopyCategory.Plus A) :
+theorem derived_fac_app (K : HomotopyCategory.Plus A) :
     G.rightDerivedFunctorPlus.map (F.rightDerivedFunctorPlusUnith.app K) ≫
         (derived F F' G G' τ e).app (DerivedCategory.Plus.Qh.obj K) =
       (onHomotopy F F' G G' τ e).app K := by
   have h := NatTrans.congr_app (derived_fac F F' G G' τ e) K
   simpa using h
 
-/-- **The component of `DCAG.Cohomology.BaseChange.onHomotopy` at a bounded below complex**:
-the comparison `e` undone, the degreewise transformation, and the derived-functor units of
-`RF'` and of `RG'`. -/
-public theorem onHomotopy_app (K : HomotopyCategory.Plus A) :
+/-- The transformation `onHomotopy` at a complex. -/
+theorem onHomotopy_app (K : HomotopyCategory.Plus A) :
     (onHomotopy F F' G G' τ e).app K =
       e.inv.app (F.mapHomotopyCategoryPlus.obj K) ≫
         DerivedCategory.Plus.Qh.map ((mapPlus τ).app K) ≫
@@ -184,27 +157,24 @@ public theorem onHomotopy_app (K : HomotopyCategory.Plus A) :
 
 end Abstract
 
-/-! ### Right derived functors of exact functors -/
-
 section ExactUnit
 
 variable {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
   [EnoughInjectives A] (F : A ⥤ B) [F.Additive]
   [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
-/-- The derived-functor unit of an exact functor, as an isomorphism: the right derived functor
-of an exact functor is computed degreewise. -/
-public def exactUnitIso :
+/-- For an exact functor `F`, `F(K) ≅ RF(K)`. -/
+def exactUnitIso :
     F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ≅
       DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus :=
   letI : IsIso F.rightDerivedFunctorPlusUnith := exactUnit_isIso F
   asIso F.rightDerivedFunctorPlusUnith
 
-/-- The isomorphism `exactUnitIso` is the derived-functor unit. -/
-public theorem exactUnitIso_hom : (exactUnitIso F).hom = F.rightDerivedFunctorPlusUnith := rfl
+/-- The isomorphism `exactUnitIso` is the unit of the right derived functor. -/
+theorem exactUnitIso_hom : (exactUnitIso F).hom = F.rightDerivedFunctorPlusUnith := rfl
 
-/-- **The derived-functor unit of an exact functor cancels against `exactUnitIso`.** -/
-public theorem unit_comp_exactUnitIso_inv_assoc {X : DerivedCategory.Plus B}
+/-- The unit of the right derived functor of an exact functor and `exactUnitIso` cancel. -/
+theorem unit_comp_exactUnitIso_inv_assoc {X : DerivedCategory.Plus B}
     (M : HomotopyCategory.Plus A)
     (f : DerivedCategory.Plus.Qh.obj (F.mapHomotopyCategoryPlus.obj M) ⟶ X) :
     F.rightDerivedFunctorPlusUnith.app M ≫ (exactUnitIso F).inv.app M ≫ f = f := by
@@ -212,17 +182,14 @@ public theorem unit_comp_exactUnitIso_inv_assoc {X : DerivedCategory.Plus B}
 
 end ExactUnit
 
-/-! ### The iterated derived-functor unit -/
-
 section IteratedUnit
 
 variable {B D E : Type*} [Category* B] [Category* D] [Category* E]
   [Abelian B] [Abelian D] [Abelian E] [EnoughInjectives B] [EnoughInjectives D]
   (G : B ⥤ D) (H : D ⥤ E) [G.Additive] [H.Additive]
 
-/-- **The iterated derived-functor unit** `H(G(K)) ⟶ RH(RG(K))` of two composable additive
-functors: the unit of `RH`, followed by `RH` applied to the unit of `RG`. -/
-public def iteratedUnit (M : HomotopyCategory.Plus B) :
+/-- The morphism `H(G(K)) ⟶ RH(RG(K))`. -/
+def iteratedUnit (M : HomotopyCategory.Plus B) :
     DerivedCategory.Plus.Qh.obj
         (H.mapHomotopyCategoryPlus.obj (G.mapHomotopyCategoryPlus.obj M)) ⟶
       (G.rightDerivedFunctorPlus ⋙ H.rightDerivedFunctorPlus).obj
@@ -230,8 +197,8 @@ public def iteratedUnit (M : HomotopyCategory.Plus B) :
   H.rightDerivedFunctorPlusUnith.app (G.mapHomotopyCategoryPlus.obj M) ≫
     H.rightDerivedFunctorPlus.map (G.rightDerivedFunctorPlusUnith.app M)
 
-/-- The iterated derived-functor unit, written out, in front of a morphism. -/
-public theorem iteratedUnit_comp (M : HomotopyCategory.Plus B) {X : DerivedCategory.Plus E}
+/-- The definition of `iteratedUnit`, before a morphism. -/
+theorem iteratedUnit_comp (M : HomotopyCategory.Plus B) {X : DerivedCategory.Plus E}
     (f : (G.rightDerivedFunctorPlus ⋙ H.rightDerivedFunctorPlus).obj
       (DerivedCategory.Plus.Qh.obj M) ⟶ X) :
     iteratedUnit G H M ≫ f =
@@ -249,17 +216,15 @@ variable {B D E : Type*} [Category* B] [Category* D] [Category* E]
   [PreservesFiniteLimits G] [PreservesFiniteColimits G]
   [PreservesFiniteLimits H] [PreservesFiniteColimits H]
 
-/-- The composition isomorphism `R(H ∘ G) ≅ RG ⋙ RH` for exact `G` and `H`: every object is
-right acyclic for the exact `H`, so the canonical comparison of Stacks 05T2 is invertible. -/
-public def exactDerivedCompIso :
+/-- For exact functors `G` and `H`, `R(H ∘ G) ≅ RH ∘ RG`. -/
+def exactDerivedCompIso :
     (G ⋙ H).rightDerivedFunctorPlus ≅
       G.rightDerivedFunctorPlus ⋙ H.rightDerivedFunctorPlus :=
   Functor.rightDerivedFunctorPlusCompIsoOfRightAcyclic G H
     (fun I _ ↦ Functor.rightAcyclic_of_exact H (G.obj I))
 
-/-- **The derived-functor unit of `R(H ∘ G)` composed with the composition isomorphism** is the
-iterated derived-functor unit. -/
-public theorem unit_comp_exactDerivedCompIso_hom (M : HomotopyCategory.Plus B) :
+/-- The composition `H(G(K)) ⟶ R(H ∘ G)(K) ≅ RH(RG(K))` is `iteratedUnit`. -/
+theorem unit_comp_exactDerivedCompIso_hom (M : HomotopyCategory.Plus B) :
     (exactUnitIso (G ⋙ H)).hom.app M ≫
         (exactDerivedCompIso G H).hom.app (DerivedCategory.Plus.Qh.obj M) =
       iteratedUnit G H M := by
@@ -270,34 +235,32 @@ public theorem unit_comp_exactDerivedCompIso_hom (M : HomotopyCategory.Plus B) :
   rw [exactUnitIso_hom]
   exact h
 
-/-- **The composition isomorphism at an object in the image of the localization functor**,
-written out through the derived-functor units of `R(H ∘ G)`, of `RH` and of `RG`. -/
-public theorem exactDerivedCompIso_hom_app_qh (M : HomotopyCategory.Plus B) :
+/-- The isomorphism `exactDerivedCompIso` at a complex. -/
+theorem exactDerivedCompIso_hom_app_qh (M : HomotopyCategory.Plus B) :
     (exactDerivedCompIso G H).hom.app (DerivedCategory.Plus.Qh.obj M) =
       (exactUnitIso (G ⋙ H)).inv.app M ≫ iteratedUnit G H M := by
   rw [← unit_comp_exactDerivedCompIso_hom G H M, Iso.inv_hom_id_app_assoc]
 
-/-- **The derived-functor unit of `R(H ∘ G)` factors through the composition isomorphism**: the
-units of `RH` and of `RG`, followed by the inverse of the composition isomorphism, are the unit
-of the right derived functor of the composite. -/
-public theorem unit_eq_comp_exactDerivedCompIso_inv (M : HomotopyCategory.Plus B) :
+/-- The composition `H(G(K)) ⟶ RH(RG(K)) ≅ R(H ∘ G)(K)` is the unit of `R(H ∘ G)`. -/
+theorem unit_eq_comp_exactDerivedCompIso_inv (M : HomotopyCategory.Plus B) :
     iteratedUnit G H M ≫
         (exactDerivedCompIso G H).inv.app (DerivedCategory.Plus.Qh.obj M) =
       (G ⋙ H).rightDerivedFunctorPlusUnith.app M := by
   rw [← unit_comp_exactDerivedCompIso_hom G H M]
-  erw [Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
-  rfl
+  exact (Category.assoc _ _ _).trans
+    ((congrArg ((exactUnitIso (G ⋙ H)).hom.app M ≫ ·)
+      ((exactDerivedCompIso G H).hom_inv_id_app _)).trans (Category.comp_id _))
 
-/-- `unit_eq_comp_exactDerivedCompIso_inv` right associated. -/
-public theorem unit_eq_comp_exactDerivedCompIso_inv'' (M : HomotopyCategory.Plus B) :
+/-- `unit_eq_comp_exactDerivedCompIso_inv` with the definition of `iteratedUnit`. -/
+theorem unit_comp_map_unit_comp_exactDerivedCompIso_inv (M : HomotopyCategory.Plus B) :
     H.rightDerivedFunctorPlusUnith.app (G.mapHomotopyCategoryPlus.obj M) ≫
         H.rightDerivedFunctorPlus.map (G.rightDerivedFunctorPlusUnith.app M) ≫
         (exactDerivedCompIso G H).inv.app (DerivedCategory.Plus.Qh.obj M) =
       (G ⋙ H).rightDerivedFunctorPlusUnith.app M :=
   (iteratedUnit_comp G H M _).symm.trans (unit_eq_comp_exactDerivedCompIso_inv G H M)
 
-/-- `exactDerivedCompIso_hom_app_qh` in front of a morphism, right associated. -/
-public theorem exactDerivedCompIso_hom_app_qh_assoc {X : DerivedCategory.Plus E}
+/-- `exactDerivedCompIso_hom_app_qh` before a morphism. -/
+theorem exactDerivedCompIso_hom_app_qh_assoc {X : DerivedCategory.Plus E}
     (M : HomotopyCategory.Plus B)
     (f : (G.rightDerivedFunctorPlus ⋙ H.rightDerivedFunctorPlus).obj
       (DerivedCategory.Plus.Qh.obj M) ⟶ X) :
@@ -306,12 +269,9 @@ public theorem exactDerivedCompIso_hom_app_qh_assoc {X : DerivedCategory.Plus E}
         H.rightDerivedFunctorPlusUnith.app (G.mapHomotopyCategoryPlus.obj M) ≫
         H.rightDerivedFunctorPlus.map (G.rightDerivedFunctorPlusUnith.app M) ≫ f := by
   rw [exactDerivedCompIso_hom_app_qh]
-  erw [Category.assoc]
-  exact congrArg _ (iteratedUnit_comp G H M f)
+  exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _))
 
 end ExactComp
-
-/-! ### Pasting two squares along the base -/
 
 section PasteDegreewise
 
@@ -324,15 +284,12 @@ variable {A B C D C₂ D₂ : Type*}
   [G.Additive] [G'.Additive] [H.Additive] [H'.Additive]
   (τ₁ : F ⋙ G ⟶ G' ⋙ F') (τ₂ : F' ⋙ H ⟶ H' ⋙ F'')
 
-/-- **The horizontal paste of two commutative squares of additive functors.** The comparison of
-the outer rectangle is `H` applied to the comparison of the first square, followed by the
-comparison of the second square applied after `G'`. -/
-public def pasteTrans : F ⋙ G ⋙ H ⟶ (G' ⋙ H') ⋙ F'' :=
+/-- The transformation of the composition of two squares of functors with a common side. -/
+def pasteTrans : F ⋙ G ⋙ H ⟶ (G' ⋙ H') ⋙ F'' :=
   Functor.whiskerRight τ₁ H ≫ Functor.whiskerLeft G' τ₂
 
-/-- **The degreewise comparison of the pasted rectangle**, at a bounded below complex, is the
-degreewise comparison of the first square carried by `H` followed by that of the second. -/
-public theorem mapPlus_pasteTrans_app (K : HomotopyCategory.Plus A) :
+/-- The transformation of the composition of two squares on bounded below homotopy categories. -/
+theorem mapPlus_pasteTrans_app (K : HomotopyCategory.Plus A) :
     (mapPlus (pasteTrans F F' F'' G G' H H' τ₁ τ₂)).app K =
       H.mapHomotopyCategoryPlus.map ((mapPlus τ₁).app K) ≫
         (mapPlus τ₂).app (G'.mapHomotopyCategoryPlus.obj K) := by
@@ -359,11 +316,9 @@ variable {A B C D C₂ D₂ : Type*}
   (τ₁ : F ⋙ G ⟶ G' ⋙ F') (τ₂ : F' ⋙ H ⟶ H' ⋙ F'')
 
 omit [PreservesFiniteLimits H] [PreservesFiniteColimits H] in
-/-- **The first square's step of the pasting chase.** The derived-functor unit of `RG` cancels
-against the comparison through which the derived comparison of the first square is descended,
-and what is left commutes past the degreewise comparison by naturality of the unit of `RH`. -/
-@[reassoc]
-public theorem firstStep (K : HomotopyCategory.Plus A) :
+/-- The transformation of the first square on derived categories, after the units of `RF`, `RG` and
+`RH`. -/
+private theorem iteratedUnit_comp_derived_left (K : HomotopyCategory.Plus A) :
     H.rightDerivedFunctorPlusUnith.app
           (G.mapHomotopyCategoryPlus.obj (F.mapHomotopyCategoryPlus.obj K)) ≫
         H.rightDerivedFunctorPlus.map
@@ -405,10 +360,8 @@ public theorem firstStep (K : HomotopyCategory.Plus A) :
   rfl
 
 omit [EnoughInjectives A] in
-/-- **The second square's step of the pasting chase**: the derived comparison of the second
-square, read through its own factorization over the derived-functor unit of `RF'`. -/
-@[reassoc]
-public theorem secondStep (K : HomotopyCategory.Plus A) :
+/-- The transformation of the second square on derived categories, after the unit of `RF'`. -/
+private theorem map_unit_comp_derived_right (K : HomotopyCategory.Plus A) :
     H.rightDerivedFunctorPlus.map
           (F'.rightDerivedFunctorPlusUnith.app (G'.mapHomotopyCategoryPlus.obj K)) ≫
         (derived F' F'' H H' τ₂ (exactUnitIso H)).app
@@ -441,13 +394,9 @@ variable {A B C D C₂ D₂ : Type*}
   [PreservesFiniteLimits H'] [PreservesFiniteColimits H']
   (τ₁ : F ⋙ G ⟶ G' ⋙ F') (τ₂ : F' ⋙ H ⟶ H' ⋙ F'')
 
-/-- **The pasting chase.**  The iterated derived-functor unit, the comparison of the first square
-carried by `RH`, the comparison of the second square and the inverse composition isomorphism
-compose to the degreewise pasted comparison followed by the derived-functor units of `RF''` and
-of `R(H' ∘ G')`.  Both units of the exact horizontal functors cancel on the way: the one of `RG`
-against the comparison descending the first square, the one of `RH` against the comparison
-descending the second. -/
-public theorem pasteTail (K : HomotopyCategory.Plus A) :
+/-- The composition of the transformations of both squares on derived categories, after the units.
+-/
+private theorem iteratedUnit_comp_derived_comp_derived (K : HomotopyCategory.Plus A) :
     H.rightDerivedFunctorPlusUnith.app
           (G.mapHomotopyCategoryPlus.obj (F.mapHomotopyCategoryPlus.obj K)) ≫
         H.rightDerivedFunctorPlus.map
@@ -476,9 +425,9 @@ public theorem pasteTail (K : HomotopyCategory.Plus A) :
           (H'.mapHomotopyCategoryPlus.obj (G'.mapHomotopyCategoryPlus.obj K)) ≫
         F''.rightDerivedFunctorPlus.map
           (H'.rightDerivedFunctorPlusUnith.app (G'.mapHomotopyCategoryPlus.obj K)) :=
-    by
-    erw [secondStep F' F'' G' H H' τ₂ K]
-    exact unit_comp_exactUnitIso_inv_assoc H _ _
+    (congrArg (H.rightDerivedFunctorPlusUnith.app ((G' ⋙ F').mapHomotopyCategoryPlus.obj K) ≫ ·)
+      (map_unit_comp_derived_right F' F'' G' H H' τ₂ K)).trans
+      (unit_comp_exactUnitIso_inv_assoc H _ _)
   have h₄ : F''.rightDerivedFunctorPlus.map
         (H'.rightDerivedFunctorPlusUnith.app (G'.mapHomotopyCategoryPlus.obj K)) ≫
       F''.rightDerivedFunctorPlus.map
@@ -488,16 +437,40 @@ public theorem pasteTail (K : HomotopyCategory.Plus A) :
       F''.rightDerivedFunctorPlus.map ((G' ⋙ H').rightDerivedFunctorPlusUnith.app K) :=
     by
     rw [← Functor.map_comp, ← Functor.map_comp]
-    exact congrArg _ (unit_eq_comp_exactDerivedCompIso_inv'' G' H' K)
-  exact chaseAux (firstStep F F' G G' H τ₁ K)
+    exact congrArg _ (unit_comp_map_unit_comp_exactDerivedCompIso_inv G' H' K)
+  exact comp_eq_comp_of_five_squares (iteratedUnit_comp_derived_left F F' G G' H τ₁ K)
     ((derived F' F'' H H' τ₂ (exactUnitIso H)).naturality
       (G'.rightDerivedFunctorPlusUnith.app K))
     h₃ h₄ (DerivedCategory.Plus.Qh.map_comp _ _).symm
 
-/-- **Base functoriality of the derived comparison, at a bounded below complex.**  Both sides
-of the pasting law have the same composite with the derived-functor unit of `RF`, which
-determines them. -/
-public theorem derived_paste_app (K : HomotopyCategory.Plus A) :
+/-- The composition of the base change maps of two squares and of the isomorphisms
+`exactDerivedCompIso`, after the unit of `RF`. -/
+theorem compUnit_comp_derived_comp_derived_app (K : HomotopyCategory.Plus A) :
+    (compUnit F (G ⋙ H)).app K ≫
+      (exactDerivedCompIso G H).hom.app
+          (F.rightDerivedFunctorPlus.obj (DerivedCategory.Plus.Qh.obj K)) ≫
+        H.rightDerivedFunctorPlus.map
+            ((derived F F' G G' τ₁ (exactUnitIso G)).app (DerivedCategory.Plus.Qh.obj K)) ≫
+          (derived F' F'' H H' τ₂ (exactUnitIso H)).app
+              (G'.rightDerivedFunctorPlus.obj (DerivedCategory.Plus.Qh.obj K)) ≫
+            F''.rightDerivedFunctorPlus.map
+              ((exactDerivedCompIso G' H').inv.app (DerivedCategory.Plus.Qh.obj K)) =
+      (exactUnitIso (G ⋙ H)).inv.app (F.mapHomotopyCategoryPlus.obj K) ≫
+        DerivedCategory.Plus.Qh.map
+            (H.mapHomotopyCategoryPlus.map ((mapPlus τ₁).app K) ≫
+              (mapPlus τ₂).app (G'.mapHomotopyCategoryPlus.obj K)) ≫
+          F''.rightDerivedFunctorPlusUnith.app ((G' ⋙ H').mapHomotopyCategoryPlus.obj K) ≫
+            F''.rightDerivedFunctorPlus.map
+              ((G' ⋙ H').rightDerivedFunctorPlusUnith.app K) := by
+  rw [compUnit_app]
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
+    ((exactDerivedCompIso G H).hom.naturality (F.rightDerivedFunctorPlusUnith.app K))).trans
+      ((Category.assoc _ _ _).trans ((exactDerivedCompIso_hom_app_qh_assoc G H _ _).trans ?_)))
+  exact congrArg _ (iteratedUnit_comp_derived_comp_derived F F' F'' G G' H H' τ₁ τ₂ K)
+
+/-- The transformation of the composition of two squares on derived categories, after the unit of
+`RF`. -/
+theorem derived_paste_app (K : HomotopyCategory.Plus A) :
     (compUnit F (G ⋙ H)).app K ≫
         (derived F F'' (G ⋙ H) (G' ⋙ H') (pasteTrans F F' F'' G G' H H' τ₁ τ₂)
           (exactUnitIso (G ⋙ H))).app (DerivedCategory.Plus.Qh.obj K) =
@@ -521,34 +494,11 @@ public theorem derived_paste_app (K : HomotopyCategory.Plus A) :
             F''.rightDerivedFunctorPlus.map
               ((G' ⋙ H').rightDerivedFunctorPlusUnith.app K) := by
     rw [compUnit_app, derived_fac_app, onHomotopy_app, mapPlus_pasteTrans_app]
-  have hR : (compUnit F (G ⋙ H)).app K ≫
-      (exactDerivedCompIso G H).hom.app
-          (F.rightDerivedFunctorPlus.obj (DerivedCategory.Plus.Qh.obj K)) ≫
-        H.rightDerivedFunctorPlus.map
-            ((derived F F' G G' τ₁ (exactUnitIso G)).app (DerivedCategory.Plus.Qh.obj K)) ≫
-          (derived F' F'' H H' τ₂ (exactUnitIso H)).app
-              (G'.rightDerivedFunctorPlus.obj (DerivedCategory.Plus.Qh.obj K)) ≫
-            F''.rightDerivedFunctorPlus.map
-              ((exactDerivedCompIso G' H').inv.app (DerivedCategory.Plus.Qh.obj K)) =
-      (exactUnitIso (G ⋙ H)).inv.app (F.mapHomotopyCategoryPlus.obj K) ≫
-        DerivedCategory.Plus.Qh.map
-            (H.mapHomotopyCategoryPlus.map ((mapPlus τ₁).app K) ≫
-              (mapPlus τ₂).app (G'.mapHomotopyCategoryPlus.obj K)) ≫
-          F''.rightDerivedFunctorPlusUnith.app ((G' ⋙ H').mapHomotopyCategoryPlus.obj K) ≫
-            F''.rightDerivedFunctorPlus.map
-              ((G' ⋙ H').rightDerivedFunctorPlusUnith.app K) := by
-    rw [compUnit_app, ← Category.assoc]
-    erw [(exactDerivedCompIso G H).hom.naturality (F.rightDerivedFunctorPlusUnith.app K),
-      Category.assoc, exactDerivedCompIso_hom_app_qh_assoc]
-    exact congrArg _ (pasteTail F F' F'' G G' H H' τ₁ τ₂ K)
-  exact hL.trans hR.symm
+  exact hL.trans (compUnit_comp_derived_comp_derived_app F F' F'' G G' H H' τ₁ τ₂ K).symm
 
-/-- **Base functoriality of the derived comparison.**  For two commutative squares of additive
-functors composable along the base, with all four horizontal functors exact, the comparison of
-the pasted rectangle is the comparison of the first square carried by `RH`, followed by the
-comparison of the second square, read through the composition isomorphisms identifying
-`R(H ∘ G)` with `RG ⋙ RH` and `R(H' ∘ G')` with `RG' ⋙ RH'`. -/
-public theorem derived_paste :
+/-- The base change map of a composition of two squares on derived categories is the composition of
+those of the two squares, for exact horizontal functors. -/
+theorem derived_paste :
     derived F F'' (G ⋙ H) (G' ⋙ H') (pasteTrans F F' F'' G G' H H' τ₁ τ₂)
         (exactUnitIso (G ⋙ H)) =
       Functor.whiskerLeft F.rightDerivedFunctorPlus (exactDerivedCompIso G H).hom ≫
@@ -565,5 +515,3 @@ public theorem derived_paste :
 end PasteAssembly
 
 end DCAG.Cohomology.BaseChange
-
-end

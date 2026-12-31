@@ -2,64 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AffineBaseLocality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.ExtremalEpi
 public import SchemeTheory.Descent.Scheme.DescendedScheme
 public import SchemeTheory.Descent.Scheme.InvariantOpenFromBase
-public import SchemeTheory.Descent.Scheme.PullbackSquare
 
 /-!
-# Effective descent of affine morphisms reduces to an affine base
+# Effectivity of descent data over an open of the base
 
-Let `f : X ⟶ S` be a surjective, flat, quasi-compact morphism of schemes and let `(V, φ)` be a
-descent datum relative to `X/S` whose structure morphism `V ⟶ X` is affine. This file reduces
-the effectivity of `(V, φ)` to the same statement over an affine base, by restricting the datum
-to the part of `V` lying over an affine open of `S` and recognising that part as the base change
-of the datum along that open.
+Let `f : X ⟶ S` be a morphism of schemes, `D` a descent datum relative to `f` on a scheme `V` over
+`X`, and `U` an open of `S`.  The restriction of `D` to the part of `V` over `U` is effective if the
+restriction of `D` along `U ⟶ S` is.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentDatum.baseOpenPullbackFunctor` is the pullback of descent data along
-  the Cartesian square whose vertical arrows are `f` and `f ∣_ U`, for `U` an open of `S`, and
-  `AlgebraicGeometry.DescentDatum.restrictBaseOpen` is the descent datum relative to `f ∣_ U` it
-  produces.
-* `AlgebraicGeometry.DescentDatum.restrictBaseOpenProj` is the projection of the scheme carried
-  by the base-restricted datum onto `V`, and
-  `AlgebraicGeometry.DescentDatum.restrictBaseOpenIso` identifies that scheme with the open of
-  `V` lying over `U`.
+* `AlgebraicGeometry.DescentDatum.restrictBaseOpen`: the restriction of a descent datum to an open
+  of the base.
+* `AlgebraicGeometry.DescentDatum.restrictBaseOpenIso`: its scheme is the part of `V` over `U`.
+* `AlgebraicGeometry.DescentDatum.Descended.ofRestrictBaseOpen`: a descended scheme for it is one
+  for the restriction of `D` to that part.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentDatum.isPullback_restrictBaseOpenCompare`: the source product
-  `W ×_S X` of the restriction of the datum to that open is the source product of the
-  base-restricted datum.
-* `AlgebraicGeometry.DescentDatum.Descended.ofRestrictBaseOpen`: a descended scheme for the
-  base-restricted datum is a descended scheme for the restriction of `(V, φ)` to that invariant
-  open, its scheme over `S` being the one over `U` followed by `U ⟶ S`.
-
-## Implementation notes
-
-The invariant open used is the preimage `W` of an affine open `U ⊆ S` under `V ⟶ X ⟶ S`; its
-invariance is `AlgebraicGeometry.DescentDatum.isTransitionInvariant_preimage_base`, from
-`library/SchemeTheory/Descent/Scheme/InvariantOpenFromBase.lean`.
-
-The comparison between `W` and the scheme carried by the base-restricted datum is a comparison
-of two pullbacks of the same cospan: `W` is a pullback of `V ⟶ X` along `f^{-1}(U) ⟶ X` by
-`AlgebraicGeometry.isPullback_morphismRestrict`, and so is the base-restricted scheme by the
-`objIso` field of `AlgebraicGeometry.DescentData.PullbackFunctor`. Both coordinates of a point
-of `W ×_S X` lie over `U`, so `W ×_S X` is likewise the source product of the base-restricted
-datum, and the projection equalising the two legs of the restricted gluing isomorphism is
-checked after composing with that comparison. The two gluing isomorphisms are matched by the
-`gluing` field of the pullback functor together with the naturality
-`AlgebraicGeometry.DescentDatum.transitionPullbackIso_naturality` of the gluing isomorphism
-along the inclusion of the restricted datum, after cancelling the open immersion `W ⟶ V`.
-
-The comparison statements are phrased for an arbitrary descent datum mapping to `(V, φ)` by an
-open immersion, together with an identification of its scheme with the base-restricted scheme
-over the projection to `V`. That keeps every fibre product written through one structure
-morphism, and the restriction to the open lying over `U` is the instance of interest.
+* `AlgebraicGeometry.DescentDatum.isPullback_restrictBaseOpenCompare`: the sources of the two gluing
+  isomorphisms agree.
 
 ## References
 
@@ -84,72 +54,61 @@ section BaseRestriction
 
 variable {S X : Scheme.{u}}
 
-/-- The pullback of descent data along the restriction of `f : X ⟶ S` to an open `U ⊆ S`: the
-Cartesian square with vertical arrows `f` and `f ∣_ U` and horizontal arrows the open immersions
-`f^{-1}(U) ⟶ X` and `U ⟶ S`. -/
+/-- The pullback functor on descent data for the restriction of `f` to an open `U` of `S`. -/
 def baseOpenPullbackFunctor (f : X ⟶ S) (U : S.Opens) :
     DescentData.PullbackFunctor f (f ∣_ U) U.ι (f ⁻¹ᵁ U).ι (morphismRestrict_ι f U).symm :=
   DescentData.pullbackFunctor f (f ∣_ U) U.ι (f ⁻¹ᵁ U).ι (morphismRestrict_ι f U).symm
 
 variable {f : X ⟶ S} (D : DescentDatum f) (U : S.Opens)
 
-/-- The descent datum relative to `f ∣_ U : f^{-1}(U) ⟶ U` obtained from `D` by base change
-along the open immersion `U ⟶ S`. -/
+/-- The restriction of the descent datum `D` to an open `U` of `S`. -/
 @[reducible]
 def restrictBaseOpen : DescentDatum (f ∣_ U) :=
   (baseOpenPullbackFunctor f U).functor.obj D
 
-/-- The projection of the scheme carried by the base-restricted datum onto `V`. Together with
-the structure morphism it exhibits that scheme as `f^{-1}(U) ×_X V`. -/
+/-- The projection from the scheme of the restriction of `D` to that of `D`. -/
 def restrictBaseOpenProj : (D.restrictBaseOpen U).over.left ⟶ D.over.left :=
   ((baseOpenPullbackFunctor f U).objIso D).hom.left ≫ pullback.fst D.over.hom (f ⁻¹ᵁ U).ι
 
-/-- The projection onto `V` and the structure morphism of the base-restricted datum exhibit the
-scheme it carries as the fibre product `f^{-1}(U) ×_X V`. -/
+/-- The scheme of the restriction of `D` is the fibre product `f⁻¹(U) ×_X V`. -/
 theorem isPullback_restrictBaseOpenProj :
     IsPullback (D.restrictBaseOpenProj U) (D.restrictBaseOpen U).over.hom D.over.hom
       (f ⁻¹ᵁ U).ι := by
   refine (IsPullback.of_hasPullback D.over.hom (f ⁻¹ᵁ U).ι).of_iso'
     ((Over.forget _).mapIso ((baseOpenPullbackFunctor f U).objIso D)) (Iso.refl _) (Iso.refl _)
     (Iso.refl _) ?_ ?_ (by simp) (by simp)
-  · rw [Iso.refl_hom, Category.comp_id]
-    rfl
+  · exact Category.comp_id (D.restrictBaseOpenProj U)
   · rw [Iso.refl_hom, Category.comp_id]
     exact Over.w ((baseOpenPullbackFunctor f U).objIso D).hom
 
-/-- The projection onto `V` carries the structure morphism of the base-restricted datum to the
-structure morphism of `D`. -/
+/-- The projection `restrictBaseOpenProj` is compatible with the structure morphisms. -/
 theorem restrictBaseOpenProj_comp_over_hom :
     D.restrictBaseOpenProj U ≫ D.over.hom =
       (D.restrictBaseOpen U).over.hom ≫ (f ⁻¹ᵁ U).ι :=
   (D.isPullback_restrictBaseOpenProj U).w
 
-/-! ### The open lying over `U` is the scheme carried by the base-restricted datum -/
+/-! ### The scheme of the restriction -/
 
-/-- The open of `V` lying over an open `U ⊆ S` is a fibre product `f^{-1}(U) ×_X V`: the open
-immersion `W ⟶ V` and the restriction of `V ⟶ X` exhibit it as one. -/
+/-- The part of `V` over `U` is the fibre product `f⁻¹(U) ×_X V`. -/
 theorem isPullback_preimage_base_ι :
     IsPullback ((D.over.hom ≫ f) ⁻¹ᵁ U).ι (D.over.hom ∣_ (f ⁻¹ᵁ U)) D.over.hom (f ⁻¹ᵁ U).ι :=
   (isPullback_morphismRestrict D.over.hom (f ⁻¹ᵁ U)).flip
 
-/-- The identification of the open of `V` lying over `U` with the scheme carried by the
-base-restricted datum: both are fibre products of `V ⟶ X` along `f^{-1}(U) ⟶ X`. -/
+/-- The part of `V` over `U` is the scheme of the restriction of `D`. -/
 def restrictBaseOpenIso :
     ((D.over.hom ≫ f) ⁻¹ᵁ U).toScheme ≅ (D.restrictBaseOpen U).over.left :=
   (D.isPullback_preimage_base_ι U).isoPullback ≪≫
     (D.isPullback_restrictBaseOpenProj U).isoPullback.symm
 
-/-- The identification of the open lying over `U` with the base-restricted scheme is compatible
-with the two projections to `V`. -/
+/-- The isomorphism `restrictBaseOpenIso` preserves the morphisms to `V`. -/
 @[reassoc (attr := simp)]
 lemma restrictBaseOpenIso_hom_comp_proj :
     (D.restrictBaseOpenIso U).hom ≫ D.restrictBaseOpenProj U = ((D.over.hom ≫ f) ⁻¹ᵁ U).ι := by
   simp [restrictBaseOpenIso]
 
-/-! ### The gluing isomorphism of the base-restricted datum -/
+/-! ### The gluing isomorphism of the restriction -/
 
-/-- The map of source products of the base restriction is the projection onto `V` in the first
-factor. -/
+/-- The first projection of the map between the sources of the gluing isomorphisms. -/
 @[reassoc]
 lemma baseOpenSourceMap_comp_fst :
     (baseOpenPullbackFunctor f U).sourceMap D ≫ pullback.fst (D.over.hom ≫ f) f =
@@ -157,16 +116,14 @@ lemma baseOpenSourceMap_comp_fst :
         D.restrictBaseOpenProj U :=
   (baseOpenPullbackFunctor f U).sourceMap_fst D
 
-/-- The map of source products of the base restriction is the open immersion `f^{-1}(U) ⟶ X`
-in the second factor. -/
+/-- The second projection of the map between the sources of the gluing isomorphisms. -/
 @[reassoc]
 lemma baseOpenSourceMap_comp_snd :
     (baseOpenPullbackFunctor f U).sourceMap D ≫ pullback.snd (D.over.hom ≫ f) f =
       pullback.snd ((D.restrictBaseOpen U).over.hom ≫ f ∣_ U) (f ∣_ U) ≫ (f ⁻¹ᵁ U).ι :=
   (baseOpenPullbackFunctor f U).sourceMap_snd D
 
-/-- The map of target products of the base restriction is the projection onto `V` in the second
-factor. -/
+/-- The second projection of the map between the targets of the gluing isomorphisms. -/
 @[reassoc]
 lemma baseOpenTargetMap_comp_snd :
     (baseOpenPullbackFunctor f U).targetMap D ≫ pullback.snd f (D.over.hom ≫ f) =
@@ -174,22 +131,20 @@ lemma baseOpenTargetMap_comp_snd :
         D.restrictBaseOpenProj U :=
   (baseOpenPullbackFunctor f U).targetMap_snd D
 
-/-- The gluing isomorphism of the base-restricted datum is the gluing isomorphism of `D` pulled
-back along the induced map of self-fibre products. -/
+/-- The gluing isomorphisms of `D` and of its restriction are compatible. -/
 lemma baseOpen_gluing :
     (baseOpenPullbackFunctor f U).sourceMap D ≫ D.transitionPullbackIso.hom =
       (D.restrictBaseOpen U).transitionPullbackIso.hom ≫
         (baseOpenPullbackFunctor f U).targetMap D :=
   ((baseOpenPullbackFunctor f U).gluing D).symm
 
-/-- The base change of the component of a morphism of descent data in the first factor leaves
-the `X`-coordinate alone. -/
+/-- The map `homSourceMap g` preserves the projection to `X`. -/
 @[reassoc]
 lemma homSourceMap_comp_snd {D E : DescentDatum f} (g : D ⟶ E) :
     homSourceMap g ≫ pullback.snd (E.over.hom ≫ f) f = pullback.snd (D.over.hom ≫ f) f :=
   (pullback.lift_snd _ _ _).trans (Category.comp_id _)
 
-/-! ### Comparing an open sub-datum with the base restriction -/
+/-! ### Descent data isomorphic to the restriction -/
 
 section Comparison
 
@@ -198,15 +153,13 @@ variable {D' : DescentDatum f} (i : D' ⟶ D)
   (he : e.hom ≫ D.restrictBaseOpenProj U = (i.hom ()).left)
 
 include he in
-/-- An identification of an open sub-datum with the base-restricted scheme over the projection
-to `V` carries the component of the sub-datum to that projection. -/
+/-- The inverse of `e` followed by `i` is the projection. -/
 lemma restrictBaseOpenCompare_inv_comp_hom_left :
     e.inv ≫ (i.hom ()).left = D.restrictBaseOpenProj U := by
   rw [← he, Iso.inv_hom_id_assoc]
 
 include he in
-/-- Such an identification carries the structure morphism of the sub-datum to the structure
-morphism of the base-restricted datum followed by `f^{-1}(U) ⟶ X`. -/
+/-- The inverse of `e` is compatible with the structure morphisms. -/
 lemma restrictBaseOpenCompare_inv_comp_over_hom :
     e.inv ≫ D'.over.hom = (D.restrictBaseOpen U).over.hom ≫ (f ⁻¹ᵁ U).ι := by
   rw [← Over.w (i.hom ()), ← Category.assoc,
@@ -214,15 +167,14 @@ lemma restrictBaseOpenCompare_inv_comp_over_hom :
     D.restrictBaseOpenProj_comp_over_hom U]
 
 include he in
-/-- The same compatibility, read in the other direction. -/
+/-- The isomorphism `e` is compatible with the structure morphisms. -/
 lemma restrictBaseOpenCompare_hom_comp_over_hom :
     e.hom ≫ (D.restrictBaseOpen U).over.hom ≫ (f ⁻¹ᵁ U).ι = D'.over.hom := by
   rw [← D.restrictBaseOpenCompare_inv_comp_over_hom U i e he, Iso.hom_inv_id_assoc]
 
 include he in
-/-- **The source product of the base-restricted datum is the source product of the open
-sub-datum.** Both coordinates of a point of `W ×_S X` lie over `U`, so the fibre product over
-`S` is already the fibre product over `U`. -/
+/-- The source of the gluing isomorphism of the restriction of `D` is that of the gluing
+isomorphism of `D'`. -/
 theorem isPullback_restrictBaseOpenCompare :
     IsPullback
       (pullback.fst ((D.restrictBaseOpen U).over.hom ≫ f ∣_ U) (f ∣_ U) ≫ e.inv)
@@ -240,8 +192,8 @@ theorem isPullback_restrictBaseOpenCompare :
     _ = e.inv ≫ D'.over.hom ≫ f := Category.assoc _ _ _
 
 include he in
-/-- The comparison of source products is the map of source products of the pullback functor,
-read through the inclusion of the open sub-datum in `D`. -/
+/-- The isomorphism between the sources of the gluing isomorphisms preserves the maps to the
+source of that of `D`. -/
 theorem restrictBaseOpenCompare_comp_homSourceMap :
     (D.isPullback_restrictBaseOpenCompare U i e he).isoPullback.hom ≫ homSourceMap i =
       (baseOpenPullbackFunctor f U).sourceMap D := by
@@ -257,9 +209,7 @@ section Mono
 variable [IsOpenImmersion (i.hom ()).left]
 
 include he in
-/-- **The gluing isomorphism of the open sub-datum, followed by the projection of `X ×_S W` to
-`W`, read through the comparison of source products.** It is the gluing isomorphism of the
-base-restricted datum followed by the projection of `f^{-1}(U) ×_U E` to `E`. -/
+/-- The gluing isomorphisms of `D'` and of the restriction of `D` agree. -/
 @[reassoc]
 theorem restrictBaseOpenCompare_comp_transition :
     (D.isPullback_restrictBaseOpenCompare U i e he).isoPullback.hom ≫
@@ -293,9 +243,8 @@ theorem restrictBaseOpenCompare_comp_transition :
         simp only [Category.assoc]
 
 include he in
-/-- **A descended scheme for the base-restricted datum descends an open sub-datum identified
-with it.** Its scheme over `S` is the given scheme over `U` followed by the open immersion
-`U ⟶ S`, and its projection is the given one read through that identification. -/
+/-- A descended scheme for the restriction of `D` to `U` is one for `D'`, over `S` through
+`U ⟶ S`. -/
 def Descended.ofRestrictBaseOpenOfIso (Q : (D.restrictBaseOpen U).Descended) : D'.Descended where
   base := Over.mk (Q.base.hom ≫ U.ι)
   proj := e.hom ≫ Q.proj
@@ -317,8 +266,8 @@ end Mono
 
 end Comparison
 
-/-- **A descended scheme for the base-restricted datum descends the restriction of `D` to the
-invariant open of `V` lying over `U`.** -/
+/-- A descended scheme for the restriction of `D` to `U` is one for the restriction of `D` to the
+part of `V` over `U`. -/
 def Descended.ofRestrictBaseOpen (Q : (D.restrictBaseOpen U).Descended) :
     (D.restrictOpen ((D.over.hom ≫ f) ⁻¹ᵁ U)
       (D.isTransitionInvariant_preimage_base U)).Descended :=

@@ -2,42 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Etale/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.Unramified.Locus
-public import Preliminaries.Topology.Dimension.CounterexampleCodimension
 public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
 public import SchemeTheory.MorphismsOfSchemes.Smooth.AtPoint
 public import SchemeTheory.MorphismsOfSchemes.Unramified.Defs
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Étale morphisms are the smooth unramified morphisms
+# Étale is smooth and unramified
 
-A morphism of schemes is étale at a point if and only if it is both smooth and unramified at that
-point.
-
-## Main definitions
-
-No new definitions are introduced.
-
-## Main results
-
-* `AlgebraicGeometry.etaleAt_iff_smoothAt_and_unramifiedAt` characterizes étaleness at a point in
-  terms of smoothness and unramifiedness there.
-
-## Implementation notes
-
-The three pointwise conditions are the predicates for smoothness, unramifiedness and étaleness at
-a point. Étaleness of a ring map is formal unramifiedness together with smoothness, so the forward
-direction is a matter of splitting that conjunction; the converse has to reconcile two
-independently chosen pairs of affine neighbourhoods, and does so by passing through formal
-unramifiedness of the stalk map, which is neighbourhood-independent. The auxiliary lemma
-`AlgebraicGeometry.formallyUnramified_stalkMap_iff` expresses that condition as membership of the
-corresponding prime in `Algebra.unramifiedLocus`, which is where the shrinking to a basic open
-takes place.
+* `AlgebraicGeometry.etaleAt_iff_smoothAt_and_unramifiedAt`: a morphism of schemes is étale at a
+  point if and only if it is smooth and unramified at the point.
 
 ## References
 
@@ -52,8 +31,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Formal unramifiedness of the stalk map at a point is membership of the corresponding prime in
-the unramified locus of the map on sections over affine neighbourhoods. -/
+/-- The stalk map at `x` is formally unramified if and only if the prime of `x` lies in the
+unramified locus of the ring map of affine open neighbourhoods. -/
 public lemma formallyUnramified_stalkMap_iff
     {X Y : Scheme.{u}} {f : X ⟶ Y} {x : X} (U : Y.Opens)
     (hU : IsAffineOpen U) (V : X.Opens) (hV : IsAffineOpen V)
@@ -78,8 +57,8 @@ public lemma formallyUnramified_stalkMap_iff
     exact Algebra.FormallyUnramified.of_restrictScalars Γ(Y, U)
       (Localization.AtPrime p) (Localization.AtPrime q)
 
-/-- A morphism that is smooth on an affine chart around `x` and whose stalk map at `x` is formally
-unramified is étale at `x`. -/
+/-- A morphism with smooth ring map on affine open neighbourhoods of `x` and formally unramified
+stalk map at `x` is étale at `x`. -/
 private theorem etaleAt_of_smooth_appLE_of_formallyUnramified_stalkMap {X S : Scheme.{u}}
     (f : X ⟶ S) {x : X} {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens} (hV : IsAffineOpen V)
     (e : U ≤ f ⁻¹ᵁ V) (hx : x ∈ U) (hs : (f.appLE V U e).hom.Smooth)
@@ -116,8 +95,8 @@ private theorem etaleAt_of_smooth_appLE_of_formallyUnramified_stalkMap {X S : Sc
     exact DFunLike.congr_fun
       (CommRingCat.hom_ext_iff.mp (f.appLE_map e (homOfLE (X.basicOpen_le r)).op).symm) _
 
-/-- A morphism of schemes is étale at a point if and only if it is smooth and
-unramified at that point. -/
+/-- **Stacks 02GK.** A morphism of schemes is étale at a point if and only if it is smooth and
+unramified at the point. -/
 @[stacks 02GK, ega "IV 17.6.2" "more general", sga "3 XI 1.4" "more general"]
 public theorem etaleAt_iff_smoothAt_and_unramifiedAt {X S : Scheme.{u}}
     (f : X ⟶ S) (x : X) :

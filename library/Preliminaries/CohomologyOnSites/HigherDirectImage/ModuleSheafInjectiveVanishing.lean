@@ -2,90 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/HigherDirectImage/ModuleSheafInjectiveVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
 public import Preliminaries.Categories.Abelian.DeltaFunctor.FilteredColimit
-public import Preliminaries.CohomologyOfSheaves.ModuleComparison.AcyclicityAndBoundedBelow
+public import Preliminaries.CohomologyOfSheaves.ModuleComparison.InjectiveModulesAcyclic
 public import Preliminaries.CohomologyOnSites.HigherDirectImage.AbelianHigherDirectImageSheafification
+public import Preliminaries.DerivedCategories.DerivedCategory.CompositionOfRightDerivedFunctors
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
 public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 
 /-!
-# Higher direct images of the underlying abelian sheaf of an injective module sheaf
+# Higher direct images of the abelian sheaf of an injective sheaf of modules
 
-Let `u : 𝒟 ⥤ 𝒞` be a continuous functor between small sites, inducing the direct image
-`f_* : Ab(𝒞) ⥤ Ab(𝒟)` of abelian sheaves, and let `R` be a sheaf of rings on `𝒞`. This file proves
-that for an injective sheaf of `R`-modules `I` the higher direct images of the *underlying abelian
-sheaf* `I_ab` vanish:
-
-`R^(q+1) f_* I_ab = 0` for every `q ≥ 0`.
-
-Injectivity of `I` in `Mod(R)` does **not** make `I_ab` an injective abelian sheaf, so this is not
-`CategoryTheory.Functor.isZero_rightDerived_obj_injective_succ`. It is the higher-direct-image case
-of the acyclicity that drives [Stacks, Tag 03FD], the agreement of cohomology computed in `Mod(R)`
-and in `Ab(𝒞)`: that acyclicity says `H^(q+1)(V, I_ab) = 0` for every object `V` of `𝒞`, and the
-higher direct image is the sheafification of the presheaf `V ↦ H^q(u(V), -)` by
-[Stacks, Tag 072W], so the vanishing propagates.
+Let `R` be a sheaf of rings on a small site `C` and `I` an injective sheaf of `R`-modules. The
+abelian sheaf of `I` need not be injective, but its cohomology over every object of `C` vanishes in
+positive degrees. So its higher direct images along a continuous functor vanish.
 
 ## Main results
 
-* `DCAG.Cohomology.ModuleInjectiveHigherDirectImage.isZero_rightDerived_sections_toSheaf_succ`:
-  `H^(q+1)(V, I_ab) = 0`, the acyclicity of [Stacks, Tag 03FD] read as a vanishing of Mathlib's
-  `ℕ`-indexed right derived functors of sections over `V`.
-* `DCAG.Cohomology.ModuleInjectiveHigherDirectImage.isZero_rightDerived_cohomologyPresheaf_succ`:
-  the whole presheaf `V ↦ H^(q+1)(u(V), I_ab)` on `𝒟` is zero.
-* `DCAG.Cohomology.ModuleInjectiveHigherDirectImage.isZero_higherDirectImage_toSheaf_succ`:
-  **`R^(q+1) f_* I_ab = 0`**, the higher-direct-image case of [Stacks, Tag 03FD].
-
-## Implementation notes
-
-**The three steps.** The acyclicity of `I_ab` for sections over `V` is
-`DCAG.Cohomology.ModuleComparison.rightAcyclic_toSheaf_obj_of_injective`, which is stated in the
-derived-category sense of [Stacks, Tag 0157]; [Stacks, Tag 015C]
-(`CategoryTheory.Functor.rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus`) converts it into
-vanishing of the `ℤ`-indexed `Functor.rightDerivedPlus` in positive degrees, and
-`DCAG.DerivedIndexing.isZero_rightDerivedPlus_obj_iff` converts that into vanishing of Mathlib's
-`ℕ`-indexed `Functor.rightDerived`. That is the first step. The second replaces `V` by `u(V)` and
-reads the result as a value of the cohomology presheaf, using
-`DCAG.Cohomology.SheafifiedHigherDirectImage.pushforwardCohomologyPresheafEvaluationIso`; a
-presheaf all of whose values are zero is zero. The third sheafifies, using
-`DCAG.Cohomology.SheafifiedHigherDirectImage.rightDerivedPushforwardIso`, which is
-[Stacks, Tag 072W] for abelian sheaves.
-
-**Smallness of the sites.** The acyclicity used in the first step is proved for a site whose
-objects form a small type, so the statements here carry `[SmallCategory 𝒞]` and
-`[SmallCategory 𝒟]`. For a site whose objects form a type above the universe of its morphisms —
-the small étale site of a scheme, say — the same three steps give
-`DCAG.Cohomology.InjectiveModuleSheafAcyclicity.isZero_higherDirectImage_toSheaf_succ`
-from the acyclicity of `DCAG.Cohomology.ObjectSections.ext_eq_zero_of_isTorsionFree`, which has
-the sheafification and `Ext` hypotheses as instance arguments instead.
-
-**Spelling of the sections functor.** The cohomology presheaf evaluated at `V` is *definitionally*
-the sections functor over `u(V)` — this is
-`DCAG.Cohomology.SheafifiedHigherDirectImage.pushforwardCohomologyPresheaf_comp_evaluation`, an
-equality of functors — but only the composite spelling has an `Additive` instance available by
-synthesis, so the second step is stated for the composite and discharged by the first step
-unchanged.
-
-**The constant ring sheaf.** The source's hypothesis in [Stacks, Tag 0F03] is that `I` be an
-injective sheaf of `ℤ/nℤ`-modules, which is this statement for `R` the constant sheaf of rings
-`ℤ/nℤ`; the general sheaf of rings is [Stacks, Tag 03FD]'s own generality and is what is proved
-here.
-
-**Instance priorities.** `HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso` is
-given a high local priority, as for
-`DCAG.Cohomology.ModuleComparison.rightAcyclic_toSheaf_obj_of_injective`: without
-it the instance argument of `CategoryTheory.Functor.rightAcyclic`, which asks that the right
-derived functor be everywhere defined, exhausts the typeclass budget before it is found.
+* `DCAG.Cohomology.ModuleInjectiveHigherDirectImage.isZero_rightDerived_sections_toSheaf_succ`: the
+  vanishing of the cohomology.
+* `DCAG.Cohomology.ModuleInjectiveHigherDirectImage.isZero_higherDirectImage_toSheaf_succ`: the
+  vanishing of the higher direct images.
 
 ## References
 
 * [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
 * [Stacks Project, Tag 072W](https://stacks.math.columbia.edu/tag/072W)
-* [Stacks Project, Tag 0157](https://stacks.math.columbia.edu/tag/0157)
-* [Stacks Project, Tag 015C](https://stacks.math.columbia.edu/tag/015C)
 -/
 
 @[expose] public noncomputable section
@@ -106,10 +56,8 @@ variable {C : Type u} [SmallCategory C] {D : Type u} [SmallCategory D]
   (u : D ⥤ C) [u.IsContinuous J K]
   (R : Sheaf K RingCat.{u}) (I : SheafOfModules.{u} R) [Injective I]
 
-/-- **The acyclicity of [Stacks, Tag 03FD], in the `ℤ`-indexed derived functors.** The underlying
-abelian sheaf of an injective sheaf of `R`-modules has vanishing higher cohomology over every
-object of the site. The input is the derived-category acyclicity of [Stacks, Tag 0157] and the
-conversion is [Stacks, Tag 015C]. -/
+/-- The cohomology of the abelian sheaf of an injective sheaf of modules over an object vanishes in
+positive degrees, for the right derived functor on bounded below complexes. -/
 theorem isZero_rightDerivedPlus_sections_toSheaf (V : C) (i : ℤ) (hi : 0 < i) :
     IsZero ((((sheafSections K AddCommGrpCat.{u}).obj (op V)).rightDerivedPlus i).obj
       ((SheafOfModules.toSheaf R).obj I)) :=
@@ -119,9 +67,8 @@ theorem isZero_rightDerivedPlus_sections_toSheaf (V : C) (i : ℤ) (hi : 0 < i) 
       (DCAG.Cohomology.ModuleComparison.rightAcyclic_toSheaf_obj_of_injective K V R I
         inferInstance)).2 i hi
 
-/-- **`H^(q+1)(V, I_ab) = 0`**: the higher cohomology over an object `V` of the site of the
-underlying abelian sheaf of an injective sheaf of `R`-modules vanishes. This is the acyclicity of
-[Stacks, Tag 03FD] in Mathlib's `ℕ`-indexed right derived functors. -/
+/-- The cohomology `H^(q + 1)(V, I)` of the abelian sheaf of an injective sheaf of modules `I`
+vanishes. -/
 theorem isZero_rightDerived_sections_toSheaf_succ (V : C) (q : ℕ) :
     IsZero ((((sheafSections K AddCommGrpCat.{u}).obj (op V)).rightDerived (q + 1)).obj
       ((SheafOfModules.toSheaf R).obj I)) :=
@@ -131,34 +78,18 @@ theorem isZero_rightDerived_sections_toSheaf_succ (V : C) (q : ℕ) :
     ((SheafOfModules.toSheaf R).obj I)).1
       (isZero_rightDerivedPlus_sections_toSheaf K R I V ((q : ℤ) + 1) (by positivity))
 
-/-- The same vanishing read at `u(V)` and spelled through the cohomology presheaf of the direct
-image, which is definitionally the sections functor over `u(V)`. -/
-theorem isZero_rightDerived_cohomologyPresheaf_obj_succ (V : D) (q : ℕ) :
-    IsZero (((pushforwardCohomologyPresheaf (K := K) AddCommGrpCat.{u} u ⋙
-        (evaluation Dᵒᵖ AddCommGrpCat.{u}).obj (op V)).rightDerived (q + 1)).obj
-      ((SheafOfModules.toSheaf R).obj I)) :=
-  isZero_rightDerived_sections_toSheaf_succ K R I (u.obj V) q
-
-/-- **The cohomology presheaf of the direct image vanishes in positive degrees** on the underlying
-abelian sheaf of an injective sheaf of `R`-modules: the presheaf `V ↦ H^(q+1)(u(V), I_ab)` on `𝒟`
-is the zero presheaf, all of its values being zero. -/
+/-- The presheaf `V ↦ H^(q + 1)(u(V), I)` of the abelian sheaf of an injective sheaf of modules `I`
+is zero. -/
 theorem isZero_rightDerived_cohomologyPresheaf_succ (q : ℕ) :
     IsZero (((pushforwardCohomologyPresheaf (K := K) AddCommGrpCat.{u} u).rightDerived
       (q + 1)).obj ((SheafOfModules.toSheaf R).obj I)) :=
-  Functor.isZero_of_isZero_obj _ fun V ↦
-    IsZero.of_iso (isZero_rightDerived_cohomologyPresheaf_obj_succ K u R I V.unop q)
+  Functor.isZero _ fun V ↦
+    IsZero.of_iso (isZero_rightDerived_sections_toSheaf_succ K R I (u.obj V.unop) q)
       ((pushforwardCohomologyPresheafEvaluationIso AddCommGrpCat.{u} u (q + 1)
         V.unop).app ((SheafOfModules.toSheaf R).obj I)).symm
 
-/-- **[Stacks, Tag 03FD] for higher direct images: `R^(q+1) f_* I_ab = 0`.** For a continuous
-functor `u : 𝒟 ⥤ 𝒞` between small sites and an injective sheaf of `R`-modules `I` on `𝒞`, the
-higher direct images of the underlying abelian sheaf of `I` vanish in positive degrees.
-
-The underlying abelian sheaf of `I` need not be an injective abelian sheaf, so this does not
-follow from `CategoryTheory.Functor.isZero_rightDerived_obj_injective_succ`. It follows instead
-from the acyclicity of `I_ab` for sections over every object of `𝒞`, which is the content of
-[Stacks, Tag 03FD], together with the description of `R^(q+1) f_*` as the sheafification of the
-cohomology presheaf `V ↦ H^(q+1)(u(V), -)` ([Stacks, Tag 072W]). -/
+/-- The higher direct image `R^(q + 1) f_* I` of the abelian sheaf of an injective sheaf of modules
+`I` vanishes. -/
 theorem isZero_higherDirectImage_toSheaf_succ (q : ℕ) :
     IsZero (((u.sheafPushforwardContinuous AddCommGrpCat.{u} J K).rightDerived (q + 1)).obj
       ((SheafOfModules.toSheaf R).obj I)) :=

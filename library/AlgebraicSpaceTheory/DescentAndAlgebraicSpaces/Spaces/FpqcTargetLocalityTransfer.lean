@@ -2,125 +2,98 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FpqcTargetLocalityTransfer.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionCriteria
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FiniteCoproduct
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcSourceLocalityTransfer
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Flat
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.LocalOnSource.SchemeCoverings
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcCoveringRefinement
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcLocalAtTarget
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.CohenMacaulay.Representable
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Open
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SchemeTheoreticImageSiteOpen
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat.AtAPoint
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenComplement
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothTfae
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Unramified
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Syntomic
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Glueing.SheafCoproduct
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Topologies.Fpqc.SheafConditionAffine
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringBaseChange
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringComposition
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.Zariski
 public import Preliminaries.Categories.MorphismProperty.BaseChangeCommSquare
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Preliminaries.ModulesOnSites.IdealSubsheaf
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import Preliminaries.SitesAndSheaves.UliftYonedaCoproduct
+public import Preliminaries.Topology.Constructible.MeetConstructible
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Descent.EtaleLocal.Fiber
 public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
 public import SchemeTheory.Descent.LocalOnTarget.Unramified
+public import SchemeTheory.Divisors.AlgebraicGeometry.MoreMorphisms.RegularImmersion.Composition
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Divisors.IdealEquality
+public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.FlatBaseChange
+public import SchemeTheory.Divisors.SequenceSpreadingOut
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnFlatness.Morphisms.FlatMorphisms.EtaleBase
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.Schemes.IdealSheafAffine
+public import SchemeTheory.Schemes.ModuleSpecGammaAdditive
 
 /-!
-# Locality on the base for the fpqc topology transferred from schemes to algebraic spaces
+# Properties of morphisms of algebraic spaces that are fpqc local on the base
 
-Let `S` be a scheme contained in a big fppf site `B`, and let `P` be a property of morphisms of
-schemes which is étale local on the source and target (**Stacks 04QZ**). **Stacks 03MJ** turns
-`P` into the property `AlgebraicGeometry.Space.HoldsOnEveryEtaleChart B S hS P` of morphisms of
-algebraic spaces over `S`. This module shows that if `P` is in addition stable under composition
-and base change, implied by étaleness, and local on the base for the fpqc topology of *schemes*,
-then the associated property of morphisms of algebraic spaces is local on the base for the fpqc
-topology of **Stacks 03YH**; and it reads off from that the entry of the list of **Stacks 042A**:
-unramifiedness of morphisms of algebraic spaces is fpqc local on the base.
-
-The argument is the source's. Preservation under base change is **Stacks 0AMM**. For descent,
-the criterion is first reduced, by condition (4) of **Stacks 03MM**, to base changes along
-morphisms from *affine* schemes of the site; the refinement clause of the fpqc covering
-condition of **Stacks 03MQ** then replaces the given covering, over such an affine base `T`, by
-a finite affine fpqc covering family of `T` refining it. Over `T` the statement becomes a
-statement about schemes: a surjective étale atlas `h_U ⟶ X` of the source determines a morphism
-`U ⟶ T` of the site, each base change of which along a member of the refining family is, by
-**Stacks 03MJ**, the scheme morphism of an étale chart square of the corresponding base change
-of the morphism of algebraic spaces. So `U ⟶ T` has `P` after base change along an fpqc covering
-of `T`, hence has `P`; and one surjective étale chart square suffices by **Stacks 03MJ** again.
+Let `P` be a property of morphisms of schemes that is étale local on the source and target. It
+defines a property of morphisms of algebraic spaces over `S`, namely to have `P` on every étale
+chart.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isLocalAtTarget_fpqc_of_schemes`: the transfer.
-
-## Implementation notes
-
-`isLocalAtTarget_fpqc_of_schemes` is **deliberately not tagged**. The Stacks tag for the
-transfer itself is 06EN, which asserts it for all five topologies of Stacks 03YH at once, in the
-same shape as Stacks 06ER does for locality on the source; only the fpqc case is proved here.
-Stacks 042A, on the other hand, is exactly the fpqc case at unramifiedness, and it is tagged on
-`AlgebraicGeometry.Space.isUnramified_isLocalAtTarget_fpqc` of
-`StacksFrontier.AlgebraicGeometry.Spaces.UnramifiedFpqcLocalAtTarget`, the instance this transfer
-is applied at.
-
-The two sides of Mathlib's `CategoryTheory.MorphismProperty.IsLocalAtTarget` speak of
-`CategoryTheory.Limits.pullback.snd` in the ambient category, which for algebraic spaces is the
-fibre product of **Stacks 02X2** only up to the canonical isomorphism of pullbacks; the
-chart conditions, on the other hand, are conditions on the *presheaf* fibre product.
-`holdsOnEveryEtaleChart_pullback_fst_hom` below is that comparison, made once.
-
-`holdsOnEveryEtaleChart_of_affineFpqcPresieve` is the only place where locality on the base for
-schemes is used, and the only place where the covering family has to be affine: it is applied to
-the refining family produced by the fpqc condition, whose members are affine objects of the site
-by construction.
-
-## References
-
-* [Stacks Project, Tag 02VM](https://stacks.math.columbia.edu/tag/02VM)
-* [Stacks Project, Tag 03MJ](https://stacks.math.columbia.edu/tag/03MJ)
-* [Stacks Project, Tag 03MQ](https://stacks.math.columbia.edu/tag/03MQ)
-* [Stacks Project, Tag 042A](https://stacks.math.columbia.edu/tag/042A)
-* [Stacks Project, Tag 06EN](https://stacks.math.columbia.edu/tag/06EN)
-* [Stacks Project, Tag 0AMM](https://stacks.math.columbia.edu/tag/0AMM)
+* `AlgebraicGeometry.Space.holdsOnEveryEtaleChart_isLocalAtTarget_fpqc`: if `P` is stable under
+  base change and local on the base for the fpqc topology of schemes, then the property of
+  morphisms of algebraic spaces is fpqc local on the base.
 -/
 
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
-namespace AlgebraicGeometry.Space
-
 universe u v
+
+/-- Let `Q` be a property of morphisms that respects isomorphisms. The second projection of a chosen
+fibre product has `Q` if and only if that of any other one has it. -/
+theorem CategoryTheory.MorphismProperty.pullback_snd_iff_of_isPullback {C : Type*} [Category* C]
+    (Q : MorphismProperty C) [Q.RespectsIso] {W X Y Z : C} {fst : W ⟶ X} {snd : W ⟶ Y} {f : X ⟶ Z}
+    {g : Y ⟶ Z} [HasPullback f g] (sq : IsPullback fst snd f g) : Q (pullback.snd f g) ↔ Q snd := by
+  rw [← sq.isoPullback_hom_snd]
+  exact (Q.cancel_left_of_respectsIso _ _).symm
+
+namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (P : MorphismProperty Scheme.{u})
 
-/-! ### Comparing the two fibre products -/
-
-/-- A property respecting isomorphisms holds for `pullback.snd` iff it holds for the second
-projection of any other pullback square on the same cospan. -/
-private theorem pullback_snd_iff_of_isPullback {C : Type*} [Category C] (Q : MorphismProperty C)
-    [Q.RespectsIso] {W X Y Z : C} {fst : W ⟶ X} {snd : W ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z}
-    [HasPullback f g] (sq : IsPullback fst snd f g) : Q (pullback.snd f g) ↔ Q snd := by
-  rw [← sq.isoPullback_hom_snd]
-  exact (Q.cancel_left_of_respectsIso _ _).symm
-
-/-- The chart condition of Stacks 03MJ for the base change of `f` along `g`, read on the
-*presheaf* fibre product, follows from the same condition on the base change formed in the
-category of algebraic spaces: the two are pullbacks of the same cospan, so they differ by an
-isomorphism, and the chart condition respects isomorphisms. -/
-private theorem holdsOnEveryEtaleChart_pullback_fst_hom {X Y Y' : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (g : Y' ⟶ Y)
-    (h : HoldsOnEveryEtaleChart B S hS P (pullback.snd f g).hom) :
-    HoldsOnEveryEtaleChart B S hS P (pullback.fst g.hom f.hom) := by
-  let Q : MorphismProperty (AlgebraicSpaces B S hS) :=
-    fun _ _ k => HoldsOnEveryEtaleChart B S hS P k.hom
-  let _ : Q.RespectsIso := holdsOnEveryEtaleChart_respectsIso B S hS P
-  exact (pullback_snd_iff_of_isPullback Q
-    (AlgebraicSpaces.isPullback_fiberProduct B S hS g f).flip).mp h
-
-/-! ### The chart square cut out by a base change of the target -/
-
-/-- A base change over a *scheme* base, read on one étale chart of the source.
-
-Let `f : X ⟶ h_V` be a morphism of algebraic spaces over `S` whose target is representable, let
-`p : h_U ⟶ X` be an étale chart of the source, and let `h : U ⟶ V` be the morphism of the site
-underlying `p ≫ f`. If the chart condition holds for the base change of `f` along a morphism
-`k : V' ⟶ V` of the site, then `P` holds for the base change of the scheme morphism underlying
-`h` along the one underlying `k`: the pullback `U ×_V V'` is a chart of the base change of `X`,
-étale over it because étaleness of charts is stable under base change, so the pair consisting of
-that chart and the identity of `h_{V'}` is a commuting square of étale charts of the base
-change. -/
+/-- Let `f : X ⟶ V` be a morphism from an algebraic space to a scheme, `p : U ⟶ X` an étale chart
+and `h = p ≫ f`. If the base change of `f` along `k : V' ⟶ V` has `P` on every étale chart, then
+the base change of `h` along `k` has `P`. -/
 private theorem prop_pullbackSnd_of_chart {X : AlgebraicSpaces B S hS}
     {U V V' : BigFppfOver B S hS} (f : X ⟶ schemeSpace V) (p : yoneda.obj U ⟶ X.obj)
     (hpEtale : (MorphismProperty.inverseImage
@@ -131,47 +104,34 @@ private theorem prop_pullbackSnd_of_chart {X : AlgebraicSpaces B S hS}
     (hf : HoldsOnEveryEtaleChart B S hS P (pullback.snd f (schemeSpaceMap k)).hom) :
     P (pullback.snd ((BigFppfOver.toScheme B S hS).map h)
       ((BigFppfOver.toScheme B S hS).map k)) := by
-  let q := BigFppfOver.toScheme B S hS
   let E : MorphismProperty (BigFppfOver B S hS) :=
-    MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u}) q
-  let _ : E.presheaf.IsStableUnderBaseChange :=
-    MorphismProperty.relative_isStableUnderBaseChange E
-  let W := pullback h k
-  let r : W ⟶ U := pullback.fst h k
-  let s : W ⟶ V' := pullback.snd h k
-  let g' : schemeSpace V' ⟶ schemeSpace V := schemeSpaceMap k
-  have sqh := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f g')
-  let pp : yoneda.obj W ⟶ (pullback f g').obj :=
-    sqh.lift (yoneda.map r ≫ p) (yoneda.map s) (by
-      change yoneda.map r ≫ (p ≫ f.hom) = yoneda.map s ≫ yoneda.map k
-      rw [← hh]
-      change yoneda.map r ≫ yoneda.map h = yoneda.map s ≫ yoneda.map k
-      simpa only [Functor.map_comp] using
-        congrArg yoneda.map (pullback.condition : r ≫ h = s ≫ k))
-  have sqW : IsPullback (yoneda.map s) (yoneda.map r) (yoneda.map k) (yoneda.map h) :=
-    ((IsPullback.of_hasPullback h k).map yoneda).flip
-  have pp_fst : pp ≫ (pullback.fst f g').hom = yoneda.map r ≫ p := sqh.lift_fst _ _ _
-  have pp_snd : pp ≫ (pullback.snd f g').hom = yoneda.map s := sqh.lift_snd _ _ _
-  have outer : IsPullback (pp ≫ (pullback.snd f g').hom) (yoneda.map r) g'.hom (p ≫ f.hom) := by
-    rw [pp_snd, ← hh]
-    exact sqW
-  have sqAtlas : IsPullback pp (yoneda.map r) (pullback.fst f g').hom p :=
-    outer.of_right pp_fst sqh.flip
-  have hppEtale : E.presheaf pp :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := E.presheaf) sqAtlas.flip hpEtale
-  have hW : P (q.map s) := hf W V' pp (𝟙 _) s hppEtale (presheaf_etale_id B S hS V')
-    ((Category.comp_id (yoneda.map s)).trans pp_snd.symm)
-  exact (pullback_snd_iff_of_isPullback P ((IsPullback.of_hasPullback h k).map q)).mpr hW
+    MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)
+  have : E.presheaf.IsStableUnderBaseChange := MorphismProperty.relative_isStableUnderBaseChange E
+  have sqh := AlgebraicSpaces.isPullback_hom B S hS
+    (IsPullback.of_hasPullback f (schemeSpaceMap k))
+  have sqW := (IsPullback.of_hasPullback h k).map yoneda
+  rw [hh] at sqW
+  let pp : yoneda.obj (pullback h k) ⟶ (pullback f (schemeSpaceMap k)).obj :=
+    sqh.lift (yoneda.map (pullback.fst h k) ≫ p) (yoneda.map (pullback.snd h k))
+      ((Category.assoc _ _ _).trans sqW.w)
+  have pp_fst : pp ≫ (pullback.fst f (schemeSpaceMap k)).hom = yoneda.map (pullback.fst h k) ≫ p :=
+    sqh.lift_fst _ _ _
+  have pp_snd : pp ≫ (pullback.snd f (schemeSpaceMap k)).hom = yoneda.map (pullback.snd h k) :=
+    sqh.lift_snd _ _ _
+  have outer : IsPullback (pp ≫ (pullback.snd f (schemeSpaceMap k)).hom)
+      (yoneda.map (pullback.fst h k)) (schemeSpaceMap k).hom (p ≫ f.hom) := by
+    rw [pp_snd]
+    exact sqW.flip
+  have hpp : E.presheaf pp :=
+    MorphismProperty.of_isPullback (P := E.presheaf) (outer.of_right pp_fst sqh.flip).flip hpEtale
+  exact (P.pullback_snd_iff_of_isPullback
+    ((IsPullback.of_hasPullback h k).map (BigFppfOver.toScheme B S hS))).2
+      (hf _ V' pp (𝟙 _) _ hpp (presheaf_etale_id B S hS V')
+        ((Category.comp_id _).trans pp_snd.symm))
 
-/-! ### Descent over an affine base -/
-
-/-- Descent of the chart condition over an affine base, along an affine fpqc covering presieve.
-
-The source is given a surjective étale atlas, which over a representable target determines a
-morphism `U ⟶ T` of the site. Its base change along each member of the presieve has `P` by
-`AlgebraicGeometry.Space.prop_pullbackSnd_of_chart`, so `U ⟶ T` itself has `P` because `P` is
-local on the base for the fpqc topology of schemes; and the atlas together with the identity of
-`h_T` is a surjective étale chart square, which suffices by [Stacks Project, Tag 03MJ]. -/
+/-- A morphism from an algebraic space to an affine scheme `T` has `P` on every étale chart if its
+base changes to the members of an fpqc covering of `T` by affine schemes do. -/
 private theorem holdsOnEveryEtaleChart_of_affineFpqcPresieve
     (hP : IsEtaleLocalOnSourceAndTarget P) [P.IsStableUnderBaseChange]
     [P.IsLocalAtTarget Scheme.fpqcPrecoverage]
@@ -199,55 +159,63 @@ private theorem holdsOnEveryEtaleChart_of_affineFpqcPresieve
     (schemeSpace V).property f.hom).mpr ⟨U, V, p, 𝟙 _, h, hpEtale,
       presheaf_etale_id B S hS V, hpSurj, (Category.comp_id (yoneda.map h)).trans hh, hscheme⟩
 
-/-! ### The transfer, and Stacks 042A -/
+/-- Let `P` be local on the base for the fpqc topology of schemes. A morphism `f : X ⟶ Y` of
+algebraic spaces has `P` on every étale chart if its base changes to the affine schemes over `Y` do.
+-/
+private theorem holdsOnEveryEtaleChart_of_affine_baseChanges
+    [P.IsStableUnderBaseChange] [P.IsLocalAtTarget Scheme.fpqcPrecoverage]
+    (hP : IsEtaleLocalOnSourceAndTarget P) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+    (hf : ∀ (T : BigAffineFppf B S hS)
+      (g : schemeSpace ((BigAffineFppf.inclusion B S hS).obj T) ⟶ Y),
+      HoldsOnEveryEtaleChart B S hS P (pullback.snd f g).hom) :
+    HoldsOnEveryEtaleChart B S hS P f.hom := by
+  intro U V a b h ha hb comm
+  let g : schemeSpace V ⟶ Y := ObjectProperty.homMk b
+  have sq := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f g)
+  let p : yoneda.obj U ⟶ (pullback f g).obj := sq.lift a (yoneda.map h) comm.symm
+  have hp : IsEtale B S hS p :=
+    isEtale_of_isEtale_over B S hS (isAlgebraicSpace_yoneda B S hS U) (pullback f g).property
+      X.property p a (pullback.fst f g).hom ((isEtale_iff_presheaf_of_yoneda B S hS a).2 ha)
+      (isEtale_of_isPullback B S hS _ _ _ _ (IsPullback.of_hasPullback f g).flip
+        ((isEtale_iff_presheaf_of_yoneda B S hS b).2 hb)) (sq.lift_fst _ _ _)
+  obtain ⟨W, j, hW, hj⟩ := BigFppfOver.exists_affine_zariskiCover V
+  let Q : MorphismProperty (AlgebraicSpaces B S hS) :=
+    fun _ _ k ↦ HoldsOnEveryEtaleChart B S hS P k.hom
+  have : Q.IsStableUnderBaseChange := holdsOnEveryEtaleChart_isStableUnderBaseChange B S hS P hP
+  refine MorphismProperty.IsLocalAtTarget.of_forall_pullbackSnd (P := P)
+    (Scheme.zariskiPrecoverage_le_fpqcPrecoverage _ hj) ?_
+  rintro _ _ _ ⟨i⟩
+  exact prop_pullbackSnd_of_chart B S hS P (pullback.snd f g) p
+    ((isEtale_iff_presheaf_of_yoneda B S hS p).1 hp) h (sq.lift_snd _ _ _).symm (j i)
+    (MorphismProperty.pullbackSnd_of_comm Q f (schemeSpaceMap (j i) ≫ g) g (𝟙 _)
+      (schemeSpaceMap (j i)) (Category.id_comp _) (hf ⟨W i, hW i⟩ (schemeSpaceMap (j i) ≫ g)))
 
-/-- Locality on the base for the fpqc topology, transferred from schemes to algebraic spaces.
-If a property `P` of morphisms of schemes is étale local on the source and target, stable under
-composition and base change, implied by étaleness, and local on the base for the fpqc topology
-of schemes, then the associated property of morphisms of algebraic spaces over `S` of
-Stacks 03MJ is local on the base for the fpqc topology of Stacks 03YH.
-
-Deliberately untagged: the Stacks tag for the transfer is 06EN, which asserts it for all five
-topologies of Stacks 03YH at once, and only the fpqc case is proved here. -/
-theorem isLocalAtTarget_fpqc_of_schemes (hP : IsEtaleLocalOnSourceAndTarget P)
-    [P.IsStableUnderComposition] [P.IsStableUnderBaseChange]
-    (hPetale : ∀ {Z W : Scheme.{u}} (g : Z ⟶ W), AlgebraicGeometry.Etale g → P g)
-    [P.IsLocalAtTarget Scheme.fpqcPrecoverage] :
+/-- Let `P` be a property of morphisms of schemes that is étale local on the source and target,
+stable under base change, and local on the base for the fpqc topology of schemes. Then having `P` on
+every étale chart is local on the base for the fpqc topology on the algebraic spaces over `S`. This
+is the fpqc case of [Stacks, Tag 06EN]. -/
+theorem holdsOnEveryEtaleChart_isLocalAtTarget_fpqc (hP : IsEtaleLocalOnSourceAndTarget P)
+    [P.IsStableUnderBaseChange] [P.IsLocalAtTarget Scheme.fpqcPrecoverage] :
     MorphismProperty.IsLocalAtTarget
-      (fun ⦃X Y : AlgebraicSpaces B S hS⦄ (f : X ⟶ Y) =>
-        HoldsOnEveryEtaleChart B S hS P f.hom)
+      (fun ⦃X Y : AlgebraicSpaces B S hS⦄ (f : X ⟶ Y) ↦ HoldsOnEveryEtaleChart B S hS P f.hom)
       (Topology.precoverage.{u, v} .fpqc B S hS) := by
   let Q : MorphismProperty (AlgebraicSpaces B S hS) :=
-    fun _ _ f => HoldsOnEveryEtaleChart B S hS P f.hom
-  let _ : Q.IsStableUnderBaseChange :=
-    holdsOnEveryEtaleChart_isStableUnderBaseChange B S hS P hP
-  refine { precomp := (inferInstance : Q.RespectsIso).precomp
-           postcomp := (inferInstance : Q.RespectsIso).postcomp
-           pullbackSnd := ?_
-           of_forall_pullbackSnd := ?_ }
-  · exact fun _ _ hf => MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := Q)
-      (IsPullback.of_hasPullback _ _) hf
-  · intro Y X f R hR hall
-    obtain ⟨I, Yi, gi, rfl, _, _, hfpqc⟩ := hR
-    change IsFpqcCovering B S hS (fun i => (gi i).hom) at hfpqc
-    refine holdsOnEveryEtaleChart_of_affine_baseChange B S hS P hP inferInstance hPetale
-      X.property Y.property f.hom ?_
-    intro Z g hZaff
-    let Zaff : BigAffineFppf B S hS := ⟨Z, hZaff⟩
-    let gZ : schemeSpace Z ⟶ Y := ObjectProperty.homMk g
-    obtain ⟨W, hWfinite, hWcover, href⟩ := hfpqc.2 Zaff g
-    refine holdsOnEveryEtaleChart_pullback_fst_hom B S hS P f gZ ?_
-    refine holdsOnEveryEtaleChart_of_affineFpqcPresieve B S hS P hP Zaff W.presieve₀ hWcover
-      (pullback f gZ) (pullback.snd f gZ) ?_
-    rintro T' k ⟨j⟩
-    obtain ⟨i, a, ha⟩ := href j
-    let a' : schemeSpace ((BigAffineFppf.inclusion B S hS).obj (W.X j)) ⟶ Yi i :=
-      ObjectProperty.homMk a
-    let k' : schemeSpace ((BigAffineFppf.inclusion B S hS).obj (W.X j)) ⟶ schemeSpace Z :=
-      schemeSpaceMap ((BigAffineFppf.inclusion B S hS).map (W.f j))
-    have hcomm : a' ≫ gi i = k' ≫ gZ := ObjectProperty.hom_ext _ ha
-    exact MorphismProperty.pullbackSnd_of_comm Q f (gi i) gZ a' k' hcomm
-      (hall (g := gi i) (Presieve.ofArrows.mk i))
+    fun _ _ f ↦ HoldsOnEveryEtaleChart B S hS P f.hom
+  have : Q.IsStableUnderBaseChange := holdsOnEveryEtaleChart_isStableUnderBaseChange B S hS P hP
+  have : Q.RespectsIso := MorphismProperty.IsStableUnderBaseChange.respectsIso
+  refine MorphismProperty.IsLocalAtTarget.mk_of_iff (P := Q) ?_
+  rintro X Y f _ ⟨I, Yi, gi, rfl, -, -, hfpqc⟩
+  refine ⟨fun hf _ g _ _ ↦ Q.pullback_snd f g hf, fun hall ↦
+    holdsOnEveryEtaleChart_of_affine_baseChanges B S hS P hP f fun T g ↦ ?_⟩
+  obtain ⟨W, -, hW, href⟩ := hfpqc.2 T g.hom
+  refine holdsOnEveryEtaleChart_of_affineFpqcPresieve B S hS P hP T W.presieve₀ hW _ _ ?_
+  rintro T' k ⟨j⟩
+  obtain ⟨i, a, ha⟩ := href j
+  let a' : schemeSpace ((BigAffineFppf.inclusion B S hS).obj (W.X j)) ⟶ Yi i :=
+    ObjectProperty.homMk a
+  have ha' : a' ≫ gi i = schemeSpaceMap ((BigAffineFppf.inclusion B S hS).map (W.f j)) ≫ g :=
+    ObjectProperty.hom_ext _ ha
+  exact MorphismProperty.pullbackSnd_of_comm Q f (gi i) g a' _ ha' (hall (gi i) (.mk i))
 
 end AlgebraicGeometry.Space
 

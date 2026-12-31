@@ -2,27 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GeometricStalkCohomologyMapAffineDerived.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricStalkCohomologyMapAffine
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.RelativeComposition
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedPullbackGeometricStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleModuleQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAffineModuleStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafGeometricStalk
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedBaseChange
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedDerivedPullbackQuasicoherent
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapConstruction
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransportModels
 
 /-!
 # The derived geometric stalk of `Φ(K)` on an affine representable space
 
 Let `U` be an object of the big fppf site over `S` with affine underlying scheme, `A` its ring of
-global functions, `Φ : D(A) ⥤ D(𝒪_{yoneda.obj U})` the derived associated-module functor and `x̄`
-a geometric point of `yoneda.obj U`. Then `(Φ K)_{x̄} ≅ K ⊗ᴸ_A 𝒪_{x̄}`, naturally in `K`.
+global functions, `Φ : D(A) ⥤ D(𝒪_{yoneda.obj U})` the derived associated-module functor and `x`
+a geometric point of `yoneda.obj U`. Then `(Φ K)_x ≅ K ⊗ᴸ_A 𝒪_x`, naturally in `K`.
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -39,7 +43,7 @@ section Stalk
 variable (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
   (x : GeometricPoint B S hS (yoneda.obj U))
 
-/-- The geometric stalk at `x̄`, as a functor out of the `𝒪`-modules of `yoneda.obj U`. -/
+/-- The geometric stalk at `x`, as a functor out of the `𝒪`-modules of `yoneda.obj U`. -/
 abbrev representedStalkFunctor :
     Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) ⥤
       ModuleCat.{u} (geometricStalkRing B S hS
@@ -48,40 +52,42 @@ abbrev representedStalkFunctor :
     (etaleSitePoint B S hS (yoneda.obj U) x (isAlgebraicSpace_yoneda B S hS U))
     (smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).O
 
-/-- The geometric stalk functor at `x̄` is additive. -/
+/-- The geometric stalk functor at `x` is additive. -/
 instance : (representedStalkFunctor B S hS U x).Additive :=
   DCAG.instAdditiveSheafModuleFiberOfCommRing
     (etaleSitePoint B S hS (yoneda.obj U) x (isAlgebraicSpace_yoneda B S hS U))
     (smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).O
 
-/-- The geometric stalk functor at `x̄` preserves finite limits. -/
+/-- The geometric stalk functor at `x` preserves finite limits. -/
 instance : PreservesFiniteLimits (representedStalkFunctor B S hS U x) :=
   DCAG.preservesFiniteLimits_sheafModuleFiberOfCommRing
     (etaleSitePoint B S hS (yoneda.obj U) x (isAlgebraicSpace_yoneda B S hS U))
     (smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).O
 
-/-- The geometric stalk functor at `x̄` preserves finite colimits. -/
+/-- The geometric stalk functor at `x` preserves finite colimits. -/
 instance : PreservesFiniteColimits (representedStalkFunctor B S hS U x) :=
   DCAG.instPreservesFiniteColimitsSheafModuleFiberOfCommRing
     (etaleSitePoint B S hS (yoneda.obj U) x (isAlgebraicSpace_yoneda B S hS U))
     (smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).O
 
-/-- Extension of scalars along `A ⟶ 𝒪_{x̄}` is additive. -/
+/-- Extension of scalars along `A ⟶ 𝒪_x` is additive. -/
 instance :
     (ModuleCat.extendScalars.{u, u, u} (representedAffineGlobalStalkRingHom B S hS U x)).Additive :=
   (ModuleCat.extendRestrictScalarsAdj
     (representedAffineGlobalStalkRingHom B S hS U x)).left_adjoint_additive
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The degreewise geometric stalk of the degreewise associated module is degreewise extension
-of scalars along `A ⟶ 𝒪_{x̄}`. -/
+of scalars along `A ⟶ 𝒪_x`. -/
 def representedAffineComplexStalkIso :
     (representedAffineAssociated B S hS U).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         (representedStalkFunctor B S hS U x).mapHomologicalComplex (ComplexShape.up ℤ) ≅
       (ModuleCat.extendScalars.{u, u, u}
         (representedAffineGlobalStalkRingHom B S hS U x)).mapHomologicalComplex
           (ComplexShape.up ℤ) :=
-  Functor.mapHomologicalComplexCompIso (Iso.refl (representedAffineStalk B S hS U x)) _ ≪≫
+  haveI : (representedStalkFunctor B S hS U x).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_additive _
+  Functor.mapHomologicalComplexCompIso (F := representedAffineAssociated B S hS U)
+      (G := representedStalkFunctor B S hS U x) (Iso.refl (representedAffineStalk B S hS U x)) _ ≪≫
     (NatIso.mapHomologicalComplex (representedAffineStalkIso B S hS U x) _).symm
 
 end Stalk

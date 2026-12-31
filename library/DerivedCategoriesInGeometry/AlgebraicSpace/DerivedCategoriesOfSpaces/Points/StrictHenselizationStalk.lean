@@ -5,8 +5,21 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.AffineBaseCoveringSieveStepOne
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv.IdealDescent
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierPullbackCriteria
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.DirectImageStalkStrictHenselization
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.MoreMorphisms.SteinFactorization.ConnectedFibres
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import SchemeTheory.Descent.AffineFlatChartCandidate
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.CanonicalMorphism
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.PointwiseSup
 import Preliminaries.Tags.Attribute
@@ -41,8 +54,6 @@ open scoped TensorProduct
 
 universe u v
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -109,7 +120,7 @@ theorem supp_subset_tfae {E : D B S hS X} (hE : Dqc X E) (T : Set (Pts X)) :
   simp only [isZero_pull_strictHenselizationSpaceHom_iff _ hE,
     forall_isZero_geometricModuleStalk_iff _ hE]
   have hex (p : Pts X) : ∃ x : GeometricPoint B S hS X.1, x.image = p :=
-    exists_geometricPoint_liesOver B S hS p
+    exists_geometricRepresentative B S hS _ p
   have h₁ : (∀ x : GeometricPoint B S hS X.1, x.image ∉ T → x.image ∉ supp X E) ↔
       supp X E ⊆ T :=
     ⟨fun h p hp ↦ by

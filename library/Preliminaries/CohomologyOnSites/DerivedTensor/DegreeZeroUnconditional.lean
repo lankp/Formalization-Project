@@ -2,15 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/DegreeZeroUnconditional.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
 public import Preliminaries.CohomologyOnSites.DerivedTensor.CohomologyAboveADegree
 public import Preliminaries.CohomologyOnSites.DerivedTensor.FlatHomologyComparison
 public import Preliminaries.DerivedCategories.TotalSingleRowNaturality
 public import Preliminaries.ModulesOnSites.ExtensionByZeroGenerators
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCoverOfSize
 import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -334,11 +337,8 @@ omit [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R).Additive]
 theorem exists_epi_isFlat (M : Modules R) :
     ∃ P : Modules R, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) P ∧
       ∃ π : P ⟶ M, Epi π := by
-  obtain ⟨ι, U, π, hπ⟩ :=
-    SheafOfModules.exists_epi_from_coproduct_extensionByZero
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) M
-  exact ⟨_, DCAG.SheafOfModules.KFlatResolution.isFlat_of_isSumOfExtensionByZeroStructureSheaves
-    R _ ⟨ι, U, ⟨Iso.refl _⟩⟩, π, hπ⟩
+  obtain ⟨P, π, hP, hπ⟩ := DCAG.SheafOfModules.FlatCover.exists_epi_from_isFlat_ofSize R M
+  exact ⟨P, hP, π, hπ⟩
 
 /-- Abbreviation for a module placed in degree zero. -/
 abbrev sg (A : Modules R) : CochainComplex (Modules R) ℤ :=

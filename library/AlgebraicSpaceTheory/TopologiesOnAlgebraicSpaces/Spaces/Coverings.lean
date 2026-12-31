@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Coverings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -11,119 +12,40 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePrese
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Syntomic
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import Mathlib.CategoryTheory.MorphismProperty.Local
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.CategoryTheory.Sites.Subcanonical
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.Properties
+public import SchemeTheory.TopologiesOnSchemes.Smooth.BigSite
 
 /-!
-# Covering families of algebraic spaces, and locality on the base
+# Coverings of algebraic spaces in the five topologies
 
-Let `S` be a scheme contained in a big fppf site `B`. A family `fᵢ : Xᵢ ⟶ Y` of morphisms of
-algebraic spaces over `S` is a *syntomic*, *smooth* or *étale* covering (Stacks 041A, 041C,
-041E) when every `fᵢ` has the corresponding property and the maps on points are jointly
-surjective, and an *fppf covering* (Stacks 03Y8) when every `fᵢ` is flat and locally of finite
-presentation and the maps on points are jointly surjective. It is an *fpqc covering*
-(Stacks 03MQ) when every `fᵢ` is flat and every affine scheme-valued point of `Y` admits a
-finite affine fpqc covering through which the pulled-back family factors.
-
-These five notions are the ones for which Stacks 03YH considers a property of morphisms of
-algebraic spaces to be *local on the base*: the property holds of a morphism exactly when it
-holds of its pullback to every member of every covering family. Presented as a precoverage on
-the category of algebraic spaces over `S`, that is Mathlib's
-`CategoryTheory.MorphismProperty.IsLocalAtTarget`.
-
-The same five notions are the ones for which Stacks 06EP considers a property to be *local on
-the source*: the property holds of a morphism exactly when it holds of its composite with
-every member of every covering family of its source. For the same precoverage that is Mathlib's
-`CategoryTheory.MorphismProperty.IsLocalAtSource`, whose `comp` and `of_forall_comp` fields are
-the two directions of the covering-family criterion and whose `RespectsIso` parent is the
-invariance under isomorphisms of arrows that Stacks 06EP also demands.
+A family of morphisms of algebraic spaces over `S` with common target is a syntomic, smooth or étale
+covering if its members have this property and their images cover the points of the target.  It is
+an fppf covering if its members are flat and locally of finite presentation and their images cover
+the points, and an fpqc covering if its members are flat and every morphism from an affine scheme to
+the target has a finite affine fpqc covering that factors through the family.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.IsJointlySurjective` is the joint-surjectivity condition
-  `|Y| = ⋃ᵢ |fᵢ|(|Xᵢ|)` shared by four of the five notions.
-* `AlgebraicGeometry.Space.IsFpqcCovering`: **Stacks 03MQ**.
-* `AlgebraicGeometry.Space.IsFppfCovering`: **Stacks 03Y8**.
-* `AlgebraicGeometry.Space.IsSyntomicCovering`: **Stacks 041A**.
-* `AlgebraicGeometry.Space.IsSmoothCovering`: **Stacks 041C**.
-* `AlgebraicGeometry.Space.IsEtaleCovering`: **Stacks 041E**.
-* `AlgebraicGeometry.Space.Topology`, `AlgebraicGeometry.Space.Topology.IsCovering` and
-  `AlgebraicGeometry.Space.Topology.precoverage`: **Stacks 03YH**, the five topologies, their
-  covering families, and those families as a precoverage on the algebraic spaces over `S`.
+* `AlgebraicGeometry.Space.IsFpqcCovering`, `AlgebraicGeometry.Space.IsFppfCovering`,
+  `AlgebraicGeometry.Space.IsSyntomicCovering`, `AlgebraicGeometry.Space.IsSmoothCovering`,
+  `AlgebraicGeometry.Space.IsEtaleCovering`
+* `AlgebraicGeometry.Space.Topology`: the five topologies.
+* `AlgebraicGeometry.Space.Topology.precoverage`: their coverings as a precoverage.  A property of
+  morphisms is local on the base, or on the source, if it satisfies Mathlib's `IsLocalAtTarget`, or
+  `IsLocalAtSource`, for this precoverage.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isJointlySurjective_iff` and
-  `AlgebraicGeometry.Space.isJointlySurjective_const_iff` unfold joint surjectivity, the
-  second identifying a one-member family with `AlgebraicGeometry.Space.IsSurjective`.
-* `AlgebraicGeometry.Space.isJointlySurjective_reindex`,
-  `AlgebraicGeometry.Space.isFpqcCovering_reindex` and the `reindex` lemmas of the four
-  structures: all five notions are stable under precomposing the index type with a
-  surjection, so in particular under reindexing by an equivalence.
-
-## Implementation notes
-
-Morphisms of algebraic spaces over `S` are natural transformations of presheaves on the big
-fppf site of `S`, as in `AlgebraicGeometry.Spaces.Morphisms`. The four pointwise covering
-conditions are structures, so that a client may name their clauses, and they record
-algebraicity of the source and target as fields, matching the source definitions, which speak
-of families of morphisms *of algebraic spaces*; the fpqc condition is an abbreviation of a
-conjunction, since its second clause is itself existential and nothing is gained by splitting
-it, and it records no algebraicity, because its refinement condition is meaningful and used for
-an arbitrary family of morphisms of presheaves. Users who need algebraicity alongside the fpqc
-condition should impose `AlgebraicGeometry.IsAlgebraicSpace` separately;
-`Topology.IsCovering` records it uniformly for all five cases, which is what makes the fpqc
-case fit the same shape as the other four.
-
-The properties of morphisms of algebraic spaces appearing in the three middle notions are the
-every-chart conditions of Tag 03MJ applied to the corresponding properties of morphisms of
-schemes: `AlgebraicGeometry.Space.IsLocallyOfFinitePresentation` (Tag 03XP),
-`AlgebraicGeometry.Space.IsSyntomic` (Tag 03Z7) and `AlgebraicGeometry.Space.IsSmooth`
-(Tag 03ZC), each of which is an abbreviation for
-`AlgebraicGeometry.Space.HoldsOnEveryEtaleChart` at the corresponding scheme-level property, so
-the chart API applies to the fields of the structures below directly. Flatness and étaleness
-have library forms and are used: `AlgebraicGeometry.Space.IsFlat` (03ML) and
-`AlgebraicGeometry.Space.IsEtale` (03FR). Note that étaleness of a morphism of algebraic spaces
-is *not* the every-chart condition for `AlgebraicGeometry.Etale` but the stability condition of
-Tag 03FR, which is why the étale covering notion is not formally a special case of the other
-three.
-
-Monotonicity of the every-chart condition in the tested property of scheme morphisms is
-`AlgebraicGeometry.Space.holdsOnEveryEtaleChart_mono` of
-`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Spaces/FiniteTypeProperties.lean`; that
-file is downstream of
-this one, so the two implications of Tag 0DFQ proved here unfold the chart condition directly
-instead.
-
-`Topology.precoverage` is a precoverage on `AlgebraicGeometry.AlgebraicSpaces`, whose objects
-are presheaves bundled with their algebraicity, while the covering predicates are stated for
-bare presheaves; a covering family of the precoverage is therefore a presieve of the form
-`CategoryTheory.Presieve.ofArrows` whose underlying family of presheaf morphisms is a covering
-in the above sense. A property of morphisms of algebraic spaces is local on the base for a
-topology `τ` exactly when `CategoryTheory.MorphismProperty.IsLocalAtTarget` holds of it for
-`τ.precoverage`; stating locality this way gives a client Mathlib's pullback API and invariance
-under isomorphism for free.
-
-The index type `I` of a covering family lives in its own universe `v`, independent of the
-universe `u` of the schemes; in the five predicates and in `Topology.IsCovering` it is pinned
-by the explicit family argument, so no instantiation is hidden from a consumer, while
-`Topology.precoverage` quantifies over it existentially, so a covering of the precoverage may
-be indexed by any type. The index type of the *refining* family in the fpqc condition is
-existentially quantified and is therefore pinned, to `u + 1`, matching
-`AlgebraicGeometry.BigFppfSite.precoverage` and `AlgebraicGeometry.BigAffineFppf.precoverage`;
-since that family is required to be finite this is no restriction.
+* `AlgebraicGeometry.Space.IsFpqcCovering.reindex`,
+  `AlgebraicGeometry.Space.IsFppfCovering.reindex`,
+  `AlgebraicGeometry.Space.IsEtaleCovering.reindex`: a covering stays one along a surjection of
+  index types.
 
 ## References
 
-* [Stacks Project, Tag 03MQ](https://stacks.math.columbia.edu/tag/03MQ)
-* [Stacks Project, Tag 03Y8](https://stacks.math.columbia.edu/tag/03Y8)
-* [Stacks Project, Tag 03YH](https://stacks.math.columbia.edu/tag/03YH)
-* [Stacks Project, Tag 041A](https://stacks.math.columbia.edu/tag/041A)
-* [Stacks Project, Tag 041C](https://stacks.math.columbia.edu/tag/041C)
-* [Stacks Project, Tag 041E](https://stacks.math.columbia.edu/tag/041E)
-* [Stacks Project, Tag 06EP](https://stacks.math.columbia.edu/tag/06EP)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03MQ, 03Y8, 03YH, 041A, 041C, 041E,
+  06EP
 -/
 
 @[expose] public section
@@ -138,15 +60,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Joint surjectivity on points -/
 
-/-- A family of morphisms of presheaves on the big fppf site of `S` is *jointly
-surjective* when the images of the induced maps on points cover the points of the common
-target, that is `|Y| = ⋃ᵢ |fᵢ|(|Xᵢ|)`. -/
+/-- A family of morphisms of presheaves with common target is jointly surjective if the images of
+the maps on points cover the points of the target. -/
 abbrev IsJointlySurjective {I : Type v} {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (f : ∀ i, X i ⟶ Y) : Prop :=
   (⋃ i, Set.range (pointsMap B S hS (X i) (f i))) = Set.univ
 
-/-- A family is jointly surjective exactly when every point of the target is in the image
-of some member. -/
+/-- A family is jointly surjective if and only if every point of the target is in the image of a
+member. -/
 theorem isJointlySurjective_iff {I : Type v} {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (f : ∀ i, X i ⟶ Y) :
     IsJointlySurjective B S hS X f ↔
@@ -155,13 +76,13 @@ theorem isJointlySurjective_iff {I : Type v} {Y : (BigFppfOver B S hS)ᵒᵖ ⥤
   rw [IsJointlySurjective, Set.iUnion_eq_univ_iff]
   simp only [Set.mem_range]
 
-/-- A one-member family is jointly surjective exactly when its member is surjective. -/
+/-- A constant nonempty family is jointly surjective if and only if its member is surjective. -/
 theorem isJointlySurjective_const_iff {I : Type v} [Nonempty I]
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) :
     IsJointlySurjective B S hS (fun _ : I ↦ X) (fun _ ↦ f) ↔ IsSurjective B S hS f := by
   rw [IsJointlySurjective, Set.iUnion_const, Set.range_eq_univ]
 
-/-- Joint surjectivity is preserved by precomposing the index type with a surjection. -/
+/-- A jointly surjective family stays one along a surjection of index types. -/
 theorem isJointlySurjective_reindex {I : Type v} {J : Type w}
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : ∀ i, X i ⟶ Y} (h : IsJointlySurjective B S hS X f) {σ : J → I}
@@ -171,10 +92,9 @@ theorem isJointlySurjective_reindex {I : Type v} {J : Type w}
 
 /-! ### Fpqc coverings -/
 
-/-- **Stacks 03MQ.** A family of flat morphisms of algebraic spaces over `S` with common
-target `Y` is an *fpqc covering* when, for every affine object `T` of the big fppf site of
-`S` and every morphism `h : T ⟶ Y`, there is a finite family of affine objects over `T`
-which is an fpqc covering of `T` and refines the family pulled back along `h`. -/
+/-- **Stacks 03MQ.** A family of flat morphisms with common target `Y` is an *fpqc covering* if for
+every morphism `h` from an affine scheme `T` of the site to `Y` there is a finite fpqc covering of
+`T` by affine schemes whose members, followed by `h`, factor through the family. -/
 @[stacks 03MQ]
 abbrev IsFpqcCovering {I : Type v} {X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : ∀ i, X i ⟶ Y) : Prop :=
@@ -187,8 +107,8 @@ abbrev IsFpqcCovering {I : Type v} {X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
             ((BigAffineFppf.inclusion B S hS).obj (U.X j)) ⟶ X i, a ≫ f i =
               yoneda.map ((BigAffineFppf.inclusion B S hS).map (U.f j)) ≫ h
 
-/-- The fpqc condition is preserved by precomposing the index type with a surjection. -/
-theorem isFpqcCovering_reindex {I : Type v} {J : Type w}
+/-- An fpqc covering stays one along a surjection of index types. -/
+theorem IsFpqcCovering.reindex {I : Type v} {J : Type w}
     {X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : ∀ i, X i ⟶ Y} (h : IsFpqcCovering B S hS f) {σ : J → I}
     (hσ : Function.Surjective σ) : IsFpqcCovering B S hS (fun j ↦ f (σ j)) := by
@@ -201,9 +121,9 @@ theorem isFpqcCovering_reindex {I : Type v} {J : Type w}
 
 /-! ### Fppf coverings -/
 
-/-- **Stacks 03Y8.** A family of morphisms of algebraic spaces over `S` with common target
-is an *fppf covering* when every member is flat and locally of finite presentation and the
-family is jointly surjective on points. -/
+/-- **Stacks 03Y8.** A family of morphisms of algebraic spaces with common target is an *fppf
+covering* if its members are flat and locally of finite presentation and their images cover the
+points of the target. -/
 @[stacks 03Y8]
 structure IsFppfCovering {I : Type v} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (f : ∀ i, X i ⟶ F) : Prop where
@@ -211,14 +131,14 @@ structure IsFppfCovering {I : Type v} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   target_isAlgebraicSpace : IsAlgebraicSpace B S hS F
   /-- Every source is an algebraic space. -/
   source_isAlgebraicSpace : ∀ i, IsAlgebraicSpace B S hS (X i)
-  /-- Every member of the family is flat. -/
+  /-- Every member is flat. -/
   flat : ∀ i, IsFlat B S hS (f i)
-  /-- Every member of the family is locally of finite presentation. -/
+  /-- Every member is locally of finite presentation. -/
   locallyOfFinitePresentation : ∀ i, IsLocallyOfFinitePresentation B S hS (f i)
-  /-- The images of the members cover the set of points of the target. -/
+  /-- The images of the members cover the points of the target. -/
   jointly_surjective : (⋃ i, Set.range (pointsMap B S hS (X i) (f i))) = Set.univ
 
-/-- The fppf condition is preserved by precomposing the index type with a surjection. -/
+/-- An fppf covering stays one along a surjection of index types. -/
 theorem IsFppfCovering.reindex {I : Type v} {J : Type w}
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : ∀ i, X i ⟶ F} (h : IsFppfCovering B S hS X f) {σ : J → I}
@@ -232,9 +152,8 @@ theorem IsFppfCovering.reindex {I : Type v} {J : Type w}
 
 /-! ### Syntomic coverings -/
 
-/-- **Stacks 041A.** A family of morphisms of algebraic spaces over `S` with common target
-is a *syntomic covering* when every member is syntomic and the family is jointly
-surjective on points. -/
+/-- **Stacks 041A.** A family of morphisms of algebraic spaces with common target is a *syntomic
+covering* if its members are syntomic and their images cover the points of the target. -/
 @[stacks_fixed 041A]
 structure IsSyntomicCovering {I : Type v} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (f : ∀ i, X i ⟶ F) : Prop where
@@ -242,16 +161,15 @@ structure IsSyntomicCovering {I : Type v} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   target_isAlgebraicSpace : IsAlgebraicSpace B S hS F
   /-- Every source is an algebraic space. -/
   source_isAlgebraicSpace : ∀ i, IsAlgebraicSpace B S hS (X i)
-  /-- Every member of the family is syntomic. -/
+  /-- Every member is syntomic. -/
   syntomic : ∀ i, IsSyntomic B S hS (f i)
-  /-- The images of the members cover the set of points of the target. -/
+  /-- The images of the members cover the points of the target. -/
   jointly_surjective : (⋃ i, Set.range (pointsMap B S hS (X i) (f i))) = Set.univ
 
 /-! ### Smooth coverings -/
 
-/-- **Stacks 041C.** A family of morphisms of algebraic spaces over `S` with common target
-is a *smooth covering* when every member is smooth and the family is jointly surjective on
-points. -/
+/-- **Stacks 041C.** A family of morphisms of algebraic spaces with common target is a *smooth
+covering* if its members are smooth and their images cover the points of the target. -/
 @[stacks 041C]
 structure IsSmoothCovering {I : Type v} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (f : ∀ i, X i ⟶ F) : Prop where
@@ -259,16 +177,15 @@ structure IsSmoothCovering {I : Type v} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
   target_isAlgebraicSpace : IsAlgebraicSpace B S hS F
   /-- Every source is an algebraic space. -/
   source_isAlgebraicSpace : ∀ i, IsAlgebraicSpace B S hS (X i)
-  /-- Every member of the family is smooth. -/
+  /-- Every member is smooth. -/
   smooth : ∀ i, IsSmooth B S hS (f i)
-  /-- The images of the members cover the set of points of the target. -/
+  /-- The images of the members cover the points of the target. -/
   jointly_surjective : (⋃ i, Set.range (pointsMap B S hS (X i) (f i))) = Set.univ
 
 /-! ### Étale coverings -/
 
-/-- **Stacks 041E.** A family of morphisms of algebraic spaces over `S` with common target
-is an *étale covering* when every member is étale and the family is jointly surjective on
-points. -/
+/-- **Stacks 041E.** A family of morphisms of algebraic spaces with common target is an *étale
+covering* if its members are étale and their images cover the points of the target. -/
 @[stacks 041E]
 structure IsEtaleCovering {I : Type v} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (f : ∀ i, X i ⟶ F) : Prop where
@@ -276,12 +193,12 @@ structure IsEtaleCovering {I : Type v} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
   target_isAlgebraicSpace : IsAlgebraicSpace B S hS F
   /-- Every source is an algebraic space. -/
   source_isAlgebraicSpace : ∀ i, IsAlgebraicSpace B S hS (X i)
-  /-- Every member of the family is étale. -/
+  /-- Every member is étale. -/
   etale : ∀ i, IsEtale B S hS (f i)
-  /-- The images of the members cover the set of points of the target. -/
+  /-- The images of the members cover the points of the target. -/
   jointly_surjective : (⋃ i, Set.range (pointsMap B S hS (X i) (f i))) = Set.univ
 
-/-- The étale condition is preserved by precomposing the index type with a surjection. -/
+/-- An étale covering stays one along a surjection of index types. -/
 theorem IsEtaleCovering.reindex {I : Type v} {J : Type w}
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {X : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : ∀ i, X i ⟶ F} (h : IsEtaleCovering B S hS X f) {σ : J → I}
@@ -292,12 +209,9 @@ theorem IsEtaleCovering.reindex {I : Type v} {J : Type w}
   etale j := h.etale (σ j)
   jointly_surjective := isJointlySurjective_reindex B S hS h.jointly_surjective hσ
 
-end AlgebraicGeometry.Space
+/-! ### The five topologies -/
 
-namespace AlgebraicGeometry.Space
-
-/-- **Stacks 03YH.** The topologies for which locality on the base of a property of morphisms
-of algebraic spaces is considered. -/
+/-- **Stacks 03YH.** The five topologies on algebraic spaces. -/
 @[stacks_fixed 03YH "the five topologies"]
 inductive Topology where
   /-- The fpqc topology. -/
@@ -312,9 +226,8 @@ inductive Topology where
   | etale
   deriving DecidableEq
 
-/-- **Stacks 03YH.** A family of morphisms of algebraic spaces over `S` with common target is
-a covering family for the topology `τ` when its source and target presheaves are algebraic
-spaces and it satisfies the covering condition of `τ`. -/
+/-- **Stacks 03YH.** A family of morphisms of algebraic spaces with common target is a covering for
+the topology `τ`. -/
 @[stacks 03YH "covering families"]
 abbrev Topology.IsCovering (τ : Topology)
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -329,10 +242,8 @@ abbrev Topology.IsCovering (τ : Topology)
       | .smooth => IsSmoothCovering B S hS Yi g
       | .etale => IsEtaleCovering B S hS Yi g
 
-/-- **Stacks 03YH.** The precoverage on the category of algebraic spaces over `S` presented by
-the `τ`-covering families. A property `P` of morphisms of algebraic spaces is local on the
-base for `τ` exactly when
-`CategoryTheory.MorphismProperty.IsLocalAtTarget P (τ.precoverage B S hS)`. -/
+/-- **Stacks 03YH.** The precoverage of the `τ`-coverings on the category of algebraic spaces over
+`S`. -/
 @[stacks 03YH "the precoverage"]
 def Topology.precoverage (τ : Topology)
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
@@ -340,7 +251,7 @@ def Topology.precoverage (τ : Topology)
   coverings Y := {R | ∃ (I : Type v)
       (Yi : I → AlgebraicSpaces B S hS) (g : ∀ i, Yi i ⟶ Y),
       R = Presieve.ofArrows Yi g ∧
-        τ.IsCovering B S hS (fun i => (Yi i).obj) (fun i => (g i).hom)}
+        τ.IsCovering B S hS (fun i ↦ (Yi i).obj) (fun i ↦ (g i).hom)}
 
 add_to_stacks 03YH "locality on the base" CategoryTheory.MorphismProperty.IsLocalAtTarget
 

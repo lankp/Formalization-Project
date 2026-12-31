@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/Algebra/Homology/SpectralSequence/PageInfinity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,43 +13,19 @@ public import Preliminaries.HomologicalAlgebra.Homology.SpectralSequence.EdgeSte
 /-!
 # The infinity page of a spectral sequence
 
-Port of `Mathlib/Algebra/Homology/SpectralSequence/PageInfinity.lean` from mathlib#25848
-(Joël Riou, head 2f4d873c95, not yet merged; Copyright (c) 2024 Joël Riou, released under the
-Apache 2.0 license); delete when the pin includes it. Names, statements and namespace are
-upstream's; proofs may differ (the upstream `set_option` workarounds are not used).
-**Everything in this file is temporary and is expected to be deleted** when the pin includes
-mathlib#25848.
+## Main definitions
 
-For `E : SpectralSequence C c r₀` and a position `pq`, `E.HasPageInfinityAt pq` says that from
-some page on all differentials into `pq` vanish and from some page on all differentials out of
-`pq` vanish; `E.rToMin pq`, `E.rFromMin pq` are the least such pages and `E.rMin pq` their
-maximum, from which the object at `pq` is constant. The infinity page `E.pageInfinity pq : C` is
-`(E.page (E.rMin pq)).X pq` in that case and `0` otherwise, and
-`E.pageInfinityIso pq r : E.pageInfinity pq ≅ (E.page r).X pq` for every page `r` with
-`E.HasEdgeMonoAtFrom pq r` and `E.HasEdgeEpiAtFrom pq r` (`rToMin pq ≤ r`, `rFromMin pq ≤ r`),
-through the composites `edgeMonoSteps`/`edgeEpiSteps` of the one-step edge maps of `EdgeStep`;
-`edgeMono pq r : E_∞ ⟶ E_r` and `edgeEpi pq r : E_r ⟶ E_∞` are the edge maps to and from the
-infinity page, `Hom.mapPageInfinity` the functoriality, and the last section gives the edge
-classes of a first quadrant cohomological spectral sequence.
-
-In Stacks' terms (011O, `Preliminaries.HomologicalAlgebra.Homology.SpectralSequence.Tower`):
-`pageInfinity pq` is
-the limit `E_∞ = Z_∞/B_∞` whenever the towers `B_r ⊆ Z_r` at `pq` stabilise, and is `0`
-otherwise, where Stacks' `E_∞` may still exist; the general `Z_∞/B_∞` without stabilisation is
-not given a separate definition.
-
-Everything in upstream's file is ported except the root-level `Set.has_min_of_ℤ`, replaced by
-Mathlib's `Int.exists_least_of_bdd` (hence the import `Mathlib.Data.Int.LeastGreatest`).
-Other divergences: `attribute [local instance] epi_comp` is dropped (`epi_comp` is an instance
-at the pin); the deprecated `dif_pos`/`dif_neg` become `dite_eq_left`/`dite_eq_right`; the lemma
-`rMin_LE` is new (it gives the proof stored in `pageInfinityIso` the syntactic type
-`E.rMin pq ≤ r`, which `simp` needs to apply the `edgeIsoSteps` projections); the four lemmas
-upstream proves under `set_option backward.defeqAttrib.useBackward true`
-(`edgeMono_edgeMonoSteps`, `pageInfinityIso_hom_edgeMonoSteps'` and their duals) are re-proved
-by a case split, with `edgeMono_eq_pageInfinityIso_hom`/`edgeEpi_eq_pageInfinityIso_inv` proved
-directly and placed before the primed lemmas; the two `change`-based `2 → 3` instances use
-`hasEdgeMonoAtFrom_of_GE`/`hasEdgeEpiAtFrom_of_GE`, and the `change`-based `have` in
-`Hom.isIso_mapPageInfinity_of_isIso_hom` is dropped (`IsIso (φ.f i)` is an instance at the pin).
+* `CategoryTheory.SpectralSequence.HasPageInfinityAt`: from some page on, all differentials into
+  and from the position `pq` are zero.
+* `CategoryTheory.SpectralSequence.rMin`: the least such page.
+* `CategoryTheory.SpectralSequence.HasEdgeMonoAtFrom`,
+  `CategoryTheory.SpectralSequence.HasEdgeEpiAtFrom`: the differentials into, or from, `pq` are
+  zero from the page `r` on.
+* `CategoryTheory.SpectralSequence.edgeMonoSteps`, `CategoryTheory.SpectralSequence.edgeEpiSteps`:
+  the edge maps between the pages `r` and `r' ≥ r`.
+* `CategoryTheory.SpectralSequence.pageInfinity`: the term `E_∞^{pq}` of the infinity page.
+* `CategoryTheory.SpectralSequence.pageInfinityIso`: the isomorphism `E_∞^{pq} ≅ E_r^{pq}` for
+  large `r`.
 -/
 
 @[expose] public section
@@ -64,9 +41,8 @@ namespace SpectralSequence
 
 variable (E : SpectralSequence C c r₀)
 
-/-- A spectral sequence `E` has an infinity page at the position `pq` if, from some page on,
-all the differentials into `pq` vanish and, from some (possibly different) page on, all the
-differentials out of `pq` vanish. Upstream: mathlib#25848. -/
+/-- A spectral sequence has an infinity page at `pq` if from some page on all differentials into
+`pq` are zero, and likewise all differentials from `pq`. -/
 class HasPageInfinityAt (pq : ι) : Prop where
   /-- from some page on, all the differentials into `pq` vanish -/
   nonempty_hasEdgeMonoSet : (E.hasEdgeMonoSet pq).Nonempty
@@ -87,8 +63,8 @@ lemma nonempty_hasEdgeEpiSet :
     (E.hasEdgeEpiSet pq).Nonempty :=
   HasPageInfinityAt.nonempty_hasEdgeEpiSet
 
-/-- The page chosen by `Int.exists_least_of_bdd` in a nonempty set bounded below by `r₀` is the
-least element of the set. -/
+/-- The element chosen by `Int.exists_least_of_bdd` in a nonempty set with lower bound `r₀` is the
+least one. -/
 private lemma choose_least_spec (S : Set ℤ) (hS : ∀ r ∈ S, r₀ ≤ r) (h : S.Nonempty) :
     (Int.exists_least_of_bdd (P := (· ∈ S)) ⟨r₀, hS⟩ h).choose ∈ S ∧
       ∀ r ∈ S, (Int.exists_least_of_bdd (P := (· ∈ S)) ⟨r₀, hS⟩ h).choose ≤ r :=
@@ -132,8 +108,7 @@ lemma LE_rFromMin :
     r₀ ≤ E.rFromMin pq :=
   (E.rFromMin_mem pq).1
 
-/-- The least page from which the object at `pq` is stable: all differentials into and out
-of `pq` vanish from `E.rMin pq` on. -/
+/-- The least page from which on all differentials into and from `pq` are zero. -/
 noncomputable def rMin : ℤ := max (E.rToMin pq) (E.rFromMin pq)
 
 /-- `E.rFromMin pq ≤ E.rMin pq`. -/
@@ -167,7 +142,7 @@ section
 
 variable (pq : ι) (r : ℤ) [E.HasPageInfinityAt pq]
 
-/-- All the differentials into `pq` vanish from the page `r` on, i.e. `E.rToMin pq ≤ r`. -/
+/-- The differentials into `pq` are zero from the page `r` on. -/
 class HasEdgeMonoAtFrom : Prop where
   /-- `E.rToMin pq ≤ r` -/
   le : E.rToMin pq ≤ r
@@ -226,7 +201,7 @@ instance (k : ℕ) : E.HasEdgeMonoAtFrom pq (r + k) where
 instance [E.HasEdgeMonoAtFrom pq 2] : E.HasEdgeMonoAtFrom pq 3 :=
   E.hasEdgeMonoAtFrom_of_GE pq 2 3
 
-/-- Auxiliary definition for `edgeMonoSteps`. -/
+/-- The edge monomorphism `E_{r+k}^{pq} ⟶ E_r^{pq}`. -/
 noncomputable def edgeMonoSteps' (k : ℕ) :
     (E.page (r + k) (by have := E.le₀_of_hasEdgeMonoAtFrom pq r; lia)).X pq ⟶
       (E.page r (E.le₀_of_hasEdgeMonoAtFrom pq r)).X pq := by
@@ -235,13 +210,13 @@ noncomputable def edgeMonoSteps' (k : ℕ) :
       (by have := E.le₀_of_hasEdgeMonoAtFrom pq r; lia)).hom
   | succ k hk => exact E.edgeMonoStep pq (r + k) (r + ((k + 1) : ℕ)) ≫ hk
 
-/-- `edgeMonoSteps'` at `k = 0`. -/
+/-- The edge monomorphism `edgeMonoSteps'` for `k = 0`. -/
 @[simp]
 lemma edgeMonoSteps'_zero :
     E.edgeMonoSteps' pq r 0 = (E.pageXIsoOfEq pq _ _ (by simp)
       (by have := E.le₀_of_hasEdgeMonoAtFrom pq r; lia)).hom := rfl
 
-/-- `edgeMonoSteps'` at `k + 1`. -/
+/-- The edge monomorphism `edgeMonoSteps'` for `k + 1`. -/
 @[simp]
 lemma edgeMonoSteps'_succ (k : ℕ) :
     E.edgeMonoSteps' pq r (k + 1) =
@@ -253,8 +228,8 @@ instance (k : ℕ) : Mono (E.edgeMonoSteps' pq r k) := by
   | zero => rw [edgeMonoSteps'_zero]; infer_instance
   | succ => rw [edgeMonoSteps'_succ]; infer_instance
 
-/-- The composition of the edge monomorphisms `E_{r'} ⟶ E_{r'-1} ⟶ ⋯ ⟶ E_r` at `pq`, for
-`r ≤ r'` and `E.HasEdgeMonoAtFrom pq r`. -/
+/-- The edge monomorphism `E_{r'}^{pq} ⟶ E_r^{pq}` for `r ≤ r'`, if the differentials into `pq`
+are zero from the page `r` on. -/
 noncomputable def edgeMonoSteps (r' : ℤ) (h : r ≤ r' := by lia) :
     (E.page r' (by have := E.le₀_of_hasEdgeMonoAtFrom pq r; lia)).X pq ⟶
       (E.page r (E.le₀_of_hasEdgeMonoAtFrom pq r)).X pq :=
@@ -269,7 +244,7 @@ instance (r' : ℤ) (h : r ≤ r') :
   dsimp [edgeMonoSteps]
   infer_instance
 
-/-- `edgeMonoSteps` in terms of `edgeMonoSteps'`, for `r' = r + k`. -/
+/-- The map `edgeMonoSteps` in terms of `edgeMonoSteps'`, for `r' = r + k`. -/
 lemma edgeMonoSteps_eq (r' : ℤ) (k : ℕ) (h : r + k = r' := by lia) :
     E.edgeMonoSteps pq r r' (by lia) =
       (E.pageXIsoOfEq pq _ _ h (by
@@ -277,26 +252,26 @@ lemma edgeMonoSteps_eq (r' : ℤ) (k : ℕ) (h : r + k = r' := by lia) :
   obtain rfl : k = Int.toNat (r' - r) := by lia
   rfl
 
-/-- `edgeMonoSteps` identifies to `edgeMonoSteps'`. -/
+/-- The map `edgeMonoSteps` from the page `r + k` to the page `r` is `edgeMonoSteps'`. -/
 lemma edgeMonoSteps_eq_edgeMonoSteps' (k : ℕ) :
     E.edgeMonoSteps pq r (r + k) (by lia) =
       E.edgeMonoSteps' pq r k := by
   simp [E.edgeMonoSteps_eq pq r (r + k) k rfl, pageXIsoOfEq]
 
-/-- `edgeMonoSteps` from `r` to `r` is the identity. -/
+/-- The map `edgeMonoSteps` from a page to itself is the identity. -/
 @[simp]
 lemma edgeMonoSteps_eq_id :
     E.edgeMonoSteps pq r r (by rfl) = 𝟙 _ := by
   rw [E.edgeMonoSteps_eq pq r r 0 (by simp), edgeMonoSteps'_zero, Iso.inv_hom_id]
 
-/-- `edgeMonoSteps` from `r` to `r' = r` is `pageXIsoOfEq`. -/
+/-- The map `edgeMonoSteps` for `r = r'` is `pageXIsoOfEq`. -/
 lemma edgeMonoSteps_eq_of_eq (r' : ℤ) (h : r = r' := by lia) :
     E.edgeMonoSteps pq r r' (by lia) =
     (E.pageXIsoOfEq pq r r' h (E.le₀_of_hasEdgeMonoAtFrom pq r)).inv := by
   subst h
   simp [pageXIsoOfEq]
 
-/-- `edgeMonoSteps` splits off its last `edgeMonoStep`. -/
+/-- The map `edgeMonoSteps` for `r' + 1` is that for `r'` after `edgeMonoStep`. -/
 @[reassoc]
 lemma edgeMonoSteps_eq_edgeMonoStep_comp_edgeMonoSteps
     (r' r'' : ℤ) (h₁ : r ≤ r' := by lia) (h₂ : r' + 1 = r'' := by lia)
@@ -314,7 +289,7 @@ section
 
 variable (pq : ι) (r : ℤ) [E.HasPageInfinityAt pq]
 
-/-- All the differentials out of `pq` vanish from the page `r` on, i.e. `E.rFromMin pq ≤ r`. -/
+/-- The differentials from `pq` are zero from the page `r` on. -/
 class HasEdgeEpiAtFrom : Prop where
   /-- `E.rFromMin pq ≤ r` -/
   le : E.rFromMin pq ≤ r
@@ -373,7 +348,7 @@ instance (k : ℕ) : E.HasEdgeEpiAtFrom pq (r + k) where
 instance [E.HasEdgeEpiAtFrom pq 2] : E.HasEdgeEpiAtFrom pq 3 :=
   E.hasEdgeEpiAtFrom_of_GE pq 2 3
 
-/-- Auxiliary definition for `edgeEpiSteps`. -/
+/-- The edge epimorphism `E_r^{pq} ⟶ E_{r+k}^{pq}`. -/
 noncomputable def edgeEpiSteps' (k : ℕ) :
     (E.page r (E.le₀_of_hasEdgeEpiAtFrom pq r)).X pq ⟶ (E.page (r + k) (by
       have := E.le₀_of_hasEdgeEpiAtFrom pq r
@@ -384,14 +359,14 @@ noncomputable def edgeEpiSteps' (k : ℕ) :
   | succ k hk =>
     exact hk ≫ E.edgeEpiStep pq (r + k) (r + ((k + 1) : ℕ))
 
-/-- `edgeEpiSteps'` at `k = 0`. -/
+/-- The edge epimorphism `edgeEpiSteps'` for `k = 0`. -/
 @[simp]
 lemma edgeEpiSteps'_zero :
     E.edgeEpiSteps' pq r 0 = (E.pageXIsoOfEq pq _ _ (by simp) (by
       have := E.le₀_of_hasEdgeEpiAtFrom pq r
       lia)).inv := rfl
 
-/-- `edgeEpiSteps'` at `k + 1`. -/
+/-- The edge epimorphism `edgeEpiSteps'` for `k + 1`. -/
 @[simp]
 lemma edgeEpiSteps'_succ (k : ℕ) :
     E.edgeEpiSteps' pq r (k + 1) = E.edgeEpiSteps' pq r k ≫
@@ -403,8 +378,8 @@ instance (k : ℕ) : Epi (E.edgeEpiSteps' pq r k) := by
   | zero => rw [edgeEpiSteps'_zero]; infer_instance
   | succ => rw [edgeEpiSteps'_succ]; infer_instance
 
-/-- The composition of the edge epimorphisms `E_r ⟶ E_{r+1} ⟶ ⋯ ⟶ E_{r'}` at `pq`, for
-`r ≤ r'` and `E.HasEdgeEpiAtFrom pq r`. -/
+/-- The edge epimorphism `E_r^{pq} ⟶ E_{r'}^{pq}` for `r ≤ r'`, if the differentials from `pq` are
+zero from the page `r` on. -/
 noncomputable def edgeEpiSteps (r' : ℤ) (h : r ≤ r' := by lia) :
     (E.page r (E.le₀_of_hasEdgeEpiAtFrom pq r)).X pq ⟶
       (E.page r' (by have := E.le₀_of_hasEdgeEpiAtFrom pq r; lia)).X pq :=
@@ -418,7 +393,7 @@ instance (r' : ℤ) (h : r ≤ r') :
   dsimp [edgeEpiSteps]
   infer_instance
 
-/-- `edgeEpiSteps` in terms of `edgeEpiSteps'`, for `r' = r + k`. -/
+/-- The map `edgeEpiSteps` in terms of `edgeEpiSteps'`, for `r' = r + k`. -/
 lemma edgeEpiSteps_eq (r' : ℤ) (k : ℕ) (h : r + k = r' := by lia) :
     E.edgeEpiSteps pq r r' (by lia) =
       E.edgeEpiSteps' pq r k ≫ (E.pageXIsoOfEq pq _ _ h (by
@@ -427,26 +402,26 @@ lemma edgeEpiSteps_eq (r' : ℤ) (k : ℕ) (h : r + k = r' := by lia) :
   obtain rfl : k = Int.toNat (r' - r) := by lia
   rfl
 
-/-- `edgeEpiSteps` identifies to `edgeEpiSteps'`. -/
+/-- The map `edgeEpiSteps` from the page `r` to the page `r + k` is `edgeEpiSteps'`. -/
 lemma edgeEpiSteps_eq_edgeEpiSteps' (k : ℕ) :
     E.edgeEpiSteps pq r (r + k) =
       E.edgeEpiSteps' pq r k := by
   simp [E.edgeEpiSteps_eq pq r (r + k) k rfl, pageXIsoOfEq]
 
-/-- `edgeEpiSteps` from `r` to `r` is the identity. -/
+/-- The map `edgeEpiSteps` from a page to itself is the identity. -/
 @[simp]
 lemma edgeEpiSteps_eq_id :
     E.edgeEpiSteps pq r r (by rfl) = 𝟙 _ := by
   rw [E.edgeEpiSteps_eq pq r r 0, edgeEpiSteps'_zero, Iso.inv_hom_id]
 
-/-- `edgeEpiSteps` from `r` to `r' = r` is `pageXIsoOfEq`. -/
+/-- The map `edgeEpiSteps` for `r = r'` is `pageXIsoOfEq`. -/
 lemma edgeEpiSteps_eq_of_eq (r' : ℤ) (h : r = r' := by lia) :
     E.edgeEpiSteps pq r r' (by lia) =
     (E.pageXIsoOfEq pq r r' h (E.le₀_of_hasEdgeEpiAtFrom pq r)).hom := by
   subst h
   simp [pageXIsoOfEq]
 
-/-- `edgeEpiSteps` splits off its last `edgeEpiStep`. -/
+/-- The map `edgeEpiSteps` for `r' + 1` is that for `r'` followed by `edgeEpiStep`. -/
 lemma edgeEpiSteps_eq_edgeEpiSteps_comp_edgeEpiStep
     (r' r'' : ℤ) (h₁ : r ≤ r' := by lia) (h₂ : r' + 1 = r'' := by lia)
     [E.HasEdgeEpiAt pq r'] :
@@ -488,8 +463,8 @@ lemma edgeMonoSteps_edgeEpiSteps (pq : ι) (r r' : ℤ)
   rw [← cancel_mono (E.edgeMonoSteps pq r r' hrr'), assoc,
     E.edgeEpiSteps_edgeMonoSteps pq r r' hrr', comp_id, id_comp]
 
-/-- When both `E.HasEdgeMonoAtFrom pq r` and `E.HasEdgeEpiAtFrom pq r` hold, the pages
-`E_r` and `E_{r'}` at `pq` are isomorphic for `r ≤ r'`, via `edgeEpiSteps`/`edgeMonoSteps`. -/
+/-- The isomorphism `E_r^{pq} ≅ E_{r'}^{pq}` for `r ≤ r'`, if the differentials into and from `pq`
+are zero from the page `r` on. -/
 @[simps]
 noncomputable def edgeIsoSteps (pq : ι) (r r' : ℤ)
     [E.HasPageInfinityAt pq] [E.HasEdgeMonoAtFrom pq r] [E.HasEdgeEpiAtFrom pq r]
@@ -500,9 +475,8 @@ noncomputable def edgeIsoSteps (pq : ι) (r r' : ℤ)
   hom := E.edgeEpiSteps pq r r' hrr'
   inv := E.edgeMonoSteps pq r r' hrr'
 
-/-- The infinity page `E_∞^{pq}` of a spectral sequence at the position `pq`: the (stable) object
-`(E.page (E.rMin pq)).X pq` when `E.HasPageInfinityAt pq`, and `0` otherwise. In the stabilising
-case this is Stacks 011O's limit `E_∞ = Z_∞/B_∞`. -/
+/-- The term `E_∞^{pq}` of the infinity page: `E_r^{pq}` for `r = E.rMin pq` if
+`E.HasPageInfinityAt pq`, and `0` otherwise. -/
 noncomputable def pageInfinity (pq : ι) : C := by
   by_cases E.HasPageInfinityAt pq
   · exact (E.page (E.rMin pq) (E.LE_rMin pq)).X pq
@@ -512,7 +486,7 @@ section
 
 variable (pq : ι) [E.HasPageInfinityAt pq]
 
-/-- Auxiliary definition for `pageInfinityIso`. -/
+/-- The isomorphism `E_∞^{pq} ≅ E_r^{pq}` for `r = E.rMin pq`. -/
 noncomputable def pageInfinityIso' :
     E.pageInfinity pq ≅ (E.page (E.rMin pq) (E.LE_rMin pq)).X pq :=
   eqToIso (dite_eq_left (by infer_instance))
@@ -525,8 +499,8 @@ lemma rMin_LE (r : ℤ) [E.HasEdgeMonoAtFrom pq r] [E.HasEdgeEpiAtFrom pq r] :
     E.rMin pq ≤ r :=
   max_le (E.LE_of_hasEdgeMonoAtFrom pq r) (E.LE_of_hasEdgeEpiAtFrom pq r)
 
-/-- The infinity page at `pq` is isomorphic to `(E.page r).X pq` for every page `r` from which
-all the differentials into and out of `pq` vanish. -/
+/-- The isomorphism `E_∞^{pq} ≅ E_r^{pq}`, if the differentials into and from `pq` are zero from
+the page `r` on. -/
 noncomputable def pageInfinityIso
     (r : ℤ) [E.HasEdgeMonoAtFrom pq r] [E.HasEdgeEpiAtFrom pq r] :
     E.pageInfinity pq ≅ (E.page r (E.le₀_of_hasEdgeEpiAtFrom pq r)).X pq :=

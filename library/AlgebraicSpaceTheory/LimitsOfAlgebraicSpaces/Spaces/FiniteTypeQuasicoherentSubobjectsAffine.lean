@@ -2,39 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteTypeQuasicoherentSubobjectsAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteTypeOnSiteAffineCharts
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjectsDirected
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
-public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
-public import SchemeTheory.CohomologyOfSchemes.CoherentKernel.Basic
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentStructureSheaf
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteTypeOnSiteAffineCharts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsUnconditional
+public import Mathlib.RingTheory.Flat.LocallyFree
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOneLocal
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
 
 /-!
-# A quasi-coherent module on an affine algebraic space is the union of its finite type submodules
-
-Let `V` be an affine algebraic space over a scheme `S` and `ℋ` a quasi-coherent `𝒪_V`-module.  This
-file proves that the supremum of the quasi-coherent subobjects of `ℋ` of finite type is `ℋ`
-itself, which is the colimit assertion of Stacks 0829 for an affine algebraic space.
-
-The argument is the one for an affine scheme.  The chart `V ≅ Spec R` of `V` itself is terminal
-in the small étale site, so every section of `ℋ` over it generates a quasi-coherent subobject of
-finite type, the image of the corresponding morphism `𝒪_V ⟶ ℋ`.  Over an affine chart `W` of `V`
-the sections of `ℋ` are the base change of the sections over the terminal chart, by Descent,
-Proposition 03DX(2), so every section over `W` is a finite combination of restrictions of sections
-over the terminal chart, and so lies in a finite supremum of such images.  Affine charts cover
-every chart, so the inclusion of the supremum is locally surjective, hence an epimorphism, hence
-an isomorphism.
+# Quasi-coherent modules on an affine algebraic space and their submodules of finite type
 
 ## Main results
 
 * `nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_isAffineSpace`: a quasi-coherent
-  module on an affine algebraic space is the colimit of its finite type quasi-coherent subobjects.
+  module on an affine algebraic space is the colimit of its quasi-coherent submodules of finite
+  type.
 
 ## References
 
@@ -57,33 +52,33 @@ section Terminal
 
 variable {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {T₀ : BigFppfOver B S hS} (e : V ≅ yoneda.obj T₀)
 
-/-- An isomorphism from a representable presheaf is an étale chart. -/
-theorem isEtaleChart_mk_inv : IsEtaleChart B S hS V (CostructuredArrow.mk e.inv) := by
+/-- An isomorphism from a scheme is an étale chart. -/
+private theorem isEtaleChart_mk_inv : IsEtaleChart B S hS V (CostructuredArrow.mk e.inv) := by
   refine ⟨Functor.relativelyRepresentable.of_isIso yoneda e.inv, ?_⟩
   intro a b g fst snd h
   have h' : IsPullback (g ≫ CategoryTheory.inv e.inv) (𝟙 (yoneda.obj a)) e.inv g :=
     IsPullback.of_vert_isIso ⟨by simp⟩
-  have _ : IsIso (yoneda.map snd) := by
+  have : IsIso (yoneda.map snd) := by
     have h2 : IsIso ((h.isoIsPullback _ _ h').hom ≫ 𝟙 (yoneda.obj a)) := inferInstance
     rwa [h.isoIsPullback_hom_snd _ _ h'] at h2
-  have _ : IsIso snd := isIso_of_reflects_iso snd yoneda
-  have _ : IsIso ((BigFppfOver.toScheme B S hS).map snd) := inferInstance
+  have : IsIso snd := isIso_of_reflects_iso snd yoneda
+  have : IsIso ((BigFppfOver.toScheme B S hS).map snd) := inferInstance
   change Etale ((BigFppfOver.toScheme B S hS).map snd)
   infer_instance
 
-/-- The chart of an algebraic space `V` given by an isomorphism `e : V ≅ yoneda.obj T₀`, with
-structure morphism `e.inv`. -/
-def invIsoChart : SmallEtale B S hS V :=
+/-- The chart of `V` given by an isomorphism with a scheme. -/
+private def isoChart : SmallEtale B S hS V :=
   ⟨CostructuredArrow.mk e.inv, isEtaleChart_mk_inv B S hS e⟩
 
-/-- The morphism from a chart to the chart given by an isomorphism with a representable. -/
-def toIsoChart (W : SmallEtale B S hS V) : W ⟶ invIsoChart B S hS e :=
+/-- The morphism from a chart to the chart given by an isomorphism. -/
+private def toIsoChart (W : SmallEtale B S hS V) : W ⟶ isoChart B S hS e :=
   ObjectProperty.homMk (CostructuredArrow.homMk (yoneda.preimage (W.obj.hom ≫ e.hom)) (by
     change yoneda.map (yoneda.preimage (W.obj.hom ≫ e.hom)) ≫ e.inv = W.obj.hom
     rw [Functor.map_preimage, Category.assoc, e.hom_inv_id, Category.comp_id]))
 
-/-- Any two morphisms from a chart to the chart `invIsoChart B S hS e` are equal. -/
-theorem toIsoChart_unique {W : SmallEtale B S hS V} (a b : W ⟶ invIsoChart B S hS e) : a = b := by
+/-- There is one morphism from a chart to the chart given by an isomorphism. -/
+private theorem toIsoChart_unique {W : SmallEtale B S hS V} (a b : W ⟶ isoChart B S hS e) :
+    a = b := by
   have ha := a.hom.w
   have hb := b.hom.w
   have h : yoneda.map a.hom.left = yoneda.map b.hom.left := by
@@ -95,10 +90,10 @@ theorem toIsoChart_unique {W : SmallEtale B S hS V} (a b : W ⟶ invIsoChart B S
   have h₂ : a.hom.left = b.hom.left := yoneda.map_injective h
   exact ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ h₂)
 
-/-- If `T₀` is affine, then the scheme underlying the chart `invIsoChart B S hS e` is affine. -/
-theorem isAffine_isoChart (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
+/-- The chart given by an isomorphism with an affine scheme is affine. -/
+private theorem isAffine_isoChart (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsAffine ((SmallEtale.toOver B S hS V ⋙ BigFppfOver.toScheme B S hS).obj
-      (invIsoChart B S hS e)) := hT
+      (isoChart B S hS e)) := hT
 
 end Terminal
 
@@ -108,8 +103,8 @@ variable {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S 
   {T₀ : BigFppfOver B S hS} (e : V ≅ yoneda.obj T₀)
   (H : Modules.{u, u} B S hS V hV)
 
-/-- The global section of `ℋ` determined by a section over the terminal chart. -/
-def isoChartSection (n : H.val.obj (op (invIsoChart B S hS e))) : H.sections where
+/-- The global section of `H` given by a section over the chart. -/
+private def isoChartSection (n : H.val.obj (op (isoChart B S hS e))) : H.sections where
   val W := H.val.map (toIsoChart B S hS e W.unop).op n
   property {W W'} f := by
     let W₀ : SmallEtale B S hS V := W.unop
@@ -121,14 +116,13 @@ def isoChartSection (n : H.val.obj (op (invIsoChart B S hS e))) : H.sections whe
         H.val.map (toIsoChart B S hS e W₁).op n := by rw [h₂]
     exact h₁.symm.trans h₃
 
-/-- The morphism `𝒪_V ⟶ ℋ` determined by a section over the terminal chart. -/
-def isoChartSectionHom (n : H.val.obj (op (invIsoChart B S hS e))) :
+/-- The morphism `𝒪_V ⟶ H` given by a section over the chart. -/
+private def isoChartSectionHom (n : H.val.obj (op (isoChart B S hS e))) :
     SheafOfModules.unit _ ⟶ H :=
   H.unitHomEquiv.symm (isoChartSection B S hS hV e H n)
 
-/-- The morphism `isoChartSectionHom B S hS hV e H n` sends the section `1` over a chart `W` to
-the restriction of `n` to `W`. -/
-theorem isoChartSectionHom_app_one (n : H.val.obj (op (invIsoChart B S hS e)))
+/-- The morphism given by `n` sends `1` to the restriction of `n`. -/
+private theorem isoChartSectionHom_app_one (n : H.val.obj (op (isoChart B S hS e)))
     (W : SmallEtale B S hS V) :
     (isoChartSectionHom B S hS hV e H n).val.app (op W)
       (1 : (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V hV).O).obj.obj
@@ -140,91 +134,78 @@ theorem isoChartSectionHom_app_one (n : H.val.obj (op (invIsoChart B S hS e)))
   rw [h'] at h
   exact h.symm
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance synthesis (image, `Epi`) for sheaves of modules on the small étale site
-/-- The image of a morphism out of the structure sheaf is a finite type quasi-coherent
-subobject. -/
-theorem imageSubobject_unit_mem [H.IsQuasicoherentOnSite]
-    (u : SheafOfModules.unit _ ⟶ H) :
-    finiteTypeQuasicoherentSubobjectProperty B S hS V hV H (imageSubobject u) := by
-  refine ⟨isQuasicoherentOnSite_imageSubobject B S hS V hV
-    (isClosedUnderKernels_quasicoherentSheaves B S hS V hV
-      (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS V hV))
-    (isClosedUnderCokernels_quasicoherentSheaves B S hS V hV) u
-    (SheafOfModules.isQuasicoherentOnSite_unit _) inferInstance, ?_⟩
-  have : Epi (factorThruImageSubobject u) := by
-    dsimp [factorThruImageSubobject]
-    apply epi_comp
-  exact DCAG.SheafOfModules.isFiniteType_of_epi
-    (R := (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V hV).O))
-    (factorThruImageSubobject u)
-    inferInstance
+/-- The restriction of a section `n` over the chart is in the supremum of the submodules of finite
+type. -/
+private theorem map_toIsoChart_mem_range
+    [IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS V hV)] [hH : H.IsQuasicoherentOnSite]
+    (W : SmallEtale B S hS V)
+    (n : H.val.obj (op (isoChart B S hS e))) :
+    H.val.map (toIsoChart B S hS e W).op n ∈ LinearMap.range
+      ((⨆ G : FiniteTypeQuasicoherentSubobject B S hS V hV H, G.obj).arrow.val.app (op W)).hom := by
+  let φ := isoChartSectionHom B S hS hV e H n
+  have hle : imageSubobject φ ≤ ⨆ G : FiniteTypeQuasicoherentSubobject B S hS V hV H, G.obj :=
+    le_iSup (fun G : FiniteTypeQuasicoherentSubobject B S hS V hV H ↦ G.obj) ⟨imageSubobject φ,
+      finiteTypeQuasicoherentSubobjectProperty_imageSubobject B S hS V hV φ
+        (SheafOfModules.isQuasicoherentOnSite_unit _) hH inferInstance⟩
+  have hφ : (factorThruImageSubobject φ ≫ Subobject.ofLE _ _ hle) ≫ Subobject.arrow _ = φ := by
+    rw [Category.assoc, Subobject.ofLE_arrow, imageSubobject_arrow_comp]
+  refine ⟨(factorThruImageSubobject φ ≫ Subobject.ofLE _ _ hle).val.app (op W)
+    (1 : (DCAG.SheafOfModules.Tensor.ringSheaf
+    (smallEtaleRingedSite B S hS V hV).O).obj.obj (op W)), ?_⟩
+  exact (congrArg (fun ψ : SheafOfModules.unit _ ⟶ H ↦ ψ.val.app (op W)
+    (1 : (DCAG.SheafOfModules.Tensor.ringSheaf
+    (smallEtaleRingedSite B S hS V hV).O).obj.obj (op W))) hφ).trans
+    (isoChartSectionHom_app_one B S hS hV e H n W)
 
-end Generation
-
-/-- **Stacks 0829, the colimit assertion, for an affine algebraic space.**  The supremum of the
-quasi-coherent subobjects of finite type of a quasi-coherent module on an affine algebraic space
-is the whole module. -/
-theorem nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_isAffineSpace
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V)
-    (hVa : IsAffineSpace B S hS V) (H : Modules.{u, u} B S hS V hV)
-    [hH : H.IsQuasicoherentOnSite] :
-    Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS V hV H)) := by
-  classical
-  have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS V hV).C := by
-    change EssentiallySmall.{u} (SmallEtale B S hS V)
-    infer_instance
-  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS V hV) :=
-    SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
-  have hfiltered : IsFiltered (FiniteTypeQuasicoherentSubobject B S hS V hV H) :=
-    isFiltered_finiteTypeQuasicoherentSubobject B S hS V hV H
-  obtain ⟨T₀, hT₀, ⟨e⟩⟩ := hVa
+include e in
+/-- A quasi-coherent module on an affine algebraic space is the supremum of its quasi-coherent
+submodules of finite type. -/
+private theorem iSup_finiteTypeQuasicoherentSubobject_eq_top
+    [IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS V hV)]
+    (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) [hH : H.IsQuasicoherentOnSite] :
+    ⨆ G : FiniteTypeQuasicoherentSubobject B S hS V hV H, G.obj = ⊤ := by
   let T : Subobject H := ⨆ G : FiniteTypeQuasicoherentSubobject B S hS V hV H, G.obj
-  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS V hV H hH
-  have hgen : ∀ (W : SmallEtale B S hS V) (n : H.val.obj (op (invIsoChart B S hS e))),
-      H.val.map (toIsoChart B S hS e W).op n ∈ LinearMap.range (T.arrow.val.app (op W)).hom := by
-    intro W n
-    let u := isoChartSectionHom B S hS hV e H n
-    let Gn : FiniteTypeQuasicoherentSubobject B S hS V hV H :=
-      ⟨imageSubobject u, imageSubobject_unit_mem B S hS hV H u⟩
-    have hle : Gn.obj ≤ T :=
-      le_iSup (fun G : FiniteTypeQuasicoherentSubobject B S hS V hV H => G.obj) Gn
-    have hfac : u = (factorThruImageSubobject u ≫ Subobject.ofLE _ _ hle) ≫ T.arrow := by
-      rw [Category.assoc, Subobject.ofLE_arrow, imageSubobject_arrow_comp]
-    refine ⟨(factorThruImageSubobject u ≫ Subobject.ofLE _ _ hle).val.app (op W)
-      (1 : (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V hV).O).obj.obj
-        (op W)), ?_⟩
-    rw [← isoChartSectionHom_app_one B S hS hV e H n W]
-    change (((factorThruImageSubobject u ≫ Subobject.ofLE _ _ hle) ≫ T.arrow).val.app (op W)) _ = _
-    rw [← hfac]
-  have hepi : Epi T.arrow := by
-    refine DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective T.arrow ⟨fun {W} s => ?_⟩
+  have : Epi T.arrow := by
+    refine DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective T.arrow ⟨fun {W} s ↦ ?_⟩
     refine (SmallEtale.topology B S hS V).superset_covering ?_
       (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS V W)
     intro W' g hg
     obtain ⟨O, a, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg
     refine (Presheaf.imageSieve _ s).downward_closed ?_ a
-    have hW'aff := isAffine_chartScheme_openChart B S hS V W O.down
     let f := toIsoChart B S hS e (openChart B S hS V W O.down.1)
-    have hsurj := (hcart _ _ (isAffine_isoChart B S hS e hT₀) hW'aff f).2
-    obtain ⟨x, hx⟩ := hsurj (H.val.map (openChartInclusion B S hS V W O.down.1).op s)
+    obtain ⟨x, hx⟩ := (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS V hV H hH _ _
+      (isAffine_isoChart B S hS e hT₀) (isAffine_chartScheme_openChart B S hS V W O.down) f).2
+        (H.val.map (openChartInclusion B S hS V W O.down.1).op s)
     have key : ∀ y, sectionsBaseChange H f y ∈
         LinearMap.range (T.arrow.val.app (op (openChart B S hS V W O.down.1))).hom := by
       intro y
       induction y using TensorProduct.inductionOn with
       | tmul b n =>
-        rw [chartBaseChange_tmul]
-        exact Submodule.smul_mem _ b (hgen _ n)
+        rw [sectionsBaseChange_tmul]
+        exact Submodule.smul_mem _ b (map_toIsoChart_mem_range B S hS hV e H _ n)
       | add a c ha hc => rw [map_add]; exact Submodule.add_mem _ ha hc
     obtain ⟨t, ht⟩ := key x
     exact ⟨t, ht.trans hx⟩
   have : IsIso T.arrow := isIso_of_mono_of_epi T.arrow
-  have htop : T = ⊤ := by
-    simpa only [T, Subobject.mk_arrow] using Subobject.mk_eq_top_of_isIso T.arrow
-  exact ⟨isColimitSubobjectCocone_of_iSup_eq_top
-    (finiteTypeQuasicoherentSubobjectProperty B S hS V hV H) htop⟩
+  simpa only [Subobject.mk_arrow] using Subobject.mk_eq_top_of_isIso T.arrow
 
+end Generation
+
+/-- A quasi-coherent module on an affine algebraic space is the colimit of its quasi-coherent
+submodules of finite type. -/
+theorem nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_isAffineSpace
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V)
+    (hVa : IsAffineSpace B S hS V) (H : Modules.{u, u} B S hS V hV)
+    [hH : H.IsQuasicoherentOnSite] :
+    Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS V hV H)) := by
+  have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS V hV).C :=
+    inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS V))
+  have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS V hV) :=
+    SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
+  have := isFiltered_finiteTypeQuasicoherentSubobject B S hS V hV H
+  obtain ⟨T₀, hT₀, ⟨e⟩⟩ := hVa
+  exact ⟨isColimitSubobjectCoconeOfISupEqTop
+    (finiteTypeQuasicoherentSubobjectProperty B S hS V hV H)
+    (iSup_finiteTypeQuasicoherentSubobject_eq_top B S hS hV e H hT₀)⟩
 
 end AlgebraicGeometry.Space
-
-end

@@ -2,66 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DevissageNoetherian/Support.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.DevissageBounded.Basic
+public import SchemeTheory.CohomologyOfSchemes.Devissage
+public import SchemeTheory.CohomologyOfSchemes.Coherence
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Basic
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.AlgebraicGeometry.Modules.Tilde
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
+public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
 public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 
 /-!
-# The support of a finite type sheaf of modules is closed
+# The support of a sheaf of modules of finite type
 
-The Noetherian induction of [Stacks, Tag 01YF] runs over the closed subsets of the scheme, with
-the support of a coherent module as the quantity that decreases. This file supplies the two
-facts about supports that the induction needs and that nothing in this repository had:
-
-* the support of a sheaf of modules **of finite type** is closed, and
-* a sheaf of modules with empty support is a zero module.
-
-Neither needs quasi-coherence or a Noetherian hypothesis, and coherence enters only as the
-source of finite type. Closedness is stated over an arbitrary sheaf of commutative rings on a
-topological space, which is the generality its proof has; the vanishing statement is stated for
-a scheme, because `CategoryTheory.Limits.IsZero` needs a `Category` instance on the category of
-sheaves of modules and `TopCat.Sheaf` is a `def` that does not unfold during instance search.
+The support of a sheaf of modules of finite type over a sheaf of commutative rings is closed, and a
+module on a scheme with empty support is zero.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.DevissageNoetherian.isClosed_supp`: the support of a finite type
-  sheaf of modules is closed.
-* `DCAG.AlgebraicGeometry.DevissageNoetherian.isZero_of_supp_eq_empty`: a module on a scheme
-  with empty support is zero.
-* `DCAG.AlgebraicGeometry.DevissageNoetherian.forall_isClosed_supp` and
-  `DCAG.AlgebraicGeometry.DevissageNoetherian.forall_isZero_of_supp_eq_empty`: the two facts
-  in the exact shape the Noetherian induction of
-  `library/SchemeTheory/CohomologyOfSchemes/DevissageNoetherian/Basic.lean` consumes them.
-
-## Implementation notes
-
-**Closedness is an openness statement about the complement.** If the stalk at `x` vanishes then
-the germs at `x` of a finite family of generating sections on a neighbourhood `V` of `x` all
-vanish, so each of those sections already vanishes on some smaller neighbourhood; the
-intersection of the finitely many neighbourhoods is again open, and at each of its points the
-germs of the generating sections are the germs of zero sections, hence zero. Since the germs of
-generating sections span the stalk, the stalk vanishes there too. So the complement of the
-support contains an open neighbourhood of each of its points.
-
-The spanning statement is `SheafOfModules.span_germ_generators_eq_top` of
-`SchemeTheory.MorphismsOfSchemes.Support.FiniteType`, which this module imports. It
-used to be duplicated here because it was `private` there; it is now visible and the copy is
-gone.
-
-**Vanishing.** Empty support means every stalk is subsingleton, so by `section_ext` every module
-of sections is subsingleton, so the identity of the sheaf of modules agrees with the zero
-morphism on every open. `CategoryTheory.Limits.IsZero.iff_id_eq_zero` turns that into `IsZero`.
-The route through `CategoryTheory.Sheaf.isZero_iff_stalkFunctor_obj_isZero` is not taken: it is
-stated for `CategoryTheory.Sheaf J C`, and `TopCat.Sheaf` is a `def` that does not unfold during
-unification — the same obstruction that keeps this statement at the scheme level.
-
-The finite intersection of neighbourhoods is formed as a `Set` and packaged with
-`isOpen_iInter_of_finite`, rather than as an infimum in `TopologicalSpace.Opens`: the infimum of
-an infinite family of opens is the interior of the intersection, so membership in it is not the
-pointwise condition, and the index type here is only known to be `Finite`.
+* `DCAG.AlgebraicGeometry.DevissageNoetherian.isClosed_supp`: the support is closed.
+* `DCAG.AlgebraicGeometry.DevissageNoetherian.isZero_of_supp_eq_empty`: a module with empty support
+  is zero.
 
 ## References
 
@@ -81,8 +48,7 @@ namespace DCAG.AlgebraicGeometry.DevissageNoetherian
 
 /-! ### The germs of generating sections span the stalk -/
 
-/-- **A point at which every generating section has vanishing germ is outside the support.**
-The germs of the generating sections span the stalk, so if they all vanish the stalk does. -/
+/-- A point at which every generating section has vanishing germ is outside the support. -/
 lemma notMem_supp_of_germ_eq_zero {X : TopCat.{u}} (R : TopCat.Sheaf CommRingCat.{u} X)
     (F : SheafOfModules.{u}
       ((sheafCompose _ (forget₂ CommRingCat RingCat.{u})).obj R))
@@ -111,10 +77,8 @@ private theorem exists_map_eq_of_germ_eq {X : TopCat.{u}} (F : TopCat.Presheaf A
   exact ⟨W, leOfHom iU, hxW, by
     rw [Subsingleton.elim (homOfLE (leOfHom iU)) iU, he, Subsingleton.elim iV iU]⟩
 
-/-- **A finite family of sections with vanishing germs at `x` vanishes on a neighbourhood of
-`x`.** The neighbourhoods on which the individual sections vanish are intersected as sets and
-repackaged as an open, since the infimum of an infinite family in `TopologicalSpace.Opens` is
-the interior of the intersection. -/
+/-- A finite family of sections with vanishing germs at `x` has vanishing germs at every point of a
+neighbourhood of `x`. -/
 lemma exists_isOpen_forall_map_eq_zero {X : TopCat.{u}}
     (F : TopCat.Presheaf AddCommGrpCat.{u} X) {ι : Type u} [Finite ι]
     (V : Opens X) {x : X} (hxV : x ∈ V) (t : ι → F.obj (op V))
@@ -134,12 +98,7 @@ lemma exists_isOpen_forall_map_eq_zero {X : TopCat.{u}}
   rw [← TopCat.Presheaf.germ_res_apply F (homOfLE (hWV j)) y hyW (t j), hWz j]
   exact map_zero _
 
-/-- **[Stacks, Tag 056J]: the support of a sheaf of modules of finite type is closed.** Neither
-quasi-coherence nor a Noetherian hypothesis nor a scheme structure is used.
-
-If the stalk at `x` vanishes then the germs at `x` of the finitely many generating sections on a
-neighbourhood of `x` vanish, so those sections vanish on a smaller neighbourhood, and at every
-point of it their germs — which span the stalk there — vanish. -/
+/-- **Stacks 056J.** The support of a sheaf of modules of finite type is closed. -/
 theorem isClosed_supp {X : TopCat.{u}} (R : TopCat.Sheaf CommRingCat.{u} X)
     (F : SheafOfModules.{u}
       ((sheafCompose _ (forget₂ CommRingCat RingCat.{u})).obj R)) [F.IsFiniteType] :
@@ -161,9 +120,7 @@ theorem isClosed_supp {X : TopCat.{u}} (R : TopCat.Sheaf CommRingCat.{u} X)
 
 /-! ### Empty support means zero -/
 
-/-- **A sheaf of modules with empty support is a zero module.** Every stalk being subsingleton
-makes every module of sections subsingleton, by `section_ext`, so the identity morphism of the
-sheaf of modules is the zero morphism. -/
+/-- A sheaf of modules on a scheme with empty support is zero. -/
 theorem isZero_of_supp_eq_empty {X : Scheme.{u}} (F : X.Modules)
     (h : SheafOfModules.supp F = ∅) : IsZero F := by
   have hst : ∀ x : X, Subsingleton ↑(TopCat.Presheaf.stalk F.presheaf x) := fun x =>
@@ -182,27 +139,14 @@ theorem isZero_of_supp_eq_empty {X : Scheme.{u}} (F : X.Modules)
   rw [Scheme.Modules.Hom.id_app, Scheme.Modules.Hom.zero_app]
   exact ConcreteCategory.hom_ext _ _ fun _ => Subsingleton.elim _ _
 
-/-! ### The two facts in the form the Noetherian induction consumes them -/
 
-/-- **The support of a coherent module on a scheme is closed.** Coherence is used only through
-finite type. -/
+
+/-- The support of a coherent module on a scheme is closed. -/
 theorem isClosed_supp_of_isCoherent {X : Scheme.{u}} (F : X.Modules) (hF : F.IsCoherent) :
     IsClosed (SheafOfModules.supp F) :=
   have := hF
   have := SheafOfModules.IsCoherent.isFiniteType (M := F)
   isClosed_supp X.sheaf F
-
-/-- **Closedness of the support of every coherent module**, as the hypothesis `hclosed` of
-`DCAG.AlgebraicGeometry.DevissageNoetherian.isIdealDevissable_of_isCoherent`. -/
-theorem forall_isClosed_supp (X : Scheme.{u}) :
-    ∀ F : X.Modules, F.IsCoherent → IsClosed (SheafOfModules.supp F) :=
-  fun F hF => isClosed_supp_of_isCoherent F hF
-
-/-- **Vanishing of every module with empty support**, as the hypothesis `hvanish` of
-`DCAG.AlgebraicGeometry.DevissageNoetherian.isIdealDevissable_of_isCoherent`. -/
-theorem forall_isZero_of_supp_eq_empty (X : Scheme.{u}) :
-    ∀ F : X.Modules, SheafOfModules.supp F = ∅ → IsZero F :=
-  fun F h => isZero_of_supp_eq_empty F h
 
 end DCAG.AlgebraicGeometry.DevissageNoetherian
 

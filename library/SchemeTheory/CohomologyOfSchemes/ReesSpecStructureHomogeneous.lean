@@ -2,70 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FormalFunctions/ReesSpecStructureHomogeneous.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.ReesSpecStructureSections
 public import SchemeTheory.CohomologyOfSchemes.ReesComapHomogeneousSections
+public import SchemeTheory.CohomologyOfSchemes.ReesSpecStructureSections
 
 /-!
-# The ring map of `f' : X' ⟶ Spec B` on a homogeneous element of `B`
+# Homogeneous elements as functions on the relative spectrum
 
-[Stacks, Tag 0897]'s comparison is `B`-linear, and the `B`-action on the target is through the
-ring map `specAlgebraRingHom B f' : B →+* Γ(X', ⊤)` of the structure morphism
-`f' : X' ⟶ Spec B`. This file **computes that ring map on a homogeneous element** `b` of degree
-`k` of `B = ⨁ₙ Iⁿ`: it is the degree-`k` inclusion, into the total algebra `⨁ₙ ℐⁿ`, of the
-global section `DCAG.Cohomology.FormalFunctions.gradedReesSection` of `ℐᵏ` that `b` names,
-read in `Γ(X', ⊤)` through [Stacks, Tag 01LX] part (3).
-
-That identity is the whole arithmetic content of the sheaf-level identity
-`DCAG.Cohomology.FormalFunctions.ReesSmulCompatible`: on one side of that identity the scalar
-`b` acts degreewise on `∐ₙ Mₙ` through `gradedReesSection`, and on the other it acts on `F'` as
-a global function on `X'`, so the two agree exactly when this computation holds.
-
-The computation is `DCAG.Cohomology.FormalFunctions.appTop_reesSpecStructure` — which presents
-`f'.appTop` as four composable maps — evaluated factor by factor:
-
-* the first factor, `DCAG.Cohomology.FormalFunctions.specReesAlgebraSheafIso`, is an
-  isomorphism of algebra sheaves over the affine `Spec A`, so its component at `⊤` is the ring
-  isomorphism it was built from (`DCAG.RelativeSpec.AlgebraSheaf.algebraHom_right_app_top`),
-  namely `DCAG.Cohomology.FormalFunctions.specReesSectionsEquiv`;
-* the second and third factors are the algebra-pullback unit followed by `ψ`, which is the exact
-  shape `DCAG.Blowup.reesComapPullbackHom_app_unit` computes, and
-  `DCAG.Cohomology.FormalFunctions.reesComapSections_specReesSectionsEquiv` evaluates the
-  result at a homogeneous element;
-* the fourth factor, [Stacks, Tag 01LX] part (3), is left standing: it is the identification
-  `π_* 𝒪_{X'} ≅ ⨁ₙ ℐⁿ` along which the statement is read.
+Let `X` be a scheme over `Spec A`, `I` an ideal of `A` with Rees algebra `B`, and `X'` the relative
+spectrum of `⨁ₙ (I 𝒪_X)ⁿ`.  A homogeneous element `b` of `B` of degree `k` defines a function on
+`X'`: the global section of `(I 𝒪_X)ᵏ` given by `b`.
 
 ## Main results
 
-* `DCAG.Cohomology.FormalFunctions.specReesAlgebraSheafIso_inv_right_app_top`: the first
-  factor at `⊤`.
-* `DCAG.Cohomology.FormalFunctions.ringSectionToGamma_baseRingToSections_top`: the function on
-  `X` attached to an element of `A`, in the two spellings the two halves use.
-* `DCAG.Cohomology.FormalFunctions.specAlgebraRingHom_reesSpecStructure_reesGrading`: **the
-  ring map of `f'` on a homogeneous element of degree `k` is the degree-`k` inclusion of
-  `gradedReesSection`.**
-
-## Implementation notes
-
-`DCAG.Cohomology.FormalFunctions.baseReesComapPullbackHom` is
-`DCAG.Blowup.reesComapPullbackHom` transported along the equality
-`baseIdealSheaf A I f = (specIdealSheaf I).comap f` of ideal sheaves, so nothing can be said about
-it without moving that transport out of the way. The private lemma below does so in the only way
-that works: the ideal sheaf is generalised to a variable `K` together with an equation
-`K = (specIdealSheaf I).comap f`, which `subst` then eliminates, leaving the untransported
-statement. The homogeneous section of the degree-`k` piece is an argument constrained only by its
-ambient section, which determines it in nonnegative degree
-(`DCAG.Blowup.reesPieceAmbient_injective`), so the caller may supply whichever spelling of it it
-has a formula for.
+* `specAlgebraRingHom_reesSpecStructure_reesGrading`: this statement.
 
 ## References
 
-* [Stacks Project, Tag 0897](https://stacks.math.columbia.edu/tag/0897)
-* [Stacks Project, Tag 01LX](https://stacks.math.columbia.edu/tag/01LX)
-* [Stacks Project, Tag 01OG](https://stacks.math.columbia.edu/tag/01OG)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01LX, 0897
 -/
 
 @[expose] public noncomputable section
@@ -80,12 +37,9 @@ namespace DCAG.Cohomology.FormalFunctions
 
 variable {A : Type u} [CommRing A] (I : Ideal A) (X : Over (Spec (.of A)))
 
-/-- **The identification `B̃ ≅ (Spec B ⟶ Spec A)_* 𝒪` at `⊤`**, read backwards: it carries the
-global function on `Spec B` attached to `b ∈ B` to the section of `B̃` that
-`DCAG.Cohomology.FormalFunctions.specReesSectionsEquiv` attaches to `b`. The isomorphism was
-built by `DCAG.RelativeSpec.AlgebraSheaf.isoOfSectionsRingEquiv` out of exactly that ring
-isomorphism, so its component at `⊤` is the ring isomorphism itself. -/
-public theorem specReesAlgebraSheafIso_inv_right_app_top (b : ↥(reesAlgebra I)) :
+/-- The isomorphism of the algebra `B` over `Spec A` with the direct image of `𝒪_{Spec B}` is that
+of `B` on global sections. -/
+theorem specReesAlgebraSheafIso_inv_right_app_top (b : ↥(reesAlgebra I)) :
     (specReesAlgebraSheafIso I).inv.right.hom.app (op ⊤)
         ((Scheme.ΓSpecIso (.of ↥(reesAlgebra I))).inv.hom b) =
       specReesSectionsEquiv I b := by
@@ -97,30 +51,19 @@ public theorem specReesAlgebraSheafIso_inv_right_app_top (b : ↥(reesAlgebra I)
     AlgebraSheaf.algebraHom_right_app_top _ _ _]
   have h2 : (Scheme.ΓSpecIso (.of ↥(reesAlgebra I))).hom.hom
       ((Scheme.ΓSpecIso (.of ↥(reesAlgebra I))).inv.hom b) = b :=
-    congrArg (fun φ : CommRingCat.of ↥(reesAlgebra I) ⟶ CommRingCat.of ↥(reesAlgebra I) =>
+    congrArg (fun φ : CommRingCat.of ↥(reesAlgebra I) ⟶ CommRingCat.of ↥(reesAlgebra I) ↦
       φ.hom b) (Scheme.ΓSpecIso (.of ↥(reesAlgebra I))).inv_hom_id
   exact congrArg (specReesSectionsEquiv I) h2
 
-/-- **The function on `X` attached to an element of the base ring, in the two spellings**: the
-image of `a : A` under `AlgebraicGeometry.baseRingToSections` at `⊤`, which is how the Rees
-sections of `ℐᵏ` are pinned down, is its image under the ring map of `f : X ⟶ Spec A` at `⊤`,
-which is how the inverse image of a section of `Ĩᵏ` is computed. At `⊤` the restriction in
-`baseRingToSections` is along the identity. -/
-public theorem ringSectionToGamma_baseRingToSections_top (a : A) :
+/-- The global function on `X` given by `a ∈ A` is the image of `a` under the structure morphism. -/
+theorem ringSectionToGamma_baseRingToSections_top (a : A) :
     ringSectionToGamma (baseRingToSections A X (op (⊤ : X.left.Opens)) a) =
       (X.hom.app (⊤ : (Spec (.of A)).Opens)) (specTopEquiv a) := by
-  have h1 : (TopologicalSpace.Opens.leTop (⊤ : X.left.Opens)).op =
-      𝟙 (op (⊤ : X.left.Opens)) := rfl
-  change (X.left.ringCatSheaf.obj.map (TopologicalSpace.Opens.leTop (⊤ : X.left.Opens)).op).hom
-      (((Scheme.ΓSpecIso (.of A)).inv ≫ X.hom.appTop).hom a) = _
-  rw [h1, CategoryTheory.Functor.map_id]
-  rfl
+  exact congr($(X.left.ringCatSheaf.obj.map_id (op (⊤ : X.left.Opens))).hom
+    (((Scheme.ΓSpecIso (.of A)).inv ≫ X.hom.appTop).hom a))
 
-/-- **`ψ` on the unit image of a homogeneous element of `B`**, with the ideal sheaf generalised
-so that the transport inside
-`DCAG.Cohomology.FormalFunctions.baseReesComapPullbackHom` can be substituted away. The
-homogeneous section of `ℐᵏ` is an argument constrained only by its ambient section, which
-determines it (`DCAG.Blowup.reesPieceAmbient_injective`). -/
+/-- The surjection to `⨁ₙ (I 𝒪_X)ⁿ` takes a homogeneous element `b` to the global section of
+`(I 𝒪_X)ᵏ` given by `b`. -/
 private theorem psi_app_unit_gen {K : X.left.IdealSheafData}
     (hK : K = (specIdealSheaf I).comap X.hom) (k : ℕ) (b : ↥(reesGrading I k))
     (σ : (reesPiece K (k : ℤ)).val.obj (op (⊤ : X.left.Opens)))
@@ -150,21 +93,13 @@ private theorem psi_app_unit_gen {K : X.left.IdealSheafData}
     (Int.natCast_nonneg k) ⊤ ?_
   refine Eq.trans (reesPieceAmbient_comap X.hom (specIdealSheaf I) (k : ℤ) ⊤
     (specReesSection I k b)) ?_
-  refine Eq.trans (congrArg (fun z => (X.hom.app (⊤ : (Spec (.of A)).Opens)) z)
+  refine Eq.trans (congrArg (fun z ↦ (X.hom.app (⊤ : (Spec (.of A)).Opens)) z)
     (reesPieceAmbient_specReesSection I k b)) ?_
   exact (hσ.trans (ringSectionToGamma_baseRingToSections_top X (reesElt I b))).symm
 
-/-- **The ring map of `f' : X' ⟶ Spec B` on a homogeneous element of degree `k` of
-`B = ⨁ₙ Iⁿ`**: it is the degree-`k` inclusion, into the total algebra `⨁ₙ ℐⁿ`, of the global
-section `DCAG.Cohomology.FormalFunctions.gradedReesSection` of `ℐᵏ` attached to that element,
-read in `Γ(X', ⊤)` through [Stacks, Tag 01LX] part (3).
-
-This is `DCAG.Cohomology.FormalFunctions.appTop_reesSpecStructure` with its first three
-factors evaluated: the first by
-`DCAG.Cohomology.FormalFunctions.specReesAlgebraSheafIso_inv_right_app_top`, the second and
-third by `DCAG.Blowup.reesComapPullbackHom_app_unit` and
-`DCAG.Cohomology.FormalFunctions.reesComapSections_specReesSectionsEquiv`. -/
-public theorem specAlgebraRingHom_reesSpecStructure_reesGrading (k : ℕ)
+/-- The homomorphism from `B` to the functions on `X'` takes a homogeneous element of degree `k` to
+the global section of `(I 𝒪_X)ᵏ` that it defines. -/
+theorem specAlgebraRingHom_reesSpecStructure_reesGrading (k : ℕ)
     (b : ↥(reesGrading I k)) :
     specAlgebraRingHom ↥(reesAlgebra I)
         (reesClosedImmersion I X ≫ pullback.fst (Over.mk (reesSpecToBase I)).hom X.hom)
@@ -177,20 +112,18 @@ public theorem specAlgebraRingHom_reesSpecStructure_reesGrading (k : ℕ)
     ((gradedReesSection I X b).eval (op (⊤ : X.left.Opens)))
     (reesPieceAmbient_gradedReesSection I X b (op (⊤ : X.left.Opens)))
   have happ := congrArg (fun φ : Γ(Spec (.of ↥(reesAlgebra I)), ⊤) ⟶
-      Γ((reesRelativeSpec I X).left, ⊤) => φ.hom
+      Γ((reesRelativeSpec I X).left, ⊤) ↦ φ.hom
     ((Scheme.ΓSpecIso (.of ↥(reesAlgebra I))).inv.hom b)) (appTop_reesSpecStructure I X)
   refine happ.trans ?_
-  refine Eq.trans (congrArg (fun z =>
+  refine Eq.trans (congrArg (fun z ↦
     (pushforwardAlgebraIso (reesAlgebraSheaf (baseIdealSheaf A I X.hom))).inv.right.hom.app
         (op ⊤)
       ((baseReesComapPullbackHom I X).right.hom.app (op ⊤)
         (((algebraPullbackPushforwardAdjunction X.hom).unit.app
           (specReesAlgebraSheaf I)).right.hom.app (op ⊤) z)))
     (specReesAlgebraSheafIso_inv_right_app_top I b)) ?_
-  exact congrArg (fun z =>
+  exact congrArg (fun z ↦
     (pushforwardAlgebraIso (reesAlgebraSheaf (baseIdealSheaf A I X.hom))).inv.right.hom.app
       (op ⊤) z) hψ
 
 end DCAG.Cohomology.FormalFunctions
-
-end

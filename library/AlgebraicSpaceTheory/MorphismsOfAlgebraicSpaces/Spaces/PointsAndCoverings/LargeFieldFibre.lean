@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PointsAndCoverings/LargeFieldFibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
@@ -15,40 +16,20 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepr
 /-!
 # Points of a fibre over a large algebraically closed field
 
-Let `X` be an algebraic space over a scheme `S` and let `s̄ : Spec k → S` be a geometric point
-of `S` whose field is larger than the cardinal `λ` of a scheme atlas of `X`. Every point of
-the fibre `X_s = Spec κ(s) ×_S X` is then represented by a `k`-valued point of `X` lying over
-`s̄`.
+Let `X` be an algebraic space over `S`, let `s` be a point of `S`, and let $X_s$ be the fibre.  A
+`k`-point of `X` over a geometric point at `s` is a point of $X_s$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.baseSiteObject` is the terminal object `S` of the big fppf site
-  over `S`, and `AlgebraicGeometry.Space.residueSiteObject` is `Spec κ(s)` as an object of
-  that site.
-* `AlgebraicGeometry.Space.fibrePointOfFieldPoint` is the map `X(k) → |X_s|`.
+* `AlgebraicGeometry.Space.baseSiteObject`, `AlgebraicGeometry.Space.residueSiteObject`: the base
+  `S` and the spectrum of the residue field of a point, as objects of the site.
+* `AlgebraicGeometry.Space.fibrePointOfFieldPoint`: the map from the `k`-points of `X` to the points
+  of $X_s$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.surjective_fibrePointOfFieldPoint` is Stacks 0488 part (3).
-
-## Implementation notes
-
-The fibre `X_s = Spec κ(s) ×_S X` is a fibre product over the base scheme `S`, which is the
-terminal object of the big fppf site over `S`; so it is presented here as an arbitrary
-cartesian square over that terminal object, exactly as Tag 03H4 is presented in
-`AlgebraicGeometry.Space.exists_points_of_isPullback`. The instance at the categorical
-pullback is
-`AlgebraicGeometry.Space.surjective_fibrePointOfFieldPoint_pullback`.
-
-The map `X(k) → |X_s|` pairs a `k`-valued point of `X` with the factorisation of `s̄` through
-`Spec κ(s)`; the two agree over `S` because `S` is terminal.
-
-Following the source, part (3) is deduced from part (4),
-`AlgebraicGeometry.Space.exists_lift_of_large_field`, applied to the structure morphism
-`X → S`: a point of `X_s` maps to a point of `X` lying over `s`, part (4) represents the
-latter by a `k`-valued point over `s̄`, and the resulting point of `X_s` agrees with the
-given one because `X_s → X` is a monomorphism, being a base change of the monomorphism
-`Spec κ(s) → S`.
+* `AlgebraicGeometry.Space.surjective_fibrePointOfFieldPoint`: the map is surjective if `k` is a
+  large algebraically closed field.
 
 ## References
 
@@ -67,41 +48,35 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The base and the residue field spectrum as objects of the site -/
 
-/-- The base scheme `S`, viewed as the terminal object of the big fppf site over `S`. -/
+/-- The base scheme `S`, as an object of the site. -/
 abbrev baseSiteObject : BigFppfOver B S hS := Over.mk (𝟙 (B.obj hS))
 
-/-- The structure morphism of an object of the big fppf site over `S`, read as a morphism to
-the terminal object. -/
+/-- The morphism from an object of the site to the base scheme. -/
 def toBaseSiteObject (W : BigFppfOver B S hS) : W ⟶ baseSiteObject B S hS :=
   Over.homMk W.hom (by simp)
 
-/-- The presheaf represented by the base scheme is terminal: a section of any presheaf over
-an object `W` of the site can only be sent to the structure morphism of `W`. -/
-noncomputable def isTerminal_yoneda_baseSiteObject :
+/-- The presheaf of the base scheme is terminal. -/
+noncomputable def isTerminalYonedaBaseSiteObject :
     IsTerminal (yoneda.obj (baseSiteObject B S hS) : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
   (Over.mkIdTerminal (X := B.obj hS)).isTerminalObj yoneda (baseSiteObject B S hS)
 
-/-- The unique morphism from a presheaf on the big fppf site over `S` to the presheaf
-represented by the base scheme `S`. -/
+/-- The morphism from a presheaf to the presheaf of the base scheme. -/
 noncomputable def toBaseSiteMap (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
     F ⟶ yoneda.obj (baseSiteObject B S hS) :=
-  (isTerminal_yoneda_baseSiteObject B S hS).from F
+  (isTerminalYonedaBaseSiteObject B S hS).from F
 
-/-- `Spec κ(s)`, for `s` a point of the base scheme, as an object of the big fppf site
-over `S`. -/
+/-- The spectrum of the residue field of a point of `S`, as an object of the site. -/
 noncomputable def residueSiteObject (s : S) : BigFppfOver B S hS :=
-  BigFppfOver.mk B S hS (B.residueField_spec_contains hS s) (S.fromSpecResidueField s)
+  siteObject B S hS (B.residueField_spec_contains hS s) (S.fromSpecResidueField s)
 
-/-- The structure morphism of `Spec κ(s)` to the terminal object of the big fppf site over
-`S` is a monomorphism, because `Spec κ(s) → S` is. -/
+/-- The morphism from the spectrum of a residue field to `S` is a monomorphism. -/
 theorem mono_toBaseSiteObject_residueSiteObject (s : S) :
     Mono (toBaseSiteObject B S hS (residueSiteObject B S hS s)) := by
   have hmono : Mono (S.fromSpecResidueField s) := inferInstance
   exact (BigFppfOver.toScheme B S hS).mono_of_mono_map hmono
 
-/-- A morphism `Spec k ⟶ S` from the spectrum of a field of the site whose set-theoretic
-image is the point `s` factors through `Spec κ(s)`; this is the resulting morphism of the
-site. -/
+/-- A morphism from the spectrum of a field to `S` with image `s` factors through the spectrum of
+the residue field of `s`. -/
 noncomputable def residueFactor {k : Type u} [Field k] (hk : B.Contains (Spec (.of k)))
     (b : Spec (.of k) ⟶ S) (s : S) (hs : ∀ y, b y = s) :
     (Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS)) ⟶ residueSiteObject B S hS s :=
@@ -109,18 +84,16 @@ noncomputable def residueFactor {k : Type u} [Field k] (hk : B.Contains (Spec (.
     (Spec.map (exists_residueFieldHom_comp_fromSpecResidueField b s hs).choose)
     (exists_residueFieldHom_comp_fromSpecResidueField b s hs).choose_spec
 
-/-- The point set of the presheaf represented by `Spec κ(s)` has at most one element. -/
+/-- The spectrum of a residue field has at most one point. -/
 theorem subsingleton_points_yoneda_residueSiteObject (s : S) :
     Subsingleton (points B S hS (yoneda.obj (residueSiteObject B S hS s))) := by
   have hsub : Subsingleton (Spec (S.residueField s)) := inferInstance
   exact @Equiv.subsingleton _ _
     (pointsEquivScheme B S hS (residueSiteObject B S hS s)) hsub
 
-/-! ### The map from the field-valued points to the points of the fibre -/
+/-! ### The points of the fibre -/
 
-/-- **Stacks 0488, part (3).** The map `X(k) → |X_s|`: a `k`-valued point of `X` over the
-geometric point `s̄` of `S`, paired with the factorisation of `s̄` through `Spec κ(s)`, is a
-`k`-valued point of the fibre `X_s`, hence a point of `X_s`. -/
+/-- The point of the fibre $X_s$ that a `k`-point of `X` over a geometric point at `s` gives. -/
 noncomputable def fibrePointOfFieldPoint
     {X Xs : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (b : Spec (.of k) ⟶ S)
@@ -132,11 +105,11 @@ noncomputable def fibrePointOfFieldPoint
     points B S hS Xs :=
   (⟨k, hk, b, yonedaEquiv (hpb.lift (yonedaEquiv.symm z)
       (yoneda.map (residueFactor B S hS hk b s hs))
-      ((isTerminal_yoneda_baseSiteObject B S hS).hom_ext _ _))⟩ :
+      ((isTerminalYonedaBaseSiteObject B S hS).hom_ext _ _))⟩ :
     FieldValuedPoint B S hS Xs).class B S hS Xs
 
-/-- The point of `X` underlying the point of the fibre attached to a `k`-valued point of `X`
-is the point of `X` that the `k`-valued point represents. -/
+/-- The point of the fibre that a `k`-point gives has the point of the `k`-point as its image in
+`X`. -/
 theorem pointsMap_fibrePointOfFieldPoint
     {X Xs : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (b : Spec (.of k) ⟶ S)
@@ -150,17 +123,13 @@ theorem pointsMap_fibrePointOfFieldPoint
       (⟨k, hk, b, z⟩ : FieldValuedPoint B S hS X).class B S hS X := by
   rw [fibrePointOfFieldPoint, pointsMap_class]
   congr 1
-  refine congrArg (fun w => (⟨k, hk, b, w⟩ : FieldValuedPoint B S hS X)) ?_
+  refine congrArg (fun w ↦ (⟨k, hk, b, w⟩ : FieldValuedPoint B S hS X)) ?_
   change pr.app _ (yonedaEquiv (hpb.lift _ _ _)) = z
   rw [← yonedaEquiv_comp, hpb.lift_fst, Equiv.apply_symm_apply]
 
-/-- **Stacks 0488, part (3).** For any geometric point `s̄ : Spec k → S` whose field has
-cardinality `> λ(X)` the map `X(k) → |X_s|` is surjective, where `X_s = Spec κ(s) ×_S X`
-and `s ∈ S` is the point corresponding to `s̄`.
-
-Following the source, `λ(X)` is read off from a chosen scheme atlas `U → X`, carried along
-as an explicit parameter; the fibre `X_s` is presented as an arbitrary cartesian square over
-the terminal object `S` of the site. -/
+/-- Let `X` be an algebraic space with étale atlas `U`. The map from the `k`-points of `X` over a
+geometric point at `s` to the points of the fibre $X_s$ is surjective if `k` is algebraically closed
+of cardinality greater than $\lambda(U)$ [Stacks Project, Tag 0488]. -/
 theorem surjective_fibrePointOfFieldPoint
     {X Xs : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X)
@@ -178,15 +147,13 @@ theorem surjective_fibrePointOfFieldPoint
     (hpb : IsPullback pr pr' (toBaseSiteMap B S hS X)
       (yoneda.map (toBaseSiteObject B S hS (residueSiteObject B S hS s)))) :
     Function.Surjective (fibrePointOfFieldPoint B S hS hk b s hs pr pr' hpb) := by
-  classical
   intro ξ
   have hsub := subsingleton_points_yoneda_residueSiteObject B S hS s
   have hmonoY : Mono (yoneda.map (toBaseSiteObject B S hS (residueSiteObject B S hS s))) :=
-    haveI := mono_toBaseSiteObject_residueSiteObject B S hS s
+    have := mono_toBaseSiteObject_residueSiteObject B S hS s
     inferInstance
   have hmonoPr : Mono pr :=
     PullbackCone.mono_fst_of_is_pullback_of_mono hpb.isLimit
-  -- The image of `ξ` in `|X|` lies over the geometric point `s̄` of the base.
   have hpr' : pointsMap B S hS Xs pr' ξ =
       (⟨k, hk, b, residueFactor B S hS hk b s hs⟩ :
           FieldValuedPoint B S hS (yoneda.obj (residueSiteObject B S hS s))).class B S hS _ :=
@@ -195,7 +162,7 @@ theorem surjective_fibrePointOfFieldPoint
       (⟨k, hk, b, toBaseSiteObject B S hS (Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS))⟩ :
           FieldValuedPoint B S hS (yoneda.obj (baseSiteObject B S hS))).class B S hS _ := by
     rw [← pointsMap_comp_apply, hpb.w, pointsMap_comp_apply, hpr', pointsMap_class]
-    refine congrArg (fun w => FieldValuedPoint.class B S hS _
+    refine congrArg (fun w ↦ FieldValuedPoint.class B S hS _
       (⟨k, hk, b, w⟩ : FieldValuedPoint B S hS (yoneda.obj (baseSiteObject B S hS)))) ?_
     exact Over.mkIdTerminal.hom_ext _ _
   obtain ⟨z, -, hz_class⟩ :=

@@ -2,43 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistDataFromChart/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.SheavesOnSpaces.SchemeModuleGlue.Chart
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistQcoh.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ThetaMultiplicative.Basic
-public import SchemeTheory.ConstructionsOfSchemes.ThetaMultiplicative.Pointwise
 public import SchemeTheory.ConstructionsOfSchemes.TwistRigidity.Chart
-public import SchemeTheory.ConstructionsOfSchemes.TwistUnique.Basic
 
 /-!
-# Commutativity of the glued product from the chart identifications
+# Twists on the relative `Proj` from their restrictions to the affine opens
 
-Let `D : ChartData A algebra` be a chart datum for a graded algebra `algebra` on the relative Proj
-of `A`, satisfying `IsGradedChartIso`. Multiplication in `algebra` is then commutative, as the
-`mul_comm` field of `DCAG.AlgebraicGeometry.RelativeProjTwists.TwistData` asks, and a twist datum
-is determined by `D` together with the fields `ψ`, `ψ_one`, `ψ_mul` and `ψ_chart`.
+Let `A` be a quasi-coherent graded algebra over a scheme `S` and `B` a graded algebra on its
+relative `Proj` with isomorphisms from its restriction to each `Proj A(U)`, for `U` affine, to the
+twisting sheaves, compatible with products. Then the multiplication of `B` is commutative, and `B`
+with the maps from the homogeneous parts of `A` is a twist datum.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.TwistDataFromChart.chartPull`: the chart comparison on the sections
-  over an arbitrary open of the relative Proj, for a chart datum.
-* `DCAG.AlgebraicGeometry.TwistDataFromChart.mk`: the twist datum with given algebra, chart datum
-  satisfying `IsGradedChartIso`, and fields `ψ`, `ψ_one`, `ψ_mul` and `ψ_chart`.
+* `chartPull`: the map from sections of the degree-`n` part over `V` to sections of `𝒪(n)` over the
+  preimage of `V` in `Proj A(U)`.
+* `mk`: the twist datum of a graded algebra `B` with isomorphisms `D` to the twisting sheaves on
+  each `Proj A(U)`, compatible with products, and maps `psi` from the homogeneous parts of `A` which
+  are compatible with units, products and `D`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TwistDataFromChart.chartPull_mul`: the chart comparison carries the
-  product of the glued algebra to the canonical product of absolute twist sections, in every pair
-  of integer degrees and over every open of the relative Proj.
-* `DCAG.AlgebraicGeometry.TwistDataFromChart.mul_comm_of_isGradedChartIso`: multiplication in the
-  glued graded algebra is commutative.
-* `DCAG.AlgebraicGeometry.TwistDataFromChart.absoluteTwistProduct_degreeSection` and
-  `DCAG.AlgebraicGeometry.TwistDataFromChart.absoluteTwistUnit_top`: the canonical product of two
-  homogeneous sections of the absolute twists is the homogeneous section attached to the product,
-  and the unit section on the whole space is the one attached to `1`.
+* `chartPull_mul`: the map `chartPull` carries products to products.
+* `mul_comm_of_isGradedChartIso`: the multiplication is commutative on sections over every open; the
+  equality is heterogeneous since the degrees are `i + j` and `j + i`.
+* `absoluteTwistProduct_degreeSection`: the product of the global sections defined by `a` and `b` is
+  the section defined by `a * b`.
+* `absoluteTwistUnit_top`: the unit section of `𝒪(0)` over the whole space is the section defined by
+  `1`.
 
 ## References
 
@@ -70,16 +67,16 @@ variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
 
 /-! ### Transport along an equality of degrees -/
 
-/-- Sections `x` and `y` in degrees `k` and `l` are heterogeneously equal if the transport of `x`
-along `k = l` is `y`. -/
-public theorem heq_of_eqRec_eq {k l : ℤ} (e : k = l) {V : (relativeProj A).scheme.Opensᵒᵖ}
+/-- Homogeneous sections of degrees `k = l` are heterogeneously equal if the transport of the first
+is the second. -/
+theorem heq_of_eqRec_eq {k l : ℤ} (e : k = l) {V : (relativeProj A).scheme.Opensᵒᵖ}
     {x : (algebra.piece k).val.obj V} {y : (algebra.piece l).val.obj V}
     (h : e ▸ x = y) : HEq x y := by
   subst e
   exact heq_of_eq h
 
 /-- Restriction of sections commutes with transport along an equality of degrees. -/
-public theorem piece_resLE_eqRec {k l : ℤ} (e : k = l)
+theorem piece_resLE_eqRec {k l : ℤ} (e : k = l)
     {V W : (relativeProj A).scheme.Opens} (h : W ≤ V)
     (x : (algebra.piece k).val.obj (op V)) :
     (algebra.piece l).val.resLE h (e ▸ x) = e ▸ ((algebra.piece k).val.resLE h x) := by
@@ -91,42 +88,39 @@ section Absolute
 variable {R : Type u} {σ : Type u} [CommRing R] [SetLike σ R] [AddSubgroupClass σ R]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-/-- Transport of a section of an absolute twist along an equality of degrees does not change its
-values. -/
-public theorem eqRec_val {k l : ℤ} (e : k = l) {V : (AlgebraicGeometry.Proj 𝒜).Opens}
+/-- Transport of a section of a twist along an equality of degrees does not change its values. -/
+theorem eqRec_val {k l : ℤ} (e : k = l) {V : (AlgebraicGeometry.Proj 𝒜).Opens}
     (s : (twistingSheaf 𝒜 k).val.obj (op V)) :
     (e ▸ s : (twistingSheaf 𝒜 l).val.obj (op V)).1 = s.1 := by
   subst e
   rfl
 
-/-- The canonical product of two local sections of the absolute twists is commutative, as an
-equation of sections in degree `j + i` after transport along `add_comm i j`. -/
-public theorem absoluteTwistProduct_eqRec (i j : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
+/-- The product of local sections of the twists is commutative, after transport along `i + j = j +
+i`. -/
+theorem absoluteTwistProduct_eqRec (i j : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
     (a : (twistingSheaf 𝒜 i).val.obj (op V)) (b : (twistingSheaf 𝒜 j).val.obj (op V)) :
     (add_comm i j ▸ absoluteTwistProduct 𝒜 i j V a b :
         (twistingSheaf 𝒜 (j + i)).val.obj (op V)) =
       absoluteTwistProduct 𝒜 j i V b a := by
-  refine Subtype.ext (funext fun x => ?_)
+  refine Subtype.ext (funext fun x ↦ ?_)
   refine Eq.trans (congrFun (eqRec_val 𝒜 (add_comm i j) (absoluteTwistProduct 𝒜 i j V a b)) x) ?_
   exact ThetaMultiplicative.absoluteTwistProduct_apply_comm 𝒜 i j V a b x
 
-/-- The unit section of the degree-zero twist on the whole space is the homogeneous section
-attached to `1`. -/
-public theorem absoluteTwistUnit_top :
+/-- The unit section of `𝒪(0)` over the whole space is the section defined by `1`. -/
+theorem absoluteTwistUnit_top :
     absoluteTwistUnit 𝒜 ⊤ = degreeSection 𝒜 0 ⟨1, SetLike.one_mem_graded 𝒜⟩ := by
-  refine Subtype.ext (funext fun x => ?_)
+  refine Subtype.ext (funext fun x ↦ ?_)
   refine (ThetaMultiplicative.absoluteTwistUnit_apply 𝒜 ⊤ x).trans ?_
   exact ((degreeSection_apply 𝒜 0 ⟨1, SetLike.one_mem_graded 𝒜⟩ x).trans
     (ThetaMultiplicative.localizedModule_mk_one_one _)).symm
 
-/-- The canonical product of the homogeneous sections attached to `a` and `b` over the whole space
-is the homogeneous section attached to `a * b`, transported along `Int.natCast_add n m`. -/
-public theorem absoluteTwistProduct_degreeSection (n m : ℕ) (a : 𝒜 n) (b : 𝒜 m) :
+/-- The product of the global sections defined by `a` and `b` is the section defined by `a * b`. -/
+theorem absoluteTwistProduct_degreeSection (n m : ℕ) (a : 𝒜 n) (b : 𝒜 m) :
     absoluteTwistProduct 𝒜 (n : ℤ) (m : ℤ) ⊤ (degreeSection 𝒜 n a) (degreeSection 𝒜 m b) =
       Int.natCast_add n m ▸ degreeSection 𝒜 (n + m)
         ⟨(a : R) * (b : R), SetLike.mul_mem_graded a.2 b.2⟩ := by
   set c : 𝒜 (n + m) := ⟨(a : R) * (b : R), SetLike.mul_mem_graded a.2 b.2⟩
-  refine Subtype.ext (funext fun x => ?_)
+  refine Subtype.ext (funext fun x ↦ ?_)
   refine Eq.trans (TwistRigidity.absoluteTwistProduct_apply 𝒜 (n : ℤ) (m : ℤ) ⊤ _ _ x) ?_
   refine Eq.trans (congrArg₂ (· * ·) (degreeSection_apply 𝒜 n a x)
     (degreeSection_apply 𝒜 m b x)) ?_
@@ -137,11 +131,11 @@ public theorem absoluteTwistProduct_degreeSection (n m : ℕ) (a : 𝒜 n) (b : 
 
 end Absolute
 
-/-! ### The chart comparison for a bare chart datum -/
+/-! ### Restriction of sections to the affine opens -/
 
-/-- The chart comparison on the sections over an open `V` of the relative Proj: restriction to the
-image of the preimage of `V` in the chart, followed by the chart identification in degree `n`. -/
-public def chartPull (D : ChartData A algebra) (U : S.Opens) (hU : IsAffineOpen U) (n : ℤ)
+/-- The map from sections of the degree-`n` part over `V` to sections of `𝒪(n)` over the preimage of
+`V` in `Proj A(U)`. -/
+def chartPull (D : ChartData A algebra) (U : S.Opens) (hU : IsAffineOpen U) (n : ℤ)
     (V : (relativeProj A).scheme.Opens) (x : (algebra.piece n).val.obj (op V)) :
     letI := D.chart_isOpenImmersion U hU
     (twistingSheaf (A.grading U) n).val.obj (op ((relativeProj A).chart U hU ⁻¹ᵁ V)) :=
@@ -150,9 +144,8 @@ public def chartPull (D : ChartData A algebra) (U : S.Opens) (hU : IsAffineOpen 
     ((algebra.piece n).val.map
       (homOfLE (((relativeProj A).chart U hU).image_preimage_le V)).op x)
 
-/-- The section comparison composed with the chart comparison is the restriction map to the image
-of the preimage. -/
-public theorem mapSection_chartPull (D : ChartData A algebra) (U : S.Opens)
+/-- The isomorphism with the twisting sheaf followed by `chartPull` is restriction of sections. -/
+theorem mapSection_chartPull (D : ChartData A algebra) (U : S.Opens)
     (hU : IsAffineOpen U) (n : ℤ) (V : (relativeProj A).scheme.Opens)
     (x : (algebra.piece n).val.obj (op V)) :
     letI := D.chart_isOpenImmersion U hU
@@ -162,15 +155,14 @@ public theorem mapSection_chartPull (D : ChartData A algebra) (U : S.Opens)
   TwistRigidity.iso_inv_app_hom_app (D.chartIso U hU n)
     (op ((relativeProj A).chart U hU ⁻¹ᵁ V)) _
 
-/-- The chart comparison is injective on the sections over an open inside the inverse image of the
-affine open. -/
-public theorem chartPull_injective (D : ChartData A algebra) (U : S.Opens)
+/-- Over an open which lies over `U`, the map to sections of `𝒪(n)` on `Proj A(U)` is injective. -/
+theorem chartPull_injective (D : ChartData A algebra) (U : S.Opens)
     (hU : IsAffineOpen U) (n : ℤ) (V : (relativeProj A).scheme.Opens)
     (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ U) :
     Function.Injective (chartPull D U hU n V) := by
   let := D.chart_isOpenImmersion U hU
   have heq : ((relativeProj A).chart U hU) ''ᵁ (((relativeProj A).chart U hU) ⁻¹ᵁ V) = V :=
-    TwistUnique.image_preimage_eq_self ((relativeProj A).chart U hU)
+    TwistRigidity.image_preimage_eq_self ((relativeProj A).chart U hU)
       (hV.trans (RelativeProjTwistGlue.chart_image_top (relativeProj A) U hU).ge)
   have key : ∀ x : (algebra.piece n).val.obj (op V),
       (algebra.piece n).val.map (homOfLE heq.ge).op
@@ -184,8 +176,8 @@ public theorem chartPull_injective (D : ChartData A algebra) (U : S.Opens)
   intro x y hxy
   rw [← key x, ← key y, hxy]
 
-/-- The chart comparison commutes with transport along an equality of degrees. -/
-public theorem chartPull_eqRec (D : ChartData A algebra) (U : S.Opens) (hU : IsAffineOpen U)
+/-- The map `chartPull` commutes with transport along an equality of degrees. -/
+theorem chartPull_eqRec (D : ChartData A algebra) (U : S.Opens) (hU : IsAffineOpen U)
     {k l : ℤ} (e : k = l) (V : (relativeProj A).scheme.Opens)
     (x : (algebra.piece k).val.obj (op V)) :
     letI := D.chart_isOpenImmersion U hU
@@ -193,10 +185,8 @@ public theorem chartPull_eqRec (D : ChartData A algebra) (U : S.Opens) (hU : IsA
   subst e
   rfl
 
-/-- The chart comparison carries the product of the glued algebra to the canonical product of
-absolute twist sections, in every pair of integer degrees and on the sections over every open of
-the relative Proj. -/
-public theorem chartPull_mul {D : ChartData A algebra} (hD : IsGradedChartIso D) (U : S.Opens)
+/-- The map `chartPull` carries products to products. -/
+theorem chartPull_mul {D : ChartData A algebra} (hD : IsGradedChartIso D) (U : S.Opens)
     (hU : IsAffineOpen U) (i j : ℤ) (V : (relativeProj A).scheme.Opens)
     (x : (algebra.piece i).val.obj (op V)) (y : (algebra.piece j).val.obj (op V)) :
     letI := D.chart_isOpenImmersion U hU
@@ -213,11 +203,11 @@ public theorem chartPull_mul {D : ChartData A algebra} (hD : IsGradedChartIso D)
   exact TwistRigidity.mul_app_congr algebra i j _
     (mapSection_chartPull D U hU i V x).symm (mapSection_chartPull D U hU j V y).symm
 
-/-! ### Commutativity of the glued product -/
+/-! ### Commutativity of the product -/
 
-/-- Multiplication in the glued graded algebra is commutative on the sections over an open inside
-the inverse image of an affine open of the base. -/
-public theorem mul_comm_of_le {D : ChartData A algebra} (hD : IsGradedChartIso D) (U : S.Opens)
+/-- The multiplication is commutative on sections over an open which lies over an affine open of the
+base. -/
+theorem mul_comm_of_le {D : ChartData A algebra} (hD : IsGradedChartIso D) (U : S.Opens)
     (hU : IsAffineOpen U) (i j : ℤ) (W : (relativeProj A).scheme.Opens)
     (hW : W ≤ (relativeProj A).toBase ⁻¹ᵁ U)
     (x : (algebra.piece i).val.obj (op W)) (y : (algebra.piece j).val.obj (op W)) :
@@ -226,29 +216,28 @@ public theorem mul_comm_of_le {D : ChartData A algebra} (hD : IsGradedChartIso D
   let := D.chart_isOpenImmersion U hU
   refine chartPull_injective D U hU (j + i) W hW ?_
   refine Eq.trans (chartPull_eqRec D U hU (add_comm i j) W _) ?_
-  refine Eq.trans (congrArg (fun z => (add_comm i j ▸ z :
+  refine Eq.trans (congrArg (fun z ↦ (add_comm i j ▸ z :
       (twistingSheaf (A.grading U) (j + i)).val.obj
         (op ((relativeProj A).chart U hU ⁻¹ᵁ W))))
     (chartPull_mul hD U hU i j W x y)) ?_
   refine Eq.trans (absoluteTwistProduct_eqRec (A.grading U) i j _ _ _) ?_
   exact (chartPull_mul hD U hU j i W y x).symm
 
-/-- Multiplication in the glued graded algebra is commutative, over every open of the relative Proj
-and in every pair of integer degrees, as a heterogeneous equality between the pieces of degrees
-`i + j` and `j + i`. -/
-public theorem mul_comm_of_isGradedChartIso {D : ChartData A algebra} (hD : IsGradedChartIso D)
+/-- The multiplication is commutative on sections over every open; the equality is heterogeneous
+since the degrees are `i + j` and `j + i`. -/
+theorem mul_comm_of_isGradedChartIso {D : ChartData A algebra} (hD : IsGradedChartIso D)
     (i j : ℤ) (V : (relativeProj A).scheme.Opensᵒᵖ)
     (a : (algebra.piece i).val.obj V) (b : (algebra.piece j).val.obj V) :
     HEq ((algebra.mul i j).app V a b) ((algebra.mul j i).app V b a) := by
   refine heq_of_eqRec_eq (add_comm i j) ?_
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (algebra.piece (j + i)).isSheaf
-    (fun m : S.affineOpens => V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens))
-    (fun _ => inf_le_left)
+    (fun m : S.affineOpens ↦ V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens))
+    (fun _ ↦ inf_le_left)
     (TopCat.Sheaf.le_iSup_inf
-      (RelativeProjTwistGlue.iSup_toBase_preimage_eq_top (relativeProj A)) V.unop) fun m => ?_
+      (RelativeProjTwistGlue.iSup_toBase_preimage_eq_top (relativeProj A)) V.unop) fun m ↦ ?_
   have hle : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens) ≤ V.unop := inf_le_left
   refine Eq.trans (piece_resLE_eqRec (add_comm i j) hle _) ?_
-  refine Eq.trans (congrArg (fun z => (add_comm i j ▸ z :
+  refine Eq.trans (congrArg (fun z ↦ (add_comm i j ▸ z :
       (algebra.piece (j + i)).val.obj
         (op (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens)))))
     ((algebra.mul i j).naturality (homOfLE hle).op a b)) ?_
@@ -256,14 +245,12 @@ public theorem mul_comm_of_isGradedChartIso {D : ChartData A algebra} (hD : IsGr
     (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens)) inf_le_right _ _) ?_
   exact ((algebra.mul j i).naturality (homOfLE hle).op b a).symm
 
-/-! ### The reduced constructor -/
+/-! ### The twist datum -/
 
-/-- The twist datum with algebra `B`, chart datum `D` satisfying `IsGradedChartIso`, and fields
-`ψ`, `ψ_one`, `ψ_mul` and `ψ_chart` given by `psi`, `psi_one`, `psi_mul` and `psi_chart`; its
-fields `isQuasicoherent` and `mul_comm` are
-`DCAG.AlgebraicGeometry.RelativeProjTwistQcoh.isQuasicoherent_piece` and
-`DCAG.AlgebraicGeometry.TwistDataFromChart.mul_comm_of_isGradedChartIso`. -/
-public def mk (B : SchemeGradedAlgebra (relativeProj A).scheme) (D : ChartData A B)
+/-- The twist datum of a graded algebra `B` with isomorphisms `D` to the twisting sheaves on each
+`Proj A(U)`, compatible with products, and maps `psi` from the homogeneous parts of `A` which are
+compatible with units, products and `D`. -/
+def mk (B : SchemeGradedAlgebra (relativeProj A).scheme) (D : ChartData A B)
     (hD : IsGradedChartIso D)
     (psi : ∀ n : ℕ, A.piece (n : ℤ) ⟶
       (Scheme.Modules.pushforward (relativeProj A).toBase).obj (B.piece (n : ℤ)))

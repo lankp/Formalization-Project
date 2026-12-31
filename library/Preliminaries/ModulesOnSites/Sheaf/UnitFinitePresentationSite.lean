@@ -2,28 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/UnitFinitePresentationSite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
 public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
-public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
 
 /-!
-# The structure sheaf is of finite presentation, on a site with independent universes
+# The structure sheaf is of finite presentation
 
-For a site `(C, J)` with `C : Type u`, `[Category.{v} C]` and a sheaf of rings `R` with values in
-`Type t`, a free sheaf of modules on a finite index type has a tautological presentation with no
-relations, so the sheaf of rings `R`, regarded as a module over itself, is of finite presentation.
-The three universes are independent, so that this applies to large sites such as the small étale
-site of an algebraic space.
+The universes of the site and of the rings are independent.
 
-## Main definitions and results
+## Main definitions
 
-* `DCAG.SheafOfModules.Site.freePresentation`: the tautological presentation of `free I`.
-* `DCAG.SheafOfModules.Site.unitPresentation`: the resulting presentation of `unit R`.
-* `DCAG.SheafOfModules.Site.unit_isFinitePresentation`: `unit R` is of finite presentation.
+* `DCAG.SheafOfModules.Site.freePresentation`: the presentation of a free sheaf of modules without
+  relations.
+
+## Main results
+
+* `DCAG.SheafOfModules.Site.unit_isFinitePresentation`: the structure sheaf is of finite
+  presentation.
 
 ## References
 
@@ -44,9 +43,7 @@ section Site
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{t}}
   [HasSheafify J AddCommGrpCat.{t}] [J.WEqualsLocallyBijective AddCommGrpCat.{t}]
 
-/-- **The tautological presentation of a free sheaf of modules.** The standard basis generates
-it and there are no relations: the map `free I ⟶ free I` it induces is the identity, whose
-kernel is a zero object. -/
+/-- The presentation of a free sheaf of modules by its basis, without relations. -/
 noncomputable def freePresentation (I : Type t) :
     (free (R := R) I).Presentation where
   generators := free.generatingSections I
@@ -65,8 +62,8 @@ instance freePresentation_isFinite (I : Type t) [Finite I] :
 noncomputable def freePUnitIso : free (R := R) PUnit.{t + 1} ≅ unit R :=
   coproductUniqueIso (fun _ : PUnit.{t + 1} ↦ unit R)
 
-/-- **The tautological presentation of the sheaf of rings as a module over itself**, obtained
-from `DCAG.SheafOfModules.Site.freePresentation` on a one-element index type. -/
+/-- The tautological presentation of the sheaf of rings as a module over itself, obtained from
+`DCAG.SheafOfModules.Site.freePresentation` on a one-element index type. -/
 noncomputable def unitPresentation : (unit R).Presentation :=
   (freePresentation PUnit.{t + 1}).ofIsIso freePUnitIso.hom
 
@@ -80,10 +77,7 @@ section Global
 variable [Limits.HasBinaryProducts C] [∀ Y : C, HasSheafify (J.over Y) AddCommGrpCat.{t}]
   [∀ Y : C, (J.over Y).WEqualsLocallyBijective AddCommGrpCat.{t}]
 
-/-- The restriction of `unit R` to the slice site over an object `Y` inherits the tautological
-presentation of `DCAG.SheafOfModules.Site.unitPresentation`, because that restriction *is* the
-sheaf of rings `R.over Y` regarded as a module over itself
-(`DCAG.SheafOfModules.FiniteTypeKernel.unitOverIso`). -/
+/-- The presentation of the restriction of the structure sheaf to the slice over `Y`. -/
 noncomputable def unitOverPresentation {R : Sheaf J RingCat.{t}} (Y : C) :
     ((unit R).over Y).Presentation :=
   (unitPresentation (R := R.over Y)).ofIsIso (FiniteTypeKernel.unitOverIso Y).hom
@@ -111,8 +105,8 @@ instance unitQuasicoherentData_isFinitePresentation {R : Sheaf J RingCat.{t}} :
     (unitQuasicoherentData (R := R)).IsFinitePresentation where
   isFinite_presentation Y := by exact unitOverPresentation_isFinite _
 
-/-- **The sheaf of rings, regarded as a module over itself, is of finite presentation**, hence
-also quasi-coherent and of finite type. -/
+/-- The sheaf of rings, regarded as a module over itself, is of finite presentation, hence also
+quasi-coherent and of finite type. -/
 instance unit_isFinitePresentation : (unit R).IsFinitePresentation :=
   ⟨unitQuasicoherentData, unitQuasicoherentData_isFinitePresentation⟩
 

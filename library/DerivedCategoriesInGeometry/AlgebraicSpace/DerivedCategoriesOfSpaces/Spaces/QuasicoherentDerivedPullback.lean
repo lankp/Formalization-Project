@@ -2,27 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentDerivedPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedDerivedPullbackQuasicoherent
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedEtalePullback
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SupportedSectionsSubsheaf
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
-import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedEtalePullback
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedDerivedPullbackQuasicoherent
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import SchemeTheory.GroupoidSchemes.IdealSheafComap
+public import SchemeTheory.Varieties.Geometrically.Reduced
 
 /-!
-# The derived pullback along an arbitrary morphism of algebraic spaces preserves `D_QCoh`
+# The derived pullback of algebraic spaces preserves `D_QCoh`
 
-Let `f : Y ⟶ X` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf site
-`B`.  The derived pullback `Lf^*` sends `D_QCoh(𝒪_X)` into `D_QCoh(𝒪_Y)`.
+Let `f : Y ⟶ X` be a morphism of algebraic spaces over a scheme `S`.  The derived pullback `Lf^*`
+takes `D_QCoh(𝒪_X)` to `D_QCoh(𝒪_Y)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`: the derived
-  pullback `Lf^*` sends `D_QCoh(𝒪_X)` into `D_QCoh(𝒪_Y)`.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_homology_modulePullback_of_isKFlat`: the
-  statement on a K-flat complex with flat terms, on which `Lf^*` is computed degreewise.
+* `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_homology_modulePullback_of_isKFlat`: the statement
+  for the pullback of a K-flat complex with flat terms
 
 ## References
 
@@ -30,7 +36,6 @@ Let `f : Y ⟶ X` be a morphism of algebraic spaces over a scheme `S` contained 
 * [Stacks Project, Tag 08F2](https://stacks.math.columbia.edu/tag/08F2)
 * [Stacks Project, Tag 08DW](https://stacks.math.columbia.edu/tag/08DW)
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 * [Stacks Project, Tag 0G7E](https://stacks.math.columbia.edu/tag/0G7E)
 -/
 
@@ -51,12 +56,9 @@ attribute [local instance] etaleModulePullback_additive
 
 section Complexes
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable {X Y Z : AlgebraicSpaces B S hS}
 
-/-- Along an étale morphism `a`, the cohomology of the degreewise pullback of a complex is the
-pullback of its cohomology. -/
+/-- For an étale morphism `a`, `Hⁿ(a^* C) ≅ a^* Hⁿ(C)`. -/
 def modulePullbackHomologyIsoOfIsEtale (a : Z ⟶ X) (ha : IsEtale B S hS a.hom)
     (C : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (n : ℤ) :
     (((modulePullback B S hS a).mapHomologicalComplex (ComplexShape.up ℤ)).obj C).homology n ≅
@@ -67,8 +69,8 @@ def modulePullbackHomologyIsoOfIsEtale (a : Z ⟶ X) (ha : IsEtale B S hS a.hom)
     ((etaleModulePullback B S hS a ha).mapHomologicalComplexHomologyIso
       (ComplexShape.up ℤ) n).app C
 
-/-- The isomorphism `γ^* cZ^* C ≅ cX^* a^* C` of degreewise pullbacks of a complex `C` around a
-commuting square `γ ≫ cZ = cX ≫ a` of algebraic spaces. -/
+/-- For a commutative square `γ ≫ cZ = cX ≫ a` of algebraic spaces and a complex `C`,
+`γ^* cZ^* C ≅ cX^* a^* C`. -/
 def modulePullbackCommSquareComplexIso {X' X Z' Z : AlgebraicSpaces B S hS} {γ : X' ⟶ Z'}
     {cZ : Z' ⟶ Z} {cX : X' ⟶ X} {a : X ⟶ Z} (hsq : γ ≫ cZ = cX ≫ a)
     (C : CochainComplex (Modules.{u, u} B S hS Z.1 Z.2) ℤ) :
@@ -79,8 +81,8 @@ def modulePullbackCommSquareComplexIso {X' X Z' Z : AlgebraicSpaces B S hS} {γ 
   (NatIso.mapHomologicalComplex (modulePullbackCommSquareIso B S hS hsq)
     (ComplexShape.up ℤ)).app C
 
-/-- Degreewise pullback of modules along a morphism of algebraic spaces carries K-flat complexes
-with flat terms to K-flat complexes with flat terms. -/
+/-- The pullback of a K-flat complex with flat terms along a morphism of algebraic spaces is K-flat
+with flat terms. -/
 theorem isKFlat_modulePullback_mapHomologicalComplex (f : Y ⟶ X)
     (P : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS X).O)) ℤ)
@@ -99,12 +101,13 @@ theorem isKFlat_modulePullback_mapHomologicalComplex (f : Y ⟶ X)
     (@Functor.preservesZeroMorphisms_of_additive _ _ _ _ _ _ (modulePullback B S hS f)
       (modulePullback_additive f))
     (pullbackModules_eq_modulePullback B S hS f) P
-    (fun M => DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
+    (fun M ↦ DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
       (Y := smallEtaleRingedTopos B S hS Y)
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj M))).1 h
 
-/-- For a morphism of represented algebraic spaces, degreewise pullback of a K-flat complex with
-flat terms and quasi-coherent cohomology has quasi-coherent cohomology. -/
+/-- Let `P` be a K-flat complex with flat terms and quasi-coherent cohomology on a representable
+algebraic space.  Its pullback along a morphism of representable algebraic spaces has quasi-coherent
+cohomology. -/
 theorem isQuasicoherentOnSite_homology_modulePullback_representedSpaceMap
     {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
     (P : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
@@ -118,8 +121,8 @@ theorem isQuasicoherentOnSite_homology_modulePullback_representedSpaceMap
   (isQuasicoherentOnSite_homology_pullbackModules_iff B S hS (representedSpaceMap B S hS g) P
     i).1 (isQuasicoherentOnSite_homology_pullbackModules_representedSpaceMap B S hS g P hP hPq i)
 
-/-- For a morphism between algebraic spaces equal to represented ones, degreewise pullback of a
-K-flat complex with flat terms and quasi-coherent cohomology has quasi-coherent cohomology. -/
+/-- The pullback of a K-flat complex with flat terms and quasi-coherent cohomology along a morphism
+of algebraic spaces equal to representable ones has quasi-coherent cohomology. -/
 theorem isQuasicoherentOnSite_homology_modulePullback_of_eq_represented
     {Z' Z : AlgebraicSpaces B S hS} (h : Z' ⟶ Z) (T' T : BigFppfOver B S hS)
     (hZ' : Z' = ⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩)
@@ -137,9 +140,8 @@ theorem isQuasicoherentOnSite_homology_modulePullback_of_eq_represented
     ⟨yoneda.preimage h.hom, ObjectProperty.hom_ext _ (yoneda.map_preimage h.hom).symm⟩
   exact isQuasicoherentOnSite_homology_modulePullback_representedSpaceMap B S hS g P hP hPq i
 
-/-- For an arbitrary morphism `f : Y ⟶ X` of algebraic spaces and a K-flat complex `P` of
-`𝒪_X`-modules with flat terms all of whose cohomology sheaves are quasi-coherent, every cohomology
-sheaf of `f^*P` is quasi-coherent. -/
+/-- Let `f : Y ⟶ X` be a morphism of algebraic spaces.  If `P` is a K-flat complex of `𝒪_X`-modules
+with flat terms and quasi-coherent cohomology, then `f^*P` has quasi-coherent cohomology. -/
 theorem isQuasicoherentOnSite_homology_modulePullback_of_isKFlat (f : Y ⟶ X)
     (P : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS X).O)) ℤ)
@@ -151,15 +153,14 @@ theorem isQuasicoherentOnSite_homology_modulePullback_of_isKFlat (f : Y ⟶ X)
       n).IsQuasicoherentOnSite := by
   refine isQuasicoherentOnSite_of_coversTop_etaleModulePullback B S hS Y
     (affineChartDiagramCharts B S hS f) (coversTop_affineChartDiagramCharts B S hS f) _
-    fun W => ?_
-  unfold affineChartDiagramCharts
+    fun W ↦ ?_
   obtain ⟨-, V, q, hq, -⟩ := W.2
   have hsq : chartSpaceMapOver B S hS q ≫ chartToSpace B S hS X V =
       chartToSpace B S hS Y W.1 ≫ f :=
     chartSpaceMapOver_comp_chartToSpace B S hS f q hq
   have hb := isKFlat_modulePullback_mapHomologicalComplex B S hS (chartToSpace B S hS X V) P hP
   have hbq : ∀ j : ℤ, ((((modulePullback B S hS (chartToSpace B S hS X V)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj P).homology j).IsQuasicoherentOnSite := fun j =>
+      (ComplexShape.up ℤ)).obj P).homology j).IsQuasicoherentOnSite := fun j ↦
     SheafOfModules.IsQuasicoherentOnSite.of_iso
       (modulePullbackHomologyIsoOfIsEtale B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V) P j).symm
@@ -181,13 +182,8 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 section
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
-/-- Let `f : Y ⟶ X` be a morphism of algebraic spaces over `S`.  The derived pullback `Lf^*`,
-the total left derived functor `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback` of
-degreewise pullback along the morphism of small étale ringed topoi of `f`, sends `D_QCoh(𝒪_X)`
-into `D_QCoh(𝒪_Y)`: if every cohomology sheaf of `E ∈ D(𝒪_X)` is quasi-coherent, then so is
-every cohomology sheaf of `Lf^*E`. -/
+/-- Let `f : Y ⟶ X` be a morphism of algebraic spaces over a scheme `S`.  Then `Lf^*` takes
+`D_QCoh(𝒪_X)` to `D_QCoh(𝒪_Y)`. -/
 @[stacks 08F4]
 theorem derivedQuasicoherent_smallEtaleDerivedModulePullback (f : Y ⟶ X)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
@@ -208,7 +204,7 @@ theorem derivedQuasicoherent_smallEtaleDerivedModulePullback (f : Y ⟶ X)
   let e : DerivedCategory.Q.obj P ≅ E :=
     ((DerivedCategory.quotientCompQhIso _).app P).symm ≪≫ asIso (DerivedCategory.Qh.map s) ≪≫
       (DerivedCategory.quotientCompQhIso _).app _ ≪≫ DerivedCategory.Q.objObjPreimageIso E
-  have hPq : ∀ j : ℤ, (P.homology j).IsQuasicoherentOnSite := fun j =>
+  have hPq : ∀ j : ℤ, (P.homology j).IsQuasicoherentOnSite := fun j ↦
     SheafOfModules.IsQuasicoherentOnSite.of_iso
       (((DerivedCategory.homologyFunctorFactors _ j).app P).symm ≪≫
         (DerivedCategory.homologyFunctor
@@ -229,5 +225,3 @@ end
 end Main
 
 end AlgebraicGeometry.Space
-
-end

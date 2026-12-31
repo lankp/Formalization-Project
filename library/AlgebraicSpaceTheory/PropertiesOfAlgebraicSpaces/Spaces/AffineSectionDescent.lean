@@ -2,38 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineSectionDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.BaseChangeDescent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartAffineTensorGerm
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestriction
 
 /-!
-# Germs of sections over an affine refinement, by descent along the cartesian property
+# Germs of sections over an affine étale neighbourhood
 
-Let `X` be an algebraic space over a scheme `S`, let `F` be a quasi-coherent `𝒪_X`-module and
-let `x̄` be a geometric point with small étale neighbourhood `V`. Fix a Zariski open `W` of the
-chart of `V` containing the point under the chosen lift, whose étale chart is affine, and write
-`U_0` for the small étale neighbourhood it defines. For a small étale neighbourhood `N` with
-affine chart lying over `U_0`, the sections of `F` over `N` are the base change of the sections
-over `U_0`, by Stacks 03DX(2); so the germ map
-`AlgebraicGeometry.Space.chartAffineTensorGerm` on `U_0` extends uniquely to `N`.
-
-This file constructs that extension and shows it is compatible with refinement.
+Let $F$ be a quasi-coherent module on an algebraic space $X$, let $x̄$ be a geometric point, let $V$
+be an étale neighbourhood, and let $W$ be an open of $V$ around the point whose chart is affine. If
+$N$ is an étale neighbourhood over $W$ with affine chart, then $F(N)$ is the base change of $F(W)$,
+and the germ map on $F(W)$ extends uniquely to $F(N)$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.affineSectionDesc` is the extension of the germ map to an affine
-  neighbourhood lying over `U_0`.
-* `AlgebraicGeometry.Space.affineSectionDescComp` is that map precomposed with restriction along
-  a refinement, as a semilinear map.
+* `AlgebraicGeometry.Space.affineSectionDesc`: the extended germ map.
+* `AlgebraicGeometry.Space.affineSectionDescComp`: its composite with the restriction along a
+  refinement.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.affineSectionDesc_restrict`: the extension agrees with
-  `AlgebraicGeometry.Space.chartAffineTensorGerm` on restricted sections.
-* `AlgebraicGeometry.Space.affineSectionDesc_map`: the extensions attached to two affine
-  neighbourhoods over `U_0` agree on a refinement which commutes over `U_0`.
+* `AlgebraicGeometry.Space.affineSectionDesc_restrict`: its values on restricted sections.
+* `AlgebraicGeometry.Space.affineSectionDesc_map`: it is compatible with refinements.
 
 ## References
 
@@ -53,8 +48,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
 
-/-- The algebra structure on the regular functions of a refinement over the étale chart of a
-Zariski open of the chart, declared with that chart as the base ring. -/
+/-- The regular functions on a refinement of the open $W$ of a chart, as an algebra over those on
+$W$. -/
 noncomputable abbrev chartOpenAlgebra {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (W : (etaleChartScheme B S hS V.chart).Opens)
     (hw : chartPoint B S hS X V ∈ W) {N : SmallEtaleNeighborhood x}
@@ -63,8 +58,7 @@ noncomputable abbrev chartOpenAlgebra {x : GeometricPoint B S hS X}
       (chartRing B S hS X hX N.chart) :=
   chartAlgebra (hF := hX) φ.hom
 
-/-- The module structure on the sections over a refinement given by restriction of scalars,
-declared over the regular functions on the étale chart of the open. -/
+/-- The sections of $F$ over a refinement of $W$, as a module over the regular functions on $W$. -/
 noncomputable abbrev chartOpenSectionsModule {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX)
     (W : (etaleChartScheme B S hS V.chart).Opens) (hw : chartPoint B S hS X V ∈ W)
@@ -73,8 +67,8 @@ noncomputable abbrev chartOpenSectionsModule {x : GeometricPoint B S hS X}
       (F.val.obj (op N.chart)) :=
   chartSectionsModule F φ.hom
 
-/-- Restriction of sections along a refinement, declared as a linear map over the regular
-functions on the étale chart of the open. -/
+/-- The restriction of sections from $W$ to a refinement, as a linear map over the regular functions
+on $W$. -/
 noncomputable abbrev chartOpenRestrictLinear {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX)
     (W : (etaleChartScheme B S hS V.chart).Opens) (hw : chartPoint B S hS X V ∈ W)
@@ -86,10 +80,9 @@ noncomputable abbrev chartOpenRestrictLinear {x : GeometricPoint B S hS X}
       (F.val.obj (op N.chart) : Type u) :=
   chartRestrictLinear F φ.hom
 
-/-- **The germ of a section over an affine refinement.** For a small étale neighbourhood `N`
-with affine chart lying over the affine neighbourhood given by a Zariski open `W` of the chart,
-the sections of a quasi-coherent `𝒪_X`-module over `N` are the base change of the sections over
-that neighbourhood, so the germ map on `W` extends uniquely to `N`. -/
+/-- The germ map on the sections of a quasi-coherent module $F$ over an étale neighbourhood $N$ with
+affine chart that lies over the affine open $W$. It is the unique semilinear extension of the germ
+map on $F(W)$, since $F(N)$ is the base change of $F(W)$. -/
 noncomputable def affineSectionDesc {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX)
     [F.IsQuasicoherentOnSite]
@@ -111,8 +104,8 @@ noncomputable def affineSectionDesc {x : GeometricPoint B S hS X}
   exact baseChangeDesc (chartOpenRestrictLinear B S hS hX V F W hw φ) hbij
     (pointRingGerm B S hS hX N) (affineRingGermHom B S hS hX V F W hw φ)
 
-/-- The extended germ map agrees with `AlgebraicGeometry.Space.chartAffineTensorGerm` on
-sections restricted from the open. -/
+/-- The germ map on $N$ agrees with `AlgebraicGeometry.Space.chartAffineTensorGerm` on the sections
+restricted from $W$. -/
 theorem affineSectionDesc_restrict {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX)
     [F.IsQuasicoherentOnSite]
@@ -130,9 +123,8 @@ theorem affineSectionDesc_restrict {x : GeometricPoint B S hS X}
     chartSections_isScalarTower F φ.hom
   exact baseChangeDesc_apply _ _ _ _ t
 
-/-- The extended germ map `AlgebraicGeometry.Space.affineSectionDesc` on `N` precomposed with
-restriction of sections along a refinement `k : N ⟶ M`, as a semilinear map along the germ map
-of the regular functions on `M`. -/
+/-- The germ map on $N$ after the restriction of sections along a refinement $N → M$, as a
+semilinear map. -/
 noncomputable def affineSectionDescComp {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX)
     [F.IsQuasicoherentOnSite]
@@ -152,13 +144,11 @@ noncomputable def affineSectionDescComp {x : GeometricPoint B S hS X}
       (F.val.map_smul k.hom.op a s)) ?_
     refine Eq.trans ((affineSectionDesc B S hS hX V F W hw hW φ hN).map_smulₛₗ
       (chartRestrict (hF := hX) k.hom a) (F.val.map k.hom.op s)) ?_
-    exact congrArg (fun y => y •
+    exact congrArg (fun y ↦ y •
         affineSectionDesc B S hS hX V F W hw hW φ hN (F.val.map k.hom.op s))
       (pointRingGerm_map B S hS hX k a)
 
-/-- **The extended germ maps are compatible with refinement.** The maps attached to two affine
-neighbourhoods `N` and `M` over the fixed one agree along any refinement `k : N ⟶ M` which
-commutes over it. -/
+/-- The germ maps on $N$ and $M$ agree along each refinement $N → M$ over $W$. -/
 theorem affineSectionDesc_map {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX)
     [F.IsQuasicoherentOnSite]
@@ -180,7 +170,7 @@ theorem affineSectionDesc_map {x : GeometricPoint B S hS X}
     isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X hX F inferInstance
       ((chartOpens B S hS V.chart).obj W) M.chart hW hM ψ.hom
   have hhom : ψ.hom.op ≫ k.hom.op = φ.hom.op :=
-    congrArg (fun l => (SmallEtaleNeighborhood.Hom.hom l).op) hk
+    congrArg (fun l ↦ (SmallEtaleNeighborhood.Hom.hom l).op) hk
   have he : ∀ t : F.val.obj (op ((chartOpens B S hS V.chart).obj W)),
       affineSectionDescComp B S hS hX V F W hw hW φ hN k
           (chartOpenRestrictLinear B S hS hX V F W hw ψ t) =

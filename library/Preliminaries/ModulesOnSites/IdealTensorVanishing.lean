@@ -2,43 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/IdealTensorVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.IdealSubsheafLocal
-public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
-public import Mathlib.CategoryTheory.Adjunction.Additive
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
+public import Preliminaries.ModulesOnSites.RingedSite
 
 /-!
-# Tensoring the inclusion of a sheaf of ideals with a module killed by that ideal
+# Quotients of submodules annihilated by a sheaf of ideals
 
-Let `(C, O)` be a ringed site and `I ⊆ O` a sheaf of ideals. For a sheaf of `O`-modules `G`
-all of whose sections are killed by the corresponding sections of `I`, the map
+Let `(C, O)` be a ringed site, `I` a sheaf of ideals of `O` and `N' ≤ N` submodules of a sheaf of
+`O`-modules with `I · N ≤ N'`. Then `I` annihilates `N/N'`.
 
-`I ⊗_O G ⟶ O ⊗_O G`
+## Main results
 
-induced in the first variable by the inclusion `I ⟶ O` is zero. This applies to the graded
-pieces `Iⁿ/Iⁿ⁺¹` of the filtration of the structure sheaf by the powers of `I`.
-
-## Implementation notes
-
-The tensor product of sheaves of modules is the sheafification of the objectwise tensor product
-of the underlying presheaves of modules, so the map in question is the sheafification of the
-presheaf-level map, and sheafification is additive, being a left adjoint of the additive
-forgetful functor. The presheaf-level map is objectwise the tensor product of the inclusion
-`I(U) ⟶ O(U)` with the identity of `G(U)`, which on pure tensors is `a ⊗ g ↦ a ⊗ g`; reading
-the latter in `O(U) ⊗_{O(U)} G(U)` as `1 ⊗ (a · g)` shows that it vanishes as soon as `a · g`
-does.
-
-That the sections of `I` kill those of `Iⁿ/Iⁿ⁺¹` is not objectwise information: the projection
-`Iⁿ ⟶ Iⁿ/Iⁿ⁺¹` is an epimorphism of sheaves of modules, hence only locally surjective on
-sections, so a section `g` of `Iⁿ/Iⁿ⁺¹` is only locally the image of a section `t` of `Iⁿ`.
-Where it is, the product of a section of `I` with `t` lies in `I · Iⁿ ⊆ Iⁿ⁺¹` and so dies in the
-quotient. Vanishing of a section is itself a local condition, because a sheaf is separated, and
-that is what turns the local statement into the objectwise one.
+* `DCAG.Sites.smul_cokernel_homOfLE_eq_zero`: this statement, on sections.
 
 ## References
 
@@ -75,9 +55,7 @@ variable (I : IdealSubsheaf.{v, u, w} X.O)
 
 include h hs
 
-/-- **A step of a filtration whose next term absorbs the product with `I` has a quotient killed
-by `I`.** The inclusion of `I · N` into `N`, composed with the projection onto `N/N'`,
-vanishes. -/
+/-- If `I · N ≤ N'`, then the composite `I · N ⟶ N ⟶ N/N'` is zero. -/
 @[reassoc]
 theorem idealSmul_homOfLE_comp_cokernelπ :
     DCAG.SheafOfModules.Submodule.homOfLE (hs.trans h) ≫
@@ -85,9 +63,8 @@ theorem idealSmul_homOfLE_comp_cokernelπ :
   rw [← DCAG.SheafOfModules.Submodule.homOfLE_comp_homOfLE hs h, Category.assoc,
     cokernel.condition, comp_zero]
 
-/-- **The image in `N/N'` of a section of `N` is killed by every section of `I`.** The product
-of a section of `I` with a section of `N` lies in `I · N`, which is contained in `N'` and
-therefore dies in the quotient. -/
+/-- If `I · N ≤ N'`, then the sections of `I` annihilate the images in `N/N'` of the sections of
+`N`. -/
 theorem smul_cokernelπ_homOfLE_app_eq_zero (V : X.Cᵒᵖ)
     (a : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj V) (ha : a ∈ I.obj V)
     (t : (N.toSheafOfModules).val.obj V) :
@@ -97,11 +74,7 @@ theorem smul_cokernelπ_homOfLE_app_eq_zero (V : X.Cᵒᵖ)
     (idealSmul_homOfLE_comp_cokernelπ I h hs) V
     ⟨a • t.val, smul_mem_idealSmul I ha t.2⟩
 
-/-- **The sections of a sheaf of ideals kill the sections of such a quotient.** A section of
-`N/N'` is, after restriction along the arrows of some covering sieve, the image of a section of
-`N`, because the projection onto the quotient is an epimorphism of sheaves of modules and hence
-locally surjective; there the product with a section of `I` vanishes. A sheaf is separated, so
-the product vanishes outright. -/
+/-- If `I · N ≤ N'`, then the sections of `I` annihilate the sections of `N/N'`. -/
 theorem smul_cokernel_homOfLE_eq_zero (U : X.Cᵒᵖ)
     (a : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U) (ha : a ∈ I.obj U)
     (g : (cokernel (DCAG.SheafOfModules.Submodule.homOfLE h)).val.obj U) : a • g = 0 := by

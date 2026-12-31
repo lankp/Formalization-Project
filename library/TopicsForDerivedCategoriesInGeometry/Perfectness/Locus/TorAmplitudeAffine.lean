@@ -5,12 +5,17 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedCohomologicalDimensionPlus
+public import Preliminaries.Injectives.Ext.SpectralSequenceIntoFunctoriality
+public import Preliminaries.DerivedCategories.HomotopyCategory.HomComplexFromSingle
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffinePseudoCoherentSections
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.HasFiniteTorDimension
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineTorAmplitude
 public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactnessGeneral
-public import Preliminaries.CohomologyOnSites.TorAmplitude.BoundedBelowFlatRepresentative
-public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedAbove
+public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
+public import Preliminaries.DerivedCategories.DerivedCategory.LeftDerivedOfExactFunctor
 public import Preliminaries.DerivedCategories.PseudoCoherentNakayama
 public import Preliminaries.MoreOnAlgebra.Tor.FlatDerivedExtensionScalars
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
@@ -54,7 +59,7 @@ namespace DCAG.Perfectness
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian SheafOfModules.hasBinBiprod
+attribute [-instance] SheafOfModules.hasBinBiprod
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -129,7 +134,8 @@ theorem hasTorAmplitudeGE_iff_exists_hasFlatRepresentative_sections
   have hKb : K.IsLE b := by
     have : (DerivedCategory.Q.obj F).IsLE b := (DerivedCategory.isLE_Q_obj_iff F b).2 inferInstance
     exact DerivedCategory.TStructure.t.isLE_of_iso i b
-  have hΦ : (Φ.obj K).IsLE b := (representedAffineAssociated B S hS U).isLE_mapDerivedCategory K b
+  have hΦ : (Φ.obj K).IsLE b :=
+    DCAG.Homology.isLE_mapDerivedCategory_obj (representedAffineAssociated B S hS U) K b
   refine ⟨b, (key b).1 fun N j hj ↦ ?_⟩
   rcases not_and_or.1 hj with hj | hj
   · exact h.of_iso B S hS e.symm N j (not_le.1 hj)

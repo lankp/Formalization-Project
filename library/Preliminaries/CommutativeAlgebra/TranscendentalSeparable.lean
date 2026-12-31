@@ -2,20 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/FieldTheory/TranscendentalSeparable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; corrected; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Separable.Defs
+public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
-public import Mathlib.FieldTheory.SeparablyGenerated
-public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.FieldTheory.TranscendentalSeparable
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
-public import Preliminaries.CommutativeAlgebra.Separable.Defs
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
 
 /-!
 # Separably generated field extensions
@@ -24,9 +56,9 @@ Let `K/k` be a finitely generated field extension.
 
 ## Main results
 
-* `separablyGenerated_fg_exists_primitive_transcendence_basis`: if `K/k` is separably generated of
-  transcendence degree `r`, then `K = k(x_1, …, x_{r+1})` with `x_1, …, x_r` a transcendence basis
-  and `x_{r+1}` separable over `k(x_1, …, x_r)`.
+* `exists_isTranscendenceBasis_and_adjoin_eq_top_of_isSeparablyGenerated`: if `K/k` is
+  separably generated of transcendence degree `r`, then `K = k(x_1, …, x_{r+1})` with
+  `x_1, …, x_r` a transcendence basis and `x_{r+1}` separable over `k(x_1, …, x_r)`.
 * `exists_isPurelyInseparable_and_isSeparablyGenerated_of_essFiniteType`: there are finite purely
   inseparable extensions `k'/k` and `K'/K` with `k' ⊆ K'` and `K'/k'` separably generated.
 
@@ -35,8 +67,6 @@ Let `K/k` be a finitely generated field extension.
 * [Stacks Project, Tag 030Q](https://stacks.math.columbia.edu/tag/030Q)
 * [Stacks Project, Tag 04KM](https://stacks.math.columbia.edu/tag/04KM)
 -/
-
-@[expose] public section
 
 @[expose] public section
 
@@ -84,7 +114,7 @@ private theorem isSeparable_of_le_of_coeff_mem {A B : IntermediateField F Ω} (h
   simpa [Polynomial.aeval_def] using minpoly.aeval ↥B x
 
 /-- Adjoining elements separable over an intermediate field `A` creates no inseparability: every
-element of `F(G ∪ A)` is separable over `A` as soon as every element of `G` is. -/
+element of `F(G ∪ A)` is separable over `A` if every element of `G` is. -/
 private theorem isSeparable_of_mem_adjoin_union (A : IntermediateField F Ω) {G : Set Ω}
     (hG : ∀ y ∈ G, IsSeparable ↥A y) {x : Ω} (hx : x ∈ adjoin F (G ∪ (A : Set Ω))) :
     IsSeparable ↥A x := by
@@ -116,13 +146,8 @@ private theorem exists_finset_subset_mem_adjoin_union (P V : Set Ω) {x : Ω}
   obtain ⟨T, hTP, hT⟩ := exists_finset_of_mem_adjoin (F := ↥(adjoin F V)) hx
   exact ⟨T, hTP, by rw [Set.union_comm, ← adjoin_adjoin_left]; exact hT⟩
 
-/-- **Finite descent of separability.** If `x` is separable over the subextension of `Ω/F`
-generated by `P ∪ V`, then it is already separable over the one generated by `T ∪ V` for some
-finite `T ⊆ P`: only the finitely many coefficients of the minimal polynomial of `x` occur, and
-each of them needs only finitely much of `P`.
-
-This is the step that makes the base field `k'` of [stacks, 04KM] *finite* over `k`, `P` being
-the perfect closure of `k` in `Ω`, which is infinite over `k` in general. -/
+/-- If `x` is separable over `F(P ∪ V)`, then it is separable over `F(T ∪ V)` for some finite
+`T ⊆ P`. -/
 private theorem exists_finset_subset_isSeparable_adjoin_union (P V : Set Ω) {x : Ω}
     (hx : IsSeparable ↥(adjoin F (P ∪ V)) x) :
     ∃ T : Finset Ω, (T : Set Ω) ⊆ P ∧ IsSeparable ↥(adjoin F ((T : Set Ω) ∪ V)) x := by
@@ -138,14 +163,6 @@ private theorem exists_finset_subset_isSeparable_adjoin_union (P V : Set Ω) {x 
   · exact hT i hi
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by simpa using hi)]
     simp
-
-/-- A generating set of an intermediate field generates it as an extension in its own right. -/
-private theorem adjoin_preimage_val_eq_top (M : IntermediateField F Ω) {S : Set Ω}
-    (hS : adjoin F S = M) : adjoin F (Subtype.val ⁻¹' S : Set ↥M) = ⊤ := by
-  have hsub : S ⊆ Set.range (Subtype.val : ↥M → Ω) :=
-    fun x hx ↦ ⟨⟨x, hS ▸ subset_adjoin F S hx⟩, rfl⟩
-  refine lift_injective M ?_
-  rw [lift_adjoin, lift_top, Set.image_preimage_eq_of_subset hsub, hS]
 
 /-- Separability of an element of an intermediate field `M` over a subextension `D` of `M` is the
 separability of the underlying element of the ambient field over the lift of `D`. -/
@@ -211,6 +228,59 @@ private theorem finiteDimensional_adjoin_preimage_of_subset_perfectClosure
 
 end Tower
 
+/-- For a finite set `g` in a perfect field `Ω` and the perfect closure `P` of `k` in `Ω` the field
+`P(g)` has a finite separating transcendence basis over `P`, and this is algebraically independent
+over `k`. -/
+private theorem exists_separating_basis_adjoin_perfectClosure (k : Type*) {Ω : Type*} [Field k]
+    [Field Ω] [Algebra k Ω] [PerfectField Ω] (g : Finset Ω) :
+    ∃ s : Finset Ω, (s : Set Ω) ⊆ adjoin k ((perfectClosure k Ω : Set Ω) ∪ g) ∧
+      AlgebraicIndependent k ((↑) : s → Ω) ∧
+      ∀ x ∈ adjoin k ((perfectClosure k Ω : Set Ω) ∪ g),
+        IsSeparable ↥(adjoin k ((perfectClosure k Ω : Set Ω) ∪ s)) x := by
+  classical
+  let P := perfectClosure k Ω
+  let M := adjoin P (g : Set Ω)
+  obtain ⟨s, hs, hsep⟩ := exists_isTranscendenceBasis_and_isSeparable_of_perfectField P M
+  have hs' : ((s.image Subtype.val : Finset Ω) : Set Ω) = Subtype.val '' (s : Set M) :=
+    Finset.coe_image
+  have hM {x : Ω} : x ∈ adjoin k ((P : Set Ω) ∪ g) ↔ x ∈ M := by
+    rw [← restrictScalars_adjoin k P, mem_restrictScalars]
+  refine ⟨s.image Subtype.val, ?_, ?_, fun x hx ↦ ?_⟩
+  · rw [hs']
+    rintro _ ⟨y, -, rfl⟩
+    exact hM.mpr y.2
+  · have h : AlgebraicIndependent P ((↑) : Subtype.val '' (s : Set M) → Ω) :=
+      (hs.1.map' (f := M.val) Subtype.val_injective).image
+    rw [← hs'] at h
+    exact h.restrictScalars (FaithfulSMul.algebraMap_injective k P)
+  · have h : IsSeparable ↥(lift (adjoin P (s : Set M))) x :=
+      (isSeparable_lift_iff _ _).mpr (Algebra.IsSeparable.isSeparable _ (⟨x, hM.mp hx⟩ : M))
+    rw [lift_adjoin, ← hs'] at h
+    rw [← restrictScalars_adjoin k P]
+    exact h
+
+/-- Let `s` lie in `F(P ∪ g)` and let `g` be separable over `F(P ∪ s)`, for finite sets `s` and `g`.
+Then the same holds for a finite part of `P`. -/
+private theorem exists_finset_subset_and_isSeparable {F Ω : Type*} [Field F] [Field Ω] [Algebra F Ω]
+    {P : Set Ω} {s g : Finset Ω} (hs : (s : Set Ω) ⊆ adjoin F (P ∪ g))
+    (hg : ∀ y ∈ g, IsSeparable ↥(adjoin F (P ∪ s)) y) :
+    ∃ T : Finset Ω, (T : Set Ω) ⊆ P ∧ (s : Set Ω) ⊆ adjoin F ((T : Set Ω) ∪ g) ∧
+      ∀ y ∈ g, IsSeparable ↥(adjoin F ((T : Set Ω) ∪ s)) y := by
+  classical
+  obtain ⟨T₁, hT₁P, hT₁⟩ := exists_finset_subset_forall_of_monotone (P := P) (s := g)
+    (p := fun T y ↦ IsSeparable ↥(adjoin F ((T : Set Ω) ∪ s)) y)
+    (fun h _ hy ↦ isSeparable_of_le (adjoin_union_mono_left h s) hy)
+    fun y hy ↦ exists_finset_subset_isSeparable_adjoin_union P s (hg y hy)
+  obtain ⟨T₂, hT₂P, hT₂⟩ := exists_finset_subset_forall_of_monotone (P := P) (s := s)
+    (p := fun T z ↦ z ∈ adjoin F ((T : Set Ω) ∪ g))
+    (fun h _ hz ↦ adjoin_union_mono_left h g hz)
+    fun z hz ↦ exists_finset_subset_mem_adjoin_union P g (hs hz)
+  refine ⟨T₁ ∪ T₂, ?_, fun z hz ↦ ?_, fun y hy ↦ ?_⟩
+  · rw [Finset.coe_union]
+    exact Set.union_subset hT₁P hT₂P
+  · exact adjoin_union_mono_left Finset.subset_union_right _ (hT₂ z hz)
+  · exact isSeparable_of_le (adjoin_union_mono_left Finset.subset_union_left _) (hT₁ y hy)
+
 /-- The mathematical content of [stacks, 04KM], at the level of intermediate fields of `Ω/k`:
 finitely many elements `T` of the perfect closure of `k` in `Ω` suffice, in the sense that the
 compositum `K(T)` has a separating transcendence basis over `k(T)`. -/
@@ -221,82 +291,41 @@ private theorem exists_finset_subset_perfectClosure_isTranscendenceBasis_isSepar
       s ⊆ (adjoin K (T : Set Ω) : Set Ω) ∧ AlgebraicIndependent k ((↑) : s → Ω) ∧
       ∀ x ∈ adjoin K (T : Set Ω), IsSeparable ↥(adjoin k ((T : Set Ω) ∪ s)) x := by
   classical
-  set P : IntermediateField k Ω := perfectClosure k Ω
-  -- a finite generating set `G` of the image of `K` in `Ω`
-  obtain ⟨g, hg⟩ := IntermediateField.fg_top k K
-  set G : Set Ω := (IsScalarTower.toAlgHom k K Ω) '' (g : Set K) with hG
-  have hKΩadj : Set.range (algebraMap K Ω) ⊆ (adjoin k G : Set Ω) := by
-    rintro y ⟨z, rfl⟩
-    have hmap : (adjoin k (g : Set K)).map (IsScalarTower.toAlgHom k K Ω) = adjoin k G := by
-      rw [adjoin_map, hG]
-    rw [← hmap]
-    exact ⟨z, by rw [hg]; exact mem_top, rfl⟩
-  -- the compositum `M = P(K)`, finitely generated over the perfect field `P`
-  set M : IntermediateField ↥P Ω := adjoin ↥P G
-  have hKΩM : Set.range (algebraMap K Ω) ⊆ (M : Set Ω) := fun y hy ↦
-    (adjoin_le_iff.mpr (subset_adjoin ↥P G) : adjoin k G ≤ restrictScalars k M) (hKΩadj hy)
-  have hMfg : Algebra.EssFiniteType ↥P ↥M := by
-    rw [← IntermediateField.fg_top_iff]
-    exact IntermediateField.fg_def.mpr ⟨Subtype.val ⁻¹' G,
-      ((g.finite_toSet.image _).preimage Subtype.val_injective.injOn),
-      adjoin_preimage_val_eq_top M rfl⟩
-  obtain ⟨s₀, hb, hsep0⟩ := exists_isTranscendenceBasis_and_isSeparable_of_perfectField ↥P ↥M
-  set sF : Finset Ω := s₀.image Subtype.val with hsF
-  set s : Set Ω := (sF : Set Ω) with hs
-  have hsimg : s = Subtype.val '' (s₀ : Set ↥M) := by simp [hs, hsF]
-  have hsM : s ⊆ (M : Set Ω) := by rw [hsimg]; rintro _ ⟨y, -, rfl⟩; exact y.2
-  -- the separating transcendence basis of `M/P` is algebraically independent over `k`
-  have hind : AlgebraicIndependent k ((↑) : s → Ω) := by
-    have h : AlgebraicIndependent ↥P ((↑) : s → Ω) := by
-      rw [hsimg]
-      exact (hb.1.map' (f := M.val) Subtype.val_injective).image
-    exact h.restrictScalars (FaithfulSMul.algebraMap_injective k ↥P)
-  -- and `M` is separable over `k(P ∪ s)`, read inside `Ω`
-  have hsepQ : ∀ x ∈ M, IsSeparable ↥(adjoin k ((P : Set Ω) ∪ s)) x := by
-    intro x hx
-    have h : IsSeparable ↥(lift (adjoin ↥P (s₀ : Set ↥M))) x :=
-      (isSeparable_lift_iff _ _).mpr (Algebra.IsSeparable.isSeparable _ (⟨x, hx⟩ : ↥M))
-    rw [lift_adjoin, ← hsimg] at h
-    rw [← restrictScalars_adjoin k P s]
-    exact h
-  -- finitely much of `P` makes the generators of `K` separable, and puts `s` inside `K(T)`
-  obtain ⟨T₁, hT₁P, hT₁⟩ := exists_finset_subset_forall_of_monotone (P := (P : Set Ω))
-    (p := fun T y ↦ IsSeparable ↥(adjoin k ((T : Set Ω) ∪ s)) (algebraMap K Ω y))
-    (fun hTT' _ hy ↦ isSeparable_of_le (adjoin_union_mono_left hTT' s) hy) (s := g)
-    (fun y _ ↦ exists_finset_subset_isSeparable_adjoin_union _ s (hsepQ _ (hKΩM ⟨y, rfl⟩)))
-  obtain ⟨T₂, hT₂P, hT₂⟩ := exists_finset_subset_forall_of_monotone (P := (P : Set Ω))
-    (p := fun T z ↦ z ∈ adjoin k ((T : Set Ω) ∪ G))
-    (fun hTT' _ hz ↦ adjoin_union_mono_left hTT' G hz) (s := sF)
-    (fun z hz ↦ exists_finset_subset_mem_adjoin_union _ G
-      (by rw [← restrictScalars_adjoin k P G]; exact hsM (by simpa [hs] using hz)))
-  set T : Finset Ω := T₁ ∪ T₂ with hT
-  have hT₁T : T₁ ⊆ T := Finset.subset_union_left
-  have hT₂T : T₂ ⊆ T := Finset.subset_union_right
-  refine ⟨T, s, ?_, ?_, hind, ?_⟩
-  · rw [hT, Finset.coe_union]
-    exact Set.union_subset hT₁P hT₂P
-  · -- the transcendence basis lies in `K(T)`
-    have h : adjoin k ((T₂ : Set Ω) ∪ G) ≤ restrictScalars k (adjoin K (T : Set Ω)) := by
-      rw [adjoin_le_iff]
-      refine Set.union_subset (fun y hy ↦ subset_adjoin K _ (Finset.coe_subset.mpr hT₂T hy))
-        (fun y hy ↦ ?_)
-      obtain ⟨w, -, rfl⟩ := hy
-      exact algebraMap_mem _ w
-    exact fun z hz ↦ h (hT₂ z (by simpa [hs] using hz))
-  · -- everything in `K(T)` is separable over `k(T)(s)`
-    set A : IntermediateField k Ω := adjoin k ((T : Set Ω) ∪ s)
-    have hgen : ∀ y ∈ G, IsSeparable ↥A y := by
-      rintro y ⟨w, hw, rfl⟩
-      exact isSeparable_of_le (adjoin_union_mono_left hT₁T s) (hT₁ w hw)
-    have h : adjoin k (Set.range (algebraMap K Ω) ∪ (T : Set Ω))
-        ≤ adjoin k (G ∪ (A : Set Ω)) := by
-      rw [adjoin_le_iff]
-      exact Set.union_subset (fun y hy ↦ adjoin.mono k G _ Set.subset_union_left (hKΩadj hy))
-        (fun y hy ↦ subset_adjoin k _ (Or.inr (subset_adjoin k _ (Or.inl hy))))
-    intro x hx
-    refine isSeparable_of_mem_adjoin_union A hgen (h ?_)
-    rw [← restrictScalars_adjoin_base (k := k) (T : Set Ω)]
-    exact hx
+  -- a finite generating set `g` of the image of `K` in `Ω`
+  obtain ⟨g₀, hg₀⟩ := IntermediateField.fg_top k K
+  let g : Finset Ω := g₀.image (algebraMap K Ω)
+  have hg : adjoin k (Set.range (algebraMap K Ω)) = adjoin k (g : Set Ω) := by
+    have h := adjoin_map k (g₀ : Set K) (IsScalarTower.toAlgHom k K Ω)
+    rw [hg₀, ← AlgHom.fieldRange_eq_map] at h
+    rw [Finset.coe_image]
+    exact (adjoin_self k (IsScalarTower.toAlgHom k K Ω).fieldRange).trans h
+  obtain ⟨s, hs, hind, hsep⟩ := exists_separating_basis_adjoin_perfectClosure k g
+  obtain ⟨T, hTP, hsT, hgT⟩ := exists_finset_subset_and_isSeparable hs fun y hy ↦
+    hsep y (subset_adjoin k _ (Or.inr hy))
+  have hKT : restrictScalars k (adjoin K (T : Set Ω)) = adjoin k ((T : Set Ω) ∪ g) := by
+    rw [restrictScalars_adjoin_base, adjoin_union, hg, ← adjoin_union, Set.union_comm]
+  refine ⟨T, s, hTP, fun z hz ↦ hKT.ge (hsT hz), hind, fun x hx ↦ ?_⟩
+  refine isSeparable_of_mem_adjoin_union _ hgT (adjoin_le_iff.mpr ?_ (hKT.le hx))
+  exact Set.union_subset (fun y hy ↦ subset_adjoin k _ (Or.inr (subset_adjoin k _ (Or.inl hy))))
+    (fun y hy ↦ subset_adjoin k _ (Or.inl hy))
+
+/-- Let `T` and `s` be subsets of an intermediate field `M` of `Ω/K` that is separable over
+`k(T ∪ s)`, for a subfield `k` of `K`. Then `M` is separable over `k(T)(s)`, read inside `M`. -/
+private theorem isSeparable_adjoin_adjoin_preimage {k K Ω : Type*} [Field k] [Field K] [Field Ω]
+    [Algebra k K] [Algebra k Ω] [Algebra K Ω] [IsScalarTower k K Ω] (M : IntermediateField K Ω)
+    {T s : Set Ω} (hT : T ⊆ M) (hs : s ⊆ M)
+    (hsep : ∀ x ∈ M, IsSeparable ↥(adjoin k (T ∪ s)) x) :
+    Algebra.IsSeparable ↥(adjoin ↥(adjoin k (Subtype.val ⁻¹' T : Set M))
+      (Subtype.val ⁻¹' s : Set M)) M := by
+  have hlift : lift (F := restrictScalars k M)
+      (adjoin k (Subtype.val ⁻¹' T ∪ Subtype.val ⁻¹' s : Set M)) = adjoin k (T ∪ s) := by
+    refine (lift_adjoin k (restrictScalars k M) _).trans (congrArg (adjoin k) ?_)
+    have h : T ∪ s ⊆ Set.range (Subtype.val : M → Ω) :=
+      fun x hx ↦ ⟨⟨x, Set.union_subset hT hs hx⟩, rfl⟩
+    exact Set.image_preimage_eq_of_subset h
+  refine ⟨fun x ↦ ?_⟩
+  have h := (isSeparable_lift_iff _ _).mp (isSeparable_of_le hlift.ge (hsep x x.2))
+  exact isSeparable_of_le (adjoin_adjoin_left k _ _).ge h
 
 /-- The mathematical content of [stacks, 04KM]: for a finitely generated field extension `K/k`
 inside a perfect field `Ω`, finitely many elements `T` of the perfect closure of `k` in `Ω`
@@ -311,57 +340,23 @@ private theorem exists_finset_subset_perfectClosure_isSeparablyGenerated
   obtain ⟨T, s, hTP, hsK, hind, hsep⟩ :=
     exists_finset_subset_perfectClosure_isTranscendenceBasis_isSeparable k K Ω
   refine ⟨T, hTP, ?_⟩
-  set K' : IntermediateField K Ω := adjoin K (T : Set Ω)
-  set S : Set ↥K' := Subtype.val ⁻¹' (T : Set Ω)
-  set σ : Set ↥K' := Subtype.val ⁻¹' s
-  set k' : IntermediateField k ↥K' := adjoin k S
-  have hrange : Set.range (Subtype.val : ↥K' → Ω) = (K' : Set Ω) := Subtype.range_coe
-  have himT : Subtype.val '' S = (T : Set Ω) :=
-    Set.image_preimage_eq_of_subset (by rw [hrange]; exact subset_adjoin K _)
-  have himσ : Subtype.val '' σ = s :=
-    Set.image_preimage_eq_of_subset (by rw [hrange]; exact hsK)
-  -- `k'` is finite, hence algebraic, over `k`
-  have hfin : FiniteDimensional k ↥k' :=
+  let K' : IntermediateField K Ω := adjoin K (T : Set Ω)
+  let k' : IntermediateField k K' := adjoin k (Subtype.val ⁻¹' (T : Set Ω))
+  have : FiniteDimensional k k' :=
     finiteDimensional_adjoin_preimage_of_subset_perfectClosure k K' hTP
-  have halg : Algebra.IsAlgebraic k ↥k' := Algebra.IsAlgebraic.of_finite k ↥k'
-  -- the lift of `k'(σ)` to `Ω` is `k(T)(s)`
-  have hliftk' : lift (F := restrictScalars k K') k' = adjoin k (T : Set Ω) :=
-    (lift_adjoin k (restrictScalars k K') S).trans (congrArg (adjoin k) himT)
-  have hc : Subtype.val '' (k' : Set ↥K')
-      = ((adjoin k (T : Set Ω) : IntermediateField k Ω) : Set Ω) := by rw [← hliftk']; rfl
-  have hEq : adjoin k (Subtype.val '' ((k' : Set ↥K') ∪ σ)) = adjoin k ((T : Set Ω) ∪ s) := by
-    rw [Set.image_union, himσ, hc, adjoin_union, adjoin_self, ← adjoin_union]
-  have hliftR : lift (F := restrictScalars k K') (adjoin k ((k' : Set ↥K') ∪ σ))
-      = adjoin k ((T : Set Ω) ∪ s) :=
-    (lift_adjoin k (restrictScalars k K') ((k' : Set ↥K') ∪ σ)).trans hEq
-  -- separability of `K'` over `k'(σ)`, transported from `Ω`
-  have hsepR : Algebra.IsSeparable ↥(adjoin ↥k' σ) ↥K' := by
-    refine ⟨fun x ↦ ?_⟩
-    have h : IsSeparable ↥(adjoin k ((k' : Set ↥K') ∪ σ)) x := (isSeparable_lift_iff _ _).mp
-      (isSeparable_of_le (le_of_eq hliftR.symm) (hsep (x : Ω) x.2))
-    exact isSeparable_of_le (le_of_eq (restrictScalars_adjoin k k' σ).symm) h
-  -- and `σ` is a transcendence basis of `K'` over `k'`
-  have hindK' : AlgebraicIndependent k ((↑) : σ → ↥K') := by
-    refine AlgebraicIndependent.of_comp (K'.val.restrictScalars k) ?_
-    let e : σ ≃ s :=
-      { toFun := fun z ↦ ⟨((z : ↥K') : Ω), z.2⟩
-        invFun := fun z ↦ ⟨⟨(z : Ω), hsK z.2⟩, z.2⟩
-        left_inv := fun _ ↦ rfl
-        right_inv := fun _ ↦ rfl }
-    exact hind.comp e e.injective
+  have hind' : AlgebraicIndependent k ((↑) : (Subtype.val ⁻¹' s : Set K') → K') := by
+    refine .of_comp (K'.val.restrictScalars k) ?_
+    exact hind.comp (fun z : (Subtype.val ⁻¹' s : Set K') ↦ (⟨z.1.1, z.2⟩ : s))
+      fun _ _ h ↦ Subtype.ext (Subtype.ext (Subtype.mk.inj h))
   exact isSeparablyGenerated_of_algebraicIndependent
-    ((Algebra.IsAlgebraic.algebraicIndependent_iff k ↥k').mp hindK') hsepR
+    ((Algebra.IsAlgebraic.algebraicIndependent_iff k k').mp hind')
+    (isSeparable_adjoin_adjoin_preimage K' (subset_adjoin K _) hsK hsep)
 
-/-- **Stacks 04KM.** Let `K/k` be a finitely generated field extension and let `Ω/K` be a perfect
-field extension. Then inside `Ω` there is a diagram
-```
-K  →  K'
-↑     ↑
-k  →  k'
-```
-with `k'/k` and `K'/K` finite purely inseparable and `K'/k'` separably generated. -/
+/-- Let `K/k` be a finitely generated field extension and let `Ω/K` be perfect. In `Ω` there are
+finite purely inseparable extensions `k'/k` and `K'/K` with `k' ⊆ K'` and `K'/k'` separably
+generated. -/
 @[stacks 04KM]
-public theorem _root_.exists_isPurelyInseparable_and_isSeparablyGenerated_of_essFiniteType
+theorem _root_.exists_isPurelyInseparable_and_isSeparablyGenerated_of_essFiniteType
     (k K Ω : Type*) [Field k] [Field K] [Field Ω] [Algebra k K] [Algebra k Ω] [Algebra K Ω]
     [IsScalarTower k K Ω] [PerfectField Ω] [Algebra.EssFiniteType k K] :
     ∃ (K' : IntermediateField K Ω) (k' : IntermediateField k ↥K'),
@@ -388,129 +383,37 @@ public theorem _root_.exists_isPurelyInseparable_and_isSeparablyGenerated_of_ess
 
 end DCAG.FieldTheory.SeparatingBaseChange
 
-end
-
-@[expose] public section
-
-end
-
-end
-
-@[expose] public section
--- Definition 1 (Algebraic independence / transcendence basis). A subset
--- `S ⊆ K` is algebraically independent over `k` if the `k`-algebra map
--- `k[X_s : s ∈ S] → K`, `X_s ↦ s`, is injective. A transcendence basis of
--- `K` over `k` is an algebraically independent subset over which `K` is
--- algebraic. In Mathlib this is `IsTranscendenceBasis k x`, stated for an
--- indexing function `x : ι → K` (algebraic independence forces `x` injective).
--- The transcendence degree `trdeg_k(K)` is the cardinality of any transcendence
--- basis; in Mathlib it is `Algebra.trdeg k K : Cardinal`.
---
--- Definition 2 (Finitely generated field extension). `K/k` is finitely
--- generated if there exist finitely many `α_1, ..., α_n ∈ K` with
--- `K = k(α_1, ..., α_n)`. In Mathlib this is `(⊤ : IntermediateField k K).FG`.
---
--- Definition 3 (Separable algebraic element / extension). For `α` algebraic
--- over `F`, `α` is separable over `F` if its minimal polynomial has no repeated
--- roots. In Mathlib the per-element predicate is `IsSeparable F α`, and the
--- extension predicate is `Algebra.IsSeparable F E`.
---
--- Definition 4 (Separably generated field extension, Stacks 030O). `K/k` is
--- separably generated over `k` if there exists a transcendence basis of `K`
--- over `k` such that `K` is a separable algebraic extension of the subfield
--- generated by that basis. In Mathlib this is `Algebra.IsSeparablyGenerated k K`,
--- stated for a subset of `K`.
--- Its reference to SGA 1, II 5.6, stands in
--- `Preliminaries/CommutativeAlgebra/Separable/Defs.lean`.
-
-/-- Stacks 030Q (Lemma 10.42.3). If `K/k` is separably generated and finitely
-generated, with transcendence degree `r`, then there are `x_1, ..., x_{r+1} ∈ K`
-(here packaged as `x : Fin (r+1) → K`) such that:
-
-1. `x_1, ..., x_r` (the entries `x i.castSucc`) form a transcendence basis of
-   `K` over `k`;
-2. `K = k(x_1, ..., x_{r+1})` (the adjoin of the whole tuple is `⊤`); and
-3. `x_{r+1}` (the entry `x (Fin.last r)`) is separable over the subfield
-   `k(x_1, ..., x_r)` generated by the first `r` entries. -/
+/-- Let `K/k` be finitely generated, separably generated and of transcendence degree `r`. Then
+`K = k(x_1, …, x_{r+1})` with a transcendence basis `x_1, …, x_r` and `x_{r+1}` separable over
+`k(x_1, …, x_r)`. -/
 @[stacks 030Q]
-theorem separablyGenerated_fg_exists_primitive_transcendence_basis
-    (k K : Type*) [Field k] [Field K] [Algebra k K]
-    [hsep : Algebra.IsSeparablyGenerated k K]
+theorem exists_isTranscendenceBasis_and_adjoin_eq_top_of_isSeparablyGenerated
+    (k K : Type*) [Field k] [Field K] [Algebra k K] [Algebra.IsSeparablyGenerated k K]
     (hfg : (⊤ : IntermediateField k K).FG)
     (r : ℕ) (hr : Algebra.trdeg k K = r) :
     ∃ x : Fin (r + 1) → K,
-      IsTranscendenceBasis k (fun i : Fin r => x i.castSucc) ∧
+      IsTranscendenceBasis k (fun i : Fin r ↦ x i.castSucc) ∧
       IntermediateField.adjoin k (Set.range x) = ⊤ ∧
       IsSeparable
-        (↥(IntermediateField.adjoin k (Set.range (fun i : Fin r => x i.castSucc))))
+        (↥(IntermediateField.adjoin k (Set.range (fun i : Fin r ↦ x i.castSucc))))
         (x (Fin.last r)) := by
-  classical
-  -- Unpack the separably-generated hypothesis.
-  obtain ⟨s, hxTB, hxSep⟩ := hsep
-  -- The transcendence basis `s` has cardinality `r`.
-  have hcard : Cardinal.mk s = r := hxTB.cardinalMk_eq_trdeg.trans hr
-  -- Hence a bijection `e : s ≃ Fin r`.
-  obtain ⟨e⟩ : Nonempty (s ≃ Fin r) := by
-    rw [Cardinal.mk_eq_nat_iff] at hcard; exact hcard
-  -- Reindex the basis to be indexed by `Fin r`.
-  set y : Fin r → K := (↑) ∘ e.symm with hy
-  have hyTB : IsTranscendenceBasis k y := (isTranscendenceBasis_equiv e.symm).mpr hxTB
-  have hrange : Set.range y = s := by
-    rw [hy, EquivLike.range_comp, Subtype.range_coe]
-  -- The intermediate field generated by the transcendence basis.
-  set F : IntermediateField k K := IntermediateField.adjoin k (Set.range y) with hF
-  have hFeq : F = IntermediateField.adjoin k s := by rw [hF, hrange]
-  -- `K` is algebraic over `F`.
-  have halg : Algebra.IsAlgebraic F K := by
-    rw [hF]; exact hyTB.isAlgebraic_field
-  have hAlgInt : Algebra.IsIntegral F K := Algebra.isAlgebraic_iff_isIntegral.mp halg
-  -- `K` is separable over `F`.
-  have hSepInst : Algebra.IsSeparable F K := by rw [hFeq]; exact hxSep
-  -- `K` is finite-dimensional over `F`, using finite generation of `K/k`.
-  have hfin : FiniteDimensional F K := by
-    obtain ⟨S, hS⟩ := hfg
-    -- `K` is generated over `F` by the same finite set.
-    have hStop : IntermediateField.adjoin F (↑S : Set K) = ⊤ := by
-      rw [eq_top_iff]
-      intro z _
-      have hz : z ∈ IntermediateField.adjoin k (↑S : Set K) := by rw [hS]; trivial
-      have hle : IntermediateField.adjoin k (↑S : Set K)
-          ≤ (IntermediateField.adjoin F (↑S : Set K)).restrictScalars k := by
-        rw [IntermediateField.adjoin_le_iff]
-        exact IntermediateField.subset_adjoin F (↑S : Set K)
-      exact hle hz
-    have hInteg : ∀ z ∈ (↑S : Set K), IsIntegral F z :=
-      fun z _ => Algebra.IsIntegral.isIntegral z
-    have hfd : FiniteDimensional F ↥(IntermediateField.adjoin F (↑S : Set K)) :=
-      IntermediateField.finiteDimensional_adjoin hInteg
-    rw [hStop] at hfd
-    exact IntermediateField.topEquiv.toLinearEquiv.finiteDimensional
-  -- Primitive element theorem: `K = F⟮θ⟯` for some `θ`.
+  obtain ⟨s, hs, hsep⟩ := Algebra.IsSeparablyGenerated.isSeparable (k := k) (K := K)
+  let x : s → K := (↑)
+  have hx : IsTranscendenceBasis k x := hs
+  have : Algebra.IsSeparable (IntermediateField.adjoin k (Set.range x)) K := by
+    rwa [Subtype.range_coe]
+  have hcard := hx.lift_cardinalMk_eq_trdeg
+  rw [hr, Cardinal.lift_natCast, Cardinal.lift_eq_nat_iff] at hcard
+  obtain ⟨e⟩ := Cardinal.mk_eq_nat_iff.mp hcard
+  let F := IntermediateField.adjoin k (Set.range x)
+  have : Algebra.EssFiniteType k K := IntermediateField.fg_top_iff.mp hfg
+  have : Algebra.EssFiniteType F K := .of_comp k F K
+  have : FiniteDimensional F K := Algebra.finite_of_essFiniteType_of_isAlgebraic
   obtain ⟨θ, hθ⟩ := Field.exists_primitive_element F K
-  -- Assemble the `(r+1)`-tuple by appending `θ`.
-  refine ⟨(Fin.snoc y θ : Fin (r + 1) → K), ?_, ?_, ?_⟩
-  · -- First `r` entries are exactly `y`, a transcendence basis.
-    have : (fun i : Fin r => (Fin.snoc y θ : Fin (r + 1) → K) i.castSucc) = y := by
-      funext i; simp [Fin.snoc_castSucc]
-    rw [this]; exact hyTB
-  · -- The whole tuple generates `K`.
-    have hrng : Set.range (Fin.snoc y θ : Fin (r + 1) → K) = Set.range y ∪ {θ} := by
-      rw [Fin.range_snoc, Set.insert_eq, Set.union_comm]
-    rw [hrng]
-    -- `adjoin k (range y ∪ {θ}) = restrictScalars k (adjoin F {θ})`.
-    have hcomm := IntermediateField.adjoin_adjoin_left k (Set.range y) {θ}
-    rw [← hcomm, ← hF]
-    -- `adjoin F {θ} = F⟮θ⟯ = ⊤`.
-    rw [show IntermediateField.adjoin F ({θ} : Set K) = (⊤ : IntermediateField F K) from hθ]
-    simp
-  · -- `θ` is separable over the field generated by the first `r` entries.
-    have hbase : (fun i : Fin r => (Fin.snoc y θ : Fin (r + 1) → K) i.castSucc) = y := by
-      funext i; simp [Fin.snoc_castSucc]
-    rw [hbase]
-    simp only [Fin.snoc_last]
-    -- the base field equals `F`.
-    change IsSeparable (↥(IntermediateField.adjoin k (Set.range y))) θ
-    rw [← hF]
-    exact Algebra.IsSeparable.isSeparable' θ
-
-end
+  refine ⟨Fin.snoc (x ∘ e.symm) θ, ?_⟩
+  have hy : (fun i : Fin r ↦ (Fin.snoc (x ∘ e.symm) θ : Fin (r + 1) → K) i.castSucc) = x ∘ e.symm :=
+    funext fun i ↦ Fin.snoc_castSucc ..
+  rw [hy, Fin.snoc_last, Fin.range_snoc, EquivLike.range_comp]
+  refine ⟨(isTranscendenceBasis_equiv e.symm).mpr hx, ?_, Algebra.IsSeparable.isSeparable' θ⟩
+  rw [← Set.union_singleton, ← IntermediateField.adjoin_adjoin_left, hθ,
+    IntermediateField.restrictScalars_top]

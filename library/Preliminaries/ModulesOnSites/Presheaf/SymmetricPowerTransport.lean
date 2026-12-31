@@ -2,29 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/SymmetricPowerTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.SymmetricPower.BaseChange
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.UniversalProperty
 
 /-!
-# Transporting unital homomorphisms out of sectionwise symmetric algebras
+# Comparison of homomorphisms out of the symmetric algebra of a presheaf of modules
 
-A unital homomorphism of graded algebras of presheaves out of the sectionwise symmetric algebra
-`Sym(P)` is determined, on the sections over an object, by its value on degree-one sections.  Two
-such homomorphisms matched in degree one along a ring map and a semilinear map are matched in
-every degree along `Symᵏ` of that map, and bijectivity transfers between them when the ring map and
-the degree-one map are bijective.
+A unital homomorphism of graded algebras out of the symmetric algebra is determined by its values in
+degree one. Two such homomorphisms, over two rings, that are compatible in degree one are compatible
+in every degree.
 
 ## Main results
 
-* `SymPow.symMapIntₛₗ_bijective`: base change of a symmetric power along a ring isomorphism and
-  a bijective semilinear map is bijective.
-* `DCAG.GradedAlgebra.bijective_unitalHom_app_of_transport`: a unital homomorphism out of
-  `Sym(P₁)` is bijective in degree `k` over `X₁` when it corresponds, along such a transport, to
-  one that is.
+* `SymPow.symMapIntₛₗ_bijective`: the symmetric power of a bijective semilinear map along an
+  isomorphism of rings is bijective.
+* `DCAG.GradedAlgebra.bijective_unitalHom_app_of_transport`: of two compatible homomorphisms, one is
+  bijective in degree `k` if the other is.
 -/
 
 @[expose] public section
@@ -101,8 +97,8 @@ variable (g₁ : UnitalHom (_root_.PresheafOfModules.symPowIntGradedAlgebra P₁
         (_root_.PresheafOfModules.Hom.app (_root_.PresheafOfModules.symPowIntGen P₂) X₂ (u s)))
 
 include hmul hone hgen in
-/-- **Unital homomorphisms out of two sectionwise symmetric algebras, matched in degree one, are
-matched in every degree** along the base change `Symᵏ(u)` of the symmetric powers. -/
+/-- Unital homomorphisms out of two sectionwise symmetric algebras, matched in degree one, are
+matched in every degree along the base change `Symᵏ(u)` of the symmetric powers. -/
 theorem unitalHom_app_symMapIntₛₗ (k : ℕ)
     (x : (_root_.PresheafOfModules.symPowInt (k : ℤ) P₁).obj X₁) :
     τ k (_root_.PresheafOfModules.Hom.app (g₁.app k) X₁ x) =
@@ -130,10 +126,8 @@ theorem unitalHom_app_symMapIntₛₗ (k : ℕ)
   exact congrArg (fun f => f x) hLR
 
 include hmul hone hgen in
-/-- **Bijectivity transfers between matched unital homomorphisms** out of two sectionwise symmetric
-algebras: if the ring map and the degree-one map are bijective, the identification `τ` of the
-targets is bijective in degree `k`, and the second homomorphism is bijective in degree `k`, so is
-the first. -/
+/-- Of two unital homomorphisms that are compatible in degree one, the first is bijective in degree
+`k` if the second is and the maps between the rings, modules and targets are bijective. -/
 theorem bijective_unitalHom_app_of_transport (k : ℕ)
     (ψ : (O₂ ⋙ forget₂ CommRingCat RingCat).obj X₂ →+* (O₁ ⋙ forget₂ CommRingCat RingCat).obj X₁)
     (w : P₂.obj X₂ →ₛₗ[ψ] P₁.obj X₁) (h₁ : ∀ r, ψ (φ r) = r) (h₂ : ∀ s, φ (ψ s) = s)

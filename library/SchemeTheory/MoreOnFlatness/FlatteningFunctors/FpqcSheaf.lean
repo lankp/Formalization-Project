@@ -2,38 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/FlatteningFunctors/FpqcSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.Over
 public import SchemeTheory.MoreOnFlatness.FlatteningFunctors.FpqcDescent
 
 /-!
-# The four flattening functors are fpqc sheaves
+# The isomorphism functor is an fpqc sheaf
 
-In the situation of a homomorphism `u : F ⟶ G` of quasi-coherent modules on a scheme `X` over
-`S`, the four subterminal functors recording whether the base change `u_T` is an isomorphism, a
-monomorphism, an epimorphism, or zero satisfy the sheaf condition for the fpqc topology.
-
-Each is a subterminal functor, so the sheaf condition reduces to the reflection statements of
-`SchemeTheory.MoreOnFlatness.FlatteningFunctors.FpqcDescent`: a compatible family of
-sections over an fpqc covering is exactly the assertion that the condition holds over every
-member of the covering, and amalgamation is the reflection.
+Let `X` be a scheme over `S` and `u : F ⟶ G` a homomorphism of quasi-coherent
+`𝒪_X`-modules.  The functor on schemes over `S` that says whether the inverse image of `u` on
+`X ×_S T` is an isomorphism is a sheaf for the fpqc topology.
 
 ## Main results
 
-* `DCAG.Flatness.ModuleMapBaseChangeSituation.isomorphismFunctor_isSheaf_fpqc`,
-  `surjectivityFunctor_isSheaf_fpqc`, `zeroFunctor_isSheaf_fpqc` and
-  `injectivityFunctor_isSheaf_fpqc`.
-
-## Implementation notes
-
-The first three functors are defined on all of `Over S` and the topology is
-`AlgebraicGeometry.Scheme.fpqcTopology.over S`.  The injectivity functor is defined only on the
-subcategory with flat morphisms, so the topology there is the comap of
-`AlgebraicGeometry.Scheme.fpqcPrecoverage` along the inclusion followed by the forgetful functor
-to schemes.
+* `DCAG.Flatness.ModuleMapBaseChangeSituation.isomorphismFunctor_isSheaf_fpqc`
 
 ## References
 
@@ -48,8 +33,8 @@ universe u
 
 namespace DCAG.Flatness.ModuleMapBaseChangeSituation
 
-/-- A subterminal functor on schemes over `S`, given by a predicate that is fpqc local on the base,
-satisfies the sheaf condition for the fpqc topology. -/
+/-- A functor on schemes over `S` with at most one section over each `T`, given by a condition that
+is fpqc local on the base, is a sheaf for the fpqc topology. -/
 private theorem isSheaf_fpqc_of_forall_iff {S : Scheme.{u}} (F : (Over S)ᵒᵖ ⥤ Type)
     (P : Over S → Prop) (toProp : ∀ T, F.obj (op T) → P T)
     (ofProp : ∀ T, P T → F.obj (op T))
@@ -76,8 +61,7 @@ private theorem isSheaf_fpqc_of_forall_iff {S : Scheme.{u}} (F : (Over S)ᵒᵖ 
   exact ⟨ofProp T ((h T 𝒰).2 hlocal), fun _ ↦ subsingleton _ _ _,
     fun _ _ ↦ subsingleton _ _ _⟩
 
-/-- The isomorphism functor of a homomorphism of quasi-coherent modules satisfies the sheaf
-condition for the fpqc topology on schemes over the base. -/
+/-- The isomorphism functor is a sheaf for the fpqc topology on schemes over `S`. -/
 @[stacks 05MJ "iso_fpqc"]
 theorem isomorphismFunctor_isSheaf_fpqc (D : ModuleMapBaseChangeSituation.{u}) :
     Presheaf.IsSheaf (Scheme.fpqcTopology.over D.S) D.isomorphismFunctor :=
@@ -86,5 +70,3 @@ theorem isomorphismFunctor_isSheaf_fpqc (D : ModuleMapBaseChangeSituation.{u}) :
     (fun _ ⟨_⟩ ⟨_⟩ ↦ rfl)
 
 end DCAG.Flatness.ModuleMapBaseChangeSituation
-
-end

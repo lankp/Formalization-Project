@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjBridge/Algebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,50 +10,23 @@ public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 
 /-!
-# Sheaf-level graded algebras over a scheme
+# Sheaves of graded algebras over a scheme
 
-A quasi-coherent graded `𝒪_S`-algebra, in the sheaf-theoretic form of Situation 01NN: an
-integer-indexed family of quasi-coherent `𝒪_S`-modules, an `𝒪_S`-bilinear multiplication
-raising degrees additively, a global unit in degree `0`, associativity, commutativity and
-unitality, and vanishing in negative degrees.
+A quasi-coherent graded `𝒪_S`-algebra as in [Stacks, Tag 01NN]: a family of quasi-coherent
+`𝒪_S`-modules indexed by the integers and zero in negative degrees, with a bilinear multiplication
+which adds degrees and is associative, commutative and unital.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafBilinearMap`: an `𝒪_S`-bilinear map of
-  `𝒪_S`-modules, recorded on the sections over each open together with its naturality.
-* `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra`: the input of the bridge.
-
-## Implementation notes
-
-The homogeneous pieces are objects of `AlgebraicGeometry.Scheme.Modules`, i.e. sheaves of
-modules over `S.ringCatSheaf` on the site of opens of `S`; this is the shape in which Mathlib
-states quasi-coherence (`SheafOfModules.IsQuasicoherent`) and the shape in which this repository
-states the localization property of the sections of a quasi-coherent module
-(`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.isLocalizedModule_restrictₗ`). Sections are
-written with the `Γ(M, U)` notation of `AlgebraicGeometry.Scheme.Modules.presheaf`, indexed by
-an open of `S` rather than by an object of `(Opens S)ᵒᵖ`, and restriction is indexed by an
-inclusion `U ≤ V` of opens rather than by a morphism of the opposite category.
-
-The unit is recorded as a restriction-compatible family of local sections, `one` together with
-`one_res`. That is exactly the unfolding of `PresheafOfModules.sections`, and it avoids naming
-the `val` projection of a sheaf of modules through the type synonym
-`AlgebraicGeometry.Scheme.Modules`, which is a `def` with its own category instance and so is
-not transparent to instance search.
-
-Associativity, unitality and commutativity are heterogeneous equalities: their two sides live in
-the pieces of degrees that agree only propositionally, `(i + j) + k` against `i + (j + k)`,
-`0 + i` against `i`, and `i + j` against `j + i`.
+* `SheafBilinearMap`: an `𝒪_S`-bilinear map of `𝒪_S`-modules, as bilinear maps on the sections over
+  each open of `S` which commute with restriction.
+* `SheafGradedAlgebra`: a commutative, nonnegatively graded, quasi-coherent `𝒪_S`-algebra, as a
+  family of modules with a bilinear multiplication and a unit.
 
 ## References
 
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
-
-## Not done here
-
-Nothing is proved in this file; it fixes the input vocabulary of the bridge. Morphisms of
-sheaf-level graded algebras, which Tag 0FQW also defines, are not needed by Situation 01NN and
-are not introduced.
 -/
 
 @[expose] public section
@@ -66,10 +39,9 @@ universe u
 
 variable {S : Scheme.{u}}
 
-/-- An `𝒪_S`-bilinear map of `𝒪_S`-modules, recorded on the sections over each open of `S`.
-The last field is naturality: the map commutes with the restriction maps of the three modules.
--/
-public structure SheafBilinearMap (M N P : S.Modules) where
+/-- An `𝒪_S`-bilinear map of `𝒪_S`-modules, as bilinear maps on the sections over each open of `S`
+which commute with restriction. -/
+structure SheafBilinearMap (M N P : S.Modules) where
   /-- The bilinear map on sections over an open. -/
   app (U : S.Opens) : Γ(M, U) →+ Γ(N, U) →+ Γ(P, U)
   /-- Linearity in the first variable. -/
@@ -83,12 +55,10 @@ public structure SheafBilinearMap (M N P : S.Modules) where
     P.presheaf.map (homOfLE h).op (app V x y) =
       app U (M.presheaf.map (homOfLE h).op x) (N.presheaf.map (homOfLE h).op y)
 
-/-- A commutative, nonnegatively graded, quasi-coherent graded `𝒪_S`-algebra, given as a family
-of sheaves of modules with an `𝒪_S`-bilinear multiplication and a global unit.
-
-This is the sheaf-level data of Situation 01NN. -/
-@[stacks 01NN "the situation datum, on the sheaf-level bilinear-multiplication substrate"]
-public structure SheafGradedAlgebra (S : Scheme.{u}) where
+/-- A commutative, nonnegatively graded, quasi-coherent `𝒪_S`-algebra, as a family of modules with a
+bilinear multiplication and a unit. -/
+@[stacks 01NN "the graded algebra"]
+structure SheafGradedAlgebra (S : Scheme.{u}) where
   /-- The homogeneous piece in each degree. -/
   piece : ℤ → S.Modules
   /-- Multiplication of homogeneous local sections. -/

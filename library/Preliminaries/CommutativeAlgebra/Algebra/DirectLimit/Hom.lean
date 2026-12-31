@@ -2,57 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Algebra/DirectLimit/Hom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.LinearAlgebra.TensorProduct.DirectLimit
+public import Mathlib.Logic.Equiv.PartialEquiv
+public import Mathlib.RingTheory.FinitePresentation
+public import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
 # Algebra maps over a direct limit of rings
 
 ## Main results
 
-* `Algebra.TensorProduct.exists_of_directLimit`: let `R = colim R_i` be a direct limit of
-  `A`-algebras and `B`, `C` be `A`-algebras. Two maps `B → C` that agree after base change to `R`
-  agree over some `R_i` if `B` is of finite type; a map `B → C` that becomes surjective over `R` is
-  surjective over some `R_i` if `C` is of finite type; a map `R ⊗_A C → R ⊗_A B` comes from some
-  `R_i` if `C` is of finite presentation; a map `B → C` that becomes bijective over `R` is bijective
-  over some `R_i` if `B` is of finite type and `C` of finite presentation.
+* `Algebra.TensorProduct.exists_of_directLimit`: for a directed colimit `R = colim R_i` of
+  `A`-algebras, maps between base changes to `R` of algebras of finite type or finite presentation,
+  and their properties, come from some `R_i`.
 
 ## References
 
@@ -67,8 +34,8 @@ open scoped TensorProduct
 
 namespace DCAG.DirectLimit.AlgebraMapDescent
 
-/-- In a directed preorder, finitely many monotone eventually-true predicates are simultaneously
-true at a single index above any prescribed one. -/
+/-- In a directed preorder, finitely many monotone predicates that are true somewhere are true at
+one index above a given one. -/
 private theorem exists_forall_of_forall_exists {ι : Type*} [Preorder ι] [IsDirectedOrder ι]
     {β : Type*} (i₀ : ι) (u : Finset β) (P : ι → β → Prop)
     (hmono : ∀ ⦃j k : ι⦄, j ≤ k → ∀ b, P j b → P k b) (h : ∀ b ∈ u, ∃ j, P j b) :
@@ -95,15 +62,15 @@ variable {A : Type*} [CommRing A] {S : Type*} [CommRing S] [Algebra A S]
   {B : Type*} [CommRing B] [Algebra A B] {X : Type*} [CommRing X] [Algebra A X] [Algebra S X]
   [IsScalarTower A S X]
 
-/-- Two `S`-algebra maps out of `S ⊗[A] B` agree as soon as they agree on the elements `1 ⊗ b`
-for `b` in a set generating `B` as an `A`-algebra. -/
+/-- Two `S`-algebra maps out of `S ⊗[A] B` agree if they agree on `1 ⊗ b` for `b` in a set of
+generators of `B`. -/
 private theorem algHom_ext_of_adjoin_eq_top {b : Set B} (hb : Algebra.adjoin A b = ⊤)
     {φ ψ : S ⊗[A] B →ₐ[S] X} (h : ∀ x ∈ b, φ (1 ⊗ₜ x) = ψ (1 ⊗ₜ x)) : φ = ψ := by
   exact Algebra.TensorProduct.ext (Subsingleton.elim _ _)
     (AlgHom.ext_of_adjoin_eq_top hb fun x hx ↦ by simpa using h x hx)
 
-/-- An `S`-subalgebra of `S ⊗[A] C` containing every `1 ⊗ c` with `c` in a set generating `C` as
-an `A`-algebra is everything. -/
+/-- An `S`-subalgebra of `S ⊗[A] C` that contains `1 ⊗ c` for `c` in a set of generators of `C` is
+everything. -/
 private theorem subalgebra_eq_top_of_one_tmul_mem {C : Type*} [CommRing C] [Algebra A C]
     {c : Set C} (hc : Algebra.adjoin A c = ⊤) (T : Subalgebra S (S ⊗[A] C))
     (h : ∀ x ∈ c, (1 : S) ⊗ₜ[A] x ∈ T) : T = ⊤ := by
@@ -205,13 +172,13 @@ private theorem comp_transition {i j k : ι} (h₁ : i ≤ j) (h₂ : j ≤ k) :
 
 include hR
 
-/-- Every element of the colimit comes from some stage. -/
+/-- Every element of the colimit comes from a stage. -/
 private theorem exists_eq_apply (x : R) : ∃ i y, g i y = x := by
   obtain ⟨z, hz⟩ := hR.surjective x
   obtain ⟨i, y, rfl⟩ := DirectLimit.exists_eq_mk _ z
   exact ⟨i, y, hz⟩
 
-/-- An element dying in the colimit dies at a later stage. -/
+/-- An element that vanishes in the colimit vanishes at a later stage. -/
 private theorem exists_map_eq_zero {i : ι} {x : G i} (hx : g i x = 0) :
     ∃ j, ∃ h : i ≤ j, f i j h x = 0 := by
   have hz : (⟦⟨i, x⟩⟧ : DirectLimit G f) = 0 := hR.injective (by simpa using hx)
@@ -238,56 +205,39 @@ private theorem exists_lRTensor_eq (z : R ⊗[A] M) :
         LinearMap.rTensor M (f i₂ k hk₂).toLinearMap y₂, ?_⟩
       rw [map_add, ← LinearMap.rTensor_comp_apply, ← LinearMap.rTensor_comp_apply, hc, hc]
 
+open scoped Classical in
+private theorem exists_directLimit_equiv : ∃ e : Module.DirectLimit G
+      (fun i j h ↦ (f i j h).toLinearMap) ≃ₗ[A] R, ∀ (k : ι) (x : G k),
+        e (Module.DirectLimit.of A ι G (fun i j h ↦ (f i j h).toLinearMap) k x) = g k x := by
+  let l := Module.DirectLimit.lift A ι G (fun i j h ↦ (f i j h).toLinearMap)
+    (fun i ↦ (g i).toLinearMap) (fun i j h x ↦ hg i j h x)
+  have hl (k : ι) (x : G k) : l (Module.DirectLimit.of A ι G _ k x) = g k x :=
+    Module.DirectLimit.lift_of _ _ x
+  refine ⟨.ofBijective l ⟨(injective_iff_map_eq_zero _).mpr fun z hz ↦ ?_, fun z ↦ ?_⟩, hl⟩
+  · obtain ⟨k, x, rfl⟩ := Module.DirectLimit.exists_of z
+    obtain ⟨j, hkj, hj⟩ := exists_map_eq_zero hR ((hl k x).symm.trans hz)
+    rw [← Module.DirectLimit.of_f (hij := hkj)]
+    exact (congrArg _ hj).trans (map_zero _)
+  · obtain ⟨k, x, hx⟩ := exists_eq_apply hR z
+    exact ⟨_, (hl k x).trans hx⟩
+
 private theorem exists_lRTensor_map_eq_zero {i : ι} (y : G i ⊗[A] M)
     (hy : LinearMap.rTensor M (g i).toLinearMap y = 0) :
     ∃ (j : ι) (h : i ≤ j), LinearMap.rTensor M (f i j h).toLinearMap y = 0 := by
   classical
-  have hds : DirectedSystem G fun i j h ↦ ⇑((fun i j h ↦ (f i j h).toLinearMap) i j h) :=
+  have : DirectedSystem G fun i j h ↦ ⇑((fun i j h ↦ (f i j h).toLinearMap) i j h) :=
     inferInstanceAs (DirectedSystem G fun i j h ↦ ⇑(f i j h))
-  have hLof : ∀ (k : ι) (x : G k),
-      Module.DirectLimit.lift A ι G (fun i j h ↦ (f i j h).toLinearMap)
-          (fun i ↦ (g i).toLinearMap) (fun i j h x ↦ hg i j h x)
-        (Module.DirectLimit.of A ι G (fun i j h ↦ (f i j h).toLinearMap) k x) = g k x :=
-    fun k x ↦ Module.DirectLimit.lift_of _ _ x
-  have hinj : Function.Injective (Module.DirectLimit.lift A ι G
-      (fun i j h ↦ (f i j h).toLinearMap) (fun i ↦ (g i).toLinearMap)
-      (fun i j h x ↦ hg i j h x)) := by
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro z hz
-    obtain ⟨k, x, rfl⟩ := Module.DirectLimit.exists_of (R := A) (ι := ι)
-      (f := fun i j h ↦ (f i j h).toLinearMap) z
-    rw [hLof] at hz
-    obtain ⟨j, hkj, hj⟩ := exists_map_eq_zero hR hz
-    have hj' : (fun i j h ↦ (f i j h).toLinearMap) k j hkj x = 0 := hj
-    rw [← Module.DirectLimit.of_f (f := fun i j h ↦ (f i j h).toLinearMap) (hij := hkj), hj',
-      map_zero]
-  have hsurj : Function.Surjective (Module.DirectLimit.lift A ι G
-      (fun i j h ↦ (f i j h).toLinearMap) (fun i ↦ (g i).toLinearMap)
-      (fun i j h x ↦ hg i j h x)) := by
-    intro z
-    obtain ⟨k, x, hx⟩ := exists_eq_apply hR z
-    exact ⟨Module.DirectLimit.of A ι G (fun i j h ↦ (f i j h).toLinearMap) k x,
-      (hLof k x).trans hx⟩
-  obtain ⟨e, he⟩ : ∃ e : Module.DirectLimit G (fun i j h ↦ (f i j h).toLinearMap) ≃ₗ[A] R,
-      ∀ (k : ι) (x : G k),
-        e (Module.DirectLimit.of A ι G (fun i j h ↦ (f i j h).toLinearMap) k x) = g k x :=
-    ⟨LinearEquiv.ofBijective _ ⟨hinj, hsurj⟩, hLof⟩
-  have hgi : (g i).toLinearMap =
-      e.toLinearMap ∘ₗ Module.DirectLimit.of A ι G (fun i j h ↦ (f i j h).toLinearMap) i :=
-    LinearMap.ext fun x ↦ (he i x).symm
+  obtain ⟨e, he⟩ := exists_directLimit_equiv (hg := hg) hR
   have h0 : LinearMap.rTensor M
       (Module.DirectLimit.of A ι G (fun i j h ↦ (f i j h).toLinearMap) i) y = 0 := by
-    have h1 : LinearMap.rTensor M e.toLinearMap (LinearMap.rTensor M
-        (Module.DirectLimit.of A ι G (fun i j h ↦ (f i j h).toLinearMap) i) y) = 0 := by
-      rw [← LinearMap.rTensor_comp_apply, ← hgi, hy]
-    have h2 := congrArg (LinearMap.rTensor M e.symm.toLinearMap) h1
-    rw [← LinearMap.rTensor_comp_apply, map_zero] at h2
-    have h3 : e.symm.toLinearMap ∘ₗ e.toLinearMap = LinearMap.id :=
-      LinearMap.ext fun x ↦ e.symm_apply_apply x
-    rwa [h3, LinearMap.rTensor_id, LinearMap.id_apply] at h2
-  have h4 := congrArg (TensorProduct.directLimitLeft (fun i j h ↦ (f i j h).toLinearMap) M) h0
-  rw [TensorProduct.directLimitLeft_rTensor_of, map_zero] at h4
-  exact Module.DirectLimit.of.zero_exact h4
+    refine (e.rTensor M).injective ?_
+    have hge : (g i).toLinearMap = e.toLinearMap ∘ₗ Module.DirectLimit.of A ι G _ i :=
+      LinearMap.ext fun x ↦ (he i x).symm
+    rw [hge, LinearMap.rTensor_comp_apply] at hy
+    exact hy.trans (map_zero _).symm
+  have h1 := congrArg (TensorProduct.directLimitLeft (fun i j h ↦ (f i j h).toLinearMap) M) h0
+  rw [TensorProduct.directLimitLeft_rTensor_of, map_zero] at h1
+  exact Module.DirectLimit.of.zero_exact h1
 
 end Tensor
 
@@ -295,13 +245,13 @@ section AlgTensor
 
 variable (M : Type*) [CommRing M] [Algebra A M]
 
-/-- `R ⊗[A] M` is the colimit of the `G i ⊗[A] M`: surjectivity. -/
+/-- Every element of `R ⊗[A] M` comes from some `G i ⊗[A] M`. -/
 private theorem exists_rTensor_eq (z : R ⊗[A] M) :
     ∃ (i : ι) (y : G i ⊗[A] M), Algebra.TensorProduct.rTensor M (g i) y = z := by
   obtain ⟨i, y, hy⟩ := exists_lRTensor_eq hR M z
   exact ⟨i, y, (coe_rTensor _ _).trans hy⟩
 
-/-- `R ⊗[A] M` is the colimit of the `G i ⊗[A] M`: injectivity. -/
+/-- Two elements of `G i ⊗[A] M` that agree in `R ⊗[A] M` agree at a later stage. -/
 private theorem exists_rTensor_map_eq {i : ι} (y y' : G i ⊗[A] M)
     (hy : Algebra.TensorProduct.rTensor M (g i) y = Algebra.TensorProduct.rTensor M (g i) y') :
     ∃ (j : ι) (h : i ≤ j), Algebra.TensorProduct.rTensor M (f i j h) y =
@@ -315,8 +265,8 @@ private theorem exists_rTensor_map_eq {i : ι} (y y' : G i ⊗[A] M)
 
 end AlgTensor
 
-/-- Finitely many polynomial relations that elements of a stage satisfy over `R` are satisfied by
-their images at a later stage. -/
+/-- Finitely many polynomial relations between elements of a stage that hold over `R` hold at a
+later stage. -/
 private theorem exists_aeval_eq_zero {B : Type*} [CommRing B] [Algebra A B] {n : ℕ} {i₀ : ι}
     (Z : Fin n → G i₀ ⊗[A] B) (E : Finset (MvPolynomial (Fin n) A))
     (hE : ∀ e ∈ E, Algebra.TensorProduct.rTensor B (g i₀) (MvPolynomial.aeval
@@ -348,56 +298,43 @@ private theorem exists_aeval_eq_zero {B : Type*} [CommRing B] [Algebra A B] {n :
     simp [he]
   exact exists_forall_le_of_forall_exists i₀ E _ hmono hexE
 
-/-- The heart of item (3): an `A`-algebra map from a finitely presented `A`-algebra `C` into
-`R ⊗[A] B` factors through some `G i ⊗[A] B`. -/
+/-- A map from a finitely presented `A`-algebra to `R ⊗[A] B` factors through some `G i ⊗[A] B`. -/
 private theorem exists_lift_of_finitePresentation {B C : Type*} [CommRing B] [Algebra A B]
     [CommRing C] [Algebra A C] [Algebra.FinitePresentation A C] (w : C →ₐ[A] R ⊗[A] B) :
     ∃ (i : ι) (ψ : C →ₐ[A] G i ⊗[A] B),
       (Algebra.TensorProduct.rTensor B (g i)).comp ψ = w := by
   classical
-  obtain ⟨n, π, hπ, hfg⟩ := Algebra.FinitePresentation.out (R := A) (A := C)
-  obtain ⟨E, hE⟩ := hfg
+  obtain ⟨n, π, hπ, E, hE⟩ := Algebra.FinitePresentation.out (R := A) (A := C)
   choose i₁ z₁ hz₁ using fun m : Fin n ↦ exists_rTensor_eq hR B (w (π (MvPolynomial.X m)))
   obtain ⟨i₀, hi₀⟩ := (Finset.image i₁ Finset.univ).exists_le
-  have hle : ∀ m : Fin n, i₁ m ≤ i₀ := fun m ↦
-    hi₀ _ (Finset.mem_image_of_mem _ (Finset.mem_univ m))
+  have hle (m) : i₁ m ≤ i₀ := hi₀ _ (Finset.mem_image_of_mem _ (Finset.mem_univ m))
   obtain ⟨Z, hZg⟩ : ∃ Z : Fin n → G i₀ ⊗[A] B,
       ∀ m, Algebra.TensorProduct.rTensor B (g i₀) (Z m) = w (π (MvPolynomial.X m)) := by
     refine ⟨fun m ↦ Algebra.TensorProduct.rTensor B (f (i₁ m) i₀ (hle m)) (z₁ m), fun m ↦ ?_⟩
     rw [rTensor_rTensor_of_comp_eq _ (g i₀) _ (hg _ _ _), hz₁ m]
-  have ha : ∀ (j : ι) (h : i₀ ≤ j), (Algebra.TensorProduct.rTensor B (g j)).comp
+  have ha (j : ι) (h : i₀ ≤ j) : (Algebra.TensorProduct.rTensor B (g j)).comp
       (MvPolynomial.aeval fun m ↦ Algebra.TensorProduct.rTensor B (f i₀ j h) (Z m))
       = w.comp π := by
-    intro j h
     rw [MvPolynomial.comp_aeval, MvPolynomial.aeval_unique (w.comp π)]
     congr 1
     funext m
     rw [rTensor_rTensor_of_comp_eq _ (g j) _ (hg _ _ _)]
     exact hZg m
   obtain ⟨j, hij, hzero⟩ := exists_aeval_eq_zero hR Z E fun e he ↦ by
-    have hπe : π e = 0 := by
-      have : e ∈ RingHom.ker π.toRingHom := by
-        rw [← hE]
-        exact Ideal.subset_span he
-      exact RingHom.mem_ker.mp this
+    have hπe : π e = 0 :=
+      RingHom.mem_ker.mp (hE ▸ Ideal.subset_span he : e ∈ RingHom.ker π.toRingHom)
     simpa [hπe] using AlgHom.congr_fun (ha i₀ le_rfl) e
   refine ⟨j, π.liftOfSurjective hπ
     (MvPolynomial.aeval fun m ↦ Algebra.TensorProduct.rTensor B (f i₀ j hij) (Z m)) fun p hp ↦ ?_,
     AlgHom.ext fun c ↦ ?_⟩
-  · have hpk : p ∈ Ideal.span (E : Set (MvPolynomial (Fin n) A)) := by
-      rw [hE]
-      exact hp
-    refine Submodule.span_induction (p := fun x _ ↦
-      MvPolynomial.aeval (fun m ↦ Algebra.TensorProduct.rTensor B (f i₀ j hij) (Z m)) x = 0)
-      (fun x hx ↦ hzero x hx) (by simp) (fun x y _ _ hx hy ↦ by simp [hx, hy])
-      (fun a x _ hx ↦ by simp [hx]) hpk
+  · exact Ideal.span_le (I := RingHom.ker (MvPolynomial.aeval fun m ↦
+      Algebra.TensorProduct.rTensor B (f i₀ j hij) (Z m))).mpr hzero (hE.symm ▸ hp)
   · obtain ⟨p, rfl⟩ := hπ c
     rw [AlgHom.comp_apply]
     refine (congrArg _ (π.liftOfSurjective_apply hπ _ _ p)).trans ?_
     exact AlgHom.congr_fun (ha j hij) p
 
-/-- Item (1) of Stacks 05N8: two maps out of a finite type algebra that agree after base change
-to `R` agree after base change to some `G i`. -/
+/-- Two maps from an algebra of finite type that agree over `R` agree over some `G i`. -/
 private theorem lTensor_eq_of_lTensor_eq {B C : Type*} [CommRing B] [Algebra A B] [CommRing C]
     [Algebra A C] [Algebra.FiniteType A B] (u u' : B →ₐ[A] C)
     (huu' : Algebra.TensorProduct.lTensor (S := R) R u =
@@ -422,8 +359,7 @@ private theorem lTensor_eq_of_lTensor_eq {B C : Type*} [CommRing B] [Algebra A B
   exact ⟨j, algHom_ext_of_adjoin_eq_top htB fun b hb ↦ by
     simpa using hj b (by simpa using hb)⟩
 
-/-- Item (2) of Stacks 05N8: a map into a finite type algebra that is surjective after base change
-to `R` is surjective after base change to some `G i`. -/
+/-- A map to an algebra of finite type that is surjective over `R` is surjective over some `G i`. -/
 private theorem lTensor_surjective_of_lTensor_surjective {B C : Type*} [CommRing B] [Algebra A B]
     [CommRing C] [Algebra A C] [Algebra.FiniteType A C] (u : B →ₐ[A] C)
     (husurj : Function.Surjective (Algebra.TensorProduct.lTensor (S := R) R u)) :
@@ -457,8 +393,8 @@ private theorem lTensor_surjective_of_lTensor_surjective {B C : Type*} [CommRing
   obtain ⟨z, hz⟩ := hj c (by simpa using hc)
   exact ⟨z, hz⟩
 
-/-- Item (3) of Stacks 05N8: an `R`-algebra map `R ⊗[A] C → R ⊗[A] B` out of a finitely presented
-`C` comes from some `G i ⊗[A] C → G i ⊗[A] B`. -/
+/-- An `R`-algebra map `R ⊗[A] C → R ⊗[A] B` with `C` finitely presented comes from some
+`G i ⊗[A] C → G i ⊗[A] B`. -/
 private theorem exists_baseChange_lift {B C : Type*} [CommRing B] [Algebra A B] [CommRing C]
     [Algebra A C] [Algebra.FinitePresentation A C] (v : R ⊗[A] C →ₐ[R] R ⊗[A] B) :
     ∃ (i : ι) (vᵢ : G i ⊗[A] C →ₐ[G i] G i ⊗[A] B),
@@ -492,8 +428,7 @@ private theorem exists_baseChange_lift {B C : Type*} [CommRing B] [Algebra A B] 
     have h1 : ((1 : G i) ⊗ₜ[A] (1 : B)) = (1 : G i ⊗[A] B) := rfl
     simpa [h1] using hvc.symm
 
-/-- If `ψ` inverts `u` on finitely many generators after base change to `R`, it does so after base
-change to some later stage. -/
+/-- If `ψ` inverts `u` on finitely many generators over `R`, then it does so at a later stage. -/
 private theorem exists_stage_inverse_on_generators {B C : Type*} [CommRing B] [Algebra A B]
     [CommRing C] [Algebra A C] {i₀ : ι} (u : B →ₐ[A] C) (ψ : C →ₐ[A] G i₀ ⊗[A] B)
     (tB : Finset B) (tC : Finset C)
@@ -522,27 +457,18 @@ private theorem exists_stage_inverse_on_generators {B C : Type*} [CommRing B] [A
     have hc' := congrArg (Algebra.TensorProduct.rTensor C (f j k hjk)) hc
     rw [rTensor_lTensor_apply, rTensor_rTensor_apply, comp_transition] at hc'
     simpa using hc'
-  have hBex : ∀ b ∈ tB, ∃ j : ι,
-      ∃ h : i₀ ≤ j, Algebra.TensorProduct.rTensor B (f i₀ j h) (ψ (u b)) = 1 ⊗ₜ[A] b := by
-    intro b _
+  obtain ⟨j₁, hij₁, hB₁⟩ := exists_forall_le_of_forall_exists i₀ tB _ hBmono fun b _ ↦ by
     obtain ⟨j, h, hj⟩ := exists_rTensor_map_eq hR B _ _ (hB b)
     exact ⟨j, h, by simpa using hj⟩
-  have hCex : ∀ c ∈ tC, ∃ j : ι, ∃ h : i₀ ≤ j,
-      Algebra.TensorProduct.lTensor (S := G j) (G j) u
-        (Algebra.TensorProduct.rTensor B (f i₀ j h) (ψ c)) = 1 ⊗ₜ[A] c := by
-    intro c _
+  obtain ⟨j₂, hij₂, hC₂⟩ := exists_forall_le_of_forall_exists i₀ tC _ hCmono fun c _ ↦ by
     obtain ⟨j, h, hj⟩ := exists_rTensor_map_eq hR C _ _ (hC c)
-    refine ⟨j, h, ?_⟩
-    rw [← rTensor_lTensor_apply]
-    simpa using hj
-  obtain ⟨j₁, hij₁, hB₁⟩ := exists_forall_le_of_forall_exists i₀ tB _ hBmono hBex
-  obtain ⟨j₂, hij₂, hC₂⟩ := exists_forall_le_of_forall_exists i₀ tC _ hCmono hCex
+    exact ⟨j, h, by rw [← rTensor_lTensor_apply]; simpa using hj⟩
   obtain ⟨j, hj₁, hj₂⟩ := exists_ge_ge j₁ j₂
   exact ⟨j, hij₁.trans hj₁, fun b hb ↦ hBmono _ _ _ hj₁ b (hB₁ b hb),
     fun c hc ↦ hCmono _ _ _ hj₂ c (hC₂ c hc)⟩
 
-/-- Item (4) of Stacks 05N8: a map from a finite type to a finitely presented algebra that is
-bijective after base change to `R` is bijective after base change to some `G i`. -/
+/-- A map from an algebra of finite type to one of finite presentation that is bijective over `R` is
+bijective over some `G i`. -/
 private theorem lTensor_bijective_of_lTensor_bijective {B C : Type*} [CommRing B] [Algebra A B]
     [CommRing C] [Algebra A C] [Algebra.FiniteType A B] [Algebra.FinitePresentation A C]
     (u : B →ₐ[A] C) (hbij : Function.Bijective (Algebra.TensorProduct.lTensor (S := R) R u)) :
@@ -580,24 +506,17 @@ private theorem lTensor_bijective_of_lTensor_bijective {B C : Type*} [CommRing B
 
 end System
 
-/-- **Stacks 05N8.** Let `A` be a ring, let `B`, `C` be `A`-algebras, and let `R` be the colimit
-of a directed system `G` of `A`-algebras with transition maps `f` and structure maps
-`g i : G i →ₐ[A] R`.
+/-- Let `B`, `C` be `A`-algebras and let `R` be the colimit of a directed system `G` of
+`A`-algebras.
 
-1. If `B` is of finite type over `A` and `u, u' : B →ₐ[A] C` satisfy `u ⊗ 1 = u' ⊗ 1` over `R`,
-   then `u ⊗ 1 = u' ⊗ 1` over `G i` for some `i`.
-2. If `C` is of finite type over `A` and `u ⊗ 1` is surjective over `R`, then `u ⊗ 1` is
-   surjective over `G i` for some `i`.
-3. If `C` is of finite presentation over `A`, then every `R`-algebra map
-   `v : R ⊗[A] C →ₐ[R] R ⊗[A] B` is the base change of a `G i`-algebra map
-   `vᵢ : G i ⊗[A] C →ₐ[G i] G i ⊗[A] B` for some `i`.
-4. If `B` is of finite type and `C` of finite presentation over `A` and `u ⊗ 1` is bijective over
-   `R`, then `u ⊗ 1` is bijective over `G i` for some `i`. -/
-@[stacks 05N8 "The four items are the four conjuncts, each carrying only its own finiteness
-hypothesis. `B ⊗_A R` is `R ⊗[A] B` and `u ⊗ 1` is `Algebra.TensorProduct.lTensor`;
-`R = colim_i R_i` is bijectivity of `DirectLimit.Algebra.lift`, as in `00QN`; item (3)'s
-`v = v_i ⊗ 1` is the commuting square with the comparison maps `rTensor _ (g i)`."]
-public theorem _root_.Algebra.TensorProduct.exists_of_directLimit {A : Type u} [CommRing A]
+1. If `B` is of finite type and `u, u' : B → C` agree over `R`, then they agree over some `G i`.
+2. If `C` is of finite type and `u` is surjective over `R`, then it is surjective over some `G i`.
+3. If `C` is of finite presentation, then every `R`-algebra map `R ⊗[A] C → R ⊗[A] B` is the base
+   change of a map `G i ⊗[A] C → G i ⊗[A] B`.
+4. If `B` is of finite type, `C` is of finite presentation and `u` is bijective over `R`, then it is
+   bijective over some `G i`. -/
+@[stacks 05N8]
+theorem _root_.Algebra.TensorProduct.exists_of_directLimit {A : Type u} [CommRing A]
     {B : Type v} [CommRing B] [Algebra A B] {C : Type w} [CommRing C] [Algebra A C]
     {ι : Type t} [Preorder ι] [Nonempty ι] [IsDirectedOrder ι]
     {G : ι → Type s} [∀ i, CommRing (G i)] [∀ i, Algebra A (G i)]
@@ -625,13 +544,3 @@ public theorem _root_.Algebra.TensorProduct.exists_of_directLimit {A : Type u} [
     fun _ _ u ↦ lTensor_bijective_of_lTensor_bijective hR u⟩
 
 end DCAG.DirectLimit.AlgebraMapDescent
-
-@[expose] public section
-
-open scoped TensorProduct
-
-namespace Algebra.TensorProduct
-
-end Algebra.TensorProduct
-
-end

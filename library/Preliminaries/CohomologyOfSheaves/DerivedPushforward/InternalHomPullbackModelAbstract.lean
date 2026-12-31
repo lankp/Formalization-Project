@@ -2,37 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/InternalHomPullbackModelAbstract.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackDinaturality
+public import Preliminaries.Categories.Adjunction.ProjectionFormulaMapTensorRight
+public import Preliminaries.Categories.CommutingSquares
+public import Preliminaries.Categories.Monoidal.InternalHomTransfer
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomEquivalenceTransport
-public import Preliminaries.CohomologyOfSheaves.ProjectionFormulaInvertible.Abstract
+public import Preliminaries.CohomologyOfSheaves.ProjectionFormulaMap.Basic
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedEvaluation
+public import Preliminaries.CohomologyOnSites.Perfect.DualityPairing
+public import Preliminaries.CohomologyOnSites.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackDinaturality
+public import Preliminaries.SheavesOfModules.Quasicoherent
 
 /-!
-# The comparison of a functor with internal hom, computed on models
+# The comparison of a functor with internal hom, by models
 
-Let `P : D₁ ⥤ D₂` carry the data of the transpose construction of Tag 08I3: internal homs
-`H₁, H₂`, tensor products `T₁, T₂`, tensor–hom bijections `e₁, e₂` and a monoidality comparison
-`m`, so that `Transpose.homComparison` is defined.  Suppose the same data is given one level
-down, on categories `C₁, C₂` of *models* with a functor `p : C₁ ⥤ C₂`, and that `Q₁ : C₁ ⥤ D₁`,
-`Q₂ : C₂ ⥤ D₂` relate the two levels through a transformation `ν : Q₁ ⋙ P ⟶ p ⋙ Q₂`, comparisons
-`σᵢ : Qᵢ Hcᵢ(A, B) ⟶ Hᵢ(Qᵢ A, Qᵢ B)` of internal homs and comparisons
-`κᵢ : Tᵢ(Qᵢ A, Qᵢ B) ⟶ Qᵢ Tcᵢ(A, B)` of tensor products.
-
-This file proves that the comparison of `P` at `(Q₁ E, Q₁ F)`, precomposed with `P σ₁`, is the
-image of the comparison of `p` at `(E, F)`, read through `ν`, `σ₂` and `ν` again, as soon as the
-`σᵢ` transpose to the evaluations of the models through the `κᵢ`, the monoidality comparisons of
-the two levels agree through `κ` and `ν`, and `ν` is invertible at `F`.
-
-For the derived pullback along a morphism of ringed spaces, with complexes of modules as models,
-this is the description of the canonical map of Tag 08I3 by the comparison of internal Hom
-complexes on representatives.
+Let `P` be a functor between categories with internal hom and tensor product, and suppose that `P`
+and these structures are given by a functor `p` and such structures on categories of models. Then
+the comparison `P H(A, B) ⟶ H(P A, P B)` is given by the comparison for `p`.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedInternalHomPullback.Transpose.map_comp_homComparison_of_models`
+* `DCAG.Cohomology.DerivedInternalHomPullback.Transpose.isIso_homComparison_of_models`: the
+  comparison is an isomorphism if the one of the models is.
+* `DCAG.Cohomology.DerivedInternalHomPullback.Transpose.isIso_homComparison_of_isEquivalence`: the
+  comparison is an isomorphism at an object by which tensoring is an equivalence.
+* `DCAG.Cohomology.DerivedInternalHomPullback.Transpose.homComparison_naturality_target`: the
+  comparison is natural in `B`.
 -/
 
 @[expose] public section
@@ -77,8 +75,9 @@ private theorem tensor_map_homComparison_comp_evaluation
   rw [Category.comp_id] at hn
   rw [evaluation, ← hn, homComparison_adjoint, homComparisonDatum]
 
-/-- The transpose of `P σ₁` followed by the comparison of `P` is the monoidality comparison
-followed by `P` of the transpose of `σ₁`. -/
+/-- The morphism `P σ` followed by the comparison `P H(A, B) ⟶ H(P A, P B)` corresponds to the
+comparison with tensor products followed by the image under `P` of the morphism that corresponds to
+`σ`. -/
 theorem adjoint_map_comp_homComparison
     (hnat₁ : TensorHomEquivNaturalLeft H₁ T₁ e₁) (hnat₂ : TensorHomEquivNaturalLeft H₂ T₂ e₂)
     (A B W : D₁) (s : W ⟶ (H₁.obj (op A)).obj B) :
@@ -103,18 +102,8 @@ theorem adjoint_models_comp
 
 variable {P H₁ H₂ T₁ T₂ e₁ e₂ m p Hc₁ Hc₂ Tc₁ Tc₂ ec₁ ec₂ mc Q₁ Q₂ ν}
 
-/-- **The comparison of a functor with internal hom, computed on models.**  Under the hypotheses
-displayed, the comparison `P H₁(Q₁E, Q₁F) ⟶ H₂(P Q₁E, P Q₁F)` precomposed with `P σ₁` is
-
-`P Q₁ Hc₁(E, F) ⟶ Q₂ p Hc₁(E, F) ⟶ Q₂ Hc₂(pE, pF) ⟶ H₂(Q₂ pE, Q₂ pF) ⟶ H₂(P Q₁E, P Q₁F)`,
-
-the first arrow `ν`, the second the image of the comparison of `p`, the third `σ₂` and the last
-the two maps induced by `ν` at `E` and `F`.
-
-The hypotheses: `hσ₁` and `hσ₂` say that each `σᵢ` transposes to the evaluation of the models
-through `κᵢ`; `hκ₂` is the naturality of `κ₂` in its first variable at the comparison of `p`;
-`hm` says that the monoidality comparisons of the two levels agree through `κ` and `ν`; the
-remaining ones are the functoriality of the bijections in each variable. -/
+/-- The comparison `P H(Q E, Q F) ⟶ H(P Q E, P Q F)`, composed with `P σ`, is given by the
+comparison of the models `E` and `F` and the isomorphisms `P Q ≅ Q p`. -/
 theorem map_comp_homComparison_of_models
     (hnat₁ : TensorHomEquivNaturalLeft H₁ T₁ e₁) (hnat₂ : TensorHomEquivNaturalLeft H₂ T₂ e₂)
     (hdin₂ : TensorHomEquivDinatural H₂ T₂ e₂)
@@ -218,8 +207,8 @@ theorem map_comp_homComparison_of_models'
     intro A A' B W g x ev hx
     rw [hx, reassoc_of% (hκ₂ B g), Q₂.map_comp]
   refine map_comp_homComparison_of_models hnat₁ hnat₂ hdin₂ htgt₂ hnatc₂
-    (fun A B => Q₁.map (eqToHom (hHc₁ A B)) ≫ σ₁ A B)
-    (fun A B => Q₂.map (eqToHom (hHc₂ A B)) ≫ σ₂ A B) κ₁ κ₂ E F νinv hνinv ?_ ?_ ?_ hm
+    (fun A B ↦ Q₁.map (eqToHom (hHc₁ A B)) ≫ σ₁ A B)
+    (fun A B ↦ Q₂.map (eqToHom (hHc₂ A B)) ≫ σ₂ A B) κ₁ κ₂ E F νinv hνinv ?_ ?_ ?_ hm
   · rw [hnat₁, key₁ _ _ _ _ _ hσ₁, hev₁]
   · rw [hnat₂, key₂ _ _ _ _ _ hσ₂, hev₂]
   · exact hκ₂ _ _
@@ -235,10 +224,10 @@ private lemma isIso_of_comp_eq {C : Type*} [Category C] {A X W : C} (f : A ⟶ X
   rw [show g = inv f ≫ k by rw [← h]; simp]
   infer_instance
 
-/-- **Invertibility of the comparison of a functor with internal hom, from models.**  Under the
-hypotheses of `map_comp_homComparison_of_models'`, if the comparisons `σᵢ` are invertible,
-`ν` is invertible at `E`, at `F` and at the internal Hom of the models, and the comparison of the
-models becomes invertible under `Q₂`, then the comparison of `P` at `(Q₁E, Q₁F)` is invertible. -/
+/-- Suppose that the internal hom of the models computes `H(Q E, Q F)` and `H(P Q E, P Q F)`, that
+`P Q ⟶ Q p` is an isomorphism at `E`, at `F` and at their internal hom, and that the comparison of
+the models becomes an isomorphism under `Q`. Then the comparison `P H(Q E, Q F) ⟶ H(P Q E, P Q F)`
+is an isomorphism. -/
 theorem isIso_homComparison_of_models
     (hnat₁ : TensorHomEquivNaturalLeft H₁ T₁ e₁) (hnat₂ : TensorHomEquivNaturalLeft H₂ T₂ e₂)
     (hdin₂ : TensorHomEquivDinatural H₂ T₂ e₂)
@@ -287,8 +276,7 @@ variable {D₁ D₂ : Type*} [Category D₁] [Category D₂]
   (e₂ : ∀ A B C : D₂, (A ⟶ (H₂.obj (op B)).obj C) ≃ (T₂.obj (A, B) ⟶ C))
   (m : T₁ ⋙ P ≅ P.prod P ⋙ T₂)
 
-/-- **The evaluation out of an object by which tensoring is an equivalence is an isomorphism.**
-If `- ⊗ A` is an equivalence, then `hom(A, B) ⊗ A ⟶ B` is invertible. -/
+/-- If `- ⊗ A` is an equivalence, then the evaluation `H(A, B) ⊗ A ⟶ B` is an isomorphism. -/
 theorem isIso_evaluation_of_isEquivalence {D : Type*} [Category D] (H : Dᵒᵖ ⥤ D ⥤ D)
     (T : D × D ⥤ D) (e : ∀ A B C : D, (A ⟶ (H.obj (op B)).obj C) ≃ (T.obj (A, B) ⟶ C))
     (hnat : TensorHomEquivNaturalLeft H T e) (A : D)
@@ -297,8 +285,8 @@ theorem isIso_evaluation_of_isEquivalence {D : Type*} [Category D] (H : Dᵒᵖ 
   let F := DCAG.ProjectionFormula.tensorRightOf T A
   have hF : F.FullyFaithful := Functor.FullyFaithful.ofFullyFaithful F
   have key : ∀ W : D, Function.Bijective
-      (fun x : F.obj W ⟶ F.obj ((H.obj (op A)).obj B) => x ≫ evaluation H T e A B) := fun W => by
-    have hcomp : (fun x : F.obj W ⟶ F.obj ((H.obj (op A)).obj B) =>
+      (fun x : F.obj W ⟶ F.obj ((H.obj (op A)).obj B) ↦ x ≫ evaluation H T e A B) := fun W ↦ by
+    have hcomp : (fun x : F.obj W ⟶ F.obj ((H.obj (op A)).obj B) ↦
         x ≫ evaluation H T e A B) = (e W A B) ∘ hF.homEquiv.symm := by
       funext x
       have hn := hnat W ((H.obj (op A)).obj B) A B (hF.preimage x) (𝟙 _)
@@ -306,9 +294,9 @@ theorem isIso_evaluation_of_isEquivalence {D : Type*} [Category D] (H : Dᵒᵖ 
       exact (congrArg (· ≫ evaluation H T e A B) (hF.map_preimage x).symm).trans hn.symm
     rw [hcomp]
     exact (e W A B).bijective.comp hF.homEquiv.symm.bijective
-  refine isIso_of_yoneda_map_bijective _ fun Z => ?_
+  refine isIso_of_yoneda_map_bijective _ fun Z ↦ ?_
   let i : F.obj (F.objPreimage Z) ≅ Z := F.objObjPreimageIso Z
-  refine ⟨fun a b hab => ?_, fun y => ?_⟩
+  refine ⟨fun a b hab ↦ ?_, fun y ↦ ?_⟩
   · have hab' : (i.hom ≫ a) ≫ evaluation H T e A B = (i.hom ≫ b) ≫ evaluation H T e A B := by
       simp only [Category.assoc]
       exact congrArg (i.hom ≫ ·) hab
@@ -317,8 +305,8 @@ theorem isIso_evaluation_of_isEquivalence {D : Type*} [Category D] (H : Dᵒᵖ 
     exact ⟨i.inv ≫ x', (Category.assoc _ _ _).trans
       ((congrArg (i.inv ≫ ·) hx').trans (Iso.inv_hom_id_assoc i y))⟩
 
-/-- **The comparison of a functor with internal hom is invertible at an object by which
-tensoring is an equivalence**, as soon as tensoring by its image is an equivalence too. -/
+/-- If `- ⊗ A` and `- ⊗ P A` are equivalences, then the comparison `P H(A, B) ⟶ H(P A, P B)` is an
+isomorphism. -/
 theorem isIso_homComparison_of_isEquivalence
     (hnat₁ : TensorHomEquivNaturalLeft H₁ T₁ e₁) (hnat₂ : TensorHomEquivNaturalLeft H₂ T₂ e₂)
     (A : D₁) [(DCAG.ProjectionFormula.tensorRightOf T₁ A).IsEquivalence]
@@ -349,7 +337,7 @@ variable {D₁ D₂ : Type*} [Category D₁] [Category D₂]
   (e₂ : ∀ A B C : D₂, (A ⟶ (H₂.obj (op B)).obj C) ≃ (T₂.obj (A, B) ⟶ C))
   (m : T₁ ⋙ P ≅ P.prod P ⋙ T₂)
 
-/-- **The comparison of a functor with internal hom is natural in its target variable.** -/
+/-- The comparison `P H(A, B) ⟶ H(P A, P B)` is natural in `B`. -/
 theorem homComparison_naturality_target
     (hnat₁ : TensorHomEquivNaturalLeft H₁ T₁ e₁)
     (htgt₁ : EquivalenceTranspose.CurriedTargetNatural H₁ T₁ e₁)

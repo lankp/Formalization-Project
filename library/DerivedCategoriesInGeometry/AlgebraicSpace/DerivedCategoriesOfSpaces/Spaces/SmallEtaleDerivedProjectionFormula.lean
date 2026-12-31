@@ -2,32 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedProjectionFormula.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackKFlat
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
 public import Preliminaries.Categories.Adjunction.ProjectionFormulaMap
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.CompositesOfLeftDerivedFunctors
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
 
 /-!
 # The projection formula map of a morphism of algebraic spaces
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces.  For `E ∈ D(𝒪_X)` and `K ∈ D(𝒪_Y)` there is a
-canonical map
-
-`Rf_*(E) ⊗ᴸ_{𝒪_Y} K ⟶ Rf_*(E ⊗ᴸ_{𝒪_X} Lf^*K)`,
-
-adjoint to `Lf^*(Rf_*E ⊗ᴸ K) = Lf^*Rf_*E ⊗ᴸ Lf^*K ⟶ E ⊗ᴸ Lf^*K` (Stacks 07A4 followed by the
-counit of `Lf^* ⊣ Rf_*` in the first factor).  Stacks 08IN asserts that it is an isomorphism
-when `f` is quasi-compact and quasi-separated and `E`, `K` have quasi-coherent cohomology.
+A morphism `f : X ⟶ Y` of algebraic spaces has, for `E ∈ D(𝒪_X)` and `K ∈ D(𝒪_Y)`, a canonical map
+`Rf_*(E) ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleProjectionFormulaMap`: the map, the instance of
-  `CategoryTheory.adjunctionTensorMap` at the derived adjunction of `f` and Stacks 07A4.  Its
-  naturality and defining equation are `CategoryTheory.adjunctionTensorMap_natural` and
-  `CategoryTheory.map_adjunctionTensorMap_comp_counit`.
+* `AlgebraicGeometry.Space.smallEtaleProjectionFormulaMap`
 
 ## References
 
@@ -48,8 +46,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
 
-/-- **The projection formula map** `Rf_*(E) ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)` of a morphism of algebraic
-spaces: the adjoint of Stacks 07A4 followed by the counit of `Lf^* ⊣ Rf_*` in the first factor. -/
+/-- The projection formula map `Rf_*(E) ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` of a morphism of algebraic
+spaces, the adjoint of `Lf^*(Rf_*E ⊗^L K) ≅ Lf^*Rf_*E ⊗^L Lf^*K ⟶ E ⊗^L Lf^*K`. -/
 def smallEtaleProjectionFormulaMap (f : X ⟶ Y)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
@@ -68,5 +66,3 @@ def smallEtaleProjectionFormulaMap (f : X ⟶ Y)
     (smallEtaleDerivedPullbackTensorIso f).hom E K
 
 end AlgebraicGeometry.Space
-
-end

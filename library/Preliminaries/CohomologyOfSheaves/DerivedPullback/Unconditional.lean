@@ -2,57 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/Unconditional.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.FiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
+public import Preliminaries.MoreOnAlgebra.KFlat.Iso
+public import Preliminaries.SheavesOnSpaces.RingedSpace.StalkModulePullback
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnconditional
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The derived pullback on a ringed space, with no hypothesis left over
+# K-flat complexes compute the derived pullback
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces.
-`Preliminaries.CohomologyOfSheaves.DerivedPullback.KFlatResolvingDatum` instantiates the
-resolving-datum criterion of Tag 079W at the K-flat complexes and proves everything that follows
-from the datum, under the single hypothesis
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.PullbackInvertsQuasiIso f
-  (DCAG.Cohomology.KFlatDerivedPullback.IsKFlat Y)`.
-`Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnconditional` proves that
-hypothesis, as `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackInvertsQuasiIso_isKFlat`,
-and records the resulting existence statement as the instance
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.hasLeftDerivedFunctor_pullbackOnHomotopy`.
-
-This file discharges the hypothesis in the two remaining consequences and records Tag 06YJ.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. The canonical comparison from the
+derived pullback `Lf^*` to degreewise pullback is an isomorphism at each K-flat complex.
 
 ## Main results
 
-* `DCAG.Cohomology.KFlatDerivedPullback.comp_isLeftDerivedFunctor`: **absoluteness of `Lf^*`**,
-  for every morphism of ringed spaces, as an instance. `Functor.HasLeftDerivedFunctor` does not
-  imply it, so it cannot be recovered from the existence instance alone.
-* `DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_kFlat`: **a
-  K-flat complex computes `Lf^*`**, for every morphism of ringed spaces: on it the canonical
-  comparison `Lf^* K ⟶ f^* K` is invertible.
-
-## Implementation notes
-
-The existence statement `Lf^*` needs is the instance
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.hasLeftDerivedFunctor_pullbackOnHomotopy`;
-`Lf^*` itself and its comparison are
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback` and
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison`; and the adjunction
-is `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction`. None of them is
-restated here: the Tag 06YJ clauses they realize are attached to them by `add_to_stacks` below.
-
-The abbreviation `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback` is stated
-in a section with `[(pullbackOnHomotopy f).HasLeftDerivedFunctor (HomotopyCategory.quasiIso …)]`
-in scope. `Functor.HasLeftDerivedFunctor` is a `Prop`, so the binder is proof-irrelevant: every
-instance of it gives the same functor, and
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.hasLeftDerivedFunctor_pullbackOnHomotopy`
-supplies one for every morphism of ringed spaces. So
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f` and
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f` elaborate here
-with no input beyond `f`, which is the hypothesis shape of Tag 06YJ.
+* `DCAG.Cohomology.KFlatDerivedPullback.comp_isLeftDerivedFunctor`: the composite `Lf^* ⋙ Rf_*` is a
+  left derived functor.
+* `DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_isKFlat`,
+  `DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_kFlat`: the
+  comparison is an isomorphism at each K-flat complex.
 
 ## References
 
@@ -74,11 +46,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- **Absoluteness of `Lf^*`**, for an arbitrary morphism of ringed spaces: the derived pullback
-stays a left derived functor after composing with the derived pushforward.
-
-This is strictly stronger than `Functor.HasLeftDerivedFunctor` for `f^*`, which does not imply
-it, so it is seated as an instance rather than left for a consumer to rederive. -/
+/-- The composite `Lf^* ⋙ Rf_*` is a left derived functor of `Q ⋙ f^*` followed by `Rf_*`. -/
 instance comp_isLeftDerivedFunctor :
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f ⋙
       DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f).IsLeftDerivedFunctor
@@ -89,17 +57,29 @@ instance comp_isLeftDerivedFunctor :
           (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f)
           (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f))
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ)) :=
-  comp_isLeftDerivedFunctor_of_kFlat f
+  DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.comp_isLeftDerivedFunctor f (IsKFlat Y)
+    (hasResolutions_isKFlat Y)
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackInvertsQuasiIso_isKFlat f)
 
-/-- **A K-flat complex computes the derived pullback**: on it the canonical comparison
-`Lf^* K ⟶ f^* K` is invertible.  This is the clause of Tag 06YJ that says the construction
-agrees with degreewise pullback where degreewise pullback is already derived, and it holds for
-an arbitrary morphism of ringed spaces: the K-flat complexes are a resolving datum for `f^*`,
-and the comparison of a left derived functor is invertible on its resolving class.
+/-- The canonical comparison from `Lf^*` to degreewise pullback is an isomorphism at each K-flat
+object of the homotopy category of `O_Y`-modules. -/
+theorem isIso_derivedPullbackComparison_app_of_isKFlat
+    [HasDerivedCategory.{w₁} (SheafOfModules.{u} (structureSheafRing X))]
+    [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheafRing Y))]
+    (K : HomotopyCategory (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ))
+    (hK : IsKFlat Y K) :
+    IsIso ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f).app K) :=
+  LeftDerivedByResolutions.isIso_app_of_resolutions
+    (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ))
+    (IsKFlat Y) (hasResolutions_isKFlat Y)
+      (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy f)
+    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackInvertsQuasiIso_isKFlat f)
+      DerivedCategory.Qh
+    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
+      (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f) K hK
 
-The two models of the derived categories are binders rather than the file's pinned
-`HasDerivedCategory.standard`: every ingredient of the proof is model-free. -/
+/-- The canonical comparison `Lf^* K ⟶ f^* K` is an isomorphism for each K-flat complex `K` of
+`O_Y`-modules. -/
 @[stacks 06YJ "computation on K-flat complexes"]
 theorem isIso_derivedPullbackComparison_app_of_kFlat
     [HasDerivedCategory.{w₁} (SheafOfModules.{u} (structureSheafRing X))]
@@ -108,24 +88,12 @@ theorem isIso_derivedPullbackComparison_app_of_kFlat
     IsIso ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f).app
       ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing Y))
         (ComplexShape.up ℤ)).obj K)) :=
-  LeftDerivedByResolutions.isIso_app_of_resolutions
-    (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ))
-    (IsKFlat Y) (hasResolutions_isKFlat Y)
-      (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy f)
-    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackInvertsQuasiIso_isKFlat f)
-      DerivedCategory.Qh
-    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
-      (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f) _ hK
+  isIso_derivedPullbackComparison_app_of_isKFlat f _ hK
 
 end
 
 end DCAG.Cohomology.KFlatDerivedPullback
 
--- Tag 06YJ's derived pullback functor and its canonical comparison are
--- `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback` and
--- `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison`, available for
--- every morphism of ringed spaces by
--- `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.hasLeftDerivedFunctor_pullbackOnHomotopy`.
 add_to_stacks 06YJ "the derived pullback functor"
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
 

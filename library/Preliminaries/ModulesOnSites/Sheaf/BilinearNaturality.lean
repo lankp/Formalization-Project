@@ -2,62 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/BilinearNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
 public import Preliminaries.ModulesOnSites.Sheaf.InverseImageTensor
-public import Preliminaries.Tags.StacksAttribute
 
-/-! # Naturality in the target of the bilinear-pairing bijections
-
-The three bijections that make up the chain of Stacks 03EL —
-`DCAG.SheafOfModules.bilinearEquivTensorHom` (the universal property of the tensor product
-sheaf, used twice) and `DCAG.SheafOfModules.inverseImageBilinearEquiv` (the inverse image of a
-bilinear pairing) — are stated at a fixed sheaf of modules `N` of values. The Yoneda step which
-turns the composite chain into an isomorphism of sheaves of modules needs them to be natural in
-`N`, and that is what this file supplies.
-
-In each case naturality is with respect to post-composition with a morphism `k : N ⟶ N'` of
-sheaves of modules, read on the underlying sheaves of sets as
-`(Sheaf.moduleSheafFunctor R).map k`; on the inverse-image side the matching operation
-downstairs is the direct image `(directImageModules f O).map k` of `k`.
+/-!
+# Naturality of bilinear pairings in the target
 
 ## Main results
 
-* `DCAG.SheafOfModules.IsBilinearPairing.comp`: a bilinear pairing composed with a morphism
-  of sheaves of modules is bilinear. This is what makes post-composition an operation on
-  `Bilin_O(A × B, -)` at all.
-* `DCAG.SheafOfModules.tensorHomEquivPresheafTensorHom_naturality` and its `symm` form:
-  naturality of the sheafification bijection, which is the right-hand naturality of the
-  sheafification adjunction.
-* `DCAG.SheafOfModules.inverseImagePairingEquiv_naturality` and
-  `DCAG.SheafOfModules.inverseImageBilinearEquiv_naturality`: the bijection between pairings
-  of the inverse images and pairings into the direct image is natural in the sheaf of values.
-  This is step 3 of the chain of Tag 03EL.
-
-## Implementation notes
-
-Every one of these is ultimately `Adjunction.homEquiv_naturality_right`, for the sheafification
-adjunction in the tensor-product case and for `f⁻¹ ⊣ f_*` in the inverse-image case; the only
-genuine work is `IsBilinearPairing.comp`, which is four applications of the fact that a morphism
-of sheaves of modules is additive and linear on sections
-(`DCAG.Sheaves.ToposPullback.sectionsFunctor_map_moduleSheafFunctor_map_add` and `_smul`).
-
-Two of the proofs are written in term mode rather than with `rw`, deliberately. The sheaf of
-rings of the tensor-product bijections is spelled `DCAG.SheafOfModules.Tensor.ringSheaf O` for a
-sheaf of commutative rings `O` in `DCAG.SheafOfModules.bilinearEquivTensorHom`, and
-`DCAG.Sheaves.RingedToposModules.commRingSheaf J O.obj _` in the presheaf-level
-`DCAG.SheafOfModules.tensorHomOfPairing` which it is built from; likewise the source of
-`DCAG.SheafOfModules.inverseImagePairingEquiv` is spelled `f.inverseImage.obj (moduleSheaf O F)`
-while its `@[simp]` characterisation is spelled
-`moduleSheaf _ ((inverseImageModules f O).obj F)`. The two spellings in each pair are
-definitionally equal but not at the `reducible` transparency at which `rw` and `simp` unify, so
-`rw` reports "did not find an occurrence" on a pattern that is visibly present. Term mode type-
-checks at default transparency and therefore needs no transparency option: `congrArg` and
-`Eq.trans` replace the rewrites, and the declared statement absorbs the change of spelling.
+* `DCAG.SheafOfModules.tensorHomOfPairing_comp`: the morphism out of the tensor product of a
+  bilinear pairing is natural in the target.
+* `DCAG.SheafOfModules.inverseImageBilinearEquiv_naturality`: the bijection between bilinear
+  pairings of inverse images and bilinear pairings into the direct image is natural in the target.
 
 ## References
 
@@ -95,8 +55,7 @@ lemma pairingApp_comp (q : moduleSheaf R A ⨯ moduleSheaf R B ⟶ moduleSheaf R
   (sectionsFunctor J U).map_comp_apply q ((moduleSheafFunctor R).map k) _
 
 /-- A bilinear pairing composed with a morphism of sheaves of modules is bilinear, because a
-morphism of sheaves of modules is additive and linear on sections. This is the action of
-`Bilin_O(A × B, -)` on morphisms. -/
+morphism of sheaves of modules is additive and linear on sections. -/
 lemma IsBilinearPairing.comp {q : moduleSheaf R A ⨯ moduleSheaf R B ⟶ moduleSheaf R N}
     (hq : IsBilinearPairing R q) (k : N ⟶ N') :
     IsBilinearPairing R (q ≫ (moduleSheafFunctor R).map k) where
@@ -149,9 +108,8 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   (O : Sheaf K RingCat.{w'}) (F G : SheafOfModules.{w'} O)
   {N N' : SheafOfModules.{w} (inverseImageRingSheaf f O)}
 
-/-- The bijection between pairings of the inverse images of two sheaves of modules and pairings
-into the direct image is natural in the sheaf of values, the morphism downstairs being the
-direct image of the morphism upstairs. -/
+/-- The bijection between pairings of inverse images and pairings into the direct image is natural
+in the target. -/
 lemma inverseImagePairingEquiv_naturality
     (q : moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F) ⨯
         moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G) ⟶
@@ -168,9 +126,8 @@ lemma inverseImagePairingEquiv_naturality
       (prodComparison f.inverseImage (moduleSheaf O F) (moduleSheaf O G) ≫ q)
       ((moduleSheafFunctor (inverseImageRingSheaf f O)).map k))
 
-/-- **The bilinear pairings of the inverse images are the bilinear pairings into the direct
-image, naturally in the sheaf of values.** This is the naturality in `N` of step 3 of the chain
-of bijections of Tag 03EL. -/
+/-- The bilinear pairings of the inverse images are the bilinear pairings into the direct image,
+naturally in the sheaf of values. -/
 lemma inverseImageBilinearEquiv_naturality
     (q : { q : moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F) ⨯
         moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G) ⟶

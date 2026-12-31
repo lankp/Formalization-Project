@@ -4,8 +4,16 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.DimensionSemicontinuity
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.SheavesOfModules.PicardGroup.Pullback
+import Preliminaries.Topology.Noetherian.GenericPointsDenseOpen
 import SchemeTheory.AlgebraicCurves.Models.GenusZeroConicModel
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjPointOfRingHom
+import SchemeTheory.ConstructionsOfSchemes.ProjModelStructureMap.ComparisonNatural
 import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpace.Dimension.Basic
+import SchemeTheory.Divisors.PicardUFD.ProjectiveSpace
+import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.RegularSchemes
 import SchemeTheory.Varieties.ProjectiveCurve.Basic
 import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Equivalence
 import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.SingularityCategory
@@ -65,13 +73,6 @@ theorem topologicalKrullDim_conicScheme_le_two {k : Type u} [Field k] (a : k) :
     (PlaneCurveModel.embedding _ (isHomogeneous_conicEquation a))).isInducing).trans ?_
   exact (DCAG.ProjectiveSpace.topologicalKrullDim_proj_fin k (r := 3) (by lia)).le
 
-/-- The conic `xy = az²` over a field, with `a ≠ 0`, is a projective line, so it has dimension
-one. -/
-theorem topologicalKrullDim_conicScheme {k : Type u} [Field k] {a : k} (ha : a ≠ 0) :
-    topologicalKrullDim (conicScheme a) = 1 :=
-  (IsHomeomorph.topologicalKrullDim_eq _ (paramIso ha).hom.homeomorph.isHomeomorph).symm.trans
-    (topologicalKrullDim_projectiveSpace_one k)
-
 /-- The fibre of the conic over a morphism `Spec k ⟶ Spec R` from the spectrum of a field, given by
 `φ : R ⟶ k`, has the dimension of the conic with coefficient `φ(25)`. -/
 theorem exists_dimension_pullback_conic_eq (r : Representative (base hR)) :
@@ -111,22 +112,9 @@ theorem not_fibreDimensionLE_zero_conic :
     ¬ FibreDimensionLE (conic hR) (isNoetherianSpace_base B).2.1 0 := fun h ↦ by
   let x : Pts (base hR) := (basePointsEquiv hR).symm ⟨⊥, Ideal.isPrime_bot⟩
   let r := Openness.residueRepresentative (isNoetherianSpace_base B).2.1 x
-  obtain ⟨φ, hφ, hd⟩ := exists_dimension_pullback_conic_eq B r
-  have hx : Spec.map (CommRingCat.ofHom φ) (IsLocalRing.closedPoint r.carrier) =
-      ⟨⊥, Ideal.isPrime_bot⟩ := by
-    rw [hφ]
-    exact (congrArg (basePointsEquiv hR) (Openness.residueRepresentative_represents _ x)).trans
-      (Equiv.apply_symm_apply _ _)
-  have h25 : φ 25 ≠ 0 := fun h0 ↦ by
-    have h0' : φ 25 ∈ (IsLocalRing.closedPoint r.carrier).asIdeal := h0 ▸ Ideal.zero_mem _
-    have hm : (25 : BaseRing.{u}) ∈
-        (Spec.map (CommRingCat.ofHom φ) (IsLocalRing.closedPoint r.carrier)).asIdeal := h0'
-    rw [hx] at hm
-    have h1 := congrArg (ULift.ringEquiv : BaseRing.{u} ≃+* ℤ√(-3)) (Ideal.mem_bot.1 hm)
-    rw [map_ofNat, map_zero] at h1
-    exact absurd (congrArg Zsqrtd.re h1) (by decide)
+  obtain ⟨φ, -, hd⟩ := exists_dimension_pullback_conic_eq B r
   have := h x
-  rw [show dimension B _ hR _ _ = _ from hd, topologicalKrullDim_conicScheme h25] at this
+  rw [show dimension B _ hR _ _ = _ from hd, topologicalKrullDim_conicScheme (φ 25)] at this
   exact absurd this (by decide)
 
 /-- **The direct image of the conic is a localization**: the hypotheses of [Lan26m, Theorem 1.4]

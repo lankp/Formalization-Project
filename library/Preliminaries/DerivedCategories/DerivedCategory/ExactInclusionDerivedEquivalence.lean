@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/ExactInclusionDerivedEquivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -13,38 +13,26 @@ public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.HomologyCompar
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismComposition
 
 /-!
-# The derived inclusion of an exact subcategory, tested by a derived global sections functor
+# A criterion for the derived functor of an exact inclusion to be fully faithful
 
-Let `ι : 𝒜 ⥤ ℳ` be a fully faithful exact functor of abelian categories with a right adjoint `Q`,
-let `(R, β)` be a total right derived functor of `Q`, and let `Γ : ℳ ⥤ 𝒩` be a left exact
-functor with a total right derived functor `(RΓ, βΓ)`.  Suppose that
-
-* `ι ⋙ Γ` is exact and reflects isomorphisms;
-* `Γ` carries the counit `ι(Q N) ⟶ N` of `ι ⊣ Q` to an isomorphism;
-* `βΓ` is invertible at every complex `ι(K)` of objects of `𝒜`;
-* `RΓ` reflects isomorphisms between objects of a class `P` containing the image of `D(ι)`.
-
-Then the unit of the derived adjunction `D(ι) ⊣ R` is invertible, so `D(ι)` is fully faithful,
-its counit is invertible at every object of `P`, and `β` is invertible at every complex `ι(K)`.
+Let `ι : 𝒜 ⥤ ℳ` be an exact functor of abelian categories with a right adjoint `Q`, and `R` a right
+derived functor of `Q` with unit `β`.  Let `Γ : ℳ ⥤ 𝒩` be a left exact functor with a right derived
+functor `RΓ`, such that `ι ⋙ Γ` is exact and reflects isomorphisms and `Γ` inverts the counit of
+`ι ⊣ Q`.
 
 ## Main definitions
 
-* `DCAG.DerivedCoherator.sectionsDerivedComparison`: the comparison `RΓ ⟶ R ⋙ D(ι ⋙ Γ)` of two
-  right derived functors of `Γ`.
+* `DCAG.DerivedCoherator.sectionsDerivedComparison`: the map `RΓ ⟶ R ⋙ D(ι ⋙ Γ)`.
 
 ## Main results
 
-* `DCAG.DerivedCoherator.isIso_homologyComparison_of_comp_exact` — the homology comparison of a
-  left exact `Γ` is invertible at `ι(K)` when `ι ⋙ Γ` is exact.
-* `DCAG.DerivedCoherator.isIso_derivedUnit_of_isIso_derivedHomologyComparison` — the comparison
-  of a right derived functor is invertible at a complex where every edge morphism and every
-  homology comparison is.
-* `DCAG.DerivedCoherator.isIso_sectionsDerivedComparison` — `RΓ ≅ R ⋙ D(ι ⋙ Γ)`.
-* `DCAG.DerivedCoherator.isIso_comparison_of_derivedSections` — `β` is invertible at `ι(K)`.
-* `DCAG.DerivedCoherator.isIso_inclusionDerivedAdjunction_unit_of_derivedSections` — the unit
-  of `D(ι) ⊣ R` is invertible.
-* `DCAG.DerivedCoherator.isIso_inclusionDerivedAdjunction_counit_app_of_derivedSections` — the
-  counit of `D(ι) ⊣ R` is invertible on `P`.
+* `DCAG.DerivedCoherator.isIso_sectionsDerivedComparison`: it is an isomorphism.
+* `DCAG.DerivedCoherator.isIso_comparison_of_derivedSections`: if the unit of `RΓ` is invertible at
+  the complexes `ι(K)`, then so is `β`.
+* `DCAG.DerivedCoherator.isIso_inclusionDerivedAdjunction_unit_of_derivedSections`: in this case,
+  for `ι` fully faithful, the unit of `D(ι) ⊣ R` is an isomorphism.
+* `DCAG.DerivedCoherator.isIso_inclusionDerivedAdjunction_counit_app_of_derivedSections`: its counit
+  is an isomorphism on a class of objects on which `RΓ` reflects isomorphisms.
 
 ## References
 
@@ -69,8 +57,8 @@ variable {𝒜 ℳ 𝒩 : Type*} [Category* 𝒜] [Category* ℳ] [Category* �
   (ι : 𝒜 ⥤ ℳ) [ι.Additive] [PreservesFiniteLimits ι] [PreservesFiniteColimits ι]
   (Γ : ℳ ⥤ 𝒩) [Γ.Additive] [PreservesFiniteLimits Γ]
 
-/-- The homology comparison of a left exact functor is invertible on the image of an exact
-functor `ι` along which it becomes exact. -/
+/-- Let `ι` and `ι ⋙ Γ` be exact and `Γ` left exact. The canonical map `H^q(Γ(ι(K))) ⟶ Γ(H^q(ι(K)))`
+is an isomorphism for every complex `K`. -/
 lemma isIso_homologyComparison_of_comp_exact [PreservesFiniteLimits (ι ⋙ Γ)]
     [PreservesFiniteColimits (ι ⋙ Γ)] (K : CochainComplex 𝒜 ℤ) (q : ℤ) :
     IsIso (homologyComparison Γ ((ι.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) q) := by
@@ -95,8 +83,8 @@ variable {ℳ 𝒩 : Type*} [Category* ℳ] [Category* 𝒩] [Abelian ℳ] [Abel
   (hA : ∀ K : CochainComplex ℳ ℤ, ∃ (I : CochainComplex ℳ ℤ) (f : K ⟶ I),
     I.IsKInjective ∧ QuasiIso f)
 
-/-- The comparison `Γ(K) ⟶ RΓ(K)` is invertible at a complex `K` at which every edge morphism
-`H^q(RΓ K) ⟶ Γ(H^q K)` and every homology comparison `H^q(Γ K) ⟶ Γ(H^q K)` is invertible. -/
+/-- If the maps `H^q(RΓ(K)) ⟶ Γ(H^q(K))` and `H^q(Γ(K)) ⟶ Γ(H^q(K))` are isomorphisms for all `q`,
+then so is the unit `Γ(K) ⟶ RΓ(K)`. -/
 lemma isIso_derivedUnit_of_isIso_derivedHomologyComparison (K : CochainComplex ℳ ℤ)
     (hedge : ∀ q, IsIso ((derivedHomologyComparison Γ RΓ βΓ hA q).app
       (DerivedCategory.Qh.obj ((HomotopyCategory.quotient ℳ (ComplexShape.up ℤ)).obj K))))
@@ -127,7 +115,7 @@ variable {𝒜 𝒩 : Type*} [Category* 𝒜] [Category* 𝒩] [Abelian 𝒜] [A
   (E : 𝒜 ⥤ 𝒩) [E.Additive] [PreservesFiniteLimits E] [PreservesFiniteColimits E]
   [E.ReflectsIsomorphisms]
 
-/-- An exact functor which reflects isomorphisms induces a functor of derived categories which
+/-- An exact functor that reflects isomorphisms induces a functor on derived categories that
 reflects isomorphisms. -/
 lemma isIso_of_isIso_mapDerivedCategory_map_of_reflectsIsomorphisms {K L : DerivedCategory 𝒜}
     (φ : K ⟶ L)
@@ -165,7 +153,8 @@ variable {𝒜 ℳ 𝒩 : Type*} [Category* 𝒜] [Category* ℳ] [Category* �
   [RΓ.IsRightDerivedFunctor βΓ (HomotopyCategory.quasiIso ℳ (ComplexShape.up ℤ))]
   (hcounit : ∀ N : ℳ, IsIso (Γ.map (adj.counit.app N)))
 
-/-- The comparison `Q ⋙ ι ⋙ Γ ⟶ Γ` given by `Γ` of the counit of `ι ⊣ Q`. -/
+/-- The natural transformation `Q ⋙ ι ⋙ Γ ⟶ Γ` given by the counit of `ι ⊣ Q`. It is an
+abbreviation, so that the lemmas on whiskering apply. -/
 abbrev counitSections : Q ⋙ ι ⋙ Γ ⟶ Γ :=
   (Functor.associator Q ι Γ).inv ≫ Functor.whiskerRight adj.counit Γ ≫
     (Functor.leftUnitor Γ).hom
@@ -175,13 +164,13 @@ omit [Abelian 𝒜] [Abelian ℳ] [Abelian 𝒩] [HasDerivedCategory 𝒜] [HasD
   [PreservesFiniteColimits ι] [Q.Additive] [Γ.Additive] [PreservesFiniteLimits Γ]
   [PreservesFiniteLimits (ι ⋙ Γ)] [PreservesFiniteColimits (ι ⋙ Γ)] in
 include hcounit in
-/-- The comparison `counitSections` is an isomorphism when `Γ` inverts the counit of `ι ⊣ Q`. -/
+/-- If `Γ` inverts the counit of `ι ⊣ Q`, then `Q ⋙ ι ⋙ Γ ⟶ Γ` is an isomorphism. -/
 lemma isIso_counitSections : IsIso (counitSections ι adj Γ) := by
-  have : ∀ N, IsIso ((counitSections ι adj Γ).app N) := fun N => by
+  have : ∀ N, IsIso ((counitSections ι adj Γ).app N) := fun N ↦ by
     simpa [counitSections] using hcounit N
   exact NatIso.isIso_of_isIso_app _
 
-/-- The isomorphism `Γ ≅ Q ⋙ ι ⋙ Γ` of the counit, on homotopy categories. -/
+/-- The isomorphism `Γ ≅ Q ⋙ ι ⋙ Γ` of functors on homotopy categories. -/
 def counitSectionsHomotopyIso :
     Γ.mapHomotopyCategory (ComplexShape.up ℤ) ≅
       (Q ⋙ ι ⋙ Γ).mapHomotopyCategory (ComplexShape.up ℤ) :=
@@ -191,8 +180,7 @@ def counitSectionsHomotopyIso :
     hom_inv_id := by rw [← NatTrans.mapHomotopyCategory_comp]; simp
     inv_hom_id := by rw [← NatTrans.mapHomotopyCategory_comp]; simp }
 
-/-- The isomorphism underlying `sectionsComparison`: the counit isomorphism `Γ ≅ Q ⋙ ι ⋙ Γ`
-followed by the factorisation of `D(ι ⋙ Γ)` through the localization. -/
+/-- The isomorphism of functors `K(ℳ) ⥤ D(𝒩)` given by `Γ ≅ Q ⋙ ι ⋙ Γ`. -/
 def sectionsComparisonIso :
     Γ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ≅
       (Q.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ⋙
@@ -205,9 +193,8 @@ def sectionsComparisonIso :
       (ι ⋙ Γ).mapDerivedCategoryFactorsh.symm ≪≫
     (Functor.associator _ _ _).symm
 
-/-- The comparison exhibiting `R ⋙ D(ι ⋙ Γ)` as a derived functor of `Γ`: the counit
-isomorphism `Γ ≅ Q ⋙ ι ⋙ Γ`, the factorisation of `D(ι ⋙ Γ)` through the localization, and
-`D(ι ⋙ Γ)` of the comparison `β` of `R`. -/
+/-- The unit `Γ(K) ≅ Γ(ι(Q(K))) ⟶ D(ι ⋙ Γ)(R(K))` of the right derived functor `R ⋙ D(ι ⋙ Γ)` of
+`Γ`. -/
 def sectionsComparison :
     Γ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ R ⋙ (ι ⋙ Γ).mapDerivedCategory :=
@@ -218,8 +205,8 @@ def sectionsComparison :
 omit [IsGrothendieckAbelian.{wG} ℳ] [PreservesFiniteLimits ι] [PreservesFiniteColimits ι]
   [R.IsRightDerivedFunctor β (HomotopyCategory.quasiIso ℳ (ComplexShape.up ℤ))]
   [PreservesFiniteLimits Γ] in
-/-- At an object `X` of the homotopy category, `sectionsComparison` is an isomorphism followed
-by `D(ι ⋙ Γ)` of the comparison `β` of `R`. -/
+/-- The map `sectionsComparison` is an isomorphism at `X` if and only if `D(ι ⋙ Γ)` carries `β` at
+`X` to an isomorphism. -/
 lemma isIso_sectionsComparison_app_iff (X : HomotopyCategory ℳ (ComplexShape.up ℤ)) :
     IsIso ((sectionsComparison ι adj R β Γ hcounit).app X) ↔
       IsIso ((ι ⋙ Γ).mapDerivedCategory.map (β.app X)) := by
@@ -232,16 +219,16 @@ lemma isIso_sectionsComparison_app_iff (X : HomotopyCategory ℳ (ComplexShape.u
 
 omit [PreservesFiniteLimits ι] [PreservesFiniteColimits ι] [PreservesFiniteLimits Γ] in
 include hcounit in
-/-- `R ⋙ D(ι ⋙ Γ)` is a right derived functor of `Γ`, with comparison `sectionsComparison`. -/
+/-- `R ⋙ D(ι ⋙ Γ)` is a right derived functor of `Γ`, with unit `sectionsComparison`. -/
 lemma isRightDerivedFunctor_sectionsComparison :
     (R ⋙ (ι ⋙ Γ).mapDerivedCategory).IsRightDerivedFunctor
       (sectionsComparison ι adj R β Γ hcounit)
       (HomotopyCategory.quasiIso ℳ (ComplexShape.up ℤ)) :=
-  DCAG.Cohomology.Localization.rightDerived_of_kInjectives _ _ _ fun I _ => by
+  DCAG.Cohomology.Localization.rightDerived_of_kInjectives _ _ _ fun I _ ↦ by
     have := DCAG.Cohomology.Localization.derivedUnit_isIsoOnKInjective _ R β I
     exact (isIso_sectionsComparison_app_iff ι adj R β Γ hcounit _).2 inferInstance
 
-/-- The comparison `RΓ ⟶ R ⋙ D(ι ⋙ Γ)` of the two right derived functors of `Γ`. -/
+/-- The canonical map `RΓ ⟶ R ⋙ D(ι ⋙ Γ)` of right derived functors of `Γ`. -/
 def sectionsDerivedComparison : RΓ ⟶ R ⋙ (ι ⋙ Γ).mapDerivedCategory :=
   RΓ.rightDerivedDesc βΓ (HomotopyCategory.quasiIso ℳ (ComplexShape.up ℤ))
     (R ⋙ (ι ⋙ Γ).mapDerivedCategory) (sectionsComparison ι adj R β Γ hcounit)
@@ -249,8 +236,7 @@ def sectionsDerivedComparison : RΓ ⟶ R ⋙ (ι ⋙ Γ).mapDerivedCategory :=
 omit [IsGrothendieckAbelian.{wG} ℳ] [PreservesFiniteLimits ι] [PreservesFiniteColimits ι]
   [R.IsRightDerivedFunctor β (HomotopyCategory.quasiIso ℳ (ComplexShape.up ℤ))]
   [PreservesFiniteLimits Γ] in
-/-- The comparison `βΓ` of `RΓ`, followed by `sectionsDerivedComparison`, is
-`sectionsComparison`. -/
+/-- The composition of the unit of `RΓ` with `sectionsDerivedComparison` is `sectionsComparison`. -/
 lemma sectionsDerivedComparison_fac_app (X : HomotopyCategory ℳ (ComplexShape.up ℤ)) :
     βΓ.app X ≫ (sectionsDerivedComparison ι adj R β Γ RΓ βΓ hcounit).app
         (DerivedCategory.Qh.obj X) =
@@ -258,7 +244,7 @@ lemma sectionsDerivedComparison_fac_app (X : HomotopyCategory ℳ (ComplexShape.
   RΓ.rightDerived_fac_app βΓ (HomotopyCategory.quasiIso ℳ (ComplexShape.up ℤ))
     (R ⋙ (ι ⋙ Γ).mapDerivedCategory) (sectionsComparison ι adj R β Γ hcounit) X
 
-/-- The two right derived functors of `Γ` agree: `RΓ ≅ R ⋙ D(ι ⋙ Γ)`. -/
+/-- The canonical map `RΓ ⟶ R ⋙ D(ι ⋙ Γ)` is an isomorphism. -/
 instance isIso_sectionsDerivedComparison :
     IsIso (sectionsDerivedComparison ι adj R β Γ RΓ βΓ hcounit) := by
   have := isRightDerivedFunctor_sectionsComparison ι adj R β Γ hcounit
@@ -271,8 +257,8 @@ variable [(ι ⋙ Γ).ReflectsIsomorphisms]
 include adj hcounit
 
 omit [PreservesFiniteLimits ι] [PreservesFiniteColimits ι] [PreservesFiniteLimits Γ] in
-/-- The comparison `β` of `R` is invertible at every complex of objects of `𝒜` as soon as the
-comparison `βΓ` of `RΓ` is. -/
+/-- If the unit of `RΓ` is invertible at `ι(K)` for every complex `K` of `𝒜`, then so is the unit
+`β` of `R`. -/
 lemma isIso_comparison_of_derivedSections
     (hβΓ : ∀ K : HomotopyCategory 𝒜 (ComplexShape.up ℤ),
       IsIso (βΓ.app ((ι.mapHomotopyCategory (ComplexShape.up ℤ)).obj K)))
@@ -290,8 +276,8 @@ lemma isIso_comparison_of_derivedSections
 variable [ι.Full] [ι.Faithful] [ι.mapDerivedCategory.IsLeftAdjoint]
 
 omit [PreservesFiniteLimits Γ] in
-/-- The unit of `D(ι) ⊣ R` is invertible, so `D(ι)` is fully faithful, as soon as the
-comparison `βΓ` of `RΓ` is invertible at every complex of objects of `𝒜`. -/
+/-- Let `ι` be fully faithful. If the unit of `RΓ` is invertible at `ι(K)` for every complex `K` of
+`𝒜`, then the unit of `D(ι) ⊣ R` is an isomorphism. -/
 lemma isIso_inclusionDerivedAdjunction_unit_of_derivedSections
     (hβΓ : ∀ K : HomotopyCategory 𝒜 (ComplexShape.up ℤ),
       IsIso (βΓ.app ((ι.mapHomotopyCategory (ComplexShape.up ℤ)).obj K))) :
@@ -300,9 +286,9 @@ lemma isIso_inclusionDerivedAdjunction_unit_of_derivedSections
     (isIso_comparison_of_derivedSections ι adj R β Γ RΓ βΓ hcounit hβΓ)
 
 omit [PreservesFiniteLimits Γ] in
-/-- The counit of `D(ι) ⊣ R` is invertible on a class `P` of objects of `D(ℳ)` containing the
-image of `D(ι)`, on which `RΓ` reflects isomorphisms, as soon as `βΓ` is invertible at every
-complex of objects of `𝒜`. -/
+/-- Let `ι` be fully faithful and the unit of `RΓ` invertible at `ι(K)` for every complex `K` of
+`𝒜`. Let `P` be a class of objects of `D(ℳ)` that contains the image of `D(ι)` and on which `RΓ`
+reflects isomorphisms. Then the counit of `D(ι) ⊣ R` is an isomorphism at the objects of `P`. -/
 lemma isIso_inclusionDerivedAdjunction_counit_app_of_derivedSections
     (hβΓ : ∀ K : HomotopyCategory 𝒜 (ComplexShape.up ℤ),
       IsIso (βΓ.app ((ι.mapHomotopyCategory (ComplexShape.up ℤ)).obj K)))

@@ -2,17 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/SheafTensorColimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.TensorEncodings
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
 public import Preliminaries.CohomologyOnSites.DerivedTensor.Existence
-public import Preliminaries.CohomologyOnSites.KFlat.Resolution
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ShortComplexDiagramHomology
 public import Preliminaries.CohomologyOnSites.DerivedTensor.TensorSymmetry
+public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
+public import Preliminaries.CohomologyOnSites.Localization.RestrictionKInjectiveEssentiallySmall
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
+public import Preliminaries.ModulesOnSites.ExtensionByZeroUnitSections
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.RingPresheaf
+public import Preliminaries.ModulesOnSites.Sheaf.TensorProductRightExact
 public import Preliminaries.MoreOnAlgebra.KFlat.FilteredColimitShifts
 public import Preliminaries.MoreOnAlgebra.KFlat.Flat
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -179,7 +194,7 @@ instance preservesColimitsOfShape_tensor_obj (T : DerivedTensorProduct.{c, u, u,
   have eE : DerivedCategory.Q.obj P ≅ E := by
     have : IsIso (DerivedCategory.Q.map p) := by rwa [DerivedCategory.isIso_Q_map_iff_quasiIso]
     exact asIso (DerivedCategory.Q.map p) ≪≫ DerivedCategory.Q.objObjPreimageIso E
-  have := CochainComplex.KFlat.CoproductBridge.preservesCoproducts_Q_of_grothendieck
+  have := DerivedCategory.preservesColimitsOfShape_discrete_Q
     (A := Modules.{c, u, u} X) I
   suffices PreservesColimitsOfShape (Discrete I) (T.tensor.obj (DerivedCategory.Q.obj P)) from
     preservesColimitsOfShape_of_natIso (T.tensor.mapIso eE)
@@ -200,7 +215,7 @@ instance preservesColimitsOfShape_tensor_flip_obj (T : DerivedTensorProduct.{c, 
   have eE : DerivedCategory.Q.obj P ≅ E := by
     have : IsIso (DerivedCategory.Q.map p) := by rwa [DerivedCategory.isIso_Q_map_iff_quasiIso]
     exact asIso (DerivedCategory.Q.map p) ≪≫ DerivedCategory.Q.objObjPreimageIso E
-  have := CochainComplex.KFlat.CoproductBridge.preservesCoproducts_Q_of_grothendieck
+  have := DerivedCategory.preservesColimitsOfShape_discrete_Q
     (A := Modules.{c, u, u} X) I
   suffices PreservesColimitsOfShape (Discrete I)
       (T.tensor.flip.obj (DerivedCategory.Q.obj P)) from

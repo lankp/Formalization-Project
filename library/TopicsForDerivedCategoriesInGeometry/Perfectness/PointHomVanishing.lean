@@ -5,6 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.PullPush.Basic
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
 public import Preliminaries.MoreOnAlgebra.Perfect.ResidueFieldHom
@@ -62,8 +67,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -160,7 +163,7 @@ theorem perf_of_homPointBounded_of_isAffine
   let x := specOverPoint T (contains_spec_residueField T p.asIdeal)
     (algebraMap _ p.asIdeal.ResidueField)
   obtain ⟨n, hn⟩ := exists_subsingleton_hom_shift_of_dbqc_sheafHomObj hT.isQuasiCompactSpace
-    (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS B.contains_terminal hT) (h x)
+    (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hT) (h x)
   obtain ⟨e⟩ := nonempty_push_specOverPoint_structureDerived_iso T p.asIdeal
   refine ⟨n, fun m hm ↦ ?_⟩
   have : Subsingleton (E ⟶ ((push x.hom).obj (structureDerived x.space))⟦m⟧) := hn m hm

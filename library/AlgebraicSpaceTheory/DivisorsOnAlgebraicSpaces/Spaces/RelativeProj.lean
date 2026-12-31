@@ -2,147 +2,76 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeProj.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeTfae
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactComposition
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactEtaleLocalTarget
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp
-public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedDegreeColimits
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.ConstructionsOfSchemes.BlowUpSeparatedInput.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ProjRepresentsF1.Basic
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Assembled
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwists.Statement
+public import SchemeTheory.Divisors.EffectiveCartier
+public import SchemeTheory.Divisors.ReesAlgebra.BlowUp
 public import SchemeTheory.Divisors.WeilDivisorClass.RelativeProjFiniteType
 public import SchemeTheory.Divisors.WeilDivisorClass.RelativeProjQuasiCompact
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FlatFieldCover
+public import SchemeTheory.MorphismsOfSchemes.Closure.SchemeTheoreticallyDense
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Open
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeTfae
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactEtaleLocalTarget
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasCovering
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
+import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
+import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.Existence
+import Preliminaries.CommutativeAlgebra.Smooth.Normal
+import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 import SchemeTheory.ConstructionsOfSchemes.Blowup.TerminalRelativeProj
+import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
 import SchemeTheory.TopologiesOnSchemes.Fppf.ContainingSet
 
 /-!
-# Graded algebras on an algebraic space, and the data of the relative Proj
+# Graded algebras on an algebraic space and the relative Proj
 
-The relative homogeneous spectrum `Proj_X(𝒜)` of an algebraic space `X` over a scheme `S` is
-built from a quasi-coherent graded `𝒪_X`-algebra `𝒜`.  Stacks 0849 fixes that data once and
-for all, and the whole section on relative Proj is stated in it.  This file records it.
-
-The basic properties of the structure morphism `π : Proj_X(𝒜) ⟶ X` are then read off an étale
-scheme chart of `X`: by Stacks 084B the base change of `π` along a scheme `Z ⟶ X` is the
-relative Proj of the pulled-back algebra on `Z`, and quasi-compactness and finite type are
-étale local on the target, so each follows from the case of schemes.  This file records that
-chart presentation and the two properties it yields, Stacks 084F and 084G.
+The relative Proj of a quasi-coherent graded algebra on an algebraic space `X` is presented by its
+base change to a surjective étale chart of `X`, or by its base changes to all scheme points of `X`
+(Stacks 084B).
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.RelativeProjSituation` is the data of Stacks 0849: a scheme `S`, an
-  algebraic space `X` over `S`, and a quasi-coherent graded `𝒪_X`-algebra.
-* `AlgebraicGeometry.Space.RelativeProjChart` presents a morphism of algebraic spaces as a
-  relative Proj on a surjective étale scheme chart of its target: the chart, a relative Proj
-  situation of Stacks 01NN on it, and a cartesian square identifying the base change of the
-  morphism with the scheme-level relative Proj of Stacks 01NQ.
-* `AlgebraicGeometry.Space.RelativeProjPoints` presents a morphism of algebraic spaces as a
-  relative Proj over *all* the scheme points of its target: for every object `T` of the site
-  and every `T`-point `f` of the target, a quasi-coherent graded algebra on the scheme of `T`
-  — the restriction `f^*𝒜` — and a cartesian square identifying `Proj_T(f^*𝒜)` with `T ×_X P`.
-  This is the second assertion of Stacks 084B, and it is what the proof of Stacks 085D uses.
+* `AlgebraicGeometry.Space.RelativeProjSituation`: an algebraic space with a quasi-coherent graded
+  algebra (Stacks 0849).
+* `AlgebraicGeometry.Space.RelativeProjChart`: a relative Proj, presented over a surjective étale
+  chart.
+* `AlgebraicGeometry.Space.RelativeProjPoints`: a relative Proj, presented over the scheme points.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isSeparated_relativeProj` is **Stacks 084E**: the structure
-  morphism of the relative Proj is separated, with no hypothesis on the graded algebra.
-* `AlgebraicGeometry.Space.isFiniteType_relativeProj` is **Stacks 084G**: the structure
-  morphism of the relative Proj is of finite type as soon as the graded algebra is of finite
-  type as a sheaf of algebras over the structure sheaf.
-
-## Implementation notes
-
-The algebra is a `SheafOfModules.GradedAlgebra` over the structure sheaf of the small étale
-ringed site of `X`, so its homogeneous pieces are `𝒪_X`-modules in the sense of Stacks 03G9 and
-quasi-coherence of each piece is `SheafOfModules.IsQuasicoherentOnSite`, the universe-flexible
-form of Stacks 03DL(6).  The universe of the homogeneous pieces is independent of the universe
-of the schemes, as it is for `AlgebraicGeometry.Space.Modules`.
-
-A graded algebra in the sense of `SheafOfModules.GradedAlgebra` is graded by `ℤ` and is not
-assumed commutative.  The graded algebras entering the relative Proj construction are
-commutative and concentrated in nonnegative degrees — this is the Stacks project's standing
-convention for graded algebras over a base, and it is what the scheme-level
-`DCAG.AlgebraicGeometry.RelativeProj.GradedAlgebra` of Stacks 01NN builds in — so those two
-conditions are fields of the situation.  Commutativity is stated with `HEq` because the two
-products of a pair of homogeneous sections of degrees `i` and `j` are sections of
-`piece (i + j)` and of `piece (j + i)`, which are different modules.
-
-Stacks 084E, 084F and 084G are stated for a morphism of algebraic spaces carrying a
-`AlgebraicGeometry.Space.RelativeProjChart`, rather than for a relative Proj built from a
-`AlgebraicGeometry.Space.RelativeProjSituation`, because the construction of the relative Proj
-of an algebraic space — Stacks 084A, 084B, 084C — is not in this library: no declaration here
-produces the functor of quadruples or proves it is an algebraic space.  Taking the object
-together with its characterizing property as hypotheses, rather than a term, is the same device
-`SheafOfModules.GradedAlgebra.IsUniversal` uses for the tensor, exterior and symmetric algebras
-of a sheaf of modules, and it is what makes a statement about *the* relative Proj expressible
-before one is constructed.  The chart presentation is exactly what Stacks 084B supplies: its
-second assertion is a canonical isomorphism `Proj_Z(g^*𝒜) = Z ×_X Proj_X(𝒜)` for a scheme `Z`
-over `X`, and the discussion following Stacks 084C applies it to a surjective étale chart.  It
-is also exactly what the two proofs of the source use — each reduces to the case of schemes
-through that one square — so no content of either lemma is carried by the missing
-construction.
-
-The hypotheses of the two lemmas are therefore the scheme-level hypotheses of Stacks 07ZX and
-07ZY on the situation living on the chart, which is the restriction `g^*𝒜` of the algebra on
-`X`.  That is not a weakening: all three conditions of Stacks 084F, and the condition of
-Stacks 084G, are affine-local on the base, so for a quasi-coherent graded algebra on `X` they
-hold exactly when they hold for its restriction to a surjective étale chart.  Expressing the
-restriction itself would need the algebra on the small étale site of `X` to be transported to a
-scheme chart as a sheaf of graded algebras; the single-module half of that transport is
-`AlgebraicGeometry.Space.restrictToChartScheme`, but no graded version exists, and the
-homogeneous pieces of `AlgebraicGeometry.Space.RelativeProjSituation` live in a universe
-independent of that of the schemes while those of `DCAG.RelativeProj.Situation` do not, so
-the transport also needs the resizing that the source's set-theoretic convention provides.
-
-Stacks 085D is stated for a morphism carrying a `AlgebraicGeometry.Space.RelativeProjPoints`,
-for the same reason, and with the scheme-level representing bijections of Stacks 01O4 taken as
-a hypothesis: `DCAG.AlgebraicGeometry.ProjRepresentsF1.F1Representation` is stated in
-`StacksFrontier/AlgebraicGeometry/ProjRepresentsF1/Representation.lean` and is nowhere inhabited,
-so the existence half of Stacks 01O4 is not available to quote.  Only its three clauses that
-are available — the representing bijection at each test scheme, its normalization at the
-universal pair, and its naturality — are used, and they are used exactly as the source uses
-them: the only property of `𝒜` that enters is the degree-one generation hypothesis, which is
-what makes those bijections exist on each chart.
-
-The functor `F₁` is not written as a presheaf, because its functoriality would need the
-comparison `g^*(f^*𝒜) = (f ∘ g)^*𝒜` between the restrictions of `𝒜` to two different scheme
-points, which is a further clause of Stacks 084B.  Instead the bijection is given over a fixed
-point `f` of the base and is natural in the test object above `f`, where the one scheme-level
-representation at `f` governs all of them; summing over the points of the base recovers the
-bijection `Mor(T, P) = F₁(T)` as
-`AlgebraicGeometry.Space.RelativeProjPoints.homEquivF1`.  Parts (2) and (3) of Stacks 085D, on
-the twists `𝒪_P(n)`, are proved on the constructed relative Proj in
-`StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjTwistsGenerated.lean`.
+* `AlgebraicGeometry.Space.isSeparated_relativeProj`: the relative Proj is separated.
+* `AlgebraicGeometry.Space.isFiniteType_relativeProj`: it is of finite type if the algebra is.
+* `AlgebraicGeometry.Space.RelativeProjPoints.pointEquivProjOver`: the points of the relative Proj
+  are those of the relative Proj of a scheme.
 
 ## References
 
 * [Stacks Project, Tag 0849](https://stacks.math.columbia.edu/tag/0849)
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
-* [Stacks Project, Tag 03G9](https://stacks.math.columbia.edu/tag/03G9)
-* [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
-* [Stacks Project, Tag 01NQ](https://stacks.math.columbia.edu/tag/01NQ)
-* [Stacks Project, Tag 01O4](https://stacks.math.columbia.edu/tag/01O4)
-* [Stacks Project, Tag 084A](https://stacks.math.columbia.edu/tag/084A)
 * [Stacks Project, Tag 084B](https://stacks.math.columbia.edu/tag/084B)
 * [Stacks Project, Tag 084E](https://stacks.math.columbia.edu/tag/084E)
-* [Stacks Project, Tag 084F](https://stacks.math.columbia.edu/tag/084F)
 * [Stacks Project, Tag 084G](https://stacks.math.columbia.edu/tag/084G)
-* [Stacks Project, Tag 01O2](https://stacks.math.columbia.edu/tag/01O2)
-* [Stacks Project, Tag 03KG](https://stacks.math.columbia.edu/tag/03KG)
-* [Stacks Project, Tag 03KM](https://stacks.math.columbia.edu/tag/03KM)
-* [Stacks Project, Tag 040Y](https://stacks.math.columbia.edu/tag/040Y)
-* [Stacks Project, Tag 07ZX](https://stacks.math.columbia.edu/tag/07ZX)
-* [Stacks Project, Tag 07ZY](https://stacks.math.columbia.edu/tag/07ZY)
 * [Stacks Project, Tag 085D](https://stacks.math.columbia.edu/tag/085D)
 -/
 
@@ -154,9 +83,8 @@ namespace AlgebraicGeometry.Space
 
 universe u m
 
-/-- **Stacks 0849.** A scheme `S`, an algebraic space `X` over `S`, and a quasi-coherent graded
-`𝒪_X`-algebra, commutative and concentrated in nonnegative degrees: the data from which the
-relative homogeneous spectrum `Proj_X(𝒜)` is built. -/
+/-- **Stacks 0849.**  An algebraic space `X` over a scheme `S`, with a commutative quasi-coherent
+graded `𝒪_X`-algebra in nonnegative degrees. -/
 @[stacks 0849]
 structure RelativeProjSituation where
   /-- The ambient big fppf site. -/
@@ -178,15 +106,8 @@ structure RelativeProjSituation where
   negative_isZero (n : ℤ) (hn : n < 0) : Limits.IsZero (algebra.piece n)
   /-- Each homogeneous piece is quasi-coherent. -/
   isQuasicoherent (n : ℤ) : (algebra.piece n).IsQuasicoherentOnSite
-  /-- The homogeneous sections are bounded by the size cutoff of the chosen big fppf site: the
-  standing set-theoretic convention of Stacks 025T and 000H, made explicit.
-
-  This is not an extra hypothesis on Situation 0849: the world `Sch_fppf` of the source is
-  chosen, by the standing convention of Stacks 025T, to contain every object under
-  consideration, the relative Proj of `𝒜` included.  Without it the functor of Stacks 084A
-  need not be an algebraic space over the site: for `S = X = Spec k` and `𝒜 = k[x_i : i ∈ I]`
-  with `I` of cardinality at least the cutoff, `Proj(𝒜)` has an affine chart that is not an
-  object of the site (Stacks 000P). -/
+  /-- The sections of each piece are fewer than the cutoff of the site,
+  so that the relative Proj lies in the site (Stacks 025T, 000H). -/
   sections_hasCardinalLT (n : ℤ) (U : (SmallEtale site base containsBase space.1)ᵒᵖ) :
     HasCardinalLT ↥((algebra.piece n).val.obj U) site.cutoff
 
@@ -198,19 +119,9 @@ section ChartData
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **The relative Proj of an algebraic space, presented on a surjective étale scheme chart.**
-
-Data exhibiting a morphism `π : P ⟶ X` of algebraic spaces over `S` as a relative homogeneous
-spectrum: a surjective étale scheme chart `V ⟶ X`, a relative Proj situation `t` of
-Stacks 01NN whose base is the scheme underlying `V`, and a cartesian square identifying
-`P ×_X V` with the scheme `Proj_V(t)` of Stacks 01NQ over `V`.
-
-This is what Stacks 084B provides for `π : Proj_X(𝒜) ⟶ X`: its second assertion is a canonical
-isomorphism `Proj_Z(g^*𝒜) = Z ×_X Proj_X(𝒜)` for every scheme `Z` over `X`, and the discussion
-following Stacks 084C applies it to a surjective étale chart `Z = V`, with `t` the situation of
-`g^*𝒜` on `V`.  It is also all that the proofs of Stacks 084F and 084G use: each reads a
-property of `π` off this one square, by an étale-local-on-the-target criterion, and then quotes
-the case of schemes. -/
+/-- A presentation of `π : P ⟶ X` as a relative Proj over a chart: a surjective étale chart `V ⟶ X`
+whose scheme is the base of `t`, and a cartesian square that identifies `P ×_X V` with the relative
+Proj of `t`. -/
 structure RelativeProjChart {X P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : P ⟶ X)
     (t : DCAG.RelativeProj.Situation.{u}) where
   /-- The scheme chart of the target. -/
@@ -249,16 +160,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {X P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : P ⟶ X}
     {t : DCAG.RelativeProj.Situation.{u}} (d : RelativeProjChart B S hS π t)
 
-/-- The structure morphism of the chart of the source is the structure morphism of the
-relative Proj, read through the two identifications of schemes. -/
+/-- The morphism from the chart of `P` to the chart of `X` is the structure morphism of the relative
+Proj of `t`. -/
 theorem map_projHom_eq :
     (BigFppfOver.toScheme B S hS).map d.projHom =
       d.projIso.hom ≫ t.relativeProjToBase ≫ d.baseIso.inv := by
   rw [← Category.assoc, ← d.projHom_comp, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
-/-- A property of scheme morphisms which is invariant under isomorphism and holds for the
-structure morphism of the relative Proj holds for the structure morphism of the chart of the
-source. -/
+/-- A property of morphisms of schemes that respects isomorphisms and holds for the relative Proj of
+`t` holds for the morphism of charts. -/
 theorem map_projHom_property (Q : MorphismProperty Scheme.{u}) (hQiso : Q.RespectsIso)
     (hQ : Q t.relativeProjToBase) : Q ((BigFppfOver.toScheme B S hS).map d.projHom) := by
   have := hQiso
@@ -266,16 +176,14 @@ theorem map_projHom_property (Q : MorphismProperty Scheme.{u}) (hQiso : Q.Respec
   exact MorphismProperty.RespectsIso.precomp Q d.projIso.hom _
     (MorphismProperty.RespectsIso.postcomp Q d.baseIso.inv _ hQ)
 
-/-- The chart of the source is étale over the source: it is the base change of the chart of
-the target along `π`. -/
+/-- The chart of `P` is étale over `P`. -/
 theorem projToSpace_etale : (MorphismProperty.inverseImage
     (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
     (BigFppfOver.toScheme B S hS)).presheaf d.projToSpace :=
   (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback d.isPullback.flip
     d.chartHom_etale
 
-/-- The chart of the source is surjective onto the source: it is the base change of the chart
-of the target along `π`. -/
+/-- The chart of `P` is surjective onto `P`. -/
 theorem projToSpace_surjective : (MorphismProperty.inverseImage
     (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
     (BigFppfOver.toScheme B S hS)).presheaf d.projToSpace :=
@@ -283,17 +191,14 @@ theorem projToSpace_surjective : (MorphismProperty.inverseImage
     d.chartHom_surjective
 
 include d in
-/-- The chart square of a relative Proj presentation is a surjective étale chart in the sense
-of Stacks 03MJ, condition (2), for any property of scheme morphisms, invariant under
-isomorphism, that the structure morphism of the relative Proj has. -/
+/-- A property of morphisms of schemes that respects isomorphisms and holds for the relative Proj of
+`t` holds for `π` on a surjective étale chart (Stacks 03MJ, condition (2)). -/
 theorem holdsOnSurjectiveEtaleChart (Q : MorphismProperty Scheme.{u}) (hQiso : Q.RespectsIso)
     (hQ : Q t.relativeProjToBase) : HoldsOnSurjectiveEtaleChart B S hS Q π :=
   ⟨d.proj, d.chart, d.projToSpace, d.chartHom, d.projHom, d.projToSpace_etale,
     d.chartHom_etale, d.projToSpace_surjective, d.isPullback.w.symm,
     d.map_projHom_property Q hQiso hQ⟩
 
-set_option synthInstance.maxHeartbeats 100000 in
--- instance search for the `HasPullback` instances of the presheaf pullbacks in the statement
 /-- The projection of the base change of `π` along the chart of the target is, up to the
 canonical isomorphism, the structure morphism of the chart of the source. -/
 private theorem isPullback_pullback_snd :
@@ -304,8 +209,8 @@ private theorem isPullback_pullback_snd :
   rw [Category.comp_id]
   exact IsPullback.isoIsPullback_inv_snd _ _ d.isPullback (IsPullback.of_hasPullback π d.chartHom)
 
-/-- The base change of `π` along the chart of the target is quasi-compact as soon as the
-structure morphism of the relative Proj is. -/
+/-- If the relative Proj of `t` is quasi-compact over its base, then so is the base change of `π` to
+the chart. -/
 theorem isQuasiCompact_pullback_snd (hQ : AlgebraicGeometry.QuasiCompact t.relativeProjToBase) :
     IsQuasiCompact B S hS (pullback.snd π d.chartHom) := by
   have hmap : AlgebraicGeometry.QuasiCompact ((BigFppfOver.toScheme B S hS).map d.projHom) :=
@@ -317,8 +222,7 @@ theorem isQuasiCompact_pullback_snd (hQ : AlgebraicGeometry.QuasiCompact t.relat
         AlgebraicGeometry.quasiCompact_isStableUnderBaseChange d.projHom hmap)
   exact isQuasiCompact_of_isPullback B S hS d.isPullback_pullback_snd hyon
 
-/-- The structure morphism of the space-level relative Proj is quasi-compact as soon as that of
-the scheme-level relative Proj is. -/
+/-- If the relative Proj of `t` is quasi-compact over its base, then `π` is quasi-compact. -/
 private theorem isQuasiCompact_of_relativeProjToBase
     (d : RelativeProjChart B S hS π t) (hP : IsAlgebraicSpace B S hS P)
     (hX : IsAlgebraicSpace B S hS X) (hQ : AlgebraicGeometry.QuasiCompact t.relativeProjToBase) :
@@ -328,8 +232,8 @@ private theorem isQuasiCompact_of_relativeProjToBase
     ((isEtale_iff_presheaf_of_yoneda B S hS d.chartHom).2 d.chartHom_etale)
     (d.isQuasiCompact_pullback_snd hQ)
 
-/-- The base change of `π` along the chart of the target is separated as soon as the structure
-morphism of the relative Proj is. -/
+/-- If the relative Proj of `t` is separated over its base, then so is the base change of `π` to the
+chart. -/
 theorem isSeparated_pullback_snd
     (hQ : _root_.AlgebraicGeometry.IsSeparated t.relativeProjToBase) :
     IsSeparated B S hS (pullback.snd π d.chartHom) := by
@@ -353,11 +257,7 @@ section Main
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Stacks 084E.** In the relative Proj situation of Stacks 0849, the structure morphism
-`π : Proj_X(𝒜) ⟶ X` is separated.
-
-There is no hypothesis on the graded algebra.  The relative Proj enters through a surjective
-étale scheme chart of `X`, as Stacks 084B presents it. -/
+/-- **Stacks 084E.**  The relative Proj of a graded algebra on `X` is separated over `X`. -/
 @[stacks 084E, ega "II 8.14.1" "more general"]
 theorem isSeparated_relativeProj {X P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hP : IsAlgebraicSpace B S hS P) (π : P ⟶ X)
@@ -366,12 +266,8 @@ theorem isSeparated_relativeProj {X P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   isSeparated_of_etaleChart B S hS hP d.chartHom_surjective d.chartHom_etale
     (d.isSeparated_pullback_snd (DCAG.RelativeProj.Situation.isSeparated_relativeProjToBase t))
 
-/-- **Stacks 084G.** In the relative Proj situation of Stacks 0849, if `𝒜` is of finite type as
-a sheaf of `𝒪_X`-algebras then the structure morphism `π : Proj_X(𝒜) ⟶ X` is of finite type.
-
-The relative Proj enters through a surjective étale scheme chart of `X`, as Stacks 084B
-presents it, and the hypothesis is that of Stacks 07ZY on the restricted algebra living on that
-chart. -/
+/-- **Stacks 084G.**  The relative Proj of a graded algebra of finite type on `X` is of finite type
+over `X`. -/
 @[stacks 084G]
 theorem isFiniteType_relativeProj {X P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hP : IsAlgebraicSpace B S hS P) (hX : IsAlgebraicSpace B S hS X) (π : P ⟶ X)
@@ -387,31 +283,17 @@ theorem isFiniteType_relativeProj {X P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
 end Main
 
-/-! ### The universal property in the degree-one generated case
-
-Stacks 085D asserts, for a graded algebra generated as an `𝒜₀`-algebra by `𝒜₁`, that
-`P = Proj_X(𝒜)` represents the functor `F₁` of triples `(f : T ⟶ X, ℒ, ψ)` with `ℒ` invertible
-on `T` and `ψ : f^*𝒜 ⟶ ⨁_{n ≥ 0} ℒ^{⊗ n}` a map of graded algebras surjective in degree one.
-
-The source proves it by base change to a scheme: Stacks 084B identifies `T ×_X P` with the
-scheme-level relative Proj of `f^*𝒜` for every scheme `T` over `X`, and Stacks 01O4 says that
-scheme represents the scheme-level `F₁` of `f^*𝒜`. The same two inputs are taken here, in the
-same shape: `AlgebraicGeometry.Space.RelativeProjPoints` is Stacks 084B's base-change assertion
-as data, and the representing bijections of Stacks 01O4 enter as
-`DCAG.AlgebraicGeometry.ProjRepresentsF1.F1Representation`, a structure the library states
-and does not inhabit. -/
+/-! ### Presentations over the scheme points -/
 
 section DegreeOne
 
-open DCAG.AlgebraicGeometry.RelativeProjBridge DCAG.AlgebraicGeometry.ProjRepresentsF1
+open DCAG.AlgebraicGeometry.RelativeProjBridge
 open DCAG.AlgebraicGeometry.RelativeProj (relativeProj)
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Morphisms over `r` in the big fppf category over `S` are morphisms over the underlying
-morphism of schemes.** A morphism `T' ⟶ Z` of the site is a morphism of the underlying schemes
-compatible with the structure morphisms to `S`, and that compatibility is implied by
-commutation with `g` once `r` itself has it. -/
+/-- The morphisms `T' ⟶ Z` of the site over `T` are the morphisms of the underlying schemes over the
+scheme of `T`. -/
 def overEquivSchemeOver {T Z T' : BigFppfOver B S hS} (g : Z ⟶ T) (r : T' ⟶ T) :
     {s : T' ⟶ Z // s ≫ g = r} ≃
       {h : (BigFppfOver.toScheme B S hS).obj T' ⟶ (BigFppfOver.toScheme B S hS).obj Z //
@@ -422,9 +304,9 @@ def overEquivSchemeOver {T Z T' : BigFppfOver B S hS} (g : Z ⟶ T) (r : T' ⟶ 
       apply ObjectProperty.hom_ext
       change h.1 ≫ (Over.hom Z).hom = (Over.hom T').hom
       have hwg : (BigFppfOver.toScheme B S hS).map g ≫ (Over.hom T).hom = (Over.hom Z).hom :=
-        congrArg (fun m => m.hom) (Over.w g)
+        congrArg (fun m ↦ m.hom) (Over.w g)
       have hwr : (BigFppfOver.toScheme B S hS).map r ≫ (Over.hom T).hom = (Over.hom T').hom :=
-        congrArg (fun m => m.hom) (Over.w r)
+        congrArg (fun m ↦ m.hom) (Over.w r)
       rw [← hwg, ← Category.assoc, h.2, hwr]),
     Over.OverMorphism.ext (ObjectProperty.hom_ext _ h.2)⟩
   left_inv s := by
@@ -434,8 +316,8 @@ def overEquivSchemeOver {T Z T' : BigFppfOver B S hS} (g : Z ⟶ T) (r : T' ⟶ 
     rfl
   right_inv h := Subtype.ext rfl
 
-/-- Morphisms into `Y` over `p` are morphisms into `Y'` over `p'`, when `p` factors through `p'`
-by an isomorphism of its source. -/
+/-- An isomorphism `Y ≅ Y'` over `T` induces a bijection between the morphisms over `T` to `Y` and
+to `Y'`. -/
 def overEquivOfIso {C : Type*} [Category C] {W T Y Y' : C} (e : Y ≅ Y') {p : Y ⟶ T}
     {p' : Y' ⟶ T} (h : p = e.hom ≫ p') (k : W ⟶ T) :
     {g : W ⟶ Y // g ≫ p = k} ≃ {g : W ⟶ Y' // g ≫ p' = k} where
@@ -444,17 +326,9 @@ def overEquivOfIso {C : Type*} [Category C] {W T Y Y' : C} (e : Y ≅ Y') {p : Y
   left_inv g := Subtype.ext (by simp)
   right_inv g := Subtype.ext (by simp)
 
-/-- **The relative Proj of an algebraic space, presented over the scheme points of its base.**
-
-Data exhibiting a morphism `π : P ⟶ X` of algebraic spaces over `S` as a relative homogeneous
-spectrum through its base changes to schemes: for every object `T` of the site and every
-`T`-point `f` of `X` a quasi-coherent graded algebra on the scheme of `T` — the restriction
-`f^*𝒜` — an object of the site whose scheme is the relative Proj of Stacks 01NQ of that algebra,
-and a cartesian square identifying it with `T ×_X P`.
-
-This is Stacks 084B's second assertion: a canonical isomorphism `Proj_T(f^*𝒜) = T ×_X P` for
-every scheme `T` over `X`. It is the only property of the relative Proj that the proof of
-Stacks 085D uses. -/
+/-- A presentation of `π : P ⟶ X` as a relative Proj over the scheme points of `X`: for each point
+`f : T ⟶ X`, a graded algebra on the scheme of `T`, and a cartesian square that identifies `T ×_X P`
+with its relative Proj. -/
 structure RelativeProjPoints {X P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : P ⟶ X) where
   /-- The restriction of the graded algebra to a scheme point of the base. -/
   algebra (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) :
@@ -481,9 +355,7 @@ namespace RelativeProjPoints
 variable {B S hS} {X P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : P ⟶ X}
     (d : RelativeProjPoints B S hS π)
 
-/-- **The points of `P` over a point of `X` are the sections of the base change.** A `T'`-point
-of `P` lying over `f ∘ r` is, by the cartesian square of Stacks 084B, a section over `r` of the
-structure morphism of `T ×_X P`. -/
+/-- The points of `P` over `f ∘ r` are the sections over `r` of `T ×_X P ⟶ T`. -/
 noncomputable def pointEquivOver (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' : BigFppfOver B S hS} (r : T' ⟶ T) :
     {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f} ≃
@@ -508,18 +380,15 @@ noncomputable def pointEquivOver (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ 
     · exact (d.isPullback T f).lift_fst _ _ _
     · rw [(d.isPullback T f).lift_snd, ← CategoryTheory.Functor.map_comp, s.2]
 
-/-- The section attached to a point of `P` recovers that point along the morphism from the base
-change to `P`. -/
+/-- The section that belongs to a point of `P` maps to this point. -/
 theorem map_pointEquivOver (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' : BigFppfOver B S hS} (r : T' ⟶ T)
     (u : {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f}) :
     yoneda.map (d.pointEquivOver T f r u).1 ≫ d.fibreToSpace T f = u.1 :=
   congrArg Subtype.val ((d.pointEquivOver T f r).left_inv u)
 
-/-- **The points of `P` over a point of `X` are the sections of the scheme-level relative Proj
-of the restricted algebra.** The previous bijection, read through the full faithfulness of the
-big fppf category over `S` on morphisms of schemes and through the identification of the base
-change with the relative Proj of Stacks 01NQ. -/
+/-- The points of `P` over `f ∘ r` are the morphisms over `T` from the scheme of `T'` to the
+relative Proj of the graded algebra on `T`. -/
 noncomputable def pointEquivProjOver (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' : BigFppfOver B S hS} (r : T' ⟶ T) :
     {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f} ≃
@@ -529,7 +398,7 @@ noncomputable def pointEquivProjOver (T : BigFppfOver B S hS) (f : yoneda.obj T 
     (overEquivSchemeOver B S hS (d.fibreHom T f) r).trans
       (overEquivOfIso (d.fibreIso T f) (d.fibreHom_comp T f) _)
 
-/-- The section of the relative Proj attached to a point of `P`, computed. -/
+/-- The value of `pointEquivProjOver`. -/
 theorem pointEquivProjOver_apply (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' : BigFppfOver B S hS} (r : T' ⟶ T)
     (u : {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f}) :
@@ -537,9 +406,7 @@ theorem pointEquivProjOver_apply (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ 
       (BigFppfOver.toScheme B S hS).map (d.pointEquivOver T f r u).1 ≫ (d.fibreIso T f).hom :=
   rfl
 
-/-- **The bijection is natural in the test object.** Restricting a point of `P` along
-`r' : T'' ⟶ T'` restricts the section it corresponds to; both sides are sections over
-`r' ≫ r` with the same image in `P`, and the cartesian square makes such a section unique. -/
+/-- The bijection `pointEquivOver` is natural in the test object. -/
 theorem pointEquivOver_natural (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' T'' : BigFppfOver B S hS} (r : T' ⟶ T) (r' : T'' ⟶ T')
     (u : {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f}) :
@@ -553,7 +420,7 @@ theorem pointEquivOver_natural (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     yoneda.map (r' ≫ (d.pointEquivOver T f r u).1) ≫ d.fibreToSpace T f
   rw [CategoryTheory.Functor.map_comp, Category.assoc, map_pointEquivOver]
 
-/-- **The bijection with the sections of the relative Proj is natural in the test object.** -/
+/-- The bijection `pointEquivProjOver` is natural in the test object. -/
 theorem pointEquivProjOver_natural (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' T'' : BigFppfOver B S hS} (r : T' ⟶ T) (r' : T'' ⟶ T')
     (u : {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f}) :

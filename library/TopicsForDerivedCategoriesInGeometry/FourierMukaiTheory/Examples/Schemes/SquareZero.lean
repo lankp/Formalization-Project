@@ -3,6 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.DualNumbers
 import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.Criterion
 import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.CompleteIntersection.GrowthCriterion

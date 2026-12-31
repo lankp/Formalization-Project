@@ -2,125 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DimensionZeroOverFieldSpecialization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DimensionZeroOverField
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ImmersionPointEmbedding
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PropertyGammaPermanence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
-public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtPoint
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Decent
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresSchemes
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.QuasiCompactPointsFiniteFibres
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspaceDescent
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.RelativeDimensionFunction
-public import Preliminaries.Topology.Sober.Defs
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineEtaleDescent
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representability
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpecializationTranscendenceDegree
-public import Preliminaries.Topology.Dimension.DimensionLEOne
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Different.Support.EtaleDiscreteFibres
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.EtaleChartGeneralizations
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresBaseChange
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresFiniteDecent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.QuasiCompactMonomorphicPoint
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Sober
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DimensionZeroOverField
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreConditions
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericPointsFiniteComponents
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocus
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocusBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseSchematicLocusEquivalence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspaceDescent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpecializationTranscendenceDegree
+public import Preliminaries.Topology.Dimension.DimensionFunction
+public import Preliminaries.Topology.Dimension.DimensionLEOne
+public import SchemeTheory.Descent.Germ.TranscendenceDegreeFinite
+public import SchemeTheory.MorphismsOfSchemes.FiniteType.UniversallyCatenary
 
 /-!
-# From the topological conditions back to dimension zero, over a field
+# Algebraic spaces over a field without specializations
 
-Stacks 0ACA compares five conditions on an algebraic space `X` locally of finite type over a
-field `k`: that `|X|` is finite, that `|X|` is discrete, that `dim(|X|) = 0`, that `dim(X) = 0`,
-and that `X ⟶ Spec(k)` is locally quasi-finite.
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/DimensionZeroOverField.lean` proves the
-implications which
-run *out of* the dimension condition. This file proves the implications which run back *into* it,
-with no decency hypothesis: the source's transcendence-degree argument.
-
-The argument is the one the source gives. Fix an étale scheme chart `a : U ⟶ X` and a nontrivial
-specialization `u ⤳ u'` in `U`. The two points have the same image in `|X|`, because `|U| → |X|`
-is continuous and the specialization relation on `|X|` is trivial, and therefore the same
-transcendence degree over `k`, because the transcendence degree at a point of `X` is well defined
-(Tag 04NM) and is read off any one chart. But along a nontrivial specialization in a scheme
-locally of finite type over a field the transcendence degree drops strictly (Tag 0A21). So `U` has
-no nontrivial specializations, is sober, and hence has Krull dimension at most zero; so has each
-of its points, so has `X` at each of its points, and Tag 04NV turns that into local
-quasi-finiteness.
-
-## Main definitions
-
-No new definitions are introduced.
+Let `X` be an algebraic space locally of finite type over a field.  If `|X|` has no nontrivial
+specializations, for instance if it is discrete, then `dim X ≤ 0`.
 
 ## Main results
 
-* `topologicalKrullDim_le_zero_of_specializes_imp_eq`: a sober topological space whose
-  specialization relation is trivial has Krull dimension at most zero.
-* `AlgebraicGeometry.eq_of_specializes_of_trdeg_eq`: two points of a scheme locally of finite
-  type over a field which lie in a specialization relation and have the same residue-field
-  transcendence degree are equal.
-* `AlgebraicGeometry.Space.dimension_le_zero_of_specializes_imp_eq` and
-  `AlgebraicGeometry.Space.isLocallyQuasiFinite_of_specializes_imp_eq`: an algebraic space
-  locally of finite type over a field whose point space has trivial specialization relation has
-  dimension at most zero, and is locally quasi-finite over the field.
-* `AlgebraicGeometry.Space.dimension_le_zero_of_discreteTopology_points` is Stacks 0ACA,
-  condition (2) implies condition (4).
-* `AlgebraicGeometry.Space.discreteTopology_points_of_topologicalKrullDim_eq_zero` is Stacks
-  0ACA, condition (3) implies condition (2), **for a `T₀` point space**; see the implementation
-  notes for why that hypothesis cannot be dropped.
-
-## Implementation notes
-
-**The base must be the spectrum of a field here.** The implications of
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/DimensionZeroOverField.lean` use nothing
-about the base
-beyond its underlying scheme having at most one point, and are stated under that weaker
-hypothesis. The implications proved here are not like that: transcendence degree over the base is
-what makes the argument run, and the input used,
-`AlgebraicGeometry.lt_trdeg_of_specialization_of_ne`, is a statement about a scheme over the
-spectrum of a field. So the base object of the site is taken to be presented by a field, as the
-source presents it: `hk : k = AlgebraicGeometry.BigFppfOver.mk B S hS hκ σ` for a field `κ`
-contained in the site with a structure morphism `σ` to `S`. A field-valued point `p` of a
-presheaf presents its base this way with `hk := rfl`, since
-`AlgebraicGeometry.Space.FieldValuedPoint.siteObject` is that object, which is how the
-consumers in Tag 0ACK supply it.
-
-**The source's condition (3) is not enough, and the counterexample is `𝔸¹/ℤ`.** The source
-asserts that conditions (2), (3), (4) and (5) are equivalent for every algebraic space locally of
-finite type over a field, and derives (3) ⟹ (4) from the observation that the images `x`, `x'` of
-a nontrivial specialization `u ⤳ u'` in a chart are *distinct* points of `|X|`. Distinctness is
-not enough: `dim(|X|) = 0` forbids a chain `closure {x'} ⊊ closure {x}` of irreducible closed
-subsets, and two distinct points with `x ⤳ x'` give such a chain only when `|X|` is `T₀`. The
-point space of an algebraic space need not be `T₀`. Take `X = 𝔸¹_k/ℤ` for a field `k` of
-characteristic zero, the quotient of the affine line by the translation action of `ℤ`, which is
-Stacks 02Z7: the action is free in the sense of Stacks 02Z3, so `X` is an algebraic space, and it
-is locally of finite type over `k`. A `ℤ`-invariant open subscheme of `𝔸¹_k` is empty or
-everything, because the complement of a nonempty one is a finite invariant set of closed points
-while every orbit of a closed point is infinite.
-So `|X|` carries the indiscrete topology on its infinitely many points: every nonempty closed
-subset is the whole of `|X|`, so `dim(|X|) = 0`, while `|X|` is not discrete, `dim(X) = 1` and
-`X ⟶ Spec(k)` is not locally quasi-finite. Condition (3) therefore implies the others only under
-a hypothesis the source does not state, and the `T₀` hypothesis is carried explicitly here. No
-such hypothesis is needed for condition (2): a discrete space is `T₁`, so its specialization
-relation is trivial outright.
-
-The hypothesis the argument really uses is that the specialization relation on `|X|` is trivial,
-and the two results that carry it, `dimension_le_zero_of_specializes_imp_eq` and
-`isLocallyQuasiFinite_of_specializes_imp_eq`, are stated with it. Both conditions (2) and
-(3) + `T₀` are routed through them.
-
-Sobriety of the chart is Mathlib's `QuasiSober` instance for schemes, and it is what turns
-"no nontrivial specializations" into "Krull dimension at most zero": a `T₁` space need not have
-dimension zero, as the cofinite topology on an infinite set shows.
+* `topologicalKrullDim_le_zero_of_specializes_imp_eq`: a sober space without nontrivial
+  specializations has Krull dimension at most `0`.
+* `AlgebraicGeometry.eq_of_specializes_of_trdeg_eq`: a specialization in a scheme locally of
+  finite type over a field is trivial if the residue fields have the same transcendence degree.
+* `AlgebraicGeometry.Space.dimension_le_zero_of_specializes_imp_eq`: the statement above.
+* `AlgebraicGeometry.Space.dimension_le_zero_of_discreteTopology_points`: the discrete case
+  (Stacks 0ACA, (2) implies (4)).
 
 ## References
 
-* [Stacks Project, Tag 0055](https://stacks.math.columbia.edu/tag/0055)
-* [Stacks Project, Tag 02Z3](https://stacks.math.columbia.edu/tag/02Z3)
-* [Stacks Project, Tag 02Z7](https://stacks.math.columbia.edu/tag/02Z7)
-* [Stacks Project, Tag 04N5](https://stacks.math.columbia.edu/tag/04N5)
-* [Stacks Project, Tag 04N6](https://stacks.math.columbia.edu/tag/04N6)
 * [Stacks Project, Tag 04NM](https://stacks.math.columbia.edu/tag/04NM)
-* [Stacks Project, Tag 04NV](https://stacks.math.columbia.edu/tag/04NV)
 * [Stacks Project, Tag 0A21](https://stacks.math.columbia.edu/tag/0A21)
 * [Stacks Project, Tag 0ACA](https://stacks.math.columbia.edu/tag/0ACA)
 -/
@@ -131,15 +60,7 @@ open CategoryTheory TopologicalSpace
 
 universe u
 
-/-! ### Krull dimension zero and the specialization relation -/
-
-/-- **A sober space with no nontrivial specializations has dimension at most zero.** Every
-irreducible closed subset is the closure of a generic point, and an inclusion of two such
-exhibits a specialization between the generic points, hence an equality.
-
-Sobriety is needed: the cofinite topology on an infinite set is `T₁`, so has trivial
-specialization relation, and its irreducible closed subsets are the singletons together with
-the whole space, so it has dimension one. -/
+/-- A sober space without nontrivial specializations has Krull dimension at most `0`. -/
 theorem topologicalKrullDim_le_zero_of_specializes_imp_eq {T : Type*} [TopologicalSpace T]
     [QuasiSober T] (h : ∀ a b : T, a ⤳ b → a = b) : topologicalKrullDim T ≤ 0 := by
   rw [topologicalKrullDim, Order.krullDim_nonpos_iff_forall_isMax]
@@ -152,13 +73,8 @@ theorem topologicalKrullDim_le_zero_of_specializes_imp_eq {T : Type*} [Topologic
 
 namespace AlgebraicGeometry
 
-/-! ### The strict drop of the transcendence degree, as an equality criterion -/
-
-/-- **Two points of a scheme over a field in a specialization relation with the same
-transcendence degree coincide.** On a scheme locally of finite type over a field the
-residue-field transcendence degree drops strictly along a nontrivial specialization
-(`AlgebraicGeometry.lt_trdeg_of_specialization_of_ne`, Tag 0A21), so equality of the two
-degrees forces the specialization to be trivial. -/
+/-- Let `W` be a scheme locally of finite type over a field and `u ⤳ u'` a specialization in
+`W`.  If the residue fields of `u` and `u'` have the same transcendence degree, then `u = u'`. -/
 theorem eq_of_specializes_of_trdeg_eq {κ : Type u} [Field κ] {W : Scheme.{u}}
     (q : W ⟶ Spec (CommRingCat.of κ)) (hq : LocallyOfFiniteType q) {u u' : W} (huu : u ⤳ u')
     (hdeg :
@@ -182,17 +98,12 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {k : BigFppfOver B S hS} {κ : Type u} [Field κ]
 
-/-! ### No nontrivial specializations on a chart -/
-
-/-- **A chart of an algebraic space with trivial specialization relation has trivial
-specialization relation.** Two points of an étale scheme chart which lie in a specialization
-relation have the same image in the point space of Tag 03BU, because that map is continuous
-(Tag 03BX clause (2)); hence the same transcendence degree over the base field, because the
-transcendence degree at a point of Tag 04NM is read off any one chart; hence are equal, by the
-strict drop of Tag 0A21. -/
+/-- Let `X` be an algebraic space locally of finite type over a field.  If `|X|` has no nontrivial
+specializations, then no scheme étale over `X` has one: the transcendence degree of the residue
+field of a point of the chart depends only on its image in `|X|` (Stacks 04NM). -/
 private theorem eq_of_specializes_chart
     (hκ : B.Contains (Spec (CommRingCat.of κ))) (σ : Spec (CommRingCat.of κ) ⟶ S)
-    (g : X ⟶ yoneda.obj (BigFppfOver.mk B S hS hκ σ)) (hg : IsLocallyOfFiniteType B S hS g)
+    (g : X ⟶ yoneda.obj (siteObject B S hS hκ σ)) (hg : IsLocallyOfFiniteType B S hS g)
     (hsp : ∀ x y : points B S hS X, x ⤳ y → x = y) (U : BigFppfOver B S hS)
     (a : yoneda.obj U ⟶ X)
     (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -201,26 +112,26 @@ private theorem eq_of_specializes_chart
   have := isMultiplicative_presheaf_etale B S hS
   have hb : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf
-        (𝟙 (yoneda.obj (BigFppfOver.mk B S hS hκ σ))) :=
+        (𝟙 (yoneda.obj (siteObject B S hS hκ σ))) :=
     MorphismProperty.id_mem _ _
   have hcomm : yoneda.map (yoneda.preimage (a ≫ g)) ≫
-      𝟙 (yoneda.obj (BigFppfOver.mk B S hS hκ σ)) = a ≫ g := by
+      𝟙 (yoneda.obj (siteObject B S hS hκ σ)) = a ≫ g := by
     rw [Category.comp_id, yoneda.map_preimage]
   have hlft : LocallyOfFiniteType
       ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (a ≫ g))) :=
-    hg U (BigFppfOver.mk B S hS hκ σ) a (𝟙 _) (yoneda.preimage (a ≫ g)) ha hb hcomm
+    hg U (siteObject B S hS hκ σ) a (𝟙 _) (yoneda.preimage (a ≫ g)) ha hb hcomm
   have key : ∀ (w : (BigFppfOver.toScheme B S hS).obj U) (r : ℕ∞),
       HasTranscendenceDegreeAt B S hS g
           (pointsMap B S hS (yoneda.obj U) a ((pointsEquivScheme B S hS U).symm w)) r ↔
         let _ := (((BigFppfOver.toScheme B S hS).map
           (yoneda.preimage (a ≫ g))).residueFieldMap w).hom.toAlgebra
         Cardinal.toENat (Algebra.trdeg
-            (((BigFppfOver.toScheme B S hS).obj (BigFppfOver.mk B S hS hκ σ)).residueField
+            (((BigFppfOver.toScheme B S hS).obj (siteObject B S hS hκ σ)).residueField
               ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (a ≫ g)) w))
             (((BigFppfOver.toScheme B S hS).obj U).residueField w)) = r :=
-    fun w r => hasTranscendenceDegreeAt_pointsMap_iff B S hS r g U
-      (BigFppfOver.mk B S hS hκ σ) a (𝟙 _) (yoneda.preimage (a ≫ g)) ha hb hcomm w
-  have hcont : Continuous (fun w : (BigFppfOver.toScheme B S hS).obj U =>
+    fun w r ↦ hasTranscendenceDegreeAt_pointsMap_iff B S hS r g U
+      (siteObject B S hS hκ σ) a (𝟙 _) (yoneda.preimage (a ≫ g)) ha hb hcomm w
+  have hcont : Continuous (fun w : (BigFppfOver.toScheme B S hS).obj U ↦
       pointsMap B S hS (yoneda.obj U) a ((pointsEquivScheme B S hS U).symm w)) :=
     (continuous_pointsMap B S hS a).comp (schemePointsHomeomorph B S hS U).symm.continuous
   have himg := hsp _ _ (huu.map hcont)
@@ -228,52 +139,36 @@ private theorem eq_of_specializes_chart
     ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (a ≫ g))) hlft huu
     ((key u _).mp (himg ▸ (key u' _).mpr rfl))
 
-/-! ### The dimension of a space with trivial specialization relation -/
-
-/-- **An algebraic space over a field whose point space has trivial specialization relation has
-dimension at most zero.** The dimension of Tag 04N5 at a point is the local dimension of an
-étale scheme chart above it, that chart has no nontrivial specializations by
-`AlgebraicGeometry.Space.eq_of_specializes_chart`, and a sober space with no nontrivial
-specializations has Krull dimension at most zero.
-
-The source states condition (4) as `dim(X) = 0`; the dimension of Tag 04N6 is a supremum in
-`WithBot ℕ∞`, so the empty space has dimension `⊥`, and the unconditional form is the
-inequality. -/
+/-- Let `X` be an algebraic space locally of finite type over a field.  If `|X|` has no nontrivial
+specializations, then `dim X ≤ 0`. -/
 theorem dimension_le_zero_of_specializes_imp_eq (hX : IsAlgebraicSpace B S hS X)
     (hκ : B.Contains (Spec (CommRingCat.of κ))) (σ : Spec (CommRingCat.of κ) ⟶ S)
-    (hk : k = BigFppfOver.mk B S hS hκ σ) (g : X ⟶ yoneda.obj k)
+    (hk : k = siteObject B S hS hκ σ) (g : X ⟶ yoneda.obj k)
     (hg : IsLocallyOfFiniteType B S hS g)
     (hsp : ∀ x y : points B S hS X, x ⤳ y → x = y) :
     dimension B S hS X hX ≤ 0 := by
   subst hk
-  refine iSup_le fun x => ?_
+  refine iSup_le fun x ↦ ?_
   obtain ⟨U, a, ha, p, hp⟩ := exists_etale_chart_at_point B S hS X hX x
   rw [dimensionAtPoint_eq_of_etale_chart B S hS X hX x U a ha p hp]
   refine le_trans ((topologicalKrullDimAt_isLeast _ _).2
     ⟨Set.univ, Set.mem_univ _, isOpen_univ, rfl⟩) (le_trans
       (topologicalKrullDim_subspace_le _ Set.univ) ?_)
   exact topologicalKrullDim_le_zero_of_specializes_imp_eq
-    fun _ _ huu => eq_of_specializes_chart B S hS hκ σ g hg hsp U a ha huu
+    fun _ _ huu ↦ eq_of_specializes_chart B S hS hκ σ g hg hsp U a ha huu
 
-/-! ### Conditions (2) and (3) imply condition (4) -/
-
-/-- **Stacks 0ACA, condition (2) implies condition (4).** An algebraic space locally of finite
-type over a field whose point space of Tag 03BU is discrete has dimension at most zero.
-
-A discrete space is `T₁`, so its specialization relation is trivial, which is the hypothesis of
-`AlgebraicGeometry.Space.dimension_le_zero_of_specializes_imp_eq`. The source states condition
-(4) as `dim(X) = 0`; the empty space is discrete and has dimension `⊥`, so the unconditional
-form is the inequality. -/
-@[stacks 0ACA "unconditional part (2) <=> (4) <=> (5): the arrow (2) => (4), dim <= 0 form"]
+/-- **Stacks 0ACA**, (2) implies (4).  Let `X` be an algebraic space locally of finite type over a
+field.  If `|X|` is discrete, then `dim X ≤ 0`. -/
+@[stacks 0ACA "(2) implies (4)"]
 theorem dimension_le_zero_of_discreteTopology_points (hX : IsAlgebraicSpace B S hS X)
     (hκ : B.Contains (Spec (CommRingCat.of κ))) (σ : Spec (CommRingCat.of κ) ⟶ S)
-    (hk : k = BigFppfOver.mk B S hS hκ σ) (g : X ⟶ yoneda.obj k)
+    (hk : k = siteObject B S hS hκ σ) (g : X ⟶ yoneda.obj k)
     (hg : IsLocallyOfFiniteType B S hS g)
     (hdisc : DiscreteTopology (points B S hS X)) :
     dimension B S hS X hX ≤ 0 :=
   have := hdisc
   dimension_le_zero_of_specializes_imp_eq B S hS hX hκ σ hk g hg
-    fun _ _ huu => huu.eq
+    fun _ _ huu ↦ huu.eq
 
 end Space
 

@@ -2,43 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/GorensteinMorphisms/OpenLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Tor.IndependenceFlatModule
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Discriminant.GorensteinLocus
-public import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.BaseChange
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinMorphisms.CohenMacaulay
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Ext
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.Basic
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.LongExactSequence.Triangulated
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransportModels
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedUniqueness
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.DerivedTensor
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.FlatAlgebraBaseChange
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.RelativeDualizing
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.RelativeDualizingBaseChange
+public import Preliminaries.CommutativeAlgebra.Dualizing.RelativeExistence
+public import Preliminaries.CommutativeAlgebra.Flat.UniversallyInjectiveLocalize
+public import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelpers
+public import Preliminaries.ModulesOnSites.ExtendScalarsBaseRing
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.MoreOnAlgebra.Dualizing.LocalCohomology.LocalDualityExt
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.BaseChange
+public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.FlatComplex
+public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Representative
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTotalComp
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
+public import SchemeTheory.LocalCohomology.LowDegree
+public import SchemeTheory.LocalCohomology.LowDegree.ExactSequence
+public import SchemeTheory.MoreOnMorphisms.AffineSpaceCriterion
+public import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.BaseChange
 public import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Composition
 public import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Syntomic
-public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Composition
-public import SchemeTheory.MoreOnMorphisms.AffineSpaceCriterion
-import all SchemeTheory.MoreOnMorphisms.AffineSpaceCriterion
-public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
-public import Mathlib.Data.List.TFAE
-public import Mathlib.RingTheory.Finiteness.Descent
-public import Mathlib.RingTheory.KrullDimension.Field
-public import Mathlib.RingTheory.KrullDimension.Polynomial
-public import SchemeTheory.MoreOnMorphisms.Defs
-public import SchemeTheory.MoreOnMorphisms.FibreLocalRing
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Comparison
-public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.Basic
-public import SchemeTheory.MorphismsOfSchemes.FiniteTypePoint
-public import SchemeTheory.MoreOnMorphisms.RelativeAssassin.ClosureRelativeDimension
-public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Defs
-public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import SchemeTheory.Varieties.Defs.Fibre
-public import SchemeTheory.Varieties.GeometricFieldChange.NoetherNormalization
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Locus
-public import Mathlib.RingTheory.HopkinsLevitzki
-public import Mathlib.RingTheory.Ideal.Height
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.QuasiFinite
-public import Preliminaries.CommutativeAlgebra.KrullDimension.FiniteTypeNeTop
-public import SchemeTheory.MoreOnFlatness.Morphisms.Flat.PointwiseOpenLocus
-public import SchemeTheory.MorphismsOfSchemes.SmoothMorphisms.Basic
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
-public import Preliminaries.CommutativeAlgebra.Dualizing.RelativeExistence
+public import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.FibreDimension
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.RelativeDimension
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypePullbackScheme
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.QuasiCoherentExtension
+public import SchemeTheory.Varieties.Defs.Dimension.Components
+public import SchemeTheory.Varieties.Geometric.ReducedReduction
 
 /-!
 # Openness of the Gorenstein locus
@@ -48,35 +54,27 @@ which the morphism is Gorenstein is open.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.isGorensteinAt_iff_of_comp_eq`: Gorensteinness at a point is
-  unchanged by restricting source and target along open immersions.
-* `AlgebraicGeometry.Scheme.Hom.isGorensteinAt_iff_of_flat_of_comp_eq`: for an `S`-morphism `g` to
-  a scheme smooth over `S`, flat at a point, Gorensteinness of `g` there is that of the structure
-  morphism of its source.
-* `AlgebraicGeometry.Scheme.Hom.isOpen_setOf_isGorensteinAt_of_locallyQuasiFinite`: the locus
-  is open for a flat, locally quasi-finite morphism locally of finite type to a locally
-  Noetherian scheme.
-* `AlgebraicGeometry.Scheme.Hom.isOpen_setOf_isGorensteinAt`: the locus is open for a flat
-  morphism locally of finite presentation.
+* `AlgebraicGeometry.Scheme.Hom.isGorensteinAt_iff_of_comp_eq`: Gorensteinness at a point may be
+  checked after restricting source and target to open subschemes.
+* `AlgebraicGeometry.Scheme.Hom.isGorensteinAt_iff_of_flat_of_comp_eq`: an `S`-morphism to a smooth
+  `S`-scheme that is flat at a point is Gorenstein there if and only if its source is over `S`.
+* `AlgebraicGeometry.Scheme.Hom.isOpen_setOf_isGorensteinAt_of_locallyQuasiFinite`: the locus is
+  open for a flat, locally quasi-finite morphism to a locally Noetherian scheme.
+* `AlgebraicGeometry.Scheme.Hom.isOpen_setOf_isGorensteinAt`: the locus is open for a flat morphism
+  locally of finite presentation.
 
 ## Implementation notes
 
-No upper shriek functor is used. For a flat quasi-finite morphism of Noetherian rings the locus is
-the set of primes at which the relative dualizing module is invertible
-(`DCAG.Discriminant.isOpen_setOf_isGorensteinLocalRing_fiber`). Over a locally Noetherian base a
-Gorenstein point is Cohen–Macaulay, so by [Stacks, Tag 0BUU] it has a neighbourhood with a flat
-locally quasi-finite morphism to affine space over the base, and there the two loci agree by
-[Stacks, Tag 0C11]. A general base is reduced to a Noetherian one by writing an affine chart as a
-base change of a flat morphism of finite presentation between Noetherian rings
-(`Dualizing.exists_noetherianFlatModel`); the locus commutes with arbitrary base change
-[Stacks, Tag 0E0Q].
+No upper shriek functor is used. For a flat quasi-finite morphism the locus is where the relative
+dualizing module is invertible. Over a locally Noetherian base a neighbourhood of a Gorenstein point
+is flat and quasi-finite over an affine space, by [Stacks, Tag 0BUU]. In general the morphism is,
+locally, a base change of one between Noetherian schemes, and the locus commutes with base change.
 
 ## References
 
 * [Stacks Project, Tag 0C09](https://stacks.math.columbia.edu/tag/0C09)
-* [Stacks Project, Tag 0C11](https://stacks.math.columbia.edu/tag/0C11)
-* [Stacks Project, Tag 0E0Q](https://stacks.math.columbia.edu/tag/0E0Q)
 * [Stacks Project, Tag 0BUU](https://stacks.math.columbia.edu/tag/0BUU)
+* [Stacks Project, Tag 0E0Q](https://stacks.math.columbia.edu/tag/0E0Q)
 -/
 
 @[expose] public section
@@ -88,7 +86,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-/-- Gorensteinness at a point depends only on the morphism, not on how it is written. -/
+/-- Equal morphisms are Gorenstein at the same points. -/
 theorem isGorensteinAt_congr {X Y : Scheme.{u}} {f g : X ⟶ Y} (h : f = g)
     (hf : ∀ y : Y, IsLocallyNoetherian (f.fiber y))
     (hg : ∀ y : Y, IsLocallyNoetherian (g.fiber y)) (x : X) :
@@ -104,8 +102,8 @@ theorem isGorensteinAt_comp_iff_of_isOpenImmersion_left {X Y Z : Scheme.{u}}
     IsGorensteinAt (i ≫ f) hif x ↔ IsGorensteinAt f hf (i x) := by
   have hs := syntomic_of_isOpenImmersion i
   have hi := isLocallyNoetherian_fiber_of_syntomic hs
-  exact ⟨fun h => isGorensteinAt_right_of_comp i f hi hf hif x h (Flat.stalkMap i x),
-    fun h => isGorensteinAt_comp i f hi hf hif x (isGorenstein_of_syntomic i hs x) h⟩
+  exact ⟨fun h ↦ isGorensteinAt_right_of_comp i f hi hf hif x h (Flat.stalkMap i x),
+    fun h ↦ isGorensteinAt_comp i f hi hf hif x (isGorenstein_of_syntomic i hs x) h⟩
 
 /-- Postcomposing with an open immersion does not change Gorensteinness at a point. -/
 theorem isGorensteinAt_comp_iff_of_isOpenImmersion_right {X Y Z : Scheme.{u}}
@@ -115,13 +113,12 @@ theorem isGorensteinAt_comp_iff_of_isOpenImmersion_right {X Y Z : Scheme.{u}}
     IsGorensteinAt (f ≫ j) hfj x ↔ IsGorensteinAt f hf x := by
   have hs := syntomic_of_isOpenImmersion j
   have hj := isLocallyNoetherian_fiber_of_syntomic hs
-  exact ⟨fun h => isGorensteinAt_left_of_comp f j hf hj hfj x h
-      ((flatAt_postcomp_openImmersion_iff f j x).mpr h.1),
-    fun h => isGorensteinAt_comp f j hf hj hfj x h (isGorenstein_of_syntomic j hs _)⟩
+  exact ⟨fun h ↦ isGorensteinAt_left_of_comp f j hf hj hfj x h
+      ((isFlatAt_iff_of_comp_eq (f ≫ j) f (𝟙 X) j (Category.id_comp _) x).mp h.1),
+    fun h ↦ isGorensteinAt_comp f j hf hj hfj x h (isGorenstein_of_syntomic j hs _)⟩
 
-/-- Gorensteinness at a point is unchanged by restricting source and target along open
-immersions: if `i ≫ f = g ≫ j` with `i` and `j` open immersions, then `f` is Gorenstein at `i x`
-exactly when `g` is Gorenstein at `x`. -/
+/-- If `i ≫ f = g ≫ j` with `i` and `j` open immersions, then `f` is Gorenstein at `i x` if and only
+if `g` is Gorenstein at `x`. -/
 theorem isGorensteinAt_iff_of_comp_eq {X Y X' Y' : Scheme.{u}}
     (i : X' ⟶ X) [IsOpenImmersion i] (j : Y' ⟶ Y) [IsOpenImmersion j]
     (f : X ⟶ Y) (g : X' ⟶ Y') (w : i ≫ f = g ≫ j)
@@ -149,7 +146,7 @@ theorem isGorensteinAt_specMap_iff {R B : Type u} [CommRing R] [CommRing B] [Alg
   have := hf (f q)
   have he := DCAG.Duality.isGorensteinLocalRing_ringEquiv_iff
     (affineFiberStalkRingEquiv (R := R) (T := B) q)
-  exact ⟨fun h => he.mp h.2, fun h => ⟨Flat.stalkMap f q, he.mpr h⟩⟩
+  exact ⟨fun h ↦ he.mp h.2, fun h ↦ ⟨Flat.stalkMap f q, he.mpr h⟩⟩
 
 /-- If an open map `φ` pulls a set `A` back to an open set `B`, then `A` contains an open
 neighbourhood of every point `φ z` of `A`. -/
@@ -159,20 +156,45 @@ private theorem exists_isOpen_subset_of_isOpenMap {X Y : Type*} [TopologicalSpac
     ∃ t ⊆ A, IsOpen t ∧ φ z ∈ t :=
   ⟨φ '' B, by rintro _ ⟨z', hz', rfl⟩; exact (h z').mpr hz', hφ _ hB, z, (h z).mp hz, rfl⟩
 
-/-- **The Gorenstein locus of a flat locally quasi-finite morphism is open.** Let `g : Y ⟶ T` be
-flat, locally of finite type and locally quasi-finite, with `T` locally Noetherian. The set of
-points at which `g` is Gorenstein is open. -/
+/-- Every point `x` of an open `G` of `X` lies in an affine open `U ⊆ G` that `f` maps into an
+affine open of `Y`. -/
+theorem exists_isAffineOpen_le_preimage {X Y : Scheme.{u}} (f : X ⟶ Y) {G : X.Opens} {x : X}
+    (hxG : x ∈ G) :
+    ∃ (V : Y.Opens) (_ : IsAffineOpen V) (U : X.Opens) (_ : IsAffineOpen U),
+      U ≤ f ⁻¹ᵁ V ∧ x ∈ U ∧ U ≤ G := by
+  obtain ⟨V, hV, hxV, -⟩ := exists_isAffineOpen_mem_and_subset (x := f x) (U := ⊤) trivial
+  obtain ⟨U, hU, hxU, hUG⟩ :=
+    exists_isAffineOpen_mem_and_subset (x := x) (U := f ⁻¹ᵁ V ⊓ G) ⟨hxV, hxG⟩
+  exact ⟨V, hV, U, hU, fun _ hz ↦ (hUG hz).1, hxU, fun _ hz ↦ (hUG hz).2⟩
+
+/-- For a flat, quasi-finite ring map `R → B` of finite type with `R` Noetherian, the set of points
+at which `Spec B → Spec R` is Gorenstein is open. -/
+private theorem isOpen_setOf_isGorensteinAt_specMap_of_quasiFinite (R B : Type u) [CommRing R]
+    [CommRing B] [Algebra R B] [IsNoetherianRing R] [Algebra.FiniteType R B]
+    [Algebra.QuasiFinite R B] [Module.Flat R B]
+    (hf : ∀ y, IsLocallyNoetherian ((Spec.map (CommRingCat.ofHom (algebraMap R B))).fiber y)) :
+    IsOpen {z : Spec (.of B) |
+      IsGorensteinAt (Spec.map (CommRingCat.ofHom (algebraMap R B))) hf z} := by
+  have : IsNoetherianRing B := Algebra.FiniteType.isNoetherianRing R B
+  have hset : {z : Spec (.of B) |
+      IsGorensteinAt (Spec.map (CommRingCat.ofHom (algebraMap R B))) hf z} =
+      {q : PrimeSpectrum B | Dualizing.IsGorensteinLocalRing
+        (Localization.AtPrime (affineFiberPoint (R := R) q).asIdeal)} :=
+    Set.ext fun q ↦ isGorensteinAt_specMap_iff hf q
+  rw [hset]
+  exact DCAG.Discriminant.isOpen_setOf_isGorensteinLocalRing_fiber
+    (fun q ↦ (PrimeSpectrum.comap (algebraMap R B) q).asIdeal)
+    (fun q ↦ (affineFiberPoint (R := R) q).asIdeal) affineFiberPoint_comap
+
+/-- For a flat, locally quasi-finite morphism locally of finite type to a locally Noetherian scheme,
+the set of points at which it is Gorenstein is open. -/
 theorem isOpen_setOf_isGorensteinAt_of_locallyQuasiFinite {Y T : Scheme.{u}} (g : Y ⟶ T)
     [Flat g] [LocallyOfFiniteType g] [LocallyQuasiFinite g] [IsLocallyNoetherian T] :
     IsOpen {y : Y | IsGorensteinAt g (isLocallyNoetherian_fiber_of_locallyOfFiniteType g) y} := by
   rw [isOpen_iff_forall_mem_open]
   intro y hy
-  obtain ⟨_, ⟨V, hV, rfl⟩, hyV, -⟩ :=
-    T.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (g y)) isOpen_univ
-  obtain ⟨_, ⟨U, hU, rfl⟩, hyU, hUV⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hyV (g ⁻¹ᵁ V).isOpen
-  replace hV : IsAffineOpen V := hV
-  replace hU : IsAffineOpen U := hU
+  obtain ⟨V, hV, U, hU, hUV, hyU, -⟩ :=
+    exists_isAffineOpen_le_preimage g (G := ⊤) (x := y) trivial
   let R : Type u := Γ(T, V)
   let B : Type u := Γ(Y, U)
   let : Algebra R B := (g.appLE V U hUV).hom.toAlgebra
@@ -182,22 +204,12 @@ theorem isOpen_setOf_isGorensteinAt_of_locallyQuasiFinite {Y T : Scheme.{u}} (g 
   have : Algebra.QuasiFinite R B :=
     HasRingHomProperty.appLE @LocallyQuasiFinite g inferInstance ⟨V, hV⟩ ⟨U, hU⟩ hUV
   have : Module.Flat R B := HasRingHomProperty.appLE @Flat g inferInstance ⟨V, hV⟩ ⟨U, hU⟩ hUV
-  have : IsNoetherianRing B := Algebra.FiniteType.isNoetherianRing R B
   let f' : Spec (.of B) ⟶ Spec (.of R) := Spec.map (CommRingCat.ofHom (algebraMap R B))
   have : LocallyOfFiniteType f' :=
     (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mpr
       (RingHom.finiteType_algebraMap.mpr inferInstance)
   let hf' := isLocallyNoetherian_fiber_of_locallyOfFiniteType f'
-  have hopen : IsOpen {z : Spec (.of B) | IsGorensteinAt f' hf' z} := by
-    have hset : {z : Spec (.of B) | IsGorensteinAt f' hf' z} =
-        {q : PrimeSpectrum B | Dualizing.IsGorensteinLocalRing
-          (Localization.AtPrime (affineFiberPoint (R := R) q).asIdeal)} := by
-      ext q
-      exact isGorensteinAt_specMap_iff hf' q
-    rw [hset]
-    exact DCAG.Discriminant.isOpen_setOf_isGorensteinLocalRing_fiber
-      (fun q => (PrimeSpectrum.comap (algebraMap R B) q).asIdeal)
-      (fun q => (affineFiberPoint (R := R) q).asIdeal) affineFiberPoint_comap
+  have hopen := isOpen_setOf_isGorensteinAt_specMap_of_quasiFinite R B hf'
   have w : hU.fromSpec ≫ g = f' ≫ hV.fromSpec :=
     (IsAffineOpen.SpecMap_appLE_fromSpec g hV hU hUV).symm
   have hpt (z : Spec (.of B)) :
@@ -219,14 +231,13 @@ theorem isGorensteinAt_iff_of_flat_of_comp_eq {U P S : Scheme.{u}} (g : U ⟶ P)
   have hs := syntomic_of_smooth p
   have hp := isLocallyNoetherian_fiber_of_syntomic hs
   have hgp : ∀ s : S, IsLocallyNoetherian ((g ≫ p).fiber s) := w ▸ hh
-  exact ⟨fun hG => (isGorensteinAt_congr w hgp hh x).mp
+  exact ⟨fun hG ↦ (isGorensteinAt_congr w hgp hh x).mp
       (isGorensteinAt_comp g p hg hp hgp x hG (isGorenstein_of_syntomic p hs _)),
-    fun hH => isGorensteinAt_left_of_comp g p hg hp hgp x
+    fun hH ↦ isGorensteinAt_left_of_comp g p hg hp hgp x
       ((isGorensteinAt_congr w hgp hh x).mpr hH) hflat⟩
 
-/-- **The Gorenstein locus over a locally Noetherian base is open.** For a flat morphism `f`
-locally of finite presentation to a locally Noetherian scheme, the set of points at which `f` is
-Gorenstein is open. -/
+/-- For a flat morphism locally of finite presentation to a locally Noetherian scheme, the set of
+points at which it is Gorenstein is open. -/
 theorem isOpen_setOf_isGorensteinAt_of_isLocallyNoetherian {X S : Scheme.{u}} (f : X ⟶ S)
     [Flat f] [LocallyOfFinitePresentation f] [IsLocallyNoetherian S] :
     IsOpen {x : X | IsGorensteinAt f
@@ -242,7 +253,7 @@ theorem isOpen_setOf_isGorensteinAt_of_isLocallyNoetherian {X S : Scheme.{u}} (f
   have := hlqf
   have := hflat
   let P := AffineSpace (ULift.{u} (Fin n)) S
-  have : Smooth (P ↘ S) := smooth_affineSpace_over _ S
+  have : Smooth (P ↘ S) := inferInstance
   have : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian (P ↘ S)
   have hopen := isOpen_setOf_isGorensteinAt_of_locallyQuasiFinite g
   have hpt (z : U.toScheme) :
@@ -253,10 +264,10 @@ theorem isOpen_setOf_isGorensteinAt_of_isLocallyNoetherian {X S : Scheme.{u}} (f
         (Flat.stalkMap g z)).trans
       (isGorensteinAt_comp_iff_of_isOpenImmersion_left U.ι f hf _ z)
   exact exists_isOpen_subset_of_isOpenMap (z := ⟨x, hxU⟩) U.ι.isOpenEmbedding.isOpenMap hopen
-    (fun z => (hpt z).symm) hx
+    (fun z ↦ (hpt z).symm) hx
 
-/-- Openness of the Gorenstein locus of `Spec A → Spec R` for a flat ring map of finite
-presentation, by reduction to a Noetherian model and invariance under base change. -/
+/-- For a flat ring map `R → A` of finite presentation, the set of points at which `Spec A → Spec R`
+is Gorenstein is open. -/
 theorem isOpen_setOf_isGorensteinAt_specMap {R A : Type u} [CommRing R] [CommRing A]
     [Algebra R A] [Module.Flat R A] [Algebra.FinitePresentation R A]
     (hf : ∀ y, IsLocallyNoetherian ((Spec.map (CommRingCat.ofHom (algebraMap R A))).fiber y)) :
@@ -271,25 +282,21 @@ theorem isOpen_setOf_isGorensteinAt_specMap {R A : Type u} [CommRing R] [CommRin
       (RingHom.finitePresentation_algebraMap.mpr inferInstance)
   have h₀ := isOpen_setOf_isGorensteinAt_of_isLocallyNoetherian f₀
   let : Algebra R (A₁ ⊗[R₁] R) := Algebra.TensorProduct.rightAlgebra
-  have : IsIso (CommRingCat.ofHom (e.toRingEquiv : A₁ ⊗[R₁] R →+* A)) :=
-    (RingEquiv.toCommRingCatIso e.toRingEquiv).isIso_hom
-  let ι : Spec (.of A) ⟶ pullback f₀ g₀ :=
-    Spec.map (CommRingCat.ofHom (e.toRingEquiv : A₁ ⊗[R₁] R →+* A)) ≫
-      (pullbackSpecIso R₁ A₁ R).inv
+  let φ := CommRingCat.ofHom (e.toRingEquiv : A₁ ⊗[R₁] R →+* A)
+  have : IsIso φ := (RingEquiv.toCommRingCatIso e.toRingEquiv).isIso_hom
+  let ι : Spec (.of A) ⟶ pullback f₀ g₀ := Spec.map φ ≫ (pullbackSpecIso R₁ A₁ R).inv
   have hsnd : ι ≫ pullback.snd f₀ g₀ = Spec.map (CommRingCat.ofHom (algebraMap R A)) := by
-    simp only [ι, f₀, g₀, Category.assoc, pullbackSpecIso_inv_snd, ← Spec.map_comp,
+    simp only [ι, φ, f₀, g₀, Category.assoc, pullbackSpecIso_inv_snd, ← Spec.map_comp,
       ← CommRingCat.ofHom_comp]
     congr 2
     exact RingHom.ext e.commutes
   let hs := isLocallyNoetherian_fiber_of_locallyOfFinitePresentation (pullback.snd f₀ g₀)
+  let hf₀ := isLocallyNoetherian_fiber_of_locallyOfFinitePresentation f₀
   have hset : {z : Spec (.of A) |
       IsGorensteinAt (Spec.map (CommRingCat.ofHom (algebraMap R A))) hf z} =
-      (fun z => pullback.fst f₀ g₀ (ι z)) ⁻¹' {x | IsGorensteinAt f₀
-        (isLocallyNoetherian_fiber_of_locallyOfFinitePresentation f₀) x} := by
+      (fun z ↦ pullback.fst f₀ g₀ (ι z)) ⁻¹' {x | IsGorensteinAt f₀ hf₀ x} := by
     ext z
-    have hbc := congrArg (ι z ∈ ·)
-      (setOf_isGorensteinAt_pullback_eq_preimage f₀ g₀
-        (isLocallyNoetherian_fiber_of_locallyOfFinitePresentation f₀) hs)
+    have hbc := congrArg (ι z ∈ ·) (setOf_isGorensteinAt_pullback_eq_preimage f₀ g₀ hf₀ hs)
     simp only [Set.mem_ofPred_eq, Set.mem_preimage, eq_iff_iff] at hbc ⊢
     rw [← hbc, ← isGorensteinAt_comp_iff_of_isOpenImmersion_left ι (pullback.snd f₀ g₀) hs
       (hsnd ▸ hf) z]
@@ -297,8 +304,8 @@ theorem isOpen_setOf_isGorensteinAt_specMap {R A : Type u} [CommRing R] [CommRin
   rw [hset]
   exact h₀.preimage ((pullback.fst f₀ g₀).continuous.comp ι.continuous)
 
-/-- **Stacks Project, Tag 0C09, last assertion.** For a flat morphism of schemes `f : X ⟶ S`
-locally of finite presentation, the set of points of `X` at which `f` is Gorenstein is open. -/
+/-- **[Stacks, Tag 0C09], last assertion.** For a flat morphism of schemes `f : X ⟶ S` locally of
+finite presentation, the set of points of `X` at which `f` is Gorenstein is open. -/
 @[stacks 0C09 "the set of points where f is Gorenstein is open in X"]
 theorem isOpen_setOf_isGorensteinAt {X S : Scheme.{u}} (f : X ⟶ S) [Flat f]
     [LocallyOfFinitePresentation f] :

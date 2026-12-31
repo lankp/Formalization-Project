@@ -57,6 +57,7 @@ theorem boundedCoherentDerived_dpush_derivedUnitObject [IsNoetherian Z] :
   have := QuasiCompact.compactSpace_of_compactSpace i
   have : IsNoetherian W := {}
   exact mem_boundedCoherentDerived_derivedPushforward i _
-    (boundedCoherentDerived_single (DCAG.AlgebraicGeometry.CoherentTFAE.isCoherent_unit W))
+    (boundedCoherentDerived_single
+      (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent W))
 
 end DCAG.Duality

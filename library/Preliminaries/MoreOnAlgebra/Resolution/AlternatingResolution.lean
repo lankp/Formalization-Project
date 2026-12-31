@@ -45,6 +45,15 @@ variable {S : Type u} [CommRing S] {a b : S}
 def mulEnd (a : S) : ModuleCat.of S S ⟶ ModuleCat.of S S :=
   ModuleCat.ofHom (LinearMap.mulLeft S a)
 
+/-- The endomorphism `mulEnd a` of `S` is Mathlib's `LinearMap.mulLeft`. -/
+lemma mulEnd_eq (a : S) : mulEnd a = ModuleCat.ofHom (LinearMap.mulLeft S a) :=
+  rfl
+
+/-- The endomorphism `mulEnd a` of `S` sends `x` to `a * x`. -/
+@[simp]
+lemma mulEnd_apply (a x : S) : mulEnd a x = a * x :=
+  rfl
+
 /-- If `a * b = 0`, the multiplications by `a` and by `b` on the module `S` compose to zero. -/
 lemma mulEnd_comp (hab : a * b = 0) : mulEnd a ≫ mulEnd b = 0 :=
   ModuleCat.hom_ext (LinearMap.ext fun x ↦ by

@@ -5,9 +5,56 @@ Authors: Pat Lank
 -/
 module
 
-import SchemeTheory.ChowHomologyAndChernClasses.PointClosureFractionFieldOrder
+public import Mathlib.AlgebraicGeometry.Birational.Dominant
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import Mathlib.Data.ENat.BigOperators
+public import Mathlib.FieldTheory.RatFunc.Degree
+public import Mathlib.NumberTheory.RamificationInertia.Inertia
+public import Mathlib.Tactic
+public import Preliminaries.Topology.Dimension.Codimension
+public import SchemeTheory.ChowHomologyAndChernClasses.ClopenDecomposition
+public import SchemeTheory.ChowHomologyAndChernClasses.CohenMacaulay
+public import SchemeTheory.ChowHomologyAndChernClasses.ComponentMultiplicity
+public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
+public import SchemeTheory.ChowHomologyAndChernClasses.JacobsonDimension
+public import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+public import SchemeTheory.ChowHomologyAndChernClasses.ZeroScheme.Pullback
 public import SchemeTheory.Divisors.GenericFunctions.Basic
+public import SchemeTheory.MorphismsOfSchemes.AffineAmbientMinimalPrimes.Basic
+public import SchemeTheory.MorphismsOfSchemes.AffinePushforwardStalk.Basic
 public import SchemeTheory.MorphismsOfSchemes.Birational.LocalSubring
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFinite
+public import SchemeTheory.MorphismsOfSchemes.NagataNormalization.Basic
+public import SchemeTheory.MorphismsOfSchemes.RecoveryCatenary.Local
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.MorphismsOfSchemes.Valuative.GermInjective
+public import SchemeTheory.PropertiesOfSchemes.Ample.Defs
+public import SchemeTheory.Schemes.Glueing.ProjectiveLinePoints
+public import SchemeTheory.Varieties.AmpleDimensionOne.Basic
+public import SchemeTheory.Varieties.CurveLocalRing.Basic
+public import SchemeTheory.Varieties.NoetherianDimensionOne.GloballyGenerated
+import Mathlib.Algebra.Module.Lattice
+import Mathlib.CategoryTheory.Core
+import Mathlib.GroupTheory.MonoidLocalization.GrothendieckGroup
+import Mathlib.LinearAlgebra.Quotient.Bilinear
+import Mathlib.LinearAlgebra.TensorAlgebra.ToTensorPower
+import Mathlib.RingTheory.Flat.Domain
+import Mathlib.RingTheory.SimpleModule.Rank
+import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+import Preliminaries.CommutativeAlgebra.Artinian.Basic
+import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.Existence
+import Preliminaries.CommutativeAlgebra.KrullDimension.Module
+import Preliminaries.CommutativeAlgebra.Support.Finite
+import Preliminaries.MoreOnAlgebra.Projective.Invertible
+import Preliminaries.SitesAndSheaves.CechComplex
+import SchemeTheory.ConstructionsOfSchemes.CompactOpenSuperset
+import SchemeTheory.Divisors.IdealSheafSections
+import SchemeTheory.Divisors.ReesAlgebra.Proper
+import SchemeTheory.Divisors.Transform.GenericPoints
+import SchemeTheory.MorphismsOfSchemes.Support.StalkIdeal
+import SchemeTheory.Varieties.GeometricFieldChange.QuasiFiniteCodimensionOne
 
 /-!
 # The order of a rational function depends only on the local ring
@@ -81,6 +128,6 @@ theorem orderAt_genericPullback_eq_of_localSubring_eq [IsNormal V] [IsLocallyNoe
     genericFunctionsEquiv_genericPullback, ord_eq_ordHom_of_coheight_eq_one hy,
     ord_eq_ordHom_of_coheight_eq_one hy', ← hf]
   exact congrArg (fun a ↦ Multiplicative.toAdd (WithZero.unzeroD 1 a))
-    (DCAG.Chow.ordFrac_ringEquiv e E hE _).symm
+    (Ring.ordFrac_ringEquiv e E hE _).symm
 
 end AlgebraicGeometry.Scheme

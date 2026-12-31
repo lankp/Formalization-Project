@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.ConstantSheafHom
+public import Preliminaries.MoreOnAlgebra.KFlat.BaseChange
+public import Preliminaries.MoreOnAlgebra.Perfect.CompactObjectAnyModel
+public import Preliminaries.MoreOnAlgebra.Perfect.Regular
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.Algebra.Module.Torsion.Basic
 public import Preliminaries.DerivedCategories.DerivedCategory.RightResolvingSubcategoryPlus

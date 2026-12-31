@@ -108,15 +108,15 @@ def tautologicalTwistMulIso (m n k : ℤ) (h : m + n = k) :
     (Scheme.Modules.pullback (bundlePresentationIso G).inv).mapIso
       (@asIso _ _ _ _ (twistMul
         (projectiveBundleTwistData G (isQuasicoherentPieces_of_isQuasicoherent G)) m n)
-        (isIso_twistMul _ (isGeneratedInDegreeOne_schemeSheafGradedAlgebra G _) m n)) ≪≫
+        (isIso_twistMul _ (isGeneratedInDegreeOne_schemeSheafGradedAlgebra G) m n)) ≪≫
     eqToIso (by rw [h]; rfl)
 
 /-- The twists are invertible. -/
 instance isInvertible_tautologicalTwist (n : ℤ) :
     SheafOfModules.IsInvertible (projectiveBundle X G).sheaf.obj
       (projectiveBundle X G).ringCatSheaf.property (tautologicalTwist G n) :=
-  isInvertible_pullback_obj _ _ ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
-    (DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.isInvertible_piece G _ _ n))
+  isInvertible_pullback_obj _ _
+    (DCAG.AlgebraicGeometry.ProjectiveBundleCohomology.isInvertible_piece G _ _ n)
 
 /-- The twists are quasi-coherent. -/
 instance isQuasicoherent_tautologicalTwist (n : ℤ) : (tautologicalTwist G n).IsQuasicoherent :=

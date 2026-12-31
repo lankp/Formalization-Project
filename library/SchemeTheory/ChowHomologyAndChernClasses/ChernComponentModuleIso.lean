@@ -6,17 +6,17 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.ChernComponent.Trivialization
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.Invertible
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
 public import Mathlib.Topology.LocallyFinite
 public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.ChowHomologyAndChernClasses.GysinConstruction.IntegralComponent
+public import SchemeTheory.ChowHomologyAndChernClasses.ComponentMultiplicity
 public import Preliminaries.Topology.Dimension.Codimension
 public import Preliminaries.Topology.Dimension.SpecializingSurjection
-public import SchemeTheory.ChowHomologyAndChernClasses.Vocabulary
+public import SchemeTheory.ChowHomologyAndChernClasses.ChowSituation
 public import SchemeTheory.MorphismsOfSchemes.Chow.RelativeDimension
-public import SchemeTheory.ChowHomologyAndChernClasses.MeromorphicOrder.Stalk
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.StalkBasis
 public import SchemeTheory.Divisors.Chow.Vocabulary.PrincipalCycle
 public import SchemeTheory.Divisors.Chow.GysinConstruction.ZeroScheme
 public import SchemeTheory.Divisors.Meromorphic.SectionTransport

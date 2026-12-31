@@ -2,38 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/RepresentativeIndependence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.LocalCriterion
-public import Preliminaries.Tags.StacksAttribute
-import Preliminaries.CohomologyOfSheaves.PerfectComplexes.MappingCone
-import Preliminaries.DerivedCategories.QuasiIsoRoof
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.MappingCone
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.NestedRestriction
+import Preliminaries.Categories.Functor.NatIsoMonoEpi
+import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
 
 /-!
 # Perfectness is independent of the representative
 
-An object `K` of the derived category of `𝒪_X`-modules is perfect when *some* complex
-representing it is a perfect complex. This file shows that *every* complex representing a perfect
-object is then perfect, so that the two conditions — "this complex is perfect" and "the object it
-represents is perfect" — agree for every representative.
-
 ## Main results
 
-* `AlgebraicGeometry.RingedSpace.isPerfectComplex_of_isPerfect_representation`: any complex
-  representing a perfect object of the derived category is itself a perfect complex. This is
-  [Stacks, Tag 08CN].
-
-## Implementation notes
-
-Two complexes representing the same object of the derived category are joined by a roof of
-quasi-isomorphisms (`CochainComplex.quasiIsoRoof_iff_nonempty_iso`), and perfectness of complexes
-is invariant under such roofs
-(`AlgebraicGeometry.RingedSpace.isPerfectComplex_iff_of_quasiIsoRoof`). The argument therefore
-takes place at the level of complexes and uses no derived category of an open subspace; the
-derived category of `X`, in which `K` lives, is any model. All universes of the ringed space
-coincide, as they must for `StrictlyPerfect.OXMod` to exist.
+* `AlgebraicGeometry.RingedSpace.isPerfectComplex_of_isPerfect_representation`: every complex that
+  represents a perfect object of the derived category is perfect.
 
 ## References
 
@@ -51,12 +38,8 @@ universe u d
 
 variable {X : RingedSpace.{u, u}}
 
-/-- **Stacks 08CN.** Every complex representing a perfect object of the derived category of
-`𝒪_X`-modules is itself a perfect complex.
-
-Perfectness of `K` provides one perfect representative `E`. The isomorphism `Q(E) ≅ Q(F)` with
-the complex `F` at hand is a roof of quasi-isomorphisms between `E` and `F`, and perfectness of
-complexes is invariant under roofs. -/
+/-- Every complex that represents a perfect object of the derived category of `𝒪_X`-modules is
+perfect. -/
 @[stacks 08CN "representative_independence"]
 theorem isPerfectComplex_of_isPerfect_representation
     [HasDerivedCategory.{d} (OXMod.{u, u} X)]

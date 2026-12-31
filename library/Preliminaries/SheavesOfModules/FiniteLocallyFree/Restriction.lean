@@ -2,53 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFree/Restriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
 
 /-!
-# Finite local freeness of a sheaf of modules is local on the base
+# Finite locally free modules are a local notion
 
-The pointwise formulation of finite local freeness, which asks that every point of the base
-have an open neighbourhood over which the sheaf becomes free on a finite index type, restricts
-along open immersions and glues along open covers. Both halves are proved by transporting a
-free presentation across a restriction functor, which preserves coproducts and sends the
-structure sheaf to the structure sheaf, so it sends a free sheaf to a free sheaf on the same
-index type.
+## Main definitions
 
-The direct image along an isomorphism of schemes is identified with a restriction, so it is
-covered by the same two results.
+* `AlgebraicGeometry.Scheme.Modules.restrictFreeIso`: the restriction of a free sheaf of modules
+  along an open immersion is free on the same index type.
+* `AlgebraicGeometry.Scheme.Modules.pushforwardIsoRestrict`: the direct image along an isomorphism
+  of schemes is the restriction along its inverse.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree.of_iso`: finite local freeness depends
-  only on the isomorphism class of a sheaf of modules.
-* `AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree.restrict`: finite local freeness is
-  inherited by the restriction along an open immersion.
-* `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_of_iSup_eq_top`: a sheaf of modules
-  whose restriction to each member of an open cover of the base is finite locally free is
-  itself finite locally free.
-* `AlgebraicGeometry.Scheme.Modules.pushforwardIsoRestrict`: the direct image along an
-  isomorphism of schemes is the restriction along its inverse.
-* `AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree.pushforward_of_iso`: finite local
-  freeness is preserved by the direct image along an isomorphism of schemes.
-
-## Implementation notes
-
-The index type of a free presentation is carried through unchanged, which is what makes the
-restriction statement a statement about the same index types and hence usable for the
-fixed-rank variant as well. Transporting the freeness uses
-`AlgebraicGeometry.SheafOfModules.mapFreeIso`; its hypothesis that the functor preserve
-`I`-indexed coproducts has to be supplied as an explicit argument, because the category
-structure on `AlgebraicGeometry.Scheme.Modules` is a separate instance from the one on
-`SheafOfModules` and instance search does not identify the two.
-
-Gluing produces, for a point `x` of the base lying in the member `U` of the cover and an open
-`V` of `U` witnessing freeness at `x`, the open `U.ι ''ᵁ V` of the base. Its inclusion and the
-composite inclusion of `V` have the same range, so they differ by an isomorphism of schemes,
-along which the free presentation is transported.
+* `AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree.of_iso`: a module isomorphic to a finite
+  locally free one is finite locally free.
+* `AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree.restrict`: the restriction of a finite
+  locally free module along an open immersion is finite locally free.
+* `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_of_iSup_eq_top`: a module is finite locally
+  free if its restriction to every member of an open covering is.
+* `AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree.pushforward_of_iso`: the direct image of a
+  finite locally free module along an isomorphism of schemes is finite locally free.
 
 ## References
 
@@ -63,8 +43,8 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- The restriction along an open immersion of a free sheaf of modules on a finite index type
-is free on the same index type. -/
+/-- The restriction of a free sheaf of modules along an open immersion is free on the same index
+type. -/
 noncomputable def restrictFreeIso {X Y : Scheme.{u}} (g : X ⟶ Y) [IsOpenImmersion g]
     (I : Type u) :
     SheafOfModules.free.{u} I ≅ (restrictFunctor g).obj (SheafOfModules.free.{u} I) :=
@@ -72,15 +52,15 @@ noncomputable def restrictFreeIso {X Y : Scheme.{u}} (g : X ⟶ Y) [IsOpenImmers
   @SheafOfModules.mapFreeIso _ _ _ _ _ _ _ _ _ _ _ _ (restrictFunctor g) I hdisc
     (restrictUnitIso g).symm
 
-/-- Finite local freeness depends only on the isomorphism class of a sheaf of modules. -/
+/-- A module isomorphic to a finite locally free one is finite locally free. -/
 theorem IsFiniteLocallyFree.of_iso {X : Scheme.{u}} {M N : X.Modules} (e : M ≅ N)
     (h : IsFiniteLocallyFree M) : IsFiniteLocallyFree N := by
   intro x
   obtain ⟨U, hU, I, hIfin, ⟨ε⟩⟩ := h x
   exact ⟨U, hU, I, hIfin, ⟨((restrictFunctor U.ι).mapIso e).symm ≪≫ ε⟩⟩
 
-/-- Finite local freeness is inherited by the restriction along an open immersion: a free
-presentation over an open `U` of the target restricts to one over the preimage of `U`. -/
+/-- The restriction of a finite locally free module along an open immersion is finite locally free.
+-/
 theorem IsFiniteLocallyFree.restrict {X Y : Scheme.{u}} (g : X ⟶ Y) [IsOpenImmersion g]
     {M : Y.Modules} (h : IsFiniteLocallyFree M) : IsFiniteLocallyFree (M.restrict g) := by
   intro x
@@ -91,8 +71,8 @@ theorem IsFiniteLocallyFree.restrict {X Y : Scheme.{u}} (g : X ⟶ Y) [IsOpenImm
     (restrictFunctorComp (g ∣_ U) U.ι).app M ≪≫
     (restrictFunctor (g ∣_ U)).mapIso ε ≪≫ (restrictFreeIso (g ∣_ U) I).symm
 
-/-- If two open immersions into `X` have the same range, the restriction of `M` along the first is
-the restriction along the comparison isomorphism of the restriction along the second. -/
+/-- If two open immersions have the same range, then the restriction along the first is that along
+the second followed by that along the isomorphism between them. -/
 private noncomputable def restrictIsoRestrictOfRangeEq {X A B : Scheme.{u}} (f : A ⟶ X) (g : B ⟶ X)
     [IsOpenImmersion f] [IsOpenImmersion g] (h : Set.range f.base = Set.range g.base)
     (M : X.Modules) :
@@ -100,8 +80,7 @@ private noncomputable def restrictIsoRestrictOfRangeEq {X A B : Scheme.{u}} (f :
   (restrictFunctorCongr (IsOpenImmersion.isoOfRangeEq_hom_fac f g h).symm).app M ≪≫
     (restrictFunctorComp (IsOpenImmersion.isoOfRangeEq f g h).hom g).app M
 
-/-- A sheaf of modules whose restriction to each member of an open cover of the base is finite
-locally free is itself finite locally free. -/
+/-- A module is finite locally free if its restriction to every member of an open covering is. -/
 theorem isFiniteLocallyFree_of_iSup_eq_top {X : Scheme.{u}} {M : X.Modules} {ι : Type*}
     (U : ι → X.Opens) (hU : iSup U = ⊤)
     (h : ∀ i, IsFiniteLocallyFree (M.restrict (U i).ι)) : IsFiniteLocallyFree M := by
@@ -117,15 +96,15 @@ theorem isFiniteLocallyFree_of_iSup_eq_top {X : Scheme.{u}} {M : X.Modules} {ι 
       ((restrictFunctorComp V.ι (U i).ι).app M ≪≫ ε) ≪≫
     (restrictFreeIso _ I).symm
 
-/-- The direct image of a sheaf of modules along an isomorphism of schemes is the restriction
-along the inverse isomorphism. -/
+/-- The direct image along an isomorphism of schemes is the restriction along its inverse. -/
 noncomputable def pushforwardIsoRestrict {S S' : Scheme.{u}} (e : S ≅ S') (N : S.Modules) :
     (pushforward e.hom).obj N ≅ N.restrict e.inv :=
   ((restrictFunctorAdjCounitIso e.inv).app ((pushforward e.hom).obj N)).symm ≪≫
     (restrictFunctor e.inv).mapIso ((pushforwardComp e.hom e.inv).app N ≪≫
       (pushforwardCongr e.hom_inv_id).app N ≪≫ (pushforwardId S).app N)
 
-/-- Finite local freeness is preserved by the direct image along an isomorphism of schemes. -/
+/-- The direct image of a finite locally free module along an isomorphism of schemes is finite
+locally free. -/
 theorem IsFiniteLocallyFree.pushforward_of_iso {S S' : Scheme.{u}} (e : S ≅ S')
     {N : S.Modules} (h : IsFiniteLocallyFree N) :
     IsFiniteLocallyFree ((pushforward e.hom).obj N) :=

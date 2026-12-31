@@ -376,7 +376,7 @@ theorem prop_locus_two_and_three :
       (w : (φ.hom ≫ hE.pointLocusSnd.ι) ≫ f₂ = hE.pointLocusFst.ι ≫ f₁)
       (L : hE.pointLocusFst.toScheme.Modules)
       (s : LocallyConstant hE.pointLocusFst.toScheme ℤ),
-      SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
+      DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L ∧
       Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
         (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)

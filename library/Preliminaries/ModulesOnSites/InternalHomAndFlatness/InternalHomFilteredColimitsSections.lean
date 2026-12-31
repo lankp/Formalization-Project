@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/InternalHomAndFlatness/InternalHomFilteredColimitsSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
@@ -12,79 +13,12 @@ public import Preliminaries.SitesAndSheaves.QuasiCompact.ObjectsAndColimits
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Hom out of a finitely presented module and filtered colimits
-
-Let `(C, O)` be a ringed site, let `F` be an `O`-module of finite presentation and let
-`G = colim_λ G_λ` be a filtered colimit of `O`-modules. Stacks 0GN0 asserts that
-
-`colim_λ Hom_O(F, G_λ) = Hom_O(F, G)`,
-
-*provided the hypotheses of Stacks 0GMR part (4) hold for the site `C`* (Stacks 0GMS discusses
-when they do). That proviso is part of the source statement and is carried here as an explicit
-hypothesis: without it the conclusion is false in general, since already for `F = O` it is the
-assertion that global sections commute with the filtered colimit.
-
-The proof is the one of the source. Write `H = Hom_O(F, colim G_λ)` and `H_λ = Hom_O(F, G_λ)`
-for the *internal* Hom sheaves of Stacks 03EM. Then `Hom_O(F, -) = Γ(C, Hom_O(F, -))` as
-functors, by Stacks 03EO applied to the unit module; `H = colim H_λ` by Stacks 0GMZ; and
-`Γ(C, -)` commutes with filtered colimits by Stacks 0GMR (4). Composing the last two gives the
-claim.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.InternalHom.sectionsFunctorIsoCoyonedaUnit`: the sections of a sheaf of
-  modules are the morphisms out of the unit module, as a natural isomorphism of functors.
-* `DCAG.SheafOfModules.InternalHom.coyonedaTensorUnitIsoInternalHomCoyoneda`: the
-  hom-equivalence of Stacks 03EO at the monoidal unit, as a natural isomorphism in the target.
-* `DCAG.SheafOfModules.InternalHom.coyonedaIsoInternalHomSections`: **`Hom_O(F, -)` is the
-  global sections of the internal Hom sheaf `Hom_O(F, -)`**, as a natural isomorphism. This is
-  the "by construction" step of the source, and it is where Stacks 03EO enters.
-
-## Main results
-
-* `DCAG.SheafOfModules.InternalHom.toSheaf_preservesColimitsOfShape` and
-  `sheafCompose_forget_preservesColimitsOfShape`: the two functors through which a sheaf of
-  modules becomes a sheaf of sets commute with the colimits at issue.
-* `DCAG.SheafOfModules.InternalHom.sectionsFunctor_preservesColimitsOfShape`: under the
-  hypothesis of Stacks 0GMR (4), global sections of sheaves of *modules* commute with filtered
-  colimits. The library's form of Stacks 0GMR (4) is about sheaves of *sets*, so the passage goes
-  through the two functors above.
-* `DCAG.SheafOfModules.InternalHom.coyoneda_preservesColimitsOfShape_of_isFinitePresentation`:
-  **Stacks 0GN0.**
-
-## Implementation notes
-
-Everything is equi-universe, as in
-`Preliminaries.ModulesOnSites.InternalHomAndFlatness.InternalHomFilteredColimits`:
-the site has objects and morphisms in `Type u` and the structure sheaf is
-`CommRingCat.{u}`-valued. This is the setting of Stacks 0GMZ, the key input, and of the
-ringed-site development generally; it is also what makes the sheafification hypotheses free,
-since such a site is essentially small in the module universe. It has the pleasant side effect
-that the index category of the colimit may be taken in `Type u` with morphisms in `Type u`, so
-that `Type u` and `AddCommGrpCat.{u}` have the relevant colimits outright and no universe
-shrinking is needed anywhere.
-
-The sheaf of rings in play is `DCAG.SheafOfModules.Tensor.ringSheaf X.O` throughout. The three
-spellings this paragraph used to distinguish — among them the deleted
-`AlgebraicGeometry.RingedSite.ringSheaf X` — have been merged onto that one declaration, so the
-statements below, which spell it as Stacks 0GMZ does, and the monoidal machinery of Stacks 03EO
-are taken over the same term.
-
-The identification `Hom_O(F, G) = Γ(C, Hom_O(F, G))` is obtained from the adjunction of Stacks
-03EO, read at the monoidal unit: `Hom(F ⊗ O, G) = Hom(O, Hom_O(F, G))`, the left-hand side is
-`Hom(F, G)` by the right unitor and the right-hand side is the global sections of the internal
-Hom sheaf. Taking it from the adjunction rather than from the object-level correspondence makes
-the naturality in `G`, which is what the colimit comparison needs, come for free.
+# Homomorphisms from a finitely presented module and filtered colimits
 
 ## References
 
 * [Stacks Project, Tag 0GN0](https://stacks.math.columbia.edu/tag/0GN0)
-* [Stacks Project, Tag 0GMZ](https://stacks.math.columbia.edu/tag/0GMZ)
 * [Stacks Project, Tag 0GMR](https://stacks.math.columbia.edu/tag/0GMR)
-* [Stacks Project, Tag 0GMS](https://stacks.math.columbia.edu/tag/0GMS)
-* [Stacks Project, Tag 0GN3](https://stacks.math.columbia.edu/tag/0GN3)
-* [Stacks Project, Tag 03EO](https://stacks.math.columbia.edu/tag/03EO)
-* [Stacks Project, Tag 03EM](https://stacks.math.columbia.edu/tag/03EM)
 -/
 
 @[expose] public section
@@ -105,37 +39,29 @@ variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
 
 attribute [local instance] _root_.SheafOfModules.monoidalCategorySheafTensor
 
-/-- **Sections are morphisms out of the unit module, naturally.** The bijection
-`SheafOfModules.unitHomEquiv` between the sections of a sheaf of modules and the morphisms from
-the unit module into it, upgraded to a natural isomorphism of functors to types. -/
+/-- The global sections of a sheaf of modules are the morphisms from `O`, naturally. -/
 def sectionsFunctorIsoCoyonedaUnit :
     _root_.SheafOfModules.sectionsFunctor.{u} (Tensor.ringSheaf O) ≅
       coyoneda.obj (Opposite.op (_root_.SheafOfModules.unit (Tensor.ringSheaf O))) :=
-  NatIso.ofComponents (fun M => (_root_.SheafOfModules.unitHomEquiv M).symm.toIso) (fun f => by
+  NatIso.ofComponents (fun M ↦ (_root_.SheafOfModules.unitHomEquiv M).symm.toIso) (fun f ↦ by
     ext s
     exact (_root_.SheafOfModules.unitHomEquiv_symm_comp s f).symm)
 
 variable (F : _root_.SheafOfModules.{u} (Tensor.ringSheaf O))
 
-/-- **The adjunction of Stacks 03EO at the monoidal unit.** Morphisms out of `F ⊗ O` are
-morphisms into the internal Hom sheaf out of `F`, naturally in the target; this is the
-hom-equivalence of `reseatedTensorLeftAdjunction` read as a natural isomorphism of functors to
-types, which is the form the colimit comparison needs. -/
+/-- Morphisms from `F ⊗ O` are morphisms from `O` to the internal Hom. -/
 def coyonedaTensorUnitIsoInternalHomCoyoneda :
     coyoneda.obj (Opposite.op ((tensorLeft F).obj (𝟙_ _))) ≅
       internalHomSecondFunctor.{u, u, u, u} J O F ⋙
         coyoneda.obj (Opposite.op
           (𝟙_ (_root_.SheafOfModules.{u} (Tensor.ringSheaf O)))) :=
   NatIso.ofComponents
-    (fun G => ((reseatedTensorLeftAdjunction O F).homEquiv _ G).toIso)
-    (fun g => by
+    (fun G ↦ ((reseatedTensorLeftAdjunction O F).homEquiv _ G).toIso)
+    (fun g ↦ by
       ext φ
       exact (reseatedTensorLeftAdjunction O F).homEquiv_naturality_right φ g)
 
-/-- **`Hom_O(F, -)` is the global sections of the internal Hom sheaf `Hom_O(F, -)`.** This is
-the step the source performs "by construction": the adjunction of Stacks 03EO read at the
-monoidal unit `O` identifies `Hom(F, G) = Hom(F ⊗ O, G)` with `Hom(O, Hom_O(F, G))`, which is
-the module of global sections of the internal Hom sheaf. -/
+/-- Morphisms from `F` are the global sections of the internal Hom. -/
 @[sga "3 III 0.6" "more general"]
 def coyonedaIsoInternalHomSections :
     coyoneda.obj (Opposite.op F) ≅
@@ -143,7 +69,7 @@ def coyonedaIsoInternalHomSections :
         _root_.SheafOfModules.sectionsFunctor.{u} (Tensor.ringSheaf O) :=
   coyoneda.mapIso (ρ_ F).op ≪≫ coyonedaTensorUnitIsoInternalHomCoyoneda O F ≪≫
     Functor.isoWhiskerLeft _
-      (eqToIso (congrArg (fun Z => coyoneda.obj (Opposite.op Z))
+      (eqToIso (congrArg (fun Z ↦ coyoneda.obj (Opposite.op Z))
           (_root_.SheafOfModules.tensorUnit_sheafTensor O)) ≪≫
         (sectionsFunctorIsoCoyonedaUnit O).symm)
 
@@ -153,24 +79,20 @@ section RingedSite
 
 variable (X : RingedSite.{u, u, u})
 
-/-- A site whose objects and morphisms lie in the module universe is essentially small
-there. -/
+/-- The site is essentially small. -/
 local instance essentiallySmallSite_sections : EssentiallySmall.{u} X.C :=
   essentiallySmallSelf.{u, u, u} X.C
 
-/-- Abelian presheaves on a site essentially small in the module universe are sheafifiable. -/
+/-- Presheaves of abelian groups have a sheafification. -/
 local instance hasSheafifyAbelian_sections : HasSheafify X.J AddCommGrpCat.{u} :=
   hasSheafifyEssentiallySmallSite.{u, u, u, u + 1, u} X.J _
 
-/-- On a site essentially small in the module universe the maps inverted by sheafification of
-abelian presheaves are exactly the locally bijective ones. -/
+/-- Sheafification inverts the locally bijective morphisms. -/
 local instance wEqualsLocallyBijectiveAbelian_sections :
     X.J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{u, u, u, u + 1, u} X.J
 
-/-- Sheafification of modules is left adjoint to the forgetful functor to presheaves, and
-`SheafOfModules.toSheaf` factors the latter's left adjoint through abelian sheaves; so
-`toSheaf` commutes with every colimit that `AddCommGrpCat.{u}` has. -/
+/-- The functor from sheaves of modules to sheaves of abelian groups preserves colimits. -/
 theorem toSheaf_preservesColimitsOfShape (K : Type u) [Category.{u} K] :
     PreservesColimitsOfShape K (_root_.SheafOfModules.toSheaf.{u} (Tensor.ringSheaf X.O)) := by
   rw [(PresheafOfModules.sheafificationAdjunction
@@ -178,8 +100,7 @@ theorem toSheaf_preservesColimitsOfShape (K : Type u) [Category.{u} K] :
   exact preservesColimitsOfShape_of_natIso
     (PresheafOfModules.sheafificationCompToSheaf (𝟙 (Tensor.ringSheaf X.O).obj)).symm
 
-/-- Forgetting the group structure of an abelian sheaf commutes with filtered colimits, because
-it does so on presheaves and both sheafification adjunctions are compatible with it. -/
+/-- The functor from sheaves of abelian groups to sheaves of sets preserves filtered colimits. -/
 theorem sheafCompose_forget_preservesColimitsOfShape (K : Type u) [Category.{u} K]
     [IsFiltered K] :
     PreservesColimitsOfShape K (sheafCompose X.J (forget AddCommGrpCat.{u})) := by
@@ -189,15 +110,8 @@ theorem sheafCompose_forget_preservesColimitsOfShape (K : Type u) [Category.{u} 
       (sheafificationAdjunction X.J AddCommGrpCat.{u})
       (sheafificationAdjunction X.J (Type u)))
 
-/-- **Global sections of sheaves of modules commute with filtered colimits**, under the
-hypothesis of Stacks 0GMR part (4) on the site: there is a set `S` of sheaves of sets such that
-every sheaf surjecting onto the final sheaf receives a map from a member of `S` which itself
-surjects onto the final sheaf, and `K ⨯ K` is quasi-compact for every `K ∈ S`.
-
-Stacks 0GMR (4) is about sheaves of sets, so the module statement is obtained by factoring the
-sections functor as `SheafOfModules.toSheaf`, then the forgetful functor from abelian sheaves to
-sheaves of sets, then `Sheaf.Γ`; the first two commute with filtered colimits and the third does
-so by Stacks 0GMR (4). -/
+/-- Global sections of sheaves of modules commute with filtered colimits, if the site satisfies the
+condition of Stacks, Tag 0GMR, part (4). -/
 theorem sectionsFunctor_preservesColimitsOfShape (K : Type u) [Category.{u} K] [IsFiltered K]
     (hX : ∃ S : Set (Sheaf X.J (Type u)),
       (∀ H : Sheaf X.J (Type u), Sheaf.IsLocallySurjective (terminal.from H) →
@@ -220,15 +134,8 @@ theorem sectionsFunctor_preservesColimitsOfShape (K : Type u) [Category.{u} K] [
         sheafCompose X.J (forget AddCommGrpCat.{u}))
       (Sheaf.ΓNatIsoSectionsFunctor X.J))
 
-/-- **Stacks 0GN0.** On a ringed site satisfying the hypothesis of Stacks 0GMR part (4), Hom out
-of a module `F` of finite presentation commutes with filtered colimits:
-
-`colim_λ Hom_O(F, G_λ) = Hom_O(F, colim_λ G_λ)`.
-
-The site hypothesis is the one the source attaches to the statement; it is needed already for
-`F = O`, where the assertion is that global sections commute with the colimit. Stacks 0GMS
-records sufficient conditions for it, one of which is applied in
-`coyoneda_preservesColimitsOfShape_of_coveringSet` below. -/
+/-- If `F` is of finite presentation and the site satisfies the condition of Stacks, Tag 0GMR, part
+(4), then `Hom(F, -)` commutes with filtered colimits. -/
 @[stacks 0GN0, sga "4 VI 5.8" "special case"]
 theorem coyoneda_preservesColimitsOfShape_of_isFinitePresentation
     (F : _root_.SheafOfModules.{u} (Tensor.ringSheaf X.O)) [F.IsFinitePresentation]
@@ -245,7 +152,3 @@ theorem coyoneda_preservesColimitsOfShape_of_isFinitePresentation
 end RingedSite
 
 end DCAG.SheafOfModules.InternalHom
-
-end
-
-end

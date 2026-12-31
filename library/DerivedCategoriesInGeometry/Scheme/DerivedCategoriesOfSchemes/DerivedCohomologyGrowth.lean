@@ -5,23 +5,32 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDiagonalEquivalence
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedLocallyFreeComplexes.Defs
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedLocallyFreeComplexes.FiniteLocallyFreeBiproduct
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ComparisonAffine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedSupport
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTildeEquivalence.Basic
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.QuasicoherentCohomology
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentComplex.LocallyFiniteCohomology
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverField.CohomologyComparison
 public import Preliminaries.CohomologyOfSheaves.KFlat.OnARingedSpace
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ExactSingleRight
 public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
-public import Preliminaries.DerivedCategories.DerivedCategory.CanonicalDeltaFunctor
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleMorphismHomology
+public import Preliminaries.DerivedCategories.Functor
 public import Preliminaries.ModulesOnSites.GrothendieckAbelian
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerBridge
 public import Preliminaries.Tags.Attribute
 public import Preliminaries.Topology.Dimension.Krull
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.DerivedTwist
 public import SchemeTheory.CohomologyOfSchemes.Coherence
 public import SchemeTheory.CohomologyOfSchemes.CohomologyGrowth
 public import SchemeTheory.CohomologyOfSchemes.Duality.ExtensionZeroCoherent.DeligneSystemHom
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import SchemeTheory.PropertiesOfSchemes.AmpleCohomologicalCriterion.Twist
 public import SchemeTheory.Schemes.Modules.TensorPowers
-public import SchemeTheory.ChowHomologyAndChernClasses.ChernClassDerived.TwistByInvertible
 
 /-!
 # Growth of the hypercohomology of the twists of a bounded coherent complex
@@ -276,7 +285,8 @@ private noncomputable def homologyTriangleLTGEObj₁Iso (hj : j < b) :
         ((DerivedCategory.TStructure.t.triangleLTGE b).obj K).obj₁ ≅
       (DerivedCategory.homologyFunctor X.Modules j).obj K :=
   let T := (DerivedCategory.TStructure.t.triangleLTGE b).obj K
-  have : IsIso ((DerivedCategory.homologyFunctor X.Modules j).map T.mor₁) := isIso_homology_mor₁ T
+  have : IsIso ((DerivedCategory.homologyFunctor X.Modules j).map T.mor₁) :=
+    DerivedCategory.isIso_homologyMap_mor₁ T
     (DerivedCategory.TStructure.t.triangleLTGE_distinguished b K) j
     (DerivedCategory.isZero_of_isGE T.obj₃ b j hj)
     (DerivedCategory.isZero_of_isGE T.obj₃ b (j - 1) (by lia))
@@ -289,7 +299,8 @@ private noncomputable def homologyTriangleLTGEObj₃Iso (hj : b ≤ j) :
       (DerivedCategory.homologyFunctor X.Modules j).obj
         ((DerivedCategory.TStructure.t.triangleLTGE b).obj K).obj₃ :=
   let T := (DerivedCategory.TStructure.t.triangleLTGE b).obj K
-  have : IsIso ((DerivedCategory.homologyFunctor X.Modules j).map T.mor₂) := isIso_homology_mor₂ T
+  have : IsIso ((DerivedCategory.homologyFunctor X.Modules j).map T.mor₂) :=
+    DerivedCategory.isIso_homologyMap_mor₂ T
     (DerivedCategory.TStructure.t.triangleLTGE_distinguished b K) j
     (DerivedCategory.isZero_of_isLE T.obj₁ (b - 1) j (by lia))
     (DerivedCategory.isZero_of_isLE T.obj₁ (b - 1) (j + 1) (by lia))

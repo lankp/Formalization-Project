@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposTwoIsoPullbackCoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
@@ -12,23 +13,7 @@ public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackModulesCompA
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphismModules
 
 /-!
-# Coherence of the 2-isomorphisms of ringed topoi on sheaves of modules
-
-A 2-isomorphism `s : f ≅ g` of morphisms of ringed topoi induces isomorphisms `f_* ≅ g_*` and
-`f^* ≅ g^*` of the direct images and pullbacks of sheaves of modules
-(`AlgebraicGeometry.RingedToposHom.TwoIso.pushforwardModulesIso` and
-`AlgebraicGeometry.RingedToposHom.TwoIso.pullbackModulesIso`). This file records how these
-isomorphisms behave under the calculus of 2-isomorphisms: they are compatible with vertical
-composition, and with whiskering on either side against the composition isomorphisms
-`(g ∘ f)_* ≅ g_* ∘ f_*` and `(g ∘ f)^* ≅ f^* ∘ g^*`.
-
-## Main results
-
-* `TwoIso.pushforwardModulesIso_trans`, `TwoIso.pullbackModulesIso_trans`: compatibility with
-  vertical composition.
-* `TwoIso.pullbackModulesCompIso_inv_whiskerRight` and
-  `TwoIso.pullbackModulesCompIso_inv_whiskerLeft`: the composition isomorphism of pullbacks is
-  natural with respect to a 2-isomorphism in either factor.
+# 2-isomorphisms of morphisms of ringed topoi on sheaves of modules
 -/
 
 @[expose] public section
@@ -53,8 +38,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})]
   [Z.J.HasSheafCompose (forget AddCommGrpCat.{w''})]
 
-/-- The direct-image isomorphism of a vertical composite of 2-isomorphisms is the composite of
-the two direct-image isomorphisms. -/
+/-- The isomorphism of direct images of a composition of 2-isomorphisms is the composition. -/
 theorem pushforwardModulesIso_trans {f g h : RingedToposHom X Y} (s : TwoIso f g)
     (s' : TwoIso g h) :
     (s.trans s').pushforwardModulesIso = s.pushforwardModulesIso ≪≫ s'.pushforwardModulesIso := by
@@ -62,9 +46,7 @@ theorem pushforwardModulesIso_trans {f g h : RingedToposHom X Y} (s : TwoIso f g
   rw [Iso.trans_hom, NatTrans.comp_app, Functor.map_comp]
   rfl
 
-/-- The direct-image form of the naturality of the composition isomorphism in its first factor:
-for `s : f₁ ≅ f₂` and `g`, the inverse of the direct-image isomorphism of `g ∘ s`, read through
-the composition isomorphisms, is `g_*` of the inverse of that of `s`. -/
+/-- The isomorphism `(g ∘ f)_* ≅ g_* f_*` is natural in `f`. -/
 theorem pushforwardModulesIso_whiskerRight_inv {f₁ f₂ : RingedToposHom X Y} (s : TwoIso f₁ f₂)
     (g : RingedToposHom Y Z) :
     (s.whiskerRight g).pushforwardModulesIso.inv ≫ (pushforwardModulesCompIso f₁ g).hom =
@@ -74,9 +56,7 @@ theorem pushforwardModulesIso_whiskerRight_inv {f₁ f₂ : RingedToposHom X Y} 
   rw [NatTrans.comp_app, NatTrans.comp_app, Functor.map_comp, Functor.map_comp]
   rfl
 
-/-- The direct-image form of the naturality of the composition isomorphism in its second factor:
-for `f` and `s : g₁ ≅ g₂`, the inverse of the direct-image isomorphism of `s ∘ f`, read through
-the composition isomorphisms, is the inverse of that of `s` at `f_*`. -/
+/-- The isomorphism `(g ∘ f)_* ≅ g_* f_*` is natural in `g`. -/
 theorem pushforwardModulesIso_whiskerLeft_inv (f : RingedToposHom X Y)
     {g₁ g₂ : RingedToposHom Y Z} (s : TwoIso g₁ g₂) :
     (s.whiskerLeft f).pushforwardModulesIso.inv ≫ (pushforwardModulesCompIso f g₁).hom =
@@ -90,17 +70,15 @@ variable [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective Ad
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
 
 omit [HasWeakSheafify Y.J AddCommGrpCat] [Y.J.WEqualsLocallyBijective AddCommGrpCat] in
-/-- The pullback isomorphism of a 2-isomorphism is the left adjoint of the inverse of its
-direct-image isomorphism: its conjugate under the pullback-pushforward adjunctions is that
-inverse. -/
+/-- The isomorphism of pullbacks of a 2-isomorphism is conjugate to the inverse of that of direct
+images. -/
 theorem conjugateEquiv_pullbackModulesIso_hom {f g : RingedToposHom X Y} (s : TwoIso f g) :
     conjugateEquiv (pullbackAdjPushforwardModules g) (pullbackAdjPushforwardModules f)
         s.pullbackModulesIso.hom = s.pushforwardModulesIso.inv :=
   DCAG.CategoryTheory.conjugateEquiv_leftAdjointUniq_ofNatIsoRight_hom _ _ _
 
 omit [HasWeakSheafify Y.J AddCommGrpCat] [Y.J.WEqualsLocallyBijective AddCommGrpCat] in
-/-- The pullback isomorphism of a vertical composite of 2-isomorphisms is the composite of the two
-pullback isomorphisms. -/
+/-- The isomorphism of pullbacks of a composition of 2-isomorphisms is the composition. -/
 theorem pullbackModulesIso_trans {f g h : RingedToposHom X Y} (s : TwoIso f g)
     (s' : TwoIso g h) :
     (s.trans s').pullbackModulesIso = s.pullbackModulesIso ≪≫ s'.pullbackModulesIso := by
@@ -110,17 +88,7 @@ theorem pullbackModulesIso_trans {f g h : RingedToposHom X Y} (s : TwoIso f g)
     conjugateEquiv_pullbackModulesIso_hom, conjugateEquiv_pullbackModulesIso_hom,
     conjugateEquiv_pullbackModulesIso_hom, pushforwardModulesIso_trans, Iso.trans_inv]
 
-/-- The composition isomorphism of pullbacks is natural in its first factor. For a
-2-isomorphism `s : f₁ ≅ f₂` and a morphism `g`, the square
-
-```
-  g^* ⋙ f₁^* ──(g∘f₁)^*-comparison──→ (g ∘ f₁)^*
-      │ g^* (s^*)                          │ (g ∘ s)^*
-      v                                    v
-  g^* ⋙ f₂^* ──(g∘f₂)^*-comparison──→ (g ∘ f₂)^*
-```
-
-commutes. -/
+/-- The isomorphism `f^* g^* ≅ (g ∘ f)^*` is natural in `f`. -/
 theorem pullbackModulesCompIso_inv_whiskerRight {f₁ f₂ : RingedToposHom X Y} (s : TwoIso f₁ f₂)
     (g : RingedToposHom Y Z) :
     (pullbackModulesCompIso f₁ g).inv ≫ (s.whiskerRight g).pullbackModulesIso.hom =
@@ -136,17 +104,7 @@ theorem pullbackModulesCompIso_inv_whiskerRight {f₁ f₂ : RingedToposHom X Y}
     conjugateEquiv_pullbackModulesIso_hom]
   exact pushforwardModulesIso_whiskerRight_inv s g
 
-/-- The composition isomorphism of pullbacks is natural in its second factor. For a
-morphism `f` and a 2-isomorphism `s : g₁ ≅ g₂`, the square
-
-```
-  g₁^* ⋙ f^* ──(g₁∘f)^*-comparison──→ (g₁ ∘ f)^*
-      │ (s^*) f^*                          │ (s ∘ f)^*
-      v                                    v
-  g₂^* ⋙ f^* ──(g₂∘f)^*-comparison──→ (g₂ ∘ f)^*
-```
-
-commutes. -/
+/-- The isomorphism `f^* g^* ≅ (g ∘ f)^*` is natural in `g`. -/
 theorem pullbackModulesCompIso_inv_whiskerLeft (f : RingedToposHom X Y)
     {g₁ g₂ : RingedToposHom Y Z} (s : TwoIso g₁ g₂) :
     (pullbackModulesCompIso f g₁).inv ≫ (s.whiskerLeft f).pullbackModulesIso.hom =
@@ -165,5 +123,3 @@ theorem pullbackModulesCompIso_inv_whiskerLeft (f : RingedToposHom X Y)
 end Modules
 
 end AlgebraicGeometry.RingedToposHom.TwoIso
-
-end

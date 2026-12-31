@@ -2,22 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/StructureModuleStalkFunctorAtPoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackFlatExact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleStalkConservative
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSitePoint
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkTensor
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.SitesAndSheaves.Sheaf.HasSheafComposeForgetRing
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 
 /-!
-# The stalk functor of modules at a geometric point
-
-For a geometric point `z` of an algebraic space `Z`, the stalk functor of `𝒪_Z`-modules at the
-point of the small étale site determined by `z`, valued in modules over the stalk of the
-structure sheaf.
+# The stalk of a module at a geometric point
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.structureModuleStalkFunctorAtPoint`: that functor.
+* `AlgebraicGeometry.Space.structureModuleStalkFunctorAtPoint`: the functor from the modules on an
+  algebraic space $Z$ to the modules over the étale local ring at a geometric point.
 
 ## References
 
@@ -34,13 +42,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The stalk functor at a geometric point on `𝒪`-modules, valued in modules over the
-`CommRingCat`-valued stalk of the structure sheaf.
-
-This is `DCAG.sheafModuleFiberOfCommRing` at the point of the small étale site determined by
-the geometric point; the declared source and target fix the spelling of the two categories, so
-that the implicit category arguments of `CategoryTheory.Limits.PreservesFiniteLimits` match on
-the nose in composites. -/
+/-- The functor $M \mapsto M_{\bar z}$ from the modules on an algebraic space $Z$ to the modules
+over the stalk of $\mathcal O_Z$ at a geometric point $\bar z$. -/
 def structureModuleStalkFunctorAtPoint (Z : AlgebraicSpaces B S hS)
     (z : GeometricPoint B S hS Z.1) :
     Modules.{u, u} B S hS Z.1 Z.2 ⥤
@@ -50,5 +53,3 @@ def structureModuleStalkFunctorAtPoint (Z : AlgebraicSpaces B S hS)
     (smallEtaleRingedTopos B S hS Z).O
 
 end AlgebraicGeometry.Space
-
-end

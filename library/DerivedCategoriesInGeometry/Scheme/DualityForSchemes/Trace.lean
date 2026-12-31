@@ -103,7 +103,7 @@ end Modules
 
 namespace Hom
 
-open Modules RingedSpaceModuleAdjunction DCAG.AlgebraicGeometry.AffineQcohPushforward
+open Scheme.Modules RingedSpaceModuleAdjunction DCAG.AlgebraicGeometry.AffineQcohPushforward
   DCAG.PresheafOfModules.CoextendScalars
 
 variable {X Y : Scheme.{u}} (g : X ⟶ Y) (N : Y.Modules)

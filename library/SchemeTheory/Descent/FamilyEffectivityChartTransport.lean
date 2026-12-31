@@ -2,53 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FamilyEffectivityChartTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.Descent.FamilyEffectivityBaseLocal
+public import SchemeTheory.Descent.FamilyEffectivityZariskiGlue
 
 /-!
-# Transporting a chart of a descent datum relative to a family
+# Charts of descent data under isomorphisms and base change
 
-Let `𝒰 = {X i ⟶ S}` be a family of morphisms of schemes with fixed target and let `D` be a
-descent datum relative to it. A chart of `D`, in the sense of
-`AlgebraicGeometry.DescentData.Chart`, is a scheme over `S` exhibiting every component of `D` as
-its base change, compatibly with the gluing isomorphisms. This file records how charts move.
-
-A chart on a prescribed scheme over the base is the same thing as an isomorphism of the datum
-with the canonical descent datum of that scheme. Consequently a chart transports along an
-isomorphism of descent data without changing the scheme it is built on, and it pushes forward
-along a morphism of families `F`, the chart of the datum pulled back along `F` being built on the
-base change of the original scheme along the morphism of base schemes. Taking `F` to be the
-restriction of the family to an open of the base, the latter restricts a chart to that open.
-
-Charts are moreover rigid as soon as the canonical-descent-datum functor is fully faithful,
-which along a covering family for the fpqc topology it always is: two charts of one datum are
-then connected by exactly one morphism over the base compatible with their projections.
+A chart of a descent datum on a scheme `W` over the base amounts to an isomorphism with the
+canonical descent datum of `W`.  So charts are carried along isomorphisms of descent data and along
+morphisms of families, and a descent datum is effective if and only if it has a chart.  Two charts
+of a descent datum for an fpqc covering are isomorphic by a unique isomorphism over the base.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.Chart.isoCanonicalDatum`: the identification of a datum
-  carrying a chart with the canonical descent datum of the chart's scheme over the base.
-* `AlgebraicGeometry.DescentData.Chart.ofIsoCanonicalDatum`: the converse, the chart on a
-  prescribed scheme over the base carried by such an identification.
-* `AlgebraicGeometry.DescentData.Chart.ofIso`: the transport of a chart along an isomorphism of
+* `AlgebraicGeometry.DescentData.Chart.isoCanonicalDatum`,
+  `AlgebraicGeometry.DescentData.Chart.ofIsoCanonicalDatum`: charts and isomorphisms with canonical
   descent data.
-* `AlgebraicGeometry.DescentData.Chart.pulledBack`: the chart of the pulled-back datum, on the
-  base change of the scheme over the base.
+* `AlgebraicGeometry.DescentData.Chart.ofIso`: the image of a chart under an isomorphism.
+* `AlgebraicGeometry.DescentData.Chart.pulledBack`: the chart of the pullback of a descent datum.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.Chart.map_eq_iff_proj_comp_eq`: a morphism over the base is
-  compatible with the projections of two charts exactly when its canonical descent datum is the
-  comparison of the two identifications with canonical data.
-* `AlgebraicGeometry.DescentData.Chart.existsUnique_hom_comp_proj_eq`: **two charts of one datum
-  are uniquely isomorphic over the base** when the canonical-descent-datum functor is fully
-  faithful, and `AlgebraicGeometry.DescentData.Chart.eq_of_proj_comp_eq` is the uniqueness half,
-  which needs only faithfulness.
-* `AlgebraicGeometry.DescentData.Chart.existsUnique_hom_comp_proj_eq_of_fpqc`: the same along a
-  covering family for the fpqc topology, where full faithfulness is automatic.
+* `AlgebraicGeometry.DescentData.nonempty_chart_of_isFamilyEffective`: an effective descent datum
+  has a chart.
+* `AlgebraicGeometry.DescentData.Chart.existsUnique_hom_comp_proj_eq_of_fpqc`: for an fpqc covering
+  there is a unique morphism between two charts.
 
 ## References
 
@@ -77,20 +60,18 @@ attribute [local implicit_reducible] CanonicalDatum.datum CanonicalDatum.functor
 
 namespace Chart
 
-/-- **A datum carrying a chart is the canonical descent datum of the chart's scheme over the
-base.** -/
+/-- A descent datum with a chart is isomorphic to the canonical descent datum of the scheme of
+the chart. -/
 def isoCanonicalDatum {D : DescentData f} (C : D.Chart) :
     D ≅ (canonicalFamilyDescentFunctor f).functor.obj C.base :=
   D.isoCanonicalDatum C.base C.objIso fun i j ↦ by
     simpa only [C.objIso_hom_left_fst] using C.compat i j
 
-/-- The `i`-th component of `C.isoCanonicalDatum` is the identification `C.objIso i`. -/
+/-- The components of `C.isoCanonicalDatum`. -/
 lemma isoCanonicalDatum_hom_hom {D : DescentData f} (C : D.Chart) (i : ι) :
     C.isoCanonicalDatum.hom.hom i = (C.objIso i).hom := rfl
 
-/-- **The chart on a prescribed scheme over the base carried by an isomorphism of the datum with
-the canonical descent datum of that scheme.** This is the converse of
-`AlgebraicGeometry.DescentData.Chart.isoCanonicalDatum`. -/
+/-- The chart on `W` given by an isomorphism with the canonical descent datum of `W`. -/
 def ofIsoCanonicalDatum {D : DescentData f} (W : Over S)
     (e : D ≅ (canonicalFamilyDescentFunctor f).functor.obj W) : D.Chart := by
   set K := canonicalFamilyDescentFunctor f with hK
@@ -106,11 +87,8 @@ def ofIsoCanonicalDatum {D : DescentData f} (W : Over S)
     have h₃ : IsIso (eqToHom (K.obj W i)).left :=
       (Over.forget (X i)).map_isIso (eqToHom (K.obj W i))
     infer_instance
-  refine { base := W
-           proj := fun i ↦ (e.hom.hom i).left ≫ (eqToHom (K.obj W i)).left ≫
-             pullback.fst W.hom (f i)
-           isPullback := fun i ↦ ?_
-           compat := fun i j ↦ ?_ }
+  refine ⟨W, fun i ↦ (e.hom.hom i).left ≫ (eqToHom (K.obj W i)).left ≫ pullback.fst W.hom (f i),
+    fun i ↦ ?_, fun i j ↦ ?_⟩
   · refine IsPullback.of_iso_pullback ⟨?_⟩
       (asIso ((e.hom.hom i).left ≫ (eqToHom (K.obj W i)).left)) ?_ ?_
     · rw [Category.assoc, Category.assoc, pullback.condition, ← Category.assoc,
@@ -126,27 +104,31 @@ def ofIsoCanonicalDatum {D : DescentData f} (W : Over S)
       reassoc_of% (tgtGluingMap_snd e.hom.hom i j)] at hkey
     simpa only [Category.assoc] using hkey.symm
 
-/-- The chart `ofIsoCanonicalDatum W e` is built on the prescribed scheme `W` over the base. -/
+/-- The scheme of the chart `ofIsoCanonicalDatum W e` is `W`. -/
 @[simp]
 lemma ofIsoCanonicalDatum_base {D : DescentData f} (W : Over S)
     (e : D ≅ (canonicalFamilyDescentFunctor f).functor.obj W) :
     (ofIsoCanonicalDatum W e).base = W := rfl
 
-/-- **A chart of a datum is a chart of every isomorphic datum**, on the same scheme over the
-base. -/
+/-- The chart of `E` on the same scheme given by a chart of `D` and an isomorphism `D ≅ E`. -/
 def ofIso {D E : DescentData f} (e : D ≅ E) (C : D.Chart) : E.Chart :=
   ofIsoCanonicalDatum C.base (e.symm ≪≫ C.isoCanonicalDatum)
 
-/-- The transported chart `ofIso e C` is built on the same scheme over the base as `C`. -/
+/-- The scheme of the chart `ofIso e C` is that of `C`. -/
 @[simp]
 lemma ofIso_base {D E : DescentData f} (e : D ≅ E) (C : D.Chart) :
     (ofIso e C).base = C.base := rfl
 
+/-- An effective descent datum has a chart. -/
+theorem _root_.AlgebraicGeometry.DescentData.nonempty_chart_of_isFamilyEffective
+    (D : DescentData f) (h : D.IsFamilyEffective) : Nonempty D.Chart :=
+  let ⟨W, ⟨e⟩⟩ := h
+  ⟨ofIsoCanonicalDatum W e.symm⟩
+
 /-! ### Charts along a morphism of families -/
 
-/-- **The chart of a pulled-back datum.** The pullback of a datum along a morphism of families
-`F` is charted by the base change, along the morphism of base schemes, of a chart of the
-original datum. -/
+/-- The chart of the pullback of a descent datum along a morphism of families, on the base change
+of the scheme of a chart. -/
 def pulledBack (F : MorphismOfSchemeFamilies.{u}) {E : DescentData F.targetFamily.f}
     (C : E.Chart) :
     ((MorphismOfSchemeFamilies.pullbackFunctor F).functor.obj E).Chart :=
@@ -154,8 +136,7 @@ def pulledBack (F : MorphismOfSchemeFamilies.{u}) {E : DescentData F.targetFamil
     ((MorphismOfSchemeFamilies.pullbackFunctor F).functor.mapIso C.isoCanonicalDatum ≪≫
       pullbackFunctorCanonicalObjIsoOver F C.base)
 
-/-- The chart `pulledBack F C` is built on the base change of `C.base` along the morphism of base
-schemes of `F`. -/
+/-- The scheme of the chart `pulledBack F C` is the base change of that of `C`. -/
 @[simp]
 lemma pulledBack_base (F : MorphismOfSchemeFamilies.{u}) {E : DescentData F.targetFamily.f}
     (C : E.Chart) : (pulledBack F C).base = (Over.pullback F.baseHom).obj C.base := rfl
@@ -164,8 +145,8 @@ lemma pulledBack_base (F : MorphismOfSchemeFamilies.{u}) {E : DescentData F.targ
 
 variable {D : DescentData f}
 
-/-- A morphism over the base is compatible with the identifications of the components that two
-charts carry exactly when it is compatible with their projections. -/
+/-- A morphism between the schemes of two charts is compatible with the isomorphisms `objIso` if
+and only if it is compatible with the projections. -/
 lemma objIso_comp_pullback_map_iff (C C' : D.Chart) (e : C.base ⟶ C'.base) (i : ι) :
     (C.objIso i).hom ≫ (Over.pullback (f i)).map e = (C'.objIso i).hom ↔
       C.proj i ≫ e.left = C'.proj i := by
@@ -182,9 +163,9 @@ lemma objIso_comp_pullback_map_iff (C C' : D.Chart) (e : C.base ⟶ C'.base) (i 
     · simpa using (Over.w ((C.objIso i).hom ≫ (Over.pullback (f i)).map e)).trans
         (Over.w (C'.objIso i).hom).symm
 
-/-- **A morphism over the base compatible with the projections of two charts has the comparison
-of their identifications with canonical data as its canonical descent datum**, and
-conversely. -/
+/-- A morphism between the schemes of two charts is compatible with the projections if and only
+if its canonical morphism of descent data is the comparison of the isomorphisms
+`isoCanonicalDatum`. -/
 lemma map_eq_iff_proj_comp_eq (C C' : D.Chart) (e : C.base ⟶ C'.base) :
     (canonicalFamilyDescentFunctor f).functor.map e =
         (C.isoCanonicalDatum.symm ≪≫ C'.isoCanonicalDatum).hom ↔
@@ -202,10 +183,8 @@ lemma map_eq_iff_proj_comp_eq (C C' : D.Chart) (e : C.base ⟶ C'.base) :
     rw [hmap i, hcomp i, ← (C.objIso_comp_pullback_map_iff C' e i).mpr (h i)]
     simp
 
-/-- **Two charts of one datum are uniquely isomorphic over the base.** If the
-canonical-descent-datum functor of the family is fully faithful, there is exactly one morphism
-over the base between the two schemes the charts are built on which is compatible with their
-projections. -/
+/-- If the canonical descent functor is fully faithful, there is a unique morphism between the
+schemes of two charts which is compatible with the projections. -/
 theorem existsUnique_hom_comp_proj_eq
     (hff : (canonicalFamilyDescentFunctor f).functor.FullyFaithful) (C C' : D.Chart) :
     ∃! e : C.base ⟶ C'.base, ∀ i, C.proj i ≫ e.left = C'.proj i := by
@@ -215,8 +194,8 @@ theorem existsUnique_hom_comp_proj_eq
       (canonicalFamilyDescentFunctor f).functor.map_injective
         (((C.map_eq_iff_proj_comp_eq C' e).mpr he).trans (hff.map_preimage _).symm)⟩
 
-/-- **Two charts of one datum relative to a covering family for the fpqc topology are uniquely
-isomorphic over the base.** -/
+/-- For an fpqc covering family there is a unique morphism between the schemes of two charts
+which is compatible with the projections. -/
 theorem existsUnique_hom_comp_proj_eq_of_fpqc {𝒰 : PreZeroHypercover.{u} S}
     (h𝒰 : Presieve.ofArrows 𝒰.X 𝒰.f ∈ Scheme.fpqcPrecoverage S) {D : DescentData 𝒰.f}
     (C C' : D.Chart) : ∃! e : C.base ⟶ C'.base, ∀ i, C.proj i ≫ e.left = C'.proj i :=

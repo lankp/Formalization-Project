@@ -2,53 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Decent/QuasiCompactMonomorphicPoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ConditionComparisons
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Conditions
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresCardinality
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.MonomorphicFieldRepresentative
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactFieldRepresentative
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Finite chart fibres and a quasi-compact monomorphic field-valued representative
+# Finite chart fibres and quasi-compact monomorphic representatives
 
-Let `X` be an algebraic space over a scheme `S` and let `x` be a point of `|X|`. Stacks 03JV
-lists six equivalent conditions on `x`. Condition (1) is that for every étale chart
-`φ : h_U ⟶ X` by an affine scheme, setting `R = h_U ×_X h_U`, the fibres of `|U| → |X|` and of
-`|R| → |X|` above `x` are finite; condition (4) is that `x` is in the class of a quasi-compact
-monomorphism `Spec k ⟶ X` with `k` a field. This file proves that the two are equivalent.
-
-Decency, `AlgebraicGeometry.Space.IsDecentSpace`, is condition (4) at every point, and
-condition (1) is property `(γ)` of Stacks 03JX at a point
-(`AlgebraicGeometry.Space.HasFiniteChartAndRelationFibersAt`), so a decent space is exactly one
-with property `(γ)`.
+Let `x` be a point of an algebraic space `X`. The following are equivalent: for every étale chart
+`U ⟶ X` by an affine scheme, `U` and `U ×_X U` have finite fibres over `x`; the point `x` is
+represented by a quasi-compact monomorphism from the spectrum of a field.
 
 ## Main results
 
-The names below live in the namespace `AlgebraicGeometry.Space`, which is omitted where a name
-is too long to spell with it.
+In the namespace `AlgebraicGeometry.Space`:
 
-* `hasFiniteChartAndRelationFibersAt_of_hasQuasiCompactMonomorphicFieldRepresentative` and
-  `hasQuasiCompactMonomorphicFieldRepresentative_of_hasFiniteChartAndRelationFibersAt` are the
-  two implications, and
-  `hasFiniteChartAndRelationFibersAt_iff_hasQuasiCompactMonomorphicFieldRepresentative` the
-  resulting equivalence of conditions (1) and (4) of Stacks 03JV.
-* `isDecentSpace_iff_hasFiniteChartAndRelationFibersAtEveryPoint`: decency of an algebraic
-  space is property `(γ)` of Stacks 03JX.
+* `hasFiniteChartAndRelationFibersAt_iff_hasQuasiCompactMonomorphicFieldRepresentative`: the
+  equivalence at a point
+* `isDecentSpace_iff_hasFiniteChartAndRelationFibersAtEveryPoint`: an algebraic space is decent if
+  and only if its affine étale charts and their relations have finite fibres
 
 ## References
 
-* [Stacks Project, Tag 024X](https://stacks.math.columbia.edu/tag/024X)
-* [Stacks Project, Tag 03I8](https://stacks.math.columbia.edu/tag/03I8)
-* [Stacks Project, Tag 03JU](https://stacks.math.columbia.edu/tag/03JU)
 * [Stacks Project, Tag 03JV](https://stacks.math.columbia.edu/tag/03JV)
 * [Stacks Project, Tag 03JX](https://stacks.math.columbia.edu/tag/03JX)
-* [Stacks Project, Tag 06RV](https://stacks.math.columbia.edu/tag/06RV)
-* [Stacks Project, Tag 0ABU](https://stacks.math.columbia.edu/tag/0ABU)
 -/
 
 @[expose] public section
@@ -64,10 +48,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Condition (1) implies condition (4) -/
 
-/-- The fibre product of an étale chart with a monomorphism from the spectrum of a field has
-finitely many points, as soon as the fibre of the chart above the point presented by that field
-has. -/
-private theorem finite_toScheme_of_isPullback_fieldMorphism
+/-- Let `Spec k ⟶ X` be a monomorphism and `V ⟶ X` a chart with finite fibre over its point. A
+scheme that represents `V ×_X Spec k` has finitely many points. -/
+theorem finite_toScheme_of_isPullback_fieldMorphism
     (p : FieldValuedPoint B S hS X) (hmono : Mono (fieldMorphism B S hS X p))
     {V W : BigFppfOver B S hS} (ψ : yoneda.obj V ⟶ X)
     (hfib : (pointsMap B S hS (yoneda.obj V) ψ ⁻¹' {p.class B S hS X}).Finite)
@@ -77,24 +60,13 @@ private theorem finite_toScheme_of_isPullback_fieldMorphism
   have _ : Mono (yoneda.map a) := sq.mono_fst_of_mono hmono
   have hinj : Function.Injective (pointsMap B S hS (yoneda.obj W) (yoneda.map a)) :=
     pointsMap_injective_of_mono B S hS _
-  have _ : Finite ↥(pointsMap B S hS (yoneda.obj V) ψ ⁻¹' {p.class B S hS X}) :=
-    hfib.to_subtype
-  have hmem : ∀ w : points B S hS (yoneda.obj W),
-      pointsMap B S hS (yoneda.obj W) (yoneda.map a) w ∈
-        pointsMap B S hS (yoneda.obj V) ψ ⁻¹' {p.class B S hS X} := by
-    intro w
-    change pointsMap B S hS (yoneda.obj V) ψ _ = p.class B S hS X
-    rw [pointsMap_apply_comm B S hS sq.w w]
-    exact pointsMap_fieldMorphism_eq_class B S hS p _
   have _ : Finite (points B S hS (yoneda.obj W)) :=
-    Finite.of_injective (fun w ↦ (⟨_, hmem w⟩ :
-        ↥(pointsMap B S hS (yoneda.obj V) ψ ⁻¹' {p.class B S hS X})))
-      fun _ _ huv ↦ hinj (congrArg Subtype.val huv)
+    Set.finite_univ_iff.1 ((hfib.preimage hinj.injOn).subset fun w _ ↦
+      (pointsMap_apply_comm B S hS sq.w w).trans (FieldValuedPoint.pointsMap_eq_class B S hS p _))
   exact Finite.of_equiv _ (pointsEquivScheme B S hS W)
 
-/-- The fibre product of an étale chart with a monomorphism from the spectrum of a field is
-finite over that spectrum, as soon as the fibre of the chart above the point presented by the
-field is finite. -/
+/-- Let `Spec k ⟶ X` be a monomorphism and `V ⟶ X` an étale chart with finite fibre over its point.
+A scheme that represents `V ×_X Spec k` is finite over `Spec k`. -/
 private theorem isFinite_toScheme_map_of_isPullback_fieldMorphism
     (p : FieldValuedPoint B S hS X) (hmono : Mono (fieldMorphism B S hS X p))
     {V W : BigFppfOver B S hS} (ψ : yoneda.obj V ⟶ X)
@@ -120,9 +92,8 @@ private theorem isFinite_toScheme_map_of_isPullback_fieldMorphism
   exact isFinite_of_isAffine_of_etale_over_field p.carrier
     ((BigFppfOver.toScheme B S hS).map g)
 
-/-- A monomorphism from the spectrum of a field into an algebraic space over `S` is
-quasi-compact as soon as every étale chart by an affine scheme has a finite fibre above the
-point it presents. -/
+/-- A monomorphism from the spectrum of a field to an algebraic space is quasi-compact if every
+étale chart by an affine scheme has a finite fibre over its point. -/
 private theorem isQuasiCompact_fieldMorphism_of_finite_chart_fibres
     (hX : IsAlgebraicSpace B S hS X) (p : FieldValuedPoint B S hS X)
     (hmono : Mono (fieldMorphism B S hS X p))
@@ -136,9 +107,9 @@ private theorem isQuasiCompact_fieldMorphism_of_finite_chart_fibres
     fun V hV ψ hψ {_W} a g sq ↦ isFinite_toScheme_map_of_isPullback_fieldMorphism B S hS X p
       hmono ψ hψ (hfib V hV ψ hψ) a g sq
 
-/-- If every étale chart of an algebraic space over `S` by an affine scheme and its
-self-intersection have finite fibres above `x`, then `x` is in the class of a quasi-compact
-monomorphism from the spectrum of a field. -/
+/-- If every étale chart `U` of an algebraic space `X` by an affine scheme and `U ×_X U` have finite
+fibres over `x`, then `x` is represented by a quasi-compact monomorphism from the spectrum of a
+field: in [Stacks, Tag 03JV], (1) implies (4). -/
 theorem hasQuasiCompactMonomorphicFieldRepresentative_of_hasFiniteChartAndRelationFibersAt
     (hX : IsAlgebraicSpace B S hS X) (x : points B S hS X)
     (h : HasFiniteChartAndRelationFibersAt B S hS X x) :
@@ -148,8 +119,7 @@ theorem hasQuasiCompactMonomorphicFieldRepresentative_of_hasFiniteChartAndRelati
   have hrel : HasFiniteRelationFiberAt B S hS X x := by
     refine ⟨U, φ, a, a, (isEtale_iff_presheaf_of_yoneda B S hS φ).2 hφ, hax, hax, ?_⟩
     refine hfinR.subset fun r hr ↦ ?_
-    change pointsMap B S hS (pullback φ φ) (pullback.fst φ φ ≫ φ) r = x
-    rw [pointsMap_comp_apply, hr.1, hax]
+    rw [Set.mem_preimage, pointsMap_comp_apply, hr.1, hax, Set.mem_singleton_iff]
   obtain ⟨p, hpx, hmono⟩ :=
     hasMonomorphicFieldRepresentative_of_hasEtaleQuasiCompactFieldRepresentative B S hS hX x
       ((hasFiniteRelationFiberAtEveryEtaleChart_iff_hasEtaleQuasiCompactFieldRepresentative
@@ -162,9 +132,9 @@ theorem hasQuasiCompactMonomorphicFieldRepresentative_of_hasFiniteChartAndRelati
 
 /-! ### Condition (4) implies condition (1) -/
 
-/-- If a point of an algebraic space over `S` is in the class of a quasi-compact monomorphism
-from the spectrum of a field, then every étale chart by an affine scheme and its
-self-intersection have finite fibres above it. -/
+/-- If a point `x` of an algebraic space `X` is represented by a quasi-compact monomorphism from the
+spectrum of a field, then every étale chart `U` by an affine scheme and `U ×_X U` have finite fibres
+over `x`: in [Stacks, Tag 03JV], (4) implies (1). -/
 theorem hasFiniteChartAndRelationFibersAt_of_hasQuasiCompactMonomorphicFieldRepresentative
     (hX : IsAlgebraicSpace B S hS X) (x : points B S hS X)
     (h : HasQuasiCompactMonomorphicFieldRepresentative B S hS X x) :
@@ -180,30 +150,17 @@ theorem hasFiniteChartAndRelationFibersAt_of_hasQuasiCompactMonomorphicFieldRepr
     exact finite_fibre_pointsMap_of_isQuasiCompact_fieldMorphism B S hS p hqc inferInstance φ hφ
   refine ⟨hfinU, ?_⟩
   have hetale : IsEtale B S hS φ := (isEtale_iff_presheaf_of_yoneda B S hS φ).2 hφ
-  have hcover : pointsMap B S hS (pullback φ φ) (pullback.fst φ φ ≫ φ) ⁻¹' {x} ⊆
-      ⋃ c ∈ pointsMap B S hS (yoneda.obj U) φ ⁻¹' {x},
-        ⋃ d ∈ pointsMap B S hS (yoneda.obj U) φ ⁻¹' {x},
-          {r : points B S hS (pullback φ φ) |
-            pointsMap B S hS (pullback φ φ) (pullback.fst φ φ) r = c ∧
-            pointsMap B S hS (pullback φ φ) (pullback.snd φ φ) r = d} := by
-    intro r hr
-    have hc : pointsMap B S hS (yoneda.obj U) φ
-        (pointsMap B S hS (pullback φ φ) (pullback.fst φ φ) r) = x := by
-      rw [← pointsMap_comp_apply]
-      exact hr
-    have hd : pointsMap B S hS (yoneda.obj U) φ
-        (pointsMap B S hS (pullback φ φ) (pullback.snd φ φ) r) = x := by
-      rw [← pointsMap_comp_apply, ← pullback.condition]
-      exact hr
-    exact Set.mem_biUnion hc (Set.mem_biUnion hd ⟨rfl, rfl⟩)
-  exact Set.Finite.subset (hfinU.biUnion fun c hc ↦ hfinU.biUnion fun d hd ↦
-    hevery U φ c d hetale hc hd) hcover
+  exact (hfinU.biUnion fun c hc ↦ hfinU.biUnion fun d hd ↦ hevery U φ c d hetale hc hd).subset
+    fun r hr ↦ Set.mem_biUnion ((pointsMap_comp_apply B S hS _ _ r).symm.trans hr)
+      (Set.mem_biUnion
+        ((pointsMap_apply_comm B S hS pullback.condition r).symm.trans
+          ((pointsMap_comp_apply B S hS _ _ r).symm.trans hr)) ⟨rfl, rfl⟩)
 
 /-! ### The equivalence -/
 
-/-- For a point of an algebraic space over `S`, finiteness of the fibres of every affine étale
-chart and of its self-intersection above the point is equivalent to the point being in the class
-of a quasi-compact monomorphism from the spectrum of a field. -/
+/-- Let `x` be a point of an algebraic space `X`. Every étale chart `U` by an affine scheme and
+`U ×_X U` have finite fibres over `x` if and only if `x` is represented by a quasi-compact
+monomorphism from the spectrum of a field ([Stacks, Tag 03JV (1), (4)]). -/
 @[stacks 03JV "conditions (1) and (4)"]
 theorem hasFiniteChartAndRelationFibersAt_iff_hasQuasiCompactMonomorphicFieldRepresentative
     (hX : IsAlgebraicSpace B S hS X) (x : points B S hS X) :
@@ -214,8 +171,8 @@ theorem hasFiniteChartAndRelationFibersAt_iff_hasQuasiCompactMonomorphicFieldRep
     hasFiniteChartAndRelationFibersAt_of_hasQuasiCompactMonomorphicFieldRepresentative
       B S hS X hX x⟩
 
-/-- An algebraic space over `S` is decent exactly when every étale chart of it by an affine
-scheme and the self-intersection of that chart have finite fibres above every point. -/
+/-- An algebraic space `X` is decent if and only if every étale chart `U` by an affine scheme and
+`U ×_X U` have finite fibres over the points of `X`. -/
 theorem isDecentSpace_iff_hasFiniteChartAndRelationFibersAtEveryPoint
     (hX : IsAlgebraicSpace B S hS X) :
     IsDecentSpace B S hS X ↔ HasFiniteChartAndRelationFibersAtEveryPoint B S hS X :=

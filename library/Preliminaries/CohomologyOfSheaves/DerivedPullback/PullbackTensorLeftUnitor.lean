@@ -2,52 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorLeftUnitor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Categories.Monoidal.BraidedLeftUnitality
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComparisonBraiding
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaUnitKFlat
 
 /-!
-# The left-unit coherence of the comparison of [Stacks, Tag 079U]
+# The isomorphism of derived pullback and tensor product is compatible with the unitors
 
-Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. The comparison of
-[Stacks, Tag 079U], `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso`, carries
-the left unit constraint of the monoidal derived category of [Stacks, Tag 0FPT] on `D(O_Y)` to
-the one on `D(O_X)`: this is the left-unitality clause of `CategoryTheory.Functor.CoreMonoidal`
-for the derived pullback.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. The isomorphisms
+`Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` and `Lf^* O_Y ≅ O_X` are compatible with the left and right
+unitors of the derived tensor products.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedPullbackTensor.derivedTensorRightUnitorNatIso_hom_app_eq_canonical`:
-  `DCAG.RingedSpace.derivedTensorRightUnitorNatIso` and
-  `DCAG.SheafOfModules.DerivedMonoidal.canonicalRightUnitorHom` are the same morphism at every
-  object of `D(O_Z)`.
-* `DCAG.Cohomology.DerivedPullbackTensor.rightUnitorCoherence_canonical`: the right-unit
-  coherence of [Stacks, Tag 079U] restated at the monoidal structure of [Stacks, Tag 0FPT] and
-  with the comparison inverted -- the right-unitality clause of
-  `CategoryTheory.Functor.CoreMonoidal`.
-* `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_leftUnitor`: **the left-unit
-  coherence**, at every object of `D(O_Y)` and with no hypothesis on `f` beyond its being a
-  morphism of ringed spaces.
-
-## Implementation notes
-
-`AlgebraicGeometry.SheafedSpace.sheaf` is `implicit_reducible` here -- the statements of the
-imported files need it -- and under that transparency the unifier unfolds `Z.sheaf` to a term
-`SheafOfModules.Tensor.ringSheaf` does not accept, so `rw`'s motive check fails on goals that
-literally contain the pattern. Two steps are therefore written in term mode, where no motive is
-abstracted.
+* `DCAG.Cohomology.DerivedPullbackTensor.rightUnitorCoherence_canonical`: the compatibility with the
+  right unitors.
+* `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_leftUnitor`: the compatibility
+  with the left unitors.
 
 ## References
 
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
-* [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
 -/
 @[expose] public noncomputable section
 
@@ -67,16 +48,6 @@ attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricMo
   monoidalPreadditiveModules monoidalClosedModules hasTensorModules monoidalComplexes
   modulePullback_preservesAntidiagonalCoproducts liftMonoidal CochainComplex.symmetricCategory
 
--- The list is the one of `PullbackTensorComparisonBraiding.lean`, for the same reasons: the
--- canonical tensor product's ring sheaf is `DCAG.SheafOfModules.Tensor.ringSheaf Z.sheaf`,
--- whose argument has type `TopCat.Sheaf CommRingCat Z.carrier` where `Tensor.ringSheaf` asks for
--- a `CategoryTheory.Sheaf (Opens.grothendieckTopology Z.carrier) CommRingCat`, so `TopCat.Sheaf`,
--- `TopCat.Presheaf.IsSheaf` and `Tensor.ringSheaf` itself have to unfold for the statements of
--- that file to be about the same objects.  `structureSheafRing` is *not* in the list: it is
--- globally `@[instance_reducible]`, which already unfolds at `implicit` transparency, and
--- `[implicit_reducible]` is the strictly higher status, so naming it here would move it off
--- `instances` transparency and hide it from typeclass *search* -- which is what makes the
--- category of `DCAG.SheafOfModules.DerivedMonoidal.DerivedModules Z.sheaf` unfindable.
 attribute [local implicit_reducible]
   DCAG.KFlat.modulePullback CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
   TopCat.Sheaf TopCat.Presheaf.IsSheaf DCAG.SheafOfModules.Tensor.ringSheaf
@@ -87,9 +58,7 @@ variable (Z : RingedSpace.{u, u})
   [HasSheafify (Opens.grothendieckTopology Z.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology Z.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **Naturality of the right unit constraint of Tag 0FPT**, at the pinned spelling
-`DCAG.SheafOfModules.DerivedMonoidal.canonicalRightUnitorHom` and with the whiskering written
-as the action of the derived tensor bifunctor. -/
+/-- The right unitor of the derived tensor product is natural. -/
 theorem canonicalRightUnitorHom_naturality
     {G H : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z)}
     (u : G ⟶ H) :
@@ -98,8 +67,8 @@ theorem canonicalRightUnitorHom_naturality
   let := canonicalDerivedMonoidal Z.sheaf
   MonoidalCategory.rightUnitor_naturality u
 
-/-- **The right unit constraint of Tag 0FPT is the right unit constraint of Tag 06YU, at the
-image of a K-flat complex.** -/
+/-- At a K-flat complex, the isomorphism `derivedTensorRightUnitorNatIso` is the right unitor of the
+monoidal structure. -/
 theorem derivedTensorRightUnitorNatIso_hom_app_eq_canonical_q
     (K : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Z K) :
@@ -109,17 +78,12 @@ theorem derivedTensorRightUnitorNatIso_hom_app_eq_canonical_q
   rw [canonicalComparison_rightUnitor Z.sheaf K hK,
     DCAG.Cohomology.DerivedProjectionFormula.derivedTensorRightUnitorNatIso_hom_app_q Z K,
     (canonicalDerivedTensorProduct Z.sheaf).comparisonRight_eq_comparison K
-      (unitComplex (DCAG.RingedSpace.toRingedSite Z)) hK
-      (DCAG.SheafOfModules.isKFlat_single_unit (DCAG.RingedSpace.toRingedSite Z).O)]
+      (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Z)) hK
+      (DCAG.SheafOfModules.isKFlat_single_unit (AlgebraicGeometry.RingedSpace.toRingedSite Z).O)]
   rfl
 
-/-- **The two spellings of the right unit constraint of the derived tensor product agree, at
-every object of `D(O_Z)`.**
-
-`DCAG.RingedSpace.derivedTensorRightUnitorNatIso`, built from the one-sided K-flat comparison
-of [Stacks, Tag 06YU], and `DCAG.SheafOfModules.DerivedMonoidal.canonicalRightUnitorHom`, the
-right unitor of `DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal`, are the same
-morphism. -/
+/-- The isomorphism `derivedTensorRightUnitorNatIso` is the right unitor of the monoidal structure
+on `D(O_Z)`. -/
 theorem derivedTensorRightUnitorNatIso_hom_app_eq_canonical
     (W : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z)) :
     (DCAG.RingedSpace.derivedTensorRightUnitorNatIso Z).hom.app W =
@@ -149,8 +113,8 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
 open DCAG.Cohomology.DerivedProjectionFormula (singleUnit derivedPullbackUnitIso)
 
-/-- **The tensorator of Tag 079U carries the commutativity constraint of Tag 0FPT**, in the
-direction the tensorator points: out of `Lf^*M (x) Lf^*N` and into `Lf^*(M (x) N)`. -/
+/-- The inverse `Lf^* M ⊗^L Lf^* N ⟶ Lf^*(M ⊗^L N)` of the isomorphism is compatible with the
+symmetries. -/
 theorem derivedPullbackTensorIso_inv_braiding
     (M N : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) :
     ((derivedPullbackTensorIso f).app (M, N)).inv ≫
@@ -162,9 +126,8 @@ theorem derivedPullbackTensorIso_inv_braiding
     (((Iso.eq_comp_inv _).2 (derivedPullbackTensorIso_braiding f M N)).trans
       (Category.assoc _ _ _))
 
-/-- **The right-unit coherence of the comparison of Tag 079U, at the monoidal structure of
-Tag 0FPT**, with the comparison inverted so that it points the way a tensorator does: the
-right-unitality clause of `CategoryTheory.Functor.CoreMonoidal`. -/
+/-- The isomorphisms `Lf^* O_Y ≅ O_X` and `Lf^* M ⊗^L Lf^* O_Y ≅ Lf^*(M ⊗^L O_Y)` are compatible
+with the right unitors. -/
 theorem rightUnitorCoherence_canonical
     (W : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) :
     canonicalRightUnitorHom X.sheaf ((derivedPullback f).obj W) =
@@ -190,7 +153,7 @@ theorem rightUnitorCoherence_canonical
         canonicalRightUnitorHom X.sheaf ((derivedPullback f).obj W) =
       (derivedPullback f).map (canonicalRightUnitorHom Y.sheaf W) := h
   simp only [canonicalWhiskerLeft]
-  exact ((congrArg (fun g => ((derivedTensorBifunctorOfSite X.sheaf).obj
+  exact ((congrArg (fun g ↦ ((derivedTensorBifunctorOfSite X.sheaf).obj
         ((derivedPullback f).obj W)).map (derivedPullbackUnitIso f).inv ≫ g)
       ((Iso.inv_comp_eq _).2 h'.symm)).trans
     (Iso.inv_hom_id_assoc
@@ -198,10 +161,8 @@ theorem rightUnitorCoherence_canonical
         (derivedPullbackUnitIso f))
       (canonicalRightUnitorHom X.sheaf ((derivedPullback f).obj W)))).symm
 
-/-- **The comparison of Tag 079U carries the left unit constraint of the monoidal derived
-category of Tag 0FPT on `D(O_Y)` to the one on `D(O_X)`**, for arbitrary `M` in `D(O_Y)` and
-with no finiteness, flatness or quasi-coherence hypothesis.  This is the left-unitality clause
-of `CategoryTheory.Functor.CoreMonoidal` for the derived pullback. -/
+/-- For `M` in `D(O_Y)`, the isomorphisms `Lf^* O_Y ≅ O_X` and
+`Lf^* O_Y ⊗^L Lf^* M ≅ Lf^*(O_Y ⊗^L M)` are compatible with the left unitors. -/
 theorem derivedPullbackTensorIso_leftUnitor
     (M : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) :
     canonicalLeftUnitorHom X.sheaf ((derivedPullback f).obj M) =
@@ -215,7 +176,7 @@ theorem derivedPullbackTensorIso_leftUnitor
     _ _ (canonicalDerivedMonoidal X.sheaf)
     (canonicalDerivedSymmetric X.sheaf).toBraidedCategory
     (derivedPullback f) (derivedPullbackUnitIso f).symm
-    (fun A B => ((derivedPullbackTensorIso f).app (A, B)).symm)
+    (fun A B ↦ ((derivedPullbackTensorIso f).app (A, B)).symm)
     (derivedPullbackTensorIso_inv_braiding f) (rightUnitorCoherence_canonical f) M
 
 end LeftUnitor

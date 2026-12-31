@@ -2,77 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TrilinearPairing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Tensor
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorBilinear
 public import Preliminaries.Tags.StacksAttribute
 
-/-! # Trilinear pairings of the underlying sheaves of sets
-
-Let `(C, J)` be a site, let `R` be a sheaf of rings on it and let `A`, `B`, `D`, `N` be sheaves
-of `R`-modules. `Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorBilinear` introduces
-the set
-`Bilin_R(A × B, N)` of morphisms `A × B ⟶ N` of the underlying sheaves of sets which are
-`R`-bilinear, as `DCAG.SheafOfModules.IsBilinearPairing`, and proves it equivalent to four
-commuting squares of morphisms of sheaves of sets.
-
-This file is the **three-variable form**: `DCAG.SheafOfModules.IsTrilinearPairing` is
-trilinearity of a morphism `(A ⨯ B) ⨯ D ⟶ N` of underlying sheaves of sets, and
-`DCAG.SheafOfModules.isTrilinearPairing_iff_squares` proves it equivalent to **six** commuting
-squares. Where the four binary squares live over triple products, the six ternary ones live over
-*quadruple* products, in the three shapes `((X ⨯ Y) ⨯ Z) ⨯ T`, `(X ⨯ (Y ⨯ Z)) ⨯ T` and
-`(X ⨯ Y) ⨯ (Z ⨯ T)`; one extensionality lemma per shape is proved first, each by bundling two
-factors and appealing to the triple-product extensionality
-`DCAG.SheafOfModules.hom_ext_prodProd` of the binary file.
-
-The point of the square form, here as in the binary case, is that it is the form which
-transports across the adjunction `f⁻¹ ⊣ f_*` of a morphism of topoi, where neither `f⁻¹` nor
-`f_*` has any description on sections; the transport of these squares is the binary
-`DCAG.SheafOfModules.square_transport_iff`, as carried out in
-`DCAG.SheafOfModules.inverseImageTrilinearEquiv`. For the same reason
-`SheafOfModules.TrilinearMap` of
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExtensionByZeroBilinear` cannot be used in place of
-`IsTrilinearPairing`: it presents a trilinear map by its values on sections, and `f⁻¹F` along a
-`CategoryTheory.Sheaf.MorphismOfTopoi` has no description on sections.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.pairingApp₃`: the value of a triple pairing of the underlying sheaves
-  of sets on a triple of local sections.
-* `DCAG.SheafOfModules.IsTrilinearPairing`: trilinearity of such a pairing.
-* `DCAG.SheafOfModules.addLeftSquare₃`, `addMidSquare₃`, `addRightSquare₃`,
-  `smulLeftSquare₃`, `smulMidSquare₃`, `smulRightSquare₃`: the six trilinearity conditions as
-  commuting squares of morphisms of sheaves of sets out of quadruple products.
-
-## Main results
-
-* `DCAG.SheafOfModules.hom_ext_prodProd_left`, `hom_ext_prodProd_mid`,
-  `hom_ext_prodProd_right`: two morphisms out of a quadruple product of sheaves of sets agree as
-  soon as they agree on all quadruples of local sections.
-* `DCAG.SheafOfModules.isTrilinearPairing_iff_squares`: trilinearity on sections is equivalent
-  to the six commuting squares. Each of the six individual equivalences
-  (`addLeftSquare₃_iff` and its companions) is also available.
-* `DCAG.SheafOfModules.pairingApp₃_naturality` and `DCAG.SheafOfModules.pairing₃_ext`.
-
-## Implementation notes
-
-As in the binary file, local sections are spelled `(sectionsFunctor J U).obj (moduleSheaf R A)`
-throughout, and the squares are stated at the universal generalized element, i.e. with the
-projections of the relevant quadruple product as their arguments.
-
-The third module is called `D` rather than `C`, which names the site.
-
-Each of the six `..._iff` lemmas evaluates its square at the universal generalized element by
-`congrArg`. Every `CategoryTheory.Functor.prodObjMk` in that element carries its `A` and `B`
-explicitly: without them the elaborator has to solve for the shape of a quadruple product from
-the type of the square, and it either times out or leaves the equation's metavariables
-unassigned.
-
-## References
-
-* [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
+/-!
+# Trilinear pairings of sheaves of modules
 -/
 
 @[expose] public noncomputable section
@@ -88,8 +27,7 @@ section Ext
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
-/-- Two morphisms of sheaves of sets out of `((X ⨯ Y) ⨯ Z) ⨯ T` agree as soon as they agree on all
-quadruples of local sections. -/
+/-- Two morphisms from `((X × Y) × Z) × T` agree if they agree on sections. -/
 lemma hom_ext_prodProd_left {X Y Z T E : Sheaf J (Type w)} {m m' : ((X ⨯ Y) ⨯ Z) ⨯ T ⟶ E}
     (h : ∀ (U : Cᵒᵖ) (x : (sectionsFunctor J U).obj X) (y : (sectionsFunctor J U).obj Y)
       (z : (sectionsFunctor J U).obj Z) (t : (sectionsFunctor J U).obj T),
@@ -103,8 +41,7 @@ lemma hom_ext_prodProd_left {X Y Z T E : Sheaf J (Type w)} {m m' : ((X ⨯ Y) �
     ((sectionsFunctor J U).map prod.snd p) z t
   rwa [Functor.prodObjMk_map_fst_map_snd] at key
 
-/-- Two morphisms of sheaves of sets out of `(X ⨯ (Y ⨯ Z)) ⨯ T` agree as soon as they agree on all
-quadruples of local sections. -/
+/-- Two morphisms from `(X × (Y × Z)) × T` agree if they agree on sections. -/
 lemma hom_ext_prodProd_mid {X Y Z T E : Sheaf J (Type w)} {m m' : (X ⨯ (Y ⨯ Z)) ⨯ T ⟶ E}
     (h : ∀ (U : Cᵒᵖ) (x : (sectionsFunctor J U).obj X) (y : (sectionsFunctor J U).obj Y)
       (z : (sectionsFunctor J U).obj Z) (t : (sectionsFunctor J U).obj T),
@@ -118,8 +55,7 @@ lemma hom_ext_prodProd_mid {X Y Z T E : Sheaf J (Type w)} {m m' : (X ⨯ (Y ⨯ 
     ((sectionsFunctor J U).map prod.snd p) t
   rwa [Functor.prodObjMk_map_fst_map_snd] at key
 
-/-- Two morphisms of sheaves of sets out of `(X ⨯ Y) ⨯ (Z ⨯ T)` agree as soon as they agree on all
-quadruples of local sections. -/
+/-- Two morphisms from `(X × Y) × (Z × T)` agree if they agree on sections. -/
 lemma hom_ext_prodProd_right {X Y Z T E : Sheaf J (Type w)} {m m' : (X ⨯ Y) ⨯ (Z ⨯ T) ⟶ E}
     (h : ∀ (U : Cᵒᵖ) (x : (sectionsFunctor J U).obj X) (y : (sectionsFunctor J U).obj Y)
       (z : (sectionsFunctor J U).obj Z) (t : (sectionsFunctor J U).obj T),
@@ -133,8 +69,7 @@ lemma hom_ext_prodProd_right {X Y Z T E : Sheaf J (Type w)} {m m' : (X ⨯ Y) �
     ((sectionsFunctor J U).map prod.snd p)
   rwa [Functor.prodObjMk_map_fst_map_snd] at key
 
-/-- Two morphisms out of `((X ⨯ Y) ⨯ Z) ⨯ T` are equal iff they agree on all quadruples of local
-sections. -/
+/-- Two morphisms from `((X × Y) × Z) × T` are equal if and only if they agree on sections. -/
 private lemma eq_iff_forall_prodProd_left {X Y Z T E : Sheaf J (Type w)}
     {m m' : ((X ⨯ Y) ⨯ Z) ⨯ T ⟶ E} :
     m = m' ↔ ∀ (U : Cᵒᵖ) (x : (sectionsFunctor J U).obj X) (y : (sectionsFunctor J U).obj Y)
@@ -145,8 +80,7 @@ private lemma eq_iff_forall_prodProd_left {X Y Z T E : Sheaf J (Type w)}
           (Functor.prodObjMk (Functor.prodObjMk (Functor.prodObjMk x y) z) t) :=
   ⟨fun h U x y z t ↦ by rw [h], hom_ext_prodProd_left⟩
 
-/-- Two morphisms out of `(X ⨯ (Y ⨯ Z)) ⨯ T` are equal iff they agree on all quadruples of local
-sections. -/
+/-- Two morphisms from `(X × (Y × Z)) × T` are equal if and only if they agree on sections. -/
 private lemma eq_iff_forall_prodProd_mid {X Y Z T E : Sheaf J (Type w)}
     {m m' : (X ⨯ (Y ⨯ Z)) ⨯ T ⟶ E} :
     m = m' ↔ ∀ (U : Cᵒᵖ) (x : (sectionsFunctor J U).obj X) (y : (sectionsFunctor J U).obj Y)
@@ -157,8 +91,7 @@ private lemma eq_iff_forall_prodProd_mid {X Y Z T E : Sheaf J (Type w)}
           (Functor.prodObjMk (Functor.prodObjMk x (Functor.prodObjMk y z)) t) :=
   ⟨fun h U x y z t ↦ by rw [h], hom_ext_prodProd_mid⟩
 
-/-- Two morphisms out of `(X ⨯ Y) ⨯ (Z ⨯ T)` are equal iff they agree on all quadruples of local
-sections. -/
+/-- Two morphisms from `(X × Y) × (Z × T)` are equal if and only if they agree on sections. -/
 private lemma eq_iff_forall_prodProd_right {X Y Z T E : Sheaf J (Type w)}
     {m m' : (X ⨯ Y) ⨯ (Z ⨯ T) ⟶ E} :
     m = m' ↔ ∀ (U : Cᵒᵖ) (x : (sectionsFunctor J U).obj X) (y : (sectionsFunctor J U).obj Y)
@@ -171,7 +104,7 @@ private lemma eq_iff_forall_prodProd_right {X Y Z T E : Sheaf J (Type w)}
 
 end Ext
 
-/-! ## Trilinear pairings of the underlying sheaves of sets -/
+/-! ### Trilinear pairings of the underlying sheaves of sets -/
 
 section Pairing
 
@@ -181,8 +114,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 variable {A B D N : SheafOfModules.{w} R}
 
-/-- The value on a triple of local sections of a morphism from the iterated product of the
-underlying sheaves of sets of three sheaves of modules. -/
+/-- The value of a morphism `(A × B) × D ⟶ N` on sections. -/
 def pairingApp₃
     (p : (moduleSheaf R A ⨯ moduleSheaf R B) ⨯ moduleSheaf R D ⟶ moduleSheaf R N) (U : Cᵒᵖ)
     (a : (sectionsFunctor J U).obj (moduleSheaf R A))
@@ -194,8 +126,7 @@ def pairingApp₃
 variable (p : (moduleSheaf R A ⨯ moduleSheaf R B) ⨯ moduleSheaf R D ⟶ moduleSheaf R N)
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- A triple pairing of the underlying sheaves of sets is compatible with restriction of
-sections, spelled through the restriction maps of the sheaves of modules themselves. -/
+/-- The values of a pairing commute with restriction. -/
 lemma pairingApp₃_naturality {U V : Cᵒᵖ} (g : U ⟶ V)
     (a : (sectionsFunctor J U).obj (moduleSheaf R A))
     (b : (sectionsFunctor J U).obj (moduleSheaf R B))
@@ -218,8 +149,7 @@ lemma pairingApp₃_naturality {U V : Cᵒᵖ} (g : U ⟶ V)
   rwa [h₂] at h₁
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- Two triple pairings of the underlying sheaves of sets agree as soon as they agree on all
-triples of local sections. -/
+/-- Two pairings with the same values are equal. -/
 lemma pairing₃_ext
     {p p' : (moduleSheaf R A ⨯ moduleSheaf R B) ⨯ moduleSheaf R D ⟶ moduleSheaf R N}
     (h : ∀ (U : Cᵒᵖ) (a : (sectionsFunctor J U).obj (moduleSheaf R A))
@@ -228,11 +158,7 @@ lemma pairing₃_ext
       pairingApp₃ R p U a b c = pairingApp₃ R p' U a b c) : p = p' :=
   hom_ext_prodProd fun U a b c ↦ h U a b c
 
-/-- A morphism from the iterated product of the underlying sheaves of sets of three sheaves of
-modules to that of a fourth is **trilinear** when, on local sections, it is additive and
-compatible with scalar multiplication in each of its three arguments. This is the condition
-defining `Trilin_O(A × B × C, N)`, the three-variable form of
-`DCAG.SheafOfModules.IsBilinearPairing`. -/
+/-- The pairing `p : (A × B) × D ⟶ N` is linear in each variable. -/
 structure IsTrilinearPairing
     (p : (moduleSheaf R A ⨯ moduleSheaf R B) ⨯ moduleSheaf R D ⟶ moduleSheaf R N) : Prop where
   /-- The pairing is additive in its first argument. -/
@@ -271,7 +197,7 @@ structure IsTrilinearPairing
 
 end Pairing
 
-/-! ## Trilinearity as six commuting squares -/
+/-! ### Trilinearity as six commuting squares -/
 
 section Squares
 
@@ -280,8 +206,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (R : Sheaf J RingCat.{w}) {A B D N : SheafOfModules.{w} R}
   (p : (moduleSheaf R A ⨯ moduleSheaf R B) ⨯ moduleSheaf R D ⟶ moduleSheaf R N)
 
-/-- Additivity in the first argument of a triple pairing, as a commuting square of morphisms
-of sheaves of sets out of `((A ⨯ A) ⨯ B) ⨯ C`. -/
+/-- The square of additivity in the first variable. -/
 def addLeftSquare₃ : Prop :=
   prod.map (prod.map (moduleAddHom R A) (𝟙 (moduleSheaf R B))) (𝟙 (moduleSheaf R D)) ≫ p =
     prod.lift
@@ -292,8 +217,7 @@ def addLeftSquare₃ : Prop :=
       moduleAddHom R N
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- The square form of additivity in the first argument holds if and only if the pairing is
-additive in its first argument on local sections. -/
+/-- The square of additivity in the first variable commutes if and only if `p` is additive in it. -/
 lemma addLeftSquare₃_iff :
     addLeftSquare₃ R p ↔ ∀ (U : Cᵒᵖ) (a a' : (sectionsFunctor J U).obj (moduleSheaf R A))
       (b : (sectionsFunctor J U).obj (moduleSheaf R B))
@@ -305,8 +229,7 @@ lemma addLeftSquare₃_iff :
     Functor.map_lift_apply, Functor.map_fst_prodObjMk, Functor.map_snd_prodObjMk,
     CategoryTheory.Functor.map_id, types_id_apply, sectionsFunctor_map_moduleAddHom]
 
-/-- Additivity in the second argument of a triple pairing, as a commuting square of morphisms
-of sheaves of sets out of `(A ⨯ (B ⨯ B)) ⨯ C`. -/
+/-- The square of additivity in the second variable. -/
 def addMidSquare₃ : Prop :=
   prod.map (prod.map (𝟙 (moduleSheaf R A)) (moduleAddHom R B)) (𝟙 (moduleSheaf R D)) ≫ p =
     prod.lift
@@ -317,8 +240,8 @@ def addMidSquare₃ : Prop :=
       moduleAddHom R N
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- The square form of additivity in the second argument holds if and only if the pairing is
-additive in its second argument on local sections. -/
+/-- The square of additivity in the second variable commutes if and only if `p` is additive in it.
+-/
 lemma addMidSquare₃_iff :
     addMidSquare₃ R p ↔ ∀ (U : Cᵒᵖ) (a : (sectionsFunctor J U).obj (moduleSheaf R A))
       (b b' : (sectionsFunctor J U).obj (moduleSheaf R B))
@@ -330,8 +253,7 @@ lemma addMidSquare₃_iff :
     Functor.map_lift_apply, Functor.map_fst_prodObjMk, Functor.map_snd_prodObjMk,
     CategoryTheory.Functor.map_id, types_id_apply, sectionsFunctor_map_moduleAddHom]
 
-/-- Additivity in the third argument of a triple pairing, as a commuting square of morphisms
-of sheaves of sets out of `(A ⨯ B) ⨯ (C ⨯ C)`. -/
+/-- The square of additivity in the third variable. -/
 def addRightSquare₃ : Prop :=
   prod.map (𝟙 (moduleSheaf R A ⨯ moduleSheaf R B)) (moduleAddHom R D) ≫ p =
     prod.lift
@@ -342,8 +264,7 @@ def addRightSquare₃ : Prop :=
       moduleAddHom R N
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- The square form of additivity in the third argument holds if and only if the pairing is
-additive in its third argument on local sections. -/
+/-- The square of additivity in the third variable commutes if and only if `p` is additive in it. -/
 lemma addRightSquare₃_iff :
     addRightSquare₃ R p ↔ ∀ (U : Cᵒᵖ) (a : (sectionsFunctor J U).obj (moduleSheaf R A))
       (b : (sectionsFunctor J U).obj (moduleSheaf R B))
@@ -355,8 +276,7 @@ lemma addRightSquare₃_iff :
     Functor.map_lift_apply, Functor.map_fst_prodObjMk, Functor.map_snd_prodObjMk,
     CategoryTheory.Functor.map_id, types_id_apply, sectionsFunctor_map_moduleAddHom]
 
-/-- Compatibility with scalars in the first argument of a triple pairing, as a commuting square
-of morphisms of sheaves of sets out of `((R ⨯ A) ⨯ B) ⨯ C`. -/
+/-- The square of scalars in the first variable. -/
 def smulLeftSquare₃ : Prop :=
   prod.map (prod.map (moduleSMulHom R A) (𝟙 (moduleSheaf R B))) (𝟙 (moduleSheaf R D)) ≫ p =
     prod.lift (prod.fst ≫ prod.fst ≫ prod.fst)
@@ -364,8 +284,8 @@ def smulLeftSquare₃ : Prop :=
           prod.snd ≫ p) ≫
       moduleSMulHom R N
 
-/-- The square form of compatibility with scalars in the first argument holds if and only if
-scalars come out of the first argument of the pairing on local sections. -/
+/-- The square of scalars in the first variable commutes if and only if `p` respects scalars in it.
+-/
 lemma smulLeftSquare₃_iff :
     smulLeftSquare₃ R p ↔ ∀ (U : Cᵒᵖ) (r : (sectionsFunctor J U).obj (Sheaf.ringSheaf R))
       (a : (sectionsFunctor J U).obj (moduleSheaf R A))
@@ -378,8 +298,7 @@ lemma smulLeftSquare₃_iff :
     Functor.map_lift_apply, Functor.map_fst_prodObjMk, Functor.map_snd_prodObjMk,
     CategoryTheory.Functor.map_id, types_id_apply, sectionsFunctor_map_moduleSMulHom]
 
-/-- Compatibility with scalars in the second argument of a triple pairing, as a commuting
-square of morphisms of sheaves of sets out of `(A ⨯ (R ⨯ B)) ⨯ C`. -/
+/-- The square of scalars in the second variable. -/
 def smulMidSquare₃ : Prop :=
   prod.map (prod.map (𝟙 (moduleSheaf R A)) (moduleSMulHom R B)) (𝟙 (moduleSheaf R D)) ≫ p =
     prod.lift (prod.fst ≫ prod.snd ≫ prod.fst)
@@ -387,8 +306,8 @@ def smulMidSquare₃ : Prop :=
           prod.snd ≫ p) ≫
       moduleSMulHom R N
 
-/-- The square form of compatibility with scalars in the second argument holds if and only if
-scalars come out of the second argument of the pairing on local sections. -/
+/-- The square of scalars in the second variable commutes if and only if `p` respects scalars in it.
+-/
 lemma smulMidSquare₃_iff :
     smulMidSquare₃ R p ↔ ∀ (U : Cᵒᵖ) (r : (sectionsFunctor J U).obj (Sheaf.ringSheaf R))
       (a : (sectionsFunctor J U).obj (moduleSheaf R A))
@@ -402,8 +321,7 @@ lemma smulMidSquare₃_iff :
     CategoryTheory.Functor.map_id, types_id_apply, sectionsFunctor_map_moduleSMulHom]
   exact ⟨fun h U r a b c ↦ h U a r b c, fun h U a r b c ↦ h U r a b c⟩
 
-/-- Compatibility with scalars in the third argument of a triple pairing, as a commuting square
-of morphisms of sheaves of sets out of `(A ⨯ B) ⨯ (R ⨯ C)`. -/
+/-- The square of scalars in the third variable. -/
 def smulRightSquare₃ : Prop :=
   prod.map (𝟙 (moduleSheaf R A ⨯ moduleSheaf R B)) (moduleSMulHom R D) ≫ p =
     prod.lift (prod.snd ≫ prod.fst)
@@ -411,8 +329,8 @@ def smulRightSquare₃ : Prop :=
           (prod.snd ≫ prod.snd) ≫ p) ≫
       moduleSMulHom R N
 
-/-- The square form of compatibility with scalars in the third argument holds if and only if
-scalars come out of the third argument of the pairing on local sections. -/
+/-- The square of scalars in the third variable commutes if and only if `p` respects scalars in it.
+-/
 lemma smulRightSquare₃_iff :
     smulRightSquare₃ R p ↔ ∀ (U : Cᵒᵖ) (r : (sectionsFunctor J U).obj (Sheaf.ringSheaf R))
       (a : (sectionsFunctor J U).obj (moduleSheaf R A))
@@ -426,8 +344,7 @@ lemma smulRightSquare₃_iff :
     CategoryTheory.Functor.map_id, types_id_apply, sectionsFunctor_map_moduleSMulHom]
   exact ⟨fun h U r a b c ↦ h U a b r c, fun h U a b r c ↦ h U r a b c⟩
 
-/-- **Trilinearity of a pairing is equivalent to the six commuting squares.** The
-three-variable form of `DCAG.SheafOfModules.isBilinearPairing_iff_squares`. -/
+/-- A pairing is trilinear if and only if its six squares commute. -/
 lemma isTrilinearPairing_iff_squares :
     IsTrilinearPairing R p ↔ addLeftSquare₃ R p ∧ addMidSquare₃ R p ∧ addRightSquare₃ R p ∧
       smulLeftSquare₃ R p ∧ smulMidSquare₃ R p ∧ smulRightSquare₃ R p := by
@@ -439,6 +356,3 @@ lemma isTrilinearPairing_iff_squares :
 end Squares
 
 end DCAG.SheafOfModules
-
-end
-

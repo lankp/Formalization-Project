@@ -45,7 +45,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -75,14 +74,14 @@ Tor-dimension is `isIso_upperTimesBaseChange_app_of_isFlat_of_hasFiniteTorDimens
 @[paper GL26 "lem:neeman188" "second part (1), f perfect"]
 theorem isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect (sq : IsPullback u f g v)
     (hg : IsQcqsHom g) (hgp : IsProper B S hS g.hom) (hXN :
-      IsNoetherian B S hS B.contains_terminal X.1)
-    (hZN : IsNoetherian B S hS B.contains_terminal Z.1) (hYN :
-      IsNoetherian B S hS B.contains_terminal Y.1)
+      IsNoetherian B S hS X.1)
+    (hZN : IsNoetherian B S hS Z.1) (hYN :
+      IsNoetherian B S hS Y.1)
     (hvf : IsFlat B S hS v.hom) (hfperf : Space.IsPerfect B S hS f.hom)
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsIso ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E) :=
   isIso_upperTimesBaseChange_app_of_isPseudoCoherent sq hg hZN.1 hYN.1 hYN.2.1 hvf
-    ((isPseudoCoherent_iff_isLocallyOfFiniteType B S hS X.2 Z.2 hZN.2.2 g.hom).2 hgp.2.1.1)
+    ((isPseudoCoherent_iff_isLocallyOfFiniteType B S hS Z.2 hZN.2.2 g.hom).2 hgp.2.1.1)
     (fun C hC ↦ isPseudoCoherent_pushQc_of_isCompactObject hg hgp hXN hZN
       ⟨C, qcohDerived_of_isPerfect B S hS X C hC⟩
       ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hg.srcQc hg.srcQs _).2 hC))
@@ -116,9 +115,9 @@ following conditions holds: (1) $f$ is of finite tor-dimension and $E\in D_{\ope
 @[paper GL26 "lem:neeman188" "(second part, (1))"]
 theorem isIso_upperTimesBaseChange_app_of_isFlat_of_hasFiniteTorDimension
     (sq : IsPullback u f g v) (hg : IsQcqsHom g) (hgp : IsProper B S hS g.hom)
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hZN :
-      IsNoetherian B S hS B.contains_terminal Z.1)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hvf : IsFlat B S hS v.hom)
+    (hXN : IsNoetherian B S hS X.1) (hZN :
+      IsNoetherian B S hS Z.1)
+    (hYN : IsNoetherian B S hS Y.1) (hvf : IsFlat B S hS v.hom)
     (hftd : HasFiniteTorDimension f) (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsIso ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E) := by
   have hfp : IsProper B S hS f.hom := (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp

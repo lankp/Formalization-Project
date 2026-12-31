@@ -5,13 +5,16 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.DegreeZero.Basic
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AlgebraBundleStalk
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SymmetricPowerCoherent
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.CohomologyOfSchemes.CoherentSubquotients.Abelian
-public import SchemeTheory.CohomologyOfSchemes.LocallyNoetherian.StructureSheafCoherent
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
 
 /-!
 # The graded pieces of the symmetric algebra of a coherent module
@@ -29,7 +32,8 @@ is coherent.
 The symmetric algebra is AxiomMath's `AlgebraicGeometry.Scheme.Modules.symmetricAlgebra`.  In
 positive degrees the statement is `DCAG.SheafOfModules.isCoherent_symmetricPower` (Stacks 01CK);
 the piece of degree `0` is the structure sheaf (`symmetricAlgebraPieceZeroIso`), coherent by
-`DCAG.AlgebraicGeometry.CoherentTFAE.isCoherent_unit`, and the pieces of negative degree are
+`DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent`, and the pieces of negative
+degree are
 zero (`isZero_symmetricAlgebra_piece`).
 
 ## References
@@ -66,7 +70,7 @@ theorem isCoherent_symmetricAlgebra_piece [IsLocallyNoetherian X] [hF : F.IsCohe
       (isZero_symmetricAlgebra_piece X F n hn)
   · exact ObjectProperty.prop_of_iso (P := fun M : X.Modules ↦ M.IsCoherent)
       (symmetricAlgebraPieceZeroIso X F).symm
-      (DCAG.AlgebraicGeometry.CoherentTFAE.isCoherent_unit X)
+      (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent X)
   · lift n to ℕ using hn.le
     have : SheafOfModules.IsCoherent (R := structureSheafRing X.toRingedSpace) F := hF
     exact ObjectProperty.prop_of_iso (P := fun M : X.Modules ↦ M.IsCoherent)

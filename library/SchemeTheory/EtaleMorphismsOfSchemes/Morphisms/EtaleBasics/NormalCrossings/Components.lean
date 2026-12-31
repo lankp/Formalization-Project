@@ -2,80 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/EtaleBasics/NormalCrossings/Components.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.FunctionField
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.RingTheory.Localization.Algebra
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Divisors.CodimensionOneDivisor.Basic
-public import SchemeTheory.Divisors.EffectiveCartier
-public import SchemeTheory.Divisors.EffectiveCartier.Codimension
-public import SchemeTheory.Divisors.EffectiveCartier.CodimensionOne
-public import SchemeTheory.Divisors.EffectiveCartierAffineLocal
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import SchemeTheory.Divisors.EffectiveCartierStalk.Stalkwise
-public import SchemeTheory.Divisors.FittingIdeals.Basic
-public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
-public import SchemeTheory.EtaleMorphismsOfSchemes.NormalCrossings.Defs
-public import SchemeTheory.PropertiesOfSchemes.Regular
-public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Dimension
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
-public import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.EssFiniteType
+public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
+public import Mathlib.Algebra.Module.StablyFree.FreeOfInvertible
+public import Mathlib.CategoryTheory.Abelian.Projective.Extend
+public import Mathlib.Order.Interval.Finset.Box
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Square
+public import Mathlib.Tactic.Basify
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
+public import Preliminaries.CommutativeAlgebra.Nagata.Finiteness
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.Localization
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.N1Criterion
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.NagataScheme
-public import Preliminaries.Topology.Dimension.Codimension
-public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
+public import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
+public import Preliminaries.MoreOnAlgebra.Projective.Invertible
+public import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+public import SchemeTheory.ConstructionsOfSchemes.Nagata
+public import SchemeTheory.Divisors.CodimensionOneDivisor.Basic
+public import SchemeTheory.Divisors.EffectiveCartier.Codimension
+public import SchemeTheory.Divisors.EffectiveCartier.CodimensionOne
+public import SchemeTheory.EtaleMorphismsOfSchemes.NormalCrossings.Defs
+public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
 
 /-!
 # Characterization of strict normal crossings divisors
 
-An effective Cartier divisor on a locally Noetherian scheme has strict normal crossings exactly
-when it is reduced, each of its irreducible components is an effective Cartier divisor, and
-every nonempty finite intersection of components is regular with all of its own components of
-the expected codimension.
+An effective Cartier divisor on a locally Noetherian scheme has strict normal crossings exactly when
+it is reduced, each of its irreducible components is an effective Cartier divisor, and every
+nonempty finite intersection of components is regular with all of its own components of the expected
+codimension.
 
 ## Main definitions
 
-* `DCAG.Divisors.componentIdeal` gives an irreducible component of a divisor its reduced
+* `DCAG.Divisors.componentIdeal`: an irreducible component of a closed subscheme, with its reduced
   closed subscheme structure in the ambient scheme.
-* `DCAG.Divisors.componentIntersection` is the scheme-theoretic intersection of a finite set
-  of components.
+* `DCAG.Divisors.componentIntersection`: the scheme-theoretic intersection of a finite set of
+  irreducible components.
 
 ## Main results
 
-* `DCAG.Divisors.isStrictNormalCrossingsDivisor_iff` characterizes strict normal crossings
-  divisors by their components and the intersections of those components.
-* `DCAG.Divisors.kernel_stalkMap_subscheme_eq_idealStalk` and
-  `DCAG.Divisors.idealStalk_iSup_eq_iSup` are the two stalk computations behind the
-  characterization, stated for consumers outside this file.
-* `DCAG.Divisors.exists_isWeaklyRegular_ofList_eq_stalk_componentIntersection` reads the
-  stalk of the ideal sheaf of an intersection of components off a regular system of parameters:
-  it is generated by a weakly regular sequence of length the number of components.
-
-## Implementation notes
-
-Irreducible components are indexed by the irreducible components of the divisor's underlying
-closed subscheme. Their images in the ambient scheme carry the canonical reduced closed
-subscheme structure, and the supremum of their ideal sheaves defines their scheme-theoretic
-intersection. Codimension is measured in the ambient scheme at the image of the generic point
-of each component of the intersection.
-
-Both directions are proved at the level of stalks. Going from strict normal crossings to the
-three conditions, the local equation of the divisor factors as a product of a regular system of
-parameters, each factor cutting out one component; reducedness and the Cartier property of the
-components follow, and regularity of an intersection comes from the quotient of a regular local
-ring by part of a regular system of parameters. The converse reconstructs the local equation at
-a point as the product over the finitely many components through that point, the key input being
-that the stalk of the ideal sheaf of a reduced divisor is the intersection of the stalks of its
-components and that a finite intersection of distinct principal primes in a regular local ring
-is their product.
+* `DCAG.Divisors.isStrictNormalCrossingsDivisor_iff`: a locally Noetherian effective Cartier divisor
+  has strict normal crossings if and only if it is reduced and all finite nonempty intersections of
+  its irreducible components are regular of the expected codimension.
+* `DCAG.Divisors.exists_isWeaklyRegular_ofList_eq_stalk_componentIntersection`: the stalk ideal of
+  an intersection of components of a strict normal crossings divisor.
 
 ## References
 
@@ -90,15 +66,15 @@ universe u
 
 namespace DCAG.Divisors
 
-/-- An irreducible component of a closed subscheme, with its reduced closed
-subscheme structure in the ambient scheme. -/
-public def componentIdeal {X : Scheme.{u}} (D : X.IdealSheafData)
+/-- An irreducible component of a closed subscheme, with its reduced closed subscheme structure in
+the ambient scheme. -/
+def componentIdeal {X : Scheme.{u}} (D : X.IdealSheafData)
     (C : irreducibleComponents D.subscheme) : X.IdealSheafData :=
   Scheme.IdealSheafData.vanishingIdeal
     ⟨closure (D.subschemeι '' (C : Set D.subscheme)), isClosed_closure⟩
 
 /-- The scheme-theoretic intersection of a finite set of irreducible components. -/
-public def componentIntersection {X : Scheme.{u}} (D : X.IdealSheafData)
+def componentIntersection {X : Scheme.{u}} (D : X.IdealSheafData)
     (J : Finset (irreducibleComponents D.subscheme)) : X.IdealSheafData :=
   ⨆ C ∈ J, componentIdeal D C
 
@@ -162,7 +138,7 @@ private lemma componentSupport_genericPoint_closure {X : Scheme.{u}}
     closure ({D.subschemeι C.2.1.genericPoint} : Set X) =
       D.subschemeι '' (C : Set D.subscheme) := by
   rw [← Set.image_singleton, D.subschemeι.isClosedEmbedding.closure_image_eq]
-  exact congrArg (fun s : Set D.subscheme => D.subschemeι '' s)
+  exact congrArg (fun s : Set D.subscheme ↦ D.subschemeι '' s)
     (C.2.1.isGenericPoint_genericPoint
       (isClosed_of_mem_irreducibleComponents _ C.2)).def
 
@@ -193,8 +169,7 @@ private lemma component_genericPoint_codimension_one {X : Scheme.{u}}
   exact_mod_cast hdim
 
 /-- Each irreducible component of a strict normal crossings divisor is an effective Cartier
-divisor: it is integral of codimension one in a scheme whose local rings along it are regular,
-hence unique factorization domains. -/
+divisor. -/
 private lemma componentIdeal_effectiveCartier_of_strictNormalCrossings
     {X : Scheme.{u}} [IsLocallyNoetherian X] (D : X.IdealSheafData)
     (hD : IsEffectiveCartierDivisor D)
@@ -222,8 +197,8 @@ private lemma idealStalk_iSup {X : Scheme.{u}} (ι : Type*)
   simp only [IdealSheafData.stalk, Scheme.IdealSheafData.ideal_iSup,
     iSup_apply, Ideal.map_iSup]
   exact le_antisymm
-    (iSup₂_le fun U hs => iSup_le fun i => le_iSup_of_le i (le_iSup₂_of_le U hs le_rfl))
-    (iSup_le fun i => iSup₂_le fun U hs => le_iSup₂_of_le U hs (le_iSup_of_le i le_rfl))
+    (iSup₂_le fun U hs ↦ iSup_le fun i ↦ le_iSup_of_le i (le_iSup₂_of_le U hs le_rfl))
+    (iSup_le fun i ↦ iSup₂_le fun U hs ↦ le_iSup₂_of_le U hs (le_iSup_of_le i le_rfl))
 
 private lemma componentIntersection_stalk_eq_iSup {X : Scheme.{u}}
     (D : X.IdealSheafData) (J : Finset (irreducibleComponents D.subscheme))
@@ -236,60 +211,7 @@ private lemma componentIntersection_stalk_eq_iSup {X : Scheme.{u}}
       (f := componentIdeal D)).symm
   rw [hsup, idealStalk_iSup]
   exact iSup_subtype'' (s := (J : Set (irreducibleComponents D.subscheme)))
-    (f := fun C => IdealSheafData.stalk (componentIdeal D C) x)
-
-private lemma kernel_stalkMap_subscheme
-    {X : Scheme.{u}} (I : X.IdealSheafData) (y : I.subscheme) :
-    RingHom.ker (I.subschemeι.stalkMap y).hom =
-      IdealSheafData.stalk I (I.subschemeι y) := by
-  let x := I.subschemeι y
-  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-  let f := I.subschemeι
-  let V := f ⁻¹ᵁ (U : X.Opens)
-  let hV : IsAffineOpen V := hU.preimage f
-  have hyV : y ∈ V := hxU
-  let p := hU.primeIdealOf ⟨x, hxU⟩
-  let q := hV.primeIdealOf ⟨y, hyV⟩
-  let g := (f.app U).hom
-  have hqp : q.asIdeal.comap g = p.asIdeal :=
-    congrArg PrimeSpectrum.asIdeal (by
-      simpa [q, p, g, f, V, Scheme.Hom.app_eq_appLE] using
-        IsAffineOpen.comap_primeIdealOf_appLE (f := f) U hU V hV le_rfl (x := y) hyV :
-      q.comap g = p)
-  let M := p.asIdeal.primeCompl
-  let T := q.asIdeal.primeCompl
-  have hMT : Submonoid.map g M = T := by
-    ext b
-    change (∃ a ∈ M, g a = b) ↔ b ∈ T
-    constructor
-    · rintro ⟨a, ha, rfl⟩ hga
-      exact ha (hqp.le hga)
-    · intro hb
-      obtain ⟨a, rfl⟩ := (I.subschemeι_app_surjective ⟨U, hU⟩) b
-      exact ⟨a, fun ha => hb (hqp.ge ha), rfl⟩
-  let : Algebra Γ(X, U) (X.presheaf.stalk x) :=
-    X.presheaf.algebra_section_stalk ⟨x, hxU⟩
-  let : IsLocalization M (X.presheaf.stalk x) := hU.isLocalization_stalk ⟨x, hxU⟩
-  let : Algebra Γ(I.subscheme, V) (I.subscheme.presheaf.stalk y) :=
-    I.subscheme.presheaf.algebra_section_stalk ⟨y, hyV⟩
-  let : IsLocalization T (I.subscheme.presheaf.stalk y) :=
-    hV.isLocalization_stalk ⟨y, hyV⟩
-  have hle : M ≤ Submonoid.comap g T := Submonoid.map_le_iff_le_comap.mp hMT.le
-  let g' : X.presheaf.stalk x →+* I.subscheme.presheaf.stalk y :=
-    IsLocalization.map (I.subscheme.presheaf.stalk y) g hle
-  have hg' : g'.comp (algebraMap Γ(X, U) (X.presheaf.stalk x)) =
-      (algebraMap Γ(I.subscheme, V) (I.subscheme.presheaf.stalk y)).comp g :=
-    IsLocalization.map_comp _
-  have hstalk : (I.subschemeι.stalkMap y).hom = g' :=
-    IsLocalization.ringHom_ext M <|
-      (CommRingCat.hom_ext_iff.mp (Scheme.Hom.germ_stalkMap f (U : X.Opens) y hxU)).trans hg'.symm
-  have hkernel : RingHom.ker g = I.ideal ⟨U, hU⟩ := by
-    simpa [g, f, Scheme.Hom.app_eq_appLE] using
-      Scheme.IdealSheafData.ker_subschemeι_app I ⟨U, hU⟩
-  rw [hstalk, IsLocalization.ker_map _ g hMT, hkernel,
-    IdealSheafData.stalk_eq_map_germ I x ⟨U, hU⟩ hxU]
-  rfl
+    (f := fun C ↦ IdealSheafData.stalk (componentIdeal D C) x)
 
 private lemma regular_stalk_of_regular_subscheme
     {X : Scheme.{u}} (I : X.IdealSheafData)
@@ -309,7 +231,7 @@ private lemma regular_stalk_quotient_of_regular_subscheme
       (X.presheaf.stalk (I.subschemeι y) ⧸
         IdealSheafData.stalk I (I.subschemeι y)) := by
   have := regular_stalk_of_regular_subscheme I hI y
-  rw [← kernel_stalkMap_subscheme I y]
+  rw [← AlgebraicGeometry.IdealSheafData.ker_stalkMap_subschemeι_eq_stalk I y]
   exact IsRegularLocalRing.of_ringEquiv ((I.subschemeι.stalkMap y).hom.quotientKerEquivOfSurjective
     (I.subschemeι.stalkMap_surjective y)).symm
 
@@ -329,7 +251,7 @@ private lemma componentIdeal_stalk_isPrime_at_support {X : Scheme.{u}}
     {x : X} (hx : x ∈ (componentIdeal D C).support) :
     (IdealSheafData.stalk (componentIdeal D C) x).IsPrime := by
   obtain ⟨y, rfl⟩ := (componentIdeal D C).range_subschemeι.symm.subset hx
-  rw [← kernel_stalkMap_subscheme]
+  rw [← AlgebraicGeometry.IdealSheafData.ker_stalkMap_subschemeι_eq_stalk]
   exact RingHom.ker_isPrime _
 
 private lemma regularSequence_mem_isSMulRegular
@@ -345,8 +267,8 @@ private lemma regularSequence_prod_isSMulRegular
     {R M : Type*} [CommRing R] [IsLocalRing R] [AddCommGroup M]
     [Module R M] [IsNoetherian R M] {rs : List R}
     (h : RingTheory.Sequence.IsRegular M rs) : IsSMulRegular M rs.prod :=
-  List.prod_induction (IsSMulRegular M) (fun _ _ ha hb => ha.mul hb)
-    (IsSMulRegular.one M) (fun _ ha => regularSequence_mem_isSMulRegular h ha)
+  List.prod_induction (IsSMulRegular M) (fun _ _ ha hb ↦ ha.mul hb)
+    (IsSMulRegular.one M) (fun _ ha ↦ regularSequence_mem_isSMulRegular h ha)
 
 private lemma span_prod_cons_eq_inf
     {R : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
@@ -366,7 +288,7 @@ private lemma regularSequence_prefix
     (h : RingTheory.Sequence.IsRegular M (xs ++ ys)) :
     RingTheory.Sequence.IsRegular M xs := by
   refine ⟨(RingTheory.Sequence.isWeaklyRegular_append_iff M xs ys).mp h.toIsWeaklyRegular |>.1,
-    fun heq => h.top_ne_smul (top_unique ?_).symm⟩
+    fun heq ↦ h.top_ne_smul (top_unique ?_).symm⟩
   rw [Ideal.ofList_append, Submodule.sup_smul]
   exact heq.le.trans le_sup_left
 
@@ -389,7 +311,7 @@ private lemma radical_span_prod_of_regularSequence
     exact le_top
   | cons x xs ih =>
     rw [span_prod_cons_eq_inf h]
-    exact (ih (regularSequence_tail h) (fun a ha => hprime a (by simp [ha]))).inf
+    exact (ih (regularSequence_tail h) (fun a ha ↦ hprime a (by simp [ha]))).inf
       (hprime x (by simp)).isRadical
 
 private lemma regularSystemOfParameters_length
@@ -399,8 +321,8 @@ private lemma regularSystemOfParameters_length
   have hlen : (rs.length : WithBot ℕ∞) = ringKrullDim R := by exact_mod_cast hparams.2.symm
   exact_mod_cast hlen.trans IsRegularLocalRing.spanFinrank_maximalIdeal.symm
 
-/-- A nodup sublist of a regular system of parameters extends to a regular system of parameters
-by appending a list. -/
+/-- A nodup sublist of a regular system of parameters extends to a regular system of parameters by
+appending a list. -/
 private lemma exists_append_parameters
     {R : Type*} [CommRing R] [IsRegularLocalRing R]
     {rs xs : List R} (hgen : Ideal.ofList rs = IsLocalRing.maximalIdeal R)
@@ -413,7 +335,7 @@ private lemma exists_append_parameters
   have hperm : rs.Perm (xs ++ ys) := hp.symm.trans hys
   refine ⟨ys, ?_, hperm.length_eq.symm.trans hlen⟩
   rw [← hgen]
-  exact congrArg Ideal.span (Set.ext fun a => hperm.mem_iff.symm)
+  exact congrArg Ideal.span (Set.ext fun a ↦ hperm.mem_iff.symm)
 
 private lemma regular_quotient_of_subset_parameters
     {R : Type*} [CommRing R] [IsRegularLocalRing R]
@@ -449,7 +371,7 @@ private lemma regularSystemOfParameters_prod_isRadical
       R).1 rs hgen hlen).1
   exact radical_span_prod_of_regularSequence
     (regularSequence_prefix (ys := rs.drop n) (by simpa only [List.take_append_drop] using hreg))
-    (fun a ha => regularSystemOfParameters_prime hgen hlen (List.mem_of_mem_take ha))
+    (fun a ha ↦ regularSystemOfParameters_prime hgen hlen (List.mem_of_mem_take ha))
 
 private lemma isReduced_of_strictNormalCrossings
     {X : Scheme.{u}} [IsLocallyNoetherian X] (D : X.IdealSheafData)
@@ -505,7 +427,7 @@ private lemma ambient_regular_at_regular_cartier
     exists_regular_generator_at_support I _ hI (I.range_subschemeι.subset ⟨y, rfl⟩)
   have hquot := regular_stalk_quotient_of_regular_subscheme I hreg y
   rw [hgen] at hquot
-  exact isRegularLocalRing_of_nonZeroDivisor _ b
+  exact isRegularLocalRing_of_quotient_span_singleton _ b
     (isRegular_iff_mem_nonZeroDivisors.mp hb) hquot
 
 private lemma ambient_regular_of_component_intersections
@@ -525,7 +447,7 @@ private lemma finite_components_through_of_open_embedding
     {f : Y → X} (hf : Topology.IsOpenEmbedding f) {x : X} (hx : x ∈ Set.range f) :
     Finite {C : irreducibleComponents X // x ∈ (C : Set X)} := by
   let g : {C : irreducibleComponents X // x ∈ (C : Set X)} → irreducibleComponents Y :=
-    fun C => ⟨f ⁻¹' (C.1 : Set X),
+    fun C ↦ ⟨f ⁻¹' (C.1 : Set X),
       preimage_mem_irreducibleComponents C.1.2 hf ⟨x, C.2, hx⟩⟩
   have hclosed (C : irreducibleComponents X) (hC : x ∈ (C : Set X)) :
       closure (f '' (f ⁻¹' (C : Set X))) = (C : Set X) := by
@@ -583,7 +505,7 @@ private lemma componentIdeal_support_subset
 private lemma idealStalk_radical_of_isReduced
     {X : Scheme.{u}} (I : X.IdealSheafData) [IsReduced I.subscheme] (y : I.subscheme) :
     (IdealSheafData.stalk I (I.subschemeι y)).IsRadical := by
-  rw [← kernel_stalkMap_subscheme]
+  rw [← AlgebraicGeometry.IdealSheafData.ker_stalkMap_subschemeι_eq_stalk]
   let e := (I.subschemeι.stalkMap y).hom.quotientKerEquivOfSurjective
     (I.subschemeι.stalkMap_surjective y)
   exact (Ideal.isRadical_iff_quotient_reduced _).mpr (isReduced_of_injective e e.injective)
@@ -598,7 +520,7 @@ private lemma zeroLocus_stalk_eq_iUnion_component_stalks
   simp_rw [zeroLocus_idealStalk]
   ext p
   simp only [Set.mem_preimage]
-  refine ⟨fun hp => ?_, fun hp => (Set.mem_iUnion.mp hp).elim fun C hp =>
+  refine ⟨fun hp ↦ ?_, fun hp ↦ (Set.mem_iUnion.mp hp).elim fun C hp ↦
     componentIdeal_support_subset D C.1 hp⟩
   obtain ⟨y, hy⟩ := D.range_subschemeι.symm.subset hp
   obtain ⟨C, hC⟩ := componentIdeal_support_covers D y
@@ -636,25 +558,25 @@ private lemma finite_component_stalks_through
   let g : {C : irreducibleComponents D.subscheme //
       D.subschemeι y ∈ (componentIdeal D C).support} →
       {C : irreducibleComponents D.subscheme // y ∈ (C : Set D.subscheme)} :=
-    fun C => ⟨C.1, by
+    fun C ↦ ⟨C.1, by
       have hC := C.2
       rw [componentIdeal_support_eq_image] at hC
       obtain ⟨z, hz, he⟩ := hC
       exact D.subschemeι.isClosedEmbedding.injective he ▸ hz⟩
-  exact Finite.of_injective g fun C E h => Subtype.ext (congrArg Subtype.val h :)
+  exact Finite.of_injective g fun C E h ↦ Subtype.ext (congrArg Subtype.val h :)
 
 private lemma componentIdeal_stalk_le_iff
     {X : Scheme.{u}} (D : X.IdealSheafData) (C E : irreducibleComponents D.subscheme)
     {x : X} (hxC : x ∈ (componentIdeal D C).support) :
     IdealSheafData.stalk (componentIdeal D E) x ≤
         IdealSheafData.stalk (componentIdeal D C) x ↔ E = C := by
-  refine ⟨fun hle => ?_, fun h => h ▸ le_rfl⟩
+  refine ⟨fun hle ↦ ?_, fun h ↦ h ▸ le_rfl⟩
   let η := D.subschemeι C.2.1.genericPoint
   have hclosure : closure ({η} : Set X) = (componentIdeal D C).support := by
     rw [componentIdeal_support_eq_image]
     exact componentSupport_genericPoint_closure D C
-  have hηx : η ⤳ x := specializes_iff_mem_closure.mpr (hclosure.symm ▸ hxC)
-  obtain ⟨p, hp⟩ := X.range_fromSpecStalk.symm.subset hηx
+  obtain ⟨p, hp⟩ := X.range_fromSpecStalk.symm.subset
+    (specializes_iff_mem_closure.mpr (hclosure.symm ▸ hxC) : η ⤳ x)
   have hpC : p ∈ PrimeSpectrum.zeroLocus
       (IdealSheafData.stalk (componentIdeal D C) x :
         Set (X.presheaf.stalk x)) := by
@@ -669,8 +591,7 @@ private lemma componentIdeal_stalk_le_iff
   change X.fromSpecStalk x p ∈ (componentIdeal D E).support at hpE
   rw [hp] at hpE
   have hCE : (componentIdeal D C).support ≤ (componentIdeal D E).support := by
-    change ((componentIdeal D C).support : Set X) ⊆ ((componentIdeal D E).support : Set X)
-    rw [← hclosure]
+    rw [← SetLike.coe_subset_coe, ← hclosure]
     exact closure_minimal (Set.singleton_subset_iff.mpr hpE)
       (componentIdeal D E).support.isClosed
   have hsub : (C : Set D.subscheme) ⊆ (E : Set D.subscheme) := by
@@ -699,9 +620,9 @@ private lemma prod_eq_inf_of_prime_principal
   induction s using Finset.induction_on with
   | empty => simp
   | @insert i s hi ih =>
-    have hprime' := fun j hj => hprime j (Finset.mem_insert_of_mem hj)
-    have hprincipal' := fun j hj => hprincipal j (Finset.mem_insert_of_mem hj)
-    have hincomp' := fun j hj k hk => hincomp j (Finset.mem_insert_of_mem hj)
+    have hprime' := fun j hj ↦ hprime j (Finset.mem_insert_of_mem hj)
+    have hprincipal' := fun j hj ↦ hprincipal j (Finset.mem_insert_of_mem hj)
+    have hincomp' := fun j hj k hk ↦ hincomp j (Finset.mem_insert_of_mem hj)
       k (Finset.mem_insert_of_mem hk)
     rw [Finset.prod_insert hi, Finset.inf_insert, ← ih hprime' hprincipal' hincomp']
     have hnot : ¬ s.prod I ≤ I i := by
@@ -710,7 +631,7 @@ private lemma prod_eq_inf_of_prime_principal
       exact hi ((hincomp j (Finset.mem_insert_of_mem hj) i
         (Finset.mem_insert_self i s) hji) ▸ hj)
     have hprod : (s.prod I).IsPrincipal := by
-      refine Finset.prod_induction _ (fun J : Ideal R => J.IsPrincipal) (fun J K hJ hK => ?_)
+      refine Finset.prod_induction _ (fun J : Ideal R ↦ J.IsPrincipal) (fun J K hJ hK ↦ ?_)
         ⟨⟨1, by simp⟩⟩ hprincipal'
       obtain ⟨a, rfl⟩ := hJ.principal
       obtain ⟨b, rfl⟩ := hK.principal
@@ -719,7 +640,7 @@ private lemma prod_eq_inf_of_prime_principal
     obtain ⟨a, ha⟩ := hprod.principal
     rw [ha] at hnot ⊢
     exact (inf_span_eq_mul_of_prime (hprime i (Finset.mem_insert_self i s))
-      (fun h => hnot ((Ideal.span_singleton_le_iff_mem _).mpr h))).symm
+      (fun h ↦ hnot ((Ideal.span_singleton_le_iff_mem _).mpr h))).symm
 
 private lemma idealStalk_eq_prod_component_stalks
     {X : Scheme.{u}} [IsLocallyNoetherian X] (D : X.IdealSheafData) [IsReduced D.subscheme]
@@ -738,11 +659,11 @@ private lemma idealStalk_eq_prod_component_stalks
   have : Finite S := finite_component_stalks_through D y
   let : Fintype S := Fintype.ofFinite S
   let F : S → Ideal (X.presheaf.stalk (D.subschemeι y)) :=
-    fun C => IdealSheafData.stalk (componentIdeal D C.1) (D.subschemeι y)
+    fun C ↦ IdealSheafData.stalk (componentIdeal D C.1) (D.subschemeι y)
   change IdealSheafData.stalk D (D.subschemeι y) = ∏ C : S, F C
   rw [idealStalk_eq_iInf_component_stalks]
   have hprime : ∀ C ∈ (Finset.univ : Finset S), (F C).IsPrime :=
-    fun C _ => componentIdeal_stalk_isPrime_at_support D C.1 C.2
+    fun C _ ↦ componentIdeal_stalk_isPrime_at_support D C.1 C.2
   have hprincipal : ∀ C ∈ (Finset.univ : Finset S), (F C).IsPrincipal := by
     intro C _
     obtain ⟨b, _, _, hb⟩ := exists_regular_generator_at_support
@@ -750,7 +671,7 @@ private lemma idealStalk_eq_prod_component_stalks
     exact ⟨⟨b, hb⟩⟩
   have hincomp : ∀ C ∈ (Finset.univ : Finset S), ∀ E ∈ (Finset.univ : Finset S),
       F C ≤ F E → C = E :=
-    fun C _ E _ hle => Subtype.ext ((componentIdeal_stalk_le_iff D E.1 C.1 E.2).mp hle)
+    fun C _ E _ hle ↦ Subtype.ext ((componentIdeal_stalk_le_iff D E.1 C.1 E.2).mp hle)
   simpa only [Finset.inf_univ_eq_iInf] using
     (prod_eq_inf_of_prime_principal Finset.univ F hprime hprincipal hincomp).symm
 
@@ -773,7 +694,7 @@ private lemma exists_eq_factor_of_prime_products
   exact ⟨j, hj, (hki ▸ hkj).antisymm hji⟩
 
 private lemma prod_span_singleton_list {R : Type*} [CommRing R] (l : List R) :
-    (l.map (fun a => Ideal.span {a})).prod = Ideal.span {l.prod} := by
+    (l.map (fun a ↦ Ideal.span {a})).prod = Ideal.span {l.prod} := by
   simpa using Ideal.multiset_prod_span_singleton (l : Multiset R)
 
 private lemma component_stalk_eq_parameter_ideal
@@ -796,24 +717,24 @@ private lemma component_stalk_eq_parameter_ideal
   have : Finite S := finite_component_stalks_through D y
   let : Fintype S := Fintype.ofFinite S
   let F : S → Ideal (X.presheaf.stalk (D.subschemeι y)) :=
-    fun C => IdealSheafData.stalk (componentIdeal D C.1) (D.subschemeι y)
+    fun C ↦ IdealSheafData.stalk (componentIdeal D C.1) (D.subschemeι y)
   let G : Fin (rs.take r).length → Ideal (X.presheaf.stalk (D.subschemeι y)) :=
-    fun j => Ideal.span {(rs.take r).get j}
+    fun j ↦ Ideal.span {(rs.take r).get j}
   have hFG : (Finset.univ.prod F) = Finset.univ.prod G := by
     rw [← idealStalk_eq_prod_component_stalks D hCartier y, hprod]
     symm
     change (∏ j, Ideal.span {(rs.take r).get j}) = _
     rw [← List.prod_ofFn]
-    have heq : (List.ofFn fun j => Ideal.span {(rs.take r).get j}) =
-        (rs.take r).map (fun a => Ideal.span {a}) :=
-      List.ofFn_getElem_eq_map (rs.take r) (fun a => Ideal.span {a})
+    have heq : (List.ofFn fun j ↦ Ideal.span {(rs.take r).get j}) =
+        (rs.take r).map (fun a ↦ Ideal.span {a}) :=
+      List.ofFn_getElem_eq_map (rs.take r) (fun a ↦ Ideal.span {a})
     rw [heq]
     exact prod_span_singleton_list _
   obtain ⟨j, _, hj⟩ := exists_eq_factor_of_prime_products Finset.univ Finset.univ F G
-    (fun C _ => componentIdeal_stalk_isPrime_at_support D C.1 C.2)
-    (fun j _ => regularSystemOfParameters_prime hgen hlen
+    (fun C _ ↦ componentIdeal_stalk_isPrime_at_support D C.1 C.2)
+    (fun j _ ↦ regularSystemOfParameters_prime hgen hlen
       (List.mem_of_mem_take (List.get_mem _ _)))
-    (fun C _ E _ hle => Subtype.ext ((componentIdeal_stalk_le_iff D C.1 E.1 C.2).mp hle))
+    (fun C _ E _ hle ↦ Subtype.ext ((componentIdeal_stalk_le_iff D C.1 E.1 C.2).mp hle))
     hFG (i := ⟨C, hC⟩) (Finset.mem_univ _)
   exact ⟨(rs.take r).get j, List.get_mem _ _, hj⟩
 
@@ -825,8 +746,8 @@ private lemma componentIntersection_mem_component {X : Scheme.{u}}
   rw [componentIntersection_support_eq_iInter] at hx
   exact (iInf₂_le C hC : (⨅ E ∈ J, (componentIdeal D E).support) ≤ _) hx
 
-/-- A list of elements generating exactly the stalks of the components in `J` generates the stalk
-of their intersection. -/
+/-- A list of elements generating exactly the stalks of the components in `J` generates the stalk of
+their intersection. -/
 private lemma ofList_eq_stalk_componentIntersection {X : Scheme.{u}}
     (D : X.IdealSheafData) (J : Finset (irreducibleComponents D.subscheme)) (x : X)
     (xs : List (X.presheaf.stalk x))
@@ -835,19 +756,19 @@ private lemma ofList_eq_stalk_componentIntersection {X : Scheme.{u}}
     Ideal.ofList xs = IdealSheafData.stalk (componentIntersection D J) x := by
   rw [componentIntersection_stalk_eq_iSup]
   apply le_antisymm
-  · refine Ideal.span_le.mpr fun b hb => ?_
+  · refine Ideal.span_le.mpr fun b hb ↦ ?_
     obtain ⟨C, hC, he⟩ := h₂ b hb
-    exact (he.ge.trans (le_iSup₂ (f := fun C (_ : C ∈ J) =>
+    exact (he.ge.trans (le_iSup₂ (f := fun C (_ : C ∈ J) ↦
       IdealSheafData.stalk (componentIdeal D C) x) C hC)) (Ideal.subset_span rfl)
-  · refine iSup₂_le fun C hC => ?_
+  · refine iSup₂_le fun C hC ↦ ?_
     obtain ⟨b, hb, he⟩ := h₁ C hC
     rw [he, Ideal.span_le]
     rintro _ rfl
     exact Ideal.subset_span hb
 
-/-- At a point of an intersection of components of a strict normal crossings divisor, the local
-ring is regular and the stalk of the intersection is generated by a nodup part of a regular
-system of parameters, with one entry per component. -/
+/-- At a point of an intersection of components of a strict normal crossings divisor, the local ring
+is regular and the stalk of the intersection is generated by a nodup part of a regular system of
+parameters, with one entry per component. -/
 private lemma exists_parameters_of_mem_componentIntersection
     {X : Scheme.{u}} [IsLocallyNoetherian X] (D : X.IdealSheafData)
     (h : IsStrictNormalCrossingsDivisor D)
@@ -860,23 +781,23 @@ private lemma exists_parameters_of_mem_componentIntersection
         xs.Nodup ∧ xs ⊆ rs ∧ xs.length = J.card ∧
         Ideal.ofList xs = IdealSheafData.stalk (componentIntersection D J) x := by
   classical
-  have hx := fun C (hC : C ∈ J) => componentIntersection_mem_component D J hxs hC
+  have hx := fun C (hC : C ∈ J) ↦ componentIntersection_mem_component D J hxs hC
   obtain ⟨C₀, hC₀⟩ := hJ
   have hxD : x ∈ (D.support : Set X) := componentIdeal_support_subset D C₀ (hx C₀ hC₀)
   rw [← D.range_subschemeι] at hxD
   obtain ⟨z, rfl⟩ := hxD
   have : IsReduced D.subscheme := isReduced_of_strictNormalCrossings D h
-  have hCartier := fun C => componentIdeal_effectiveCartier_of_strictNormalCrossings D h.1 h C
+  have hCartier := fun C ↦ componentIdeal_effectiveCartier_of_strictNormalCrossings D h.1 h C
   obtain ⟨hR, rs, r, hp, hg, hr, hr', hk⟩ := h.2 z
   have heq (C : {C // C ∈ J}) : ∃ a ∈ rs,
       IdealSheafData.stalk (componentIdeal D C.1) (D.subschemeι z) =
         Ideal.span {a} := by
-    rw [kernel_stalkMap_subscheme] at hk
+    rw [AlgebraicGeometry.IdealSheafData.ker_stalkMap_subschemeι_eq_stalk] at hk
     obtain ⟨a, ha, he⟩ := component_stalk_eq_parameter_ideal D hCartier z rs hg
       (regularSystemOfParameters_length hp) r hk C.1 (hx C.1 C.2)
     exact ⟨a, List.mem_of_mem_take ha, he⟩
   choose a ha he using heq
-  have hinj : Function.Injective a := fun C E haeq => Subtype.ext <|
+  have hinj : Function.Injective a := fun C E haeq ↦ Subtype.ext <|
     (componentIdeal_stalk_le_iff D E.1 C.1 (hx E.1 E.2)).mp (by rw [he C, he E, haeq])
   refine ⟨hR, rs, J.attach.toList.map a, hg, regularSystemOfParameters_length hp,
     List.Nodup.map hinj J.attach.nodup_toList, ?_, by simp,
@@ -914,9 +835,9 @@ private lemma regular_subscheme_of_stalk_quotient_regular
       IdealSheafData.stalk I (I.subschemeι y))) :
     AlgebraicGeometry.IsRegular I.subscheme := by
   apply ((AlgebraicGeometry.isRegular_tfae I.subscheme).out 1 2).mpr
-  refine ⟨LocallyOfFiniteType.isLocallyNoetherian I.subschemeι, fun y => ?_⟩
+  refine ⟨LocallyOfFiniteType.isLocallyNoetherian I.subschemeι, fun y ↦ ?_⟩
   have hq := h y
-  rw [← kernel_stalkMap_subscheme] at hq
+  rw [← AlgebraicGeometry.IdealSheafData.ker_stalkMap_subschemeι_eq_stalk] at hq
   let e := (I.subschemeι.stalkMap y).hom.quotientKerEquivOfSurjective
     (I.subschemeι.stalkMap_surjective y)
   exact IsRegularLocalRing.of_ringEquiv e
@@ -941,8 +862,8 @@ private lemma componentIntersection_regular_codimension
   let I := componentIntersection D J
   have hreg : AlgebraicGeometry.IsRegular I.subscheme :=
     regular_subscheme_of_stalk_quotient_regular I
-      (fun y => (componentIntersection_local_equations D h J hJ y).1)
-  refine ⟨hreg, fun C => ?_⟩
+      (fun y ↦ (componentIntersection_local_equations D h J hJ y).1)
+  refine ⟨hreg, fun C ↦ ?_⟩
   have : IsReduced I.subscheme := isReduced_of_regular_subscheme I hreg
   let y := C.2.1.genericPoint
   have hy : closure ({y} : Set I.subscheme) = C :=
@@ -952,7 +873,7 @@ private lemma componentIntersection_regular_codimension
   have hzero : ringKrullDim (I.subscheme.presheaf.stalk y) = 0 :=
     ringKrullDim_eq_zero_of_isField hfield
   have hdim := (componentIntersection_local_equations D h J hJ y).2
-  rw [← kernel_stalkMap_subscheme] at hdim
+  rw [← AlgebraicGeometry.IdealSheafData.ker_stalkMap_subschemeι_eq_stalk] at hdim
   rw [ringKrullDim_eq_of_ringEquiv ((I.subschemeι.stalkMap y).hom.quotientKerEquivOfSurjective
     (I.subschemeι.stalkMap_surjective y)), hzero, zero_add] at hdim
   rw [codimension_closureSingleton_eq_coheight]
@@ -966,14 +887,14 @@ private lemma coheight_fromSpecStalk {X : Scheme.{u}} (x : X)
   have hiff {p q : Spec (X.presheaf.stalk x)} : f p ≤ f q ↔ p ≤ q := by
     rw [Scheme.le_iff_specializes, Scheme.le_iff_specializes]
     exact f.isEmbedding.isInducing.specializes_iff
-  have hmono : StrictMono f := fun p q hpq =>
-    lt_iff_le_not_ge.mpr ⟨hiff.mpr hpq.le, fun hqp => hpq.not_ge (hiff.mp hqp)⟩
-  have hco := Order.coheight_eq_of_strictMono f hmono (fun p y hpy => by
+  have hmono : StrictMono f := fun p q hpq ↦
+    lt_iff_le_not_ge.mpr ⟨hiff.mpr hpq.le, fun hqp ↦ hpq.not_ge (hiff.mp hqp)⟩
+  have hco := Order.coheight_eq_of_strictMono f hmono (fun p y hpy ↦ by
     have hpx : f p ⤳ x := X.range_fromSpecStalk.subset ⟨p, rfl⟩
     obtain ⟨q, rfl⟩ := X.range_fromSpecStalk.symm.subset
       ((Scheme.le_iff_specializes.mp hpy.le).trans hpx : y ⤳ x)
     exact ⟨q, lt_iff_le_not_ge.mpr ⟨hiff.mp hpy.le,
-      fun hqp => hpy.not_ge (hiff.mpr hqp)⟩, rfl⟩) p
+      fun hqp ↦ hpy.not_ge (hiff.mpr hqp)⟩, rfl⟩) p
   rw [← hco, ← Order.coheight_orderIso (specOrderIsoPrimeSpectrum (X.presheaf.stalk x))]
   exact (PrimeSpectrum.height_eq_orderHeight p).symm
 
@@ -1060,7 +981,55 @@ private lemma exists_parameters_extending_generators
   · change Ideal.ofList (ts.take xs.length) = Ideal.ofList xs at hI
     rw [Ideal.ofList_append, ← hI, ← Ideal.ofList_append, List.take_append_drop, hgen]
   · simp only [List.length_append, List.length_drop]
-    omega
+    lia
+
+/-- The components through a point `y` of the divisor: finitely many, with equations at `y` that
+generate the ideal of their intersection and whose product generates the ideal of the divisor. -/
+private lemma exists_component_generators
+    {X : Scheme.{u}} [IsLocallyNoetherian X] (D : X.IdealSheafData) [IsReduced D.subscheme]
+    (hCartier : ∀ C : irreducibleComponents D.subscheme,
+      IsEffectiveCartierDivisor (componentIdeal D C))
+    (y : D.subscheme) :
+    ∃ (J : Finset (irreducibleComponents D.subscheme))
+      (xs : List (X.presheaf.stalk (D.subschemeι y))), J.Nonempty ∧
+      D.subschemeι y ∈ (componentIntersection D J).support ∧ xs.length = J.card ∧
+      Ideal.ofList xs = IdealSheafData.stalk (componentIntersection D J) (D.subschemeι y) ∧
+      IdealSheafData.stalk D (D.subschemeι y) = Ideal.span {xs.prod} := by
+  classical
+  let x := D.subschemeι y
+  let S := {C : irreducibleComponents D.subscheme // x ∈ (componentIdeal D C).support}
+  have : Finite S := finite_component_stalks_through D y
+  let : Fintype S := Fintype.ofFinite S
+  let e : S ↪ irreducibleComponents D.subscheme := ⟨Subtype.val, Subtype.val_injective⟩
+  let J := Finset.univ.map e
+  have hJ : J.Nonempty := by
+    obtain ⟨C, hC⟩ := componentIdeal_support_covers D y
+    exact ⟨C, Finset.mem_map.mpr ⟨⟨C, hC⟩, Finset.mem_univ _, rfl⟩⟩
+  have hex (C : S) : ∃ a : X.presheaf.stalk x,
+      IdealSheafData.stalk (componentIdeal D C.1) x = Ideal.span {a} := by
+    obtain ⟨a, _, _, ha⟩ := exists_regular_generator_at_support
+      (componentIdeal D C.1) x (hCartier C.1) C.2
+    exact ⟨a, ha⟩
+  choose a ha using hex
+  refine ⟨J, (Finset.univ : Finset S).toList.map a, hJ, ?_, by simp [J], ?_, ?_⟩
+  · rw [componentIntersection_support_eq_iInter]
+    change x ∈ (⨅ C ∈ J, (componentIdeal D C).support : Closeds X)
+    simp only [Closeds.mem_iInf]
+    intro C hC
+    obtain ⟨C, _, rfl⟩ := Finset.mem_map.mp hC
+    exact C.2
+  · refine ofList_eq_stalk_componentIntersection D J x _ (fun C hC ↦ ?_) fun b hb ↦ ?_
+    · obtain ⟨C, _, rfl⟩ := Finset.mem_map.mp hC
+      exact ⟨a C, List.mem_map.mpr ⟨C, by simp, rfl⟩, ha C⟩
+    · obtain ⟨C, _, rfl⟩ := List.mem_map.mp hb
+      exact ⟨C.1, Finset.mem_map.mpr ⟨C, Finset.mem_univ _, rfl⟩, ha C⟩
+  · rw [idealStalk_eq_prod_component_stalks D hCartier y, ← prod_span_singleton_list]
+    calc
+      _ = ∏ C : S, Ideal.span {a C} := Finset.prod_congr (by ext; simp) fun C _ ↦ ha C
+      _ = _ := by
+        simp only [List.map_map]
+        convert (Finset.prod_map_toList Finset.univ _).symm
+        rfl
 
 private lemma strictNormalCrossings_parameters_of_intersections
     {X : Scheme.{u}} [IsLocallyNoetherian X] (D : X.IdealSheafData)
@@ -1078,38 +1047,9 @@ private lemma strictNormalCrossings_parameters_of_intersections
       Ideal.ofList rs = IsLocalRing.maximalIdeal (X.presheaf.stalk (D.subschemeι y)) ∧
       1 ≤ r ∧ r ≤ rs.length ∧
       RingHom.ker (D.subschemeι.stalkMap y).hom = Ideal.span {(rs.take r).prod} := by
-  classical
   let x := D.subschemeι y
-  let S := {C : irreducibleComponents D.subscheme // x ∈ (componentIdeal D C).support}
-  have : Finite S := finite_component_stalks_through D y
-  let : Fintype S := Fintype.ofFinite S
-  let e : S ↪ irreducibleComponents D.subscheme := ⟨Subtype.val, Subtype.val_injective⟩
-  let J := Finset.univ.map e
-  have hJ : J.Nonempty := by
-    obtain ⟨C, hC⟩ := componentIdeal_support_covers D y
-    exact ⟨C, Finset.mem_map.mpr ⟨⟨C, hC⟩, Finset.mem_univ _, rfl⟩⟩
-  have hxJ : x ∈ (componentIntersection D J).support := by
-    rw [componentIntersection_support_eq_iInter]
-    change x ∈ (⨅ C ∈ J, (componentIdeal D C).support : Closeds X)
-    simp only [Closeds.mem_iInf]
-    intro C hC
-    obtain ⟨C, _, rfl⟩ := Finset.mem_map.mp hC
-    exact C.2
+  obtain ⟨J, xs, hJ, hxJ, hlength, hI, hprod⟩ := exists_component_generators D hCartier y
   obtain ⟨hreg, hcodim⟩ := hInter J hJ
-  have hex (C : S) : ∃ a : X.presheaf.stalk x,
-      IdealSheafData.stalk (componentIdeal D C.1) x = Ideal.span {a} := by
-    obtain ⟨a, _, _, ha⟩ := exists_regular_generator_at_support
-      (componentIdeal D C.1) x (hCartier C.1) C.2
-    exact ⟨a, ha⟩
-  choose a ha using hex
-  let xs := (Finset.univ : Finset S).toList.map a
-  have hlength : xs.length = J.card := by simp [xs, J]
-  have hI : Ideal.ofList xs = IdealSheafData.stalk (componentIntersection D J) x := by
-    refine ofList_eq_stalk_componentIntersection D J x xs (fun C hC => ?_) fun b hb => ?_
-    · obtain ⟨C, _, rfl⟩ := Finset.mem_map.mp hC
-      exact ⟨a C, List.mem_map.mpr ⟨C, by simp, rfl⟩, ha C⟩
-    · obtain ⟨C, _, rfl⟩ := List.mem_map.mp hb
-      exact ⟨C.1, Finset.mem_map.mpr ⟨C, Finset.mem_univ _, rfl⟩, ha C⟩
   have hquot : IsRegularLocalRing (X.presheaf.stalk x ⧸ Ideal.ofList xs) := by
     rw [hI]
     exact componentIntersection_stalk_quotient_regular D J hreg hxJ
@@ -1126,19 +1066,13 @@ private lemma strictNormalCrossings_parameters_of_intersections
       exact (inferInstance : (IsLocalRing.maximalIdeal _).IsPrime).isRadical.radical
     · rw [← IsRegularLocalRing.spanFinrank_maximalIdeal, hlen]
   · exact hlength ▸ hJ.card_pos
-  · rw [kernel_stalkMap_subscheme, htake, idealStalk_eq_prod_component_stalks D hCartier y]
-    calc
-      (∏ C : S, IdealSheafData.stalk (componentIdeal D C.1) x) =
-          ∏ C : S, Ideal.span {a C} := Finset.prod_congr rfl (fun C _ => ha C)
-      _ = (xs.map (fun b => Ideal.span {b})).prod := by
-        simp [xs, List.map_map]
-      _ = Ideal.span {xs.prod} := prod_span_singleton_list xs
+  · rw [AlgebraicGeometry.IdealSheafData.ker_stalkMap_subschemeι_eq_stalk, htake, hprod]
 
-/-- A locally Noetherian effective Cartier divisor has strict normal crossings
-if and only if it is reduced and all finite nonempty intersections of its
-irreducible components are regular of the expected codimension. -/
+/-- A locally Noetherian effective Cartier divisor has strict normal crossings if and only if it is
+reduced and all finite nonempty intersections of its irreducible components are regular of the
+expected codimension. -/
 @[stacks 0BIA]
-public theorem isStrictNormalCrossingsDivisor_iff {X : Scheme.{u}}
+theorem isStrictNormalCrossingsDivisor_iff {X : Scheme.{u}}
     [IsLocallyNoetherian X] (D : X.IdealSheafData)
     (hD : IsEffectiveCartierDivisor D) :
     IsStrictNormalCrossingsDivisor D ↔
@@ -1152,9 +1086,9 @@ public theorem isStrictNormalCrossingsDivisor_iff {X : Scheme.{u}}
               codimension (IrreducibleCloseds.closureSingleton
                 ((componentIntersection D J).subschemeι C.2.1.genericPoint)) =
                   (J.card : ℕ∞))) := by
-  refine ⟨fun h => ⟨isReduced_of_strictNormalCrossings D h,
+  refine ⟨fun h ↦ ⟨isReduced_of_strictNormalCrossings D h,
     componentIdeal_effectiveCartier_of_strictNormalCrossings D hD h,
-    componentIntersection_regular_codimension D h⟩, fun h => ⟨hD, fun y => ?_⟩⟩
+    componentIntersection_regular_codimension D h⟩, fun h ↦ ⟨hD, fun y ↦ ?_⟩⟩
   have hregC (C : irreducibleComponents D.subscheme) :
       AlgebraicGeometry.IsRegular (componentIdeal D C).subscheme := by
     simpa [componentIntersection] using (h.2.2 {C} (Finset.singleton_nonempty C)).1
@@ -1162,10 +1096,8 @@ public theorem isStrictNormalCrossingsDivisor_iff {X : Scheme.{u}}
   have := h.1
   exact ⟨inferInstance, strictNormalCrossings_parameters_of_intersections D h.2.1 h.2.2 y⟩
 
-/-! ### Local equations of an intersection of components -/
-
-/-- A nodup sublist of a regular system of parameters of a regular local ring is a weakly
-regular sequence whose entries lie in the maximal ideal. -/
+/-- A nodup sublist of a regular system of parameters of a regular local ring is a weakly regular
+sequence whose entries lie in the maximal ideal. -/
 @[sga "2 IV 5.3" "partial"]
 private lemma weaklyRegular_of_subset_parameters
     {R : Type*} [CommRing R] [IsRegularLocalRing R]
@@ -1179,16 +1111,12 @@ private lemma weaklyRegular_of_subset_parameters
     ((IsRegularLocalRing.isRegular_and_isRegularLocalRing_quotient_and_isMaximalCohenMacaulay
       R).1 (xs ++ ys) hgen' hlen').1
   refine ⟨((RingTheory.Sequence.isWeaklyRegular_append_iff R xs ys).mp
-    hseq.toIsWeaklyRegular).1, fun a ha => ?_⟩
+    hseq.toIsWeaklyRegular).1, fun a ha ↦ ?_⟩
   rw [← hgen]
   exact Ideal.subset_span (hsub ha)
 
-/-- **The stalk ideal of an intersection of components of a strict normal crossings divisor.**
-At every point of a nonempty finite intersection of irreducible components of a strict normal
-crossings divisor, the ambient local ring is regular and the stalk of the ideal sheaf of the
-intersection is generated by a weakly regular sequence of length the number of components,
-taken from a regular system of parameters. -/
-public theorem exists_isWeaklyRegular_ofList_eq_stalk_componentIntersection
+/-- The stalk ideal of an intersection of components of a strict normal crossings divisor. -/
+theorem exists_isWeaklyRegular_ofList_eq_stalk_componentIntersection
     {X : Scheme.{u}} [IsLocallyNoetherian X] (D : X.IdealSheafData)
     (h : IsStrictNormalCrossingsDivisor D)
     (J : Finset (irreducibleComponents D.subscheme)) (hJ : J.Nonempty)

@@ -2,83 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProj/Comparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Local
 
 /-!
-# Comparison with Mathlib's functoriality of `Proj`, and transitivity of the transitions
+# The morphisms of `Proj` defined everywhere are those of Mathlib
 
-The transition morphisms of `SchemeTheory.ConstructionsOfSchemes.RelativeProj.Local` are built by
-glueing, out of `DCAG.AlgebraicGeometry.ProjTwistChain.mapHom`, which is defined for *any*
-graded ring homomorphism on its exact domain of definition. Mathlib's
-`AlgebraicGeometry.Proj.map` is defined only under the hypothesis `ℬ₊ ≤ 𝒜₊.map ψ`, but comes with
-a developed API, in particular `AlgebraicGeometry.Proj.map_comp` and
-`AlgebraicGeometry.Proj.map_id`.
-
-This file shows the two agree whenever Mathlib's hypothesis holds, shows that the hypothesis
-*does* hold for the restriction maps of a quasi-coherent graded algebra, and reads off
-transitivity of the transition morphisms. Transitivity is the second of the two functoriality
-laws that Tag 01NP asks for, and is what a functor `S.AffineZariskiSite ⥤ Scheme` with value
-`Proj Γ(U, 𝒜)` would need.
+A graded ring map `ψ : 𝒜 → ℬ` induces a morphism on an open of `Proj ℬ`.  If
+`ℬ₊ ≤ 𝒜₊.map ψ`, the open is all of `Proj ℬ` and the morphism is `AlgebraicGeometry.Proj.map ψ`.
+This holds for the restriction maps of a quasi-coherent graded algebra to basic opens.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProj.hom_ext_of_mapDomain_eq_top`: two morphisms out of
-  `Proj ℬ` agree as soon as they agree on each `D₊(ψ f)`, when `ψ` is everywhere defined.
-* `DCAG.AlgebraicGeometry.RelativeProj.irrelevant_le_map_of_isLocalizationAway`: Mathlib's
-  hypothesis holds for a graded ring map exhibiting `B` as a localization of `A` away from a
-  degree-zero element.
-* `DCAG.AlgebraicGeometry.RelativeProj.mapHomOfTop_eq_map`: the glued morphism agrees with
+* `DCAG.AlgebraicGeometry.RelativeProj.mapHomOfTop_eq_map`: the comparison with
   `AlgebraicGeometry.Proj.map`.
-* `DCAG.AlgebraicGeometry.RelativeProj.GradedAlgebra.transition_comp` and
-  `DCAG.AlgebraicGeometry.RelativeProj.GradedAlgebra.resMap_comp`: transitivity of the
-  transition morphisms over this file's `GradedAlgebra` substrate, under the hypotheses that the
-  restriction maps satisfy Mathlib's condition and induce everywhere-defined morphisms. These are
-  not Tag 01NP's statement; that tag, with both of its assertions and no extra hypothesis, is
-  `DCAG.RelativeProj.Situation.projInclusionMap_and_twistMap_trans` in
-  `StacksFrontier.AlgebraicGeometry.RelativeProjSituation.Transitive`.
-
-## Implementation notes
-
-The comparison is proved on the standard affine cover and nowhere touches the structure sheaf:
-`DCAG.AlgebraicGeometry.RelativeProj.ι_mapHomOfTop` describes the glued morphism on `D₊(ψ f)`
-as `Spec` of `HomogeneousLocalization.Away.map ψ f`, and
-`AlgebraicGeometry.Proj.awayι_comp_map` describes Mathlib's morphism there by the *same* ring
-map. This sidesteps the obstruction that stopped the bundled `ProjMapData` of Tag 01MY: the
-sheaf-level comparison needs the pointwise localization formula of
-`AlgebraicGeometry.Proj.comapStructureSheafFun`, which a glued morphism does not provide, whereas
-the equality of *scheme* morphisms needs only the local identity.
-
-`transition_comp` carries both the `mapDomain = ⊤` hypotheses and Mathlib's `ℬ₊ ≤ 𝒜₊.map ψ`
-hypotheses as explicit arguments rather than deriving the former from the latter. Deriving them
-would make the statement shorter but force every caller to produce the proof in exactly the
-derived form; as `Prop` arguments they are proof-irrelevant, so an explicit argument costs
-nothing and matches whatever the caller has. The final `congr 1` is what absorbs that
-irrelevance: `AlgebraicGeometry.Proj.map` takes the hypothesis as an explicit argument whose
-*type* changes when the graded ring map is rewritten, so `rw` with
-`GradedAlgebra.res_comp` cannot be used directly on the goal.
+* `DCAG.AlgebraicGeometry.RelativeProj.irrelevant_le_map_of_isLocalizationAway`: the hypothesis
+  holds for a localization at an element of degree zero.
+* `DCAG.AlgebraicGeometry.RelativeProj.GradedAlgebra.transition_comp`: the morphisms
+  `Proj Γ(U, 𝒜) ⟶ Proj Γ(V, 𝒜) ⟶ Proj Γ(W, 𝒜)` compose.
 
 ## References
 
 * [Stacks Project, Tag 01NP](https://stacks.math.columbia.edu/tag/01NP)
 * [Stacks Project, Tag 01MZ](https://stacks.math.columbia.edu/tag/01MZ)
-* [Stacks Project, Tag 01NO](https://stacks.math.columbia.edu/tag/01NO)
-
-## Not done here
-
-The identity law is `GradedAlgebra.transition_id` in
-`SchemeTheory.ConstructionsOfSchemes.RelativeProj.Local`; the functor into `Scheme` that the two
-laws
-give, and the cartesian squares of Tag 01NO, are in
-`SchemeTheory.ConstructionsOfSchemes.RelativeProjGlue.Basic`. The isomorphisms `θ` on the twists
-`𝒪(n)`
-are not built over this substrate: over Situation 01NN they are
-`DCAG.ProjTwistComparison.twistMap`, invertible by
-`DCAG.RelativeProj.Situation.isIso_twistMap_gradedSectionRestriction`, and their transitivity
-is part of `DCAG.RelativeProj.Situation.projInclusionMap_and_twistMap_trans`.
 -/
 
 @[expose] public noncomputable section
@@ -99,28 +50,27 @@ variable {A B : Type u} {σ : Type w} {τ : Type w'}
   (𝒜 : ℕ → σ) (ℬ : ℕ → τ) [GradedRing 𝒜] [GradedRing ℬ]
 
 omit [AddSubgroupClass σ A] [GradedRing 𝒜] in
-/-- Two morphisms out of `Proj ℬ` agree as soon as they agree on each standard open `D₊(ψ f)`
-for `f` homogeneous of positive degree, provided those cover `Proj ℬ`. -/
-public theorem hom_ext_of_mapDomain_eq_top (ψ : 𝒜 →+*ᵍ ℬ) (hdom : mapDomain 𝒜 ℬ ψ = ⊤)
+/-- If `ψ : 𝒜 → ℬ` induces a morphism on all of `Proj ℬ`, two morphisms out of `Proj ℬ` are equal if
+they agree on the opens `D₊(ψ f)` for `f` of positive degree. -/
+theorem hom_ext_of_mapDomain_eq_top (ψ : 𝒜 →+*ᵍ ℬ) (hdom : mapDomain 𝒜 ℬ ψ = ⊤)
     {Y : Scheme.{u}} (p q : AlgebraicGeometry.Proj ℬ ⟶ Y)
     (H : ∀ (d : ℕ), 0 < d → ∀ f : A, f ∈ 𝒜 d →
       (Proj.basicOpen ℬ (ψ f)).ι ≫ p = (Proj.basicOpen ℬ (ψ f)).ι ≫ q) :
     p = q := by
   have key : (mapDomain 𝒜 ℬ ψ).ι ≫ p = (mapDomain 𝒜 ℬ ψ).ι ≫ q := by
-    refine mapDomain_hom_ext 𝒜 ℬ ψ _ _ fun d hd f hf => ?_
+    refine mapDomain_hom_ext 𝒜 ℬ ψ _ _ fun d hd f hf ↦ ?_
     rw [← Category.assoc, ← Category.assoc, Scheme.homOfLE_ι]
     exact H d hd f hf
   rw [← Category.id_comp p, ← Category.id_comp q, ← topIso_inv_isoOfEq_hom_ι 𝒜 ℬ ψ hdom]
   simp only [Category.assoc, key]
 
-/-- **Mathlib's hypothesis for `AlgebraicGeometry.Proj.map` holds for a localization away from a
-degree-zero element.** A homogeneous element of `B` of positive degree is a unit multiple of the
-image of a homogeneous element of `A` of the same degree. -/
-public theorem irrelevant_le_map_of_isLocalizationAway (ψ : 𝒜 →+*ᵍ ℬ) {g : A} (hg : g ∈ 𝒜 0)
+/-- If `ψ : 𝒜 → ℬ` is the localization at an element of degree zero, then `ℬ₊` is generated by the
+image of `𝒜₊`. -/
+theorem irrelevant_le_map_of_isLocalizationAway (ψ : 𝒜 →+*ᵍ ℬ) {g : A} (hg : g ∈ 𝒜 0)
     [Algebra A B] (halg : (algebraMap A B : A →+* B) = ψ.toRingHom) [IsLocalization.Away g B] :
     HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map ψ := by
   have hu : IsUnit (ψ g) := isUnit_of_isLocalizationAway 𝒜 ℬ ψ g halg
-  refine irrelevant_le_map_of_mem_span 𝒜 ℬ ψ fun d hd b hb => ?_
+  refine irrelevant_le_map_of_mem_span 𝒜 ℬ ψ fun d hd b hb ↦ ?_
   obtain ⟨a, k, ha, hak⟩ := exists_mem_graded_mul_pow 𝒜 ℬ ψ hg halg hb
   have hmem : ψ a ∈ Ideal.span (ψ '' ⋃ n > 0, (𝒜 n : Set A)) :=
     Ideal.subset_span ⟨a, Set.mem_iUnion.mpr ⟨d, Set.mem_iUnion.mpr ⟨hd, ha⟩⟩, rfl⟩
@@ -139,18 +89,13 @@ variable {A B : Type u} {σ τ : Type u}
   [SetLike τ B] [AddSubgroupClass τ B]
   (𝒜 : ℕ → σ) (ℬ : ℕ → τ) [GradedRing 𝒜] [GradedRing ℬ]
 
-/-- **The glued morphism is Mathlib's.** When `ψ` satisfies Mathlib's hypothesis
-`ℬ₊ ≤ 𝒜₊.map ψ`, the morphism obtained by glueing the maps of degree-zero localizations agrees
-with `AlgebraicGeometry.Proj.map`.
-
-The `SetLike` carriers are confined to `Type u` here, unlike everywhere else in this
-development: `AlgebraicGeometry.Proj.map` itself declares them in the ring's universe, so
-stating the equation at independent carrier universes does not elaborate. -/
-public theorem mapHomOfTop_eq_map (ψ : 𝒜 →+*ᵍ ℬ)
+/-- If `ℬ₊` is generated by the image of `𝒜₊`, the morphism `Proj ℬ ⟶ Proj 𝒜` induced by `ψ` is
+`AlgebraicGeometry.Proj.map ψ`. -/
+theorem mapHomOfTop_eq_map (ψ : 𝒜 →+*ᵍ ℬ)
     (hψ : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map ψ)
     (hdom : mapDomain 𝒜 ℬ ψ = ⊤) :
     mapHomOfTop 𝒜 ℬ ψ hdom = Proj.map ψ hψ := by
-  refine hom_ext_of_mapDomain_eq_top 𝒜 ℬ ψ hdom _ _ fun d hd f hf => ?_
+  refine hom_ext_of_mapDomain_eq_top 𝒜 ℬ ψ hdom _ _ fun d hd f hf ↦ ?_
   have hι : (Proj.basicOpen ℬ (ψ f)).ι =
       (Proj.basicOpenIsoSpec ℬ (ψ f) (mem_of_mem 𝒜 ℬ ψ hf) hd).hom ≫
         Proj.awayι ℬ (ψ f) (mem_of_mem 𝒜 ℬ ψ hf) hd := by
@@ -167,9 +112,9 @@ namespace GradedAlgebra
 
 variable {S : Scheme.{u}} (𝒜 : GradedAlgebra S)
 
-/-- Mathlib's hypothesis for `AlgebraicGeometry.Proj.map` holds for the restriction map of a
-quasi-coherent graded algebra along a basic open inclusion of affine opens. -/
-public theorem irrelevant_le_map_res (U : S.AffineZariskiSite) (f : Γ(S, U.toOpens)) :
+/-- The irrelevant ideal of the sections over a basic open `D(f) ⊆ U` is generated by the image of
+that of the sections over `U`. -/
+theorem irrelevant_le_map_res (U : S.AffineZariskiSite) (f : Γ(S, U.toOpens)) :
     HomogeneousIdeal.irrelevant (𝒜.grading (U.basicOpen f)) ≤
       (HomogeneousIdeal.irrelevant (𝒜.grading U)).map (𝒜.res (S.basicOpen_le f)) := by
   let := 𝒜.algebra (U := U.basicOpen f) (V := U) (S.basicOpen_le f)
@@ -177,26 +122,25 @@ public theorem irrelevant_le_map_res (U : S.AffineZariskiSite) (f : Γ(S, U.toOp
   exact irrelevant_le_map_of_isLocalizationAway _ _ _ (𝒜.str_mem U f)
     (𝒜.algebraMap_eq (U := U.basicOpen f) (V := U) (S.basicOpen_le f))
 
-/-- The transition morphism is Mathlib's `AlgebraicGeometry.Proj.map`, whenever Mathlib's
-hypothesis is available. -/
-public theorem transition_eq_map {U V : S.AffineZariskiSite} (h : U.toOpens ≤ V.toOpens)
+/-- The morphism `Proj Γ(U, 𝒜) ⟶ Proj Γ(V, 𝒜)` is `AlgebraicGeometry.Proj.map` of the restriction
+map, if the latter satisfies the hypothesis of `AlgebraicGeometry.Proj.map`. -/
+theorem transition_eq_map {U V : S.AffineZariskiSite} (h : U.toOpens ≤ V.toOpens)
     (hdom : mapDomain (𝒜.grading V) (𝒜.grading U) (𝒜.res h) = ⊤)
     (hi : HomogeneousIdeal.irrelevant (𝒜.grading U) ≤
       (HomogeneousIdeal.irrelevant (𝒜.grading V)).map (𝒜.res h)) :
     𝒜.transition h hdom = Proj.map (𝒜.res h) hi :=
   mapHomOfTop_eq_map (𝒜.grading V) (𝒜.grading U) (𝒜.res h) hi hdom
 
-/-- The transition morphism along a basic open inclusion is Mathlib's
-`AlgebraicGeometry.Proj.map`. -/
-public theorem resMap_eq_map (U : S.AffineZariskiSite) (f : Γ(S, U.toOpens)) :
+/-- The morphism `Proj Γ(D(f), 𝒜) ⟶ Proj Γ(U, 𝒜)` is `AlgebraicGeometry.Proj.map` of the restriction
+map. -/
+theorem resMap_eq_map (U : S.AffineZariskiSite) (f : Γ(S, U.toOpens)) :
     𝒜.resMap U f = Proj.map (𝒜.res (S.basicOpen_le f)) (𝒜.irrelevant_le_map_res U f) :=
   𝒜.transition_eq_map (U := U.basicOpen f) (V := U) (S.basicOpen_le f) _ _
 
-/-- The transition morphisms compose: the transition for a composite inclusion of affine opens is
-the composite of the transitions, given Mathlib's hypothesis and everywhere-definedness for each
-restriction map. Tag 01NP itself, without these hypotheses and with its `θ` assertion, is
-`DCAG.RelativeProj.Situation.projInclusionMap_and_twistMap_trans`. -/
-public theorem transition_comp {U V W : S.AffineZariskiSite} (hUV : U.toOpens ≤ V.toOpens)
+/-- For affine opens `U ⊆ V ⊆ W`, the composite `Proj Γ(U, 𝒜) ⟶ Proj Γ(V, 𝒜) ⟶ Proj Γ(W, 𝒜)` is the
+morphism for `U ⊆ W`, if the restriction maps satisfy the hypothesis of
+`AlgebraicGeometry.Proj.map`. -/
+theorem transition_comp {U V W : S.AffineZariskiSite} (hUV : U.toOpens ≤ V.toOpens)
     (hVW : V.toOpens ≤ W.toOpens)
     (hiUV : HomogeneousIdeal.irrelevant (𝒜.grading U) ≤
       (HomogeneousIdeal.irrelevant (𝒜.grading V)).map (𝒜.res hUV))
@@ -217,5 +161,3 @@ public theorem transition_comp {U V W : S.AffineZariskiSite} (hUV : U.toOpens �
 end GradedAlgebra
 
 end DCAG.AlgebraicGeometry.RelativeProj
-
-end

@@ -103,7 +103,9 @@ def diagonalModuleToTensorPowerBimodule : diagonalModule k A ⟶ tensorPowerBimo
 /-- The diagonal bimodule `A` is the first tensor power of `A`. -/
 def diagonalModuleIsoTensorPowerBimodule : diagonalModule k A ≅ tensorPowerBimodule k A 0 :=
   haveI : IsIso (diagonalModuleToTensorPowerBimodule k A) :=
-    (ConcreteCategory.isIso_iff_bijective _).2 (oneAlgEquiv k A).bijective
+    (ConcreteCategory.isIso_iff_bijective _).2
+      (((tensorPowerBimoduleEquiv k A 0).symm.bijective.comp (oneAlgEquiv k A).bijective).comp
+        (diagonalModuleEquiv k A).bijective)
   asIso (diagonalModuleToTensorPowerBimodule k A)
 
 /-- The base change of $A^{\otimes_k (n + 1)}$ along the second inclusion adjoins a first factor. -/

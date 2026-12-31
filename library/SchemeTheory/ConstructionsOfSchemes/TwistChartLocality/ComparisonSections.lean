@@ -2,89 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistChartLocality/ComparisonSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Twist.Comparison
 public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.SectionsAlgebra
 
 /-!
-# The chart formula for the comparison map whose invertibility the twist transport needs
+# The comparison map of twists on sections over a standard open
 
-There are **two** comparison maps on twists in this library, built from the same fibre-level
-localization of `ψ` but indexed differently:
-
-* `DCAG.AlgebraicGeometry.ProjTwistCompare.twistMap`, whose adjoint
-  `twistPushforwardMap` is indexed by the domain of definition `U(ψ)` and the opens
-  `U(ψ).ι ''ᵁ (mapHom ⁻¹ᵁ U)`; and
-* `DCAG.ProjTwistComparison.twistMap`, whose adjoint `pushforwardTwistMap` is indexed by
-  `AlgebraicGeometry.Proj.map ψ hψ` and the opens `U.comap (ProjectiveSpectrum.comap ψ hψ)`.
-
-`DCAG.ProjectiveCohomology.HasPolyTwistTransport` is reduced to invertibility of the **second**
-by `DCAG.AlgebraicGeometry.TwistChartLocality.hasPolyTwistTransport_of_isIso_twistMap`, and it
-is the second that
-`library/SchemeTheory/ConstructionsOfSchemes/TwistChartLocality/AwayChart.lean` reduces to the chart
-spectra.
-But the chart formula that is available —
-`DCAG.AlgebraicGeometry.TwistChartLocality.twistSection_degreeZeroToSection_val` — is about the
-**first**. So the formula the keystone needs was not available for the map the keystone is about.
-
-This file proves it for the second map, directly rather than by transport. That is both shorter
-and cleaner: no domain of definition, no `liftPt`, and no image-of-a-preimage open appears, the
-chart on the target being simply the inverse image of `D₊(f)`.
+Over the standard open `D₊(f)` the morphism `DCAG.ProjTwistComparison.pushforwardTwistMap` sends the
+section `m / f ^ k` to `ψ m / (ψ f) ^ k`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TwistChartLocality.fibreMap_moduleToFiber_comparison`: the fibre
-  comparison of `DCAG.ProjTwistComparison.fibreMap` is the algebraic map
-  `DCAG.AlgebraicGeometry.TwistChartLocality.awayModuleMap`, on the whole of `A[1/f]` and with
-  no degree condition.
-* `DCAG.AlgebraicGeometry.TwistChartLocality.sectionsMap_degreeZeroToSection_val`: **the chart
-  formula.** On the chart of a homogeneous `f`, the comparison on sections of
-  `DCAG.ProjTwistComparison.sectionsMap` carries the section attached to an element of
-  `𝒜(n)₍f₎` to the section attached to its image under
-  `DCAG.AlgebraicGeometry.TwistChartLocality.twistDegreeZeroMap`, for **every** element and not
-  only for a homogeneous fraction.
-
-## What this does not prove
-
-**No project tag attribute is attached here.** This is the formula on sections; it becomes the
-hypothesis of `DCAG.AlgebraicGeometry.TwistChartLocality.isIso_transpose_of_isIso_extension` in
-`library/SchemeTheory/ConstructionsOfSchemes/TwistChartLocality/ChartGamma.lean`, where
-`DCAG.AlgebraicGeometry.TwistChartLocality.chartΓIso` identifies
-`DCAG.AlgebraicGeometry.SectionsColimit.moduleSpecΓFunctor` of the inverse image along
-`AlgebraicGeometry.Proj.awayι` with `𝒜(n)₍f₎` and this formula computes the global sections of
-`DCAG.AlgebraicGeometry.TwistChartLocality.chartAdjointTwistMap`, whose transpose
-identification is
-`library/SchemeTheory/ConstructionsOfSchemes/TwistChartLocality/ChartTranspose.lean`. With those,
-the twist
-transport for the polynomial grading is discharged there; Tag 01N2's twist assertion, which is
-about the canonical comparison for an arbitrary graded algebra and base change, is not.
-
-## Implementation notes
-
-For that identification, note that
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.chartDegreeZeroEquiv` is **not** the right input, in
-spite of being the only statement of the library naming the chart sections and the degree-zero
-localization together. It compares the sections over an open `V` of the chart of `f` with
-`𝒜(n)₍g₎` for the `g` cutting out the image of `V`, and is therefore semilinear along a ring
-homomorphism `α : 𝒜₍f₎ → 𝒜₍g₎` whose target module structure is a `Module.compHom` written into
-the type; at `g = f` that `α` is the identity, but `Module.compHom M (RingHom.id _)` is not the
-module structure `M` already carries, so the result is a linear equivalence for a second scalar
-action and not for the one the invertibility criterion consumes.
-
-The α-free ingredient is what to use instead:
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv`, which is
-`Γ(D₊(f), associatedModuleSheaf 𝒜 𝒨) ≃ₗ[𝒜₍f₎] GradedModuleDegreeZeroLocalization 𝒜 𝒨 f` for the
-plain action, being `AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeZeroToSection` inverted.
-Together with `AlgebraicGeometry.ProjGradedModuleQcoh.imageSectionsIso` at `V = ⊤` — the second
-ingredient of `chartDegreeZeroEquiv`, also public — it gives the chart sections with no `α` in
-sight.
-
-Every step below is taken on elements. The identity is proved by `LocalizedModule.induction_on`,
-so it holds for every element of the degree-zero localization rather than only for a homogeneous
-fraction, which is what lets the consumer quantify over all of `𝒜(n)₍f₎`.
+* `DCAG.AlgebraicGeometry.TwistChartLocality.fibreMap_moduleToFiber_comparison`: The map of fibres
+  sends the image of an element of `A[1/f]` to the image of its value under `awayModuleMap`.
+* `DCAG.AlgebraicGeometry.TwistChartLocality.sectionsMap_degreeZeroToSection_val`: The chart formula
+  for the comparison map the twist transport is about.
 
 ## References
 
@@ -106,13 +44,9 @@ variable {A B : Type u} {σ τ : Type u}
   [SetLike τ B] [AddSubgroupClass τ B]
   (𝒜 : ℕ → σ) (ℬ : ℕ → τ) [GradedRing 𝒜] [GradedRing ℬ]
 
-/-- **The fibre comparison is the algebraic map, on the whole localized module.** Pushing an
-element of `A[1/f]` into the fibre at the point below and comparing is applying `ψ` to a
-numerator and a denominator and then pushing into the fibre.
-
-Nothing is restricted to a degree-zero part: both sides are additive and `LocalizedModule` is
-generated by its fractions. -/
-public theorem fibreMap_moduleToFiber_comparison (ψ : 𝒜 →+*ᵍ ℬ) (hψ : ℬ₊ ≤ 𝒜₊.map ψ) {f : A}
+/-- The map of fibres sends the image of an element of `A[1/f]` to the image of its value under
+`awayModuleMap`. -/
+theorem fibreMap_moduleToFiber_comparison (ψ : 𝒜 →+*ᵍ ℬ) (hψ : ℬ₊ ≤ 𝒜₊.map ψ) {f : A}
     (y : ↥((ProjectiveSpectrum.basicOpen 𝒜 f).comap (ProjectiveSpectrum.comap ψ hψ)))
     (hy : y.1 ∈ ProjectiveSpectrum.basicOpen ℬ (ψ f))
     (w : LocalizedModule.Away (R := A) f A) :
@@ -126,17 +60,8 @@ public theorem fibreMap_moduleToFiber_comparison (ψ : 𝒜 →+*ᵍ ℬ) (hψ :
     rw [moduleToFiber_mk, DCAG.ProjTwistComparison.fibreMap_mk,
       awayModuleMap_mk 𝒜 ℬ ψ f m s hs, moduleToFiber_mk]
 
-/-- **The chart formula for the comparison map the twist transport is about.**
-
-Over the standard chart `D₊(f)` of `Proj 𝒜`, the comparison on sections
-`DCAG.ProjTwistComparison.sectionsMap` carries the section of `𝒪_{Proj 𝒜}(n)` attached to an
-element `v` of the degree-zero localization `𝒜(n)₍f₎` to the section of `𝒪_{Proj ℬ}(n)` attached
-to `DCAG.AlgebraicGeometry.TwistChartLocality.twistDegreeZeroMap v`, which applies `ψ` to a
-numerator and a denominator.
-
-The identity holds for every `v`, not merely for a homogeneous fraction, and is stated pointwise
-at a point of the inverse image of `D₊(f)`, which needs no identification of opens. -/
-public theorem sectionsMap_degreeZeroToSection_val (ψ : 𝒜 →+*ᵍ ℬ) (hψ : ℬ₊ ≤ 𝒜₊.map ψ) (n : ℤ)
+/-- The chart formula for the comparison map the twist transport is about. -/
+theorem sectionsMap_degreeZeroToSection_val (ψ : 𝒜 →+*ᵍ ℬ) (hψ : ℬ₊ ≤ 𝒜₊.map ψ) (n : ℤ)
     {f : A} (v : GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 n) f)
     (y : ↥((ProjectiveSpectrum.basicOpen 𝒜 f).comap (ProjectiveSpectrum.comap ψ hψ)))
     (hy : y.1 ∈ ProjectiveSpectrum.basicOpen ℬ (ψ f)) :
@@ -147,5 +72,3 @@ public theorem sectionsMap_degreeZeroToSection_val (ψ : 𝒜 →+*ᵍ ℬ) (hψ
   fibreMap_moduleToFiber_comparison 𝒜 ℬ ψ hψ y hy v.1
 
 end DCAG.AlgebraicGeometry.TwistChartLocality
-
-end

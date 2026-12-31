@@ -2,18 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/QuotientMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.RingHom.Flat
-public import Mathlib.RingTheory.TensorProduct.Quotient
 
 /-!
-# The map induced by a flat ring map on quotients is flat
+# The map on quotients induced by a flat ring map
 
-If `f : B →+* A` is flat then so is `B ⧸ J → A ⧸ JA`: the target is `(B ⧸ J) ⊗[B] A` by
-`Algebra.TensorProduct.quotIdealMapEquivQuotTensor`, and flatness is stable under base change.
+If `B → A` is flat, then so is `B ⧸ J → A ⧸ JA`.
 -/
 
 @[expose] public section

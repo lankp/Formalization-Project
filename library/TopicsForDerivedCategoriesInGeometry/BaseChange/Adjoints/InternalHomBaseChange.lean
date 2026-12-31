@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Categories.Adjunction.CounitHomExt
 public import Preliminaries.Categories.Monoidal.Rigid
 public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.MonoidalMate
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BidualityPush
@@ -213,7 +214,7 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C] [BraidedCatego
 theorem pushPairing_eq_μ (I K : D) :
     letI := adj.rightAdjointLaxMonoidal
     RelativelyQuasiPerfect.pushPairing adj I K = LaxMonoidal.μ G I K := by
-  apply MonoidalProjectionFormula.ext_of_counit adj
+  apply DCAG.Adjunction.hom_ext_of_map_comp_counit adj
   rw [map_rightAdjointLaxMonoidal_μ_comp_counit, RelativelyQuasiPerfect.pushPairing,
     Functor.map_comp,
     Category.assoc, MonoidalProjectionFormula.counit_naturality',

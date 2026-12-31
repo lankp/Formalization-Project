@@ -2,55 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Triangulated/GeneratingFamilyAlongAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.DerivedCategories.CoproductComparison
 
 /-!
-# Transporting a generating family along an adjunction
+# Generating families and adjunctions
 
-The hypothesis of weak Brown representability [Stacks, Tag 0GYG] and of its adjoint form
-[Stacks, Tag 0GYH] is a family `E : ι → D` of objects such that
+The representability theorem of Brown for triangulated categories assumes a family `E` of objects
+with the following two properties.
 
-1. every nonzero object of `D` receives a nonzero morphism from some `E i`, and
-2. every morphism from some `E i` into a countable direct sum `∐ X` factors as a direct sum of
-   morphisms `E (j n) ⟶ X n` preceded by a morphism `E i ⟶ ∐ₙ E (j n)`.
-
-This file moves such a family from one category to another along an adjunction `Λ ⊣ Ψ`: the
-family `fun i ↦ Λ.obj (E i)` satisfies the same two conditions in the target, provided `Ψ`
-reflects zero objects and transforms countable direct sums into countable direct sums.
-
-Nothing triangulated is used — only zero morphisms and countable coproducts — so the statement is
-made for plain categories. The two conditions are written out rather than named, matching the way
-[Stacks, Tag 0GYG] and its consumers in this library spell them.
+1. Every nonzero object `L` has a nonzero morphism `E i ⟶ L`. 2. Every morphism from `E i` to a
+countable coproduct `∐ Lₙ` factors as `E i ⟶ ∐ E (j n) ⟶ ∐ Lₙ`, where the second morphism is a
+coproduct of morphisms `E (j n) ⟶ Lₙ`.
 
 ## Main results
 
-* `CategoryTheory.exists_generating_family_of_adjunction`: the transport along an adjunction.
-* `CategoryTheory.exists_generating_family_of_equivalence`: the special case of an equivalence,
-  where both side conditions on the right adjoint are automatic.
-
-## Implementation notes
-
-Condition (1) transports by the bijection `Adjunction.homEquiv`, which sends `0` to `0` in both
-directions, so a nonzero morphism `E i ⟶ Ψ K` becomes a nonzero morphism `Λ (E i) ⟶ K`. Only
-`Ψ.PreservesZeroMorphisms` is needed for that: if the transpose of `f` vanishes then
-`f = adj.unit ≫ Ψ.map 0 = 0`.
-
-Condition (2) is the computation that makes the file worth having. The factorization produced in
-the source category is a factorization through `∐ₙ E (j n)` *there*, and the one wanted is a
-factorization through `∐ₙ Λ (E (j n))` *here*; the two coproducts are compared by
-`CategoryTheory.Limits.sigmaComparison`, invertible for `Λ` because `Λ` preserves the coproduct
-and for `Ψ` by hypothesis. The identity that joins them,
-proved by `CategoryTheory.Limits.Sigma.hom_ext`, is
-
-`Sigma.map β' ≫ sigmaComparison Ψ K
-  = adj.homEquiv _ _ (inv (sigmaComparison Λ _)) ≫ Ψ.map (Sigma.map β)`
-
-where `β n` is the transpose of `β' n`; on the `n`-th summand both sides are
-`β' n ≫ Ψ.map (Sigma.ι K n)`.
+* `CategoryTheory.exists_generating_family_of_adjunction`: let `Λ ⊣ Ψ` be an adjunction such that
+  `Ψ` preserves countable coproducts and reflects zero objects. If `E` has the two properties, then
+  so has the family `Λ(E i)`.
+* `CategoryTheory.exists_generating_family_of_equivalence`: the same for an equivalence.
 
 ## References
 
@@ -70,18 +43,30 @@ variable {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
   [HasZeroMorphisms A] [HasZeroMorphisms B]
   [HasColimitsOfShape (Discrete ℕ) A] [HasColimitsOfShape (Discrete ℕ) B]
 
-/-- **A generating family in the sense of [Stacks, Tag 0GYG] transports along an adjunction.**
-Let `Λ ⊣ Ψ` be an adjunction between categories with countable direct sums, with `Ψ` preserving
-zero morphisms and countable direct sums and reflecting zero objects, and let `Λ` preserve
-countable direct sums (which it does, being a left adjoint). If `E : ι → B` detects nonzero
-objects of `B` and morphisms out of its members into countable direct sums factor through
-countable direct sums of its members, then `fun i ↦ Λ.obj (E i)` does the same in `A`.
+omit [HasZeroMorphisms A] [HasZeroMorphisms B] in
+/-- Let `Λ ⊣ Ψ` be an adjunction such that both functors preserve countable coproducts, and let
+`β n : X n ⟶ Ψ (K n)` be morphisms with the adjoints `β' n : Λ (X n) ⟶ K n`. The composite of the
+coproduct of the `β n` with `∐ Ψ (K n) ⟶ Ψ (∐ K n)` is adjoint to the composite of
+`Λ (∐ X n) ≅ ∐ Λ (X n)` with the coproduct of the `β' n`. -/
+private lemma map_comp_sigmaComparison {Λ : B ⥤ A} {Ψ : A ⥤ B} (adj : Λ ⊣ Ψ) (X : ℕ → B)
+    (K : ℕ → A) [IsIso (sigmaComparison Λ X)] (β : ∀ n, X n ⟶ Ψ.obj (K n)) :
+    (Limits.Sigma.map β ≫ sigmaComparison Ψ K : (∐ X) ⟶ Ψ.obj (∐ K)) =
+      adj.homEquiv _ _ (inv (sigmaComparison Λ X)) ≫
+        Ψ.map (Limits.Sigma.map fun n ↦ (adj.homEquiv (X n) (K n)).symm (β n)) := by
+  have hι (n : ℕ) : Limits.Sigma.ι X n ≫ adj.homEquiv _ _ (inv (sigmaComparison Λ X)) =
+      adj.homEquiv _ _ (Limits.Sigma.ι (fun m ↦ Λ.obj (X m)) n) := by
+    rw [← Adjunction.homEquiv_naturality_left, ← ι_comp_sigmaComparison Λ X n, Category.assoc,
+      IsIso.hom_inv_id, Category.comp_id]
+  refine Limits.Sigma.hom_ext _ _ fun n ↦ ?_
+  rw [← Category.assoc, Limits.Sigma.ι_map, Category.assoc, ι_comp_sigmaComparison,
+    ← Category.assoc, hι n, ← Adjunction.homEquiv_naturality_right, Limits.Sigma.ι_map,
+    Adjunction.homEquiv_naturality_right, (adj.homEquiv _ _).apply_symm_apply]
 
-These are exactly the two hypotheses carried, in the namespace
-`CategoryTheory.Pretriangulated`, by
-`exists_iso_preadditiveYoneda_of_generating_of_factorsThroughSigma` ([Stacks, Tag 0GYG]) and by
-`exists_isTriangulated_rightAdjoint_of_generating_of_factorsThroughSigma` ([Stacks, Tag 0GYH]),
-so this is how a family produced on one triangulated category is moved to another. -/
+/-- Let `Λ ⊣ Ψ` be an adjunction such that `Ψ` preserves zero morphisms and countable coproducts and
+reflects zero objects. Let `E` be a family of objects such that every nonzero object has a nonzero
+morphism from some `E i`, and every morphism from `E i` to a countable coproduct factors through a
+coproduct of morphisms from objects of the family. Then the family `Λ(E i)` has the same two
+properties. -/
 theorem exists_generating_family_of_adjunction {Λ : B ⥤ A} {Ψ : A ⥤ B} (adj : Λ ⊣ Ψ)
     [Ψ.PreservesZeroMorphisms] [PreservesColimitsOfShape (Discrete ℕ) Ψ]
     [PreservesColimitsOfShape (Discrete ℕ) Λ]
@@ -109,48 +94,14 @@ theorem exists_generating_family_of_adjunction {Λ : B ⥤ A} {Ψ : A ⥤ B} (ad
       hE' (fun n ↦ Ψ.obj (K n)) i (adj.homEquiv _ _ α ≫ inv (sigmaComparison Ψ K))
     have hΛ : IsIso (sigmaComparison Λ fun n ↦ E (j n)) :=
       isIso_sigmaComparison_of_preservesColimit Λ _ inferInstance
-    -- The transposes of the morphisms the source category supplies.
-    have hι : ∀ n, Λ.map (Limits.Sigma.ι (fun m ↦ E (j m)) n) ≫
-        inv (sigmaComparison Λ fun m ↦ E (j m)) =
-          Limits.Sigma.ι (fun m ↦ Λ.obj (E (j m))) n := fun n ↦ by
-      rw [← ι_comp_sigmaComparison Λ (fun m ↦ E (j m)) n, Category.assoc, IsIso.hom_inv_id,
-        Category.comp_id]
-    have e1 : ∀ n, Limits.Sigma.ι (fun m ↦ E (j m)) n ≫
-          adj.homEquiv _ _ (inv (sigmaComparison Λ fun m ↦ E (j m))) =
-        adj.homEquiv _ _ (Limits.Sigma.ι (fun m ↦ Λ.obj (E (j m))) n) := fun n ↦ by
-      rw [← Adjunction.homEquiv_naturality_left adj (Limits.Sigma.ι (fun m ↦ E (j m)) n)
-        (inv (sigmaComparison Λ fun m ↦ E (j m))), hι n]
-    -- The identity that joins the two coproducts, checked on each summand.
-    have key : (Limits.Sigma.map β' ≫ sigmaComparison Ψ K :
-          (∐ fun n ↦ E (j n)) ⟶ Ψ.obj (∐ K)) =
-        adj.homEquiv _ _ (inv (sigmaComparison Λ fun n ↦ E (j n))) ≫
-          Ψ.map (Limits.Sigma.map fun n ↦ (adj.homEquiv (E (j n)) (K n)).symm (β' n)) := by
-      refine Limits.Sigma.hom_ext _ _ fun n ↦ ?_
-      rw [← Category.assoc, Limits.Sigma.ι_map, Category.assoc, ι_comp_sigmaComparison,
-        ← Category.assoc, e1 n, ← Adjunction.homEquiv_naturality_right adj
-          (Limits.Sigma.ι (fun m ↦ Λ.obj (E (j m))) n)
-          (Limits.Sigma.map fun m ↦ (adj.homEquiv (E (j m)) (K m)).symm (β' m)),
-        Limits.Sigma.ι_map, Adjunction.homEquiv_naturality_right,
-        (adj.homEquiv _ _).apply_symm_apply]
     refine ⟨j, fun n ↦ (adj.homEquiv _ _).symm (β' n),
       Λ.map γ' ≫ inv (sigmaComparison Λ fun n ↦ E (j n)), (adj.homEquiv _ _).injective ?_⟩
-    calc adj.homEquiv _ _ α
-        = (γ' ≫ Limits.Sigma.map β') ≫ sigmaComparison Ψ K := by
-          rw [← hfac, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
-      _ = γ' ≫ adj.homEquiv _ _ (inv (sigmaComparison Λ fun n ↦ E (j n))) ≫
-            Ψ.map (Limits.Sigma.map fun n ↦ (adj.homEquiv (E (j n)) (K n)).symm (β' n)) := by
-          rw [Category.assoc, key]
-      _ = adj.homEquiv _ _ ((Λ.map γ' ≫ inv (sigmaComparison Λ fun n ↦ E (j n))) ≫
-            Limits.Sigma.map fun n ↦ (adj.homEquiv (E (j n)) (K n)).symm (β' n)) := by
-          rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_left,
-            Category.assoc]
+    rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_left, Category.assoc,
+      ← map_comp_sigmaComparison, ← Category.assoc, ← hfac, Category.assoc, IsIso.inv_hom_id,
+      Category.comp_id]
 
-/-- **A generating family in the sense of [Stacks, Tag 0GYG] transports along an equivalence.**
-If `e : B ≌ A` is an equivalence of categories with countable direct sums and preserving zero
-morphisms, a family satisfying the two conditions of [Stacks, Tag 0GYG] in `B` is carried by
-`e.functor` to one in `A`. The two side conditions on the right adjoint in
-`CategoryTheory.exists_generating_family_of_adjunction` are automatic here: an equivalence
-preserves direct sums and reflects zero objects. -/
+/-- An equivalence of categories maps a family with the two properties of
+`exists_generating_family_of_adjunction` to such a family. -/
 theorem exists_generating_family_of_equivalence (e : B ≌ A)
     [e.functor.PreservesZeroMorphisms] [e.inverse.PreservesZeroMorphisms]
     {ι : Type w} (E : ι → B)

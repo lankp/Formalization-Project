@@ -255,7 +255,7 @@ theorem span_range_stalkSpecialization_eq [IsLocallyNoetherian W] [IsDomain R]
       Submodule.span R
         (Set.range fun m ↦ j₂ (M₂.stalkSpecialization (h.map p₂.continuous) m)) := by
   have hE' : ∀ i, ((homologyFunctor W.Modules i).obj E).IsQuasicoherent :=
-    fun i ↦ @_root_.isQuasicoherent_of_isCoherent _ _ _ _ (hE.2 i)
+    fun i ↦ @SheafOfModules.isQuasicoherent_of_isCoherent _ _ _ _ (hE.2 i)
   have hEn : ((derivedStalkFunctor x).obj E).IsLE n := (isLE_iff _ n).mpr hn
   have hF {Y : Scheme.{u}} (p : W ⟶ Y) (M : Y.Modules) [M.IsQuasicoherent] :=
     isIso_derivedStalkBaseChange_app h hρ _

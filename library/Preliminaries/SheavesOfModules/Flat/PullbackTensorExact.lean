@@ -2,100 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/Flat/PullbackTensorExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.ExactFunctor
-public import Mathlib.RingTheory.Flat.Basic
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
-public import Preliminaries.ModulesOnSites.Sheaf.FlatSheafification
-public import Mathlib.LinearAlgebra.DirectSum.Finsupp
-public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Preliminaries.ModulesOnSites.Sheaf.SheafFlatCover
+public import Mathlib.CategoryTheory.Preadditive.LeftExact
+public import Preliminaries.Categories.Functor.Bifunctor
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackTensorComparisonIso
-public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
-public import Preliminaries.SheavesOfModules.RingedSpace.Flat
 public import Preliminaries.SheavesOfModules.Exactness
+public import Preliminaries.SheavesOfModules.RingedSpace.Flat
 
 /-!
-# Pullback followed by tensoring with a module flat over the target is exact
-
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces and let `F` be an `𝒪_X`-module
-flat over `Y`, that is, one whose stalk at every `x` is flat over `𝒪_{Y, f x}`. Then the
-functor
-
-`Mod(𝒪_Y) ⟶ Mod(𝒪_X)`, `G ↦ f^*G ⊗_{𝒪_X} F`
-
-is exact.
-
-Exactness is checked on stalks. Writing `R = 𝒪_{Y, f x}`, `S = 𝒪_{X, x}`, `M = F_x` and
-`N = G_{f x}`, the stalk of `f^*G ⊗_{𝒪_X} F` at `x` is
-
-`(f^*G)_x ⊗_S M ≃ (S ⊗_R N) ⊗_S M ≃ M ⊗_S (S ⊗_R N) ≃ M ⊗_R N`,
-
-naturally in `G`, by Stacks 0098 and Stacks 01CB; so the functor becomes `N ↦ M ⊗_R N` on
-stalks, which is exact exactly because `M` is flat over `R`.
+# The functor `G ↦ f^* G ⊗ F` for `F` flat over the target
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.pullbackTensorFunctor`: the functor `G ↦ f^*G ⊗_{𝒪_X} F`.
+* `DCAG.SheafOfModules.pullbackTensorFunctor`: the functor `G ↦ f^* G ⊗ F` from modules on `Y` to
+  modules on `X`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.pullbackTensorFunctor_exact`: that functor is exact when `F` is flat
-  over `Y`.
-* `DCAG.SheafOfModules.additive_pullbackTensorFunctor` and
-  `DCAG.SheafOfModules.preservesZeroMorphisms_pullbackTensorFunctor`: it is additive, hence
-  preserves zero morphisms, with no hypothesis on `F`.
-
-## Implementation notes
-
-The functor is the composite of the pullback `RingedSpaceModuleAdjunction.modulePullback` with
-`DCAG.sheafTensorRight`, so no new tensor product or pullback is introduced; in particular
-`(DCAG.sheafTensorRight X.sheaf F).obj P` is
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf X P F` on the nose, which is what
-lets the Stacks 01CB stalk comparison apply to it.
-
-Every stalk statement is written at the Tag 01CB spelling of the module structure on a stalk,
-because that is the one `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso` and
-`DCAG.RingedSpace.pullbackStalkEquiv` are stated over; the translation to Mathlib's
-instance is already performed once and for all in `pullbackStalkEquiv`, and is not repeated
-here.
-
-The naturality of `DCAG.RingedSpace.pullbackStalkEquiv` in the module argument is proved
-here from its germ characterisation, which is the only description of the pullback's sections
-available: the pullback is an abstract left adjoint.
-
-Exactness is Mathlib's `exactFunctor`, and the two halves are produced from
-`Functor.PreservesHomology`, which `Functor.preservesHomology_of_map_exact` extracts from
-exactness of the images of short complexes.
-
-The route from the stalk formula to exactness is broken into one lemma per step
-(`exact_stalkMapL`, `exact_lTensor_stalkMapL`, `exact_stalkMapL_tensorSheafMap`,
-`stalkShortComplex_map_exact`, `map_exact_of_exact`), and the diagram chase itself is isolated
-in `exact_of_addEquiv_ladder`, which speaks only of abelian groups and bare maps.  Carrying the
-chase out directly on the stalks re-solves the unification
-`(pullbackTensorFunctor f F).obj G ≟ tensorSheaf X (f^*G) F` at every step of the chase, which
-is where the heartbeats went: `DCAG.sheafTensorRight` is defined by a tactic block with two
-`let`s, so each of those unifications unfolds them again.  Stated as `pullbackTensorFunctor_obj`
-and `pullbackTensorFunctor_map` the identification costs a single `rfl` apiece, and the chase
-never sees it.
-
-For the same reason the additivity of the composite is *applied* rather than searched for: the
-two factors are typed over `DCAG.commRingSheafToRingSheaf X.sheaf` and over
-`structureSheafRing X`, so the preadditive structure of `Mod(𝒪_X)` is
-reached by two different routes and instance search, which works at `instances` transparency,
-does not cross them.
+* `DCAG.SheafOfModules.pullbackTensorFunctor_exact`: if `F` is flat over `Y`, then the functor `G ↦
+  f^* G ⊗ F` is exact.
 
 ## References
 
-* [Stacks Project, Tag 0GMU](https://stacks.math.columbia.edu/tag/0GMU)
-* [Stacks Project, Tag 0098](https://stacks.math.columbia.edu/tag/0098)
-* [Stacks Project, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
 * [Stacks Project, Tag 08KT](https://stacks.math.columbia.edu/tag/08KT)
+* [Stacks Project, Tag 0GMU](https://stacks.math.columbia.edu/tag/0GMU)
 -/
 
 @[expose] public section
@@ -114,12 +48,12 @@ open DCAG.SheafOfModules.TensorStalkRingedSpace
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   (F : SheafOfModules.{u} (structureSheafRing X))
 
-/-- The functor from `𝒪_Y`-modules to `𝒪_X`-modules which sends `G` to `f^*G ⊗_{𝒪_X} F`. -/
+/-- The functor `G ↦ f^* G ⊗ F` from modules on `Y` to modules on `X`. -/
 noncomputable def pullbackTensorFunctor :
     SheafOfModules.{u} (structureSheafRing Y) ⥤ SheafOfModules.{u} (structureSheafRing X) :=
   modulePullback f ⋙ ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).flip.obj F)
 
-/-- `G ↦ f^*G ⊗_{𝒪_X} F` sends `φ` to the Tag 01CB tensor product of `f^*φ` with `𝟙 F`. -/
+/-- The functor `G ↦ f^* G ⊗ F` on morphisms. -/
 private theorem pullbackTensorFunctor_map {G G' : SheafOfModules.{u} (structureSheafRing Y)}
     (φ : G ⟶ G') :
     (pullbackTensorFunctor f F).map φ =
@@ -133,7 +67,7 @@ private theorem pullbackTensorFunctor_map {G G' : SheafOfModules.{u} (structureS
 
 /-! ### The stalk of the pullback, naturally in the module -/
 
-/-- The linear stalk map of a morphism of sheaves of modules on the germ of a section. -/
+/-- The homomorphism on stalks sends the germ of a section to that of its image. -/
 private lemma stalkMapL_grpGerm {Z : RingedSpace.{u, u}}
     {A B : SheafOfModules.{u} (structureSheafRing Z)} (φ : A ⟶ B) (z : Z.carrier)
     (U : Opens Z.carrier) (hz : z ∈ U) (s : A.val.obj (op U)) :
@@ -142,8 +76,7 @@ private lemma stalkMapL_grpGerm {Z : RingedSpace.{u, u}}
   TopCat.Presheaf.stalkFunctor_map_germ_apply' U z hz
     ((PresheafOfModules.toPresheaf (O Z)).map φ.val) s
 
-/-- Flatness of a module is carried across an equality of the module structure it is
-restricted from. -/
+/-- Flatness does not change along an equality of structures of module. -/
 private lemma flat_compHom_of_moduleEq {R S M : Type u} [CommRing R] [CommRing S]
     [AddCommGroup M] (φ : R →+* S) {i j : Module S M} (h : i = j)
     (hf : letI := i; letI : Module R M := Module.compHom M φ; Module.Flat R M) :
@@ -151,9 +84,28 @@ private lemma flat_compHom_of_moduleEq {R S M : Type u} [CommRing R] [CommRing S
   cases h
   exact hf
 
-/-- **Naturality of Stacks 0098.** The stalk comparison `(f^*G)_x ≃ S ⊗_R G_{f x}` of
-`DCAG.RingedSpace.pullbackStalkEquiv` is natural in `G`. It is pinned down by its value on
-the germs of pullback-unit images of sections, which is where the proof takes place. -/
+/-- The naturality of `pullbackStalkEquiv` on the elements `1 ⊗ n`. -/
+private theorem pullbackStalkEquiv_natural_one_tmul
+    (G G' : SheafOfModules.{u} (structureSheafRing Y)) (φ : G ⟶ G') (x : X.carrier)
+    (n : ↑(grpStalk Y G.val (f.hom.base x))) :
+    letI : Algebra ↑(ringStalk Y (f.hom.base x)) ↑(ringStalk X x) :=
+      (f.hom.stalkMap x).hom.toAlgebra
+    pullbackStalkEquiv f G' x
+        (stalkMapL X (pullbackSheaf f G).val (pullbackSheaf f G').val
+          ((pullbackFunctor f).map φ).val x ((pullbackStalkEquiv f G x).symm
+            ((1 : ↑(ringStalk X x)) ⊗ₜ[↑(ringStalk Y (f.hom.base x))] n))) =
+      (1 : ↑(ringStalk X x)) ⊗ₜ[↑(ringStalk Y (f.hom.base x))]
+        stalkMapL Y G.val G'.val φ.val (f.hom.base x) n := by
+  let _ : Algebra ↑(ringStalk Y (f.hom.base x)) ↑(ringStalk X x) :=
+    (f.hom.stalkMap x).hom.toAlgebra
+  obtain ⟨V, hx, s, rfl⟩ := exists_grpGerm_eq Y G.val (f.hom.base x) n
+  rw [pullbackStalkEquiv_symm_one_tmul f G x V hx s, stalkMapL_grpGerm φ (f.hom.base x) V hx s]
+  refine (congrArg (pullbackStalkEquiv f G' x) ?_).trans (pullbackStalkEquiv_germ f G' x V hx _)
+  exact (stalkMapL_grpGerm ((pullbackFunctor f).map φ) x ((opensMap f).obj V) hx _).trans
+    (congrArg (grpGerm X (pullbackSheaf f G').val x ((opensMap f).obj V) hx)
+      (pullbackUnit_naturality f φ (op V) s))
+
+/-- The isomorphism of the stalk of `f^* G` with the extension of scalars is natural in `G`. -/
 private theorem pullbackStalkEquiv_natural
     (G G' : SheafOfModules.{u} (structureSheafRing Y)) (φ : G ⟶ G') (x : X.carrier)
     (z : ↑(grpStalk X (pullbackSheaf f G).val x)) :
@@ -175,42 +127,12 @@ private theorem pullbackStalkEquiv_natural
   set β := stalkMapL Y G.val G'.val φ.val (f.hom.base x) with hβ
   set t := TensorProduct.AlgebraTensorModule.map
     (LinearMap.id : ↑(ringStalk X x) →ₗ[↑(ringStalk X x)] ↑(ringStalk X x)) β with ht
-  have hgen : ∀ n : ↑(grpStalk Y G.val (f.hom.base x)),
-      e' (α (e.symm ((1 : ↑(ringStalk X x)) ⊗ₜ[↑(ringStalk Y (f.hom.base x))] n))) =
-        t ((1 : ↑(ringStalk X x)) ⊗ₜ[↑(ringStalk Y (f.hom.base x))] n) := by
-    intro n
-    obtain ⟨V, hx, s, rfl⟩ := exists_grpGerm_eq Y G.val (f.hom.base x) n
-    have h1 : e.symm ((1 : ↑(ringStalk X x)) ⊗ₜ[↑(ringStalk Y (f.hom.base x))]
-          grpGerm Y G.val (f.hom.base x) V hx s) =
-        grpGerm X (pullbackSheaf f G).val x ((opensMap f).obj V) hx
-          (pullbackUnit f G (op V) s) :=
-      pullbackStalkEquiv_symm_one_tmul f G x V hx s
-    have h2 : α (grpGerm X (pullbackSheaf f G).val x ((opensMap f).obj V) hx
-          (pullbackUnit f G (op V) s)) =
-        grpGerm X (pullbackSheaf f G').val x ((opensMap f).obj V) hx
-          (pullbackUnit f G' (op V) ((φ.val.app (op V)).hom s)) := by
-      rw [hα]
-      refine (stalkMapL_grpGerm ((pullbackFunctor f).map φ) x ((opensMap f).obj V) hx _).trans ?_
-      exact congrArg (grpGerm X (pullbackSheaf f G').val x ((opensMap f).obj V) hx)
-        (pullbackUnit_naturality f φ (op V) s)
-    have h3 : e' (grpGerm X (pullbackSheaf f G').val x ((opensMap f).obj V) hx
-          (pullbackUnit f G' (op V) ((φ.val.app (op V)).hom s))) =
-        (1 : ↑(ringStalk X x)) ⊗ₜ[↑(ringStalk Y (f.hom.base x))]
-          grpGerm Y G'.val (f.hom.base x) V hx ((φ.val.app (op V)).hom s) :=
-      pullbackStalkEquiv_germ f G' x V hx _
-    have h4 : t ((1 : ↑(ringStalk X x)) ⊗ₜ[↑(ringStalk Y (f.hom.base x))]
-          grpGerm Y G.val (f.hom.base x) V hx s) =
-        (1 : ↑(ringStalk X x)) ⊗ₜ[↑(ringStalk Y (f.hom.base x))]
-          grpGerm Y G'.val (f.hom.base x) V hx ((φ.val.app (op V)).hom s) := by
-      rw [ht, TensorProduct.AlgebraTensorModule.map_tmul, LinearMap.id_apply, hβ,
-        stalkMapL_grpGerm φ (f.hom.base x) V hx s]
-    rw [h1, h2, h3, h4]
   have key : e'.toLinearMap ∘ₗ α ∘ₗ e.symm.toLinearMap = t := by
     apply TensorProduct.AlgebraTensorModule.ext
     intro a n
     rw [TensorProduct.tmul_eq_smul_one_tmul]
     simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.map_smul]
-    exact congrArg (fun w => a • w) (hgen n)
+    exact congrArg (a • ·) (pullbackStalkEquiv_natural_one_tmul f G G' φ x n)
   simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply] using LinearMap.congr_fun key (e z)
 
@@ -220,9 +142,7 @@ section StalkTensor
 
 variable (G : SheafOfModules.{u} (structureSheafRing Y)) (x : X.carrier)
 
-/-- **The stalk of `f^*G ⊗_{𝒪_X} F` at `x` is `F_x ⊗_{𝒪_{Y, f x}} G_{f x}`.** Only the
-additive structure is recorded, because the left-hand side is an `𝒪_{X,x}`-module while the
-right-hand side is only an `𝒪_{Y, f x}`-module. -/
+/-- The isomorphism `(f^* G ⊗ F)_x ≅ F_x ⊗ G_{f x}` over `𝒪_{Y, f x}`. -/
 private noncomputable def pullbackTensorStalkAddEquiv :
     letI : Algebra ↑(ringStalk Y (f.hom.base x)) ↑(ringStalk X x) :=
       (f.hom.stalkMap x).hom.toAlgebra
@@ -254,9 +174,38 @@ private noncomputable def pullbackTensorStalkAddEquiv :
 
 end StalkTensor
 
-/-- **Naturality of the stalk comparison.** Under
-`DCAG.SheafOfModules.pullbackTensorStalkAddEquiv` the stalk map of
-`(pullbackTensorFunctor f F).map φ` becomes `F_x ⊗ φ_{f x}`. -/
+/-- The isomorphism of the stalk of a tensor product is natural in the first factor. -/
+private theorem tensorStalkIso_natural_left {P P' : SheafOfModules.{u} (structureSheafRing X)}
+    (a : P ⟶ P') (x : X.carrier)
+    (z : ↑(grpStalk X (((Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj P).obj F).val x)) :
+    tensorStalkIso X x P' F
+        (stalkMapL X (((Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj P).obj F).val
+          (((Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj P').obj F).val
+          ((Functor.uncurry.obj (Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩)).map
+            ((a, 𝟙 F) : (_, _) ⟶ (_, _))).val x z) =
+      TensorProduct.map (stalkMapL X P.val P'.val a.val x) LinearMap.id
+        (tensorStalkIso X x P F z) := by
+  have hid : stalkMapL X F.val F.val (𝟙 F : F ⟶ F).val x = LinearMap.id := by
+    refine LinearMap.ext fun m ↦ ?_
+    obtain ⟨U, hxU, t, rfl⟩ := exists_grpGerm_eq X F.val x m
+    exact stalkMapL_grpGerm (𝟙 F) x U hxU t
+  have hz := DFunLike.congr_fun
+    (TensorStalkRingedSpace.tensorStalkIso_natural X x P F P' F a (𝟙 F)) z
+  rw [hid] at hz
+  exact hz.symm
+
+/-- Homomorphisms that commute with two isomorphisms still do so after a tensor product. -/
+private theorem congr_refl_map_id {S M P P' Q Q' : Type*} [CommRing S] [AddCommGroup M]
+    [Module S M] [AddCommGroup P] [Module S P] [AddCommGroup P'] [Module S P'] [AddCommGroup Q]
+    [Module S Q] [AddCommGroup Q'] [Module S Q'] (e : P ≃ₗ[S] Q) (e' : P' ≃ₗ[S] Q')
+    (a : P →ₗ[S] P') (b : Q →ₗ[S] Q') (h : ∀ p, e' (a p) = b (e p)) (w : TensorProduct S M P) :
+    TensorProduct.congr (LinearEquiv.refl S M) e' (TensorProduct.map LinearMap.id a w) =
+      TensorProduct.map LinearMap.id b (TensorProduct.congr (LinearEquiv.refl S M) e w) := by
+  induction w using TensorProduct.inductionOn with
+  | add a b ha hb => simp [ha, hb]
+  | tmul m p => simp [h]
+
+/-- The isomorphism `pullbackTensorStalkAddEquiv` is natural in `G`. -/
 private theorem pullbackTensorStalkAddEquiv_natural
     {G G' : SheafOfModules.{u} (structureSheafRing Y)} (φ : G ⟶ G') (x : X.carrier)
     (z : ↑(grpStalk X
@@ -274,16 +223,6 @@ private theorem pullbackTensorStalkAddEquiv_natural
       LinearMap.lTensor ↑(grpStalk X F.val x)
         (stalkMapL Y G.val G'.val φ.val (f.hom.base x))
         (pullbackTensorStalkAddEquiv f F G x z) := by
-  let sourceTensor :=
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).obj
-      (pullbackSheaf f G)).obj F
-  let targetTensor :=
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).obj
-      (pullbackSheaf f G')).obj F
-  let := stalkModule X sourceTensor.val x
-  let := stalkModule X targetTensor.val x
   set R := ↑(ringStalk Y (f.hom.base x))
   set S := ↑(ringStalk X x)
   set M := ↑(grpStalk X F.val x)
@@ -291,61 +230,25 @@ private theorem pullbackTensorStalkAddEquiv_natural
   let _ : Module R M := Module.compHom _ (f.hom.stalkMap x).hom
   let _ : IsScalarTower R S M := SMul.comp.isScalarTower (f.hom.stalkMap x).hom
   set β := stalkMapL Y G.val G'.val φ.val (f.hom.base x)
-  set eP := pullbackStalkEquiv f G x
-  set eP' := pullbackStalkEquiv f G' x
-  set eT := tensorStalkIso X x (pullbackSheaf f G) F
-  set eT' := tensorStalkIso X x (pullbackSheaf f G') F
-  set α := stalkMapL X (pullbackSheaf f G).val (pullbackSheaf f G').val
+  set a := stalkMapL X (pullbackSheaf f G).val (pullbackSheaf f G').val
     ((pullbackFunctor f).map φ).val x
-  -- the identity on `F` induces the identity on stalks
-  have hid : stalkMapL X F.val F.val (𝟙 F : F ⟶ F).val x = LinearMap.id := by
-    refine LinearMap.ext fun m => ?_
-    obtain ⟨U, hxU, t, rfl⟩ := exists_grpGerm_eq X F.val x m
-    exact stalkMapL_grpGerm (𝟙 F) x U hxU t
-  -- Tag 01CB is natural
-  have hTz : eT' (stalkMapL X _ _
-      ((Functor.uncurry.obj (Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩)).map
-        (((pullbackFunctor f).map φ, 𝟙 F) : (_, _) ⟶ (_, _))).val x z) =
-      TensorProduct.map α LinearMap.id (eT z) := by
-    have hz := DFunLike.congr_fun
-      (TensorStalkRingedSpace.tensorStalkIso_natural X x (pullbackSheaf f G) F
-        (pullbackSheaf f G') F ((pullbackFunctor f).map φ) (𝟙 F)) z
-    rw [hid] at hz
-    exact hz.symm
-  change TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M _
-      (TensorProduct.congr (LinearEquiv.refl S M) eP'
-        (TensorProduct.comm S ↑(grpStalk X (pullbackSheaf f G').val x) M
-          (eT' (stalkMapL X _ _
-            ((Functor.uncurry.obj (Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩)).map
-          (((pullbackFunctor f).map φ, 𝟙 F) : (_, _) ⟶ (_, _))).val x z)))) =
-    LinearMap.lTensor M β
-      (TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M _
-        (TensorProduct.congr (LinearEquiv.refl S M) eP
-          (TensorProduct.comm S ↑(grpStalk X (pullbackSheaf f G).val x) M (eT z))))
-  rw [hTz, (TensorProduct.map_comm (LinearMap.id : M →ₗ[S] M) α (eT z)).symm]
-  have hmap : ∀ w : TensorProduct S M ↑(grpStalk X (pullbackSheaf f G).val x),
-      TensorProduct.congr (LinearEquiv.refl S M) eP'
-          (TensorProduct.map (LinearMap.id : M →ₗ[S] M) α w) =
-        TensorProduct.map (LinearMap.id : M →ₗ[S] M)
-          (TensorProduct.AlgebraTensorModule.map (LinearMap.id : S →ₗ[S] S) β)
-          (TensorProduct.congr (LinearEquiv.refl S M) eP w) := by
-    intro w
-    induction w using TensorProduct.inductionOn with
-    | add a b ha hb => simp [ha, hb]
-    | tmul m p =>
-      simp only [TensorProduct.map_tmul, TensorProduct.congr_tmul, LinearMap.id_apply,
-        LinearEquiv.refl_apply]
-      exact congrArg (m ⊗ₜ[S] ·) (pullbackStalkEquiv_natural f G G' φ x p)
-  rw [hmap]
+  refine (congrArg (fun w ↦ TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M _
+    (TensorProduct.congr (LinearEquiv.refl S M) (pullbackStalkEquiv f G' x) w))
+      ((congrArg (TensorProduct.comm S _ M)
+        (tensorStalkIso_natural_left F ((pullbackFunctor f).map φ) x z)).trans
+          (TensorProduct.map_comm (LinearMap.id : M →ₗ[S] M) a _).symm)).trans ?_
+  refine (congrArg (TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M _)
+    (congr_refl_map_id _ _ a
+      (TensorProduct.AlgebraTensorModule.map (LinearMap.id : S →ₗ[S] S) β)
+      (pullbackStalkEquiv_natural f G G' φ x) _)).trans ?_
   exact (LinearMap.congr_fun
     (TensorProduct.AlgebraTensorModule.lTensor_comp_cancelBaseChange (M := M) R S S β) _).symm
 
+
+
 /-! ### Exactness -/
 
-/-- `G ↦ f^*G ⊗_{𝒪_X} F` is additive, both of its factors being so.  The general instance for
-a composite is *applied* rather than searched for, because the two factors reach the preadditive
-structure of `Mod(𝒪_X)` through two different spellings of the structure sheaf and instance
-search does not cross them. -/
+/-- The functor `G ↦ f^* G ⊗ F` is additive. -/
 noncomputable instance additive_pullbackTensorFunctor :
     (pullbackTensorFunctor f F).Additive := by
   let := Tensor.sheafTensor_additive.{u, u, u, u, u} X.sheaf
@@ -356,15 +259,7 @@ noncomputable instance additive_pullbackTensorFunctor :
       (Functor.flip_obj_additive
         (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf) F)
 
-/-- `G ↦ f^*G ⊗_{𝒪_X} F` preserves zero morphisms, being additive. -/
-noncomputable instance preservesZeroMorphisms_pullbackTensorFunctor :
-    (pullbackTensorFunctor f F).PreservesZeroMorphisms :=
-  @Functor.preservesZeroMorphisms_of_additive _ _ _ _ _ _ _
-    (additive_pullbackTensorFunctor f F)
-
-/-- **Exactness transfers along a ladder of additive equivalences.** Stated for bare maps
-between abelian groups, so that no unification with the sheaf-theoretic types the ladder is
-applied to happens inside the argument. -/
+/-- Exactness does not change along isomorphisms of sequences of groups. -/
 private lemma exact_of_addEquiv_ladder {A₁ A₂ A₃ B₁ B₂ B₃ : Type*}
     [AddCommGroup A₁] [AddCommGroup A₂] [AddCommGroup A₃]
     [AddCommGroup B₁] [AddCommGroup B₂] [AddCommGroup B₃]
@@ -384,16 +279,14 @@ private lemma exact_of_addEquiv_ladder {A₁ A₂ A₃ B₁ B₂ B₃ : Type*}
     rw [hv (u w), hu w, map_zero]
     exact (hpq (p (e₁ w))).mpr (Set.mem_range_self _)
 
-/-- **Flatness over `Y`, at one point.** The stalk `F_x` is flat over `𝒪_{Y, f x}`, stated at
-the Tag 01CB module structure on the stalk rather than at Mathlib's. -/
+/-- A stalk of a module that is flat over `Y` is flat over `𝒪_{Y, f x}`. -/
 private lemma flat_stalk_of_isFlatOver (hF : AlgebraicGeometry.IsFlatOver f F) (x : X.carrier) :
     letI : Module ↑(ringStalk Y (f.hom.base x)) ↑(grpStalk X F.val x) :=
       Module.compHom _ (f.hom.stalkMap x).hom
     Module.Flat ↑(ringStalk Y (f.hom.base x)) ↑(grpStalk X F.val x) :=
   flat_compHom_of_moduleEq (f.hom.stalkMap x).hom (stalkModule_eq X F.val x).symm (hF x)
 
-/-- The stalk at `y` of an exact short complex of `𝒪_Y`-modules is an exact pair of linear
-maps. -/
+/-- An exact sequence of modules is exact on stalks. -/
 private lemma exact_stalkMapL
     (S : ShortComplex (SheafOfModules.{u} (structureSheafRing Y))) (hS : S.Exact)
     (y : Y.carrier) :
@@ -404,8 +297,7 @@ private lemma exact_stalkMapL
     ((AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact
       (structureSheafRing Y) S).mp hS y)
 
-/-- Tensoring the stalk complex of `S` at `f x` with `F_x` over `𝒪_{Y, f x}` keeps it exact,
-because `F_x` is flat over `𝒪_{Y, f x}`. -/
+/-- The tensor product with `F_x` of the sequence of stalks at `f x` is exact. -/
 private lemma exact_lTensor_stalkMapL (hF : AlgebraicGeometry.IsFlatOver f F)
     (S : ShortComplex (SheafOfModules.{u} (structureSheafRing Y))) (hS : S.Exact)
     (x : X.carrier) :
@@ -421,8 +313,7 @@ private lemma exact_lTensor_stalkMapL (hF : AlgebraicGeometry.IsFlatOver f F)
   let _ := flat_stalk_of_isFlatOver f F hF x
   exact Module.Flat.lTensor_exact ↑(grpStalk X F.val x) (exact_stalkMapL S hS (f.hom.base x))
 
-/-- The stalk at `x` of the complex obtained from `S` by applying `G ↦ f^*G ⊗_{𝒪_X} F` is
-exact: under the stalk formula it is the previous complex. -/
+/-- The sequence of the `f^* G ⊗ F` is exact on stalks, as linear maps. -/
 private lemma exact_stalkMapL_tensorSheafMap (hF : AlgebraicGeometry.IsFlatOver f F)
     (S : ShortComplex (SheafOfModules.{u} (structureSheafRing Y))) (hS : S.Exact)
     (x : X.carrier) :
@@ -444,11 +335,10 @@ private lemma exact_stalkMapL_tensorSheafMap (hF : AlgebraicGeometry.IsFlatOver 
   exact exact_of_addEquiv_ladder (pullbackTensorStalkAddEquiv f F S.X₁ x)
     (pullbackTensorStalkAddEquiv f F S.X₂ x) (pullbackTensorStalkAddEquiv f F S.X₃ x)
     (exact_lTensor_stalkMapL f F hF S hS x)
-    (fun z => pullbackTensorStalkAddEquiv_natural f F S.f x z)
-    (fun z => pullbackTensorStalkAddEquiv_natural f F S.g x z)
+    (fun z ↦ pullbackTensorStalkAddEquiv_natural f F S.f x z)
+    (fun z ↦ pullbackTensorStalkAddEquiv_natural f F S.g x z)
 
-/-- The stalk at `x` of the image of `S` under `G ↦ f^*G ⊗_{𝒪_X} F` is exact. -/
-@[ega "0 6.7.2" "special case"]
+/-- The sequence of the `f^* G ⊗ F` is exact on stalks. -/
 private lemma stalkShortComplex_map_exact (hF : AlgebraicGeometry.IsFlatOver f F)
     (S : ShortComplex (SheafOfModules.{u} (structureSheafRing Y))) (hS : S.Exact)
     (x : X.carrier) :
@@ -466,27 +356,26 @@ private lemma stalkShortComplex_map_exact (hF : AlgebraicGeometry.IsFlatOver f F
     (pullbackTensorFunctor_map f F S.f) (pullbackTensorFunctor_map f F S.g)).mpr
       (exact_stalkMapL_tensorSheafMap f F hF S hS x)
 
-/-- `G ↦ f^*G ⊗_{𝒪_X} F` carries an exact short complex to an exact short complex. -/
+/-- The functor `G ↦ f^* G ⊗ F` preserves exact sequences. -/
 private lemma map_exact_of_exact (hF : AlgebraicGeometry.IsFlatOver f F)
     (S : ShortComplex (SheafOfModules.{u} (structureSheafRing Y))) (hS : S.Exact) :
     (S.map (pullbackTensorFunctor f F)).Exact :=
   (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact
       (structureSheafRing X) (S.map (pullbackTensorFunctor f F))).2
-    fun x => stalkShortComplex_map_exact f F hF S hS x
+    fun x ↦ stalkShortComplex_map_exact f F hF S hS x
 
-/-- **Stacks Project, Tag 0GMU.** If `F` is an `𝒪_X`-module flat over `Y`, then the functor
-`G ↦ f^*G ⊗_{𝒪_X} F` is exact. -/
+/-- If `F` is flat over `Y`, then the functor `G ↦ f^* G ⊗ F` is exact. -/
 @[stacks 0GMU, sga "4 V 1.7" "(ii) ⇒ (i)"]
 theorem pullbackTensorFunctor_exact (hF : AlgebraicGeometry.IsFlatOver f F) :
     exactFunctor (SheafOfModules.{u} (structureSheafRing Y))
       (SheafOfModules.{u} (structureSheafRing X)) (pullbackTensorFunctor f F) := by
   let _ : (pullbackTensorFunctor f F).PreservesHomology :=
-    Functor.preservesHomology_of_map_exact _ fun S hS => map_exact_of_exact f F hF S hS
+    Functor.preservesHomology_of_map_exact _ fun S hS ↦ map_exact_of_exact f F hF S hS
   let _ : ∀ {A B : SheafOfModules.{u} (structureSheafRing Y)} (g : A ⟶ B),
-      PreservesLimit (parallelPair g 0) (pullbackTensorFunctor f F) := fun g =>
+      PreservesLimit (parallelPair g 0) (pullbackTensorFunctor f F) := fun g ↦
     Functor.PreservesHomology.preservesKernels (F := pullbackTensorFunctor f F) g
   let _ : ∀ {A B : SheafOfModules.{u} (structureSheafRing Y)} (g : A ⟶ B),
-      PreservesColimit (parallelPair g 0) (pullbackTensorFunctor f F) := fun g =>
+      PreservesColimit (parallelPair g 0) (pullbackTensorFunctor f F) := fun g ↦
     Functor.PreservesHomology.preservesCokernels (F := pullbackTensorFunctor f F) g
   exact (exactFunctor_iff (pullbackTensorFunctor f F)).2
     ⟨Functor.preservesFiniteLimits_of_preservesKernels _,

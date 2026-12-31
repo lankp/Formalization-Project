@@ -7,33 +7,32 @@ module
 
 public import Mathlib.LinearAlgebra.Basis.Basic
 public import Preliminaries.DifferentialGradedAlgebra.Module.BalancedTensor
-public import Preliminaries.DifferentialGradedAlgebra.Module.BaseChangeTensorKFlat
+public import Preliminaries.DifferentialGradedAlgebra.Module.KoszulSign
 
 /-!
 # Semi-free left differential graded modules and their tensor products
 
-Let `A` be a differential graded algebra over a commutative ring `R`.  A left differential graded
-`A`-module `F` is semi-free if it is bounded above and its underlying graded `A`-module has a basis
-$\{e_\lambda\}$ of homogeneous elements.  For a right differential graded `A`-module `V` the tensor
-product $V\otimes_AF$ then has the elements $\sum_\lambda v_\lambda\otimes e_\lambda$ with unique
-$v_\lambda\in V$.  This file develops these coordinates and the differential in them.
+A left differential graded `A`-module `F` is semi-free if it is bounded above and its underlying
+graded `A`-module has a basis $\{e_\lambda\}$ of homogeneous elements. For a right differential
+graded `A`-module `V` the elements of $V\otimes_AF$ are the sums $\sum_\lambda v_\lambda\otimes
+e_\lambda$ with unique $v_\lambda\in V$. The file has these coordinates and the differential in
+them.
 
 ## Main definitions
 
-* `DifferentialGraded.LeftModule.IsSemiFree`: semi-free left modules.
-* `DifferentialGraded.LeftModule.tensorCoords`: the coordinates of $v\otimes f$.
-* `DifferentialGraded.LeftModule.coordsD`: the differential of $V\otimes_AF$ in coordinates.
+* `DifferentialGraded.LeftModule.IsSemiFree`: semi-free left modules
+* `DifferentialGraded.LeftModule.tensorCoords`: the coordinates of $v\otimes f$
+* `DifferentialGraded.LeftModule.coordsD`: the differential of $V\otimes_AF$ in coordinates
 
 ## Main results
 
-* `DifferentialGraded.LeftModule.repr_mem_grading`: the coordinates of a homogeneous element.
-* `DifferentialGraded.LeftModule.coordsD_tensorCoords`: the differential of $v\otimes f$.
-* `DifferentialGraded.LeftModule.coordsD_coordsD`: the differential has square zero.
+* `DifferentialGraded.LeftModule.coordsD_tensorCoords`: the differential of $v\otimes f$
+* `DifferentialGraded.LeftModule.coordsD_coordsD`: the differential has square zero
 
 ## Implementation notes
 
-The gradings of AxiomMath are cohomological: the homological degree `m` of [Avr98] is the degree
-`-m`, and "bounded below" reads "bounded above".
+The gradings are cohomological: homological degree `m` of [Avr98] is degree `-m`, and "bounded
+below" there is "bounded above" here.
 
 ## References
 
@@ -54,14 +53,12 @@ namespace DifferentialGraded.LeftModule
 
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra.{u, u} R}
 
-/-- **Semi-free left differential graded modules** ([Avr98, §1.3]): the module is bounded above and
-its underlying graded `A`-module has a basis of homogeneous elements.
+/-- A left differential graded module is semi-free if it is bounded above and its underlying graded
+`A`-module has a basis of homogeneous elements [Avr98, §1.3].
 
 Source statement: "A bounded below DG module $F$ over $A$ is semi-free if its underlying
-$A^\natural$-module $F^\natural$ has a basis $\{e_\lambda\}_{\lambda\in\Lambda}$."
-
-The homological degree `m` of the source is the degree `-m`, so that "bounded below" is "bounded
-above". -/
+$A^\natural$-module $F^\natural$ has a basis $\{e_\lambda\}_{\lambda\in\Lambda}$." Homological
+degree `m` there is degree `-m` here. -/
 class IsSemiFree (F : LeftModule A) : Prop where
   /-- The components of large degree vanish. -/
   exists_forall_grading_eq_bot : ∃ N : ℤ, ∀ k : ℤ, N < k → F.grading k = ⊥
@@ -209,8 +206,6 @@ theorem coordsD_coordsD (hb : ∀ l, b l ∈ F.grading (deg l)) (c : Λ →₀ V
         coordsD_tensorCoords b V hb (V.d_mem p v v.2), coordsD_tensorCoords b V hb v.2, hd, hd',
         map_zero, map_zero, LinearMap.zero_apply, smul_zero, add_zero, zero_add,
         Int.negOnePow_succ, Units.val_neg, neg_smul, neg_add_cancel]
-
-/-! ### The graded pieces -/
 
 /-- The elements of degree `n` of $V\otimes_AF$ in coordinates: the coordinate at $e_\lambda$ has
 degree $n-|e_\lambda|$. -/

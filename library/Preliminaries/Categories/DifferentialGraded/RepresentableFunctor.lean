@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/DifferentialGraded/RepresentableFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,26 +10,18 @@ public import Preliminaries.Categories.DifferentialGraded.Representable
 public import Preliminaries.DifferentialGradedAlgebra.Module.DGCategory
 
 /-!
-# The representable differential graded functor of an object
+# The functor `Hom(x, -)`
 
 Let `A` be a differential graded category over a commutative ring `R` and let `x` be an object of
-`A`. Postcomposition makes `y ↦ Hom(x, y)` a functor of differential graded categories from `A` to
-the differential graded category of right differential graded modules over the endomorphism
-algebra `End(x)`: a degree-`m` morphism `f : y ⟶ z` goes to the degree-`m` homogeneous
-`End(x)`-linear map `Hom(x, y) → Hom(x, z)` given by `g ↦ f ∘ g`.
+`A`. The modules `Hom(x, y)` form a functor of differential graded categories from `A` to the right
+differential graded modules over the endomorphism algebra of `x`. It maps `f : y ⟶ z` to
+`g ↦ f ∘ g`.
 
 ## Main definitions
 
-* `DGCategory.repPostcomp`: postcomposition with a homogeneous morphism, on `Hom(x, -)`.
-* `DGCategory.repPostcompHomogeneousMap`: the same map, as a homogeneous morphism of the
-  differential graded category of differential graded `End(x)`-modules.
-* `DGCategory.representableDGFunctor`: the functor of differential graded categories `Hom(x, -)`.
-
-## Main results
-
-* `DGCategory.repPostcomp_of`: postcomposition is composition on each summand.
-* `DGCategory.repPostcomp_repActionLinear`: postcomposition commutes with the right action of
-  `End(x)`.
+* `DGCategory.repPostcompHomogeneousMap`: the homogeneous map `Hom(x, y) → Hom(x, z)` of a
+  homogeneous morphism
+* `DGCategory.representableDGFunctor`: the functor `Hom(x, -)`
 
 ## References
 
@@ -58,7 +50,7 @@ def repPostcompComponent {y z : A.Obj} {m : ℤ} (f : A.Hom y z m) (n : ℤ) :
 
 /-- Postcomposition with a fixed homogeneous morphism `f : y ⟶ z`, on all of `Hom(x, -)`. -/
 def repPostcomp {y z : A.Obj} {m : ℤ} (f : A.Hom y z m) : repTotal A x y →ₗ[R] repTotal A x z :=
-  DirectSum.toModule R ℤ (repTotal A x z) fun n =>
+  DirectSum.toModule R ℤ (repTotal A x z) fun n ↦
     (DirectSum.lof R ℤ (Hom A x z) (m + n)).comp (repPostcompComponent A x f n)
 
 /-- Postcomposition with `f` sends the summand of `g` to the summand of `f ∘ g`. -/
@@ -76,7 +68,7 @@ theorem repOf_comp_assoc {y z : A.Obj} {m n i : ℤ}
     (f : A.Hom y z m) (g : A.Hom x y n) (a : A.Hom x x i) :
     DirectSum.of (Hom A x z) (m + (n + i)) (A.comp rfl f (A.comp rfl g a)) =
       DirectSum.of (Hom A x z) ((m + n) + i) (A.comp rfl (A.comp rfl f g) a) := by
-  have hdeg : m + (n + i) = (m + n) + i := by omega
+  have hdeg : m + (n + i) = (m + n) + i := by lia
   have hleft : A.comp rfl f (A.comp rfl g a) ≍ A.comp hdeg f (A.comp rfl g a) :=
     comp_heq hdeg f (A.comp rfl g a)
   have hassoc : A.comp hdeg f (A.comp rfl g a) =
@@ -111,92 +103,67 @@ noncomputable def repPostcompHomogeneousMap {y z : A.Obj} {m : ℤ} (f : A.Hom y
     (DifferentialGradedModule.dgCategory (endAlgebra A x)).Hom
       (representableModule A x y) (representableModule A x z) m := by
   classical
-  refine ⟨repPostcomp A x f, ?_, fun a b => repPostcomp_repActionLinear A x f a b⟩
+  refine ⟨repPostcomp A x f, ?_, fun a b ↦ repPostcomp_repActionLinear A x f a b⟩
   rintro n b ⟨b, rfl⟩
   rw [DirectSum.lof_eq_of R ℤ (Hom A x y) n b, repPostcomp_of]
-  refine ⟨(show m + n = n + m by omega) ▸ A.comp rfl f b, ?_⟩
+  refine ⟨(show m + n = n + m by lia) ▸ A.comp rfl f b, ?_⟩
   rw [DirectSum.lof_eq_of]
-  exact DirectSum.of_eq_of_heq (show n + m = m + n by omega)
-    (eqRec_heq (show m + n = n + m by omega) (A.comp rfl f b))
+  exact DirectSum.of_eq_of_heq (show n + m = m + n by lia)
+    (eqRec_heq (show m + n = n + m by lia) (A.comp rfl f b))
 
 /-! ### The representable functor of differential graded categories -/
+
+private theorem repPostcomp_add {y z : A.Obj} {n : ℤ} (f g : A.Hom y z n) :
+    repPostcomp A x (f + g) = repPostcomp A x f + repPostcomp A x g := by
+  refine DirectSum.linearMap_ext _ fun i ↦ LinearMap.ext fun b ↦ ?_
+  simp [DirectSum.lof_eq_of, A.comp_add_left]
+
+private theorem repPostcomp_smul {y z : A.Obj} {n : ℤ} (r : R) (f : A.Hom y z n) :
+    repPostcomp A x (r • f) = r • repPostcomp A x f := by
+  refine DirectSum.linearMap_ext _ fun i ↦ LinearMap.ext fun b ↦ ?_
+  simp [DirectSum.lof_eq_of, A.comp_smul_left, DirectSum.of_smul]
+
+/-- The Leibniz rule: postcomposition with `d f` is the graded commutator of postcomposition with
+`f` and the differentials. -/
+private theorem repPostcomp_d {y z : A.Obj} {n : ℤ} (f : A.Hom y z n) :
+    repPostcomp A x (A.d f) = repDifferential A x z ∘ₗ repPostcomp A x f -
+      DifferentialGraded.gradedSign R n • repPostcomp A x f ∘ₗ repDifferential A x y := by
+  refine DirectSum.linearMap_ext _ fun i ↦ LinearMap.ext fun b ↦ ?_
+  have h₁ : (n + 1) + i = (n + i) + 1 := by lia
+  have h₂ : n + (i + 1) = (n + i) + 1 := by lia
+  simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.smul_apply,
+    DirectSum.lof_eq_of, repDifferential_of, repPostcomp_of]
+  rw [repOf_comp_degree A x rfl h₂ h₂ f (A.d b), repOf_comp_degree A x rfl h₁ h₁ (A.d f) b,
+    ← DirectSum.of_sub_smul, DifferentialGraded.gradedSign, A.leibniz rfl f b,
+    add_sub_cancel_right]
+
+private theorem repPostcomp_comp {y z t : A.Obj} {m n k : ℤ} (h : m + n = k) (f : A.Hom z t m)
+    (g : A.Hom y z n) :
+    repPostcomp A x (A.comp h f g) = repPostcomp A x f ∘ₗ repPostcomp A x g := by
+  refine DirectSum.linearMap_ext _ fun i ↦ LinearMap.ext fun b ↦ ?_
+  have hdeg : m + (n + i) = k + i := by lia
+  simp only [LinearMap.comp_apply, DirectSum.lof_eq_of, repPostcomp_of]
+  exact (DirectSum.of_eq_of_heq hdeg
+    ((comp_heq hdeg f _).trans (heq_of_eq (A.assoc rfl hdeg h rfl f g b)))).symm
+
+private theorem repPostcomp_id (y : A.Obj) : repPostcomp A x (A.id y) = LinearMap.id := by
+  refine DirectSum.linearMap_ext _ fun n ↦ LinearMap.ext fun b ↦ ?_
+  rw [LinearMap.comp_apply, DirectSum.lof_eq_of, repPostcomp_of]
+  exact DirectSum.of_eq_of_heq (zero_add n)
+    ((comp_heq (zero_add n) (A.id y) b).trans (heq_of_eq (A.id_comp b)))
 
 /-- The representable functor of differential graded categories `Hom(x, -)`, from `A` to the
 differential graded category of right differential graded modules over the endomorphism algebra
 of `x`. -/
 noncomputable def representableDGFunctor :
-    DGCategory.DGFunctor A (DifferentialGradedModule.dgCategory (endAlgebra A x)) := by
-  classical
-  refine {
-    obj := representableModule A x
-    map := fun {y z n} f => repPostcompHomogeneousMap A x f
-    map_add := ?_
-    map_smul := ?_
-    map_d := ?_
-    map_comp := ?_
-    map_id := ?_ }
-  · intro y z n f g
-    refine Subtype.ext (LinearMap.ext fun b => ?_)
-    change repPostcomp A x (f + g) b = repPostcomp A x f b + repPostcomp A x g b
-    induction b using DirectSum.induction_on with
-    | zero => simp
-    | add b₁ b₂ h₁ h₂ => rw [map_add, h₁, h₂, map_add, map_add]; abel_nf
-    | of i b =>
-      simp only [repPostcomp_of]
-      rw [A.comp_add_left]
-      simp only [← DirectSum.lof_eq_of, map_add]
-  · intro y z n r f
-    refine Subtype.ext (LinearMap.ext fun b => ?_)
-    change repPostcomp A x (r • f) b = r • repPostcomp A x f b
-    induction b using DirectSum.induction_on with
-    | zero => simp
-    | add b₁ b₂ h₁ h₂ => rw [map_add, h₁, h₂, map_add]; simp only [smul_add]
-    | of i b =>
-      simp only [repPostcomp_of]
-      rw [A.comp_smul_left, DirectSum.of_smul]
-  · intro y z n f
-    refine Subtype.ext (LinearMap.ext fun b => ?_)
-    change repPostcomp A x (A.d f) b =
-      repDifferential A x z (repPostcomp A x f b) -
-        DifferentialGraded.gradedSign R n • repPostcomp A x f (repDifferential A x y b)
-    induction b using DirectSum.induction_on with
-    | zero => simp
-    | add b₁ b₂ h₁ h₂ => rw [map_add, h₁, h₂]; simp [smul_add]; abel
-    | of i b =>
-      simp only [repDifferential_of, repPostcomp_of]
-      have h₁ : (n + 1) + i = (n + i) + 1 := by omega
-      have h₂ : n + (i + 1) = (n + i) + 1 := by omega
-      rw [repOf_comp_degree A x rfl h₂ h₂ f (A.d b),
-        repOf_comp_degree A x rfl h₁ h₁ (A.d f) b, ← DirectSum.of_sub_smul,
-        (DirectSum.of_injective (β := Hom A x z) ((n + i) + 1)).eq_iff,
-        DifferentialGraded.gradedSign, A.leibniz rfl f b]
-      abel
-  · intro y z t m n k h f g
-    refine Subtype.ext (LinearMap.ext fun b => ?_)
-    change repPostcomp A x (A.comp h f g) b = repPostcomp A x f (repPostcomp A x g b)
-    induction b using DirectSum.induction_on with
-    | zero => simp
-    | add b₁ b₂ h₁ h₂ => simp only [map_add, h₁, h₂]
-    | of i b =>
-      simp only [repPostcomp_of]
-      have hdeg : m + (n + i) = k + i := by omega
-      have hcast : A.comp rfl f (A.comp rfl g b) ≍ A.comp hdeg f (A.comp rfl g b) :=
-        comp_heq hdeg f (A.comp rfl g b)
-      have hassoc := A.assoc (show n + i = n + i from rfl) hdeg h
-        (show k + i = k + i from rfl) f g b
-      exact (DirectSum.of_eq_of_heq (show k + i = m + (n + i) by omega)
-        (hcast.trans (heq_of_eq hassoc)).symm)
-  · intro y
-    refine Subtype.ext (LinearMap.ext fun b => ?_)
-    change repPostcomp A x (A.id y) b = b
-    induction b using DirectSum.induction_on with
-    | zero => simp
-    | add b₁ b₂ h₁ h₂ => simp only [map_add, h₁, h₂]
-    | of n b =>
-      rw [repPostcomp_of]
-      have hdeg : (0 : ℤ) + n = n := by omega
-      exact DirectSum.of_eq_of_heq hdeg
-        ((comp_heq hdeg (A.id y) b).trans (heq_of_eq (A.id_comp b)))
+    DGCategory.DGFunctor A (DifferentialGradedModule.dgCategory (endAlgebra A x)) where
+  obj := representableModule A x
+  map f := repPostcompHomogeneousMap A x f
+  map_add f g := Subtype.ext (by exact repPostcomp_add A x f g)
+  map_smul r f := Subtype.ext (by exact repPostcomp_smul A x r f)
+  map_d f := Subtype.ext (by exact repPostcomp_d A x f)
+  map_comp h f g := Subtype.ext (by exact repPostcomp_comp A x h f g)
+  map_id y := Subtype.ext (by exact repPostcomp_id A x y)
 
 /-- The representable functor sends `y` to `Hom(x, y)`. -/
 @[simp] theorem representableDGFunctor_obj (y : A.Obj) :

@@ -2,44 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/ElementSiteExtensionByZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Elements
 public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
-public import Preliminaries.ModulesOnSites.ExtensionByZeroExactness
-public import Preliminaries.CohomologyOnSites.Localization.RestrictionPreservesInjectivesEssentiallySmall
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackEssentiallySmall
+import Preliminaries.ModulesOnSites.Presheaf.SliceExtensionExact
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Restriction of modules to the site of elements of a presheaf preserves injectives
+# Extension by zero from the site of elements of a presheaf
 
-Let `(C, J)` be a site, `R` a sheaf of rings on it and `K` a presheaf of sets on `C`. The *site
-of elements* of `K` has as objects the pairs `(X, t)` with `t` a section of `K` over `X`; it is
-written here as the opposite `(K.Elements)ᵒᵖ` of Mathlib's category of elements, whose
-projection to `C` is `DCAG.Sites.ExtensionByZero.OverElements.proj`. Its topology is any
-topology for which the projection is continuous. Restriction of sheaves of modules along the
-projection is `j_K^{-1}`, and its left adjoint is extension by zero `j_{K!}`. The objects of `C`
-live in an arbitrary universe `c`, while the morphisms, the sheaf of rings and the modules live
-in `u`.
+Let `(C, J)` be a site, `R` a sheaf of rings on it and `K` a presheaf of sets on `C`. The *site of
+elements* of `K` has as objects the pairs `(X, t)` with `t ∈ K(X)`; it is `(K.Elements)ᵒᵖ` with a
+topology for which the projection to `C` is continuous. Restriction of sheaves of modules along the
+projection has a left adjoint, the extension by zero `j_{K!}`, and `j_{K!} G` is the sheafification
+of the presheaf with sections `⨁_{t ∈ K(X)} G(X, t)`.
 
-The sections over `X` of the presheaf whose sheafification is `j_{K!} G` are the direct sum of
-the `G(X, t)` over all `t ∈ K(X)`. So a monomorphism of sheaves of modules on the site of
-elements induces a coproduct of monomorphisms of modules, which is again a monomorphism by
-Grothendieck's axiom AB4 for `ModuleCat`. Hence `j_{K!}` preserves monomorphisms and its right
-adjoint preserves injective objects.
+## Main definitions
+
+* `DCAG.Sites.ExtensionByZero.OverElements.directSumPresheaf`: the presheaf with these direct sums
+  as sections.
 
 ## Main results
 
-* `DCAG.Sites.ExtensionByZero.OverElements.preservesInjectiveObjects_pushforward_proj`:
-  restriction of sheaves of modules along the projection of the site of elements preserves
-  injective objects.
-* `DCAG.Sites.ExtensionByZero.OverElements.extensionByZero_preservesMonomorphisms`: extension
-  by zero preserves monomorphisms.
-* `DCAG.Sites.ExtensionByZero.OverElements.directSumPresheafIso` and
-  `DCAG.Sites.ExtensionByZero.OverElements.extensionByZeroPresheafSectionIso`: the direct-sum
-  formula for the presheaf computing `j_{K!}`.
+* `DCAG.Sites.ExtensionByZero.OverElements.directSumPresheafIso`,
+  `DCAG.Sites.ExtensionByZero.OverElements.extensionByZeroPresheafSectionIso`: the direct sum
+  formula for the presheaf-level pullback.
+* `DCAG.Sites.ExtensionByZero.OverElements.extensionByZero_preservesMonomorphisms`: extension by
+  zero preserves monomorphisms.
+* `DCAG.Sites.ExtensionByZero.OverElements.preservesInjectiveObjects_pushforward_proj`: restriction
+  preserves injective objects.
 
 ## References
 
@@ -59,28 +54,25 @@ universe u c
 
 variable {C : Type c} [Category.{u} C] (K : Cᵒᵖ ⥤ Type u)
 
-/-- The projection of the site of elements of `K` to `C`: the pair `(X, t)` goes to `X`. -/
+/-- The projection `(X, t) ↦ X` from the site of elements of `K` to `C`. -/
 abbrev proj : (K.Elements)ᵒᵖ ⥤ C := (Functor.Elements.π K).leftOp
 
-/-- The object of the site of elements of `K` given by a section `t` of `K` over `X`. -/
+/-- The object `(X, t)` of the site of elements of `K`. -/
 abbrev elt (X : Cᵒᵖ) (t : K.obj X) : (K.Elements)ᵒᵖ := op (K.elementsMk X t)
 
-/-- The morphism of the site of elements of `K` over `f : X ⟶ Y` in `Cᵒᵖ`, from the object of
-the restricted section `K.map f t` to the object of `t`. -/
+/-- The morphism from `(Y, K(f)(t))` to `(X, t)` over `f`. -/
 def eltHom {X Y : Cᵒᵖ} (f : X ⟶ Y) (t : K.obj X) : elt K Y (K.map f t) ⟶ elt K X t :=
   Quiver.Hom.op (Functor.Elements.homMk (x := K.elementsMk X t) (y := K.elementsMk Y (K.map f t))
     f rfl)
 
 variable (S : Cᵒᵖ ⥤ RingCat.{u})
 
-/-- The family of modules indexed by the sections of `K` over `X`: the sections of `G` at the
-objects `(X, t)` of the site of elements. -/
+/-- The modules `G(X, t)`, for `t ∈ K(X)`. -/
 abbrev presheafSummands (G : PresheafOfModules.{u} ((proj K).op ⋙ S)) (X : Cᵒᵖ) :
     K.obj X → ModuleCat (S.obj X) :=
   fun t => G.obj (op (elt K X t))
 
-/-- The restriction map of `G` along `f`, from the summand indexed by `t` to the summand indexed
-by `K.map f t`, with its source and target spelled in terms of `S.obj X` and `S.map f`. -/
+/-- The restriction map of `G` from `G(X, t)` to `G(Y, K(f)(t))`. -/
 noncomputable def summandRestriction (G : PresheafOfModules.{u} ((proj K).op ⋙ S))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (t : K.obj X) :
     presheafSummands K S G X t ⟶
@@ -88,8 +80,8 @@ noncomputable def summandRestriction (G : PresheafOfModules.{u} ((proj K).op ⋙
         (presheafSummands K S G Y (K.map f t)) :=
   G.map (eltHom K f t).op
 
-/-- The restriction maps of `directSumPresheaf`: the summand indexed by `t` is sent into the
-summand indexed by `K.map f t` by the restriction map of `G`. -/
+/-- The restriction map of `directSumPresheaf` along `f`: it sends the summand of `t` to that of
+`K(f)(t)` by the restriction map of `G`. -/
 noncomputable def presheafRestriction (G : PresheafOfModules.{u} ((proj K).op ⋙ S))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     (∐ presheafSummands K S G X) ⟶
@@ -99,7 +91,7 @@ noncomputable def presheafRestriction (G : PresheafOfModules.{u} ((proj K).op �
       (ModuleCat.restrictScalars (S.map f).hom).map
         (Sigma.ι (presheafSummands K S G Y) (K.map f t))
 
-/-- `presheafRestriction` precomposed with the inclusion of the summand indexed by `t`. -/
+/-- The map `presheafRestriction` on the summand of `t`. -/
 @[reassoc]
 lemma ι_comp_presheafRestriction (G : PresheafOfModules.{u} ((proj K).op ⋙ S))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (t : K.obj X) :
@@ -109,7 +101,7 @@ lemma ι_comp_presheafRestriction (G : PresheafOfModules.{u} ((proj K).op ⋙ S)
           (Sigma.ι (presheafSummands K S G Y) (K.map f t)) :=
   Sigma.ι_comp_desc _ _
 
-/-- `presheafRestriction` applied to an element of the summand indexed by `t`. -/
+/-- The map `presheafRestriction` on an element of the summand of `t`. -/
 @[simp]
 lemma presheafRestriction_ι_apply (G : PresheafOfModules.{u} ((proj K).op ⋙ S))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (t : K.obj X) (s : K.obj Y)
@@ -121,8 +113,7 @@ lemma presheafRestriction_ι_apply (G : PresheafOfModules.{u} ((proj K).op ⋙ S
   subst h
   exact congrArg (fun k => k x) (ι_comp_presheafRestriction K S G f t)
 
-/-- The presheaf of `S`-modules whose sections over `X` are the direct sum of the sections of
-`G` over all objects `(X, t)` of the site of elements of `K`. -/
+/-- The presheaf of modules with sections `⨁_{t ∈ K(X)} G(X, t)`. -/
 noncomputable def directSumPresheaf (G : PresheafOfModules.{u} ((proj K).op ⋙ S)) :
     PresheafOfModules.{u} S where
   obj X := ∐ presheafSummands K S G X
@@ -133,8 +124,7 @@ noncomputable def directSumPresheaf (G : PresheafOfModules.{u} ((proj K).op ⋙ 
       Sigma.ι (presheafSummands K S G X) t x
     rw [presheafRestriction_ι_apply K S G (𝟙 X) t t (by simp)]
     change Sigma.ι (presheafSummands K S G X) t (G.map (𝟙 _) x) = _
-    rw [G.map_id]
-    rfl
+    simp
   map_comp {X Y Z} f g := by
     apply Sigma.hom_ext; intro t; ext x
     change presheafRestriction K S G (f ≫ g)
@@ -150,21 +140,19 @@ noncomputable def directSumPresheaf (G : PresheafOfModules.{u} ((proj K).op ⋙ 
         Sigma.ι (presheafSummands K S G Z) (K.map g (K.map f t)) y)
       (G.map_comp_apply (eltHom K f t).op (eltHom K g (K.map f t)).op x)
 
-/-- Restriction of presheaves of modules along the projection of the site of elements, i.e.
-`j_K^*` at the level of presheaves. -/
+/-- Restriction of presheaves of modules along the projection of the site of elements. -/
 noncomputable abbrev restrictionFunctor :
     PresheafOfModules.{u} S ⥤ PresheafOfModules.{u} ((proj K).op ⋙ S) :=
   PresheafOfModules.pushforward (F := proj K) (𝟙 ((proj K).op ⋙ S))
 
-/-- The component of a map `α : G ⟶ j_K^* H` at the object `(X, t)` of the site of elements,
-with its source and target spelled as `presheafSummands K S G X t` and `H.obj X`. -/
+/-- The component `G(X, t) ⟶ H(X)` of a morphism from `G` to the restriction of `H`. -/
 noncomputable def descComponent {G : PresheafOfModules.{u} ((proj K).op ⋙ S)}
     {H : PresheafOfModules.{u} S} (α : G ⟶ (restrictionFunctor K S).obj H) (X : Cᵒᵖ)
     (t : K.obj X) : presheafSummands K S G X t ⟶ H.obj X :=
   α.app (op (elt K X t))
 
-/-- The canonical map from `G` to the restriction of `directSumPresheaf G`, given at the object
-`(X, t)` by the inclusion of the summand indexed by `t`. -/
+/-- The morphism from `G` to the restriction of `directSumPresheaf G`, the inclusion of the summand
+of `t` at `(X, t)`. -/
 noncomputable def directSumInclusion (G : PresheafOfModules.{u} ((proj K).op ⋙ S)) :
     G ⟶ (restrictionFunctor K S).obj (directSumPresheaf K S G) where
   app := fun x => Sigma.ι (presheafSummands K S G x.unop.unop.obj) x.unop.unop.val
@@ -173,10 +161,9 @@ noncomputable def directSumInclusion (G : PresheafOfModules.{u} ((proj K).op ⋙
     ext x
     change Sigma.ι (presheafSummands K S G Y) s (G.restrictₛₗ _ x) =
       presheafRestriction K S G g (Sigma.ι (presheafSummands K S G X) t x)
-    rw [presheafRestriction_ι_apply K S G g t s hg]
-    rfl
+    exact (presheafRestriction_ι_apply K S G g t s hg x).symm
 
-/-- The naturality square for the map out of the direct sum determined by `α`. -/
+/-- The maps `⨁_t G(X, t) ⟶ H(X)` induced by `α` commute with the restriction maps. -/
 lemma presheafRestriction_comp_desc
     {G : PresheafOfModules.{u} ((proj K).op ⋙ S)} {H : PresheafOfModules.{u} S}
     (α : G ⟶ (restrictionFunctor K S).obj H) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
@@ -188,7 +175,8 @@ lemma presheafRestriction_comp_desc
     Sigma.ι_comp_desc_assoc]
   exact α.naturality _
 
-/-- The map out of `directSumPresheaf G` determined by a map `G ⟶ j_K^* H`. -/
+/-- The morphism `directSumPresheaf G ⟶ H` that corresponds to a morphism from `G` to the
+restriction of `H`. -/
 noncomputable def directSumDesc
     {G : PresheafOfModules.{u} ((proj K).op ⋙ S)} {H : PresheafOfModules.{u} S}
     (α : G ⟶ (restrictionFunctor K S).obj H) : directSumPresheaf K S G ⟶ H where
@@ -197,35 +185,33 @@ noncomputable def directSumDesc
 
 variable [EssentiallySmall.{u} (K.Elements)ᵒᵖ]
 
-/-- Restriction of presheaves of modules along the projection of the site of elements has a left
-adjoint. -/
+/-- Restriction of presheaves of modules to the site of elements has a left adjoint. -/
 instance presheafRestrictionIsRightAdjoint :
     (PresheafOfModules.pushforward.{u} (F := proj K)
       (𝟙 ((proj K).op ⋙ S))).IsRightAdjoint :=
   PresheafOfModules.isRightAdjoint_pushforward_of_essentiallySmall.{u} _
 
-/-- The presheaf-level adjunction between extension by zero and restriction along the
-projection of the site of elements. -/
+/-- The adjunction between extension by zero and restriction of presheaves of modules. -/
 noncomputable abbrev restrictionAdjunction :=
   PresheafOfModules.pullbackPushforwardAdjunction.{u} (F := proj K)
     (R := S) (S := (proj K).op ⋙ S) (𝟙 ((proj K).op ⋙ S))
 
-/-- The comparison map from the direct-sum presheaf to the presheaf-level pullback, induced by
-the unit of `restrictionAdjunction`. -/
+/-- The morphism from the direct sum presheaf to the pullback of `G`, induced by the unit of the
+adjunction. -/
 noncomputable def directSumComparison (G : PresheafOfModules.{u} ((proj K).op ⋙ S)) :
     directSumPresheaf K S G ⟶ (PresheafOfModules.pullback
       (F := proj K) (𝟙 ((proj K).op ⋙ S))).obj G :=
   directSumDesc K S ((restrictionAdjunction K S).unit.app G)
 
-/-- The inverse comparison map, obtained from `directSumInclusion` by the universal property of
-the presheaf-level pullback. -/
+/-- The morphism from the pullback of `G` to the direct sum presheaf, induced by
+`directSumInclusion`. -/
 noncomputable def directSumComparisonInv (G : PresheafOfModules.{u} ((proj K).op ⋙ S)) :
     (PresheafOfModules.pullback
       (F := proj K) (𝟙 ((proj K).op ⋙ S))).obj G ⟶ directSumPresheaf K S G :=
   ((restrictionAdjunction K S).homEquiv G (directSumPresheaf K S G)).symm
     (directSumInclusion K S G)
 
-/-- The direct-sum presheaf is the presheaf-level pullback of `G` along the projection. -/
+/-- The direct sum presheaf is the pullback of `G` along the projection. -/
 noncomputable def directSumPresheafIso (G : PresheafOfModules.{u} ((proj K).op ⋙ S)) :
     directSumPresheaf K S G ≅ (PresheafOfModules.pullback
       (F := proj K) (𝟙 ((proj K).op ⋙ S))).obj G where
@@ -262,12 +248,11 @@ section Sheaves
 variable (J : GrothendieckTopology C) (JD : GrothendieckTopology (K.Elements)ᵒᵖ)
   (R : Sheaf J RingCat.{u}) [(proj K).IsContinuous JD J]
 
-/-- The structure sheaf of the site of elements: the restriction of `R` along the projection. -/
+/-- The restriction of `R` to the site of elements. -/
 abbrev restrictedRingSheaf : Sheaf JD RingCat.{u} :=
   ((proj K).sheafPushforwardContinuous RingCat.{u} JD J).obj R
 
-/-- Restriction of presheaves of modules along the projection of the site of elements, along the
-identity of the underlying presheaf of `restrictedRingSheaf K J JD R`, has a left adjoint. -/
+/-- Restriction of presheaves of modules over the underlying presheaf of `R` has a left adjoint. -/
 instance presheafRestrictionSheafIsRightAdjoint :
     (PresheafOfModules.pushforward.{u} (F := proj K) (R := R.obj)
       (S := (restrictedRingSheaf K J JD R).obj)
@@ -276,15 +261,12 @@ instance presheafRestrictionSheafIsRightAdjoint :
           (restrictedRingSheaf K J JD R)).hom).IsRightAdjoint :=
   presheafRestrictionIsRightAdjoint K R.obj
 
-/-- The family of modules indexed by the sections of `K` over `V`, for a sheaf of modules on the
-site of elements. -/
+/-- The modules `G(V, t)`, for `t ∈ K(V)` and a sheaf of modules `G`. -/
 abbrev extensionByZeroSummands (G : SheafOfModules.{u} (restrictedRingSheaf K J JD R))
     (V : C) : K.obj (op V) → ModuleCat (R.obj.obj (op V)) :=
   fun t => G.val.obj (op (elt K (op V) t))
 
-/-- The presheaf whose sheafification is extension by zero has over `V` the direct sum of the
-sections of `G` at the objects `(V, t)` of the site of elements, over all sections `t` of `K`
-over `V`. -/
+/-- The sections over `V` of the presheaf-level pullback of `G` are `⨁_{t ∈ K(V)} G(V, t)`. -/
 @[stacks 03DI "for the site of elements of a presheaf of sets"]
 noncomputable def extensionByZeroPresheafSectionIso
     (G : SheafOfModules.{u} (restrictedRingSheaf K J JD R)) (V : C) :
@@ -312,8 +294,9 @@ noncomputable def extensionByZeroPresheafSectionIso
     infer_instance
   exact (asIso comparison).symm
 
-/-- The direct-sum comparison is the canonical one: on the summand indexed by the section `t`,
-its inverse is the unit of the presheaf adjunction at `(V, t)`. -/
+/-- On the summand of `t`, the inverse of `extensionByZeroPresheafSectionIso` is the unit of the
+adjunction at `(V, t)`. The equality is heterogeneous, since the two rings of sections are equal by
+definition only. -/
 theorem extensionByZeroPresheafSectionIso_inv_ι
     (G : SheafOfModules.{u} (restrictedRingSheaf K J JD R)) (V : C) (t : K.obj (op V)) :
     HEq (Limits.Sigma.ι (extensionByZeroSummands K J JD R G V) t ≫
@@ -335,8 +318,8 @@ theorem extensionByZeroPresheafSectionIso_inv_ι
 variable [HasWeakSheafify J AddCommGrpCat.{u}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- Restriction of sheaves of modules along the projection of the site of elements has a left
-adjoint, namely extension by zero. -/
+/-- Restriction of sheaves of modules to the site of elements has a left adjoint, the extension by
+zero. -/
 instance sheafRestrictionIsRightAdjoint :
     (SheafOfModules.pushforward.{u} (F := proj K)
       (𝟙 (restrictedRingSheaf K J JD R) :
@@ -346,9 +329,7 @@ instance sheafRestrictionIsRightAdjoint :
     (F := proj K) (𝟙 (restrictedRingSheaf K J JD R) :
       (restrictedRingSheaf K J JD R) ⟶ (restrictedRingSheaf K J JD R))).isRightAdjoint
 
-/-- The map of direct sums induced on the sections over `V` of the extension-by-zero presheaf by
-a map `f : G ⟶ H` of sheaves of modules on the site of elements: on the summand indexed by the
-section `t` it is the component of `f` at `(V, t)`. -/
+/-- The direct sum over `t ∈ K(V)` of the components of `f` at `(V, t)`. -/
 noncomputable def extensionByZeroSummandsMap
     {G H : SheafOfModules.{u} (restrictedRingSheaf K J JD R)} (f : G ⟶ H) (V : C) :
     (∐ extensionByZeroSummands K J JD R G V) ⟶ (∐ extensionByZeroSummands K J JD R H V) :=
@@ -360,20 +341,32 @@ noncomputable def extensionByZeroSummandsMap
 
 omit [EssentiallySmall.{u} (K.Elements)ᵒᵖ] [HasWeakSheafify J AddCommGrpCat.{u}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- `extensionByZeroSummandsMap` is a monomorphism as soon as `f` is. -/
+/-- If `f` is a monomorphism, then so is `extensionByZeroSummandsMap f`. -/
 lemma extensionByZeroSummandsMap_mono
     {G H : SheafOfModules.{u} (restrictedRingSheaf K J JD R)} (f : G ⟶ H) (V : C) [Mono f] :
     Mono (extensionByZeroSummandsMap K J JD R f V) := by
   have hval : Mono f.val := by
     change Mono ((SheafOfModules.forget (restrictedRingSheaf K J JD R)).map f)
     infer_instance
-  refine DCAG.Sites.ExtensionByZero.mono_sigmaMap _ fun t => ?_
+  refine DCAG.Sites.OverModules.mono_sigmaMap _ fun t => ?_
   exact (ModuleCat.mono_iff_injective _).2
     (PresheafOfModules.injective_of_mono f.val (op (elt K (op V) t)))
 
+omit [EssentiallySmall.{u} (K.Elements)ᵒᵖ] [HasWeakSheafify J AddCommGrpCat.{u}]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
+/-- The map `extensionByZeroSummandsMap f` on a summand. -/
+lemma ι_extensionByZeroSummandsMap
+    {G H : SheafOfModules.{u} (restrictedRingSheaf K J JD R)} (f : G ⟶ H) (V : C)
+    (t : K.obj (op V)) :
+    Sigma.ι (extensionByZeroSummands K J JD R G V) t ≫ extensionByZeroSummandsMap K J JD R f V =
+      (f.val.app (op (elt K (op V) t)) :
+        extensionByZeroSummands K J JD R G V t ⟶ extensionByZeroSummands K J JD R H V t) ≫
+      Sigma.ι (extensionByZeroSummands K J JD R H V) t :=
+  Limits.Sigma.ι_map (g := extensionByZeroSummands K J JD R G V)
+    (f := extensionByZeroSummands K J JD R H V) _ t
+
 omit [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- The direct-sum formula is natural in the sheaf of modules: the map induced by `f : G ⟶ H` on
-the sections of the extension-by-zero presheaf over `V` is `extensionByZeroSummandsMap`. -/
+/-- The isomorphism `extensionByZeroPresheafSectionIso` is natural in the sheaf of modules. -/
 lemma extensionByZeroSectionMap_naturality
     {G H : SheafOfModules.{u} (restrictedRingSheaf K J JD R)} (f : G ⟶ H) (V : C) :
     ((PresheafOfModules.pullback.{u} (F := proj K)
@@ -384,53 +377,33 @@ lemma extensionByZeroSectionMap_naturality
       (extensionByZeroPresheafSectionIso K J JD R H V).hom =
       (extensionByZeroPresheafSectionIso K J JD R G V).hom ≫
       extensionByZeroSummandsMap K J JD R f V := by
-  let eG := extensionByZeroPresheafSectionIso K J JD R G V
-  let eH := extensionByZeroPresheafSectionIso K J JD R H V
-  let P : PresheafOfModules (restrictedRingSheaf K J JD R).obj ⥤ PresheafOfModules R.obj :=
-    PresheafOfModules.pullback.{u} (F := proj K)
-      (R := R.obj) (S := (restrictedRingSheaf K J JD R).obj)
-      (𝟙 (restrictedRingSheaf K J JD R) :
-        (restrictedRingSheaf K J JD R) ⟶ (restrictedRingSheaf K J JD R)).hom
-  let adj : P ⊣ PresheafOfModules.pushforward.{u} (F := proj K)
-      (R := R.obj) (S := (restrictedRingSheaf K J JD R).obj)
-      (𝟙 (restrictedRingSheaf K J JD R) :
-        (restrictedRingSheaf K J JD R) ⟶ (restrictedRingSheaf K J JD R)).hom :=
-    PresheafOfModules.pullbackPushforwardAdjunction.{u}
-      (F := proj K) (R := R.obj) (S := (restrictedRingSheaf K J JD R).obj)
-      (𝟙 (restrictedRingSheaf K J JD R) :
-        (restrictedRingSheaf K J JD R) ⟶ (restrictedRingSheaf K J JD R)).hom
-  apply (Iso.inv_comp_eq eG).1
-  apply Sigma.hom_ext
-  intro t
+  let adj := PresheafOfModules.pullbackPushforwardAdjunction.{u}
+    (F := proj K) (R := R.obj) (S := (restrictedRingSheaf K J JD R).obj)
+    (𝟙 (restrictedRingSheaf K J JD R) :
+      (restrictedRingSheaf K J JD R) ⟶ (restrictedRingSheaf K J JD R)).hom
+  refine (Iso.inv_comp_eq _).1 (Sigma.hom_ext _ _ fun t => ?_)
   have hG' := eq_of_heq (extensionByZeroPresheafSectionIso_inv_ι K J JD R G V t)
   have hH' := eq_of_heq (extensionByZeroPresheafSectionIso_inv_ι K J JD R H V t)
   have hnat' :
-      ((adj.unit.app G.val).app (op (elt K (op V) t))) ≫ (P.map f.val).app (op V) =
+      ((adj.unit.app G.val).app (op (elt K (op V) t))) ≫
+          ((PresheafOfModules.pullback _).map f.val).app (op V) =
         f.val.app (op (elt K (op V) t)) ≫ ((adj.unit.app H.val).app (op (elt K (op V) t))) :=
     (congrArg (fun g => g.app (op (elt K (op V) t))) (adj.unit.naturality f.val)).symm
-  have hUnit : ((adj.unit.app H.val).app (op (elt K (op V) t))) ≫ eH.hom =
+  have hUnit : ((adj.unit.app H.val).app (op (elt K (op V) t))) ≫
+        (extensionByZeroPresheafSectionIso K J JD R H V).hom =
       Sigma.ι (extensionByZeroSummands K J JD R H V) t :=
-    ((Iso.comp_inv_eq eH).1 hH').symm
-  have hι : (f.val.app (op (elt K (op V) t)) :
-        extensionByZeroSummands K J JD R G V t ⟶ extensionByZeroSummands K J JD R H V t) ≫
-      Sigma.ι (extensionByZeroSummands K J JD R H V) t =
-      Sigma.ι (extensionByZeroSummands K J JD R G V) t ≫
-        extensionByZeroSummandsMap K J JD R f V :=
-    (Limits.Sigma.ι_map (g := extensionByZeroSummands K J JD R G V)
-      (f := extensionByZeroSummands K J JD R H V)
-      (fun s => (f.val.app (op (elt K (op V) s)) :
-        extensionByZeroSummands K J JD R G V s ⟶
-          extensionByZeroSummands K J JD R H V s)) t).symm
+    ((Iso.comp_inv_eq _).1 hH').symm
+  have hι := (ι_extensionByZeroSummandsMap K J JD R f V t).symm
   exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (fun x => x ≫ ((P.map f.val).app (op V) ≫ eH.hom)) hG').trans
+    ((congrArg (· ≫ _) hG').trans
       ((Category.assoc _ _ _).symm.trans
-        ((congrArg (fun x => x ≫ eH.hom) hnat').trans
+        ((congrArg (· ≫ _) hnat').trans
           ((Category.assoc _ _ _).trans
-            ((congrArg (fun x => f.val.app (op (elt K (op V) t)) ≫ x) hUnit).trans hι)))))
+            ((congrArg (_ ≫ ·) hUnit).trans hι)))))
 
 variable [EssentiallySmall.{u} C]
 
-/-- Extension by zero along the projection of the site of elements preserves monomorphisms. -/
+/-- Extension by zero from the site of elements preserves monomorphisms. -/
 @[stacks 03DJ "for the site of elements of a presheaf of sets, monomorphisms"]
 lemma extensionByZero_preservesMonomorphisms :
     Functor.PreservesMonomorphisms (SheafOfModules.pullback.{u}
@@ -439,60 +412,27 @@ lemma extensionByZero_preservesMonomorphisms :
   have := presheafRestrictionIsRightAdjoint K R.obj
   have : HasSheafify J AddCommGrpCat.{u} :=
     hasSheafifyEssentiallySmallSite.{u} J AddCommGrpCat.{u}
-  constructor
-  intro G H f hf
+  refine ⟨fun {G H} f hf => ((MorphismProperty.monomorphisms _).arrow_mk_iso_iff
+    (Arrow.isoOfNatIso (SheafOfModules.pullbackIso (𝟙 (restrictedRingSheaf K J JD R)))
+      (Arrow.mk f))).2 ?_⟩
   have hP : Mono ((PresheafOfModules.pullback.{u} (F := proj K)
       (R := R.obj) (S := (restrictedRingSheaf K J JD R).obj)
       (𝟙 (restrictedRingSheaf K J JD R) :
         (restrictedRingSheaf K J JD R) ⟶ (restrictedRingSheaf K J JD R)).hom).map f.val) := by
-    apply PresheafOfModules.mono_of_injective
-    intro X
-    let V := unop X
+    refine PresheafOfModules.mono_of_injective fun X => ?_
     rw [← ModuleCat.mono_iff_injective]
-    have hcomp :
-        ((PresheafOfModules.pullback.{u} (F := proj K)
-          (R := R.obj) (S := (restrictedRingSheaf K J JD R).obj)
-          (𝟙 (restrictedRingSheaf K J JD R) :
-            (restrictedRingSheaf K J JD R) ⟶
-              (restrictedRingSheaf K J JD R)).hom).map f.val).app (op V) =
-        ((extensionByZeroPresheafSectionIso K J JD R G V).hom ≫
-          extensionByZeroSummandsMap K J JD R f V) ≫
-            (extensionByZeroPresheafSectionIso K J JD R H V).inv :=
-      (Iso.eq_comp_inv _).2 (extensionByZeroSectionMap_naturality K J JD R f V)
+    refine ((Iso.eq_comp_inv _).2
+      (extensionByZeroSectionMap_naturality K J JD R f X.unop)).symm ▸ ?_
     have : Mono f := hf
-    have := extensionByZeroSummandsMap_mono K J JD R f V
-    rw [hcomp]
+    have := extensionByZeroSummandsMap_mono K J JD R f X.unop
     infer_instance
-  let e := SheafOfModules.pullbackIso (𝟙 (restrictedRingSheaf K J JD R))
-  have hcomp : Mono ((SheafOfModules.forget (restrictedRingSheaf K J JD R) ⋙
-      PresheafOfModules.pullback.{u} (F := proj K)
-        (R := R.obj) (S := (restrictedRingSheaf K J JD R).obj)
-        (𝟙 (restrictedRingSheaf K J JD R) :
-          (restrictedRingSheaf K J JD R) ⟶ (restrictedRingSheaf K J JD R)).hom ⋙
-      PresheafOfModules.sheafification (𝟙 R.obj)).map f) := by
-    change Mono ((PresheafOfModules.sheafification (𝟙 R.obj)).map
-      ((PresheafOfModules.pullback.{u} (F := proj K)
-        (R := R.obj) (S := (restrictedRingSheaf K J JD R).obj)
-        (𝟙 (restrictedRingSheaf K J JD R) :
-          (restrictedRingSheaf K J JD R) ⟶ (restrictedRingSheaf K J JD R)).hom).map f.val))
-    infer_instance
-  have hmap : (SheafOfModules.pullback.{u} (F := proj K)
+  exact inferInstanceAs (Mono ((PresheafOfModules.sheafification (𝟙 R.obj)).map
+    ((PresheafOfModules.pullback.{u} (F := proj K)
+      (R := R.obj) (S := (restrictedRingSheaf K J JD R).obj)
       (𝟙 (restrictedRingSheaf K J JD R) :
-        (restrictedRingSheaf K J JD R) ⟶ (restrictedRingSheaf K J JD R))).map f =
-      (e.app G).hom ≫ ((SheafOfModules.forget (restrictedRingSheaf K J JD R) ⋙
-        PresheafOfModules.pullback.{u} (F := proj K)
-          (R := R.obj) (S := (restrictedRingSheaf K J JD R).obj)
-          (𝟙 (restrictedRingSheaf K J JD R) :
-            (restrictedRingSheaf K J JD R) ⟶ (restrictedRingSheaf K J JD R)).hom ⋙
-        PresheafOfModules.sheafification (𝟙 R.obj)).map f) ≫ (e.app H).inv := by
-    apply (cancel_mono (e.app H).hom).1
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    exact e.hom.naturality f
-  rw [hmap]
-  infer_instance
+        (restrictedRingSheaf K J JD R) ⟶ (restrictedRingSheaf K J JD R)).hom).map f.val)))
 
-/-- Restriction of sheaves of modules along the projection of the site of elements preserves
-injective objects. -/
+/-- Restriction of sheaves of modules to the site of elements preserves injective objects. -/
 @[stacks 03F3 "part (1), for the site of elements of a presheaf of sets",
   sga "4 V 4.11" "1) injective case", sga "4 V 2.3.2" "more general"]
 theorem preservesInjectiveObjects_pushforward_proj :

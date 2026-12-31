@@ -53,7 +53,7 @@ import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImageFlatBaseChange
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InverseImageSliceTensor
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectRetract
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Perfect.RelativeSubcategory
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfectCanonical
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedQuasicoherentDerived
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
 import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
@@ -97,8 +97,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 section GenericFibre
 
@@ -179,7 +177,7 @@ theorem ex_generic_elliptic_fibration_integers {η : (⊤_ Scheme.{u} : Scheme.{
   obtain rfl : η = genericPoint (⊤_ Scheme.{u}) := hη.eq (genericPoint_spec _)
   let p : (Over.mk (⟨f⟩ : B.obj hBY ⟶ B.obj B.contains_terminal) :
     BigFppfOver B _ B.contains_terminal) ⟶
-    AlgebraicGeometry.BigFppfOver.terminalObj B _ B.contains_terminal :=
+    AlgebraicSpace.baseObject B _ B.contains_terminal :=
     Over.homMk ⟨f⟩ (Category.comp_id _)
   have : IsProper ((BigFppfOver.toScheme B _ B.contains_terminal).map p) := ‹IsProper f›
   have : Flat ((BigFppfOver.toScheme B _ B.contains_terminal).map p) := ‹Flat f›

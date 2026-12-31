@@ -2,52 +2,74 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AdmissibleBlowupSeparationLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.EtalePullbackComponents
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.WeilDivisor
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.PreimagePointSet
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.AdmissibleBlowupSeparation
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupAffineChartRees
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupExistence
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupAnyCentre
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ReesProjBaseChangeComposition
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedReduced
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FinitePresentationDescent
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleLocalRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedImmersionFinitePresentation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedImmersions
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RelativeDimension
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ChartIdealSheafPreimage
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationComposition
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ZeroScheme
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleOpenOnPoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvariantSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SurjectivePoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleGeometricPointCriterion
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Chow.IntegralClosedSubspaceMaps
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartSchemePoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianPoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StalkIndependenceOfGeometricPoint
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.WeaklyAssociatedFieldExtension
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Functoriality
+public import Preliminaries.CommutativeAlgebra.TensorProduct.LocalAlgebra
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import SchemeTheory.Descent.AssociatedModule.ObjectRestriction
+public import SchemeTheory.Descent.AssociatedModule.OpenRestriction
+public import SchemeTheory.Descent.AssociatedModule.Quasicoherence
+public import SchemeTheory.Descent.FpqcHomSheafRefinement
+public import SchemeTheory.Divisors.AdmissibleDominating
 public import SchemeTheory.Divisors.AdmissibleSeparation
-public import SchemeTheory.Divisors.ReesComparison
-public import SchemeTheory.Divisors.ReesSituationComparison
+public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
+public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import SchemeTheory.Divisors.ReesAlgebra.Proper
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FinitePresentationDescent.BaseChange
 
 /-!
-# The blowup in a sum of two ideals with nilpotent product splits, étale locally
+# The intersection of two closed subspaces, on a chart
 
-Let `X` be an algebraic space over a scheme `S`, let `Z₁, Z₂ ⊆ X` be closed subspaces whose sets
-of points cover `|X|`, and let `b : X' ⟶ X` be the blowup of `X` in their scheme-theoretic
-intersection `Z₁ ∩ Z₂`.  On an étale scheme chart `V ⟶ X` the two closed subspaces are cut out
-by sheaves of ideals `ℐ₁`, `ℐ₂` whose product is locally nilpotent, the intersection by
-`ℐ₁ + ℐ₂`, and the base change `V ×_X X'` is the scheme blowup of `V` in `ℐ₁ + ℐ₂`, which splits
-into two disjoint open pieces by the scheme case of Stacks 080P.
+On a scheme chart of an algebraic space the intersection of two closed subspaces is cut out by the
+sum of their ideals, and the support of the ideal of a closed subspace is the inverse image of its
+points.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.ker_rep_snd_inf`: on a scheme chart the sheaf of ideals cut out by
-  the intersection of two closed subspaces is the sum of the two sheaves of ideals.
-* `AlgebraicGeometry.Space.subspacePointSet_inf`: the points of the intersection of two closed
-  subspaces are the common points.
-* `AlgebraicGeometry.Space.isFinitePresentation_inf`: the intersection of two finitely
-  presented closed subspaces is finitely presented.
+* `AlgebraicGeometry.Space.ker_rep_snd_inf`: the ideal of an intersection on a chart is the sum of
+  the ideals.
+* `AlgebraicGeometry.Space.mem_support_ker_rep_snd_iff`: the support of the ideal of a closed
+  subspace on a chart.
+* `AlgebraicGeometry.Space.subspacePointSet_inf`: the points of an intersection are the common
+  points.
+* `AlgebraicGeometry.Space.isFinitePresentation_inf`: the intersection of two closed subspaces of
+  finite presentation is of finite presentation.
 
 ## References
 
 * [Stacks Project, Tag 086F](https://stacks.math.columbia.edu/tag/086F)
-* [Stacks Project, Tag 080P](https://stacks.math.columbia.edu/tag/080P)
-* [Stacks Project, Tag 085R](https://stacks.math.columbia.edu/tag/085R)
 * [Stacks Project, Tag 0CYZ](https://stacks.math.columbia.edu/tag/0CYZ)
 -/
 
@@ -57,14 +79,11 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-/-! ### Closed subschemes cut out by ideal sheaves -/
-
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}}
 
-/-- A morphism factors through the closed subscheme cut out by `I` exactly when `I` lies in its
-kernel. -/
+/-- A morphism factors through the closed subscheme of `I` exactly when `I` lies in its kernel. -/
 theorem factors_mk_subschemeι_iff (I : X.IdealSheafData) {T : Scheme.{u}} (f : T ⟶ X) :
     (Subobject.mk I.subschemeι).Factors f ↔ I ≤ f.ker := by
   constructor
@@ -80,7 +99,7 @@ theorem factors_mk_subschemeι_iff (I : X.IdealSheafData) {T : Scheme.{u}} (f : 
     rw [← _root_.AlgebraicGeometry.IsClosedImmersion.lift_fac I.subschemeι f hI]
     exact Subobject.factors_of_factors_right _ (Subobject.mk_factors_self _)
 
-/-- Two ideal sheaves cutting out the same subobject are equal. -/
+/-- Two ideal sheaves with the same closed subscheme are equal. -/
 theorem eq_of_mk_subschemeι_eq {I J : X.IdealSheafData}
     (h : Subobject.mk I.subschemeι = Subobject.mk J.subschemeι) : I = J := by
   refine le_antisymm ?_ ?_
@@ -89,7 +108,7 @@ theorem eq_of_mk_subschemeι_eq {I J : X.IdealSheafData}
   · rw [← I.ker_subschemeι, ← factors_mk_subschemeι_iff, ← h]
     exact Subobject.mk_factors_self _
 
-/-- A closed immersion and the closed subscheme cut out by its kernel are the same subobject. -/
+/-- A closed immersion and the closed subscheme of its kernel are the same subobject. -/
 theorem mk_ker_subschemeι {Y : Scheme.{u}} (f : Y ⟶ X)
     [_root_.AlgebraicGeometry.IsClosedImmersion f] :
     Subobject.mk f.ker.subschemeι = Subobject.mk f :=
@@ -103,20 +122,16 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/-! ### The blowup in a sum splits, read on the relative `Proj` -/
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Closed subspaces read on a scheme chart -/
-
-/-- The functor of points of a subscheme cut out by the sum of two ideal sheaves is the
-intersection of the two functors of points. -/
+/-- The functor of points of the closed subscheme of a sum of two ideal sheaves is the intersection
+of their functors of points. -/
 theorem subschemePoints_mk_sup_subschemeι {U : BigFppfOver B S hS}
     (I J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData) :
     subschemePoints B S hS (Subobject.mk (I ⊔ J).subschemeι) =
       subschemePoints B S hS (Subobject.mk I.subschemeι) ⊓
         subschemePoints B S hS (Subobject.mk J.subschemeι) := by
-  refine le_antisymm (fun T f hf => ?_) (fun T f hf => ?_)
+  refine le_antisymm (fun T f hf ↦ ?_) (fun T f hf ↦ ?_)
   · rw [mem_subschemePoints_iff, Scheme.IdealSheafData.factors_mk_subschemeι_iff,
       sup_le_iff] at hf
     exact ⟨(mem_subschemePoints_iff B S hS f).2
@@ -127,8 +142,9 @@ theorem subschemePoints_mk_sup_subschemeι {U : BigFppfOver B S hS}
     rw [mem_subschemePoints_iff, Scheme.IdealSheafData.factors_mk_subschemeι_iff] at h₁ h₂ ⊢
     exact sup_le h₁ h₂
 
-/-- The functor of points of the closed subscheme of a scheme chart `b : V ⟶ X` cut out by the
-kernel of the base change of a closed immersion `Z ⟶ X` is the inverse image of `Z`. -/
+/-- Let `Z ⟶ X` be a closed immersion and `b : V ⟶ X` a morphism from a scheme.  The functor of
+points of the closed subscheme of `V` cut out by the kernel of `Z ×_X V ⟶ V` is the inverse image of
+`Z`. -/
 theorem subschemePoints_mk_ker_rep_snd {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (Z : Subfunctor X)
     (hZ : IsClosedImmersion B S hS Z.ι) {V : BigFppfOver B S hS} (b : yoneda.obj V ⟶ X) :
     subschemePoints B S hS (Subobject.mk
@@ -140,16 +156,14 @@ theorem subschemePoints_mk_ker_rep_snd {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
       (Subobject.underlyingIso_arrow _),
     range_yoneda_snd_eq_preimage]
 
-/-- The arrow of the subobject cut out by an ideal sheaf is an immersion. -/
+/-- The arrow of the subobject of an ideal sheaf is an immersion. -/
 private theorem isImmersion_arrow_mk_subschemeι {Y : Scheme.{u}} (K : Y.IdealSheafData) :
     AlgebraicGeometry.IsImmersion (Subobject.mk K.subschemeι).arrow := by
   rw [← Subobject.underlyingIso_hom_comp_eq_mk]
   infer_instance
 
-/-- **On a scheme chart, the intersection of two closed subspaces is cut out by the sum of the
-two sheaves of ideals.**  For closed subspaces `Z₁, Z₂ ⊆ X` and a morphism `b : V ⟶ X` from a
-scheme of the site, the kernel of the base change of `Z₁ ∩ Z₂ ⟶ X` along `b` is the sum of the
-kernels of the base changes of `Z₁ ⟶ X` and `Z₂ ⟶ X`. -/
+/-- Let `Z₁` and `Z₂` be closed subspaces of `X` and `b : V ⟶ X` a morphism from a scheme.  The
+ideal of `Z₁ ∩ Z₂` on `V` is the sum of the ideals of `Z₁` and `Z₂`. -/
 theorem ker_rep_snd_inf {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (Z₁ Z₂ : Subfunctor X)
     (h₁ : IsClosedImmersion B S hS Z₁.ι) (h₂ : IsClosedImmersion B S hS Z₂.ι)
     (h : IsClosedImmersion B S hS (Z₁ ⊓ Z₂).ι) {V : BigFppfOver B S hS}
@@ -163,10 +177,8 @@ theorem ker_rep_snd_inf {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (Z₁ Z₂ :
     subschemePoints_mk_ker_rep_snd B S hS Z₁ h₁ b, subschemePoints_mk_ker_rep_snd B S hS Z₂ h₂ b]
   rfl
 
-/-- **The support of the kernel of a closed subspace on a scheme chart is the inverse image of
-its points.**  For a closed immersion `Z ⟶ X` and a morphism `b : V ⟶ X` from a scheme of the
-site, a point of `V` lies in the support of the kernel of the base change of `Z ⟶ X` exactly
-when its image in `|X|` is a point of `Z`. -/
+/-- Let `Z` be a closed subspace of `X` and `b : V ⟶ X` a morphism from a scheme.  A point of `V`
+lies in the support of the ideal of `Z` on `V` exactly when its image is a point of `Z`. -/
 theorem mem_support_ker_rep_snd_iff {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (Z : Subfunctor X)
     (hZ : IsClosedImmersion B S hS Z.ι) {V : BigFppfOver B S hS} (b : yoneda.obj V ⟶ X)
     (v : points B S hS (yoneda.obj V)) :
@@ -193,23 +205,20 @@ theorem mem_support_ker_rep_snd_iff {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} 
     refine ⟨pointsToScheme B S hS _ w, ?_⟩
     rw [← pointsToScheme_pointsMap_yoneda, hw₂]
 
-/-! ### The intersection of two closed subspaces -/
-
-/-- **The points of the intersection of two subfunctors are the common points.** -/
+/-- The points of the intersection of two subfunctors are the common points. -/
 theorem subspacePointSet_inf {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (Z₁ Z₂ : Subfunctor X) :
     subspacePointSet B S hS X (Z₁ ⊓ Z₂) =
       subspacePointSet B S hS X Z₁ ∩ subspacePointSet B S hS X Z₂ := by
-  refine Set.Subset.antisymm (fun x hx => ⟨range_pointsMap_ι_le B S hS inf_le_left hx,
-    range_pointsMap_ι_le B S hS inf_le_right hx⟩) ?_
+  refine Set.Subset.antisymm (fun x hx ↦ ⟨range_pointsMap_ι_subset_of_le B S hS inf_le_left hx,
+    range_pointsMap_ι_subset_of_le B S hS inf_le_right hx⟩) ?_
   rintro x ⟨⟨p₁, rfl⟩, ⟨p₂, hp₂⟩⟩
   have hsq := Subfunctor.isPullback_inf Z₁ Z₂
   obtain ⟨w, -, hw₁⟩ := exists_points_of_isPullback B S hS hsq p₂ p₁ hp₂
   refine ⟨w, ?_⟩
   rw [← Subfunctor.homOfLe_ι (inf_le_left : Z₁ ⊓ Z₂ ≤ Z₁), pointsMap_comp_apply, hw₁]
 
-/-- **The intersection of two closed subspaces, the second of which is finitely presented, is
-finitely presented over the first.**  Its inclusion into the first is a base change of the
-inclusion of the second. -/
+/-- If the closed subspace `Z₂` is of finite presentation, then `Z₁ ∩ Z₂` is of finite presentation
+over `Z₁`. -/
 theorem isFinitePresentation_homOfLe_inf_left {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (Z₁ Z₂ : Subfunctor X) (h₁ : IsClosedSubspace B S hS Z₁)
     (h₂ : IsClosedSubspace B S hS Z₂) (h : IsClosedSubspace B S hS (Z₁ ⊓ Z₂))
@@ -218,7 +227,7 @@ theorem isFinitePresentation_homOfLe_inf_left {X : (BigFppfOver B S hS)ᵒᵖ �
   isFinitePresentation_of_isPullback B S hS h.1 h₂.1 h₁.1 hX (Subfunctor.isPullback_inf Z₁ Z₂)
     hf₂
 
-/-- **The intersection of two finitely presented closed subspaces is finitely presented.** -/
+/-- The intersection of two closed subspaces of finite presentation is of finite presentation. -/
 theorem isFinitePresentation_inf {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (Z₁ Z₂ : Subfunctor X) (h₁ : IsClosedSubspace B S hS Z₁)
     (h₂ : IsClosedSubspace B S hS Z₂) (h : IsClosedSubspace B S hS (Z₁ ⊓ Z₂))

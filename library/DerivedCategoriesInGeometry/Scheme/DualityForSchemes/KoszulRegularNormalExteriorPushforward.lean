@@ -2,64 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/KoszulRegularNormalExteriorPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ClosedImmersionTwistedInverseImageLocallySmall
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulRegularDerivedDual
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulRegularNormalExterior
-public import Preliminaries.ModulesOnSites.Sheaf.EpiImageSubsheaf
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ClosedImmersionRightAdjointSheafHom
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulRegularDerivedDual
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
 public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExteriorAlgebraContinuous
-public import Preliminaries.SheavesOfModules.ClosedPushforward.Basic
-public import Preliminaries.SheavesOfModules.Sheaves.Functors.Module.ExactSupportInternalHom
-public import SchemeTheory.Divisors.OpenIndependence
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.NormalSheaf
+public import SchemeTheory.MorphismsOfSchemes.AffineSpaceImmersion.Projective
 import all SchemeTheory.Divisors.OpenIndependence
 
 /-!
 # The exterior algebra of the normal sheaf, pushed forward along a closed immersion
 
-Let `i : X ⟶ Y` be a closed immersion of schemes with defining ideal sheaf `𝓘 ⊆ 𝒪_Y`, and let
-`𝒩 = 𝓗om_{𝒪_X}(𝒞_{X/Y}, 𝒪_X)` be its normal sheaf. The normal sheaf of the ideal sheaf `𝓘` in
-the sense of [Stacks, Tag 0BQW], `𝓗om_{𝒪_Y}(𝓘/𝓘², 𝒪_Y/𝓘)`, is a sheaf of `𝒪_Y/𝓘`-modules, and
-[Stacks, Tag 0BQZ] is phrased with the exterior powers of it over `𝒪_Y/𝓘`; [Stacks, Tag 0BR0] is
-phrased with the exterior powers `⋀ⁿ𝒩` over `𝒪_X`. This file identifies the two: there is an
-exterior algebra over `𝒪_Y/𝓘` of the former whose pieces, read over `𝒪_Y`, are the `i_* ⋀ⁿ𝒩`.
-
-The proof has three steps.
-
-1. `𝒪_Y/𝓘 ≅ i_* 𝒪_X` as sheaves of rings, compatibly with the two maps out of `𝒪_Y`: the
-   comorphism is surjective with kernel `𝓘` (`DCAG.Sites.quotientRingSheafIso`).
-2. The pushforward of an exterior algebra along a closed embedding is an exterior algebra of the
-   pushforward. This is `SheafOfModules.ContinuousPushforward.isExteriorAlgebra_pushforward`,
-   which asks of the continuous functor `Opens.map i` only that pushforward commute with
-   sheafification. That functor is not cocontinuous, but along a closed embedding pushforward
-   still commutes with sheafification, every module over the structure sheaf having a single
-   section over the empty open.
-3. `𝓗om_{𝒪_Y}(𝓘/𝓘², 𝒪_Y/𝓘) ≅ i_* 𝒩` as `𝒪_Y`-modules: `𝓘/𝓘² ≅ i_* i^* 𝓘 = i_* 𝒞_{X/Y}`
-   because `𝓘/𝓘²` is annihilated by `𝓘` and `i^*` kills `𝓘² ⟶ 𝓘`, and then the underived form of
-   [Stacks, Tag 0E2I] computes `𝓗om_{𝒪_Y}(i_* 𝒞_{X/Y}, i_* 𝒪_X)`.
+Let `i : X ⟶ Y` be a closed immersion of schemes with ideal sheaf `𝓘 ⊆ 𝒪_Y` and normal sheaf
+`𝒩 = 𝓗om_{𝒪_X}(𝒞_{X/Y}, 𝒪_X)`. The normal sheaf `𝓗om_{𝒪_Y}(𝓘/𝓘², 𝒪_Y/𝓘)` of `𝓘` ([Stacks, Tag 0BQW])
+is `i_* 𝒩`, and its exterior powers over `𝒪_Y/𝓘 ≅ i_* 𝒪_X` are the `i_* ⋀ⁿ𝒩`.
 
 ## Main definitions
 
 * `DCAG.Duality.KoszulRegular.quotientRingSheafRingIso`: `𝒪_Y/𝓘 ≅ i_* 𝒪_X`.
 * `DCAG.Duality.KoszulRegular.idealQuotientBySquareIsoPushforward`: `𝓘/𝓘² ≅ i_* i^* 𝓘`.
-* `DCAG.Duality.KoszulRegular.normalSheafOfIdealSheafIsoPushforward`: the normal sheaf of `𝓘`
-  is `i_* 𝒩`.
+* `DCAG.Duality.KoszulRegular.normalSheafOfIdealSheafIsoPushforward`: the normal sheaf of `𝓘` is
+  `i_* 𝒩`.
 * `SheafOfModules.restrictScalarsCompIso`: restriction of scalars along a composite.
 
 ## Main results
 
-* `DCAG.Duality.KoszulRegular.exists_exteriorAlgebra_pushforward_iso`: an exterior algebra
-  over `𝒪_Y/𝓘` of the normal sheaf of `𝓘` whose pieces, read over `𝒪_Y`, are the `i_* ⋀ⁿ𝒩`.
-* `isIso_pushforwardSheafifyHom_of_isClosedEmbedding`, in
-  `DCAG.SheafOfModules.PushforwardSheafification`: sheafification of presheaves of modules
-  commutes with pushforward along a closed embedding.
+* `DCAG.Duality.KoszulRegular.exists_exteriorAlgebra_pushforward_iso`: an exterior algebra over
+  `𝒪_Y/𝓘` of the normal sheaf of `𝓘` whose pieces, read over `𝒪_Y`, are the `i_* ⋀ⁿ𝒩`.
 * `SheafOfModules.GradedAlgebra.IsExteriorAlgebra.scalarRestrict_of_iso`: an exterior algebra
   restricted along an isomorphism of sheaves of rings is an exterior algebra.
 * `DCAG.Duality.idealSquareInclusion_comp_eq_zero` and
-  `DCAG.Duality.smul_idealQuotientBySquare_eq_zero`: a morphism out of `𝓘` into a module
-  annihilated by `𝓘` kills `𝓘²`, and `𝓘` annihilates `𝓘/𝓘²`.
+  `DCAG.Duality.smul_idealQuotientBySquare_eq_zero`: a morphism from `𝓘` to a module annihilated by
+  `𝓘` kills `𝓘²`, and `𝓘` annihilates `𝓘/𝓘²`.
 
 ## References
 
@@ -89,7 +75,7 @@ variable {X Y : TopCat.{u}} (f : X ⟶ Y) (hf : Topology.IsClosedEmbedding f)
   {F F' : (Opens X)ᵒᵖ ⥤ A} (φ : F ⟶ F')
 
 include hf in
-/-- Along a closed embedding `f`, every open neighbourhood of a point of the range in an open
+/-- Along a closed embedding `f`, every open neighborhood of a point of the range in an open
 `U` of the target contains the image-side open of a given open of the source: the open `W` of
 `X` lying in `f⁻¹ U` is `f⁻¹ V` for an open `V ≤ U` of `Y`. -/
 theorem _root_.TopologicalSpace.Opens.exists_map_obj_eq_of_isClosedEmbedding (U : Opens Y)
@@ -100,7 +86,7 @@ theorem _root_.TopologicalSpace.Opens.exists_map_obj_eq_of_isClosedEmbedding (U 
   ext x
   change x ∈ f ⁻¹' W' ∧ f x ∈ U ↔ x ∈ W
   rw [hW']
-  exact ⟨fun h => h.1, fun h => ⟨h, hW h⟩⟩
+  exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, hW h⟩⟩
 
 include hf in
 /-- The open complement of the closed range of a closed embedding, cut down to `U`, has empty
@@ -125,7 +111,7 @@ private theorem exists_map_mem_sieve_of_isClosedEmbedding (f : X ⟶ Y)
   rwa [Subsingleton.elim (eqToHom hVW ≫ g) ((Opens.map f).map (homOfLE hVU))] at h
 
 include hf in
-/-- **Pulling a locally surjective morphism of presheaves back along a closed embedding.**
+/-- Pulling a locally surjective morphism of presheaves back along a closed embedding.
 Restriction along `Opens.map f` is not cocontinuous for a closed embedding `f` — the empty
 covering of the empty open of `X` comes from no covering of a nonempty open disjoint from the
 range — so `Presheaf.isLocallySurjective_whisker` does not apply. Off the range one needs
@@ -149,7 +135,7 @@ theorem isLocallySurjective_whiskerLeft_opensMap_of_isClosedEmbedding
     exact hbot _ (TopologicalSpace.Opens.map_obj_inf_compl_range_eq_bot f hf U) _
 
 include hf in
-/-- **Pulling a locally injective morphism of presheaves back along a closed embedding.** As for
+/-- Pulling a locally injective morphism of presheaves back along a closed embedding. As for
 `isLocallySurjective_whiskerLeft_opensMap_of_isClosedEmbedding`, off the range one needs instead
 that the source has at most one section over the empty open, which holds for every presheaf of
 modules over a sheaf of rings. -/
@@ -191,7 +177,6 @@ end CategoryTheory.Presheaf
 
 namespace DCAG.SheafOfModules.PushforwardSheafification
 
-
 section ClosedEmbeddingSheafify
 
 variable {X Y : TopCat.{u}} (f : X ⟶ Y) (hf : Topology.IsClosedEmbedding f)
@@ -227,8 +212,8 @@ theorem isLocallySurjective_pushforwardToSheafify_of_isClosedEmbedding
     ((presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).obj P.presheaf).property
 
 include hf in
-/-- **Sheafification of presheaves of modules commutes with pushforward along a closed
-embedding.** This is `DCAG.SheafOfModules.PushforwardSheafification.isIso_pushforwardSheafifyHom`
+/-- Sheafification of presheaves of modules commutes with pushforward along a closed
+embedding. This is `DCAG.SheafOfModules.PushforwardSheafification.isIso_pushforwardSheafifyHom`
 for the functor `Opens.map f`, which is not cocontinuous; what replaces cocontinuity is that the
 structure sheaf, hence every module over it, has a single section over the empty open. -/
 theorem isIso_pushforwardSheafifyHom_of_isClosedEmbedding
@@ -256,10 +241,10 @@ def restrictScalarsCompIso {R₁ R₂ R₃ : Sheaf J RingCat.{t}} (f : R₁ ⟶ 
     (restrictScalars f).obj ((restrictScalars g).obj M) ≅ (restrictScalars h).obj M where
   hom := ⟨{ app X := (ModuleCat.restrictScalarsComp'App (f.hom.app X).hom (g.hom.app X).hom
               (h.hom.app X).hom (by rw [← hfg]; rfl) (M.val.obj X)).inv
-            naturality := fun _ => by ext; rfl }⟩
+            naturality := fun _ ↦ by ext; rfl }⟩
   inv := ⟨{ app X := (ModuleCat.restrictScalarsComp'App (f.hom.app X).hom (g.hom.app X).hom
               (h.hom.app X).hom (by rw [← hfg]; rfl) (M.val.obj X)).hom
-            naturality := fun _ => by ext; rfl }⟩
+            naturality := fun _ ↦ by ext; rfl }⟩
   hom_inv_id := by ext; rfl
   inv_hom_id := by ext; rfl
 
@@ -269,20 +254,20 @@ def restrictScalarsCompIsoOfCompEqId {R S : Sheaf J RingCat.{t}} (f : R ⟶ S) (
     (hfg : f ≫ g = 𝟙 R) (M : SheafOfModules.{w} R) :
     (restrictScalars f).obj ((restrictScalars g).obj M) ≅ M where
   hom := ⟨{ app X := (ModuleCat.restrictScalarsComp'App (f.hom.app X).hom (g.hom.app X).hom
-              (RingHom.id _) (congrArg (fun φ : R ⟶ R => (φ.hom.app X).hom) hfg).symm
+              (RingHom.id _) (congrArg (fun φ : R ⟶ R ↦ (φ.hom.app X).hom) hfg).symm
               (M.val.obj X)).inv ≫
               (ModuleCat.restrictScalarsId'App (RingHom.id _) rfl (M.val.obj X)).hom
-            naturality := fun _ => by ext; rfl }⟩
+            naturality := fun _ ↦ by ext; rfl }⟩
   inv := ⟨{ app X := (ModuleCat.restrictScalarsId'App (RingHom.id _) rfl (M.val.obj X)).inv ≫
               (ModuleCat.restrictScalarsComp'App (f.hom.app X).hom (g.hom.app X).hom
-              (RingHom.id _) (congrArg (fun φ : R ⟶ R => (φ.hom.app X).hom) hfg).symm
+              (RingHom.id _) (congrArg (fun φ : R ⟶ R ↦ (φ.hom.app X).hom) hfg).symm
               (M.val.obj X)).hom
-            naturality := fun _ => by ext; rfl }⟩
+            naturality := fun _ ↦ by ext; rfl }⟩
   hom_inv_id := by ext; rfl
   inv_hom_id := by ext; rfl
 
 open _root_.SheafOfModules.GradedAlgebra in
-/-- **The universal property of an exterior algebra crosses an isomorphism of sheaves of rings**,
+/-- The universal property of an exterior algebra crosses an isomorphism of sheaves of rings,
 in the direction which `SheafOfModules.GradedAlgebra.IsExteriorAlgebra.of_scalarRestrict` does
 not cover: restriction of scalars along an isomorphism `θ` carries an exterior algebra to an
 exterior algebra. It is `of_scalarRestrict` along `θ⁻¹`, once the twice-restricted algebra is
@@ -296,7 +281,7 @@ theorem GradedAlgebra.IsExteriorAlgebra.scalarRestrict_of_iso {R S : Sheaf J Rin
     { app n := (restrictScalarsCompIsoOfCompEqId θ.inv θ.hom θ.inv_hom_id (B.piece n)).inv
       map_mul _ _ _ _ _ := rfl
       map_one _ := rfl }
-  have : ∀ n, IsIso (U.app n) := fun n => Iso.isIso_inv _
+  have : ∀ n, IsIso (U.app n) := fun n ↦ Iso.isIso_inv _
   have h1 := IsUniversal.ofDegreewiseIso hB U
     ((squareZero_scalarRestrict_iff θ.inv _).2 ((squareZero_scalarRestrict_iff θ.hom _).2 hB.1) :
       SquareZero (genScalarRestrict θ.inv (genScalarRestrict θ.hom gen)))
@@ -311,7 +296,6 @@ theorem GradedAlgebra.IsExteriorAlgebra.scalarRestrict_of_iso {R S : Sheaf J Rin
 end ScalarRestrictIso
 
 end SheafOfModules
-
 
 namespace DCAG.Duality
 
@@ -375,19 +359,19 @@ def idealKernel {T : _root_.SheafOfModules.{u}
   isSheaf U s hs := by
     have hsI : s ∈ I.obj U := by
       refine I.isSheaf s (GrothendieckTopology.superset_covering _ ?_ hs)
-      exact fun V g hg => ((mem_idealKernelObj f _).1 hg).1
+      exact fun V g hg ↦ ((mem_idealKernelObj f _).1 hg).1
     have hT' : Presieve.IsSheaf (Opens.grothendieckTopology Y.carrier)
         (T.val.presheaf ⋙ forget AddCommGrpCat.{u}) :=
       (isSheaf_iff_isSheaf_of_type _ _).mp
         (GrothendieckTopology.HasSheafCompose.isSheaf _ T.isSheaf)
-    refine (mem_idealKernelObj f s).2 ⟨hsI, (hT' _ hs).isSeparatedFor.ext fun V g hg => ?_⟩
+    refine (mem_idealKernelObj f s).2 ⟨hsI, (hT' _ hs).isSeparatedFor.ext fun V g hg ↦ ?_⟩
     change T.val.map g.op (f.val.app U ⟨s, hsI⟩) = T.val.map g.op 0
     refine ((PresheafOfModules.naturality_apply f.val g.op ⟨s, hsI⟩).symm.trans ?_).trans
       (map_zero _).symm
     exact ((mem_idealKernelObj f _).1 hg).2
 
-/-- **A morphism out of a sheaf of ideals into a module it annihilates kills the square of the
-ideal.** The local sections of `ℐ` on which the morphism vanishes form a sheaf of ideals
+/-- A morphism out of a sheaf of ideals into a module it annihilates kills the square of the
+ideal. The local sections of `ℐ` on which the morphism vanishes form a sheaf of ideals
 containing every product of two local sections of `ℐ`, because `f(ab) = a f(b) = 0`; so it
 contains `ℐ²`. -/
 theorem idealSquareInclusion_comp_eq_zero
@@ -401,7 +385,7 @@ theorem idealSquareInclusion_comp_eq_zero
     (c : (idealSquare Y I).toSheafOfModules.val.obj U) :
     f.val.app U ((idealSquareInclusion Y I).val.app U c) = 0 := by
   have hle : idealSquare Y I ≤ idealKernel f :=
-    sInf_le fun U a b ha hb => (mem_idealKernelObj f (a * b)).2 ⟨(I.obj U).smul_mem a hb, by
+    sInf_le fun U a b ha hb ↦ (mem_idealKernelObj f (a * b)).2 ⟨(I.obj U).smul_mem a hb, by
       have h := (f.val.app U).hom.map_smul a ⟨b, hb⟩
       rwa [hT U a ha] at h⟩
   exact ((mem_idealKernelObj f _).1 (_root_.SheafOfModules.Submodule.le_iff.mp hle U c.2)).2
@@ -413,11 +397,11 @@ theorem mul_mem_idealSquare {U : (Opens Y.carrier)ᵒᵖ}
     (ha : a ∈ I.obj U) (hb : b ∈ I.obj U) :
     (show (_root_.SheafOfModules.unit (structureSheafRing Y)).val.obj U from a * b) ∈
       (idealSquare Y I).obj U := by
-  refine (Submodule.mem_iInf _).2 fun N => (Submodule.mem_iInf _).2 fun hN => ?_
+  refine (Submodule.mem_iInf _).2 fun N ↦ (Submodule.mem_iInf _).2 fun hN ↦ ?_
   obtain ⟨N', hN', rfl⟩ := hN
   exact hN' U a b ha hb
 
-/-- **A sheaf of ideals annihilates its conormal quotient `ℐ/ℐ²`.** A local section of `ℐ/ℐ²` is
+/-- A sheaf of ideals annihilates its conormal quotient `ℐ/ℐ²`. A local section of `ℐ/ℐ²` is
 locally the class of a section `t` of `ℐ`, the quotient map being an epimorphism of sheaves; a
 section `a` of `ℐ` then acts on it by the class of `at`, which lies in `ℐ²`. -/
 theorem smul_idealQuotientBySquare_eq_zero (U : (Opens Y.carrier)ᵒᵖ)
@@ -428,7 +412,7 @@ theorem smul_idealQuotientBySquare_eq_zero (U : (Opens Y.carrier)ᵒᵖ)
   have hπ := @DCAG.SheafOfModules.ImageSubsheaf.isLocallySurjective_of_epi _ _ _ _ _ _ _
     (cokernel.π (idealSquareInclusion Y I)) this
   refine (DCAG.SheafOfModules.isSheaf_forgetPresheaf (idealQuotientBySquare Y I) _
-    (hπ.imageSieve_mem (U := U.unop) m)).isSeparatedFor.ext fun V g hg => ?_
+    (hπ.imageSieve_mem (U := U.unop) m)).isSeparatedFor.ext fun V g hg ↦ ?_
   obtain ⟨t, ht⟩ := hg
   change (idealQuotientBySquare Y I).val.map g.op (a • m) =
     (idealQuotientBySquare Y I).val.map g.op 0
@@ -437,7 +421,7 @@ theorem smul_idealQuotientBySquare_eq_zero (U : (Opens Y.carrier)ᵒᵖ)
       (idealQuotientBySquare Y I).val.map g.op m := ht
   rw [← ht']
   refine (((cokernel.π (idealSquareInclusion Y I)).val.app (op V)).hom.map_smul _ t).symm.trans ?_
-  have hz := congrArg (fun φ => φ.val.app (op V)
+  have hz := congrArg (fun φ ↦ φ.val.app (op V)
     (⟨_, mul_mem_idealSquare Y I (I.toSubmodule.map g.op ha) t.2⟩ :
       (idealSquare Y I).toSheafOfModules.val.obj (op V)))
     (cokernel.condition (idealSquareInclusion Y I))
@@ -475,7 +459,7 @@ theorem ker_structureSheafPushforwardHom_app (V : (Opens Y)ᵒᵖ) :
   ext s
   exact Iff.rfl
 
-/-- **`𝒪_Y/𝓘 ≅ i_* 𝒪_X`** for the defining ideal sheaf `𝓘` of a closed immersion, as sheaves of
+/-- `𝒪_Y/𝓘 ≅ i_* 𝒪_X` for the defining ideal sheaf `𝓘` of a closed immersion, as sheaves of
 commutative rings on `Y`: the comorphism is surjective and its kernel is `𝓘`. -/
 def quotientRingSheafIsoPushforward :
     DCAG.Sites.quotientRingSheaf.{u, u, u} (definingIdealOfHom i) ≅
@@ -500,7 +484,7 @@ theorem quotientRingHom_comp_quotientRingSheafRingIso_hom :
       structureSheafHom (DCAG.Duality.closedQuotient i).i := by
   have h := DCAG.Sites.toQuotientRingSheaf_comp_quotientRingSheafDesc
     (structureSheafPushforwardHom i) (definingIdealOfHom i)
-    (fun V => (ker_structureSheafPushforwardHom_app i V).ge)
+    (fun V ↦ (ker_structureSheafPushforwardHom_app i V).ge)
   rw [← DCAG.Sites.quotientRingSheafIso_hom (structureSheafPushforwardHom i)
     (definingIdealOfHom i) (ker_structureSheafPushforwardHom_app i)] at h
   exact (Functor.map_comp _ _ _).symm.trans <| congrArg
@@ -516,7 +500,7 @@ theorem mem_kernelIdeal_of_mem_definingIdealOfHom {U : Opens Y}
   (SheafOfModules.unitToPushforwardObjUnit_val_app_apply _ _).symm.trans
     ((mem_definingIdealOfHom i U a).1 ha)
 
-/-- **The defining ideal sheaf kills every direct image** along the closed immersion: a section
+/-- The defining ideal sheaf kills every direct image along the closed immersion: a section
 `a` of `𝓘` acts on `i_* M` through its image in `i_* 𝒪_X`, which is zero. -/
 theorem smul_modulePushforward_eq_zero (M : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (U : Opens (DCAG.Duality.closedQuotient i).X)
@@ -541,16 +525,16 @@ instance isIso_unit_idealQuotientBySquare :
     ((mem_definingIdealOfHom i U a).2
       ((SheafOfModules.unitToPushforwardObjUnit_val_app_apply _ _).trans ha)) m
 
-/-- **The unit `𝓘 ⟶ i_* i^* 𝓘` kills `𝓘²`**: it is a morphism into a direct image, which `𝓘`
+/-- The unit `𝓘 ⟶ i_* i^* 𝓘` kills `𝓘²`: it is a morphism into a direct image, which `𝓘`
 annihilates. -/
 theorem idealSquareInclusion_comp_unit :
     DCAG.Duality.idealSquareInclusion Y.toRingedSpace (𝓘) ≫
       (modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).unit.app
         (𝓘).toSheafOfModules = 0 := by
-  refine _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U =>
-    ModuleCat.hom_ext (LinearMap.ext fun c => ?_))
+  refine _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U ↦
+    ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_))
   exact DCAG.Duality.idealSquareInclusion_comp_eq_zero Y.toRingedSpace (𝓘)
-    (fun U a ha t => smul_modulePushforward_eq_zero i _ U.unop a
+    (fun U a ha t ↦ smul_modulePushforward_eq_zero i _ U.unop a
       (mem_kernelIdeal_of_mem_definingIdealOfHom i ha) t) _ U c
 
 /-- The inverse of `i^*` of the projection `𝓘 ⟶ 𝓘/𝓘²`: the transpose of the unit of `𝓘`,
@@ -564,9 +548,8 @@ def modulePullbackIdealQuotientBySquareInv :
       ((modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).unit.app (𝓘).toSheafOfModules)
       (idealSquareInclusion_comp_unit i))
 
-/-- **`i^* (𝓘/𝓘²) ≅ i^* 𝓘`**: the pullback of the projection `𝓘 ⟶ 𝓘/𝓘²` is invertible, the
-pullback being right exact and killing `𝓘² ⟶ 𝓘`. The inverse is built from the adjunction, so
-that no preservation of zero morphisms has to be named. -/
+/-- `i^* (𝓘/𝓘²) ≅ i^* 𝓘`: the pullback of the projection `𝓘 ⟶ 𝓘/𝓘²` is invertible, the
+pullback being right exact and killing `𝓘² ⟶ 𝓘`. -/
 def modulePullbackIdealQuotientBySquareIso :
     (modulePullback i.toLRSHom.toShHom).obj (𝓘).toSheafOfModules ≅
       (modulePullback i.toLRSHom.toShHom).obj
@@ -578,14 +561,14 @@ def modulePullbackIdealQuotientBySquareIso :
     let adj := modulePullbackPushforwardAdjunction i.toLRSHom.toShHom
     refine (adj.homEquiv _ _).injective ?_
     exact ((adj.homEquiv_naturality_left _ _).trans
-      (congrArg (fun g => cokernel.π (DCAG.Duality.idealSquareInclusion Y.toRingedSpace (𝓘)) ≫ g)
+      (congrArg (fun g ↦ cokernel.π (DCAG.Duality.idealSquareInclusion Y.toRingedSpace (𝓘)) ≫ g)
         (Equiv.apply_symm_apply _ _))).trans
       ((cokernel.π_desc _ _ _).trans (adj.homEquiv_id _).symm)
   inv_hom_id := by
     let adj := modulePullbackPushforwardAdjunction i.toLRSHom.toShHom
     refine (adj.homEquiv _ _).injective ?_
     refine ((adj.homEquiv_naturality_right _ _).trans
-      (congrArg (fun g => g ≫ (modulePushforward i.toLRSHom.toShHom).map
+      (congrArg (fun g ↦ g ≫ (modulePushforward i.toLRSHom.toShHom).map
         ((modulePullback i.toLRSHom.toShHom).map
           (cokernel.π (DCAG.Duality.idealSquareInclusion Y.toRingedSpace (𝓘)))))
         (Equiv.apply_symm_apply _ _))).trans (Eq.trans ?_ (adj.homEquiv_id _).symm)
@@ -599,7 +582,7 @@ defining ideal sheaf. -/
 @[no_expose] def idealSheafIsoDefiningIdeal :
     DCAG.ClosedImmersion.idealSheaf (DCAG.Duality.closedQuotient i).i ≅ (𝓘).toSheafOfModules :=
   (kernelIsKernel _).conePointUniqueUpToIso
-    (DCAG.AlgebraicGeometry.kernelSubmodule_isLimit
+    (DCAG.AlgebraicGeometry.kernelSubmoduleIsLimit
       (SheafOfModules.unitToPushforwardObjUnit
         (structureSheafHom (DCAG.Duality.closedQuotient i).i)))
 
@@ -615,7 +598,7 @@ def conormalSheafIsoPullbackDefiningIdeal :
         rw [Scheme.Hom.liftCoborder_ι])).symm ≪≫
     (modulePullback (DCAG.Duality.closedQuotient i).i).mapIso (idealSheafIsoDefiningIdeal i)
 
-/-- **`𝓘/𝓘² ≅ i_* i^* 𝓘`**: the conormal quotient is a direct image, so it is `i_* i^*` of itself,
+/-- `𝓘/𝓘² ≅ i_* i^* 𝓘`: the conormal quotient is a direct image, so it is `i_* i^*` of itself,
 and `i^*` does not see the difference between `𝓘/𝓘²` and `𝓘`. -/
 def idealQuotientBySquareIsoPushforward :
     DCAG.Duality.idealQuotientBySquare Y.toRingedSpace (𝓘) ≅
@@ -639,7 +622,7 @@ instance isIso_unit_sheafHomExactSupport :
     (DCAG.Duality.closedQuotient i).faithful_modulePushforward
   exact NatIso.isIso_app_of_isIso _ _
 
-/-- **The two normal sheaves agree**: the normal sheaf `𝓗om_{𝒪_Y}(𝓘/𝓘², 𝒪_Y/𝓘)` of the defining
+/-- The two normal sheaves agree: the normal sheaf `𝓗om_{𝒪_Y}(𝓘/𝓘², 𝒪_Y/𝓘)` of the defining
 ideal sheaf of a closed immersion is the direct image `i_* 𝒩` of the normal sheaf
 `𝒩 = 𝓗om_{𝒪_X}(𝒞_{X/Y}, 𝒪_X)` of the immersion. Through `𝓘/𝓘² ≅ i_* 𝒞_{X/Y}` and
 `𝒪_Y/𝓘 ≅ i_* 𝒪_X` this is the underived form of [Stacks, Tag 0E2I],
@@ -654,10 +637,10 @@ exact support is `𝒪_X` again. -/
       (DCAG.Duality.closedQuotient i).X.sheaf
       ((modulePushforward (DCAG.Duality.closedQuotient i).i).obj
         ((modulePullback (DCAG.Duality.closedQuotient i).i).obj (𝓘).toSheafOfModules))).mapIso
-      (@DCAG.AlgebraicGeometry.kernelQuotientIso_of_epi _ _ _ _ _ _
+      (@DCAG.AlgebraicGeometry.kernelQuotientIsoOfEpi _ _ _ _ _ _
         (SheafOfModules.unitToPushforwardObjUnit
           (structureSheafHom (DCAG.Duality.closedQuotient i).i))
-        (Scheme.Modules.epi_unitToPushforwardObjUnit i)) ≪≫
+        (DCAG.ClosedImmersion.epi_unitToPushforwardObjUnit_structureSheafHom i)) ≪≫
     ((DCAG.Duality.closedQuotient i).sheafHomPushforwardNatIso
       ((modulePullback (DCAG.Duality.closedQuotient i).i).obj (𝓘).toSheafOfModules)).app
       ((modulePushforward (DCAG.Duality.closedQuotient i).i).obj
@@ -674,57 +657,34 @@ exact support is `𝒪_X` again. -/
     (modulePushforward (DCAG.Duality.closedQuotient i).i).mapIso
       (DCAG.SheafOfModules.dualSheafIso _ _ (conormalSheafIsoPullbackDefiningIdeal i).symm)
 
-/-- **The exterior algebra of `i_* 𝒩` over `𝒪_Y/𝓘`, given the identification of the normal
-sheaves.** If the normal sheaf `𝓗om(𝓘/𝓘², 𝒪_Y/𝓘)` of the defining ideal sheaf is `i_* 𝒩` as an
-`𝒪_Y`-module, then the pushforward of the exterior algebra of `𝒩`, read over `𝒪_Y/𝓘` through
-`𝒪_Y/𝓘 ≅ i_* 𝒪_X`, is an exterior algebra of the normal sheaf over `𝒪_Y/𝓘` whose pieces are the
-`i_* ⋀ⁿ𝒩`. -/
-theorem exists_exteriorAlgebra_pushforward_iso_of_iso
-    (e : DCAG.Duality.normalSheafOfIdealSheaf Y.toRingedSpace (definingIdealOfHom i) ≅
-      (modulePushforward (DCAG.Duality.closedQuotient i).i).obj (DCAG.Divisors.normalSheaf i)) :
-    ∃ (A : _root_.SheafOfModules.GradedAlgebra.{u, u}
-        (CategoryTheory.Sheaf.toRingCat (Opens.grothendieckTopology Y.carrier)
-          (DCAG.Sites.quotientRingSheaf.{u, u, u} (definingIdealOfHom i))))
-      (ι : normalSheafQuotient (definingIdealOfHom i) ⟶ A.piece 1),
-      _root_.SheafOfModules.GradedAlgebra.IsExteriorAlgebra A ι ∧
-      ∀ n : ℤ, Nonempty
-        ((_root_.SheafOfModules.restrictScalars
-            (DCAG.Sites.quotientRingHom (definingIdealOfHom i))).obj (A.piece n) ≅
-          (modulePushforward (DCAG.Duality.closedQuotient i).i).obj
-            (Scheme.Modules.exteriorPower (DCAG.Divisors.normalSheaf i) n)) := by
-  let : Sheaf.IsLocallySurjective (DCAG.Sites.quotientRingHom (definingIdealOfHom i)) :=
-    DCAG.Sites.isLocallySurjective_quotientRingHom (definingIdealOfHom i)
-  have (n : ℕ) : IsIso (pushforwardSheafifyHom (Opens.grothendieckTopology Y)
-      (Opens.map i.base) (toRingCat (Opens.grothendieckTopology X) X.sheaf)
-      (extPow n (DCAG.Divisors.normalSheaf i).val)) :=
-    isIso_pushforwardSheafifyHom_of_isClosedEmbedding i.base i.isClosedEmbedding X.sheaf _
-  have hP := SheafOfModules.ContinuousPushforward.isExteriorAlgebra_pushforward
-    (Opens.grothendieckTopology Y)
-    (Opens.map i.base) (Osharp := X.sheaf) (DCAG.Divisors.normalSheaf i)
-    (Scheme.Modules.exteriorAlgebra _) (Scheme.Modules.exteriorGenerator _)
-    (Scheme.Modules.isExteriorAlgebra_exteriorAlgebra _)
-  have hA := SheafOfModules.GradedAlgebra.IsExteriorAlgebra.scalarRestrict_of_iso
-    (quotientRingSheafRingIso i) hP
-  let c := fun N => SheafOfModules.restrictScalarsCompIso _ _ _
-    (quotientRingHom_comp_quotientRingSheafRingIso_hom i)
-    ((sheafPushforwardFunctor (Opens.grothendieckTopology Y) (Opens.map i.base)
-      (toRingCat (Opens.grothendieckTopology X) X.sheaf)).obj N)
-  let e' : normalSheafQuotient (definingIdealOfHom i) ≅
+/-- The normal sheaf of the defining ideal sheaf `𝓘` is `i_* 𝒩` as an `𝒪_Y/𝓘`-module, through
+`𝒪_Y/𝓘 ≅ i_* 𝒪_X`. -/
+private def normalSheafQuotientIsoPushforward :
+    normalSheafQuotient (definingIdealOfHom i) ≅
       (_root_.SheafOfModules.restrictScalars (quotientRingSheafRingIso i).hom).obj
         ((sheafPushforwardFunctor (Opens.grothendieckTopology Y) (Opens.map i.base)
           (toRingCat (Opens.grothendieckTopology X) X.sheaf)).obj
             (DCAG.Divisors.normalSheaf i)) :=
-    (DCAG.SheafOfModules.ChangeOfRings.fullyFaithfulOfIsLocallySurjective
-      (DCAG.Sites.quotientRingHom (definingIdealOfHom i))).preimageIso
-      (DCAG.SheafOfModules.ChangeOfRings.restrictScalarsLiftedSheafIso
-          (DCAG.Sites.quotientRingHom (definingIdealOfHom i))
-          (DCAG.Duality.normalSheafOfIdealSheaf Y.toRingedSpace (definingIdealOfHom i))
-          (smul_normalSheaf_eq_zero (definingIdealOfHom i)) ≪≫ e ≪≫
-        (c (DCAG.Divisors.normalSheaf i)).symm)
-  exact ⟨_, e'.hom ≫ _, SheafOfModules.GradedAlgebra.IsExteriorAlgebra.comp_iso hA e'.hom
-    inferInstance, fun n => ⟨c (Scheme.Modules.exteriorPower (DCAG.Divisors.normalSheaf i) n)⟩⟩
+  letI : Sheaf.IsLocallySurjective (DCAG.Sites.quotientRingHom (definingIdealOfHom i)) :=
+    DCAG.Sites.isLocallySurjective_quotientRingHom (definingIdealOfHom i)
+  let c : (_root_.SheafOfModules.restrictScalars
+        (DCAG.Sites.quotientRingHom (definingIdealOfHom i))).obj
+      ((_root_.SheafOfModules.restrictScalars (quotientRingSheafRingIso i).hom).obj
+        ((sheafPushforwardFunctor (Opens.grothendieckTopology Y) (Opens.map i.base)
+          (toRingCat (Opens.grothendieckTopology X) X.sheaf)).obj
+            (DCAG.Divisors.normalSheaf i))) ≅
+      (modulePushforward (DCAG.Duality.closedQuotient i).i).obj (DCAG.Divisors.normalSheaf i) :=
+    SheafOfModules.restrictScalarsCompIso _ _ _
+      (quotientRingHom_comp_quotientRingSheafRingIso_hom i) _
+  (DCAG.SheafOfModules.ChangeOfRings.fullyFaithfulOfIsLocallySurjective
+    (DCAG.Sites.quotientRingHom (definingIdealOfHom i))).preimageIso
+    (DCAG.SheafOfModules.ChangeOfRings.restrictScalarsLiftedSheafIso
+        (DCAG.Sites.quotientRingHom (definingIdealOfHom i))
+        (DCAG.Duality.normalSheafOfIdealSheaf Y.toRingedSpace (definingIdealOfHom i))
+        (smul_normalSheaf_eq_zero (definingIdealOfHom i)) ≪≫
+      normalSheafOfIdealSheafIsoPushforward i ≪≫ c.symm)
 
-/-- **The exterior algebra of the normal sheaf of a closed immersion, pushed forward.** For a
+/-- The exterior algebra of the normal sheaf of a closed immersion, pushed forward. For a
 closed immersion `i : X ⟶ Y` with defining ideal sheaf `𝓘`, there is an exterior algebra `A` over
 `𝒪_Y/𝓘` of the normal sheaf `𝓗om_{𝒪_Y}(𝓘/𝓘², 𝒪_Y/𝓘)` of `𝓘` whose degree-`n` piece, read over
 `𝒪_Y`, is the direct image `i_* ⋀ⁿ𝒩` of the `n`-th exterior power of the normal sheaf `𝒩` of
@@ -740,9 +700,24 @@ theorem exists_exteriorAlgebra_pushforward_iso :
             (DCAG.Sites.quotientRingHom (definingIdealOfHom i))).obj (A.piece n) ≅
           (RingedSpaceModuleAdjunction.modulePushforward
             (DCAG.Duality.closedQuotient i).i).obj
-            (Scheme.Modules.exteriorPower (DCAG.Divisors.normalSheaf i) n)) :=
-  exists_exteriorAlgebra_pushforward_iso_of_iso i (normalSheafOfIdealSheafIsoPushforward i)
+            (Scheme.Modules.exteriorPower (DCAG.Divisors.normalSheaf i) n)) := by
+  have (n : ℕ) : IsIso (pushforwardSheafifyHom (Opens.grothendieckTopology Y)
+      (Opens.map i.base) (toRingCat (Opens.grothendieckTopology X) X.sheaf)
+      (extPow n (DCAG.Divisors.normalSheaf i).val)) :=
+    isIso_pushforwardSheafifyHom_of_isClosedEmbedding i.base i.isClosedEmbedding X.sheaf _
+  have hP := SheafOfModules.ContinuousPushforward.isExteriorAlgebra_pushforward
+    (Opens.grothendieckTopology Y)
+    (Opens.map i.base) (Osharp := X.sheaf) (DCAG.Divisors.normalSheaf i)
+    (Scheme.Modules.exteriorAlgebra _) (Scheme.Modules.exteriorGenerator _)
+    (Scheme.Modules.isExteriorAlgebra_exteriorAlgebra _)
+  have hA := SheafOfModules.GradedAlgebra.IsExteriorAlgebra.scalarRestrict_of_iso
+    (quotientRingSheafRingIso i) hP
+  let c := fun N ↦ SheafOfModules.restrictScalarsCompIso _ _ _
+    (quotientRingHom_comp_quotientRingSheafRingIso_hom i)
+    ((sheafPushforwardFunctor (Opens.grothendieckTopology Y) (Opens.map i.base)
+      (toRingCat (Opens.grothendieckTopology X) X.sheaf)).obj N)
+  let e' := normalSheafQuotientIsoPushforward i
+  exact ⟨_, e'.hom ≫ _, SheafOfModules.GradedAlgebra.IsExteriorAlgebra.comp_iso hA e'.hom
+    inferInstance, fun n ↦ ⟨c (Scheme.Modules.exteriorPower (DCAG.Divisors.normalSheaf i) n)⟩⟩
 
 end DCAG.Duality.KoszulRegular
-
-end

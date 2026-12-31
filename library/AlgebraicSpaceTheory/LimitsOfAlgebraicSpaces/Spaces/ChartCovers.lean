@@ -2,35 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartCovers.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need.
 -/
 module
 
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.LocalOnSource.SchemeCoverings
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.EtaleSourceLocalityTransfer
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcSourceLocalityTransfer
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Open
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.ElementaryDistinguishedSquarePushout
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringBaseChange
+public import SchemeTheory.Descent.EtaleLocal.FromLocalAtSource
 
 /-!
-# Covering charts of `X` by charts factoring through an étale covering
+# Coverings of the charts of an algebraic space
 
-Let `X` be an algebraic space over a scheme `S`.  An étale chart `T` of `X` together with a
-morphism `z : T ⟶ Z` to an algebraic space `Z` is covered, in the small étale site of `X`, by
-charts on which `z` factors through some member of any given étale covering `{Yᵢ ⟶ Z}`
-(`AlgebraicGeometry.Space.generate_mem_of_isEtaleCovering`).  Two consequences are recorded:
+Let `X` be an algebraic space over `S`, `T` an étale chart of `X` and `z : T ⟶ Z` a morphism to an
+algebraic space.  The chart `T` is covered by charts on which `z` factors through a member of a
+given étale covering of `Z`.
 
-* `AlgebraicGeometry.Space.exists_finite_affine_pullback_cover`: when `Z` is quasi-separated and
-  `Y ⟶ Z` is an étale morphism from a quasi-compact algebraic space, a quasi-compact chart
-  `a : T ⟶ Z` admits finitely many affine charts over `T` and `Y` through which every chart
-  over `T` and `Y` locally factors.  These are the affine charts covering the quasi-compact
-  fibre product `T ×_Z Y`.
-* `AlgebraicGeometry.Space.generate_mem_of_isElementaryDistinguishedSquare` and
-  `AlgebraicGeometry.Space.generate_mem_of_isElementaryDistinguishedSquare_overlap`: the two
-  étale coverings of an elementary distinguished square `(U ⊂ W, f : V ⟶ W)` read on charts —
-  every chart of `W` locally factors through `U` or through `V`, and two charts of `V` with the
-  same image in `W` locally agree or lie over `U`.
+## Main results
+
+* `AlgebraicGeometry.Space.generate_mem_of_isEtaleCovering`
+* `AlgebraicGeometry.Space.exists_affine_pullback_cover`: an affine chart of `T ×_Z Y`, for `Y`
+  étale over `Z`.
+* `AlgebraicGeometry.Space.generate_mem_of_isElementaryDistinguishedSquare`,
+  `AlgebraicGeometry.Space.generate_mem_of_isElementaryDistinguishedSquare_overlap`: the case of an
+  elementary distinguished square.
 
 ## References
 
@@ -73,101 +74,58 @@ private theorem generate_mem_topology_of_imp {T : SmallEtale B S hS X}
     Sieve.generate Q ∈ SmallEtale.topology B S hS X T := by
   refine (SmallEtale.topology B S hS X).superset_covering ?_ hP
   rw [Sieve.generate_le_iff]
-  exact fun T' g hg => ⟨T', 𝟙 _, g, hPQ g hg, Category.id_comp _⟩
+  exact fun T' g hg ↦ ⟨T', 𝟙 _, g, hPQ g hg, Category.id_comp _⟩
 
-/-- **A chart of `X` with a morphism to an algebraic space `Z` is covered by charts on which
-that morphism factors through a member of an étale covering of `Z`.**  The fibre products with
-the members of the covering form an étale covering of the represented presheaf, and atlases of
-those fibre products give an étale covering family of schemes of the chart. -/
+/-- Let `{Y_i ⟶ Z}` be an étale covering of an algebraic space and `z : T ⟶ Z` a morphism from a
+scheme.  Then `T` has an étale covering `{U_i ⟶ T}` by schemes with morphisms `U_i ⟶ Y_i` over `Z`.
+-/
+private theorem exists_etale_family_of_isEtaleCovering {I : Type v}
+    {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Yi : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {qi : ∀ i, Yi i ⟶ Z} (hcov : IsEtaleCovering B S hS Yi qi) (T : BigFppfOver B S hS)
+    (z : yoneda.obj T ⟶ Z) :
+    ∃ (U : I → BigFppfOver B S hS) (h : ∀ i, U i ⟶ T) (y : ∀ i, yoneda.obj (U i) ⟶ Yi i),
+      (∀ i, Etale ((BigFppfOver.toScheme B S hS).map (h i))) ∧
+      (∀ x : (BigFppfOver.toScheme B S hS).obj T,
+        ∃ i, x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (h i))) ∧
+      ∀ i, y i ≫ qi i = yoneda.map (h i) ≫ z := by
+  let Zs : AlgebraicSpaces B S hS := ⟨Z, hcov.target_isAlgebraicSpace⟩
+  let Ts : AlgebraicSpaces B S hS := ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS _⟩
+  let Ys (i : I) : AlgebraicSpaces B S hS := ⟨Yi i, hcov.source_isAlgebraicSpace i⟩
+  have hpb : IsEtaleCovering B S hS (fun i ↦ pullback (qi i) z) (fun i ↦ pullback.snd (qi i) z) :=
+    isEtaleCovering_pullback_snd B S hS Ys (fun i ↦ (ObjectProperty.homMk (qi i) : Ys i ⟶ Zs))
+      (ObjectProperty.homMk z : Ts ⟶ Zs) hcov
+  choose U a hsurj het using fun i ↦ (hpb.source_isAlgebraicSpace i).exists_atlas
+  have hh (i) : yoneda.map (yoneda.preimage (a i ≫ pullback.snd (qi i) z)) = _ :=
+    Functor.map_preimage _ _
+  refine ⟨U, fun i ↦ yoneda.preimage (a i ≫ pullback.snd (qi i) z), fun i ↦ a i ≫ pullback.fst _ _,
+    fun i ↦ etale_toScheme_map_of_isEtale ?_, ?_, fun i ↦ ?_⟩
+  · rw [hh]
+    exact isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS (het i)) (hpb.etale i)
+  · refine scheme_family_jointly_surjective_of_points B S hS U T _
+      (Set.eq_univ_of_forall fun p ↦ ?_)
+    obtain ⟨i, w, hw⟩ := Set.mem_iUnion.1 (hpb.jointly_surjective.ge (Set.mem_univ p))
+    obtain ⟨v, rfl⟩ := isSurjective_of_presheafSurjective B S hS (a i) (hsurj i) w
+    exact Set.mem_iUnion.2 ⟨i, v, by rwa [hh, pointsMap_comp_apply]⟩
+  · rw [hh, Category.assoc, Category.assoc, pullback.condition]
+
+/-- Let `{Y_i ⟶ Z}` be an étale covering of an algebraic space, `T` a chart of `X` and `z : T ⟶ Z` a
+morphism.  Then `T` is covered by charts on which `z` factors through some `Y_i`. -/
 theorem generate_mem_of_isEtaleCovering {I : Type v} {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {Yi : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {qi : ∀ i, Yi i ⟶ Z}
     (hcov : IsEtaleCovering B S hS Yi qi) (T : SmallEtale B S hS X)
     (z : yoneda.obj T.1.left ⟶ Z) :
-    Sieve.generate (fun T' (g : T' ⟶ T) => ∃ i, ∃ y : yoneda.obj T'.1.left ⟶ Yi i,
+    Sieve.generate (fun T' (g : T' ⟶ T) ↦ ∃ i, ∃ y : yoneda.obj T'.1.left ⟶ Yi i,
         y ≫ qi i = yoneda.map g.hom.left ≫ z) ∈ SmallEtale.topology B S hS X T := by
-  classical
-  let Zs : AlgebraicSpaces B S hS := ⟨Z, hcov.target_isAlgebraicSpace⟩
-  let Ts : AlgebraicSpaces B S hS := ⟨yoneda.obj T.1.left, isAlgebraicSpace_yoneda B S hS _⟩
-  let Ys : I → AlgebraicSpaces B S hS := fun i => ⟨Yi i, hcov.source_isAlgebraicSpace i⟩
-  have hpb : IsEtaleCovering B S hS (fun i => pullback (qi i) z)
-      (fun i => pullback.snd (qi i) z) :=
-    isEtaleCovering_pullback_snd B S hS Ys (fun i => (ObjectProperty.homMk (qi i) : Ys i ⟶ Zs))
-      (ObjectProperty.homMk z : Ts ⟶ Zs) hcov
-  choose U a hsurj het using fun i => (hpb.source_isAlgebraicSpace i).exists_atlas
-  let h : ∀ i, U i ⟶ T.1.left := fun i => yoneda.preimage (a i ≫ pullback.snd (qi i) z)
-  have hh : ∀ i, yoneda.map (h i) = a i ≫ pullback.snd (qi i) z := fun i =>
-    Functor.map_preimage _ _
-  have hEt : ∀ i, Etale ((BigFppfOver.toScheme B S hS).map (h i)) := by
-    intro i
-    apply etale_toScheme_map_of_isEtale
-    rw [hh]
-    exact isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS (het i)) (hpb.etale i)
-  let E : I → SmallEtale B S hS X := fun i =>
-    ⟨CostructuredArrow.mk (yoneda.map (h i) ≫ T.1.hom),
-      etale_comp_of_scheme B S hS (h i) T.1.hom (hEt i) T.property⟩
-  let φ : ∀ i, E i ⟶ T := fun i => ObjectProperty.homMk (CostructuredArrow.homMk (h i) rfl)
-  have hjs : ∀ x : (BigFppfOver.toScheme B S hS).obj T.1.left,
-      ∃ i, x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (h i)) :=
-    scheme_family_jointly_surjective_of_points B S hS U T.1.left h (by
-      refine Set.eq_univ_of_forall fun p => ?_
-      have hp : p ∈ ⋃ i, Set.range (pointsMap B S hS (pullback (qi i) z)
-          (pullback.snd (qi i) z)) := by
-        rw [hpb.jointly_surjective]
-        trivial
-      obtain ⟨i, w, hw⟩ := Set.mem_iUnion.1 hp
-      obtain ⟨v, rfl⟩ := isSurjective_of_presheafSurjective B S hS (a i) (hsurj i) w
-      exact Set.mem_iUnion.2 ⟨i, v, by rwa [hh, pointsMap_comp_apply]⟩)
+  obtain ⟨U, h, y, hEt, hjs, hy⟩ := exists_etale_family_of_isEtaleCovering hcov T.1.left z
+  let E (i : I) : SmallEtale B S hS X := ⟨CostructuredArrow.mk (yoneda.map (h i) ≫ T.1.hom),
+    etale_comp_of_scheme B S hS (h i) T.1.hom (hEt i) T.property⟩
+  let φ (i : I) : E i ⟶ T := ObjectProperty.homMk (CostructuredArrow.homMk (h i) rfl)
   refine (SmallEtale.topology B S hS X).superset_covering ?_
     (SmallEtale.ofArrows_mem_topology B S hS X E φ
-      (Scheme.ofArrows_mem_etalePrecoverage_iff.2 ⟨hjs, hEt⟩))
+      (_root_.AlgebraicGeometry.ofArrows_mem_etalePrecoverage_iff.2 ⟨hjs, hEt⟩))
   rw [Sieve.ofArrows, Sieve.generate_le_iff]
   rintro _ _ ⟨i⟩
-  refine ⟨E i, 𝟙 _, φ i, ⟨i, a i ≫ pullback.fst (qi i) z, ?_⟩, Category.id_comp _⟩
-  change _ = yoneda.map (h i) ≫ z
-  rw [hh, Category.assoc, Category.assoc, pullback.condition]
-
-/-- Opens covering the scheme of a surjective étale morphism `g : A ⟶ P` give an étale
-covering of `P` by the open subschemes. -/
-private theorem isEtaleCovering_openSubHom_comp {I : Type v} {A : BigFppfOver B S hS}
-    {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hP : IsAlgebraicSpace B S hS P)
-    (g : yoneda.obj A ⟶ P)
-    (hgs : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :
-      MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf g)
-    (hge : IsEtale B S hS g) (O : I → ((BigFppfOver.toScheme B S hS).obj A).Opens)
-    (hO : ∀ x, ∃ l, x ∈ (O l : Set ((BigFppfOver.toScheme B S hS).obj A))) :
-    IsEtaleCovering B S hS (fun l => yoneda.obj (openSub A (O l)))
-      (fun l => yoneda.map (openSubHom A (O l)) ≫ g) := by
-  refine ⟨hP, fun l => isAlgebraicSpace_yoneda B S hS _, fun l => ?_, ?_⟩
-  · exact isEtale_comp B S hS
-      (isEtale_of_presheaf_etale B S hS
-        ((presheaf_yoneda_map_etale_iff B S hS _).2 (etale_toScheme_map_openSubHom B S hS _ _)))
-      hge
-  · refine Set.eq_univ_of_forall fun p => ?_
-    obtain ⟨w, rfl⟩ := isSurjective_of_presheafSurjective B S hS g hgs p
-    have hjs := jointlySurjective_yoneda_of_scheme B S hS (fun l => openSub A (O l))
-      (fun l => openSubHom A (O l)) (fun x => by
-        obtain ⟨l, hl⟩ := hO x
-        obtain ⟨y', hy'⟩ := (Scheme.Opens.range_ι (O l)).ge hl
-        refine ⟨l, y', ?_⟩
-        rw [toScheme_map_openSubHom]
-        exact hy')
-    have hw : w ∈ ⋃ l, Set.range (pointsMap B S hS (yoneda.obj (openSub A (O l)))
-        (yoneda.map (openSubHom A (O l)))) := by
-      rw [hjs]
-      trivial
-    obtain ⟨l, w', hw'⟩ := Set.mem_iUnion.1 hw
-    exact Set.mem_iUnion.2 ⟨l, w', by rw [pointsMap_comp_apply, hw']⟩
-
-/-- Restricting a morphism of the site whose represented map is étale to an open of its source
-gives an étale morphism of schemes. -/
-private theorem etale_toScheme_map_openSubHom_comp {A C : BigFppfOver B S hS}
-    (O : ((BigFppfOver.toScheme B S hS).obj A).Opens) (f : A ⟶ C)
-    (hf : IsEtale B S hS (yoneda.map f)) :
-    Etale ((BigFppfOver.toScheme B S hS).map (openSubHom A O ≫ f)) := by
-  apply etale_toScheme_map_of_isEtale
-  rw [Functor.map_comp]
-  exact isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS
-    ((presheaf_yoneda_map_etale_iff B S hS _).2 (etale_toScheme_map_openSubHom B S hS _ _))) hf
+  exact ⟨E i, 𝟙 _, φ i, ⟨i, y i, hy i⟩, Category.id_comp _⟩
 
 /-- A chart morphism `d : R ⟶ T` whose underlying morphism factors through an étale
 `f : A ⟶ T` lifts to the chart `A` of `X`. -/
@@ -181,99 +139,70 @@ private theorem SmallEtale.exists_lift_of_comp_eq {T R : SmallEtale B S hS X}
   change yoneda.map k₀ ≫ yoneda.map f ≫ T.1.hom = R.1.hom
   rw [← Category.assoc, ← Functor.map_comp, hk, CostructuredArrow.w d.hom]
 
-/-- **Finitely many affine charts covering the fibre product of a quasi-compact chart with a
-quasi-compact algebraic space étale over a quasi-separated one.**  For an étale `q : Y ⟶ Z` with
-`Y` quasi-compact and `Z` quasi-separated, and a chart `a : T ⟶ Z` of `X` with `T`
-quasi-compact, there are finitely many affine charts `E l` with morphisms `e l : E l ⟶ T` and
-`y l : E l ⟶ Y` over `Z`, through which every chart over `T` and `Y` locally factors. -/
-theorem exists_finite_affine_pullback_cover (hZ : B.Contains (⊤_ Scheme.{u}))
+/-- The projection of a fibre product to `T` is étale if `q : Y ⟶ Z` is. -/
+private theorem isEtale_pullback_fst {T Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hT : IsAlgebraicSpace B S hS T) (hY : IsAlgebraicSpace B S hS Y)
+    (hZ : IsAlgebraicSpace B S hS Z) (a : T ⟶ Z) {q : Y ⟶ Z} (hq : IsEtale B S hS q) :
+    IsEtale B S hS (pullback.fst a q) :=
+  isEtale_of_isPullback B S hS _ _ _ _ (AlgebraicSpaces.isPullback_fiberProduct B S hS
+    (ObjectProperty.homMk a : (⟨T, hT⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Z, hZ⟩)
+    (ObjectProperty.homMk q : (⟨Y, hY⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Z, hZ⟩)).flip hq
+
+/-- Let `q : Y ⟶ Z` be an étale morphism from a quasi-compact to a quasi-separated algebraic space
+and `a : T ⟶ Z` a morphism from a quasi-compact chart of `X`.  There is an affine chart `E` over `T`
+and `Y` through which every chart over `T` and `Y` factors locally: an affine chart of
+`T ×_Z Y`. -/
+theorem exists_affine_pullback_cover
     {Z Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hZa : IsAlgebraicSpace B S hS Z)
-    (hZqs : IsAbsolutelyQuasiSeparated B S hS hZ Z) (hY : IsAlgebraicSpace B S hS Y)
+    (hZqs : IsAbsolutelyQuasiSeparated B S hS Z) (hY : IsAlgebraicSpace B S hS Y)
     (hYqc : IsQuasiCompactSpace B S hS Y) (q : Y ⟶ Z) (hq : IsEtale B S hS q)
     (T : SmallEtale B S hS X) (hT : CompactSpace (chartScheme T))
     (a : yoneda.obj T.1.left ⟶ Z) :
-    ∃ (n : ℕ) (E : Fin n → SmallEtale B S hS X) (e : ∀ l, E l ⟶ T)
-      (y : ∀ l, yoneda.obj (E l).1.left ⟶ Y),
-      (∀ l, IsAffine (chartScheme (E l))) ∧ (∀ l, y l ≫ q = yoneda.map (e l).hom.left ≫ a) ∧
+    ∃ (E : SmallEtale B S hS X) (e : E ⟶ T) (y : yoneda.obj E.1.left ⟶ Y),
+      IsAffine (chartScheme E) ∧ y ≫ q = yoneda.map e.hom.left ≫ a ∧
       ∀ (R : SmallEtale B S hS X) (c : R ⟶ T) (yR : yoneda.obj R.1.left ⟶ Y),
         yR ≫ q = yoneda.map c.hom.left ≫ a →
-        Sieve.generate (fun R' (d : R' ⟶ R) => ∃ l, ∃ k : R' ⟶ E l, k ≫ e l = d ≫ c ∧
-            yoneda.map k.hom.left ≫ y l = yoneda.map d.hom.left ≫ yR) ∈
+        Sieve.generate (fun R' (d : R' ⟶ R) ↦ ∃ k : R' ⟶ E, k ≫ e = d ≫ c ∧
+            yoneda.map k.hom.left ≫ y = yoneda.map d.hom.left ≫ yR) ∈
           SmallEtale.topology B S hS X R := by
-  classical
   have hTa := isAlgebraicSpace_yoneda B S hS T.1.left
-  have hPqc : IsQuasiCompactSpace B S hS (pullback a q) :=
-    isQuasiCompactSpace_pullback B S hS hZ a q hTa hZa
-      (isQuasiCompact_yoneda_of_compact B S hS T.1.left hT) hYqc hZqs
-  -- the first projection is étale, as a base change of `q`
-  have hfst : IsEtale B S hS (pullback.fst a q) :=
-    isEtale_of_isPullback B S hS _ _ _ _
-      (AlgebraicSpaces.isPullback_fiberProduct B S hS
-        (ObjectProperty.homMk a : (⟨_, hTa⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Z, hZa⟩)
-        (ObjectProperty.homMk q : (⟨Y, hY⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Z, hZa⟩)).flip hq
-  obtain ⟨Z₀, g, hZ₀, hgs, hge⟩ := hPqc
-  obtain ⟨n, O, hO⟩ : ∃ (n : ℕ) (O : Fin n → ((BigFppfOver.toScheme B S hS).obj Z₀).affineOpens),
-      ∀ x : (BigFppfOver.toScheme B S hS).obj Z₀, ∃ l, x ∈ (O l : Set _) := by
-    have hcomp : IsCompact ((⊤ : ((BigFppfOver.toScheme B S hS).obj Z₀).Opens) :
-        Set ((BigFppfOver.toScheme B S hS).obj Z₀)) := by
-      rw [TopologicalSpace.Opens.coe_top]
-      exact isCompact_univ
-    obtain ⟨s, hs, hsU⟩ := (isCompact_iff_finite_and_eq_biUnion_affineOpens
-      (X := (BigFppfOver.toScheme B S hS).obj Z₀) (U := ⊤)).1 hcomp
-    refine ⟨hs.toFinset.card, fun l => (hs.toFinset.equivFin.symm l).1, fun x => ?_⟩
-    have hx : x ∈ (⊤ : ((BigFppfOver.toScheme B S hS).obj Z₀).Opens) := trivial
-    rw [hsU] at hx
-    obtain ⟨V, hV⟩ := TopologicalSpace.Opens.mem_iSup.1 hx
-    obtain ⟨hVs, hxV⟩ := TopologicalSpace.Opens.mem_iSup.1 hV
-    exact ⟨hs.toFinset.equivFin ⟨V, hs.mem_toFinset.2 hVs⟩, by simpa using hxV⟩
-  let h₀ : Z₀ ⟶ T.1.left := yoneda.preimage (g ≫ pullback.fst a q)
-  have hh₀ : yoneda.map h₀ = g ≫ pullback.fst a q := Functor.map_preimage _ _
-  let oi : ∀ l, openSub Z₀ (O l : _) ⟶ Z₀ := fun l => openSubHom Z₀ (O l : _)
-  have hEt : ∀ l, Etale ((BigFppfOver.toScheme B S hS).map (oi l ≫ h₀)) := fun l =>
-    etale_toScheme_map_openSubHom_comp (O l).1 h₀ (by rw [hh₀]; exact isEtale_comp B S hS hge hfst)
-  let E : Fin n → SmallEtale B S hS X := fun l =>
-    ⟨CostructuredArrow.mk (yoneda.map (oi l ≫ h₀) ≫ T.1.hom),
-      etale_comp_of_scheme B S hS _ T.1.hom (hEt l) T.property⟩
-  let e : ∀ l, E l ⟶ T := fun l => ObjectProperty.homMk (CostructuredArrow.homMk (oi l ≫ h₀) rfl)
-  let y : ∀ l, yoneda.obj (E l).1.left ⟶ Y := fun l =>
-    yoneda.map (oi l) ≫ g ≫ pullback.snd a q
-  refine ⟨n, E, e, y, fun l => ?_, fun l => ?_, fun R c yR hR => ?_⟩
-  · change IsAffine ((BigFppfOver.toScheme B S hS).obj (openSub Z₀ (O l : _)))
-    have : IsAffine ((O l : ((BigFppfOver.toScheme B S hS).obj Z₀).Opens) : Scheme) := (O l).2
-    exact this
-  · change _ = yoneda.map (oi l ≫ h₀) ≫ a
-    rw [Functor.map_comp, hh₀]
-    simp only [y, Category.assoc, pullback.condition]
-  · -- the members `O l ⟶ Z₀ ⟶ T ×_Z Y` form an étale covering of the fibre product
-    have hcov : IsEtaleCovering B S hS (fun l => yoneda.obj (openSub Z₀ (O l : _)))
-        (fun l => yoneda.map (oi l) ≫ g) :=
-      isEtaleCovering_openSubHom_comp (isAlgebraicSpace_pullback B S hS a q hTa hY hZa) g hgs
-        hge (fun l => (O l).1) hO
-    refine (SmallEtale.topology B S hS X).superset_covering ?_
-      (generate_mem_of_isEtaleCovering hcov R (pullback.lift (yoneda.map c.hom.left) yR hR.symm))
-    rintro R' d ⟨R'', d₁, d₂, ⟨l, w, hw⟩, rfl⟩
-    refine ⟨R'', d₁, d₂, ?_, rfl⟩
-    let k₀ : R''.1.left ⟶ openSub Z₀ (O l : _) := yoneda.preimage w
-    have hk₀ : yoneda.map k₀ = w := Functor.map_preimage _ _
-    have hfst' : k₀ ≫ oi l ≫ h₀ = (d₂ ≫ c).hom.left := yoneda.map_injective (by
-      rw [Functor.map_comp, Functor.map_comp, hh₀, hk₀, yoneda_map_comp_left]
-      simpa only [Category.assoc, pullback.lift_fst] using
-        congrArg (fun m => m ≫ pullback.fst a q) hw)
-    obtain ⟨k, hk, hke⟩ := SmallEtale.exists_lift_of_comp_eq (oi l ≫ h₀) (hEt l) (d₂ ≫ c) k₀ hfst'
-    refine ⟨l, k, hke, ?_⟩
-    change yoneda.map k.hom.left ≫ yoneda.map (oi l) ≫ g ≫ pullback.snd a q = _
-    rw [hk, hk₀]
-    simpa only [Category.assoc, pullback.lift_snd] using
-      congrArg (fun m => m ≫ pullback.snd a q) hw
+  have hP : IsAlgebraicSpace B S hS (pullback a q) :=
+    isAlgebraicSpace_pullback B S hS a q hTa hY hZa
+  have hfst : IsEtale B S hS (pullback.fst a q) := isEtale_pullback_fst hTa hY hZa a hq
+  obtain ⟨U, g, hU, hgs, hge⟩ :=
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _ hP).1
+      (isQuasiCompactSpace_pullback B S hS a q hTa hZa
+        (isQuasiCompact_yoneda_of_compact B S hS T.1.left hT) hYqc hZqs)
+  obtain ⟨h, hh⟩ : ∃ h : U ⟶ T.1.left, yoneda.map h = g ≫ pullback.fst a q :=
+    ⟨_, yoneda.map_preimage _⟩
+  have hEt : Etale ((BigFppfOver.toScheme B S hS).map h) :=
+    etale_toScheme_map_of_isEtale (hh ▸ isEtale_comp B S hS hge hfst)
+  refine ⟨⟨CostructuredArrow.mk (yoneda.map h ≫ T.1.hom),
+    etale_comp_of_scheme B S hS _ T.1.hom hEt T.property⟩,
+    ObjectProperty.homMk (CostructuredArrow.homMk h rfl), g ≫ pullback.snd a q, hU,
+    ?_, fun R c yR hR ↦ ?_⟩
+  · exact (Category.assoc _ _ _).trans ((congrArg (g ≫ ·) pullback.condition.symm).trans
+      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ a) hh.symm)))
+  refine generate_mem_topology_of_imp ?_ (generate_mem_of_isEtaleCovering
+    (isEtaleCovering_atlas.{u, 0} B S hS hP hgs (presheaf_etale_of_isEtale B S hS hge)) R
+    (pullback.lift (yoneda.map c.hom.left) yR hR.symm))
+  rintro R' d ⟨-, w, hw⟩
+  obtain ⟨k₀, rfl⟩ := yoneda.map_surjective w
+  have h₁ : k₀ ≫ h = (d ≫ c).hom.left := yoneda.map_injective <| by
+    rw [Functor.map_comp, hh, yoneda_map_comp_left]
+    simpa only [Category.assoc, pullback.lift_fst] using hw =≫ pullback.fst a q
+  obtain ⟨k, hk, hke⟩ := SmallEtale.exists_lift_of_comp_eq h hEt (d ≫ c) k₀ h₁
+  refine ⟨k, hke, ?_⟩
+  rw [hk]
+  simpa only [Category.assoc, pullback.lift_snd] using hw =≫ pullback.snd a q
 
-
-/-- **Every chart of the target of an elementary distinguished square `(U ⊂ W, f : V ⟶ W)`
-locally factors through `U` or through `V`.** -/
+/-- Every chart of the target of an elementary distinguished square `(U ⊂ W, f : V ⟶ W)`
+locally factors through `U` or through `V`. -/
 theorem generate_mem_of_isElementaryDistinguishedSquare {W V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hW : IsAlgebraicSpace B S hS W) (U : Subfunctor W) (f : V ⟶ W)
     (h : IsElementaryDistinguishedSquare B S hS hW U f) (T : SmallEtale B S hS X)
     (a : yoneda.obj T.1.left ⟶ W) :
-    Sieve.generate (fun T' (g : T' ⟶ T) =>
+    Sieve.generate (fun T' (g : T' ⟶ T) ↦
         (∃ u : yoneda.obj T'.1.left ⟶ U.toFunctor, u ≫ U.ι = yoneda.map g.hom.left ≫ a) ∨
           ∃ v : yoneda.obj T'.1.left ⟶ V, v ≫ f = yoneda.map g.hom.left ≫ a) ∈
       SmallEtale.topology B S hS X T := by
@@ -285,14 +214,14 @@ theorem generate_mem_of_isElementaryDistinguishedSquare {W V : (BigFppfOver B S 
   · exact Or.inl ⟨y, hy⟩
   · exact Or.inr ⟨y, hy⟩
 
-/-- **Two charts of the étale member of an elementary distinguished square with the same image
-in the target locally agree or lie over the open subspace.** -/
+/-- Two charts of the étale member of an elementary distinguished square with the same image
+in the target locally agree or lie over the open subspace. -/
 theorem generate_mem_of_isElementaryDistinguishedSquare_overlap
     {W V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hW : IsAlgebraicSpace B S hS W) (U : Subfunctor W) (f : V ⟶ W)
     (h : IsElementaryDistinguishedSquare B S hS hW U f) (T : SmallEtale B S hS X)
     (v₁ v₂ : yoneda.obj T.1.left ⟶ V) (hv : v₁ ≫ f = v₂ ≫ f) :
-    Sieve.generate (fun T' (g : T' ⟶ T) =>
+    Sieve.generate (fun T' (g : T' ⟶ T) ↦
         yoneda.map g.hom.left ≫ v₁ = yoneda.map g.hom.left ≫ v₂ ∨
           ∃ u : yoneda.obj T'.1.left ⟶ U.toFunctor,
             u ≫ U.ι = yoneda.map g.hom.left ≫ v₁ ≫ f) ∈
@@ -304,8 +233,8 @@ theorem generate_mem_of_isElementaryDistinguishedSquare_overlap
   rintro T' g ⟨i, y, hy⟩
   cases i
   · refine Or.inl ?_
-    have h₁ := congrArg (fun m => m ≫ pullback.fst f f) hy
-    have h₂ := congrArg (fun m => m ≫ pullback.snd f f) hy
+    have h₁ := congrArg (fun m ↦ m ≫ pullback.fst f f) hy
+    have h₂ := congrArg (fun m ↦ m ≫ pullback.snd f f) hy
     simp only [Category.assoc, pullback.lift_fst, pullback.lift_snd] at h₁ h₂
     change y ≫ pullback.diagonal f ≫ pullback.fst f f = _ at h₁
     change y ≫ pullback.diagonal f ≫ pullback.snd f f = _ at h₂
@@ -313,10 +242,10 @@ theorem generate_mem_of_isElementaryDistinguishedSquare_overlap
     rw [pullback.diagonal_snd, Category.comp_id] at h₂
     exact h₁.symm.trans h₂
   · refine Or.inr ⟨y ≫ pullback.fst _ _, ?_⟩
-    have h₁ := congrArg (fun m => m ≫ pullback.fst f f ≫ f) hy
+    have h₁ := congrArg (fun m ↦ m ≫ pullback.fst f f ≫ f) hy
     simp only [Category.assoc, pullback.lift_fst_assoc] at h₁
     change y ≫ pullback.snd U.ι (pullback.fst f f ≫ f) ≫ pullback.fst f f ≫ f = _ at h₁
-    exact (Category.assoc _ _ _).trans ((congrArg (fun m => y ≫ m)
+    exact (Category.assoc _ _ _).trans ((congrArg (fun m ↦ y ≫ m)
       (pullback.condition (f := U.ι) (g := pullback.fst f f ≫ f))).trans h₁)
 
 end AlgebraicGeometry.Space

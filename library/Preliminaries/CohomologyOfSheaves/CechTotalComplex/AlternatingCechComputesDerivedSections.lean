@@ -2,61 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechTotalComplex/AlternatingCechComputesDerivedSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.DerivedLimit.KInjectiveTowerQuasiIso
 public import Preliminaries.CohomologyOfSheaves.CechTotalComplex.AlternatingBoundedComparison
 public import Preliminaries.CohomologyOfSheaves.CechTotalComplex.AlternatingLimitComparison
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A basis of acyclics makes the alternating Čech complex compute derived global sections
+# The alternating Čech complex computes derived global sections
 
-Let `(X, O_X)` be a ringed space, let `U : I → Opens X` be a *finite* open covering of `X` and
-let `F^•` be an arbitrary complex of `O_X`-modules. Let `B` be a set of open subsets of `X`
-such that
-
-1. every open of `X` is a union of members of `B`,
-2. every finite intersection `U_{i_0 … i_p}` of members of the covering lies in `B`, and
-3. for every `W ∈ B` and every `p > 0` the groups `H^p(W, F^q)`,
-   `H^p(W, Coker(F^{q-1} → F^q))` and `H^p(W, H^q(F))` vanish.
-
-Then the comparison map
-
-`Tot(Č_alt^•(U, F^•)) ⟶ RΓ(X, F^•)`
-
-of Tag 08C1 is an isomorphism in `D(Ab)`.
+Let `(X, O_X)` be a ringed space, `U` a finite open cover of `X`, `F` a complex of `O_X`-modules and
+`B` a basis of `X` that contains the finite intersections of members of `U`. If `H^p(W, F^q)`,
+`H^p(W, Coker(F^{q-1} → F^q))` and `H^p(W, H^q(F))` are zero for `W ∈ B` and `p > 0`, then the
+comparison `Tot(Č_alt(U, F)) ⟶ RΓ(X, F)` is an isomorphism in `D(Ab)`.
 
 ## Main results
 
-* `DCAG.Cech.isIso_alternatingCechToDerivedComparison_of_acyclicBasis`:
-  **[Stacks, Tag 08C2]**.
-
-## Implementation notes
-
-The proof assembles three steps proved in the imported modules.
-
-The complex `F^•` is unbounded, so the resolution computing `RΓ(X, F^•)` is the functorial
-K-injective resolution of Tag 079P, as in Tag 08C1. Stacks argues instead with the
-candidate K-injective resolution `F^• ⟶ lim_n I_n` of Tag 071A, whose `n`-th stage resolves the
-canonical truncation `τ_{≥ -n} F^•` by a bounded below complex of injectives. Such a resolution
-exists for every complex (`DCAG.KInjective.nonempty_candidateKInjectiveResolution`), so one is
-chosen here and the two resolutions are reconciled inside
-`isIso_alternatingCechToDerivedComparison_of_stages`, both being K-injective.
-
-Condition (3)(c) is what makes the candidate resolution an actual resolution, by Tag 071B;
-conditions (3)(a) and (3)(b) are what make each stage map a quasi-isomorphism after taking
-total alternating Čech complexes, by `quasiIso_alternatingCechTotalMap_candidateStage` — (3)(b)
-enters because the degree `-n` term of `τ_{≥ -n} F^•` is a cokernel of a differential of `F^•`
-rather than a term of `F^•`. Condition (1) is `Opens.IsBasis`, which is the hypothesis of
-Tag 071B, and condition (2) is what lets (3)(a) and (3)(b) be used at the intersections the
-Čech complex is built from.
-
-The vanishing hypotheses are stated with the right derived functors of the module-valued
-sections functor `SheafOfModules.evaluation`, as in Tag 01ET; this is the form the imported
-results and Tag 071B use. The common universe is the one the total Čech complex API is stated
-at.
+* `DCAG.Cech.isIso_alternatingCechToDerivedComparison_of_acyclicBasis`: this statement,
+  [Stacks, Tag 08C2].
 
 ## References
 
@@ -88,13 +53,11 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 
-/-- **[Stacks, Tag 08C2]** Let `(X, O_X)` be a ringed space, let `U : I → Opens X` be a finite
-open covering of `X` and let `F^•` be a complex of `O_X`-modules. Let `B` be a set of open
-subsets of `X` such that every open of `X` is a union of members of `B`, such that every finite
-intersection of members of the covering lies in `B`, and such that for every `W ∈ B` and every
-`p > 0` the cohomology groups `H^p(W, F^q)`, `H^p(W, Coker(F^{q-1} → F^q))` and
-`H^p(W, H^q(F))` all vanish. Then the comparison map
-`Tot(Č_alt^•(U, F^•)) ⟶ RΓ(X, F^•)` of Tag 08C1 is an isomorphism in `D(Ab)`. -/
+/-- Let `(X, O_X)` be a ringed space, `U` a finite open cover of `X` and `F` a complex of
+`O_X`-modules. Let `B` be a basis of `X` that contains every finite intersection of members of `U`,
+such that `H^p(W, F^q)`, `H^p(W, Coker(F^{q-1} → F^q))` and `H^p(W, H^q(F))` are zero for every
+`W ∈ B` and `p > 0`. Then the comparison `Tot(Č_alt(U, F)) ⟶ RΓ(X, F)` is an isomorphism in
+`D(Ab)`. -/
 @[stacks 08C2]
 theorem isIso_alternatingCechToDerivedComparison_of_acyclicBasis
     {I : Type u} [Finite I] (U : I → Opens X) (hU : (⊤ : Opens X) = iSup U)

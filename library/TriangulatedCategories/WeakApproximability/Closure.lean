@@ -201,8 +201,9 @@ H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summ
 the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
 $H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(contains H[a,b])"]
-theorem shiftInterval_le_envelope : shiftInterval H a b ≤ envelope.{v} H a b := fun X hX ↦
-  ObjectProperty.le_retractClosure _ X (Coprod.of_mem X hX)
+theorem shiftInterval_le_envelope : shiftInterval H a b ≤ envelope.{v} H a b := by
+  rw [envelope_eq_retractClosure]
+  exact fun X hX ↦ ObjectProperty.le_retractClosure _ X (Coprod.of_mem X hX)
 
 /-- The object `H` lies in `⟨H⟩^[0,0]`. -/
 lemma self_mem_envelope_zero : envelope.{v} H 0 0 H :=
@@ -220,7 +221,7 @@ theorem envelope_le_of_shiftInterval_le {Q : ObjectProperty C} [Q.IsClosedUnderI
     [∀ (J : Type v), Q.IsClosedUnderColimitsOfShape (Discrete J)]
     [Q.IsTriangulatedClosed₂] [Q.IsStableUnderRetracts]
     (hQ : shiftInterval H a b ≤ Q) : envelope.{v} H a b ≤ Q := by
-  rw [envelope, ObjectProperty.retractClosure_le_iff]
+  rw [envelope_eq_retractClosure, ObjectProperty.retractClosure_le_iff]
   exact Coprod.le hQ
 
 end Envelope

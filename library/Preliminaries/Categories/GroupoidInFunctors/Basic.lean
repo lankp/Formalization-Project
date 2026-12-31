@@ -2,121 +2,62 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Deformation/Groupoid/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Elements
-public import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
-public import Mathlib.CategoryTheory.FiberedCategory.Fibered
-public import Mathlib.CategoryTheory.Grothendieck
-public import Mathlib.CategoryTheory.Groupoid
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
-public import Mathlib.CategoryTheory.Types.Basic
-public import Preliminaries.Categories.FiberedInGroupoidsEquiv
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.CategoryTheory.FiberedCategory.Fiber
-public import Preliminaries.Categories.FiberedInGroupoids
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+import Mathlib.CategoryTheory.Grothendieck
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Groupoids in functors on an arbitrary category
+# Groupoids in functors
 
-A groupoid in functors on a category is a groupoid object in the category of
-set-valued functors. This file gives the definition, the identity and inverse maps, when such a
-groupoid is representable, and the quotient of a groupoid in functors.
+A groupoid in functors on a category `C` consists of functors `U, R : C ⥤ Type` with a source, a
+target and a composition that make `U(T)` and `R(T)` a groupoid for every object `T` of `C`.
 
 ## Main definitions
 
-* `GroupoidInFunctors` is a groupoid in type-valued functors on a category.
-* `GroupoidInFunctors.Evaluation` is its groupoid after evaluation at an object.
-* `GroupoidInFunctors.Hom` is a morphism of groupoids in functors.
-* `GroupoidInFunctors.Hom.evaluation` is the induced functor between evaluated
-  groupoids.
-* `inverseArrow` is the inverse of an arrow in an evaluated groupoid.
+* `Deformation.GroupoidInFunctors`: the groupoids in functors on `C`, with their morphisms
+  `Deformation.GroupoidInFunctors.Hom`, a category.
+* `Deformation.GroupoidInFunctors.Evaluation`: the groupoid at an object of `C`.
+* `Deformation.GroupoidInFunctors.Hom.evaluation`: the functor between these groupoids that a
+  morphism defines.
+* `Deformation.GroupoidInFunctors.identity`, `Deformation.inverseArrow`: the identity of an object
+  and the inverse of an arrow.
 
 ## Main results
 
-* `PointwiseGroupoid.source_comp` and `PointwiseGroupoid.target_comp` compute the source and
-  the target of a composite: the composite of a composable pair has the source of the second
-  arrow and the target of the first.
-* `existsUnique_identity` gives the unique natural identity map.
-* `existsUnique_inverse` gives the unique natural inverse map.
-
-## Implementation notes
-
-### Groupoids in functors
-
-The pointwise groupoid condition is expressed using the groupoid whose morphisms from `x`
-to `y` are arrows with source `x` and target `y`.  The groupoid structure is placed under
-`Nonempty`: thus identities and inverses remain properties determined by the five pieces of
-data in the source, rather than additional data.  `Evaluation`, `evaluationArrowEquiv`, and
-`evaluationArrowEquiv_comp` expose the evaluated groupoid and identify its arrows and
-composition with the source data.
-
-Morphisms are recorded by their maps on objects and arrows and preservation of source, target,
-identity, and composition.  `Hom.evaluation` constructs the functor required in the source;
-`Hom.evaluation_obj` and `Hom.evaluation_map_arrow` characterize its object and arrow maps.
-The resulting type carries the category structure specified in the source.
-
-### Identity and inverse for a groupoid in functors
-
-The two uniqueness assertions are independent, so identity and inverse are stated
-separately. The pointwise identity is `GroupoidInFunctors.identity`; `inverseArrow`
-uses the equivalence between evaluated morphisms and elements of the arrow functor.
-
-### Representable groupoids in functors
-
-The notation \(\underline U\) in the source is implemented by the covariant representable
-functor `uliftCoyoneda.obj (op U)`.  The universe lift permits the functors to take values in
-a larger universe.  By the covariant Yoneda embedding, the source and target natural
-transformations are induced by morphisms `U ⟶ R`; consequently the pushout in the source is
-exactly `HasPushout source target`.
-
-The pointwise groupoid law is included in a presentation, while `IsRepresentable` asks for a
-categorical isomorphism rather than an equality, as in the source definition.
-
-### Quotients of groupoids in functors
-
-The quotient category is Mathlib's `Grothendieck (evaluationFunctor G)`;
-its projection is `Grothendieck.forget (evaluationFunctor G)`. These
-existing constructions are adopted directly. The quotient morphism sends
-`(T, x)` to `(T, x)`, and an arrow over `f` to the arrow over `f`
-whose fiber component is the identity of the transported element.
-The evaluation functors have implicit reducibility so their pointwise
-groupoid instances and the canonical object and arrow descriptions
-remain available to clients.
+* `Deformation.existsUnique_identity`, `Deformation.existsUnique_inverse`: identities and inverses
+  are natural transformations.
 
 ## References
 
 * [Stacks Project, Tag 06K3](https://stacks.math.columbia.edu/tag/06K3)
 * [Stacks Project, Tag 06K5](https://stacks.math.columbia.edu/tag/06K5)
-* [Stacks Project, Tag 06K6](https://stacks.math.columbia.edu/tag/06K6)
 * [Stacks Project, Tag 06KB](https://stacks.math.columbia.edu/tag/06KB)
 -/
 
 @[expose] public section
 
-namespace Deformation
-
-/-! ### Groupoids in functors -/
-
-section
 open CategoryTheory
+
 universe u v w
 
-/-- The assertion that source, target, and composition make `U` and `R` into a groupoid.
+namespace Deformation
 
-The order in the input of `comp` is `(f, g)` when the categorical composite is `g ≫ f`.
--/
+/-- A groupoid with objects `U` and arrows `R`, whose source, target and composition are the given
+ones. The composition `g ≫ f` is `comp (f, g)`. -/
 structure PointwiseGroupoid {U R : Type w} (source target : R → U)
     (comp : { p : R × R // source p.1 = target p.2 } → R) where
   /-- A groupoid structure on the set of objects. -/
   groupoid : Groupoid.{w} U
-  /-- An identification of its morphisms with the arrows having the prescribed endpoints. -/
+  /-- The morphisms from `x` to `y` are the arrows with source `x` and target `y`. -/
   arrowEquiv : ∀ x y,
     (@Quiver.Hom U groupoid.toCategory.toQuiver x y) ≃
       { a : R // source a = x ∧ target a = y }
-  /-- Categorical composition agrees with the specified composition map. -/
+  /-- The composition of morphisms is `comp`. -/
   comp_eq : ∀ {x y z : U}
     (g : @Quiver.Hom U groupoid.toCategory.toQuiver x y)
     (f : @Quiver.Hom U groupoid.toCategory.toQuiver y z),
@@ -129,9 +70,8 @@ namespace PointwiseGroupoid
 variable {U R : Type w} {source target : R → U}
   {comp : { p : R × R // source p.1 = target p.2 } → R}
 
-/-- The given composition map computes categorical composition: for a composable pair
-`(a, b)`, that is one with `source a = target b`, the categorical composite of
-`b : source b ⟶ target b` with `a : target b ⟶ target a` is the arrow `comp (a, b)`. -/
+/-- For arrows `a` and `b` with `source a = target b`, the composition of the morphisms of `b` and
+`a` is `comp (a, b)`. -/
 theorem comp_eq_arrowEquiv_comp (H : PointwiseGroupoid source target comp)
     (a b : R) (hab : source a = target b) :
     (H.arrowEquiv (source b) (target a)
@@ -143,14 +83,14 @@ theorem comp_eq_arrowEquiv_comp (H : PointwiseGroupoid source target comp)
   simpa using H.comp_eq ((H.arrowEquiv (source b) (target b)).symm ⟨b, rfl, rfl⟩)
     ((H.arrowEquiv (target b) (target a)).symm ⟨a, hab, rfl⟩)
 
-/-- The composite of a composable pair has the source of its second arrow. -/
+/-- The source of `comp (a, b)` is that of `b`. -/
 theorem source_comp (H : PointwiseGroupoid source target comp)
     (a b : R) (hab : source a = target b) :
     source (comp ⟨(a, b), hab⟩) = source b := by
   rw [← H.comp_eq_arrowEquiv_comp a b hab]
   exact (H.arrowEquiv (source b) (target a) _).2.1
 
-/-- The composite of a composable pair has the target of its first arrow. -/
+/-- The target of `comp (a, b)` is that of `a`. -/
 theorem target_comp (H : PointwiseGroupoid source target comp)
     (a b : R) (hab : source a = target b) :
     target (comp ⟨(a, b), hab⟩) = target a := by
@@ -159,20 +99,19 @@ theorem target_comp (H : PointwiseGroupoid source target comp)
 
 end PointwiseGroupoid
 
-/-- The functor of composable pairs of arrows.  A pair `(f, g)` is composable when the source
-of `f` is the target of `g`. -/
+/-- The functor of pairs `(f, g)` of arrows such that the source of `f` is the target of `g`. -/
 @[implicit_reducible]
 def composableArrows {C : Type u} [Category.{v} C]
     (U R : Functor.{v, w} C (Type w)) (source target : R ⟶ U) :
     Functor.{v, w} C (Type w) where
   obj T := { p : R.obj T × R.obj T // source.app T p.1 = target.app T p.2 }
-  map {X Y} f := ↾ fun p => ⟨(R.map f p.1.1, R.map f p.1.2), by
+  map {X Y} f := ↾ fun p ↦ ⟨(R.map f p.1.1, R.map f p.1.2), by
     rw [NatTrans.naturality_apply, NatTrans.naturality_apply, p.2]⟩
   map_id X := by ext p <;> simp
   map_comp f g := by ext p <;> simp
 
-/-- A groupoid in functors on `C`: functors of objects and arrows with natural source, target,
-and composition maps which give a groupoid after evaluation at every object of `C`. -/
+/-- A groupoid in functors on `C`: functors of objects and of arrows with natural transformations
+source, target and composition that define a groupoid at every object of `C`. -/
 @[stacks 06K3 "objects"]
 structure GroupoidInFunctors (C : Type u) [Category.{v} C] where
   /-- The functor of objects. -/
@@ -185,56 +124,54 @@ structure GroupoidInFunctors (C : Type u) [Category.{v} C] where
   target : arrows ⟶ objects
   /-- Composition of composable arrows. -/
   comp : composableArrows objects arrows source target ⟶ arrows
-  /-- Evaluation at every object is a groupoid. -/
+  /-- The values at every object of `C` form a groupoid. -/
   pointwiseGroupoid : ∀ T, Nonempty (PointwiseGroupoid (source.app T) (target.app T)
     (fun p ↦ comp.app T p))
 
 namespace GroupoidInFunctors
 
-/-- A chosen witness for the groupoid obtained by evaluating `G` at `T`.  Its observable
-category structure is exposed through `Evaluation` and `evaluationArrowEquiv`. -/
+/-- A groupoid structure on the values of `G` at `T`. -/
 noncomputable def pointwiseData {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors C) (T : C) :
     PointwiseGroupoid (G.source.app T) (G.target.app T) (fun p ↦ G.comp.app T p) :=
   Classical.choice (G.pointwiseGroupoid T)
 
-/-- The groupoid obtained by evaluating a groupoid in functors at `T`. -/
+/-- The objects of the groupoid at `T`. -/
 @[implicit_reducible]
 def Evaluation {C : Type u} [Category.{v} C] (G : GroupoidInFunctors C) (T : C) :=
   G.objects.obj T
 
-/-- The groupoid structure on the evaluation of a groupoid in functors at `T`. -/
+/-- The groupoid at `T`. -/
 noncomputable instance evaluationGroupoid {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors C) (T : C) : Groupoid.{w} (G.Evaluation T) :=
   (G.pointwiseData T).groupoid
 
-/-- Arrows in the evaluated groupoid are precisely elements of the arrow functor with the
-given source and target. -/
+/-- The morphisms from `x` to `y` in the groupoid at `T` are the arrows with source `x` and target
+`y`. -/
 noncomputable def evaluationArrowEquiv {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors C) (T : C) (x y : G.Evaluation T) :
     (x ⟶ y) ≃ { a : G.arrows.obj T // G.source.app T a = x ∧ G.target.app T a = y } :=
   (G.pointwiseData T).arrowEquiv x y
 
-/-- The composite of two composable arrows in a groupoid in functors. -/
+/-- The composition of arrows `a` and `b` such that the source of `a` is the target of `b`. -/
 @[implicit_reducible]
 def compose {C : Type u} [Category.{v} C] (G : GroupoidInFunctors C) (T : C)
     (a b : G.arrows.obj T) (h : G.source.app T a = G.target.app T b) : G.arrows.obj T :=
   G.comp.app T (show { p : G.arrows.obj T × G.arrows.obj T //
     G.source.app T p.1 = G.target.app T p.2 } from ⟨(a, b), h⟩)
 
-/-- The arrow representing an identity in an evaluated groupoid. -/
+/-- The arrow of the identity of `x` in the groupoid at `T`. -/
 noncomputable def identity {C : Type u} [Category.{v} C] (G : GroupoidInFunctors C)
     (T : C) (x : G.Evaluation T) : G.arrows.obj T :=
   (G.evaluationArrowEquiv T x x (𝟙 x)).1
 
-/-- The identity of `x` in the evaluated groupoid corresponds to the arrow
-`GroupoidInFunctors.identity T x`. -/
+/-- The arrow of the identity of `x` is `GroupoidInFunctors.identity`. -/
 @[simp]
 theorem evaluationArrowEquiv_id {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors C) (T : C) (x : G.Evaluation T) :
     (G.evaluationArrowEquiv T x x (𝟙 x)).1 = G.identity T x := rfl
 
-/-- The specified composition map represents categorical composition in every evaluation. -/
+/-- The arrow of a composition of morphisms is the composition of their arrows. -/
 @[simp]
 theorem evaluationArrowEquiv_comp {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors C) (T : C) {x y z : G.Evaluation T}
@@ -254,20 +191,23 @@ structure Hom {C : Type u} [Category.{v} C]
   mapObjects : G.objects ⟶ H.objects
   /-- The natural map on arrows. -/
   mapArrows : G.arrows ⟶ H.arrows
+  /-- The maps respect the source. -/
   map_source : ∀ (T : C) (a : G.arrows.obj T),
     H.source.app T (mapArrows.app T a) = mapObjects.app T (G.source.app T a)
+  /-- The maps respect the target. -/
   map_target : ∀ (T : C) (a : G.arrows.obj T),
     H.target.app T (mapArrows.app T a) = mapObjects.app T (G.target.app T a)
+  /-- The maps respect identities. -/
   map_id : ∀ (T : C) (x : G.Evaluation T),
     mapArrows.app T (G.identity T x) = H.identity T (mapObjects.app T x)
+  /-- The maps respect the composition. -/
   map_comp : ∀ (T : C) (a b : G.arrows.obj T)
       (h : G.source.app T a = G.target.app T b),
     H.compose T (mapArrows.app T a) (mapArrows.app T b)
         ((map_source T a).trans ((congrArg (mapObjects.app T) h).trans (map_target T b).symm)) =
       mapArrows.app T (G.compose T a b h)
 
-/-- Evaluation of a morphism of groupoids in functors is the functor specified in the source
-definition. -/
+/-- The functor between the groupoids at `T` that a morphism of groupoids in functors defines. -/
 @[implicit_reducible]
 noncomputable def Hom.evaluation {C : Type u} [Category.{v} C]
     {G H : GroupoidInFunctors C} (F : Hom G H) (T : C) : G.Evaluation T ⥤ H.Evaluation T where
@@ -289,13 +229,13 @@ noncomputable def Hom.evaluation {C : Type u} [Category.{v} C]
     simp only [evaluationArrowEquiv_comp, Equiv.apply_symm_apply]
     exact (F.map_comp T _ _ _).symm
 
-/-- On objects, the evaluation of a morphism of groupoids in functors is its map on objects. -/
+/-- `Hom.evaluation` on objects is the map on objects. -/
 @[simp]
 theorem Hom.evaluation_obj {C : Type u} [Category.{v} C]
     {G H : GroupoidInFunctors C} (F : Hom G H) (T : C) (x : G.Evaluation T) :
     (F.evaluation T).obj x = F.mapObjects.app T x := rfl
 
-/-- The arrow map of `Hom.evaluation` is the given map on the arrow functors. -/
+/-- `Hom.evaluation` on the arrow of a morphism is the map on arrows. -/
 @[simp]
 theorem Hom.evaluation_map_arrow {C : Type u} [Category.{v} C]
     {G H : GroupoidInFunctors C} (F : Hom G H) (T : C)
@@ -336,7 +276,7 @@ def Hom.comp {C : Type u} [Category.{v} C] {G H K : GroupoidInFunctors C}
         g.mapArrows.app T (f.mapArrows.app T (G.compose T a b h))
     rw [g.map_comp T _ _ hf, f.map_comp]
 
-/-- Groupoids in functors on `C` and their morphisms form a category. -/
+/-- The category of groupoids in functors on `C`. -/
 instance {C : Type u} [Category.{v} C] : Category (GroupoidInFunctors C) where
   Hom := Hom
   id := Hom.id
@@ -347,242 +287,147 @@ instance {C : Type u} [Category.{v} C] : Category (GroupoidInFunctors C) where
 
 end GroupoidInFunctors
 
-end
+variable {C : Type u} [Category.{v} C]
 
-/-! ### Identity and inverse for a groupoid in functors -/
+/-- The map from the morphisms `x ⟶ y` in the groupoid at `T` to the morphisms `f(x) ⟶ f(y)` in the
+groupoid at `T'`, for `f : T ⟶ T'`. -/
+private noncomputable def evalMap (G : GroupoidInFunctors.{u, v, w} C) {T T' : C} (f : T ⟶ T')
+    {x y : G.Evaluation T} (g : x ⟶ y) :
+    (show G.Evaluation T' from G.objects.map f x) ⟶ (show G.Evaluation T' from G.objects.map f y) :=
+  (G.evaluationArrowEquiv T' _ _).symm ⟨G.arrows.map f (G.evaluationArrowEquiv T x y g).1,
+    by simp [(G.evaluationArrowEquiv T x y g).2.1], by simp [(G.evaluationArrowEquiv T x y g).2.2]⟩
 
-section
-open CategoryTheory
-universe u v w
-
-private abbrev EvalHom {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) (T : C) (x y : G.Evaluation T) :=
-  @Quiver.Hom (G.Evaluation T) (G.evaluationGroupoid T).toCategory.toQuiver x y
-
-private noncomputable def evalMap {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) {T T' : C} (f : T ⟶ T')
-    {x y : G.Evaluation T} (g : EvalHom G T x y) :
-    EvalHom G T' (G.objects.map f x) (G.objects.map f y) := by
-  let a := G.evaluationArrowEquiv T x y g
-  exact (G.evaluationArrowEquiv T' (G.objects.map f x) (G.objects.map f y)).symm
-    ⟨G.arrows.map f a.1,
-      by simp [a.2.1],
-      by simp [a.2.2]⟩
-
-private theorem evalMap_comp {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) {T T' : C} (f : T ⟶ T')
-    {x y z : G.Evaluation T} (g : EvalHom G T x y) (h : EvalHom G T y z) :
+/-- `evalMap` respects compositions. -/
+private theorem evalMap_comp (G : GroupoidInFunctors.{u, v, w} C) {T T' : C} (f : T ⟶ T')
+    {x y z : G.Evaluation T} (g : x ⟶ y) (h : y ⟶ z) :
     evalMap G f (g ≫ h) = evalMap G f g ≫ evalMap G f h := by
-  apply (G.evaluationArrowEquiv T' (G.objects.map f x) (G.objects.map f z)).injective
+  apply (G.evaluationArrowEquiv T' _ _).injective
   apply Subtype.ext
   let a := G.evaluationArrowEquiv T x y g
   let b := G.evaluationArrowEquiv T y z h
-  let D := composableArrows G.objects G.arrows G.source G.target
-  let p : D.obj T := ⟨(b.1, a.1), b.2.1.trans a.2.2.symm⟩
-  simp only [evalMap, Equiv.apply_symm_apply]
-  rw [G.evaluationArrowEquiv_comp, G.evaluationArrowEquiv_comp]
-  simp only [GroupoidInFunctors.compose]
-  simp only [Equiv.apply_symm_apply]
+  let p : (composableArrows G.objects G.arrows G.source G.target).obj T :=
+    ⟨(b.1, a.1), b.2.1.trans a.2.2.symm⟩
+  simp only [evalMap, Equiv.apply_symm_apply, G.evaluationArrowEquiv_comp,
+    GroupoidInFunctors.compose]
   exact (NatTrans.naturality_apply G.comp f p).symm
 
-private noncomputable def evalFunctor {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) {T T' : C} (f : T ⟶ T') :
-    G.Evaluation T ⥤ G.Evaluation T' where
+/-- The functor from the groupoid at `T` to that at `T'` of a morphism `T ⟶ T'`. -/
+private noncomputable def evalFunctor (G : GroupoidInFunctors.{u, v, w} C) {T T' : C}
+    (f : T ⟶ T') : G.Evaluation T ⥤ G.Evaluation T' where
   obj := G.objects.map f
   map := evalMap G f
-  map_id x := by
-    let := G.evaluationGroupoid T'
-    let b := evalMap G f (𝟙 x)
-    have hb : b = b ≫ b := by
-      simpa [b] using (evalMap_comp G f (𝟙 x) (𝟙 x))
-    calc
-      b = b ≫ 𝟙 _ := by simp
-      _ = b ≫ (b ≫ Groupoid.inv b) := by rw [Groupoid.comp_inv]
-      _ = (b ≫ b) ≫ Groupoid.inv b := by rw [Category.assoc]
-      _ = b ≫ Groupoid.inv b := by rw [← hb]
-      _ = 𝟙 _ := Groupoid.comp_inv b
-  map_comp g h := evalMap_comp G f g h
+  map_id x := (cancel_epi (evalMap G f (𝟙 x))).1
+    ((evalMap_comp G f (𝟙 x) (𝟙 x)).symm.trans
+      ((congrArg (evalMap G f) (Category.comp_id _)).trans (Category.comp_id _).symm))
+  map_comp := evalMap_comp G f
 
-/-- The map on arrows along `f` sends the identity arrow at `x` to the identity arrow at
-`G.objects.map f x`. -/
-public theorem evalMap_identity {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) {T T' : C} (f : T ⟶ T')
-    (x : G.Evaluation T) :
-    G.arrows.map f (G.identity T x) = G.identity T' (G.objects.map f x) := by
-  let := G.evaluationGroupoid T
-  let := G.evaluationGroupoid T'
-  have h := (evalFunctor G f).map_id x
-  have h' := congrArg
-    (fun g : EvalHom G T' (G.objects.map f x) (G.objects.map f x) =>
-      (G.evaluationArrowEquiv T' (G.objects.map f x) (G.objects.map f x) g).1) h
-  simp only [evalFunctor] at h'
-  simpa only [evalMap, Equiv.apply_symm_apply, GroupoidInFunctors.identity] using h'
+/-- The arrow of the image of a morphism under `evalFunctor` is the image of its arrow. -/
+private theorem evaluationArrowEquiv_evalFunctor_map (G : GroupoidInFunctors.{u, v, w} C)
+    {T T' : C} (f : T ⟶ T') {x y : G.Evaluation T} (g : x ⟶ y) :
+    (G.evaluationArrowEquiv T' _ _ ((evalFunctor G f).map g)).1 =
+      G.arrows.map f (G.evaluationArrowEquiv T x y g).1 :=
+  congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
-/-- The inverse of an arrow in the groupoid obtained by evaluating a groupoid in functors. -/
-public noncomputable def inverseArrow {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) (T : C) (a : G.arrows.obj T) :
-    G.arrows.obj T := by
-  letI := G.evaluationGroupoid T
-  exact (G.evaluationArrowEquiv T (G.target.app T a) (G.source.app T a)
+/-- The map of arrows of a morphism `f` of `C` respects identities. -/
+theorem GroupoidInFunctors.arrows_map_identity (G : GroupoidInFunctors.{u, v, w} C) {T T' : C}
+    (f : T ⟶ T') (x : G.Evaluation T) :
+    G.arrows.map f (G.identity T x) = G.identity T' (G.objects.map f x) :=
+  (evaluationArrowEquiv_evalFunctor_map G f (𝟙 x)).symm.trans
+    (congrArg (fun g ↦ (G.evaluationArrowEquiv T' _ _ g).1) ((evalFunctor G f).map_id x))
+
+/-- The inverse of an arrow in the groupoid at `T`. -/
+noncomputable def inverseArrow (G : GroupoidInFunctors.{u, v, w} C) (T : C)
+    (a : G.arrows.obj T) : G.arrows.obj T :=
+  (G.evaluationArrowEquiv T (G.target.app T a) (G.source.app T a)
     (Groupoid.inv ((G.evaluationArrowEquiv T (G.source.app T a)
       (G.target.app T a)).symm ⟨a, rfl, rfl⟩))).1
 
-/-- The inverse of an arrow has the target of the arrow as source and its source as target. -/
-private theorem inverseArrow_source_target {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) (T : C) (a : G.arrows.obj T) :
-    G.source.app T (inverseArrow G T a) = G.target.app T a ∧
-      G.target.app T (inverseArrow G T a) = G.source.app T a := by
-  let := G.evaluationGroupoid T
-  unfold inverseArrow
-  exact (G.evaluationArrowEquiv T _ _ _).2
+/-- The source of the inverse of an arrow is the target of the arrow. -/
+theorem inverseArrow_source (G : GroupoidInFunctors.{u, v, w} C) (T : C)
+    (a : G.arrows.obj T) : G.source.app T (inverseArrow G T a) = G.target.app T a :=
+  (G.evaluationArrowEquiv T _ _ _).2.1
 
-/-- The source of the inverse of an arrow is the target of that arrow. -/
-public theorem inverseArrow_source {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) (T : C) (a : G.arrows.obj T) :
-    G.source.app T (inverseArrow G T a) = G.target.app T a :=
-  (inverseArrow_source_target G T a).1
+/-- The target of the inverse of an arrow is the source of the arrow. -/
+theorem inverseArrow_target (G : GroupoidInFunctors.{u, v, w} C) (T : C)
+    (a : G.arrows.obj T) : G.target.app T (inverseArrow G T a) = G.source.app T a :=
+  (G.evaluationArrowEquiv T _ _ _).2.2
 
-/-- The target of the inverse of an arrow is the source of that arrow. -/
-public theorem inverseArrow_target {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) (T : C) (a : G.arrows.obj T) :
-    G.target.app T (inverseArrow G T a) = G.source.app T a :=
-  (inverseArrow_source_target G T a).2
+/-- The inverse of an arrow `a` with source `x` and target `y` is the arrow of the inverse of the
+morphism `x ⟶ y` of `a`. -/
+theorem inverseArrow_eq_of_endpoints (G : GroupoidInFunctors.{u, v, w} C) (T : C)
+    (a : G.arrows.obj T) {x y : G.Evaluation T} (hs : G.source.app T a = x)
+    (ht : G.target.app T a = y) :
+    inverseArrow G T a =
+      (G.evaluationArrowEquiv T y x
+        (Groupoid.inv ((G.evaluationArrowEquiv T x y).symm ⟨a, hs, ht⟩))).1 := by
+  subst x
+  subst y
+  rfl
 
-/-- Composition commutes with transport along morphisms of the base. -/
-public theorem compose_natural {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) {T T' : C} (f : T ⟶ T')
-    (a b : G.arrows.obj T) (h : G.source.app T a = G.target.app T b)
+/-- The map of arrows of a morphism `f` of `C` respects the composition. -/
+theorem GroupoidInFunctors.arrows_map_compose (G : GroupoidInFunctors.{u, v, w} C) {T T' : C}
+    (f : T ⟶ T') (a b : G.arrows.obj T) (h : G.source.app T a = G.target.app T b)
     (h' : G.source.app T' (G.arrows.map f a) = G.target.app T' (G.arrows.map f b)) :
     G.arrows.map f (G.compose T a b h) =
-      G.compose T' (G.arrows.map f a) (G.arrows.map f b) h' := by
-  exact (NatTrans.naturality_apply G.comp f
+      G.compose T' (G.arrows.map f a) (G.arrows.map f b) h' :=
+  (NatTrans.naturality_apply G.comp f
     (⟨(a, b), h⟩ : { p : G.arrows.obj T × G.arrows.obj T //
       G.source.app T p.1 = G.target.app T p.2 })).symm
 
-/-- Inverses commute with transport along morphisms of the base. -/
-public theorem evalMap_inverse {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) {T T' : C} (f : T ⟶ T')
-    (a : G.arrows.obj T) :
-    G.arrows.map f (inverseArrow G T a) =
-      inverseArrow G T' (G.arrows.map f a) := by
-  let := G.evaluationGroupoid T
-  let := G.evaluationGroupoid T'
-  let x := G.source.app T a
-  let y := G.target.app T a
-  let b := inverseArrow G T a
-  let a' := G.arrows.map f a
-  let b' := G.arrows.map f b
-  let x' := G.source.app T' a'
-  let y' := G.target.app T' a'
-  have hax : x' = G.objects.map f x := by
-    simp [x', a', x]
-  have hay : y' = G.objects.map f y := by
-    simp [y', a', y]
-  have hbx : G.source.app T' b' = y' := by
-    calc
-      G.source.app T' b' = G.objects.map f (G.source.app T b) :=
-        NatTrans.naturality_apply G.source f b
-      _ = G.objects.map f y := congrArg (G.objects.map f) (inverseArrow_source G T a)
-      _ = y' := hay.symm
-  have hby : G.target.app T' b' = x' := by
-    calc
-      G.target.app T' b' = G.objects.map f (G.target.app T b) :=
-        NatTrans.naturality_apply G.target f b
-      _ = G.objects.map f x := congrArg (G.objects.map f) (inverseArrow_target G T a)
-      _ = x' := hax.symm
-  let := G.evaluationGroupoid T'
-  let qa := G.evaluationArrowEquiv T' x' y'
-  let qi := G.evaluationArrowEquiv T' y' x'
-  let fa := qa.symm ⟨a', rfl, rfl⟩
-  let fb := qi.symm ⟨b', hbx, hby⟩
-  have hs : G.source.app T a = G.target.app T b := by
-    rw [inverseArrow_target]
-  have hc : G.compose T a b hs = G.identity T y := by
-    let := G.evaluationGroupoid T
-    let q := G.evaluationArrowEquiv T x y
-    let f₀ := q.symm ⟨a, rfl, rfl⟩
-    have h := congrArg
-      (fun g : EvalHom G T y y => (G.evaluationArrowEquiv T y y g).1)
-      (Groupoid.inv_comp f₀)
-    change G.compose T a (inverseArrow G T a) _ = G.identity T y
-    simpa only [G.evaluationArrowEquiv_comp, G.evaluationArrowEquiv_id,
-      GroupoidInFunctors.compose, inverseArrow, x, y, q, f₀,
-      Equiv.apply_symm_apply] using h
-  have hcat : @CategoryStruct.comp (G.Evaluation T')
-      (G.evaluationGroupoid T').toCategory.toCategoryStruct y' x' y' fb fa =
-      @CategoryStruct.id (G.Evaluation T')
-        (G.evaluationGroupoid T').toCategory.toCategoryStruct y' := by
-    apply (G.evaluationArrowEquiv T' y' y').injective
-    apply Subtype.ext
-    simp only [G.evaluationArrowEquiv_comp, G.evaluationArrowEquiv_id]
-    simp only [Equiv.apply_symm_apply, qa, qi, fa, fb]
-    have hcomp := compose_natural G f a b hs hby.symm
-    calc
-      G.compose T' a' b' hby.symm = G.arrows.map f (G.compose T a b hs) := hcomp.symm
-      _ = G.arrows.map f (G.identity T y) := congrArg (G.arrows.map f) hc
-      _ = G.identity T' (G.objects.map f y) := evalMap_identity G f y
-      _ = G.identity T' y' := congrArg (G.identity T') hay.symm
-  have hinv : fb = Groupoid.inv fa := by
-    calc
-      fb = fb ≫ 𝟙 _ := by simp
-      _ = fb ≫ (fa ≫ Groupoid.inv fa) := by rw [Groupoid.comp_inv]
-      _ = (fb ≫ fa) ≫ Groupoid.inv fa := by rw [← Category.assoc]
-      _ = 𝟙 _ ≫ Groupoid.inv fa := by rw [hcat]
-      _ = Groupoid.inv fa := by simp
-  have h := congrArg (fun g : EvalHom G T' y' x' => (qi g).1) hinv
-  simpa only [Equiv.apply_symm_apply, inverseArrow, a', b', b, fa, fb, qa, qi,
-    x', y'] using h
+/-- The map of arrows of a morphism `f` of `C` respects inverses. -/
+theorem GroupoidInFunctors.arrows_map_inverseArrow (G : GroupoidInFunctors.{u, v, w} C) {T T' : C}
+    (f : T ⟶ T') (a : G.arrows.obj T) :
+    G.arrows.map f (inverseArrow G T a) = inverseArrow G T' (G.arrows.map f a) := by
+  let b := (G.evaluationArrowEquiv T _ _).symm ⟨a, rfl, rfl⟩
+  have hs : G.source.app T' (G.arrows.map f a) = G.objects.map f (G.source.app T a) :=
+    NatTrans.naturality_apply G.source f a
+  have ht : G.target.app T' (G.arrows.map f a) = G.objects.map f (G.target.app T a) :=
+    NatTrans.naturality_apply G.target f a
+  have ha : a = (G.evaluationArrowEquiv T _ _ b).1 :=
+    (congrArg Subtype.val (Equiv.apply_symm_apply
+      (G.evaluationArrowEquiv T (G.source.app T a) (G.target.app T a)) ⟨a, rfl, rfl⟩)).symm
+  have hb : (G.evaluationArrowEquiv T' _ _).symm ⟨G.arrows.map f a, hs, ht⟩ =
+      (evalFunctor G f).map b :=
+    congrArg (G.evaluationArrowEquiv T' _ _).symm
+      (Subtype.ext (congrArg (G.arrows.map f) ha))
+  have hinv : (evalFunctor G f).map (Groupoid.inv b) = Groupoid.inv ((evalFunctor G f).map b) := by
+    rw [Groupoid.inv_eq_inv, Groupoid.inv_eq_inv, Functor.map_inv]
+  exact (evaluationArrowEquiv_evalFunctor_map G f (Groupoid.inv b)).symm.trans
+    ((congrArg (fun g ↦ (G.evaluationArrowEquiv T' _ _ g).1)
+      (hinv.trans (congrArg Groupoid.inv hb.symm))).trans
+        (inverseArrow_eq_of_endpoints G T' _ hs ht).symm)
 
-/-- Pointwise identities uniquely assemble into a natural transformation from objects
-to arrows. -/
+/-- There is exactly one natural transformation from objects to arrows that takes an object to its
+identity. -/
 @[stacks 06K5 "identity"]
-public theorem existsUnique_identity {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) :
+theorem existsUnique_identity (G : GroupoidInFunctors.{u, v, w} C) :
     ∃! e : G.objects ⟶ G.arrows,
       ∀ (T : C) (x : G.Evaluation T), e.app T x = G.identity T x := by
   refine ⟨{
-    app T := ConcreteCategory.ofHom (TypeCat.Fun.mk fun x => G.identity T x)
-    naturality := by
-      intro T T' f
+    app T := ConcreteCategory.ofHom (TypeCat.Fun.mk fun x ↦ G.identity T x)
+    naturality T T' f := by
       ext x
-      change G.identity T' (G.objects.map f x) = G.arrows.map f (G.identity T x)
-      exact (evalMap_identity G f x).symm
-  }, ?_, ?_⟩
-  · intro T x; rfl
-  · intro e' he'; ext T x; exact he' T x
+      exact (G.arrows_map_identity f x).symm }, fun _ _ ↦ rfl, fun e he ↦ ?_⟩
+  ext T x
+  exact he T x
 
-/-- Pointwise inverses uniquely assemble into a natural transformation of the arrow
-functor. -/
+/-- There is exactly one natural transformation from arrows to arrows that takes an arrow to its
+inverse. -/
 @[stacks 06K5 "inverse"]
-public theorem existsUnique_inverse {C : Type u} [Category.{v} C]
-    (G : GroupoidInFunctors.{u, v, w} C) :
+theorem existsUnique_inverse (G : GroupoidInFunctors.{u, v, w} C) :
     ∃! i : G.arrows ⟶ G.arrows,
       ∀ (T : C) (a : G.arrows.obj T), i.app T a = inverseArrow G T a := by
   refine ⟨{
-    app T := ConcreteCategory.ofHom (TypeCat.Fun.mk fun a => inverseArrow G T a)
-    naturality := by
-      intro T T' f
+    app T := ConcreteCategory.ofHom (TypeCat.Fun.mk fun a ↦ inverseArrow G T a)
+    naturality T T' f := by
       ext a
-      change inverseArrow G T' (G.arrows.map f a) =
-        G.arrows.map f (inverseArrow G T a)
-      exact (evalMap_inverse G f a).symm
-  }, ?_, ?_⟩
-  · intro T a; rfl
-  · intro i' hi'; ext T a; exact hi' T a
-
-end
-
-/-! ### Quotients of groupoids in functors -/
-
-section
-open CategoryTheory
-universe u v w
+      exact (G.arrows_map_inverseArrow f a).symm }, fun _ _ ↦ rfl, fun i hi ↦ ?_⟩
+  ext T a
+  exact hi T a
 
 add_to_stacks 06KB "quotient category" CategoryTheory.Grothendieck
 add_to_sga "7 VI 1.1(a)" CategoryTheory.Grothendieck
 add_to_stacks 06KB "projection" CategoryTheory.Grothendieck.forget
 add_to_sga "4 I 8.3.2" "more general" CategoryTheory.Grothendieck.forget
-
-end
 
 end Deformation

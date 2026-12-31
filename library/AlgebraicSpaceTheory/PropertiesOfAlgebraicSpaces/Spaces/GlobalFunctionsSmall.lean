@@ -2,54 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GlobalFunctionsSmall.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.KernelPairRelation
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismToAffineScheme
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.LinearAlgebra.Matrix.Rank
 public import SchemeTheory.MorphismsOfSchemes.Flat.FaithfullyFlatSections
 
 /-!
 # The ring of global functions of an algebraic space is small
 
-A global regular function on an algebraic space over `S` is a compatible family of regular
-functions on its étale scheme charts, so the type `AlgebraicGeometry.Space.globalFunctions` of
-such functions is a subtype of a product indexed by the charts and therefore lives, as written,
-in `Type (u + 1)`. It is nevertheless `u`-small: restriction to a single *surjective* étale
-chart is injective, because a global function is determined by its values on any chart that
-covers the space, and the values on one chart form a `u`-type.
-
-This is what makes the spectrum of the ring of global functions available: every construction
-that forms `Spec Γ(X, 𝒪_X)` needs the ring to be a `u`-type first.
-
 ## Main results
 
-* `AlgebraicGeometry.Space.globalFunctionsChartRestriction_injective`: restriction of global
-  functions to the chart carrying a surjective étale atlas is injective.
-* `AlgebraicGeometry.Space.small_globalFunctions`: the ring of global functions of an algebraic
-  space over `S` is `u`-small.
-
-## Implementation notes
-
-*Why a surjective chart suffices.* Two global functions agreeing on the atlas `U` agree on
-every chart `V`: the fibre product `W = V ×_X U` is an étale chart as well, its projection to
-`U` carries the agreement to `W`, and its projection to `V` is a surjective flat morphism of
-schemes, hence injective on global sections by
-`AlgebraicGeometry.Scheme.Hom.appTop_injective_of_flat_of_surjective`. Surjectivity and
-étaleness of that projection are the two base-change clauses of
-`AlgebraicGeometry.Space.AtlasKernelPairData`, read at the chart `V`.
-
-*The chart `W`.* It is produced by the relative representability of the atlas, which is the
-first component of the étaleness clause, rather than as a pullback in the site: the
-representing object comes with the two projections and the Cartesian square, which is exactly
-what the two restrictions are compared through.
-
-Nothing here raises a compiler limit or disables a linter.
-
-## References
-
-* [Stacks Project, Tag 05Z1](https://stacks.math.columbia.edu/tag/05Z1)
-* [Stacks Project, Tag 03G6](https://stacks.math.columbia.edu/tag/03G6)
+* `AlgebraicGeometry.Space.globalFunctionsChartRestriction_injective`: the restriction of global
+  functions to a surjective étale chart is injective.
+* `AlgebraicGeometry.Space.small_globalFunctions`: the ring of global functions is small.
 -/
 
 @[expose] public section
@@ -62,11 +33,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Restriction of global functions to a surjective étale chart is injective.** A global
-function on an algebraic space is determined by its values on the chart carrying a surjective
-étale atlas: on any other chart `V` the fibre product `W = V ×_X U` is again a chart, the two
-functions agree there because they agree on `U`, and `W ⟶ V` is a surjective flat morphism of
-schemes and hence injective on global sections. -/
+/-- The restriction of the global functions of an algebraic space to a surjective étale chart is
+injective. -/
 theorem globalFunctionsChartRestriction_injective (X : AlgebraicSpaces B S hS)
     (D : AtlasKernelPairData B S hS X) :
     Function.Injective (globalFunctionsChartRestriction B S hS X
@@ -97,14 +65,10 @@ theorem globalFunctionsChartRestriction_injective (X : AlgebraicSpaces B S hS)
   exact Scheme.Hom.appTop_injective_of_flat_of_surjective
     ((BigFppfOver.toScheme B S hS).map j) ((congrFun hj a).trans (hw.trans (congrFun hj b).symm))
 
-/-- **The ring of global functions of an algebraic space over `S` is `u`-small.** Restriction to
-the chart carrying a chosen surjective étale atlas is an injection into the ring of global
-regular functions of a scheme, which is a `u`-type. -/
+/-- The ring of global functions of an algebraic space is small. -/
 instance small_globalFunctions (X : AlgebraicSpaces B S hS) :
     Small.{u} (globalFunctions B S hS X.1) :=
   small_of_injective
     (globalFunctionsChartRestriction_injective B S hS X (chosenAtlasKernelPair B S hS X))
 
 end AlgebraicGeometry.Space
-
-end

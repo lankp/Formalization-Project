@@ -2,42 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/DerivedMonoidalInstanceIndependence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictModules
 public import Preliminaries.Categories.Monoidal.InvertibleTransport
-public import Preliminaries.CohomologyOfSheaves.InstanceIndependence
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.InstanceIndependence
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonTransport
 public import SchemeTheory.PropertiesOfSchemes.DerivedMonoidal
 
 /-!
-# Invertibility in the derived category does not depend on the chosen model
+# Invertible objects of a derived category in two models
 
-`HasDerivedCategory C` is a chosen localization of the cochain complexes at the
-quasi-isomorphisms, so the monoidal structure of `D(A)` built from K-flat resolutions
-(`CochainComplex.KFlatMonoidal.derivedMonoidal`) is a priori a different structure for each choice.
-For an object represented by a complex `K`, invertibility is nevertheless the same condition at
-every model: on K-flat complexes the derived tensor product is the image of the total tensor
-product of complexes, so `Q K` is invertible exactly when there are K-flat complexes `P`, `P'`
-with `Q P ≅ Q K`, `Q (P ⊗ P') ≅ Q 𝟙` and `Q (P' ⊗ P) ≅ Q 𝟙`, and isomorphisms between images of
-complexes transport between models by `CategoryTheory.DerivedCategory.transferQObjIso`.
+`HasDerivedCategory C` chooses a localization of the complexes at the quasi-isomorphisms, and the
+monoidal structure given by K-flat resolutions depends on the choice. Whether the image `Q K` of a
+complex `K` is invertible does not.
 
 ## Main results
 
-* `CochainComplex.KFlatMonoidal.isInvertible_Q_iff`: the characterization above.
-* `CochainComplex.KFlatMonoidal.isInvertible_Q_transfer`: invertibility of `Q K` transports
-  between any two models.
-* `AlgebraicGeometry.Scheme.Modules.isInvertible_Q_transfer`: the same for `D(𝒪_X)` with its
-  monoidal structure `AlgebraicGeometry.Scheme.Modules.derivedMonoidal`.
-* `AlgebraicGeometry.Scheme.Modules.isInvertible_standard_iff`: an object of `D(𝒪_X)` is
-  invertible at the standard model exactly when it is invertible at the locally small model, the
-  two models having the same objects.
+* `CochainComplex.KFlatMonoidal.isInvertible_Q_iff`: invertibility of `Q K` in terms of K-flat
+  complexes
+* `CochainComplex.KFlatMonoidal.isInvertible_Q_transfer`: it is the same in any two models;
+  `AlgebraicGeometry.Scheme.Modules.isInvertible_Q_transfer` for modules on a scheme.
+* `AlgebraicGeometry.Scheme.Modules.isInvertible_standard_iff`: the standard and the locally small
+  model of `D(𝒪_X)`
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- The locally small model of `D(𝒪_X)`, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -47,8 +40,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 universe w w' v u
 
 namespace CochainComplex.KFlatMonoidal
-
-
 
 variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   [(curriedTensor A).Additive] [∀ X : A, ((curriedTensor A).obj X).Additive]
@@ -62,9 +53,8 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   (hres : ∀ G : CochainComplex A ℤ, ∃ (P : CochainComplex A ℤ) (f : P ⟶ G),
     CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) P ∧ QuasiIso f)
 
-/-- **Invertibility of the image of a complex, through K-flat complexes.** `Q K` is invertible in
-`D(A)` exactly when there are K-flat complexes `P` and `P'` with `Q P ≅ Q K` and with
-`Q (P ⊗ P')` and `Q (P' ⊗ P)` both isomorphic to `Q 𝟙`. -/
+/-- The image `Q K` of a complex is invertible in `D(A)` if and only if there are K-flat complexes
+`P` and `P'` with `Q P ≅ Q K`, `Q (P ⊗ P') ≅ Q 𝟙` and `Q (P' ⊗ P) ≅ Q 𝟙`. -/
 theorem isInvertible_Q_iff [HasDerivedCategory.{w} A] (K : CochainComplex A ℤ) :
     letI := derivedMonoidal A hres
     IsInvertible (DerivedCategory.Q.obj K) ↔
@@ -95,8 +85,7 @@ theorem isInvertible_Q_iff [HasDerivedCategory.{w} A] (K : CochainComplex A ℤ)
       whiskerLeftIso _ eP.symm ≪≫ derivedTensorIso A hres hP' hP ≪≫ e₂ ≪≫
         (derivedUnitIso A hres).symm⟩⟩
 
-/-- **Invertibility of the image of a complex does not depend on the model of `D(A)`**: if `Q K`
-is invertible for one choice of `HasDerivedCategory A`, it is invertible for any other. -/
+/-- If the image of a complex `K` is invertible in one model of `D(A)`, then it is in any other. -/
 theorem isInvertible_Q_transfer (inst₁ : HasDerivedCategory.{w} A)
     (inst₂ : HasDerivedCategory.{w'} A) (K : CochainComplex A ℤ)
     (h : letI := inst₁; letI := derivedMonoidal A hres
@@ -125,8 +114,8 @@ attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.preservesColimit_tensorRight_sheafTensor
   CochainComplex.symmetricCategory
 
-/-- **Invertibility of the image of a complex of `O`-modules on a ringed site does not depend on
-the model of `D(O)`**, for the monoidal structure of [Stacks, Tag 0FPT]. -/
+/-- If the image of a complex of modules on a ringed site is invertible in one model of the derived
+category, with the monoidal structure of [Stacks, Tag 0FPT], then it is in any other. -/
 theorem isInvertible_Q_transfer (inst₁ : HasDerivedCategory.{w} (Mod R))
     (inst₂ : HasDerivedCategory.{w'} (Mod R)) (K : Complexes R)
     (h : @MonoidalCategory.IsInvertible _ _ (@derivedMonoidal C _ J R _ _ inst₁)
@@ -142,8 +131,8 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable (X : Scheme.{u})
 
-/-- **Invertibility of the image of a complex of `𝒪_X`-modules does not depend on the model of
-`D(𝒪_X)`**, for the monoidal structure `AlgebraicGeometry.Scheme.Modules.derivedMonoidal`. -/
+/-- If the image of a complex of modules on a scheme is invertible in one model of `D(𝒪_X)`, then it
+is in any other. -/
 theorem isInvertible_Q_transfer (inst₁ : HasDerivedCategory.{w} X.Modules)
     (inst₂ : HasDerivedCategory.{w'} X.Modules) (K : CochainComplex X.Modules ℤ)
     (h : @MonoidalCategory.IsInvertible _ _ (@derivedMonoidal X inst₁)
@@ -153,7 +142,8 @@ theorem isInvertible_Q_transfer (inst₁ : HasDerivedCategory.{w} X.Modules)
   DCAG.SheafOfModules.DerivedMonoidal.isInvertible_Q_transfer (C := X.Opens) X.sheaf
     inst₁ inst₂ K h
 
-/-- Invertibility transports along isomorphisms with images of one complex at two models. -/
+/-- Let `E₁` and `E₂` be isomorphic to the images of one complex in two models. If `E₁` is
+invertible, then so is `E₂`. -/
 private theorem isInvertible_of_iso_Q_transfer (inst₁ : HasDerivedCategory.{w} X.Modules)
     (inst₂ : HasDerivedCategory.{w'} X.Modules) (K : CochainComplex X.Modules ℤ)
     (E₁ : @DerivedCategory X.Modules _ _ inst₁) (E₂ : @DerivedCategory X.Modules _ _ inst₂)
@@ -165,10 +155,8 @@ private theorem isInvertible_of_iso_Q_transfer (inst₁ : HasDerivedCategory.{w}
     (isInvertible_Q_transfer X inst₁ inst₂ K
       (@isInvertible_of_iso _ _ (@derivedMonoidal X inst₁) _ _ e₁.symm h))
 
-/-- **An object of `D(𝒪_X)` is invertible at the standard model exactly when it is invertible at
-the locally small model.** The two models have the same objects; an object is the image of a
-complex in both, and invertibility of such an image is model independent
-(`AlgebraicGeometry.Scheme.Modules.isInvertible_Q_transfer`). -/
+/-- An object of `D(𝒪_X)` is invertible in the standard model if and only if it is in the locally
+small one; the two have the same objects. -/
 theorem isInvertible_standard_iff (E : DerivedCategory X.Modules) :
     @MonoidalCategory.IsInvertible
         (@DerivedCategory X.Modules _ _ (HasDerivedCategory.standard _)) _
@@ -183,5 +171,3 @@ theorem isInvertible_standard_iff (E : DerivedCategory X.Modules) :
     isInvertible_of_iso_Q_transfer X _ _ C _ _ e e'⟩
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

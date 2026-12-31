@@ -5,13 +5,21 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineDerivedModulePushforwardSingle
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ClosedImmersionCoherentEquivalence
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerModuleCoherent
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerQuasicoherent
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.IdealPowerGradedFamily
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedSubspacePoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportTriangulated
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedModules
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.IdealPowerTwist
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.BoundedCoherent.Coherent
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.BoundedCoherent.SingleModule
@@ -61,8 +69,6 @@ open DCAG.BaseChange
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -219,8 +225,7 @@ theorem prop_single_of_isCoherent_of_supportOfSheaf_subset
     ((DbCoh Z).map (push i)).triangEnvelope ((DerivedCategory.singleFunctor _ 0).obj M) := by
   have : ((DbCoh Z).map (push i)).Nonempty :=
     nonempty_map_push_dbCoh i
-  obtain ⟨n, hn⟩ := (exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus B S hS
-    B.contains_terminal X
+  obtain ⟨n, hn⟩ := (exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus B S hS X
     hX M hM (SheafOfModules.kerIdeal (structureSharp B S hS i))
     (isQuasicoherentOnSite_kerIdeal_structureSharp B S hS i hi)).2
       (hs.trans (range_pointsMap_subset_idealZeroLocus_kerIdeal B S hS i hi))

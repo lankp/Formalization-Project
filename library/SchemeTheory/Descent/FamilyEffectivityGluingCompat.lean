@@ -2,46 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FamilyEffectivityGluingCompat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.Descent.FamilyEffectivityGlobalPullback
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The gluing isomorphisms preserve the projection onto the glued scheme
+# Compatibility of the gluing isomorphisms with the glued scheme
 
-Let `𝒰 = {X i ⟶ S}` be a covering family of a scheme `S` for the fpqc topology and let `D` be a
-descent datum relative to `𝒰` whose restriction to every affine open of `S` is effective. The
-projections `AlgebraicGeometry.DescentData.globalProj` of the components of `D` onto the glued
-scheme are compatible with the gluing isomorphisms of `D`.
-
-The source of the gluing isomorphism of `D` at `(i, j)` is the fibre product `V i ×_S X j`. The
-source of the gluing isomorphism of the datum restricted to an open `U` of the base is
-`(V i)|_U ×_U (X j)|_U`, and the comparison map
-`AlgebraicGeometry.MorphismOfSchemeFamilies.pulledBackDatumSourceMap` between them exhibits the
-latter as the part of the former lying over `U`. As `U` runs over the affine opens of `S` these
-parts cover `V i ×_S X j`.
+Let `D` be a descent datum for an fpqc covering family with target `S` whose restrictions to the
+affine opens of `S` are effective.  The sources of the gluing isomorphisms of these restrictions
+form open coverings of those of `D`, so the gluing isomorphisms of `D` preserve the projections to
+the scheme glued from the charts of the restrictions.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.srcMapRestrictBase` and
-  `AlgebraicGeometry.DescentData.tgtMapRestrictBase`: the comparison maps on the sources and the
-  targets of the gluing isomorphisms of a datum restricted to an open of the base, with the
-  fibre products spelled out.
-* `AlgebraicGeometry.DescentData.gluingSourceCover`: the open cover of the source of a gluing
-  isomorphism by the sources of the gluing isomorphisms of the restricted data.
+* `AlgebraicGeometry.DescentData.gluingSourceCover`: the covering of the source of a gluing
+  isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.isPullback_pullback_lift`: the fibre product of two base changes along a
-  morphism is the base change of the fibre product.
-* `AlgebraicGeometry.DescentData.isPullback_sourceMap_restrictBase`: the source of the gluing
-  isomorphism of the datum restricted to an open `U` of the base is the part lying over `U` of
-  the source of the gluing isomorphism of the datum.
-* `AlgebraicGeometry.DescentData.compat_globalProj`: the gluing isomorphisms of the datum
-  preserve the projection onto the glued scheme.
+* `AlgebraicGeometry.isPullback_pullback_lift`: the fibre product of two base changes is the base
+  change of the fibre product.
+* `AlgebraicGeometry.DescentData.compat_globalProj`: the gluing isomorphisms preserve the
+  projections.
 
 ## References
 
@@ -60,9 +45,8 @@ namespace AlgebraicGeometry
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace MorphismOfSchemeFamilies
 
-/-- The fibre product of two base changes along a morphism is the base change of the fibre
-product: a morphism `m` of fibre products whose two projections are the given base changes `a` and
-`b` is a base change of `i₃`. -/
+/-- If `a` and `b` are base changes of `i₃`, then the morphism between the fibre products which
+they give is a base change of `i₃`. -/
 @[ega "I 3.3.10"]
 lemma isPullback_pullback_lift {A A' B B' S' T' : Scheme.{u}} {f₁ : A' ⟶ S'} {f₂ : B' ⟶ S'}
     {g₁ : A ⟶ T'} {g₂ : B ⟶ T'} {a : A' ⟶ A} {b : B' ⟶ B} {i₃ : S' ⟶ T'}
@@ -76,10 +60,6 @@ lemma isPullback_pullback_lift {A A' B B' S' T' : Scheme.{u}} {f₁ : A' ⟶ S'}
     exact ((IsPullback.of_hasPullback f₁ f₂).flip).paste_horiz hb
   exact (IsPullback.of_right s hm₁ ((IsPullback.of_hasPullback g₁ g₂).flip)).paste_vert ha
 
-namespace MorphismOfSchemeFamilies
-
-end MorphismOfSchemeFamilies
-
 namespace DescentData
 
 variable {S : Scheme.{u}}
@@ -91,8 +71,8 @@ attribute [local implicit_reducible] MorphismOfSchemeFamilies.ofRestrictBase
 
 variable (𝒰 : PreZeroHypercover.{u} S) (D : DescentData 𝒰.f)
 
-/-- The comparison map on the sources of the gluing isomorphisms of the datum restricted to an
-open of the base, with the two fibre products spelled out. -/
+/-- The map from the source of a gluing isomorphism of the restriction to `U` to that of the
+descent datum. -/
 abbrev srcMapRestrictBase (U : S.Opens) (i j : 𝒰.I₀) :
     pullback (((pulledBackDatum (ofRestrictBase 𝒰 U) D).obj i).hom ≫
         (PreZeroHypercover.restrictBase 𝒰 U).f i)
@@ -100,8 +80,8 @@ abbrev srcMapRestrictBase (U : S.Opens) (i j : 𝒰.I₀) :
       pullback ((D.obj i).hom ≫ 𝒰.f i) (𝒰.f j) :=
   pulledBackDatumSourceMap (ofRestrictBase 𝒰 U) D i j
 
-/-- The comparison map on the targets of the gluing isomorphisms of the datum restricted to an
-open of the base, with the two fibre products spelled out. -/
+/-- The map from the target of a gluing isomorphism of the restriction to `U` to that of the
+descent datum. -/
 abbrev tgtMapRestrictBase (U : S.Opens) (i j : 𝒰.I₀) :
     pullback ((PreZeroHypercover.restrictBase 𝒰 U).f i)
         (((pulledBackDatum (ofRestrictBase 𝒰 U) D).obj j).hom ≫
@@ -109,8 +89,7 @@ abbrev tgtMapRestrictBase (U : S.Opens) (i j : 𝒰.I₀) :
       pullback (𝒰.f i) ((D.obj j).hom ≫ 𝒰.f j) :=
   pulledBackDatumTargetMap (ofRestrictBase 𝒰 U) D i j
 
-/-- The comparison map on the sources of the gluing isomorphisms of the datum restricted to an
-open of the base, projected to the component of the datum. -/
+/-- The first projection of `srcMapRestrictBase`. -/
 @[reassoc]
 lemma sourceMap_restrictBase_comp_fst (U : S.Opens) (i j : 𝒰.I₀) :
     srcMapRestrictBase 𝒰 D U i j ≫
@@ -121,8 +100,7 @@ lemma sourceMap_restrictBase_comp_fst (U : S.Opens) (i j : 𝒰.I₀) :
         pullback.fst (D.obj i).hom (((𝒰.f i) ⁻¹ᵁ U).ι) := by
   exact pulledBackDatumSourceMap_comp_fst (ofRestrictBase 𝒰 U) D i j
 
-/-- The comparison map on the sources of the gluing isomorphisms of the datum restricted to an
-open of the base, projected to the member of the family. -/
+/-- The second projection of `srcMapRestrictBase`. -/
 lemma sourceMap_restrictBase_comp_snd (U : S.Opens) (i j : 𝒰.I₀) :
     srcMapRestrictBase 𝒰 D U i j ≫
         pullback.snd ((D.obj i).hom ≫ 𝒰.f i) (𝒰.f j) =
@@ -131,8 +109,7 @@ lemma sourceMap_restrictBase_comp_snd (U : S.Opens) (i j : 𝒰.I₀) :
           ((PreZeroHypercover.restrictBase 𝒰 U).f j) ≫ (((𝒰.f j) ⁻¹ᵁ U).ι) :=
   pulledBackDatumSourceMap_comp_snd (ofRestrictBase 𝒰 U) D i j
 
-/-- The comparison map on the targets of the gluing isomorphisms of the datum restricted to an
-open of the base, projected to the component of the datum. -/
+/-- The second projection of `tgtMapRestrictBase`. -/
 @[reassoc]
 lemma targetMap_restrictBase_comp_snd (U : S.Opens) (i j : 𝒰.I₀) :
     tgtMapRestrictBase 𝒰 D U i j ≫
@@ -143,8 +120,7 @@ lemma targetMap_restrictBase_comp_snd (U : S.Opens) (i j : 𝒰.I₀) :
         pullback.fst (D.obj j).hom (((𝒰.f j) ⁻¹ᵁ U).ι) := by
   exact pulledBackDatumTargetMap_comp_snd (ofRestrictBase 𝒰 U) D i j
 
-/-- The gluing isomorphism of the datum restricted to an open of the base, compared with the
-gluing isomorphism of the datum. -/
+/-- The gluing isomorphisms of the restriction to `U` and of the descent datum are compatible. -/
 @[reassoc]
 lemma gluing_restrictBase (U : S.Opens) (i j : 𝒰.I₀) :
     ((pulledBackDatum (ofRestrictBase 𝒰 U) D).gluingPullbackIso i j).hom ≫
@@ -152,8 +128,8 @@ lemma gluing_restrictBase (U : S.Opens) (i j : 𝒰.I₀) :
       srcMapRestrictBase 𝒰 D U i j ≫ (D.gluingPullbackIso i j).hom :=
   pulledBackDatum_gluing (ofRestrictBase 𝒰 U) D i j
 
-/-- **The source of the gluing isomorphism of the datum restricted to an open `U` of the base is
-the part lying over `U` of the source of the gluing isomorphism of the datum.** -/
+/-- The source of a gluing isomorphism of the restriction to `U` is the part over `U` of that of
+the descent datum. -/
 lemma isPullback_sourceMap_restrictBase (U : S.Opens) (i j : 𝒰.I₀) :
     IsPullback (srcMapRestrictBase 𝒰 D U i j)
       (pullback.fst (((pulledBackDatum (ofRestrictBase 𝒰 U) D).obj i).hom ≫
@@ -170,7 +146,7 @@ lemma isPullback_sourceMap_restrictBase (U : S.Opens) (i j : 𝒰.I₀) :
 
 end SourceMap
 
-section Step8
+section Compatibility
 
 attribute [local implicit_reducible] MorphismOfSchemeFamilies.ofRestrictBase
   MorphismOfSchemeFamilies.pulledBackDatum
@@ -183,8 +159,8 @@ variable {𝒰 : PreZeroHypercover.{u} S}
   (c : ∀ U : S.affineOpens, (affineChart D hD U).base.left ⟶ X)
   (hcres : ∀ {V U : S.affineOpens} (h : V.1 ≤ U.1), res h𝒰 D hD h ≫ c U = c V)
 
-/-- The open cover of the source of a gluing isomorphism of the datum by the sources of the
-gluing isomorphisms of the data restricted to the affine opens of the base. -/
+/-- The open covering of the source of a gluing isomorphism by those of the restrictions to the
+affine opens of the base. -/
 def gluingSourceCover (i j : 𝒰.I₀) :
     (pullback ((D.obj i).hom ≫ 𝒰.f i) (𝒰.f j)).OpenCover where
   I₀ := S.affineOpens
@@ -204,7 +180,7 @@ def gluingSourceCover (i j : 𝒰.I₀) :
         (isPullback_sourceMap_restrictBase 𝒰 D U.1 i j).flip inferInstance
 
 include hcres hD h𝒰 in
-/-- **The gluing isomorphisms of the datum preserve the projection onto the glued scheme.** -/
+/-- The gluing isomorphisms preserve the projections to the glued scheme. -/
 lemma compat_globalProj (i j : 𝒰.I₀) :
     (D.gluingPullbackIso i j).hom ≫
         pullback.snd (𝒰.f i) ((D.obj j).hom ≫ 𝒰.f j) ≫ globalProj h𝒰 D hD c hcres j =
@@ -219,25 +195,16 @@ lemma compat_globalProj (i j : 𝒰.I₀) :
           (PreZeroHypercover.restrictBase 𝒰 U.1).f i)
           ((PreZeroHypercover.restrictBase 𝒰 U.1).f j) ≫
         (affineChart D hD U).proj i := (affineChart D hD U).compat i j
-  have hf : (gluingSourceCover D i j).f U = srcMapRestrictBase 𝒰 D U.1 i j := rfl
-  rw [hf]
-  refine (Category.assoc _ _ _).symm.trans ?_
-  refine ((gluing_restrictBase 𝒰 D U.1 i j).symm =≫ _).trans ?_
-  refine (Category.assoc _ _ _).trans ?_
-  refine (_ ≫= (Category.assoc _ _ _).symm).trans ?_
-  refine (_ ≫= (targetMap_restrictBase_comp_snd 𝒰 D U.1 i j =≫ _)).trans ?_
-  refine (_ ≫= Category.assoc _ _ _).trans ?_
+  change srcMapRestrictBase 𝒰 D U.1 i j ≫ _ = srcMapRestrictBase 𝒰 D U.1 i j ≫ _
+  refine (gluing_restrictBase_assoc 𝒰 D U.1 i j _).symm.trans ?_
+  refine (_ ≫= targetMap_restrictBase_comp_snd_assoc 𝒰 D U.1 i j _).trans ?_
   refine (_ ≫= (_ ≫= fst_comp_globalProj h𝒰 D hD c hcres U j)).trans ?_
-  refine (_ ≫= (Category.assoc _ _ _).symm).trans ?_
-  refine (Category.assoc _ _ _).symm.trans ?_
-  refine (hcompat =≫ _).trans ?_
-  refine (Category.assoc _ _ _).trans ?_
+  refine ((reassoc_of% hcompat) (c U)).trans ?_
   refine (_ ≫= (fst_comp_globalProj h𝒰 D hD c hcres U i).symm).trans ?_
-  refine (Category.assoc _ _ _).symm.trans ?_
-  refine ((sourceMap_restrictBase_comp_fst 𝒰 D U.1 i j).symm =≫ _).trans ?_
-  exact Category.assoc _ _ _
+  exact (Category.assoc _ _ _).symm.trans
+    (sourceMap_restrictBase_comp_fst_assoc 𝒰 D U.1 i j _).symm
 
-end Step8
+end Compatibility
 
 end DescentData
 

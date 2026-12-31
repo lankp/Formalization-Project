@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/Fpqc/Characterization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -12,33 +13,20 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Recognizing fpqc coverings
 
-A family of morphisms of schemes is an fpqc covering precisely when its members are flat
-and every affine open of the target is a union of images of an almost-everywhere empty
-family of quasi-compact opens.  It is enough to exhibit such finite families over the
-members of a single affine open covering, and for a quasi-separated target there is a
-pointwise neighbourhood criterion.  A flat family is also fpqc as soon as it admits a
-standard fpqc refinement after every base change to an affine scheme.  Finally, being an
-fpqc covering is itself local on an fpqc covering of the target: a flat family which base
-changes to an fpqc covering over every member of some fpqc covering of the target is already
-an fpqc covering.
+A family of flat morphisms `X i ⟶ T` is an fpqc covering if and only if every affine open of `T` is
+the union of the images of finitely many quasi-compact opens of the `X i`. It suffices that this
+holds for the members of one affine open covering of `T`.
 
 ## Main results
 
-* `AlgebraicGeometry.mem_fpqcPrecoverage_iff_affine_finite_support`: a family lies in Mathlib's
-  `Scheme.fpqcPrecoverage` if and only if it is flat and every affine open of the target is the
-  union of the images of quasi-compact opens, all but finitely many of them empty.
-* `AlgebraicGeometry.mem_fpqcPrecoverage_iff_exists_affine_open_cover`: the same with finitely
-  many quasi-compact opens over each member of some affine open covering of the target.
-
-The forms of these equivalences with the Stacks 022B notion of fpqc covering
-(`IsFpqcCoveringFamily`) as condition (1), and the bridge between that notion and
-`Scheme.fpqcPrecoverage`, are in `StacksFrontier.AlgebraicGeometry.Topologies.Fpqc.CoveringFamily`.
+* `AlgebraicGeometry.mem_fpqcPrecoverage_iff_affine_finite_support`: the criterion for all affine
+  opens.
+* `AlgebraicGeometry.mem_fpqcPrecoverage_iff_exists_affine_open_cover`: the criterion for one affine
+  open covering.
 
 ## References
 
-* [Stacks Project, Tag 03L7](https://stacks.math.columbia.edu/tag/03L7)
-* [Stacks Project, Tag 03LB](https://stacks.math.columbia.edu/tag/03LB)
-* [Stacks Project, Tag 03L9](https://stacks.math.columbia.edu/tag/03L9)
+* [Stacks Project, Tag 022C](https://stacks.math.columbia.edu/tag/022C)
 -/
 
 @[expose] public section
@@ -58,7 +46,7 @@ variable {T : Scheme.{u}} {I : Type v} {X : I → Scheme.{u}} (f : ∀ i, X i �
 intersection with `V`. -/
 private lemma isCompact_inter_preimage_of_isCompact_subtype {Y T : Type*} [TopologicalSpace Y]
     [TopologicalSpace T] (g : Y → T) (V : Set Y) (W : Set T)
-    (h : IsCompact ((fun x : V => g x.1) ⁻¹' W)) : IsCompact (V ∩ g ⁻¹' W) := by
+    (h : IsCompact ((fun x : V ↦ g x.1) ⁻¹' W)) : IsCompact (V ∩ g ⁻¹' W) := by
   convert h.image continuous_subtype_val using 1
   ext x
   simp [and_comm]
@@ -72,8 +60,8 @@ private lemma compact_inter_preimage_of_affine
   let r := g.resLE U V hVU
   let W' : U.toScheme.Opens := U.ι ⁻¹ᵁ W
   have hW' : IsCompact (W' : Set U.toScheme) := by
-    have himage : (fun x : U.toScheme => x.1) ''
-        ((fun x : U.toScheme => x.1) ⁻¹' (W : Set T)) = (W : Set T) := by
+    have himage : (fun x : U.toScheme ↦ x.1) ''
+        ((fun x : U.toScheme ↦ x.1) ⁻¹' (W : Set T)) = (W : Set T) := by
       rw [Set.image_preimage_eq_inter_range]
       exact Set.inter_eq_left.mpr fun x hx ↦ ⟨⟨x, hWU hx⟩, rfl⟩
     exact Topology.IsEmbedding.subtypeVal.isCompact_iff.mpr (himage.symm ▸ hW)
@@ -85,7 +73,7 @@ private lemma compact_inter_preimage_of_affine
     QuasiCompact.isCompact_preimage _ W'.2 hW'
   exact isCompact_inter_preimage_of_isCompact_subtype g V W
     (by
-      have : (fun x : V => g x.1) ⁻¹' (W : Set T) = (r ⁻¹ᵁ W' : Set V.toScheme) := by
+      have : (fun x : V ↦ g x.1) ⁻¹' (W : Set T) = (r ⁻¹ᵁ W' : Set V.toScheme) := by
         ext y
         exact (congrArg (· ∈ W) (Scheme.Hom.coe_resLE_apply (f := g) hVU y)).symm.to_iff
       exact this ▸ hK)
@@ -99,11 +87,13 @@ private lemma iUnion_image_inf_preimage_eq {ι : Type*} {X : ι → Scheme.{u}} 
   rw [← Set.iUnion_inter]
   exact Set.inter_eq_right.mpr h
 
-private lemma fpqc_mem_iff_flat_and_compactOpenCovered :
+/-- A family is an fpqc covering if and only if its members are flat and every affine open of `T` is
+the union of the images of finitely many quasi-compact opens. -/
+lemma mem_fpqcPrecoverage_iff_isCompactOpenCovered :
     Presieve.ofArrows X f ∈ Scheme.fpqcPrecoverage T ↔
       ((∀ i, Flat (f i)) ∧
         ∀ U : T.Opens, IsAffineOpen U →
-          IsCompactOpenCovered (fun i => (f i).base) (U : Set T)) := by
+          IsCompactOpenCovered (fun i ↦ (f i).base) (U : Set T)) := by
   rw [Scheme.fpqcPrecoverage]
   change (Presieve.ofArrows X f ∈ Scheme.qcPrecoverage T ∧
       Presieve.ofArrows X f ∈ Scheme.precoverage @Flat T) ↔ _
@@ -125,15 +115,15 @@ private lemma fpqc_mem_iff_flat_and_compactOpenCovered :
       refine ⟨i, g, ?_⟩
       simpa [i, g] using hmem.eq_eqToHom_comp_hom_idx
     choose a g hg using hfac
-    have hEcov : IsCompactOpenCovered (fun j => (E.f j).base) (U : Set T) :=
+    have hEcov : IsCompactOpenCovered (fun j ↦ (E.f j).base) (U : Set T) :=
       QuasiCompactCover.isCompactOpenCovered_of_isAffineOpen hU
-    exact IsCompactOpenCovered.of_comp (g := fun j => (E.f j).base) (a := a)
-      (fun j => g j) (fun j => by fun_prop)
-      (fun j => by
+    exact IsCompactOpenCovered.of_comp (g := fun j ↦ (E.f j).base) (a := a)
+      (fun j ↦ g j) (fun j ↦ by fun_prop)
+      (fun j ↦ by
         funext x
         change (E.f j) x = (f (a j)) ((g j) x)
-        exact congrArg (fun q : E.X j ⟶ T => q x) (hg j))
-      (fun i => (f i).continuous) U.2 hEcov
+        exact congrArg (fun q : E.X j ⟶ T ↦ q x) (hg j))
+      (fun i ↦ (f i).continuous) U.2 hEcov
   · rintro ⟨hflat, hcov⟩
     let E : PreZeroHypercover.{v} T := ⟨I, X, f⟩
     have hE : QuasiCompactCover E := ⟨fun {U} hU ↦ by simpa [E] using hcov U hU⟩
@@ -154,11 +144,9 @@ private lemma fpqc_mem_iff_flat_and_compactOpenCovered :
       exact ⟨i, y, hxy⟩
     exact ⟨hqc, (Scheme.ofArrows_mem_precoverage_iff @Flat).mpr ⟨hsurj, hflat⟩⟩
 
-/-- A family lies in Mathlib's `Scheme.fpqcPrecoverage` if and only if
-every member is flat and every affine open of the target is the union of the images of
-quasi-compact opens in the sources, all but finitely many of which are empty.  The form with
-the Stacks 022B notion of fpqc covering is `isFpqcCoveringFamily_iff_affine_finite_support`. -/
-public lemma mem_fpqcPrecoverage_iff_affine_finite_support :
+/-- A family is an fpqc covering if and only if its members are flat and every affine open of `T` is
+the union of the images of quasi-compact opens `V i`, all but finitely many of them empty. -/
+lemma mem_fpqcPrecoverage_iff_affine_finite_support :
     Presieve.ofArrows X f ∈ Scheme.fpqcPrecoverage T ↔
       ((∀ i, Flat (f i)) ∧
         (∀ U : T.Opens, IsAffineOpen U →
@@ -166,10 +154,10 @@ public lemma mem_fpqcPrecoverage_iff_affine_finite_support :
               ((∀ i, IsCompact (V i : Set (X i))) ∧
                 ({i | V i ≠ ⊥} : Set I).Finite ∧
                 ⋃ i, f i '' (V i : Set (X i)) = (U : Set T)))) := by
-  rw [fpqc_mem_iff_flat_and_compactOpenCovered]
+  rw [mem_fpqcPrecoverage_iff_isCompactOpenCovered]
   constructor
   · rintro ⟨hflat, hcov⟩
-    refine ⟨hflat, fun U hU => ?_⟩
+    refine ⟨hflat, fun U hU ↦ ?_⟩
     obtain ⟨s, hs, W, hW, hcover⟩ := hcov U hU
     classical
     let V (i : I) : (X i).Opens := if hi : i ∈ s then W i hi else ⊥
@@ -192,7 +180,7 @@ public lemma mem_fpqcPrecoverage_iff_affine_finite_support :
         exact ⟨i, y, by simpa [V, hi] using hy, hxy⟩
     exact ⟨V, hVcompact, hVfinite, hEq.trans hcover⟩
   · rintro ⟨hflat, hU⟩
-    refine ⟨hflat, fun U hUaff => ?_⟩
+    refine ⟨hflat, fun U hUaff ↦ ?_⟩
     obtain ⟨V, hV, hs, hcover⟩ := hU U hUaff
     classical
     have hs' : {i | V i ≠ ⊥}.Finite := hs
@@ -210,14 +198,12 @@ public lemma mem_fpqcPrecoverage_iff_affine_finite_support :
         · exact ⟨⟨i, hi⟩, y, hy, hxy⟩
         · have hbot : V i = ⊥ := by simpa [s] using hi
           simp [hbot] at hy
-    exact IsCompactOpenCovered.of_finite (fun j : s => j.1) (fun j => V j.1)
-      (fun j => hV j.1) (hEq.trans hcover)
+    exact IsCompactOpenCovered.of_finite (fun j : s ↦ j.1) (fun j ↦ V j.1)
+      (fun j ↦ hV j.1) (hEq.trans hcover)
 
-/-- A family lies in Mathlib's `Scheme.fpqcPrecoverage` if and only if its
-members are flat and some affine open covering of the target is, member by member, the union of
-images of finitely many quasi-compact opens in the sources.  The form with the Stacks 022B
-notion of fpqc covering is `isFpqcCoveringFamily_iff_exists_affine_open_cover`. -/
-public lemma mem_fpqcPrecoverage_iff_exists_affine_open_cover :
+/-- A family is an fpqc covering if and only if its members are flat and `T` has an affine open
+covering each member of which is the union of the images of finitely many quasi-compact opens. -/
+lemma mem_fpqcPrecoverage_iff_exists_affine_open_cover :
     Presieve.ofArrows X f ∈ Scheme.fpqcPrecoverage T ↔
       ((∀ i, Flat (f i)) ∧
         ∃ (A : Type u) (U : A → T.Opens),
@@ -226,10 +212,10 @@ public lemma mem_fpqcPrecoverage_iff_exists_affine_open_cover :
             ∀ a, ∃ (n : ℕ) (i : Fin n → I) (V : ∀ j, (X (i j)).Opens),
               ((∀ j, IsCompact (V j : Set (X (i j)))) ∧
                 ⋃ j, f (i j) '' (V j : Set (X (i j))) = (U a : Set T)))) := by
-  rw [fpqc_mem_iff_flat_and_compactOpenCovered]
+  rw [mem_fpqcPrecoverage_iff_isCompactOpenCovered]
   constructor
   · rintro ⟨hflat, hcov⟩
-    refine ⟨hflat, T.affineOpens, fun a => a.1, ?_, ?_, ?_⟩
+    refine ⟨hflat, T.affineOpens, fun a ↦ a.1, ?_, ?_, ?_⟩
     · exact fun a ↦ a.2
     · refine Set.eq_univ_of_forall fun x ↦ ?_
       obtain ⟨W, hW, hxW, -⟩ :=
@@ -237,11 +223,11 @@ public lemma mem_fpqcPrecoverage_iff_exists_affine_open_cover :
       exact Set.mem_iUnion.mpr ⟨⟨W, hW⟩, hxW⟩
     · intro a
       obtain ⟨n, i, V, hV, hEq⟩ :=
-        (hcov a.1 a.2).exists_mem_of_isBasis (fun j => (X j).isBasis_affineOpens)
-          (fun j W hW => hW.isCompact)
-      exact ⟨n, i, V, fun j => hV j |>.isCompact, hEq⟩
+        (hcov a.1 a.2).exists_mem_of_isBasis (fun j ↦ (X j).isBasis_affineOpens)
+          (fun j W hW ↦ hW.isCompact)
+      exact ⟨n, i, V, fun j ↦ hV j |>.isCompact, hEq⟩
   · rintro ⟨hflat, A, U, hUa, hcover, hfinite⟩
-    refine ⟨hflat, fun W hW => ?_⟩
+    refine ⟨hflat, fun W hW ↦ ?_⟩
     classical
     choose n i V hV hUa_eq using hfinite
     let J := Σ a : A, {W' : T.Opens // IsAffineOpen W' ∧ W' ≤ W ∧ W' ≤ U a}
@@ -255,10 +241,10 @@ public lemma mem_fpqcPrecoverage_iff_exists_affine_open_cover :
       fun x hx ↦ Set.mem_iUnion.mpr (hJcovers x hx)
     obtain ⟨s, hsJ, hsFin, hfiniteCover⟩ :=
       hW.isCompact.elim_finite_subcover_image (b := Set.univ)
-        (c := fun p => (localOpen p : Set T)) (fun p _ => (localOpen p).2)
+        (c := fun p ↦ (localOpen p : Set T)) (fun p _ ↦ (localOpen p).2)
         (by simpa using hcoverLocal)
     let : Finite s := hsFin.to_subtype
-    have hlocal (p : s) : IsCompactOpenCovered (fun k => (f k).base) (localOpen p.1 : Set T) := by
+    have hlocal (p : s) : IsCompactOpenCovered (fun k ↦ (f k).base) (localOpen p.1 : Set T) := by
       rcases p.1 with ⟨a, ⟨W', hW'aff, hWsub, hWa⟩⟩
       have hW'compact : IsCompact (W' : Set T) := hW'aff.isCompact
       let V' (j : Fin (n a)) : (X (i a j)).Opens :=
@@ -282,9 +268,9 @@ public lemma mem_fpqcPrecoverage_iff_exists_affine_open_cover :
     have hWcover : (⋃ p : s, (localOpen p.1 : Set T)) = (W : Set T) := by
       rw [Set.iUnion_subtype]
       exact Set.Subset.antisymm
-        (Set.iUnion_subset fun p => Set.iUnion_subset fun hp => p.2.2.2.1)
+        (Set.iUnion_subset fun p ↦ Set.iUnion_subset fun hp ↦ p.2.2.2.1)
         hfiniteCover
-    exact IsCompactOpenCovered.of_iUnion_eq_of_finite (fun p : s => (localOpen p.1 : Set T))
+    exact IsCompactOpenCovered.of_iUnion_eq_of_finite (fun p : s ↦ (localOpen p.1 : Set T))
       hWcover hlocal
 
 end Characterization

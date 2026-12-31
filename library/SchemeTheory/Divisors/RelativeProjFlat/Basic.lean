@@ -2,37 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjFlat/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.RelativeProj.Flat
-public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.AwayFlatOverBase
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwists.DegreeSection
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjFlat.GradedPieces
+public import SchemeTheory.ChowHomologyAndChernClasses.RelativeProj.Flat
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
+public import Preliminaries.CommutativeAlgebra.Flat.DirectLimit
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Colimit.Ring
+public import SchemeTheory.MorphismsOfSchemes.Flat.QuasicoherentCriteria
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
 
 /-!
-# Flatness of a relative projective spectrum
+# The cover of a relative `Proj` by its charts
 
-Let `S` be a scheme and `A` a quasi-coherent graded `𝒪_S`-algebra. If the homogeneous piece `A_n`
-is a flat `𝒪_S`-module for all sufficiently large `n`, the structure morphism
-`p : Proj_S(A) ⟶ S` is flat.
+Let `S` be a scheme and `𝒜` a quasi-coherent graded `𝒪_S`-algebra. The charts of `Proj_S(𝒜)` over
+the affine opens of `S` form an open cover.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjFlat.chartCover`: the charts of a relative `Proj` over the
-  affine opens of the base, as an open cover.
-
-## Implementation notes
-
-Flatness of a homogeneous piece as an `𝒪_S`-module is `AlgebraicGeometry.IsFlatOver` along the
-identity morphism of the base.
+* `DCAG.AlgebraicGeometry.RelativeProjFlat.chartCover`
 
 ## References
 
-* [Stacks Project, Tag 0D4C](https://stacks.math.columbia.edu/tag/0D4C)
 * [Stacks Project, Tag 01NQ](https://stacks.math.columbia.edu/tag/01NQ)
-* [Stacks Project, Tag 08KT](https://stacks.math.columbia.edu/tag/08KT)
 -/
 
 @[expose] public noncomputable section

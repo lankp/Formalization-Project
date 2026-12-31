@@ -2,84 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorMonoidalLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidal
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.TotalTensorComplexAlongAComposite
-public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensor
+public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidal
 
 /-!
-# The total tensor comparison of a pullback is a tensorator
+# The pullback of a total tensor product and monoidal structures on the pullback
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces.  Two constructions produce the
-comparison `f^*Tot(K ⊗_{𝒪_Y} L) ≅ Tot(f^*K ⊗_{𝒪_X} f^*L)` of total tensor complexes:
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. Suppose that `f^*` has a monoidal
+structure whose morphism `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B` is the canonical comparison. Then the
+isomorphism `f^* Tot(K ⊗ L) ≅ Tot(f^* K ⊗ f^* L)` is the one of the induced monoidal structure on
+complexes.
 
-* `DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexNatIso`, which assembles the
-  degreewise comparison of [Stacks, Tag 01CD] by `CategoryTheory.Functor.mapBifunctorTotalIso`;
-* the tensorator `CategoryTheory.Functor.mapHomologicalComplexTensorator` of the lift of a
-  monoidal functor to complexes with the total tensor product.
+## Main definitions
 
-This file identifies them.  The identification is what makes the unit coherence of the
-comparison a consequence of the `CategoryTheory.Functor.Monoidal` axioms instead of a
-computation with total complexes.
+* `DCAG.Cohomology.DerivedPullbackTensor.IsComparisonTensorator`: the condition on the monoidal
+  structure.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexIsoOfIsIso_inv_eq`: **the inverse
-  of the comparison at a pair of complexes is the tensorator `μ` of `f^*` on complexes**, with
-  `pullbackTensorComplexIsoOfIsIso_eq` the same identification read on the isomorphisms and
-  `pullbackTensorComplexNatIso_inv_app_eq` on the bifunctorial comparison.
-* `DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexIsoOfIsIso_rightUnitor`: **the
-  right unit coherence of the comparison**, with the unit supplied by the complex-level unit
-  comparison of `f^*`, and `..._leftUnitor` the left unit coherence.  Both are a unitality
-  clause of `CategoryTheory.Functor.Monoidal` for the lift, read through the identification; the
-  associativity coherence is available the same way.
-
-## Implementation notes
-
-**The monoidal structure on `Mod(𝒪_Z)`.** The statements below are read at
-`SheafOfModules.monoidalCategorySheafTensor`, whose tensor product is
-`DCAG.SheafOfModules.Tensor.sheafTensor Z.sheaf` *definitionally*, and whose unit is
-`SheafOfModules.unit`.  That is forced: `pullbackTensorComplexNatIso` is
-`CategoryTheory.Functor.mapBifunctorTotalIso` at the bifunctor
-`DCAG.SheafOfModules.Tensor.sheafTensor`, the tensorator is the same construction at
-`MonoidalCategory.curriedTensor`, and only for the re-seated structure are the two the same
-term.  The ring sheaf is spelled `DCAG.SheafOfModules.Tensor.ringSheaf Z.sheaf`, through
-`AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules`, for the same reason: that is the
-spelling the total tensor complex and the degreewise pullback of a complex are stated at, and
-the one at which the monoidal structure synthesizes.
-
-**Why the tensorator datum is a hypothesis.** The monoidal structure of `f^*` whose oplax
-tensorator is the comparison of [Stacks, Tag 01CD] is
-`DCAG.PullbackTensorCoherence.pullbackComparisonMonoidal`, and it is stated at a *different*
-monoidal structure on `Mod(𝒪_Z)`, namely `DCAG.SheafOfModules.Strict.monoidalCategory`.  The
-two agree on objects, on the unit and on the associator — all three by `rfl` — and differ on
-the two whiskerings and on the two unitors, the unitors because the underlying localized
-structures are built with different unit objects.  So `pullbackComparisonMonoidal` is not
-available at the structure used here, and the monoidal structure of `f^*` enters below as a
-parameter whose tensorator and unit are prescribed by `IsComparisonTensorator` and
-`IsComparisonUnit`.  Both hold by `rfl` for any structure built with the comparison of
-[Stacks, Tag 01CD] as its `μIso.inv`.
-
-Such a structure at the re-seated tensor product **does** exist in this development:
-`DCAG.PullbackSheafTensor.monoidal`, of
-`library/Preliminaries/ModulesOnSites/Sheaf/PullbackSheafTensorMonoidal.lean`, is stated at
-`SheafOfModules.monoidalCategorySheafTensor` — the structure used here — and it is obtained from
-the module-level coherences of [Stacks, Tag 01CD] directly rather than by identifying the
-re-seated and the strict structures, so the identification this note once called for is not
-needed.  It is not imported here, because importing it is what the downstream file
-`library/Preliminaries/CohomologyOfSheaves/DerivedPullback/PullbackTensorComplexCoherence.lean`
-does: that file supplies it to the statements below and so states their conclusions
-unconditionally.  The parametrization is kept so that this file's statements remain usable at any
-other such structure.
+* `DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexIsoOfIsIso_eq`: the isomorphisms
+  agree.
+* `DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexIsoOfIsIso_rightUnitor`: the
+  compatibility with the right unitors.
 
 ## References
 
-* [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 * [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
 -/
 
 @[expose] public noncomputable section
@@ -97,7 +50,7 @@ section Monoidal
 
 variable (Z : RingedSpace.{u, u})
 
-/-- The monoidal structure on `Mod(𝒪_Z)` whose tensor product is the tensor product sheaf. -/
+/-- The monoidal structure on `Mod(O_Z)` whose tensor product is the tensor product sheaf. -/
 @[instance_reducible] local instance monoidalModules :
     MonoidalCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) :=
   SheafOfModules.monoidalCategorySheafTensor Z.sheaf
@@ -118,13 +71,13 @@ local instance monoidalPreadditiveModules :
   SheafOfModules.monoidalClosedSheafTensor Z.sheaf
 
 /-- The coproducts over the antidiagonals that form the tensor product of two graded objects of
-`𝒪_Z`-modules exist. -/
+`O_Z`-modules exist. -/
 local instance hasTensorModules :
     ∀ A B : GradedObject ℤ (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z),
       GradedObject.HasTensor A B :=
-  fun _ _ => inferInstance
+  fun _ _ ↦ inferInstance
 
-/-- The total tensor product of complexes of `𝒪_Z`-modules. -/
+/-- The total tensor product of complexes of `O_Z`-modules. -/
 @[instance_reducible] local instance monoidalComplexes :
     MonoidalCategory
       (CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :=
@@ -138,8 +91,8 @@ attribute [local implicit_reducible] structureSheafRing
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [(DCAG.KFlat.modulePullback f).Monoidal]
 
-/-- The hypothesis that the oplax tensorator of the monoidal structure carried by `f^*` is the
-comparison morphism of [Stacks, Tag 01CD]. -/
+/-- The condition that the morphism `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B` of a monoidal structure of `f^*` is
+the canonical comparison. It is reducible since it only abbreviates an equation. -/
 abbrev IsComparisonTensorator : Prop :=
   ∀ A B : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y,
     δ (DCAG.KFlat.modulePullback f) A B = (comparisonAppIso f A B).hom
@@ -159,10 +112,8 @@ theorem comparisonAppIso_inv_eq (hδ : IsComparisonTensorator f)
     (comparisonAppIso f A B).inv = μ (DCAG.KFlat.modulePullback f) A B :=
   congrArg Iso.inv (mapHomologicalComplexTensorComparison_eq f hδ A B).symm
 
-/-- **The comparison of total tensor complexes is the tensorator of `f^*` on complexes**, read
-on the inverse: both are determined on the summands of `Tot(f^*K ⊗_{𝒪_X} f^*L)`, and on the
-summand indexed by `(p, q)` both are the inverse of the degreewise comparison of
-[Stacks, Tag 01CD] followed by `f^*` of the inclusion. -/
+/-- The inverse of the isomorphism `f^* Tot(K ⊗ L) ≅ Tot(f^* K ⊗ f^* L)` is the morphism of the
+monoidal structure of `f^*` on complexes. -/
 theorem pullbackTensorComplexIsoOfIsIso_inv_eq (hδ : IsComparisonTensorator f)
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (pullbackTensorComplexIsoOfIsIso f K L).inv = μ (pullbackComplex f) K L := by
@@ -178,35 +129,31 @@ theorem pullbackTensorComplexIsoOfIsIso_inv_eq (hδ : IsComparisonTensorator f)
     f K L p q n hpq).trans ?_
   refine Eq.trans ?_ (Functor.ι_mapHomologicalComplexTensorator_hom
     (DCAG.KFlat.modulePullback f) K L p q n hpq).symm
-  exact congrArg (fun φ => φ ≫ (DCAG.KFlat.modulePullback f).map
+  exact congrArg (fun φ ↦ φ ≫ (DCAG.KFlat.modulePullback f).map
       (HomologicalComplex.ιMapBifunctor K L
         (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf) (ComplexShape.up ℤ)
         p q n hpq))
     (comparisonAppIso_inv_eq f hδ (K.X p) (L.X q))
 
-/-- **The comparison of total tensor complexes of [Stacks, Tag 079U] is the inverse tensorator
-of the monoidal lift of `f^*` to complexes.** -/
+/-- The isomorphism `f^* Tot(K ⊗ L) ≅ Tot(f^* K ⊗ f^* L)` is the one of the monoidal structure of
+`f^*` on complexes. -/
 theorem pullbackTensorComplexIsoOfIsIso_eq (hδ : IsComparisonTensorator f)
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     pullbackTensorComplexIsoOfIsIso f K L =
       (Functor.mapHomologicalComplexTensorator (DCAG.KFlat.modulePullback f) K L).symm :=
   Iso.ext ((Iso.inv_eq_inv _ _).mp (pullbackTensorComplexIsoOfIsIso_inv_eq f hδ K L))
 
-/-- **The bifunctorial comparison of total tensor complexes of [Stacks, Tag 079U], at a pair of
-complexes, is the tensorator of `f^*` on complexes.** -/
+/-- The components of the inverse of `pullbackTensorComplexNatIso` are the morphisms of the monoidal
+structure of `f^*` on complexes. -/
 theorem pullbackTensorComplexNatIso_inv_app_eq (hδ : IsComparisonTensorator f)
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (pullbackTensorComplexNatIso f).inv.app (K, L) = μ (pullbackComplex f) K L :=
   pullbackTensorComplexIsoOfIsIso_inv_eq f hδ K L
 
-/-! ### The coherences of the comparison, free from the monoidal axioms -/
+/-! ### The compatibility with the right unitors -/
 
-/-- **The right unit coherence of the comparison of total tensor complexes.**  With the unit
-supplied by the complex-level unit comparison of `f^*`, the comparison
-`Tot(f^*K ⊗_{𝒪_X} f^*𝒪_Y[0]) ⟶ f^*Tot(K ⊗_{𝒪_Y} 𝒪_Y[0])` is compatible with the right unitors
-of the two categories of complexes.  This is the right unitality axiom of
-`CategoryTheory.Functor.Monoidal` for the monoidal lift, read through the identification of the
-comparison with the tensorator: no total complex is taken apart here. -/
+/-- The morphism `Tot(f^* K ⊗ f^* O_Y) ⟶ f^* Tot(K ⊗ O_Y)` is compatible with the right unitors and
+the isomorphism `f^* O_Y ≅ O_X`. -/
 theorem pullbackTensorComplexIsoOfIsIso_rightUnitor (hδ : IsComparisonTensorator f)
     (K : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (ρ_ ((pullbackComplex f).obj K)).hom =

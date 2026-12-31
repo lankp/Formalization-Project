@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Triangulated/ComponentwiseInvertibility.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -12,44 +12,27 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Biproducts
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Where a natural transformation is invertible
+# The objects at which a natural transformation is an isomorphism
 
-For a natural transformation `α : F ⟶ G` between functors, the objects at which `α` is
-invertible are closed under the three operations this file records: passing to a split retract,
-forming a finite biproduct, and — when `F` and `G` are exact functors of pretriangulated
-categories — completing a distinguished triangle.
+Let `α : F ⟶ G` be a natural transformation. This file shows that the objects `X` for which
+`α.app X` is an isomorphism are closed under retracts, finite biproducts and, for exact functors,
+distinguished triangles.
 
 ## Main results
 
-* `DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_of_splitRetract`: invertibility at
-  an object passes to any split retract of it.
-* `DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_of_biproduct`: invertibility at
-  each summand of a finite biproduct gives invertibility at the biproduct.
-* `DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_of_five`: **Stacks 014A** for the
-  rotation "first and second invertible give the third", the five lemma for two distinguished
-  triangles connected by five morphisms making four squares commute.
-* `DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_third_of_distinguished`:
-  invertibility at the first two vertices of a distinguished triangle, and at their shifts by
-  one, gives invertibility at the third vertex.
-* `DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_middle_of_all_shifts`:
-  invertibility at all shifts of the first and third vertices gives invertibility at all shifts
-  of the second.
+* `DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_of_splitRetract`,
+  `DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_of_biproduct`: closure under retracts
+  and finite biproducts.
+* `DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_of_five`: the five lemma for five morphisms
+  between two distinguished triangles.
+* `DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_third_of_distinguished`,
+  `DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_middle_of_all_shifts`: closure under
+  distinguished triangles.
 
 ## Implementation notes
 
-`isIso_of_five` is stated with five independent morphisms rather than with a morphism of
-triangles because that is what the application supplies.  A morphism of triangles
-`T ⟶ T'` would require its fourth component to be `φ.hom₁⟦1⟧'`, and for the triangles
-`F.mapTriangle.obj T` and `G.mapTriangle.obj T` the fourth component that naturality of `α`
-produces is instead `α` at the *shifted* object, conjugated by the two `commShiftIso`s.  That is
-not `(α.app T.obj₁)⟦1⟧'` unless `α` is compatible with the shift, which is not assumed here.  So
-Mathlib's `CategoryTheory.Pretriangulated.isIso₂_of_isIso₁₃`, which consumes a morphism of
-triangles, does not apply and the five-morphism form is proved from the exactness of the Yoneda
-sequences of the two triangles.
-
-`isIso_app_middle_of_all_shifts` quantifies over all shifts because the inverse rotation of a
-triangle moves its vertices by `-1`: the hypothesis at a single shift is not enough to feed
-`isIso_app_third_of_distinguished`, which needs the hypotheses at the shift by one as well.
+The natural transformation `α` is not assumed to be compatible with the shifts. It therefore does
+not give morphisms of triangles, and the five lemma is stated for five independent morphisms.
 
 ## References
 
@@ -63,43 +46,25 @@ open CategoryTheory.Preadditive
 
 namespace DCAG.CategoryTheory.ComponentwiseInvertibility
 
-/-- A natural transformation invertible at an object is invertible at any split retract of it:
-the candidate inverse is the retraction conjugated by the inverse at the ambient object. -/
+/-- If a natural transformation is an isomorphism at `B`, then it is one at every retract of `B`. -/
 theorem isIso_app_of_splitRetract {C D : Type*} [Category* C] [Category* D]
     (F G : C ⥤ D) (α : F ⟶ G) {A B : C} (i : A ⟶ B) (r : B ⟶ A) (hir : i ≫ r = 𝟙 A)
     (hB : IsIso (α.app B)) : IsIso (α.app A) := by
-  have := hB
-  let g : G.obj A ⟶ F.obj A := G.map i ≫ inv (α.app B) ≫ F.map r
-  refine ⟨⟨g, ?_, ?_⟩⟩
-  · dsimp [g]
-    calc
-      α.app A ≫ G.map i ≫ inv (α.app B) ≫ F.map r =
-          (α.app A ≫ G.map i) ≫ inv (α.app B) ≫ F.map r := by
-            rw [← Category.assoc]
-      _ = (F.map i ≫ α.app B) ≫ inv (α.app B) ≫ F.map r := by
-            rw [α.naturality i]
-      _ = F.map (i ≫ r) := by simp [Functor.map_comp]
-      _ = 𝟙 _ := by simp [hir]
-  · dsimp [g]
-    calc
-      (G.map i ≫ inv (α.app B) ≫ F.map r) ≫ α.app A =
-          G.map i ≫ inv (α.app B) ≫ (F.map r ≫ α.app A) := by
-            simp only [Category.assoc]
-      _ = G.map i ≫ inv (α.app B) ≫ (α.app B ≫ G.map r) := by
-            rw [α.naturality r]
-      _ = G.map (i ≫ r) := by simp [Functor.map_comp]
-      _ = 𝟙 _ := by simp [hir]
+  refine ⟨G.map i ≫ inv (α.app B) ≫ F.map r, ?_, ?_⟩
+  · rw [← α.naturality_assoc, IsIso.hom_inv_id_assoc, ← F.map_comp, hir, F.map_id]
+  · simp only [Category.assoc, α.naturality, IsIso.inv_hom_id_assoc]
+    rw [← G.map_comp, hir, G.map_id]
 
-/-- A natural transformation invertible at each summand of a finite family is invertible at the
-biproduct, both functors preserving that biproduct. -/
+/-- If a natural transformation of additive functors is an isomorphism at the objects `X i` of a
+finite family, then it is one at their biproduct. -/
 theorem isIso_app_of_biproduct {C D : Type*} [Category* C] [Category* D]
     [Preadditive C] [Preadditive D] [HasFiniteBiproducts C] [HasFiniteBiproducts D]
     (F G : C ⥤ D) [F.Additive] [G.Additive] {ι : Type*} [Finite ι] (X : ι → C)
     [PreservesBiproduct X F] [PreservesBiproduct X G] (α : F ⟶ G)
     (h : ∀ i, IsIso (α.app (X i))) : IsIso (α.app (⨁ X)) := by
   classical
-  let e : (⨁ fun i => F.obj (X i)) ≅ ⨁ fun i => G.obj (X i) :=
-    biproduct.mapIso fun i => asIso (α.app (X i))
+  let e : (⨁ fun i ↦ F.obj (X i)) ≅ ⨁ fun i ↦ G.obj (X i) :=
+    biproduct.mapIso fun i ↦ asIso (α.app (X i))
   have hnat : (F.mapBiproduct X).hom ≫ e.hom =
       α.app (⨁ X) ≫ (G.mapBiproduct X).hom := by
     simp only [Functor.mapBiproduct_hom]
@@ -117,16 +82,33 @@ theorem isIso_app_of_biproduct {C D : Type*} [Category* C] [Category* D]
     infer_instance
   exact IsIso.of_isIso_comp_right _ (G.mapBiproduct X).hom
 
-/-- **The five lemma in a pretriangulated category.**  Two distinguished triangles connected by
-five morphisms whose four consecutive squares commute, with the first, second, fourth and fifth
-invertible, have invertible third morphism. -/
-@[stacks 014A "the rotation `two of (a, b, c) isomorphisms give the third` in the case `a, b` \
-give `c`, in an arbitrary pretriangulated category. The five independent morphisms with four \
-commuting squares are a weaker hypothesis than a morphism of triangles, which forces the fourth \
-and fifth to be `a⟦1⟧'` and `b⟦1⟧'`; Mathlib's `isIso₃_of_isIso₁₂` consumes a morphism of \
-triangles and so does not apply in this form, and the proof here is from the exactness of the \
-Yoneda sequences of the two triangles rather than from it. The other two rotations, for data \
-that is a morphism of triangles, are Mathlib's `isIso₁_of_isIso₂₃` and `isIso₂_of_isIso₁₃`"]
+/-- Let two distinguished triangles be connected by four morphisms that commute with the morphisms
+of the triangles. If the first, second and fourth morphisms are isomorphisms, then the third is a
+monomorphism. -/
+private theorem mono_of_five {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
+    [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+    (T T' : Triangle C) (hT : T ∈ distTriang C) (hT' : T' ∈ distTriang C)
+    (a₁ : T.obj₁ ⟶ T'.obj₁) (a₂ : T.obj₂ ⟶ T'.obj₂) (a₃ : T.obj₃ ⟶ T'.obj₃)
+    (a₄ : T.obj₁⟦(1 : ℤ)⟧ ⟶ T'.obj₁⟦(1 : ℤ)⟧) [IsIso a₁] [IsIso a₂] [IsIso a₄]
+    (h₁ : T.mor₁ ≫ a₂ = a₁ ≫ T'.mor₁) (h₂ : T.mor₂ ≫ a₃ = a₂ ≫ T'.mor₂)
+    (h₃ : T.mor₃ ≫ a₄ = a₃ ≫ T'.mor₃) : Mono a₃ := by
+  rw [mono_iff_cancel_zero]
+  intro A x hx
+  obtain ⟨t, rfl⟩ := T.coyoneda_exact₃ hT x (by
+    rw [← cancel_mono a₄, Category.assoc, h₃, ← Category.assoc, hx]
+    simp)
+  obtain ⟨s, hs⟩ := T'.coyoneda_exact₂ hT' (t ≫ a₂) (by
+    rw [Category.assoc, ← h₂, ← Category.assoc]
+    exact hx)
+  have ht : t = (s ≫ inv a₁) ≫ T.mor₁ := by
+    rw [← cancel_mono a₂, Category.assoc, h₁]
+    simpa only [Category.assoc, IsIso.inv_hom_id_assoc] using hs
+  rw [ht, Category.assoc, comp_distTriang_mor_zero₁₂ T hT, comp_zero]
+
+/-- The five lemma: let two distinguished triangles be connected by five morphisms that commute with
+the four morphisms of the triangles. If the first, second, fourth and fifth morphisms are
+isomorphisms, then so is the third. -/
+@[stacks 014A "for five independent morphisms"]
 theorem isIso_of_five {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
     (T T' : Triangle C) (hT : T ∈ distTriang C) (hT' : T' ∈ distTriang C)
@@ -143,22 +125,10 @@ theorem isIso_of_five {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
   have := ha₂
   have := ha₄
   have := ha₅
-  have : Mono a₃ := by
-    rw [mono_iff_cancel_zero]
-    intro A x hx
-    obtain ⟨t, rfl⟩ := T.coyoneda_exact₃ hT x (by
-      rw [← cancel_mono a₄, Category.assoc, h₃, ← Category.assoc, hx]
-      simp)
-    obtain ⟨s, hs⟩ := T'.coyoneda_exact₂ hT' (t ≫ a₂) (by
-      rw [Category.assoc, ← h₂, ← Category.assoc]
-      exact hx)
-    have ht : t = (s ≫ inv a₁) ≫ T.mor₁ := by
-      rw [← cancel_mono a₂, Category.assoc, h₁]
-      simpa only [Category.assoc, IsIso.inv_hom_id_assoc] using hs
-    rw [ht, Category.assoc, comp_distTriang_mor_zero₁₂ T hT, comp_zero]
+  have := mono_of_five T T' hT hT' a₁ a₂ a₃ a₄ h₁ h₂ h₃
   apply isIso_of_yoneda_map_bijective
   intro A
-  refine ⟨fun x y h => (cancel_mono a₃).1 h, ?_⟩
+  refine ⟨fun x y h ↦ (cancel_mono a₃).1 h, ?_⟩
   intro y
   let z := y ≫ T'.mor₃ ≫ inv a₄
   obtain ⟨x, hx⟩ := T.coyoneda_exact₁ hT z (by
@@ -178,8 +148,9 @@ theorem isIso_of_five {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
   simp only [Category.assoc, IsIso.inv_hom_id_assoc]
   rw [← ht, add_sub_cancel]
 
-/-- A natural transformation between exact functors, invertible at the first two vertices of a
-distinguished triangle and at their shifts by one, is invertible at the third vertex. -/
+/-- Let `α` be a natural transformation of exact functors. If `α` is an isomorphism at the first two
+objects of a distinguished triangle and at their shifts by one, then it is one at the third
+object. -/
 theorem isIso_app_third_of_distinguished {C D : Type*} [Category* C] [Category* D]
     [HasShift C ℤ] [HasShift D ℤ] [Preadditive C] [Preadditive D]
     [HasZeroObject C] [HasZeroObject D]
@@ -219,8 +190,9 @@ theorem isIso_app_third_of_distinguished {C D : Type*} [Category* C] [Category* 
     simp only [Category.assoc]
     rw [hg]
 
-/-- A natural transformation between exact functors, invertible at every shift of the first and
-third vertices of a distinguished triangle, is invertible at every shift of the second. -/
+/-- Let `α` be a natural transformation of exact functors. If `α` is an isomorphism at all shifts of
+the first and third objects of a distinguished triangle, then it is one at all shifts of the second
+object. -/
 theorem isIso_app_middle_of_all_shifts {C D : Type*} [Category* C] [Category* D]
     [HasShift C ℤ] [HasShift D ℤ] [Preadditive C] [Preadditive D]
     [HasZeroObject C] [HasZeroObject D]

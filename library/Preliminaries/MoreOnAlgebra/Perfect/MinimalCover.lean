@@ -5,8 +5,22 @@ Authors: Pat Lank
 -/
 module
 
+import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+import Mathlib
+import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.ReductionModNonzerodivisor
+import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.TrivialIsoOfExact
+import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
+import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
+import Preliminaries.MoreOnAlgebra.Perfect.BaseChange
+import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative
+import Preliminaries.MoreOnAlgebra.Projective.Nakayama
+import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
+import Preliminaries.MoreOnAlgebra.PseudoCoherent.Local
+import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Defs
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.LinearAlgebra.FreeModule.Basic
 public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
+public import Mathlib.RingTheory.Noetherian.Defs
 public import Preliminaries.DerivedCategories.CoverOfTheLowestTerm
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 import Preliminaries.HomologicalAlgebra.TruncGECokernel

@@ -66,7 +66,7 @@ theorem exists_isPullback_projToSpecCoeff {k : Type u} [Field k] (o : Spec (.of 
     rwa [Subsingleton.elim x (IsLocalRing.closedPoint k)])
   let F : (Spec (.of k)).Modules :=
     SheafOfModules.free (R := (Spec (.of k)).ringCatSheaf) (ULift.{u} (Fin (n + 1)))
-  have : F.IsQuasicoherent := DCAG.AlgebraicGeometry.AffineQcohEquivalence.isQuasicoherent_free _
+  have : F.IsQuasicoherent := inferInstance
   obtain ⟨θ, hθ, -⟩ := DCAG.ProjectiveBundleFibre.exists_iso_freeProjectiveBundle k n
   let ψ := θ ≪≫ bundlePresentationIso F
   have hψ : ψ.hom ≫ projectiveBundleToBase _ F = projToSpecCoeff k n :=

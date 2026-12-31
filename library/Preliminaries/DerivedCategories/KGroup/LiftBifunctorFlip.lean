@@ -2,72 +2,65 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Triangulated/KGroup/LiftBifunctorFlip.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.DerivedCategories.KGroup.Ring
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.Algebra.Ring.MinimalAxioms
+public import Mathlib.Analysis.Normed.Ring.Lemmas
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+public import Mathlib.CategoryTheory.Triangulated.HomologicalFunctor
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.HomologicalAlgebra.Abelian.GrothendieckGroup
 public import Preliminaries.Categories.Shift.DetectingCommShift
-public import Preliminaries.DerivedCategories.KGroup.Basic
+public import Preliminaries.DerivedCategories.KGroup.Ring
 
 /-!
-# The flip of a restricted bifunctor and its shift commutation
-
-For a bifunctor `F : C ⥤ C ⥤ C` on a pretriangulated category and a triangulated full
-subcategory `P` closed under `F`, this file describes the components of the isomorphism
-`liftBifunctorFlipObjCompιIso` and shows that the restricted bifunctor `liftBifunctor P F hF`
-is compatible with the shift in its left variable naturally in its right variable.
+# Naturality of the shift commutation of a restricted bifunctor
 
 ## Main results
 
-* `liftBifunctor_flip_map_commShift`: for a morphism `g : Z ⟶ Z'` in the subcategory, the natural
-  transformation `(liftBifunctor P F hF).flip.map g` commutes with the shift, provided each
-  `F.flip.map` does.
+* `CategoryTheory.Pretriangulated.K0.liftBifunctor_flip_map_commShift`: if the transformations
+  `F(-, g)` of a bifunctor commute with the shift, then so do those of its restriction to a
+  triangulated subcategory.
 -/
-
-section
 
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-open scoped ZeroObject
 
 namespace CategoryTheory.Pretriangulated.K0
 
-universe v u v' u'
+universe v u
 
-section Subcategory
+variable {C : Type u} [Category.{v} C]
 
-variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
-  [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
-
-omit [HasZeroObject C] [HasShift C ℤ] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
-  [Pretriangulated C] in
-/-- The components of the forward map of `liftBifunctorFlipObjCompιIso P F hF Z` are
-identities. -/
+/-- The components of the isomorphism `liftBifunctorFlipObjCompιIso P F hF Z` are identities. -/
 lemma liftBifunctorFlipObjCompιIso_hom_app (P : ObjectProperty C) (F : C ⥤ C ⥤ C)
     (hF : ∀ Y Z : C, P Y → P Z → P ((F.obj Y).obj Z)) (Z Y : P.FullSubcategory) :
     (liftBifunctorFlipObjCompιIso P F hF Z).hom.app Y = 𝟙 _ :=
   rfl
 
-omit [HasZeroObject C] [HasShift C ℤ] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
-  [Pretriangulated C] in
-/-- The components of the inverse map of `liftBifunctorFlipObjCompιIso P F hF Z` are
-identities. -/
+/-- The components of the inverse of `liftBifunctorFlipObjCompιIso P F hF Z` are identities. -/
 @[simp]
 lemma liftBifunctorFlipObjCompιIso_inv_app (P : ObjectProperty C) (F : C ⥤ C ⥤ C)
     (hF : ∀ Y Z : C, P Y → P Z → P ((F.obj Y).obj Z)) (Z Y : P.FullSubcategory) :
     (liftBifunctorFlipObjCompιIso P F hF Z).inv.app Y = 𝟙 _ :=
   rfl
 
+variable [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+  [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+
 variable (P : ObjectProperty C) [P.IsTriangulated] (F : C ⥤ C ⥤ C)
   (hF : ∀ Y Z : C, P Y → P Z → P ((F.obj Y).obj Z))
 
-/-- If each `F.flip.map g` commutes with the shift, then so does
-`(liftBifunctor P F hF).flip.map g` for every morphism `g` of the full subcategory, with the shift
-structures `liftBifunctorCommShiftLeft`. -/
+/-- If the transformations `F(-, g)` commute with the shift, then so do those of the restricted
+bifunctor. -/
 theorem liftBifunctor_flip_map_commShift (csL : ∀ Z : C, (F.flip.obj Z).CommShift ℤ)
     (hL : ∀ {Z Z' : C} (g : Z ⟶ Z'), letI := csL Z; letI := csL Z';
       NatTrans.CommShift (F.flip.map g) ℤ)
@@ -82,16 +75,12 @@ theorem liftBifunctor_flip_map_commShift (csL : ∀ Z : C, (F.flip.obj Z).CommSh
   have := hL g.hom
   have := Functor.CommShift.ofComp_compatibility (liftBifunctorFlipObjCompιIso P F hF Z) ℤ
   have := Functor.CommShift.ofComp_compatibility (liftBifunctorFlipObjCompιIso P F hF Z') ℤ
-  refine NatTrans.commShift_of_whiskerRight _ P.ι ?_
+  refine NatTrans.CommShift.of_comp_faithful (G := P.ι) ?_
   refine NatTrans.commShift_of_eq_conj (liftBifunctorFlipObjCompιIso P F hF Z)
     (liftBifunctorFlipObjCompιIso P F hF Z') (Functor.whiskerLeft P.ι (F.flip.map g.hom)) ?_
   ext Y
   exact ((Category.comp_id (obj := C) _).symm.trans (Category.id_comp (obj := C) _).symm)
 
-end Subcategory
-
 end CategoryTheory.Pretriangulated.K0
-
-end
 
 end

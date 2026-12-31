@@ -2,39 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/ConnectedComponentSection/MultisectionDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.MoreOnMorphisms.ConnectedComponentSection.SectionedLocusBaseChange
 
 /-!
-# Invariance of the sectioned locus under the relation of a multisection
+# Invariance of `X⁰` under the equivalence relation of a multisection
 
-Let `f : X ⟶ Y` be a morphism, `g : Z ⟶ Y` a multisection with a lift `σ : Z ⟶ X`, and `X⁰`
-the locus of fibrewise connected components of `X ×_Y Z ⟶ Z` met by the tautological section.
-Descending `X⁰` along the first projection `X ×_Y Z ⟶ X` requires it to be invariant under the
-canonical relation `(X ×_Y Z) ×_X (X ×_Y Z)`. This file proves that invariance over any locus
-in the base on which the two tautological sections of the base change along `Z ×_Y Z ⟶ Y`
-select the same fibrewise connected component.
+Let `f : X ⟶ Y` and `g : Z ⟶ Y` be morphisms with a lift `σ : Z ⟶ X` of `g`. The two projections of
+`Z ×_Y Z` define two sections of the base change of `f`. Over a subset of `Y` where these select the
+same connected components of the fibres, the union of the connected components of the fibres of
+`X ×_Y Z ⟶ Z` that meet the section given by `σ` is invariant under the equivalence relation of
+`X ×_Y Z ⟶ X`.
 
 ## Main results
 
-* `AlgebraicGeometry.ConnectedComponentSection.locus_compat_of_cross_agree` is that invariance.
-
-## Implementation notes
-
-The relation is compared with the base change along `Z ×_Y Z ⟶ Y` through
-`AlgebraicGeometry.ConnectedComponentSection.exists_base_change_maps`, which presents the two
-comparison maps by
-their universal properties rather than as `CategoryTheory.Limits.pullback.map` applied to
-specific commutativity proofs. The proof then only rewrites with hypotheses about opaque
-morphisms, which keeps the rewrites from having to match proof terms inside a
-`CategoryTheory.Limits.pullback.map`.
+* `AlgebraicGeometry.ConnectedComponentSection.locus_compat_of_cross_agree`
 
 ## References
 
-* [Stacks Project, Tag 057I](https://stacks.math.columbia.edu/tag/057I)
+* [Stacks Project, Lemma 37.46.1 (Tag 057I)](https://stacks.math.columbia.edu/tag/057I)
 -/
 
 @[expose] public section
@@ -45,9 +34,9 @@ universe u
 
 namespace AlgebraicGeometry.ConnectedComponentSection
 
-/-- Over a set `V` on which the two tautological sections of the base change of `f` along
-`Z ×_Y Z ⟶ Y` select the same fibrewise connected component, the sectioned locus of
-`X ×_Y Z ⟶ Z` is invariant under the canonical relation of `X ×_Y Z ⟶ X`. -/
+/-- Over a set `V` on which the two tautological sections of the base change of `f` along `Z ×_Y Z ⟶
+Y` select the same fibrewise connected component, the sectioned locus of `X ×_Y Z ⟶ Z` is invariant
+under the canonical relation of `X ×_Y Z ⟶ X`. -/
 theorem locus_compat_of_cross_agree {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y) (σ : Z ⟶ X)
     (hσ : σ ≫ f = g)
     (hk₀ : (pullback.fst g g ≫ σ) ≫ f = pullback.fst g g ≫ g)
@@ -91,5 +80,3 @@ theorem locus_compat_of_cross_agree {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Z �
   exact hagree (t r) hbasept
 
 end AlgebraicGeometry.ConnectedComponentSection
-
-end

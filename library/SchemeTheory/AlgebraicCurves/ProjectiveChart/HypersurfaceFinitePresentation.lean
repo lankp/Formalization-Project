@@ -2,46 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveChart/HypersurfaceFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; without the declarations that this
+library does not need; docstrings and proofs.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveChart.HypersurfaceChart
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 
 /-!
-# A hypersurface of `ℙⁿ_R` is of finite presentation over `R`
+# A hypersurface of projective space is of finite presentation
 
-The structure morphism of a closed subscheme `Z ⊆ ℙⁿ_R` cut out by one homogeneous equation is
-locally of finite presentation: the standard charts cover `Z` by affine opens whose rings are
-`R[Y₁, …, Yₙ] ⧸ (F(Tⱼ = 1))`, a quotient of a polynomial ring by a principal — hence finitely
-generated — ideal.
-
-This is the hypothesis under which smoothness of a morphism at a point is the formal smoothness
-of the localization of its chart ring, and under which a point with finite residue field
-extension is closed; both are needed to read [Stacks, Tag 0CCU] on the projective plane.
+Let $R$ be a Noetherian ring and $Z \subseteq \mathbb{P}^n_R$ the closed subscheme cut out by a
+homogeneous polynomial $F$.  The standard charts cover $Z$ by affine opens with rings $R[Y_1,
+\dots, Y_n]/(F(T_j = 1))$, so that $Z \to \operatorname{Spec} R$ is locally of finite
+presentation.
 
 ## Main results
 
-* `DCAG.ProjectiveChart.finitePresentation_chartPresentation_comp_C`: each chart ring is a
-  finitely presented `R`-algebra.
-* `DCAG.ProjectiveChart.iSup_subschemeChart_eq_top`: the charts cover `Z`.
-* `DCAG.ProjectiveChart.locallyOfFinitePresentation_toSpec`: **the structure morphism
-  `Z ⟶ Spec R` is locally of finite presentation.**
-
-## Implementation notes
-
-The affine-local criterion used is `AlgebraicGeometry.HasRingHomProperty.of_iSup_eq_top`, whose
-base must be affine — it is `Spec R` — and which asks for `RingHom.FinitePresentation` of the
-`AlgebraicGeometry.Scheme.Hom.appLE` into each chart.  That ring map is the one
-`DCAG.ProjectiveChart.chartPresentation_C` identifies, after the identification of `R` with
-`Γ(Spec R, ⊤)`, with the presentation of the chart; so finite presentation of the chart as an
-`R`-algebra is exactly what is needed, and `RingHom.finitePresentation_respectsIso` moves it
-across the identification of the base.
+* `DCAG.ProjectiveChart.iSup_subschemeChart_eq_top`: the charts cover $Z$.
+* `DCAG.ProjectiveChart.locallyOfFinitePresentation_toSpec`: $Z \to \operatorname{Spec} R$ is
+  locally of finite presentation.
 
 ## References
 
-* [Stacks Project, Tag 0CCU](https://stacks.math.columbia.edu/tag/0CCU)
+* [Stacks Project, Tag 01TP](https://stacks.math.columbia.edu/tag/01TP)
 -/
 
 @[expose] public noncomputable section
@@ -59,13 +43,13 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 variable {n : ℕ} {Z : Scheme.{u}}
   (i : Z ⟶ Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)) (j : Fin (n + 1))
 
-/-- **The standard charts cover a subscheme of projective space.** -/
+/-- The standard charts cover a subscheme of projective space. -/
 theorem iSup_subschemeChart_eq_top : ⨆ j : Fin (n + 1), subschemeChart i j = ⊤ := by
   have h := TopologicalSpace.Opens.map_iSup i.base
-    (fun l : Fin (n + 1) => Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
+    (fun l : Fin (n + 1) ↦ Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
       (MvPolynomial.X l))
   rw [iSup_basicOpen_X_eq_top R n] at h
-  exact h.symm.trans rfl
+  exact h.symm
 
 variable [IsClosedImmersion i] [IsNoetherianRing R] {d : ℕ} (F : MvPolynomial (Fin (n + 1)) R)
   (hF : F ∈ MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R (d • 1))
@@ -73,36 +57,35 @@ variable [IsClosedImmersion i] [IsNoetherianRing R] {d : ℕ} (F : MvPolynomial 
     (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) i = Ideal.span {F})
 
 include hF hideal in
-/-- The isomorphism `chartQuotientEquiv` sends the class of a polynomial `y` to
-`chartPresentation i j y`. -/
+/-- The isomorphism `chartQuotientEquiv` sends the class of a polynomial $y$ to its image in the
+functions on the chart. -/
 theorem chartQuotientEquiv_mk (y : MvPolynomial (Fin n) R) :
     chartQuotientEquiv i j F hF hideal (Ideal.Quotient.mk _ y) = chartPresentation i j y :=
   rfl
 
 include hF hideal in
-/-- **Each chart of a hypersurface is a finitely presented `R`-algebra**, for the `R`-algebra
-structure coming from the structure morphism. -/
-theorem finitePresentation_chartPresentation_comp_C :
+/-- Each chart ring of a hypersurface is a finitely presented $R$-algebra. -/
+private theorem finitePresentation_chartPresentation_comp_C :
     RingHom.FinitePresentation ((chartPresentation i j).comp MvPolynomial.C) := by
   let : Algebra R Γ(Z, subschemeChart i j) :=
     ((chartPresentation i j).comp MvPolynomial.C).toAlgebra
   let e : (MvPolynomial (Fin n) R ⧸ Ideal.span {dehomCoeff R j F}) ≃ₐ[R]
       Γ(Z, subschemeChart i j) :=
     { chartQuotientEquiv i j F hF hideal with
-      commutes' := fun r => chartQuotientEquiv_mk i j F hF hideal (MvPolynomial.C r) }
+      commutes' := fun r ↦ chartQuotientEquiv_mk i j F hF hideal (MvPolynomial.C r) }
   exact (Algebra.FinitePresentation.quotient
     (Submodule.fg_span_singleton (dehomCoeff R j F))).equiv e
 
 include hF hideal in
-/-- **The structure morphism of a hypersurface in projective space is locally of finite
-presentation.** -/
+/-- The structure morphism of a hypersurface in projective space over a Noetherian ring is locally
+of finite presentation. -/
 theorem locallyOfFinitePresentation_toSpec :
     LocallyOfFinitePresentation
       (i ≫ DCAG.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff R n) := by
   refine HasRingHomProperty.of_iSup_eq_top
     (P := @LocallyOfFinitePresentation) (Q := RingHom.FinitePresentation)
-    (fun l : Fin (n + 1) => ⟨subschemeChart i l, isAffineOpen_subschemeChart i l⟩)
-    (iSup_subschemeChart_eq_top i) fun l => ?_
+    (fun l : Fin (n + 1) ↦ ⟨subschemeChart i l, isAffineOpen_subschemeChart i l⟩)
+    (iSup_subschemeChart_eq_top i) fun l ↦ ?_
   set ψ := ((i ≫ DCAG.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff R n).appLE ⊤
     (subschemeChart i l) le_top).hom
   set e : R ≃+* Γ(Spec (CommRingCat.of R), ⊤) :=

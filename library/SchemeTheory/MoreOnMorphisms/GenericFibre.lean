@@ -2,89 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyIntegral/GenericFibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
-public import SchemeTheory.MoreOnMorphisms.IrreducibleLocus
+public import Preliminaries.CommutativeAlgebra.GeometricallyReduced.SeparableBaseChange
+public import SchemeTheory.MoreOnMorphisms.ReducedLocus
 
 /-!
-# Fibres of a base change, and detecting that one of them is not a domain
+# Fibres of a base change that are not reduced
 
-Stacks 05FT is reduced in `SchemeTheory.MoreOnMorphisms.IrreducibleLocus` to one
-statement about a single generic fibre: over a Noetherian domain `D` with a finite type algebra
-`T`, some nonempty basic open of `Spec D` either lies in or misses
-`Algebra.geometricallyIntegralFibreLocus D T`. Since the generic point `(0)` belongs to every
-nonempty basic open of the spectrum of a domain, the two alternatives are decided in advance by
-the generic fibre: if `T ⊗[D] K` is a domain for every field `K` into which `D` embeds, the
-inclusion is the only possibility, and otherwise the disjointness is.
-
-This file provides the tools for the second alternative, the one that spreads a *failure* out. The
-failure is witnessed over one field `K`, by a pair of nonzero elements of `T ⊗[D] K` with product
-zero; such a pair involves only finitely many elements of `K`, hence already lives over a finite
-type `D`-subalgebra `E ⊆ K`. The problem is then to keep the two elements nonzero in the fibres
-`T ⊗[D] κ(q)` at the primes `q` of `E`, and the tool for that is freeness: a nonzero element of a
-free module is separated from zero by a coordinate functional, and a coordinate functional
-survives every base change along which its value at the element survives. That is the content of
-`Algebra.exists_ne_zero_forall_not_mem_geometricallyIntegralFibreLocus_of_free`, which inverts the
-two coordinates and lands on the basic open of `Spec E` where they are both nonzero.
-
-The passage from `E` back to `D` — that the primes of `E` in a basic open cover a basic open of
-`Spec D` — is Chevalley's theorem and is carried out in
-`SchemeTheory.MoreOnMorphisms.SpreadOut`.
+Let `T` and `E` be algebras over a ring `D`.
 
 ## Main definitions
 
-* `Algebra.fibreTensorEquiv`: for a `D`-algebra `E` and an `E`-algebra `F`, the ring isomorphism
-  `T ⊗[D] F ≃+* F ⊗[E] (E ⊗[D] T)` exhibiting the fibre of `T` at `F` as the fibre at `F` of the
-  base change of `T` to `E`.
+* `Algebra.fibreTensorEquiv`: the isomorphism `T ⊗[D] F ≅ F ⊗[E] (E ⊗[D] T)` for an `E`-algebra `F`.
 
 ## Main results
 
-* `TensorProduct.one_tmul_ne_zero_of_apply_ne_zero`: a linear functional `φ : M →ₗ[R] F` into a
-  commutative `R`-algebra `F` detects nonvanishing of `1 ⊗ₜ a` in `F ⊗[R] M`.
-* `Module.Free.exists_linearMap_apply_ne_zero`: a nonzero element of a free module is nonzero on
-  some coordinate functional.
-* `Module.Free.one_tmul_ne_zero`: for `M` free over `E`, a nonzero `a : M` stays nonzero in
-  `F ⊗[E] M` for every `E`-algebra `F` with `E → F` injective.
-* `Algebra.not_mem_fibreLocus_comap`: a prime `q` of a `D`-algebra `E` whose fibre
-  `F ⊗[E] (E ⊗[D] T)` at the residue field `F = κ(q)` fails an iso-invariant property `P`
-  contracts to a prime of `D` outside the fibre locus of `P`, with the cases `P = IsDomain` and
-  `P = IsReduced` recorded as
-  `Algebra.not_mem_geometricallyIntegralFibreLocus_comap` and
-  `Algebra.not_mem_geometricallyReducedFibreLocus_comap`.
-* `Algebra.exists_ne_zero_forall_not_mem_geometricallyReducedFibreLocus_of_free`: the same
-  spreading step for a nonzero nilpotent element, landing outside the geometrically reduced fibre
-  locus.
-* `Algebra.not_mem_fibreLocus_iff`: membership in a fibre locus unfolded, in the form in which a
-  failure is extracted from its negation.
-
-## Implementation notes
-
-The fibre of `T` over a prime `p` of `D` is `T ⊗[D] K` for the fields `K` over `D` with
-`ker (D → K) = p`, which is the shape `Algebra.geometricallyIntegralFibreLocus` uses; the base
-change of `T` to an auxiliary algebra `E` is written `E ⊗[D] T`, with the new base on the left,
-which is the shape of both `Algebra.TensorProduct.cancelBaseChange` and of generic freeness
-(`Module.Free.exists_ne_zero_of_isReduced`). `Algebra.fibreTensorEquiv` absorbs the resulting
-single transposition, and only the ring structure of a fibre is ever used, so a `RingEquiv`
-suffices and no compatibility of algebra structures has to be tracked.
-
-Freeness enters twice and for the same reason. A coordinate functional `φ : M →ₗ[E] E` of a free
-module turns the question "is `1 ⊗ₜ a` nonzero in `F ⊗[E] M`?" into the question "is `φ a`
-nonzero in `F`?", which for `F = κ(q)` is the condition `φ a ∉ q` — an open condition on `q`, and
-this is exactly what makes the failure spread. For `F` a field into which `E` embeds it is
-automatic, which is how the relation `a * b = 0` is transported back from the chosen witness field
-to `E` in `SchemeTheory.MoreOnMorphisms.SpreadOut`.
-
-Nothing here is Noetherian: the Noetherian hypothesis of Stacks 0577 is used only through generic
-freeness and Chevalley's theorem, both of which are applied elsewhere.
+* `Algebra.not_mem_fibreLocus_comap`: if the fibre of `E ⊗[D] T` at a prime `q` of `E` does not have
+  a property `P`, then the preimage of `q` in `D` is not in the fibre locus of `P` for `T`.
+* `Algebra.exists_ne_zero_forall_not_mem_geometricallyReducedFibreLocus_of_free`: if `E ⊗[D] T` is
+  free over `E` and not reduced, then the primes in a nonempty basic open of `Spec E` lie over
+  primes of `D` with fibre that is not geometrically reduced.
+* `Module.Free.one_tmul_ne_zero`: for a free module `M` over `E` and an injective `E → F`, the map
+  `M → F ⊗[E] M` is injective.
 
 ## References
 
-* [Stacks Project, Tag 05FT](https://stacks.math.columbia.edu/tag/05FT)
 * [Stacks Project, Tag 0577](https://stacks.math.columbia.edu/tag/0577)
-* [Stacks Project, Tag 055A](https://stacks.math.columbia.edu/tag/055A)
 -/
 
 @[expose] public section
@@ -95,12 +42,8 @@ universe u
 
 namespace TensorProduct
 
-/-- **A linear functional detects nonvanishing after base change.** Let `M` be a module over a
-commutative ring `R`, let `F` be a commutative `R`-algebra and let `φ : M →ₗ[R] F`. If `φ a ≠ 0`
-then `1 ⊗ₜ a ≠ 0` in `F ⊗[R] M`.
-
-Indeed `φ` induces `F ⊗[R] M → F ⊗[R] F → F`, the second map being multiplication, and the
-composite sends `1 ⊗ₜ a` to `φ a`. -/
+/-- Let `F` be an `R`-algebra and `φ : M → F` a linear map with `φ a ≠ 0`.  Then `1 ⊗ a ≠ 0` in `F
+⊗[R] M`. -/
 theorem one_tmul_ne_zero_of_apply_ne_zero {R M F : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] [CommRing F] [Algebra R F] (φ : M →ₗ[R] F) {a : M} (h : φ a ≠ 0) :
     (1 : F) ⊗ₜ[R] a ≠ 0 := by
@@ -114,37 +57,21 @@ end TensorProduct
 
 namespace Module.Free
 
-/-- **A nonzero element of a free module has a nonzero coordinate.** If `M` is free over `E` and
-`a : M` is nonzero then some coordinate functional of a basis of `M` is nonzero at `a`. -/
-theorem exists_linearMap_apply_ne_zero (E : Type u) {M : Type u} [CommRing E] [AddCommGroup M]
-    [Module E M] [Module.Free E M] {a : M} (ha : a ≠ 0) : ∃ φ : M →ₗ[E] E, φ a ≠ 0 := by
-  classical
-  set B := Module.Free.chooseBasis E M with hB
-  have hrepr : B.repr a ≠ 0 := fun h => ha (by simpa using congrArg B.repr.symm h)
-  obtain ⟨i, hi⟩ := Finsupp.ne_iff.mp hrepr
-  exact ⟨B.coord i, by simpa using hi⟩
-
-/-- **A free module injects into its base changes along injections.** If `M` is free over `E` and
-`F` is an `E`-algebra with `E → F` injective, then a nonzero `a : M` has `1 ⊗ₜ a ≠ 0` in
-`F ⊗[E] M`.
-
-A coordinate functional nonzero at `a` composes with `E → F` to a functional nonzero at `a`, and
-`TensorProduct.one_tmul_ne_zero_of_apply_ne_zero` applies. -/
+/-- Let `M` be a free module over `E`, and `F` an `E`-algebra with `E → F` injective.  If `a ≠ 0` in
+`M`, then `1 ⊗ a ≠ 0` in `F ⊗[E] M`. -/
 theorem one_tmul_ne_zero (E F : Type u) {M : Type u} [CommRing E] [CommRing F] [Algebra E F]
     [AddCommGroup M] [Module E M] [Module.Free E M] (hinj : Function.Injective (algebraMap E F))
     {a : M} (ha : a ≠ 0) : (1 : F) ⊗ₜ[E] a ≠ 0 := by
-  obtain ⟨φ, hφ⟩ := exists_linearMap_apply_ne_zero E ha
+  obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_ne_zero E ha
   exact TensorProduct.one_tmul_ne_zero_of_apply_ne_zero ((Algebra.linearMap E F).comp φ)
-    fun h => hφ (hinj (by simpa using h))
+    fun h ↦ hφ (hinj (by simpa using h))
 
 end Module.Free
 
 namespace Algebra
 
-/-- **The fibre of a base change.** For a `D`-algebra `E` and an `E`-algebra `F`, the fibre
-`T ⊗[D] F` of a `D`-algebra `T` at `F` is the fibre at `F` of the base change `E ⊗[D] T` of `T` to
-`E`. Both are `F ⊗[D] T` up to the commutativity of the tensor product and the cancellation
-`F ⊗[E] (E ⊗[D] T) = F ⊗[D] T`. -/
+/-- Let `E` be a `D`-algebra and `F` an `E`-algebra.  The isomorphism `T ⊗[D] F ≅ F ⊗[E] (E ⊗[D]
+T)`. -/
 noncomputable def fibreTensorEquiv (D T E F : Type u) [CommRing D] [CommRing T] [Algebra D T]
     [CommRing E] [Algebra D E] [CommRing F] [Algebra D F] [Algebra E F] [IsScalarTower D E F] :
     (T ⊗[D] F) ≃+* (F ⊗[E] (E ⊗[D] T)) :=
@@ -153,21 +80,19 @@ noncomputable def fibreTensorEquiv (D T E F : Type u) [CommRing D] [CommRing T] 
 
 variable {D T : Type u} [CommRing D] [CommRing T] [Algebra D T]
 
-/-- **Non-membership in a fibre locus, unfolded.** A prime `p` of `D` lies outside the fibre locus
-of a property `P` exactly when some field `K` over `D` with `ker (D → K) = p` has `¬ P (T ⊗[D] K)`.
-This is how a failure of a fibre property is extracted from the negation of membership. -/
+/-- A prime `p` of `D` is not in the fibre locus of `P` if and only if `T ⊗[D] K` does not have the
+property `P` for some field `K` over `D` with `ker (D → K) = p`. -/
 theorem not_mem_fibreLocus_iff {P : ∀ (R : Type u) [CommRing R], Prop} (p : PrimeSpectrum D) :
     p ∉ fibreLocus D T P ↔
       ∃ (K : Type u) (_ : Field K) (_ : Algebra D K),
         RingHom.ker (algebraMap D K) = p.asIdeal ∧ ¬ P (T ⊗[D] K) := by
-  refine ⟨fun h => ?_, fun ⟨K, _, _, hker, hnd⟩ hmem => hnd (hmem K hker)⟩
+  refine ⟨fun h ↦ ?_, fun ⟨K, _, _, hker, hnd⟩ hmem ↦ hnd (hmem K hker)⟩
   simp only [fibreLocus, Set.mem_ofPred_eq, not_forall] at h
   obtain ⟨K, hfield, halg, hker, hnd⟩ := h
   exact ⟨K, hfield, halg, hker, hnd⟩
 
-/-- `Algebra.not_mem_fibreLocus_iff` at the property of being reduced: a prime `p` of `D` lies
-outside the geometrically reduced fibre locus exactly when some field `K` over `D` with
-`ker (D → K) = p` has `T ⊗[D] K` not reduced. -/
+/-- A prime `p` of `D` is not in the geometrically reduced fibre locus if and only if `T ⊗[D] K` is
+not reduced for some field `K` over `D` with `ker (D → K) = p`. -/
 theorem not_mem_geometricallyReducedFibreLocus_iff (p : PrimeSpectrum D) :
     p ∉ geometricallyReducedFibreLocus D T ↔
       ∃ (K : Type u) (_ : Field K) (_ : Algebra D K),
@@ -177,11 +102,9 @@ theorem not_mem_geometricallyReducedFibreLocus_iff (p : PrimeSpectrum D) :
 
 variable (E : Type u) [CommRing E] [Algebra D E]
 
-/-- **A bad fibre of the base change is a bad fibre of `T`.** Let `P` be a property of rings
-invariant under ring isomorphism. If the fibre of `E ⊗[D] T` at the residue field `κ(q)` of a
-prime `q` of `E` does not have `P`, then the prime of `D` under `q` does not lie in the fibre
-locus of `P` for `T`: the field `κ(q)` is a field over `D` with kernel that prime, and its fibre
-is the same ring by `Algebra.fibreTensorEquiv`. -/
+/-- Let `P` be invariant under isomorphisms, and `q` a prime of `E`.  If `κ(q) ⊗[E] (E ⊗[D] T)` does
+not have the property `P`, then the preimage of `q` in `D` is not in the fibre locus of `P` for `T`.
+-/
 theorem not_mem_fibreLocus_comap {P : ∀ (R : Type u) [CommRing R], Prop}
     (hP : ∀ (R S : Type u) [CommRing R] [CommRing S], (R ≃+* S) → (P R ↔ P S))
     (q : PrimeSpectrum E) (hq : ¬ P (q.asIdeal.ResidueField ⊗[E] (E ⊗[D] T))) :
@@ -193,46 +116,33 @@ theorem not_mem_fibreLocus_comap {P : ∀ (R : Type u) [CommRing R], Prop}
     Ideal.ker_algebraMap_residueField]
   rfl
 
-/-- `Algebra.not_mem_fibreLocus_comap` at the property of being reduced: a prime `q` of `E` whose
-fibre `κ(q) ⊗[E] (E ⊗[D] T)` is not reduced contracts outside the geometrically reduced fibre
-locus of `T`. -/
+/-- Let `q` be a prime of `E`.  If `κ(q) ⊗[E] (E ⊗[D] T)` is not reduced, then the preimage of `q`
+in `D` is not in the geometrically reduced fibre locus of `T`. -/
 theorem not_mem_geometricallyReducedFibreLocus_comap (q : PrimeSpectrum E)
     (hq : ¬ IsReduced (q.asIdeal.ResidueField ⊗[E] (E ⊗[D] T))) :
     PrimeSpectrum.comap (algebraMap D E) q ∉ geometricallyReducedFibreLocus D T :=
   geometricallyReducedFibreLocus_eq_fibreLocus D T ▸
-    not_mem_fibreLocus_comap E (fun _ _ _ _ e => isReduced_congr e) q hq
+    not_mem_fibreLocus_comap E (fun _ _ _ _ e ↦ isReduced_congr e) q hq
 
-/-- A functional `φ` with `φ a ∉ q` gives `1 ⊗ₜ a ≠ 0` in the fibre at the residue field of `q`. -/
+/-- Let `φ : M → E` be linear and `q` a prime with `φ a ∉ q`.  Then `1 ⊗ a ≠ 0` in `κ(q) ⊗[E] M`. -/
 private theorem one_tmul_ne_zero_residueField {M : Type*} [AddCommGroup M] [Module E M]
     (φ : M →ₗ[E] E) {a : M} (q : Ideal E) [q.IsPrime] (h : φ a ∉ q) :
     (1 : q.ResidueField) ⊗ₜ[E] a ≠ 0 :=
   TensorProduct.one_tmul_ne_zero_of_apply_ne_zero ((Algebra.linearMap E _).comp φ)
     (by simpa [Ideal.algebraMap_residueField_eq_zero] using h)
 
-/-- **The spreading step for geometric reducedness.** Let `E` be an algebra over `D`, suppose the
-base change `E ⊗[D] T` is free as an `E`-module, and suppose it carries a nonzero nilpotent
-element `a`. Then there is a nonzero `h : E` such that every prime `q` of `E` with `h ∉ q`
-contracts to a prime of `D` outside the geometrically reduced fibre locus of `T`.
-
-Unlike the integral case this needs no hypothesis on `E`: a single coordinate functional is
-inverted, so no product of two of them has to be kept nonzero.
-
-Take `h = φ a` for a coordinate functional `φ` of a basis of `E ⊗[D] T` with `φ a ≠ 0`, which
-exists because `E ⊗[D] T` is free and `a` is nonzero. If `h ∉ q` then `1 ⊗ₜ a` is a nonzero
-element of the fibre `κ(q) ⊗[E] (E ⊗[D] T)` by
-`TensorProduct.one_tmul_ne_zero_of_apply_ne_zero`, and it is nilpotent because `a` is; so that
-fibre is not reduced and `Algebra.not_mem_geometricallyReducedFibreLocus_comap` applies. -/
+/-- Let `E ⊗[D] T` be free over `E` with a nonzero nilpotent element.  Then there is `h ≠ 0` in `E`
+such that each prime of `E` not containing `h` lies over a prime of `D` that is not in the
+geometrically reduced fibre locus of `T`. -/
 theorem exists_ne_zero_forall_not_mem_geometricallyReducedFibreLocus_of_free
     [Module.Free E (E ⊗[D] T)] {a : E ⊗[D] T} (ha : a ≠ 0) (hnil : IsNilpotent a) :
     ∃ h : E, h ≠ 0 ∧ ∀ q : PrimeSpectrum E, h ∉ q.asIdeal →
       PrimeSpectrum.comap (algebraMap D E) q ∉ geometricallyReducedFibreLocus D T := by
-  obtain ⟨φ, hφ⟩ := Module.Free.exists_linearMap_apply_ne_zero E ha
+  obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_ne_zero E ha
   obtain ⟨n, hn⟩ := hnil
-  refine ⟨φ a, hφ, fun q hq => ?_⟩
-  refine not_mem_geometricallyReducedFibreLocus_comap E q fun hred => ?_
+  refine ⟨φ a, hφ, fun q hq ↦ ?_⟩
+  refine not_mem_geometricallyReducedFibreLocus_comap E q fun hred ↦ ?_
   refine one_tmul_ne_zero_residueField E φ q.asIdeal hq (hred.eq_zero _ ⟨n, ?_⟩)
   rw [TensorProduct.tmul_pow, one_pow, hn, _root_.TensorProduct.tmul_zero]
 
 end Algebra
-
-end

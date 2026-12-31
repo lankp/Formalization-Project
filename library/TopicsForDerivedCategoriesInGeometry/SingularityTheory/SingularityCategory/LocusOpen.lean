@@ -63,8 +63,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -116,9 +114,9 @@ theorem isOpen_boundedFibreLocus (hY : IsNoetherianSpace Y) {C : D B S hS Y} (hC
   refine Set.ext fun y ↦ exists_congr fun t ↦ and_congr_right fun _ ↦ ?_
   have ht := isPseudoCoherent_smallEtaleDerivedModulePullback t.hom C hC.isPseudoCoherent
   exact ⟨fun h ↦
-      (DCAG.Perfectness.perf_iff_dbqc_of_representative t ht).2 h.1,
+      (DCAG.Perfectness.perf_iff_dbqc_of_representative t ht).2 h.dbqc,
     fun h ↦
-      ⟨(DCAG.Perfectness.perf_iff_dbqc_of_representative t ht).1 h, ht⟩⟩
+      dbCoh_iff.2 ⟨(DCAG.Perfectness.perf_iff_dbqc_of_representative t ht).1 h, ht⟩⟩
 
 /-- **Perfectness over an étale germ is a condition on the points over `p`.**  Let `f : Y ⟶ S'` be
 proper with `S'` Noetherian, `C ∈ D^b_coh(Y)`, and `(U, u)` an étale germ of `(S', p)`. The pullback
@@ -145,8 +143,8 @@ theorem perf_pull_fst_localHom_iff (hS' : IsNoetherianSpace S') (hf : IsProperHo
   · have hsnd : IsProperHom (pullback.snd f s.localHom) := isProperHom_snd hf
     have hY := isNoetherianSpace_of_isProperHom _ (s.isNoetherianSpace_localSpace hS') hsnd
     have hCs := dbCoh_pull_fst_localHom f s hC
-    refine DCAG.Perfectness.perf_of_fibreBoundedSomeClosed hY.1 hY.2.1 hCs.1
-      hCs.2 (DCAG.Perfectness.fibreBoundedSomeClosed_iff.2 fun q hq ↦ ?_)
+    refine DCAG.Perfectness.perf_of_fibreBoundedSomeClosed hY.1 hY.2.1 hCs.dbqc
+      hCs.isPseudoCoherent (DCAG.Perfectness.fibreBoundedSomeClosed_iff.2 fun q hq ↦ ?_)
     -- a closed point `q` lies over the closed point of `Spec 𝒪_{U,u}`, hence over `p`
     have hq' : IsClosedPt (ptsMap (pullback.snd f s.localHom) q) := by
       simpa [IsClosedPt] using isClosedMap_ptsMap_of_isProperHom _ hsnd _ hq
@@ -155,9 +153,9 @@ theorem perf_pull_fst_localHom_iff (hS' : IsNoetherianSpace S') (hf : IsProperHo
         ((congrArg (fun k ↦ ptsMap k q) hw).trans
           ((congrFun (pointsMap_comp B S hS _ _ _) q).trans (ptsMap_localHom_of_isClosedPt s hq')))
     obtain ⟨z, rfl⟩ := Quot.exists_rep q
-    have hx := (mem_boundedFibreLocus_iff_forall hC.2).1 (h _ hp)
+    have hx := (mem_boundedFibreLocus_iff_forall hC.isPseudoCoherent).1 (h _ hp)
       (z.map B S hS _ (pullback.fst f s.localHom).hom) rfl
-    exact ⟨z, rfl, (dbCoh_of_iso (pullHomMapIso _ z C) hx).1⟩
+    exact ⟨z, rfl, (dbCoh_of_iso (pullHomMapIso _ z C) hx).dbqc⟩
 
 /-- Let `f : Y ⟶ S'` be proper with `S'` Noetherian, `A ⟶ A' ⟶ C ⟶ A[1]` a distinguished triangle
 with `A` and `A'` in `D^b_coh(Y)`, and `(U, u)` an étale germ of `(S', p)`. The pullback of the cone

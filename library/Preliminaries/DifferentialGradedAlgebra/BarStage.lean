@@ -13,28 +13,20 @@ public import Preliminaries.DifferentialGradedAlgebra.TensorProduct
 /-!
 # The module $\Sigma\widetilde A\otimes Y$
 
-Let `A` be a differential graded algebra over a commutative ring `R`, let
-$\widetilde A=\operatorname{Coker}(R\to A)$ and let `Y` be a left differential graded `A`-module.
-Then $\Sigma\widetilde A\otimes_RY$, with the tensor differential, is a left differential graded
-`A`-module with the action
-$$a\cdot(\tilde a'\otimes y)=(-1)^{|a|}\bigl(\widetilde{aa'}\otimes y-\tilde a\otimes a'y\bigr).$$
-It is the kernel of the multiplication $A\otimes_RY\to Y$, shifted by one, by
-$\tilde a'\otimes y\mapsto a'\otimes y-1\otimes a'y$.  The iterates
-$\Sigma\widetilde A\otimes\dots\otimes\Sigma\widetilde A\otimes U$ are the coefficients of the bar
+Let `A` be a differential graded algebra over a commutative ring `R`, $\widetilde
+A=\operatorname{Coker}(R\to A)$ and `Y` a left differential graded `A`-module. Then
+$\Sigma\widetilde A\otimes_RY$ with the tensor differential is a left differential graded `A`-module
+with the action $$a\cdot(\tilde a'\otimes y)=(-1)^{|a|}\bigl(\widetilde{aa'}\otimes y-\tilde
+a\otimes a'y\bigr).$$ It is the shifted kernel of the multiplication $A\otimes_RY\to Y$, by $\tilde
+a'\otimes y\mapsto a'\otimes y-1\otimes a'y$. Its iterates are the coefficients of the bar
 construction of [Avr98, Construction 3.1.4].
 
 ## Main definitions
 
-* `DifferentialGradedModule.ofComplex`: a graded module with a differential of square zero, as a
-  differential graded module over the ground ring.
-* `DifferentialGradedAlgebra.unitCokernel`: the complex $\widetilde A$.
-* `DifferentialGraded.LeftModule.barStage`: the left module $\Sigma\widetilde A\otimes_RY$.
-
-## Main results
-
-* `DifferentialGradedAlgebra.koszulSign_mul`, `DifferentialGradedAlgebra.koszulSign_d`: AxiomMath's
-  `DifferentialGradedAlgebra.koszulSign`, $a\mapsto(-1)^{|a|}a$, is multiplicative and
-  anticommutes with the differential.
+* `DifferentialGradedModule.ofComplex`: a graded module with a differential, as a differential
+  graded module over the ground ring
+* `DifferentialGradedAlgebra.unitCokernel`: the complex $\widetilde A$
+* `DifferentialGraded.LeftModule.barStage`: the left module $\Sigma\widetilde A\otimes_RY$
 
 ## References
 
@@ -57,8 +49,8 @@ namespace DifferentialGradedModule
 variable {R : Type u} [CommRing R]
 
 /-- A graded `R`-module with a differential of degree one and square zero, as a differential graded
-module over the ground ring `R` in degree zero.  An abbreviation, so that its elements are those of
-the given module, with the operations found for that. -/
+module over `R` in degree zero. It is an abbreviation, so that the operations on its elements are
+those of the given module. -/
 noncomputable abbrev ofComplex {M : Type u} [AddCommGroup M] [Module R M] (ℳ : ℤ → Submodule R M)
     [Decomposition ℳ] (d : M →ₗ[R] M) (hdd : d ∘ₗ d = 0) (hd : ∀ n, ∀ x ∈ ℳ n, d x ∈ ℳ (n + 1)) :
     DifferentialGradedModule.{u, u, u} (DifferentialGradedAlgebra.degreeZero R R) :=
@@ -87,62 +79,6 @@ end DifferentialGradedModule
 namespace DifferentialGradedAlgebra
 
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra.{u, u} R}
-
-/-- On the elements of degree `p` of a differential graded algebra, the sign map
-$a\mapsto(-1)^{|a|}a$ is the multiplication by $(-1)^p$. -/
-theorem koszulSign_of_mem {p : ℤ} {a : A.A} (ha : a ∈ A.grading p) :
-    koszulSign A a = (p.negOnePow : ℤ) • a :=
-  koszulSign_apply_coe A p ⟨a, ha⟩
-
-/-- The sign map $a\mapsto(-1)^{|a|}a$ of a differential graded algebra fixes the unit. -/
-@[simp]
-theorem koszulSign_one : koszulSign A 1 = 1 := by
-  rw [koszulSign_of_mem SetLike.GradedOne.one_mem]
-  simp
-
-/-- The sign map $a\mapsto(-1)^{|a|}a$ of a differential graded algebra is multiplicative. -/
-theorem koszulSign_mul (a b : A.A) : koszulSign A (a * b) = koszulSign A a * koszulSign A b := by
-  induction a using DirectSum.Decomposition.inductionOn A.grading with
-  | zero => simp
-  | add a a' ha ha' => rw [add_mul, map_add, ha, ha', map_add, add_mul]
-  | @homogeneous p a =>
-    induction b using DirectSum.Decomposition.inductionOn A.grading with
-    | zero => simp
-    | add b b' hb hb' => rw [mul_add, map_add, hb, hb', map_add, mul_add]
-    | @homogeneous q b =>
-      rw [koszulSign_of_mem (SetLike.mul_mem_graded a.2 b.2), koszulSign_of_mem a.2,
-        koszulSign_of_mem b.2, smul_mul_smul_comm, Int.negOnePow_add, Units.val_mul]
-
-/-- The sign map $a\mapsto(-1)^{|a|}a$ of a differential graded algebra is an involution. -/
-@[simp]
-theorem koszulSign_koszulSign (a : A.A) : koszulSign A (koszulSign A a) = a := by
-  induction a using DirectSum.Decomposition.inductionOn A.grading with
-  | zero => simp
-  | add a a' ha ha' => rw [map_add, map_add, ha, ha']
-  | @homogeneous p a =>
-    rw [koszulSign_of_mem a.2, map_zsmul, koszulSign_of_mem a.2, smul_smul, ← Units.val_mul,
-      Int.units_mul_self, Units.val_one, one_smul]
-
-/-- The sign map $a\mapsto(-1)^{|a|}a$ of a differential graded algebra anticommutes with the
-differential. -/
-theorem koszulSign_d (a : A.A) : koszulSign A (A.d a) = -A.d (koszulSign A a) := by
-  induction a using DirectSum.Decomposition.inductionOn A.grading with
-  | zero => simp
-  | add a a' ha ha' => rw [map_add, map_add, ha, ha', map_add, map_add, neg_add]
-  | @homogeneous p a =>
-    rw [koszulSign_of_mem a.2, koszulSign_of_mem (A.d_mem p a a.2), map_zsmul, Int.negOnePow_succ,
-      Units.val_neg, neg_smul]
-
-/-- The Leibniz rule $d(ab)=da\,b+(-1)^{|a|}a\,db$. -/
-theorem d_mul_eq_koszulSign (a b : A.A) : A.d (a * b) = A.d a * b + koszulSign A a * A.d b := by
-  induction a using DirectSum.Decomposition.inductionOn A.grading with
-  | zero => simp
-  | add a a' ha ha' => simp only [add_mul, map_add, ha, ha']; abel
-  | @homogeneous p a =>
-    induction b using DirectSum.Decomposition.inductionOn A.grading with
-    | zero => simp
-    | add b b' hb hb' => simp only [mul_add, map_add, hb, hb']; abel
-    | @homogeneous q b => rw [A.leibniz p q a b a.2 b.2, koszulSign_of_mem a.2, smul_mul_assoc]
 
 variable (A) in
 /-- The image of the ground ring in a differential graded algebra. -/
@@ -173,8 +109,8 @@ theorem unitRange_le_ker_d : unitRange A ≤ LinearMap.ker A.d := fun a ha ↦ b
   rw [LinearMap.mem_ker, map_smul, d_one, smul_zero]
 
 variable (A) in
-/-- The complex $\widetilde A=\operatorname{Coker}(R\to A)$ of [Avr98, Construction 3.1.4].  An
-abbreviation, so that its elements are those of the quotient `A.A ⧸ unitRange A`. -/
+/-- The complex $\widetilde A=\operatorname{Coker}(R\to A)$ of [Avr98, Construction 3.1.4]. It is an
+abbreviation, so that its elements are those of `A.A ⧸ unitRange A`. -/
 noncomputable abbrev unitCokernel :
     DifferentialGradedModule.{u, u, u} (DifferentialGradedAlgebra.degreeZero R R) :=
   letI : Decomposition (Submodule.quotientGrading A.grading (unitRange A)) :=
@@ -208,8 +144,8 @@ theorem d_smul_eq_koszulSign (a : A.A) (y : Y.M) :
     | add y y' hy hy' => simp only [smul_add, map_add, hy, hy']; abel
     | @homogeneous q y => rw [Y.leibniz p q a y a.2 y.2, koszulSign_of_mem a.2, smul_assoc]
 
-/-- The complex underlying a left differential graded module.  An abbreviation, so that its elements
-are those of the module, with the operations found for that. -/
+/-- The underlying complex of a left differential graded module. It is an abbreviation, so that its
+elements are those of the module. -/
 noncomputable abbrev toBase : DifferentialGradedModule.{u, u, u} (degreeZero R R) :=
   ofComplex Y.grading Y.d Y.d_comp_d Y.d_mem
 
@@ -249,8 +185,8 @@ theorem unitRange_le_ker_balancingMap : unitRange A ≤ LinearMap.ker (balancing
       smul_assoc, one_smul, TensorProduct.tmul_smul, TensorProduct.smul_tmul', sub_self]
     rfl
 
-/-- **The boundary** $V\otimes_R(\widetilde A\otimes_RY)\to V\otimes_RY$ of the bar construction,
-$v\otimes\tilde a\otimes y\mapsto(-1)^{|v|}(va\otimes y-v\otimes ay)$. -/
+/-- The map $V\otimes_R(\widetilde A\otimes_RY)\to V\otimes_RY$, $v\otimes\tilde a\otimes
+y\mapsto(-1)^{|v|}(va\otimes y-v\otimes ay)$. -/
 noncomputable def barBoundary :
     V.M ⊗[R] ((A.A ⧸ unitRange A) ⊗[R] Y.M) →ₗ[R] V.M ⊗[R] Y.M :=
   TensorProduct.lift ((unitRange A).liftQ (balancingMap Y V) (unitRange_le_ker_balancingMap Y V)) ∘ₗ
@@ -311,8 +247,8 @@ theorem barStageAct_mul (a b : A.A) :
     simp only [LinearMap.comp_apply, barStageAct_tmul, map_sub, koszulSign_mul, mul_assoc, mul_smul]
     abel
 
-/-- The left action of `A` on $\Sigma\widetilde A\otimes_RY$.  An abbreviation, so that it unfolds
-when it is declared as an instance. -/
+/-- The left action of `A` on $\Sigma\widetilde A\otimes_RY$. It is an abbreviation, so that it
+unfolds as an instance. -/
 noncomputable abbrev barStageModule : Module A.A ((A.A ⧸ unitRange A) ⊗[R] Y.M) :=
   Module.compHom _ ({ toFun := barStageAct Y
                       map_one' := barStageAct_one Y
@@ -320,8 +256,8 @@ noncomputable abbrev barStageModule : Module A.A ((A.A ⧸ unitRange A) ⊗[R] Y
                       map_zero' := map_zero _
                       map_add' := map_add _ } : A.A →+* Module.End R _)
 
-/-- The complex $\Sigma\widetilde A\otimes_RY$.  An abbreviation, so that its elements are those of
-the tensor product `(A.A ⧸ unitRange A) ⊗[R] Y.M`. -/
+/-- The complex $\Sigma\widetilde A\otimes_RY$. It is an abbreviation, so that its elements are
+those of the tensor product. -/
 noncomputable abbrev barStageBase : DifferentialGradedModule.{u, u, u} (degreeZero R R) :=
   absoluteTensorModule ((unitCokernel A).shift 1) Y.toBase
 
@@ -393,7 +329,7 @@ theorem barStageAct_mem {m n : ℤ} {a : A.A} (ha : a ∈ A.grading m)
     refine (barStageAct_tmul Y a b y).symm ▸ sub_mem (key ?_ (SetLike.mul_mem_graded hsa hb) hy)
       (key ?_ hsa (Y.smul_mem _ _ b y hb hy)) <;> lia
 
-/-- **The left differential graded module** $\Sigma\widetilde A\otimes_RY$, with the action
+/-- The left differential graded module $\Sigma\widetilde A\otimes_RY$ with the action
 $a\cdot(\tilde a'\otimes y)=(-1)^{|a|}(\widetilde{aa'}\otimes y-\tilde a\otimes a'y)$. -/
 noncomputable def barStage : LeftModule A :=
   letI := barStageModule Y

@@ -3,6 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
 import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.IsOpen
 import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.Ring
 import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.Space
@@ -63,7 +76,6 @@ open _root_.CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry Algebr
   Opposite
 open DCAG.Perfectness
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
@@ -83,7 +95,7 @@ theorem range_pointsMap_subset_perfectLocus_nonVacuity {Y : AlgebraicSpaces B S 
         ((smallEtaleDerivedModulePullback B S hS v).obj 0) :=
   ⟨fun n ↦ SheafOfModules.IsQuasicoherentOnSite.of_isZero
       ((DerivedCategory.homologyFunctor _ n).map_isZero (isZero_zero _)),
-    RingedSite.isPseudoCoherent_of_isZero_general _ _ (isZero_zero _),
+    RingedSite.isPseudoCoherent_of_isZero _ _ (isZero_zero _),
     (DerivedCategory.isGE_iff _ 0).2 fun i _ ↦
       (DerivedCategory.homologyFunctor _ i).map_isZero (isZero_zero _),
     isPerfect_of_isZero B S hS ((smallEtaleDerivedModulePullback B S hS v).map_isZero
@@ -100,8 +112,6 @@ open DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

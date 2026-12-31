@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/Derived/RightDerivedLinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -13,16 +13,10 @@ public import Mathlib.CategoryTheory.Linear.LinearFunctor
 /-!
 # Right derived functors of linear functors are linear
 
-Let `L : C ⥤ D` be an `R`-linear localization functor and `F : C ⥤ H` an `R`-linear functor.
-Every right derived functor `RF : D ⥤ H` of `F` along `L` is `R`-linear: the two natural
-endomorphisms `RF(r • 𝟙)` and `r • 𝟙` of `RF` agree after composition with the unit
-`F ⟶ L ⋙ RF`, because `L` and `F` are linear, and a natural transformation out of a right
-derived functor is determined by that composite.
-
 ## Main results
 
-* `CategoryTheory.Functor.IsRightDerivedFunctor.linear` — a right derived functor of an
-  `R`-linear functor along an `R`-linear localization is `R`-linear.
+* `CategoryTheory.Functor.IsRightDerivedFunctor.linear`: a right derived functor of an `R`-linear
+  functor along an `R`-linear localization is `R`-linear.
 -/
 
 @[expose] public section
@@ -37,7 +31,8 @@ variable (R : Type*) [Ring R] {C D H : Type*} [Category* C] [Category* D] [Categ
   [RF.IsRightDerivedFunctor α W]
 
 include α W in
-/-- **A right derived functor of an `R`-linear functor is `R`-linear.** -/
+/-- A right derived functor of an `R`-linear functor along an `R`-linear localization is
+`R`-linear. -/
 theorem linear : Functor.Linear R RF := by
   rw [Functor.linear_iff]
   intro X r

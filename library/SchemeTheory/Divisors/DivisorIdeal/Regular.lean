@@ -5,6 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+import Mathlib.Algebra.Homology.DerivedCategory.KProjective
+import Mathlib.Algebra.Module.StablyFree.FreeOfInvertible
+import Mathlib.CategoryTheory.Abelian.Projective.Extend
+import Mathlib.Order.Interval.Finset.Box
+import Mathlib.RingTheory.Ideal.UFD
+import Mathlib.RingTheory.LocalRing.MaximalIdeal.Square
+import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
+import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
 import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization
 public import SchemeTheory.Divisors.DivisorIdeal.Basic
 public import SchemeTheory.Divisors.RatCartier.Regular

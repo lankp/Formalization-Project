@@ -196,7 +196,7 @@ theorem nonempty_fibreTransform_iso (hp : Function.Injective p) (n : ℕ+)
   let q := pullback.snd (𝟙 (BaseChange.specIntSpace B)) x.hom
   let O := structureDerived (pullback (𝟙 (BaseChange.specIntSpace B)) x.hom)
   let u : (pull q).obj (structureDerived x.space) ≅ O := smallEtaleDerivedModulePullbackUnitIso q
-  let := commShift_smallEtaleDerivedModulePullback B _ B.contains_terminal q
+  let := instCommShiftSmallEtaleDerivedModulePullback B _ B.contains_terminal q
   have := additive_smallEtaleDerivedModulePullback B _ B.contains_terminal q
   have hb := fun M N ↦ preservesBinaryBiproduct_of_preservesBiproduct (pull q) M N
   let s (m : ℤ) : (pull q).obj ((structureDerived x.space)⟦m⟧) ≅ O⟦m⟧ :=
@@ -328,7 +328,7 @@ theorem fmLocus_primeSkyscraperKernel (hp : Function.Injective p) :
 
 /-- The homeomorphism between `|Spec ℤ|` and the prime spectrum of `ℤ`. -/
 def ptsSpecIntHomeomorph : Pts (BaseChange.specIntSpace B) ≃ₜ PrimeSpectrum (ULift.{u} ℤ) :=
-  (schemePointsHomeomorph B _ B.contains_terminal (BigFppfOver.terminalObj B _
+  (schemePointsHomeomorph B _ B.contains_terminal (AlgebraicSpace.baseObject B _
     B.contains_terminal)).trans
     (Scheme.homeoOfIso Scheme.specULiftIntIsoTerminal.symm)
 

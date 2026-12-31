@@ -2,60 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/DescendedRingOpenSubset.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Descent.Modules.AlgebraDescentFromPushout
 public import SchemeTheory.Descent.OpenSubsetFaithfullyFlatBaseChange
+public import SchemeTheory.Descent.Modules.AlgebraDescentFromPushout
 
 /-!
-# The descended ring of an algebra descent datum, and the opens of its spectrum
-
-This file joins the two halves of steps 4 and 5 of the proof of Stacks 0APK over an affine base.
-
-Step 4 produces, from the two pushout squares of Stacks 0APJ and the transition isomorphism of a
-descent datum, an `R`-algebra `R'` and an identification `R' ⊗_R A = Γ(E, 𝒪_V|_E)` of
-`A`-algebras.  `ModuleCat.bijective_productMap_descentInvariants` delivers that identification as
-the *bijectivity* of the canonical map out of the invariant subalgebra; what step 5 consumes is
-the identification itself, in the form `Algebra.IsPushout R A R' Γ(E, 𝒪_V|_E)`.  The first result
-below converts the one into the other, and the second states step 4's conclusion in that form.
-
-Step 5 then descends an open subset of `Spec Γ(E, 𝒪_V|_E)` to one of `Spec R'`, which is
-`AlgebraicGeometry.existsUnique_opens_preimage_eq_of_isPushout`.  The last result below is the
-two chained.
+# The ring of invariants of a descent datum on an algebra
 
 ## Main results
 
-* `Algebra.IsPushout.of_bijective_productMap` : if the canonical map `A ⊗[R] C₀ → C` out of an
-  `R`-subalgebra `C₀` of an `A`-algebra `C` is bijective, then `C` is the base change of `A`
-  along `R → C₀`.
-* `ModuleCat.isPushout_descentInvariants_of_isPushout` : **step 4 of the proof of Stacks 0APK,
-  over an affine base.**  The ring of invariants of the transition isomorphism is an `R`-algebra
-  whose base change to `A` is `C`.
-
-## Implementation notes
-
-`Algebra.IsPushout.of_bijective_productMap` goes through `Algebra.IsPushout.of_equiv` applied to
-the tautological pushout square `Algebra.IsPushout R A C₀ (A ⊗[R] C₀)`, which needs the
-`C₀`-algebra structure on `A ⊗[R] C₀`.  That structure is
-`Algebra.TensorProduct.rightAlgebra`, which Mathlib does not make a global instance; it is
-enabled locally here, exactly as `CommRingCat.isPushout_iff_isPushout` does in Mathlib.
-
-The comparison isomorphism is built from `Algebra.TensorProduct.productLeftAlgHom` rather than
-from `Algebra.TensorProduct.productMap`, because `Algebra.IsPushout.of_equiv` asks for an
-`A`-algebra isomorphism while `productMap` is only `R`-linear.  The two have the same underlying
-function, so the bijectivity hypothesis transfers without an argument.
-
-Nothing here derives the cocycle condition: it is carried through as the coassociativity
-hypothesis `hkey` of `ModuleCat.bijective_productMap_descentInvariants_of_unitCoassoc`.
+* `Algebra.IsPushout.of_bijective_productMap`: if `A ⊗[R] C₀ → C` is bijective for a subalgebra `C₀`
+  of `C`, then `C` is the base change of `C₀`.
+* `ModuleCat.isPushout_descentInvariants_of_isPushout`: an algebra with descent datum along a
+  faithfully flat ring map is the base change of its ring of invariants.
 
 ## References
 
-* [Stacks Project, Tag 0APK](https://stacks.math.columbia.edu/tag/0APK)
-* [Stacks Project, Tag 0APJ](https://stacks.math.columbia.edu/tag/0APJ)
 * [Stacks Project, Tag 023N](https://stacks.math.columbia.edu/tag/023N)
-* [Stacks Project, Tag 03N0](https://stacks.math.columbia.edu/tag/03N0)
+* [Stacks Project, Tag 0APK](https://stacks.math.columbia.edu/tag/0APK)
 -/
 
 @[expose] public section
@@ -68,14 +36,8 @@ open CategoryTheory CategoryTheory.Limits TensorProduct AlgebraicGeometry
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- **A bijective canonical map out of a subalgebra exhibits a base change.**  Let `C` be an
-`A`-algebra, let `A` be an `R`-algebra and let `C₀` be an `R`-subalgebra of `C`.  If the
-canonical map `A ⊗[R] C₀ → C`, `a ⊗ c ↦ a · c`, is bijective, then `C` is the base change of `A`
-along `R → C₀`.
-
-This is the step which turns the conclusion of
-`ModuleCat.bijective_productMap_descentInvariants` into the identification
-`χ : R' ⊗_R A → Γ(E, 𝒪_V|_E)` that the proof of Stacks 0APK goes on to use. -/
+/-- Let `C` be an `A`-algebra and `C₀` an `R`-subalgebra of `C`. If the map `A ⊗[R] C₀ → C`,
+`a ⊗ c ↦ a · c`, is bijective, then `C` is the pushout of `A` and `C₀` over `R`. -/
 theorem Algebra.IsPushout.of_bijective_productMap (R A C : Type u) [CommRing R] [CommRing A]
     [CommRing C] [Algebra R A] [Algebra A C] [Algebra R C] [IsScalarTower R A C]
     (C₀ : Subalgebra R C)
@@ -106,14 +68,9 @@ variable (hP : IsPushout (CommRingCat.ofHom (algebraMap R C))
     (h2 : iA ≫ Φ.hom = CommRingCat.ofHom (algebraMap A C) ≫ kC)
 
 include h1 h2 in
-/-- **Step 4 of the proof of Stacks 0APK, over an affine base.**  Let `R → A` be faithfully flat,
-let `C` be an `A`-algebra, and suppose given pushout squares of commutative rings exhibiting `P`
-as `C ⊗[R] A` and `Q` as `A ⊗[R] C`, an isomorphism `Φ : P ≅ Q` of their apexes lying over
-`A ⊗[R] A`, and coassociativity of the unit of the resulting transition isomorphism.  Then `C` is
-the base change to `A` of the `R`-subalgebra of invariants.
-
-In the proof of Stacks 0APK the subalgebra is the ring called `R'`, and the pushout property is
-the isomorphism `χ : R' ⊗_R A → Γ(E, 𝒪_V|_E)` of `A`-algebras. -/
+/-- Let `R → A` be faithfully flat and `C` an `A`-algebra with an isomorphism
+`Φ : C ⊗[R] A ≅ A ⊗[R] C` over `A ⊗[R] A` whose unit is coassociative. Then `C` is the base change
+to `A` of its `R`-subalgebra of invariants. -/
 theorem isPushout_descentInvariants_of_isPushout [Module.FaithfullyFlat R A]
     (hkey : ∀ c : C,
       LinearMap.lTensor A (algebraUnitTransition R A C (algebraTransitionOfPushout hP hQ Φ h1 h2))
@@ -126,7 +83,3 @@ theorem isPushout_descentInvariants_of_isPushout [Module.FaithfullyFlat R A]
     (bijective_productMap_descentInvariants_of_isPushout hP hQ Φ h1 h2 hkey)
 
 end ModuleCat
-
-end
-
-end

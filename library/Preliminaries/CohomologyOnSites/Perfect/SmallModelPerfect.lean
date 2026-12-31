@@ -2,14 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/SmallModelPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardOfSupportedPerfect
+public import Mathlib.AlgebraicTopology.SimplicialObject.Basic
+public import Preliminaries.Categories.GroupoidInFunctors.Basic
+public import Preliminaries.Categories.Spaces.Perfect.FactorComparisonCounit
 public import Preliminaries.CohomologyOnSites.Perfect.Duals
 public import Preliminaries.CohomologyOnSites.Perfect.EssentiallySmallDerivedDual
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectnessAlongAnExactFunctor
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardOfSupportedPerfect
+public import Preliminaries.CohomologyOnSites.Sites.LeftKanExtensionOfFlatFunctors
+public import Preliminaries.CommutativeAlgebra.Etale.Lifting
+public import Preliminaries.CommutativeAlgebra.GeometricallyConnected
+public import Preliminaries.HomologicalAlgebra.Spaces.Perfect.MayerVietorisSplittingMap
+public import Preliminaries.ModulesOnSites.CartesianLocalOnCover
+public import Preliminaries.ModulesOnSites.CartesianSheafCondition
+public import Preliminaries.ModulesOnSites.Sheaf.EpiImageSubsheaf
+public import Preliminaries.ModulesOnSites.Sheaf.GrothendieckAbelianEssentiallySmall
+public import Preliminaries.ModulesOnSites.Sheaf.InternalHomMapLeftConjugate
+public import Preliminaries.ModulesOnSites.Sheaf.InternalHomRestriction
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.LocalGeneration
+public import Preliminaries.ModulesOnSites.Sheaf.LowerShriekForgetCounit
+public import Preliminaries.ModulesOnSites.Sheaf.LowerShriekForgetLocalized
+public import Preliminaries.ModulesOnSites.Sheaf.RelationsKernel
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAcyclic
+public import Preliminaries.ModulesOnSites.Sites.QuasiCompact.ModuleSections
+public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeFromGlobalGenerators
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentFromCoherence
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentLocality
+public import Preliminaries.MoreOnAlgebra.Fitting.Basic
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.SitesAndSheaves.LocallyBijective
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismCriteria
+public import Preliminaries.SitesAndSheaves.Point.OfPrecoverage
+public import Preliminaries.SitesAndSheaves.Presheaf.Functoriality.StructuredArrowCompletion
 public import Preliminaries.Topology.Simplicial.SliceSite
 
 /-!
@@ -106,11 +135,11 @@ abbrev smallModelOverRestrictionEquivalence (B : SmallModel.{u} X.C) :=
 /-- **Restriction of sheaves of modules from the slice of the site at `v(W)` to the slice of the
 small model at `W`, as an equivalence of categories.** -/
 def smallModelOverEquivalence
-    (W : (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).C) :
+    (W : (AlgebraicGeometry.RingedSite.denseRestrictSmall X).C) :
     SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over
         ((smallFunctor X).obj W)) ≌
       SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf
-        (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O).over W) :=
+        (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O).over W) :=
   smallModelOverRestrictionEquivalence X W
 
 /-! ### Covering the final object by the images of an equivalence -/
@@ -131,9 +160,9 @@ variable [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{u}]
 /-- The localization square for the inverse of the restriction to the small model: restricting a
 sheaf of modules on the small model to the slice at `W` and extending to the slice of the site at
 `v(W)` is extending to the site and then restricting to `v(W)`. -/
-def smallModelInverseOverIso (W : (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).C) :
+def smallModelInverseOverIso (W : (AlgebraicGeometry.RingedSite.denseRestrictSmall X).C) :
     SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
-        (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O) W ⋙
+        (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O) W ⋙
         (smallModelOverEquivalence X W).inverse ≅
       (smallModelModulesEquivalence X).inverse ⋙
         SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
@@ -150,11 +179,11 @@ inverse of the restriction carries perfect objects of `D(O|_{C₀})` to perfect 
 `D(O)`. -/
 theorem isPerfect_smallModelDerivedEquivalence_inverse_obj
     (K : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
-      (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O)))
-    (hK : (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).IsPerfect K) :
+      (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O)))
+    (hK : (AlgebraicGeometry.RingedSite.denseRestrictSmall X).IsPerfect K) :
     X.IsPerfect ((smallModelDerivedEquivalence X).inverse.obj K) := by
   have hcont : (smallFunctor X).IsContinuous
-      (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).J X.J :=
+      (AlgebraicGeometry.RingedSite.denseRestrictSmall X).J X.J :=
     inferInstanceAs ((smallFunctor X).IsContinuous (smallTopology X) X.J)
   have hTop : X.J.CoversTop (smallFunctor X).obj :=
     coversTop_of_forall_nonempty_hom X.J _ fun U =>
@@ -171,7 +200,7 @@ theorem isPerfect_smallModelDerivedEquivalence_inverse_obj
 
 /-- The quasi-inverse `s : C ⥤ C₀` of the inclusion of the small model, with its target named
 as the underlying category of the ringed site of the small model. -/
-abbrev toSmallModel : X.C ⥤ (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).C :=
+abbrev toSmallModel : X.C ⥤ (AlgebraicGeometry.RingedSite.denseRestrictSmall X).C :=
   (equivSmallModel.{u} X.C).functor
 
 /-- The slice functor for the restriction to the small model at an object `U` of the site:
@@ -180,7 +209,7 @@ site at `v(s(U))` to the slice of the small model at `s(U)`. -/
 def smallModelOverFunctor (U : X.C) :
     SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U) ⥤
       SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf
-        (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O).over
+        (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O).over
           ((toSmallModel X).obj U)) :=
   SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
       ((equivSmallModel.{u} X.C).unitIso.inv.app U) ⋙
@@ -215,7 +244,7 @@ def smallModelOverFunctorIso (U : X.C) :
         smallModelOverFunctor X U ≅
       (smallModelModulesEquivalence X).functor ⋙
         SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
-          (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O)
+          (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O)
           ((toSmallModel X).obj U) :=
   Functor.isoWhiskerRight (SheafOfModules.overFunctorMap.{u} _
       ((equivSmallModel.{u} X.C).unitIso.inv.app U))
@@ -225,12 +254,12 @@ def smallModelOverFunctorIso (U : X.C) :
 theorem isPerfect_smallModelDerivedEquivalence_functor_obj
     (K : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
     (hK : X.IsPerfect K) :
-    (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).IsPerfect
+    (AlgebraicGeometry.RingedSite.denseRestrictSmall X).IsPerfect
       ((smallModelDerivedEquivalence X).functor.obj K) := by
   have hcont : (toSmallModel X).IsContinuous X.J
-      (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).J :=
+      (AlgebraicGeometry.RingedSite.denseRestrictSmall X).J :=
     inferInstanceAs ((equivSmallModel.{u} X.C).functor.IsContinuous X.J (smallTopology X))
-  have hTop : (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).J.CoversTop
+  have hTop : (AlgebraicGeometry.RingedSite.denseRestrictSmall X).J.CoversTop
       (toSmallModel X).obj :=
     coversTop_of_forall_nonempty_hom _ _ fun W =>
       ⟨(smallFunctor X).obj W, ⟨(equivSmallModel.{u} X.C).counitIso.inv.app W⟩⟩
@@ -245,7 +274,7 @@ theorem isPerfect_smallModelDerivedEquivalence_functor_obj
 /-- **An object of `D(O)` is perfect if and only if its restriction to the small model is.** -/
 theorem isPerfect_smallModelDerivedEquivalence_functor_obj_iff
     (K : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
-    (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).IsPerfect
+    (AlgebraicGeometry.RingedSite.denseRestrictSmall X).IsPerfect
         ((smallModelDerivedEquivalence X).functor.obj K) ↔ X.IsPerfect K := by
   refine ⟨fun h => ?_, isPerfect_smallModelDerivedEquivalence_functor_obj X K⟩
   exact IsPerfect.of_iso _ (isPerfect_smallModelDerivedEquivalence_inverse_obj X _ h)

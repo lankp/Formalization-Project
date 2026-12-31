@@ -51,7 +51,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable {V Y : AlgebraicSpaces B S hS} (t : V ⟶ Y)
 
-variable (hVN : IsNoetherian B S hS B.contains_terminal V.1) (c : Compactification t)
+variable (hVN : IsNoetherian B S hS V.1) (c : Compactification t)
 
 /-- `L𝟙^* ≅ 𝟭` on `D_qc` (AxiomMath's `smallEtaleDerivedModulePullbackIdIso`). -/
 def pullQcIdIso (X : AlgebraicSpaces B S hS) : pullQc (𝟙 X) ≅ 𝟭 _ :=

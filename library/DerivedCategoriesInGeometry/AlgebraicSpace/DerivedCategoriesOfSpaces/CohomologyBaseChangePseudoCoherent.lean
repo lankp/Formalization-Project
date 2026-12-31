@@ -2,65 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/CohomologyBaseChangePseudoCoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import Preliminaries.DerivedCategories.StupidTruncation
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Quot.QuotFunctorPresheaf
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineGenerator
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleIso
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSupport
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationQcqs
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.CohomologyBaseChangeChartReduction
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangeCoefficients
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectRetract
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperFlatSingleDegreeRankLocus
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PseudoCoherentEtaleLocal
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperSupportSerre
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullback
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QcqsOverAffine
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforwardBound
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedTensorClosed
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ProperSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.CoherentSituation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.ModulePullbackFinitePresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InjectiveQuasicoherentPushforward
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerre
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackBounded
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedTorIndependentBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
-public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactness
-public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactnessGeneral
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcOpenSubspaceDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.GenerationStep
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.QcqsCompactGeneration
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationQcqsAffine
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ExcisionDerived
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.ApproximationQcqsRestrict
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedEtalePullback
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenSubobjects
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QuasiSeparated
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.SchemeCase
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QcqsInduction
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenEnlargement
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectCompact
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectCompactQcqs
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedSubset
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransform
-public import Preliminaries.DerivedCategories.LocallySmallRoof
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ShortExactSupport
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedVanishingConverse
-public import Preliminaries.CohomologyOnSites.Perfect.DistinguishedTrianglesGeneral
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationQcqs
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationQcqsAffine
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangeCoefficients
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectCompactQcqs
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperFlatSingleDegreeRankLocus
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperSupportSerre
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PseudoCoherentEtaleLocal
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QcohDerived
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforwardBound
+public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactnessGeneral
+public import Preliminaries.DerivedCategories.LocallySmallRoof
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.PerfectApproximation
 
 /-!
-# Cohomology and base change: the pseudo-coherent case
+# Approximations from a degree, and complexes of quasi-coherent modules
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces. This file proves the pseudo-coherence part of
-Stacks 0CTL from the perfectness part of Stacks 0A1P by approximation by perfect complexes
-(Stacks 08HP) and the cohomological dimension of `Rf_*` on `D_QCoh` (Stacks 08FA).
+A morphism of a derived category approximates its target from `m` if it is an isomorphism on
+cohomology above `m` and an epimorphism in degree `m`. Such approximations compose, are
+characterized by a cone, and are preserved by functors that are right t-exact.
 -/
 
 @[expose] public noncomputable section
@@ -74,7 +48,7 @@ theorem DerivedCategory.ApproximatesFrom.comp {C : Type*} [Category* C] [Abelian
     [HasDerivedCategory C] {P K L : DerivedCategory C} {φ : P ⟶ K} {ψ : K ⟶ L} {m : ℤ}
     (hφ : DerivedCategory.ApproximatesFrom φ m) (hψ : DerivedCategory.ApproximatesFrom ψ m) :
     DerivedCategory.ApproximatesFrom (φ ≫ ψ) m := by
-  refine ⟨fun j hj => ?_, ?_⟩ <;> rw [Functor.map_comp]
+  refine ⟨fun j hj ↦ ?_, ?_⟩ <;> rw [Functor.map_comp]
   · exact IsIso.comp_isIso' (hφ.1 j hj) (hψ.1 j hj)
   · exact epi_comp' hφ.2 hψ.2
 
@@ -82,16 +56,16 @@ theorem DerivedCategory.ApproximatesFrom.comp {C : Type*} [Category* C] [Abelian
 theorem DerivedCategory.approximatesFrom_of_isLE {C : Type*} [Category* C] [Abelian C]
     [HasDerivedCategory C] (T : Triangle (DerivedCategory C)) (hT : T ∈ distTriang _) (m : ℤ)
     (h : T.obj₃.IsLE (m - 1)) : DerivedCategory.ApproximatesFrom T.mor₁ m :=
-  (DerivedCategory.approximatesFrom_iff_isZero_homology_obj₃ T hT m).2 fun i hi =>
-    T.obj₃.isZero_of_isLE (m - 1) i (by omega)
+  (DerivedCategory.approximatesFrom_iff_isZero_homology_obj₃ T hT m).2 fun i hi ↦
+    T.obj₃.isZero_of_isLE (m - 1) i (by lia)
 
 /-- A cone of an approximation from `m` is in `D^{≤ m - 1}`. -/
 theorem DerivedCategory.ApproximatesFrom.isLE_obj₃ {C : Type*} [Category* C] [Abelian C]
     [HasDerivedCategory C] (T : Triangle (DerivedCategory C)) (hT : T ∈ distTriang _) {m : ℤ}
     (h : DerivedCategory.ApproximatesFrom T.mor₁ m) : T.obj₃.IsLE (m - 1) := by
   rw [DerivedCategory.isLE_iff]
-  exact fun i hi =>
-    (DerivedCategory.approximatesFrom_iff_isZero_homology_obj₃ T hT m).1 h i (by omega)
+  exact fun i hi ↦
+    (DerivedCategory.approximatesFrom_iff_isZero_homology_obj₃ T hT m).1 h i (by lia)
 
 /-- A triangulated functor preserving `D^{≤ n}` for every `n` preserves approximations from `m`. -/
 theorem DerivedCategory.ApproximatesFrom.map {C D : Type*} [Category* C] [Abelian C]
@@ -107,8 +81,6 @@ theorem DerivedCategory.ApproximatesFrom.map {C D : Type*} [Category* C] [Abelia
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

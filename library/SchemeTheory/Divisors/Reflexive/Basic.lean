@@ -2,66 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Reflexive/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
-public import Mathlib.AlgebraicGeometry.FunctionField
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
+public import Mathlib.AlgebraicGeometry.FunctionField
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHom
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
+public import Preliminaries.Tags.EgaSgaAttribute
 public import SchemeTheory.PropertiesOfSchemes.Stalk
 
 /-!
-# Torsion-free and dual modules on an integral scheme
+# Torsion-free and dual modules on a scheme
 
-Let `X` be a scheme.  The *dual* of an `𝒪_X`-module `F` is the internal Hom
-`SheafHom(F, 𝒪_X)`, realized here as the sheaf of modules `dualSheaf F` whose sections over
-an open `U` are the morphisms `F|_U ⟶ 𝒪_U` of `𝒪_U`-modules.  A local section of `F` is
-*torsion* when its germ at every point of its domain is a torsion element of the stalk, and
-`F` is *torsion free* when its only torsion local sections are zero.
-
-The main result is that on an integral scheme a module with a map into a dual module
-which is injective on sections is torsion free.  Since a reflexive module is, by definition,
-isomorphic to its double dual via the canonical evaluation map, this is the substance of the
-first assertion of [Stacks, Tag 0AY2](https://stacks.math.columbia.edu/tag/0AY2): a reflexive
-module on an integral scheme is torsion free.  Neither coherence of `F` nor local
-Noetherianity of `X` is used.
+Let `X` be a scheme. The *dual* of an `𝒪_X`-module `F` is the internal Hom `SheafHom(F, 𝒪_X)`. A
+local section of `F` is *torsion* when its germ at every point of its domain is a torsion element of
+the stalk, and `F` is *torsion free* when its only torsion local sections are zero.
 
 ## Main definitions
 
-* `dualSheaf F`: the internal-Hom dual `SheafHom(F, 𝒪_X)` of an `𝒪_X`-module.
-* `dualPairing F t W x`: the value on a local section `x` of `F` of the component at an object
-  `W` of the slice site over `U` of a local section `t` of `dualSheaf F` over `U`.
-* `IsTorsionSection F s`: all germs of the local section `s` are torsion elements.
-* `IsTorsionFree F`: every torsion local section of `F` vanishes.
-
-## Implementation notes
-
-The internal Hom is `internalHom` of
-`Preliminaries.ModulesOnSites.Presheaf.InternalHom`,
-  whose value at `U` is
-literally the module of morphisms `F|_U ⟶ 𝒪_U` over the slice site `Over U`; the sheaf
-condition is `internalHom_isSheaf`.  Consequently `dualPairing` is `t.app (op W)` applied to a
-section, and its interaction with the module structure and with the restriction maps of
-`dualSheaf F` holds by definitional unfolding (`dualPairing_smul`, `dualPairing_map`).
-
-Objects of the slice site over `U` are the opens contained in `U` together with their
-inclusion, and `Over.left`/`Over.hom` recover that data, so no translation between `Over U`
-and the order on `X.Opens` is needed.
-
-Torsion freeness is stated for sections over every open, including the empty one, where the
-torsion condition is vacuous and the unique section is zero because `𝒪_X` is a sheaf.  The
-predicates do not assume quasi-coherence; they are the same propositions for a quasi-coherent
-module.
-
-The module structure on the stalk of an `𝒪_X`-module over the local ring is
-`AlgebraicGeometry.Scheme.Modules.moduleStalkPresheaf`, imported from
-`SchemeTheory.PropertiesOfSchemes.Stalk`; it only repackages Mathlib's module structure on
-the stalk of a presheaf of modules so that instance search finds it for `X.Modules`, where the
-structure presheaf appears as `X.ringCatSheaf.obj` rather than as `X.presheaf ⋙ forget₂ _ _`.
+* `dualSheaf`: the dual `F^∨ = SheafHom(F, 𝒪_X)` of a module on a scheme: the internal Hom from `F`
+  into the structure sheaf
+* `dualPairing`: the value of a local section `t` of `F^∨` over `U` on a local section `x` of `F`
+  over the open `W.left` lying over `U`
+* `IsTorsionSection`: a local section of a module on a scheme is *torsion* if its germ at every
+  point of its domain is a torsion element of the stalk
+* `IsTorsionFree`: a module on a scheme is *torsion free* if every torsion local section vanishes
 
 ## References
 
@@ -83,9 +53,6 @@ variable {X : Scheme.{u}}
 /-- The dual `F^∨ = SheafHom(F, 𝒪_X)` of a module on a scheme: the internal Hom from `F` into
 the structure sheaf.  Its sections over an open `U` are the morphisms `F|_U ⟶ 𝒪_U` of
 `𝒪_U`-modules. -/
--- stacks attribute for 0FNV withheld: Tag 0FNV's `dualSheaf` is a def over
--- `TopCat.Sheaf CommRingCat`, not over `X.Modules`, so this is not the same statement.
--- not over `X.Modules`, so this is not the same statement.
 @[ega "0 4.1.5",
   ega "0 5.4.2",
   ega "IV 18.5.1",
@@ -117,16 +84,15 @@ public noncomputable def dualPairing (F : X.Modules) {U : X.Opens} (t : Γ(dualS
       dualPairing F t (Over.mk (W.hom ≫ homOfLE hVU)) x :=
   rfl
 
-/-- A section of `F^∨` is a morphism, hence compatible with restriction in the source. -/
+/-- The pairing of a section of `F^∨` with sections of `F` commutes with restriction. -/
 public theorem dualPairing_naturality (F : X.Modules) {U : X.Opens} (t : Γ(dualSheaf F, U))
     {W W' : Over U} (g : W' ⟶ W) (x : Γ(F, W.left)) :
     dualPairing F t W' (F.presheaf.map g.left.op x) =
       X.presheaf.map g.left.op (dualPairing F t W x) :=
   PresheafOfModules.naturality_apply t (op g) x
 
-/-- A local section of a module on a scheme is *torsion* if its germ at every point of its
-domain is a torsion element of the stalk, i.e. is annihilated by a nonzero element of the
-local ring. -/
+/-- A local section of a module on a scheme is *torsion* if its germ at every point of its domain is
+a torsion element of the stalk. -/
 @[stacks 0AVR "part (1)", ega "I 7.4.1" "torsion section"]
 public def IsTorsionSection (F : X.Modules) {U : X.Opens} (s : Γ(F, U)) : Prop :=
   ∀ (x : X) (hx : x ∈ U), ∃ r : X.presheaf.stalk x,
@@ -161,8 +127,8 @@ public theorem exists_annihilator_of_isTorsionSection {F : X.Modules} {U : X.Ope
   have hzero : F.presheaf.germ (V ⊓ U) x hxW₀
       (X.presheaf.map (homOfLE hW₀V).op b •
         F.presheaf.map (homOfLE hW₀U).op s) = F.presheaf.germ (V ⊓ U) x hxW₀ 0 := by
-    refine (F.val.germ_smul x (V ⊓ U) hxW₀ _ _).trans ?_
-    erw [hgerm, F.presheaf.germ_res_apply, hrs, map_zero]
+    exact (F.val.germ_smul x (V ⊓ U) hxW₀ _ _).trans ((congrArg₂ (· • ·) (hgerm _ hxW₀ hW₀V)
+      (F.presheaf.germ_res_apply _ _ _ _)).trans (hrs.trans (map_zero _).symm))
   obtain ⟨N, hxN, iN, iN', hN⟩ := F.presheaf.germ_eq x hxW₀ hxW₀ _ (0 : Γ(F, V ⊓ U)) hzero
   have hNzero : F.presheaf.map iN.op
       (X.presheaf.map (homOfLE hW₀V).op b •
@@ -176,9 +142,7 @@ public theorem exists_annihilator_of_isTorsionSection {F : X.Modules} {U : X.Ope
   · rw [hiN₂, Scheme.Modules.map_smul] at hNzero
     refine Eq.trans ?_ hNzero
     congr 1
-    · rw [← CommRingCat.comp_apply, ← Functor.map_comp]
-      rfl
-    · rw [← F.presheaf.map_comp_apply]
-      rfl
+    · exact ConcreteCategory.congr_hom (X.presheaf.map_comp _ _) b
+    · exact F.presheaf.map_comp_apply _ _ _
 
 end DCAG.AlgebraicGeometry.ReflexiveModules

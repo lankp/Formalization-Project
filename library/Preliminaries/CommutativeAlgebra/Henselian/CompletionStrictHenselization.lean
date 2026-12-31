@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import Preliminaries.CommutativeAlgebra.Smooth.Normal
+public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
 public import Mathlib.Algebra.Polynomial.Lifts
 public import Mathlib.LinearAlgebra.TensorProduct.Quotient
 public import Mathlib.RingTheory.AdicCompletion.LocalRing
@@ -75,7 +79,7 @@ theorem flat_of_flat {R A B : Type*} [CommRing R] [IsLocalRing R] (L : Type*) [F
     [Algebra (ResidueField R) L] [CommRing A] [IsLocalRing A] [Algebra R A] [IsHenselization R L A]
     [CommRing B] [Algebra R B] [Algebra A B] [IsScalarTower R A B] [Module.Flat R B] :
     Module.Flat A B :=
-  flat_of_flat_of_mul_flat R A (Algebra.weaklyEtale_of_ind_etale
+  Module.Flat.of_flat_of_mulFlat R A (Algebra.weaklyEtale_of_ind_etale
     (DCAG.indEtale_of_isHenselization (R := R) (Rh := A) L)).flat_lmul' B inferInstance
 
 section
@@ -340,7 +344,7 @@ theorem isNoetherianRing_and_isAdicComplete_adicCompletion :
       ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp (algebraMap R A)).Flat := by
   have : IsNoetherianRing A := isNoetherianRing_of_isHenselization (A := R) K
   obtain ⟨e, he⟩ := exists_residueFieldEquiv (R := R) (L := K) (Rh := A)
-  refine ⟨inferInstance, isNoetherianRing_adicCompletion A, inferInstance,
+  refine ⟨inferInstance, AdicCompletion.isNoetherianRing _, inferInstance,
     ringKrullDim_adicCompletion_maximalIdeal.symm.trans (strictHenselization_ringKrullDim K), ?_,
     ⟨e.trans (RingEquiv.ofBijective _ (AdicCompletion.residueField_map_bijective A)), fun r ↦ ?_⟩,
     (RingHom.flat_algebraMap_iff.2 (flat (L := K))).comp

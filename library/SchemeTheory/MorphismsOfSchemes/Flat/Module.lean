@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Flat/Module.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,21 +12,10 @@ public import Preliminaries.SheavesOfModules.RingedSpace.Flat
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Composition of flatness for a module
+# Transitivity of flatness for a module
 
-Let `X ⟶ Y ⟶ Z` be morphisms of ringed spaces. If a module on `X` is flat over `Y` at a point
-and `Y` is flat over `Z` at its image, then the module is flat over `Z` at that point. This is
-transitivity of flatness for the tower of stalks.
-
-## Main results
-
-* `AlgebraicGeometry.IsFlatOverAt.comp` gives the composition property for flatness of a module
-  at a point.
-
-## Implementation notes
-
-The stalkwise predicates apply to arbitrary ringed spaces and modules. Neither quasi-coherence
-nor the scheme structure is needed for this composition property.
+* `AlgebraicGeometry.IsFlatOverAt.comp`: for morphisms of ringed spaces `X ⟶ Y ⟶ Z`, an `𝒪_X`-module
+  flat over `Y` at `x` is flat over `Z` at `x` if `Y` is flat over `Z` at the image of `x`.
 
 ## References
 
@@ -43,8 +32,8 @@ namespace AlgebraicGeometry
 
 namespace IsFlatOverAt
 
-/-- Flatness of a module over a ringed space at a point is transitive along a
-flat morphism of target ringed spaces. -/
+/-- **Stacks 01U6.** If a module on `X` is flat over `Y` at `x` and `Y` is flat over `Z` at the
+image of `x`, then the module is flat over `Z` at `x`. -/
 @[stacks 01U6]
 public lemma comp {X Y Z : RingedSpace.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     (F : SheafOfModules.{u}

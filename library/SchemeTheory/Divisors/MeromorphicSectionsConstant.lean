@@ -2,49 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/MeromorphicSectionsConstant.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.ChowHomologyAndChernClasses.MeromorphicOrder.Stalk
-public import SchemeTheory.Divisors.Meromorphic.ConstantOnIntegral
-public import SchemeTheory.Divisors.Meromorphic.MeromorphicSections
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.Topology.Sheaves.LocallySurjective
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortExactSequence
+public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.StalkBasis
+public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
 public import SchemeTheory.Divisors.ConstantGenericStalk
+public import SchemeTheory.Divisors.GenericPointSheaf.Sections
+public import SchemeTheory.Divisors.Meromorphic.ConstantOnIntegral
 public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Globalization
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
-public import Preliminaries.ModulesOnSites.Sheaf.ChangeOfRingsSheafification
+public import SchemeTheory.Divisors.NoEmbeddedPoints
+public import SchemeTheory.PropertiesOfSchemes.AlgebraicGeometry.Properties.Noetherian
 
 /-!
 # Meromorphic sections on an integral scheme are constant
 
-Let `X` be an integral scheme with function field `R(X)` and let `F` be a quasi-coherent sheaf
-of `𝒪_X`-modules. The sheaf `K_X(F)` of meromorphic sections of `F` — the extension of scalars
-of `F` along `𝒪_X ⟶ K_X` — is the constant sheaf on the stalk `F_η` at the generic point, as a
-sheaf of modules over the sheaf `K_X` of meromorphic functions, which by Tag 01X5 part (1) is
-the constant sheaf on `R(X)`. The identification carries the canonical image of a regular
-section to the constant section determined by its germ at the generic point.
+Let `X` be an integral scheme with function field `R(X)` and let `F` be a quasi-coherent sheaf of
+`𝒪_X`-modules. The sheaf `K_X(F)` of meromorphic sections of `F` is the constant sheaf on the stalk
+of `F` at the generic point, as a sheaf of modules over the constant sheaf `K_X` on `R(X)`. The
+image of a section of `F` is the constant section of its germ at the generic point.
 
 ## Main results
 
-* `AlgebraicGeometry.nonempty_meromorphicSectionSheafIsoConstant`: for *every* adjunction
-  exhibiting extension of scalars along `𝒪_X ⟶ K_X` as a left adjoint of restriction of
-  scalars, there is an isomorphism `K_X(F) ≅ K_X ⊗ F_η` of `K_X`-modules carrying the image of
-  a section under the unit of that adjunction to the constant section of its germ at the
-  generic point.
-* `AlgebraicGeometry.meromorphicSectionSheafIsoConstant`: a choice of that isomorphism, for the
-  adjunction `DCAG.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction`.
-* `AlgebraicGeometry.constantGenericStalkModuleSection_add` and
-  `AlgebraicGeometry.constantGenericStalkModuleSection_smul`: the constant-section map is
-  additive and semilinear over the function field.
-* `AlgebraicGeometry.constantGenericStalkModuleSection_bijective` and
-  `AlgebraicGeometry.constantGenericStalkModuleSheaf_restriction_injective`: on an open set
-  containing the generic point the constant-section map is bijective, so the restriction maps
-  of the constant generic-stalk module sheaf are injective there.
-* `TopologicalSpace.Opens.eq_bot_of_genericPoint_notMem` and
-  `CategoryTheory.SheafOfModules.subsingleton_obj_bot`: an open set of an irreducible sober
-  space omitting the generic point is empty, and a sheaf of modules has a single section over
-  the empty open set.
+* `AlgebraicGeometry.nonempty_meromorphicSectionSheafIsoConstant`
+* `AlgebraicGeometry.meromorphicSectionSheafIsoConstant`
+* `AlgebraicGeometry.constantGenericStalkModuleSection_add`: the constant-section map of the
+  constant generic-stalk module sheaf is additive: the constant section of a sum is the sum of the
+  constant sections
+* `AlgebraicGeometry.constantGenericStalkModuleSection_smul`
+* `AlgebraicGeometry.constantGenericStalkModuleSection_bijective`: on an integral scheme, the
+  constant-section map of the constant generic-stalk module sheaf is bijective over every open set
+  containing the generic point
+* `AlgebraicGeometry.constantGenericStalkModuleSheaf_restriction_injective`: the restriction maps of
+  the constant generic-stalk module sheaf between open sets containing the generic point are
+  injective
+* `TopologicalSpace.Opens.eq_bot_of_genericPoint_notMem`: an open set of an irreducible quasi-sober
+  space that does not contain the generic point is empty
+* `CategoryTheory.SheafOfModules.subsingleton_obj_bot`: a sheaf of modules on a topological space
+  has only one section over the empty open set
 
 ## References
 
@@ -130,15 +137,14 @@ private abbrev genericStalkSheafifyUnit :=
 
 private lemma cgsSection_eq (U : X.Opens) (m : (genericStalkPresheaf X F).obj (op U)) :
     constantGenericStalkModuleSection X F U m =
-      (genericStalkSheafifyUnit X F).app (op U) ((genericStalkTmulOne X F).app (op U) m) := by
-  rw [DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction_unit_app_apply]
-  rfl
+      (genericStalkSheafifyUnit X F).app (op U) ((genericStalkTmulOne X F).app (op U) m) :=
+  congrArg ((genericStalkSheafifyUnit X F).app (op U))
+    (DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction_unit_app_apply (constFFUnit X)
+      (genericStalkPresheaf X F) (op U) m).symm
 
-private lemma constantSection_add (U : X.Opens)
-    (m n : (genericStalkPresheaf X F).obj (op U)) :
+private lemma constantSection_add (U : X.Opens) (m n : (genericStalkPresheaf X F).obj (op U)) :
     constantGenericStalkModuleSection X F U (m + n) =
-      constantGenericStalkModuleSection X F U m +
-        constantGenericStalkModuleSection X F U n := by
+      constantGenericStalkModuleSection X F U m + constantGenericStalkModuleSection X F U n := by
   rw [cgsSection_eq, cgsSection_eq, cgsSection_eq]
   exact (congrArg _ (map_add _ m n)).trans (map_add _ _ _)
 
@@ -228,91 +234,81 @@ private lemma stalkFunctor_map_bijective_of_generic
     obtain ⟨b, rfl⟩ := (hf V (mem_of_mem_generic X hV)).2 a
     exact ⟨P.germ V x hV b, TopCat.Presheaf.stalkFunctor_map_germ_apply _ _ _ _ _⟩
 
+omit [IsIntegral X] in
+/-- Every element of a stalk of a constant presheaf is the germ of a global section. -/
+private lemma exists_germ_top_const (A : AddCommGrpCat.{u}) {x : X}
+    (z : TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) ((Functor.const (Opens X)ᵒᵖ).obj A) x) :
+    ∃ a : A, TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ((Functor.const (Opens X)ᵒᵖ).obj A)
+      ⊤ x trivial a = z := by
+  obtain ⟨V, hV, a, rfl⟩ := TopCat.Presheaf.exists_germ_eq _ z
+  exact ⟨a, (TopCat.Presheaf.germ_res_apply ((Functor.const (Opens X)ᵒᵖ).obj A)
+    (homOfLE le_top : V ⟶ ⊤) x hV a).symm⟩
+
+omit [IsIntegral X] in
+/-- Two elements of `A` with the same germ in the constant presheaf `A` are equal. -/
+private lemma eq_of_germ_top_const_eq (A : AddCommGrpCat.{u}) {x : X} {a b : A}
+    (h : TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ((Functor.const (Opens X)ᵒᵖ).obj A)
+      ⊤ x trivial a =
+        TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ((Functor.const (Opens X)ᵒᵖ).obj A)
+          ⊤ x trivial b) : a = b := by
+  obtain ⟨W, _, _, _, hW⟩ := TopCat.Presheaf.germ_eq (C := AddCommGrpCat.{u})
+    ((Functor.const (Opens X)ᵒᵖ).obj A) x (U := ⊤) (V := ⊤) trivial trivial a b h
+  exact hW
+
+/-- On an integral scheme, if a morphism from a constant presheaf `A` to a sheaf `S` is bijective
+on every stalk, then the germ map of `S` at the generic point is injective. -/
+private lemma germ_genericPoint_injective {A : AddCommGrpCat.{u}}
+    {S : TopCat.Presheaf AddCommGrpCat.{u} X} (hS : S.IsSheaf)
+    (α : (Functor.const (Opens X)ᵒᵖ).obj A ⟶ S)
+    (hα : ∀ x : X, Function.Bijective ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map α))
+    (U : X.Opens) (hU : genericPoint X ∈ U) :
+    Function.Injective (S.germ U (genericPoint X) hU) := by
+  intro s t hst
+  refine TopCat.Presheaf.section_ext ⟨S, hS⟩ U s t fun x hx => ?_
+  have hspec : genericPoint X ⤳ x := genericPoint_specializes x
+  have hgerm (r : S.obj (op U)) :
+      S.stalkSpecializes hspec (S.germ U x hx r) = S.germ U (genericPoint X) hU r :=
+    ConcreteCategory.congr_hom (S.germ_stalkSpecializes hx hspec) r
+  have hconst (a : A) : S.stalkSpecializes hspec
+        ((TopCat.Presheaf.stalkFunctor AddCommGrpCat x).map α
+          (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ((Functor.const (Opens X)ᵒᵖ).obj A) ⊤ x
+            trivial a)) =
+      (TopCat.Presheaf.stalkFunctor AddCommGrpCat (genericPoint X)).map α
+        (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ((Functor.const (Opens X)ᵒᵖ).obj A) ⊤
+          (genericPoint X) trivial a) :=
+    (congrArg _ (TopCat.Presheaf.stalkFunctor_map_germ_apply ⊤ x trivial α a)).trans
+      ((ConcreteCategory.congr_hom (S.germ_stalkSpecializes (U := ⊤) trivial hspec) _).trans
+        (TopCat.Presheaf.stalkFunctor_map_germ_apply ⊤ (genericPoint X) trivial α a).symm)
+  obtain ⟨z, hz⟩ := (hα x).2 (S.germ U x hx s)
+  obtain ⟨w, hw⟩ := (hα x).2 (S.germ U x hx t)
+  obtain ⟨a, rfl⟩ := exists_germ_top_const X A z
+  obtain ⟨b, rfl⟩ := exists_germ_top_const X A w
+  have hab := (hα (genericPoint X)).1 (((hconst a).symm.trans (congrArg _ hz)).trans
+    (((hgerm s).trans (hst.trans (hgerm t).symm)).trans ((congrArg _ hw).symm.trans (hconst b))))
+  exact hz.symm.trans ((congrArg _ (congrArg _ (eq_of_germ_top_const_eq X A hab))).trans hw)
+
 /-- On an integral scheme, a morphism from a constant presheaf of abelian groups to a sheaf
 which is an isomorphism on every stalk is bijective on sections over an open set containing the
 generic point. -/
 private lemma bijective_app_of_isIso_stalkFunctor
     (A : AddCommGrpCat.{u}) (S : TopCat.Presheaf AddCommGrpCat.{u} X) (hS : S.IsSheaf)
     (α : (Functor.const (Opens X)ᵒᵖ).obj A ⟶ S)
-    (hα : ∀ x : X, Function.Bijective
-      ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map α))
+    (hα : ∀ x : X, Function.Bijective ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map α))
     (U : X.Opens) (hU : genericPoint X ∈ U) :
     Function.Bijective (α.app (op U)) := by
-  classical
-  have hconstantGermEq {V W : X.Opens} (hV : genericPoint X ∈ V) (hW : genericPoint X ∈ W)
-      {a b : A}
-      (hab : ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (genericPoint X)).map α).hom
-          (TopCat.Presheaf.germ ((Functor.const (Opens X)ᵒᵖ).obj A) V (genericPoint X) hV a) =
-        ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (genericPoint X)).map α).hom
-          (TopCat.Presheaf.germ ((Functor.const (Opens X)ᵒᵖ).obj A) W (genericPoint X) hW b)) :
-      a = b := by
-    obtain ⟨T, hT, iTV, iTW, heq⟩ :=
-      TopCat.Presheaf.germ_eq ((Functor.const (Opens X)ᵒᵖ).obj A) (genericPoint X) hV hW a b
-        ((hα (genericPoint X)).1 hab)
-    simpa using heq
-  constructor
-  · intro a b hab
-    refine hconstantGermEq hU hU ?_
-    rw [TopCat.Presheaf.stalkFunctor_map_germ_apply,
-      TopCat.Presheaf.stalkFunctor_map_germ_apply]
-    exact congrArg (fun s => TopCat.Presheaf.germ S U (genericPoint X) hU s) hab
-  · intro s
-    obtain ⟨zη, hzη⟩ := (hα (genericPoint X)).2
-      (TopCat.Presheaf.germ S U (genericPoint X) hU s)
-    obtain ⟨Vη, hVηgen, aη, haη⟩ :=
-      TopCat.Presheaf.exists_germ_eq ((Functor.const (Opens X)ᵒᵖ).obj A) zη
-    have hgeneric : TopCat.Presheaf.germ S U (genericPoint X) hU s =
-        ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (genericPoint X)).map α).hom
-          (TopCat.Presheaf.germ ((Functor.const (Opens X)ᵒᵖ).obj A) Vη (genericPoint X)
-            hVηgen aη) := by
-      rw [haη]; exact hzη.symm
-    have hloc (x : U) : ∃ (V : X.Opens) (_ : V ≤ U) (hV : x.1 ∈ V) (a : A),
-        TopCat.Presheaf.germ S U x.1 x.property s =
-          TopCat.Presheaf.germ S V x.1 hV ((α.app (op V)).hom a) := by
-      obtain ⟨zx, hzx⟩ := (hα x.1).2 (TopCat.Presheaf.germ S U x.1 x.property s)
-      obtain ⟨V, hVU, hV, a, ha⟩ :=
-        TopCat.Presheaf.exists_le_germ_eq ((Functor.const (Opens X)ᵒᵖ).obj A) zx x.property
-      refine ⟨V, hVU, hV, a, ?_⟩
-      rw [← hzx, ← ha, TopCat.Presheaf.stalkFunctor_map_germ_apply]
-    refine ⟨aη, ?_⟩
-    symm
-    apply TopCat.Presheaf.IsSheaf.section_ext hS
-    intro x hx
-    obtain ⟨V, hVU, hV, a, ha⟩ := hloc ⟨x, hx⟩
-    have hVη : genericPoint X ∈ V := mem_of_mem_generic X hV
-    have hspec := congrArg ((TopCat.Presheaf.stalkSpecializes S
-      ((genericPoint_spec X).specializes (by trivial))).hom) ha
-    have hspec' : TopCat.Presheaf.germ S U (genericPoint X) hU s =
-        TopCat.Presheaf.germ S V (genericPoint X) hVη ((α.app (op V)).hom a) := by
-      change (ConcreteCategory.hom (TopCat.Presheaf.germ S U x hx ≫
-          TopCat.Presheaf.stalkSpecializes S
-            ((genericPoint_spec X).specializes (by trivial)))) s =
-        (ConcreteCategory.hom (TopCat.Presheaf.germ S V x hV ≫
-          TopCat.Presheaf.stalkSpecializes S
-            ((genericPoint_spec X).specializes (by trivial)))) ((α.app (op V)).hom a) at hspec
-      rwa [TopCat.Presheaf.germ_stalkSpecializes,
-        TopCat.Presheaf.germ_stalkSpecializes] at hspec
-    have hcmp : ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (genericPoint X)).map α).hom
-        (TopCat.Presheaf.germ ((Functor.const (Opens X)ᵒᵖ).obj A) V (genericPoint X) hVη a) =
-        TopCat.Presheaf.germ S U (genericPoint X) hU s := by
-      rw [TopCat.Presheaf.stalkFunctor_map_germ_apply]
-      exact hspec'.symm
-    have haa : aη = a := hconstantGermEq hVηgen hVη (hgeneric.symm.trans hcmp.symm)
-    subst haa
-    have hrestrict : (ConcreteCategory.hom (S.map (homOfLE hVU).op))
-        ((ConcreteCategory.hom (α.app (op U))) aη) =
-          (ConcreteCategory.hom (α.app (op V))) aη := by
-      simpa using (α.naturality_apply (homOfLE hVU).op aη).symm
-    have hgenx : TopCat.Presheaf.germ S U x hx s =
-        TopCat.Presheaf.germ S U x hx ((ConcreteCategory.hom (α.app (op U))) aη) := by
-      have hres := TopCat.Presheaf.germ_res_apply S (homOfLE hVU) x hV
-        ((ConcreteCategory.hom (α.app (op U))) aη)
-      rw [hrestrict] at hres
-      exact ha.trans hres
-    obtain ⟨W, hW, iWU, iWU', heq⟩ :=
-      TopCat.Presheaf.germ_eq S x hx hx s ((ConcreteCategory.hom (α.app (op U))) aη) hgenx
-    refine ⟨W, iWU.le, hW, ?_⟩
-    rwa [Subsingleton.elim iWU iWU'] at heq
+  have hgerm (a : A) : S.germ U (genericPoint X) hU (α.app (op U) a) =
+      (TopCat.Presheaf.stalkFunctor AddCommGrpCat (genericPoint X)).map α
+        (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ((Functor.const (Opens X)ᵒᵖ).obj A) ⊤
+          (genericPoint X) trivial a) :=
+    (TopCat.Presheaf.stalkFunctor_map_germ_apply U (genericPoint X) hU α a).symm.trans
+      (congrArg _ (TopCat.Presheaf.germ_res_apply ((Functor.const (Opens X)ᵒᵖ).obj A)
+        (homOfLE le_top : U ⟶ ⊤) (genericPoint X) hU a))
+  refine ⟨fun a b hab => ?_, fun s => ?_⟩
+  · exact eq_of_germ_top_const_eq X A
+      ((hα (genericPoint X)).1 (((hgerm a).symm.trans (congrArg _ hab)).trans (hgerm b)))
+  · obtain ⟨z, hz⟩ := (hα (genericPoint X)).2 (S.germ U (genericPoint X) hU s)
+    obtain ⟨a, rfl⟩ := exists_germ_top_const X A z
+    exact ⟨a, germ_genericPoint_injective X hS α hα U hU ((hgerm a).trans hz)⟩
 
 private abbrev genericStalkSheafifyAb :
     (genericStalkTensorPresheaf X F).presheaf ⟶
@@ -579,86 +575,78 @@ private lemma eq_of_genericPoint_notMem {R : TopCat.Sheaf RingCat.{u} X}
   subst this
   exact @Subsingleton.elim _ (SheafOfModules.subsingleton_obj_bot R N) a b
 
-private noncomputable def toConstantGenericStalk :
-    F ⟶ (SheafOfModules.restrictScalars
-          ((sheafCompose (Opens.grothendieckTopology X)
-            (forget₂ CommRingCat RingCat.{u})).map (toTotalQuotientSheaf X.sheaf))).obj
-        ((SheafOfModules.restrictScalars
-          ((sheafCompose (Opens.grothendieckTopology X)
-            (forget₂ CommRingCat RingCat.{u})).map
-              (totalQuotientSheafIsoConstant X).val.hom)).obj
-          (constantGenericStalkModuleSheaf X F)) := by
-  classical
-  let G : X.Modules := (SheafOfModules.restrictScalars
-      ((sheafCompose (Opens.grothendieckTopology X)
-        (forget₂ CommRingCat RingCat.{u})).map (toTotalQuotientSheaf X.sheaf))).obj
-      ((SheafOfModules.restrictScalars
-        ((sheafCompose (Opens.grothendieckTopology X)
-          (forget₂ CommRingCat RingCat.{u})).map
-            (totalQuotientSheafIsoConstant X).val.hom)).obj
-        (constantGenericStalkModuleSheaf X F))
-  have hd : ∀ (U : (Opens X)ᵒᵖ) (h : genericPoint X ∈ U.unop) (y : F.val.obj U),
-      (if hx : genericPoint X ∈ U.unop then
-        (constantGenericStalkModuleSection X F U.unop
-          (F.presheaf.germ U.unop (genericPoint X) hx y) : G.val.obj U) else 0) =
-      constantGenericStalkModuleSection X F U.unop
-        (F.presheaf.germ U.unop (genericPoint X) h y) := fun U h y => dite_eq_left h
-  refine ⟨{ app := fun U => ModuleCat.ofHom (X := F.val.obj U) (Y := G.val.obj U)
-              { toFun := fun m => if h : genericPoint X ∈ U.unop then
-                  constantGenericStalkModuleSection X F U.unop
-                    (F.presheaf.germ U.unop (genericPoint X) h m) else 0
-                map_add' := ?_
-                map_smul' := ?_ }
-            naturality := ?_ }⟩
-  · intro m n
-    by_cases h : genericPoint X ∈ U.unop
-    · exact (hd U h (m + n)).trans
-        ((congrArg (constantGenericStalkModuleSection X F U.unop)
-            (map_add (ConcreteCategory.hom
-              (F.presheaf.germ U.unop (genericPoint X) h)) m n)).trans
-          ((constantSection_add X F U.unop _ _).trans
-            (congrArg₂ (· + ·) (hd U h m).symm (hd U h n).symm)))
-    · exact eq_of_genericPoint_notMem X _ h _ _
-  · intro r m
-    by_cases h : genericPoint X ∈ U.unop
-    · refine (hd U h (r • m)).trans ?_
-      refine Eq.trans ?_ (congrArg
-        (fun z : G.val.obj U => (RingHom.id ↑(X.ringCatSheaf.obj.obj U)) r • z) (hd U h m).symm)
-      have hgs := congrArg (fun z => constantGenericStalkModuleSection X F U.unop z)
-        (PresheafOfModules.germ_smul F.val (genericPoint X) U.unop h r m)
-      refine hgs.trans ((constantSection_smul X F U.unop _ _).trans ?_)
-      have hprop : ((sheafCompose (Opens.grothendieckTopology X)
-              (forget₂ CommRingCat RingCat.{u})).map
-            (totalQuotientSheafIsoConstant X).val.hom).hom.app (op U.unop)
-            (((sheafCompose (Opens.grothendieckTopology X)
-              (forget₂ CommRingCat RingCat.{u})).map
-                (toTotalQuotientSheaf X.sheaf)).hom.app (op U.unop) r) =
-          (constFFRingUnit X).app (op U.unop)
-            (X.presheaf.germ U.unop (genericPoint X) h r) :=
-        (totalQuotientSheafIsoConstant X).property U.unop r h
-      exact (congrArg (fun s : (constFFRingSheaf X).obj.obj (op U.unop) =>
-        s • constantGenericStalkModuleSection X F U.unop
-          (F.presheaf.germ U.unop (genericPoint X) h m)) hprop).symm
-    · exact eq_of_genericPoint_notMem X _ h _ _
-  · intro U V i
-    ext m
-    by_cases hV : genericPoint X ∈ V.unop
-    · have hU : genericPoint X ∈ U.unop := i.unop.le hV
-      have hres : F.presheaf.germ V.unop (genericPoint X) hV (F.val.map i m) =
-          F.presheaf.germ U.unop (genericPoint X) hU m :=
-        TopCat.Presheaf.germ_res_apply F.presheaf i.unop (genericPoint X) hV m
-      refine (hd V hV (F.val.map i m)).trans ?_
-      refine (congrArg (fun z => constantGenericStalkModuleSection X F V.unop z) hres).trans ?_
-      refine (constantGenericStalkModuleSection_naturality X F i.unop
-        (F.presheaf.germ U.unop (genericPoint X) hU m)).trans ?_
-      exact (congrArg (fun z : G.val.obj U => G.val.map i z) (hd U hU m)).symm
-    · exact eq_of_genericPoint_notMem X _ hV _ _
-
 private abbrev constRestricted :=
   (SheafOfModules.restrictScalars
     ((sheafCompose (Opens.grothendieckTopology X)
       (forget₂ CommRingCat RingCat.{u})).map
         (totalQuotientSheafIsoConstant X).val.hom)).obj (constantGenericStalkModuleSheaf X F)
+
+/-- The constant sheaf on the generic stalk as a sheaf of `𝒪_X`-modules. -/
+private abbrev constUnderlying : X.Modules :=
+  (SheafOfModules.restrictScalars
+    ((sheafCompose (Opens.grothendieckTopology X)
+      (forget₂ CommRingCat RingCat.{u})).map (toTotalQuotientSheaf X.sheaf))).obj
+    (constRestricted X F)
+
+/-- A section of `F` is sent to the constant section of its germ at the generic point, and to `0`
+over an open set missing the generic point. -/
+private def germConstantSection (U : (Opens X)ᵒᵖ) :
+    F.val.obj U →+ (constUnderlying X F).val.obj U := by
+  classical
+  exact if h : genericPoint X ∈ U.unop then
+    (AddMonoidHom.mk' (constantGenericStalkModuleSection X F U.unop)
+      (constantGenericStalkModuleSection_add X F U.unop)).comp
+        (F.presheaf.germ U.unop (genericPoint X) h).hom
+  else 0
+
+private lemma germConstantSection_apply (U : (Opens X)ᵒᵖ) (h : genericPoint X ∈ U.unop)
+    (m : F.val.obj U) :
+    germConstantSection X F U m =
+      constantGenericStalkModuleSection X F U.unop
+        (F.presheaf.germ U.unop (genericPoint X) h m) := by
+  classical
+  exact DFunLike.congr_fun (dite_eq_left h) m
+
+private lemma germConstantSection_smul (U : (Opens X)ᵒᵖ) (r : X.ringCatSheaf.obj.obj U)
+    (m : F.val.obj U) :
+    germConstantSection X F U (r • m) = r • germConstantSection X F U m := by
+  by_cases h : genericPoint X ∈ U.unop
+  · have hprop : ((sheafCompose (Opens.grothendieckTopology X)
+            (forget₂ CommRingCat RingCat.{u})).map
+          (totalQuotientSheafIsoConstant X).val.hom).hom.app (op U.unop)
+          (((sheafCompose (Opens.grothendieckTopology X)
+            (forget₂ CommRingCat RingCat.{u})).map
+              (toTotalQuotientSheaf X.sheaf)).hom.app (op U.unop) r) =
+        (constFFRingUnit X).app (op U.unop) (X.presheaf.germ U.unop (genericPoint X) h r) :=
+      (totalQuotientSheafIsoConstant X).property U.unop r h
+    rw [germConstantSection_apply X F U h, germConstantSection_apply X F U h]
+    refine (congrArg (constantGenericStalkModuleSection X F U.unop)
+      (PresheafOfModules.germ_smul F.val (genericPoint X) U.unop h r m)).trans
+        ((constantSection_smul X F U.unop _ _).trans ?_)
+    exact (congrArg (fun s : (constFFRingSheaf X).obj.obj (op U.unop) =>
+      s • constantGenericStalkModuleSection X F U.unop
+        (F.presheaf.germ U.unop (genericPoint X) h m)) hprop).symm
+  · exact eq_of_genericPoint_notMem X _ h _ _
+
+private lemma germConstantSection_naturality {U V : (Opens X)ᵒᵖ} (i : U ⟶ V) (m : F.val.obj U) :
+    germConstantSection X F V (F.val.map i m) =
+      (constUnderlying X F).val.map i (germConstantSection X F U m) := by
+  by_cases hV : genericPoint X ∈ V.unop
+  · have hU : genericPoint X ∈ U.unop := i.unop.le hV
+    exact (germConstantSection_apply X F V hV _).trans
+      ((congrArg (constantGenericStalkModuleSection X F V.unop)
+        (TopCat.Presheaf.germ_res_apply F.presheaf i.unop (genericPoint X) hV m)).trans
+          ((constantGenericStalkModuleSection_naturality X F i.unop _).trans
+            (congrArg _ (germConstantSection_apply X F U hU m).symm)))
+  · exact eq_of_genericPoint_notMem X _ hV _ _
+
+/-- The `𝒪_X`-linear map from `F` to the constant sheaf on its generic stalk. -/
+private def toConstantGenericStalk : F ⟶ constUnderlying X F :=
+  ⟨{ app := fun U => ModuleCat.ofHom (X := F.val.obj U) (Y := (constUnderlying X F).val.obj U)
+      { germConstantSection X F U with map_smul' := germConstantSection_smul X F U }
+     naturality := fun i => by
+      ext m
+      exact germConstantSection_naturality X F i m }⟩
 
 /-- The comparison morphism from the sheaf of meromorphic sections to the constant sheaf on
 the generic stalk, obtained from `toConstantGenericStalk` by the adjunction. -/
@@ -670,12 +658,8 @@ private lemma toConstantGenericStalk_app (U : X.Opens) (h : genericPoint X ∈ U
     (m : F.val.obj (op U)) :
     (toConstantGenericStalk X F).val.app (op U) m =
       constantGenericStalkModuleSection X F U
-        (F.presheaf.germ U (genericPoint X) h m) := by
-  classical
-  change (if hx : genericPoint X ∈ U then
-      constantGenericStalkModuleSection X F U
-        (F.presheaf.germ U (genericPoint X) hx m) else 0) = _
-  exact dite_eq_left h
+        (F.presheaf.germ U (genericPoint X) h m) :=
+  germConstantSection_apply X F (op U) h m
 
 private lemma meromorphicSectionHomConstant_unit (U : X.Opens) (m : F.val.obj (op U))
     (h : genericPoint X ∈ U) :
@@ -697,7 +681,7 @@ private noncomputable def constantSectionAddEquiv (U : X.Opens)
       (constantGenericStalkModuleSheaf X F).val.obj (op U) :=
   AddEquiv.ofBijective
     (AddMonoidHom.mk' (constantGenericStalkModuleSection X F U)
-      (constantSection_add X F U))
+      (constantGenericStalkModuleSection_add X F U))
     (constantGenericStalkModuleSection_bijective X F U hU)
 
 private noncomputable def inverseConstantApp [F.IsQuasicoherent] (U : (Opens X)ᵒᵖ) :
@@ -759,29 +743,15 @@ private lemma meromorphicFunction_locally_fromStructure (U : X.Opens)
       (totalQuotientSheafIsoConstant X).val).app (op (U ⊓ V))).isIso_hom
   apply (ConcreteCategory.bijective_of_isIso
     ((totalQuotientSheafIsoConstant X).val.hom.hom.app (op (U ⊓ V)))).1
-  have hnat : (totalQuotientSheafIsoConstant X).val.hom.hom.app (op (U ⊓ V))
-        ((totalQuotientSheaf X.sheaf).obj.map (homOfLE inf_le_left :
-          U ⊓ V ⟶ U).op r) =
-      (constantSheafOnSpace X CommRingCat.{u} X.functionField).obj.map
-        (homOfLE (inf_le_left : U ⊓ V ≤ U)).op
-        ((totalQuotientSheafIsoConstant X).val.hom.hom.app (op U) r) :=
-    CategoryTheory.congr_fun
-      ((totalQuotientSheafIsoConstant X).val.hom.hom.naturality
-        (homOfLE (inf_le_left : U ⊓ V ≤ U)).op) r
-  have hanat : (constFFUnit X).app (op (U ⊓ V)) t =
-      (constantSheafOnSpace X CommRingCat.{u} X.functionField).obj.map
-        (homOfLE (inf_le_left : U ⊓ V ≤ U)).op ((constFFUnit X).app (op U) t) :=
-    CategoryTheory.congr_fun
-      ((constFFUnit X).naturality (homOfLE (inf_le_left : U ⊓ V ≤ U)).op) t
-  have hprop := (totalQuotientSheafIsoConstant X).property (U ⊓ V)
-    (X.presheaf.map (homOfLE inf_le_right).op a) hW
-  refine hnat.trans (Eq.trans ?_ hprop.symm)
-  refine (congrArg (fun z => (constantSheafOnSpace X CommRingCat.{u} X.functionField).obj.map
-    (homOfLE (inf_le_left : U ⊓ V ≤ U)).op z) ht.symm).trans ?_
-  refine hanat.symm.trans ?_
-  refine congrArg (fun z => (constFFUnit X).app (op (U ⊓ V)) z) ?_
-  exact ((TopCat.Presheaf.germ_res_apply X.presheaf
-    (homOfLE (inf_le_right : U ⊓ V ≤ V)) (genericPoint X) hW a).trans ha).symm
+  let i : U ⊓ V ⟶ U := homOfLE inf_le_left
+  have hnat := CategoryTheory.congr_fun
+    ((totalQuotientSheafIsoConstant X).val.hom.hom.naturality i.op) r
+  have hunit := CategoryTheory.congr_fun ((constFFUnit X).naturality i.op) t
+  have hgerm := (TopCat.Presheaf.germ_res_apply X.presheaf
+    (homOfLE (inf_le_right : U ⊓ V ≤ V)) (genericPoint X) hW a).trans ha
+  exact hnat.trans ((congrArg (fun z => (constFFSheaf X).obj.map i.op z) ht.symm).trans
+    (hunit.symm.trans ((congrArg (fun z => (constFFUnit X).app (op (U ⊓ V)) z) hgerm.symm).trans
+      ((totalQuotientSheafIsoConstant X).property (U ⊓ V) _ hW).symm)))
 
 private lemma constantModule_locally_fromModule (U : X.Opens)
     (hU : genericPoint X ∈ U)
@@ -867,49 +837,44 @@ private lemma inverseConstantApp_smul_aux [F.IsQuasicoherent] (W : X.Opens)
   subst ht
   exact inverseConstantApp_smul_unit X F adj W hW a m
 
+/-- Around the generic point, a meromorphic function comes from the structure sheaf and a section of
+the constant sheaf from `F`, on a common open set. -/
+private lemma exists_map_eq_and_map_eq (U : X.Opens) (hU : genericPoint X ∈ U)
+    (r : (ringTQ X).obj.obj (op U)) (n : (constRestricted X F).val.obj (op U)) :
+    ∃ (W : X.Opens) (_ : genericPoint X ∈ W) (k : W ⟶ U) (a : X.ringCatSheaf.obj.obj (op W))
+      (m : F.val.obj (op W)),
+      (ringTQ X).obj.map k.op r = (ringToTQ X).hom.app (op W) a ∧
+        (constRestricted X F).val.map k.op n = (toConstantGenericStalk X F).val.app (op W) m := by
+  obtain ⟨V, hV, i, a, ha⟩ := meromorphicFunction_locally_fromStructure X U hU r
+  obtain ⟨W, hW, j, m, hm⟩ := constantModule_locally_fromModule X F V hV
+    ((constRestricted X F).val.map i.op n)
+  refine ⟨W, hW, j ≫ i, X.ringCatSheaf.obj.map j.op a, m, ?_, ?_⟩
+  · exact (CategoryTheory.congr_fun ((ringTQ X).obj.map_comp i.op j.op) r).trans
+      ((congrArg (fun z => (ringTQ X).obj.map j.op z) ha).trans
+        (CategoryTheory.congr_fun ((ringToTQ X).hom.naturality j.op) a).symm)
+  · exact (CategoryTheory.congr_fun
+      ((constRestricted X F).val.presheaf.map_comp i.op j.op) n).trans hm
+
 private lemma inverseConstantApp_smul [F.IsQuasicoherent] (U : (Opens X)ᵒᵖ)
     (r : (ringTQ X).obj.obj U) (n : (constRestricted X F).val.obj U) :
     (inverseConstantPresheaf X F adj).app U (r • n) =
       r • (inverseConstantPresheaf X F adj).app U n := by
-  classical
   by_cases hU : genericPoint X ∈ U.unop
-  · obtain ⟨V, hV, i, a, ha⟩ := meromorphicFunction_locally_fromStructure X U.unop hU r
-    obtain ⟨W, hW, j, m, hm⟩ := constantModule_locally_fromModule X F V hV
-      ((constRestricted X F).val.map i.op n)
-    have hiso : IsIso ((meromorphicSectionSheaf X.sheaf F).val.presheaf.map (j ≫ i).op) :=
-      meromorphicSections_restriction_isIso X F (j ≫ i) hW
-    have hinj : Function.Injective
-        ((meromorphicSectionSheaf X.sheaf F).val.map (j ≫ i).op) := fun x y hxy =>
-      (ConcreteCategory.bijective_of_isIso
-        ((meromorphicSectionSheaf X.sheaf F).val.presheaf.map (j ≫ i).op)).1 hxy
-    apply hinj
-    have hb : ∀ s : (constRestricted X F).val.obj U,
-        (meromorphicSectionSheaf X.sheaf F).val.map (j ≫ i).op
+  · obtain ⟨W, hW, k, a, m, hr, hn⟩ := exists_map_eq_and_map_eq X F U.unop hU r n
+    have _ := meromorphicSections_restriction_isIso X F k hW
+    refine (ConcreteCategory.bijective_of_isIso
+      ((meromorphicSections X F).presheaf.map k.op)).1 ?_
+    have hb (s : (constRestricted X F).val.obj U) :
+        (meromorphicSectionSheaf X.sheaf F).val.map k.op
             ((inverseConstantPresheaf X F adj).app U s) =
           (inverseConstantPresheaf X F adj).app (op W)
-            ((constRestricted X F).val.map (j ≫ i).op s) := fun s =>
-      (CategoryTheory.congr_fun
-        ((inverseConstantPresheaf X F adj).naturality (j ≫ i).op) s).symm
-    have hn : (constRestricted X F).val.map (j ≫ i).op n =
-        (toConstantGenericStalk X F).val.app (op W) m :=
-      (CategoryTheory.congr_fun
-        ((constRestricted X F).val.presheaf.map_comp i.op j.op) n).trans hm
-    have hr : (ringTQ X).obj.map (j ≫ i).op r =
-        (ringToTQ X).hom.app (op W) (X.ringCatSheaf.obj.map j.op a) := by
-      refine (CategoryTheory.congr_fun ((ringTQ X).obj.map_comp i.op j.op) r).trans ?_
-      refine (congrArg (fun z => (ringTQ X).obj.map j.op z) ha).trans ?_
-      exact (CategoryTheory.congr_fun ((ringToTQ X).hom.naturality j.op) a).symm
-    have hsmulC := PresheafOfModules.map_smul (constRestricted X F).val (j ≫ i).op r n
-    have hsmulM := PresheafOfModules.map_smul (meromorphicSectionSheaf X.sheaf F).val
-      (j ≫ i).op r ((inverseConstantPresheaf X F adj).app U n)
-    refine (hb (r • n)).trans ?_
-    refine Eq.trans ?_ hsmulM.symm
-    refine Eq.trans ?_
-      (congrArg (fun z => (ringTQ X).obj.map (j ≫ i).op r • z) (hb n).symm)
-    refine Eq.trans
-      (congrArg (fun z => (inverseConstantPresheaf X F adj).app (op W) z) hsmulC) ?_
-    exact inverseConstantApp_smul_aux X F adj W hW _
-      (X.ringCatSheaf.obj.map j.op a) hr _ m hn
+            ((constRestricted X F).val.map k.op s) :=
+      (CategoryTheory.congr_fun ((inverseConstantPresheaf X F adj).naturality k.op) s).symm
+    refine ((hb (r • n)).trans (congrArg (fun z => (inverseConstantPresheaf X F adj).app (op W) z)
+      (PresheafOfModules.map_smul (constRestricted X F).val k.op r n))).trans ?_
+    refine (inverseConstantApp_smul_aux X F adj W hW _ a hr _ m hn).trans ?_
+    exact (congrArg (fun z => (ringTQ X).obj.map k.op r • z) (hb n).symm).trans
+      (PresheafOfModules.map_smul (meromorphicSectionSheaf X.sheaf F).val k.op r _).symm
   · exact eq_of_genericPoint_notMem X _ hU _ _
 
 private noncomputable def inverseConstant [F.IsQuasicoherent] :
@@ -963,12 +928,11 @@ private lemma inverse_comp_meromorphicSectionHomConstant [F.IsQuasicoherent] :
     exact ((toConstantGenericStalk_app X F V hV m).symm).trans hm.symm
   · exact eq_of_genericPoint_notMem X _ hU _ _
 
-/-- On an integral scheme the sheaf of meromorphic sections of a quasi-coherent module `F` is the
-constant sheaf on the stalk of `F` at the generic point, read as a sheaf of modules over the sheaf
-of meromorphic functions through `AlgebraicGeometry.totalQuotientSheafIsoConstant`. For every
-adjunction `adj` between extension and restriction of scalars, the isomorphism may be chosen to
-carry the image of a section under the unit of `adj` to the constant section determined by its
-germ at the generic point. -/
+/-- On an integral scheme the sheaf of meromorphic sections of a quasi-coherent module `F` is
+isomorphic, over the sheaf of meromorphic functions, to the constant sheaf on the stalk of `F` at
+the generic point. For every adjunction `adj` between extension and restriction of scalars, the
+isomorphism may be chosen to carry the image of a section under the unit of `adj` to the constant
+section of its germ at the generic point ([Stacks, Tag 01X5 (2)]). -/
 @[stacks 01X5 "part (2)", ega "I 7.3.6" "integral case"]
 theorem nonempty_meromorphicSectionSheafIsoConstant [F.IsQuasicoherent] :
     Nonempty { e : meromorphicSectionSheaf X.sheaf F ≅

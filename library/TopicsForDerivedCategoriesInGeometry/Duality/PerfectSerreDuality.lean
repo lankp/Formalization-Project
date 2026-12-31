@@ -51,8 +51,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -93,7 +91,7 @@ def homLinearEquivSheafHom (Q M : D B S hS X) :
   letI := modulesLinearOver k p h
   have : ((tensor X).flip.obj Q).Linear k := linear_tensor_flip_obj k p h Q
   have : ((AlgebraicSpace.sheafHom X).obj (op Q)).Linear k :=
-    DCAG.LocalCohomology.rightAdjoint_linear (tensorSheafHomAdj Q)
+    CategoryTheory.Adjunction.right_adjoint_linear (tensorSheafHomAdj Q)
   have : ((tensor X).flip.obj Q).Additive := additive_tensor_flip_obj Q
   have : ((AlgebraicSpace.sheafHom X).obj (op Q)).Additive :=
     (tensorSheafHomAdj Q).right_adjoint_additive
@@ -276,7 +274,7 @@ theorem dbCoh_upperShriek_fieldSpace {f : X ⟶ AlgebraicSpace.fieldSpace hS hk 
         (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ))).obj := by
   intro hk'
   have hX : IsNoetherianSpace X :=
-    isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal X.2
+    isNoetherian_of_isFiniteType_of_isQuasiSeparated X.2
       (AlgebraicSpace.fieldSpace hS hk σ).2 f.hom hf.2.1
         (isQuasiSeparated_of_isSeparated B S hS hf.1) hk'
   exact ⟨hX, Reflexivity.dbCoh_upperShriek_structureQcObj_of_isFlatHom hX hk' hf

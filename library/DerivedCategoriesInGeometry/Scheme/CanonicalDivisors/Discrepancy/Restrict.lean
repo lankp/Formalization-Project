@@ -56,11 +56,11 @@ theorem discrepancy_morphismRestrict (h : Y ⟶ W) [IsProper h] (hh : IsBiration
     [IsNoetherian W₁.toScheme] [IsNoetherian (h ⁻¹ᵁ W₁).toScheme] (hω : IsDualizingComplex ω.obj)
     (s : RationalSection ω.obj) {Δ₁ : AlgebraicCycle W₁.toScheme ℚ} (h₁ : ∀ x, Δ₁ x = Δ (W₁.ι x))
     (hΔ : IsRatCartier (logCanonicalDivisor hω s Δ)) (y : (h ⁻¹ᵁ W₁).toScheme) :
-    discrepancy (h ∣_ W₁) (hh.restrict W₁)
+    discrepancy (h ∣_ W₁) (hh.morphismRestrict W₁)
       (isDualizingComplex_pullbackQCoh_of_isOpenImmersion W₁.ι hω) (s.pullback W₁.ι)
       (isRatCartier_logCanonicalDivisor_pullback W₁.ι hω _ s h₁ hΔ) y =
         discrepancy h hh hω s hΔ ((h ⁻¹ᵁ W₁).ι y) :=
-  discrepancy_of_isPullback (isPullback_morphismRestrict h W₁).flip hh (hh.restrict W₁) hω _ s h₁
-    hΔ y
+  discrepancy_of_isPullback (isPullback_morphismRestrict h W₁).flip hh (hh.morphismRestrict W₁) hω
+    _ s h₁ hΔ y
 
 end AlgebraicGeometry

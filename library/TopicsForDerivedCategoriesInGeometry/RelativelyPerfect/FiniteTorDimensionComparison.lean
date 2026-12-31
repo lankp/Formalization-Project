@@ -45,9 +45,6 @@ open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry.BigFppfOver (specGlobalSections specGlobalSectionsIso)
 open AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 noncomputable section
 
 universe u
@@ -76,7 +73,7 @@ theorem isRelativelyPerfect_structureDerived_of_etale_square
     IsRelativelyPerfect g (structureDerived _) := by
   have hW := isRelativelyPerfect_pull_of_isQuasiAffineHom f b (IsPullback.of_hasPullback f b)
     hYqc hYqs hXqc hXqs (isQuasiCompactSpace_yoneda_of_isAffine B S hS V inferInstance)
-    (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal V inferInstance)
+    (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS V inferInstance)
     (isFlat_of_isEtale B S hS hb)
     (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hXqs V inferInstance b) h
   exact isRelativelyPerfect_of_iso (smallEtaleDerivedPullbackUnitIso B S hS c)
@@ -95,7 +92,7 @@ theorem isRelativelyPerfect_structureDerived_iff_hasFiniteTorDimension {V V' : B
           ((DerivedCategory.singleFunctor ((BigFppfOver.toScheme B S hS).obj V').Modules 0).obj
             (SheafOfModules.unit ((BigFppfOver.toScheme B S hS).obj V').ringCatSheaf))) := by
   let e := DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullbackUnitIsoGeneral
-    (representedZariskiRingedToposHomRepresentedZariskiRingedToposHom B S hS V')
+    (representedZariskiRingedToposHom B S hS V')
   refine Iff.trans ⟨isRelativelyPerfect_of_iso e.symm,
     isRelativelyPerfect_of_iso e⟩
       (isRelativelyPerfect_representedSpaceMap_iff g fun j ↦ ?_)
@@ -123,7 +120,7 @@ theorem isRelativelyPerfect_structureDerived_conj {V V' W W' : BigFppfOver B S h
     isQuasiCompactSpace_yoneda_of_isAffine B S hS U hU
   have hqs (U : BigFppfOver B S hS) [hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U)] :
       IsQuasiSeparatedSpace (yonedaSpace B S hS U) :=
-    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal U hU
+    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS U hU
   exact isRelativelyPerfect_structureDerived_of_etale_square (hqc V) (hqs V)
     (hqc V')
     (hqs V') h (isEtale_of_isIso B S hS (yoneda.map e.hom))

@@ -2,49 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/BifunctorComplexModelsShiftLeft.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorComplexModelsShift
 
 /-!
-# The left mirror of the shift-compatible model for the K-flat objects
+# The shift on the complexes that are K-flat in the first variable
 
-`library/Preliminaries/MoreOnAlgebra/KFlat/BifunctorComplexModelsShift.lean` proves that the
-homotopy quotient
-from the K-flat cochain complexes to the K-flat objects of the homotopy category commutes with the
-shift, and that the bridge `kFlatQuotient ⋙ kFlatQ ≅ kFlatComplexQ` is shift-compatible.  It does
-that for the **second** variable of the bifunctor `F` only, which is all a one-sided descent
-needs.
-
-The two-sided K-flat comparison of [Stacks, Tag 06YU] — `CochainComplex.KFlatBifunctor.comparison`
-and its bundled form `derivedComparisonNatIso` — is a transformation of bifunctors on *left*
-K-flat complexes in the first variable and K-flat complexes in the second, so its shift
-compatibility needs the same package in the first variable.  This file supplies it.
+The functor from the complexes that are K-flat in the first variable to the derived category
+commutes with the shift.
 
 ## Main results
 
 * `CochainComplex.KFlatBifunctor.kFlatQuotientCompιLeft_commShift`: the identification of the
   left homotopy quotient composed with the inclusion of the left K-flat objects with the inclusion
   of the left K-flat complexes composed with the homotopy quotient is shift-compatible.
-* `CochainComplex.KFlatBifunctor.kFlatQuotientCompQIsoAssocLeft` and `…_eq`: the left bridge with
-  its two reassociations and the lift comparison written out, and the fact that it is the same
-  isomorphism.
-* `CochainComplex.KFlatBifunctor.kFlatQuotientCompQIsoLeft_commShift`: **the left bridge
-  `kFlatQuotientLeft ⋙ kFlatQLeft ≅ kFlatComplexQLeft` is shift-compatible.**
-
-## Implementation notes
-
-Each declaration is the mirror of its counterpart in `BifunctorComplexModelsShift.lean`, for the
-same reason recorded there: `CategoryTheory.NatTrans.CommShift` takes the
-`CategoryTheory.Functor.CommShift` data of its source and target as instance arguments, and the
-datum instance search finds for `kFlatQuotientLeft F ⋙ kFlatQLeft F` is
-`CategoryTheory.Functor.CommShift.comp`, not the one the whiskering defining the bridge supplies.
-Writing the bridge as a composite of four factors whose shift compatibility is an instance — two
-associators, the lift comparison and `DerivedCategory.quotientCompQhIso` — makes
-`infer_instance` succeed, and `kFlatQuotientCompQIsoAssocLeft_eq` records that the reassociated
-composite is the bridge.
+* `CochainComplex.KFlatBifunctor.kFlatQuotientCompQIsoAssocLeft`: the left bridge with
+  its two reassociations and the lift comparison written out.
+* `CochainComplex.KFlatBifunctor.kFlatQuotientCompQIsoLeft_commShift`: the left bridge
+  `kFlatQuotientLeft ⋙ kFlatQLeft ≅ kFlatComplexQLeft` is shift-compatible.
 
 ## References
 
@@ -67,10 +45,9 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
       (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
       K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
 
-/-- The mirror of `kFlatQuotientCompι_commShift` in the first variable of `F`, by
-`CategoryTheory.Functor.CommShift.ofComp_compatibility`. -/
+/-- The isomorphism `kFlatQuotientCompιLeft` commutes with the shift. -/
 theorem kFlatQuotientCompιLeft_commShift :
-    letI := kFlatQuotientLeft_commShift F
+    letI := kFlatQuotientLeftCommShift F
     NatTrans.CommShift ((kFlatObjectsLeft F).liftCompιIso
       ((kFlatComplexesLeft F).ι ⋙ HomotopyCategory.quotient A (ComplexShape.up ℤ))
       (fun K ↦ K.2)).hom ℤ :=
@@ -78,9 +55,7 @@ theorem kFlatQuotientCompιLeft_commShift :
 
 variable [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory D]
 
-/-- `kFlatQuotientCompQIsoLeft` with its two reassociations and the lift comparison written out,
-so that every junction matches a factor whose shift compatibility is an instance.  This is the
-mirror of `kFlatQuotientCompQIsoAssoc`. -/
+/-- The isomorphism `kFlatQuotientCompQIsoLeft`, with its associativity isomorphisms written out. -/
 def kFlatQuotientCompQIsoAssocLeft :
     kFlatQuotientLeft F ⋙ kFlatQLeft F ≅ kFlatComplexQLeft F :=
   (Functor.associator (kFlatQuotientLeft F) (kFlatObjectsLeft F).ι DerivedCategory.Qh).symm ≪≫
@@ -103,14 +78,14 @@ theorem kFlatQuotientCompQIsoAssocLeft_eq :
   simp [kFlatQuotientCompQIsoAssocLeft, kFlatQuotientCompQIsoLeft, h]
 
 omit [HasDerivedCategory B] [HasDerivedCategory D] in
-/-- **The left bridge `kFlatQuotientLeft ⋙ kFlatQLeft ≅ kFlatComplexQLeft` is
-shift-compatible.**  Each of the four factors of `kFlatQuotientCompQIsoAssocLeft` is: the two
+/-- The left bridge `kFlatQuotientLeft ⋙ kFlatQLeft ≅ kFlatComplexQLeft` is
+shift-compatible.  Each of the four factors of `kFlatQuotientCompQIsoAssocLeft` is: the two
 associators by `CategoryTheory.NatTrans.CommShift.associator`, the lift comparison by
 `kFlatQuotientCompιLeft_commShift`, and `DerivedCategory.quotientCompQhIso` by Mathlib. -/
 theorem kFlatQuotientCompQIsoLeft_commShift :
-    letI := kFlatQuotientLeft_commShift F
+    letI := kFlatQuotientLeftCommShift F
     NatTrans.CommShift (kFlatQuotientCompQIsoLeft F).hom ℤ := by
-  let := kFlatQuotientLeft_commShift F
+  let := kFlatQuotientLeftCommShift F
   let := kFlatQuotientCompιLeft_commShift F
   let : NatTrans.CommShift (kFlatQuotientCompQIsoAssocLeft F).hom ℤ := by
     unfold kFlatQuotientCompQIsoAssocLeft
@@ -119,7 +94,5 @@ theorem kFlatQuotientCompQIsoLeft_commShift :
   exact NatTrans.commShift_of_eq (congrArg Iso.hom (kFlatQuotientCompQIsoAssocLeft_eq F).symm)
 
 end CochainComplex.KFlatBifunctor
-
-end
 
 end

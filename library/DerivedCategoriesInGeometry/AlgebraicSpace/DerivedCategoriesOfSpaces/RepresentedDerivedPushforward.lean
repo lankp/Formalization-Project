@@ -5,14 +5,18 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.ZeroSchemeExactSequence
+public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackUnit
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductAlgebraic
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductPullback
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductSheaf
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtaleChartSmallerBase
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FibreProduct
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FiniteTypeStackSmall
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Size.BigFppfSite
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
@@ -21,16 +25,13 @@ public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PresentationSizeBounds
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SectionFibre
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallerBase
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallerBaseRestriction
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.GeometricallyConnected
 public import AlgebraicSpaceTheory.Bootstrap.Spaces.CoveringAlgebraic
-public import AlgebraicSpaceTheory.Bootstrap.Spaces.EtaleSheafSpaceCoverCriterion
 public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
 public import AlgebraicSpaceTheory.Bootstrap.Spaces.RepresentabilityCriteria
 public import AlgebraicSpaceTheory.Bootstrap.Spaces.Representable.Bootstrap.FlatRelationQuotient
-public import AlgebraicSpaceTheory.Bootstrap.Spaces.Representable.Bootstrap.SeparatedQuasiFiniteDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.SeparatedQuasiFiniteEtaleDescent
 public import AlgebraicSpaceTheory.Bootstrap.Spaces.RepresentableByAlgebraicSpaces
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FinitenessConditions
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FinitePresentationFpqcLocalAtTarget
@@ -38,7 +39,7 @@ public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FlatFpqcLoca
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcTargetLocalityTransfer
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalProperties
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Stacks.TwoFibreProductAlgebraicStack
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.SmoothLocalAtSource
 public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Sheaf
 public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.GroupoidInSpaces.Basic
 public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.GroupoidInSpacesOfComposable
@@ -80,13 +81,13 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.IndQuasiA
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasCovering
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Glueing.SmallSite
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Subcanonical
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ImmersionPointEmbedding
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresentable
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopologyUnique
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactTopology
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactPointSpace
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Stacks.PresheafFibredCategory
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Topologies.Fpqc.SheafCondition
@@ -185,8 +186,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.TFAE
 public import Mathlib.Topology.Sheaves.Init
 public import Preliminaries.Categories.FiberedCategory.OfPresheaf
-public import Preliminaries.Categories.FiberedCategory.SliceAsElements
-public import Preliminaries.Categories.FiberedCategory.Strictification
+public import Preliminaries.Categories.FiberedCategory.CategoryOfElements
+public import Preliminaries.Categories.FiberedInGroupoids.Split
 public import Preliminaries.Categories.FiberedInGroupoids
 public import Preliminaries.Categories.FiberedInGroupoids.DiscretePresheaf
 public import Preliminaries.Categories.FiberedInGroupoids.OfPresheaf
@@ -196,7 +197,6 @@ public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
 public import Preliminaries.Categories.FiberedInGroupoidsEquiv
 public import Preliminaries.Categories.FibredOneMorphism
 public import Preliminaries.Categories.MorphismProperty.BaseChangeCommSquare
-public import Preliminaries.Categories.TwoFibreProduct.OverDiagonalBaseChange
 public import Preliminaries.Categories.TwoFibreProductOver
 public import Preliminaries.SetTheory.Coverings
 public import Preliminaries.SetTheory.Cutoff
@@ -210,7 +210,7 @@ public import Preliminaries.SitesAndSheaves.Localization.RelocalizeRestrictProdu
 public import Preliminaries.SitesAndSheaves.Localization.SheavesOverRepresentable
 public import Preliminaries.SitesAndSheaves.MorphismOfSitesLimits
 public import Preliminaries.SitesAndSheaves.Stackification.UniversalProperty
-public import Preliminaries.Stacks.FiberedCategory.Inertia
+public import Preliminaries.Categories.FiberedCategory.IdentityFunctor
 public import Preliminaries.Stacks.Sites.Stack.InheritedSite
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.BaseSites
@@ -259,8 +259,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T' T : BigFppfOver B S hS}
   (g : T' ⟶ T)
@@ -273,10 +271,10 @@ def representedZariskiDerivedPullbackPushforwardIso
     (hfqc : IsQuasiCompact B S hS (representedSpaceMap B S hS g).hom)
     (hfqs : IsQuasiSeparated B S hS (representedSpaceMap B S hS g).hom) :
     (ObjectProperty.ι _ : DCAG.Duality.quasiCoherentDerivedCategory
-          (representedSchemeRepresentedZariskiRingedToposHom B S hS T') ⥤ _) ⋙
+          (representedScheme B S hS T') ⥤ _) ⋙
         DCAG.Cohomology.DerivedPushforward.derivedPushforward
-          (X := (representedSchemeRepresentedZariskiRingedToposHom B S hS T').zariskiRingedTopos)
-          (Y := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedTopos)
+          (X := (representedScheme B S hS T').zariskiRingedTopos)
+          (Y := (representedScheme B S hS T).zariskiRingedTopos)
           (B.inclusion.map g.left).zariskiRingedToposHom ⋙
         representedZariskiDerivedPullback B S hS T ≅
       ObjectProperty.ι _ ⋙ representedZariskiDerivedPullback B S hS T' ⋙

@@ -2,52 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ConormalComparison/Restriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.BaseChange
+public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
 public import SchemeTheory.MorphismsOfSchemes.ConormalComparison.IdealSheafComparison
 
 /-!
-# The ideal sheaf under restriction to an open of the target
+# The ideal sheaf of a morphism over an open of the target
 
-For a morphism of schemes `f : X ⟶ S` and an open `V ≤ S`, the restriction to `V` of the ideal
-sheaf of `f` is the ideal sheaf of the morphism `f ∣_ V : f ⁻¹ᵁ V ⟶ V`. Here the source is cut
-down to `f ⁻¹ᵁ V`; `DCAG.IdealSheafRestrict.pullbackIdealSheafIso` treats the other
-restriction, along an open immersion of the target with the source left whole.
+For a morphism of schemes `f : X ⟶ S` and an open `V` of `S`, the restriction of the ideal sheaf of
+`f` to `V` is the ideal sheaf of `f ∣_ V`.
+
+## Main definitions
+
+* `DCAG.Conormal.Restriction.restrictIdealSheafIso`: the isomorphism.
 
 ## Main results
 
-* `DCAG.Conormal.Restriction.restrictPushforwardIso_hom_app`: the section formula for
-  `DCAG.AlgebraicGeometry.AffinePushforward.restrictPushforwardIso`. On sections over an open
-  `W` of `V` the comparison is the restriction map of `M` along the equality
-  `(f ⁻¹ᵁ V).ι ''ᵁ ((f ∣_ V) ⁻¹ᵁ W) = f ⁻¹ᵁ (V.ι ''ᵁ W)`.
-* `DCAG.Conormal.Restriction.restrictStructureMapRestrictSquare`: the structure-sheaf map of
-  `f ∣_ V` is the restriction to `V` of the structure-sheaf map of `f`.
-* `DCAG.Conormal.Restriction.restrictIdealSheafIso`: the restriction to `V` of the ideal sheaf
-  of `f` is the ideal sheaf of `f ∣_ V`.
-* `DCAG.Conormal.Restriction.restrictIdealSheafIso_hom_comp_ι`: its characterization through
-  the monomorphism `CategoryTheory.Limits.kernel.ι`, which determines it.
-* `DCAG.Conormal.Restriction.unit_comp_map_pullbackRestrictIso_hom_app`: the adjoint
-  characterization of `DCAG.AlgebraicGeometry.AffinePushforward.pullbackRestrictIso`, which
-  determines it since adjoint transposition is a bijection.
-
-## Implementation notes
-
-The square is checked on sections. Both sides are, after the three `rfl` steps
-`DCAG.Conormal.Restriction.restrictPushforwardIso_hom_app`,
-`DCAG.Conormal.Restriction.restrictFunctor_map_structureMap_app` and
-`AlgebraicGeometry.Scheme.Modules.pushforward_map_app`, the composite of `f.app (V.ι ''ᵁ W)`
-with the restriction along `image_morphismRestrict_preimage`, which is exactly
-`AlgebraicGeometry.morphismRestrict_app`. The two `restrictUnitModuleIso` factors are the
-identity on sections because `AlgebraicGeometry.Scheme.Opens.ι_appIso` is `Iso.refl`.
-
-The ideal sheaf is then transported by the same two steps as
-`DCAG.IdealSheafRestrict.restrictKernelStructureMapIso`: restriction along an open immersion
-preserves finite limits (`DCAG.IdealSheafRestrict.preservesFiniteLimits_restrictFunctor`), so
-`CategoryTheory.Limits.PreservesKernel.iso` moves it inside the kernel, and
-`CategoryTheory.Limits.kernel.mapIso` transports along the square.
+* `DCAG.Conormal.Restriction.restrictIdealSheafIso_hom_comp_ι`: it commutes with the inclusions in
+  the structure sheaves.
+* `DCAG.Conormal.Restriction.unit_comp_map_pullbackRestrictIso_hom_app`: the isomorphism between the
+  restriction of a pullback and the pullback of the restriction commutes with the units of the
+  adjunctions.
 
 ## References
 
@@ -66,17 +46,8 @@ namespace DCAG.Conormal.Restriction
 
 /-! ### Section formulas -/
 
-/-- **The section formula for `restrictPushforwardIso`.** Over an open `W` of `V`, the
-comparison between the restriction to `V` of a direct image and the direct image along
-`f ∣_ V` of the restriction is the restriction map of `M` along the equality
-`(f ⁻¹ᵁ V).ι ''ᵁ ((f ∣_ V) ⁻¹ᵁ W) = f ⁻¹ᵁ (V.ι ''ᵁ W)`.
-
-Three of the four factors of
-`DCAG.AlgebraicGeometry.AffinePushforward.restrictPushforwardIso` are identities on sections
-(`SheafOfModules.pushforwardComp` twice and
-`SheafOfModules.pushforwardCongr` once) and the fourth is
-`SheafOfModules.pushforwardNatTrans` at an `eqToIso`, so the identity holds by
-`rfl`. -/
+/-- On sections, the isomorphism between the restriction of a direct image to `V` and the direct
+image along `f ∣_ V` is a restriction of `ℳ`. -/
 theorem restrictPushforwardIso_hom_app {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens)
     (M : X.Modules) (W : V.toScheme.Opens)
     (x : Γ((Scheme.Modules.pushforward f ⋙ Scheme.Modules.restrictFunctor V.ι).obj M, W)) :
@@ -85,9 +56,7 @@ theorem restrictPushforwardIso_hom_app {X S : Scheme.{u}} (f : X ⟶ S) (V : S.O
       M.presheaf.map (eqToHom (image_morphismRestrict_preimage f V W)).op x :=
   rfl
 
-/-- The identification of the restriction of the structure sheaf is the identity on sections,
-for the inclusion of an open subscheme: `AlgebraicGeometry.Scheme.Opens.ι_appIso` is
-`Iso.refl`. -/
+/-- The isomorphism `𝒪_S|_V ≅ 𝒪_V` is the identity on sections. -/
 theorem restrictUnitModuleIso_ι_hom_app {S : Scheme.{u}} (V : S.Opens) (W : V.toScheme.Opens)
     (x : Γ((Scheme.Modules.restrictFunctor V.ι).obj (unitModule S), W)) :
     (restrictUnitModuleIso V.ι).hom.app W x = x :=
@@ -95,9 +64,7 @@ theorem restrictUnitModuleIso_ι_hom_app {S : Scheme.{u}} (V : S.Opens) (W : V.t
 
 /-! ### The square -/
 
-/-- **The structure-sheaf map of `f ∣_ V` is the restriction to `V` of the structure-sheaf map
-of `f`.** This is `AlgebraicGeometry.morphismRestrict_app` read through the two identifications
-of restricted structure sheaves and the comparison of the restricted direct image. -/
+/-- The restriction to `V` of `𝒪_S ⟶ f_* 𝒪_X` is `𝒪_V ⟶ (f ∣_ V)_* 𝒪_{f⁻¹V}`. -/
 theorem restrictStructureMapRestrictSquare {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens) :
     (Scheme.Modules.restrictFunctor V.ι).map (structureMap f) ≫
         ((DCAG.AlgebraicGeometry.AffinePushforward.restrictPushforwardIso f V).app
@@ -114,13 +81,7 @@ theorem restrictStructureMapRestrictSquare {X S : Scheme.{u}} (f : X ⟶ S) (V :
 
 /-! ### The ideal sheaf -/
 
-/-- **Restriction to an open of the target commutes with the ideal sheaf, with the source cut
-down to the preimage.** For a morphism of schemes `f : X ⟶ S` and an open `V ≤ S`, the
-restriction to `V` of the ideal sheaf of `f` is the ideal sheaf of `f ∣_ V`.
-
-Restriction along the open immersion `V.ι` preserves finite limits, so it may be moved inside
-the kernel, and `CategoryTheory.Limits.kernel.mapIso` transports along
-`restrictStructureMapRestrictSquare`. -/
+/-- The restriction to `V` of the kernel of `𝒪_S ⟶ f_* 𝒪_X` is the kernel of the map of `f ∣_ V`. -/
 noncomputable def restrictIdealSheafIso {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens) :
     (Scheme.Modules.restrictFunctor V.ι).obj (kernel (structureMap f)) ≅
       kernel (structureMap (f ∣_ V)) :=
@@ -132,9 +93,8 @@ noncomputable def restrictIdealSheafIso {X S : Scheme.{u}} (f : X ⟶ S) (V : S.
         (Scheme.Modules.pushforward (f ∣_ V)).mapIso (restrictUnitModuleIso (f ⁻¹ᵁ V).ι))
       (restrictStructureMapRestrictSquare f V))
 
-/-- **`restrictIdealSheafIso` commutes with the inclusions of the two ideal sheaves into the
-two structure sheaves.** Those inclusions are monomorphisms, so this determines the
-isomorphism. -/
+/-- The isomorphism `restrictIdealSheafIso f V` commutes with the inclusions in the structure
+sheaves. -/
 theorem restrictIdealSheafIso_hom_comp_ι {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens) :
     (restrictIdealSheafIso f V).hom ≫ kernel.ι (structureMap (f ∣_ V)) =
       (Scheme.Modules.restrictFunctor V.ι).map (kernel.ι (structureMap f)) ≫
@@ -142,9 +102,7 @@ theorem restrictIdealSheafIso_hom_comp_ι {X S : Scheme.{u}} (f : X ⟶ S) (V : 
   rw [restrictIdealSheafIso, Iso.trans_hom, Category.assoc, kernel.mapIso_hom, kernel.lift_ι,
     ← Category.assoc, PreservesKernel.iso_hom, kernelComparison_comp_ι]
 
-/-- `restrictIdealSheafIso` with the ideal sheaf written as `DCAG.ClosedImmersion.idealSheaf`.
-The two statements are the same up to unfolding, by
-`DCAG.IdealSheafRestrict.kernel_structureMap`. -/
+/-- The restriction to `V` of the ideal sheaf of `f` is the ideal sheaf of `f ∣_ V`. -/
 noncomputable def restrictIdealSheafIso' {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens) :
     (Scheme.Modules.restrictFunctor V.ι).obj
         (DCAG.ClosedImmersion.idealSheaf f.toLRSHom.toShHom) ≅
@@ -153,13 +111,8 @@ noncomputable def restrictIdealSheafIso' {X S : Scheme.{u}} (f : X ⟶ S) (V : S
 
 /-! ### The adjoint characterization of `pullbackRestrictIso` -/
 
-/-- **The adjoint characterization of
-`DCAG.AlgebraicGeometry.AffinePushforward.pullbackRestrictIso`.** That isomorphism is built
-by `CategoryTheory.Adjunction.leftAdjointUniq`, and a `leftAdjointUniq` is pinned down by the
-transpose of its components: the unit of the first adjunction, followed by the right adjoint
-applied to the comparison, is the unit of the second.
-
-Adjoint transposition is a bijection, so this determines `pullbackRestrictIso`. -/
+/-- The isomorphism between the restriction of `f^* ℳ` to `f⁻¹V` and the pullback of `ℳ|_V` commutes
+with the units of the adjunctions. -/
 theorem unit_comp_map_pullbackRestrictIso_hom_app {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens)
     (M : S.Modules) :
     (DCAG.AlgebraicGeometry.AffinePushforward.pullbackRestrictAdjunction f V).unit.app M ≫
@@ -170,5 +123,3 @@ theorem unit_comp_map_pullbackRestrictIso_hom_app {X S : Scheme.{u}} (f : X ⟶ 
   Adjunction.unit_leftAdjointUniq_hom_app _ _ M
 
 end DCAG.Conormal.Restriction
-
-end

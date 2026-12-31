@@ -51,7 +51,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 ## Implementation notes
 
 The proofs use AxiomMath's `isQuasiCompact_of_isClosedImmersion'` (Stacks 04CG),
-`IsQuasiCompact.of_isPullback`, `isQuasiSeparated_of_isPullback` (Stacks 03HF),
+`isQuasiCompact_of_isPullback`, `isQuasiSeparated_of_isPullback` (Stacks 03HF),
 `isFlat_isStableUnderBaseChange` (Stacks 03MO), `SheafOfModules.isQuasicoherentOnSite_unit`
 (Stacks 03DL (6) for the structure sheaf), `AlgebraicSpaces.isPullback_hom` (Stacks 02X2) and
 `DerivedTensorProduct.unitNatIso` (Stacks 0FPT).
@@ -78,8 +78,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

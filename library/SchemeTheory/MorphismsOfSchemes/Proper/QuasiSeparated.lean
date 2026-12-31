@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Proper/QuasiSeparated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,26 +11,14 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MorphismsOfSchemes.Proper.UniversallyClosedPullback
 
 /-!
-# Descent of quasi-separatedness along universally closed surjections
-
-A scheme which is the universally closed surjective image of a scheme quasi-separated over a
-base is itself quasi-separated over that base, and the same holds for quasi-separatedness of
-the underlying space.
+# Images of quasi-separated schemes
 
 ## Main results
 
-* `AlgebraicGeometry.quasiSeparated_of_surjective_universallyClosed` descends
-  quasi-separatedness over a base along a surjective universally closed morphism.
-* `AlgebraicGeometry.quasiSeparatedSpace_of_surjective_universallyClosed` descends
-  quasi-separatedness of the underlying space along such a morphism.
-
-## Implementation notes
-
-Schemes over `S` are represented by objects of `Over S`, and the morphism between them by a
-morphism in that category. The geometric hypotheses on the latter are imposed on its
-underlying scheme morphism `f.left`. In the absolute statement the base scheme is omitted:
-the assertion concerns only the underlying morphism, and any morphism of schemes is
-canonically a morphism over the terminal scheme.
+* `AlgebraicGeometry.quasiSeparated_of_surjective_universallyClosed`: let `X ⟶ Y` be a surjective
+  universally closed morphism over `S`. If `X` is quasi-separated over `S`, then so is `Y`.
+* `AlgebraicGeometry.quasiSeparatedSpace_of_surjective_universallyClosed`: the same for
+  quasi-separated schemes.
 
 ## References
 
@@ -45,9 +33,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 09MQ (quasi-separated over the base).**
-Quasi-separatedness over a base descends along a surjective universally
-closed morphism of schemes. -/
+/-- Let `X ⟶ Y` be a surjective universally closed morphism over `S`. If `X` is quasi-separated over
+`S`, then so is `Y` ([Stacks, Tag 09MQ]). -/
 @[stacks 09MQ "quasi_separated_over_s"]
 theorem quasiSeparated_of_surjective_universallyClosed {S : Scheme.{u}} {X Y : Over S}
     (f : X ⟶ Y) [Surjective f.left] [UniversallyClosed f.left] [QuasiSeparated X.hom] :
@@ -55,8 +42,8 @@ theorem quasiSeparated_of_surjective_universallyClosed {S : Scheme.{u}} {X Y : O
   let c := pullback.map X.hom X.hom Y.hom Y.hom f.left f.left (𝟙 S)
       ((Category.comp_id X.hom).trans f.w.symm)
       ((Category.comp_id X.hom).trans f.w.symm)
-  have : QuasiCompact c := quasiCompact_map_self_pullback X.hom Y.hom f.left f.w.symm
-  refine ⟨⟨fun V hVopen hVcompact => ?_⟩⟩
+  have : UniversallyClosed c := universallyClosed_map_self_pullback X.hom Y.hom f.left f.w.symm
+  refine ⟨⟨fun V hVopen hVcompact ↦ ?_⟩⟩
   have hdiag : IsCompact ((pullback.diagonal X.hom).base ⁻¹' (c.base ⁻¹' V)) :=
     QuasiCompact.isCompact_preimage (f := pullback.diagonal X.hom)
       (c.base ⁻¹' V) (c.continuous.isOpen_preimage V hVopen)
@@ -75,13 +62,12 @@ theorem quasiSeparated_of_surjective_universallyClosed {S : Scheme.{u}} {X Y : O
     simp only [Set.mem_preimage]
     rw [show c (pullback.diagonal X.hom x) = pullback.diagonal Y.hom (f.left x) by
       simpa only [Scheme.Hom.comp_apply] using
-        (congrArg (fun g : X.left ⟶ pullback Y.hom Y.hom => g x) hnat)]
+        (congrArg (fun g : X.left ⟶ pullback Y.hom Y.hom ↦ g x) hnat)]
   rw [← himage]
   exact hdiag.image f.left.continuous
 
-/-- **Stacks Project, Tag 09MQ (scheme part).** The target of a surjective
-universally closed morphism from a quasi-separated scheme is
-quasi-separated. -/
+/-- Let `X ⟶ Y` be a surjective universally closed morphism. If `X` is quasi-separated, then so is
+`Y` ([Stacks, Tag 09MQ]). -/
 @[stacks 09MQ "quasi_separated_scheme"]
 lemma quasiSeparatedSpace_of_surjective_universallyClosed
     {X Y : Scheme.{u}} (f : X ⟶ Y) [Surjective f] [UniversallyClosed f]
@@ -96,5 +82,3 @@ lemma quasiSeparatedSpace_of_surjective_universallyClosed
     (quasiSeparated_of_surjective_universallyClosed g)
 
 end AlgebraicGeometry
-
-end

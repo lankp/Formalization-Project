@@ -2,49 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteFlatChartRepresentable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.AffineRelationRepresentable
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.QuotientByFiniteRelation
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteFlatQuotientCharts
 public import SchemeTheory.PropertiesOfSchemes.FiniteSetInAffineOpen
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# An algebraic space with a finite locally free chart out of a scheme immersed in an affine
+# Algebraic spaces with a finite locally free chart
 
-Let `X` be an algebraic space over a scheme `S` and let `f : h_Z ⟶ X` be a chart which is
-surjective, étale *and finite locally free*. If the scheme `Z` is isomorphic to a locally
-closed subscheme of an affine scheme, then `X` is representable.
+Let `f : h_Z ⟶ X` be a surjective étale chart of an algebraic space over `S` that is finite
+locally free.  If `Z` has an immersion into an affine scheme, then `X` is a scheme, the quotient of
+`Z` by `Z ×[X] Z`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isAffineOpen_image_preimage_singleton_of_isImmersion`: if the source
-  map of a relation on a scheme `U` immersed in an affine scheme is finite locally free, then the
-  orbit `t(s⁻¹({u}))` of every point of `U` lies in an affine open of `U`.
 * `AlgebraicGeometry.exists_represents_quotientSheaf_of_extendsRelation_of_affineOrbits`: the
-  quotient sheaf of an equivalence relation with finite locally free source and target
-  satisfying the affine-orbit condition is represented by a scheme belonging to the site.
-* `AlgebraicGeometry.Space.exists_iso_yoneda_of_finiteFlat_relation_of_affineOrbits`: a sheaf
-  which is the coequalizer of such a relation is representable by an object of the site.
-* `AlgebraicGeometry.Space.exists_iso_yoneda_of_surjectiveEtale_atlas_of_finiteFlat`: an
-  algebraic space with a surjective étale atlas whose kernel pair is such a relation is
-  representable by an object of the site.
-* `AlgebraicGeometry.Space.exists_iso_yoneda_of_kernelPair_of_finiteLocallyFree_of_isImmersion`
-  and
-  `AlgebraicGeometry.Space.isRepresentable_of_surjectiveEtale_finiteLocallyFree_of_isImmersion`:
-  the statement above, with the kernel pair given explicitly and with it produced from the
-  relative representability of the chart respectively.
+  quotient sheaf of a finite locally free equivalence relation whose orbits lie in affine opens is a
+  scheme.
+* `AlgebraicGeometry.Space.isRepresentable_of_surjectiveEtale_finiteLocallyFree_of_isImmersion`
 
 ## References
 
 * [Stacks Project, Tag 07S6](https://stacks.math.columbia.edu/tag/07S6)
 * [Stacks Project, Tag 01ZY](https://stacks.math.columbia.edu/tag/01ZY)
-* [Stacks Project, Tag 0262](https://stacks.math.columbia.edu/tag/0262)
-* [Stacks Project, Tag 0233](https://stacks.math.columbia.edu/tag/0233)
 * [Stacks Project, Tag 03BM](https://stacks.math.columbia.edu/tag/03BM)
-* [Stacks Project, Tag 03JI](https://stacks.math.columbia.edu/tag/03JI)
 -/
 
 @[expose] public section
@@ -56,51 +40,29 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### The affine-orbit condition -/
-
-/-- Let `s, t : R ⟶ U` be morphisms of schemes with `s` finite locally free, and let
-`i : U ⟶ Y` be an immersion with `Y` affine. Then for every point `u` of `U` the set
-`t(s⁻¹({u}))` is contained in an affine open of `U`. -/
+/-- Let `s, t : R ⟶ U` be morphisms of schemes with `s` finite locally free, and let `U` have an
+immersion into an affine scheme.  Then `t(s⁻¹(u))` lies in an affine open of `U` for every point
+`u`. -/
 theorem exists_isAffineOpen_image_preimage_singleton_of_isImmersion {R U Y : Scheme.{u}}
     [IsAffine Y] (s t : R ⟶ U) (i : U ⟶ Y) [IsImmersion i]
     (hs : IsFiniteLocallyFree s) (u : U) :
     ∃ W : U.Opens, IsAffineOpen W ∧ t.base '' (s.base ⁻¹' {u}) ⊆ (W : Set U) := by
-  obtain ⟨hsfin, -, -⟩ :=
-    (isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation s).mp hs
-  have _ : IsFinite s := hsfin
+  have : IsFinite s :=
+    ((isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation s).mp hs).1
   exact exists_isAffineOpen_of_isImmersion_of_isAffine i
     ((s.finite_preimage_singleton u).image _)
 
-/-! ### Representing the quotient sheaf of a pre-relation -/
-
-/-- The affine-orbit condition only depends on the source and target maps. -/
-private theorem orbit_condition_congr {S : Scheme.{u}} {R U : Over S} {s s' t t' : R ⟶ U}
-    (hs : s = s') (ht : t = t')
-    (h : ∀ Z : Set U.left, IsClosed Z → Z.Nonempty →
-      ∃ u ∈ Z, ∃ W : U.left.Opens, IsAffineOpen W ∧
-        t.left.base '' (s.left.base ⁻¹' {u}) ⊆ (W : Set U.left)) :
-    ∀ Z : Set U.left, IsClosed Z → Z.Nonempty →
-      ∃ u ∈ Z, ∃ W : U.left.Opens, IsAffineOpen W ∧
-        t'.left.base '' (s'.left.base ⁻¹' {u}) ⊆ (W : Set U.left) := by
-  subst hs ht
-  exact h
-
-/-- Let `j` be an equivalence relation on an `S`-scheme `U`
-with finite locally free source and target maps, let `G` be a groupoid scheme extending `j`,
-let `U` and the relation scheme `R` belong to a big fppf site `B` of `S`, and assume the
-affine-orbit condition: every nonempty closed subset of `U` contains a point whose orbit
-`j.target(j.source⁻¹({u}))` lies in an affine open of `U`. Then there are an `S`-scheme `M`
-belonging to `B` and a morphism `π : U ⟶ M` such that the restricted functor of points of `M`
-is a sheaf for the big fppf topology of `S` and represents the quotient sheaf of `j`,
-compatibly with `π`. -/
-@[sga "3 V 4.1" "more general"]
+/-- Let `j` be an equivalence relation on a scheme `U` over `S` with finite locally free source and
+target, and let `U` and `R` belong to a big fppf site containing `S`.  Assume that every nonempty
+closed subset of `U` contains a point whose orbit lies in an affine open of `U`.  Then the quotient
+sheaf of `j` is represented by a scheme `M` of the site, compatibly with a morphism `π : U ⟶ M`.
+See also [SGA 3, V 4.1]. -/
 theorem exists_represents_quotientSheaf_of_extendsRelation_of_affineOrbits {S : Scheme.{u}}
     {R U : Over S} (j : PreRelation R U) (G : GroupoidScheme S) (hExt : ExtendsRelation j G)
     [IsFiniteLocallyFree j.source.left] [IsFiniteLocallyFree j.target.left]
     [IsEquivalenceRelation j.target j.source]
     (B : BigFppfSite.{u}) (hS : B.Contains S) (hU : B.Contains U.left)
     (hR : B.Contains R.left)
-    [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
     (horbit : ∀ Z : Set U.left, IsClosed Z → Z.Nonempty →
       ∃ u ∈ Z, ∃ W : U.left.Opens, IsAffineOpen W ∧
         j.target.left.base '' (j.source.left.base ⁻¹' {u}) ⊆ (W : Set U.left)) :
@@ -121,9 +83,9 @@ theorem exists_represents_quotientSheaf_of_extendsRelation_of_affineOrbits {S : 
   have h1 : IsFiniteLocallyFree G.source.left := by rw [hsrc]; infer_instance
   have h2 : IsFiniteLocallyFree G.target.left := by rw [htgt]; infer_instance
   have h3 : IsEquivalenceRelation G.target G.source := by rw [hsrc, htgt]; infer_instance
-  have horbit' := orbit_condition_congr hsrc.symm htgt.symm horbit
+  rw [← hsrc, ← htgt] at horbit
   obtain ⟨M, π, hM, -, -, -, hMsheaf, q, hq, hfac⟩ :=
-    Space.exists_quotientMap_isRepresented_of_affineOrbits G B hS hU hR horbit'
+    Space.exists_quotientMap_isRepresented_of_affineOrbits G B hS hU hR horbit
   refine ⟨M, π, hM, ?_⟩
   rw [hj]
   exact ⟨hMsheaf, q, hq, hfac⟩
@@ -132,95 +94,10 @@ namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Representability of the quotient -/
-
-/-- Let `s, t : R ⟶ Z` be morphisms of the big fppf site of `S`, let `j` be a
-pre-relation on the image of `Z` whose source and target are their images, and suppose `j` is
-an equivalence relation with finite locally free source and target satisfying the affine-orbit
-condition. Let `f : h_Z ⟶ V` be a morphism into a sheaf `V` through which every
-morphism coequalizing `yoneda.map s` and `yoneda.map t` factors uniquely. Then there are an
-object `V₀` of the site, a morphism `π₀ : Z ⟶ V₀` of the site and an isomorphism
-`V ≅ h_{V₀}` carrying `f` to `yoneda.map π₀`. -/
-theorem exists_iso_yoneda_of_finiteFlat_relation_of_affineOrbits
-    [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
-    {Z R : BigFppfOver B S hS} (s t : R ⟶ Z)
-    {j : PreRelation ((Over.post B.inclusion).obj R) ((Over.post B.inclusion).obj Z)}
-    (hjs : j.source = (Over.post B.inclusion).map s)
-    (hjt : j.target = (Over.post B.inclusion).map t)
-    (G : GroupoidScheme S) (hExt : ExtendsRelation j G)
-    [IsFiniteLocallyFree j.source.left] [IsFiniteLocallyFree j.target.left]
-    [IsEquivalenceRelation j.target j.source]
-    (horbit : ∀ Y : Set ((BigFppfOver.toScheme B S hS).obj Z), IsClosed Y → Y.Nonempty →
-      ∃ u ∈ Y, ∃ W : ((BigFppfOver.toScheme B S hS).obj Z).Opens, IsAffineOpen W ∧
-        ((BigFppfOver.toScheme B S hS).map t).base ''
-            (((BigFppfOver.toScheme B S hS).map s).base ⁻¹' {u}) ⊆
-          (W : Set ((BigFppfOver.toScheme B S hS).obj Z)))
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hV : Presheaf.IsSheaf (BigFppfOver.topology B S hS) V) (f : yoneda.obj Z ⟶ V)
-    (hw : yoneda.map s ≫ f = yoneda.map t ≫ f)
-    (hdesc : ∀ (A : Sheaf (BigFppfOver.topology B S hS) (Type u))
-        (k : yoneda.obj Z ⟶ A.obj), yoneda.map s ≫ k = yoneda.map t ≫ k →
-      ∃! d : V ⟶ A.obj, f ≫ d = k) :
-    ∃ (V₀ : BigFppfOver B S hS) (π₀ : Z ⟶ V₀) (e : V ≅ yoneda.obj V₀),
-      f ≫ e.hom = yoneda.map π₀ := by
-  classical
-  have horbit' := orbit_condition_congr hjs.symm hjt.symm horbit
-  obtain ⟨M, π, hcontains, hMsheaf, q, hq, hqfac⟩ :=
-    exists_represents_quotientSheaf_of_extendsRelation_of_affineOrbits (S := S) j G hExt B hS
-      Z.left.property R.left.property horbit'
-  obtain ⟨π₀, e, he⟩ := exists_iso_yoneda_of_descent_of_represents
-    (BigFppfOver.topology B S hS) (Over.post (X := B.obj hS) B.inclusion) s t hjs hjt hV f hw
-    hdesc (Over.mk (X := B.obj hS) (Y := (⟨M.left, hcontains⟩ : B.Schemes))
-      (ObjectProperty.homMk M.hom)) π hMsheaf q hq hqfac
-  exact ⟨_, π₀, e, he⟩
-
-/-- Let `V` be an algebraic space over `S` with a surjective étale atlas `f : h_Z ⟶ V`, and suppose
-the kernel pair of `f` is given by two morphisms `s, t : R ⟶ Z` of the site whose pre-relation
-`j` is an equivalence relation with finite locally free source and target satisfying the
-affine-orbit condition. Then `V` is representable by an object of the site, compatibly with the
-atlas. -/
-theorem exists_iso_yoneda_of_surjectiveEtale_atlas_of_finiteFlat
-    [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
-    {Z R : BigFppfOver B S hS} (s t : R ⟶ Z)
-    {j : PreRelation ((Over.post B.inclusion).obj R) ((Over.post B.inclusion).obj Z)}
-    (hjs : j.source = (Over.post B.inclusion).map s)
-    (hjt : j.target = (Over.post B.inclusion).map t)
-    (G : GroupoidScheme S) (hExt : ExtendsRelation j G)
-    [IsFiniteLocallyFree j.source.left] [IsFiniteLocallyFree j.target.left]
-    [IsEquivalenceRelation j.target j.source]
-    (horbit : ∀ Y : Set ((BigFppfOver.toScheme B S hS).obj Z), IsClosed Y → Y.Nonempty →
-      ∃ u ∈ Y, ∃ W : ((BigFppfOver.toScheme B S hS).obj Z).Opens, IsAffineOpen W ∧
-        ((BigFppfOver.toScheme B S hS).map t).base ''
-            (((BigFppfOver.toScheme B S hS).map s).base ⁻¹' {u}) ⊆
-          (W : Set ((BigFppfOver.toScheme B S hS).obj Z)))
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V)
-    (f : yoneda.obj Z ⟶ V)
-    (hR : IsPullback (yoneda.map s) (yoneda.map t) f f)
-    (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) f)
-    (hetale : (MorphismProperty.presheaf (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) f) :
-    ∃ (V₀ : BigFppfOver B S hS) (π₀ : Z ⟶ V₀) (e : V ≅ yoneda.obj V₀),
-      f ≫ e.hom = yoneda.map π₀ := by
-  obtain ⟨hRsh, hUsh, ⟨hcolim⟩⟩ :=
-    isCoequalizer_of_surjectiveEtale B S hS f s t hR hV hsurj hetale
-  refine exists_iso_yoneda_of_finiteFlat_relation_of_affineOrbits B S hS s t hjs hjt G hExt
-    horbit hV.isSheaf f hR.w fun A k hk => ?_
-  exact existsUnique_desc_of_isColimit (BigFppfOver.topology B S hS)
-    (⟨yoneda.map s⟩ : (⟨yoneda.obj R, hRsh⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶
-      ⟨yoneda.obj Z, hUsh⟩)
-    ⟨yoneda.map t⟩ (⟨f⟩ : (⟨yoneda.obj Z, hUsh⟩ :
-      Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶ ⟨V, hV.isSheaf⟩)
-    _ hcolim A k hk
-
-/-- An algebraic space `V` with a surjective étale atlas `f : h_Z ⟶ V`, where `Z` admits an
-immersion into an affine scheme, is representable by an object of the site, compatibly with
-`f`, provided the kernel pair of `f` is given by two morphisms `s, t : R ⟶ Z` of the site whose
-underlying morphisms of schemes are finite locally free. -/
+/-- Let `f : h_Z ⟶ V` be a surjective étale chart of an algebraic space over `S` whose kernel pair
+`s, t : R ⟶ Z` is finite locally free.  If `Z` has an immersion into an affine scheme, then `V` is
+represented by a scheme of the site. -/
 theorem exists_iso_yoneda_of_kernelPair_of_finiteLocallyFree_of_isImmersion
-    [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
     {Z R : BigFppfOver B S hS} (s t : R ⟶ Z)
     (hsFLF : IsFiniteLocallyFree ((BigFppfOver.toScheme B S hS).map s))
     (htFLF : IsFiniteLocallyFree ((BigFppfOver.toScheme B S hS).map t))
@@ -238,31 +115,35 @@ theorem exists_iso_yoneda_of_kernelPair_of_finiteLocallyFree_of_isImmersion
       (BigFppfOver.toScheme B S hS))) f) :
     ∃ (V₀ : BigFppfOver B S hS) (π₀ : Z ⟶ V₀) (e : V ≅ yoneda.obj V₀),
       f ≫ e.hom = yoneda.map π₀ := by
-  have hequiv : IsEquivalenceRelation ((Over.post B.inclusion).map s)
-      ((Over.post B.inclusion).map t) :=
-    isEquivalenceRelation_of_isPullback B S hS f s t hR
-  have hjt : (relation B S hS t s).target = (Over.post B.inclusion).map s :=
-    prod.lift_fst _ _
-  have hjs : (relation B S hS t s).source = (Over.post B.inclusion).map t :=
-    prod.lift_snd _ _
-  have h1 : IsEquivalenceRelation (relation B S hS t s).target
-      (relation B S hS t s).source := by rw [hjt, hjs]; exact hequiv
-  have h2 : IsFiniteLocallyFree (relation B S hS t s).source.left := by
-    rw [hjs]; exact htFLF
-  have h3 : IsFiniteLocallyFree (relation B S hS t s).target.left := by
-    rw [hjt]; exact hsFLF
-  refine exists_iso_yoneda_of_surjectiveEtale_atlas_of_finiteFlat B S hS t s hjs hjt
-    (groupoidSchemeOfIsEquivalenceRelation (relation B S hS t s))
-    (groupoidSchemeOfIsEquivalenceRelation_extendsRelation (relation B S hS t s)) ?_ hV f
-    hR.flip hsurj hetale
-  rintro W - ⟨u, hu⟩
-  exact ⟨u, hu, exists_isAffineOpen_image_preimage_singleton_of_isImmersion _ _ i htFLF u⟩
+  let j := relation B S hS s t
+  have hjs : j.source = (Over.post B.inclusion).map s := prod.lift_snd _ _
+  have hjt : j.target = (Over.post B.inclusion).map t := prod.lift_fst _ _
+  have : IsEquivalenceRelation j.target j.source := by
+    rw [hjt, hjs]
+    exact isEquivalenceRelation_of_isPullback B S hS f t s hR.flip
+  have hs : IsFiniteLocallyFree j.source.left := by rw [hjs]; exact hsFLF
+  have : IsFiniteLocallyFree j.target.left := by rw [hjt]; exact htFLF
+  obtain ⟨M, π, hM, hMsheaf, q, hq, hqfac⟩ :=
+    exists_represents_quotientSheaf_of_extendsRelation_of_affineOrbits j
+      (groupoidSchemeOfIsEquivalenceRelation j)
+      (groupoidSchemeOfIsEquivalenceRelation_extendsRelation j) B hS Z.left.property
+      R.left.property fun _ _ ⟨u, hu⟩ ↦
+        ⟨u, hu, exists_isAffineOpen_image_preimage_singleton_of_isImmersion _ _ i hs u⟩
+  obtain ⟨hRsh, hZsh, ⟨hcolim⟩⟩ := isCoequalizer_of_surjectiveEtale B S hS f s t hR hV hsurj hetale
+  obtain ⟨π₀, e, he⟩ := exists_iso_yoneda_of_descent_of_represents
+    (BigFppfOver.topology B S hS) (Over.post (X := B.obj hS) B.inclusion) s t hjs hjt hV.isSheaf f
+    hR.w (existsUnique_desc_of_isColimit (BigFppfOver.topology B S hS)
+      (⟨yoneda.map s⟩ : (⟨yoneda.obj R, hRsh⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶
+        ⟨yoneda.obj Z, hZsh⟩) ⟨yoneda.map t⟩
+      (⟨f⟩ : (⟨yoneda.obj Z, hZsh⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶
+        ⟨V, hV.isSheaf⟩) _ hcolim)
+    (Over.mk (X := B.obj hS) (Y := (⟨M.left, hM⟩ : B.Schemes)) (ObjectProperty.homMk M.hom)) π
+    hMsheaf q hq hqfac
+  exact ⟨_, π₀, e, he⟩
 
-/-- An algebraic space `V` with a chart `f : h_Z ⟶ V` which is surjective, étale and finite
-locally free in the relative sense of `CategoryTheory.MorphismProperty.presheaf`, where `Z`
-admits an immersion into an affine scheme, is representable. -/
+/-- Let `f : h_Z ⟶ V` be a surjective étale and finite locally free chart of an algebraic space over
+`S`.  If `Z` has an immersion into an affine scheme, then `V` is a scheme. -/
 theorem isRepresentable_of_surjectiveEtale_finiteLocallyFree_of_isImmersion
-    [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
     {Z : BigFppfOver B S hS} {Y : Scheme.{u}} [IsAffine Y]
     (i : (BigFppfOver.toScheme B S hS).obj Z ⟶ Y)
     [_root_.AlgebraicGeometry.IsImmersion i]
@@ -295,5 +176,3 @@ theorem isRepresentable_of_surjectiveEtale_finiteLocallyFree_of_isImmersion
 end Space
 
 end AlgebraicGeometry
-
-end

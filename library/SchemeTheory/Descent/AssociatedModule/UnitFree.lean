@@ -2,77 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/UnitFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Descent.AssociatedModule.FullOnFree
-public import SchemeTheory.TopologiesOnSchemes.Fppf.SieveToFamily
-public import Mathlib.CategoryTheory.Sites.Over
-public import Preliminaries.SitesAndSheaves.QuasiCompact
-public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasiCompactCoproductSections
+public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Preliminaries.ModulesOnSites.Sites.QuasiCompact.ModuleSections
 
 /-!
-# The unit of the associated-module adjunction at a free module
+# The unit of pullback and pushforward at a free module
 
-`SchemeTheory.Descent.AssociatedModule.FullOnFree` reduces
-`AlgebraicGeometry.BigFppfOver.IsFullOnFree`, the one input of Stacks 03DX (1) that
-`SchemeTheory.Descent.AssociatedModule.EssentialImage` leaves as a hypothesis,
-to surjectivity of the unit `𝓕 ⟶ (𝓕^a)|_{S_Zar}` on global sections at every free `𝒪_S`-module.
-This file proves that surjectivity — indeed bijectivity — when `S` is quasi-compact.
-
-The argument is the one Stacks gives for 03DX, read through Stacks 0935.  Write `T` for a
-terminal object of the source site and `F` for the underlying functor of sites.  Global sections
-of a sheaf of modules on a site with a terminal object are its sections at that object
-(`DCAG.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal`), so the map in question is the
-value at `T` of the morphism
-
-`free I ⟶ (pushforward φ).obj (free I)`
-
-obtained from the unit at `free I` followed by the identification of the pullback of a free
-module with a free module.  That morphism carries the `i`-th inclusion `𝒪 ⟶ ⊕_I 𝒪` upstairs to
-the `i`-th inclusion downstairs, composed with the comparison of structure sheaves
-(`SheafOfModules.ιFree_comp_unit_app_free_comp` below).  So at `T` it is a morphism between two
-cofans of copies of the same abelian group, and when `T` and `F.obj T` are quasi-compact objects
-of their sites both cofans are colimiting by Stacks 0935 — whence the morphism is an
-isomorphism, the comparison of structure sheaves at `T` being one.
+Let `F` be a morphism of ringed sites. The unit `𝓕 ⟶ F_* F^* 𝓕` at a free module `𝓕` is an
+isomorphism on the sections over an object `T` if `T` and its image are quasi-compact and the
+structure sheaves agree at `T`: sections over a quasi-compact object commute with direct sums.
 
 ## Main results
 
-* `SheafOfModules.ιFree_comp_unit_app_free_comp`: the unit at `free I`, followed by the
-  identification of the pullback of a free module with a free module, carries the `i`-th
-  inclusion of `free I` to the comparison of structure sheaves followed by the pushforward of
-  the `i`-th inclusion.
-* `SheafOfModules.isIso_toSheaf_map_unit_app_free_app`: the same statement at an *arbitrary*
-  quasi-compact object of the source site, in the form of an isomorphism on sections there.
-  This is what applies at each member of a basis of opens of a scheme.
-* `AlgebraicGeometry.BigFppfOver`
-  `.exists_isQuasicoherent_iso_associatedModule_of_cokernelFree_of_compactSpace`: the local step
-  of the essential surjectivity half of Stacks 03DX (1), for `τ = fppf` and quasi-compact `S`,
-  with no remaining hypothesis.
-
-## Implementation notes
-
-Quasi-compactness of `S` is used twice and is not removable from this argument: it is what makes
-the global sections of `⊕_I 𝒪` the direct sum of `I` copies of the global functions, on both
-sites at once.  For a general `S` the two sides are still equal — the restriction of the big
-sheaf to the small Zariski site is a Zariski sheaf agreeing with `⊕_I 𝒪_S` on every affine open —
-but exhibiting that needs a local-on-the-base comparison which is not developed here.  So
-`AlgebraicGeometry.BigFppfOver.IsFullOnFree` is discharged only under `CompactSpace ↥S`, and
-`AlgebraicGeometry.BigFppfOver.exists_isQuasicoherent_iso_associatedModule_of_cokernelFree`
-keeps its hypothesis.
-
-Nothing here is tagged.  The statement of Stacks 03DX (1) is an equivalence of categories, of
-which this supplies one input to one half: full faithfulness is Stacks 0GN7 and the
-globalization of the local step is the appeal to the effectivity of descent, Stacks 023T.
+* `SheafOfModules.ιFree_comp_unit_app_free_comp`: the unit at a free module on each summand.
+* `SheafOfModules.isIso_toSheaf_map_unit_app_free_app`: the unit at a free module is an isomorphism
+  on the sections over a quasi-compact object.
 
 ## References
 
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 0GN7](https://stacks.math.columbia.edu/tag/0GN7)
 * [Stacks Project, Tag 0935](https://stacks.math.columbia.edu/tag/0935)
+* [Stacks Project, Tag 0GN7](https://stacks.math.columbia.edu/tag/0GN7)
 -/
 
 @[expose] public section
@@ -81,17 +40,17 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe v₁ v₂ u₁ u₂ u
 
-/-- A morphism between the points of two colimiting cofans of constant diagrams which is
-compatible with the inclusions through an isomorphism of the diagrams is an isomorphism. -/
+/-- A morphism between coproducts of copies of `X` and of `Y` that is compatible with the
+inclusions and with an isomorphism `X ≅ Y` is an isomorphism. -/
 private theorem CategoryTheory.Limits.isIso_of_isColimit_cofan {A : Type u₁} [Category.{v₁} A]
-    {I : Type u} {X Y : A} {c : Cofan (fun _ : I => X)} {d : Cofan (fun _ : I => Y)}
+    {I : Type u} {X Y : A} {c : Cofan (fun _ : I ↦ X)} {d : Cofan (fun _ : I ↦ Y)}
     (hc : IsColimit c) (hd : IsColimit d) (g : X ⟶ Y) [IsIso g] (f : c.pt ⟶ d.pt)
     (hf : ∀ i, c.inj i ≫ f = g ≫ d.inj i) : IsIso f := by
-  refine ⟨Cofan.IsColimit.desc hd (fun i => inv g ≫ c.inj i), ?_, ?_⟩
-  · exact Cofan.IsColimit.hom_ext hc _ _ fun i => by
+  refine ⟨Cofan.IsColimit.desc hd (fun i ↦ inv g ≫ c.inj i), ?_, ?_⟩
+  · exact Cofan.IsColimit.hom_ext hc _ _ fun i ↦ by
       rw [Category.comp_id, ← Category.assoc, hf i, Category.assoc,
         Cofan.IsColimit.fac hd, IsIso.hom_inv_id_assoc]
-  · exact Cofan.IsColimit.hom_ext hd _ _ fun i => by
+  · exact Cofan.IsColimit.hom_ext hd _ _ fun i ↦ by
       rw [Category.comp_id, ← Category.assoc, Cofan.IsColimit.fac hd, Category.assoc, hf i,
         IsIso.inv_hom_id_assoc]
 
@@ -101,19 +60,18 @@ section SectionsAt
 
 variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
 
-/-- The abelian group of sections of a sheaf of modules at an object of the site, as a functor.
-This is the functor Stacks 0935 is about. -/
+/-- The functor that sends a sheaf of modules to the abelian group of its sections over `T`. -/
 private noncomputable abbrev sectionsAt (R : Sheaf J RingCat.{u}) (T : C) :
     SheafOfModules.{u} R ⥤ AddCommGrpCat.{u} :=
   toSheaf.{u} R ⋙ (sheafSections J AddCommGrpCat.{u}).obj (op T)
 
-/-- A functor out of sheaves of modules preserving coproducts sends the cofan of inclusions of a
-free module to a colimit cofan. -/
+/-- A functor on sheaves of modules that preserves coproducts sends a free module to the
+coproduct of the images of its summands. -/
 private noncomputable def isColimitCofanMapFree {R : Sheaf J RingCat.{u}}
     (E : SheafOfModules.{u} R ⥤ AddCommGrpCat.{u}) (I : Type u)
     [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     [PreservesColimitsOfShape (Discrete I) E] :
-    IsColimit (Cofan.mk (E.obj (free (R := R) I)) fun i => E.map (ιFree i)) :=
+    IsColimit (Cofan.mk (E.obj (free (R := R) I)) fun i ↦ E.map (ιFree i)) :=
   (Cofan.isColimitMapCoconeEquiv E _ (freeCofan I)) (isColimitOfPreserves E (isColimitFreeCofan I))
 
 end SectionsAt
@@ -130,12 +88,10 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [K.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [F.Final]
 
-/-- **The unit at a free module, summand by summand.**  Composing the unit of the
-pullback–pushforward adjunction at `free I` with the pushforward of the identification of the
-pullback of `free I` with `free I` gives a morphism `free I ⟶ (pushforward φ).obj (free I)`
-which carries the `i`-th inclusion of `free I` to the comparison of structure sheaves followed
-by the pushforward of the `i`-th inclusion. -/
-public theorem ιFree_comp_unit_app_free_comp (I : Type u) (i : I) :
+/-- The morphism `free I ⟶ F_* F^* (free I) ≅ F_* (free I)` is, on the summand of index `i`, the
+comparison of the structure sheaves followed by the direct image of the inclusion of the summand
+of index `i`. -/
+theorem ιFree_comp_unit_app_free_comp (I : Type u) (i : I) :
     ιFree i ≫ (pullbackPushforwardAdjunction.{u} φ).unit.app (free (R := S) I) ≫
         (pushforward.{u} φ).map (pullbackObjFreeIso φ I).hom
       = unitToPushforwardObjUnit φ ≫ (pushforward.{u} φ).map (ιFree i) := by
@@ -148,15 +104,9 @@ public theorem ιFree_comp_unit_app_free_comp (I : Type u) (i : I) :
   rw [← pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit φ,
     Adjunction.homEquiv_unit]
 
-/-- **Stacks 0935, applied to the unit at a free module.**  At a terminal object `T` of the
-source site which is a quasi-compact object there and whose image is a quasi-compact object
-downstairs, the unit at `free I` followed by the identification of the pullback of a free module
-with a free module is an isomorphism on sections, provided the comparison of structure sheaves is
-an isomorphism at `T`.
-
-Both sides are cofans of `I` copies of the sections of the structure sheaf at `T`, colimiting by
-Stacks 0935, and the morphism between them is a morphism of cofans by
-`SheafOfModules.ιFree_comp_unit_app_free_comp`. -/
+/-- The morphism `free I ⟶ F_* F^* (free I) ≅ F_* (free I)` is an isomorphism on the sections
+over `T` if `T` and `F.obj T` are quasi-compact and the comparison of the structure sheaves is an
+isomorphism at `T`. -/
 private theorem isIso_sectionsAt_map_unit_app_free_comp (T : C)
     (hTqc : J.IsQuasiCompactObject T) (hFT : K.IsQuasiCompactObject (F.obj T))
     (hφ : IsIso (φ.hom.app (op T))) (I : Type u) :
@@ -183,15 +133,9 @@ private theorem isIso_sectionsAt_map_unit_app_free_comp (T : C)
     (isColimitCofanMapFree (pushforward.{u} φ ⋙ sectionsAt S T) I)
     ((sectionsAt S T).map (unitToPushforwardObjUnit φ)) _ key
 
-/-- **The unit of the pullback–pushforward adjunction is an isomorphism on sections at a
-quasi-compact object, at a free module.**  No terminal object is involved: `T` is an arbitrary
-object of the source site which is quasi-compact there, whose image is quasi-compact downstairs
-and at which the comparison of structure sheaves is an isomorphism.
-
-This is the form in which the argument applies at every member of a basis of opens of a scheme,
-which is what makes the conclusion local on the base rather than a statement about global
-sections only. -/
-public theorem isIso_toSheaf_map_unit_app_free_app (T : C)
+/-- The unit `free I ⟶ F_* F^* (free I)` is an isomorphism on the sections over `T` if `T` and
+`F.obj T` are quasi-compact and the comparison of the structure sheaves is an isomorphism at `T`. -/
+theorem isIso_toSheaf_map_unit_app_free_app (T : C)
     (hTqc : J.IsQuasiCompactObject T) (hFT : K.IsQuasiCompactObject (F.obj T))
     (hφ : IsIso (φ.hom.app (op T))) (I : Type u) :
     IsIso ((((toSheaf.{u} S).map

@@ -2,67 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/SteinFactorization/FlatBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.MoreOnMorphisms.SteinFactorization.StructureSheaf
-public import SchemeTheory.ConstructionsOfSchemes.AffineAlgebraEquivalence2.RelativeSpec
-public import SchemeTheory.Schemes.AffinePreimageGluing
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+public import Mathlib.CategoryTheory.Limits.SmallComplete
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
 public import SchemeTheory.ConstructionsOfSchemes.RelativeSpecEssSurj.Basic
-public import SchemeTheory.ConstructionsOfSchemes.RelativeSpecRepresentability.Basic
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.MoreOnMorphisms.SteinFactorization.Proper
+public import SchemeTheory.MoreOnMorphisms.SteinFactorization.StructureSheaf
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
+public import SchemeTheory.Schemes.AffinePreimageGluing
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
 /-!
-# The Stein factorization commutes with flat base change
+# The Stein factorization and flat base change
 
-Let `f : X ⟶ S` be a universally closed, quasi-separated morphism of schemes, factored as
-`X --f'--> S' --π--> S` with `S' = f.normalization`, and let `g : T ⟶ S` be flat.  The base
-change `f_T : X ×_S T ⟶ T` is again universally closed and quasi-separated, so it has its own
-factorization; this module proves that the two agree, that is, that the intermediate scheme of
-the factorization of `f_T` is `T ×_S S'`.
-
-The comparison morphism is Mathlib's `AlgebraicGeometry.Scheme.Hom.normalizationPullback`, which
-by `AlgebraicGeometry.Scheme.Hom.normalizationPullback_snd` and
-`AlgebraicGeometry.Scheme.Hom.toNormalization_normalizationPullback_fst` carries both factors of
-the factorization of `f_T` to the base changes of the factors of `f`.  Mathlib shows it is an
-isomorphism for *smooth* `g` ([Stacks, Tag 03GV]); here it is shown to be an isomorphism for
-flat `g` under the extra hypothesis that `f` is universally closed, which is the situation of
-[Stacks, Tag 03GY].
+Let `f : X ⟶ S` be universally closed and quasi-separated, with factorization `X ⟶ S' ⟶ S`, `S' =
+f.normalization`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.isIso_app_of_isPullback_of_flat` and
+* `DCAG.AlgebraicGeometry.isIso_app_of_isPullback_of_flat`,
   `DCAG.AlgebraicGeometry.isIso_c_of_isPullback_of_flat`: the condition `a_* 𝒪 = 𝒪` on a
-  quasi-compact, quasi-separated morphism `a` is stable under flat base change.
-* `DCAG.SteinFactorization.isIso_normalizationPullback`: the comparison morphism from the
-  normalization of the base change to the base change of the normalization is an isomorphism.
-
-## Implementation notes
-
-The universally closed case is easier than the smooth case because the integral closures
-involved are everything.  Over an affine open `U ⊆ S` and an affine open `V ⊆ T` with
-`V ⊆ g⁻¹U`, Mathlib's `AlgebraicGeometry.isIso_pushoutSection_of_isQuasiSeparated_of_flat_right`
-identifies `Γ(T, V) ⊗_{Γ(S, U)} Γ(X, f⁻¹U)` with `Γ(X ×_S T, f_T⁻¹V)`; when the ring map
-`Γ(S, U) ⟶ Γ(X, f⁻¹U)` is already an isomorphism, one tensor factor is redundant and the other
-leg of the pushout is an isomorphism too.  That is
-`DCAG.AlgebraicGeometry.isIso_app_of_isPullback_of_flat`, and the affine opens `V ⊆ g⁻¹U`
-and their basic opens form a basis of `T`, so the sheaf statement follows by
-`DCAG.AlgebraicGeometry.isIso_c_of_isIso_app_basicOpen`.
-
-That general statement is applied not to `f` itself but to its first factor `f'`, which does
-satisfy `f'_* 𝒪_X = 𝒪_{S'}` by `DCAG.SteinFactorization.isIso_c_toNormalization`.  Since
-`f = f' ≫ π`, the square exhibiting `X ×_S T ⟶ S' ×_S T` as a base change of `f'` along the
-flat morphism `S' ×_S T ⟶ S'` is the top square of a two-row pullback diagram, hence cartesian
-by `CategoryTheory.IsPullback.of_bot`.  The comparison morphism is then checked to be an
-isomorphism on the affine opens `π_T⁻¹V` of `S' ×_S T`, exactly as in
-`AlgebraicGeometry.isIso_toPushforwardSpectrum`: its sections map, composed with those of
-`(f_T)' : X ×_S T ⟶ (f_T).normalization`, which are an isomorphism because `f_T` is universally
-closed, give the sections map of the base-changed first factor.
+  quasi-compact quasi-separated morphism is stable under flat base change.
+* `DCAG.SteinFactorization.isIso_normalizationPullback`: the factorization is compatible with flat
+  base change.
 
 ## References
 
@@ -81,21 +57,9 @@ namespace DCAG.AlgebraicGeometry
 
 variable {W Z W' Z' : Scheme.{u}} {v : W' ⟶ W} {a' : W' ⟶ Z'} {a : W ⟶ Z} {u : Z' ⟶ Z}
 
-/-- Let
-```
-W' --v--> W
-|         |
-a'        a
-v         v
-Z' --u--> Z
-```
-be a cartesian square with `a` quasi-compact and quasi-separated, `u` flat, and
-`a_* 𝒪_W = 𝒪_Z`.  Then `Γ(Z', V') ⟶ Γ(W', a'⁻¹V')` is an isomorphism for every affine open
-`V' ⊆ Z'` contained in the preimage of an affine open `V ⊆ Z`.
-
-Both the source and the target are base changes along `Γ(Z, V) ⟶ Γ(Z', V')`: the target by
-flat base change for the sections of a quasi-compact, quasi-separated morphism, and the source
-trivially, since `Γ(Z, V) ⟶ Γ(W, a⁻¹V)` is an isomorphism. -/
+/-- Let `a' : W' ⟶ Z'` be the base change of a quasi-compact quasi-separated morphism `a : W ⟶ Z`
+with `a_* 𝒪_W = 𝒪_Z` along a flat morphism `u`.  Then `Γ(Z', V') ⟶ Γ(W', a'⁻¹ V')` is an isomorphism
+for each affine open `V'` over an affine open of `Z`. -/
 public theorem isIso_app_of_isPullback_of_flat (H : IsPullback v a' a u)
     [QuasiCompact a] [QuasiSeparated a] [Flat u] (hc : IsIso a.c)
     {V : Z.Opens} (hV : IsAffineOpen V) {V' : Z'.Opens} (hV' : IsAffineOpen V')
@@ -119,14 +83,9 @@ public theorem isIso_app_of_isPullback_of_flat (H : IsPullback v a' a u)
   rw [← heq]
   infer_instance
 
-/-- **The condition `a_* 𝒪 = 𝒪` is stable under flat base change.**  For a cartesian square as
-in `DCAG.AlgebraicGeometry.isIso_app_of_isPullback_of_flat`, with `a` quasi-compact and
-quasi-separated and `u` flat, `a_* 𝒪_W = 𝒪_Z` implies `a'_* 𝒪_{W'} = 𝒪_{Z'}`.
-
-This is [Stacks, Tag 02KH] in degree zero for the structure sheaf, in the special case where
-the direct image is the structure sheaf of the base; the affine opens of `Z'` lying over an
-affine open of `Z`, and their basic opens, form a basis of `Z'`. -/
-@[ega "III 4.3.4" "partial"]
+/-- Let `a' : W' ⟶ Z'` be the base change of a quasi-compact quasi-separated morphism `a : W ⟶ Z`
+with `a_* 𝒪_W = 𝒪_Z` along a flat morphism.  Then `a'_* 𝒪_{W'} = 𝒪_{Z'}`.  See also [EGA III,
+4.3.4]. -/
 public theorem isIso_c_of_isPullback_of_flat (H : IsPullback v a' a u)
     [QuasiCompact a] [QuasiSeparated a] [Flat u] (hc : IsIso a.c) :
     IsIso a'.c := by
@@ -150,26 +109,24 @@ namespace DCAG.SteinFactorization
 
 variable {X S T : Scheme.{u}} (f : X ⟶ S) (g : T ⟶ S) [UniversallyClosed f] [QuasiSeparated f]
 
-/-- The base change along `g : T ⟶ S` of the first factor `f' : X ⟶ S'` of the factorization of
-`f`, as a morphism `X ×_S T ⟶ S' ×_S T`. -/
+/-- The base change `X ×_S T ⟶ S' ×_S T` of the first morphism of the factorization of `f`. -/
 private noncomputable def toNormalizationBaseChange :
     pullback f g ⟶ pullback f.fromNormalization g :=
   pullback.map f g f.fromNormalization g f.toNormalization (𝟙 T) (𝟙 S) (by simp) (by simp)
 
-/-- The base-changed first factor is a morphism over `T`. -/
+/-- The morphism `X ×_S T ⟶ S' ×_S T` lies over `T`. -/
 private theorem toNormalizationBaseChange_comp_snd :
     toNormalizationBaseChange f g ≫ pullback.snd f.fromNormalization g = pullback.snd f g :=
   (pullback.lift_snd _ _ _).trans (Category.comp_id _)
 
-/-- The base-changed first factor is compatible with the projections to `X` and `S'`. -/
+/-- The morphism `X ×_S T ⟶ S' ×_S T` is compatible with the projections to `X` and `S'`. -/
 private theorem toNormalizationBaseChange_comp_fst :
     toNormalizationBaseChange f g ≫ pullback.fst f.fromNormalization g =
       pullback.fst f g ≫ f.toNormalization :=
   pullback.lift_fst _ _ _
 
-/-- The square exhibiting `X ×_S T ⟶ S' ×_S T` as the base change of the first factor
-`f' : X ⟶ S'` along the projection `S' ×_S T ⟶ S'`: it is the top row of the two-row pullback
-diagram obtained from the factorization `f = f' ≫ π`. -/
+/-- The morphism `X ×_S T ⟶ S' ×_S T` is the base change of `X ⟶ S'` along the projection to `S'`.
+-/
 private theorem isPullback_toNormalizationBaseChange :
     IsPullback (pullback.fst f g) (toNormalizationBaseChange f g) f.toNormalization
       (pullback.fst f.fromNormalization g) := by
@@ -181,8 +138,8 @@ private theorem isPullback_toNormalizationBaseChange :
   exact hs.of_bot (toNormalizationBaseChange_comp_fst f g).symm
     (IsPullback.of_hasPullback f.fromNormalization g)
 
-/-- The first factor of the factorization of the base change `f_T : X ×_S T ⟶ T` of `f`,
-followed by the comparison morphism, is the base change of the first factor of `f`. -/
+/-- The first morphism of the factorization of `X ×_S T ⟶ T`, followed by the comparison morphism,
+is `X ×_S T ⟶ S' ×_S T`. -/
 private theorem toNormalization_normalizationPullback :
     (pullback.snd f g).toNormalization ≫ f.normalizationPullback g =
       toNormalizationBaseChange f g := by
@@ -191,17 +148,15 @@ private theorem toNormalization_normalizationPullback :
 
 variable [Flat g]
 
-/-- The base-changed first factor still satisfies `(f'_T)_* 𝒪 = 𝒪`, because `g` is flat. -/
-@[ega "III 4.3.4" "the clause, special case"]
+/-- The structure sheaf of `S' ×_S T` is the pushforward of that of `X ×_S T`, for `g` flat.  See
+also [EGA III, 4.3.4]. -/
 private theorem isIso_c_toNormalizationBaseChange :
     IsIso (toNormalizationBaseChange f g).c :=
   DCAG.AlgebraicGeometry.isIso_c_of_isPullback_of_flat
     (isPullback_toNormalizationBaseChange f g) (isIso_c_toNormalization f)
 
-/-- The comparison morphism is an isomorphism on sections over the preimage of an affine open
-`V ⊆ T`: composed with the sections of the first factor of the factorization of `f_T`, which
-are an isomorphism because `f_T` is universally closed, it gives the sections of the
-base-changed first factor, which are an isomorphism because `g` is flat. -/
+/-- The comparison morphism is an isomorphism on the sections over the inverse image of an affine
+open of `T`. -/
 private theorem isIso_normalizationPullback_app (V : T.affineOpens) :
     IsIso ((f.normalizationPullback g).app
       (pullback.snd f.fromNormalization g ⁻¹ᵁ V.1)) := by
@@ -226,16 +181,10 @@ private theorem isIso_normalizationPullback_app (V : T.affineOpens) :
     exact @IsIso.comp_isIso _ _ _ _ _ _ _ hbc (hmap _)
   exact IsIso.of_isIso_comp_right _ ((pullback.snd f g).toNormalization.app _)
 
-/-- **Stacks Project, Tag 03GY (flat_base_change).**  Formation of the factorization
-`f = π ∘ f'` of a universally closed, quasi-separated morphism commutes with flat base change:
-the comparison morphism from the normalization of the base change `f_T : X ×_S T ⟶ T` to the
-base change `T ×_S S'` of the normalization of `S` in `X` is an isomorphism.
-
-Together with `AlgebraicGeometry.Scheme.Hom.normalizationPullback_snd` and
-`AlgebraicGeometry.Scheme.Hom.toNormalization_normalizationPullback_fst`, which say that the
-comparison morphism matches the two factors, this is the assertion that the whole factorization
-is obtained from that of `f` by base change. -/
-@[stacks 03GY "flat_base_change", ega "III 4.3.4" "more general"]
+/-- Let `f` be universally closed and quasi-separated, and `g : T ⟶ S` flat.  Then the normalization
+of `T` in `X ×_S T` is the base change to `T` of the normalization of `S` in `X`.  See also [EGA
+III, 4.3.4]. -/
+@[stacks 03GY "flat_base_change"]
 public instance isIso_normalizationPullback : IsIso (f.normalizationPullback g) := by
   have hcov : ⨆ V : T.affineOpens, pullback.snd f.fromNormalization g ⁻¹ᵁ V.1 = ⊤ :=
     (pullback.snd f.fromNormalization g).iSup_preimage_eq_top (iSup_affineOpens_eq_top T)

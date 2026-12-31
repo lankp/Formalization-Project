@@ -2,87 +2,87 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/OpenPushforwardAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; names,
+docstrings.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedPushforward
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.EventualExtVanishing
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Pushforward
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SupportedDevissage
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion.DerivedRestrictCounit
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedPushforward
-public import Preliminaries.Injectives.DerivedCategory.ArbitraryModel
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.DerivedSectionsOfAPushforward
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Triangles
-public import Preliminaries.DerivedCategories.DerivedGlobalSections
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.CorrespondingOpens
+public import Preliminaries.CommutativeAlgebra.ModuleLimits.MapDescent
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.Injectives.DerivedCategory.ArbitraryModel
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationHomology
+public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
+public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Pullback
+public import SchemeTheory.LimitsOfSchemes.AffineTilde
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
+public import SchemeTheory.LimitsOfSchemes.IndexHomUniverse
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 
 /-!
-# Derived direct image along an open immersion, on all modules and on the quasi-coherent ones
+# Derived pushforward along an open immersion on all and on quasi-coherent modules
 
-[Stacks, Tag 09T6] takes as input, for each affine open `U ⊆ X`, a total right derived functor
-`Rj_*` of direct image of all modules and a total right derived functor `Φ` of direct image of
-quasi-coherent modules, each presented by a derivation unit along the localization
-`CategoryTheory.DerivedCategory.Q` of the *cochain* complexes. The open-immersion substrate of
-`library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/OpenImmersion/` instead fixes a model
-of `Rj_*` and
-presents it along the localization `CategoryTheory.DerivedCategory.Qh` of the *homotopy*
-category, where its adjunction with restriction and its full faithfulness are available.
+Let `j : U ⟶ X` be the inclusion of an open subscheme.  The derived pushforward
+`Rj_* : D(𝒪_U) ⥤ D(𝒪_X)` is fully faithful and right adjoint to restriction, and so is, for `j`
+quasi-compact, the right derived functor `Φ : D(QCoh(𝒪_U)) ⥤ D(QCoh(𝒪_X))` of `j_*` on
+quasi-coherent modules.  If `E` and `Rj_*(E|_U)` are supported on a closed set `T`, then the third
+vertex of the triangle `E ⟶ Rj_*(E|_U) ⟶ G` is supported on `T ∖ U`.  These are steps of the proof
+of [Stacks, Tag 09T6].
 
-This file bridges the two presentations and transports what the substrate proves to an arbitrary
-model. `DCAG.DerivedQCoh.cochainUnitOfHomotopyUnit` turns a homotopy-category derivation unit
-into a cochain-level one, `DCAG.DerivedQCoh.isRightDerivedFunctor_cochainUnitOfHomotopyUnit`
-checks that the result still exhibits the same functor as a total right derived functor — the two
-units agree at the K-injective complexes, where both are invertible — and
-`DCAG.DerivedQCoh.derivedFunctorIsoOfHomotopyUnit` then identifies any cochain-level model with
-the chosen one by uniqueness of right derived functors.
-
-The consequences used by [Stacks, Tag 09T6] are: derived direct image along an open immersion is
-fully faithful, the unit of the derived adjunction `j^* ⊣ Rj_*` becomes invertible after
-restriction to `U`, and hence the dévissage triangle `E ⟶ Rj_*(E|_U) ⟶ G` has its third vertex
-supported on `T ∖ U` whenever `E` and `Rj_*(E|_U)` are supported on the closed set `T`.
+A right derived functor is defined by a unit on the homotopy category or on the category of
+complexes.  The two are compared here, for functors with enough K-injective complexes.
 
 ## Main definitions
 
-* `DCAG.DerivedQCoh.cochainUnitOfHomotopyUnit` — a homotopy-category derivation unit read on
-  cochain complexes.
-* `DCAG.DerivedQCoh.derivedFunctorIsoOfHomotopyUnit` — the comparison of a cochain-level model
-  of a right derived functor with a homotopy-category one.
-* `DCAG.DerivedQCoh.derivedQuasicoherentPushforward` — the chosen total right derived functor
-  of `j_* : QCoh(𝒪_U) ⥤ QCoh(𝒪_X)`.
-* `DCAG.DerivedQCoh.derivedQuasicoherentRestrictPushforwardAdjunction` — the derived adjunction
-  `j^* ⊣ Φ` on quasi-coherent modules.
+* `DCAG.DerivedQCoh.modulesRestrict` and `DCAG.DerivedQCoh.quasicoherentRestrict`: restriction to an
+  open subscheme, on all and on quasi-coherent modules.
+* `DCAG.DerivedQCoh.cochainUnitOfHomotopyUnit`: the unit on complexes of a unit on the homotopy
+  category.
+* `DCAG.DerivedQCoh.derivedFunctorIsoOfHomotopyUnit`: right derived functors for the two kinds of
+  units are isomorphic.
+* `DCAG.DerivedQCoh.derivedQuasicoherentPushforward`: the right derived functor of `f_*` on
+  quasi-coherent modules.
+* `DCAG.DerivedQCoh.derivedQuasicoherentRestrictPushforwardAdjunction`: the derived adjunction of
+  restriction and pushforward on quasi-coherent modules.
+* `DCAG.DerivedQCoh.derivedQuasicoherentRestrictCompι`: restriction commutes with
+  `D(QCoh(𝒪_X)) ⥤ D(𝒪_X)`.
 
 ## Main results
 
-* `DCAG.DerivedQCoh.exists_derivedRestriction_triangle` — the dévissage triangle of
-  [Stacks, Tag 09T6].
-* `DCAG.DerivedQCoh.fullyFaithful_derivedQuasicoherentPushforward` — `Φ` is fully faithful.
-* `DCAG.DerivedQCoh.derivedQuasicoherentRestrictCompι` — the square identifying restriction of
-  quasi-coherent modules, after the derived inclusions, with restriction of all modules.
-* `DCAG.DerivedQCoh.quasicoherentRestrictPushforwardAdjunction` — restriction is left adjoint
-  to direct image on quasi-coherent modules.
+* `DCAG.DerivedQCoh.isRightDerivedFunctor_cochainUnitOfHomotopyUnit`: a right derived functor on the
+  homotopy category is one on complexes.
+* `DCAG.DerivedQCoh.exists_derivedRestriction_triangle`: the triangle `E ⟶ Rj_*(E|_U) ⟶ G`.
+* `DCAG.DerivedQCoh.fullyFaithful_derivedPushforward` and
+  `DCAG.DerivedQCoh.fullyFaithful_derivedQuasicoherentPushforward`: `Rj_*` and `Φ` are fully
+  faithful.
 
 ## Implementation notes
 
-The derived categories are the locally small ones; see the implementation notes of
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/SupportedDevissage.lean`.
-
-Full faithfulness of `Φ` is obtained from the underived statement rather than by hand: direct
-image on quasi-coherent modules is fully faithful because direct image of all modules is and
-`AlgebraicGeometry.quasicoherentPushforwardCompιIso` identifies the two after the fully faithful
-inclusions, and `DCAG.SmallDerivedCategory.isIso_derivedAdjunction_counit` then makes the counit
-of the derived adjunction invertible. This is why the chosen model of `Φ` is the one presented
-along the homotopy category: that theorem is stated for it.
+The derived categories are taken in the locally small model.  The categories `X.Modules` and
+`SheafOfModules X.ringCatSheaf`, and the two forms `U.toScheme.ringCatSheaf` and
+`resRing U X.ringCatSheaf` of the structure sheaf of `U`, are definitionally equal, but instances
+are found for each separately.
 
 ## References
 
 * [Stacks Project, Tag 09T6](https://stacks.math.columbia.edu/tag/09T6)
 * [Stacks Project, Tag 09T5](https://stacks.math.columbia.edu/tag/09T5)
-* [Stacks Project, Tag 08DF](https://stacks.math.columbia.edu/tag/08DF)
+* [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- The derived categories in the locally small models, which are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -95,68 +95,59 @@ universe w u
 
 namespace DCAG.DerivedQCoh
 
-attribute [local instance] preservesFiniteLimits_restrictFunctor
+attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
 
-/-! ### Restriction of modules to an open subscheme in the `SheafOfModules` spelling -/
+/-! ### Restriction of modules to an open subscheme -/
 
-/-- Restriction of modules to an open subscheme, with domain and codomain spelled
-`SheafOfModules.{u} X.ringCatSheaf` rather than `AlgebraicGeometry.Scheme.Modules X`.
-
-The two spellings of the module category are definitionally equal but carry separately declared
-`Category` and `Preadditive` instances, so an exactness instance found for one is not found for
-the other; this ascription moves restriction to the spelling in which the closed-support
-substrate and the comparison functor of [Stacks, Tag 06VT] are stated. This is the same device as
-`DCAG.DerivedQCoh.modulesPushforward`. -/
+/-- Restriction of modules to an open subscheme, on the categories
+`SheafOfModules X.ringCatSheaf`. -/
 def modulesRestrict {X : Scheme.{u}} (U : X.Opens) :
     SheafOfModules.{u} X.ringCatSheaf ⥤ SheafOfModules.{u} U.toScheme.ringCatSheaf :=
   Scheme.Modules.restrictFunctor U.ι
 
-/-- `DCAG.DerivedQCoh.modulesRestrict` is additive. -/
+/-- Restriction of modules to an open subscheme is additive. -/
 instance modulesRestrict_additive {X : Scheme.{u}} (U : X.Opens) :
     (modulesRestrict U).Additive :=
   inferInstanceAs ((Scheme.Modules.restrictFunctor U.ι).Additive)
 
-/-- `DCAG.DerivedQCoh.modulesRestrict` is left exact. -/
+/-- Restriction of modules to an open subscheme is left exact. -/
 instance modulesRestrict_preservesFiniteLimits {X : Scheme.{u}} (U : X.Opens) :
     PreservesFiniteLimits (modulesRestrict U) :=
-  preservesFiniteLimits_restrictFunctor U.ι
+  Scheme.Modules.restrictFunctor_preservesFiniteLimits U.ι
 
-/-- `DCAG.DerivedQCoh.modulesRestrict` is right exact. -/
+/-- Restriction of modules to an open subscheme is right exact. -/
 instance modulesRestrict_preservesFiniteColimits {X : Scheme.{u}} (U : X.Opens) :
     PreservesFiniteColimits (modulesRestrict U) :=
   inferInstanceAs (PreservesFiniteColimits (Scheme.Modules.restrictFunctor U.ι))
 
-/-- `DCAG.DerivedQCoh.modulesRestrict` is additive, with its codomain read in the spelling
-`ExtensionByZeroModules.resRing` of the restricted sheaf of rings that the closed-support
-substrate uses. The two spellings of that sheaf are definitionally equal but carry separately
-declared `Preadditive` instances, so both readings have to be registered. -/
+/-- Restriction of modules to an open subscheme is additive, with values in modules over
+`resRing U X.ringCatSheaf`. -/
 instance modulesRestrict_additive_resRing {X : Scheme.{u}} (U : X.Opens) :
     (modulesRestrict U : SheafOfModules.{u} X.ringCatSheaf ⥤
       SheafOfModules.{u} (resRing U X.ringCatSheaf)).Additive :=
   inferInstanceAs ((Scheme.Modules.restrictFunctor U.ι).Additive)
 
-/-- `DCAG.DerivedQCoh.modulesRestrict` is left exact, read in the `resRing` spelling; see
-`DCAG.DerivedQCoh.modulesRestrict_additive_resRing`. -/
+/-- Restriction of modules to an open subscheme is left exact, with values in modules over
+`resRing U X.ringCatSheaf`. -/
 instance modulesRestrict_preservesFiniteLimits_resRing {X : Scheme.{u}} (U : X.Opens) :
     PreservesFiniteLimits (modulesRestrict U : SheafOfModules.{u} X.ringCatSheaf ⥤
       SheafOfModules.{u} (resRing U X.ringCatSheaf)) :=
-  preservesFiniteLimits_restrictFunctor U.ι
+  Scheme.Modules.restrictFunctor_preservesFiniteLimits U.ι
 
-/-- `DCAG.DerivedQCoh.modulesRestrict` is right exact, read in the `resRing` spelling; see
-`DCAG.DerivedQCoh.modulesRestrict_additive_resRing`. -/
+/-- Restriction of modules to an open subscheme is right exact, with values in modules over
+`resRing U X.ringCatSheaf`. -/
 instance modulesRestrict_preservesFiniteColimits_resRing {X : Scheme.{u}} (U : X.Opens) :
     PreservesFiniteColimits (modulesRestrict U : SheafOfModules.{u} X.ringCatSheaf ⥤
       SheafOfModules.{u} (resRing U X.ringCatSheaf)) :=
   inferInstanceAs (PreservesFiniteColimits (Scheme.Modules.restrictFunctor U.ι))
 
-/-- `DCAG.DerivedQCoh.modulesRestrict` is `ExtensionByZeroModules.jStar`, the restriction used
-by the closed-support substrate. -/
+/-- Restriction of modules to an open subscheme is the functor `ExtensionByZeroModules.jStar`. -/
 theorem modulesRestrict_eq_jStar {X : Scheme.{u}} (U : X.Opens) :
     (modulesRestrict U : SheafOfModules.{u} X.ringCatSheaf ⥤
       SheafOfModules.{u} (resRing U X.ringCatSheaf)) = jStar U X.ringCatSheaf :=
   (DCAG.Duality.OpenImmersion.jStar_eq_restrictFunctor X U).symm
 
-/-! ### A homotopy-category derivation unit read on cochain complexes -/
+/-! ### Units on the homotopy category and on complexes -/
 
 section Bridge
 
@@ -166,11 +157,8 @@ variable {A : Type*} [Category* A] [Abelian A] [HasDerivedCategory A]
   (β : G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
     DerivedCategory.Qh ⋙ R)
 
-/-- **A derivation unit along the homotopy category, read on cochain complexes.** Restricting
-`β : G_K ⋙ Qh ⟶ Qh ⋙ R` along the quotient `C(𝒜) ⥤ K(𝒜)` and rewriting both ends with
-`DCAG.DerivedModel.mapHomotopyCategoryCompQhIso` and
-`CategoryTheory.DerivedCategory.quotientCompQhIso` presents it as a natural transformation
-`G_* ⋙ Q ⟶ Q ⋙ R` out of the cochain complexes. -/
+/-- **The natural transformation of functors on complexes of a natural transformation `β` of
+functors on the homotopy category**, for the functor that `G` induces. -/
 def cochainUnitOfHomotopyUnit :
     G.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q ⟶
       DerivedCategory.Q ⋙ R :=
@@ -179,8 +167,7 @@ def cochainUnitOfHomotopyUnit :
     (Functor.associator _ _ _).inv ≫
     Functor.whiskerRight (DerivedCategory.quotientCompQhIso A).hom R
 
-/-- At a cochain complex, `DCAG.DerivedQCoh.cochainUnitOfHomotopyUnit` is the homotopy-category
-unit conjugated by the two comparison isomorphisms. -/
+/-- The value of `cochainUnitOfHomotopyUnit` at a complex. -/
 lemma cochainUnitOfHomotopyUnit_app (K : CochainComplex A ℤ) :
     (cochainUnitOfHomotopyUnit G R β).app K =
       (DCAG.DerivedModel.mapHomotopyCategoryCompQhIso G).inv.app K ≫
@@ -194,12 +181,8 @@ variable [IsGrothendieckAbelian.{w} A]
   [R.IsRightDerivedFunctor β (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))]
 
 include hA in
-/-- **A total right derived functor along the homotopy category is one along the cochain
-complexes.** Both units are invertible at a K-injective complex — the homotopy-category one
-because K-injective complexes compute right derived functors, the cochain-level one because it is
-the former conjugated by isomorphisms — and Spaltenstein's criterion
-`DCAG.Injectives.KInjectiveResolution.isRightDerivedFunctor_iff_isIso_app_of_isKInjective`
-needs nothing else. -/
+/-- **A total right derived functor for a unit on the homotopy category is one for the unit on
+complexes**, if every complex has a quasi-isomorphism to a K-injective one. -/
 theorem isRightDerivedFunctor_cochainUnitOfHomotopyUnit :
     R.IsRightDerivedFunctor (cochainUnitOfHomotopyUnit G R β)
       (HomologicalComplex.quasiIso A (ComplexShape.up ℤ)) := by
@@ -212,7 +195,7 @@ theorem isRightDerivedFunctor_cochainUnitOfHomotopyUnit :
         (DCAG.Injectives.KInjectiveResolution.quasiIso_mapHomologicalComplex_map_of_isKInjective
           G s hK hL hs))
   refine (DCAG.Injectives.KInjectiveResolution.isRightDerivedFunctor_iff_isIso_app_of_isKInjective
-    DerivedCategory.Q R _ hInv).2 fun K hK => ?_
+    DerivedCategory.Q R _ hInv).2 fun K hK ↦ ?_
   have := (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
     (G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) hA).2
     DerivedCategory.Qh R β K hK
@@ -220,9 +203,8 @@ theorem isRightDerivedFunctor_cochainUnitOfHomotopyUnit :
   infer_instance
 
 include hA in
-/-- **Uniqueness of the total right derived functor across the two presentations.** A functor
-presented as a total right derived functor of `G` along the localization of the cochain complexes
-is canonically isomorphic to one presented along the localization of the homotopy category. -/
+/-- **Total right derived functors of `G` for a unit on complexes and for a unit on the homotopy
+category are isomorphic**, if every complex has a quasi-isomorphism to a K-injective one. -/
 def derivedFunctorIsoOfHomotopyUnit (R' : DerivedCategory A ⥤ DerivedCategory B)
     (α : G.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q ⟶
       DerivedCategory.Q ⋙ R')
@@ -234,11 +216,10 @@ def derivedFunctorIsoOfHomotopyUnit (R' : DerivedCategory A ⥤ DerivedCategory 
 
 end Bridge
 
-/-! ### Derived direct image of all modules -/
+/-! ### Derived pushforward of modules -/
 
-/-- **Any cochain-level model of derived direct image is the chosen one.** A total right derived
-functor of `f_* : Mod(𝒪_X) ⥤ Mod(𝒪_Y)` presented by a derivation unit along the localization of
-the cochain complexes is canonically isomorphic to `DCAG.Duality.derivedPushforward f`. -/
+/-- A total right derived functor of `f_*` for a unit on complexes is isomorphic to
+`DCAG.Duality.derivedPushforward f`. -/
 def derivedPushforwardIsoOfCochainUnit {X Y : Scheme.{u}} (f : X ⟶ Y)
     (Rf : DerivedCategory X.Modules ⥤ DerivedCategory Y.Modules)
     (ηf : (Scheme.Modules.pushforward f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
@@ -251,27 +232,19 @@ def derivedPushforwardIsoOfCochainUnit {X Y : Scheme.{u}} (f : X ⟶ Y)
       (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)))
     (AlgebraicGeometry.Scheme.Modules.exists_quasiIso_isKInjective X) Rf ηf
 
-/-- **Derived direct image along an open immersion of schemes is fully faithful.** The counit of
-the derived adjunction `j^* ⊣ Rj_*` is invertible, by
-`DCAG.Duality.OpenImmersion.isIso_derivedRestrictPushforwardAdjunction_counit`. -/
+/-- **Derived pushforward along an open immersion of schemes is fully faithful.** -/
 theorem fullyFaithful_derivedPushforward {X Y : Scheme.{u}} (j : X ⟶ Y) [IsOpenImmersion j] :
     Nonempty (DCAG.Duality.derivedPushforward j).FullyFaithful :=
   ⟨(DCAG.Duality.OpenImmersion.derivedRestrictPushforwardAdjunction
     j).fullyFaithfulROfIsIsoCounit⟩
 
-/-- **The dévissage triangle of [Stacks, Tag 09T6].** Let `U ⊆ X` be open and let `E` be an
-object of `D(𝒪_X)` whose cohomology is supported on a closed set `T`, and suppose the derived
-direct image of its restriction to `U` is also supported on `T`. Then the unit
-`E ⟶ Rj_*(E|_U)` of the derived adjunction fits into a distinguished triangle whose third vertex
-is supported on `T ∖ U`.
-
-Restriction to `U` carries the unit to an isomorphism, derived direct image along an open
-immersion being fully faithful, so
-`DCAG.DerivedQCoh.exists_cocone_supportedOn_inter_compl` applies. -/
+/-- **Let `U ⊆ X` be open and `E` an object of `D(𝒪_X)`.  If `E` and `Rj_*(E|_U)` have cohomology
+supported on a closed set `T`, then the third vertex of a distinguished triangle on `E ⟶ Rj_*(E|_U)`
+has cohomology supported on `T ∖ U`** (a step of [Stacks, Tag 09T6]). -/
 theorem exists_derivedRestriction_triangle (X : Scheme.{u}) (U : X.Opens) (T : Set X)
     (hT : IsClosed T) (E : DerivedCategory X.Modules)
-    (hE : Cohomology.PushforwardRestriction.CohomologySupportedOn X.ringCatSheaf T E)
-    (hPush : Cohomology.PushforwardRestriction.CohomologySupportedOn X.ringCatSheaf T
+    (hE : AlgebraicGeometry.CohomologySupportedOn X.ringCatSheaf T E)
+    (hPush : AlgebraicGeometry.CohomologySupportedOn X.ringCatSheaf T
       ((DCAG.Duality.derivedPushforward U.ι).obj
         ((DCAG.Duality.OpenImmersion.derivedRestrict U.ι).obj E))) :
     ∃ S : Triangle (DerivedCategory X.Modules),
@@ -279,7 +252,7 @@ theorem exists_derivedRestriction_triangle (X : Scheme.{u}) (U : X.Opens) (T : S
         S.obj₂ = (DCAG.Duality.derivedPushforward U.ι).obj
           ((DCAG.Duality.OpenImmersion.derivedRestrict U.ι).obj E) ∧
         S ∈ distTriang _ ∧
-        Cohomology.PushforwardRestriction.CohomologySupportedOn X.ringCatSheaf (T \ U)
+        AlgebraicGeometry.CohomologySupportedOn X.ringCatSheaf (T \ U)
           S.obj₃ := by
   let a := DCAG.Duality.OpenImmersion.derivedRestrictPushforwardAdjunction U.ι
   have hres : IsIso ((DCAG.Duality.OpenImmersion.derivedRestrict U.ι).map (a.unit.app E)) :=
@@ -290,17 +263,16 @@ theorem exists_derivedRestriction_triangle (X : Scheme.{u}) (U : X.Opens) (T : S
       (modulesRestrict_preservesFiniteLimits_resRing U)
       (modulesRestrict_preservesFiniteColimits_resRing U) _ _ (a.unit.app E) hE hPush hres
   exact ⟨Triangle.mk (a.unit.app E) g δ, rfl, rfl, hDist,
-    fun i x hx => hG i x fun h => hx ⟨h.1, h.2⟩⟩
+    fun i x hx ↦ hG i x fun h ↦ hx ⟨h.1, h.2⟩⟩
 
-/-! ### Derived direct image of quasi-coherent modules -/
+/-! ### Derived pushforward of quasi-coherent modules -/
 
 section QuasiCoherent
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f]
 
-/-- Every cochain complex of quasi-coherent `𝒪_X`-modules admits a quasi-isomorphism into a
-K-injective one: the quasi-coherent modules on a scheme form a Grothendieck abelian category, so
-[Stacks, Tag 079P] applies. -/
+/-- Every complex of quasi-coherent modules has a quasi-isomorphism to a K-injective one ([Stacks,
+Tag 079P]). -/
 theorem exists_quasiIso_isKInjective_quasicoherentModules (Z : Scheme.{u})
     (K : CochainComplex (Scheme.QuasicoherentModules Z) ℤ) :
     ∃ (I : CochainComplex (Scheme.QuasicoherentModules Z) ℤ) (g : K ⟶ I),
@@ -308,9 +280,8 @@ theorem exists_quasiIso_isKInjective_quasicoherentModules (Z : Scheme.{u})
   ⟨_, (DCAG.Injectives.kInjectiveResolutionInclusion
     (Scheme.QuasicoherentModules Z)).app K, inferInstance, inferInstance⟩
 
-/-- **Direct image on quasi-coherent modules is fully faithful when direct image of all modules
-is.** `AlgebraicGeometry.quasicoherentPushforwardCompιIso` identifies the two after the fully
-faithful inclusions of the quasi-coherent modules. -/
+/-- If pushforward of modules along `f` is fully faithful, then so is pushforward of quasi-coherent
+modules. -/
 theorem fullyFaithful_quasicoherentPushforward [(Scheme.Modules.pushforward f).Full]
     [(Scheme.Modules.pushforward f).Faithful] :
     Nonempty (quasicoherentPushforward f).FullyFaithful :=
@@ -323,9 +294,8 @@ theorem fullyFaithful_quasicoherentPushforward [(Scheme.Modules.pushforward f).F
       ((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι ⋙
         pushforwardSheafOfModules f)).ofIso (quasicoherentPushforwardCompιIso f).symm)⟩
 
-/-- **The chosen total right derived functor of direct image on quasi-coherent modules**, along
-the localization `CategoryTheory.DerivedCategory.Qh` of the homotopy category. It exists because
-the quasi-coherent modules form a Grothendieck abelian category. -/
+/-- **The total right derived functor `D(QCoh(𝒪_X)) ⥤ D(QCoh(𝒪_Y))`** of pushforward of
+quasi-coherent modules, for `f` quasi-compact and quasi-separated. -/
 abbrev derivedQuasicoherentPushforward :
     DerivedCategory (Scheme.QuasicoherentModules X) ⥤
       DerivedCategory (Scheme.QuasicoherentModules Y) :=
@@ -335,7 +305,7 @@ abbrev derivedQuasicoherentPushforward :
     DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
       (HomotopyCategory.quasiIso (Scheme.QuasicoherentModules X) (ComplexShape.up ℤ))
 
-/-- The derivation unit of `DCAG.DerivedQCoh.derivedQuasicoherentPushforward`. -/
+/-- The unit of the total right derived functor `derivedQuasicoherentPushforward`. -/
 abbrev derivedQuasicoherentPushforwardUnit :
     (quasicoherentPushforward f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ⟶
@@ -346,20 +316,18 @@ abbrev derivedQuasicoherentPushforwardUnit :
     DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
       (HomotopyCategory.quasiIso (Scheme.QuasicoherentModules X) (ComplexShape.up ℤ))
 
-/-- `DCAG.DerivedQCoh.derivedQuasicoherentPushforward` is a total right derived functor of
-direct image on quasi-coherent modules, which is the universal property characterising it. -/
+/-- The functor `derivedQuasicoherentPushforward` is a total right derived functor of pushforward of
+quasi-coherent modules. -/
 instance derivedQuasicoherentPushforward_isRightDerivedFunctor :
     (derivedQuasicoherentPushforward f).IsRightDerivedFunctor
       (derivedQuasicoherentPushforwardUnit f)
       (HomotopyCategory.quasiIso (Scheme.QuasicoherentModules X) (ComplexShape.up ℤ)) :=
-  haveI := DCAG.Duality.hasRightDerivedFunctor_of_isGrothendieckAbelian
+  have := DCAG.Duality.hasRightDerivedFunctor_of_isGrothendieckAbelian
     ((quasicoherentPushforward f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
   inferInstance
 
-/-- **Any cochain-level model of `Φ` is the chosen one.** A total right derived functor of
-`j_* : QCoh(𝒪_X) ⥤ QCoh(𝒪_Y)` presented by a derivation unit along the localization of the
-cochain complexes is canonically isomorphic to
-`DCAG.DerivedQCoh.derivedQuasicoherentPushforward`. -/
+/-- A total right derived functor of `f_*` on quasi-coherent modules for a unit on complexes is
+isomorphic to `derivedQuasicoherentPushforward f`. -/
 def derivedQuasicoherentPushforwardIsoOfCochainUnit
     (Φ : DerivedCategory (Scheme.QuasicoherentModules X) ⥤
       DerivedCategory (Scheme.QuasicoherentModules Y))
@@ -380,48 +348,42 @@ section QuasicoherentRestrict
 
 variable {X : Scheme.{u}} (U : X.Opens)
 
-/-- **Restriction of quasi-coherent modules to an open subscheme.** It is the restriction of
-`DCAG.DerivedQCoh.modulesRestrict` to the quasi-coherent modules, which is legitimate because
-restriction to an open subscheme carries a quasi-coherent module to a quasi-coherent module. -/
+/-- **Restriction of quasi-coherent modules to an open subscheme.** -/
 def quasicoherentRestrict :
     Scheme.QuasicoherentModules X ⥤ Scheme.QuasicoherentModules U.toScheme :=
   (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).lift
-    ((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι ⋙ modulesRestrict U) fun M =>
+    ((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι ⋙ modulesRestrict U) fun M ↦
       have : M.obj.IsQuasicoherent := M.property
       Scheme.Modules.isQuasicoherent_restrictFunctor U.ι M.obj
 
-/-- Forgetting quasi-coherence after restricting to an open subscheme is restricting after
-forgetting quasi-coherence; this is the defining property of
-`DCAG.DerivedQCoh.quasicoherentRestrict`. -/
+/-- Restriction of quasi-coherent modules followed by the inclusion is the restriction of
+modules. -/
 def quasicoherentRestrictCompι :
     quasicoherentRestrict U ⋙ (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).ι ≅
       (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι ⋙ modulesRestrict U :=
   ObjectProperty.liftCompιIso _ _ _
 
-/-- `DCAG.DerivedQCoh.quasicoherentRestrict` is additive, the inclusion of the quasi-coherent
-modules being faithful and additive. -/
+/-- Restriction of quasi-coherent modules is additive. -/
 instance quasicoherentRestrict_additive : (quasicoherentRestrict U).Additive :=
-  haveI : (quasicoherentRestrict U ⋙
+  have : (quasicoherentRestrict U ⋙
       (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).ι).Additive :=
     Functor.additive_of_iso (quasicoherentRestrictCompι U).symm
   Functor.additive_of_comp_faithful _
     (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).ι
 
-/-- `DCAG.DerivedQCoh.quasicoherentRestrict` is left exact: its composite with the exact,
-isomorphism-reflecting inclusion of the quasi-coherent modules is. -/
+/-- Restriction of quasi-coherent modules is left exact. -/
 instance quasicoherentRestrict_preservesFiniteLimits :
     PreservesFiniteLimits (quasicoherentRestrict U) :=
-  haveI : PreservesFiniteLimits (quasicoherentRestrict U ⋙
+  have : PreservesFiniteLimits (quasicoherentRestrict U ⋙
       (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).ι) :=
     preservesFiniteLimits_of_natIso (quasicoherentRestrictCompι U).symm
   preservesFiniteLimits_of_reflects_of_preserves _
     (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).ι
 
-/-- `DCAG.DerivedQCoh.quasicoherentRestrict` is right exact; see
-`DCAG.DerivedQCoh.quasicoherentRestrict_preservesFiniteLimits`. -/
+/-- Restriction of quasi-coherent modules is right exact. -/
 instance quasicoherentRestrict_preservesFiniteColimits :
     PreservesFiniteColimits (quasicoherentRestrict U) :=
-  haveI : PreservesFiniteColimits (quasicoherentRestrict U ⋙
+  have : PreservesFiniteColimits (quasicoherentRestrict U ⋙
       (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).ι) :=
     preservesFiniteColimits_of_natIso (quasicoherentRestrictCompι U).symm
   preservesFiniteColimits_of_reflects_of_preserves _
@@ -429,10 +391,7 @@ instance quasicoherentRestrict_preservesFiniteColimits :
 
 variable [QuasiCompact U.ι] [QuasiSeparated U.ι]
 
-/-- **Restriction is left adjoint to direct image on quasi-coherent modules.** The adjunction
-`j^* ⊣ j_*` of all modules restricts along the fully faithful inclusions of the quasi-coherent
-modules, the two compatibility isomorphisms being the defining properties of the restricted
-functors. -/
+/-- **Restriction is left adjoint to pushforward on quasi-coherent modules.** -/
 def quasicoherentRestrictPushforwardAdjunction :
     quasicoherentRestrict U ⊣ quasicoherentPushforward U.ι :=
   (Scheme.Modules.restrictAdjunction U.ι).restrictFullyFaithful
@@ -440,21 +399,16 @@ def quasicoherentRestrictPushforwardAdjunction :
     (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).fullyFaithfulι
     (quasicoherentRestrictCompι U).symm (quasicoherentPushforwardCompιIso U.ι).symm
 
-/-- **The derived adjunction `j^* ⊣ Φ` on quasi-coherent modules**, [Stacks, Tag 09T5] for the
-adjunction `DCAG.DerivedQCoh.quasicoherentRestrictPushforwardAdjunction`: restriction is exact,
-so the functor it induces on derived categories is left adjoint to the total right derived functor
-of direct image. -/
+/-- **Restriction is left adjoint to derived pushforward on `D(QCoh)`** (see also [Stacks, Tag
+09T5]). -/
 def derivedQuasicoherentRestrictPushforwardAdjunction :
     (quasicoherentRestrict U).mapDerivedCategory ⊣ derivedQuasicoherentPushforward U.ι :=
   DCAG.SmallDerivedCategory.derivedAdjunction (quasicoherentRestrictPushforwardAdjunction U)
     (Iso.refl _) (derivedQuasicoherentPushforwardUnit U.ι)
     (exists_quasiIso_isKInjective_quasicoherentModules U.toScheme)
 
-/-- **`Φ` is fully faithful.** Direct image on quasi-coherent modules is fully faithful along an
-open immersion, so the counit of
-`DCAG.DerivedQCoh.quasicoherentRestrictPushforwardAdjunction` is invertible and
-`DCAG.SmallDerivedCategory.isIso_derivedAdjunction_counit` passes that to the derived
-adjunction. -/
+/-- **The derived pushforward `D(QCoh(𝒪_U)) ⥤ D(QCoh(𝒪_X))` from an open subscheme is fully
+faithful.** -/
 theorem fullyFaithful_derivedQuasicoherentPushforward :
     Nonempty (derivedQuasicoherentPushforward U.ι).FullyFaithful := by
   obtain ⟨ff⟩ := fullyFaithful_quasicoherentPushforward U.ι
@@ -467,18 +421,17 @@ theorem fullyFaithful_derivedQuasicoherentPushforward :
       (exists_quasiIso_isKInjective_quasicoherentModules U.toScheme)
   exact ⟨(derivedQuasicoherentRestrictPushforwardAdjunction U).fullyFaithfulROfIsIsoCounit⟩
 
-/-- **Restriction of quasi-coherent modules, after the derived inclusions, is restriction of all
-modules.** For an open subscheme `U ⊆ X` the square
+/-- **Restriction commutes with the functors induced by the inclusion of the quasi-coherent
+modules**: for `U ⊆ X` open the square
 
 ```
-D(QCoh(𝒪_X)) --j^*--> D(QCoh(𝒪_U))
-     | ι                   | ι
-     v                     v
-   D(𝒪_X)   --j^*-->     D(𝒪_U)
+D(QCoh(𝒪_X)) ----> D(QCoh(𝒪_U))
+     |                  |
+     v                  v
+  D(𝒪_X) ----------> D(𝒪_U)
 ```
 
-commutes, because `DCAG.DerivedQCoh.quasicoherentRestrictCompι` commutes already before
-deriving and deriving an exact functor commutes with composition. -/
+commutes. -/
 def derivedQuasicoherentRestrictCompι :
     (quasicoherentRestrict U).mapDerivedCategory ⋙
         (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).ι.mapDerivedCategory ≅

@@ -2,32 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/Tensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
-public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf
 
 /-!
 # Tensor products of presheaves of modules in independent universes
 
-For a presheaf of commutative rings `O`, the objectwise tensor product of two presheaves of
-`O`-modules whose factors live in independent universes, and the curried bifunctor it defines,
-which is additive in each variable.
+Let `O` be a presheaf of commutative rings on a category.
 
 ## Main definitions
 
-* `PresheafOfModules.tensorObj`: The objectwise tensor product `F ⊗ G`.
-* `PresheafOfModules.tensorHom`: The objectwise tensor product of two morphisms.
-* `PresheafOfModules.tensorBifunctor`: The curried bifunctor `F, G ↦ F ⊗ G`.
+* `PresheafOfModules.tensorObj`: the objectwise tensor product of two presheaves of modules.
+* `PresheafOfModules.tensorHom`: the tensor product of two morphisms.
+* `PresheafOfModules.tensorBifunctor`: the tensor product as a bifunctor.
 
 ## Main results
 
-* `PresheafOfModules.tensorBifunctor_additive`: `tensorBifunctor` is additive in the first
-  variable.
-* `PresheafOfModules.tensorBifunctor_obj_additive`: `tensorBifunctor` is additive in the second
-  variable.
+* `PresheafOfModules.tensorBifunctor_additive`, `PresheafOfModules.tensorBifunctor_obj_additive`:
+  the bifunctor is additive in both variables.
 -/
 
 @[expose] public section
@@ -46,9 +42,8 @@ variable {R S : Type w} [CommRing R] [CommRing S] (φ : R →+* S)
   {M' : Type z} [AddCommGroup M'] [Module S M']
   {N' : Type z₁} [AddCommGroup N'] [Module S N']
 
-/-- A pair of semilinear maps along a ring homomorphism `φ : R →+* S` induces a map
-`M ⊗[R] N ⟶ M' ⊗[S] N'` which is `R`-linear for the `R`-module structure on the target
-obtained by restriction of scalars along `φ`. -/
+/-- The map `M ⊗ N ⟶ M' ⊗ N'` of two semilinear maps along `φ : R →+* S`, the tensor products over
+`R` and `S`. -/
 noncomputable def tensorRestrictMap (u : M →ₛₗ[φ] M') (v : N →ₛₗ[φ] N') :
     ModuleCat.of R (M ⊗[R] N) ⟶
       (ModuleCat.restrictScalars φ).obj (ModuleCat.of S (M' ⊗[S] N')) :=
@@ -108,8 +103,8 @@ section MapApply
 variable {R : Cᵒᵖ ⥤ RingCat.{w}} (M : PresheafOfModules.{z} R)
 
 /-- The restriction map of `M` along an identity morphism fixes every section. -/
-lemma map_id_apply (X : Cᵒᵖ) (x : M.obj X) : M.map (𝟙 X) x = x := by
-  rw [M.map_id]; rfl
+lemma map_id_apply (X : Cᵒᵖ) (x : M.obj X) : M.map (𝟙 X) x = x :=
+  ConcreteCategory.congr_hom (M.map_id X) x
 
 /-- Restricting a section along an identity morphism leaves it unchanged. -/
 @[simp]
@@ -140,9 +135,7 @@ noncomputable instance commRingObjForget₂ (X : Cᵒᵖ) :
     CommRing ((O ⋙ forget₂ CommRingCat RingCat).obj X) :=
   inferInstanceAs (CommRing (O.obj X))
 
-/-- The objectwise tensor product of two presheaves of modules over a presheaf of commutative
-rings, the two factors living in module universes independent of each other and of the universe of
-the ring. -/
+/-- The objectwise tensor product of two presheaves of modules, in independent universes. -/
 noncomputable def tensorObj (F : PresheafOfModules.{z} (O ⋙ forget₂ _ RingCat))
     (G : PresheafOfModules.{z₁} (O ⋙ forget₂ _ RingCat)) :
     PresheafOfModules.{max z z₁} (O ⋙ forget₂ CommRingCat RingCat) where
@@ -152,13 +145,13 @@ noncomputable def tensorObj (F : PresheafOfModules.{z} (O ⋙ forget₂ _ RingCa
   map_id X := by
     refine ModuleCat.hom_ext (TensorProduct.ext (LinearMap.ext fun x ↦ LinearMap.ext fun y ↦ ?_))
     change ModuleCat.tensorRestrictMap _ _ _ (x ⊗ₜ y) = _
-    rw [ModuleCat.tensorRestrictMap_tmul, restrictₛₗ_id_apply, restrictₛₗ_id_apply]
-    rfl
+    rw [ModuleCat.tensorRestrictMap_tmul, restrictₛₗ_id_apply]
+    exact congrArg _ (restrictₛₗ_id_apply ..)
   map_comp f g := by
     refine ModuleCat.hom_ext (TensorProduct.ext (LinearMap.ext fun x ↦ LinearMap.ext fun y ↦ ?_))
     change ModuleCat.tensorRestrictMap _ _ _ (x ⊗ₜ y) = _
-    rw [ModuleCat.tensorRestrictMap_tmul, restrictₛₗ_comp_apply, restrictₛₗ_comp_apply]
-    rfl
+    rw [ModuleCat.tensorRestrictMap_tmul, restrictₛₗ_comp_apply]
+    exact congrArg _ (restrictₛₗ_comp_apply ..)
 
 variable {F : PresheafOfModules.{z} (O ⋙ forget₂ CommRingCat RingCat)}
   {G : PresheafOfModules.{z₁} (O ⋙ forget₂ CommRingCat RingCat)}
@@ -251,8 +244,7 @@ lemma tensorHom_id (left : PresheafOfModules.{z} (O ⋙ forget₂ CommRingCat Ri
     (right : PresheafOfModules.{z₁} (O ⋙ forget₂ CommRingCat RingCat)) :
     tensorHom (𝟙 left) (𝟙 right) = 𝟙 (tensorObj left right) := by
   refine tensorObj_hom_ext fun sectionObj leftSection rightSection ↦ ?_
-  rw [tensorHom_tmul]
-  rfl
+  exact (tensorHom_tmul ..)
 
 /-- The tensor product of morphisms is compatible with composition. -/
 @[simp]
@@ -268,20 +260,17 @@ lemma tensorHom_comp
       (Hom.app (tensorHom leftHom rightHom) sectionObj (leftSection ⊗ₜ rightSection)) =
     Hom.app (tensorHom (leftHom ≫ leftHom') (rightHom ≫ rightHom')) sectionObj
       (leftSection ⊗ₜ rightSection)
-  rw [tensorHom_tmul, tensorHom_tmul, tensorHom_tmul]
   rfl
 
 /-- Sections of a sum of morphisms of presheaves of modules are sums of sections. -/
 private lemma app_add_apply {R : Cᵒᵖ ⥤ RingCat.{w}} {M N : PresheafOfModules.{z} R}
     (u u' : M ⟶ N) (X : Cᵒᵖ) (x : M.obj X) :
     Hom.app (u + u') X x = Hom.app u X x + Hom.app u' X x := by
-  rw [add_app]
   rfl
 
 /-- The zero morphism of presheaves of modules sends every section to zero. -/
 private lemma app_zero_apply {R : Cᵒᵖ ⥤ RingCat.{w}} {M N : PresheafOfModules.{z} R}
     (X : Cᵒᵖ) (x : M.obj X) : Hom.app (0 : M ⟶ N) X x = 0 := by
-  rw [zero_app]
   rfl
 
 /-- The objectwise tensor product of morphisms is additive in the first factor. -/
@@ -314,8 +303,7 @@ theorem tensorHom_zero_right (leftHom : F ⟶ F') : tensorHom leftHom (0 : G ⟶
   exact (app_zero_apply (M := tensorObj F G) (N := tensorObj F' G') X _).symm
 
 variable (O) in
-/-- The objectwise tensor product of presheaves of modules, as a curried bifunctor whose two
-factors live in independent universes. -/
+/-- The objectwise tensor product of presheaves of modules, as a bifunctor. -/
 noncomputable def tensorBifunctor :
     PresheafOfModules.{z} (O ⋙ forget₂ CommRingCat RingCat) ⥤
       PresheafOfModules.{z₁} (O ⋙ forget₂ CommRingCat RingCat) ⥤

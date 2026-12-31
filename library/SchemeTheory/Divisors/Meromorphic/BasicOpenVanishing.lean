@@ -2,26 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Meromorphic/BasicOpenVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
-public import Mathlib.Topology.Sheaves.LocallySurjective
-public import Mathlib.Topology.Sheaves.Sheafify
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.Meromorphic.TotalQuotientFraction
 
 /-!
-# Vanishing of meromorphic sections on a basic open
-
-On a quasi-compact open of a scheme, a meromorphic function that vanishes on the basic open
-defined by a regular function there is annihilated by a power of that function.
+# Regular functions as meromorphic functions
 
 ## Main results
 
-* `AlgebraicGeometry.toTotalQuotientSheaf_app_injective`: the canonical map from the structure
-  sheaf to the sheaf of total quotient rings is injective on sections.
+* `AlgebraicGeometry.toTotalQuotientSheaf_app_injective`: the map from the structure sheaf to the
+  sheaf of meromorphic functions is injective on sections.
 
 ## References
 

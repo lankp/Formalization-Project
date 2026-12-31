@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.CategoryTheory.Abelian.Refinements
 public import Mathlib.Algebra.Category.ModuleCat.Injective
 public import Mathlib.Algebra.Category.ModuleCat.Simple
 public import Mathlib.CategoryTheory.ObjectProperty.Equivalence

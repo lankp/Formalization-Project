@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsFactorCoproduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.ConstructionsOfSchemes.MeromorphicGenericPointDecomposition.Quasicoherent
 public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
 public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
 public import Preliminaries.ModulesOnSites.Sheaf.RingSheafProductFactorLimit
@@ -99,7 +103,7 @@ every object of the site.  This is `DCAG.SheafOfModules.overFunctor_preservesCol
 left adjointness of the pushforward along `CategoryTheory.Over.forget`; the instance
 `DCAG.SheafOfModules.FiniteTypeKernel.preservesColimitsOverFunctor` is not usable here, since
 it assumes the site has binary products, which a general site has not.  With it in force the
-small-shape limit preservation `DCAG.SheafOfModules.FiniteTypeKernel.preservesLimitOverFunctor`
+small-shape limit preservation `DCAG.SheafOfModules.FiniteTypeKernel.preservesLimit_overFunctor`
 is available too, and those two are what carry the comparison morphism to a slice. -/
 @[sga "4 IV 11.2.2" "partial"]
 local instance preservesColimitsOfSize_overFunctor (V : X.C) :

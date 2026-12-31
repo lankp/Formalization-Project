@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/UniverseLiftInjective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,66 +10,30 @@ public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.Algebra.Category.Grp.EpiMono
 public import Mathlib.Algebra.Category.Grp.Ulift
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
 public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
 public import Mathlib.CategoryTheory.Sites.Abelian
-public import Mathlib.CategoryTheory.Sites.Limits
-public import Mathlib.CategoryTheory.Sites.Whiskering
 
 /-!
 # The universe lift of an injective abelian sheaf is injective
 
-Raising the universe of all groups of sections of a sheaf of abelian groups is the functor
-`CategoryTheory.sheafCompose J AddCommGrpCat.uliftFunctor`. This file shows that it carries
-injective objects to injective objects.
-
-## Main results
-
-* `DCAG.Sheaves.UniverseLift.exists_uliftDescent`: **a monomorphism into the universe lift of
-  an abelian sheaf is the universe lift of a monomorphism of abelian sheaves in the smaller
-  universe**, canonically so.
-* `DCAG.Sheaves.UniverseLift.injective_uliftSheafFunctor_obj` and
-  `DCAG.Sheaves.UniverseLift.preservesInjectiveObjects_uliftSheafFunctor`: **the universe lift
-  of an injective abelian sheaf is injective**, given a separator of the larger sheaf category
-  which is itself a universe lift.
+The universe lift of abelian sheaves is
+`CategoryTheory.sheafCompose J AddCommGrpCat.uliftFunctor`. A subsheaf of a universe lift is a
+universe lift, so Baer's criterion at a separator that is a universe lift shows that the functor
+preserves injective objects.
 
 ## Main definitions
 
-* `DCAG.Sheaves.UniverseLift.uliftSheafFunctor`: the universe lift on abelian sheaves.
-* `DCAG.Sheaves.UniverseLift.uliftDescent`: for a map `α : S ⟶ Y ⋙ uliftFunctor` of presheaves
-  of abelian groups which is injective on sections, the presheaf in the smaller universe formed
-  by the images of the sections of `S` inside the sections of `Y`.
+* `DCAG.Sheaves.UniverseLift.uliftSheafFunctor`: the universe lift of abelian sheaves.
+* `DCAG.Sheaves.UniverseLift.uliftDescent`: for `α : S ⟶ Y ⋙ uliftFunctor`, the presheaf of the
+  images of the sections of `S` in the sections of `Y`.
 
-## Implementation notes
+## Main results
 
-The usual way to see that a functor preserves injectives is to exhibit it as the right adjoint of
-an exact functor, and that is unavailable here: the universe lift has no left adjoint, since the
-dual of a group in the larger universe need not be small. What replaces it is Baer's criterion in
-the form `CategoryTheory.IsGrothendieckAbelian.generatingMonomorphisms_rlp`: in a Grothendieck
-abelian category it is enough to solve the extension problem along the inclusions of the
-subobjects of a single separator.
-
-That reduction is what makes the lift accessible, because of `exists_uliftDescent`: a subsheaf of
-a universe lift is again a universe lift. A monomorphism of sheaves is injective on sections, so
-the sections of a subobject of `(Y ⋙ uliftFunctor)` are in bijection with a subgroup of the
-sections of `Y`, which lives in the smaller universe on the nose -- no shrinking is needed, the
-subgroup `uliftDescentSubgroup` is the image of the map on sections. The sheaf condition descends
-because the universe lift is fully faithful, hence reflects limits.
-
-So an extension problem along the inclusion of a subobject of a lifted separator is the universe
-lift of an extension problem in the smaller universe, where injectivity of the coefficient sheaf
-solves it; full faithfulness of the lift carries the solution back.
-
-**Why the separator is a hypothesis.** The transport above is available only for a monomorphism
-whose target is itself a universe lift, so Baer's criterion has to be applied at a separator which
-is one, and nothing here produces such a separator: the separator that
-`CategoryTheory.Sheaf.hasSeparator` supplies is a coproduct over the objects of the site of
-sheafified free presheaves, and exhibiting it as a universe lift needs the lift to commute with
-sheafification and with that coproduct, hence needs the site to be small relative to the smaller
-coefficient universe. That is not a defect of the route: the regime where the hypothesis fails is
-the regime where `Sheaf J AddCommGrpCat.{t}` is not a Grothendieck abelian category, so it has no
-known injective objects to lift in the first place.
+* `DCAG.Sheaves.UniverseLift.exists_uliftDescent`: a monomorphism into the universe lift of an
+  abelian sheaf is the universe lift of a monomorphism.
+* `DCAG.Sheaves.UniverseLift.preservesInjectiveObjects_uliftSheafFunctor`: the universe lift
+  preserves injective objects if some universe lift is a separator.
 -/
 
 @[expose] public noncomputable section
@@ -88,8 +52,7 @@ section Presheaves
 variable {Y : Cᵒᵖ ⥤ AddCommGrpCat.{t}} {S : Cᵒᵖ ⥤ AddCommGrpCat.{max t s}}
   (α : S ⟶ Y ⋙ AddCommGrpCat.uliftFunctor.{s, t})
 
-/-- The map on sections of `α : S ⟶ Y ⋙ uliftFunctor` with the universe lift of its target
-removed. -/
+/-- The map on sections of `α : S ⟶ Y ⋙ uliftFunctor`, with values in the sections of `Y`. -/
 def uliftDescentHom (U : Cᵒᵖ) : S.obj U →+ Y.obj U :=
   (AddEquiv.ulift (α := (Y.obj U : Type t))).toAddMonoidHom.comp (α.app U).hom
 
@@ -103,7 +66,7 @@ lemma uliftDescentHom_naturality {U V : Cᵒᵖ} (f : U ⟶ V) (x : S.obj U) :
     uliftDescentHom α V (S.map f x) = Y.map f (uliftDescentHom α U x) :=
   congrArg ULift.down (ConcreteCategory.congr_hom (α.naturality f) x)
 
-/-- The sections of `S` realised as a subgroup of the sections of `Y`. -/
+/-- The image of the sections of `S` in the sections of `Y`. -/
 def uliftDescentSubgroup (U : Cᵒᵖ) : AddSubgroup (Y.obj U) := (uliftDescentHom α U).range
 
 /-- The restriction maps of `Y` carry the subgroups `uliftDescentSubgroup α` into each other. -/
@@ -112,8 +75,7 @@ lemma uliftDescentSubgroup_mem {U V : Cᵒᵖ} (f : U ⟶ V) {y : Y.obj U}
   obtain ⟨x, rfl⟩ := hy
   exact ⟨S.map f x, uliftDescentHom_naturality α f x⟩
 
-/-- The presheaf of abelian groups in the smaller universe whose universe lift is `S`, when `α`
-is injective on sections: the subgroups of sections of `Y` cut out by `α`. -/
+/-- The presheaf of the images of the sections of `S` in the sections of `Y`. -/
 def uliftDescent : Cᵒᵖ ⥤ AddCommGrpCat.{t} where
   obj U := AddCommGrpCat.of (uliftDescentSubgroup α U)
   map {U _} f := AddCommGrpCat.ofHom
@@ -132,9 +94,7 @@ def uliftDescent : Cᵒᵖ ⥤ AddCommGrpCat.{t} where
 /-- The inclusion of `uliftDescent α` into `Y`. -/
 def uliftDescentInclusion : uliftDescent α ⟶ Y where
   app U := AddCommGrpCat.ofHom (uliftDescentSubgroup α U).subtype
-  naturality _ _ _ := by
-    ext x
-    rfl
+  naturality _ _ _ := rfl
 
 /-- The inclusion of `uliftDescent α` into `Y` is injective on sections. -/
 lemma uliftDescentInclusion_injective (U : Cᵒᵖ) :
@@ -148,21 +108,21 @@ include hα
 lemma uliftDescentHom_injective (U : Cᵒᵖ) : Function.Injective (uliftDescentHom α U) :=
   fun _ _ h ↦ hα U (ULift.down_injective h)
 
-/-- The sections of `S` are the universe lift of the subgroup `uliftDescentSubgroup α`. -/
+/-- If `α` is injective on sections, then the sections of `S` are the universe lift of those of
+`uliftDescent α`. -/
 def uliftDescentEquiv (U : Cᵒᵖ) :
     (S.obj U : Type (max t s)) ≃+
       ((uliftDescent α ⋙ AddCommGrpCat.uliftFunctor.{s, t}).obj U) :=
   (AddMonoidHom.ofInjective (uliftDescentHom_injective α hα U)).trans
     (AddEquiv.ulift (α := (uliftDescentSubgroup α U : Type t))).symm
 
-/-- `S` is the universe lift of `uliftDescent α`. -/
+/-- If `α` is injective on sections, then `S` is the universe lift of `uliftDescent α`. -/
 def uliftDescentIso : S ≅ uliftDescent α ⋙ AddCommGrpCat.uliftFunctor.{s, t} :=
   NatIso.ofComponents (fun U ↦ (uliftDescentEquiv α hα U).toAddCommGrpIso) fun f ↦ by
     ext x
     exact ULift.down_injective (Subtype.ext (uliftDescentHom_naturality α f x))
 
-/-- The isomorphism `uliftDescentIso α hα` followed by the universe lift of
-`uliftDescentInclusion α` is `α`. -/
+/-- The isomorphism `uliftDescentIso α hα` followed by the universe lift of the inclusion is `α`. -/
 lemma uliftDescentIso_hom_comp :
     (uliftDescentIso α hα).hom ≫
         Functor.whiskerRight (uliftDescentInclusion α)
@@ -182,7 +142,8 @@ section Sheaves
 
 variable (J : GrothendieckTopology C)
 
-/-- The universe lift of abelian sheaves: raising the universe of all groups of sections. -/
+/-- The universe lift of abelian sheaves. It is an abbreviation, so that the lemmas and instances
+for `sheafCompose` apply. -/
 abbrev uliftSheafFunctor :
     Sheaf J AddCommGrpCat.{t} ⥤ Sheaf J AddCommGrpCat.{max t s} :=
   sheafCompose J AddCommGrpCat.uliftFunctor.{s, t}
@@ -191,8 +152,8 @@ abbrev uliftSheafFunctor :
 def fullyFaithfulUliftSheafFunctor : (uliftSheafFunctor.{s, t} J).FullyFaithful :=
   fullyFaithfulSheafCompose J AddCommGrpCat.uliftFunctorFullyFaithful
 
-/-- **A monomorphism into the universe lift of an abelian sheaf is the universe lift of a
-monomorphism of abelian sheaves in the smaller universe.** -/
+/-- A monomorphism into the universe lift of an abelian sheaf is the universe lift of a monomorphism
+of abelian sheaves. -/
 theorem exists_uliftDescent {Y : Sheaf J AddCommGrpCat.{t}}
     {S : Sheaf J AddCommGrpCat.{max t s}} (i : S ⟶ (uliftSheafFunctor.{s} J).obj Y) [Mono i] :
     ∃ (S' : Sheaf J AddCommGrpCat.{t}) (i' : S' ⟶ Y) (_ : Mono i')
@@ -217,8 +178,8 @@ variable [HasSheafify J AddCommGrpCat.{max t s}]
   [IsGrothendieckAbelian.{z} (Sheaf J AddCommGrpCat.{max t s})]
   {G : Sheaf J AddCommGrpCat.{t}}
 
-/-- **The universe lift of an injective abelian sheaf is injective**, provided the larger sheaf
-category has a separator which is itself a universe lift. -/
+/-- The universe lift of an injective abelian sheaf is injective if some universe lift is a
+separator. -/
 theorem injective_uliftSheafFunctor_obj
     (hG : IsSeparator ((uliftSheafFunctor.{s} J).obj G))
     (I : Sheaf J AddCommGrpCat.{t}) [Injective I] :
@@ -240,8 +201,8 @@ theorem injective_uliftSheafFunctor_obj
     Arrow.isoMk e (Iso.refl _) (he.trans (Category.comp_id _).symm)
   exact (HasLiftingProperty.iff_of_arrow_iso_left e' _).1 key
 
-/-- **The universe lift of abelian sheaves preserves injective objects**, provided the larger
-sheaf category has a separator which is itself a universe lift. -/
+/-- The universe lift of abelian sheaves preserves injective objects if some universe lift is a
+separator. -/
 theorem preservesInjectiveObjects_uliftSheafFunctor
     (hG : IsSeparator ((uliftSheafFunctor.{s} J).obj G)) :
     (uliftSheafFunctor.{s, t} J).PreservesInjectiveObjects where
@@ -250,5 +211,3 @@ theorem preservesInjectiveObjects_uliftSheafFunctor
 end Sheaves
 
 end DCAG.Sheaves.UniverseLift
-
-end

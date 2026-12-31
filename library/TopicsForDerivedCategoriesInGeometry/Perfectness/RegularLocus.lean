@@ -43,8 +43,6 @@ open DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] AlgebraicSpace.isTriangulated_dbCoh
   Affine.isNoetherianRing_globalSections
 
@@ -95,7 +93,7 @@ theorem isOpen_regularLocus_of_exists_triangEnvelope_singleton_eq
   have hN := Affine.isNoetherianSpace_space T
   obtain ⟨G, hG⟩ := h
   -- `Ls^*` is essentially dense, so `Ls^*G` is a classical generator
-  let : (pull s).CommShift ℤ := commShift_smallEtaleDerivedModulePullback B S hS s
+  let : (pull s).CommShift ℤ := instCommShiftSmallEtaleDerivedModulePullback B S hS s
   have : (pull s).IsTriangulated := isTriangulated_smallEtaleDerivedModulePullback B S hS s
   have hle := le_triangEnvelope_singleton_obj (pull s) (Q := DbCoh (Affine.space T)) hG.ge
     fun M hM ↦ AlgebraicSpace.exists_dbCoh_nonempty_retract_pull hN hX s het
@@ -111,7 +109,7 @@ theorem isOpen_regularLocus_of_exists_triangEnvelope_singleton_eq
   have ho := (isOpen_regularLocus_yonedaSpace_iff T).2
     (isJ1_of_exists_triangEnvelope_singleton_eq T ⟨_, hG'⟩)
   rw [← image_ptsMap_regularLocus s het
-    ((surjective_iff_surjective_pointsMap B S hS X.1 X.2 T c).1 hsurj)]
+    ((presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 T c).1 hsurj)]
   exact isOpenMap_pointsMap_of_isEtale B S hS c (isAlgebraicSpace_yoneda B S hS T) X.2 het _ ho
 
 end DCAG.Perfectness

@@ -2,57 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/Colimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.Grp.AB
-public import Mathlib.Algebra.Category.Grp.EpiMono
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.FunctorCategory
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
 public import Mathlib.CategoryTheory.Adjunction.Additive
-public import Mathlib.CategoryTheory.Limits.Types.Equalizers
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
 public import Mathlib.CategoryTheory.Preadditive.LeftExact
-public import Mathlib.CategoryTheory.Sites.Abelian
 import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Limits and colimits of sheaves of modules
 
-Sheaves of modules over a sheaf of rings have all limits and all colimits, the forgetful
-functor to sheaves of abelian groups preserves both, the category is abelian, and its
-filtered colimits are exact.
+Sheaves of modules over a sheaf of rings have all limits and colimits and form an abelian category
+with exact filtered colimits. The forgetful functor to sheaves of abelian groups preserves limits
+and colimits.
 
 ## Main results
 
-* `SheafOfModules.hasLimitsOfSize` and
-  `SheafOfModules.instHasColimitsOfSizeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf`
-  give the existence of limits and of colimits.
-* `AlgebraicGeometry.SheafOfModules.hasSheafify_of_locallyBijective`: weak sheafification of
-  abelian presheaves is left exact when the maps it inverts are exactly the locally bijective
-  ones.
-* `AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules`: the abelian category
-  structure, with the module, ring and site universes independent.
+* `AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules`: sheaves of modules form an abelian
+  category.
 * `AlgebraicGeometry.SheafOfModules.instAB5SheafOfModules`: filtered colimits are exact.
-* `AlgebraicGeometry.SheafOfModules.toSheaf_preservesLimits` and
-  `AlgebraicGeometry.SheafOfModules.toSheaf_preservesColimits`: the canonical,
-  diagram-natural compatibility of the forgetful functor with limits and with colimits.
-
-## Implementation notes
-
-The results are stated for sheaves of modules over an arbitrary sheaf of rings, which
-includes the sheaf of rings underlying a ringed topos. Existence of limits and of colimits
-is taken from Mathlib. The local-bijectivity hypothesis makes weak sheafification left exact:
-the map between the kernels of a locally bijective square is itself locally bijective. This
-supplies `HasSheafify` without a size restriction on the site, and hence the abelian
-structure. Exactness of filtered colimits descends from presheaves along this left exact
-reflection; no separator or small-site hypothesis is needed. Preservation by
-`SheafOfModules.toSheaf` expresses the canonical comparison isomorphisms with limits and
-colimits of abelian sheaves, including their naturality in the diagram. Diagram objects lie
-in the module universe `v`, as in the pointwise existence construction; the larger hom
-universe of the sheaf category does not enlarge this bound.
+* `AlgebraicGeometry.SheafOfModules.toSheaf_preservesLimits`,
+  `AlgebraicGeometry.SheafOfModules.toSheaf_preservesColimits`: the forgetful functor preserves
+  limits and colimits.
+* `AlgebraicGeometry.SheafOfModules.hasSheafify_of_locallyBijective`: the sheafification of
+  presheaves of abelian groups is left exact if the morphisms it inverts are the locally bijective
+  ones.
 
 ## References
 
@@ -75,7 +55,7 @@ section Abelian
 
 variable {C : Type u'} [Category.{v'} C] {J : GrothendieckTopology C}
 
-/-- A section of an abelian presheaf killed by a map lifts to the kernel of that map. -/
+/-- A section that a morphism of presheaves of abelian groups sends to zero lifts to the kernel. -/
 private lemma kernel_app_lift {P Q : Cᵒᵖ ⥤ AddCommGrpCat.{v}} (f : P ⟶ Q)
     (X : Cᵒᵖ) (x : P.obj X) (hx : f.app X x = 0) :
     ∃ y : (kernel f).obj X, (kernel.ι f).app X y = x := by
@@ -83,8 +63,8 @@ private lemma kernel_app_lift {P Q : Cᵒᵖ ⥤ AddCommGrpCat.{v}} (f : P ⟶ Q
   exact (Types.unique_of_type_equalizer _ _
     (isLimitForkMapOfIsLimit E (kernel.condition f) (kernelIsKernel f)) x hx).exists
 
-/-- The map induced on kernels by a commuting square whose left edge is locally bijective
-and whose right edge is locally injective is itself locally bijective. -/
+/-- In a commutative square of presheaves of abelian groups, the map of kernels is locally bijective
+if the map of sources is and the map of targets is locally injective. -/
 private lemma kernel_map_locallyBijective
     {P Q P' Q' : Cᵒᵖ ⥤ AddCommGrpCat.{v}} (f : P ⟶ Q) (g : P' ⟶ Q')
     (a : P ⟶ P') (b : Q ⟶ Q') (h : f ≫ b = a ≫ g)
@@ -98,9 +78,7 @@ private lemma kernel_map_locallyBijective
   · have : Presheaf.IsLocallyInjective J (kernel.ι f) :=
       Presheaf.isLocallyInjective_of_injective J _ fun X ↦
         (AddCommGrpCat.mono_iff_injective _).mp inferInstance
-    have : Presheaf.IsLocallyInjective J (k ≫ kernel.ι g) := by
-      rw [fac]
-      infer_instance
+    have : Presheaf.IsLocallyInjective J (k ≫ kernel.ι g) := fac ▸ inferInstance
     exact Presheaf.isLocallyInjective_of_isLocallyInjective J k (kernel.ι g)
   · constructor
     intro X x
@@ -123,13 +101,12 @@ private lemma kernel_map_locallyBijective
     have hk := ConcreteCategory.congr_hom (NatTrans.congr_app fac (op Z)) z
     dsimp at hk
     rw [hk, hz', NatTrans.naturality_apply, hy]
-    simp only [NatTrans.naturality_apply, op_comp, Functor.map_comp,
-      ConcreteCategory.comp_apply]
+    simp only [NatTrans.naturality_apply, op_comp, Functor.map_comp, ConcreteCategory.comp_apply]
 
 variable [HasWeakSheafify J AddCommGrpCat.{v}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{v}]
 
-/-- Weak sheafification of abelian presheaves preserves the kernel of any map. -/
+/-- The weak sheafification of presheaves of abelian groups preserves kernels. -/
 private theorem preservesKernel_sheafification
     [(presheafToSheaf J AddCommGrpCat.{v}).Additive]
     {P Q : Cᵒᵖ ⥤ AddCommGrpCat.{v}} (f : P ⟶ Q) :
@@ -159,8 +136,8 @@ private theorem preservesKernel_sheafification
   have : IsIso (kernelComparison f L) := (J.W_sheafToPresheaf_map_iff_isIso _).mp this
   exact PreservesKernel.of_iso_comparison L f
 
-/-- Weak sheafification of abelian presheaves is left exact when its inverted
-maps are precisely the locally bijective maps. -/
+/-- The weak sheafification of presheaves of abelian groups is left exact if the morphisms it
+inverts are the locally bijective ones. -/
 theorem hasSheafify_of_locallyBijective : HasSheafify J AddCommGrpCat.{v} := by
   let L := presheafToSheaf J AddCommGrpCat.{v}
   have : L.Additive := (sheafificationAdjunction J AddCommGrpCat).left_adjoint_additive
@@ -173,8 +150,7 @@ theorem hasSheafify_of_locallyBijective : HasSheafify J AddCommGrpCat.{v} := by
   have : PreservesFiniteLimits L := L.preservesFiniteLimits_of_preservesKernels
   exact HasSheafify.mk' J AddCommGrpCat (sheafificationAdjunction J AddCommGrpCat)
 
-/-- Sheaves of modules form an abelian category, with the module, ring, and
-site universes independent. -/
+/-- Sheaves of modules over a sheaf of rings form an abelian category. -/
 @[sga "4 II 6.7"]
 noncomputable instance (priority := 100) instAbelianSheafOfModules (R : Sheaf J RingCat.{u}) :
     Abelian (_root_.SheafOfModules.{v} R) := by
@@ -199,8 +175,7 @@ end Abelian
 variable {C : Type u'} [Category.{v'} C] {J : GrothendieckTopology C}
   (R : Sheaf J RingCat.{u})
 
-/-- Forgetting a sheaf of modules to an abelian sheaf preserves all limits
-indexed by diagram objects in the module universe. -/
+/-- The forgetful functor from sheaves of modules to sheaves of abelian groups preserves limits. -/
 @[stacks 03DB "forgetful functor preserves limits"]
 theorem toSheaf_preservesLimits :
     PreservesLimitsOfSize.{max u' v, v} (_root_.SheafOfModules.toSheaf.{v} R) where
@@ -212,8 +187,8 @@ theorem toSheaf_preservesLimits :
     exact preservesLimitsOfShape_of_reflects_of_preserves
       (_root_.SheafOfModules.toSheaf R) (sheafToPresheaf J AddCommGrpCat)
 
-/-- Sheafifying a diagram of presheaves of modules and then forgetting to abelian sheaves
-preserves its colimit. -/
+/-- The sheafification of presheaves of modules, followed by the forgetful functor to sheaves of
+abelian groups, preserves colimits. -/
 private theorem sheafifyToSheaf_preservesColimit {K : Type v} [Category.{w'} K]
     (R : Sheaf J RingCat.{u})
     [HasWeakSheafify J AddCommGrpCat.{v}]
@@ -224,8 +199,8 @@ private theorem sheafifyToSheaf_preservesColimit {K : Type v} [Category.{w'} K]
   (preservesColimit_iff_of_natIso P
     (PresheafOfModules.sheafificationCompToSheaf (𝟙 R.obj))).mpr inferInstance
 
-/-- Forgetting a sheaf of modules to an abelian sheaf preserves the colimit of a single
-diagram. -/
+/-- The forgetful functor from sheaves of modules to sheaves of abelian groups preserves the colimit
+of a diagram. -/
 private theorem toSheaf_preservesColimit_aux {K : Type v} [Category.{w'} K]
     (R : Sheaf J RingCat.{u})
     [HasWeakSheafify J AddCommGrpCat.{v}]
@@ -244,7 +219,8 @@ private theorem toSheaf_preservesColimit_aux {K : Type v} [Category.{w'} K]
       (isColimitOfPreserves (S ⋙ _root_.SheafOfModules.toSheaf.{v} R) (colimit.isColimit P))
   exact preservesColimit_of_iso_diagram _ e.symm
 
-/-- Forgetting a sheaf of modules to an abelian sheaf preserves all colimits. -/
+/-- The forgetful functor from sheaves of modules to sheaves of abelian groups preserves colimits.
+-/
 @[stacks 03DB "forgetful functor preserves colimits"]
 theorem toSheaf_preservesColimits
     [HasWeakSheafify J AddCommGrpCat.{v}]

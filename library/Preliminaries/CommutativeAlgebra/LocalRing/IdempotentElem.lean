@@ -2,21 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/LocalRing/IdempotentElem.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.LocalRing.Basic
-public import Mathlib.Algebra.Group.Idempotent
 
 /-!
 # Idempotents of a local ring
 
-In a local ring the only idempotents are `0` and `1`.
-
 ## Main results
 
-* `IsLocalRing.isIdempotentElem_eq_zero_or_one`.
+* `IsLocalRing.isIdempotentElem_eq_zero_or_one`: the only idempotents of a local ring are `0` and
+  `1`.
 -/
 
 @[expose] public section

@@ -2,36 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/ComparisonSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.BridgeA.Basic
-public import Preliminaries.MoreOnAlgebra.MateReduction
 public import Preliminaries.MoreOnAlgebra.TensorMate
 
 /-!
-# Both transposes of the comparison square of Stacks 0E2A
+# Transposes of the isomorphism between two right adjoints
 
-`Dualizing.isIso_derivedHomBaseChange_app_of_isPerfect_of_mateSquare` reduces Stacks 0BZP, and
-`Dualizing.isIso_derivedHomBaseChange_app_of_flat_of_mateSquare` the flat case of Stacks 0BZM, to
-one equation: the restriction along `R' → A ⊗_R R'` of the base-change morphism of Stacks 0E29 is,
-under the two identifications `Dualizing.mateSourceIso` and `Dualizing.mateTargetIso`, the
-derived-Hom base-change morphism of Stacks 0E1X. This file transposes both sides of that equation
-under the tensor--Hom adjunction of Stacks 0A63 over `R'` and computes each transpose, so that the
-equation becomes a compatibility between the two projection formulas — one at `R → A`, one at
-`R' → A ⊗_R R'` — the lax monoidal structure map of derived base change, the base change of the
-algebra, and the comparison of Stacks 0661. Neither transpose mentions the morphism of
-Stacks 0E29, the morphism of Stacks 0E1X, or either bridge.
-
-The common mechanism is that both identifications are built from
-`Dualizing.derivedHomRestrictScalarsInternalHomIso`, which is an `Adjunction.rightAdjointUniq`;
-its transpose is therefore computed by `Adjunction.homEquiv_symm_rightAdjointUniq_hom_app`, and
-what comes out is the inverse of the identification of the *left* adjoints — the projection
-formula `Dualizing.derivedExtendRestrictScalarsTensorIso` — followed by the counit of derived
-extension of scalars and the evaluation counit of Stacks 0A70. All of that is carried out for an
-arbitrary derived tensor--Hom adjunction and an arbitrary pair of adjunctions, since none of it is
-particular to modules.
+For two right adjoints of one tensor functor, the transposes of the isomorphism between them are
+computed, alone and composed with other morphisms.
 
 ## Main results
 
@@ -45,23 +27,6 @@ particular to modules.
   form of the right-hand transpose, in which the internal-Hom comparison becomes the lax tensor
   comparison of
   `DCAG.DerivedHom.DerivedHomAdjunction.laxTensorOfHomMate`.
-
-## Implementation notes
-
-The two models of derived extension of scalars appearing in the bridges are arguments, so the
-statements below are not tied to the canonical model that
-`Dualizing.derivedHomRestrictScalarsInternalHomIsoCanonical`, hence `Dualizing.mateSourceIso` and
-`Dualizing.mateTargetIso`, happen to use; the conclusion of
-`Dualizing.restrictScalars_map_derivedHomBaseChange_app_eq_of_projectionCompatibility` is in the
-shape that `Dualizing.isIso_derivedHomBaseChange_app_of_comparison` consumes, which takes the two
-identifications as arguments, so no instantiation at the canonical model is needed.
-
-Source and target of several composites here are definitionally but not syntactically equal —
-`(d.homAt L).obj M` against `d.hom.obj (op L, M)`, `(d.tensorAt L).obj X` against
-`d.tensor.obj (X, L)`, and the `@[no_expose]` crossing of
-`DCAG.DerivedHom.derivedHomAdjunction`. Across such a crossing `rw` fails, because its
-motive is type-checked at `implicit` transparency; the steps below are therefore chained with
-`Eq.trans` and `congrArg`, which elaborate at default transparency.
 
 ## References
 
@@ -117,7 +82,7 @@ variable {R : Type uR} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{v} R)]
   {L : DerivedCategory (ModuleCat.{v} R)}
   (tensorIso : Ex ⋙ U ≅ d.tensorAt L)
 
-/-- **The transpose of a bridge isomorphism.** Let `Ex ⊣ U` and `U ⊣ Hm` be adjunctions and let
+/-- The transpose of a bridge isomorphism. Let `Ex ⊣ U` and `U ⊣ Hm` be adjunctions and let
 `tensorIso` identify `Ex ⋙ U` with the derived tensor product by a fixed object `L`. Then
 `Hm ⋙ U` is identified with the derived internal Hom out of `L` by uniqueness of right adjoints,
 and the transpose of that identification under the tensor--Hom adjunction is the inverse of
@@ -149,8 +114,8 @@ theorem tensorAt_map_comp_homEquiv_rightAdjointUniq_hom_app
     tensorIso.inv.naturality w]
   simp
 
-/-- **The transpose of a morphism into a bridge, transported along an identification of the
-tensor factor.** This is the shape in which the restricted morphism of Stacks 0E29 meets the
+/-- The transpose of a morphism into a bridge, transported along an identification of the
+tensor factor. This is the shape in which the restricted morphism of Stacks 0E29 meets the
 target identification of Stacks 0E2A: the hypothesis `hc` is the triangle identity defining that
 morphism. -/
 theorem homEquiv_map_comp_rightAdjointUniq_comp_hom_map
@@ -174,24 +139,24 @@ theorem homEquiv_map_comp_rightAdjointUniq_comp_hom_map
     congr 1
     simp
   refine Eq.trans (d.homEquiv_naturality_left (U.map τ) _) ?_
-  refine Eq.trans (congrArg (fun z => d.tensor.map ((U.map τ, 𝟙 Y) :
+  refine Eq.trans (congrArg (fun z ↦ d.tensor.map ((U.map τ, 𝟙 Y) :
       (U.obj N, Y) ⟶ (U.obj (Hm.obj M), Y)) ≫ z)
     (d.homEquiv_dinaturality θ.hom ((Adjunction.rightAdjointUniq (aExt.comp aHom)
       ((d.tensorHomAdjunctionAt L).ofNatIsoLeft tensorIso.symm)).hom.app M))) ?_
   refine Eq.trans (Category.assoc _ _ _).symm ?_
-  refine Eq.trans (congrArg (fun z => z ≫ d.homEquiv (U.obj (Hm.obj M)) L M
+  refine Eq.trans (congrArg (fun z ↦ z ≫ d.homEquiv (U.obj (Hm.obj M)) L M
     ((Adjunction.rightAdjointUniq (aExt.comp aHom)
       ((d.tensorHomAdjunctionAt L).ofNatIsoLeft tensorIso.symm)).hom.app M)) hswap) ?_
   refine Eq.trans (Category.assoc _ _ _) ?_
-  refine congrArg (fun z => d.tensor.map ((𝟙 (U.obj N), θ.hom) :
+  refine congrArg (fun z ↦ d.tensor.map ((𝟙 (U.obj N), θ.hom) :
       (U.obj N, Y) ⟶ (U.obj N, L)) ≫ z) ?_
   refine Eq.trans (d.tensorAt_map_comp_homEquiv_rightAdjointUniq_hom_app aExt aHom tensorIso
     (U.map τ)) ?_
-  refine congrArg (fun z => tensorIso.inv.app (U.obj N) ≫ z) ?_
-  refine Eq.trans (congrArg (fun z => U.map z ≫ aHom.counit.app M)
+  refine congrArg (fun z ↦ tensorIso.inv.app (U.obj N) ≫ z) ?_
+  refine Eq.trans (congrArg (fun z ↦ U.map z ≫ aHom.counit.app M)
     (aExt.counit.naturality τ)) ?_
-  refine Eq.trans (congrArg (fun z => z ≫ aHom.counit.app M) (U.map_comp _ _)) ?_
-  exact (Category.assoc _ _ _).trans (congrArg (fun z => U.map (aExt.counit.app N) ≫ z) hc)
+  refine Eq.trans (congrArg (fun z ↦ z ≫ aHom.counit.app M) (U.map_comp _ _)) ?_
+  exact (Category.assoc _ _ _).trans (congrArg (fun z ↦ U.map (aExt.counit.app N) ≫ z) hc)
 
 end Bridge
 
@@ -211,7 +176,7 @@ variable {R : Type uR} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{v} R)]
   {L : DerivedCategory (ModuleCat.{v} R)}
   (tensorIso : Ex ⋙ U ≅ d.tensorAt L)
 
-/-- **The transpose of the composite of a bridge with an internal-Hom comparison.** The mate of
+/-- The transpose of the composite of a bridge with an internal-Hom comparison. The mate of
 `m` at `(L, K)`, preceded by `F` applied to the bridge isomorphism and by an arbitrary morphism
 `u`, becomes under the tensor--Hom adjunction over `R'` the lax tensor comparison, preceded by
 `u` and followed by `F` applied to the inverse of the left-adjoint identification and to the two
@@ -236,19 +201,19 @@ theorem homEquiv_comp_rightAdjointUniq_comp_homEquiv_symm_app
   rw [CategoryTheory.Functor.map_id] at hnat
   refine Eq.trans (congrArg (d'.homEquiv X (F.obj L) (F.obj K)) (Category.assoc _ _ _)) ?_
   refine Eq.trans (d'.homEquiv_naturality_left u _) ?_
-  refine Eq.trans (congrArg (fun z => d'.tensor.map ((u, 𝟙 (F.obj L)) :
+  refine Eq.trans (congrArg (fun z ↦ d'.tensor.map ((u, 𝟙 (F.obj L)) :
       (X, F.obj L) ⟶ (F.obj (U.obj (Hm.obj K)), F.obj L)) ≫ z)
     ((d'.homEquiv_naturality_left _ _).trans
-      (congrArg (fun z => d'.tensor.map ((F.map ((Adjunction.rightAdjointUniq (aExt.comp aHom)
+      (congrArg (fun z ↦ d'.tensor.map ((F.map ((Adjunction.rightAdjointUniq (aExt.comp aHom)
           ((d.tensorHomAdjunctionAt L).ofNatIsoLeft tensorIso.symm)).hom.app K), 𝟙 (F.obj L)) :
           (F.obj (U.obj (Hm.obj K)), F.obj L) ⟶ (F.obj ((d.homAt L).obj K), F.obj L)) ≫ z)
         (homEquiv_laxTensorOfHomMate d d' a m L K)))) ?_
-  refine congrArg (fun z => d'.tensor.map ((u, 𝟙 (F.obj L)) :
+  refine congrArg (fun z ↦ d'.tensor.map ((u, 𝟙 (F.obj L)) :
       (X, F.obj L) ⟶ (F.obj (U.obj (Hm.obj K)), F.obj L)) ≫ z) ?_
   refine Eq.trans (Category.assoc _ _ _).symm ?_
-  refine Eq.trans (congrArg (fun z => z ≫ F.map (d.evaluation L K)) hnat) ?_
+  refine Eq.trans (congrArg (fun z ↦ z ≫ F.map (d.evaluation L K)) hnat) ?_
   refine Eq.trans (Category.assoc _ _ _) ?_
-  refine congrArg (fun z => laxTensorOfHomMate d d' a m (U.obj (Hm.obj K)) L ≫ z) ?_
+  refine congrArg (fun z ↦ laxTensorOfHomMate d d' a m (U.obj (Hm.obj K)) L ≫ z) ?_
   refine Eq.trans (F.map_comp _ _).symm (congrArg F.map ?_)
   exact (d.homEquiv_eq_tensor_map_comp_evaluation _ L K _).symm.trans
     (d.homEquiv_rightAdjointUniq_hom_app aExt aHom tensorIso K)
@@ -256,5 +221,3 @@ theorem homEquiv_comp_rightAdjointUniq_comp_homEquiv_symm_app
 end SourceTranspose
 
 end DCAG.DerivedHom.DerivedHomAdjunction
-
-end

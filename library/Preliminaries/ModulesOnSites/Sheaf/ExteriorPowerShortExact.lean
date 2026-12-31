@@ -11,7 +11,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Rank
 public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Preliminaries.ModulesOnSites.Sheaf.TensorProductRightExact
-public import Preliminaries.ModulesOnSites.Sheaf.TensorEncodings
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerFunctorial
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerRank
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPresentationExact
@@ -408,7 +407,7 @@ theorem tensorObj_hom_ext_of_isLocallySurjective_right
   refine PresheafOfModules.tensorObj_hom_ext fun V x t => ?_
   refine bilinear_app_eq_of_isLocallySurjective_right hQ η (PresheafOfModules.toBilinear φ)
     (PresheafOfModules.toBilinear ψ) (fun W a y => ?_) V x t
-  exact PresheafOfModules.hom_congr_apply' key W (a ⊗ₜ y)
+  exact PresheafOfModules.hom_congr_apply key W (a ⊗ₜ y)
 
 end HomExtRight
 
@@ -439,7 +438,7 @@ theorem tensorSheaf_hom_ext_right
     DCAG.SheafOfModules.Tensor.isLocallySurjective_sheafificationAdjunction_unit_app Osharp
       (PresheafOfModules.tensorObj G.val H.val)
   refine PresheafOfModules.tensorSheaf_hom_ext fun U x t => ?_
-  exact PresheafOfModules.hom_congr_apply'
+  exact PresheafOfModules.hom_congr_apply
     (tensorObj_hom_ext_of_isLocallySurjective_right Q.isSheaf.isSeparated
       (PresheafOfModules.tensorSheafUnit G H)
       (φ := PresheafOfModules.tensorSheafUnit F

@@ -6,8 +6,8 @@ Authors: Pat Lank
 module
 
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.PointsOfFiniteType
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Quot.PolarizedFamiliesForget
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClopenLiftOverHenselianPair
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactYoneda
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperYoneda
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationBaseChange
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.NoetherianOfFiniteTypeOverIntegers
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperBaseChange
@@ -101,7 +101,7 @@ theorem isNoetherianSpace_toricProduct (hX : IsNoetherianSpace X) :
   have h₁ : LocallyOfFiniteType (pullback.snd (toricScheme.toSpec R Δ) b) := inferInstance
   have h₂ : QuasiCompact (pullback.snd (toricScheme.toSpec R Δ) b) := inferInstance
   have h₃ : QuasiSeparated (pullback.snd (toricScheme.toSpec R Δ) b) := inferInstance
-  refine isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal
+  refine isNoetherian_of_isFiniteType_of_isQuasiSeparated
     (toricProduct b Δ X).2 X.2 (prod.snd : toricProduct b Δ X ⟶ X).hom ?_ ?_ hX
   · refine (isFiniteType_isStableUnderBaseChange B S hS).of_isPullback sq ⟨?_, ?_⟩
     · exact (isLocallyOfFiniteType_yoneda_map_iff B S hS _).2 (by rw [h]; exact h₁)

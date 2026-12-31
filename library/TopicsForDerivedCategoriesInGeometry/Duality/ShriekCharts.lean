@@ -43,8 +43,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -52,9 +50,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `(f ∘ w)^!E ≅ w^!f^!E` for `E ∈ D^+_qc(U)` and all compactifications of `w`, of `f` and of `f ∘ w`
 ([GL26, Lemma 2.21]). -/
 theorem nonempty_upperShriek_comp_iso {V Y U : AlgebraicSpaces B S hS} {w : V ⟶ Y} {f : Y ⟶ U}
-    (hVN : IsNoetherian B S hS B.contains_terminal V.1) (hYN :
-      IsNoetherian B S hS B.contains_terminal Y.1)
-    (hUN : IsNoetherian B S hS B.contains_terminal U.1) (cw : Compactification w)
+    (hVN : IsNoetherian B S hS V.1) (hYN :
+      IsNoetherian B S hS Y.1)
+    (hUN : IsNoetherian B S hS U.1) (cw : Compactification w)
     (c : Compactification f)
     (c' : Compactification (w ≫ f)) (E : (Dqc U).FullSubcategory) (hE : DplusQc U E.obj) :
     Nonempty ((upperShriek c' hUN.1 hUN.2.1).obj E ≅
@@ -72,10 +70,10 @@ theorem nonempty_upperShriek_comp_iso {V Y U : AlgebraicSpaces B S hS} {w : V �
 [GL26, Lemma 2.21], [GL26, Lemma 2.23] and [GL26b, Lemma 3.2]. -/
 theorem nonempty_upperShriek_pullQc_iso_of_isEtale {V P U Y X : AlgebraicSpaces B S hS}
     {s' : P ⟶ Y} {f' : P ⟶ U} {f : Y ⟶ X} {s : U ⟶ X} (sq : IsPullback s' f' f s)
-    (hVN : IsNoetherian B S hS B.contains_terminal V.1) (hPN :
-      IsNoetherian B S hS B.contains_terminal P.1)
-    (hUN : IsNoetherian B S hS B.contains_terminal U.1) (hXN :
-      IsNoetherian B S hS B.contains_terminal X.1)
+    (hVN : IsNoetherian B S hS V.1) (hPN :
+      IsNoetherian B S hS P.1)
+    (hUN : IsNoetherian B S hS U.1) (hXN :
+      IsNoetherian B S hS X.1)
     (hs : IsEtale B S hS s.hom) {w : V ⟶ P} (hwsep : IsSeparated B S hS w.hom)
     (hw : IsEtale B S hS w.hom) (c : Compactification f) {φ : V ⟶ U} (hφ : φ = w ≫ f')
     (c' : Compactification φ) (E : (Dqc X).FullSubcategory) (hE : DplusQc X E.obj) :
@@ -84,7 +82,7 @@ theorem nonempty_upperShriek_pullQc_iso_of_isEtale {V P U Y X : AlgebraicSpaces 
   subst hφ
   obtain ⟨cw⟩ := nonempty_compactification w hPN.1 hPN.2.1 hwsep
     ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ hw,
-      isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal P.2 hPN.2.1 hVN.1 w.hom⟩
+      isQuasiCompact_of_isQuasiCompactSpace B S hS P.2 hPN.2.1 hVN.1 w.hom⟩
   have hF : DplusQc U ((pullQc s).obj E).obj :=
     ⟨isBoundedBelow_smallEtaleDerivedModulePullback_of_isEtale s hs _ hE.1,
       ((pullQc s).obj E).property⟩
@@ -103,10 +101,10 @@ every `E ∈ D^+_qc(X)`.  With `Y' = Y ×_X U`, its projections `s'` and `f'`, a
 `nonempty_upperShriek_pullQc_iso_of_isEtale`.  The morphism `w` is quasi-affine
 ([GL26, Lemma 2.19]), hence separated. -/
 theorem exists_affine_charts_nonempty_upperShriek_iso {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hsep : IsSeparated B S hS f.hom)
+    (hXN : IsNoetherian B S hS X.1) (hsep : IsSeparated B S hS f.hom)
     (hft : IsFiniteType B S hS f.hom) (c : Compactification f) :
     ∃ (U V : BigFppfOver B S hS) (s : representedSpace U ⟶ X) (t : representedSpace V ⟶ Y)
-      (g : V ⟶ U) (hUN : IsNoetherian B S hS B.contains_terminal (representedSpace U).1),
+      (g : V ⟶ U) (hUN : IsNoetherian B S hS (representedSpace U).1),
       IsAffine ((BigFppfOver.toScheme B S hS).obj U) ∧
       IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
       AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj U) ∧
@@ -126,8 +124,8 @@ theorem exists_affine_charts_nonempty_upperShriek_iso {Y X : AlgebraicSpaces B S
       (AlgebraicSpaces.isPullback_hom B S hS sq) hft
   have hsndsep : IsSeparated B S hS (pullback.snd f s).hom :=
     isSeparated_of_isPullback_algebraicSpaces B S hS sq hsep
-  have hY'N : IsNoetherian B S hS B.contains_terminal (pullback f s).1 :=
-    isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal (pullback f s).2
+  have hY'N : IsNoetherian B S hS (pullback f s).1 :=
+    isNoetherian_of_isFiniteType_of_isQuasiSeparated (pullback f s).2
       (chartSpace B S hS X Us).2 _ hsnd (isQuasiSeparated_of_isSeparated B S hS hsndsep) hUN
   obtain ⟨Vt, hVsurj, hVaff, -, hVN, hwqa⟩ := exists_noetherian_chart (pullback f s) hY'N
   let w := chartToSpace B S hS (pullback f s) Vt

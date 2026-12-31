@@ -2,49 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/ResidueFieldHull/ChainConditions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ResidueFieldHull.Endomorphisms
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ResidueFieldHull.PowerTorsionFiltration
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.CompleteNoetherian
 
 /-!
-# Chain conditions over a Noetherian local ring via the injective hull of the residue field
+# Chain conditions over a Noetherian local ring
 
-Let `R` be a Noetherian local ring with maximal ideal `𝔪` and residue field `κ`, and let `E` be an
-injective hull of `κ`.  Using the action of `End_R(E) ≃ R^∧` on Matlis duals `Hom_R(N, E)`, this
-file shows that a torsion module whose Matlis dual is finite over `R^∧` is Artinian, that `E`
-itself is Artinian, and the two chain conditions: over a Noetherian local ring the ascending chain
-condition on a module is finite generation, and the descending chain condition is `𝔪`-power
-torsion together with a finite-dimensional socle, equivalently a finite copresentation by copies
-of `E`.
-
-It was split from `StacksFrontier.RingTheory.Dualizing.ResidueFieldHull`, which re-exports it.
+Let `R` be a Noetherian local ring with maximal ideal `𝔪` and residue field `κ`, and `E` an
+injective hull of `κ`.  The completion `R^∧`, which is `End_R(E)`, acts on `Hom_R(N, E)`.  If `N` is
+`𝔪`-power torsion and `Hom_R(N, E)` is finite over `R^∧`, then `N` is Artinian; in particular `E` is
+Artinian.  A module is Noetherian if and only if it is finite, and Artinian if and only if it is
+`𝔪`-power torsion with `M[𝔪]` of finite dimension over `κ`, if and only if it is the kernel of a map
+`E^n → E^m`.
 
 ## Main definitions
 
-* `Dualizing.HasFiniteSocle` — the socle `M[𝔪]` is finite-dimensional over `κ`.
-* `Dualizing.matlisDualPostcompRingHom` and `Dualizing.matlisDualAdicCompletionModule` — the
-  action of `End_R(E) ≃ R^∧` on a Matlis dual `Hom_R(N, E)` by postcomposition.
+* `Dualizing.HasFiniteSocle`: the submodule `M[𝔪]` is finite over `κ`.
+* `Dualizing.matlisDualPostcompRingHom`: the action of `End_R(E)` on `Hom_R(N, E)`.
+* `Dualizing.matlisDualAdicCompletionModule`: the action of `R^∧` on `Hom_R(N, E)`.
 
 ## Main results
 
-* `Dualizing.isArtinian_of_finite_matlisDual` — a torsion module with Matlis dual finite over
-  `R^∧` satisfies the descending chain condition.
-* `Dualizing.isArtinian_of_isInjectiveHull_residueField` — `E` is an Artinian `R`-module.
+* `Dualizing.isArtinian_of_finite_matlisDual`: an `𝔪`-power torsion module with `Hom_R(N, E)` finite
+  over `R^∧` is Artinian.
+* `Dualizing.isArtinian_of_isInjectiveHull_residueField`: `E` is Artinian.
 * `Dualizing.isNoetherian_iff_module_finite`,
-  `Dualizing.module_finite_iff_exists_finite_presentation`,
-  `Dualizing.isArtinian_iff_powerTorsion_and_finiteSocle` and
-  `Dualizing.powerTorsion_and_finiteSocle_iff_exists_finite_copresentation` — the chain
-  conditions.
-
-## Implementation notes
-
-Tag 0EGL is proved as in the source, by embedding the lattice of submodules of `N` into the
-lattice of `R^∧`-submodules of `Hom_R(N, E)` by `N' ↦ Hom_R(N / N', E)`; this is independent of
-Tag 08Z8, which in turn is what makes Tag 08Z7 — and with it the backward direction of Tag 08Z8 —
-available.
+  `Dualizing.isArtinian_iff_powerTorsion_and_finiteSocle`,
+  `Dualizing.powerTorsion_and_finiteSocle_iff_exists_finite_copresentation`: the chain conditions.
 
 ## References
 
@@ -65,8 +54,7 @@ section Socle
 
 open IsLocalRing
 
-/-- The socle of `M`, i.e. the submodule annihilated by the maximal ideal, is finite-dimensional
-over the residue field. -/
+/-- The socle `M[𝔪]` of a module over a local ring has finite dimension over the residue field. -/
 public def HasFiniteSocle (R : Type u) [CommRing R] [IsLocalRing R]
     (M : Type v) [AddCommGroup M] [Module R M] : Prop :=
   let S := Submodule.torsionBySet R M (maximalIdeal R : Set R)
@@ -79,7 +67,8 @@ end Socle
 
 section MatlisDual
 
-private lemma finiteSocle_of_finite
+/-- A finite module over a Noetherian local ring has finite socle. -/
+private lemma hasFiniteSocle_of_finite
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M] :
     HasFiniteSocle R M := by
@@ -92,14 +81,17 @@ private lemma finiteSocle_of_finite
   have : Module.Finite R S := inferInstance
   exact Module.Finite.of_restrictScalars_finite R _ _
 
-private lemma exists_hom_ne_zero
+/-- A nonzero cyclic `𝔪`-power torsion module `R x` has a linear map to `E` that does not vanish at
+the generator. -/
+private lemma exists_hom_span_singleton_ne_zero
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (N : Type v) [AddCommGroup N] [Module R N]
     (E : Type u) [AddCommGroup E] [Module R E]
     (i : ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R) ⟶ ModuleCat.of R E)
     [Mono i] (hi : Module.IsInjectiveHull i)
-    (hN : IsIPowerTorsion R N (IsLocalRing.maximalIdeal R))
-    (x : N) (hx : x ≠ 0) : ∃ g : N →ₗ[R] E, g x ≠ 0 := by
+    (hN : Module.IsIPowerTorsion R N (IsLocalRing.maximalIdeal R))
+    (x : N) (hx : x ≠ 0) :
+    ∃ g : (R ∙ x) →ₗ[R] E, g ⟨x, Submodule.mem_span_singleton_self x⟩ ≠ 0 := by
   let C : Submodule R N := R ∙ x
   have : Module.Finite R C := Module.Finite.span_singleton R x
   have hC : ∀ y : C, ∃ k : ℕ, ∀ r ∈ (IsLocalRing.maximalIdeal R ^ k : Ideal R),
@@ -109,31 +101,31 @@ private lemma exists_hom_ne_zero
     exact ⟨k, fun r hr ↦ Subtype.ext (hk r hr)⟩
   have : Module.Finite (R ⧸ IsLocalRing.maximalIdeal R)
       (Submodule.torsionBySet R C (IsLocalRing.maximalIdeal R)) :=
-    finiteSocle_of_finite R C
-  let n := Module.finrank (R ⧸ IsLocalRing.maximalIdeal R)
-    (Submodule.torsionBySet R C (IsLocalRing.maximalIdeal R))
-  obtain ⟨f, hf⟩ := exists_injective_to_pi_injectiveHull
-    R C E i hi hC n rfl
-  have hcx : (⟨x, Submodule.mem_span_singleton_self x⟩ : C) ≠ 0 :=
-    fun h ↦ hx (congrArg Subtype.val h)
-  have hfx : f (⟨x, Submodule.mem_span_singleton_self x⟩ : C) ≠ 0 :=
-    fun h ↦ hcx (hf (h.trans (map_zero f).symm))
-  obtain ⟨j, hj⟩ : ∃ j : Fin n,
-      f (⟨x, Submodule.mem_span_singleton_self x⟩ : C) j ≠ 0 := by
-    by_contra h
-    apply hfx
-    ext j
-    by_contra hj
-    exact h ⟨j, hj⟩
-  let g : C →ₗ[R] E := LinearMap.proj j ∘ₗ f
+    hasFiniteSocle_of_finite R C
+  obtain ⟨f, hf⟩ := exists_injective_to_pi_injectiveHull R C E i hi hC _ rfl
+  let y : C := ⟨x, Submodule.mem_span_singleton_self x⟩
+  have hy : y ≠ 0 := fun h ↦ hx (congrArg Subtype.val h)
+  have hfy : f y ≠ 0 := fun h ↦ hy (hf (h.trans (map_zero f).symm))
+  obtain ⟨j, hj⟩ := Function.ne_iff.mp hfy
+  exact ⟨LinearMap.proj j ∘ₗ f, hj⟩
+
+/-- A nonzero element of an `𝔪`-power torsion module `N` has nonzero image under a map `N → E`. -/
+private lemma exists_hom_ne_zero
+    (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
+    (N : Type v) [AddCommGroup N] [Module R N]
+    (E : Type u) [AddCommGroup E] [Module R E]
+    (i : ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R) ⟶ ModuleCat.of R E)
+    [Mono i] (hi : Module.IsInjectiveHull i)
+    (hN : Module.IsIPowerTorsion R N (IsLocalRing.maximalIdeal R))
+    (x : N) (hx : x ≠ 0) : ∃ g : N →ₗ[R] E, g x ≠ 0 := by
+  obtain ⟨g, hg⟩ := exists_hom_span_singleton_ne_zero R N E i hi hN x hx
   have hE : Module.Baer R E :=
     Module.Baer.of_injective (Module.injective_module_of_injective_object R E (inj := hi.1))
-  obtain ⟨g', hg'⟩ := hE.extension_property C.subtype C.subtype_injective g
-  refine ⟨g', ?_⟩
-  have h := LinearMap.congr_fun hg' (⟨x, Submodule.mem_span_singleton_self x⟩ : C)
-  exact fun hzero ↦ hj (by simpa [g] using h.symm.trans hzero)
+  obtain ⟨g', hg'⟩ := hE.extension_property (R ∙ x).subtype (R ∙ x).subtype_injective g
+  refine ⟨g', fun hzero ↦ hg ?_⟩
+  exact (LinearMap.congr_fun hg' ⟨x, Submodule.mem_span_singleton_self x⟩).symm.trans hzero
 
-/-- Endomorphisms of the target act on linear maps by postcomposition. -/
+/-- The action of `End_R(E)` on `Hom_R(N, E)` by postcomposition. -/
 public def matlisDualPostcompRingHom (R : Type u) [CommRing R]
     (N : Type v) [AddCommGroup N] [Module R N]
     (E : Type u) [AddCommGroup E] [Module R E] :
@@ -147,8 +139,7 @@ public def matlisDualPostcompRingHom (R : Type u) [CommRing R]
   map_zero' := by ext; rfl
   map_add' _ _ := by ext; rfl
 
-/-- The canonical action of the completion of a Noetherian local ring on a Matlis dual, obtained
-from its canonical identification with the endomorphism algebra of the injective hull. -/
+/-- The action of the completion `R^∧` on `Hom_R(N, E)` through the isomorphism `R^∧ ≃ End_R(E)`. -/
 @[instance_reducible]
 public noncomputable def matlisDualAdicCompletionModule
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
@@ -161,7 +152,8 @@ public noncomputable def matlisDualAdicCompletionModule
     ((matlisDualPostcompRingHom R N E).comp
       (endAlgEquivAdicCompletion R E i hi).symm.toRingEquiv.toRingHom)
 
-private lemma adic_smul_apply
+/-- The value of `a • g` for `a ∈ R^∧` and `g : N → E`. -/
+private lemma adicCompletion_smul_apply
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (N : Type v) [AddCommGroup N] [Module R N]
     (E : Type u) [AddCommGroup E] [Module R E]
@@ -169,21 +161,21 @@ private lemma adic_smul_apply
     [Mono i] (hi : Module.IsInjectiveHull i)
     (a : AdicCompletion (IsLocalRing.maximalIdeal R) R) (g : N →ₗ[R] E) (x : N) :
     (letI := matlisDualAdicCompletionModule R N E i hi; a • g) x =
-      ((endAlgEquivAdicCompletion R E i hi).symm a) (g x) := by
+      ((endAlgEquivAdicCompletion R E i hi).symm a) (g x) :=
   rfl
 
-/-- A nonzero element of a maximal-ideal-power torsion module stays nonzero under some linear map
-into an injective hull of the residue field, even after a prescribed submodule is killed. -/
+/-- For a submodule `P` of an `𝔪`-power torsion module `N` and `x ∉ P`, some linear map `N → E`
+kills `P` and not `x`. -/
 private lemma exists_hom_eq_zero_on_ne_zero
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (N : Type v) [AddCommGroup N] [Module R N]
     (E : Type u) [AddCommGroup E] [Module R E]
     (i : ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R) ⟶ ModuleCat.of R E)
     [Mono i] (hi : Module.IsInjectiveHull i)
-    (hN : IsIPowerTorsion R N (IsLocalRing.maximalIdeal R))
+    (hN : Module.IsIPowerTorsion R N (IsLocalRing.maximalIdeal R))
     (P : Submodule R N) (x : N) (hx : x ∉ P) :
     ∃ g : N →ₗ[R] E, (∀ y ∈ P, g y = 0) ∧ g x ≠ 0 := by
-  have hQ : IsIPowerTorsion R (N ⧸ P) (IsLocalRing.maximalIdeal R) := by
+  have hQ : Module.IsIPowerTorsion R (N ⧸ P) (IsLocalRing.maximalIdeal R) := by
     intro z
     obtain ⟨y, rfl⟩ := P.mkQ_surjective z
     obtain ⟨n, hn, hkill⟩ := hN y
@@ -195,8 +187,8 @@ private lemma exists_hom_eq_zero_on_ne_zero
   have hzero : P.mkQ y = 0 := (Submodule.Quotient.mk_eq_zero P).mpr hy
   rw [LinearMap.comp_apply, hzero, map_zero]
 
-/-- **Stacks Project, Tag 0EGL.** A maximal-ideal-power torsion module whose Matlis dual is finite
-over the completion satisfies the descending chain condition. -/
+/-- **[Stacks, Tag 0EGL].**  An `𝔪`-power torsion module `N` such that `Hom_R(N, E)` is finite over
+`R^∧` is Artinian. -/
 @[stacks 0EGL]
 public theorem isArtinian_of_finite_matlisDual
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
@@ -204,7 +196,7 @@ public theorem isArtinian_of_finite_matlisDual
     (E : Type u) [AddCommGroup E] [Module R E]
     (i : ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R) ⟶ ModuleCat.of R E)
     [Mono i] (hi : Module.IsInjectiveHull i)
-    (hN : IsIPowerTorsion R N (IsLocalRing.maximalIdeal R))
+    (hN : Module.IsIPowerTorsion R N (IsLocalRing.maximalIdeal R))
     (hfinite : letI := matlisDualAdicCompletionModule R N E i hi
       Module.Finite (AdicCompletion (IsLocalRing.maximalIdeal R) R) (N →ₗ[R] E)) :
     IsArtinian R N := by
@@ -213,13 +205,13 @@ public theorem isArtinian_of_finite_matlisDual
   have : Module.Finite A (N →ₗ[R] E) := hfinite
   have hNoeth : IsNoetherian A (N →ₗ[R] E) :=
     isNoetherian_of_isNoetherianRing_of_finite A (N →ₗ[R] E)
-  let ann : Submodule R N → Submodule A (N →ₗ[R] E) := fun P =>
+  let ann : Submodule R N → Submodule A (N →ₗ[R] E) := fun P ↦
     { carrier := {g | ∀ y ∈ P, g y = 0}
       zero_mem' := fun _ _ ↦ rfl
       add_mem' := fun hg hh y hy ↦ by
         rw [LinearMap.add_apply, hg y hy, hh y hy, add_zero]
       smul_mem' := fun a g hg y hy ↦ by
-        rw [adic_smul_apply R N E i hi, hg y hy, map_zero] }
+        rw [adicCompletion_smul_apply R N E i hi, hg y hy, map_zero] }
   have hle : ∀ P Q : Submodule R N, P ≤ Q ↔ ann Q ≤ ann P := by
     intro P Q
     refine ⟨fun h g hg y hy ↦ hg y (h hy), fun h x hx ↦ ?_⟩
@@ -240,8 +232,8 @@ end MatlisDual
 
 section ArtinianHull
 
-/-- **Stacks Project, Tag 08Z7.** An injective hull of the residue field of a
-Noetherian local ring is an Artinian module. -/
+/-- **[Stacks, Tag 08Z7].**  An injective hull of the residue field of a Noetherian local ring is
+Artinian. -/
 @[stacks 08Z7]
 public lemma isArtinian_of_isInjectiveHull_residueField
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
@@ -253,9 +245,9 @@ public lemma isArtinian_of_isInjectiveHull_residueField
   let : Mono j := show Mono i from inferInstance
   have hj : Module.IsInjectiveHull j := hi
   let := matlisDualAdicCompletionModule R E E j hj
-  have htorsion : IsIPowerTorsion R E (IsLocalRing.maximalIdeal R) := by
+  have htorsion : Module.IsIPowerTorsion R E (IsLocalRing.maximalIdeal R) := by
     intro x
-    obtain ⟨n, hn⟩ := exists_maximalIdealPowTorsion_mem R E j hj x
+    obtain ⟨n, hn⟩ := exists_mem_maximalIdealPowTorsion R E j hj x
     simp only [maximalIdealPowTorsion,
       Submodule.mem_torsionBySet_iff] at hn
     exact ⟨n + 1, Nat.zero_lt_succ n, fun a ha ↦ hn ⟨a, ha⟩⟩
@@ -283,24 +275,25 @@ section ChainConditions
 
 open IsLocalRing
 
-/-- **Stacks Project, Tag 08Z8, part (1).** Over a Noetherian ring, the ascending chain condition
-on submodules is equivalent to finite generation. -/
-@[stacks 08Z8 "part (1): ascending chain condition and finite generation"]
+/-- **[Stacks, Tag 08Z8], part (1).**  A module over a Noetherian ring is Noetherian if and only if
+it is finite. -/
+@[stacks 08Z8 "part (1)"]
 public lemma isNoetherian_iff_module_finite (R : Type u) [Ring R] [IsNoetherianRing R]
     (M : Type v) [AddCommGroup M] [Module R M] :
     IsNoetherian R M ↔ Module.Finite R M :=
   ⟨fun _ ↦ inferInstance, fun _ ↦ isNoetherian_of_isNoetherianRing_of_finite R M⟩
 
-private lemma artinian_power_torsion
+/-- An Artinian module over a Noetherian local ring is `𝔪`-power torsion. -/
+private lemma isIPowerTorsion_of_isArtinian
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (M : Type v) [AddCommGroup M] [Module R M]
-    (h : IsArtinian R M) : IsIPowerTorsion R M (maximalIdeal R) := by
+    (h : IsArtinian R M) : Module.IsIPowerTorsion R M (maximalIdeal R) := by
   intro x
-  let N : ℕ → Submodule R M := fun n => (maximalIdeal R) ^ n • Submodule.span R {x}
-  have ha : Antitone N := fun a b hab => Submodule.smul_le.mpr fun r hr y hy =>
+  let N : ℕ → Submodule R M := fun n ↦ (maximalIdeal R) ^ n • Submodule.span R {x}
+  have ha : Antitone N := fun a b hab ↦ Submodule.smul_le.mpr fun r hr y hy ↦
     Submodule.smul_mem_smul (Ideal.pow_le_pow_right hab hr) hy
   obtain ⟨n, hn⟩ := IsArtinian.monotone_stabilizes
-    (⟨N, fun a b hab => ha hab⟩ : ℕ →o (Submodule R M)ᵒᵈ)
+    (⟨N, fun a b hab ↦ ha hab⟩ : ℕ →o (Submodule R M)ᵒᵈ)
   have hn' : N n = N (n + 1) := hn (n + 1) (Nat.le_succ n)
   have heq : N n = (maximalIdeal R) • N n := by
     calc
@@ -320,7 +313,8 @@ private lemma artinian_power_torsion
   rw [← hn', hbot] at hmem
   simpa using hmem
 
-private lemma artinian_finite_socle
+/-- An Artinian module over a local ring has finite socle. -/
+private lemma hasFiniteSocle_of_isArtinian
     (R : Type u) [CommRing R] [IsLocalRing R]
     (M : Type v) [AddCommGroup M] [Module R M]
     (h : IsArtinian R M) : HasFiniteSocle R M := by
@@ -333,29 +327,29 @@ private lemma artinian_finite_socle
   exact ((IsArtinianRing.tfae (R := ResidueField R) (M := S)).out 3 1).mp
     (isArtinian_of_tower R (show IsArtinian R S from inferInstance))
 
-/-- A power torsion module with finite socle embeds into a finite power of an injective hull of
-the residue field. -/
+/-- An `𝔪`-power torsion module with finite socle embeds in some `E^n`. -/
 private lemma exists_injective_to_pi_of_powerTorsion_finiteSocle
-    (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
+    (R : Type u) [CommRing R] [IsLocalRing R]
     (M : Type v) [AddCommGroup M] [Module R M]
     (E : Type u) [AddCommGroup E] [Module R E]
     (i : ModuleCat.of R (ResidueField R) ⟶ ModuleCat.of R E)
     [Mono i] (hi : Module.IsInjectiveHull i)
-    (ht : IsIPowerTorsion R M (maximalIdeal R)) (hs : HasFiniteSocle R M) :
+    (ht : Module.IsIPowerTorsion R M (maximalIdeal R)) (hs : HasFiniteSocle R M) :
     ∃ (n : ℕ) (f : M →ₗ[R] (Fin n → E)), Function.Injective f := by
   have : Module.Finite (R ⧸ maximalIdeal R)
       (Submodule.torsionBySet R M (maximalIdeal R)) := hs
   let j : ModuleCat.of R (R ⧸ maximalIdeal R) ⟶ ModuleCat.of R E := i
   let : Mono j := show Mono i from inferInstance
-  obtain ⟨f, hf⟩ := exists_injective_to_pi_injectiveHull R M E j hi (fun x => by
+  obtain ⟨f, hf⟩ := exists_injective_to_pi_injectiveHull R M E j hi (fun x ↦ by
     obtain ⟨n, -, hn⟩ := ht x
     exact ⟨n, hn⟩) _ rfl
   exact ⟨_, f, hf⟩
 
-private lemma artinian_of_power_torsion_finite_socle
+/-- An `𝔪`-power torsion module with finite socle is Artinian. -/
+private lemma isArtinian_of_powerTorsion_finiteSocle
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (M : Type v) [AddCommGroup M] [Module R M]
-    (ht : IsIPowerTorsion R M (maximalIdeal R)) (hs : HasFiniteSocle R M) :
+    (ht : Module.IsIPowerTorsion R M (maximalIdeal R)) (hs : HasFiniteSocle R M) :
     IsArtinian R M := by
   obtain ⟨E, i, _, hi⟩ :=
     Module.exists_isInjectiveHull R (ModuleCat.of R (ResidueField R))
@@ -363,27 +357,28 @@ private lemma artinian_of_power_torsion_finite_socle
   have : IsArtinian R E := isArtinian_of_isInjectiveHull_residueField R E i hi
   exact isArtinian_of_injective f hf
 
-/-- **Stacks Project, Tag 08Z8, part (2).** A module has the descending chain condition exactly
-when it is maximal-ideal-power torsion and has finite-dimensional socle. -/
-@[stacks 08Z8 "part (2): descending chain condition and torsion"]
+/-- **[Stacks, Tag 08Z8], part (2).**  A module over a Noetherian local ring is Artinian if and only
+if it is `𝔪`-power torsion and its socle has finite dimension over the residue field. -/
+@[stacks 08Z8 "part (2), torsion and socle"]
 public lemma isArtinian_iff_powerTorsion_and_finiteSocle
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (M : Type v) [AddCommGroup M] [Module R M] :
     IsArtinian R M ↔
-      (IsIPowerTorsion R M (maximalIdeal R) ∧ HasFiniteSocle R M) :=
-  ⟨fun h => ⟨artinian_power_torsion R M h, artinian_finite_socle R M h⟩,
-    fun ⟨ht, hs⟩ => artinian_of_power_torsion_finite_socle R M ht hs⟩
+      (Module.IsIPowerTorsion R M (maximalIdeal R) ∧ HasFiniteSocle R M) :=
+  ⟨fun h ↦ ⟨isIPowerTorsion_of_isArtinian R M h, hasFiniteSocle_of_isArtinian R M h⟩,
+    fun ⟨ht, hs⟩ ↦ isArtinian_of_powerTorsion_finiteSocle R M ht hs⟩
 
-/-- **Stacks Project, Tag 08Z8, part (2).** The torsion and finite-socle condition is equivalent to
-the existence of a copresentation by finite sums of an injective hull of the residue field. -/
-@[stacks 08Z8 "part (2): finite copresentation"]
+/-- **[Stacks, Tag 08Z8], part (2).**  A module over a Noetherian local ring is `𝔪`-power torsion
+with finite socle if and only if there is an exact sequence `0 → M → E^n → E^m`, for `E` an
+injective hull of the residue field. -/
+@[stacks 08Z8 "part (2), copresentation"]
 public lemma powerTorsion_and_finiteSocle_iff_exists_finite_copresentation
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (M : Type v) [AddCommGroup M] [Module R M]
     (E : Type u) [AddCommGroup E] [Module R E]
     (i : ResidueField R →ₗ[R] E) [Mono (ModuleCat.ofHom i)]
     (hi : Module.IsInjectiveHull (ModuleCat.ofHom i)) :
-    (IsIPowerTorsion R M (maximalIdeal R) ∧ HasFiniteSocle R M) ↔
+    (Module.IsIPowerTorsion R M (maximalIdeal R) ∧ HasFiniteSocle R M) ↔
       ∃ (n m : ℕ) (f : M →ₗ[R] (Fin n → E))
         (g : (Fin n → E) →ₗ[R] (Fin m → E)),
         Function.Injective f ∧ Function.Exact f g := by

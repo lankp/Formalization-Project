@@ -2,53 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjTripleClassifyingMorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOpenRepresents
+public import Preliminaries.Categories.Monoidal.TensorPow
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleVeroneseRestrict
 public import SchemeTheory.PropertiesOfSchemes.AmplePullback.TensorPowerTensor
-public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The morphism to `Proj` classified by a triple
 
 Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring and `X = Proj(A)`. A *triple* over a scheme `Y` is an
-integer `d ≥ 1`, an invertible `𝒪_Y`-module `L` and a graded ring map
-`ψ : A^{(d)} ⟶ Γ_*(Y, L)` whose degree-`d` values generate `L`. [Stacks, Tag 01N8] attaches to a
-triple a unique pair `(φ, α)` with `φ : Y ⟶ U_d` and `α : φ⁎𝒪_X(d) ≅ L` compatible with `ψ`, and
-the *classified morphism* of the triple is `φ` read into `X`.
-
-This file defines the classified morphism, the condition that two triples classify the same
-morphism `Y ⟶ X` (clause (4) of [Stacks, Tag 01NB]), and proves that strictly equivalent triples
-classify the same morphism.
+integer `d ≥ 1`, an invertible `𝒪_Y`-module `L` and a graded ring map `ψ : A^{(d)} ⟶ Γ_*(Y, L)`
+whose values in degree `d` generate `L`. It determines a morphism `Y ⟶ X`, the classified morphism
+([Stacks, Tag 01N8]), and strictly equivalent triples classify the same morphism ([Stacks, Tag
+01NB]).
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjTripleClassifying.Triple`: a triple `(d, L, ψ)` over `Y`, bundled
-  with `d ≥ 1` and the generation condition.
-* `DCAG.AlgebraicGeometry.ProjTripleClassifying.classifyingHom`: the morphism `Y ⟶ U_d` of the
-  unique pair of [Stacks, Tag 01N8].
-* `DCAG.AlgebraicGeometry.ProjTripleClassifying.Triple.classifyingMorphism`: the morphism
-  `Y ⟶ X` classified by a triple, that morphism composed with the open immersion `U_d ⟶ X`.
-* `DCAG.AlgebraicGeometry.ProjTripleClassifying.Triple.veroneseRestrict`: the Veronese
-  restriction `(kd, L^{⊗ k}, ψ|_{A^{(kd)}})` of a triple at a weight `k ≥ 1`.
-* `DCAG.AlgebraicGeometry.ProjTripleClassifying.SectionsEquiv`: strict equivalence of two graded
-  maps of the same weight `d`, an isomorphism `β : L ≅ L'` carrying `ψ` to `ψ'` degreewise.
+* `DCAG.AlgebraicGeometry.ProjTripleClassifying.Triple`: A triple `(d, L, ψ)` over `Y` for the
+  graded ring `A`: an integer `d ≥ 1`, an invertible `𝒪_Y`-module `L` and a graded ring map `ψ :
+  A^{(d)} ⟶ Γ_*(Y, L)`, given as a degreewise multiplicative family of additive maps, such that the
+  nonvanishing opens of the degree-`d` values `ψ(f)` cover `Y`.
+* `DCAG.AlgebraicGeometry.ProjTripleClassifying.classifyingHom`: The morphism `Y ⟶ U_d` classified
+  by a triple, the first component of the pair of [Stacks, Tag 01N8].
+* `DCAG.AlgebraicGeometry.ProjTripleClassifying.Triple.classifyingMorphism`: The morphism `Y ⟶
+  Proj(A)` classified by a triple: the morphism `Y ⟶ U_d` of [Stacks, Tag 01N8] followed by the open
+  immersion `U_d ⟶ Proj(A)`.
+* `DCAG.AlgebraicGeometry.ProjTripleClassifying.Triple.veroneseRestrict`: The Veronese restriction
+  of a triple at a weight `k ≥ 1`: the triple `(kd, L^{⊗ k}, ψ|_{A^{(kd)}})` obtained by restricting
+  `ψ` to the smaller Veronese subring `A^{(kd)}` and reading it into `Γ_*(Y, L^{⊗ k})`.
+* `DCAG.AlgebraicGeometry.ProjTripleClassifying.SectionsEquiv`: Strict equivalence of two graded
+  maps of the same weight `d`: an isomorphism `β : L ≅ L'` whose induced isomorphisms on the tensor
+  powers send `ψ` to `ψ'` degreewise.
 
 ## Main results
 
 * `DCAG.AlgebraicGeometry.ProjTripleClassifying.isCompatible_classifyingPair` and
-  `DCAG.AlgebraicGeometry.ProjTripleClassifying.eq_classifyingPair_of_isCompatible`: the chosen
-  pair is compatible with `ψ`, and it is the only compatible pair.
-
-## Implementation notes
-
-Triples are stated with `DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections`, the
-spelling of `ψ : A^{(d)} ⟶ Γ_*(Y, L)` that
-`DCAG.AlgebraicGeometry.MorphismToProjUniversal.existsUnique_pair` consumes; the other spellings
-of a triple in the library have no multiplicative comparison with it.
+  `DCAG.AlgebraicGeometry.ProjTripleClassifying.eq_classifyingPair_of_isCompatible`: the chosen pair
+  is compatible with `ψ`, and it is the only compatible pair.
 
 ## References
 
@@ -94,20 +88,19 @@ section Classifying
 
 variable {Y : Scheme.{u}} {d : ℕ} {L : Y.Modules} [DCAG.Ample.IsInvertibleModule Y L]
 
-/-- The pair `(φ, α)` of [Stacks, Tag 01N8] attached to a triple, the witness of
-`DCAG.AlgebraicGeometry.MorphismToProjUniversal.existsUnique_pair`. -/
+/-- The pair `(φ, α)` of a triple ([Stacks, Tag 01N8]). -/
 def classifyingPair (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤) :
     Pair 𝒜 L d :=
   (existsUnique_pair 𝒜 hd ψ hgen).choose
 
-/-- The pair attached to a triple is compatible with `ψ`. -/
+/-- The pair of a triple is compatible with `ψ`. -/
 theorem isCompatible_classifyingPair (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤) :
     IsCompatible 𝒜 ψ (classifyingPair 𝒜 hd ψ hgen) :=
   (existsUnique_pair 𝒜 hd ψ hgen).choose_spec.1
 
-/-- The pair attached to a triple is the only pair compatible with `ψ`. -/
+/-- The pair of a triple is the only pair compatible with `ψ`. -/
 theorem eq_classifyingPair_of_isCompatible (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤) (p : Pair 𝒜 L d)
     (hp : IsCompatible 𝒜 ψ p) :
@@ -155,8 +148,8 @@ namespace Triple
 
 variable {𝒜} {Y : Scheme.{u}}
 
-/-- The morphism `Y ⟶ Proj(A)` classified by a triple: the morphism `Y ⟶ U_d` of [Stacks,
-Tag 01N8], read into `Proj(A)` along the open immersion `U_d ⟶ Proj(A)`. -/
+/-- The morphism `Y ⟶ Proj(A)` classified by a triple: the morphism `Y ⟶ U_d` of [Stacks, Tag 01N8]
+followed by the open immersion `U_d ⟶ Proj(A)`. -/
 def classifyingMorphism (t : Triple 𝒜 Y) : Y ⟶ AlgebraicGeometry.Proj 𝒜 :=
   haveI := t.isInvertible
   toProj 𝒜 (classifyingHom 𝒜 t.deg_pos t.psi t.generated)
@@ -181,8 +174,8 @@ section SectionsEquiv
 
 variable {Y : Scheme.{u}} {d : ℕ} {L L' : Y.Modules}
 
-/-- Strict equivalence of two graded maps of the same weight `d`: an isomorphism `β : L ≅ L'`
-whose induced isomorphisms on the tensor powers carry `ψ` to `ψ'` degreewise. -/
+/-- Strict equivalence of two graded maps of the same weight `d`: an isomorphism `β : L ≅ L'` whose
+induced isomorphisms on the tensor powers send `ψ` to `ψ'` degreewise. -/
 def SectionsEquiv (ψ : VeroneseSections 𝒜 d L) (ψ' : VeroneseSections 𝒜 d L') : Prop :=
   ∃ β : L ≅ L', ∀ (n : ℕ) (x : 𝒜 (n * d)),
     (natTensorPowCongr β n).hom.app ⊤ (ψ.toFun n x) = ψ'.toFun n x
@@ -201,21 +194,20 @@ theorem unitorPow_hom_app_natTensorPowCongr (β : L ≅ L') (x : Γ(tensorPow L 
     simp
   simpa [Scheme.Modules.Hom.comp_app, CategoryTheory.comp_apply,
     -MonoidalCategory.tensorPow_succ] using
-    congrArg (fun φ : tensorPow L 1 ⟶ L' => φ.app ⊤ x) h
+    congrArg (fun φ : tensorPow L 1 ⟶ L' ↦ φ.app ⊤ x) h
 
 /-- The inverse of an isomorphism of modules undoes it on sections over any open. -/
 private theorem inv_app_hom_app {M N : Y.Modules} (e : M ≅ N) (U : Y.Opens) (z : Γ(M, U)) :
     e.inv.app U (e.hom.app U z) = z := by
-  have h := congrArg (fun φ : M ⟶ M => φ.app U z) e.hom_inv_id
+  have h := congrArg (fun φ : M ⟶ M ↦ φ.app U z) e.hom_inv_id
   simp only [Scheme.Modules.Hom.comp_app, CategoryTheory.comp_apply,
     Scheme.Modules.Hom.id_app] at h
   simpa using h
 
 omit [DCAG.Ample.IsInvertibleModule Y L] [DCAG.Ample.IsInvertibleModule Y L'] in
-/-- Let `c` be a family of isomorphisms `L ^⊗ n ≅ L' ^⊗ n` carrying the degree-`n` component of
-`ψ` to that of `ψ'`, with `c 1` compatible with `β : L ≅ L'` through the identifications
-`L ^⊗ 1 ≅ L`. Then a pair compatible with `ψ'` becomes, after composing `α` with `β⁻¹`, a pair
-compatible with `ψ`. -/
+/-- Let `c` be a family of isomorphisms `L ^⊗ n ≅ L' ^⊗ n` that sends `ψ` to `ψ'`, with `c 1`
+compatible with `β : L ≅ L'`. If `(φ, α)` is compatible with `ψ'`, then `(φ, α ≫ β⁻¹)` is compatible
+with `ψ`. -/
 theorem isCompatible_of_isoFamily {ψ : VeroneseSections 𝒜 d L}
     {ψ' : VeroneseSections 𝒜 d L'} (β : L ≅ L')
     (c : ∀ n : ℕ, tensorPow L n ≅ tensorPow L' n)
@@ -225,28 +217,27 @@ theorem isCompatible_of_isoFamily {ψ : VeroneseSections 𝒜 d L}
     (p : Pair 𝒜 L' d) (hp : IsCompatible 𝒜 ψ' p) :
     IsCompatible 𝒜 ψ ⟨p.1, p.2 ≪≫ β.symm⟩ := by
   have hpow : ∀ (n : ℕ) (f : A) (hf : f ∈ 𝒜 d),
-      (c n).hom.app ⊤ (ψ.pow hf n) = ψ'.pow hf n := fun n f hf =>
+      (c n).hom.app ⊤ (ψ.pow hf n) = ψ'.pow hf n := fun n f hf ↦
     hc n ⟨f ^ n, DCAG.MorphismToProj.HomogeneousRatios.pow_mem hf n⟩
-  refine ⟨fun x => ?_, fun f V hV n y hy a hay => ?_⟩
+  refine ⟨fun x ↦ ?_, fun f V hV n y hy a hay ↦ ?_⟩
   · have h1 := hp.1 x
     have h2 : ((p.2 ≪≫ β.symm).hom.app ⊤)
         ((twistCast 𝒜 p.1 (one_mul d)).hom.app ⊤ (psiPullbackHom 𝒜 p.1 1 x))
         = β.inv.app ⊤ ((unitorPow L').hom.app ⊤ (ψ'.toFun 1 x)) := by
-      rw [Iso.trans_hom, Scheme.Modules.Hom.comp_app, CategoryTheory.comp_apply, h1]
-      rfl
+      rw [Iso.trans_hom, Scheme.Modules.Hom.comp_app, CategoryTheory.comp_apply]
+      exact congrArg (β.inv.app ⊤) h1
     rw [h2, ← hc 1 x, hc₁]
     exact inv_app_hom_app β ⊤ _
   · have h := hp.2 f V hV n y hy a hay
     have e : ∀ x : Γ(tensorPow L n, ⊤),
         resTop (tensorPow L' n) ((c n).hom.app ⊤ x) V
-          = (c n).hom.app V (resTop (tensorPow L n) x V) := fun x =>
+          = (c n).hom.app V (resTop (tensorPow L n) x V) := fun x ↦
       DCAG.TensorPowerTrivialize.resTop_app _ x V
     rw [← hc n a, ← hpow n (f : A) f.2, e, e, ← Scheme.Modules.Hom.app_smul] at h
     simpa only [inv_app_hom_app] using congrArg ((c n).inv.app V) h
 
-/-- Let `c` be a family of isomorphisms `L ^⊗ n ≅ L' ^⊗ n` carrying the degree-`n` component of
-`ψ` to that of `ψ'`, with `c 1` compatible with `β : L ≅ L'`. Then `ψ` and `ψ'` classify the same
-morphism. -/
+/-- Let `c` be a family of isomorphisms `L ^⊗ n ≅ L' ^⊗ n` that sends `ψ` to `ψ'`, with `c 1`
+compatible with `β : L ≅ L'`. Then `ψ` and `ψ'` classify the same morphism. -/
 theorem classifyingHom_eq_of_isoFamily (hd : 0 < d) {ψ : VeroneseSections 𝒜 d L}
     {ψ' : VeroneseSections 𝒜 d L'}
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤)
@@ -257,9 +248,8 @@ theorem classifyingHom_eq_of_isoFamily (hd : 0 < d) {ψ : VeroneseSections 𝒜 
     (hc : ∀ (n : ℕ) (x : 𝒜 (n * d)), (c n).hom.app ⊤ (ψ.toFun n x) = ψ'.toFun n x) :
     classifyingHom 𝒜 hd ψ hgen = classifyingHom 𝒜 hd ψ' hgen' := by
   have hp := isCompatible_classifyingPair 𝒜 hd ψ' hgen'
-  rw [← eq_classifyingHom_of_isCompatible 𝒜 hd ψ hgen _
-    (isCompatible_of_isoFamily 𝒜 β c hc₁ hc _ hp)]
-  rfl
+  exact (eq_classifyingHom_of_isCompatible 𝒜 hd ψ hgen _
+    (isCompatible_of_isoFamily 𝒜 β c hc₁ hc _ hp)).symm
 
 end SectionsEquiv
 
@@ -278,18 +268,13 @@ theorem natTensorPowCongr_eq_compare (β : L ≅ L') : ∀ n : ℕ,
     natTensorPowCongr β n = PowerSystem.compare (natPowerSystem L) (natPowerSystem L') β n
   | 0 => by
       rw [PowerSystem.compare_zero]
-      refine Iso.ext ?_
-      simp only [Iso.trans_hom, Iso.symm_hom]
-      rfl
+      exact Iso.ext rfl
   | n + 1 => by
       rw [PowerSystem.compare_succ, ← natTensorPowCongr_eq_compare β n]
-      refine Iso.ext ?_
-      simp only [Iso.trans_hom, Iso.symm_hom]
-      rfl
+      exact Iso.ext rfl
 
-/-- The tensor powers of an isomorphism are multiplicative on sections of the tensor powers read
-as morphisms out of the monoidal unit: `β^{⊗ (p + q)}` carries the product of a section of
-`L ^⊗ p` with one of `L ^⊗ q` to the product of their images. -/
+/-- The isomorphism `β^{⊗ (p + q)}` sends the product of a section of `L ^⊗ p` with one of `L ^⊗ q`,
+given as morphisms out of the monoidal unit, to the product of their images. -/
 theorem mul_comp_natTensorPowCongr (β : L ≅ L') {p q : ℕ} (s : powSections L p)
     (t : powSections L q) :
     DCAG.GradedSections.mul s t ≫ (natTensorPowCongr β (p + q)).hom
@@ -336,5 +321,3 @@ theorem pow_of_isoFamily {d : ℕ} {ψ : VeroneseSections 𝒜 d L}
 end Multiplicativity
 
 end DCAG.AlgebraicGeometry.ProjTripleClassifying
-
-end

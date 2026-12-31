@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SpecializationTranscendenceDegree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -10,52 +11,21 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Transcenden
 public import SchemeTheory.Varieties.Defs.Dimension.SpecializationTrdeg
 
 /-!
-# The germ transcendence degree drops strictly along a specialization
-
-On a scheme locally of finite type over a field, the transcendence degree of the residue field
-strictly decreases along a nontrivial specialization. That statement is already available as
-`AlgebraicGeometry.trdeg_residueField_lt_of_specialization`, where the `k`-algebra structure on a
-residue field is the canonical composite from `k` through global sections and evaluation at the
-point. This file restates it for the germ invariant of Tag 04NK, whose base field is instead the
-residue field of the target at the image point, which is the form in which the transcendence
-degree at a point of an algebraic space is read off a chart.
-
-## Main definitions
-
-No new definitions are introduced.
+# The transcendence degree of residue fields under specialization
 
 ## Main results
 
-* `AlgebraicGeometry.trdeg_residueField_eq_trdeg_base`: over the spectrum of a field, the
-  transcendence degree of a residue field over the residue field of the base at the image point
-  is its transcendence degree over the field itself.
-* `AlgebraicGeometry.lt_trdeg_of_specialization_of_ne`: the strict drop, stated for
-  `AlgebraicGeometry.MorphismOfGerms.HasResidueFieldTranscendenceDegree`.
-
-## Implementation notes
-
-The two conventions for the `Algebra` structure on a residue field differ, and the comparison is
-the content of `AlgebraicGeometry.trdeg_residueField_eq_trdeg_base`: the residue field of
-`Spec k` at its unique point is `k` itself, because that point is the maximal ideal `⊥`, so the
-structure map `k ⟶ κ(p)` is surjective and `κ(p)` is algebraic over `k`; the dimension formula
-`trdeg_add_eq` for the tower `k ⊆ κ(p) ⊆ κ(x)`, whose scalar-tower hypothesis is Tag 04NK's
-`AlgebraicGeometry.residueField_isScalarTower`, then kills the bottom step.
-
-The germ invariant takes values in `ℕ∞` while `Algebra.trdeg` is a `Cardinal`, so the strict
-inequality has to be transported along `Cardinal.toENat`, which is only strictly monotone below
-`ℵ₀`. Both transcendence degrees are finite because the morphism is locally of finite type
-(`AlgebraicGeometry.residueField_finTrdeg`), which is why that hypothesis cannot be dropped even
-though the cardinal-valued statement would not need `Cardinal.toENat` at all.
-
-No new statement of the mathematics of Tag 0A21 is made here, so no `@[stacks]` attribute is
-attached: the tag sits on `AlgebraicGeometry.trdeg_residueField_lt_of_specialization`, and this
-file only changes the convention in which the degrees are measured.
+* `AlgebraicGeometry.trdeg_residueField_eq_trdeg_base`: for a scheme over a field `k`, the
+  transcendence degree of a residue field over `k` equals that over the residue field of the point
+  of `Spec k`.
+* `AlgebraicGeometry.lt_trdeg_of_specialization_of_ne`: on a scheme locally of finite type over a
+  field, the transcendence degree of the residue field decreases strictly along a nontrivial
+  specialization.
 
 ## References
 
 * [Stacks Project, Tag 02JX](https://stacks.math.columbia.edu/tag/02JX)
 * [Stacks Project, Tag 04NK](https://stacks.math.columbia.edu/tag/04NK)
-* [Stacks Project, Tag 0A21](https://stacks.math.columbia.edu/tag/0A21)
 -/
 
 @[expose] public section
@@ -66,9 +36,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The canonical map from a field `k` to the residue field of `Spec k` at a point is surjective:
-that point is the maximal ideal `⊥`, and the map factors as the surjection onto `k ⧸ ⊥` followed
-by an isomorphism. -/
+/-- The map from a field `k` to the residue field of the point of `Spec k` is surjective. -/
 private theorem surjective_spec_residueField_algebraMap (k : Type u) [Field k]
     (p : Spec (CommRingCat.of k)) :
     Function.Surjective
@@ -86,9 +54,8 @@ private theorem surjective_spec_residueField_algebraMap (k : Type u) [Field k]
   exact (Scheme.Spec.residueFieldIso (.of k) p).symm.commRingCatIsoToRingEquiv.surjective.comp
     p.asIdeal.algebraMap_residueField_surjective
 
-/-- **The base residue field of a scheme over a field contributes nothing.** For a morphism to the
-spectrum of a field, the transcendence degree of a residue field over the residue field of the
-base at the image point agrees with its transcendence degree over the field itself. -/
+/-- For a scheme over a field `k`, the transcendence degree of a residue field over the residue
+field of the point of `Spec k` is that over `k`. -/
 theorem trdeg_residueField_eq_trdeg_base (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (x : X) :
     letI : Algebra k (X.residueField x) :=
@@ -110,16 +77,8 @@ theorem trdeg_residueField_eq_trdeg_base (k : Type u) [Field k] {X : Scheme.{u}}
   have h := trdeg_add_eq k ((Spec (.of k)).residueField (f x)) (A := X.residueField x)
   rwa [trdeg_eq_zero, zero_add] at h
 
-/-- **The strict drop of the germ transcendence degree along a specialization.** Let `U` be a
-scheme locally of finite type over a field `k` and let `u ⤳ u'` be a nontrivial specialization in
-`U`. Then the residue-field transcendence degree of the germ of the structure morphism at `u'` is
-strictly smaller than the one at `u`.
-
-This is the convention-change of `AlgebraicGeometry.trdeg_residueField_lt_of_specialization` into
-the germ invariant of Tag 04NK; see
-`AlgebraicGeometry.trdeg_residueField_eq_trdeg_base` for the comparison of the two base fields and
-`AlgebraicGeometry.residueField_finTrdeg` for the finiteness that makes `Cardinal.toENat`
-strictly monotone on the two values. -/
+/-- Let `U` be a scheme locally of finite type over a field and `u ⤳ u'` a specialization with
+`u ≠ u'`. Then the transcendence degree of the residue field at `u'` is smaller than that at `u`. -/
 theorem lt_trdeg_of_specialization_of_ne
     {k : Type u} [Field k] {U : Scheme.{u}} (h : U ⟶ Spec (.of k))
     [AlgebraicGeometry.LocallyOfFiniteType h] {u u' : U} (hspec : u ⤳ u') (hne : u ≠ u')
@@ -145,5 +104,3 @@ theorem lt_trdeg_of_specialization_of_ne
     (trdeg_residueField_lt_of_specialization k U h hspec hne)
 
 end AlgebraicGeometry
-
-end

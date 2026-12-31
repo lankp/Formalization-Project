@@ -55,6 +55,14 @@ open DerivedCategory.TStructure (t)
 -- the standard model of the derived category, above AxiomMath's global instances
 attribute [local instance 10000] HasDerivedCategory.standard
 
+/-- For homomorphisms `k → S → R`, the morphism of diagonal bimodules in `D(S ⊗[k] S)` is the
+homomorphism `S → R` of `S ⊗[k] S`-modules, placed in degree zero. -/
+lemma diagonalSquareMap_eq (k S R : Type u) [CommRing k] [CommRing S] [CommRing R] [Algebra k S]
+    [Algebra k R] [Algebra S R] [IsScalarTower k S R] :
+    diagonalSquareMap k S R = (tensorRestrict k S R).singleToMapSingle
+      (diagonalModuleMap (IsScalarTower.toAlgHom k S R)) 0 :=
+  rfl
+
 /-! ### Two extensions of the same algebra -/
 
 section Base
@@ -72,8 +80,7 @@ def diagonalBaseChangeTruncGEMap : diagonalBaseChangeTruncGE P ⟶ diagonalBaseC
 lemma homologyFunctor_map_diagonalBaseChangeTruncGEMap_zero :
     (homologyFunctor _ 0).map (diagonalBaseChangeTruncGEMap g) ≫
         (truncGEHomologyZeroIso P').hom = (truncGEHomologyZeroIso P).hom := by
-  rw [truncGEHomologyZeroIso, truncGEHomologyZeroIso, Iso.trans_hom, Iso.trans_hom,
-    Iso.symm_hom, Iso.symm_hom, diagonalBaseChangeTruncGEMap,
+  rw [truncGEHomologyZeroIso_hom, truncGEHomologyZeroIso_hom, diagonalBaseChangeTruncGEMap,
     homologyTruncGEIso_inv_naturality_assoc, homologyFunctor_map_diagonalBaseChangeMap_zero]
 
 variable [Module.Projective k R]
@@ -85,10 +92,17 @@ lemma homologyFunctor_map_diagonalBaseChangeTruncGEMap_negOne :
       (truncGEHomologyNegOneIso P).hom ≫
         (restrictScalars.{u, u, u} (Algebra.TensorProduct.lmul' k (S := R)).toRingHom).map
           (ModuleCat.ofHom (Algebra.Extension.Cotangent.map g)) := by
-  rw [truncGEHomologyNegOneIso, truncGEHomologyNegOneIso, Iso.trans_hom, Iso.trans_hom,
-    Iso.symm_hom, Iso.symm_hom, diagonalBaseChangeTruncGEMap,
+  rw [truncGEHomologyNegOneIso_hom, truncGEHomologyNegOneIso_hom, diagonalBaseChangeTruncGEMap,
     homologyTruncGEIso_inv_naturality_assoc, homologyFunctor_map_diagonalBaseChangeMap_negOne,
     Category.assoc]
+
+omit [Module.Projective k P.Ring] [Module.Projective k P'.Ring] [Module.Projective k R] in
+/-- The natural map of conormal bimodules is the image of $I / I^2 \to J / J^2$ in
+`D(R ⊗[k] R)`. -/
+lemma conormalBimoduleMap_eq :
+    conormalBimoduleMap g =
+      (diagonalRestrict k R).map (ModuleCat.ofHom (Algebra.Extension.Cotangent.map g)) :=
+  rfl
 
 /-- **Lemma 4.4** (`lem:theta_functorial`), part (1): for surjections `A → A' → R` of
 `k`-algebras with kernels `I` of `A → R` and `J` of `A' → R` and the natural map
@@ -111,8 +125,10 @@ theorem conormalConnectingHom_comp_map :
     (truncGEHomologyNegOneIso P') (𝟙 _) _
     ((homologyFunctor_map_diagonalBaseChangeTruncGEMap_zero g).trans (Category.comp_id _).symm)
     (homologyFunctor_map_diagonalBaseChangeTruncGEMap_negOne g)
-  rw [CategoryTheory.Functor.map_id, Category.id_comp] at h
-  exact h
+  rw [CategoryTheory.Functor.map_id, Category.id_comp,
+    ← conormalConnectingHom_eq_twoStepConnectingHom,
+    ← conormalConnectingHom_eq_twoStepConnectingHom] at h
+  rwa [conormalBimoduleMap_eq]
 
 /-- The form of Lemma 4.4, part (1), for extension classes: for a morphism `g` of extensions of `R`
 and a linear map `ν` on the conormal module of the target, the class of `ν` is the class of `ν ∘ π`
@@ -121,14 +137,14 @@ lemma conormalExtClass_comp_map (ν : P'.Cotangent →ₗ[R] R) :
     conormalExtClass P (ν ∘ₗ Algebra.Extension.Cotangent.map g) = conormalExtClass P' ν := by
   let n : conormalBimodule P' ⟶ diagonal k R := (diagonalRestrict k R).map (ModuleCat.ofHom ν)
   have h₁ : (diagonalRestrict k R).map
-      (ModuleCat.ofHom (ν ∘ₗ Algebra.Extension.Cotangent.map g)) = conormalBimoduleMap g ≫ n :=
-    (diagonalRestrict k R).map_comp (ModuleCat.ofHom (Algebra.Extension.Cotangent.map g))
+      (ModuleCat.ofHom (ν ∘ₗ Algebra.Extension.Cotangent.map g)) = conormalBimoduleMap g ≫ n := by
+    rw [conormalBimoduleMap_eq]
+    exact (diagonalRestrict k R).map_comp (ModuleCat.ofHom (Algebra.Extension.Cotangent.map g))
       (ModuleCat.ofHom ν)
   have h₂ : conormalConnectingHom P ≫ (conormalBimoduleMap g ≫ n)⟦(2 : ℤ)⟧' =
       conormalConnectingHom P' ≫ n⟦(2 : ℤ)⟧' := by
     rw [Functor.map_comp, ← conormalConnectingHom_comp_map g, Category.assoc]
-  refine Abelian.Ext.homEquiv.injective ?_
-  change (conormalExtClass P _).hom = (conormalExtClass P' ν).hom
+  refine Abelian.Ext.ext ?_
   rw [conormalExtClass_hom, conormalExtClass_hom, h₁]
   exact h₂
 
@@ -188,7 +204,7 @@ lemma homologyFunctor_map_diagonalBaseChangeTruncGESquareMap (i : ℤ) (hi : -1 
   let π : diagonalBaseChange P ⟶ diagonalBaseChangeTruncGE P := (t.truncGEπ (-1)).app _
   let π' : diagonalBaseChange P' ⟶ diagonalBaseChangeTruncGE P' := (t.truncGEπ (-1)).app _
   have : IsIso ((homologyFunctor _ i).map π) :=
-    isIso_homologyMap_truncGEπ_app (-1) i hi (diagonalBaseChange P)
+    DerivedCategory.isIso_homologyMap_truncGEπ_app (-1) i hi (diagonalBaseChange P)
   have e₁ : (homologyFunctor _ i).map π ≫
       (homologyFunctor _ i).map (diagonalBaseChangeTruncGESquareMap g) =
       (homologyFunctor _ i).map (diagonalBaseChangeSquareMap g) ≫
@@ -201,6 +217,15 @@ lemma homologyFunctor_map_diagonalBaseChangeTruncGESquareMap (i : ℤ) (hi : -1 
     ((congrArg (fun w ↦ _ ≫ _ ≫ w) (F.map_comp _ _).symm).trans (h.trans (Category.assoc _ _ _)))
 
 variable [Module.Projective k S] [Module.Projective k R]
+
+omit [Module.Projective k P.Ring] [Module.Projective k P'.Ring]
+  [Module.Projective k S] [Module.Projective k R] in
+/-- The natural map $I' / (I')^2 \to I / I^2$ of diagonal bimodules is that of modules, placed in
+degree zero. -/
+lemma conormalBimoduleSquareMap_eq :
+    conormalBimoduleSquareMap g =
+      (tensorRestrict k S R).singleToMapSingle (conormalSquareMap g) 0 :=
+  rfl
 
 /-- **Lemma 4.4** (`lem:theta_functorial`), part (2): for surjections `A → A' → R` of
 `k`-algebras with kernels `I'` of `A → A'` and `I` of `A → R`, the quotient map `q : A' → R` and
@@ -225,8 +250,10 @@ theorem conormalConnectingHom_comp_squareMap :
     conormalConnectingHom P ≫ (conormalBimoduleSquareMap g)⟦(2 : ℤ)⟧' =
       diagonalSquareMap k S R ≫
         (tensorRestrict k S R).mapDerivedCategory.map (conormalConnectingHom P') ≫
-          ((tensorRestrict k S R).mapDerivedCategory.commShiftIso (2 : ℤ)).hom.app _ :=
-  (tensorRestrict k S R).twoStepConnectingHom_naturality
+          ((tensorRestrict k S R).mapDerivedCategory.commShiftIso (2 : ℤ)).hom.app _ := by
+  rw [conormalConnectingHom_eq_twoStepConnectingHom, conormalConnectingHom_eq_twoStepConnectingHom,
+    conormalBimoduleSquareMap_eq]
+  exact (tensorRestrict k S R).twoStepConnectingHom_naturality
     (truncGEHomologyZeroIso P) (truncGEHomologyNegOneIso P) (truncGEHomologyZeroIso P')
     (truncGEHomologyNegOneIso P') (diagonalBaseChangeTruncGESquareMap g) _ _
     (homologyFunctor_map_diagonalBaseChangeTruncGESquareMap g 0 (by lia) _ _ _

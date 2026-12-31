@@ -12,7 +12,7 @@ public import Preliminaries.CommutativeAlgebra.LinearAlgebra.Pi
 public import Preliminaries.DividedPowerAlgebra.TateResolution.DegreeZeroCore
 public import Preliminaries.DividedPowerAlgebra.TateResolution.ExteriorFreeDividedPowers
 public import Preliminaries.DividedPowerAlgebra.TateResolution.ExteriorHomology
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SquareZeroLiftStage
+public import Preliminaries.DividedPowerAlgebra.TateResolution.HomogeneousComponent
 public import Preliminaries.DividedPowerAlgebra.TateResolution.StrictCommDGAlgebra
 public import Preliminaries.MoreOnAlgebra.DualExactness
 public import Preliminaries.MoreOnAlgebra.Relations

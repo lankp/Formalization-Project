@@ -2,41 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedCoherent/ExactFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.CategoryTheory.Abelian.SerreClass.Localization
+public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
 public import Mathlib.CategoryTheory.Limits.Preserves.Opposites
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
 public import Preliminaries.DerivedCategories.DerivedCategory.Opposite
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 
 /-!
-# Exact equivalences and cohomological bounds in the derived category
+# Exact functors and cohomological bounds in the derived category
 
-An exact additive functor `F` between abelian categories induces `D(F) : D(𝒜) ⥤ D(ℬ)`, and the
-comparison `Hⁿ ∘ D(F) ≅ F ∘ Hⁿ` of
-`CategoryTheory.Functor.mapDerivedCategoryHomologyIso` identifies its cohomology. When `F` is
-an equivalence that comparison is enough to see that `D(F)` *reflects* upper cohomological
-bounds as well as preserving them, so that `D(F)` restricts to the bounded above
-subcategories. This file records that, together with the identification of cohomological
-boundedness above with being `≤ n` for some `n`.
+An exact functor `F : 𝒜 ⥤ ℬ` of abelian categories induces `D(F) : D(𝒜) ⥤ D(ℬ)`. If `F` is an
+equivalence, `D(F)` preserves and reflects cohomological bounds above.
+
+## Main definitions
+
+* `CategoryTheory.Functor.mapDerivedCategoryOpIso`: `D(F)` commutes with the equivalences
+  `D(𝒜)ᵒᵖ ≌ D(𝒜ᵒᵖ)` and `D(ℬ)ᵒᵖ ≌ D(ℬᵒᵖ)`.
 
 ## Main results
 
-* `CategoryTheory.Functor.isLE_mapDerivedCategory_obj_iff`: for an exact equivalence of abelian
-  categories, an object of the derived category of the source is `≤ n` exactly when its image
-  is.
-* `CategoryTheory.Functor.mapDerivedCategoryOpIso`: the derived functor of an exact functor
-  commutes with the derived opposite equivalence.
-* `DerivedCategoryB.isBoundedAbove_iff_exists_isLE`: being cohomologically bounded above is
-  being `≤ n` for some `n`.
-
-## Implementation notes
-
-The reflection direction is proved from the comparison isomorphism alone: `Hⁱ(D(F) K)` is
-isomorphic to `F(Hⁱ K)`, and a functor which is an equivalence is faithful, so it sends a
-non-zero identity to a non-zero identity.
+* `CategoryTheory.Functor.isLE_mapDerivedCategory_obj_iff`: for an exact equivalence, `D(F) K` is
+  `≤ n` if and only if `K` is.
 -/
 
 @[expose] public noncomputable section
@@ -50,15 +42,14 @@ namespace CategoryTheory.Functor
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
   {D : Type u'} [Category.{v'} D] [Abelian D] [HasDerivedCategory.{w'} D]
 
-/-- An exact additive equivalence of abelian categories induces a functor on derived categories
-which both preserves and reflects the objects that are `≤ n`; so it restricts to an
-equivalence of the bounded above subcategories. -/
+/-- For an exact equivalence `e` of abelian categories, the image of `K` in the derived category of
+the target is `≤ n` if and only if `K` is `≤ n`. -/
 lemma isLE_mapDerivedCategory_obj_iff (e : C ≌ D) [e.functor.Additive]
     [PreservesFiniteLimits e.functor] [PreservesFiniteColimits e.functor]
     (K : DerivedCategory C) (n : ℤ) :
     (e.functor.mapDerivedCategory.obj K).IsLE n ↔ K.IsLE n := by
   rw [DerivedCategory.isLE_iff, DerivedCategory.isLE_iff]
-  refine ⟨fun h i hi => ?_, fun h i hi => ?_⟩
+  refine ⟨fun h i hi ↦ ?_, fun h i hi ↦ ?_⟩
   · have hz : IsZero (e.functor.obj ((DerivedCategory.homologyFunctor C i).obj K)) :=
       (h i hi).of_iso ((e.functor.mapDerivedCategoryHomologyIso i).app K).symm
     refine (IsZero.iff_id_eq_zero _).2 (e.functor.map_injective ?_)
@@ -72,11 +63,8 @@ universe wop wop'
 
 attribute [local instance] preservesFiniteLimits_op preservesFiniteColimits_op
 
-/-- **The derived functor of an exact functor commutes with the derived opposite
-equivalence.** Both sides are lifts through the localization `DerivedCategory.opQ` of the same
-functor on cochain complexes, so they are chained out of
-`CategoryTheory.Functor.mapDerivedCategoryFactors` and
-`DerivedCategory.opQCompDerivedOpEquivalenceFunctorIso`. -/
+/-- The derived functor of an exact functor `F : C ⥤ D` commutes with the equivalences
+`D(C)ᵒᵖ ≌ D(Cᵒᵖ)` and `D(D)ᵒᵖ ≌ D(Dᵒᵖ)`. -/
 def mapDerivedCategoryOpIso [HasDerivedCategory.{wop} Cᵒᵖ] [HasDerivedCategory.{wop'} Dᵒᵖ]
     (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F] :
     F.mapDerivedCategory.op ⋙ (DerivedCategory.derivedOpEquivalence (C := D)).functor ≅
@@ -102,18 +90,5 @@ def mapDerivedCategoryOpIso [HasDerivedCategory.{wop} Cᵒᵖ] [HasDerivedCatego
 end Opposite
 
 end CategoryTheory.Functor
-
-namespace DerivedCategoryB
-
-/-- An object of the derived category is cohomologically bounded above exactly when it is `≤ n`
-for some `n`. -/
-lemma isBoundedAbove_iff_exists_isLE
-    {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
-    (K : DerivedCategory C) : IsBoundedAbove K ↔ ∃ n : ℤ, K.IsLE n := by
-  constructor <;> rintro ⟨n, hn⟩
-  · exact ⟨n, (DerivedCategory.isLE_iff K n).2 hn⟩
-  · exact ⟨n, (DerivedCategory.isLE_iff K n).1 hn⟩
-
-end DerivedCategoryB
 
 end

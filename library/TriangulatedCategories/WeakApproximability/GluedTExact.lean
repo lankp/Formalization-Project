@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Shift.Adjunction
 public import Mathlib.Tactic
 public import Preliminaries.Tags.Attribute
 public import TriangulatedCategories.WeakApproximability.Aisle
+import TriangulatedCategories.WeakApproximability.Characterizations
 
 /-!
 # Lemma 4.2: degrees and right `t`-exactness for a glued `t`-structure
@@ -150,7 +151,7 @@ theorem le_iStar_obj_of_le (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
     (tD : TStructure D) (tZ : TStructure DZ) (tU : TStructure DU)
     (hzero : tD.le 0 = gluedLe iStar jStar tZ tU 0) (n : ℤ)
     {E : D} (hE : tD.le n E) : tZ.le n (iStar.obj E) :=
-  le_obj_of_le_zero_obj iStar tD tZ (fun X hX ↦ by rw [hzero] at hX; exact hX.1) n hE
+  le_obj_of_le_zero_obj iStar tD tZ (fun X hX ↦ by rw [hzero, gluedLe_iff] at hX; exact hX.1) n hE
 
 /-- **Lemma 4.2** (`lem:glued`), second containment: `j^* D^{≤n} ⊆ D_U^{≤n}`.
 
@@ -170,7 +171,7 @@ theorem le_jStar_obj_of_le (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
     (tD : TStructure D) (tZ : TStructure DZ) (tU : TStructure DU)
     (hzero : tD.le 0 = gluedLe iStar jStar tZ tU 0) (n : ℤ)
     {E : D} (hE : tD.le n E) : tU.le n (jStar.obj E) :=
-  le_obj_of_le_zero_obj jStar tD tU (fun X hX ↦ by rw [hzero] at hX; exact hX.2) n hE
+  le_obj_of_le_zero_obj jStar tD tU (fun X hX ↦ by rw [hzero, gluedLe_iff] at hX; exact hX.2) n hE
 
 /-- **Lemma 4.2** (`lem:glued`), third containment: `i_* D_Z^{≤n} ⊆ D^{≤n}`.
 The counit of `i^* ⊣ i_*` is an isomorphism because `i_*` is fully faithful,
@@ -197,7 +198,7 @@ theorem le_iLower_obj_of_le (iStar : D ⥤ DZ) (iLower : DZ ⥤ D) (jStar : D �
     {Y : DZ} (hY : tZ.le n Y) : tD.le n (iLower.obj Y) := by
   let := adj.rightAdjointCommShift ℤ
   refine le_obj_of_le_zero_obj iLower tZ tD (fun X hX ↦ ?_) n hY
-  rw [hzero]
+  rw [hzero, gluedLe_iff]
   exact ⟨(tZ.le 0).prop_of_iso (asIso (adj.counit.app X)).symm hX,
     (tU.isLE_of_isZero (IsZero.of_iso (Functor.zero_obj X) (hvanish.app X)) 0).le⟩
 
@@ -226,7 +227,7 @@ theorem le_jShriek_obj_of_le (iStar : D ⥤ DZ) (jShriek : DU ⥤ D) (jStar : D 
     {Y : DU} (hY : tU.le n Y) : tD.le n (jShriek.obj Y) := by
   let := adj.leftAdjointCommShift ℤ
   refine le_obj_of_le_zero_obj jShriek tU tD (fun X hX ↦ ?_) n hY
-  rw [hzero]
+  rw [hzero, gluedLe_iff]
   exact ⟨(tZ.isLE_of_isZero (IsZero.of_iso (Functor.zero_obj X) (hvanish.app X)) 0).le,
     (tU.le 0).prop_of_iso (asIso (adj.unit.app X)) hX⟩
 

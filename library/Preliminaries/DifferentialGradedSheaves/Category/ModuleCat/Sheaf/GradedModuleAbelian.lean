@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedModuleAbelian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -17,98 +18,31 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Graded modules over a sheaf of graded algebras form an abelian category
 
-Let `R` be a sheaf of rings on a site `(C, J)` and let `A` be a sheaf of `ℤ`-graded
-`R`-algebras. [Stacks, Tag 0FR0](https://stacks.math.columbia.edu/tag/0FR0) says that the
-category `Mod(A)` of right graded `A`-modules is abelian, that it has arbitrary direct sums,
-and that the functor `M ↦ Mⁿ` taking a graded module to its degree-`n` component commutes with
-all colimits — kernels, cokernels and direct sums all being formed degreewise.
-
-This file proves those three statements. The category, its preadditive structure and the
-functor `M ↦ Mⁿ` are those of
-`DifferentialGradedSheaves/Category/ModuleCat/Sheaf/GradedDegreeColimits.lean`, as is the reduction
-of "`pieceFunctor` commutes with all colimits" to the degreewise coproduct and cokernel facts;
-what is added here is those facts and the abelian structure they produce.
+Let `R` be a sheaf of rings on a site `(C, J)` and let `A` be a sheaf of `ℤ`-graded `R`-algebras.
+The category `Mod(A)` of right graded `A`-modules is abelian and has arbitrary direct sums, and the
+functor `M ↦ Mⁿ` commutes with all colimits: kernels, cokernels and direct sums are formed degree by
+degree.
 
 ## Main definitions
 
-* `SheafOfModules.PreGradedModule` is a right graded `A`-module whose homogeneous pieces are
-  only *presheaves* of modules, and `SheafOfModules.PreGradedModule.sheafify` is its degreewise
-  sheafification. `SheafOfModules.PreGradedModule.transfer` is the general transport of a
-  graded-module structure along a degreewise locally bijective map into sheaves.
-* `DCAG.quotPresheaf` is the sectionwise quotient of a presheaf of modules by the image of a
-  morphism, and `SheafOfModules.directSumPresheaf` the sectionwise direct sum of a family of
-  presheaves of modules.
-* `SheafOfModules.kerSubmodule` and `SheafOfModules.kerObj` are the sectionwise kernel of a
-  morphism of sheaves of modules.
-* `SheafOfModules.GradedModule.ker`, `SheafOfModules.GradedModule.coker` and
-  `SheafOfModules.GradedModule.directSum` are the degreewise kernel, cokernel and direct sum of
-  graded modules.
-* `DCAG.degCast` transports a term along an equality of integer degrees, and `DCAG.restr`
-  is the restriction map of a presheaf of modules with the type of its target cleaned up; see
-  the implementation notes.
+* `SheafOfModules.PreGradedModule`: right graded `A`-modules with presheaves of modules as pieces
+* `SheafOfModules.PreGradedModule.transfer`: the graded module on sheaves that receive degreewise
+  locally bijective maps from a graded module of presheaves
+* `SheafOfModules.PreGradedModule.sheafify`: the degreewise sheafification
+* `SheafOfModules.kerObj`: the kernel of a morphism of sheaves of modules
+* `DCAG.quotPresheaf`, `SheafOfModules.directSumPresheaf`: the sectionwise cokernel and direct sum
+* `SheafOfModules.GradedModule.ker`, `SheafOfModules.GradedModule.coker`,
+  `SheafOfModules.GradedModule.directSum`: the degreewise kernel, cokernel and direct sum
 
 ## Main results
 
-* `SheafOfModules.GradedModule.abelian` is Tag 0FR0's assertion that `Mod(A)` is abelian. It is
-  obtained from the degreewise kernels (`GradedModule.kerIsLimit`) and cokernels
-  (`GradedModule.cokerIsColimit`) together with
-  `GradedModule.isIso_coimageImageComparison`, which holds because taking a homogeneous
-  component preserves both and `SheafOfModules.{m} R` is itself abelian.
-* `SheafOfModules.GradedModule.hasCoproducts` and
-  `SheafOfModules.GradedModule.pieceFunctor_preservesCoproducts` are Tag 0FR0's assertion that
-  `Mod(A)` has arbitrary direct sums, formed degreewise.
-* `SheafOfModules.GradedModule.pieceFunctor_preservesColimits` is Tag 0FR0's assertion that
-  `M ↦ Mⁿ` commutes with all colimits.
-
-## Implementation notes
-
-**The hypotheses, and why they are the source's.** Tag 0FR0 is stated for a ringed site, and
-its proof defers the exactness of `Mod(O)` to Cohomology on Sites, where `Mod(O)` is a
-Grothendieck abelian category; that in turn rests on the standing convention that a site admits
-sheafification. In Lean that convention is not automatic, and the two conditions which make
-`SheafOfModules.{m} R` abelian — `HasSheafify J AddCommGrpCat.{m}` and
-`J.WEqualsLocallyBijective AddCommGrpCat.{m}` — are therefore hypotheses here. Nothing weaker
-is assumed, and nothing is assumed about the site beyond them: in particular the site is
-arbitrary, the base is an arbitrary sheaf of rings rather than the structure sheaf of a ringed
-site, and the universes of the site, the ring, the algebra pieces and the module pieces are
-independent.
-
-**Universes.** The index type of a direct sum is `ι : Type m`, the module universe. This is
-forced: `SheafOfModules.{m} R` has colimits of shape `K` only for `K` small relative to `m`, so
-a direct sum indexed by a larger type does not exist. Correspondingly the *unconditional*
-statement `PreservesColimits (pieceFunctor A n)` — which abbreviates
-`PreservesColimitsOfSize.{s, s}` for `s` the hom universe of `SheafOfModules.{m} R`, and that
-hom universe is `max u m` for a site `C : Type u` — holds at module universe `max u m`, not at
-a module universe free of `u`. `pieceFunctor_preservesColimitsOfSize` records the same content
-with the size universe free, and that is the form to use when the module universe is not of
-that shape.
-
-**Degreewise constructions and sheafification.** A cokernel or a direct sum of sheaves of
-modules has no description on sections — it is a sheafification — so the action of `A` on it
-cannot be written down directly, which is the one real obstacle to forming kernels, cokernels
-and direct sums degreewise. The route taken is to build the construction first at the level of
-presheaves, where it *is* sectionwise, as a `PreGradedModule`, and then to transport the action
-along the degreewise sheafification maps. The transport is `PreGradedModule.transfer`; it works
-because a bilinear map into a sheaf does not see a local bijection in its first variable, which
-is `DCAG.BilinearMap.extend` of
-`library/Preliminaries/ModulesOnSites/Sheaf/Algebras.lean`. Kernels need none of this: the
-presheaf kernel of a morphism of sheaves is already a sheaf, so the kernel is built directly as
-a `SheafOfModules.Submodule`.
-
-**`DCAG.restr` and `DCAG.degCast`.** Both exist to keep `rw` usable. The restriction map of
-a presheaf of modules has target `(ModuleCat.restrictScalars _).obj (M.obj V)`, which is only
-*definitionally* `M.obj V`; a term that puts `M.map f x` where `M.obj V` is expected elaborates
-fine but is not type-correct at the transparency `rw` uses to build its motive, so rewriting
-such a goal fails. `DCAG.restr` is the same function with the clean target type. Similarly
-the associativity and unit laws of a graded module relate sections in degrees `(n + i) + j` and
-`n + (i + j)`, which are propositionally but not definitionally equal; those laws are stated
-with `HEq` upstream, and `DCAG.degCast` turns them into equations that can be rewritten.
+* `SheafOfModules.GradedModule.abelian`: `Mod(A)` is abelian
+* `SheafOfModules.GradedModule.hasCoproducts`: `Mod(A)` has arbitrary direct sums
+* `SheafOfModules.GradedModule.pieceFunctor_preservesColimits`: `M ↦ Mⁿ` commutes with colimits
 
 ## References
 
 * [Stacks Project, Tag 0FR0](https://stacks.math.columbia.edu/tag/0FR0)
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
-* [Stacks Project, Tag 0FQZ](https://stacks.math.columbia.edu/tag/0FQZ)
 -/
 
 @[expose] public section
@@ -124,16 +58,20 @@ namespace DCAG
 /-- Transport of a term along an equality of integer degrees. -/
 def degCast {F : ℤ → Sort*} {i j : ℤ} (h : i = j) (x : F i) : F j := by subst h; exact x
 
+/-- Transport along `rfl` is the identity. -/
 @[simp]
 theorem degCast_rfl {F : ℤ → Sort*} {i : ℤ} (x : F i) : degCast (F := F) rfl x = x := rfl
 
+/-- A term is heterogeneously equal to its transport. -/
 theorem heq_degCast {F : ℤ → Sort*} {i j : ℤ} (h : i = j) (x : F i) :
     HEq (degCast (F := F) h x) x := by subst h; rfl
 
+/-- Terms in equal degrees are heterogeneously equal if the transport of one is the other. -/
 theorem heq_of_degCast_eq {F : ℤ → Sort*} {i j : ℤ} (h : i = j) {x : F i} {y : F j}
     (hxy : degCast (F := F) h x = y) : HEq x y :=
   (heq_degCast h x).symm.trans (heq_of_eq hxy)
 
+/-- Heterogeneously equal terms in equal degrees are transports of each other. -/
 theorem degCast_eq_of_heq {F : ℤ → Sort*} {i j : ℤ} (h : i = j) {x : F i} {y : F j}
     (hxy : HEq x y) : degCast (F := F) h x = y := by subst h; exact eq_of_heq hxy
 
@@ -145,21 +83,17 @@ section Restr
 
 variable {C : Type u} [Category.{v} C] {R : Cᵒᵖ ⥤ RingCat.{t}}
 
-/-- The restriction map of a presheaf of modules, read as a map `M.obj U → M.obj V` rather than
-as a map into the restriction of scalars of `M.obj V`.
-
-The two are the same function and the two target types are definitionally equal, but only after
-unfolding `ModuleCat.restrictScalars`; a term that mentions `M.map f x` in a position expecting
-`M.obj V` is therefore not type-correct at the transparency `rw` uses when it builds its motive.
-Stating the restriction maps through `restr` keeps every rewrite below on type-correct terms. -/
+/-- The restriction map `M.obj U → M.obj V` of a presheaf of modules. -/
 noncomputable def restr (M : PresheafOfModules.{m} R) {U V : Cᵒᵖ} (f : U ⟶ V)
     (x : M.obj U) : M.obj V :=
   M.map f x
 
+/-- A global section restricts to its values. -/
 theorem restr_sections (M : PresheafOfModules.{m} R) (s : M.sections) {U V : Cᵒᵖ} (f : U ⟶ V) :
     restr M f (s.eval U) = s.eval V :=
   PresheafOfModules.sections_property s f
 
+/-- Morphisms of presheaves of modules commute with restriction. -/
 theorem restr_app {M N : PresheafOfModules.{m} R} (φ : M ⟶ N) {U V : Cᵒᵖ} (f : U ⟶ V)
     (x : M.obj U) : φ.app V (restr M f x) = restr N f (φ.app U x) :=
   PresheafOfModules.naturality_apply φ f x
@@ -168,21 +102,15 @@ end Restr
 
 end DCAG
 
-/-! ### Postcomposition of a bilinear map -/
-
 namespace DCAG.BilinearMap
 
 variable {C : Type u} [Category.{v} C] {R : Cᵒᵖ ⥤ RingCat.{t}}
 
+/-- Bilinear maps commute with restriction. -/
 theorem restr_bil {M : PresheafOfModules.{m} R} {N : PresheafOfModules.{a} R}
     {P : PresheafOfModules.{w} R} (β : BilinearMap M N P) {U V : Cᵒᵖ} (f : U ⟶ V) (x : M.obj U)
     (y : N.obj U) : restr P f (β.app U x y) = β.app V (restr M f x) (restr N f y) :=
   β.naturality f x y
-
-/- `DCAG.BilinearMap.postcomp` is not redeclared here: it is defined, at the same generality
-(three independent module universes), in
-`Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor`, and that module is imported
-instead, since a second declaration would make the two modules impossible to co-import. -/
 
 end DCAG.BilinearMap
 
@@ -218,6 +146,7 @@ def smulBil (M : GradedModule.{t, a, m} A) (n i : ℤ) :
   map_smul_right := M.smul_smul_right n i
   naturality := M.smul_naturality n i
 
+/-- The value of `smulBil` is the action. -/
 @[simp]
 theorem smulBil_app (M : GradedModule.{t, a, m} A) (n i : ℤ) (U : Cᵒᵖ)
     (x : (M.piece n).val.obj U) (y : (A.piece i).val.obj U) :
@@ -227,14 +156,7 @@ end GradedModule
 
 /-! ### Graded modules whose pieces are presheaves of modules -/
 
-/-- A right graded `A`-module whose homogeneous pieces are only *presheaves* of modules.
-
-This is the same data as `SheafOfModules.GradedModule` with the sheaf conditions dropped from
-the pieces. It is the shape in which the degreewise constructions of Tag 0FR0 — the degreewise
-cokernel and the degreewise direct sum — are first available: both are formed sectionwise at
-the level of presheaves, and only afterwards sheafified. The associativity and unit laws are
-stated with the transport `DCAG.degCast` rather than with `HEq`, which is how the
-constructions below supply them. -/
+/-- A right graded `A`-module whose homogeneous pieces are only *presheaves* of modules. -/
 structure PreGradedModule (A : GradedAlgebra.{t, a} R) where
   /-- The presheaf of modules in each degree. -/
   piece : ℤ → PresheafOfModules.{m} R.obj
@@ -264,6 +186,7 @@ noncomputable def transferBil (n i : ℤ) :
     DCAG.BilinearMap (S n).val (A.piece i).val (S (n + i)).val :=
   DCAG.BilinearMap.extend (S (n + i)).isSheaf (α n) ((P.smulBil n i).postcomp (α (n + i)))
 
+/-- The transported action is compatible with the action of `P`. -/
 @[simp]
 theorem transferBil_app (n i : ℤ) (U : Cᵒᵖ) (x : (P.piece n).obj U)
     (y : (A.piece i).val.obj U) :
@@ -272,15 +195,8 @@ theorem transferBil_app (n i : ℤ) (U : Cᵒᵖ) (x : (P.piece n).obj U)
   DCAG.BilinearMap.extendVal_app (S (n + i)).isSheaf (α n)
     ((P.smulBil n i).postcomp (α (n + i))) x y
 
-/-- **Transport of a graded-module structure along a degreewise local bijection.** If the
-homogeneous pieces of a presheaf-level graded module `P` have degreewise locally bijective
-maps into sheaves of modules `S`, then `S` carries a unique graded-module structure for which
-those maps are compatible with the actions.
-
-This is the step that makes the degreewise constructions of Tag 0FR0 available in the category
-of sheaves: a cokernel or a direct sum of sheaves of modules has no sectionwise description, so
-its action cannot be written down directly, but the presheaf-level construction it sheafifies
-does, and bilinear maps into a sheaf do not see the difference. -/
+/-- Let `P` be a graded module of presheaves with locally bijective maps `Pⁿ ⟶ Sⁿ` to sheaves of
+modules. The graded module on the sheaves `Sⁿ` whose action is compatible with these maps. -/
 noncomputable def transfer : GradedModule.{t, a, m} A where
   piece := S
   smul n i U := (P.transferBil S α n i).app U
@@ -308,9 +224,11 @@ noncomputable def transfer : GradedModule.{t, a, m} A where
       DCAG.restr_sections, ← hp', P.transferBil_app,
       ← degCast_app P.piece S α (add_zero n) V, P.smulBil_one]
 
+/-- The pieces of the transported graded module are the given sheaves. -/
 @[simp]
 theorem transfer_piece : (P.transfer S α).piece = S := rfl
 
+/-- The action of the transported graded module is `transferBil`. -/
 @[simp]
 theorem transfer_smul (n i : ℤ) (U : Cᵒᵖ) (x : (S n).val.obj U)
     (y : (A.piece i).val.obj U) :
@@ -336,12 +254,6 @@ theorem hom_map_smul (T : GradedModule.{t, a, m} A) (g : ∀ n, S n ⟶ T.piece 
 
 end PreGradedModule
 
-end SheafOfModules
-
-namespace SheafOfModules
-
-variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{t}}
-
 namespace PreGradedModule
 
 variable {A : GradedAlgebra.{t, a} R} (P : PreGradedModule.{t, a, m} A)
@@ -353,7 +265,7 @@ variable [J.WEqualsLocallyBijective AddCommGrpCat.{m}] (S : ℤ → SheafOfModul
   [∀ n, PresheafOfModules.IsLocallySurjective J (α n)]
   [∀ n, PresheafOfModules.IsLocallyInjective J (α n)]
 
-/-- **The universal property of a degreewise local bijection.** Morphisms of sheaves of modules
+/-- The universal property of a degreewise local bijection. Morphisms of sheaves of modules
 out of a transported homogeneous piece are the same as morphisms of presheaves of modules out of
 the piece it is transported from. -/
 noncomputable def transferHomEquiv (n : ℤ) (T : SheafOfModules.{m} R) :
@@ -361,15 +273,18 @@ noncomputable def transferHomEquiv (n : ℤ) (T : SheafOfModules.{m} R) :
   (fullyFaithfulForget R).homEquiv.trans
     (PresheafOfModules.homEquivOfIsLocallyBijective (f := α n) T.isSheaf)
 
+/-- The bijection `transferHomEquiv` is composition with `α n`. -/
 @[simp]
 theorem transferHomEquiv_apply (n : ℤ) (T : SheafOfModules.{m} R) (φ : S n ⟶ T) :
     P.transferHomEquiv S α n T φ = α n ≫ φ.val := rfl
 
+/-- The inverse of `transferHomEquiv` is an extension along `α n`. -/
 theorem transferHomEquiv_symm_apply (n : ℤ) (T : SheafOfModules.{m} R)
     (ψ : P.piece n ⟶ T.val) :
     α n ≫ ((P.transferHomEquiv S α n T).symm ψ).val = ψ :=
   (P.transferHomEquiv S α n T).apply_symm_apply ψ
 
+/-- Morphisms out of `S n` that agree after composition with `α n` are equal. -/
 theorem hom_ext_of_comp (n : ℤ) (T : SheafOfModules.{m} R) {φ ψ : S n ⟶ T}
     (h : α n ≫ φ.val = α n ≫ ψ.val) : φ = ψ :=
   (P.transferHomEquiv S α n T).injective h
@@ -388,6 +303,7 @@ noncomputable def sheafifyPiece (n : ℤ) : SheafOfModules.{m} R :=
 noncomputable def toSheafifyPiece (n : ℤ) : P.piece n ⟶ (P.sheafifyPiece n).val :=
   (PresheafOfModules.sheafificationAdjunction (𝟙 R.obj)).unit.app (P.piece n)
 
+/-- On abelian presheaves `toSheafifyPiece` is the sheafification map. -/
 theorem toPresheaf_map_toSheafifyPiece (n : ℤ) :
     (PresheafOfModules.toPresheaf R.obj).map (P.toSheafifyPiece n)
       = CategoryTheory.toSheafify J (P.piece n).presheaf := rfl
@@ -406,14 +322,16 @@ instance (n : ℤ) : PresheafOfModules.IsLocallyInjective J (P.toSheafifyPiece n
     exact (J.W_toSheafify (P.piece n).presheaf).isLocallyInjective
   exact this
 
-/-- **The sheafification of a presheaf-level graded module**: the degreewise sheafification of
+/-- The sheafification of a presheaf-level graded module: the degreewise sheafification of
 its pieces, with the unique action for which the sheafification maps are compatible. -/
 noncomputable def sheafify : GradedModule.{t, a, m} A :=
   P.transfer P.sheafifyPiece P.toSheafifyPiece
 
+/-- The pieces of the sheafification are the sheafifications of the pieces. -/
 @[simp]
 theorem sheafify_piece (n : ℤ) : P.sheafify.piece n = P.sheafifyPiece n := rfl
 
+/-- The sheafification maps are compatible with the actions. -/
 theorem sheafify_smul (n i : ℤ) (U : Cᵒᵖ) (x : (P.piece n).obj U)
     (y : (A.piece i).val.obj U) :
     P.sheafify.smul n i U ((P.toSheafifyPiece n).app U x) y
@@ -432,7 +350,7 @@ namespace SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{t}}
 
-/-- The sectionwise kernel of a morphism of sheaves of modules, as a submodule of the source. -/
+/-- The kernel of a morphism of sheaves of modules, as a submodule of the source. -/
 noncomputable def kerSubmodule {X Y : SheafOfModules.{m} R} (g : X ⟶ Y) : X.Submodule where
   obj U := LinearMap.ker (g.val.app U).hom
   map {U V} f x hx := by
@@ -449,7 +367,7 @@ noncomputable def kerSubmodule {X Y : SheafOfModules.{m} R} (g : X ⟶ Y) : X.Su
     rw [← DCAG.restr_app g.val f.op s, hf']
     exact (map_zero (Y.val.map f.op).hom).symm
 
-/-- A section lies in the sectionwise kernel exactly when the morphism kills it. -/
+/-- A section lies in the sectionwise kernel if and only if the morphism maps it to zero. -/
 theorem mem_kerSubmodule {X Y : SheafOfModules.{m} R} (g : X ⟶ Y) (U : Cᵒᵖ) (x : X.val.obj U) :
     x ∈ (kerSubmodule g).obj U ↔ g.val.app U x = 0 :=
   LinearMap.mem_ker
@@ -458,11 +376,11 @@ theorem mem_kerSubmodule {X Y : SheafOfModules.{m} R} (g : X ⟶ Y) (U : Cᵒᵖ
 noncomputable def kerObj {X Y : SheafOfModules.{m} R} (g : X ⟶ Y) : SheafOfModules.{m} R :=
   (kerSubmodule g).toSheafOfModules
 
-/-- The inclusion of the kernel of a morphism of sheaves of modules into its source. -/
+/-- The inclusion of the kernel of a morphism of sheaves of modules. -/
 noncomputable def kerIota {X Y : SheafOfModules.{m} R} (g : X ⟶ Y) : kerObj g ⟶ X :=
   (kerSubmodule g).ι
 
-/-- The inclusion of the kernel is a monomorphism: it is sectionwise injective. -/
+/-- The inclusion of the kernel is a monomorphism. -/
 instance mono_kerIota {X Y : SheafOfModules.{m} R} (g : X ⟶ Y) : Mono (kerIota g) :=
   inferInstanceAs (Mono (kerSubmodule g).ι)
 
@@ -545,7 +463,7 @@ noncomputable def ker {M N : GradedModule.{t, a, m} A} (f : M ⟶ N) :
       (add_zero n) _).symm.trans ?_
     exact DCAG.degCast_eq_of_heq _ (M.smul_one n U x.val)
 
-/-- The inclusion of the degreewise kernel into the source. -/
+/-- The inclusion of the degreewise kernel. -/
 noncomputable def kerι {M N : GradedModule.{t, a, m} A} (f : M ⟶ N) : ker f ⟶ M where
   app n := kerIota (f.app n)
   map_smul _ _ _ _ _ := rfl
@@ -599,6 +517,7 @@ variable {X Y : PresheafOfModules.{m} R} (g : X ⟶ Y)
 def imgSub (U : Cᵒᵖ) : Submodule (R.obj U) (Y.obj U) :=
   LinearMap.range (g.app U).hom
 
+/-- The value of `g` lies in its image. -/
 theorem mem_imgSub {U : Cᵒᵖ} (x : X.obj U) : (g.app U) x ∈ imgSub g U := ⟨x, rfl⟩
 
 /-- The restriction maps of the sectionwise quotient by the image of `g`. -/
@@ -617,27 +536,17 @@ noncomputable def quotMap {U V : Cᵒᵖ} (f : U ⟶ V) :
     rw [← h, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
     exact ⟨X.map f x, rfl⟩)
 
-/-- The sectionwise quotient of a presheaf of modules by the image of a morphism. This is the
-presheaf-level cokernel of `g`; the cokernel of sheaves of modules is its sheafification. -/
+/-- The presheaf of modules `U ↦ Y(U) / g(X(U))`. -/
 noncomputable def quotPresheaf : PresheafOfModules.{m} R where
   obj U := ModuleCat.of (R.obj U) (Y.obj U ⧸ imgSub g U)
-  map {U V} f := ModuleCat.ofHom
+  map {_ V} f := ModuleCat.ofHom
     (Y := (ModuleCat.restrictScalars (R.map f).hom).obj
       (ModuleCat.of (R.obj V) (Y.obj V ⧸ imgSub g V))) (quotMap g f)
-  map_id U := by
-    apply ModuleCat.hom_ext
-    refine Submodule.linearMap_qext _ ?_
-    apply LinearMap.ext
-    intro y
-    simp [quotMap]
-    rfl
-  map_comp {U V W} f₁ f₂ := by
-    apply ModuleCat.hom_ext
-    refine Submodule.linearMap_qext _ ?_
-    apply LinearMap.ext
-    intro y
-    simp [quotMap]
-    rfl
+  map_id _ := ModuleCat.hom_ext <| Submodule.linearMap_qext _ <| LinearMap.ext fun y ↦
+    congrArg (Submodule.mkQ _) (ConcreteCategory.congr_hom (Y.map_id _) y)
+  map_comp f₁ f₂ := ModuleCat.hom_ext <| Submodule.linearMap_qext _ <|
+    LinearMap.ext fun y ↦
+      congrArg (Submodule.mkQ _) (ConcreteCategory.congr_hom (Y.map_comp f₁ f₂) y)
 
 /-- The projection of a presheaf of modules onto the quotient by the image of `g`. -/
 noncomputable def quotπ : Y ⟶ quotPresheaf g where
@@ -648,24 +557,29 @@ noncomputable def quotπ : Y ⟶ quotPresheaf g where
     intro y
     rfl
 
+/-- The projection onto the quotient is surjective on sections. -/
 theorem quotπ_surjective (U : Cᵒᵖ) : Function.Surjective ((quotπ g).app U) := by
   intro q
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective (imgSub g U) q
   exact ⟨y, rfl⟩
 
+/-- A section of `Y` is zero in the quotient if and only if it lies in the image of `g`. -/
 theorem quotπ_eq_zero_iff {U : Cᵒᵖ} (y : Y.obj U) :
     (quotπ g).app U y = 0 ↔ y ∈ imgSub g U :=
   Submodule.Quotient.mk_eq_zero (imgSub g U)
 
+/-- The image of `g` is zero in the quotient. -/
 @[simp]
 theorem quotπ_app_comp_apply {U : Cᵒᵖ} (x : X.obj U) : (quotπ g).app U ((g.app U) x) = 0 :=
   (quotπ_eq_zero_iff g _).2 (mem_imgSub g x)
 
+/-- The projection onto the quotient commutes with restriction. -/
 @[simp]
 theorem restr_quotπ {U V : Cᵒᵖ} (f : U ⟶ V) (y : Y.obj U) :
     restr (quotPresheaf g) f ((quotπ g).app U y) = (quotπ g).app V (restr Y f y) :=
   (restr_app (quotπ g) f y).symm
 
+/-- The composite of `g` with the projection onto the quotient is zero. -/
 theorem comp_quotπ : g ≫ quotπ g = 0 := by
   apply PresheafOfModules.hom_ext
   intro U
@@ -681,7 +595,7 @@ noncomputable def quotDesc {T : PresheafOfModules.{m} R} (φ : Y ⟶ T) (hφ : g
     (Submodule.liftQ (imgSub g U) (φ.app U).hom (by
       rintro y ⟨x, rfl⟩
       simp only [LinearMap.mem_ker]
-      exact DFunLike.congr_fun (congrArg (fun ψ : X ⟶ T => (ψ.app U).hom) hφ) x))
+      exact DFunLike.congr_fun (congrArg (fun ψ : X ⟶ T ↦ (ψ.app U).hom) hφ) x))
   naturality {U V} f := by
     apply ModuleCat.hom_ext
     refine Submodule.linearMap_qext _ ?_
@@ -689,11 +603,13 @@ noncomputable def quotDesc {T : PresheafOfModules.{m} R} (φ : Y ⟶ T) (hφ : g
     intro y
     exact PresheafOfModules.naturality_apply φ f y
 
+/-- The value of the descended morphism on the class of `y` is `φ y`. -/
 @[simp]
 theorem quotDesc_app {T : PresheafOfModules.{m} R} (φ : Y ⟶ T) (hφ : g ≫ φ = 0) (U : Cᵒᵖ)
     (y : Y.obj U) :
     (quotDesc g φ hφ).app U ((quotπ g).app U y) = φ.app U y := rfl
 
+/-- The descended morphism factors `φ` through the quotient. -/
 theorem quotπ_comp_quotDesc {T : PresheafOfModules.{m} R} (φ : Y ⟶ T) (hφ : g ≫ φ = 0) :
     quotπ g ≫ quotDesc g φ hφ = φ := by
   apply PresheafOfModules.hom_ext
@@ -703,6 +619,7 @@ theorem quotπ_comp_quotDesc {T : PresheafOfModules.{m} R} (φ : Y ⟶ T) (hφ :
   intro y
   rfl
 
+/-- Morphisms out of the quotient that agree on `Y` are equal. -/
 theorem quot_hom_ext {T : PresheafOfModules.{m} R} {ψ₁ ψ₂ : quotPresheaf g ⟶ T}
     (h : quotπ g ≫ ψ₁ = quotπ g ≫ ψ₂) : ψ₁ = ψ₂ := by
   apply PresheafOfModules.hom_ext
@@ -711,10 +628,10 @@ theorem quot_hom_ext {T : PresheafOfModules.{m} R} {ψ₁ ψ₂ : quotPresheaf g
   apply LinearMap.ext
   intro q
   obtain ⟨y, rfl⟩ := quotπ_surjective g U q
-  exact DFunLike.congr_fun (congrArg (fun ψ : Y ⟶ T => (ψ.app U).hom) h) y
+  exact DFunLike.congr_fun (congrArg (fun ψ : Y ⟶ T ↦ (ψ.app U).hom) h) y
 
-/-- A bilinear map out of `Y` which is killed by `g` in the first variable descends to the
-quotient of `Y` by the image of `g`. -/
+/-- The bilinear map on the quotient of `Y` by the image of `g` given by a bilinear map on `Y` that
+vanishes on this image. -/
 noncomputable def BilinearMap.quotDescBil {N : PresheafOfModules.{a} R}
     {P : PresheafOfModules.{w} R} (β : BilinearMap Y N P)
     (hβ : ∀ (U : Cᵒᵖ) (x : X.obj U) (y : N.obj U), β.app U ((g.app U) x) y = 0) :
@@ -733,6 +650,7 @@ noncomputable def BilinearMap.quotDescBil {N : PresheafOfModules.{a} R}
     obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective (imgSub g U) q
     exact β.naturality f z y
 
+/-- The value of the descended bilinear map on the class of `z` is that of `β` on `z`. -/
 @[simp]
 theorem BilinearMap.quotDescBil_app {N : PresheafOfModules.{a} R}
     {P : PresheafOfModules.{w} R} (β : BilinearMap Y N P)
@@ -773,6 +691,7 @@ noncomputable def preCoker : PreGradedModule.{t, a, m} A where
         (fun k (w : (N.piece k).val.obj U) ↦ (DCAG.quotπ (f.app k).val).app U w)]
     exact congrArg _ (DCAG.degCast_eq_of_heq _ (N.smul_one n U x))
 
+/-- The projections onto the pieces of `preCoker f` are compatible with the actions. -/
 @[simp]
 theorem preCoker_smulBil_quotπ (n i : ℤ) (U : Cᵒᵖ) (x : (N.piece n).val.obj U)
     (y : (A.piece i).val.obj U) :
@@ -780,10 +699,6 @@ theorem preCoker_smulBil_quotπ (n i : ℤ) (U : Cᵒᵖ) (x : (N.piece n).val.o
       = (DCAG.quotπ (f.app (n + i)).val).app U (N.smul n i U x y) := rfl
 
 end GradedModule
-
-end SheafOfModules
-
-namespace SheafOfModules
 
 /-- Equal morphisms of sheaves of modules agree on every section. -/
 private theorem val_app_congr {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
@@ -797,7 +712,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
 variable {A : GradedAlgebra.{t, a} R} {M N : GradedModule.{t, a, m} A} (f : M ⟶ N)
 variable [HasWeakSheafify J AddCommGrpCat.{m}] [J.WEqualsLocallyBijective AddCommGrpCat.{m}]
 
-/-- **The cokernel of a morphism of graded modules**, formed degreewise: in each degree it is
+/-- The cokernel of a morphism of graded modules, formed degreewise: in each degree it is
 the sheafification of the sectionwise quotient by the image. -/
 noncomputable def coker : GradedModule.{t, a, m} A := (preCoker f).sheafify
 
@@ -809,13 +724,15 @@ noncomputable def cokerπ : N ⟶ coker f where
     rw [preCoker_smulBil_quotπ] at h
     exact h.symm
 
+/-- The projection onto the cokernel is the class followed by the sheafification map. -/
 @[simp]
 theorem cokerπ_app_val_app (n : ℤ) (U : Cᵒᵖ) (x : (N.piece n).val.obj U) :
     ((cokerπ f).app n).val.app U x
       = ((preCoker f).toSheafifyPiece n).app U ((DCAG.quotπ (f.app n).val).app U x) := rfl
 
+/-- The composite of `f` with the projection onto the cokernel is zero. -/
 theorem cokerπ_comp : f ≫ cokerπ f = 0 := by
-  refine GradedModule.Hom.ext fun n => SheafOfModules.hom_ext ?_
+  refine GradedModule.Hom.ext fun n ↦ SheafOfModules.hom_ext ?_
   have h1 : (f.app n).val ≫ DCAG.quotπ (f.app n).val = 0 := DCAG.comp_quotπ (f.app n).val
   have h2 : ((f.app n).val ≫ DCAG.quotπ (f.app n).val) ≫
       (preCoker f).toSheafifyPiece n = 0 := by
@@ -823,6 +740,7 @@ theorem cokerπ_comp : f ≫ cokerπ f = 0 := by
     exact Limits.zero_comp
   exact (Category.assoc _ _ _).symm.trans h2
 
+/-- In each degree the composite of `f` with the projection onto the cokernel is zero. -/
 theorem cokerπ_app_comp (n : ℤ) : f.app n ≫ (cokerπ f).app n = 0 :=
   comp_eq_zero_app (cokerπ_comp f) n
 
@@ -832,26 +750,29 @@ noncomputable def cokerPieceDesc {T : SheafOfModules.{m} R} (n : ℤ) (φ : N.pi
     (hφ : f.app n ≫ φ = 0) : (coker f).piece n ⟶ T :=
   ((preCoker f).transferHomEquiv (preCoker f).sheafifyPiece
     (preCoker f).toSheafifyPiece n T).symm
-      (DCAG.quotDesc (f.app n).val φ.val (PresheafOfModules.hom_ext fun U =>
-        congrArg (fun ψ : M.piece n ⟶ T => ψ.val.app U) hφ))
+      (DCAG.quotDesc (f.app n).val φ.val (PresheafOfModules.hom_ext fun U ↦
+        congrArg (fun ψ : M.piece n ⟶ T ↦ ψ.val.app U) hφ))
 
+/-- The descent `cokerPieceDesc` extends `quotDesc` along the sheafification map. -/
 theorem toSheafifyPiece_comp_cokerPieceDesc {T : SheafOfModules.{m} R} (n : ℤ)
     (φ : N.piece n ⟶ T) (hφ : f.app n ≫ φ = 0) :
     (preCoker f).toSheafifyPiece n ≫ (cokerPieceDesc f n φ hφ).val
-      = DCAG.quotDesc (f.app n).val φ.val (PresheafOfModules.hom_ext fun U =>
-          congrArg (fun ψ : M.piece n ⟶ T => ψ.val.app U) hφ) :=
+      = DCAG.quotDesc (f.app n).val φ.val (PresheafOfModules.hom_ext fun U ↦
+          congrArg (fun ψ : M.piece n ⟶ T ↦ ψ.val.app U) hφ) :=
   (preCoker f).transferHomEquiv_symm_apply (preCoker f).sheafifyPiece
     (preCoker f).toSheafifyPiece n T _
 
+/-- The descent `cokerPieceDesc` factors `φ` through the cokernel. -/
 theorem cokerπ_app_comp_cokerPieceDesc {T : SheafOfModules.{m} R} (n : ℤ)
     (φ : N.piece n ⟶ T) (hφ : f.app n ≫ φ = 0) :
     (cokerπ f).app n ≫ cokerPieceDesc f n φ hφ = φ := by
   refine SheafOfModules.hom_ext ?_
   refine (Category.assoc _ _ _).trans ?_
-  refine Eq.trans (congrArg (fun ψ : DCAG.quotPresheaf (f.app n).val ⟶ T.val =>
+  refine Eq.trans (congrArg (fun ψ : DCAG.quotPresheaf (f.app n).val ⟶ T.val ↦
     DCAG.quotπ (f.app n).val ≫ ψ) (toSheafifyPiece_comp_cokerPieceDesc f n φ hφ)) ?_
   exact DCAG.quotπ_comp_quotDesc _ _ _
 
+/-- Morphisms out of a piece of the cokernel that agree on the piece of `N` are equal. -/
 theorem cokerPiece_hom_ext {T : SheafOfModules.{m} R} (n : ℤ)
     {ψ₁ ψ₂ : (coker f).piece n ⟶ T} (h : (cokerπ f).app n ≫ ψ₁ = (cokerπ f).app n ≫ ψ₂) :
     ψ₁ = ψ₂ := by
@@ -859,15 +780,15 @@ theorem cokerPiece_hom_ext {T : SheafOfModules.{m} R} (n : ℤ)
     (preCoker f).toSheafifyPiece n T (DCAG.quot_hom_ext (f.app n).val ?_)
   refine (Category.assoc _ _ _).symm.trans ?_
   refine Eq.trans ?_ (Category.assoc _ _ _)
-  exact congrArg (fun φ : N.piece n ⟶ T => φ.val) h
+  exact congrArg (fun φ : N.piece n ⟶ T ↦ φ.val) h
 
 /-- Each homogeneous piece of the degreewise cokernel is a cokernel of the corresponding piece
 of `f` in the category of sheaves of modules. -/
 noncomputable def cokerPieceIsColimit (n : ℤ) :
     IsColimit (CokernelCofork.ofπ ((cokerπ f).app n) (cokerπ_app_comp f n)) :=
-  CokernelCofork.IsColimit.ofπ _ _ (fun {_} φ hφ => cokerPieceDesc f n φ hφ)
-    (fun {_} φ hφ => cokerπ_app_comp_cokerPieceDesc f n φ hφ)
-    (fun {_} φ hφ _ψ hψ => cokerPiece_hom_ext f n
+  CokernelCofork.IsColimit.ofπ _ _ (fun {_} φ hφ ↦ cokerPieceDesc f n φ hφ)
+    (fun {_} φ hφ ↦ cokerπ_app_comp_cokerPieceDesc f n φ hφ)
+    (fun {_} φ hφ _ψ hψ ↦ cokerPiece_hom_ext f n
       (hψ.trans (cokerπ_app_comp_cokerPieceDesc f n φ hφ).symm))
 
 /-- On a section coming from the target, the descent to the cokernel piece is the given
@@ -882,36 +803,38 @@ theorem cokerPieceDesc_toSheafifyPiece_quotπ {T : SheafOfModules.{m} R} (n : �
 /-- The descent of a homomorphism of graded modules killed by `f` to the degreewise cokernel. -/
 noncomputable def cokerDesc {T : GradedModule.{t, a, m} A} (φ : N ⟶ T) (hφ : f ≫ φ = 0) :
     coker f ⟶ T where
-  app n := cokerPieceDesc f n (φ.app n) (congrArg (fun ψ : M ⟶ T => ψ.app n) hφ)
+  app n := cokerPieceDesc f n (φ.app n) (congrArg (fun ψ : M ⟶ T ↦ ψ.app n) hφ)
   map_smul n i U x y := by
     refine (preCoker f).hom_map_smul (preCoker f).sheafifyPiece (preCoker f).toSheafifyPiece T
-      (fun n' => cokerPieceDesc f n' (φ.app n') (congrArg (fun ψ : M ⟶ T => ψ.app n') hφ))
-      (fun n' i' V q y' => ?_) n i U x y
+      (fun n' ↦ cokerPieceDesc f n' (φ.app n') (congrArg (fun ψ : M ⟶ T ↦ ψ.app n') hφ))
+      (fun n' i' V q y' ↦ ?_) n i U x y
     obtain ⟨z, rfl⟩ := DCAG.quotπ_surjective (f.app n').val V q
     have e1 := cokerPieceDesc_toSheafifyPiece_quotπ f (n' + i') (φ.app (n' + i'))
-      (congrArg (fun ψ : M ⟶ T => ψ.app (n' + i')) hφ) V (N.smul n' i' V z y')
+      (congrArg (fun ψ : M ⟶ T ↦ ψ.app (n' + i')) hφ) V (N.smul n' i' V z y')
     have e2 := cokerPieceDesc_toSheafifyPiece_quotπ f n' (φ.app n')
-      (congrArg (fun ψ : M ⟶ T => ψ.app n') hφ) V z
+      (congrArg (fun ψ : M ⟶ T ↦ ψ.app n') hφ) V z
     rw [preCoker_smulBil_quotπ]
     exact e1.trans ((φ.map_smul n' i' V z y').trans
-      (congrArg (fun w : (T.piece n').val.obj V => T.smul n' i' V w y') e2.symm))
+      (congrArg (fun w : (T.piece n').val.obj V ↦ T.smul n' i' V w y') e2.symm))
 
+/-- The descent `cokerDesc` factors `φ` through the cokernel. -/
 theorem cokerπ_comp_cokerDesc {T : GradedModule.{t, a, m} A} (φ : N ⟶ T) (hφ : f ≫ φ = 0) :
     cokerπ f ≫ cokerDesc f φ hφ = φ :=
-  GradedModule.Hom.ext fun n =>
+  GradedModule.Hom.ext fun n ↦
     cokerπ_app_comp_cokerPieceDesc f n (φ.app n) (comp_eq_zero_app hφ n)
 
+/-- Homomorphisms out of the cokernel that agree on `N` are equal. -/
 theorem coker_hom_ext {T : GradedModule.{t, a, m} A} {ψ₁ ψ₂ : coker f ⟶ T}
     (h : cokerπ f ≫ ψ₁ = cokerπ f ≫ ψ₂) : ψ₁ = ψ₂ :=
-  GradedModule.Hom.ext fun n =>
-    cokerPiece_hom_ext f n (congrArg (fun φ : N ⟶ T => φ.app n) h)
+  GradedModule.Hom.ext fun n ↦
+    cokerPiece_hom_ext f n (congrArg (fun φ : N ⟶ T ↦ φ.app n) h)
 
-/-- **The degreewise cokernel is a cokernel in the category of graded modules.** -/
+/-- The degreewise cokernel is a cokernel in the category of graded modules. -/
 noncomputable def cokerIsColimit :
     IsColimit (CokernelCofork.ofπ (cokerπ f) (cokerπ_comp f)) :=
-  CokernelCofork.IsColimit.ofπ _ _ (fun {_} φ hφ => cokerDesc f φ hφ)
-    (fun {_} φ hφ => cokerπ_comp_cokerDesc f φ hφ)
-    (fun {_} φ hφ _ψ hψ => coker_hom_ext f (hψ.trans (cokerπ_comp_cokerDesc f φ hφ).symm))
+  CokernelCofork.IsColimit.ofπ _ _ (fun {_} φ hφ ↦ cokerDesc f φ hφ)
+    (fun {_} φ hφ ↦ cokerπ_comp_cokerDesc f φ hφ)
+    (fun {_} φ hφ _ψ hψ ↦ coker_hom_ext f (hψ.trans (cokerπ_comp_cokerDesc f φ hφ).symm))
 
 /-- Graded modules over a sheaf of graded algebras have cokernels, formed degreewise. -/
 instance hasCokernels : HasCokernels (GradedModule.{t, a, m} A) where
@@ -967,7 +890,7 @@ noncomputable def homInv {M N : GradedModule.{t, a, m} A} (f : M ⟶ N)
 isomorphism. -/
 theorem isIso_of_componentwise {M N : GradedModule.{t, a, m} A} (f : M ⟶ N)
     (hf : ∀ n, IsIso (f.app n)) : IsIso f := by
-  refine ⟨homInv f hf, Hom.ext fun n => ?_, Hom.ext fun n => ?_⟩
+  refine ⟨homInv f hf, Hom.ext fun n ↦ ?_, Hom.ext fun n ↦ ?_⟩
   · have := hf n
     exact IsIso.hom_inv_id (f.app n)
   · have := hf n
@@ -982,12 +905,10 @@ section Abelian
 
 variable [HasSheafify J AddCommGrpCat.{m}] [J.WEqualsLocallyBijective AddCommGrpCat.{m}]
 
-/-- The coimage-image comparison of a homomorphism of graded modules is an isomorphism, because
-it is one in each homogeneous degree: taking a homogeneous component preserves kernels and
-cokernels, and sheaves of modules form an abelian category. -/
+/-- The coimage-image comparison of a homomorphism of graded modules is an isomorphism. -/
 theorem isIso_coimageImageComparison {M N : GradedModule.{t, a, m} A} (f : M ⟶ N) :
     IsIso (Abelian.coimageImageComparison f) := by
-  refine isIso_of_componentwise _ fun n => ?_
+  refine isIso_of_componentwise _ fun n ↦ ?_
   have h := Abelian.PreservesCoimageImageComparison.iso (pieceFunctor.{t, a, m} A n) f
   change IsIso ((pieceFunctor.{t, a, m} A n).map (Abelian.coimageImageComparison f))
   rw [Arrow.isIso_iff_isIso_of_isIso h.hom]
@@ -1007,9 +928,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
 /-- The restriction map of a presheaf of modules along an identity is the identity. -/
 theorem restr_id (M : PresheafOfModules.{m} R.obj) (U : Cᵒᵖ) (x : M.obj U) :
     DCAG.restr M (𝟙 U) x = x := by
-  change (M.presheaf.map (𝟙 U)) x = x
-  rw [M.presheaf.map_id]
-  rfl
+  exact ConcreteCategory.congr_hom (M.presheaf.map_id U) x
 
 /-- Restriction along a composite is the composite of the restrictions. -/
 theorem restr_comp (M : PresheafOfModules.{m} R.obj) {U V W : Cᵒᵖ} (f : U ⟶ V) (g : V ⟶ W)
@@ -1030,8 +949,7 @@ section DirectSum
 
 variable {ι : Type m}
 
-/-- Classical decidable equality on an index type, at low priority, so that the sectionwise
-direct sums below need no decidability hypothesis on their index type. -/
+/-- Classical decidable equality on an index type. -/
 noncomputable local instance (priority := low) decidableEqIndex : DecidableEq ι :=
   Classical.decEq ι
 
@@ -1069,9 +987,7 @@ noncomputable def directSumPresheaf : PresheafOfModules.{m} R.obj where
   map f := directSumPresheafMap X f
   map_id U := by
     refine ModuleCat.hom_ext (DirectSum.linearMap_ext _ fun i ↦ LinearMap.ext fun x ↦ ?_)
-    refine (directSumPresheafMap_lof X (𝟙 U) i x).trans ?_
-    rw [restr_id]
-    rfl
+    exact (directSumPresheafMap_lof X (𝟙 U) i x).trans (congrArg _ (restr_id ..))
   map_comp {U V W} f g := by
     refine ModuleCat.hom_ext (DirectSum.linearMap_ext _ fun i ↦ LinearMap.ext fun x ↦ ?_)
     have h1 : (directSumPresheafMap X f
@@ -1092,14 +1008,13 @@ noncomputable def directSumPresheafι (i : ι) : X i ⟶ directSumPresheaf X whe
     refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
     exact (directSumPresheafMap_lof X f i x).symm
 
+/-- The inclusion of a summand on sections. -/
 @[simp]
 theorem directSumPresheafι_app (i : ι) (U : Cᵒᵖ) (x : (X i).obj U) :
     (directSumPresheafι X i).app U x = DirectSum.of (fun j ↦ (X j).obj U) i x := rfl
 
 /-- The restriction maps of the sectionwise direct sum, as additive maps between the direct
-sums of sections. Stating them at this type, rather than at the type of sections of
-`SheafOfModules.directSumPresheaf`, keeps every term below type-correct without unfolding
-`SheafOfModules.directSumPresheaf`. -/
+sums of sections. -/
 noncomputable def directSumPresheafRestr {U V : Cᵒᵖ} (f : U ⟶ V) :
     (DirectSum ι fun j ↦ (X j).obj U) →+ DirectSum ι fun j ↦ (X j).obj V :=
   AddMonoidHom.mk' (DCAG.restr (directSumPresheaf X) f) (restr_add (directSumPresheaf X) f)
@@ -1145,7 +1060,7 @@ theorem directSumPresheafDesc_app_of (φ : ∀ i, X i ⟶ T) (i : ι) (U : Cᵒ�
       (DirectSum.lof (R.obj.obj U) ι (fun j ↦ (X j).obj U) i x) = _
   exact DirectSum.toModule_lof (R.obj.obj U) (M := fun j ↦ (X j).obj U) i x
 
-/-- The defining property of `SheafOfModules.directSumPresheafDesc`. -/
+/-- The morphism out of the direct sum restricts to the given morphisms on the summands. -/
 @[reassoc (attr := simp)]
 theorem directSumPresheafι_desc (φ : ∀ i, X i ⟶ T) (i : ι) :
     directSumPresheafι X i ≫ directSumPresheafDesc X φ = φ i :=
@@ -1307,7 +1222,7 @@ theorem preDirectSumSmulApp_one (n : ℤ) (U : Cᵒᵖ)
     exact degCast_dsum_of_eq_of_heq M U k _ ((M k).smul_one n U x)
   | add x x' hx hx' => simp only [map_add, AddMonoidHom.add_apply, degCast_dsum_add, hx, hx']
 
-/-- **The degreewise direct sum of a family of graded modules, before sheafifying.** Its
+/-- The degreewise direct sum of a family of graded modules, before sheafifying. Its
 homogeneous piece in degree `n` is the sectionwise direct sum of the degree-`n` pieces, and the
 action is the direct sum of the actions. -/
 noncomputable def preDirectSum : PreGradedModule.{t, a, m} A where
@@ -1316,6 +1231,7 @@ noncomputable def preDirectSum : PreGradedModule.{t, a, m} A where
   smulBil_assoc n i j U x y z := preDirectSumSmulApp_assoc M n i j U x y z
   smulBil_one n U x := preDirectSumSmulApp_one M n U x
 
+/-- The pieces of `preDirectSum M` are the sectionwise direct sums of the pieces. -/
 @[simp]
 theorem preDirectSum_piece (n : ℤ) :
     (preDirectSum M).piece n = directSumPresheaf fun k ↦ ((M k).piece n).val := rfl
@@ -1324,17 +1240,16 @@ section Sheafify
 
 variable [HasWeakSheafify J AddCommGrpCat.{m}] [J.WEqualsLocallyBijective AddCommGrpCat.{m}]
 
-/-- **The degreewise direct sum of a set-indexed family of graded modules**: the degreewise
+/-- The degreewise direct sum of a set-indexed family of graded modules: the degreewise
 sheafification of the sectionwise direct sum. -/
 noncomputable def directSum : GradedModule.{t, a, m} A := (preDirectSum M).sheafify
 
+/-- The pieces of the direct sum are the sheafifications of those of `preDirectSum M`. -/
 @[simp]
 theorem directSum_piece (n : ℤ) :
     (directSum M).piece n = (preDirectSum M).sheafifyPiece n := rfl
 
-/-- The sheafification map of the degree-`n` piece of the sectionwise direct sum. Its declared
-source and target are the ones every statement below needs, so that no term has to be
-type-checked through the definition of `SheafOfModules.GradedModule.preDirectSum`. -/
+/-- The sheafification map of the degree-`n` piece of the sectionwise direct sum. -/
 noncomputable def toDirectSumPiece (n : ℤ) :
     directSumPresheaf (fun l ↦ ((M l).piece n).val) ⟶ ((directSum M).piece n).val :=
   (preDirectSum M).toSheafifyPiece n
@@ -1348,6 +1263,7 @@ noncomputable def directSumι (k : ι) : M k ⟶ directSum M where
     exact congrArg (fun w ↦ ((preDirectSum M).toSheafifyPiece (n + i)).app U w)
       (preDirectSumSmulApp_of M n i U k x y)
 
+/-- The inclusion of a summand is the sectionwise one followed by the sheafification map. -/
 @[simp]
 theorem directSumι_app_val (k : ι) (n : ℤ) :
     ((directSumι M k).app n).val
@@ -1361,7 +1277,8 @@ noncomputable def directSumPieceDesc (n : ℤ) (T : SheafOfModules.{m} R)
     (preDirectSum M).toSheafifyPiece n T).symm
     (directSumPresheafDesc (fun l ↦ ((M l).piece n).val) fun k ↦ (ψ k).val)
 
-/-- The defining property of `SheafOfModules.GradedModule.directSumPieceDesc`. -/
+/-- The morphism out of the sheafified direct sum restricts to the given morphism on the direct sum
+of presheaves. -/
 theorem toDirectSumPiece_desc (n : ℤ) (T : SheafOfModules.{m} R)
     (ψ : ∀ k, (M k).piece n ⟶ T) :
     toDirectSumPiece M n ≫ (directSumPieceDesc M n T ψ).val
@@ -1384,12 +1301,14 @@ noncomputable def toSheafifyDirectSum (n : ℤ) (U : Cᵒᵖ) :
   AddMonoidHom.mk' (fun x ↦ (toDirectSumPiece M n).app U x)
     (fun x y ↦ map_add (ConcreteCategory.hom ((toDirectSumPiece M n).app U)) x y)
 
+/-- On the `k`-th summand `toSheafifyDirectSum` is the inclusion `directSumι M k`. -/
 @[simp]
 theorem toSheafifyDirectSum_of (n : ℤ) (U : Cᵒᵖ) (k : ι) (x : ((M k).piece n).val.obj U) :
     toSheafifyDirectSum M n U (DirectSum.of (fun l ↦ ((M l).piece n).val.obj U) k x)
       = ((directSumι M k).app n).val.app U x := rfl
 
-/-- The defining property of `SheafOfModules.GradedModule.directSumPieceDesc`. -/
+/-- The morphism out of the sheafified direct sum restricts to the given morphisms on the summands.
+-/
 @[reassoc (attr := simp)]
 theorem directSumι_desc (n : ℤ) (T : SheafOfModules.{m} R) (ψ : ∀ k, (M k).piece n ⟶ T)
     (k : ι) : (directSumι M k).app n ≫ directSumPieceDesc M n T ψ = ψ k :=
@@ -1397,7 +1316,7 @@ theorem directSumι_desc (n : ℤ) (T : SheafOfModules.{m} R) (ψ : ∀ k, (M k)
     rw [SheafOfModules.comp_val, directSumι_app_val, Category.assoc, toDirectSumPiece_desc,
       directSumPresheafι_desc])
 
-/-- **Each homogeneous piece of the degreewise direct sum is a coproduct** in the category of
+/-- Each homogeneous piece of the degreewise direct sum is a coproduct in the category of
 sheaves of modules. -/
 noncomputable def directSumPieceIsColimit (n : ℤ) :
     IsColimit (Cofan.mk ((directSum M).piece n) fun k ↦ (directSumι M k).app n) :=
@@ -1410,8 +1329,8 @@ noncomputable def directSumPieceIsColimit (n : ℤ) :
         ← SheafOfModules.comp_val]
       exact congrArg SheafOfModules.Hom.val (hm k)))
 
-/-- A degreewise family of morphisms out of the degreewise direct sum which is compatible with
-the inclusions of the summands is automatically compatible with the action. -/
+/-- The degreewise morphisms out of a direct sum given by morphisms of graded modules are compatible
+with the actions. -/
 theorem directSumDesc_map_smul (T : GradedModule.{t, a, m} A) (φ : ∀ k, M k ⟶ T)
     (g : ∀ n, (directSum M).piece n ⟶ T.piece n)
     (c : ∀ (n : ℤ) (k : ι), (directSumι M k).app n ≫ g n = (φ k).app n)
@@ -1429,7 +1348,7 @@ theorem directSumDesc_map_smul (T : GradedModule.{t, a, m} A) (φ : ∀ k, M k �
       (val_app_congr (c n k) U x₀).symm
   | add x x' hx hx' => simp only [map_add, AddMonoidHom.add_apply, hx, hx']
 
-/-- **The degreewise direct sum is the coproduct** in the category of graded modules. -/
+/-- The degreewise direct sum is the coproduct in the category of graded modules. -/
 noncomputable def directSumIsColimit : IsColimit (Cofan.mk (directSum M) (directSumι M)) :=
   Cofan.IsColimit.mk _
     (fun T ↦
@@ -1449,7 +1368,7 @@ noncomputable def directSumIsColimit : IsColimit (Cofan.mk (directSum M) (direct
         ← SheafOfModules.comp_val]
       exact congrArg (fun ρ : M k ⟶ T.pt ↦ (ρ.app n).val) (hm k)))
 
-/-- **Graded modules over a sheaf of graded algebras have arbitrary direct sums**, formed
+/-- Graded modules over a sheaf of graded algebras have arbitrary direct sums, formed
 degreewise. -/
 @[stacks 0FR0 "direct_sums"]
 instance hasCoproducts : HasColimitsOfShape (Discrete ι) (GradedModule.{t, a, m} A) where
@@ -1458,7 +1377,7 @@ instance hasCoproducts : HasColimitsOfShape (Discrete ι) (GradedModule.{t, a, m
       HasColimit.mk ⟨_, directSumIsColimit (F.obj ∘ Discrete.mk)⟩
     exact hasColimit_of_iso Discrete.natIsoFunctor
 
-/-- **Taking a fixed homogeneous component commutes with set-indexed direct sums.** -/
+/-- Taking a fixed homogeneous component commutes with set-indexed direct sums. -/
 @[stacks 0FR0 "direct_sums"]
 instance pieceFunctor_preservesCoproducts (n : ℤ) :
     PreservesColimitsOfShape (Discrete ι) (pieceFunctor.{t, a, m} A n) := by
@@ -1487,26 +1406,23 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
   {A : GradedAlgebra.{t, a} R}
   [HasSheafify J AddCommGrpCat.{m}] [J.WEqualsLocallyBijective AddCommGrpCat.{m}]
 
-/-- Graded modules have finite direct sums, a special case of arbitrary ones. -/
+/-- The category of graded modules has finite direct sums. -/
 instance hasFiniteCoproducts : HasFiniteCoproducts (GradedModule.{t, a, m} A) :=
   hasFiniteCoproducts_of_hasCoproducts.{m} (GradedModule.{t, a, m} A)
 
-/-- Graded modules have finite biproducts, hence finite products and a zero object. -/
+/-- The category of graded modules has finite biproducts. -/
 instance hasFiniteBiproducts : HasFiniteBiproducts (GradedModule.{t, a, m} A) :=
   HasFiniteBiproducts.of_hasFiniteCoproducts
 
-/-- **The category of right graded modules over a sheaf of graded algebras is abelian.**
-
-Kernels and cokernels are formed degreewise, and the coimage-image comparison of a homomorphism
-is an isomorphism because it is one in each homogeneous degree. -/
+/-- The category of right graded modules over a sheaf of graded algebras is abelian. Its kernels and
+cokernels are formed degreewise. -/
 @[stacks 0FR0 "abelian"]
 noncomputable instance abelian : Abelian (GradedModule.{t, a, m} A) := by
   have : ∀ {X Y : GradedModule.{t, a, m} A} (f : X ⟶ Y),
-      IsIso (Abelian.coimageImageComparison f) := fun f => isIso_coimageImageComparison f
+      IsIso (Abelian.coimageImageComparison f) := fun f ↦ isIso_coimageImageComparison f
   exact Abelian.ofCoimageImageComparisonIsIso
 
-/-- Graded modules have all colimits of the size of the module universe: they have direct sums
-and coequalizers. -/
+/-- The category of graded modules has all colimits of the size of the module universe. -/
 @[stacks 0FR0 "colimits"]
 instance hasColimitsOfSize : HasColimitsOfSize.{m, m} (GradedModule.{t, a, m} A) :=
   have : HasCoequalizers (GradedModule.{t, a, m} A) :=
@@ -1514,10 +1430,6 @@ instance hasColimitsOfSize : HasColimitsOfSize.{m, m} (GradedModule.{t, a, m} A)
   has_colimits_of_hasCoequalizers_and_coproducts.{m}
 
 end GradedModule
-
-end SheafOfModules
-
-namespace SheafOfModules
 
 namespace GradedModule
 
@@ -1528,11 +1440,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
   [HasSheafify J AddCommGrpCat.{max u m'}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u m'}]
 
-/-- **Taking a fixed homogeneous component of a graded module commutes with all colimits.**
-
-The module universe is `max u m'` for a site `C : Type u`, because that is the hom universe of
-`SheafOfModules.{max u m'} R` and `PreservesColimits` quantifies over diagrams of that size;
-`pieceFunctor_preservesColimitsOfSize'` is the same content with the size universe free. -/
+/-- The functor `M ↦ Mⁿ` on graded modules commutes with all colimits. -/
 @[stacks 0FR0 "degree_preserves_colimits"]
 instance pieceFunctor_preservesColimits (n : ℤ) :
     PreservesColimits (pieceFunctor.{t, a, max u m'} A n) :=

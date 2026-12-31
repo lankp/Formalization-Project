@@ -2,13 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/PerfectnessAlongAnEquivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectnessAlongAnExactFunctor
-public import Preliminaries.DerivedCategories.StrictlyPerfectApproximationLocal
-public import Preliminaries.ModulesOnSites.Sheaf.InternalHomSiteEquivalenceAnyUniverse
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictModules
+public import Preliminaries.ModulesOnSites.Sheaf.InternalHomSiteEquivalence
 
 /-!
 # Perfectness along an equivalence of ringed sites
@@ -35,7 +38,7 @@ two sites are independent; only the universe of the sections of the structure sh
 
 The transfer is `AlgebraicGeometry.RingedSite.isPerfect_mapDerivedCategory_of_hypotheses` along the
 inverse `e⁻¹ : D ⥤ C`, whose images cover `C`; the slice factors are the localized equivalences of
-module categories `DCAG.SheafOfModules.InternalHom.AnyUniverse.siteEquivModulesOver` for the
+module categories `DCAG.SheafOfModules.InternalHom.siteEquivModulesOver` for the
 inverse equivalence of sites, and the localization squares commute on the nose.
 
 ## References
@@ -68,16 +71,16 @@ private theorem map_op_hom_map_op_inv_apply {C : Type*} [Category C] (F : Cᵒ�
   simp
 
 /-- The first compatibility of `pushforwardPushforwardEquivalence` for the inverse equivalence of
-sites, with structure maps `AnyUniverse.psiOfIso eqv ρ` and `ρ`. -/
+sites, with structure maps `psiOfIso eqv ρ` and `ρ`. -/
 theorem pushforward_symm_counit :
     Functor.whiskerRight (NatTrans.op eqv.symm.counit)
         (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj =
-      ρ.hom ≫ eqv.symm.inverse.op.whiskerLeft (AnyUniverse.psiOfIso eqv ρ).hom := by
+      ρ.hom ≫ eqv.symm.inverse.op.whiskerLeft (psiOfIso eqv ρ).hom := by
   ext W x
   have key : ∀ y, (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map (eqv.unit.app W.unop).op
-      ((AnyUniverse.psiOfIso eqv ρ).hom.app (op (eqv.functor.obj W.unop)) (ρ.hom.app W y)) = y :=
+      ((psiOfIso eqv ρ).hom.app (op (eqv.functor.obj W.unop)) (ρ.hom.app W y)) = y :=
     fun y =>
-    ConcreteCategory.congr_hom (NatTrans.congr_app (AnyUniverse.psiOfIso_unit eqv ρ) W) y
+    ConcreteCategory.congr_hom (NatTrans.congr_app (psiOfIso_unit eqv ρ) W) y
   have inj : Function.Injective
       ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map (eqv.unit.app W.unop).op) :=
     (ConcreteCategory.bijective_of_isIso _).1
@@ -86,19 +89,19 @@ theorem pushforward_symm_counit :
   exact map_op_hom_map_op_inv_apply _ (eqv.unitIso.app W.unop) x
 
 /-- The second compatibility of `pushforwardPushforwardEquivalence` for the inverse equivalence of
-sites, with structure maps `AnyUniverse.psiOfIso eqv ρ` and `ρ`. -/
+sites, with structure maps `psiOfIso eqv ρ` and `ρ`. -/
 theorem pushforward_symm_unit :
-    (AnyUniverse.psiOfIso eqv ρ).hom ≫ eqv.symm.functor.op.whiskerLeft ρ.hom ≫
+    (psiOfIso eqv ρ).hom ≫ eqv.symm.functor.op.whiskerLeft ρ.hom ≫
       Functor.whiskerRight (NatTrans.op eqv.symm.unit)
           (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj =
         𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj := by
   ext V x
   have key : ∀ y,
       (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj.map (eqv.counit.app V.unop).op y =
-      ρ.hom.app (op (eqv.inverse.obj V.unop)) ((AnyUniverse.psiOfIso eqv ρ).hom.app V y) := fun y =>
-    ConcreteCategory.congr_hom (NatTrans.congr_app (AnyUniverse.psiOfIso_counit eqv ρ) V) y
+      ρ.hom.app (op (eqv.inverse.obj V.unop)) ((psiOfIso eqv ρ).hom.app V y) := fun y =>
+    ConcreteCategory.congr_hom (NatTrans.congr_app (psiOfIso_counit eqv ρ) V) y
   change (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj.map (eqv.counitInv.app V.unop).op
-    (ρ.hom.app (op (eqv.inverse.obj V.unop)) ((AnyUniverse.psiOfIso eqv ρ).hom.app V x)) = x
+    (ρ.hom.app (op (eqv.inverse.obj V.unop)) ((psiOfIso eqv ρ).hom.app V x)) = x
   rw [← key]
   exact map_op_hom_map_op_inv_apply _ (eqv.counitIso.app V.unop).symm x
 
@@ -107,8 +110,8 @@ equivalence of the categories of sheaves of modules. -/
 abbrev pushforwardEquivalenceOfIsIso :
     SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ≌
       SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) :=
-  SheafOfModules.pushforwardPushforwardEquivalence eqv ρ (AnyUniverse.psiOfIso eqv ρ)
-    (AnyUniverse.psiOfIso_counit eqv ρ) (AnyUniverse.psiOfIso_unit eqv ρ)
+  SheafOfModules.pushforwardPushforwardEquivalence eqv ρ (psiOfIso eqv ρ)
+    (psiOfIso_counit eqv ρ) (psiOfIso_unit eqv ρ)
 
 /-- The pushforward along an equivalence of ringed sites is additive. -/
 instance pushforwardEquivalenceOfIsIso_functor_additive :
@@ -130,7 +133,7 @@ instance pushforwardEquivalenceOfIsIso_symm_inverse_isContinuous :
 abbrev pushforwardEquivalenceOfIsIsoOver (W : Y.C) :
     SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over (eqv.inverse.obj W)) ≌
       SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O).over W) :=
-  AnyUniverse.siteEquivModulesOver (X := X) (Y := Y) eqv.symm (AnyUniverse.psiOfIso eqv ρ) ρ
+  siteEquivModulesOver (X := X) (Y := Y) eqv.symm (psiOfIso eqv ρ) ρ
     (pushforward_symm_counit eqv ρ) (pushforward_symm_unit eqv ρ) W
 
 variable [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{w}]
@@ -150,15 +153,15 @@ theorem isPerfect_mapDerivedCategory_pushforwardEquivalenceOfIsIso
     (hK : Y.IsPerfect K) :
     X.IsPerfect ((pushforwardEquivalenceOfIsIso eqv ρ).functor.mapDerivedCategory.obj K) := by
   have hψ : ∀ W : Y.C,
-      IsIso (AnyUniverse.siteEquivPsiOver (X := X) (Y := Y) eqv.symm ρ W) := fun W => by
+      IsIso (siteEquivPsiOver (X := X) (Y := Y) eqv.symm ρ W) := fun W => by
     have : IsIso ((sheafToPresheaf _ _).map
-        (AnyUniverse.siteEquivPsiOver (X := X) (Y := Y) eqv.symm ρ W)) :=
+        (siteEquivPsiOver (X := X) (Y := Y) eqv.symm ρ W)) :=
       inferInstanceAs (IsIso (Functor.whiskerLeft (Over.forget (eqv.symm.functor.obj W)).op ρ.hom))
     exact isIso_of_reflects_iso _ (sheafToPresheaf _ _)
   have hη : ∀ W : Y.C, IsIso (SheafOfModules.unitToPushforwardObjUnit
-      (AnyUniverse.siteEquivPsiOver (X := X) (Y := Y) eqv.symm ρ W)) := fun W =>
+      (siteEquivPsiOver (X := X) (Y := Y) eqv.symm ρ W)) := fun W =>
     have := hψ W
-    DCAG.SheafOfModules.isIso_unitToPushforwardObjUnit _
+    SheafOfModules.isIso_unitToPushforwardObjUnit _
   have hTop : X.J.CoversTop eqv.inverse.obj := fun U =>
     X.J.superset_covering (fun V f _ => ⟨eqv.functor.obj U, ⟨f ≫ eqv.unit.app U⟩⟩) (X.J.top_mem U)
   exact isPerfect_mapDerivedCategory_of_hypotheses (X := X) (Y := Y) eqv.inverse

@@ -2,84 +2,61 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/Existence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
 public import Mathlib.CategoryTheory.Functor.Derived.Adjunction
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
+public import Mathlib.CategoryTheory.Subterminal
+public import Preliminaries.CohomologyOnSites.ModulesOnACategory.CartesianEnlargement
+public import Preliminaries.CohomologyOnSites.ModulesOnACategory.GeneratingFamily
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
-public import Preliminaries.ModulesOnSites.GrothendieckAbelianSmall
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.Injectives.KInjective.FunctorialResolution
+public import Preliminaries.DerivedCategories.WeakBrownRepresentability
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.Injectives.KInjective.Enlargement
 public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.GrothendieckAbelianSmall
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardFullyFaithful.PullbackModuleFunctor
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
 
 /-!
-# The unbounded total direct image of a morphism of ringed topoi
+# The unbounded derived direct image of a morphism of ringed topoi
 
-Let `f : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi. Stacks 07A5 observes that
-the category `Mod(O_C)` is Grothendieck abelian, so that every complex of `O_C`-modules admits a
-K-injective resolution (Stacks 079P), and deduces from Stacks 070K that *every* functor out of
-the unbounded homotopy category `K(Mod(O_C))` has a right derived functor on the unbounded
-derived category `D(O_C)`. Applied to degreewise direct image this produces the total direct
-image
-`Rf_* : D(O_C) ⟶ D(O_D)`,
-which is the functor the adjunction of Stacks 07A6 is about.
-
-This file supplies the Grothendieck-abelian form of that existence statement, and its
-instantiation at degreewise direct image.
-
-## Main results
-
-* `DCAG.Cohomology.UnboundedComplexes.hasPointwiseRightDerivedFunctor`: for `A` Grothendieck
-  abelian, every functor out of `K(A)` has a pointwise right derived functor with respect to the
-  quasi-isomorphisms, and in particular a right derived functor `D(A) ⥤ H`.
-* `DCAG.Cohomology.UnboundedComplexes.isIso_app_of_isKInjective`: that derived functor is
-  computed by K-injective complexes.
-* `DCAG.Cohomology.UnboundedComplexes.isRightDerivedFunctor_comp`: consequently such a right
-  derived functor is *absolute* — it stays a right derived functor after composing with any
-  functor.
-* `DCAG.Cohomology.UnboundedComplexes.derivedAdjunction`: Stacks 09T5 on the unbounded
-  derived category, in the form `CategoryTheory.Adjunction.derived` takes, with the
-  absoluteness of the right derived functor discharged and only that of the left derived one
-  left as a hypothesis.
-* `DCAG.Cohomology.DerivedPushforward.pushforwardOnHomotopy_hasRightDerivedFunctor`: the
-  existence of `Rf_*` on the unbounded derived category.
+A functor on the homotopy category `K(A)` of a Grothendieck abelian category has a right derived
+functor on `D(A)`, and K-injective complexes compute it. For a morphism of ringed topoi
+`f : (Sh(C), O_C) ⟶ (Sh(D), O_D)` this gives the derived direct image `Rf_* : D(O_C) ⥤ D(O_D)`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedPushforward.pushforwardOnHomotopy`: degreewise direct image,
-  followed by the localization `K(Mod(O_D)) ⥤ D(O_D)`.
-* `DCAG.Cohomology.DerivedPushforward.derivedPushforward`: the total right derived functor
-  `Rf_*` of that functor.
+* `DCAG.Cohomology.UnboundedComplexes.derivedAdjunction`: the adjunction of the derived functors of
+  adjoint functors.
+* `DCAG.Cohomology.DerivedPushforward.derivedPushforward`: the functor `Rf_*`.
+* `DCAG.Cohomology.DerivedPushforward.derivedPushforwardUnit`: the comparison `f_* ⟶ Rf_*`.
+
+## Main results
+
+* `DCAG.Cohomology.UnboundedComplexes.hasPointwiseRightDerivedFunctor`: the existence of right
+  derived functors.
+* `DCAG.Cohomology.UnboundedComplexes.isIso_app_of_isKInjective`: K-injective complexes compute
+  them.
+* `DCAG.Cohomology.UnboundedComplexes.isRightDerivedFunctor_comp`: they stay right derived functors
+  after composition with any functor.
 
 ## Implementation notes
 
-Grothendieck abelianness of `Mod(O_C)` in the universe `w` of the sections is *not* a
-consequence of the hypotheses under which `Mod(O_C)` is abelian: the separator
-`⨁_{U ∈ Ob(C)} j_{U!}O_U` of Stacks 03EV is indexed by the objects of the site and the hom types
-involve its morphisms, so it exists in `Mod(O_C)` only when the objects and the morphisms of the
-site are `w`-small. It is therefore assumed, as
-`CategoryTheory.IsGrothendieckAbelian.{w} X.Modules`, and only of the *source* ringed topos,
-which is where the K-injective resolutions are taken.
-
-The hypothesis is *not* spelled as the two `UnivLE.{u, w}`, `UnivLE.{v, w}` that
-`DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules` asks for, although that
-instance is the usual way to meet it and does so with no extra work wherever the two hold. The
-reason is that `UnivLE` is a strictly narrower route: the small étale ringed topos of an
-algebraic space is `AlgebraicGeometry.RingedTopos.{u, u + 1, u}` — site objects in `Type (u + 1)`
-while sections live in `Type u` — so it asks the unsynthesizable `UnivLE.{u + 1, u}`, and yet its
-modules *are* Grothendieck abelian at `u`, by essential smallness of the small étale site
-(`AlgebraicGeometry.Space.isGrothendieckAbelian_modules`). Taking the conclusion of the instance
-as the hypothesis is what lets `Rf_*` and the adjunction of Stacks 07A6 reach those ringed topoi
-at all; nothing is lost, since a consumer holding the two `UnivLE` instances has the
-`IsGrothendieckAbelian` instance synthesized for it.
-
-The module universes of the two ringed topoi are independent here, as they are for the direct
-image itself.
+The modules of a ringed topos are assumed to form a Grothendieck abelian category, instead of a
+small site: this also holds for the small étale site of an algebraic space, which is only
+essentially small.
 
 ## References
 
@@ -99,21 +76,17 @@ universe w v u v₂ u₂ v₃ u₃ v₄ u₄
 
 variable {A : Type u} [Category.{v} A] [Abelian A] [IsGrothendieckAbelian.{w} A]
 
-/-- **Stacks 07A5**, first assertion: over a Grothendieck abelian category every functor on the
-unbounded homotopy category has a pointwise right derived functor relative to the
-quasi-isomorphisms. In particular `F.HasRightDerivedFunctor` holds, so that the right derived
-functor `RF : D(A) ⥤ H` exists; this is Stacks 070K applied to the K-injective resolutions of
-Stacks 079P, `DCAG.Injectives.exists_kInjective_resolution_of_grothendieck`. -/
+/-- Every functor on the unbounded homotopy category of a Grothendieck abelian category has a
+pointwise right derived functor for the quasi-isomorphisms. Source: [Stacks Project, Tag 07A5]. -/
 @[sga "4 XVII 4.1.2" "partial"]
 theorem hasPointwiseRightDerivedFunctor {H : Type u₂} [Category.{v₂} H]
     (F : HomotopyCategory A (ComplexShape.up ℤ) ⥤ H) :
     F.HasPointwiseRightDerivedFunctor (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) :=
   (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{v, v₂,
-    v₂, u, u₂, u₂} F DCAG.Injectives.exists_kInjective_resolution_of_grothendieck).1
+    v₂, u, u₂, u₂} F (DCAG.Injectives.exists_quasiIso_isKInjective_of_isGrothendieckAbelian _)).1
 
-/-- **Stacks 07A5**, second assertion: the right derived functor of a functor on the unbounded
-homotopy category of a Grothendieck abelian category is computed by K-injective complexes, in
-the sense that its unit is invertible there. -/
+/-- The unit of a right derived functor on the derived category of a Grothendieck abelian category
+is an isomorphism at every K-injective complex. Source: [Stacks Project, Tag 07A5]. -/
 theorem isIso_app_of_isKInjective {H : Type u₂} [Category.{v₂} H]
     (F : HomotopyCategory A (ComplexShape.up ℤ) ⥤ H) {D : Type u₃} [Category.{v₃} D]
     (L : HomotopyCategory A (ComplexShape.up ℤ) ⥤ D)
@@ -123,7 +96,8 @@ theorem isIso_app_of_isKInjective {H : Type u₂} [Category.{v₂} H]
     (I : CochainComplex A ℤ) (hI : I.IsKInjective) :
     IsIso (α.app ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I)) :=
   (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{v, v₂,
-    v₃, u, u₂, u₃} F DCAG.Injectives.exists_kInjective_resolution_of_grothendieck).2 L RF α I hI
+    v₃, u, u₂, u₃} F (DCAG.Injectives.exists_quasiIso_isKInjective_of_isGrothendieckAbelian _)).2 L
+      RF α I hI
 
 /-- Every object of the unbounded derived category of a Grothendieck abelian category is
 isomorphic to the image of a K-injective complex. -/
@@ -134,25 +108,16 @@ theorem exists_isKInjective_iso {D : Type u₃} [Category.{v₃} D]
       Nonempty (L.obj ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I) ≅ Z) := by
   have := Localization.essSurj L (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))
   obtain ⟨K, hK⟩ := HomotopyCategory.quotient_obj_surjective (L.objPreimage Z)
-  obtain ⟨I, i, hI, hi⟩ := DCAG.Injectives.exists_kInjective_resolution_of_grothendieck K
+  obtain ⟨I, i, hI, hi⟩ := DCAG.Injectives.exists_quasiIso_isKInjective_of_isGrothendieckAbelian _ K
   have hmem : HomotopyCategory.quasiIso A (ComplexShape.up ℤ)
       ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map i) := by
     rwa [HomotopyCategory.quotient_map_mem_quasiIso_iff]
   exact ⟨I, hI, ⟨(Localization.isoOfHom L _ _ hmem).symm ≪≫
     eqToIso (congrArg L.obj hK) ≪≫ L.objObjPreimageIso Z⟩⟩
 
-/-- **Right derived functors over a Grothendieck abelian category are absolute.** If `RΦ`,
-with `β : Φ ⟶ L ⋙ RΦ`, is the right derived functor of a functor `Φ` on the unbounded homotopy
-category of a Grothendieck abelian category, then for *every* functor `G` out of its target the
-composite `RΦ ⋙ G` is the right derived functor of `Φ ⋙ G`.
-
-This is what makes the derived adjunction of Stacks 09T5 available on the unbounded derived
-category: `CategoryTheory.Adjunction.derived` asks for exactly this of the right derived
-functor in play. The reason it holds is that `RΦ` is computed by K-injective complexes
-(`isIso_app_of_isKInjective`), and so is any right derived functor of `Φ ⋙ G`, which exists by
-`hasPointwiseRightDerivedFunctor`; the comparison between the two is therefore invertible at
-the image of every K-injective complex, and every object of the derived category is isomorphic
-to such an image. -/
+/-- Let `RΦ` be the right derived functor of a functor `Φ` on the unbounded homotopy category of a
+Grothendieck abelian category. For every functor `G`, the functor `RΦ ⋙ G` is the right derived
+functor of `Φ ⋙ G`. -/
 theorem isRightDerivedFunctor_comp {H : Type u₂} [Category.{v₂} H] {H' : Type u₄}
     [Category.{v₄} H'] (Φ : HomotopyCategory A (ComplexShape.up ℤ) ⥤ H) {D : Type u₃}
     [Category.{v₃} D] (L : HomotopyCategory A (ComplexShape.up ℤ) ⥤ D)
@@ -195,18 +160,13 @@ variable {C : Type u₂} [Category.{v₂} C] {G : C ⥤ HomotopyCategory A (Comp
   [(LG ⋙ RF).IsLeftDerivedFunctor
     ((Functor.associator L LG RF).inv ≫ Functor.whiskerRight α RF) W]
 
-/-- **Stacks 09T5** on the unbounded derived category of a Grothendieck abelian category. Let
-`G ⊣ F` be an adjunction whose right adjoint `F` is defined on the unbounded homotopy category
-of a Grothendieck abelian category `A`, let `LG` be a left derived functor of `G` relative to a
-class `W` on the source and `RF` a right derived functor of `F` relative to the
-quasi-isomorphisms of `K(A)`. Then `LG` is left adjoint to `RF`.
-
-`CategoryTheory.Adjunction.derived` needs the two derived functors to be *absolute*. For `RF`
-that is automatic, by `isRightDerivedFunctor_comp`, because `A` is Grothendieck abelian; only
-the absoluteness of `LG` is left as a hypothesis, and that is what a construction of `LG` by
-resolutions supplies (`CategoryTheory.LeftDerivedByResolutions`). -/
+/-- Let `G ⊣ F` be an adjunction, with `F` defined on the unbounded homotopy category of a
+Grothendieck abelian category. Let `LG` be a left derived functor of `G` for a class `W` of
+morphisms, and `RF` a right derived functor of `F` for the quasi-isomorphisms. If `LG ⋙ RF` is a
+left derived functor of `G ⋙ M ⋙ RF`, then `LG` is left adjoint to `RF`. Source: [Stacks Project,
+Tag 09T5]. -/
 @[sga "4 XVIII 3.1.5" "more general"]
-noncomputable def derivedAdjunction : LG ⊣ RF :=
+def derivedAdjunction : LG ⊣ RF :=
   letI := isRightDerivedFunctor_comp (F ⋙ L) M RF β LG
   adj.derived W (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) α β
 
@@ -245,9 +205,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Degreewise direct image of complexes of sheaves of modules along a morphism of ringed
-topoi, read as a functor from the unbounded homotopy category of the source to the unbounded
-derived category of the target. Its right derived functor is `Rf_*`. -/
+/-- The degreewise direct image of complexes of sheaves of modules along a morphism of ringed topoi,
+as a functor from the homotopy category to the derived category. -/
 abbrev pushforwardOnHomotopy (f : RingedToposHom X Y) :
     HomotopyCategory (SheafOfModules.{w} (SheafOfModules.Tensor.ringSheaf X.O))
         (ComplexShape.up ℤ) ⥤
@@ -256,24 +215,26 @@ abbrev pushforwardOnHomotopy (f : RingedToposHom X Y) :
 
 variable [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (SheafOfModules.Tensor.ringSheaf X.O))]
 
-/-- **Stacks 07A5** for the direct image: degreewise direct image has a right derived functor
-on the *unbounded* derived category, i.e. the total direct image
-`Rf_* : D(O_C) ⥤ D(O_D)` of Stacks 07A5(3) exists.
-
-Sheaves of `O_C`-modules form a Grothendieck abelian category, so every complex has a
-K-injective resolution and Stacks 070K applies. -/
+/-- The degreewise direct image has a pointwise right derived functor on the unbounded derived
+category. Source: [Stacks Project, Tag 07A5]. -/
 instance pushforwardOnHomotopy_hasRightDerivedFunctor (f : RingedToposHom X Y) :
     (pushforwardOnHomotopy f).HasPointwiseRightDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{w} (SheafOfModules.Tensor.ringSheaf X.O))
         (ComplexShape.up ℤ)) :=
   UnboundedComplexes.hasPointwiseRightDerivedFunctor _
 
-/-- The unbounded total direct image `Rf_*`, the right derived functor of degreewise direct
-image. -/
+/-- The unbounded derived direct image `Rf_*` of a morphism of ringed topoi `f`. -/
 abbrev derivedPushforward (f : RingedToposHom X Y) :
     DerivedCategory (SheafOfModules.{w} (SheafOfModules.Tensor.ringSheaf X.O)) ⥤
       DerivedCategory (SheafOfModules.{w'} (SheafOfModules.Tensor.ringSheaf Y.O)) :=
   (pushforwardOnHomotopy f).totalRightDerived DerivedCategory.Qh
+    (HomotopyCategory.quasiIso (SheafOfModules.{w} (SheafOfModules.Tensor.ringSheaf X.O))
+      (ComplexShape.up ℤ))
+
+/-- The comparison `f_* ⟶ Rf_*` of the degreewise direct image with the derived one. -/
+abbrev derivedPushforwardUnit (f : RingedToposHom X Y) :
+    pushforwardOnHomotopy f ⟶ DerivedCategory.Qh ⋙ derivedPushforward f :=
+  (pushforwardOnHomotopy f).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{w} (SheafOfModules.Tensor.ringSheaf X.O))
       (ComplexShape.up ℤ))
 

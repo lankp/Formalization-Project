@@ -2,83 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/TwistCechComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Homology.HomologicalComplex
-public import Mathlib.Algebra.Homology.ShortComplex.Abelian
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import SchemeTheory.CohomologyOfSchemes.TwistCechCases
 
 /-!
-# The Čech complex of a twist on projective space, and its cohomology
+# The homology of the Čech complex of a twisting sheaf
 
-Let `R` be a commutative ring. Projective `n`-space over `R` is covered by the `n + 1` standard
-opens `D₊(T₀), …, D₊(Tₙ)`, and the ordered Čech complex of that cover for the twist `𝒪(d)` is
-written down in the monomial model as the submodules
-`DCAG.ProjectiveSpace.Cohomology.laurentCechCochains R n d q` of
-`DCAG.ProjectiveSpace.Cohomology.LaurentCochain R n` together with the differential
-`DCAG.ProjectiveSpace.Cohomology.laurentCechDiffRestrict`. This file assembles those modules
-into a genuine cochain complex `DCAG.ProjectiveSpace.Cohomology.laurentCechComplex` of
-`R`-modules, and restates the three cases of the displayed equation of [Stacks, Tag 01XU]
-— computed over `TwistCechCases.lean` in terms of cocycles, coboundaries and quotients — as
-statements about the homology of that one complex:
-
-* in degree `0` the homology is the degree-`d` part of `R[T₀, …, Tₙ]`;
-* in every degree other than `0` and `n` the complex is exact, so its homology is zero;
-* in degree `n` the homology is `Hom_R((R[T₀, …, Tₙ])_{-n-1-d}, R)`.
-
-As in `TwistCechCases.lean`, the first and third cases are stated for `n = m + 1 ≥ 1`: the
-displayed equation is ill-formed at `n = 0`, where its first and third rows would both apply and
-would disagree.
+Let `R` be a ring and `d : ℤ`.
 
 ## Main definitions
 
-* `DCAG.ProjectiveSpace.Cohomology.laurentCechComplex`: the ordered Čech complex of the
-  standard cover of `ℙⁿ_R` for `𝒪(d)`, in the monomial model, as a cochain complex of
-  `R`-modules indexed by `ℕ`.
-* `DCAG.ProjectiveSpace.Cohomology.homologyZeroIso`: its degree-zero homology is the degree-`d`
-  part of `R[T₀, …, Tₙ]`.
-* `DCAG.ProjectiveSpace.Cohomology.homologyTopIso`: its degree-`n` homology is the `R`-dual of
-  the degree-`(-n-1-d)` part of `R[T₀, …, Tₙ]`.
+* `DCAG.ProjectiveSpace.Cohomology.laurentCechComplex`: the Čech complex of `𝒪(d)` for the standard
+  covering of the projective space of dimension `n`, in monomials.
+* `DCAG.ProjectiveSpace.Cohomology.homologyZeroIso`: for `n > 0`, its homology in degree zero is the
+  part of degree `d` of `R[T₀, …, Tₙ]`.
+* `DCAG.ProjectiveSpace.Cohomology.homologyTopIso`: for `n > 0`, its homology in degree `n` is the
+  dual of the part of degree `-n - 1 - d`.
 
 ## Main results
 
-* `DCAG.ProjectiveSpace.Cohomology.laurentCechDiffRestrict_comp_self`: the Čech differential
-  squares to zero, which is what makes the complex a complex.
-* `DCAG.ProjectiveSpace.Cohomology.exactAt_laurentCechComplex` and
-  `DCAG.ProjectiveSpace.Cohomology.isZero_homology_laurentCechComplex`: **the Čech complex is
-  exact, equivalently has vanishing homology, in every degree other than `0` and `n`.**
-
-## Implementation notes
-
-The complex is indexed by `ℕ` with `ComplexShape.up ℕ`, so degree `0` has no incoming
-differential and, because there are no cochains above degree `n`, degree `n` has no outgoing one.
-The two non-vanishing degrees are therefore reached through
-`HomologicalComplex.isoHomologyπ` and `HomologicalComplex.isoHomologyι`, which identify the
-homology with the cycles and with the opcycles respectively; that is what turns the cocycle
-description of degree `0` and the cokernel description of degree `n` proved in
-`TwistCechCases.lean` into statements about homology.
-
-The differentials produced by `CochainComplex.of` are only propositionally — not definitionally —
-equal to the maps handed to it, since the construction branches on an equality of indices.
-`laurentCechComplex_d` is the lemma that performs that step, and
-`laurentCechComplex` is made transparent locally so that the submodules of the ambient cochain
-modules appearing on either side of it are recognised as living in the same type.
-
-No statement in *this file* is a statement about the sheaf cohomology `H^q(ℙⁿ_R, 𝒪(d))`. The
-passage from this explicit complex to sheaf cohomology is proved downstream, as
-`DCAG.ProjectiveSpace.Cohomology.twistCohomologyIsoLaurentHomology` of
-`ProjectiveSpace/Cohomology/SerreComputation.lean`: that file identifies `laurentCechComplex`
-with the ordered Čech complex of the standard cover and that complex's homology with sheaf
-cohomology.
+* `DCAG.ProjectiveSpace.Cohomology.isZero_homology_laurentCechComplex`: its homology vanishes in the
+  degrees other than `0` and `n`.
 
 ## References
 
-* [Stacks Project, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT)
 * [Stacks Project, Tag 01XU](https://stacks.math.columbia.edu/tag/01XU)
 -/
 
@@ -94,18 +47,14 @@ variable {R : Type u} [CommRing R] {n : ℕ} {d : ℤ} {q : ℕ}
 
 /-! ### The Čech complex -/
 
-/-- **The Čech differential of the standard cover of `ℙⁿ_R` squares to zero** on the degree-`q`
-cochains for `𝒪(d)`: the composite of the differentials out of degrees `q` and `q + 1` is the
-zero map. -/
+/-- The square of the Čech differential is zero. -/
 theorem laurentCechDiffRestrict_comp_self (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ) :
     (laurentCechDiffRestrict R n d (q + 1)).comp (laurentCechDiffRestrict R n d q) = 0 :=
   LinearMap.ext fun c =>
     LinearMap.mem_ker.1 (range_laurentCechDiffRestrict_le_ker (LinearMap.mem_range_self _ c))
 
-/-- **The ordered Čech complex of the standard cover of `ℙⁿ_R` for `𝒪(d)`, in the monomial
-model**: the cochain complex of `R`-modules whose degree-`q` term is
-`DCAG.ProjectiveSpace.Cohomology.laurentCechCochains R n d q` and whose differential is
-`DCAG.ProjectiveSpace.Cohomology.laurentCechDiffRestrict`. -/
+/-- The Čech complex of `𝒪(d)` for the standard covering of the projective space of dimension `n`,
+in monomials. -/
 def laurentCechComplex (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) :
     CochainComplex (ModuleCat.{u} R) ℕ :=
   CochainComplex.of (fun q => ModuleCat.of R (laurentCechCochains R n d q))
@@ -114,23 +63,20 @@ def laurentCechComplex (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) :
 
 attribute [local implicit_reducible] laurentCechComplex
 
-/-- The degree-`q` term of the Čech complex is the module of degree-`q` Čech cochains of the
-standard cover of `ℙⁿ_R` for `𝒪(d)`. -/
+/-- The term of degree `q` of the Čech complex. -/
 @[simp]
 theorem laurentCechComplex_X (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ) :
     (laurentCechComplex R n d).X q = ModuleCat.of R (laurentCechCochains R n d q) :=
   rfl
 
-/-- The differential of the Čech complex from degree `q` to degree `q + 1` is the Čech
-differential. -/
+/-- The differential of the Čech complex from degree `q` to degree `q + 1`. -/
 @[simp]
 theorem laurentCechComplex_d (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ) :
     (laurentCechComplex R n d).d q (q + 1)
       = ModuleCat.ofHom (laurentCechDiffRestrict R n d q) := by
   apply CochainComplex.of_d
 
-/-- **Above degree `n` the Čech differential of the standard cover of `ℙⁿ_R` is the zero map**,
-because the module of degree-`(q + 1)` cochains it lands in is itself zero. -/
+/-- The Čech differential from a degree `q ≥ n` is zero. -/
 theorem laurentCechDiffRestrict_eq_zero_of_lt (hq : n < q + 1) :
     laurentCechDiffRestrict R n d q = 0 := by
   have hsub : Subsingleton (laurentCechCochains R n d (q + 1)) := by
@@ -138,17 +84,14 @@ theorem laurentCechDiffRestrict_eq_zero_of_lt (hq : n < q + 1) :
     infer_instance
   exact LinearMap.ext fun c => Subsingleton.elim _ _
 
-/-- Above degree `n` the differentials of the Čech complex of the standard cover of `ℙⁿ_R`
-vanish; in particular the complex has no differential out of its top degree `n`. -/
+/-- The differential of the Čech complex from a degree `q ≥ n` is zero. -/
 theorem laurentCechComplex_d_eq_zero_of_lt (hq : n < q + 1) :
     (laurentCechComplex R n d).d q (q + 1) = 0 := by
   rw [laurentCechComplex_d, laurentCechDiffRestrict_eq_zero_of_lt hq, ModuleCat.ofHom_zero]
 
 /-! ### The vanishing degrees -/
 
-/-- **The Čech complex of `𝒪(d)` on `ℙⁿ_R` is exact in every degree other than `0` and `n`**, for
-every commutative ring `R` and every integer `d`: in degree `q + 1 ≠ n` the cocycles are exactly
-the coboundaries from degree `q`. -/
+/-- The Čech complex of `𝒪(d)` is exact in the degrees other than `0` and `n`. -/
 theorem exactAt_laurentCechComplex (hq : q + 1 ≠ n) :
     (laurentCechComplex R n d).ExactAt (q + 1) := by
   rw [HomologicalComplex.exactAt_iff' (laurentCechComplex R n d) q (q + 1) (q + 1 + 1)
@@ -157,18 +100,15 @@ theorem exactAt_laurentCechComplex (hq : q + 1 ≠ n) :
     HomologicalComplex.shortComplexFunctor'_obj_g, laurentCechComplex_d]
   exact range_laurentCechDiffRestrict_of_ne hq
 
-/-- **The homology of the Čech complex of `𝒪(d)` on `ℙⁿ_R` vanishes in every degree other than
-`0` and `n`**, for every commutative ring `R` and every integer `d`. -/
+/-- The homology of the Čech complex of `𝒪(d)` vanishes in the degrees other than `0` and `n`. -/
 theorem isZero_homology_laurentCechComplex (hq : q + 1 ≠ n) :
     IsZero ((laurentCechComplex R n d).homology (q + 1)) :=
   (exactAt_laurentCechComplex hq).isZero_homology
 
 /-! ### The two non-vanishing degrees -/
 
-/-- **The degree-zero homology of the Čech complex of the standard cover of `ℙⁿ_R`, `n = m + 1`,
-is the degree-`d` part of `R[T₀, …, Tₙ]`**, read as the chart with no variable inverted. Nothing
-maps into degree `0`, so the homology there is the module of degree-zero cocycles, which
-`DCAG.ProjectiveSpace.Cohomology.laurentCechCohomologyZeroEquiv` computes. -/
+/-- For `n = m + 1`, the isomorphism of the homology in degree zero of the Čech complex of `𝒪(d)`
+with the part of degree `d` of `R[T₀, …, Tₙ]`. -/
 def homologyZeroIso (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
     (laurentCechComplex R (m + 1) d).homology 0 ≅
       ModuleCat.of R (twistChart R (m + 1) d (∅ : Set (Fin (m + 1 + 1)))) :=
@@ -182,17 +122,14 @@ def homologyZeroIso (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
           rfl)).trans
         (laurentCechCohomologyZeroEquiv (R := R) (n := m + 1) (d := d) m.succ_pos).symm)
 
-/-- **The degree-`n` homology of the Čech complex of the standard cover of `ℙⁿ_R`, `n = m + 1`,
-is the `R`-dual of the degree-`(-n-1-d)` part of `R[T₀, …, Tₙ]`**, via the residue pairing of
-`DCAG.ProjectiveSpace.Cohomology.topDualEquiv`. Nothing maps out of degree `n`, so the homology
-there is the cokernel of the differential from degree `n - 1`, which
-`DCAG.ProjectiveSpace.Cohomology.laurentCechCohomologyTopEquiv` computes. -/
+/-- For `n = m + 1`, the isomorphism of the homology in degree `n` of the Čech complex of `𝒪(d)`
+with the dual of the part of degree `-n - 1 - d` of `R[T₀, …, Tₙ]`. -/
 def homologyTopIso (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
     (laurentCechComplex R (m + 1) d).homology (m + 1) ≅
       ModuleCat.of R (twistChart R (m + 1) (-d - (((m + 1 : ℕ) : ℤ) + 1))
         (∅ : Set (Fin (m + 1 + 1))) →ₗ[R] R) :=
   (laurentCechComplex R (m + 1) d).isoHomologyι (m + 1) (m + 1 + 1) (by simp)
-      (laurentCechComplex_d_eq_zero_of_lt (by omega)) ≪≫
+      (laurentCechComplex_d_eq_zero_of_lt (by lia)) ≪≫
     (laurentCechComplex R (m + 1) d).opcyclesIsoSc' m (m + 1) (m + 1 + 1) (by simp) (by simp) ≪≫
     ShortComplex.moduleCatOpcyclesIso _ ≪≫
     LinearEquiv.toModuleIso

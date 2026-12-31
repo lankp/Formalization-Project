@@ -2,80 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/CechComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Cech
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The Čech complex of a family of objects, degreewise
 
-Mathlib's `CategoryTheory.cechComplexFunctor` sends a presheaf `P : Cᵒᵖ ⥤ A` to the Čech
-cochain complex associated with a family `U : ι → C`, but it is built through several layers
-of abstraction (formal coproducts, their Čech simplicial object, and the alternating coface
-map complex) and nothing is proved about the resulting complex. This file supplies the
-degreewise description, the formula for the differential, and the augmentation by the
-sections over the terminal object.
+The complex `CategoryTheory.cechComplexFunctor` of a family `U : ι → C` and a presheaf
+`P : Cᵒᵖ ⥤ A` has in degree `n` the product of the `P (U (x 0) × ⋯ × U (x n))` over the tuples
+`x : Fin (n + 1) → ι`, and its differential is the alternating sum of the restrictions. The
+products are taken in `C`, so this is the complex of a covering of the terminal object.
 
 ## Main definitions
 
-* `inter U x` is the product of the objects `U (x a)` for `a : Fin m`, the formal
-  "intersection" of the members of the family selected by the tuple `x`.
-* `interMap U x h` is the reindexing map `inter U x ⟶ inter U (x ∘ h)`.
-* `π U P n x` is the projection of the degree `n` term of the Čech complex onto the factor
-  indexed by `x : Fin (n + 1) → ι`, and `lift U P` is the corresponding universal map.
-* `face U P n i` is the `i`-th restriction map from degree `n` to degree `n + 1`.
-* `DCAG.Cohomology.CechZero.aug U P hT` is the map from the sections over a terminal object
-  `T`, presented by an `IsTerminal` witness `hT`, into degree `0`, and
-  `DCAG.Cohomology.CechZero.augFork U P hT` packages it as a fork of the first
-  differential.
+* `DCAG.CategoryTheory.CechComplex.inter U x`: the product of the `U (x a)`.
+* `DCAG.CategoryTheory.CechComplex.interMap U x h`: the reindexing map
+  `inter U x ⟶ inter U (x ∘ h)`.
+* `DCAG.CategoryTheory.CechComplex.π U P n x`: the projection of the term of degree `n` to the
+  factor of `x`.
+* `DCAG.CategoryTheory.CechComplex.face U P n i`: the `i`-th restriction map from degree `n` to
+  degree `n + 1`.
 
 ## Main results
 
-* `isLimitFan` says that the degree `n` term of the Čech complex is the product, indexed by
-  `x : Fin (n + 1) → ι`, of the values `P.obj (op (inter U x))`, with projections `π U P n x`.
-* `d_eq` and `d_comp_π` give the explicit formula for the Čech differential: the alternating
-  sum of the restrictions along the face maps. `d_zero_comp_π` is the degree `0` case, the
-  difference of the two restrictions to a pairwise intersection.
-* `DCAG.Cohomology.CechZero.aug_comp_d` says that the augmentation is a cycle in degree `0`;
-  hence `DCAG.Cohomology.CechZero.homologyZeroIso` identifies the degree `0` homology with
-  the sections over the terminal object as soon as the augmentation is a kernel of the first
-  differential.
-* `inter_eq_iInf`, `inter_eq_single`, `inter_eq_inf` and `terminal_eq_top` identify these
-  constructions in a complete lattice, for instance the lattice of open sets of a
-  topological space: the products are infima and the terminal object is `⊤`.
+* `DCAG.CategoryTheory.CechComplex.isLimitFan`: the term of degree `n` is the product.
+* `DCAG.CategoryTheory.CechComplex.d_eq` and `DCAG.CategoryTheory.CechComplex.d_comp_π`: the
+  formula for the differential.
+* `DCAG.CategoryTheory.CechComplex.inter_eq_iInf`: in a complete lattice the products are infima.
 
 ## Implementation notes
 
-The degree `n` term of the Čech complex is *definitionally* the product
-`∏ᶜ (fun x : Fin (n + 1) → ι ↦ P.obj (op (inter U x)))`, because `ToType ⦋n⦌` reduces to
-`Fin (n + 1)` and `FormalCoproduct.power` is defined by exactly this formula. All the
-definitions below therefore take the definitionally correct value and only ascribe the type
-that mentions `cechComplexFunctor`. The price is that Mathlib's simp lemmas for products do
-not apply syntactically, so the basic lemmas are proved by `exact`ing the corresponding
-product lemma rather than by `simp`, and composite statements are assembled in term mode
-rather than by `rw`.
-
-The Čech complex of Mathlib is the one associated with the Čech nerve of
-`∐ i, U i ⟶ ⊤_ C`: the objects appearing in degree `n` are plain products in `C`, not fibre
-products over a base. This is the correct complex for a covering of the terminal object,
-which is the situation of a covering of a topological space by open sets. Accordingly the
-augmentation is by the sections over the terminal object.
-
-The augmentation takes the terminal object as an `IsTerminal` witness rather than reading it
-off a `HasTerminal` instance. On a slice site the terminal object one wants is `Over.mk (𝟙 V)`
-on the nose, so that the open underlying it is `V` definitionally and no transport of sections
-along an equality of opens is needed downstream; `terminalIsTerminal` recovers the `⊤_ C`
-case. `CategoryTheory.Limits.IsTerminal` has no `comp_from`, only `HasTerminal` does, so the
-one identity needed in `aug_comp_d` comes from `IsTerminal.hom_ext` instead.
-
-The identification of the degree `0` homology with the sections over the terminal object is
-stated conditionally on the augmentation being a kernel of the first differential, which is
-exactly the sheaf condition for the covering family; deducing that hypothesis from Mathlib's
-sheaf condition is not done here.
+The term of degree `n` is a product only by unfolding, so the basic lemmas are the lemmas on
+products up to definitional equality.
 
 ## References
 
@@ -93,38 +56,30 @@ namespace DCAG.CategoryTheory.CechComplex
 variable {C : Type u} [Category.{v} C] {A : Type u'} [Category.{v'} A]
   [HasProducts.{w} A] [HasFiniteProducts C] {ι : Type w} (U : ι → C)
 
-/-! ### Intersections of the members of the family -/
-
-/-- `inter U x` is the product of the objects `U (x a)` for `a : Fin m`. It is the formal
-"intersection" of the members of the family `U` selected by the tuple `x`; for a family of
-open subsets of a topological space it is their intersection, see `inter_eq_iInf`. -/
+/-- The product of the objects `U (x a)`. For open subsets of a topological space it is their
+intersection. -/
 noncomputable def inter {m : ℕ} (x : Fin m → ι) : C :=
   ∏ᶜ fun a ↦ U (x a)
 
-/-- The projection of `inter U x` onto the factor `U (x a)`. -/
+/-- The projection of `inter U x` to `U (x a)`. -/
 noncomputable def interπ {m : ℕ} (x : Fin m → ι) (a : Fin m) : inter U x ⟶ U (x a) :=
   Pi.π _ a
 
-/-- The morphism into `inter U x` determined by a family of morphisms into the factors. -/
+/-- The morphism to `inter U x` given by morphisms to the `U (x a)`. -/
 noncomputable def interLift {m : ℕ} {x : Fin m → ι} {T : C} (f : ∀ a, T ⟶ U (x a)) :
     T ⟶ inter U x :=
   Pi.lift f
 
-/-- The reindexing morphism `inter U x ⟶ inter U (x ∘ h)` induced by a map of index sets
-`h : Fin m' → Fin m`. For open subsets of a topological space this is the inclusion of an
-intersection into a larger one taken over fewer indices. -/
+/-- The morphism `inter U x ⟶ inter U (x ∘ h)` given by a map of index sets `h : Fin m' → Fin m`. -/
 noncomputable def interMap {m m' : ℕ} (x : Fin m → ι) (h : Fin m' → Fin m) :
     inter U x ⟶ inter U (x ∘ h) :=
   interLift U fun a ↦ interπ U x (h a)
-
-/-! ### The degreewise description of the Čech complex -/
 
 variable [Preadditive A] (P : Cᵒᵖ ⥤ A)
 
 omit [HasProducts.{w} A] [HasFiniteProducts C] in
 /-- The differential of the alternating coface map complex of a cosimplicial object is the
-alternating sum of its coface maps. Mathlib states this for the alternating *face* map
-complex of a simplicial object only. -/
+alternating sum of its coface maps. -/
 @[sga "4 XVII 5.5.3" "partial"]
 theorem alternatingCofaceMapComplex_obj_d (X : CosimplicialObject A) (n : ℕ) :
     ((AlgebraicTopology.alternatingCofaceMapComplex A).obj X).d n (n + 1) =
@@ -132,57 +87,55 @@ theorem alternatingCofaceMapComplex_obj_d (X : CosimplicialObject A) (n : ℕ) :
   simp [AlgebraicTopology.alternatingCofaceMapComplex,
     AlgebraicTopology.AlternatingCofaceMapComplex.obj]
 
-/-- The projection of the degree `n` term of the Čech complex of `U` onto the factor
-indexed by the tuple `x : Fin (n + 1) → ι`, namely the sections of `P` over `inter U x`. -/
+/-- The projection of the term of degree `n` of the Čech complex to the sections of `P` over `inter
+U x`. -/
 noncomputable def π (n : ℕ) (x : Fin (n + 1) → ι) :
     ((cechComplexFunctor U).obj P).X n ⟶ P.obj (op (inter U x)) :=
   Pi.π _ x
 
-/-- **Degreewise description of the Čech complex.** The degree `n` term of the Čech complex
-of `U` is the product, indexed by the tuples `x : Fin (n + 1) → ι`, of the sections of `P`
-over `inter U x`, with projections `π U P n`. -/
+/-- The term of degree `n` of the Čech complex is the product over the tuples `x : Fin (n + 1) → ι`
+of the sections of `P` over `inter U x`. -/
 noncomputable def isLimitFan (n : ℕ) :
     IsLimit (Fan.mk (((cechComplexFunctor U).obj P).X n) (π U P n)) :=
   productIsProduct _
 
-/-- Two morphisms into the degree `n` term of the Čech complex agree as soon as they agree
-after composing with every projection. -/
+/-- Two morphisms to the term of degree `n` of the Čech complex are equal if their composites with
+all projections are. -/
 @[ext]
 theorem hom_ext {n : ℕ} {T : A} {f g : T ⟶ ((cechComplexFunctor U).obj P).X n}
     (h : ∀ x, f ≫ π U P n x = g ≫ π U P n x) : f = g :=
   Pi.hom_ext _ _ h
 
-/-- The morphism into the degree `n` term of the Čech complex determined by a family of
-morphisms into the sections of `P` over the objects `inter U x`. -/
+/-- The morphism to the term of degree `n` of the Čech complex given by morphisms to the sections of
+`P` over the `inter U x`. -/
 noncomputable def lift {n : ℕ} {T : A}
     (f : ∀ x : Fin (n + 1) → ι, T ⟶ P.obj (op (inter U x))) :
     T ⟶ ((cechComplexFunctor U).obj P).X n :=
   Pi.lift f
 
-/-- The morphism `lift U P f`, composed with the projection indexed by `x`, is `f x`. -/
+/-- The composite of `lift U P f` with the projection of index `x` is `f x`. -/
 @[reassoc (attr := simp)]
 theorem lift_comp_π {n : ℕ} {T : A} (f : ∀ x : Fin (n + 1) → ι, T ⟶ P.obj (op (inter U x)))
     (x : Fin (n + 1) → ι) : lift U P f ≫ π U P n x = f x :=
   Pi.lift_comp_π _ _
 
-/-- The `i`-th restriction map from degree `n` to degree `n + 1` of the Čech complex: its
-component at the tuple `y : Fin (n + 2) → ι` is the restriction of a section over
-`inter U (y ∘ i.succAbove)`, that is, over the intersection in which the `i`-th index of `y`
-has been omitted. -/
+/-- The `i`-th restriction map from degree `n` to degree `n + 1` of the Čech complex. Its component
+at `y` is the restriction from `inter U (y ∘ i.succAbove)`, where the `i`-th index is omitted, to
+`inter U y`. -/
 noncomputable def face (n : ℕ) (i : Fin (n + 2)) :
     ((cechComplexFunctor U).obj P).X n ⟶ ((cechComplexFunctor U).obj P).X (n + 1) :=
   lift U P fun y ↦ π U P n (y ∘ i.succAbove) ≫ P.map (interMap U y i.succAbove).op
 
-/-- The component of `face U P n i` at the tuple `y` is the restriction from
-`inter U (y ∘ i.succAbove)` to `inter U y`. -/
+/-- The component of `face U P n i` at `y` is the restriction from `inter U (y ∘ i.succAbove)` to
+`inter U y`. -/
 @[reassoc (attr := simp)]
 theorem face_comp_π (n : ℕ) (i : Fin (n + 2)) (y : Fin (n + 2) → ι) :
     face U P n i ≫ π U P (n + 1) y =
       π U P n (y ∘ i.succAbove) ≫ P.map (interMap U y i.succAbove).op :=
   lift_comp_π U P _ y
 
-/-- The coface maps of the cosimplicial object underlying the Čech complex, composed with a
-projection, are the restrictions along the face maps of the family. -/
+/-- The component at `y` of the `i`-th coface map is the restriction from `inter U (y ∘
+i.succAbove)` to `inter U y`. -/
 theorem δ_comp_π (n : ℕ) (i : Fin (n + 2)) (y : Fin (n + 2) → ι) :
     ((FormalCoproduct.cosimplicialObjectFunctor
         (FormalCoproduct.mk _ U).cech).obj P).δ i ≫ π U P (n + 1) y =
@@ -190,16 +143,15 @@ theorem δ_comp_π (n : ℕ) (i : Fin (n + 2)) (y : Fin (n + 2) → ι) :
   simp only [CosimplicialObject.δ, FormalCoproduct.cosimplicialObjectFunctor_obj_map]
   exact Pi.lift_comp_π _ _
 
-/-- The coface maps of the cosimplicial object underlying the Čech complex are the
-restriction maps `face`. -/
+/-- The coface maps of the cosimplicial object of the Čech complex are the restriction maps `face`.
+-/
 theorem δ_eq_face (n : ℕ) (i : Fin (n + 2)) :
     ((FormalCoproduct.cosimplicialObjectFunctor
         (FormalCoproduct.mk _ U).cech).obj P).δ i = face U P n i :=
   hom_ext U P (n := n + 1) fun y ↦
     (δ_comp_π U P n i y).trans (face_comp_π U P n i y).symm
 
-/-- **The Čech differential.** The differential from degree `n` to degree `n + 1` is the
-alternating sum of the restriction maps `face U P n i`. -/
+/-- The Čech differential is the alternating sum of the restriction maps. -/
 theorem d_eq (n : ℕ) :
     ((cechComplexFunctor U).obj P).d n (n + 1) =
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) • face U P n i :=
@@ -208,9 +160,8 @@ theorem d_eq (n : ℕ) :
     (Finset.sum_congr rfl fun i _ ↦
       congrArg (fun z ↦ (-1 : ℤ) ^ (i : ℕ) • z) (δ_eq_face U P n i))
 
-/-- **The Čech differential, componentwise.** Composed with the projection indexed by
-`y : Fin (n + 2) → ι`, the differential from degree `n` to degree `n + 1` is the alternating
-sum of the restrictions along the face maps `Fin.succAbove i`. -/
+/-- The component at `y` of the Čech differential is the alternating sum of the restrictions from
+the `inter U (y ∘ i.succAbove)`. -/
 @[stacks 01EE "the components of the Čech differential, for a presheaf with values in a
 preadditive category on a category with finite products"]
 theorem d_comp_π (n : ℕ) (y : Fin (n + 2) → ι) :
@@ -221,9 +172,8 @@ theorem d_comp_π (n : ℕ) (y : Fin (n + 2) → ι) :
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [Preadditive.zsmul_comp, face_comp_π]
 
-/-- **The Čech differential in degree `0`.** It is the difference of the two restriction
-maps: the component at `y : Fin 2 → ι` is the restriction from `U (y 1)` minus the
-restriction from `U (y 0)`, both to `inter U y`. -/
+/-- The component at `y` of the Čech differential in degree `0` is the restriction from `U (y 1)`
+minus the restriction from `U (y 0)`. -/
 theorem d_zero_comp_π (y : Fin 2 → ι) :
     ((cechComplexFunctor U).obj P).d 0 1 ≫ π U P 1 y =
       π U P 0 (fun _ ↦ y 1) ≫ P.map (interMap U y fun _ ↦ 1).op -
@@ -235,30 +185,22 @@ theorem d_zero_comp_π (y : Fin 2 → ι) :
   rw [d_comp_π, Fin.sum_univ_two, h₀, h₁]
   simp [sub_eq_add_neg, Function.comp_def]
 
-/-! ### The case of a complete lattice
-
-For a family of open subsets of a topological space, or more generally in a complete lattice
-viewed as a category, the products occurring in the Čech complex are infima and the terminal
-object is the top element. -/
-
 section CompleteLattice
 
 variable {L : Type u} [CompleteLattice L]
 
 variable [HasFiniteProducts L] {ι : Type w} (V : ι → L)
 
-/-- In a complete lattice, the object `inter V x` is the infimum of the `V (x a)`. -/
+/-- In a complete lattice `inter V x` is the infimum of the `V (x a)`. -/
 theorem inter_eq_iInf {m : ℕ} (x : Fin m → ι) : inter V x = ⨅ a, V (x a) :=
   le_antisymm (le_iInf fun a ↦ leOfHom (interπ V x a))
     (leOfHom (interLift V fun a ↦ homOfLE (iInf_le _ a)))
 
-/-- The degree `0` intersections: in a complete lattice, `inter V x` for a single index is
-the corresponding member of the family. -/
+/-- In a complete lattice `inter V x` is `V (x 0)` for a single index. -/
 theorem inter_eq_single (x : Fin 1 → ι) : inter V x = V (x 0) :=
   (inter_eq_iInf V x).trans (iInf_unique _)
 
-/-- The degree `1` intersections: in a complete lattice, `inter V y` for a pair of indices
-is the infimum of the two corresponding members of the family. -/
+/-- In a complete lattice `inter V y` is `V (y 0) ⊓ V (y 1)` for a pair of indices. -/
 theorem inter_eq_inf (y : Fin 2 → ι) : inter V y = V (y 0) ⊓ V (y 1) :=
   (inter_eq_iInf V y).trans
     (le_antisymm (le_inf (iInf_le _ 0) (iInf_le _ 1))
@@ -267,5 +209,3 @@ theorem inter_eq_inf (y : Fin 2 → ι) : inter V y = V (y 0) ⊓ V (y 1) :=
 end CompleteLattice
 
 end DCAG.CategoryTheory.CechComplex
-
-end

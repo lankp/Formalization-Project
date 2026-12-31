@@ -2,71 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjTwistCommonMultiple/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.ProjTrivialization.Basic
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
+public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.Algebra.Module.LocalizedModule.Away
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyTrivialInvertible.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjTrivialization.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Invertibility of the twists at a common multiple of the degrees of a covering family
+# Invertible twists of `Proj`
 
-Let `𝒮` be a nonnegatively graded ring and let `f k`, homogeneous of degrees `d k`, be a family
-whose standard opens cover `Proj 𝒮`. If `m` is a common multiple of the degrees `d k`, then the
-twisting sheaf `𝒪(m)` is **invertible**, trivialized on `D₊(f k)` by `f k ^ (m / d k)`.
+Let `f k` be homogeneous elements of degrees `d k` whose standard opens cover `Proj 𝒮`, and `m` a
+common multiple of the `d k`.
 
-This is the hypothesis-free replacement for
-`DCAG.AlgebraicGeometry.ProjDegreeOne.isInvertible_twistingSheaf`, which asks that `𝒮` be
-generated in degree one over `𝒮 0` and then gets invertibility of *every* twist. Generation in
-degree one is not available over an arbitrary graded ring, and it is not what the sources use:
-the proof of Stacks Tag 0801 takes `d` to be the least common multiple of the degrees of a
-covering family `f_0, …, f_n` and uses invertibility only of the twists `𝒪(n d)`, which is
-exactly the statement proved here.
+## Main definitions
+
+* `DCAG.AlgebraicGeometry.ProjTwistCommonMultiple.twistingSheafOverBasicOpenIsoUnitOfMul`: the
+  trivialization of `𝒪(m)` over `D₊(f)` for `f` of a degree that divides `m`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjTwistCommonMultiple.coversTop_basicOpen`: a family of standard
-  opens covering `Proj 𝒮` covers the terminal object of the site of opens.
-* `DCAG.AlgebraicGeometry.ProjTwistCommonMultiple.twistingSheafOverBasicOpenIsoUnitOfMul`: the
-  trivialization of `𝒪(m)` on `D₊(f)` for `f` homogeneous of degree `d` and `m = e d`.
-* `DCAG.AlgebraicGeometry.ProjTwistCommonMultiple.isInvertible_twistingSheaf_of_cover`: **`𝒪(m)`
-  is invertible** when the `D₊(f k)` cover `Proj 𝒮` and each `d k` divides `m`, with the
-  cofactors given as data.
-
-## Implementation notes
-
-The degree arithmetic is carried by `▸` on the isomorphism rather than inside a proof, for the
-reason recorded in the implementation notes of
-`library/SchemeTheory/Divisors/TwistDegreeOne.lean`: the twisting sheaf appears in the
-*type* of the trivialization, and `e * (d : ℤ)` is not syntactically `m`.
-
-The cofactors `e k` with `e k * d k = m` are taken as **data** in the main statement rather than
-extracted from a divisibility hypothesis.
-`DCAG.SheafOfModules.isInvertible_of_coversTop_iso_unit` consumes the trivializations as a family
-of isomorphisms, so pulling them out of an `∃` with `Exists.choose` would put a choice inside the
-trivializing data; the divisibility form is derived from the explicit one in
-`isInvertible_twistingSheaf_of_cover_of_dvd`, where the choice is harmless because the conclusion
-is a `Prop`.
-
-Invertibility is read off the covering and the trivializations directly, by
-`DCAG.SheafOfModules.isInvertible_of_coversTop_iso_unit`, rather than deduced from finite local
-freeness — the same route `…ProjDegreeOne.isInvertible_twistingSheaf` takes.
+* `DCAG.AlgebraicGeometry.ProjTwistCommonMultiple.isInvertible_twistingSheaf_of_cover`: `𝒪(m)` is
+  invertible.
 
 ## References
 
 * [Stacks Project, Tag 01MS](https://stacks.math.columbia.edu/tag/01MS)
 * [Stacks Project, Tag 0B8M](https://stacks.math.columbia.edu/tag/0B8M)
 * [Stacks Project, Tag 0801](https://stacks.math.columbia.edu/tag/0801)
-
-## Scope of the tag attribute
-
-No `@[stacks]` attribute is attached. Invertibility of the twists on a standard open is Tag 01MS
-and already carries the attribute at
-`DCAG.AlgebraicGeometry.ProjTrivialization.twistingSheafOverBasicOpenIsoUnit`; what is added
-here is the globalization of that trivialization over a covering family, which is the step the
-proof of Tag 0801 cites and which Tag 0801 itself is not about.
 -/
 
 @[expose] public noncomputable section
@@ -88,33 +66,25 @@ attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
   DCAG.SheafOfModules.TensorSheafification.structureSheaf
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
-/-- **A family of standard opens covering `Proj 𝒮` is a covering of the terminal object** of the
-site of opens, which is the shape the descent criterion for invertibility consumes. -/
-public theorem coversTop_basicOpen {ι : Type*} (f : ι → S)
+/-- A family of standard opens covering `Proj 𝒮` covers the terminal object of the site of opens. -/
+theorem coversTop_basicOpen {ι : Type*} (f : ι → S)
     (hcover : ⨆ k, Proj.basicOpen 𝒮 (f k) = ⊤) :
     (Opens.grothendieckTopology (ProjectiveSpectrum.top 𝒮)).CoversTop
       (fun k ↦ ProjectiveSpectrum.basicOpen 𝒮 (f k)) :=
   (Opens.coversTop_iff _ _).mpr (TopologicalSpace.IsOpenCover.mk hcover)
 
-/-- **The trivialization of `𝒪(m)` on `D₊(f)` for `f` homogeneous of degree `d` and `m = e d`.**
-This is Tag 01MS with the exponent `e * (d : ℤ)` rewritten to `m`; the rewriting is done with `▸`
-on the isomorphism because the twisting sheaf occurs in its type. -/
-public def twistingSheafOverBasicOpenIsoUnitOfMul {f : S} {d : ℕ} (hf : f ∈ 𝒮 d) {m : ℤ} (e : ℤ)
+/-- The trivialization of `𝒪(m)` on `D₊(f)` for `f` homogeneous of degree `d` and `m = e d`
+([Stacks, Tag 01MS]). -/
+def twistingSheafOverBasicOpenIsoUnitOfMul {f : S} {d : ℕ} (hf : f ∈ 𝒮 d) {m : ℤ} (e : ℤ)
     (he : e * (d : ℤ) = m) :
     (twistingSheaf 𝒮 m).over (ProjectiveSpectrum.basicOpen 𝒮 f) ≅
       SheafOfModules.unit ((projRingSheaf 𝒮).over (ProjectiveSpectrum.basicOpen 𝒮 f)) :=
   he ▸ twistingSheafOverBasicOpenIsoUnit 𝒮 hf e
 
-/-- **The twisting sheaf `𝒪(m)` is invertible when `m` is a common multiple of the degrees of a
-covering family.** The standard opens of homogeneous `f k` of degrees `d k` cover `Proj 𝒮`, and
-on `D₊(f k)` the twist `𝒪(m)` is trivialized by `f k ^ (e k)` where `e k * d k = m`; a sheaf of
-modules trivial on each member of a covering is invertible.
-
-No generation in degree one and no Noetherian hypothesis is used. This is the form in which the
-proof of Stacks Tag 0801 uses invertibility of the twists, with `m` running over the multiples of
-the least common multiple of the degrees of a covering family. -/
+/-- If the standard opens of homogeneous elements `f k` of degrees `d k` cover `Proj 𝒮` and `m` is a
+multiple of every `d k`, then `𝒪(m)` is invertible. -/
 @[ega "II 3.2.5" "Second assertion"]
-public theorem isInvertible_twistingSheaf_of_cover {ι : Type*} (f : ι → S) (d : ι → ℕ)
+theorem isInvertible_twistingSheaf_of_cover {ι : Type*} (f : ι → S) (d : ι → ℕ)
     (hf : ∀ k, f k ∈ 𝒮 (d k)) (hcover : ⨆ k, Proj.basicOpen 𝒮 (f k) = ⊤) {m : ℤ} (e : ι → ℤ)
     (he : ∀ k, e k * (d k : ℤ) = m) :
     DCAG.SheafOfModules.IsInvertible

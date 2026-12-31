@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CompleteIntersection/Relative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -20,84 +21,32 @@ import Preliminaries.CommutativeAlgebra.RelativeDimension.Semicontinuity
 /-!
 # Relative global complete intersections
 
-A presentation `S = R[x_1, …, x_n]/(f_1, …, f_c)` of an `R`-algebra `S` by `n` variables and `c`
-relations is a relative global complete intersection when every nonempty fibre of
-`Spec(S) → Spec(R)` has dimension `n - c`. This file proves that the base changed presentation
-`R'[x_1, …, x_n]/(f_1, …, f_c)` of `R' ⊗_R S`, the presentation
-`R[x_1, …, x_n, x_{n+1}]/(f_1, …, f_c, h x_{n+1} - 1)` of a principal localization `S_g`, and the
-presentation `R_M[x_1, …, x_n]/(f_1, …, f_c)` of `S` over a localization `R_M` through which
-`R → S` factors are again relative global complete intersections, and deduces the corresponding
-stability of the property of ring maps. It also proves that if the fibres have dimension
-`n - c` over `V(I)`, over one prime of `R`, or at one prime of `S`, then some principal
-localization `S_g = R[x_1, …, x_n, x_{n+1}]/(f_1, …, f_c, h x_{n+1} - 1)` is a relative global
-complete intersection.
+A presentation `S = R[x_1, …, x_n]/(f_1, …, f_c)` is a relative global complete intersection if
+every nonempty fibre of `Spec(S) → Spec(R)` has dimension `n - c`.
 
 ## Main definitions
 
-* `Algebra.Presentation.localizationAwayComp`: for a presentation
-  `S = R[x_1, …, x_n]/(f_1, …, f_c)` and `h ∈ R[x_1, …, x_n]` with image `g ∈ S`, the presentation
-  `S_g = R[x_1, …, x_n, x_{n+1}]/(f_1, …, f_c, h x_{n+1} - 1)`.
-* `Algebra.Presentation.localizationAwayCompOfMulMem`: the same presentation of `S_g` with the
-  relations `f_j` replaced by elements `f'_1, …, f'_c` of the kernel with `h I ⊆ (f'_1, …, f'_c)`.
+* `Algebra.Presentation.localizationAwayComp`: the presentation
+  `S_g = R[x_1, …, x_{n+1}]/(f_1, …, f_c, h x_{n+1} - 1)` for `h ↦ g`.
+* `Algebra.Presentation.localizationAwayCompOfMulMem`: the same with `f_1, …, f_c` replaced by
+  elements `f'_1, …, f'_c` of the kernel `I` with `h I ⊆ (f'_1, …, f'_c)`.
 
 ## Main results
 
 * `Algebra.Presentation.IsRelativeGlobalCompleteIntersection.baseChange`,
   `Algebra.Presentation.IsRelativeGlobalCompleteIntersection.localizationAwayComp`,
-  `Algebra.Presentation.IsRelativeGlobalCompleteIntersection.localizationBase`: if a presentation
-  `P` of `S` is a relative global complete intersection, then so are `P.baseChange R'`,
-  `P.localizationAwayComp h T` and `P.localizationBase M Rₘ`; together they are
-  `baseChange_and_localizationAwayComp_and_localizationBase` in the same namespace.
-
-* `Algebra.IsRelativeGlobalCompleteIntersection.baseChange`: the base change of a relative global
-  complete intersection along an arbitrary pushout square is a relative global complete
-  intersection.
-* `baseChange_and_localization_away_and_localization_base`, in the namespace
-  `Algebra.IsRelativeGlobalCompleteIntersection`: the three stability properties together.
-* `Algebra.Presentation.natCard_le_ringKrullDim_add_natCard`: a nonzero algebra presented over a
-  field by `n` variables and `c` relations has dimension at least `n - c`.
+  `Algebra.Presentation.IsRelativeGlobalCompleteIntersection.localizationBase`: the notion is stable
+  under base change, localization of `S` and localization of `R`.
+* `baseChange_and_localization_away_and_base`, in the namespace
+  `Algebra.IsRelativeGlobalCompleteIntersection`: the same for the ring map `R → S`.
+* `Algebra.Presentation.natCard_le_ringKrullDim_add_natCard`: a nonzero algebra over a field with
+  `n` generators and `c` relations has dimension at least `n - c`.
 * `Algebra.Presentation.exists_sub_one_mem_map_isRelativeGlobalCompleteIntersection`,
   `Algebra.Presentation.exists_isUnit_fiber_isRelativeGlobalCompleteIntersection`,
   `Algebra.Presentation.exists_notMem_isRelativeGlobalCompleteIntersection`: if the fibres have
-  dimension `n - c` over `V(I)`, over a prime `𝔭` of `R`, or at a prime `𝔮` of `S`, then some
-  principal localization `S_g`, with `g ↦ 1 ∈ S/IS`, `g` a unit in `S ⊗_R κ(𝔭)`, or `g ∉ 𝔮`
-  respectively, is a relative global complete intersection.
-* `Algebra.IsRelativeGlobalCompleteIntersection.of_algEquiv`: the property is invariant under
-  isomorphism of `R`-algebras.
-
-## Implementation notes
-
-The stability results come in two forms. The presentation-level ones, in the namespace
-`Algebra.Presentation.IsRelativeGlobalCompleteIntersection`, take a presentation `P` with
-`P.IsRelativeGlobalCompleteIntersection` and conclude that the named presentations built from it
-are relative global complete intersections, with `n`, `n + 1` or `n` variables and `c`, `c + 1` or
-`c` relations; they are the statement of Stacks 00SS. The class-level ones, in the namespace
-`Algebra.IsRelativeGlobalCompleteIntersection`, conclude only the property
-`Algebra.IsRelativeGlobalCompleteIntersection` of the new ring map. In both, the three parts are
-the conjuncts of one statement with the auxiliary rings quantified inside the statement. These
-rings live in independent universes, so a projection of the
-conjunction leaves the other universes undetermined; the three parts are therefore also stated
-separately.
-
-The base change is stated over an arbitrary pushout square `Algebra.IsPushout R S R' S'`, with
-nothing assumed about `R → R'`. Its fibre over a prime `p'` of `R'` is the base change of the fibre
-of `R → S` over `p = p' ∩ R` along `κ(p) → κ(p')`, so the two have the same dimension. The
-localization of `S` is an arbitrary `IsLocalization.Away g S'`; its fibre over `p` is the
-localization of the fibre of `S` away from the image of `g`. The localization of the base is at an
-arbitrary submonoid `M ⊆ R`, and the factorization `R → R_M → S` is `[Algebra Rₘ S]` with
-`[IsScalarTower R Rₘ S]`.
-
-The dimension condition is written additively, as `dim + c = n` in `WithBot ℕ∞`, so that no
-truncated subtraction `n - c` appears.
-
-## References
-
-* [Stacks 00SS](https://stacks.math.columbia.edu/tag/00SS), Lemma 10.136.9
-* [Stacks 00ST](https://stacks.math.columbia.edu/tag/00ST), Lemma 10.136.10
-* [Stacks 00SP](https://stacks.math.columbia.edu/tag/00SP), Definition 10.136.5
-* [Stacks 00P3](https://stacks.math.columbia.edu/tag/00P3), Lemma 10.116.5
-* [Stacks 00SA](https://stacks.math.columbia.edu/tag/00SA), Lemma 10.135.2
-* [Stacks 00QH](https://stacks.math.columbia.edu/tag/00QH), Lemma 10.125.6
+  dimension `n - c` over `V(I)`, over a prime `𝔭` of `R`, or at a prime `𝔮` of `S`, then `S_g` is a
+  relative global complete intersection for some `g` with `g ↦ 1 ∈ S/IS`, `g` a unit in
+  `S ⊗_R κ(𝔭)`, or `g ∉ 𝔮`.
 -/
 
 @[expose] public section
@@ -119,28 +68,6 @@ open scoped TensorProduct
 
 /-! ### The dimension condition -/
 
-/-- If `x + c = n` in `WithBot ℕ∞` with `c` and `n` natural numbers, then `x` is a natural number
-`m` with `m + c = n`; in particular `c ≤ n`. -/
-private theorem exists_natCast_eq_of_add_natCast_eq {x : WithBot ℕ∞} {c n : ℕ}
-    (h : x + (c : WithBot ℕ∞) = (n : WithBot ℕ∞)) :
-    ∃ m : ℕ, x = (m : WithBot ℕ∞) ∧ m + c = n := by
-  induction x using WithBot.recBotCoe with
-  | bot => simp at h
-  | coe y =>
-    induction y using ENat.recTopCoe with
-    | top =>
-      rw [show ((⊤ : ℕ∞) : WithBot ℕ∞) + (c : WithBot ℕ∞) = ((⊤ : ℕ∞) : WithBot ℕ∞) from rfl] at h
-      exact absurd (WithBot.coe_injective h) (by simp)
-    | coe m => exact ⟨m, by norm_cast, by exact_mod_cast h⟩
-
-/-- Adding one variable and one relation preserves the dimension condition: if `x + c = n`, then
-`x + (c + 1) = n + 1`. -/
-private theorem add_succ_natCast_eq_succ_natCast {x : WithBot ℕ∞} {c n : ℕ}
-    (h : x + (c : WithBot ℕ∞) = (n : WithBot ℕ∞)) :
-    x + ((c + 1 : ℕ) : WithBot ℕ∞) = ((n + 1 : ℕ) : WithBot ℕ∞) := by
-  push_cast
-  rw [← add_assoc, h]
-
 /-! ### Principal localizations of global complete intersections -/
 
 /-- The isomorphism of `R`-algebras of `A` onto `R[x_i]/(f_j)` given by a presentation of `A`
@@ -160,10 +87,10 @@ private theorem ringKrullDim_localizationAway_eq {k A : Type*} [Field k] [CommRi
     [Nontrivial (Localization.Away g)] :
     ringKrullDim (Localization.Away g) = ringKrullDim A := by
   have : Algebra.FinitePresentation k A := P.finitePresentation_of_isFinite
-  obtain ⟨m, hm, hmc⟩ := exists_natCast_eq_of_add_natCast_eq hdim
-  have hnc : n - c = m := by omega
-  rw [hm, gci_localization_dim k A g n c P.relation (presentationQuotientEquiv P)
-    (by rw [hm, hnc]) (not_subsingleton _), hnc]
+  obtain ⟨m, hm, hmc⟩ := WithBot.exists_natCast_eq_of_add_natCast_eq hdim
+  have hnc : n - c = m := by lia
+  rw [hm, ringKrullDim_localizationAway_quotient_span_range k A g n c P.relation
+    (presentationQuotientEquiv P) (by rw [hm, hnc]) (not_subsingleton _), hnc]
 
 /-! ### The fibre of a base change -/
 
@@ -268,7 +195,7 @@ private theorem of_isLocalizationAway_aux {R S : Type*} [CommRing R] [CommRing S
     simpa using hP.ringKrullDim_fiber_add_card_eq_card p ‹_›
   rw [ringKrullDim_eq_of_ringEquiv (fiberLocalizationAwayRingEquiv g S' p),
     ringKrullDim_localizationAway_eq (P.baseChange p.ResidueField) hdim]
-  simpa using add_succ_natCast_eq_succ_natCast hdim
+  simp [← hdim, add_assoc]
 
 /-- A relative global complete intersection over `R` whose structure map factors through a
 localization `Rₘ` of `R` is a relative global complete intersection over `Rₘ`. -/
@@ -284,20 +211,13 @@ private theorem localization_base_aux {R : Type*} [CommRing R] (M : Submonoid R)
   have : Algebra.IsPushout R S Rₘ S := Algebra.isPushout_of_isLocalization M Rₘ S S
   exact baseChange_aux R S Rₘ S
 
-/-- The three stability properties of the class `Algebra.IsRelativeGlobalCompleteIntersection`: if
-`S` is a relative global complete intersection over `R`, then
+/-- Let `S` be a relative global complete intersection over `R`.
 
-1. for any pushout square `Algebra.IsPushout R S R' S'`, `S'` is one over `R'`;
-2. for any `g ∈ S`, any localization `S'` of `S` away from `g` is one over `R`;
-3. if `R → S` factors through a localization `Rₘ` of `R`, then `S` is one over `Rₘ`.
-
-These are statements about the existence of some good presentation. The statement of Stacks 00SS
-about the specific presentations `R'[x_1, …, x_n]/(f_1, …, f_c)`,
-`R[x_1, …, x_n, x_{n+1}]/(f_1, …, f_c, hx_{n+1} - 1)` and `Rₘ[x_1, …, x_n]/(f_1, …, f_c)` is
-`baseChange_and_localizationAwayComp_and_localizationBase` in the namespace
-`Algebra.Presentation.IsRelativeGlobalCompleteIntersection`. -/
-public theorem
-    _root_.Algebra.IsRelativeGlobalCompleteIntersection.baseChange_and_localization_away_and_localization_base
+1. `R' ⊗_R S` is one over `R'` for every `R`-algebra `R'`.
+2. `S_g` is one over `R` for every `g ∈ S`.
+3. If `R → S` factors through a localization `Rₘ` of `R`, then `S` is one over `Rₘ`. -/
+theorem
+    _root_.Algebra.IsRelativeGlobalCompleteIntersection.baseChange_and_localization_away_and_base
       (R : Type u) (S : Type v)
     [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.IsRelativeGlobalCompleteIntersection R S] :
@@ -309,27 +229,21 @@ public theorem
       (∀ (M : Submonoid R) (Rₘ : Type t) [CommRing Rₘ] [Algebra R Rₘ] [IsLocalization M Rₘ]
         [Algebra Rₘ S] [IsScalarTower R Rₘ S],
           Algebra.IsRelativeGlobalCompleteIntersection Rₘ S) :=
-  ⟨fun R' S' _ _ _ _ _ _ _ _ _ => baseChange_aux R S R' S',
-    fun g S' _ _ _ _ _ => of_isLocalizationAway_aux g S',
-    fun M _Rₘ _ _ _ _ _ => localization_base_aux M⟩
+  ⟨fun R' S' _ _ _ _ _ _ _ _ _ ↦ baseChange_aux R S R' S',
+    fun g S' _ _ _ _ _ ↦ of_isLocalizationAway_aux g S',
+    fun M _Rₘ _ _ _ _ _ ↦ localization_base_aux M⟩
 
 end DCAG.CompleteIntersection.Stability
 
-@[expose] public section
-
 namespace Algebra.IsRelativeGlobalCompleteIntersection
 
-/-- The base change of a relative global complete intersection is a relative global complete
-intersection: if `S` is one over `R` and `Algebra.IsPushout R S R' S'`, then `S'` is one over `R'`.
-Nothing is assumed about `R → R'`. This is the class-level form; that the base changed presentation
-is a relative global complete intersection is
-`Algebra.Presentation.IsRelativeGlobalCompleteIntersection.baseChange`. -/
-public theorem baseChange (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
+/-- A base change of a relative global complete intersection is one. -/
+theorem baseChange (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     (R' : Type u') (S' : Type v') [CommRing R'] [CommRing S'] [Algebra R R'] [Algebra R S']
     [Algebra S S'] [Algebra R' S'] [IsScalarTower R R' S'] [IsScalarTower R S S']
     [Algebra.IsPushout R S R' S'] [Algebra.IsRelativeGlobalCompleteIntersection R S] :
     Algebra.IsRelativeGlobalCompleteIntersection R' S' :=
-  (baseChange_and_localization_away_and_localization_base.{u, v, u', v', v, v} R S).1 R' S'
+  (baseChange_and_localization_away_and_base.{u, v, u', v', v, v} R S).1 R' S'
 
 end Algebra.IsRelativeGlobalCompleteIntersection
 
@@ -357,8 +271,8 @@ theorem ker_aeval_sumElim (P : Algebra.Presentation R S ι σ) (ι' : Type*) :
     rw [sumAlgEquiv_comp_rename_inr, ← Ideal.map_coe (IsScalarTower.toAlgHom R (MvPolynomial ι R)
       (MvPolynomial ι' (MvPolynomial ι R))), IsScalarTower.coe_toAlgHom, MvPolynomial.algebraMap_eq]
   rw [heq, ← AlgHom.comap_ker, ker_mapAlgHom, hC, ← Ideal.map_mapₐ, Ideal.comap_map_of_bijective]
-  · rw [← P.ker_eq_ker_aeval_val, ← P.span_range_relation_eq_ker, Ideal.map_span, ← Set.range_comp]
-    rfl
+  · rw [← P.ker_eq_ker_aeval_val, ← P.span_range_relation_eq_ker, Ideal.map_span,
+      ← Set.range_comp, Function.comp_def]
   · simpa using AlgEquiv.bijective (sumAlgEquiv R ι' ι)
 
 variable (P : Algebra.Presentation R S ι σ) (h : P.Ring) (T : Type*) [CommRing T] [Algebra S T]
@@ -415,17 +329,13 @@ theorem Algebra.Presentation.natCard_le_ringKrullDim_add_natCard {k A : Type*} [
   let e := DCAG.CompleteIntersection.Stability.presentationQuotientEquiv P'
   have hnt : Nontrivial (MvPolynomial (Fin (Nat.card ι)) k ⧸ Ideal.span (Set.range P'.relation)) :=
     e.toEquiv.symm.nontrivial
-  have hge := mvpoly_quotient_span_range_ringKrullDim_ge k _ _ P'.relation hnt
+  have hge := MvPolynomial.le_ringKrullDim_quotient_span_range k _ _ P'.relation hnt
   rw [← ringKrullDim_eq_of_ringEquiv e.toRingEquiv] at hge
   calc ((Nat.card ι : ℕ) : WithBot ℕ∞)
       ≤ ((Nat.card ι - Nat.card σ : ℕ) : WithBot ℕ∞) + ((Nat.card σ : ℕ) : WithBot ℕ∞) := by
         norm_cast
-        omega
+        lia
     _ ≤ ringKrullDim A + ((Nat.card σ : ℕ) : WithBot ℕ∞) := by gcongr
-
-/-- If the Krull dimension `d` of a ring satisfies `d + c = n` for natural numbers `c`, `n`, then
-`c ≤ n` and `d = n - c`. -/
-alias WithBot.le_and_eq_tsub_of_add_natCast_eq := natCast_le_and_eq_of_add_eq
 
 /-- A principal localization with fibres of dimension at most `n - c` is a relative global
 complete intersection: let `S = R[x_1, …, x_n]/(f_1, …, f_c)` with `c ≤ n`, let `h ∈ R[x_i]` have
@@ -451,7 +361,7 @@ theorem Algebra.Presentation.isRelativeGlobalCompleteIntersection_localizationAw
         by gcongr; exact hfib p
     _ = ((1 + Nat.card ι : ℕ) : WithBot ℕ∞) := by
         norm_cast
-        omega
+        lia
 
 /-- If the fibre over `p = q ∩ R` has dimension `d`, then `dim_q(S/R) ≤ d`. -/
 private theorem relativeDimensionAt_le_of_ringKrullDim_fiber_eq {R S : Type*} [CommRing R]
@@ -501,10 +411,7 @@ nonempty fibre of `Spec(S) → Spec(R)` over a prime `𝔭 ⊇ I` has dimension 
 `h ∈ R[x_1, …, x_n]` whose image `g ∈ S` maps to `1 ∈ S/IS`, such that
 `S_g = R[x_1, …, x_n, x_{n+1}]/(f_1, …, f_c, h x_{n+1} - 1)` is a relative global complete
 intersection with this presentation. -/
-@[stacks 00ST "(1): the fibre of `Spec(S/IS) → Spec(R/I)` over `𝔭/I` is the fibre
-`κ(𝔭) ⊗_R S = 𝔭.Fiber S` of `Spec(S) → Spec(R)` over `𝔭 ⊇ I`, and only nonempty fibres are
-constrained, as in Definition 00SP; `g ↦ 1 ∈ S/IS` is `g - 1 ∈ IS`. The presentation of `S_g` is
-`Algebra.Presentation.localizationAwayComp`."]
+@[stacks 00ST "(1)"]
 theorem Algebra.Presentation.exists_sub_one_mem_map_isRelativeGlobalCompleteIntersection
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] {ι σ : Type*} [Finite ι] [Finite σ]
     (P : Algebra.Presentation R S ι σ) (I : Ideal R)
@@ -559,10 +466,7 @@ prime of `S` with `dim_𝔮(S/R) = n - c`. Then there is an `h ∈ R[x_1, …, x
 is not in `𝔮`, such that
 `S_g = R[x_1, …, x_n, x_{n+1}]/(f_1, …, f_c, h x_{n+1} - 1)` is a relative global complete
 intersection with this presentation. -/
-@[stacks 00ST "(3): the presentation of `S_g` is `Algebra.Presentation.localizationAwayComp`, the
-source's `R[x_1, …, x_n, x_{n+1}]/(f_1, …, f_c, h x_{n+1} - 1)`, and `dim_𝔮(S/R) = n - c` is
-`Algebra.relativeDimensionAt R 𝔮 + c = n` (tag 00QD), written additively as in Definition 00SP.
-The numbers of variables and relations are `Nat.card ι` and `Nat.card σ`."]
+@[stacks 00ST "(3)"]
 theorem Algebra.Presentation.exists_notMem_isRelativeGlobalCompleteIntersection
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] {ι σ : Type*} [Finite ι] [Finite σ]
     (P : Algebra.Presentation R S ι σ) (q : Ideal S) [q.IsPrime]
@@ -647,5 +551,3 @@ noncomputable def Algebra.Presentation.localizationAwayCompOfMulMem {R S : Type*
       exact Ideal.add_mem _ (Ideal.mem_sup_left (Ideal.mul_mem_left _ _
         (Ideal.subset_span ⟨(), rfl⟩))) (Ideal.mem_sup_right (Ideal.mul_mem_left _ _
           (hmap _ (hh i))))
-
-end

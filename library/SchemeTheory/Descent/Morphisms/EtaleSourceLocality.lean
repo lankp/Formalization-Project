@@ -2,64 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/EtaleSourceLocality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Cover.MorphismProperty
-public import Mathlib.AlgebraicGeometry.Cover.Open
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import Mathlib.AlgebraicGeometry.Sites.Etale
-public import Preliminaries.SitesAndSheaves.Hypercover.ZeroOver
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Descent.EtaleLocal.FromLocalAtSource
 public import SchemeTheory.Descent.Morphisms.SyntomicScheme
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.StandardRefinement
 
 /-!
-# Étale descent on the source
+# Properties that are étale local on the source
 
-A property of morphisms of schemes is local on the source for the étale precoverage as soon as
-it is Zariski local on the source and on the target, is preserved by precomposition with étale
-morphisms, and descends along surjective étale morphisms of affine schemes.
-
-This is the étale case of Tag 036H. It is the étale twin of
-`AlgebraicGeometry.isLocalAtSource_syntomic_of_affine_descent`, and like it is obtained from the
-general reduction `AlgebraicGeometry.isLocalAtSource_of_affineCriterion` by refining an étale
-covering of an affine scheme to a finite covering by affine schemes.
-
-For the étale topology the refinement needs no structure theory: an étale morphism is open, so
-finitely many affine opens of the members of the covering already cover a quasi-compact target,
-and an affine open subscheme of a member maps to the target by an étale morphism, being the
-composition of an open immersion with an étale morphism. This is why the standard étale
-structure of Tag 0218 does not appear.
-
-## Main definitions
-
-There are no new definitions.
+A property of morphisms of schemes that is Zariski local on the source and the target and kept by
+precomposition with étale morphisms is étale local on the source if it descends along surjective
+étale morphisms of affine schemes.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finite_affine_etale_refinement`: an étale covering of an affine
-  scheme is refined, by open immersions, by a finite covering by affine schemes.
-* `AlgebraicGeometry.isLocalAtSource_etale_of_affine_descent`: **Stacks 036H**, étale case.
-
-## Implementation notes
-
-Étale coverings are `AlgebraicGeometry.Scheme.Cover` for `AlgebraicGeometry.Scheme.precoverage`
-of `AlgebraicGeometry.Etale`, which is `AlgebraicGeometry.Scheme.etalePrecoverage`. The refining
-family is an `AlgebraicGeometry.Scheme.AffineCover`, so its members are affine by construction,
-and each component of the refinement morphism is an open immersion, which says that every
-refining member is an affine open subscheme of the selected member of the original covering.
-
-Openness of the range of an étale morphism is inherited from smoothness, since an étale
-morphism is smooth and a smooth morphism is open.
-
-For smoothness the criterion gives the reduction of Tag 04R3 to a statement about affine
-schemes. Mathlib's Zariski locality instances for `AlgebraicGeometry.Smooth` are supplied by
-name rather than by synthesis, because the ring-homomorphism property they are indexed by is
-not an output parameter and so cannot be inferred from `AlgebraicGeometry.Smooth` alone.
+* `AlgebraicGeometry.exists_finite_affine_etale_refinement`: an étale covering of an affine scheme
+  has a finite affine refinement by open immersions.
+* `AlgebraicGeometry.isLocalAtSource_etale_of_affine_descent`: the statement above.
 
 ## References
 
@@ -75,59 +38,31 @@ universe u v
 
 namespace AlgebraicGeometry
 
-/-- An étale covering of an affine scheme has a finite refinement by affine schemes; each
-member of the refinement is an affine open subscheme of a member of the original covering. -/
+/-- An étale covering of an affine scheme has a finite refinement by affine schemes that are open in
+members of the covering. -/
 theorem exists_finite_affine_etale_refinement {T : Scheme.{u}} [IsAffine T]
     (U : T.Cover.{v} (Scheme.precoverage (@Etale.{u}))) :
     ∃ (V : T.AffineCover.{u} (@Etale.{u}))
         (refinement : V.cover.toPreZeroHypercover.Hom U.toPreZeroHypercover),
       Finite V.I₀ ∧ ∀ j, IsOpenImmersion (refinement.h₀ j) := by
-  classical
-  choose i y hy using
-    ((Scheme.presieve₀_mem_precoverage_iff U.toPreZeroHypercover).mp U.mem₀).1
-  choose W hW hxW _ using fun t =>
-    exists_isAffineOpen_mem_and_subset (X := U.X (i t)) (x := y t) (U := ⊤) (by simp)
-  let g (t : T) : Spec Γ(U.X (i t), W t) ⟶ T := (hW t).fromSpec ≫ U.f (i t)
-  have : ∀ t, Etale (U.f (i t)) := fun t => U.map_prop (i t)
-  have hopen (t : T) : IsOpen (Set.range (g t)) := by
-    convert (U.f (i t)).isOpenMap _ (IsOpenImmersion.isOpen_range (hW t).fromSpec) using 1
-    ext z
-    simp only [Set.mem_range, Set.mem_image, g, Scheme.Hom.comp_apply]
-    aesop
-  have hmem (t : T) : t ∈ Set.range (g t) := by
-    refine ⟨(hW t).isoSpec.hom ⟨y t, hxW t⟩, ?_⟩
-    have hh : ((hW t).isoSpec.hom ≫ (hW t).fromSpec) ⟨y t, hxW t⟩ = y t := by
-      rw [IsAffineOpen.isoSpec_hom_fromSpec]
-      rfl
-    have hh' : (hW t).fromSpec ((hW t).isoSpec.hom ⟨y t, hxW t⟩) = y t := hh
-    simpa only [g, Scheme.Hom.comp_apply, hh'] using hy t
-  obtain ⟨s, hsU⟩ := CompactSpace.elim_nhds_subcover
-    (fun t : T => Set.range (g t)) (fun t => (hopen t).mem_nhds (hmem t))
-  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.1) := by
-    intro t
-    have ht : t ∈ (⊤ : Set T) := trivial
-    rw [← hsU, Set.mem_iUnion] at ht
-    rcases ht with ⟨q, _, ⟨hq, rfl⟩, hqt⟩
-    exact ⟨⟨q, hq⟩, hqt⟩
-  let V : T.AffineCover.{u} (@Etale.{u}) :=
-    { I₀ := s
-      X q := Γ(U.X (i q.1), W q.1)
-      f q := g q.1
-      idx t := (hs t).choose
-      covers t := (hs t).choose_spec
-      map_prop q := by
-        dsimp only [g]
-        infer_instance }
-  refine ⟨V, { s₀ q := i q.1
-               h₀ q := (hW q.1).fromSpec
-               w₀ q := rfl }, ?_, ?_⟩
-  · exact inferInstanceAs (Finite s)
-  · exact fun q => (inferInstance : IsOpenImmersion ((hW q.1).fromSpec))
+  have (i : U.I₀) : Etale (U.f i) := U.map_prop i
+  have : Scheme.JointlySurjective (Scheme.precoverage (@Etale.{u})) :=
+    Scheme.instJointlySurjectivePrecoverage ..
+  have : MorphismProperty.RespectsLeft (@Etale.{u}) (@IsOpenImmersion.{u}) :=
+    ⟨fun _ _ _ _ ↦ inferInstance⟩
+  have : QuasiCompactCover U.toPreZeroHypercover := .of_isOpenMap fun i ↦ (U.f i).isOpenMap
+  obtain ⟨V, r, _, hr⟩ := QuasiCompactCover.exists_hom U
+  obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin V.I₀
+  let e' : ULift.{u} (Fin n) ≃ V.I₀ := Equiv.ulift.trans e.symm
+  let r' : (V.reindex e').cover.toPreZeroHypercover.Hom U.toPreZeroHypercover :=
+    { s₀ j := r.s₀ (e' j)
+      h₀ j := r.h₀ (e' j)
+      w₀ j := r.w₀ (e' j) }
+  exact ⟨V.reindex e', r', inferInstanceAs (Finite (ULift.{u} (Fin n))), fun j ↦ hr (e' j)⟩
 
-/-- **Stacks Project, Tag 036H, étale case.** A property of morphisms of schemes which is
-Zariski local on the source and on the target, which is preserved by precomposition with étale
-morphisms, and which descends along surjective étale morphisms of affine schemes, is étale
-local on the source. -/
+/-- A property that is Zariski local on the source and the target, is kept by precomposition with
+étale morphisms, and descends along surjective étale morphisms of affine schemes is étale local on
+the source. -/
 @[stacks 036H "étale case"]
 theorem isLocalAtSource_etale_of_affine_descent (P : MorphismProperty Scheme.{u})
     [P.RespectsLeft (@Etale.{u})] [IsZariskiLocalAtSource P] [IsZariskiLocalAtTarget P]
@@ -148,5 +83,3 @@ theorem isLocalAtSource_etale_of_affine_descent (P : MorphismProperty Scheme.{u}
   exact h
 
 end AlgebraicGeometry
-
-end

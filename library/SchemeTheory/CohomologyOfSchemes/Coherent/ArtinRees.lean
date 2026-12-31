@@ -2,58 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Cohomology/Coherent/ArtinRees.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
 public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.RingTheory.Filtration
+public import Preliminaries.CommutativeAlgebra.Jacobson.Ideal
 public import Preliminaries.CommutativeAlgebra.Localization.Ideal
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Divisors.Meromorphic.AffineSections
+public import SchemeTheory.MoreOnMorphisms.LocalRing
 public import SchemeTheory.PropertiesOfSchemes.Cohomology.Coherent.FiniteTilde
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
-public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
-public import SchemeTheory.Divisors.Meromorphic.AffineSections
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
 /-!
-# Artin-Rees for coherent sheaves on a Noetherian scheme
+# The Artin-Rees lemma for coherent modules
 
-If `G` is a quasi-coherent subsheaf of a coherent sheaf `F` on a Noetherian scheme and `I` is a
-quasi-coherent ideal sheaf, then one Artin-Rees constant `c` works uniformly over the whole
-scheme: for every `n ≥ c` and every affine open `U`, the sections over `U` satisfy
-`I ^ (n - c) • (I ^ c • F ⊓ G) = I ^ n • F ⊓ G`.
+Let `X` be a Noetherian scheme, `F` a coherent module, `G ⊆ F` a quasi-coherent submodule and `I` a
+quasi-coherent sheaf of ideals.  There is a constant `c` with `Iⁿ⁻ᶜ (Iᶜ F ∩ G) = Iⁿ F ∩ G` for all
+`n ≥ c`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_local_shift` is Artin-Rees on a single affine open, which needs only
-  local Noetherianness.
-* `AlgebraicGeometry.exists_ideal_pow_smul_inf_eq` is the sheaf-theoretic Artin-Rees equality,
-  tested on every affine open with a single exponent.
-* `AlgebraicGeometry.moduleFinite_sections`: the sections of a coherent sheaf over an affine open
-  of a locally Noetherian scheme are a finite module.
-
-## Implementation notes
-
-On an affine open the products and intersections of quasi-coherent subsheaves appearing in the
-formula are computed on modules of sections, and equality on all affine opens is equality of the
-corresponding subsheaves. The affine ingredient is the module-level Artin-Rees lemma
-`Ideal.exists_pow_inf_eq_pow_smul`, applicable because the sections of a coherent sheaf over an
-affine open of a locally Noetherian scheme form a finite module over a Noetherian ring. A finite
-affine cover turns the chartwise constants into a single one, after enlarging each of them, which
-is what `artinRees_enlarge_exponent` permits.
-
-Passing from the finite cover to *every* affine open is `of_affine_open_cover`, whose two
-hypotheses are that the submodule families in question are compatible with passing to a basic
-open and local on a spanning family of basic opens. Both reduce to the fact that the sections of
-a quasi-coherent module over a basic open of an affine open are a localization of its sections
-over that affine open, which is
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.isLocalizedModule_restrictₗ`.
+* `AlgebraicGeometry.exists_local_shift`: the statement on one affine open of a locally Noetherian
+  scheme.
+* `AlgebraicGeometry.exists_ideal_pow_smul_inf_eq`: the statement on a Noetherian scheme.
 
 ## References
 
-* [Stacks Project, Tag 01YA](https://stacks.math.columbia.edu/tag/01YA)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 00IN, 01YA
 -/
 
 @[expose] public section
@@ -108,12 +87,14 @@ theorem submodule_sections_localized {X : Scheme.{u}}
     change y ∈ H.toSubmodule.obj (.op (X.basicOpen f)) at hy
     obtain ⟨⟨x, s⟩, hs⟩ := hH.surj (⟨y, hy⟩ : Γ(H.toSheafOfModules, X.basicOpen f))
     exact ⟨x.1, x.2, s, IsLocalizedModule.mk'_eq_iff.mpr
-      (congrArg (fun z => (H.toSubmodule.ι.app (.op (X.basicOpen f))).hom z) hs.symm)⟩
+      (congrArg (fun z ↦ (H.toSubmodule.ι.app (.op (X.basicOpen f))).hom z) hs.symm)⟩
 
+/-- The sections of a sheaf of ideals over an open, as an ideal. -/
 private noncomputable abbrev sectionsIdeal {X : Scheme.{u}}
     (I : (SheafOfModules.unit X.ringCatSheaf).Submodule) (V : X.Opens) : Ideal Γ(X, V) :=
   I.toSubmodule.obj (op V)
 
+/-- The submodule `Iᵃ (Iᵇ F ∩ G)` of the sections of `F` over an affine open. -/
 private noncomputable abbrev idealPowSmulInf {X : Scheme.{u}} (F : X.Modules) (G : F.Submodule)
     (I : (SheafOfModules.unit X.ringCatSheaf).Submodule) (a b : ℕ)
     (U : X.affineOpens) : Submodule Γ(X, U.1) Γ(F, U.1) :=
@@ -121,12 +102,31 @@ private noncomputable abbrev idealPowSmulInf {X : Scheme.{u}} (F : X.Modules) (G
     ((sectionsIdeal I U.1 ^ b • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
       G.toSubmodule.obj (op U.1))
 
+/-- The powers of the ideal of sections of `I` over an affine open `U` generate those over
+`D(f)`. -/
+private theorem map_sectionsIdeal_pow {X : Scheme.{u}}
+    (I : (SheafOfModules.unit X.ringCatSheaf).Submodule) [I.toSheafOfModules.IsQuasicoherent]
+    (U : X.affineOpens) (f : Γ(X, U.1)) (k : ℕ) :
+    Ideal.map (algebraMap Γ(X, U.1) Γ(X, X.basicOpen f)) (sectionsIdeal I U.1 ^ k) =
+      sectionsIdeal I (X.basicOpen f) ^ k := by
+  let : IsLocalization.Away f Γ(X, X.basicOpen f) := U.2.isLocalization_basicOpen f
+  have : (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent :=
+    (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
+      (CategoryTheory.Limits.coproductUniqueIso (fun _ : PUnit.{u + 1} ↦
+        SheafOfModules.unit X.ringCatSheaf))
+      (inferInstanceAs
+        (SheafOfModules.free (R := X.ringCatSheaf) PUnit.{u + 1}).IsQuasicoherent)
+  have hI : Ideal.map (algebraMap Γ(X, U.1) Γ(X, X.basicOpen f)) (sectionsIdeal I U.1) =
+      sectionsIdeal I (X.basicOpen f) :=
+    (Ideal.localized'_eq_map _ (Submonoid.powers f) _).symm.trans
+      (submodule_sections_localized (SheafOfModules.unit X.ringCatSheaf) I U.2 f)
+  exact (Ideal.map_pow _ _ k).trans congr($hI ^ k)
+
+/-- The formation of `Iᵃ (Iᵇ F ∩ G)` commutes with the restriction to `D(f)`. -/
 private theorem idealPowSmulInf_basicOpen {X : Scheme.{u}}
-    (F : X.Modules) [F.IsQuasicoherent] (G : F.Submodule)
-    [G.toSheafOfModules.IsQuasicoherent]
+    (F : X.Modules) [F.IsQuasicoherent] (G : F.Submodule) [G.toSheafOfModules.IsQuasicoherent]
     (I : (SheafOfModules.unit X.ringCatSheaf).Submodule)
-    [I.toSheafOfModules.IsQuasicoherent] (a b : ℕ)
-    (U : X.affineOpens) (f : Γ(X, U.1)) :
+    [I.toSheafOfModules.IsQuasicoherent] (a b : ℕ) (U : X.affineOpens) (f : Γ(X, U.1)) :
     Submodule.span Γ(X, X.basicOpen f)
       (F.presheaf.map (homOfLE (X.basicOpen_le f)).op ''
         (idealPowSmulInf F G I a b U : Set Γ(F, U.1))) =
@@ -137,32 +137,7 @@ private theorem idealPowSmulInf_basicOpen {X : Scheme.{u}}
   let : Module Γ(X, U.1) Γ(F, U.1) := (F.val.obj (.op U.1)).isModule
   have hF : IsLocalizedModule (Submonoid.powers f) (restrictₗ F (X.basicOpen_le f)) :=
     isLocalizedModule_restrictₗ F U.2 f rfl (X.basicOpen_le f)
-  have hG := submodule_sections_localized F G U.2 f
-  have : (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent :=
-    (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
-      (CategoryTheory.Limits.coproductUniqueIso (fun _ : PUnit.{u + 1} =>
-        SheafOfModules.unit X.ringCatSheaf))
-      (inferInstanceAs
-        (SheafOfModules.free (R := X.ringCatSheaf) PUnit.{u + 1}).IsQuasicoherent)
-  have hI := submodule_sections_localized (SheafOfModules.unit X.ringCatSheaf) I U.2 f
-  have hI' : Ideal.map (algebraMap Γ(X, U.1) Γ(X, X.basicOpen f)) (sectionsIdeal I U.1) =
-      sectionsIdeal I (X.basicOpen f) :=
-    (Ideal.localized'_eq_map _ (Submonoid.powers f) _).symm.trans hI
-  have e1 : (sectionsIdeal I U.1 ^ a •
-        ((sectionsIdeal I U.1 ^ b • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-          G.toSubmodule.obj (op U.1))).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
-        (restrictₗ F (X.basicOpen_le f)) =
-      (sectionsIdeal I U.1 ^ a).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
-          (Algebra.linearMap _ _) •
-        ((sectionsIdeal I U.1 ^ b • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-          G.toSubmodule.obj (op U.1)).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
-          (restrictₗ F (X.basicOpen_le f)) :=
-    Submodule.localized'_smul _ _ _ _ _
-  have hmap (k : ℕ) :
-      Ideal.map (algebraMap Γ(X, U.1) Γ(X, X.basicOpen f)) (sectionsIdeal I U.1 ^ k) =
-        sectionsIdeal I (X.basicOpen f) ^ k :=
-    (Ideal.map_pow _ _ k).trans congr($hI' ^ k)
-  have e2 : ((sectionsIdeal I U.1 ^ b • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
+  have hinf : ((sectionsIdeal I U.1 ^ b • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
         G.toSubmodule.obj (op U.1)).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
         (restrictₗ F (X.basicOpen_le f)) =
       sectionsIdeal I (X.basicOpen f) ^ b •
@@ -171,54 +146,26 @@ private theorem idealPowSmulInf_basicOpen {X : Scheme.{u}}
     (Submodule.localized'_inf _ _ _ _ _).trans
       congr($((Submodule.localized'_smul_top (Submonoid.powers f) (sectionsIdeal I U.1 ^ b)
           Γ(X, X.basicOpen f) (restrictₗ F (X.basicOpen_le f))).trans
-        congr($(hmap b) • (⊤ : Submodule Γ(X, X.basicOpen f) Γ(F, X.basicOpen f)))) ⊓ $hG)
-  have e3 : (sectionsIdeal I U.1 ^ a).localized' Γ(X, X.basicOpen f) (Submonoid.powers f)
-        (Algebra.linearMap _ _) = sectionsIdeal I (X.basicOpen f) ^ a :=
-    (Ideal.localized'_eq_map _ _ _).trans (hmap a)
+        congr($(map_sectionsIdeal_pow I U f b) •
+          (⊤ : Submodule Γ(X, X.basicOpen f) Γ(F, X.basicOpen f)))) ⊓
+        $(submodule_sections_localized F G U.2 f))
   exact (Submodule.localized'_eq_span Γ(X, X.basicOpen f) (Submonoid.powers f)
     (restrictₗ F (X.basicOpen_le f)) (idealPowSmulInf F G I a b U)).symm.trans
-      (e1.trans congr($e3 • $e2))
-
-/-- On the spectrum of a ring, a quasi-coherent module of finite type has finite global
-sections.
-
-`private` on purpose, and it must stay so: `AlgebraicGeometry.moduleFinite_of_isFiniteType_qc`
-is already declared publicly, with the same statement, at
-`library/SchemeTheory/Divisors/AssociatedPoints/Finiteness.lean:84`, and both modules
-are in the umbrella — so a public declaration here makes the library import fail outright. The
-duplication itself is a dedup defect worth closing later: this file should consume the
-`Divisors.AssociatedPoints` one rather than carry its own copy. The only use here is
-`moduleFinite_sections` below. -/
-private lemma moduleFinite_of_isFiniteType_qc (R : CommRingCat.{u})
-    (F : (Spec R).Modules) [F.IsQuasicoherent] [F.IsFiniteType] :
-    Module.Finite (↑R) (moduleSpecΓFunctor.obj F) :=
-  (tilde_isFiniteType_iff _).mp
-    (DCAG.SheafOfModules.isFiniteType_of_iso.{u} (asIso F.fromTildeΓ).symm)
+      ((Submodule.localized'_smul _ _ _ _ _).trans
+        congr($((Ideal.localized'_eq_map _ _ _).trans (map_sectionsIdeal_pow I U f a)) • $hinf))
 
 /-- The sections of a coherent sheaf over an affine open of a locally Noetherian scheme form a
 finite module over the ring of sections of the structure sheaf. -/
 lemma moduleFinite_sections {X : Scheme.{u}} [IsLocallyNoetherian X]
     (F : X.Modules) [F.IsCoherent] (U : X.affineOpens) :
     Module.Finite Γ(X, U.1) Γ(F, U.1) := by
-  have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
   have := (isQuasicoherent_isFiniteType_of_isCoherent F).1
   have := (isQuasicoherent_isFiniteType_of_isCoherent F).2
-  have : (F.restrict U.2.fromSpec).IsQuasicoherent :=
-    Scheme.Modules.isQuasicoherent_restrictFunctor U.2.fromSpec F
-  have : (F.restrict U.2.fromSpec).IsFiniteType := isFiniteType_restrict U.2.fromSpec F
-  have : Module.Finite Γ(X, U.1) Γ(F.restrict U.2.fromSpec, ⊤) :=
-    moduleFinite_of_isFiniteType_qc (CommRingCat.of Γ(X, U.1)) (F.restrict U.2.fromSpec)
-  exact Module.Finite.equiv (affineSectionsLinearEquiv F U.2)
+  exact moduleFinite_sections_on_affine F U.1 U.2
 
 /-! ### A uniform Artin-Rees constant -/
 
-/-- **Artin-Rees on one affine open**, from the module-level statement over the Noetherian ring
-of sections. Only local Noetherianness is used: the ring of sections over the affine open is
-Noetherian and the module of sections of a coherent sheaf over it is finite.
-
-The uniform constant of `AlgebraicGeometry.exists_ideal_pow_smul_inf_eq` is the supremum of these
-over a finite affine cover, so on a scheme which is not quasi-compact this one-chart statement is
-all that survives. -/
+/-- The Artin-Rees lemma on an affine open of a locally Noetherian scheme. -/
 theorem exists_local_shift {X : Scheme.{u}} [IsLocallyNoetherian X]
     (F : X.Modules) [F.IsCoherent] (G : F.Submodule)
     (I : (SheafOfModules.unit X.ringCatSheaf).Submodule) (U : X.affineOpens) :
@@ -246,8 +193,7 @@ private theorem artinRees_enlarge_exponent {R M : Type*} [CommRing R]
   intro n hn
   rw [h n (hc.trans hn), h C hc, ← mul_smul, ← pow_add, Nat.sub_add_sub_cancel hn hc]
 
-/-- One Artin-Rees constant for a finite family of affine opens, as the supremum of the
-constants of its members. -/
+/-- Finitely many affine opens have a common Artin-Rees constant. -/
 private theorem exists_uniform_shift_on_finite_affine_family
     {X : Scheme.{u}} [IsNoetherian X] {ι : Type*} [Finite ι]
     (F : X.Modules) [F.IsCoherent] (G : F.Submodule)
@@ -259,15 +205,15 @@ private theorem exists_uniform_shift_on_finite_affine_family
           ((sectionsIdeal I (U i).1 ^ C • (⊤ : Submodule Γ(X, (U i).1) Γ(F, (U i).1))) ⊓
             G.toSubmodule.obj (op (U i).1)) := by
   let := Fintype.ofFinite ι
-  choose ci hci using fun i => exists_local_shift F G I (U i)
-  exact ⟨Finset.univ.sup ci, fun n hn i => artinRees_enlarge_exponent (M := Γ(F, (U i).1))
+  choose ci hci using fun i ↦ exists_local_shift F G I (U i)
+  exact ⟨Finset.univ.sup ci, fun n hn i ↦ artinRees_enlarge_exponent (M := Γ(F, (U i).1))
     (sectionsIdeal I (U i).1) (G.toSubmodule.obj (op (U i).1))
     (Finset.le_sup (Finset.mem_univ i)) (hci i) n hn⟩
 
 /-! ### Comparing the two sides on every affine open -/
 
-/-- A family of submodules of the sections of `F`, compatible with passing to a basic open and
-local on spanning families of basic opens, is determined by its values on an affine cover. -/
+/-- Two families of submodules of the sections of `F` on the affine opens, compatible with
+localization, are equal when they are equal on an affine cover. -/
 private theorem submoduleFamily_eq_of_affine_cover {X : Scheme.{u}}
     (F : X.Modules) [F.IsQuasicoherent]
     (A B : ∀ U : X.affineOpens, Submodule Γ(X, U.1) Γ(F, U.1))
@@ -281,7 +227,7 @@ private theorem submoduleFamily_eq_of_affine_cover {X : Scheme.{u}}
           B (X.affineBasicOpen f))
     {ι : Type*} (V : ι → X.affineOpens) (hV : ⨆ i, (V i).1 = ⊤)
     (h : ∀ i, A (V i) = B (V i)) (U : X.affineOpens) : A U = B U := by
-  refine of_affine_open_cover (P := fun U => A U = B U) V hV U ?_ ?_ h
+  refine of_affine_open_cover (P := fun U ↦ A U = B U) V hV U ?_ ?_ h
   · intro W f hW
     rw [← hA W f, ← hB W f, hW]
   · intro W s hs hlocal
@@ -296,13 +242,13 @@ private theorem submoduleFamily_eq_of_affine_cover {X : Scheme.{u}}
         IsLocalizedModule (Submonoid.powers r.1) (restrictₗ F (X.basicOpen_le r.1)) :=
       isLocalizedModule_restrictₗ F W.2 r.1 rfl (X.basicOpen_le r.1)
     refine Submodule.eq_of_isLocalized'_span (s : Set Γ(X, W.1)) hs
-      (fun r => Γ(X, X.basicOpen r.1)) (fun r => Γ(F, X.basicOpen r.1))
-      (fun r => restrictₗ F (X.basicOpen_le r.1)) fun r => ?_
+      (fun r ↦ Γ(X, X.basicOpen r.1)) (fun r ↦ Γ(F, X.basicOpen r.1))
+      (fun r ↦ restrictₗ F (X.basicOpen_le r.1)) fun r ↦ ?_
     rw [Submodule.localized'_eq_span, Submodule.localized'_eq_span]
     exact (hA W r.1).trans ((hlocal r).trans (hB W r.1).symm)
 
-/-- **Stacks Project, Tag 01YA.** Artin-Rees for a coherent sheaf and a quasi-coherent subsheaf
-on a Noetherian scheme: the equality holds on every affine open with a single constant. -/
+/-- On a Noetherian scheme, `Iⁿ⁻ᶜ (Iᶜ F ∩ G) = Iⁿ F ∩ G` on every affine open, for a coherent module
+`F`, a quasi-coherent submodule `G` and a constant `c` that depends only on `F`, `G` and `I`. -/
 @[stacks 01YA, ega "0 7.3.2.1"]
 theorem exists_ideal_pow_smul_inf_eq {X : Scheme.{u}} [IsNoetherian X]
     (F : X.Modules) [F.IsCoherent]
@@ -319,12 +265,12 @@ theorem exists_ideal_pow_smul_inf_eq {X : Scheme.{u}} [IsNoetherian X]
           G.toSubmodule.obj (op U.1) := by
   classical
   let 𝒰 := X.affineCover.finiteSubcover
-  let V : 𝒰.I₀ → X.affineOpens := fun i =>
+  let V : 𝒰.I₀ → X.affineOpens := fun i ↦
     ⟨(𝒰.f i).opensRange, isAffineOpen_opensRange (𝒰.f i)⟩
   have hV : ⨆ i, (V i).1 = ⊤ := 𝒰.iSup_opensRange
   obtain ⟨c, hc⟩ := exists_uniform_shift_on_finite_affine_family F G I V
   have := (isQuasicoherent_isFiniteType_of_isCoherent F).1
-  refine ⟨c, fun n hn U => ?_⟩
+  refine ⟨c, fun n hn U ↦ ?_⟩
   have h0 (W : X.affineOpens) (k : ℕ) : idealPowSmulInf F G I 0 k W =
       sectionsIdeal I W.1 ^ k • (⊤ : Submodule Γ(X, W.1) Γ(F, W.1)) ⊓
         G.toSubmodule.obj (op W.1) := by
@@ -334,6 +280,6 @@ theorem exists_ideal_pow_smul_inf_eq {X : Scheme.{u}} [IsNoetherian X]
     (idealPowSmulInf F G I 0 n) (idealPowSmulInf F G I (n - c) c)
     (idealPowSmulInf_basicOpen F G I 0 n)
     (idealPowSmulInf_basicOpen F G I (n - c) c) V hV
-    (fun i => (h0 (V i) n).trans (hc n hn i)) U).symm.trans (h0 U n)
+    (fun i ↦ (h0 (V i) n).trans (hc n hn i)) U).symm.trans (h0 U n)
 
 end AlgebraicGeometry

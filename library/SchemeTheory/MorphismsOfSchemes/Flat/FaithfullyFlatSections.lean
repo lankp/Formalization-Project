@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Flat/FaithfullyFlatSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,21 +13,13 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # A flat surjective morphism is injective on sections
 
-A flat morphism of schemes is injective on stalks: each stalk map is a flat local homomorphism of
-local rings, hence faithfully flat, hence injective. If the morphism is in addition surjective,
-every point of the target lies in the image, so two sections of the target agreeing after pullback
-have the same germ at every point and are therefore equal by the sheaf axiom. Surjectivity of a
-single morphism is only used to reach every point, so the same argument separates sections along a
-family of flat morphisms that is merely jointly surjective.
-
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.stalkMap_injective_of_flat`: every stalk map of a flat morphism
-  of schemes is injective.
-* `AlgebraicGeometry.Scheme.Hom.app_injective_of_flat_of_surjective`: a flat surjective morphism
-  of schemes is injective on the sections over an arbitrary open of the target.
-* `AlgebraicGeometry.Scheme.Hom.appTop_injective_of_flat_of_surjective`: the same statement for
-  global sections.
+* `AlgebraicGeometry.Scheme.Hom.stalkMap_injective_of_flat`: the stalk maps of a flat morphism of
+  schemes are injective.
+* `AlgebraicGeometry.Scheme.Hom.app_injective_of_flat_of_surjective`,
+  `AlgebraicGeometry.Scheme.Hom.appTop_injective_of_flat_of_surjective`: a flat surjective morphism
+  of schemes is injective on the sections over every open of the target.
 
 ## References
 
@@ -41,8 +34,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Every stalk map of a flat morphism of schemes is injective, because a flat local homomorphism
-of local rings is faithfully flat. -/
+/-- Every stalk map of a flat morphism of schemes is injective. -/
 public theorem Scheme.Hom.stalkMap_injective_of_flat {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f]
     (x : X) : Function.Injective (f.stalkMap x) := by
   algebraize [(f.stalkMap x).hom]
@@ -59,8 +51,8 @@ private theorem germ_eq_of_app_eq_of_flat {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat
   refine f.stalkMap_injective_of_flat x ?_
   simp only [Scheme.Hom.germ_stalkMap_apply, h]
 
-/-- A flat surjective morphism of schemes is injective on the sections over any open of the
-target: two sections with the same pullback have equal germs at every point of the open. -/
+/-- A flat surjective morphism of schemes is injective on the sections over every open of the
+target. -/
 public theorem Scheme.Hom.app_injective_of_flat_of_surjective {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Flat f] [Surjective f] (U : Y.Opens) : Function.Injective (f.app U).hom := by
   intro s t hst

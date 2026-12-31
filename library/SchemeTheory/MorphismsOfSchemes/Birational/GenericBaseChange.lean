@@ -2,29 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Birational/GenericBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Stalk
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
-public import Mathlib.AlgebraicGeometry.Properties
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
+public import SchemeTheory.MorphismsOfSchemes.Birational.StalkIso
 
 /-!
 # Birational morphisms over a generic point
 
-A birational morphism between schemes with finitely many irreducible components becomes an
-isomorphism after base change to the spectrum of the local ring at a generic point of the
-target.
-
 ## Main results
 
-* `AlgebraicGeometry.isIso_stalkMap_fromSpecStalk_closedPoint`: the morphism
-  `Spec 𝒪_{X, x} ⟶ X` is an isomorphism on stalks at the closed point.
-* `AlgebraicGeometry.isIso_pullback_snd_fromSpecStalk_of_isBirational`: the generic base change
-  of a birational morphism is an isomorphism.
+* `AlgebraicGeometry.isIso_pullback_snd_fromSpecStalk_of_isBirational`: the base change of a
+  birational morphism to the spectrum of the local ring at a generic point of the target is an
+  isomorphism.
 
 ## References
 
@@ -39,22 +31,25 @@ universe u
 
 namespace AlgebraicGeometry
 
+/-- The image of `Spec 𝒪_{X,x} ⟶ X` for a generic point `x` is `x`. -/
 private lemma range_fromSpecStalk_eq_singleton {X : Scheme.{u}} (x : X)
     (hx : x ∈ genericPoints X) :
     Set.range (X.fromSpecStalk x) = {x} := by
   rw [Scheme.range_fromSpecStalk]
   ext z
   simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  refine ⟨fun hz => (hz.antisymm ?_).eq, by rintro rfl; exact specializes_rfl⟩
+  refine ⟨fun hz ↦ (hz.antisymm ?_).eq, by rintro rfl; exact specializes_rfl⟩
   exact specializes_iff_mem_closure.mpr (hx.2 isIrreducible_singleton.closure hz.closure_subset
     (subset_closure (Set.mem_singleton z)))
 
+/-- The spectrum of the local ring at a generic point has only one point. -/
 private lemma subsingleton_spec_stalk_of_mem_genericPoints {X : Scheme.{u}} (x : X)
     (hx : x ∈ genericPoints X) : Subsingleton (Spec (X.presheaf.stalk x)) :=
   have hc := Set.range_subset_singleton.mp (range_fromSpecStalk_eq_singleton x hx).subset
-  ⟨fun a b => (X.fromSpecStalk x).isEmbedding.injective
+  ⟨fun a b ↦ (X.fromSpecStalk x).isEmbedding.injective
     ((congrFun hc a).trans (congrFun hc b).symm)⟩
 
+/-- A point over a generic point `y` is a specialization of a generic point over `y`. -/
 private lemma exists_generic_preimage_specializes {X Y : Scheme.{u}} (f : X ⟶ Y)
     (x : X) (y : Y) (hy : y ∈ genericPoints Y) (hxy : f x = y) :
     ∃ g : X, g ∈ genericPoints X ∧ f g = y ∧ g ⤳ x := by
@@ -70,6 +65,8 @@ private lemma exists_generic_preimage_specializes {X Y : Scheme.{u}} (f : X ⟶ 
     simpa only [hxy, Set.mem_ofPred_eq] using hgx.map f.continuous
   exact ⟨g.1, g.2, hmem, hgx⟩
 
+/-- If `𝒪_{Y,y} ⟶ 𝒪_{X,x}` is an isomorphism, then `f` has a section through `x` over
+`Spec 𝒪_{Y,y}`. -/
 private lemma exists_generic_section {X Y : Scheme.{u}} (f : X ⟶ Y)
     (x : X) (y : Y) (hxy : f x = y) [IsIso (f.stalkMap x)] :
     ∃ s : Spec (Y.presheaf.stalk y) ⟶ X,
@@ -81,28 +78,8 @@ private lemma exists_generic_section {X Y : Scheme.{u}} (f : X ⟶ Y)
   · change X.fromSpecStalk x ((Spec.map (inv (f.stalkMap x))) (closedPoint _)) = x
     rw [Spec_closedPoint, Scheme.fromSpecStalk_closedPoint]
 
-/-- The morphism `Spec 𝒪_{X, x} ⟶ X` is an isomorphism on stalks at the closed point. -/
-theorem isIso_stalkMap_fromSpecStalk_closedPoint (X : Scheme.{u}) (x : X) :
-    IsIso ((X.fromSpecStalk x).stalkMap (IsLocalRing.closedPoint (X.presheaf.stalk x))) := by
-  have : IsIso ((X.fromSpecStalk x).stalkMap (IsLocalRing.closedPoint (X.presheaf.stalk x)) ≫
-      (stalkClosedPointIso (X.presheaf.stalk x)).hom) := by
-    rw [← Scheme.stalkClosedPointTo, Scheme.stalkClosedPointTo_fromSpecStalk]
-    infer_instance
-  exact IsIso.of_isIso_comp_right _ (stalkClosedPointIso (X.presheaf.stalk x)).hom
-
-private lemma surjective_pullback_snd_stalkMap_of_isIso
-    {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
-    [IsPreimmersion g] (z : ↑(pullback f g))
-    [IsIso (f.stalkMap (pullback.fst f g z))]
-    [IsIso (g.stalkMap (pullback.snd f g z))] :
-    Function.Surjective ((pullback.snd f g).stalkMap z).hom := by
-  have hsurj : Function.Surjective ((pullback.snd f g ≫ g).stalkMap z).hom := by
-    rw [← pullback.condition, Scheme.Hom.stalkMap_comp]
-    exact ((pullback.fst f g).stalkMap_surjective z).comp
-      (ConcreteCategory.bijective_of_isIso (f.stalkMap _)).2
-  rw [Scheme.Hom.stalkMap_comp] at hsurj
-  exact Function.Surjective.of_comp hsurj
-
+/-- Let `f` be birational, `x₀` the generic point over a generic point `y`, and `p₀` a point of
+`X ×_Y Spec 𝒪_{Y,y}` over `x₀`. Every point of this fibre product is a specialization of `p₀`. -/
 private lemma generic_lift_point_specializes_all {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hf : IsBirational f) (y : Y) (hy : y ∈ genericPoints Y)
     (x₀ : X) (hx₀ : x₀ ∈ genericPoints X) (hx₀y : f x₀ = y)
@@ -117,22 +94,23 @@ private lemma generic_lift_point_specializes_all {X Y : Scheme.{u}} (f : X ⟶ Y
   rw [hp₀, ← hf.bijOn.injOn hx hx₀ (hxy.trans hx₀y.symm)]
   exact hxz
 
-private lemma isIso_stalkMap_of_section_of_surjective
-    {P S : Scheme.{u}} (r : P ⟶ S) (p : S ⟶ P)
-    (hp : p ≫ r = 𝟙 S) (t : S)
-    (hsurj : Function.Surjective (r.stalkMap (p t)).hom) :
-    IsIso (r.stalkMap (p t)) := by
-  refine (ConcreteCategory.isIso_iff_bijective _).mpr ⟨fun a b hab => ?_, hsurj⟩
-  have : IsIso ((p ≫ r).stalkMap t) := by
-    rw [hp]
-    infer_instance
-  have : IsIso (r.stalkMap (p t) ≫ p.stalkMap t) := Scheme.Hom.stalkMap_comp p r t ▸ this
-  apply (ConcreteCategory.bijective_of_isIso (r.stalkMap (p t) ≫ p.stalkMap t)).1
-  simpa only [CommRingCat.hom_comp, RingHom.comp_apply] using
-    congrArg (p.stalkMap t).hom hab
+/-- Let `P` be a scheme with one point and `𝒪_{Y,f x} ⟶ 𝒪_{X,x}` an isomorphism. A morphism `P ⟶ X`
+with image `x` is determined by its composite with `f`. -/
+private lemma hom_ext_of_isIso_stalkMap {X Y P : Scheme.{u}} (f : X ⟶ Y) {x : X}
+    [IsIso (f.stalkMap x)] [Nonempty P] [Subsingleton P] {φ ψ : P ⟶ X} (h : φ ≫ f = ψ ≫ f)
+    (hφ : ∀ z, φ z = x) (hψ : ∀ z, ψ z = x) : φ = ψ := by
+  have : Subsingleton (PrimeSpectrum Γ(P, ⊤)) := P.isoSpec.inv.homeomorph.injective.subsingleton
+  have : Nonempty (PrimeSpectrum Γ(P, ⊤)) := .map P.isoSpec.hom ‹_›
+  have : Nontrivial Γ(P, ⊤) := PrimeSpectrum.nonempty_iff_nontrivial.mp this
+  have : IsLocalRing Γ(P, ⊤) := .of_unique_max_ideal ⟨_, (Ideal.exists_maximal Γ(P, ⊤)).choose_spec,
+    fun I hI ↦ congrArg PrimeSpectrum.asIdeal (Subsingleton.elim (α := PrimeSpectrum Γ(P, ⊤))
+      ⟨I, hI.isPrime⟩ ⟨_, (Ideal.exists_maximal Γ(P, ⊤)).choose_spec.isPrime⟩)⟩
+  rw [← cancel_epi P.isoSpec.inv]
+  exact eq_of_comp_eq_of_isIso_stalkMap f (by simp only [Category.assoc, h])
+    ((Scheme.Hom.comp_apply _ _ _).trans (hφ _)) ((Scheme.Hom.comp_apply _ _ _).trans (hψ _))
 
-/-- The base change of a birational morphism to the spectrum of the local ring at a generic
-point of an irreducible component of the target is an isomorphism. -/
+/-- The base change of a birational morphism to the spectrum of the local ring at a generic point of
+the target is an isomorphism ([Stacks, Tag 0BAB]). -/
 @[stacks 0BAB]
 lemma isIso_pullback_snd_fromSpecStalk_of_isBirational
     {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -161,28 +139,13 @@ lemma isIso_pullback_snd_fromSpecStalk_of_isBirational
           (generic_lift_point_specializes_all f hf y hy x₀ hx₀ hx₀y _ z hp₀))
     rw [Subsingleton.elim t (closedPoint _)]
   have : Subsingleton ↑(pullback f g) :=
-    ⟨fun a b => (hpoint a).trans (hpoint b).symm⟩
-  have hbij_base : Function.Bijective (pullback.snd f g) :=
-    ⟨fun _ _ _ => Subsingleton.elim _ _, fun t =>
-      ⟨p t, by rw [← Scheme.Hom.comp_apply, hp]; rfl⟩⟩
-  have hopen : IsOpenMap (pullback.snd f g) := fun _ _ =>
-    Subsingleton.set_cases (p := IsOpen) isOpen_empty isOpen_univ _
-  have hbase : IsIso (pullback.snd f g).base :=
-    TopCat.isIso_of_bijective_of_isOpenMap _ hbij_base hopen
-  have hp_snd : (pullback.snd f g) (p (closedPoint _)) = closedPoint _ := by
-    change (p ≫ pullback.snd f g) (closedPoint _) = closedPoint _
-    rw [hp]
-    rfl
-  have : IsIso (f.stalkMap (pullback.fst f g (p (closedPoint _)))) := by
-    rw [hp₀]
-    infer_instance
-  have : IsIso (g.stalkMap (pullback.snd f g (p (closedPoint _)))) := by
-    change IsIso ((Y.fromSpecStalk y).stalkMap (pullback.snd f g (p (closedPoint _))))
-    rw [hp_snd]
-    exact isIso_stalkMap_fromSpecStalk_closedPoint Y y
-  have hstalk := isIso_stalkMap_of_section_of_surjective (pullback.snd f g) p hp _
-    (surjective_pullback_snd_stalkMap_of_isIso f g (p (closedPoint _)))
-  rw [isIso_iff_isIso_stalkMap]
-  exact ⟨hbase, fun z => by rw [hpoint z]; exact hstalk⟩
+    ⟨fun a b ↦ (hpoint a).trans (hpoint b).symm⟩
+  refine ⟨p, ?_, hp⟩
+  rw [← cancel_mono (pullback.fst f g), Category.assoc, hp_fst, Category.id_comp]
+  have : Nonempty ↑(pullback f g) := ⟨p (closedPoint _)⟩
+  refine hom_ext_of_isIso_stalkMap f (x := x₀) ?_ (fun z ↦ ?_) fun z ↦ ?_
+  · rw [Category.assoc, hs, pullback.condition]
+  · rw [Scheme.Hom.comp_apply, Subsingleton.elim (pullback.snd f g z) (closedPoint _), hsx]
+  · rw [hpoint z, hp₀]
 
 end AlgebraicGeometry

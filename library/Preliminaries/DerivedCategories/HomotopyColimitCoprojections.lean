@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Triangulated/HomotopyColimitCoprojections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -10,63 +11,28 @@ public import Preliminaries.DerivedCategories.HomotopyColimit
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Derived colimits with their coprojections
+# Homotopy colimits with their coprojections
 
-Let `D` be a pre-triangulated category and let `(Kₙ, fₙ)` be a system of objects of `D`, that is
-a functor `F : ℕ ⥤ D`, whose direct sum `∐ Kₙ` exists. A *derived colimit datum* for the system
-is an object `K` of `D` together with morphisms `iₙ : Kₙ ⟶ K` satisfying `iₙ₊₁ ∘ fₙ = iₙ` and a
-morphism `c : K ⟶ (∐ Kₙ)⟦1⟧` such that
-$$ \bigoplus K_n \xrightarrow{1 - f_n} \bigoplus K_n \xrightarrow{(i_n)} K \xrightarrow{c}
-   \bigoplus K_n[1] $$
-is a distinguished triangle, where the second map is the one the universal property of the direct
-sum attaches to the family `(iₙ)`. Two derived colimit data for one system are isomorphic by an
-isomorphism matching the coprojections and the morphism `c`.
-
-This is the refinement of `CategoryTheory.Pretriangulated.IsHomotopyColimit` — Definition 090Z,
-which quantifies the two outer maps of the triangle away — that *names* them. It is what a
-consumer needs in order to say which cone a derived-colimit presentation carries: nothing can be
-pinned to the structural map of an existential.
+Let `K₀ ⟶ K₁ ⟶ ⋯` be a sequence in a pretriangulated category whose coproduct exists.
 
 ## Main definitions
 
-* `CategoryTheory.Pretriangulated.IsHomotopyColimitWithCoprojections`: the data `(K, iₙ, c)` is
-  a derived colimit datum for the system `F : ℕ ⥤ D`.
+* `CategoryTheory.Pretriangulated.IsHomotopyColimitWithCoprojections`: the object `K` with the
+  morphisms `iₙ : Kₙ ⟶ K` and `c : K ⟶ (∐ Kₙ)⟦1⟧` is a homotopy colimit of the sequence.
 
 ## Main results
 
-* `CategoryTheory.Pretriangulated.exists_iso_of_isHomotopyColimitWithCoprojections`: two derived
-  colimit data for one system are isomorphic, compatibly with the coprojections and with `c`.
-* `CategoryTheory.Pretriangulated.exists_isHomotopyColimitWithCoprojections`: a derived colimit
-  datum exists as soon as the direct sum does.
-
-## Implementation notes
-
-The cone condition `iₙ₊₁ ∘ fₙ = iₙ` is a consequence of the triangle being distinguished — it is
-the composite of its first two maps being zero, read on the `n`-th summand — but it is part of
-the source's description of the data, so it is part of the definition here and
-`CategoryTheory.Pretriangulated.isHomotopyColimitWithCoprojections_of_distTriang` builds a datum
-from the triangle alone.
-
-The first map of the triangle is spelled exactly as in
-`CategoryTheory.Pretriangulated.IsHomotopyColimit`, so that forgetting the named maps is
-`⟨_, _, h.mem_distTriang⟩` and no comparison of two spellings of `1 - fₙ` is ever needed.
-
-Uniqueness is only up to a *non-unique* isomorphism: TR3 produces the comparison from the
-identity on the two copies of the direct sum, and nothing pins it. That is why the conclusion is
-an existential and why no `hocolim` notation is introduced. The comparison is an isomorphism by
-the five lemma for distinguished triangles, `isIso₃_of_isIso₁₂` of Lemma 13.4.3.
-
-Only `Pretriangulated D` is assumed although the source says triangulated: the statement mentions
-the distinguished triangles and the additive structure, never the octahedron axiom.
-
-Dually, a derived limit with its projections named is
-`NoetherianAdicCompletion.IsDerivedLimitWithProjections`.
+* `CategoryTheory.Pretriangulated.exists_isHomotopyColimitWithCoprojections`: a homotopy colimit
+  exists.
+* `CategoryTheory.Pretriangulated.exists_iso_of_isHomotopyColimitWithCoprojections`: two homotopy
+  colimits are isomorphic, compatibly with the morphisms `iₙ` and `c`. The isomorphism is not
+  unique.
 
 ## References
 
-* [Stacks Project, Tag 0CRH](https://stacks.math.columbia.edu/tag/0CRH) (Remark 13.33.2)
+* [Stacks Project, Tag 0CRH](https://stacks.math.columbia.edu/tag/0CRH)
 * [Stacks Project, Tag 090Z](https://stacks.math.columbia.edu/tag/090Z)
-* [Stacks Project, Tag 014A](https://stacks.math.columbia.edu/tag/014A) (Lemma 13.4.3)
+* [Stacks Project, Tag 014A](https://stacks.math.columbia.edu/tag/014A)
 -/
 
 @[expose] public section
@@ -80,16 +46,11 @@ open Limits
 variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D] [HasShift D ℤ]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
 
-/-- **A derived colimit datum for a system of objects**, [Stacks, Tag 0CRH]: an object `K` of a
-pre-triangulated category `D` endowed with morphisms `iₙ : Kₙ ⟶ K` out of the terms of a system
-`F : ℕ ⥤ D` whose direct sum exists, satisfying `iₙ₊₁ ∘ fₙ = iₙ` for the transition maps
-`fₙ = F.map (homOfLE (Nat.le_succ n))`, together with a morphism `c : K ⟶ (∐ Kₙ)⟦1⟧` making
-`∐ Kₙ ⟶ ∐ Kₙ ⟶ K ⟶ (∐ Kₙ)⟦1⟧` a distinguished triangle, where the first map is `1 - fₙ` on the
-`n`-th summand and the second is `Sigma.desc i`.
-
-This is `CategoryTheory.Pretriangulated.IsHomotopyColimit` with the two maps the latter
-existentially quantifies named. -/
-public def IsHomotopyColimitWithCoprojections (F : ℕ ⥤ D) [HasCoproduct F.obj] (K : D)
+/-- The object `K` with the morphisms `iₙ : Kₙ ⟶ K` and `c : K ⟶ (∐ Kₙ)⟦1⟧` is a homotopy colimit of
+the sequence `K₀ ⟶ K₁ ⟶ ⋯` with transition maps `fₙ`: one has `fₙ ≫ iₙ₊₁ = iₙ`, and
+`∐ Kₙ ⟶ ∐ Kₙ ⟶ K ⟶ (∐ Kₙ)⟦1⟧` is a distinguished triangle, where the first morphism is `1 - fₙ` on
+`Kₙ` and the second is given by the `iₙ`. -/
+def IsHomotopyColimitWithCoprojections (F : ℕ ⥤ D) [HasCoproduct F.obj] (K : D)
     (i : ∀ n : ℕ, F.obj n ⟶ K) (c : K ⟶ (∐ F.obj)⟦(1 : ℤ)⟧) : Prop :=
   (∀ n : ℕ, F.map (homOfLE (Nat.le_succ n)) ≫ i (n + 1) = i n) ∧
     Triangle.mk (Sigma.desc fun n ↦ Sigma.ι F.obj n -
@@ -100,23 +61,22 @@ namespace IsHomotopyColimitWithCoprojections
 variable {F : ℕ ⥤ D} [HasCoproduct F.obj] {K : D} {i : ∀ n : ℕ, F.obj n ⟶ K}
   {c : K ⟶ (∐ F.obj)⟦(1 : ℤ)⟧}
 
-/-- The defining distinguished triangle of a derived colimit datum. -/
+/-- The distinguished triangle of a homotopy colimit. -/
 theorem mem_distTriang (h : IsHomotopyColimitWithCoprojections F K i c) :
     Triangle.mk (Sigma.desc fun n ↦ Sigma.ι F.obj n -
       F.map (homOfLE (Nat.le_succ n)) ≫ Sigma.ι F.obj (n + 1)) (Sigma.desc i) c ∈
       distTriang D :=
   h.2
 
-/-- **The coprojections of a derived colimit datum form a cocone on the system.** -/
+/-- The coprojections of a homotopy colimit are compatible with the transition maps. -/
 theorem map_comp_ι (h : IsHomotopyColimitWithCoprojections F K i c) (n : ℕ) :
     F.map (homOfLE (Nat.le_succ n)) ≫ i (n + 1) = i n :=
   h.1 n
 
 end IsHomotopyColimitWithCoprojections
 
-/-- The cocone condition on the coprojections is automatic: it is the composite of the first two
-maps of the defining triangle being zero, read on the `n`-th summand. So a derived colimit datum
-is produced by the distinguished triangle alone. -/
+/-- If the triangle `∐ Kₙ ⟶ ∐ Kₙ ⟶ K ⟶ (∐ Kₙ)⟦1⟧` given by the transition maps, the `iₙ` and `c` is
+distinguished, then `K` is a homotopy colimit with the coprojections `iₙ`. -/
 theorem isHomotopyColimitWithCoprojections_of_distTriang {F : ℕ ⥤ D} [HasCoproduct F.obj] {K : D}
     (i : ∀ n : ℕ, F.obj n ⟶ K) (c : K ⟶ (∐ F.obj)⟦(1 : ℤ)⟧)
     (hT : Triangle.mk (Sigma.desc fun n ↦ Sigma.ι F.obj n -
@@ -131,7 +91,8 @@ theorem isHomotopyColimitWithCoprojections_of_distTriang {F : ℕ ⥤ D} [HasCop
     Sigma.ι_comp_desc] at hz'
   exact (sub_eq_zero.mp hz').symm
 
-/-- A distinguished triangle on `p : ∐ Kₙ ⟶ K` gives the datum with coprojections `ι ≫ p`. -/
+/-- A distinguished triangle with the second morphism `p : ∐ Kₙ ⟶ K` makes `K` a homotopy colimit
+with the restrictions of `p` as coprojections. -/
 private theorem isHomotopyColimitWithCoprojections_of_distTriang_comp {F : ℕ ⥤ D}
     [HasCoproduct F.obj] {K : D} (p : (∐ F.obj) ⟶ K) (c : K ⟶ (∐ F.obj)⟦(1 : ℤ)⟧)
     (hT : Triangle.mk (Sigma.desc fun n ↦ Sigma.ι F.obj n -
@@ -141,10 +102,7 @@ private theorem isHomotopyColimitWithCoprojections_of_distTriang_comp {F : ℕ �
   rwa [show (Sigma.desc fun n ↦ Sigma.ι F.obj n ≫ p) = p from
     Sigma.hom_ext _ _ fun n ↦ Sigma.ι_comp_desc _ _]
 
-/-- **A derived colimit datum exists as soon as the direct sum of the system does.** Completing
-the difference map `1 - fₙ` to a distinguished triangle (TR1) gives an object with a structural
-map, and its coprojections are the composites of the coprojections of the direct sum with that
-map. -/
+/-- A sequence whose coproduct exists has a homotopy colimit. -/
 theorem exists_isHomotopyColimitWithCoprojections (F : ℕ ⥤ D) [HasCoproduct F.obj] :
     ∃ (K : D) (i : ∀ n : ℕ, F.obj n ⟶ K) (c : K ⟶ (∐ F.obj)⟦(1 : ℤ)⟧),
       IsHomotopyColimitWithCoprojections F K i c := by
@@ -153,16 +111,8 @@ theorem exists_isHomotopyColimitWithCoprojections (F : ℕ ⥤ D) [HasCoproduct 
       F.map (homOfLE (Nat.le_succ n)) ≫ Sigma.ι F.obj (n + 1))
   exact ⟨K, _, c, isHomotopyColimitWithCoprojections_of_distTriang_comp _ _ hT⟩
 
-/-- **[Stacks, Tag 0CRH]: a derived colimit datum is unique up to a compatible isomorphism.**
-Let `(Kₙ, fₙ)` be a system of objects of a pre-triangulated category whose direct sum exists, and
-let `(K, iₙ, c)` and `(K', i'ₙ, c')` be two derived colimit data for it: objects endowed with
-coprojections satisfying `iₙ₊₁ ∘ fₙ = iₙ` and with a morphism to `(∐ Kₙ)⟦1⟧` completing
-`∐ Kₙ --(1 - fₙ)--> ∐ Kₙ --(iₙ)--> · --c-->` to a distinguished triangle. Then there is an
-isomorphism `φ : K ≅ K'` with `φ ∘ iₙ = i'ₙ` for every `n` and `c' ∘ φ = c`.
-
-The existence of a morphism `φ` completing the identity of the first two terms to a morphism of
-the two triangles is TR3, and that it is invertible is the five lemma for distinguished triangles
-(Lemma 13.4.3). The isomorphism is not unique: nothing pins the completion TR3 produces. -/
+/-- Let `(K, iₙ, c)` and `(K', i'ₙ, c')` be homotopy colimits of the same sequence. Then there is an
+isomorphism `φ : K ≅ K'` with `iₙ ≫ φ = i'ₙ` for all `n` and `φ ≫ c' = c`. -/
 @[stacks 0CRH]
 theorem exists_iso_of_isHomotopyColimitWithCoprojections {F : ℕ ⥤ D} [HasCoproduct F.obj]
     {K : D} {i : ∀ n : ℕ, F.obj n ⟶ K} {c : K ⟶ (∐ F.obj)⟦(1 : ℤ)⟧}

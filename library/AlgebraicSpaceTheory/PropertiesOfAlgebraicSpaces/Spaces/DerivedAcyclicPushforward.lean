@@ -2,97 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DerivedAcyclicPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoheratorFlatPushforward
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.QuasicoherentAbelian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesGlobalSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSheavesAbelian
+public import Mathlib.Tactic.Basify
 public import Preliminaries.DerivedCategories.DerivedAcyclic.BoundedBelowComparison
+public import Preliminaries.Injectives.DerivedCategory.ArbitraryModel
 
 /-!
-# Derived direct image of a complex of modules with right-acyclic terms on an algebraic space
+# The derived direct image of a complex with acyclic terms on an algebraic space
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` of a big fppf site `B`, and
-let `K` be a cochain complex of quasi-coherent `𝒪_X`-modules on the small étale site each of
-whose terms is right acyclic for `f_*`.  Then the termwise direct image `f_* K` computes the
-derived direct image: the canonical comparison `f_* K ⟶ Rf_* K` is invertible in `D(𝒪_Y)`.
-
-Invertibility is tested on cohomology sheaves.  Fix a degree `q` and replace `K` by its stupid
-truncation `σ^{≥a}K` with `a < q` and `a + N ≤ q`, where `N` is an integer bounding the
-cohomological amplitude of `Rf_*` on objects with quasi-coherent cohomology.  The truncation is
-bounded below with right-acyclic terms, so the comparison is invertible there by Leray's
-acyclicity criterion; and both `f_*` and `Rf_*` see `σ^{≥a}K → K` as an isomorphism on `H^q`,
-the first because the map is already a degreewise isomorphism above `a` and the second because
-the third term of the stupid truncation triangle lies in `D^{≤a-1}`, which `Rf_*` carries into
-`D^{≤a+N-2}`.
+Let $f \colon X \to Y$ be a morphism of algebraic spaces such that $Rf_*$ raises the degrees of
+objects of $D_{QCoh}(X)$ by a bounded amount, and $K$ a complex of quasi-coherent modules on $X$
+whose terms are acyclic for $f_*$. Then $f_*K \cong Rf_*K$ in $D(Y)$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_to_rightDerived_of_termwise_acyclic`: the canonical comparison
-  from the termwise direct image to any right derived direct image is invertible at a complex of
-  quasi-coherent `𝒪_X`-modules with right-acyclic terms.
-
-## Supporting results
-
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_stupidTruncLE_X` and
-  `AlgebraicGeometry.Space.isQuasicoherentOnSite_stupidTruncGE_X`: the terms of a stupid
-  truncation of a complex of quasi-coherent modules are quasi-coherent.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_homology` and
-  `AlgebraicGeometry.Space.isQuasicoherentOnSite_derived_homology`: the cohomology of such a
-  complex is quasi-coherent, in the complex and in the derived category respectively.
-* `AlgebraicGeometry.Space.isIso_homologyFunctor_map_rightDerived_stupidTrunc`: above the bound
-  the derived functor sees `σ^{≥a}K → K` as an isomorphism on `H^q`.
-
-## Implementation notes
-
-*No `stacks` attribute is claimed.*  The content is [Stacks, Tag 0G9N], which is a statement
-about schemes and is already registered there, on
-`AlgebraicGeometry.isIso_to_rightDerived_of_termwise_acyclic`.  What is below is that statement
-read for the small étale modules of an algebraic space; it is not a clause of a spaces-side
-source statement, so nothing here carries a tag.
-
-*The two geometric inputs are hypotheses.*  The scheme-side proof first restricts to an affine
-open of the target, because the integer `N` of [Stacks, Tag 01XJ] exists only over a
-quasi-compact base.  Here the bound is the explicit hypothesis `hUpper`, stated globally, and
-right acyclicity of the terms is the explicit hypothesis `hacyclic`; both are to be discharged
-elsewhere, so the whole localization apparatus of the scheme-side file — the comparison of the
-derived direct image with restriction to an open — is absent and the derived-category argument
-is run with `Rf` itself.
-
-*What is reused.*  Everything beyond quasi-coherence of truncations and of cohomology is already
-generic over abelian categories, in `DCAG.DerivedAcyclic`: the stupid truncation triangle, the
-bound `D^{≤a}` on a truncation from above, triangulatedness of a right derived functor, right
-acyclicity of the terms of a truncation from below, the termwise cohomology comparison, and the
-bounded-below Leray step `DCAG.DerivedAcyclic.isIso_app_of_plus_of_rightAcyclic`.
-
-*The closure properties.*  Quasi-coherence of `𝒪_X`-modules on an algebraic space is closed
-under kernels and cokernels unconditionally, by
-`AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace` and
-`AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace`, and
-contains zero by `SheafOfModules.isQuasicoherentOnSite_containsZero`.  The three `private`
-helpers below are therefore stated with those closure classes rather than with
-`CategoryTheory.ObjectProperty.IsWeakSerreClass`, which is not available here without further
-input and which the argument does not use.
-
-*Universes and instances.*  The module universe is the universe `u` of the schemes, because
-`AlgebraicGeometry.Space.modulePushforward` exists only there.  `Modules.{u, u}` is
-`SheafOfModules` at a module universe below the universe `u + 1` of the objects of the site, so
-instance search for `Abelian`, `IsGrothendieckAbelian` or `EnoughInjectives` there stalls on a
-universe constraint; `attribute [local instance 5000] SheafOfModules.instAbelian` and the two
-universe-pinned theorems `AlgebraicGeometry.Space.isGrothendieckAbelian_modules` and
-`AlgebraicGeometry.Space.enoughInjectives_modules` are registered locally for that reason.
-`HasDerivedCategory` is left as an instance binder, so the statements hold for whichever derived
-category a consumer has chosen.
+* `AlgebraicGeometry.Space.isIso_to_rightDerived_of_termwise_acyclic`: this isomorphism.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_homology`: the cohomology of a complex of
+  quasi-coherent modules is quasi-coherent.
 
 ## References
 
 * [Stacks Project, Tag 0G9N](https://stacks.math.columbia.edu/tag/0G9N)
-* [Stacks Project, Tag 01XJ](https://stacks.math.columbia.edu/tag/01XJ)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
-@[expose] public noncomputable section
+public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
@@ -104,9 +45,8 @@ namespace AlgebraicGeometry.Space
 
 /-! ### Closure of an object property along truncations and cohomology -/
 
-/-- The cohomology of a complex whose terms satisfy an object property closed under kernels and
-cokernels satisfies it too: the cycles are a kernel of a map between two terms and the
-cohomology is a cokernel of a map into the cycles. -/
+/-- If the terms of a complex have a property closed under kernels and cokernels, so has its
+cohomology. -/
 private lemma prop_homology_of_prop_X {A : Type*} [Category* A] [Abelian A] (P : ObjectProperty A)
     [P.IsClosedUnderKernels] [P.IsClosedUnderCokernels] (K : CochainComplex A ℤ)
     (hK : ∀ n : ℤ, P (K.X n)) (i : ℤ) :
@@ -124,8 +64,7 @@ attribute [local instance] enoughInjectives_modules
 
 /-! ### Quasi-coherence of truncations and of cohomology -/
 
-/-- The terms of a stupid truncation of a complex of quasi-coherent `𝒪_X`-modules are
-quasi-coherent: each is either a term of the complex or zero. -/
+/-- The terms of a stupid truncation of a complex of quasi-coherent modules are quasi-coherent. -/
 private lemma isQuasicoherentOnSite_stupidTrunc_X {ι : Type*} {c : ComplexShape ι}
     (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
     (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite) (e : c.Embedding (ComplexShape.up ℤ))
@@ -136,16 +75,16 @@ private lemma isQuasicoherentOnSite_stupidTrunc_X {ι : Type*} {c : ComplexShape
   · exact SheafOfModules.IsQuasicoherentOnSite.of_isZero
       (K.isZero_stupidTrunc_X e i (by simpa using hi))
 
-/-- The terms of a stupid truncation in degrees `≤ a` of a complex of quasi-coherent
-`𝒪_X`-modules are quasi-coherent: each is either a term of the complex or zero. -/
+/-- The terms of the stupid truncation in degrees $\le a$ of a complex of quasi-coherent modules are
+quasi-coherent. -/
 theorem isQuasicoherentOnSite_stupidTruncLE_X
     (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
     (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite) (a i : ℤ) :
     ((K.stupidTrunc (ComplexShape.embeddingUpIntLE a)).X i).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_stupidTrunc_X B S hS K hqc _ i
 
-/-- The cohomology of a cochain complex of quasi-coherent `𝒪_X`-modules is quasi-coherent:
-quasi-coherence on an algebraic space is closed under kernels and cokernels. -/
+/-- The cohomology of a complex of quasi-coherent modules on an algebraic space is quasi-coherent.
+-/
 theorem isQuasicoherentOnSite_homology
     (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
     (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite) (i : ℤ) :
@@ -153,15 +92,13 @@ theorem isQuasicoherentOnSite_homology
   prop_homology_of_prop_X (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
     (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) K hqc i
 
-/-- The cohomology sheaves in the derived category of a complex of quasi-coherent `𝒪_X`-modules
-are quasi-coherent: they are the cohomology of the complex itself, computed by
-`DerivedCategory.homologyFunctorFactors`. -/
+/-- A complex of quasi-coherent modules has quasi-coherent cohomology in the derived category. -/
 theorem isQuasicoherentOnSite_derived_homology
     [HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2)]
     (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
     (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite) :
     ∀ i : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
-      (DerivedCategory.Q.obj K)).IsQuasicoherentOnSite := fun i =>
+      (DerivedCategory.Q.obj K)).IsQuasicoherentOnSite := fun i ↦
   (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
     (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).prop_of_iso
     ((DerivedCategory.homologyFunctorFactors (Modules.{u, u} B S hS X.1 X.2) i).app K).symm
@@ -169,9 +106,9 @@ theorem isQuasicoherentOnSite_derived_homology
 
 /-! ### The derived functor on a stupid truncation -/
 
-/-- Above the bound `N` the derived functor sees `σ^{≥a}K → K` as an isomorphism on `H^q`: the
-third term of the stupid truncation triangle lies in `D^{≤a-1}`, so its image lies in
-`D^{≤a+N-2}`, which `q` exceeds. -/
+/-- Let $Rf$ send objects of $D_{QCoh}(X)$ in degrees $\le d$ to degrees $\le d + N - 1$, and let
+$K$ be a complex of quasi-coherent modules. For $q \ge a + N$ the map $H^q(Rf(\sigma^{\ge a}K)) \to
+H^q(Rf(K))$ is an isomorphism. -/
 theorem isIso_homologyFunctor_map_rightDerived_stupidTrunc
     [HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2)]
     {T : Type*} [Category* T] [Abelian T] [HasDerivedCategory T]
@@ -195,44 +132,89 @@ theorem isIso_homologyFunctor_map_rightDerived_stupidTrunc
         (isQuasicoherentOnSite_stupidTruncLE_X B S hS K hqc (a - 1)))
       (DCAG.DerivedAcyclic.isLE_stupidTruncLE K (a - 1))
   let Tri := (DerivedCategory.Qh ⋙ Rf).mapTriangle.obj
-    (DCAG.DerivedAcyclic.stupidTruncTriangleh K (a - 1))
+    (CategoryTheory.Functor.stupidTruncTriangleh K (a - 1))
   have hTri : Tri ∈ distTriang (DerivedCategory T) :=
     (DerivedCategory.Qh ⋙ Rf).map_distinguished _
-      (DCAG.DerivedAcyclic.stupidTruncTriangleh_distinguished K (a - 1))
+      (CategoryTheory.Functor.stupidTruncTriangleh_distinguished K (a - 1))
   have hTail' : Tri.obj₃.IsLE (a - 1 + N - 1) :=
     DerivedCategory.TStructure.t.isLE_of_iso
       (Rf.mapIso ((DerivedCategory.quotientCompQhIso
         (Modules.{u, u} B S hS X.1 X.2)).symm.app tail)) (a - 1 + N - 1)
   have hepi : Epi ((DerivedCategory.homologyFunctor T q).map Tri.mor₁) :=
     ((DerivedCategory.homologyFunctor T 0).homologySequence_epi_shift_map_mor₁_iff
-      Tri hTri q).2 ((Tri.obj₃.isZero_of_isLE (a - 1 + N - 1) q (by omega)).eq_of_tgt _ _)
+      Tri hTri q).2 ((Tri.obj₃.isZero_of_isLE (a - 1 + N - 1) q (by lia)).eq_of_tgt _ _)
   have hmono : Mono ((DerivedCategory.homologyFunctor T q).map Tri.mor₁) :=
     ((DerivedCategory.homologyFunctor T 0).homologySequence_mono_shift_map_mor₁_iff
-      Tri hTri (q - 1) q (by omega)).2
-      ((Tri.obj₃.isZero_of_isLE (a - 1 + N - 1) (q - 1) (by omega)).eq_of_src _ _)
+      Tri hTri (q - 1) q (by lia)).2
+      ((Tri.obj₃.isZero_of_isLE (a - 1 + N - 1) (q - 1) (by lia)).eq_of_src _ _)
   have hiso : IsIso ((DerivedCategory.homologyFunctor T q).map Tri.mor₁) :=
     isIso_of_mono_of_epi _
   change IsIso ((DerivedCategory.homologyFunctor T q).map
     ((DerivedCategory.Qh ⋙ Rf).map
       ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)).map
         (K.ιStupidTrunc (ComplexShape.embeddingUpIntGE (a - 1 + 1)))))) at hiso
-  rw [show a - 1 + 1 = a by omega] at hiso
+  rw [show a - 1 + 1 = a by lia] at hiso
   simpa only [Functor.comp_map] using hiso
 
 /-! ### The comparison at a complex with right-acyclic terms -/
 
-/-- **[Stacks, Tag 0G9N] for the small étale modules of an algebraic space.**  Let `f : X ⟶ Y` be
-a morphism of algebraic spaces over `S` and let `K` be a cochain complex of quasi-coherent
-`𝒪_X`-modules each of which is right acyclic for `f_*`.  Then `f_* K` represents `Rf_* K` in
-`D(𝒪_Y)`: the canonical comparison from the termwise direct image to any right derived direct
-image is an isomorphism at `K`.
+/-- The comparison of $f_*K$ and $Rf_*K$ is an isomorphism on $H^q$, for a complex $K$ of
+quasi-coherent modules which are acyclic for $f_*$. -/
+private theorem isIso_homologyFunctor_map_app_of_termwise_acyclic
+    [HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2)]
+    [HasDerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)] (f : X ⟶ Y)
+    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite)
+    (hacyclic : ∀ n, (modulePushforward B S hS f).rightAcyclic (K.X n))
+    (Rf : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
+    [Rf.IsRightDerivedFunctor α
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+    (N : ℕ)
+    (hUpper : ∀ (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (d : ℤ),
+      (∀ i : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+        E).IsQuasicoherentOnSite) →
+      E.IsLE d → (Rf.obj E).IsLE (d + N - 1)) (q : ℤ) :
+    IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) q).map
+      (α.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2)
+        (ComplexShape.up ℤ)).obj K))) := by
+  let F := modulePushforward B S hS f
+  let : Rf.CommShift ℤ := Functor.IsRightDerivedFunctor.commShift Rf α
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) ℤ
+  have : Rf.IsTriangulated :=
+    DCAG.DerivedAcyclic.isTriangulated_of_isRightDerivedFunctor F Rf α
+  let Φ := DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) q
+  let a : ℤ := min (q - 1) (q - N)
+  let g : _ ⟶ K := K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a)
+  let v := (HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2)
+    (ComplexShape.up ℤ)).map g
+  have hleft : IsIso (Φ.map
+      ((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).map v)) :=
+    DCAG.DerivedAcyclic.isIso_homologyFunctor_map_termwise_stupidTrunc F K a q (by lia)
+  have hright : IsIso (Φ.map (Rf.map (DerivedCategory.Qh.map v))) :=
+    isIso_homologyFunctor_map_rightDerived_stupidTrunc B S hS Rf (N : ℤ) hUpper K hqc a q (by lia)
+  have htail : IsIso (α.app ((HomotopyCategory.quotient _ _).obj
+      (K.stupidTrunc (ComplexShape.embeddingUpIntGE a)))) :=
+    DCAG.DerivedAcyclic.isIso_app_of_plus_of_rightAcyclic F Rf α _
+      (DCAG.DerivedAcyclic.plus_stupidTruncGE K a)
+      (DCAG.DerivedAcyclic.rightAcyclic_stupidTruncGE F K hacyclic a)
+  have : IsIso (Φ.map ((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).map v) ≫
+      Φ.map (α.app ((HomotopyCategory.quotient _ _).obj K))) := by
+    rw [← Functor.map_comp, α.naturality v, Functor.map_comp]
+    change IsIso (Φ.map (α.app ((HomotopyCategory.quotient _ _).obj
+      (K.stupidTrunc (ComplexShape.embeddingUpIntGE a)))) ≫
+      Φ.map (Rf.map (DerivedCategory.Qh.map v)))
+    infer_instance
+  exact IsIso.of_isIso_comp_left
+    (Φ.map ((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).map v))
+    (Φ.map (α.app ((HomotopyCategory.quotient _ _).obj K)))
 
-The two geometric inputs are hypotheses: `hacyclic`, that the terms are right acyclic, and
-`hUpper`, the bound on the cohomological amplitude of `Rf_*` on objects with quasi-coherent
-cohomology.
-
-No `stacks` attribute: Tag 0G9N is a statement about schemes and is registered there, on
-`AlgebraicGeometry.isIso_to_rightDerived_of_termwise_acyclic`. -/
+/-- Let $f \colon X \to Y$ be a morphism of algebraic spaces such that $Rf_*$ sends objects of
+$D_{QCoh}(X)$ in degrees $\le d$ to degrees $\le d + N - 1$. For a complex $K$ of quasi-coherent
+modules which are acyclic for $f_*$, the map $f_*K \to Rf_*K$ is an isomorphism ([Stacks, Tag
+0G9N]). -/
 theorem isIso_to_rightDerived_of_termwise_acyclic
     [HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2)]
     [HasDerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)] (f : X ⟶ Y)
@@ -252,46 +234,8 @@ theorem isIso_to_rightDerived_of_termwise_acyclic
       E.IsLE d → (Rf.obj E).IsLE (d + N - 1)) :
     IsIso (α.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2)
       (ComplexShape.up ℤ)).obj K)) := by
-  let F := modulePushforward B S hS f
-  let : Rf.CommShift ℤ := Functor.IsRightDerivedFunctor.commShift Rf α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) ℤ
-  have : Rf.IsTriangulated :=
-    DCAG.DerivedAcyclic.isTriangulated_of_isRightDerivedFunctor F Rf α
   rw [DerivedCategory.isIso_iff]
-  intro q
-  let Φ := DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) q
-  let a : ℤ := min (q - 1) (q - N)
-  let g : _ ⟶ K := K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a)
-  let v := (HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2)
-    (ComplexShape.up ℤ)).map g
-  have ha₁ : a < q := by
-    dsimp [a]
-    omega
-  have ha₂ : a + (N : ℤ) ≤ q := by
-    dsimp [a]
-    omega
-  have hleft : IsIso (Φ.map
-      ((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).map v)) :=
-    DCAG.DerivedAcyclic.isIso_homologyFunctor_map_termwise_stupidTrunc F K a q ha₁
-  have hright : IsIso (Φ.map (Rf.map (DerivedCategory.Qh.map v))) :=
-    isIso_homologyFunctor_map_rightDerived_stupidTrunc B S hS Rf (N : ℤ) hUpper K hqc a q ha₂
-  have htail : IsIso (α.app ((HomotopyCategory.quotient _ _).obj
-      (K.stupidTrunc (ComplexShape.embeddingUpIntGE a)))) :=
-    DCAG.DerivedAcyclic.isIso_app_of_plus_of_rightAcyclic F Rf α _
-      (DCAG.DerivedAcyclic.plus_stupidTruncGE K a)
-      (DCAG.DerivedAcyclic.rightAcyclic_stupidTruncGE F K hacyclic a)
-  have hcomp : IsIso
-      (Φ.map ((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).map v) ≫
-        Φ.map (α.app ((HomotopyCategory.quotient _ _).obj K))) := by
-    rw [← Functor.map_comp, α.naturality v, Functor.map_comp]
-    change IsIso (Φ.map (α.app ((HomotopyCategory.quotient _ _).obj
-      (K.stupidTrunc (ComplexShape.embeddingUpIntGE a)))) ≫
-      Φ.map (Rf.map (DerivedCategory.Qh.map v)))
-    infer_instance
-  exact IsIso.of_isIso_comp_left
-    (Φ.map ((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).map v))
-    (Φ.map (α.app ((HomotopyCategory.quotient _ _).obj K)))
+  exact fun q ↦ isIso_homologyFunctor_map_app_of_termwise_acyclic B S hS f K hqc hacyclic Rf α N
+    hUpper q
 
 end AlgebraicGeometry.Space
-
-end

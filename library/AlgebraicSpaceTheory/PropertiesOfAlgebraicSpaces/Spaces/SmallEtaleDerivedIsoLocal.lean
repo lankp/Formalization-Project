@@ -2,36 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedIsoLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleRestrictionExact
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleSliceComparison
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackEtale
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
 
 /-!
-# Isomorphisms in the derived category of an algebraic space are étale local
+# Isomorphisms of the derived category are étale local
 
-Let `Y` be an algebraic space and `(Vᵢ ⟶ Y)` a family of étale scheme charts covering `Y`.  A
-morphism `φ` of `D(𝒪_Y)` is an isomorphism as soon as every derived pullback `L(Vᵢ ⟶ Y)^*φ` is
-one.  This is the reduction "we may work étale locally on `Y`" used throughout the chapter on
-derived categories of spaces.
+Let `(V_i ⟶ Y)` be a covering of an algebraic space by étale charts.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace`: the
-  criterion, for a family of charts covering the final object of the small étale site.
-
-## Implementation notes
-
-An étale derived pullback is the exact restriction functor read on derived categories
-(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackIsoEtale`), so it commutes with the
-cohomology sheaves; restriction to a chart is restriction to the slice at that chart followed by
-an equivalence (`AlgebraicGeometry.Space.chartModuleRestrictionSliceIso`); and restriction to the
-slices at a covering family is jointly conservative
-(`DCAG.SheafOfModules.isIso_of_isIso_overFunctor_map`).
+* `AlgebraicGeometry.Space.isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace`: a morphism
+  of `D(𝒪_Y)` is an isomorphism if its derived pullbacks to all `V_i` are.
+* `AlgebraicGeometry.Space.isGE_of_isGE_smallEtaleDerivedModulePullback_chartToSpace`: an object of
+  `D(𝒪_Y)` has no cohomology in degrees `< n` if this holds for its derived pullbacks to all `V_i`.
 -/
 
 @[expose] public noncomputable section
@@ -48,14 +39,14 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- A morphism of `𝒪_Y`-modules is an isomorphism as soon as its restrictions to a family of
-étale scheme charts covering `Y` are. -/
+/-- A morphism of `𝒪_Y`-modules is an isomorphism if its restrictions to a covering by étale charts
+are. -/
 theorem isIso_of_isIso_modulePullback_chartToSpace {Y : AlgebraicSpaces B S hS} {ι : Type*}
     {V : ι → SmallEtale B S hS Y.1} (hV : (SmallEtale.topology B S hS Y.1).CoversTop V)
     {M N : Modules.{u, u} B S hS Y.1 Y.2} (φ : M ⟶ N)
     (h : ∀ i, IsIso ((modulePullback B S hS (chartToSpace B S hS Y (V i))).map φ)) :
     IsIso φ := by
-  refine DCAG.SheafOfModules.isIso_of_isIso_overFunctor_map hV φ fun i => ?_
+  refine DCAG.SheafOfModules.isIso_of_isIso_overFunctor_map hV φ fun i ↦ ?_
   have hi : IsIso ((chartModuleRestriction B S hS Y (V i)).map φ) := h i
   have h₁ : IsIso ((SheafOfModules.overFunctor (structureRingSheaf B S hS Y) (V i) ⋙
       chartModuleSliceReindex B S hS Y (V i)).map φ) :=
@@ -68,8 +59,8 @@ theorem isIso_of_isIso_modulePullback_chartToSpace {Y : AlgebraicSpaces B S hS} 
   exact isIso_of_reflects_iso ((SheafOfModules.overFunctor (structureRingSheaf B S hS Y)
     (V i)).map φ) (chartModuleSliceReindex B S hS Y (V i))
 
-/-- **Isomorphisms of `D(𝒪_Y)` are étale local.**  A morphism `φ` of `D(𝒪_Y)` is an isomorphism
-as soon as its derived pullbacks along a family of étale scheme charts covering `Y` are. -/
+/-- A morphism of `D(𝒪_Y)` is an isomorphism if its derived pullbacks to a covering by étale charts
+are. -/
 theorem isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace {Y : AlgebraicSpaces B S hS}
     {ι : Type*} {V : ι → SmallEtale B S hS Y.1}
     (hV : (SmallEtale.topology B S hS Y.1).CoversTop V)
@@ -80,7 +71,7 @@ theorem isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace {Y : Algebra
     IsIso φ := by
   rw [DerivedCategory.isIso_iff]
   intro n
-  refine isIso_of_isIso_modulePullback_chartToSpace B S hS hV _ fun i => ?_
+  refine isIso_of_isIso_modulePullback_chartToSpace B S hS hV _ fun i ↦ ?_
   let a := chartToSpace B S hS Y (V i)
   let ha := isEtale_chartToSpace B S hS Y (V i)
   have : (etaleModulePullback.{u, u} B S hS a ha).Additive :=
@@ -102,15 +93,14 @@ theorem isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace {Y : Algebra
       (etaleModulePullback.{u, u} B S hS a ha) φ' n).1 (h₁ n)
   exact (NatIso.isIso_map_iff (modulePullbackIsoEtaleModulePullback B S hS a ha) _).2 h₂
 
-/-- A sheaf of `𝒪_Y`-modules is zero as soon as its restrictions to a family of étale scheme
-charts covering `Y` are. -/
+/-- An `𝒪_Y`-module is zero if its restrictions to a covering by étale charts are. -/
 theorem isZero_of_isZero_modulePullback_chartToSpace {Y : AlgebraicSpaces B S hS} {ι : Type*}
     {V : ι → SmallEtale B S hS Y.1} (hV : (SmallEtale.topology B S hS Y.1).CoversTop V)
     (M : Modules.{u, u} B S hS Y.1 Y.2)
     (h : ∀ i, IsZero ((modulePullback B S hS (chartToSpace B S hS Y (V i))).obj M)) :
     IsZero M := by
   have hiso : IsIso (0 : M ⟶ M) := by
-    refine isIso_of_isIso_modulePullback_chartToSpace B S hS hV _ fun i => ?_
+    refine isIso_of_isIso_modulePullback_chartToSpace B S hS hV _ fun i ↦ ?_
     rw [(h i).eq_of_src ((modulePullback B S hS (chartToSpace B S hS Y (V i))).map 0) (𝟙 _)]
     infer_instance
   rw [IsZero.iff_id_eq_zero]
@@ -118,9 +108,8 @@ theorem isZero_of_isZero_modulePullback_chartToSpace {Y : AlgebraicSpaces B S hS
   rw [zero_comp] at h0
   exact h0
 
-/-- **Cohomological amplitude from below in `D(𝒪_Y)` is étale local.** An object of
-`D(𝒪_Y)` whose derived pullbacks along a family of étale scheme charts covering `Y` have vanishing
-cohomology sheaves in degrees `< n` has itself vanishing cohomology sheaves in degrees `< n`. -/
+/-- An object of `D(𝒪_Y)` has no cohomology in degrees `< n` if this holds for its derived pullbacks
+to a covering by étale charts. -/
 theorem isGE_of_isGE_smallEtaleDerivedModulePullback_chartToSpace {Y : AlgebraicSpaces B S hS}
     {ι : Type*} {V : ι → SmallEtale B S hS Y.1}
     (hV : (SmallEtale.topology B S hS Y.1).CoversTop V)
@@ -130,7 +119,7 @@ theorem isGE_of_isGE_smallEtaleDerivedModulePullback_chartToSpace {Y : Algebraic
     K.IsGE n := by
   rw [DerivedCategory.isGE_iff]
   intro m hm
-  refine isZero_of_isZero_modulePullback_chartToSpace B S hS hV _ fun i => ?_
+  refine isZero_of_isZero_modulePullback_chartToSpace B S hS hV _ fun i ↦ ?_
   let a := chartToSpace B S hS Y (V i)
   let ha := isEtale_chartToSpace B S hS Y (V i)
   have : (etaleModulePullback.{u, u} B S hS a ha).Additive :=
@@ -152,5 +141,3 @@ theorem isGE_of_isGE_smallEtaleDerivedModulePullback_chartToSpace {Y : Algebraic
   exact h₃.of_iso ((modulePullbackIsoEtaleModulePullback B S hS a ha).app _)
 
 end AlgebraicGeometry.Space
-
-end

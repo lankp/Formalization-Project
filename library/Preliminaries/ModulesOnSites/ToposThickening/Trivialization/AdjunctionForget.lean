@@ -2,60 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Deformation/ToposThickening/Trivialization/AdjunctionForget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposHom
-public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
-public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjointPullPush
-public import Preliminaries.ModulesOnSites.RingedSite
 
 /-!
-# The commutative-ring image adjunction on underlying sheaves of sets
+# The image adjunction for sheaves of commutative rings, on sheaves of sets
 
-The adjunction `f⁻¹ ⊣ f_*` for sheaves of commutative rings along a morphism of topoi,
-`DCAG.Sheaves.ToposPushforward.commRingImageAdjunction`, is obtained from the ring-valued
-adjunction by restriction along the fully faithful inclusion of sheaves of commutative rings.
-This file computes its unit, its counit and the inverse of its hom-set bijection on *underlying
-sheaves of sets*, where they are the unit, the counit and the hom-set bijection of the
-adjunction `f⁻¹ ⊣ f_*` of sheaves of sets.
-
-Two consequences are recorded: the inverse-image form of the structure map of a morphism of
-ringed topoi is the geometric adjunct of its direct-image form, and the direct image of sheaves
-of commutative rings is an equivalence whenever the direct image of sheaves of sets is.
+For a morphism of topoi `f`, the adjunction of `f⁻¹` and `f_*` on sheaves of commutative rings has
+the unit, the counit and the bijection of the adjunction on sheaves of sets.
 
 ## Main results
 
-* `DCAG.Sheaves.ToposPushforward.commRingImageAdjunction_unit_forget` and
-  `.commRingImageAdjunction_counit_forget`: the unit and counit are those of `f⁻¹ ⊣ f_*`.
-* `AlgebraicGeometry.RingedToposHom.fSharpInverseImage_forget`: on underlying sheaves of sets,
-  the inverse-image form of the structure map is the adjunct of the direct-image form, written
-  through the counit. This is the result that
-  `library/Preliminaries/ModulesOnSites/Sheaf/RingedToposHom.lean` describes in its module
-  documentation; it is named `_forget` rather than `_hom` because in this repository `_hom`
-  denotes an iso's `.hom` component.
-* `AlgebraicGeometry.RingedToposHom.fSharpInverseImage_forget_homEquiv`: the same with the
-  adjunct written through the hom-set bijection of `f⁻¹ ⊣ f_*`.  This is the form to use when a
-  computation needs the hom-set bijection rather than the counit.
-
-There is no separate lemma saying that the inverse hom-set bijection of the ring-valued
-adjunction is that of `f⁻¹ ⊣ f_*`.  The usable statements are
-`fSharpInverseImage_forget_homEquiv` just named, together with the unit and counit lemmas above,
-out of which a hom-set statement is recovered by `CategoryTheory.Adjunction.homEquiv_counit`.
-
-## Implementation notes
-
-The two comparison isomorphisms that `commRingImageAdjunction` restricts along,
-`DCAG.Sheaves.ToposPullback.forgetCommRingSheafCompPullbackIso`, have identity components;
-`forgetCommRingSheafCompPullbackIso_hom_app` and `_inv_app` record that, which is what collapses
-`CategoryTheory.Adjunction.map_restrictFullyFaithful_unit_app` and
-`.map_restrictFullyFaithful_counit_app` to the ring-valued unit and counit.
-
-That the direct image is an equivalence is deduced from the adjunction rather than transported:
-`sheafCompose J (forget CommRingCat)` reflects isomorphisms, because `forget CommRingCat` does,
-so it suffices that the unit and counit be isomorphisms on underlying sheaves of sets, which is
-what the lemmas above reduce them to.
+* `DCAG.Sheaves.ToposPushforward.commRingImageAdjunction_counit_forget`: this statement for the
+  counit.
+* `AlgebraicGeometry.RingedToposHom.fSharpInverseImage_forget`: the form `f⁻¹O_D ⟶ O_C` of the
+  structure map of a morphism of ringed topoi corresponds to the form `O_D ⟶ f_*O_C`, on sheaves of
+  sets.
 
 ## References
 
@@ -156,10 +122,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
 
-/-- **The adjunctness of the two forms of the structure map**, described in the module
-documentation of `library/Preliminaries/ModulesOnSites/Sheaf/RingedToposHom.lean`. On
-underlying sheaves of sets, the inverse-image form `f⁻¹O_D ⟶ O_C` of the structure map of a morphism
-of ringed topoi is the adjunct, under `f⁻¹ ⊣ f_*` for sheaves of sets, of the direct-image form. -/
+/-- On sheaves of sets, the form `f⁻¹O_D ⟶ O_C` of the structure map corresponds to the form `O_D ⟶
+f_*O_C` under the adjunction. -/
 lemma fSharpInverseImage_forget (f : RingedToposHom X Y) :
     X.forgetRing.map f.fSharpInverseImage =
       f.toToposHom.inverseImage.map (Y.forgetRing.map f.fSharp) ≫
@@ -171,8 +135,8 @@ lemma fSharpInverseImage_forget (f : RingedToposHom X Y) :
   have h2 : X.forgetRing.map ((inverseImageCommRingFunctor f.toToposHom).map f.fSharp) =
       f.toToposHom.inverseImage.map (Y.forgetRing.map f.fSharp) :=
     underlyingRingSheaf_map_pullbackCommRingSheafMap X.J (Φ := f.toToposHom.inverseImage) f.fSharp
-  rw [h1, CategoryTheory.Functor.map_comp, h2, commRingImageAdjunction_counit_forget]
-  rfl
+  rw [h1, CategoryTheory.Functor.map_comp, h2]
+  exact congrArg _ (commRingImageAdjunction_counit_forget ..)
 
 /-- The same statement with the adjunct written through the hom-set bijection of
 `f⁻¹ ⊣ f_*`. -/

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/GradedFiniteTypeAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -10,51 +11,23 @@ public import Preliminaries.ModulesOnSites.Sheaf.GradedFiniteType
 public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.AffineGeneration
 
 /-!
-# Generation of a graded module on a scheme by sections over an affine open
+# Generation of a graded module by sections over an affine open
 
-Let `Y` be a scheme, `𝒜` a sheaf of `ℤ`-graded `𝒪_Y`-algebras and `ℳ` a graded `𝒜`-module whose
-homogeneous pieces are quasi-coherent. `SheafOfModules.GradedModule.Generates` is a
-covering-sieve condition: a finite family `s` of homogeneous sections over an open `V` generates
-`ℳ` over `V` when *every* homogeneous section of *every* degree over *every* open below `V` is,
-locally, an `𝒜`-combination of the restrictions of `s`. Having generators of the sections over
-`V` itself is therefore not literally the condition, and this file supplies the two steps between
-the two.
+Let `𝒜` be a sheaf of `ℤ`-graded algebras on a scheme `Y` and `ℳ` a graded `𝒜`-module.
+`SheafOfModules.GradedModule.Generates` says that homogeneous sections `s` over an open `V` generate
+`ℳ` locally: every homogeneous section over an open in `V` is locally an `𝒜`-combination of `s`.
 
 ## Main results
 
-* `SheafOfModules.GradedModule.generates_of_exists_localComb`: generation is exactly the
-  existence, around each point of each open below `V` and for each homogeneous section there, of
-  a neighbourhood on which that section is a combination of the restricted family. This is the
-  covering sieve of the definition unwound, and it holds on an arbitrary scheme with no
-  hypothesis.
-* `SheafOfModules.GradedModule.generates_of_affine_span`: **the affine criterion.** If `V` is
-  affine and, in every degree `k`, finitely many products `s i · c` of the family with
-  homogeneous sections of `𝒜` over `V` span `Γ(V, ℳ_k)` over `Γ(Y, V)`, then `s` generates `ℳ`
-  over `V`.
+* `SheafOfModules.GradedModule.generates_of_exists_localComb`: the condition at points
+* `SheafOfModules.GradedModule.generates_of_affine_span`: for `V` affine and quasi-coherent pieces,
+  it suffices that in every degree finitely many products of the `s i` with sections of `𝒜` over `V`
+  span the sections of `ℳ` over `V`.
 
 ## Implementation notes
 
-The descent from `V` to a neighbourhood of a point of a smaller open is
-`AlgebraicGeometry.exists_sum_smul_sections_of_span_eq_top`, the ungraded statement that sections
-spanning the sections over an affine open generate the module there; quasi-coherence of the piece
-`ℳ_k` is what that statement consumes, and it is the only place any hypothesis on `ℳ` is used.
-The coefficients it returns are sections of `𝒪_Y`, and they are absorbed into the homogeneous
-sections of `𝒜` by `SheafOfModules.GradedModule.smulSection_smul_right`; this is why the spanning
-family in the hypothesis is a family of *products* rather than the family `s` itself, and why the
-hypothesis is not simply `Module.Finite`.
-
-The spanning family is indexed by `Fin m × Fin q` — one block of coefficients of a single length
-`q` for each of the `m` generators — rather than by a dependent sum, so that the coefficient
-produced for the generator `i` is a sum inside the single type `Γ(V, 𝒜_{k - d i})` and no
-transport along `d` is needed. Padding the blocks with zeros makes this no restriction. The
-ungraded statement is indexed by `Fin (m * q)`, and the two are matched by `finProdFinEquiv`.
-
-The ring of the span is written `Y.ringCatSheaf.obj.obj (op V)` rather than `Γ(Y, V)`: the pieces
-of `ℳ` have type `SheafOfModules.{u} Y.ringCatSheaf`, which is only unfoldably — not reducibly —
-`Y.Modules`, so instance resolution does not find the `Γ(Y, V)`-module structure of
-`AlgebraicGeometry.Scheme.Modules` on them, while the `ModuleCat` structure of the sections is
-found directly. The two are definitionally equal, which is why the ungraded statement still
-applies.
+The sections of a piece are a module over `Y.ringCatSheaf.obj.obj (op V)`, not `Γ(Y, V)`, for
+instance search; the two rings are equal by definition.
 
 ## References
 
@@ -63,9 +36,7 @@ applies.
 * [Stacks Project, Tag 0897](https://stacks.math.columbia.edu/tag/0897)
 -/
 
-@[expose] public section
-
-noncomputable section
+@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 
@@ -75,20 +46,13 @@ namespace SheafOfModules.GradedModule
 
 variable {Y : Scheme.{u}} {A : SheafOfModules.GradedAlgebra.{u, u} Y.ringCatSheaf}
 
-/-- A section of `𝒪_Y` over `V`, read as a scalar for the sections of a sheaf of modules over
-`Y.ringCatSheaf`. The two rings are definitionally equal — one is the image of the other under
-the forgetful functor from commutative rings — but instance resolution is syntactic, so the
-spelling has to be forced; a type ascription does not do it, because it does not survive into
-the elaborated term. -/
+/-- A function on `V` as an element of the ring that acts on the sections of a sheaf of modules over
+`Y.ringCatSheaf`. It is an abbreviation that only fixes the type. -/
 private abbrev scalar {V : Y.Opens} (r : Γ(Y, V)) : ↥(Y.ringCatSheaf.obj.obj (op V)) := r
 
-/-- **Generation is a pointwise local condition.** A finite family `s` of homogeneous sections of
-`ℳ` over `V` generates `ℳ` over `V` as soon as every homogeneous section over an open below `V`
-is, on a neighbourhood of each of its points, an `𝒜`-combination of the restrictions of `s`.
-
-This is `SheafOfModules.GradedModule.combinationSieve` being covering, written out: a sieve on an
-open of a scheme is covering exactly when it contains an open neighbourhood of each point. -/
-public theorem generates_of_exists_localComb (M : SheafOfModules.GradedModule.{u, u, u} A)
+/-- Homogeneous sections `s` over `V` generate `ℳ` over `V` if every homogeneous section over an
+open in `V` is, near each point, an `𝒜`-combination of the restrictions of `s`. -/
+theorem generates_of_exists_localComb (M : SheafOfModules.GradedModule.{u, u, u} A)
     {V : Y.Opens} {m : ℕ} (d : Fin m → ℤ) (s : ∀ i, (M.piece (d i)).val.obj (op V))
     (h : ∀ (k : ℤ) (W : Y.Opens) (g : W ⟶ V) (x : (M.piece k).val.obj (op W)) (pt : Y),
       pt ∈ W → ∃ (W' : Y.Opens) (g' : W' ⟶ W), pt ∈ W' ∧
@@ -102,31 +66,39 @@ public theorem generates_of_exists_localComb (M : SheafOfModules.GradedModule.{u
   obtain ⟨W', g', hptW', c, hc⟩ := h k W g x pt hpt
   exact ⟨W', g', ⟨c, hc⟩, hptW'⟩
 
-/-- **The affine criterion for generation of a graded module.** Let `V` be an affine open of `Y`,
-let `s` be a finite family of homogeneous sections of `ℳ` over `V` of degrees `d`, and suppose
-that in every degree `k` finitely many products of the `s i` with homogeneous sections of `𝒜`
-over `V` span `Γ(V, ℳ_k)` over `Γ(Y, V)`. Then `s` generates `ℳ` over `V`.
+/-- The action of a combination of restricted sections of `A` on a restricted section of `M` is the
+combination of the restrictions of the products. -/
+private theorem smulSection_sum_smul_restrictₛₗ (M : SheafOfModules.GradedModule.{u, u, u} A)
+    (k : ℤ) {V W : Y.Opens} (h : W ≤ V) {d : ℤ} (s : (M.piece d).val.obj (op V)) {q : ℕ}
+    (b : Fin q → Γ(Y, W)) (c : Fin q → (A.piece (k - d)).val.obj (op V)) :
+    M.smulSection k ((M.piece d).val.restrictₛₗ (homOfLE h).op s)
+        (∑ j, scalar (b j) • (A.piece (k - d)).val.restrictₛₗ (homOfLE h).op (c j)) =
+      ∑ j, scalar (b j) •
+        (M.piece k).val.restrictₛₗ (homOfLE h).op (M.smulSection k s (c j)) :=
+  (map_sum (M.smulSection k ((M.piece d).val.restrictₛₗ (homOfLE h).op s)) _ Finset.univ).trans
+    (Finset.sum_congr rfl fun j _ ↦ (smulSection_smul_right M k _ _ _).trans
+      (congrArg (fun z ↦ scalar (b j) • z)
+        (smulSection_restrictₛₗ M k (homOfLE h).op s (c j)).symm))
 
-Each homogeneous piece of `ℳ` is assumed quasi-coherent, which is what the ungraded descent
-`AlgebraicGeometry.exists_sum_smul_sections_of_span_eq_top` consumes: a section over a smaller
-open becomes, near each of its points, an `𝒪_Y`-combination of the restrictions of the spanning
-products, and each such coefficient is absorbed into the homogeneous section it multiplies. -/
-public theorem generates_of_affine_span (M : SheafOfModules.GradedModule.{u, u, u} A)
+/-- Let `V` be an affine open and `ℳ` a graded module with quasi-coherent pieces. Homogeneous
+sections `s` over `V` generate `ℳ` over `V` if in every degree finitely many products of the `s i`
+with homogeneous sections of `𝒜` over `V` span the sections of `ℳ` over `V`. -/
+theorem generates_of_affine_span (M : SheafOfModules.GradedModule.{u, u, u} A)
     (hqc : ∀ k : ℤ, (M.piece k).IsQuasicoherent)
     {V : Y.Opens} (hV : IsAffineOpen V) {m : ℕ} (d : Fin m → ℤ)
     (s : ∀ i, (M.piece (d i)).val.obj (op V))
     (hspan : ∀ k : ℤ, ∃ (q : ℕ) (c : ∀ i : Fin m, Fin q → (A.piece (k - d i)).val.obj (op V)),
       Submodule.span ↥(Y.ringCatSheaf.obj.obj (op V))
-          (Set.range fun ij : Fin m × Fin q => M.smulSection k (s ij.1) (c ij.1 ij.2)) = ⊤) :
+          (Set.range fun ij : Fin m × Fin q ↦ M.smulSection k (s ij.1) (c ij.1 ij.2)) = ⊤) :
     M.Generates (J := Opens.grothendieckTopology Y) d s := by
   classical
-  refine generates_of_exists_localComb M d s fun k W g x pt hpt => ?_
+  refine generates_of_exists_localComb M d s fun k W g x pt hpt ↦ ?_
   obtain ⟨q, c, hsp⟩ := hspan k
   have := hqc k
   set T : Fin m × Fin q → ↥((M.piece k).val.obj (op V)) :=
-    fun ij => M.smulSection k (s ij.1) (c ij.1 ij.2) with hT
+    fun ij ↦ M.smulSection k (s ij.1) (c ij.1 ij.2) with hT
   set T' : Fin (m * q) → ↥((M.piece k).val.obj (op V)) :=
-    fun t => T (finProdFinEquiv.symm t) with hT'
+    fun t ↦ T (finProdFinEquiv.symm t) with hT'
   have hrange : Set.range T' = Set.range T :=
     finProdFinEquiv.symm.surjective.range_comp T
   have hsp' : Submodule.span ↥(Y.ringCatSheaf.obj.obj (op V)) (Set.range T') = ⊤ := by
@@ -135,22 +107,9 @@ public theorem generates_of_affine_span (M : SheafOfModules.GradedModule.{u, u, 
     AlgebraicGeometry.exists_sum_smul_sections_of_span_eq_top (M.piece k) hV T' hsp'
       (leOfHom g) x pt hpt
   refine ⟨W', homOfLE hW'W, hptW',
-    fun i => ∑ j, scalar (a (finProdFinEquiv (i, j))) •
+    fun i ↦ ∑ j, scalar (a (finProdFinEquiv (i, j))) •
       (A.piece (k - d i)).val.restrictₛₗ (homOfLE hW'V).op (c i j), ?_⟩
   have harrow : (homOfLE hW'W ≫ g) = homOfLE hW'V := Subsingleton.elim _ _
-  have hterm : ∀ i : Fin m,
-      M.smulSection k ((M.piece (d i)).val.restrictₛₗ (homOfLE hW'V).op (s i))
-          (∑ j, scalar (a (finProdFinEquiv (i, j))) •
-            (A.piece (k - d i)).val.restrictₛₗ (homOfLE hW'V).op (c i j)) =
-        ∑ j, scalar (a (finProdFinEquiv (i, j))) •
-          (M.piece k).val.restrictₛₗ (homOfLE hW'V).op (T (i, j)) := by
-    intro i
-    refine Eq.trans (map_sum (M.smulSection k
-      ((M.piece (d i)).val.restrictₛₗ (homOfLE hW'V).op (s i))) _ Finset.univ) ?_
-    refine Finset.sum_congr rfl fun j _ => ?_
-    refine Eq.trans (smulSection_smul_right M k _ _ _) ?_
-    exact congrArg (fun z => scalar (a (finProdFinEquiv (i, j))) • z)
-      (smulSection_restrictₛₗ M k (homOfLE hW'V).op (s i) (c i j)).symm
   have hreindex : ∑ t : Fin (m * q), scalar (a t) •
         (M.piece k).val.restrictₛₗ (homOfLE hW'V).op (T' t) =
       ∑ i : Fin m, ∑ j : Fin q, scalar (a (finProdFinEquiv (i, j))) •
@@ -158,11 +117,8 @@ public theorem generates_of_affine_span (M : SheafOfModules.GradedModule.{u, u, 
     rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
     simp only [hT', Equiv.symm_apply_apply]
   rw [harrow]
-  refine Eq.trans (Finset.sum_congr rfl fun i _ => hterm i) (Eq.trans hreindex.symm ?_)
-  exact (ha.trans (Finset.sum_congr rfl fun t _ => rfl)).symm
+  refine Eq.trans (Finset.sum_congr rfl fun i _ ↦
+    smulSection_sum_smul_restrictₛₗ M k hW'V (s i) _ (c i)) (Eq.trans hreindex.symm ?_)
+  exact (ha.trans (Finset.sum_congr rfl fun t _ ↦ rfl)).symm
 
 end SheafOfModules.GradedModule
-
-end
-
-end

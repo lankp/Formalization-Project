@@ -2,71 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/BifunctorComplexModelsShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorShift
-public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization
 public import Preliminaries.Categories.Shift.DetectingCommShift
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorShift
 
 /-!
-# The K-flat cochain complexes are a shift-compatible model for the K-flat objects
+# The shift on K-flat complexes
 
-`CochainComplex.KFlatBifunctor.kFlatQ F` localizes the full subcategory of **K-flat objects of
-the homotopy category** `K(B)`, and that is the category every K-flat descent in this
-development — and so every transformation obtained from one — is defined on.  A transformation
-there is, however, not recognisable as a composite of whiskerings: its components are written
-in terms of a *chosen cochain representative* `M.obj.as` of a homotopy class, and choosing a
-representative of a homotopy class is not functorial.
-
-The cure is the functor of this file.
-`CochainComplex.KFlatBifunctor.kFlatQuotient F`, the homotopy quotient from the K-flat cochain
-complexes to the K-flat objects, is *surjective on objects on the nose* and commutes with the
-shift, so by `CategoryTheory.NatTrans.CommShift₂.of_essSurj` a shift compatibility on the
-models may be tested after restriction along it — and after that restriction the chosen
-representative is the object itself, so `DerivedCategory.quotientCompQhIso` becomes an
-isomorphism of *functors*.
-
-The functor, the complex-level object property and the bridge isomorphism all already exist in
-`library/Preliminaries/MoreOnAlgebra/KFlat/BifunctorLocalization.lean`; what this file adds is the
-shift
-package for them.
+The shift of a K-flat complex is K-flat.  The functor from the K-flat complexes to the K-flat
+objects of the homotopy category commutes with the shift and is essentially surjective.
 
 ## Main results
 
 * `CochainComplex.KFlatBifunctor.kFlatComplexes_isStableUnderShift` and
-  `kFlatComplexesLeft_isStableUnderShift`: **a shift of a K-flat cochain complex is K-flat**,
+  `kFlatComplexesLeft_isStableUnderShift`: a shift of a K-flat cochain complex is K-flat,
   so `CategoryTheory.ObjectProperty.hasShift` puts a shift on the category of K-flat complexes.
-* `CochainComplex.KFlatBifunctor.kFlatQuotient_commShift` (and the left mirror): **the homotopy
-  quotient from the K-flat complexes to the K-flat objects commutes with the shift.**
-* `CochainComplex.KFlatBifunctor.kFlatQuotient_essSurj` (and the left mirror): **it is
-  essentially surjective** — indeed surjective on objects, by
-  `kFlatQuotient_obj_objAs`.
-* `CochainComplex.KFlatBifunctor.kFlatQuotientCompQIso_commShift`: **the bridge
-  `kFlatQuotient ⋙ kFlatQ ≅ kFlatComplexQ` is shift-compatible.**
-
-## Implementation notes
-
-**Why the bridge has to be reassembled before its compatibility is available.**
-`kFlatQuotientCompQIso` is `DerivedCategory.quotientCompQhIso` whiskered by the inclusion of
-the K-flat complexes, and that transformation is shift-compatible in Mathlib.  But
-`CategoryTheory.NatTrans.CommShift` takes the `CategoryTheory.Functor.CommShift` data of its
-source and target as instance arguments, and the datum instance search finds for
-`kFlatQuotient F ⋙ kFlatQ F` is `CategoryTheory.Functor.CommShift.comp` of the datum of
-`kFlatQuotient F` with that of `kFlatQ F` — not the datum of
-`(kFlatComplexes F).ι ⋙ HomotopyCategory.quotient _ _ ⋙ DerivedCategory.Qh`, which is what the
-whiskering supplies.  The two differ by an associator and by
-`CategoryTheory.ObjectProperty.liftCompιIso`, each of which is shift-compatible on its own.
-So `kFlatQuotientCompQIsoAssoc` writes the bridge as the composite of those four factors, where
-`infer_instance` succeeds, and `kFlatQuotientCompQIsoAssoc_eq` records that it is the same
-isomorphism — the two reassociations being the identity on every object.  This is the same step
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackNatTransAssoc` takes.
-
-**Shift stability is not `rfl`.**  `CategoryTheory.HasShift.quotient` is `irreducible` in
-Mathlib, so `((HomotopyCategory.quotient _ _).obj K)⟦n⟧` is not syntactically
-`(HomotopyCategory.quotient _ _).obj (K⟦n⟧)`; `HomotopyCategory.shift_quotient_obj` is the
-lemma that crosses, and it has to be used rather than `rfl`.
+* `CochainComplex.KFlatBifunctor.kFlatQuotientCommShift` (and the left mirror): the homotopy
+  quotient from the K-flat complexes to the K-flat objects commutes with the shift.
+* `CochainComplex.KFlatBifunctor.kFlatQuotient_essSurj` (and the left mirror): it is
+  essentially surjective.
+* `CochainComplex.KFlatBifunctor.kFlatQuotientCompQIso_commShift`: the bridge
+  `kFlatQuotient ⋙ kFlatQ ≅ kFlatComplexQ` is shift-compatible.
 
 ## References
 
@@ -91,20 +51,20 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
 
 /-! ### The shift on the K-flat complexes -/
 
-/-- **A shift of a K-flat cochain complex is K-flat.**  This is
+/-- A shift of a K-flat cochain complex is K-flat.  This is
 `kFlatObjects_isStableUnderShift` at the homotopy class of the complex, crossed back along
 `HomotopyCategory.shift_quotient_obj`. -/
 instance kFlatComplexes_isStableUnderShift : (kFlatComplexes F).IsStableUnderShift ℤ where
-  isStableUnderShiftBy n := ⟨fun K hK => by
+  isStableUnderShiftBy n := ⟨fun K hK ↦ by
     have h := (kFlatObjects F).le_shift n
       ((HomotopyCategory.quotient B (ComplexShape.up ℤ)).obj K) hK
     rw [ObjectProperty.prop_shift_iff, HomotopyCategory.shift_quotient_obj] at h
     exact h⟩
 
-/-- **A shift of a left K-flat cochain complex is left K-flat**, the mirror in the first
+/-- A shift of a left K-flat cochain complex is left K-flat, the mirror in the first
 variable of `F`. -/
 instance kFlatComplexesLeft_isStableUnderShift : (kFlatComplexesLeft F).IsStableUnderShift ℤ where
-  isStableUnderShiftBy n := ⟨fun K hK => by
+  isStableUnderShiftBy n := ⟨fun K hK ↦ by
     have h := (kFlatObjectsLeft F).le_shift n
       ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K) hK
     rw [ObjectProperty.prop_shift_iff, HomotopyCategory.shift_quotient_obj] at h
@@ -112,21 +72,22 @@ instance kFlatComplexesLeft_isStableUnderShift : (kFlatComplexesLeft F).IsStable
 
 /-! ### The homotopy quotient from the K-flat complexes to the K-flat objects -/
 
-/-- **The homotopy quotient from the K-flat complexes to the K-flat objects commutes with the
-shift.**  It is `CategoryTheory.ObjectProperty.lift` of the inclusion followed by the homotopy
+/-- The homotopy quotient from the K-flat complexes to the K-flat objects commutes with the
+shift.  It is `CategoryTheory.ObjectProperty.lift` of the inclusion followed by the homotopy
 quotient, and `CategoryTheory.Functor.CommShift.ofComp` transports the datum of that composite
 through the fully faithful inclusion of the K-flat objects.  Seated by name: the `hF`
 side-condition argument of `CategoryTheory.ObjectProperty.lift` blocks the keyed match on
 Mathlib's instance. -/
 @[instance_reducible]
-def kFlatQuotient_commShift : (kFlatQuotient F).CommShift ℤ :=
+def kFlatQuotientCommShift : (kFlatQuotient F).CommShift ℤ :=
   Functor.CommShift.ofComp ((kFlatObjects F).liftCompιIso
     ((kFlatComplexes F).ι ⋙ HomotopyCategory.quotient B (ComplexShape.up ℤ))
     (fun K ↦ K.2)) ℤ
 
-/-- The mirror of `kFlatQuotient_commShift` in the first variable of `F`. -/
+/-- The functor from the left K-flat complexes to the left K-flat objects of `K(A)` commutes with
+the shift. -/
 @[instance_reducible]
-def kFlatQuotientLeft_commShift : (kFlatQuotientLeft F).CommShift ℤ :=
+def kFlatQuotientLeftCommShift : (kFlatQuotientLeft F).CommShift ℤ :=
   Functor.CommShift.ofComp ((kFlatObjectsLeft F).liftCompιIso
     ((kFlatComplexesLeft F).ι ⋙ HomotopyCategory.quotient A (ComplexShape.up ℤ))
     (fun K ↦ K.2)) ℤ
@@ -135,18 +96,19 @@ def kFlatQuotientLeft_commShift : (kFlatQuotientLeft F).CommShift ℤ :=
 objects with the inclusion of the K-flat complexes composed with the homotopy quotient is
 shift-compatible, by `CategoryTheory.Functor.CommShift.ofComp_compatibility`. -/
 theorem kFlatQuotientCompι_commShift :
-    letI := kFlatQuotient_commShift F
+    letI := kFlatQuotientCommShift F
     NatTrans.CommShift ((kFlatObjects F).liftCompιIso
       ((kFlatComplexes F).ι ⋙ HomotopyCategory.quotient B (ComplexShape.up ℤ))
       (fun K ↦ K.2)).hom ℤ :=
   Functor.CommShift.ofComp_compatibility _ _
 
-/-- **The homotopy quotient from the K-flat complexes to the K-flat objects is essentially
-surjective**, by `kFlatQuotient_obj_objAs`. -/
+/-- The homotopy quotient from the K-flat complexes to the K-flat objects is essentially
+surjective. -/
 instance kFlatQuotient_essSurj : (kFlatQuotient F).EssSurj where
   mem_essImage M := ⟨⟨M.obj.as, M.property⟩, ⟨Iso.refl _⟩⟩
 
-/-- The mirror of `kFlatQuotient_essSurj` in the first variable of `F`. -/
+/-- The functor from the left K-flat complexes to the left K-flat objects of `K(A)` is essentially
+surjective. -/
 instance kFlatQuotientLeft_essSurj : (kFlatQuotientLeft F).EssSurj where
   mem_essImage M := ⟨⟨M.obj.as, M.property⟩, ⟨Iso.refl _⟩⟩
 
@@ -178,14 +140,14 @@ theorem kFlatQuotientCompQIsoAssoc_eq :
   simp [kFlatQuotientCompQIsoAssoc, kFlatQuotientCompQIso, h]
 
 omit [HasDerivedCategory A] [HasDerivedCategory D] in
-/-- **The bridge `kFlatQuotient ⋙ kFlatQ ≅ kFlatComplexQ` is shift-compatible.**  Each of the
+/-- The bridge `kFlatQuotient ⋙ kFlatQ ≅ kFlatComplexQ` is shift-compatible.  Each of the
 four factors of `kFlatQuotientCompQIsoAssoc` is: the two associators by
 `CategoryTheory.NatTrans.CommShift.associator`, the lift comparison by
 `kFlatQuotientCompι_commShift`, and `DerivedCategory.quotientCompQhIso` by Mathlib. -/
 theorem kFlatQuotientCompQIso_commShift :
-    letI := kFlatQuotient_commShift F
+    letI := kFlatQuotientCommShift F
     NatTrans.CommShift (kFlatQuotientCompQIso F).hom ℤ := by
-  let := kFlatQuotient_commShift F
+  let := kFlatQuotientCommShift F
   let := kFlatQuotientCompι_commShift F
   let : NatTrans.CommShift (kFlatQuotientCompQIsoAssoc F).hom ℤ := by
     unfold kFlatQuotientCompQIsoAssoc
@@ -194,7 +156,5 @@ theorem kFlatQuotientCompQIso_commShift :
   exact NatTrans.commShift_of_eq (congrArg Iso.hom (kFlatQuotientCompQIsoAssoc_eq F).symm)
 
 end CochainComplex.KFlatBifunctor
-
-end
 
 end

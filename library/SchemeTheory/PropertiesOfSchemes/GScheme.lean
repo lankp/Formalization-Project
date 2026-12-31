@@ -2,52 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/GScheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.RingTheory.Localization.LocalizationLocalization
-public import Mathlib.Tactic.TFAE
 public import Preliminaries.MoreOnAlgebra.GRing.EssFiniteType
-public import Preliminaries.MoreOnAlgebra.GRing.Henselization
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PropertiesOfSchemes.NoetherianClosedPoints
+public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
 
 /-!
 # G-schemes
 
-A scheme is a G-scheme if every point has an affine open neighbourhood whose ring of sections is
-a G-ring. Equivalently the scheme is locally Noetherian and the map from each local ring to its
-completion is regular, and it suffices to check this at the closed points. Equivalently again,
-the ring of sections is a G-ring on every affine open, or on the members of one affine open
-covering, or the scheme has an open covering by G-schemes; and every open subscheme of a
-G-scheme is a G-scheme.
-
 ## Main definitions
 
-* `AlgebraicGeometry.IsGScheme`: the predicate that a scheme is a G-scheme.
+* `AlgebraicGeometry.IsGScheme`: every point has an affine open neighbourhood whose ring of
+  functions is a G-ring
 
 ## Main results
 
-* `AlgebraicGeometry.isGScheme_tfae`: the characterizations of a G-scheme by its local rings.
-* `AlgebraicGeometry.isGScheme_tfae_cover`: the characterizations by affine opens and by open
-  coverings.
-* `AlgebraicGeometry.IsGScheme.restrict`: every open subscheme of a G-scheme is a G-scheme.
-
-## Implementation notes
-
-The local ring at `x` is `X.presheaf.stalk x`, its completion is the adic completion
-`AdicCompletion (IsLocalRing.maximalIdeal _) _`, and closed points are
-`TopologicalSpace.closedPoints X`. A covering is a family of opens whose supremum is `⊤`.
-
-All characterizations are proved against the pivot condition "locally Noetherian and every local
-ring is a G-ring". For a Noetherian local ring, being a G-ring is the regularity of the map to its
-completion (`isGRing_iff_isRegularRingHom_completion`). Passing from closed points to all points
-uses that every point of a locally Noetherian scheme specializes to a closed point
-(`exists_specializes_closedPoint`) and that a localization of a G-ring is a G-ring
-(`isGRing_of_essFiniteType`, Tag 07PV); the source cites Tag 07PT here, which is the same
-statement for a local ring.
+* `AlgebraicGeometry.isGScheme_tfae`: a scheme is a G-scheme if and only if it is locally Noetherian
+  and the maps from its local rings to their completions are regular; closed points suffice.
+* `AlgebraicGeometry.isGScheme_tfae_cover`: characterizations by affine opens and open covers
+* `AlgebraicGeometry.IsGScheme.restrict`: an open subscheme of a G-scheme is a G-scheme.
 
 ## References
 
@@ -64,13 +40,13 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A scheme is a G-scheme if every point has an affine open neighbourhood whose ring of
-sections is a G-ring. -/
+/-- A scheme is a G-scheme if every point has an affine open neighbourhood whose ring of functions
+is a G-ring. -/
 @[stacks 0HA3]
-public def IsGScheme (X : Scheme.{u}) : Prop :=
+def IsGScheme (X : Scheme.{u}) : Prop :=
   ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧ IsGRing Γ(X, U)
 
-/-- The G-ring property is invariant under ring isomorphisms. -/
+/-- A ring isomorphic to a G-ring is a G-ring. -/
 private lemma isGRing_of_ringEquiv' {A B : Type u} [CommRing A] [CommRing B] (e : A ≃+* B)
     (hA : IsGRing A) : IsGRing B := by
   let := e.toRingHom.toAlgebra
@@ -80,8 +56,8 @@ private lemma isGRing_of_ringEquiv' {A B : Type u} [CommRing A] [CommRing B] (e 
   have : Algebra.EssFiniteType A B := inferInstance
   exact isGRing_of_essFiniteType hA
 
-/-- If the ring of sections on an affine open is a G-ring, then so is the local ring at each of
-its points. -/
+/-- If the ring of functions on an affine open is a G-ring, then so are the local rings at its
+points. -/
 private lemma isGRing_stalk_of_affine {X : Scheme.{u}} (U : X.affineOpens)
     (hU : IsGRing Γ(X, U)) {x : X} (hxU : x ∈ U.val) :
     IsGRing (X.presheaf.stalk x) := by
@@ -91,8 +67,8 @@ private lemma isGRing_stalk_of_affine {X : Scheme.{u}} (U : X.affineOpens)
     Algebra.EssFiniteType.of_isLocalization _ (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
   exact isGRing_of_essFiniteType hU
 
-/-- If every local ring of a locally Noetherian scheme is a G-ring, then so is the ring of
-sections on every affine open. -/
+/-- If the local rings of a locally Noetherian scheme are G-rings, then so is the ring of functions
+on every affine open. -/
 private lemma isGRing_affine_of_stalk (X : Scheme.{u}) [IsLocallyNoetherian X]
     (hX : ∀ x : X, IsGRing (X.presheaf.stalk x)) (U : X.affineOpens) : IsGRing Γ(X, U) := by
   have : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian U
@@ -111,8 +87,29 @@ private lemma isGRing_affine_of_stalk (X : Scheme.{u}) [IsLocallyNoetherian X]
   have : IsNoetherianRing (Localization.AtPrime p) := hG.1
   exact (isGRing_iff_isRegularRingHom_completion (Localization.AtPrime p)).mp hG
 
-/-- On a locally Noetherian scheme, if the local ring at `y` is a G-ring, then so is the local
-ring at every generalization `x` of `y`: it is a localization of the local ring at `y`. -/
+/-- If `p ≤ q` are prime ideals and the localization at `q` is a G-ring, then so is that at `p`. -/
+private lemma isGRing_localization_of_le {R : Type u} [CommRing R] {p q : Ideal R} [p.IsPrime]
+    [q.IsPrime] (hpq : p ≤ q) (hq : IsGRing (Localization.AtPrime q)) :
+    IsGRing (Localization.AtPrime p) := by
+  let S := Localization.AtPrime q
+  have hdisj : Disjoint (q.primeCompl : Set R) p :=
+    Set.disjoint_left.mpr fun _ ha hpa ↦ ha (hpq hpa)
+  let P : Ideal S := p.map (algebraMap R S)
+  have : P.IsPrime := IsLocalization.isPrime_of_isPrime_disjoint q.primeCompl S p ‹_› hdisj
+  have hP : P.under R = p := IsLocalization.under_map_of_isPrime_disjoint q.primeCompl S ‹_› hdisj
+  let T := Localization.AtPrime P
+  have : Algebra.EssFiniteType S T := Algebra.EssFiniteType.of_isLocalization T P.primeCompl
+  have hloc : IsLocalization.AtPrime T (P.under R) :=
+    IsLocalization.isLocalization_isLocalization_atPrime_isLocalization q.primeCompl T P
+  have hM : (P.under R).primeCompl = p.primeCompl := by
+    ext a
+    rw [Ideal.mem_primeCompl_iff, Ideal.mem_primeCompl_iff, hP]
+  have : IsLocalization p.primeCompl T := hM ▸ hloc
+  exact isGRing_of_ringEquiv' (IsLocalization.algEquiv p.primeCompl T _).toRingEquiv
+    (isGRing_of_essFiniteType hq)
+
+/-- On a locally Noetherian scheme, if the local ring at `y` is a G-ring, then so is that at every
+generalization of `y`. -/
 private lemma isGRing_stalk_of_specializes (X : Scheme.{u}) [IsLocallyNoetherian X] {x y : X}
     (hxy : x ⤳ y) (hy : IsGRing (X.presheaf.stalk y)) : IsGRing (X.presheaf.stalk x) := by
   obtain ⟨V, hyV⟩ : ∃ V : X.affineOpens, y ∈ V.val := by
@@ -126,34 +123,17 @@ private lemma isGRing_stalk_of_specializes (X : Scheme.{u}) [IsLocallyNoetherian
     change V.2.isoSpec.hom ⟨x, hxV⟩ ⤳ V.2.isoSpec.hom ⟨y, hyV⟩
     exact V.2.isoSpec.hom.base.hom.map_specializes
       (Topology.IsInducing.subtypeVal.specializes_iff.mp hxy)
-  let S := Localization.AtPrime py
   let := X.presheaf.algebra_section_stalk ⟨y, hyV⟩
   have := V.2.isLocalization_stalk ⟨y, hyV⟩
-  have hS : IsGRing S := isGRing_of_ringEquiv'
-    ((IsLocalization.algEquiv py.primeCompl S (X.presheaf.stalk y)).toRingEquiv).symm hy
-  have hdisj : Disjoint (py.primeCompl : Set Γ(X, V)) px :=
-    Set.disjoint_left.mpr fun _ ha hpa ↦ ha (hpxy hpa)
-  let P : Ideal S := px.map (algebraMap Γ(X, V) S)
-  have : P.IsPrime :=
-    IsLocalization.isPrime_of_isPrime_disjoint py.primeCompl S px inferInstance hdisj
-  have hP : P.under Γ(X, V) = px :=
-    IsLocalization.under_map_of_isPrime_disjoint py.primeCompl S inferInstance hdisj
-  let T := Localization.AtPrime P
-  have : Algebra.EssFiniteType S T := Algebra.EssFiniteType.of_isLocalization T P.primeCompl
-  have hT : IsGRing T := isGRing_of_essFiniteType hS
-  have hloc : IsLocalization.AtPrime T (P.under Γ(X, V)) :=
-    IsLocalization.isLocalization_isLocalization_atPrime_isLocalization py.primeCompl T P
-  have hM : (P.under Γ(X, V)).primeCompl = px.primeCompl := by
-    ext a
-    rw [Ideal.mem_primeCompl_iff, Ideal.mem_primeCompl_iff, hP]
-  have hloc' : IsLocalization px.primeCompl T := hM ▸ hloc
   let := X.presheaf.algebra_section_stalk ⟨x, hxV⟩
   have := V.2.isLocalization_stalk ⟨x, hxV⟩
-  exact isGRing_of_ringEquiv'
-    (IsLocalization.algEquiv px.primeCompl T (X.presheaf.stalk x)).toRingEquiv hT
+  exact isGRing_of_ringEquiv' (IsLocalization.algEquiv px.primeCompl (Localization.AtPrime px)
+      (X.presheaf.stalk x)).toRingEquiv
+    (isGRing_localization_of_le hpxy (isGRing_of_ringEquiv' (IsLocalization.algEquiv py.primeCompl
+      (Localization.AtPrime py) (X.presheaf.stalk y)).toRingEquiv.symm hy))
 
-/-- The pivot condition: a scheme is a G-scheme if and only if it is locally Noetherian and all
-of its local rings are G-rings. -/
+/-- A scheme is a G-scheme if and only if it is locally Noetherian and its local rings are
+G-rings. -/
 private lemma isGScheme_iff_stalk (X : Scheme.{u}) :
     IsGScheme X ↔ IsLocallyNoetherian X ∧ ∀ x : X, IsGRing (X.presheaf.stalk x) := by
   classical
@@ -168,18 +148,17 @@ private lemma isGScheme_iff_stalk (X : Scheme.{u}) :
       rw [← Opens.mem_iSup, iSup_affineOpens_eq_top]; trivial
     exact ⟨U, hxU, isGRing_affine_of_stalk X hstalk U⟩
 
-/-- A scheme is a G-scheme if and only if it is locally Noetherian and the map from each local
-ring to its completion is regular, if and only if it is locally Noetherian and the map from the
-local ring at each closed point to its completion is regular. -/
+/-- A scheme is a G-scheme if and only if it is locally Noetherian and the map from each local ring
+to its completion is regular; it suffices to ask this at closed points. -/
 @[stacks 0HA4]
 theorem isGScheme_tfae (X : Scheme.{u}) :
     List.TFAE [
       IsGScheme X,
       IsLocallyNoetherian X ∧ ∀ x : X,
-        IsRegularRingHom (algebraMap (X.presheaf.stalk x)
+        RingHom.IsRegular (algebraMap (X.presheaf.stalk x)
           (AdicCompletion (maximalIdeal (X.presheaf.stalk x)) (X.presheaf.stalk x))),
       IsLocallyNoetherian X ∧ ∀ x : X, x ∈ closedPoints X →
-        IsRegularRingHom (algebraMap (X.presheaf.stalk x)
+        RingHom.IsRegular (algebraMap (X.presheaf.stalk x)
           (AdicCompletion (maximalIdeal (X.presheaf.stalk x)) (X.presheaf.stalk x)))] := by
   tfae_have 1 → 2 := by
     intro h
@@ -195,22 +174,21 @@ theorem isGScheme_tfae (X : Scheme.{u}) :
       ((isGRing_iff_isRegularRingHom_completion (X.presheaf.stalk y)).mpr (hclosed y hyclosed))
   tfae_finish
 
-section Cover
-
-/-- The local ring of an open subscheme at a point is the local ring of the ambient scheme at
-that point, so the one is a G-ring exactly when the other is. -/
+/-- The local ring at a point of an open subscheme is a G-ring if and only if that of the scheme
+is. -/
 private lemma isGRing_restrict_stalk_iff {X : Scheme.{u}} (U : X.Opens) (x : U) :
     IsGRing (U.toScheme.presheaf.stalk x) ↔ IsGRing (X.presheaf.stalk x.1) :=
   ⟨isGRing_of_ringEquiv' (U.stalkIso x).commRingCatIsoToRingEquiv,
     isGRing_of_ringEquiv' (U.stalkIso x).commRingCatIsoToRingEquiv.symm⟩
 
-/-- Every open subscheme of a scheme satisfying the pivot condition satisfies it. -/
+/-- An open subscheme of a locally Noetherian scheme whose local rings are G-rings is a G-scheme. -/
 private lemma isGScheme_restrict_of_stalk {X : Scheme.{u}} [IsLocallyNoetherian X]
     (hstalk : ∀ x : X, IsGRing (X.presheaf.stalk x)) (U : X.Opens) : IsGScheme U.toScheme :=
   (isGScheme_iff_stalk U.toScheme).mpr
     ⟨inferInstance, fun x ↦ (isGRing_restrict_stalk_iff U x).mpr (hstalk x.1)⟩
 
-/-- The G-ring property of every affine coordinate ring is the pivot condition. -/
+/-- The rings of functions on all affine opens are G-rings if and only if the scheme is locally
+Noetherian and its local rings are G-rings. -/
 private lemma forall_affineOpen_isGRing_iff (X : Scheme.{u}) :
     (∀ U : X.affineOpens, IsGRing Γ(X, U)) ↔
       IsLocallyNoetherian X ∧ ∀ x : X, IsGRing (X.presheaf.stalk x) := by
@@ -220,8 +198,8 @@ private lemma forall_affineOpen_isGRing_iff (X : Scheme.{u}) :
     rw [← Opens.mem_iSup, iSup_affineOpens_eq_top]; trivial
   exact ⟨U, hxU, h U⟩
 
-/-- The G-ring property of the coordinate rings of one affine open covering is the pivot
-condition. -/
+/-- There is an affine open cover whose rings of functions are G-rings if and only if the scheme is
+locally Noetherian and its local rings are G-rings. -/
 private lemma exists_affine_cover_isGRing_iff (X : Scheme.{u}) :
     (∃ (I : Type u) (U : I → X.affineOpens),
         (⨆ i, (U i).val) = ⊤ ∧ ∀ i, IsGRing Γ(X, U i)) ↔
@@ -235,7 +213,8 @@ private lemma exists_affine_cover_isGRing_iff (X : Scheme.{u}) :
   · rintro ⟨_, hstalk⟩
     exact ⟨X.affineOpens, id, iSup_affineOpens_eq_top X, isGRing_affine_of_stalk X hstalk⟩
 
-/-- Having an open covering by G-schemes is the pivot condition. -/
+/-- There is an open cover by G-schemes if and only if the scheme is locally Noetherian and its
+local rings are G-rings. -/
 private lemma exists_open_cover_isGScheme_iff (X : Scheme.{u}) :
     (∃ (I : Type u) (U : I → X.Opens),
         (⨆ i, U i) = ⊤ ∧ ∀ i, IsGScheme (U i).toScheme) ↔
@@ -253,9 +232,8 @@ private lemma exists_open_cover_isGScheme_iff (X : Scheme.{u}) :
     exact ⟨X.affineOpens, fun U ↦ (U : X.Opens), iSup_affineOpens_eq_top X,
       fun U ↦ isGScheme_restrict_of_stalk hstalk U⟩
 
-/-- A scheme is a G-scheme if and only if the ring of sections on every affine open is a G-ring,
-if and only if it is a G-ring on the members of one affine open covering, if and only if the
-scheme has an open covering by open subschemes which are G-schemes. -/
+/-- A scheme is a G-scheme if and only if the rings of functions on all affine opens are G-rings, or
+on the members of one affine open cover, or it has an open cover by G-schemes. -/
 @[stacks 0HA5 "equivalent conditions (1)–(4)"]
 theorem isGScheme_tfae_cover (X : Scheme.{u}) :
     List.TFAE [
@@ -276,13 +254,11 @@ theorem isGScheme_tfae_cover (X : Scheme.{u}) :
   · exact exists_open_cover_isGScheme_iff X
   · cases hP
 
-/-- Every open subscheme of a G-scheme is a G-scheme. -/
+/-- An open subscheme of a G-scheme is a G-scheme. -/
 @[stacks 0HA5 "open subschemes"]
 theorem IsGScheme.restrict {X : Scheme.{u}} (hX : IsGScheme X) (U : X.Opens) :
     IsGScheme U.toScheme := by
   obtain ⟨_, hstalk⟩ := (isGScheme_iff_stalk X).mp hX
   exact isGScheme_restrict_of_stalk hstalk U
-
-end Cover
 
 end AlgebraicGeometry

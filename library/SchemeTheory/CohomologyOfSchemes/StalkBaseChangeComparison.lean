@@ -2,62 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FormalFunctions/StalkBaseChangeComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.CohomologyOfSchemes.InfinitesimalBaseIdealSections
-public import SchemeTheory.CohomologyOfSchemes.PushforwardStalkBaseChange
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
+public import SchemeTheory.MorphismsOfSchemes.AffinePushforwardStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.Normalization.TotalFractionRing
+public import SchemeTheory.Schemes.Pullback.StalkFromSpecStalk
 
 /-!
-# The canonical comparison from the stalk to the base change is an isomorphism
+# The stalk of a direct image and base change
 
-`library/SchemeTheory/CohomologyOfSchemes/InfinitesimalBaseIdealSections.lean` builds the
-canonical ring map
-
-  `DCAG.FormalFunctions.stalkBaseChangeRestrictHom f y : (f_* 𝒪_X)_y ⟶ Γ(X', 𝒪_{X'})`,
-  `X' = X ×_Y Spec 𝒪_{Y,y}`,
-
-out of the pullbacks of functions defined near `y`, and shows that every canonical restriction
-map `(f_* 𝒪_X)_y ⟶ Γ(X_n, 𝒪)` to an infinitesimal neighbourhood of the fibre factors through it.
-`library/SchemeTheory/CohomologyOfSchemes/PushforwardStalkBaseChange.lean` proves, for `f`
-quasi-compact and quasi-separated, that the two sides are isomorphic by an isomorphism with the
-same normalisation on germs.
-
-This file puts the two together: **the canonical map itself is bijective**. Both facts are
-needed — an unnamed isomorphism of the two sides would not let a statement about
-`stalkBaseChangeRestrictHom` be transported, and the factorization of the restriction maps is
-stated in terms of that map and no other.
+Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of schemes, `y ∈ Y` and
+`X' = X ×_Y Spec 𝒪_{Y,y}`.  The homomorphism `(f_* 𝒪_X)_y ⟶ Γ(X', 𝒪)` is an isomorphism: for an
+affine open neighbourhood `U` of `y` both rings are the localization of the functions on `f⁻¹(U)` at
+the functions on `U` that do not vanish at `y`.
 
 ## Main results
 
-* `DCAG.FormalFunctions.bijective_stalkBaseChangeRestrictHom` — the canonical map
-  `(f_* 𝒪_X)_y ⟶ Γ(X ×_Y Spec 𝒪_{Y,y}, 𝒪)` is bijective for `f` quasi-compact and
-  quasi-separated. This is [Stacks, Tag 02KH] part (1) at `i = 0` for the flat morphism
-  `Spec 𝒪_{Y,y} ⟶ Y`, in the shape the theorem on formal functions consumes it.
-* `DCAG.FormalFunctions.isIso_stalkBaseChangeRestrictHom` — the same as an `IsIso` instance.
-
-## Implementation notes
-
-The proof is the only thing a normalisation is for. Writing `e` for the isomorphism of
-`PushforwardStalkBaseChange.lean` and `θ` for the canonical map, both normalisations say what
-happens to a germ, so `e ∘ θ` is the identity on germs; every element of the stalk is a germ
-(`DCAG.FormalFunctions.exists_pushforwardStalkGerm_eq`), so `e ∘ θ = id`, and since `e` is
-already bijective so is `θ`.
-
-The two statements of "the base change lies over `f ⁻¹ᵁ U`" —
-`DCAG.FormalFunctions.top_le_preimage_stalkBaseChangeι` and
-`DCAG.FormalFunctions.top_le_preimage_pullbackFst` — are the same proposition about the same
-morphism, proved twice; `Scheme.Hom.appLE` does not depend on which proof is supplied, so the
-two spellings of the pullback of a section agree definitionally.
+* `isLocalization_stalkBaseChange`: the functions on `X'` as a localization.
+* `bijective_stalkBaseChangeRestrictHom`: the isomorphism.
 
 ## References
 
-* [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
-* [Stacks Project, Tag 02OD](https://stacks.math.columbia.edu/tag/02OD)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01XJ, 02KH, 02OD
 -/
 
-@[expose] public noncomputable section
+@[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
@@ -67,28 +40,83 @@ namespace DCAG.FormalFunctions
 
 variable {X Y : Scheme.{u}}
 
-/-- **The canonical map `(f_* 𝒪_X)_y ⟶ Γ(X ×_Y Spec 𝒪_{Y,y}, 𝒪)` is bijective.** This is
-degree-zero flat base change along `Spec 𝒪_{Y,y} ⟶ Y`, [Stacks, Tag 02KH] part (1) at `i = 0`,
-for the canonical comparison and not merely as an abstract isomorphism of the two sides. -/
-public theorem bijective_stalkBaseChangeRestrictHom (f : X ⟶ Y) [QuasiCompact f]
-    [QuasiSeparated f] (y : Y) : Function.Bijective (stalkBaseChangeRestrictHom f y).hom := by
-  let := pullbackFromSpecStalkAlgebra f y
-  obtain ⟨e, he⟩ := exists_linearEquiv_pushforwardStalk_appTop_pullback f y
-  have hcomp : ∀ a : pushforwardStalkModule f y,
-      e ((stalkBaseChangeRestrictHom f y).hom a) = a := by
-    intro a
-    obtain ⟨U, hy, s, rfl⟩ := exists_pushforwardStalkGerm_eq f y a
-    rw [stalkBaseChangeRestrictHom_germ]
-    exact he U hy s
-  refine ⟨fun a b hab => ?_, fun a => ?_⟩
-  · rw [← hcomp a, ← hcomp b, hab]
-  · exact ⟨e a, e.injective (hcomp (e a))⟩
+/-- For an affine open neighbourhood `U` of `y` the functions on `X' = X ×_Y Spec 𝒪_{Y,y}` are the
+pushout of the functions on `f⁻¹(U)` and on `Spec 𝒪_{Y,y}` over those on `U`. -/
+theorem isPushout_appLE_stalkBaseChange (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f] (y : Y)
+    {U : Y.Opens} (hU : IsAffineOpen U) (hy : y ∈ U) :
+    IsPushout (f.app U)
+      ((Y.fromSpecStalk y).appLE U ⊤ (le_preimage_fromSpecStalk_of_mem y U hy))
+      ((stalkBaseChangeι f y).appLE (f ⁻¹ᵁ U) ⊤ (top_le_preimage_stalkBaseChangeι f y U hy))
+      ((stalkBaseChangeStructure f y).appLE ⊤ ⊤ le_top) := by
+  have H : IsPullback (stalkBaseChangeι f y) (stalkBaseChangeStructure f y) f
+      (Y.fromSpecStalk y) := IsPullback.of_hasPullback f (Y.fromSpecStalk y)
+  have hUST : (⊤ : (Spec (Y.presheaf.stalk y)).Opens) ≤ Y.fromSpecStalk y ⁻¹ᵁ U :=
+    le_preimage_fromSpecStalk_of_mem y U hy
+  have hUY : (⊤ : (stalkBaseChange f y).Opens) =
+      stalkBaseChangeι f y ⁻¹ᵁ (f ⁻¹ᵁ U) ⊓ stalkBaseChangeStructure f y ⁻¹ᵁ ⊤ :=
+    le_antisymm (le_inf (top_le_preimage_stalkBaseChangeι f y U hy) le_top) le_top
+  have : Flat (Y.fromSpecStalk y) := flat_fromSpecStalk Y y
+  have h := (isIso_pushoutSection_iff H hUST (le_refl (f ⁻¹ᵁ U)) hUY).mp
+    (isIso_pushoutSection_of_isQuasiSeparated_of_flat_right H hUST le_rfl hUY hU
+      (isAffineOpen_top _) (f.isCompact_preimage hU.isCompact)
+      (f.isQuasiSeparated_preimage hU.isQuasiSeparated))
+  rwa [Scheme.Hom.appLE_eq_app] at h
 
-/-- `DCAG.FormalFunctions.bijective_stalkBaseChangeRestrictHom`, as an instance. -/
-public instance isIso_stalkBaseChangeRestrictHom (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f]
+/-- For an affine open neighbourhood `U` of `y` the functions on `X' = X ×_Y Spec 𝒪_{Y,y}` are the
+localization of the functions on `f⁻¹(U)` at the functions on `U` that do not vanish at `y`. -/
+theorem isLocalization_stalkBaseChange (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f] (y : Y)
+    {U : Y.Opens} (hU : IsAffineOpen U) (hy : y ∈ U) :
+    letI : Algebra Γ(X, f ⁻¹ᵁ U) Γ(stalkBaseChange f y, ⊤) :=
+      ((stalkBaseChangeι f y).appLE (f ⁻¹ᵁ U) ⊤
+        (top_le_preimage_stalkBaseChangeι f y U hy)).hom.toAlgebra
+    IsLocalization ((hU.primeIdealOf ⟨y, hy⟩).asIdeal.primeCompl.map (f.app U).hom)
+      Γ(stalkBaseChange f y, ⊤) := by
+  have hP := isPushout_appLE_stalkBaseChange f y hU hy
+  let : Algebra Γ(Y, U) Γ(X, f ⁻¹ᵁ U) := (f.app U).hom.toAlgebra
+  let : Algebra Γ(Y, U) Γ(Spec (Y.presheaf.stalk y), ⊤) :=
+    ((Y.fromSpecStalk y).appLE U ⊤ (le_preimage_fromSpecStalk_of_mem y U hy)).hom.toAlgebra
+  let : Algebra Γ(X, f ⁻¹ᵁ U) Γ(stalkBaseChange f y, ⊤) :=
+    ((stalkBaseChangeι f y).appLE (f ⁻¹ᵁ U) ⊤
+      (top_le_preimage_stalkBaseChangeι f y U hy)).hom.toAlgebra
+  let : Algebra Γ(Spec (Y.presheaf.stalk y), ⊤) Γ(stalkBaseChange f y, ⊤) :=
+    ((stalkBaseChangeStructure f y).appLE ⊤ ⊤ le_top).hom.toAlgebra
+  let : Algebra Γ(Y, U) Γ(stalkBaseChange f y, ⊤) :=
+    ((algebraMap Γ(X, f ⁻¹ᵁ U) Γ(stalkBaseChange f y, ⊤)).comp (f.app U).hom).toAlgebra
+  have : IsScalarTower Γ(Y, U) Γ(X, f ⁻¹ᵁ U) Γ(stalkBaseChange f y, ⊤) :=
+    IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower Γ(Y, U) Γ(Spec (Y.presheaf.stalk y), ⊤) Γ(stalkBaseChange f y, ⊤) :=
+    IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom hP.w)
+  have : IsLocalization (hU.primeIdealOf ⟨y, hy⟩).asIdeal.primeCompl
+      Γ(Spec (Y.presheaf.stalk y), ⊤) := isLocalization_sections_fromSpecStalk y hU hy
+  exact (Algebra.isLocalization_iff_isPushout (hU.primeIdealOf ⟨y, hy⟩).asIdeal.primeCompl
+    Γ(Spec (Y.presheaf.stalk y), ⊤)).mpr (CommRingCat.isPushout_iff_isPushout.mp hP)
+
+/-- For a quasi-compact and quasi-separated morphism `f` the homomorphism `(f_* 𝒪_X)_y ⟶ Γ(X', 𝒪)`
+is bijective. -/
+theorem bijective_stalkBaseChangeRestrictHom (f : X ⟶ Y) [QuasiCompact f]
+    [QuasiSeparated f] (y : Y) : Function.Bijective (stalkBaseChangeRestrictHom f y).hom := by
+  obtain ⟨U, hU, hy, -⟩ := exists_isAffineOpen_mem_and_subset (TopologicalSpace.Opens.mem_top y)
+  let : Algebra Γ(X, f ⁻¹ᵁ U) Γ(stalkBaseChange f y, ⊤) :=
+    ((stalkBaseChangeι f y).appLE (f ⁻¹ᵁ U) ⊤
+      (top_le_preimage_stalkBaseChangeι f y U hy)).hom.toAlgebra
+  let : Algebra Γ(X, f ⁻¹ᵁ U) ((pushforwardStructurePresheaf f).stalk y) :=
+    ((pushforwardStructurePresheaf f).germ U y hy).hom.toAlgebra
+  let M := (hU.primeIdealOf ⟨y, hy⟩).asIdeal.primeCompl.map (f.app U).hom
+  have : IsLocalization M Γ(stalkBaseChange f y, ⊤) := isLocalization_stalkBaseChange f y hU hy
+  have : IsLocalization M ((pushforwardStructurePresheaf f).stalk y) :=
+    hU.isLocalization_pushforwardStalk f hy
+  let e := IsLocalization.algEquiv M ((pushforwardStructurePresheaf f).stalk y)
+    Γ(stalkBaseChange f y, ⊤)
+  have h : (stalkBaseChangeRestrictHom f y).hom = (e : _ →+* _) :=
+    IsLocalization.ringHom_ext M (RingHom.ext fun s ↦
+      (stalkBaseChangeRestrictHom_germ f y U hy s).trans (e.commutes s).symm)
+  rw [h]
+  exact e.bijective
+
+/-- For a quasi-compact and quasi-separated morphism `f` the homomorphism `(f_* 𝒪_X)_y ⟶ Γ(X', 𝒪)`
+is an isomorphism. -/
+instance isIso_stalkBaseChangeRestrictHom (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f]
     (y : Y) : IsIso (stalkBaseChangeRestrictHom f y) :=
   (ConcreteCategory.isIso_iff_bijective _).2 (bijective_stalkBaseChangeRestrictHom f y)
 
 end DCAG.FormalFunctions
-
-end

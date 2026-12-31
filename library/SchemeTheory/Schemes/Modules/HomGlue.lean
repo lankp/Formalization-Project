@@ -7,7 +7,7 @@ module
 
 public import Preliminaries.SheavesOnSpaces.ModuleHomGlue.TensorSheaf
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjLeftGradedTensorGlueHom
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjModuleBaseChangeIso
+public import SchemeTheory.ConstructionsOfSchemes.IsIsoRestrict
 
 /-!
 # The morphism of modules glued over an open cover

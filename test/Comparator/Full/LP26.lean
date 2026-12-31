@@ -33,8 +33,6 @@ open DCAG.WeakApproximability
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
@@ -62,7 +60,7 @@ theorem cor_weak_approx_spaces (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompa
       (HasCoproducts.{u} (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) ∧
         IsWeaklyApproximable.{u}
           (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)) ∧
-      (IsNoetherian B S hS B.contains_terminal X.1 →
+      (IsNoetherian B S hS X.1 →
         ∀ T : Set (points B S hS X.1), IsClosed T → _root_.IsCompact Tᶜ →
           DCAG.WeakApproximability.IsCoherent.{u}
             (quasicoherentDerivedSupportedOn X T).FullSubcategory) :=
@@ -145,7 +143,7 @@ theorem lem_characterize_T__c (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompac
     (ht : InPreferredClass.{u} t) :
     (∀ E, minusC t (fun D ↦ IsCompactObject.{u} D) E ↔
         (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E.obj.obj) ∧
-      (IsNoetherian B S hS B.contains_terminal X.1 → ∀ E,
+      (IsNoetherian B S hS X.1 → ∀ E,
         (minusC t (fun D ↦ IsCompactObject.{u} D) E ↔
           DerivedCategoryB.IsBoundedAbove E.obj.obj ∧ ∀ i : ℤ, SheafOfModules.IsCoherentOnSite
             ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj

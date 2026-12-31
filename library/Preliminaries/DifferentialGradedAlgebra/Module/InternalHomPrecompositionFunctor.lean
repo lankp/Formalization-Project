@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/InternalHomPrecompositionFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -23,19 +24,6 @@ homogeneous map `P → Q`, since the two act on opposite sides of a homogeneous 
 therefore a natural transformation of the internal hom functors of Tag 0FQQ, in the direction
 opposite to `f`: of the differential graded functors, and hence of the induced functors on the
 homotopy categories.
-
-## Implementation notes
-
-The internal hom functor is `DifferentialGradedModule.homDGFunctorData`, whose value at `P` is
-`DifferentialGradedModule.homModulePresentation A B N L P`; the identification is the `obj_eq`
-field of the data and holds by definitional unfolding, so no transport along it intervenes.
-Strict naturality is checked on homogeneous elements, where both composites are the triple
-composite of the homogeneous maps involved, and is transported to the homotopy categories by
-`DGCategory.DGNatTrans.onK`.
-
-Functoriality is proved at the level of the differential graded transformation, where the
-components are homomorphisms of differential graded modules rather than homotopy classes, so the
-two identities are equalities of homomorphisms and descend to the homotopy categories formally.
 
 ## References
 

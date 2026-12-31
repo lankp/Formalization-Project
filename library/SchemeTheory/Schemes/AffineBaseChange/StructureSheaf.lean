@@ -2,68 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineBaseChange/StructureSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
 public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.CohomologyOfSchemes.AffineBaseChange.Units
 public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
 
 /-!
-# The base-change morphism carries the structure sheaf to the structure sheaf
+# The structure morphism as a morphism of sheaves of modules
 
-For a commutative square of schemes
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-the base-change morphism `g^* f_* ⟶ f'_* (g')^*` of
-`DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans` is evaluated here at the
-**structure sheaf** of `X`, read as a module over itself. The answer is that it carries the
-structure morphism `f^♯` of `f` to the structure morphism `(f')^♯` of `f'`, the two inverse
-images of structure sheaves being identified with structure sheaves by
-`RingedSpaceModuleAdjunction.modulePullbackObjUnitIso`.
+For a morphism of schemes `f : X ⟶ S`, the structure morphism `𝒪_S ⟶ f_* 𝒪_X` corresponds under `f^*
+⊣ f_*` to the isomorphism `f^* 𝒪_S ≅ 𝒪_X`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.AffineBaseChange.structureUnitHom` — the structure morphism
-  `f^♯ : 𝒪_S ⟶ f_* 𝒪_X` as a morphism of sheaves of `𝒪_S`-modules, which is
-  `RingedSpaceModuleAdjunction.structureSheafModuleHom`, ascribed at the `Scheme.Modules`
-  spelling of the two categories.
-* `DCAG.AlgebraicGeometry.AffineBaseChange.pullbackUnitIso` — the identification
-  `f^* 𝒪_S ≅ 𝒪_X`, which is `RingedSpaceModuleAdjunction.modulePullbackObjUnitIso`, ascribed
-  the same way.
+* `DCAG.AlgebraicGeometry.AffineBaseChange.structureUnitHom`: `𝒪_S ⟶ f_* 𝒪_X`
+* `DCAG.AlgebraicGeometry.AffineBaseChange.pullbackUnitIso`: `f^* 𝒪_S ≅ 𝒪_X`
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.AffineBaseChange.homEquiv_pullbackUnitIso` — `f^♯` is the adjoint
-  transpose of `f^* 𝒪_S ≅ 𝒪_X`.
+* `DCAG.AlgebraicGeometry.AffineBaseChange.homEquiv_pullbackUnitIso`
+* `DCAG.AlgebraicGeometry.AffineBaseChange.homEquiv_baseChangeNatTrans`: the adjoint of the
+  base-change morphism of a commutative square
 
 ## Implementation notes
 
-The whole content is in `RingedSpaceModuleAdjunction`: there the structure morphism of a
-composite is the composite of the structure morphisms **by `rfl`**
-(`RingedSpaceModuleAdjunction.structureSheafModuleHom_comp`), because the direct image of
-sheaves of modules along a composite of morphisms of ringed spaces is definitionally the
-composite of the direct images. So no computation on sections is needed anywhere below: the
-proof of the main result is one application of the hom-set bijection of `g^* ⊣ g_*`, the
-characterising equation `..AffineBaseChange.unit_comp_pushforward_baseChangeNatTrans` of the
-mate, and that `rfl`. The affine statement of the last section is the one place where sections
-are computed: there the comparison of Tag 01I9 is characterised only by its effect on the
-canonical global sections, and the tilde--global-sections adjunction reduces a morphism out of
-`𝒪_{Spec R}` to an `R`-linear map out of `R`.
-
-`structureUnitHom` and `pullbackUnitIso` exist because of the clash the implementation notes
-of `Preliminaries.ModulesOnSites.Sheaf.PullbackStrictUnit` record: the index
-`DCAG.RingedSpace.structureRingSheaf X.toRingedSpace` and the index `X.ringCatSheaf` are
-equal by `rfl` and not syntactically, so a goal that applies a `Scheme.Modules` functor to an
-object spelled with the first is not type-correct at the `implicit` transparency level and
-every `rw`, `simp` and `subst` on it fails. The cure prescribed there is applied: both are
-`def`s with an **ascribed** type at the `Scheme.Modules` spelling, every statement below is
-written with them, and the crossing happens inside a proof given by `:=`.
+The definitions are those of `RingedSpaceModuleAdjunction` with their types written in
+`Scheme.Modules`.  The two spellings of the ring sheaf, `structureSheafRing X.toRingedSpace` and
+`X.ringCatSheaf`, are equal by `rfl` only, and `rw` and `simp` fail where they meet.
 
 ## References
 
@@ -87,22 +59,17 @@ section StructureUnit
 
 variable {X S : Scheme.{u}}
 
-/-- The structure sheaf of a scheme, read as a module over itself and ascribed at the
-`AlgebraicGeometry.Scheme.Modules` spelling of the category it lives in. -/
+/-- The structure sheaf of a scheme as a module over itself. -/
 def unitObj (X : Scheme.{u}) : X.Modules :=
   SheafOfModules.unit (structureSheafRing X.toRingedSpace)
 
-/-- The structure morphism `f^♯ : 𝒪_S ⟶ f_* 𝒪_X` of a morphism of schemes, read as a morphism
-of sheaves of `𝒪_S`-modules between the two structure sheaves regarded as modules over
-themselves. This is `RingedSpaceModuleAdjunction.structureSheafModuleHom`, ascribed at the
-`Scheme.Modules` spelling of the two categories. -/
+/-- The structure morphism `𝒪_S ⟶ h_* 𝒪_X` of a morphism of schemes, as a morphism of
+`𝒪_S`-modules. -/
 def structureUnitHom (h : X ⟶ S) :
     unitObj S ⟶ (Scheme.Modules.pushforward h).obj (unitObj X) :=
   structureSheafModuleHom h.toLRSHom.toShHom
 
-/-- The identification `f^* 𝒪_S ≅ 𝒪_X`, which is
-`RingedSpaceModuleAdjunction.modulePullbackObjUnitIso`, ascribed at the `Scheme.Modules`
-spelling. -/
+/-- The isomorphism `h^* 𝒪_S ≅ 𝒪_X`. -/
 def pullbackUnitIso (h : X ⟶ S) :
     (Scheme.Modules.pullback h).obj (unitObj S) ≅ unitObj X :=
   modulePullbackObjUnitIso h.toLRSHom.toShHom
@@ -121,7 +88,7 @@ theorem pullbackUnitIso_inv (h : X ⟶ S) :
     (pullbackUnitIso h).inv = (modulePullbackObjUnitIso h.toLRSHom.toShHom).inv :=
   rfl
 
-/-- **The structure morphism is the adjoint transpose of `f^* 𝒪_S ≅ 𝒪_X`.** -/
+/-- The structure morphism is the adjoint of `h^* 𝒪_S ≅ 𝒪_X`. -/
 theorem homEquiv_pullbackUnitIso (h : X ⟶ S) :
     (Scheme.Modules.pullbackPushforwardAdjunction h).homEquiv _ _ (pullbackUnitIso h).hom =
       structureUnitHom h :=
@@ -145,8 +112,8 @@ section BaseChange
 
 variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
 
-/-- Fusing the unit of `(g')^* ⊣ (g')_*` with the direct image of `(g')^* 𝒪_X ≅ 𝒪_{X'}` inside
-the direct image along `f`: the result is the direct image of the structure morphism of `g'`. -/
+/-- The direct image along `f` of the unit of `(g')^* ⊣ (g')_*` at `𝒪_X`, followed by that of
+`(g')^* 𝒪_X ≅ 𝒪_{X'}`, is the direct image of the structure morphism of `g'`. -/
 theorem map_unit_comp_map_map_pullbackUnitIso (w : g' ≫ f = f' ≫ g) :
     (Scheme.Modules.pushforward f).map
           ((Scheme.Modules.pullbackPushforwardAdjunction g').unit.app (unitObj X)) ≫
@@ -157,12 +124,12 @@ theorem map_unit_comp_map_map_pullbackUnitIso (w : g' ≫ f = f' ≫ g) :
         (AffinePushforward.pushforwardSquareIso w).hom.app (unitObj X') :=
   (Category.assoc _ _ _).symm.trans
     (congrArg
-      (fun u => u ≫ (AffinePushforward.pushforwardSquareIso w).hom.app (unitObj X'))
+      (fun u ↦ u ≫ (AffinePushforward.pushforwardSquareIso w).hom.app (unitObj X'))
       ((Functor.map_comp _ _ _).symm.trans
-        (congrArg (fun u => (Scheme.Modules.pushforward f).map u)
+        (congrArg (fun u ↦ (Scheme.Modules.pushforward f).map u)
           (unit_comp_map_pullbackUnitIso g'))))
 
-/-- The adjoint transpose of the base-change morphism. -/
+/-- The adjoint of the base-change morphism of a commutative square. -/
 theorem homEquiv_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) (F : X.Modules) :
     (Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _
         ((AffinePushforward.baseChangeNatTrans w).app F) =
@@ -177,5 +144,3 @@ theorem homEquiv_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) (F : X.Modules) :
 end BaseChange
 
 end DCAG.AlgebraicGeometry.AffineBaseChange
-
-end

@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleCoveringFamily
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.OpenRestriction
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.Pushouts.DerivedPushoutEtaleBaseChange
@@ -49,8 +51,6 @@ namespace DCAG.AlgebraicSpace
 
 universe u v
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 

@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+import Preliminaries.Tags.EgaSgaAttribute
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.Algebra.Homology.SingleHomology
@@ -19,7 +20,6 @@ public import Mathlib.CategoryTheory.Localization.LocallySmall
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Homology
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Triangle
 import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Characterizations of pseudo-coherence
@@ -42,22 +42,6 @@ Pseudo-coherence is moreover a two-out-of-three property along a distinguished t
   the three objects of a distinguished triangle gives pseudo-coherence of the third,
   Stacks 064V.
 
-## Implementation notes
-
-Complexes are represented by objects of the derived category, so a quasi-isomorphism of
-complexes becomes an isomorphism in `D(R)` and vanishing of cohomology becomes
-`CategoryTheory.Limits.IsZero` of the corresponding homology object. The characterization is
-proved first in a common ambient universe containing both the ring and the module carriers, so
-that finite free complements fit; the all-degree and prescribed-bound forms then transport to a
-smaller module universe along a coefficient ring equivalence when the ring is small, and use
-vanishing otherwise. The derived category over the isomorphic ring is then read in the model
-transported from the given model of `D(R)` along the coefficient equivalence.
-
-This module also collects the elementary pseudo-coherence API shared by the criteria proved in
-`Preliminaries.MoreOnAlgebra.PseudoCoherent.Module` and
-`DCAG.Homology.PseudoCoherent.Summand`: transport along isomorphisms, weakening in the
-degree, the zero-complex witness, and the single-degree witnesses.
-
 ## References
 
 * [Stacks Project, Tag 064U](https://stacks.math.columbia.edu/tag/064U)
@@ -66,9 +50,6 @@ degree, the zero-complex witness, and the single-degree witnesses.
 
 @[expose] public section
 
--- Needed so that the mapping-cone and single-complex normalisations below close by `rfl`.
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open scoped ZeroObject
 
@@ -76,10 +57,7 @@ namespace DCAG.PseudoCoherence
 
 universe u v u' w wD wE uC vC uD vD
 
-/-! ### Elementary API
-
-Transport along isomorphisms, weakening in the degree, and the two basic witnesses: the zero
-complex and a complex concentrated in a single degree. -/
+/-! ### Elementary API -/
 
 /-- Pseudo-coherence depends only on the isomorphism class of the object in `D(R)`. -/
 theorem IsPseudoCoherent.ofIso {R : Type u} [Ring R] [HasDerivedCategory (ModuleCat.{v} R)]
@@ -94,7 +72,7 @@ theorem IsPseudoCoherentFrom.mono {R : Type u} [Ring R] [HasDerivedCategory (Mod
     {K : DerivedCategory (ModuleCat.{v} R)} {m n : ℤ}
     (hK : IsPseudoCoherentFrom K m) (hmn : m ≤ n) : IsPseudoCoherentFrom K n := by
   obtain ⟨E, hE, α, hi, he⟩ := hK
-  refine ⟨E, hE, α, fun i h => hi i (lt_of_le_of_lt hmn h), ?_⟩
+  refine ⟨E, hE, α, fun i h ↦ hi i (lt_of_le_of_lt hmn h), ?_⟩
   rcases hmn.eq_or_lt with rfl | h
   · exact he
   · have := hi n h
@@ -129,14 +107,14 @@ theorem IsModulePseudoCoherentFrom.ofIso {R : Type u} [Ring R]
     [HasDerivedCategory (ModuleCat.{v} R)] {M N : ModuleCat.{v} R}
     (e : M ≅ N) (m : ℤ) (hM : IsModulePseudoCoherentFrom (R := R) M m) :
     IsModulePseudoCoherentFrom (R := R) N m :=
-  IsPseudoCoherentFrom.ofIso hM ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).mapIso e)
+  IsPseudoCoherentFrom.of_iso hM ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).mapIso e)
 
 /-- A zero module is `m`-pseudo-coherent for every `m`. -/
 theorem isModulePseudoCoherentFrom_of_isZero {R : Type u} [Ring R]
     [HasDerivedCategory (ModuleCat.{v} R)] (M : ModuleCat.{v} R)
     (hM : IsZero M) (m : ℤ) : IsModulePseudoCoherentFrom (R := R) M m :=
   isPseudoCoherentFrom_of_homology_isZero
-    ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj M) m fun i _ =>
+    ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj M) m fun i _ ↦
       (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map_isZero
         ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).map_isZero hM)
 
@@ -197,8 +175,8 @@ theorem isPseudoCoherentFrom_single {R : Type u} [Ring R]
     (hM : IsModulePseudoCoherentFrom (R := R) M (m - d)) :
     IsPseudoCoherentFrom ((DerivedCategory.singleFunctor (ModuleCat.{v} R) d).obj M) m := by
   have h := IsPseudoCoherentFrom.shift hM (-d)
-  exact IsPseudoCoherentFrom.ofIso (by simpa using h)
-    (((DerivedCategory.singleFunctors (ModuleCat.{v} R)).shiftIso (-d) d 0 (by omega)).app M)
+  exact IsPseudoCoherentFrom.of_iso (by simpa using h)
+    (((DerivedCategory.singleFunctors (ModuleCat.{v} R)).shiftIso (-d) d 0 (by lia)).app M)
 
 /-! ### Transport along exact functors and along coefficient equivalences -/
 
@@ -226,6 +204,42 @@ noncomputable def mapDerivedCategoryHomologyIso
         (DerivedCategory.homologyFunctorFactors _ n) ≪≫ e ≪≫
       Functor.isoWhiskerRight (DerivedCategory.homologyFunctorFactors _ n).symm F)
 
+/-- An exact functor that keeps finite free modules keeps `m`-pseudo-coherence. -/
+private theorem isPseudoCoherentFrom_mapDerivedCategory_of_finite_free {R : Type u} {A : Type u'}
+    [Ring R] [Ring A] [HasDerivedCategory (ModuleCat R)] [HasDerivedCategory (ModuleCat A)]
+    {F : ModuleCat.{v} R ⥤ ModuleCat.{w} A} [F.Additive] [PreservesFiniteLimits F]
+    [PreservesFiniteColimits F]
+    (hF : ∀ M : ModuleCat.{v} R, Module.Finite R M → Module.Free R M → Module.Finite A (F.obj M) ∧
+      Module.Free A (F.obj M)) {K : DerivedCategory (ModuleCat.{v} R)} :
+    ∀ m : ℤ, IsPseudoCoherentFrom K m → IsPseudoCoherentFrom (F.mapDerivedCategory.obj K) m := by
+  intro m ⟨E, hE, α, hiso, hepi⟩
+  let E' := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj E
+  have hE' : IsBoundedFiniteFree E' := by
+    obtain ⟨a, ha⟩ := hE.lowerBound
+    obtain ⟨b, hb⟩ := hE.upperBound
+    have := ha
+    have := hb
+    exact ⟨⟨a, inferInstance⟩, ⟨b, inferInstance⟩,
+      fun i ↦ hF (E.X i) (hE.finiteFree i).1 (hE.finiteFree i).2⟩
+  let α' := F.mapDerivedCategoryFactors.inv.app E ≫ F.mapDerivedCategory.map α
+  have hmap (i : ℤ) :
+      (DerivedCategory.homologyFunctor (ModuleCat.{w} A) i).map
+        (F.mapDerivedCategory.map α) =
+      (mapDerivedCategoryHomologyIso F i).hom.app _ ≫
+        F.map ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map α) ≫
+        (mapDerivedCategoryHomologyIso F i).inv.app _ := by
+    simpa using (NatIso.naturality_2 (mapDerivedCategoryHomologyIso F i) α).symm
+  refine ⟨E', hE', α', ?_, ?_⟩
+  · intro i hi
+    have := hiso i hi
+    dsimp only [α']
+    rw [Functor.map_comp, hmap]
+    infer_instance
+  · have := hepi
+    dsimp only [α']
+    rw [Functor.map_comp, hmap]
+    infer_instance
+
 /-- An exact functor that preserves finite free modules preserves both forms of
 pseudo-coherence. The module universes of the source and target are independent. -/
 theorem exactFunctor_preserves_pseudoCoherent
@@ -240,40 +254,14 @@ theorem exactFunctor_preserves_pseudoCoherent
       IsPseudoCoherentFrom (F.mapDerivedCategory.obj K) m) ∧
     (IsPseudoCoherent K → IsPseudoCoherent (F.mapDerivedCategory.obj K)) := by
   have hfrom : ∀ m : ℤ, IsPseudoCoherentFrom K m →
-      IsPseudoCoherentFrom (F.mapDerivedCategory.obj K) m := by
-    intro m ⟨E, hE, α, hiso, hepi⟩
-    let E' := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj E
-    have hE' : IsBoundedFiniteFree E' := by
-      obtain ⟨a, ha⟩ := hE.lowerBound
-      obtain ⟨b, hb⟩ := hE.upperBound
-      have := ha
-      have := hb
-      exact ⟨⟨a, inferInstance⟩, ⟨b, inferInstance⟩,
-        fun i ↦ hF (E.X i) (hE.finiteFree i).1 (hE.finiteFree i).2⟩
-    let α' := F.mapDerivedCategoryFactors.inv.app E ≫ F.mapDerivedCategory.map α
-    have hmap (i : ℤ) :
-        (DerivedCategory.homologyFunctor (ModuleCat.{w} A) i).map
-          (F.mapDerivedCategory.map α) =
-        (mapDerivedCategoryHomologyIso F i).hom.app _ ≫
-          F.map ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map α) ≫
-          (mapDerivedCategoryHomologyIso F i).inv.app _ := by
-      simpa using (NatIso.naturality_2 (mapDerivedCategoryHomologyIso F i) α).symm
-    refine ⟨E', hE', α', ?_, ?_⟩
-    · intro i hi
-      have := hiso i hi
-      dsimp only [α']
-      rw [Functor.map_comp, hmap]
-      infer_instance
-    · have := hepi
-      dsimp only [α']
-      rw [Functor.map_comp, hmap]
-      infer_instance
+      IsPseudoCoherentFrom (F.mapDerivedCategory.obj K) m :=
+        isPseudoCoherentFrom_mapDerivedCategory_of_finite_free hF
   refine ⟨hfrom, ?_⟩
   rintro ⟨E, hE, ⟨e⟩⟩
   obtain ⟨b, hb⟩ := hE.upperBound
   have := hb
   exact ⟨(F.mapHomologicalComplex (ComplexShape.up ℤ)).obj E,
-    ⟨⟨b, inferInstance⟩, fun i => hF (E.X i) (hE.finiteFree i).1 (hE.finiteFree i).2⟩,
+    ⟨⟨b, inferInstance⟩, fun i ↦ hF (E.X i) (hE.finiteFree i).1 (hE.finiteFree i).2⟩,
     ⟨(F.mapDerivedCategoryFactors.app E).symm ≪≫ F.mapDerivedCategory.mapIso e⟩⟩
 
 /-- Changing coefficients along a ring isomorphism preserves finite free modules, without
@@ -287,8 +275,8 @@ theorem restrictScalars_finiteFree {R : Type u} {S : Type u'} [Ring R] [Ring S]
   let : RingHomInvPair e.symm.toRingHom e.toRingHom := RingHomInvPair.of_ringEquiv e.symm
   let l : LinearEquiv (σ' := e.symm.toRingHom) e.toRingHom
       ((ModuleCat.restrictScalars.{v} e.toRingHom).obj M) M :=
-    { toFun := id, invFun := id, left_inv := fun _ => rfl, right_inv := fun _ => rfl,
-      map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
+    { toFun := id, invFun := id, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
+      map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
   exact ⟨(l.toLinearMap.finite_iff_of_bijective l.bijective).mpr inferInstance,
     Module.Free.of_equiv l.symm⟩
 
@@ -319,12 +307,12 @@ private lemma isLocalization_coefficientInverse_Q
     (HomologicalComplex.quasiIso (ModuleCat.{v} R) (ComplexShape.up ℤ)) _ _
     ((ModuleCat.restrictScalarsEquivalenceOfRingEquiv e :
       ModuleCat.{v} R ≌ ModuleCat.{v} S).mapHomologicalComplex (ComplexShape.up ℤ))
-    (fun _ _ f (_ : QuasiIso f) => MorphismProperty.le_isoClosure _ _
+    (fun _ _ f (_ : QuasiIso f) ↦ MorphismProperty.le_isoClosure _ _
       ((HomologicalComplex.mem_quasiIso_iff _).2 (show QuasiIso
         (((ModuleCat.restrictScalarsEquivalenceOfRingEquiv e :
           ModuleCat.{v} R ≌ ModuleCat.{v} S).functor.mapHomologicalComplex
             (ComplexShape.up ℤ)).map f) from inferInstance)))
-    (fun _ _ g (_ : QuasiIso g) => Localization.inverts DerivedCategory.Q _ _
+    (fun _ _ g (_ : QuasiIso g) ↦ Localization.inverts DerivedCategory.Q _ _
       ((HomologicalComplex.mem_quasiIso_iff _).2 (show QuasiIso
         (((ModuleCat.restrictScalarsEquivalenceOfRingEquiv e :
           ModuleCat.{v} R ≌ ModuleCat.{v} S).inverse.mapHomologicalComplex
@@ -369,7 +357,7 @@ private noncomputable def restrictScalarsDerivedUnitIso
     DerivedCategory.Q.mapIso (E.unitIso.app P).symm ≪≫ k
 
 /-- Coefficient ring equivalences preserve and reflect both forms of pseudo-coherence at a
-fixed carrier universe. This is a genuine equivalence, including when the ring is larger. -/
+fixed carrier universe. -/
 theorem pseudoCoherent_iff_of_ringEquiv
     {R : Type u} {S : Type u'} [Ring R] [Ring S]
     [HasDerivedCategory (ModuleCat.{v} R)] [HasDerivedCategory (ModuleCat.{v} S)] (e : S ≃+* R)
@@ -380,12 +368,12 @@ theorem pseudoCoherent_iff_of_ringEquiv
       ((coefficientRestriction.{u, v, u'} e).mapDerivedCategory.obj K)) := by
   let F := coefficientRestriction.{u, v, u'} e
   have hF := exactFunctor_preserves_pseudoCoherent F
-    (fun M _ _ => restrictScalars_finiteFree e M) K
+    (fun M _ _ ↦ restrictScalars_finiteFree e M) K
   have hG := exactFunctor_preserves_pseudoCoherent (coefficientRestriction.{u', v, u} e.symm)
-    (fun M _ _ => restrictScalars_finiteFree e.symm M) (F.mapDerivedCategory.obj K)
-  exact ⟨fun m => ⟨hF.1 m, fun h =>
-      IsPseudoCoherentFrom.ofIso (hG.1 m h) (restrictScalarsDerivedUnitIso e K)⟩,
-    ⟨hF.2, fun h => IsPseudoCoherent.ofIso (hG.2 h) (restrictScalarsDerivedUnitIso e K)⟩⟩
+    (fun M _ _ ↦ restrictScalars_finiteFree e.symm M) (F.mapDerivedCategory.obj K)
+  exact ⟨fun m ↦ ⟨hF.1 m, fun h ↦
+      IsPseudoCoherentFrom.of_iso (hG.1 m h) (restrictScalarsDerivedUnitIso e K)⟩,
+    ⟨hF.2, fun h ↦ IsPseudoCoherent.ofIso (hG.2 h) (restrictScalarsDerivedUnitIso e K)⟩⟩
 
 /-! ### The degenerate case of a ring too large for the module universe -/
 
@@ -406,7 +394,7 @@ theorem complex_isZero_of_not_small {R : Type u} [Ring R]
       exact hR (small_of_nontrivial_free (E.X i))
     exact ModuleCat.isZero_iff_subsingleton.mpr this
   rw [IsZero.iff_id_eq_zero]
-  exact HomologicalComplex.hom_ext _ _ fun i => (hz i).eq_of_src _ _
+  exact HomologicalComplex.hom_ext _ _ fun i ↦ (hz i).eq_of_src _ _
 
 /-- When the ring does not fit in the carrier universe, a bounded-above finite free complex is
 zero in `D(R)`. -/
@@ -414,7 +402,7 @@ private theorem isZero_Q_obj_of_not_small {R : Type u} [Ring R]
     [HasDerivedCategory (ModuleCat.{v} R)] (hR : ¬ Small.{v} R)
     {E : CochainComplex (ModuleCat.{v} R) ℤ} (hE : IsBoundedAboveFiniteFree E) :
     IsZero (DerivedCategory.Q.obj E) :=
-  DerivedCategory.Q.map_isZero (complex_isZero_of_not_small hR E fun i => (hE.finiteFree i).2)
+  DerivedCategory.Q.map_isZero (complex_isZero_of_not_small hR E fun i ↦ (hE.finiteFree i).2)
 
 /-- A zero object is pseudo-coherent and `m`-pseudo-coherent in every degree. -/
 theorem pseudoCoherent_of_isZero {R : Type u} [Ring R] [HasDerivedCategory (ModuleCat.{v} R)]
@@ -422,7 +410,7 @@ theorem pseudoCoherent_of_isZero {R : Type u} [Ring R] [HasDerivedCategory (Modu
     IsPseudoCoherent K ∧ ∀ m, IsPseudoCoherentFrom K m := by
   have hz := DerivedCategory.Q.map_isZero
     (isZero_zero (CochainComplex (ModuleCat.{v} R) ℤ))
-  refine ⟨⟨0, ⟨⟨0, inferInstance⟩, finite_free_zero_X⟩, ⟨hz.iso hK⟩⟩, fun m => ?_⟩
+  refine ⟨⟨0, ⟨⟨0, inferInstance⟩, finite_free_zero_X⟩, ⟨hz.iso hK⟩⟩, fun m ↦ ?_⟩
   refine ⟨0, ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩, finite_free_zero_X⟩, (hz.iso hK).hom, ?_, ?_⟩
   · intro i _
     infer_instance
@@ -439,14 +427,10 @@ theorem finiteProjectiveRepresentative_of_pseudoCoherent
       (∀ i, Module.Finite R (P.X i) ∧ Module.Projective R (P.X i)) ∧
       Nonempty (DerivedCategory.Q.obj P ≅ K) := by
   obtain ⟨P, hP, e⟩ := hK
-  exact ⟨P, hP.upperBound, fun i =>
+  exact ⟨P, hP.upperBound, fun i ↦
     ⟨(hP.finiteFree i).1, let := (hP.finiteFree i).2; inferInstance⟩, e⟩
 
-/-! ### Building finite free resolutions
-
-The heart of Stacks 064U: a complex all of whose finite free approximations have finite cone
-cohomology admits a genuine finite free representative, obtained as the colimit of a sequence
-of approximations each extending the previous one one degree further down. -/
+/-! ### Building finite free resolutions -/
 
 /-- Pseudo-coherence implies `m`-pseudo-coherence for every `m`: truncate a bounded-above
 finite free representative brutally at `m`. -/
@@ -512,7 +496,7 @@ lemma homotopic_of_Q_map_eq
 
 /-- An object concentrated in degrees `≤ n` with finite top cohomology is approximated in
 degree `n` by a finite free module placed in degree `n`. -/
-private lemma exists_finiteFree_top_approximation
+theorem exists_finiteFree_top_approximation
     {R : Type u} [Ring R] [HasDerivedCategory (ModuleCat.{v} R)] [Small.{v} R]
     (K : DerivedCategory (ModuleCat.{v} R)) (n : ℤ) [K.IsLE n]
     [Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).obj K)] :
@@ -525,25 +509,25 @@ private lemma exists_finiteFree_top_approximation
   let e := DerivedCategory.Q.objObjPreimageIso K
   let eh : (DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).obj K ≅ L.homology n :=
     (DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).mapIso e.symm ≪≫
-    (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n).app L
+      (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n).app L
   obtain ⟨P, hfin, hfree, p, hp⟩ := exists_finite_free_epi
     ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).obj K)
-  have : Epi (p ≫ eh.hom) := by infer_instance
   obtain ⟨φ, hφ⟩ := exists_hom_from_single_of_projective L n P (p ≫ eh.hom)
-  let E := (CochainComplex.singleFunctor (ModuleCat.{v} R) n).obj P
-  refine ⟨E, isBoundedFiniteFree_single P n, inferInstance, inferInstance,
+  refine ⟨(CochainComplex.singleFunctor (ModuleCat.{v} R) n).obj P,
+    isBoundedFiniteFree_single P n, inferInstance, inferInstance,
     DerivedCategory.Q.map φ ≫ e.hom, ?_, ?_⟩
   · intro i hi
-    exact (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj E) n i hi).isIso
+    exact (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj
+        ((CochainComplex.singleFunctor (ModuleCat.{v} R) n).obj P)) n i hi).isIso
       (DerivedCategory.isZero_of_isLE K n i hi) _
   · rw [Functor.map_comp]
     have heq : (DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).map
         (DerivedCategory.Q.map φ) =
-      (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n).hom.app E ≫
-        HomologicalComplex.homologyMap φ n ≫
-          (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n).inv.app L := by
-      simpa using (NatIso.naturality_2
-        (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n) φ).symm
+      (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n).hom.app _ ≫
+        (HomologicalComplex.homologyFunctor (ModuleCat.{v} R) (ComplexShape.up ℤ) n).map φ ≫
+          (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n).inv.app L :=
+      (NatIso.naturality_2 (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n) φ).symm
+    have : Epi ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).map φ) := hφ
     rw [heq]
     infer_instance
 
@@ -558,7 +542,7 @@ lemma exists_chainMap_lift_under
     ∃ β : F ⟶ K, ι ≫ β = α ∧ DerivedCategory.Q.map β = ψ := by
   obtain ⟨β, hβ⟩ := exists_chainMap_of_isKProjective F K ψ
   obtain ⟨h⟩ := homotopic_of_Q_map_eq (ι ≫ β) α (by simpa [hβ] using hψ)
-  let c := Homotopy.nullHomotopicMap (fun i j => r i ≫ h.hom i j)
+  let c := Homotopy.nullHomotopicMap (fun i j ↦ r i ≫ h.hom i j)
   have hc : ι ≫ c = ι ≫ β - α := by
     rw [Homotopy.sub_eq_nullHomotopicMap h]
     simp only [c, Homotopy.comp_nullHomotopicMap, ← Category.assoc, hr, Category.id_comp]
@@ -567,8 +551,8 @@ lemma exists_chainMap_lift_under
     abel
   · have hcz : DerivedCategory.Q.map c = 0 := by
       simpa using DerivedCategory.Q_map_eq_of_homotopy C
-        (Homotopy.nullHomotopy (fun i j => r i ≫ h.hom i j)
-          (fun i j hij => by rw [h.zero i j hij, HasZeroMorphisms.comp_zero]))
+        (Homotopy.nullHomotopy (fun i j ↦ r i ≫ h.hom i j)
+          (fun i j hij ↦ by rw [h.zero i j hij, HasZeroMorphisms.comp_zero]))
     simp [hβ, hcz]
 
 /-- The mapping cone of `γ : P ⟶ E` is strictly `≥ n` when `P` is strictly `≥ n₁` with
@@ -611,12 +595,47 @@ lemma boundedFiniteFree_mappingCone
   obtain ⟨a', ha'⟩ := hP.upperBound
   obtain ⟨b', hb'⟩ := hE.upperBound
   refine ⟨⟨min (a - 1) b, isStrictlyGE_mappingCone γ a b _⟩,
-    ⟨max (a' - 1) b', isStrictlyLE_mappingCone γ a' b' _⟩, fun i => ?_⟩
+    ⟨max (a' - 1) b', isStrictlyLE_mappingCone γ a' b' _⟩, fun i ↦ ?_⟩
   obtain ⟨hPf, hPfr⟩ := hP.finiteFree (i + 1)
   obtain ⟨hEf, hEfr⟩ := hE.finiteFree i
   obtain ⟨e⟩ := nonempty_mappingCone_X_linearEquiv γ i
   have := Module.Free.prod R (P.X (i + 1)) (E.X i)
   exact ⟨Module.Finite.equiv e.symm, Module.Free.of_equiv e.symm⟩
+
+/-- The inclusion into the cone is an isomorphism in the degrees at least `n`. -/
+private theorem inr_f_isIso_of_le {R : Type u} [Ring R] {E : CochainComplex (ModuleCat.{v} R) ℤ}
+    {n : ℤ} {P : CochainComplex (ModuleCat R) ℤ} (hPle : P.IsStrictlyLE n) (δ : P ⟶ E) (i : ℤ)
+    (hi : n ≤ i) : IsIso ((CochainComplex.mappingCone.inr δ).f i) := by
+  let r := (CochainComplex.mappingCone.snd δ).v i i (add_zero i)
+  refine ⟨r, CochainComplex.mappingCone.inr_f_snd_v δ i, ?_⟩
+  have hz := P.isZero_of_isStrictlyLE n (i + 1) (by lia)
+  have hh := CochainComplex.mappingCone.id_X δ i (i + 1) rfl
+  have hzero : (CochainComplex.mappingCone.fst δ).1.v i (i + 1) rfl = 0 :=
+    hz.eq_of_tgt _ _
+  simpa only [hzero, HasZeroMorphisms.zero_comp, zero_add] using hh
+
+/-- Let `φ` be a map of distinguished triangles that is an isomorphism on the second objects. If it
+is an isomorphism in cohomology above degree `n` and an epimorphism in degree `n` on the first
+objects, then it is so one degree lower on the third objects. -/
+private theorem isIso_and_epi_homology_map_hom₃ {R : Type u} [Ring R]
+    [HasDerivedCategory (ModuleCat.{v} R)] {S T : Triangle (DerivedCategory (ModuleCat.{v} R))}
+    (hS : S ∈ distTriang _) (hT : T ∈ distTriang _) (φ : S ⟶ T) [IsIso φ.hom₂] {n : ℤ}
+    (hiso : ∀ i, n < i → IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map φ.hom₁))
+    (hepi : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).map φ.hom₁)) :
+    (∀ i, n - 1 < i → IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map φ.hom₃)) ∧
+      Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) (n - 1)).map φ.hom₃) := by
+  refine ⟨fun i hi ↦ ?_, ?_⟩
+  · have : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map φ.hom₁) := by
+      rcases (show n ≤ i by lia).eq_or_lt with rfl | h
+      · exact hepi
+      · have := hiso i h
+        infer_instance
+    exact _root_.PseudoCoherence.isIso_homology_of_triangleMorphism hS hT φ i this inferInstance
+      (hiso (i + 1) (by lia)) inferInstance
+  · refine _root_.PseudoCoherence.epi_homology_of_triangleMorphism hS hT φ (n - 1) inferInstance ?_
+      inferInstance
+    rw [sub_add_cancel]
+    exact hepi
 
 /-- The inductive step: a finite free approximation accurate in degrees `≥ n` extends, through
 a degreewise split inclusion, to one accurate in degrees `≥ n - 1`. -/
@@ -644,7 +663,7 @@ private lemma exists_next_approximation
   have hC : T₀.obj₃.IsLE (n - 1) :=
     DerivedCategory.triangle_obj₃_isLE_of_approximation T₀ hT₀ n hiso hepi
   have hCn : T.obj₁.IsLE n :=
-    DerivedCategory.TStructure.t.isLE_shift T₀.obj₃ (n - 1) (-1) n (by omega)
+    DerivedCategory.TStructure.t.isLE_shift T₀.obj₃ (n - 1) (-1) n (by lia)
   have hfinite : Module.Finite R
       ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).obj T.obj₁) := hfin hCn
   obtain ⟨P, hP, hPge, hPle, g, hgiso, hgepi⟩ := exists_finiteFree_top_approximation T.obj₁ n
@@ -656,50 +675,16 @@ private lemma exists_next_approximation
   have := isKProjective_of_boundedFiniteFree hF
   let S := DerivedCategory.Q.mapTriangle.obj (CochainComplex.mappingCone.triangle δ)
   have hS : S ∈ distTriang _ := DerivedCategory.mappingCone_triangle_distinguished δ
-  have hsq : S.mor₁ ≫ 𝟙 _ = g ≫ T.mor₁ := by
-    change DerivedCategory.Q.map δ ≫ 𝟙 _ = _
-    simpa using hδ
+  have hsq : S.mor₁ ≫ 𝟙 _ = g ≫ T.mor₁ := (Category.comp_id _).trans hδ
   obtain ⟨ψ, hψ₁, hψ₂⟩ := complete_distinguished_triangle_morphism S T hS hT g (𝟙 _) hsq
   let φ : S ⟶ T := Triangle.homMk _ _ g (𝟙 _) ψ hsq hψ₁ hψ₂
-  let ι := CochainComplex.mappingCone.inr δ
-  obtain ⟨β, hβ, hQβ⟩ := exists_chainMap_lift_under ι
-    (fun i => (CochainComplex.mappingCone.snd δ).v i i (add_zero i))
-    (fun i => CochainComplex.mappingCone.inr_f_snd_v δ i) α ψ (by
-      change DerivedCategory.Q.map ι ≫ ψ = 𝟙 _ ≫ DerivedCategory.Q.map α at hψ₁
-      simpa only [Category.id_comp] using hψ₁)
-  refine ⟨F, ι, β, hF, ?_, ?_, hβ, ?_, ?_, ?_⟩
-  · exact isStrictlyGE_mappingCone δ n n (n - 1)
-  · exact isStrictlyLE_mappingCone δ n b b
-  · intro i hi
-    let r := (CochainComplex.mappingCone.snd δ).v i i (add_zero i)
-    refine ⟨r, CochainComplex.mappingCone.inr_f_snd_v δ i, ?_⟩
-    have hz := P.isZero_of_isStrictlyLE n (i + 1) (by omega)
-    have hh := CochainComplex.mappingCone.id_X δ i (i + 1) rfl
-    have hzero : (CochainComplex.mappingCone.fst δ).1.v i (i + 1) rfl = 0 :=
-      hz.eq_of_tgt _ _
-    simpa only [hzero, HasZeroMorphisms.zero_comp, zero_add] using hh
-  · intro i hi
-    rw [hQβ]
-    apply _root_.PseudoCoherence.isIso_homology_of_triangleMorphism hS hT φ i
-    · change Epi ((DerivedCategory.homologyFunctor _ i).map g)
-      rcases (show n ≤ i by omega).eq_or_lt with rfl | h
-      · exact hgepi
-      · have := hgiso i h
-        infer_instance
-    · change IsIso ((DerivedCategory.homologyFunctor _ i).map (𝟙 _))
-      infer_instance
-    · exact hgiso (i + 1) (by omega)
-    · change Mono ((DerivedCategory.homologyFunctor _ (i + 1)).map (𝟙 _))
-      infer_instance
-  · rw [hQβ]
-    apply _root_.PseudoCoherence.epi_homology_of_triangleMorphism hS hT φ (n - 1)
-    · change Epi ((DerivedCategory.homologyFunctor _ (n - 1)).map (𝟙 _))
-      infer_instance
-    · change Epi ((DerivedCategory.homologyFunctor _ (n - 1 + 1)).map g)
-      rw [sub_add_cancel]
-      exact hgepi
-    · change Mono ((DerivedCategory.homologyFunctor _ (n - 1 + 1)).map (𝟙 _))
-      infer_instance
+  have : IsIso φ.hom₂ := IsIso.id _
+  obtain ⟨β, hβ, hQβ⟩ := exists_chainMap_lift_under (CochainComplex.mappingCone.inr δ)
+    (fun i ↦ (CochainComplex.mappingCone.snd δ).v i i (add_zero i))
+    (fun i ↦ CochainComplex.mappingCone.inr_f_snd_v δ i) α ψ (hψ₁.trans (Category.id_comp _))
+  exact ⟨F, CochainComplex.mappingCone.inr δ, β, hF, isStrictlyGE_mappingCone δ n n (n - 1),
+    isStrictlyLE_mappingCone δ n b b, hβ, inr_f_isIso_of_le hPle δ,
+    hQβ ▸ isIso_and_epi_homology_map_hom₃ hS hT φ hgiso hgepi⟩
 
 /-- A finite free approximation of `K` which is bounded in `[n, b]` and accurate in degrees
 `≥ n`. -/
@@ -760,6 +745,101 @@ private abbrev HasFiniteConeHomology {R : Type u} [Ring R] [HasDerivedCategory (
       Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).obj
         ((DerivedCategory.Q.obj (CochainComplex.mappingCone α))⟦(-1 : ℤ)⟧))
 
+/-- A map of complexes with isomorphisms in the degrees `i - 1`, `i` and `i + 1` is an isomorphism
+in cohomology in degree `i`. -/
+private theorem isIso_homology_map_Q_map {R : Type u} [Ring R]
+    [HasDerivedCategory (ModuleCat.{v} R)] {E F : CochainComplex (ModuleCat.{v} R) ℤ} (f : E ⟶ F)
+    (i : ℤ) [IsIso (f.f (i - 1))] [IsIso (f.f i)] [IsIso (f.f (i + 1))] :
+    IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
+      (DerivedCategory.Q.map f)) := by
+  change IsIso ((DerivedCategory.Q ⋙ DerivedCategory.homologyFunctor _ i).map _)
+  rw [NatIso.isIso_map_iff (DerivedCategory.homologyFunctorFactors _ i)]
+  exact (quasiIsoAt_iff_isIso_homologyMap _ _).mp (quasiIsoAt_of_isIso_components f i)
+
+/-- The zero complex approximates a complex with vanishing cohomology above `b`. -/
+private theorem nonempty_finiteFreeApproximation {R : Type u} [Ring R]
+    [HasDerivedCategory (ModuleCat.{v} R)] {K : CochainComplex (ModuleCat.{v} R) ℤ} {b n : ℤ}
+    (hn : b < n) (hvan : ∀ i, b < i → IsZero
+      ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj (DerivedCategory.Q.obj K))) :
+    Nonempty (FiniteFreeApproximation K b n) := by
+  have hiso (i : ℤ) (hi : b < i) : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
+      (DerivedCategory.Q.map (0 : (0 : CochainComplex (ModuleCat.{v} R) ℤ) ⟶ K))) :=
+    ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map_isZero
+      (DerivedCategory.Q.map_isZero (isZero_zero _))).isIso (hvan i hi) _
+  have := hiso n hn
+  exact ⟨{
+    complex := 0
+    map := 0
+    finiteFree := ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩, finite_free_zero_X⟩
+    ge := inferInstance
+    le := inferInstance
+    iso := fun i hi ↦ hiso i (by lia)
+    epi := inferInstance }⟩
+
+/-- Each finite free approximation of `K` maps to one that is accurate in one degree more, by a map
+that is an isomorphism in the degrees at least `n`. -/
+private theorem FiniteFreeApproximation.exists_next {R : Type u} [Ring R]
+    [HasDerivedCategory (ModuleCat.{v} R)] [Small.{v} R] {K : CochainComplex (ModuleCat.{v} R) ℤ}
+    {b n m : ℤ} (hK : HasFiniteConeHomology K) (hn : n ≤ b + 1) (hm : m = n - 1)
+    (a : FiniteFreeApproximation K b n) :
+    ∃ (a' : FiniteFreeApproximation K b m) (f : a.complex ⟶ a'.complex),
+      f ≫ a'.map = a.map ∧ ∀ i, n ≤ i → IsIso (f.f i) := by
+  subst hm
+  have := a.ge
+  have := a.le
+  obtain ⟨F, f, β, hF, hge, hle, hcomm, hf, hi, he⟩ :=
+    exists_next_approximation a.finiteFree a.map n b hn a.iso a.epi
+      (hK a.complex a.finiteFree a.map _)
+  exact ⟨⟨F, β, hF, hge, hle, hi, he⟩, f, hcomm, hf⟩
+
+/-- A complex with finite cone cohomology that vanishes above `b` in cohomology has a sequence of
+finite free approximations, each accurate in one degree more and each unchanged where the preceding
+one is accurate. -/
+private theorem exists_seq_finiteFreeApproximation {R : Type u} [Ring R]
+    [HasDerivedCategory (ModuleCat.{v} R)] [Small.{v} R] {K : CochainComplex (ModuleCat.{v} R) ℤ}
+    {b : ℤ} (hK : HasFiniteConeHomology K)
+    (hvan : ∀ i, b < i → IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj
+      (DerivedCategory.Q.obj K))) :
+    ∃ (a : ∀ k : ℕ, FiniteFreeApproximation K b (b + 1 - k))
+      (f : ∀ k, (a k).complex ⟶ (a (k + 1)).complex),
+      (∀ k, f k ≫ (a (k + 1)).map = (a k).map) ∧
+        ∀ (k : ℕ) (i : ℤ), b + 1 - k ≤ i → IsIso ((f k).f i) := by
+  choose next f hcomm hf using fun (k : ℕ) (a : FiniteFreeApproximation K b (b + 1 - k)) ↦
+    a.exists_next (m := b + 1 - (k + 1 : ℕ)) hK (by lia) (by lia)
+  let a₀ : FiniteFreeApproximation K b (b + 1 - (0 : ℕ)) :=
+    (nonempty_finiteFreeApproximation (by lia) hvan).some
+  let a : ∀ k : ℕ, FiniteFreeApproximation K b (b + 1 - k) := Nat.rec a₀ (fun k x ↦ next k x)
+  exact ⟨a, fun k ↦ f k (a k), fun k ↦ hcomm k (a k), fun k ↦ hf k (a k)⟩
+
+/-- If `φ` is an isomorphism in the degrees around `i` and `φ ≫ ψ` induces an isomorphism on
+cohomology in degree `i`, so does `ψ`. -/
+private theorem isIso_homology_map_Q_map_of_comp {R : Type u} [Ring R]
+    [HasDerivedCategory (ModuleCat.{v} R)] {E F G : CochainComplex (ModuleCat.{v} R) ℤ}
+    (φ : E ⟶ F) (ψ : F ⟶ G) (i : ℤ) [IsIso (φ.f (i - 1))] [IsIso (φ.f i)] [IsIso (φ.f (i + 1))]
+    (h : IsIso ((DerivedCategory.homologyFunctor _ i).map (DerivedCategory.Q.map (φ ≫ ψ)))) :
+    IsIso ((DerivedCategory.homologyFunctor _ i).map (DerivedCategory.Q.map ψ)) := by
+  have := isIso_homology_map_Q_map φ i
+  rw [Functor.map_comp, Functor.map_comp] at h
+  exact IsIso.of_isIso_comp_left ((DerivedCategory.homologyFunctor _ i).map
+    (DerivedCategory.Q.map φ)) _
+
+/-- If the transition maps of a sequence of complexes are isomorphisms in degree `i` from `k` on,
+then so is the map of the `k`-th complex to the colimit. -/
+private theorem isIso_colimit_ι_ofSequence_f {R : Type u} [Ring R]
+    {E : ℕ → CochainComplex (ModuleCat.{v} R) ℤ} (f : ∀ k, E k ⟶ E (k + 1)) (k : ℕ) (i : ℤ)
+    (hf : ∀ j, k ≤ j → IsIso ((f j).f i)) :
+    IsIso ((colimit.ι (Functor.ofSequence f) k).f i) := by
+  have hstable : (Functor.ofSequence f ⋙ HomologicalComplex.eval _ _ i).IsEventuallyConstantFrom
+      k := by
+    intro l g
+    rw [show g = homOfLE (leOfHom g) from Subsingleton.elim _ _]
+    refine isIso_map_of_nat _ (leOfHom g) fun j hj ↦ ?_
+    change IsIso (((Functor.ofSequence f).map (homOfLE (Nat.le_succ j))).f i)
+    rw [Functor.ofSequence_map_homOfLE_succ]
+    exact hf j (by lia)
+  exact hstable.isIso_ι_of_isColimit
+    (isColimitOfPreserves (HomologicalComplex.eval _ _ i) (colimit.isColimit _))
+
 /-- The resolution construction: a complex with finite cone cohomology and cohomology
 vanishing above `b` is quasi-isomorphic to a complex of finite free modules vanishing
 above `b`, namely the colimit of the sequence of approximations. -/
@@ -772,98 +852,33 @@ private lemma exists_finiteFree_resolution
     ∃ (F : CochainComplex (ModuleCat.{v} R) ℤ) (α : F ⟶ K),
       (∀ i, Module.Finite R (F.X i) ∧ Module.Free R (F.X i)) ∧
       F.IsStrictlyLE b ∧ IsIso (DerivedCategory.Q.map α) := by
-  classical
-  have hzero : IsBoundedFiniteFree (0 : CochainComplex (ModuleCat.{v} R) ℤ) :=
-    ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩, finite_free_zero_X⟩
-  have hzeroiso (i : ℤ) (hi : b < i) : IsIso
-      ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
-        (DerivedCategory.Q.map (0 : (0 : CochainComplex (ModuleCat.{v} R) ℤ) ⟶ K))) :=
-    ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map_isZero
-      (DerivedCategory.Q.map_isZero (isZero_zero _))).isIso (hvan i hi) _
-  let a₀ : FiniteFreeApproximation K b (b + 1 - (0 : ℕ)) := {
-    complex := 0
-    map := 0
-    finiteFree := hzero
-    ge := by infer_instance
-    le := by infer_instance
-    iso := fun i hi => hzeroiso i (by omega)
-    epi := by have := hzeroiso (b + 1 - (0 : ℕ)) (by omega); infer_instance }
-  have hnext (k : ℕ) (a : FiniteFreeApproximation K b (b + 1 - k)) :
-      ∃ a' : FiniteFreeApproximation K b (b + 1 - (k + 1 : ℕ)),
-        ∃ f : a.complex ⟶ a'.complex, f ≫ a'.map = a.map ∧
-          ∀ i, b + 1 - k ≤ i → IsIso (f.f i) := by
-    have := a.ge
-    have := a.le
-    obtain ⟨F, f, β, hF, hge, hle, hcomm, hf, hi, he⟩ :=
-      exists_next_approximation a.finiteFree a.map (b + 1 - k) b (by omega)
-        a.iso a.epi (hK a.complex a.finiteFree a.map _)
-    have heq : b + 1 - (k + 1 : ℕ) = b + 1 - k - 1 := by omega
-    refine ⟨⟨F, β, hF, ?_, hle, ?_, ?_⟩, f, hcomm, hf⟩
-    · simpa only [heq] using hge
-    · simpa only [heq] using hi
-    · rw [heq]
-      exact he
-  choose next f hcomm hf using hnext
-  let a : ∀ k : ℕ, FiniteFreeApproximation K b (b + 1 - k) :=
-    Nat.rec a₀ (fun k x => next k x)
-  let D : ℕ ⥤ CochainComplex (ModuleCat.{v} R) ℤ :=
-    Functor.ofSequence (fun k => f k (a k))
-  let coc : Cocone D := ⟨K, NatTrans.ofSequence (fun k => (a k).map) (fun k => by
-    change D.map (homOfLE (Nat.le_succ k)) ≫ (a (k + 1)).map = (a k).map ≫ 𝟙 _
-    rw [Category.comp_id]
-    dsimp only [D]
+  obtain ⟨a, f, hcomm, hf⟩ := exists_seq_finiteFreeApproximation hK hvan
+  let D : ℕ ⥤ CochainComplex (ModuleCat.{v} R) ℤ := Functor.ofSequence f
+  let coc : Cocone D := ⟨K, NatTrans.ofSequence (fun k ↦ (a k).map) (fun k ↦ by
     rw [Functor.ofSequence_map_homOfLE_succ]
-    exact hcomm k (a k))⟩
-  have hstable (k : ℕ) (i : ℤ) (hi : b + 1 - k ≤ i) :
-      (D ⋙ HomologicalComplex.eval _ _ i).IsEventuallyConstantFrom k := by
-    intro l g
-    have hg : k ≤ l := leOfHom g
-    have heq : g = homOfLE hg := Subsingleton.elim _ _
-    rw [heq]
-    apply isIso_map_of_nat
-    intro j hj
-    change IsIso ((D.map (homOfLE (Nat.le_succ j))).f i)
-    simpa only [D, Functor.ofSequence_map_homOfLE_succ] using
-      hf j (a j) i (by omega)
-  have hι (k : ℕ) (i : ℤ) (hi : b + 1 - k ≤ i) :
-      IsIso ((colimit.ι D k).f i) :=
-    (hstable k i hi).isIso_ι_of_isColimit
-      (isColimitOfPreserves (HomologicalComplex.eval _ _ i) (colimit.isColimit D))
-  let α := colimit.desc D coc
-  have hfac (k : ℕ) : colimit.ι D k ≫ α = (a k).map := colimit.ι_desc _ _
-  refine ⟨colimit D, α, ?_, ?_, ?_⟩
-  · intro i
-    let k := (b + 1 - i).toNat
-    have := hι k i (by dsimp [k]; omega)
-    obtain ⟨hfinite, hfree⟩ := (a k).finiteFree.finiteFree i
-    have : Module.Finite R ((D.obj k).X i) := hfinite
-    have : Module.Free R ((D.obj k).X i) := hfree
-    let e := (asIso ((colimit.ι D k).f i)).toLinearEquiv
+    exact (hcomm k).trans (Category.comp_id _).symm)⟩
+  have hι (k : ℕ) (i : ℤ) (hi : b + 1 - k ≤ i) : IsIso ((colimit.ι D k).f i) :=
+    isIso_colimit_ι_ofSequence_f f k i fun j hj ↦ hf j i (by lia)
+  refine ⟨colimit D, colimit.desc D coc, fun i ↦ ?_, ?_, ?_⟩
+  · have := hι (b + 1 - i).toNat i (by lia)
+    obtain ⟨hfin, hfree⟩ := (a (b + 1 - i).toNat).finiteFree.finiteFree i
+    have : Module.Finite R ((D.obj (b + 1 - i).toNat).X i) := hfin
+    have : Module.Free R ((D.obj (b + 1 - i).toNat).X i) := hfree
+    let e := (asIso ((colimit.ι D (b + 1 - i).toNat).f i)).toLinearEquiv
     exact ⟨Module.Finite.equiv e, Module.Free.of_equiv e⟩
   · rw [CochainComplex.isStrictlyLE_iff]
     intro i hi
-    have := hι 0 i (by omega)
+    have := hι 0 i (by lia)
     have := (a 0).le
-    exact ((a 0).complex.isZero_of_isStrictlyLE b i hi).of_iso
-      (asIso ((colimit.ι D 0).f i)).symm
-  · rw [DerivedCategory.isIso_iff]
-    intro i
+    exact ((a 0).complex.isZero_of_isStrictlyLE b i hi).of_iso (asIso ((colimit.ι D 0).f i)).symm
+  · refine (DerivedCategory.isIso_iff _ _).mpr fun i ↦ ?_
     let k := (b + 2 - i).toNat
-    have hm := hι k (i - 1) (by dsimp [k]; omega)
-    have hz := hι k i (by dsimp [k]; omega)
-    have hp := hι k (i + 1) (by dsimp [k]; omega)
-    have hq := quasiIsoAt_of_isIso_components (colimit.ι D k) i
-    have hmap : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
-        (DerivedCategory.Q.map (colimit.ι D k))) := by
-      change IsIso ((DerivedCategory.Q ⋙ DerivedCategory.homologyFunctor _ i).map _)
-      rw [NatIso.isIso_map_iff (DerivedCategory.homologyFunctorFactors _ i)]
-      exact (quasiIsoAt_iff_isIso_homologyMap _ _).mp hq
-    have hcomp := (a k).iso i (by dsimp [k]; omega)
-    rw [← hfac k, Functor.map_comp, Functor.map_comp] at hcomp
-    exact IsIso.of_isIso_comp_left
-      ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
-        (DerivedCategory.Q.map (colimit.ι D k)))
-      ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map (DerivedCategory.Q.map α))
+    have := hι k (i - 1) (by lia)
+    have := hι k i (by lia)
+    have := hι k (i + 1) (by lia)
+    refine isIso_homology_map_Q_map_of_comp (colimit.ι D k) _ i ?_
+    rw [show colimit.ι D k ≫ colimit.desc D coc = (a k).map from colimit.ι_desc _ _]
+    exact (a k).iso i (by dsimp [k]; lia)
 
 /-- Approximation in every degree gives the finiteness input to the resolution construction,
 by Stacks 064R (3) and Stacks 064S (1). -/
@@ -898,10 +913,10 @@ private lemma exists_finiteFree_representative_of_allDegrees
   let L := DerivedCategory.Q.objPreimage K
   let e := DerivedCategory.Q.objObjPreimageIso K
   have hL : ∀ n, IsPseudoCoherentFrom (DerivedCategory.Q.obj L) n :=
-    fun n => IsPseudoCoherentFrom.ofIso (hK n) e.symm
+    fun n ↦ IsPseudoCoherentFrom.of_iso (hK n) e.symm
   obtain ⟨F, α, hF, hb, hα⟩ := exists_finiteFree_resolution L b
     (hasFiniteConeHomology_of_allDegrees L hL)
-    (fun i hi => (hvan i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e))
+    (fun i hi ↦ (hvan i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e))
   exact ⟨F, DerivedCategory.Q.map α ≫ e.hom, hF, hb, inferInstance⟩
 
 /-- Approximation in every degree implies pseudo-coherence, in a module universe containing
@@ -914,8 +929,8 @@ private lemma isPseudoCoherent_of_allDegrees
   obtain ⟨b, hb⟩ := hE.upperBound
   have hvan (i : ℤ) (hi : max b 0 < i) :
       IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj K) := by
-    have := hiso i (by omega)
-    exact (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj E) b i (by omega)).of_iso
+    have := hiso i (by lia)
+    exact (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj E) b i (by lia)).of_iso
       (asIso ((DerivedCategory.homologyFunctor _ i).map α)).symm
   obtain ⟨F, β, hF, hb, hβ⟩ := exists_finiteFree_representative_of_allDegrees K (max b 0) hK hvan
   exact ⟨F, ⟨⟨max b 0, hb⟩, hF⟩, ⟨asIso β⟩⟩
@@ -932,7 +947,7 @@ private lemma finite_projective_ker_of_projective_range
   let g := f.rangeRestrict
   obtain ⟨s, hs⟩ := Module.projective_lifting_property g LinearMap.id f.surjective_rangeRestrict
   let r : A →ₗ[R] LinearMap.ker g :=
-    (LinearMap.id - s ∘ₗ g).codRestrict (LinearMap.ker g) (fun x => by
+    (LinearMap.id - s ∘ₗ g).codRestrict (LinearMap.ker g) (fun x ↦ by
       change g (x - s (g x)) = 0
       have hx := LinearMap.congr_fun hs (g x)
       simpa only [map_sub, LinearMap.comp_apply, LinearMap.id_apply] using sub_eq_zero.mpr hx.symm)
@@ -940,7 +955,7 @@ private lemma finite_projective_ker_of_projective_range
     ext x
     change (x : A) - s (g x) = x
     rw [x.property, map_zero, sub_zero]
-  have hsurj : Function.Surjective r := fun x => ⟨x, LinearMap.congr_fun hr x⟩
+  have hsurj : Function.Surjective r := fun x ↦ ⟨x, LinearMap.congr_fun hr x⟩
   have hk : LinearMap.ker g = LinearMap.ker f := LinearMap.ker_rangeRestrict f
   have hf : Module.Finite R (LinearMap.ker g) := Module.Finite.of_surjective r hsurj
   have hp : Module.Projective R (LinearMap.ker g) :=
@@ -948,9 +963,21 @@ private lemma finite_projective_ker_of_projective_range
   rw [hk] at hf hp
   exact ⟨hf, hp⟩
 
+/-- The highest homology of a bounded above complex of finite projective modules is finite. -/
+private theorem finite_homology_of_boundedAbove {R : Type u} [Ring R]
+    {E : CochainComplex (ModuleCat.{v} R) ℤ} {m : ℤ}
+    (hk : Module.Finite R ↥((fun i ↦ ModuleCat.Hom.hom (E.d i (i + 1))) m).ker) :
+    Module.Finite R (↑(HomologicalComplex.homology E m) : Type v) := by
+  have hcycles : Module.Finite R (LinearMap.ker (E.sc m).g.hom) := by
+    change Module.Finite R (LinearMap.ker (E.d m ((ComplexShape.up ℤ).next m)).hom)
+    rw [show (ComplexShape.up ℤ).next m = m + 1 by simp]
+    exact hk
+  have hh : Module.Finite R (E.sc m).moduleCatLeftHomologyData.H :=
+    Module.Finite.quotient R (LinearMap.range (E.sc m).moduleCatToCycles)
+  exact Module.Finite.equiv (E.sc m).moduleCatHomologyIso.symm.toLinearEquiv
+
 /-- Top cohomology of a bounded-above complex of finite projective modules is finite, by the
-same descending split-off induction as Stacks 064S. -/
-@[sga "6 I 2.1.1" "special case"]
+same descending split-off induction as Stacks 064S. See also [SGA, 6 I 2.1.1]. -/
 private lemma finite_homology_of_boundedAbove_finiteProjective
     {R : Type u} [Ring R] (E : CochainComplex (ModuleCat.{v} R) ℤ)
     (hE : ∀ i, Module.Finite R (E.X i) ∧ Module.Projective R (E.X i))
@@ -960,7 +987,7 @@ private lemma finite_homology_of_boundedAbove_finiteProjective
   let f (i : ℤ) := (E.d i (i + 1)).hom
   have hex (i : ℤ) (hi : m ≤ i) : LinearMap.range (f i) = LinearMap.ker (f (i + 1)) := by
     have he : E.ExactAt (i + 1) :=
-      (HomologicalComplex.exactAt_iff_isZero_homology _ _).mpr (hvan (i + 1) (by omega))
+      (HomologicalComplex.exactAt_iff_isZero_homology _ _).mpr (hvan (i + 1) (by lia))
     rw [HomologicalComplex.exactAt_iff' E i (i + 1) (i + 1 + 1) (by simp) (by simp),
       ShortComplex.moduleCat_exact_iff_range_eq_ker] at he
     exact he
@@ -970,7 +997,7 @@ private lemma finite_homology_of_boundedAbove_finiteProjective
     | zero =>
       intro i hi hn
       have : Subsingleton (E.X i) :=
-        ModuleCat.subsingleton_of_isZero (E.isZero_of_isStrictlyLE b i (by omega))
+        ModuleCat.subsingleton_of_isZero (E.isZero_of_isStrictlyLE b i (by lia))
       exact ⟨Module.Finite.of_finite, inferInstance⟩
     | succ n ih =>
       intro i hi hn
@@ -978,19 +1005,12 @@ private lemma finite_homology_of_boundedAbove_finiteProjective
       · have : Subsingleton (E.X i) :=
           ModuleCat.subsingleton_of_isZero (E.isZero_of_isStrictlyLE b i hbi)
         exact ⟨Module.Finite.of_finite, inferInstance⟩
-      · obtain ⟨hfinite, hprojective⟩ := ih (i + 1) (by omega) (by omega)
+      · obtain ⟨hfinite, hprojective⟩ := ih (i + 1) (by lia) (by lia)
         rw [← hex i hi] at hfinite hprojective
         obtain ⟨hfin, hproj⟩ := hE i
         exact finite_projective_ker_of_projective_range (f i)
   have hk := (key (b + 1 - m).toNat m le_rfl le_rfl).1
-  have hcycles : Module.Finite R (LinearMap.ker (E.sc m).g.hom) := by
-    change Module.Finite R (LinearMap.ker (E.d m ((ComplexShape.up ℤ).next m)).hom)
-    rw [show (ComplexShape.up ℤ).next m = m + 1 by simp]
-    exact hk
-  have hh : Module.Finite R (E.sc m).moduleCatLeftHomologyData.H := by
-    dsimp [ShortComplex.moduleCatLeftHomologyData]
-    infer_instance
-  exact Module.Finite.equiv (E.sc m).moduleCatHomologyIso.symm.toLinearEquiv
+  exact finite_homology_of_boundedAbove hk
 
 /-- A bounded-above complex of finite projective modules has finite cone cohomology. -/
 private lemma hasFiniteConeHomology_of_boundedAbove_finiteProjective
@@ -1011,7 +1031,7 @@ private lemma hasFiniteConeHomology_of_boundedAbove_finiteProjective
     exact ⟨Module.Finite.equiv e.symm, Module.Projective.of_equiv' e.symm⟩
   let D := C⟦(-1 : ℤ)⟧
   have hD : D.IsStrictlyLE (max (a - 1) b + 1) :=
-    C.isStrictlyLE_shift (max (a - 1) b) (-1) (max (a - 1) b + 1) (by omega)
+    C.isStrictlyLE_shift (max (a - 1) b) (-1) (max (a - 1) b + 1) (by lia)
   have hDfin (i : ℤ) : Module.Finite R (D.X i) ∧ Module.Projective R (D.X i) :=
     hCfin (i + (-1))
   let e : DerivedCategory.Q.obj D ≅ (DerivedCategory.Q.obj C)⟦(-1 : ℤ)⟧ :=
@@ -1035,12 +1055,12 @@ private lemma isPseudoCoherent_of_boundedAbove_finiteProjective
     IsPseudoCoherent (DerivedCategory.Q.obj P) := by
   obtain ⟨F, α, hF, hb, hα⟩ := exists_finiteFree_resolution P b
     (hasFiniteConeHomology_of_boundedAbove_finiteProjective P b hP)
-    (fun i hi => DerivedCategory.isZero_of_isLE _ b i hi)
+    (fun i hi ↦ DerivedCategory.isZero_of_isLE _ b i hi)
   exact ⟨F, ⟨⟨b, hb⟩, hF⟩, ⟨asIso (DerivedCategory.Q.map α)⟩⟩
 
 /-! ### The characterizations -/
 
-/-- **Stacks 064U.** Pseudo-coherence is equivalent both to `m`-pseudo-coherence for every
+/-- Stacks 064U. Pseudo-coherence is equivalent both to `m`-pseudo-coherence for every
 integer `m` and to admitting a bounded-above finite projective representative. If cohomology
 vanishes above `b`, a finite free representative can be chosen to vanish above `b`. -/
 @[stacks 064U]
@@ -1063,24 +1083,24 @@ theorem pseudoCoherent_iff_pseudoCoherentFrom_all_iff_finiteProjective
             (∀ i : ℤ, Module.Finite R (F.X i) ∧ Module.Free R (F.X i)) ∧
               F.IsStrictlyLE b ∧ IsIso α) := by
   dsimp only
-  refine ⟨⟨fun h n => isPseudoCoherentFrom_of_isPseudoCoherent h n,
+  refine ⟨⟨fun h n ↦ isPseudoCoherentFrom_of_isPseudoCoherent h n,
     isPseudoCoherent_of_allDegrees K⟩, ⟨finiteProjectiveRepresentative_of_pseudoCoherent, ?_⟩, ?_⟩
   · rintro ⟨P, ⟨n, hn⟩, hP, ⟨e⟩⟩
     exact IsPseudoCoherent.ofIso (isPseudoCoherent_of_boundedAbove_finiteProjective P n hP) e
   · intro hK hvan
     exact exists_finiteFree_representative_of_allDegrees K b
-      (fun n => isPseudoCoherentFrom_of_isPseudoCoherent hK n) hvan
+      (fun n ↦ isPseudoCoherentFrom_of_isPseudoCoherent hK n) hvan
 
 /-- The all-degree characterization at a fixed carrier universe containing a copy of the
 coefficient ring. The copy is obtained by shrinking coefficients, not modules. -/
-theorem pseudoCoherent_iff_all_of_small
+private theorem pseudoCoherent_iff_all_of_small
     {R : Type u} [Ring R] [HasDerivedCategory (ModuleCat.{v} R)] [Small.{v} R]
     (K : DerivedCategory (ModuleCat.{v} R)) :
     IsPseudoCoherent K ↔ ∀ m, IsPseudoCoherentFrom K m := by
   let := hasDerivedCategoryOfRingEquiv (Shrink.ringEquiv.{v} R)
   have h := pseudoCoherent_iff_of_ringEquiv (Shrink.ringEquiv.{v} R) K
   rw [h.2, (pseudoCoherent_iff_pseudoCoherentFrom_all_iff_finiteProjective _ 0).1]
-  exact forall_congr' fun m => (h.1 m).symm
+  exact forall_congr' fun m ↦ (h.1 m).symm
 
 /-- The all-degree characterization is valid even for smaller module carriers. In the non-small
 coefficient case both sides force vanishing. -/
@@ -1092,11 +1112,11 @@ theorem pseudoCoherent_iff_all
   by_cases hR : Small.{v} R
   · let := hR
     exact pseudoCoherent_iff_all_of_small K
-  refine ⟨fun ⟨E, hE, ⟨e⟩⟩ =>
-    (pseudoCoherent_of_isZero K ((isZero_Q_obj_of_not_small hR hE).of_iso e.symm)).2, fun h => ?_⟩
+  refine ⟨fun ⟨E, hE, ⟨e⟩⟩ ↦
+    (pseudoCoherent_of_isZero K ((isZero_Q_obj_of_not_small hR hE).of_iso e.symm)).2, fun h ↦ ?_⟩
   have hz (i : ℤ) : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj K) := by
     obtain ⟨E, hE, α, hi, _⟩ := h (i - 1)
-    have := hi i (by omega)
+    have := hi i (by lia)
     exact ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map_isZero
       (isZero_Q_obj_of_not_small hR hE.isBoundedAboveFiniteFree)).of_iso (asIso
         ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map α)).symm
@@ -1139,7 +1159,7 @@ theorem exists_finiteFree_representative_le
     let k : DerivedCategory.Q.obj ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≅ K :=
       (G.mapDerivedCategoryFactors.app P).symm ≪≫ G.mapDerivedCategory.mapIso (asIso α) ≪≫
         restrictScalarsDerivedUnitIso e K
-    refine ⟨_, k.hom, fun i => ?_, inferInstance, inferInstance⟩
+    refine ⟨_, k.hom, fun i ↦ ?_, inferInstance, inferInstance⟩
     have := (hP i).1
     have := (hP i).2
     exact restrictScalars_finiteFree e.symm (P.X i)
@@ -1151,9 +1171,9 @@ theorem exists_finiteFree_representative_le
 
 /-! ### The two-out-of-three property -/
 
-/-- **Stacks 064V.** In a distinguished triangle in `D(R)`, if two of the three objects are
-pseudo-coherent, then so is the third. -/
-@[stacks 064V, sga "6 I 2.5" "b), pseudo-coherent case", sga "6 I 2.6" "partial"]
+/-- Stacks 064V. In a distinguished triangle in `D(R)`, if two of the three objects are
+pseudo-coherent, then so is the third. See also [SGA, 6 I 2.5], [SGA, 6 I 2.6]. -/
+@[stacks 064V]
 theorem isPseudoCoherent_of_distinguished
     {R : Type u} [Ring R] [HasDerivedCategory (ModuleCat.{v} R)]
     (T : Triangle (DerivedCategory (ModuleCat.{v} R)))

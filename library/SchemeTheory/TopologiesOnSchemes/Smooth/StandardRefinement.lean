@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/Smooth/StandardRefinement.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
 public import Mathlib.AlgebraicGeometry.Cover.MorphismProperty
 public import Mathlib.AlgebraicGeometry.Cover.Open
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
@@ -14,25 +16,14 @@ public import Preliminaries.SitesAndSheaves.Hypercover.ZeroOver
 public import SchemeTheory.MorphismsOfSchemes.Smooth.AtPoint
 
 /-!
-# Standard smooth refinements of smooth coverings
+# Standard smooth coverings refine smooth coverings
 
-Every smooth covering of an affine scheme admits a finite refinement by affine schemes whose
-maps to the target are standard smooth, and the refining schemes may be chosen as affine open
-subschemes of members of the original covering. So the standard smooth coverings of an affine
-scheme are cofinal among its smooth coverings.
+Every smooth covering of an affine scheme has a finite refinement by affine schemes which are
+standard smooth over the base and open in members of the covering.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finite_affine_standardSmooth_refinement` — a finite standard smooth
-  refinement of a smooth covering of an affine scheme.
-
-## Implementation notes
-
-Smooth coverings are `AlgebraicGeometry.Scheme.Cover` for the precoverage of smooth morphisms.
-The refining family is an `AlgebraicGeometry.Scheme.AffineCover`, so its members are affine by
-construction; the refinement itself is a morphism of the underlying pre-zero-hypercovers, and
-requiring each of its components to be an open immersion says that every refining member is an
-open affine subscheme of the selected member of the original covering.
+* `AlgebraicGeometry.exists_finite_affine_standardSmooth_refinement`: this refinement.
 
 ## References
 
@@ -78,7 +69,7 @@ private lemma local_standardSmooth {X T : Scheme.{u}} [IsAffine T]
 standard smooth over the target; each member of the refinement is an open subscheme of a member of
 the original covering. -/
 @[stacks 0222]
-public theorem exists_finite_affine_standardSmooth_refinement {T : Scheme.{u}} [IsAffine T]
+theorem exists_finite_affine_standardSmooth_refinement {T : Scheme.{u}} [IsAffine T]
     (U : T.Cover.{v} (Scheme.precoverage (@Smooth.{u}))) :
     ∃ (V : T.AffineCover.{u} (@Smooth.{u}))
         (refinement : V.cover.toPreZeroHypercover.Hom U.toPreZeroHypercover),
@@ -111,7 +102,7 @@ public theorem exists_finite_affine_standardSmooth_refinement {T : Scheme.{u}} [
       rw [IsAffineOpen.isoSpec_hom_fromSpec]; rfl
     simpa only [hh] using hy t
   let hc := CompactSpace.elim_nhds_subcover
-    (fun t : T => Set.range (g t)) (fun t => (hopen t).mem_nhds (hmem t))
+    (fun t : T ↦ Set.range (g t)) (fun t ↦ (hopen t).mem_nhds (hmem t))
   let s := hc.choose
   have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.1) := by
     intro t
@@ -132,7 +123,7 @@ public theorem exists_finite_affine_standardSmooth_refinement {T : Scheme.{u}} [
                h₀ q := (hW q.1).fromSpec
                w₀ q := rfl }, ?_, ?_, ?_⟩
   · dsimp [V]; infer_instance
-  · exact fun q => hstd q.1
+  · exact fun q ↦ hstd q.1
   · intro q; change IsOpenImmersion ((hW q.1).fromSpec); infer_instance
 
 end AlgebraicGeometry

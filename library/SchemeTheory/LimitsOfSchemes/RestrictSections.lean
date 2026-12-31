@@ -2,65 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ModuleLimits/RestrictSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.TopologiesOnSchemes.Fppf
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.ResidueField
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Criteria
+public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
+public import SchemeTheory.Descent.FpqcLocalAtTarget
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Presheaf.MonoidalClosed
+public import Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction
+public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
+public import Preliminaries.CommutativeAlgebra.Ideal.GoingUpGoingDown.Defs
+public import SchemeTheory.LimitsOfSchemes.EventualMapEq
 public import SchemeTheory.LimitsOfSchemes.HomGlue
 
 /-!
 # Morphisms between the restrictions to an open, and their action on sections
 
-A morphism `θ : M|_O ⟶ N|_O` between the restrictions of two sheaves of modules to an open `O`
-of a scheme carries the same information as its *action on sections*: a family of maps
-`Γ(M, U) → Γ(N, U)`, one for every open `U ≤ O`, which is additive, `Γ(X, U)`-homogeneous and
-compatible with restriction along inclusions of opens.  This file sets up that dictionary.
-
-It is what a Zariski-glueing argument for [Stacks Project, Tag 01ZR] (2) needs: the glueing
-tool `DCAG.AlgebraicGeometry.ModuleLimits.exists_hom_app_eq_of_cover` consumes *sectionwise*
-data, whereas the descent of a morphism over one member of an affine covering produces a
-*morphism of restrictions*, and the two presentations are related by exactly the transport
-proved here.
+A morphism `θ : M|_O ⟶ N|_O` between the restrictions of two sheaves of modules to an open `O` acts
+on the sections over the opens contained in `O`, compatibly with restriction.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ModuleLimits.restrictHomApp`: the action of `θ` on the sections over
-  the image `O.ι ''ᵁ U'` of an open of `O`, written in the ambient scheme's spelling.
-* `DCAG.AlgebraicGeometry.ModuleLimits.restrictSections`: the action of `θ` on the sections
-  over an open `U` of the ambient scheme contained in `O`.
-
-## Main results
-
-* `DCAG.AlgebraicGeometry.ModuleLimits.restrictSections_add`,
-  `restrictSections_smul`, `restrictSections_res`: the sectionwise family of a morphism of
-  restrictions is additive, homogeneous and compatible with restriction, which is exactly the
-  data the glueing tool asks for.
-* `DCAG.AlgebraicGeometry.ModuleLimits.restrictSections_restrictFunctor_map`: the sectionwise
-  family of the restriction of a morphism defined on all of `X` is that morphism's own action on
-  sections.
-
-## Implementation notes
-
-For `U ≤ O` the open `O.ι ''ᵁ (O.ι ⁻¹ᵁ U)` is *equal* to `U` but not definitionally so, which is
-why `restrictSections` cannot be `θ.app (O.ι ⁻¹ᵁ U)` on the nose.  No `eqToHom` and no cast is
-needed to repair this: the two inclusions between `U` and `O.ι ''ᵁ (O.ι ⁻¹ᵁ U)` both exist, so
-the two restriction maps of the presheaf along them are available, and
-`modules_presheaf_map_homOfLE_self` says they are mutually inverse.  `restrictSections` is the
-middle one conjugated by that pair.
-
-The second shape point is that the sections of `M.restrict O.ι` over `U'` are the sections of
-`M` over `O.ι ''ᵁ U'` only up to an unfolding that is **not** available at reducible
-transparency, so a `rw` on a goal that mixes the two spellings fails with
-`Application type mismatch` — Mathlib provides
-`AlgebraicGeometry.Scheme.Modules.restrictAppIso`, the identity isomorphism between them, for
-exactly this reason, and every statement here is written on the ambient side of it.  Writing a
-section type as `Γ(M.restrict O.ι, U')` instead is not merely inconvenient: unifying it against
-`Γ(M, ?U)` exhausts the heartbeat budget, where the same step in the `Γ(M, O.ι ''ᵁ U')` spelling
-costs four thousand heartbeats.
-
-## References
-
-* [Stacks Project, Tag 01ZR](https://stacks.math.columbia.edu/tag/01ZR)
+* `DCAG.AlgebraicGeometry.ModuleLimits.restrictHomApp`: the action on the sections over the image of
+  an open of `O`.
+* `DCAG.AlgebraicGeometry.ModuleLimits.restrictSections`: the action on the sections over an open
+  contained in `O`.
 -/
 
 @[expose] public section
@@ -90,13 +68,13 @@ section
 
 variable {X : Scheme.{u}} {M N : X.Modules}
 
-/-- Restricting a section along two mutually inverse inclusions of opens does nothing. -/
+/-- Restricting a section along two mutually inverse inclusions of opens gives it back. -/
 theorem modules_presheaf_map_homOfLE_self {U V : X.Opens} (h₁ : V ≤ U) (h₂ : U ≤ V) (m : Γ(M, U)) :
     M.presheaf.map (homOfLE h₂).op (M.presheaf.map (homOfLE h₁).op m) = m := by
   rw [← ConcreteCategory.comp_apply, presheaf_map_homOfLE_comp_self]
   simp
 
-/-- Restricting a function along two mutually inverse inclusions of opens does nothing. -/
+/-- Restricting a function along two mutually inverse inclusions of opens gives it back. -/
 theorem structure_presheaf_map_homOfLE_self {U V : X.Opens} (h₁ : V ≤ U) (h₂ : U ≤ V)
     (r : Γ(X, U)) : X.presheaf.map (homOfLE h₂).op (X.presheaf.map (homOfLE h₁).op r) = r := by
   rw [← ConcreteCategory.comp_apply, presheaf_map_homOfLE_comp_self]
@@ -104,9 +82,8 @@ theorem structure_presheaf_map_homOfLE_self {U V : X.Opens} (h₁ : V ≤ U) (h�
 
 /-! ### The action on sections of a morphism of restrictions -/
 
-/-- The action on sections of a morphism between the restrictions of `M` and `N` to an open
-`O`, written in the ambient scheme's spelling: the sections of `M.restrict O.ι` over an open
-`U'` of `O` are the sections of `M` over `O.ι ''ᵁ U'`. -/
+/-- The action of a morphism `M|_O ⟶ N|_O` on the sections over the image `O.ι ''ᵁ U'` of an open
+`U'` of `O`. -/
 noncomputable def restrictHomApp {O : X.Opens}
     (θ : Scheme.Modules.restrict M O.ι ⟶ Scheme.Modules.restrict N O.ι)
     (U' : O.toScheme.Opens) : Γ(M, O.ι ''ᵁ U') ⟶ Γ(N, O.ι ''ᵁ U') :=
@@ -126,16 +103,15 @@ theorem restrictHomApp_naturality {O : X.Opens}
 
 /-! ### The sectionwise family of a morphism of restrictions -/
 
-/-- The action on sections of a morphism of the restrictions to `O`, indexed by the opens of
-the ambient scheme contained in `O`. -/
+/-- The action of a morphism `M|_O ⟶ N|_O` on the sections over an open contained in `O`. -/
 noncomputable def restrictSections {O : X.Opens}
     (θ : Scheme.Modules.restrict M O.ι ⟶ Scheme.Modules.restrict N O.ι)
     (U : X.Opens) (h : U ≤ O) (m : Γ(M, U)) : Γ(N, U) :=
-  N.presheaf.map (homOfLE (image_preimage_of_le h).ge).op
+  N.presheaf.map (homOfLE (Scheme.Opens.image_preimage_ι h).ge).op
     (restrictHomApp θ (O.ι ⁻¹ᵁ U) (M.presheaf.map (homOfLE (O.ι.image_preimage_le U)).op m))
 
-/-- The sectionwise family of a morphism of restrictions commutes with restriction of sections
-along an inclusion of opens contained in `O`. -/
+/-- The sectionwise family of a morphism of restrictions commutes with restriction of sections along
+an inclusion of opens contained in `O`. -/
 theorem restrictSections_res {O : X.Opens}
     (θ : Scheme.Modules.restrict M O.ι ⟶ Scheme.Modules.restrict N O.ι)
     (U V : X.Opens) (hUV : U ≤ V) (hV : V ≤ O) (m : Γ(M, V)) :
@@ -148,7 +124,7 @@ theorem restrictSections_res {O : X.Opens}
       (h₂ := Scheme.Hom.image_mono O.ι hp),
     ← restrictHomApp_naturality θ hp, presheaf_map_homOfLE_comp, presheaf_map_homOfLE_comp]
 
-/-- On the image of an open of `O`, the sectionwise family is the morphism's own action. -/
+/-- On the image of an open of `O`, `restrictSections` is the action of the morphism. -/
 theorem restrictSections_image {O : X.Opens}
     (θ : Scheme.Modules.restrict M O.ι ⟶ Scheme.Modules.restrict N O.ι)
     (U' : O.toScheme.Opens) (h : O.ι ''ᵁ U' ≤ O) (m : Γ(M, O.ι ''ᵁ U')) :
@@ -161,17 +137,16 @@ theorem restrictSections_image {O : X.Opens}
 
 /-! ### Restriction to a smaller open, and the restriction of a global morphism -/
 
-/-- The action on sections of the restriction of a morphism `φ : M ⟶ N` to `O` is the action of
-`φ` on the sections over the image. -/
+/-- The action on sections of the restriction of a morphism `φ : M ⟶ N` to `O` is the action of `φ`
+on the sections over the image. -/
 theorem restrictHomApp_restrictFunctor_map (O : X.Opens) (φ : M ⟶ N)
     (U' : O.toScheme.Opens) (m : Γ(M, O.ι ''ᵁ U')) :
     restrictHomApp ((Scheme.Modules.restrictFunctor O.ι).map φ) U' m = φ.app (O.ι ''ᵁ U') m := by
   unfold restrictHomApp
-  simp only [ConcreteCategory.comp_apply]
-  rfl
+  exact ConcreteCategory.comp_apply _ _ _
 
-/-- The sectionwise family of the restriction of a morphism `φ : M ⟶ N` to `O` is the action of
-`φ` on sections. -/
+/-- The sectionwise family of the restriction of a morphism `φ : M ⟶ N` to `O` is the action of `φ`
+on sections. -/
 @[simp]
 theorem restrictSections_restrictFunctor_map (O : X.Opens) (φ : M ⟶ N) (U : X.Opens)
     (h : U ≤ O) (m : Γ(M, U)) :
@@ -183,5 +158,3 @@ theorem restrictSections_restrictFunctor_map (O : X.Opens) (φ : M ⟶ N) (U : X
 end
 
 end DCAG.AlgebraicGeometry.ModuleLimits
-
-end

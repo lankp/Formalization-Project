@@ -2,36 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Koszul/Quasiregular.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.FlatBaseChangeAndLocalConverse
 public import Preliminaries.MoreOnAlgebra.Functoriality
 public import Preliminaries.MoreOnAlgebra.Regular
 public import Preliminaries.MoreOnAlgebra.Relations
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.RegularIsQuasiRegular
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.QuotientByPrefix
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.FlatBaseChangeAndLocalConverse
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.SpreadToStandardOpen
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Defs.Defs
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
-
--- The comparison maps below are assembled from `ModuleCat` objects, `rTensor`s and quotient
--- wrappers, and the `change`/`rw` steps that identify their components unfold those wrappers
--- through reducible-transparency defeq.
-set_option backward.isDefEq.respectTransparency false
 
 /-!
 # H₁-regular and quasi-regular sequences
 
-Let `R` be a commutative ring, let `M` be an `R`-module and let `f₁, …, f_r ∈ R`. This file
-proves that vanishing of the first Koszul homology `H₁(K(f) ⊗ M)` already forces the sequence
-to be `M`-quasi-regular, and deduces from this — together with the implications assembled in
-`Preliminaries.MoreOnAlgebra.Regular` — that over a Noetherian local ring all four notions
-of regularity of a sequence in the maximal ideal coincide for a nonzero finite module.
+Let `R` be a commutative ring, `M` an `R`-module and `f₁, …, f_r ∈ R`.  If `H₁(K(f) ⊗ M) = 0`, then
+the sequence is `M`-quasi-regular.  Over a Noetherian local ring the four notions of regularity of a
+sequence in the maximal ideal agree for a nonzero finite module.
 
 ## Main results
 
@@ -43,28 +29,13 @@ of regularity of a sequence in the maximal ideal coincide for a nonzero finite m
   `M`-quasi-regular are equivalent; likewise for the four corresponding conditions on the
   sequence in `R` itself.
 
-## Implementation notes
-
-The Koszul-complex API represents a sequence of length `r` by a function `Fin r → R`, while
-the regular- and quasi-regular-sequence API represents it by the corresponding list
-`List.ofFn f`. The source's module assertion and its ring special case are recorded as two
-`List.TFAE` statements.
-
-Quasi-regularity is injectivity of the canonical map `Φ_M` of tag 061N, which is always
-surjective. Injectivity is reduced degreewise (`injective_of_mem_of_sum_fpow_smul_mem`) to the
-elementary statement that a relation `∑_{|e| = n} f^e · m_e ∈ J^{n+1} M` among monomials of a
-fixed total degree `n` forces every coefficient `m_e` into `J M`. That statement
-(`coefficients_mem_of_isH1RegularOn`) is proved from `H₁`-regularity by clearing one monomial
-factor at a time (`cancel_generator`, `cancel_monomial`), which needs `H₁`-regularity to be
-stable under raising the entries of the sequence to positive powers (`isH1RegularOn_pow`); the
-latter comes from tag 062G together with invariance of the Koszul complex under permuting the
-sequence (`isH1RegularOn_comp_perm`, via the permutation matrix and tag 0625).
-
 ## References
 
 * [The Stacks Project, Tag 062I](https://stacks.math.columbia.edu/tag/062I)
 * [The Stacks Project, Tag 09CC](https://stacks.math.columbia.edu/tag/09CC)
 -/
+
+@[expose] public section
 
 namespace Koszul
 
@@ -133,12 +104,14 @@ private lemma relation_coefficient_mem
       exact ⟨_, ⟨z, rfl⟩, rfl⟩
     · exact Submodule.mem_top
 
+/-- An isomorphism of Koszul complexes gives an isomorphism of the Koszul complexes with
+coefficients in `M`. -/
 private noncomputable def tensorComplexIso
     {R : Type u} [CommRing R] (M : Type v) [AddCommGroup M] [Module R M]
     {r : ℕ} {f g : Fin r → R} (e : Koszul.seqComplex f ≅ Koszul.seqComplex g) :
     Koszul.seqComplexTensor f M ≅ Koszul.seqComplexTensor g M :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun n => (((HomologicalComplex.eval _ _ n).mapIso e).toLinearEquiv.rTensor M).toModuleIso) (by
+    (fun n ↦ (((HomologicalComplex.eval _ _ n).mapIso e).toLinearEquiv.rTensor M).toModuleIso) (by
       intro i j hij
       obtain rfl : j + 1 = i := hij
       rw [Koszul.seqComplexTensor_d, Koszul.seqComplexTensor_d]
@@ -147,18 +120,19 @@ private noncomputable def tensorComplexIso
           LinearMap.rTensor M (e.hom.f (j + 1)).hom =
         LinearMap.rTensor M (e.hom.f j).hom ∘ₗ
           LinearMap.rTensor M (Koszul.d (Koszul.seqDual f) j)
-      rw [← LinearMap.rTensor_comp, ← LinearMap.rTensor_comp]
-      congr 1
-      have h := congrArg ModuleCat.Hom.hom (e.hom.comm (j + 1) j)
-      simpa only [Koszul.seqComplex_d, ModuleCat.hom_comp, ModuleCat.hom_ofHom] using h)
+      refine (LinearMap.rTensor_comp M _ _).symm.trans
+        ((congrArg (LinearMap.rTensor M) ?_).trans (LinearMap.rTensor_comp M _ _))
+      have h := e.hom.comm (j + 1) j
+      rw [Koszul.seqComplex_d, Koszul.seqComplex_d] at h
+      exact congrArg ModuleCat.Hom.hom h)
 
 private lemma isH1RegularOn_comp_perm
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     {r : ℕ} {f : Fin r → R} (hf : Koszul.IsH1RegularOn f M) (e : Equiv.Perm (Fin r)) :
     Koszul.IsH1RegularOn (f ∘ e) M := by
   have hu : IsUnit (e.permMatrix R) := by
-    have := (Group.isUnit e⁻¹).map (Matrix.permMatrixHom (R := R))
-    simpa [Matrix.permMatrixHom] using this
+    rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_permutation]
+    exact (Equiv.Perm.sign e).isUnit.map (Int.castRingHom R)
   obtain ⟨E⟩ := Koszul.seqComplex_mulVec_iso f (e.permMatrix R) hu
   rw [Matrix.permMatrix_mulVec] at E
   exact hf.of_iso ((HomologicalComplex.homologyFunctor _ _ 1).mapIso
@@ -179,7 +153,7 @@ private lemma isH1RegularOn_update_pow
     have hp : ∀ n, 0 < n → Koszul.IsH1RegularOn (Fin.snoc (Fin.init g) (g (Fin.last r) ^ n)) M := by
       intro n hn
       induction n with
-      | zero => omega
+      | zero => lia
       | succ n ih =>
         by_cases h : n = 0
         · subst n; simpa using hg
@@ -204,10 +178,10 @@ private lemma isH1RegularOn_pow
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     {r : ℕ} {f : Fin r → R} (hf : Koszul.IsH1RegularOn f M)
     (n : Fin r → ℕ) (hn : ∀ i, 0 < n i) :
-    Koszul.IsH1RegularOn (fun i => f i ^ n i) M := by
+    Koszul.IsH1RegularOn (fun i ↦ f i ^ n i) M := by
   classical
   have H (s : Finset (Fin r)) :
-      Koszul.IsH1RegularOn (fun i => if i ∈ s then f i ^ n i else f i) M := by
+      Koszul.IsH1RegularOn (fun i ↦ if i ∈ s then f i ^ n i else f i) M := by
     induction s using Finset.induction_on with
     | empty => simpa using hf
     | @insert i s hi ih =>
@@ -227,8 +201,8 @@ private lemma exists_sum_of_mem_span_smul
   refine Submodule.smul_induction_on hm ?_ ?_
   · intro a ha m hm
     obtain ⟨b, hb⟩ := Ideal.mem_span_range_iff_exists_fun.mp ha
-    refine ⟨fun i => b i • m, ?_⟩
-    simpa only [← mul_smul, mul_comm, ← Finset.sum_smul] using congrArg (fun a : R => a • m) hb
+    refine ⟨fun i ↦ b i • m, ?_⟩
+    simpa only [← mul_smul, mul_comm, ← Finset.sum_smul] using congrArg (fun a : R ↦ a • m) hb
   · intro m m' hm hm'
     obtain ⟨a, rfl⟩ := hm
     obtain ⟨b, rfl⟩ := hm'
@@ -254,68 +228,76 @@ private lemma cancel_generator
       · simp [hji]
     simp [c, smul_sub, Finset.sum_sub_distrib, h, ha, Pi.single_apply]
   have hcI := relation_coefficient_mem hf c hc i (Jid (Function.update f i b))
-    fun j hj => Ideal.subset_span ⟨j, Function.update_of_ne hj _ _⟩
+    fun j hj ↦ Ideal.subset_span ⟨j, Function.update_of_ne hj _ _⟩
   have hb : b • a i ∈ Jid (Function.update f i b) • (⊤ : Submodule R M) :=
     Submodule.smul_mem_smul (Ideal.subset_span ⟨i, Function.update_self _ _ _⟩)
       Submodule.mem_top
   simpa [c] using Submodule.add_mem _ hcI hb
 
+/-- A product of powers cancels from a membership in the ideal of higher powers. -/
+private theorem mem_smul_top_of_prod_pow_smul_mem {R : Type u} [CommRing R] {M : Type v}
+    [AddCommGroup M] [Module R M] {r : ℕ} {f : Fin r → R} (hf : Koszul.IsH1RegularOn f M)
+    {a : Fin r → ℕ} {s : Finset (Fin r)} :
+    ∀ m : M, (∏ i ∈ s, f i ^ a i) • m ∈ Jid (fun i ↦ f i ^ (if i ∈ s then a i + 1 else 1)) •
+      (⊤ : Submodule R M) → m ∈ Jid f • (⊤ : Submodule R M) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s hi ih =>
+    intro m hm
+    apply ih m
+    by_cases ha : a i = 0
+    · have hgen : (fun j ↦ f j ^ (if j ∈ insert i s then a j + 1 else 1)) =
+            (fun j ↦ f j ^ (if j ∈ s then a j + 1 else 1)) := by
+        funext j
+        by_cases hj : j = i
+        · subst j
+          simp [hi, ha]
+        · simp [hj]
+      rw [hgen] at hm
+      simpa [Finset.prod_insert hi, ha] using hm
+    · let p : Fin r → ℕ := fun j ↦ if j = i then a i else if j ∈ s then a j + 1 else 1
+      have hp : ∀ j, 0 < p j := by intro j; dsimp [p]; split_ifs <;> lia
+      have h₁ : Function.update (fun j ↦ f j ^ p j) i ((f i ^ p i) * f i) =
+          (fun j ↦ f j ^ (if j ∈ insert i s then a j + 1 else 1)) := by
+        funext j
+        by_cases hj : j = i <;> simp [hj, p, pow_succ]
+      have h₂ : Function.update (fun j ↦ f j ^ p j) i (f i) =
+          (fun j ↦ f j ^ (if j ∈ s then a j + 1 else 1)) := by
+        funext j
+        by_cases hj : j = i <;> simp [hj, hi, p]
+      have h := cancel_generator (isH1RegularOn_pow hf p hp) i (f i)
+        (m := (∏ j ∈ s, f j ^ a j) • m)
+      rw [h₁, h₂] at h
+      apply h
+      simpa [p, Finset.prod_insert hi, mul_smul] using hm
+
 private lemma cancel_monomial
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     {r : ℕ} {f : Fin r → R} (hf : Koszul.IsH1RegularOn f M)
     (a : Fin r → ℕ) {m : M}
-    (hm : (∏ i, f i ^ a i) • m ∈ Jid (fun i => f i ^ (a i + 1)) • (⊤ : Submodule R M)) :
+    (hm : (∏ i, f i ^ a i) • m ∈ Jid (fun i ↦ f i ^ (a i + 1)) • (⊤ : Submodule R M)) :
     m ∈ Jid f • (⊤ : Submodule R M) := by
   classical
   have H (s : Finset (Fin r)) :
       ∀ m : M, (∏ i ∈ s, f i ^ a i) • m ∈
-        Jid (fun i => f i ^ (if i ∈ s then a i + 1 else 1)) • (⊤ : Submodule R M) →
-          m ∈ Jid f • (⊤ : Submodule R M) := by
-    induction s using Finset.induction_on with
-    | empty => simp
-    | @insert i s hi ih =>
-      intro m hm
-      apply ih m
-      by_cases ha : a i = 0
-      · have hgen : (fun j => f j ^ (if j ∈ insert i s then a j + 1 else 1)) =
-              (fun j => f j ^ (if j ∈ s then a j + 1 else 1)) := by
-          funext j
-          by_cases hj : j = i
-          · subst j
-            simp [hi, ha]
-          · simp [hj]
-        rw [hgen] at hm
-        simpa [Finset.prod_insert hi, ha] using hm
-      · let p : Fin r → ℕ := fun j => if j = i then a i else if j ∈ s then a j + 1 else 1
-        have hp : ∀ j, 0 < p j := by intro j; dsimp [p]; split_ifs <;> omega
-        have h₁ : Function.update (fun j => f j ^ p j) i ((f i ^ p i) * f i) =
-            (fun j => f j ^ (if j ∈ insert i s then a j + 1 else 1)) := by
-          funext j
-          by_cases hj : j = i <;> simp [hj, p, pow_succ]
-        have h₂ : Function.update (fun j => f j ^ p j) i (f i) =
-            (fun j => f j ^ (if j ∈ s then a j + 1 else 1)) := by
-          funext j
-          by_cases hj : j = i <;> simp [hj, hi, p]
-        have h := cancel_generator (isH1RegularOn_pow hf p hp) i (f i)
-          (m := (∏ j ∈ s, f j ^ a j) • m)
-        rw [h₁, h₂] at h
-        apply h
-        simpa [p, Finset.prod_insert hi, mul_smul] using hm
+        Jid (fun i ↦ f i ^ (if i ∈ s then a i + 1 else 1)) • (⊤ : Submodule R M) →
+          m ∈ Jid f • (⊤ : Submodule R M) := mem_smul_top_of_prod_pow_smul_mem hf
   simpa using H Finset.univ m (by simpa using hm)
 
 private lemma exists_lt_of_sum_le_of_ne
     {ι : Type*} [Fintype ι] {a b : ι → ℕ}
     (hab : ∑ i, a i ≤ ∑ i, b i) (hne : a ≠ b) : ∃ i, a i < b i := by
   classical
-  by_contra! h
-  have heq : ∑ i, b i = ∑ i, a i := le_antisymm (Finset.sum_le_sum fun i _ => h i) hab
-  have H := (Finset.sum_eq_sum_iff_of_le (fun i (_ : i ∈ Finset.univ) => h i)).mp heq
-  exact hne (funext fun i => (H i (Finset.mem_univ i)).symm)
+  by_contra h
+  push Not at h
+  have heq : ∑ i, b i = ∑ i, a i := le_antisymm (Finset.sum_le_sum fun i _ ↦ h i) hab
+  have H := (Finset.sum_eq_sum_iff_of_le (fun i (_ : i ∈ Finset.univ) ↦ h i)).mp heq
+  exact hne (funext fun i ↦ (H i (Finset.mem_univ i)).symm)
 
 private lemma fpow_mem_powerSpan
     {R : Type*} [CommRing R] {r : ℕ} (f : Fin r → R)
     (e d : Fin r →₀ ℕ) (h : ∃ i, e i < d i) :
-    fpow f d ∈ Jid (fun i => f i ^ (e i + 1)) := by
+    fpow f d ∈ Jid (fun i ↦ f i ^ (e i + 1)) := by
   classical
   obtain ⟨i, hi⟩ := h
   exact Ideal.prod_mem _ (Finset.mem_univ i)
@@ -330,17 +312,17 @@ private lemma coefficients_mem_of_isH1RegularOn
     ∀ e ∈ S, s e ∈ Jid f • (⊤ : Submodule R M) := by
   classical
   intro e he
-  let I := Jid (fun i => f i ^ (e i + 1))
-  have key : ∀ d, qrMdeg e ≤ qrMdeg d → d ≠ e → fpow f d ∈ I := fun d hle hne =>
-    fpow_mem_powerSpan f e d (exists_lt_of_sum_le_of_ne hle fun h =>
-      hne (Finsupp.ext fun i => (congrFun h i).symm))
+  let I := Jid (fun i ↦ f i ^ (e i + 1))
+  have key : ∀ d, qrMdeg e ≤ qrMdeg d → d ≠ e → fpow f d ∈ I := fun d hle hne ↦
+    fpow_mem_powerSpan f e d (exists_lt_of_sum_le_of_ne hle fun h ↦
+      hne (Finsupp.ext fun i ↦ (congrFun h i).symm))
   have hp : Jid f ^ (n + 1) ≤ I := by
     rw [Jid_pow_eq_span, Ideal.span_le]
     rintro _ ⟨d, hd, rfl⟩
     have := hdeg e he
-    exact key d (by rw [hd]; omega) (by rintro rfl; omega)
+    exact key d (by rw [hd]; lia) (by rintro rfl; lia)
   have hsum : (∑ d ∈ S.erase e, fpow f d • s d) ∈ I • (⊤ : Submodule R M) :=
-    Submodule.sum_mem _ fun d hd => Submodule.smul_mem_smul
+    Submodule.sum_mem _ fun d hd ↦ Submodule.smul_mem_smul
       (key d (by rw [hdeg e he, hdeg d (Finset.mem_of_mem_erase hd)]) (Finset.ne_of_mem_erase hd))
       Submodule.mem_top
   have hrel' := (Submodule.smul_mono hp le_rfl) hrel
@@ -349,9 +331,9 @@ private lemma coefficients_mem_of_isH1RegularOn
   simp only [add_sub_cancel_right] at hm
   exact cancel_monomial hf e hm
 
-/-- **Stacks 062I.** An `M`-`H₁`-regular sequence is `M`-quasi-regular. -/
+/-- Stacks 062I. An `M`-`H₁`-regular sequence is `M`-quasi-regular. -/
 @[stacks 062I]
-public theorem isQuasiRegular_of_isH1RegularOn
+theorem isQuasiRegular_of_isH1RegularOn
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     {r : ℕ} {f : Fin r → R} (hf : Koszul.IsH1RegularOn f M) :
     RingTheory.Sequence.IsQuasiRegular M (List.ofFn f) := by
@@ -364,22 +346,17 @@ public theorem isQuasiRegular_of_isH1RegularOn
         Function.Bijective (quasiRegularCanonicalMap (M := M) g) := by
     subst r'
     rw [show g' = g from funext hg]
-  exact (hcongr List.length_ofFn f _ (fun i => List.get_ofFn f i)).mpr hbij
+  exact (hcongr List.length_ofFn f _ (fun i ↦ List.get_ofFn f i)).mpr hbij
 
 /-! ## Tag 09CC: the four notions agree over a Noetherian local ring -/
 
-/-- **Stacks 09CC.** Let `M` be a nonzero finite module over a local Noetherian ring `R`, and
+/-- Stacks 09CC. Let `M` be a nonzero finite module over a local Noetherian ring `R`, and
 let `f` be a finite sequence in the maximal ideal. Being `M`-regular, `M`-Koszul-regular,
 `M`-`H₁`-regular, and `M`-quasi-regular are equivalent. In particular, the corresponding
-four notions for the sequence in `R` are equivalent. -/
-@[stacks 09CC,
-  ega "0 15.1.11" "(1) ⇔ (4), local case",
-  ega "IV 19.5.1" "a)–c), local case",
-  ega "0 15.2.2" "converse: q-reg ⇒ reg",
-  ega "0 15.1.10" "special case",
-  ega "0 15.1.9" "special case",
-  ega "IV 16.9.12" "parenthetical"]
-public theorem regular_koszulRegular_h1Regular_quasiRegular_tfae
+four notions for the sequence in `R` are equivalent. See also [EGA, 0 15.1.11], [EGA, IV 19.5.1],
+[EGA, 0 15.1.10], [EGA, 0 15.1.9]. See also [EGA, 0 15.2.2], [EGA, IV 16.9.12]. -/
+@[stacks 09CC]
+theorem regular_koszulRegular_h1Regular_quasiRegular_tfae
     {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     {M : Type v} [AddCommGroup M] [Module R M] [Nontrivial M] [Module.Finite R M]
     {r : ℕ} (f : Fin r → R) (hf : ∀ i, f i ∈ IsLocalRing.maximalIdeal R) :
@@ -401,7 +378,7 @@ public theorem regular_koszulRegular_h1Regular_quasiRegular_tfae
   · tfae_have 1 → 2 :=
       (Koszul.isKoszulRegularOn_and_isKoszulRegular_of_regular
         (R := R) (M := M) (f := f)).2.1
-    tfae_have 2 → 3 := fun h => h 1 one_ne_zero
+    tfae_have 2 → 3 := fun h ↦ h 1 one_ne_zero
     tfae_have 3 → 4 := isQuasiRegular_of_isH1RegularOn
     tfae_have 4 → 1 :=
       RingTheory.Sequence.IsRegular.of_isQuasiRegular_of_mem_maximalIdeal hmem
@@ -409,8 +386,8 @@ public theorem regular_koszulRegular_h1Regular_quasiRegular_tfae
   · tfae_have 1 → 2 :=
       (Koszul.isKoszulRegularOn_and_isKoszulRegular_of_regular
         (R := R) (M := R) (f := f)).2.2
-    tfae_have 2 → 3 := fun h => h 1 one_ne_zero
-    tfae_have 3 → 4 := fun h =>
+    tfae_have 2 → 3 := fun h ↦ h 1 one_ne_zero
+    tfae_have 3 → 4 := fun h ↦
       isQuasiRegular_of_isH1RegularOn
         (M := R) ((Koszul.isH1RegularOn_self_iff f).2 h)
     tfae_have 4 → 1 :=
@@ -418,5 +395,3 @@ public theorem regular_koszulRegular_h1Regular_quasiRegular_tfae
     tfae_finish
 
 end Koszul
-
-end

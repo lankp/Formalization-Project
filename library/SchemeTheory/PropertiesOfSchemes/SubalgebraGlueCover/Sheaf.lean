@@ -2,30 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SubalgebraGlueCover/Sheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import SchemeTheory.PropertiesOfSchemes.SubalgebraGlueCover.Basic
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubalgebra.Basic
-public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 
 /-!
-# A concrete subalgebra is an algebra sheaf, and a subobject of the ambient one
+# The sheaf of algebras of a subalgebra
 
-A concrete subalgebra `C : Subalg A` of an algebra sheaf `A` on a scheme `X` is a subring of
-`A(U)` for every open `U`, containing the image of `Γ(X, U)`, stable under restriction, and
-local. This file realizes it as an object of `DCAG.RelativeSpec.AlgebraSheaf X` together with
-a monomorphism into `A`, so that the predicates
-`DCAG.RelativeSpec.AlgebraSheaf.IsQuasicoherent` and
-`DCAG.RelativeSpec.AlgebraSheaf.IsFiniteType` can be asserted of it.
+Let `A` be a sheaf of algebras on a scheme `X` and `C : Subalg A`.
 
 ## Main definitions
 
-* `Subalg.presheaf`, `Subalg.toSheafOfRings`: the sheaf of commutative rings of sections of
-  `C`.
-* `Subalg.toAlgebraSheaf`: that sheaf with the corestriction of the structure morphism of `A`,
-  as an object of `DCAG.RelativeSpec.AlgebraSheaf X`.
+* `Subalg.toAlgebraSheaf`: the sheaf of algebras of sections of `C`.
 * `Subalg.incl`: the inclusion `C.toAlgebraSheaf ⟶ A`.
 
 ## Main results
@@ -49,8 +40,7 @@ namespace DCAG.RelativeSpec.AlgebraSheaf
 
 variable {X : Scheme.{u}} {A : AlgebraSheaf X}
 
-/-- The unique-gluing form of the sheaf condition for the underlying sheaf of rings of an
-algebra sheaf. -/
+/-- Compatible sections of a sheaf of algebras glue uniquely. -/
 theorem isSheafUniqueGluing_right (A : AlgebraSheaf X) :
     TopCat.Presheaf.IsSheafUniqueGluing A.right.obj := by
   rw [← TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]
@@ -60,9 +50,7 @@ namespace Subalg
 
 variable (C : Subalg A)
 
-/-! ### The sheaf of commutative rings of sections -/
-
-/-- The presheaf of commutative rings of sections of a concrete subalgebra. -/
+/-- The presheaf of rings of sections of a subalgebra. -/
 def presheaf : TopCat.Presheaf CommRingCat.{u} X where
   obj U := CommRingCat.of (C.obj U.unop)
   map {_ _} i := CommRingCat.ofHom
@@ -78,16 +66,16 @@ def presheaf : TopCat.Presheaf CommRingCat.{u} X where
     ext x
     exact congr($(A.right.obj.map_comp f g).hom x.1)
 
-/-- The sections of `presheaf C` over `U` are the subring `C.obj U.unop`. -/
+/-- The sections of `presheaf C` over `U` are `C.obj U.unop`. -/
 @[simp] theorem presheaf_obj (U : X.Opensᵒᵖ) :
     (presheaf C).obj U = CommRingCat.of (C.obj U.unop) := rfl
 
-/-- The restriction maps of `presheaf C` are those of `A` on the underlying sections. -/
+/-- The restriction maps of `presheaf C` are those of `A`. -/
 @[simp] theorem presheaf_map_coe {U V : X.Opensᵒᵖ} (i : U ⟶ V)
     (x : (presheaf C).obj U) :
     (((presheaf C).map i).hom x).1 = (A.right.obj.map i).hom x.1 := rfl
 
-/-- The sections of a concrete subalgebra form a sheaf. -/
+/-- The sections of a subalgebra form a sheaf. -/
 theorem presheaf_isSheaf : (presheaf C).IsSheaf := by
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]
   intro ι U sf hcompat
@@ -103,14 +91,10 @@ theorem presheaf_isSheaf : (presheaf C).IsSheaf := by
   exact ⟨⟨s, hmem⟩, fun i ↦ Subtype.ext (hs i),
     fun t ht ↦ Subtype.ext (huniq t.1 fun i ↦ congr_arg Subtype.val (ht i))⟩
 
-/-- The sheaf of commutative rings of sections of a concrete subalgebra. -/
+/-- The sheaf of rings of sections of a subalgebra. -/
 def toSheafOfRings : TopCat.Sheaf CommRingCat.{u} X := ⟨presheaf C, presheaf_isSheaf C⟩
 
-/-! ### The structure morphism and the inclusion -/
-
-/-- The structure morphism of a concrete subalgebra, as a natural transformation of presheaves
-of commutative rings: the corestriction of the structure morphism of `A`, which lands in `C` by
-the `algebraMap_mem` field. -/
+/-- The structure morphism of `A` with values in the subalgebra `C`. -/
 def structNatTrans : X.sheaf.obj ⟶ presheaf C where
   app U := CommRingCat.ofHom
     { toFun a := ⟨(A.hom.hom.app U).hom a, C.algebraMap_mem U.unop a⟩
@@ -122,31 +106,31 @@ def structNatTrans : X.sheaf.obj ⟶ presheaf C where
     ext a
     exact Subtype.ext congr($(A.hom.hom.naturality i).hom a)
 
-/-- The inclusion of a concrete subalgebra into the ambient sheaf of rings. -/
+/-- The inclusion of the sections of a subalgebra, as a morphism of presheaves of rings. -/
 def inclNatTrans : presheaf C ⟶ A.right.obj where
   app U := CommRingCat.ofHom (SubringClass.subtype (C.obj U.unop))
   naturality _ _ _ := by ext x; rfl
 
-/-- The algebra sheaf of a concrete subalgebra. -/
+/-- The sheaf of algebras of a subalgebra. -/
 def toAlgebraSheaf : AlgebraSheaf X :=
   Under.mk (ObjectProperty.homMk (structNatTrans C) : X.sheaf ⟶ toSheafOfRings C)
 
-/-- The sections of `toAlgebraSheaf C` over `U` are the subring `C.obj U`. -/
+/-- The sections of `toAlgebraSheaf C` over `U` are `C.obj U`. -/
 @[simp] theorem sections_toAlgebraSheaf (U : X.Opens) :
     sections (toAlgebraSheaf C) U = CommRingCat.of (C.obj U) := rfl
 
-/-- The structure morphism of `toAlgebraSheaf C` is that of `A` on the underlying sections. -/
+/-- The structure morphism of `toAlgebraSheaf C` is that of `A`. -/
 @[simp] theorem app_toAlgebraSheaf_coe (U : X.Opens) (a : Γ(X, U)) :
     (((toAlgebraSheaf C).hom.hom.app (op U)).hom a).1 = (A.hom.hom.app (op U)).hom a := rfl
 
-/-- The inclusion of a concrete subalgebra into the ambient algebra sheaf. -/
+/-- The inclusion of a subalgebra, as a morphism of sheaves of algebras. -/
 def incl : toAlgebraSheaf C ⟶ A :=
   Under.homMk (ObjectProperty.homMk (inclNatTrans C)) (by
     apply Sheaf.hom_ext
     ext U a
     rfl)
 
-/-- The inclusion of a concrete subalgebra into the ambient algebra sheaf is a monomorphism. -/
+/-- The inclusion of a subalgebra is a monomorphism. -/
 instance mono_incl : Mono (incl C) := by
   have happ : ∀ U, Mono ((inclNatTrans C).app U) := fun _ ↦
     ConcreteCategory.mono_of_injective _ Subtype.val_injective
@@ -159,5 +143,3 @@ instance mono_incl : Mono (incl C) := by
 end Subalg
 
 end DCAG.RelativeSpec.AlgebraSheaf
-
-end

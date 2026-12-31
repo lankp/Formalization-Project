@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/PullbackFullyFaithful/DescentIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,27 +11,22 @@ public import SchemeTheory.Descent.PullbackFullyFaithful.GluingAction
 public import SchemeTheory.Descent.Scheme.PullbackSquare
 
 /-!
-# Morphisms of descent data from the gluing action
+# Morphisms of descent data and the gluing action
 
-For descent data relative to a single morphism, a morphism of descent data is nothing more than a
-morphism of the underlying schemes over `X` that commutes with the gluing action. This file
-provides that recognition principle in the model of literal fibre products, together with the two
-facts about a pullback functor that make the criterion checkable: its object isomorphism turns the
-action of a pulled-back datum into the source map, and it intertwines the action with the base
-change of a morphism.
+A morphism between the objects of two descent data for one morphism `X ⟶ S` is a morphism of descent
+data if and only if it commutes with the gluing actions.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.actOnMap` is the base change of a morphism of the underlying
-  objects to the fibre products on which the action is defined.
-* `AlgebraicGeometry.DescentData.homOfActOn` and
-  `AlgebraicGeometry.DescentData.isoOfActOn` build a morphism, respectively an isomorphism, of
-  descent data out of one that commutes with the action.
+* `AlgebraicGeometry.DescentData.actOnMap`: the base change of a morphism of the objects to the
+  fibre products on which the actions are defined.
+* `AlgebraicGeometry.DescentData.homOfActOn`, `AlgebraicGeometry.DescentData.isoOfActOn`: the
+  morphism and the isomorphism of descent data given by one that commutes with the actions.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.PullbackFunctor.actOn_objIso_fst` describes the action of a
-  pulled-back descent datum by the source map of the pullback functor.
+* `AlgebraicGeometry.DescentData.PullbackFunctor.actOn_objIso_fst`: the action of a pulled-back
+  descent datum.
 
 ## References
 
@@ -73,63 +69,30 @@ lemma actOnMap_snd :
       pullback.snd ((D.obj ()).hom ≫ a) a :=
   pullback.lift_snd _ _ _
 
-/-- Under the isomorphisms `sourceProdIso` with the products over `S`, `actOnMap e` corresponds
-to the product of `e`, viewed over `S`, with the identity of `X`. -/
-lemma sourceProdIso_hom_actOnMap :
-    D.sourceProdIso.hom ≫ actOnMap e =
-      (prod.map ((Over.map a).map e) (𝟙 (Over.mk a))).left ≫ E.sourceProdIso.hom := by
-  apply pullback.hom_ext
-  · rw [Category.assoc, actOnMap_fst, Category.assoc, E.sourceProdIso_hom_fst,
-      D.sourceProdIso_hom_fst_assoc]
-    exact (congrArg Over.Hom.left (prod.map_fst ((Over.map a).map e) (𝟙 (Over.mk a)))).symm
-  · rw [Category.assoc, actOnMap_snd, Category.assoc, E.sourceProdIso_hom_snd,
-      D.sourceProdIso_hom_snd]
-    have hm : prod.map ((Over.map a).map e) (𝟙 (Over.mk a)) ≫ prod.snd =
-        (prod.snd : (Over.map a).obj (D.obj ()) ⨯ Over.mk a ⟶ _) := by simp
-    exact (congrArg Over.Hom.left hm).symm
+private lemma sourceMap_eq_actOnMap :
+    sourceMap (f := fun _ : Unit ↦ a) (i := ()) e a = actOnMap e := by
+  apply pullback.hom_ext <;> simp [actOnMap]
 
-/-- Commuting with the gluing action is exactly what makes a morphism of the underlying objects a
-morphism of descent data. -/
+/-- A morphism of descent data commutes with the gluing actions. -/
+@[reassoc]
+lemma actOn_comp_left (g : D ⟶ E) :
+    D.actOn ≫ (g.hom ()).left = actOnMap (g.hom ()) ≫ E.actOn := by
+  rw [← sourceMap_eq_actOnMap, actOn, Category.assoc]
+  exact (comm_iff.1 (g.comm () ())).symm
+
+/-- A morphism of the schemes over `X` that commutes with the gluing actions is a morphism of
+descent data. -/
 def homOfActOn (h : D.actOn ≫ e.left = actOnMap e ≫ E.actOn) : D ⟶ E where
   hom _ := e
-  comm i j := by
-    cases i
-    cases j
-    have hprod : (prod.map ((Over.map a).map e) (𝟙 (Over.mk a))).left ≫
-        (E.gluingAction).left = (D.gluingAction).left ≫ e.left := by
-      rw [← E.sourceProdIso_hom_actOn, ← Category.assoc, ← sourceProdIso_hom_actOnMap,
-        Category.assoc, ← h, ← D.sourceProdIso_hom_actOn, Category.assoc]
-    apply prod.hom_ext
-    · simp only [Category.assoc, DescentData.gluing_hom_fst, prod.map_fst,
-        prod.map_fst_assoc, Category.comp_id]
-      congr 1
-      apply Over.OverMorphism.ext
-      exact e.w
-    · apply Over.OverMorphism.ext
-      simpa only [Over.comp_left, Category.assoc, prod.map_snd, Over.id_left,
-        Over.map_map_left, Category.comp_id] using hprod
+  comm _ _ := comm_iff.2 <| by
+    rw [sourceMap_eq_actOnMap, ← Category.assoc (D.gluingPullbackIso _ _).hom]
+    exact h.symm
 
-/-- An isomorphism of the underlying objects commuting with the gluing action is an isomorphism of
-descent data. -/
+/-- An isomorphism of the schemes over `X` that commutes with the gluing actions is an isomorphism
+of descent data. -/
 def isoOfActOn (e : D.obj () ≅ E.obj ())
-    (h : D.actOn ≫ e.hom.left = actOnMap e.hom ≫ E.actOn) : D ≅ E := by
-  refine ⟨homOfActOn e.hom h, { hom := fun _ ↦ e.inv, comm := ?_ }, ?_, ?_⟩
-  · rintro ⟨⟩ ⟨⟩
-    have hcomm := (homOfActOn e.hom h).comm () ()
-    change prod.map ((Over.map a).map e.hom) (𝟙 _) ≫ _ =
-      _ ≫ prod.map (𝟙 _) ((Over.map a).map e.hom) at hcomm
-    have h' := congrArg
-      (fun k ↦ prod.map ((Over.map a).map e.inv) (𝟙 _) ≫ k ≫
-        prod.map (𝟙 _) ((Over.map a).map e.inv)) hcomm
-    simpa [Category.assoc] using h'.symm
-  · refine DescentData.hom_ext ?_
-    intro i
-    cases i
-    exact e.hom_inv_id
-  · refine DescentData.hom_ext ?_
-    intro i
-    cases i
-    exact e.inv_hom_id
+    (h : D.actOn ≫ e.hom.left = actOnMap e.hom ≫ E.actOn) : D ≅ E :=
+  isoMk (fun _ ↦ e) (homOfActOn e.hom h).comm
 
 end ActOnMap
 

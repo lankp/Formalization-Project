@@ -2,70 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/Complete/StageRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.BaseChange
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.StandardShrinking
 public import SchemeTheory.MoreOnFlatness.Devissage.OneStep.Shrinking
+public import SchemeTheory.MoreOnMorphisms.FiniteSingletonFibre
 
 /-!
-# Restricting one stage of a complete dévissage to standard opens
+# Restricting a stage of a complete dévissage to standard opens
 
-A standard shrinking of the one-step dévissage underlying a stage of a complete dévissage
-produces a stage of a complete dévissage again, provided the square formed by the finite
-morphisms of the two one-step dévissages is cartesian: the free-module map of the restricted
-stage is then the inverse image of the original one, and the restricted stage is a standard
-restriction of the original one in the sense of Stacks 05HL.
+A standard shrinking of the one-step dévissage of a stage with a cartesian square of finite
+morphisms defines a restriction of the stage. Shrinkings with this property exist with a given open
+of the smooth scheme or inside a given neighbourhood of the point, after shrinking the base.
 
 ## Main definitions
 
-* `AlgebraicGeometry.OneStepDevissage.ShrinkingOpens`: the four standard opens of a shrinking,
-  with the two opens of the closed subscheme and of the smooth scheme cut out exactly by the
-  opens below them, together with surjectivity of the restricted smooth morphism.
+* `AlgebraicGeometry.OneStepDevissage.ShrinkingOpens`: four principal opens for such a shrinking
+* `AlgebraicGeometry.cokernelIsoOfStageIsStandardRestriction`: the cokernel of the restriction of a
+  stage
 
 ## Main results
 
-* `AlgebraicGeometry.map_fiberι_genericPoint_of_isOpenImmersion`: in a commuting square of two
-  open immersions over a morphism with geometrically irreducible fibres, the generic point of a
-  fibre is carried to the generic point of the corresponding fibre.
-* `AlgebraicGeometry.cokernelIsoOfStageIsStandardRestriction`: the cokernel of the free-module
-  map of a standard restriction is the restriction of the cokernel of the original one.
-* `AlgebraicGeometry.exists_stageIsStandardRestriction_of_standardShrinking`: a standard
-  shrinking with cartesian square of finite morphisms realises a stage as a standard
-  restriction of another.
-* `AlgebraicGeometry.exists_shrinkingOpens_smooth`: a prescribed standard open neighbourhood of
-  the distinguished point of the smooth scheme occurs, cut down to a standard open of the base,
-  as the smooth open of a shrinking of the above kind.
-* `AlgebraicGeometry.exists_shrinkingOpens_smooth_inside`: the same, with the source open of the
-  shrinking in addition contained in a prescribed standard open neighbourhood of `x`.
-* `AlgebraicGeometry.exists_shrinkingOpens_source`: a neighbourhood of the distinguished point of
-  the smooth scheme all of whose standard open subneighbourhoods are realised as the smooth open
-  of a shrinking whose source open lies in a prescribed neighbourhood of `x`.
-* `AlgebraicGeometry.exists_stageIsStandardRestriction_of_shrinkingOpens`: the same conclusion
-  starting from the four opens rather than from a standard shrinking.
+* `AlgebraicGeometry.exists_stageIsStandardRestriction_of_standardShrinking`,
+  `AlgebraicGeometry.exists_stageIsStandardRestriction_of_shrinkingOpens`: the restriction of a
+  stage
+* `AlgebraicGeometry.exists_shrinkingOpens_smooth`: a given open of the smooth scheme
+* `AlgebraicGeometry.exists_shrinkingOpens_source`: a given neighbourhood of the point
 
-## Implementation notes
+## References
 
-The square formed by the two closed immersions of a standard restriction is *not* cartesian,
-and the square formed by the two smooth structure morphisms is not either: only the square of
-the finite morphisms is, and only that one is needed. It is what makes the module on the
-restricted closed subscheme the inverse image of the original one, hence the free-module map
-the inverse image of the original one, hence the cokernel of the restricted stage the inverse
-image of the cokernel. That the restricted free-module map is still invertible over the generic
-point of the distinguished fibre uses instead the two *open immersions*: an open immersion into
-an irreducible space carries the generic point to the generic point, which identifies the
-generic point of the restricted fibre with that of the original one.
-
-A standard shrinking identifies the schemes of the restricted dévissage with the schemes of the
-chosen opens only up to heterogeneous equality, and the module on the restricted closed
-subscheme with the restriction of the original one in the same way. The open immersions `j_Z`,
-`j_Y` of the standard restriction are therefore the identifications composed with the
-inclusions of the opens, and the module is compared by
-`AlgebraicGeometry.OneStepDevissageAt.ofClosedModuleIso`, which replaces it by the honest
-inverse image so that the identification of the modules required by a standard restriction
-holds by definition.
+* [Stacks Project, Tag 05HA](https://stacks.math.columbia.edu/tag/05HA)
+* [Stacks Project, Tag 05HL](https://stacks.math.columbia.edu/tag/05HL)
 -/
 
 @[expose] public noncomputable section
@@ -77,34 +47,29 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Transport along heterogeneous equalities -/
-
-/-- A morphism heterogeneously equal to `f.resLE U V e` commutes with the inclusions of the opens
-`V` and `U`, once its source and target are identified with `V` and `U`. -/
+/-- A morphism that is heterogeneously equal to the restriction of `f` to open subschemes commutes
+with the inclusions. -/
 private lemma eqToHom_comp_ι_comp_of_heq {X Y A B : Scheme.{u}} (f : X ⟶ Y) {U : Y.Opens}
     {V : X.Opens} (e : V ≤ f ⁻¹ᵁ U) (eA : A = V.toScheme) (eB : B = U.toScheme) {p : A ⟶ B}
     (h : HEq p (f.resLE U V e)) : (eqToHom eA ≫ V.ι) ≫ f = p ≫ eqToHom eB ≫ U.ι := by
   rw [(CategoryTheory.conj_eqToHom_iff_heq p _ eA eB).2 h]
   simp
 
-/-- An identification of two schemes carries a point to any heterogeneously equal point. -/
+/-- The identification of two equal schemes maps a point to every heterogeneously equal point. -/
 private lemma eqToHom_apply_of_heq {X Y : Scheme.{u}} (e : X = Y) {x : X} {y : Y}
     (h : HEq x y) : (eqToHom e) x = y := by
   subst e
   cases h
   rfl
 
-/-- An open immersion heterogeneously equal to the inclusion of an open has that open as its
-range. -/
+/-- An open immersion heterogeneously equal to the inclusion of `U` has the image `U`. -/
 lemma opensRange_eq_of_heq_ι {X Y : Scheme.{u}} (U : Y.Opens) (j : X ⟶ Y)
     [IsOpenImmersion j] (hX : X = U.toScheme) (hj : HEq j U.ι) : j.opensRange = U := by
   subst hX
   obtain rfl := eq_of_heq hj
   exact Scheme.Opens.opensRange_ι U
 
-/-- A module heterogeneously equal to the restriction of another one along an open immersion is
-its inverse image along that open immersion, read through the identification of the two
-schemes. -/
+/-- A module heterogeneously equal to a restriction along an open immersion is an inverse image. -/
 private def pullbackIsoOfHEqRestrict {Z Z' T : Scheme.{u}} (j : T ⟶ Z) [IsOpenImmersion j]
     (G : Z.Modules) (G' : Z'.Modules) (e : Z' = T) (hG : HEq G' (G.restrict j)) :
     G' ≅ (Scheme.Modules.pullback (eqToHom e ≫ j)).obj G := by
@@ -113,11 +78,8 @@ private def pullbackIsoOfHEqRestrict {Z Z' T : Scheme.{u}} (j : T ⟶ Z) [IsOpen
   exact (Scheme.Modules.restrictFunctorIsoPullback j).app G ≪≫
     (Scheme.Modules.pullbackCongr (Category.id_comp j).symm).app G
 
-/-! ### Generic points of the fibres of a restricted morphism -/
-
-/-- In a commuting square whose horizontal morphisms are open immersions and whose left vertical
-morphism has geometrically irreducible fibres, the generic point of a fibre of the right
-vertical morphism is carried to the generic point of the corresponding fibre. -/
+/-- In a commutative square whose horizontal morphisms are open immersions and whose right morphism
+is geometrically irreducible, the generic point of a fibre maps to the generic point of a fibre. -/
 lemma map_fiberι_genericPoint_of_isOpenImmersion {Y S Y' S' : Scheme.{u}} (g : Y ⟶ S)
     (g' : Y' ⟶ S') (jY : Y' ⟶ Y) (jS : S' ⟶ S) [hjY : IsOpenImmersion jY]
     [IsOpenImmersion jS] [GeometricallyIrreducible g] (comm : jY ≫ g = g' ≫ jS) {s : S}
@@ -140,8 +102,6 @@ lemma map_fiberι_genericPoint_of_isOpenImmersion {Y S Y' S' : Scheme.{u}} (g : 
   simpa [j, e, Homeomorph.setCongr, Set.restrictPreimage, Scheme.Hom.fiberHomeo_apply]
     using hcongr
 
-/-! ### The cokernel of a standard restriction -/
-
 section Cokernel
 
 variable {X S X' S' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'} {F : X.Modules} {F' : X'.Modules}
@@ -149,16 +109,15 @@ variable {X S X' S' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'} {F : X.Modules}
   [LocallyOfFiniteType f'] [F'.IsQuasicoherent] [F'.IsFiniteType] {jS : S' ⟶ S} {jX : X' ⟶ X}
   {D : DevissageStage f F s} {D' : DevissageStage f' F' s'}
 
-/-- The cokernel of the free-module map of a standard restriction of a stage is the restriction
-of the cokernel of the free-module map of the original stage, provided the square formed by the
-two finite morphisms is cartesian. -/
+/-- Let a stage be the restriction of another one with a cartesian square of finite morphisms. Then
+its cokernel is the restriction of the cokernel of the other one. -/
 def cokernelIsoOfStageIsStandardRestriction (h : StageIsStandardRestriction jS jX D D')
     (hcart : IsPullback h.jZ D'.oneStep.π D.oneStep.π h.jY) :
     (Scheme.Modules.pullback h.jY).obj D.coker ≅ D'.coker :=
   cokernelIsoOfAlphaComparison hcart h.G_eq h.rank_eq h.alpha_restrict
 
-/-- A stage whose free-module map has zero cokernel restricts to a stage whose free-module map
-has zero cokernel. -/
+/-- If a stage has zero cokernel, then so has a restriction of it with a cartesian square of finite
+morphisms. -/
 lemma isZero_coker_of_stageIsStandardRestriction (h : StageIsStandardRestriction jS jX D D')
     (hcart : IsPullback h.jZ D'.oneStep.π D.oneStep.π h.jY) (hz : IsZero D.coker) :
     IsZero D'.coker :=
@@ -167,13 +126,51 @@ lemma isZero_coker_of_stageIsStandardRestriction (h : StageIsStandardRestriction
 
 end Cokernel
 
-/-! ### A stage restriction out of a standard shrinking -/
+/-- The schemes of a standard shrinking are open subschemes of those of the dévissage, compatibly
+with the morphisms, the modules and the distinguished points. -/
+private lemma exists_openImmersion_of_standardShrinking {X S : Scheme.{u}} {f : X ⟶ S}
+    {F : X.Modules} {x : X} [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
+    {A : OneStepDevissageAt f F x} (E : OneStepDevissageAt.StandardShrinking f F x A)
+    (hπ : E.Z' = A.toOneStepDevissage.π ⁻¹ᵁ E.Y') :
+    letI := E.locally_finite_type
+    letI := E.quasi_coherent
+    letI := E.finite_type
+    let B := E.restricted_devissage
+    ∃ (jZ : B.toOneStepDevissage.Z ⟶ A.toOneStepDevissage.Z)
+      (jY : B.toOneStepDevissage.Y ⟶ A.toOneStepDevissage.Y) (_ : IsOpenImmersion jZ)
+      (_ : IsOpenImmersion jY),
+      (jZ.opensRange = E.Z' ∧ jY.opensRange = E.Y' ∧ HEq jY E.Y'.ι) ∧
+      (jZ ≫ A.toOneStepDevissage.i = B.toOneStepDevissage.i ≫ E.X'.ι ∧
+        jY ≫ A.toOneStepDevissage.g = B.toOneStepDevissage.g ≫ E.S'.ι ∧
+        IsPullback jZ B.toOneStepDevissage.π A.toOneStepDevissage.π jY) ∧
+      Nonempty (B.toOneStepDevissage.G ≅
+        (Scheme.Modules.pullback jZ).obj A.toOneStepDevissage.G) ∧
+      jZ B.z = A.z ∧ jY B.y = A.y := by
+  have := E.locally_finite_type
+  have := E.quasi_coherent
+  have := E.finite_type
+  intro B
+  have eZ : B.toOneStepDevissage.Z = E.Z'.toScheme := eq_of_heq E.restricted_closed
+  have eY : B.toOneStepDevissage.Y = E.Y'.toScheme := eq_of_heq E.restricted_smooth
+  have hZ : (eqToHom eZ ≫ E.Z'.ι).opensRange = E.Z' :=
+    (Scheme.Hom.opensRange_comp_of_isIso _ E.Z'.ι).trans E.Z'.opensRange_ι
+  have hY : (eqToHom eY ≫ E.Y'.ι).opensRange = E.Y' :=
+    (Scheme.Hom.opensRange_comp_of_isIso _ E.Y'.ι).trans E.Y'.opensRange_ι
+  refine ⟨eqToHom eZ ≫ E.Z'.ι, eqToHom eY ≫ E.Y'.ι, inferInstance, inferInstance,
+    ⟨hZ, hY, eqToHom_comp_heq E.Y'.ι eY⟩, ⟨?_, ?_, ?_⟩,
+    ⟨pullbackIsoOfHEqRestrict E.Z'.ι _ _ eZ E.restricted_closed_module⟩,
+    congrArg E.Z'.ι (eqToHom_apply_of_heq eZ E.restricted_z),
+    congrArg E.Y'.ι (eqToHom_apply_of_heq eY E.restricted_y)⟩
+  · simpa using eqToHom_comp_ι_comp_of_heq _ E.closed_over_source eZ rfl E.restricted_closed_map
+  · simpa using eqToHom_comp_ι_comp_of_heq _ E.smooth_over_base eY rfl E.restricted_smooth_map
+  · exact (IsOpenImmersion.isPullback _ _ _ _
+      (eqToHom_comp_ι_comp_of_heq _ E.closed_over_smooth eZ eY E.restricted_finite_map)
+      (by rw [hY, hZ, hπ])).flip
 
-/-- A standard shrinking of the one-step dévissage at the distinguished point of a stage, whose
-square of finite morphisms is cartesian, exhibits the restricted system as a stage of a complete
-dévissage which is a standard restriction of the given one, pointed at the same point. The
-module of the restricted stage may be replaced by any isomorphic one; this is what carries the
-comparison of the cokernels into the next stage of a chain. -/
+/-- Let a standard shrinking of the one-step dévissage of a stage with distinguished points be given
+whose square of finite morphisms is cartesian. Then there is a stage with distinguished points for
+every module isomorphic to the restriction of `F` that is a restriction of the given one to the
+opens of the shrinking. -/
 lemma exists_stageIsStandardRestriction_of_standardShrinking {X S : Scheme.{u}} {f : X ⟶ S}
     {F : X.Modules} {x : X} [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
     (D : DevissageStage f F (f x)) (P : PointedDevissageStage f F (f x) x D)
@@ -192,120 +189,39 @@ lemma exists_stageIsStandardRestriction_of_standardShrinking {X S : Scheme.{u}} 
                 E.smooth_over_base) ∧
               HEq P'.y (⟨P.atPoint.y, E.mem_smooth⟩ : E.Y'.toScheme) := by
   subst hs'
-  cases D with
-  | mk step rank alpha η hη hα =>
-    cases P with
-    | mk A hA y hy =>
-      cases hA
-      cases hy
-      have := E.locally_finite_type
-      have := E.quasi_coherent
-      have := E.finite_type
-      let A₀ := E.restricted_devissage
-      have eZ : A₀.toOneStepDevissage.Z = E.Z'.toScheme := eq_of_heq E.restricted_closed
-      have eY : A₀.toOneStepDevissage.Y = E.Y'.toScheme := eq_of_heq E.restricted_smooth
-      let jZ : A₀.toOneStepDevissage.Z ⟶ A.toOneStepDevissage.Z := eqToHom eZ ≫ E.Z'.ι
-      let jY : A₀.toOneStepDevissage.Y ⟶ A.toOneStepDevissage.Y := eqToHom eY ≫ E.Y'.ι
-      have hoZ : IsOpenImmersion jZ :=
-        inferInstanceAs (IsOpenImmersion (eqToHom eZ ≫ E.Z'.ι))
-      have hoY : IsOpenImmersion jY :=
-        inferInstanceAs (IsOpenImmersion (eqToHom eY ≫ E.Y'.ι))
-      have hjZ : jZ.opensRange = E.Z' :=
-        (Scheme.Hom.opensRange_comp_of_isIso (eqToHom eZ) E.Z'.ι).trans E.Z'.opensRange_ι
-      have hjY : jY.opensRange = E.Y' :=
-        (Scheme.Hom.opensRange_comp_of_isIso (eqToHom eY) E.Y'.ι).trans E.Y'.opensRange_ι
-      have hiComm : jZ ≫ A.toOneStepDevissage.i = A₀.toOneStepDevissage.i ≫ E.X'.ι := by
-        simpa [jZ] using eqToHom_comp_ι_comp_of_heq _ E.closed_over_source eZ rfl
-          E.restricted_closed_map
-      have hπComm : jZ ≫ A.toOneStepDevissage.π = A₀.toOneStepDevissage.π ≫ jY :=
-        eqToHom_comp_ι_comp_of_heq _ E.closed_over_smooth eZ eY E.restricted_finite_map
-      have hgComm : jY ≫ A.toOneStepDevissage.g = A₀.toOneStepDevissage.g ≫ E.S'.ι := by
-        simpa [jY] using eqToHom_comp_ι_comp_of_heq _ E.smooth_over_base eY rfl
-          E.restricted_smooth_map
-      have hcart : IsPullback jZ A₀.toOneStepDevissage.π A.toOneStepDevissage.π jY :=
-        (IsOpenImmersion.isPullback A₀.toOneStepDevissage.π jZ jY A.toOneStepDevissage.π
-          hπComm (by rw [hjY, hjZ, hπ])).flip
-      have := A.toOneStepDevissage.quasi_coherent_G
-      have := A.toOneStepDevissage.finite_type_G
-      have hGft : ((Scheme.Modules.pullback jZ).obj A.toOneStepDevissage.G).IsFiniteType :=
-        SheafOfModules.pullback_isFiniteType jZ.toLRSHom.toShHom A.toOneStepDevissage.G
-      have eG : A₀.toOneStepDevissage.G ≅ (Scheme.Modules.pullback jZ).obj
-          A.toOneStepDevissage.G :=
-        pullbackIsoOfHEqRestrict E.Z'.ι A.toOneStepDevissage.G A₀.toOneStepDevissage.G eZ
-          E.restricted_closed_module
-      have hGqc : ((Scheme.Modules.pullback jZ).obj A.toOneStepDevissage.G).IsQuasicoherent :=
-        SheafOfModules.isQuasicoherent_of_iso eG A₀.toOneStepDevissage.quasi_coherent_G
-      let A' := (A₀.ofClosedModuleIso _ hGqc hGft eG.symm).ofModuleIso eM
-      have : GeometricallyIrreducible A.toOneStepDevissage.g :=
-        A.toOneStepDevissage.geometrically_irreducible
-      let s' := E.restricted_morphism ⟨x, E.mem_source⟩
-      have hs : E.S'.ι s' = f x := by
-        change E.S'.ι (E.restricted_morphism ⟨x, E.mem_source⟩) = f x
-        rw [E.restricted_morphism_eq]
-        exact Scheme.Hom.coe_resLE_apply _ _ _
-      have hcartA : IsPullback jZ A'.toOneStepDevissage.π A.toOneStepDevissage.π jY := hcart
-      have hGA : A'.toOneStepDevissage.G = (Scheme.Modules.pullback jZ).obj
-        A.toOneStepDevissage.G := rfl
-      have hηmap : jY (A'.toOneStepDevissage.g.fiberι s'
-          A'.toOneStepDevissage.fiberGenericPoint) = A.toOneStepDevissage.g.fiberι (f x) η :=
-        map_fiberι_genericPoint_of_isOpenImmersion A.toOneStepDevissage.g
-          A'.toOneStepDevissage.g jY E.S'.ι (hjY := hoY) hgComm hs hη
-          A'.toOneStepDevissage.isGenericPoint_fiberGenericPoint
-      let D' : DevissageStage E.restricted_morphism M s' :=
-        { oneStep := A'.toOneStepDevissage
-          rank := rank
-          alpha := baseChangedAlpha ⟨A.toOneStepDevissage, rank, alpha, η, hη, hα⟩
-            A'.toOneStepDevissage hcartA hGA
-          genericPoint := A'.toOneStepDevissage.fiberGenericPoint
-          genericPoint_spec := A'.toOneStepDevissage.isGenericPoint_fiberGenericPoint
-          genericFiber_isIso := isIso_baseChangedAlpha_of_map_eq
-            ⟨A.toOneStepDevissage, rank, alpha, η, hη, hα⟩ A'.toOneStepDevissage hcartA hGA
-            hηmap }
-      let R : StageIsStandardRestriction E.S'.ι E.X'.ι
-          ⟨A.toOneStepDevissage, rank, alpha, η, hη, hα⟩ D' :=
-        { jZ := jZ
-          jY := jY
-          openImmersion_jZ := hoZ
-          openImmersion_jY := hoY
-          closed_section := E.closed_section
-          smooth_section := E.smooth_section
-          closed_standard := hjZ.trans E.closed_standard
-          smooth_standard := hjY.trans E.smooth_standard
-          closed_comm := hiComm
-          finite_comm := hπComm
-          smooth_comm := hgComm
-          G_eq := hGA
-          rank_eq := rfl
-          alpha_restrict := baseChangedAlpha_comp
-            ⟨A.toOneStepDevissage, rank, alpha, η, hη, hα⟩ A'.toOneStepDevissage hcartA hGA }
-      have hzpt : jZ A'.z = A.z := congrArg E.Z'.ι (eqToHom_apply_of_heq eZ E.restricted_z)
-      have hypt : jY A'.y = A.y := congrArg E.Y'.ι (eqToHom_apply_of_heq eY E.restricted_y)
-      refine ⟨D', ⟨A', HEq.rfl, A'.y, HEq.rfl⟩, R, ?_, hcart, eY, ?_, E.restricted_smooth_map,
-        E.restricted_y⟩
-      · exact
-          { x_eq := rfl
-            y_eq := hypt
-            z := A.z
-            z' := A'.z
-            z_eq := hzpt
-            z_is_pointed := HEq.rfl
-            z'_is_pointed := HEq.rfl }
-      · change HEq (eqToHom eY ≫ E.Y'.ι) E.Y'.ι
-        exact eqToHom_comp_heq E.Y'.ι eY
+  obtain ⟨step, rank, alpha, η, hη, hα⟩ := D
+  obtain ⟨A, hA, y, hy⟩ := P
+  cases hA
+  cases hy
+  have := E.locally_finite_type
+  have := E.quasi_coherent
+  have := E.finite_type
+  obtain ⟨jZ, jY, hoZ, hoY, ⟨hZ, hY, hYι⟩, ⟨hi, hg, hcart⟩, ⟨eG⟩, hzpt, hypt⟩ :=
+    exists_openImmersion_of_standardShrinking E hπ
+  have hGqc : ((Scheme.Modules.pullback jZ).obj A.toOneStepDevissage.G).IsQuasicoherent :=
+    DCAG.Modules.isQuasicoherent_pullback jZ _ inferInstance
+  have hGft : ((Scheme.Modules.pullback jZ).obj A.toOneStepDevissage.G).IsFiniteType :=
+    SheafOfModules.pullback_isFiniteType jZ.toLRSHom.toShHom A.toOneStepDevissage.G
+  let A' := (E.restricted_devissage.ofClosedModuleIso _ hGqc hGft eG.symm).ofModuleIso eM
+  let D₀ : DevissageStage f F (f x) := ⟨A.toOneStepDevissage, rank, alpha, η, hη, hα⟩
+  have hs : E.S'.ι (E.restricted_morphism ⟨x, E.mem_source⟩) = f x := by
+    rw [E.restricted_morphism_eq]; exact Scheme.Hom.coe_resLE_apply _ _ _
+  have : IsOpenImmersion (X := A'.toOneStepDevissage.Y) (Y := A.toOneStepDevissage.Y) jY := hoY
+  let D' := D₀.ofIsPullback A'.toOneStepDevissage (pY := jY) (pZ := jZ) hcart rfl
+    (map_fiberι_genericPoint_of_isOpenImmersion A.toOneStepDevissage.g A'.toOneStepDevissage.g
+      jY E.S'.ι hg hs hη A'.toOneStepDevissage.isGenericPoint_fiberGenericPoint)
+  let R : StageIsStandardRestriction E.S'.ι E.X'.ι D₀ D' :=
+    { jZ := jZ, jY := jY, openImmersion_jZ := hoZ, openImmersion_jY := hoY
+      closed_section := E.closed_section, smooth_section := E.smooth_section
+      closed_standard := hZ.trans E.closed_standard, smooth_standard := hY.trans E.smooth_standard
+      closed_comm := hi, finite_comm := hcart.w, smooth_comm := hg, G_eq := rfl, rank_eq := rfl
+      alpha_restrict := baseChangedAlpha_comp D₀ A'.toOneStepDevissage hcart rfl }
+  exact ⟨D', ⟨A', .rfl, A'.y, .rfl⟩, R, ⟨rfl, hypt, A.z, A'.z, hzpt, .rfl, .rfl⟩, hcart,
+    eq_of_heq E.restricted_smooth, hYι, E.restricted_smooth_map, E.restricted_y⟩
 
-/-! ### The four opens of a shrinking -/
-
-/-- A choice of four principal opens shrinking a one-step dévissage of `F/X/S` over `s`, at a
-point `x` of the source and a point `y` of the smooth scheme: principal opens `S'` of the base
-and `X'` of the source containing `f x` and `x`, and principal opens `Z'` of the closed
-subscheme and `Y'` of the smooth scheme with `y ∈ Y'`, where `Z'` is cut out both by `X'` and
-by `Y'` and where `Y'` still covers `S'`.
-
-This records exactly the data that `AlgebraicGeometry.standardShrinkingOfOpens` turns into a
-standard shrinking, strengthened in the two ways an induction over a whole chain of stages
-needs: the two inclusions of `Z'` are equalities, so that the square of the finite morphisms of
-the shrinking is cartesian, and the restricted smooth morphism is surjective, which a standard
-shrinking does not record. Both are stable under shrinking the base further. -/
+/-- Principal opens `S'`, `X'`, `Z'` and `Y'` of the four schemes of a one-step dévissage with
+`f x ∈ S'`, `x ∈ X'` and `y ∈ Y'`, such that `X'` and `Y'` lie over `S'`, `Z'` is the inverse image
+of `X'` and of `Y'` and `Y' → S'` is surjective. -/
 structure OneStepDevissage.ShrinkingOpens {X S : Scheme.{u}} {f : X ⟶ S} {F : X.Modules}
     {s : S} [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
     (D : OneStepDevissage f F s) (x : X) (y : D.Y) (S' : S.Opens) (X' : X.Opens) where
@@ -340,8 +256,15 @@ variable {X S : Scheme.{u}} {f : X ⟶ S} {F : X.Modules} {s : S} [LocallyOfFini
   [F.IsQuasicoherent] [F.IsFiniteType] {D : OneStepDevissage f F s} {x : X} {y : D.Y}
   {S' : S.Opens} {X' : X.Opens}
 
-/-- Shrinking the base of a choice of four opens to a smaller principal open: all four opens are
-cut down by the inverse image of the new base. -/
+/-- The restriction of the smooth morphism to the opens of a shrinking is surjective. -/
+lemma surjective_resLE (A : D.ShrinkingOpens x y S' X') :
+    Surjective (D.g.resLE S' A.Y' A.smooth_over_base) :=
+  ⟨fun t ↦
+    have ⟨p, hp, hpt⟩ := A.smooth_surjOn t.val t.property
+    ⟨⟨p, hp⟩, (resLE_apply_eq_iff D.g A.smooth_over_base _ t).2 hpt⟩⟩
+
+/-- The intersection of four opens for a shrinking with the inverse images of a smaller principal
+open of the base. -/
 def restrict (A : D.ShrinkingOpens x y S' X') (S'' : S.Opens) (a : Γ(S, ⊤))
     (hS'' : S'' = S.basicOpen a) (hsub : S'' ≤ S') (hs'' : f x ∈ S'') (hgy : D.g y = f x) :
     D.ShrinkingOpens x y S'' (X' ⊓ f ⁻¹ᵁ S'') where
@@ -373,16 +296,33 @@ def restrict (A : D.ShrinkingOpens x y S' X') (S'' : S.Opens) (a : Γ(S, ⊤))
 
 end OneStepDevissage.ShrinkingOpens
 
-/-- The common refinement of Stacks 05HA (2) and (3) for a choice of four opens: a prescribed
-principal open neighbourhood `W` of the distinguished point of the smooth scheme of a one-step
-dévissage at `x` occurs, cut down to a principal open of the base, as the smooth open, and at
-the same time the source open lies inside a prescribed principal open neighbourhood `U₀` of
-`x`, provided that the inverse image of `W` in the closed subscheme already lies over `U₀`.
+/-- The inverse image in the closed subscheme of a principal open of the smooth scheme is the
+inverse image of a principal open of the source. -/
+private lemma OneStepDevissage.exists_preimage_basicOpen_eq {X S : Scheme.{u}} {f : X ⟶ S}
+    {F : X.Modules} {s : S} [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
+    (D : OneStepDevissage f F s) (a : Γ(D.Y, ⊤)) :
+    ∃ h : Γ(X, ⊤), D.i ⁻¹ᵁ X.basicOpen h = D.π ⁻¹ᵁ D.Y.basicOpen a := by
+  have := D.affine_X
+  obtain ⟨h, hh⟩ := D.i.app_surjective ⊤ (isAffineOpen_top X) (D.π.appTop a)
+  refine ⟨h, ?_⟩
+  rw [Scheme.preimage_basicOpen_top, Scheme.preimage_basicOpen_top]
+  exact congrArg D.Z.basicOpen hh
 
-The base is chosen inside the image of `W`, which is open because the smooth morphism is open,
-so that the restricted smooth morphism is surjective, and the open of the closed subscheme is
-the full inverse image of `W` cut down to the base. Enlarging the source open by `U₀` does not
-change that inverse image, exactly because of the hypothesis `hWU`. -/
+/-- Let `W` be an open of `Y` and let `U` and `U₀` be opens of `X`. If the inverse images of `W` and
+`U` in `Z` are equal and lie in that of `U₀`, then `W ⊓ g ⁻¹ᵁ V` and `U ⊓ U₀ ⊓ f ⁻¹ᵁ V` have the
+same inverse image in `Z`. -/
+private lemma OneStepDevissage.preimage_inf_eq {X S : Scheme.{u}} {f : X ⟶ S} {F : X.Modules}
+    {s : S} [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
+    (D : OneStepDevissage f F s) {W : D.Y.Opens} {U U₀ : X.Opens} (V : S.Opens)
+    (hU : D.i ⁻¹ᵁ U = D.π ⁻¹ᵁ W) (hU₀ : D.π ⁻¹ᵁ W ≤ D.i ⁻¹ᵁ U₀) :
+    D.π ⁻¹ᵁ (W ⊓ D.g ⁻¹ᵁ V) = D.i ⁻¹ᵁ (U ⊓ U₀ ⊓ f ⁻¹ᵁ V) := by
+  rw [Scheme.Hom.preimage_inf, Scheme.Hom.preimage_inf, Scheme.Hom.preimage_inf, hU,
+    ← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage, D.over_base, inf_eq_left.mpr hU₀]
+
+/-- Let `W` and `U₀` be principal opens of the smooth scheme and of the source of a one-step
+dévissage at `x` that contain the distinguished points, and let the inverse image of `W` in the
+closed subscheme lie in that of `U₀`. Then there are four opens for a shrinking over some `S'` with
+the open `W ⊓ g ⁻¹ᵁ S'` of the smooth scheme and an open of the source inside `U₀`. -/
 lemma exists_shrinkingOpens_smooth_inside {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
     [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType] (D : OneStepDevissageAt f F x)
     (W : D.toOneStepDevissage.Y.Opens) (a : Γ(D.toOneStepDevissage.Y, ⊤))
@@ -392,50 +332,39 @@ lemma exists_shrinkingOpens_smooth_inside {X S : Scheme.{u}} (f : X ⟶ S) (F : 
     ∃ (S' : S.Opens) (X' : X.Opens) (A : D.toOneStepDevissage.ShrinkingOpens x D.y S' X'),
       A.Y' = W ⊓ (D.toOneStepDevissage.g ⁻¹ᵁ S') ∧ X' ≤ U₀ := by
   let A := D.toOneStepDevissage
-  have : IsAffine X := A.affine_X
-  have : IsAffine S := A.affine_S
-  have : IsClosedImmersion A.i := A.closed_immersion
-  have : Smooth A.g := A.smooth
-  let O : S.Opens := ⟨A.g '' (W : Set A.Y), A.g.isOpenMap _ W.isOpen⟩
-  have hsO : f x ∈ O := ⟨D.y, hy, D.g_y⟩
-  obtain ⟨c, hcO, hc⟩ := (isAffineOpen_top S).exists_basicOpen_le (⟨f x, hsO⟩ : O) trivial
-  obtain ⟨h, hh⟩ := A.i.app_surjective ⊤ (isAffineOpen_top X) (A.π.appTop a)
-  have hpre : A.i ⁻¹ᵁ X.basicOpen h = A.π ⁻¹ᵁ W := by
-    rw [hW, Scheme.preimage_basicOpen_top, Scheme.preimage_basicOpen_top]
-    exact congrArg A.Z.basicOpen hh
-  have hd : W ⊓ A.g ⁻¹ᵁ S.basicOpen c = A.Y.basicOpen (a * A.g.appTop c) := by
-    rw [hW, Scheme.basicOpen_mul, ← Scheme.preimage_basicOpen_top]
-  have hzW : A.π D.z ∈ W := by rwa [D.π_z]
-  refine ⟨S.basicOpen c, X.basicOpen h ⊓ U₀ ⊓ f ⁻¹ᵁ S.basicOpen c,
-    { Z' := A.π ⁻¹ᵁ (W ⊓ A.g ⁻¹ᵁ S.basicOpen c)
-      Y' := W ⊓ A.g ⁻¹ᵁ S.basicOpen c
+  have := A.affine_S
+  subst hW hU₀
+  let O : S.Opens := ⟨A.g '' (A.Y.basicOpen a : Set A.Y), A.g.isOpenMap _ (A.Y.basicOpen a).isOpen⟩
+  obtain ⟨c, hcO, hc⟩ :=
+    (isAffineOpen_top S).exists_basicOpen_le (⟨f x, D.y, hy, D.g_y⟩ : O) trivial
+  obtain ⟨h, hpre⟩ := A.exists_preimage_basicOpen_eq a
+  have hd : A.Y.basicOpen a ⊓ A.g ⁻¹ᵁ S.basicOpen c = A.Y.basicOpen (a * A.g.appTop c) := by
+    rw [Scheme.basicOpen_mul, ← Scheme.preimage_basicOpen_top]
+  refine ⟨S.basicOpen c, X.basicOpen h ⊓ X.basicOpen b ⊓ f ⁻¹ᵁ S.basicOpen c,
+    { Z' := A.π ⁻¹ᵁ (A.Y.basicOpen a ⊓ A.g ⁻¹ᵁ S.basicOpen c)
+      Y' := A.Y.basicOpen a ⊓ A.g ⁻¹ᵁ S.basicOpen c
       base_section := c
       source_section := h * b * f.appTop c
       closed_section := A.π.appTop (a * A.g.appTop c)
       smooth_section := a * A.g.appTop c
       base_standard := rfl
-      source_standard := by
-        rw [Scheme.basicOpen_mul, Scheme.basicOpen_mul, ← Scheme.preimage_basicOpen_top, hU₀]
+      source_standard := by simp only [Scheme.basicOpen_mul, ← Scheme.preimage_basicOpen_top]
       closed_standard := by rw [hd, Scheme.preimage_basicOpen_top]
       smooth_standard := hd
       mem_base := hc
-      mem_source := ⟨⟨by rw [← D.i_z]; exact hpre.ge hzW, hx⟩, hc⟩
+      mem_source := ⟨⟨by rw [← D.i_z]; exact hpre.ge (by rwa [← D.π_z] at hy), hx⟩, hc⟩
       mem_smooth := ⟨hy, by change A.g D.y ∈ S.basicOpen c; rwa [D.g_y]⟩
       source_over_base := inf_le_right
-      closed_eq_source := by
-        rw [Scheme.Hom.preimage_inf, Scheme.Hom.preimage_inf, Scheme.Hom.preimage_inf, hpre,
-          ← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage, A.over_base,
-          inf_eq_left.mpr hWU]
+      closed_eq_source := A.preimage_inf_eq _ hpre hWU
       closed_eq_smooth := rfl
       smooth_over_base := inf_le_right
-      smooth_surjOn := fun t ht => by
-        obtain ⟨p, hpW, hpt⟩ := hcO ht
-        exact ⟨p, ⟨hpW, by change A.g p ∈ S.basicOpen c; rwa [hpt]⟩, hpt⟩ },
+      smooth_surjOn := fun t ht ↦ (hcO ht).elim fun p hp ↦
+        ⟨p, ⟨hp.1, by change A.g p ∈ S.basicOpen c; rwa [hp.2]⟩, hp.2⟩ },
     rfl, inf_le_left.trans inf_le_right⟩
 
-/-- A prescribed principal open neighbourhood `W` of the distinguished point of the smooth scheme
-of a one-step dévissage at `x` occurs, cut down to a principal open of the base, as the smooth
-open of a choice of four opens. This is the cartesian refinement of Stacks 05HA (2). -/
+/-- Let `W` be a principal open of the smooth scheme of a one-step dévissage at `x` that contains
+the distinguished point. Then there are four opens for a shrinking over some `S'` with the open
+`W ⊓ g ⁻¹ᵁ S'` of the smooth scheme. -/
 lemma exists_shrinkingOpens_smooth {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
     [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType] (D : OneStepDevissageAt f F x)
     (W : D.toOneStepDevissage.Y.Opens) (a : Γ(D.toOneStepDevissage.Y, ⊤))
@@ -446,18 +375,10 @@ lemma exists_shrinkingOpens_smooth {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modul
     exists_shrinkingOpens_smooth_inside f F x D W a hW hy ⊤ 1 (by simp) trivial (by simp)
   exact ⟨S', X', A, hA⟩
 
-/-- Given an open neighbourhood `U` of `x`, there is a principal open neighbourhood `V` of the
-distinguished point of the smooth scheme of a one-step dévissage at `x` such that *every*
-principal open neighbourhood of that point inside `V` is the smooth open of a choice of four
-opens whose source open lies inside `U`.
-
-This is the cartesian refinement of Stacks 05HA (3), in the form an induction over a chain of
-stages needs: the smooth open is not determined by `U`, because the stage above has already
-fixed its source open, and the only thing the induction can insist on is that the choice is
-small enough. Smallness is uniform in the choice: `V` is a neighbourhood whose inverse image in
-the closed subscheme lies over a principal neighbourhood of `x` inside `U`, which exists because
-the finite morphism of the dévissage has `x` as the only point of the fibre over the
-distinguished point. -/
+/-- Let `U` be a neighbourhood of `x`. The distinguished point of the smooth scheme of a one-step
+dévissage at `x` has a principal open neighbourhood `V` such that, for every principal open
+neighbourhood `W ⊆ V` of it, there are four opens for a shrinking over some `S'` with the open
+`W ⊓ g ⁻¹ᵁ S'` of the smooth scheme and an open of the source inside `U`. -/
 lemma exists_shrinkingOpens_source {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
     [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType] (D : OneStepDevissageAt f F x)
     (U : X.Opens) (hx : x ∈ U) :
@@ -470,8 +391,6 @@ lemma exists_shrinkingOpens_source {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modul
               A.Y' = W ⊓ (D.toOneStepDevissage.g ⁻¹ᵁ S') ∧ X' ≤ U := by
   let A := D.toOneStepDevissage
   have : IsAffine X := A.affine_X
-  have : IsAffine A.Y := A.affine_Y
-  have : IsFinite A.π := A.finite
   obtain ⟨b, hbU, hb⟩ := (isAffineOpen_top X).exists_basicOpen_le (⟨x, hx⟩ : U) trivial
   have hz : D.z ∈ A.i ⁻¹ᵁ X.basicOpen b := by
     change A.i D.z ∈ X.basicOpen b
@@ -484,17 +403,13 @@ lemma exists_shrinkingOpens_source {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modul
     (X.basicOpen b) b rfl hb ((A.π.preimage_mono (hWV.trans hdV)).trans hV₀)
   exact ⟨S', X', B, hB, hXU.trans hbU⟩
 
-/-- The four opens of a shrinking realise a stage of a complete dévissage as a standard
-restriction of the given one, pointed at the same point: the restricted system is assembled by
-`AlgebraicGeometry.standardShrinkingOfOpens`, and the square of the finite morphisms is
-cartesian because the open of the closed subscheme is the full inverse image of the open of the
-smooth scheme. -/
+/-- Four opens for a shrinking of the one-step dévissage of a stage with distinguished points define
+a restriction of the stage to these opens, for every module isomorphic to the restriction of `F`. -/
 lemma exists_stageIsStandardRestriction_of_shrinkingOpens {X S : Scheme.{u}} {f : X ⟶ S}
     {F : X.Modules} {x : X} [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
     (D : DevissageStage f F (f x)) (P : PointedDevissageStage f F (f x) x D) {S' : S.Opens}
     {X' : X.Opens} (A : D.oneStep.ShrinkingOpens x P.y S' X') (M : X'.toScheme.Modules)
     [M.IsQuasicoherent] [M.IsFiniteType] (eM : M ≅ F.restrict X'.ι) :
-    letI := locallyOfFiniteType_resLE f S' X' A.source_over_base
     ∃ D' : DevissageStage (f.resLE S' X' A.source_over_base) M ⟨f x, A.mem_base⟩,
       ∃ P' : PointedDevissageStage (f.resLE S' X' A.source_over_base) M ⟨f x, A.mem_base⟩
           ⟨x, A.mem_source⟩ D',
@@ -504,31 +419,22 @@ lemma exists_stageIsStandardRestriction_of_shrinkingOpens {X S : Scheme.{u}} {f 
               HEq R.jY A.Y'.ι ∧
               HEq D'.oneStep.g (D.oneStep.g.resLE S' A.Y' A.smooth_over_base) ∧
               HEq P'.y (⟨P.y, A.mem_smooth⟩ : A.Y'.toScheme) := by
-  cases D with
-  | mk step rank alpha η hη hα =>
-    cases P with
-    | mk B hB y hy =>
-      cases hB
-      cases hy
-      have hsurj : Surjective (B.toOneStepDevissage.g.resLE S' A.Y' A.smooth_over_base) := ⟨by
-        intro t
-        obtain ⟨p, hp, hpt⟩ := A.smooth_surjOn t.val t.property
-        exact ⟨⟨p, hp⟩, (resLE_apply_eq_iff B.toOneStepDevissage.g A.smooth_over_base _ t).2 hpt⟩⟩
-      have hmemZ : B.z ∈ A.Z' := by
-        rw [A.closed_eq_source]
-        change B.toOneStepDevissage.i B.z ∈ X'
-        rw [B.i_z]
-        exact A.mem_source
-      have H := exists_stageIsStandardRestriction_of_standardShrinking
-        ⟨B.toOneStepDevissage, rank, alpha, η, hη, hα⟩ ⟨B, HEq.rfl, B.y, HEq.rfl⟩
-        (standardShrinkingOfOpens f F x B S' X' A.Z' A.Y' A.base_section A.source_section
-          A.closed_section A.smooth_section A.base_standard A.source_standard A.closed_standard
-          A.smooth_standard A.mem_base A.mem_source hmemZ A.mem_smooth A.source_over_base
-          A.closed_eq_source A.closed_eq_smooth A.smooth_over_base)
-        A.closed_eq_smooth M (hqM := ‹M.IsQuasicoherent›) (htM := ‹M.IsFiniteType›) eM
-        (s' := (⟨f x, A.mem_base⟩ : S'.toScheme))
-        (Subtype.ext (Scheme.Hom.coe_resLE_apply f A.source_over_base ⟨x, A.mem_source⟩))
-      exact H
+  obtain ⟨step, rank, alpha, η, hη, hα⟩ := D
+  obtain ⟨B, hB, y, hy⟩ := P
+  cases hB
+  cases hy
+  have := A.surjective_resLE
+  have hz : B.z ∈ A.Z' := by
+    rw [A.closed_eq_source]
+    exact (congrArg (· ∈ X') B.i_z).mpr A.mem_source
+  exact exists_stageIsStandardRestriction_of_standardShrinking
+    ⟨B.toOneStepDevissage, rank, alpha, η, hη, hα⟩ ⟨B, .rfl, B.y, .rfl⟩
+    (standardShrinkingOfOpens f F x B S' X' A.Z' A.Y' A.base_section A.source_section
+      A.closed_section A.smooth_section A.base_standard A.source_standard A.closed_standard
+      A.smooth_standard A.mem_base A.mem_source hz A.mem_smooth A.source_over_base
+      A.closed_eq_source A.closed_eq_smooth A.smooth_over_base)
+    A.closed_eq_smooth M (hqM := ‹_›) (htM := ‹_›) eM
+    (Subtype.ext (Scheme.Hom.coe_resLE_apply f A.source_over_base ⟨x, A.mem_source⟩))
 
 end AlgebraicGeometry
 

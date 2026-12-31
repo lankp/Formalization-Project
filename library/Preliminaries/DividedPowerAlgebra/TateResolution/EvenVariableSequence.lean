@@ -337,7 +337,7 @@ theorem isShortExactPair :
       (shiftGrade (grade 𝒜 (d + 1)) (d + 1)) (evenPolynomialDifferential 𝒜 dA z)
       (coeffAlgHom (R := R)).toLinearMap (lower (R := R)) := by
   have : Fact (Even (d + 1)) := ⟨hd.add_one⟩
-  have := evenPolynomialDifferential_isDGA 𝒜 dA (d + 1) d.succ_pos z (by simpa using hz) hdz
+  have := evenPolynomialDifferential_isDGA 𝒜 dA d.succ_pos (by simpa using hz) hdz
   have hD := IsDifferentialGradedAlgebra.isGradeDifferential (grade 𝒜 (d + 1))
     (evenPolynomialDifferential 𝒜 dA z)
   refine ⟨IsDifferentialGradedAlgebra.isGradeDifferential 𝒜 dA, hD, hD.shiftGrade (d + 1),

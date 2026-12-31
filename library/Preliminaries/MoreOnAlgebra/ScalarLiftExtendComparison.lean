@@ -2,60 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/ScalarLiftExtendComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.ScalarLiftUnitChain
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarRestrictionTransport
 public import Preliminaries.Categories.Adjunction.UniqueCompTranspose
-import all Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarRestrictionComponent
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransport
+public import Preliminaries.MoreOnAlgebra.ScalarLiftUnitChain
 
 /-!
-# The comparison of [stacks 0E1W] against the degreewise comparison of the chosen model
+# Lifting scalars and extending scalars in the derived category
 
-The fourth factor of [stacks 0E1W],
-`DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso`, compares the two composite left
-adjoints `E.functor ⋙ T.B` and `F ⋙ S.functor`: lift scalars and then extend along the lifted
-ring map, against extend along `f` and then lift scalars.  Its forward component at the class of
-a complex `L` is a morphism out of `T.B (E.functor (Q L))`, and the only handle on such a
-morphism is its transpose under the derived extension--restriction adjunction over the lifted
-rings.
+Let `f : R → A` be a homomorphism of commutative rings, and `R'` and `A'` the lifts of `R` and `A`
+to a larger universe. Lifting scalars to `R'` and extending them to `A'` is a left adjoint of the
+same functor as extending scalars to `A` and lifting them to `A'`, so the two are isomorphic in the
+derived category. This file computes the isomorphism at the class of a complex `L`: it is the class
+of the chain map whose transpose is `m ↦ 1 ⊗ m`.
 
-This file evaluates that component, read between the two scalar-lift presentations and followed
-by the degreewise comparison `comparison` of the chosen model `F`, against the specified counit
-`T.alphaB` of the canonical model over the lifted rings.  The answer is the chain map
-`DCAG.DerivedHom.BaseChange.scalarLiftExtendUnitChain`, exhibited by
-`DCAG.DerivedHom.BaseChange.exists_scalarLiftExtendComparison` as a transpose; so the
-comparison *is* the lifted degreewise comparison, and no component of [stacks 0E1W] survives in
-the identity.
-
-Neither side needs any K-flatness of `L`.
-
-**What is not done here.**  Nothing is registered and no caveat is lifted.  Both hypotheses of
-`Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor` remain open; in particular the
-comparison identity `h` is untouched, and its frontier remains
-`Dualizing.tensorComparisonCompatibility_of_kFlat_tail`.
+Both sides are determined by their transposes under the adjunction over the lifted rings, and the
+two transposes are computed separately.
 
 ## Main results
 
-* `DCAG.DerivedHom.BaseChange.derivedExtensionScalarsAdjunction_unit_comp_scalarLiftTransport`
-  -- the transposed unit of [stacks 0GMT] at a class, followed by the two bookkeeping factors
-  over `A`, is a localized chain map.
-* `DCAG.DerivedHom.BaseChange.scalarLiftExtendTransposeValue` -- the value of the whole left
-  transpose: the scalar lift over `R` of that chain map, collapsed by
-  `DCAG.DerivedHom.BaseChange.scalarRestrictionIso_hom_app_Q_comp_counit`.
-* `DCAG.DerivedHom.BaseChange.liftedExtensionUnit_comp_alphaB_eq` -- the value of the right
-  transpose: the unit of [stacks 0GMT] over the lifted rings followed by `T.alphaB` and the
-  transpose of `DCAG.DerivedHom.BaseChange.scalarLiftExtendUnitChain`.
-* `DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso_hom_app_comp_comparison` -- **the
-  valuation**: the two transposes agree, so the component of [stacks 0E1W] against the two
-  presentations and `comparison` is `T.alphaB` followed by the transpose.
-* `DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso_hom_app_comp_comparison_eq` -- the
-  same with both presentations moved to the right-hand side, which is the form a consumer uses.
-* `DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso_hom_app_of_kFlat` -- at a K-flat
-  complex the degreewise comparison is invertible, so the component itself is valued and no
-  `CategoryTheory.Adjunction.leftAdjointUniq` is left in it.
+* `DCAG.DerivedHom.BaseChange.scalarLiftExtendTransposeValue`: the transpose of the isomorphism.
+* `DCAG.DerivedHom.BaseChange.liftedExtensionUnit_comp_alphaB_eq`: the transpose of the class of the
+  chain map.
+* `DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso_hom_app_comp_comparison`: the
+  isomorphism, followed by the comparison with extension of scalars of complexes.
+* `DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso_hom_app_of_kFlat`: the isomorphism at a
+  K-flat complex.
 
 ## References
 
@@ -81,21 +56,20 @@ attribute [local instance] Dualizing.extendScalarsAdditiveOfRingHom
 
 variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
 
-/-- **The transposed unit of [stacks 0GMT] at a class, with the bookkeeping over `A`.**
+/-- Let `s ≫ i = c ≫ k`, `η ≫ U c = q ≫ j`, `j ≫ U k = r ≫ j'` and `j' ≫ h = 𝟙`. Then
+`(η ≫ U s) ≫ U i ≫ h = q ≫ r`. -/
+private theorem unit_comp_map_comp_factors_eq {C D : Type*} [Category* C] [Category* D] (U : C ⥤ D)
+    {a b s₀ z : C} {x y w : D} {η : x ⟶ U.obj a} {s : a ⟶ s₀} {i : s₀ ⟶ z} {c : a ⟶ b} {k : b ⟶ z}
+    {q : x ⟶ y} {j : y ⟶ U.obj b} {r : y ⟶ w} {j' : w ⟶ U.obj z} {h : U.obj z ⟶ w}
+    (h₁ : s ≫ i = c ≫ k) (h₂ : η ≫ U.map c = q ≫ j) (h₃ : j ≫ U.map k = r ≫ j')
+    (h₄ : j' ≫ h = 𝟙 w) : (η ≫ U.map s) ≫ U.map i ≫ h = q ≫ r := by
+  rw [Category.assoc, ← U.map_comp_assoc, h₁, U.map_comp_assoc, reassoc_of% h₂, reassoc_of% h₃, h₄,
+    Category.comp_id]
 
-The unit of [stacks 0GMT] along `f` at the class of `L`, followed by the restriction along `f` of
-the transpose under the scalar lift over `A` of the degreewise comparison of the chosen model
-(read into the scalar-lift presentation), and then by the two factors that take the twice
-restricted class back to a class of complexes, is the localization of a chain map: the degreewise
-unit of the extension--restriction adjunction along `f`, followed by the restriction along `f` of
-the inverse counit `DCAG.DerivedHom.BaseChange.scalarLiftCounitInv` of the equivalence of
-complexes over `A`.
-
-Only three facts are used: naturality of the unit of the scalar lift over `A`,
-`DCAG.DerivedHom.BaseChange.scalarEquivalence_unitIso_hom_app_Q_comp`, and
-`CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction_unit_app`.  Nothing is
-assumed of `L`. -/
-public theorem derivedExtensionScalarsAdjunction_unit_comp_scalarLiftTransport :
+/-- The unit of the derived extension of scalars at the class of `L`, followed by the restriction of
+the transpose of `comparison` under the lift of scalars over `A`, is the class of the unit of
+extension of scalars at `L`, followed by the inverse counit of the lift. -/
+theorem derivedExtensionScalarsAdjunction_unit_comp_scalarLiftTransport :
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
       (ModuleCat.extendRestrictScalarsAdj.{max uR uM, uR, uA} f).isLeftAdjoint
     letI : (ModuleCat.restrictScalars.{max uR uA uM, uR, uA} f).IsRightAdjoint :=
@@ -135,77 +109,28 @@ public theorem derivedExtensionScalarsAdjunction_unit_comp_scalarLiftTransport :
             (ComplexShape.up ℤ)).map (scalarLiftCounitInv.{uA, max uR uA uM} A YP)) := by
   intro F comparison hF L adj S U YP ZZ CZ
   have := hF
-  have t1 : S.toAdjunction.unit.app (F.obj (DerivedCategory.Q.obj L)) ≫
+  let r := scalarLiftCounitInv.{uA, max uR uA uM} A YP
+  have h₁ : (S.toAdjunction.unit.app (F.obj (DerivedCategory.Q.obj L)) ≫
         S.inverse.map (S.functor.map (comparison.app L) ≫
-            (scalarLiftQObjIso.{uA, max uR uA uM} A YP).hom) ≫
-          (scalarEquivalenceInverseFactors.{uA, max uR uA uM} A).hom.app ZZ =
-      comparison.app L ≫
-        DerivedCategory.Q.map (scalarLiftCounitInv.{uA, max uR uA uM} A YP) := by
-    rw [CategoryTheory.Functor.map_comp,
-      Category.assoc (S.inverse.map (S.functor.map (comparison.app L)))
-        (S.inverse.map (scalarLiftQObjIso.{uA, max uR uA uM} A YP).hom)
-        ((scalarEquivalenceInverseFactors.{uA, max uR uA uM} A).hom.app ZZ),
-      ← Category.assoc (S.toAdjunction.unit.app (F.obj (DerivedCategory.Q.obj L))),
-      show S.toAdjunction.unit.app (F.obj (DerivedCategory.Q.obj L)) ≫
-            S.inverse.map (S.functor.map (comparison.app L)) =
-          comparison.app L ≫ S.toAdjunction.unit.app (DerivedCategory.Q.obj YP) from
-        (S.unitIso.hom.naturality (comparison.app L)).symm,
-      Category.assoc]
-    exact congrArg (fun z => comparison.app L ≫ z)
-      (scalarEquivalence_unitIso_hom_app_Q_comp.{uA, max uR uA uM} A YP)
-  have t2 := derivedExtensionScalarsAdjunction_unit_app.{uR, uA, uM} f F comparison L
-  have t3 : (ModuleCat.restrictScalars.{max uR uA uM, uR,
-          uA} f).mapDerivedCategoryFactors.inv.app YP ≫
-        U.map (DerivedCategory.Q.map (scalarLiftCounitInv.{uA, max uR uA uM} A YP)) =
-      DerivedCategory.Q.map (((ModuleCat.restrictScalars.{max uR uA uM, uR,
-          uA} f).mapHomologicalComplex (ComplexShape.up ℤ)).map
-            (scalarLiftCounitInv.{uA, max uR uA uM} A YP)) ≫
-        (ModuleCat.restrictScalars.{max uR uA uM, uR,
-          uA} f).mapDerivedCategoryFactors.inv.app CZ :=
-    ((ModuleCat.restrictScalars.{max uR uA uM, uR,
-      uA} f).mapDerivedCategoryFactors.inv.naturality
-        (scalarLiftCounitInv.{uA, max uR uA uM} A YP)).symm
-  have e1 : U.map (S.toAdjunction.unit.app (F.obj (DerivedCategory.Q.obj L)) ≫
-          S.inverse.map (S.functor.map (comparison.app L) ≫
-            (scalarLiftQObjIso.{uA, max uR uA uM} A YP).hom)) ≫
-        U.map ((scalarEquivalenceInverseFactors.{uA, max uR uA uM} A).hom.app ZZ) =
-      U.map (comparison.app L) ≫
-        U.map (DerivedCategory.Q.map (scalarLiftCounitInv.{uA, max uR uA uM} A YP)) := by
-    rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp, Category.assoc, t1]
-  have e2 : (ModuleCat.restrictScalars.{max uR uA uM, uR,
-          uA} f).mapDerivedCategoryFactors.inv.app YP ≫
-        U.map (DerivedCategory.Q.map (scalarLiftCounitInv.{uA, max uR uA uM} A YP)) ≫
-          (ModuleCat.restrictScalars.{max uR uA uM, uR,
-            uA} f).mapDerivedCategoryFactors.hom.app CZ =
-      DerivedCategory.Q.map (((ModuleCat.restrictScalars.{max uR uA uM, uR,
-        uA} f).mapHomologicalComplex (ComplexShape.up ℤ)).map
-          (scalarLiftCounitInv.{uA, max uR uA uM} A YP)) := by
-    rw [← Category.assoc, t3, Category.assoc, Iso.inv_hom_id_app]
-    exact Category.comp_id _
-  rw [Category.assoc, ← Category.assoc (U.map
-      (S.toAdjunction.unit.app (F.obj (DerivedCategory.Q.obj L)) ≫
-        S.inverse.map (S.functor.map (comparison.app L) ≫
-          (scalarLiftQObjIso.{uA, max uR uA uM} A YP).hom))), e1, Category.assoc,
-    ← Category.assoc (adj.unit.app (DerivedCategory.Q.obj L)), t2, Category.assoc, e2,
-    ← CategoryTheory.Functor.map_comp]
+          (scalarLiftQObjIso.{uA, max uR uA uM} A YP).hom)) ≫
+        (scalarEquivalenceInverseFactors.{uA, max uR uA uM} A).hom.app ZZ =
+      comparison.app L ≫ DerivedCategory.Q.map r := by
+    have hn : S.unitIso.hom.app (F.obj (DerivedCategory.Q.obj L)) ≫
+        S.inverse.map (S.functor.map (comparison.app L)) =
+        comparison.app L ≫ S.unitIso.hom.app (DerivedCategory.Q.obj YP) :=
+      (S.unitIso.hom.naturality (comparison.app L)).symm
+    rw [CategoryTheory.Functor.map_comp, Category.assoc, Category.assoc]
+    exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hn).trans
+      ((Category.assoc _ _ _).trans (congrArg (comparison.app L ≫ ·)
+        (scalarEquivalence_unitIso_hom_app_Q_comp.{uA, max uR uA uM} A YP))))
+  exact (unit_comp_map_comp_factors_eq U h₁
+    (derivedExtensionScalarsAdjunction_unit_app.{uR, uA, uM} f F comparison L)
+    ((ModuleCat.restrictScalars.{max uR uA uM, uR, uA} f).mapDerivedCategoryFactors.inv.naturality
+      r).symm (Iso.inv_hom_id_app _ _)).trans (DerivedCategory.Q.map_comp _ _).symm
 
-/-- **The left transpose of the comparison of [stacks 0E1W], valued.**
-
-The scalar lift over `R` of the transposed unit of
-`DCAG.DerivedHom.BaseChange.derivedExtensionScalarsAdjunction_unit_comp_scalarLiftTransport`,
-followed by the comparison `δ` of [stacks 0E1W], the counit of the scalar lift over `R` and the
-factorization of derived restriction along the lifted ring map, is the scalar-lift presentation
-of `L` followed by the localization of
-`DCAG.DerivedHom.BaseChange.scalarLiftExtendUnitChain`.
-
-This is `DCAG.DerivedHom.BaseChange.scalarRestrictionIso_hom_app_Q_comp_counit` with its
-leading morphism taken to be the transposed unit: that theorem collapses the four bookkeeping
-factors over the lift of `R` into one localized chain map, and the previous theorem identifies
-what it is applied to, so
-`CategoryTheory.Functor.map_comp_eq_comp_of_chain` assembles the two into the displayed value.
-
-No K-flatness of `L` is used. -/
-public theorem scalarLiftExtendTransposeValue :
+/-- The transpose of the isomorphism of lifted and extended scalars at the class of `L`, over the
+lift of `R`, is the class of `scalarLiftExtendUnitChain`. -/
+theorem scalarLiftExtendTransposeValue :
     let f' : ULift.{max uR uA uM} R →+* ULift.{max uR uA uM} A :=
       (ULift.ringEquiv.symm.toRingHom.comp f).comp ULift.ringEquiv.toRingHom
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
@@ -274,20 +199,10 @@ public theorem scalarLiftExtendTransposeValue :
     (DerivedCategory.Q.map_comp _ _).symm
   exact CategoryTheory.Functor.map_comp_eq_comp_of_chain E.functor hs7 hs8 hs9 hfin
 
-/-- **The right transpose: the unit of [stacks 0GMT] over the lifted rings, with `T.alphaB`.**
-
-Over the lifted rings, the unit of [stacks 0GMT] at the class of the scalar lift of `L`, followed
-by the derived restriction of `T.alphaB` composed with any chain map `c₀` whose transpose is
-`DCAG.DerivedHom.BaseChange.scalarLiftExtendUnitChain`, and then by the factorization of
-derived restriction, is the localization of that chain map.
-
-The hypothesis is exactly the conclusion of
-`DCAG.DerivedHom.BaseChange.exists_scalarLiftExtendComparison`, so the chain map `c₀` costs
-nothing to supply.  The proof is
-`CategoryTheory.Adjunction.unit_comp_map_comp_iso_hom_eq` with the two values being
-`CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction_unit_app` over the
-lifted rings and naturality of the factorization of derived restriction. -/
-public theorem liftedExtensionUnit_comp_alphaB_eq
+/-- Let `c₀` be a chain map with the transpose `scalarLiftExtendUnitChain`. The transpose of its
+class under the derived adjunction over the lifted rings is the class of
+`scalarLiftExtendUnitChain`. -/
+theorem liftedExtensionUnit_comp_alphaB_eq
     (L : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ) :
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
       (ModuleCat.extendRestrictScalarsAdj.{max uR uM, uR, uA} f).isLeftAdjoint
@@ -338,29 +253,11 @@ public theorem liftedExtensionUnit_comp_alphaB_eq
       (((ModuleCat.restrictScalars.{max uR uA uM}
         f').mapDerivedCategoryFactors.inv.naturality c₀).symm)).trans ?_
   exact (CategoryTheory.Functor.map_comp _ _ _).symm.trans
-    (congrArg (fun m => DerivedCategory.Q.map m) hc₀)
+    (congrArg (fun m ↦ DerivedCategory.Q.map m) hc₀)
 
-/-- **The valuation of the comparison of [stacks 0E1W] against `T.alphaB`.**
-
-The forward component of
-`DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso` at the class of `L`, read between
-the scalar-lift presentation of `L` on the left and the degreewise comparison of the chosen model
-followed by the scalar-lift presentation of `A ⊗_R L` on the right, is the specified counit
-`T.alphaB` of the canonical model over the lifted rings, followed by the localization of the
-chain map
-`DCAG.DerivedHom.BaseChange.exists_scalarLiftExtendComparison` produces.
-
-Both sides are morphisms out of `T.B (Q L')`, so both are determined by their transposes under
-the derived extension--restriction adjunction over the lifted rings; the left-hand transpose is
-`DCAG.DerivedHom.BaseChange.scalarLiftExtendTransposeValue` -- through
-`CategoryTheory.Adjunction.unit_comp_map_leftAdjointUniq_comp_ofNatIsoRight_hom_app_iso_comp`,
-which removes the comparison, `T.B` and the adjunction over the lifted rings from the right-hand
-side -- and the right-hand transpose is
-`DCAG.DerivedHom.BaseChange.liftedExtensionUnit_comp_alphaB_eq`.  Both are the localization of
-`DCAG.DerivedHom.BaseChange.scalarLiftExtendUnitChain`, so the two agree.
-
-**No K-flatness of `L` is used**, on either side. -/
-public theorem derivedExtensionScalarsLiftIso_hom_app_comp_comparison :
+/-- The isomorphism of lifted and extended scalars at the class of `L`, followed by `comparison`, is
+the class of `c₀`. -/
+theorem derivedExtensionScalarsLiftIso_hom_app_comp_comparison :
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
       (ModuleCat.extendRestrictScalarsAdj.{max uR uM, uR, uA} f).isLeftAdjoint
     letI : (ModuleCat.restrictScalars.{max uR uA uM, uR, uA} f).IsRightAdjoint :=
@@ -430,10 +327,7 @@ public theorem derivedExtensionScalarsLiftIso_hom_app_comp_comparison :
     hA (scalarLiftExtendTransposeValue.{uR, uA, uM} f F comparison L)
     (liftedExtensionUnit_comp_alphaB_eq.{uR, uA, uM} f L c₀ hc₀)
 
-/-- **Moving a presentation of the source and a trailing isomorphism to the other side.**
-
-If `Bf` of the inverse of `i`, followed by `a`, `b` and the isomorphism `j`, is `h`, then `a ≫ b`
-is `Bf` of `i`, then `h`, then the inverse of `j`. -/
+/-- If `Bf i⁻¹ ≫ a ≫ b ≫ j = h`, then `a ≫ b = Bf i ≫ h ≫ j⁻¹`. -/
 private theorem comp_eq_of_map_inv_comp_comp {C D : Type*} [Category* C] [Category* D]
     (Bf : C ⥤ D) {X Y : C} (i : X ≅ Y) {Z₁ Z₂ Z₃ : D}
     {a : Bf.obj X ⟶ Z₁} {b : Z₁ ⟶ Z₂} (j : Z₂ ≅ Z₃) {h : Bf.obj Y ⟶ Z₃}
@@ -442,106 +336,14 @@ private theorem comp_eq_of_map_inv_comp_comp {C D : Type*} [Category* C] [Catego
   rw [← e]
   simp
 
-/-- **Cancelling a trailing isomorphism.** -/
+/-- If `g ≫ i = h`, then `g = h ≫ i⁻¹`. -/
 private theorem eq_comp_iso_inv {C : Type*} [Category C] {X Y Z : C} (i : Y ≅ Z)
     {g : X ⟶ Y} {h : X ⟶ Z} (e : g ≫ i.hom = h) : g = h ≫ i.inv := by
   rw [← e, Category.assoc, i.hom_inv_id, Category.comp_id]
 
-/-- **The component of [stacks 0E1W]'s fourth factor against the degreewise comparison.**
-
-`DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso_hom_app_comp_comparison` with the
-scalar-lift presentation of `L` moved to the right-hand side and the presentation of `A ⊗_R L`
-cancelled: the component of
-`DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso` at the class of `L`, followed by
-the scalar lift of the degreewise comparison of the chosen model, is the scalar lift of the
-presentation of `L`, the specified counit `T.alphaB` of the canonical model over the lifted rings,
-and the localization of the chain map
-`DCAG.DerivedHom.BaseChange.exists_scalarLiftExtendComparison` produces, read back through the
-presentation of `A ⊗_R L`.
-
-No K-flatness is used.  This is the form in which the component occurs: the comparison itself is
-`CategoryTheory.Adjunction.leftAdjointUniq`, about which nothing is computable, and this removes
-it in favour of `T.alphaB` and a localized chain map. -/
-public theorem derivedExtensionScalarsLiftIso_hom_app_comp_comparison_eq :
-    letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
-      (ModuleCat.extendRestrictScalarsAdj.{max uR uM, uR, uA} f).isLeftAdjoint
-    letI : (ModuleCat.restrictScalars.{max uR uA uM, uR, uA} f).IsRightAdjoint :=
-      (ModuleCat.extendRestrictScalarsAdj.{max uR uM, uR, uA} f).isRightAdjoint
-    letI : (ModuleCat.restrictScalars.{max uR uA uM, uR, uA} f).IsLeftAdjoint :=
-      (ModuleCat.restrictCoextendScalarsAdj.{max uR uM, uR, uA} f).isLeftAdjoint
-    ∀ (F : DerivedCategory (ModuleCat.{max uR uA uM} R) ⥤
-      DerivedCategory (ModuleCat.{max uR uA uM} A))
-    (comparison : DerivedCategory.Q ⋙ F ⟶
-      (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).mapHomologicalComplex
-        (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
-    [F.IsLeftDerivedFunctor comparison
-      (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} R) (ComplexShape.up ℤ))]
-    (L : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ),
-    let f' : ULift.{max uR uA uM} R →+* ULift.{max uR uA uM} A :=
-      (ULift.ringEquiv.symm.toRingHom.comp f).comp ULift.ringEquiv.toRingHom
-    letI : (ModuleCat.extendScalars.{max uR uA uM, max uR uA uM, max uR uA uM} f').IsLeftAdjoint :=
-      (ModuleCat.extendRestrictScalarsAdj.{max uR uA uM} f').isLeftAdjoint
-    letI : (ModuleCat.restrictScalars.{max uR uA uM} f').IsRightAdjoint :=
-      (ModuleCat.extendRestrictScalarsAdj.{max uR uA uM} f').isRightAdjoint
-    letI : (ModuleCat.restrictScalars.{max uR uA uM} f').IsLeftAdjoint :=
-      (ModuleCat.restrictCoextendScalarsAdj.{max uR uA uM} f').isLeftAdjoint
-    let adj := derivedExtensionScalarsAdjunction.{uR, uA, uM} f F comparison
-    let E := scalarEquivalence.{uR, max uR uA uM} R
-    let S := scalarEquivalence.{uA, max uR uA uM} A
-    let U := (ModuleCat.restrictScalars.{max uR uA uM} f).mapDerivedCategory
-    let V := (ModuleCat.restrictScalars.{max uR uA uM} f').mapDerivedCategory
-    let T := canonicalDerivedTensorChangeOfRings f'
-      (HomologicalComplex.zero : CochainComplex (ModuleCat.{max uR uA uM}
-        (ULift.{max uR uA uM} A)) ℤ)
-    let adj' := @derivedExtensionScalarsAdjunction _ _ _ _ f' _ _ T.B T.alphaB T.isLeftDerivedB
-    let δ : S.inverse ⋙ U ≅ V ⋙ E.inverse := scalarRestrictionIso.{uR, uA, uM} f
-    let eF : E.functor ⋙ T.B ≅ F ⋙ S.functor :=
-      (E.toAdjunction.comp adj').leftAdjointUniq ((adj.comp S.toAdjunction).ofNatIsoRight δ)
-    let K₀ := ((ModuleCat.restrictScalars.{max uR uA uM}
-        (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).toRingHom).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj L
-    let YP := ((ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj L
-    let ZZ := ((ModuleCat.restrictScalars.{max uR uA uM}
-        (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).toRingHom).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj YP
-    ∀ (c₀ : ((ModuleCat.extendScalars.{max uR uA uM, max uR uA uM,
-          max uR uA uM} f').mapHomologicalComplex (ComplexShape.up ℤ)).obj K₀ ⟶ ZZ)
-      (_hc₀ : ((ModuleCat.extendRestrictScalarsAdj.{max uR uA uM} f').mapHomologicalComplex
-              (ComplexShape.up ℤ)).unit.app K₀ ≫
-          ((ModuleCat.restrictScalars.{max uR uA uM} f').mapHomologicalComplex
-            (ComplexShape.up ℤ)).map c₀ =
-        (scalarLiftExtendUnitChain.{uR, uA, uM} f L :
-          K₀ ⟶ ((ModuleCat.restrictScalars.{max uR uA uM} f').mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj ZZ)),
-    eF.hom.app (DerivedCategory.Q.obj L) ≫ S.functor.map (comparison.app L) =
-      (T.B.map (scalarLiftQObjIso.{uR, max uR uA uM} R L).hom ≫
-          (T.alphaB.app K₀ ≫ DerivedCategory.Q.map c₀)) ≫
-        (scalarLiftQObjIso.{uA, max uR uA uM} A YP).inv := by
-  intro F comparison hF L f' adj E S U V T adj' δ eF K₀ YP ZZ c₀ hc₀
-  have := hF
-  exact comp_eq_of_map_inv_comp_comp T.B (scalarLiftQObjIso.{uR, max uR uA uM} R L)
-    (scalarLiftQObjIso.{uA, max uR uA uM} A YP)
-    (derivedExtensionScalarsLiftIso_hom_app_comp_comparison.{uR, uA, uM}
-      f F comparison L c₀ hc₀)
-
-/-- **The component of [stacks 0E1W]'s fourth factor at a K-flat class, valued.**
-
-At a K-flat `L` the degreewise comparison `comparison.app L` is invertible, so
-`DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso_hom_app_comp_comparison_eq` solves
-for the component itself: the forward component of
-`DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso` at the class of a K-flat complex is
-the scalar lift of the presentation of `L`, the specified counit `T.alphaB`, the localization of
-the chain map of
-`DCAG.DerivedHom.BaseChange.exists_scalarLiftExtendComparison`, and the two inverted
-presentations.
-
-**Nothing of `CategoryTheory.Adjunction.leftAdjointUniq` is left.**  Every factor on the right is
-either a specified counit, a localized chain map, or an isomorphism of presentations, so a
-consumer carrying this component -- which is what the hypothesis `ha` of
-`Dualizing.tensorBaseChangeMor_eq_of_prefix_chain_map` does, in the contravariant slot of the
-internal Hom -- can replace it by data it can compute with. -/
-public theorem derivedExtensionScalarsLiftIso_hom_app_of_kFlat
+/-- Let `L` be K-flat. The isomorphism of lifted and extended scalars at the class of `L` is the
+class of `c₀`, followed by the inverse of `comparison`. -/
+theorem derivedExtensionScalarsLiftIso_hom_app_of_kFlat
     (L : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ)
     (hL : CochainComplex.KFlat.{uR, max uM uA} L) :
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
@@ -605,9 +407,10 @@ public theorem derivedExtensionScalarsLiftIso_hom_app_of_kFlat
   have := hF
   have : IsIso (comparison.app L) :=
     isIso_comparison_app_of_kFlat.{uR, uA, uM} f F comparison L hL
-  refine eq_comp_iso_inv (S.functor.mapIso (asIso (comparison.app L))) ?_
-  exact derivedExtensionScalarsLiftIso_hom_app_comp_comparison_eq.{uR, uA, uM}
-    f F comparison L c₀ hc₀
+  exact eq_comp_iso_inv (S.functor.mapIso (asIso (comparison.app L)))
+    (comp_eq_of_map_inv_comp_comp T.B (scalarLiftQObjIso.{uR, max uR uA uM} R L)
+      (scalarLiftQObjIso.{uA, max uR uA uM} A YP)
+      (derivedExtensionScalarsLiftIso_hom_app_comp_comparison.{uR, uA, uM} f F comparison L c₀ hc₀))
 
 end DCAG.DerivedHom.BaseChange
 

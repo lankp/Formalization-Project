@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/BifunctorOneSidedComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -21,8 +21,8 @@ and the one-sided `CochainComplex.KFlatBifunctor.comparisonRight`, which assumes
 
 ## Main results
 
-* `CochainComplex.KFlatBifunctor.comparisonRight_eq_comparison`: **the one-sided and the
-  two-sided K-flat comparisons are the same isomorphism** on a pair for which both are
+* `CochainComplex.KFlatBifunctor.comparisonRight_eq_comparison`: the one-sided and the
+  two-sided K-flat comparisons are the same isomorphism on a pair for which both are
   defined, together with its `hom`-level form
   `CochainComplex.KFlatBifunctor.comparisonRight_hom_eq_comparison_hom`.
 
@@ -118,7 +118,7 @@ theorem homotopyToDerivedRightIso_hom_app_quotient (K : CochainComplex A ℤ) :
   simpa using NatTrans.congr_app (whiskerLeft_homotopyToDerivedRightIso_hom F) K
 
 omit [HasDerivedCategory B] in
-/-- **`derivedToDerivedRightFac` transported from `Q K` to the homotopy class of `K`.** The
+/-- `derivedToDerivedRightFac` transported from `Q K` to the homotopy class of `K`. The
 two directions of the `Q` versus `Qh ∘ quotient` bridge cancel inside
 `derivedToDerivedRight`, so reading `homotopyToDerivedRightIso_hom_app_quotient` backwards
 recovers the factorisation itself. -/
@@ -174,7 +174,7 @@ theorem derivedBifunctorRightIso_hom_app_comp
     𝟙 ((kFlatToDerived F).obj ⟨W, hW⟩) := (homotopyToDerivedRightIso F).inv_hom_id_app W
   rw [derivedBifunctorRightIso_hom_app F W hW, Category.assoc, hcancel, Category.comp_id]
 
-/-- **`comparisonRightFac` is the two-sided comparison, transported to `Q K`.** The
+/-- `comparisonRightFac` is the two-sided comparison, transported to `Q K`. The
 one-sided factorisation at `K` is `derivedBifunctorComparisonIso` at the homotopy class of
 `K`, preceded by the `derivedBifunctor`-image of the `Q` versus `Qh ∘ quotient` bridge; the
 transport is naturality of `derivedBifunctorRightIso` along that bridge, and the correction
@@ -218,7 +218,7 @@ theorem comparison_hom (K : CochainComplex A ℤ) (L : CochainComplex B ℤ)
   simp only [comparison, totalComplexQhIso, KFlatBifunctor.homotopyComparisonIso, Iso.trans_hom,
     Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Iso.app_inv]
 
-/-- **The one-sided comparison agrees with the two-sided one**, at the level of the
+/-- The one-sided comparison agrees with the two-sided one, at the level of the
 underlying morphism. -/
 theorem comparisonRight_hom_eq_comparison_hom (K : CochainComplex A ℤ)
     (L : CochainComplex B ℤ) (hK : KFlatLeft F K) (hL : KFlat F L) :
@@ -247,7 +247,7 @@ theorem comparisonRight_hom_eq_comparison_hom (K : CochainComplex A ℤ)
   simp only [Category.assoc]
   rw [← Category.assoc, hnat, Category.assoc]
 
-/-- **The one-sided K-flat comparison is the two-sided one** wherever both apply: a K-flat
+/-- The one-sided K-flat comparison is the two-sided one wherever both apply: a K-flat
 right factor and a left K-flat left factor. Both are built from the same `Lifting₂`
 isomorphism `derivedBifunctorComparisonIso`, and the identity is the bookkeeping that
 identifies the two routes to it. -/
@@ -261,7 +261,5 @@ end Comparison
 end
 
 end CochainComplex.KFlatBifunctor
-
-end
 
 end

@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/ImmersionsAndAffine/SchemeTheoreticImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import Mathlib.Topology.Constructible
@@ -13,31 +15,11 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MorphismsOfSchemes.Closure.ImageQuasicoherent
 
 /-!
-# The scheme theoretic image of a partial section
+# Scheme-theoretic image of a section over an open
 
-Let `f : X ⟶ Y` be a separated morphism and let `s` be a section of `f` defined over a
-retrocompact open subset `V` of `Y`. Then the scheme theoretic image of `s`, a closed subscheme
-of `X`, maps isomorphically onto `Y` above `V`.
-
-Retrocompactness of `V` makes `V.ι` quasi-compact, hence `s` quasi-compact, so its scheme
-theoretic image behaves well under restriction. Over `V` the section becomes a closed immersion
-splitting the separated morphism `f ∣_ V`, so its image is the whole of `V`, and the canonical
-identification of the restricted image with the pullback of the image along `V` transports that
-to the statement about `pullback.snd`.
-
-## Main results
-
-* `AlgebraicGeometry.isIso_pullback_snd_imageι_comp_of_section`: the morphism from the scheme
-  theoretic image of a partial section to the base becomes an isomorphism over the domain of the
-  section.
-
-## Implementation notes
-
-That the scheme theoretic image is isomorphic to the base over the open subscheme is expressed
-canonically by saying that the second projection from its pullback to that open subscheme is an
-isomorphism; the open subset is a `Scheme.Opens`, so openness is part of the datum. The
-restricted image is compared with the pullback by
-`AlgebraicGeometry.imageMorphismRestrictIso` of Tag 01R8, part (3).
+* `AlgebraicGeometry.isIso_pullback_snd_imageι_comp_of_section`: for a separated morphism `f : X ⟶
+  Y` and a section over a retrocompact open `V` of `Y`, the scheme-theoretic image of the section is
+  isomorphic to `V` over `V`.
 
 ## References
 
@@ -53,16 +35,14 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- If an isomorphism followed by `g` is a morphism `k` that is an isomorphism, so is `g`. -/
+/-- If an isomorphism followed by `g` is an isomorphism, so is `g`. -/
 private theorem isIso_of_hom_comp_eq {C : Type*} [Category C] {A B D : C} (e : A ≅ B)
     {g : B ⟶ D} {k : A ⟶ D} (h : e.hom ≫ g = k) (hk : IsIso k) : IsIso g := by
   have : IsIso (e.hom ≫ g) := h ▸ hk
   exact IsIso.of_isIso_comp_left e.hom g
 
-/-- The identification of the restricted image with the pullback, and the compatibility of that
-identification with the embedding into the open subscheme, specialised to a section. Pulling
-these two steps out of the main proof keeps each elaboration small; stated inline they force the
-elaborator to unfold the image of a restricted morphism inside a goal about `IsIso`. -/
+/-- If the image of the restriction of `s` to `f⁻¹(V)` is isomorphic to `V`, so is the restriction
+to `f⁻¹(V)` of the image of `s`. -/
 private theorem isIso_pullbackFst_comp_morphismRestrict
     {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Opens) (s : V.toScheme ⟶ X) [QuasiCompact s]
     (hs : IsIso ((s ∣_ f ⁻¹ᵁ V).imageι ≫ f ∣_ V)) :
@@ -70,8 +50,16 @@ private theorem isIso_pullbackFst_comp_morphismRestrict
   isIso_of_hom_comp_eq (imageMorphismRestrictIso s (f ⁻¹ᵁ V))
     (by rw [← Category.assoc, imageMorphismRestrictIso_hom_fst]) hs
 
-/-- **Stacks 0CNG.** The scheme-theoretic image of a section over a retrocompact open subset of
-the target of a separated morphism is isomorphic to that open subset after base change. -/
+/-- If `g` is separated and `t ≫ g` is an isomorphism, the scheme-theoretic image of `t` is mapped
+isomorphically by `g`. -/
+private theorem isIso_imageι_comp_of_isIso_comp {T U V : Scheme.{u}} (t : T ⟶ U) (g : U ⟶ V)
+    [IsSeparated g] [IsIso (t ≫ g)] : IsIso (t.imageι ≫ g) := by
+  have : IsClosedImmersion t := IsClosedImmersion.of_comp t g
+  have h : IsIso (t.toImage ≫ t.imageι ≫ g) := by rwa [t.toImage_imageι_assoc]
+  exact (isIso_comp_left_iff t.toImage (t.imageι ≫ g)).mp h
+
+/-- **Stacks 0CNG.** Let `f : X ⟶ Y` be separated, `V` a retrocompact open of `Y` and `s` a section
+of `f` over `V`. The scheme-theoretic image of `s` is isomorphic to `V` over `V`. -/
 @[stacks 0CNG]
 lemma isIso_pullback_snd_imageι_comp_of_section {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsSeparated f] (V : Y.Opens) (hV : IsRetrocompact (V : Set Y))
@@ -84,76 +72,21 @@ lemma isIso_pullback_snd_imageι_comp_of_section {X Y : Scheme.{u}} (f : X ⟶ Y
     have hcomp : QuasiCompact (s ≫ f) := by simpa [hs]
     exact QuasiCompact.of_comp s f
   let U : X.Opens := f ⁻¹ᵁ V
-  let t : (s ⁻¹ᵁ U).toScheme ⟶ U.toScheme := s ∣_ U
-  let g : U.toScheme ⟶ V.toScheme := f ∣_ V
   have hD : s ⁻¹ᵁ U = ⊤ := by
     dsimp [U]; rw [← Scheme.Hom.comp_preimage, hs]; simp
-  have hDIsIso : IsIso ((s ⁻¹ᵁ U).ι) := by
-    rw [hD]; change IsIso ((Scheme.topIso V.toScheme).hom); infer_instance
-  have htcomp : t ≫ g = (s ⁻¹ᵁ U).ι := by
+  have hcomp : (s ∣_ U) ≫ (f ∣_ V) = (s ⁻¹ᵁ U).ι := by
     apply (cancel_mono V.ι).mp
-    have hgι : g ≫ V.ι = U.ι ≫ f := morphismRestrict_ι f V
-    have htι : t ≫ U.ι = (s ⁻¹ᵁ U).ι ≫ s := morphismRestrict_ι s U
-    calc
-      t ≫ (g ≫ V.ι) = t ≫ (U.ι ≫ f) := by rw [hgι]
-      _ = (s ⁻¹ᵁ U).ι ≫ (s ≫ f) := by
-        change (t ≫ U.ι) ≫ f = ((s ⁻¹ᵁ U).ι ≫ s) ≫ f
-        rw [htι]
-      _ = (s ⁻¹ᵁ U).ι ≫ V.ι := by rw [hs]
-  have hclosedComp : IsClosedImmersion (t ≫ g) := by
-    rw [htcomp]
-    let : IsIso ((s ⁻¹ᵁ U).ι) := hDIsIso
-    infer_instance
-  have : IsSeparated g := inferInstance
-  have : IsClosedImmersion t := IsClosedImmersion.of_comp t g
-  have htImageIso : IsIso t.toImage := inferInstance
-  have htgIso : IsIso (t.imageι ≫ g) := by
-    have htcompIso : IsIso (t ≫ g) := by
-      rw [htcomp]; exact hDIsIso
-    rw [← t.toImage_imageι] at htcompIso
-    exact (isIso_comp_left_iff t.toImage (t.imageι ≫ g)).mp htcompIso
-  have hfstIso : IsIso (pullback.fst U.ι s.imageι ≫ g) :=
-    isIso_pullbackFst_comp_morphismRestrict f V s htgIso
-  have hsndIso : IsIso (pullback.snd s.imageι U.ι ≫ g) :=
-    isIso_of_hom_comp_eq (pullbackSymmetry U.ι s.imageι)
-      (by rw [← Category.assoc, pullbackSymmetry_hom_comp_snd]) hfstIso
-  let eOpen := pullbackRestrictIsoRestrict f V
-  let mMap : pullback s.imageι (pullback.fst f V.ι) ⟶ pullback s.imageι U.ι :=
-    pullback.map s.imageι (pullback.fst f V.ι) s.imageι U.ι
-      (𝟙 _) eOpen.hom (𝟙 _) (by simp) (by
-        rw [Category.comp_id, pullbackRestrictIsoRestrict_hom_ι])
-  let eMap : pullback s.imageι (pullback.fst f V.ι) ≅ pullback s.imageι U.ι := asIso mMap
-  let ePullback : pullback (s.imageι ≫ f) V.ι ≅ pullback s.imageι U.ι :=
-    (pullbackRightPullbackFstIso f V.ι s.imageι).symm ≪≫ eMap
-  have hmapSnd :
-      mMap ≫ pullback.snd s.imageι U.ι =
-        pullback.snd s.imageι (pullback.fst f V.ι) ≫ eOpen.hom := by
-    dsimp [mMap]; rw [pullback.map, pullback.lift_snd]
-  have hprojection : pullback.snd (s.imageι ≫ f) V.ι =
-      ePullback.hom ≫ pullback.snd s.imageι U.ι ≫ g := by
-    apply (cancel_mono V.ι).mp
-    rw [← pullback.condition]
-    have hpath : ePullback.hom ≫ pullback.snd s.imageι U.ι ≫ g ≫ V.ι =
-        pullback.fst (s.imageι ≫ f) V.ι ≫ (s.imageι ≫ f) := by
-      change ((pullbackRightPullbackFstIso f V.ι s.imageι).inv ≫ mMap) ≫
-          pullback.snd s.imageι U.ι ≫ (f ∣_ V) ≫ V.ι =
-        pullback.fst (s.imageι ≫ f) V.ι ≫ (s.imageι ≫ f)
-      calc
-        ((pullbackRightPullbackFstIso f V.ι s.imageι).inv ≫ mMap) ≫
-              pullback.snd s.imageι U.ι ≫ (f ∣_ V) ≫ V.ι =
-            ((pullbackRightPullbackFstIso f V.ι s.imageι).inv ≫
-              (mMap ≫ pullback.snd s.imageι U.ι)) ≫ (f ∣_ V) ≫ V.ι := by simp [Category.assoc]
-        _ = ((pullbackRightPullbackFstIso f V.ι s.imageι).inv ≫
-              (pullback.snd s.imageι (pullback.fst f V.ι) ≫ eOpen.hom)) ≫
-                (f ∣_ V) ≫ V.ι := by rw [hmapSnd]
-        _ = ((pullbackRightPullbackFstIso f V.ι s.imageι).inv ≫
-              (pullback.snd s.imageι (pullback.fst f V.ι) ≫
-                pullback.fst f V.ι)) ≫ f := by simp [Category.assoc, eOpen, morphismRestrict_ι]
-        _ = (pullback.fst (s.imageι ≫ f) V.ι ≫ s.imageι) ≫ f := by
-              rw [pullbackRightPullbackFstIso_inv_snd_fst]
-        _ = pullback.fst (s.imageι ≫ f) V.ι ≫ (s.imageι ≫ f) := by simp [Category.assoc]
-    exact hpath.symm
-  rw [hprojection]
+    rw [Category.assoc, morphismRestrict_ι, morphismRestrict_ι_assoc, hs]
+  have : IsIso ((s ∣_ U) ≫ (f ∣_ V)) := by
+    rw [hcomp, hD]
+    exact V.toScheme.topIso.isIso_hom
+  have hfst : IsIso (pullback.fst U.ι s.imageι ≫ f ∣_ V) :=
+    isIso_pullbackFst_comp_morphismRestrict f V s (isIso_imageι_comp_of_isIso_comp _ _)
+  have : IsIso (s.imageι ∣_ U ≫ f ∣_ V) :=
+    isIso_of_hom_comp_eq
+      (pullbackSymmetry U.ι s.imageι ≪≫ pullbackRestrictIsoRestrict s.imageι U)
+      (by simp [pullbackRestrictIsoRestrict_hom_morphismRestrict_assoc]) hfst
+  have : IsIso ((s.imageι ≫ f) ∣_ V) := by rwa [morphismRestrict_comp]
+  rw [← pullbackRestrictIsoRestrict_hom_morphismRestrict]
   infer_instance
-
 end AlgebraicGeometry

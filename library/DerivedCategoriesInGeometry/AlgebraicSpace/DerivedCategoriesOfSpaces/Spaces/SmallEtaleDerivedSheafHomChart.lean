@@ -2,26 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedSheafHomChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModelFinitePresentation
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleSliceComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionQuasicoherent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackEtale
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedSheafHom
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomSliceTransport
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
-public import Preliminaries.ModulesOnSites.OverFunctorExact
-public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
 
 /-!
 # The derived internal Hom of an algebraic space and étale charts
 
 Let `X` be an algebraic space and `A` an étale scheme chart of `X`, with structure morphism
-`φ : U ⟶ X`. This file shows that the derived internal Hom
-`AlgebraicGeometry.Space.smallEtaleDerivedSheafHom` commutes with restriction to the chart:
+`φ : U ⟶ X`. The derived internal Hom `AlgebraicGeometry.Space.smallEtaleDerivedSheafHom` commutes
+with restriction to the chart:
 
 `Lφ^* R𝓗om(K, L) ≅ R𝓗om(Lφ^* K, Lφ^* L)`.
 
@@ -203,9 +201,8 @@ instance chartModelSlicePost_inverse_isDenseSubsite :
     chartModelSlicePost_functor_isDenseSubsite B S hS X A
   inferInstanceAs ((chartModelSlicePost B S hS X A).symm.functor.IsDenseSubsite _ _)
 
-/-- **The small étale site of a chart, read on the models, is the slice of the model of `X` at the
-chart** (Stacks 04M0): the model of the chart is its small étale site, which is the slice of the
-small étale site of `X` at the chart, which is the slice of the model of `X`. -/
+/-- **The model of the small étale site of a chart is the slice of the model of `X` at the chart**
+(Stacks 04M0). -/
 def chartModelSliceEquivalence :
     (smallEtaleModelRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2).C ≌
       ((smallEtaleModelRingedSite B S hS X.1 X.2).over
@@ -372,7 +369,7 @@ def chartModelModuleIso :
             (chartSpace B S hS X A).2)
           ((smallEtaleModelEquivalence B S hS X.1).inverse.obj A)
           (chartModelSliceEquivalence B S hS X A) (chartModelSliceRingMap B S hS X A) :=
-  DCAG.SheafOfModules.ChartTransport.moduleIso
+  (DCAG.SheafOfModules.ChartTransport.moduleIso
     (JCU := smallEtaleModelTopology B S hS (chartSpace B S hS X A).1)
     (KU := (smallEtaleRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2).J)
     (KX := (smallEtaleRingedSite B S hS X.1 X.2).J)
@@ -392,7 +389,12 @@ def chartModelModuleIso :
     (𝟙 _)
     ((smallEtaleModelEquivalence B S hS X.1).inverse.obj A)
     (chartModelSliceEquivalence B S hS X A).functor
-    (chartModelSliceForgetIso B S hS X A)
+    (chartModelSliceForgetIso B S hS X A)) ≪≫
+    Functor.isoWhiskerLeft (smallEtaleModelModulesEquivalence B S hS X).functor
+      (RingedSite.overFunctorCompPushforwardIso (X := smallEtaleModelRingedSite B S hS X.1 X.2)
+        (Y := smallEtaleModelRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2)
+        ((smallEtaleModelEquivalence B S hS X.1).inverse.obj A)
+        (chartModelSliceEquivalence B S hS X A) (chartModelSliceRingMap B S hS X A))
 
 /-- The structure map of the chart slice is invertible. -/
 instance isIso_chartModelSliceRingMap : IsIso (chartModelSliceRingMap B S hS X A) :=
@@ -444,10 +446,7 @@ abbrev chartModelTransport :=
 
 /-- `chartModelTransport` is additive. -/
 instance chartModelTransport_additive : (chartModelTransport B S hS X A).Additive :=
-  RingedSite.sliceEquivTransport_additive (X := smallEtaleModelRingedSite B S hS X.1 X.2)
-    (Y := smallEtaleModelRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2)
-    ((smallEtaleModelEquivalence B S hS X.1).inverse.obj A)
-    (chartModelSliceEquivalence B S hS X A) (chartModelSliceRingMap B S hS X A)
+  inferInstance
 
 /-- `chartModelTransport` preserves finite limits. -/
 instance chartModelTransport_preservesFiniteLimits :
@@ -457,7 +456,6 @@ instance chartModelTransport_preservesFiniteLimits :
     (Y := smallEtaleModelRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2)
     ((smallEtaleModelEquivalence B S hS X.1).inverse.obj A)
     (chartModelSliceEquivalence B S hS X A) (chartModelSliceRingMap B S hS X A)
-    (hl := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits _)
 
 /-- `chartModelTransport` preserves finite colimits. -/
 instance chartModelTransport_preservesFiniteColimits :
@@ -467,7 +465,6 @@ instance chartModelTransport_preservesFiniteColimits :
     (Y := smallEtaleModelRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2)
     ((smallEtaleModelEquivalence B S hS X.1).inverse.obj A)
     (chartModelSliceEquivalence B S hS X A) (chartModelSliceRingMap B S hS X A)
-    (hc := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits _)
 
 attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
   CategoryTheory.Limits.comp_preservesFiniteColimits
@@ -515,8 +512,6 @@ def smallEtaleDerivedSheafHomChartIso
         (Y := smallEtaleModelRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2)
         ((smallEtaleModelEquivalence B S hS X.1).inverse.obj A)
         (chartModelSliceEquivalence B S hS X A) (chartModelSliceRingMap B S hS X A)
-        (hl := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits _)
-        (hc := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits _)
         (eX.functor.obj K) (eX.functor.obj L)) ≪≫
     eU.inverse.mapIso
       ((((RingedSite.derivedSheafHomBifunctor _).mapIso

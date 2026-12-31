@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/Derived/Linear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -10,31 +10,12 @@ public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
 public import Mathlib.CategoryTheory.Linear.LinearFunctor
 
 /-!
-# Derived functors of linear functors are linear
-
-Let `R` be a semiring, let `L : C ⥤ D` be an `R`-linear localization functor for a class of
-morphisms `W` and let `F : C ⥤ H` be an `R`-linear functor between `R`-linear categories. A left
-derived functor `LF : D ⥤ H` of `F` along `L` is `R`-linear. The right derived case is
-`CategoryTheory.Functor.linear_of_isRightDerivedFunctor` of
-`library/Preliminaries/DerivedCategories/DerivedCategory/RightDerivedLinear.lean`, by the dual
-argument.
-
-## The argument
-
-A functor between `R`-linear categories is `R`-linear as soon as it carries the scalar
-endomorphism `r • 𝟙 X` of every object to `r • 𝟙` (`CategoryTheory.Functor.linear_iff`). The
-two families `X ↦ LF.map (r • 𝟙 X)` and `X ↦ r • 𝟙 (LF.obj X)` are natural transformations
-`LF ⟶ LF`, because scalar endomorphisms commute with every morphism of an `R`-linear category.
-A natural transformation into a left derived functor is determined by its composite with the
-counit `α : L ⋙ LF ⟶ F` (`CategoryTheory.Functor.leftDerived_ext`), and the two composites agree:
-at an object `X` of `C` both are `r • α.app X`, the first by naturality of `α` along
-`r • 𝟙 X` together with the linearity of `L` and of `F`. The right derived case, proved in
-`RightDerivedLinear.lean`, is dual, with `CategoryTheory.Functor.rightDerived_ext` and the unit.
+# Left derived functors of linear functors are linear
 
 ## Main results
 
-* `CategoryTheory.Functor.linear_of_isLeftDerivedFunctor`: a left derived functor of an
-  `R`-linear functor along an `R`-linear localization is `R`-linear.
+* `CategoryTheory.Functor.linear_of_isLeftDerivedFunctor`: a left derived functor of an `R`-linear
+  functor along an `R`-linear localization is `R`-linear.
 -/
 
 @[expose] public section
@@ -47,15 +28,13 @@ variable (R : Type*) [Semiring R] {C D H : Type*} [Category* C] [Category* D] [C
   [Preadditive C] [Preadditive D] [Preadditive H] [CategoryTheory.Linear R C]
   [CategoryTheory.Linear R D] [CategoryTheory.Linear R H]
 
-/-- In an `R`-linear category the scalar endomorphisms `r • 𝟙` form a natural transformation of
-any functor into it. -/
+/-- Multiplication by `r`, as a natural transformation of a functor to an `R`-linear category. -/
 @[simps]
 def smulNatTrans (G : D ⥤ H) (r : R) : G ⟶ G where
   app X := r • 𝟙 (G.obj X)
   naturality X Y f := by simp
 
-/-- The image under a functor of the scalar endomorphisms `r • 𝟙` of its source is a natural
-transformation of that functor. -/
+/-- The image under `G` of the multiplication by `r`, as a natural transformation of `G`. -/
 @[simps]
 def mapSmulNatTrans (G : D ⥤ H) (r : R) : G ⟶ G where
   app X := G.map (r • 𝟙 X)
@@ -65,8 +44,8 @@ def mapSmulNatTrans (G : D ⥤ H) (r : R) : G ⟶ G where
 variable {L : C ⥤ D} (W : MorphismProperty C) [L.IsLocalization W] [L.Linear R]
   {F : C ⥤ H} [F.Linear R]
 
-/-- **A left derived functor of an `R`-linear functor along an `R`-linear localization is
-`R`-linear.** -/
+/-- A left derived functor of an `R`-linear functor along an `R`-linear localization is
+`R`-linear. -/
 theorem linear_of_isLeftDerivedFunctor (LF : D ⥤ H) (α : L ⋙ LF ⟶ F)
     [LF.IsLeftDerivedFunctor α W] : LF.Linear R := by
   rw [linear_iff]
@@ -79,6 +58,6 @@ theorem linear_of_isLeftDerivedFunctor (LF : D ⥤ H) (α : L ⋙ LF ⟶ F)
     have := α.naturality (r • 𝟙 Y)
     simp only [comp_obj, comp_map] at this
     rw [this, F.map_smul, F.map_id, Linear.comp_smul, comp_id])
-  exact congrArg (fun τ : LF ⟶ LF => τ.app X) h
+  exact congrArg (fun τ : LF ⟶ LF ↦ τ.app X) h
 
 end CategoryTheory.Functor

@@ -50,7 +50,7 @@ theorem mem_range_ptsMap_of_isClosedPt {R : Type u} [CommRing R] [IsLocalRing R]
   let t₀ := e₀.inv (IsLocalRing.closedPoint (IsLocalRing.ResidueField R))
   obtain ⟨t, ht⟩ := surjective_pointsToScheme B S hS T₀ t₀
   refine ⟨t, injective_pointsToScheme B S hS T ?_⟩
-  refine (pointsToScheme_pointsMap B S hS i t).trans (e.schemeIsoToHomeo.injective ?_)
+  refine (pointsToScheme_pointsMap_yoneda B S hS i t).trans (e.schemeIsoToHomeo.injective ?_)
   have h₁ : e.hom ((BigFppfOver.toScheme B S hS).map i t₀) =
       Spec.map (CommRingCat.ofHom (IsLocalRing.residue R)) (e₀.hom t₀) := congr($hi t₀)
   have h₂ : e₀.hom t₀ = IsLocalRing.closedPoint (IsLocalRing.ResidueField R) :=

@@ -61,8 +61,8 @@ theorem IsZeroLocus.of_isPullback {p : W ⟶ V} {q : W ⟶ Y} {g : Y ⟶ X} (sq 
 
 /-- A morphism of invertible modules has a zero locus, a closed subscheme. -/
 theorem exists_isZeroLocus (τ : N ⟶ L)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property N]
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] :
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property N]
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] :
     ∃ (V : Scheme.{u}) (i : V ⟶ X), IsClosedImmersion i ∧ IsZeroLocus τ i := by
   obtain ⟨h⟩ := (isInvertible_iff_nonempty_hasInverse N).mp inferInstance
   have := isInvertible_hasInverse_inv h
@@ -75,7 +75,7 @@ theorem exists_isZeroLocus (τ : N ⟶ L)
 which $v$ maps to zero has the same zero locus as the morphism to the kernel of $v$. -/
 theorem IsZeroLocus.kernel_lift {E : X.Modules} {s : N ⟶ E} (h : IsZeroLocus s i) (v : E ⟶ L)
     [Epi v] [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E 2]
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (hs : s ≫ v = 0) :
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (hs : s ≫ v = 0) :
     IsZeroLocus (kernel.lift v s hs) i :=
   h.congr fun f ↦ Scheme.Modules.pullback_map_kernel_lift_eq_zero_iff v s hs f
 

@@ -8,7 +8,7 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CohomologyTrace.Defs
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.FiniteTwistedTrace
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointBoundedBelow
-import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategoryCone
+import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.QuasicoherentWeakSerre
 
 /-!
@@ -197,7 +197,7 @@ theorem isIso_unit_cohomologySheaf_pushforward {Z : Scheme.{u}} (T : Z.Opens)
 variable [IsAffineHom g] [hm : ((restrictU U).obj E).obj.IsGE m]
 
 instance : ((pushU U).obj ((restrictU U).obj E)).obj.IsGE m :=
-  @isGE_derivedPushforward_obj' _ _ _ _ m hm
+  @isGE_derivedPushforward_obj_of_isGE _ _ _ _ m hm
 
 /-- The lowest cohomology sheaf of $g^!\mathbf{R}j_*j^*E$ is the direct image of its restriction to
 $g^{-1}U$. -/

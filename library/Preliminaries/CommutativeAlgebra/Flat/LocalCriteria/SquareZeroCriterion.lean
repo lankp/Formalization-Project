@@ -2,76 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/LocalCriteria/SquareZeroCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.Algebra.Module.SnakeLemma
-public import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.Algebra.Order.Floor.Extended
-import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Algebra.Order.PUnit
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.Analysis.SpecialFunctions.Bernstein
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.CategoryTheory.Monoidal.Closed.Braided
-import Mathlib.CategoryTheory.Monoidal.Mon
-public import Mathlib.CategoryTheory.Monoidal.Tor
-import Mathlib.Combinatorics.Enumerative.DyckWord
-import Mathlib.Combinatorics.Quiver.ReflQuiver
-import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-import Mathlib.Data.NNRat.Floor
-import Mathlib.Data.Nat.Choose.Multinomial
-import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.GroupTheory.GroupAction.Ring
-public import Mathlib.LinearAlgebra.TensorProduct.Quotient
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Height.NumberField
-import Mathlib.NumberTheory.Height.Projectivization
-import Mathlib.NumberTheory.LucasLehmer
-import Mathlib.NumberTheory.SelbergSieve
-import Mathlib.Order.CompletePartialOrder
-import Mathlib.RingTheory.Etale.Weakly
-public import Mathlib.RingTheory.FiniteLength
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-public import Mathlib.RingTheory.Flat.Stability
-public import Mathlib.RingTheory.Flat.Tensor
-public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-import Mathlib.RingTheory.PicardGroup
-import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.RingTheory.Regular.RegularSequence
-import Mathlib.RingTheory.Smooth.Quotient
-import Mathlib.RingTheory.TotallySplit
-import Mathlib.RingTheory.WittVector.IsPoly
-import Mathlib.Tactic.ENatToNat
-import Mathlib.Tactic.Echelon.Zsqrtd
-import Mathlib.Tactic.NormNum.Irrational
-import Mathlib.Tactic.NormNum.IsCoprime
-import Mathlib.Tactic.NormNum.IsSquare
-import Mathlib.Tactic.NormNum.LegendreSymbol
-import Mathlib.Tactic.NormNum.ModEq
-import Mathlib.Tactic.NormNum.NatFib
-import Mathlib.Tactic.NormNum.NatLog
-import Mathlib.Tactic.NormNum.NatSqrt
-import Mathlib.Tactic.NormNum.Ordinal
-import Mathlib.Tactic.NormNum.Parity
-import Mathlib.Tactic.NormNum.Prime
-import Mathlib.Tactic.NormNum.RealSqrt
-import Mathlib.Tactic.Polynomial.Basic
-import Mathlib.Tactic.ReduceModChar
-import Mathlib.Topology.Sheaves.Init
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
-import all Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.RingTheory.Smooth.Quotient
 
 /-!
 # Flatness modulo an ideal and the fibres of a local homomorphism
@@ -98,12 +34,8 @@ open TensorProduct
 
 universe w
 
--- this proof's elaboration needs more than the default heartbeat budget
-/-- The canonical `R`-linear quotient map `M → M ⧸ K•⊤` realizes `M ⧸ K•⊤` as the
-base change of `M` along the quotient ring map `R → R ⧸ K`. (Concretely, the induced
-`(R ⧸ K)`-linear map `(R ⧸ K) ⊗[R] M → M ⧸ K•⊤` is the canonical isomorphism
-`quotTensorEquivQuotSMul`.) -/
-@[ega "0 22.4.5" "partial", sga "7 VIII 2.1" "special case"]
+/-- The module `M ⧸ KM` is the base change of `M` along `R → R ⧸ K`. See also [EGA, 0 22.4.5],
+[SGA, 7 VIII 2.1]. -/
 theorem isBaseChange_mkQ_smul_top
     {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M] (K : Ideal R) :
     IsBaseChange (R ⧸ K) ((K • (⊤ : Submodule R M)).mkQ) := by
@@ -117,63 +49,32 @@ theorem isBaseChange_mkQ_smul_top
   rw [TensorProduct.quotTensorEquivQuotSMul_mk_tmul]
   simp
 
-/-- **Base-change injectivity helper.** If `A` is an `R`-algebra and `A ⊗[R] M` is
-flat over `A`, then for any ideal `K ⊆ A`, the R-linear inclusion-tensor
-`K ⊗[R] M → A ⊗[R] M` is injective. (Conjugate to the A-linear `rTensor (A⊗M) K.subtype`,
-which is injective by flatness, through `cancelBaseChange`.) -/
-@[sga "3 III 4.13" "partial", sga "3 VIB 11.7" "affine ideal inclusion"]
+/-- If `A ⊗[R] M` is flat over `A`, then `K ⊗[R] M → A ⊗[R] M` is injective for every ideal `K` of
+`A`. See also [SGA, 3 III 4.13], [SGA, 3 VIB 11.7]. -/
 theorem rTensor_subtype_baseChange_inj
     {R : Type*} [CommRing R] {A : Type*} [CommRing A] [Algebra R A]
     {M : Type*} [AddCommGroup M] [Module R M]
     (K : Ideal A) (hflat : Module.Flat A (A ⊗[R] M)) :
     Function.Injective
       (LinearMap.rTensor M (K.subtype.restrictScalars R)) := by
-  let cb : (↥K) ⊗[A] (A ⊗[R] M) ≃ₗ[A] (↥K) ⊗[R] M :=
-    TensorProduct.AlgebraTensorModule.cancelBaseChange R A A (↥K) M
-  have hμAinj : Function.Injective (LinearMap.rTensor (A ⊗[R] M) K.subtype) :=
-    (Module.Flat.iff_rTensor_injective' (R := A) (M := A ⊗[R] M)).mp hflat K
-  set L : (↥K) ⊗[A] (A ⊗[R] M) →ₗ[R] A ⊗[R] M :=
-    (LinearMap.rTensor M (K.subtype.restrictScalars R)).comp (cb.toLinearMap.restrictScalars R)
-    with hL
-  set Rgt : (↥K) ⊗[A] (A ⊗[R] M) →ₗ[R] A ⊗[R] M :=
-    ((TensorProduct.lid A (A ⊗[R] M)).toLinearMap.comp
-      (LinearMap.rTensor (A ⊗[R] M) K.subtype)).restrictScalars R
-    with hRgt
-  have hsqt : ∀ (k : ↥K) (x : A ⊗[R] M), L (k ⊗ₜ[A] x) = Rgt (k ⊗ₜ[A] x) := by
-    intro k x
-    induction x with
-    | add a b ha hb => rw [tmul_add, map_add, map_add, ha, hb]
-    | tmul a m =>
-      simp only [hL, hRgt, LinearMap.coe_comp, LinearMap.restrictScalars_apply,
-        Function.comp_apply, LinearEquiv.coe_coe, cb,
-        TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul,
-        LinearMap.rTensor_tmul, Submodule.coe_subtype, TensorProduct.lid_tmul]
-      rw [TensorProduct.smul_tmul']
-      congr 1
-      simp only [Submodule.coe_smul, smul_eq_mul, mul_comm]
-  have hLRgt : L = Rgt := by
-    apply LinearMap.ext
-    intro z
+  let cb : K ⊗[A] (A ⊗[R] M) ≃ₗ[A] K ⊗[R] M :=
+    TensorProduct.AlgebraTensorModule.cancelBaseChange R A A K M
+  have hcb (z : K ⊗[A] (A ⊗[R] M)) : LinearMap.rTensor M (K.subtype.restrictScalars R) (cb z) =
+      TensorProduct.lid A (A ⊗[R] M) (LinearMap.rTensor (A ⊗[R] M) K.subtype z) := by
     induction z with
-    | add p q hp hq => rw [map_add, map_add, hp, hq]
-    | tmul k x => exact hsqt k x
-  have hRgtinj : Function.Injective Rgt := by
-    rw [hRgt]
-    intro p q hpq
-    apply (LinearEquiv.injective (TensorProduct.lid A (A ⊗[R] M))).comp hμAinj
-    simpa [LinearMap.restrictScalars_apply] using hpq
-  have hLinj : Function.Injective L := hLRgt ▸ hRgtinj
-  rw [hL] at hLinj
-  rw [LinearMap.coe_comp] at hLinj
-  exact hLinj.of_comp_right cb.surjective
-
-end
+    | add p q hp hq => simp only [map_add, hp, hq]
+    | tmul k x =>
+      induction x with
+      | add a b ha hb => simp only [tmul_add, map_add, ha, hb]
+      | tmul a m => simp [cb, TensorProduct.smul_tmul', mul_comm]
+  refine Function.Injective.of_comp_right (g := cb) ?_ cb.surjective
+  rw [show _ ∘ cb = _ from funext hcb]
+  exact (TensorProduct.lid A (A ⊗[R] M)).injective.comp
+    (Module.Flat.iff_rTensor_injective'.mp hflat K)
 
 section
 
-universe u v w
-
-@[expose] public section
+universe u v
 
 /-! ### Fibres over the base, computed over `R` or over `S` -/
 
@@ -183,7 +84,7 @@ namespace Module.Flat
 
 /-- For a module with compatible `R`- and `S`-actions, the `S`-submodule `(IS)M` and the
 `R`-submodule `IM` have the same elements; this is `Ideal.smul_restrictScalars` at `⊤`. -/
-public lemma mem_map_smul_top_iff {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
+lemma mem_map_smul_top_iff {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M] (I : Ideal R) (x : M) :
     x ∈ (I.map (algebraMap R S)) • (⊤ : Submodule S M) ↔ x ∈ I • (⊤ : Submodule R M) := by
   rw [← Submodule.restrictScalars_mem R ((I.map (algebraMap R S)) • (⊤ : Submodule S M)) x,
@@ -196,13 +97,13 @@ namespace TensorProduct
 variable {A : Type*} [CommRing A] (J : Ideal A) {X : Type*} [AddCommGroup X] [Module A X]
 
 /-- Every element of `(A/J) ⊗[A] X` is of the form `1 ⊗ y`. -/
-public theorem exists_one_tmul (t : (A ⧸ J) ⊗[A] X) : ∃ y : X, t = 1 ⊗ₜ[A] y := by
+theorem exists_one_tmul (t : (A ⧸ J) ⊗[A] X) : ∃ y : X, t = 1 ⊗ₜ[A] y := by
   obtain ⟨y, hy⟩ := Submodule.Quotient.mk_surjective (J • (⊤ : Submodule A X))
     (quotTensorEquivQuotSMul X J t)
   exact ⟨y, by rw [← quotTensorEquivQuotSMul_symm_mk J y, hy, LinearEquiv.symm_apply_apply]⟩
 
-/-- `1 ⊗ y` vanishes in `(A/J) ⊗[A] X` exactly when `y` lies in `JX`. -/
-public theorem one_tmul_eq_zero_iff_mem_smul_top (y : X) :
+/-- `1 ⊗ y` vanishes in `(A/J) ⊗[A] X` if and only if `y` lies in `JX`. -/
+theorem one_tmul_eq_zero_iff_mem_smul_top (y : X) :
     (1 : A ⧸ J) ⊗ₜ[A] y = 0 ↔ y ∈ J • (⊤ : Submodule A X) := by
   rw [← Submodule.Quotient.mk_eq_zero, ← quotTensorEquivQuotSMul_mk_one_tmul J y,
     LinearEquiv.map_eq_zero_iff]
@@ -221,23 +122,23 @@ variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
 /-- The canonical local homomorphism `R_𝔭 → S_𝔮`, for `𝔭 = R ∩ 𝔮`, as an algebra structure. -/
 @[instance_reducible]
-public noncomputable def algebraLocalizationAtPrimeUnder (q : Ideal S) [q.IsPrime] :
+noncomputable def algebraLocalizationAtPrimeUnder (q : Ideal S) [q.IsPrime] :
     Algebra (Localization.AtPrime (q.under R)) (Localization.AtPrime q) :=
   (Localization.localRingHom (q.under R) q (algebraMap R S) rfl).toAlgebra
 
 attribute [local instance] algebraLocalizationAtPrimeUnder
 
 /-- `R → S_𝔮` factors through `R_𝔭`, for `𝔭 = R ∩ 𝔮`. -/
-public theorem isScalarTower_localizationAtPrimeUnder (q : Ideal S) [q.IsPrime] :
+theorem isScalarTower_localizationAtPrimeUnder (q : Ideal S) [q.IsPrime] :
     IsScalarTower R (Localization.AtPrime (q.under R)) (Localization.AtPrime q) :=
-  IsScalarTower.of_algebraMap_eq fun x => by
+  IsScalarTower.of_algebraMap_eq fun x ↦ by
     rw [IsScalarTower.algebraMap_apply R S (Localization.AtPrime q)]
     exact (Localization.localRingHom_to_map (q.under R) q (algebraMap R S) rfl x).symm
 
 attribute [local instance] isScalarTower_localizationAtPrimeUnder
 
 /-- `R_𝔭 → S_𝔮` is a local homomorphism. -/
-public theorem isLocalHom_algebraMap_localizationAtPrimeUnder (q : Ideal S) [q.IsPrime] :
+theorem isLocalHom_algebraMap_localizationAtPrimeUnder (q : Ideal S) [q.IsPrime] :
     IsLocalHom (algebraMap (Localization.AtPrime (q.under R)) (Localization.AtPrime q)) :=
   Localization.isLocalHom_localRingHom (q.under R) q (algebraMap R S) rfl
 
@@ -249,13 +150,8 @@ section
 
 namespace Ideal
 
-/-- **The fibre ring is the reduction of `S_𝔮` modulo the maximal ideal of `R_𝔭`:** the extension
-of `𝔪_{R_𝔭}` along `R_𝔭 → S_𝔮` is the extension of `𝔭 = R ∩ 𝔮` along `R → S_𝔮`.
-
-Stated for an arbitrary algebra structure on `S_𝔮` over `R_𝔭` making `R → R_𝔭 → S_𝔮` a tower, so
-that it applies both to the canonical `Ideal.algebraLocalizationAtPrimeUnder` and to any other
-such structure. -/
-public theorem map_maximalIdeal_eq_map_under {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
+/-- For `𝔭 = R ∩ 𝔮` the maximal ideal of `R_𝔭` and `𝔭` generate the same ideal of `S_𝔮`. -/
+theorem map_maximalIdeal_eq_map_under {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (q : Ideal S) [q.IsPrime]
     [Algebra (Localization.AtPrime (q.under R)) (Localization.AtPrime q)]
     [IsScalarTower R (Localization.AtPrime (q.under R)) (Localization.AtPrime q)] :
@@ -267,7 +163,7 @@ public theorem map_maximalIdeal_eq_map_under {R S : Type*} [CommRing R] [CommRin
 
 /-- If `B ⧸ I` is flat over `R`, then `I` meets the extension of an ideal `m` of `R` in exactly
 `mB · I`. -/
-public theorem inf_map_eq_smul_of_flat_quotient
+theorem inf_map_eq_smul_of_flat_quotient
     {R B : Type*} [CommRing R] [CommRing B] [Algebra R B]
     (I : Ideal B) [Module.Flat R (B ⧸ I)] (m : Ideal R) :
     I ⊓ m.map (algebraMap R B) = m.map (algebraMap R B) • I := by
@@ -281,10 +177,9 @@ public theorem inf_map_eq_smul_of_flat_quotient
     hker, Ideal.smul_top_eq_map]
   rfl
 
-/-- **Nakayama for a flat quotient.** A subideal `J` of a finitely generated ideal `I` which
-together with the extension of a Jacobson-small ideal `m` of the base covers `I` is all of `I`. -/
-@[sga "3 X 4.5" "partial"]
-public theorem eq_of_le_sup_map_of_flat_quotient
+/-- A subideal `J` of a finitely generated ideal `I` which together with the extension of a
+Jacobson-small ideal `m` of the base covers `I` is all of `I`. See also [SGA, 3 X 4.5]. -/
+theorem eq_of_le_sup_map_of_flat_quotient
     {R B : Type*} [CommRing R] [CommRing B] [Algebra R B]
     {I J : Ideal B} (hI : I.FG) (hJI : J ≤ I) (m : Ideal R)
     (hm : m.map (algebraMap R B) ≤ (⊥ : Ideal B).jacobson)
@@ -302,7 +197,7 @@ end Ideal
 
 end
 
-/-! ### Stacks 00ME -/
+/-! ### Fibres of a local homomorphism -/
 
 section
 
@@ -325,7 +220,7 @@ private lemma smulMap_tmul (f : Y →ₗ[R] R) (y : Y) (x : X) : smulMap f X (y 
 
 private lemma smulMap_comp_rTensor (f : Y →ₗ[R] R) (g : Z →ₗ[R] Y) :
     smulMap f X ∘ₗ g.rTensor X = smulMap (f ∘ₗ g) X :=
-  TensorProduct.ext' fun z x => by simp [smulMap_tmul]
+  TensorProduct.ext' fun z x ↦ by simp [smulMap_tmul]
 
 private lemma smulMap_rTensor (f : Y →ₗ[R] R) (g : Z →ₗ[R] Y) (t : Z ⊗[R] X) :
     smulMap f X (g.rTensor X t) = smulMap (f ∘ₗ g) X t :=
@@ -334,7 +229,7 @@ private lemma smulMap_rTensor (f : Y →ₗ[R] R) (g : Z →ₗ[R] Y) (t : Z ⊗
 private lemma smulMap_lTensor (f : Y →ₗ[R] R) (g : X →ₗ[R] W) (t : Y ⊗[R] X) :
     smulMap f W (g.lTensor Y t) = g (smulMap f X t) :=
   LinearMap.congr_fun
-    (TensorProduct.ext' fun y x => by simp [smulMap_tmul] :
+    (TensorProduct.ext' fun y x ↦ by simp [smulMap_tmul] :
       smulMap f W ∘ₗ g.lTensor Y = g ∘ₗ smulMap f X) t
 
 private lemma range_smulMap (f : Y →ₗ[R] R) :
@@ -344,7 +239,7 @@ private lemma range_smulMap (f : Y →ₗ[R] R) :
     (LinearMap.range_eq_top.2 (LinearMap.rTensor_surjective X f.surjective_rangeRestrict))]
   exact Ideal.subtype_rTensor_range X (LinearMap.range f)
 
-/-- An element of `X` lies in `JX` exactly when it is `smulMap J.subtype X` of a tensor. -/
+/-- An element of `X` lies in `JX` if and only if it is `smulMap J.subtype X` of a tensor. -/
 private lemma mem_smul_top_iff_exists_smulMap (J : Ideal R) (x : X) :
     x ∈ J • (⊤ : Submodule R X) ↔ ∃ t, smulMap J.subtype X t = x := by
   rw [← LinearMap.mem_range, range_smulMap, Submodule.range_subtype]
@@ -379,10 +274,10 @@ private lemma exists_leftInverse_lTensor_residue {𝔪 : Ideal R} [𝔪.IsMaxima
     ∃ g : (R ⧸ 𝔪) ⊗[R] M →ₗ[R] (R ⧸ 𝔪) ⊗[R] N, g ∘ₗ u.lTensor (R ⧸ 𝔪) = LinearMap.id := by
   let _i : Field (R ⧸ 𝔪) := Ideal.Quotient.field 𝔪
   have hbc : (LinearMap.baseChange (R ⧸ 𝔪) u).restrictScalars R = u.lTensor (R ⧸ 𝔪) :=
-    TensorProduct.ext' fun a n => by simp
+    TensorProduct.ext' fun a n ↦ by simp
   obtain ⟨g, hg⟩ := (LinearMap.baseChange (R ⧸ 𝔪) u).exists_leftInverse_of_injective
-    (LinearMap.ker_eq_bot.2 fun a b hab => hu (by rwa [← hbc]))
-  refine ⟨g.restrictScalars R, LinearMap.ext fun z => ?_⟩
+    (LinearMap.ker_eq_bot.2 fun a b hab ↦ hu (by rwa [← hbc]))
+  refine ⟨g.restrictScalars R, LinearMap.ext fun z ↦ ?_⟩
   have hz : (u.lTensor (R ⧸ 𝔪)) z = LinearMap.baseChange (R ⧸ 𝔪) u z := by rw [← hbc]; rfl
   simpa only [LinearMap.comp_apply, LinearMap.restrictScalars_apply, hz, LinearMap.id_apply]
     using LinearMap.congr_fun hg z
@@ -394,7 +289,7 @@ private lemma injective_lTensor_mk_of_smul_top_eq_bot {𝔪 : Ideal R}
     Injective ((TensorProduct.mk R (R ⧸ 𝔪) N 1).lTensor V) := by
   have hVN : ∀ (v : V) (y : N), y ∈ 𝔪 • (⊤ : Submodule R N) → v ⊗ₜ[R] y = 0 := by
     intro v y hy
-    refine Submodule.smul_induction_on (p := fun z => v ⊗ₜ[R] z = (0 : V ⊗[R] N)) hy ?_ ?_
+    refine Submodule.smul_induction_on (p := fun z ↦ v ⊗ₜ[R] z = (0 : V ⊗[R] N)) hy ?_ ?_
     · intro m hm y' _
       have hmv : m • v = 0 := by
         have := Submodule.smul_mem_smul (r := m) (n := v) hm Submodule.mem_top
@@ -417,6 +312,22 @@ private lemma injective_lTensor_mk_of_smul_top_eq_bot {𝔪 : Ideal R}
     (Submodule.mkQ_surjective _) s).1 h1
   rw [← hw, hzero w]
 
+/-- Let `𝔪` be a maximal ideal of `R`. If `u : N → M` is injective on the fibre over `R/𝔪`, then
+`V ⊗ u` is injective for every module `V` that `𝔪` kills. -/
+private theorem injective_lTensor_of_smul_top_eq_bot {𝔪 : Ideal R} [𝔪.IsMaximal]
+    (u : N →ₗ[R] M) (hu : Injective (u.lTensor (R ⧸ 𝔪))) {V : Type*} [AddCommGroup V] [Module R V]
+    (hV : 𝔪 • (⊤ : Submodule R V) = ⊥) : Injective (u.lTensor V) := by
+  obtain ⟨g, hg⟩ := exists_leftInverse_lTensor_residue u hu
+  have h : (g.lTensor V ∘ₗ (TensorProduct.mk R (R ⧸ 𝔪) M 1).lTensor V) ∘ₗ u.lTensor V =
+      (TensorProduct.mk R (R ⧸ 𝔪) N 1).lTensor V := by
+    have hmk : TensorProduct.mk R (R ⧸ 𝔪) M 1 ∘ₗ u =
+        u.lTensor (R ⧸ 𝔪) ∘ₗ TensorProduct.mk R (R ⧸ 𝔪) N 1 := LinearMap.ext fun n ↦ by simp
+    rw [LinearMap.comp_assoc, ← LinearMap.lTensor_comp, ← LinearMap.lTensor_comp, hmk,
+      ← LinearMap.comp_assoc, hg, LinearMap.id_comp]
+  refine Injective.of_comp (f := g.lTensor V ∘ₗ (TensorProduct.mk R (R ⧸ 𝔪) M 1).lTensor V) ?_
+  rw [← LinearMap.coe_comp, h]
+  exact injective_lTensor_mk_of_smul_top_eq_bot hV N
+
 /-- The inductive step of Stacks 00ME. Let `𝔪` be a maximal ideal of `R`, let `M` be flat and let
 `u : N → M` be injective on the fibre over `R/𝔪`. If `J ≤ Q` are ideals with `𝔪Q ≤ J`, then
 `u⁻¹(JM) ∩ QN ⊆ JN`. -/
@@ -425,11 +336,10 @@ private theorem mem_smul_top_of_le_of_mul_le {𝔪 : Ideal R} [𝔪.IsMaximal] [
     {J Q : Ideal R} (hJQ : J ≤ Q) (hmQ : 𝔪 * Q ≤ J)
     {x : N} (hxQ : x ∈ Q • (⊤ : Submodule R N)) (hux : u x ∈ J • (⊤ : Submodule R M)) :
     x ∈ J • (⊤ : Submodule R N) := by
-  obtain ⟨g, hg⟩ := exists_leftInverse_lTensor_residue u hu
   set J' : Submodule R Q := Submodule.comap Q.subtype (J : Submodule R R)
   -- `𝔪` kills `Q/J`, because `𝔪Q ≤ J`.
   have hV : 𝔪 • (⊤ : Submodule R (↥Q ⧸ J')) = ⊥ := by
-    refine le_bot_iff.1 (Submodule.smul_le.2 fun m hm v _ => ?_)
+    refine le_bot_iff.1 (Submodule.smul_le.2 fun m hm v _ ↦ ?_)
     obtain ⟨q, rfl⟩ := J'.mkQ_surjective v
     rw [Submodule.mem_bot, ← map_smul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
     exact hmQ (Ideal.mul_mem_mul hm q.2)
@@ -444,25 +354,13 @@ private theorem mem_smul_top_of_le_of_mul_le {𝔪 : Ideal R} [𝔪.IsMaximal] [
   have hzero : (u.lTensor (↥Q ⧸ J')) ((J'.mkQ.rTensor N) t) = 0 := by
     have hcomm : (J'.mkQ.rTensor M) ∘ₗ (u.lTensor ↥Q)
         = (u.lTensor (↥Q ⧸ J')) ∘ₗ (J'.mkQ.rTensor N) :=
-      TensorProduct.ext' fun q n => by simp
+      TensorProduct.ext' fun q n ↦ by simp
     have h := LinearMap.congr_fun hcomm t
     rw [LinearMap.comp_apply, LinearMap.comp_apply, ← hwm, ← LinearMap.comp_apply,
       ← LinearMap.rTensor_comp, (LinearMap.exact_subtype_mkQ J').linearMap_comp_eq_zero] at h
     simpa using h.symm
-  have hs0 : (J'.mkQ.rTensor N) t = 0 := by
-    refine (injective_iff_map_eq_zero _).1
-      (injective_lTensor_mk_of_smul_top_eq_bot hV N) _ ?_
-    have hcomm2 : (g.lTensor (↥Q ⧸ J')) ∘ₗ ((TensorProduct.mk R (R ⧸ 𝔪) M 1).lTensor (↥Q ⧸ J'))
-          ∘ₗ (u.lTensor (↥Q ⧸ J'))
-        = (TensorProduct.mk R (R ⧸ 𝔪) N 1).lTensor (↥Q ⧸ J') := by
-      rw [← LinearMap.lTensor_comp, ← LinearMap.lTensor_comp]
-      congr 1
-      have h3 : (TensorProduct.mk R (R ⧸ 𝔪) M 1) ∘ₗ u
-          = (u.lTensor (R ⧸ 𝔪)) ∘ₗ (TensorProduct.mk R (R ⧸ 𝔪) N 1) :=
-        LinearMap.ext fun n => by simp
-      rw [h3, ← LinearMap.comp_assoc, hg, LinearMap.id_comp]
-    rw [← hcomm2]
-    simp [hzero]
+  have hs0 : (J'.mkQ.rTensor N) t = 0 :=
+    (injective_iff_map_eq_zero _).1 (injective_lTensor_of_smul_top_eq_bot u hu hV) _ hzero
   -- So `t` comes from `J ⊗ N`, whence `x ∈ JN`.
   obtain ⟨v, hv⟩ := (rTensor_exact N (LinearMap.exact_subtype_mkQ J')
     (Submodule.mkQ_surjective _) t).1 hs0
@@ -512,8 +410,6 @@ private lemma flat_quotient_range_of_comap_smul_top_le [Module.Flat R M] (u : N 
 end Step
 
 end DCAG.Flatness.LocalCriterion
-
-end
 
 end
 

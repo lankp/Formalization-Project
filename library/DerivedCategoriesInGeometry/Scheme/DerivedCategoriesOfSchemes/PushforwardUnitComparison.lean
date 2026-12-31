@@ -2,83 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/PushforwardUnitComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardUnitBaseChange
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The canonical comparison `f^*(g_*𝒪_{S'}) ⟶ g'_*𝒪_{X'}`, and its invertibility for affine `g`
+# Affine base change of the structure sheaf
 
-Let
-
-```
-      g'
-  X' ---→ X
-  |       |
-f'|       |f
-  v   g   v
-  S' ---→ S
-```
-
-be a commutative square of schemes.  There is a canonical morphism of `𝒪_X`-modules
-
-`f^*(g_*𝒪_{S'}) ⟶ g'_*𝒪_{X'}`,
-
-namely the left-adjoint transpose, under `f^* ⊣ f_*`, of the direct image along `g` of the
-structure morphism `(f')^♯ : 𝒪_{S'} ⟶ f'_*𝒪_{X'}`, read through the identification
-`g_*f'_* ≅ f_*g'_*` of the two composite direct images around the square.  **This module proves
-that the comparison is invertible as soon as the square is Cartesian and `g` is affine** — no
-Noetherian, quasi-compactness or flatness hypothesis anywhere — and packages it as an
+For a commutative square of schemes `g' ≫ f = f' ≫ g`, with `f : X ⟶ S` and `g : S' ⟶ S`, there is a
+comparison `f^*g_*𝒪_{S'} ⟶ g'_*𝒪_{X'}`. If the square is Cartesian and `g` is affine, it is an
 isomorphism.
 
 ## Main definitions
 
-* `AlgebraicGeometry.pushforwardUnitSquareHom` — the morphism
-  `g_*𝒪_{S'} ⟶ f_*g'_*𝒪_{X'}` of `𝒪_S`-modules whose transpose the comparison is.
-* `AlgebraicGeometry.pullbackPushforwardUnitHom` — **the canonical comparison**
-  `f^*(g_*𝒪_{S'}) ⟶ g'_*𝒪_{X'}`, attached to a commutative square.
+* `AlgebraicGeometry.pullbackPushforwardUnitHom`: the comparison.
 
 ## Main results
 
-* `AlgebraicGeometry.homEquiv_baseChangeNatTrans_unitObj` — **the base-change morphism of
-  [Stacks, Tag 02KG] at the structure sheaf of `S'`, followed by `g'_*(f'^*𝒪_{S'} ≅ 𝒪_{X'})`, is
-  the canonical comparison.**  Stated as the equality of its transpose with
-  `pushforwardUnitSquareHom`; no hypothesis on the square.
-* `AlgebraicGeometry.pullbackPushforwardUnitHom_eq_baseChangeNatTrans` — the same, read as a
-  description of the comparison itself.
-* `AlgebraicGeometry.pullbackPushforwardUnitHom_eq_iso_hom` — for a Cartesian square with `g`
-  affine, the canonical comparison is the forward map of the isomorphism
-  `AlgebraicGeometry.pullbackPushforwardUnitIso`.
-* `AlgebraicGeometry.isIso_pullbackPushforwardUnitHom` and
-  `AlgebraicGeometry.isIso_pullbackPushforwardUnitHomRingedSpace` — **the theorem**: for a
-  Cartesian square whose lower horizontal arrow `g` is affine, the canonical comparison is
-  invertible.
-
-## Implementation notes
-
-The canonical comparison is the base-change morphism
-`DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans` of [Stacks, Tag 02KG] at
-`𝒪_{S'}`, followed by `g'_*(f'^*𝒪_{S'} ≅ 𝒪_{X'})`; the invertibility of the base-change morphism
-for an affine horizontal arrow is
-`DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom`.
-
-The square is written in the orientation of [Stacks, Tag 08IB] (`w : g' ≫ f = f' ≫ g`), while
-`baseChangeNatTrans` is applied to the transposed square `f' ≫ g = g' ≫ f`; by proof
-irrelevance `hsq.flip.w` and `hsq.w.symm` are interchangeable.
-
-The ringed-space versions are type ascriptions: `AlgebraicGeometry.Scheme.Modules.pullback h`
-and `RingedSpaceModuleAdjunction.modulePullback h.toLRSHom.toShHom` are the same functor by
-`rfl`, as are the two spellings of the structure sheaf as a module over itself, but this
-equality is not visible at the transparency of instance search, so `IsIso` is stated at both
-spellings.
+* `AlgebraicGeometry.pullbackPushforwardUnitHom_eq_baseChangeNatTrans`: the comparison is the base
+  change morphism of [Stacks, Tag 02KG] at `𝒪_{S'}`.
+* `AlgebraicGeometry.isIso_pullbackPushforwardUnitHom`: it is an isomorphism if the square is
+  Cartesian and `g` affine.
 
 ## References
 
 * [Stacks Project, Tag 02KG](https://stacks.math.columbia.edu/tag/02KG)
-* [Stacks Project, Tag 0096](https://stacks.math.columbia.edu/tag/0096)
 * [Stacks Project, Tag 08IB](https://stacks.math.columbia.edu/tag/08IB)
 -/
 
@@ -96,10 +47,8 @@ variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S}
 
 /-! ### The canonical comparison -/
 
-/-- For a commutative square `g' ≫ f = f' ≫ g` of schemes, the morphism of `𝒪_S`-modules
-`g_*𝒪_{S'} ⟶ f_*g'_*𝒪_{X'}`: the direct image along `g` of the structure morphism
-`(f')^♯ : 𝒪_{S'} ⟶ f'_*𝒪_{X'}`, followed by the identification `g_*f'_* ≅ f_*g'_*` of the two
-composite direct images around the square. -/
+/-- For a commutative square `g' ≫ f = f' ≫ g` of schemes, the morphism `g_*𝒪_{S'} ⟶ g_*f'_*𝒪_{X'} ≅
+f_*g'_*𝒪_{X'}` of `𝒪_S`-modules. -/
 def pushforwardUnitSquareHom (w : g' ≫ f = f' ≫ g) :
     (Scheme.Modules.pushforward g).obj (unitObj S') ⟶
       (Scheme.Modules.pushforward f).obj
@@ -107,9 +56,8 @@ def pushforwardUnitSquareHom (w : g' ≫ f = f' ≫ g) :
   (Scheme.Modules.pushforward g).map (structureUnitHom f') ≫
     (DCAG.AlgebraicGeometry.AffinePushforward.pushforwardSquareIso w.symm).hom.app (unitObj X')
 
-/-- **The canonical comparison `f^*(g_*𝒪_{S'}) ⟶ g'_*𝒪_{X'}`** attached to a commutative square
-`g' ≫ f = f' ≫ g` of schemes: the left-adjoint transpose, under `f^* ⊣ f_*`, of
-`AlgebraicGeometry.pushforwardUnitSquareHom`. -/
+/-- The comparison `f^*g_*𝒪_{S'} ⟶ g'_*𝒪_{X'}` of a commutative square of schemes: the transpose of
+`pushforwardUnitSquareHom` under `f^* ⊣ f_*`. -/
 def pullbackPushforwardUnitHom (w : g' ≫ f = f' ≫ g) :
     (Scheme.Modules.pullback f).obj ((Scheme.Modules.pushforward g).obj (unitObj S')) ⟶
       (Scheme.Modules.pushforward g').obj (unitObj X') :=
@@ -118,10 +66,8 @@ def pullbackPushforwardUnitHom (w : g' ≫ f = f' ≫ g) :
 
 /-! ### The comparison is the base-change morphism of [Stacks, Tag 02KG] -/
 
-/-- **The base-change morphism of [Stacks, Tag 02KG] at the structure sheaf of `S'`, followed by
-the direct image along `g'` of `f'^*𝒪_{S'} ≅ 𝒪_{X'}`, is the canonical comparison.**  Stated
-through the hom-set bijection of `f^* ⊣ f_*`: the transpose of that composite is
-`AlgebraicGeometry.pushforwardUnitSquareHom`.  No hypothesis on the square. -/
+/-- The transpose under `f^* ⊣ f_*` of the base change morphism of [Stacks, Tag 02KG] at `𝒪_{S'}`,
+followed by `g'_*f'^*𝒪_{S'} ≅ g'_*𝒪_{X'}`, is `pushforwardUnitSquareHom`. -/
 theorem homEquiv_baseChangeNatTrans_unitObj (w : g' ≫ f = f' ≫ g) :
     (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _
         ((DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans w.symm).app
@@ -141,8 +87,8 @@ theorem homEquiv_baseChangeNatTrans_unitObj (w : g' ≫ f = f' ≫ g) :
   rw [Adjunction.homEquiv_naturality_right, homEquiv_baseChangeNatTrans, Category.assoc, hnat]
   exact map_unit_comp_map_map_pullbackUnitIso w.symm
 
-/-- The canonical comparison is the base-change morphism of [Stacks, Tag 02KG] at the structure
-sheaf of `S'`, followed by the direct image along `g'` of `f'^*𝒪_{S'} ≅ 𝒪_{X'}`. -/
+/-- The comparison `f^*g_*𝒪_{S'} ⟶ g'_*𝒪_{X'}` is the base change morphism of [Stacks, Tag 02KG] at
+`𝒪_{S'}`, followed by `g'_*f'^*𝒪_{S'} ≅ g'_*𝒪_{X'}`. -/
 theorem pullbackPushforwardUnitHom_eq_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) :
     pullbackPushforwardUnitHom w =
       (DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans w.symm).app (unitObj S') ≫
@@ -150,8 +96,8 @@ theorem pullbackPushforwardUnitHom_eq_baseChangeNatTrans (w : g' ≫ f = f' ≫ 
   ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm_apply_eq.2
     (homEquiv_baseChangeNatTrans_unitObj w).symm
 
-/-- The canonical comparison of a Cartesian square with `g` affine is the isomorphism
-`AlgebraicGeometry.pullbackPushforwardUnitIso`. -/
+/-- For a Cartesian square with `g` affine, the comparison is the isomorphism
+`pullbackPushforwardUnitIso`. -/
 theorem pullbackPushforwardUnitHom_eq_iso_hom (hsq : IsPullback g' f' f g) [IsAffineHom g] :
     pullbackPushforwardUnitHom hsq.w = (pullbackPushforwardUnitIso hsq).hom :=
   (pullbackPushforwardUnitHom_eq_baseChangeNatTrans hsq.w).trans
@@ -159,24 +105,11 @@ theorem pullbackPushforwardUnitHom_eq_iso_hom (hsq : IsPullback g' f' f g) [IsAf
 
 /-! ### Invertibility for an affine `g` -/
 
-/-- **Ordinary affine base change of the structure sheaf.**  For a Cartesian square of schemes
-
-```
-      g'
-  X' ---→ X
-  |       |
-f'|       |f
-  v   g   v
-  S' ---→ S
-```
-
-whose lower horizontal arrow `g` is affine, the canonical comparison
-`f^*(g_*𝒪_{S'}) ⟶ g'_*𝒪_{X'}` is invertible. -/
+/-- For a Cartesian square of schemes with `g` affine, the comparison `f^*g_*𝒪_{S'} ⟶ g'_*𝒪_{X'}` is
+an isomorphism. -/
 theorem isIso_pullbackPushforwardUnitHom (hsq : IsPullback g' f' f g) [IsAffineHom g] :
     IsIso (pullbackPushforwardUnitHom hsq.w) := by
   rw [pullbackPushforwardUnitHom_eq_iso_hom hsq]
   infer_instance
 
 end AlgebraicGeometry
-
-end

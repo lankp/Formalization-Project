@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Abelian/DeltaFunctor/Transport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -26,14 +27,6 @@ file performs the replacement.
 * `DeltaFunctor.IsUniversal.of_iso`: universality (Stacks 010S) is invariant under isomorphism
   of δ-functors, hence `DeltaFunctor.ofIso_isUniversal`: the transport of a universal δ-functor
   is universal. This needs no hypotheses beyond preadditivity of the two categories.
-
-## Design
-
-The construction is built in term mode from `Iso` composition, and the proofs of the exactness
-axioms go through the isomorphism of short complexes `ShortComplex.isoMk` relating the long
-exact sequence of `D` to that of the transport, so that `ShortComplex.exact_of_iso` does the
-work. Nothing here is specific to abelian categories: `DeltaFunctor.ofIso` and the universality
-transport only use preadditivity of the source and the target.
 -/
 
 @[expose] public section
@@ -49,11 +42,8 @@ section OfIso
 variable {A : Type u} [Category.{v} A] [Preadditive A] {B : Type u'} [Category.{v'} B]
   [Preadditive B] (D : DeltaFunctor A B) (G : ℕ → A ⥤ B) (e : ∀ n, D.functor n ≅ G n)
 
-/-- **Transport of a cohomological δ-functor along degreewise isomorphisms.** Given a δ-functor
-`D` and natural isomorphisms `e n : Dⁿ ≅ Gⁿ`, this is the δ-functor whose component functors
-are the `Gⁿ` and whose connecting morphism is the conjugate `e⁻¹ ≫ δ_D ≫ e` of the connecting
-morphism of `D`. Marked `implicit_reducible`, so that its component functors are reducibly the
-`Gⁿ` in every statement below. -/
+/-- The δ-functor with components `Gⁿ` and connecting morphisms `e⁻¹ ≫ δ ≫ e`, for a δ-functor `D`
+and natural isomorphisms `e n : Dⁿ ≅ Gⁿ`. -/
 @[implicit_reducible]
 def ofIso : DeltaFunctor A B where
   functor := G
@@ -91,38 +81,32 @@ def ofIso : DeltaFunctor A B where
 @[simp]
 lemma ofIso_functor : (D.ofIso G e).functor = G := rfl
 
-/-- The connecting morphism of the transported δ-functor is the conjugate of the connecting
-morphism of the original one. Every consumer of `DeltaFunctor.ofIso` needs this. -/
+/-- The connecting morphism of `D.ofIso G e` is `e⁻¹ ≫ δ ≫ e`. -/
 @[simp]
 lemma ofIso_δ {S : ShortComplex A} (hS : S.ShortExact) (n : ℕ) :
     (D.ofIso G e).δ hS n = (e n).inv.app S.X₃ ≫ D.δ hS n ≫ (e (n + 1)).hom.app S.X₁ :=
   rfl
 
-/-- The morphism of δ-functors `D.ofIso G e ⟶ D` (Stacks 010R) whose degree-`n` component is
-the inverse of the transporting isomorphism `e n`. -/
+/-- The morphism of δ-functors `D.ofIso G e ⟶ D` with components `(e n)⁻¹`. -/
 def ofIsoHom : D.ofIso G e ⟶ D where
   app n := (e n).inv
   comm := fun {S} hS n ↦ by
     rw [ofIso_δ, assoc, assoc, Iso.hom_inv_id_app, comp_id]
 
-/-- The degree-`n` component of `DeltaFunctor.ofIsoHom` is the inverse of `e n`. -/
+/-- The component of `D.ofIsoHom G e` in degree `n` is `(e n)⁻¹`. -/
 @[simp]
 lemma ofIsoHom_app (n : ℕ) : (D.ofIsoHom G e).app n = (e n).inv := rfl
 
-/-- The morphism of δ-functors `D ⟶ D.ofIso G e` (Stacks 010R) whose degree-`n` component is
-the transporting isomorphism `e n`. -/
+/-- The morphism of δ-functors `D ⟶ D.ofIso G e` with components `e n`. -/
 def ofIsoInv : D ⟶ D.ofIso G e where
   app n := (e n).hom
   comm := fun {S} _ n ↦ (e n).hom_inv_id_app_assoc S.X₃ _
 
-/-- The degree-`n` component of `DeltaFunctor.ofIsoInv` is `e n`. -/
+/-- The component of `D.ofIsoInv G e` in degree `n` is `e n`. -/
 @[simp]
 lemma ofIsoInv_app (n : ℕ) : (D.ofIsoInv G e).app n = (e n).hom := rfl
 
-/-- **The transport of a δ-functor is isomorphic to it in the category of δ-functors.** The
-compatibility axiom of `DeltaFunctor.Hom` is satisfied by the transporting isomorphisms in both
-directions, because the connecting morphism of the transport is the conjugate of the original
-one. -/
+/-- The isomorphism of δ-functors `D.ofIso G e ≅ D`. -/
 @[simps]
 def ofIsoIso : D.ofIso G e ≅ D where
   hom := D.ofIsoHom G e
@@ -130,9 +114,7 @@ def ofIsoIso : D.ofIso G e ≅ D where
   hom_inv_id := DeltaFunctor.hom_ext fun n ↦ (e n).inv_hom_id
   inv_hom_id := DeltaFunctor.hom_ext fun n ↦ (e n).hom_inv_id
 
-/-- **Universality of a δ-functor is invariant under isomorphism of δ-functors.** Stacks 010S is
-a property of the isomorphism class of a δ-functor in the category of δ-functors of Stacks
-010R. -/
+/-- A δ-functor that is isomorphic to a universal δ-functor is universal. -/
 theorem IsUniversal.of_iso {F F' : DeltaFunctor A B} (α : F ≅ F') [F.IsUniversal] :
     F'.IsUniversal where
   existsUnique H t := by
@@ -147,8 +129,7 @@ theorem IsUniversal.of_iso {F F' : DeltaFunctor A B} (α : F ≅ F') [F.IsUniver
         rw [hγ])
       rw [← h, α.inv_hom_id_assoc]
 
-/-- **Universality transports along degreewise isomorphisms.** If `D` is a universal δ-functor
-(Stacks 010S) then so is its transport along any family of degreewise isomorphisms. -/
+/-- If `D` is universal, then so is `D.ofIso G e`. -/
 theorem ofIso_isUniversal [D.IsUniversal] : (D.ofIso G e).IsUniversal :=
   IsUniversal.of_iso (D.ofIsoIso G e).symm
 

@@ -2,32 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/CoproductUniversal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
+public import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
 
 /-!
 # Coproducts of schemes are universal colimits
 
-A coproduct of a small family of schemes is a *universal* colimit: pulling the cofan back
-along any morphism into the coproduct again produces a colimit cofan. Equivalently, a scheme
-over a disjoint union decomposes canonically as the disjoint union of its restrictions to the
-summands. The same holds in the slice category of schemes over a fixed base.
+The base change of a coproduct cofan of schemes along any morphism is a coproduct cofan, also for
+schemes over a fixed base.
 
 ## Main results
 
-* `AlgebraicGeometry.isUniversalColimit_sigmaCofan`: the canonical cofan of a coproduct of
-  schemes is a universal colimit.
-* `AlgebraicGeometry.isUniversalColimit_of_isColimit_cofan` and
-  `AlgebraicGeometry.isUniversalColimit_of_isColimit_discrete`: the same for an arbitrary
-  colimit cofan, respectively an arbitrary colimit of a discrete diagram.
-* `AlgebraicGeometry.isUniversalColimit_of_isColimit_cofanOver`: the same in the slice
-  category over a fixed base scheme.
-* `AlgebraicGeometry.isColimitCofanOfIsColimitLeft`: a cofan in the slice category is a
-  colimit as soon as the underlying cofan of schemes is.
+* `AlgebraicGeometry.isUniversalColimit_of_isColimit_cofan`: the statement for schemes.
+* `AlgebraicGeometry.isUniversalColimit_of_isColimit_cofanOver`: the statement over a base.
 -/
 
 @[expose] public noncomputable section
@@ -50,8 +41,7 @@ private theorem nonempty_isColimit_iff_cofanMk {C : Type*} [Category C] {J : Typ
       Cofan.mk c.pt (fun i ↦ c.ι.app ⟨i⟩) from
         Cocone.ext (Iso.refl _) (by intro j; simp))).nonempty_congr
 
-/-- The canonical cofan of a coproduct of a small family of schemes is a universal
-colimit. -/
+/-- The canonical cofan of a coproduct of a small family of schemes is a universal colimit. -/
 theorem isUniversalColimit_sigmaCofan (X : I → Scheme.{u}) :
     IsUniversalColimit (Cofan.mk (∐ X) (Sigma.ι X)) := by
   intro F' c' α g h hα hp
@@ -93,26 +83,23 @@ theorem isUniversalColimit_of_isColimit_discrete {F : Discrete I ⥤ Scheme.{u}}
     Discrete.natIsoFunctor.hom).of_iso
       (Cocone.ext (Iso.refl _) (by intro j; simp))
 
-/-- Any colimit cofan of a small family of schemes over a base is a universal colimit in the
-slice category. -/
+/-- Any colimit cofan of a small family of schemes over a base is a universal colimit in the slice
+category. -/
 theorem isUniversalColimit_of_isColimit_cofanOver {S : Scheme.{u}} {Y : I → Over S}
     {c : Cofan Y} (hc : IsColimit c) : IsUniversalColimit c :=
   .of_mapCocone (Over.forget S)
     (isUniversalColimit_of_isColimit_discrete (isColimitOfPreserves (Over.forget S) hc))
 
-/-- The canonical cofan of a coproduct of a small family of schemes over a base is a
-universal colimit in the slice category. -/
+/-- The canonical cofan of a coproduct of a small family of schemes over a base is a universal
+colimit in the slice category. -/
 theorem isUniversalColimit_sigmaCofanOver {S : Scheme.{u}} (Y : I → Over S) :
     IsUniversalColimit (Cofan.mk (∐ Y) (Sigma.ι Y)) :=
   isUniversalColimit_of_isColimit_cofanOver (coproductIsCoproduct Y)
 
-/-- A cofan of schemes over a base is a colimit as soon as the underlying cofan of schemes
-is. -/
+/-- A cofan of schemes over a base is a colimit if the underlying cofan of schemes is. -/
 def isColimitCofanOfIsColimitLeft {S : Scheme.{u}} {Y : I → Over S} (c : Cofan Y)
     (hc : IsColimit (Cofan.mk c.pt.left (fun i ↦ (c.inj i).left))) : IsColimit c :=
   isColimitOfReflects (Over.forget S)
     ((Cofan.isColimitMapCoconeEquiv (Over.forget S) Y c).symm hc)
 
 end AlgebraicGeometry
-
-end

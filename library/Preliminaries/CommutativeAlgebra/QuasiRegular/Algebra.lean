@@ -2,43 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QuasiRegular/Algebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Defs
 
 /-!
-# The quasi-regularity map with polynomial source
+# The quasi-regularity map on a polynomial ring
 
-Let `R` be a commutative ring, let `f : Fin c → R` and let `J = (f₀, ..., f_{c-1})`.  The canonical
-map of Stacks tag 061N, `quasiRegularCanonicalMap`, is defined on the tensor product
-`(R/J)[T] ⊗_{R/J} (R/JR)`.  This file records the version whose source is literally the polynomial
-algebra `(R/J)[T₀, ..., T_{c-1}]`, obtained by inserting the class of `1` in the second factor,
-together with the facts needed to build the sheaf-theoretic version of the map (Stacks tag 063B):
-
-* it is a homomorphism of `(R/J)[T]`-modules, so its kernel is an ideal;
-* it is surjective, so the quotient of `(R/J)[T]` by that ideal is additively the associated
-  graded ring `⨁_d J^d/J^{d+1}`;
-* it vanishes on a polynomial exactly when, for every `d`, the degree-`d` part
-  `∑_{|e| = d} f^e a_e` of (a lift of) the polynomial lies in `J^{d+1}`.
-
-The last item is what makes the vanishing locus of a polynomial relation open on a ringed space:
-it expresses the relation by finitely many membership conditions in powers of `J`.
+For `f : Fin c → R` and `J = (f₀, …, f_{c-1})`, this is `quasiRegularCanonicalMap` with source
+`(R/J)[T]` in place of `(R/J)[T] ⊗ R/JR`.
 
 ## Main definitions
 
-* `associatedGradedMap f`: the map `(R/J)[T] → ⨁_d J^d/J^{d+1}`, `T^e ↦ f^e mod J^{|e|+1}`.
-* `associatedGradedIdeal f`: its kernel, an ideal of `(R/J)[T]`.
-* `gradedQuotEquiv f`: the resulting additive identification
-  `(R/J)[T] / associatedGradedIdeal f ≃+ ⨁_d J^d/J^{d+1}`.
-* `gradedPartOn f p S d`: the degree-`d` part `∑_{e ∈ S, |e| = d} f^e · (coeff e p)`.
+* `associatedGradedMap f`: the map `(R/J)[T] → ⨁_d J^d/J^{d+1}`, `T^e ↦ f^e`.
+* `associatedGradedIdeal f`: its kernel.
+* `gradedQuotEquiv f`: the isomorphism `(R/J)[T] / associatedGradedIdeal f ≃+ ⨁_d J^d/J^{d+1}`.
+* `gradedPartOn f p S d`: the part `∑_{e ∈ S, |e| = d} f^e · (coeff e p)` of degree `d`.
 
 ## Main results
 
-* `associatedGradedMap_monomial`, `associatedGradedMap_X`: the values on monomials.
-* `associatedGradedMap_surjective`.
-* `associatedGradedMap_map_eq_zero_iff`: the degreewise vanishing criterion.
+* `associatedGradedMap_surjective`: the map is surjective.
+* `associatedGradedMap_map_eq_zero_iff`: the map kills the reduction of `p` if and only if the part
+  of degree `d` lies in `J^{d+1}` for all `d`.
 -/
 
 @[expose] public section
@@ -49,13 +37,11 @@ variable {R : Type*} [CommRing R] {c : ℕ}
 
 section Map
 
-/-- The class of `1` in `R/JR`, the element inserted in the second tensor factor to turn the
-source of `quasiRegularCanonicalMap` into a polynomial algebra. -/
+/-- The class of `1` in `R/JR`. -/
 noncomputable def quotOne (f : Fin c → R) : qrMbar R f := Submodule.Quotient.mk 1
 
-/-- The canonical map of Stacks tag 061N with its source written literally as the polynomial
-algebra `(R/J)[T₀, ..., T_{c-1}]`: the `R/J`-linear map sending `a T^e` to the class of `a f^e`
-in degree `|e|` of `⨁_d J^d/J^{d+1}`. -/
+/-- The `R/J`-linear map `(R/J)[T₀, …, T_{c-1}] → ⨁_d J^d/J^{d+1}` that sends `a T^e` to the class
+of `a f^e` in degree `|e|`. -/
 noncomputable def associatedGradedMap (f : Fin c → R) :
     MvPolynomial (Fin c) (qrRbar f) →ₗ[qrRbar f] Target R f :=
   (quasiRegularCanonicalMap (M := R) f).comp
@@ -63,17 +49,13 @@ noncomputable def associatedGradedMap (f : Fin c → R) :
       ((Submodule.quotEquivOfEq (Jid f : Submodule R R)
         (Jid f • (⊤ : Submodule R R)) (by simp) : qrRbar f →ₗ[R] qrMbar R f) 1))
 
-/-- The map `associatedGradedMap f` sends `q` to the image of `q ⊗ 1` under
-`quasiRegularCanonicalMap f`. -/
+/-- `associatedGradedMap f q` is the image of `q ⊗ 1` under `quasiRegularCanonicalMap f`. -/
 theorem associatedGradedMap_apply (f : Fin c → R) (q : MvPolynomial (Fin c) (qrRbar f)) :
     associatedGradedMap f q
       = quasiRegularCanonicalMap f (q ⊗ₜ[qrRbar f] quotOne f) := by
   have h : ((Submodule.quotEquivOfEq (Jid f : Submodule R R)
-      (Jid f • (⊤ : Submodule R R)) (by simp) : qrRbar f →ₗ[R] qrMbar R f) 1) = quotOne f := by
-    change (Submodule.quotEquivOfEq (Jid f : Submodule R R)
-      (Jid f • (⊤ : Submodule R R)) (by simp)) (Submodule.Quotient.mk (1 : R)) = quotOne f
-    rw [Submodule.quotEquivOfEq_mk]
-    rfl
+      (Jid f • (⊤ : Submodule R R)) (by simp) : qrRbar f →ₗ[R] qrMbar R f) 1) = quotOne f :=
+    Submodule.quotEquivOfEq_mk _ _ _ _
   rw [associatedGradedMap]
   simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.flip_apply,
     TensorProduct.mk_apply, h]
@@ -108,8 +90,7 @@ theorem associatedGradedMap_X (f : Fin c → R) (i : Fin c) :
       = MvPolynomial.monomial (Finsupp.single i 1) (Ideal.Quotient.mk (Jid f) (1 : R)) by
     rw [map_one]; rfl, associatedGradedMap_monomial]
 
-/-- The map is a homomorphism of `(R/J)[T]`-modules: multiplying the polynomial acts by the
-polynomial action on the associated graded module. -/
+/-- The map `associatedGradedMap f` is linear over `(R/J)[T]`. -/
 theorem associatedGradedMap_mul (f : Fin c → R) (p q : MvPolynomial (Fin c) (qrRbar f)) :
     associatedGradedMap f (p * q) = p • associatedGradedMap f q := by
   have hpq : (p * q) ⊗ₜ[qrRbar f] quotOne f = p • (q ⊗ₜ[qrRbar f] quotOne f) :=
@@ -134,13 +115,12 @@ noncomputable def associatedGradedIdeal (f : Fin c → R) :
     Ideal (MvPolynomial (Fin c) (qrRbar f)) :=
   LinearMap.ker (associatedGradedLin f)
 
-/-- A polynomial lies in `associatedGradedIdeal f` exactly when `associatedGradedMap f` vanishes
+/-- A polynomial lies in `associatedGradedIdeal f` if and only if `associatedGradedMap f` vanishes
 on it. -/
 theorem mem_associatedGradedIdeal {f : Fin c → R} {q : MvPolynomial (Fin c) (qrRbar f)} :
     q ∈ associatedGradedIdeal f ↔ associatedGradedMap f q = 0 := Iff.rfl
 
-/-- Tensoring with the class of `1` is surjective onto the source of the canonical map: the second
-tensor factor `R/JR` is generated by the class of `1`. -/
+/-- Every element of `(R/J)[T] ⊗ R/JR` is of the form `q ⊗ 1`. -/
 theorem exists_tmul_quotOne (f : Fin c → R) (s : Source R f) :
     ∃ q : MvPolynomial (Fin c) (qrRbar f), q ⊗ₜ[qrRbar f] quotOne f = s := by
   induction s using TensorProduct.inductionOn with
@@ -162,8 +142,8 @@ theorem associatedGradedMap_surjective (f : Fin c → R) :
   obtain ⟨q, hq⟩ := exists_tmul_quotOne f s
   exact ⟨q, by rw [associatedGradedMap_apply, hq, hs]⟩
 
-/-- The associated graded module is additively the quotient of `(R/J)[T]` by the kernel of the
-quasi-regularity map. -/
+/-- The associated graded module is the quotient of `(R/J)[T]` by the kernel of the quasi-regularity
+map. -/
 noncomputable def gradedQuotEquiv (f : Fin c → R) :
     (MvPolynomial (Fin c) (qrRbar f) ⧸ associatedGradedIdeal f) ≃+ Target R f :=
   (LinearMap.quotKerEquivOfSurjective (associatedGradedLin f)
@@ -181,33 +161,29 @@ section Graded
 
 /-- The class in degree `d` of an element of `J^d`. -/
 noncomputable def gradedClass (f : Fin c → R) (d : ℕ) (a : JpowM R f d) : Target R f :=
-  DirectSum.lof R ℕ (fun n => Tcomp R f n) d (Submodule.Quotient.mk a)
+  DirectSum.lof R ℕ (fun n ↦ Tcomp R f n) d (Submodule.Quotient.mk a)
 
-/-- The submodule `JpowM R f n` of `R` is the ideal `J^n`. -/
+/-- `JpowM R f n` is the ideal `J^n`. -/
 theorem JpowM_self (f : Fin c → R) (n : ℕ) : JpowM R f n = (Jid f ^ n : Ideal R) := by
   unfold JpowM; simp
-
-/-- An element of `R` lies in `JpowM R f n` exactly when it lies in `J^n`. -/
-theorem mem_JpowM_iff {f : Fin c → R} {n : ℕ} {a : R} :
-    a ∈ JpowM R f n ↔ a ∈ (Jid f ^ n : Ideal R) := by rw [JpowM_self]
 
 /-- The degree-`d` class is additive. -/
 theorem gradedClass_add (f : Fin c → R) (d : ℕ) (a b : JpowM R f d) :
     gradedClass f d (a + b) = gradedClass f d a + gradedClass f d b := by
   rw [gradedClass, gradedClass, gradedClass, Submodule.Quotient.mk_add, map_add]
 
-/-- The degree-`d` class of `a` vanishes exactly when `a` is zero in `Tcomp R f d`. -/
+/-- The class of `a` in degree `d` vanishes if and only if `a` is zero in `Tcomp R f d`. -/
 private theorem gradedClass_eq_zero_iff_mk (f : Fin c → R) (d : ℕ) (a : JpowM R f d) :
     gradedClass f d a = 0 ↔ (Submodule.Quotient.mk a : Tcomp R f d) = 0 := by
-  rw [gradedClass, ← map_zero (DirectSum.lof R ℕ (fun n => Tcomp R f n) d)]
-  exact (DirectSum.of_injective (β := fun n => Tcomp R f n) d).eq_iff
+  rw [gradedClass, ← map_zero (DirectSum.lof R ℕ (fun n ↦ Tcomp R f n) d)]
+  exact (DirectSum.of_injective (β := fun n ↦ Tcomp R f n) d).eq_iff
 
-/-- The degree-`d` class of `a ∈ J^d` vanishes exactly when `a ∈ J^{d+1}`. -/
+/-- The class of `a ∈ J^d` in degree `d` vanishes if and only if `a ∈ J^{d+1}`. -/
 theorem gradedClass_eq_zero_iff {f : Fin c → R} {d : ℕ} {a : JpowM R f d} :
     gradedClass f d a = 0 ↔ (a : R) ∈ (Jid f ^ (d + 1) : Ideal R) := by
   rw [gradedClass_eq_zero_iff_mk, Submodule.Quotient.mk_eq_zero]
   change a ∈ Tsub R f d ↔ _
-  rw [Tsub, Submodule.mem_comap, Submodule.coe_subtype, mem_JpowM_iff]
+  rw [Tsub, Submodule.mem_comap, Submodule.coe_subtype, JpowM_self]
 
 /-- The degree-`d` class of a finite sum is the sum of the degree-`d` classes. -/
 theorem gradedClass_sum {f : Fin c → R} {d : ℕ} {ι : Type*} (S : Finset ι)
@@ -218,14 +194,13 @@ theorem gradedClass_sum {f : Fin c → R} {d : ℕ} {ι : Type*} (S : Finset ι)
   | empty => simp [gradedClass]
   | insert i S hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, gradedClass_add, ih]
 
-/-- Graded classes in distinct degrees are independent: if a finite sum of classes in pairwise
-distinct degrees vanishes, each summand vanishes. -/
+/-- If a sum of classes in different degrees vanishes, then so does each class. -/
 theorem gradedClass_eq_zero_of_sum_eq_zero {f : Fin c → R} {T : Finset ℕ}
     (w : (d : ℕ) → JpowM R f d) (h : ∑ d ∈ T, gradedClass f d (w d) = 0)
     {d : ℕ} (hd : d ∈ T) : gradedClass f d (w d) = 0 := by
   classical
-  have h0 := congrArg (DirectSum.component R ℕ (fun n => Tcomp R f n) d) h
-  rw [map_sum, map_zero, Finset.sum_eq_single_of_mem d hd (fun d' _ hne => by
+  have h0 := congrArg (DirectSum.component R ℕ (fun n ↦ Tcomp R f n) d) h
+  rw [map_sum, map_zero, Finset.sum_eq_single_of_mem d hd (fun d' _ hne ↦ by
     simp only [gradedClass, DirectSum.component.of, hne, dite_false]), gradedClass,
     DirectSum.component.lof_self] at h0
   exact (gradedClass_eq_zero_iff_mk f d _).mpr h0
@@ -234,12 +209,10 @@ theorem gradedClass_eq_zero_of_sum_eq_zero {f : Fin c → R} {T : Finset ℕ}
 theorem imgTargetLin_eq_gradedClass (f : Fin c → R) (e : Fin c →₀ ℕ) (a : R) :
     imgTargetLin f e a
       = gradedClass f (qrMdeg e) ⟨fpow f e * a, by
-          rw [← smul_eq_mul]; exact fpow_smul_mem f e a⟩ := by
-  rw [imgTargetLin, gradedClass]
-  rfl
+          rw [← smul_eq_mul]; exact fpow_smul_mem f e a⟩ := rfl
 
-/-- The degree-`d` contribution of the monomial indexed by `e`, as an element of `J^d`: it is
-`f^e · (coeff e p)` when `|e| = d` and zero otherwise. -/
+/-- The contribution of the monomial of exponent `e` to the part of degree `d`, as an element of
+`J^d`. -/
 noncomputable def gradedTerm (f : Fin c → R) (p : MvPolynomial (Fin c) R) (d : ℕ)
     (e : Fin c →₀ ℕ) : JpowM R f d :=
   if h : qrMdeg e = d then
@@ -253,14 +226,14 @@ theorem gradedTerm_of_eq (f : Fin c → R) (p : MvPolynomial (Fin c) R) (e : Fin
       = ⟨fpow f e * p.coeff e, by rw [← smul_eq_mul]; exact fpow_smul_mem f e _⟩ := by
   rw [gradedTerm, dite_eq_left rfl]
 
-/-- The degree-`d` part of a polynomial `p` with coefficients in `R`, evaluated at `f`, as an
-element of `J^d`.  The index set `S` is any finite set containing the support of `p`. -/
+/-- The part of degree `d` of a polynomial `p` evaluated at `f`, as an element of `J^d`. Here `S` is
+a finite set of exponents that contains the support of `p`. -/
 noncomputable def gradedPartSub (f : Fin c → R) (p : MvPolynomial (Fin c) R)
     (S : Finset (Fin c →₀ ℕ)) (d : ℕ) : JpowM R f d :=
   ∑ e ∈ S with qrMdeg e = d, gradedTerm f p d e
 
-/-- The degree-`d` part of a polynomial `p` with coefficients in `R`, evaluated at `f`:
-`∑_{e ∈ S, |e| = d} f^e · (coeff e p)`. -/
+/-- The part `∑_{e ∈ S, |e| = d} f^e · (coeff e p)` of degree `d` of a polynomial `p` evaluated at
+`f`. -/
 noncomputable def gradedPartOn (f : Fin c → R) (p : MvPolynomial (Fin c) R)
     (S : Finset (Fin c →₀ ℕ)) (d : ℕ) : R := (gradedPartSub f p S d : R)
 
@@ -269,54 +242,52 @@ theorem gradedPartOn_eq_sum (f : Fin c → R) (p : MvPolynomial (Fin c) R)
     (S : Finset (Fin c →₀ ℕ)) (d : ℕ) :
     gradedPartOn f p S d = ∑ e ∈ S with qrMdeg e = d, fpow f e * p.coeff e := by
   rw [gradedPartOn, gradedPartSub, AddSubmonoidClass.coe_finsetSum]
-  refine Finset.sum_congr rfl fun e he => ?_
+  refine Finset.sum_congr rfl fun e he ↦ ?_
   rw [gradedTerm, dite_eq_left (Finset.mem_filter.mp he).2]
 
-/-- **The degreewise vanishing criterion.**  For a polynomial `p` with coefficients in `R`, the
-reduction of `p` modulo `J` is killed by the quasi-regularity map exactly when every degree-`d`
-part `∑_{|e| = d} f^e · (coeff e p)` lies in `J^{d+1}`. -/
+/-- The quasi-regularity map sends the reduction of a polynomial `p` over `R` modulo `J` to the sum
+of the classes of its parts `∑_{|e| = d} f^e · (coeff e p)`. -/
+private theorem associatedGradedMap_map_eq_sum (f : Fin c → R) (p : MvPolynomial (Fin c) R)
+    (S : Finset (Fin c →₀ ℕ)) (hS : p.support ⊆ S) :
+    associatedGradedMap f (MvPolynomial.map (Ideal.Quotient.mk (Jid f)) p) =
+      ∑ d ∈ S.image qrMdeg, gradedClass f d (gradedPartSub f p S d) := by
+  classical
+  have hsum : MvPolynomial.map (Ideal.Quotient.mk (Jid f)) p =
+      ∑ e ∈ S, MvPolynomial.monomial e (Ideal.Quotient.mk (Jid f) (p.coeff e)) := by
+    conv_lhs => rw [MvPolynomial.as_sum p]
+    rw [map_sum, Finset.sum_subset hS]
+    · exact Finset.sum_congr rfl fun e _ ↦ MvPolynomial.map_monomial _ _ _
+    · intro e _ he
+      rw [MvPolynomial.map_monomial, MvPolynomial.notMem_support_iff.mp he, map_zero,
+        MvPolynomial.monomial_zero]
+  rw [hsum, map_sum,
+    Finset.sum_congr rfl (fun e _ ↦ associatedGradedMap_monomial f e _),
+    Finset.sum_congr rfl (fun e (_ : e ∈ S) ↦ by
+      rw [imgTargetLin_eq_gradedClass f e (p.coeff e), ← gradedTerm_of_eq f p e]),
+    ← Finset.sum_fiberwise_of_maps_to fun e he ↦ Finset.mem_image_of_mem qrMdeg he]
+  refine Finset.sum_congr rfl fun d _ ↦ ?_
+  rw [gradedPartSub, gradedClass_sum]
+  refine Finset.sum_congr rfl fun e he ↦ ?_
+  obtain ⟨-, rfl⟩ := Finset.mem_filter.mp he
+  rfl
+
+/-- The quasi-regularity map kills the reduction of a polynomial `p` over `R` modulo `J` if and only
+if `∑_{|e| = d} f^e · (coeff e p)` lies in `J^{d+1}` for all `d`. -/
 theorem associatedGradedMap_map_eq_zero_iff (f : Fin c → R) (p : MvPolynomial (Fin c) R)
     (S : Finset (Fin c →₀ ℕ)) (hS : p.support ⊆ S) :
     associatedGradedMap f (MvPolynomial.map (Ideal.Quotient.mk (Jid f)) p) = 0
       ↔ ∀ d, gradedPartOn f p S d ∈ (Jid f ^ (d + 1) : Ideal R) := by
   classical
-  set T : Finset ℕ := S.image qrMdeg with hT
-  have hmapsto : ∀ e ∈ S, qrMdeg e ∈ T := fun e he => Finset.mem_image_of_mem _ he
-  have hval : associatedGradedMap f (MvPolynomial.map (Ideal.Quotient.mk (Jid f)) p)
-      = ∑ d ∈ T, gradedClass f d (gradedPartSub f p S d) := by
-    have hsum : MvPolynomial.map (Ideal.Quotient.mk (Jid f)) p
-        = ∑ e ∈ S, MvPolynomial.monomial e
-            (Ideal.Quotient.mk (Jid f) (p.coeff e)) := by
-      conv_lhs => rw [MvPolynomial.as_sum p]
-      rw [map_sum, Finset.sum_subset hS]
-      · exact Finset.sum_congr rfl fun e _ => MvPolynomial.map_monomial _ _ _
-      · intro e _ he
-        rw [MvPolynomial.notMem_support_iff] at he
-        rw [MvPolynomial.map_monomial, he, map_zero, MvPolynomial.monomial_zero]
-    rw [hsum, map_sum,
-      Finset.sum_congr rfl (fun e _ => associatedGradedMap_monomial f e _),
-      Finset.sum_congr rfl (fun e (_ : e ∈ S) => by
-        rw [imgTargetLin_eq_gradedClass f e (p.coeff e), ← gradedTerm_of_eq f p e]),
-      ← Finset.sum_fiberwise_of_maps_to hmapsto]
-    refine Finset.sum_congr rfl fun d _ => ?_
-    rw [gradedPartSub, gradedClass_sum]
-    refine Finset.sum_congr rfl fun e he => ?_
-    obtain ⟨-, hd⟩ := Finset.mem_filter.mp he
-    subst hd
-    rfl
-  rw [hval]
-  refine ⟨fun h d => ?_, fun h => Finset.sum_eq_zero fun d _ =>
-    gradedClass_eq_zero_iff.mpr (h d)⟩
-  by_cases hdT : d ∈ T
+  rw [associatedGradedMap_map_eq_sum f p S hS]
+  refine ⟨fun h d ↦ ?_, fun h ↦ Finset.sum_eq_zero fun d _ ↦ gradedClass_eq_zero_iff.mpr (h d)⟩
+  by_cases hdT : d ∈ S.image qrMdeg
   · exact gradedClass_eq_zero_iff.mp
       (gradedClass_eq_zero_of_sum_eq_zero (gradedPartSub f p S) h hdT)
-  · have hzero : gradedPartOn f p S d = 0 := by
-      rw [gradedPartOn_eq_sum, Finset.sum_eq_zero]
-      intro e he
-      obtain ⟨heS, hd⟩ := Finset.mem_filter.mp he
-      exact absurd (hd ▸ hmapsto e heS) hdT
-    rw [hzero]
-    exact Submodule.zero_mem _
+  · rw [gradedPartOn_eq_sum, Finset.sum_eq_zero]
+    · exact Submodule.zero_mem _
+    · intro e he
+      obtain ⟨heS, rfl⟩ := Finset.mem_filter.mp he
+      exact absurd (Finset.mem_image_of_mem _ heS) hdT
 
 end Graded
 

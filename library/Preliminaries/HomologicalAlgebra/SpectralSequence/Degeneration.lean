@@ -53,9 +53,9 @@ theorem degeneratesAt_of_isZero_page (S : Set (ℤ × ℤ)) {r : ℤ} (hr : r₀
   by_cases h : (pq + (s, 1 - s) = pq')
   · subst h
     by_cases hp : pq ∈ S
-    · exact (isZero_page_of_isZero_page E hr _ (hS _ (hd pq hp s hs)) s hs
+    · exact (isZero_page_of_le E hr _ (hS _ (hd pq hp s hs)) s hs
         (hr.trans hs)).eq_of_tgt _ _
-    · exact (isZero_page_of_isZero_page E hr _ (hS _ hp) s hs (hr.trans hs)).eq_of_src _ _
+    · exact (isZero_page_of_le E hr _ (hS _ hp) s hs (hr.trans hs)).eq_of_src _ _
   · exact (E.page s (hr.trans hs)).shape _ _ h
 
 /-- Let $E$ be a spectral sequence which degenerates at $E_r$ and abuts to $H$, and let $p + q = n$.

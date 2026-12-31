@@ -2,90 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/CategoryTheory/Abelian/Subobject.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Abelian.Subobject
-public import Mathlib.CategoryTheory.Simple
-public import Mathlib.CategoryTheory.Subobject.Limits
 public import Preliminaries.HomologicalAlgebra.Abelian.Basic
-public import Preliminaries.HomologicalAlgebra.Subobject.Basic
 public import Preliminaries.HomologicalAlgebra.Subobject.Lattice
 public import Preliminaries.HomologicalAlgebra.Subobject.Limits
-import Preliminaries.Tags.StacksAttribute
 
-/-! ## Subobjects in abelian categories: covering pairs, and the correspondence theorem.
+/-!
+# Subobjects in abelian categories
 
-For subobjects `A ≤ B` of an object `X` of an abelian category, the first part of this file
-relates `B` covering `A` in `Subobject X` to simplicity of the quotient `B/A`. The second part
-(`Ported from mathlib#41769`) is the calculus of `Subobject.exists f` and `Subobject.pullback f`
-along an epimorphism `f`, ending in the correspondence theorem `cokernelOrderIso`.
+## Main definitions
 
-## Relation to mathlib
+* `CategoryTheory.Abelian.Subobject.cokernelOrderIso`: the subobjects of `X/Y` correspond to the
+  subobjects of `X` that contain `Y`.
+* `CategoryTheory.Abelian.Subobject.cokernelOfLEPullbackIso`: `q⁻¹(Y')/q⁻¹(X') ≅ Y'/X'` for an
+  epimorphism `q`.
+* `CategoryTheory.Abelian.Subobject.cokernelOfLEMapIso`: `n(X₂)/n(X₁) ≅ X₂/X₁` for a monomorphism
+  `n`.
 
-**Everything in this file except the section `Own lemmas` at the end is temporary and is
-expected to be deleted.** Upstream, this
-material is being developed by mckoen in two pull requests:
+## Main results
 
-* mathlib#41769 (`feat(CategoryTheory/Abelian/Subobject): correspondence theorem for
-  subobjects in abelian categories`, open as of 2026-09-11) constructs
-  `Abelian.Subobject.cokernelOrderIso (Y : Subobject X) : Subobject (cokernel Y.arrow) ≃o Set.Ici Y`
-  from the image/preimage calculus along epimorphisms: `f(f⁻¹(Y')) = Y'`,
-  `f⁻¹(f(X')) = X' ⊔ Ker f`, and `f(f⁻¹(Y')) = Y' ⊓ Im f` for arbitrary `f`. The section
-  `Ported from mathlib#41769` below is a port of that pull request with the upstream names,
-  statements and proofs, on top of the ports of mathlib#42757 and mathlib#42759 in
-  `DCAG.CategoryTheory.Subobject.{MonoOver, Basic, Lattice, Limits}` and of the `Abelian/Basic`
-  part of #41769 in `Preliminaries.HomologicalAlgebra.Abelian.Basic`. It is used for the strict
-  morphisms
-  of filtered objects of Stacks §12.19 (`StacksCore.CategoryTheory.Filtration.Strict`).
-* mathlib#41424 (`feat(CategoryTheory/Abelian): subobjects in an abelian category form a
-  modular lattice`, open as of 2026-09-15), which is stacked on #41769, derives from it
-  `covBy_iff_cokernel_is_simple (hAB : A ≤ B) :
-    A ⋖ B ↔ IsSimpleSubobject (cokernel (A.ofLE B hAB))`,
-  where `IsSimpleSubobject X` is a new class extending `IsSimpleOrder (Subobject X)`, and
-  `IsModularLattice (Subobject A)`, after showing that abelian categories are regular
-  (`Abelian.abelianRegular`). Of this, only the two instances `Abelian.abelianRegular` (in
-  `Preliminaries.HomologicalAlgebra.Abelian.Basic`) and `IsModularLattice (Subobject A)` (the
-  section
-  `Ported from mathlib#41424` below) are ported, with the upstream statements and proofs; they
-  are used for Stacks 0129 (`StacksCore.CategoryTheory.Filtration.Subquotient`).
-  `IsSimpleSubobject`, `covBy_iff_cokernel_is_simple` and `cokernelSupIsoCokernelInf` are not
-  ported.
-
-`isSimpleOrder_subobject_cokernel_ofLE` below predates the port and proves only the
-implication that Stacks 0FCJ needs, by a direct pullback argument: a subobject of `B/A` pulls
-back to a subobject of `B` containing `A`, and `A ⋖ B` leaves it no room.
-
-### What to do once the pull requests land
-
-* Delete the section `Ported from mathlib#41769`; every name in it then resolves to the
-  mathlib declaration. Do the same for the port sections of #42757 and #42759 in
-  `DCAG.CategoryTheory.Subobject.{MonoOver, Basic, Lattice, Limits}` and for the
-  `Ported from mathlib#41769` section of `Preliminaries.HomologicalAlgebra.Abelian.Basic`.
-* Delete the section `Ported from mathlib#41424` below and `Abelian.abelianRegular` in
-  `Preliminaries.HomologicalAlgebra.Abelian.Basic` (together with its import of
-  `Mathlib.CategoryTheory.RegularCategory.Basic` if nothing else needs it); both names then
-  resolve to the mathlib declarations.
-* Delete `isSimpleOrder_subobject_cokernel_ofLE` and `simple_cokernel_ofLE`, and replace
-  their uses in `StacksCore.CategoryTheory.Abelian.JordanHolder` by the forward direction of
-  `covBy_iff_cokernel_is_simple`, converting `IsSimpleSubobject` to `Simple` with
-  `simple_iff_subobject_isSimpleOrder`.
-* The converse implication (`Simple (B/A) → A ⋖ B`) is deliberately **not** proved here,
-  since 0FCJ does not use it; it arrives with #41424.
-
-Note that mathlib#41445 (already merged, but not in our pinned revision) is *not* needed
-for any of this. It is needed for Stacks 0FCK: it supplies
-`instance [IsModularLattice X] : JordanHolderLattice X`, which together with the
-`IsModularLattice (Subobject A)` instance of #41424 (now ported below) makes
-`CompositionSeries.jordan_holder` applicable to subobject lattices.
+* The subobjects of an object of an abelian category form a modular lattice.
 -/
 
 @[expose] public section
-
-/-! ### Ported from mathlib#41769
-
-**Everything below is temporary and is expected to be deleted**; see the file header. -/
 
 namespace CategoryTheory
 
@@ -95,6 +38,7 @@ variable {C : Type*} [Category* C] [Abelian C]
 
 namespace MonoOver
 
+/-- The image of the preimage of a subobject under an epimorphism is the subobject. -/
 instance {X Y : C} (f : X ⟶ Y) [Epi f] (Y' : MonoOver Y) :
     IsIso ((existsPullbackAdj f).counit.app Y') := by
   let : Epi ((existsPullbackAdj f).counit.app Y').hom.left :=
@@ -113,25 +57,31 @@ section
 
 variable {X Y : C} (f : X ⟶ Y)
 
+/-- The image of `f` is the kernel of its cokernel. -/
 lemma imageSubobject_eq_kernelSubobject :
     imageSubobject f = kernelSubobject (cokernel.π f) :=
   mk_eq_mk_of_comm (Limits.image.ι f) (kernel.ι (cokernel.π f)) (imageIsoImage f).symm
     (by rw [Iso.symm_hom, imageIsoImage_inv, kernel.lift_ι])
 
+/-- The preimage of `Y'` under `f` is the kernel of `X ⟶ Y ⟶ Y/Y'`. -/
 lemma pullback_eq_kernelSubobject (Y' : Subobject Y) :
     (Subobject.pullback f).obj Y' = kernelSubobject (f ≫ cokernel.π Y'.arrow) := by
   slice_lhs 0 1 => rw [← mk_arrow Y', ← imageSubobject_mono Y'.arrow,
     imageSubobject_eq_kernelSubobject, pullback_kernelSubobject]
 
+/-- The preimage under `f` of the subobject given by a monomorphism `g` is the kernel of `f`
+followed by the cokernel of `g`. -/
 lemma pullback_mk_eq_kernelSubobject {A : C} (g : A ⟶ Y) [Mono g] :
     (Subobject.pullback f).obj (Subobject.mk g) = kernelSubobject (f ≫ cokernel.π g) := by
   rw [← imageSubobject_mono, imageSubobject_eq_kernelSubobject, pullback_kernelSubobject]
 
+/-- If `f` is an epimorphism, then `f(f⁻¹(Y')) = Y'`. -/
 theorem exists_pullback_eq_self_of_epi [Epi f] (Y' : Subobject Y) :
     («exists» f).obj ((Subobject.pullback f).obj Y') = Y' :=
   Quotient.inductionOn' Y' (fun _ ↦
     Quotient.sound ⟨asIso ((MonoOver.existsPullbackAdj f).counit.app _)⟩)
 
+/-- If `f` is an epimorphism, then `f⁻¹(Y₁) ≤ f⁻¹(Y₂)` if and only if `Y₁ ≤ Y₂`. -/
 theorem pullback_le_pullback_iff_of_epi (Y₁ Y₂ : Subobject Y) [Epi f] :
     (Subobject.pullback f).obj Y₁ ≤ (Subobject.pullback f).obj Y₂ ↔ Y₁ ≤ Y₂ := by
   constructor
@@ -141,6 +91,7 @@ theorem pullback_le_pullback_iff_of_epi (Y₁ Y₂ : Subobject Y) [Epi f] :
   · intro h
     exact (Subobject.pullback f).monotone h
 
+/-- If `f` is an epimorphism and `X'` contains the kernel of `f`, then `f⁻¹(f(X')) = X'`. -/
 lemma pullback_exists_eq_self_of_epi [Epi f] (X' : Subobject X) (h : kernelSubobject f ≤ X') :
     (Subobject.pullback f).obj ((«exists» f).obj X') = X' := by
   let d := epiDesc f (cokernel.π X'.arrow) (by
@@ -153,6 +104,7 @@ lemma pullback_exists_eq_self_of_epi [Epi f] (X' : Subobject X) (h : kernelSubob
     rw [← imageSubobject_eq_kernelSubobject, imageSubobject_mono, mk_arrow]
   rw [← hX', exists_pullback_eq_self_of_epi]
 
+/-- For a subobject `X'` of the source, `f⁻¹(f(X')) = X' ⊔ Ker f`. -/
 theorem pullback_exists_eq_sup (X' : Subobject X) :
     (Subobject.pullback f).obj ((«exists» f).obj X') = X' ⊔ kernelSubobject f := by
   rw [← imageSubobject_arrow_comp f, exists_comp, pullback_comp, exists_iso_map, pullback_map_self,
@@ -165,6 +117,7 @@ theorem pullback_exists_eq_sup (X' : Subobject X) :
     · exact (existsPullbackAdj f').gc.le_u_l X'
     · exact kernelSubobject_le_pullback f' _
 
+/-- For a subobject `Y'` of the target, `f(f⁻¹(Y')) = Y' ⊓ Im f`. -/
 theorem exists_pullback_eq_inf (Y' : Subobject Y) :
     («exists» f).obj ((Subobject.pullback f).obj Y') = Y' ⊓ imageSubobject f := by
   rw [← imageSubobject_arrow_comp f, exists_comp, Subobject.pullback_comp,
@@ -173,9 +126,8 @@ theorem exists_pullback_eq_inf (Y' : Subobject Y) :
 
 end
 
-/-- For an epimorphism `f : X ⟶ Y`, there is an order-isomorphism between subobjects of `Y`
-and subobjects of `X` containing `kernelSubobject f`.
-Ported from mathlib#41769; delete when the pin includes it. -/
+/-- The subobjects of the target of an epimorphism `f` correspond to the subobjects of the source
+that contain the kernel of `f`. -/
 noncomputable def epiOrderIso {X Y : C} (f : X ⟶ Y) [Epi f] :
     Subobject Y ≃o Set.Ici (kernelSubobject f) where
   toFun p := ⟨(Subobject.pullback f).obj p, by
@@ -186,8 +138,7 @@ noncomputable def epiOrderIso {X Y : C} (f : X ⟶ Y) [Epi f] :
   right_inv := fun ⟨q, hq⟩ ↦ SetCoe.ext (pullback_exists_eq_self_of_epi f q hq)
   map_rel_iff' := pullback_le_pullback_iff_of_epi ..
 
-/-- The correspondence theorem for subobjects in an abelian category.
-Ported from mathlib#41769; delete when the pin includes it. -/
+/-- The subobjects of `X/Y` correspond to the subobjects of `X` that contain `Y`. -/
 noncomputable def cokernelOrderIso {X : C} (Y : Subobject X) :
     Subobject (cokernel Y.arrow) ≃o Set.Ici Y :=
   (epiOrderIso (cokernel.π Y.arrow)).trans (Set.orderIsoOfEq _ _
@@ -195,15 +146,8 @@ noncomputable def cokernelOrderIso {X : C} (Y : Subobject X) :
 
 end Abelian.Subobject
 
-/-! ### Ported from mathlib#41424
-
-**Everything in this section is temporary and is expected to be deleted**; see the file header.
-Upstream this instance lives in the new file `Mathlib/CategoryTheory/Abelian/JordanHolder.lean`
-of mathlib#41424, anonymous and in `namespace CategoryTheory`; it is kept so here. -/
-
 open Subobject Abelian.Subobject in
-/-- The lattice of subobjects of an object in an abelian category is modular.
-Ported from mathlib#41424; delete when the pin includes it. -/
+/-- The lattice of subobjects of an object in an abelian category is modular. -/
 instance (A : C) : IsModularLattice (Subobject A) where
   sup_inf_le_assoc_of_le := by
     intro X Y Z hXZ
@@ -225,23 +169,23 @@ instance (A : C) : IsModularLattice (Subobject A) where
       ← (cokernelOrderIso X).symm.map_bot]
     exact (existsPullbackAdj _).gc.l_sup.symm
 
-/-! ### Own lemmas -/
-
 namespace Abelian.Subobject
 
 open CategoryTheory.Subobject
 
-/-! #### Transport of subquotients along an epimorphism and along a monomorphism
-
-For an epimorphism `q : Y ⟶ E` and subobjects `X' ≤ Y'` of `E`, the composite
-`q⁻¹(Y') ⟶ Y' ⟶ Y'/X'` is a cokernel of `q⁻¹(X') ⊆ q⁻¹(Y')`
-(`isColimitPullbackπCokernelCofork`), so `q⁻¹(Y')/q⁻¹(X') ≅ Y'/X'`
-(`cokernelOfLEPullbackIso`, induced by the restriction of `q`, itself an epimorphism:
-`epi_pullbackπ`); for a monomorphism `n : Y ⟶ A` and `X₁ ≤ X₂` in `Y`, `n(X₂)/n(X₁) ≅ X₂/X₁`
-(`cokernelOfLEMapIso`); `q⁻¹(⊥) = Ker q` is `Subobject.pullback_bot` (needs no abelianness,
-so it lives in `Preliminaries.HomologicalAlgebra.Subobject.Limits`). These are the two transports
-of the recursion step `E_{r+1} = Z_{r+1}/B_{r+1}` of Stacks 011N
-(`Preliminaries.HomologicalAlgebra.Homology.SpectralSequence.Tower`). -/
+/-- The preimage of `Y' + f(X')` under `f` is `f⁻¹(Y') + X'`. -/
+theorem pullback_sup_exists {X Y : C} (f : X ⟶ Y) (X' : Subobject X) (Y' : Subobject Y) :
+    (Subobject.pullback f).obj (Y' ⊔ («exists» f).obj X') = (Subobject.pullback f).obj Y' ⊔ X' := by
+  have h : («exists» f).obj X' ≤ imageSubobject f :=
+    (exists_obj_top f).symm ▸ («exists» f).monotone le_top
+  have h' : («exists» f).obj ((Subobject.pullback f).obj (Y' ⊔ («exists» f).obj X')) =
+      («exists» f).obj ((Subobject.pullback f).obj Y' ⊔ X') := by
+    rw [exists_pullback_eq_inf, (existsPullbackAdj f).gc.l_sup, exists_pullback_eq_inf, sup_comm Y',
+      sup_inf_assoc_of_le Y' h, sup_comm]
+  have h'' := congrArg (Subobject.pullback f).obj h'
+  rwa [pullback_exists_eq_sup, pullback_exists_eq_sup,
+    sup_eq_left.2 (kernelSubobject_le_pullback f _),
+    sup_eq_left.2 ((kernelSubobject_le_pullback f _).trans le_sup_left)] at h''
 
 section Pullback
 
@@ -249,17 +193,17 @@ variable {Y E : C} (q : Y ⟶ E)
 
 variable [Epi q]
 
-/-- The restriction `q⁻¹(Y') ⟶ Y'` of an epimorphism `q` is an epimorphism. -/
+/-- The morphism `q⁻¹(Y') ⟶ Y'` given by an epimorphism `q` is an epimorphism. -/
 instance epi_pullbackπ (Y' : Subobject E) : Epi (pullbackπ q Y') :=
   Abelian.epi_fst_of_isLimit _ _ (isPullback q Y').isLimit
 
-/-- For an epimorphism `q : Y ⟶ E` and subobjects `X' ≤ Y'` of `E`, the composite
-`q⁻¹(Y') ⟶ Y' ⟶ Y'/X'` is a cokernel of `q⁻¹(X') ⟶ q⁻¹(Y')`. -/
+/-- For an epimorphism `q` and subobjects `X' ≤ Y'` of its target, `q⁻¹(Y') ⟶ Y'/X'` is a cokernel
+of `q⁻¹(X') ⟶ q⁻¹(Y')`. -/
 noncomputable def isColimitPullbackπCokernelCofork {X' Y' : Subobject E} (h : X' ≤ Y') :
     IsColimit (CokernelCofork.ofπ (f := ofLE _ _ ((Subobject.pullback q).monotone.imp h))
       (pullbackπ q Y' ≫ cokernel.π (ofLE X' Y' h))
       (by rw [ofLE_pullback_comp_pullbackπ_assoc q h, cokernel.condition, comp_zero])) := by
-  refine CokernelCofork.IsColimit.ofπ' _ _ fun {T} ψ hψ => ?_
+  refine CokernelCofork.IsColimit.ofπ' _ _ fun {T} ψ hψ ↦ ?_
   have hκ : kernel.ι (pullbackπ q Y') ≫ ψ = 0 := by
     have hF : ((Subobject.pullback q).obj X').Factors
         (kernel.ι (pullbackπ q Y') ≫ ((Subobject.pullback q).obj Y').arrow) :=
@@ -276,8 +220,7 @@ noncomputable def isColimitPullbackπCokernelCofork {X' Y' : Subobject E} (h : X
       Abelian.comp_epiDesc, hψ, comp_zero]
   exact ⟨cokernel.desc _ _ hψ', by simp⟩
 
-/-- Transport of a subquotient along an epimorphism `q : Y ⟶ E`: for subobjects `X' ≤ Y'` of
-`E`, `q⁻¹(Y')/q⁻¹(X') ≅ Y'/X'`. -/
+/-- For an epimorphism `q` and subobjects `X' ≤ Y'` of its target, `q⁻¹(Y')/q⁻¹(X') ≅ Y'/X'`. -/
 noncomputable def cokernelOfLEPullbackIso {X' Y' : Subobject E} (h : X' ≤ Y') :
     cokernel (ofLE _ _ ((Subobject.pullback q).monotone.imp h)) ≅ cokernel (ofLE X' Y' h) :=
   (cokernelIsCokernel _).coconePointUniqueUpToIso (isColimitPullbackπCokernelCofork q h)
@@ -288,8 +231,7 @@ section Map
 
 variable {Y A : C} (n : Y ⟶ A) [Mono n]
 
-/-- Transport of a subquotient along a monomorphism `n : Y ⟶ A`: for subobjects `X₁ ≤ X₂` of
-`Y`, `n(X₂)/n(X₁) ≅ X₂/X₁`. -/
+/-- For a monomorphism `n` and subobjects `X₁ ≤ X₂` of its source, `n(X₂)/n(X₁) ≅ X₂/X₁`. -/
 noncomputable def cokernelOfLEMapIso {X₁ X₂ : Subobject Y} (h : X₁ ≤ X₂) :
     cokernel (ofLE _ _ ((map n).monotone.imp h)) ≅ cokernel (ofLE X₁ X₂ h) :=
   cokernel.mapIso _ _ (mapObjIso n X₁) (mapObjIso n X₂) (by

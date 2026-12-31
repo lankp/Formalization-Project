@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.MeromorphicOrder.Stalk
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.StalkBasis
 public import SchemeTheory.PropertiesOfSchemes.Normal
 public import SchemeTheory.Schemes.Modules.GenericSheaf
 public import SchemeTheory.Varieties.CanonicalForms.Defs

@@ -2,37 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Curve/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.Varieties.Defs.Basic
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Varieties.Defs.Basic
 
 /-!
 # Curves over a field
 
-A curve over a field is a variety whose underlying space has Krull dimension one. This is the
-definitional starting point for the theory of curves: the variety condition supplies
-integrality, separatedness and finite type over the field, and the dimension condition cuts
-the theory down to the one-dimensional case.
+A curve over a field is a variety whose underlying space has Krull dimension one.
 
 ## Main definitions
 
-* `AlgebraicGeometry.IsCurve` is the property that a variety over a field has dimension one.
+* `AlgebraicGeometry.IsCurve`: the property of a scheme over a field to be a curve.
 
 ## Main results
 
-* `AlgebraicGeometry.isCurve_iff` characterizes curves as varieties of dimension one.
-
-## Implementation notes
-
-As for `AlgebraicGeometry.IsVariety`, the structure morphism to the spectrum of the field is an
-explicit argument. The variety condition is inherited as a typeclass parent, and the dimension
-condition uses the Krull dimension of the underlying topological space. Downstream users can
-therefore recover the variety structure by typeclass inference and the dimension equality by the
-projection `IsCurve.topologicalKrullDim_eq_one`; `isCurve_iff` provides the corresponding
-propositional rewriting interface.
+* `AlgebraicGeometry.isCurve_iff`: a curve is the same as a variety of dimension one.
 
 ## References
 
@@ -47,17 +35,18 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 0A23.** A curve over a field is a variety of Krull dimension one. -/
-@[stacks 0A23, stacks 03RE "the curve clause", ega "II 7.4.2" "special case"]
-public class IsCurve (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) : Prop
+/-- **[Stacks, Tag 0A23]** A curve over a field is a variety of Krull dimension one. See also [EGA,
+II 7.4.2]. -/
+@[stacks 0A23, stacks 03RE "the curve clause"]
+class IsCurve (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) : Prop
     extends IsVariety k f where
   topologicalKrullDim_eq_one : topologicalKrullDim X = 1
 
-/-- A scheme over a field is a curve exactly when it is a variety of Krull dimension one. -/
-@[simp] public theorem isCurve_iff (k : Type u) [Field k] {X : Scheme.{u}}
+/-- A scheme over a field is a curve if and only if it is a variety of Krull dimension one. -/
+@[simp] theorem isCurve_iff (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) :
     IsCurve k f ↔ IsVariety k f ∧ topologicalKrullDim X = 1 :=
-  ⟨fun h => ⟨h.toIsVariety, h.topologicalKrullDim_eq_one⟩,
-    fun ⟨hv, hd⟩ => { toIsVariety := hv, topologicalKrullDim_eq_one := hd }⟩
+  ⟨fun h ↦ ⟨h.toIsVariety, h.topologicalKrullDim_eq_one⟩,
+    fun ⟨hv, hd⟩ ↦ { toIsVariety := hv, topologicalKrullDim_eq_one := hd }⟩
 
 end AlgebraicGeometry

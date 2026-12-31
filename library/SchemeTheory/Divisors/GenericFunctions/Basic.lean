@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 import Mathlib.Algebra.Group.Pi.Units
-import SchemeTheory.ChowHomologyAndChernClasses.PointClosureFractionFieldOrder
+import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
 import SchemeTheory.Divisors.Chow.Vocabulary.PrincipalCycle
 public import SchemeTheory.Divisors.GenericFunctions.Defs
 import SchemeTheory.PropertiesOfSchemes.Dimension
@@ -203,7 +203,7 @@ theorem genericOrdHom_stalkMap {η y : Y} [IsIso (h.stalkMap y)] (hη : η ∈ g
     refine (h.stalkSpecializes_stalkMap_apply η y s a).trans ?_
     exact (IsFractionRing.ringEquivOfRingEquiv_algebraMap e a).symm
   refine (congrArg _ (DFunLike.congr_fun hE g)).trans ?_
-  exact DCAG.Chow.ordFrac_ringEquiv e _ (IsFractionRing.ringEquivOfRingEquiv_algebraMap e) g
+  exact Ring.ordFrac_ringEquiv e _ (IsFractionRing.ringEquivOfRingEquiv_algebraMap e) g
 
 /-- **Orders are unchanged** by a morphism which induces an isomorphism of the local rings. -/
 theorem orderAt_genericPullback (hh : IsMaximallyDominating h)

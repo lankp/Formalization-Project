@@ -2,48 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/Abelian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-public import Mathlib.CategoryTheory.Sites.Abelian
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Sheaves of modules form an abelian category, and forgetting the module structure is exact
-
-Let `R` be a sheaf of rings on a site. The category of sheaves of `R`-modules is abelian, and
-the functor to abelian sheaves forgetting the module structure is exact: it preserves kernels
-and cokernels, so a short complex of sheaves of modules is exact exactly when its underlying
-short complex of abelian sheaves is.
+# The category of sheaves of modules is abelian
 
 ## Main results
 
-* `SheafOfModules.instAbelian` is the abelian structure; it is registered here for Stacks 03DA.
-* `DCAG.SheafOfModules.instPreservesFiniteColimitsToSheaf`: the forgetful functor
-  `SheafOfModules.toSheaf` preserves finite colimits. Together with Mathlib's finite-limit
-  preservation this is exactness of the forgetful functor.
-
-## Implementation notes
-
-Preservation of finite limits by `SheafOfModules.toSheaf` is already available in Mathlib, so
-only the colimit half is proved. The proof transports preservation along the sheafification
-functor for presheaves of modules: the composite of `PresheafOfModules.sheafification` with
-`SheafOfModules.toSheaf` is isomorphic to a composite of two functors that preserve finite
-colimits, and every sheaf of modules is, up to isomorphism, the sheafification of its own
-underlying presheaf of modules, the isomorphism being the counit of the sheafification
-adjunction.
-
-The correspondence of kernels and cokernels is the comparison isomorphism of a functor that
-preserves them, and the correspondence of exactness is Mathlib's
-`CategoryTheory.ShortComplex.exact_map_iff_of_faithful` applied to `SheafOfModules.toSheaf R`,
-which is faithful. The sheafification hypotheses are the standard size conditions for Mathlib's
-abelian categories of abelian sheaves. Everything applies to sheaves of modules over an
-arbitrary sheaf of rings, hence in particular over the structure sheaf of a ringed topos.
+* `DCAG.SheafOfModules.instPreservesFiniteColimitsToSheaf`: the forgetful functor to abelian sheaves
+  preserves finite colimits. It is therefore exact.
 
 ## References
 
@@ -76,8 +49,7 @@ variable {C : Type u'} [Category.{v'} C] {J : GrothendieckTopology C}
   (R : Sheaf J RingCat.{u})
 
 /-- The forgetful functor from sheaves of modules to abelian sheaves preserves finite colimits,
-including cokernels. Together with its finite-limit preservation this says the functor is
-exact. -/
+including cokernels. -/
 @[stacks 03DA "exact forgetful functor"]
 public noncomputable instance instPreservesFiniteColimitsToSheaf
     [HasSheafify J AddCommGrpCat.{v}]

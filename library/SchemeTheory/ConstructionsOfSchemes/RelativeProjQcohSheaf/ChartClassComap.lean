@@ -2,88 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/ChartClassComap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.ChartClassVeronese
 
 /-!
-# The chart-wise Veronese families of two nested opens of the base are related by restriction
+# The triples of a quadruple on two opens of the base
 
-Let `S` be a scheme, `A` a quasi-coherent graded `𝒪_S`-algebra (Situation 01NN), `Z ≤ U` opens of
-`S` and `d ≥ 1`. `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Fd.chartClass` of
-`SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.ChartClassifyingTransport` reads a
-quadruple
-for `A` over a morphism `g : T ⟶ S` factoring through an open `V` of the base as a point of
-`F_d(T)` for the restriction `A|_V`, and
-`...RelativeProjQcohSheaf.veroneseSections_chartTwisting` of
-`SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.ChartClassVeronese` computes the Veronese
-family of that chart-wise class: on a homogeneous global section of `A|_V` it is the original
-quadruple's transposed map over the open `V.ι ''ᵁ ⊤` of the base.
+Let `𝒜` be a quasi-coherent graded algebra on a scheme `S` and `Z ⊆ U` opens of `S`. A quadruple for
+`𝒜` over a morphism `T ⟶ S` with image in `Z` gives triples for the graded rings `𝒜(Z)` and `𝒜(U)`.
+The second is the composite of the first with the restriction `𝒜(U) ⟶ 𝒜(Z)`.
 
-For `Z ≤ U` the Veronese family of the chart-wise class at `U` is
-`...ProjChartGradedClassifying.comapVeronese` along the restriction `𝒜(U) → 𝒜(Z)` of the Veronese
-family of the chart-wise class at `Z` (`chartVeronese_eq_comap`).
+## Main definitions
+
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.chartTwisting`: the map of the quadruple for the
+  restriction `𝒜|_V`.
 
 ## Main results
 
-* `...RelativeProjQcohSheaf.veroneseSections_ext`: two Veronese families with the same degreewise
-  components agree.
-* `...RelativeProjQcohSheaf.veroneseSections_toFun_heq` and
-  `...RelativeProjQcohSheaf.exists_veroneseSections_heq`: **the Veronese family transported along
-  an identification of the graded ring**, with every instance an argument and none compared; and
-  `...RelativeProjQcohSheaf.veroneseSections_restrict_toFun_heq`,
-  `...RelativeProjQcohSheaf.exists_veroneseSections_restrict` at the two spellings of the grading
-  of the global sections of a restriction.
-* `...RelativeProjQcohSheaf.Twisting.sectionHom_heq`: **the transposed maps of two heterogeneously
-  equal twistings over equal base morphisms agree on sections.**
-* `...RelativeProjQcohSheaf.chartTwisting`: the chart-wise transposed map, named.
-* `...RelativeProjQcohSheaf.veroneseSections_chartTwisting_toFun_res`: **the chart-wise Veronese
-  family at `Z`, on a restricted section, is the chart-wise Veronese family at `U`** — the
-  computational core.
-* `...RelativeProjQcohSheaf.chartVeronese_eq_comap`: **the Veronese family of the chart-wise class
-  at `U` is `comapVeronese` of the one at `Z`.**
-
-## Implementation notes
-
-*The two factorizations.* One morphism `g : T ⟶ S` factors as `g_Z ≫ Z.ι` and as `g_U ≫ U.ι`, and
-the transposed map of a twisting takes values in sections over the preimage of the open along the
-base morphism, so the two factorizations give two *different terms* for one open of `T`. The
-transport is `...RelativeProjQcohSheaf.Twisting.sectionHom_heq` below: two twistings that are
-heterogeneously equal over two equal base morphisms have the same transposed map on sections, read
-across any morphism between the two preimage opens. Which morphism does not matter — the category
-of opens is thin — so it is an argument, as in `ChartClassVeronese`.
-
-*The grading.* The Veronese family of a chart-wise class is a family for the grading
-`(A.restrict V.ι).grading ⊤` of the global sections of `A|_V`, and `comapVeronese` of the
-restriction `A.res` is one for `A.grading V`. The two gradings are the *same term* at the image
-open `V.ι ''ᵁ ⊤` (`...SheafGradedAlgebra.restrict_grading` is `rfl`), and the remaining step from
-`V.ι ''ᵁ ⊤` to `V` is an equality of opens. So every statement below takes that equality of opens
-as a hypothesis with the open a *variable*, where `subst` applies; after it the two spellings of
-each grading differ only in their `GradedRing` instance, which the transport lemmas
-`veroneseSections_toFun_heq` and `exists_veroneseSections_heq` identify by
-`AlgebraicGeometry.Proj.gradedRing_eq`.
-
-**Every instance is an argument, and none is compared**, as in
-`SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.ChartClassifyingTransport`: the
-`GradedRing`
-instances of the two spellings of a grading are not the same term, and comparing them unfolds the
-whole `GradedRing`/`DirectSum` tower over `A.sectionRing` and times out the kernel.
-
-**The restriction morphisms on the test scheme are arguments.** All the opens of `T` that occur are
-equal to `⊤`, so every restriction map between the sections over them agrees by
-`Subsingleton.elim`; rather than fix one, the statements take the morphism as an argument and
-`...RelativeProjQcohSheaf.top_le_preimage_image_top` supplies one. For the same reason the proofs
-compose the three restrictions that occur and then replace the composite by the one the statement
-carries, rather than rewriting them one by one.
-
-**The core computation is written in term mode.** Its goal mixes
-`(A.restrict V.ι).sectionPieces ⊤` with `A.sectionPieces (V.ι ''ᵁ ⊤)` and
-`(situationAlgebra A).piece (↑(n * k))` with `(situationAlgebra A).piece (↑n * ↑k)`; those are
-equal by `rfl` but not at the `implicit` transparency `rw` checks its motives at, so `rw` reports
-that it cannot find its pattern. `Eq.trans` and `congrArg` check the same identities at default
-transparency.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.veroneseSections_toFun_heq`,
+  `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.exists_veroneseSections_heq`: triples for equal
+  graded rings correspond.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.chartVeronese_eq_comap`: the comparison of the
+  triples for `𝒜(Z)` and `𝒜(U)`.
 
 ## References
 
@@ -109,36 +53,29 @@ namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 
 /-! ### Restriction along an identity -/
 
-/-- **A presheaf of modules restricts along an identity by the identity**, on sections. Stated
-once, polymorphically, so that it can be applied by `exact` at whichever spelling of the open a
-goal carries: `rw`ing an identity into place instead leaves the object of the identity in the
-spelling the rewrite produced, which the `simp` normal form of `PresheafOfModules.map_id` does not
-match. -/
+/-- The restriction of a section along an identity is the section. -/
 theorem restrictₛₗ_id_apply {C : Type*} [Category C] {R : Cᵒᵖ ⥤ RingCat.{v}}
     (M : PresheafOfModules.{u} R) {X : Cᵒᵖ} (x : M.obj X) : M.restrictₛₗ (𝟙 X) x = x := by
   simp
 
-/-! ### Extensionality for a Veronese family -/
+/-! ### Extensionality of triples -/
 
-/-- **Two Veronese families with the same degreewise components agree.** The only other field of
-`...ProjChartFromRatios.VeroneseSections` is a proposition. -/
+/-- A family of maps of a triple is determined by its components. -/
 theorem veroneseSections_ext {σ : Type v} {R : Type u} [CommRing R] [SetLike σ R]
     [AddSubgroupClass σ R] {𝒜 : ℕ → σ} [GradedRing 𝒜] {d : ℕ} {Y : Scheme.{u}}
     {L : Y.Modules} {ψ ψ' : VeroneseSections 𝒜 d L}
     (h : ∀ (n : ℕ) (x : 𝒜 (n * d)), ψ.toFun n x = ψ'.toFun n x) : ψ = ψ' := by
   suffices hs : ∀ χ χ' : VeroneseSections 𝒜 d L, χ.toFun = χ'.toFun → χ = χ' from
-    hs ψ ψ' (funext fun n => AddMonoidHom.ext (h n))
+    hs ψ ψ' (funext fun n ↦ AddMonoidHom.ext (h n))
   rintro ⟨t, hm⟩ ⟨t', hm'⟩ ht
   obtain rfl : t = t' := ht
   rfl
 
-/-! ### The Veronese family transported along an identification of the graded ring -/
+/-! ### Triples for equal graded rings -/
 
-/-- **The degreewise components of two heterogeneously equal Veronese families agree.** The two
-gradings, their carriers, their rings and the `CommRing`/`SetLike` instances are separate
-arguments compared by hypotheses, and the `GradedRing` instance is explicit on each side and is
-never compared: the two are identified by `AlgebraicGeometry.Proj.gradedRing_eq`. See the
-implementation notes of this file. -/
+/-- For equal graded rings, triples that correspond have components that correspond. The equalities
+of the rings, of the types of the graded pieces, of the structures and of the gradings are separate
+hypotheses. -/
 theorem veroneseSections_toFun_heq {σ₁ σ₂ : Type v} {R₁ R₂ : Type u}
     [cr₁ : CommRing R₁] [cr₂ : CommRing R₂] [sl₁ : SetLike σ₁ R₁] [sl₂ : SetLike σ₂ R₂]
     [asc₁ : AddSubgroupClass σ₁ R₁] [asc₂ : AddSubgroupClass σ₂ R₂]
@@ -159,8 +96,7 @@ theorem veroneseSections_toFun_heq {σ₁ σ₂ : Type v} {R₁ R₂ : Type u}
   obtain rfl := eq_of_heq hxy
   rfl
 
-/-- **A Veronese family can be read at an identified graded ring.** The hypotheses are those of
-`veroneseSections_toFun_heq`; as there, no instance is compared. -/
+/-- For equal graded rings, a triple for one gives a corresponding triple for the other. -/
 theorem exists_veroneseSections_heq {σ₁ σ₂ : Type v} {R₁ R₂ : Type u}
     [cr₁ : CommRing R₁] [cr₂ : CommRing R₂] [sl₁ : SetLike σ₁ R₁] [sl₂ : SetLike σ₂ R₂]
     [asc₁ : AddSubgroupClass σ₁ R₁] [asc₂ : AddSubgroupClass σ₂ R₂]
@@ -177,17 +113,15 @@ theorem exists_veroneseSections_heq {σ₁ σ₂ : Type v} {R₁ R₂ : Type u}
   obtain rfl := AlgebraicGeometry.Proj.gradedRing_eq i j
   exact ⟨ψ, HEq.rfl⟩
 
-/-! ### The two spellings of the grading of the global sections of a restriction -/
+/-! ### Triples for the global sections of a restriction -/
 
 section Restrict
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (U : S.Opens) {U' : S.Opens} {k : ℕ}
   {T : Scheme.{u}} (L : T.Modules)
 
-/-- `veroneseSections_toFun_heq` at the two spellings of the grading of the global sections of
-`A|_U`. The open `U'` the second grading is read at is a variable given with the equality
-`U.ι ''ᵁ ⊤ = U'`, which `subst` removes; the five identifications that are left are
-`...SheafGradedAlgebra.restrict_ι_sectionRing_image` and its siblings. -/
+/-- Let `U'` be the image of `U` in `S`. Corresponding triples for the graded ring of global
+sections of `𝒜|_U` and for `𝒜(U')` have components that correspond. -/
 theorem veroneseSections_restrict_toFun_heq
     (hU' : U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier) = U')
     (ψ : VeroneseSections ((A.restrict U.ι).grading (⊤ : U.toScheme.Opens)) k L)
@@ -203,8 +137,8 @@ theorem veroneseSections_restrict_toFun_heq
     (SheafGradedAlgebra.restrict_ι_setLike_heq A U)
     (SheafGradedAlgebra.restrict_ι_grading_heq A U) ψ ψ' hψ n x y hxy
 
-/-- A Veronese family for the grading of the global sections of `A|_U` read at the grading of
-`𝒜(U')`, for any open `U'` the image `U.ι ''ᵁ ⊤` is known to be. -/
+/-- Let `U'` be the image of `U` in `S`. A triple for the graded ring of global sections of `𝒜|_U`
+gives a corresponding triple for `𝒜(U')`. -/
 theorem exists_veroneseSections_restrict
     (hU' : U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier) = U')
     (ψ : VeroneseSections ((A.restrict U.ι).grading (⊤ : U.toScheme.Opens)) k L) :
@@ -217,8 +151,8 @@ theorem exists_veroneseSections_restrict
     (SheafGradedAlgebra.restrict_ι_setLike_heq A U)
     (SheafGradedAlgebra.restrict_ι_grading_heq A U) ψ
 
-/-- `veroneseSections_restrict_toFun_heq` with one and the same element on both sides, at the
-image open itself. -/
+/-- Corresponding triples for the graded ring of global sections of `𝒜|_U` and for the sections of
+`𝒜` over the image of `U` have the same values. -/
 theorem veroneseSections_restrict_toFun_image
     (ψ : VeroneseSections ((A.restrict U.ι).grading (⊤ : U.toScheme.Opens)) k L)
     (ψ' : VeroneseSections
@@ -230,7 +164,7 @@ theorem veroneseSections_restrict_toFun_image
 
 end Restrict
 
-/-! ### The transposed map of a twisting read over an equal base morphism -/
+/-! ### Maps over equal morphisms -/
 
 namespace Twisting
 
@@ -239,15 +173,8 @@ variable {T S : Scheme.{u}}
   {L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)}
   [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L]
 
-/-- **Two heterogeneously equal twistings over two equal base morphisms have the same transposed
-map on sections.** The target of `...RelativeProjQcohSheaf.Twisting.sectionHom` mentions the base
-morphism — the values are sections over its preimage of the open — so the two values live on two
-different terms for one open of `T`. This says they agree across any morphism between those two
-opens; all such morphisms agree, the category of opens being thin, so the morphism is an
-argument.
-
-This is what reconciles the two factorizations `g_Z ≫ Z.ι` and `g_U ≫ U.ι` of one morphism
-`T ⟶ S` in the comparison of two charts. -/
+/-- Let `g = g'` be morphisms `T ⟶ S`. Corresponding maps `ψ` over `g` and `g'` have the same values
+on sections. -/
 theorem sectionHom_heq {g g' : T ⟶ S} (hg : g = g') (χ : Twisting g A d L)
     (χ' : Twisting g' A d L) (hχ : HEq χ χ') (i : ℤ)
     (W : (Opens S.toRingedSpace.carrier)ᵒᵖ) (x : (A.piece (i * d)).val.obj W)
@@ -257,24 +184,20 @@ theorem sectionHom_heq {g g' : T ⟶ S} (hg : g = g') (χ : Twisting g A d L)
   subst hg
   obtain rfl := eq_of_heq hχ
   refine Eq.trans ?_ (congrArg
-    (fun r => ((laurent L).piece i).val.restrictₛₗ r (χ.sectionHom i W x))
+    (fun r ↦ ((laurent L).piece i).val.restrictₛₗ r (χ.sectionHom i W x))
     (Subsingleton.elim (𝟙 ((opensMap (ringedSpaceHom g)).op.obj W)) e))
   exact (restrictₛₗ_id_apply ((laurent L).piece i).val (χ.sectionHom i W x)).symm
 
 end Twisting
 
-/-! ### The chart-wise transposed map -/
+/-! ### The map for the restriction to an open -/
 
 section Chart
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (V : S.Opens) {k : ℕ} {T : Scheme.{u}}
   (gV : T ⟶ V.toScheme) {L : T.Modules} [DCAG.Ample.IsInvertibleModule T L]
 
-/-- **The transposed map of the chart-wise class of a quadruple**, named: the map `ψ` of a
-quadruple for `A` over a morphism factoring as `g_V ≫ V.ι : T ⟶ V ⟶ S`, base-changed along `V.ι`
-by [Stacks, Tag 01NT] and then transported along the inverse comparison of the two spellings of
-the restriction. This is the twisting of `...RelativeProjQcohSheaf.Fd.chartClass`, by
-`...RelativeProjQcohSheaf.Fd.chartClass_mk`. -/
+/-- Let `χ` be a map for `𝒜` over `T ⟶ V ⟶ S`. This is the map for the restriction `𝒜|_V`. -/
 def chartTwisting (χ : Twisting (gV ≫ V.ι) (situationAlgebra A) (k : ℤ) L) :
     Twisting gV (situationAlgebra (A.restrict V.ι)) (k : ℤ) L :=
   Twisting.algebraTransport
@@ -282,9 +205,8 @@ def chartTwisting (χ : Twisting (gV ≫ V.ι) (situationAlgebra A) (k : ℤ) L)
       (isIso_restrictPullbackUnitalHom_app_forall A V.ι))
     (χ.baseChangeDown V.ι gV (situationAlgebra A) (k : ℤ))
 
-/-- `...RelativeProjQcohSheaf.veroneseSections_chartTwisting` at the named chart-wise transposed
-map: the Veronese family of a chart-wise class, evaluated on a homogeneous global section of
-`A|_V`, is the original quadruple's transposed map over the open `V.ι ''ᵁ ⊤` of the base. -/
+/-- The triple of the map for the restriction `𝒜|_V` sends an element `a` of degree `n d` to the
+image of `a` under `χ`, under the isomorphism of the two descriptions of `L^{⊗n}`. -/
 theorem veroneseSections_chartTwisting'
     (χ : Twisting (gV ≫ V.ι) (situationAlgebra A) (k : ℤ) L) (n : ℕ)
     (a : (A.restrict V.ι).grading (⊤ : V.toScheme.Opens) (n * k))
@@ -301,7 +223,7 @@ theorem veroneseSections_chartTwisting'
 
 end Chart
 
-/-! ### The chart-wise Veronese families at two nested opens -/
+/-! ### The comparison for two opens -/
 
 section Comap
 
@@ -309,18 +231,27 @@ variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) {Z U : S.Opens} {k : ℕ} {
   (gZ : T ⟶ Z.toScheme) (gU : T ⟶ U.toScheme) {L : T.Modules}
   [DCAG.Ample.IsInvertibleModule T L]
 
-/-- **The computational core: the chart-wise Veronese family at `Z`, on a restricted section, is
-the chart-wise Veronese family at `U`.** Let `g_Z ≫ Z.ι = g_U ≫ U.ι` be two factorizations of one
-morphism `T ⟶ S` and let `χ_U`, `χ_Z` be heterogeneously equal twistings over them. Then the
-Veronese family of the chart-wise class at `Z` evaluated on a homogeneous global section of `A|_Z`
-which is the restriction of one of `A|_U` agrees with the Veronese family of the chart-wise class
-at `U` evaluated on the latter.
+/-- Let `g = g'` be morphisms `T ⟶ S` and let `χ`, `χ'` be corresponding maps over them. The value
+of `χ'` on the restriction of a section `a` is the restriction of the value of `χ` on `a`. -/
+private theorem sectionHom_resPiece_of_heq {g g' : T ⟶ S} (hg : g = g')
+    (χ : Twisting g (situationAlgebra A) (k : ℤ) L)
+    (χ' : Twisting g' (situationAlgebra A) (k : ℤ) L) (hχ : HEq χ χ') (n : ℕ)
+    {W W' : S.Opens} (h : W' ≤ W) (a : A.sectionPieces W (n * k)) :
+    χ'.sectionHom (n : ℤ) (op W') (A.resPiece h (n * k) a)
+      = ((laurent L).piece (n : ℤ)).val.restrictₛₗ
+          (eqToHom (congrArg (fun w : T ⟶ S ↦ ((opensMap (ringedSpaceHom w)).op.obj (op W')
+            : (Opens T.toRingedSpace.carrier)ᵒᵖ)) hg))
+          (((laurent L).piece (n : ℤ)).val.restrictₛₗ
+            ((opensMap (ringedSpaceHom g)).op.map (homOfLE h).op)
+            (χ.sectionHom (n : ℤ) (op W) a)) :=
+  (Twisting.sectionHom_heq hg χ χ' hχ (n : ℤ) (op W') (A.resPiece h (n * k) a) _).trans
+    (congrArg (fun z ↦ ((laurent L).piece (n : ℤ)).val.restrictₛₗ _ z)
+      (sectionHom_resPiece A χ n h a))
 
-Three inputs. `veroneseSections_chartTwisting'` computes both sides as the transposed map of the
-twisting over the image opens; `...RelativeProjQcohSheaf.sectionHom_resPiece` moves the
-restriction of the graded ring of sections past the transposed map; and `Twisting.sectionHom_heq`
-reconciles the two factorizations. What is left is three restriction maps on `T` composing to a
-fourth, and all four agree because the category of opens is thin. -/
+/-- Let the image of `Z` in `S` be contained in that of `U` and let a map for `𝒜` be given over a
+morphism `T ⟶ S` that factors through `Z` and `U`. If a homogeneous element `b` for `Z` is the
+restriction of an element `a` for `U`, then the triple for `𝒜|_Z` has on `b` the value of the triple
+for `𝒜|_U` on `a`. -/
 theorem veroneseSections_chartTwisting_toFun_res
     (hZU : Z.ι ''ᵁ (⊤ : Opens Z.toScheme.toRingedSpace.carrier)
       ≤ U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier))
@@ -334,47 +265,31 @@ theorem veroneseSections_chartTwisting_toFun_res
           ((a : (A.restrict U.ι).sectionRing (⊤ : U.toScheme.Opens)) (n * k))) :
     (veroneseSections (chartTwisting A Z gZ χZ)).toFun n b
       = (veroneseSections (chartTwisting A U gU χU)).toFun n a := by
-  set a' := (a : (A.restrict U.ι).sectionRing (⊤ : U.toScheme.Opens)) (n * k) with ha'
-  set X := χU.sectionHom (n : ℤ)
-    (op (U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier))) a' with hX
-  set eZ := (homOfLE (top_le_preimage_image_top (V := Z) (gV := gZ))).op with heZ
-  set eU := (homOfLE (top_le_preimage_image_top (V := U) (gV := gU))).op with heU
-  set mU := (opensMap (ringedSpaceHom (gU ≫ U.ι))).op.map (homOfLE hZU).op with hmU
-  set e₁ := eqToHom (congrArg
-    (fun w : T ⟶ S => ((opensMap (ringedSpaceHom w)).op.obj
-      (op (Z.ι ''ᵁ (⊤ : Opens Z.toScheme.toRingedSpace.carrier)))
-        : (Opens T.toRingedSpace.carrier)ᵒᵖ)) hbase) with he₁
-  have hZcomp : χZ.sectionHom (n : ℤ)
-        (op (Z.ι ''ᵁ (⊤ : Opens Z.toScheme.toRingedSpace.carrier)))
-        (A.resPiece hZU (n * k) a')
-      = ((laurent L).piece (n : ℤ)).val.restrictₛₗ e₁
-          (((laurent L).piece (n : ℤ)).val.restrictₛₗ mU X) :=
-    (Twisting.sectionHom_heq hbase χU χZ hχ (n : ℤ)
-          (op (Z.ι ''ᵁ (⊤ : Opens Z.toScheme.toRingedSpace.carrier)))
-          (A.resPiece hZU (n * k) a') e₁).trans
-      (congrArg (fun z => ((laurent L).piece (n : ℤ)).val.restrictₛₗ e₁ z)
-        (sectionHom_resPiece A χU n hZU a'))
+  set eZ := (homOfLE (top_le_preimage_image_top (V := Z) (gV := gZ))).op
+  set eU := (homOfLE (top_le_preimage_image_top (V := U) (gV := gU))).op
+  let mU := (opensMap (ringedSpaceHom (gU ≫ U.ι))).op.map (homOfLE hZU).op
+  let e₁ := eqToHom (congrArg (fun w : T ⟶ S ↦ ((opensMap (ringedSpaceHom w)).op.obj
+    (op (Z.ι ''ᵁ (⊤ : Opens Z.toScheme.toRingedSpace.carrier)))
+      : (Opens T.toRingedSpace.carrier)ᵒᵖ)) hbase)
   refine Eq.trans (veroneseSections_chartTwisting' A Z gZ χZ n b eZ) ?_
   refine Eq.trans ?_ (veroneseSections_chartTwisting' A U gU χU n a eU).symm
-  refine congrArg (fun z => (powCompare L n).inv.app ⊤ z) ?_
+  refine congrArg (fun z ↦ (powCompare L n).inv.app ⊤ z) ?_
   refine Eq.trans (congrArg
-    (fun y => ((laurent L).piece (n : ℤ)).val.restrictₛₗ eZ
+    (fun y ↦ ((laurent L).piece (n : ℤ)).val.restrictₛₗ eZ
       (χZ.sectionHom (n : ℤ)
         (op (Z.ι ''ᵁ (⊤ : Opens Z.toScheme.toRingedSpace.carrier))) y)) hab) ?_
   refine Eq.trans (congrArg
-    (fun z => ((laurent L).piece (n : ℤ)).val.restrictₛₗ eZ z) hZcomp) ?_
+    (fun z ↦ ((laurent L).piece (n : ℤ)).val.restrictₛₗ eZ z)
+    (sectionHom_resPiece_of_heq A hbase χU χZ hχ n hZU _)) ?_
   refine Eq.trans
     (PresheafOfModules.map_comp_apply ((laurent L).piece (n : ℤ)).val e₁ eZ _).symm ?_
   refine Eq.trans
-    (PresheafOfModules.map_comp_apply ((laurent L).piece (n : ℤ)).val mU (e₁ ≫ eZ) X).symm ?_
-  exact congrArg (fun r => ((laurent L).piece (n : ℤ)).val.restrictₛₗ r X)
+    (PresheafOfModules.map_comp_apply ((laurent L).piece (n : ℤ)).val mU (e₁ ≫ eZ) _).symm ?_
+  exact congrArg (fun r ↦ ((laurent L).piece (n : ℤ)).val.restrictₛₗ r _)
     (Subsingleton.elim _ eU)
 
-/-- **The chart-wise Veronese family at `Z` on the restriction of a section, paired with the
-section.** `veroneseSections_chartTwisting_toFun_res` with the element of `𝒜(Z.ι ''ᵁ ⊤)` taken to
-be the image of the one of `𝒜(U.ι ''ᵁ ⊤)` under the restriction `A.res`, whose degreewise
-description is `...SheafGradedAlgebra.resRingHom_apply`. Its own declaration for the reason
-`veroneseSections_restrict_toFun_image` is. -/
+/-- Under the same hypotheses, the triple for `𝒜|_Z` has on the restriction of an element `y` the
+value of the triple for `𝒜|_U` on `y`. -/
 theorem veroneseSections_chartTwisting_toFun_comap
     (hZU : Z.ι ''ᵁ (⊤ : Opens Z.toScheme.toRingedSpace.carrier)
       ≤ U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier))
@@ -390,7 +305,8 @@ theorem veroneseSections_chartTwisting_toFun_comap
     (A.resRingHom_apply hZU
       (y : A.sectionRing (U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier))) (n * k))
 
-/-- **`chartVeronese_eq_comap` degreewise, at the image opens.** -/
+/-- Under the same hypotheses, the components of the triple for the sections of `𝒜` over the image
+of `U` are the composites of those for the image of `Z` with the restriction. -/
 theorem chartVeronese_image_toFun_eq_comap_toFun
     (hZU : Z.ι ''ᵁ (⊤ : Opens Z.toScheme.toRingedSpace.carrier)
       ≤ U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier))
@@ -410,9 +326,8 @@ theorem chartVeronese_image_toFun_eq_comap_toFun
       (veroneseSections_chartTwisting_toFun_comap A gZ gU hZU hbase χU χZ hχ n y).symm).trans
     (veroneseSections_restrict_toFun_image A Z L _ ψZ hψZ n _)
 
-/-- **`chartVeronese_eq_comap` degreewise.** Split off as its own declaration: the degreewise
-identity and the extensionality each carry their own comparison of the two spellings of a
-grading, and together they exceed the heartbeat budget of one declaration. -/
+/-- Let `Z' ⊆ U'` be the images of `Z` and `U` in `S`. Under the same hypotheses, the components of
+the triple for `𝒜(U')` are the composites of those for `𝒜(Z')` with the restriction. -/
 theorem chartVeronese_toFun_eq_comap_toFun {Z' U' : S.Opens}
     (hZ' : Z.ι ''ᵁ (⊤ : Opens Z.toScheme.toRingedSpace.carrier) = Z')
     (hU' : U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier) = U') (hZU : Z' ≤ U')
@@ -428,13 +343,9 @@ theorem chartVeronese_toFun_eq_comap_toFun {Z' U' : S.Opens}
   subst hU'
   exact chartVeronese_image_toFun_eq_comap_toFun A gZ gU hZU hbase χU χZ hχ ψZ ψU hψZ hψU n y
 
-/-- **The Veronese family of the chart-wise class at `U` is `comapVeronese` of the one at `Z`.**
-For `Z' ≤ U'` the images of the two opens, two factorizations `g_Z ≫ Z.ι = g_U ≫ U.ι` of one
-morphism `T ⟶ S`, and heterogeneously equal twistings `χ_U`, `χ_Z` over them, the Veronese
-families of the chart-wise classes at `Z` and at `U`, read at the gradings `𝒜(Z')` and `𝒜(U')` of
-homogeneous sections, are related by `...ProjChartGradedClassifying.comapVeronese` along the
-restriction `𝒜(U') → 𝒜(Z')`. The opens `Z'`, `U'` are given together with the equalities
-`Z.ι ''ᵁ ⊤ = Z'` and `U.ι ''ᵁ ⊤ = U'`. -/
+/-- Let `Z' ⊆ U'` be the images of `Z` and `U` in `S` and let a map for `𝒜` be given over a morphism
+`T ⟶ S` that factors through `Z` and `U`. The triple for `𝒜(U')` is the composite of the triple for
+`𝒜(Z')` with the restriction `𝒜(U') ⟶ 𝒜(Z')`. -/
 theorem chartVeronese_eq_comap {Z' U' : S.Opens}
     (hZ' : Z.ι ''ᵁ (⊤ : Opens Z.toScheme.toRingedSpace.carrier) = Z')
     (hU' : U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier) = U') (hZU : Z' ≤ U')
@@ -445,13 +356,12 @@ theorem chartVeronese_eq_comap {Z' U' : S.Opens}
     (hψZ : HEq (veroneseSections (chartTwisting A Z gZ χZ)) ψZ)
     (hψU : HEq (veroneseSections (chartTwisting A U gU χU)) ψU) :
     ψU = ProjChartGradedClassifying.comapVeronese (A.res hZU) ψZ :=
-  veroneseSections_ext fun n y =>
+  veroneseSections_ext fun n y ↦
     chartVeronese_toFun_eq_comap_toFun A gZ gU hZ' hU' hZU hbase χU χZ hχ ψZ ψU hψZ hψU n y
 
-/-- For `Z ≤ U` opens of the base, two factorizations `g_Z ≫ Z.ι = g_U ≫ U.ι` of one morphism
-`T ⟶ S` and heterogeneously equal twistings over them, a Veronese family `ψ_Z` for `𝒜(Z)`
-heterogeneously equal to the one of the chart-wise class at `Z` determines the one of the
-chart-wise class at `U`: it is `comapVeronese` of `ψ_Z` along the restriction `𝒜(U) → 𝒜(Z)`. -/
+/-- Let `Z ⊆ U` be opens of `S` and let a map for `𝒜` be given over a morphism `T ⟶ S` that factors
+through `Z` and `U`. The triple for `𝒜|_U` is the composite of the triple for `𝒜(Z)` with the
+restriction `𝒜(U) ⟶ 𝒜(Z)`. -/
 theorem heq_comapVeronese_chartTwisting (hZU : Z ≤ U) (hbase : gU ≫ U.ι = gZ ≫ Z.ι)
     (χU : Twisting (gU ≫ U.ι) (situationAlgebra A) (k : ℤ) L)
     (χZ : Twisting (gZ ≫ Z.ι) (situationAlgebra A) (k : ℤ) L) (hχ : HEq χU χZ)

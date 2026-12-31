@@ -2,99 +2,57 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistTensor/MultiplicationAssociativity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
+public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafWorldBridge
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.Basic
+public import SchemeTheory.Descent.FpqcQuasiFinite
+public import SchemeTheory.Descent.SchemeProperty.FpqcLocal
+public import SchemeTheory.Descent.SurjectiveEtaleDescent
+public import SchemeTheory.EtaleCohomology.Topologies.SmallEtaleGlobalFunctions
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.ChosenEtaleSite
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
 
 /-!
-# The canonical twist multiplication on `Proj S` is associative
+# The multiplication of the twists on `Proj S` is associative
 
-Let `S` be a graded ring and `X = Proj S`. For every pair of integers `a`, `b` there is the
-canonical multiplication map
-
-`𝒪_X(a) ⊗_{𝒪_X} 𝒪_X(b) ⟶ 𝒪_X(a + b)`
-
-of `DCAG.AlgebraicGeometry.ProjInvertibleLocus.twistMultiplicationMap`. This file proves that
-these maps are *associative*, as an equality of morphisms of sheaves of modules out of the
-twice-iterated tensor product `(𝒪(a) ⊗ 𝒪(b)) ⊗ 𝒪(c)`.
+Let `S` be a graded ring and `X = Proj S`.  The multiplication maps `𝒪(a) ⊗ 𝒪(b) ⟶ 𝒪(a + b)`
+are given on local sections by the product of the values at each point.  This product is
+associative.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.TwistTensor.projStructureRing` and
-  `DCAG.AlgebraicGeometry.TwistTensor.monoidalCategoryProj`: the structure sheaf of `Proj S`
-  read as a sheaf of rings at the `CategoryTheory.Sheaf.toRingCat` spelling, and the monoidal
-  structure of Tag 01CA named at that spelling so that instance search finds it there.
-* `DCAG.AlgebraicGeometry.TwistTensor.twist`,
-  `DCAG.AlgebraicGeometry.TwistTensor.twistTensorObj` and
-  `DCAG.AlgebraicGeometry.TwistTensor.twistMul`: `twistingSheaf`, the tensor product of two
-  twists in the tensor-bifunctor spelling, and `twistMultiplicationMap` **retyped** at those.
-  Nothing new is defined: the bodies are the existing declarations.
-* `DCAG.AlgebraicGeometry.TwistTensor.mulSection`: **the product of two local sections** of
-  `𝒪(a)` and `𝒪(b)`, as a local section of `𝒪(a + b)` — the image of their pure tensor under
-  the multiplication map.
+* `DCAG.AlgebraicGeometry.TwistTensor.projStructureRing`: the structure sheaf of `Proj S`, as a
+  sheaf of rings.
+* `DCAG.AlgebraicGeometry.TwistTensor.monoidalCategoryProj`: the monoidal category of sheaves of
+  modules over it.
+* `DCAG.AlgebraicGeometry.TwistTensor.twist`, `DCAG.AlgebraicGeometry.TwistTensor.twistMul`: the
+  twists and their multiplication, in this category.
+* `DCAG.AlgebraicGeometry.TwistTensor.mulSection`: the product of a section of `𝒪(a)` and a section
+  of `𝒪(b)`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TwistTensor.mulSection_apply` and
-  `DCAG.AlgebraicGeometry.TwistTensor.mulSection_assoc`: the product of two local sections
-  multiplies their values at each point, and is associative up to the transport along
-  `a + b + c = a + (b + c)`.
+* `DCAG.AlgebraicGeometry.TwistTensor.mulSection_apply`: the values of the product.
+* `DCAG.AlgebraicGeometry.TwistTensor.mulSection_assoc`: the product is associative.
 
 ## Implementation notes
 
-**The spelling bridge, and how it is crossed.** `twistMultiplicationMap` has source
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf (Proj 𝒮).toRingedSpace`, while the
-tensor product whose associator and whiskerings have pure-tensor formulas — and for which an
-extensionality principle for a twice-iterated product exists — is
-`DCAG.SheafOfModules.Tensor.sheafTensor`, the one underlying
-`DCAG.TensorSheafWorld.monoidalCategory`. **The two are definitionally equal**, and the crossing
-is made exactly once, in the body of `twistMul`, by `:=`, which tolerates defeq.
-
-**Why the crossing is made there and nowhere else.** `twistMul` is typed with source
-`twistTensorObj`, the *bifunctor* spelling, rather than with the notation `⊗`. That is not
-cosmetic. The hypothesis of `PresheafOfModules.tensorSheaf_hom_ext₂` is stated in the bifunctor
-spelling, so every proof step below matches the goal it produces by delta-reduction alone. Had
-`twistMul` been typed at `⊗`, each step would instead have had to unify `⊗` against the bifunctor
-value *inside* a term containing an iterated tensor product of sections — and unfolding `⊗` means
-unfolding `monoidalCategoryProj`, `DCAG.TensorSheafWorld.monoidalCategory` and
-`DCAG.SheafOfModules.Strict.monoidalCategory` in a deep position, where the elaborator exhausts
-its recursion depth on the right-hand composite. The same consideration is why
-`projStructureRing` is a `def` and not an `abbrev` — it has to be a `DiscrTree` key of its own
-for `monoidalCategoryProj` to be found at it — and why `DCAG.SheafOfModules.OnSpace.monoidal`
-is *not* used even though its tensor product is the one `twistMultiplicationMap` is stated over:
-no twice-iterated extensionality principle exists in that spelling, and transporting one into it
-is this same crossing in a deep position.
-
-**The computation is carried out on sections.** The whole arithmetic content is
-`mulSection_assoc`, an equality between *sections* in which no composite of morphisms and no
-tensor product appears; it is proved pointwise, where a section of `𝒪(d)` over `U` is a dependent
-function on the points of `U` (`AlgebraicGeometry.ProjectiveSpectrum.Proj.moduleSections` is a
-`Submodule` of a function type), so `twist_section_ext` is a `Subtype.ext`, the two values are
-`(s(x) * t(x)) * u(x)` and `s(x) * (t(x) * u(x))` in the homogeneous localization at `x` by
-`mulSection_apply`, and `mul_assoc` finishes. `twistMul_assoc` then only has to recognise both
-composites as iterated `mulSection`s, which is four applications of the section formulas of
-Tag 01CA, in the shape of `DCAG.TensorSheafWorld.mulSheaf_assoc`, the same statement for a
-sheaf of graded algebras.
-
-**No `rw` crosses a spelling.** `twistMul_assoc_inv` and `twistMul_assoc_of` are given in term
-mode for the reason recorded in `TensorSheafWorldBridge`: a rewrite whose motive spans the two
-spellings of the tensor product is not type-correct at `implicit` transparency, and `rw` reports a
-missing pattern rather than the cause. `twistMul_assoc_of` instead `subst`s the degree equation,
-after which the two `eqToHom`s are identified by proof irrelevance.
+`projStructureRing` is a definition and not an abbreviation, so that instance search finds
+`monoidalCategoryProj`.  Its tensor product is by definition the source of
+`DCAG.AlgebraicGeometry.ProjInvertibleLocus.twistMultiplicationMap`.
 
 ## References
 
-* [Stacks Project, Tag 01MO](https://stacks.math.columbia.edu/tag/01MO) — the twists of the
-  structure sheaf on `Proj S` and the canonical maps between them.
-* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA) — the tensor product of
-  sheaves of modules.
-* [Stacks Project, Tag 01MU](https://stacks.math.columbia.edu/tag/01MU) — the open on which the
-  multiplication maps are isomorphisms.
+* [Stacks Project, Tag 01MO](https://stacks.math.columbia.edu/tag/01MO)
+* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
+* [Stacks Project, Tag 01MU](https://stacks.math.columbia.edu/tag/01MU)
 -/
 
 @[expose] public noncomputable section
@@ -115,21 +73,15 @@ variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClas
 
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
-/-! ### The monoidal structure, named at the spelling the twists use -/
-
-/-- The site of `Proj S`: the open-cover topology on its opens. -/
+/-- The topology of open covers on the opens of `Proj S`. -/
 abbrev projSite : GrothendieckTopology (Opens (ProjectiveSpectrum.top 𝒮)) :=
   Opens.grothendieckTopology (ProjectiveSpectrum.top 𝒮)
 
-/-- The structure sheaf of `Proj S`, read as a sheaf of (not necessarily commutative) rings at
-the `CategoryTheory.Sheaf.toRingCat` spelling. This is a `def` rather than an `abbrev` so that
-it is a `DiscrTree` key of its own, which is what lets `monoidalCategoryProj` be found by
-instance search; see the implementation notes. -/
+/-- The structure sheaf of `Proj S`, as a sheaf of not necessarily commutative rings. -/
 def projStructureRing : Sheaf (projSite 𝒮) RingCat.{u} :=
   CategoryTheory.Sheaf.toRingCat (projSite 𝒮) (ProjectiveSpectrum.Proj.structureSheaf 𝒮)
 
-/-- The ring presheaf underlying the structure sheaf of `Proj S` is a sheaf. This is the
-hypothesis the pure-tensor formulas of Tag 01CA take. -/
+/-- The presheaf of rings underlying the structure sheaf of `Proj S` is a sheaf. -/
 theorem isSheaf_structureRingPresheaf :
     Presheaf.IsSheaf (projSite 𝒮)
       (ringPresheaf
@@ -137,81 +89,58 @@ theorem isSheaf_structureRingPresheaf :
   (CategoryTheory.Sheaf.toRingCat (projSite 𝒮)
     (ProjectiveSpectrum.Proj.structureSheaf 𝒮)).property
 
-/-- **The monoidal structure of Tag 01CA on sheaves of modules on `Proj S`**, named at the
-`projStructureRing` spelling of the structure sheaf of rings. Its tensor product is the value of
-`DCAG.SheafOfModules.Tensor.sheafTensor`, which is definitionally
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf` — the source of
-`twistMultiplicationMap`. -/
+/-- The monoidal category of sheaves of modules on `Proj S` ([Stacks, Tag 01CA]). -/
 @[instance_reducible]
 def monoidalCategoryProj : MonoidalCategory (SheafOfModules.{u} (projStructureRing 𝒮)) :=
   DCAG.TensorSheafWorld.monoidalCategory (ProjectiveSpectrum.Proj.structureSheaf 𝒮)
 
 attribute [local instance] monoidalCategoryProj
 
-/-- The `a`-th twist of the structure sheaf of `Proj S`, ascribed at the ring-sheaf spelling
-`monoidalCategoryProj` is registered at. The body is `twistingSheaf`; the ascription is the
-whole content. -/
+/-- The twist `𝒪(a)` on `Proj S`, as a sheaf of modules over `projStructureRing`. -/
 @[ega "II 2.5.10"]
 def twist (a : ℤ) : SheafOfModules.{u} (projStructureRing 𝒮) := twistingSheaf 𝒮 a
 
-/-- The tensor product of two twists, written as the value of
-`DCAG.SheafOfModules.Tensor.sheafTensor` rather than with the notation `⊗`. This is the
-spelling in which `PresheafOfModules.tensorSheaf_hom_ext₂` states its hypothesis, and typing
-`twistMul` at it — rather than at `⊗` — is what keeps the two spellings of the tensor product
-from meeting inside a large term; see the implementation notes. -/
+/-- The tensor product `𝒪(a) ⊗ 𝒪(b)`, as a value of `DCAG.SheafOfModules.Tensor.sheafTensor`. -/
 abbrev twistTensorObj (a b : ℤ) : SheafOfModules.{u} (projStructureRing 𝒮) :=
   ((DCAG.SheafOfModules.Tensor.sheafTensor (ProjectiveSpectrum.Proj.structureSheaf 𝒮)).obj
     (twist 𝒮 a)).obj (twist 𝒮 b)
 
-/-- **The canonical multiplication map `𝒪(a) ⊗ 𝒪(b) ⟶ 𝒪(a + b)`**, retyped so that its source
-is `twistTensorObj`, the tensor-bifunctor spelling of the tensor product. The body is
-`twistMultiplicationMap`; its own source,
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf`, is definitionally equal to that, and
-this is the one place the two spellings are identified. -/
+/-- The multiplication map `𝒪(a) ⊗ 𝒪(b) ⟶ 𝒪(a + b)`, as a morphism out of `twistTensorObj`. -/
 def twistMul (a b : ℤ) : twistTensorObj 𝒮 a b ⟶ twist 𝒮 (a + b) :=
   twistMultiplicationMap 𝒮 a b
 
-/-! ### Sections, pointwise -/
-
-/-- **A local section of a twist is determined by its values at the points.** The sections of
-`𝒪(d)` over `U` are a `Submodule` of the dependent functions on the points of `U`, so this is
-`Subtype.ext` together with `funext`. -/
+/-- Two sections of a twist are equal if their values at all points are. -/
 theorem twist_section_ext {d : ℤ} (U : (Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ)
     (s t : (twist 𝒮 d).val.obj U) (h : ∀ x : U.unop, s.1 x = t.1 x) : s = t :=
   Subtype.ext (funext h)
 
-/-- Transport of the twists along an equality of degrees does not change the value of a section
-at a point. -/
+/-- The isomorphism `𝒪(d) ≅ 𝒪(d')` for `d = d'` does not change the values of a section. -/
 theorem eqToHom_twist_val_app_apply {d d' : ℤ} (h : d = d')
     (U : (Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ) (s : (twist 𝒮 d).val.obj U) (x : U.unop) :
     ((eqToHom (congrArg (twist 𝒮) h)).val.app U s).1 x = s.1 x := by
-  subst h; rfl
+  subst h
+  rfl
 
-/-- A composite of morphisms of sheaves of modules, on a local section. -/
+/-- The value of a composite of morphisms of sheaves of modules on a section. -/
 theorem comp_val_app_apply {A B C : SheafOfModules.{u} (projStructureRing 𝒮)} (f : A ⟶ B)
     (g : B ⟶ C) (U : (Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ) (s : A.val.obj U) :
     (f ≫ g).val.app U s = g.val.app U (f.val.app U s) := rfl
 
-/-! ### The product of two local sections -/
-
-/-- **The product of two local sections of twists**: the image of their pure tensor under the
-multiplication map, as a local section of `𝒪(a + b)` over the same open. -/
+/-- The product of a section of `𝒪(a)` and a section of `𝒪(b)`: the image of their pure tensor in
+`𝒪(a + b)`. -/
 def mulSection (a b : ℤ) (U : (Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ)
     (s : (twist 𝒮 a).val.obj U) (t : (twist 𝒮 b).val.obj U) : (twist 𝒮 (a + b)).val.obj U :=
   (twistMul 𝒮 a b).val.app U
     ((tensorSheafUnit (twist 𝒮 a) (twist 𝒮 b)).app U (s ⊗ₜ t))
 
-/-- **The product of two local sections multiplies their values at each point**, in the
-homogeneous localization there. This is `twistMultiplicationMap_tmul`, read at the monoidal
-spelling of the tensor product. -/
+/-- The value of the product of two sections at a point is the product of their values. -/
 theorem mulSection_apply (a b : ℤ) (U : (Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ)
     (s : (twist 𝒮 a).val.obj U) (t : (twist 𝒮 b).val.obj U) (x : U.unop) :
     (mulSection 𝒮 a b U s t).1 x = s.1 x * t.1 x :=
   twistMultiplicationMap_tmul 𝒮 a b U.unop s t x
 
-/-- **The product of local sections of twists is associative**, modulo the transport along
-`a + b + c = a + (b + c)`. Both sides are sections of `𝒪(a + b + c)` over `U`, so this is a
-pointwise statement, and pointwise it is `mul_assoc` in the homogeneous localization. -/
+/-- The product of sections of twists is associative, up to the isomorphism
+`𝒪(a + (b + c)) ≅ 𝒪(a + b + c)`. -/
 theorem mulSection_assoc (a b c : ℤ) (U : (Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ)
     (p : (twist 𝒮 a).val.obj U) (q : (twist 𝒮 b).val.obj U)
     (r : (twist 𝒮 c).val.obj U) :
@@ -224,5 +153,3 @@ theorem mulSection_assoc (a b c : ℤ) (U : (Opens (ProjectiveSpectrum.top 𝒮)
   exact mul_assoc _ _ _
 
 end DCAG.AlgebraicGeometry.TwistTensor
-
-end

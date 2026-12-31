@@ -119,7 +119,7 @@ theorem lem_dualizing1_last_claim {z : Z} (hz : IsClosed ({z} : Set Z)) {n : ℤ
 /-- **Lemma 2.1 (2)**, by `FieldKernels.exists_isInvertible_derivedPullback_dualizingSheaf_iso`. -/
 theorem lem_dualizing2 [IsIntegral Z] :
     ∃ L : (fieldGorensteinLocus f).toScheme.Modules,
-      AlgebraicGeometry.SheafOfModules.IsInvertible (fieldGorensteinLocus f).toScheme.presheaf
+      DCAG.SheafOfModules.IsInvertible (fieldGorensteinLocus f).toScheme.presheaf
         (fieldGorensteinLocus f).toScheme.ringCatSheaf.2 L ∧
       Nonempty ((dpull (fieldGorensteinLocus f).ι).obj
           ((DerivedCategory.singleFunctor Z.Modules 0).obj (dualizingSheaf f)) ≅

@@ -2,48 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FlatCoproduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensor
 public import Preliminaries.ModulesOnSites.Colimits
 public import Preliminaries.ModulesOnSites.Flat
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Filtered
-public import Mathlib.CategoryTheory.Products.Basic
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensor
 
 /-!
-# A direct sum of flat sheaves of modules is flat
-
-Flatness of a sheaf of modules `F` over a sheaf of commutative rings `O` on a site is
-exactness of the endofunctor `· ⊗_O F` of `Mod(O)`. This file shows that an arbitrary
-direct sum of flat sheaves of modules is flat.
+# Direct sums of flat sheaves of modules
 
 ## Main results
 
-* `DCAG.SheafOfModules.FlatCoproduct.isFlat_coproduct`: an arbitrary coproduct of flat sheaves of
-  modules is
+* `DCAG.SheafOfModules.FlatCoproduct.isFlat_coproduct`: a direct sum of flat sheaves of modules is
   flat.
-* `DCAG.SheafOfModules.FlatCoproduct.isFlat_colimit`: a colimit of flat sheaves of modules along
-  any shape whose
-  colimits are exact is flat. For a filtered shape this is Stacks 05NG.
-
-## Implementation notes
-
-Flatness and the colimit argument use the native bifunctor
-`DCAG.SheafOfModules.Tensor.sheafTensor` directly, with its right-hand argument fixed.
-The monoidal closed structure supplies colimit preservation of that same tensor data;
-no comparison between duplicate fixed-factor sheaf functors is used.
-The presheaf-level compatibility lemmas below remain separate from this argument.
-
-Preservation of colimits is used in the *second* variable: it says that `· ⊗_O ·` is, as a
-functor of its right-hand argument into endofunctors of `Mod(O)`, colimit-preserving, so
-that `· ⊗_O (⨁ F i)` is the coproduct of the endofunctors `· ⊗_O F i`. A coproduct of
-exact functors is exact because coproducts in `Mod(O)` are exact: filtered colimits of
-sheaves of modules are exact (`AlgebraicGeometry.SheafOfModules.instAB5SheafOfModules`,
-Tag 03DB), and AB5 implies AB4.
+* `DCAG.SheafOfModules.FlatCoproduct.isFlat_colimit`: a colimit of flat sheaves of modules is flat
+  if colimits of its shape are exact.
 
 ## References
 
@@ -68,10 +43,8 @@ section Presheaf
 
 variable {C : Type u} [Category.{v} C]
 
-/-- The objectwise tensor product of presheaves of modules used by the definition of
-flatness agrees with the tensor product of Mathlib's monoidal structure on presheaves of
-modules: both send an object `X` of the site to `G(X) ⊗_{O(X)} F(X)`, with the same
-restriction maps, so the comparison is the identity in each degree. -/
+/-- The tensor product of presheaves of modules in the definition of flatness is that of Mathlib's
+monoidal structure. -/
 def tensorObjIso (O : Cᵒᵖ ⥤ CommRingCat.{w})
     (G F : PresheafOfModules.{w} (ringPresheaf O)) :
     PresheafOfModules.tensorObj G F ≅ G ⊗ F :=
@@ -101,24 +74,23 @@ end Presheaf
 
 section Sheaf
 
+/-- A sheaf of modules `F` is flat if and only if the functor `G ↦ G ⊗ F` is exact. -/
+lemma isFlat_iff_exactFunctor_sheafTensor
+    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
+    [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
+    (O : Sheaf J CommRingCat.{w})
+    (F : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
+    IsFlat.{v, u, w, w} (O := O) F ↔
+      exactFunctor (_root_.SheafOfModules.{w} (Tensor.ringSheaf O)) _
+        ((Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F) :=
+  Iff.rfl
+
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
   [HasWeakSheafify J AddCommGrpCat.{max u v}]
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})] in
-/-- Flatness of a sheaf of modules, restated for `DCAG.SheafOfModules.Tensor.sheafTensor`. -/
-lemma isFlat_iff_exactFunctor_sheafTensor (O : Sheaf J CommRingCat.{max u v})
-    (F : _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
-    IsFlat F ↔
-      exactFunctor (_root_.SheafOfModules.{max u v} (Tensor.ringSheaf O)) _
-        ((Tensor.sheafTensor.{u, v, max u v, max u v, max u v} O).flip.obj F) :=
-  Iff.rfl
-
-/-- `· ⊗_O ·`, viewed as a functor of its right-hand argument into endofunctors of
-`Mod(O)`, preserves colimits: colimits in a functor category are computed pointwise, and
-pointwise this is the statement that each `G ⊗_O ·` preserves colimits, which holds
-because `Mod(O)` is monoidal closed. -/
+/-- The functor `F ↦ (G ↦ G ⊗ F)` from sheaves of modules to endofunctors preserves colimits. -/
 instance preservesColimitsOfShape_sheafTensor_flip (O : Sheaf J CommRingCat.{max u v})
     (K : Type*) [Category K] :
     PreservesColimitsOfShape K
@@ -138,9 +110,8 @@ section ExactColimit
 
 variable {A : Type*} [Category* A] {I : Type*} [Category* I]
 
-/-- If colimits of shape `I` in `A` are exact, then a colimit of a diagram of exact
-endofunctors of `A` is exact. Exactness of a functor into `A` is detected pointwise, and
-the colimit of a diagram of functors is the pointwise colimit. -/
+/-- If colimits of shape `I` in `A` are exact, then a colimit of a diagram of exact endofunctors of
+`A` is exact. -/
 lemma exactFunctor_colimit [HasColimitsOfShape I A] [HasExactColimitsOfShape I A]
     (T : I ⥤ A ⥤ A) (hT : ∀ i, exactFunctor A A (T.obj i)) :
     exactFunctor A A (colimit T) := by
@@ -173,20 +144,20 @@ nested inside the search for `AB4OfSize`. -/
 omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
   [HasWeakSheafify J AddCommGrpCat.{max u v}] in
-/-- Presheaves of modules have colimits indexed by the module universe. -/
+/-- Presheaves of modules have small colimits. -/
 lemma hasColimitsOfSize_presheafOfModules (R : Sheaf J RingCat.{max u v}) :
     HasColimitsOfSize.{max u v, max u v} (PresheafOfModules.{max u v} R.obj) := by
   infer_instance
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})] in
-/-- Sheaves of modules have colimits indexed by the module universe. -/
+/-- Sheaves of modules have small colimits. -/
 lemma hasColimitsOfSize_sheafOfModules (R : Sheaf J RingCat.{max u v}) :
     HasColimitsOfSize.{max u v, max u v} (_root_.SheafOfModules.{max u v} R) :=
   let _ := hasColimitsOfSize_presheafOfModules R
   inferInstance
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})] in
-/-- Sheaves of modules have coproducts indexed by the module universe. -/
+/-- Sheaves of modules have small coproducts. -/
 lemma hasColimitsOfShape_discrete (R : Sheaf J RingCat.{max u v}) (ι : Type (max u v)) :
     HasColimitsOfShape (Discrete ι) (_root_.SheafOfModules.{max u v} R) :=
   let _ := hasColimitsOfSize_sheafOfModules R
@@ -200,8 +171,7 @@ lemma hasFiniteBiproducts_sheafOfModules (R : Sheaf J RingCat.{max u v}) :
   HasFiniteBiproducts.of_hasFiniteProducts
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})] in
-/-- Coproducts of sheaves of modules indexed by the module universe are exact: filtered
-colimits of sheaves of modules are exact (Tag 03DB) and AB5 implies AB4. -/
+/-- Small coproducts of sheaves of modules are exact. -/
 lemma hasExactColimitsOfShape_discrete (R : Sheaf J RingCat.{max u v})
     (ι : Type (max u v)) :
     HasExactColimitsOfShape (Discrete ι) (_root_.SheafOfModules.{max u v} R) := by
@@ -215,41 +185,7 @@ lemma hasExactColimitsOfShape_discrete (R : Sheaf J RingCat.{max u v})
   exact AB4OfSize.ofShape ι
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})] in
-  /-- A colimit of flat sheaves of modules along a shape with exact colimits is flat. -/
-  private theorem isFlat_colimit_of_exactColimits {O : Sheaf J CommRingCat.{max u v}}
-      {I : Type*} [Category I]
-      [HasColimitsOfShape I
-        (_root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf O))]
-      [HasExactColimitsOfShape I
-        (_root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf O))]
-      (F : I ⥤ _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf O))
-      (hF : ∀ i, IsFlat (F.obj i)) :
-      IsFlat (colimit F) := by
-    have hcol := exactFunctor_colimit
-      (F ⋙ (Tensor.sheafTensor.{u, v, max u v, max u v, max u v} O).flip)
-      fun i ↦ (isFlat_iff_exactFunctor_sheafTensor O (F.obj i)).1 (hF i)
-    have := (preservesColimitsOfShape_sheafTensor_flip O I).preservesColimit (K := F)
-    rw [isFlat_iff_exactFunctor_sheafTensor]
-    exact (exactFunctor _ _).prop_of_iso
-      (preservesColimitIso (Tensor.sheafTensor.{u, v, max u v, max u v, max u v} O).flip F).symm
-      hcol
-
-omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})] in
-/-- **A direct sum of flat sheaves of modules is flat.** -/
-@[stacks 03EU]
-theorem isFlat_coproduct {O : Sheaf J CommRingCat.{max u v}} {ι : Type (max u v)}
-    (F : ι → _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf O))
-    (hF : ∀ i, IsFlat (F i)) :
-    IsFlat (∐ F) := by
-  let _ := hasColimitsOfShape_discrete (DCAG.SheafOfModules.Tensor.ringSheaf O) ι
-  let _ := hasExactColimitsOfShape_discrete (DCAG.SheafOfModules.Tensor.ringSheaf O) ι
-  exact isFlat_colimit_of_exactColimits (Discrete.functor F) fun i ↦ hF i.as
-
-omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})] in
-/-- **A colimit of flat sheaves of modules along a shape whose colimits are exact is flat.**
-For a filtered shape the exactness hypothesis is automatic from AB5 (Tag 03DB), which is the
-form Stacks 05NG takes; the coproduct case above is the same argument at a discrete shape,
-where exactness instead comes from AB4. -/
+/-- A colimit of flat sheaves of modules along a shape whose colimits are exact is flat. -/
 theorem isFlat_colimit {O : Sheaf J CommRingCat.{max u v}} {I : Type*} [Category I]
     [HasColimitsOfShape I
       (_root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf O))]
@@ -257,8 +193,26 @@ theorem isFlat_colimit {O : Sheaf J CommRingCat.{max u v}} {I : Type*} [Category
       (_root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf O))]
     (F : I ⥤ _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf O))
     (hF : ∀ i, IsFlat (F.obj i)) :
-    IsFlat (colimit F) :=
-  isFlat_colimit_of_exactColimits F hF
+    IsFlat (colimit F) := by
+  have hcol := exactFunctor_colimit
+    (F ⋙ (Tensor.sheafTensor.{u, v, max u v, max u v, max u v} O).flip)
+    fun i ↦ (isFlat_iff_exactFunctor_sheafTensor O (F.obj i)).1 (hF i)
+  have := (preservesColimitsOfShape_sheafTensor_flip O I).preservesColimit (K := F)
+  rw [isFlat_iff_exactFunctor_sheafTensor]
+  exact (exactFunctor _ _).prop_of_iso
+    (preservesColimitIso (Tensor.sheafTensor.{u, v, max u v, max u v, max u v} O).flip F).symm
+    hcol
+
+omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})] in
+/-- A direct sum of flat sheaves of modules is flat. -/
+@[stacks 03EU]
+theorem isFlat_coproduct {O : Sheaf J CommRingCat.{max u v}} {ι : Type (max u v)}
+    (F : ι → _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf O))
+    (hF : ∀ i, IsFlat (F i)) :
+    IsFlat (∐ F) := by
+  let _ := hasColimitsOfShape_discrete (DCAG.SheafOfModules.Tensor.ringSheaf O) ι
+  let _ := hasExactColimitsOfShape_discrete (DCAG.SheafOfModules.Tensor.ringSheaf O) ι
+  exact isFlat_colimit (Discrete.functor F) fun i ↦ hF i.as
 
 end Main
 

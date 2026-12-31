@@ -2,108 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NormInvertible/TensorGenerator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.Descent.SectionUniverseLiftColimits
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.Categories.Functor.Bifunctor
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import Preliminaries.CohomologyOfSheaves.NormInvertible.Generators
-public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
 public import Preliminaries.SheavesOfModules.TensorCoherence.Basic
 
 /-!
-# The elementary tensor of two local generators
+# Tensor products of local generators
 
-Let `(X, 𝒪_X)` be a ringed space, let `L` and `M` be sheaves of `𝒪_X`-modules and let `U` be an
-open of `X`. A section `s ∈ L(U)` *generates* `L` on `U` when multiplication by `s` is a bijection
-`𝒪_X(V) → L(V)` for every `V ≤ U` (`DCAG.SheafOfModules.GeneratorSections`). This file proves
-that if `s` generates `L` on `U` and `t` generates `M` on `U`, then the image of `s ⊗ t` in the
-tensor product sheaf generates `L ⊗_{𝒪_X} M` on `U`, and that the transition unit of two such
-elementary tensors is the product of the transition units of the factors.
-
-The second statement is the multiplicativity of
-`DCAG.SheafOfModules.generatorRatioUnit` across a tensor product. It is what the norm
-construction of [Stacks, Tag 0BCY](https://stacks.math.columbia.edu/tag/0BCY) needs for the two
-clauses that its well-definedness argument does not supply: additivity of the norm on Picard
-groups, and the formula `Norm_f(f^* 𝒩) ≅ 𝒩^{⊗ d}`. In both of those the transition units of a
-tensor product have to be read off the transition units of the factors, and that is exactly
-`DCAG.SheafOfModules.generatorRatioUnit_tmulGenerator`.
-
-## Which tensor product
-
-The tensor product used is
-`((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj L).obj M`, the
-sheafification of the objectwise tensor product (Tag 01CA). It is the tensor product in which
-addition in `DCAG.SheafOfModules.PicardGroup` is defined
-(`DCAG.SheafOfModules.picardClass_tensorSheaf`), so the results below apply to Picard classes
-with no restatement and no bridging lemma.
+Let `s` and `t` be generators of sheaves of modules `L` and `M` over an open `U` of a ringed space.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.generatorEquiv` and `DCAG.SheafOfModules.generatorCoordOfLE`: the
-  trivialization of `L` on an open inside `U` given by a generator, and the coordinate of a local
-  section in that frame.
-* `DCAG.SheafOfModules.tmulGenerator`: **the elementary tensor of two local generators, as a
-  generator of the tensor product.**
-* `DCAG.SheafOfModules.tmulGeneratorHom` and `DCAG.SheafOfModules.tmulGeneratorInv`:
-  multiplication by that elementary tensor, and the pairing inverse to it, as mutually inverse
-  morphisms of sheaves of modules on the slice site at `U`.
+* `DCAG.SheafOfModules.generatorEquiv`, `DCAG.SheafOfModules.generatorCoordOfLE`: the
+  trivialization of `L` given by `s`, and the coordinate of a section.
+* `DCAG.SheafOfModules.tmulGenerator`: the generator `s ⊗ t` of `L ⊗ M` over `U`.
+* `DCAG.SheafOfModules.tmulGeneratorHom`, `DCAG.SheafOfModules.tmulGeneratorInv`: multiplication by
+  `s ⊗ t` and its inverse.
 
 ## Main results
 
-* `DCAG.SheafOfModules.isIso_tmulGeneratorHom`: multiplication by the elementary tensor is an
-  isomorphism `𝒪_U ≅ (L ⊗ M)|_U`. This is what makes `tmulGenerator` a generator.
-* `DCAG.SheafOfModules.tmulGenerator_restrict`: the elementary tensor of two generators commutes
-  with restriction.
-* `DCAG.SheafOfModules.generatorRatioUnit_tmulGenerator`: **the transition unit of two
-  elementary tensors is the product of the transition units**,
-  `[s⊗t : s'⊗t'] = [s : s'] · [t : t']`.
-
-## Implementation notes
-
-Multiplication by `s ⊗ t` is only defined over the opens inside `U`, so the isomorphism it
-induces lives on the slice site at `U` rather than on `X`. The comparison between the restriction
-of a tensor product and the tensor product of the restrictions is
-`DCAG.SheafOfModules.TensorOver.tensorOverIso`; the identity saying that it restricts along the
-sheafification unit to `DCAG.SheafOfModules.TensorOver.deltaU` is what lets the elementary
-tensors be computed through it (`tensorOverIso_hom_app_unit`).
-
-Tensor products of sheaves of modules are computed with the sealed sheafification
-`DCAG.SheafOfModules.Tensor.sheafification`, and the sheafification unit used throughout is that
-of `DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`, whose right adjoint is the plain
-forgetful functor, so that the unit lands in `(-).val`, the spelling in which the sections of the
-tensor product are read.
-
-The inverse morphism is built by descent: the pairing `(a, b) ↦ a/s · b/t` is a bilinear family on
-the objectwise tensor product, assembled by `PresheafOfModules.tensorMk`, and then extended along
-the sheafification unit by the sheafification adjunction. That both composites are the identity is
-checked on elementary tensors only — for one composite because the sections of the structure sheaf
-on the slice site are generated by `1`, for the other because a morphism out of a sheafification
-is determined by its restriction along the unit
-(`PresheafOfModules.tensorObj_hom_ext` together with the injectivity of the adjunction's
-`homEquiv`, packaged here as `sheafificationForgetAdjunction_hom_ext`).
-
-Two spelling choices are forced, because the alternatives do not elaborate. The scalars of a
-module on the slice site are written `(RU U).obj.obj A`, never `X.presheaf.obj (op A.unop.left)`:
-`DCAG.SheafOfModules.TensorSheafification.structureSheaf` is a plain `def`, so instance search
-cannot see that the two agree, and `r • z` fails to synthesize in the second spelling. Conversely
-every elementary tensor is written with its ring left to be determined by the expected type, since
-the `Module` instance over the `X.presheaf` spelling is found only through the reducible
-`structureSheafRing`. No `rw` is used in the construction of the bilinear pairing: all five of its
-fields and its naturality are term-mode, which avoids the `implicit`-transparency failure that
-`rw` meets on `(ov U L).val`.
-
-A third spelling point concerns the sections of the tensor product itself, which are a module
-over `(DCAG.SheafOfModules.Tensor.ringSheaf ⟨X.presheaf, X.IsSheaf⟩).obj.obj V`.
-`DCAG.SheafOfModules.Tensor.ringSheafSectionModule` is the instance recovering `𝒪_X(V)` as
-the scalar ring, so none is declared here. It is not *findable*, however:
-its conclusion names the scalar ring `R.obj.obj V` for a variable `R`, so instance search would
-have to solve `?R.obj =?= X.presheaf`, a projection applied to a metavariable. The four
-declarations below that multiply a section of the tensor product therefore name that instance
-locally. In the two whose *statements* multiply such a section, `tmulGenerator_smul` and
-`toTensorSheafSection_smul_tmul`, it is named by a `letI`, which inlines it, so that they are
-exactly the propositions they would have been had search succeeded.
-
-No `@[stacks]` attribute is placed: this is an ingredient of Tag 0BCY, not any clause of it.
+* `DCAG.SheafOfModules.generatorRatioUnit_tmulGenerator`: the ratio of two such generators is the
+  product of the ratios.
 
 ## References
 
@@ -155,8 +87,8 @@ theorem generatorEquiv_symm_restrict {U : Opens X.carrier}
       L.val.map (homOfLE (hW.trans hV)).op s.val :=
     (PresheafOfModules.map_comp_apply L.val (homOfLE hV).op (homOfLE hW).op s.val).symm.trans
       (PresheafOfModules.congr_map_apply L.val (Subsingleton.elim _ _) _)
-  exact (congrArg (fun z => (L.val.map (homOfLE hW).op) z) ha).trans
-    (hsmul.trans (congrArg (fun z => (X.presheaf.map (homOfLE hW).op)
+  exact (congrArg (fun z ↦ (L.val.map (homOfLE hW).op) z) ha).trans
+    (hsmul.trans (congrArg (fun z ↦ (X.presheaf.map (homOfLE hW).op)
       ((generatorEquiv s hV).symm a) • z) htrans))
 
 /-- The coordinate of a local section of `L` in the frame of a generator. -/
@@ -208,29 +140,29 @@ noncomputable def tmulPairingPre (s : GeneratorSections X L U) (t : GeneratorSec
     PresheafOfModules.tensorObj (ov U L).val (ov U M).val ⟶
       (SheafOfModules.unit (RU (X := X) U)).val :=
   PresheafOfModules.tensorMk
-    (fun A a b => generatorCoordOfLE s (leOfHom A.unop.hom) a *
+    (fun A a b ↦ generatorCoordOfLE s (leOfHom A.unop.hom) a *
       generatorCoordOfLE t (leOfHom A.unop.hom) b)
-    (fun A a a' b =>
-      (congrArg (fun z : X.presheaf.obj (op A.unop.left) =>
+    (fun A a a' b ↦
+      (congrArg (fun z : X.presheaf.obj (op A.unop.left) ↦
           z * generatorCoordOfLE t (leOfHom A.unop.hom) b)
         (generatorCoordOfLE_add s (leOfHom A.unop.hom) a a')).trans (add_mul _ _ _))
-    (fun A r a b =>
-      (congrArg (fun z : X.presheaf.obj (op A.unop.left) =>
+    (fun A r a b ↦
+      (congrArg (fun z : X.presheaf.obj (op A.unop.left) ↦
           z * generatorCoordOfLE t (leOfHom A.unop.hom) b)
         (generatorCoordOfLE_smul_coeff s (leOfHom A.unop.hom) r a)).trans (mul_assoc _ _ _))
-    (fun A a b b' =>
-      (congrArg (fun z : X.presheaf.obj (op A.unop.left) =>
+    (fun A a b b' ↦
+      (congrArg (fun z : X.presheaf.obj (op A.unop.left) ↦
           generatorCoordOfLE s (leOfHom A.unop.hom) a * z)
         (generatorCoordOfLE_add t (leOfHom A.unop.hom) b b')).trans (mul_add _ _ _))
-    (fun A r a b =>
-      (congrArg (fun z : X.presheaf.obj (op A.unop.left) =>
+    (fun A r a b ↦
+      (congrArg (fun z : X.presheaf.obj (op A.unop.left) ↦
           generatorCoordOfLE s (leOfHom A.unop.hom) a * z)
         (generatorCoordOfLE_smul_coeff t (leOfHom A.unop.hom) r b)).trans (mul_left_comm _ _ _))
-    (fun {A B} f a b =>
+    (fun {A B} f a b ↦
       (map_mul (X.presheaf.map (homOfLE (leOfHom ((Over.forget U).map f.unop))).op).hom
           (generatorCoordOfLE s (leOfHom A.unop.hom) a)
           (generatorCoordOfLE t (leOfHom A.unop.hom) b)).trans
-        (congrArg₂ (fun y z : X.presheaf.obj (op B.unop.left) => y * z)
+        (congrArg₂ (fun y z : X.presheaf.obj (op B.unop.left) ↦ y * z)
           (generatorCoordOfLE_restrict s (leOfHom A.unop.hom)
             (leOfHom ((Over.forget U).map f.unop)) a).symm
           (generatorCoordOfLE_restrict t (leOfHom A.unop.hom)
@@ -307,7 +239,7 @@ theorem tmulPairingDesc_unit (s : GeneratorSections X L U) (t : GeneratorSection
           (PresheafOfModules.tensorObj (O := OU (X := X) U) (ov U L).val (ov U M).val)).app A
             (a ⊗ₜ b)) =
       generatorCoordOfLE s (leOfHom A.unop.hom) a * generatorCoordOfLE t (leOfHom A.unop.hom) b :=
-  (PresheafOfModules.hom_congr_apply' (unit_comp_tmulPairingDesc s t) A (a ⊗ₜ b)).trans
+  (PresheafOfModules.hom_congr_apply (unit_comp_tmulPairingDesc s t) A (a ⊗ₜ b)).trans
     (tmulPairingPre_tmul s t A a b)
 
 /-! ### The elementary tensor of two generators -/
@@ -337,9 +269,9 @@ noncomputable def tmulGeneratorSections (s : GeneratorSections X L U)
     (t : GeneratorSections X M U) :
     (ov U (((Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj L).obj M)).sections :=
   PresheafOfModules.sectionsMk
-    (fun A => (((Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj L).obj M).val.map
+    (fun A ↦ (((Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj L).obj M).val.map
       (homOfLE (leOfHom A.unop.hom)).op (tmulGeneratorVal s t))
-    (fun {A _} f =>
+    (fun {A _} f ↦
       (PresheafOfModules.map_comp_apply
             (((Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj L).obj M).val
             (homOfLE (leOfHom A.unop.hom)).op
@@ -380,7 +312,7 @@ theorem tensorOverIso_hom_app_unit (A : (Over U)ᵒᵖ)
           (PresheafOfModules.tensorObj (O := OU (X := X) U) (ov U L).val (ov U M).val)).app A
             (a ⊗ₜ b)) =
       toTensorSheafSection X L M (op A.unop.left) (a ⊗ₜ b) :=
-  (PresheafOfModules.hom_congr_apply'
+  (PresheafOfModules.hom_congr_apply
       (sheafificationForgetAdjunction_unit_comp_homEquiv_symm_val _ (deltaU (X := X) U L M)) A
       (a ⊗ₜ b)).trans
     (Tensor.sheafificationForgetAdjunction_unit_app_app_apply ⟨X.presheaf, X.IsSheaf⟩
@@ -397,7 +329,7 @@ theorem tensorOverIso_inv_app_toTensorSheafSection (A : (Over U)ᵒᵖ)
           (a ⊗ₜ b) :=
   (congrArg ((tensorOverIso (X := X) U L M).inv.val.app A)
       (tensorOverIso_hom_app_unit (U := U) A a b).symm).trans
-    (PresheafOfModules.hom_congr_apply'
+    (PresheafOfModules.hom_congr_apply
       (congrArg SheafOfModules.Hom.val (tensorOverIso (X := X) U L M).hom_inv_id) A _)
 
 /-- The pairing `tmulGeneratorInv` sends `a ⊗ b` to the product of the coordinates of `a` and
@@ -459,7 +391,7 @@ theorem tmulGeneratorHom_app_inv_app (s : GeneratorSections X L U)
   (congrArg ((tmulGeneratorHom s t).val.app A) (tmulGeneratorInv_app s t A a b)).trans
     ((tmulGeneratorHom_app s t A _).trans
       ((congrArg (fun z : (((Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj L).obj
-              M).val.obj (op A.unop.left) =>
+              M).val.obj (op A.unop.left) ↦
             (generatorCoordOfLE s (leOfHom A.unop.hom) a *
               generatorCoordOfLE t (leOfHom A.unop.hom) b) • z)
           (tmulGeneratorVal_restrict s t (leOfHom A.unop.hom))).trans
@@ -473,7 +405,7 @@ theorem tmulGeneratorInv_app_sections (s : GeneratorSections X L U)
   (congrArg ((tmulGeneratorInv s t).val.app A)
       (tmulGeneratorVal_restrict s t (leOfHom A.unop.hom))).trans
     ((tmulGeneratorInv_app s t A _ _).trans
-      ((congrArg₂ (fun y z : X.presheaf.obj (op A.unop.left) => y * z)
+      ((congrArg₂ (fun y z : X.presheaf.obj (op A.unop.left) ↦ y * z)
           (generatorCoordOfLE_generator s (leOfHom A.unop.hom))
           (generatorCoordOfLE_generator t (leOfHom A.unop.hom))).trans (one_mul 1)))
 
@@ -494,22 +426,22 @@ theorem tmulGeneratorInv_comp_hom (s : GeneratorSections X L U)
       𝟙 (ov U (((Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj L).obj M)) := by
   refine (Iso.cancel_iso_hom_left (tensorOverIso (X := X) U L M) _ _).mp
     ((sheafificationForgetAdjunction_hom_ext _
-      (PresheafOfModules.tensorObj_hom_ext fun A a b => ?_)).trans (Category.comp_id _).symm)
+      (PresheafOfModules.tensorObj_hom_ext fun A a b ↦ ?_)).trans (Category.comp_id _).symm)
   have hw := tensorOverIso_hom_app_unit (U := U) (L := L) (M := M) A a b
-  exact (congrArg (fun z => (tmulGeneratorHom s t).val.app A
+  exact (congrArg (fun z ↦ (tmulGeneratorHom s t).val.app A
       ((tmulGeneratorInv s t).val.app A z)) hw).trans
     ((tmulGeneratorHom_app_inv_app s t A a b).trans hw.symm)
 
-/-- **Multiplication by the elementary tensor of two generators is an isomorphism** between the
+/-- Multiplication by the elementary tensor of two generators is an isomorphism between the
 structure sheaf and the tensor product, on the slice site at `U`. -/
 theorem isIso_tmulGeneratorHom (s : GeneratorSections X L U) (t : GeneratorSections X M U) :
     IsIso (tmulGeneratorHom s t) :=
   ⟨tmulGeneratorInv s t, tmulGeneratorHom_comp_inv s t, tmulGeneratorInv_comp_hom s t⟩
 
-/-- **The elementary tensor of two local generators generates the tensor product.** -/
+/-- The elementary tensor of two local generators generates the tensor product. -/
 noncomputable def tmulGenerator (s : GeneratorSections X L U) (t : GeneratorSections X M U) :
     GeneratorSections X (((Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj L).obj M) U := by
-  refine ⟨tmulGeneratorVal s t, fun V h => ?_⟩
+  refine ⟨tmulGeneratorVal s t, fun V h ↦ ?_⟩
   have := isIso_tmulGeneratorHom s t
   exact ConcreteCategory.bijective_of_isIso
     ((SheafOfModules.forget (RU (X := X) U) ⋙
@@ -522,7 +454,7 @@ theorem tmulGenerator_val (s : GeneratorSections X L U) (t : GeneratorSections X
     (tmulGenerator s t).val = toTensorSheafSection X L M (op U) (s.val ⊗ₜ t.val) :=
   rfl
 
-/-- **The elementary tensor of two generators commutes with restriction.** -/
+/-- The elementary tensor of two generators commutes with restriction. -/
 theorem tmulGenerator_restrict (s : GeneratorSections X L U) (t : GeneratorSections X M U)
     {V : Opens X.carrier} (h : V ≤ U) :
     generatorRestrict (((Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj L).obj M) h
@@ -541,8 +473,8 @@ theorem tmulGenerator_smul (s s' : GeneratorSections X L U) (t t' : GeneratorSec
   rw [hs, ht]
   exact toTensorSheafSection_smul_tmul_smul U c d s.val t.val
 
-/-- **Multiplicativity of the generator ratio across a tensor product**: the transition unit of
-two elementary tensors of generators is the product of the transition units of the factors. -/
+/-- Multiplicativity of the generator ratio across a tensor product: the transition unit of two
+elementary tensors of generators is the product of the transition units of the factors. -/
 theorem generatorRatioUnit_tmulGenerator (s s' : GeneratorSections X L U)
     (t t' : GeneratorSections X M U) :
     generatorRatioUnit (((Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj L).obj M) U
@@ -556,8 +488,8 @@ theorem generatorRatioUnit_tmulGenerator (s s' : GeneratorSections X L U)
     (generatorRatioUnit L U s s' * generatorRatioUnit M U t t') ?_
   refine (tmulGenerator_smul s s' t t' (generatorRatio L U s s') (generatorRatio M U t t')
     (generatorRatio_spec L U s s') (generatorRatio_spec M U t t')).trans ?_
-  exact congrArg (fun c : X.presheaf.obj (op U) => c • (tmulGenerator s t).val)
-    (congrArg₂ (fun y z : X.presheaf.obj (op U) => y * z)
+  exact congrArg (fun c : X.presheaf.obj (op U) ↦ c • (tmulGenerator s t).val)
+    (congrArg₂ (fun y z : X.presheaf.obj (op U) ↦ y * z)
       (generatorRatioUnit_val L U s s').symm (generatorRatioUnit_val M U t t').symm)
 
 end DCAG.SheafOfModules

@@ -2,102 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MeromorphicGenericPointDecomposition/Local.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Stalk
-public import Mathlib.AlgebraicGeometry.Restrict
-public import Mathlib.RingTheory.Localization.FractionRing
-public import Mathlib.Topology.Sheaves.CommRingCat
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
-public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
-public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
-public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
-public import Mathlib.Topology.Sheaves.Presheaf
-public import Mathlib.Topology.Sheaves.Sheafify
-public import Mathlib.Algebra.Category.Ring.FilteredColimits
-public import Mathlib.Algebra.Category.Ring.Limits
-public import SchemeTheory.MorphismsOfSchemes.Normalization.Affine
-public import SchemeTheory.MorphismsOfSchemes.Normalization.GenericPoints
-public import Mathlib.CategoryTheory.Presentable.Directed
-public import Mathlib.FieldTheory.CardinalEmb
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
-public import Mathlib.FieldTheory.SeparableDegree
-public import Mathlib.RingTheory.Adjoin.Field
-public import Mathlib.RingTheory.Etale.QuasiFinite
-public import Mathlib.RingTheory.Ideal.Quotient.Basic
-public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
-public import Mathlib.RingTheory.Spectrum.Maximal.Basic
+public import Preliminaries.Topology.Sober.Defs
 public import Mathlib.RingTheory.Spectrum.Prime.Homeomorph
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import Mathlib.RingTheory.TensorProduct.Maps
-public import Mathlib.Data.Set.Card
 public import Mathlib.RingTheory.Ideal.HasGoingUp
-public import Mathlib.RingTheory.Ideal.MinimalPrime.Basic
-public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
-public import Mathlib.RingTheory.LocalRing.Quotient
-public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-public import Mathlib.RingTheory.RingHom.PurelyInseparable
-public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Defs
-public import Preliminaries.CommutativeAlgebra.GeometricallyNormal.TFAE
-public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
-public import Mathlib.FieldTheory.IsSepClosed
-public import Mathlib.RingTheory.Henselian
-public import Mathlib.RingTheory.LocalRing.ResidueField.Instances
-public import Mathlib.RingTheory.Polynomial.Subring
-public import Preliminaries.CommutativeAlgebra.Henselian.QuasiFinite
-public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Defs
-public import Preliminaries.CommutativeAlgebra.Smooth.Normal
-public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Descent
+public import Mathlib.RingTheory.Etale.QuasiFinite
+public import Mathlib.FieldTheory.CardinalEmb
+public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
+public import SchemeTheory.Divisors.GenericPointGluing.GenericPoints
+public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
+public import SchemeTheory.MorphismsOfSchemes.Normalization.Affine
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Local rings at generic points, and the total quotient ring of an affine open
-
-Let `X` be a scheme whose weakly associated points are all generic points of irreducible
-components and whose quasi-compact opens have finitely many irreducible components. This file
-collects the local input for the decomposition of the sheaf of meromorphic functions on such a
-scheme into the contributions of the generic points.
-
-Two things happen here. First, the spectrum of the local ring at a generic point `η` has `η` as
-its only image point, so that local ring has a unique prime ideal and every nonzerodivisor in
-it is a unit. Second, on an affine open `U` the zerodivisors of `Γ(X, U)` are exactly the union
-of the minimal primes, so the product of the local rings at the generic points lying in `U` is
-the total ring of fractions of `Γ(X, U)`.
+# Local rings at generic points
 
 ## Main results
 
-* `AlgebraicGeometry.range_fromSpecStalk_eq_singleton_of_mem_genericPoints`: the canonical
-  morphism from the spectrum of the local ring at a generic point has that point as its image.
-* `AlgebraicGeometry.fromSpecStalk_preimage_eq_top`,
-  `AlgebraicGeometry.fromSpecStalk_preimage_eq_bot`: consequently the preimage of an open is
-  everything or nothing, according to whether it contains the generic point.
-* `AlgebraicGeometry.isUnit_of_mem_nonZeroDivisors_stalk_of_mem_genericPoints`: nonzerodivisors
-  in the local ring at a generic point are units.
-* `AlgebraicGeometry.exists_minimalPrimes_mem_of_notMem_nonZeroDivisors`: on an affine open,
-  every zerodivisor lies in a minimal prime.
-* `AlgebraicGeometry.isLocalization_pi_stalk_genericPoints`: the product of the local rings at
-  the generic points lying in an affine open is the total ring of fractions of its ring of
-  sections.
-* `isLocalization_pi_of_bijOn_minimalPrimes`: the ring-theoretic form of the last statement.
-* `piSubtypeAlgEquivOfSubsingleton`: a product of algebras is unchanged by discarding trivial
-  factors.
-
-## Implementation notes
-
-The ring-theoretic core is tag 02LX,
-`total_fraction_ring_isoProd_localization_atPrime`, which is stated for an injective
-enumeration of the minimal primes by a `Fin t`; `isLocalization_pi_of_bijOn_minimalPrimes`
-restates it as an `IsLocalization` statement for an arbitrary finite indexing of the minimal
-primes and an arbitrary choice of localization in each factor, which is what the geometric
-application needs: there the index set is the set of generic points lying in the affine open
-and the factors are the stalks.
-
-That a zerodivisor lies in a minimal prime is the only place the hypothesis on the weakly
-associated points is used: a minimal prime over the annihilator of a witness is a weakly
-associated prime, hence a generic point, hence a minimal prime.
+* `AlgebraicGeometry.isUnit_of_mem_nonZeroDivisors_stalk_of_mem_genericPoints`: the nonzerodivisors
+  of `𝒪_{X, η}` are units.
+* `AlgebraicGeometry.exists_minimalPrimes_mem_of_notMem_nonZeroDivisors`: if the weakly associated
+  points of `X` are generic points of irreducible components, the zerodivisors over an affine open
+  lie in minimal primes.
+* `AlgebraicGeometry.isLocalization_pi_stalk_genericPoints`: the product of the local rings at the
+  generic points of an affine open is the total ring of fractions of its ring of sections.
+* `isLocalization_pi_of_bijOn_minimalPrimes`: the same for a commutative ring.
 
 ## References
 
@@ -109,6 +41,7 @@ associated prime, hence a generic point, hence a minimal prime.
 @[expose] public section
 
 open CategoryTheory TopologicalSpace
+open DCAG.AlgebraicGeometry.GenericPointGluing (base_fromSpecStalk_genericPoint)
 
 universe u v w
 
@@ -120,27 +53,26 @@ noncomputable def piSubtypeAlgEquivOfSubsingleton {A : Type u} [CommRing A] {ι 
     (∀ i, C i) ≃ₐ[A] (∀ i : {i // P i}, C i.1) := by
   classical
   refine AlgEquiv.ofBijective
-    { toFun := fun f i => f i.1
+    { toFun := fun f i ↦ f i.1
       map_one' := rfl
-      map_mul' := fun _ _ => rfl
+      map_mul' := fun _ _ ↦ rfl
       map_zero' := rfl
-      map_add' := fun _ _ => rfl
-      commutes' := fun _ => rfl } ⟨?_, ?_⟩
+      map_add' := fun _ _ ↦ rfl
+      commutes' := fun _ ↦ rfl } ⟨?_, ?_⟩
   · intro f g hfg
     funext i
     by_cases hi : P i
     · exact congrFun hfg ⟨i, hi⟩
     · exact (h i hi).elim _ _
   · intro g
-    refine ⟨fun i => if hi : P i then g ⟨i, hi⟩ else 0, ?_⟩
+    refine ⟨fun i ↦ if hi : P i then g ⟨i, hi⟩ else 0, ?_⟩
     funext i
     change (if hi : P i.1 then g ⟨i.1, hi⟩ else 0) = g i
     rw [dite_eq_left_of_eq_true (by simp [i.2])]
 
-/-- **Stacks 02LX, as an `IsLocalization` statement.** Let `A` be a commutative ring whose
-zerodivisors all lie in minimal primes, and let `q : ι → Ideal A` be a finite enumeration
-without repetition of all the minimal primes of `A`. Then any family of localizations of `A` at
-those primes has product the total ring of fractions of `A`. -/
+/-- Let `A` be a commutative ring whose zerodivisors lie in minimal primes, and let `q` enumerate
+its minimal primes without repetition, finite in number. Then the product of localizations of `A` at
+the `q i` is the total ring of fractions of `A` ([Stacks, Tag 02LX]). -/
 theorem isLocalization_pi_of_bijOn_minimalPrimes
     {A : Type u} [CommRing A]
     (hzd : ∀ x : A, x ∉ nonZeroDivisors A → ∃ p ∈ minimalPrimes A, x ∈ p)
@@ -161,15 +93,15 @@ theorem isLocalization_pi_of_bijOn_minimalPrimes
       exact ⟨e.symm i, by rwa [Equiv.apply_symm_apply]⟩
     · rintro ⟨k, hk⟩
       exact notMem_nonZeroDivisors_of_mem_mem_minimalPrimes hk (hmem (e k))
-  obtain ⟨f⟩ := total_fraction_ring_isoProd_localization_atPrime
-    (Nat.card ι) (fun k => q (e k)) (fun k => hmem _) (hinj.comp e.injective) hzd'
+  obtain ⟨f⟩ := nonempty_fractionRing_ringEquiv_pi_localization_atPrime
+    (Nat.card ι) (fun k ↦ q (e k)) (fun k ↦ hmem _) (hinj.comp e.injective) hzd'
   have h1 : IsLocalization (nonZeroDivisors A) (∀ k, Localization.AtPrime (q (e k))) :=
     IsLocalization.isLocalization_of_algEquiv _ f
   have h2 : IsLocalization (nonZeroDivisors A) (∀ i, Localization.AtPrime (q i)) :=
     IsLocalization.isLocalization_of_algEquiv _
-      (AlgEquiv.piCongrLeft A (fun i => Localization.AtPrime (q i)) e)
+      (AlgEquiv.piCongrLeft A (fun i ↦ Localization.AtPrime (q i)) e)
   exact IsLocalization.isLocalization_of_algEquiv _
-    (AlgEquiv.piCongrRight (R := A) fun i =>
+    (AlgEquiv.piCongrRight (R := A) fun i ↦
       IsLocalization.algEquiv (q i).primeCompl (Localization.AtPrime (q i)) (B i))
 
 /-- In a local ring with a unique prime ideal every nonzerodivisor is a unit: the maximal ideal
@@ -194,48 +126,6 @@ theorem isUnit_of_mem_nonZeroDivisors_of_subsingleton_primeSpectrum
 
 namespace AlgebraicGeometry
 
-/-- A generic point of an irreducible component has no proper generalization. -/
-private lemma eq_of_specializes_genericPoint {T : Type*} [TopologicalSpace T] [T0Space T]
-    {x : T} (hx : x ∈ genericPoints T) {x' : T} (h : x' ⤳ x) : x' = x := by
-  have hback : closure ({x'} : Set T) ⊆ closure ({x} : Set T) :=
-    (genericPoints.component ⟨x, hx⟩).2.2 isIrreducible_singleton.closure
-      (specializes_iff_closure_subset.mp h)
-  exact (h.antisymm (specializes_iff_closure_subset.mpr hback)).eq
-
-/-- The spectrum of the local ring at a generic point of an irreducible component maps onto
-that point alone. -/
-lemma range_fromSpecStalk_eq_singleton_of_mem_genericPoints {X : Scheme.{u}} {x : X}
-    (hx : x ∈ genericPoints X) : Set.range (X.fromSpecStalk x) = {x} := by
-  rw [Scheme.range_fromSpecStalk]
-  ext z
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  exact ⟨fun hz ↦ eq_of_specializes_genericPoint hx hz, fun h ↦ h ▸ specializes_rfl⟩
-
-/-- Every point of the spectrum of the local ring at a generic point is sent to that point. -/
-lemma fromSpecStalk_base_eq {X : Scheme.{u}} {x : X} (hx : x ∈ genericPoints X)
-    (p : Spec (X.presheaf.stalk x)) : (X.fromSpecStalk x) p = x := by
-  have h : (X.fromSpecStalk x) p ∈ Set.range (X.fromSpecStalk x) := ⟨p, rfl⟩
-  rw [range_fromSpecStalk_eq_singleton_of_mem_genericPoints hx] at h
-  exact h
-
-/-- The preimage of an open containing a generic point, under the canonical morphism from the
-spectrum of the local ring there, is everything. -/
-lemma fromSpecStalk_preimage_eq_top {X : Scheme.{u}} {x : X} (hx : x ∈ genericPoints X)
-    {U : X.Opens} (hxU : x ∈ U) : X.fromSpecStalk x ⁻¹ᵁ U = ⊤ := by
-  apply Opens.ext
-  refine Set.eq_univ_of_forall fun p ↦ ?_
-  change (X.fromSpecStalk x) p ∈ U
-  rw [fromSpecStalk_base_eq hx p]
-  exact hxU
-
-/-- The preimage of an open not containing a generic point, under the canonical morphism from
-the spectrum of the local ring there, is empty. -/
-lemma fromSpecStalk_preimage_eq_bot {X : Scheme.{u}} {x : X} (hx : x ∈ genericPoints X)
-    {U : X.Opens} (hxU : x ∉ U) : X.fromSpecStalk x ⁻¹ᵁ U = ⊥ := by
-  apply Opens.ext
-  refine Set.eq_empty_of_forall_notMem fun p hp ↦ ?_
-  exact hxU (fromSpecStalk_base_eq hx p ▸ hp)
-
 /-- The spectrum of the local ring at a generic point of an irreducible component is a single
 point, so that local ring has a unique prime ideal. -/
 instance subsingleton_primeSpectrum_stalk_of_mem_genericPoints {X : Scheme.{u}}
@@ -243,7 +133,7 @@ instance subsingleton_primeSpectrum_stalk_of_mem_genericPoints {X : Scheme.{u}}
   constructor
   intro p q
   apply (X.fromSpecStalk η.1).isEmbedding.injective
-  rw [fromSpecStalk_base_eq η.2 p, fromSpecStalk_base_eq η.2 q]
+  rw [base_fromSpecStalk_genericPoint η.2 p, base_fromSpecStalk_genericPoint η.2 q]
 
 /-- A nonzerodivisor in the local ring at a generic point of an irreducible component is a
 unit: that local ring has dimension zero. -/
@@ -297,30 +187,30 @@ lemma finite_genericPoints_mem_of_isCompact (X : Scheme.{u}) (U : X.Opens)
   Finite.of_injective (Scheme.genericPointsInOpenEquiv X U)
     (Scheme.genericPointsInOpenEquiv X U).injective
 
-/-- **The affine case of Stacks 0EMF.** On an affine open of a scheme whose weakly associated
-points are generic points of irreducible components and whose quasi-compact opens have finitely
-many irreducible components, the product of the local rings at the generic points lying in that
-open is the total ring of fractions of the ring of sections. -/
+/-- On an affine open of a scheme whose weakly associated points are generic points of irreducible
+components and whose quasi-compact opens have finitely many irreducible components, the product of
+the local rings at the generic points lying in that open is the total ring of fractions of the ring
+of sections. -/
 lemma isLocalization_pi_stalk_genericPoints {X : Scheme.{u}}
     (hass : DCAG.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
     (hfinite : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
     {U : X.Opens} (hU : IsAffineOpen U) :
     letI : ∀ η : {η : genericPoints X // η.1 ∈ U},
-        Algebra Γ(X, U) (X.presheaf.stalk η.1.1) := fun η =>
+        Algebra Γ(X, U) (X.presheaf.stalk η.1.1) := fun η ↦
       X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
     IsLocalization (nonZeroDivisors Γ(X, U))
       (∀ η : {η : genericPoints X // η.1 ∈ U}, X.presheaf.stalk η.1.1) := by
   let _ : ∀ η : {η : genericPoints X // η.1 ∈ U},
-      Algebra Γ(X, U) (X.presheaf.stalk η.1.1) := fun η =>
+      Algebra Γ(X, U) (X.presheaf.stalk η.1.1) := fun η ↦
     X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
   have hfinι : Finite {η : genericPoints X // η.1 ∈ U} :=
     finite_genericPoints_mem_of_isCompact X U hU.isCompact hfinite
   let E := genericPointsInOpenEquivMinimalPrimes hU
   let q : {η : genericPoints X // η.1 ∈ U} → Ideal Γ(X, U) :=
-    fun η => (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal
-  have hqE : ∀ η, q η = ((E η : minimalPrimes Γ(X, U)) : Ideal Γ(X, U)) := fun η =>
+    fun η ↦ (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal
+  have hqE : ∀ η, q η = ((E η : minimalPrimes Γ(X, U)) : Ideal Γ(X, U)) := fun η ↦
     (genericPointsInOpenEquivMinimalPrimes_asIdeal hU η).symm
-  have hmem : ∀ η, q η ∈ minimalPrimes Γ(X, U) := fun η => hqE η ▸ (E η).2
+  have hmem : ∀ η, q η ∈ minimalPrimes Γ(X, U) := fun η ↦ hqE η ▸ (E η).2
   have hinj : Function.Injective q := by
     intro a b hab
     apply E.injective
@@ -331,10 +221,10 @@ lemma isLocalization_pi_stalk_genericPoints {X : Scheme.{u}}
     refine ⟨E.symm ⟨p, hp⟩, ?_⟩
     rw [hqE, E.apply_symm_apply]
   have hlocstalk : ∀ η : {η : genericPoints X // η.1 ∈ U},
-      IsLocalization (q η).primeCompl (X.presheaf.stalk η.1.1) := fun η =>
+      IsLocalization (q η).primeCompl (X.presheaf.stalk η.1.1) := fun η ↦
     hU.isLocalization_stalk ⟨η.1.1, η.2⟩
   exact isLocalization_pi_of_bijOn_minimalPrimes
-    (fun x hx => exists_minimalPrimes_mem_of_notMem_nonZeroDivisors hass hU hx)
+    (fun x hx ↦ exists_minimalPrimes_mem_of_notMem_nonZeroDivisors hass hU hx)
     q hmem hinj hsurj _
 
 end AlgebraicGeometry

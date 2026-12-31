@@ -1,422 +1,363 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/ModulesOnACategory/CartesianEnlargement.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/ModulesOnACategory/CartesianEnlargement.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/ModulesOnACategory/CartesianEnlargementAtTheUnion.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/ModulesOnACategory/CartesianEnlargementExists.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/ModulesOnACategory/CartesianEnlargementStep.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.ModulesOnACategory.SmallNonzeroMaps
-public import Preliminaries.CohomologyOnSites.ModulesOnACategory.SmallSubcomplexEnlargements
+public import Preliminaries.CohomologyOnSites.ModulesOnACategory.DerivedBaseChangeOfSections
+public import Preliminaries.CohomologyOnSites.ModulesOnACategory.SmallFactorizationThroughSums
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.SubcomplexEnlargementTransport
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Unions of increasing chains of subcomplexes of a complex of modules
+# Small objects of the category of quasi-coherent objects
 
-Let `C` be a category, regarded as a site with the chaotic topology, and let `O` be a presheaf
-of rings on `C`. This file constructs the union of an increasing chain of subcomplexes
-`S^• = G_0^• ⊆ G_1^• ⊆ G_2^• ⊆ ⋯ ⊆ F^•` of a complex of `O`-modules, and the chain obtained by
-iterating a one-step enlargement with a prescribed property, as in the enlargement argument of
-Stacks 0GYZ.
-
-A subcomplex of a complex `F^•` of `O`-modules in the strict sense — a degreewise family of
-submodules of the terms of `F^•` stable under the differentials — is recorded as
-`ComplexSubmodule F`, and `ComplexSubmodule.toComplex` realizes it as a complex with a
-monomorphism into `F^•`. The union of a chain of subcomplexes is the degreewise sectionwise
-supremum of the ranges of the inclusions; it is stable under the differentials because the chain
-is directed, so every section of the union already lies in one stage, and the number of its
-sections is bounded by `ℵ₀` times the supremum of the numbers of sections of the stages.
-
-## Main definitions
-
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.ComplexSubmodule`: a degreewise family of
-  submodules of the terms of a complex of `O`-modules, stable under the differentials.
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.ComplexSubmodule.toComplex`: the subcomplex
-  such a family cuts out, together with `ComplexSubmodule.ι`, its inclusion.
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.BoundedSubcomplex`: a subcomplex of a
-  complex of `O`-modules with at most a prescribed number of sections.
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.EnlargementProperty`: a property of a
-  one-step enlargement of such a subcomplex.
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.Enlargement`: a one-step enlargement of
-  such a subcomplex, satisfying a prescribed property.
+Let `C` be a category with the chaotic topology and `O` a presheaf of commutative rings on `C`. A
+small subcomplex of a complex in `QC(O)` is contained in a small subcomplex in `QC(O)`: this is the
+union of a sequence of subcomplexes, in which each member contains sections that repair the failure
+of the comparison maps to be isomorphisms at the one before. It follows that `QC(O)` has a cardinal
+`κ` such that the objects of size at most `κ` detect nonzero objects and that morphisms from them to
+countable direct sums factor through direct sums of such objects.
 
 ## Main results
 
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_union_of_chain`: the union of an
-  increasing chain of subcomplexes of `F^•`, each with at most `Λ` sections, is a subcomplex of
-  `F^•` with at most `Λ` sections through which every stage factors, and each of its sections
-  comes from a stage.
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_union_of_iterated_enlargement`: the
-  subcomplex obtained by iterating a one-step enlargement countably often and taking the union,
-  with the enlargement property available at every stage.
-* `exists_iterated_enlargement_containing_sections`, in the same namespace: the same iteration
-  run with the step of Stacks 0GYX, so that each stage contains a family of sections of `F^•`
-  prescribed in terms of the preceding stage.
+* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_hasCartesianEnlargement`: small
+  subcomplexes are contained in small ones in `QC(O)`.
+* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_small_cartesian_factorization`: a
+  morphism from a small object to one of `QC(O)` factors through a small object of `QC(O)`.
+* `exists_cardinal_small_nonzero_map_and_factorization`: [Stacks, Tag 0GYZ].
 
 ## References
 
 * [Stacks Project, Tag 0GYZ](https://stacks.math.columbia.edu/tag/0GYZ)
-* [Stacks Project, Tag 0GYX](https://stacks.math.columbia.edu/tag/0GYX)
-* [Stacks Project, Tag 0GYI](https://stacks.math.columbia.edu/tag/0GYI)
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+open CochainComplex.DerivedExtensionScalars (totalDerivedExtensionScalars)
 
 namespace DCAG.ModulesOnACategory.QuasiCoherentEquivalence
 
 universe w u v r
 
+attribute [local instance] HasDerivedCategory.standard
+
 variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ RingCat.{r}}
 
-/-! ### Subcomplexes cut out by a degreewise family of submodules -/
+/-! ### The comparison map at the union of a sequence of subcomplexes -/
 
-/-- A degreewise family of submodules of the terms of a complex `F` of `O`-modules which is
-stable under the differentials of `F`. This is the data of a subcomplex of `F` in the strict
-sense: the terms are submodules of the terms of `F` and the differentials are restrictions of
-the differentials of `F`. -/
-structure ComplexSubmodule (F : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) where
-  /-- The submodule of the term of `F` in degree `i`. -/
-  obj (i : ℤ) : (F.X i).Submodule
-  /-- The family is stable under the differentials of `F`. -/
-  d_mem : ∀ (i j : ℤ) (X : Cᵒᵖ) (x : (F.X i).obj X), x ∈ (obj i).obj X →
-    (F.d i j).app X x ∈ (obj j).obj X
+section Comparison
 
-namespace ComplexSubmodule
+variable {U V : Cᵒᵖ} (a : V ⟶ U) (hO : ∀ (V : Cᵒᵖ) (x y : O.obj V), x * y = y * x)
 
-variable {F : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ}
-  (N : ComplexSubmodule.{w} F)
+/-- Let `p : G ⟶ G'` be a morphism of complexes. On cohomology, the kernel of the comparison map
+`G(V) ⊗^L O(U) ⟶ G(U)` goes to zero in `G'(V) ⊗^L O(U)`, and the image of `G(U)` in `G'(U)` is in
+the image of `G'(V) ⊗^L O(U)`. -/
+private def RepairsComparison {G G' : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ}
+    (p : G ⟶ G') : Prop :=
+  ∀ i : ℤ,
+    (∀ x, (DerivedCategory.homologyFunctor (ModuleCat.{max u v r w} (O.obj U)) i).map
+        (derivedSectionsComparison.{w} a hO G) x = 0 →
+      (DerivedCategory.homologyFunctor (ModuleCat.{max u v r w} (O.obj U)) i).map
+        ((dBaseChange.{r, max u v w} (O.map a) (hO V) (hO U)).map
+          (DerivedCategory.Q.map ((sectionsComplexFunctor.{w} O V).map p))) x = 0) ∧
+    ∀ y, ∃ x, (DerivedCategory.homologyFunctor (ModuleCat.{max u v r w} (O.obj U)) i).map
+        (derivedSectionsComparison.{w} a hO G') x =
+      (DerivedCategory.homologyFunctor (ModuleCat.{max u v r w} (O.obj U)) i).map
+        (DerivedCategory.Q.map ((sectionsComplexFunctor.{w} O U).map p)) y
 
-/-- The restriction of a differential of `F` to a stable family of submodules has range in the
-next member of the family. -/
-lemma range_le (i j : ℤ) :
-    PresheafOfModules.Submodule.range ((N.obj i).ι ≫ F.d i j) ≤
-      PresheafOfModules.Submodule.range (N.obj j).ι := by
-  rw [PresheafOfModules.Submodule.range_ι, PresheafOfModules.Submodule.le_iff]
-  rintro X y ⟨x, rfl⟩
-  rw [PresheafOfModules.comp_app, ConcreteCategory.comp_apply]
-  exact N.d_mem i j X _ x.property
+/-- Let `H` be the union of a sequence `G₀ ⊆ G₁ ⊆ ⋯` of subcomplexes of `F` in which every step
+repairs the comparison map. Then the comparison map of `H` is an isomorphism. -/
+private theorem isIso_derivedSectionsComparison_of_union
+    {F H : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ}
+    {G : ℕ → CochainComplex (PresheafOfModules.{max u v r w} O) ℤ}
+    (h : H ⟶ F) (γ : ∀ n, G n ⟶ F) (p : ∀ n, G n ⟶ G (n + 1)) (k : ∀ n, G n ⟶ H) [Mono h]
+    (hγ : ∀ n, Mono (γ n)) (hp : ∀ n, p n ≫ γ (n + 1) = γ n) (hk : ∀ n, k n ≫ h = γ n)
+    (hexh : ∀ (i : ℤ) (X : Cᵒᵖ) (x : (H.X i).obj X), ∃ n y, ((k n).f i).app X y = x)
+    (hrep : ∀ n, RepairsComparison.{w} a hO (p n)) :
+    IsIso (derivedSectionsComparison.{w} a hO H) := by
+  let := commRingOfComm (O.obj V) (hO V)
+  let := commRingOfComm (O.obj U) (hO U)
+  have hkm (n : ℕ) : Mono (k n) := have := hγ n; mono_of_mono_fac (hk n)
+  have hpk (n : ℕ) : p n ≫ k (n + 1) = k n := by
+    rw [← cancel_mono h, Category.assoc, hk, hp, hk]
+  let α : DerivedCategory.Q ⋙ dBaseChange.{r, max u v w} (O.map a) (hO V) (hO U) ⟶
+      (ModuleCat.extendScalars.{r, r, max u v r w} (O.map a).hom).mapHomologicalComplex
+        (ComplexShape.up ℤ) ⋙ DerivedCategory.Q := dBaseChangeComparison.{w} a hO
+  have : (dBaseChange.{r, max u v w} (O.map a) (hO V) (hO U)).IsLeftDerivedFunctor α
+      (HomologicalComplex.quasiIso (ModuleCat.{max u v r w} (O.obj V)) (ComplexShape.up ℤ)) :=
+    (totalDerivedExtensionScalars.{r, r, max u v w} (O.map a).hom).isLeftDerived
+  exact DCAG.SubcomplexEnlargement.isIso_comparison_of_stagewise_union.{r, r, max u v r w}
+    _ _ α
+    (fun i ↦
+      DCAG.SubcomplexEnlargement.derivedBaseChangeHomology_preservesFilteredColimits_ulift.{r,
+        r, max u v r w} (O.map a).hom _ α (J := ULift.{max u v r w, 0} ℕ) i)
+    ((sectionsComparison.{w} a hO).app H) _ _
+    (fun n ↦ (sectionsComplexFunctor.{w} O V).map (k n))
+    (fun n ↦ (sectionsComplexFunctor.{w} O U).map (k n))
+    (fun n ↦ (sectionsComplexFunctor.{w} O V).map (p n))
+    (fun n ↦ (sectionsComplexFunctor.{w} O U).map (p n))
+    (fun n ↦ (sectionsComparison.{w} a hO).app (G n))
+    (fun n ↦ mono_sectionsComplexFunctor_map.{w} (k n) V)
+    (fun n ↦ mono_sectionsComplexFunctor_map.{w} (k n) U)
+    (fun n ↦ by rw [← Functor.map_comp, hpk]) (fun n ↦ by rw [← Functor.map_comp, hpk])
+    (fun i x ↦ hexh i V x) (fun i x ↦ hexh i U x)
+    (fun n ↦ (sectionsComparison.{w} a hO).naturality (k n))
+    (fun n i ↦ (hrep n i).1) (fun n i ↦ (hrep n i).2)
 
-/-- The subcomplex of `F` cut out by a stable family of submodules: in degree `i` its term is
-the given submodule of `F.X i`, and its differential is the restriction of the differential
-of `F`. -/
-def toComplex : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ where
-  X i := (N.obj i).toPresheafOfModules
-  d i j := PresheafOfModules.factorThru ((N.obj i).ι ≫ F.d i j) (N.obj j).ι (N.range_le i j)
-  shape i j hij := by
-    rw [← cancel_mono (N.obj j).ι, zero_comp, PresheafOfModules.factorThru_comp,
-      F.shape i j hij, comp_zero]
-  d_comp_d' i j k _ _ := by
-    rw [← cancel_mono (N.obj k).ι, zero_comp, Category.assoc,
-      PresheafOfModules.factorThru_comp, PresheafOfModules.factorThru_comp_assoc,
-      Category.assoc, HomologicalComplex.d_comp_d, comp_zero]
+/-- The sections of a complex over one object are at most all its sections. -/
+private lemma mk_sections_le (G : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (W : Cᵒᵖ) :
+    Cardinal.mk (Σ i : ℤ, ((sectionsComplexFunctor.{w} O W).obj G).X i) ≤
+      complexSectionSize.{w} O G := by
+  refine Cardinal.mk_le_of_injective (f := fun x ↦ (⟨x.1, W.unop, x.2⟩ :
+    Σ i : ℤ, Σ W : C, (G.X i).obj (op W))) fun ⟨i, x⟩ ⟨j, y⟩ h ↦ ?_
+  obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 h
+  exact congrArg (Sigma.mk i) (eq_of_heq (Sigma.mk.inj_iff.1 (eq_of_heq h)).2)
 
-/-- The inclusion of the subcomplex cut out by a stable family of submodules. -/
-def ι : N.toComplex ⟶ F where
-  f i := (N.obj i).ι
-  comm' i j _ :=
-    (PresheafOfModules.factorThru_comp ((N.obj i).ι ≫ F.d i j) (N.obj j).ι
-      (N.range_le i j)).symm
+/-- The sections of a complex over two objects are at most `max ℵ₀ |G|`. -/
+private lemma mk_sum_sections_le (G : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ)
+    (W W' : Cᵒᵖ) :
+    Cardinal.mk ((Σ i : ℤ, ((sectionsComplexFunctor.{w} O W).obj G).X i) ⊕
+        (Σ i : ℤ, ((sectionsComplexFunctor.{w} O W').obj G).X i)) ≤
+      max Cardinal.aleph0 (complexSectionSize.{w} O G) := by
+  rw [← Cardinal.add_def]
+  exact (Cardinal.add_le_max _ _).trans (max_le (max_le
+    (le_max_of_le_right (mk_sections_le.{w} G W)) (le_max_of_le_right (mk_sections_le.{w} G W')))
+    (le_max_left _ _))
 
-/-- The inclusion `N.ι` is, in degree `i`, the inclusion of the submodule `N.obj i`. -/
-@[simp]
-lemma ι_f (i : ℤ) : N.ι.f i = (N.obj i).ι := rfl
+/-- The union of the ranges of a family of maps has at most as many elements as the source. -/
+private lemma mk_sigma_range_le {ι : Type*} {α β : ι → Type v} (f : ∀ i, α i → β i) :
+    Cardinal.mk (Σ i, Set.range (f i)) ≤ Cardinal.mk (Σ i, α i) := by
+  rw [Cardinal.mk_sigma, Cardinal.mk_sigma]
+  exact Cardinal.sum_le_sum _ _ fun i ↦ Cardinal.mk_range_le
 
-/-- The inclusion of the subcomplex cut out by a stable family of submodules is a
-monomorphism. -/
-instance mono_ι : Mono N.ι :=
-  HomologicalComplex.mono_of_mono_f N.ι (fun i => inferInstanceAs (Mono (N.obj i).ι))
+/-- There is a cardinal `κ` with the following property. Let the comparison map of `F` be an
+isomorphism and `G` a subcomplex of `F`. There are families of at most `max κ |G|` sections of `F`
+over `V` and over `U` such that the inclusion of `G` into a larger subcomplex of `F` that contains
+them repairs the comparison map. -/
+private theorem exists_sections_repairsComparison :
+    ∃ κ : Cardinal.{max u v r w},
+      ∀ F : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ,
+        IsIso (derivedSectionsComparison.{w} a hO F) →
+        ∀ (G : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (g : G ⟶ F) [Mono g],
+          ∃ (Ms : ∀ j : ℤ, Set ((F.X j).obj V)) (Ns : ∀ j : ℤ, Set ((F.X j).obj U)),
+            Cardinal.mk (Σ i, Ms i) ≤ max κ (complexSectionSize.{w} O G) ∧
+            Cardinal.mk (Σ i, Ns i) ≤ max κ (complexSectionSize.{w} O G) ∧
+            ∀ (G' : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (g' : G' ⟶ F) [Mono g']
+              (p : G ⟶ G'), p ≫ g' = g →
+              (∀ i, Ms i ⊆ Set.range ((g'.f i).app V)) →
+              (∀ i, Ns i ⊆ Set.range ((g'.f i).app U)) → RepairsComparison.{w} a hO p := by
+  let := commRingOfComm (O.obj V) (hO V)
+  let := commRingOfComm (O.obj U) (hO U)
+  obtain ⟨κ, hκ⟩ :=
+    DCAG.SubcomplexEnlargement.exists_enlargements_stagewise_elementwise.{r, r, max u v r w}
+      (O.map a).hom
+  let α : DerivedCategory.Q ⋙ dBaseChange.{r, max u v w} (O.map a) (hO V) (hO U) ⟶
+      (ModuleCat.extendScalars.{r, r, max u v r w} (O.map a).hom).mapHomologicalComplex
+        (ComplexShape.up ℤ) ⋙ DerivedCategory.Q := dBaseChangeComparison.{w} a hO
+  have : (dBaseChange.{r, max u v w} (O.map a) (hO V) (hO U)).IsLeftDerivedFunctor α
+      (HomologicalComplex.quasiIso (ModuleCat.{max u v r w} (O.obj V)) (ComplexShape.up ℤ)) :=
+    (totalDerivedExtensionScalars.{r, r, max u v w} (O.map a).hom).isLeftDerived
+  refine ⟨max Cardinal.aleph0 (Cardinal.lift.{max u v r w} κ), fun F hF G g _ ↦ ?_⟩
+  have (W : Cᵒᵖ) := mono_sectionsComplexFunctor_map.{w} g W
+  obtain ⟨M₂, N₂, m₂, n₂, hsize, hmain⟩ := hκ _ α _ _
+    ((sectionsComparison.{w} a hO).app F) hF _ _ ((sectionsComplexFunctor.{w} O V).map g)
+    ((sectionsComplexFunctor.{w} O U).map g) ((sectionsComparison.{w} a hO).app G)
+    ((sectionsComparison.{w} a hO).naturality g)
+  replace hsize := hsize.trans (max_le (le_max_of_le_left (le_max_right _ _))
+    ((mk_sum_sections_le.{w} G V U).trans (max_le_max_right _ (le_max_left _ _))))
+  refine ⟨fun i ↦ Set.range (m₂.f i), fun i ↦ Set.range (n₂.f i),
+    (mk_sigma_range_le _).trans ((Cardinal.mk_le_of_injective Sum.inl_injective).trans hsize),
+    (mk_sigma_range_le _).trans ((Cardinal.mk_le_of_injective Sum.inr_injective).trans hsize),
+    fun G' g' _ p hp hM hN i ↦ ?_⟩
+  have h := hmain _ _ ((sectionsComplexFunctor.{w} O V).map g')
+    ((sectionsComplexFunctor.{w} O U).map g') (mono_sectionsComplexFunctor_map.{w} g' V)
+    (mono_sectionsComplexFunctor_map.{w} g' U) ((sectionsComplexFunctor.{w} O V).map p)
+    ((sectionsComplexFunctor.{w} O U).map p) ((sectionsComparison.{w} a hO).app G')
+    (by rw [← Functor.map_comp, hp]) (by rw [← Functor.map_comp, hp])
+    ((sectionsComparison.{w} a hO).naturality g') hM hN
+  exact ⟨h.1 i, h.2 i⟩
 
-end ComplexSubmodule
-
-/-! ### The union of an increasing chain of subcomplexes -/
-
-section Chain
-
-variable {F : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ}
-  {G : ℕ → CochainComplex (PresheafOfModules.{max u v r w} O) ℤ}
-
-/-- The range, in degree `i`, of the `n`-th map into `F` of a chain of complexes over `F`. -/
-def chainRange (γ : ∀ n, G n ⟶ F) (i : ℤ) (n : ℕ) : (F.X i).Submodule :=
-  PresheafOfModules.Submodule.range ((γ n).f i)
-
-variable (γ : ∀ n, G n ⟶ F) {q : ∀ n, G n ⟶ G (n + 1)} (hq : ∀ n, q n ≫ γ (n + 1) = γ n)
-
-include hq
-
-/-- A compatible chain has increasing ranges: the `n`-th map into `F` factors through the
-`(n+1)`-st. -/
-lemma chainRange_monotone (i : ℤ) : Monotone (chainRange.{w} γ i) := by
-  refine monotone_nat_of_le_succ (fun n => ?_)
-  have h : (γ n).f i = (q n).f i ≫ (γ (n + 1)).f i := by
-    rw [← HomologicalComplex.comp_f, hq n]
-  rw [chainRange, chainRange, h]
-  exact PresheafOfModules.Submodule.range_comp_le _ _
-
-/-- The sections of the union of a compatible chain, in degree `i` over an object `X`, are the
-sections of the stages: the family of ranges is directed. -/
-lemma mem_iSup_chainRange_iff (i : ℤ) (X : Cᵒᵖ) (x : (F.X i).obj X) :
-    x ∈ ⨆ n, (chainRange.{w} γ i n).obj X ↔ ∃ n, x ∈ (chainRange.{w} γ i n).obj X :=
-  Submodule.mem_iSup_of_directed _
-    (Monotone.directed_le (fun _ _ hab => chainRange_monotone.{w} γ hq i hab X))
-
-/-- The union of a compatible chain of subcomplexes, as a stable family of submodules of the
-terms of `F`: in degree `i` over an object `X` it is the supremum of the ranges of the maps of
-the chain. -/
-def chainUnion : ComplexSubmodule.{w} F where
-  obj i :=
-    { obj X := ⨆ n, (chainRange.{w} γ i n).obj X
-      map {X Y} f := iSup_le fun n => ((chainRange.{w} γ i n).map f).trans
-        (Submodule.comap_mono (le_iSup (fun m => (chainRange.{w} γ i m).obj Y) n)) }
-  d_mem i j X x hx := by
-    obtain ⟨n, y, hy⟩ := (mem_iSup_chainRange_iff.{w} γ hq i X x).1 hx
-    refine Submodule.mem_iSup_of_mem n ⟨((G n).d i j).app X y, ?_⟩
-    rw [← ConcreteCategory.comp_apply, ← PresheafOfModules.comp_app,
-      ← HomologicalComplex.Hom.comm, PresheafOfModules.comp_app,
-      ConcreteCategory.comp_apply, hy]
-
-/-- A stage of a compatible chain has its sections among those of the union. -/
-lemma chainRange_le_chainUnion (n : ℕ) (i : ℤ) :
-    chainRange.{w} γ i n ≤ (chainUnion.{w} γ hq).obj i :=
-  fun X => le_iSup (fun m => (chainRange.{w} γ i m).obj X) n
-
-/-- Let `F^•` be a complex of `O`-modules
-and let `G_0^• ⟶ G_1^• ⟶ ⋯` be a chain of complexes over `F^•`, each with at most `Λ` sections,
-where `Λ` is infinite. Then there is a subcomplex `H^• ⊆ F^•` with at most `Λ` sections through
-which every map `G_n^• ⟶ F^•` factors, and every section of `H^•` is the image of a section of
-some `G_n^•`. -/
-theorem exists_union_of_chain {Λ : Cardinal.{max u v r w}} (hΛ : Cardinal.aleph0 ≤ Λ)
-    (hsize : ∀ n, complexSectionSize.{w} O (G n) ≤ Λ) :
-    ∃ (H : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (h : H ⟶ F)
-      (k : ∀ n, G n ⟶ H),
-      Mono h ∧ (∀ n, k n ≫ h = γ n) ∧ complexSectionSize.{w} O H ≤ Λ ∧
-        ∀ (i : ℤ) (X : Cᵒᵖ) (x : (H.X i).obj X),
-          ∃ (n : ℕ) (y : ((G n).X i).obj X), ((k n).f i).app X y = x := by
+/-- There is a cardinal `κ₀` such that for `κ ≥ κ₀` and every complex `F` whose comparison map is an
+isomorphism there are families of sections of `F` for every complex `G` over `F`, with at most `κ`
+elements if `G` has at most `κ` sections, which repair the comparison map if `G` is a subcomplex. -/
+private theorem exists_sections_rule :
+    ∃ κ₀ : Cardinal.{max u v r w}, ∀ κ ≥ κ₀,
+      ∀ F : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ,
+        IsIso (derivedSectionsComparison.{w} a hO F) →
+        ∃ (Ms : ∀ G : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ, (G ⟶ F) →
+            ∀ j : ℤ, Set ((F.X j).obj V))
+          (Ns : ∀ G : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ, (G ⟶ F) →
+            ∀ j : ℤ, Set ((F.X j).obj U)),
+          (∀ G g, complexSectionSize.{w} O G ≤ κ → Cardinal.mk (Σ i, Ms G g i) ≤ κ) ∧
+          (∀ G g, complexSectionSize.{w} O G ≤ κ → Cardinal.mk (Σ i, Ns G g i) ≤ κ) ∧
+          ∀ G g, Mono g → ∀ (G' : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ)
+            (g' : G' ⟶ F) [Mono g'] (p : G ⟶ G'), p ≫ g' = g →
+            (∀ i, Ms G g i ⊆ Set.range ((g'.f i).app V)) →
+            (∀ i, Ns G g i ⊆ Set.range ((g'.f i).app U)) → RepairsComparison.{w} a hO p := by
   classical
-  set N := chainUnion.{w} γ hq
-  have hfac : ∀ n, ∃ kn : G n ⟶ N.toComplex, kn ≫ N.ι = γ n := fun n =>
-    exists_hom_of_sectionwise_mem_range.{w} (γ n) N.ι fun i X x =>
-      ⟨⟨((γ n).f i).app X x, chainRange_le_chainUnion.{w} γ hq n i X ⟨x, rfl⟩⟩, rfl⟩
-  choose k hk using hfac
-  have hexh : ∀ (i : ℤ) (X : Cᵒᵖ) (x : (N.toComplex.X i).obj X),
-      ∃ (n : ℕ) (y : ((G n).X i).obj X), ((k n).f i).app X y = x := by
-    intro i X x
-    obtain ⟨n, y, hy⟩ := (mem_iSup_chainRange_iff.{w} γ hq i X x.val).1 x.property
-    refine ⟨n, y, Subtype.ext ?_⟩
-    have h : ((k n).f i ≫ (N.obj i).ι).app X y = ((γ n).f i).app X y := by
-      rw [← N.ι_f i, ← HomologicalComplex.comp_f, hk n]
-    exact h.trans hy
-  refine ⟨N.toComplex, N.ι, k, inferInstance, hk, ?_, hexh⟩
-  let A : ℕ → Type (max u v r w) := fun n => Σ i : ℤ, Σ U : C, ((G n).X i).obj (op U)
-  let B : Type (max u v r w) := Σ i : ℤ, Σ U : C, (N.toComplex.X i).obj (op U)
-  let e : (Σ n : ℕ, A n) → B := fun p =>
-    ⟨p.2.1, p.2.2.1, ((k p.1).f p.2.1).app (op p.2.2.1) p.2.2.2⟩
-  have he : Function.Surjective e := by
-    rintro ⟨i, U, x⟩
-    obtain ⟨n, y, hy⟩ := hexh i (op U) x
-    exact ⟨⟨n, i, U, y⟩, congrArg (fun z : (N.toComplex.X i).obj (op U) =>
-      (⟨i, U, z⟩ : B)) hy⟩
-  have hA : ∀ n, Cardinal.mk (A n) ≤ Λ := hsize
-  calc complexSectionSize.{w} O N.toComplex
-      = Cardinal.mk B := rfl
-    _ ≤ Cardinal.sum (fun n => Cardinal.mk (A n)) := by
-        rw [← Cardinal.mk_sigma]
-        exact Cardinal.mk_le_of_surjective he
-    _ ≤ Cardinal.lift.{max u v r w, 0} (Cardinal.mk ℕ) *
-          ⨆ n, Cardinal.mk (A n) := Cardinal.sum_le_lift_mk_mul_iSup _
-    _ = Cardinal.aleph0 * ⨆ n, Cardinal.mk (A n) := by
-        simp only [Cardinal.mk_nat, Cardinal.lift_aleph0]
-    _ ≤ Cardinal.aleph0 * Λ := mul_le_mul_right (ciSup_le' hA) Cardinal.aleph0
-    _ ≤ Λ := Cardinal.mul_le_of_le hΛ hΛ le_rfl
+  obtain ⟨κ₀, h₀⟩ := exists_sections_repairsComparison.{w} a hO
+  refine ⟨κ₀, fun κ hκ F hF ↦ ?_⟩
+  choose Ms Ns hMs hNs h using h₀ F hF
+  refine ⟨fun G g ↦ if hg : Mono g then Ms G g else fun _ ↦ ∅,
+    fun G g ↦ if hg : Mono g then Ns G g else fun _ ↦ ∅, fun G g hG ↦ ?_, fun G g hG ↦ ?_,
+    fun G g hg G' g' _ p hp hM hN ↦ ?_⟩
+  · dsimp only
+    split_ifs
+    · exact (hMs G g).trans (max_le hκ hG)
+    · simp
+  · dsimp only
+    split_ifs
+    · exact (hNs G g).trans (max_le hκ hG)
+    · simp
+  · simp only [hg, ↓reduceDIte] at hM hN
+    exact h G g G' g' p hp hM hN
 
-end Chain
+end Comparison
 
-/-! ### Iterating a one-step enlargement -/
+/-! ### Enlargement of small subcomplexes in `QC(O)` -/
 
-/-- A subcomplex of a complex `F` of `O`-modules with at most `Λ` sections, presented by a
-monomorphism into `F`. -/
-structure BoundedSubcomplex (O : Cᵒᵖ ⥤ RingCat.{r})
-    (F : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ)
-    (Λ : Cardinal.{max u v r w}) where
-  /-- The subcomplex. -/
-  H : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ
-  /-- Its inclusion into `F`. -/
-  inc : H ⟶ F
-  /-- The inclusion is a monomorphism. -/
-  mono_inc : Mono inc
-  /-- The subcomplex has at most `Λ` sections. -/
-  size_le : complexSectionSize.{w} O H ≤ Λ
+/-- The set of the morphisms of `C`, in a higher universe. -/
+private abbrev Arrows.{t, b, a} (C : Type a) [Category.{b} C] : Type (max a b t) :=
+  ULift.{t} (Σ Z W : C, (Z ⟶ W))
 
-/-- A property of a one-step enlargement of a subcomplex of `F`: it is a property of the two
-subcomplexes, presented by their inclusions into `F`, and of the map between them. -/
-abbrev EnlargementProperty (O : Cᵒᵖ ⥤ RingCat.{r})
-    (F : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) : Type _ :=
-  ∀ G₁ : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ, (G₁ ⟶ F) →
-    ∀ G₂ : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ, (G₂ ⟶ F) → (G₁ ⟶ G₂) → Prop
+/-- A union over the morphisms of `C` of sets with at most `κ` elements has at most `κ` elements. -/
+private lemma mk_sigma_arrows_le.{t} {κ : Cardinal.{max u v t}} (hκ : Cardinal.aleph0 ≤ κ)
+    (hC : Cardinal.mk (Arrows.{t, v, u} C) ≤ κ) {P : Arrows.{t, v, u} C → Type (max u v t)}
+    (hP : ∀ q, Cardinal.mk (P q) ≤ κ) : Cardinal.mk (Σ q, P q) ≤ κ :=
+  Cardinal.mk_sigma_le_of_le.{max u v t, max u v t} hκ (by simpa using hC) hP
 
-/-- A one-step enlargement of a bounded subcomplex `B` of `F` with the property `P`: a bounded
-subcomplex of `F` containing `B`, together with the witness that `P` holds of the pair. -/
-structure Enlargement {O : Cᵒᵖ ⥤ RingCat.{r}}
-    {F : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ}
-    {Λ : Cardinal.{max u v r w}} (P : EnlargementProperty.{w} O F)
-    (B : BoundedSubcomplex.{w} O F Λ) where
-  /-- The enlarged subcomplex. -/
-  next : BoundedSubcomplex.{w} O F Λ
-  /-- The inclusion of `B` into the enlargement. -/
-  map : B.H ⟶ next.H
-  /-- The inclusion of `B` into the enlargement is compatible with the inclusions into `F`. -/
-  factor : map ≫ next.inc = B.inc
-  /-- The enlargement has the prescribed property. -/
-  prop : P B.H B.inc next.H next.inc map
-
-namespace Enlargement
-
-variable {F : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ}
-  {Λ : Cardinal.{max u v r w}} {P : EnlargementProperty.{w} O F}
-
-/-- An existential one-step enlargement statement, read as a function on bounded subcomplexes. -/
-def ofExists
-    (hstep : ∀ (G₁ : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (g₁ : G₁ ⟶ F),
-      Mono g₁ → complexSectionSize.{w} O G₁ ≤ Λ →
-      ∃ (G₂ : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (g₂ : G₂ ⟶ F)
-        (p : G₁ ⟶ G₂), Mono g₂ ∧ p ≫ g₂ = g₁ ∧ complexSectionSize.{w} O G₂ ≤ Λ ∧
-          P G₁ g₁ G₂ g₂ p)
-    (B : BoundedSubcomplex.{w} O F Λ) : Enlargement.{w} P B := by
-  refine Classical.choice ?_
-  obtain ⟨G₂, g₂, p, hg₂, hp, hsize, hprop⟩ := hstep B.H B.inc B.mono_inc B.size_le
-  exact ⟨⟨G₂, g₂, hg₂, hsize⟩, p, hp, hprop⟩
-
-end Enlargement
-
-section Iteration
-
-variable {F : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ}
-  {Λ : Cardinal.{max u v r w}} {P : EnlargementProperty.{w} O F}
-
-/-- The stages of the iteration of a one-step enlargement, starting from a given bounded
-subcomplex. -/
-def enlargementSequence (step : ∀ B : BoundedSubcomplex.{w} O F Λ, Enlargement.{w} P B)
-    (B₀ : BoundedSubcomplex.{w} O F Λ) : ℕ → BoundedSubcomplex.{w} O F Λ
-  | 0 => B₀
-  | n + 1 => (step (enlargementSequence step B₀ n)).next
-
-/-- The inclusion of one stage of the iteration into the next. -/
-def enlargementSequenceMap (step : ∀ B : BoundedSubcomplex.{w} O F Λ, Enlargement.{w} P B)
-    (B₀ : BoundedSubcomplex.{w} O F Λ) (n : ℕ) :
-    (enlargementSequence.{w} step B₀ n).H ⟶ (enlargementSequence.{w} step B₀ (n + 1)).H :=
-  (step (enlargementSequence.{w} step B₀ n)).map
-
-/-- The inclusions of the stages of the iteration into `F` are compatible. -/
-lemma enlargementSequenceMap_factor
-    (step : ∀ B : BoundedSubcomplex.{w} O F Λ, Enlargement.{w} P B)
-    (B₀ : BoundedSubcomplex.{w} O F Λ) (n : ℕ) :
-    enlargementSequenceMap.{w} step B₀ n ≫ (enlargementSequence.{w} step B₀ (n + 1)).inc =
-      (enlargementSequence.{w} step B₀ n).inc :=
-  (step (enlargementSequence.{w} step B₀ n)).factor
-
-/-- Each stage of the iteration has the prescribed property relative to the next. -/
-lemma enlargementSequence_prop
-    (step : ∀ B : BoundedSubcomplex.{w} O F Λ, Enlargement.{w} P B)
-    (B₀ : BoundedSubcomplex.{w} O F Λ) (n : ℕ) :
-    P (enlargementSequence.{w} step B₀ n).H (enlargementSequence.{w} step B₀ n).inc
-      (enlargementSequence.{w} step B₀ (n + 1)).H
-      (enlargementSequence.{w} step B₀ (n + 1)).inc
-      (enlargementSequenceMap.{w} step B₀ n) :=
-  (step (enlargementSequence.{w} step B₀ n)).prop
-
-/-- Let `F^•` be a complex of
-`O`-modules, let `Λ` be an infinite cardinal, and suppose every subcomplex of `F^•` with at most
-`Λ` sections admits a one-step enlargement with the property `P`, again with at most `Λ`
-sections. Then every subcomplex `S^• ⊆ F^•` with at most `Λ` sections is contained in a
-subcomplex `H^• ⊆ F^•` with at most `Λ` sections which is the union of a chain of stages
-`S^• = G_0^• ⊆ G_1^• ⊆ ⋯ ⊆ H^•`, where `P` holds of each consecutive pair of stages, each stage
-includes into `F^•` by a monomorphism, and every section of `H^•` comes from a stage. -/
-theorem exists_union_of_iterated_enlargement (hΛ : Cardinal.aleph0 ≤ Λ)
-    (step : ∀ B : BoundedSubcomplex.{w} O F Λ, Enlargement.{w} P B)
-    (S : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (g : S ⟶ F) (hg : Mono g)
-    (hS : complexSectionSize.{w} O S ≤ Λ) :
-    ∃ (H : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (h : H ⟶ F) (kS : S ⟶ H)
-      (G : ℕ → CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (γ : ∀ n, G n ⟶ F)
-      (p : ∀ n, G n ⟶ G (n + 1)) (k : ∀ n, G n ⟶ H),
-      G 0 = S ∧ Mono h ∧ kS ≫ h = g ∧ complexSectionSize.{w} O H ≤ Λ ∧
-        (∀ n, Mono (γ n)) ∧
-        (∀ n, p n ≫ γ (n + 1) = γ n) ∧ (∀ n, k n ≫ h = γ n) ∧
-        (∀ n, P (G n) (γ n) (G (n + 1)) (γ (n + 1)) (p n)) ∧
-        (∀ (i : ℤ) (X : Cᵒᵖ) (x : (H.X i).obj X),
-          ∃ (n : ℕ) (y : ((G n).X i).obj X), ((k n).f i).app X y = x) := by
-  classical
-  let B₀ : BoundedSubcomplex.{w} O F Λ := ⟨S, g, hg, hS⟩
-  let B : ℕ → BoundedSubcomplex.{w} O F Λ := enlargementSequence.{w} step B₀
-  obtain ⟨H, h, k, hmono, hk, hsizeH, hexh⟩ :=
-    exists_union_of_chain.{w} (G := fun n => (B n).H) (fun n => (B n).inc)
-      (q := enlargementSequenceMap.{w} step B₀)
-      (enlargementSequenceMap_factor.{w} step B₀) hΛ (fun n => (B n).size_le)
-  exact ⟨H, h, k 0, fun n => (B n).H, fun n => (B n).inc,
-    enlargementSequenceMap.{w} step B₀, k, rfl, hmono, hk 0, hsizeH,
-    fun n => (B n).mono_inc,
-    enlargementSequenceMap_factor.{w} step B₀, hk,
-    enlargementSequence_prop.{w} step B₀, hexh⟩
-
-end Iteration
-
-/-! ### Iterated enlargements containing prescribed sections -/
-
-section SectionRule
+/-- Let families `Ms` and `Ns` of at most `κ` sections of `F` be given for every morphism of `C`,
+over its target and its source. Together they have at most `κ` elements. -/
+private lemma size_sections_of_arrows_le {F : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ}
+    {κ : Cardinal.{max u v r w}} (hκ : Cardinal.aleph0 ≤ κ)
+    (hC : Cardinal.mk (Arrows.{max r w, v, u} C) ≤ κ)
+    (Ms : ∀ (q : Arrows.{max r w, v, u} C) (i : ℤ), Set ((F.X i).obj (op q.down.2.1)))
+    (Ns : ∀ (q : Arrows.{max r w, v, u} C) (i : ℤ), Set ((F.X i).obj (op q.down.1)))
+    (hMs : ∀ q, Cardinal.mk (Σ i, Ms q i) ≤ κ) (hNs : ∀ q, Cardinal.mk (Σ i, Ns q i) ≤ κ) :
+    presheafSectionFamilySize.{w} (F := F) (fun i Y ↦
+      {x | (∃ (Z : C) (f : Z ⟶ Y), x ∈ Ms ⟨⟨Z, Y, f⟩⟩ i) ∨
+        ∃ (W : C) (f : Y ⟶ W), x ∈ Ns ⟨⟨Y, W, f⟩⟩ i}) ≤ κ := by
+  refine (Cardinal.mk_le_of_surjective
+    (f := fun t : (Σ q, Σ i, Ms q i) ⊕ (Σ q, Σ i, Ns q i) ↦
+      t.elim (fun t ↦ ⟨t.2.1, t.1.down.2.1, t.2.2.1, .inl ⟨_, _, t.2.2.2⟩⟩)
+        fun t ↦ ⟨t.2.1, t.1.down.1, t.2.2.1, .inr ⟨_, _, t.2.2.2⟩⟩) ?_).trans ?_
+  · rintro ⟨i, Y, x, ⟨Z, f, hx⟩ | ⟨W, f, hx⟩⟩
+    · exact ⟨.inl ⟨⟨⟨Z, Y, f⟩⟩, i, x, hx⟩, rfl⟩
+    · exact ⟨.inr ⟨⟨⟨Y, W, f⟩⟩, i, x, hx⟩, rfl⟩
+  · rw [Cardinal.mk_sum, Cardinal.lift_id, Cardinal.lift_id]
+    exact Cardinal.add_le_of_le hκ (mk_sigma_arrows_le.{u, v, max r w} hκ hC hMs)
+      (mk_sigma_arrows_le.{u, v, max r w} hκ hC hNs)
 
 variable (O)
 
-/-- There is a cardinal `κ₀`, depending only on the
-category and its presheaf of rings, with the following property. Let `F^•` be a complex of
-`O`-modules, let `Λ` be an infinite cardinal at least `κ₀`, and let there be given a rule
-assigning to every subcomplex `G^• ⊆ F^•` a family `Ω(G^•)` of sections of `F^•`, of at most `Λ`
-of them whenever `G^•` itself has at most `Λ` sections.
-Then every subcomplex `S^• ⊆ F^•` with at most `Λ` sections is contained in a subcomplex
-`H^• ⊆ F^•` with at most `Λ` sections which is the union of a chain of stages
-`S^• = G_0^• ⊆ G_1^• ⊆ ⋯`, where `G_{n+1}^•` contains every section of `Ω(G_n^•)`, each stage
-includes into `F^•` by a monomorphism, and every section of `H^•` comes from a stage. The
-cardinal `κ₀` is the one of Stacks 0GYX (`exists_enlargement_containing_sections`). -/
-theorem exists_iterated_enlargement_containing_sections :
-    ∃ kappa : Cardinal.{max u v r w},
-      ∀ (F : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ)
-        {Λ : Cardinal.{max u v r w}}, max Cardinal.aleph0 kappa ≤ Λ →
-        ∀ Omega : ∀ G : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ, (G ⟶ F) →
-            ∀ (i : ℤ) (U : C), Set ((F.X i).obj (op U)),
-          (∀ (G : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (g : G ⟶ F),
-            complexSectionSize.{w} O G ≤ Λ → presheafSectionFamilySize.{w} (Omega G g) ≤ Λ) →
-          ∀ (S : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (g : S ⟶ F), Mono g →
-            complexSectionSize.{w} O S ≤ Λ →
-            ∃ (H : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (h : H ⟶ F)
-              (kS : S ⟶ H) (G : ℕ → CochainComplex (PresheafOfModules.{max u v r w} O) ℤ)
-              (γ : ∀ n, G n ⟶ F) (p : ∀ n, G n ⟶ G (n + 1)) (k : ∀ n, G n ⟶ H),
-              G 0 = S ∧ Mono h ∧ kS ≫ h = g ∧ complexSectionSize.{w} O H ≤ Λ ∧
-                (∀ n, Mono (γ n)) ∧
-                (∀ n, p n ≫ γ (n + 1) = γ n) ∧ (∀ n, k n ≫ h = γ n) ∧
-                (∀ (n : ℕ) (i : ℤ) (U : C) (x : (F.X i).obj (op U)),
-                  x ∈ Omega (G n) (γ n) i U →
-                    ∃ y : ((G (n + 1)).X i).obj (op U), ((γ (n + 1)).f i).app (op U) y = x) ∧
-                (∀ (i : ℤ) (X : Cᵒᵖ) (x : (H.X i).obj X),
-                  ∃ (n : ℕ) (y : ((G n).X i).obj X), ((k n).f i).app X y = x) := by
-  classical
-  obtain ⟨kappa, hkappa⟩ := exists_enlargement_containing_sections.{w} O
-  refine ⟨kappa, fun F Λ hΛ Omega hOmega S g hg hS => ?_⟩
-  have hℵ : Cardinal.aleph0 ≤ Λ := (le_max_left _ _).trans hΛ
-  have hκ : kappa ≤ Λ := (le_max_right _ _).trans hΛ
-  set P : EnlargementProperty.{w} O F := fun G₁ g₁ _ g₂ _ =>
-    ∀ (i : ℤ) (U : C) (x : (F.X i).obj (op U)), x ∈ Omega G₁ g₁ i U →
-      ∃ y, (g₂.f i).app (op U) y = x
-  have hstep : ∀ (G₁ : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (g₁ : G₁ ⟶ F),
-      Mono g₁ → complexSectionSize.{w} O G₁ ≤ Λ →
-      ∃ (G₂ : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) (g₂ : G₂ ⟶ F)
-        (q : G₁ ⟶ G₂), Mono g₂ ∧ q ≫ g₂ = g₁ ∧ complexSectionSize.{w} O G₂ ≤ Λ ∧
-          P G₁ g₁ G₂ g₂ q := by
-    intro G₁ g₁ _ hsize
-    obtain ⟨G₂, g₂, q, hg₂, hq, hcontain, hsize₂⟩ := hkappa F G₁ g₁ (Omega G₁ g₁)
-    exact ⟨G₂, g₂, q, hg₂, hq,
-      hsize₂.trans (max_le hκ (max_le hsize (hOmega G₁ g₁ hsize))), hcontain⟩
-  exact exists_union_of_iterated_enlargement.{w} (P := P) hℵ (Enlargement.ofExists.{w} hstep)
-    S g hg hS
+/-- Let `O` be a presheaf of commutative rings. There is a cardinal `κ₀` such that for every
+infinite `κ ≥ κ₀` every subcomplex with at most `κ` sections of a complex in `QC(O)` is contained in
+a subcomplex with at most `κ` sections in `QC(O)`. -/
+theorem exists_hasCartesianEnlargement (bc : BaseChangeData.{w} O)
+    (hO : ∀ (V : Cᵒᵖ) (x y : O.obj V), x * y = y * x) :
+    ∃ κ₀ : Cardinal.{max u v r w}, ∀ κ : Cardinal.{max u v r w},
+      max Cardinal.aleph0 κ₀ ≤ κ → HasCartesianEnlargement.{w} O bc κ := by
+  obtain ⟨κ₁, h₁⟩ := exists_iterated_enlargement_containing_sections.{w} O
+  choose κ₂ h₂ using fun q : Arrows.{max r w, v, u} C ↦
+    exists_sections_rule.{w} (Quiver.Hom.op q.down.2.2) hO
+  refine ⟨max κ₁ (max (⨆ q, κ₂ q) (Cardinal.mk (Arrows.{max r w, v, u} C))),
+    fun κ hκ F hF S g hg hS ↦ ?_⟩
+  simp only [max_le_iff] at hκ
+  obtain ⟨hκ₀, hκ₁, hκ₂, hC⟩ := hκ
+  choose Ms Ns hMs hNs hrep using fun q ↦ h₂ q κ
+    ((le_ciSup Cardinal.bddAbove_of_small q).trans hκ₂) F
+    ((isIso_comparison_Q_iff_derivedSections.{w} _ hO bc F).1 (hF _))
+  obtain ⟨H, h, kS, G, γ, p, k, -, hh, hkS, hH, hγ, hp, hk, hcont, hexh⟩ := h₁ F
+    (max_le hκ₀ hκ₁) _ (fun G g hG ↦ size_sections_of_arrows_le.{w} hκ₀ hC (fun q ↦ Ms q G g)
+      (fun q ↦ Ns q G g) (fun q ↦ hMs q G g hG) fun q ↦ hNs q G g hG) S g hg hS
+  refine ⟨H, h, kS, hh, hkS, fun {U V} a ↦ ?_, hH⟩
+  refine (isIso_comparison_Q_iff_derivedSections.{w} a hO bc H).2
+    (isIso_derivedSectionsComparison_of_union.{w} a hO h γ p k hγ hp hk hexh fun n ↦ ?_)
+  have := hγ (n + 1)
+  exact hrep ⟨⟨U.unop, V.unop, a.unop⟩⟩ (G n) (γ n) (hγ n) _ (γ (n + 1)) (p n) (hp n)
+    (fun i x hx ↦ hcont n i V.unop x (.inl ⟨U.unop, a.unop, hx⟩))
+    fun i x hx ↦ hcont n i U.unop x (.inr ⟨V.unop, a.unop, hx⟩)
 
-end SectionRule
+/-! ### Factorization through small objects of `QC(O)` -/
+
+/-- There is a cardinal `κ₀`, depending on `C` and `O` only, such that for every `κ ≥ κ₀` with the
+property of `HasCartesianEnlargement` every morphism from an object of `D(O)` of size at most `κ` to
+an object of `QC(O)` factors through an object of `QC(O)` of size at most `κ`. -/
+theorem exists_small_cartesian_factorization (bc : BaseChangeData.{w} O) :
+    ∃ κ₀ : Cardinal.{max u v r w}, ∀ κ : Cardinal.{max u v r w}, κ₀ ≤ κ →
+      HasCartesianEnlargement.{w} O bc κ →
+      ∀ (A B : DMod.{w} O) (φ : A ⟶ B), IsQC.{w} bc B →
+        derivedObjectSize.{w} O A ≤ κ →
+        ∃ (A' : DMod.{w} O) (a : A ⟶ A') (b : A' ⟶ B),
+          IsQC.{w} bc A' ∧ derivedObjectSize.{w} O A' ≤ κ ∧ φ = a ≫ b := by
+  obtain ⟨κ₀, hκ₀⟩ := exists_small_model_of_hom.{w} O
+  refine ⟨κ₀, fun κ hκ henl A B φ hB hA ↦ ?_⟩
+  obtain ⟨F, ⟨e⟩, -⟩ := exists_representative_of_derivedObjectSize.{w} O B
+  obtain ⟨S, g, θ, hS, hg⟩ := hκ₀ A B φ F e
+  obtain ⟨k, -, hk⟩ := exists_epi_factor_imageComplexSubmodule.{w} g
+  obtain ⟨H, h, j, -, hj, hH, hsize⟩ := henl F
+    (ObjectProperty.prop_of_iso (IsQC.{w} bc) e.symm hB) _
+    (imageComplexSubmodule.{w} g).ι inferInstance
+    ((complexSectionSize_imageComplexSubmodule_le.{w} g).trans (hS.trans (max_le hκ hA)))
+  refine ⟨DerivedCategory.Q.obj H, θ.inv ≫ DerivedCategory.Q.map (k ≫ j),
+    DerivedCategory.Q.map h ≫ e.hom, hH,
+    (derivedObjectSize_le_complexSectionSize.{w} O H).trans hsize, ?_⟩
+  rw [Category.assoc, Iso.eq_inv_comp, hg, ← Category.assoc, ← DerivedCategory.Q.map_comp,
+    Category.assoc, hj, hk]
+
+/-! ### Small objects of `QC(O)` -/
+
+/-- Let `O` be a presheaf of commutative rings. There is a cardinal `κ` with two properties. Every
+nonzero object of `QC(O)` receives a nonzero morphism from an object of `QC(O)` of size at most `κ`.
+Every morphism from an object of `QC(O)` of size at most `κ` to a direct sum `⨁ Kₙ` of objects of
+`QC(O)` factors through a direct sum of morphisms `Eₙ ⟶ Kₙ` from objects of `QC(O)` of size at most
+`κ`. -/
+@[stacks 0GYZ "for a presheaf of commutative rings"]
+theorem exists_cardinal_small_nonzero_map_and_factorization (bc : BaseChangeData.{w} O)
+    (hO : ∀ (V : Cᵒᵖ) (x y : O.obj V), x * y = y * x) :
+    ∃ κ : Cardinal.{max u v r w},
+      (∀ K : QC.{w} bc, ¬ IsZero K.obj →
+          ∃ (E : QC.{w} bc) (f : E ⟶ K), f ≠ 0 ∧ derivedObjectSize.{w} O E.obj ≤ κ) ∧
+        (∀ (E : QC.{w} bc) (K : ℕ → QC.{w} bc) (α : E.obj ⟶ ∐ fun n ↦ (K n).obj),
+          derivedObjectSize.{w} O E.obj ≤ κ →
+          ∃ (E' : ℕ → QC.{w} bc) (f : ∀ n, E' n ⟶ K n)
+            (β : E.obj ⟶ ∐ fun n ↦ (E' n).obj),
+            (∀ n, derivedObjectSize.{w} O (E' n).obj ≤ κ) ∧
+              α = β ≫ Limits.Sigma.map fun n ↦ (QCι.{w} bc).map (f n)) := by
+  obtain ⟨kenl, henl0⟩ := exists_hasCartesianEnlargement.{w} O bc hO
+  obtain ⟨kcart, hcart⟩ := exists_small_cartesian_factorization.{w} O bc
+  obtain ⟨ksum, hsum⟩ := exists_factorization_of_sum_of_derivedObjectSize_le.{w} O
+  set kappa : Cardinal.{max u v r w} :=
+    max (max Cardinal.aleph0 kenl)
+      (max kcart (max ksum (singleGeneratorBound.{w} O))) with hkappa
+  have henl : HasCartesianEnlargement.{w} O bc kappa := henl0 kappa (le_max_left _ _)
+  have hgen : singleGeneratorBound.{w} O ≤ kappa :=
+    le_max_of_le_right (le_max_of_le_right (le_max_right _ _))
+  have hcartle : kcart ≤ kappa := le_max_of_le_right (le_max_left _ _)
+  have hsumle : ksum ≤ kappa := le_max_of_le_right (le_max_of_le_right (le_max_left _ _))
+  refine ⟨kappa, fun K hK ↦ exists_nonzero_map_of_size_le_of_cartesianEnlargement.{w} O bc
+    hgen henl K hK, ?_⟩
+  intro E K α hE
+  obtain ⟨E₀, f₀, β₀, hsize₀, heq₀⟩ :=
+    hsum kappa hsumle E.obj (fun n ↦ (K n).obj) α hE
+  choose A' aa bb hA'QC hA'size hA'fac using fun n ↦
+    hcart kappa hcartle henl (E₀ n) ((K n).obj) (f₀ n) (K n).property (hsize₀ n)
+  have hmap : (Limits.Sigma.map aa) ≫ (Limits.Sigma.map bb) = Limits.Sigma.map f₀ := by
+    refine Limits.Sigma.hom_ext _ _ fun n ↦ ?_
+    simp only [Limits.Sigma.ι_map_assoc, Limits.Sigma.ι_map, hA'fac n, Category.assoc]
+  refine ⟨fun n ↦ ⟨A' n, hA'QC n⟩, fun n ↦ ObjectProperty.homMk (bb n),
+    β₀ ≫ Limits.Sigma.map aa, hA'size, ?_⟩
+  change α = (β₀ ≫ Limits.Sigma.map aa) ≫ Limits.Sigma.map bb
+  rw [Category.assoc, hmap]
+  exact heq₀
 
 end DCAG.ModulesOnACategory.QuasiCoherentEquivalence
 

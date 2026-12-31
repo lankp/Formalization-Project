@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.IntegralSupport
+public import SchemeTheory.CohomologyOfSchemes.IdealPowerSmul.Splitting
+public import Preliminaries.DerivedCategories.InternalHomComplex
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedSheafHomCocycle
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTilde.GlobalSectionsCocycle
 public import SchemeTheory.Schemes.Modules.RestrictHomComplex
@@ -76,15 +79,29 @@ abbrev restrictHomComplex (A I : CochainComplex X.Modules ℤ) : CochainComplex 
   restrictComplex j (homComplex A I)
 
 /-- For representatives $A$ of $E$ and $I$ of $F$, with $I$ K-injective, the complex
+$\mathcal{H}om^\bullet(A, I)$ represents $R\mathcal{H}om(E, F)$. -/
+def derivedSheafHomModelIso : DerivedCategory.Q.obj (homComplex A I) ≅
+    ((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F :=
+  (@RingedSite.derivedSheafHomModelIso (ringedSite X.sheaf) (HasDerivedCategory.standard _)
+    E F A I hI eA eI).symm
+
+/-- For representatives $A$ of $E$ and $I$ of $F$, with $I$ K-injective, the complex
 $\mathcal{H}om^\bullet(A, I)|_U$ represents $R\mathcal{H}om(E, F)|_U$. -/
 def derivedSheafHomRestrictModelIso : DerivedCategory.Q.obj (restrictHomComplex j A I) ≅
     (Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj
         (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F) :=
   @Scheme.Hom.restrictHomComplexModelIso X U j _ A I hI E F eA eI
 
+/-- The isomorphism `derivedSheafHomRestrictModelIso` is the image under the restriction to $U$ of
+the isomorphism of $\mathcal{H}om^\bullet(A, I)$ with $R\mathcal{H}om(E, F)$. -/
+theorem derivedSheafHomRestrictModelIso_eq : derivedSheafHomRestrictModelIso j eA eI =
+    (Scheme.Modules.restrictFunctor j).mapDerivedCategoryModelIso
+      (derivedSheafHomModelIso eA eI) :=
+  @Scheme.Hom.restrictHomComplexModelIso_eq X U j _ A I hI E F eA eI
+
 /-- The map of complexes $\mathcal{H}om^\bullet(A, I)|_U \to \mathcal{H}om^\bullet(A|_U, I|_U)$,
 which sends a local homomorphism to itself
-(`AlgebraicGeometry.RingedSite.sliceEquivTransportComplexMap_apply`). -/
+(`AlgebraicGeometry.RingedSite.pushforwardSheafHomComplexIso_apply`). -/
 def homComplexRestrictMap (A I : CochainComplex X.Modules ℤ) : restrictHomComplex j A I ⟶
     homComplex (restrictComplex j A) (restrictComplex j I) := j.restrictHomComplexMap A I
 
@@ -126,14 +143,34 @@ def sheafExtSectionOfCocycle :
         (DerivedCategory.homologyFunctor (Spec R).Modules q).map
           (derivedSheafHomRestrictModelIso j eA eI).hom)) ≫
     (globalSectionsOver (𝟙 (Spec R))).map
-        ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j) q).app
+        ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j)
+          q).app
           _).hom
+
+/-- The section `sheafExtSectionOfCocycle` is the section of the cohomology sheaf of
+$\mathcal{H}om^\bullet(A, I)|_U$ defined by the class, read in $\mathcal{E}xt^q(E, F)|_U$. -/
+theorem sheafExtSectionOfCocycle_eq : sheafExtSectionOfCocycle eA eI R j q =
+    (homologyToMapHomology (globalSectionsOver (𝟙 (Spec R))) (restrictHomComplex j A I) q ≫
+      (globalSectionsOver (𝟙 (Spec R))).map
+        ((DerivedCategory.homologyFunctorFactors (Spec R).Modules q).inv.app _ ≫
+          (DerivedCategory.homologyFunctor (Spec R).Modules q).map
+            (derivedSheafHomRestrictModelIso j eA eI).hom)) ≫
+      (globalSectionsOver (𝟙 (Spec R))).map
+          ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j)
+            q).app _).hom :=
+  rfl
 
 /-- The restriction to $U$ of a complex representing $E$ represents $E|_U$. -/
 def restrictComplexIso {A : CochainComplex X.Modules ℤ} {E : DerivedCategory X.Modules}
     (eA : DerivedCategory.Q.obj A ≅ E) : DerivedCategory.Q.obj (restrictComplex j A) ≅
       (Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj E :=
   @Scheme.Hom.restrictModelIso X (Spec R) j _ A E eA
+
+/-- The isomorphism `restrictComplexIso` is that of the exact functor of restriction to $U$. -/
+theorem restrictComplexIso_eq {A : CochainComplex X.Modules ℤ} {E : DerivedCategory X.Modules}
+    (eA : DerivedCategory.Q.obj A ≅ E) : restrictComplexIso R j eA =
+      (Scheme.Modules.restrictFunctor j).mapDerivedCategoryModelIso eA :=
+  @Scheme.Hom.restrictModelIso_eq X (Spec R) j _ A E eA
 
 /-- The map $H^q(\Gamma(U, \mathcal{H}om^\bullet(A, I))) \to H^q(\Gamma(U,
 \mathcal{H}om^\bullet(A|_U, I|_U)))$ induced by `homComplexRestrictMap`. -/
@@ -144,6 +181,22 @@ def homologyHomComplexRestrictMap (A I : CochainComplex X.Modules ℤ) :
         (homComplex (restrictComplex j A) (restrictComplex j I))).homology q :=
   HomologicalComplex.homologyMap (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex
     (ComplexShape.up ℤ)).map (homComplexRestrictMap j A I)) q
+
+/-- The map `homologyHomComplexRestrictMap` sends the class of a cocycle to the class of its image
+under `homComplexRestrictMap`. -/
+theorem homologyHomComplexRestrictMap_homologyπ (A I : CochainComplex X.Modules ℤ)
+    (c : (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+        (restrictHomComplex j A I)).cycles q) :
+    homologyHomComplexRestrictMap R j q A I
+        ((((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+          (restrictHomComplex j A I)).homologyπ q c) =
+      (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+        (homComplex (restrictComplex j A) (restrictComplex j I))).homologyπ q
+        (HomologicalComplex.cyclesMap (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex
+          (ComplexShape.up ℤ)).map (homComplexRestrictMap j A I)) q c) :=
+  ConcreteCategory.congr_hom (HomologicalComplex.homologyπ_naturality
+    (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex
+      (ComplexShape.up ℤ)).map (homComplexRestrictMap j A I)) q) c
 
 /-- For representatives $A$ of $E$ and $I$ of $F$, the morphism $E|_U \to F|_U[q]$ defined by the
 class of a cocycle of sections of $\mathcal{H}om^\bullet(A, I)$ over $U$. -/
@@ -156,6 +209,20 @@ def homRestrictOfCocycle
     homOfHomologyGlobalSections (A := R) (𝟙 (Spec R)) (restrictComplex j A) (restrictComplex j I) q
       (homologyHomComplexRestrictMap R j q A I w) ≫
       (CategoryTheory.shiftFunctor _ q).map (restrictComplexIso R j eI).hom
+
+omit hI in
+/-- The morphism `homRestrictOfCocycle` is the morphism $A|_U \to I|_U[q]$ defined by the image of
+the class under `homologyHomComplexRestrictMap`, read through $A|_U \cong E|_U$ and
+$I|_U \cong F|_U$. -/
+theorem homRestrictOfCocycle_eq
+    (w : (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+        (restrictHomComplex j A I)).homology q) :
+    homRestrictOfCocycle eA eI R j q w =
+      (restrictComplexIso R j eA).inv ≫
+        homOfHomologyGlobalSections (A := R) (𝟙 (Spec R)) (restrictComplex j A)
+          (restrictComplex j I) q (homologyHomComplexRestrictMap R j q A I w) ≫
+          (CategoryTheory.shiftFunctor _ q).map (restrictComplexIso R j eI).hom :=
+  rfl
 
 /-- The isomorphism $H^q(R\Gamma(U, R\mathcal{H}om(E|_U, F|_U))) \cong \operatorname{Hom}(E|_U,
 F|_U[q])$ of [Stacks, Tag 0B6A] on the class of a cocycle of sections of
@@ -174,11 +241,12 @@ theorem homologyDerivedSheafHomLinearEquiv_restrictComplex
         homOfHomologyGlobalSections (A := R) (𝟙 (Spec R)) (restrictComplex j A)
           (restrictComplex j I) q w ≫
         (CategoryTheory.shiftFunctor _ q).map (restrictComplexIso R j eI).hom := by
+  rw [homOfHomologyGlobalSections_eq]
   exact @RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_modelIso
     (ringedSite (Spec R).sheaf) (⊤ : Opens (Spec R).toTopCat) isTerminalTop R _
     ((Scheme.ΓSpecIso (.of R)).inv ≫ (𝟙 (Spec R) : Spec R ⟶ Spec R).appTop).hom
     (derivedGlobalSectionsOver (𝟙 (Spec R))) (derivedGlobalSectionsOverUnit (𝟙 (Spec R)))
-    (derivedGlobalSectionsOver_isRightDerivedFunctor (𝟙 (Spec R))) _ _ _ _ _ _ _ _ _
+    (derivedGlobalSectionsOver_isRightDerivedFunctor (𝟙 (Spec R))) _ _ _ _ _ _
     (@Scheme.Hom.instIsKInjectiveRestrictTransportComplex X (Spec R) j _ I hI)
     (restrictComplexIso R j eA) (restrictComplexIso R j eI) q w
 
@@ -216,7 +284,8 @@ private lemma map_inv_sheafExtSectionOfCocycle
     (w : (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (restrictHomComplex j A I)).homology q) :
     ((globalSectionsOver (𝟙 (Spec R))).map
-        ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j) q).app
+        ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j)
+          q).app
           (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F)).inv).hom
         (sheafExtSectionOfCocycle eA eI R j q w) =
       (homologyToMapHomology (globalSectionsOver (𝟙 (Spec R))) (restrictHomComplex j A I) q ≫
@@ -225,7 +294,7 @@ private lemma map_inv_sheafExtSectionOfCocycle
             (DerivedCategory.homologyFunctor (Spec R).Modules q).map
               (derivedSheafHomRestrictModelIso j eA eI).hom)).hom w :=
   inv_apply_comp_hom ((globalSectionsOver (𝟙 (Spec R))).mapIso
-    ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j) q).app
+    ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j) q).app
       (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F))) _ w
 
 /-- The isomorphism $\Gamma(U, \mathcal{E}xt^q(E, F)) \cong \operatorname{Hom}(E|_U, F|_U[q])$ sends
@@ -265,7 +334,8 @@ theorem isIso_sheafExtSectionOfCocycle (hAI : CochainComplex.IsKInjective (homCo
         ((derivedGlobalSectionsOver (𝟙 (Spec R))).mapIso
           (derivedSheafHomRestrictModelIso j eA eI))).isIso_hom) (Iso.isIso_hom _)))
     ((globalSectionsOver (𝟙 (Spec R))).mapIso
-      ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j) q).app
+      ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j)
+        q).app
         _)).isIso_hom
 
 end DCAG.CompleteIntersection

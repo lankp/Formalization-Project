@@ -2,50 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/InverseSystem/MilnorTriangleShortExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimitHomologySequence
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MilnorShortExact
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.Order.Int.ConditionallyCompleteOrder
+public import Preliminaries.Categories.Limits.InverseSystemDifference
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DerivedCategory.Products
+public import Preliminaries.DerivedCategories.HomotopyLimit
 
 /-!
-# The Milnor short exact sequence at a given derived-limit triangle
+# The Milnor sequence of a derived limit
 
-Let `A` be an abelian category with exact countable products and let `(Kₙ)` be an inverse system
-in `D(A)` indexed by `ℕ`. A derived limit of the system is an object `K` fitting in a
-distinguished triangle `K ⟶ ∏ Kₙ ⟶ ∏ Kₙ ⟶ K⟦1⟧` whose middle map is the difference map; taking
-degree-`r` cohomology of that triangle yields the Milnor short exact sequence
-
-`0 ⟶ R¹lim Hʳ⁻¹(Kₙ) ⟶ Hʳ(K) ⟶ lim Hʳ(Kₙ) ⟶ 0`,
-
-with `R¹lim` presented as the cokernel of the difference map on the product.
-
-`DerivedCategory.isDerivedLimit_homology_shortExact` (Tag 07KY) already states this, but it
-takes the derived limit as a *property* and so re-quantifies the structural map `K ⟶ ∏ Kₙ`
-existentially. A consumer that has obtained a particular structural map — for instance as the
-image of one under a right derived functor, which is what Tag 08U1 produces — cannot then
-identify it with the one 07KY returns, and the projection onto `lim Hʳ(Kₙ)` is characterized
-only in terms of that map. This file states the same conclusion with the triangle, and hence the
-structural map, supplied by the caller.
+Let `A` be an abelian category with exact countable products and let `(Kₙ)` be an inverse system in
+`D(A)`.  A derived limit is an object `K` with a distinguished triangle `K ⟶ ∏ Kₙ ⟶ ∏ Kₙ ⟶ K⟦1⟧`, in
+which the second map is `(xₙ) ↦ (xₙ - fₙ(xₙ₊₁))`.  Its cohomology gives the Milnor sequence
+`0 ⟶ R¹lim Hʳ⁻¹(Kₙ) ⟶ Hʳ(K) ⟶ lim Hʳ(Kₙ) ⟶ 0`, in which `R¹lim` is the cokernel of the second map on
+the product.
 
 ## Main results
 
-* `DerivedCategory.exists_milnor_shortExact_of_distTriang`: the Milnor short exact sequence of a
-  given derived-limit triangle, with its projection characterized by the supplied structural
-  map.
+* `DerivedCategory.exists_milnor_shortExact_of_distTriang`: the Milnor sequence of a given triangle.
 
 ## Implementation notes
 
-The statement and proof are those of Tag 07KY with `a`, `b` and the distinguished-triangle
-hypothesis moved from the conclusion into the parameters; 07KY is the existential form of this
-lemma.
-
-`R¹lim` is the cokernel of the difference map rather than a chosen right-derived-limit functor,
-which is what keeps the inclusion characterizable by the connecting morphism without an
-arbitrary identification. The limit `lim Hʳ(Kₙ)` is related to the kernel of the difference map
-through `inverseSystemLimitKernelForkIsLimit`, so the projection is stated against the limit
-itself and characterized by its composites with all limit projections.
+`DerivedCategory.isDerivedLimit_homology_shortExact` is the same for a triangle that is not given.
 
 ## References
 
@@ -65,13 +50,67 @@ variable {A : Type u} [Category.{v} A] [Abelian A]
   [HasProductsOfShape ℕ A] [HasExactLimitsOfShape (Discrete ℕ) A]
   [HasLimitsOfShape ℕᵒᵖ A] [HasDerivedCategory.{w} A]
 
-/-- The Milnor short exact sequence attached to a *given* derived-limit triangle. The inclusion
-descends the connecting morphism through the cokernel of `1 - shift` in degree `r - 1`, and the
-projection to the inverse limit is characterized by its composites with the limit projections,
-in terms of the supplied structural map `a`.
+omit [HasProductsOfShape ℕ A] [HasExactLimitsOfShape (Discrete ℕ) A] [HasLimitsOfShape ℕᵒᵖ A]
+  [HasDerivedCategory.{w} A] in
+/-- Let `P ⟶ P ⟶ L ⟶ P' ⟶ P'` be exact, with the first map `d` and the last map `d'`. Then
+`0 ⟶ coker d ⟶ L ⟶ ker d' ⟶ 0` is exact. -/
+private theorem exists_cokernel_kernel_shortExact {P L P' : A} {d : P ⟶ P} {c : P ⟶ L}
+    {a : L ⟶ P'} {d' : P' ⟶ P'} {hdc : d ≫ c = 0} {hca : c ≫ a = 0} {had : a ≫ d' = 0}
+    (h₁ : (ShortComplex.mk d c hdc).Exact) (h₂ : (ShortComplex.mk c a hca).Exact)
+    (h₃ : (ShortComplex.mk a d' had).Exact) {s : KernelFork d'} (hs : IsLimit s) :
+    ∃ (i : cokernel d ⟶ L) (q : L ⟶ s.pt) (w : i ≫ q = 0), cokernel.π d ≫ i = c ∧
+      q ≫ s.ι = a ∧ (ShortComplex.mk i q w).ShortExact := by
+  let i := cokernel.desc d c hdc
+  let e : kernel d' ≅ s.pt := (kernelIsKernel d').conePointUniqueUpToIso hs
+  let q := kernel.lift d' a had ≫ e.hom
+  have hi : cokernel.π d ≫ i = c := cokernel.π_desc _ _ _
+  have hq : q ≫ s.ι = a := by
+    rw [Category.assoc]
+    exact (congrArg _ (IsLimit.conePointUniqueUpToIso_hom_comp _ hs .zero)).trans
+      (kernel.lift_ι _ _ _)
+  have : Mono s.ι := mono_of_isLimit_fork hs
+  have : Mono i := h₁.mono_cokernelDesc
+  have : Epi (kernel.lift d' a had) := h₃.epi_kernelLift
+  have w : i ≫ q = 0 := by
+    rw [← cancel_epi (cokernel.π d), ← cancel_mono s.ι]
+    simp only [Category.assoc, hq, reassoc_of% hi, hca, zero_comp, comp_zero]
+  have hia : i ≫ a = 0 := by rw [← hq, reassoc_of% w, zero_comp]
+  let φ : ShortComplex.mk c a hca ⟶ ShortComplex.mk i a hia :=
+    { τ₁ := cokernel.π d, τ₂ := 𝟙 _, τ₃ := 𝟙 _ }
+  let ψ : ShortComplex.mk i q w ⟶ ShortComplex.mk i a hia := { τ₁ := 𝟙 _, τ₂ := 𝟙 _, τ₃ := s.ι }
+  exact ⟨i, q, w, hi, hq,
+    { exact := (ShortComplex.exact_iff_of_epi_of_isIso_of_mono ψ).mpr
+        ((ShortComplex.exact_iff_of_epi_of_isIso_of_mono φ).mp h₂)
+      mono_f := inferInstance
+      epi_g := epi_comp _ _ }⟩
 
-This is `DerivedCategory.isDerivedLimit_homology_shortExact` with the triangle supplied rather
-than existentially quantified. -/
+omit [HasProductsOfShape ℕ A] [HasExactLimitsOfShape (Discrete ℕ) A] [HasLimitsOfShape ℕᵒᵖ A]
+  [HasDerivedCategory.{w} A] in
+/-- The statement of `exists_cokernel_kernel_shortExact` for endomorphisms `δ₁` and `δ₀` that are
+isomorphic to the first and the last map of the exact sequence. -/
+private theorem exists_cokernel_kernel_shortExact_of_iso {Q P L Q' P' : A} {d : Q ⟶ Q} {c : Q ⟶ L}
+    {a : L ⟶ Q'} {d' : Q' ⟶ Q'} {hdc : d ≫ c = 0} {hca : c ≫ a = 0} {had : a ≫ d' = 0}
+    (h₁ : (ShortComplex.mk d c hdc).Exact) (h₂ : (ShortComplex.mk c a hca).Exact)
+    (h₃ : (ShortComplex.mk a d' had).Exact) (e₁ : Q ≅ P) {δ₁ : P ⟶ P}
+    (hd₁ : d ≫ e₁.hom = e₁.hom ≫ δ₁) (e₀ : Q' ≅ P') {δ₀ : P' ⟶ P'}
+    (hd₀ : d' ≫ e₀.hom = e₀.hom ≫ δ₀) {s : KernelFork δ₀} (hs : IsLimit s) :
+    ∃ (i : cokernel δ₁ ⟶ L) (q : L ⟶ s.pt) (w : i ≫ q = 0), cokernel.π δ₁ ≫ i = e₁.inv ≫ c ∧
+      q ≫ s.ι = a ≫ e₀.hom ∧ (ShortComplex.mk i q w).ShortExact := by
+  have hc : δ₁ ≫ e₁.inv ≫ c = 0 := by
+    rw [← cancel_epi e₁.hom, ← reassoc_of% hd₁, Iso.hom_inv_id_assoc, hdc, comp_zero]
+  have hca' : (e₁.inv ≫ c) ≫ a ≫ e₀.hom = 0 := by
+    rw [Category.assoc, reassoc_of% hca, zero_comp, comp_zero]
+  have ha : (a ≫ e₀.hom) ≫ δ₀ = 0 := by rw [Category.assoc, ← hd₀, reassoc_of% had, zero_comp]
+  exact exists_cokernel_kernel_shortExact
+    (ShortComplex.exact_of_iso (S₁ := .mk d c hdc) (S₂ := .mk δ₁ _ hc)
+      (ShortComplex.isoMk e₁ e₁ (Iso.refl _) hd₁.symm (by simp)) h₁)
+    (ShortComplex.exact_of_iso (S₁ := .mk c a hca) (S₂ := .mk _ _ hca')
+      (ShortComplex.isoMk e₁ (Iso.refl _) e₀ (by simp) (by simp)) h₂)
+    (ShortComplex.exact_of_iso (S₁ := .mk a d' had) (S₂ := .mk _ δ₀ ha)
+      (ShortComplex.isoMk (Iso.refl _) e₀ e₀ (by simp) hd₀.symm) h₃) hs
+
+/-- The Milnor sequence of a triangle `K ⟶ ∏ Kₙ ⟶ ∏ Kₙ ⟶ K⟦1⟧`. Its first map is given by the
+connecting morphism of the triangle, and the second map by the maps `K ⟶ Kₙ`. -/
 theorem exists_milnor_shortExact_of_distTriang
     (F : ℕᵒᵖ ⥤ DerivedCategory A) [HasProduct fun n : ℕ ↦ F.obj ⟨n⟩]
     (K : DerivedCategory A) (a : K ⟶ ∏ᶜ fun n : ℕ ↦ F.obj ⟨n⟩)
@@ -102,85 +141,21 @@ theorem exists_milnor_shortExact_of_distTriang
           (∀ n : ℕ, q ≫ limit.π homologySystem (Opposite.op n) =
             H.map a ≫ H.map (Pi.π X n)) ∧
             (ShortComplex.mk i q w).ShortExact := by
-  let X : ℕ → DerivedCategory A := fun n => F.obj ⟨n⟩
-  let d : (∏ᶜ X) ⟶ ∏ᶜ X := Pi.lift fun n =>
-    Pi.π X n - Pi.π X (n + 1) ≫ F.map (homOfLE (Nat.le_succ n)).op
-  let T := Triangle.mk a d b
-  let H := homologyFunctor A r
-  let H₁ := homologyFunctor A (r - 1)
-  let δ₁ := Pi.lift fun n : ℕ =>
-    Pi.π (fun n => H₁.obj (X n)) n - Pi.π (fun n => H₁.obj (X n)) (n + 1) ≫
-      H₁.map (F.map (homOfLE (Nat.le_succ n)).op)
-  let δ₀ := Pi.lift fun n : ℕ =>
-    Pi.π (fun n => H.obj (X n)) n - Pi.π (fun n => H.obj (X n)) (n + 1) ≫
-      H.map (F.map (homOfLE (Nat.le_succ n)).op)
-  have := DCAG.DerivedProducts.hasProductsOfShape_derivedCategory (A := A) (I := ℕ)
-  have := DCAG.DerivedProducts.isIso_piComparison_homologyFunctor X (r - 1)
-  have := DCAG.DerivedProducts.isIso_piComparison_homologyFunctor X r
+  intro X d T H H₁ homologySystem shiftedHomologySystem P δ₁
+  have := DerivedCategory.hasProductsOfShape (A := A) (I := ℕ)
+  have := DerivedCategory.isIso_piComparison_homologyFunctor X (r - 1)
+  have := DerivedCategory.isIso_piComparison_homologyFunctor X r
   let e₁ := asIso (piComparison H₁ X)
   let e₀ := asIso (piComparison H X)
-  have hd₁ : H₁.map d ≫ e₁.hom = e₁.hom ≫ δ₁ :=
-    DCAG.DerivedLimit.map_inverseSystemDifference_comp_piComparison H₁ F
-  have hd₀ : H.map d ≫ e₀.hom = e₀.hom ≫ δ₀ :=
-    DCAG.DerivedLimit.map_inverseSystemDifference_comp_piComparison H F
-  let c := HomologySequence.δ T (r - 1) r
-  have hc : δ₁ ≫ e₁.inv ≫ c = 0 := by
-    rw [← cancel_epi e₁.hom, ← Category.assoc, ← hd₁]
-    simp only [Category.assoc, Iso.hom_inv_id_assoc, comp_zero]
-    exact HomologySequence.comp_δ T hT (r - 1) r
-  have had : a ≫ d = 0 := comp_distTriang_mor_zero₁₂ T hT
-  have hca : c ≫ H.map a = 0 := HomologySequence.δ_comp T hT (r - 1) r
-  have ha : (H.map a ≫ e₀.hom) ≫ δ₀ = 0 := by
-    rw [Category.assoc, ← hd₀, ← Category.assoc, ← H.map_comp, had, H.map_zero, zero_comp]
-  let i := cokernel.desc δ₁ (e₁.inv ≫ c) hc
-  let q₀ := kernel.lift δ₀ (H.map a ≫ e₀.hom) ha
-  let eLim : limit (F ⋙ H) ≅ kernel δ₀ :=
-    (inverseSystemLimitKernelForkIsLimit (F ⋙ H)).conePointUniqueUpToIso
-      (limit.isLimit _)
-  let q := q₀ ≫ eLim.inv
-  have heLim : eLim.hom ≫ kernel.ι δ₀ = Pi.lift (fun n : ℕ => limit.π (F ⋙ H) ⟨n⟩) :=
-    IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingParallelPair.zero
-  have hq : q ≫ Pi.lift (fun n : ℕ => limit.π (F ⋙ H) ⟨n⟩) = H.map a ≫ e₀.hom := by
-    rw [← heLim]
-    simp [q, q₀]
-  have hqn : ∀ n : ℕ, q ≫ limit.π (F ⋙ H) ⟨n⟩ = H.map a ≫ H.map (Pi.π X n) := fun n => by
-    simpa [e₀, X, Functor.comp_obj] using congrArg (· ≫ Pi.π (fun n => H.obj (X n)) n) hq
-  have hi : cokernel.π δ₁ ≫ i = e₁.inv ≫ c := cokernel.π_desc _ _ _
-  have hiq : i ≫ q = 0 := by
-    rw [← cancel_epi (cokernel.π δ₁)]
-    refine limit.hom_ext fun ⟨n⟩ => ?_
-    simp only [Category.assoc, hqn, reassoc_of% hi, reassoc_of% hca, zero_comp, comp_zero]
-  have hprev : (ShortComplex.mk δ₁ (e₁.inv ≫ c) hc).Exact := by
-    apply ShortComplex.exact_of_iso _ (HomologySequence.exact₃ T hT (r - 1) r)
-    exact ShortComplex.isoMk e₁ e₁ (Iso.refl _) (by simpa [T, H₁] using hd₁.symm) (by simp [c])
-  have hcurr : (ShortComplex.mk (H.map a ≫ e₀.hom) δ₀ ha).Exact := by
-    apply ShortComplex.exact_of_iso _ (HomologySequence.exact₂ T hT r)
-    exact ShortComplex.isoMk (Iso.refl _) e₀ e₀ (by simp [T, H]) (by simpa [T, H] using hd₀.symm)
-  have : Mono i := hprev.mono_cokernelDesc
-  have : Epi q₀ := hcurr.epi_kernelLift
-  have : Epi q := epi_comp q₀ eLim.inv
-  refine ⟨e₁, i, q, hiq, rfl, hi, hqn, ?_⟩
-  refine { exact := ?_, mono_f := inferInstance, epi_g := inferInstance }
-  let S := ShortComplex.mk i (H.map a) (by
-    rw [← cancel_epi (cokernel.π δ₁), ← Category.assoc, hi]
-    simp only [Category.assoc, hca, comp_zero])
-  let φ : ShortComplex.mk c (H.map a) (HomologySequence.δ_comp T hT (r - 1) r) ⟶ S :=
-    { τ₁ := e₁.hom ≫ cokernel.π δ₁
-      τ₂ := 𝟙 _
-      τ₃ := 𝟙 _
-      comm₁₂ := by simp [S, i]
-      comm₂₃ := by simp [S] }
-  have hS : S.Exact :=
-    (ShortComplex.exact_iff_of_epi_of_isIso_of_mono φ).mp
-      (HomologySequence.exact₁ T hT (r - 1) r)
-  let ψ : ShortComplex.mk i q hiq ⟶ S :=
-    { τ₁ := 𝟙 _
-      τ₂ := 𝟙 _
-      τ₃ := eLim.hom ≫ kernel.ι δ₀ ≫ e₀.inv
-      comm₁₂ := by simp [S]
-      comm₂₃ := by simp [S, q, q₀] }
-  exact (ShortComplex.exact_iff_of_epi_of_isIso_of_mono ψ).mpr hS
+  obtain ⟨i, q, w, hi, hq, h⟩ := exists_cokernel_kernel_shortExact_of_iso
+    (HomologySequence.exact₃ T hT (r - 1) r) (HomologySequence.exact₁ T hT (r - 1) r)
+    (HomologySequence.exact₂ T hT r)
+    e₁ (CategoryTheory.Limits.map_inverseSystemDifference_comp_piComparison F H₁)
+    e₀ (CategoryTheory.Limits.map_inverseSystemDifference_comp_piComparison F H)
+    (inverseSystemLimitKernelForkIsLimit (F ⋙ H))
+  refine ⟨e₁, i, q, w, rfl, hi, fun n ↦ ?_, h⟩
+  exact (congrArg (q ≫ ·) (Pi.lift_comp_π _ n)).symm.trans ((Category.assoc _ _ _).symm.trans
+    ((congrArg (· ≫ Pi.π (fun n ↦ H.obj (X n)) n) hq).trans ((Category.assoc _ _ _).trans
+      (congrArg (H.map a ≫ ·) (piComparison_comp_π H X n)))))
 
 end DerivedCategory
-
-end

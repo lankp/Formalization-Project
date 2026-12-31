@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffineFlatBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
@@ -37,8 +37,8 @@ universe u
 
 namespace DCAG.CategoryTheory.BaseChange
 
-/-- Bookkeeping for transporting a map `γ : L F ⟶ F'` along isomorphisms `a⁻¹ ≫ d⁻¹ : P ≅ F`
-and `p⁻¹ ≫ M ≫ n⁻¹ : P' ≅ F'`, when `γ` factors as `L d ≫ k ≫ M ≫ n⁻¹`. -/
+/-- Transport of a map `γ : L F ⟶ F'` along isomorphisms `a⁻¹ ≫ d⁻¹ : P ≅ F` and
+`p⁻¹ ≫ M ≫ n⁻¹ : P' ≅ F'`, when `γ` factors as `L d ≫ k ≫ M ≫ n⁻¹`. -/
 theorem map_comp_eq_of_transport {C D : Type*} [Category* C] [Category* D] (L : C ⥤ D)
     {P H F : C} {H₁ P' H₂ F' : D} (a : H ≅ P) (d : F ≅ H) (k : L.obj H ⟶ H₁) (p : H₁ ≅ P')
     (M : H₁ ≅ H₂) (n : F' ≅ H₂) {γ : L.obj F ⟶ F'} {φ : L.obj P ⟶ P'}
@@ -52,9 +52,6 @@ theorem map_comp_eq_of_transport {C D : Type*} [Category* C] [Category* D] (L : 
 end DCAG.CategoryTheory.BaseChange
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -126,40 +123,28 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_of_flat
         (smallEtaleDerivedPullbackQComparison (representedSpaceMap B S hS g₀')
           (((representedAffineToposAssociated B S hS U).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj N))) := by
-  let L := smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g₀')
   let Nt := ((representedAffineToposAssociated B S hS U).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj N
   let Ne := ((ModuleCat.extendScalars.{u, u, u}
     (representedAffineCommRingCatHom B S hS g₀').hom).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj N
-  let qU := DerivedCategory.quotientCompQhIso
-    (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
-      ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩))
-  let qU' := DerivedCategory.quotientCompQhIso
-    (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
-      ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩))
   let edge := DCAG.Homology.homotopyEdgeIso (representedAffineToposPullbackIso B S hS g₀')
-  let e : DerivedCategory.Q.obj Nt ≅
-      (representedAffineToposDerivedAssociated B S hS U).obj (DerivedCategory.Q.obj N) :=
-    (qU.app Nt).symm ≪≫ ((representedAffineToposDerivedFactors B S hS U).app N).symm
-  let e' : DerivedCategory.Q.obj
-        (((DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
-          (X := smallEtaleRingedTopos B S hS _)
-          (Y := smallEtaleRingedTopos B S hS _)
-          (smallEtaleRingedToposHom B S hS
-            (representedSpaceMap B S hS g₀')).toModulesHom).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj Nt) ≅
-      (representedAffineToposDerivedAssociated B S hS U').obj (DerivedCategory.Q.obj Ne) :=
-    (qU'.app _).symm ≪≫ DerivedCategory.Qh.mapIso (edge.app N) ≪≫
-      ((representedAffineToposDerivedFactors B S hS U').app Ne).symm
   refine (isIso_smallEtaleDerivedBaseChangeComp_iff_of_iso B S hS _ _ _ _
     (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' hpb.w) _ _ _ _ _
     ((representedAffineToposDerivedBaseChangeIso B S hS g₀').hom.app (DerivedCategory.Q.obj N) ≫
       (representedAffineToposDerivedAssociated B S hS U').map
-        ((representedAffineDerivedExtension B S hS g₀').comparison.app N)) e e' ?_).2
+        ((representedAffineDerivedExtension B S hS g₀').comparison.app N))
+    (((DerivedCategory.quotientCompQhIso _).app Nt).symm ≪≫
+      ((representedAffineToposDerivedFactors B S hS U).app N).symm)
+    (((DerivedCategory.quotientCompQhIso _).app _).symm ≪≫
+      DerivedCategory.Qh.mapIso (edge.app N) ≪≫
+      ((representedAffineToposDerivedFactors B S hS U').app Ne).symm) ?_).2
     (isIso_representedAffineBaseChangeComp_of_flat B S hS f₀ g₀ f₀' g₀' hpb N b hN)
-  exact DCAG.CategoryTheory.BaseChange.map_comp_eq_of_transport L (qU.app Nt)
-    ((representedAffineToposDerivedFactors B S hS U).app N) _ (qU'.app _)
+  exact DCAG.CategoryTheory.BaseChange.map_comp_eq_of_transport
+    (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g₀'))
+    ((DerivedCategory.quotientCompQhIso _).app Nt)
+    ((representedAffineToposDerivedFactors B S hS U).app N) _
+    ((DerivedCategory.quotientCompQhIso _).app _)
     (DerivedCategory.Qh.mapIso (edge.app N))
     ((representedAffineToposDerivedFactors B S hS U').app Ne)
     (representedAffineToposDerivedBaseChangeIso_hom_app_comparison B S hS g₀' N)

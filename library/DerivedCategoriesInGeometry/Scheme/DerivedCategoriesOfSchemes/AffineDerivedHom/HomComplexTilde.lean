@@ -2,95 +2,62 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedTilde/AffineDerivedHom/HomComplexTilde.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import SchemeTheory.Schemes.InternalHomTilde.Basic
-public import SchemeTheory.Schemes.Modules.AffineInternalHom
-public import SchemeTheory.Schemes.Modules.TildeExactness
-public import Preliminaries.Categories.IsoNaturality
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexComparison
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexComparisonNaturality
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomFiniteFree
-public import Preliminaries.MoreOnAlgebra.HomComplex.ProjectiveRHom
 public import Preliminaries.MoreOnAlgebra.Perfect.Defs
-public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
+public import Preliminaries.MoreOnAlgebra.KFlat.Basic
+public import Preliminaries.MoreOnAlgebra.HomComplex.ProjectiveRHom
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomFiniteFree
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexComparison
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
+public import Preliminaries.Categories.IsoNaturality
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplex
+public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexFunctoriality
+public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexOfAStrictlyPerfectComplex
+public import Preliminaries.HomologicalAlgebra.Homology.QuasiIso
+public import Preliminaries.MoreOnAlgebra.HomComplex.Basic
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
 public import SchemeTheory.Schemes.ModuleSpecGammaAdditive
-import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Schemes.Modules.AffineInternalHom
+public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
 
 /-!
-# The complex-level affine Hom comparison
+# The internal Hom complex of complexes of quasi-coherent modules on an affine scheme
 
-Let `R` be a commutative ring and `X = Spec R`. This file builds the complex-level substrate of
-clause (3)(b) of [Stacks, Tag 0A6H]: for `P` a bounded complex of finite projective `R`-modules
-and `L` an arbitrary complex of `R`-modules, the comparison
-
-`SheafHom^•(P̃, L̃)  ≅  (Hom^•_R(P, L))~`
-
-of complexes of `𝒪_X`-modules. It is the totalisation of the degreewise affine comparison
-`SheafHom(M̃, Ñ) ≅ Hom_R(M, N)~` of [Stacks, Tag 01I8]. The derived statement built on it is in
-`DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedHom.PerfectSource`, and
-the
-hypothesis-free comparison in
-`StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.AffineDerivedHom.Comparison`.
+Let `P` be a bounded complex of finite projective `R`-modules and `L` a complex of `R`-modules. On
+`Spec R` the internal Hom complex of `P̃` and `L̃` is the complex attached to `Hom_R(P, L)`. In each
+degree this is [Stacks, Tag 01I8]; the derived statement is [Stacks, Tag 0A6H], part (3)(b).
 
 ## Main definitions
 
-* `AlgebraicGeometry.affineHomComplexTildeIso`: the complex-level comparison
-  `SheafHom^•(P̃, L̃) ≅ (Hom^•_R(P, L))~` for `P` a bounded complex of finite projective
-  modules. This is the substrate of the clause, and is shared with clause (3)(a).
+* `AlgebraicGeometry.affineInternalHomTildeIso`: `ℋom(M̃, Ñ)` is the sheaf attached to
+  `Hom_R(M, N)`, for a finitely presented module `M`.
+* `AlgebraicGeometry.affineHomSectionsComplexIso`: the global sections of the internal Hom complex
+  of `P̃` and `L̃` form the complex `Hom_R(P, L)`.
+* `AlgebraicGeometry.affineHomComplexTildeIso`: the internal Hom complex of `P̃` and `L̃` is the
+  complex attached to `Hom_R(P, L)`.
 
 ## Main results
 
-* `AlgebraicGeometry.affineHomComplexTildeIso_inv_toOpen` normalizes the complex-level
-  comparison by its action on the canonical global section attached to a Hom cochain; this is
-  what singles it out among isomorphisms of those two complexes, excluding in particular a
-  global sign.
+* `AlgebraicGeometry.affineHomComplexTildeIso_inv_toOpen`: the inverse of this isomorphism takes a
+  cochain `α` to the cochain of sheaf maps attached to `α`.
 
 ## Implementation notes
 
-**One category for the sheaf side.** `AlgebraicGeometry.tilde.functor` lands in
-`AlgebraicGeometry.Scheme.Modules`, whereas the internal Hom complex, its degreewise projections
-and the 08JH comparison are stated for `SheafOfModules X.ringSheaf` over a ringed site `X`. For
-`X = AlgebraicGeometry.specSite R` those two are the *same* category with the *same* instances —
-`(specSite R).ringSheaf` reduces to `(Spec R).ringCatSheaf` — so everything below is written in
-the `Scheme.Modules` spelling and the site-level declarations accept it. Retyping sheafification
-into the site spelling, as `AffineDerivedTensor.lean` of this directory does for the tensor
-product, would be *wrong* here: it defeats instance synthesis, because `Functor.Additive` and
-`Functor.PreservesZeroMorphisms` for the retyped functor are not found from the instances
-registered for `tilde.functor` itself.
-
-**Site level throughout.** The space-level internal Hom complex
-`DCAG.SheafOfModules.sheafHomComplex` is obtained from the site-level
-`AlgebraicGeometry.RingedSite.sheafHomComplex` by `DCAG.SheafOfModules.ofSite`, which copies
-`obj` and `sectionsIso` unchanged. Everything below is therefore written at the site level,
-where `AlgebraicGeometry.RingedSite.homDegreeProjection`,
-`AlgebraicGeometry.RingedSite.sectionsIso_homMap_v` and
-`AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison` all live.
-
-**The sections argument.** The degreewise isomorphism alone does not give an isomorphism of
-complexes, because its construction passes through a choice of finite support in each degree.
-What upgrades it is that every term of `SheafHom^•(P̃, L̃)` is the sheafification of its module
-of global sections — proved from the degreewise isomorphism — so that the whole complex is the
-sheafification of its complex of global sections, and that complex is identified with
-`Hom^•_R(P, L)` by full faithfulness of sheafification followed by restriction to `⊤`. The
-differential is then automatic: `sectionsIso` is an isomorphism of *complexes*, so the
-Hom-complex differential `δ` is carried across by
-`AlgebraicGeometry.RingedSite.SheafHomComplex.sectionsEquiv_d`.
-
-**The substrate of the clause is hypothesis-free.** `affineHomSectionsComplexIso` identifies
-the complex of global sections of `SheafHom^•(P̃, L̃)` with `Hom^•_R(P, L)` for *arbitrary* `P`
-and `L`; full faithfulness of sheafification is all it uses. Finiteness and projectivity of the
-terms of `P` enter only through `isIso_fromTildeΓ_sheafHomComplex`, the statement that each term
-of the internal Hom complex is the sheafification of its global sections.
+The statements use the ringed site `specSite R`, whose modules are the `𝒪_{Spec R}`-modules by
+definition. The isomorphism is built from the global sections, since a termwise one need not commute
+with the differentials.
 
 ## References
 
-* [Stacks Project, Tag 0A6H](https://stacks.math.columbia.edu/tag/0A6H)
 * [Stacks Project, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
+* [Stacks Project, Tag 0A6H](https://stacks.math.columbia.edu/tag/0A6H)
 * [Stacks Project, Tag 08JH](https://stacks.math.columbia.edu/tag/08JH)
 -/
 
@@ -107,121 +74,84 @@ attribute [local instance] HasDerivedCategory.standard
   AlgebraicGeometry.tilde.preservesFiniteLimits
   DCAG.AffineTilde.preservesFiniteColimits_tildeFunctor
 
-/-! ### One category for the sheaf side -/
+/-! ### The ringed site of `Spec R` -/
 
-/-- The ringed site of `Spec R`: the site of its opens with the open-cover topology and its
-structure sheaf. -/
-public abbrev specSite (R : CommRingCat.{u}) : RingedSite.{u, u, u} :=
+/-- The ringed site of opens of `Spec R`. It is reducible, since its modules are the
+`𝒪_{Spec R}`-modules by definition. -/
+abbrev specSite (R : CommRingCat.{u}) : RingedSite.{u, u, u} :=
   DCAG.SheafOfModules.ringedSite (Spec R).sheaf
 
-/-- The complex of `𝒪_{Spec R}`-modules associated degreewise to a complex of `R`-modules. -/
-public abbrev tildeCx (R : CommRingCat.{u}) :
+/-- The complex of `𝒪_{Spec R}`-modules attached to a complex of `R`-modules. It is reducible, for
+the instances of `tilde.functor R`. -/
+abbrev tildeCx (R : CommRingCat.{u}) :
     CochainComplex (ModuleCat.{u} R) ℤ ⥤
       CochainComplex ((Spec R).Modules) ℤ :=
   (tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)
 
-/-- Sheafification followed by restriction to the largest open of `Spec R`. It is fully
-faithful and additive, so module Hom cochains are the same thing as sheaf Hom cochains over the
-whole space. -/
-public abbrev tildeTop (R : CommRingCat.{u}) :=
+/-- The functor `M ↦ M̃` followed by the restriction to the largest open. It is reducible, for the
+instances of a composite. -/
+abbrev tildeTop (R : CommRingCat.{u}) :=
   tilde.functor R ⋙ SheafOfModules.overFunctor
     (structureSheaf (Spec.structureSheaf R)) (⊤ : Opens (PrimeSpectrum.Top R))
 
-public instance tildeTop_additive (R : CommRingCat.{u}) : (tildeTop R).Additive :=
+/-- The functor `tildeTop R` is additive. -/
+instance tildeTop_additive (R : CommRingCat.{u}) : (tildeTop R).Additive :=
   ⟨by intros; exact tildeOverTop_map_add R _ _⟩
 
-/-! ### The degreewise affine comparison -/
+/-! ### The terms of the internal Hom complex -/
 
-/-- The internal Hom sheaf of two associated sheaves, packaged as an internal hom in
-the axiomatic sense of [Stacks, Tag 01CO]. Its sections over `U` are *by definition* the
-morphisms of the restrictions to the slice site over `U`, so all three fields hold by `rfl`. -/
-public def affineInternalHomSheafPackage (R : CommRingCat.{u}) (M N : ModuleCat.{u} R) :
+/-- The internal Hom sheaf of `M̃` and `Ñ` with its description of sections: over `U` they are the
+morphisms of the restrictions to `U`. -/
+def affineInternalHomSheafPackage (R : CommRingCat.{u}) (M N : ModuleCat.{u} R) :
     SheafHom (Spec.structureSheaf R) (tilde M) (tilde N) where
   obj := internalHomSheaf (specSite R) ((tilde.functor R).obj M) ((tilde.functor R).obj N)
   sectionsEquiv U :=
-    { toFun := fun s => ⟨s⟩
-      invFun := fun f => f.val
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl }
+    { toFun := fun s ↦ ⟨s⟩
+      invFun := fun f ↦ f.val
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl
+      map_add' := fun _ _ ↦ rfl }
   restrict_natural := by intros; rfl
   smul_natural := by intros; rfl
 
-/-- **[Stacks, Tag 01I8] degreewise.** For `M` finitely presented, the internal Hom sheaf of
-the associated sheaves of `M` and `N` is the sheaf associated to `Hom_R(M, N)`. -/
-public def affineInternalHomTildeIso (R : CommRingCat.{u}) (M N : ModuleCat.{u} R)
+/-- For a finitely presented module `M` the internal Hom sheaf of `M̃` and `Ñ` is the sheaf attached
+to `Hom_R(M, N)` [Stacks, Tag 01I8]. -/
+def affineInternalHomTildeIso (R : CommRingCat.{u}) (M N : ModuleCat.{u} R)
     [Module.FinitePresentation R M] :
     internalHomSheaf (specSite R) ((tilde.functor R).obj M) ((tilde.functor R).obj N) ≅
       (tilde.functor R).obj (ModuleCat.of R (M ⟶ N)) :=
   (internalHomTildeIso R M N (affineInternalHomSheafPackage R M N)).iso
 
-/-- A product indexed by a type on which all but finitely many factors vanish agrees with the
-coproduct over the same index. -/
-private def productCoproductIsoOfFiniteSupport
-    {C : Type*} [Category C] [Preadditive C] {ι : Type*}
-    (A : ι → C) [HasProduct A] [HasCoproduct A]
-    (s : Finset ι) (hs : ∀ i, i ∉ s → IsZero (A i)) : (∏ᶜ A) ≅ ∐ A := by
-  classical
-  let f : (∏ᶜ A) ⟶ ∐ A := ∑ i ∈ s, Pi.π A i ≫ Sigma.ι A i
-  let g : (∐ A) ⟶ ∏ᶜ A := Sigma.desc (fun i => Pi.lift
-    (fun j => if h : i = j then eqToHom (congrArg A h) else 0))
-  have hg (i j : ι) : Sigma.ι A i ≫ g ≫ Pi.π A j =
-      if h : i = j then eqToHom (congrArg A h) else 0 := by simp [g]
-  refine ⟨f, g, ?_, ?_⟩
-  · apply Pi.hom_ext
-    intro j
-    by_cases hj : j ∈ s
-    · simp only [f, Preadditive.sum_comp, Category.assoc, hg, Category.id_comp]
-      rw [Finset.sum_eq_single j]
-      · simp
-      · intro i hi hij
-        simp [hij]
-      · simp [hj]
-    · exact (hs j hj).eq_of_tgt _ _
-  · apply Sigma.hom_ext
-    intro i
-    by_cases hi : i ∈ s
-    · simp only [f, g, Preadditive.comp_sum, Sigma.ι_comp_desc_assoc,
-        Pi.lift_comp_π_assoc, Category.comp_id]
-      rw [Finset.sum_eq_single i]
-      · simp
-      · intro j hj hji
-        simp [Ne.symm hji]
-      · simp [hi]
-    · exact (hs i hi).eq_of_src _ _
-
-/-- A degree-`n` Hom cochain is the same thing as a family, indexed by `q : ℤ`, of module maps
-`P^{-q} ⟶ L^{n - q}`, `R`-linearly. -/
-public def cochainFamilyLinearEquiv {R : Type u} [CommRing R]
+/-- A Hom cochain of degree `n` is a family of linear maps `P^{-q} ⟶ L^{n - q}`. -/
+def cochainFamilyLinearEquiv {R : Type u} [CommRing R]
     (P L : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
     CochainComplex.HomComplex.Cochain P L n ≃ₗ[R]
       ((q : ℤ) → (P.X (-q) ⟶ L.X (n - q))) := by
   let e : ℤ ≃ CochainComplex.HomComplex.Triplet n :=
-    { toFun := fun q => ⟨-q, n - q, by omega⟩
-      invFun := fun t => -t.p
-      left_inv := fun q => neg_neg q
+    { toFun := fun q ↦ ⟨-q, n - q, by lia⟩
+      invFun := fun t ↦ -t.p
+      left_inv := fun q ↦ neg_neg q
       right_inv := by
         rintro ⟨p, q, hpq⟩
         dsimp
-        congr 1 <;> omega }
+        congr 1 <;> lia }
   exact (LinearEquiv.piCongrLeft R
-    (fun t : CochainComplex.HomComplex.Triplet n => P.X t.p ⟶ L.X t.q) e).symm
+    (fun t : CochainComplex.HomComplex.Triplet n ↦ P.X t.p ⟶ L.X t.q) e).symm
 
-/-- Sheafification preserves `ℤ`-indexed coproducts, being a left adjoint. -/
+/-- The functor `M ↦ M̃` preserves coproducts indexed by `ℤ`. -/
 private def affineTildeCoproductIso (R : CommRingCat.{u}) (A : ℤ → ModuleCat.{u} R) :
-    (∐ fun q => (tilde.functor R).obj (A q)) ≅ (tilde.functor R).obj (∐ A) :=
+    (∐ fun q ↦ (tilde.functor R).obj (A q)) ≅ (tilde.functor R).obj (∐ A) :=
   (HasColimit.isoOfNatIso (Discrete.compNatIsoDiscrete A (tilde.functor R))).symm ≪≫
     (preservesColimitIso (tilde.functor R) (Discrete.functor A)).symm
 
-/-- The terms of a complex vanish wherever the terms of its sheafification do. -/
-private lemma tildeC_support_subset (R : CommRingCat.{u})
+/-- A term of `P̃` vanishes where the term of `P` does. -/
+lemma tildeC_support_subset (R : CommRingCat.{u})
     (P : CochainComplex (ModuleCat.{u} R) ℤ) :
     {i : ℤ | ¬ IsZero (((tildeCx R).obj P).X i)} ⊆ {i : ℤ | ¬ IsZero (P.X i)} :=
-  fun _ hi hzero => hi ((tilde.functor R).map_isZero hzero)
+  fun _ hi hzero ↦ hi ((tilde.functor R).map_isZero hzero)
 
-/-- **[Stacks, Tag 08JH] and [Stacks, Tag 01I8] combined, degreewise.** For `P` a bounded
-complex of finite projective modules, the `n`-th term of the internal Hom complex of `P̃` into
-`L̃` is the sheaf associated to the `n`-th term of the module Hom complex of `P` into `L`. -/
+/-- For a bounded complex `P` of finite projective modules the `n`-th term of the internal Hom
+complex of `P̃` and `L̃` is the sheaf attached to the `n`-th term of `Hom_R(P, L)`. -/
 private def affineHomDegreeTildeIso (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ)
     [∀ i, Projective (P.X i)] [∀ i, Module.Finite R (P.X i)]
@@ -231,20 +161,20 @@ private def affineHomDegreeTildeIso (R : CommRingCat.{u})
   classical
   let E := (tildeCx R).obj P
   let F := (tildeCx R).obj L
-  let A : ℤ → ModuleCat.{u} R := fun q => ModuleCat.of R (P.X (-q) ⟶ L.X (n - q))
-  let s := hP.toFinset.image (fun i : ℤ => -i)
+  let A : ℤ → ModuleCat.{u} R := fun q ↦ ModuleCat.of R (P.X (-q) ⟶ L.X (n - q))
+  let s := hP.toFinset.image (fun i : ℤ ↦ -i)
   have hs : ∀ q, q ∉ s → IsZero (A q) := by
     intro q hq
     have hPzero : IsZero (P.X (-q)) := by
       by_contra hzero
       exact hq (Finset.mem_image.mpr ⟨-q, hP.mem_toFinset.mpr hzero, neg_neg q⟩)
     have : Subsingleton (P.X (-q) ⟶ L.X (n - q)) :=
-      Subsingleton.intro fun f g => hPzero.eq_of_src _ _
+      Subsingleton.intro fun f g ↦ hPzero.eq_of_src _ _
     exact ModuleCat.isZero_of_subsingleton _
   have hterms : ∀ q : ℤ,
       internalHomSheaf (specSite R) (E.X (-q)) (F.X (n - q)) ≅ (tilde.functor R).obj (A q) := by
     intro q
-    letI : Module.FinitePresentation R (P.X (-q)) :=
+    have : Module.FinitePresentation R (P.X (-q)) :=
       Module.finitePresentation_of_projective R (P.X (-q))
     exact affineInternalHomTildeIso R (P.X (-q)) (L.X (n - q))
   let eA : ModuleCat.of R (∀ q : ℤ, P.X (-q) ⟶ L.X (n - q)) ≅ ∐ A :=
@@ -256,10 +186,9 @@ private def affineHomDegreeTildeIso (R : CommRingCat.{u})
         (tilde.functor R).mapIso eA.symm ≪≫
         (tilde.functor R).mapIso (cochainFamilyLinearEquiv P L n).toModuleIso.symm))
 
-/-! ### The sections argument -/
+/-! ### Global sections -/
 
-/-- Along a fully faithful additive functor, Hom cochains of two complexes are the Hom cochains
-of the two image complexes. -/
+/-- A fully faithful additive functor is bijective on Hom cochains. -/
 def fullyFaithfulCochainAddEquiv {C D : Type*} [Category C] [Category D]
     [Preadditive C] [Preadditive D] (T : C ⥤ D) [T.Additive] (hT : T.FullyFaithful)
     (P L : CochainComplex C ℤ) (n : ℤ) :
@@ -268,7 +197,7 @@ def fullyFaithfulCochainAddEquiv {C D : Type*} [Category C] [Category D]
         ((T.mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
         ((T.mapHomologicalComplex (ComplexShape.up ℤ)).obj L) n where
   toFun z := z.map T
-  invFun z := CochainComplex.HomComplex.Cochain.mk fun p q h => hT.preimage (z.v p q h)
+  invFun z := CochainComplex.HomComplex.Cochain.mk fun p q h ↦ hT.preimage (z.v p q h)
   left_inv z := by
     ext p q h
     exact hT.preimage_map _
@@ -277,24 +206,23 @@ def fullyFaithfulCochainAddEquiv {C D : Type*} [Category C] [Category D]
     exact hT.map_preimage _
   map_add' z w := CochainComplex.HomComplex.Cochain.map_add z w T
 
-/-- The module Hom cochain attached to a global section of the internal Hom complex: its
-`(-q, n - q)` component is the `q`-th degreewise projection of the section, read as a module map
-through [Stacks, Tag 01I8] at the level of global sections. -/
-public def affineHomSectionsLinearMap (R : CommRingCat.{u})
+/-- The Hom cochain of modules attached to a global section of the internal Hom complex of `P̃` and
+`L̃`. -/
+def affineHomSectionsLinearMap (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
     (moduleSpecΓFunctor (R := R)).obj
       ((sheafHomComplex (specSite R) ((tildeCx R).obj P) ((tildeCx R).obj L)).obj.X n) →ₗ[R]
       CochainComplex.HomComplex.Cochain P L n :=
   (cochainFamilyLinearEquiv P L n).symm.toLinearMap.comp
-    (LinearMap.pi fun q =>
+    (LinearMap.pi fun q ↦
       (sheafHomTildeΓLinearEquiv R (P.X (-q)) (L.X (n - q))
         (affineInternalHomSheafPackage R (P.X (-q)) (L.X (n - q)))).toLinearMap.comp
           ((moduleSpecΓFunctor (R := R)).map (homDegreeProjection (specSite R)
             ((tildeCx R).obj P) ((tildeCx R).obj L) n q)).hom)
 
-/-- The components of `affineHomSectionsLinearMap`: they are the components of the section,
-read as a sheaf Hom cochain over the whole space, pulled back along `tildeTop`. -/
-public lemma affineHomSectionsLinearMap_v (R : CommRingCat.{u})
+/-- The components of `affineHomSectionsLinearMap` at a section `s` are the preimages under
+`tildeTop` of the components of `s`. -/
+lemma affineHomSectionsLinearMap_v (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ) (n p q : ℤ) (hpq : p + n = q)
     (s : (moduleSpecΓFunctor (R := R)).obj
       ((sheafHomComplex (specSite R) ((tildeCx R).obj P) ((tildeCx R).obj L)).obj.X n)) :
@@ -302,18 +230,18 @@ public lemma affineHomSectionsLinearMap_v (R : CommRingCat.{u})
       (fullyFaithfulTildeOverTop R).preimage
         (((sheafHomComplex (specSite R) ((tildeCx R).obj P) ((tildeCx R).obj L)).sectionsEquiv
           ⊤ n s).v p q hpq) := by
-  have hv (t : ℤ) : (affineHomSectionsLinearMap R P L n s).v (-t) (n - t) (by omega) =
+  have hv (t : ℤ) : (affineHomSectionsLinearMap R P L n s).v (-t) (n - t) (by lia) =
       (fullyFaithfulTildeOverTop R).preimage
         (((sheafHomComplex (specSite R) ((tildeCx R).obj P)
-          ((tildeCx R).obj L)).sectionsEquiv ⊤ n s).v (-t) (n - t) (by omega)) :=
+          ((tildeCx R).obj L)).sectionsEquiv ⊤ n s).v (-t) (n - t) (by lia)) :=
     congrFun ((cochainFamilyLinearEquiv P L n).apply_symm_apply _) t
-  obtain ⟨t, rfl⟩ : ∃ t : ℤ, p = -t := ⟨-p, by omega⟩
-  obtain rfl : q = n - t := by omega
+  obtain ⟨t, rfl⟩ : ∃ t : ℤ, p = -t := ⟨-p, by lia⟩
+  obtain rfl : q = n - t := by lia
   exact hv t
 
-/-- Mapping the module Hom cochain attached to a section forward along `tildeTop` recovers the
-section itself, read as a sheaf Hom cochain over the whole space. -/
-public lemma affineHomSectionsLinearMap_map (R : CommRingCat.{u})
+/-- The functor `tildeTop` takes the Hom cochain attached to a section `s` to the Hom cochain of
+`s`. -/
+lemma affineHomSectionsLinearMap_map (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ)
     (s : (moduleSpecΓFunctor (R := R)).obj
       ((sheafHomComplex (specSite R) ((tildeCx R).obj P) ((tildeCx R).obj L)).obj.X n)) :
@@ -324,9 +252,9 @@ public lemma affineHomSectionsLinearMap_map (R : CommRingCat.{u})
   rw [CochainComplex.HomComplex.Cochain.map_v, affineHomSectionsLinearMap_v]
   exact (fullyFaithfulTildeOverTop R).map_preimage _
 
-/-- `affineHomSectionsLinearMap` is bijective: it is full faithfulness of `tildeTop`
-conjugated by the identification of sections of the internal Hom complex with Hom cochains. -/
-public def affineHomSectionsLinearEquiv (R : CommRingCat.{u})
+/-- The global sections of the `n`-th term of the internal Hom complex of `P̃` and `L̃` are the Hom
+cochains of `P` and `L` of degree `n`. -/
+def affineHomSectionsLinearEquiv (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
     (moduleSpecΓFunctor (R := R)).obj
       ((sheafHomComplex (specSite R) ((tildeCx R).obj P) ((tildeCx R).obj L)).obj.X n) ≃ₗ[R]
@@ -335,15 +263,15 @@ public def affineHomSectionsLinearEquiv (R : CommRingCat.{u})
     ((tildeCx R).obj L)).sectionsEquiv ⊤ n
   let e' := fullyFaithfulCochainAddEquiv (tildeTop R) (fullyFaithfulTildeOverTop R) P L n
   apply LinearEquiv.ofBijective (affineHomSectionsLinearMap R P L n)
-  have he : (affineHomSectionsLinearMap R P L n : _ → _) = fun s => e'.symm (e s) := by
+  have he : (affineHomSectionsLinearMap R P L n : _ → _) = fun s ↦ e'.symm (e s) := by
     funext s
     apply e'.injective
     exact (affineHomSectionsLinearMap_map R P L n s).trans (e'.apply_symm_apply (e s)).symm
   rw [he]
   exact e'.symm.bijective.comp e.bijective
 
-/-- Each term of the internal Hom complex of two sheafified complexes is itself the
-sheafification of its module of global sections. -/
+/-- The terms of the internal Hom complex of `P̃` and `L̃` are attached to their modules of global
+sections. -/
 private lemma isIso_fromTildeΓ_sheafHomComplex (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ)
     [∀ i, Projective (P.X i)] [∀ i, Module.Finite R (P.X i)]
@@ -354,8 +282,8 @@ private lemma isIso_fromTildeΓ_sheafHomComplex (R : CommRingCat.{u})
     ⟨(CochainComplex.HomComplexR R P L).X n,
       ⟨(affineHomDegreeTildeIso R P L hP n).symm⟩⟩
 
-/-- The canonical degreewise comparison, the one whose inverse is pinned down by its action on
-canonical global sections. -/
+/-- The `n`-th term of the internal Hom complex of `P̃` and `L̃` is the sheaf attached to the `n`-th
+term of `Hom_R(P, L)`, by the description of the global sections. -/
 private def affineHomCanonicalDegreeIso (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ)
     [∀ i, Projective (P.X i)] [∀ i, Module.Finite R (P.X i)]
@@ -367,9 +295,8 @@ private def affineHomCanonicalDegreeIso (R : CommRingCat.{u})
       ((sheafHomComplex (specSite R) ((tildeCx R).obj P) ((tildeCx R).obj L)).obj.X n))).symm ≪≫
     (tilde.functor R).mapIso (affineHomSectionsLinearEquiv R P L n).toModuleIso
 
-/-- The inverse of the canonical degreewise comparison sends the canonical global section
-attached to a Hom cochain `α` to the section whose components are the sheaf maps induced by the
-components of `α`. -/
+/-- The inverse of `affineHomCanonicalDegreeIso` takes a Hom cochain `α` to the cochain with
+components `(α^{p,q})~`. -/
 private lemma affineHomCanonicalDegreeIso_inv_sections (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ)
     [∀ i, Projective (P.X i)] [∀ i, Module.Finite R (P.X i)]
@@ -381,31 +308,29 @@ private lemma affineHomCanonicalDegreeIso_inv_sections (R : CommRingCat.{u})
       (tilde.map (α.v p q hpq)).over ⊤ := by
   let H := sheafHomComplex (specSite R) ((tildeCx R).obj P) ((tildeCx R).obj L)
   let e := affineHomSectionsLinearEquiv R P L n
-  set s := ((affineHomCanonicalDegreeIso R P L hP n).inv).val.app (op ⊤)
-    (tilde.toOpen ((CochainComplex.HomComplexR R P L).X n) ⊤ α) with hs
+  let s := ((affineHomCanonicalDegreeIso R P L hP n).inv).val.app (op ⊤)
+    (tilde.toOpen ((CochainComplex.HomComplexR R P L).X n) ⊤ α)
   have hc := congrArg (fun k : (CochainComplex.HomComplexR R P L).X n ⟶
       (moduleSpecΓFunctor (R := R)).obj (H.obj.X n) => k α)
     (tilde_adjunction_unit_map_counit (R := R) (H.obj.X n) e.toModuleIso.inv)
   have he : affineHomSectionsLinearMap R P L n s = α := by
-    change e _ = α
-    convert e.apply_symm_apply α using 1
-    exact congrArg e hc
+    exact (congrArg e hc).trans (e.apply_symm_apply α)
   have hv : (fullyFaithfulTildeOverTop R).preimage ((H.sectionsEquiv ⊤ n s).v p q hpq) =
       α.v p q hpq :=
     (affineHomSectionsLinearMap_v R P L n p q hpq _).symm.trans
-      (congrArg (fun z : CochainComplex.HomComplex.Cochain P L n => z.v p q hpq) he)
+      (congrArg (fun z : CochainComplex.HomComplex.Cochain P L n ↦ z.v p q hpq) he)
   exact ((fullyFaithfulTildeOverTop R).map_preimage _).symm.trans (congrArg (tildeTop R).map hv)
 
-/-- Two morphisms out of a sheafification agree as soon as they agree on the canonical global
-sections. -/
-public lemma tildeHom_ext_globalSections (R : CommRingCat.{u}) {M : ModuleCat.{u} R}
+/-- Two morphisms from `M̃` are equal if they agree on the global sections given by the elements of
+`M`. -/
+lemma tildeHom_ext_globalSections (R : CommRingCat.{u}) {M : ModuleCat.{u} R}
     {Q : (Spec R).Modules} (f g : tilde M ⟶ Q)
     (h : ∀ x : M, f.val.app (op ⊤) (tilde.toOpen M ⊤ x) =
       g.val.app (op ⊤) (tilde.toOpen M ⊤ x)) : f = g :=
   ((tilde.adjunction (R := R)).homEquiv M Q).injective (ModuleCat.hom_ext (LinearMap.ext h))
 
-/-- The module Hom cochain attached to a section commutes with the differentials. -/
-public lemma affineHomSectionsLinearMap_δ (R : CommRingCat.{u})
+/-- The map `affineHomSectionsLinearMap` commutes with the differentials. -/
+lemma affineHomSectionsLinearMap_δ (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ) (n m : ℤ)
     (s : (moduleSpecΓFunctor (R := R)).obj
       ((sheafHomComplex (specSite R) ((tildeCx R).obj P) ((tildeCx R).obj L)).obj.X n)) :
@@ -414,41 +339,34 @@ public lemma affineHomSectionsLinearMap_δ (R : CommRingCat.{u})
         (((moduleSpecΓFunctor (R := R)).map ((sheafHomComplex (specSite R) ((tildeCx R).obj P)
           ((tildeCx R).obj L)).obj.d n m)).hom s) := by
   let H := sheafHomComplex (specSite R) ((tildeCx R).obj P) ((tildeCx R).obj L)
-  apply (fullyFaithfulCochainAddEquiv (tildeTop R)
-    (fullyFaithfulTildeOverTop R) P L m).injective
-  change (CochainComplex.HomComplex.δ n m
-      (affineHomSectionsLinearMap R P L n s)).map (tildeTop R) =
-    (affineHomSectionsLinearMap R P L m
-      (((moduleSpecΓFunctor (R := R)).map (H.obj.d n m)).hom s)).map (tildeTop R)
-  rw [← CochainComplex.HomComplex.δ_map, affineHomSectionsLinearMap_map,
-    affineHomSectionsLinearMap_map]
-  exact (H.sectionsEquiv_d ⊤ n m s).symm
+  exact (fullyFaithfulCochainAddEquiv (tildeTop R) (fullyFaithfulTildeOverTop R) P L m).injective
+    ((CochainComplex.HomComplex.δ_map _ _ _ _).symm.trans
+      ((congrArg (CochainComplex.HomComplex.δ n m) (affineHomSectionsLinearMap_map R P L n s)).trans
+        ((H.sectionsEquiv_d ⊤ n m s).symm.trans
+          (affineHomSectionsLinearMap_map R P L m _).symm)))
 
-/-- The degreewise identification of global sections with Hom cochains is a morphism of
-complexes. -/
-public lemma affineHomSectionsLinearEquiv_comm (R : CommRingCat.{u})
+/-- The isomorphisms `affineHomSectionsLinearEquiv` commute with the differentials. -/
+lemma affineHomSectionsLinearEquiv_comm (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ) (n m : ℤ) :
     (affineHomSectionsLinearEquiv R P L n).toModuleIso.hom ≫
         (CochainComplex.HomComplexR R P L).d n m =
       (((moduleSpecΓFunctor (R := R)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
           (sheafHomComplex (specSite R) ((tildeCx R).obj P) ((tildeCx R).obj L)).obj).d n m ≫
         (affineHomSectionsLinearEquiv R P L m).toModuleIso.hom :=
-  ModuleCat.hom_ext (LinearMap.ext fun s => affineHomSectionsLinearMap_δ R P L n m s)
+  ModuleCat.hom_ext (LinearMap.ext fun s ↦ affineHomSectionsLinearMap_δ R P L n m s)
 
-/-- The complex of global sections of the internal Hom complex of two sheafified complexes is
-the module Hom complex. -/
-public def affineHomSectionsComplexIso (R : CommRingCat.{u})
+/-- The complex of global sections of the internal Hom complex of `P̃` and `L̃` is `Hom_R(P, L)`. -/
+def affineHomSectionsComplexIso (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ) :
     ((moduleSpecΓFunctor (R := R)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
       (sheafHomComplex (specSite R) ((tildeCx R).obj P) ((tildeCx R).obj L)).obj ≅
       CochainComplex.HomComplexR R P L :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun n => (affineHomSectionsLinearEquiv R P L n).toModuleIso)
-    (fun n m _ => affineHomSectionsLinearEquiv_comm R P L n m)
+    (fun n ↦ (affineHomSectionsLinearEquiv R P L n).toModuleIso)
+    (fun n m _ ↦ affineHomSectionsLinearEquiv_comm R P L n m)
 
-/-- The degreewise counit of the sheafification adjunction, assembled into a morphism from the
-sheafification of the complex of global sections. -/
-public def fromTildeΓComplex (R : CommRingCat.{u})
+/-- The counit `Γ(K)~ ⟶ K` for a complex `K` of `𝒪_{Spec R}`-modules. -/
+def fromTildeΓComplex (R : CommRingCat.{u})
     (K : CochainComplex ((Spec R).Modules) ℤ) :
     (tildeCx R).obj
       (((moduleSpecΓFunctor (R := R)).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ⟶
@@ -456,44 +374,35 @@ public def fromTildeΓComplex (R : CommRingCat.{u})
   f n := Scheme.Modules.fromTildeΓ (K.X n)
   comm' n m _ := (Scheme.Modules.fromTildeΓNatTrans.naturality (K.d n m)).symm
 
-/-- A complex of modules on an affine scheme whose terms are all sheafifications of their
-global sections is the sheafification of its complex of global sections. -/
-public def tildeΓComplexIso (R : CommRingCat.{u})
+/-- If the terms of a complex `K` are attached to their modules of global sections, then
+`Γ(K)~ ≅ K`. -/
+def tildeΓComplexIso (R : CommRingCat.{u})
     (K : CochainComplex ((Spec R).Modules) ℤ)
     (hiso : ∀ n, IsIso (Scheme.Modules.fromTildeΓ (K.X n))) :
     (tildeCx R).obj
       (((moduleSpecΓFunctor (R := R)).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≅
       K := by
-  haveI : ∀ n, IsIso ((fromTildeΓComplex R K).f n) := hiso
-  haveI := HomologicalComplex.Hom.isIso_of_components (fromTildeΓComplex R K)
+  have : ∀ n, IsIso ((fromTildeΓComplex R K).f n) := hiso
+  have := HomologicalComplex.Hom.isIso_of_components (fromTildeΓComplex R K)
   exact asIso (fromTildeΓComplex R K)
 
-/-! ### The complex-level affine comparison -/
+/-! ### The isomorphism of complexes -/
 
-/-- **The complex-level affine Hom comparison.** For `P` a bounded complex of finite projective
-`R`-modules and `L` an arbitrary complex of `R`-modules, the internal Hom complex of `P̃` into
-`L̃` on `Spec R` is the sheafification of the module Hom complex of `P` into `L`.
-
-Its components are the canonical module-Hom to sheaf-Hom comparisons of [Stacks, Tag 01I8],
-assembled using the finite support of `P`; this is the substrate of clause (3)(b) of
-[Stacks, Tag 0A6H] and is untagged because the clause itself is the derived statement
-`affinePerfectDerivedSheafHomIso`. Clause (3)(a) uses it too. -/
-@[no_expose]
-public def affineHomComplexTildeIso (R : CommRingCat.{u})
+/-- Let `P` be a bounded complex of finite projective `R`-modules and `L` a complex of `R`-modules.
+The internal Hom complex of `P̃` and `L̃` is the complex attached to `Hom_R(P, L)`. -/
+@[no_expose] def affineHomComplexTildeIso (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ)
     [∀ i, Projective (P.X i)] [∀ i, Module.Finite R (P.X i)]
     (hP : {i : ℤ | ¬ IsZero (P.X i)}.Finite) :
     (sheafHomComplex (specSite R) ((tildeCx R).obj P) ((tildeCx R).obj L)).obj ≅
       (tildeCx R).obj (CochainComplex.HomComplexR R P L) :=
   (tildeΓComplexIso R _
-      (fun n => isIso_fromTildeΓ_sheafHomComplex R P L hP n)).symm ≪≫
+      (fun n ↦ isIso_fromTildeΓ_sheafHomComplex R P L hP n)).symm ≪≫
     (tildeCx R).mapIso (affineHomSectionsComplexIso R P L)
 
-/-- **The normalization of `affineHomComplexTildeIso`.** Its inverse takes the canonical global
-section attached to a module Hom cochain `α` to the sheaf Hom cochain whose components are the
-sheaf maps induced by the components of `α`. In particular this excludes a global sign
-ambiguity, and it is what identifies the derived comparison below. -/
-public theorem affineHomComplexTildeIso_inv_toOpen (R : CommRingCat.{u})
+/-- The inverse of `affineHomComplexTildeIso` takes the global section given by a Hom cochain `α` to
+the cochain with components `(α^{p,q})~`. -/
+theorem affineHomComplexTildeIso_inv_toOpen (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ)
     [∀ i, Projective (P.X i)] [∀ i, Module.Finite R (P.X i)]
     (hP : {i : ℤ | ¬ IsZero (P.X i)}.Finite)

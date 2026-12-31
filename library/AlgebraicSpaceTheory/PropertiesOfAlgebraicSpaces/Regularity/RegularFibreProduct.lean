@@ -8,7 +8,19 @@ module
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.RelativeProperties
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
-public import SchemeTheory.ResolutionOfSurfaces.ResolutionOfSurfaces.ImpliedProperties.LocalDomain
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.PermanenceOfProperties
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.Idempotents.Lifting
+public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingModuleProperties.Properties
+public import Preliminaries.MoreOnAlgebra.Localization.Idempotent
+public import SchemeTheory.CohomologyOfSchemes.ProperCoherenceWitness.ChowStalk
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.MoreOnFlatness.PureModules.Purity
+public import SchemeTheory.MorphismsOfSchemes.Descent.QuasiAffineFlatBaseChange
+public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.GenericFlatness
+public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
+public import SchemeTheory.ResolutionOfSurfaces.ImpliedProperties.LocalDomain
 
 /-!
 # Regularity of the fibre product of representable algebraic spaces

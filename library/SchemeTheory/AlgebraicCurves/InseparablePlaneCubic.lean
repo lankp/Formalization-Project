@@ -13,7 +13,7 @@ public import SchemeTheory.AlgebraicCurves.InseparableGenusChangeProjection
 public import SchemeTheory.AlgebraicCurves.InseparablePlaneCubic.Defs
 public import SchemeTheory.ConstructionsOfSchemes.ProjPolynomialSections.GradedIso
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Comparison
-public import SchemeTheory.ResolutionOfSurfaces.ResolutionOfSurfaces.ImpliedProperties.LocalDomain
+public import SchemeTheory.ResolutionOfSurfaces.ImpliedProperties.LocalDomain
 
 /-!
 # A regular plane cubic which is not smooth

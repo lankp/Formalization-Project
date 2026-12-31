@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/RightAdjointBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -91,7 +92,7 @@ theorem map_rightAdjointMate_app_comp_counit (K : DY') :
 
 variable [IsIso (rightAdjointMate adjF adjF' adjG adjG' β)]
 
-/-- **The base change map `α : Lg' ∘ a ⟶ a' ∘ Lg`** (Stacks 0E5D), the composite of the unit of
+/-- The base change map `α : Lg' ∘ a ⟶ a' ∘ Lg` (Stacks 0E5D), the composite of the unit of
 `Lg ⊣ Rg`, the inverse of the mate `ξ : Rg' ∘ a' ⟶ a ∘ Rg`, and the counit of `Lg' ⊣ Rg'`. -/
 def map : a ⋙ Lg' ⟶ Lg ⋙ a' :=
   Functor.whiskerRight (a.leftUnitor.inv ≫ Functor.whiskerRight adjG.unit a) Lg' ≫
@@ -110,7 +111,7 @@ theorem map_app (K : DY) :
         adjG'.counit.app (a'.obj (Lg.obj K)) := by
   simp [map]
 
-/-- **Trace and base change** (the abstract content of Stacks 0E5L): `Lg` of the trace
+/-- Trace and base change (the abstract content of Stacks 0E5L): `Lg` of the trace
 `Rf (a K) ⟶ K` equals `β` at `a K`, followed by `Rf'` of the base change map `α` and the trace
 `Rf' (a' (Lg K)) ⟶ Lg K`. -/
 theorem map_counit (K : DY) :
@@ -138,7 +139,7 @@ theorem map_counit (K : DY) :
     Lg.map_comp_assoc]
   simp
 
-/-- **The base change map on Yoneda functors**: when `β` is invertible, `α` at `K` is the
+/-- The base change map on Yoneda functors: when `β` is invertible, `α` at `K` is the
 morphism `Lg' (a K) ⟶ a' (Lg K)` corresponding under `Rf' ⊣ a'` to the inverse of `β` at `a K`
 followed by `Lg` of the trace `Rf (a K) ⟶ K`. This is the description of Stacks 0E5D on
 `Hom(-, a(K))`, and it determines `α`. -/
@@ -183,7 +184,7 @@ variable {DX : Type u₁} {DY : Type u₂} {DX' : Type u₃} {DY' : Type u₄} {
   (em : Lh ⋙ Lh' ≅ Lm) (ek : Lg ⋙ Lg' ≅ Lk)
   [IsIso β₁] [IsIso β₂] [IsIso β]
 
-/-- **Base change maps compose along a vertical edge** (the abstract content of Stacks 0E5F).
+/-- Base change maps compose along a vertical edge (the abstract content of Stacks 0E5F).
 For two squares sharing the vertical edge `Rf'`, if the base change transformation of the
 rectangle is the pasting of those of the two squares through `Lh ⋙ Lh' ≅ Lm` and
 `Lg ⋙ Lg' ≅ Lk`, then so is the base change map `α` of the rectangle:
@@ -251,7 +252,21 @@ theorem map_rightAdjointCompIso_hom_app_comp_counit (K : DZ) :
 
 variable [IsIso β₁] [IsIso β₂] [IsIso β]
 
-/-- **Base change maps compose along a horizontal edge** (the abstract content of Stacks 0E5E).
+omit [IsIso β₂] [IsIso β] in
+/-- The transpose, under `Rf' ⊣ a'`, of `Lk x`, the base change map and `a' y`. -/
+private theorem comp_map_comp_counit {X : DX} {Y : DY} {Z : DY'} (x : X ⟶ a.obj Y)
+    (y : Ll.obj Y ⟶ Z) :
+    β₁.app X ≫ Rf'.map (Lk.map x) ≫ Rf'.map ((map adjF adjF' adjL adjK β₁).app Y) ≫
+        Rf'.map (a'.map y) ≫ adjF'.counit.app Z =
+      Ll.map (Rf.map x ≫ adjF.counit.app Y) ≫ y := by
+  have h₁ := map_counit adjF adjF' adjL adjK β₁ Y
+  have n₄ : Rf'.map (a'.map y) ≫ adjF'.counit.app Z = adjF'.counit.app _ ≫ y :=
+    adjF'.counit.naturality y
+  have n₅ : β₁.app X ≫ Rf'.map (Lk.map x) = Ll.map (Rf.map x) ≫ β₁.app (a.obj Y) :=
+    (β₁.naturality x).symm
+  rw [n₄, reassoc_of% n₅, reassoc_of% h₁, Ll.map_comp_assoc]
+
+/-- Base change maps compose along a horizontal edge (the abstract content of Stacks 0E5E).
 For two squares sharing the horizontal edge `Ll`, if the base change transformation of the
 rectangle is the pasting of those of the two squares through `Rf ⋙ Rg ≅ Rh` and
 `Rf' ⋙ Rg' ≅ Rh'`, then the base change map `α` of the rectangle is
@@ -271,47 +286,28 @@ theorem map_app_vertical
   set α₂ := map adjG adjG' adjM adjL β₂
   have hc' := map_rightAdjointCompIso_hom_app_comp_counit adjF' adjG' adjH' eh' (Lm.obj K)
   have hc := map_rightAdjointCompIso_hom_app_comp_counit adjF adjG adjH eh K
-  have h₁ := map_counit adjF adjF' adjL adjK β₁ (b.obj K)
   have h₂ := map_counit adjG adjG' adjM adjL β₂ K
-  -- naturality of `eh'.inv`
   have nat : ∀ {X Y : DX'} (f : X ⟶ Y),
       Rh'.map f ≫ eh'.inv.app Y = eh'.inv.app X ≫ Rg'.map (Rf'.map f) :=
-    fun f => eh'.inv.naturality f
-  -- naturality of the trace of `Rf' ⊣ a'`
-  have n₄ : Rf'.map (a'.map (α₂.app K)) ≫ adjF'.counit.app (b'.obj (Lm.obj K)) =
-      adjF'.counit.app (Ll.obj (b.obj K)) ≫ α₂.app K :=
-    adjF'.counit.naturality _
-  -- naturality of `β₁` and `β₂`
-  have n₅ : β₁.app (c.obj K) ≫ Rf'.map (Lk.map (e.inv.app K)) =
-      Ll.map (Rf.map (e.inv.app K)) ≫ β₁.app (a.obj (b.obj K)) :=
-    (β₁.naturality _).symm
+    fun f ↦ eh'.inv.naturality f
   have n₆ : β₂.app (Rf.obj (c.obj K)) ≫
       Rg'.map (Ll.map (Rf.map (e.inv.app K) ≫ adjF.counit.app (b.obj K))) =
       Lm.map (Rg.map (Rf.map (e.inv.app K) ≫ adjF.counit.app (b.obj K))) ≫ β₂.app (b.obj K) :=
     (β₂.naturality _).symm
-  -- naturality of `eh.inv`
   have n₇ : Rh.map (e.inv.app K) ≫ eh.inv.app (a.obj (b.obj K)) =
       eh.inv.app (c.obj K) ≫ Rg.map (Rf.map (e.inv.app K)) :=
     eh.inv.naturality _
   have hH : adjH.counit.app K = Rh.map (e.inv.app K) ≫ eh.inv.app (a.obj (b.obj K)) ≫
       Rg.map (adjF.counit.app (b.obj K)) ≫ adjG.counit.app K := by
     rw [← hc, ← Rh.map_comp_assoc, Iso.inv_hom_id_app, Rh.map_id, Category.id_comp]
-  have e' : ∀ {Z : DZ'} (h : Rg'.obj (Rf'.obj (Lk.obj (c.obj K))) ⟶ Z),
-      eh'.hom.app (Lk.obj (c.obj K)) ≫ eh'.inv.app (Lk.obj (c.obj K)) ≫ h = h := by
-    intro Z h
-    rw [Iso.hom_inv_id_app_assoc]
   simp only [Functor.map_comp, Category.assoc]
   rw [hc', reassoc_of% (nat (a'.map (α₂.app K))),
     reassoc_of% (nat (α₁.app (b.obj K))), reassoc_of% (nat (Lk.map (e.inv.app K))), hβ,
-    Category.assoc, Category.assoc, Category.assoc, e', ← Rg'.map_comp_assoc,
+    Category.assoc, Category.assoc, Category.assoc, Iso.hom_inv_id_app_assoc, ← Rg'.map_comp_assoc,
     ← Rg'.map_comp_assoc, ← Rg'.map_comp_assoc, ← Rg'.map_comp_assoc]
   simp only [Category.assoc]
-  have h₁' : Ll.map (Rf.map (e.inv.app K)) ≫ β₁.app (a.obj (b.obj K)) ≫
-      Rf'.map (α₁.app (b.obj K)) ≫ adjF'.counit.app (Ll.obj (b.obj K)) ≫ α₂.app K =
-      Ll.map (Rf.map (e.inv.app K) ≫ adjF.counit.app (b.obj K)) ≫ α₂.app K := by
-    rw [reassoc_of% h₁, Ll.map_comp_assoc]
-  rw [n₄, reassoc_of% n₅, h₁', Rg'.map_comp, Category.assoc, reassoc_of% n₆, h₂, hH,
-    reassoc_of% n₇]
+  rw [comp_map_comp_counit adjF adjF' adjK adjL β₁, Rg'.map_comp, Category.assoc,
+    reassoc_of% n₆, h₂, hH, reassoc_of% n₇]
   simp only [Functor.map_comp, Category.assoc]
 
 end Vertical

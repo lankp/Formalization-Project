@@ -2,62 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProj/Charts/AwayLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import Mathlib.RingTheory.GradedAlgebra.HomogeneousLocalization
-public import Mathlib.RingTheory.GradedAlgebra.RingHom
-public import Mathlib.RingTheory.Localization.Away.Basic
 
 /-!
-# Standard affine charts of a degreewise localization of a graded ring
+# Graded ring maps that are a localization in every degree
 
-Let `φ : 𝒜 →+*ᵍ ℬ` be a homomorphism of nonnegatively graded rings and let `g` be a degree-zero
-element of `𝒜`. Say that `φ` is a *degreewise localization away from `g`* when the image of `g`
-is invertible, every homogeneous element of `ℬ` is the image of one of `𝒜` divided by a power of
-that image, and the kernel of `φ` on each homogeneous piece is `g`-power torsion — in other
-words when `ℬ n` is the localization of `𝒜 n` away from `g`, for every `n`.
-
-This file proves that such a `φ` localizes the standard affine charts: for `b` homogeneous,
-`HomogeneousLocalization.Away ℬ (φ b)` is the localization of
-`HomogeneousLocalization.Away 𝒜 b` away from the fraction `g / 1`.
-
-Geometrically this says that the chart `Proj ℬ ⊇ D₊(φ b) ⟶ D₊(b) ⊆ Proj 𝒜` is the inclusion of
-the standard open cut out by `g`, which is how one sees that `Proj ℬ ⟶ Proj 𝒜` is the inclusion
-of the part of `Proj 𝒜` lying over the nonvanishing locus of `g`. Nothing in this file mentions
-schemes.
+A graded ring map `φ : 𝒜 → ℬ` is a degreewise localization at an element `g` of degree zero
+if `ℬ n` is the localization of `𝒜 n` at `g` for every `n`.  Then `ℬ_{(φ b)}` is the localization of
+`𝒜_{(b)}` at `g / 1`, for `b` homogeneous.
 
 ## Main definitions
 
-* `DCAG.GradedLocalization.IsAwayDegreewise` is the hypothesis described above.
-* `DCAG.GradedLocalization.chartElem` is the fraction `g / 1` in
-  `HomogeneousLocalization.Away 𝒜 b`.
+* `DCAG.GradedLocalization.IsAwayDegreewise`: the hypothesis on `φ`.
+* `DCAG.GradedLocalization.chartElem`: the fraction `g / 1` in `𝒜_{(b)}`.
 
 ## Main results
 
-* `DCAG.GradedLocalization.isUnit_chartElem`: the fraction `u / 1` of a degree-zero unit `u` is
-  a unit.
-* `DCAG.GradedLocalization.IsAwayDegreewise.isLocalization_awayMap`: the chart of `ℬ` at `φ b`
-  is the localization of the chart of `𝒜` at `b` away from `g / 1`.
-
-## Implementation notes
-
-`IsAwayDegreewise` is stated elementwise rather than as a conjunction of `IsLocalizedModule`
-hypotheses on the homogeneous pieces. Those pieces are carriers of a `SetLike`, so putting an
-`IsLocalizedModule` on each would need a module structure on every `𝒜 n` over the degree-zero
-part together with a linear map between them; the three elementwise statements are what the
-proofs use and what a caller can supply directly from a localization hypothesis on sections.
-
-`isUnit_chartElem` needs the inverse of a degree-zero unit to be itself of degree zero. That is
-proved by applying the ring homomorphism `GradedRing.projZeroRingHom'` to the equation `x * v = 1`:
-it fixes `x`, so the degree-zero component of `v` is already a right inverse.
-
-The three fields of `IsLocalization` are each a computation with `Localization.mk` after
-`HomogeneousLocalization.val_injective`, reduced to an equation in `𝒜` by
-`Localization.r_iff_exists`. For `exists_of_eq` the element to which the torsion hypothesis is
-applied is `b ^ j * (b ^ m * a - b ^ n * a')`, homogeneous because the two products have the same
-degree, where `(φ b) ^ j` is the witness that the two images agree.
+* `DCAG.GradedLocalization.IsAwayDegreewise.isLocalization_awayMap`: the localization of the charts.
 -/
 
 @[expose] public section
@@ -75,46 +40,41 @@ variable {A B : Type u} {σ τ : Type*}
 
 variable {φ : 𝒜 →+*ᵍ ℬ} {g b : A} {d : ℕ}
 
-/-- A homomorphism of nonnegatively graded rings which is, in each degree, the localization away
-from a degree-zero element `g` of the source. -/
-public structure IsAwayDegreewise (φ : 𝒜 →+*ᵍ ℬ) (g : A) : Prop where
+/-- A graded ring map that is, in each degree, the localization at an element `g` of degree zero. -/
+structure IsAwayDegreewise (φ : 𝒜 →+*ᵍ ℬ) (g : A) : Prop where
   /-- The image of `g` is invertible. -/
   isUnit_map : IsUnit (φ g)
   /-- Every homogeneous element of `ℬ` becomes the image of a homogeneous element of `𝒜` of the
   same degree after multiplication by a power of the image of `g`. -/
   surj (n : ℕ) (y : B) (hy : y ∈ ℬ n) : ∃ (k : ℕ) (x : A), x ∈ 𝒜 n ∧ φ x = φ g ^ k * y
-  /-- A homogeneous element of `𝒜` in the kernel is killed by a power of `g`. -/
+  /-- A homogeneous element of the kernel is annihilated by a power of `g`. -/
   torsion (n : ℕ) (x : A) (hx : x ∈ 𝒜 n) (h : φ x = 0) : ∃ k : ℕ, g ^ k * x = 0
 
-/-- The fraction `g / 1` in the standard affine chart of `Proj 𝒜` at a homogeneous `b`, for `g`
-of degree zero. -/
-public noncomputable def chartElem (hg : g ∈ 𝒜 0) (hb : b ∈ 𝒜 d) : Away 𝒜 b :=
+/-- The fraction `g / 1` in `𝒜_{(b)}`, for `g` of degree zero. -/
+noncomputable def chartElem (hg : g ∈ 𝒜 0) (hb : b ∈ 𝒜 d) : Away 𝒜 b :=
   Away.mk 𝒜 hb 0 g (by simpa using hg)
 
-/-- The underlying fraction of `chartElem` is `g / 1`. -/
-public theorem val_chartElem (hg : g ∈ 𝒜 0) (hb : b ∈ 𝒜 d) :
+/-- The element `chartElem hg hb` is `g / 1` in the localization at `b`. -/
+theorem val_chartElem (hg : g ∈ 𝒜 0) (hb : b ∈ 𝒜 d) :
     (chartElem hg hb).val = Localization.mk g 1 := by
   rw [chartElem, Away.val_mk]
   congr 1
   simp
 
-/-- Taking the fraction `g / 1` commutes with a homomorphism of graded rings. -/
-public theorem map_chartElem (hg : g ∈ 𝒜 0) (hb : b ∈ 𝒜 d) :
-    Away.map φ b (chartElem hg hb) = chartElem (φ.map_mem hg) (φ.map_mem hb) := by
-  rw [chartElem, Away.map_mk]
-  rfl
+/-- The map `𝒜_{(b)} → ℬ_{(φ b)}` sends `g / 1` to `φ g / 1`. -/
+theorem map_chartElem (hg : g ∈ 𝒜 0) (hb : b ∈ 𝒜 d) :
+    Away.map φ b (chartElem hg hb) = chartElem (φ.map_mem hg) (φ.map_mem hb) :=
+  Away.map_mk ..
 
-/-- Two degree-zero fractions with denominator `1` whose numerators multiply to `1` are inverse
-to each other. -/
-public theorem chartElem_mul_chartElem {x y : A} (hb : b ∈ 𝒜 d) (hx : x ∈ 𝒜 0) (hy : y ∈ 𝒜 0)
+/-- If `x * y = 1`, then `x / 1` and `y / 1` are inverse to each other. -/
+theorem chartElem_mul_chartElem {x y : A} (hb : b ∈ 𝒜 d) (hx : x ∈ 𝒜 0) (hy : y ∈ 𝒜 0)
     (hxy : x * y = 1) : chartElem hx hb * chartElem hy hb = 1 := by
   apply HomogeneousLocalization.val_injective
   rw [val_mul, chartElem, chartElem, Away.val_mk, Away.val_mk, Localization.mk_mul, hxy, val_one]
   simp
 
-/-- **The fraction `u / 1` of a degree-zero unit is a unit.** The inverse of a degree-zero unit
-is again of degree zero, because `GradedRing.projZeroRingHom'` is a ring homomorphism fixing it. -/
-public theorem isUnit_chartElem (hb : b ∈ 𝒜 d) {x : A} (hx : x ∈ 𝒜 0) (hu : IsUnit x) :
+/-- If `x` of degree zero is a unit, so is `x / 1`. -/
+theorem isUnit_chartElem (hb : b ∈ 𝒜 d) {x : A} (hx : x ∈ 𝒜 0) (hu : IsUnit x) :
     IsUnit (chartElem hx hb) := by
   obtain ⟨v, hv⟩ := hu.exists_right_inv
   have hv0 : (GradedRing.projZeroRingHom' 𝒜 v : A) ∈ 𝒜 0 := SetLike.coe_mem _
@@ -128,7 +88,7 @@ public theorem isUnit_chartElem (hb : b ∈ 𝒜 d) {x : A} (hx : x ∈ 𝒜 0) 
 
 namespace IsAwayDegreewise
 
-/-- Powers of `g / 1` become units in the chart of `ℬ`. -/
+/-- The powers of `g / 1` become units in `ℬ_{(φ b)}`. -/
 private theorem isUnit_awayMap_powers (h : IsAwayDegreewise φ g) (hg : g ∈ 𝒜 0) (hb : b ∈ 𝒜 d)
     (y : Away 𝒜 b)
     (hy : y ∈ Submonoid.powers (chartElem hg hb)) : IsUnit (Away.map φ b y) := by
@@ -136,8 +96,8 @@ private theorem isUnit_awayMap_powers (h : IsAwayDegreewise φ g) (hg : g ∈ �
   rw [map_pow, map_chartElem]
   exact (isUnit_chartElem (φ.map_mem hb) (φ.map_mem hg) h.isUnit_map).pow k
 
-/-- Every element of the chart of `ℬ` is a fraction over the chart of `𝒜` with denominator a
-power of `g / 1`. -/
+/-- Every element of `ℬ_{(φ b)}` is, up to a power of `g / 1`, the image of an element of `𝒜_{(b)}`.
+-/
 private theorem awayMap_surj (h : IsAwayDegreewise φ g) (hg : g ∈ 𝒜 0) (hb : b ∈ 𝒜 d)
     (z : Away ℬ (φ b)) :
     ∃ x : Away 𝒜 b × Submonoid.powers (chartElem hg hb),
@@ -151,8 +111,7 @@ private theorem awayMap_surj (h : IsAwayDegreewise φ g) (hg : g ∈ 𝒜 0) (hb
     Localization.r_iff_exists]
   exact ⟨1, by simp [hxy]; ring⟩
 
-/-- Two elements of the chart of `𝒜` with the same image agree after multiplication by a power
-of `g / 1`. -/
+/-- Two elements of `𝒜_{(b)}` with the same image in `ℬ_{(φ b)}` agree up to a power of `g / 1`. -/
 private theorem awayMap_exists_of_eq (h : IsAwayDegreewise φ g) (hg : g ∈ 𝒜 0) (hb : b ∈ 𝒜 d)
     {x y : Away 𝒜 b} (hxy : Away.map φ b x = Away.map φ b y) :
     ∃ c : Submonoid.powers (chartElem hg hb), (c : Away 𝒜 b) * x = (c : Away 𝒜 b) * y := by
@@ -170,7 +129,8 @@ private theorem awayMap_exists_of_eq (h : IsAwayDegreewise φ g) (hg : g ∈ �
   have hzero : φ (b ^ j * (b ^ m * a - b ^ n * a')) = 0 := by
     have hsplit : φ (b ^ j * (b ^ m * a - b ^ n * a')) =
         φ b ^ j * (φ b ^ m * φ a) - φ b ^ j * (φ b ^ n * φ a') := by
-      simp only [map_mul, map_sub, map_pow]; ring
+      simp only [map_mul, map_sub, map_pow]
+      ring
     rw [hsplit, hj, sub_self]
   obtain ⟨k, hk⟩ := h.torsion _ _ hwmem hzero
   refine ⟨⟨chartElem hg hb ^ k, k, rfl⟩, ?_⟩
@@ -185,23 +145,19 @@ private theorem awayMap_exists_of_eq (h : IsAwayDegreewise φ g) (hg : g ∈ �
   rw [expand, sub_eq_zero] at hk
   simpa [mul_comm, mul_assoc, mul_left_comm] using hk
 
-/-- **The standard affine charts of a degreewise localization are localizations.** If `φ` is, in
-each degree, the localization of `𝒜` away from the degree-zero element `g`, then for `b`
-homogeneous the chart `Away ℬ (φ b)` is the localization of the chart `Away 𝒜 b` away from the
-fraction `g / 1`. -/
-public theorem isLocalization_awayMap (h : IsAwayDegreewise φ g) (hg : g ∈ 𝒜 0)
+/-- If `φ` is a degreewise localization at `g`, then `ℬ_{(φ b)}` is the localization of `𝒜_{(b)}` at
+`g / 1`. -/
+theorem isLocalization_awayMap (h : IsAwayDegreewise φ g) (hg : g ∈ 𝒜 0)
     (hb : b ∈ 𝒜 d) :
     letI := (Away.map φ b).toAlgebra
     IsLocalization.Away (chartElem hg hb) (Away ℬ (φ b)) := by
   let := (Away.map φ b).toAlgebra
   constructor
   constructor
-  · exact fun y => isUnit_awayMap_powers h hg hb y y.2
+  · exact fun y ↦ isUnit_awayMap_powers h hg hb y y.2
   · exact awayMap_surj h hg hb
-  · exact fun hxy => awayMap_exists_of_eq h hg hb hxy
+  · exact fun hxy ↦ awayMap_exists_of_eq h hg hb hxy
 
 end IsAwayDegreewise
 
 end DCAG.GradedLocalization
-
-end

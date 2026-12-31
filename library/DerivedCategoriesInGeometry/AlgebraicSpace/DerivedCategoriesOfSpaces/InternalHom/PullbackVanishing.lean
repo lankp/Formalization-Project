@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.PullbackFiniteTorDimension
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.MonoidalClosed
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.MonoidalPull
@@ -52,8 +56,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {V Z : AlgebraicSpaces B S hS}
 
@@ -75,7 +77,7 @@ theorem isIso_sheafHomPullbackMap_of_isFlat (α : V ⟶ Z) (hα : IsFlat B S hS 
   · obtain ⟨hWaff, T, q, hq, hTaff⟩ := hW
     have hw := isEtale_chartToSpace B S hS V W
     have ht := isEtale_chartToSpace B S hS Z T
-    have hcomm := chartSpaceHom_comp_chartToSpace α q hq
+    have hcomm := chartSpaceMapOver_comp_chartToSpace B S hS α q hq
     exact isIso_pull_map_sheafHomPullbackMap_of_affine_square α hTaff hWaff
       (chartToSpace B S hS Z T) (chartToSpace B S hS V W) q ht hw hcomm
       ((HasFiniteTorDimension.of_isFlat hα).hasFiniteTorDimensionRingHom T.1.left W.1.left _ _ q

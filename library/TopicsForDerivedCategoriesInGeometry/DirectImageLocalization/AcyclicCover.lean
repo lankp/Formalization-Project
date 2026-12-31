@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTopDegree
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullback
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.SingleModule
@@ -18,13 +20,13 @@ import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentAbelian
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentAscendingChain
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissage
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSubquotientNoetherian
-import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteDirectImageCoherence
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentNoetherian
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperHigherDirectImageCoherent
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardExactSequence
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentModulePullback
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportTriangulated
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedModules
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
@@ -37,12 +39,13 @@ import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Deri
 import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.StandardTStructure
 import Preliminaries.Categories.Adjunction.CounitQuotient
 import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorSingleRightDerived
-import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategoryCone
+import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 import Preliminaries.DerivedCategories.FinitelyBuilt
 import Preliminaries.DerivedCategories.RightDerivedDelta
 import Preliminaries.DerivedCategories.TruncationCorrection
 import Preliminaries.Tags.StacksAttribute
 import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.ProperDirectImage
+public import Preliminaries.DerivedCategories.DerivedCategory.TruncGEOfIsLESingle
 
 /-!
 # Acyclic modifications of coherent modules
@@ -79,8 +82,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   {f : Y ⟶ X}
@@ -307,7 +308,7 @@ theorem exists_acyclic_hom (hX : IsNoetherianSpace X) (hf : IsProperHom f)
   obtain ⟨A', i, c, hi, hA', hc, hiso⟩ :=
     Adjunction.exists_cokernel_hom_isIso_map (coh Y) (cohSecondAcyclic f)
       (modulePullbackAdjunction B S hS f) (fun _ h ↦ h.1) hq hLR hF (fun G hG hm ↦
-        exists_eventually_constant_quasicoherentSubobjects (hZ := B.contains_terminal) (hN := hY)
+        AlgebraicGeometry.Space.exists_eventually_constant_quasicoherentSubobjects (hN := hY)
           (hM := (coh_eq_isCoherent Y).le _ ((coh Y).prop_kernel _ (hLR F hF).1 hF)) (G := G)
           (hG := fun n ↦ (hG n).1) (hmono := hm))
   refine ⟨cokernel i, c, (coh Y).prop_cokernel i hA'.1 (hLR F hF).1, fun j hj ↦

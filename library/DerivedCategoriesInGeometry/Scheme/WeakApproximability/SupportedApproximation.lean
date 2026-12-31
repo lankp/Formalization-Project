@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTilde.Basic
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Koszul.PowerLift.KoszulPowerLift
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Perfect.KoszulSpreadingOut
 public import DerivedCategoriesInGeometry.Scheme.WeakApproximability.ModuleDerivedCategory
@@ -99,7 +100,8 @@ lemma exists_supportedKoszul_mem_le_and_hom_eq_zero :
         homZeroLeft Y (supportedKoszul f) := by
   obtain ⟨n, hn, hle, h⟩ := exists_isLE_and_hom_eq_zero_of_isPerfect
     (DCAG.Perfect.isPerfect_extend_koszul f)
-  refine ⟨n, hn, powerTorsionStandardTStructure_le_iff_isLE.2 hle, fun Y hY g ↦ ?_⟩
+  refine ⟨n, hn, powerTorsionStandardTStructure_le_iff_isLE.2 hle,
+    fun Y hY ↦ homZeroLeft_iff.mpr fun g ↦ ?_⟩
   let P := derivedPowerTorsionProperty A _ (Ideal.fg_span_range f)
   exact P.ι.map_injective ((h _ (powerTorsionStandardTStructure_le_iff_isLE.1 hY) (P.ι.map g)).trans
     (P.ι.map_zero (supportedKoszul f) Y).symm)
@@ -126,12 +128,12 @@ lemma exists_derivedKoszul_pow_factorization {F : DerivedCategory (ModuleCat.{u}
 model of `D(A)` and carried to Mathlib's standard model along `DCAG.Perfect.derivedEquivalence`;
 [Stacks, Tag 09IR]). -/
 theorem isZeroDetecting_supportedKoszul : IsZeroDetecting (supportedKoszul f) := by
-  intro F hF
+  refine isZeroDetecting_iff.mpr fun {F} hF ↦ ?_
   let P := derivedPowerTorsionProperty A _ (Ideal.fg_span_range f)
   suffices IsZero F.obj by
     rw [IsZero.iff_id_eq_zero] at this ⊢
     exact P.ι.map_injective (by simpa using this)
-  have h (n : ℤ) := homZeroLeft_shift_obj P (hF n)
+  have h (n : ℤ) := homZeroLeft_iff.mp (homZeroLeft_shift_obj P (homZeroLeft_iff.mpr (hF n)))
   let h₁ := HasDerivedCategory.standard (ModuleCat.{u} A)
   let h₂ : HasDerivedCategory.{u} (ModuleCat.{u} A) := ModuleCat.hasDerivedCategory
   refine isZero_of_isZero_modelEquiv_functor_obj h₁ h₂ F.obj
@@ -190,7 +192,8 @@ theorem exists_h0_epi_supportedKoszul
   obtain ⟨s, hs⟩ := exists_factorization_sigmaDesc ψ K a b hab
   let Q := shiftInterval (supportedKoszul f).obj 0 0
   have hQ : Q ≤ P := by
-    rintro Y ⟨k, _, _, ⟨i⟩⟩
+    intro Y hY
+    obtain ⟨k, _, _, ⟨i⟩⟩ := shiftInterval_iff.mp hY
     exact P.prop_of_iso i.symm (P.le_shift (-k) _ (supportedKoszul f).property)
   have hK : Coprod.{u + 1} Q (∐ K) :=
     .of_colimitPresentation ((ColimitPresentation.colimit (Discrete.functor K)).reindex
@@ -221,17 +224,19 @@ theorem exists_weakApproximationData_supportedKoszul :
     isWeakApproximationData.G_compact := isCompactAb_supportedKoszul f
     isWeakApproximationData.G_isZeroDetecting := isZeroDetecting_supportedKoszul f
     isWeakApproximationData.G_mem_le := hle
-    isWeakApproximationData.hom_vanishing hY g := hhom _ hY g
+    isWeakApproximationData.hom_vanishing hY g := homZeroLeft_iff.mp (hhom _ hY) g
     isWeakApproximationData.exists_triangle F hF := by
       obtain ⟨E, α, hE, hα⟩ := exists_h0_epi_supportedKoszul f F
       have hE₀ : t.le 0 E := by
         refine coprod_le_tStructure_le t ?_ E hE
-        rintro Y ⟨k, _, _, ⟨i⟩⟩
+        intro Y hY
+        obtain ⟨k, _, _, ⟨i⟩⟩ := shiftInterval_iff.mp hY
         exact (t.le 0).prop_of_iso i.symm
           (t.le_shift 0 (-k) 0 (by lia) _ (supportedKoszul_mem_le_zero f))
       obtain ⟨D, g, h, hT, hD⟩ := exists_supported_triangle_of_h0_epi α hE₀ hF hα
-      exact ⟨E, D, α, g, h, hT, envelope_mono _ (by lia) (by lia) _
-        (ObjectProperty.le_retractClosure _ E hE), hD⟩ }, rfl, rfl⟩
+      exact ⟨E, D, α, g, h, hT, envelope_mono (a := 0) (b := 0) _ (by lia) (by lia) _ (by
+        rw [envelope_eq_retractClosure]
+        exact ObjectProperty.le_retractClosure _ E hE), hD⟩ }, rfl, rfl⟩
 
 end
 

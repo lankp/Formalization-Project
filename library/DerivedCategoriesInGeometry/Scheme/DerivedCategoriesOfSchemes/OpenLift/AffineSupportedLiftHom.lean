@@ -2,37 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/OpenLift/AffineSupportedLiftHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Sheaves.ClosedImmersion.StalkRingMapSurjective
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkSpellingFunctorBridge
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkCompositionAssembly
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.OpenLift.AffineSupportedLift
-public import Preliminaries.CohomologyOfSheaves.RestrictPseudoCoherentPullback
-public import Preliminaries.CohomologyOfSheaves.RestrictTarget
-public import Preliminaries.CohomologyOfSheaves.RelativeTorIndependentBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.QuasiCompactInduction
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.RestrictToSmaller
+public import Preliminaries.Categories.Adjunction.MateOfUnitSquare
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRestriction
+public import Preliminaries.CohomologyOfSheaves.DerivedPullbackAlongOpenImmersion
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangeMap
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ClosedEmbedding
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ExactEquivalence
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
+public import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
+public import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
+public import SchemeTheory.MoreOnFlatness.StalkIdealSheaf
 
 /-!
-# Extending `F ⊕ F[1]` together with a map, from a quasi-compact open of an affine scheme
+# Lifting perfect objects with support and morphisms from an open of an affine scheme
 
-Let `X` be an affine scheme, `T ⊆ X` a closed subset with `X ∖ T` quasi-compact, `U ⊆ X` a
-quasi-compact open with inclusion `ι : U ⟶ X`, and let `F` be a perfect object of `D(𝒪_U)`
-supported on `T ∩ U`.  For an object `G` of `D_QCoh(𝒪_X)` and a morphism
-`α : F ⟶ ι^*G` there are a perfect object `Q` of `D(𝒪_X)` supported on `T`, an
-isomorphism `c : F ⊕ F[1] ≅ ι^*Q` and a morphism `b : Q ⟶ G` with `ι^*b ∘ c = α ∘ pr₁`.
-
-Here `ι^*` is restriction along `ι`, the functor `DCAG.Duality.OpenImmersion.derivedRestrict`.
+Let `X` be an affine scheme, `T ⊆ X` a closed subset with quasi-compact complement and `U ⊆ X` a
+quasi-compact open.
 
 ## Main results
 
-* `DCAG.DerivedQCoh.OpenLift.exists_supported_lift_biprod_shift_hom_of_isAffine`: the lift of
-  `α ∘ pr₁` described above.
+* `DCAG.DerivedQCoh.OpenLift.exists_supported_lift_biprod_shift_hom_of_isAffine`: for a perfect
+  object `F` of `D(𝒪_U)` supported on `T ∩ U`, an object `G` of `D(𝒪_X)` with quasi-coherent
+  cohomology and a morphism `α : F ⟶ G|_U` there are a perfect object `Q` supported on `T` with
+  `Q|_U ≅ F ⊕ F[1]` and a morphism `Q ⟶ G` that restricts to `α` on `F` and to zero on `F[1]`.
 
 ## References
 
-* [Stacks Project, Tag 08HN](https://stacks.math.columbia.edu/tag/08HN)
-* [Stacks Project, Tag 08EK](https://stacks.math.columbia.edu/tag/08EK)
-* [Stacks Project, Tag 08EH](https://stacks.math.columbia.edu/tag/08EH)
+* [Stacks, Tag 08HN](https://stacks.math.columbia.edu/tag/08HN)
+* [Stacks, Tag 08EK](https://stacks.math.columbia.edu/tag/08EK)
+* [Stacks, Tag 08EH](https://stacks.math.columbia.edu/tag/08EH)
 -/
 
 @[expose] public noncomputable section
@@ -51,21 +61,18 @@ open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
-/-- In any category, if `m ≫ (eR⁻¹ ≫ e⁻¹ ≫ α) = g` for an isomorphism `m`, then
-`(e ≪≫ eR ≪≫ m⁻¹) ≫ g = α`. -/
+/-- If `m` is an isomorphism and `m ≫ eR⁻¹ ≫ e⁻¹ ≫ α = g`, then `e ≫ eR ≫ m⁻¹ ≫ g = α`. -/
 theorem iso_trans_trans_symm_comp_eq {C : Type*} [Category C] {A B C' D Y : C} (e : A ≅ B)
     (eR : B ≅ C') (m : D ⟶ C') [IsIso m] (g : D ⟶ Y) (α : A ⟶ Y)
     (h : m ≫ eR.inv ≫ e.inv ≫ α = g) :
     (e ≪≫ eR ≪≫ (asIso m).symm).hom ≫ g = α := by
   simp [← h]
 
-/-- Let `X` be an affine scheme, `T ⊆ X` closed with `X ∖ T` quasi-compact, `U ⊆ X` a
-quasi-compact open, `F` a perfect object of `D(𝒪_U)` supported on `T ∩ U`, `G` an object of
-`D(𝒪_X)` with quasi-coherent cohomology and `α : F ⟶ ι^*G`. Then there are a perfect `Q`
-supported on `T`, an isomorphism `c : F ⊕ F[1] ≅ ι^*Q` and `b : Q ⟶ G` with
-`c ≫ ι^*b = pr₁ ≫ α`. -/
+/-- Let `X` be an affine scheme, `T ⊆ X` a closed subset with quasi-compact complement, `U ⊆ X` a
+quasi-compact open, `F` a perfect object of `D(𝒪_U)` with cohomology supported on `T ∩ U`, `G` an
+object of `D(𝒪_X)` with quasi-coherent cohomology and `α : F ⟶ G|_U` a morphism. Then there are a
+perfect object `Q` with cohomology supported on `T`, an isomorphism `F ⊕ F[1] ≅ Q|_U` and a morphism
+`Q ⟶ G` whose restriction to `U` is `α` on the first summand and zero on the second. -/
 theorem exists_supported_lift_biprod_shift_hom_of_isAffine
     (X : Scheme.{u}) [IsAffine X] (T : Set X) (hT : IsClosed T) (hTc : IsCompact Tᶜ)
     (U : X.Opens) (hU : IsCompact (U : Set X))
@@ -99,15 +106,16 @@ theorem exists_supported_lift_biprod_shift_hom_of_isAffine
   have := hiso
   exact ⟨_, γ, iso_trans_trans_symm_comp_eq e eR _ _ (biprod.fst ≫ α) hcomm⟩
 
-/-- Restriction to an open preserves quasi-coherence of the cohomology. -/
+/-- The restriction to an open of an object with quasi-coherent cohomology has quasi-coherent
+cohomology. -/
 theorem isQuasicoherent_homology_derivedRestrict {X : Scheme.{u}} (U : X.Opens)
     (G : DerivedCategory X.Modules)
     (hG : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj G).IsQuasicoherent)
     (i : ℤ) :
     ((DerivedCategory.homologyFunctor U.toScheme.Modules i).obj
       ((derivedRestrict U.ι).obj G)).IsQuasicoherent :=
-  (SheafOfModules.isQuasicoherent _).prop_of_iso
-    ((DerivedCategory.homologyFunctor _ i).mapIso
+  (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).prop_of_iso
+    ((DerivedCategory.homologyFunctor U.toScheme.Modules i).mapIso
       ((AlgebraicGeometry.Scheme.Modules.derivedRestrictIsoDerivedPullback U.ι).app G).symm)
     (DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel U.ι G hG i)
 

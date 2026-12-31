@@ -104,7 +104,7 @@ open scoped TensorProduct
 
 -- the instances that the challenge and its solution must choose in the same way
 attribute [local instance 10000] Module.Projective.of_free PiTensorProduct.instAddCommGroup
-  extendScalars_additive Functor.preservesZeroMorphisms_of_additive
+  ModuleCat.additive_extendScalars Functor.preservesZeroMorphisms_of_additive
 
 /-- **Remark 4.3** (`rmk:bar_notation`): the two-sided bar resolution, the truncation
 triangle and the morphism $\theta_{R/A}$.

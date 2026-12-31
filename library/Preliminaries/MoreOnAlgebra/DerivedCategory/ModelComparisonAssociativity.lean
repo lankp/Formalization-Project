@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/ModelComparisonAssociativity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
@@ -10,14 +10,19 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionAs
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonBaseChange
 
 /-!
-# Associativity of the composition isomorphism of derived pullback at the locally small model
+# The cocycle identity of derived inverse images in the locally small derived category
 
-The cocycle identity of [Stacks, Tag 0D5S] for the composition isomorphism
-`Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of derived pullback holds at the standard model
-(`DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackCompIsoCanonical_assoc_app`);
-it is transported here to the locally small model through the comparison of the two models,
-which is compatible with the composition isomorphisms
-(`DCAG.DerivedModel.derivedPullbackCompIsoCanonical_comp_derivedPullbackModelIso`).
+The two isomorphisms from `Lh^* ⋙ Lg^* ⋙ Lf^*` to `L(f ≫ g ≫ h)^*` agree. This is known in the
+standard derived categories and follows for those with morphisms in `Type u` by the equivalence
+between them.
+
+## Main results
+
+* `DCAG.DerivedModel.derivedPullbackCompIsoCanonical_assoc_app_locallySmall`: the cocycle identity.
+
+## References
+
+* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
 -/
 
 @[expose] public noncomputable section
@@ -31,7 +36,13 @@ universe u
 
 namespace DCAG.DerivedModel
 
-/-- Two morphisms of functors agree as soon as they agree on the image of an equivalence. -/
+/-- The derived category with morphisms in the universe `u`. -/
+local notation "small" => DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian _
+
+/-- The standard derived category. -/
+local notation "std" => HasDerivedCategory.standard _
+
+/-- Two natural transformations are equal if they agree on the image of an equivalence. -/
 theorem natTrans_ext_of_equivalence {C D E : Type*} [Category C] [Category D] [Category E]
     (e : C ≌ D) {F G : D ⥤ E} (α β : F ⟶ G) (h : ∀ K : C, α.app (e.functor.obj K) =
       β.app (e.functor.obj K)) : α = β := by
@@ -41,8 +52,7 @@ theorem natTrans_ext_of_equivalence {C D E : Type*} [Category C] [Category D] [C
   simp only [Functor.id_obj, Functor.comp_obj] at hα hβ
   rw [← cancel_mono (G.map (e.counitIso.app M).inv), ← hα, ← hβ, h]
 
-/-- The chase behind `derivedPullbackCompIsoCanonical_assoc_app_locallySmall`, with every
-morphism a variable. -/
+/-- The diagram chase for the cocycle identity, for morphisms of any category. -/
 private theorem assoc_chase {C : Type*} [Category C] {Oa Ob Oc Od Oe Of Og Oh Oi Oj Ok Ol : C}
     {x₁ : Oa ⟶ Ob} {x₂ : Ob ⟶ Oc} {y₁ : Oa ⟶ Oh} {y₂ : Oh ⟶ Oc} {m : Oc ⟶ Od}
     {p : Ob ⟶ Oe} {q : Oe ⟶ Of} {s₁ : Of ⟶ Od} {u : Oa ⟶ Og} {v : Og ⟶ Oe} {w : Og ⟶ Oi}
@@ -56,67 +66,32 @@ private theorem assoc_chase {C : Type*} [Category C] {Oa Ob Oc Od Oe Of Og Oh Oi
 
 variable {X Y Z W : RingedSpace.{u, u}}
 
-/-- **The cocycle identity of [Stacks, Tag 0D5S] at the locally small model.** The two
-identifications of `Lh^* ⋙ Lg^* ⋙ Lf^*` with `L(f ≫ g ≫ h)^*` agree at every object. -/
-theorem derivedPullbackCompIsoCanonical_assoc_app_locallySmall (f : X ⟶ Y) (g : Y ⟶ Z)
-    (h : Z ⟶ W)
-    (M : @DerivedCategory _ _ _ (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u}
+/-- The two isomorphisms from `Lh^* ⋙ Lg^* ⋙ Lf^*` to `L(f ≫ g ≫ h)^*` agree on the image of the
+standard derived category. -/
+private theorem derivedPullbackCompIsoCanonical_assoc_app_model (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W)
+    (K : @DerivedCategory _ _ _ (HasDerivedCategory.standard
       (SheafOfModules.{u} (structureSheafRing W)))) :
-    (@derivedPullbackCompIsoCanonical _ _ _ f g
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)).hom.app
-          ((@derivedPullback _ _ h
-            (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
-            (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
-            inferInstance).obj M) ≫
-      (@derivedPullbackCompIsoCanonical _ _ _ (f ≫ g) h
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)).hom.app M =
-    (@derivedPullback _ _ f
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
-        inferInstance).map
-        ((@derivedPullbackCompIsoCanonical _ _ _ g h
-          (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
-          (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
-          (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)).hom.app M) ≫
-      (@derivedPullbackCompIsoCanonical _ _ _ f (g ≫ h)
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} _)).hom.app M := by
-  let := DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u}
-    (SheafOfModules.{u} (structureSheafRing X))
-  let := DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u}
-    (SheafOfModules.{u} (structureSheafRing Y))
-  let := DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u}
-    (SheafOfModules.{u} (structureSheafRing Z))
-  let := DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u}
-    (SheafOfModules.{u} (structureSheafRing W))
+    (@derivedPullbackCompIsoCanonical _ _ _ f g small small small).hom.app
+          ((@derivedPullback _ _ h small small inferInstance).obj
+            ((DCAG.Injectives.grothendieckModelEquiv _).functor.obj K)) ≫
+      (@derivedPullbackCompIsoCanonical _ _ _ (f ≫ g) h small small small).hom.app
+        ((DCAG.Injectives.grothendieckModelEquiv _).functor.obj K) =
+    (@derivedPullback _ _ f small small inferInstance).map
+        ((@derivedPullbackCompIsoCanonical _ _ _ g h small small small).hom.app
+          ((DCAG.Injectives.grothendieckModelEquiv _).functor.obj K)) ≫
+      (@derivedPullbackCompIsoCanonical _ _ _ f (g ≫ h) small small small).hom.app
+        ((DCAG.Injectives.grothendieckModelEquiv _).functor.obj K) := by
+  let : HasDerivedCategory (SheafOfModules.{u} (structureSheafRing X)) := small
+  let : HasDerivedCategory (SheafOfModules.{u} (structureSheafRing Y)) := small
+  let : HasDerivedCategory (SheafOfModules.{u} (structureSheafRing Z)) := small
+  let : HasDerivedCategory (SheafOfModules.{u} (structureSheafRing W)) := small
   let E := DCAG.Injectives.grothendieckModelEquiv (SheafOfModules.{u} (structureSheafRing W))
   let EX := DCAG.Injectives.grothendieckModelEquiv (SheafOfModules.{u} (structureSheafRing X))
-  -- both sides are components of morphisms of functors; compare them on the image of `E`
-  let α : derivedPullback h ⋙ derivedPullback g ⋙ derivedPullback f ⟶
-      derivedPullback ((f ≫ g) ≫ h) :=
-    Functor.whiskerLeft (derivedPullback h) (derivedPullbackCompIsoCanonical f g).hom ≫
-      (derivedPullbackCompIsoCanonical (f ≫ g) h).hom
-  let β : derivedPullback h ⋙ derivedPullback g ⋙ derivedPullback f ⟶
-      derivedPullback ((f ≫ g) ≫ h) :=
-    Functor.whiskerRight (derivedPullbackCompIsoCanonical g h).hom (derivedPullback f) ≫
-      (derivedPullbackCompIsoCanonical f (g ≫ h)).hom
-  suffices hαβ : α = β from congr_app hαβ M
-  refine natTrans_ext_of_equivalence E α β fun K => ?_
-  change (derivedPullbackCompIsoCanonical f g).hom.app ((derivedPullback h).obj (E.functor.obj K)) ≫
-      (derivedPullbackCompIsoCanonical (f ≫ g) h).hom.app (E.functor.obj K) =
-    (derivedPullback f).map ((derivedPullbackCompIsoCanonical g h).hom.app (E.functor.obj K)) ≫
-      (derivedPullbackCompIsoCanonical f (g ≫ h)).hom.app (E.functor.obj K)
   refine (cancel_mono ((derivedPullbackModelIso ((f ≫ g) ≫ h)).inv.app K)).1 ?_
   simp only [Category.assoc]
   have c₁ := derivedPullbackCompIsoCanonical_comp_derivedPullbackModelIso (f ≫ g) h K
   have c₂ := derivedPullbackCompIsoCanonical_comp_derivedPullbackModelIso f g
-    ((@derivedPullback _ _ h (HasDerivedCategory.standard _) (HasDerivedCategory.standard _)
-      inferInstance).obj K)
+    ((@derivedPullback _ _ h std std inferInstance).obj K)
   have c₃ : (derivedPullbackCompIsoCanonical f (g ≫ h)).hom.app (E.functor.obj K) ≫
       (derivedPullbackModelIso ((f ≫ g) ≫ h)).inv.app K = _ :=
     derivedPullbackCompIsoCanonical_comp_derivedPullbackModelIso f (g ≫ h) K
@@ -127,8 +102,7 @@ theorem derivedPullbackCompIsoCanonical_assoc_app_locallySmall (f : X ⟶ Y) (g 
   have n₁ := (derivedPullbackCompIsoCanonical f g).hom.naturality
     ((derivedPullbackModelIso h).inv.app K)
   have n₂ := (derivedPullbackModelIso f).inv.naturality
-    ((@derivedPullbackCompIsoCanonical _ _ _ g h (HasDerivedCategory.standard _)
-      (HasDerivedCategory.standard _) (HasDerivedCategory.standard _)).hom.app K)
+    ((@derivedPullbackCompIsoCanonical _ _ _ g h std std std).hom.app K)
   simp only [Functor.comp_obj, Functor.comp_map] at n₁ n₂
   have c₄' := ((derivedPullback f).map_comp _ _).symm.trans
     ((congrArg (derivedPullback f).map c₄).trans (((derivedPullback f).map_comp _ _).trans
@@ -136,5 +110,33 @@ theorem derivedPullbackCompIsoCanonical_assoc_app_locallySmall (f : X ⟶ Y) (g 
   have hstd' := (EX.functor.map_comp _ _).symm.trans
     ((congrArg EX.functor.map hstd).trans (EX.functor.map_comp _ _))
   exact (assoc_chase c₁ n₁.symm c₂ hstd' c₃ c₄' n₂).trans (Category.assoc _ _ _).symm
+
+/-- The two isomorphisms from `Lh^* ⋙ Lg^* ⋙ Lf^*` to `L(f ≫ g ≫ h)^*` agree in the derived
+categories with morphisms in `Type u`. -/
+theorem derivedPullbackCompIsoCanonical_assoc_app_locallySmall (f : X ⟶ Y) (g : Y ⟶ Z)
+    (h : Z ⟶ W)
+    (M : @DerivedCategory _ _ _ (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u}
+      (SheafOfModules.{u} (structureSheafRing W)))) :
+    (@derivedPullbackCompIsoCanonical _ _ _ f g small small small).hom.app
+          ((@derivedPullback _ _ h small small inferInstance).obj M) ≫
+      (@derivedPullbackCompIsoCanonical _ _ _ (f ≫ g) h small small small).hom.app M =
+    (@derivedPullback _ _ f small small inferInstance).map
+        ((@derivedPullbackCompIsoCanonical _ _ _ g h small small small).hom.app M) ≫
+      (@derivedPullbackCompIsoCanonical _ _ _ f (g ≫ h) small small small).hom.app M := by
+  let : HasDerivedCategory (SheafOfModules.{u} (structureSheafRing X)) := small
+  let : HasDerivedCategory (SheafOfModules.{u} (structureSheafRing Y)) := small
+  let : HasDerivedCategory (SheafOfModules.{u} (structureSheafRing Z)) := small
+  let : HasDerivedCategory (SheafOfModules.{u} (structureSheafRing W)) := small
+  let α : derivedPullback h ⋙ derivedPullback g ⋙ derivedPullback f ⟶
+      derivedPullback ((f ≫ g) ≫ h) :=
+    Functor.whiskerLeft (derivedPullback h) (derivedPullbackCompIsoCanonical f g).hom ≫
+      (derivedPullbackCompIsoCanonical (f ≫ g) h).hom
+  let β : derivedPullback h ⋙ derivedPullback g ⋙ derivedPullback f ⟶
+      derivedPullback ((f ≫ g) ≫ h) :=
+    Functor.whiskerRight (derivedPullbackCompIsoCanonical g h).hom (derivedPullback f) ≫
+      (derivedPullbackCompIsoCanonical f (g ≫ h)).hom
+  have hαβ : α = β := natTrans_ext_of_equivalence (DCAG.Injectives.grothendieckModelEquiv _) α β
+    (derivedPullbackCompIsoCanonical_assoc_app_model f g h)
+  exact congr_app hαβ M
 
 end DCAG.DerivedModel

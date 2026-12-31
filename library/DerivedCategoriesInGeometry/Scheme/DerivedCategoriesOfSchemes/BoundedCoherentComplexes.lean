@@ -8,22 +8,11 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AmplePowers
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ClosedImmersionModules
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.InvertibleComplexes
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardTExactness
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentComplex.PerfectBoundedCoherent
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RegularBoundedCoherentPerfect
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.ExternalTensor.SingleComparison
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.PointTransformation
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.AnyModelRightAdjoint.QcqsRightAdjointAnyModel
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CompactlySupportedCohomology.ProperPushforwardCoherent
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonUnconditional
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
 public import Preliminaries.DerivedCategories.DerivedCategory.HomologyGeneration
-public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategoryModel
-public import SchemeTheory.Divisors.CoherentPullback.Basic
-public import Preliminaries.SheavesOfModules.TensorCoherence.Basic
-public import SchemeTheory.CohomologyOfSchemes.Coherent.HomColimit.IdealPowTensorIso
-public import SchemeTheory.Divisors.ProjectiveBundle.TautologicalRankTwo
-public import SchemeTheory.LocalCohomology.CoherentPushforwardCriteria.ClosedImmersionCoherence
 
 /-!
 # Bounded complexes with coherent cohomology
@@ -86,8 +75,7 @@ theorem exists_iso_single_tensor_lineSingle {X : Scheme.{u}} (M : X.Modules) [M.
   have := AlgebraicGeometry.isQuasicoherent_of_isInvertible L
   ⟨_, DCAG.AlgebraicGeometry.IdealPowerColimit.isQuasicoherent_tensorModules M L,
     nonempty_iso_tensor_quasiCoherentSingle M L _ (Iso.refl _)
-      (DCAG.AlgebraicGeometry.DerivedVarieties.Orlov.isFlat_of_isInvertible _
-        ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hL))⟩
+      (DCAG.AlgebraicGeometry.DerivedVarieties.Orlov.isFlat_of_isInvertible _ hL)⟩
 
 /-- The tensor product of a quasi-coherent module and the pullback of an invertible module, as
 complexes, is a quasi-coherent module. -/
@@ -165,7 +153,7 @@ theorem boundedCoherent_map_of_single
 theorem boundedCoherent_pullback_of_flat (f : X ⟶ Y) [Flat f] [AlgebraicGeometry.IsNoetherian X]
     [AlgebraicGeometry.IsNoetherian Y] {K : quasiCoherentDerivedCategory Y}
     (hK : boundedCoherent Y K) : boundedCoherent X ((Lp f).obj K) := by
-  let := commShift_quasiCoherentDerivedPullback f (isQuasicoherent_homology_derivedPullback' f)
+  let := commShiftQuasiCoherentDerivedPullback f (isQuasicoherent_homology_derivedPullback' f)
     (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
   have := isTriangulated_quasiCoherentDerivedPullback' f
     (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
@@ -199,8 +187,7 @@ theorem boundedCoherent_tensor_lineSingle {L : X.Modules}
   have hN := SheafOfModules.isCoherent_tensorSheaf_of_isInvertible X M L
   have := DCAG.AlgebraicGeometry.IdealPowerColimit.isQuasicoherent_tensorModules M L
   obtain ⟨e⟩ := nonempty_iso_tensor_quasiCoherentSingle M L _ (Iso.refl _)
-    (DCAG.AlgebraicGeometry.DerivedVarieties.Orlov.isFlat_of_isInvertible _
-      ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hL))
+    (DCAG.AlgebraicGeometry.DerivedVarieties.Orlov.isFlat_of_isInvertible _ hL)
   exact (boundedCoherent X).prop_of_iso e.symm (boundedCoherent_single hN)
 
 /-- The tensor product with the pullback of an invertible module preserves

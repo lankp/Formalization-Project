@@ -2,104 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartSchemeModuleSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedQuasicoherent
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleLocalBijectivity
 public import SchemeTheory.MorphismsOfSchemes.RelativeSpecFinish.Restriction
 
 /-!
-# The sections of the chart restriction of a quasi-coherent module on an algebraic space
+# Sections of the restriction of a quasi-coherent module to an étale chart
 
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B`, let `M` be a
-quasi-coherent `𝒪_X`-module on the small étale site of `X`, and let `A` be an étale scheme chart
-of `X`.  `AlgebraicGeometry.Space.chartSchemeModule` transports `M` to a quasi-coherent
-`AlgebraicGeometry.Scheme.Modules` on the scheme underlying `A`, by composing the localization of
-Stacks 04M0 at the chart with Descent, Proposition 03DX (2) for a scheme.  The transport is
-defined through the *inverse* of an equivalence of categories obtained from essential
-surjectivity, so nothing about its sections is visible in the definition.
-
-This file computes them.  The inverse of the associated-module equivalence agrees, on the
-quasi-coherent modules, with the right adjoint `AlgebraicGeometry.SmallEtale.restrictModule` of
-the associated-module functor, which is restriction along the inclusion of the small Zariski site
-and therefore *has* sections: over an open `V` they are the sections of the étale-site module over
-`V` read as an object of the small étale site.  Chasing that through the comparison of the small
-étale site of the chart space with the small étale site of the chart scheme and through the
-localization at the chart, the sections of the transport over a Zariski open `V` of the chart
-scheme turn out to be the sections of `M` over the étale chart `V` cuts out,
-`AlgebraicGeometry.Space.openChart`.
+Let $M$ be a quasi-coherent $𝒪_X$-module and $A$ an étale chart of $X$ with scheme $T$. The
+quasi-coherent module on $T$ given by $M$ is the restriction to the opens of $T$ of the restriction
+of $M$ to the small étale site of $T$. So its sections over an open $V$ are those of $M$ over the
+étale chart $V$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartSchemeEtaleQcoh` and
-  `AlgebraicGeometry.Space.chartSchemeEtaleModule`: the restriction of `M` to the small étale
-  site of the chart *scheme*, i.e. the chart restriction read before Descent, Proposition
-  03DX (2) is applied to it.
+* `AlgebraicGeometry.Space.chartSchemeEtaleQcoh`, `AlgebraicGeometry.Space.chartSchemeEtaleModule`:
+  the restriction of $M$ to the small étale site of $T$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule`: **the chart restriction of a
-  quasi-coherent `𝒪_X`-module is the restriction, along the inclusion of the small Zariski site
-  of the chart scheme, of its restriction to the small étale site of that scheme.**
-* `AlgebraicGeometry.Space.openChart_eq_chartLocalization_opensObj`: a Zariski open of the chart
-  scheme, carried through the comparison of the two small étale sites and through the
-  localization at the chart, is the étale chart of `X` that it cuts out.
-* `AlgebraicGeometry.Space.chartSchemeEtaleModule_obj_opensObj`,
-  `AlgebraicGeometry.Space.restrictModule_chartSchemeEtaleModule_obj`: **the sections of the
-  chart restriction over a Zariski open `V` of the chart scheme are the sections of `M` over the
-  étale chart cut out by `V`.**
-
-## Implementation notes
-
-The two inputs that make this possible are both available and unconditional, so no hypothesis beyond
-quasi-coherence of `M` is carried anywhere below:
-
-* `AlgebraicGeometry.SmallEtale.unitIsoOnQuasicoherent`, the statement that the unit
-  `𝓕 ⟶ (𝓕^a)|_{S_Zar}` of the associated-module adjunction of the small étale site of a scheme is
-  an isomorphism at every quasi-coherent module.  This is what replaces the opaque inverse of the
-  equivalence by the right adjoint.
-* the counit of `AlgebraicGeometry.SmallEtale.associatedModuleEquivalence'`, which identifies the
-  associated module of the transport with the module one started from.
-
-**The unit isomorphism has to be invoked at `(chartSchemeQcoh …).obj`, not at
-`chartSchemeModule`.**  The two are definitionally equal, but `chartSchemeModule` is an ordinary
-definition and instance search does not unfold it, so `IsIso` of the unit is not found at the
-second spelling.
-
-**Why the sections come out definitionally.**  Three of the four steps are `rfl`: the sections of
-a `CategoryTheory.SheafOfModules.pushforward` are the sections of the module at the image object,
-and both the reindexing along the comparison of the two small étale sites
-(`DCAG.SheafOfModules.reindexEquivalence`, whose inverse is a pushforward) and the restriction
-to the slice at the chart are pushforwards.  Only the fourth step has content, and it is the
-identification of objects of the site recorded in
-`AlgebraicGeometry.Space.openChart_eq_chartLocalization_opensObj`; there the sole discrepancy is
-that `AlgebraicGeometry.Space.openSub` takes the open immersion into the size-bounded category of
-schemes with `CategoryTheory.Functor.preimage`, while
-`AlgebraicGeometry.BigEtaleOver.opensObj` takes it with
-`CategoryTheory.ObjectProperty.homMk`.  The two agree because the inclusion is faithful, which is
-`CategoryTheory.Functor.map_preimage`, and that single rewrite is the whole proof.
-
-**The scalar action on the identified sections, and why it is the right one.**  The sections
-equality is an equality of the underlying types, not of modules over one ring: on the left the
-scalars are `Γ(T, V)` and on the right they are the global functions on the open subscheme `V`,
-which are the sections of `𝒪_X` over the étale chart `V` cuts out.  The two are matched by the
-restriction of scalars along `AlgebraicGeometry.SmallEtale.structureMap`, whose component at `V`
-is `(AlgebraicGeometry.Scheme.Opens.topIso V).inv` by
-`AlgebraicGeometry.SmallEtale.structureMap_hom_app` — *the same* ring isomorphism along which
-`AlgebraicGeometry.Space.openChartIdeal` transports the ideal of sections of a sheaf of ideals of
-`𝒪_X`, and so the one under which the two sides of the ideal-power identification are stated.
-A lemma stating this semilinearity on the nose is not here: the module over which
-`((AlgebraicGeometry.SmallEtale.restrictModule …).obj N).val.obj (op V)` is taken is a `RingCat`
-object, `T.ringCatSheaf.obj (op V)`, while `Γ(T, V)` and the components of
-`AlgebraicGeometry.Scheme.Opens.topIso` are spelled in `CommRingCat`; the two are definitionally
-equal but instance search is syntactic, so the statement does not elaborate at either spelling
-without a bridge, and the bridge is the only thing missing.  Everything below is stated at the
-level of the section types, where this does not arise.
-
-No declaration here carries a `stacks` tag: this is an input to the reduction of Stacks 07UM to
-an étale chart, not an assertion of any tag.
+* `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule`: the isomorphism above.
+* `AlgebraicGeometry.Space.openChart_eq_chartLocalization_opensObj`: an open of $T$, as an object of
+  the small étale site of $T$, corresponds to its étale chart of $X$.
 
 ## References
 
@@ -119,30 +47,25 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
-/-! ### The chart restriction on the small étale site of the chart scheme -/
+/-! ### The restriction to the small étale site of the scheme of a chart -/
 
-/-- The restriction of a quasi-coherent `𝒪_X`-module to the small étale site of an étale scheme
-chart, as an object of the category of quasi-coherent modules there.
-
-This is `AlgebraicGeometry.Space.chartSmallEtaleQcoh` read across the comparison of the small
-étale site of the chart space with the small étale site of the chart scheme; it is the chart
-restriction before Descent, Proposition 03DX (2) is applied to it. -/
+/-- The restriction of a quasi-coherent $𝒪_X$-module to the small étale site of the scheme of an
+étale chart, as a quasi-coherent module. -/
 noncomputable abbrev chartSchemeEtaleQcoh
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) :=
   (representedQuasicoherentEquivalence B S hS ((SmallEtale.toOver B S hS X.1).obj A)).inverse.obj
     (chartSmallEtaleQcoh B S hS X M hM A)
 
-/-- The restriction of a quasi-coherent `𝒪_X`-module to the small étale site of an étale scheme
-chart, as a sheaf of modules. -/
+/-- The restriction of a quasi-coherent $𝒪_X$-module to the small étale site of the scheme of an
+étale chart, as a sheaf of modules. -/
 noncomputable abbrev chartSchemeEtaleModule
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) :=
   (chartSchemeEtaleQcoh B S hS X M hM A).obj
 
-/-- The associated module of the chart restriction is the restriction to the small étale site of
-the chart scheme: this is the counit of the equivalence of Descent, Proposition 03DX (2) at the
-chart. -/
+/-- The associated module of the restriction of a quasi-coherent $𝒪_X$-module to the scheme of an
+étale chart is its restriction to the small étale site of that scheme. -/
 noncomputable def associatedModuleChartSchemeModuleIso
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) :=
@@ -152,14 +75,8 @@ noncomputable def associatedModuleChartSchemeModuleIso
       ((SmallEtale.toOver B S hS X.1).obj A).left.property).counitIso.app
         (chartSchemeEtaleQcoh B S hS X M hM A))
 
-/-- **The chart restriction of a quasi-coherent `𝒪_X`-module is the restriction, along the
-inclusion of the small Zariski site of the chart scheme, of its restriction to the small étale
-site of that scheme.**
-
-The chart restriction is defined through the inverse of the equivalence of Descent, Proposition
-03DX (2), which is obtained from essential surjectivity and says nothing about sections.  This
-replaces it by the right adjoint of the associated-module functor, which is a pushforward and so
-computes its sections at an object of the site. -/
+/-- The restriction of a quasi-coherent $𝒪_X$-module to the scheme of an étale chart is the
+restriction to the opens of the module on the small étale site of that scheme. -/
 noncomputable def chartSchemeModuleIsoRestrictModule
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) :
@@ -179,16 +96,10 @@ noncomputable def chartSchemeModuleIsoRestrictModule
       (chartScheme A) ((SmallEtale.toOver B S hS X.1).obj A).left.property).mapIso
         (associatedModuleChartSchemeModuleIso B S hS X M hM A))
 
-/-! ### The sections over a Zariski open of the chart scheme -/
+/-! ### Sections over an open -/
 
-/-- **A Zariski open of the chart scheme, read as an object of the small étale site of that
-scheme, carried back along the comparison of the two small étale sites and along the localization
-at the chart, is the étale chart of `X` that it cuts out.**
-
-The two sides differ only in how the open immersion is taken into the size-bounded category of
-schemes: `AlgebraicGeometry.Space.openSub` uses `CategoryTheory.Functor.preimage` and
-`AlgebraicGeometry.BigEtaleOver.opensObj` uses `CategoryTheory.ObjectProperty.homMk`.  They agree
-because the inclusion is faithful. -/
+/-- An open of the scheme of an étale chart, as an object of the small étale site of that scheme,
+corresponds to the étale chart `AlgebraicGeometry.Space.openChart` of $X$. -/
 theorem openChart_eq_chartLocalization_opensObj
     (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens) :
     ((SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor.obj
@@ -197,8 +108,8 @@ theorem openChart_eq_chartLocalization_opensObj
             (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
               (chartScheme A) ((SmallEtale.toOver B S hS X.1).obj A).left.property V))).left =
       openChart B S hS X.1 A V :=
-  DCAG.CategoryTheory.fullSubcategory_eq_of_obj_eq
-    (congrArg (fun g => CostructuredArrow.mk
+  ObjectProperty.FullSubcategory.ext
+    (congrArg (fun g ↦ CostructuredArrow.mk
         (yoneda.map (Over.homMk (V := (SmallEtale.toOver B S hS X.1).obj A)
           (U := Over.mk (g ≫ ((SmallEtale.toOver B S hS X.1).obj A).hom)) g (w := rfl)) ≫
             A.obj.hom))

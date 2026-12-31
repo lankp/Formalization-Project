@@ -2,120 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraSheafification.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
 public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 public import Preliminaries.ModulesOnSites.Sheaf.UngradedAlgebras
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Sheafification of a graded algebra of presheaves of modules
-
-Let `α : R₀ ⟶ R.obj` be a locally bijective morphism from a presheaf of rings to the sections
-of a sheaf of rings on a site `(C, J)`, so that `PresheafOfModules.sheafification α` is the
-associated-sheaf functor `PresheafOfModules R₀ ⥤ SheafOfModules R`. Let `A` be a
-`ℤ`-graded algebra structure (`DCAG.GradedAlgebra`) on a family
-`P : ℤ → PresheafOfModules R₀`. This file makes the degreewise sheafification of `P` into a
-sheaf of graded algebras, `SheafOfModules.GradedAlgebra R`, and records its universal property
-relative to the sheafification units.
-
-This is the step that turns a *sectionwise* graded algebra — a tensor, exterior or symmetric
-algebra formed on sections, as in `Preliminaries.ModulesOnSites.Sheaf.UngradedAlgebras`
-and `Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification` — into the
-sheaf of graded algebras that Section 17.21 attaches to a sheaf of modules.
+# Sheafification of graded algebras of presheaves of modules
 
 ## Main definitions
 
-* `DCAG.GradedAlgebra.sheafify`: **the sheafification of a graded algebra of presheaves of
-  modules**, as a `SheafOfModules.GradedAlgebra`. Its degree-`n` piece is the sheafification of
-  `P n`; its multiplication is `DCAG.GradedAlgebra.sheafifyMul` and its unit is
-  `DCAG.GradedAlgebra.sheafifyOne`.
-* `DCAG.GradedAlgebra.sheafifyMul`: the multiplication, obtained by extending the given
-  multiplication along the sheafification units in each variable
-  (`DCAG.BilinearMap.extend`, through `compLeftEquiv`/`compRightEquiv`) and then upgrading
-  it from `R₀`-bilinear to `R`-bilinear with `DCAG.BilinearMap.ofRestrictScalars`.
-* `DCAG.GradedAlgebra.sheafifyGradedHom`: **the morphism action of the sheafification.** A
-  family of morphisms of the presheaf pieces which preserves products of homogeneous local
-  sections sheafifies to a homomorphism of the sheafified graded algebras. `DCAG.GradedAlgebra`
-  carries no type of homomorphisms, so that datum is given as the family together with its
-  multiplicativity.
-* `DCAG.GradedAlgebra.sheafifyGen`: the sheafification of a degree-one generator
-  `F ⟶ P 1`, a degree-one generator of `sheafify`.
-* `DCAG.GradedAlgebra.descApp`: the degreewise morphism out of `sheafify` determined by a
-  degreewise morphism out of `P` into (the restriction of scalars of) a sheaf of graded
-  algebras.
-* `PresheafOfModules.sheafifyRestrict` and `PresheafOfModules.sheafifyUnit`: the codomain of
-  the sheafification unit of a presheaf of modules, and that unit.
-* `DCAG.liftSieve`: the covering sieve of local lifts of a section along a sheafification
-  unit, and `DCAG.eq_of_isSeparated`, `DCAG.heq_of_isSeparated`, `DCAG.heq_apply`: the
-  three elementary tools every proof below is assembled from.
+* `DCAG.GradedAlgebra.sheafify`: the graded algebra structure on the sheafifications of the
+  homogeneous parts of a graded algebra.
+* `DCAG.GradedAlgebra.sheafifyGradedHom`: the sheafification of a homomorphism of graded algebras.
 
 ## Main results
 
-* `DCAG.GradedAlgebra.sheafifyMul_unit` and `sheafify_mul_unit`: the sheafified
-  multiplication extends the given one — on the unit-images of two homogeneous local sections
-  it is the unit-image of their product. This is what pins `sheafifyMul` down, by
-  `DCAG.BilinearMap.existsUnique_extend`.
-* `DCAG.GradedAlgebra.sheafifyMul_restrict` and `sheafify_mul_restrict`: the sheafified
-  multiplication read on local lifts. Every law of `sheafify` is proved from this plus
-  separatedness of the target.
-* `DCAG.GradedAlgebra.pairwiseCommutes_sheafifyGen` and `squareZero_sheafifyGen`: the two
-  side conditions that cut out the symmetric and exterior algebras transfer from a generator
-  to its sheafification.
-* `DCAG.GradedAlgebra.existsUnique_desc`: **the universal property of the sheafification.** A
-  degreewise morphism `P n ⟶ (B.piece n)|_{R₀}` into a sheaf of graded algebras `B` which is
-  multiplicative on homogeneous local sections and carries the unit to the unit extends
-  uniquely to a `SheafOfModules.GradedAlgebra.UnitalHom (A.sheafify α) B`.
-
-## Implementation notes
-
-**Why the multiplication cannot simply be transported.** The pieces of `sheafify` are sheaves,
-so a multiplication on them is a `DCAG.BilinearMap` over the *sheaf* of rings `R.obj`,
-whereas the given multiplication is bilinear over the *presheaf* `R₀` and takes as arguments
-sections of the presheaf pieces. Both gaps are closed by results already in
-`Preliminaries.ModulesOnSites.Sheaf.Algebras` and
-`Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor`, in this order: the
-sheafification unit is locally bijective and the target is a sheaf, so
-`DCAG.BilinearMap.compLeftEquiv` and `compRightEquiv` extend the bilinear map in each
-variable uniquely (`mulUnit`, `mulExtendLeft`, `mulExtend`); and the ring map `α` is locally
-surjective with separated target, so `DCAG.BilinearMap.ofRestrictScalars` upgrades the
-result to `R`-bilinearity (`sheafifyMul`). Neither step is available for a bilinear map into a
-presheaf.
-
-**The heterogeneous equalities.** `DCAG.GradedAlgebra` and
-`SheafOfModules.GradedAlgebra` both state associativity and the unit laws with `HEq`, because
-`(i + j) + k` and `i + (j + k)` are propositionally but not definitionally equal in `ℤ`, so the
-two sides of each law live in different homogeneous pieces. Those degree equalities cannot be
-`subst`ed where the laws are used — the degrees are not local variables there — so they are
-discharged by two helpers which take the degree equality as a hypothesis and `subst` it
-internally: `DCAG.heq_of_isSeparated`, which reduces a heterogeneous equality to agreement on
-a covering sieve, and `DCAG.heq_apply`, degreewise congruence. Writing the transport out by
-hand instead means manipulating `cast`s through restriction maps, which no separatedness
-argument can be run through.
-
-**No `@[stacks]` tag.** Tag 0FQW is the *definition* of a sheaf of graded algebras, already
-carried by `SheafOfModules.GradedAlgebra` in
-`Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedDegreeColimits`; the
-sheafification
-construction here is infrastructure used by Section 17.21 and Tag 01CG rather than the content
-of a tag, so nothing below is tagged.
-
-**What is here and what is not.** This file produces the sheaf of graded algebras and the
-descent of degreewise morphisms out of it. It does **not** prove that `sheafify` has
-`SheafOfModules.GradedAlgebra.IsUniversal` for any of the three properties of Section 17.21.
-`existsUnique_desc` is the sheafification half of that: the remaining half is a *presheaf-level*
-universal property of `A` itself, stated against the restriction of scalars of a sheaf of graded
-algebras along `α` — and neither a `Hom` type for `DCAG.GradedAlgebra` nor that restriction of
-scalars exists yet. `pairwiseCommutes_sheafifyGen` and `squareZero_sheafifyGen` discharge the
-*first* component of `IsUniversal` (`IsSymmetricAlgebra.1`, `IsExteriorAlgebra.1`) outright.
-
-**Universes.** The site universes `u`, `v`, the ring universe `t` and the module universe `a`
-are independent, exactly as in `DCAG.GradedAlgebra` and `SheafOfModules.GradedAlgebra`; the
-index of the grading is `ℤ`, as `SheafOfModules.GradedAlgebra` fixes it. Nothing here relates or
-specializes a universe.
+* `DCAG.GradedAlgebra.existsUnique_desc`: the universal property of the sheafification.
+* `DCAG.GradedAlgebra.pairwiseCommutes_sheafifyGen`, `DCAG.GradedAlgebra.squareZero_sheafifyGen`: if
+  the generators in degree one commute, or have square zero, then so do their images.
 
 ## References
 
@@ -162,16 +71,15 @@ theorem heq_apply {ι : Type*} (F G : ι → Type a) (g : ∀ i, F i → G i) {i
   subst hij
   exact heq_of_eq (congrArg (g i) (eq_of_heq hxy))
 
-/-- Two local sections of a sheaf of modules agree as soon as their restrictions along a
-covering sieve do. This is `Presheaf.IsSeparated` with the sections written in the module of
-sections of the sheaf of modules itself. -/
+/-- Two sections of a sheaf of modules are equal if their restrictions along a covering sieve are.
+-/
 theorem eq_of_isSeparated (M : SheafOfModules.{a} R) {X : Cᵒᵖ} {u v : M.val.obj X}
     {S : Sieve X.unop} (hS : S ∈ J X.unop)
     (h : ∀ ⦃Y : C⦄ (f : Y ⟶ X.unop), S f → M.val.map f.op u = M.val.map f.op v) : u = v :=
   M.isSheaf.isSeparated _ _ hS u v fun _ f hf => h f hf
 
-/-- Two local sections of two *equal* sheaves of modules are heterogeneously equal as soon as
-their restrictions along a covering sieve are. -/
+/-- Two sections of two equal sheaves of modules are equal if their restrictions along a covering
+sieve are. -/
 theorem heq_of_isSeparated {M N : SheafOfModules.{a} R} (hMN : M = N) {X : Cᵒᵖ}
     {u : M.val.obj X} {v : N.val.obj X} {S : Sieve X.unop} (hS : S ∈ J X.unop)
     (h : ∀ ⦃Y : C⦄ (f : Y ⟶ X.unop), S f → HEq (M.val.map f.op u) (N.val.map f.op v)) :
@@ -270,10 +178,8 @@ theorem sheafifyMul_unit (i j : ℤ) (X : Cᵒᵖ) (x : (P i).obj X) (y : (P j).
         ((sheafification α).obj (P (i + j))).isSheaf
         (sheafifyUnit α (P i))).apply_symm_apply (A.mulUnit α i j)) X x y)
 
-/-- **The sheafified multiplication, read on local lifts.** If two local sections of the
-sheafified pieces lift, after restriction, to local sections `x` and `y` of the presheaf
-pieces, then their product restricts to the unit-image of `(A.mul i j) x y`. Together with
-separatedness of the target this is what every law of the sheafified algebra is proved by. -/
+/-- If two sections `a` and `b` of the sheafifications restrict to the images of `x` and `y`, then
+their product restricts to the image of the product of `x` and `y`. -/
 theorem sheafifyMul_restrict (i j : ℤ) {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (b₁ : ((sheafification α).obj (P i)).val.obj X)
     (b₂ : ((sheafification α).obj (P j)).val.obj X)
@@ -301,30 +207,38 @@ noncomputable def sheafifyOne : ((sheafification α).obj (P 0)).sections :=
 theorem sheafifyOne_eval (X : Cᵒᵖ) :
     (A.sheafifyOne α).eval X = Hom.app (sheafifyUnit α (P 0)) X (A.one.eval X) := rfl
 
-/-- **The sheafification of a graded algebra of presheaves of modules.** -/
+/-- The multiplication of the sheafification of a graded algebra is associative. -/
+private theorem sheafifyMul_assoc (i j k : ℤ) (X : Cᵒᵖ)
+    (x : ((sheafification α).obj (P i)).val.obj X)
+    (y : ((sheafification α).obj (P j)).val.obj X)
+    (z : ((sheafification α).obj (P k)).val.obj X) :
+    HEq ((A.sheafifyMul α (i + j) k).app X ((A.sheafifyMul α i j).app X x y) z)
+      ((A.sheafifyMul α i (j + k)).app X x ((A.sheafifyMul α j k).app X y z)) := by
+  refine heq_of_isSeparated
+    (congrArg (fun n : ℤ => (sheafification α).obj (P n)) (add_assoc i j k))
+    (J.intersection_covering
+      (J.intersection_covering (liftSieve_mem α (P i) x) (liftSieve_mem α (P j) y))
+      (liftSieve_mem α (P k) z)) ?_
+  rintro Y f ⟨⟨⟨x₀, hx₀⟩, ⟨y₀, hy₀⟩⟩, ⟨z₀, hz₀⟩⟩
+  have hx : Hom.app (sheafifyUnit α (P i)) (op Y) x₀ =
+    ((sheafification α).obj (P i)).val.map f.op x := hx₀
+  have hy : Hom.app (sheafifyUnit α (P j)) (op Y) y₀ =
+    ((sheafification α).obj (P j)).val.map f.op y := hy₀
+  have hz : Hom.app (sheafifyUnit α (P k)) (op Y) z₀ =
+    ((sheafification α).obj (P k)).val.map f.op z := hz₀
+  rw [A.sheafifyMul_restrict α (i + j) k f.op _ z ((A.mul i j).app (op Y) x₀ y₀) z₀
+      (A.sheafifyMul_restrict α i j f.op x y x₀ y₀ hx hy).symm hz,
+    A.sheafifyMul_restrict α i (j + k) f.op x _ x₀ ((A.mul j k).app (op Y) y₀ z₀) hx
+      (A.sheafifyMul_restrict α j k f.op y z y₀ z₀ hy hz).symm]
+  exact heq_apply _ _ (fun n s => Hom.app (sheafifyUnit α (P n)) (op Y) s) (add_assoc i j k)
+    (A.mul_assoc i j k (op Y) x₀ y₀ z₀)
+
+/-- The sheafification of a graded algebra of presheaves of modules. -/
 noncomputable def sheafify : SheafOfModules.GradedAlgebra.{t, a} R where
   piece n := (sheafification α).obj (P n)
   mul i j := A.sheafifyMul α i j
   one := A.sheafifyOne α
-  mul_assoc i j k X x y z := by
-    refine heq_of_isSeparated
-      (congrArg (fun n : ℤ => (sheafification α).obj (P n)) (add_assoc i j k))
-      (J.intersection_covering
-        (J.intersection_covering (liftSieve_mem α (P i) x) (liftSieve_mem α (P j) y))
-        (liftSieve_mem α (P k) z)) ?_
-    rintro Y f ⟨⟨⟨x₀, hx₀⟩, ⟨y₀, hy₀⟩⟩, ⟨z₀, hz₀⟩⟩
-    have hx : Hom.app (sheafifyUnit α (P i)) (op Y) x₀ =
-      ((sheafification α).obj (P i)).val.map f.op x := hx₀
-    have hy : Hom.app (sheafifyUnit α (P j)) (op Y) y₀ =
-      ((sheafification α).obj (P j)).val.map f.op y := hy₀
-    have hz : Hom.app (sheafifyUnit α (P k)) (op Y) z₀ =
-      ((sheafification α).obj (P k)).val.map f.op z := hz₀
-    rw [A.sheafifyMul_restrict α (i + j) k f.op _ z ((A.mul i j).app (op Y) x₀ y₀) z₀
-        (A.sheafifyMul_restrict α i j f.op x y x₀ y₀ hx hy).symm hz,
-      A.sheafifyMul_restrict α i (j + k) f.op x _ x₀ ((A.mul j k).app (op Y) y₀ z₀) hx
-        (A.sheafifyMul_restrict α j k f.op y z y₀ z₀ hy hz).symm]
-    exact heq_apply _ _ (fun n s => Hom.app (sheafifyUnit α (P n)) (op Y) s) (add_assoc i j k)
-      (A.mul_assoc i j k (op Y) x₀ y₀ z₀)
+  mul_assoc := by exact A.sheafifyMul_assoc α
   one_mul i X x := by
     refine heq_of_isSeparated
       (congrArg (fun n : ℤ => (sheafification α).obj (P n)) (zero_add i))
@@ -362,8 +276,7 @@ theorem sheafify_mul_unit (i j : ℤ) (X : Cᵒᵖ) (x : (P i).obj X) (y : (P j)
       Hom.app (sheafifyUnit α (P (i + j))) X ((A.mul i j).app X x y) :=
   A.sheafifyMul_unit α i j X x y
 
-/-- `DCAG.GradedAlgebra.sheafifyMul_restrict`, stated for `sheafify` itself: the spelling in
-which the homogeneous pieces are those of the sheafified algebra. -/
+/-- The statement `sheafifyMul_restrict` for the multiplication of `sheafify`. -/
 theorem sheafify_mul_restrict (i j : ℤ) {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (b₁ : ((A.sheafify α).piece i).val.obj X) (b₂ : ((A.sheafify α).piece j).val.obj X)
     (x : (P i).obj Y) (y : (P j).obj Y)
@@ -389,14 +302,7 @@ section Map
 
 variable {Q : ℤ → PresheafOfModules.{a} R₀} (B : GradedAlgebra Q) (g : ∀ n, P n ⟶ Q n)
 
-/-- **The sheafification of a degreewise multiplicative family of morphisms.** A family of
-morphisms of the presheaf pieces which preserves products of homogeneous local sections
-sheafifies to a homomorphism of the sheafified graded algebras, degreewise the sheafification of
-the given morphism.
-
-`DCAG.GradedAlgebra` carries no type of homomorphisms, so the datum of a morphism is given
-here as the family together with its multiplicativity. This is the morphism action of
-`DCAG.GradedAlgebra.sheafify`. -/
+/-- The sheafification of a degreewise multiplicative family of morphisms. -/
 noncomputable def sheafifyGradedHom
     (hg : ∀ (i j : ℤ) (X : Cᵒᵖ) (x : (P i).obj X) (y : (P j).obj X),
       Hom.app (g (i + j)) X ((A.mul i j).app X x y) =
@@ -431,8 +337,7 @@ noncomputable def sheafifyGradedHom
       (fun z => Hom.app ((sheafification α).map (g (i + j))).val (op Y) z)
       (A.sheafify_mul_restrict α i j f.op b₁ b₂ x₀ y₀ hx hy)) ?_
     exact (unit_naturality_apply (α := α) (g (i + j)) (op Y) ((A.mul i j).app (op Y) x₀ y₀)).trans
-      (congrArg (fun z => Hom.app (sheafifyUnit α (Q (i + j))) (op Y) z)
-        (hg i j (op Y) x₀ y₀))
+      (congrArg (fun z => Hom.app (sheafifyUnit α (Q (i + j))) (op Y) z) (hg i j (op Y) x₀ y₀))
 
 /-- In degree `n`, `sheafifyGradedHom` is the sheafification of the morphism `g n`. -/
 @[simp]
@@ -471,9 +376,8 @@ theorem sheafifyGen_lift {X Y : Cᵒᵖ} (f : X ⟶ Y)
       ((A.sheafify α).piece 1).val.map f ((A.sheafifyGen α gen).val.app X b) :=
   unit_map_lift α gen f b s hs
 
-/-- **Pairwise commutation transfers to the sheafification.** If any two degree-one local
-sections in the image of `gen` commute, so do any two in the image of the sheafified
-generator. The hypothesis is `DCAG.GradedAlgebra.GenCommutes A gen`. -/
+/-- If the sections in degree one in the image of `gen` commute, then so do those in the image of
+its sheafification. -/
 theorem pairwiseCommutes_sheafifyGen
     (hc : ∀ (X : Cᵒᵖ) (x y : F.obj X),
       (A.mul 1 1).app X (Hom.app gen X x) (Hom.app gen X y) =
@@ -491,7 +395,8 @@ theorem pairwiseCommutes_sheafifyGen
       (A.sheafifyGen_lift α gen f.op u u₀ hu) (A.sheafifyGen_lift α gen f.op s s₀ hs)]
   exact congrArg (fun w => Hom.app (sheafifyUnit α (P (1 + 1))) (op Y) w) (hc (op Y) s₀ u₀)
 
-/-- **Squaring to zero transfers to the sheafification.** -/
+/-- If the sections in degree one in the image of `gen` have square zero, then so do those in the
+image of its sheafification. -/
 theorem squareZero_sheafifyGen
     (hc : ∀ (X : Cᵒᵖ) (x : F.obj X),
       (A.mul 1 1).app X (Hom.app gen X x) (Hom.app gen X x) = 0) :
@@ -523,7 +428,7 @@ noncomputable def descApp (n : ℤ) : (A.sheafify α).piece n ⟶ B.piece n :=
 to `g n s`. -/
 theorem descApp_unit (n : ℤ) (X : Cᵒᵖ) (s : (P n).obj X) :
     (A.descApp α g n).val.app X (Hom.app (sheafifyUnit α (P n)) X s) = Hom.app (g n) X s :=
-  PresheafOfModules.hom_congr_apply'
+  PresheafOfModules.hom_congr_apply
     (sheafificationAdjunction_unit_comp_homEquiv_symm α (g n)) X s
 
 variable
@@ -533,10 +438,7 @@ variable
   (hone : ∀ X : Cᵒᵖ, Hom.app (g 0) X (A.one.eval X) = B.one.eval X)
 
 include hmul hone in
-/-- **The universal property of the sheafification of a graded algebra.** A degreewise
-morphism into a sheaf of graded algebras which is multiplicative on homogeneous local sections
-and carries the unit to the unit extends uniquely to a unital homomorphism out of the
-sheafified algebra. -/
+/-- The universal property of the sheafification of a graded algebra. -/
 theorem existsUnique_desc :
     ∃! h : SheafOfModules.GradedAlgebra.UnitalHom (A.sheafify α) B,
       ∀ (n : ℤ) (X : Cᵒᵖ) (s : (P n).obj X),
@@ -554,8 +456,9 @@ theorem existsUnique_desc :
       A.sheafify_mul_restrict α i j f.op b₁ b₂ x₀ y₀ hx hy, A.descApp_unit α g (i + j),
       hmul i j (op Y) x₀ y₀, (B.mul i j).naturality f.op,
       ← naturality_apply (A.descApp α g i).val f.op, ← naturality_apply (A.descApp α g j).val f.op]
-    erw [← hx, ← hy]
-    rw [A.descApp_unit α g i (op Y) x₀, A.descApp_unit α g j (op Y) y₀]
+    exact (congrArg₂ (fun u v ↦ (B.mul i j).app (op Y) u v)
+      ((congrArg _ hx.symm).trans (A.descApp_unit α g i (op Y) x₀))
+      ((congrArg _ hy.symm).trans (A.descApp_unit α g j (op Y) y₀))).symm
   · intro X
     exact (A.descApp_unit α g 0 X (A.one.eval X)).trans (hone X)
   · intro h hh

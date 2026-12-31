@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenSubspaceSiteFactorization
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.LinearFormQuotient
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.CanonicalSectionRegular
@@ -15,9 +16,9 @@ public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ModuleMapSur
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceFromQuasicoherentIdeal
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealBijection
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FactorThroughClosedSubspaceAffine
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.InvertibleMapClosedFibre
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.InvertibleModuleEpi
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleModuleQuasicoherent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleQuasicoherent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedInvertibleQuasicoherent
 public import Mathlib.Algebra.Module.FinitePresentation
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Preliminaries.Categories.RelativelyRepresentable
@@ -65,7 +66,8 @@ theorem isFinitePresentationOnSite_addUnit (X : AlgebraicSpaces B S hS)
     (G : Modules.{u, u} B S hS X.1 X.2) (hG : SheafOfModules.IsFinitePresentationOnSite G) :
     SheafOfModules.IsFinitePresentationOnSite (addUnit X.2 G) :=
   SheafOfModules.IsFinitePresentationOnSite.biprod hG
-    (isFinitePresentationOnSite_of_isInvertibleModule (structureModule X)
+    (DCAG.SheafOfModules.isFinitePresentationOnSite_of_isInvertible
+      (structureRingPresheaf_isSheaf B S hS X.1 X.2) (structureModule X)
       (isInvertibleModule_structureModule X))
 
 variable (G : Modules.{u, u} B S hS X.1 X.2) (hG : G.IsQuasicoherentOnSite)
@@ -242,8 +244,8 @@ theorem isIso_map_comp_modulePullbackCompInv_iff (f : Z ⟶ Y) (x : Y ⟶ X)
     isIso_comp_left_iff]
   refine ⟨fun h ↦ IsIso.epi_of_iso _, fun h ↦ ?_⟩
   exact isIso_of_epi_of_isInvertibleModule
-    (modulePullbackInvertible f _ (modulePullbackInvertible x _ hM))
-    (modulePullbackInvertible f _ hL) _
+    (isInvertibleModule_modulePullback f _ (isInvertibleModule_modulePullback x _ hM))
+    (isInvertibleModule_modulePullback f _ hL) _
 
 /-- The restriction to `𝒪_X` of the inverse image of an invertible quotient of `𝒢 ⊕ 𝒪_X` is an
 isomorphism exactly when the inverse image of its restriction to `𝒪_X` is surjective. -/
@@ -303,7 +305,9 @@ theorem exists_isOpenImmersion_forall_epi_iff {T : BigFppfOver B S hS}
   have := isQuasicoherentOnSite_of_isInvertibleModule _ M hM
   have := isQuasicoherentOnSite_of_isInvertibleModule _ L hL
   have hft : SheafOfModules.IsFiniteTypeOnSite L := by
-    have := isFinitePresentationOnSite_of_isInvertibleModule L hL
+    have : L.IsFinitePresentationOnSite :=
+      DCAG.SheafOfModules.isFinitePresentationOnSite_of_isInvertible
+        (structureRingPresheaf_isSheaf B S hS _ _) L hL
     infer_instance
   obtain ⟨V, s, hs, hV⟩ := exists_isOpenImmersion_forall_factorsThrough_iff B S hS
     (surjectivityLocus v) (isOpenSubspace_surjectivityLocus v hft).2
@@ -321,7 +325,7 @@ theorem isOpenImmersion_toCompletion :
   obtain ⟨Q, hQ⟩ := Quotient.exists_rep
     (pointsEquivInvertibleQuotientClass X (addUnit X.2 G) hE hb T x ⟨p, rfl⟩)
   obtain ⟨V, s, hs, hm, hV⟩ := exists_isOpenImmersion_forall_epi_iff
-    (modulePullbackInvertible (pointHom x) (structureModule X)
+    (isInvertibleModule_modulePullback (pointHom x) (structureModule X)
       (DCAG.SheafOfModules.isInvertible_unit _ _)) Q.invertible
     ((modulePullback B S hS (pointHom x)).map (addUnitInr X.2 G) ≫ Q.q)
   exact ⟨V, s, hs, hm, fun T' k ↦ (exists_comp_toCompletion_eq_map_comp_iff G hG hA hE hb k x

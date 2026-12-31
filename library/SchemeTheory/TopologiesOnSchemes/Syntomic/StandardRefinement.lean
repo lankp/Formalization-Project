@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/Syntomic/StandardRefinement.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -14,43 +15,17 @@ public import SchemeTheory.MorphismsOfSchemes.Syntomic.Properties
 public import SchemeTheory.TopologiesOnSchemes.Syntomic.Coverings
 
 /-!
-# Standard syntomic refinements of syntomic coverings
-
-Every syntomic covering of an affine scheme admits a finite refinement by affine schemes whose
-maps to the target are standard syntomic, and the refining schemes may be chosen as affine open
-subschemes of members of the original covering. So the standard syntomic coverings of an affine
-scheme are cofinal among its syntomic coverings, which is what makes the big affine syntomic
-site a dense subsite of the big syntomic site.
+# Refinement of syntomic coverings by standard syntomic coverings
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finite_affine_standardSyntomic_refinement` — a finite standard
-  syntomic refinement of a syntomic covering of an affine scheme.
-* `AlgebraicGeometry.syntomic_of_standardSyntomic` — a standard syntomic morphism is syntomic.
-* `AlgebraicGeometry.standardSyntomic_of_sourceIso` — standard syntomicity only depends on the
-  source up to isomorphism over the target.
-* `AlgebraicGeometry.relativeGCI_of_baseRingEquiv` — being a relative global complete
-  intersection is invariant under an isomorphism of the base ring.
-
-## Implementation notes
-
-The original covering is a `CategoryTheory.PreZeroHypercover` together with the syntomic
-covering condition, and the refining family is an `AlgebraicGeometry.Scheme.AffineCover`, so its
-members are affine by construction. The refinement itself is a morphism of
-pre-zero-hypercovers, and requiring each of its components to be an open immersion says that
-every refining member is an open affine subscheme of the selected member of the original
-covering.
-
-Around each point of the target one affine open of the covering member is chosen on which the
-restricted morphism is standard syntomic, which is the affine-local characterization of
-syntomicity at a point. Finitely many of those suffice because a syntomic morphism is
-universally open, so each chosen piece has open image, and the target is quasi-compact.
-
-Passing from the restriction `U ⟶ V` furnished by that characterization to the morphism
-`Spec Γ(X, W) ⟶ T` the refinement needs changes both source and base: the source by an
-isomorphism of affine schemes, handled by `standardSyntomic_of_sourceIso`, and the base along
-the isomorphism `Γ(⊤, ⊤) ≅ Γ(T, ⊤)`, handled by `relativeGCI_of_baseRingEquiv`, which is the
-base change of a relative global complete intersection along a ring isomorphism.
+* `AlgebraicGeometry.exists_finite_affine_standardSyntomic_refinement`: every syntomic covering of
+  an affine scheme has a finite refinement by affine opens of its members that are standard syntomic
+  over the target.
+* `AlgebraicGeometry.syntomic_of_standardSyntomic`: a standard syntomic morphism is syntomic.
+* `AlgebraicGeometry.standardSyntomic_of_sourceIso`,
+  `AlgebraicGeometry.relativeGCI_of_baseRingEquiv`: invariance under isomorphisms of the source and
+  of the base ring.
 
 ## References
 
@@ -66,7 +41,7 @@ universe u v
 namespace AlgebraicGeometry
 
 /-- A standard syntomic morphism of affine schemes is syntomic. -/
-public lemma syntomic_of_standardSyntomic {X S : Scheme.{u}} [IsAffine X] [IsAffine S]
+lemma syntomic_of_standardSyntomic {X S : Scheme.{u}} [IsAffine X] [IsAffine S]
     {f : X ⟶ S} (hf : IsStandardSyntomic f) : Syntomic f := by
   intro x
   rw [syntomicAt_iff]
@@ -79,9 +54,8 @@ public lemma syntomic_of_standardSyntomic {X S : Scheme.{u}} [IsAffine X] [IsAff
   rw [← hmap]
   exact Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection Γ(S, ⊤) Γ(X, ⊤)
 
-/-- Standard syntomicity is transported along an isomorphism of the source commuting with the
-two structure morphisms. -/
-public lemma standardSyntomic_of_sourceIso {X X' S : Scheme.{u}} [IsAffine X]
+/-- A morphism is standard syntomic if its composite with an isomorphism `X ≅ X'` is. -/
+lemma standardSyntomic_of_sourceIso {X X' S : Scheme.{u}} [IsAffine X]
     [IsAffine X'] [IsAffine S] (f : X ⟶ S) (g : X' ⟶ S) (e : X ≅ X')
     (heq : e.hom ≫ g = f) (hf : IsStandardSyntomic f) :
     IsStandardSyntomic g := by
@@ -95,21 +69,20 @@ public lemma standardSyntomic_of_sourceIso {X X' S : Scheme.{u}} [IsAffine X]
   have hmap : e.hom.appTop.hom.comp g.appTop.hom = f.appTop.hom := by
     have h := congrArg Scheme.Hom.appTop heq
     rw [Scheme.Hom.comp_appTop] at h
-    exact congrArg (fun k : CommRingCat.Hom _ _ => k.hom) h
+    exact congrArg (fun k : CommRingCat.Hom _ _ ↦ k.hom) h
   let ea : Γ(X, ⊤) ≃ₐ[Γ(S, ⊤)] Γ(X', ⊤) :=
     { α.symm with
-      commutes' := fun r => by
+      commutes' := fun r ↦ by
         apply α.injective
         change α (α.symm (f.appTop.hom r)) = α (g.appTop.hom r)
         rw [α.apply_symm_apply]
-        exact (congrArg (fun k => k r) hmap).symm }
+        exact (congrArg (fun k ↦ k r) hmap).symm }
   let : Algebra.IsRelativeGlobalCompleteIntersection Γ(S, ⊤) Γ(X, ⊤) := hf
   change Algebra.IsRelativeGlobalCompleteIntersection Γ(S, ⊤) Γ(X', ⊤)
   exact Algebra.IsRelativeGlobalCompleteIntersection.of_algEquiv ea
 
-/-- Being a relative global complete intersection is invariant under replacing the base ring by
-an isomorphic one. -/
-public lemma relativeGCI_of_baseRingEquiv {R₀ R A : Type u} [CommRing R₀]
+/-- A relative global complete intersection over `R₀` is one over every ring isomorphic to `R₀`. -/
+lemma relativeGCI_of_baseRingEquiv {R₀ R A : Type u} [CommRing R₀]
     [CommRing R] [CommRing A] (e : R₀ ≃+* R) (f₀ : R₀ →+* A) (f : R →+* A)
     (hcomp : f₀ = f.comp e.toRingHom)
     (hf₀ : letI : Algebra R₀ A := f₀.toAlgebra
@@ -119,17 +92,16 @@ public lemma relativeGCI_of_baseRingEquiv {R₀ R A : Type u} [CommRing R₀]
   let : Algebra R₀ R := e.toRingHom.toAlgebra
   let : Algebra R₀ A := f₀.toAlgebra
   let : Algebra R A := f.toAlgebra
-  let : IsScalarTower R₀ R A := IsScalarTower.of_algebraMap_eq fun x =>
+  let : IsScalarTower R₀ R A := IsScalarTower.of_algebraMap_eq fun x ↦
     congrFun (congrArg DFunLike.coe hcomp) x
-  let : IsScalarTower R₀ A A := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  let : IsScalarTower R₀ A A := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   let : Algebra.IsPushout R₀ A R A :=
     Algebra.IsPushout.of_bijective_left (R := R₀) (A := R) (T := A) e.bijective
   let : Algebra.IsRelativeGlobalCompleteIntersection R₀ A := hf₀
   exact Algebra.IsRelativeGlobalCompleteIntersection.baseChange R₀ A R A
 
-/-- A restriction of `f` to an affine open of the source over the whole of an affine target is
-standard syntomic exactly when the corresponding morphism out of the spectrum of that open's
-sections is. -/
+/-- If the restriction of `f : X ⟶ T` to an affine open `W` is standard syntomic, then so is the
+morphism from the spectrum of `Γ(X, W)` to `T`. -/
 private lemma standardSyntomic_from_resLE {X T : Scheme.{u}} [IsAffine T]
     (f : X ⟶ T) (W : X.Opens) (hW : IsAffineOpen W)
     [IsAffine W.toScheme] [IsAffine (⊤ : T.Opens).toScheme]
@@ -142,9 +114,7 @@ private lemma standardSyntomic_from_resLE {X T : Scheme.{u}} [IsAffine T]
     (⊤ : T.Opens).topIso.commRingCatIsoToRingEquiv
   have hbase : f₀.appTop.hom = f'.appTop.hom.comp β.toRingHom := by
     have hcomp : f'.appTop.hom = f₀.appTop.hom.comp T.topIso.hom.appTop.hom := by
-      change (f₀ ≫ T.topIso.hom).appTop.hom = _
-      rw [Scheme.Hom.comp_appTop]
-      rfl
+      exact congrArg CommRingCat.Hom.hom (Scheme.Hom.comp_appTop f₀ T.topIso.hom)
     have htop : T.topIso.hom.appTop = (⊤ : T.Opens).topIso.inv := rfl
     have hT : T.topIso.hom.appTop.hom.comp β.toRingHom = RingHom.id _ := by
       rw [htop]
@@ -162,11 +132,10 @@ private lemma standardSyntomic_from_resLE {X T : Scheme.{u}} [IsAffine T]
     exact (Scheme.Hom.resLE_comp_ι f hWT).symm
   exact standardSyntomic_of_sourceIso f' (hW.fromSpec ≫ f) hW.isoSpec heq hfstd
 
-/-- **Stacks Project, Tag 0228.** A syntomic covering of an affine scheme has a finite
-refinement by affine schemes which are standard syntomic over the target; each member of the
-refinement is an open subscheme of a member of the original covering. -/
+/-- Every syntomic covering of an affine scheme has a finite refinement by affine schemes that are
+standard syntomic over the target and open subschemes of members of the covering. -/
 @[stacks 0228]
-public theorem exists_finite_affine_standardSyntomic_refinement
+theorem exists_finite_affine_standardSyntomic_refinement
     {T : Scheme.{u}} [IsAffine T] (U : PreZeroHypercover.{v} T)
     (hU : IsSyntomicCovering U.X U.f) :
     ∃ (V : T.AffineCover.{u} (@Syntomic.{u}))
@@ -174,7 +143,7 @@ public theorem exists_finite_affine_standardSyntomic_refinement
       Finite V.I₀ ∧
         (∀ j, IsStandardSyntomic (V.f j)) ∧
           ∀ j, IsOpenImmersion (refinement.h₀ j) := by
-  have hcov : ∀ t : T, ∃ i y, U.f i y = t := fun t => by
+  have hcov : ∀ t : T, ∃ i y, U.f i y = t := fun t ↦ by
     simpa only [Set.mem_iUnion, Set.mem_range] using Set.eq_univ_iff_forall.mp hU.2 t
   let i (t : T) : U.I₀ := (hcov t).choose
   let y (t : T) : U.X (i t) := (hcov t).choose_spec.choose
@@ -193,8 +162,8 @@ public theorem exists_finite_affine_standardSyntomic_refinement
     (data t).choose_spec.2.2
   let g (t : T) : Spec Γ(U.X (i t), W t) ⟶ T := (hW t).fromSpec ≫ U.f (i t)
   have hrange (t : T) : Set.range (g t) = U.f (i t) '' (W t : Set (U.X (i t))) := by
-    rw [← (hW t).range_fromSpec, ← Set.range_comp]
-    rfl
+    rw [← (hW t).range_fromSpec]
+    exact Set.range_comp (U.f (i t)) (hW t).fromSpec
   have hopen (t : T) : IsOpen (Set.range (g t)) := by
     let : UniversallyOpen (U.f (i t)) :=
       universallyOpen_of_syntomic (hU.1 (i t))
@@ -204,7 +173,7 @@ public theorem exists_finite_affine_standardSyntomic_refinement
     rw [hrange]
     exact ⟨y t, hxW t, hy t⟩
   obtain ⟨s, hsU⟩ := CompactSpace.elim_nhds_subcover
-    (fun t : T => Set.range (g t)) (fun t => (hopen t).mem_nhds (hmem t))
+    (fun t : T ↦ Set.range (g t)) (fun t ↦ (hopen t).mem_nhds (hmem t))
   have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.1) := by
     intro t
     have ht : t ∈ (⊤ : Set T) := trivial
@@ -225,8 +194,7 @@ public theorem exists_finite_affine_standardSyntomic_refinement
       h₀ q := (hW q.1).fromSpec
       w₀ q := rfl }
   refine ⟨V, refinement, ?_, ?_, ?_⟩
-  · dsimp [V]
-    infer_instance
+  · exact inferInstanceAs (Finite s)
   · exact hstdg
   · intro q
     exact (inferInstance : IsOpenImmersion (hW q.1).fromSpec)

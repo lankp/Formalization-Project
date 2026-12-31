@@ -2,45 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Finiteness/PushforwardFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.CohomologyOfSchemes.PushforwardCoherent
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Basic
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
+public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
+public import SchemeTheory.CohomologyOfSchemes.FiniteDirectImageCoherent.Basic
 public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
 
 /-!
-# Finite type of a quasi-coherent module along a finite morphism
-
-Let `f : X ⟶ Y` be a finite morphism of schemes and let `F` be a quasi-coherent
-`𝒪_X`-module.  This file proves that `F` is of finite type exactly when its direct image
-`f_* F` is.
-
-A finite morphism is affine, so the statement is local on `Y`: the preimages of the affine
-opens of `Y` form an affine open cover of `X`, and over an affine open `V = Spec A` of `Y` the
-preimage is an affine `Spec B` with `A ⟶ B` finite.  There `Γ(f_* F, V)` and `Γ(F, f ⁻¹ᵁ V)`
-are the *same* abelian group, carrying the `A`-module structure and the `B`-module structure
-respectively, and a module over a finite `A`-algebra `B` is finite over `A` if and only if it
-is finite over `B`.  Finiteness of the sections on affine opens is then transported back to
-finite type of the module by [Stacks, Tag 01PB] in one direction and by condition (4) of
-[Stacks, Tag 01XZ] in the other.
+# Finite type and the direct image along a finite morphism
 
 ## Main results
 
-* `AlgebraicGeometry.isFiniteType_of_pushforward_isFiniteType`: the direct image along a
-  finite morphism detects finite type, i.e. the converse of
-  `DCAG.AlgebraicGeometry.PushforwardCoherent.isFiniteType_pushforward_of_isFinite`.
-* `AlgebraicGeometry.isFiniteType_iff_pushforward_isFiniteType`: the two halves combined.
-
-## Implementation notes
-
-The direct image of modules is Mathlib's `AlgebraicGeometry.Scheme.Modules.pushforward`, for
-which `Γ((Scheme.Modules.pushforward f).obj F, V)` and `Γ(F, f ⁻¹ᵁ V)` are definitionally
-equal as types; only the scalars differ.  The `Γ(Y, V)`-action on the former is the
-restriction of the `Γ(X, f ⁻¹ᵁ V)`-action along `f.app V`, which is what makes the scalar
-tower below hold by `rfl`.
+* `AlgebraicGeometry.isFiniteType_iff_pushforward_isFiniteType`: a quasi-coherent module on the
+  source of a finite morphism is of finite type if and only if its direct image is.
 
 ## References
 
@@ -58,9 +40,8 @@ open DCAG.AlgebraicGeometry
 
 variable {X Y : Scheme.{u}}
 
-/-- **Finiteness of the sections descends along a finite morphism.**  Over an affine open `V`
-of the target the sections of `F` on `f ⁻¹ᵁ V` are a finite module over `Γ(X, f ⁻¹ᵁ V)` as
-soon as the sections of the direct image are a finite module over `Γ(Y, V)`. -/
+/-- If the sections of `f_* F` on an affine open `V` are a finite module over `Γ(Y, V)`, then the
+sections of `F` on `f ⁻¹ᵁ V` are a finite module over `Γ(X, f ⁻¹ᵁ V)`. -/
 private theorem finite_sections_preimage_of_finite_pushforward (f : X ⟶ Y) [IsFinite f]
     (F : X.Modules) {V : Y.Opens} (hV : IsAffineOpen V)
     (h : Module.Finite Γ(Y, V) Γ((Scheme.Modules.pushforward f).obj F, V)) :
@@ -74,11 +55,8 @@ private theorem finite_sections_preimage_of_finite_pushforward (f : X ⟶ Y) [Is
   have : Module.Finite Γ(Y, V) Γ(F, f ⁻¹ᵁ V) := h
   exact Module.Finite.of_restrictScalars_finite Γ(Y, V) Γ(X, f ⁻¹ᵁ V) Γ(F, f ⁻¹ᵁ V)
 
-/-- **The direct image along a finite morphism detects finite type.**  If the direct image of a
-quasi-coherent module along a finite morphism is of finite type, so is the module itself.
-
-This is the converse of
-`DCAG.AlgebraicGeometry.PushforwardCoherent.isFiniteType_pushforward_of_isFinite`. -/
+/-- If the direct image of a quasi-coherent module along a finite morphism is of finite type, then
+so is the module. -/
 theorem isFiniteType_of_pushforward_isFiniteType (f : X ⟶ Y) [IsFinite f] (F : X.Modules)
     [F.IsQuasicoherent]
     (h : ((Scheme.Modules.pushforward f).obj F).IsFiniteType) : F.IsFiniteType := by
@@ -99,9 +77,7 @@ its direct image is of finite type. -/
 theorem isFiniteType_iff_pushforward_isFiniteType (f : X ⟶ Y) [IsFinite f] (F : X.Modules)
     [F.IsQuasicoherent] :
     F.IsFiniteType ↔ ((Scheme.Modules.pushforward f).obj F).IsFiniteType :=
-  ⟨fun _ ↦ PushforwardCoherent.isFiniteType_pushforward_of_isFinite f F,
+  ⟨fun _ ↦ FiniteDirectImageCoherent.isFiniteType_pushforward_of_isFinite f F,
     isFiniteType_of_pushforward_isFiniteType f F⟩
 
 end AlgebraicGeometry
-
-end

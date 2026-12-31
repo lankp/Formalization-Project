@@ -2,47 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/Quasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationPullback
-
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Pullback of quasi-coherent sheaves of modules
-
-The pullback of a quasi-coherent sheaf of modules along a morphism of ringed spaces is
-quasi-coherent. Quasi-coherence of an `𝒪_Y`-module `G` is witnessed by a cover of `Y` by
-opens `V i` together with a presentation of `G|_{V i}` by free modules; pulling back along
-`f : X ⟶ Y` produces the cover of `X` by the opens `f⁻¹ (V i)`, and the local presentations
-survive because pullback is a left adjoint and therefore preserves the colimits a
-presentation is built from.
+# Inverse image of quasi-coherent sheaves of modules
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent`: pullback along a morphism
-  of ringed spaces preserves quasi-coherence.
-
-## Implementation notes
-
-The pullback is the canonical left adjoint `RingedSpaceModuleAdjunction.modulePullback` to
-pushforward, and quasi-coherence is Mathlib's `SheafOfModules.IsQuasicoherent`.
-
-Transporting a local presentation is the only real work, and it is done once, for Stacks 01BQ,
-in
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/FinitePresentationPullback.lean`:
-restricting
-to `V : Opens Y` replaces the site `Opens Y` by its localization
-`(Opens.grothendieckTopology Y).over V`, and the inverse-image functor on opens induces
-`Over.post` between the two localizations. That functor is continuous and final, so the pullback
-it induces on sheaves of modules carries presentations to presentations, which is
-`DCAG.SheafOfModules.pullbackOverPresentation`. All that is left here is to assemble the
-transported presentations into quasi-coherent data for `f^* G`.
+* `AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent`: the inverse image of a
+  quasi-coherent sheaf of modules under a morphism of ringed spaces is quasi-coherent.
 
 ## References
 
@@ -60,8 +33,8 @@ namespace AlgebraicGeometry.SheafOfModules
 
 open DCAG.SheafOfModules
 
-/-- **Stacks 01BG.** The pullback of a quasi-coherent sheaf of modules along a
-morphism of ringed spaces is quasi-coherent. -/
+/-- The inverse image of a quasi-coherent sheaf of modules under a morphism of ringed spaces is
+quasi-coherent. -/
 @[stacks 01BG]
 lemma modulePullback_isQuasicoherent {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (G : _root_.SheafOfModules.{u} (structureSheafRing Y)) [G.IsQuasicoherent] :

@@ -2,62 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/CoverInductionStep.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Preadditive.Biproducts
-public import Mathlib.CategoryTheory.Triangulated.Adjunction
 public import Mathlib.CategoryTheory.Triangulated.Functor
-public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
 
 /-!
-# Two out of three along a comparison of Mayer--Vietoris triangles
+# Two out of three along a comparison of Mayer–Vietoris triangles
 
-Stacks 0DJ9 globalises an affine-local base-change comparison by the induction principle of
-Stacks 08DR and the Mayer--Vietoris triangle of a cover by two opens: writing `X = U ∪ V`, the
-comparison over `X` is invertible once the comparisons over `U`, over `V` and over `U ∩ V` are.
-This module proves that step for abstract triangulated functors.
-
-The shape of a base-change comparison is a natural transformation `τ : F ⟶ P ⋙ G` — in the
-application `F = Rf_* ⋙ Lg^*`, `P = L(g')^*` and `G = Rf'_*` — together with a morphism of
-triangles `ψ` out of the image under `P` of a triangle in the source of `P`, which carries the
-given map `L(g')^* K ⟶ K'`. The morphisms `τ.app T.objᵢ ≫ G.map ψ.homᵢ` then form a morphism of
-triangles, the *twisted ladder*, as soon as its boundary square commutes, which it does when `τ`
-is compatible with the shifts.
+Let `F`, `P`, `G` be triangulated functors, `τ : F ⟶ P ⋙ G` a natural transformation compatible with
+the shifts and `ψ : P(T) ⟶ T'` a morphism of triangles.  The morphisms `F(Tᵢ) ⟶ G(P(Tᵢ)) ⟶ G(T'ᵢ)`
+form a morphism of triangles `F(T) ⟶ G(T')`.  When `T` and `T'` are distinguished, the first of them
+is invertible if the other two are.  When the middle vertices are biproducts and `ψ` is diagonal
+there, the second is invertible if it is so on each summand.  In the proof of [Stacks, Tag 0DJ9]
+`F = Rf_* ⋙ Lg^*`, `P = L(g')^*` and `G = Rf'_*`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.BaseChangeCover.comparisonLadder`: the morphism of triangles attached to
-  `τ : F ⟶ P ⋙ G` and a morphism of triangles `ψ : P.mapTriangle.obj T ⟶ T'`.
-* `DCAG.Cohomology.BaseChangeCover.coverMiddleMap`: the middle component of a morphism of
-  Mayer--Vietoris triangles, assembled from one comparison map per leg of the cover.
+* `DCAG.Cohomology.BaseChangeCover.comparisonLadder`: the morphism of triangles `F(T) ⟶ G(T')`.
+* `DCAG.Cohomology.BaseChangeCover.coverMiddleMap`: the morphism `P(A ⊞ B) ⟶ A' ⊞ B'` with given
+  components `P(A) ⟶ A'` and `P(B) ⟶ B'`.
 
 ## Main results
 
 * `DCAG.Cohomology.BaseChangeCover.isIso_comp_app_obj₁`: two out of three along the ladder.
-* `DCAG.Cohomology.BaseChangeCover.boundary_square_comp`: the boundary square of the ladder
-  for a shift-compatible comparison.
-* `DCAG.Cohomology.BaseChangeCover.isIso_comp_app_coverMiddleMap`: invertibility of the
-  comparison at the middle vertex of a Mayer--Vietoris triangle is invertibility on each of the
-  two legs of the cover separately.
-* `DCAG.Cohomology.BaseChangeCover.coverSquare_one`, `coverSquare_two`: the two squares over
-  the middle vertex follow from the four squares over the legs of the cover.
-
-## Implementation notes
-
-`(P.mapTriangle.obj T).obj₁` and `P.obj T.obj₁` are definitionally equal and not syntactically
-equal, so every equational step is stated over plain objects and the triangle data is supplied
-at the application site, in term mode.
-
-The functor `P` need not preserve the biproduct `A ⊞ B` on the nose; being additive it sends
-`CategoryTheory.Limits.biprod.total` to a decomposition of the identity of `P.obj (A ⊞ B)`, and
-`hom_ext_of_map_biprod` and `isIso_of_diagonal` are the two consequences of that which the
-biproduct bookkeeping needs.
+* `DCAG.Cohomology.BaseChangeCover.boundary_square_comp`: the boundary square of the ladder.
+* `DCAG.Cohomology.BaseChangeCover.isIso_comp_app_coverMiddleMap`: invertibility at a biproduct
+  follows from invertibility on both summands.
 
 ## References
 
-* [Stacks Project, Tag 08HZ](https://stacks.math.columbia.edu/tag/08HZ)
 * [Stacks Project, Tag 0DJ9](https://stacks.math.columbia.edu/tag/0DJ9)
 -/
 
@@ -78,10 +54,9 @@ section Square
 
 variable {F : C ⥤ D} {P : C ⥤ C'} {G : C' ⥤ D}
 
-/-- **One square of the ladder.** A naturality square of `τ : F ⟶ P ⋙ G` glued to a commuting
-square in the target of `P`. Stated over plain objects, so that the components of a morphism of
-triangles can be supplied at the application site. -/
-public theorem naturality_square (τ : F ⟶ P ⋙ G) {X Y : C} (u : X ⟶ Y)
+/-- **One square of the ladder**: a naturality square of `τ : F ⟶ P ⋙ G` glued to the image under
+`G` of a commuting square. -/
+theorem map_comp_app_comp_map (τ : F ⟶ P ⋙ G) {X Y : C} (u : X ⟶ Y)
     {X' Y' : C'} (u' : X' ⟶ Y') (a : P.obj X ⟶ X') (b : P.obj Y ⟶ Y')
     (h : P.map u ≫ b = a ≫ u') :
     F.map u ≫ τ.app Y ≫ G.map b = (τ.app X ≫ G.map a) ≫ G.map u' := by
@@ -93,23 +68,22 @@ end Square
 variable [HasShift C ℤ] [HasShift C' ℤ] [HasShift D ℤ]
 variable {F : C ⥤ D} {P : C ⥤ C'} {G : C' ⥤ D} [F.CommShift ℤ] [P.CommShift ℤ] [G.CommShift ℤ]
 
-/-- **The boundary square of a shift-compatible natural transformation.** Stated over the plain
-spelling of the two functors, so that the rewrite is performed on small terms. -/
-public theorem commShift_boundary_square {F₁ F₂ : C ⥤ D} [F₁.CommShift ℤ] [F₂.CommShift ℤ]
+/-- The boundary square of a natural transformation compatible with the shifts. -/
+private theorem commShift_boundary_square {F₁ F₂ : C ⥤ D} [F₁.CommShift ℤ] [F₂.CommShift ℤ]
     (τ : F₁ ⟶ F₂) [NatTrans.CommShift τ ℤ] {Z W : C} (c : Z ⟶ W⟦(1 : ℤ)⟧) :
     (F₁.map c ≫ (F₁.commShiftIso (1 : ℤ)).hom.app W) ≫ (τ.app W)⟦(1 : ℤ)⟧' =
       τ.app Z ≫ F₂.map c ≫ (F₂.commShiftIso (1 : ℤ)).hom.app W := by
   rw [assoc, NatTrans.shift_app_comm τ (1 : ℤ) W, ← assoc, τ.naturality c, assoc]
 
-/-- A morphism of triangles pushed forward along `G`, read on `(P ⋙ G).mapTriangle` rather than
-on `P.mapTriangle ⋙ G.mapTriangle`. -/
-public def pushTriangleMorphism {T : Triangle C} {T' : Triangle C'}
+/-- The image under `G` of a morphism of triangles `ψ : P(T) ⟶ T'`, as a morphism out of
+`(P ⋙ G)(T)`. -/
+private def pushTriangleMorphism {T : Triangle C} {T' : Triangle C'}
     (ψ : P.mapTriangle.obj T ⟶ T') :
     (P ⋙ G).mapTriangle.obj T ⟶ G.mapTriangle.obj T' :=
   (Functor.mapTriangleCompIso P G).hom.app T ≫ G.mapTriangle.map ψ
 
-/-- The first component of the pushed-forward morphism of triangles. -/
-public theorem pushTriangleMorphism_hom₁ {T : Triangle C} {T' : Triangle C'}
+/-- The first component of the image under `G` of a morphism of triangles. -/
+private theorem pushTriangleMorphism_hom₁ {T : Triangle C} {T' : Triangle C'}
     (ψ : P.mapTriangle.obj T ⟶ T') :
     (pushTriangleMorphism (G := G) ψ).hom₁ = G.map ψ.hom₁ := by
   simp only [pushTriangleMorphism, Functor.comp_obj, triangleCategory_comp,
@@ -117,8 +91,8 @@ public theorem pushTriangleMorphism_hom₁ {T : Triangle C} {T' : Triangle C'}
     Functor.mapTriangle_map_hom₁]
   exact Category.id_comp _
 
-/-- The third component of the pushed-forward morphism of triangles. -/
-public theorem pushTriangleMorphism_hom₃ {T : Triangle C} {T' : Triangle C'}
+/-- The third component of the image under `G` of a morphism of triangles. -/
+private theorem pushTriangleMorphism_hom₃ {T : Triangle C} {T' : Triangle C'}
     (ψ : P.mapTriangle.obj T ⟶ T') :
     (pushTriangleMorphism (G := G) ψ).hom₃ = G.map ψ.hom₃ := by
   simp only [pushTriangleMorphism, Functor.comp_obj, triangleCategory_comp,
@@ -126,10 +100,8 @@ public theorem pushTriangleMorphism_hom₃ {T : Triangle C} {T' : Triangle C'}
     Functor.mapTriangle_map_hom₃]
   exact Category.id_comp _
 
-/-- **The boundary square of the ladder.** The shift compatibility of `τ` and the boundary
-square of the pushed-forward morphism of triangles, joined over the plain spelling of the two
-functors. -/
-public theorem boundary_square_comp (τ : F ⟶ P ⋙ G) [NatTrans.CommShift τ ℤ]
+/-- **The boundary square of the ladder** commutes when `τ` is compatible with the shifts. -/
+theorem boundary_square_comp (τ : F ⟶ P ⋙ G) [NatTrans.CommShift τ ℤ]
     {T : Triangle C} {T' : Triangle C'} (ψ : P.mapTriangle.obj T ⟶ T') :
     (F.map T.mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app T.obj₁) ≫
         (τ.app T.obj₁ ≫ G.map ψ.hom₁)⟦(1 : ℤ)⟧' =
@@ -145,12 +117,9 @@ public theorem boundary_square_comp (τ : F ⟶ P ⋙ G) [NatTrans.CommShift τ 
   exact (assoc _ _ _).symm
 
 /-- **The ladder of a comparison twisted by a morphism of triangles.** For `τ : F ⟶ P ⋙ G` and
-a morphism of triangles `ψ` out of the image of `T` under `P`, the morphisms
-`τ.app T.objᵢ ≫ G.map ψ.homᵢ` form a morphism of triangles, provided the boundary square
-commutes. The boundary square is a hypothesis rather than a consequence of shift compatibility
-of `τ`, so that the ladder is available to a comparison whose shift compatibility is known only
-at the objects in play; `boundary_square_comp` supplies it when `τ` is shift-compatible. -/
-public def comparisonLadder (τ : F ⟶ P ⋙ G)
+a morphism of triangles `ψ : P(T) ⟶ T'`, the morphisms `τ.app T.objᵢ ≫ G.map ψ.homᵢ` form a
+morphism of triangles, provided that the boundary square commutes. -/
+def comparisonLadder (τ : F ⟶ P ⋙ G)
     {T : Triangle C} {T' : Triangle C'} (ψ : P.mapTriangle.obj T ⟶ T')
     (hbd : (F.map T.mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app T.obj₁) ≫
         (τ.app T.obj₁ ≫ G.map ψ.hom₁)⟦(1 : ℤ)⟧' =
@@ -159,8 +128,8 @@ public def comparisonLadder (τ : F ⟶ P ⋙ G)
     F.mapTriangle.obj T ⟶ G.mapTriangle.obj T' :=
   Triangle.homMk _ _ (τ.app T.obj₁ ≫ G.map ψ.hom₁) (τ.app T.obj₂ ≫ G.map ψ.hom₂)
     (τ.app T.obj₃ ≫ G.map ψ.hom₃)
-    (naturality_square τ T.mor₁ T'.mor₁ ψ.hom₁ ψ.hom₂ ψ.comm₁)
-    (naturality_square τ T.mor₂ T'.mor₂ ψ.hom₂ ψ.hom₃ ψ.comm₂) hbd
+    (map_comp_app_comp_map τ T.mor₁ T'.mor₁ ψ.hom₁ ψ.hom₂ ψ.comm₁)
+    (map_comp_app_comp_map τ T.mor₂ T'.mor₂ ψ.hom₂ ψ.hom₃ ψ.comm₂) hbd
 
 section Pretriangulated
 
@@ -173,7 +142,7 @@ variable [HasZeroObject C] [HasZeroObject C'] [HasZeroObject D]
 /-- **Two out of three along the twisted ladder, at the first vertex.** If the comparison
 twisted by `ψ` is invertible at the second and the third vertex, then it is invertible at the
 first. -/
-public theorem isIso_comp_app_obj₁ [F.IsTriangulated] [G.IsTriangulated]
+theorem isIso_comp_app_obj₁ [F.IsTriangulated] [G.IsTriangulated]
     (τ : F ⟶ P ⋙ G) {T : Triangle C} {T' : Triangle C'}
     (hT : T ∈ distTriang C) (hT' : T' ∈ distTriang C') (ψ : P.mapTriangle.obj T ⟶ T')
     (hbd : (F.map T.mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app T.obj₁) ≫
@@ -192,11 +161,9 @@ end Ladder
 
 /-! ### Biproducts under an additive functor -/
 
-/-- **An additive functor sends the biproduct decomposition of an identity to a decomposition of
-an identity.** An additive functor need not preserve the biproduct `A ⊞ B` on the nose, but it
-does send `CategoryTheory.Limits.biprod.total` to a decomposition of the identity of
-`H.obj (A ⊞ B)`, and that is all the biproduct calculus below uses. -/
-public theorem map_biprod_total {E E' : Type*} [Category* E] [Category* E']
+/-- An additive functor sends the decomposition of the identity of `A ⊞ B` to a decomposition of an
+identity. -/
+private theorem map_biprod_total {E E' : Type*} [Category* E] [Category* E']
     [Preadditive E] [Preadditive E'] (H : E ⥤ E') [H.Additive] (A B : E)
     [HasBinaryBiproduct A B] :
     H.map (biprod.fst : A ⊞ B ⟶ A) ≫ H.map (biprod.inl : A ⟶ A ⊞ B) +
@@ -204,11 +171,9 @@ public theorem map_biprod_total {E E' : Type*} [Category* E] [Category* E']
       𝟙 (H.obj (A ⊞ B)) := by
   rw [← H.map_comp, ← H.map_comp, ← H.map_add, biprod.total, H.map_id]
 
-/-- **A morphism that is diagonal for two decompositions of the identity is invertible as soon
-as both of its diagonal entries are.** Stated over bare decompositions of the two identities
-rather than over biproducts, because the decompositions are what an additive functor supplies:
-the image of a biproduct under an additive functor is not a biproduct on the nose. -/
-public theorem isIso_of_diagonal {E : Type*} [Category* E] [Preadditive E]
+/-- A morphism that is diagonal for two decompositions of the identity is invertible if both
+diagonal entries are. -/
+private theorem isIso_of_diagonal {E : Type*} [Category* E] [Preadditive E]
     {X Y X₁ X₂ Y₁ Y₂ : E} (p₁ : X ⟶ X₁) (i₁ : X₁ ⟶ X) (p₂ : X ⟶ X₂) (i₂ : X₂ ⟶ X)
     (q₁ : Y ⟶ Y₁) (j₁ : Y₁ ⟶ Y) (q₂ : Y ⟶ Y₂) (j₂ : Y₂ ⟶ Y)
     (hX : p₁ ≫ i₁ + p₂ ≫ i₂ = 𝟙 X) (hY : q₁ ≫ j₁ + q₂ ≫ j₂ = 𝟙 Y)
@@ -222,7 +187,7 @@ public theorem isIso_of_diagonal {E : Type*} [Category* E] [Preadditive E]
   · simp only [Preadditive.add_comp, assoc, hi₁, hi₂]
     simpa using hY
 
-/-! ### The two squares over the middle vertex of a Mayer--Vietoris triangle -/
+/-! ### The middle vertex of a Mayer–Vietoris triangle -/
 
 section CoverSquares
 
@@ -231,10 +196,9 @@ variable {C C' : Type*} [Category* C] [Category* C'] [Preadditive C] [Preadditiv
 
 variable {A B : C} [HasBinaryBiproduct A B] {A' B' : C'} [HasBinaryBiproduct A' B']
 
-/-- **The middle component of a morphism of Mayer--Vietoris triangles.** Given a comparison map
-on each leg of the cover, the map on the middle vertex of the triangle: the leg maps read
-through the projections of the source biproduct. -/
-public def coverMiddleMap (bU : P.obj A ⟶ A') (bV : P.obj B ⟶ B') :
+/-- **The middle component of a morphism of Mayer–Vietoris triangles**: the morphism
+`P(A ⊞ B) ⟶ A' ⊞ B'` with components `P(A) ⟶ A'` and `P(B) ⟶ B'`. -/
+def coverMiddleMap (bU : P.obj A ⟶ A') (bV : P.obj B ⟶ B') :
     P.obj (A ⊞ B) ⟶ A' ⊞ B' :=
   biprod.lift (P.map biprod.fst ≫ bU) (P.map biprod.snd ≫ bV)
 
@@ -242,33 +206,32 @@ variable (bU : P.obj A ⟶ A') (bV : P.obj B ⟶ B')
 
 omit [P.Additive] in
 /-- The first projection of the middle component. -/
-public theorem coverMiddleMap_comp_fst :
+theorem coverMiddleMap_comp_fst :
     coverMiddleMap P bU bV ≫ biprod.fst = P.map biprod.fst ≫ bU :=
   biprod.lift_fst _ _
 
 omit [P.Additive] in
 /-- The second projection of the middle component. -/
-public theorem coverMiddleMap_comp_snd :
+theorem coverMiddleMap_comp_snd :
     coverMiddleMap P bU bV ≫ biprod.snd = P.map biprod.snd ≫ bV :=
   biprod.lift_snd _ _
 
-/-- The middle component restricted to the first leg of the cover. -/
-public theorem map_inl_comp_coverMiddleMap :
+/-- The middle component restricted to the first summand. -/
+theorem map_inl_comp_coverMiddleMap :
     P.map (biprod.inl : A ⟶ A ⊞ B) ≫ coverMiddleMap P bU bV = bU ≫ biprod.inl := by
   refine biprod.hom_ext _ _ ?_ ?_ <;>
     simp [coverMiddleMap_comp_fst, coverMiddleMap_comp_snd, ← P.map_comp_assoc]
 
-/-- The middle component restricted to the second leg of the cover. -/
-public theorem map_inr_comp_coverMiddleMap :
+/-- The middle component restricted to the second summand. -/
+theorem map_inr_comp_coverMiddleMap :
     P.map (biprod.inr : B ⟶ A ⊞ B) ≫ coverMiddleMap P bU bV = bV ≫ biprod.inr := by
   refine biprod.hom_ext _ _ ?_ ?_ <;>
     simp [coverMiddleMap_comp_fst, coverMiddleMap_comp_snd, ← P.map_comp_assoc]
 
 omit [P.Additive] in
-/-- **The first cover square, from its two leg squares.** The square comparing the two
-`biprod.lift` maps of a pair of Mayer--Vietoris triangles commutes as soon as it commutes on
-each leg of the cover separately. -/
-public theorem coverSquare_one {L : C} {L' : C'} (r₁ : L ⟶ A) (r₂ : L ⟶ B)
+/-- **The first square of a morphism of Mayer–Vietoris triangles**: it commutes if it does so on
+each summand of the middle vertex. -/
+theorem map_biprod_lift_comp_coverMiddleMap {L : C} {L' : C'} (r₁ : L ⟶ A) (r₂ : L ⟶ B)
     (r₁' : L' ⟶ A') (r₂' : L' ⟶ B') (Ψ : P.obj L ⟶ L')
     (hr₁ : P.map r₁ ≫ bU = Ψ ≫ r₁') (hr₂ : P.map r₂ ≫ bV = Ψ ≫ r₂') :
     P.map (biprod.lift r₁ r₂) ≫ coverMiddleMap P bU bV = Ψ ≫ biprod.lift r₁' r₂' := by
@@ -280,12 +243,10 @@ section Middle
 variable {D : Type*} [Category* D] [Preadditive D] {F : C ⥤ D} {G : C' ⥤ D}
   [F.Additive] [G.Additive]
 
-/-- **Invertibility at the middle vertex is invertibility on each leg of the cover.** For a
-natural transformation `τ : F ⟶ P ⋙ G`, the comparison `τ.app (A ⊞ B) ≫ G.map (coverMiddleMap
-P bU bV)` is diagonal for the decompositions of the identities that `F` and `G` produce from
-the two biproducts, so it is invertible as soon as its two diagonal entries
-`τ.app A ≫ G.map bU` and `τ.app B ≫ G.map bV` are. -/
-public theorem isIso_comp_app_coverMiddleMap (τ : F ⟶ P ⋙ G)
+/-- **Invertibility at the middle vertex**: for a natural transformation `τ : F ⟶ P ⋙ G` of additive
+functors, `τ.app (A ⊞ B) ≫ G.map (coverMiddleMap P bU bV)` is invertible if `τ.app A ≫ G.map bU` and
+`τ.app B ≫ G.map bV` are. -/
+theorem isIso_comp_app_coverMiddleMap (τ : F ⟶ P ⋙ G)
     (hU : IsIso (τ.app A ≫ G.map bU)) (hV : IsIso (τ.app B ≫ G.map bV)) :
     IsIso (τ.app (A ⊞ B) ≫ G.map (coverMiddleMap P bU bV)) := by
   have hnl : F.map (biprod.inl : A ⟶ A ⊞ B) ≫ τ.app (A ⊞ B) =

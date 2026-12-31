@@ -2,52 +2,81 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/OpenLift/FiniteFreeComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseLeftDerived
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.OpenLift.EssentialSurjectivity
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTilde.Basic
-public import SchemeTheory.Schemes.Modules.TildeExactness
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentFrom.Affine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.QuasicoherentCohomology
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
-public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentFrom.Affine
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfQuasiIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.RestrictionIsPullback
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.StrictlyPerfectIsKFlat
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.CanonicalTruncation
 public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedPullback
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.PullbackOnRingedSpaces
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelEquivalence
+public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePullbackComparison
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkSpellingFunctorBridge
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkCompositionAssembly
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.EventualExtVanishing
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.AffinePairLocality
+import Preliminaries.Categories.Adjunction.MateOfUnitSquare
+import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
+import Preliminaries.CohomologyOfSheaves.DerivedPullbackAlongOpenImmersion
+import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangeMap
 import Preliminaries.CohomologyOfSheaves.Perfect.PseudoCoherentComplex.RestrictHomology
-import Preliminaries.CohomologyOfSheaves.SheafLevel
+import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictModules
+import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.Descent.Finite
+import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
+import Preliminaries.CommutativeAlgebra.ColimitPresentation.FinitePresentation
+import Preliminaries.MoreOnAlgebra.DerivedCategory.ExactEquivalence
+import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
+import Preliminaries.MoreOnAlgebra.Perfect.BaseChangeTorAmplitude
+import Preliminaries.MoreOnAlgebra.Perfect.Characterizing
+import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
+import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOneLocal
 import Preliminaries.SheavesOfModules.ProjTwistMono.Trivialized
-import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
+import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux1
+import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux4
+import SchemeTheory.GroupoidSchemes.IdealSheafComap
+import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Flat
+import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Isomorphism
+import SchemeTheory.LimitsOfSchemes.FlatImageSystem
+import SchemeTheory.LimitsOfSchemes.ImageSystemComparison
+import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
+import SchemeTheory.MoreOnFlatness.StalkIdealSheaf
+import SchemeTheory.MoreOnMorphisms.Perfect.TorIndependence
+import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+import SchemeTheory.MorphismsOfSchemes.Flat.SchemeTheoreticImage
+import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.AffineCoverOfOpen
+import SchemeTheory.Schemes.Perfect.BaseChangeStalk
 
 /-!
 # Lifting a pseudo-coherent complex from a quasi-compact open of an affine scheme
 
-On a quasi-compact open `U` of an affine scheme `X`, every pseudo-coherent object of
-`D(𝒪_U)` is the restriction of a bounded-above complex of finite free `𝒪_X`-modules.
+On a quasi-compact open `U` of an affine scheme `X` every pseudo-coherent object of `D(𝒪_U)` is the
+restriction of a bounded-above complex of finite free `𝒪_X`-modules.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_boundedAbove_finiteFree_lift`: **Stacks 08EE.**
-
-## Implementation notes
-
-A finite free sheaf is a sheaf isomorphic to a finite coproduct of copies of the structure
-sheaf. The witness is built over `Γ(X, ⊤)`: a bounded-above complex of finite free modules
-approximating a representative of the lift, degree by degree, where at each step the next term
-is chosen finite free and surjective on the top cohomology of the cone after localizing at each
-of finitely many elements cutting out `U`. Sheafifying that complex gives the lift.
-
-The statement is stated for an arbitrary derived-category closure on `𝒪_U`-modules; the proof
-transports the object to `HasDerivedCategory.standard`, in which the pseudo-coherence API lives,
-along the universal comparison of two localizations at the quasi-isomorphisms.
+* `AlgebraicGeometry.exists_boundedAbove_finiteFree_lift`: [Stacks, Tag 08EE].
 
 ## References
 
-* [Stacks Project, Tag 08EE](https://stacks.math.columbia.edu/tag/08EE)
+* [Stacks, Tag 08EE](https://stacks.math.columbia.edu/tag/08EE)
 -/
 
 public section
@@ -65,106 +94,8 @@ open scoped ZeroObject TensorProduct
 
 namespace PseudoCoherentOpenLift
 
-/-- Being an isomorphism depends only on the morphism, so it transports along an equality of
-morphisms. Used in place of `rw` where the two sides of the equality are spelled with different
-but definitionally equal objects: the transport then happens in term mode, where definitional
-equality is checked at the default transparency. -/
-private lemma isIso_of_eq {C : Type*} [Category C] {X Y : C} {f g : X ⟶ Y}
-    (h : f = g) (hf : IsIso f) : IsIso g := h ▸ hf
-
-/-- A four-fold composite whose first, third and fourth factors are invertible is carried to an
-epimorphism by any functor carrying its second factor to one.
-
-Stated with the objects abstract so that the distribution of the functor over the composite
-happens once, away from the concrete objects of the application. -/
-private lemma epi_map_of_epi_middle
-    {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
-    {X Y Z W V : C} (a : X ⟶ Y) (b : Y ⟶ Z) (c : Z ⟶ W) (d : W ⟶ V)
-    (ha : IsIso a) (hc : IsIso c) (hd : IsIso d) (hb : Epi (F.map b)) :
-    Epi (F.map ((a ≫ b ≫ c) ≫ d)) := by
-  have := ha
-  have := hb
-  have := hc
-  have := hd
-  rw [F.map_comp, F.map_comp, F.map_comp]
-  infer_instance
-
-/-- The components of the inverse of a natural isomorphism are isomorphisms. -/
-private lemma isIso_natIso_inv_app
-    {C D : Type*} [Category C] [Category D] {F G : C ⥤ D} (e : F ≅ G) (Z : C) :
-    IsIso (e.inv.app Z) := (e.app Z).symm.isIso_hom
-
-private noncomputable def derivedCategoryUniverseEquiv
-    {C : Type u} [Category.{v} C] [Abelian C]
-    (h₁ : HasDerivedCategory.{d} C) (h₂ : HasDerivedCategory.{w} C) :
-    @DerivedCategory C _ _ h₁ ≌ @DerivedCategory C _ _ h₂ :=
-  Localization.uniq
-    (@DerivedCategory.Q C _ _ h₁)
-    (@DerivedCategory.Q C _ _ h₂)
-    (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
-
-private noncomputable def derivedCategoryUniverseEquiv_Q_iso
-    {C : Type u} [Category.{v} C] [Abelian C]
-    (h₁ : HasDerivedCategory.{d} C) (h₂ : HasDerivedCategory.{w} C)
-    (K : CochainComplex C ℤ) :
-    (derivedCategoryUniverseEquiv h₁ h₂).functor.obj
-        ((@DerivedCategory.Q C _ _ h₁).obj K) ≅
-      (@DerivedCategory.Q C _ _ h₂).obj K :=
-  Localization.compUniqFunctor
-    (@DerivedCategory.Q C _ _ h₁)
-    (@DerivedCategory.Q C _ _ h₂)
-    (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)) |>.app K
-
-/-- The comparison of two derived-category closures of `C` identifies their cohomology
-functors. -/
-private noncomputable def derivedCategoryUniverseHomologyIso
-    {C : Type u} [Category.{v} C] [Abelian C]
-    (h₁ : HasDerivedCategory.{d} C) (h₂ : HasDerivedCategory.{w} C) (n : ℤ) :
-    (derivedCategoryUniverseEquiv h₁ h₂).functor ⋙
-        @DerivedCategory.homologyFunctor C _ _ h₂ n ≅
-      @DerivedCategory.homologyFunctor C _ _ h₁ n :=
-  Localization.liftNatIso (@DerivedCategory.Q C _ _ h₁)
-    (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
-    (@DerivedCategory.Q C _ _ h₁ ⋙ ((derivedCategoryUniverseEquiv h₁ h₂).functor ⋙
-      @DerivedCategory.homologyFunctor C _ _ h₂ n))
-    (@DerivedCategory.Q C _ _ h₁ ⋙ @DerivedCategory.homologyFunctor C _ _ h₁ n) _ _
-    (Functor.isoWhiskerRight
-        (Localization.compUniqFunctor (@DerivedCategory.Q C _ _ h₁)
-          (@DerivedCategory.Q C _ _ h₂) (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)))
-        (@DerivedCategory.homologyFunctor C _ _ h₂ n) ≪≫
-      @DerivedCategory.homologyFunctorFactors C _ _ h₂ n ≪≫
-      (@DerivedCategory.homologyFunctorFactors C _ _ h₁ n).symm)
-
-/-- The derived functor of an exact functor is compatible with the comparison of two
-derived-category closures on its source and on its target. -/
-private noncomputable def mapDerivedCategoryUniverseIso
-    {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
-    (c₁ : HasDerivedCategory.{d} C) (c₂ : HasDerivedCategory.{w} C)
-    (d₁ : HasDerivedCategory.{v} D) (d₂ : HasDerivedCategory.{z} D)
-    (R : C ⥤ D) [R.Additive] [PreservesFiniteLimits R] [PreservesFiniteColimits R] :
-    (@Functor.mapDerivedCategory C _ _ c₁ D _ _ d₁ R _ _ _) ⋙
-      (derivedCategoryUniverseEquiv d₁ d₂).functor ≅
-    (derivedCategoryUniverseEquiv c₁ c₂).functor ⋙
-      (@Functor.mapDerivedCategory C _ _ c₂ D _ _ d₂ R _ _ _) := by
-  let Q₁ := @DerivedCategory.Q C _ _ c₁
-  let QD₁ := @DerivedCategory.Q D _ _ d₁
-  let QD₂ := @DerivedCategory.Q D _ _ d₂
-  let G := (derivedCategoryUniverseEquiv d₁ d₂).functor
-  let R₁ := @Functor.mapDerivedCategory C _ _ c₁ D _ _ d₁ R _ _ _
-  let R₂ := @Functor.mapDerivedCategory C _ _ c₂ D _ _ d₂ R _ _ _
-  let W := HomologicalComplex.quasiIso C (ComplexShape.up ℤ)
-  let a : Q₁ ⋙ (R₁ ⋙ G) ≅ R.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ QD₂ :=
-    Functor.isoWhiskerRight (@Functor.mapDerivedCategoryFactors C _ _ c₁ D _ _ d₁ R _ _ _) G ≪≫
-      Functor.isoWhiskerLeft _ (Localization.compUniqFunctor QD₁ QD₂
-        (HomologicalComplex.quasiIso D (ComplexShape.up ℤ)))
-  let b : Q₁ ⋙ ((derivedCategoryUniverseEquiv c₁ c₂).functor ⋙ R₂) ≅
-      R.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ QD₂ :=
-    Functor.isoWhiskerRight
-        (Localization.compUniqFunctor Q₁ (@DerivedCategory.Q C _ _ c₂) W) R₂ ≪≫
-      (@Functor.mapDerivedCategoryFactors C _ _ c₂ D _ _ d₂ R _ _ _)
-  exact Localization.liftNatIso Q₁ W (Q₁ ⋙ (R₁ ⋙ G))
-    (Q₁ ⋙ ((derivedCategoryUniverseEquiv c₁ c₂).functor ⋙ R₂)) _ _ (a ≪≫ b.symm)
-
+/-- If the localizations of a module `M` at finitely many elements `f_i` are finite, then finitely
+many elements of `M` generate all of them. -/
 private lemma exists_finite_family_generating_localizations
     {R : Type u} [CommRing R] {M : Type w} [AddCommGroup M] [Module R M]
     {ι : Type v} [Finite ι] (f : ι → R)
@@ -172,55 +103,25 @@ private lemma exists_finite_family_generating_localizations
       (LocalizedModule (Submonoid.powers (f i)) M)) :
     ∃ (J : Type v) (_ : Finite J) (g : J → M),
       ∀ i, Submodule.span (Localization.Away (f i))
-        (Set.range (fun j : J => LocalizedModule.mkLinearMap
+        (Set.range (fun j : J ↦ LocalizedModule.mkLinearMap
           (Submonoid.powers (f i)) M (g j))) = ⊤ := by
-  classical
-  let n : ι → ℕ := fun i => Classical.choose
-    (Module.Finite.exists_fin (R := Localization.Away (f i))
-      (M := LocalizedModule (Submonoid.powers (f i)) M))
-  let z : ∀ i, Fin (n i) → LocalizedModule (Submonoid.powers (f i)) M := fun i =>
-    Classical.choose (Classical.choose_spec (Module.Finite.exists_fin
-      (R := Localization.Away (f i))
-      (M := LocalizedModule (Submonoid.powers (f i)) M)))
-  have hz (i : ι) : Submodule.span (Localization.Away (f i)) (Set.range (z i)) = ⊤ :=
-    Classical.choose_spec (Classical.choose_spec
-      (Module.Finite.exists_fin (R := Localization.Away (f i))
-        (M := LocalizedModule (Submonoid.powers (f i)) M)))
-  let J : Type v := Σ i, Fin (n i)
-  let q (i : ι) : M →ₗ[R] LocalizedModule (Submonoid.powers (f i)) M :=
-    LocalizedModule.mkLinearMap (Submonoid.powers (f i)) M
-  let w (i : ι) (j : Fin (n i)) :
-      M × Submonoid.powers (f i) :=
-    Classical.choose (IsLocalizedModule.surj (Submonoid.powers (f i)) (q i) (z i j))
-  let g (a : J) : M :=
-    (w a.1 a.2).1
-  have hg (i : ι) (j : Fin (n i)) :
-      q i (g ⟨i, j⟩) =
-        (algebraMap R (Localization.Away (f i)) ((w i j).2 : R)) • z i j := by
-    simpa [g, w, Submonoid.smul_def] using
-      (Classical.choose_spec (IsLocalizedModule.surj
-        (Submonoid.powers (f i)) (q i) (z i j))).symm
-  have hspan (i : ι) : Submodule.span (Localization.Away (f i))
-      (Set.range (fun a : J => q i (g a))) = ⊤ := by
-    apply le_antisymm
-    · exact le_top
-    · rw [← hz i]
-      apply Submodule.span_le.mpr
-      intro x hx
-      obtain ⟨j, rfl⟩ := hx
-      let s := (w i j).2
-      have hs : IsUnit (algebraMap R (Localization.Away (f i)) (s : R)) :=
-        IsLocalization.map_units (Localization.Away (f i)) s
-      have hxmem : (q i (g ⟨i, j⟩)) ∈
-          Submodule.span (Localization.Away (f i))
-            (Set.range (fun a : J => q i (g a))) :=
-        Submodule.subset_span ⟨⟨i, j⟩, rfl⟩
-      rw [hg i j] at hxmem
-      exact (Submodule.smul_mem_iff_of_isUnit
-        (p := Submodule.span (Localization.Away (f i))
-          (Set.range (fun a : J => q i (g a)))) hs).mp hxmem
-  exact ⟨J, inferInstance, g, hspan⟩
+  choose n z hz using fun i ↦ Module.Finite.exists_fin (R := Localization.Away (f i))
+    (M := LocalizedModule (Submonoid.powers (f i)) M)
+  choose w hw using fun i j ↦ IsLocalizedModule.surj (Submonoid.powers (f i))
+    (LocalizedModule.mkLinearMap (Submonoid.powers (f i)) M) (z i j)
+  refine ⟨Σ i, Fin (n i), inferInstance, fun a ↦ (w a.1 a.2).1, fun i ↦ top_unique ?_⟩
+  rw [← hz i, Submodule.span_le]
+  rintro _ ⟨j, rfl⟩
+  have h : LocalizedModule.mkLinearMap (Submonoid.powers (f i)) M (w i j).1 =
+      algebraMap R (Localization.Away (f i)) ((w i j).2 : R) • z i j := by
+    simpa [Submonoid.smul_def] using (hw i j).symm
+  refine (Submodule.smul_mem_iff_of_isUnit _
+    (IsLocalization.map_units (Localization.Away (f i)) (w i j).2)).1 ?_
+  rw [← h]
+  exact Submodule.subset_span ⟨⟨i, j⟩, rfl⟩
 
+/-- If the localizations of `K` at finitely many elements are `m`-pseudo-coherent, then their
+cohomology vanishes from a common degree on. -/
 private lemma exists_uniform_local_homology_bound
     {R : Type u} [CommRing R] {ι : Type v} [Finite ι] (f : ι → R)
     (K : DerivedCategory (ModuleCat.{max v u} R)) (m : ℤ)
@@ -230,118 +131,36 @@ private lemma exists_uniform_local_homology_bound
       ((DerivedCategory.homologyFunctor
         (ModuleCat.{max v u} (Localization.Away (f i))) j).obj
           ((DCAG.PseudoCoherence.localizationAwayFunctorAux.{u, v} (f i)).obj K)) := by
-  classical
   choose b hb using fun i ↦
     DCAG.PseudoCoherence.isPseudoCoherentFrom_boundedAbove (hlocal i)
   obtain ⟨B, hB⟩ := Finite.bddAbove_range b
-  refine ⟨max m B, fun i j hj ↦ hb i j ?_⟩
-  exact le_trans (hB ⟨i, rfl⟩) (le_trans (le_max_right m B) hj)
+  exact ⟨B, fun i j hj ↦ hb i j ((hB ⟨i, rfl⟩).trans hj)⟩
 
-private lemma exists_finite_free_sheaf_iso
-    {R : Type u} [CommRing R] [Nontrivial R] (M : ModuleCat.{u} R)
-    (hfinite : Module.Finite R M) (hfree : Module.Free R M) :
-    ∃ I : Type u, Finite I ∧ Nonempty
-      ((tilde.functor (CommRingCat.of R)).obj M ≅ SheafOfModules.free I) := by
-  classical
-  let ι := Module.Free.ChooseBasisIndex R M
-  let b : Module.Basis ι R M := Module.Free.chooseBasis R M
-  let : Module.Finite R M := hfinite
-  let : Module.Free R M := hfree
-  let : Finite ι := Module.Finite.finite_basis b
-  refine ⟨ι, inferInstance, ?_⟩
-  exact ⟨(tilde.functor (CommRingCat.of R)).mapIso b.repr.toModuleIso ≪≫
-    AlgebraicGeometry.tildeFinsupp ι⟩
-
-private lemma quasiCompact_opens_ι
-    (X : Scheme.{u}) [IsAffine X] (U : X.Opens)
-    (hU : IsCompact (U : Set X)) : QuasiCompact (Scheme.Opens.ι U) := by
-  rw [quasiCompact_iff_forall_isAffineOpen]
-  intro V hV
-  have hUV : IsCompact ((U : Set X) ∩ (V : Set X)) :=
-    QuasiSeparatedSpace.inter_isCompact _ _ U.isOpen hU V.isOpen hV.isCompact
-  have h := (Scheme.Opens.ι U).isOpenEmbedding.isInducing.isCompact_preimage' hUV
-    (by
-      rintro x ⟨hxU, hxV⟩
-      exact ⟨⟨x, hxU⟩, rfl⟩)
-  convert h using 1
-  ext x
-  simp only [Scheme.Hom.coe_preimage, Set.mem_preimage, Set.mem_inter_iff]
-  exact (and_iff_right x.property).symm
-
-/-- The canonical identification of the cycles of a complex concentrated in one degree with the
-module sitting there, stated for the spelling `CochainComplex.singleFunctor` of the single-degree
-complex.
-
-Mathlib's `HomologicalComplex.singleObjCyclesSelfIso` is stated for
-`HomologicalComplex.single`; the two spellings are definitionally equal but not syntactically so,
-and rewriting with an equation whose two sides carry different spellings of the same object
-produces terms that are only definitionally well typed. -/
-private noncomputable def singleFunctorObjCyclesSelfIso
-    {C : Type*} [Category C] [Abelian C] (m : ℤ) (P : C) :
-    HomologicalComplex.cycles ((CochainComplex.singleFunctor C m).obj P) m ≅ P :=
-  HomologicalComplex.singleObjCyclesSelfIso (ComplexShape.up ℤ) m P
-
-/-- `PseudoCoherentOpenLift.singleFunctorObjCyclesSelfIso` is the inclusion of the cycles followed
-by the identification of the degree-`m` term with the module, with every object spelled through
-`CochainComplex.singleFunctor`. -/
-private lemma singleFunctorObjCyclesSelfIso_hom
-    {C : Type*} [Category C] [Abelian C] (m : ℤ) (P : C) :
-    (singleFunctorObjCyclesSelfIso m P).hom =
-      HomologicalComplex.iCycles ((CochainComplex.singleFunctor C m).obj P) m ≫
-        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) m P).hom := rfl
-
-/-- A map from a projective object to the degree-`m` homology of a complex is induced by a chain
-map out of the complex concentrated in degree `m`, compatibly with the canonical identification
-of the cycles there.
-
-Both sides of the conclusion are morphisms
-`cycles ((singleFunctor C m).obj P) m ⟶ homology K m` as spelled, so the equation can be used to
-rewrite with no definitional repair. -/
+/-- A morphism from a projective object `P` to `Hᵐ(K)` comes from a morphism from the complex `P` in
+degree `m` to `K`. -/
 private lemma exists_hom_from_single_factoring
     {C : Type*} [Category C] [Abelian C] (K : CochainComplex C ℤ) (m : ℤ)
     (P : C) [Projective P] (f : P ⟶ HomologicalComplex.homology K m) :
-    ∃ φ : (CochainComplex.singleFunctor C m).obj P ⟶ K,
-      HomologicalComplex.homologyπ ((CochainComplex.singleFunctor C m).obj P) m ≫
-          HomologicalComplex.homologyMap φ m =
-        (singleFunctorObjCyclesSelfIso m P).hom ≫ f := by
+    ∃ (φ : (CochainComplex.singleFunctor C m).obj P ⟶ K)
+      (e : HomologicalComplex.homology ((CochainComplex.singleFunctor C m).obj P) m ≅ P),
+      HomologicalComplex.homologyMap φ m = e.hom ≫ f := by
   let g : P ⟶ HomologicalComplex.cycles K m := Projective.factorThru f (K.homologyπ m)
   have hg : g ≫ K.homologyπ m = f := Projective.factorThru_comp f (K.homologyπ m)
-  let φ : (CochainComplex.singleFunctor C m).obj P ⟶ K :=
+  let φ : (HomologicalComplex.single C (ComplexShape.up ℤ) m).obj P ⟶ K :=
     HomologicalComplex.mkHomFromSingle (g ≫ K.iCycles m) (fun j _ ↦ by simp)
-  refine ⟨φ, ?_⟩
-  have hcycles : HomologicalComplex.cyclesMap φ m =
-      (singleFunctorObjCyclesSelfIso m P).hom ≫ g := by
-    apply (cancel_mono (K.iCycles m)).1
-    simp [φ, singleFunctorObjCyclesSelfIso_hom, HomologicalComplex.cyclesMap_i,
-      Category.assoc]
-  rw [HomologicalComplex.homologyπ_naturality, hcycles, Category.assoc, hg]
+  have hφ : HomologicalComplex.cyclesMap φ m =
+      (HomologicalComplex.singleObjCyclesSelfIso (ComplexShape.up ℤ) m P).hom ≫ g := by
+    rw [← cancel_mono (K.iCycles m), HomologicalComplex.cyclesMap_i,
+      HomologicalComplex.mkHomFromSingle_f, HomologicalComplex.singleObjCyclesSelfIso_hom,
+      Category.assoc, Category.assoc]
+  refine ⟨φ, HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) m P, ?_⟩
+  change HomologicalComplex.homologyMap φ m = _
+  rw [← cancel_epi (((HomologicalComplex.single C (ComplexShape.up ℤ) m).obj P).homologyπ m),
+    HomologicalComplex.homologyπ_naturality, hφ, Category.assoc, hg]
+  exact (HomologicalComplex.homologyπ_singleObjHomologySelfIso_hom_assoc _ m P f).symm
 
-/-- If the first map of a distinguished triangle is iso on `Hⁱ` for `i > m` and epi on `Hᵐ`,
-then the third object lies in degrees `≤ m - 1`. -/
-private lemma triangle_obj₃_isLE_of_approximation
-    {R : Type u} [Ring R]
-    (T : Triangle (DerivedCategory (ModuleCat.{v} R)))
-    (hT : T ∈ distTriang _) {m : ℤ}
-    (hiso : ∀ i : ℤ, m < i →
-      IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map T.mor₁))
-    (hepi : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) m).map T.mor₁)) :
-    T.obj₃.IsLE (m - 1) := by
-  rw [DerivedCategory.isLE_iff]
-  intro i hi
-  have hi' : m ≤ i := by omega
-  have hαepi : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map T.mor₁) := by
-    rcases hi'.eq_or_lt with rfl | hlt
-    · exact hepi
-    · exact @IsIso.epi_of_iso _ _ _ _ _ (hiso i hlt)
-  have hβ : (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map T.mor₂ = 0 :=
-    (DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff T hT i).1 hαepi
-  have hδα : DerivedCategory.HomologySequence.δ T i (i + 1) rfl = 0 := by
-    apply (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff
-      T hT i (i + 1) rfl).1
-    exact @IsIso.mono_of_iso _ _ _ _ _ (hiso (i + 1) (by omega))
-  exact (DerivedCategory.HomologySequence.exact₃ T hT i (i + 1) rfl).isZero_of_both_zeros
-    hβ hδα
-
+/-- If the localizations of a module `M` at finitely many elements `f_i` are finite, then there is a
+morphism from a finite free module to `M` that is surjective after these localizations. -/
 private lemma exists_finite_free_epi_after_localization
     {R : Type u} [CommRing R] {ι : Type v} [Finite ι] (f : ι → R)
     (M : ModuleCat.{max u v} R)
@@ -353,34 +172,24 @@ private lemma exists_finite_free_epi_after_localization
   classical
   obtain ⟨J, hJ, g, hg⟩ := exists_finite_family_generating_localizations f hM
   let := hJ
-  let P := ModuleCat.of R (J →₀ R)
-  let p : P ⟶ M := ModuleCat.ofHom (Finsupp.linearCombination R g)
-  refine ⟨P, inferInstance, inferInstance, p, fun i => ?_⟩
+  let p : ModuleCat.of R (J →₀ R) ⟶ M := ModuleCat.ofHom (Finsupp.linearCombination R g)
+  refine ⟨ModuleCat.of R (J →₀ R), inferInstance, inferInstance, p, fun i ↦ ?_⟩
   let S := Localization.Away (f i)
-  change Epi (let := (algebraMap R S).toAlgebra;
-    ModuleCat.ofHom (p.hom.baseChange S))
+  change Epi (let := (algebraMap R S).toAlgebra; ModuleCat.ofHom (p.hom.baseChange S))
   rw [toAlgebra_algebraMap]
   let e := (LocalizedModule.equivTensorProduct (Submonoid.powers (f i)) M).symm
-  let q := p.hom.baseChange S
-  have hgen (j : J) : e (q (1 ⊗ₜ[R] Finsupp.single j 1)) =
+  have hgen (j : J) : e (p.hom.baseChange S (1 ⊗ₜ[R] Finsupp.single j 1)) =
       LocalizedModule.mkLinearMap (Submonoid.powers (f i)) M (g j) := by
-    have hsingle : p.hom (Finsupp.single j 1) = g j := by
-      change (Finsupp.linearCombination R g) (Finsupp.single j 1) = _
-      rw [Finsupp.linearCombination_single, one_smul]
+    have hp : p.hom (Finsupp.single j 1) = g j :=
+      (Finsupp.linearCombination_single R 1 j).trans (one_smul R _)
     change e (1 ⊗ₜ[R] p.hom (Finsupp.single j 1)) = _
-    rw [hsingle]
+    rw [hp]
     exact LocalizedModule.equivTensorProduct_symm_apply_tmul_one (Submonoid.powers (f i)) (g j)
-  have hsurj : Function.Surjective (e.toLinearMap.comp q) := by
-    rw [← LinearMap.range_eq_top]
-    apply top_unique
-    rw [← hg i]
-    apply Submodule.span_le.mpr
+  have hsurj : Function.Surjective (e.toLinearMap.comp (p.hom.baseChange S)) := by
+    rw [← LinearMap.range_eq_top, ← top_le_iff, ← hg i, Submodule.span_le]
     rintro _ ⟨j, rfl⟩
     exact ⟨1 ⊗ₜ[R] Finsupp.single j 1, hgen j⟩
-  apply (ModuleCat.epi_iff_surjective _).mpr
-  intro y
-  obtain ⟨x, hx⟩ := hsurj (e y)
-  exact ⟨x, e.injective hx⟩
+  exact (ModuleCat.epi_iff_surjective _).2 fun y ↦ (hsurj (e y)).imp fun _ hx ↦ e.injective hx
 
 /-- Derived localization at `f` followed by cohomology in degree `n` carries a morphism to the
 base change of its cohomology map: it is epi (resp. iso) as soon as the base change is. -/
@@ -396,14 +205,14 @@ private lemma localizationAway_homologyMap_epi_and_isIso
       IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away f)) n).map
         ((localizationAwayFunctorAux f).map α))) := by
   let F := ModuleCat.extendScalars (algebraMap R (Localization.Away f))
-  let : F.Additive := extendScalars_additive _
+  let : F.Additive := ModuleCat.additive_extendScalars _
   let : PreservesFiniteLimits F :=
-    extendScalars_preservesFiniteLimits_of_flat' _
+    ModuleCat.extendScalars_preservesFiniteLimits_of_flat' _
       (RingHom.flat_algebraMap_iff.mpr
         (IsLocalization.flat (Localization.Away f) (Submonoid.powers f)))
   let : PreservesFiniteColimits F := inferInstance
-  let h := mapDerivedCategoryCompHomologyFunctorIso F n
-  refine ⟨fun hα => ?_, fun hα => ?_⟩
+  let h := F.mapDerivedCategoryHomologyIso n
+  refine ⟨fun hα ↦ ?_, fun hα ↦ ?_⟩
   · change Epi ((F.mapDerivedCategory ⋙ DerivedCategory.homologyFunctor _ n).map α)
     rw [← NatIso.naturality_2 h α]
     dsimp only [Functor.comp_map]
@@ -411,6 +220,38 @@ private lemma localizationAway_homologyMap_epi_and_isIso
   · change IsIso ((F.mapDerivedCategory ⋙ DerivedCategory.homologyFunctor _ n).map α)
     rwa [NatIso.isIso_map_iff h]
 
+/-- Let `P` be a projective module and `p : P ⟶ Hⁿ(K)` a morphism. Then there is a morphism from `P`
+in degree `n` to `K` in the derived category such that every functor that maps `p` to an epimorphism
+maps its value on `Hⁿ` to an epimorphism. -/
+private lemma exists_hom_single_epi_homology {R : Type u} [Ring R]
+    (K : DerivedCategory (ModuleCat.{v} R)) (n : ℤ) (P : ModuleCat.{v} R) [Projective P]
+    (p : P ⟶ (DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).obj K) :
+    ∃ α : DerivedCategory.Q.obj ((CochainComplex.singleFunctor (ModuleCat.{v} R) n).obj P) ⟶ K,
+      ∀ {D : Type*} [Category D] (F : ModuleCat.{v} R ⥤ D), Epi (F.map p) →
+        Epi (F.map ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).map α)) := by
+  let H := DerivedCategory.homologyFunctor (ModuleCat.{v} R) n
+  let e := DerivedCategory.Q.objObjPreimageIso K
+  let c := DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) n
+  obtain ⟨φ, s, hs⟩ := exists_hom_from_single_factoring (DerivedCategory.Q.objPreimage K) n P
+    (p ≫ (H.mapIso e.symm ≪≫ c.app _).hom)
+  refine ⟨DerivedCategory.Q.map φ ≫ e.hom, fun F hp ↦ ?_⟩
+  let q := H.mapIso e.symm ≪≫ c.app (DerivedCategory.Q.objPreimage K)
+  let θ : H.obj (DerivedCategory.Q.obj ((CochainComplex.singleFunctor (ModuleCat.{v} R) n).obj P)) ≅
+    P := c.app _ ≪≫ s
+  have hq : H.map (DerivedCategory.Q.map φ) ≫ c.hom.app _ = c.hom.app _ ≫ s.hom ≫ p ≫ q.hom :=
+    (c.hom.naturality φ).trans (congrArg (c.hom.app _ ≫ ·) hs)
+  have h : H.map (DerivedCategory.Q.map φ ≫ e.hom) = θ.hom ≫ p := by
+    rw [← cancel_mono q.hom]
+    refine Eq.trans ?_ (hq.trans ((Category.assoc (c.hom.app _) s.hom _).symm.trans
+      (Category.assoc _ _ _).symm))
+    simp [q, ← H.map_comp_assoc]
+  rw [h, F.map_comp]
+  infer_instance
+
+/-- Let `K` be an object of `D(R)` whose localizations at finitely many elements `f_k` have no
+cohomology above the degree `n`, and suppose that the localizations of `Hⁿ(K)` are finite. Then
+there is a morphism to `K` from a finite free module in degree `n` that is an isomorphism on `Hⁱ`
+for `i > n` and an epimorphism on `Hⁿ` after these localizations. -/
 private lemma exists_local_top_approximation
     {R : Type u} [CommRing R] {ι : Type v} [Finite ι] (f : ι → R)
     (K : DerivedCategory (ModuleCat.{max u v} R)) (n : ℤ)
@@ -432,54 +273,148 @@ private lemma exists_local_top_approximation
   obtain ⟨P, hfin, hfree, p, hp⟩ := exists_finite_free_epi_after_localization f
     ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) n).obj K) hfinite
   have hproj : Projective P := ModuleCat.projective_of_free (Module.Free.chooseBasis R P)
-  let L := DerivedCategory.Q.objPreimage K
-  let e := DerivedCategory.Q.objObjPreimageIso K
-  let eh : (DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) n).obj K ≅
-      HomologicalComplex.homology L n :=
-    (DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) n).mapIso e.symm ≪≫
-      (DerivedCategory.homologyFunctorFactors (ModuleCat.{max u v} R) n).app L
-  obtain ⟨φ, hφ⟩ := exists_hom_from_single_factoring L n P (p ≫ eh.hom)
+  obtain ⟨α, hα⟩ := exists_hom_single_epi_homology K n P p
   let E := (CochainComplex.singleFunctor (ModuleCat.{max u v} R) n).obj P
-  refine ⟨E, isBoundedFiniteFree_single P n, inferInstance, inferInstance,
-    DerivedCategory.Q.map φ ≫ e.hom, ?_, ?_⟩
-  · intro k i hi
-    apply (localizationAway_homology_isZero (f k) (DerivedCategory.Q.obj E) i
+  exact ⟨E, isBoundedFiniteFree_single P n, inferInstance, inferInstance, α, fun k i hi ↦
+    (localizationAway_homology_isZero (f k) (DerivedCategory.Q.obj E) i
       ((DerivedCategory.isLE_iff (DerivedCategory.Q.obj E) n).mp inferInstance i hi)).isIso
-      (hvan k i hi)
-  · intro k
-    let F := ModuleCat.extendScalars (algebraMap R (Localization.Away (f k)))
-    have hp' : Epi (F.map p) := hp k
-    have hh : Epi (F.map (HomologicalComplex.homologyMap φ n)) := by
-      have hcomp : Epi (F.map (HomologicalComplex.homologyπ
-            ((CochainComplex.singleFunctor (ModuleCat.{max u v} R) n).obj P) n) ≫
-          F.map (HomologicalComplex.homologyMap φ n)) := by
-        rw [← F.map_comp, hφ, F.map_comp, F.map_comp]
-        infer_instance
-      exact epi_of_epi (F.map (HomologicalComplex.homologyπ
-        ((CochainComplex.singleFunctor (ModuleCat.{max u v} R) n).obj P) n)) _
-    have heq : (DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) n).map
-        (DerivedCategory.Q.map φ) =
-      (DerivedCategory.homologyFunctorFactors (ModuleCat.{max u v} R) n).hom.app
-          ((CochainComplex.singleFunctor (ModuleCat.{max u v} R) n).obj P) ≫
-        HomologicalComplex.homologyMap φ n ≫
-        (DerivedCategory.homologyFunctorFactors (ModuleCat.{max u v} R) n).inv.app L := by
-      exact (NatIso.naturality_2
-        (DerivedCategory.homologyFunctorFactors (ModuleCat.{max u v} R) n) φ).symm
-    have hresult : Epi (F.map ((DerivedCategory.homologyFunctor _ n).map
-        (DerivedCategory.Q.map φ ≫ e.hom))) := by
-      rw [Functor.map_comp, heq]
-      exact epi_map_of_epi_middle F _ _ _ _
-        ((DerivedCategory.homologyFunctorFactors (ModuleCat.{max u v} R) n).app
-          ((CochainComplex.singleFunctor (ModuleCat.{max u v} R) n).obj P)).isIso_hom
-        (isIso_natIso_inv_app
-          (DerivedCategory.homologyFunctorFactors (ModuleCat.{max u v} R) n) L)
-        inferInstance hh
-    exact (localizationAway_homologyMap_epi_and_isIso (f k) _ n).1 hresult
+      (hvan k i hi) _,
+    fun k ↦ (localizationAway_homologyMap_epi_and_isIso (f k) α n).1 (hα _ (hp k))⟩
 
 attribute [local instance] localizationAwayCommShift localizationAway_isTriangulated
 
-/-- A finite free approximation on finitely many principal opens can be extended one
-more degree to the left while retaining its previously constructed terms. -/
+/-- Let `P` be concentrated in the degree `n` and `E` in the degrees `n, …, b`. Then the cone of
+`δ : P ⟶ E` is concentrated in the degrees `n - 1, …, b`, and `E` agrees with it in the degrees
+`≥ n`. -/
+private lemma isStrictly_mappingCone_and_isIso_inr {R : Type u} [Ring R]
+    {P E : CochainComplex (ModuleCat.{v} R) ℤ} (δ : P ⟶ E) (n b : ℤ) (hnb : n ≤ b + 1)
+    [P.IsStrictlyGE n] [P.IsStrictlyLE n] [E.IsStrictlyGE n] [E.IsStrictlyLE b] :
+    (CochainComplex.mappingCone δ).IsStrictlyGE (n - 1) ∧
+      (CochainComplex.mappingCone δ).IsStrictlyLE b ∧
+        ∀ i, n ≤ i → IsIso ((CochainComplex.mappingCone.inr δ).f i) := by
+  refine ⟨?_, ?_, fun i hi ↦ ⟨(CochainComplex.mappingCone.snd δ).v i i (add_zero i),
+    CochainComplex.mappingCone.inr_f_snd_v δ i, ?_⟩⟩
+  · rw [CochainComplex.isStrictlyGE_iff]
+    intro i hi
+    rw [CochainComplex.mappingCone.isZero_X_iff]
+    exact ⟨P.isZero_of_isStrictlyGE n (i + 1) (by lia), E.isZero_of_isStrictlyGE n i (by lia)⟩
+  · rw [CochainComplex.isStrictlyLE_iff]
+    intro i hi
+    rw [CochainComplex.mappingCone.isZero_X_iff]
+    exact ⟨P.isZero_of_isStrictlyLE n (i + 1) (by lia), E.isZero_of_isStrictlyLE b i hi⟩
+  · have hh := CochainComplex.mappingCone.id_X δ i (i + 1) rfl
+    have hzero : (CochainComplex.mappingCone.fst δ).1.v i (i + 1) rfl = 0 :=
+      (P.isZero_of_isStrictlyLE n (i + 1) (by lia)).eq_of_tgt _ _
+    simpa only [hzero, HasZeroMorphisms.zero_comp, zero_add] using hh
+
+/-- Let `φ : S ⟶ T` be a morphism of distinguished triangles in `D(R)` that is an isomorphism on the
+second objects. If, after the localization at `f`, it is on the first objects an isomorphism on `Hⁱ`
+for `i > n` and an epimorphism on `Hⁿ`, then it is on the third objects an isomorphism on `Hⁱ` for
+`i > n - 1` and an epimorphism on `H^{n-1}`. -/
+private lemma homology_map_hom₃_of_hom₁ {R : Type u} [CommRing R] (f : R)
+    {S T : Triangle (DerivedCategory (ModuleCat.{max u v} R))} (hS : S ∈ distTriang _)
+    (hT : T ∈ distTriang _) (φ : S ⟶ T) (h₂ : IsIso φ.hom₂) (n : ℤ)
+    (hiso : ∀ i, n < i → IsIso
+      ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away f)) i).map
+        ((localizationAwayFunctorAux f).map φ.hom₁)))
+    (hepi : Epi ((DerivedCategory.homologyFunctor
+      (ModuleCat.{max u v} (Localization.Away f)) n).map
+        ((localizationAwayFunctorAux f).map φ.hom₁))) :
+    (∀ i, n - 1 < i → IsIso
+      ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away f)) i).map
+        ((localizationAwayFunctorAux f).map φ.hom₃))) ∧
+      Epi ((DerivedCategory.homologyFunctor
+        (ModuleCat.{max u v} (Localization.Away f)) (n - 1)).map
+          ((localizationAwayFunctorAux f).map φ.hom₃)) := by
+  let G := localizationAwayFunctorAux f
+  have h (i : ℤ) : IsIso ((DerivedCategory.homologyFunctor
+      (ModuleCat.{max u v} (Localization.Away f)) i).map (G.map φ.hom₂)) := inferInstance
+  have he (i : ℤ) (hi : n ≤ i) : Epi ((DerivedCategory.homologyFunctor
+      (ModuleCat.{max u v} (Localization.Away f)) i).map (G.map φ.hom₁)) := by
+    rcases hi.eq_or_lt with rfl | hi
+    · exact hepi
+    · have := hiso i hi
+      infer_instance
+  refine ⟨fun i hi ↦ _root_.PseudoCoherence.isIso_homology_of_triangleMorphism
+      (G.map_distinguished S hS) (G.map_distinguished T hT) (G.mapTriangle.map φ) i
+      (he i (by lia)) (h i) (hiso (i + 1) (by lia))
+      (@IsIso.mono_of_iso _ _ _ _ _ (h (i + 1))),
+    _root_.PseudoCoherence.epi_homology_of_triangleMorphism
+      (G.map_distinguished S hS) (G.map_distinguished T hT) (G.mapTriangle.map φ) (n - 1)
+      (@IsIso.epi_of_iso _ _ _ _ _ (h (n - 1))) (he (n - 1 + 1) (by lia))
+      (@IsIso.mono_of_iso _ _ _ _ _ (h (n - 1 + 1)))⟩
+
+/-- Let `C ⟶ E ⟶ K ⟶ C[1]` be a distinguished triangle in `D(R)`, with `E` a bounded complex of
+finite free modules. Suppose that after the localization at `f` the object `K` is pseudo-coherent
+and `E ⟶ K` is an isomorphism on `Hⁱ` for `i > n` and an epimorphism on `Hⁿ`. Then the localization
+of `C` has no cohomology above the degree `n`, and that of `Hⁿ(C)` is finite. -/
+private lemma isLE_and_finite_homology_of_approximation {R : Type u} [CommRing R] (f : R)
+    {E K : CochainComplex (ModuleCat.{max u v} R) ℤ} (hE : IsBoundedFiniteFree E)
+    {T : Triangle (DerivedCategory (ModuleCat.{max u v} R))} (hT : T ∈ distTriang _) (n : ℤ)
+    (h₂ : T.obj₂ = DerivedCategory.Q.obj E) (h₃ : T.obj₃ = DerivedCategory.Q.obj K)
+    (hK : ∀ m, IsPseudoCoherentFrom
+      ((localizationAwayFunctorAux f).obj (DerivedCategory.Q.obj K)) m)
+    (hiso : ∀ i, n < i → IsIso
+      ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away f)) i).map
+        ((localizationAwayFunctorAux f).map T.mor₂)))
+    (hepi : Epi ((DerivedCategory.homologyFunctor
+      (ModuleCat.{max u v} (Localization.Away f)) n).map
+        ((localizationAwayFunctorAux f).map T.mor₂))) :
+    ((localizationAwayFunctorAux f).obj T.obj₁).IsLE n ∧
+      Module.Finite (Localization.Away f) (LocalizedModule (Submonoid.powers f)
+        ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) n).obj T.obj₁)) := by
+  let G := localizationAwayFunctorAux f
+  have hC : (G.obj T.obj₁).IsLE n := by
+    have h : DerivedCategory.TStructure.t.IsLE
+        ((shiftFunctor (DerivedCategory (ModuleCat.{max u v} R)) (1 : ℤ) ⋙ G).obj T.obj₁) (n - 1) :=
+      DerivedCategory.triangle_obj₃_isLE_of_approximation
+      (G.mapTriangle.obj T.rotate) (G.map_distinguished _ (rot_of_distTriang T hT)) _ hiso hepi
+    have h' : ((G.obj T.obj₁)⟦(1 : ℤ)⟧).IsLE (n - 1) :=
+      DerivedCategory.TStructure.t.isLE_of_iso ((G.commShiftIso (1 : ℤ)).app T.obj₁) _
+    exact (DerivedCategory.TStructure.t.isLE_shift_iff _ n 1 (n - 1) (by lia)).1 h'
+  have hpc : IsPseudoCoherentFrom (G.obj T.obj₁) n := by
+    have ht := _root_.PseudoCoherence.isPseudoCoherent_of_distinguished_three (n - 1)
+      (G.mapTriangle.obj T) (G.map_distinguished T hT)
+      (show IsPseudoCoherentFrom (G.obj T.obj₂) _ from h₂ ▸
+        localizationAway_isPseudoCoherentFrom_of_boundedFiniteFree f E hE (n - 1 + 1))
+      (show IsPseudoCoherentFrom (G.obj T.obj₃) _ from h₃ ▸ hK (n - 1))
+    rwa [sub_add_cancel] at ht
+  have := _root_.PseudoCoherence.finite_homology_of_isPseudoCoherentFrom
+    (G.obj T.obj₁) n hpc ((DerivedCategory.isLE_iff _ n).mp hC)
+  exact ⟨hC, Module.Finite.equiv (localizationAwayHomologyIso f T.obj₁ n).toLinearEquiv⟩
+
+/-- Let `E` and `P` be bounded complexes of finite free modules, `α : E ⟶ K` a morphism of
+complexes, `T` a distinguished triangle `C ⟶ E ⟶ K ⟶ C[1]` on it and `g : P ⟶ C` a morphism in
+`D(R)`. Then there are a morphism `δ : P ⟶ E` and an extension `β` of `α` to the cone of `δ` such
+that `g`, the identity and `β` form a morphism of triangles. -/
+private lemma exists_mappingCone_extension {R : Type u} [Ring R]
+    {P E K : CochainComplex (ModuleCat.{v} R) ℤ} (hP : IsBoundedFiniteFree P)
+    (hE : IsBoundedFiniteFree E) (α : E ⟶ K) {C : DerivedCategory (ModuleCat.{v} R)}
+    (c : C ⟶ DerivedCategory.Q.obj E) (d : DerivedCategory.Q.obj K ⟶ C⟦(1 : ℤ)⟧)
+    (hT : Triangle.mk c (DerivedCategory.Q.map α) d ∈ distTriang _)
+    (g : DerivedCategory.Q.obj P ⟶ C) :
+    ∃ (δ : P ⟶ E) (β : CochainComplex.mappingCone δ ⟶ K)
+      (φ : DerivedCategory.Q.mapTriangle.obj (CochainComplex.mappingCone.triangle δ) ⟶
+        Triangle.mk c (DerivedCategory.Q.map α) d),
+      CochainComplex.mappingCone.inr δ ≫ β = α ∧ φ.hom₁ = g ∧ φ.hom₂ = 𝟙 _ ∧
+        φ.hom₃ = DerivedCategory.Q.map β := by
+  have := isKProjective_of_boundedFiniteFree hP
+  have := isKProjective_of_boundedFiniteFree hE
+  obtain ⟨δ, hδ⟩ := exists_chainMap_of_isKProjective P E (g ≫ c)
+  have := isKProjective_of_boundedFiniteFree (boundedFiniteFree_mappingCone hP hE δ)
+  have hsq : DerivedCategory.Q.map δ ≫ 𝟙 _ = g ≫ c := (Category.comp_id _).trans hδ
+  obtain ⟨ψ, hψ₁, hψ₂⟩ := complete_distinguished_triangle_morphism _ _
+    (DerivedCategory.mappingCone_triangle_distinguished δ) hT g (𝟙 _) hsq
+  obtain ⟨β, hβ, hQβ⟩ := exists_chainMap_lift_under (CochainComplex.mappingCone.inr δ)
+    (fun i ↦ (CochainComplex.mappingCone.snd δ).v i i (add_zero i))
+    (fun i ↦ CochainComplex.mappingCone.inr_f_snd_v δ i) α ψ
+    ((show DerivedCategory.Q.map (CochainComplex.mappingCone.inr δ) ≫ ψ =
+      𝟙 _ ≫ DerivedCategory.Q.map α from hψ₁).trans (Category.id_comp _))
+  exact ⟨δ, β, Triangle.homMk _ _ g (𝟙 _) ψ hsq hψ₁ hψ₂, hβ, rfl, rfl, hQβ.symm⟩
+
+/-- Let `α : E ⟶ K` be, after the localizations at finitely many elements, an approximation of `K`
+from the degree `n` by a bounded complex of finite free modules. Then `E` can be extended by a term
+in the degree `n - 1` to such an approximation from the degree `n - 1`. -/
 private lemma exists_next_local_approximation
     {R : Type u} [CommRing R] {ι : Type v} [Finite ι] (f : ι → R)
     {E K : CochainComplex (ModuleCat.{max u v} R) ℤ}
@@ -503,123 +438,150 @@ private lemma exists_next_local_approximation
         ((DerivedCategory.homologyFunctor
             (ModuleCat.{max u v} (Localization.Away (f k))) (n - 1)).map
           ((localizationAwayFunctorAux (f k)).map (DerivedCategory.Q.map β)))) := by
-  let T₀ := DerivedCategory.Q.mapTriangle.obj (CochainComplex.mappingCone.triangle α)
-  have hT₀ : T₀ ∈ distTriang _ := DerivedCategory.mappingCone_triangle_distinguished α
-  let T := T₀.invRotate
-  have hT : T ∈ distTriang _ := inv_rot_of_distTriang _ hT₀
-  have hCn (k : ι) : ((localizationAwayFunctorAux (f k)).obj T.obj₁).IsLE n := by
-    let G := localizationAwayFunctorAux (f k)
-    have hC : (G.obj T₀.obj₃).IsLE (n - 1) :=
-      triangle_obj₃_isLE_of_approximation (G.mapTriangle.obj T₀)
-        (G.map_distinguished T₀ hT₀) (hiso k) (hepi k)
-    have hs : ((G.obj T₀.obj₃)⟦(-1 : ℤ)⟧).IsLE n :=
-      DerivedCategory.TStructure.t.isLE_shift (G.obj T₀.obj₃) (n - 1) (-1) n (by omega)
-    apply (DerivedCategory.isLE_iff _ n).mpr
-    intro i hi
-    exact ((DerivedCategory.isLE_iff _ n).mp hs i hi).of_iso
-      ((DerivedCategory.homologyFunctor _ i).mapIso ((G.commShiftIso (-1)).app T₀.obj₃))
-  have hfinite (k : ι) : Module.Finite (Localization.Away (f k))
-      (LocalizedModule (Submonoid.powers (f k))
-        ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) n).obj T.obj₁)) := by
-    let G := localizationAwayFunctorAux (f k)
-    have hpc : IsPseudoCoherentFrom (G.obj T.obj₁) n := by
-      have ht := _root_.PseudoCoherence.isPseudoCoherent_of_distinguished_three (n - 1)
-        (G.mapTriangle.obj T) (G.map_distinguished T hT)
-        (localizationAway_isPseudoCoherentFrom_of_boundedFiniteFree (f k) E hE (n - 1 + 1))
-        (hlocal k (n - 1))
-      rwa [sub_add_cancel] at ht
-    have := _root_.PseudoCoherence.finite_homology_of_isPseudoCoherentFrom
-      (G.obj T.obj₁) n hpc ((DerivedCategory.isLE_iff _ n).mp (hCn k))
-    exact Module.Finite.equiv (localizationAwayHomologyIso (f k) T.obj₁ n).toLinearEquiv
-  obtain ⟨P, hP, hPge, hPle, g, hgiso, hgepi⟩ :=
-    exists_local_top_approximation f T.obj₁ n hfinite
-      (fun k => (DerivedCategory.isLE_iff _ n).mp (hCn k))
-  have := isKProjective_of_boundedFiniteFree hP
-  have := isKProjective_of_boundedFiniteFree hE
-  obtain ⟨δ, hδ⟩ := exists_chainMap_of_isKProjective P E (g ≫ T.mor₁)
-  let F := CochainComplex.mappingCone δ
-  have hF : IsBoundedFiniteFree F := boundedFiniteFree_mappingCone hP hE δ
-  have := isKProjective_of_boundedFiniteFree hF
-  let S := DerivedCategory.Q.mapTriangle.obj (CochainComplex.mappingCone.triangle δ)
-  have hS : S ∈ distTriang _ := DerivedCategory.mappingCone_triangle_distinguished δ
-  have hsq : S.mor₁ ≫ 𝟙 _ = g ≫ T.mor₁ := by
-    change DerivedCategory.Q.map δ ≫ 𝟙 _ = g ≫ T.mor₁
-    rw [Category.comp_id]
-    exact hδ
-  obtain ⟨ψ, hψ₁, hψ₂⟩ := complete_distinguished_triangle_morphism S T hS hT g (𝟙 _) hsq
-  let φ : S ⟶ T := Triangle.homMk _ _ g (𝟙 _) ψ hsq hψ₁ hψ₂
-  let j := CochainComplex.mappingCone.inr δ
-  obtain ⟨β, hβ, hQβ⟩ := exists_chainMap_lift_under j
-    (fun i => (CochainComplex.mappingCone.snd δ).v i i (add_zero i))
-    (fun i => CochainComplex.mappingCone.inr_f_snd_v δ i) α ψ (by
-      have h : DerivedCategory.Q.map j ≫ ψ = 𝟙 _ ≫ DerivedCategory.Q.map α := hψ₁
-      rw [Category.id_comp] at h
-      exact h)
-  refine ⟨F, j, β, hF, ?_, ?_, hβ, ?_, ?_, ?_⟩
-  · rw [CochainComplex.isStrictlyGE_iff]
-    intro i hi
-    rw [CochainComplex.mappingCone.isZero_X_iff]
-    exact ⟨P.isZero_of_isStrictlyGE n (i + 1) (by omega),
-      E.isZero_of_isStrictlyGE n i (by omega)⟩
-  · rw [CochainComplex.isStrictlyLE_iff]
-    intro i hi
-    rw [CochainComplex.mappingCone.isZero_X_iff]
-    exact ⟨P.isZero_of_isStrictlyLE n (i + 1) (by omega),
-      E.isZero_of_isStrictlyLE b i hi⟩
-  · intro i hi
-    let r := (CochainComplex.mappingCone.snd δ).v i i (add_zero i)
-    refine ⟨r, CochainComplex.mappingCone.inr_f_snd_v δ i, ?_⟩
-    have hz := P.isZero_of_isStrictlyLE n (i + 1) (by omega)
-    have hh := CochainComplex.mappingCone.id_X δ i (i + 1) rfl
-    have hzero : (CochainComplex.mappingCone.fst δ).1.v i (i + 1) rfl = 0 :=
-      hz.eq_of_tgt _ _
-    simpa only [hzero, HasZeroMorphisms.zero_comp, zero_add] using hh
-  · intro k i hi
-    rw [hQβ]
-    let G := localizationAwayFunctorAux (f k)
-    apply _root_.PseudoCoherence.isIso_homology_of_triangleMorphism
-      (G.map_distinguished S hS) (G.map_distinguished T hT) (G.mapTriangle.map φ) i
-    · change Epi ((DerivedCategory.homologyFunctor _ i).map (G.map g))
-      rcases (show n ≤ i by omega).eq_or_lt with rfl | h
-      · exact hgepi k
-      · have := hgiso k i h
-        infer_instance
-    · change IsIso ((DerivedCategory.homologyFunctor _ i).map (G.map (𝟙 _)))
-      infer_instance
-    · exact hgiso k (i + 1) (by omega)
-    · change Mono ((DerivedCategory.homologyFunctor _ (i + 1)).map (G.map (𝟙 _)))
-      infer_instance
-  · intro k
-    rw [hQβ]
-    let G := localizationAwayFunctorAux (f k)
-    apply _root_.PseudoCoherence.epi_homology_of_triangleMorphism
-      (G.map_distinguished S hS) (G.map_distinguished T hT) (G.mapTriangle.map φ) (n - 1)
-    · change Epi ((DerivedCategory.homologyFunctor _ (n - 1)).map (G.map (𝟙 _)))
-      infer_instance
-    · change Epi ((DerivedCategory.homologyFunctor _ (n - 1 + 1)).map (G.map g))
-      rw [sub_add_cancel]
-      exact hgepi k
-    · change Mono ((DerivedCategory.homologyFunctor _ (n - 1 + 1)).map (G.map (𝟙 _)))
-      infer_instance
+  have hT := inv_rot_of_distTriang _ (DerivedCategory.mappingCone_triangle_distinguished α)
+  have hC (k : ι) := isLE_and_finite_homology_of_approximation (f k) hE hT n rfl rfl (hlocal k)
+    (hiso k) (hepi k)
+  obtain ⟨P, hP, _, _, g, hgiso, hgepi⟩ := exists_local_top_approximation f _ n (fun k ↦ (hC k).2)
+    (fun k ↦ (DerivedCategory.isLE_iff _ n).mp (hC k).1)
+  obtain ⟨δ, β, φ, hβ, hφ₁, hφ₂, hφ₃⟩ := exists_mappingCone_extension hP hE α _ _ hT g
+  obtain ⟨hge, hle, hinr⟩ := isStrictly_mappingCone_and_isIso_inr δ n b hnb
+  have h (k : ι) := homology_map_hom₃_of_hom₁ (f k)
+    (DerivedCategory.mappingCone_triangle_distinguished δ) hT φ (by rw [hφ₂]; exact IsIso.id _) n
+    (fun i hi ↦ hφ₁ ▸ hgiso k i hi) (hφ₁ ▸ hgepi k)
+  exact ⟨_, CochainComplex.mappingCone.inr δ, β, boundedFiniteFree_mappingCone hP hE δ, hge,
+    hle, hβ, hinr, fun k i hi ↦ hφ₃ ▸ (h k).1 i hi, fun k ↦ hφ₃ ▸ (h k).2⟩
 
-/-- An approximation accurate above a degree on a finite family of principal opens. -/
+/-- An approximation of a complex `K` from the degree `n`, after the localizations at the elements
+`f k`: a bounded complex of finite free modules in degrees `[n, b]` with a morphism to `K` that
+induces, after each localization, isomorphisms on the cohomology above `n` and an epimorphism in the
+degree `n`. -/
 private structure LocalFiniteFreeApproximation {R : Type u} [CommRing R]
     {ι : Type v} (f : ι → R)
     (K : CochainComplex (ModuleCat.{max u v} R) ℤ) (b n : ℤ) where
+  /-- The approximating complex. -/
   complex : CochainComplex (ModuleCat.{max u v} R) ℤ
+  /-- The morphism to `K`. -/
   map : complex ⟶ K
+  /-- The complex is a bounded complex of finite free modules. -/
   finiteFree : IsBoundedFiniteFree complex
+  /-- The complex vanishes below the degree `n`. -/
   ge : complex.IsStrictlyGE n
+  /-- The complex vanishes above the degree `b`. -/
   le : complex.IsStrictlyLE b
+  /-- After each localization the morphism is an isomorphism on the cohomology above `n`. -/
   iso : ∀ k i, n < i → IsIso
     ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away (f k))) i).map
       ((localizationAwayFunctorAux (f k)).map (DerivedCategory.Q.map map)))
+  /-- After each localization the morphism is an epimorphism on the cohomology in degree `n`. -/
   epi : ∀ k, Epi
     ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away (f k))) n).map
       ((localizationAwayFunctorAux (f k)).map (DerivedCategory.Q.map map)))
 
-/-- The degreewise stationary colimit of the local approximations is a finite free
-complex inducing a quasi-isomorphism on each principal open. -/
+/-- If the localizations of `K` have no cohomology above the degree `b`, then the zero complex
+approximates `K` from every degree `n > b`. -/
+private lemma nonempty_localFiniteFreeApproximation
+    {R : Type u} [CommRing R] {ι : Type v} (f : ι → R)
+    (K : CochainComplex (ModuleCat.{max u v} R) ℤ) (b n : ℤ) (hn : b < n)
+    (hvan : ∀ k i, b < i → IsZero
+      ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away (f k))) i).obj
+        ((localizationAwayFunctorAux (f k)).obj (DerivedCategory.Q.obj K)))) :
+    Nonempty (LocalFiniteFreeApproximation f K b n) := by
+  have hzero : IsBoundedFiniteFree (0 : CochainComplex (ModuleCat.{max u v} R) ℤ) := by
+    refine ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩, fun i ↦ ?_⟩
+    have : Subsingleton ((0 : CochainComplex (ModuleCat.{max u v} R) ℤ).X i) :=
+      ModuleCat.subsingleton_of_isZero
+        ((HomologicalComplex.eval _ _ i).map_isZero (isZero_zero _))
+    exact ⟨Module.Finite.of_finite, Module.Free.of_subsingleton R _⟩
+  have hiso (k : ι) (i : ℤ) (hi : b < i) : IsIso
+      ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away (f k))) i).map
+        ((localizationAwayFunctorAux (f k)).map
+          (DerivedCategory.Q.map (0 : (0 : CochainComplex (ModuleCat.{max u v} R) ℤ) ⟶ K)))) :=
+    (localizationAway_homology_isZero (f k) _ i
+      ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map_isZero
+        (DerivedCategory.Q.map_isZero (isZero_zero _)))).isIso (hvan k i hi) _
+  exact ⟨{
+    complex := 0
+    map := 0
+    finiteFree := hzero
+    ge := inferInstance
+    le := inferInstance
+    iso := fun k i hi ↦ hiso k i (hn.trans hi)
+    epi := fun k ↦ have := hiso k n hn; inferInstance }⟩
+
+/-- An approximation from the degree `n ≤ b + 1` extends to one from the degree `m = n - 1`, by a
+morphism that is an isomorphism in the degrees `≥ n`. -/
+private lemma LocalFiniteFreeApproximation.exists_next
+    {R : Type u} [CommRing R] {ι : Type v} [Finite ι] {f : ι → R}
+    {K : CochainComplex (ModuleCat.{max u v} R) ℤ} {b n m : ℤ}
+    (a : LocalFiniteFreeApproximation f K b n) (hnb : n ≤ b + 1) (hm : m = n - 1)
+    (hK : ∀ k m, IsPseudoCoherentFrom
+      ((localizationAwayFunctorAux (f k)).obj (DerivedCategory.Q.obj K)) m) :
+    ∃ (a' : LocalFiniteFreeApproximation f K b m) (g : a.complex ⟶ a'.complex),
+      g ≫ a'.map = a.map ∧ ∀ i, n ≤ i → IsIso (g.f i) := by
+  subst hm
+  have := a.ge
+  have := a.le
+  obtain ⟨F, g, β, hF, hge, hle, hcomm, hg, hi, he⟩ :=
+    exists_next_local_approximation f a.finiteFree a.map n b hnb hK a.iso a.epi
+  exact ⟨⟨F, β, hF, hge, hle, hi, he⟩, g, hcomm, hg⟩
+
+/-- If the transition maps of a sequence of complexes are isomorphisms in the degree `i` from the
+stage `k` on, then the map from the stage `k` to the colimit is an isomorphism in the degree `i`. -/
+private lemma isIso_f_colimit_ι {R : Type u} [Ring R]
+    (D : ℕ ⥤ CochainComplex (ModuleCat.{v} R) ℤ) (k : ℕ) (i : ℤ)
+    (h : ∀ j, k ≤ j → IsIso ((D.map (homOfLE (Nat.le_succ j))).f i)) :
+    IsIso ((colimit.ι D k).f i) := by
+  have hD : (D ⋙ HomologicalComplex.eval _ _ i).IsEventuallyConstantFrom k := fun l g ↦ by
+    rw [Subsingleton.elim g (homOfLE (leOfHom g))]
+    exact isIso_map_of_nat _ (leOfHom g) h
+  exact hD.isIso_ι_of_isColimit
+    (isColimitOfPreserves (HomologicalComplex.eval _ _ i) (colimit.isColimit D))
+
+/-- A sequence of successive approximations of `K` has a colimit `F` over `K`. In each degree it is
+the term of a late enough approximation. -/
+private lemma exists_colimit_of_approximations
+    {R : Type u} [CommRing R] {ι : Type v} {f : ι → R}
+    {K : CochainComplex (ModuleCat.{max u v} R) ℤ} {b : ℤ} {d : ℕ → ℤ} (hd : Antitone d)
+    (a : ∀ k, LocalFiniteFreeApproximation f K b (d k))
+    (g : ∀ k, (a k).complex ⟶ (a (k + 1)).complex) (hg : ∀ k, g k ≫ (a (k + 1)).map = (a k).map)
+    (hiso : ∀ k i, d k ≤ i → IsIso ((g k).f i)) :
+    ∃ (F : CochainComplex (ModuleCat.{max u v} R) ℤ) (α : F ⟶ K) (φ : ∀ k, (a k).complex ⟶ F),
+      (∀ k, φ k ≫ α = (a k).map) ∧ ∀ k i, d k ≤ i → IsIso ((φ k).f i) := by
+  let D : ℕ ⥤ CochainComplex (ModuleCat.{max u v} R) ℤ := Functor.ofSequence g
+  let c : Cocone D := ⟨K, NatTrans.ofSequence (fun k ↦ (a k).map) (fun k ↦ by
+    refine Eq.trans ?_ (Category.comp_id _).symm
+    exact (congrArg (· ≫ (a (k + 1)).map) (Functor.ofSequence_map_homOfLE_succ g k)).trans (hg k))⟩
+  refine ⟨colimit D, colimit.desc D c, colimit.ι D, fun k ↦ colimit.ι_desc c k, fun k i hi ↦ ?_⟩
+  refine isIso_f_colimit_ι D k i fun j hj ↦ ?_
+  rw [show D.map (homOfLE (Nat.le_succ j)) = g j from Functor.ofSequence_map_homOfLE_succ g j]
+  exact hiso j i ((hd hj).trans hi)
+
+/-- Let `φ : E ⟶ F` be a morphism of complexes that is an isomorphism in the degrees `i - 1`, `i`
+and `i + 1`. If `φ ≫ α` induces an isomorphism on `Hⁱ` after the localization at `f`, so does `α`.
+-/
+private lemma isIso_homology_localizationAway_of_comp {R : Type u} [CommRing R] (f : R)
+    {E F K : CochainComplex (ModuleCat.{max u v} R) ℤ} (φ : E ⟶ F) (α : F ⟶ K) (i : ℤ)
+    (h₁ : IsIso (φ.f (i - 1))) (h₂ : IsIso (φ.f i)) (h₃ : IsIso (φ.f (i + 1)))
+    (h : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away f)) i).map
+      ((localizationAwayFunctorAux f).map (DerivedCategory.Q.map (φ ≫ α))))) :
+    IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away f)) i).map
+      ((localizationAwayFunctorAux f).map (DerivedCategory.Q.map α))) := by
+  have hq := quasiIsoAt_of_isIso_components φ i
+  have hφ : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map
+      (DerivedCategory.Q.map φ)) := by
+    change IsIso ((DerivedCategory.Q ⋙ DerivedCategory.homologyFunctor _ i).map _)
+    rw [NatIso.isIso_map_iff (DerivedCategory.homologyFunctorFactors _ i)]
+    exact (quasiIsoAt_iff_isIso_homologyMap _ _).mp hq
+  have := (localizationAway_homologyMap_epi_and_isIso f (DerivedCategory.Q.map φ) i).2 inferInstance
+  rw [Functor.map_comp, Functor.map_comp, Functor.map_comp] at h
+  exact IsIso.of_isIso_comp_left
+    ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away f)) i).map
+      ((localizationAwayFunctorAux f).map (DerivedCategory.Q.map φ))) _
+
+/-- If the localizations of `K` at finitely many elements are pseudo-coherent, without cohomology
+above the degree `b`, then there is a complex `F` of finite free modules in the degrees `≤ b` with a
+morphism to `K` that becomes an isomorphism in the derived category after each of the localizations.
+-/
 private lemma exists_local_finiteFree_resolution
     {R : Type u} [CommRing R] {ι : Type v} [Finite ι] (f : ι → R)
     (K : CochainComplex (ModuleCat.{max u v} R) ℤ) (b : ℤ)
@@ -632,242 +594,33 @@ private lemma exists_local_finiteFree_resolution
       (∀ i, Module.Finite R (F.X i) ∧ Module.Free R (F.X i)) ∧
       F.IsStrictlyLE b ∧ ∀ k,
         IsIso ((localizationAwayFunctorAux (f k)).map (DerivedCategory.Q.map α)) := by
-  classical
-  have hzero : IsBoundedFiniteFree (0 : CochainComplex (ModuleCat.{max u v} R) ℤ) := by
-    refine ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩, fun i => ?_⟩
-    have : Subsingleton ((0 : CochainComplex (ModuleCat.{max u v} R) ℤ).X i) :=
-      ModuleCat.subsingleton_of_isZero
-        ((HomologicalComplex.eval _ _ i).map_isZero (isZero_zero _))
-    exact ⟨Module.Finite.of_finite, Module.Free.of_subsingleton R _⟩
-  have hzeroiso (k : ι) (i : ℤ) (hi : b < i) : IsIso
-      ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away (f k))) i).map
-        ((localizationAwayFunctorAux (f k)).map
-          (DerivedCategory.Q.map (0 : (0 : CochainComplex (ModuleCat.{max u v} R) ℤ) ⟶ K)))) :=
-    (localizationAway_homology_isZero (f k) _ i
-      ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map_isZero
-        (DerivedCategory.Q.map_isZero (isZero_zero _)))).isIso (hvan k i hi) _
-  let a₀ : LocalFiniteFreeApproximation f K b (b + 1 - (0 : ℕ)) := {
-    complex := 0
-    map := 0
-    finiteFree := hzero
-    ge := by infer_instance
-    le := by infer_instance
-    iso := fun k i hi => hzeroiso k i (by omega)
-    epi := fun k => by have := hzeroiso k (b + 1 - (0 : ℕ)) (by omega); infer_instance }
-  have hnext (k : ℕ) (a : LocalFiniteFreeApproximation f K b (b + 1 - k)) :
-      ∃ a' : LocalFiniteFreeApproximation f K b (b + 1 - (k + 1 : ℕ)),
-        ∃ f : a.complex ⟶ a'.complex, f ≫ a'.map = a.map ∧
-          ∀ i, b + 1 - k ≤ i → IsIso (f.f i) := by
-    have := a.ge
-    have := a.le
-    obtain ⟨F, f, β, hF, hge, hle, hcomm, hf, hi, he⟩ :=
-      exists_next_local_approximation f a.finiteFree a.map (b + 1 - k) b (by omega)
-        hK a.iso a.epi
-    have heq : b + 1 - (k + 1 : ℕ) = b + 1 - k - 1 := by omega
-    refine ⟨⟨F, β, hF, ?_, hle, ?_, ?_⟩, f, hcomm, hf⟩
-    · simpa only [heq] using hge
-    · simpa only [heq] using hi
-    · rw [heq]
-      exact he
-  choose next trans hcomm hf using hnext
-  let a : ∀ k : ℕ, LocalFiniteFreeApproximation f K b (b + 1 - k) :=
-    Nat.rec a₀ (fun k x => next k x)
-  let D : ℕ ⥤ CochainComplex (ModuleCat.{max u v} R) ℤ :=
-    Functor.ofSequence (fun k => trans k (a k))
-  let coc : Cocone D := ⟨K, NatTrans.ofSequence (fun k => (a k).map) (fun k => by
-    change D.map (homOfLE (Nat.le_succ k)) ≫ (a (k + 1)).map = (a k).map ≫ 𝟙 _
-    rw [Category.comp_id]
-    dsimp only [D]
-    rw [Functor.ofSequence_map_homOfLE_succ]
-    exact hcomm k (a k))⟩
-  have hstable (k : ℕ) (i : ℤ) (hi : b + 1 - k ≤ i) :
-      (D ⋙ HomologicalComplex.eval _ _ i).IsEventuallyConstantFrom k := by
-    intro l g
-    have hg : k ≤ l := leOfHom g
-    have heq : g = homOfLE hg := Subsingleton.elim _ _
-    rw [heq]
-    apply isIso_map_of_nat
-    intro j hj
-    change IsIso ((D.map (homOfLE (Nat.le_succ j))).f i)
-    rw [show D.map (homOfLE (Nat.le_succ j)) = trans j (a j) from
-      Functor.ofSequence_map_homOfLE_succ (fun k => trans k (a k)) j]
-    exact hf j (a j) i (by omega)
-  have hι (k : ℕ) (i : ℤ) (hi : b + 1 - k ≤ i) :
-      IsIso ((colimit.ι D k).f i) :=
-    (hstable k i hi).isIso_ι_of_isColimit
-      (isColimitOfPreserves (HomologicalComplex.eval _ _ i) (colimit.isColimit D))
-  let α := colimit.desc D coc
-  have hfac (k : ℕ) : colimit.ι D k ≫ α = (a k).map := colimit.ι_desc _ _
-  refine ⟨colimit D, α, ?_, ?_, ?_⟩
-  · intro i
-    let k := (b + 1 - i).toNat
-    have := hι k i (by dsimp [k]; omega)
-    obtain ⟨hfinite, hfree⟩ := (a k).finiteFree.finiteFree i
-    have : Module.Finite R ((D.obj k).X i) := hfinite
-    have : Module.Free R ((D.obj k).X i) := hfree
-    let e := (asIso ((colimit.ι D k).f i)).toLinearEquiv
+  let d (k : ℕ) : ℤ := b + 1 - k
+  obtain ⟨a₀⟩ := nonempty_localFiniteFreeApproximation f K b (d 0) (by simp [d]) hvan
+  choose next g hg hiso using fun (k : ℕ) (a : LocalFiniteFreeApproximation f K b (d k)) ↦
+    a.exists_next (m := d (k + 1)) (by simp [d]) (by simp only [d]; lia) hK
+  let a : ∀ k : ℕ, LocalFiniteFreeApproximation f K b (d k) := Nat.rec a₀ next
+  obtain ⟨F, α, φ, hφ, hF⟩ := exists_colimit_of_approximations
+    (fun k l hkl ↦ by simp only [d]; lia) a (fun k ↦ g k (a k)) (fun k ↦ hg k (a k))
+    (fun k ↦ hiso k (a k))
+  refine ⟨F, α, fun i ↦ ?_, ?_, fun l ↦ ?_⟩
+  · have := hF (b + 1 - i).toNat i (by simp only [d]; lia)
+    let e := (asIso ((φ (b + 1 - i).toNat).f i)).toLinearEquiv
+    obtain ⟨h₁, h₂⟩ := (a (b + 1 - i).toNat).finiteFree.finiteFree i
     exact ⟨Module.Finite.equiv e, Module.Free.of_equiv e⟩
   · rw [CochainComplex.isStrictlyLE_iff]
     intro i hi
-    have := hι 0 i (by omega)
+    have := hF 0 i (by simp only [d]; lia)
     have := (a 0).le
-    exact ((a 0).complex.isZero_of_isStrictlyLE b i hi).of_iso
-      (asIso ((colimit.ι D 0).f i)).symm
-  · intro l
-    rw [DerivedCategory.isIso_iff]
+    exact ((a 0).complex.isZero_of_isStrictlyLE b i hi).of_iso (asIso ((φ 0).f i)).symm
+  · rw [DerivedCategory.isIso_iff]
     intro i
     let k := (b + 2 - i).toNat
-    have hm := hι k (i - 1) (by dsimp [k]; omega)
-    have hz := hι k i (by dsimp [k]; omega)
-    have hp := hι k (i + 1) (by dsimp [k]; omega)
-    have hq := quasiIsoAt_of_isIso_components (colimit.ι D k) i
-    have hmap : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map
-        (DerivedCategory.Q.map (colimit.ι D k))) := by
-      change IsIso ((DerivedCategory.Q ⋙ DerivedCategory.homologyFunctor _ i).map _)
-      rw [NatIso.isIso_map_iff (DerivedCategory.homologyFunctorFactors _ i)]
-      exact (quasiIsoAt_iff_isIso_homologyMap _ _).mp hq
-    have hmapLocal := (localizationAway_homologyMap_epi_and_isIso (f l)
-      (DerivedCategory.Q.map (colimit.ι D k)) i).2 inferInstance
-    have hcomp := (a k).iso l i (by dsimp [k]; omega)
-    have hmapeq := congrArg (fun m =>
-      (DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away (f l))) i).map
-        ((localizationAwayFunctorAux (f l)).map (DerivedCategory.Q.map m))) (hfac k)
-    have hsplit :
-        (DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away (f l))) i).map
-            ((localizationAwayFunctorAux (f l)).map
-              (DerivedCategory.Q.map (colimit.ι D k ≫ α))) =
-          (DerivedCategory.homologyFunctor
-              (ModuleCat.{max u v} (Localization.Away (f l))) i).map
-            ((localizationAwayFunctorAux (f l)).map
-              (DerivedCategory.Q.map (colimit.ι D k))) ≫
-            (DerivedCategory.homologyFunctor
-                (ModuleCat.{max u v} (Localization.Away (f l))) i).map
-              ((localizationAwayFunctorAux (f l)).map (DerivedCategory.Q.map α)) := by
-      rw [Functor.map_comp, Functor.map_comp, Functor.map_comp]
-    have hcomp' := isIso_of_eq hsplit (isIso_of_eq hmapeq.symm hcomp)
-    exact IsIso.of_isIso_comp_left
-      ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away (f l))) i).map
-        ((localizationAwayFunctorAux (f l)).map (DerivedCategory.Q.map (colimit.ι D k))))
-      ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (Localization.Away (f l))) i).map
-        ((localizationAwayFunctorAux (f l)).map (DerivedCategory.Q.map α)))
+    have hk : d k ≤ i - 1 := by simp only [d, k]; lia
+    exact isIso_homology_localizationAway_of_comp (f l) (φ k) α i (hF k _ hk) (hF k _ (by lia))
+      (hF k _ (by lia)) (hφ k ▸ (a k).iso l i (by lia))
 
-private noncomputable local instance restriction_preservesFiniteLimits
-    {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] :
-    PreservesFiniteLimits (Scheme.Modules.restrictFunctor f) := by
-  have : PreservesLimitsOfSize.{0, 0} (Scheme.Modules.toPresheaf Y) :=
-    preservesLimitsOfSize_shrink _
-  have : PreservesFiniteLimits (Scheme.Modules.toPresheaf Y) := inferInstance
-  have : PreservesFiniteLimits
-      ((Functor.whiskeringLeft _ _ Ab.{u}).obj f.opensFunctor.op) := inferInstance
-  have : PreservesFiniteLimits
-      (Scheme.Modules.restrictFunctor f ⋙ Scheme.Modules.toPresheaf X) :=
-    preservesFiniteLimits_of_natIso (Iso.refl
-      (Scheme.Modules.toPresheaf Y ⋙
-        (Functor.whiskeringLeft _ _ _).obj f.opensFunctor.op)).symm
-  exact preservesFiniteLimits_of_reflects_of_preserves _ (Scheme.Modules.toPresheaf X)
-
-/-- The comparison of two left derived functors of isomorphic functors, with the localization
-datum and the two derived-functor data supplied as hypotheses instead of synthesized.
-
-`CategoryTheory.Functor.leftDerivedNatIso` takes them as instance arguments, and the application
-below has the two sides reaching the category of `𝒪_Y`-modules by different routes —
-`AlgebraicGeometry.Scheme.Modules` on the restriction side and
-`SheafOfModules (structureSheafRing _)` on the derived-pullback side, whose `Preadditive` instances
-are the direct one and the one through `Abelian`. Instance search does not cross the two spellings;
-unification of explicit arguments does. -/
-private noncomputable def leftDerivedIsoOfIso
-    {C D H : Type*} [Category C] [Category D] [Category H]
-    {L : C ⥤ D} {W : MorphismProperty C} (hW : L.IsLocalization W)
-    (LF' LF : D ⥤ H) {F F' : C ⥤ H} {α' : L ⋙ LF' ⟶ F'} {α : L ⋙ LF ⟶ F}
-    (h' : haveI := hW; LF'.IsLeftDerivedFunctor α' W)
-    (h : haveI := hW; LF.IsLeftDerivedFunctor α W)
-    (τ : F' ≅ F) : LF' ≅ LF :=
-  haveI := hW
-  haveI := h'
-  haveI := h
-  Functor.leftDerivedNatIso LF' LF α' α W τ
-
-private noncomputable def derivedPullbackIsoRestrict
-    {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] :
-    DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f.toLRSHom.toShHom ≅
-      (Scheme.Modules.restrictFunctor f).mapDerivedCategory := by
-  have hrestrict : (Scheme.Modules.restrictFunctor f).mapDerivedCategory.IsLeftDerivedFunctor
-      (Scheme.Modules.restrictFunctor f).mapDerivedCategoryFactorsh.hom
-      (HomotopyCategory.quasiIso Y.Modules (ComplexShape.up ℤ)) :=
-    Functor.isLeftDerivedFunctor_of_inverts _ _ _
-  have hpull : (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
-        f.toLRSHom.toShHom).IsLeftDerivedFunctor
-      (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison
-        f.toLRSHom.toShHom)
-      (HomotopyCategory.quasiIso (SheafOfModules.{u}
-        (structureSheafRing Y.toRingedSpace)) (ComplexShape.up ℤ)) :=
-    inferInstance
-  exact (leftDerivedIsoOfIso
-    (inferInstanceAs ((DerivedCategory.Qh (C := Y.Modules)).IsLocalization
-      (HomotopyCategory.quasiIso Y.Modules (ComplexShape.up ℤ))))
-    (Scheme.Modules.restrictFunctor f).mapDerivedCategory
-    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f.toLRSHom.toShHom)
-    hrestrict hpull
-    (Functor.isoWhiskerRight
-      { hom := NatTrans.mapHomotopyCategory (Scheme.Modules.restrictFunctorIsoPullback f).hom _
-        inv := NatTrans.mapHomotopyCategory (Scheme.Modules.restrictFunctorIsoPullback f).inv _
-        hom_inv_id := by rw [← NatTrans.mapHomotopyCategory_comp]; simp
-        inv_hom_id := by rw [← NatTrans.mapHomotopyCategory_comp]; simp }
-      DerivedCategory.Qh)).symm
-
-private noncomputable def mapDerivedCategoryIso
-    {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
-    [HasDerivedCategory C] [HasDerivedCategory D]
-    {F G : C ⥤ D} [F.Additive] [G.Additive]
-    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    [PreservesFiniteLimits G] [PreservesFiniteColimits G] (e : F ≅ G) :
-    F.mapDerivedCategory ≅ G.mapDerivedCategory :=
-  Localization.liftNatIso DerivedCategory.Q (HomologicalComplex.quasiIso C (.up ℤ))
-    _ _ _ _ (Functor.isoWhiskerRight (NatIso.mapHomologicalComplex e (.up ℤ)) DerivedCategory.Q)
-
-private noncomputable def mapDerivedCategoryCompIso
-    {C D E : Type*} [Category C] [Category D] [Category E]
-    [Abelian C] [Abelian D] [Abelian E]
-    [HasDerivedCategory C] [HasDerivedCategory D] [HasDerivedCategory E]
-    (F : C ⥤ D) (G : D ⥤ E) [F.Additive] [G.Additive]
-    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    [PreservesFiniteLimits G] [PreservesFiniteColimits G] :
-    F.mapDerivedCategory ⋙ G.mapDerivedCategory ≅ (F ⋙ G).mapDerivedCategory := by
-  let e : DerivedCategory.Q ⋙ (F.mapDerivedCategory ⋙ G.mapDerivedCategory) ≅
-      (F ⋙ G).mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q :=
-    (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight F.mapDerivedCategoryFactors G.mapDerivedCategory ≪≫
-      Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft _ G.mapDerivedCategoryFactors ≪≫
-      (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight (Functor.mapHomologicalComplexCompIso (Iso.refl _) (.up ℤ)) _
-  exact Localization.liftNatIso DerivedCategory.Q
-    (HomologicalComplex.quasiIso C (.up ℤ)) _ _ _ _
-      (e ≪≫ (F ⋙ G).mapDerivedCategoryFactors.symm)
-
-private lemma isIso_of_restriction_cover
-    {Y : Scheme.{u}} {ι : Type*} (X : ι → Scheme.{u}) (j : ∀ i, X i ⟶ Y)
-    [∀ i, IsOpenImmersion (j i)] (hcover : ∀ y : Y, ∃ i x, j i x = y)
-    {M N : Y.Modules} (α : M ⟶ N)
-    (hα : ∀ i, IsIso ((Scheme.Modules.restrictFunctor (j i)).map α)) : IsIso α := by
-  have hs (y : Y) : IsIso ((Scheme.Modules.toPresheaf Y ⋙
-      TopCat.Presheaf.stalkFunctor Ab.{u} y).map α) := by
-    obtain ⟨i, x, rfl⟩ := hcover y
-    have := hα i
-    rw [← NatIso.isIso_map_iff (Scheme.Modules.restrictStalkNatIso (j i) x)]
-    change IsIso ((TopCat.Presheaf.stalkFunctor Ab.{u} x).map
-      ((Scheme.Modules.toPresheaf (X i)).map ((Scheme.Modules.restrictFunctor (j i)).map α)))
-    infer_instance
-  let : ∀ y : Y, IsIso ((TopCat.Presheaf.stalkFunctor Ab.{u} y).map
-      ((SheafOfModules.toSheaf Y.ringCatSheaf).map α).hom) := hs
-  have hsheaf : IsIso ((SheafOfModules.toSheaf Y.ringCatSheaf).map α) :=
-    TopCat.Presheaf.isIso_of_stalkFunctor_map_iso _
-  have : IsIso ((Scheme.Modules.toPresheaf Y).map α) := by
-    change IsIso ((TopCat.Sheaf.forget Ab.{u} _).map
-      ((SheafOfModules.toSheaf Y.ringCatSheaf).map α))
-    exact @Functor.map_isIso _ _ _ _ _ _ _ _ hsheaf
-  exact isIso_of_reflects_iso α (Scheme.Modules.toPresheaf Y)
-
+/-- A morphism in the derived category of modules is an isomorphism if its restrictions along a
+jointly surjective family of open immersions are. -/
 private lemma isIso_derived_of_restriction_cover
     {Y : Scheme.{u}} {ι : Type*} (X : ι → Scheme.{u}) (j : ∀ i, X i ⟶ Y)
     [∀ i, IsOpenImmersion (j i)] (hcover : ∀ y : Y, ∃ i x, j i x = y)
@@ -876,30 +629,27 @@ private lemma isIso_derived_of_restriction_cover
     IsIso α := by
   rw [DerivedCategory.isIso_iff]
   intro n
-  apply isIso_of_restriction_cover X j hcover
-  intro i
-  have := hα i
-  let e := DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso
-    (Scheme.Modules.restrictFunctor (j i)) n
-  exact (NatIso.isIso_map_iff e α).mp (by dsimp; infer_instance)
+  refine AlgebraicGeometry.Scheme.Modules.isIso_of_isIso_stalk _ fun y ↦ ?_
+  obtain ⟨i, x, rfl⟩ := hcover y
+  have := ((Scheme.Modules.restrictFunctor (j i)).isIso_mapDerivedCategory_map_iff α).mp (hα i) n
+  refine (NatIso.isIso_map_iff (Scheme.Modules.restrictStalkNatIso (j i) x) _).mp ?_
+  exact Functor.map_isIso
+    (Scheme.Modules.toPresheaf (X i) ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} x) _
 
-private lemma isPseudoCoherentFrom_of_iso
-    {X : RingedSpace.{u, u}} {K L : DerivedCategory (StrictlyPerfect.OXMod.{u} X)}
-    (e : K ≅ L) (m : ℤ) (h : AlgebraicGeometry.RingedSpace.IsPseudoCoherentFrom (X := X) K m) :
-    AlgebraicGeometry.RingedSpace.IsPseudoCoherentFrom (X := X) L m := by
-  obtain ⟨P, hP, ⟨eP⟩⟩ := h
-  exact ⟨P, hP, ⟨eP ≪≫ e⟩⟩
-
+/-- The restriction of an `m`-pseudo-coherent object along an open immersion is `m`-pseudo-coherent.
+-/
 private lemma isPseudoCoherentFrom_restriction
     {X Y : Scheme.{u}} (j : X ⟶ Y) [IsOpenImmersion j]
     (E : DerivedCategory Y.Modules) (m : ℤ)
     (hE : AlgebraicGeometry.RingedSpace.IsPseudoCoherentFrom (X := Y.toRingedSpace) E m) :
     AlgebraicGeometry.RingedSpace.IsPseudoCoherentFrom (X := X.toRingedSpace)
       ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj E) m :=
-  isPseudoCoherentFrom_of_iso ((derivedPullbackIsoRestrict j).app E) m
+  RingedSpace.IsPseudoCoherentFrom.of_iso (X := X.toRingedSpace)
     (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isPseudoCoherentFrom_derivedPullback
-      j.toLRSHom.toShHom E m hE)
+      j.toLRSHom.toShHom E m hE) ((Scheme.Modules.derivedRestrictIsoDerivedPullback j).app E).symm
 
+/-- A quasi-compact open subscheme `j : Y ⟶ Spec A` is covered by finitely many principal opens
+`Spec A_f` of `Spec A`. -/
 private lemma exists_principal_cover_of_open_immersion
     {A : CommRingCat.{u}} {Y : Scheme.{u}} (j : Y ⟶ Spec A)
     [IsOpenImmersion j] [CompactSpace Y] :
@@ -910,177 +660,120 @@ private lemma exists_principal_cover_of_open_immersion
       (∀ y : Y, ∃ i x, l i x = y) := by
   classical
   have hc : IsCompact (Set.range j) := isCompact_range j.continuous
-  obtain ⟨s, hs, heq⟩ :=
-    (isCompact_open_iff_eq_finite_iUnion_of_isTopologicalBasis _
-      PrimeSpectrum.isTopologicalBasis_basic_opens PrimeSpectrum.isCompact_basicOpen
-        (Set.range j)).mp
-        ⟨hc, j.isOpenEmbedding.isOpen_range⟩
-  let ι : Type u := {a : A // a ∈ s}
+  obtain ⟨s, hs, heq⟩ := (isCompact_open_iff_eq_finite_iUnion_of_isTopologicalBasis _
+    PrimeSpectrum.isTopologicalBasis_basic_opens PrimeSpectrum.isCompact_basicOpen
+    (Set.range j)).mp ⟨hc, j.isOpenEmbedding.isOpen_range⟩
   let g (a : A) := Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away a)))
   have hg (a : A) : Set.range (g a) =
       ((PrimeSpectrum.basicOpen a : Opens (PrimeSpectrum A)) : Set (PrimeSpectrum A)) :=
     PrimeSpectrum.localization_away_comap_range (Localization.Away a) a
-  have hle (i : ι) : Set.range (g i.1) ⊆ Set.range j := by
-    intro x hx
-    rw [hg] at hx
-    exact heq ▸ Set.mem_iUnion₂.mpr ⟨i.1, i.2, hx⟩
-  let l (i : ι) := IsOpenImmersion.lift j (g i.1) (hle i)
-  refine ⟨ι, hs.to_subtype, Subtype.val, l, fun i => inferInstance, ?_, ?_⟩
-  · intro i
-    exact IsOpenImmersion.lift_fac j (g i.1) (hle i)
-  · intro y
-    have hy : j y ∈ ⋃ i ∈ s, ((PrimeSpectrum.basicOpen i : Opens (PrimeSpectrum A)) :
-        Set (PrimeSpectrum A)) := heq ▸ (⟨y, rfl⟩ : j y ∈ Set.range j)
-    obtain ⟨a, ha, hya⟩ := Set.mem_iUnion₂.mp hy
-    have hya' : j y ∈ Set.range (g a) := by rwa [hg]
-    obtain ⟨x, hx⟩ := hya'
-    refine ⟨⟨a, ha⟩, x, j.isOpenEmbedding.injective ?_⟩
-    change (l ⟨a, ha⟩ ≫ j) x = j y
-    rw [IsOpenImmersion.lift_fac]
-    exact hx
+  have hle (i : {a : A // a ∈ s}) : Set.range (g i.1) ⊆ Set.range j := fun x hx ↦
+    heq ▸ Set.mem_iUnion₂.mpr ⟨i.1, i.2, hg i.1 ▸ hx⟩
+  refine ⟨{a : A // a ∈ s}, hs.to_subtype, Subtype.val,
+    fun i ↦ IsOpenImmersion.lift j (g i.1) (hle i), fun i ↦ inferInstance,
+    fun i ↦ IsOpenImmersion.lift_fac j (g i.1) (hle i), fun y ↦ ?_⟩
+  obtain ⟨a, ha, hy⟩ := Set.mem_iUnion₂.mp (heq ▸ (⟨y, rfl⟩ : j y ∈ Set.range j) :
+    j y ∈ ⋃ i ∈ s, ((PrimeSpectrum.basicOpen i : Opens (PrimeSpectrum A)) : Set (PrimeSpectrum A)))
+  obtain ⟨x, hx⟩ : j y ∈ Set.range (g a) := by rwa [hg]
+  refine ⟨⟨a, ha⟩, x, j.isOpenEmbedding.injective ?_⟩
+  change (IsOpenImmersion.lift j (g a) (hle ⟨a, ha⟩) ≫ j) x = j y
+  rw [IsOpenImmersion.lift_fac]
+  exact hx
 
-private local instance tilde_additive (A : CommRingCat.{u}) :
-    (tilde.functor A).Additive :=
-  AlgebraicGeometry.instAdditiveModuleCatCarrierModulesSpecFunctor
+attribute [local instance] AlgebraicGeometry.tilde.preservesFiniteLimits
 
-private noncomputable local instance tilde_limits (A : CommRingCat.{u}) :
-    PreservesFiniteLimits (tilde.functor A) :=
-  AlgebraicGeometry.tilde.preservesFiniteLimits A
-
+/-- The restriction of derived categories along a composite of open immersions is the composite of
+the restrictions. -/
 private noncomputable def restrictionCompIso
     {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     [IsOpenImmersion f] [IsOpenImmersion g] :
     (Scheme.Modules.restrictFunctor (f ≫ g)).mapDerivedCategory ≅
       (Scheme.Modules.restrictFunctor g).mapDerivedCategory ⋙
         (Scheme.Modules.restrictFunctor f).mapDerivedCategory :=
-  mapDerivedCategoryIso (Scheme.Modules.restrictFunctorComp f g) ≪≫
-    (mapDerivedCategoryCompIso _ _).symm
+  DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
+    (Scheme.Modules.restrictFunctorComp f g) ≪≫
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso _ _
 
+/-- For the localization `A_f` the functor `M ↦ M ⊗ A_f` is additive. -/
 private local instance localization_additive (A : CommRingCat.{u}) (f : A) :
     (ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f))).Additive :=
-  extendScalars_additive _
+  ModuleCat.additive_extendScalars _
 
-private noncomputable local instance localization_preservesFiniteLimits
+/-- For the localization `A_f` the functor `M ↦ M ⊗ A_f` is left exact. -/
+private local instance localization_preservesFiniteLimits
     (A : CommRingCat.{u}) (f : A) :
     PreservesFiniteLimits
       (ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f))) :=
-  extendScalars_preservesFiniteLimits_of_flat' _
+  ModuleCat.extendScalars_preservesFiniteLimits_of_flat' _
     (RingHom.flat_algebraMap_iff.mpr
       (IsLocalization.flat (Localization.Away f) (Submonoid.powers f)))
 
-private noncomputable local instance tilde_localization_colimits (A : CommRingCat.{u}) (f : A) :
-    PreservesFiniteColimits (tilde.functor (CommRingCat.of (Localization.Away f))) :=
-  by
-  let : (tilde.functor (CommRingCat.of (Localization.Away f))).IsLeftAdjoint :=
-    (tilde.adjunction (R := CommRingCat.of (Localization.Away f))).isLeftAdjoint
-  infer_instance
-
+/-- For an object `M` of `D(A)` the restriction of `M^~` to `Spec A_f` is the sheaf associated to
+the localization of `M` at `f`. -/
 private noncomputable def localizationTildeIso (A : CommRingCat.{u}) (f : A) :
     (tilde.functor A).mapDerivedCategory ⋙
       (Scheme.Modules.restrictFunctor
         (Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away f))))).mapDerivedCategory ≅
     (ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f))).mapDerivedCategory ⋙
       (tilde.functor (CommRingCat.of (Localization.Away f))).mapDerivedCategory :=
-  by
-  let B := CommRingCat.of (Localization.Away f)
-  let L := ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f))
-  letI : PreservesFiniteLimits L := localization_preservesFiniteLimits A f
-  letI : PreservesFiniteColimits (tilde.functor B) := tilde_localization_colimits A f
-  exact mapDerivedCategoryCompIso (tilde.functor A)
+  (DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso (tilde.functor A)
     (Scheme.Modules.restrictFunctor
-      (Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away f))))) ≪≫
-    mapDerivedCategoryIso
-      (Functor.isoWhiskerLeft (tilde.functor A)
-        (Scheme.Modules.restrictFunctorIsoPullback _) ≪≫
+      (Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away f)))))).symm ≪≫
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _
+      ((ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f))) ⋙
+        tilde.functor (CommRingCat.of (Localization.Away f)))
+      (Functor.isoWhiskerLeft (tilde.functor A) (Scheme.Modules.restrictFunctorIsoPullback _) ≪≫
         AlgebraicGeometry.pullbackTildeIso A _
           (CommRingCat.ofHom (algebraMap A (Localization.Away f)))) ≪≫
-    (mapDerivedCategoryCompIso
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso
       (ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f)))
-      (tilde.functor (CommRingCat.of (Localization.Away f)))).symm
+      (tilde.functor (CommRingCat.of (Localization.Away f)))
 
+/-- If the sheaf associated to an object `M` of `D(A)` is `m`-pseudo-coherent, then so is `M`. -/
 private lemma isPseudoCoherentFrom_of_tildeDerived
     (A : CommRingCat.{u}) (M : DerivedCategory (ModuleCat.{u} A)) (m : ℤ)
     (hM : AlgebraicGeometry.RingedSpace.IsPseudoCoherentFrom (X := (Spec A).toRingedSpace)
       ((tilde.functor A).mapDerivedCategory.obj M) m) :
     DCAG.PseudoCoherence.IsPseudoCoherentFrom M m := by
-  let K := DerivedCategory.Q.objPreimage M
   let e := DerivedCategory.Q.objObjPreimageIso M
-  have h := isPseudoCoherentFrom_of_iso
-    ((tilde.functor A).mapDerivedCategory.mapIso e).symm m hM
-  have h' := isPseudoCoherentFrom_of_iso ((tilde.functor A).mapDerivedCategoryFactors.app K) m h
-  exact ((AlgebraicGeometry.RingedSpace.isPseudoCoherentFrom_tilde_iff K m).mp h').ofIso e
+  have h := RingedSpace.IsPseudoCoherentFrom.of_iso (X := (Spec A).toRingedSpace) hM
+    (((tilde.functor A).mapDerivedCategory.mapIso e).symm ≪≫
+      (tilde.functor A).mapDerivedCategoryFactors.app _)
+  exact ((AlgebraicGeometry.RingedSpace.isPseudoCoherentFrom_tilde_iff _ m).mp h).of_iso e
 
-/-- **Every object of `D_QCoh(𝒪_{Spec A})` is the derived sheafification of a complex of
-`A`-modules.**
+/-- Every object with quasi-coherent cohomology on an open subscheme `j : Y ⟶ Spec A`, with `j`
+quasi-compact, is the restriction of the complex of sheaves associated to a complex of modules. -/
+private lemma exists_iso_restrict_tilde
+    (A : CommRingCat.{u}) {Y : Scheme.{u}} (j : Y ⟶ Spec A) [IsOpenImmersion j] [QuasiCompact j]
+    (E : AlgebraicGeometry.QuasicoherentDerivedCategory Y) :
+    ∃ K : CochainComplex (ModuleCat.{u} A) ℤ, Nonempty
+      ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj
+        ((tilde.functor A).mapDerivedCategory.obj (DerivedCategory.Q.obj K)) ≅ E.obj) := by
+  obtain ⟨F, ⟨eF⟩⟩ := AlgebraicGeometry.exists_quasicoherentDerived_lift j E
+  obtain ⟨M, ⟨eM⟩⟩ := exists_iso_tilde_mapDerivedCategory _ F.obj F.2
+  exact ⟨_, ⟨(Scheme.Modules.restrictFunctor j).mapDerivedCategory.mapIso
+    ((tilde.functor A).mapDerivedCategory.mapIso (DerivedCategory.Q.objObjPreimageIso M) ≪≫ eM) ≪≫
+      (Scheme.Modules.derivedRestrictIsoDerivedPullback j).app F.obj ≪≫ eF⟩⟩
 
-This is the affine derived Spec–Γ equivalence `AlgebraicGeometry.derivedTilde_isEquivalence`,
-read at an arbitrary pair of derived-category closures. That theorem is proved for the locally
-small closures `ModuleCat.hasDerivedCategory` and
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`, whose morphism types are in `Type u`,
-whereas the pseudo-coherence API in use here is stated for `HasDerivedCategory.standard`. The
-statement is carried between the two along the canonical comparison of the localizations. -/
-private lemma exists_iso_derivedTilde_obj (A : CommRingCat.{u})
-    (F : (DerivedCategoryB.derivedCategoryB
-      (SheafOfModules.isQuasicoherent (Spec A).ringCatSheaf)).FullSubcategory) :
-    ∃ K : CochainComplex (ModuleCat.{u} A) ℤ,
-      Nonempty ((tilde.functor A).mapDerivedCategory.obj
-        (DerivedCategory.Q.obj K) ≅ F.obj) := by
-  have := AlgebraicGeometry.derivedTilde_isEquivalence A
-  let Ψ := derivedCategoryUniverseEquiv
-    (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory (Spec A))
-    (HasDerivedCategory.standard ((Spec A).Modules))
-  let F₁ := Ψ.inverse.obj F.obj
-  have hF₁ : ∀ n : ℤ, SheafOfModules.isQuasicoherent (Spec A).ringCatSheaf
-      ((@DerivedCategory.homologyFunctor ((Spec A).Modules) _ _
-        (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory (Spec A)) n).obj F₁) := by
-    intro n
-    refine (SheafOfModules.isQuasicoherent (Spec A).ringCatSheaf).prop_of_iso ?_ (F.2 n)
-    exact ((@DerivedCategory.homologyFunctor ((Spec A).Modules) _ _
-        (HasDerivedCategory.standard ((Spec A).Modules)) n).mapIso
-        (Ψ.counitIso.app F.obj)).symm ≪≫
-      (derivedCategoryUniverseHomologyIso
-        (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory (Spec A))
-        (HasDerivedCategory.standard ((Spec A).Modules)) n).app F₁
-  let F₁' : (@DerivedCategoryB.derivedCategoryB ((Spec A).Modules) _ _
-      (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory (Spec A))
-      (SheafOfModules.isQuasicoherent (Spec A).ringCatSheaf)).FullSubcategory := ⟨F₁, hF₁⟩
-  let M₁ := (@AlgebraicGeometry.derivedTilde A ModuleCat.hasDerivedCategory
-    (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory (Spec A))).objPreimage F₁'
-  refine ⟨(@DerivedCategory.Q (ModuleCat.{u} A) _ _
-    ModuleCat.hasDerivedCategory).objPreimage M₁, ⟨?_⟩⟩
-  have eT : (@Functor.mapDerivedCategory (ModuleCat.{u} A) _ _ ModuleCat.hasDerivedCategory
-        ((Spec A).Modules) _ _ (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory (Spec A))
-        (tilde.functor A) _ _ _).obj
-      ((@DerivedCategory.Q (ModuleCat.{u} A) _ _ ModuleCat.hasDerivedCategory).obj
-        ((@DerivedCategory.Q (ModuleCat.{u} A) _ _
-          ModuleCat.hasDerivedCategory).objPreimage M₁)) ≅ F₁ :=
-    (@Functor.mapDerivedCategoryFactors (ModuleCat.{u} A) _ _ ModuleCat.hasDerivedCategory
-        ((Spec A).Modules) _ _ (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory (Spec A))
-        (tilde.functor A) _ _ _).app _ ≪≫
-      ((@AlgebraicGeometry.derivedTildeFactors A ModuleCat.hasDerivedCategory
-        (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory (Spec A))).app _).symm ≪≫
-      (@DerivedCategoryB.derivedCategoryB ((Spec A).Modules) _ _
-          (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory (Spec A))
-          (SheafOfModules.isQuasicoherent (Spec A).ringCatSheaf)).ι.mapIso
-        ((@AlgebraicGeometry.derivedTilde A ModuleCat.hasDerivedCategory
-            (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory (Spec A))).mapIso
-          ((@DerivedCategory.Q (ModuleCat.{u} A) _ _
-            ModuleCat.hasDerivedCategory).objObjPreimageIso M₁) ≪≫
-          (@AlgebraicGeometry.derivedTilde A ModuleCat.hasDerivedCategory
-            (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-              (Spec A))).objObjPreimageIso F₁')
-  exact (@Functor.mapDerivedCategory (ModuleCat.{u} A) _ _
-          (HasDerivedCategory.standard (ModuleCat.{u} A)) ((Spec A).Modules) _ _
-          (HasDerivedCategory.standard ((Spec A).Modules)) (tilde.functor A) _ _ _).mapIso
-        (derivedCategoryUniverseEquiv_Q_iso ModuleCat.hasDerivedCategory
-          (HasDerivedCategory.standard (ModuleCat.{u} A)) _).symm ≪≫
-      ((mapDerivedCategoryUniverseIso ModuleCat.hasDerivedCategory
-        (HasDerivedCategory.standard (ModuleCat.{u} A))
-        (AlgebraicGeometry.Scheme.Modules.hasDerivedCategory (Spec A))
-        (HasDerivedCategory.standard ((Spec A).Modules))
-        (tilde.functor A)).app _).symm ≪≫
-      Ψ.functor.mapIso eT ≪≫ Ψ.counitIso.app F.obj
+/-- For a principal open `l : Spec A_f ⟶ Y` of `Spec A` that lies in the open subscheme
+`j : Y ⟶ Spec A`, the restriction of `(M^~)|_Y` along `l` is the sheaf associated to the
+localization of `M` at `f`. -/
+private noncomputable def restrictTildeRestrictIso
+    {A : CommRingCat.{u}} {Y : Scheme.{u}} (j : Y ⟶ Spec A) [IsOpenImmersion j] (f : A)
+    (l : Spec (.of (Localization.Away f)) ⟶ Y) [IsOpenImmersion l]
+    (h : l ≫ j = Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away f)))) :
+    ((tilde.functor A).mapDerivedCategory ⋙ (Scheme.Modules.restrictFunctor j).mapDerivedCategory) ⋙
+      (Scheme.Modules.restrictFunctor l).mapDerivedCategory ≅
+    (ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f))).mapDerivedCategory ⋙
+      (tilde.functor (CommRingCat.of (Localization.Away f))).mapDerivedCategory :=
+  Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ ((restrictionCompIso l j).symm ≪≫
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
+      (Scheme.Modules.restrictFunctorCongr h)) ≪≫
+    localizationTildeIso A f
 
+/-- Every pseudo-coherent object on a quasi-compact open subscheme `j : Y ⟶ Spec A` is the
+restriction of the complex of sheaves associated to a bounded-above complex of finite free
+`A`-modules. -/
 private lemma exists_finiteFree_resolution_on_open
     (A : CommRingCat.{u}) {Y : Scheme.{u}} (j : Y ⟶ Spec A)
     [IsOpenImmersion j] [QuasiCompact j] [CompactSpace Y]
@@ -1090,74 +783,99 @@ private lemma exists_finiteFree_resolution_on_open
       P.IsStrictlyLE b ∧ (∀ i, Module.Finite A (P.X i) ∧ Module.Free A (P.X i)) ∧
       Nonempty ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj
         ((tilde.functor A).mapDerivedCategory.obj (DerivedCategory.Q.obj P)) ≅ E) := by
-  classical
-  let EQC : AlgebraicGeometry.QuasicoherentDerivedCategory Y :=
+  obtain ⟨K, ⟨e⟩⟩ := exists_iso_restrict_tilde A j
     ⟨E, AlgebraicGeometry.isQuasicoherentDerived_of_isPseudoCoherent Y E hE⟩
-  obtain ⟨F, ⟨eF⟩⟩ := AlgebraicGeometry.exists_quasicoherentDerived_lift j EQC
-  obtain ⟨K, ⟨eK⟩⟩ := exists_iso_derivedTilde_obj A F
-  let T := (tilde.functor A).mapDerivedCategory
-  let R := (Scheme.Modules.restrictFunctor j).mapDerivedCategory
-  let e : R.obj (T.obj (DerivedCategory.Q.obj K)) ≅ E :=
-    R.mapIso eK ≪≫ ((derivedPullbackIsoRestrict j).app F.obj).symm ≪≫ eF
-  obtain ⟨ι, hι, f, l, hlopen, hfac, hcover⟩ := exists_principal_cover_of_open_immersion j
-  let := hι
-  let := hlopen
-  let g (i : ι) := Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away (f i))))
-  let eg (i : ι) : (Scheme.Modules.restrictFunctor (g i)).mapDerivedCategory ≅
-      R ⋙ (Scheme.Modules.restrictFunctor (l i)).mapDerivedCategory :=
-    mapDerivedCategoryIso (Scheme.Modules.restrictFunctorCongr (hfac i).symm) ≪≫
-      restrictionCompIso (l i) j
+  obtain ⟨ι, _, f, l, _, hfac, hcover⟩ := exists_principal_cover_of_open_immersion j
+  let r (i : ι) := restrictTildeRestrictIso j (f i) (l i) (hfac i)
   have hlocal (i : ι) (m : ℤ) : IsPseudoCoherentFrom
       ((localizationAwayFunctorAux (f i)).obj (DerivedCategory.Q.obj K)) m := by
-    apply isPseudoCoherentFrom_of_tildeDerived (.of (Localization.Away (f i)))
-    have hm : AlgebraicGeometry.RingedSpace.IsPseudoCoherentFrom (X := Y.toRingedSpace) E m := by
-      obtain ⟨L, hL, eL⟩ := hE
-      exact ⟨L, hL m, eL⟩
-    have hj := isPseudoCoherentFrom_of_iso e.symm m hm
-    have hl := isPseudoCoherentFrom_restriction (l i) _ m hj
-    exact isPseudoCoherentFrom_of_iso
-      (((localizationTildeIso A (f i)).symm.app (DerivedCategory.Q.obj K) ≪≫
-        (eg i).app (T.obj (DerivedCategory.Q.obj K))).symm) m hl
+    obtain ⟨L, hL, eL⟩ := hE
+    have hm : AlgebraicGeometry.RingedSpace.IsPseudoCoherentFrom (X := Y.toRingedSpace) E m :=
+      ⟨L, hL m, eL⟩
+    exact isPseudoCoherentFrom_of_tildeDerived (.of (Localization.Away (f i))) _ m
+      ((isPseudoCoherentFrom_restriction (l i) _ m (hm.of_iso e.symm)).of_iso
+        ((r i).app (DerivedCategory.Q.obj K)))
   obtain ⟨b, hb⟩ := exists_uniform_local_homology_bound f (DerivedCategory.Q.obj K) 0
-    (fun i => hlocal i 0)
+    (fun i ↦ hlocal i 0)
   obtain ⟨P, α, hP, hPb, hα⟩ := exists_local_finiteFree_resolution f K b hlocal
-    (fun i n hn => hb i n (le_of_lt hn))
-  let φ := T.map (DerivedCategory.Q.map α)
-  have hφ : IsIso (R.map φ) := by
-    apply isIso_derived_of_restriction_cover (fun i => Spec (.of (Localization.Away (f i))))
-      l hcover
-    intro i
+    (fun i n hn ↦ hb i n hn.le)
+  have hφ : IsIso (((tilde.functor A).mapDerivedCategory ⋙
+      (Scheme.Modules.restrictFunctor j).mapDerivedCategory).map (DerivedCategory.Q.map α)) := by
+    refine isIso_derived_of_restriction_cover (fun i ↦ Spec (.of (Localization.Away (f i))))
+      l hcover _ fun i ↦ (NatIso.isIso_map_iff (r i) (DerivedCategory.Q.map α)).mpr ?_
     have := hα i
-    have hg : IsIso ((Scheme.Modules.restrictFunctor (g i)).mapDerivedCategory.map φ) := by
-      refine (NatIso.isIso_map_iff (localizationTildeIso A (f i))
-        (DerivedCategory.Q.map α)).mpr ?_
-      dsimp
-      exact (Functor.mapIso _ (asIso ((localizationAwayFunctorAux (f i)).map
-        (DerivedCategory.Q.map α)))).isIso_hom
-    exact (NatIso.isIso_map_iff (eg i) φ).mp hg
-  exact ⟨P, b, hPb, hP, ⟨asIso (R.map φ) ≪≫ e⟩⟩
+    exact Functor.map_isIso (tilde.functor (.of (Localization.Away (f i)))).mapDerivedCategory
+      ((localizationAwayFunctorAux (f i)).map (DerivedCategory.Q.map α))
+  exact ⟨P, b, hPb, hP, ⟨asIso (((tilde.functor A).mapDerivedCategory ⋙
+    (Scheme.Modules.restrictFunctor j).mapDerivedCategory).map (DerivedCategory.Q.map α)) ≪≫ e⟩⟩
 
-private lemma exists_finite_free_sheaf_iso_general
-    {R : Type u} [CommRing R] (M : ModuleCat.{u} R)
-    (hfinite : Module.Finite R M) (hfree : Module.Free R M) :
-    ∃ I : Type u, Finite I ∧ Nonempty
-      ((tilde.functor (CommRingCat.of R)).obj M ≅ SheafOfModules.free I) := by
-  classical
-  by_cases hR : Nontrivial R
-  · exact exists_finite_free_sheaf_iso M hfinite hfree
-  · have : Subsingleton R := not_nontrivial_iff_subsingleton.mp hR
-    have : Subsingleton M := Module.subsingleton R M
-    let e : M ≃ₗ[R] (PEmpty.{u + 1} →₀ R) := LinearEquiv.ofSubsingleton _ _
-    exact ⟨PEmpty.{u + 1}, inferInstance,
-      ⟨(tilde.functor (CommRingCat.of R)).mapIso e.toModuleIso ≪≫
-        AlgebraicGeometry.tildeFinsupp PEmpty.{u + 1}⟩⟩
+/-- The sheaf associated to a finite free module is a finite free sheaf. -/
+private lemma exists_finite_free_sheaf_iso
+    {R : CommRingCat.{u}} (M : ModuleCat.{u} R) [Module.Finite R M] [Module.Free R M] :
+    ∃ I : Type u, Finite I ∧ Nonempty ((tilde.functor R).obj M ≅ SheafOfModules.free I) := by
+  exact ⟨Module.Free.ChooseBasisIndex R M, inferInstance,
+    ⟨(tilde.functor R).mapIso (Module.Free.chooseBasis R M).repr.toModuleIso ≪≫
+      AlgebraicGeometry.tildeFinsupp _⟩⟩
+
+/-- For an affine scheme `X`, an open `U` and a complex `F` of `Γ(X, ⊤)`-modules, the restriction to
+`U` of the complex of sheaves on `X` associated to `F`, computed termwise, represents the
+restriction of the object of `D(Spec Γ(X, ⊤))` associated to `F` along `U ⟶ X ≅ Spec Γ(X, ⊤)`. -/
+private noncomputable def restrictModulesTildeIso
+    (X : Scheme.{u}) [IsAffine X] (U : X.Opens) (F : CochainComplex (ModuleCat.{u} Γ(X, ⊤)) ℤ) :
+    DerivedCategory.Q.obj (((RingedSpace.restrictModules X.toRingedSpace U).mapHomologicalComplex
+      (.up ℤ)).obj
+        (((Scheme.Modules.restrictFunctor X.isoSpec.hom).mapHomologicalComplex (.up ℤ)).obj
+          (((tilde.functor Γ(X, ⊤)).mapHomologicalComplex (.up ℤ)).obj F))) ≅
+    (Scheme.Modules.restrictFunctor (U.ι ≫ X.isoSpec.hom)).mapDerivedCategory.obj
+      ((tilde.functor Γ(X, ⊤)).mapDerivedCategory.obj (DerivedCategory.Q.obj F)) :=
+  let RX := Scheme.Modules.restrictFunctor X.isoSpec.hom
+  let RU := Scheme.Modules.restrictFunctor U.ι
+  have : (show OXMod.{u} X.toRingedSpace ⥤
+      OXMod.{u} (X.toRingedSpace.restrict U.isOpenEmbedding) from RU).PreservesZeroMorphisms :=
+    ⟨fun _ _ ↦ by ext V x; rfl⟩
+  DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex
+      (AlgebraicGeometry.RingedSpace.restrictModulesIsoRestrictFunctor X U) (.up ℤ)).app _) ≪≫
+    (RU.mapDerivedCategoryFactors.app _).symm ≪≫
+    RU.mapDerivedCategory.mapIso ((RX.mapDerivedCategoryFactors.app _).symm ≪≫
+      RX.mapDerivedCategory.mapIso
+        ((tilde.functor Γ(X, ⊤)).mapDerivedCategoryFactors.app F).symm) ≪≫
+    ((restrictionCompIso U.ι X.isoSpec.hom).app _).symm
+
+/-- The statement of `exists_boundedAbove_finiteFree_lift` for the standard derived category. -/
+private lemma exists_boundedAbove_finiteFree_lift_standard
+    (X : Scheme.{u}) [IsAffine X] (U : X.Opens) (hU : IsCompact (U : Set X))
+    (E : DerivedCategory (OXMod.{u} (X.toRingedSpace.restrict U.isOpenEmbedding)))
+    (hE : AlgebraicGeometry.RingedSpace.IsPseudoCoherent
+      (X := X.toRingedSpace.restrict U.isOpenEmbedding) E) :
+    ∃ P : CochainComplex (OXMod.{u} X.toRingedSpace) ℤ,
+      (∃ b : ℤ, ∀ i : ℤ, b < i → CategoryTheory.Limits.IsZero (P.X i)) ∧
+      (∀ i : ℤ, ∃ I : Type u, Finite I ∧ Nonempty
+        (P.X i ≅ SheafOfModules.free (R := structureSheafOfRings X.toRingedSpace) I)) ∧
+      Nonempty (DerivedCategory.Q.obj
+        (((RingedSpace.restrictModules X.toRingedSpace U).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj P) ≅ E) := by
+  have : CompactSpace U := isCompact_iff_compactSpace.mp hU
+  have : QuasiCompact U.ι := quasiCompact_opens_ι hU
+  obtain ⟨F, b, hFb, hF, ⟨e⟩⟩ :=
+    exists_finiteFree_resolution_on_open Γ(X, ⊤) (U.ι ≫ X.isoSpec.hom) E hE
+  let RX := Scheme.Modules.restrictFunctor X.isoSpec.hom
+  refine ⟨(RX.mapHomologicalComplex (.up ℤ)).obj
+    (((tilde.functor Γ(X, ⊤)).mapHomologicalComplex (.up ℤ)).obj F), ⟨b, fun i hi ↦ ?_⟩,
+    fun i ↦ ?_, ⟨restrictModulesTildeIso X U F ≪≫ e⟩⟩
+  · exact RX.map_isZero ((tilde.functor _).map_isZero (F.isZero_of_isStrictlyLE b i hi))
+  · obtain ⟨_, _⟩ := hF i
+    obtain ⟨I, hI, ⟨ei⟩⟩ := exists_finite_free_sheaf_iso (F.X i)
+    exact ⟨I, hI, ⟨RX.mapIso ei ≪≫
+      (Scheme.Modules.restrictFunctorIsoPullback X.isoSpec.hom).app _ ≪≫
+      DCAG.AlgebraicGeometry.ProjTwistMono.pullbackObjFreeIso X.isoSpec.hom I⟩⟩
 
 end PseudoCoherentOpenLift
 
 open PseudoCoherentOpenLift
 
-/-- A pseudo-coherent derived object on a quasi-compact open of an affine
-scheme is the restriction of a bounded-above complex of finite free modules. -/
+/-- [Stacks, Tag 08EE]. Let `U` be a quasi-compact open of an affine scheme `X`. Every
+pseudo-coherent object of `D(𝒪_U)` is isomorphic to the restriction of a bounded-above complex of
+finite free `𝒪_X`-modules. -/
 @[stacks 08EE]
 theorem exists_boundedAbove_finiteFree_lift
     (X : Scheme.{u}) [IsAffine X] (U : X.Opens)
@@ -1173,57 +891,14 @@ theorem exists_boundedAbove_finiteFree_lift
       Nonempty (DerivedCategory.Q.obj
         (((RingedSpace.restrictModules X.toRingedSpace U).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj P) ≅ E) := by
-  classical
-  let C := OXMod.{u} (X.toRingedSpace.restrict U.isOpenEmbedding)
-  let hD : HasDerivedCategory.{d} C := inferInstance
-  let hStd : HasDerivedCategory.{u + 1} C :=
-    HasDerivedCategory.standard _
-  let eU := derivedCategoryUniverseEquiv hD hStd
-  let E' := eU.functor.obj E
-  have hE' : AlgebraicGeometry.RingedSpace.IsPseudoCoherent
-      (X := (X.toRingedSpace.restrict U.isOpenEmbedding)) E' := by
-    obtain ⟨K, hK, ⟨e⟩⟩ := hE
-    exact ⟨K, hK, ⟨(derivedCategoryUniverseEquiv_Q_iso hD hStd K).symm ≪≫
-      eU.functor.mapIso e⟩⟩
-  let : CompactSpace U := isCompact_iff_compactSpace.mp hU
-  let : QuasiCompact U.ι := quasiCompact_opens_ι X U hU
-  let j := U.ι ≫ X.isoSpec.hom
-  obtain ⟨F, b, hFb, hFfree, ⟨eF⟩⟩ := exists_finiteFree_resolution_on_open
-    Γ(X, ⊤) j E' hE'
-  let T := tilde.functor Γ(X, ⊤)
-  let RX := Scheme.Modules.restrictFunctor X.isoSpec.hom
-  let RU := Scheme.Modules.restrictFunctor U.ι
-  have : (show OXMod.{u} X.toRingedSpace ⥤
-      OXMod.{u} (X.toRingedSpace.restrict U.isOpenEmbedding) from
-      Scheme.Modules.restrictFunctor U.ι).PreservesZeroMorphisms :=
-    ⟨fun _ _ => by ext V x; rfl⟩
-  let L := (T.mapHomologicalComplex (.up ℤ)).obj F
-  let P := (RX.mapHomologicalComplex (.up ℤ)).obj L
-  have hP : ∀ i, ∃ I : Type u, Finite I ∧ Nonempty
-      (P.X i ≅ SheafOfModules.free (R := structureSheafOfRings X.toRingedSpace) I) := by
-    intro i
-    obtain ⟨I, hI, ⟨ei⟩⟩ := exists_finite_free_sheaf_iso_general
-      (F.X i) (hFfree i).1 (hFfree i).2
-    exact ⟨I, hI, ⟨RX.mapIso ei ≪≫
-      (Scheme.Modules.restrictFunctorIsoPullback X.isoSpec.hom).app _ ≪≫
-      DCAG.AlgebraicGeometry.ProjTwistMono.pullbackObjFreeIso X.isoSpec.hom I⟩⟩
-  let RP := ((RingedSpace.restrictModules X.toRingedSpace U).mapHomologicalComplex
-    (.up ℤ)).obj P
-  let ep : (@DerivedCategory.Q C _ _ hStd).obj RP ≅ E' :=
-    DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex
-      (DCAG.AlgebraicGeometry.PerfectCohomology.restrictModulesIsoRestrict X U)
-        (.up ℤ)).app P) ≪≫
-    (RU.mapDerivedCategoryFactors.app P).symm ≪≫
-    RU.mapDerivedCategory.mapIso (RX.mapDerivedCategoryFactors.app L).symm ≪≫
-    RU.mapDerivedCategory.mapIso
-      (RX.mapDerivedCategory.mapIso (T.mapDerivedCategoryFactors.app F).symm) ≪≫
-    ((restrictionCompIso U.ι X.isoSpec.hom).app
-      (T.mapDerivedCategory.obj (DerivedCategory.Q.obj F))).symm ≪≫ eF
-  refine ⟨P, ⟨b, ?_⟩, hP, ?_⟩
-  · intro i hi
-    exact RX.map_isZero (T.map_isZero (F.isZero_of_isStrictlyLE b i hi))
-  · exact ⟨eU.functor.preimageIso
-      (derivedCategoryUniverseEquiv_Q_iso hD hStd RP ≪≫ ep)⟩
+  let hD : HasDerivedCategory.{d} (OXMod.{u} (X.toRingedSpace.restrict U.isOpenEmbedding)) :=
+    inferInstance
+  let e := DCAG.Perfect.derivedEquivalence hD (HasDerivedCategory.standard _)
+  let q := DCAG.Perfect.derivedEquivalenceCompQIso hD (HasDerivedCategory.standard _)
+  obtain ⟨K, hK, ⟨eK⟩⟩ := hE
+  obtain ⟨P, hb, hP, ⟨eP⟩⟩ := exists_boundedAbove_finiteFree_lift_standard X U hU (e.functor.obj E)
+    ⟨K, hK, ⟨(q.app K).symm ≪≫ e.functor.mapIso eK⟩⟩
+  exact ⟨P, hb, hP, ⟨e.functor.preimageIso (q.app _ ≪≫ eP)⟩⟩
 
 end AlgebraicGeometry
 

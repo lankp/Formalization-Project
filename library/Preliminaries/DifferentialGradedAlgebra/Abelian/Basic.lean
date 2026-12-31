@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DGA/Abelian/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -15,38 +15,21 @@ public import Mathlib.RingTheory.GradedAlgebra.Basic
 public import Preliminaries.CommutativeAlgebra.DirectSum.GradedSubmodule
 import Preliminaries.Tags.EgaSgaAttribute
 
-@[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Differential graded algebras and modules
 
-Fix a commutative ring `R`. A differential graded algebra `(A, d)` over `R` is a `ℤ`-graded
-associative unital `R`-algebra `A = ⊕_n A^n` with an `R`-linear differential `d` of degree `+1`
-such that `d ∘ d = 0` and `d (a b) = d(a) b + (-1)^n a d(b)` for `a ∈ A^n`. A right differential
-graded module over `(A, d)` is a right `A`-module `M = ⊕_n M^n` with `M^n A^m ⊆ M^{n+m}` and an
-`R`-linear differential `d` of degree `+1` such that `d ∘ d = 0` and
-`d (m a) = d(m) a + (-1)^n m d(a)` for `m ∈ M^n`. Its homomorphisms are the right `A`-module
-maps compatible with the gradings and the differentials. This file defines these objects, the
-category `Mod_(A, d)` of right differential graded `A`-modules, and its preadditive structure.
+A differential graded algebra `(A, d)` over a commutative ring `R` is a `ℤ`-graded `R`-algebra
+`A = ⊕_n A^n` with an `R`-linear differential `d` of degree `+1` such that `d ∘ d = 0` and
+`d (a b) = d(a) b + (-1)^n a d(b)` for `a ∈ A^n`. A right differential graded module over `(A, d)`
+is a graded right `A`-module `M = ⊕_n M^n` with an `R`-linear differential of degree `+1` such that
+`d ∘ d = 0` and `d (m a) = d(m) a + (-1)^n m d(a)` for `m ∈ M^n`. With the `A`-linear maps
+compatible with the gradings and the differentials they form a preadditive category.
 
-A right `A`-module is a module over `A.Aᵐᵒᵖ`, the right action of `a` being `MulOpposite.op a •`,
-and the sign `(-1)^n` for `n : ℤ` is `Int.negOnePow n`.
-
-## Main definitions
-
-* `DifferentialGradedAlgebra`: a differential graded algebra over `R`.
-* `DifferentialGradedModule`: a right differential graded module over a differential graded
-  algebra.
-* `DifferentialGradedModule.Hom`: a homomorphism of right differential graded modules, a
-  morphism of the category `Mod_(A, d)`.
-
-## References
-
-* [Stacks Project, Tag 061V](https://stacks.math.columbia.edu/tag/061V)
-* [Stacks Project, Tag 09JI](https://stacks.math.columbia.edu/tag/09JI)
+A right `A`-module is a module over `Aᵐᵒᵖ`: the right action of `a` is `MulOpposite.op a •`.
 -/
+
+@[expose] public section
+
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -83,6 +66,11 @@ attribute [instance] DifferentialGradedAlgebra.ring DifferentialGradedAlgebra.is
   DifferentialGradedAlgebra.gradedAlg
 
 variable {R}
+
+/-- The differential of a differential graded algebra kills the unit. -/
+theorem DifferentialGradedAlgebra.d_one (A : DifferentialGradedAlgebra.{u, v} R) : A.d 1 = 0 := by
+  have h : (1 : A.A) ∈ A.grading 0 := SetLike.one_mem_graded A.grading
+  simpa using A.leibniz 0 0 1 1 h h
 
 /-- A right differential graded module over a differential graded algebra `(A, d)`: an `R`-module
 `M` with an `R`-bilinear right `A`-action, a `ℤ`-grading `M = ⊕_n M^n` by `R`-submodules with
@@ -140,10 +128,23 @@ structure DifferentialGradedModule.Hom (M : DifferentialGradedModule.{u, v, w} A
 
 namespace DifferentialGradedModule
 
+/-- A homomorphism of differential graded modules commutes with the differentials. -/
+theorem Hom.toFun_d_apply {M : DifferentialGradedModule.{u, v, w} A}
+    {N : DifferentialGradedModule.{u, v, w'} A} (f : Hom M N) (x : M.M) :
+    f.toFun (M.d x) = N.d (f.toFun x) :=
+  LinearMap.congr_fun f.map_d x
+
 /-- Membership in a graded piece `M^i` transported along an equality of degrees `i = j`. -/
 theorem mem_grading_congr {M : DifferentialGradedModule.{u, v, w} A} {i j : ℤ} (hij : i = j)
     {z : M.M} (hz : z ∈ M.grading i) : z ∈ M.grading j :=
   hij ▸ hz
+
+/-- The right action of the image of `r : R` in the algebra on a differential graded module is the
+action of `r`. -/
+theorem op_algebraMap_smul (M : DifferentialGradedModule.{u, v, w} A) (r : R) (m : M.M) :
+    MulOpposite.op (algebraMap R A.A r) • m = r • m := by
+  rw [Algebra.algebraMap_eq_smul_one, MulOpposite.op_smul, MulOpposite.op_one]
+  exact smul_one_smul (MulOpposite A.A) r m
 
 /-- The identity homomorphism. -/
 def Hom.id (M : DifferentialGradedModule.{u, v, w} A) : Hom M M where
@@ -175,66 +176,50 @@ instance : Category (DifferentialGradedModule.{u, v, w} A) where
 @[simp] lemma Hom.comp_toFun_apply {M N P : DifferentialGradedModule.{u, v, w} A}
     (f : M ⟶ N) (g : N ⟶ P) (x : M.M) : (f ≫ g).toFun x = g.toFun (f.toFun x) := rfl
 
-end DifferentialGradedModule
+/-- The inverse of an isomorphism of differential graded modules is its left inverse on elements. -/
+theorem iso_inv_hom_apply {X Y : DifferentialGradedModule.{u, v, w} A} (f : X ≅ Y) (x : X.M) :
+    f.inv.toFun (f.hom.toFun x) = x :=
+  LinearMap.congr_fun (congrArg Hom.toFun f.hom_inv_id) x
 
-namespace DifferentialGradedModule
-
-/-- The zero homomorphism. -/
-def Hom.zero (M : DifferentialGradedModule.{u, v, w} A)
-    (N : DifferentialGradedModule.{u, v, w'} A) : Hom M N where
-  toFun := 0
-  map_smul := by intro x a; simp
-  map_grading := by intro n x hx; simp
-  map_d := by ext x; simp
-
-/-- Addition of homomorphisms. -/
-def Hom.add {M : DifferentialGradedModule.{u, v, w} A}
-    {N : DifferentialGradedModule.{u, v, w'} A} (f g : Hom M N) : Hom M N where
-  toFun := f.toFun + g.toFun
-  map_smul := by
-    intro x a
-    simp only [LinearMap.add_apply, f.map_smul, g.map_smul, smul_add]
-  map_grading n x hx := (N.grading n).add_mem (f.map_grading n x hx) (g.map_grading n x hx)
-  map_d := by rw [LinearMap.add_comp, LinearMap.comp_add, f.map_d, g.map_d]
-
-/-- Negation of a homomorphism. -/
-def Hom.neg {M : DifferentialGradedModule.{u, v, w} A}
-    {N : DifferentialGradedModule.{u, v, w'} A} (f : Hom M N) : Hom M N where
-  toFun := -f.toFun
-  map_smul := by
-    intro x a
-    simp only [LinearMap.neg_apply, f.map_smul, smul_neg]
-  map_grading n x hx := (N.grading n).neg_mem (f.map_grading n x hx)
-  map_d := by rw [LinearMap.neg_comp, LinearMap.comp_neg, f.map_d]
-
-/-- The underlying map of the zero homomorphism is zero. -/
-@[simp] lemma Hom.zero_toFun (M : DifferentialGradedModule.{u, v, w} A)
-    (N : DifferentialGradedModule.{u, v, w'} A) :
-    (Hom.zero M N).toFun = 0 := rfl
-
-/-- The underlying map of a sum of homomorphisms is the sum of the underlying maps. -/
-@[simp] lemma Hom.add_toFun {M : DifferentialGradedModule.{u, v, w} A}
-    {N : DifferentialGradedModule.{u, v, w'} A} (f g : Hom M N) :
-    (Hom.add f g).toFun = f.toFun + g.toFun := rfl
-
-/-- The underlying map of the negation of a homomorphism is the negation of the underlying map. -/
-@[simp] lemma Hom.neg_toFun {M : DifferentialGradedModule.{u, v, w} A}
-    {N : DifferentialGradedModule.{u, v, w'} A} (f : Hom M N) :
-    (Hom.neg f).toFun = -f.toFun := rfl
+/-- The inverse of an isomorphism of differential graded modules is its right inverse on elements.
+-/
+theorem iso_hom_inv_apply {X Y : DifferentialGradedModule.{u, v, w} A} (f : X ≅ Y) (y : Y.M) :
+    f.hom.toFun (f.inv.toFun y) = y :=
+  LinearMap.congr_fun (congrArg Hom.toFun f.inv_hom_id) y
 
 /-- The zero homomorphism. -/
 instance instZero (M : DifferentialGradedModule.{u, v, w} A)
-    (N : DifferentialGradedModule.{u, v, w'} A) : Zero (Hom M N) := ⟨Hom.zero M N⟩
+    (N : DifferentialGradedModule.{u, v, w'} A) : Zero (Hom M N) where
+  zero :=
+    { toFun := 0
+      map_smul := by simp
+      map_grading := by simp
+      map_d := by simp }
+
 /-- Addition of homomorphisms. -/
 instance instAdd (M : DifferentialGradedModule.{u, v, w} A)
-    (N : DifferentialGradedModule.{u, v, w'} A) : Add (Hom M N) := ⟨Hom.add⟩
+    (N : DifferentialGradedModule.{u, v, w'} A) : Add (Hom M N) where
+  add f g :=
+    { toFun := f.toFun + g.toFun
+      map_smul := fun x a ↦ by
+        simp only [LinearMap.add_apply, f.map_smul, g.map_smul, smul_add]
+      map_grading := fun n x hx ↦
+        (N.grading n).add_mem (f.map_grading n x hx) (g.map_grading n x hx)
+      map_d := by rw [LinearMap.add_comp, LinearMap.comp_add, f.map_d, g.map_d] }
+
 /-- Negation of homomorphisms. -/
 instance instNeg (M : DifferentialGradedModule.{u, v, w} A)
-    (N : DifferentialGradedModule.{u, v, w'} A) : Neg (Hom M N) := ⟨Hom.neg⟩
+    (N : DifferentialGradedModule.{u, v, w'} A) : Neg (Hom M N) where
+  neg f :=
+    { toFun := -f.toFun
+      map_smul := fun x a ↦ by simp only [LinearMap.neg_apply, f.map_smul, smul_neg]
+      map_grading := fun n x hx ↦ (N.grading n).neg_mem (f.map_grading n x hx)
+      map_d := by rw [LinearMap.neg_comp, LinearMap.comp_neg, f.map_d] }
+
 /-- Subtraction of homomorphisms. -/
 instance instSub (M : DifferentialGradedModule.{u, v, w} A)
-    (N : DifferentialGradedModule.{u, v, w'} A) : Sub (Hom M N) :=
-  ⟨fun f g ↦ Hom.add f (Hom.neg g)⟩
+    (N : DifferentialGradedModule.{u, v, w'} A) : Sub (Hom M N) where
+  sub f g := f + -g
 
 /-- The underlying map of `0` is zero. -/
 @[simp] lemma Hom.hom_zero_toFun (M : DifferentialGradedModule.{u, v, w} A)

@@ -66,8 +66,6 @@ namespace DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] pointTopology
 
@@ -172,7 +170,7 @@ theorem dbCoh_push_structureDerived (x : Representative X) (hx : IsClosedImmersi
     DbCoh X ((push x.hom).obj (structureDerived x.space)) :=
   ⟨Perfectness.dbqc_push_representative_structureDerived hX.2.1 x,
     isPseudoCoherent_of_iso (pushUnitIso x.hom hx).symm
-      (isPseudoCoherent_single_structureSheafPushforward B S hS B.contains_terminal hX x.hom hx)⟩
+      (isPseudoCoherent_single_structureSheafPushforward B S hS hX x.hom hx)⟩
 
 /-! ### Indecomposability -/
 

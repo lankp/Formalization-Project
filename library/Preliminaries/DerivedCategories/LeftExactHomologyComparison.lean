@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/LeftExactHomologyComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -10,18 +11,12 @@ public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOn
 public import Preliminaries.DerivedCategories.RightExactHomologyComparison
 
 /-!
-# The comparison `H^n(F X) ⟶ F(H^n X)` of a left exact functor: exactness and composition
-
-For a left exact additive functor `F` between abelian categories,
-`DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.homologyComparison` is the canonical
-comparison `H^n(F X) ⟶ F(H^n X)`.  This file records that it is an isomorphism when `F` is
-exact, and how it behaves under composition of functors.
+# The map `H^n(F X) ⟶ F(H^n X)` of a left exact functor and composition
 
 ## Main results
 
-* `homologyComparison_comp_of_iso_leftExactHomologyComparison`: for `e : F₁ ⋙ F₂ ≅ F₃`, the
-  comparison of `F₃` is the comparison of `F₂` at `F₁(X)` followed by `F₂` of the comparison
-  of `F₁`.
+* `homologyComparison_comp_of_iso_leftExactHomologyComparison`: for `F₁ ⋙ F₂ ≅ F₃`, the map of `F₃`
+  is the map of `F₂` at `F₁(X)` followed by the image under `F₂` of the map of `F₁`.
 -/
 
 @[expose] public noncomputable section
@@ -39,8 +34,8 @@ variable (F₁ : A ⥤ B) (F₂ : B ⥤ C) (F₃ : A ⥤ C) [F₁.Additive] [F�
   [PreservesFiniteLimits F₁] [PreservesFiniteLimits F₂] [PreservesFiniteLimits F₃]
   (e : F₁ ⋙ F₂ ≅ F₃) (X : CochainComplex A ℤ) (n : ℤ)
 
-/-- For `e : F₁ ⋙ F₂ ≅ F₃`, the cycles comparison of `F₃` at `X`, read through `e`, is the cycles
-comparison of `F₂` at `F₁(X)` followed by `F₂` of the cycles comparison of `F₁` at `X`. -/
+/-- For `e : F₁ ⋙ F₂ ≅ F₃`, the map `Z^n(F₃ X) ⟶ F₃(Z^n X)` is, up to `e`, the one of `F₂` at
+`F₁(X)` followed by the image under `F₂` of the one of `F₁`. -/
 theorem cyclesComparison_comp_of_iso_leftExactHomologyComparison :
     HomologicalComplex.cyclesMap
         (Functor.mapHomologicalComplexCompIsoOfIsoRightExactHomologyComparison F₁ F₂ F₃ e X).hom
@@ -54,12 +49,11 @@ theorem cyclesComparison_comp_of_iso_leftExactHomologyComparison :
   dsimp only [Functor.comp_map] at h
   rw [Category.assoc, Category.assoc, ← F₂.map_comp, cyclesComparison_comp_map_iCycles,
     cyclesComparison_comp_map_iCycles, HomologicalComplex.cyclesMap_i, Category.assoc, ← h,
-    cyclesComparison_comp_map_iCycles_assoc]
-  rfl
+    cyclesComparison_comp_map_iCycles_assoc,
+    Functor.mapHomologicalComplexCompIsoOfIsoRightExactHomologyComparison_hom_f]
 
-/-- **The comparison and composition of left exact functors.**  For `e : F₁ ⋙ F₂ ≅ F₃`, the
-comparison of `F₃` at `X`, read through `e`, is the comparison of `F₂` at `F₁(X)` followed by
-`F₂` of the comparison of `F₁` at `X`. -/
+/-- For `e : F₁ ⋙ F₂ ≅ F₃`, the map `H^n(F₃ X) ⟶ F₃(H^n X)` is, up to `e`, the one of `F₂` at
+`F₁(X)` followed by the image under `F₂` of the one of `F₁`. -/
 theorem homologyComparison_comp_of_iso_leftExactHomologyComparison :
     HomologicalComplex.homologyMap
         (Functor.mapHomologicalComplexCompIsoOfIsoRightExactHomologyComparison F₁ F₂ F₃ e X).hom
@@ -76,8 +70,8 @@ theorem homologyComparison_comp_of_iso_leftExactHomologyComparison :
     homologyπ_comp_homologyComparison_assoc, h]
 
 include e in
-/-- For `e : F₁ ⋙ F₂ ≅ F₃` with the comparison of `F₂` at `F₁(X)` an isomorphism, `F₂` of the
-comparison of `F₁` is an isomorphism exactly when the comparison of `F₃` is. -/
+/-- Let `e : F₁ ⋙ F₂ ≅ F₃`. If `H^n(F₂ F₁ X) ⟶ F₂(H^n(F₁ X))` is an isomorphism, then the image
+under `F₂` of `H^n(F₁ X) ⟶ F₁(H^n X)` is one if and only if `H^n(F₃ X) ⟶ F₃(H^n X)` is. -/
 theorem isIso_map_homologyComparison_iff_leftExactHomologyComparison
     [IsIso (homologyComparison F₂ ((F₁.mapHomologicalComplex (ComplexShape.up ℤ)).obj X) n)] :
     IsIso (F₂.map (homologyComparison F₁ X n)) ↔ IsIso (homologyComparison F₃ X n) := by

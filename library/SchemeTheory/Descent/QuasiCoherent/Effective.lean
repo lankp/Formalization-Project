@@ -2,81 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/QuasiCoherent/Effective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Sites.Fpqc
-public import SchemeTheory.Descent.Sites.Descent.LocallyRepresentableSheaves
 public import SchemeTheory.Descent.QuasiCoherent.DescentData
+public import SchemeTheory.Descent.Sites.Descent.LocallyRepresentableSheaves
 
 /-!
 # Effectivity and full faithfulness for quasi-coherent descent data
 
-Stacks 023T asserts that for an fpqc covering family `f i : X i ⟶ S` every quasi-coherent descent
-datum is effective and the canonical descent functor is fully faithful.  Both halves are
-statements about the *full subcategories on quasi-coherent objects* of the pullback pseudofunctor
-`AlgebraicGeometry.modulePullbackPseudofunctor` and of its categories of descent data, whereas
-Mathlib's descent API — `CategoryTheory.Pseudofunctor.IsPrestack`,
-`CategoryTheory.Pseudofunctor.IsStack`, `CategoryTheory.Pseudofunctor.IsPrestackFor` — speaks
-about a pseudofunctor as a whole.  This file supplies the bridge across those two inclusions of
-full subcategories, in both directions of 023T.
+Descent of quasi-coherent modules along a family `f i : X i ⟶ S` follows from descent of sheaves of
+modules, provided that quasi-coherence descends along the family.
 
 ## Main results
 
-* `CategoryTheory.Pseudofunctor.DescentData.objIso` of
-  `SchemeTheory.Descent.Sites.Descent.LocallyRepresentableSheaves`, imported here: an
-  isomorphism of descent data is an isomorphism in each
-  component.
-* `DCAG.Descent.nonempty_fullyFaithful_canonicalDescentFunctor`: the canonical descent functor
-  on quasi-coherent modules is fully faithful as soon as the composite of the inclusion of the
-  quasi-coherent modules with `CategoryTheory.Pseudofunctor.toDescentData` acts bijectively on
-  morphisms.
-* `DCAG.Descent.nonempty_fullyFaithful_canonicalDescentFunctor_of_fullyFaithful`: the same, from
-  full faithfulness of `CategoryTheory.Pseudofunctor.toDescentData` on all sheaves of modules.
-* `DCAG.Descent.isEffective_of_essImage`: a quasi-coherent descent datum is effective as soon
-  as its underlying datum lies in the essential image of
-  `CategoryTheory.Pseudofunctor.toDescentData` and quasi-coherence descends along the family.
-* `DCAG.Descent.isEffective_of_essSurj`: the same with the essential-image hypothesis supplied
-  by essential surjectivity.
-
-## Implementation notes
-
-The transfer of full faithfulness rests on
-`AlgebraicGeometry.canonicalDescentFunctor_comp_ι`, which says that forgetting quasi-coherence
-turns the canonical descent functor into `ι ⋙ toDescentData`.  Transporting full faithfulness
-along that equality with `CategoryTheory.Functor.FullyFaithful.ofIso` and then descending it from
-the composite with `CategoryTheory.Functor.FullyFaithful.ofCompFaithful` — the inclusion of a full
-subcategory is faithful — gives the conclusion.
-
-The hypotheses are phrased with the composite `ι ⋙ toDescentData`, never with the hom-sets
-`M.obj ⟶ N.obj` of `AlgebraicGeometry.Scheme.Modules`.  This is not cosmetic: the source category
-of `toDescentData` is the `CategoryTheory.Cat`-bundled category
-`modulePullbackPseudofunctor.obj (.mk (op S))`, and identifying its `Category` instance with the
-one on `SheafOfModules S.ringCatSheaf` forces the elaborator to unfold the whole pullback
-adjunction, which does not terminate within the default heartbeat budget.  Inside a composite the
-two categories are identified once, cheaply, at the level of types.
-
-The transfer of effectivity needs one ingredient beyond the essential image: the module produced
-on the base must itself be quasi-coherent.  That is not automatic, so it is a hypothesis — the
-statement that quasi-coherence descends along the family.
-
-## What 023T still needs
-
-The hypotheses here are about quasi-coherent modules only, which is what 023T is about; the
-`CategoryTheory.Pseudofunctor.IsPrestack` and `CategoryTheory.Pseudofunctor.IsStack` conditions
-for `modulePullbackPseudofunctor` are the corresponding assertions for *arbitrary* sheaves of
-modules, and are strictly stronger.  To obtain 023T itself one still has to prove, for an fpqc
-covering family: the bijectivity hypothesis of
-`nonempty_fullyFaithful_canonicalDescentFunctor` (descent of morphisms of quasi-coherent
-sheaves), the essential-image hypothesis of `isEffective_of_essImage`, and the descent of
-quasi-coherence.  The affine case of the underlying mathematics is
-`DCAG.Descent.comonadicPullbackQcoh`; turning it into the single-morphism case of the
-statements here additionally requires the comparison between
-`CategoryTheory.Pseudofunctor.DescentData` and
-`CategoryTheory.Pseudofunctor.DescentDataAsCoalgebra`, which is an open `TODO` of
-`Mathlib/CategoryTheory/Sites/Descent/DescentDataAsCoalgebra.lean`, and the globalization of
-Stacks 023S to a general base needs the Zariski gluing of Stacks 023E.
+* `DCAG.Descent.nonempty_fullyFaithful_canonicalDescentFunctor`: the canonical descent functor is
+  fully faithful if morphisms of quasi-coherent modules descend.
+* `DCAG.Descent.isEffective_of_essImage`: a quasi-coherent descent datum is effective if the
+  underlying descent datum comes from a sheaf of modules and quasi-coherence descends.
 
 ## References
 
@@ -94,14 +39,17 @@ namespace DCAG.Descent
 
 variable {I : Type v} {S : Scheme.{u}} {X : I → Scheme.{u}} {f : ∀ i, X i ⟶ S}
 
-/-- **Full faithfulness of the canonical descent functor, reduced to descent of morphisms.**  If
-pulling back morphisms along the family `f` is a bijection from morphisms of quasi-coherent
-modules on `S` to morphisms of the associated descent data, then the canonical descent functor on
-quasi-coherent modules is fully faithful.
+/-- If a functor is bijective on the morphisms between two objects of a full subcategory, then so is
+its restriction to the full subcategory. -/
+private theorem bijective_ι_comp_map {C D : Type*} [Category C] [Category D]
+    {P : ObjectProperty C} (G : C ⥤ D) (M N : P.FullSubcategory)
+    (h : Function.Bijective (G.map (X := M.obj) (Y := N.obj))) :
+    Function.Bijective ((P.ι ⋙ G).map (X := M) (Y := N)) :=
+  h.comp (P.fullyFaithfulι.map_bijective M N)
 
-This is the transfer of full faithfulness across the two inclusions of full subcategories: the
-quasi-coherent modules inside all sheaves of modules, and the quasi-coherent descent data inside
-all descent data. -/
+/-- If the morphisms between two quasi-coherent modules on `S` are in bijection with the
+morphisms between their descent data relative to `f`, then the canonical descent functor on
+quasi-coherent modules is fully faithful. -/
 theorem nonempty_fullyFaithful_canonicalDescentFunctor
     (h : ∀ M N : (SheafOfModules.isQuasicoherent S.ringCatSheaf).FullSubcategory,
       Function.Bijective
@@ -111,28 +59,26 @@ theorem nonempty_fullyFaithful_canonicalDescentFunctor
   ⟨(((Functor.FullyFaithful.nonempty_iff_map_bijective _).2 h).some.ofIso
     (eqToIso (canonicalDescentFunctor_comp_ι f).symm)).ofCompFaithful⟩
 
-/-- **Full faithfulness of the canonical descent functor, from the pseudofunctor.**  If
-`CategoryTheory.Pseudofunctor.toDescentData` for the family `f` is fully faithful on all sheaves
-of modules, then the canonical descent functor on quasi-coherent modules is fully faithful.
+/-- If the descent functor on all sheaves of modules is bijective on the morphisms between
+quasi-coherent modules, then the canonical descent functor on quasi-coherent modules is fully
+faithful. -/
+theorem nonempty_fullyFaithful_canonicalDescentFunctor_of_bijective
+    (h : ∀ M N : S.Modules, M.IsQuasicoherent → N.IsQuasicoherent →
+      Function.Bijective ((modulePullbackPseudofunctor.toDescentData f).map (X := M) (Y := N))) :
+    Nonempty (canonicalDescentFunctor f).FullyFaithful :=
+  nonempty_fullyFaithful_canonicalDescentFunctor fun M N ↦
+    bijective_ι_comp_map _ M N (h M.obj N.obj M.property N.property)
 
-The hypothesis is Mathlib's `CategoryTheory.Pseudofunctor.IsPrestackFor` for the presieve
-generated by `f`, by `CategoryTheory.Pseudofunctor.isPrestackFor_ofArrows_iff`.  It is strictly
-stronger than what Stacks 023T asserts, since it is about arbitrary sheaves of modules. -/
+/-- If the descent functor on all sheaves of modules is fully faithful, then so is the canonical
+descent functor on quasi-coherent modules. -/
 theorem nonempty_fullyFaithful_canonicalDescentFunctor_of_fullyFaithful
     (h : (modulePullbackPseudofunctor.toDescentData f).FullyFaithful) :
     Nonempty (canonicalDescentFunctor f).FullyFaithful :=
   nonempty_fullyFaithful_canonicalDescentFunctor fun _ _ ↦
     ((SheafOfModules.isQuasicoherent S.ringCatSheaf).fullyFaithfulι.comp h).map_bijective _ _
 
-/-- **Effectivity of a quasi-coherent descent datum, reduced to the essential image.**  A
-quasi-coherent descent datum is effective as soon as the underlying descent datum is isomorphic
-to the one associated to some sheaf of modules on the base, and quasi-coherence descends along
-the family.
-
-The descent of quasi-coherence is a genuine extra hypothesis: the essential image of
-`CategoryTheory.Pseudofunctor.toDescentData` produces a sheaf of modules on `S`, and it has to be
-quasi-coherent before it is a witness for
-`AlgebraicGeometry.QuasicoherentDescentData.IsEffective`. -/
+/-- If quasi-coherence descends along `f`, then a quasi-coherent descent datum is effective as
+soon as the underlying descent datum is isomorphic to that of a sheaf of modules. -/
 theorem isEffective_of_essImage
     (hqc : ∀ M : S.Modules,
       (∀ i, ((Scheme.Modules.pullback (f i)).obj M).IsQuasicoherent) → M.IsQuasicoherent)
@@ -145,10 +91,8 @@ theorem isEffective_of_essImage
       (Pseudofunctor.DescentData.objIso e i).symm (D.property i)
   exact ⟨⟨M, hM⟩, ⟨ObjectProperty.isoMk _ e⟩⟩
 
-/-- **Effectivity of a quasi-coherent descent datum, from essential surjectivity.**  If
-`CategoryTheory.Pseudofunctor.toDescentData` for the family `f` is essentially surjective and
-quasi-coherence descends along `f`, then every quasi-coherent descent datum for `f` is
-effective. -/
+/-- If quasi-coherence descends along `f` and every descent datum for sheaves of modules comes
+from a sheaf of modules, then every quasi-coherent descent datum is effective. -/
 theorem isEffective_of_essSurj
     (hqc : ∀ M : S.Modules,
       (∀ i, ((Scheme.Modules.pullback (f i)).obj M).IsQuasicoherent) → M.IsQuasicoherent)
@@ -157,5 +101,3 @@ theorem isEffective_of_essSurj
   isEffective_of_essImage hqc (Functor.EssSurj.mem_essImage _ _)
 
 end DCAG.Descent
-
-end

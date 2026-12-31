@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Closure/ImmersionImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,38 +10,22 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
 public import SchemeTheory.MorphismsOfSchemes.Closure.SchemeTheoreticallyDense
+public import SchemeTheory.MorphismsOfSchemes.LimitMorphismAt.Dominant
 public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Reduced
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Scheme-theoretic image of an immersion
+# The scheme-theoretic image of an immersion
 
-If an immersion is quasi-compact, or if its source is reduced, then its map to its
-scheme-theoretic image is an open immersion. Its image is both scheme-theoretically and
-topologically dense in the scheme-theoretic image.
+Let `h : Z ⟶ X` be an immersion that is quasi-compact or has a reduced source.
 
 ## Main results
 
-* `AlgebraicGeometry.isOpenImmersion_toImage` identifies the immersion with an open subscheme
-  of its scheme-theoretic image.
-* `AlgebraicGeometry.isSchemeTheoreticallyDense_toImage` gives scheme-theoretic density of
-  that open subscheme.
-* `AlgebraicGeometry.isDominant_toImage` gives its topological density.
-* `AlgebraicGeometry.isSchemeTheoreticallyDominant_toImage_of_quasiCompact`: a quasi-compact
-  morphism is scheme-theoretically dominant onto its scheme-theoretic image.
-
-## Implementation notes
-
-The scheme-theoretic image is `AlgebraicGeometry.Scheme.Hom.image`, and the canonical map to it
-is `AlgebraicGeometry.Scheme.Hom.toImage`. The open subscheme corresponding to this map is
-`AlgebraicGeometry.Scheme.Hom.opensRange`; the canonical isomorphism from the source to this
-open subscheme is supplied by the open-immersion API. The three conclusions of the source lemma
-are stated separately.
-
-`AlgebraicGeometry.isDominant_toImage` carries an `[IsImmersion h]` instance argument that its
-proof does not use; the `unusedArguments` linter reports it. The hypothesis is part of the
-statement of the source lemma and is kept deliberately, so that the three conclusions share one
-set of hypotheses.
+* `AlgebraicGeometry.isOpenImmersion_toImage`: `h` is an open immersion into its scheme-theoretic
+  image.
+* `AlgebraicGeometry.isSchemeTheoreticallyDense_toImage`: its image is scheme-theoretically dense
+  there.
+* `AlgebraicGeometry.isDominant_toImage`: its image is topologically dense there.
 
 ## References
 
@@ -56,7 +40,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism with reduced source is dominant onto its scheme-theoretic image. -/
+/-- The morphism from a reduced scheme to its scheme-theoretic image is dominant. -/
 private instance isDominant_toImage_of_isReduced {Z X : Scheme.{u}} (h : Z ⟶ X)
     [IsReduced Z] : IsDominant h.toImage := by
   refine ⟨?_⟩
@@ -83,22 +67,8 @@ private lemma isOpenImmersion_of_dominant_reduced {Z X : Scheme.{u}} (f : Z ⟶ 
   rw [← hab]
   infer_instance
 
-/-- A quasi-compact morphism is scheme-theoretically dominant onto its scheme-theoretic
-image. -/
-lemma isSchemeTheoreticallyDominant_toImage_of_quasiCompact
-    {Z X : Scheme.{u}} (h : Z ⟶ X) [QuasiCompact h] :
-    IsSchemeTheoreticallyDominant h.toImage := by
-  rw [isSchemeTheoreticallyDominant_iff]
-  refine Scheme.IdealSheafData.ext_of_iSup_eq_top
-    (fun U : X.affineOpens ↦ ⟨h.imageι ⁻¹ᵁ U.1, U.2.preimage h.imageι⟩)
-    (TopologicalSpace.IsOpenCover.comap (iSup_affineOpens_eq_top X) h.imageι.base.hom)
-    fun U ↦ ?_
-  simp only [Scheme.Hom.ker_apply, Scheme.IdealSheafData.ideal_bot, Pi.bot_apply]
-  rw [← RingHom.injective_iff_ker_eq_bot]
-  exact h.toImage_app_injective U
-
-/-- An immersion which is quasi-compact, or has reduced source, is open in its
-scheme-theoretic image. -/
+/-- **Stacks 01RG.** An immersion that is quasi-compact or has a reduced source is an open immersion
+into its scheme-theoretic image. -/
 @[stacks 01RG "open immersion", ega "I 9.5.10" "Y open in closure"]
 lemma isOpenImmersion_toImage {Z X : Scheme.{u}} (h : Z ⟶ X)
     [IsImmersion h] (hq_or_hr : QuasiCompact h ∨ IsReduced Z) :
@@ -107,8 +77,8 @@ lemma isOpenImmersion_toImage {Z X : Scheme.{u}} (h : Z ⟶ X)
   · infer_instance
   · exact isOpenImmersion_of_dominant_reduced h.toImage
 
-/-- The open subscheme corresponding to an immersion in its scheme-theoretic image is
-scheme-theoretically dense. -/
+/-- **Stacks 01RG.** An immersion that is quasi-compact or has a reduced source has
+scheme-theoretically dense image in its scheme-theoretic image. -/
 @[stacks 01RG "scheme-theoretic density"]
 lemma isSchemeTheoreticallyDense_toImage {Z X : Scheme.{u}} (h : Z ⟶ X)
     [IsImmersion h] (hq_or_hr : QuasiCompact h ∨ IsReduced Z) :
@@ -118,7 +88,7 @@ lemma isSchemeTheoreticallyDense_toImage {Z X : Scheme.{u}} (h : Z ⟶ X)
   intro V
   rcases hq_or_hr with _ | _
   · let : IsSchemeTheoreticallyDominant h.toImage :=
-      isSchemeTheoreticallyDominant_toImage_of_quasiCompact h
+      h.isSchemeTheoreticallyDominant_toImage
     let p := pullback.snd h.toImage V.ι
     have hp : IsSchemeTheoreticallyDominant p := by infer_instance
     have hp' : IsSchemeTheoreticallyDominant
@@ -139,7 +109,8 @@ lemma isSchemeTheoreticallyDense_toImage {Z X : Scheme.{u}} (h : Z ⟶ X)
     have : IsReduced V.toScheme := inferInstance
     exact IsSchemeTheoreticallyDominant.of_isDominant _
 
-/-- The image of an immersion is topologically dense in its scheme-theoretic image. -/
+/-- **Stacks 01RG.** An immersion that is quasi-compact or has a reduced source has dense image in
+its scheme-theoretic image. -/
 @[stacks 01RG "topological density", ega "I 9.5.10" "topological density"]
 lemma isDominant_toImage {Z X : Scheme.{u}} (h : Z ⟶ X)
     [IsImmersion h] (hq_or_hr : QuasiCompact h ∨ IsReduced Z) :

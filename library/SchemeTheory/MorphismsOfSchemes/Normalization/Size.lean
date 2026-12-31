@@ -2,10 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Normalization/Size.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.AlgebraicGeometry.Normalization
 public import Preliminaries.SetTheory.Affine
 public import Preliminaries.SetTheory.OpenCover
@@ -14,44 +45,18 @@ public import Preliminaries.SetTheory.Pullback
 /-!
 # The size of a relative normalization
 
-The *size* of a scheme (`AlgebraicGeometry.Scheme.size`, Stacks Section 000H) is the maximum of
-`ℵ₀`, the
-number of its affine opens, and the cardinalities of its rings of sections over affine opens.
-Tag 000R lists the constructions under which a size bound is preserved; the relative
-normalization of Tag 035H is not among them, and this file supplies the missing clause: for a
-quasi-compact quasi-separated morphism `f : X ⟶ Y` of schemes,
-
-`size (f.normalization) ≤ max (size X) (size Y)`.
-
-This is the bound a big site needs in order to contain the relative normalization of a morphism
-of its objects.
+The size of a scheme is the maximum of `ℵ₀`, the number of its affine opens and the cardinalities of
+its rings of sections over affine opens (Stacks 000H). The size of a relative normalization is at
+most the maximum of the sizes of source and target.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.mk_sections_le_size_of_isCompact`: the sections over a
-  quasi-compact open have cardinality at most the size of the scheme.
-* `AlgebraicGeometry.Scheme.Hom.size_normalization_le`: the size bound for the relative
-  normalization.
-
-## Implementation notes
-
-The proof is clause (9)(e) of Tag 000R — a subring of a ring of bounded cardinality — glued
-along clause (6), a small open covering by small opens. The relative normalization is covered
-by the preimages `ν⁻¹(U)` of the affine opens `U` of the target, by Mathlib's
-`AlgebraicGeometry.Scheme.Hom.fromNormalization_preimage`; each such preimage is affine, since
-`ν` is integral, and Mathlib's `AlgebraicGeometry.Scheme.Hom.normalizationObjIso` identifies its
-ring of sections with the integral closure of `Γ(Y, U)` in `Γ(X, f⁻¹U)`, a subring of the
-latter. Quasi-compactness of `f` makes `f⁻¹U` quasi-compact, so the sheaf separation axiom on a
-finite affine covering of it bounds `#Γ(X, f⁻¹U)` by `size X`. The index type of the covering is
-the set of affine opens of `Y`, bounded by `size Y`.
-
-Quasi-compactness of `f` is used only through this bound on `#Γ(X, f⁻¹U)`; it is in any case
-part of the hypotheses under which Mathlib defines the relative normalization at all.
+* `AlgebraicGeometry.Scheme.mk_sections_le_size_of_isCompact`: the sections over a quasi-compact
+  open number at most the size of the scheme.
+* `AlgebraicGeometry.Scheme.Hom.size_normalization_le`: the bound for the relative normalization.
 
 ## References
 
-* [Stacks Project, Section 000H](https://stacks.math.columbia.edu/tag/000H)
-* [Stacks Project, Tag 000Q](https://stacks.math.columbia.edu/tag/000Q)
 * [Stacks Project, Tag 000R](https://stacks.math.columbia.edu/tag/000R)
 * [Stacks Project, Tag 035H](https://stacks.math.columbia.edu/tag/035H)
 -/
@@ -64,9 +69,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The sections of a scheme over a quasi-compact open have cardinality at most the size of the
-scheme: such an open is a finite union of affine opens, and the sheaf separation axiom injects
-its sections into the finite product of the sections over those. -/
+/-- The cardinality of the sections of a scheme over a quasi-compact open is at most the size of the
+scheme. -/
 theorem Scheme.mk_sections_le_size_of_isCompact (T : Scheme.{u}) (U : T.Opens)
     (hU : IsCompact (U : Set T)) : #Γ(T, U) ≤ T.size := by
   obtain ⟨s, hs, heq⟩ := isCompact_iff_finite_and_eq_biUnion_affineOpens.mp hU
@@ -77,14 +81,8 @@ theorem Scheme.mk_sections_le_size_of_isCompact (T : Scheme.{u}) (U : T.Opens)
 
 namespace Scheme.Hom
 
-/-- **The relative normalization does not increase size.** For a quasi-compact quasi-separated
-morphism `f : X ⟶ Y` of schemes, the relative normalization of `Y` in `X` has size at most
-`max (size X) (size Y)`.
-
-The normalization is covered by the preimages of the affine opens `U ⊆ Y` under its integral
-structure morphism; each is affine with ring of sections the integral closure of `Γ(Y, U)` in
-`Γ(X, f⁻¹U)`, hence of cardinality at most `#Γ(X, f⁻¹U) ≤ size X`, and the index type of the
-covering is bounded by `size Y`. -/
+/-- For a quasi-compact and quasi-separated morphism of schemes `f : X ⟶ Y`, the size of the
+relative normalization of `Y` in `X` is at most `max (size X) (size Y)`. -/
 theorem size_normalization_le {X Y : Scheme.{u}} (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f] :
     f.normalization.size ≤ max X.size Y.size := by

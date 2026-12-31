@@ -2,61 +2,79 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjStalkGlobalSections/Stalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
+public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStructureSheaf
 public import SchemeTheory.ConstructionsOfSchemes.GradedLocalization.ModuleMaps
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The stalk of the sheaf associated to a graded module
 
-Let `S` be a commutative ring with a nonnegative grading `𝒮 : ℕ → σ` and let `M` be a
-`ℤ`-graded `S`-module with grading `𝒨`. At a point `x` of `Proj(S)`, corresponding to a
-homogeneous prime `p` not containing the irrelevant ideal, the stalk of the associated sheaf
-`M̃` is canonically the degree-zero part `M₍p₎` of the localization of `M` at `p`.
-
-The identification is `S₍p₎`-linear for the canonical identification
-`AlgebraicGeometry.Proj.stalkIso'` of the stalk of the structure sheaf with `S₍p₎`, and it
-sends the germ of a section to the value of that section at `x`.
+Let `𝒮` be a nonnegatively graded ring, `M` a `ℤ`-graded module and `x` a point of `Proj(S)` with
+homogeneous prime `p`. The stalk of `M̃` at `x` is the degree-zero part `M₍p₎` of the localization
+of `M` at `p` [Stacks, Tag 01M7]. The isomorphism sends the germ of a section to its value at `x`,
+and is linear over the stalk of the structure sheaf.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.degreeZeroModuleAt`: the degree-zero
-  part of the localization of `M` at the homogeneous prime of a point of `Proj(S)`.
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalk`: the stalk
-  of `M̃`, formed as a colimit over the open neighbourhoods of the point.
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafGerm`: the germ at
-  the point of a section of `M̃` over an open neighbourhood.
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalkEquiv`: the
-  canonical additive identification of the stalk with `M₍p₎`.
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalkLinearEquiv`:
-  the same identification, as a linear equivalence over the structure-sheaf stalk.
+* `degreeZeroModuleAt`: the module `M₍p₎`.
+* `associatedModuleSheafStalk`, `associatedModuleSheafGerm`: the stalk of `M̃`, and germs.
+* `associatedModuleSheafStalkEquiv`, `associatedModuleSheafStalkLinearEquiv`: the isomorphism of
+  the stalk with `M₍p₎`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalkEquiv_germ`:
-  the identification sends the germ of a section to the value of the section at the point.
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalkEquiv_germ_smul`:
-  the identification is compatible with the action of germs of the structure sheaf.
+* `associatedModuleSheafStalkEquiv_germ`: a germ goes to the value of the section.
+* `associatedModuleSheafStalkEquiv_germ_smul`: compatibility with germs of the structure sheaf.
 
 ## Implementation notes
 
-The source states the identification as an equality of modules. The degree-zero part is the
-`S₍p₎`-submodule of `LocalizedModule p.primeCompl M` spanned by the fractions `m / s` with
-`m` and `s` homogeneous of the same degree.
-
-The stalk is formed directly as a colimit of the underlying presheaf of abelian groups
-rather than through `TopCat.Presheaf.stalk` on the presheaf of modules: the latter ties the
-universe of the space to the universe of the target category, whereas the associated sheaf is
-a `SheafOfModules.{max u v}` over a space in `Type u`. Surjectivity of the evaluation map
-uses that every element of the degree-zero part is an integer combination of fractions
-`m / s`, each of which is the value at `x` of a section over the standard open `D₊(sf)` for a
-homogeneous `f` of positive degree outside `p`; injectivity uses that two germs with the same
-value at `x` agree on a smaller standard open.
+The stalk is a colimit of abelian groups and not `TopCat.Presheaf.stalk`, whose universe would tie
+the module to the ring.
 
 ## References
 
@@ -86,9 +104,8 @@ variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
 local instance (x : ProjectiveSpectrum.top 𝒮) : x.asHomogeneousIdeal.toIdeal.IsPrime :=
   x.isPrime
 
-/-- The homogeneous degree-zero part of the localization of `M` at a point of `Proj(S)`:
-the `S₍p₎`-submodule spanned by the fractions `m / s` with `m` and `s` homogeneous of the
-same degree. -/
+/-- The degree-zero part of the localization of `M` at a point of `Proj(S)`: the `S₍p₎`-submodule
+spanned by the fractions `m / s` with `m` and `s` homogeneous of the same degree. -/
 noncomputable def degreeZeroModuleAt (x : ProjectiveSpectrum.top 𝒮) :
     letI : Module (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
         (ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) :=
@@ -106,16 +123,15 @@ noncomputable def degreeZeroModuleAt (x : ProjectiveSpectrum.top 𝒮) :
     {z | ∃ (d : ℕ) (m : M) (s : x.asHomogeneousIdeal.toIdeal.primeCompl),
       m ∈ 𝒨 (d : ℤ) ∧ (s : S) ∈ 𝒮 d ∧ z = LocalizedModule.mk m s}
 
-/-- The stalk of the associated module sheaf at a point, formed as a colimit of the
-underlying presheaf of abelian groups so that the universe of the module is independent of
-the universe of the space. -/
+/-- The stalk at a point of the sheaf associated to a graded module, as a colimit of abelian groups.
+-/
 noncomputable def associatedModuleSheafStalk (x : ProjectiveSpectrum.top 𝒮) :
     AddCommGrpCat.{max u v} :=
   CategoryTheory.Limits.colimit
     ((OpenNhds.inclusion x).op ⋙ (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.presheaf)
 
-/-- The germ at `x` of a section of the associated module sheaf over an open neighbourhood
-of `x`. -/
+/-- The germ at `x` of a section of the associated module sheaf over an open neighbourhood of `x`.
+-/
 noncomputable def associatedModuleSheafGerm
     (x : ProjectiveSpectrum.top 𝒮) (U : Opens (ProjectiveSpectrum.top 𝒮))
     (hx : x ∈ U) (s : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj (op U)) :
@@ -124,9 +140,7 @@ noncomputable def associatedModuleSheafGerm
     ((OpenNhds.inclusion x).op ⋙ (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.presheaf)
     (op ⟨U, hx⟩) s
 
-/-- Evaluation at `x` of the sections over the open neighbourhoods of `x`, as a cocone with
-vertex the degree-zero part of the localization at `x`. The local-fraction condition is
-exactly what puts the value at `x` into the degree-zero part. -/
+/-- The values at `x` of the sections over the open neighbourhoods of `x`, as a cocone. -/
 noncomputable def associatedModuleSheafStalkEvalCocone
     (x : ProjectiveSpectrum.top 𝒮) :
     Limits.Cocone ((OpenNhds.inclusion x).op ⋙
@@ -139,8 +153,8 @@ noncomputable def associatedModuleSheafStalkEvalCocone
   refine {
     pt := AddCommGrpCat.of (degreeZeroModuleAt 𝒮 𝒨 x)
     ι := {
-      app := fun U => AddCommGrpCat.ofHom {
-        toFun := fun a => ⟨a.1 ⟨x, U.unop.2⟩, by
+      app := fun U ↦ AddCommGrpCat.ofHom {
+        toFun := fun a ↦ ⟨a.1 ⟨x, U.unop.2⟩, by
           have ha : (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred a.1 := a.property
           obtain ⟨V, hxV, iV, d, m, s, hm, hs, hn, hval⟩ := ha ⟨x, U.unop.2⟩
           have heval : a.1 ⟨x, U.unop.2⟩ =
@@ -158,7 +172,7 @@ noncomputable def associatedModuleSheafStalkEvalCocone
     }
   }
 
-/-- Evaluation at `x`, as an additive map out of the stalk. -/
+/-- The value at `x`, as an additive map out of the stalk. -/
 noncomputable def associatedModuleSheafStalkEval
     (x : ProjectiveSpectrum.top 𝒮) :
     associatedModuleSheafStalk 𝒮 𝒨 x →+ degreeZeroModuleAt 𝒮 𝒨 x :=
@@ -167,7 +181,7 @@ noncomputable def associatedModuleSheafStalkEval
     (associatedModuleSheafStalkEvalCocone 𝒮 𝒨 x)).hom
 
 omit [Decomposition 𝒨] in
-/-- Evaluation of a germ is the value of a representing section at the point. -/
+/-- The value of a germ is the value of the section. -/
 theorem associatedModuleSheafStalkEval_germ
     (x : ProjectiveSpectrum.top 𝒮) (U : Opens (ProjectiveSpectrum.top 𝒮))
     (hx : x ∈ U) (s : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj (op U)) :
@@ -175,16 +189,14 @@ theorem associatedModuleSheafStalkEval_germ
       (associatedModuleSheafGerm 𝒮 𝒨 x U hx s) : degreeZeroModuleAt 𝒮 𝒨 x) :
       ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) =
       ((ProjectiveSpectrum.Proj.associatedModuleSheafSectionsEquiv 𝒮 𝒨 U).toFun s).1 ⟨x, hx⟩ := by
-  have h := congrArg (fun f => f s)
+  have h := congrArg (fun f ↦ f s)
     (Limits.colimit.ι_desc (associatedModuleSheafStalkEvalCocone 𝒮 𝒨 x) (op ⟨U, hx⟩))
   change associatedModuleSheafStalkEval 𝒮 𝒨 x
       (associatedModuleSheafGerm 𝒮 𝒨 x U hx s) = _ at h
   exact congrArg Subtype.val h
 
 omit [Decomposition 𝒨] in
-/-- Every element of the stalk is the germ of a section over some open neighbourhood: the
-colimit computing the stalk is filtered, so its underlying type is the quotient of the
-disjoint union of the section groups. -/
+/-- Every element of the stalk is the germ of a section over some open neighbourhood. -/
 theorem associatedModuleSheafStalk_exists_germ
     (x : ProjectiveSpectrum.top 𝒮) (z : associatedModuleSheafStalk 𝒮 𝒨 x) :
     ∃ (U : Opens (ProjectiveSpectrum.top 𝒮)) (hx : x ∈ U)
@@ -192,36 +204,14 @@ theorem associatedModuleSheafStalk_exists_germ
       associatedModuleSheafGerm 𝒮 𝒨 x U hx s = z := by
   let F := (OpenNhds.inclusion x).op ⋙
     (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.presheaf
-  let c := AddCommGrpCat.FilteredColimits.colimitCocone F
-  let hc := AddCommGrpCat.FilteredColimits.colimitCoconeIsColimit F
-  let eHom : Limits.colimit F ⟶ c.pt := Limits.colimit.desc F c
-  let invHom : c.pt ⟶ Limits.colimit F := hc.desc (Limits.colimit.cocone F)
-  have hcomp : eHom ≫ invHom = 𝟙 (Limits.colimit F) := by
-    apply Limits.colimit.hom_ext
-    intro j
-    calc
-      Limits.colimit.ι F j ≫ eHom ≫ invHom = c.ι.app j ≫ invHom := by
-        rw [← Category.assoc, Limits.colimit.ι_desc]
-      _ = (Limits.colimit.cocone F).ι.app j := hc.fac (Limits.colimit.cocone F) j
-      _ = Limits.colimit.ι F j := rfl
-  let F' := F ⋙ forget₂ AddCommGrpCat AddGrpCat ⋙ forget₂ AddGrpCat AddMonCat
-  let hzM : AddMonCat.FilteredColimits.M F' := eHom z
-  obtain ⟨i, s, hs⟩ := AddMonCat.FilteredColimits.M.mk_surjective F' hzM
-  have hleft : Function.LeftInverse invHom.hom eHom.hom := by
-    intro y
-    simpa using congrArg (fun f => f y) hcomp
-  have hz : Limits.colimit.ι F i s = z := by
-    apply hleft.injective
-    calc
-      eHom (Limits.colimit.ι F i s) = c.ι.app i s := by
-        change (Limits.colimit.ι F i ≫ eHom) s = c.ι.app i s
-        rw [Limits.colimit.ι_desc]
-      _ = eHom z := hs
-  cases i with
-  | op i =>
-    obtain ⟨U, hx⟩ := i
-    exact ⟨U, hx, s,
-      by simpa [F, associatedModuleSheafStalk, associatedModuleSheafGerm] using hz⟩
+  let e := (AddCommGrpCat.FilteredColimits.colimitCoconeIsColimit F).coconePointUniqueUpToIso
+    (Limits.colimit.isColimit F)
+  obtain ⟨U, s, hs⟩ := AddMonCat.FilteredColimits.M.mk_surjective
+    (F ⋙ forget₂ AddCommGrpCat AddGrpCat ⋙ forget₂ AddGrpCat AddMonCat) (e.inv z)
+  refine ⟨U.unop.1, U.unop.2, s, ?_⟩
+  have h := congrArg (fun φ ↦ φ s) (Limits.IsColimit.comp_coconePointUniqueUpToIso_hom
+    (AddCommGrpCat.FilteredColimits.colimitCoconeIsColimit F) (Limits.colimit.isColimit F) U)
+  exact h.symm.trans ((congrArg e.hom hs).trans (e.inv_hom_id_apply z))
 
 omit [Decomposition 𝒨] in
 /-- The germ of a restriction of a section is the germ of the section. -/
@@ -236,57 +226,43 @@ theorem associatedModuleSheafGerm_res (x : ProjectiveSpectrum.top 𝒮)
     (homOfLE i.le : (⟨V, hx⟩ : OpenNhds x) ⟶ ⟨U, i.le hx⟩).op s
 
 omit [Decomposition 𝒨] in
-/-- Two sections with the same value at `x` have the same germ at `x`: their homogeneous
-fractions are proportional near `x`, hence the sections agree on a smaller standard open. -/
+/-- Two sections with the same value at `x` agree on an open neighbourhood of `x`. -/
+private theorem exists_map_eq_map_of_apply_eq (x : ProjectiveSpectrum.top 𝒮)
+    {U V : Opens (ProjectiveSpectrum.top 𝒮)} (hxU : x ∈ U) (hxV : x ∈ V)
+    (s : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj (op U))
+    (t : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj (op V))
+    (hpoint : s.1 ⟨x, hxU⟩ = t.1 ⟨x, hxV⟩) :
+    ∃ (W : Opens (ProjectiveSpectrum.top 𝒮)) (_ : x ∈ W) (i : W ⟶ U) (j : W ⟶ V),
+      (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.presheaf.map i.op s =
+        (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.presheaf.map j.op t := by
+  obtain ⟨Us, hxs, is, -, ms, ss, -, -, hns, hvs⟩ :=
+    (show (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred s.1 from s.2) ⟨x, hxU⟩
+  obtain ⟨Ut, hxt, it, -, mt, st, -, -, hnt, hvt⟩ :=
+    (show (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred t.1 from t.2) ⟨x, hxV⟩
+  obtain ⟨q, hcross⟩ := LocalizedModule.mk_eq.mp
+    ((hvs ⟨x, hxs⟩).symm.trans (hpoint.trans (hvt ⟨x, hxt⟩)))
+  let W := Us ⊓ Ut ⊓ ProjectiveSpectrum.basicOpen 𝒮 (q : S)
+  let iWs : W ⟶ Us := homOfLE (inf_le_left.trans inf_le_left)
+  let iWt : W ⟶ Ut := homOfLE (inf_le_left.trans inf_le_right)
+  refine ⟨W, ⟨⟨hxs, hxt⟩, (ProjectiveSpectrum.mem_basicOpen 𝒮 (q : S) x).2 q.2⟩, iWs ≫ is,
+    iWt ≫ it, Subtype.ext (funext fun y ↦ ?_)⟩
+  refine (hvs (iWs y)).trans (Eq.trans ?_ (hvt (iWt y)).symm)
+  exact LocalizedModule.mk_eq.mpr
+    ⟨⟨(q : S), (ProjectiveSpectrum.mem_basicOpen 𝒮 (q : S) y.1).1 y.2.2⟩, hcross⟩
+
+omit [Decomposition 𝒨] in
+/-- Two sections with the same value at `x` have the same germ at `x`. -/
 theorem associatedModuleSheafGerm_eq_of_apply_eq (x : ProjectiveSpectrum.top 𝒮)
     {U V : Opens (ProjectiveSpectrum.top 𝒮)} (hxU : x ∈ U) (hxV : x ∈ V)
     (s : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj (op U))
     (t : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj (op V))
     (hpoint : s.1 ⟨x, hxU⟩ = t.1 ⟨x, hxV⟩) :
     associatedModuleSheafGerm 𝒮 𝒨 x U hxU s = associatedModuleSheafGerm 𝒮 𝒨 x V hxV t := by
-  let F := (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.presheaf
-  have Hs : (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred s.1 := s.property
-  have Ht : (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred t.1 := t.property
-  obtain ⟨Us, hxs, is, ds, ms, ss, hms, hss, hns, hvs⟩ := Hs ⟨x, hxU⟩
-  obtain ⟨Ut, hxt, it, dt, mt, st, hmt, hst, hnt, hvt⟩ := Ht ⟨x, hxV⟩
-  have hvsx : s.1 ⟨x, hxU⟩ = LocalizedModule.mk ms ⟨ss, hns ⟨x, hxs⟩⟩ := by
-    simpa using hvs ⟨x, hxs⟩
-  have hvtpoint := hvt ⟨x, hxt⟩
-  have hp : t.1 (it ⟨x, hxt⟩) = t.1 ⟨x, hxV⟩ := rfl
-  have hfrac := by
-    simpa only [hvsx, ← hp, hvtpoint] using hpoint
-  obtain ⟨q, hcross⟩ := LocalizedModule.mk_eq.mp hfrac
-  let W := Us ⊓ Ut ⊓ ProjectiveSpectrum.basicOpen 𝒮 (q : S)
-  have hxW : x ∈ W :=
-    ⟨⟨hxs, hxt⟩, (ProjectiveSpectrum.mem_basicOpen 𝒮 (q : S) x).2 q.2⟩
-  let iWs : W ⟶ Us := homOfLE (show W ≤ Us from inf_le_left.trans inf_le_left)
-  let iWt : W ⟶ Ut := homOfLE (show W ≤ Ut from inf_le_left.trans inf_le_right)
-  let iWU : W ⟶ U := iWs ≫ is
-  let iWV : W ⟶ V := iWt ≫ it
-  have hrestr : F.map iWU.op s = F.map iWV.op t := by
-    apply Subtype.ext
-    funext y
-    change s.1 (iWU y) = t.1 (iWV y)
-    have hvsy : s.1 (iWU y) = LocalizedModule.mk ms ⟨ss, hns (iWs y)⟩ := by
-      simpa [iWU, iWs] using hvs (iWs y)
-    have hvty : t.1 (iWV y) = LocalizedModule.mk mt ⟨st, hnt (iWt y)⟩ := by
-      simpa [iWV, iWt] using hvt (iWt y)
-    rw [hvsy, hvty]
-    exact LocalizedModule.mk_eq.mpr
-      ⟨⟨(q : S), (ProjectiveSpectrum.mem_basicOpen 𝒮 (q : S) y.1).1 y.2.2⟩, hcross⟩
-  calc
-    associatedModuleSheafGerm 𝒮 𝒨 x U hxU s =
-        associatedModuleSheafGerm 𝒮 𝒨 x W hxW (F.map iWU.op s) :=
-      (associatedModuleSheafGerm_res 𝒮 𝒨 x iWU hxW s).symm
-    _ = associatedModuleSheafGerm 𝒮 𝒨 x W hxW (F.map iWV.op t) :=
-      congrArg (associatedModuleSheafGerm 𝒮 𝒨 x W hxW) hrestr
-    _ = associatedModuleSheafGerm 𝒮 𝒨 x V hxV t :=
-      associatedModuleSheafGerm_res 𝒮 𝒨 x iWV hxW t
+  obtain ⟨W, hx, i, j, h⟩ := exists_map_eq_map_of_apply_eq 𝒮 𝒨 x hxU hxV s t hpoint
+  rw [← associatedModuleSheafGerm_res 𝒮 𝒨 x i hx s, h, associatedModuleSheafGerm_res]
 
 omit [Decomposition 𝒨] in
-/-- Evaluation at the point is injective on the stalk: two sections with the same value at
-`x` have proportional homogeneous fractions near `x`, hence agree on a smaller standard
-open. -/
+/-- An element of the stalk is determined by its value. -/
 theorem associatedModuleSheafStalkEval_injective
     (x : ProjectiveSpectrum.top 𝒮) :
     Function.Injective (associatedModuleSheafStalkEval 𝒮 𝒨 x) := by
@@ -305,65 +281,65 @@ theorem associatedModuleSheafStalkEval_injective
   rwa [associatedModuleSheafStalkEval_germ 𝒮 𝒨 x U hxU s,
     associatedModuleSheafStalkEval_germ 𝒮 𝒨 x V hxV t] at heval
 
-/-- Multiplying a homogeneous element of degree `d` by a homogeneous ring element of degree `i`
-gives a homogeneous element of degree `i + d`, with degrees as natural numbers. -/
-private theorem smul_mem_graded_natCast {S M σ τ : Type*} [SetLike σ S] [SetLike τ M] [SMul S M]
-    {𝒮 : ℕ → σ} {𝒨 : ℤ → τ} [SetLike.GradedSMul 𝒮 𝒨] {i d : ℕ} {a : S} {m : M}
-    (ha : a ∈ 𝒮 i) (hm : m ∈ 𝒨 (d : ℤ)) : a • m ∈ 𝒨 ((i + d : ℕ) : ℤ) := by
-  simpa only [Nat.cast_add] using
-    (show a • m ∈ 𝒨 ((i : ℤ) + d) from SetLike.GradedSMul.smul_mem ha hm)
+/-- The product of homogeneous elements of degrees `i` and `d` has degree `i + d`. -/
+theorem smul_mem_graded_nat {R : Type*} [CommRing R] {A : Type*} [AddCommGroup A]
+    [Module R A] {σ' α : Type*} [SetLike σ' R] (𝒜 : ℕ → σ')
+    [SetLike α A] (ℳ : ℤ → α) [SetLike.GradedSMul 𝒜 ℳ] {r : R} {a : A} {i d : ℕ}
+    (hr : r ∈ 𝒜 i) (ha : a ∈ ℳ (d : ℤ)) :
+    r • a ∈ ℳ ((i + d : ℕ) : ℤ) := by
+  simpa only [vadd_nat_int, Nat.cast_add] using
+    SetLike.GradedSMul.smul_mem (A := 𝒜) (B := ℳ) hr ha
 
-omit [Decomposition 𝒨] [AddSubgroupClass τ M] in
-/-- The additive subgroup generated by the fractions `m / s`, with `m` and `s` homogeneous of
-the same degree, is stable under the action of `S₍p₎`. -/
-theorem smul_mem_closure_homogeneousFractions (x : ProjectiveSpectrum.top 𝒮)
-    (r : HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
-    {z : ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x}
-    (hz : z ∈ AddSubgroup.closure
-      {z | ∃ (d : ℕ) (m : M) (s : x.asHomogeneousIdeal.toIdeal.primeCompl),
-        m ∈ 𝒨 (d : ℤ) ∧ (s : S) ∈ 𝒮 d ∧ z = LocalizedModule.mk m s}) :
-    letI : Module (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
-        (ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) :=
-      Module.compHom _ (algebraMap
-        (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
-        (Localization x.asHomogeneousIdeal.toIdeal.primeCompl))
-    r • z ∈ AddSubgroup.closure
-      {z | ∃ (d : ℕ) (m : M) (s : x.asHomogeneousIdeal.toIdeal.primeCompl),
-        m ∈ 𝒨 (d : ℤ) ∧ (s : S) ∈ 𝒮 d ∧ z = LocalizedModule.mk m s} := by
+omit [AddSubgroupClass τ M] [Decomposition 𝒨] [SetLike.GradedSMul 𝒮 𝒨] in
+/-- A fraction `m / s` with `m` and `s` homogeneous of the same degree lies in the degree-zero part.
+-/
+theorem mk_mem_degreeZeroModuleAt (x : ProjectiveSpectrum.top 𝒮) (d : ℕ) (m : M)
+    (s : x.asHomogeneousIdeal.toIdeal.primeCompl) (hm : m ∈ 𝒨 (d : ℤ)) (hs : (s : S) ∈ 𝒮 d) :
+    LocalizedModule.mk m s ∈ degreeZeroModuleAt 𝒮 𝒨 x := by
   let : Module (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
       (ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) :=
     Module.compHom _ (algebraMap
       (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
       (Localization x.asHomogeneousIdeal.toIdeal.primeCompl))
-  induction hz using AddSubgroup.closure_induction with
-  | mem z hz =>
-    obtain ⟨d, m, s, hm, hs, rfl⟩ := hz
-    obtain ⟨c, rfl⟩ := HomogeneousLocalization.mk_surjective r
-    have hnum := smul_mem_graded_natCast c.num.2 hm
-    have hden : (c.den : S) * (s : S) ∈ 𝒮 (c.deg + d) :=
-      SetLike.mul_mem_graded c.den.2 hs
-    have hcden : (c.den : S) ∈ x.asHomogeneousIdeal.toIdeal.primeCompl := c.den_mem
-    have hmul : HomogeneousLocalization.mk c • LocalizedModule.mk m s =
-        LocalizedModule.mk ((c.num : S) • m)
-          ⟨(c.den : S) * (s : S),
-            x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hcden s.2⟩ := by
-      change HomogeneousLocalization.val (HomogeneousLocalization.mk c) •
-          LocalizedModule.mk m s = _
-      rw [HomogeneousLocalization.val_mk]
-      exact LocalizedModule.mk_smul_mk _ _ _ _
-    exact AddSubgroup.subset_closure ⟨c.deg + d, (c.num : S) • m,
-      ⟨(c.den : S) * (s : S),
-        x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hcden s.2⟩,
-      hnum, hden, hmul⟩
-  | zero => simp
-  | add z₁ z₂ hz₁ hz₂ ih₁ ih₂ =>
-    simpa only [smul_add] using add_mem ih₁ ih₂
-  | neg z hz ih => simpa only [smul_neg] using neg_mem ih
+  exact Submodule.subset_span ⟨d, m, s, hm, hs, rfl⟩
 
 omit [Decomposition 𝒨] in
-/-- A fraction `m / s`, with `m` and `s` homogeneous of the same degree `d`, is the value at
-`x` of a germ: that of the section `fm / sf` over `D₊(sf)`, for `f` homogeneous of positive
-degree outside the prime of `x`. -/
+/-- Every element of the degree-zero part is a fraction `m / s` with `m` and `s` homogeneous of the
+same degree. -/
+theorem exists_mk_of_mem_degreeZeroModuleAt (x : ProjectiveSpectrum.top 𝒮)
+    {z : ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x}
+    (hz : z ∈ degreeZeroModuleAt 𝒮 𝒨 x) :
+    ∃ (d : ℕ) (m : M) (s : x.asHomogeneousIdeal.toIdeal.primeCompl),
+      m ∈ 𝒨 (d : ℤ) ∧ (s : S) ∈ 𝒮 d ∧ z = LocalizedModule.mk m s := by
+  let : Module (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
+      (ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) :=
+    Module.compHom _ (algebraMap
+      (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
+      (Localization x.asHomogeneousIdeal.toIdeal.primeCompl))
+  induction hz using Submodule.span_induction with
+  | mem z hz => exact hz
+  | zero =>
+      exact ⟨0, 0, 1, zero_mem _, by simpa using SetLike.one_mem_graded 𝒮,
+        (LocalizedModule.zero_mk 1).symm⟩
+  | add z₁ z₂ _ _ h₁ h₂ =>
+      obtain ⟨d₁, m₁, s₁, hm₁, hs₁, rfl⟩ := h₁
+      obtain ⟨d₂, m₂, s₂, hm₂, hs₂, rfl⟩ := h₂
+      refine ⟨d₁ + d₂, (s₂ : S) • m₁ + (s₁ : S) • m₂, s₁ * s₂, ?_,
+        SetLike.mul_mem_graded hs₁ hs₂, LocalizedModule.mk_add_mk⟩
+      have h₁' := smul_mem_graded_nat 𝒮 𝒨 hs₂ hm₁
+      rw [add_comm] at h₁'
+      exact add_mem h₁' (smul_mem_graded_nat 𝒮 𝒨 hs₁ hm₂)
+  | smul a z _ h =>
+      obtain ⟨d, m, s, hm, hs, rfl⟩ := h
+      refine ⟨a.deg + d, a.num • m, ⟨a.den, a.den_mem⟩ * s, ?_,
+        SetLike.mul_mem_graded a.den_mem_deg hs, ?_⟩
+      · exact smul_mem_graded_nat 𝒮 𝒨 a.num_mem_deg hm
+      · change HomogeneousLocalization.val a • LocalizedModule.mk m s = _
+        rw [HomogeneousLocalization.eq_num_div_den, LocalizedModule.mk_smul_mk]
+
+omit [Decomposition 𝒨] in
+/-- A fraction `m / s`, with `m` and `s` homogeneous of the same degree, is the value of an element
+of the stalk. -/
 theorem exists_associatedModuleSheafStalkEval_eq_mk (x : ProjectiveSpectrum.top 𝒮)
     {d : ℕ} {m : M} {s : x.asHomogeneousIdeal.toIdeal.primeCompl}
     (hm : m ∈ 𝒨 (d : ℤ)) (hs : (s : S) ∈ 𝒮 d) :
@@ -371,21 +347,22 @@ theorem exists_associatedModuleSheafStalkEval_eq_mk (x : ProjectiveSpectrum.top 
       ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) = LocalizedModule.mk m s := by
   obtain ⟨e, he, f, hf, hfx⟩ : ∃ (e : ℕ) (_ : 0 < e) (f : S), f ∈ 𝒮 e ∧
       f ∉ x.asHomogeneousIdeal := by
-    by_contra! h
+    by_contra h
+    push Not at h
     exact x.not_irrelevant_le ((HomogeneousIdeal.irrelevant_le 𝒮).mpr h)
   let g : S := (s : S) * f
   have hg : g ∈ 𝒮 (d + e) := SetLike.mul_mem_graded hs hf
   have hgm : f • m ∈ 𝒨 ((d + e : ℕ) : ℤ) := by
-    simpa only [add_comm] using smul_mem_graded_natCast hf hm
+    simpa only [add_comm] using smul_mem_graded_nat 𝒮 𝒨 hf hm
   have hxg : x ∈ ProjectiveSpectrum.basicOpen 𝒮 g :=
     (ProjectiveSpectrum.mem_basicOpen 𝒮 g x).2
       (x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem s.2 hfx)
   let aFun : ∀ y : ProjectiveSpectrum.basicOpen 𝒮 g,
       ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 y.1 :=
-    fun y => LocalizedModule.mk (f • m) ⟨g, y.2⟩
-  have haFun : (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred aFun := fun y =>
-    ⟨ProjectiveSpectrum.basicOpen 𝒮 g, y.2, 𝟙 _, d + e, f • m, g, hgm, hg, fun z => z.2,
-      fun _ => rfl⟩
+    fun y ↦ LocalizedModule.mk (f • m) ⟨g, y.2⟩
+  have haFun : (ProjectiveSpectrum.Proj.locallyModuleFraction 𝒮 𝒨).pred aFun := fun y ↦
+    ⟨ProjectiveSpectrum.basicOpen 𝒮 g, y.2, 𝟙 _, d + e, f • m, g, hgm, hg, fun z ↦ z.2,
+      fun _ ↦ rfl⟩
   let a : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj
       (.op (ProjectiveSpectrum.basicOpen 𝒮 g)) :=
     ⟨aFun, haFun⟩
@@ -396,50 +373,16 @@ theorem exists_associatedModuleSheafStalkEval_eq_mk (x : ProjectiveSpectrum.top 
   exact LocalizedModule.mk_eq.mpr ⟨1, by simp only [smul_smul, Submonoid.smul_def, g]⟩
 
 omit [Decomposition 𝒨] in
-/-- Evaluation at the point is surjective onto the degree-zero part: a fraction `m / s` with
-`m` and `s` homogeneous of degree `d` is the value at `x` of the section `fm / sf` over
-`D₊(sf)`, for `f` homogeneous of positive degree outside the prime of `x`. -/
+/-- Every element of the degree-zero part is the value of an element of the stalk. -/
 theorem associatedModuleSheafStalkEval_surjective
     (x : ProjectiveSpectrum.top 𝒮) :
     Function.Surjective (associatedModuleSheafStalkEval 𝒮 𝒨 x) := by
-  let : Module (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
-      (ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) :=
-    Module.compHom _ (algebraMap
-      (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
-      (Localization x.asHomogeneousIdeal.toIdeal.primeCompl))
-  let H : AddSubgroup (ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) :=
-    AddSubgroup.closure {z | ∃ (d : ℕ) (m : M) (s : x.asHomogeneousIdeal.toIdeal.primeCompl),
-      m ∈ 𝒨 (d : ℤ) ∧ (s : S) ∈ 𝒮 d ∧ z = LocalizedModule.mk m s}
-  let P : Submodule (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
-      (ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) := {
-    carrier := H
-    zero_mem' := H.zero_mem
-    add_mem' := H.add_mem
-    smul_mem' := fun r _ hz => smul_mem_closure_homogeneousFractions 𝒮 𝒨 x r hz
-  }
-  have hle : degreeZeroModuleAt 𝒮 𝒨 x ≤ P :=
-    Submodule.span_le.2 fun _ hz => AddSubgroup.subset_closure hz
-  have hHsurj : ∀ z : ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x, z ∈ H →
-      ∃ a, associatedModuleSheafStalkEval 𝒮 𝒨 x a = z := by
-    intro z hzP
-    induction hzP using AddSubgroup.closure_induction with
-    | mem z hz =>
-      obtain ⟨d, m, s, hm, hs, rfl⟩ := hz
-      exact exists_associatedModuleSheafStalkEval_eq_mk 𝒮 𝒨 x hm hs
-    | zero => exact ⟨0, by simp⟩
-    | add z₁ z₂ hz₁ hz₂ ih₁ ih₂ =>
-      obtain ⟨a, ha⟩ := ih₁
-      obtain ⟨b, hb⟩ := ih₂
-      exact ⟨a + b, by simp [ha, hb]⟩
-    | neg z hz ih =>
-      obtain ⟨a, ha⟩ := ih
-      exact ⟨-a, by simp [ha]⟩
   intro z
-  obtain ⟨a, ha⟩ := hHsurj z (hle z.property)
-  exact ⟨a, Subtype.ext ha⟩
+  obtain ⟨d, m, s, hm, hs, hz⟩ := exists_mk_of_mem_degreeZeroModuleAt 𝒮 𝒨 x z.2
+  obtain ⟨a, ha⟩ := exists_associatedModuleSheafStalkEval_eq_mk 𝒮 𝒨 x hm hs
+  exact ⟨a, Subtype.ext (ha.trans hz.symm)⟩
 
-/-- The canonical identification of the stalk of the sheaf associated to `M` with the
-degree-zero localization of `M` at a point of `Proj(S)`. -/
+/-- The stalk of the sheaf associated to `M` is the degree-zero localization of `M` at the point. -/
 @[ega "II 2.5.5"]
 noncomputable def associatedModuleSheafStalkEquiv
     (x : ProjectiveSpectrum.top 𝒮) :
@@ -449,8 +392,8 @@ noncomputable def associatedModuleSheafStalkEquiv
     ⟨associatedModuleSheafStalkEval_injective 𝒮 𝒨 x,
       associatedModuleSheafStalkEval_surjective 𝒮 𝒨 x⟩
 
-/-- The action of the structure-sheaf stalk on the stalk of the associated module sheaf,
-transported from the degree-zero prime localization of the module. -/
+/-- The action of the structure-sheaf stalk on the stalk of the associated module sheaf, transported
+from the degree-zero prime localization of the module. -/
 noncomputable instance associatedModuleSheafStalkModule
     (x : ProjectiveSpectrum.top 𝒮) :
     Module ((ProjectiveSpectrum.Proj.structureSheaf 𝒮).presheaf.stalk x)
@@ -460,8 +403,8 @@ noncomputable instance associatedModuleSheafStalkModule
     (associatedModuleSheafStalkEquiv 𝒮 𝒨 x).module _
   exact Module.compHom _ (Proj.stalkIso' 𝒮 x).toRingHom
 
-/-- The canonical `S₍p₎`-linear identification of the stalk of `M̃` with the degree-zero
-localization at `p`, taken through the structure-sheaf stalk isomorphism. -/
+/-- The isomorphism of the stalk of `M̃` with the degree-zero localization, linear over the stalk of
+the structure sheaf. -/
 noncomputable def associatedModuleSheafStalkLinearEquiv
     (x : ProjectiveSpectrum.top 𝒮) :
     letI : Module ((ProjectiveSpectrum.Proj.structureSheaf 𝒮).presheaf.stalk x)
@@ -484,7 +427,7 @@ noncomputable def associatedModuleSheafStalkLinearEquiv
       simp }
 
 omit [Decomposition 𝒨] in
-/-- The stalk identification sends a germ to the value of its section at the point. -/
+/-- The isomorphism sends a germ to the value of its section at the point. -/
 theorem associatedModuleSheafStalkEquiv_germ
     (x : ProjectiveSpectrum.top 𝒮) (U : Opens (ProjectiveSpectrum.top 𝒮))
     (hx : x ∈ U) (s : (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.obj (op U)) :
@@ -495,8 +438,8 @@ theorem associatedModuleSheafStalkEquiv_germ
   associatedModuleSheafStalkEval_germ 𝒮 𝒨 x U hx s
 
 omit [Decomposition 𝒨] in
-/-- The stalk identification respects scalar multiplication by germs of sections of the
-structure sheaf, through the canonical ring-stalk identification. -/
+/-- The isomorphism is compatible with multiplication by germs of sections of the structure sheaf.
+-/
 theorem associatedModuleSheafStalkEquiv_germ_smul
     (x : ProjectiveSpectrum.top 𝒮) (U : Opens (ProjectiveSpectrum.top 𝒮))
     (hx : x ∈ U)

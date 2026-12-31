@@ -2,15 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffineBaseChangeCompCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedBaseChangeComp
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedPushforward
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineQuasicoherentDerivedEquivalence
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapMate
 
 /-!
 # The base change map of affine representables through the ring comparison
@@ -34,9 +37,6 @@ open CategoryTheory
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -69,6 +69,7 @@ private theorem isIso_representedAffineTransportUnit_of_isAffine {U' U : BigFppf
     (isAffineHom_of_isAffineSpace B S hS _ (isAffineSpace_yoneda B S hS U' inferInstance)
       (isAffineSpace_yoneda B S hS U inferInstance)) M
 
+open RingTheory.TorIndependence in
 include w₀ in
 /-- **The base change map of affine representables is the ring comparison.**  The composite of
 Stacks 0DKH at `Φ_A M`, `Φ_{A'} M'` and the map induced by `φ : M ⊗ᴸ_A A' ⟶ M'` is invertible
@@ -94,46 +95,32 @@ theorem isIso_representedAffineBaseChangeComp_iff
         (ModuleCat.restrictScalars
             (representedAffineCommRingCatHom B S hS f₀').hom).mapDerivedCategory.map
           φ) := by
-  refine (exists_isUnit_representedAffinePath B S hS f₀ g₀ f₀' g₀' w₀).elim fun c hch => ?_
-  have hc := hch.1
-  have hpath := hch.2
+  refine (exists_isUnit_representedAffinePath B S hS f₀ g₀ f₀' g₀' w₀).elim fun c ⟨hc, hpath⟩ ↦ ?_
   have := isIso_representedAffineTransportUnit_of_isAffine B S hS f₀ M
   have := isIso_representedAffineTransportUnit_of_isAffine B S hS f₀' M'
   have : (representedAffineToposDerivedAssociated B S hS V').ReflectsIsomorphisms :=
     (representedAffineDerivedAdjunction B S hS V').fullyFaithfulLOfIsIsoUnit.reflectsIsomorphisms
   refine (DCAG.CategoryTheory.BaseChange.isIso_map_comp_iff_of_central
-    (RingTheory.TorIndependence.totalDerivedExtensionScalarsAdjunction
-      (representedAffineCommRingCatHom B S hS f₀).hom)
-    (RingTheory.TorIndependence.totalDerivedExtensionScalarsAdjunction
-      (representedAffineCommRingCatHom B S hS f₀').hom)
-    (RingTheory.TorIndependence.totalDerivedExtensionScalarsCompOfEq
-      (representedAffineCommRingCatHom B S hS g₀).hom
-      (representedAffineCommRingCatHom B S hS f₀').hom
-      (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom
+    (totalDerivedExtensionScalarsAdjunction (representedAffineCommRingCatHom B S hS f₀).hom)
+    (totalDerivedExtensionScalarsAdjunction (representedAffineCommRingCatHom B S hS f₀').hom)
+    (RingTheory.TorIndependence.totalDerivedExtensionScalarsCompOfEq _ _ _
       (representedAffineRingHom_comp B S hS f₀' g₀).symm)
-    (RingTheory.TorIndependence.totalDerivedExtensionScalarsCompOfEq
-      (representedAffineCommRingCatHom B S hS f₀).hom
-      (representedAffineCommRingCatHom B S hS g₀').hom
-      (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom
+    (RingTheory.TorIndependence.totalDerivedExtensionScalarsCompOfEq _ _ _
       (representedAffineRingHom_square B S hS f₀ g₀ f₀' g₀' w₀))
     (smallEtaleDerivedModuleAdjunction B S hS (representedSpaceMap B S hS f₀))
     (smallEtaleDerivedModuleAdjunction B S hS (representedSpaceMap B S hS f₀'))
     (smallEtaleDerivedModulePullbackCompIso B S hS (representedSpaceMap B S hS f₀')
       (representedSpaceMap B S hS g₀))
-    (smallEtaleDerivedModulePullbackSquareIso B S hS (representedSpaceMap B S hS f₀)
-      (representedSpaceMap B S hS g₀) (representedSpaceMap B S hS f₀')
-      (representedSpaceMap B S hS g₀') (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀))
-    (representedAffineToposDerivedAssociated B S hS V)
-    (representedAffineToposDerivedAssociated B S hS U)
-    (representedAffineToposDerivedAssociated B S hS V')
-    (representedAffineToposDerivedAssociated B S hS U')
+    (smallEtaleDerivedModulePullbackSquareIso B S hS _ _ _ _
+      (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀))
+    _ _ _ _
     (representedAffineToposDerivedBaseChangeIso B S hS f₀)
     (representedAffineToposDerivedBaseChangeIso B S hS f₀')
     (representedAffineToposDerivedBaseChangeIso B S hS g₀)
     (representedAffineToposDerivedBaseChangeIso B S hS g₀') (unitCentralIso c hc)
     (DCAG.CategoryTheory.BaseChange.hhex_of_comp_eq (t := unitCentralIso c hc)
       (h := representedAffineToposDerivedBaseChange_compat_of_path B S hS f₀ g₀ f₀' g₀' w₀ c hc
-        (NatTrans.ext (funext fun M => (hpath M).trans rfl)))) φ).trans ?_
+        (NatTrans.ext (funext fun M ↦ (hpath M).trans rfl)))) φ).trans ?_
   rw [RingTheory.TorIndependence.ringHomSquareComparison_app_eq_map _ _ _ _ _
     (representedAffineRingHom_square B S hS f₀ g₀ f₀' g₀' w₀)
     (representedAffineRingHom_comp B S hS f₀' g₀).symm]

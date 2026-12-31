@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpaceModuli/OverBase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -11,42 +12,20 @@ public import SchemeTheory.ConstructionsOfSchemes.ProjectiveFromSections.Morphis
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The morphism `φ_{(L, (s₀, …, sₙ))}` to `ℙⁿ_S` and its characterisation
+# The coordinates of projective space over a scheme
 
-Let `S` be a scheme and `Y` a scheme over `S`, let `L` be an invertible `𝒪_Y`-module and let
-`s₀, …, sₙ` be global sections of `L` generating it. Section 27.13 of the Stacks project
-(Tag 01ND) writes
-
-`φ_{(L, (s₀, …, sₙ))} : Y ⟶ ℙⁿ_S`
-
-for the morphism over `S` combining the morphism `Y ⟶ ℙⁿ_ℤ` attached to the pair by Tag 01NE with
-the structure morphism `Y ⟶ S`, and characterises it as the unique `S`-morphism such that
-`L ≅ φ^* 𝒪_{ℙⁿ_S}(1)` and `sᵢ = φ^* Tᵢ`.
-
-The morphism is `DCAG.ProjectiveFromSections.toProjectiveSpaceOver`. This file proves the
-characterisation.
+The projective space `ℙⁿ_S` over a scheme `S` has the invertible sheaf `𝒪(1)` with the generating
+sections `T₀, …, Tₙ`, the inverse images of those of `ℙⁿ` over `ℤ`.
 
 ## Main definitions
 
-* `DCAG.ProjectiveSpaceModuli.projectiveSpaceCoordSection`: the homogeneous coordinate `Tᵢ` as
-  a global section of `𝒪_{ℙⁿ_S}(1)`.
-* `DCAG.ProjectiveSpaceModuli.universalTupleOver`: the pair `(𝒪_{ℙⁿ_S}(1), (T₀, …, Tₙ))` on
-  `ℙⁿ_S`.
+* `DCAG.ProjectiveSpaceModuli.projectiveSpaceCoordSection`: the section `Tᵢ` of `𝒪(1)`.
+* `DCAG.ProjectiveSpaceModuli.universalTupleOver`: the pair `(𝒪(1), (T₀, …, Tₙ))` on `ℙⁿ_S`.
 
-## Implementation notes
+## Main results
 
-`ℙⁿ_S` is the fibre product `S ×_ℤ ℙⁿ_ℤ` (`AlgebraicGeometry.projectiveSpaceOver`, Tag 01NF), and
-`𝒪_{ℙⁿ_S}(1)` is the pullback of `𝒪(1)` on `ℙⁿ_ℤ` along the projection
-(`DCAG.AmpleProjectiveImmersion.projectiveSpaceTwistingSheaf`); the coordinate `Tᵢ` on `ℙⁿ_S`
-is the pullback of the degree-one section `ψ(Tᵢ)` of `𝒪(1)` on `ℙⁿ_ℤ` (Tag 01NR). Under the
-identification of `ℙⁿ_S` with the relative Proj of `𝒪_S[T₀, …, Tₙ]` of Tag 01O3, which is
-compatible with the twisting sheaves, these are the sheaf and the sections the source refers to.
-
-The proof reduces to the integral model: a morphism to the fibre product is determined by its two
-projections, the pair pulled back along `g` is the tautological pair of `g` followed by the
-projection (`DCAG.ProjectiveSpaceModuli.pointsOfHom_comp`), and the bijection of Tag 01NE
-(`DCAG.ProjectiveSpaceModuli.pointsEquiv`) sends the class of `(L, s)` back to the glued morphism
-`DCAG.ProjectiveFromSections.toProjectiveSpaceAtUniverse`, which it pins on every chart.
+* `DCAG.ProjectiveSpaceModuli.pointsEquiv_symm_mk'`: the morphism to `ℙⁿ` that corresponds to a pair
+  is the one glued from the ratios.
 
 ## References
 
@@ -64,20 +43,18 @@ universe u
 
 namespace DCAG.ProjectiveSpaceModuli
 
-/-- **The homogeneous coordinate `Tᵢ` as a global section of `𝒪_{ℙⁿ_S}(1)`**: the pullback along
-`ℙⁿ_S ⟶ ℙⁿ_ℤ` of the degree-one section `Tᵢ` of `𝒪(1)` on the integral model. -/
+/-- The coordinate `Tᵢ` as a global section of `𝒪(1)` on `ℙⁿ_S`. -/
 def projectiveSpaceCoordSection (n : ℕ) (S : Scheme.{u}) (i : Fin (n + 1)) :
     Γ(projectiveSpaceTwistingSheaf n S, ⊤) :=
   pullbackCoordSection.{u} (projectiveSpaceOver.toIntegralAtUniverse n S) i
 
-/-- **The pair `(𝒪_{ℙⁿ_S}(1), (T₀, …, Tₙ))` on `ℙⁿ_S`**: the tautological pair of the projection
-`ℙⁿ_S ⟶ ℙⁿ_ℤ`. -/
+/-- The pair `(𝒪(1), (T₀, …, Tₙ))` on `ℙⁿ_S`. -/
 def universalTupleOver (n : ℕ) (S : Scheme.{u}) : GeneratingTuple (projectiveSpaceOver n S) n :=
   tautological (projectiveSpaceOver.toIntegralAtUniverse n S)
 
 variable {X S : Scheme.{u}} {n : ℕ}
 
-/-- The pair `(L, (s₀, …, sₙ))` as a `DCAG.ProjectiveSpaceModuli.GeneratingTuple`. -/
+/-- The pair given by an invertible sheaf with generating sections. -/
 abbrev GeneratingTuple.mk' (L : X.Modules) [DCAG.Ample.IsInvertibleModule X L]
     (s : Fin (n + 1) → Γ(L, ⊤)) (hs : GeneratesStalks s) : GeneratingTuple X n :=
   ⟨L, inferInstance, s, hs⟩
@@ -85,11 +62,11 @@ abbrev GeneratingTuple.mk' (L : X.Modules) [DCAG.Ample.IsInvertibleModule X L]
 variable {L : X.Modules} [DCAG.Ample.IsInvertibleModule X L]
   (s : Fin (n + 1) → Γ(L, ⊤)) (hs : GeneratesStalks s)
 
-/-- The morphism `X ⟶ ℙⁿ_ℤ` classifying `(L, (s₀, …, sₙ))` under the bijection of Tag 01NE is the
-glued morphism `DCAG.ProjectiveFromSections.toProjectiveSpaceAtUniverse`. -/
+/-- The morphism that corresponds to the class of `(L, (s₀, …, sₙ))` is the one glued from the
+ratios `s_k / s_i`. -/
 theorem pointsEquiv_symm_mk' :
     (pointsEquiv X n).symm ⟦GeneratingTuple.mk' L s hs⟧ = toProjectiveSpaceAtUniverse s hs :=
-  pointsEquiv_symm_eq fun i => ι_toProjectiveSpaceAtUniverse s hs i
+  pointsEquiv_symm_eq fun i ↦ ι_toProjectiveSpaceAtUniverse s hs i
 
 end DCAG.ProjectiveSpaceModuli
 

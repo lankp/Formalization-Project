@@ -1,64 +1,47 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativelyPerfectProperPushforwardBaseChange.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.Descent.FlatBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.MoreMorphisms.PerfectMorphism.PerfectDirectImageLocallySmall
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.LocallySmall
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.OneStepReduction
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.OpenCover
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectBaseOpen
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectOpenLocality
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekAffineComparison.OpenImmersion
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentPushforwardLocallySmall
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectNoetherianModel
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectProperPushforwardNoetherian
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.TorIndependentBaseChange
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectProperPushforward
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.TorIndependentBaseChangeIsIso
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorIndependentBaseChange
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonTransport
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.LimitsOfSchemes.EventualLimitProperties.ClosedImmersion
 
 /-!
 # Perfectness of the derived direct image of a relatively perfect object
 
 Let `f : X ⟶ S` be flat, proper and of finite presentation and `E` an `S`-perfect object of
-`D(𝒪_X)`. Then `Rf_*E` is perfect and its formation commutes with base change
-([Stacks, Tag 0DJT]). The perfectness is reduced to a Noetherian base: over an affine base, `f`
-and `E` come from a Noetherian model, over which `Rf_*` of the model is perfect, and its formation
-commutes with base change ([Stacks, Tag 08IB]).
+`D(𝒪_X)`. Then `Rf_*E` is perfect and its formation commutes with base change ([Stacks, Tag 0DJT]).
+Over an affine base, `f` and `E` come from a Noetherian model, whose derived direct image is
+perfect and commutes with base change ([Stacks, Tag 08IB]).
 
 ## Main results
 
-* `isPerfect_derivedPushforward_of_isPerfectRelativeTo_of_flat`: its perfectness clause.
-* `isPerfect_derivedPushforward_iff_standard`: perfectness of `Rf_*E` does not depend on the
-  model of the derived categories.
+* `isPerfect_derivedPushforward_iff_standard`: perfectness of `Rf_*E` does not depend on the choice
+  of the derived categories.
 
-All are in the namespace `DCAG.AlgebraicGeometry.RelativelyPerfectProperPushforward`.
+## References
 
-## Implementation notes
-
-Relative perfectness and the Noetherian model are read at the standard model (as in
-`AlgebraicGeometry.exists_isPerfectRelativeTo_noetherianModel`), the base change map at the
-locally small model; the private steps below move between the two through
-`isPerfect_derivedPushforward_iff_standard` and
-`DCAG.DerivedModel.derivedPullbackModelIso`. The base change input is the invertibility
-of `DCAG.Duality.quasiCoherentDerivedBaseChange` along the flat Noetherian model
-([Stacks, Tag 08IB] at the locally small model); the base change clause of the tag is
-[Stacks, Tag 08IB] at the standard model,
-`AlgebraicGeometry.isIso_derivedBaseChangeMap_of_torIndependent`.
+* [Stacks Project, Tag 08IB](https://stacks.math.columbia.edu/tag/08IB)
+* [Stacks Project, Tag 0DJT](https://stacks.math.columbia.edu/tag/0DJT)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
@@ -68,9 +51,7 @@ namespace DCAG.AlgebraicGeometry.RelativelyPerfectProperPushforward
 
 open DCAG.Cohomology.PerfectComplexes DCAG.Cohomology.PerfectComplexTriangles
 
-/-- **Perfectness of `Rf_*E` does not depend on the model.** `Rf_*` at the standard model and at
-the locally small model of an object `E` are both represented by `f_*I` for a K-injective
-resolution `I` of a complex representing `E`. -/
+/-- Perfectness of `Rf_*E` does not depend on the choice of the derived categories. -/
 theorem isPerfect_derivedPushforward_iff_standard {X S : Scheme.{u}} (f : X ⟶ S)
     (E : DerivedCategory X.Modules) :
     @IsPerfect S.toRingedSpace (HasDerivedCategory.standard S.Modules)
@@ -90,11 +71,11 @@ theorem isPerfect_derivedPushforward_iff_standard {X S : Scheme.{u}} (f : X ⟶ 
   let eLS := (DCAG.Duality.derivedPushforward f).mapIso
       (eQ.symm ≪≫ ((DerivedCategory.quotientCompQhIso X.Modules).app K).symm) ≪≫
     DCAG.Duality.derivedPushforwardObjIso f s hI hs
-  exact ⟨fun h => isPerfect_of_iso eLS.symm
+  exact ⟨fun h ↦ isPerfect_of_iso eLS.symm
       (isPerfect_Q_transfer (HasDerivedCategory.standard S.Modules)
         (Scheme.Modules.hasDerivedCategory S) _
         (@isPerfect_of_iso S.toRingedSpace (HasDerivedCategory.standard S.Modules) _ _ eStd h)),
-    fun h => @isPerfect_of_iso S.toRingedSpace (HasDerivedCategory.standard S.Modules) _ _ eStd.symm
+    fun h ↦ @isPerfect_of_iso S.toRingedSpace (HasDerivedCategory.standard S.Modules) _ _ eStd.symm
       (isPerfect_Q_transfer (Scheme.Modules.hasDerivedCategory S)
         (HasDerivedCategory.standard S.Modules) _ (isPerfect_of_iso eLS h))⟩
 
@@ -104,7 +85,7 @@ open DCAG.Duality
 
 /-- Perfectness of `Rf'_*E'` passes to `Rf_*E` for `E ≅ L(g')^*E'` along a cartesian square of
 quasi-compact quasi-separated schemes with `f'` flat: the base change map is invertible there
-([Stacks, Tag 08IB]). -/
+[Stacks, Tag 08IB]. -/
 private theorem isPerfect_derivedPushforward_of_baseChange {X S X' S' : Scheme.{u}}
     (f : X ⟶ S) (f' : X' ⟶ S') (g : S ⟶ S') (g' : X ⟶ X') (sq : IsPullback g' f f' g)
     [CompactSpace S] [CompactSpace S'] [QuasiSeparatedSpace S']
@@ -140,7 +121,7 @@ private theorem isPerfect_derivedPushforward_of_isAffineOpen {X S : Scheme.{u}} 
         ((OpenImmersion.derivedRestrict (f ⁻¹ᵁ W).ι).obj E))) :
     IsPerfect (X := S.toRingedSpace) ((derivedPushforward f).obj E) := by
   refine DCAG.Duality.OpenImmersion.isPerfect_of_forall_exists_isPerfect_derivedRestrict _
-    fun y => ?_
+    fun y ↦ ?_
   obtain ⟨W₀, hW, hyW, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.mp S.isBasis_affineOpens)
     (show y ∈ (⊤ : S.Opens) from trivial)
   let W : S.Opens := W₀
@@ -191,11 +172,11 @@ private theorem isPerfect_derivedPushforward_of_isAffine_aux {X S : Scheme.{u}} 
   have : QuasiSeparated g' := MorphismProperty.of_isPullback sq.flip inferInstance
   exact (isPerfect_derivedPushforward_iff_standard f E).2
     (isPerfect_derivedPushforward_of_baseChange f f' g g' sq E E'
-      (fun i => (PerfectApproximation.isQuasicoherent_homology_standard_iff E' i).1
+      (fun i ↦ (PerfectApproximation.isQuasicoherent_homology_standard_iff E' i).1
         (isQuasicoherentDerived_of_isPseudoCoherent X' E' hE'.1 i))
       ((isPerfect_derivedPushforward_iff_standard f' E').1
-        (isPerfect_derivedPushforward_of_isPerfectRelativeTo_of_isNoetherian f'
-          (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _) (fun _ => rfl) E'
+        (isPerfect_derivedPushforward_of_isPerfectRelativeTo f'
+          (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _) (fun _ ↦ rfl) E'
           hE'))
       (((DCAG.DerivedModel.derivedPullbackModelIso g'.toLRSHom.toShHom).app E').symm ≪≫
         (DCAG.Injectives.grothendieckModelEquiv X.Modules).functor.mapIso e))
@@ -210,7 +191,7 @@ private theorem isPerfect_derivedPushforward_aux {X S : Scheme.{u}} (f : X ⟶ S
       (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _) E) :
     IsPerfect (X := S.toRingedSpace) ((derivedPushforwardModules f).obj E) := by
   refine (isPerfect_derivedPushforward_iff_standard f E).2
-    (isPerfect_derivedPushforward_of_isAffineOpen f E fun W hW => ?_)
+    (isPerfect_derivedPushforward_of_isAffineOpen f E fun W hW ↦ ?_)
   have : IsAffine W.toScheme := hW
   let ι := (f ⁻¹ᵁ W).ι
   have hpb := (isPullback_morphismRestrict f W).flip
@@ -228,14 +209,11 @@ private theorem isPerfect_derivedPushforward_aux {X S : Scheme.{u}} (f : X ⟶ S
   exact isPerfect_derivedPushforward_of_iso_standard (f ∣_ W)
     (derivedRestrictIsoStandardPullback ι E) (isPerfect_derivedPushforward_of_isAffine_aux _ EW hEW)
 
-/-- **The perfectness clause of [Stacks, Tag 0DJT].** Let `f : X ⟶ S` be flat, proper and of
-finite presentation and let `E ∈ D(𝒪_X)` be `S`-perfect. Then `Rf_*E` is a perfect object of
-`D(𝒪_S)`. -/
+/-- The perfectness clause of [Stacks, Tag 0DJT]. Let `f : X ⟶ S` be flat, proper and of finite
+presentation and let `E ∈ D(𝒪_X)` be `S`-perfect. Then `Rf_*E` is a perfect object of `D(𝒪_S)`. -/
 alias isPerfect_derivedPushforward_of_isPerfectRelativeTo_of_flat :=
   isPerfect_derivedPushforward_aux
 
 end Affine
 
 end DCAG.AlgebraicGeometry.RelativelyPerfectProperPushforward
-
-end

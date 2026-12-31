@@ -2,64 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/RelativeMayerVietoris/LongExactSequence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.Exact
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
+public import Preliminaries.CohomologyOfSheaves.MayerVietoris.RestrictionCoverShortExact
+public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.OpenImmersionPullback
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
 public import Preliminaries.DerivedCategories.DerivedFunctorLongExact
 public import Preliminaries.DerivedCategories.RightDerivedBiprod
-public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.OpenImmersionPullback
-public import Preliminaries.CohomologyOfSheaves.MayerVietoris.RestrictionCoverShortExact
-public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
-public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
-public import Preliminaries.DerivedCategories.HigherDirectImage.RightDerivedPlus
-public import Preliminaries.CohomologyOfSheaves.MayerVietorisHgroup.Basic
-public import Preliminaries.DerivedCategories.ShortComplex.MapHomologyPi
-public import Mathlib.CategoryTheory.Abelian.RightDerived
-public import Preliminaries.CohomologyOfSheaves.ModuleComparison.SectionsOverAnOpen
+public import Preliminaries.SheavesOnSpaces.Functors.Module.EnoughInjectives
+public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.CohomologyOfSheaves.MayerVietorisHgroup.Basic
+import Preliminaries.DerivedCategories.HigherDirectImage.RightDerivedPlus
+import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RingedSpaceDifferentials
 
 /-!
-# Relative Mayer--Vietoris
+# The relative Mayer–Vietoris sequence
 
-Let `f : X ⟶ Y` be a morphism of ringed spaces and let `iU : U ⟶ X`, `iV : V ⟶ X` be open
-immersions whose images cover `X`, with `iW : W ⟶ X` an open immersion cutting out their
-intersection. Writing `a = iU ≫ f`, `b = iV ≫ f` and `c = iW ≫ f`, Stacks 01EC asserts that
-for every `𝒪_X`-module `ℱ` the higher direct images fit into a long exact sequence
+Let `f : X ⟶ Y` be a morphism of ringed spaces and `X = U ∪ V` an open cover.  Write `a`, `b`, `c`
+for the restrictions of `f` to `U`, `V`, `U ∩ V`.  For an `𝒪_X`-module `ℱ` there is a long exact
+sequence
 
-`0 ⟶ f_*ℱ ⟶ a_*(ℱ|_U) ⊕ b_*(ℱ|_V) ⟶ c_*(ℱ|_{U ∩ V}) ⟶ R¹f_*ℱ ⟶ ⋯`
+`0 ⟶ f_*ℱ ⟶ a_*(ℱ|_U) ⊕ b_*(ℱ|_V) ⟶ c_*(ℱ|_{U ∩ V}) ⟶ R¹f_*ℱ ⟶ ⋯`,
 
-functorially in `ℱ`. This file proves this for the `ℕ`-indexed higher direct images, and for
-the `ℤ`-indexed higher direct images obtained from the bounded below derived functor of
-pushforward, and constructs the `ℕ`-indexed sequence explicitly, with its degree-zero maps
-identified.
+functorial in `ℱ`.  The open subspaces are given by open immersions into `X`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.RelativeMayerVietoris.MorphismPairExact`: exactness of two consecutive
-  morphisms.
-* `DCAG.Cohomology.RelativeMayerVietoris.RelativeMayerVietorisSequence`: the three natural
-  maps in every degree and the exactness assertions which join them into a long exact
-  sequence.
-* `DCAG.Cohomology.RelativeMayerVietoris.higherDirectImagePlus`: the `ℤ`-indexed higher
-  direct image `R ⁿ f_*`, obtained from the bounded below derived functor of pushforward.
-* `DCAG.Cohomology.RelativeMayerVietoris.RelativeMayerVietorisSequencePlus`: the
-  `ℤ`-indexed form of `RelativeMayerVietorisSequence`.
-* `DCAG.Cohomology.RelativeMayerVietoris.relativeMayerVietorisSequence`: the relative
-  Mayer--Vietoris sequence of a cover by two open immersions.
+* `RelativeMayerVietorisSequence`: the natural maps of such a sequence, with their exactness.
+* `relativeMayerVietorisSequence`: the sequence of a cover by two open immersions.
+* `RelativeMayerVietorisSequencePlus`: the same for the higher direct images indexed by the
+  integers.
 
 ## Main results
 
-* `DCAG.Cohomology.RelativeMayerVietoris.relativeMayerVietoris`: the functorial relative
-  Mayer--Vietoris sequence exists.
-* `DCAG.Cohomology.RelativeMayerVietoris.relativeMayerVietorisPlus`: the same for the
-  `ℤ`-indexed higher direct images.
+* `relativeMayerVietoris`, `relativeMayerVietorisPlus`: these sequences exist.
 
 ## References
 
 * [Stacks Project, Tag 01EC](https://stacks.math.columbia.edu/tag/01EC)
-* [Stacks Project, Tag 05TD](https://stacks.math.columbia.edu/tag/05TD)
 -/
 
 @[expose] public noncomputable section
@@ -79,31 +68,30 @@ namespace DCAG.Cohomology.RelativeMayerVietoris
 
 /-- The `n`-th higher direct image along a morphism of ringed spaces. -/
 @[stacks 0715 "definition of R^i f_*"]
-public noncomputable abbrev higherDirectImage {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) (n : ℕ) :
+abbrev higherDirectImage {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) (n : ℕ) :
     SheafOfModules (structureSheafRing X) ⥤ SheafOfModules (structureSheafRing Y) :=
   (modulePushforward f).rightDerived n
 
 /-- Higher direct image after restricting a module along an open immersion. -/
-public noncomputable abbrev restrictedHigherDirectImage
+abbrev restrictedHigherDirectImage
     {X Y U : RingedSpace.{u, u}} (f : X ⟶ Y) (i : U ⟶ X) (n : ℕ) :
     SheafOfModules (structureSheafRing X) ⥤ SheafOfModules (structureSheafRing Y) :=
   modulePullback i ⋙ higherDirectImage (i ≫ f) n
 
 /-- Two consecutive morphisms are exact if they form an exact short complex. -/
-public def MorphismPairExact {C : Type*} [Category C] [HasZeroMorphisms C]
+def MorphismPairExact {C : Type*} [Category C] [HasZeroMorphisms C]
     {A B D : C} (p : A ⟶ B) (q : B ⟶ D) : Prop :=
   ∃ h : p ≫ q = 0, (ShortComplex.mk p q h).Exact
 
-/-- Exactness of a pair of morphisms is invariant under conjugating by isomorphisms. -/
-public theorem morphismPairExact_conjugate
+/-- Exactness of a pair of morphisms is invariant under isomorphisms of the three objects. -/
+theorem morphismPairExact_conj
     {C : Type*} [Category C] [HasZeroMorphisms C]
     {A B D A' B' D' : C} {p : A ⟶ B} {q : B ⟶ D}
-    (eA : A' ≅ A) (eB : B' ≅ B) (eD : D' ≅ D)
-    (h : MorphismPairExact p q) :
-    MorphismPairExact (eA.hom ≫ p ≫ eB.inv) (eB.hom ≫ q ≫ eD.inv) := by
+    (eA : A ≅ A') (eB : B ≅ B') (eD : D ≅ D') (h : MorphismPairExact p q) :
+    MorphismPairExact (eA.inv ≫ p ≫ eB.hom) (eB.inv ≫ q ≫ eD.hom) := by
   obtain ⟨hpq, hexact⟩ := h
   exact ⟨by simp [reassoc_of% hpq], ShortComplex.exact_of_iso
-    (ShortComplex.isoMk eA.symm eB.symm eD.symm (by simp) (by simp)) hexact⟩
+    (ShortComplex.isoMk eA eB eD (by simp) (by simp)) hexact⟩
 
 section Statement
 
@@ -112,7 +100,7 @@ attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
 /-- A functorial relative Mayer--Vietoris long exact sequence.  Its maps in degree `n` are
 `R^n f_* → R^n a_*|_U ⊕ R^n b_*|_V → R^n c_*|_{U∩V} → R^(n+1) f_*`.  The three exactness
 fields state exactness at every term of this repeating pattern. -/
-public structure RelativeMayerVietorisSequence
+structure RelativeMayerVietorisSequence
     {X Y U V W : RingedSpace.{u, u}} (f : X ⟶ Y)
     (iU : U ⟶ X) (iV : V ⟶ X) (iW : W ⟶ X) where
   /-- Restriction from `X` to the two members of the cover. -/
@@ -143,7 +131,7 @@ end Statement
 /-! ### Right derivation along a natural isomorphism -/
 
 /-- Right derived functors of isomorphic functors are isomorphic. -/
-public noncomputable def rightDerivedMapIso {C D : Type*} [Category C] [Category D]
+def rightDerivedMapIso {C D : Type*} [Category C] [Category D]
     [Abelian C] [HasInjectiveResolutions C] [Abelian D]
     {G₁ G₂ : C ⥤ D} [G₁.Additive] [G₂.Additive] (e : G₁ ≅ G₂) (n : ℕ) :
     G₁.rightDerived n ≅ G₂.rightDerived n where
@@ -161,12 +149,12 @@ section Complex
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 /-- Restriction to an open subset `U` of `X`, pushed forward to `Y`. -/
-public noncomputable abbrev restrictedPushforwardOpen (U : Opens X.carrier) :
+abbrev restrictedPushforwardOpen (U : Opens X.carrier) :
     SheafOfModules (structureSheafRing X) ⥤ SheafOfModules (structureSheafRing Y) :=
   restrictPush (structureSheafRing X) U ⋙ modulePushforward f
 
 /-- Restriction of a direct image to an open subset of the source. -/
-public noncomputable def pushforwardCoverUnit (U : Opens X.carrier) :
+def pushforwardCoverUnit (U : Opens X.carrier) :
     modulePushforward f ⟶ restrictedPushforwardOpen f U where
   app M := (modulePushforward f).map
     ((ExtensionByZeroModules.jStarAdjunction U (structureSheafRing X)).unit.app M)
@@ -177,7 +165,7 @@ public noncomputable def pushforwardCoverUnit (U : Opens X.carrier) :
       ((ExtensionByZeroModules.jStarAdjunction U (structureSheafRing X)).unit.naturality g)
 
 /-- Further restriction of a direct image, from an open subset `U` to a smaller one `T`. -/
-public noncomputable def pushforwardCoverTransition (T U : Opens X.carrier) (hTU : T ≤ U) :
+def pushforwardCoverTransition (T U : Opens X.carrier) (hTU : T ≤ U) :
     restrictedPushforwardOpen f U ⟶ restrictedPushforwardOpen f T where
   app M := (modulePushforward f).map
     ((restrictPushTransition (structureSheafRing X) T U hTU).app M)
@@ -196,30 +184,30 @@ variable (U V : Opens X.carrier)
 
 /-- The first map of the Mayer--Vietoris short complex of functors: restriction of a direct
 image to the two members of the cover. -/
-public noncomputable def pushforwardToCover :
+def pushforwardToCover :
     modulePushforward f ⟶
       restrictedPushforwardOpen f U ⊞ restrictedPushforwardOpen f V :=
   biprod.lift (pushforwardCoverUnit f U) (pushforwardCoverUnit f V)
 
 /-- The second map of the Mayer--Vietoris short complex of functors: the difference of the two
 further restrictions to the intersection. -/
-public noncomputable def pushforwardToIntersection :
+def pushforwardToIntersection :
     restrictedPushforwardOpen f U ⊞ restrictedPushforwardOpen f V ⟶
       restrictedPushforwardOpen f (U ⊓ V) :=
   biprod.desc (pushforwardCoverTransition f (U ⊓ V) U inf_le_left)
     (-pushforwardCoverTransition f (U ⊓ V) V inf_le_right)
 
 /-- The two maps of the Mayer--Vietoris short complex of functors compose to zero. -/
-public theorem pushforwardToCover_comp_toIntersection :
+theorem pushforwardToCover_comp_toIntersection :
     pushforwardToCover f U V ≫ pushforwardToIntersection f U V = 0 := by
   dsimp only [pushforwardToCover, pushforwardToIntersection]
   rw [biprod.lift_desc, Preadditive.comp_neg]
-  refine NatTrans.ext (funext fun M => ?_)
+  refine NatTrans.ext (funext fun M ↦ ?_)
   have key : ∀ (T : Opens X.carrier) (hT : U ⊓ V ≤ T),
       (pushforwardCoverUnit f T ≫ pushforwardCoverTransition f (U ⊓ V) T hT).app M =
       (modulePushforward f).map
         ((ExtensionByZeroModules.jStarAdjunction (U ⊓ V) (structureSheafRing X)).unit.app M) :=
-    fun T hT => by
+    fun T hT ↦ by
       change (modulePushforward f).map _ ≫ (modulePushforward f).map _ = _
       rw [← Functor.map_comp]
       exact congrArg (modulePushforward f).map
@@ -229,74 +217,63 @@ public theorem pushforwardToCover_comp_toIntersection :
     key V inf_le_right,
     add_neg_cancel]
 
-/-- The Mayer--Vietoris short complex of functors is short exact at every injective
-module. -/
-public theorem pushforward_shortExact_on_injectives (hUV : U ⊔ V = ⊤)
+/-- The middle terms of the two short complexes at a module: `f_*` commutes with the biproduct. -/
+private def pushforwardCoverIso (M : SheafOfModules (structureSheafRing X)) :
+    (modulePushforward f).obj ((restrictPush (structureSheafRing X) U).obj M ⊞
+        (restrictPush (structureSheafRing X) V).obj M) ≅
+      (restrictedPushforwardOpen f U ⊞ restrictedPushforwardOpen f V).obj M :=
+  (modulePushforward f).mapBiprod _ _ ≪≫
+    (evalBiprodIso (restrictedPushforwardOpen f U) (restrictedPushforwardOpen f V) M).symm
+
+private theorem map_restrictionCoverFirst_app (M : SheafOfModules (structureSheafRing X)) :
+    (modulePushforward f).map ((restrictionCoverFirst (structureSheafRing X) U V).app M) ≫
+      (pushforwardCoverIso f U V M).hom = (pushforwardToCover f U V).app M := by
+  have h₁ : (modulePushforward f).map ((restrictionCoverFirst (structureSheafRing X) U V).app M) ≫
+      ((modulePushforward f).mapBiprod _ _).hom =
+        biprod.lift ((pushforwardCoverUnit f U).app M) ((pushforwardCoverUnit f V).app M) :=
+    biprod.map_lift_mapBiprod _ _ _ _ _
+  have h₂ : (pushforwardToCover f U V).app M ≫
+      (evalBiprodIso (restrictedPushforwardOpen f U) (restrictedPushforwardOpen f V) M).hom =
+        biprod.lift ((pushforwardCoverUnit f U).app M) ((pushforwardCoverUnit f V).app M) :=
+    evalBiprodIso_hom_lift _ _ M
+  exact (Category.assoc _ _ _).symm.trans ((Iso.comp_inv_eq _).2 (h₁.trans h₂.symm))
+
+private theorem pushforwardCoverIso_hom_comp (M : SheafOfModules (structureSheafRing X)) :
+    (pushforwardCoverIso f U V M).hom ≫ (pushforwardToIntersection f U V).app M =
+      (modulePushforward f).map ((restrictionCoverSecond (structureSheafRing X) U V).app M) := by
+  let O := structureSheafRing X
+  have h₁ : (evalBiprodIso (restrictedPushforwardOpen f U) (restrictedPushforwardOpen f V) M).inv ≫
+      (pushforwardToIntersection f U V).app M =
+        biprod.desc
+          ((modulePushforward f).map ((restrictPushTransition O (U ⊓ V) U inf_le_left).app M))
+          (-(modulePushforward f).map ((restrictPushTransition O (U ⊓ V) V inf_le_right).app M)) :=
+    evalBiprodIso_inv_desc _ _ M
+  refine (Category.assoc _ _ _).trans ((congrArg _ h₁).trans ?_)
+  rw [← Functor.map_neg]
+  exact biprod.mapBiprod_hom_desc _ _ _ _ _
+
+/-- The Mayer--Vietoris short complex of functors is short exact at every injective module: there
+the short exact sequence of the cover splits. -/
+theorem pushforward_shortExact_on_injectives (hUV : U ⊔ V = ⊤)
     (I : SheafOfModules (structureSheafRing X)) (hI : Injective I) :
     (NatTrans.appShortComplex (pushforwardToCover f U V)
       (pushforwardToIntersection f U V)
       (pushforwardToCover_comp_toIntersection f U V) I).ShortExact := by
   let O := structureSheafRing X
-  let Gf := modulePushforward f
   let S : ShortComplex (SheafOfModules O) :=
-    ShortComplex.mk ((restrictionCoverFirst O U V).app I)
-      ((restrictionCoverSecond O U V).app I)
+    ShortComplex.mk ((restrictionCoverFirst O U V).app I) ((restrictionCoverSecond O U V).app I)
       (NatTrans.congr_app (restrictionCoverFirst_comp_second O U V) I)
   have hS : S.ShortExact := restrictionCoverShortExact_object O U V hUV I
-  have hmono : Mono S.f := hS.mono_f
-  let r : S.X₂ ⟶ S.X₁ := Injective.factorThru (𝟙 S.X₁) S.f
-  have hr : S.f ≫ r = 𝟙 S.X₁ := Injective.comp_factorThru (𝟙 S.X₁) S.f
-  let sp : S.Splitting :=
-    ShortComplex.Splitting.ofExactOfRetraction S hS.exact r hr hS.epi_g
-  have hmapped : (S.map Gf).ShortExact :=
-    { mono_f := (sp.map Gf).mono_f
-      epi_g := (sp.map Gf).epi_g
-      exact := (sp.map Gf).exact }
-  let α : (S.map Gf).X₂ ≅
-      (restrictedPushforwardOpen f U ⊞ restrictedPushforwardOpen f V).obj I :=
-    Gf.mapBiprod ((restrictPush O U).obj I) ((restrictPush O V).obj I) ≪≫
-      (evalBiprodIso (restrictedPushforwardOpen f U)
-        (restrictedPushforwardOpen f V) I).symm
-  let ev := evalBiprodIso (restrictedPushforwardOpen f U)
-    (restrictedPushforwardOpen f V) I
-  let mb := Gf.mapBiprod ((restrictPush O U).obj I) ((restrictPush O V).obj I)
-  have h1 : Gf.map ((restrictionCoverFirst O U V).app I) ≫ mb.hom =
-      biprod.lift ((pushforwardCoverUnit f U).app I)
-        ((pushforwardCoverUnit f V).app I) :=
-    biprod.map_lift_mapBiprod Gf _ _ _ _
-  have h2 : (pushforwardToCover f U V).app I ≫ ev.hom =
-      biprod.lift ((pushforwardCoverUnit f U).app I)
-        ((pushforwardCoverUnit f V).app I) :=
-    evalBiprodIso_hom_lift _ _ I
-  have hcomm₁₂ : Gf.map ((restrictionCoverFirst O U V).app I) ≫ α.hom =
-      (pushforwardToCover f U V).app I :=
-    calc Gf.map ((restrictionCoverFirst O U V).app I) ≫ α.hom
-        = (Gf.map ((restrictionCoverFirst O U V).app I) ≫ mb.hom) ≫ ev.inv :=
-          (Category.assoc _ _ _).symm
-      _ = ((pushforwardToCover f U V).app I ≫ ev.hom) ≫ ev.inv := by rw [h1, h2]
-      _ = (pushforwardToCover f U V).app I := by simp
-  have h3 : ev.inv ≫ (pushforwardToIntersection f U V).app I =
-      biprod.desc (Gf.map ((restrictPushTransition O (U ⊓ V) U inf_le_left).app I))
-        (-Gf.map ((restrictPushTransition O (U ⊓ V) V inf_le_right).app I)) :=
-    evalBiprodIso_inv_desc _ _ I
-  have h4 : mb.hom ≫
-      biprod.desc (Gf.map ((restrictPushTransition O (U ⊓ V) U inf_le_left).app I))
-        (-Gf.map ((restrictPushTransition O (U ⊓ V) V inf_le_right).app I)) =
-      Gf.map ((restrictionCoverSecond O U V).app I) := by
-    rw [← Gf.map_neg]
-    exact biprod.mapBiprod_hom_desc Gf _ _ _ _
-  have hcomm₂₃ : α.hom ≫ (pushforwardToIntersection f U V).app I =
-      Gf.map ((restrictionCoverSecond O U V).app I) :=
-    (Category.assoc mb.hom ev.inv _).trans
-      ((congrArg (fun t => mb.hom ≫ t) h3).trans h4)
-  have e : (S.map Gf) ≅
-      NatTrans.appShortComplex (pushforwardToCover f U V)
-        (pushforwardToIntersection f U V)
-        (pushforwardToCover_comp_toIntersection f U V) I :=
-    ShortComplex.isoMk (Iso.refl _) α (Iso.refl _)
-      ((Category.id_comp _).trans hcomm₁₂.symm)
-      (hcomm₂₃.trans (Category.comp_id _).symm)
-  exact ShortComplex.shortExact_of_iso e hmapped
+  have := hS.mono_f
+  have hr : S.f ≫ Injective.factorThru (𝟙 I) S.f = 𝟙 I := Injective.comp_factorThru (𝟙 I) S.f
+  have hmap : (S.map (modulePushforward f)).ShortExact :=
+    ((ShortComplex.Splitting.ofExactOfRetraction S hS.exact _ hr hS.epi_g).map _).shortExact
+  have e : S.map (modulePushforward f) ≅ NatTrans.appShortComplex (pushforwardToCover f U V)
+      (pushforwardToIntersection f U V) (pushforwardToCover_comp_toIntersection f U V) I :=
+    ShortComplex.isoMk (Iso.refl _) (pushforwardCoverIso f U V I) (Iso.refl _)
+      ((Category.id_comp _).trans (map_restrictionCoverFirst_app f U V I).symm)
+      ((pushforwardCoverIso_hom_comp f U V I).trans (Category.comp_id _).symm)
+  exact ShortComplex.shortExact_of_iso e hmap
 
 end
 
@@ -310,7 +287,7 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 /-- The pushed-forward restriction to the image of an open immersion is the
 pullback-pushforward composite attached to the open immersion. -/
-public noncomputable def restrictedPushforwardOpenIso
+def restrictedPushforwardOpenIso
     {U : RingedSpace.{u, u}} (i : U ⟶ X) [SheafedSpace.IsOpenImmersion i] :
     restrictedPushforwardOpen f (immImage i) ≅
       modulePullback i ⋙ modulePushforward (i ≫ f) :=
@@ -319,16 +296,12 @@ public noncomputable def restrictedPushforwardOpenIso
 
 /-- The `n`-th right derived functor of the pushed-forward restriction to the image of an open
 immersion is the restricted higher direct image. -/
-public noncomputable def restrictedPushforwardRightDerivedIso
+def restrictedPushforwardRightDerivedIso
     {U : RingedSpace.{u, u}} (i : U ⟶ X) [SheafedSpace.IsOpenImmersion i] (n : ℕ) :
     (restrictedPushforwardOpen f (immImage i)).rightDerived n ≅
       restrictedHigherDirectImage f i n := by
-  have hhom : (modulePullback i).PreservesHomology :=
-    DCAG.Cohomology.openImmersionModulePullback_preservesHomology i
-  have : PreservesFiniteLimits (modulePullback i) :=
-    (modulePullback i).preservesFiniteLimits_of_preservesHomology
-  have : PreservesFiniteColimits (modulePullback i) :=
-    (modulePullback i).preservesFiniteColimits_of_preservesHomology
+  have : (modulePullback i).IsLeftAdjoint := (modulePullbackPushforwardAdjunction i).isLeftAdjoint
+  have : PreservesFiniteColimits (modulePullback i) := inferInstance
   have : (modulePullback i).PreservesInjectiveObjects :=
     modulePullback_preservesInjectiveObjects i
   exact rightDerivedMapIso (restrictedPushforwardOpenIso f i) n ≪≫
@@ -339,17 +312,8 @@ end Terms
 
 /-! ### The long exact sequence -/
 
-/-- Exactness of a pair of morphisms is invariant under conjugating by isomorphisms at all
-three places. -/
-public theorem morphismPairExact_conj
-    {C : Type*} [Category C] [HasZeroMorphisms C]
-    {A B D A' B' D' : C} {p : A ⟶ B} {q : B ⟶ D}
-    (eA : A ≅ A') (eB : B ≅ B') (eD : D ≅ D') (h : MorphismPairExact p q) :
-    MorphismPairExact (eA.inv ≫ p ≫ eB.hom) (eB.inv ≫ q ≫ eD.hom) :=
-  morphismPairExact_conjugate eA.symm eB.symm eD.symm h
-
 /-- The three exactness assertions carried by an exact sequence of five composable arrows. -/
-public theorem morphismPairExact_of_exact₅
+theorem morphismPairExact_of_exact₅
     {C : Type*} [Category C] [Abelian C] {A₀ A₁ A₂ A₃ A₄ A₅ : C}
     {a : A₀ ⟶ A₁} {b : A₁ ⟶ A₂} {c : A₂ ⟶ A₃} {d : A₃ ⟶ A₄} {e : A₄ ⟶ A₅}
     (h : (ComposableArrows.mk₅ a b c d e).Exact) :
@@ -383,119 +347,146 @@ private theorem mono_app_conj {C D : Type*} [Category C] [Category D] {F F' G G'
   have : IsIso (e₂.hom.app M) := inferInstanceAs (IsIso (e₂.app M).hom)
   infer_instance
 
-section Main
+section Canonical
 
 attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
+attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
 
 variable {X Y U V W : RingedSpace.{u, u}} (f : X ⟶ Y)
 
+variable (iU : U ⟶ X) (iV : V ⟶ X) (iW : W ⟶ X)
+  [SheafedSpace.IsOpenImmersion iU] [SheafedSpace.IsOpenImmersion iV]
+  [SheafedSpace.IsOpenImmersion iW]
+
+/-- The middle term of the long exact sequence of the Mayer--Vietoris short complex of functors,
+identified with the biproduct of the two restricted higher direct images. -/
+def coverRightDerivedIso (n : ℕ) :
+    (restrictedPushforwardOpen f (immImage iU) ⊞
+        restrictedPushforwardOpen f (immImage iV)).rightDerived n ≅
+      restrictedHigherDirectImage f iU n ⊞ restrictedHigherDirectImage f iV n :=
+  Functor.rightDerivedBiprodIso (restrictedPushforwardOpen f (immImage iU))
+      (restrictedPushforwardOpen f (immImage iV)) n ≪≫
+    biprod.mapIso (restrictedPushforwardRightDerivedIso f iU n)
+      (restrictedPushforwardRightDerivedIso f iV n)
+
+variable (cover : Set.range iU.hom.base ∪ Set.range iV.hom.base = Set.univ)
+  (intersection : Set.range iW.hom.base = Set.range iU.hom.base ∩ Set.range iV.hom.base)
+
+/-- The last term of the long exact sequence, identified with the restricted higher direct image
+along the open immersion cutting out the intersection. -/
+def intersectionRightDerivedIso (n : ℕ) :
+    (restrictedPushforwardOpen f (immImage iU ⊓ immImage iV)).rightDerived n ≅
+      restrictedHigherDirectImage f iW n :=
+  rightDerivedMapIso (eqToIso (congrArg (restrictedPushforwardOpen f)
+      (openImmersionImages_cover_intersection iU iV iW cover intersection).2.symm)) n ≪≫
+    restrictedPushforwardRightDerivedIso f iW n
+
+/-- The connecting morphism of the canonical relative Mayer--Vietoris sequence: the connecting
+morphism of the long exact sequence of right derived functors of the Mayer--Vietoris short
+complex of functors attached to the images of the two open immersions. -/
+def relativeMayerVietorisBoundary (n : ℕ) :
+    (restrictedPushforwardOpen f (immImage iU ⊓ immImage iV)).rightDerived n ⟶
+      higherDirectImage f (n + 1) :=
+  CategoryTheory.rightDerivedDelta (pushforwardToCover f (immImage iU) (immImage iV))
+    (pushforwardToIntersection f (immImage iU) (immImage iV))
+    (pushforwardToCover_comp_toIntersection f (immImage iU) (immImage iV))
+    (fun M hM ↦ pushforward_shortExact_on_injectives f (immImage iU) (immImage iV)
+      (openImmersionImages_cover_intersection iU iV iW cover intersection).1 M hM) n
+
+/-- The three exactness assertions of the long exact sequence of right derived functors of the
+Mayer--Vietoris short complex of functors. -/
+private theorem relativeMayerVietorisChain (n : ℕ) (M : SheafOfModules (structureSheafRing X)) :
+    MorphismPairExact
+        ((NatTrans.rightDerived
+          (pushforwardToCover f (immImage iU) (immImage iV)) n).app M)
+        ((NatTrans.rightDerived
+          (pushforwardToIntersection f (immImage iU) (immImage iV)) n).app M) ∧
+      MorphismPairExact
+        ((NatTrans.rightDerived
+          (pushforwardToIntersection f (immImage iU) (immImage iV)) n).app M)
+        ((relativeMayerVietorisBoundary f iU iV iW cover intersection n).app M) ∧
+      MorphismPairExact
+        ((relativeMayerVietorisBoundary f iU iV iW cover intersection n).app M)
+        ((NatTrans.rightDerived
+          (pushforwardToCover f (immImage iU) (immImage iV)) (n + 1)).app M) :=
+  morphismPairExact_rightDerived_chain _ _
+    (pushforwardToCover_comp_toIntersection f (immImage iU) (immImage iV)) _ n M
+
+private theorem mono_rightDerived_pushforwardToCover_comp
+    (hUV : immImage iU ⊔ immImage iV = ⊤) (M : SheafOfModules (structureSheafRing X)) :
+    Mono ((NatTrans.rightDerived (pushforwardToCover f (immImage iU) (immImage iV)) 0 ≫
+      (coverRightDerivedIso f iU iV 0).hom).app M) := by
+  have h₁ : Mono ((NatTrans.rightDerived
+      (pushforwardToCover f (immImage iU) (immImage iV)) 0).app M) :=
+    CategoryTheory.mono_rightDerived_zero_app _ _ _
+      (pushforward_shortExact_on_injectives f (immImage iU) (immImage iV) hUV) M
+  have h₂ : IsIso ((coverRightDerivedIso f iU iV 0).hom.app M) :=
+    inferInstanceAs (IsIso ((coverRightDerivedIso f iU iV 0).app M).hom)
+  exact mono_comp' h₁ inferInstance
+
+/-- The relative Mayer--Vietoris sequence of a cover by two open immersions: its degree-`n`
+maps are the right derived functors of the Mayer--Vietoris short complex of functors, read
+through the identifications of the three terms. -/
+def relativeMayerVietorisSequence :
+    RelativeMayerVietorisSequence f iU iV iW where
+  toCover n :=
+    NatTrans.rightDerived (pushforwardToCover f (immImage iU) (immImage iV)) n ≫
+      (coverRightDerivedIso f iU iV n).hom
+  toIntersection n :=
+    (coverRightDerivedIso f iU iV n).inv ≫
+      NatTrans.rightDerived (pushforwardToIntersection f (immImage iU) (immImage iV)) n ≫
+      (intersectionRightDerivedIso f iU iV iW cover intersection n).hom
+  boundary n :=
+    (intersectionRightDerivedIso f iU iV iW cover intersection n).inv ≫
+      relativeMayerVietorisBoundary f iU iV iW cover intersection n
+  exact_cover n M := by
+    have h := morphismPairExact_conj (Iso.refl _) ((coverRightDerivedIso f iU iV n).app M)
+      ((intersectionRightDerivedIso f iU iV iW cover intersection n).app M)
+      (relativeMayerVietorisChain f iU iV iW cover intersection n M).1
+    rwa [Iso.refl_inv, Category.id_comp] at h
+  exact_intersection n M := by
+    have h := morphismPairExact_conj ((coverRightDerivedIso f iU iV n).app M)
+      ((intersectionRightDerivedIso f iU iV iW cover intersection n).app M) (Iso.refl _)
+      (relativeMayerVietorisChain f iU iV iW cover intersection n M).2.1
+    rwa [Iso.refl_hom, Category.comp_id] at h
+  exact_base n M := by
+    have h := morphismPairExact_conj
+      ((intersectionRightDerivedIso f iU iV iW cover intersection n).app M) (Iso.refl _)
+      ((coverRightDerivedIso f iU iV (n + 1)).app M)
+      (relativeMayerVietorisChain f iU iV iW cover intersection n M).2.2
+    rwa [Iso.refl_hom, Iso.refl_inv, Category.comp_id, Category.id_comp] at h
+  mono_zero := by
+    exact mono_rightDerived_pushforwardToCover_comp f iU iV
+      (openImmersionImages_cover_intersection iU iV iW cover intersection).1
+
+include cover intersection in
 /-- For a morphism `f : X → Y`, two open subspaces covering `X`, and their intersection, the
 higher direct images of every module fit into a long exact Mayer--Vietoris sequence, naturally
 in the module. -/
 @[stacks 01EC]
-public theorem relativeMayerVietoris
-    (iU : U ⟶ X) (iV : V ⟶ X) (iW : W ⟶ X)
-    [SheafedSpace.IsOpenImmersion iU] [SheafedSpace.IsOpenImmersion iV]
-    [SheafedSpace.IsOpenImmersion iW]
-    (cover : Set.range iU.hom.base ∪ Set.range iV.hom.base = Set.univ)
-    (intersection : Set.range iW.hom.base =
-      Set.range iU.hom.base ∩ Set.range iV.hom.base) :
-    Nonempty (RelativeMayerVietorisSequence f iU iV iW) := by
-  obtain ⟨hcover, hinter⟩ :=
-    openImmersionImages_cover_intersection iU iV iW cover intersection
-  let i := pushforwardToCover f (immImage iU) (immImage iV)
-  let q := pushforwardToIntersection f (immImage iU) (immImage iV)
-  let hiq := pushforwardToCover_comp_toIntersection f (immImage iU) (immImage iV)
-  have hinj : ∀ M : SheafOfModules (structureSheafRing X), Injective M →
-      (NatTrans.appShortComplex i q hiq M).ShortExact :=
-    fun M hM =>
-      pushforward_shortExact_on_injectives f (immImage iU) (immImage iV) hcover M hM
-  let δ := CategoryTheory.rightDerivedDelta i q hiq hinj
-  let e0 (n : ℕ) : higherDirectImage f n ≅ higherDirectImage f n := Iso.refl _
-  let eMid (n : ℕ) :
-      (restrictedPushforwardOpen f (immImage iU) ⊞
-        restrictedPushforwardOpen f (immImage iV)).rightDerived n ≅
-          restrictedHigherDirectImage f iU n ⊞ restrictedHigherDirectImage f iV n :=
-    Functor.rightDerivedBiprodIso (restrictedPushforwardOpen f (immImage iU))
-        (restrictedPushforwardOpen f (immImage iV)) n ≪≫
-      biprod.mapIso (restrictedPushforwardRightDerivedIso f iU n)
-        (restrictedPushforwardRightDerivedIso f iV n)
-  let eW (n : ℕ) :
-      (restrictedPushforwardOpen f (immImage iU ⊓ immImage iV)).rightDerived n ≅
-        restrictedHigherDirectImage f iW n :=
-    rightDerivedMapIso
-        (eqToIso (congrArg (restrictedPushforwardOpen f) hinter.symm)) n ≪≫
-      restrictedPushforwardRightDerivedIso f iW n
-  let p (n : ℕ) : higherDirectImage f n ⟶
-      restrictedHigherDirectImage f iU n ⊞ restrictedHigherDirectImage f iV n :=
-    (e0 n).inv ≫ NatTrans.rightDerived i n ≫ (eMid n).hom
-  let r (n : ℕ) : restrictedHigherDirectImage f iU n ⊞ restrictedHigherDirectImage f iV n ⟶
-      restrictedHigherDirectImage f iW n :=
-    (eMid n).inv ≫ NatTrans.rightDerived q n ≫ (eW n).hom
-  let d (n : ℕ) : restrictedHigherDirectImage f iW n ⟶ higherDirectImage f (n + 1) :=
-    (eW n).inv ≫ δ n ≫ (e0 (n + 1)).hom
-  have hchain := morphismPairExact_rightDerived_chain i q hiq hinj
-  refine Nonempty.intro
-    { toCover := p
-      toIntersection := r
-      boundary := d
-      exact_cover := fun n M =>
-        morphismPairExact_conj ((e0 n).app M) ((eMid n).app M) ((eW n).app M)
-          (hchain n M).1
-      exact_intersection := fun n M =>
-        morphismPairExact_conj ((eMid n).app M) ((eW n).app M) ((e0 (n + 1)).app M)
-          (hchain n M).2.1
-      exact_base := fun n M =>
-        morphismPairExact_conj ((eW n).app M) ((e0 (n + 1)).app M) ((eMid (n + 1)).app M)
-          (hchain n M).2.2
-      mono_zero := ?_ }
-  intro M
-  have h1 : Mono ((NatTrans.rightDerived i 0).app M) :=
-    CategoryTheory.mono_rightDerived_zero_app i q hiq hinj M
-  exact mono_app_conj (e0 0) (eMid 0) _ M
+theorem relativeMayerVietoris : Nonempty (RelativeMayerVietorisSequence f iU iV iW) :=
+  ⟨relativeMayerVietorisSequence f iU iV iW cover intersection⟩
 
-end Main
-
-end DCAG.Cohomology.RelativeMayerVietoris
-
-end
+end Canonical
 
 /-!
-## Relative Mayer--Vietoris, indexed by the integers
+### Higher direct images indexed by the integers
 
-The relative Mayer--Vietoris sequence for the `ℤ`-indexed higher direct images
-`CategoryTheory.Functor.rightDerivedPlus` of pushforward, which vanish in negative degrees.
+They are the functors `CategoryTheory.Functor.rightDerivedPlus` and vanish in negative degrees.
 -/
-
-@[expose] public noncomputable section
-
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
-open RingedSpaceModuleAdjunction
-
-universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-namespace DCAG.Cohomology.RelativeMayerVietoris
-
 /-! ### Degenerate exactness -/
 
-/-- A biproduct of two zero objects is a zero object. -/
-public theorem isZero_biprod {C : Type*} [Category C] [Preadditive C] {A B : C}
-    [HasBinaryBiproduct A B] (hA : IsZero A) (hB : IsZero B) : IsZero (A ⊞ B) := by
-  rw [IsZero.iff_id_eq_zero, ← biprod.total,
-    hA.eq_of_tgt (biprod.fst : A ⊞ B ⟶ A) 0,
-    hB.eq_of_tgt (biprod.snd : A ⊞ B ⟶ B) 0]
-  simp
-
 /-- A pair of morphisms through a zero object is exact. -/
-public theorem morphismPairExact_of_isZero_mid {C : Type*} [Category C] [Abelian C]
+theorem morphismPairExact_of_isZero_mid {C : Type*} [Category C] [Abelian C]
     {A B D : C} (p : A ⟶ B) (q : B ⟶ D) (hB : IsZero B) : MorphismPairExact p q :=
   ⟨by rw [hB.eq_of_tgt p 0, zero_comp], ShortComplex.exact_of_isZero_X₂ _ hB⟩
 
 /-- A pair of morphisms whose first has a zero source is exact exactly when the second is a
 monomorphism. -/
-public theorem morphismPairExact_of_isZero_src {C : Type*} [Category C] [Abelian C]
+theorem morphismPairExact_of_isZero_src {C : Type*} [Category C] [Abelian C]
     {A B D : C} (p : A ⟶ B) (q : B ⟶ D) (hA : IsZero A) (hq : Mono q) :
     MorphismPairExact p q :=
   ⟨by rw [hA.eq_of_src p 0, zero_comp], (ShortComplex.exact_iff_mono _ (hA.eq_of_src p 0)).2 hq⟩
@@ -508,12 +499,12 @@ attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
 
 /-- The `n`-th higher direct image along a morphism of ringed spaces, obtained from the bounded
 below derived functor of pushforward and indexed by the integers. -/
-public noncomputable abbrev higherDirectImagePlus {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
+abbrev higherDirectImagePlus {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (n : ℤ) : SheafOfModules (structureSheafRing X) ⥤ SheafOfModules (structureSheafRing Y) :=
   (modulePushforward f).rightDerivedPlus n
 
 /-- Integer-indexed higher direct image after restricting a module along an open immersion. -/
-public noncomputable abbrev restrictedHigherDirectImagePlus
+abbrev restrictedHigherDirectImagePlus
     {X Y U : RingedSpace.{u, u}} (f : X ⟶ Y) (i : U ⟶ X) (n : ℤ) :
     SheafOfModules (structureSheafRing X) ⥤ SheafOfModules (structureSheafRing Y) :=
   modulePullback i ⋙ higherDirectImagePlus (i ≫ f) n
@@ -522,7 +513,7 @@ public noncomputable abbrev restrictedHigherDirectImagePlus
 higher direct images.  Its maps in degree `n` are
 `R ⁿ f_* → R ⁿ a_*|_U ⊕ R ⁿ b_*|_V → R ⁿ c_*|_{U∩V} → R ⁿ⁺¹ f_*`.  The three exactness fields
 state exactness at every term of this repeating pattern. -/
-public structure RelativeMayerVietorisSequencePlus
+structure RelativeMayerVietorisSequencePlus
     {X Y U V W : RingedSpace.{u, u}} (f : X ⟶ Y)
     (iU : U ⟶ X) (iV : V ⟶ X) (iW : W ⟶ X) where
   /-- Restriction to the two open subspaces. -/
@@ -555,18 +546,18 @@ section Vanishing
 variable {X Y U : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 /-- Higher direct images vanish in negative degrees. -/
-public theorem isZero_higherDirectImagePlus_obj (n : ℤ) (hn : n < 0)
+theorem isZero_higherDirectImagePlus_obj (n : ℤ) (hn : n < 0)
     (F : SheafOfModules (structureSheafRing X)) : IsZero ((higherDirectImagePlus f n).obj F) :=
   DCAG.RightDerivedPlus.isZero_rightDerivedPlus_obj _ n hn F
 
 /-- The negative-degree restricted higher direct images vanish. -/
-public theorem isZero_restrictedHigherDirectImagePlus_obj (i : U ⟶ X) (n : ℤ) (hn : n < 0)
+theorem isZero_restrictedHigherDirectImagePlus_obj (i : U ⟶ X) (n : ℤ) (hn : n < 0)
     (F : SheafOfModules (structureSheafRing X)) :
     IsZero ((restrictedHigherDirectImagePlus f i n).obj F) :=
   DCAG.RightDerivedPlus.isZero_rightDerivedPlus_obj _ n hn _
 
 /-- The negative-degree restricted higher direct images are zero as functors. -/
-public theorem isZero_restrictedHigherDirectImagePlus (i : U ⟶ X) (n : ℤ) (hn : n < 0) :
+theorem isZero_restrictedHigherDirectImagePlus (i : U ⟶ X) (n : ℤ) (hn : n < 0) :
     IsZero (restrictedHigherDirectImagePlus f i n) :=
   (Functor.isZero_iff _).2 (isZero_restrictedHigherDirectImagePlus_obj f i n hn)
 
@@ -579,18 +570,18 @@ section Comparison
 variable {X Y U V : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 /-- The two indexings of the higher direct images agree in nonnegative degrees. -/
-public noncomputable def higherDirectImagePlusIso (n : ℕ) :
+def higherDirectImagePlusIso (n : ℕ) :
     higherDirectImage f n ≅ higherDirectImagePlus f (n : ℤ) :=
   DCAG.DerivedIndexing.rightDerivedIso (modulePushforward f) n
 
 /-- The two indexings of the restricted higher direct images agree in nonnegative degrees. -/
-public noncomputable def restrictedHigherDirectImagePlusIso (i : U ⟶ X) (n : ℕ) :
+def restrictedHigherDirectImagePlusIso (i : U ⟶ X) (n : ℕ) :
     restrictedHigherDirectImage f i n ≅ restrictedHigherDirectImagePlus f i (n : ℤ) :=
   Functor.isoWhiskerLeft (modulePullback i)
     (DCAG.DerivedIndexing.rightDerivedIso (modulePushforward (i ≫ f)) n)
 
 /-- The comparison at the middle, two-open term of the sequence. -/
-public noncomputable def coverPlusIso (iU : U ⟶ X) (iV : V ⟶ X) (n : ℕ) :
+def coverPlusIso (iU : U ⟶ X) (iV : V ⟶ X) (n : ℕ) :
     restrictedHigherDirectImage f iU n ⊞ restrictedHigherDirectImage f iV n ≅
       restrictedHigherDirectImagePlus f iU (n : ℤ) ⊞
         restrictedHigherDirectImagePlus f iV (n : ℤ) :=
@@ -609,7 +600,7 @@ variable {X Y U V W : RingedSpace.{u, u}} (f : X ⟶ Y)
 /-- The integer-indexed restriction map to the two members of the cover: in a nonnegative degree
 the natural-number-indexed map conjugated by the comparison isomorphisms, and in a negative
 degree the zero map, its source being a zero object. -/
-public noncomputable def toCoverPlus : ∀ n : ℤ,
+def toCoverPlus : ∀ n : ℤ,
     higherDirectImagePlus f n ⟶
       restrictedHigherDirectImagePlus f iU n ⊞ restrictedHigherDirectImagePlus f iV n
   | Int.ofNat m =>
@@ -617,7 +608,7 @@ public noncomputable def toCoverPlus : ∀ n : ℤ,
   | Int.negSucc _ => 0
 
 /-- The integer-indexed difference of the two restrictions to the intersection. -/
-public noncomputable def toIntersectionPlus : ∀ n : ℤ,
+def toIntersectionPlus : ∀ n : ℤ,
     restrictedHigherDirectImagePlus f iU n ⊞ restrictedHigherDirectImagePlus f iV n ⟶
       restrictedHigherDirectImagePlus f iW n
   | Int.ofNat m =>
@@ -626,62 +617,68 @@ public noncomputable def toIntersectionPlus : ∀ n : ℤ,
   | Int.negSucc _ => 0
 
 /-- The integer-indexed connecting morphism. -/
-public noncomputable def boundaryPlus : ∀ n : ℤ,
+def boundaryPlus : ∀ n : ℤ,
     restrictedHigherDirectImagePlus f iW n ⟶ higherDirectImagePlus f (n + 1)
   | Int.ofNat m =>
     (restrictedHigherDirectImagePlusIso f iW m).inv ≫ s.boundary m ≫
       (higherDirectImagePlusIso f (m + 1)).hom
   | Int.negSucc _ => 0
 
+private theorem mono_toCoverPlus_app (k : ℤ) (hk : k = 0)
+    (F : SheafOfModules (structureSheafRing X)) : Mono ((toCoverPlus f iU iV iW s k).app F) := by
+  subst hk
+  have := s.mono_zero F
+  exact mono_app_conj (higherDirectImagePlusIso f 0) (coverPlusIso f iU iV 0) _ F
+
+private theorem exact_coverPlus (n : ℤ) (F : SheafOfModules (structureSheafRing X)) :
+    MorphismPairExact ((toCoverPlus f iU iV iW s n).app F)
+      ((toIntersectionPlus f iU iV iW s n).app F) := by
+  rcases lt_or_ge n 0 with hn | hn
+  · exact morphismPairExact_of_isZero_mid _ _ ((Functor.isZero_iff _).1
+      ((biprod_isZero_iff _ _).2 ⟨isZero_restrictedHigherDirectImagePlus f iU n hn,
+        isZero_restrictedHigherDirectImagePlus f iV n hn⟩) F)
+  · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn
+    exact morphismPairExact_conj ((higherDirectImagePlusIso f m).app F)
+      ((coverPlusIso f iU iV m).app F)
+      ((restrictedHigherDirectImagePlusIso f iW m).app F) (s.exact_cover m F)
+
+private theorem exact_intersectionPlus (n : ℤ) (F : SheafOfModules (structureSheafRing X)) :
+    MorphismPairExact ((toIntersectionPlus f iU iV iW s n).app F)
+      ((boundaryPlus f iU iV iW s n).app F) := by
+  rcases lt_or_ge n 0 with hn | hn
+  · exact morphismPairExact_of_isZero_mid _ _
+      (isZero_restrictedHigherDirectImagePlus_obj f iW n hn F)
+  · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn
+    exact morphismPairExact_conj ((coverPlusIso f iU iV m).app F)
+      ((restrictedHigherDirectImagePlusIso f iW m).app F)
+      ((higherDirectImagePlusIso f (m + 1)).app F) (s.exact_intersection m F)
+
+private theorem exact_basePlus (n : ℤ) (F : SheafOfModules (structureSheafRing X)) :
+    MorphismPairExact ((boundaryPlus f iU iV iW s n).app F)
+      ((toCoverPlus f iU iV iW s (n + 1)).app F) := by
+  rcases lt_or_ge (n + 1) 0 with hn | hn
+  · exact morphismPairExact_of_isZero_mid _ _ (isZero_higherDirectImagePlus_obj f (n + 1) hn F)
+  · rcases lt_or_ge n 0 with hneg | hpos
+    · exact morphismPairExact_of_isZero_src _ _
+        (isZero_restrictedHigherDirectImagePlus_obj f iW n hneg F)
+        (mono_toCoverPlus_app f iU iV iW s (n + 1) (by lia) F)
+    · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hpos
+      exact morphismPairExact_conj ((restrictedHigherDirectImagePlusIso f iW m).app F)
+        ((higherDirectImagePlusIso f (m + 1)).app F)
+        ((coverPlusIso f iU iV (m + 1)).app F) (s.exact_base m F)
+
 include s in
 /-- A natural-number-indexed relative Mayer--Vietoris sequence gives an integer-indexed
 one. -/
-public theorem nonempty_relativeMayerVietorisSequencePlus :
-    Nonempty (RelativeMayerVietorisSequencePlus f iU iV iW) := by
-  have hmono : ∀ (k : ℤ), k = 0 → ∀ F : SheafOfModules (structureSheafRing X),
-      Mono ((toCoverPlus f iU iV iW s k).app F) := by
-    rintro k rfl F
-    have := s.mono_zero F
-    exact mono_app_conj (higherDirectImagePlusIso f 0) (coverPlusIso f iU iV 0) _ F
-  refine Nonempty.intro
-    { toCover := toCoverPlus f iU iV iW s
-      toIntersection := toIntersectionPlus f iU iV iW s
-      boundary := boundaryPlus f iU iV iW s
-      exact_cover := ?_
-      exact_intersection := ?_
-      exact_base := ?_
-      mono_zero := hmono 0 rfl }
-  · intro n F
-    rcases lt_or_ge n 0 with hn | hn
-    · exact morphismPairExact_of_isZero_mid _ _
-        ((Functor.isZero_iff _).1
-          (isZero_biprod (isZero_restrictedHigherDirectImagePlus f iU n hn)
-            (isZero_restrictedHigherDirectImagePlus f iV n hn)) F)
-    · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn
-      exact morphismPairExact_conj ((higherDirectImagePlusIso f m).app F)
-        ((coverPlusIso f iU iV m).app F)
-        ((restrictedHigherDirectImagePlusIso f iW m).app F) (s.exact_cover m F)
-  · intro n F
-    rcases lt_or_ge n 0 with hn | hn
-    · exact morphismPairExact_of_isZero_mid _ _
-        (isZero_restrictedHigherDirectImagePlus_obj f iW n hn F)
-    · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn
-      exact morphismPairExact_conj ((coverPlusIso f iU iV m).app F)
-        ((restrictedHigherDirectImagePlusIso f iW m).app F)
-        ((higherDirectImagePlusIso f (m + 1)).app F) (s.exact_intersection m F)
-  · intro n F
-    rcases lt_or_ge (n + 1) 0 with hn | hn
-    · exact morphismPairExact_of_isZero_mid _ _
-        (isZero_higherDirectImagePlus_obj f (n + 1) hn F)
-    · rcases lt_or_ge n 0 with hneg | hpos
-      · exact morphismPairExact_of_isZero_src _ _
-          (isZero_restrictedHigherDirectImagePlus_obj f iW n hneg F)
-          (hmono (n + 1) (by omega) F)
-      · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hpos
-        exact morphismPairExact_conj
-          ((restrictedHigherDirectImagePlusIso f iW m).app F)
-          ((higherDirectImagePlusIso f (m + 1)).app F)
-          ((coverPlusIso f iU iV (m + 1)).app F) (s.exact_base m F)
+theorem nonempty_relativeMayerVietorisSequencePlus :
+    Nonempty (RelativeMayerVietorisSequencePlus f iU iV iW) :=
+  ⟨{ toCover := toCoverPlus f iU iV iW s
+     toIntersection := toIntersectionPlus f iU iV iW s
+     boundary := boundaryPlus f iU iV iW s
+     exact_cover := exact_coverPlus f iU iV iW s
+     exact_intersection := exact_intersectionPlus f iU iV iW s
+     exact_base := exact_basePlus f iU iV iW s
+     mono_zero := mono_toCoverPlus_app f iU iV iW s 0 rfl }⟩
 
 end Transport
 
@@ -694,7 +691,7 @@ variable {X Y U V W : RingedSpace.{u, u}} (f : X ⟶ Y)
 /-- The bounded below higher direct images of a module and of its restrictions to a two-open
 cover and to the intersection form a functorial long exact sequence indexed by the integers. -/
 @[stacks 01EC "bounded-below integer-indexed sequence"]
-public theorem relativeMayerVietorisPlus
+theorem relativeMayerVietorisPlus
     (iU : U ⟶ X) (iV : V ⟶ X) (iW : W ⟶ X)
     [SheafedSpace.IsOpenImmersion iU] [SheafedSpace.IsOpenImmersion iV]
     [SheafedSpace.IsOpenImmersion iW]
@@ -708,142 +705,6 @@ public theorem relativeMayerVietorisPlus
 end Main
 
 end
-
-end DCAG.Cohomology.RelativeMayerVietoris
-
-end
-
-/-!
-## The relative Mayer--Vietoris sequence as a term
-
-The relative Mayer--Vietoris sequence of a cover by two open immersions, and its degree-zero
-maps.
--/
-
-@[expose] public noncomputable section
-
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
-open RingedSpaceModuleAdjunction
-open DCAG.Cohomology.HigherDirectImage
-open DCAG.Cohomology.RestrictionCover
-
-universe u
-
-namespace DCAG.Cohomology.RelativeMayerVietoris
-
-section Canonical
-
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
-attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
-
-variable {X Y U V W : RingedSpace.{u, u}} (f : X ⟶ Y)
-
-variable (iU : U ⟶ X) (iV : V ⟶ X) (iW : W ⟶ X)
-  [SheafedSpace.IsOpenImmersion iU] [SheafedSpace.IsOpenImmersion iV]
-  [SheafedSpace.IsOpenImmersion iW]
-
-/-- The middle term of the long exact sequence of the Mayer--Vietoris short complex of functors,
-identified with the biproduct of the two restricted higher direct images. -/
-public noncomputable def coverRightDerivedIso (n : ℕ) :
-    (restrictedPushforwardOpen f (immImage iU) ⊞
-        restrictedPushforwardOpen f (immImage iV)).rightDerived n ≅
-      restrictedHigherDirectImage f iU n ⊞ restrictedHigherDirectImage f iV n :=
-  Functor.rightDerivedBiprodIso (restrictedPushforwardOpen f (immImage iU))
-      (restrictedPushforwardOpen f (immImage iV)) n ≪≫
-    biprod.mapIso (restrictedPushforwardRightDerivedIso f iU n)
-      (restrictedPushforwardRightDerivedIso f iV n)
-
-variable (cover : Set.range iU.hom.base ∪ Set.range iV.hom.base = Set.univ)
-  (intersection : Set.range iW.hom.base = Set.range iU.hom.base ∩ Set.range iV.hom.base)
-
-/-- The last term of the long exact sequence, identified with the restricted higher direct image
-along the open immersion cutting out the intersection. -/
-public noncomputable def intersectionRightDerivedIso (n : ℕ) :
-    (restrictedPushforwardOpen f (immImage iU ⊓ immImage iV)).rightDerived n ≅
-      restrictedHigherDirectImage f iW n :=
-  rightDerivedMapIso (eqToIso (congrArg (restrictedPushforwardOpen f)
-      (openImmersionImages_cover_intersection iU iV iW cover intersection).2.symm)) n ≪≫
-    restrictedPushforwardRightDerivedIso f iW n
-
-/-- The connecting morphism of the canonical relative Mayer--Vietoris sequence: the connecting
-morphism of the long exact sequence of right derived functors of the Mayer--Vietoris short
-complex of functors attached to the images of the two open immersions. -/
-public noncomputable def relativeMayerVietorisBoundary (n : ℕ) :
-    (restrictedPushforwardOpen f (immImage iU ⊓ immImage iV)).rightDerived n ⟶
-      higherDirectImage f (n + 1) :=
-  CategoryTheory.rightDerivedDelta (pushforwardToCover f (immImage iU) (immImage iV))
-    (pushforwardToIntersection f (immImage iU) (immImage iV))
-    (pushforwardToCover_comp_toIntersection f (immImage iU) (immImage iV))
-    (fun M hM => pushforward_shortExact_on_injectives f (immImage iU) (immImage iV)
-      (openImmersionImages_cover_intersection iU iV iW cover intersection).1 M hM) n
-
-/-- The three exactness assertions of the long exact sequence of right derived functors of the
-Mayer--Vietoris short complex of functors. -/
-private theorem relativeMayerVietorisChain (n : ℕ) (M : SheafOfModules (structureSheafRing X)) :
-    MorphismPairExact
-        ((NatTrans.rightDerived
-          (pushforwardToCover f (immImage iU) (immImage iV)) n).app M)
-        ((NatTrans.rightDerived
-          (pushforwardToIntersection f (immImage iU) (immImage iV)) n).app M) ∧
-      MorphismPairExact
-        ((NatTrans.rightDerived
-          (pushforwardToIntersection f (immImage iU) (immImage iV)) n).app M)
-        ((relativeMayerVietorisBoundary f iU iV iW cover intersection n).app M) ∧
-      MorphismPairExact
-        ((relativeMayerVietorisBoundary f iU iV iW cover intersection n).app M)
-        ((NatTrans.rightDerived
-          (pushforwardToCover f (immImage iU) (immImage iV)) (n + 1)).app M) :=
-  morphismPairExact_rightDerived_chain _ _
-    (pushforwardToCover_comp_toIntersection f (immImage iU) (immImage iV)) _ n M
-
-/-- The relative Mayer--Vietoris sequence of a cover by two open immersions: its degree-`n`
-maps are the right derived functors of the Mayer--Vietoris short complex of functors, read
-through the identifications of the three terms. -/
-public noncomputable def relativeMayerVietorisSequence :
-    RelativeMayerVietorisSequence f iU iV iW where
-  toCover n :=
-    NatTrans.rightDerived (pushforwardToCover f (immImage iU) (immImage iV)) n ≫
-      (coverRightDerivedIso f iU iV n).hom
-  toIntersection n :=
-    (coverRightDerivedIso f iU iV n).inv ≫
-      NatTrans.rightDerived (pushforwardToIntersection f (immImage iU) (immImage iV)) n ≫
-      (intersectionRightDerivedIso f iU iV iW cover intersection n).hom
-  boundary n :=
-    (intersectionRightDerivedIso f iU iV iW cover intersection n).inv ≫
-      relativeMayerVietorisBoundary f iU iV iW cover intersection n
-  exact_cover n M := by
-    have h := morphismPairExact_conj (Iso.refl ((higherDirectImage f n).obj M))
-      ((coverRightDerivedIso f iU iV n).app M)
-      ((intersectionRightDerivedIso f iU iV iW cover intersection n).app M)
-      (relativeMayerVietorisChain f iU iV iW cover intersection n M).1
-    rwa [Iso.refl_inv, Category.id_comp] at h
-  exact_intersection n M := by
-    have h := morphismPairExact_conj ((coverRightDerivedIso f iU iV n).app M)
-      ((intersectionRightDerivedIso f iU iV iW cover intersection n).app M)
-      (Iso.refl ((higherDirectImage f (n + 1)).obj M))
-      (relativeMayerVietorisChain f iU iV iW cover intersection n M).2.1
-    rwa [Iso.refl_hom, Category.comp_id] at h
-  exact_base n M := by
-    have h := morphismPairExact_conj
-      ((intersectionRightDerivedIso f iU iV iW cover intersection n).app M)
-      (Iso.refl ((higherDirectImage f (n + 1)).obj M))
-      ((coverRightDerivedIso f iU iV (n + 1)).app M)
-      (relativeMayerVietorisChain f iU iV iW cover intersection n M).2.2
-    rwa [Iso.refl_hom, Iso.refl_inv, Category.comp_id, Category.id_comp] at h
-  mono_zero M := by
-    have h1 : Mono ((NatTrans.rightDerived
-        (pushforwardToCover f (immImage iU) (immImage iV)) 0).app M) :=
-      CategoryTheory.mono_rightDerived_zero_app _ _ _
-        (fun N hN => pushforward_shortExact_on_injectives f (immImage iU) (immImage iV)
-          (openImmersionImages_cover_intersection iU iV iW cover intersection).1 N hN) M
-    have h2 : IsIso ((coverRightDerivedIso f iU iV 0).hom.app M) :=
-      inferInstanceAs (IsIso ((coverRightDerivedIso f iU iV 0).app M).hom)
-    change Mono ((NatTrans.rightDerived
-      (pushforwardToCover f (immImage iU) (immImage iV)) 0).app M ≫
-      (coverRightDerivedIso f iU iV 0).hom.app M)
-    infer_instance
-
-end Canonical
 
 end DCAG.Cohomology.RelativeMayerVietoris
 

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFreeRank/AlgClosedField.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -15,9 +16,7 @@ public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.FieldSeparab
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Finite locally free morphisms and rational points over an algebraically closed field
-
-## Main results
+# Surjectivity of finite locally free morphisms
 
 * `DCAG.Morphisms.surjective_of_isFiniteLocallyFreeOfRank`: a finite locally free morphism of
   positive rank is surjective.
@@ -25,7 +24,6 @@ import Preliminaries.Tags.EgaSgaAttribute
 ## References
 
 * [Stacks Project, Tag 02KA](https://stacks.math.columbia.edu/tag/02KA)
-* [Stacks Project, Tag 03RP](https://stacks.math.columbia.edu/tag/03RP)
 -/
 
 @[expose] public section

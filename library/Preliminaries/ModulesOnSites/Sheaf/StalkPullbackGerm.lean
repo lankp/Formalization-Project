@@ -2,56 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/StalkPullbackGerm.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.StalkPullbackAtAPointPair
 
 /-!
-# The homomorphism of stalk rings of a pullback, on germs
-
-Let `f : (Sh(C), 𝒪) ⟶ (Sh(D), 𝒪')` be a morphism of ringed topoi, let `Φ` be a point of `C` and
-let `Ψ` be a point of `D` whose stalk functor on sheaves of sets is the inverse image along `f`
-followed by the stalk functor of `Φ`.  The homomorphism `𝒪'_Ψ ⟶ 𝒪_Φ` of stalk rings along which
-Stacks 05V5 extends scalars, `DCAG.Sheaves.StalkPullback.stalkRingMap`, is built from the
-comparison of stalk functors on sheaves of *sets* and is therefore opaque on germs until that
-comparison is unwound.  This file unwinds it: the germ at a lift of `Ψ` of a section of `𝒪'`
-goes to the germ obtained by transporting it through the comparison of stalk functors and
-through the fibre at `Φ` of the inverse-image form `f⁻¹𝒪' ⟶ 𝒪` of the structure map, read back
-into the `CommRingCat`-valued stalk of `𝒪`.
-
-## Main results
-
-* `DCAG.commRingPresheafFiberIso_hom_toPresheafFiber`: the comparison of the `RingCat`-valued
-  stalk of the presheaf of rings underlying a presheaf of commutative rings with its
-  `CommRingCat`-valued stalk carries a germ to the germ of the same section.
-* `DCAG.Sheaves.StalkPullback.commRingStalkEquiv_toPresheafFiber`: the isomorphism
-  `𝒪'_Ψ ≅ (f⁻¹𝒪')_Φ` of stalk rings on a germ.
-* `DCAG.Sheaves.StalkPullback.stalkRingMap_toPresheafFiber`: the homomorphism `𝒪'_Ψ ⟶ 𝒪_Φ`
-  on a germ.
-
-## Implementation notes
-
-The three comparisons that `DCAG.Sheaves.StalkPullback.stalkRingMap` is composed of each carry
-germs to germs, so the computation is a chain of three germ identities: the `RingCat`-versus-
-`CommRingCat` comparison at either end, which is
-`CategoryTheory.GrothendieckTopology.Point.toPresheafFiber_presheafFiberCompIso_hom_app`; the
-comparison of Stacks 05V1 between the stalk of a sheaf of rings and the stalk of its underlying
-sheaf of sets, which is `DCAG.Sheaves.StalkTransport.ringStalkComparison_ringGerm`; and the
-stalk of the structure map, which is
-`DCAG.Sheaves.StalkPullback.fSharpStalk_commRingPresheafFiberIso_ringStalkComparison`.
-
-What is left on the right-hand side is the transport of the germ through the comparison of
-stalk functors on sheaves of sets.  That transport is not computable in this generality — it is
-the datum `e` — so the formula is stated with it in place; at a concrete morphism of ringed
-topoi it is what a chartwise computation evaluates.
+# The homomorphism of stalk rings of a pullback on germs
 
 ## References
 
 * [Stacks Project, Tag 05V5](https://stacks.math.columbia.edu/tag/05V5)
-* [Stacks Project, Tag 05V1](https://stacks.math.columbia.edu/tag/05V1)
-* [Stacks Project, Tag 04EQ](https://stacks.math.columbia.edu/tag/04EQ)
 -/
 
 @[expose] public section
@@ -68,10 +30,7 @@ universe w v u v' u' t
 
 namespace DCAG
 
-/-- **The two readings of the stalk of a presheaf of commutative rings agree on germs.**  The
-comparison of the `RingCat`-valued stalk of the presheaf of rings underlying `O` with the
-`CommRingCat`-valued stalk of `O` carries the germ at a neighbourhood of the point of a section
-of `O` to the germ of the same section. -/
+/-- The two germs of a section correspond. -/
 theorem commRingPresheafFiberIso_hom_toPresheafFiber {C : Type t} [Category.{v} C]
     [LocallySmall.{w} C] {J : GrothendieckTopology C} (Φ : J.Point.{w})
     (O : Cᵒᵖ ⥤ CommRingCat.{w}) (U : C) (u : Φ.fiber.obj U) (s : O.obj (op U)) :
@@ -102,9 +61,7 @@ variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
 omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w})] [HasWeakSheafify X.J AddCommGrpCat.{w}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- **The isomorphism `𝒪'_Ψ ≅ (f⁻¹𝒪')_Φ` of stalk rings, on a germ.**  It carries the germ at a
-lift `v` of `Ψ` of a section of `𝒪'` to the germ of the same section read through the comparison
-of stalk functors on sheaves of sets. -/
+/-- The isomorphism `O'_Ψ ≅ (f⁻¹ O')_Φ` takes the germ of a section to that of its inverse image. -/
 theorem commRingStalkEquiv_toPresheafFiber (V : Y.C) (v : Ψ.fiber.obj V)
     (s : Y.O.obj.obj (op V)) :
     commRingStalkEquiv f Φ Ψ e (Ψ.toPresheafFiber V v Y.O.obj s) =
@@ -119,10 +76,10 @@ theorem commRingStalkEquiv_toPresheafFiber (V : Y.C) (v : Ψ.fiber.obj V)
             (Sheaf.ringSheaf (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj s)) =
       Ψ.toPresheafFiber V v Y.O.obj s := by
     refine Eq.trans (congrArg
-      (fun z => (DCAG.commRingPresheafFiberIso Ψ Y.O.obj).ringCatIsoToRingEquiv z)
+      (fun z ↦ (DCAG.commRingPresheafFiberIso Ψ Y.O.obj).ringCatIsoToRingEquiv z)
       (ringStalkComparison_ringGerm Ψ (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) V v s)) ?_
     exact DCAG.commRingPresheafFiberIso_hom_toPresheafFiber Ψ Y.O.obj V v s
-  refine Eq.trans (congrArg (fun z =>
+  refine Eq.trans (congrArg (fun z ↦
     (DCAG.commRingPresheafFiberIso Φ (inverseImageStructure f)).hom.hom
       (stalkRingEquiv f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) Φ Ψ e z))
     ((RingEquiv.symm_apply_eq _).2 hA.symm)) ?_
@@ -133,10 +90,7 @@ theorem commRingStalkEquiv_toPresheafFiber (V : Y.C) (v : Ψ.fiber.obj V)
 omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w})] [HasWeakSheafify X.J AddCommGrpCat.{w}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- **The homomorphism `𝒪'_Ψ ⟶ 𝒪_Φ` of stalk rings, on a germ.**  It carries the germ at a lift
-`v` of `Ψ` of a section of `𝒪'` to the germ obtained by transporting that germ through the
-comparison of stalk functors on sheaves of sets and through the fibre at `Φ` of the
-inverse-image form `f⁻¹𝒪' ⟶ 𝒪` of the structure map of `f`. -/
+/-- The homomorphism `O'_Ψ → O_Φ` takes the germ of a section to that of its image under `f♯`. -/
 theorem stalkRingMap_toPresheafFiber (V : Y.C) (v : Ψ.fiber.obj V) (s : Y.O.obj.obj (op V)) :
     stalkRingMap f Φ Ψ e (Ψ.toPresheafFiber V v Y.O.obj s) =
       (DCAG.commRingPresheafFiberIso Φ X.O.obj).hom.hom
@@ -151,7 +105,3 @@ theorem stalkRingMap_toPresheafFiber (V : Y.C) (v : Ψ.fiber.obj V) (s : Y.O.obj
   exact fSharpStalk_commRingPresheafFiberIso_ringStalkComparison f Φ _
 
 end DCAG.Sheaves.StalkPullback
-
-end
-
-end

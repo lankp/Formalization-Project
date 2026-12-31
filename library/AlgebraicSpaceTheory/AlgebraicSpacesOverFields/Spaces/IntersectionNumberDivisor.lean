@@ -2,88 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/IntersectionNumberDivisor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
-public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.NumericalIntersection
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierDivisor
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullback
-public import Mathlib.Algebra.BigOperators.Fin
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Algebra.MvPolynomial.Degrees
+public import Mathlib.LinearAlgebra.Matrix.Nonsingular
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Tactic.Basify
 
 /-!
-# Intersecting with an effective Cartier divisor
-
-Let `k` be a field, let `X` be a proper algebraic space over `k`, let `i : Z ⟶ X` be a closed
-subspace of dimension `d` and let `L₁, …, L_d` be invertible `𝒪_X`-modules.  If `L₁|_Z` is the
-invertible sheaf `𝒪_Z(D)` of an effective Cartier divisor `D ⊆ Z`, then
-
-`(L₁ ⋯ L_d · Z) = (L₂ ⋯ L_d · D)`.
-
-The mechanism is the exact sequence `0 ⟶ 𝒪_Z(-D) ⟶ 𝒪_Z ⟶ 𝒪_D ⟶ 0`: twisting it by
-`L₁^{⊗ n₁} ⊗ ⋯ ⊗ L_d^{⊗ n_d}` and taking Euler characteristics turns the finite difference of
-the numerical function of `Z` in the first variable into the numerical function of `D`, and the
-mixed finite difference that *defines* the intersection number
-(`AlgebraicGeometry.Space.intersectionNumber`) then reads off the same integer on both sides.
+# A coefficient of a polynomial as a sum of finite differences
 
 ## Main results
 
-* `MvPolynomial.sum_neg_one_pow_mul_sub_eval_cons_eq_coeff_one`: for a polynomial `P` in `d + 1`
-  variables of total degree at most `d + 1`, the `d`-fold mixed finite difference of the first
-  difference `P(a, n₂, …) - P(a - 1, n₂, …)` is the coefficient of `n₁ ⋯ n_{d+1}` in `P`, for
-  **every** value of `a`.
-
-Stacks 0EDK itself, with no hypothesis beyond the source's, is
-`AlgebraicGeometry.Space.intersectionNumber_eq_sum_of_isEffectiveCartierDivisor` of
-`StacksFrontier/AlgebraicGeometry/Spaces/IntersectionNumberCartierDivisor.lean`.
-
-## Implementation notes
-
-**Why `a` is taken at `0` rather than at `1`.** The intersection number is the mixed finite
-difference of the numerical function at the tuple `(1, …, 1)`, so its first difference is taken
-between `n₁ = 1` and `n₁ = 0`, where the third term of the twisted divisor sequence still carries
-a factor `L₁|_D`.  Taking it instead between `n₁ = 0` and `n₁ = -1` makes that factor
-`L₁^{⊗ 0}`, and the third term is then the twist of `j_*𝒪_D` by `L₂, …, L_d` alone — exactly the
-module whose Euler characteristics define `(L₂ ⋯ L_d · D)`.  That the two differences agree is
-`MvPolynomial.sum_neg_one_pow_mul_sub_eval_cons_eq_coeff_one`, whose independence of `a` is the
-degree bound of Stacks 0DN4.
-
-**What is carried, and why.**
-`AlgebraicGeometry.Space.intersectionNumber_eq_of_sub_eulerCharacteristic_eq` is the numerical
-step of the source's proof only, and takes its two inputs as hypotheses.
-
-* A numerical polynomial for `Z`, as in Stacks 0DN4.  This is the hypothesis `P`, used exactly as
-  in the neighbouring `AlgebraicGeometry.Space.intersectionNumber_eq_coeff`.
-* The first-difference relation between the Euler characteristics of the twists of `i_*𝒪_Z` and
-  of `iD_*𝒪_D`, which the source obtains from the twisted divisor exact sequence
-  `0 ⟶ i_*𝒪_Z ⊗ L₁^{⊗ -1} ⊗ ⋯ ⟶ i_*𝒪_Z ⊗ ⋯ ⟶ j_*𝒪_D ⊗ ⋯ ⟶ 0` and the additivity of the Euler
-  characteristic, Stacks 0DN2.
-
-The closed-immersion and dimension hypotheses on `i` and `iD` are those of
-`AlgebraicGeometry.Space.intersectionNumber` itself; they are needed to form the two
-intersection numbers and are not used otherwise.
+* `MvPolynomial.sum_neg_one_pow_mul_sub_eval_cons_eq_coeff_one`: let `P` be a polynomial in `d + 1`
+  variables of degree at most `d + 1`.  The mixed difference in the last `d` variables of
+  `P(a, ·) - P(a - 1, ·)` is the coefficient of `n₁ ⋯ n_{d+1}`
 
 ## References
 
 * [Stacks Project, Tag 0EDK](https://stacks.math.columbia.edu/tag/0EDK)
 * [Stacks Project, Tag 0EDF](https://stacks.math.columbia.edu/tag/0EDF)
-* [Stacks Project, Tag 0DN2](https://stacks.math.columbia.edu/tag/0DN2)
-* [Stacks Project, Tag 0DN4](https://stacks.math.columbia.edu/tag/0DN4)
-* [Stacks Project, Tag 083B](https://stacks.math.columbia.edu/tag/083B)
-* [Stacks Project, Tag 0841](https://stacks.math.columbia.edu/tag/0841)
-* [Stacks Project, Tag 08AS](https://stacks.math.columbia.edu/tag/08AS)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory Limits
-
 universe u w
 
-/-- Inclusion-exclusion over the subsets of a finite set: the alternating sum of the indicators
-of `T ⊆ S` is `1` when `T` is everything and `0` otherwise. -/
+/-- The sum of `(-1)^{d - |S|}` over the subsets `S` of a set with `d` elements that contain `T` is
+`1` if `T` is the whole set, and `0` otherwise. -/
 private theorem sum_neg_one_pow_mul_ite_subset {d : ℕ} (T : Finset (Fin d)) :
     ∑ S : Finset (Fin d), (-1 : ℚ) ^ (d - S.card) * (if T ⊆ S then 1 else 0) =
       if T = Finset.univ then 1 else 0 := by
@@ -96,155 +45,116 @@ private theorem sum_neg_one_pow_mul_ite_subset {d : ℕ} (T : Finset (Fin d)) :
     · rw [ite_eq_right hA]
       have h := Finset.sum_powerset_neg_one_pow_card_of_nonempty
         (Finset.nonempty_iff_ne_empty.2 hA)
-      have h' := congrArg (fun z : ℤ => (z : ℚ)) h
+      have h' := congrArg (fun z : ℤ ↦ (z : ℚ)) h
       push_cast at h'
       exact h'
   have hstep : ∑ S : Finset (Fin d), (-1 : ℚ) ^ (d - S.card) * (if T ⊆ S then 1 else 0) =
       ∑ U : Finset (Fin d), (-1 : ℚ) ^ U.card * (if U ⊆ Tᶜ then 1 else 0) := by
-    refine Fintype.sum_bijective (fun S : Finset (Fin d) => Sᶜ)
-      (Function.Involutive.bijective fun S => compl_compl S) _ _ fun S => ?_
+    refine Fintype.sum_bijective (fun S : Finset (Fin d) ↦ Sᶜ)
+      (Function.Involutive.bijective fun S ↦ compl_compl S) _ _ fun S ↦ ?_
     have hcard : (Sᶜ).card = d - S.card := by
       rw [Finset.card_compl, Fintype.card_fin]
     simp only [hcard, Finset.compl_subset_compl]
-  have hfilter : (Finset.univ.filter fun U : Finset (Fin d) => U ⊆ Tᶜ) = Tᶜ.powerset := by
+  have hfilter : (Finset.univ.filter fun U : Finset (Fin d) ↦ U ⊆ Tᶜ) = Tᶜ.powerset := by
     ext U; simp
   calc ∑ S : Finset (Fin d), (-1 : ℚ) ^ (d - S.card) * (if T ⊆ S then 1 else 0)
       = ∑ U : Finset (Fin d), (-1 : ℚ) ^ U.card * (if U ⊆ Tᶜ then 1 else 0) := hstep
-    _ = ∑ U ∈ Finset.univ.filter fun U : Finset (Fin d) => U ⊆ Tᶜ, (-1 : ℚ) ^ U.card := by
+    _ = ∑ U ∈ Finset.univ.filter fun U : Finset (Fin d) ↦ U ⊆ Tᶜ, (-1 : ℚ) ^ U.card := by
         rw [Finset.sum_filter]
-        exact Finset.sum_congr rfl fun U _ => by split_ifs <;> simp
+        exact Finset.sum_congr rfl fun U _ ↦ by split_ifs <;> simp
     _ = ∑ U ∈ Tᶜ.powerset, (-1 : ℚ) ^ U.card := by rw [hfilter]
     _ = if Tᶜ = ∅ then 1 else 0 := hpow _
     _ = if T = Finset.univ then 1 else 0 := by simp [Finset.compl_eq_empty_iff]
 
 namespace MvPolynomial
 
-/-- **The mixed finite difference of a first difference, at any base point.**  For a polynomial
-`P` in `d + 1` variables of total degree at most `d + 1` and any `a`, the alternating sum
+/-- The set of the variables other than the first whose exponent in `c` is not zero. -/
+private def tailSupport {d : ℕ} (c : Fin (d + 1) →₀ ℕ) : Finset (Fin d) :=
+  Finset.univ.filter fun j ↦ c j.succ ≠ 0
+
+private theorem mem_tailSupport {d : ℕ} {c : Fin (d + 1) →₀ ℕ} {j : Fin d} :
+    j ∈ tailSupport c ↔ c j.succ ≠ 0 := by
+  simp [tailSupport]
+
+/-- The value of the monomial `n ^ c` at `(x, 1_S)` is `x ^ c₀` if the support of the rest of `c` is
+contained in `S`, and `0` otherwise. -/
+private theorem prod_cons_ite_pow {d : ℕ} (x : ℚ) (S : Finset (Fin d)) (c : Fin (d + 1) →₀ ℕ) :
+    ∏ j, (Fin.cons x (fun j ↦ if j ∈ S then (1 : ℚ) else 0) : Fin (d + 1) → ℚ) j ^ c j =
+      x ^ c 0 * (if tailSupport c ⊆ S then 1 else 0) := by
+  rw [Fin.prod_univ_succ, Fin.cons_zero]
+  congr 1
+  simp only [Fin.cons_succ]
+  split_ifs with h
+  · refine Finset.prod_eq_one fun j _ ↦ ?_
+    by_cases hj : j ∈ S
+    · rw [ite_eq_left hj, one_pow]
+    · rw [not_not.1 fun hne ↦ hj (h (mem_tailSupport.2 hne)), pow_zero]
+  · obtain ⟨j, hj, hjS⟩ := Finset.not_subset.1 h
+    refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
+    rw [ite_eq_right hjS, zero_pow (mem_tailSupport.1 hj)]
+
+/-- An exponent of degree at most `d + 1` in `d + 1` variables, none of them zero, is
+`(1, …, 1)`. -/
+private theorem eq_one_of_tailSupport_eq_univ {d : ℕ} {c : Fin (d + 1) →₀ ℕ}
+    (hdeg : ∑ j, c j ≤ d + 1) (hc : tailSupport c = Finset.univ) (hc₀ : c 0 ≠ 0) :
+    c = Finsupp.equivFunOnFinite.symm fun _ ↦ 1 := by
+  have hge (j : Fin (d + 1)) : 1 ≤ c j := by
+    refine Nat.one_le_iff_ne_zero.2 (Fin.cases hc₀ (fun j ↦ ?_) j)
+    exact mem_tailSupport.1 (hc ▸ Finset.mem_univ j)
+  refine Finsupp.ext fun j ↦ ?_
+  exact ((Finset.sum_eq_sum_iff_of_le fun j _ ↦ hge j).1
+    (le_antisymm (Finset.sum_le_sum fun j _ ↦ hge j) (by simpa using hdeg)) j
+      (Finset.mem_univ j)).symm
+
+/-- For an exponent `c` of degree at most `d + 1`, the number `a ^ c₀ - (a - 1) ^ c₀` is `1` if `c =
+(1, …, 1)`, and otherwise it is `0` or an exponent of a variable other than the first is. -/
+private theorem pow_sub_pow_mul_ite_tailSupport {d : ℕ} {c : Fin (d + 1) →₀ ℕ}
+    (hdeg : ∑ j, c j ≤ d + 1) (a : ℚ) :
+    (a ^ c 0 - (a - 1) ^ c 0) * (if tailSupport c = Finset.univ then 1 else 0) =
+      if c = Finsupp.equivFunOnFinite.symm fun _ ↦ 1 then 1 else 0 := by
+  split_ifs with hc hone hone
+  · simp [hone]
+  · have hc₀ : c 0 = 0 := not_not.1 fun hc₀ ↦ hone (eq_one_of_tailSupport_eq_univ hdeg hc hc₀)
+    simp [hc₀]
+  · refine absurd (Finset.eq_univ_iff_forall.2 fun j ↦ mem_tailSupport.2 ?_) hc
+    simp [hone]
+  · rw [mul_zero]
+
+/-- Let `P` be a polynomial in `d + 1` variables of total degree at most `d + 1`.  For each `a`, the
+sum
 
 `∑_{S ⊆ Fin d} (-1)^{d - |S|} (P(a, 1_S) - P(a - 1, 1_S))`
 
-of the first differences of `P` in the variable `n₁`, evaluated at the indicator functions of the
-subsets of the remaining `d` variables, is the coefficient of the squarefree monomial
-`n₁ ⋯ n_{d+1}`.  In particular it does not depend on `a`.
-
-Evaluating `n^c` at `(a, 1_S)` gives `a^{c₁}` when the support of the tail of `c` is contained in
-`S` and `0` otherwise, so the alternating sum is `∑_c coeff_c P (a^{c₁} - (a-1)^{c₁})` over the
-exponents `c` whose tail has full support; the degree bound forces such a `c` with `c₁ ≠ 0` to be
-`(1, …, 1)`, and the factor vanishes when `c₁ = 0`. -/
+is the coefficient of `n₁ ⋯ n_{d+1}` in `P`. -/
 theorem sum_neg_one_pow_mul_sub_eval_cons_eq_coeff_one {d : ℕ}
     (P : MvPolynomial (Fin (d + 1)) ℚ) (hP : P.totalDegree ≤ d + 1) (a : ℚ) :
     ∑ S : Finset (Fin d), (-1 : ℚ) ^ (d - S.card) *
-        (eval (Fin.cons a fun j => if j ∈ S then (1 : ℚ) else 0) P -
-          eval (Fin.cons (a - 1) fun j => if j ∈ S then (1 : ℚ) else 0) P) =
-      P.coeff (Finsupp.equivFunOnFinite.symm fun _ => 1) := by
+        (eval (Fin.cons a fun j ↦ if j ∈ S then (1 : ℚ) else 0) P -
+          eval (Fin.cons (a - 1) fun j ↦ if j ∈ S then (1 : ℚ) else 0) P) =
+      P.coeff (Finsupp.equivFunOnFinite.symm fun _ ↦ 1) := by
   classical
-  set one : Fin (d + 1) →₀ ℕ := Finsupp.equivFunOnFinite.symm fun _ => 1 with hone
-  set tail : (Fin (d + 1) →₀ ℕ) → Finset (Fin d) :=
-    fun c => Finset.univ.filter fun j => c j.succ ≠ 0 with htail
-  have hmem : ∀ (c : Fin (d + 1) →₀ ℕ) (j : Fin d), j ∈ tail c ↔ c j.succ ≠ 0 := by
-    intro c j; rw [htail]; simp
-  have hprod : ∀ (x : ℚ) (S : Finset (Fin d)) (c : Fin (d + 1) →₀ ℕ),
-      (∏ j, (Fin.cons x (fun j => if j ∈ S then (1 : ℚ) else 0) j) ^ c j) =
-        x ^ c 0 * (if tail c ⊆ S then 1 else 0) := by
-    intro x S c
-    rw [Fin.prod_univ_succ, Fin.cons_zero]
-    congr 1
-    simp only [Fin.cons_succ]
-    by_cases h : tail c ⊆ S
-    · rw [ite_eq_left h]
-      refine Finset.prod_eq_one fun j _ => ?_
-      by_cases hj : j ∈ S
-      · rw [ite_eq_left hj, one_pow]
-      · have hzero : c j.succ = 0 := by
-          by_contra hne
-          exact hj (h ((hmem c j).2 hne))
-        rw [hzero, pow_zero]
-    · rw [ite_eq_right h]
-      obtain ⟨j, hj, hjS⟩ := Finset.not_subset.1 h
-      refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
-      rw [ite_eq_right hjS, zero_pow ((hmem c j).1 hj)]
-  have hkey : ∀ (x : ℚ) (S : Finset (Fin d)),
-      eval (Fin.cons x fun j => if j ∈ S then (1 : ℚ) else 0) P =
-        ∑ c ∈ P.support, P.coeff c * (x ^ c 0 * (if tail c ⊆ S then 1 else 0)) := by
-    intro x S
+  have heval (x : ℚ) (S : Finset (Fin d)) :
+      eval (Fin.cons x fun j ↦ if j ∈ S then (1 : ℚ) else 0) P =
+        ∑ c ∈ P.support, P.coeff c * (x ^ c 0 * (if tailSupport c ⊆ S then 1 else 0)) := by
     rw [eval_eq']
-    exact Finset.sum_congr rfl fun c _ => by rw [hprod x S c]
-  have hsuppOne : tail one = Finset.univ := by
-    ext j
-    rw [hmem one j, hone]
-    simp
-  have hdeg : ∀ c ∈ P.support, tail c = Finset.univ → c 0 ≠ 0 → c = one := by
-    intro c hc hfull hc0
-    have hge : ∀ j : Fin d, 1 ≤ c j.succ := by
-      intro j
-      have hjmem : j ∈ tail c := by rw [hfull]; exact Finset.mem_univ j
-      exact Nat.one_le_iff_ne_zero.2 ((hmem c j).1 hjmem)
-    have hsum : c 0 + ∑ j : Fin d, c j.succ ≤ d + 1 := by
-      have h := le_trans (le_totalDegree hc) hP
-      rw [Finsupp.sum_fintype _ _ fun _ => rfl, Fin.sum_univ_succ] at h
-      exact h
-    have hlow : (d : ℕ) ≤ ∑ j : Fin d, c j.succ := by
-      calc (d : ℕ) = ∑ _j : Fin d, 1 := by simp
-        _ ≤ ∑ j : Fin d, c j.succ := Finset.sum_le_sum fun j _ => hge j
-    have hc0' : c 0 = 1 := by omega
-    have hall : ∀ j : Fin d, c j.succ = 1 := by
-      intro j
-      rcases Nat.lt_or_ge (c j.succ) 2 with h | h
-      · have := hge j; omega
-      · exfalso
-        have hlt : ∑ _j : Fin d, 1 < ∑ j : Fin d, c j.succ :=
-          Finset.sum_lt_sum (fun j _ => hge j) ⟨j, Finset.mem_univ j, by omega⟩
-        have hconst : ∑ _j : Fin d, (1 : ℕ) = d := by simp
-        omega
-    refine Finsupp.ext fun j => ?_
-    rw [hone, Finsupp.coe_equivFunOnFinite_symm]
-    refine Fin.cases ?_ (fun l => ?_) j
-    · exact hc0'
-    · exact hall l
-  calc ∑ S : Finset (Fin d), (-1 : ℚ) ^ (d - S.card) *
-          (eval (Fin.cons a fun j => if j ∈ S then (1 : ℚ) else 0) P -
-            eval (Fin.cons (a - 1) fun j => if j ∈ S then (1 : ℚ) else 0) P)
-      = ∑ S : Finset (Fin d), ∑ c ∈ P.support,
-          P.coeff c * (a ^ c 0 - (a - 1) ^ c 0) *
-            ((-1 : ℚ) ^ (d - S.card) * (if tail c ⊆ S then 1 else 0)) := by
-        refine Finset.sum_congr rfl fun S _ => ?_
-        rw [hkey a S, hkey (a - 1) S, ← Finset.sum_sub_distrib, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun c _ => ?_
-        ring
-    _ = ∑ c ∈ P.support, P.coeff c * (a ^ c 0 - (a - 1) ^ c 0) *
-          ∑ S : Finset (Fin d), (-1 : ℚ) ^ (d - S.card) * (if tail c ⊆ S then 1 else 0) := by
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun c _ => (Finset.mul_sum _ _ _).symm
-    _ = ∑ c ∈ P.support, P.coeff c * (a ^ c 0 - (a - 1) ^ c 0) *
-          (if tail c = Finset.univ then 1 else 0) :=
-        Finset.sum_congr rfl fun c _ => by rw [sum_neg_one_pow_mul_ite_subset (tail c)]
-    _ = ∑ c ∈ P.support, if c = one then P.coeff c else 0 := by
-        refine Finset.sum_congr rfl fun c hc => ?_
-        by_cases hfull : tail c = Finset.univ
-        · rw [ite_eq_left hfull, mul_one]
-          by_cases hc0 : c 0 = 0
-          · rw [hc0, pow_zero, pow_zero, sub_self, mul_zero, ite_eq_right]
-            intro hceq
-            rw [hceq, hone, Finsupp.coe_equivFunOnFinite_symm] at hc0
-            exact absurd hc0 one_ne_zero
-          · have hceq := hdeg c hc hfull hc0
-            have hc0' : c 0 = 1 := by
-              rw [hceq, hone, Finsupp.coe_equivFunOnFinite_symm]
-            rw [hc0', pow_one, pow_one, ite_eq_left hceq]
-            ring
-        · have hne : c ≠ one := fun h => hfull (by rw [h]; exact hsuppOne)
-          rw [ite_eq_right hfull, mul_zero, ite_eq_right hne]
-    _ = P.coeff one := by
-        rw [Finset.sum_ite_eq' P.support one fun c => P.coeff c]
-        by_cases hmemOne : one ∈ P.support
-        · rw [ite_eq_left hmemOne]
-        · rw [ite_eq_right hmemOne]
-          have hz : P.coeff one = 0 := by
-            by_contra hcc
-            exact hmemOne (mem_support_iff.2 hcc)
-          exact hz.symm
+    exact Finset.sum_congr rfl fun c _ ↦ by rw [prod_cons_ite_pow x S c]
+  have hdeg {c : Fin (d + 1) →₀ ℕ} (hc : c ∈ P.support) : ∑ j, c j ≤ d + 1 := by
+    rw [← Finsupp.sum_fintype c (fun _ e ↦ e) fun _ ↦ rfl]
+    exact (le_totalDegree hc).trans hP
+  have hterm (c : Fin (d + 1) →₀ ℕ) (hc : c ∈ P.support) :
+      ∑ S : Finset (Fin d), (-1 : ℚ) ^ (d - S.card) *
+          (P.coeff c * (a ^ c 0 * (if tailSupport c ⊆ S then 1 else 0)) -
+            P.coeff c * ((a - 1) ^ c 0 * (if tailSupport c ⊆ S then 1 else 0))) =
+        if c = Finsupp.equivFunOnFinite.symm fun _ ↦ 1 then P.coeff c else 0 := by
+    calc _ = P.coeff c * ((a ^ c 0 - (a - 1) ^ c 0) * ∑ S : Finset (Fin d),
+            (-1 : ℚ) ^ (d - S.card) * (if tailSupport c ⊆ S then 1 else 0)) := by
+          rw [Finset.mul_sum, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun S _ ↦ by ring
+      _ = _ := by
+          rw [sum_neg_one_pow_mul_ite_subset, pow_sub_pow_mul_ite_tailSupport (hdeg hc), mul_ite,
+            mul_one, mul_zero]
+  simp only [heval, ← Finset.sum_sub_distrib, Finset.mul_sum]
+  rw [Finset.sum_comm, Finset.sum_congr rfl hterm, Finset.sum_ite_eq', ite_eq_left_iff]
+  exact fun h ↦ (notMem_support_iff.1 h).symm
 
 end MvPolynomial
-
-end

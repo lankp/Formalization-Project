@@ -5,12 +5,22 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CoherentModuleDegreeZero
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedPushforwardAffine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DirectImageInDerivedCategory
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectNotFibrewise
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.Noetherian.CoherentHomology
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectBoundedBelow
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectTriangulated
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SchemeCoherentDerivedHom
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorDimensionCanonicalCertificate
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRestriction
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.DerivedPullback
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.MoreOnAlgebra.Perfect.Module
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
 public import SchemeTheory.CohomologyOfSchemes.ClosedPushforward.Coherent
-public import SchemeTheory.CohomologyOfSchemes.LocallyNoetherian.StructureSheafCoherent
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.Defs
 
 /-!
@@ -55,6 +65,12 @@ namespace DCAG.CompleteIntersection
 
 variable {Z Y : Scheme.{u}} (i : Z ⟶ Y)
 
+/-- The object $Ri_*\mathcal{O}_Z$ is the value of $Ri_*$ at $\mathcal{O}_Z$ in degree zero. -/
+theorem derivedPushforwardStructureSheaf_eq :
+    derivedPushforwardStructureSheaf i = (derivedPushforwardModules i).obj
+      ((DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit Z.ringCatSheaf)) :=
+  rfl
+
 /-- For an affine morphism $i$, the object $Ri_*\mathcal{O}_Z$ is the sheaf $i_*\mathcal{O}_Z$ in
 degree zero ([Stacks, Tag 0G9R],
 `AlgebraicGeometry.Scheme.Modules.derivedPushforwardModulesSingleIso`). -/
@@ -71,7 +87,7 @@ theorem derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf
     DerivedCategoryB.derivedCategoryBBounded (fun M : Y.Modules ↦ M.IsCoherent)
       (derivedPushforwardStructureSheaf i) := by
   have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian i
-  have := DCAG.AlgebraicGeometry.CoherentTFAE.isCoherent_unit Z
+  have := DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent Z
   have h := derivedCategoryBBounded_singleFunctor_obj Y _
     (isCoherent_pushforward_of_isClosedImmersion i (SheafOfModules.unit Z.ringCatSheaf))
   exact ⟨DerivedCategoryB.isBounded_of_iso (derivedPushforwardStructureSheafIsoSingle i).symm h.1,

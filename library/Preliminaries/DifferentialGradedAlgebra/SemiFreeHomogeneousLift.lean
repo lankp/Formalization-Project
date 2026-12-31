@@ -10,29 +10,15 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.DGCategory
 public import Preliminaries.DifferentialGradedAlgebra.SemiFree
 
 /-!
-# Lifting homogeneous maps out of a semi-free module through a surjection
+# Lifting homogeneous maps from a semi-free module
 
-Let `B` be a differential graded algebra and `F` a semi-free right differential graded
-`B`-module [Avr98, §1.3].  The underlying graded `B`-module of `F` is free, so every homogeneous
-`B`-linear map `F → V` of degree `n`, not required to commute with the differentials, lifts
-through every surjective homomorphism `β : U ⟶ V` of differential graded modules to a homogeneous
-`B`-linear map `F → U` of degree `n`.
+The underlying graded module of a semi-free right differential graded `B`-module `F` is free. So
+every homogeneous `B`-linear map `F → V` lifts through a surjective homomorphism `β : U ⟶ V` to a
+homogeneous `B`-linear map `F → U` of the same degree.
 
 ## Main results
 
-* `DifferentialGradedModule.basisLift_apply_basis`: a right `B`-linear map out of a module with a
-  basis is the map prescribed by its values on the basis.
-* `DifferentialGradedModule.IsSemiFree.exists_homogeneousMap_comp_eq`: homogeneous maps out of a
-  semi-free module lift through a surjection.
-
-## Implementation notes
-
-Homogeneous maps are AxiomMath's `DifferentialGradedModule.HomogeneousMap`: the `R`-linear maps
-raising degrees by `n` and commuting with the right action of `B`.  The lifting is the map
-prescribed on the basis (`DifferentialGradedModule.basisLift`) by homogeneous preimages of the
-values of the given map; a surjective homomorphism is surjective on each homogeneous component by
-`DifferentialGradedModule.Hom.exists_mem_grading_of_surjective` of AxiomMath.  Only the basis of a
-semi-free module is used, not its boundedness.
+* `DifferentialGradedModule.IsSemiFree.exists_homogeneousMap_comp_eq`: the lift
 
 ## References
 
@@ -63,13 +49,9 @@ theorem basisLift_apply_basis {Λ : Type w'} {M : DifferentialGradedModule.{u, v
   conv_rhs => rw [← basisSum_basisRepr hb x, basisSum_apply, map_finsuppSum]
   exact Finsupp.sum_congr fun l _ ↦ (hf _ _).symm
 
-/-- **Homogeneous maps out of a semi-free module lift through a surjection**: if `F` is semi-free
-and `β : U ⟶ V` is a surjective homomorphism of differential graded modules, every homogeneous
-right `B`-linear map `f : F → V` of degree `n` is `β ∘ g` for a homogeneous right `B`-linear map
-`g : F → U` of degree `n`.  The maps need not commute with the differentials.
-
-This is the lifting property of the free graded module underlying `F`: the functor
-$\operatorname{Hom}_B(F,-)$ of graded maps preserves surjections. -/
+/-- If `F` is semi-free and `β : U ⟶ V` is a surjective homomorphism of differential graded modules,
+every homogeneous right `B`-linear map `F → V` of degree `n` is `β ∘ g` for a homogeneous right
+`B`-linear map `g : F → U` of degree `n`. The maps need not commute with the differentials. -/
 theorem IsSemiFree.exists_homogeneousMap_comp_eq {F U V : DifferentialGradedModule.{u, v, w} B}
     [F.IsSemiFree] (β : U ⟶ V) (hβ : Function.Surjective β.toFun) {n : ℤ}
     (f : HomogeneousMap B F V n) :

@@ -2,78 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SheafSymmetricAlgebra/Bridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedDegreeColimits
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.Basic
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.Algebra
 
 /-!
-# From a sheaf of graded algebras on a scheme to the input of relative Proj
+# Commutative sheaves of graded algebras on a scheme
 
-A sheaf of `ℤ`-graded algebras over the sheaf of rings of a scheme `S` is
-`SheafOfModules.GradedAlgebra S.ringCatSheaf`: a family of sheaves of modules indexed by `ℤ`, an
-`𝒪_S`-bilinear multiplication raising degrees additively, a global degree-`0` unit,
-associativity and unitality. The input the relative Proj construction of this repository
-consumes is `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra S`, which is the
-same data written over `S.Opens` rather than over `(Opens S)ᵒᵖ`, together with three further
-requirements: commutativity, vanishing in negative degrees, and quasi-coherence of every piece.
-
-This file converts the first into the second. The data is carried across unchanged — the
-multiplication of the result at an open `U` *is* the given multiplication at `op U` — and the
-three extra requirements are the hypotheses.
+A sheaf of `ℤ`-graded algebras on a scheme `S` which is commutative, vanishes in negative degrees
+and has quasi-coherent homogeneous parts is a quasi-coherent graded `𝒪_S`-algebra as in [Stacks, Tag
+01NN].
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.IsCommutative`: commutativity of the
-  multiplication of a sheaf of graded algebras, as a heterogeneous equality.
-* `DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.VanishesInNegativeDegrees`: every local
-  section of a negative-degree piece is zero.
-* `DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.toSheafGradedAlgebra`: **the conversion.**
+* `IsCommutative`: the products `a * b` and `b * a` of homogeneous local sections are equal; the
+  equality is heterogeneous since their degrees are `i + j` and `j + i`.
+* `VanishesInNegativeDegrees`: every local section of negative degree is zero.
+* `toSheafGradedAlgebra`: the quasi-coherent graded `𝒪_S`-algebra of a commutative sheaf of graded
+  algebras which vanishes in negative degrees and has quasi-coherent homogeneous parts.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.isZero_piece_of_neg`: a piece all of whose
-  local sections vanish is a zero object of `S.Modules`.
-
-## Implementation notes
-
-**Why the vanishing hypothesis is about sections and not about `IsZero`.** The field of
-`SheafGradedAlgebra` asks for `CategoryTheory.Limits.IsZero (piece n)` in the category
-`AlgebraicGeometry.Scheme.Modules S`, which is a `def` carrying its *own* `Category` instance
-with its own `Hom`. A hypothesis phrased as `IsZero` in `SheafOfModules S.ringCatSheaf` is then
-a proposition about a different instance, and transporting it means producing the comparison by
-hand. Stating the hypothesis sectionwise avoids that: `isZero_piece_of_neg` builds the `IsZero`
-of `S.Modules` directly from `CategoryTheory.Limits.IsZero.iff_id_eq_zero` and
-`AlgebraicGeometry.Scheme.Modules.hom_ext`, which are the API of that category.
-
-**The two spellings of a section.** `Γ(M, U)` is `(Scheme.Modules.presheaf M).obj (op U)`, an
-object of `Ab`, while the graded-algebra structure speaks of `M.val.obj (op U)`, an object of
-`ModuleCat Γ(S, U)`. These are *different objects of different categories* with the same carrier
-type and the same additive structure, so the additive maps of the one are the additive maps of
-the other and every field below is the given field at `op U` with no coercion written. The same
-holds for the restriction maps, `Scheme.Modules.presheaf M |>.map f` against `M.val.map f`.
+* `isZero_piece_of_neg`: if the algebra vanishes in negative degrees, its homogeneous parts of
+  negative degree are zero objects.
 
 ## References
 
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
-
-## Not done here
-
-No tag is claimed. The sheaf-level graded algebra data of Tag 01NN is already carried by
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra`, and the graded algebras of
-Tag 0FQW by `SheafOfModules.GradedAlgebra`; this file asserts nothing that either does not.
-
-Nothing is proved about morphisms *here*. `SheafGradedAlgebra` had none when this file was
-written; it has them now, and
-`DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.toSheafGradedAlgebraHom` of
-`StacksFrontier.AlgebraicGeometry.SheafSymmetricAlgebra.HomBridge` carries a
-`SheafOfModules.GradedAlgebra.UnitalHom` across this bridge, with the same three fields read at
-`op U`. The non-unital `SheafOfModules.GradedAlgebra.Hom` is still not carried across: every
-consumer of `DCAG.AlgebraicGeometry.RelativeProjMapDomain.SheafGradedAlgebraHom` needs the unit
-law, which that structure lacks.
 -/
 
 @[expose] public section
@@ -87,34 +47,32 @@ universe u
 
 variable {S : Scheme.{u}} (A : SheafOfModules.GradedAlgebra.{u, u} S.ringCatSheaf)
 
-/-- **Commutativity of a sheaf of graded algebras.** The two sides live in the pieces of the
-degrees `i + j` and `j + i`, which agree only propositionally, so the equality is
-heterogeneous. -/
-public def IsCommutative : Prop :=
+/-- The products `a * b` and `b * a` of homogeneous local sections are equal; the equality is
+heterogeneous since their degrees are `i + j` and `j + i`. -/
+def IsCommutative : Prop :=
   ∀ (i j : ℤ) (U : (S.Opens)ᵒᵖ) (a : (A.piece i).val.obj U) (b : (A.piece j).val.obj U),
     HEq ((A.mul i j).app U a b) ((A.mul j i).app U b a)
 
-/-- **Concentration in nonnegative degrees**, stated on local sections. -/
-public def VanishesInNegativeDegrees : Prop :=
+/-- Every local section of negative degree is zero. -/
+def VanishesInNegativeDegrees : Prop :=
   ∀ (n : ℤ), n < 0 → ∀ (U : (S.Opens)ᵒᵖ) (x : (A.piece n).val.obj U), x = 0
 
-/-- A sheaf of modules all of whose local sections vanish is a zero object. -/
-public theorem isZero_of_forall_eq_zero (M : S.Modules)
+/-- A sheaf of modules whose local sections all vanish is a zero object. -/
+theorem isZero_of_forall_eq_zero (M : S.Modules)
     (h : ∀ (U : S.Opens) (x : Γ(M, U)), x = 0) : IsZero M := by
   rw [IsZero.iff_id_eq_zero]
   ext U x
   exact (h U x).trans (by rfl)
 
-/-- A negative-degree piece of an algebra concentrated in nonnegative degrees is a zero object
-of `S.Modules`. -/
-public theorem isZero_piece_of_neg (hneg : VanishesInNegativeDegrees A) (n : ℤ) (hn : n < 0) :
+/-- If the algebra vanishes in negative degrees, its homogeneous parts of negative degree are zero
+objects. -/
+theorem isZero_piece_of_neg (hneg : VanishesInNegativeDegrees A) (n : ℤ) (hn : n < 0) :
     IsZero (A.piece n : S.Modules) :=
-  isZero_of_forall_eq_zero _ fun U x => hneg n hn (op U) x
+  isZero_of_forall_eq_zero _ fun U x ↦ hneg n hn (op U) x
 
-/-- **The conversion.** A commutative sheaf of graded algebras on a scheme, concentrated in
-nonnegative degrees and with quasi-coherent homogeneous pieces, is sheaf-level graded algebra
-data in the sense of Situation 01NN. -/
-public def toSheafGradedAlgebra (hcomm : IsCommutative A)
+/-- The quasi-coherent graded `𝒪_S`-algebra of a commutative sheaf of graded algebras which vanishes
+in negative degrees and has quasi-coherent homogeneous parts. -/
+def toSheafGradedAlgebra (hcomm : IsCommutative A)
     (hneg : VanishesInNegativeDegrees A)
     (hqc : ∀ n : ℤ, ((A.piece n : S.Modules)).IsQuasicoherent) :
     SheafGradedAlgebra S where

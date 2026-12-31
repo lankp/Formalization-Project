@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/UniqueCompOfNatIsoRight.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,10 +11,7 @@ public import Mathlib.CategoryTheory.Adjunction.CompositionIso
 public import Preliminaries.Categories.CategoryTheory.Adjunction.Mates
 
 /-!
-# Uniqueness of left adjoints along an isomorphism of right adjoints
-
-Declarations extending `Preliminaries.Categories.Adjunction.UniqueComp`
-(`leftAdjointUniq_symm_trans_leftAdjointUniq_ofNatIsoRight`), kept in their own module.
+# Comparison of left adjoints through an intermediate adjunction
 -/
 
 @[expose] public section
@@ -42,10 +39,8 @@ variable {C₀ C₁ C₂ : Type*} [Category* C₀] [Category* C₁] [Category* C
   {F₀₁ : C₀ ⥤ C₁} {F₁₂ : C₁ ⥤ C₂} {Fc Ft : C₀ ⥤ C₂}
   {G₁₀ : C₁ ⥤ C₀} {G₂₁ : C₂ ⥤ C₁} {Gc Gt : C₂ ⥤ C₀}
 
-/-- **A comparison of left adjoints through an intermediate adjunction.**  Let `Fc ⊣ Gc` and
-`Ft ⊣ Gt` be adjunctions with `PC : Gc ≅ G₂₁ ⋙ G₁₀` and `T : Gc ≅ Gt`.  Comparing
-`F₀₁ ⋙ F₁₂` with `Fc` by uniqueness of a left adjoint of `Gc` (through `PC`), and then `Fc` with
-`Ft` by uniqueness of a left adjoint of `Gc` (through `T`), gives the comparison induced by
+/-- Let `Fc ⊣ Gc` and `Ft ⊣ Gt` be adjunctions with `PC : Gc ≅ G₂₁ ⋙ G₁₀` and `T : Gc ≅ Gt`. The
+comparison of `F₀₁ ⋙ F₁₂` with `Fc` followed by that of `Fc` with `Ft` is the comparison induced by
 `PC.symm ≪≫ T`. -/
 theorem leftAdjointUniq_symm_trans_leftAdjointUniq_ofNatIsoRight (adj₀₁ : F₀₁ ⊣ G₁₀)
     (adj₁₂ : F₁₂ ⊣ G₂₁) (adjc : Fc ⊣ Gc) (adjt : Ft ⊣ Gt) (PC : Gc ≅ G₂₁ ⋙ G₁₀)

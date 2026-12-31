@@ -16,8 +16,9 @@ import Preliminaries.CommutativeAlgebra.CompleteLocalRing.Noetherian.FiniteProdu
 import Preliminaries.CommutativeAlgebra.CompleteLocalRing.Regular
 import Preliminaries.CommutativeAlgebra.LocalRing.AdicCompleteRingEquiv
 import Preliminaries.CommutativeAlgebra.Nagata.CompleteLocalRing
-import Preliminaries.CommutativeAlgebra.Nagata.Japanese.NagataScheme
-import Preliminaries.CommutativeAlgebra.Nagata.Shrink
+public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
+public import SchemeTheory.ConstructionsOfSchemes.Nagata
+public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
 
 /-!
 # Finite extensions of the field of Laurent series
@@ -56,13 +57,14 @@ variable {k : Type u} [Field k]
 private theorem isNoetherianCompleteLocalRing : IsNoetherianCompleteLocalRing k⟦X⟧ where
   isNoetherian := inferInstance
   isLocal := inferInstance
-  isComplete := DCAG.CompleteLocalRing.RegularSubring.isAdicComplete_maximalIdeal_powerSeries k
+  isComplete := PowerSeries.isAdicComplete_maximalIdeal
 
 /-- A domain that is finite over $k[[t]]$ is a complete Noetherian local ring. -/
 private theorem isNoetherianCompleteLocalRing_of_finite (D : Type v) [CommRing D] [IsDomain D]
     [Algebra k⟦X⟧ D] [Module.Finite k⟦X⟧ D] : IsNoetherianCompleteLocalRing D := by
   obtain ⟨m, T, _, hT, ⟨e⟩⟩ :=
-    finite_isProduct_isNoetherianCompleteLocalRing (isNoetherianCompleteLocalRing (k := k)) (S := D)
+    exists_ringEquiv_pi_isNoetherianCompleteLocalRing
+      (isNoetherianCompleteLocalRing (k := k)) (S := D)
   have h1 (i j : Fin m) : i = j := by
     classical
     by_contra hij

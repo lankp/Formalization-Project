@@ -2,42 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedTensorCoproducts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Localization.FiniteProducts
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedMonoidalStructure
+public import Preliminaries.CohomologyOfSheaves.InternalHom.MonoidalStructure
+public import Preliminaries.CohomologyOnSites.Monoidal.DerivedCategory
 public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatDerivedBifunctor
 
 /-!
 # The derived tensor product commutes with direct sums
 
-Let `(X, O_X)` be a ringed space and let `K` be an object of `D(O_X)`.  Then
-`K ⊗^L_{O_X} -` and `- ⊗^L_{O_X} K` carry an arbitrary direct sum of `D(O_X)` to a direct sum:
-the canonical cofan `(K ⊗^L A_i ⟶ K ⊗^L ⨁_i A_i)` is again a coproduct.  The monoidal
-structure is the one of Tag 0FPT, `DCAG.Cohomology.MonoidalDerived`
-`.derivedCategoryMonoidalCategory`, and the direct sums are the ones of Tag 0A5L at the
-locally small model, `DCAG.SmallDerivedCategory.hasCoproducts_derivedCategory`.
+Let `K` be an object of the derived category of a ringed space `(X, O_X)`. The functors `K ⊗^L -`
+and `- ⊗^L K` preserve direct sums.
 
 ## Main definitions
 
-* `CochainComplex.KFlatMonoidal.derivedTensorLeftLift`: for a K-flat complex `P`, the descent
-  of `Q ∘ (P ⊗ -)` to `D(A)`.
-* `CochainComplex.KFlatMonoidal.homotopyTensorLeftIso`: the isomorphism `[P] ⊗ [L] ≅ [P ⊗ L]`
-  in `K(A)`, natural in the complex `L`.
-
-## Main results
-
-* `CategoryTheory.Localization.preservesColimitsOfShape_of_lifting`: coproduct preservation
-  transports from a functor to its descent along a localization functor.
-* `CochainComplex.KFlatMonoidal.derivedTensorLeftLiftIso`: the descent of `Q ∘ (P ⊗ -)` is
-  `Q(P) ⊗ -`.
-* `CochainComplex.KFlatMonoidal.preservesColimitsOfShape_tensorLeft`: the derived tensor product
-  of a monoidal abelian category commutes with direct sums.
-* `DCAG.SheafOfModules.DerivedMonoidal.preservesColimitsOfShape_derivedTensorLeft`: the same
-  for the derived category of modules on a ringed site.
+* `CochainComplex.KFlatMonoidal.derivedTensorLeftLift`: the functor on `D(A)` induced by the tensor
+  product with a K-flat complex.
 
 ## References
 

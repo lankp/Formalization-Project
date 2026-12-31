@@ -2,38 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DeRham/ExteriorPowerPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.DifferentialGradedSheaves.DeRham.Complex.ExteriorAlgebraComparison
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorAlgebraPullbackIso
 public import Preliminaries.SheavesOfModules.DeRham.Complex.DifferentialForms
+public import SchemeTheory.Descent.FpqcQuasiFinite
+public import SchemeTheory.Descent.SchemeProperty.FpqcLocal
+public import SchemeTheory.Descent.SurjectiveEtaleDescent
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.MorphismsOfSchemes.Differentials.Functoriality
+public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.ChosenEtaleSite
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
 
 /-!
-# Exterior powers of sheaves of modules commute with pullback
+# Exterior powers and pullback
 
-For a morphism of schemes `f : X' ⟶ X` and a sheaf of `𝒪_X`-modules `F`, the canonical
-comparison `f^*(⋀ⁿ F) ⟶ ⋀ⁿ(f^*F)` is an isomorphism in every degree. This is
-[Stacks, Tag 01CI] for the exterior algebra, which
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorAlgebraPullbackIso` proves for a
-morphism
-of ringed spaces; the declaration below is that statement read at the exterior powers
-`AlgebraicGeometry.Scheme.Modules.exteriorPower` of a sheaf of modules on a scheme.
+For a morphism of schemes `f : X' ⟶ X` and a module `F` on `X`, `f^*(⋀ⁿ F) ≅ ⋀ⁿ(f^* F)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.exteriorPowerPullbackIso`: **the isomorphism
-  `f^*(⋀ⁿ F) ≅ ⋀ⁿ(f^*F)`.**
-
-## Implementation notes
-
-Both exterior algebras are the chosen ones of
-`AlgebraicGeometry.Scheme.Modules.exteriorAlgebra`, and both enter
-`DCAG.PullbackExteriorAlgebra.exteriorAlgebraPullbackIso` through their universal property
-`AlgebraicGeometry.Scheme.Modules.isExteriorAlgebra_exteriorAlgebra`, so no second notion of
-exterior power appears. A sheaf of modules on a scheme is a sheaf of modules over the structure
-sheaf of the underlying ringed space on the nose, which is the form Tag 01CI is stated in, so
-nothing is transported. The degree-one instance of this isomorphism is already the first factor
-of `AlgebraicGeometry.Scheme.Hom.relativeDifferentialFormsMap`.
+* `AlgebraicGeometry.Scheme.Modules.exteriorPowerPullbackIso`: the exterior power of a sheaf of
+  modules on a scheme commutes with pullback: `f^*(⋀ⁿ F) ≅ ⋀ⁿ(f^*F)`, the exterior-algebra case of
+  [Stacks, Tag 01CI] in degree `n`.
 
 ## References
 
@@ -48,7 +42,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- **The exterior power of a sheaf of modules on a scheme commutes with pullback**:
+/-- The exterior power of a sheaf of modules on a scheme commutes with pullback:
 `f^*(⋀ⁿ F) ≅ ⋀ⁿ(f^*F)`, the exterior-algebra case of [Stacks, Tag 01CI] in degree `n`. -/
 noncomputable def exteriorPowerPullbackIso {X' X : Scheme.{u}} (f : X' ⟶ X) (F : X.Modules)
     (n : ℤ) :
@@ -62,5 +56,3 @@ noncomputable def exteriorPowerPullbackIso {X' X : Scheme.{u}} (f : X' ⟶ X) (F
       (isExteriorAlgebra_exteriorAlgebra _)).app n
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

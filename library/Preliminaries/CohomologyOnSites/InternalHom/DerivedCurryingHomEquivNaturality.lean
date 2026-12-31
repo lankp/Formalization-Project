@@ -2,56 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedCurryingHomEquivNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingNaturality
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurrySourceNaturality
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsNaturality
 import Preliminaries.Tags.StacksAttribute
 
-/-! # Naturality of the tensor–internal-Hom bijection of Stacks 08J8
+/-!
+# The bijection `Hom(K, RSheafHom(L, M)) ≃ Hom(K ⊗ᴸ L, M)` is natural
 
-Let `(C, O)` be a ringed site. The tensor–internal-Hom bijection of **Stacks 08J8**,
-`AlgebraicGeometry.RingedSite.derivedCurryHomEquiv`, identifies morphisms
-`K ⟶ RSheafHom(L, M)` with morphisms `K ⊗^L_O L ⟶ M` in `D(O)`. This file proves it **natural
-in all three objects**.
+Let `(C, O)` be a ringed site. The bijection `Hom(K, RSheafHom(L, M)) ≃ Hom(K ⊗ᴸ L, M)` is natural
+in `K`, `L`, `M ∈ D(O)`. It takes `h` to `h ⊗ 1` followed by the evaluation
+`RSheafHom(L, M) ⊗ᴸ L ⟶ M`.
 
-The bijection is the derived currying isomorphism of Stacks 08J9 read on degree-zero global
-hypercohomology, with both sides identified with morphism groups by Stacks 08JA
-(`AlgebraicGeometry.RingedSite.derivedCurryHomEquiv_globalSections_homologyMap`). Its naturality
-is therefore the naturality of those two inputs composed: the currying isomorphism is natural by
-`AlgebraicGeometry.RingedSite.derivedCurryIso_natural`, and Stacks 08JA is natural by
-`AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquiv_naturality_bifunctor`, applied
-twice: once at `(K, RSheafHom(L, M))` and once at `(K ⊗^L_O L, M)`.
+## Main definitions
+
+* `AlgebraicGeometry.RingedSite.derivedSheafHomCounit`: the evaluation.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.derivedCurryHomEquiv_naturality`: **the bijection of
-  Stacks 08J8 is natural in `K`, `L` and `M`.** Its source-variable clause alone is
-  `AlgebraicGeometry.RingedSite.derivedCurryHomEquiv_naturality_source`, imported.
-
-## Implementation notes
-
-The two naturality squares of Stacks 08JA are read against the bifunctor
-`AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsFunctor`, so that the middle step is
-literally `derivedCurryIso_natural` transported by derived global sections and degree-zero
-cohomology. The element `θ` is replaced at the start by its preimage under Stacks 08JA at
-`(K, RSheafHom(L, M))`, which is what lets
-`derivedCurryHomEquiv_globalSections_homologyMap` be applied on both sides.
+* `AlgebraicGeometry.RingedSite.derivedCurryHomEquiv_naturality`: the bijection is natural.
+* `AlgebraicGeometry.RingedSite.derivedCurryHomEquiv_apply`: the formula.
 
 ## References
 
 * [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
-* [Stacks Project, Tag 08J9](https://stacks.math.columbia.edu/tag/08J9)
-* [Stacks Project, Tag 08JA](https://stacks.math.columbia.edu/tag/08JA)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open DCAG.Cohomology.ModuleSections
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 namespace AlgebraicGeometry.RingedSite
 
@@ -60,25 +43,12 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 
 variable (X : RingedSite.{u, u, u})
-  [HasSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u,
-    u} X.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)]
+  [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **The tensor–internal-Hom bijection of Stacks 08J8 is natural in all three objects.** For
-morphisms `k : K' ⟶ K`, `l : L' ⟶ L` and `m : M ⟶ M'` of `D(O)`, the bijection carries a
-morphism `θ : K ⟶ RSheafHom(L, M)` precomposed with `k` and postcomposed with
-`RSheafHom(l, m)` to its transpose precomposed with the derived tensor product of `k` and `l`
-and postcomposed with `m`. -/
+/-- The bijection `Hom(K, RSheafHom(L, M)) ≃ Hom(K ⊗ᴸ L, M)` is natural in `K`, `L` and `M`. -/
 @[stacks 08J8 "naturality of the tensor-internal-Hom bijection in all three objects"]
 theorem derivedCurryHomEquiv_naturality
-    {K K' L L' M M' :
-      DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
+    {K K' L L' M M' : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
     (k : K' ⟶ K) (l : L' ⟶ L) (m : M ⟶ M')
     (θ : K ⟶ ((derivedSheafHomBifunctor X).obj (op L)).obj M) :
     derivedCurryHomEquiv X K' L' M'
@@ -87,55 +57,81 @@ theorem derivedCurryHomEquiv_naturality
       (((DCAG.SheafOfModules.derivedTensorProductFunctor X).map k).app L' ≫
           ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj K).map l) ≫
         derivedCurryHomEquiv X K L M θ ≫ m := by
-  obtain ⟨w, rfl⟩ := (derivedSheafHomGlobalSectionsEquiv X K
+  obtain ⟨x, rfl⟩ := (derivedSheafHomGlobalSectionsEquiv X K
     (((derivedSheafHomBifunctor X).obj (op L)).obj M)).surjective θ
-  -- the middle step: `derivedCurryIso_natural`, read at the uncurried internal Hom
-  have hcurry : (Functor.uncurry.obj (derivedSheafHomBifunctor X)).map
-          (((k.op, ((derivedSheafHomBifunctor X).map l.op).app M ≫
-              ((derivedSheafHomBifunctor X).obj (op L')).map m)) :
-            ((op K, ((derivedSheafHomBifunctor X).obj (op L)).obj M) :
-                (DerivedCategory
-                    (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ×
-                  DerivedCategory
-                    (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ⟶
-              (op K', ((derivedSheafHomBifunctor X).obj (op L')).obj M')) ≫
-        (derivedCurryIso X K' L' M').hom =
-      (derivedCurryIso X K L M).hom ≫
-        (Functor.uncurry.obj (derivedSheafHomBifunctor X)).map
-          ((((((DCAG.SheafOfModules.derivedTensorProductFunctor X).map k).app L' ≫
-                ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj K).map l).op, m)) :
-            ((op (((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj K).obj L), M) :
-                (DerivedCategory
-                    (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ×
-                  DerivedCategory
-                    (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ⟶
-              (op (((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj K').obj L'), M')) :=
-    by simpa only [Functor.uncurry_obj_map, Category.assoc] using derivedCurryIso_natural X k l m
-  -- that square, transported by derived global sections and degree-zero cohomology
-  have hmid := congrArg (fun z => (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
-    ((derivedModuleGlobalSections X).map z)) hcurry
-  simp only [Functor.map_comp] at hmid
-  have e1 := derivedSheafHomGlobalSectionsEquiv_naturality_bifunctor X k
+  have h₁ := derivedSheafHomGlobalSectionsEquiv_naturality X k
     (((derivedSheafHomBifunctor X).map l.op).app M ≫
-      ((derivedSheafHomBifunctor X).obj (op L')).map m) w
-  have e2 := derivedCurryHomEquiv_globalSections_homologyMap X K' L' M'
-    ((derivedSheafHomGlobalSectionsFunctor X).map
-      (((k.op, ((derivedSheafHomBifunctor X).map l.op).app M ≫
-          ((derivedSheafHomBifunctor X).obj (op L')).map m)) :
-        ((op K, ((derivedSheafHomBifunctor X).obj (op L)).obj M) :
-            (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ×
-              DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ⟶
-          (op K', ((derivedSheafHomBifunctor X).obj (op L')).obj M')) w)
-  have e3 := derivedCurryHomEquiv_globalSections_homologyMap X K L M w
-  have e4 := derivedSheafHomGlobalSectionsEquiv_naturality_bifunctor X
+      ((derivedSheafHomBifunctor X).obj (op L')).map m) x
+  have h₂ := derivedSheafHomGlobalSectionsEquiv_naturality X
     (((DCAG.SheafOfModules.derivedTensorProductFunctor X).map k).app L' ≫
       ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj K).map l) m
     ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
-      ((derivedModuleGlobalSections X).map (derivedCurryIso X K L M).hom) w)
-  rw [← e1, e2, e3, ← e4]
-  exact congrArg (fun y => derivedSheafHomGlobalSectionsEquiv X
-    (((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj K').obj L') M' y)
-    (ConcreteCategory.congr_hom hmid w)
+      ((derivedModuleGlobalSections X).map (derivedCurryIso X K L M).hom) x)
+  have h₃ := (((derivedModuleGlobalSections X).map_commSq
+    ⟨(Category.assoc _ _ _).trans (derivedCurryIso_natural X k l m)⟩).map
+      (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0)).w
+  rw [← h₁, derivedCurryHomEquiv_globalSections, derivedCurryHomEquiv_globalSections, ← h₂]
+  exact congrArg _ (ConcreteCategory.congr_hom h₃ x)
+
+/-- The bijection `Hom(A, RSheafHom(B, Z)) ≃ Hom(A ⊗ᴸ B, Z)` is natural in `A`. -/
+@[stacks 08J8 "the tensor-internal-Hom bijection is natural in the source variable"]
+theorem derivedCurryHomEquiv_naturality_source
+    {A A' B Z : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    (u : A' ⟶ A)
+    (h : A ⟶ ((derivedSheafHomBifunctor X).obj (op B)).obj Z) :
+    derivedCurryHomEquiv X A' B Z (u ≫ h) =
+      ((DCAG.SheafOfModules.derivedTensorProductFunctor X).map u).app B ≫
+        derivedCurryHomEquiv X A B Z h := by
+  simpa using derivedCurryHomEquiv_naturality X u (𝟙 B) (𝟙 Z) h
+
+/-- The bijection `Hom(A, RSheafHom(B, Z)) ≃ Hom(A ⊗ᴸ B, Z)` is natural in `Z`. -/
+@[stacks 08J8 "the tensor-internal-Hom bijection is natural in the target variable"]
+theorem derivedCurryHomEquiv_naturality_target
+    {A B Z Z' : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    (w : Z ⟶ Z')
+    (h : A ⟶ ((derivedSheafHomBifunctor X).obj (op B)).obj Z) :
+    derivedCurryHomEquiv X A B Z'
+        (h ≫ ((derivedSheafHomBifunctor X).obj (op B)).map w) =
+      derivedCurryHomEquiv X A B Z h ≫ w := by
+  simpa using derivedCurryHomEquiv_naturality X (𝟙 A) (𝟙 B) w h
+
+/-- For `v : B' ⟶ B` and `h : A ⟶ RSheafHom(B, Z)` the bijection takes `h ≫ RSheafHom(v, Z)` to
+`1 ⊗ v` followed by the morphism `A ⊗ᴸ B ⟶ Z` of `h`. -/
+@[stacks 08J8 "dinaturality of the bijection of morphism groups in the internal-Hom variable"]
+theorem derivedCurryHomEquiv_dinaturality
+    {B B' : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    (A Z : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))
+    (v : B' ⟶ B)
+    (h : A ⟶ ((derivedSheafHomBifunctor X).obj (op B)).obj Z) :
+    derivedCurryHomEquiv X A B' Z
+        (h ≫ ((derivedSheafHomBifunctor X).map v.op).app Z) =
+      ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj A).map v ≫
+        derivedCurryHomEquiv X A B Z h := by
+  simpa using derivedCurryHomEquiv_naturality X (𝟙 A) v (𝟙 Z) h
+
+/-- The evaluation `RSheafHom(B, Z) ⊗ᴸ B ⟶ Z`: the counit of the bijection
+`Hom(A, RSheafHom(B, Z)) ≃ Hom(A ⊗ᴸ B, Z)`. -/
+def derivedSheafHomCounit (B Z : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :
+    ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj
+        (((derivedSheafHomBifunctor X).obj (op B)).obj Z)).obj B ⟶ Z :=
+  derivedCurryHomEquiv X (((derivedSheafHomBifunctor X).obj (op B)).obj Z) B Z (𝟙 _)
+
+/-- The evaluation is the image of the identity of `RSheafHom(B, Z)` under the bijection. -/
+theorem derivedSheafHomCounit_eq (B Z : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :
+    derivedSheafHomCounit X B Z =
+      derivedCurryHomEquiv X (((derivedSheafHomBifunctor X).obj (op B)).obj Z) B Z (𝟙 _) := by
+  rw [derivedSheafHomCounit]
+
+/-- The bijection `Hom(A, RSheafHom(B, Z)) ≃ Hom(A ⊗ᴸ B, Z)` takes `h` to `h ⊗ 1` followed by the
+evaluation. -/
+@[stacks 08J8 "the bijection is tensoring with the identity followed by the evaluation morphism"]
+theorem derivedCurryHomEquiv_apply
+    (A B Z : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))
+    (h : A ⟶ ((derivedSheafHomBifunctor X).obj (op B)).obj Z) :
+    derivedCurryHomEquiv X A B Z h =
+      ((DCAG.SheafOfModules.derivedTensorProductFunctor X).map h).app B ≫
+        derivedSheafHomCounit X B Z := by
+  rw [derivedSheafHomCounit_eq, ← derivedCurryHomEquiv_naturality_source, Category.comp_id]
 
 end AlgebraicGeometry.RingedSite
 

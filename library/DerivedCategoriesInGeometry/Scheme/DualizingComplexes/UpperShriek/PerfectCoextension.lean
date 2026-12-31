@@ -2,60 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/UpperShriek/PerfectCoextension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.Linear
-public import Preliminaries.DerivedCategories.DerivedCategory.Basic
-public import Preliminaries.MoreOnAlgebra.Perfect.Defs
-public import Preliminaries.MoreOnAlgebra.Perfect.Duality.DerivedDual
-public import Preliminaries.MoreOnAlgebra.Perfect.Duality.Biduality
+public import Mathlib.Algebra.Category.Grp.Ulift
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
+public import Preliminaries.CommutativeAlgebra.Coherent.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDualityRing.Ext
 public import Preliminaries.MoreOnAlgebra.Perfect.Duality.TensorHom
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
-public import Mathlib.Algebra.Homology.SingleHomology
-public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
-public import Preliminaries.DerivedCategories.KoszulSymmetric
-public import Preliminaries.MoreOnAlgebra.HomComplex.ProjectiveRHom
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
-public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
-public import Preliminaries.MoreOnAlgebra.LeftDual
-public import Preliminaries.MoreOnAlgebra.Perfect.Basic
 public import Preliminaries.MoreOnAlgebra.Perfect.LargeUniverse
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Tensor
-public import Preliminaries.DerivedCategories.Tor.DerivedTensorBoundedAbove
-public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality
-public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDualityRing.Basic
-import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDualityRing.Ext
 
 /-!
-# Upper boundedness of derived Hom along a perfect finite quotient
+# Derived Hom out of a perfect algebra
 
-For a surjection of Noetherian rings whose target is perfect as a module over the source,
-derived Hom from the target preserves bounded-above complexes and bounded-above complexes
-with finite cohomology.
+Let `P → A` be a homomorphism of Noetherian rings such that `A` is perfect as a `P`-module.  Then
+`RHom_P(A, -)` takes `D⁻(P)` into `D⁻(A)` and `D⁻_Coh(P)` into `D⁻_Coh(A)`.  This is the step on the
+quotient of a polynomial algebra in the proof of [Stacks, Tag 0BZK], part (2).
 
 ## Main results
 
-* `Dualizing.derivedCoextendScalars_mem_minus` — preservation of `D⁻`.
-* `Dualizing.derivedCoextendScalars_finiteCohomology` — preservation of finite cohomology;
-  together with the preceding result this gives preservation of `D⁻_Coh`.
+* `Dualizing.derivedCoextendScalars_mem_minus`: `RHom_P(A, K)` is bounded above if `K` is.
+* `Dualizing.derivedCoextendScalars_finiteCohomology`: the cohomology of `RHom_P(A, K)` is finite if
+  that of `K` is and `K` is bounded above.
 
 ## Implementation notes
 
-Perfectness of the target module is expressed by `DCAG.Perfect.IsPerfect` applied to its
-degree-zero complex in the derived category after restriction of scalars. Coherence over a
-Noetherian ring is expressed by finiteness of every cohomology module. The two components of
-preservation of `D⁻_Coh` are stated separately. The module universe is independent of the
-ring universe, as in `Dualizing.derivedHom`; `ULift A` places the target module in that
-universe. The rings share the universe required by that functor.
+The ring `A` is taken as `ULift A`, a `P`-module in the universe `max v u`, in degree zero.
 
 ## References
 
-* [Stacks Project, Tag 0BZK](https://stacks.math.columbia.edu/tag/0BZK), the
-  perfect-quotient step in the proof of (2).
+* [Stacks Project, Tag 0BZK](https://stacks.math.columbia.edu/tag/0BZK)
 -/
 
 @[expose] public section
@@ -83,20 +64,46 @@ private lemma isPseudoCoherent_of_minus_finiteCohomology
       CategoryTheory.Limits.IsZero
         ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} P) i).obj K) := by
     obtain ⟨N, hN⟩ := (DerivedCategory.minus_iff K).mp hK
-    exact ⟨N - 1, fun i hi => hN i (by omega)⟩
+    exact ⟨N - 1, fun i hi ↦ hN i (by lia)⟩
   exact (DCAG.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology
     K 0 (ULift.{v} P)).2.1.2 ⟨hbound, hKcoh⟩
 
-/-- A perfect complex is pseudo-coherent. -/
-private lemma isPseudoCoherent_of_isPerfect
-    {P : Type u} [CommRing P]
-    (K : DerivedCategory (ModuleCat.{max v u} P))
-    (hK : DCAG.Perfect.IsPerfect K) :
-    DCAG.PseudoCoherence.IsPseudoCoherent K :=
-  ((DCAG.Perfect.isPerfect_iff_pseudoCoherent_and_finiteTorDimension K).1.mp hK).1
+/-- The `P`-linear structure on the category of modules over `ULift P`. -/
+private abbrev linearULiftModules (P : Type u) [CommRing P] :
+    Linear P (ModuleCat.{max u v} (ULift.{v} P)) :=
+  let ρ : P →+* ULift.{v} P := ULift.ringEquiv.symm.toRingHom
+  { homModule := fun X Y ↦ Module.compHom (X ⟶ Y) ρ
+    smul_comp := by
+      intro X Y Z r f g
+      change (ρ r • f) ≫ g = ρ r • (f ≫ g)
+      exact Linear.smul_comp _ _ _ _ _ _
+    comp_smul := by
+      intro X Y Z f r g
+      change f ≫ (ρ r • g) = ρ r • (f ≫ g)
+      exact Linear.comp_smul _ _ _ _ _ _ }
 
-/-- Transport of finiteness of a Hom module along the equivalence of derived categories
-induced by the universe lift `P ≃+* ULift P`. -/
+/-- A finite module over `ULift P` is finite over `P`. -/
+private lemma finite_of_finite_uLift {P : Type u} [CommRing P] (H : Type*) [AddCommGroup H]
+    [Module (ULift.{v} P) H] (h : Module.Finite (ULift.{v} P) H) :
+    letI : Module P H := Module.compHom H (ULift.ringEquiv.symm.toRingHom : P →+* ULift.{v} P)
+    Module.Finite P H := by
+  let ρ : P →+* ULift.{v} P := ULift.ringEquiv.symm.toRingHom
+  let σ : ULift.{v} P →+* P := ULift.ringEquiv.toRingHom
+  let : Module P H := Module.compHom H ρ
+  let f : H →ₛₗ[σ] H :=
+    { toFun := id
+      map_add' := by
+        intro x y
+        rfl
+      map_smul' := by
+        intro r x
+        change r • x = ρ (σ r) • x
+        simp [ρ, σ] }
+  exact Module.Finite.of_surjective (R := ULift.{v} P) (M := H) (P := H) (σ := σ) f
+    (fun x ↦ ⟨x, rfl⟩)
+
+/-- Finiteness of a module of morphisms descends along the equivalence of derived categories given
+by `P ≃+* ULift P`. -/
 private lemma finite_hom_of_scalarLift
     {P : Type u} [CommRing P]
     (X Y : DerivedCategory (ModuleCat.{max v u} P))
@@ -104,18 +111,7 @@ private lemma finite_hom_of_scalarLift
       (((DCAG.TorAmplitude.scalarLift.{u, v} (R := P)).mapDerivedCategory.obj X) ⟶
         ((DCAG.TorAmplitude.scalarLift.{u, v} (R := P)).mapDerivedCategory.obj Y))) :
     Module.Finite P (X ⟶ Y) := by
-  let ρ : P →+* ULift.{v} P := ULift.ringEquiv.symm.toRingHom
-  let σ : ULift.{v} P →+* P := ULift.ringEquiv.toRingHom
-  let : Linear P (ModuleCat.{max u v} (ULift.{v} P)) :=
-    { homModule := fun X Y => Module.compHom (X ⟶ Y) ρ
-      smul_comp := by
-        intro X Y Z r f g
-        change (ρ r • f) ≫ g = ρ r • (f ≫ g)
-        exact Linear.smul_comp _ _ _ _ _ _
-      comp_smul := by
-        intro X Y Z f r g
-        change f ≫ (ρ r • g) = ρ r • (f ≫ g)
-        exact Linear.comp_smul _ _ _ _ _ _ }
+  let : Linear P (ModuleCat.{max u v} (ULift.{v} P)) := linearULiftModules.{u, v} P
   let F₀ := DCAG.TorAmplitude.scalarLift.{u, v} (R := P)
   let : F₀.Linear P := by
     constructor
@@ -125,34 +121,23 @@ private lemma finite_hom_of_scalarLift
     rfl
   let F := F₀.mapDerivedCategory
   let : F.IsEquivalence := inferInstance
-  let : F.Full := inferInstance
-  let : F.Faithful := inferInstance
   let : Linear P (DerivedCategory (ModuleCat.{max u v} (ULift.{v} P))) := inferInstance
   let : F.Linear P := inferInstance
   let H := F.obj X ⟶ F.obj Y
   let : Module (ULift.{v} P) H := inferInstance
-  let : Module.Finite (ULift.{v} P) H := hfin
-  let : Module P H := Module.compHom H ρ
-  have hfin' : Module.Finite P H := by
-    let f : H →ₛₗ[σ] H :=
-      { toFun := id
-        map_add' := by intro x y; rfl
-        map_smul' := by
-          intro r x
-          change r • x = ρ (σ r) • x
-          simp [ρ, σ] }
-    exact Module.Finite.of_surjective (R := ULift.{v} P) (M := H) (P := H)
-      (σ := σ) f (fun x => ⟨x, rfl⟩)
+  let : Module P H := Module.compHom H (ULift.ringEquiv.symm.toRingHom : P →+* ULift.{v} P)
+  have : Module.Finite P H := finite_of_finite_uLift H hfin
   let l : (X ⟶ Y) →ₗ[P] H :=
     { toFun := F.map
-      map_add' := by intro f g; exact F.map_add
-      map_smul' := by intro r f; exact Functor.Linear.map_smul (F := F) f r }
-  let e := LinearEquiv.ofBijective l ⟨F.map_injective, F.map_surjective⟩
-  let : Module.Finite P H := hfin'
-  exact Module.Finite.equiv e.symm
+      map_add' := by
+        intro f g
+        exact F.map_add
+      map_smul' := by
+        intro r f
+        exact Functor.Linear.map_smul (F := F) f r }
+  exact Module.Finite.equiv (LinearEquiv.ofBijective l ⟨F.map_injective, F.map_surjective⟩).symm
 
-/-- The derived tensor product agrees with the tensor functor of a derived Hom datum, computed
-on a K-flat representative of the second argument. -/
+/-- The derived tensor product agrees with the tensor functor of a derived Hom datum. -/
 private lemma derivedTensorProduct_iso_derivedHomData_tensor
     {R : Type u} [CommRing R] [HasDerivedCategory.{u + 1} (ModuleCat.{u} R)]
     (d : DCAG.DerivedHom.DerivedHomData R)
@@ -160,14 +145,14 @@ private lemma derivedTensorProduct_iso_derivedHomData_tensor
     (P Q : CochainComplex (ModuleCat.{u} R) ℤ)
     (eP : K ≅ DerivedCategory.Q.obj P) (eQ : L ≅ DerivedCategory.Q.obj Q)
     (hQ : Q.KFlat) :
-    Nonempty ((CochainComplex.DerivedTensor.derivedTensorProduct L).obj K ≅
+    Nonempty ((CochainComplex.DerivedTensor.derivedTensorProduct.{u, u} L).obj K ≅
       d.tensor.obj (K, L)) := by
   have eQ' : DerivedCategory.Qh.obj
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj Q) ≅ L :=
     (DerivedCategory.quotientCompQhIso _).app Q ≪≫ eQ.symm
   obtain ⟨e⟩ := (CochainComplex.DerivedTensor.derivedTensorProduct_iso_lift_of_kFlat_resolution
     L Q Q (𝟙 Q) hQ eQ').1
-  exact ⟨(CochainComplex.DerivedTensor.derivedTensorProduct L).mapIso
+  exact ⟨(CochainComplex.DerivedTensor.derivedTensorProduct.{u, u} L).mapIso
       (eP ≪≫ ((DerivedCategory.quotientCompQhIso _).app P).symm) ≪≫
     e.app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj P) ≪≫
     (DerivedCategory.quotientCompQhIso _).app (HomologicalComplex.tensorObj P Q) ≪≫
@@ -178,8 +163,8 @@ private lemma smul_id_comp_comm {R : Type u} [CommRing R] {C : Type*} [Category 
     [Linear R C] {X Y : C} (r : R) (e : X ⟶ Y) : (r • 𝟙 X) ≫ e = e ≫ (r • 𝟙 Y) := by
   rw [Linear.smul_comp, Category.id_comp, Linear.comp_smul, Category.comp_id]
 
-/-- The tensor functor of a derived Hom datum is linear in its second argument, on objects
-coming from cochain complexes with the second one K-flat. -/
+/-- The tensor functor of a derived Hom datum sends a scalar multiple of the identity in its second
+argument to that multiple of the identity, for the classes of two complexes, the second K-flat. -/
 private lemma derivedHomData_tensor_map_smul_right_Q_obj
     {R : Type u} [CommRing R] [HasDerivedCategory.{u + 1} (ModuleCat.{u} R)]
     (d : DCAG.DerivedHom.DerivedHomData R)
@@ -205,12 +190,10 @@ private lemma derivedHomData_tensor_map_smul_right_Q_obj
         DerivedCategory.Q.map (HomologicalComplex.tensorHom (𝟙 P) (r • (𝟙 Q))) := h
     _ = (r • (𝟙 (d.tensor.obj (DerivedCategory.Q.obj P, DerivedCategory.Q.obj Q)))) ≫
         (d.tensorIso P Q hQ).hom := by
-      rw [ht]
-      rw [Functor.map_smul]
-      have hqid : DerivedCategory.Q.map (𝟙 (HomologicalComplex.tensorObj P Q)) =
+      have hid : DerivedCategory.Q.map (𝟙 (HomologicalComplex.tensorObj P Q)) =
           𝟙 (DerivedCategory.Q.obj (HomologicalComplex.tensorObj P Q)) :=
         DerivedCategory.Q.map_id _
-      rw [hqid]
+      rw [ht, Functor.map_smul, hid]
       exact (smul_id_comp_comm r _).symm
 
 /-- The tensor functor of a derived Hom datum sends a scalar multiple of the identity in its
@@ -246,59 +229,82 @@ private lemma derivedHomData_tensor_map_smul_left
     (K L : DerivedCategory (ModuleCat.{u} R)) (r : R) :
     d.tensor.map (r • (𝟙 K), 𝟙 L) = r • 𝟙 (d.tensor.obj (K, L)) := by
   have h := d.tensorSwap_naturality (r • (𝟙 K)) (𝟙 L)
-  rw [derivedHomData_tensor_map_smul_right d L K r] at h
-  rw [← smul_id_comp_comm] at h
+  rw [derivedHomData_tensor_map_smul_right d L K r, ← smul_id_comp_comm] at h
   exact (cancel_mono (d.tensorSwap K L).hom).1 h
 
-/-- Homology of complexes of modules is a linear functor. -/
-private noncomputable instance homologyFunctor_linear
-    {R : Type u} [CommRing R] (i : ℤ) :
-    Functor.Linear R
-      (HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) i) where
-  map_smul f r := by
-    change ShortComplex.homologyMap
-      ((HomologicalComplex.shortComplexFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) i).map
-        (r • f)) = _
-    rw [show (HomologicalComplex.shortComplexFunctor (ModuleCat.{u} R)
-      (ComplexShape.up ℤ) i).map (r • f) = r •
-        (HomologicalComplex.shortComplexFunctor (ModuleCat.{u} R)
-          (ComplexShape.up ℤ) i).map f by rfl]
-    apply CategoryTheory.ShortComplex.homologyMap_smul
-
-/-- Homology sends a scalar multiple of the identity of a cochain complex to the same scalar
+/-- The homology functors on the derived category send a scalar multiple of the identity to that
 multiple of the identity. -/
-private lemma homologyMap_smul_id
-    {R : Type u} [CommRing R] (C : CochainComplex (ModuleCat.{u} R) ℤ)
-    (i : ℤ) (r : R) :
-    HomologicalComplex.homologyMap (r • 𝟙 C) i = r • 𝟙
-      ((HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) i).obj C) := by
-  let F := HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) i
-  let : F.Linear R := homologyFunctor_linear i
-  change F.map (r • 𝟙 C) = r • 𝟙 (F.obj C)
-  rw [Functor.Linear.map_smul (F := F) (𝟙 C) r, F.map_id]
-
-/-- The homology functors on the derived category send a scalar multiple of the identity to the
-same scalar multiple of the identity. -/
 private lemma derivedHomologyFunctor_map_smul_id
     {R : Type u} [CommRing R] [HasDerivedCategory.{u + 1} (ModuleCat.{u} R)]
     (i : ℤ) (K : DerivedCategory (ModuleCat.{u} R)) (r : R) :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).map (r • 𝟙 K) =
       r • 𝟙 ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K) := by
-  let H := DerivedCategory.homologyFunctor (ModuleCat.{u} R) i
-  let K₀ := DerivedCategory.Q.objPreimage K
-  let e := DerivedCategory.Q.objObjPreimageIso K
-  have h₀ : H.map (r • 𝟙 (DerivedCategory.Q.obj K₀)) =
-      r • 𝟙 (H.obj (DerivedCategory.Q.obj K₀)) := by
-    have hQ : DerivedCategory.Q.map (r • (𝟙 K₀)) =
-        r • 𝟙 (DerivedCategory.Q.obj K₀) := by simp
-    rw [← hQ]
-    apply (cancel_mono ((DerivedCategory.homologyFunctorFactors
-      (ModuleCat.{u} R) i).hom.app K₀)).1
-    rw [DerivedCategory.homologyFunctorFactors_hom_naturality, homologyMap_smul_id]
-    exact (smul_id_comp_comm r _).symm
-  have h := congrArg H.map (smul_id_comp_comm r e.hom)
-  rw [Functor.map_comp, Functor.map_comp, h₀, smul_id_comp_comm] at h
-  exact (cancel_epi (H.map e.hom)).1 h.symm
+  have := DerivedCategory.homologyFunctor_linear (C := ModuleCat.{u} R) R i
+  rw [Functor.map_smul, CategoryTheory.Functor.map_id]
+
+/-- A scalar multiple of the identity of a module acts as that scalar. -/
+private lemma smul_id_apply {R : Type u} [CommRing R] (M : ModuleCat.{v} R) (r : R) (x : M) :
+    (r • 𝟙 M : M ⟶ M) x = r • x :=
+  rfl
+
+/-- Over a Noetherian ring, the cohomology in degree zero of the derived tensor product of two
+pseudo-coherent complexes is finite. -/
+private lemma finite_homology_tensor {P : Type u} [CommRing P] [IsNoetherianRing P]
+    (K L : DerivedCategory (ModuleCat.{max v u} (ULift.{v} P)))
+    (hK : DCAG.PseudoCoherence.IsPseudoCoherent K)
+    (hL : DCAG.PseudoCoherence.IsPseudoCoherent L) :
+    Module.Finite (ULift.{v} P)
+      ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} (ULift.{v} P)) 0).obj
+        ((DCAG.Perfect.derivedHomData.{u, v} (R := P)).tensor.obj (K, L))) := by
+  let D := DCAG.Perfect.derivedHomData.{u, v} (R := P)
+  have : IsNoetherianRing (ULift.{v} P) :=
+    isNoetherianRing_of_ringEquiv P (ULift.ringEquiv : ULift.{v} P ≃+* P).symm
+  obtain ⟨Q, q, hQ, _, hq, _⟩ :=
+    CochainComplex.KFlat.exists_kFlat_resolution (DerivedCategory.Q.objPreimage L)
+  have : IsIso (DerivedCategory.Q.map q) :=
+    (DerivedCategory.isIso_Q_map_iff_quasiIso _ q).2 hq
+  have eQ : L ≅ DerivedCategory.Q.obj Q :=
+    (DerivedCategory.Q.objObjPreimageIso L).symm ≪≫ (asIso (DerivedCategory.Q.map q)).symm
+  obtain ⟨eT⟩ := derivedTensorProduct_iso_derivedHomData_tensor.{max u v}
+    D K L (DerivedCategory.Q.objPreimage K) Q (DerivedCategory.Q.objObjPreimageIso K).symm eQ hQ
+  have hTensor : DCAG.PseudoCoherence.IsPseudoCoherent
+      ((CochainComplex.DerivedTensor.derivedTensorProduct.{max u v, max u v} L).obj K) :=
+    (DCAG.PseudoCoherence.pseudoCoherent_derivedTensorProduct_largeUniverse.{max u v, max u v}
+      (R := ULift.{v} P) K L).2 hK hL
+  let H := DerivedCategory.homologyFunctor (ModuleCat.{max v u} (ULift.{v} P)) 0
+  have : Module.Finite (ULift.{v} P)
+      (H.obj ((CochainComplex.DerivedTensor.derivedTensorProduct.{max u v, max u v} L).obj K)) :=
+    ((DCAG.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology
+      ((CochainComplex.DerivedTensor.derivedTensorProduct.{max u v, max u v} L).obj K) 0
+        (ULift.{0} (ULift.{v} P))).2.1.1 hTensor).2 0
+  exact Module.Finite.equiv (CategoryTheory.Iso.toLinearEquiv (H.mapIso eT))
+
+/-- For a perfect complex `X` with derived dual `Xᵛ`, the module of morphisms `X ⟶ Y` is
+`H⁰(Y ⊗^L Xᵛ)`. -/
+private lemma nonempty_homology_tensor_derivedDual_linearEquiv {P : Type u} [CommRing P]
+    (X Y : DerivedCategory (ModuleCat.{max v u} (ULift.{v} P))) (hX : DCAG.Perfect.IsPerfect X) :
+    Nonempty (((DerivedCategory.homologyFunctor (ModuleCat.{max v u} (ULift.{v} P)) 0).obj
+        ((DCAG.Perfect.derivedHomData.{u, v} (R := P)).tensor.obj
+          (Y, DCAG.Perfect.derivedDual.{u, v} X)) : Type (max u v)) ≃ₗ[ULift.{v} P] (X ⟶ Y)) := by
+  let D := DCAG.Perfect.derivedHomData.{u, v} (R := P)
+  let DX := DCAG.Perfect.derivedDual.{u, v} X
+  let H := DerivedCategory.homologyFunctor (ModuleCat.{max v u} (ULift.{v} P)) 0
+  obtain ⟨eExt, hExtNat⟩ :=
+    (DCAG.Perfect.isPerfect_derivedDual_and_naturalIsos X hX).exists_extZeroEquiv
+  let source := (H.obj (D.tensor.obj (Y, DX)) : Type (max u v))
+  let eAdd : source ≃+ (X ⟶ Y) := eExt Y
+  let l : source →ₗ[ULift.{v} P] (X ⟶ Y) :=
+    { toFun := eAdd
+      map_add' := eAdd.map_add
+      map_smul' := by
+        intro r a
+        have hm := hExtNat (r • (𝟙 Y)) a
+        have hmap : H.map (D.tensor.map (r • (𝟙 Y), 𝟙 DX)) a = r • a := by
+          rw [derivedHomData_tensor_map_smul_left D Y DX r, derivedHomologyFunctor_map_smul_id,
+            smul_id_apply]
+        rw [hmap] at hm
+        simpa [Linear.comp_smul] using hm }
+  exact ⟨LinearEquiv.ofBijective l ⟨eAdd.injective, eAdd.surjective⟩⟩
 
 /-- Over a Noetherian ring, morphisms from a perfect complex to a pseudo-coherent complex form
 a finite module. -/
@@ -316,70 +322,17 @@ private lemma finite_hom_of_perfect_pseudoCoherent
     DCAG.Perfect.isPerfect_restrictScalars_ringEquiv eRing X hX
   have hY' : DCAG.PseudoCoherence.IsPseudoCoherent Y' :=
     (DCAG.PseudoCoherence.pseudoCoherent_iff_of_ringEquiv eRing Y).2.mp hY
-  let D : DCAG.DerivedHom.DerivedHomData (ULift.{v} P) :=
-    DCAG.Perfect.derivedHomData.{u, v} (R := P)
-  let : IsNoetherianRing (ULift.{v} P) :=
-    isNoetherianRing_of_ringEquiv P eRing.symm
-  let DX : DerivedCategory (ModuleCat.{max v u} (ULift.{v} P)) :=
-    DCAG.Perfect.derivedDual.{u, v} X'
-  let hDuality := DCAG.Perfect.isPerfect_derivedDual_and_naturalIsos X' hX'
-  have hDX : DCAG.PseudoCoherence.IsPseudoCoherent DX :=
-    isPseudoCoherent_of_isPerfect DX hDuality.dual_isPerfect
-  let Q₀ := DerivedCategory.Q.objPreimage DX
-  obtain ⟨Q, q, hQ, _, hq, _⟩ :=
-    CochainComplex.KFlat.exists_kFlat_resolution Q₀
-  have hqIso : IsIso (DerivedCategory.Q.map q) :=
-    (DerivedCategory.isIso_Q_map_iff_quasiIso _ q).2 hq
-  have eQ : DX ≅ DerivedCategory.Q.obj Q :=
-    (DerivedCategory.Q.objObjPreimageIso DX).symm ≪≫ (asIso (DerivedCategory.Q.map q)).symm
-  let Yi := Y'
-  have hYi : DCAG.PseudoCoherence.IsPseudoCoherent Yi := hY'
-  let P₀ := DerivedCategory.Q.objPreimage Yi
-  have eP : Yi ≅ DerivedCategory.Q.obj P₀ :=
-    (DerivedCategory.Q.objObjPreimageIso Yi).symm
-  obtain ⟨eT⟩ := derivedTensorProduct_iso_derivedHomData_tensor.{max u v}
-    D Yi DX P₀ Q eP eQ hQ
-  have hTensorPC : DCAG.PseudoCoherence.IsPseudoCoherent
-      ((CochainComplex.DerivedTensor.derivedTensorProduct DX).obj Yi) :=
-    (DCAG.PseudoCoherence.pseudoCoherent_derivedTensorProduct_largeUniverse
-      (R := ULift.{v} P) Yi DX).2 hYi hDX
-  let H := DerivedCategory.homologyFunctor
-    (ModuleCat.{max v u} (ULift.{v} P)) 0
-  have hHfinite : Module.Finite (ULift.{v} P) (H.obj
-      ((CochainComplex.DerivedTensor.derivedTensorProduct DX).obj Yi)) :=
-    ((DCAG.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology
-      ((CochainComplex.DerivedTensor.derivedTensorProduct DX).obj Yi) 0
-        (ULift.{0} (ULift.{v} P))).2.1.1 hTensorPC).2 0
-  let eTensorH := CategoryTheory.Iso.toLinearEquiv (H.mapIso eT)
-  let : Module.Finite (ULift.{v} P)
-      (H.obj ((CochainComplex.DerivedTensor.derivedTensorProduct DX).obj Yi)) := hHfinite
-  have hDfinite : Module.Finite (ULift.{v} P)
-      (H.obj (D.tensor.obj (Yi, DX))) := Module.Finite.equiv eTensorH
-  obtain ⟨eExt, hExtNat⟩ := hDuality.exists_extZeroEquiv
-  let source := (H.obj (D.tensor.obj (Yi, DX)) : Type (max u v))
-  let target := (X' ⟶ Yi)
-  let eAdd : source ≃+ target := eExt Yi
-  let l : source →ₗ[ULift.{v} P] target :=
-    { toFun := eAdd
-      map_add' := eAdd.map_add
-      map_smul' := by
-        intro r a
-        have hm := hExtNat (r • (𝟙 Yi)) a
-        have hmap : H.map (D.tensor.map (r • (𝟙 Yi), 𝟙 DX)) a = r • a := by
-          rw [derivedHomData_tensor_map_smul_left D Yi DX r, derivedHomologyFunctor_map_smul_id]
-          rfl
-        rw [hmap] at hm
-        simpa [target, Linear.comp_smul] using hm }
-  let eLinear := LinearEquiv.ofBijective l ⟨eAdd.injective, eAdd.surjective⟩
-  let : Module.Finite (ULift.{v} P) (H.obj (D.tensor.obj (Yi, DX))) := hDfinite
-  have hTargetfinite : Module.Finite (ULift.{v} P) target := Module.Finite.equiv eLinear
-  exact finite_hom_of_scalarLift X Y (by simpa [X', Y', F, target] using hTargetfinite)
+  have hDX : DCAG.PseudoCoherence.IsPseudoCoherent (DCAG.Perfect.derivedDual.{u, v} X') :=
+    DCAG.Perfect.isPseudoCoherent_of_isPerfect.{max u v, max u v} _
+      (DCAG.Perfect.isPerfect_derivedDual_and_naturalIsos X' hX').dual_isPerfect
+  have := finite_homology_tensor.{u, v} Y' (DCAG.Perfect.derivedDual.{u, v} X') hY' hDX
+  obtain ⟨e⟩ := nonempty_homology_tensor_derivedDual_linearEquiv.{u, v} X' Y' hX'
+  exact finite_hom_of_scalarLift X Y (Module.Finite.equiv e)
 
 attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
   ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
 
-/-- **The tensor functor of a derived Hom datum adds upper bounds**, with no lower bound on
-either factor. -/
+/-- The tensor functor of a derived Hom datum adds upper bounds. -/
 private lemma derivedHomData_tensor_isLE
     {R : Type u} [CommRing R] [HasDerivedCategory.{u + 1} (ModuleCat.{u} R)]
     (d : DCAG.DerivedHom.DerivedHomData R)
@@ -388,143 +341,131 @@ private lemma derivedHomData_tensor_isLE
     (d.tensor.obj (K, L)).IsLE (a + b) :=
   CochainComplex.DerivedTensor.isLE_of_kFlatComparison.{u, u}
     (d.tensor.obj (K, L)) K L a b
-    fun P Q eP eQ _ hQ => ⟨d.tensor.mapIso (eP.prod eQ) ≪≫ d.tensorIso P Q hQ⟩
+    fun P Q eP eQ _ hQ ↦ ⟨d.tensor.mapIso (eP.prod eQ) ≪≫ d.tensorIso P Q hQ⟩
 
-/-- Derived Hom from a perfect finite quotient preserves bounded-above complexes, and preserves
-finiteness of all cohomology modules. -/
-private lemma derivedCoextendScalars_bounds_and_finiteCohomology
-    {P A : Type u} [CommRing P] [CommRing A]
-    [IsNoetherianRing P] [IsNoetherianRing A]
-    (f : P →+* A) (_hf : Function.Surjective f)
-    (hperfect : DCAG.Perfect.IsPerfect (DerivedCategory.Q.obj
-      ((CochainComplex.singleFunctor (ModuleCat.{max v u} P) 0).obj
-        ((ModuleCat.restrictScalars f).obj (ModuleCat.of A (ULift.{v} A))))))
-    (K : DerivedCategory (ModuleCat.{max v u} P))
-    (hK : (DerivedCategory.TStructure.t (C := ModuleCat.{max v u} P)).minus K) :
-    (DerivedCategory.TStructure.t (C := ModuleCat.{max v u} A)).minus
-        ((derivedHom.{u, v, u} f).obj K) ∧
-      ((∀ i : ℤ,
-          Module.Finite P ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} P) i).obj K)) →
-        ∀ i : ℤ, Module.Finite A
-          ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) i).obj
-            ((derivedHom.{u, v, u} f).obj K))) := by
-  let M : ModuleCat.{max v u} P :=
-    (ModuleCat.restrictScalars f).obj (ModuleCat.of A (ULift.{v} A))
-  let X : DerivedCategory (ModuleCat.{max v u} P) :=
-    (DerivedCategory.singleFunctor (ModuleCat.{max v u} P) 0).obj M
-  let eX := (DerivedCategory.singleFunctorIsoCompQ (ModuleCat.{max v u} P) 0).app M
-  have hperfectX : DCAG.Perfect.IsPerfect X :=
-    DCAG.Perfect.isPerfect_of_iso eX.symm hperfect
-  let F := DCAG.TorAmplitude.scalarLift.{u, v} (R := P)
-  let X' := F.mapDerivedCategory.obj X
-  let eRing : ULift.{v} P ≃+* P := ULift.ringEquiv
-  have hX' : DCAG.Perfect.IsPerfect X' :=
-    DCAG.Perfect.isPerfect_restrictScalars_ringEquiv eRing X hperfectX
-  let Fd := F.mapDerivedCategory
-  let D : DCAG.DerivedHom.DerivedHomData (ULift.{v} P) :=
-    DCAG.Perfect.derivedHomData.{u, v} (R := P)
-  let : IsNoetherianRing (ULift.{v} P) :=
-    isNoetherianRing_of_ringEquiv P eRing.symm
-  let DX : DerivedCategory (ModuleCat.{max v u} (ULift.{v} P)) :=
-    DCAG.Perfect.derivedDual.{u, v} X'
-  let hDuality := DCAG.Perfect.isPerfect_derivedDual_and_naturalIsos X' hX'
-  have hDX : DCAG.PseudoCoherence.IsPseudoCoherent DX :=
-    isPseudoCoherent_of_isPerfect DX hDuality.dual_isPerfect
-  obtain ⟨E, hE, ⟨eDX⟩⟩ := hDX
+/-- A pseudo-coherent complex is bounded above. -/
+private lemma exists_isLE_of_isPseudoCoherent {R : Type u} [Ring R]
+    (K : DerivedCategory (ModuleCat.{max v u} R))
+    (hK : DCAG.PseudoCoherence.IsPseudoCoherent K) : ∃ a : ℤ, K.IsLE a := by
+  obtain ⟨E, hE, ⟨e⟩⟩ := hK
   obtain ⟨a, ha⟩ := hE.upperBound
-  have hEisLE : CochainComplex.IsLE E a := by
+  have hEle : CochainComplex.IsLE E a := by
     rw [CochainComplex.isLE_iff]
     intro i hi
     let : CochainComplex.IsStrictlyLE E a := ha
     exact ShortComplex.exact_of_isZero_X₂ _ (E.isZero_of_isStrictlyLE a i hi)
-  have hDXle : DX.IsLE a := by
-    have : (DerivedCategory.Q.obj E).IsLE a := (DerivedCategory.isLE_Q_obj_iff E a).2 hEisLE
-    exact DerivedCategory.TStructure.t.isLE_of_iso eDX a
-  let RF := derivedHom.{u, v, u} f
-  let α := (coextendScalarsToDerivedCategory f).totalRightDerivedUnit
-    DerivedCategory.Qh (HomotopyCategory.quasiIso (ModuleCat.{max v u} P) (.up ℤ))
-  let hComparison := derivedCoextendScalarsHomologyLinearEquivExt f RF α
-  obtain ⟨b, hb⟩ := hK
-  have hKle : K.IsLE b := hb
-  have : Fd.IsEquivalence := inferInstance
-  have : Fd.Full := inferInstance
-  have : Fd.Faithful := inferInstance
-  have hExtZero (i : ℤ) (hi : a + b < i) :
-      Subsingleton (DerivedCategory.Ext X K i) := by
-    let Y := Fd.obj (K⟦i⟧)
-    have hYle : Y.IsLE (b - i) := by
-      have hKi : (K⟦i⟧).IsLE (b - i) :=
-        DerivedCategory.TStructure.t.isLE_shift K b i (b - i) (by omega)
-      rw [DerivedCategory.isLE_iff]
-      intro j hj
-      exact (F.map_isZero (DerivedCategory.isZero_of_isLE (K⟦i⟧) (b - i) j hj)).of_iso
-        ((DCAG.PseudoCoherence.mapDerivedCategoryHomologyIso F j).app (K⟦i⟧))
-    let H := DerivedCategory.homologyFunctor
-      (ModuleCat.{max v u} (ULift.{v} P)) 0
-    have hTensorLE : (D.tensor.obj (Y, DX)).IsLE (b - i + a) :=
-      derivedHomData_tensor_isLE D Y DX (b - i) a
-    have hHzero : IsZero (H.obj (D.tensor.obj (Y, DX))) :=
-      DerivedCategory.isZero_of_isLE (D.tensor.obj (Y, DX)) (b - i + a) 0 (by omega)
-    obtain ⟨eExt, _⟩ := hDuality.exists_extZeroEquiv
-    let eAdd : (H.obj (D.tensor.obj (Y, DX)) : Type (max v u)) ≃+
-        (X' ⟶ Y) := eExt Y
-    have hHomSub : Subsingleton (X' ⟶ Y) := by
-      let : Subsingleton (H.obj (D.tensor.obj (Y, DX))) :=
-        ModuleCat.isZero_iff_subsingleton.mp hHzero
-      refine ⟨fun x y => ?_⟩
-      simpa using congrArg eAdd (Subsingleton.elim (eAdd.symm x) (eAdd.symm y))
-    exact ⟨fun x y => Fd.map_injective (hHomSub.elim (Fd.map x) (Fd.map y))⟩
-  refine ⟨?_, ?_⟩
-  · refine ⟨a + b, (DerivedCategory.isLE_iff (RF.obj K) (a + b)).2 fun i hi => ?_⟩
-    let e := hComparison.linearEquiv K i
-    have hzero : Subsingleton
-        ((ModuleCat.restrictScalars f).obj
-          ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) i).obj (RF.obj K))) :=
-      ⟨fun x y => e.injective ((hExtZero i hi).elim (e x) (e y))⟩
-    exact ModuleCat.isZero_iff_subsingleton.mpr hzero
-  · intro hKcoh i
-    have hminusShift : (DerivedCategory.TStructure.t (C := ModuleCat.{max v u} P)).minus
-        (K⟦i⟧) :=
-      (DerivedCategory.TStructure.t (C := ModuleCat.{max v u} P)).minus.le_shift i K ⟨b, hb⟩
-    have hcohShift : ∀ j : ℤ, Module.Finite P
-        ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} P) j).obj (K⟦i⟧)) := by
-      intro j
-      let eH := (DCAG.PseudoCoherence.homologyFunctorShiftIso i j).app K
-      let : Module.Finite P
-          ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} P) (i + j)).obj K) :=
-        hKcoh (i + j)
-      exact Module.Finite.equiv (CategoryTheory.Iso.toLinearEquiv eH).symm
-    have hKshiftPC : DCAG.PseudoCoherence.IsPseudoCoherent (K⟦i⟧) :=
-      isPseudoCoherent_of_minus_finiteCohomology (K⟦i⟧) hminusShift hcohShift
-    have hExtFinite : Module.Finite P (DerivedCategory.Ext X K i) :=
-      finite_hom_of_perfect_pseudoCoherent X (K⟦i⟧) hperfectX hKshiftPC
-    let e := hComparison.linearEquiv K i
-    let H := (DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) i).obj (RF.obj K)
-    have : Module.Finite P ((ModuleCat.restrictScalars f).obj H) := Module.Finite.equiv e.symm
-    exact finite_of_restrictScalars_finite f H
+  have : (DerivedCategory.Q.obj E).IsLE a := (DerivedCategory.isLE_Q_obj_iff E a).2 hEle
+  exact ⟨a, DerivedCategory.TStructure.t.isLE_of_iso e a⟩
 
-/-- Derived Hom from a perfect finite quotient carries bounded-above complexes to
-bounded-above complexes. -/
+/-- If the derived dual of a perfect complex `X` lies in degrees `≤ a` and `Y` in degrees `≤ b`,
+with `b + a < 0`, then every morphism `X ⟶ Y` is zero. -/
+private lemma subsingleton_hom_of_isLE_derivedDual {P : Type u} [CommRing P]
+    (X Y : DerivedCategory (ModuleCat.{max v u} (ULift.{v} P))) (hX : DCAG.Perfect.IsPerfect X)
+    (a b : ℤ) [(DCAG.Perfect.derivedDual.{u, v} X).IsLE a] [Y.IsLE b] (h : b + a < 0) :
+    Subsingleton (X ⟶ Y) := by
+  let D := DCAG.Perfect.derivedHomData.{u, v} (R := P)
+  let DX := DCAG.Perfect.derivedDual.{u, v} X
+  have : (D.tensor.obj (Y, DX)).IsLE (b + a) := derivedHomData_tensor_isLE D Y DX b a
+  have := ModuleCat.isZero_iff_subsingleton.mp
+    (DerivedCategory.isZero_of_isLE (D.tensor.obj (Y, DX)) (b + a) 0 h)
+  obtain ⟨e⟩ := nonempty_homology_tensor_derivedDual_linearEquiv.{u, v} X Y hX
+  exact e.symm.toEquiv.subsingleton
+
+/-- For a perfect complex `X` there is `a` such that `Ext^i(X, K) = 0` for `K` in degrees `≤ b` and
+`i > a + b`. -/
+private lemma exists_subsingleton_ext_of_isPerfect {P : Type u} [CommRing P]
+    (X : DerivedCategory (ModuleCat.{max v u} P)) (hX : DCAG.Perfect.IsPerfect X) :
+    ∃ a : ℤ, ∀ (K : DerivedCategory (ModuleCat.{max v u} P)) (b : ℤ), K.IsLE b →
+      ∀ i : ℤ, a + b < i → Subsingleton (DerivedCategory.Ext X K i) := by
+  let F := DCAG.TorAmplitude.scalarLift.{u, v} (R := P)
+  let Fd := F.mapDerivedCategory
+  let X' := Fd.obj X
+  have hX' : DCAG.Perfect.IsPerfect X' :=
+    DCAG.Perfect.isPerfect_restrictScalars_ringEquiv (ULift.ringEquiv : ULift.{v} P ≃+* P) X hX
+  obtain ⟨a, ha⟩ := exists_isLE_of_isPseudoCoherent.{max u v, max u v}
+    (DCAG.Perfect.derivedDual.{u, v} X')
+    (DCAG.Perfect.isPseudoCoherent_of_isPerfect.{max u v, max u v} _
+      (DCAG.Perfect.isPerfect_derivedDual_and_naturalIsos X' hX').dual_isPerfect)
+  refine ⟨a, fun K b hK i hi ↦ ?_⟩
+  have hYle : (Fd.obj (K⟦i⟧)).IsLE (b - i) := by
+    have : (K⟦i⟧).IsLE (b - i) := DerivedCategory.TStructure.t.isLE_shift K b i (b - i) (by lia)
+    rw [DerivedCategory.isLE_iff]
+    intro j hj
+    exact (F.map_isZero (DerivedCategory.isZero_of_isLE (K⟦i⟧) (b - i) j hj)).of_iso
+      ((DCAG.PseudoCoherence.mapDerivedCategoryHomologyIso F j).app (K⟦i⟧))
+  have hHom : Subsingleton (X' ⟶ Fd.obj (K⟦i⟧)) :=
+    subsingleton_hom_of_isLE_derivedDual.{u, v} X' _ hX' a (b - i) (by lia)
+  have : Fd.Faithful := inferInstance
+  exact ⟨fun x y ↦ Fd.map_injective (hHom.elim (Fd.map x) (Fd.map y))⟩
+
+/-- Over a Noetherian ring, `Ext^i(X, K)` is finite for a perfect complex `X` and a bounded above
+complex `K` with finite cohomology. -/
+private lemma finite_ext_of_isPerfect {P : Type u} [CommRing P] [IsNoetherianRing P]
+    (X K : DerivedCategory (ModuleCat.{max v u} P)) (hX : DCAG.Perfect.IsPerfect X)
+    (hK : (DerivedCategory.TStructure.t (C := ModuleCat.{max v u} P)).minus K)
+    (hKcoh : ∀ i : ℤ,
+      Module.Finite P ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} P) i).obj K))
+    (i : ℤ) : Module.Finite P (DerivedCategory.Ext X K i) := by
+  have hminus : (DerivedCategory.TStructure.t (C := ModuleCat.{max v u} P)).minus (K⟦i⟧) :=
+    (DerivedCategory.TStructure.t (C := ModuleCat.{max v u} P)).minus.le_shift i K hK
+  have hcoh : ∀ j : ℤ, Module.Finite P
+      ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} P) j).obj (K⟦i⟧)) := by
+    intro j
+    let eH := (DCAG.PseudoCoherence.homologyFunctorShiftIso i j).app K
+    let : Module.Finite P
+        ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} P) (i + j)).obj K) :=
+      hKcoh (i + j)
+    exact Module.Finite.equiv (CategoryTheory.Iso.toLinearEquiv eH).symm
+  exact finite_hom_of_perfect_pseudoCoherent X (K⟦i⟧) hX
+    (isPseudoCoherent_of_minus_finiteCohomology (K⟦i⟧) hminus hcoh)
+
+/-- Perfectness of a module in degree zero, for the two constructions of its class in the derived
+category. -/
+private lemma isPerfect_singleFunctor_obj {P : Type u} [CommRing P] (M : ModuleCat.{max v u} P)
+    (hM : DCAG.Perfect.IsPerfect
+      (DerivedCategory.Q.obj ((CochainComplex.singleFunctor (ModuleCat.{max v u} P) 0).obj M))) :
+    DCAG.Perfect.IsPerfect ((DerivedCategory.singleFunctor (ModuleCat.{max v u} P) 0).obj M) :=
+  DCAG.Perfect.isPerfect_of_iso
+    ((DerivedCategory.singleFunctorIsoCompQ (ModuleCat.{max v u} P) 0).app M).symm hM
+
+/-- The cohomology of `RHom_P(A, K)` as a `P`-module is `Ext_P(A, K)`. -/
+private lemma nonempty_homology_derivedHom_linearEquiv_ext {P A : Type u} [CommRing P] [CommRing A]
+    (f : P →+* A) (K : DerivedCategory (ModuleCat.{max v u} P)) (i : ℤ) :
+    Nonempty (((ModuleCat.restrictScalars f).obj
+        ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) i).obj
+          ((derivedHom.{u, v, u} f).obj K)) : Type (max v u)) ≃ₗ[P]
+      DerivedCategory.Ext ((DerivedCategory.singleFunctor (ModuleCat.{max v u} P) 0).obj
+        ((ModuleCat.restrictScalars f).obj (ModuleCat.of A (ULift.{v} A)))) K i) :=
+  ⟨(derivedCoextendScalarsHomologyLinearEquivExt f (derivedHom.{u, v, u} f)
+    ((coextendScalarsToDerivedCategory.{u, v} f).totalRightDerivedUnit
+      DerivedCategory.Qh (HomotopyCategory.quasiIso (ModuleCat.{max v u} P) (.up ℤ)))).linearEquiv
+    K i⟩
+
+/-- **`RHom_P(A, -)` preserves `D⁻`** for an algebra `A` that is perfect as a `P`-module. -/
 theorem derivedCoextendScalars_mem_minus
-    {P A : Type u} [CommRing P] [CommRing A]
-    [IsNoetherianRing P] [IsNoetherianRing A]
-    (f : P →+* A) (hf : Function.Surjective f)
+    {P A : Type u} [CommRing P] [CommRing A] (f : P →+* A)
     (hperfect : DCAG.Perfect.IsPerfect (DerivedCategory.Q.obj
       ((CochainComplex.singleFunctor (ModuleCat.{max v u} P) 0).obj
         ((ModuleCat.restrictScalars f).obj (ModuleCat.of A (ULift.{v} A))))))
     (K : DerivedCategory (ModuleCat.{max v u} P))
     (hK : (DerivedCategory.TStructure.t (C := ModuleCat.{max v u} P)).minus K) :
     (DerivedCategory.TStructure.t (C := ModuleCat.{max v u} A)).minus
-      ((derivedHom.{u, v, u} f).obj K) :=
-  (derivedCoextendScalars_bounds_and_finiteCohomology f hf hperfect K hK).1
+      ((derivedHom.{u, v, u} f).obj K) := by
+  obtain ⟨a, ha⟩ := exists_subsingleton_ext_of_isPerfect _
+    (isPerfect_singleFunctor_obj.{u, v} _ hperfect)
+  obtain ⟨b, hb⟩ := hK
+  refine ⟨a + b, (DerivedCategory.isLE_iff _ (a + b)).2 fun i hi ↦ ?_⟩
+  obtain ⟨e⟩ := nonempty_homology_derivedHom_linearEquiv_ext.{u, v} f K i
+  have hzero : Subsingleton ((ModuleCat.restrictScalars f).obj
+      ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) i).obj
+        ((derivedHom.{u, v, u} f).obj K))) :=
+    ⟨fun x y ↦ e.injective ((ha K b hb i hi).elim (e x) (e y))⟩
+  exact ModuleCat.isZero_iff_subsingleton.mpr hzero
 
-/-- Derived Hom from a perfect finite quotient carries complexes with finite cohomology to
-complexes with finite cohomology. In conjunction with
-`Dualizing.derivedCoextendScalars_mem_minus`, this is preservation of `D⁻_Coh`. -/
+/-- **`RHom_P(A, -)` preserves `D⁻_Coh`** for a Noetherian ring `P` and an algebra `A` that is
+perfect as a `P`-module: finiteness of the cohomology. -/
 theorem derivedCoextendScalars_finiteCohomology
-    {P A : Type u} [CommRing P] [CommRing A]
-    [IsNoetherianRing P] [IsNoetherianRing A]
-    (f : P →+* A) (hf : Function.Surjective f)
+    {P A : Type u} [CommRing P] [CommRing A] [IsNoetherianRing P] (f : P →+* A)
     (hperfect : DCAG.Perfect.IsPerfect (DerivedCategory.Q.obj
       ((CochainComplex.singleFunctor (ModuleCat.{max v u} P) 0).obj
         ((ModuleCat.restrictScalars f).obj (ModuleCat.of A (ULift.{v} A))))))
@@ -534,8 +475,15 @@ theorem derivedCoextendScalars_finiteCohomology
       Module.Finite P ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} P) i).obj K)) :
     ∀ i : ℤ, Module.Finite A
       ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) i).obj
-        ((derivedHom.{u, v, u} f).obj K)) :=
-  (derivedCoextendScalars_bounds_and_finiteCohomology f hf hperfect K hK).2 hKcoh
+        ((derivedHom.{u, v, u} f).obj K)) := by
+  intro i
+  have : Module.Finite P (DerivedCategory.Ext _ K i) := finite_ext_of_isPerfect _ K
+    (isPerfect_singleFunctor_obj.{u, v} _ hperfect) hK hKcoh i
+  obtain ⟨e⟩ := nonempty_homology_derivedHom_linearEquiv_ext.{u, v} f K i
+  let H := (DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) i).obj
+    ((derivedHom.{u, v, u} f).obj K)
+  have : Module.Finite P ((ModuleCat.restrictScalars f).obj H) := Module.Finite.equiv e.symm
+  exact finite_of_restrictScalars_finite f H
 
 end
 

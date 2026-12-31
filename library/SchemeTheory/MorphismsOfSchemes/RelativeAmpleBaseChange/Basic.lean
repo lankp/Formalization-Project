@@ -2,56 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeAmpleBaseChange/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import SchemeTheory.MorphismsOfSchemes.RelativeAmple.LocalOnBase
 public import Mathlib.AlgebraicGeometry.PullbackCarrier
 
 /-!
-# Relative ampleness under base change
+# Base change of a relatively ample module
 
-Let `f : X ⟶ S` be a morphism of schemes, let `L` be an invertible `𝒪_X`-module which is ample
-relative to `f`, and let `g : S' ⟶ S` be arbitrary. Writing `f' : X ×_S S' ⟶ S'` for the base
-change of `f` and `L'` for the pullback of `L` to `X ×_S S'`, this file proves that `L'` is ample
-relative to `f'` (Stacks Tag 0893).
+Let `f : X ⟶ S` and `g : S' ⟶ S` be morphisms of schemes and `ℒ` an invertible `𝒪_X`-module that is
+ample relative to `f`.
 
 ## Main definitions
 
-* `DCAG.RelativeAmpleBaseChange.chartMap`: the comparison morphism
-  `f⁻¹U ×_U W' ⟶ X ×_S S'` for `U` an open of `S` and `W'` an open of `S'` with `g(W') ⊆ U`.
-* `DCAG.RelativeAmpleBaseChange.chartIso`: the isomorphism `f⁻¹U ×_U W' ≅ f'⁻¹W'` it induces.
-* `DCAG.RelativeAmpleBaseChange.pullbackModuleCompIso`,
-  `DCAG.RelativeAmpleBaseChange.pullbackModuleCongr`: pseudofunctoriality of the module pullback
-  along a composite of morphisms of schemes, and its transport along an equality of morphisms.
+* `DCAG.RelativeAmpleBaseChange.chartIso`: for opens `U` of `S` and `W' ≤ g⁻¹U` of `S'`, the
+  isomorphism of `f⁻¹U ×_U W'` with the preimage of `W'` in `X ×_S S'`.
 
 ## Main results
 
-* `DCAG.RelativeAmpleBaseChange.isAffineHom_fst_chart`: over an affine open `U ⊆ S` and an
-  affine open `W' ⊆ g⁻¹U`, the projection `f⁻¹U ×_U W' ⟶ f⁻¹U` is an affine morphism.
-* `DCAG.RelativeAmpleBaseChange.isAmple_modulePullback_preimage_snd`: for `U ⊆ S` affine and
-  `W' ⊆ g⁻¹U` affine, the restriction of `L'` to `f'⁻¹W'` is ample as soon as the restriction of
-  `L` to `f⁻¹U` is.
-* `DCAG.RelativeAmpleBaseChange.quasiCompact_snd`: the base change of a quasi-compact morphism
-  is quasi-compact.
-* `DCAG.RelativeAmpleBaseChange.isRelativelyAmple_modulePullback_of_forall_exists_affine`:
-  `L'` is ample relative to `f'` whenever every affine open of `S'` lies over an affine open of
-  `S`.
-* `DCAG.RelativeAmpleBaseChange.isRelativelyAmple_modulePullback_of_isAffine`: `L'` is ample
-  relative to `f'` when `S` is affine.
+* `DCAG.RelativeAmpleBaseChange.isAmple_modulePullback_preimage_snd`: for `U` and `W'` affine, the
+  pullback of `ℒ` is ample on the preimage of `W'`.
+* `DCAG.RelativeAmpleBaseChange.isRelativelyAmple_modulePullback_of_isAffine`: for `S` affine, the
+  pullback of `ℒ` to `X ×_S S'` is ample relative to `S'`.
 
 ## References
 
 * [Stacks Project, Tag 0893](https://stacks.math.columbia.edu/tag/0893)
-* [Stacks Project, Tag 01VH](https://stacks.math.columbia.edu/tag/01VH)
-* [Stacks Project, Tag 01VJ](https://stacks.math.columbia.edu/tag/01VJ)
-* [Stacks Project, Tag 01SD](https://stacks.math.columbia.edu/tag/01SD)
-* [Stacks Project, Tag 01SH](https://stacks.math.columbia.edu/tag/01SH)
-* [Stacks Project, Tag 0B3E](https://stacks.math.columbia.edu/tag/0B3E)
-* [Stacks Project, Tag 01PS](https://stacks.math.columbia.edu/tag/01PS)
-* [Stacks Project, Tag 01P7](https://stacks.math.columbia.edu/tag/01P7)
-* [EGA II, Proposition 4.6.13 (iii)]
 -/
 
 @[expose] public noncomputable section
@@ -64,11 +45,9 @@ universe u
 
 namespace DCAG.RelativeAmpleBaseChange
 
-/-! ### Pseudofunctoriality of the module pullback, for morphisms of schemes -/
+/-! ### Pullbacks of modules -/
 
-/-- The isomorphism `(a ≫ b)^* L ≅ a^* (b^* L)` for morphisms of schemes, given by
-`DCAG.PullbackPseudofunctor.modulePullbackCompIso` on the underlying morphisms of ringed
-spaces. -/
+/-- The isomorphism `(a ≫ b)^* ℒ ≅ a^* b^* ℒ`. -/
 def pullbackModuleCompIso {A B C : Scheme.{u}} (a : A ⟶ B) (b : B ⟶ C) (L : C.Modules) :
     DCAG.AmpleLocallyClosed.pullbackModule (a ≫ b) L ≅
       DCAG.AmpleLocallyClosed.pullbackModule a
@@ -76,44 +55,41 @@ def pullbackModuleCompIso {A B C : Scheme.{u}} (a : A ⟶ B) (b : B ⟶ C) (L : 
   (DCAG.PullbackPseudofunctor.modulePullbackCompIso b.toLRSHom.toShHom
     a.toLRSHom.toShHom).app L
 
-/-- The module pullback transported along an equality of morphisms of schemes. -/
+/-- The isomorphism `a^* ℒ ≅ b^* ℒ` for `a = b`. -/
 def pullbackModuleCongr {A B : Scheme.{u}} {a b : A ⟶ B} (h : a = b) (L : B.Modules) :
     DCAG.AmpleLocallyClosed.pullbackModule a L ≅
       DCAG.AmpleLocallyClosed.pullbackModule b L :=
-  eqToIso (congrArg (fun m : A ⟶ B => DCAG.AmpleLocallyClosed.pullbackModule m L) h)
+  eqToIso (congrArg (fun m : A ⟶ B ↦ DCAG.AmpleLocallyClosed.pullbackModule m L) h)
 
-/-! ### The chart of a base change over an affine open of the base -/
+/-! ### Charts of a fibre product -/
 
 section Chart
 
 variable {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S) {U : S.Opens} {W' : S'.Opens}
   (hle : W' ≤ g ⁻¹ᵁ U)
 
-/-- The chart of the base change over `W'`: the fibre product of the restriction
-`f⁻¹U ⟶ U` of `f` with the restriction `W' ⟶ U` of `g`. -/
+/-- The fibre product `f⁻¹U ×_U W'`. -/
 abbrev chart : Scheme.{u} :=
   pullback (f.resLE U (f ⁻¹ᵁ U) le_rfl) (g.resLE U W' hle)
 
-/-- The comparison morphism `f⁻¹U ×_U W' ⟶ X ×_S S'` induced by the open immersions
-`f⁻¹U ⟶ X`, `W' ⟶ S'` and `U ⟶ S`. -/
+/-- The morphism `f⁻¹U ×_U W' ⟶ X ×_S S'`. -/
 def chartMap : chart f g hle ⟶ pullback f g :=
   pullback.map _ _ f g (f ⁻¹ᵁ U).ι W'.ι U.ι
     (Scheme.Hom.resLE_comp_ι f le_rfl) (Scheme.Hom.resLE_comp_ι g hle)
 
-/-- The comparison morphism is an open immersion. -/
+/-- The morphism `f⁻¹U ×_U W' ⟶ X ×_S S'` is an open immersion. -/
 instance isOpenImmersion_chartMap : IsOpenImmersion (chartMap f g hle) := by
   delta chartMap
   infer_instance
 
-/-- The comparison morphism commutes with the first projections. -/
+/-- The morphism `f⁻¹U ×_U W' ⟶ X ×_S S'` commutes with the projections to `X`. -/
 theorem chartMap_comp_fst :
     chartMap f g hle ≫ pullback.fst f g
       = pullback.fst (f.resLE U (f ⁻¹ᵁ U) le_rfl) (g.resLE U W' hle) ≫ (f ⁻¹ᵁ U).ι :=
   pullback.lift_fst _ _ _
 
 include hle in
-/-- The preimage of `W'` under the second projection of the base change is contained in the
-preimage of `f⁻¹U` under the first projection. -/
+/-- The preimage of `W'` in `X ×_S S'` is contained in the preimage of `f⁻¹U`. -/
 theorem preimage_snd_le_preimage_fst :
     pullback.snd f g ⁻¹ᵁ W' ≤ pullback.fst f g ⁻¹ᵁ (f ⁻¹ᵁ U) := by
   intro z hz
@@ -122,27 +98,25 @@ theorem preimage_snd_le_preimage_fst :
   have hmem : g (pullback.snd f g z) ∈ U := hle hz
   rwa [← h] at hmem
 
-/-- The image of the comparison morphism is the preimage of `W'` under the second projection of
-the base change. -/
+/-- The image of `f⁻¹U ×_U W'` in `X ×_S S'` is the preimage of `W'`. -/
 theorem range_chartMap :
     Set.range (chartMap f g hle) = Set.range (pullback.snd f g ⁻¹ᵁ W').ι := by
   rw [Scheme.Opens.range_ι, chartMap, Scheme.Pullback.range_map, Scheme.Opens.range_ι,
     Scheme.Opens.range_ι]
-  exact Set.inter_eq_right.mpr fun z hz => preimage_snd_le_preimage_fst f g hle hz
+  exact Set.inter_eq_right.mpr fun z hz ↦ preimage_snd_le_preimage_fst f g hle hz
 
-/-- The chart is isomorphic to the open subscheme `f'⁻¹W'` of the base change. -/
+/-- The isomorphism of `f⁻¹U ×_U W'` with the preimage of `W'` in `X ×_S S'`. -/
 def chartIso : chart f g hle ≅ (pullback.snd f g ⁻¹ᵁ W').toScheme :=
   IsOpenImmersion.isoOfRangeEq (chartMap f g hle) (pullback.snd f g ⁻¹ᵁ W').ι
     (range_chartMap f g hle)
 
-/-- The identification of the chart with `f'⁻¹W'` is a factorisation of the comparison
-morphism. -/
+/-- The isomorphism `chartIso` is compatible with the morphisms to `X ×_S S'`. -/
 theorem chartIso_hom_comp_ι :
     (chartIso f g hle).hom ≫ (pullback.snd f g ⁻¹ᵁ W').ι = chartMap f g hle :=
   IsOpenImmersion.isoOfRangeEq_hom_fac (chartMap f g hle) (pullback.snd f g ⁻¹ᵁ W').ι
     (range_chartMap f g hle)
 
-/-- For `U` and `W'` affine, the projection of the chart onto `f⁻¹U` is an affine morphism. -/
+/-- For `U` and `W'` affine, the projection `f⁻¹U ×_U W' ⟶ f⁻¹U` is affine. -/
 theorem isAffineHom_fst_chart (hU : IsAffineOpen U) (hW' : IsAffineOpen W') :
     IsAffineHom (pullback.fst (f.resLE U (f ⁻¹ᵁ U) le_rfl) (g.resLE U W' hle)) := by
   have hUa : IsAffine U.toScheme := hU
@@ -152,15 +126,14 @@ theorem isAffineHom_fst_chart (hU : IsAffineOpen U) (hW' : IsAffineOpen W') :
 
 end Chart
 
-/-! ### The local half of Stacks Tag 0893 -/
+/-! ### Ampleness over an affine open -/
 
 section Local
 
 variable {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S) (L : X.Modules)
   [IsInvertibleModule X L] {U : S.Opens} {W' : S'.Opens} (hle : W' ≤ g ⁻¹ᵁ U)
 
-/-- The isomorphism between the pullback to the chart of the restriction of `L` to `f⁻¹U` and
-the pullback along `chartIso` of the restriction of `L'` to `f'⁻¹W'`. -/
+/-- The pullbacks of `ℒ` to `f⁻¹U ×_U W'` through `f⁻¹U` and through `X ×_S S'` are isomorphic. -/
 def chartModuleIso :
     DCAG.AmpleLocallyClosed.pullbackModule
         (pullback.fst (f.resLE U (f ⁻¹ᵁ U) le_rfl) (g.resLE U W' hle))
@@ -178,8 +151,8 @@ def chartModuleIso :
       (pullbackModuleCompIso (pullback.snd f g ⁻¹ᵁ W').ι (pullback.fst f g) L)
 
 include hle in
-/-- For `U ⊆ S` an affine open and `W' ⊆ g⁻¹U` an affine open of `S'`, the restriction of the
-pulled-back module `L'` to `f'⁻¹W'` is ample as soon as the restriction of `L` to `f⁻¹U` is. -/
+/-- Let `U` and `W' ≤ g⁻¹U` be affine opens of `S` and `S'`. If `ℒ` is ample on `f⁻¹U`, then its
+pullback is ample on the preimage of `W'` in `X ×_S S'`. -/
 theorem isAmple_modulePullback_preimage_snd (hU : IsAffineOpen U) (hW' : IsAffineOpen W')
     (hA : IsAmple (f ⁻¹ᵁ U).toScheme (DCAG.AmpleLocallyClosed.pullbackModule (f ⁻¹ᵁ U).ι L)) :
     IsAmple (pullback.snd f g ⁻¹ᵁ W').toScheme
@@ -192,40 +165,34 @@ theorem isAmple_modulePullback_preimage_snd (hU : IsAffineOpen U) (hW' : IsAffin
 
 end Local
 
-/-! ### Stacks Tag 0893 -/
+/-! ### Relative ampleness -/
 
 section BaseChange
 
 variable {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S) (L : X.Modules)
   [IsInvertibleModule X L]
 
-/-- The base change of a quasi-compact morphism is quasi-compact. -/
-theorem quasiCompact_snd (hf : QuasiCompact f) : QuasiCompact (pullback.snd f g) := by
-  infer_instance
-
-/-- If every affine open of `S'` lies over an affine open of `S` and `L` is ample relative to
-`f`, then the pullback of `L` to `X ×_S S'` is ample relative to the base change
-`X ×_S S' ⟶ S'`. -/
+/-- Let `ℒ` be ample relative to `f`. If `g` takes every affine open of `S'` into an affine open of
+`S`, then the pullback of `ℒ` to `X ×_S S'` is ample relative to `S'`. -/
 theorem isRelativelyAmple_modulePullback_of_forall_exists_affine
     (hga : ∀ V' : S'.Opens, IsAffineOpen V' → ∃ U : S.Opens, IsAffineOpen U ∧ V' ≤ g ⁻¹ᵁ U)
     (hL : DCAG.RelativeAmple.IsRelativelyAmple f L) :
     DCAG.RelativeAmple.IsRelativelyAmple (pullback.snd f g)
       (DCAG.AmpleLocallyClosed.pullbackModule (pullback.fst f g) L) := by
-  refine ⟨quasiCompact_snd f g hL.quasiCompact, fun V' hV' => ?_⟩
+  have := hL.quasiCompact
+  refine ⟨inferInstance, fun V' hV' ↦ ?_⟩
   obtain ⟨U, hU, hV'U⟩ := hga V' hV'
   exact isAmple_modulePullback_preimage_snd f g L hV'U hU hV' (hL.2 U hU)
 
-/-- For `S` affine, if `L` is ample relative to `f`, then the pullback of `L` to `X ×_S S'` is
-ample relative to the base change `X ×_S S' ⟶ S'`. -/
+/-- Let `S` be affine and `ℒ` ample relative to `f`. The pullback of `ℒ` to `X ×_S S'` is ample
+relative to `S'`. -/
 theorem isRelativelyAmple_modulePullback_of_isAffine [IsAffine S]
     (hL : DCAG.RelativeAmple.IsRelativelyAmple f L) :
     DCAG.RelativeAmple.IsRelativelyAmple (pullback.snd f g)
       (DCAG.AmpleLocallyClosed.pullbackModule (pullback.fst f g) L) :=
   isRelativelyAmple_modulePullback_of_forall_exists_affine f g L
-    (fun _ _ => ⟨⊤, isAffineOpen_top S, le_top⟩) hL
+    (fun _ _ ↦ ⟨⊤, isAffineOpen_top S, le_top⟩) hL
 
 end BaseChange
 
 end DCAG.RelativeAmpleBaseChange
-
-end

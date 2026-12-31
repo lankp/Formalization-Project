@@ -2,57 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorGlobalPresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
 public import Preliminaries.Categories.Limits.ColimitComposition
+public import Preliminaries.Categories.Pullback
+public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.QuasiFiniteFactorization
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlatComp
+public import Preliminaries.CommutativeAlgebra.QuasiFinite.Descent
+public import Preliminaries.CommutativeAlgebra.Smooth.InfinitesimalLifting
+public import Preliminaries.CommutativeAlgebra.Smooth.Syntomic
+public import Preliminaries.CommutativeAlgebra.Unramified.Properties
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 public import Preliminaries.ModulesOnSites.Sheaf.TensorRaisedSymmetry
+public import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Criteria
+public import Preliminaries.MoreOnAlgebra.Etale.Height
+public import Preliminaries.MoreOnAlgebra.FaithfullyFlatDescent
+public import Preliminaries.SetTheory.EssentiallySmallSchemes
+public import Preliminaries.Topology.Separation.IsolatedPoint
 
 /-!
-# A tensor product of two globally presented sheaves of modules is globally presented
-
-`SheafOfModules.HasGlobalPresentation` is the global condition of Stacks 03DE(6): after raising
-the universe of its sections, a sheaf of modules is a cokernel of a map between coproducts of
-copies of the universe-lifted structure sheaf.  This file proves that the condition is inherited
-by a tensor product.
-
-The argument is the usual two-variable right-exactness computation.  Writing `1` for the
-universe-lifted structure sheaf, `Ã = coker(Q → P)` and `B̃ = coker(Q' → P')` with `P` a
-coproduct of copies of `1` and so on, the composite
-`P ⊗ P' --𝟙⊗b'--> P ⊗ B̃ --b⊗𝟙--> Ã ⊗ B̃` is a cokernel of a map out of
-`(P ⊗ Q') ⨿ (Q ⊗ P')`, and each of the four tensor products of coproducts of copies of `1` is
-again one.  Both right-exactness steps are colimit preservation: in the second variable it is
-`TensorColimits.tensorLeft_preservesColimits J` and in the first
-`tensorRightRaised_preservesColimits`, and the commuting square needed to splice the two cokernels
-is `Functor.map_comp` of the *bifunctor*, applied to `(a, 𝟙) ≫ (𝟙, b') = (𝟙, b') ≫ (a, 𝟙)` in
-the product category.
-
-## Main results
-
-* `DCAG.SheafOfModules.TensorRaised.hasGlobalPresentation_of_tensorIso`: **a sheaf of modules
-  whose universe lift is a tensor product of the universe lifts of two globally presented sheaves
-  of modules is globally presented.**
-
-## Implementation notes
-
-The hypothesis is an isomorphism of the universe lift of the target with the tensor product of
-the universe lifts, rather than the statement that the target *is* a tensor product.  That is
-what the claim site needs: on a slice site at the module universe of the claim there is no
-sheafification, so the tensor product cannot be formed there, while at the raised universe in
-which a global presentation lives it can.
-
-Every morphism in the proof is written as `Functor.map` of the bifunctor rather than of one of
-the two one-variable functors, because the commuting square is an identity in the product
-category; the colimit and cokernel facts are then read off the one-variable functors, to which
-the bifunctor's `Functor.map` of a pair with an identity component is definitionally equal.
+# Tensor products of globally presented sheaves of modules
 
 ## References
 
-* [Stacks Project, Tag 03DE](https://stacks.math.columbia.edu/tag/03DE)
-* [Stacks Project, Tag 0GMW](https://stacks.math.columbia.edu/tag/0GMW)
 * [Stacks Project, Tag 05NB](https://stacks.math.columbia.edu/tag/05NB)
 -/
 
@@ -71,9 +47,9 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{max u v w}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v w}]
 
-/-- Tensoring two coproducts of copies of the universe-lifted structure sheaf gives a coproduct
-of copies of it, indexed by the product of the two index types. -/
-private noncomputable def isColimit_tensorCofan (R : Sheaf J CommRingCat.{w})
+/-- The tensor product of two coproducts of copies of the structure sheaf is one, indexed by the
+product. -/
+private noncomputable def isColimitTensorCofan (R : Sheaf J CommRingCat.{w})
     {I K : Type (max u v w)}
     {F X : SheafOfModules.{max u v w} (DCAG.SheafOfModules.Tensor.ringSheaf R)}
     {ιF : I → (liftedUnit.{u, v, w, max u v w} R ⟶ F)}
@@ -104,9 +80,8 @@ private noncomputable def isColimit_tensorCofan (R : Sheaf J CommRingCat.{w})
     (fun _ ↦ hc1) _ hc2
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-/-- **A tensor product of two globally presented sheaves of modules is globally presented.**
-The hypothesis is an isomorphism of the universe lift of `M` with the tensor product of the
-universe lifts of `A` and `B`, at the raised universe in which a global presentation lives. -/
+/-- The tensor product of two sheaves of modules with global presentations has a global
+presentation. -/
 theorem hasGlobalPresentation_of_tensorIso (R : Sheaf J CommRingCat.{w})
     (A B M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R))
     (e : SheafOfModules.uliftForPresentation.{u, v, w, w, max u v w} M ≅
@@ -121,87 +96,36 @@ theorem hasGlobalPresentation_of_tensorIso (R : Sheaf J CommRingCat.{w})
   obtain ⟨I', K', P', Q', ι', κ', hP', hQ', a', b', hab', hc'⟩ := hB
   let uA := SheafOfModules.uliftForPresentation.{u, v, w, w, max u v w} A
   let uB := SheafOfModules.uliftForPresentation.{u, v, w, w, max u v w} B
-  -- the six structure maps, all written through the bifunctor
-  let y : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj P).obj
-      Q' ⟶ ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj P).obj
-      P' := (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj P
-      |>.map a'
-  let p₁ : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj P).obj
-      P' ⟶ ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj P).obj
-      uB := (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj P
-      |>.map b'
-  let q : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj P).obj
-      uB ⟶ ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj uA).obj
-      uB := ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).map b).app
-      uB
-  let w₀ : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj Q).obj
-      uB ⟶ ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj P).obj
-      uB := ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).map a).app
-      uB
-  let ee : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj Q).obj
-      P' ⟶ ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj Q).obj
-      uB := (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj Q
-      |>.map b'
-  let v : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj Q).obj
-      P' ⟶ ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj P).obj
-      P' := ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).map a).app
-      P'
-  have hyp₁ : y ≫ p₁ = 0 := by
-    change ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj
-        P).map a' ≫
-        ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj P).map b'
-            = 0
+  let T := DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R
+  let p₁ := (T.obj P).map b'
+  let q := (T.map b).app uB
+  have hyp₁ : (T.obj P).map a' ≫ p₁ = 0 := by
     rw [← Functor.map_comp, hab', Functor.map_zero]
-  have hwq : w₀ ≫ q = 0 := by
-    change ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).flip.obj
-        uB).map a ≫
-        ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).flip.obj
-            uB).map b = 0
+  have hwq : (T.map a).app uB ≫ q = 0 := by
+    change (T.flip.obj uB).map a ≫ (T.flip.obj uB).map b = 0
     rw [← Functor.map_comp, hab, Functor.map_zero]
-  have hcp₁ : IsColimit (CokernelCofork.ofπ (f := y) p₁ hyp₁) :=
-    isColimitCoforkMapOfIsColimit' ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w,
-        max u v w} R).obj P) hab' hc'.some
-  have hcq : IsColimit (CokernelCofork.ofπ (f := w₀) q hwq) :=
-    isColimitCoforkMapOfIsColimit' ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w,
-        max u v w} R).flip.obj uB) hab hc.some
-  -- the epimorphism `ee`
+  have hcp₁ : IsColimit (CokernelCofork.ofπ p₁ hyp₁) :=
+    isColimitCoforkMapOfIsColimit' (T.obj P) hab' hc'.some
+  have hcq : IsColimit (CokernelCofork.ofπ q hwq) :=
+    isColimitCoforkMapOfIsColimit' (T.flip.obj uB) hab hc.some
   have hb'epi : Epi b' := by simpa using epi_of_isColimit_cofork hc'.some
-  have hepi : Epi ee :=
-    preserves_epi_of_preservesColimit ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v
-        w, max u v w} R).obj Q) b'
-  -- the commuting square, which is the interchange law of the bifunctor
-  have hsq : v ≫ p₁ = ee ≫ w₀ := ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max
-      u v w} R).map a).naturality b' |>.symm
-  -- the binary coproduct of the two relation objects
-  let EE := (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj
-      P).obj Q') ⨿ (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w}
-      R).obj Q).obj P')
-  let d : EE ⟶ ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w} R).obj
-      P).obj P' := coprod.desc y v
-  have hjY : (coprod.inl : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v
-      w} R).obj P).obj Q' ⟶ EE) ≫ d = y := coprod.inl_desc _ _
-  have hjV : (coprod.inr : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v
-      w} R).obj Q).obj P' ⟶ EE) ≫ d = v := coprod.inr_desc _ _
+  have hepi : Epi ((T.obj Q).map b') := preserves_epi_of_preservesColimit (T.obj Q) b'
+  have hsq : (T.map a).app P' ≫ p₁ = (T.obj Q).map b' ≫ (T.map a).app uB :=
+    ((T.map a).naturality b').symm
+  let d : (T.obj P).obj Q' ⨿ (T.obj Q).obj P' ⟶ (T.obj P).obj P' :=
+    coprod.desc ((T.obj P).map a') ((T.map a).app P')
+  have hjY : coprod.inl ≫ d = (T.obj P).map a' := coprod.inl_desc _ _
+  have hjV : coprod.inr ≫ d = (T.map a).app P' := coprod.inr_desc _ _
   have hd : d ≫ p₁ ≫ q = 0 := by
     refine coprod.hom_ext ?_ ?_
     · rw [comp_zero, ← Category.assoc, hjY, ← Category.assoc, hyp₁, zero_comp]
     · rw [comp_zero, ← Category.assoc, hjV, ← Category.assoc, hsq, Category.assoc, hwq, comp_zero]
-  have hcoker : IsColimit (CokernelCofork.ofπ (f := d) (p₁ ≫ q) hd) :=
-    isColimitCokernelComp hcp₁ hcq hsq hjY hjV hd
-  -- transport the cokernel onto the universe lift of `M`
+  have hcoker := isColimitCokernelComp hcp₁ hcq hsq hjY hjV hd
   have hd' : d ≫ (p₁ ≫ q) ≫ e.inv = 0 := by rw [← Category.assoc, hd, zero_comp]
-  have hcoker' : IsColimit (CokernelCofork.ofπ (f := d) ((p₁ ≫ q) ≫ e.inv) hd') :=
-    isColimitCokernelCompIso e.symm hcoker hd'
-  -- the coproduct decompositions of the generators and of the relations
-  have hPP' := isColimit_tensorCofan.{u, v, w} R hP.some hP'.some
-  have hPQ' := isColimit_tensorCofan.{u, v, w} R hP.some hQ'.some
-  have hQP' := isColimit_tensorCofan.{u, v, w} R hQ.some hP'.some
-  have hEE := isColimitCofanSum hPQ' hQP'
-    (coprodIsCoprod (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v w}
-        R).obj P).obj Q') (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max u v w, max u v
-        w} R).obj Q).obj P'))
-  exact ⟨_, _, _, _, _, _, ⟨hPP'⟩, ⟨hEE⟩, d, (p₁ ≫ q) ≫ e.inv, hd', ⟨hcoker'⟩⟩
+  have hcoker' := isColimitCokernelCompIso e.symm hcoker hd'
+  have hEE := isColimitCofanSum (isColimitTensorCofan.{u, v, w} R hP.some hQ'.some)
+    (isColimitTensorCofan.{u, v, w} R hQ.some hP'.some) (coprodIsCoprod _ _)
+  exact ⟨_, _, _, _, _, _, ⟨isColimitTensorCofan.{u, v, w} R hP.some hP'.some⟩, ⟨hEE⟩, d,
+    (p₁ ≫ q) ≫ e.inv, hd', ⟨hcoker'⟩⟩
 
 end DCAG.SheafOfModules.TensorRaised
-
-end

@@ -2,30 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwoAffineCech/Fibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.Basic
 public import SchemeTheory.CohomologyOfSchemes.TwoAffineCech.Family
 public import SchemeTheory.Varieties.EulerChar.Cohomology
-public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.Basic
 
 /-!
-# The cohomology of a base change to a field, read on the two-term Čech complex
+# The cohomology of a base change to a field and the Čech complex
 
-Let `f : X ⟶ Spec A` be separated with a covering `U` of `X` by two affine opens, `F` a
-quasi-coherent `𝒪_X`-module, and `X_K ⟶ X` the base change along a ring map `φ : A ⟶ K` to a field.
-Then the cohomology of `F_K` on `X_K`, as a `K`-vector space
-(`AlgebraicGeometry.cohomologyOverField`), is the kernel (degree `0`) and the cokernel (degree `1`)
-of the base change `cechD ⊗_A K` of the two-term Čech differential of `F` on `X`, and it vanishes
-in degrees `≥ 2`.
+Let `X` be a separated scheme over `Spec A` with a covering by two affine opens, `F` a
+quasi-coherent module on `X` and `A ⟶ K` a homomorphism to a field. The cohomology of the inverse
+image of `F` on `X_K` in degrees `0` and `1` is the kernel and the cokernel of the base change to
+`K` of the Čech differential of `F`.
 
-## Main results
+## Main definitions
 
-* `DCAG.TwoAffineCech.cohomologyOverFieldZeroEquiv`: `H⁰(X_K, F_K)` is the kernel of
-  `cechD ⊗_A K`.
-* `DCAG.TwoAffineCech.cohomologyOverFieldOneEquiv`: `H¹(X_K, F_K)` is the cokernel of
-  `cechD ⊗_A K`.
+* `DCAG.TwoAffineCech.cohomologyOverFieldZeroEquiv`: the isomorphism in degree `0`.
+* `DCAG.TwoAffineCech.cohomologyOverFieldOneEquiv`: the isomorphism in degree `1`.
 -/
 
 @[expose] public noncomputable section
@@ -37,7 +35,7 @@ universe u
 
 namespace DCAG.TwoAffineCech
 
-/-! ### Kernels and cokernels transported along isomorphisms of complexes -/
+/-! ### Kernels and cokernels -/
 
 section Linear
 
@@ -47,7 +45,8 @@ variable {R : Type u} [CommRing R] {C₀ C₁ D₀ D₁ : Type u} [AddCommGroup 
   (hd : e₁.toLinearMap ∘ₗ d = d' ∘ₗ e₀.toLinearMap)
 include hd
 
-/-- Kernels of conjugate maps are isomorphic. -/
+/-- The isomorphism of the kernels of two linear maps given by a commutative square with
+isomorphisms. -/
 def kerEquivOfComm : LinearMap.ker d ≃ₗ[R] LinearMap.ker d' :=
   e₀.ofSubmodules _ _ (by
     ext y
@@ -56,7 +55,8 @@ def kerEquivOfComm : LinearMap.ker d ≃ₗ[R] LinearMap.ker d' :=
       show e₁ (d (e₀.symm y)) = d' (e₀ (e₀.symm y)) from LinearMap.congr_fun hd _,
       LinearEquiv.apply_symm_apply])
 
-/-- Cokernels of conjugate maps are isomorphic. -/
+/-- The isomorphism of the cokernels of two linear maps given by a commutative square with
+isomorphisms. -/
 def cokerEquivOfComm : (C₁ ⧸ LinearMap.range d) ≃ₗ[R] (D₁ ⧸ LinearMap.range d') :=
   Submodule.Quotient.equiv _ _ e₁ (by
     rw [← LinearMap.range_comp, hd, LinearMap.range_comp_of_range_eq_top _ e₀.range])
@@ -72,32 +72,32 @@ variable {A K : Type u} [CommRing A] [Field K] (φ : A →+* K)
   (hU : (⊤ : X.Opens) = ⨆ i, U i) (hUaff : ∀ i, IsAffineOpen (U i))
 
 include hsq in
-/-- The base change `f'` of the separated morphism `f` is separated. -/
+/-- A base change of a separated morphism is separated. -/
 theorem isSeparated_of_isPullback : IsSeparated f' :=
   MorphismProperty.of_isPullback hsq inferInstance
 
 include hU in
-/-- The preimages `g ⁻¹ᵁ U i` cover `X'`. -/
+/-- The inverse images of the members of a covering cover. -/
 theorem top_eq_iSup_preimage : (⊤ : X'.Opens) = ⨆ i, g ⁻¹ᵁ U i := by
   rw [← Scheme.Hom.preimage_iSup, ← hU, Scheme.Hom.preimage_top]
 
 omit [IsSeparated f] in
 include hsq hUaff in
-/-- The preimage under `g` of each affine open `U i` is affine. -/
+/-- The inverse images of affine opens of `X` in `X_K` are affine. -/
 theorem isAffineOpen_preimage (i : Cover.{u}) : IsAffineOpen (g ⁻¹ᵁ U i) :=
   DCAG.Cech.isAffineOpen_preimage_of_isPullback φ f f' g hsq (hUaff i)
 
-/-- The cohomology over the field `K`, in the spelling of `AlgebraicGeometry.cohomologyOverField`,
-is the cohomology read over the base ring through `DCAG.Cech.globalRingHom`. -/
+/-- The cohomology over the field `K` is the cohomology over the ring of global sections of `X_K`,
+as a vector space over `K`. -/
 theorem cohomologyOverField_eq (M : X'.Modules) (n : ℕ) :
     cohomologyOverField K f' M n =
       (ModuleCat.restrictScalars.{u} (DCAG.Cech.globalRingHom f').hom).obj
-        ((((AlgebraicGeometry.moduleGlobalSections X')).rightDerived n).obj M) := by
-  rw [cohomologyOverField_eq_restrictScalars_appTop]
-  rfl
+        ((((AlgebraicGeometry.moduleGlobalSections X')).rightDerived n).obj M) :=
+  cohomologyOverField_eq_restrictScalars_appTop _ _ _ _
 
 include hsq hU hUaff in
-/-- **`H⁰` of the base change to a field is the kernel of the base-changed Čech differential.** -/
+/-- The cohomology of degree `0` on `X_K` is the kernel of the base change to `K` of the Čech
+differential. -/
 def cohomologyOverFieldZeroEquiv :
     letI : Algebra A K := φ.toAlgebra
     cohomologyOverField K f' ((Scheme.Modules.pullback g).obj F) 0 ≃ₗ[K]
@@ -106,15 +106,15 @@ def cohomologyOverFieldZeroEquiv :
   have : IsSeparated f' := isSeparated_of_isPullback φ f f' g hsq
   have : ((Scheme.Modules.pullback g).obj F).IsQuasicoherent := inferInstance
   ((eqToIso (cohomologyOverField_eq f' ((Scheme.Modules.pullback g).obj F) 0)) ≪≫
-    cohomologyZeroIso f' (fun i => g ⁻¹ᵁ U i) ((Scheme.Modules.pullback g).obj F)
+    cohomologyZeroIso f' (fun i ↦ g ⁻¹ᵁ U i) ((Scheme.Modules.pullback g).obj F)
       (top_eq_iSup_preimage g U hU)
       (isAffineOpen_preimage φ f f' g hsq U hUaff)).toLinearEquiv.trans
     (kerEquivOfComm _ _ (baseChangeEquiv φ f f' g hsq U F hUaff 0)
       (baseChangeEquiv φ f f' g hsq U F hUaff 1) (baseChangeEquiv_comm φ f f' g hsq U F hUaff)).symm
 
 include hsq hU hUaff in
-/-- **`H¹` of the base change to a field is the cokernel of the base-changed Čech
-differential.** -/
+/-- The cohomology of degree `1` on `X_K` is the cokernel of the base change to `K` of the Čech
+differential. -/
 def cohomologyOverFieldOneEquiv :
     letI : Algebra A K := φ.toAlgebra
     cohomologyOverField K f' ((Scheme.Modules.pullback g).obj F) 1 ≃ₗ[K]
@@ -124,7 +124,7 @@ def cohomologyOverFieldOneEquiv :
   have : IsSeparated f' := isSeparated_of_isPullback φ f f' g hsq
   have : ((Scheme.Modules.pullback g).obj F).IsQuasicoherent := inferInstance
   ((eqToIso (cohomologyOverField_eq f' ((Scheme.Modules.pullback g).obj F) 1)) ≪≫
-    cohomologyOneIso f' (fun i => g ⁻¹ᵁ U i) ((Scheme.Modules.pullback g).obj F)
+    cohomologyOneIso f' (fun i ↦ g ⁻¹ᵁ U i) ((Scheme.Modules.pullback g).obj F)
       (top_eq_iSup_preimage g U hU)
       (isAffineOpen_preimage φ f f' g hsq U hUaff)).toLinearEquiv.trans
     (cokerEquivOfComm _ _ (baseChangeEquiv φ f f' g hsq U F hUaff 0)

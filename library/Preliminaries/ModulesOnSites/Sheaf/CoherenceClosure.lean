@@ -2,107 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/CoherenceClosure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.ObjectProperty.FiniteProducts
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
+public import Mathlib.Topology.Sheaves.Abelian
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentWeakSerre
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Coherence is local on the base
+# Coherence is local on the space
 
-Let `R` be a sheaf of rings on a topological space `X`. The predicate
-`DCAG.SheafOfModules.IsCoherent` of Stacks 01BV is a *global* statement about a sheaf of
-`R`-modules `M`: that `M` is of finite type, and that over every open `U` the kernel of every
-map from a finite free module into `M|_U` is of finite type. Every proof in Stacks Section 17.21
-that a sheaf is coherent — tensor products (01CE), tensor, exterior and symmetric powers (01CK),
-internal homs (01CQ) — produces instead a *local* description of the sheaf, valid only on the
-members of some open cover, and concludes with "and the result for coherent sheaves then follows
-from Lemma 01BY". That last step is what this file supplies.
-
-The obstruction it removes is that the closure theory of coherent sheaves
-(`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentWeakSerre`) is stated over a site
-of the
-form `Opens.grothendieckTopology X`, whereas a local description lives on the slice site
-`Over U`, which is not of that form. The predicate `IsCoherentOn M W` below is the slice-free
-way to say "`M` is coherent on `W`": it quantifies over the *opens below* `W` rather than over
-the objects of `Over U`, so it is manifestly hereditary, and `isCoherent_of_coversTop` glues it.
-The transport between the two readings — the only real content — is
-`CoherentWeakSerre`'s `overOverEquivalence` together with `overOverIso`.
+Let `R` be a sheaf of rings on a topological space.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.IsCoherentOn M W`: `M` is of finite type on every open `W' ≤ W`, and
-  over every such `W'` the kernel of every map into `M|_{W'}` from a sheaf of modules with
-  finitely many generating sections is of finite type. This is the restriction to `W` of the two
-  conditions defining `IsCoherent`, phrased so that it descends to smaller opens by
-  transitivity of `≤` (`IsCoherentOn.mono`) rather than by a transport along a slice
-  equivalence.
+* `DCAG.SheafOfModules.IsCoherentOn`: a sheaf of modules is coherent on an open subset.
 
 ## Main results
 
-* `DCAG.SheafOfModules.coherentModules_isClosedUnderFiniteCoproducts` and
-  `isCoherent_sigma`: a finite coproduct of coherent sheaves of modules is coherent. This is
-  the extension-closure of Stacks 01BY (4) fed through `ObjectProperty.prop_biprod`, since in
-  an additive category a binary coproduct is a biproduct.
-* `DCAG.SheafOfModules.isCoherent_of_coversTop`: **coherence is local on the base.** If `M` is
-  coherent on each member of a family of opens that covers `X`, then `M` is coherent. With
-  `isCoherentOn_of_isCoherent` this is an equivalence, recorded as
-  `isCoherent_iff_isCoherentOn_of_coversTop`: `IsCoherentOn` loses nothing.
-* `DCAG.SheafOfModules.isCoherentOn_of_mono` and `isCoherent_of_coversTop_of_mono`: **a sheaf
-  of modules that is locally a finite-type subsheaf of a coherent sheaf is coherent.** This is
-  Stacks 01BY (1) in local form, and it is the form in which 01BY is invoked at the end of the
-  proofs of 01CQ and 01CK.
-* `DCAG.SheafOfModules.isCoherent_of_locallyKernelFiniteCoproduct`: a sheaf of modules that is,
-  around every point, the kernel of a map between two finite direct sums of copies of a coherent
-  sheaf `G` is coherent. This is the second assertion of Stacks 01CQ as a consequence of the
-  first: specialized to the internal hom `SheafHom(F, G)` of a finitely presented `F` it is
-  exactly "in particular, if `G` is coherent then `SheafHom(F, G)` is coherent too".
-
-## Implementation notes
-
-**What `IsCoherentOn` is not.** It is *not* coherence of `M.over W` as a sheaf of modules on the
-site `Over W`, because `DCAG.SheafOfModules.IsCoherent` is only defined over a site of opens
-of a space and `Over W` is not literally one. The two agree — `isCoherentOn_of_mono` and
-`isFiniteType_kernel_over_of_isCoherentOn` are the two directions of the comparison in the
-cases needed — but the agreement is a theorem about `overOverEquivalence`, not a definitional
-matter, and `IsCoherentOn` is stated so that the comparison is needed once rather than at every
-use. Generalizing `IsCoherent` itself to an arbitrary site, which would make `IsCoherentOn W`
-literally `IsCoherent (M.over W)`, is the structurally better fix and is not done here.
-
-**Universes.** Everything is equi-universe: the space is `X : Type u`, the site is `Opens X`
-with `Category.{u}`, the sheaf of rings is `RingCat.{u}`-valued and the modules are
-`SheafOfModules.{u}`. This is forced, not chosen: the whole coherence substrate this file builds
-on (`Coherent.lean`, `CoherentWeakSerre.lean`) is stated that way, and the gluing step goes
-through `LocalKernel.isFiniteType_of_coversTop`, whose index type lives in the universe of the
-site. The index type of the covering family in `isCoherent_of_coversTop` is correspondingly
-`I : Type u`; in `isCoherent_of_locallyKernelFiniteCoproduct` it is `X` itself, so no shrinking
-is needed.
-
-**The finite direct sums are indexed by `Fin m`, not by an arbitrary finite type.** That is the
-shape Stacks 01CQ states and the shape the finite presentation of `F` produces, and
-`isCoherent_sigma` is stated for an arbitrary finite index type so that both are available;
-`Fin m` lives in `Type 0` while the sheaves live in universe `u`, which is why the index type of
-`isCoherent_sigma` is `Type*` and not `Type u`.
-
-**The coproduct trio is duplicated in `CoherentSite.lean`, and is not the copy to delete.**
-`coherentModules_isClosedUnderBinaryCoproducts`, `coherentModules_isClosedUnderFiniteCoproducts`
-and `isCoherent_sigma` below appear verbatim — same docstrings, same proof bodies — as
-`DCAG.SheafOfModules.Site.*` in
-`Preliminaries.ModulesOnSites.Sheaf.CoherentSite`, whose section is quantified over an
-arbitrary `{J} {R}` and so looks like it subsumes these. It does not: those statements are about
-`Site.IsCoherent`, a constant distinct from `DCAG.SheafOfModules.IsCoherent`, that file imports
-*this* one, and `isCoherent_of_locallyKernelFiniteCoproduct` below uses `isCoherent_sigma`, so
-routing this file at the general forms is an import cycle. `CoherentSite.lean`'s implementation
-notes carry the full argument.
-
-**The ambient sheaf is the source of the map, not its target.** In
-`isCoherent_of_locallyKernelFiniteCoproduct` the mono exhibiting `M|_U` as a subsheaf is into the
-`m`-fold sum, since `kernel.ι f` lands in the domain of `f`; the `n`-fold sum is used only to
-see that the kernel is of finite type.
+* `DCAG.SheafOfModules.isCoherent_of_coversTop`: a sheaf of modules that is coherent on each member
+  of an open cover is coherent.
+* `DCAG.SheafOfModules.isCoherent_sigma`: a finite direct sum of coherent sheaves of modules is
+  coherent.
 
 ## References
 
@@ -126,9 +53,7 @@ section FiniteCoproducts
 variable {X : Type u} [TopologicalSpace X]
   {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
 
-/-- Coherent sheaves of modules are closed under binary coproducts: a binary coproduct in an
-additive category is a biproduct, hence an extension of one summand by the other, and coherent
-sheaves are closed under extensions by Stacks 01BY (4). -/
+/-- The direct sum of two coherent sheaves of modules is coherent. -/
 instance coherentModules_isClosedUnderBinaryCoproducts :
     (coherentModules R).IsClosedUnderBinaryCoproducts :=
   ObjectProperty.IsClosedUnderColimitsOfShape.mk' (by
@@ -147,7 +72,8 @@ instance coherentModules_isClosedUnderFiniteCoproducts :
 /-- A finite direct sum of coherent sheaves of modules is coherent. -/
 @[ega "0 5.3.2"]
 theorem isCoherent_sigma {J : Type*} [Finite J] (f : J → SheafOfModules.{u} R)
-    [HasCoproduct f] (hf : ∀ j, IsCoherent (f j)) : IsCoherent (∐ f) :=
+    [HasCoproduct f] (hf : ∀ j, SheafOfModules.IsCoherent (f j)) : SheafOfModules.IsCoherent
+      (∐ f) :=
   (coherentModules R).prop_coproduct hf
 
 end FiniteCoproducts
@@ -173,9 +99,7 @@ omit [HasFiniteWidePullbacks C] [HasBinaryProducts C] [HasSheafify J AddCommGrpC
   [∀ Y : C, HasSheafify (J.over Y) AddCommGrpCat.{u}]
   [∀ Y : C, (J.over Y).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Being of finite type transports from the iterated slice site at `Z` down to the slice site at
-`Z.left`. This is the direction opposite to `isFiniteType_of_overOverEquivalence_inverse`, and
-like it, it is `isFiniteType_pushforward` for the functor underlying the slice equivalence — here
-for its inverse. -/
+`Z.left`. -/
 theorem isFiniteType_overOverEquivalence_inverse_obj (U : C) (Z : Over U)
     {N : SheafOfModules.{u} ((R.over U).over Z)} (h : N.IsFiniteType) :
     ((overOverEquivalence U Z (R := R)).inverse.obj N).IsFiniteType :=
@@ -191,36 +115,25 @@ section Locality
 variable {X : Type u} [TopologicalSpace X]
   {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
 
-/-- `M` is **coherent on the open `W`** if over every open `W' ≤ W` the restriction `M|_{W'}` is
-of finite type and the kernel of every morphism into `M|_{W'}` from a sheaf of modules with
-finitely many generating sections is of finite type.
-
-These are the two conditions of Stacks 01BV, restricted to the opens below `W`. Quantifying over
-opens of `X` below `W` rather than over the objects of the slice site `Over W` is what makes the
-predicate hereditary on the nose (`IsCoherentOn.mono`); the comparison with the slice reading is
-`isFiniteType_kernel_over_of_isCoherentOn`. -/
+/-- A sheaf of modules `M` is coherent on `W` if for every open `W' ≤ W` the restriction of `M` to
+`W'` is of finite type and the kernel of every morphism to it from a sheaf of modules with finitely
+many generating sections is of finite type. -/
 def IsCoherentOn (M : SheafOfModules.{u} R) (W : Opens X) : Prop :=
   ∀ W' : Opens X, W' ≤ W →
     (M.over W').IsFiniteType ∧
       ∀ (N : SheafOfModules.{u} (R.over W')) (σ : N.GeneratingSections), Finite σ.I →
         ∀ g : N ⟶ M.over W', (kernel g).IsFiniteType
 
-/-- A coherent sheaf of modules is coherent on every open: restriction preserves finite type,
-and the kernel condition over an open is Stacks 01BY (2) in the relative form
-`isFiniteType_kernel_of_generatingSections`. -/
-theorem isCoherentOn_of_isCoherent (M : SheafOfModules.{u} R) [IsCoherent M] (W : Opens X) :
+/-- A coherent sheaf of modules is coherent on every open subset. -/
+theorem isCoherentOn_of_isCoherent (M : SheafOfModules.{u} R) [SheafOfModules.IsCoherent M]
+    (W : Opens X) :
     IsCoherentOn M W := fun W' _ =>
   ⟨isFiniteType_over_of_isFiniteType W', fun _ σ hσ g =>
     have := hσ
     isFiniteType_kernel_of_generatingSections W' σ g⟩
 
-/-- The slice reading of `IsCoherentOn`: if `M` is coherent on `W` then for every open `U`, every
-finite free module over the slice site at `U` and every morphism `φ` from it into `M|_U`, the
-kernel of `φ` restricted to an object `Z` of the slice site lying over `W` is of finite type.
-
-This is the transport that `IsCoherentOn` exists to confine to one place: the restriction of `φ`
-to `Z` is carried along `overOverEquivalence U Z` to a morphism into `M|_{Z.left}`, where the
-hypothesis applies, and carried back along `PreservesKernel.iso` and `overKernelIso`. -/
+/-- If `M` is coherent on `W` and `φ` is a morphism from a finite free sheaf of modules to `M` on an
+open `U`, then the kernel of `φ` is of finite type on every open subset of `U` contained in `W`. -/
 theorem isFiniteType_kernel_over_of_isCoherentOn {M : SheafOfModules.{u} R} {W : Opens X}
     (hW : IsCoherentOn M W) (U : Opens X) {A : Type u} [Finite A]
     (φ : (free A : SheafOfModules.{u} (R.over U)) ⟶ M.over U) (Z : Over U) (hZ : Z.left ≤ W) :
@@ -244,16 +157,10 @@ theorem isFiniteType_kernel_over_of_isCoherentOn {M : SheafOfModules.{u} R} {W :
     exact isFiniteType_of_overOverEquivalence_inverse U Z h4
   exact isFiniteType_of_iso.{u} (overKernelIso φ Z).symm
 
-/-- **Coherence is local on the base.** A sheaf of modules that is coherent on every member of a
-family of opens covering the space is coherent.
-
-Both conditions of Stacks 01BV are checked by gluing: finite type by
-`LocalKernel.isFiniteType_of_coversTop` on the base, and the kernel condition over an open `U` by
-the same gluing on the slice site at `U`, over the covering family of those objects of `Over U`
-that lie over a member of the given cover. -/
+/-- A sheaf of modules that is coherent on each member of an open cover is coherent. -/
 theorem isCoherent_of_coversTop (M : SheafOfModules.{u} R) {I : Type u} (V : I → Opens X)
     (hV : (Opens.grothendieckTopology X).CoversTop V)
-    (hM : ∀ i, IsCoherentOn M (V i)) : IsCoherent M where
+    (hM : ∀ i, IsCoherentOn M (V i)) : SheafOfModules.IsCoherent M where
   isFiniteType :=
     LocalKernel.isFiniteType_of_coversTop M V hV fun i => (hM i (V i) le_rfl).1
   kernel_isFiniteType U A hA φ := by
@@ -280,13 +187,9 @@ variable {X : Type u} [TopologicalSpace X]
   {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
 
 /-- A finite type subsheaf of the restriction of a coherent sheaf of modules to an open `W` is
-coherent on `W`.
-
-This is Stacks 01BY (1) relative to `W`: the mono and the finite type hypothesis are restricted
-further to each open `W' ≤ W` along `overOverEquivalence`, and then a morphism into `M|_{W'}`
-from a sheaf with finitely many generating sections has the same kernel as its composite into
-`P|_{W'}`, which is of finite type by coherence of `P`. -/
-theorem isCoherentOn_of_mono {M P : SheafOfModules.{u} R} [IsCoherent P] {W : Opens X}
+coherent on `W`. -/
+theorem isCoherentOn_of_mono {M P : SheafOfModules.{u} R} [SheafOfModules.IsCoherent P]
+    {W : Opens X}
     (hft : (M.over W).IsFiniteType) (ι : M.over W ⟶ P.over W) [Mono ι] :
     IsCoherentOn M W := by
   intro W' hW'
@@ -309,45 +212,39 @@ theorem isCoherentOn_of_mono {M P : SheafOfModules.{u} R} [IsCoherent P] {W : Op
     isFiniteType_kernel_of_generatingSections W' σ (g ≫ ι')
   exact isFiniteType_of_iso.{u} (kernelCompMono g ι')
 
-/-- **A sheaf of modules that is locally a finite type subsheaf of a coherent sheaf of modules is
-coherent.** This is Stacks 01BY (1) in the local form in which the proofs of Stacks 01CK and
-01CQ invoke it: the coherent sheaf `P i` and the mono are allowed to depend on the member of the
-cover. -/
+/-- A sheaf of modules that is locally a finite type subsheaf of a coherent sheaf of modules is
+coherent. -/
 theorem isCoherent_of_coversTop_of_mono (M : SheafOfModules.{u} R) {I : Type u}
     (V : I → Opens X) (hV : (Opens.grothendieckTopology X).CoversTop V)
-    (P : I → SheafOfModules.{u} R) (hP : ∀ i, IsCoherent (P i))
+    (P : I → SheafOfModules.{u} R) (hP : ∀ i, SheafOfModules.IsCoherent (P i))
     (hft : ∀ i, (M.over (V i)).IsFiniteType)
     (ι : ∀ i, M.over (V i) ⟶ (P i).over (V i)) (hι : ∀ i, Mono (ι i)) :
-    IsCoherent M :=
+    SheafOfModules.IsCoherent M :=
   isCoherent_of_coversTop M V hV fun i =>
     have := hP i
     have := hι i
     isCoherentOn_of_mono (hft i) (ι i)
 
-/-- **A sheaf of modules that is locally the kernel of a map between finite direct sums of copies
-of a coherent sheaf of modules is coherent.**
-
-This is the second assertion of Stacks 01CQ as a consequence of the first. The kernel of
-`f : G|_U^m ⟶ G|_U^n` is a subsheaf of `G|_U^m = (G^m)|_U`, which is coherent by
-`isCoherent_sigma`, and it is of finite type by Stacks 01BY (2) applied to `f` read as a morphism
-into `(G^n)|_U`; so `isCoherent_of_coversTop_of_mono` applies. -/
-theorem isCoherent_of_locallyKernelFiniteCoproduct {M G : SheafOfModules.{u} R} [IsCoherent G]
+/-- A sheaf of modules that is locally the kernel of a map between finite direct sums of copies of a
+coherent sheaf of modules is coherent. -/
+theorem isCoherent_of_locallyKernelFiniteCoproduct {M G : SheafOfModules.{u} R}
+    [SheafOfModules.IsCoherent G]
     (h : ∀ x : X, ∃ U : Opens X, x ∈ U ∧ ∃ (m n : ℕ)
       (f : (∐ fun _ : Fin m => G.over U) ⟶ (∐ fun _ : Fin n => G.over U)),
         Nonempty (M.over U ≅ kernel f)) :
-    IsCoherent M := by
+    SheafOfModules.IsCoherent M := by
   choose U hU m n f ε using h
   have hV : (Opens.grothendieckTopology X).CoversTop U := by
     refine (Opens.coversTop_iff X U).2 (TopologicalSpace.IsOpenCover.mk ?_)
     ext y
     simpa using ⟨y, hU y⟩
-  have hco : ∀ (x : X) (k : ℕ), IsCoherent (∐ fun _ : Fin k => G) :=
+  have hco : ∀ (x : X) (k : ℕ), SheafOfModules.IsCoherent (∐ fun _ : Fin k => G) :=
     fun _ _ => isCoherent_sigma _ fun _ => inferInstance
   refine isCoherent_of_coversTop_of_mono M U hV
     (fun x => ∐ fun _ : Fin (m x) => G) (fun x => hco x (m x)) ?_ ?_ ?_
   · intro x
-    have h1 : IsCoherent (∐ fun _ : Fin (m x) => G) := hco x (m x)
-    have h2 : IsCoherent (∐ fun _ : Fin (n x) => G) := hco x (n x)
+    have h1 : SheafOfModules.IsCoherent (∐ fun _ : Fin (m x) => G) := hco x (m x)
+    have h2 : SheafOfModules.IsCoherent (∐ fun _ : Fin (n x) => G) := hco x (n x)
     have h3 : ((∐ fun _ : Fin (m x) => G).over (U x)).IsFiniteType :=
       have : (∐ fun _ : Fin (m x) => G).IsFiniteType := IsCoherent.isFiniteType
       isFiniteType_over_of_isFiniteType (U x)

@@ -8,6 +8,8 @@ module
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Nagata
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CohomologyAndBaseChangeVanishing
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtensionZeroCoherent.BoundedCoherentTriangulated
 public import TopicsForDerivedCategoriesInGeometry.Duality.RhoComposite
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
@@ -60,7 +62,7 @@ theorem nonempty_compactification {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hsep : IsSeparated B S hS f.hom) (hft : IsFiniteType B S hS f.hom) :
     Nonempty (Compactification f) := by
   obtain ⟨Y', j, p, hY', hj, -, hp, hfac⟩ :=
-    hasCompactification_of_isSeparated_of_isFiniteType B.contains_terminal Y.2 X.2 hXqc hXqs f.hom
+    hasCompactification_of_isSeparated_of_isFiniteType Y.2 X.2 hXqc hXqs f.hom
       hsep hft
   exact ⟨{ space := ⟨Y', hY'⟩
            j := ObjectProperty.homMk j
@@ -76,7 +78,7 @@ theorem qcqs_compactification_space {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     (hXqs : AlgebraicSpace.IsQuasiSeparatedSpace X) :
     IsQuasiCompactSpace B S hS c.space.1 ∧ AlgebraicSpace.IsQuasiSeparatedSpace c.space :=
   ⟨isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.2 hXqc c.isProper_p.2.1.2,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal c.space.2 hXqs
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS c.space.2 hXqs
       (isQuasiSeparated_of_isSeparated B S hS c.isProper_p.1)⟩
 
 /-- **The data defining `ρ(f,g)` exist** (GL26 `lem:neeman186`; [Nee23, Theorem 1.8.6]): for
@@ -97,7 +99,7 @@ theorem nonempty_rhoData {Z Y X : AlgebraicSpaces B S hS} (f : Z ⟶ Y) (g : Y �
   have hj₂ft : IsFiniteType B S hS c₂.j.hom :=
     ⟨isLocallyOfFiniteType_of_isEtale' B S hS _
         (isEtale_of_isOpenImmersion B S hS c₂.isOpenImmersion_j),
-      isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal c₂.space.2 h₂.2 hYqc
+      isQuasiCompact_of_isQuasiCompactSpace B S hS c₂.space.2 h₂.2 hYqc
         c₂.j.hom⟩
   obtain ⟨c₃⟩ := nonempty_compactification (c₁.p ≫ c₂.j) h₂.1 h₂.2
     (isSeparated_comp B S hS c₁.p.hom c₂.j.hom c₁.isProper_p.1 hj₂sep)

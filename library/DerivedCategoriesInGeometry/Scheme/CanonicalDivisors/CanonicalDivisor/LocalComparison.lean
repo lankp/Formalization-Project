@@ -49,7 +49,8 @@ variable {W Y : Scheme.{u}}
 
 /-- The restriction of $h^*f$ to $h^{-1}(V)$ is the pullback of $f|_V$. -/
 private theorem genericPullback_morphismRestrict (h : Y ⟶ W) (hh : IsBirational h) (V : W.Opens)
-    (f : W.GenericFunctions) : (h ∣_ V).genericPullback (hh.restrict V).isMaximallyDominating
+    (f : W.GenericFunctions) :
+    (h ∣_ V).genericPullback (hh.morphismRestrict V).isMaximallyDominating
       (V.ι.genericPullback (isMaximallyDominating_of_flat V.ι) f) =
     (h ⁻¹ᵁ V).ι.genericPullback (isMaximallyDominating_of_flat (h ⁻¹ᵁ V).ι)
       (h.genericPullback hh.isMaximallyDominating f) := by
@@ -124,10 +125,12 @@ theorem canonicalDivisor_apply_eq_of_pullback_eq_smul [IsNoetherian Y] [IsNormal
   have h0' := isDualizingComplex_pullbackQCoh_of_isOpenImmersion V.ι hω'
   have h1 := isDualizingComplex_shiftQCoh h0 n
   have := Scheme.Opens.isNoetherian (h ⁻¹ᵁ V)
-  have h2 := (canonicalDivisor_map (h ∣_ V) (hh.restrict V) h0' h1 (s'.pullback V.ι) φ).symm.trans
-    ((congrArg (canonicalDivisor (h ∣_ V) (hh.restrict V) h1) e).trans
-      ((canonicalDivisor_smul (h ∣_ V) (hh.restrict V) h1 _ _ _).trans
-      (congrArg _ (canonicalDivisor_shift (h ∣_ V) (hh.restrict V) h0 (s.pullback V.ι) n h1))))
+  have h2 := (canonicalDivisor_map (h ∣_ V) (hh.morphismRestrict V) h0' h1
+    (s'.pullback V.ι) φ).symm.trans
+    ((congrArg (canonicalDivisor (h ∣_ V) (hh.morphismRestrict V) h1) e).trans
+      ((canonicalDivisor_smul (h ∣_ V) (hh.morphismRestrict V) h1 _ _ _).trans
+      (congrArg _ (canonicalDivisor_shift (h ∣_ V) (hh.morphismRestrict V) h0
+        (s.pullback V.ι) n h1))))
   obtain ⟨v, rfl⟩ : ∃ v : (h ⁻¹ᵁ V).toScheme, (h ⁻¹ᵁ V).ι v = y := ⟨⟨y, hy⟩, rfl⟩
   have h3 := DFunLike.congr_fun h2 v
   rw [canonicalDivisor_morphismRestrict h hh hω' s' V v] at h3

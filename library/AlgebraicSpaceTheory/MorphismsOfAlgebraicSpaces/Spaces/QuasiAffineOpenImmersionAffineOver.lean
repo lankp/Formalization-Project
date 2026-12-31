@@ -2,53 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasiAffineOpenImmersionAffineOver.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.OpenImmersionEtaleDescent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.BoundedAffineAlgebraAntiEquivalence
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PushforwardAlgebraQcqs
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QcqsDirectImageAlgebraFactorization
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineDirectImageFactorization
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineOpenImmersion
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSchemeStructureSharp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOfOpenImmersion
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SchematicLocusRelative
 
 /-!
 # Quasi-affineness and open immersions into an algebraic space affine over the target
 
 Let `f : Y ⟶ X` be a quasi-compact morphism of algebraic spaces over a scheme `S`, let `P` be an
 algebraic space affine over `X` by `p`, and let `g : Y ⟶ P` be a morphism over `X` whose map
-`p_* 𝒪_P ⟶ f_* 𝒪_Y` on direct-image algebras is an isomorphism. Then `f` is quasi-affine if and
-only if `g` is an open immersion (Stacks 086S). This file proves both directions, and their forms
-at the relative spectrum produced by the bounded anti-equivalence of Stacks 081V.
+`p_* 𝒪_P ⟶ f_* 𝒪_Y` on direct-image algebras is an isomorphism.  Then `f` is quasi-affine if and
+only if `g` is an open immersion.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.isQuasiAffineHom_of_isOpenImmersion_affineOver`: a quasi-compact
   morphism which factors over `X` through an algebraic space affine over `X` by an open immersion
   is quasi-affine.
-* `AlgebraicGeometry.Space.isOpenImmersion_of_isQuasiAffineHom_affineOver`: conversely, if `f` is
-  quasi-affine, `P` is affine over `X` by `p`, and `g : Y ⟶ P` over `X` has
-  `p_* 𝒪_P ⟶ f_* 𝒪_Y` an isomorphism, then `g` is an open immersion.
+* `AlgebraicGeometry.Space.isOpenImmersion_of_isQuasiAffineHom_affineOver`: if `f` is quasi-affine,
+  then `g` is an open immersion.
 * `AlgebraicGeometry.Space.isQuasiAffineHom_iff_isOpenImmersion_affineOver`: the two together.
 
 ## References
 
-* [Stacks Project, Tag 01SA](https://stacks.math.columbia.edu/tag/01SA)
-* [Stacks Project, Tag 01SM](https://stacks.math.columbia.edu/tag/01SM)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03KS](https://stacks.math.columbia.edu/tag/03KS)
-* [Stacks Project, Tag 03M0](https://stacks.math.columbia.edu/tag/03M0)
-* [Stacks Project, Tag 03M4](https://stacks.math.columbia.edu/tag/03M4)
-* [Stacks Project, Tag 03WL](https://stacks.math.columbia.edu/tag/03WL)
-* [Stacks Project, Tag 03WM](https://stacks.math.columbia.edu/tag/03WM)
-* [Stacks Project, Tag 03WN](https://stacks.math.columbia.edu/tag/03WN)
-* [Stacks Project, Tag 03LX](https://stacks.math.columbia.edu/tag/03LX)
-* [Stacks Project, Tag 081V](https://stacks.math.columbia.edu/tag/081V)
-* [Stacks Project, Tag 081X](https://stacks.math.columbia.edu/tag/081X)
 * [Stacks Project, Tag 086S](https://stacks.math.columbia.edu/tag/086S)
-* [Stacks Project, Tag 0BCK](https://stacks.math.columbia.edu/tag/0BCK)
+* [Stacks Project, Tag 081X](https://stacks.math.columbia.edu/tag/081X)
+* [Stacks Project, Tag 01SM](https://stacks.math.columbia.edu/tag/01SM)
 -/
 
 @[expose] public noncomputable section
@@ -118,7 +107,7 @@ theorem isIso_pushforwardCommRing_map_fSharp {X : AlgebraicSpaces B S hS} {Y Z :
       (smallEtaleRingedToposHom B S hS g.left).toToposHom
       (smallEtaleRingedToposHom B S hS Z.hom).toToposHom
       (smallEtaleRingedTopos B S hS Y.left).O ≪≫
-    (smallEtaleRingedToposHom_compRingIso B S hS g.left Z.hom).app
+    (smallEtaleRingedToposHomCompRingIso B S hS g.left Z.hom).app
       (smallEtaleRingedTopos B S hS Y.left).O ≪≫
     eqToIso (congrArg
       (fun q : Y.left ⟶ X ↦
@@ -139,7 +128,7 @@ theorem isIso_fSharp_app_smallBaseChange {X Y : AlgebraicSpaces B S hS} (f : X �
     (V : SmallEtale B S hS Y.1) :
     IsIso (a.hom.app (op ((smallBaseChange B S hS f hf).obj V))) := by
   let := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
-  let e := smallEtaleRingedToposHom_representableRing B S hS f hf
+  let e := smallEtaleRingedToposHomRepresentableRingIso B S hS f hf
   let F := (smallBaseChange B S hS f hf).sheafPushforwardContinuous CommRingCat.{u}
     (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)
   have : IsIso (F.map a) := by
@@ -213,40 +202,55 @@ theorem isOpenImmersion_cartesianProjection_of_isAffine_chart
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)) :
     _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map
       (hgrep.snd ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom)) := by
-  have hqpb : IsPullback ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom
-      (yoneda.map (hpaff.rep.snd U.1.hom)) p.hom U.1.hom := hpaff.rep.isPullback U.1.hom
-  have hrpb : IsPullback
-      ((smallBaseChange B S hS g hgrep).obj
-        ((smallBaseChange B S hS p hpaff.rep).obj U)).1.hom
-      (yoneda.map (hgrep.snd ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom)) g.hom
-      ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom :=
-    hgrep.isPullback ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom
-  have hqaff : _root_.AlgebraicGeometry.IsAffineHom
-      ((BigFppfOver.toScheme B S hS).map (hpaff.rep.snd U.1.hom)) :=
-    hpaff.property U.1.hom ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom
-      (hpaff.rep.snd U.1.hom) hqpb
-  have hVaff : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((smallBaseChange B S hS p hpaff.rep).obj U).1.left) :=
-    @isAffine_of_isAffineHom _ _ ((BigFppfOver.toScheme B S hS).map (hpaff.rep.snd U.1.hom))
-      hqaff hU
+  let V := (smallBaseChange B S hS p hpaff.rep).obj U
+  have hq : IsPullback V.1.hom (yoneda.map (hpaff.rep.snd U.1.hom)) p.hom U.1.hom :=
+    hpaff.rep.isPullback U.1.hom
+  have hr : IsPullback ((smallBaseChange B S hS g hgrep).obj V).1.hom
+      (yoneda.map (hgrep.snd V.1.hom)) g.hom V.1.hom := hgrep.isPullback V.1.hom
+  have : _root_.AlgebraicGeometry.IsAffineHom
+      ((BigFppfOver.toScheme B S hS).map (hpaff.rep.snd U.1.hom)) := hpaff.property _ _ _ hq
+  have hV : IsAffine ((BigFppfOver.toScheme B S hS).obj (hpaff.rep.pullback U.1.hom)) :=
+    isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map (hpaff.rep.snd U.1.hom))
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) := hV
   obtain ⟨T, hT, ⟨eT⟩⟩ := hqa ⟨U.1.left, hU⟩ U.1.hom
-  have e : ((smallBaseChange B S hS g hgrep).obj
-      ((smallBaseChange B S hS p hpaff.rep).obj U)).1.left ≅ T :=
-    yoneda.preimageIso ((hrpb.paste_vert hqpb).flip.isoPullback ≪≫ eT.symm)
-  have hWqa : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj
-      ((smallBaseChange B S hS g hgrep).obj
-        ((smallBaseChange B S hS p hpaff.rep).obj U)).1.left) :=
-    @Scheme.IsQuasiAffine.of_isAffineHom _ _ ((BigFppfOver.toScheme B S hS).map e.hom)
-      (by infer_instance) hT
-  have hisor : IsIso ((BigFppfOver.toScheme B S hS).map
-      (hgrep.snd ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom)).appTop :=
-    isIso_appTop_cartesianProjection B S hS g hgrep
-      ((smallBaseChange B S hS p hpaff.rep).obj U)
+  have : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj T) := hT
+  let e : hgrep.pullback V.1.hom ≅ T :=
+    yoneda.preimageIso ((hr.paste_vert hq).flip.isoPullback ≪≫ eT.symm)
+  have : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj (hgrep.pullback V.1.hom)) :=
+    Scheme.IsQuasiAffine.of_isAffineHom ((BigFppfOver.toScheme B S hS).map e.hom)
+  have : IsIso ((BigFppfOver.toScheme B S hS).map (hgrep.snd V.1.hom)).appTop :=
+    isIso_appTop_cartesianProjection B S hS g hgrep V
       (isIso_fSharp_app_smallBaseChange B S hS p hpaff.rep
         (smallEtaleRingedToposHom B S hS g).fSharp hiso U)
-  exact @isOpenImmersion_of_isQuasiAffine_of_isIso_appTop _ _
-    ((BigFppfOver.toScheme B S hS).map
-      (hgrep.snd ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom)) hWqa hVaff hisor
+  exact isOpenImmersion_of_isQuasiAffine_of_isIso_appTop _
+
+/-- For an open immersion `j` to an étale chart `U₀` of `X`, with the chart `U` it gives, the base
+change to `U` of the projection `Y ×_X U₀ ⟶ Z ×_X U₀` is the projection `Y ×_X U ⟶ Z ×_X U`. -/
+private theorem exists_isPullback_cartesianProjection {X Y Z : AlgebraicSpaces B S hS} (g : Y ⟶ Z)
+    (p : Z ⟶ X) (hg : yoneda.relativelyRepresentable g.hom)
+    (hp : yoneda.relativelyRepresentable p.hom) (U₀ U : SmallEtale B S hS X.1)
+    (j : U.1.left ⟶ U₀.1.left) (hj : yoneda.map j ≫ U₀.1.hom = U.1.hom) :
+    ∃ (v : hp.pullback U.1.hom ⟶ hp.pullback U₀.1.hom)
+      (w : hg.pullback ((smallBaseChange B S hS p hp).obj U).1.hom ⟶
+        hg.pullback ((smallBaseChange B S hS p hp).obj U₀).1.hom),
+      IsPullback ((BigFppfOver.toScheme B S hS).map v)
+        ((BigFppfOver.toScheme B S hS).map (hp.snd U.1.hom))
+        ((BigFppfOver.toScheme B S hS).map (hp.snd U₀.1.hom))
+        ((BigFppfOver.toScheme B S hS).map j) ∧
+      IsPullback ((BigFppfOver.toScheme B S hS).map w)
+        ((BigFppfOver.toScheme B S hS).map
+          (hg.snd ((smallBaseChange B S hS p hp).obj U).1.hom))
+        ((BigFppfOver.toScheme B S hS).map
+          (hg.snd ((smallBaseChange B S hS p hp).obj U₀).1.hom))
+        ((BigFppfOver.toScheme B S hS).map v) := by
+  obtain ⟨v, hv₁, hv⟩ := exists_hom_isPullback_of_isPullback_comp yoneda (hp.snd U.1.hom)
+    j hj (hp.isPullback U₀.1.hom) (hp.isPullback U.1.hom)
+  obtain ⟨w, -, hw⟩ := exists_hom_isPullback_of_isPullback_comp yoneda
+    (hg.snd ((smallBaseChange B S hS p hp).obj U).1.hom) v hv₁
+    (hg.isPullback ((smallBaseChange B S hS p hp).obj U₀).1.hom)
+    (hg.isPullback ((smallBaseChange B S hS p hp).obj U).1.hom)
+  exact ⟨v, w, isPullback_map_toScheme_of_isPullback_yoneda B S hS hv,
+    isPullback_map_toScheme_of_isPullback_yoneda B S hS hw⟩
 
 /-- Let `g : Y ⟶ Z` be a representable morphism of algebraic spaces and `p : Z ⟶ X` an affine one
 whose composite with `g` is quasi-affine, and suppose that the direct image along `p` of the
@@ -264,70 +268,42 @@ theorem isOpenImmersion_cartesianProjection {X Y Z : AlgebraicSpaces B S hS} (g 
     (U₀ : SmallEtale B S hS X.1) :
     _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map
       (hgrep.snd ((smallBaseChange B S hS p hpaff.rep).obj U₀).1.hom)) := by
-  classical
-  let : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).IsStableUnderComposition :=
-    inverseImage_isStableUnderComposition B S hS inferInstance
-  let : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).IsStableUnderBaseChange :=
-    inverseImage_isStableUnderBaseChange B S hS
-      _root_.AlgebraicGeometry.Etale.etale_isStableUnderBaseChange
-  have hq₀ : IsPullback ((smallBaseChange B S hS p hpaff.rep).obj U₀).1.hom
-      (yoneda.map (hpaff.rep.snd U₀.1.hom)) p.hom U₀.1.hom := hpaff.rep.isPullback U₀.1.hom
-  have hr₀ : IsPullback ((smallBaseChange B S hS g hgrep).obj
-        ((smallBaseChange B S hS p hpaff.rep).obj U₀)).1.hom
-      (yoneda.map (hgrep.snd ((smallBaseChange B S hS p hpaff.rep).obj U₀).1.hom)) g.hom
-      ((smallBaseChange B S hS p hpaff.rep).obj U₀).1.hom := hgrep.isPullback _
+  choose V u hu hrange haff using
+    fun O ↦ BigFppfOver.exists_affineOpen_restrict B S hS U₀.1.left O
+  have : ∀ O, _root_.AlgebraicGeometry.IsOpenImmersion
+      ((BigFppfOver.toScheme B S hS).map (u O)) := hu
   let 𝒰 : ((BigFppfOver.toScheme B S hS).obj U₀.1.left).OpenCover :=
-    Scheme.Cover.mkOfCovers
-      ((BigFppfOver.toScheme B S hS).obj U₀.1.left).affineOpens (fun A => A.1.toScheme)
-      (fun A => A.1.ι) (by
-        intro x
-        obtain ⟨A, hA, hx, _⟩ := exists_isAffineOpen_mem_and_subset
+    Scheme.Cover.mkOfCovers ((BigFppfOver.toScheme B S hS).obj U₀.1.left).affineOpens
+      (fun O ↦ (BigFppfOver.toScheme B S hS).obj (V O))
+      (fun O ↦ (BigFppfOver.toScheme B S hS).map (u O)) (fun x ↦ by
+        obtain ⟨O, hO, hx, _⟩ := exists_isAffineOpen_mem_and_subset
           (X := (BigFppfOver.toScheme B S hS).obj U₀.1.left) (x := x) (U := ⊤) trivial
-        exact ⟨⟨A, hA⟩, ⟨x, hx⟩, rfl⟩)
-  apply isOpenImmersion_of_openCover_of_isPullback _
-    ((BigFppfOver.toScheme B S hS).map (hpaff.rep.snd U₀.1.hom)) 𝒰
-  intro A
-  let As : B.Schemes := ⟨A.1.toScheme,
-    (Scheme.size_coe_opens_le _ A.1).trans_lt U₀.1.left.left.property⟩
-  let j' : As ⟶ U₀.1.left.left := ObjectProperty.homMk A.1.ι
-  let AU : BigFppfOver B S hS := Over.mk (j' ≫ U₀.1.left.hom)
-  let j : AU ⟶ U₀.1.left := Over.homMk j'
-  have hj : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map j) := by
-    apply MorphismProperty.relative_map
-    change _root_.AlgebraicGeometry.Etale A.1.ι
-    infer_instance
-  let U : SmallEtale B S hS X.1 :=
-    ⟨CostructuredArrow.mk (yoneda.map j ≫ U₀.1.hom),
-      MorphismProperty.comp_mem _ _ _ hj U₀.property⟩
-  have hUhom : U.1.hom = yoneda.map j ≫ U₀.1.hom := rfl
-  have hq : IsPullback ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom
-      (yoneda.map (hpaff.rep.snd U.1.hom)) p.hom U.1.hom := hpaff.rep.isPullback U.1.hom
-  have hr : IsPullback ((smallBaseChange B S hS g hgrep).obj
-        ((smallBaseChange B S hS p hpaff.rep).obj U)).1.hom
-      (yoneda.map (hgrep.snd ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom)) g.hom
-      ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom := hgrep.isPullback _
-  have hopen := isOpenImmersion_cartesianProjection_of_isAffine_chart B S hS g p hgrep hpaff
-    hqa hiso U A.property
-  obtain ⟨v, hv₁, hv⟩ := exists_hom_isPullback_of_isPullback_comp yoneda (hpaff.rep.snd U.1.hom)
-    j hUhom.symm hq₀ hq
-  obtain ⟨w, -, hw⟩ := exists_hom_isPullback_of_isPullback_comp yoneda
-    (hgrep.snd ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom) v hv₁ hr₀ hr
-  exact ⟨(BigFppfOver.toScheme B S hS).obj ((smallBaseChange B S hS p hpaff.rep).obj U).1.left,
-    (BigFppfOver.toScheme B S hS).obj ((smallBaseChange B S hS g hgrep).obj
-      ((smallBaseChange B S hS p hpaff.rep).obj U)).1.left,
-    (BigFppfOver.toScheme B S hS).map v,
-    (BigFppfOver.toScheme B S hS).map (hpaff.rep.snd U.1.hom),
-    (BigFppfOver.toScheme B S hS).map w,
-    (BigFppfOver.toScheme B S hS).map
-      (hgrep.snd ((smallBaseChange B S hS p hpaff.rep).obj U).1.hom),
-    isPullback_map_toScheme_of_isPullback_yoneda B S hS hv,
-    isPullback_map_toScheme_of_isPullback_yoneda B S hS hw, hopen⟩
+        exact ⟨⟨O, hO⟩, (hrange ⟨O, hO⟩).ge hx⟩)
+  refine isOpenImmersion_of_openCover_of_isPullback _
+    ((BigFppfOver.toScheme B S hS).map (hpaff.rep.snd U₀.1.hom)) 𝒰 fun O ↦ ?_
+  have := hu O
+  let U : SmallEtale B S hS X.1 := etaleChartOfIsEtale B S hS (yoneda.map (u O) ≫ U₀.1.hom)
+    (isEtale_yoneda_map_comp_of_isOpenImmersion B S hS U₀ (u O))
+  obtain ⟨v, w, hv, hw⟩ := exists_isPullback_cartesianProjection B S hS g p hgrep hpaff.rep U₀ U
+    (u O) rfl
+  exact ⟨_, _, _, _, _, _, hv, hw,
+    isOpenImmersion_cartesianProjection_of_isAffine_chart B S hS g p hgrep hpaff hqa hiso U
+      (haff O)⟩
+
+/-- The base change of `g : Y ⟶ P` along `z : Z ⟶ P` is an open immersion of algebraic spaces if it
+is represented by an open immersion of schemes. -/
+private theorem isOpenImmersion_pullback_snd_of_isPullback {Y P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {g : Y ⟶ P} {Z T : BigFppfOver B S hS} {z : yoneda.obj Z ⟶ P} {a : yoneda.obj T ⟶ Y}
+    {k : T ⟶ Z} (h : IsPullback a (yoneda.map k) g z)
+    (hk : _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map k)) :
+    IsOpenImmersion B S hS (pullback.snd g z) := by
+  let : (MorphismProperty.inverseImage
+      (@_root_.AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).IsStableUnderBaseChange :=
+    inverseImage_isStableUnderBaseChange B S hS inferInstance
+  have hk' : IsOpenImmersion B S hS (yoneda.map k) := MorphismProperty.relative_map hk
+  rw [← h.isoPullback_inv_snd]
+  exact MorphismProperty.RespectsIso.precomp _ h.isoPullback.inv _ hk'
 
 /-- Let `f : Y ⟶ X` be a quasi-affine morphism of algebraic spaces over `S`, let `P` be an
 algebraic space affine over `X`, and let `g : Y ⟶ P` be a morphism over `X` whose map on
@@ -350,36 +326,17 @@ theorem isOpenImmersion_of_isQuasiAffineHom_affineOver {X Y : AlgebraicSpaces B 
   have hiso := isIso_pushforwardCommRing_map_fSharp B S hS g hring
   obtain ⟨U', u, husurj, huetale⟩ := X.2.exists_atlas
   let U₀ : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk u, huetale⟩
-  have hq₀ : IsPullback ((smallBaseChange B S hS P.obj.hom hpaff.2.rep).obj U₀).1.hom
-      (yoneda.map (hpaff.2.rep.snd U₀.1.hom)) P.obj.hom.hom U₀.1.hom :=
+  let V := (smallBaseChange B S hS P.obj.hom hpaff.2.rep).obj U₀
+  have hq : IsPullback V.1.hom (yoneda.map (hpaff.2.rep.snd U₀.1.hom)) P.obj.hom.hom U₀.1.hom :=
     hpaff.2.rep.isPullback U₀.1.hom
-  have hr₀ : IsPullback ((smallBaseChange B S hS g.left hgrep).obj
-        ((smallBaseChange B S hS P.obj.hom hpaff.2.rep).obj U₀)).1.hom
-      (yoneda.map (hgrep.snd
-        ((smallBaseChange B S hS P.obj.hom hpaff.2.rep).obj U₀).1.hom)) g.left.hom
-      ((smallBaseChange B S hS P.obj.hom hpaff.2.rep).obj U₀).1.hom := hgrep.isPullback _
-  have hopen := isOpenImmersion_cartesianProjection B S hS g.left P.obj.hom hgrep hpaff.2
-    hqa hiso U₀
-  apply ((isOpenImmersion_tfae_of_isAlgebraicSpace Y.2
-    P.obj.left.2 g.left.hom).out 4 1).mp
-  refine ⟨((smallBaseChange B S hS P.obj.hom hpaff.2.rep).obj U₀).1.left,
-    ((smallBaseChange B S hS P.obj.hom hpaff.2.rep).obj U₀).1.hom, ?_,
-    ((smallBaseChange B S hS P.obj.hom hpaff.2.rep).obj U₀).property, ?_⟩
-  · let : (MorphismProperty.presheaf (MorphismProperty.inverseImage
-        (@_root_.AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S hS))).IsStableUnderBaseChange :=
-      MorphismProperty.relative_isStableUnderBaseChange _
-    exact MorphismProperty.IsStableUnderBaseChange.of_isPullback hq₀.flip husurj
-  · let : (MorphismProperty.inverseImage
-        (@_root_.AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S hS)).IsStableUnderBaseChange :=
-      inverseImage_isStableUnderBaseChange B S hS inferInstance
-    have hopen' : IsOpenImmersion B S hS
-        (yoneda.map (hgrep.snd
-          ((smallBaseChange B S hS P.obj.hom hpaff.2.rep).obj U₀).1.hom)) :=
-      MorphismProperty.relative_map hopen
-    rw [← hr₀.isoPullback_inv_snd]
-    exact MorphismProperty.RespectsIso.precomp _ hr₀.isoPullback.inv _ hopen'
+  have : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@_root_.AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS))).IsStableUnderBaseChange :=
+    MorphismProperty.relative_isStableUnderBaseChange _
+  apply ((isOpenImmersion_tfae_of_isAlgebraicSpace Y.2 P.obj.left.2 g.left.hom).out 4 1).mp
+  exact ⟨V.1.left, V.1.hom, MorphismProperty.of_isPullback hq.flip husurj, V.property,
+      isOpenImmersion_pullback_snd_of_isPullback B S hS (hgrep.isPullback V.1.hom)
+        (isOpenImmersion_cartesianProjection B S hS g.left P.obj.hom hgrep hpaff.2 hqa hiso U₀)⟩
 
 /-! ### Quasi-affineness from an open immersion into an affine space over the target -/
 
@@ -407,9 +364,9 @@ algebraic space affine over `X` by `p`, and let `g : Y ⟶ P` be a morphism over
 direct-image algebras `p_* 𝒪_P ⟶ f_* 𝒪_Y` is an isomorphism. Then `f` is quasi-affine if and only
 if `g` is an open immersion. -/
 @[stacks 086S "both directions, for every P affine over X by p and every g : Y ⟶ P over X whose \
-map on direct-image algebras p_* O_P ⟶ f_* O_Y is an isomorphism: a quasi-compact f is \
-quasi-affine iff g is an open immersion; this is the general form, and the canonical morphism \
-of 081X is one such g"]
+  map on direct-image algebras p_* O_P ⟶ f_* O_Y is an isomorphism: a quasi-compact f is \
+  quasi-affine iff g is an open immersion; this is the general form, and the canonical morphism \
+  of 081X is one such g"]
 theorem isQuasiAffineHom_iff_isOpenImmersion_affineOver {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfqc : IsQuasiCompact B S hS f.hom) (P : AffineOver B S hS X) (g : Over.mk f ⟶ P.obj)
     (hring : IsIso (pushforwardRingMap B S hS g)) :

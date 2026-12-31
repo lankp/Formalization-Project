@@ -2,81 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjEulerSequence/ZeroTwist.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.ReduceModChar
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
 public import SchemeTheory.ConstructionsOfSchemes.ProjTrivialization.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistCompare.Twist
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwistCompare.Unit
 
 /-!
 # The zeroth twist is the structure sheaf
 
-Let `S` be a nonnegatively graded ring and `X = Proj S`. The twisting sheaf `𝒪_X(0)` is the
-sheaf associated to the graded module `S` with its own grading, so a section of it over an open
-`U` is a family of fractions `m / s` with `m` and `s` homogeneous of the *same* degree — which is
-exactly what a section of the structure sheaf is, read through
-`HomogeneousLocalization.val`. This file turns that observation into an isomorphism
-`𝒪_X(0) ≅ 𝒪_X` of sheaves of modules on all of `X`.
+Let `S` be a graded ring and `X = Proj S`. A section of `𝒪_X(0)` is a family of fractions `m / s`
+with `m` and `s` homogeneous of the same degree, that is, a section of `𝒪_X`. This gives an
+isomorphism `𝒪_X(0) ≅ 𝒪_X` of sheaves of modules.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjEulerSequence.zeroTwistHom`: on each open, a section of the
-  structure sheaf read as a section of `𝒪_X(0)`.
-* `DCAG.AlgebraicGeometry.ProjEulerSequence.zeroTwistEquiv`: that map as a linear equivalence
-  on sections.
+* `DCAG.AlgebraicGeometry.ProjEulerSequence.zeroTwistEquiv`: the linear isomorphism on the sections
+  over an open.
 * `DCAG.AlgebraicGeometry.ProjEulerSequence.twistingSheafZeroIsoUnit`: the isomorphism
-  `𝒪_X(0) ≅ 𝒪_X` of sheaves of modules.
+  `𝒪_X(0) ≅ 𝒪_X`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjEulerSequence.bijective_zeroTwistHom`: on every open,
-  `HomogeneousLocalization.val` is a bijection from the sections of `𝒪_X` to the sections of
-  `𝒪_X(0)`.
-* `DCAG.AlgebraicGeometry.ProjEulerSequence.twistUnitMap_eq_twistingSheafZeroIsoUnit_inv` and
-  `DCAG.AlgebraicGeometry.ProjEulerSequence.isIso_twistUnitMap`: the inverse isomorphism is the
-  unit `𝒪_X ⟶ 𝒪_X(0)` of the graded twisting algebra, which is therefore invertible.
-
-## Implementation notes
-
-This is the unrestricted form of
-`DCAG.AlgebraicGeometry.ProjTrivialization.twistingSheafOverBasicOpenIsoUnit`, which
-trivializes `𝒪_X(nd)` over a standard open `D₊(f)` by multiplication by `f ^ n`. At `n = 0` the
-trivializing section is `1`, so no standard open and no power of `f` is needed and the
-isomorphism exists over every open; the degree arithmetic of that file disappears, leaving only
-the two directions of the comparison. Injectivity is `HomogeneousLocalization.val_injective`
-pointwise, and surjectivity is pointwise as well: a local fraction `m / s` of `𝒪_X(0)` has
-`m ∈ twistGrading 𝒮 0 k = integerGrading 𝒮 k` and `s ∈ 𝒮 k` for a *natural* number `k`, hence
-numerator and denominator of equal degree, so it already is a homogeneous fraction. No gluing is
-involved.
-
-The whole construction rests on the definitional coincidence that `LocalizedModule P S` and
-`Localization P` are the same type — both unfold to `OreLocalization P S` — so for the regular
-module the fibres of the associated-module sheaf *are* the local rings in which the structure
-sheaf takes its values, and `HomogeneousLocalization.val` lands in them with no transport. For
-the same reason the scalar action of a section of `𝒪_X` on a section of `𝒪_X(0)` is
-multiplication of values, which is why linearity is `HomogeneousLocalization.val_mul`.
-
-Two further points, both consequences of the degree being zero:
-
-* no transparency attributes are needed here, unlike in
-  `library/SchemeTheory/ConstructionsOfSchemes/Constructions/ProjStructureSheaf.lean` and the
-  restricted
-  trivialization, which both make `TopCat.Sheaf`, `sheafCompose` and `ProjectiveSpectrum.top`
-  locally transparent. Those are needed to rewrite *inside* a fibre; at degree zero no step does
-  so — every comparison of fibres is `rfl` or one `HomogeneousLocalization.val_mk` — and the
-  default transparency suffices. For the same reason the comparison with
-  `DCAG.AlgebraicGeometry.ProjTwistCompare.twistUnitMap`, whose source is written over
-  `(AlgebraicGeometry.Proj 𝒮).ringCatSheaf` rather than over
-  `DCAG.AlgebraicGeometry.ProjTrivialization.projRingSheaf`, needs no help either: the two
-  sheaves of rings are equal by `rfl`, as
-  `DCAG.AlgebraicGeometry.ProjTrivialization.ringCatSheaf_eq` records.
-* the direction `𝒪_X(0) ⟶ 𝒪_X` is produced by `LinearEquiv.ofBijective`, so it is not given by a
-  formula. It is pinned down instead by `val_twistingSheafZeroIsoUnit_hom_apply`, which says
-  what its value is after `HomogeneousLocalization.val`; since `val` is injective that
-  determines it, and it is the shape in which the rule composes with a morphism into `𝒪_X(0)`.
-  The opposite direction `𝒪_X ⟶ 𝒪_X(0)` is `HomogeneousLocalization.val` pointwise, hence given
-  by `rfl`.
+* `DCAG.AlgebraicGeometry.ProjEulerSequence.isIso_twistUnitMap`: the unit `𝒪_X ⟶ 𝒪_X(0)` of the
+  graded algebra of twists is an isomorphism.
 
 ## References
 
@@ -103,49 +64,40 @@ local instance (x : ProjectiveSpectrum.top 𝒮) : x.asHomogeneousIdeal.toIdeal.
   x.isPrime
 
 omit [GradedRing 𝒮] in
-/-- In the zeroth twist a homogeneous piece of natural-number degree is the homogeneous piece of
-the grading itself: the shift is by zero and the degree is nonnegative. -/
+/-- The piece of degree `k` of the zeroth twist is the piece of degree `k` of the grading. -/
 lemma mem_of_mem_twistGrading_zero {k : ℕ} {m : S}
     (hm : m ∈ twistGrading (S := S) 𝒮 0 (k : ℤ)) : m ∈ 𝒮 k := by
   simpa using hm
 
-/-- The value of a section of the structure sheaf at each point, read as a family of elements of
-the module fibres. It is a section of `𝒪_X(0)`: a local homogeneous fraction `m / s` of equal
-degrees has numerator in `twistGrading 𝒮 0` of the denominator's degree. -/
+/-- The values of a section of the structure sheaf form a section of `𝒪_X(0)`. -/
 lemma val_mem_moduleSections (U : Opens (ProjectiveSpectrum.top 𝒮))
     (r : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op U)) :
-    (fun x : U => HomogeneousLocalization.val (r.1 x)) ∈
+    (fun x : U ↦ HomogeneousLocalization.val (r.1 x)) ∈
       moduleSections 𝒮 (twistGrading (S := S) 𝒮 0) U := by
   intro x
   obtain ⟨V, hxV, iV, k, num, den, hden, hw⟩ := r.2 x
   refine ⟨V, hxV, iV, k, num.1, den.1,
-    mem_integerGrading_natCast 𝒮 num.2, den.2, hden, fun y => ?_⟩
+    mem_integerGrading_natCast 𝒮 num.2, den.2, hden, fun y ↦ ?_⟩
   have hwy : r.1 (iV y) = HomogeneousLocalization.mk ⟨k, num, den, hden y⟩ := hw y
-  change HomogeneousLocalization.val (r.1 (iV y)) = LocalizedModule.mk num.1 ⟨den.1, hden y⟩
-  rw [hwy]
-  rfl
+  exact congrArg HomogeneousLocalization.val hwy
 
-/-- **A section of the structure sheaf, read as a section of `𝒪_X(0)`.** The underlying map is
-`HomogeneousLocalization.val` at every point, and it is linear over the ring of sections of the
-structure sheaf because the scalar action on the fibres of the twist is multiplication of
-values. -/
+/-- The linear map from the sections of `𝒪_X` to those of `𝒪_X(0)` given by
+`HomogeneousLocalization.val` at every point. -/
 def zeroTwistHom (U : Opens (ProjectiveSpectrum.top 𝒮)) :
     (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op U) →ₗ[
         (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op U)]
       moduleSections 𝒮 (twistGrading (S := S) 𝒮 0) U where
-  toFun r := ⟨fun x => HomogeneousLocalization.val (r.1 x), val_mem_moduleSections 𝒮 U r⟩
-  map_add' _ _ := Subtype.ext (funext fun _ => HomogeneousLocalization.val_add _ _)
-  map_smul' _ _ := Subtype.ext (funext fun _ => HomogeneousLocalization.val_mul _ _)
+  toFun r := ⟨fun x ↦ HomogeneousLocalization.val (r.1 x), val_mem_moduleSections 𝒮 U r⟩
+  map_add' _ _ := Subtype.ext (funext fun _ ↦ HomogeneousLocalization.val_add _ _)
+  map_smul' _ _ := Subtype.ext (funext fun _ ↦ HomogeneousLocalization.val_mul _ _)
 
-/-- The defining formula: the section of `𝒪_X(0)` attached to a section of the structure sheaf
-takes at each point the value of the homogeneous fraction there. -/
+/-- The map `zeroTwistHom` is `HomogeneousLocalization.val` at every point. -/
 @[simp]
 lemma zeroTwistHom_apply (U : Opens (ProjectiveSpectrum.top 𝒮))
     (r : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op U)) (x : U) :
     (zeroTwistHom 𝒮 U r).1 x = HomogeneousLocalization.val (r.1 x) := rfl
 
-/-- Pointwise, every section of `𝒪_X(0)` is the value of a homogeneous fraction: its local
-fraction `m / s` already has numerator and denominator of the same degree. -/
+/-- At each point, a section of `𝒪_X(0)` is the value of a homogeneous fraction. -/
 lemma exists_val_eq (U : Opens (ProjectiveSpectrum.top 𝒮))
     (a : moduleSections 𝒮 (twistGrading (S := S) 𝒮 0) U) (x : U) :
     ∃ ρ : HomogeneousLocalization.AtPrime 𝒮 x.1.asHomogeneousIdeal.toIdeal,
@@ -156,7 +108,7 @@ lemma exists_val_eq (U : Opens (ProjectiveSpectrum.top 𝒮))
   rw [HomogeneousLocalization.val_mk]
   exact (heq ⟨x.1, hxV⟩).symm
 
-/-- The pointwise homogeneous fraction underlying a section of `𝒪_X(0)`. -/
+/-- The homogeneous fraction at a point whose value is a given section of `𝒪_X(0)`. -/
 def zeroTwistInvFun (U : Opens (ProjectiveSpectrum.top 𝒮))
     (a : moduleSections 𝒮 (twistGrading (S := S) 𝒮 0) U) (x : U) :
     HomogeneousLocalization.AtPrime 𝒮 x.1.asHomogeneousIdeal.toIdeal :=
@@ -168,49 +120,42 @@ lemma zeroTwistInvFun_spec (U : Opens (ProjectiveSpectrum.top 𝒮))
     HomogeneousLocalization.val (zeroTwistInvFun 𝒮 U a x) = a.1 x :=
   (exists_val_eq 𝒮 U a x).choose_spec
 
-/-- The pointwise homogeneous fractions of a section of `𝒪_X(0)` form a section of the structure
-sheaf: the local fraction of the given section is a local fraction for them, because
-`HomogeneousLocalization.val` is injective. -/
+/-- The homogeneous fractions of a section of `𝒪_X(0)` form a section of the structure sheaf. -/
 lemma zeroTwistInvFun_mem (U : Opens (ProjectiveSpectrum.top 𝒮))
     (a : moduleSections 𝒮 (twistGrading (S := S) 𝒮 0) U) :
     (ProjectiveSpectrum.StructureSheaf.isLocallyFraction 𝒮).pred
       (zeroTwistInvFun 𝒮 U a) := by
   intro x
   obtain ⟨V, hxV, i, k, m, s, hm, hs, hnin, heq⟩ := a.2 x
-  refine ⟨V, hxV, i, k, ⟨m, mem_of_mem_twistGrading_zero 𝒮 hm⟩, ⟨s, hs⟩, hnin, fun y => ?_⟩
+  refine ⟨V, hxV, i, k, ⟨m, mem_of_mem_twistGrading_zero 𝒮 hm⟩, ⟨s, hs⟩, hnin, fun y ↦ ?_⟩
   refine HomogeneousLocalization.val_injective _ ?_
   rw [zeroTwistInvFun_spec, HomogeneousLocalization.val_mk]
   exact heq y
 
-/-- **On every open, `HomogeneousLocalization.val` is a bijection from the sections of `𝒪_X` to
-the sections of `𝒪_X(0)`.** Injectivity is injectivity of `val` at each point; surjectivity is
-pointwise too, a local fraction of `𝒪_X(0)` having numerator and denominator of equal degree. -/
+/-- On every open, `HomogeneousLocalization.val` is a bijection from the sections of `𝒪_X` to those
+of `𝒪_X(0)`. -/
 lemma bijective_zeroTwistHom (U : Opens (ProjectiveSpectrum.top 𝒮)) :
     Function.Bijective (zeroTwistHom 𝒮 U) :=
-  ⟨fun _ _ h => Subtype.ext (funext fun x =>
+  ⟨fun _ _ h ↦ Subtype.ext (funext fun x ↦
       HomogeneousLocalization.val_injective _ (congrFun (congrArg Subtype.val h) x)),
-    fun a => ⟨⟨zeroTwistInvFun 𝒮 U a, zeroTwistInvFun_mem 𝒮 U a⟩,
-      Subtype.ext (funext fun x => zeroTwistInvFun_spec 𝒮 U a x)⟩⟩
+    fun a ↦ ⟨⟨zeroTwistInvFun 𝒮 U a, zeroTwistInvFun_mem 𝒮 U a⟩,
+      Subtype.ext (funext fun x ↦ zeroTwistInvFun_spec 𝒮 U a x)⟩⟩
 
-/-- The identification of the sections of `𝒪_X` with the sections of `𝒪_X(0)` over an open. -/
+/-- The linear isomorphism from the sections of `𝒪_X` over an open to those of `𝒪_X(0)`. -/
 def zeroTwistEquiv (U : Opens (ProjectiveSpectrum.top 𝒮)) :
     (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op U) ≃ₗ[
         (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op U)]
       moduleSections 𝒮 (twistGrading (S := S) 𝒮 0) U :=
   LinearEquiv.ofBijective _ (bijective_zeroTwistHom 𝒮 U)
 
-/-- The identification of the structure sheaf with its zeroth twist, as an isomorphism of
-presheaves of modules. Naturality is definitional: restriction on both sides is restriction of
-dependent functions, and the comparison is `HomogeneousLocalization.val` at every point. -/
+/-- The isomorphism of `𝒪_X` with `𝒪_X(0)`, as presheaves of modules. -/
 def unitValIsoTwistingSheafZeroVal :
     (SheafOfModules.unit (projRingSheaf 𝒮)).val ≅ (twistingSheaf 𝒮 0).val :=
-  PresheafOfModules.isoMk (fun U => (zeroTwistEquiv 𝒮 U.unop).toModuleIso)
-    (fun {_ _} _ => ModuleCat.hom_ext (LinearMap.ext fun _ =>
-      Subtype.ext (funext fun _ => rfl)))
+  PresheafOfModules.isoMk (fun U ↦ (zeroTwistEquiv 𝒮 U.unop).toModuleIso)
+    (fun {_ _} _ ↦ ModuleCat.hom_ext (LinearMap.ext fun _ ↦
+      Subtype.ext (funext fun _ ↦ rfl)))
 
-/-- **The zeroth twist is the structure sheaf**: `𝒪_X(0) ≅ 𝒪_X` as sheaves of modules on
-`X = Proj S`. A section of `𝒪_X(0)` is a family of fractions whose numerator and denominator are
-homogeneous of the same degree, which is precisely a section of `𝒪_X`. -/
+/-- The isomorphism `𝒪_X(0) ≅ 𝒪_X` of sheaves of modules on `X = Proj S`. -/
 def twistingSheafZeroIsoUnit :
     twistingSheaf 𝒮 0 ≅ SheafOfModules.unit (projRingSheaf 𝒮) :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
@@ -223,14 +168,13 @@ lemma twistingSheafZeroIsoUnit_inv_apply (U : Opens (ProjectiveSpectrum.top 𝒮
     (((twistingSheafZeroIsoUnit 𝒮).inv.val.app (op U) r).1 x) =
       HomogeneousLocalization.val (r.1 x) := rfl
 
-/-- The inverse isomorphism `𝒪_X ⟶ 𝒪_X(0)` is the unit of the graded twisting algebra: both are
-`HomogeneousLocalization.val` at every point. -/
+/-- The inverse of the isomorphism `𝒪_X(0) ≅ 𝒪_X` is the unit of the graded algebra of twists. -/
 lemma twistUnitMap_eq_twistingSheafZeroIsoUnit_inv :
     ProjTwistCompare.twistUnitMap 𝒮 = (twistingSheafZeroIsoUnit 𝒮).inv :=
-  SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun _ =>
-    ModuleCat.hom_ext (LinearMap.ext fun _ => Subtype.ext (funext fun _ => rfl)))
+  SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun _ ↦
+    ModuleCat.hom_ext (LinearMap.ext fun _ ↦ Subtype.ext (funext fun _ ↦ rfl)))
 
-/-- **The unit of the graded twisting algebra `𝒪_X ⟶ 𝒪_X(0)` is an isomorphism.** -/
+/-- The unit `𝒪_X ⟶ 𝒪_X(0)` of the graded algebra of twists is an isomorphism. -/
 theorem isIso_twistUnitMap : IsIso (ProjTwistCompare.twistUnitMap 𝒮) := by
   rw [twistUnitMap_eq_twistingSheafZeroIsoUnit_inv]
   exact (twistingSheafZeroIsoUnit 𝒮).isIso_inv

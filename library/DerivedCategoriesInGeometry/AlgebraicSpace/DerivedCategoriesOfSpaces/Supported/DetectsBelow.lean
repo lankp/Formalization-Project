@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+public import Mathlib.CategoryTheory.Localization.FiniteProducts
 public import Preliminaries.DerivedCategories.CompactObjects.ThickSubcategory
 public import TriangulatedCategories.PreferredEquivalence.PreferredClass
 public import TriangulatedCategories.WeakApproximability.CompactlyGeneratedTStructure

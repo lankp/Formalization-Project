@@ -2,28 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartDiagramIsoDetection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartDiagramCofinal
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.RingTheory.Etale.Finite
 public import Preliminaries.ModulesOnSites.LocallyBijective
 
 /-!
-# Morphisms of modules bijective over the affine chart diagrams of a morphism
-
-Let `g : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` of a big fppf site `B`.  A
-morphism of `𝒪_X`-modules on the small étale site of `X` which is bijective on the sections
-over every affine étale scheme chart of `X` that is the source of a commutative square of affine
-étale scheme charts over `g` is an isomorphism: such charts cover every étale scheme chart of
-`X`, by `AlgebraicGeometry.Space.generate_affineChartDiagram_mem_topology`, so the morphism is
-locally bijective.
+# Isomorphisms of modules on the affine charts over a morphism
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_of_bijective_affineChartDiagram`: **a morphism of
-  `𝒪_X`-modules bijective over the source charts of the affine chart diagrams over `g` is an
-  isomorphism.**
+* `AlgebraicGeometry.Space.isIso_of_bijective_affineChartDiagram`: for a morphism `g : X ⟶ Y`, a
+  morphism of `𝒪_X`-modules is an isomorphism if it is bijective over every affine chart of `X` that
+  maps to an affine chart of `Y`.
 -/
 
 @[expose] public section
@@ -37,11 +33,9 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-- **A morphism of `𝒪_X`-modules which is bijective on the sections over the source chart of
-every affine chart diagram over `g` is an isomorphism.**  Those source charts generate a covering
-sieve of every étale scheme chart of `X`
-(`AlgebraicGeometry.Space.generate_affineChartDiagram_mem_topology`), so the morphism is locally
-injective and locally surjective. -/
+/-- Let `g : X ⟶ Y` be a morphism of algebraic spaces. A morphism of `𝒪_X`-modules is an isomorphism
+if it is bijective over every affine étale chart of `X` that maps to an affine étale chart of `Y`
+over `g`. -/
 theorem isIso_of_bijective_affineChartDiagram (g : X ⟶ Y)
     {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
     (h : ∀ d : ChartDiagram B S hS X.1 Y.1 g.hom,
@@ -49,8 +43,8 @@ theorem isIso_of_bijective_affineChartDiagram (g : X ⟶ Y)
       IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
         Function.Bijective (φ.val.app (op d.U)).hom) :
     IsIso φ := by
-  have hcov := generate_affineChartDiagram_mem_topology B S hS g (fun _ => True)
-    (fun _ _ => trivial)
+  have hcov := generate_affineChartDiagram_mem_topology B S hS g (fun _ ↦ True)
+    (fun _ _ ↦ trivial)
   have hinj : PresheafOfModules.IsLocallyInjective (smallEtaleRingedSite B S hS X.1 X.2).J
       φ.val := by
     constructor
@@ -76,5 +70,3 @@ theorem isIso_of_bijective_affineChartDiagram (g : X ⟶ Y)
   exact DCAG.SheafOfModules.isIso_of_isLocallyBijective φ
 
 end AlgebraicGeometry.Space
-
-end

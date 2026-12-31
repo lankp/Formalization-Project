@@ -8,7 +8,6 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocallyShiftedSingle
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
-public import Preliminaries.Categories.Dualizing.InvertibleTransport
 public import Preliminaries.CommutativeAlgebra.Localization.AwayToAtPrime
 public import Preliminaries.MoreOnAlgebra.Perfect.DerivedReduction
 
@@ -189,12 +188,12 @@ private theorem gorenstein_on_basicOpen_of_trivialization
   have hShiftU : MonoidalCategory.IsInvertible (U⟦-n⟧) := by
     apply (isInvertible_iff_scalarLift.{u, v} B (U⟦-n⟧)).mpr
     let : G.CommShift ℤ := inferInstance
-    exact isInvertible_of_iso_symm
+    exact CategoryTheory.MonoidalCategory.isInvertible_of_iso
       ((G.commShiftIso (-n)).app U ≪≫
-        (shiftFunctor _ (-n)).mapIso (scalarLiftSingleUnitIso.{v, u} (R := B)))
+        (shiftFunctor _ (-n)).mapIso (scalarLiftSingleUnitIso.{v, u} (R := B))).symm
       (shiftedUnit_isInvertible.{max u v} (-n))
   exact (isGorensteinLocalRing_iff_isInvertible_localization.{u, v} K hK q.asIdeal).mpr
-    (isInvertible_of_iso_symm eKB hShiftU)
+    (CategoryTheory.MonoidalCategory.isInvertible_of_iso eKB.symm hShiftU)
 
 /-- **Stacks Project, Tag 0DW9 (1)(c).** If a Noetherian ring admits a dualizing complex, then the
 set of primes whose local ring is Gorenstein is open in the prime spectrum. -/

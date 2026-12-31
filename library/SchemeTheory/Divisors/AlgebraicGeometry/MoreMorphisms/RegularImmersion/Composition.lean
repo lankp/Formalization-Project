@@ -2,12 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/RegularImmersion/Composition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
+public import SchemeTheory.Divisors.ClosedComposition
 public import SchemeTheory.Divisors.RegularOpenIndependence
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The composite of two regular immersions is a regular immersion
@@ -17,16 +20,11 @@ Stacks tag 067Q.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ker_ideal_of_open_pullback`: the kernel ideal of the restriction of a
-  closed immersion to an open of its target, over an affine open, is the extension of the kernel
-  ideal of the closed immersion.
-* `DCAG.AlgebraicGeometry.isRegularIdealSheaf_of_isPullback_of_isOpenImmersion`: regularity of
-  the defining ideal of a closed immersion is inherited by its restriction to an open subscheme
-  of the target.
-* `DCAG.AlgebraicGeometry.exists_open_isPullback_liftCoborder`: an immersion restricts to a
-  closed immersion over a suitable open of its target.
-* `DCAG.AlgebraicGeometry.isRegularImmersion_comp`: the composite of two regular immersions is a
-  regular immersion.
+* `DCAG.AlgebraicGeometry.ker_ideal_of_open_pullback`
+* `DCAG.AlgebraicGeometry.isRegularIdealSheaf_of_isPullback_of_isOpenImmersion`
+* `DCAG.AlgebraicGeometry.exists_open_isPullback_liftCoborder`
+* `DCAG.AlgebraicGeometry.isRegularImmersion_comp`: the composite of two regular immersions of
+  schemes is a regular immersion
 
 ## References
 
@@ -58,8 +56,7 @@ private theorem comap_iso_inv {R S : CommRingCat.{u}} (e : R ≅ S) (I : Ideal R
 private theorem map_span_range {A B : Type u} [CommRing A] [CommRing B] (φ : A →+* B) {r : ℕ}
     (f : Fin r → A) :
     (Ideal.span (Set.range f)).map φ = Ideal.span (Set.range fun i => φ (f i)) := by
-  rw [Ideal.map_span, ← Set.range_comp]
-  rfl
+  rw [Ideal.map_span, ← Set.range_comp, Function.comp_def]
 
 /-- If `i' : Z' ⟶ X'` is the base change of a closed immersion `i : Z ⟶ X` along an open immersion
 `b : X' ⟶ X`, then over an affine open `V` of `X'` inside `b ⁻¹ᵁ U` the kernel ideal of `i'` is
@@ -122,13 +119,8 @@ theorem exists_open_isPullback_liftCoborder {Y X : Scheme.{u}} (j : Y ⟶ X) [Is
       IsPullback j' V.ι b j.liftCoborder ∧ j' ≫ W.ι = V.ι ≫ j := by
   let U := j.coborderRange
   let j₀ := j.liftCoborder
-  have hclosed : IsClosed (j₀ '' (Vᶜ : Set Y)) :=
-    (IsClosedImmersion.isClosedEmbedding j₀).isClosedMap _ (isClosed_compl_iff.mpr V.isOpen)
-  let W : U.toScheme.Opens := ⟨(j₀ '' (Vᶜ : Set Y))ᶜ, hclosed.isOpen_compl⟩
-  have hpre : j₀ ⁻¹ᵁ W = V := by
-    ext y
-    exact ⟨fun hy => Classical.byContradiction fun hyV => hy (Set.mem_image_of_mem j₀ hyV),
-      fun hy ⟨_, hy', heq⟩ => hy' ((IsClosedImmersion.isClosedEmbedding j₀).injective heq ▸ hy)⟩
+  obtain ⟨W, hWo, hW⟩ := j₀.isEmbedding.isInducing.isOpen_iff.mp V.isOpen
+  lift W to U.toScheme.Opens using hWo
   let W' : X.Opens := U.ι ''ᵁ W
   have hWU : W' ≤ U := by
     rintro _ ⟨x, _, rfl⟩
@@ -142,7 +134,7 @@ theorem exists_open_isPullback_liftCoborder {Y X : Scheme.{u}} (j : Y ⟶ X) [Is
     rintro _ ⟨y, rfl⟩
     have hyW : j₀ y.val ∈ W := by
       change y.val ∈ j₀ ⁻¹ᵁ W
-      rw [hpre]
+      rw [(Opens.ext hW : j₀ ⁻¹ᵁ W = V)]
       exact y.property
     exact ⟨j₀ y.val, hyW, congrArg (fun k : Y ⟶ X => k y.val) j.liftCoborder_ι⟩
   let j' : V.toScheme ⟶ W'.toScheme := IsOpenImmersion.lift W'.ι (V.ι ≫ j) hrange
@@ -153,7 +145,7 @@ theorem exists_open_isPullback_liftCoborder {Y X : Scheme.{u}} (j : Y ⟶ X) [Is
     rw [Category.assoc, j.liftCoborder_ι, Category.assoc, X.homOfLE_ι hWU, hj']
   have H : IsPullback j' V.ι b j₀ := by
     refine IsOpenImmersion.isPullback j' V.ι b j₀ hcomm ?_
-    rw [hb, hpre, Scheme.Opens.opensRange_ι]
+    rw [hb, (Opens.ext hW : j₀ ⁻¹ᵁ W = V), Scheme.Opens.opensRange_ι]
   exact ⟨W', b, j', inferInstance, H, hj'⟩
 
 /-- The composite of two regular immersions of schemes is a regular immersion. -/

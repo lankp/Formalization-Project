@@ -2,50 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/SpaltensteinCriterion/QuasicoherentTruncationConvergence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceAcyclicCover
-public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationTowerConvergence
-public import Preliminaries.CohomologyOfSheaves.MayerVietorisAndLimits.InverseSystemsOnASpace
-public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TruncationTower
+public import Preliminaries.CohomologyOfSheaves.MayerVietorisAndLimits.BasisOfOpens
+public import Preliminaries.CohomologyOfSheaves.ToRingedSite
 
 /-!
-# A complex with quasi-coherent cohomology is the derived limit of its lower truncations
+# Complexes with quasi-coherent cohomology as derived limits of truncations
 
-Let `X` be a scheme and let `E` be an object of the unbounded derived category of
-`𝒪_X`-modules all of whose cohomology sheaves are quasi-coherent. The canonical map from `E` to
-the derived inverse limit of the tower of canonical truncations `n ↦ τ_{≥ -n} E` is an
-isomorphism.
-
-The proof feeds Serre vanishing on an affine open into the local convergence criterion for a
-ringed site (Stacks 0D6P): the affine opens of `X` form a basis, so every open of `X` is covered
-by affine opens, and on an affine open the higher cohomology of a quasi-coherent module vanishes.
+Let `E` be a complex of modules on a scheme with quasi-coherent cohomology.  Then `E` is the derived
+limit of its truncations `τ_{≥ -n} E`, since the cohomology of quasi-coherent modules on affine
+opens vanishes.
 
 ## Main results
 
-* `AlgebraicGeometry.isZero_evaluationRightDerived_of_isAffineOpen` — Serre vanishing
-  (Stacks 01XB) in the module-valued form the site criterion asks for.
-* `AlgebraicGeometry.isIso_to_isDerivedLimit_truncGETower` — **Stacks 08D3**: the canonical map
-  to a derived limit of the tower of lower truncations is an isomorphism.
-
-## Implementation notes
-
-The site of a scheme is the ringed site of its underlying ringed space, and
-`AlgebraicGeometry.Scheme.Modules` is by definition `SheafOfModules` of its sheaf of rings, so
-the site criterion applies with no transport.
-
-Everything is at `CategoryTheory.HasDerivedCategory.standard`, the model of the convergence
-criterion. The statement is about the derived category of `𝒪_X`-modules and says the same thing
-at any model, but the criterion is available only at this one.
+* `isIso_to_isDerivedLimit_truncGETower`: this statement.
 
 ## References
 
-* [Stacks Project, Tag 08D3](https://stacks.math.columbia.edu/tag/08D3)
-* [Stacks Project, Tag 0D6P](https://stacks.math.columbia.edu/tag/0D6P)
-* [Stacks Project, Tag 01XB](https://stacks.math.columbia.edu/tag/01XB)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 08D3
 -/
 
 @[expose] public noncomputable section
@@ -58,24 +37,19 @@ universe u
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] DCAG.Cohomology.AcyclicCover.evaluation_additive
+attribute [local instance] DCAG.Cohomology.HypercohomologyEdge.evaluation_additive
 
 variable (X : Scheme.{u})
 
-/-- **Serre vanishing, in the module-valued form.** The positive-degree right derived functors
+/-- Serre vanishing, in the module-valued form. The positive-degree right derived functors
 of sections over an affine open, as modules over the functions on that open, vanish on a
 quasi-coherent `𝒪_X`-module ([Stacks, Tag 01XB]). -/
 alias isZero_evaluationRightDerived_of_isAffineOpen :=
   isZero_rightDerived_evaluation_of_isAffineOpen
 
-/-- **Stacks 08D3.** A complex of `𝒪_X`-modules on a scheme whose cohomology sheaves are all
-quasi-coherent is canonically isomorphic to the derived inverse limit of the tower of its
-canonical lower truncations `n ↦ τ_{≥ -n} E`.
-
-The derived limit is presented by a distinguished triangle whose second map is the canonical
-difference of the projections, and the map `c` is pinned down by the requirement that its
-composites with the projections are the canonical truncation maps; the conclusion is that this
-map is invertible. -/
+/-- Let `E` be a complex on a scheme with quasi-coherent cohomology, `L` a derived limit of the
+truncations `τ_{≥ -n} E`, and `c : E ⟶ L` compatible with the maps to the truncations.  Then `c` is
+an isomorphism. -/
 @[stacks 08D3]
 theorem isIso_to_isDerivedLimit_truncGETower
     (E : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf))
@@ -103,8 +77,7 @@ theorem isIso_to_isDerivedLimit_truncGETower
     IsIso c :=
   DCAG.Cohomology.AcyclicCover.isIso_to_isDerivedLimit_truncGETower_of_acyclic
     X.ringCatSheaf E (fun U ↦ U ∈ X.affineOpens)
-    (DCAG.Cohomology.SpaceInverseSystems.basis_hasEnoughObjects X.toRingedSpace
-      X.affineOpens X.isBasis_affineOpens)
+    (TopologicalSpace.Opens.IsBasis.hasEnoughObjects X.isBasis_affineOpens)
     (fun V hV r hr q ↦
       have : ((DerivedCategory.homologyFunctor
         (SheafOfModules.{u} X.ringCatSheaf) q).obj E).IsQuasicoherent := hE q
@@ -112,5 +85,3 @@ theorem isIso_to_isDerivedLimit_truncGETower
     L c p δ hL hc
 
 end AlgebraicGeometry
-
-end

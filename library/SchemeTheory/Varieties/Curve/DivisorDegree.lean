@@ -2,40 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Curve/DivisorDegree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
+public import Preliminaries.SheavesOfModules.Divisors.TensorPower
+public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.CohomologyOfSchemes.ClosedSupportFiniteness.Basic
 public import SchemeTheory.Divisors.DivisorInvertibleSheaf
 public import SchemeTheory.Divisors.EffectiveCartier.DimensionDrop
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.Field
 public import SchemeTheory.Varieties.Defs.Dimension.Zero
-public import Preliminaries.Topology.Dimension.LocalKrullDim
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The degree of an effective Cartier divisor on a proper curve
 
-Let `k` be a field and let `X` be a proper scheme of dimension at most one over `k`. An effective
-Cartier divisor `D` on `X` is nowhere dense, so its underlying closed subscheme has dimension at
-most zero and is therefore finite over `k`. Being finite over a field, it is finite locally free,
-and its degree is the dimension of its ring of global sections.
+Let `k` be a field, let `X` be a proper scheme of dimension at most one over `k` and let `D` be an
+effective Cartier divisor on `X`. Then `D` has dimension at most zero, and it is finite and finite
+locally free over `k`. Its degree is the dimension of its ring of global sections.
 
 ## Main results
 
-* `AlgebraicGeometry.isFinite_divisorSubscheme`: the divisor is finite over the base field.
-* `AlgebraicGeometry.isFiniteLocallyFreeOfRank_divisorSubscheme`: it is finite locally free of
-  rank `dim_k Γ(D, 𝒪_D)`, which is its degree.
-* `AlgebraicGeometry.topologicalKrullDim_divisorSubscheme_le_zero`: the divisor has dimension at
-  most zero.
+The elided prefix is `AlgebraicGeometry`.
 
-Together these are the first two assertions of **Stacks Project, Tag 0AYY**.
+* `topologicalKrullDim_divisorSubscheme_le_zero`: the divisor has dimension at most zero.
+* `finite_globalSections`: the ring of global sections of a scheme finite over a field is finite
+  dimensional.
+* `isFinite_divisorSubscheme`: the divisor is finite over the base field.
+* `isFiniteLocallyFreeOfRank_divisorSubscheme`: it is finite locally free of rank
+  `dim_k Γ(D, 𝒪_D)`.
 
 ## References
 
 * [Stacks Project, Tag 0AYY](https://stacks.math.columbia.edu/tag/0AYY)
-* [Stacks Project, Tag 056N](https://stacks.math.columbia.edu/tag/056N)
-* [Stacks Project, Tag 06LH](https://stacks.math.columbia.edu/tag/06LH)
 -/
 
 @[expose] public section
@@ -45,16 +46,6 @@ open CategoryTheory
 universe u
 
 namespace AlgebraicGeometry
-
-/-- A dimension in `WithBot ℕ∞` which is less than one is at most zero. -/
-lemma dim_le_zero_of_lt_one {d : WithBot ℕ∞} (hd : d < 1) : d ≤ 0 := by
-  cases d with
-  | bot => simp
-  | coe d =>
-    have h : d < (1 : ℕ∞) := WithBot.coe_lt_coe.mp hd
-    rw [Order.lt_one_iff] at h
-    subst h
-    simp
 
 /-- The closed subscheme underlying an effective Cartier divisor on a scheme of dimension at
 most one has dimension at most zero. -/
@@ -68,8 +59,8 @@ theorem topologicalKrullDim_divisorSubscheme_le_zero {X : Scheme.{u}}
     (topologicalKrullDimAt_le_topologicalKrullDim _).trans hdim
   have hfin : topologicalKrullDimAt X (D.subschemeι x) < ⊤ :=
     lt_of_le_of_lt hX (WithBot.coe_lt_coe.mpr (WithTop.coe_lt_top 1))
-  exact dim_le_zero_of_lt_one
-    (lt_of_lt_of_le (topologicalKrullDimAt_subscheme_lt D inferInstance x hfin) hX)
+  exact ENat.WithBot.lt_add_one_iff.mp
+    (by simpa using (topologicalKrullDimAt_subscheme_lt D inferInstance x hfin).trans_le hX)
 
 /-- The ring of global sections of a scheme finite over a field is a finite-dimensional vector
 space over that field. -/
@@ -81,30 +72,18 @@ lemma finite_globalSections {k : Type u} [Field k] {Y : Scheme.{u}}
     RingHom.Finite.of_surjective _ ((ConcreteCategory.isIso_iff_bijective _).mp inferInstance).2
   exact RingHom.Finite.comp (Scheme.Hom.finite_appTop g) hΓ
 
-/-- **The first assertion of Stacks Project, Tag 0AYY.** An effective Cartier divisor on a proper
-scheme of dimension at most one over a field is finite over that field. -/
+/-- An effective Cartier divisor on a proper scheme of dimension at most one over a field is finite
+over that field. This is the first assertion of [Stacks, Tag 0AYY]. -/
 theorem isFinite_divisorSubscheme (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (hdim : topologicalKrullDim X ≤ 1)
     (D : X.IdealSheafData) [DCAG.Divisors.IsEffectiveCartierDivisor D] :
-    IsFinite (D.subschemeι ≫ f) := by
-  have hdimD : topologicalKrullDim D.subscheme ≤ 0 :=
-    topologicalKrullDim_divisorSubscheme_le_zero hdim D
-  cases isEmpty_or_nonempty D.subscheme with
-  | inl h =>
-    let : IsEmpty D.subscheme := h
-    infer_instance
-  | inr h =>
-    have hdimD0 : topologicalKrullDim D.subscheme = 0 := by
-      refine le_antisymm hdimD ?_
-      obtain ⟨x⟩ := h
-      let : Nonempty (TopologicalSpace.IrreducibleCloseds D.subscheme) :=
-        ⟨⟨closure {x}, isIrreducible_singleton.closure, isClosed_closure⟩⟩
-      exact Order.krullDim_nonneg
-    exact isFinite_of_finiteType_of_dimension_zero k (D.subschemeι ≫ f) hdimD0
+    IsFinite (D.subschemeι ≫ f) :=
+  isFinite_of_isProper_of_topologicalKrullDim_le_zero _
+    (topologicalKrullDim_divisorSubscheme_le_zero hdim D)
 
-/-- **The second assertion of Stacks Project, Tag 0AYY.** An effective Cartier divisor on a
-proper scheme of dimension at most one over a field is finite locally free over that field, of
-degree the dimension of its ring of global sections. -/
+/-- Let `D` be an effective Cartier divisor on a proper scheme of dimension at most one over a field
+`k`. Then `D` is finite locally free over `k` of rank `dim_k Γ(D, 𝒪_D)`. This is a part of [Stacks,
+Tag 0AYY]. -/
 theorem isFiniteLocallyFreeOfRank_divisorSubscheme
     (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (D : X.IdealSheafData)
@@ -121,5 +100,3 @@ theorem isFiniteLocallyFreeOfRank_divisorSubscheme
       ⟨inferInstance, finite_globalSections (D.subschemeι ≫ f), rfl⟩
 
 end AlgebraicGeometry
-
-end

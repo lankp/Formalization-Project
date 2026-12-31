@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreNatTransDevissage
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CohomologyPushforward.Basic
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Defs
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.QcqsTrace

@@ -2,63 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/Resolution/NatHorseshoe.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.DerivedCategories.CartanEilenbergResolutions.Basic
-public import Mathlib.CategoryTheory.Abelian.Exact
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
-public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
-public import Preliminaries.DerivedCategories.MapTotalComplex
-public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexQuasiIso
 public import Preliminaries.DerivedCategories.Resolution.NatIntBridge
+import Mathlib.CategoryTheory.Abelian.Exact
+import Preliminaries.DerivedCategories.CartanEilenbergResolutions.Basic
 
 /-!
-# The injective horseshoe for `ℕ`-indexed resolutions of objects
+# The horseshoe lemma for injective resolutions indexed by `ℕ`
 
-The horseshoe lemma for injective resolutions is available in this project for cochain complexes
-indexed by `ℤ`: `CategoryTheory.ShortComplex.ShortExact.exists_shortExact_injectiveResolution`
-(Stacks 013T) for a short exact sequence of complexes, and
-`DCAG.CartanEilenbergResolutions.horseshoeProperty` for a short exact sequence of objects
-with the resolutions of *both* outer terms prescribed. Mathlib's
-`CategoryTheory.InjectiveResolution`, on the other hand, is indexed by `ℕ`, and it is the
-`ℕ`-indexed form that computes `CategoryTheory.Functor.rightDerived`.
-
-This file transports the `ℤ`-indexed horseshoe to the `ℕ`-indexed world along
-`CochainComplex.InjectiveResolution.toNatResolution`, which needs two degree-zero comparisons:
-the degree-zero component of the round-trip isomorphism
-`CochainComplex.extendRestrictionUpNatIso`, and the degree-zero component of the augmentation of
-`toNatResolution`.
-
-Both of those carry the transport isomorphism `HomologicalComplex.restrictionXIso` explicitly.
-That is deliberate: `(K.restriction ComplexShape.embeddingUpNat).X 0` and `K.X 0` are
-definitionally equal but not syntactically equal, so a statement which elides the comparison is
-accepted by the elaborator and then blocks `Category.assoc` and `Category.id_comp`, neither of
-which can rewrite under a composition whose intermediate object is only definitionally the one
-written. Carrying the isomorphism keeps every composite honestly typed.
+A short exact sequence of objects in an abelian category with enough injectives has a short exact
+sequence of injective resolutions, split in each degree.
 
 ## Main results
 
-* `CochainComplex.extendRestrictionUpNatIso_hom_f_zero`: in degree zero the round trip
-  `ℤ → ℕ → ℤ` is the comparison isomorphism of the extension by zero.
-* `CochainComplex.InjectiveResolution.toNatResolution_ι_f_zero`: the degree-zero component of the
-  augmentation of the `ℕ`-indexed resolution obtained from a `ℤ`-indexed one is the degree-zero
-  component of the given augmentation.
-* `CategoryTheory.ShortComplex.ShortExact.exists_injectiveResolution_shortExact`: the horseshoe
-  itself, with the two commuting squares and the degreewise splitting.
+* `CategoryTheory.ShortComplex.ShortExact.exists_injectiveResolution_shortExact`
 
 ## References
 
 * [Stacks Project, Tag 013T](https://stacks.math.columbia.edu/tag/013T)
-* [Stacks Project, Tag 013I](https://stacks.math.columbia.edu/tag/013I)
 -/
 
 @[expose] public noncomputable section
@@ -71,13 +35,9 @@ namespace CochainComplex
 
 variable {A : Type u} [Category.{v} A] [Abelian A]
 
-/-- **The round trip `ℤ → ℕ → ℤ` in degree zero.** For a cochain complex `K` of `A` vanishing in
-the negative degrees, the degree-zero component of `CochainComplex.extendRestrictionUpNatIso` is
-the inverse of the comparison isomorphism of the extension by zero, read through the transport
-`HomologicalComplex.restrictionXIso` between `K.X 0` and the degree-zero term of the restriction.
-The identity holds because `CochainComplex.toExtendRestrictionUpNat` is the extension of the
-identity of that restriction, so `ComplexShape.Embedding.homRestrict` carries it back to the
-identity. -/
+/-- In degree zero, the isomorphism of a complex that vanishes in negative degrees with the
+extension by zero of its restriction to `ℕ` is the inverse of the canonical isomorphism of the
+extension. -/
 theorem extendRestrictionUpNatIso_hom_f_zero (K : CochainComplex A ℤ) [K.IsStrictlyGE 0]
     (h : ComplexShape.embeddingUpNat.f 0 = (0 : ℤ)) :
     K.extendRestrictionUpNatIso.hom.f 0 =
@@ -99,11 +59,15 @@ namespace InjectiveResolution
 
 variable {X : A}
 
-/-- **The augmentation of `CochainComplex.InjectiveResolution.toNatResolution` in degree zero.**
-Passing a `ℤ`-indexed injective resolution of `X[0]` vanishing in the negative degrees to the
-`ℕ`-indexed world leaves the degree-zero component of the augmentation unchanged, up to the
-canonical identification of `X` with the degree-zero term of `X[0]` on either side and the
-transport between the degree-zero term of the resolving complex and that of its restriction. -/
+omit [Abelian A] in
+private lemma inv_comp_comp_hom {E S₁ S₂ Y R E' : A} (e : E ≅ S₁) (s₁ : S₁ ≅ X) (s₂ : S₂ ≅ X)
+    (r : S₂ ⟶ Y) (t : R ≅ Y) (e' : E' ≅ R) :
+    e.inv ≫ ((e.hom ≫ s₁.hom ≫ s₂.inv) ≫ r ≫ t.inv ≫ e'.inv) ≫ e'.hom =
+      s₁.hom ≫ s₂.inv ≫ r ≫ t.inv := by
+  simp
+
+/-- Restriction to `ℕ` does not change the augmentation `X ⟶ R⁰` of an injective resolution `R` of
+`X[0]`. -/
 theorem toNatResolution_ι_f_zero
     (R : CochainComplex.InjectiveResolution ((CochainComplex.singleFunctor A 0).obj X))
     [R.cocomplex.IsStrictlyGE 0] (h : ComplexShape.embeddingUpNat.f 0 = (0 : ℤ)) :
@@ -122,8 +86,7 @@ theorem toNatResolution_ι_f_zero
   rw [hι, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     HomologicalComplex.extendSingleIso_hom_f _ _ _ _ h,
     CochainComplex.extendRestrictionUpNatIso_hom_f_zero _ h]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-  rfl
+  exact inv_comp_comp_hom _ _ _ _ _ _
 
 end InjectiveResolution
 
@@ -133,8 +96,7 @@ namespace CategoryTheory.ShortComplex.ShortExact
 
 variable {A : Type u} [Category.{v} A] [Abelian A]
 
-/-- The identification of the degree-zero term of `X[0]` with `X`, for `ℕ`-indexed cochain
-complexes, is natural in `X`. -/
+/-- The isomorphism of the term of `X[0]` in degree zero with `X` is natural. -/
 private theorem singleObjXSelf_naturality {X Y : A} (f : X ⟶ Y) :
     (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 X).hom ≫ f =
       f ≫ (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 Y).hom := by
@@ -143,19 +105,20 @@ private theorem singleObjXSelf_naturality {X Y : A} (f : X ⟶ Y) :
   rw [← Category.assoc] at h
   exact (Iso.comp_inv_eq _).1 h
 
-/-- A morphism of `ℤ`-indexed resolutions which lifts `u` in degree zero restricts to a morphism
-of the `ℕ`-indexed resolutions which lifts `u` in degree zero. -/
+/-- A morphism of injective resolutions of `X[0]` and `Y[0]` over `u : X ⟶ Y` restricts to a
+morphism of the resolutions indexed by `ℕ` that commutes with the augmentations. -/
 private theorem toNatResolution_ι_f_zero_comp {X Y : A} (u : X ⟶ Y)
     {R : CochainComplex.InjectiveResolution ((CochainComplex.singleFunctor A 0).obj X)}
     {R' : CochainComplex.InjectiveResolution ((CochainComplex.singleFunctor A 0).obj Y)}
     [R.cocomplex.IsStrictlyGE 0] [R'.cocomplex.IsStrictlyGE 0] (φ : R.cocomplex ⟶ R'.cocomplex)
     (hf : ComplexShape.embeddingUpNat.f 0 = (0 : ℤ))
-    (h0 : R.ι.f 0 ≫ φ.f 0 =
-      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 X).hom ≫ u ≫
-        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 Y).inv ≫ R'.ι.f 0) :
+    (h : R.ι ≫ φ = (HomologicalComplex.single A (ComplexShape.up ℤ) 0).map u ≫ R'.ι) :
     (CochainComplex.InjectiveResolution.toNatResolution R).ι.f 0 ≫
         (HomologicalComplex.restrictionMap φ ComplexShape.embeddingUpNat).f 0 =
       u ≫ (CochainComplex.InjectiveResolution.toNatResolution R').ι.f 0 := by
+  have h0 := congrArg (fun φ ↦ HomologicalComplex.Hom.f φ (0 : ℤ)) h
+  simp only [HomologicalComplex.comp_f, HomologicalComplex.single_map_f_self,
+    Category.assoc] at h0
   rw [CochainComplex.InjectiveResolution.toNatResolution_ι_f_zero _ hf,
     CochainComplex.InjectiveResolution.toNatResolution_ι_f_zero _ hf,
     HomologicalComplex.restrictionMap_f' _ _ hf]
@@ -168,24 +131,20 @@ private theorem toNatResolution_ι_f_zero_comp {X Y : A} (u : X ⟶ Y)
     singleObjXSelf_naturality u]
   exact Category.assoc _ _ _
 
-/-- **The injective horseshoe for `ℕ`-indexed resolutions of objects.** Let `A` be an abelian
-category with enough injectives and let `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` be a short exact sequence of
-objects of `A`. Then there are injective resolutions `J₁`, `J₂`, `J₃` of the three terms and a
-short exact sequence `0 ⟶ J₁ ⟶ J₂ ⟶ J₃ ⟶ 0` of the resolving complexes over it: the two squares
-built from the augmentations commute in degree zero, and the sequence is split in every degree.
+/-- The restriction to `ℕ` of a short exact sequence of complexes is short exact in each degree. -/
+private lemma shortExact_restriction {S : ShortComplex (CochainComplex A ℤ)} (hS : S.ShortExact)
+    (w : HomologicalComplex.restrictionMap S.f ComplexShape.embeddingUpNat ≫
+      HomologicalComplex.restrictionMap S.g ComplexShape.embeddingUpNat = 0) (n : ℕ) :
+    (ShortComplex.mk ((HomologicalComplex.restrictionMap S.f ComplexShape.embeddingUpNat).f n)
+      ((HomologicalComplex.restrictionMap S.g ComplexShape.embeddingUpNat).f n)
+      (congrFun (congrArg HomologicalComplex.Hom.f w) n)).ShortExact :=
+  (HomologicalComplex.shortExact_iff_degreewise_shortExact S).1 hS
+    (ComplexShape.embeddingUpNat.f n)
 
-This is the `ℕ`-indexed form of Stacks 013T for a sequence of objects. It is deduced from the
-`ℤ`-indexed `DCAG.CartanEilenbergResolutions.horseshoeProperty`, with the two outer
-resolutions prescribed to be the extensions by zero of arbitrary `ℕ`-indexed ones, by restricting
-the resulting sequence of complexes back along `ComplexShape.embeddingUpNat`.
-
-The degreewise splitting is what makes the sequence stay short exact under an arbitrary additive
-functor applied degreewise; it is not read off the twisted-biproduct construction of the
-horseshoe but recovered afterwards from
-`CategoryTheory.ShortComplex.ShortExact.splittingOfInjective`, the first term of the sequence in
-degree `n` being the injective object `J₁.cocomplex.X n`. -/
-@[stacks 013T "the `ℕ`-graded form for a short exact sequence of objects, with the degreewise \
-  splitting of the resulting sequence of resolving complexes"]
+/-- Let `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` be a short exact sequence in an abelian category with enough
+injectives. There are injective resolutions `J₁`, `J₂`, `J₃` of its terms and a short exact sequence
+`0 ⟶ J₁ ⟶ J₂ ⟶ J₃ ⟶ 0` that commutes with the augmentations and splits in each degree. -/
+@[stacks 013T "for a short exact sequence of objects, with splittings in each degree"]
 theorem exists_injectiveResolution_shortExact [EnoughInjectives A]
     {S : ShortComplex A} (hS : S.ShortExact) :
     ∃ (J₁ : InjectiveResolution S.X₁) (J₂ : InjectiveResolution S.X₂)
@@ -199,56 +158,23 @@ theorem exists_injectiveResolution_shortExact [EnoughInjectives A]
   obtain ⟨K₁⟩ := HasInjectiveResolution.out (Z := S.X₁)
   obtain ⟨K₃⟩ := HasInjectiveResolution.out (Z := S.X₃)
   obtain ⟨T₂, f', g', w', ι₂, hse', hge₂, hinj₂, hqi₂, hc₁, hc₂⟩ :=
-    DCAG.CartanEilenbergResolutions.horseshoeProperty A S hS
-      K₁.cochainComplex K₃.cochainComplex inferInstance inferInstance
-      (fun _ ↦ inferInstance) (fun _ ↦ inferInstance) K₁.ι' K₃.ι' inferInstance inferInstance
-  -- the three `ℤ`-indexed resolutions, the outer two coming from `K₁` and `K₃`
+    hS.exists_quasiIso_shortExact K₁.ι' K₃.ι'
   let R₁ := K₁.toCochainComplexResolution
   let R₃ := K₃.toCochainComplexResolution
   let R₂ : CochainComplex.InjectiveResolution ((CochainComplex.singleFunctor A 0).obj S.X₂) :=
-    { cocomplex := T₂
-      boundedBelow := (CochainComplex.plus_iff A T₂).2 ⟨0, hge₂⟩
-      injective := hinj₂
-      ι := ι₂
-      quasiIso := hqi₂ }
-  have i₂ : R₂.cocomplex.IsStrictlyGE 0 := hge₂
-  let f : (CochainComplex.InjectiveResolution.toNatResolution R₁).cocomplex ⟶
-      (CochainComplex.InjectiveResolution.toNatResolution R₂).cocomplex :=
-    HomologicalComplex.restrictionMap f' ComplexShape.embeddingUpNat
-  let g : (CochainComplex.InjectiveResolution.toNatResolution R₂).cocomplex ⟶
-      (CochainComplex.InjectiveResolution.toNatResolution R₃).cocomplex :=
-    HomologicalComplex.restrictionMap g' ComplexShape.embeddingUpNat
-  have hw : f ≫ g = 0 :=
+    ⟨T₂, (CochainComplex.plus_iff A T₂).2 ⟨0, hge₂⟩, hinj₂, ι₂, hqi₂⟩
+  have : R₂.cocomplex.IsStrictlyGE 0 := hge₂
+  have hw : HomologicalComplex.restrictionMap f' ComplexShape.embeddingUpNat ≫
+      HomologicalComplex.restrictionMap g' ComplexShape.embeddingUpNat = 0 :=
     HomologicalComplex.hom_ext _ _ fun n ↦
       congrFun (congrArg HomologicalComplex.Hom.f w') (ComplexShape.embeddingUpNat.f n)
-  refine ⟨CochainComplex.InjectiveResolution.toNatResolution R₁,
-    CochainComplex.InjectiveResolution.toNatResolution R₂,
-    CochainComplex.InjectiveResolution.toNatResolution R₃, f, g, hw, ?_, ?_, ?_, ?_⟩
-  · -- short exactness, degree by degree
-    refine HomologicalComplex.shortExact_of_degreewise_shortExact _ fun n ↦ ?_
-    exact (HomologicalComplex.shortExact_iff_degreewise_shortExact
-      (ShortComplex.mk f' g' w')).1 hse' (ComplexShape.embeddingUpNat.f n)
-  · -- the first square
-    refine toNatResolution_ι_f_zero_comp S.f (R := R₁) (R' := R₂) f' hf ?_
-    have h0 := congrArg (fun φ ↦ HomologicalComplex.Hom.f φ (0 : ℤ)) hc₁
-    simp only [HomologicalComplex.comp_f, HomologicalComplex.single_map_f_self,
-      Category.assoc] at h0
-    exact h0
-  · -- the second square
-    refine toNatResolution_ι_f_zero_comp S.g (R := R₂) (R' := R₃) g' hf ?_
-    have h0 := congrArg (fun φ ↦ HomologicalComplex.Hom.f φ (0 : ℤ)) hc₂
-    simp only [HomologicalComplex.comp_f, HomologicalComplex.single_map_f_self,
-      Category.assoc] at h0
-    exact h0
-  · -- the degreewise splitting
-    intro n
-    have hdeg : (ShortComplex.mk (f.f n) (g.f n)
-        (congrFun (congrArg HomologicalComplex.Hom.f hw) n)).ShortExact :=
-      (HomologicalComplex.shortExact_iff_degreewise_shortExact
-        (ShortComplex.mk f' g' w')).1 hse' (ComplexShape.embeddingUpNat.f n)
-    have : Injective ((CochainComplex.InjectiveResolution.toNatResolution R₁).cocomplex.X n) :=
-      (CochainComplex.InjectiveResolution.toNatResolution R₁).injective n
-    exact ⟨hdeg.splittingOfInjective, trivial⟩
+  have hdeg := shortExact_restriction hse' hw
+  refine ⟨R₁.toNatResolution, R₂.toNatResolution, R₃.toNatResolution, _, _, hw,
+    HomologicalComplex.shortExact_of_degreewise_shortExact _ hdeg,
+    toNatResolution_ι_f_zero_comp S.f (R := R₁) (R' := R₂) f' hf hc₁,
+    toNatResolution_ι_f_zero_comp S.g (R := R₂) (R' := R₃) g' hf hc₂, fun n ↦ ?_⟩
+  exact ⟨@ShortComplex.ShortExact.splittingOfInjective _ _ _ _ (hdeg n)
+    (R₁.toNatResolution.injective n) _, trivial⟩
 
 end CategoryTheory.ShortComplex.ShortExact
 

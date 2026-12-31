@@ -2,82 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/UngradedAlgebras.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.DirectSum.Ring
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Colimits
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedDegreeColimits
-public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.ModulesOnSites.Presheaf.Tensor
 
 /-!
-# The ungraded realization of a sheaf of graded algebras
+# Graded algebras of presheaves of modules
 
-Let `R` be a presheaf of rings on a site and let `P : ι → PresheafOfModules R` be a family of
-presheaves of modules indexed by an additive monoid `ι`, carrying a restriction-compatible
-bilinear multiplication `P i × P j ⟶ P (i + j)`, an associativity law and a global unit in
-degree `0`. The *ungraded realization* of this graded algebra is the presheaf of rings whose
-sections over an object of the site are the direct sum of the homogeneous components, with the
-multiplication induced by the graded one.
-
-The graded tensor, symmetric and exterior algebras of a module sheaf are examples of such graded
-algebras. The realization is constructed here at the level of presheaves.
+Let `R` be a presheaf of rings on a category and `ι` an additive monoid.
 
 ## Main definitions
 
-* `DCAG.directSum` is the objectwise direct sum of a family of presheaves of modules, and
-  `DCAG.inclHom` is the inclusion of a homogeneous component into it.
-* `DCAG.GradedAlgebra` is a graded algebra structure on such a family: the presheaf-level,
-  arbitrary-index form of `SheafOfModules.GradedAlgebra`.
-* `DCAG.GradedAlgebra.gring` is the `DirectSum.GRing` structure it induces on the homogeneous
-  components over a fixed object of the site.
-* `DCAG.GradedAlgebra.Total` is the ring of sections of the ungraded realization over an
-  object of the site, and `DCAG.GradedAlgebra.incl` views a homogeneous section in it.
-* `DCAG.GradedAlgebra.totalPresheaf` is the ungraded realization as a presheaf of rings, and
-  `DCAG.GradedAlgebra.structureMap` is the map `r ↦ r • 1` from the base ring into it.
-* `SheafOfModules.GradedAlgebra.toPresheafGradedAlgebra` reads a sheaf of graded algebras as one
-  of these, so that the realization applies to it.
-
-## Main results
-
-* `DCAG.directSumIsColimit`: the objectwise direct sum of a family of presheaves of modules is
-  its coproduct, so the underlying module of the realization is the coproduct `∐ P`.
-* `DCAG.GradedAlgebra.incl_mul_incl`, `one_eq_incl`, `totalRestrict_mul`,
-  `totalRestrict_one`: the multiplication and unit of the realization agree with the graded
-  multiplication and the graded unit, and restriction is a ring homomorphism.
-* `DCAG.GradedAlgebra.smul_mul_eq`, `mul_smul_eq`: the multiplication of the realization is
-  bilinear over the base ring.
-
-## Implementation notes
-
-The ring structure is not built by hand: the graded data is repackaged as Mathlib's
-`DirectSum.GRing`, and the ring axioms of the realization are then `DirectSum.ring`. That is why
-`GradedAlgebra`'s associativity and unit laws are stated with `HEq` — they are exactly the
-hypotheses `GradedMonoid.GMonoid` wants, up to the identification of a heterogeneous equality
-with an equality of `Sigma` types.
-
-**Universes.** The index type `ι` is in `Type 0`. That is a restriction relative to the rest of
-the file, and it is deliberate: `DirectSum ι` of a family in `Type w` lands in `Type (max u₀ w)`
-for `ι : Type u₀`, so a larger index would bump the module universe of the realization away from
-that of the pieces. Every intended index — `ℕ` and `ℤ` — is in `Type 0`. The site universes and
-the ring and module universes are independent.
-
-**`RingCat` rather than `CommRingCat`.** The base `R` is a presheaf of possibly noncommutative
-rings, and the realization is a presheaf of possibly noncommutative rings. Both the structure
-map and its centrality hold at that generality, because they come from the two *separate* scalar
-laws of a `DCAG.BilinearMap` and not from commutativity of `R`. A `BilinearMap` requires the
-commutators of `R` to annihilate the target, so the notion is bilinearity exactly in the
-commutative case.
-
-**Presheaves and sheaves.** This file realizes a graded algebra of *presheaves* of modules
-as a *presheaf* of rings. It does not sheafify. For a graded algebra whose pieces are sheaves,
-the objectwise direct sum is in general only a presheaf, so the ungraded realization as a *sheaf*
-of rings is the sheafification of `totalPresheaf`, and its multiplication is obtained from the one
-here by `DCAG.BilinearMap.extend` along the sheafification unit — which is locally bijective, so
-the extension exists and is unique by `DCAG.BilinearMap.existsUnique_extend`. The associativity
-of that extended multiplication, and the identification of the underlying module sheaf with the
-sheaf coproduct `∐`, are not proved here.
+* `DCAG.GradedAlgebra`: a graded algebra structure on a family of presheaves of modules indexed by
+  `ι`.
+* `DCAG.GradedAlgebra.totalPresheaf`: the presheaf of rings of the sums of homogeneous sections.
+* `DCAG.GradedAlgebra.structureMap`: the morphism from `R` to it.
+* `SheafOfModules.GradedAlgebra.toPresheafGradedAlgebra`: the graded algebra of presheaves of a
+  sheaf of graded algebras.
 
 ## References
 
@@ -95,11 +41,6 @@ namespace DCAG
 
 variable {C : Type u} [Category.{v} C] {R : Cᵒᵖ ⥤ RingCat.{t}} {ι : Type} [DecidableEq ι]
 
-/-- Restriction along the identity is the identity on sections. -/
-lemma _root_.PresheafOfModules.map_id_apply_ungraded (M : PresheafOfModules.{w} R) (X : Cᵒᵖ)
-    (m : M.obj X) : M.map (𝟙 X) m = m := by
-  rw [M.map_id]; rfl
-
 /-! ### Restriction maps of sections -/
 
 /-- The restriction map of a presheaf of modules as an additive map whose target type is
@@ -116,7 +57,7 @@ lemma sectionRestrict_apply (M : PresheafOfModules.{w} R) {X Y : Cᵒᵖ} (f : X
 @[simp]
 lemma sectionRestrict_id (M : PresheafOfModules.{w} R) (X : Cᵒᵖ) (m : M.obj X) :
     sectionRestrict M (𝟙 X) m = m :=
-  M.map_id_apply_ungraded X m
+  M.map_id_apply X m
 
 /-- Restriction along a composite is the composite of the restrictions. -/
 lemma sectionRestrict_comp (M : PresheafOfModules.{w} R) {X Y Z : Cᵒᵖ} (f : X ⟶ Y) (g : Y ⟶ Z)
@@ -240,7 +181,7 @@ lemma inclHom_directSumDesc {T : PresheafOfModules.{w} R} (g : ∀ i, P i ⟶ T)
 /-- The objectwise direct sum, as a cofan on the family of homogeneous components. -/
 noncomputable def directSumCofan : Cofan P := Cofan.mk (directSum P) (inclHom P)
 
-/-- **The objectwise direct sum of a family of presheaves of modules is its coproduct.** -/
+/-- The objectwise direct sum of a family of presheaves of modules is its coproduct. -/
 noncomputable def directSumIsColimit : IsColimit (directSumCofan P) :=
   Cofan.IsColimit.mk _ (fun s => directSumDesc P s.inj)
     (fun s i => inclHom_directSumDesc P s.inj i)
@@ -254,13 +195,8 @@ section GradedAlgebra
 
 variable [AddMonoid ι]
 
-/-- An `ι`-graded algebra structure on a family `P` of presheaves of modules: a
-restriction-compatible bilinear multiplication `P i × P j ⟶ P (i + j)`, an associativity law, and
-a global unit in degree `0` which is a two-sided identity.
-
-This is the presheaf-level, arbitrary-index form of `SheafOfModules.GradedAlgebra`. The
-associativity and unit laws are heterogeneous equalities because the two sides of each live in
-graded pieces whose degrees are propositionally but not definitionally equal. -/
+/-- A graded algebra structure on a family `P` of presheaves of modules: bilinear multiplications `P
+i × P j ⟶ P (i + j)` that are associative, with a unit in degree `0`. -/
 structure GradedAlgebra (P : ι → PresheafOfModules.{w} R) where
   /-- Multiplication of homogeneous local sections. -/
   mul (i j : ι) : BilinearMap (P i) (P j) (P (i + j))
@@ -308,8 +244,7 @@ def gring (X : Cᵒᵖ) : DirectSum.GRing fun i => ((P i).obj X : Type w) :=
       mul_zero := fun {i j} a => map_zero ((A.mul i j).app X a)
       zero_mul := fun {i j} b => by
         change (A.mul i j).app X 0 b = 0
-        rw [map_zero]
-        rfl
+        simp
       mul_add := fun {i j} a b c => map_add ((A.mul i j).app X a) b c
       add_mul := fun {i j} a b c => (A.mul i j).map_add_left X a b c }
   letI gsemiring : DirectSum.GSemiring fun i => ((P i).obj X : Type w) :=
@@ -368,8 +303,7 @@ lemma incl_mul_incl {X : Cᵒᵖ} (i j : ι) (x : (P i).obj X) (y : (P j).obj X)
   let _gr := A.gring X
   change DirectSum.of (fun k => ((P k).obj X : Type w)) i x *
       DirectSum.of (fun k => ((P k).obj X : Type w)) j y = _
-  rw [DirectSum.of_mul_of]
-  rfl
+  exact (DirectSum.of_mul_of ..)
 
 /-- The unit of the ungraded realization is the graded unit, in degree `0`. -/
 lemma one_eq_incl (X : Cᵒᵖ) : (1 : A.Total X) = A.incl 0 (A.one.eval X) := rfl
@@ -453,9 +387,8 @@ noncomputable def totalRestrictRingHom {X Y : Cᵒᵖ} (f : X ⟶ Y) : A.Total X
 lemma totalRestrictRingHom_apply {X Y : Cᵒᵖ} (f : X ⟶ Y) (a : A.Total X) :
     A.totalRestrictRingHom f a = A.totalRestrict f a := rfl
 
-/-- **The ungraded realization of a graded algebra of presheaves of modules**, as a presheaf of
-rings: over each object of the site its sections are the direct sum of the homogeneous
-components, multiplied by the graded multiplication. -/
+/-- The presheaf of rings of a graded algebra of presheaves of modules. Its sections are the finite
+sums of homogeneous sections. -/
 noncomputable def totalPresheaf : Cᵒᵖ ⥤ RingCat.{w} where
   obj X := RingCat.of (A.Total X)
   map f := RingCat.ofHom (A.totalRestrictRingHom f)
@@ -475,11 +408,7 @@ noncomputable def totalPresheaf : Cᵒᵖ ⥤ RingCat.{w} where
       rw [A.totalRestrict_incl, A.totalRestrict_incl, A.totalRestrict_incl, sectionRestrict_comp]
     | add a a' ha ha' => rw [map_add, map_add, map_add, ha, ha']
 
-/-! ### The structure map
-
-The base ring maps into the ungraded realization by `r ↦ r • 1`, and its image is central. Both
-facts hold for an arbitrary, not necessarily commutative, `R`: they come from the two separate
-scalar laws of a `BilinearMap`, not from commutativity of `R`. -/
+/-! ### The structure map -/
 
 /-- The structure map of the ungraded realization, `r ↦ r • 1`. -/
 noncomputable def structureMap (X : Cᵒᵖ) : R.obj X →+* A.Total X where
@@ -510,8 +439,7 @@ universe t' a' v' u'
 variable {C : Type u'} [Category.{v'} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{t'}}
 
 /-- A sheaf of graded algebras read as a graded algebra of presheaves of modules, so that the
-ungraded realization applies to it. The multiplication, unit and laws are the same data: only
-the sheaf conditions on the pieces are forgotten, and they play no part in the realization. -/
+ungraded realization applies to it. -/
 def GradedAlgebra.toPresheafGradedAlgebra (A : GradedAlgebra.{t', a'} R) :
     DCAG.GradedAlgebra fun i : ℤ => (A.piece i).val where
   mul := A.mul

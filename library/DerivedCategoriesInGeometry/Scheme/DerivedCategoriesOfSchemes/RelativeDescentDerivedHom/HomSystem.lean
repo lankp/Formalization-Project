@@ -2,24 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativeDescentDerivedHom/HomSystem.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfect
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionAssociativity
-public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
 
 /-!
-# Derived pullbacks along factorisations and the system of derived morphism sets
+# The system of morphism groups in the relative descent situation
 
-This file contains the first part of
-`StacksFrontier.AlgebraicGeometry.Perfect.RelativeDescentDerivedHom`: the comparison morphisms of
-derived pullbacks along factorisations and commutative squares of morphisms of ringed spaces and
-of schemes, the factorisations of the transition and projection morphisms of a relative descent
-situation, the directed system of derived morphism sets with its colimit comparison
-(`HomDescent`), and the restriction of a relative descent situation to a quasi-compact open of
-the fixed stage (`RestrictHomDescent`).
+Let `S = lim S_i`, `X_i = S_i ×_{S₀} X₀` and `X = S ×_{S₀} X₀` as in [Stacks, Tag 0DI6], and let
+`K₀` and `L₀` be objects of `D(𝒪_{X₀})` with derived pullbacks `K_i`, `L_i`, `K`, `L`. The groups
+`Hom(K_i, L_i)` form a system with a map to `Hom(K, L)`. Restriction to a quasi-compact open of `X₀`
+is a map of such systems.
+
+## Main definitions
+
+* `DCAG.DerivedPullback.schemeFactorHom`: the map `Hom(Lg^* K, Lg^* L) → Hom(Lk^* K, Lk^* L)` of a
+  factorization `f ≫ g = k`.
+* `DCAG.DerivedPullback.schemeFactorSquareHom`: the map
+  `Hom(Lg^* K, Lg^* L) → Hom(Le^* Lι^* K, Le^* Lι^* L)` of a commutative square `r ≫ g = e ≫ ι`.
+* `AlgebraicGeometry.RelativeDescentSituation.homFunctor`,
+  `AlgebraicGeometry.RelativeDescentSituation.homCocone`: the system of the groups `Hom(K_i, L_i)`
+  and its map to `Hom(K, L)`.
+* `AlgebraicGeometry.RelativeDescentSituation.HomDescent`: the map `colim Hom(K_i, L_i) → Hom(K, L)`
+  is bijective.
+* `AlgebraicGeometry.RelativeDescentSituation.restrict`: the restriction to a quasi-compact open of
+  `X₀`.
+
+## References
+
+* [Stacks Project, Tag 0DI6](https://stacks.math.columbia.edu/tag/0DI6)
 -/
 
 @[expose] public noncomputable section
@@ -37,29 +53,26 @@ universe v u
 
 namespace DCAG.DerivedPullback
 
-/-! ### Derived pullback along a factorisation -/
+/-! ### Derived pullback along a factorization -/
 
 section RingedSpaces
 
 variable {V W X Y Z : RingedSpace.{u, u}}
 
-/-- The comparison isomorphism `Lg^* ⋙ Lf^* ≅ Lk^*` attached to a factorisation `f ≫ g = k` of
-morphisms of ringed spaces. -/
+/-- The isomorphism `Lg^* ⋙ Lf^* ≅ Lk^*` for `f ≫ g = k`. -/
 def factorIso (f : X ⟶ Y) (g : Y ⟶ Z) :
     ∀ (k : X ⟶ Z), f ≫ g = k →
       (derivedPullback g ⋙ derivedPullback f ≅ derivedPullback k)
   | _, rfl => derivedPullbackCompIsoCanonical f g
 
-/-- The map `Hom(Lg^*K, Lg^*L) ⟶ Hom(Lk^*K, Lk^*L)` induced by a factorisation `f ≫ g = k`: apply
-`Lf^*` and transport along `factorIso`. -/
+/-- The map `Hom(Lg^* K, Lg^* L) → Hom(Lk^* K, Lk^* L)` for `f ≫ g = k`, given by `Lf^*`. -/
 def factorHom (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (h : f ≫ g = k)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z)))
     (φ : (derivedPullback g).obj K ⟶ (derivedPullback g).obj L) :
     (derivedPullback k).obj K ⟶ (derivedPullback k).obj L :=
   ((factorIso f g k h).app K).homCongr ((factorIso f g k h).app L) ((derivedPullback f).map φ)
 
-/-- The comparison isomorphisms of the factorisations of `c = p ≫ t ≫ a` satisfy the cocycle
-identity. -/
+/-- The isomorphisms `factorIso` satisfy the cocycle identity. -/
 theorem factorIso_assoc (p : V ⟶ W) (t : W ⟶ Y) (a : Y ⟶ Z) (b : W ⟶ Z) (q : V ⟶ Y) (c : V ⟶ Z)
     (hb : t ≫ a = b) (hq : p ≫ t = q) (hc : q ≫ a = c) (hpb : p ≫ b = c)
     (M : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z))) :
@@ -72,8 +85,8 @@ theorem factorIso_assoc (p : V ⟶ W) (t : W ⟶ Y) (a : Y ⟶ Z) (b : W ⟶ Z) 
   exact DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackCompIsoCanonical_assoc_app
     p t a M
 
-/-- Transporting the map induced by the inner factorisation `p ≫ t = q` along `q ≫ a = c` gives
-the map induced by `p ≫ b = c` after transport along `t ≫ a = b`. -/
+/-- For `c = p ≫ t ≫ a` the map of `p ≫ t = q` corresponds to the map of `p ≫ b = c` under the
+isomorphisms for `q ≫ a = c` and `t ≫ a = b`. -/
 private theorem homCongr_factorIso_factorHom (p : V ⟶ W) (t : W ⟶ Y) (a : Y ⟶ Z) (b : W ⟶ Z)
     (q : V ⟶ Y) (c : V ⟶ Z) (hb : t ≫ a = b) (hq : p ≫ t = q) (hc : q ≫ a = c)
     (hpb : p ≫ b = c) (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z)))
@@ -87,10 +100,9 @@ private theorem homCongr_factorIso_factorHom (p : V ⟶ W) (t : W ⟶ Y) (a : Y 
   have hL := congrArg Iso.hom (factorIso_assoc p t a b q c hb hq hc hpb L)
   simp only [Iso.trans_inv, Iso.trans_hom, Functor.mapIso_hom, Functor.mapIso_inv] at hK hL
   simp only [factorHom, Iso.homCongr_apply, Functor.map_comp, Category.assoc]
-  rw [← hL]
-  rw [reassoc_of% hK]
+  rw [← hL, reassoc_of% hK]
 
-/-- The maps on derived Hom induced by the factorisations of `c = p ≫ t ≫ a` compose. -/
+/-- The maps `factorHom` compose. -/
 theorem factorHom_comp (p : V ⟶ W) (t : W ⟶ Y) (a : Y ⟶ Z) (b : W ⟶ Z) (q : V ⟶ Y) (c : V ⟶ Z)
     (hb : t ≫ a = b) (hq : p ≫ t = q) (hc : q ≫ a = c) (hpb : p ≫ b = c)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z)))
@@ -104,21 +116,19 @@ theorem factorHom_comp (p : V ⟶ W) (t : W ⟶ Y) (a : Y ⟶ Z) (b : W ⟶ Z) (
   rw [nat] at h
   exact h.symm
 
-/-- A three-factor composite followed by an identity collapses to `φ` when its last two factors
-factor through `φ` and the first two cancel. -/
+/-- If `m ≫ v = w ≫ φ` and `u ≫ w = 𝟙`, then `u ≫ m ≫ v ≫ 𝟙 = φ`. -/
 private theorem comp_three_comp_id {E : Type*} [Category E] {A B C D : E}
     {u : A ⟶ B} {m : B ⟶ C} {v : C ⟶ D} {w : B ⟶ A} {φ : A ⟶ D}
     (h1 : m ≫ v = w ≫ φ) (h2 : u ≫ w = 𝟙 A) :
     u ≫ m ≫ v ≫ 𝟙 D = φ := by
   rw [Category.comp_id, h1, ← Category.assoc, h2, Category.id_comp]
 
-/-- The comparison isomorphism attached to the factorisation `𝟙 ≫ a = a` is
-`derivedPullbackCompIsoCanonical (𝟙 X) a`. -/
+/-- The isomorphism `factorIso` of `𝟙 ≫ a = a` is the composition isomorphism. -/
 theorem factorIso_id (a : X ⟶ Z) (h : 𝟙 X ≫ a = a) :
     factorIso (𝟙 X) a a h = derivedPullbackCompIsoCanonical (𝟙 X) a :=
   rfl
 
-/-- The map on derived Hom induced by a factorisation through an identity is the identity. -/
+/-- The map `factorHom` of a factorization `𝟙 ≫ a = a` is the identity. -/
 theorem factorHom_id {f : X ⟶ X} (hf : f = 𝟙 X) (a : X ⟶ Z) (h : f ≫ a = a)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z)))
     (φ : (derivedPullback a).obj K ⟶ (derivedPullback a).obj L) :
@@ -134,22 +144,21 @@ theorem factorHom_id {f : X ⟶ X} (hf : f = 𝟙 X) (a : X ⟶ Z) (h : f ≫ a 
 
 end RingedSpaces
 
-/-! ### Derived pullback along a factorisation of morphisms of schemes -/
+/-! ### Derived pullback along a factorization of morphisms of schemes -/
 
 section Schemes
 
 variable {V W X Y Z : Scheme.{u}}
 
-/-- The comparison isomorphism `Lg^* ⋙ Lf^* ≅ Lk^*` attached to a factorisation `f ≫ g = k` of
-morphisms of schemes. -/
+/-- The isomorphism `Lg^* ⋙ Lf^* ≅ Lk^*` for morphisms of schemes with `f ≫ g = k`. -/
 def schemeFactorIso (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (h : f ≫ g = k) :
     derivedPullback g.toLRSHom.toShHom ⋙ derivedPullback f.toLRSHom.toShHom ≅
       derivedPullback k.toLRSHom.toShHom :=
   factorIso f.toLRSHom.toShHom g.toLRSHom.toShHom k.toLRSHom.toShHom
     (congrArg (fun m : X ⟶ Z ↦ m.toLRSHom.toShHom) h)
 
-/-- The map `Hom(Lg^*K, Lg^*L) ⟶ Hom(Lk^*K, Lk^*L)` induced by a factorisation `f ≫ g = k` of
-morphisms of schemes. -/
+/-- The map `Hom(Lg^* K, Lg^* L) → Hom(Lk^* K, Lk^* L)` for morphisms of schemes with `f ≫ g = k`.
+-/
 def schemeFactorHom (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (h : f ≫ g = k)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z.toRingedSpace)))
     (φ : (derivedPullback g.toLRSHom.toShHom).obj K ⟶
@@ -158,7 +167,7 @@ def schemeFactorHom (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (h : f ≫ g = k)
   ((schemeFactorIso f g k h).app K).homCongr ((schemeFactorIso f g k h).app L)
     ((derivedPullback f.toLRSHom.toShHom).map φ)
 
-/-- The maps on derived Hom induced by the factorisations of `c = p ≫ t ≫ a` compose. -/
+/-- The maps `schemeFactorHom` compose. -/
 theorem schemeFactorHom_comp (p : V ⟶ W) (t : W ⟶ Y) (a : Y ⟶ Z) (b : W ⟶ Z) (q : V ⟶ Y)
     (c : V ⟶ Z) (hb : t ≫ a = b) (hq : p ≫ t = q) (hc : q ≫ a = c) (hpb : p ≫ b = c)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z.toRingedSpace)))
@@ -172,8 +181,7 @@ theorem schemeFactorHom_comp (p : V ⟶ W) (t : W ⟶ Y) (a : Y ⟶ Z) (b : W �
     (congrArg (fun m : V ⟶ Z ↦ m.toLRSHom.toShHom) hc)
     (congrArg (fun m : V ⟶ Z ↦ m.toLRSHom.toShHom) hpb) K L φ
 
-/-- The map on derived Hom induced by a factorisation of morphisms of schemes through an
-identity is the identity. -/
+/-- The map `schemeFactorHom` of a factorization `𝟙 ≫ a = a` is the identity. -/
 theorem schemeFactorHom_id {f : X ⟶ X} (hf : f = 𝟙 X) (a : X ⟶ Z) (h : f ≫ a = a)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z.toRingedSpace)))
     (φ : (derivedPullback a.toLRSHom.toShHom).obj K ⟶
@@ -190,8 +198,7 @@ section SquareRingedSpaces
 
 variable {V V' W W' X Y Z : RingedSpace.{u, u}}
 
-/-- The comparison isomorphism of a factorisation `f ≫ g = k` of morphisms of ringed spaces,
-read as a bijection `Hom(Lf^*Lg^*K, Lf^*Lg^*L) ≃ Hom(Lk^*K, Lk^*L)` of derived morphism sets. -/
+/-- The bijection `Hom(Lf^* Lg^* K, Lf^* Lg^* L) ≃ Hom(Lk^* K, Lk^* L)` for `f ≫ g = k`. -/
 def factorEquiv (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (h : f ≫ g = k)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z))) :
     ((derivedPullback f).obj ((derivedPullback g).obj K) ⟶
@@ -199,9 +206,8 @@ def factorEquiv (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (h : f ≫ g = k)
       ((derivedPullback k).obj K ⟶ (derivedPullback k).obj L) :=
   ((factorIso f g k h).app K).homCongr ((factorIso f g k h).app L)
 
-/-- For `c = p ≫ t ≫ a`, transporting the map induced by the inner factorisation `p ≫ t = q` along
-the comparison isomorphism of `t ≫ a = b` gives the map induced by the outer factorisation
-`p ≫ b = c`. -/
+/-- For `c = p ≫ t ≫ a` the map of `p ≫ t = q` corresponds to the map of `p ≫ b = c` under the
+bijections for `q ≫ a = c` and `t ≫ a = b`. -/
 theorem factorEquiv_factorHom (p : V ⟶ W) (t : W ⟶ Y) (a : Y ⟶ Z) (b : W ⟶ Z) (q : V ⟶ Y)
     (c : V ⟶ Z) (hb : t ≫ a = b) (hq : p ≫ t = q) (hc : q ≫ a = c) (hpb : p ≫ b = c)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z)))
@@ -209,18 +215,16 @@ theorem factorEquiv_factorHom (p : V ⟶ W) (t : W ⟶ Y) (a : Y ⟶ Z) (b : W �
       (derivedPullback t).obj ((derivedPullback a).obj L)) :
     factorEquiv q a c hc K L
         (factorHom p t q hq ((derivedPullback a).obj K) ((derivedPullback a).obj L) ψ) =
-      factorHom p b c hpb K L (factorEquiv t a b hb K L ψ)  :=
+      factorHom p b c hpb K L (factorEquiv t a b hb K L ψ) :=
   homCongr_factorIso_factorHom p t a b q c hb hq hc hpb K L ψ
 
-/-- Derived pullback commutes with base change along a commutative square. For a commutative square
-`r ≫ g = e ≫ ι` of morphisms of ringed spaces the two iterated derived pullbacks around it agree:
-`Lι^* ⋙ Le^* ≅ Lg^* ⋙ Lr^*`. -/
+/-- The isomorphism `Lι^* ⋙ Le^* ≅ Lg^* ⋙ Lr^*` of a commutative square `r ≫ g = e ≫ ι`. -/
 def factorSquareIso (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι : Y ⟶ Z) (h : r ≫ g = e ≫ ι) :
     derivedPullback ι ⋙ derivedPullback e ≅ derivedPullback g ⋙ derivedPullback r :=
   factorIso e ι (e ≫ ι) rfl ≪≫ (factorIso r g (e ≫ ι) h).symm
 
-/-- The map `Hom(Lg^*K, Lg^*L) ⟶ Hom(Le^*Lι^*K, Le^*Lι^*L)` induced by a commutative square
-`r ≫ g = e ≫ ι`: apply `Lr^*` and transport along `factorSquareIso`. -/
+/-- The map `Hom(Lg^* K, Lg^* L) → Hom(Le^* Lι^* K, Le^* Lι^* L)` of a commutative square
+`r ≫ g = e ≫ ι`, given by `Lr^*`. -/
 def factorSquareHom (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι : Y ⟶ Z) (h : r ≫ g = e ≫ ι)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z)))
     (φ : (derivedPullback g).obj K ⟶ (derivedPullback g).obj L) :
@@ -228,8 +232,7 @@ def factorSquareHom (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι : Y ⟶ Z) (h 
       (derivedPullback e).obj ((derivedPullback ι).obj L) :=
   (factorEquiv e ι (e ≫ ι) rfl K L).symm (factorHom r g (e ≫ ι) h K L φ)
 
-/-- The map on derived Hom of a commutative square is conjugation of the derived pullback along
-its vertical edge by the square comparison isomorphism. -/
+/-- The map `factorSquareHom` is `Lr^*` followed by conjugation with `factorSquareIso`. -/
 theorem factorSquareHom_eq (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι : Y ⟶ Z) (h : r ≫ g = e ≫ ι)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z)))
     (φ : (derivedPullback g).obj K ⟶ (derivedPullback g).obj L) :
@@ -240,9 +243,8 @@ theorem factorSquareHom_eq (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι : Y ⟶
     Iso.homCongr_apply, Iso.symm_hom, Iso.symm_inv, Iso.trans_hom, Iso.trans_inv,
     NatTrans.comp_app, Iso.app_hom, Iso.app_inv, Category.assoc]
 
-/-- The square comparisons are compatible with factorisations of the horizontal edges. Two
-commutative squares over `t ≫ g = g'` and under `s ≫ e = e'` whose vertical edges satisfy
-`s ≫ r = r' ≫ t` induce maps on derived morphism sets that commute. -/
+/-- The maps `factorHom` and `factorSquareHom` commute for two squares `r ≫ g = e ≫ ι` and
+`r' ≫ g' = e' ≫ ι` with `s ≫ e = e'`, `t ≫ g = g'` and `s ≫ r = r' ≫ t`. -/
 theorem factorHom_factorSquareHom (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι : Y ⟶ Z) (s : V' ⟶ V)
     (t : W' ⟶ W) (r' : V' ⟶ W') (g' : W' ⟶ Z) (e' : V' ⟶ Y) (h : r ≫ g = e ≫ ι)
     (h' : r' ≫ g' = e' ≫ ι) (hse : s ≫ e = e') (ht : t ≫ g = g') (hsr : s ≫ r = r' ≫ t)
@@ -268,9 +270,8 @@ section SquareSchemes
 
 variable {V V' W W' Y Z : Scheme.{u}}
 
-/-- Derived pullback commutes with base change along a commutative square of schemes. For a
-commutative square `r ≫ g = e ≫ ι` the two iterated derived pullbacks around it agree:
-`Lι^* ⋙ Le^* ≅ Lg^* ⋙ Lr^*`. -/
+/-- The isomorphism `Lι^* ⋙ Le^* ≅ Lg^* ⋙ Lr^*` of a commutative square of schemes `r ≫ g = e ≫ ι`.
+-/
 def schemeFactorSquareIso (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι : Y ⟶ Z)
     (h : r ≫ g = e ≫ ι) :
     derivedPullback ι.toLRSHom.toShHom ⋙ derivedPullback e.toLRSHom.toShHom ≅
@@ -278,8 +279,8 @@ def schemeFactorSquareIso (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι : Y ⟶ 
   factorSquareIso r.toLRSHom.toShHom g.toLRSHom.toShHom e.toLRSHom.toShHom ι.toLRSHom.toShHom
     (congrArg (fun m : V ⟶ Z ↦ m.toLRSHom.toShHom) h)
 
-/-- The map `Hom(Lg^*K, Lg^*L) ⟶ Hom(Le^*Lι^*K, Le^*Lι^*L)` induced by a commutative square
-`r ≫ g = e ≫ ι` of morphisms of schemes. -/
+/-- The map `Hom(Lg^* K, Lg^* L) → Hom(Le^* Lι^* K, Le^* Lι^* L)` of a commutative square of schemes
+`r ≫ g = e ≫ ι`. -/
 def schemeFactorSquareHom (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι : Y ⟶ Z) (h : r ≫ g = e ≫ ι)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z.toRingedSpace)))
     (φ : (derivedPullback g.toLRSHom.toShHom).obj K ⟶
@@ -289,8 +290,8 @@ def schemeFactorSquareHom (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι : Y ⟶ 
   factorSquareHom r.toLRSHom.toShHom g.toLRSHom.toShHom e.toLRSHom.toShHom ι.toLRSHom.toShHom
     (congrArg (fun m : V ⟶ Z ↦ m.toLRSHom.toShHom) h) K L φ
 
-/-- The map on derived Hom of a commutative square of schemes is conjugation of the derived
-pullback along its vertical edge by the square comparison isomorphism. -/
+/-- The map `schemeFactorSquareHom` is `Lr^*` followed by conjugation with `schemeFactorSquareIso`.
+-/
 theorem schemeFactorSquareHom_eq (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι : Y ⟶ Z)
     (h : r ≫ g = e ≫ ι)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z.toRingedSpace)))
@@ -302,9 +303,8 @@ theorem schemeFactorSquareHom_eq (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι :
   factorSquareHom_eq r.toLRSHom.toShHom g.toLRSHom.toShHom e.toLRSHom.toShHom ι.toLRSHom.toShHom
     (congrArg (fun m : V ⟶ Z ↦ m.toLRSHom.toShHom) h) K L φ
 
-/-- The square comparisons of schemes are compatible with factorisations of the horizontal edges.
-Two commutative squares over `t ≫ g = g'` and under `s ≫ e = e'` whose vertical edges satisfy
-`s ≫ r = r' ≫ t` induce maps on derived morphism sets that commute. -/
+/-- The maps `schemeFactorHom` and `schemeFactorSquareHom` commute for two squares `r ≫ g = e ≫ ι`
+and `r' ≫ g' = e' ≫ ι` with `s ≫ e = e'`, `t ≫ g = g'` and `s ≫ r = r' ≫ t`. -/
 theorem schemeFactorHom_schemeFactorSquareHom (r : V ⟶ W) (g : W ⟶ Z) (e : V ⟶ Y) (ι : Y ⟶ Z)
     (s : V' ⟶ V) (t : W' ⟶ W) (r' : V' ⟶ W') (g' : W' ⟶ Z) (e' : V' ⟶ Y) (h : r ≫ g = e ≫ ι)
     (h' : r' ≫ g' = e' ≫ ι) (hse : s ≫ e = e') (ht : t ≫ g = g') (hsr : s ≫ r = r' ≫ t)
@@ -330,24 +330,24 @@ namespace AlgebraicGeometry.RelativeDescentSituation
 
 variable {I : Type v} [Preorder I] [IsDirected I (· ≤ ·)] (D : RelativeDescentSituation.{v, u} I)
 
-/-! ### Factorisations of the transition and projection morphisms -/
+/-! ### Factorizations of the transition and projection morphisms -/
 
-/-- The transition morphism to a later stage lies over `X₀`: `f_{ji} ≫ f_{i0} = f_{j0}`. -/
+/-- The transition morphism `X_j ⟶ X_i` is a morphism over `X₀`. -/
 theorem transition_comp_toFixedStage {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
     D.transition h ≫ D.toFixedStage i = D.toFixedStage j :=
   pullback.lift_fst _ _ _
 
-/-- The projection from the limit lies over `X₀`: `fᵢ ≫ f_{i0} = f₀`. -/
+/-- The projection `X ⟶ X_i` is a morphism over `X₀`. -/
 theorem projection_comp_toFixedStage (i : D.LaterIndex) :
     D.projection i ≫ D.toFixedStage i = D.limitToFixedStage :=
   pullback.lift_fst _ _ _
 
-/-- The transition morphism from a stage to itself is the identity. -/
+/-- The transition morphism `X_i ⟶ X_i` is the identity. -/
 theorem transition_refl (i : D.LaterIndex) :
     D.transition (le_refl i.1) = 𝟙 (D.schemeAt i) := by
   apply pullback.hom_ext <;> simp [transition]
 
-/-- The transition morphisms compose: `f_{kj} ≫ f_{ji} = f_{ki}`. -/
+/-- The transition morphisms compose. -/
 theorem transition_comp_transition {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (hjk : j.1 ≤ k.1) :
     D.transition hjk ≫ D.transition hij = D.transition (hij.trans hjk) := by
   apply pullback.hom_ext
@@ -357,8 +357,7 @@ theorem transition_comp_transition {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (h
     exact congrArg (fun m ↦ pullback.snd D.X₀.hom (D.baseMap k) ≫ D.descent.system.map m)
       (Subsingleton.elim _ _)
 
-/-- The projections from the limit are compatible with the transition morphisms:
-`fⱼ ≫ f_{ji} = fᵢ`. -/
+/-- The projections from `X` commute with the transition morphisms. -/
 theorem projection_comp_transition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
     D.projection j ≫ D.transition h = D.projection i := by
   apply pullback.hom_ext
@@ -367,11 +366,11 @@ theorem projection_comp_transition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
     exact congrArg (fun m ↦ pullback.snd D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base))
       ≫ m) (D.descent.limitCone.w (homOfLE h).op)
 
-/-- The fixed stage is a stage at or beyond itself. -/
+/-- There is an index `i ≥ 0`. -/
 theorem nonempty_laterIndex : Nonempty D.LaterIndex :=
   ⟨⟨D.descent.base, le_refl _⟩⟩
 
-/-- The stages at or beyond the fixed stage are directed. -/
+/-- The indices `i ≥ 0` are directed. -/
 theorem isDirected_laterIndex : IsDirected D.LaterIndex (· ≤ ·) := by
   constructor
   intro i j
@@ -382,8 +381,7 @@ theorem isDirected_laterIndex : IsDirected D.LaterIndex (· ≤ ·) := by
 
 variable (K₀ L₀ : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.left.toRingedSpace)))
 
-/-- The transition map from `Hom_{D(𝒪_{Xᵢ})}(Lf_{i0}^*K₀, Lf_{i0}^*L₀)` to
-`Hom_{D(𝒪_{Xⱼ})}(Lf_{j0}^*K₀, Lf_{j0}^*L₀)` for `i ≤ j`, given by applying `Lf_{ji}^*`. -/
+/-- The map `Hom(K_i, L_i) → Hom(K_j, L_j)` for `i ≤ j`. -/
 def homTransition {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀) :
@@ -392,8 +390,7 @@ def homTransition {i j : D.LaterIndex} (h : i.1 ≤ j.1)
   DCAG.DerivedPullback.schemeFactorHom (D.transition h) (D.toFixedStage i) (D.toFixedStage j)
     (D.transition_comp_toFixedStage h) K₀ L₀ φ
 
-/-- The comparison map from `Hom_{D(𝒪_{Xᵢ})}(Lf_{i0}^*K₀, Lf_{i0}^*L₀)` to
-`Hom_{D(𝒪_X)}(Lf₀^*K₀, Lf₀^*L₀)`, given by applying `Lfᵢ^*`. -/
+/-- The map `Hom(K_i, L_i) → Hom(K, L)`. -/
 def homComparison (i : D.LaterIndex)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀) :
@@ -402,14 +399,13 @@ def homComparison (i : D.LaterIndex)
   DCAG.DerivedPullback.schemeFactorHom (D.projection i) (D.toFixedStage i) D.limitToFixedStage
     (D.projection_comp_toFixedStage i) K₀ L₀ φ
 
-/-- The transition map of the system of derived morphism sets at a stage to itself is the
-identity. -/
+/-- The map `Hom(K_i, L_i) → Hom(K_i, L_i)` is the identity. -/
 theorem homTransition_refl (i : D.LaterIndex) :
     D.homTransition K₀ L₀ (le_refl i.1) = id :=
   funext fun φ ↦ DCAG.DerivedPullback.schemeFactorHom_id (D.transition_refl i)
     (D.toFixedStage i) (D.transition_comp_toFixedStage (le_refl i.1)) K₀ L₀ φ
 
-/-- The transition maps of the system of derived morphism sets compose. -/
+/-- The maps `Hom(K_i, L_i) → Hom(K_j, L_j)` compose. -/
 theorem homTransition_homTransition {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (hjk : j.1 ≤ k.1)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀) :
@@ -421,8 +417,7 @@ theorem homTransition_homTransition {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (
     (D.transition_comp_toFixedStage (hij.trans hjk)) (D.transition_comp_toFixedStage hjk)
     K₀ L₀ φ
 
-/-- The comparison maps of the system of derived morphism sets are compatible with its transition
-maps, so they define a map out of the colimit over the stages. -/
+/-- The maps `Hom(K_i, L_i) → Hom(K, L)` commute with the maps of the system. -/
 theorem homComparison_homTransition {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀) :
@@ -432,9 +427,8 @@ theorem homComparison_homTransition {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     (D.transition_comp_toFixedStage h) (D.projection_comp_transition h)
     (D.projection_comp_toFixedStage i) (D.projection_comp_toFixedStage j) K₀ L₀ φ
 
-/-- Descent for derived morphism sets: every morphism `Lf₀^*K₀ ⟶ Lf₀^*L₀` is the comparison of a
-morphism at some stage, and two morphisms at a stage with the same comparison agree at some later
-stage. Equivalently `colim_i Hom_{D(𝒪_{Xᵢ})}(Kᵢ, Lᵢ) ⟶ Hom_{D(𝒪_X)}(K, L)` is bijective. -/
+/-- The map `colim Hom(K_i, L_i) → Hom(K, L)` is bijective: every morphism `K ⟶ L` comes from some
+`Hom(K_i, L_i)`, and two morphisms `K_i ⟶ L_i` with the same image agree in some `Hom(K_j, L_j)`. -/
 def HomDescent : Prop :=
   (∀ ψ : (derivedPullback D.limitToFixedStage.toLRSHom.toShHom).obj K₀ ⟶
         (derivedPullback D.limitToFixedStage.toLRSHom.toShHom).obj L₀,
@@ -451,8 +445,7 @@ def HomDescent : Prop :=
 
 /-! ### The system of derived morphism sets as a functor -/
 
-/-- The system `i ↦ Hom_{D(𝒪_{Xᵢ})}(Lf_{i0}^*K₀, Lf_{i0}^*L₀)` of derived morphism sets over the
-stages at or beyond the fixed stage, with transition maps `homTransition`. -/
+/-- The system `i ↦ Hom(K_i, L_i)` as a functor. -/
 def homFunctor : D.LaterIndex ⥤ Type (u + 1) where
   obj i := (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
     (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀
@@ -464,8 +457,7 @@ def homFunctor : D.LaterIndex ⥤ Type (u + 1) where
     ext φ
     exact (D.homTransition_homTransition K₀ L₀ (leOfHom f) (leOfHom g) φ).symm
 
-/-- The cocone on `homFunctor` with vertex `Hom_{D(𝒪_X)}(Lf₀^*K₀, Lf₀^*L₀)` whose leg at a stage
-is the comparison map `homComparison`. -/
+/-- The cocone with vertex `Hom(K, L)` on the system `i ↦ Hom(K_i, L_i)`. -/
 def homCocone : Cocone (D.homFunctor K₀ L₀) where
   pt := (derivedPullback D.limitToFixedStage.toLRSHom.toShHom).obj K₀ ⟶
     (derivedPullback D.limitToFixedStage.toLRSHom.toShHom).obj L₀
@@ -477,8 +469,8 @@ def homCocone : Cocone (D.homFunctor K₀ L₀) where
 
 /-! ### Restriction to a quasi-compact open of the fixed stage -/
 
-/-- The relative descent situation restricted to a quasi-compact open `U₀ ⊆ X₀`. The inverse system
-and its limit are unchanged, and `U₀ ⟶ S₀` is again flat of finite presentation. -/
+/-- The relative descent situation of a quasi-compact open `U₀` of `X₀`, over the same system
+`(S_i)`. -/
 def restrict (U₀ : D.X₀.left.Opens) (hU₀ : IsCompact (U₀ : Set D.X₀.left)) :
     RelativeDescentSituation.{v, u} I where
   descent := D.descent
@@ -500,36 +492,34 @@ attribute [local implicit_reducible] restrict
 
 variable (U₀ : D.X₀.left.Opens) (hU₀ : IsCompact (U₀ : Set D.X₀.left))
 
-/-- The canonical morphism `Uᵢ = Sᵢ ×_{S₀} U₀ ⟶ Xᵢ = Sᵢ ×_{S₀} X₀`, the base change of the
-inclusion `U₀ ⟶ X₀` along `f_{i0}`. -/
+/-- The morphism `U_i = S_i ×_{S₀} U₀ ⟶ X_i`. -/
 def restrictToAmbient (i : D.LaterIndex) :
     (D.restrict U₀ hU₀).schemeAt i ⟶ D.schemeAt i :=
   (pullbackRightPullbackFstIso D.X₀.hom (D.baseMap i) U₀.ι).inv ≫
     pullback.snd U₀.ι (D.toFixedStage i)
 
-/-- The stage of the restricted situation is an open subscheme of the corresponding stage. -/
+/-- The morphism `U_i ⟶ X_i` is an open immersion. -/
 instance isOpenImmersion_restrictToAmbient (i : D.LaterIndex) :
-    IsOpenImmersion (D.restrictToAmbient U₀ hU₀ i) := by
-  change IsOpenImmersion ((pullbackRightPullbackFstIso D.X₀.hom (D.baseMap i) U₀.ι).inv ≫
-    pullback.snd U₀.ι (D.toFixedStage i))
-  infer_instance
+    IsOpenImmersion (D.restrictToAmbient U₀ hU₀ i) :=
+  inferInstanceAs (IsOpenImmersion ((pullbackRightPullbackFstIso D.X₀.hom (D.baseMap i) U₀.ι).inv ≫
+    pullback.snd U₀.ι (D.toFixedStage i)))
 
-/-- The inclusion `Uᵢ ⟶ Xᵢ` lies over the inclusion `U₀ ⟶ X₀`. -/
+/-- The morphism `U_i ⟶ X_i` lies over `U₀ ⟶ X₀`. -/
 theorem restrictToAmbient_comp_toFixedStage (i : D.LaterIndex) :
     D.restrictToAmbient U₀ hU₀ i ≫ D.toFixedStage i =
       (D.restrict U₀ hU₀).toFixedStage i ≫ U₀.ι :=
   (Category.assoc _ _ _).trans
     (pullbackRightPullbackFstIso_inv_snd_fst D.X₀.hom (D.baseMap i) U₀.ι)
 
-/-- The inclusion `Uᵢ ⟶ Xᵢ` is a morphism over `Sᵢ`. -/
+/-- The morphism `U_i ⟶ X_i` is a morphism over `S_i`. -/
 theorem restrictToAmbient_comp_snd (i : D.LaterIndex) :
     D.restrictToAmbient U₀ hU₀ i ≫ pullback.snd D.X₀.hom (D.baseMap i) =
       pullback.snd (U₀.ι ≫ D.X₀.hom) (D.baseMap i) :=
   (Category.assoc _ _ _).trans
     (pullbackRightPullbackFstIso_inv_snd_snd D.X₀.hom (D.baseMap i) U₀.ι)
 
-/-- The base change of an open inclusion `U ⟶ X` along `pullback.fst f g` has range the preimage
-of `U`. -/
+/-- The base change of the inclusion of an open `U` of `X` along `X ×_S Y ⟶ X` has the preimage of
+`U` as its range. -/
 private theorem opensRange_pullbackRightPullbackFstIso_inv_comp_snd {S X Y : Scheme.{u}}
     (f : X ⟶ S) (g : Y ⟶ S) (U : X.Opens) :
     ((pullbackRightPullbackFstIso f g U.ι).inv ≫ pullback.snd U.ι (pullback.fst f g)).opensRange =
@@ -538,33 +528,31 @@ private theorem opensRange_pullbackRightPullbackFstIso_inv_comp_snd {S X Y : Sch
     (pullback.snd U.ι (pullback.fst f g))
   rwa [Scheme.Hom.opensRange_pullbackSnd, Scheme.Opens.opensRange_ι] at h
 
-/-- The stage of the restricted situation is the preimage of `U₀` in `Xᵢ`. -/
+/-- The range of `U_i ⟶ X_i` is the preimage of `U₀`. -/
 theorem opensRange_restrictToAmbient (i : D.LaterIndex) :
     (D.restrictToAmbient U₀ hU₀ i).opensRange = D.toFixedStage i ⁻¹ᵁ U₀ :=
   opensRange_pullbackRightPullbackFstIso_inv_comp_snd D.X₀.hom (D.baseMap i) U₀
 
-/-- The canonical morphism `U = S ×_{S₀} U₀ ⟶ X = S ×_{S₀} X₀`, the base change of the inclusion
-`U₀ ⟶ X₀` along `f₀`. -/
+/-- The morphism `U = S ×_{S₀} U₀ ⟶ X`. -/
 def restrictToAmbientLimit : (D.restrict U₀ hU₀).limitScheme ⟶ D.limitScheme :=
   (pullbackRightPullbackFstIso D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base)) U₀.ι).inv ≫
     pullback.snd U₀.ι D.limitToFixedStage
 
-/-- The limit of the restricted situation is an open subscheme of the limit. -/
+/-- The morphism `U ⟶ X` is an open immersion. -/
 instance isOpenImmersion_restrictToAmbientLimit :
-    IsOpenImmersion (D.restrictToAmbientLimit U₀ hU₀) := by
-  change IsOpenImmersion ((pullbackRightPullbackFstIso D.X₀.hom
+    IsOpenImmersion (D.restrictToAmbientLimit U₀ hU₀) :=
+  inferInstanceAs (IsOpenImmersion ((pullbackRightPullbackFstIso D.X₀.hom
       (D.descent.limitCone.π.app (op D.descent.base)) U₀.ι).inv ≫
-    pullback.snd U₀.ι D.limitToFixedStage)
-  infer_instance
+    pullback.snd U₀.ι D.limitToFixedStage))
 
-/-- The inclusion `U ⟶ X` lies over the inclusion `U₀ ⟶ X₀`. -/
+/-- The morphism `U ⟶ X` lies over `U₀ ⟶ X₀`. -/
 theorem restrictToAmbientLimit_comp_limitToFixedStage :
     D.restrictToAmbientLimit U₀ hU₀ ≫ D.limitToFixedStage =
       (D.restrict U₀ hU₀).limitToFixedStage ≫ U₀.ι :=
   (Category.assoc _ _ _).trans (pullbackRightPullbackFstIso_inv_snd_fst D.X₀.hom
     (D.descent.limitCone.π.app (op D.descent.base)) U₀.ι)
 
-/-- The inclusion `U ⟶ X` is a morphism over `S`. -/
+/-- The morphism `U ⟶ X` is a morphism over `S`. -/
 theorem restrictToAmbientLimit_comp_snd :
     D.restrictToAmbientLimit U₀ hU₀ ≫
         pullback.snd D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base)) =
@@ -572,13 +560,13 @@ theorem restrictToAmbientLimit_comp_snd :
   (Category.assoc _ _ _).trans (pullbackRightPullbackFstIso_inv_snd_snd D.X₀.hom
     (D.descent.limitCone.π.app (op D.descent.base)) U₀.ι)
 
-/-- The limit of the restricted situation is the preimage of `U₀` in `X`. -/
+/-- The range of `U ⟶ X` is the preimage of `U₀`. -/
 theorem opensRange_restrictToAmbientLimit :
     (D.restrictToAmbientLimit U₀ hU₀).opensRange = D.limitToFixedStage ⁻¹ᵁ U₀ :=
   opensRange_pullbackRightPullbackFstIso_inv_comp_snd D.X₀.hom
     (D.descent.limitCone.π.app (op D.descent.base)) U₀
 
-/-- The inclusions `Uᵢ ⟶ Xᵢ` are compatible with the transition morphisms. -/
+/-- The morphisms `U_i ⟶ X_i` commute with the transition morphisms. -/
 theorem restrictToAmbient_transition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
     (D.restrict U₀ hU₀).transition h ≫ D.restrictToAmbient U₀ hU₀ i =
       D.restrictToAmbient U₀ hU₀ j ≫ D.transition h := by
@@ -593,7 +581,7 @@ theorem restrictToAmbient_transition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
       ← Category.assoc, D.restrictToAmbient_comp_snd U₀ hU₀ j]
     exact pullback.lift_snd _ _ _
 
-/-- The inclusions `Uᵢ ⟶ Xᵢ` and `U ⟶ X` are compatible with the projections from the limit. -/
+/-- The morphisms `U_i ⟶ X_i` and `U ⟶ X` commute with the projections. -/
 theorem restrictToAmbient_projection (i : D.LaterIndex) :
     (D.restrict U₀ hU₀).projection i ≫ D.restrictToAmbient U₀ hU₀ i =
       D.restrictToAmbientLimit U₀ hU₀ ≫ D.projection i := by
@@ -611,9 +599,7 @@ theorem restrictToAmbient_projection (i : D.LaterIndex) :
 
 /-! ### Base change of the derived pullbacks of the restricted situation -/
 
-/-- Restriction to `Uᵢ` on derived morphism sets, from `Hom_{D(𝒪_{Xᵢ})}(Lf_{i0}^*K₀, Lf_{i0}^*L₀)`
-to `Hom_{D(𝒪_{Uᵢ})}(Lf_{i0}^*(K₀|_{U₀}), Lf_{i0}^*(L₀|_{U₀}))`: apply the derived pullback along
-`Uᵢ ⟶ Xᵢ` and transport along `restrictDerivedPullbackIso`. -/
+/-- The restriction `Hom(K_i, L_i) → Hom(K_i|_{U_i}, L_i|_{U_i})`. -/
 def homRestrictToOpen (i : D.LaterIndex)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀) :
@@ -625,9 +611,7 @@ def homRestrictToOpen (i : D.LaterIndex)
     ((D.restrict U₀ hU₀).toFixedStage i) U₀.ι (D.restrictToAmbient_comp_toFixedStage U₀ hU₀ i)
     K₀ L₀ φ
 
-/-- Restriction to `U` on derived morphism sets,
-`Hom_{D(𝒪_X)}(Lf₀^*K₀, Lf₀^*L₀) ⟶ Hom_{D(𝒪_U)}(Lf₀^*(K₀|_{U₀}), Lf₀^*(L₀|_{U₀}))`: apply the
-derived pullback along `U ⟶ X` and transport along `restrictDerivedPullbackLimitIso`. -/
+/-- The restriction `Hom(K, L) → Hom(K|_U, L|_U)`. -/
 def homRestrictToOpenLimit
     (φ : (derivedPullback D.limitToFixedStage.toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback D.limitToFixedStage.toLRSHom.toShHom).obj L₀) :
@@ -639,8 +623,7 @@ def homRestrictToOpenLimit
     D.limitToFixedStage (D.restrict U₀ hU₀).limitToFixedStage U₀.ι
     (D.restrictToAmbientLimit_comp_limitToFixedStage U₀ hU₀) K₀ L₀ φ
 
-/-- Restriction to `U₀` is a map of systems of derived morphism sets. It commutes with the
-transition maps of the ambient situation and of the restricted one. -/
+/-- The restriction to `U₀` commutes with the maps of the systems. -/
 theorem homTransition_homRestrictToOpen {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀) :
@@ -657,8 +640,7 @@ theorem homTransition_homRestrictToOpen {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     ((D.restrict U₀ hU₀).transition_comp_toFixedStage h) (D.transition_comp_toFixedStage h)
     (D.restrictToAmbient_transition U₀ hU₀ h) K₀ L₀ φ
 
-/-- Restriction to `U₀` is a map of cocones on the systems of derived morphism sets. It commutes
-with the comparison maps to the limit of the ambient situation and of the restricted one. -/
+/-- The restriction to `U₀` commutes with the maps to `Hom(K, L)` and `Hom(K|_U, L|_U)`. -/
 theorem homComparison_homRestrictToOpen (i : D.LaterIndex)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀) :
@@ -675,9 +657,8 @@ theorem homComparison_homRestrictToOpen (i : D.LaterIndex)
     ((D.restrict U₀ hU₀).projection_comp_toFixedStage i) (D.projection_comp_toFixedStage i)
     (D.restrictToAmbient_projection U₀ hU₀ i) K₀ L₀ φ
 
-/-- `HomDescent` for the restriction to a quasi-compact open `U₀ ⊆ X₀`, as a predicate on `U₀`: the
-morphism sets between the derived pullbacks of `K₀|_{U₀}` and `L₀|_{U₀}` over the stages at or
-beyond the fixed stage have colimit the morphism set over `U`. -/
+/-- The property `HomDescent` for the restrictions of `K₀` and `L₀` to a quasi-compact open `U₀` of
+`X₀`. -/
 def RestrictHomDescent : Prop :=
   (D.restrict U₀ hU₀).HomDescent ((derivedPullback U₀.ι.toLRSHom.toShHom).obj K₀)
     ((derivedPullback U₀.ι.toLRSHom.toShHom).obj L₀)

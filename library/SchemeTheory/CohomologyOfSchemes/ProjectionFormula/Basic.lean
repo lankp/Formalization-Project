@@ -2,130 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectionFormula/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Tensor
 public import Preliminaries.Categories.Adjunction.ProjectionFormulaMap
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackTensorComparisonIso
-public import Preliminaries.SheavesOnSpaces.PullbackTensor.GradedAlgebra
 public import Preliminaries.SheavesOfModules.ClosedPushforward.Basic
+public import Preliminaries.SheavesOnSpaces.PullbackTensor.GradedAlgebra
 
 /-!
 # The projection formula for a closed immersion
 
-For a morphism of ringed spaces `f : Z ⟶ X` there is a canonical morphism
-
-`f_* 𝒢 ⊗_{𝒪_X} ℋ ⟶ f_*(𝒢 ⊗_{𝒪_Z} f^* ℋ)`,
-
-the adjoint transpose of the pullback tensor comparison of [Stacks, Tag 01CD] followed by the
-counit of `f^* ⊣ f_*` in the first factor.  This file constructs that morphism for an arbitrary
-morphism of ringed spaces, records its naturality in both arguments and its compatibility with
-the tensorized unit, and proves that it is an isomorphism when `f` is a closed quotient morphism
-— a homeomorphism onto a closed subset whose comorphism of structure sheaves is surjective, in
-particular a closed immersion of schemes.
+Let `f : Z ⟶ X` be a morphism of ringed spaces, `𝒢` a module on `Z` and `ℋ` a module on `X`.  There
+is a canonical morphism `f_* 𝒢 ⊗ ℋ ⟶ f_*(𝒢 ⊗ f^* ℋ)`.  It is an isomorphism if `f` is a
+homeomorphism onto a closed subset with surjective comorphism of structure sheaves, in particular
+for a closed immersion of schemes.
 
 ## Main definitions
 
-* `CategoryTheory.adjunctionTensorMap`: the canonical map in the abstract setting
-  of an adjunction together with a tensor bifunctor upstairs and downstairs and a comparison
-  between them.  Its two naturality statements are proved here once and for all.
-* `DCAG.AffineProjectionFormula.projectionFormulaMap`: the canonical map above, for an
-  arbitrary morphism of ringed spaces.
-* `DCAG.AffineProjectionFormula.projectionFormulaIso`: that map as an isomorphism for a closed
-  quotient morphism of ringed spaces.
-* `DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso`: the same for a closed
-  immersion of schemes.
+* `CategoryTheory.adjunctionTensorMap`: the canonical morphism for an adjunction between categories
+  with bifunctors.
+* `DCAG.AffineProjectionFormula.projectionFormulaMap`: the canonical morphism for a morphism of
+  ringed spaces.
+* `DCAG.AffineProjectionFormula.projectionFormulaIso`,
+  `DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso`: the isomorphisms.
 
 ## Main results
 
-* `DCAG.AffineProjectionFormula.projectionFormulaMap_natural` and
-  `projectionFormulaMap_natural_unit`: naturality in both module arguments, and the
-  identification of the tensorized unit followed by the projection-formula map with the adjoint
-  transpose of the pullback tensor comparison.
-* `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap`: **the projection formula for a
-  closed quotient morphism.**
-* `DCAG.AffineProjectionFormula.smul_tensorSheaf_eq_zero`: a section of the structure sheaf
-  which annihilates a module annihilates every tensor product with it on the left.
-
-## The argument
-
-Writing the canonical map through the unit, `adj.homEquiv φ = η ≫ f_*φ`, it becomes the composite
-
-`f_*𝒢 ⊗ ℋ --η--> f_* f^*(f_*𝒢 ⊗ ℋ) --f_*(comparison)--> f_*(f^*f_*𝒢 ⊗ f^*ℋ)
-   --f_*(ε ⊗ 1)--> f_*(𝒢 ⊗ f^*ℋ)`
-
-and each of the three factors is invertible for a closed quotient morphism:
-
-* the comparison is [Stacks, Tag 01CD], unconditionally
-  (`DCAG.RingedSpace.comparisonNatTrans_app_isIso`);
-* the counit `ε : f^*f_*𝒢 ⟶ 𝒢` is invertible because `f_*` is fully faithful, which is the
-  full-faithfulness half of [Stacks, Tag 08KS], proved for a closed quotient morphism as
-  `ClosedQuotientMorphismOfRingedSpaces.fullyFaithfulModulePushforward`;
-* the unit at `f_*𝒢 ⊗ ℋ` is invertible because that module lies in the essential image of `f_*`,
-  which by the essential-image half of [Stacks, Tag 08KS] is the condition that the kernel ideal
-  `ℐ = ker f^♯` annihilate it.  It does: `ℐ` annihilates `f_*𝒢`, whose scalars act through
-  `f^♯`, and a scalar annihilating one factor of a tensor product annihilates the product.
-
-So **no affine-local computation and no stalkwise argument is needed** for a closed immersion.
-The last point is the only new mathematics, and it is proved stalkwise: a section is determined
-by its germs (`DCAG.RingedSpace.section_ext_grpGerm`), the germ of a scalar multiple is the
-multiple of the germs (`DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule_germ_smul`), and
-  the stalk of a tensor product
-is the tensor product of the stalks (`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso`,
-  [Stacks, Tag 01CB]), where a
-scalar killing the left factor kills every pure tensor.
-
-## Implementation notes
-
-The generality here is a *closed* quotient morphism, not an affine morphism.  [Stacks, Tag 0FZE]
-states the formula for an affine morphism `h : T ⟶ S` and quasi-coherent modules,
-`h_*𝒢 ⊗_{𝒪_S} ℋ = h_*(𝒢 ⊗_{𝒪_T} h^*ℋ)`, and its proof is the translation into algebra over an
-affine open of the target.  No declaration here is tagged `0FZE`: what is proved is a special
-case of it, and the hypothesis `IsClosedImmersion` is not a hypothesis of the source statement.
-
-That route needs the identification of the tensor product of two quasi-coherent modules on an
-affine scheme with the tilde of the tensor product of their global sections ([Stacks, Tag 01I8]),
-and it is available: Tag 01I8 is `AlgebraicGeometry.tildeTensorIso`, together with
-`AlgebraicGeometry.tildeTensorIso_hom_tmul` and `AlgebraicGeometry.tildeTensorIso_natural`;
-`AlgebraicGeometry.isQuasicoherentTensorSectionsIso` packages it as
-`Γ(Spec R, F ⊗ G) ≅ Γ(Spec R, F) ⊗_R Γ(Spec R, G)` for quasi-coherent `F` and `G`, which is the
-form an affine-local argument consumes.  The locality steps exist as well:
-`DCAG.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_restrict` reduces invertibility of a
-morphism of `Scheme.Modules` to an open covering, and
-`DCAG.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_moduleSpecΓ` reduces it,
-on an affine scheme and for quasi-coherent modules, to global sections.  The algebra identity
-the source means by "translating into algebra" is Mathlib's
-`TensorProduct.AlgebraTensorModule.cancelBaseChange`, already wrapped as an isomorphism of
-`ModuleCat` by `CochainComplex.KFlat.ScalarBaseChange.projectionFormulaIso`.
-
-What `0FZE` still needs is therefore neither of those, and it is *not* a strengthening of the
-argument above.  For a general affine morphism the counit `ε : f^*f_*𝒢 ⟶ 𝒢` is **not**
-invertible: `isIso_counit_app` asks for `f_*` to be full and faithful, and that is exactly what
-[Stacks, Tag 08KS] characterises for the closed case, while a finite morphism is affine and is
-not a closed immersion.  So the three-factor argument does not generalise.
-
-The ingredients of an affine-local proof are all present.  Besides the two reductions above,
-`DCAG.AlgebraicGeometry.AffinePushforward.restrictPushforwardIso` restricts a direct image to
-an open of the target, `DCAG.SheafOfModules.TensorOver.tensorOverIso` restricts a tensor
-product, and `pushforward_isQuasicoherent_of_isAffineHom` in the same file as the first keeps
-quasi-coherence along an affine morphism.  What no declaration in this repository supplies is
-the compatibility of `projectionFormulaMap` *itself* with those restrictions, and the
-identification, over an affine open of the target, of its effect on global sections with the
-algebra isomorphism above — "the canonical map restricts to the canonical map" lemmas, of which
-this map has none.  That, and not Tag 01I8, is the residue of `0FZE`.
-
-The statements below use the canonical tensor product
-`DCAG.SheafOfModules.Tensor.sheafTensor`, uncurried when a morphism of the product category
-is required. Its objectwise and bifunctor applications need no intervening comparison.
+* `DCAG.AffineProjectionFormula.projectionFormulaMap_natural`: the canonical morphism is natural in
+  both modules.
+* `DCAG.AffineProjectionFormula.isIso_projectionFormulaMap`: it is an isomorphism for a closed
+  immersion.
 
 ## References
 
-* [Stacks Project, Tag 0FZE](https://stacks.math.columbia.edu/tag/0FZE)
-* [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
 * [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
-* [Stacks Project, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
+* [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
 -/
 
 @[expose] public noncomputable section
@@ -151,15 +64,6 @@ section Counit
 
 variable {C : Type*} {D : Type*} [Category C] [Category D] {L : C ⥤ D} {R : D ⥤ C}
 
-/-- For an adjunction `L ⊣ R` with `R` fully faithful, every component of the counit is an
-isomorphism.  The unit at `R.obj Y` is invertible, the right triangle exhibits `R.map (ε.app Y)`
-as its inverse, and a fully faithful functor reflects isomorphisms. -/
-lemma isIso_counit_app (adj : L ⊣ R) [R.Full] [R.Faithful] (Y : D) :
-    IsIso (adj.counit.app Y) :=
-  have : IsIso (R.map (adj.counit.app Y)) :=
-    isIso_of_hom_comp_eq_id _ (adj.right_triangle_components Y)
-  isIso_of_reflects_iso _ R
-
 end Counit
 
 /-! ### The canonical map, abstractly
@@ -182,11 +86,8 @@ section Annihilator
 
 variable {X : AlgebraicGeometry.RingedSpace.{u, u}}
 
-/-- If a section `a` of the structure sheaf over `U` annihilates every section of `M` over every
-open contained in `U`, then its germ at a point of `U` annihilates the whole stalk of `M`.  Every
-stalk element is a germ, and after restricting both representatives to a common open the claim is
-the characterisation `DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule_germ_smul` of the
-  stalk module structure. -/
+/-- If a section `a` of the structure sheaf over `U` annihilates the sections of `M` over every open
+contained in `U`, then its germ at a point of `U` annihilates the stalk of `M`. -/
 lemma ringGerm_smul_eq_zero (M : SheafOfModules.{u} (structureSheafRing X))
     (U : Opens X.carrier) (a : X.presheaf.obj (op U)) (p : X.carrier) (hp : p ∈ U)
     (hM : ∀ (V : Opens X.carrier) (hVU : V ≤ U) (m : M.val.obj (op V)),
@@ -216,9 +117,8 @@ lemma ringGerm_smul_eq_zero (M : SheafOfModules.{u} (structureSheafRing X))
   rw [e1, e2] at h3
   exact h3
 
-/-- A section of the structure sheaf annihilating the left factor annihilates the tensor product.
-A section is determined by its germs, the germ of a scalar multiple is the multiple of the germs,
-and on the stalk the tensor product of the stalks is killed because its left factor is. -/
+/-- A section of the structure sheaf which annihilates the left factor annihilates the tensor
+product. -/
 lemma smul_tensorSheaf_eq_zero (M N : SheafOfModules.{u} (structureSheafRing X))
     (U : Opens X.carrier) (a : X.presheaf.obj (op U))
     (hM : ∀ (V : Opens X.carrier) (hVU : V ≤ U) (m : M.val.obj (op V)),
@@ -251,9 +151,7 @@ section Map
 
 variable {Z X : AlgebraicGeometry.RingedSpace.{u, u}} (f : Z ⟶ X)
 
-/-- **The canonical projection-formula map** `f_*𝒢 ⊗_{𝒪_X} ℋ ⟶ f_*(𝒢 ⊗_{𝒪_Z} f^*ℋ)` for an
-arbitrary morphism of ringed spaces: the adjoint transpose of the pullback tensor comparison of
-[Stacks, Tag 01CD] followed by the counit of `f^* ⊣ f_*` in the first factor. -/
+/-- The canonical morphism `f_* 𝒢 ⊗ ℋ ⟶ f_*(𝒢 ⊗ f^* ℋ)` of a morphism of ringed spaces. -/
 def projectionFormulaMap (G : SheafOfModules.{u} (structureRingSheaf Z))
     (H : SheafOfModules.{u} (structureRingSheaf X)) :
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf))).obj
@@ -267,7 +165,7 @@ def projectionFormulaMap (G : SheafOfModules.{u} (structureRingSheaf Z))
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)))
     (comparisonNatTrans f) G H
 
-/-- The projection-formula map, written through the unit of `f^* ⊣ f_*`. -/
+/-- The canonical morphism in terms of the unit of `f^* ⊣ f_*`. -/
 lemma projectionFormulaMap_eq_unit_comp (G : SheafOfModules.{u} (structureRingSheaf Z))
     (H : SheafOfModules.{u} (structureRingSheaf X)) :
     projectionFormulaMap f G H =
@@ -282,7 +180,7 @@ lemma projectionFormulaMap_eq_unit_comp (G : SheafOfModules.{u} (structureRingSh
               ((pullbackAdjunction f).counit.app G ×ₘ 𝟙 ((pullbackFunctor f).obj H))) :=
   adjunctionTensorMap_eq_unit_comp _ _ _ _ G H
 
-/-- The projection-formula map is natural in both module arguments. -/
+/-- The canonical morphism is natural in both modules. -/
 @[reassoc]
 lemma projectionFormulaMap_natural {G G' : SheafOfModules.{u} (structureRingSheaf Z)}
     {H H' : SheafOfModules.{u} (structureRingSheaf X)} (g : G ⟶ G') (k : H ⟶ H') :
@@ -296,8 +194,9 @@ lemma projectionFormulaMap_natural {G G' : SheafOfModules.{u} (structureRingShea
               (g ×ₘ (pullbackFunctor f).map k)) :=
   adjunctionTensorMap_natural _ _ _ _ g k
 
-/-- Tensoring the unit of `f^* ⊣ f_*` and then applying the projection-formula map is the adjoint
-transpose of the pullback tensor comparison. -/
+/-- The unit of `f^* ⊣ f_*` tensored with `ℋ`, followed by the canonical morphism, is adjoint to the
+comparison of the inverse image of a tensor product with the tensor product of the inverse images.
+-/
 lemma projectionFormulaMap_natural_unit (F H : SheafOfModules.{u} (structureRingSheaf X)) :
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf))).map
         ((pullbackAdjunction f).unit.app F ×ₘ 𝟙 H) ≫
@@ -313,10 +212,7 @@ section ClosedQuotient
 
 variable (S : ClosedQuotientMorphismOfRingedSpaces.{u})
 
-/-- The unit of `f^* ⊣ f_*` at `f_*𝒢 ⊗ ℋ` is an isomorphism: by the essential-image half of
-[Stacks, Tag 08KS] it suffices that the kernel ideal annihilate `f_*𝒢 ⊗ ℋ`, and it does because
-it annihilates the left factor — the scalars of `f_*𝒢` act through `f^♯`, which is the forward
-half of the same tag. -/
+/-- The unit of `f^* ⊣ f_*` at `f_* 𝒢 ⊗ ℋ` is an isomorphism. -/
 theorem isIso_unit_app_tensorSheaf (G : SheafOfModules.{u} (structureRingSheaf S.Z))
     (H : SheafOfModules.{u} (structureRingSheaf S.X)) :
     IsIso ((pullbackAdjunction S.i).unit.app
@@ -334,11 +230,7 @@ theorem isIso_unit_app_tensorSheaf (G : SheafOfModules.{u} (structureRingSheaf S
   exact smul_tensorSheaf_eq_zero ((pushforwardFunctor S.i).obj G) H U a
     (fun V hVU m => hpush V _ (S.map_mem_kernelIdeal (homOfLE hVU).op a ha) m) m
 
-/-- **The projection formula for a closed quotient morphism of ringed spaces.**  The canonical
-map `f_*𝒢 ⊗_{𝒪_X} ℋ ⟶ f_*(𝒢 ⊗_{𝒪_Z} f^*ℋ)` is an isomorphism.
-
-This is a special case of [Stacks, Tag 0FZE], whose hypothesis is that `f` be affine and the two
-modules quasi-coherent; no quasi-coherence is needed here. -/
+/-- The canonical morphism `f_* 𝒢 ⊗ ℋ ⟶ f_*(𝒢 ⊗ f^* ℋ)` is an isomorphism. -/
 theorem isIso_projectionFormulaMap (G : SheafOfModules.{u} (structureRingSheaf S.Z))
     (H : SheafOfModules.{u} (structureRingSheaf S.X)) :
     IsIso (projectionFormulaMap S.i G H) := by
@@ -346,7 +238,7 @@ theorem isIso_projectionFormulaMap (G : SheafOfModules.{u} (structureRingSheaf S
   let : (pushforwardFunctor S.i).Faithful := S.faithful_modulePushforward
   have hunit := isIso_unit_app_tensorSheaf S G H
   have hcounit : IsIso ((pullbackAdjunction S.i).counit.app G) :=
-    isIso_counit_app (pullbackAdjunction S.i) G
+    inferInstance
   have hprod : IsIso ((pullbackAdjunction S.i).counit.app G ×ₘ
       𝟙 ((pullbackFunctor S.i).obj H)) :=
     ((asIso ((pullbackAdjunction S.i).counit.app G)).prod
@@ -354,8 +246,7 @@ theorem isIso_projectionFormulaMap (G : SheafOfModules.{u} (structureRingSheaf S
   rw [projectionFormulaMap_eq_unit_comp]
   infer_instance
 
-/-- **The projection formula for a closed quotient morphism of ringed spaces**, as an
-isomorphism. -/
+/-- The isomorphism `f_* 𝒢 ⊗ ℋ ≅ f_*(𝒢 ⊗ f^* ℋ)`. -/
 def projectionFormulaIso (G : SheafOfModules.{u} (structureRingSheaf S.Z))
     (H : SheafOfModules.{u} (structureRingSheaf S.X)) :
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} S.X.sheaf))).obj
@@ -367,8 +258,7 @@ def projectionFormulaIso (G : SheafOfModules.{u} (structureRingSheaf S.Z))
   haveI := isIso_projectionFormulaMap S G H
   asIso (projectionFormulaMap S.i G H)
 
-/-- The forward map of the projection-formula isomorphism is the canonical adjoint transpose,
-rather than an unspecified isomorphism of objects. -/
+/-- The morphism of `projectionFormulaIso` is `projectionFormulaMap`. -/
 @[simp]
 lemma projectionFormulaIso_hom (G : SheafOfModules.{u} (structureRingSheaf S.Z))
     (H : SheafOfModules.{u} (structureRingSheaf S.X)) :
@@ -382,12 +272,7 @@ section Scheme
 
 variable {Z X : Scheme.{u}} (i : Z ⟶ X) [AlgebraicGeometry.IsClosedImmersion i]
 
-/-- **The projection formula for a closed immersion of schemes**:
-`i_*𝒢 ⊗_{𝒪_X} ℋ ≅ i_*(𝒢 ⊗_{𝒪_Z} i^*ℋ)`, with no quasi-coherence hypothesis.
-
-This is a special case of [Stacks, Tag 0FZE], which states the formula for an affine morphism and
-quasi-coherent modules; a closed immersion is affine, so this is the instance of that remark at a
-closed immersion. -/
+/-- For a closed immersion of schemes `i : Z ⟶ X`, the isomorphism `i_* 𝒢 ⊗ ℋ ≅ i_*(𝒢 ⊗ i^* ℋ)`. -/
 def closedImmersionProjectionFormulaIso
     (G : SheafOfModules.{u} (structureRingSheaf Z.toRingedSpace))
     (H : SheafOfModules.{u} (structureRingSheaf X.toRingedSpace)) :
@@ -399,8 +284,7 @@ def closedImmersionProjectionFormulaIso
           (G, (pullbackFunctor i.toLRSHom.toShHom).obj H)) :=
   projectionFormulaIso (DCAG.ClosedImmersion.closedQuotientOfClosedImmersion i) G H
 
-/-- The forward map of the closed-immersion projection formula is the canonical adjoint
-transpose. -/
+/-- The morphism of `closedImmersionProjectionFormulaIso` is the canonical one. -/
 @[simp]
 lemma closedImmersionProjectionFormulaIso_hom
     (G : SheafOfModules.{u} (structureRingSheaf Z.toRingedSpace))
@@ -408,7 +292,8 @@ lemma closedImmersionProjectionFormulaIso_hom
     (closedImmersionProjectionFormulaIso i G H).hom =
       projectionFormulaMap i.toLRSHom.toShHom G H := rfl
 
-/-- Compatibility of the closed-immersion projection formula with the tensorized unit. -/
+/-- The isomorphism `closedImmersionProjectionFormulaIso` is compatible with the unit of `i^* ⊣ i_*`
+tensored with `ℋ`. -/
 lemma closedImmersionProjectionFormulaIso_hom_natural_unit
     (F H : SheafOfModules.{u} (structureRingSheaf X.toRingedSpace)) :
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf))).map

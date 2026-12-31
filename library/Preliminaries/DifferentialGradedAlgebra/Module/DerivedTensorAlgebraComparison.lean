@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/DerivedTensorAlgebraComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -14,77 +15,28 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedRestriction
 public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorFunctor
 
 /-!
-# The canonical map from the derived to the plain tensor product of three algebras
+# The base-change map for three differential graded algebras
 
-Let `R` be a ring and let `(A, d)`, `(B, d)` and `(C, d)` be differential graded `R`-algebras.
-Write `(A ⊗_R B)_B` for the differential graded algebra `A ⊗_R B` viewed as a right differential
-graded `B`-module through `b ↦ 1 ⊗ b`, and `{}_B(B ⊗_R C)_C` for `B ⊗_R C` viewed as a
-differential graded `(B, C)`-bimodule, with `B` acting on the left through `b ↦ b ⊗ 1` and `C` on
-the right through `c ↦ 1 ⊗ c`. This file constructs the canonical map
-
-`(A ⊗_R B)_B ⊗_B^𝐋 {}_B(B ⊗_R C)_C ⟶ (A ⊗_R B ⊗_R C)_C`
-
-in `D(C, d)`. It is the comparison of the derived with the plain tensor product — the counit of
-the Kan extension defining `- ⊗_B^𝐋 {}_B(B ⊗_R C)_C` — evaluated at `A ⊗_R B`, followed by the
-identification of the plain relative tensor product
-`(A ⊗_R B)_B ⊗_B {}_B(B ⊗_R C)_C` with `A ⊗_R B ⊗_R C`, which is constructed here as an
-isomorphism of right differential graded `C`-modules.
+Let `R` be a commutative ring and let `(A, d)`, `(B, d)` and `(C, d)` be differential graded
+`R`-algebras. Let `(A ⊗_R B)_B` be the right differential graded `B`-module `A ⊗_R B`, and
+`{}_B(B ⊗_R C)_C` the differential graded `(B, C)`-bimodule `B ⊗_R C`. There is an isomorphism
+`(A ⊗_R B)_B ⊗_B {}_B(B ⊗_R C)_C ≅ (A ⊗_R B ⊗_R C)_C`, `s ⊗ (b ⊗ c) ↦ (s · (1 ⊗ b)) ⊗ c`. With the
+map from the derived to the ordinary tensor product it gives the canonical map
+`(A ⊗_R B)_B ⊗_B^𝐋 {}_B(B ⊗_R C)_C ⟶ (A ⊗_R B ⊗_R C)_C` in `D(C, d)`.
 
 ## Main definitions
 
-* `DifferentialGraded.baseChangeModule` and `DifferentialGraded.baseChangeBimodule`: the two
-  objects `(A ⊗_R B)_B` and `{}_B(B ⊗_R C)_C`.
-* `DifferentialGraded.Bimodule.restrictRight`: a differential graded `(A, S)`-bimodule, restricted
-  on the right along a homomorphism `C → S` of differential graded algebras.
-* `DifferentialGraded.comparisonBilinear`: the balanced bilinear map
-  `(s, b ⊗ c) ↦ (s · (1 ⊗ b)) ⊗ c` underlying the identification, and
-  `DifferentialGraded.comparisonHom`,
-  `DifferentialGraded.comparisonInv`: the two homomorphisms of differential graded `C`-modules it
-  produces.
-* `DifferentialGraded.derivedTensorBaseChangeComparison`: the canonical map in `D(C, d)`.
-
-## Main results
-
-* `DifferentialGraded.tripleTensorIso`: the identification
-  `(A ⊗_R B)_B ⊗_B {}_B(B ⊗_R C)_C = (A ⊗_R B ⊗_R C)_C`, as an isomorphism of right differential
-  graded `C`-modules.
-* `DifferentialGraded.comparisonHom_pure` and
-  `DifferentialGraded.comparisonInvLinear_tmul`: the formulas pinning the two directions of the
-  identification down on pure tensors.
-
-## Implementation notes
-
-*The triple tensor product is nested on the left.* The target is
-`(A ⊗_R B) ⊗_R C`, the tensor product of the differential graded algebra `A ⊗_R B` with `C`;
-viewed as a right `C`-module it is `baseChangeModule (tensorProduct A B) C`, so the same
-construction serves for the source and for the target.
-
-*The forward direction is a definite description.* Tensoring with a bimodule is characterized by
-its universal property (`DifferentialGraded.Bimodule.tensorDGFunctor`), so `comparisonHom` is the
-unique homomorphism out of `(A ⊗_R B)_B ⊗_B {}_B(B ⊗_R C)_C` with the effect on pure tensors
-given by `comparisonHom_pure`. The inverse direction is built directly from the universal pure
-tensors.
-
-*Two spellings of one module.* The underlying module of `tensorProduct A B` is
-`A.grading ᵍ⊗[R] B.grading`, and that of `baseChangeModule A B` is the same type reached through
-the differential graded algebra and module structures. Instance resolution and rewriting do not
-see through the second spelling, so the statements below are given at the first: a homogeneous
-element is passed as an element together with its membership in `tensorProductGrading`, rather
-than as an element of the subtype, and `pureBilinear` is the universal balanced bilinear map read
-at that spelling.
-
-*Universes.* The bimodules used here have the base ring, the algebras and the modules in a single
-universe, so the three algebras are taken at `DifferentialGradedAlgebra.{u, u}`.
+* `DifferentialGraded.baseChangeModule`: the module `(A ⊗_R B)_B`
+* `DifferentialGraded.baseChangeBimodule`: the bimodule `{}_B(B ⊗_R C)_C`
+* `DifferentialGraded.Bimodule.restrictRight`: restriction of a bimodule on the right
+* `DifferentialGraded.tripleTensorIso`: the isomorphism
+  `(A ⊗_R B)_B ⊗_B {}_B(B ⊗_R C)_C ≅ (A ⊗_R B ⊗_R C)_C`
+* `DifferentialGraded.derivedTensorBaseChangeComparison`: the canonical map in `D(C, d)`
 
 ## References
 
 * [Stacks Project, Tag 0BZ4](https://stacks.math.columbia.edu/tag/0BZ4)
 * [Stacks Project, Tag 0BZ2](https://stacks.math.columbia.edu/tag/0BZ2)
-* [Stacks Project, Tag 09LS](https://stacks.math.columbia.edu/tag/09LS)
-* [Stacks Project, Tag 09LM](https://stacks.math.columbia.edu/tag/09LM)
-* [Stacks Project, Tag 065W](https://stacks.math.columbia.edu/tag/065W)
-* [Stacks Project, Tag 0FQJ](https://stacks.math.columbia.edu/tag/0FQJ)
-* [Stacks Project, Tag 0BYX](https://stacks.math.columbia.edu/tag/0BYX)
 -/
 
 @[expose] public noncomputable section
@@ -102,7 +54,7 @@ variable {R : Type u} [CommRing R] (A B : DifferentialGradedAlgebra.{u, u} R)
 theorem tensorProductDifferential_one_tmul (b : B.A) :
     tensorProductDifferential A B (((1 : A.A) ᵍ⊗ₜ[R] b : A.grading ᵍ⊗[R] B.grading)) =
       ((1 : A.A) ᵍ⊗ₜ[R] (B.d b) : A.grading ᵍ⊗[R] B.grading) := by
-  rw [tensorProductDifferential_tmul_aux A B 0 ⟨1, SetLike.one_mem_graded A.grading⟩ b]
+  rw [tensorProductDifferential_tmul_zsmul A B 0 ⟨1, SetLike.one_mem_graded A.grading⟩ b]
   simp [DifferentialGradedAlgebra.d_one A, GradedTensorProduct.tmul]
 
 /-- Multiplying a pure tensor on the right by `1 ⊗ b'` multiplies its right factor by `b'`. -/
@@ -134,8 +86,8 @@ theorem tensorProductGrading_induction (n : ℤ)
     (hgen : ∀ (p q : ℤ) (a : A.A) (b : B.A), a ∈ A.grading p → b ∈ B.grading q → p + q = n →
       motive ((a ᵍ⊗ₜ[R] b : A.grading ᵍ⊗[R] B.grading)))
     (x : A.grading ᵍ⊗[R] B.grading) (hx : x ∈ tensorProductGrading A B n) : motive x := by
-  refine Submodule.span_induction (p := fun z _ => motive z) ?_ h0 (fun x y _ _ => hadd x y)
-    (fun r x _ => hsmul r x) hx
+  refine Submodule.span_induction (p := fun z _ ↦ motive z) ?_ h0 (fun x y _ _ ↦ hadd x y)
+    (fun r x _ ↦ hsmul r x) hx
   rintro z ⟨p, q, a, b, ha, hb, hpq, rfl⟩
   exact hgen p q a b ha hb hpq
 
@@ -150,14 +102,13 @@ right `C`-linear map between their restrictions along a homomorphism `ψ : C →
 def restrictScalarsHomogeneousMap (ψ : C.Hom S) {M N : DifferentialGradedModule.{u, u, u} S}
     {n : ℤ} (f : HomogeneousMap S M N n) :
     HomogeneousMap C (restrictScalars ψ M) (restrictScalars ψ N) n :=
-  ⟨f.1, f.2.1, fun c x => f.2.2 (ψ.toAlgebraHom c) x⟩
+  ⟨f.1, f.2.1, fun c x ↦ f.2.2 (ψ.toAlgebraHom c) x⟩
 
-/-- Restricting the right scalars of a differential graded `(A, S)`-bimodule along a
-homomorphism `ψ : C → S` leaves the left `A`-action untouched and keeps it right linear, so it
-is a differential graded `(A, C)`-bimodule structure on the restricted module. -/
+/-- The left action of `A` on the restriction of an `(A, S)`-bimodule along a homomorphism `C → S`.
+-/
 def restrictScalarsBimoduleStructure (ψ : C.Hom S) {M : DifferentialGradedModule.{u, u, u} S}
     (L : BimoduleStructure A S M) : BimoduleStructure A C (restrictScalars ψ M) :=
-  ⟨L.1, fun n a => by
+  ⟨L.1, fun n a ↦ by
     obtain ⟨g, hg⟩ := L.2 n a
     exact ⟨restrictScalarsHomogeneousMap ψ g, hg⟩⟩
 
@@ -187,8 +138,6 @@ through `c ↦ 1 ⊗ c`. -/
 def baseChangeBimodule : Bimodule B C :=
   Bimodule.restrictRight (tensorIncludeRightHom B C)
     (Bimodule.regular (tensorIncludeLeftHom B C))
-
-/-! ### The identification of the plain tensor product with the triple tensor product -/
 
 /-- Every element of `X ⊗_R Y` is a sum of pure tensors. -/
 theorem gradedTensor_induction {X Y : DifferentialGradedAlgebra.{u, u} R}
@@ -244,7 +193,7 @@ theorem comparisonBilinear_tmul (s : A.grading ᵍ⊗[R] B.grading) (b : B.A) (c
 theorem baseChangeBimodule_leftAction (n q : ℤ) (b : B.grading n)
     (y : (baseChangeBimodule B C).rightModule.grading q) :
     ((show (baseChangeBimodule B C).rightModule.grading (q + n) from
-      ((baseChangeBimodule B C).leftAction.1.action n b).v q (q + n) (by omega) y) :
+      ((baseChangeBimodule B C).leftAction.1.action n b).v q (q + n) (by lia) y) :
         (baseChangeBimodule B C).rightModule.M) =
       (((b : B.A) ᵍ⊗ₜ[R] (1 : C.A)) : B.grading ᵍ⊗[R] C.grading) *
         (show B.grading ᵍ⊗[R] C.grading from (y : (baseChangeBimodule B C).rightModule.M)) :=
@@ -271,10 +220,10 @@ private theorem map_mem_of_tmul_mem {M : Type*} [AddCommGroup M] [Module R M] (P
     (h : ∀ (p q : ℤ) (a : A.A) (b : B.A), a ∈ A.grading p → b ∈ B.grading q → p + q = n →
       f (a ᵍ⊗ₜ[R] b : A.grading ᵍ⊗[R] B.grading) ∈ P)
     (x : A.grading ᵍ⊗[R] B.grading) (hx : x ∈ tensorProductGrading A B n) : f x ∈ P :=
-  tensorProductGrading_induction A B n (motive := fun z => f z ∈ P)
+  tensorProductGrading_induction A B n (motive := fun z ↦ f z ∈ P)
     (by rw [map_zero]; exact P.zero_mem)
-    (fun z w hz hw => by rw [map_add]; exact P.add_mem hz hw)
-    (fun r z hz => by rw [map_smul]; exact P.smul_mem r hz) h x hx
+    (fun z w hz hw ↦ by rw [map_add]; exact P.add_mem hz hw)
+    (fun r z hz ↦ by rw [map_smul]; exact P.smul_mem r hz) h x hx
 
 /-- The comparison bilinear map adds degrees. -/
 theorem comparisonBilinear_mem_grading (p q : ℤ) (x : A.grading ᵍ⊗[R] B.grading)
@@ -286,7 +235,7 @@ theorem comparisonBilinear_mem_grading (p q : ℤ) (x : A.grading ᵍ⊗[R] B.gr
   rw [comparisonBilinear_tmul]
   have h2 := tmul_mem_total (tensorProduct A B) C (p + i) j _ c
     (mul_one_tmul_mem_grading A B p i x hx b hb) hc
-  rwa [show p + i + j = p + q by omega] at h2
+  rwa [show p + i + j = p + q by lia] at h2
 
 /-- The differential of the tensor product algebra is the signed tensor differential. -/
 theorem tensorProduct_d_apply {X Y : DifferentialGradedAlgebra.{u, u} R}
@@ -314,8 +263,8 @@ theorem comparisonBilinear_d (p : ℤ) (x : A.grading ᵍ⊗[R] B.grading)
       have h1b := one_tmul_mem_grading A B i (b : B.A) b.property
       have hxb := mul_one_tmul_mem_grading A B p i x hx (b : B.A) b.property
       rw [comparisonBilinear_tmul, comparisonBilinear_tmul,
-        tensorProductDifferential_tmul_aux (tensorProduct A B) C (p + i) ⟨_, hxb⟩ c,
-        tensorProductDifferential_tmul_aux B C i b c, map_add, map_zsmul,
+        tensorProductDifferential_tmul_zsmul (tensorProduct A B) C (p + i) ⟨_, hxb⟩ c,
+        tensorProductDifferential_tmul_zsmul B C i b c, map_add, map_zsmul,
         comparisonBilinear_tmul, comparisonBilinear_tmul]
       simp only [tensorProduct_d_apply]
       rw [differential_leibniz_total A B p i x _ hx h1b,
@@ -424,11 +373,10 @@ theorem tensorProductDifferential_tmul_of_mem {X Y : DifferentialGradedAlgebra.{
     tensorProductDifferential X Y ((a ᵍ⊗ₜ[R] b : X.grading ᵍ⊗[R] Y.grading)) =
       ((X.d a) ᵍ⊗ₜ[R] b : X.grading ᵍ⊗[R] Y.grading) +
         (p.negOnePow : ℤ) • ((a ᵍ⊗ₜ[R] Y.d b : X.grading ᵍ⊗[R] Y.grading)) :=
-  tensorProductDifferential_tmul_aux X Y p ⟨a, ha⟩ b
+  tensorProductDifferential_tmul_zsmul X Y p ⟨a, ha⟩ b
 
-/-- The universal property of the plain tensor product, applied to the comparison bilinear
-map: there is a unique homomorphism of differential graded `C`-modules out of
-`(A ⊗_R B)_B ⊗_B {}_B(B ⊗_R C)_C` sending `s ⊗ (b ⊗ c)` to `(s · (1 ⊗ b)) ⊗ c`. -/
+/-- There is a unique homomorphism from `(A ⊗_R B)_B ⊗_B {}_B(B ⊗_R C)_C` sending `s ⊗ (b ⊗ c)` to
+`(s · (1 ⊗ b)) ⊗ c`. -/
 theorem universalProperty :
     ∃! g : DifferentialGradedModule.Hom (plainTensorObj A B C)
         (baseChangeModule (tensorProduct A B) C),
@@ -438,9 +386,8 @@ theorem universalProperty :
   (Bimodule.tensorDGFunctor (baseChangeBimodule B C)).universal (baseChangeModule A B)
     (baseChangeModule (tensorProduct A B) C) (comparisonBalanced A B C)
 
-/-- The identification `(A ⊗_R B)_B ⊗_B {}_B(B ⊗_R C)_C = (A ⊗_R B ⊗_R C)_C`, in the direction
-out of the plain tensor product: the unique homomorphism of differential graded `C`-modules
-sending the pure tensor `s ⊗ (b ⊗ c)` to `(s · (1 ⊗ b)) ⊗ c`. -/
+/-- The homomorphism `(A ⊗_R B)_B ⊗_B {}_B(B ⊗_R C)_C ⟶ (A ⊗_R B ⊗_R C)_C` sending `s ⊗ (b ⊗ c)` to
+`(s · (1 ⊗ b)) ⊗ c`. -/
 def comparisonHom : DifferentialGradedModule.Hom (plainTensorObj A B C)
     (baseChangeModule (tensorProduct A B) C) :=
   (universalProperty A B C).choose
@@ -511,7 +458,7 @@ def comparisonInv : DifferentialGradedModule.Hom
   toFun := comparisonInvLinear A B C
   map_smul z c := comparisonInvLinear_mul_one_tmul A B C z c
   map_grading k z hz := comparisonInvLinear_mem_grading A B C k z hz
-  map_d := LinearMap.ext fun z => comparisonInvLinear_d A B C z
+  map_d := LinearMap.ext fun z ↦ comparisonInvLinear_d A B C z
 
 /-- The pure tensors are balanced over `B`, with no homogeneity assumption. -/
 theorem pureBilinear_balance (b : B.A) (x : A.grading ᵍ⊗[R] B.grading)
@@ -556,9 +503,9 @@ def tripleTensorIso : plainTensorObj A B C ≅ baseChangeModule (tensorProduct A
   hom_inv_id := by
     refine ((Bimodule.tensorDGFunctor (baseChangeBimodule B C)).universal
       (baseChangeModule A B) (plainTensorObj A B C) (pureMap A B C)).unique ?_ ?_
-    · exact fun x y => (congrArg (comparisonInv A B C).toFun (comparisonHom_pure A B C x y)).trans
+    · exact fun x y ↦ (congrArg (comparisonInv A B C).toFun (comparisonHom_pure A B C x y)).trans
         (comparisonInvLinear_comparisonBilinear A B C x y)
-    · exact fun _ _ => rfl
+    · exact fun _ _ ↦ rfl
   inv_hom_id := by
     apply DifferentialGradedModule.Hom.ext
     apply GradedTensorProduct.hom_ext (𝒜 := (tensorProduct A B).grading) (ℬ := C.grading)
@@ -570,23 +517,20 @@ def tripleTensorIso : plainTensorObj A B C ≅ baseChangeModule (tensorProduct A
     rw [comparisonInvLinear_tmul, comparisonHom_pure, comparisonBilinear_tmul, one_tmul_one,
       mul_one]
 
-/-- The canonical map
-`(A ⊗_R B)_B ⊗_B^𝐋 {}_B(B ⊗_R C)_C ⟶ (A ⊗_R B ⊗_R C)_C` in `D(C, d)`. It is the comparison of
-the derived with the plain tensor product at the right differential graded `B`-module
-`A ⊗_R B`, followed by the identification of the plain tensor product
-`(A ⊗_R B)_B ⊗_B {}_B(B ⊗_R C)_C` with `A ⊗_R B ⊗_R C`. -/
+/-- The canonical map `(A ⊗_R B)_B ⊗_B^𝐋 {}_B(B ⊗_R C)_C ⟶ (A ⊗_R B ⊗_R C)_C` in `D(C, d)`: the map
+to the ordinary tensor product followed by `tripleTensorIso`. -/
 @[stacks 0BZ4 "the canonical map in D(C, d)"]
 def derivedTensorBaseChangeComparison :
     (Bimodule.derivedTensorFunctor (baseChangeBimodule B C)).obj
-        ((quasiIsomorphisms' B).Q.obj ((toHomotopyCategory B).obj (baseChangeModule A B))) ⟶
-      (quasiIsomorphisms' C).Q.obj
+        ((quasiIsomorphisms B).Q.obj ((toHomotopyCategory B).obj (baseChangeModule A B))) ⟶
+      (quasiIsomorphisms C).Q.obj
         ((toHomotopyCategory C).obj (baseChangeModule (tensorProduct A B) C)) :=
   (Bimodule.derivedTensorFunctorCounit (baseChangeBimodule B C)).app
       ((toHomotopyCategory B).obj (baseChangeModule A B)) ≫
-    (quasiIsomorphisms' C).Q.map
-      ((Bimodule.tensorCompFunctor_quotient (baseChangeBimodule B C)).inv.app
+    (quasiIsomorphisms C).Q.map
+      ((Bimodule.tensorCompFunctorQuotientIso (baseChangeBimodule B C)).inv.app
         (baseChangeModule A B)) ≫
-    (quasiIsomorphisms' C).Q.map ((toHomotopyCategory C).map (tripleTensorIso A B C).hom)
+    (quasiIsomorphisms C).Q.map ((toHomotopyCategory C).map (tripleTensorIso A B C).hom)
 
 end DifferentialGraded
 

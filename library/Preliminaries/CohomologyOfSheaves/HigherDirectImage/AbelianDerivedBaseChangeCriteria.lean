@@ -2,50 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/HigherDirectImage/AbelianDerivedBaseChangeCriteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.EtaleCohomology.BaseChangeHigher.ConnectingMapCompatibility
-public import Preliminaries.DerivedCategories.DerivedCategory.CompositionComparisonIso
+public import Preliminaries.Categories.Comma.Over.EssentiallySmall
+public import Preliminaries.CommutativeAlgebra.Etale.FilteredColimit.Basic
+public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.QuasiFiniteFactorization
+public import Preliminaries.CommutativeAlgebra.Smooth.InfinitesimalLifting
+public import Preliminaries.CommutativeAlgebra.Smooth.Syntomic
+public import Preliminaries.CommutativeAlgebra.UniversalHomeomorphism.Examples.GenerationCriteria
+public import Preliminaries.CommutativeAlgebra.Unramified.Properties
+public import Preliminaries.ModulesOnSites.Sites.Cocontinuous.LowerShriekExactness
+public import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Criteria
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Preliminaries.SetTheory.Cutoff
+public import Preliminaries.SetTheory.Topologies.Etale
+public import Preliminaries.SheavesOfModules.RingedSpace.Flat
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismCriteria
+public import Preliminaries.SitesAndSheaves.MorphismOfSitesLimits
+public import Preliminaries.SitesAndSheaves.Pretopology.EquivalenceComparison
+public import Preliminaries.SitesAndSheaves.SlicePost.Continuous
+public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
+public import Preliminaries.Topology.Separation.IsolatedPoint
 public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BasePasting.AbstractPasting
-public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BasePasting.DerivedTransport
-public import Preliminaries.CohomologyOfSheaves.CompactSubset.ProperBaseChangeAtAPoint
+import Preliminaries.CohomologyOfSheaves.CompactSubset.ProperBaseChangeAtAPoint
+import SchemeTheory.EtaleCohomology.BaseChangeHigher.BasePasting.DerivedTransport
 
 /-!
 # Invertibility criteria for the derived base change comparison
 
-`DCAG.Cohomology.BaseChange.derived` descends a comparison `τ : F ⋙ G ⟶ G' ⋙ F'` of underived
-composites of additive functors between abelian categories to the bounded below right derived
-functors, `RF ⋙ RG ⟶ RG' ⋙ RF'`. This file gives three criteria for a component of the descended
-comparison to be invertible.
-
-* At a bounded below complex `K` at which the units of `RF` and `RG'` are invertible, the
-  component at `K` is invertible exactly when the degreewise comparison `τ(K)`, followed by the
-  unit of `RF'` at `G'(K)`, is (`isIso_derived_app_Qh_iff`). In particular it is invertible when
-  `τ` is invertible on the terms of `K` and `G'(K)` has terms right acyclic for `F'`.
-* For two squares stacked along the vertical direction,
-  ```
-  A₀ --H--> C₀
-  |P        |P'
-  A  --G'-> C
-  |F        |F'
-  B  --G--> D
-  ```
-  with `P` and `P'` preserving injective objects, and a bounded below complex `K` of injective
-  objects of `A₀` at which the comparison of the upper square is invertible, the comparison of
-  the outer rectangle is invertible at `K` exactly when the comparison of the lower square is
-  invertible at `P(K)` (`isIso_derived_comp_app_iff`).
-* When the comparison is compatible with the shift, it is invertible at the first vertex of a
-  distinguished triangle as soon as it is invertible at the other two
-  (`isIso_app_obj₁_of_triangle`).
+`DCAG.Cohomology.BaseChange.derived` descends a comparison `τ : F ⋙ G ⟶ G' ⋙ F'` of additive
+functors between abelian categories to `RF ⋙ RG ⟶ RG' ⋙ RF'` on bounded below derived categories.
+This file says when a component of the descended comparison is invertible: at a complex of acyclic
+objects, for two squares stacked vertically or horizontally, and at the first vertex of a
+distinguished triangle.
 
 ## Main results
 
-* `DCAG.Cohomology.BaseChange.isIso_derived_app_Qh_iff`
-* `DCAG.Cohomology.BaseChange.isIso_derived_app_Qh_of_acyclic`
-* `DCAG.Cohomology.BaseChange.isIso_derived_comp_app_iff`
-* `DCAG.Cohomology.BaseChange.isIso_app_obj₁_of_triangle`
+* `DCAG.Cohomology.BaseChange.isIso_derived_app_Qh_iff`: the component at a complex `K` at which
+  the units of `RF` and `RG'` are invertible.
+* `DCAG.Cohomology.BaseChange.isIso_derived_app_Qh_of_acyclic`: the acyclic criterion.
+* `DCAG.Cohomology.BaseChange.isIso_derived_comp_app_iff`: two squares stacked vertically.
+* `DCAG.Cohomology.BaseChange.isIso_derived_paste_app_iff_left`,
+  `DCAG.Cohomology.BaseChange.isIso_derived_paste_app_iff_right`: two squares stacked horizontally.
+* `DCAG.Cohomology.BaseChange.isIso_app_obj₁_of_triangle`: two out of three along a distinguished
+  triangle.
 -/
 
 @[expose] public noncomputable section
@@ -57,28 +61,28 @@ namespace DCAG.Cohomology.BaseChange
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
-/-! ### Shapes of the chases, in an arbitrary category -/
+/-! ### Isomorphisms in commutative diagrams -/
 
-section Shapes
+section Diagrams
 
 variable {𝒞 : Type*} [Category* 𝒞]
 
 /-- A morphism `φ` with `u ≫ φ = ψ` for an isomorphism `u` is an isomorphism exactly when `ψ`
 is. -/
-theorem isIso_iff_of_isIso_comp_eq {X Y Z : 𝒞} {u : X ⟶ Y} [IsIso u] {φ : Y ⟶ Z} {ψ : X ⟶ Z}
+private theorem isIso_iff_of_isIso_comp_eq {X Y Z : 𝒞} {u : X ⟶ Y} [IsIso u] {φ : Y ⟶ Z} {ψ : X ⟶ Z}
     (h : u ≫ φ = ψ) : IsIso φ ↔ IsIso ψ := by
   subst h
   exact (isIso_comp_left_iff _ _).symm
 
 /-- A fourfold composite whose outer factors are isomorphisms is an isomorphism exactly when the
 composite of its two inner factors is. -/
-theorem isIso_comp₄_iff {X₀ X₁ X₂ X₃ X₄ : 𝒞} (a : X₀ ⟶ X₁) (b : X₁ ⟶ X₂) (c : X₂ ⟶ X₃)
+private theorem isIso_comp₄_iff {X₀ X₁ X₂ X₃ X₄ : 𝒞} (a : X₀ ⟶ X₁) (b : X₁ ⟶ X₂) (c : X₂ ⟶ X₃)
     (d : X₃ ⟶ X₄) [IsIso a] [IsIso d] : IsIso (a ≫ b ≫ c ≫ d) ↔ IsIso (b ≫ c) := by
   rw [← Category.assoc b c d]
   exact (isIso_comp_left_iff _ _).trans (isIso_comp_right_iff _ _)
 
-/-- The shape of the vertical pasting chase. -/
-theorem vertical_chase {X₀ X₁ X₂ Y₁ Y₂ Y₃ Z : 𝒞} {q₁ : X₀ ⟶ X₁} {q₂ : X₁ ⟶ X₂} {m : X₀ ⟶ X₂}
+/-- The diagram chase for two squares stacked vertically. -/
+private theorem vertical_chase {X₀ X₁ X₂ Y₁ Y₂ Y₃ Z : 𝒞} {q₁ : X₀ ⟶ X₁} {q₂ : X₁ ⟶ X₂} {m : X₀ ⟶ X₂}
     {u₁ : X₁ ⟶ Y₁} {u₂ : X₂ ⟶ Y₂} {s : Y₁ ⟶ Y₂} {r : Y₂ ⟶ Y₃} {v : X₂ ⟶ Z} {c : Z ⟶ Y₃}
     {t : Y₁ ⟶ Y₃} {w : X₂ ⟶ X₂} (hm : m = q₁ ≫ q₂) (hw : w = 𝟙 X₂) (hc : v ≫ c = w ≫ u₂ ≫ r)
     (hnat : q₂ ≫ u₂ = u₁ ≫ s) (ht : t = s ≫ r) : (m ≫ v) ≫ c = (q₁ ≫ u₁) ≫ t := by
@@ -86,13 +90,14 @@ theorem vertical_chase {X₀ X₁ X₂ Y₁ Y₂ Y₃ Z : 𝒞} {q₁ : X₀ ⟶
   rw [hm, ht, Category.assoc, Category.assoc, hc, ← Category.assoc q₂, hnat]
   simp only [Category.assoc]
 
-/-- Two out of three for a commutative square whose second and fourth sides are isomorphisms. -/
+/-- In a commutative square with two opposite isomorphisms `c` and `d`, `a` is an isomorphism
+exactly when `b` is. -/
 theorem isIso_iff_of_comp_eq_comp {X Y Y' Z : 𝒞} {a : X ⟶ Y} {c : Y ⟶ Z} {b : X ⟶ Y'}
     {d : Y' ⟶ Z} (hc : IsIso c) (hd : IsIso d) (h : a ≫ c = b ≫ d) : IsIso a ↔ IsIso b := by
   rw [← isIso_comp_right_iff a c, h]
   exact isIso_comp_right_iff _ _
 
-end Shapes
+end Diagrams
 
 section Pointwise
 
@@ -105,9 +110,8 @@ variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* 
   (e : G.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ≅
     DerivedCategory.Plus.Qh ⋙ G.rightDerivedFunctorPlus)
 
-/-- **The component of the descended comparison at a bounded below complex.** If the units of
-`RF` and of `RG'` are invertible at `K`, the comparison is invertible at `K` exactly when the
-degreewise comparison `τ(K)` followed by the unit of `RF'` at `G'(K)` is. -/
+/-- If the units of `RF` and of `RG'` are invertible at the bounded below complex `K`, the descended
+comparison is invertible at `K` exactly when `τ(K)` followed by the unit of `RF'` at `G'(K)` is. -/
 theorem isIso_derived_app_Qh_iff (K : HomotopyCategory.Plus A)
     (hF : IsIso (F.rightDerivedFunctorPlusUnith.app K))
     (hG' : IsIso (G'.rightDerivedFunctorPlusUnith.app K)) :
@@ -118,9 +122,9 @@ theorem isIso_derived_app_Qh_iff (K : HomotopyCategory.Plus A)
   rw [onHomotopy_app] at h₁
   exact h₁.trans (isIso_comp₄_iff _ _ _ _)
 
-/-- **The acyclic criterion.** The descended comparison is invertible at a bounded below complex
-`K` whose image under `F` and whose image under `G'` are computed by the units, and on whose
-terms `τ` is invertible. -/
+/-- **The acyclic criterion.** The descended comparison is invertible at a bounded below complex `K`
+if the units of `RF` and `RG'` at `K` and of `RF'` at `G'(K)` are invertible and `τ` is invertible
+on the terms of `K`. -/
 theorem isIso_derived_app_Qh_of_acyclic (K : HomotopyCategory.Plus A)
     (hF : IsIso (F.rightDerivedFunctorPlusUnith.app K))
     (hG' : IsIso (G'.rightDerivedFunctorPlusUnith.app K))
@@ -156,30 +160,28 @@ variable {A₀ C₀ A B C D : Type*} [Category* A₀] [Category* C₀] [Category
 omit [EnoughInjectives A₀] [EnoughInjectives C₀] [EnoughInjectives A] [EnoughInjectives B]
   [EnoughInjectives C] in
 include hρ in
-/-- The degreewise comparison of the outer rectangle is the degreewise comparison of the lower
-square at `P(K)` followed by `F'` applied to the degreewise comparison of the upper square. -/
+/-- The degreewise comparison of the outer rectangle at `K` is that of the lower square at `P(K)`
+followed by `F'` applied to that of the upper square. -/
 theorem mapPlus_comp_app (K : HomotopyCategory.Plus A₀) :
     (mapPlus ρ).app K =
       (mapPlus τ).app (P.mapHomotopyCategoryPlus.obj K) ≫
         F'.mapHomotopyCategoryPlus.map ((mapPlus σ).app K) := by
   ext
   obtain ⟨⟨L⟩, hL⟩ := K
-  refine Eq.trans (congrArg (fun z => (HomotopyCategory.quotient D (ComplexShape.up ℤ)).map z)
+  refine (congrArg (HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
     (?_ : (NatTrans.mapHomologicalComplex ρ (ComplexShape.up ℤ)).app L =
       (NatTrans.mapHomologicalComplex τ (ComplexShape.up ℤ)).app
           ((P.mapHomologicalComplex (ComplexShape.up ℤ)).obj L) ≫
         (F'.mapHomologicalComplex (ComplexShape.up ℤ)).map
-          ((NatTrans.mapHomologicalComplex σ (ComplexShape.up ℤ)).app L))) ?_
-  · ext i
-    simpa using hρ (L.X i)
-  · rw [Functor.map_comp]
-    rfl
+          ((NatTrans.mapHomologicalComplex σ (ComplexShape.up ℤ)).app L))).trans
+      (Functor.map_comp _ _ _)
+  ext i
+  simpa using hρ (L.X i)
 
 omit [EnoughInjectives A₀] [EnoughInjectives A] [EnoughInjectives B] in
 include hρ in
-/-- The key identity of the vertical pasting: the comparison of the outer rectangle at `K`,
-followed by the comparison `R(P' ⋙ F') ⟶ RP' ⋙ RF'`, is the comparison of the lower square at
-`P(K)` followed by `RF'` applied to the comparison of the upper square at `K`. -/
+/-- The comparison of the outer rectangle at `K` followed by `R(P' ⋙ F') ⟶ RP' ⋙ RF'` is the
+comparison of the lower square at `P(K)` followed by `RF'` applied to that of the upper square. -/
 theorem comp_rightDerivedFunctorPlusComp_app (K : HomotopyCategory.Plus A₀) :
     (DerivedCategory.Plus.Qh.map ((mapPlus ρ).app K) ≫
         (P' ⋙ F').rightDerivedFunctorPlusUnith.app (H.mapHomotopyCategoryPlus.obj K)) ≫
@@ -200,11 +202,10 @@ theorem comp_rightDerivedFunctorPlusComp_app (K : HomotopyCategory.Plus A₀) :
     (F'.rightDerivedFunctorPlus.map_comp _ _)
 
 include hρ in
-/-- **Vertical pasting, pointwise.** Let `K` be a bounded below complex of injective objects of
-`A₀`, with `P` and `P'` preserving injective objects and the derived-functor units of `G'` and
-`H` invertible. If the comparison of the upper square is invertible at `K`, then the comparison
-of the outer rectangle is invertible at `K` exactly when the comparison of the lower square is
-invertible at `P(K)`. -/
+/-- **Two squares stacked vertically.** Let `P` and `P'` preserve injective objects, let `G'` and
+`H` have invertible units, and let `K` be a bounded below complex of injectives at which the
+comparison of the upper square is invertible. Then the comparison of the outer rectangle is
+invertible at `K` exactly when that of the lower square is invertible at `P(K)`. -/
 theorem isIso_derived_comp_app_iff [P.PreservesInjectiveObjects] [P'.PreservesInjectiveObjects]
     [IsIso G'.rightDerivedFunctorPlusUnith] [IsIso H.rightDerivedFunctorPlusUnith]
     (K : HomotopyCategory.Plus A₀) (hK : ∀ n : ℤ, Injective (K.obj.as.X n))
@@ -212,7 +213,7 @@ theorem isIso_derived_comp_app_iff [P.PreservesInjectiveObjects] [P'.PreservesIn
     IsIso ((derived (P ⋙ F) (P' ⋙ F') G H ρ e).app (DerivedCategory.Plus.Qh.obj K)) ↔
       IsIso ((derived F F' G G' τ e).app
         (DerivedCategory.Plus.Qh.obj (P.mapHomotopyCategoryPlus.obj K))) := by
-  have hPK : ∀ n : ℤ, Injective ((P.mapHomotopyCategoryPlus.obj K).obj.as.X n) := fun n =>
+  have hPK : ∀ n : ℤ, Injective ((P.mapHomotopyCategoryPlus.obj K).obj.as.X n) := fun n ↦
     Functor.PreservesInjectiveObjects.injective_obj (hK n)
   have h₁ : IsIso ((P ⋙ F).rightDerivedFunctorPlusUnith.app K) := inferInstance
   have h₂ : IsIso (P.rightDerivedFunctorPlusUnith.app K) := inferInstance
@@ -234,9 +235,8 @@ theorem isIso_derived_comp_app_iff [P.PreservesInjectiveObjects] [P'.PreservesIn
       (isIso_derived_app_Qh_iff F F' G G' τ e (P.mapHomotopyCategoryPlus.obj K) h₃ h₅).symm)
 
 omit hρ in
-/-- **Vertical pasting, pointwise, for an arbitrary spelling of the composite functors.** The
-same statement as `isIso_derived_comp_app_iff`, for functors `PF` and `P'F'` equal to `P ⋙ F` and
-`P' ⋙ F'`, with the comparison `ρ'` of the outer rectangle expressed through `ρ`. -/
+/-- `isIso_derived_comp_app_iff` for functors `PF` and `P'F'` equal to the composites `P ⋙ F` and
+`P' ⋙ F'`. -/
 theorem isIso_derived_comp_app_iff' [P.PreservesInjectiveObjects] [P'.PreservesInjectiveObjects]
     [IsIso G'.rightDerivedFunctorPlusUnith] [IsIso H.rightDerivedFunctorPlusUnith]
     (PF : A₀ ⥤ B) [PF.Additive] (hPF : PF = P ⋙ F) (P'F' : C₀ ⥤ D) [P'F'.Additive]
@@ -248,7 +248,7 @@ theorem isIso_derived_comp_app_iff' [P.PreservesInjectiveObjects] [P'.PreservesI
       IsIso ((derived F F' G G' τ e).app
         (DerivedCategory.Plus.Qh.obj (P.mapHomotopyCategoryPlus.obj K))) := by
   subst hPF hP'F'
-  exact isIso_derived_comp_app_iff P P' H F F' G G' σ τ ρ' (fun M => eq_of_heq (hρ' M)) e e'
+  exact isIso_derived_comp_app_iff P P' H F F' G G' σ τ ρ' (fun M ↦ eq_of_heq (hρ' M)) e e'
     K hK hσ
 
 end Vertical
@@ -273,11 +273,10 @@ variable {A B C D C₂ D₂ : Type*}
   [PreservesFiniteLimits K] [PreservesFiniteColimits K]
 
 omit [EnoughInjectives C] [EnoughInjectives D] [F'.Additive] in
-/-- **Horizontal pasting, pointwise.** Let `ρ : F ⋙ K ⟶ K' ⋙ F''` be the comparison of a
-rectangle whose horizontal functors `K`, `K'` are identified with the composites `G ⋙ H`,
-`G' ⋙ H'`, and which is, through these identifications, the paste of the comparisons `τ₁` and
-`τ₂` of two squares. Then the descended comparison of the rectangle is invertible at `X` exactly
-when the descended comparison of the paste is. -/
+/-- Let `ρ : F ⋙ K ⟶ K' ⋙ F''` be the comparison of a rectangle whose horizontal functors are
+isomorphic to `G ⋙ H` and `G' ⋙ H'`, and which is through these isomorphisms the paste of `τ₁` and
+`τ₂`. Then the descended comparison of the rectangle is invertible at `X` exactly when that of the
+paste is. -/
 theorem isIso_derived_app_iff_paste (α : G ⋙ H ≅ K) (β : G' ⋙ H' ≅ K')
     (ρ : F ⋙ K ⟶ K' ⋙ F'')
     (hρ : Functor.whiskerLeft F α.hom ≫ ρ ≫ Functor.whiskerRight β.inv F'' =
@@ -288,12 +287,11 @@ theorem isIso_derived_app_iff_paste (α : G ⋙ H ≅ K) (β : G' ⋙ H' ≅ K')
         (exactUnitIso (G ⋙ H))).app X) := by
   rw [← hρ, NatTrans.congr_app (derived_transport F F'' α β ρ) X]
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app]
-  exact ⟨fun _ => inferInstance,
-    fun h => (isIso_comp_right_iff _ _).1 ((isIso_comp_left_iff _ _).1 h)⟩
+  exact ⟨fun _ ↦ inferInstance,
+    fun h ↦ (isIso_comp_right_iff _ _).1 ((isIso_comp_left_iff _ _).1 h)⟩
 
-/-- **Horizontal pasting, the left square.** If the descended comparison of the second square is
-invertible everywhere, the descended comparison of the paste is invertible at `X` exactly when
-`RH` applied to the descended comparison of the first square at `X` is. -/
+/-- If the descended comparison of the second square is invertible, that of the paste is invertible
+at `X` exactly when `RH` of that of the first square at `X` is. -/
 theorem isIso_derived_paste_app_iff_left
     [PreservesFiniteLimits G'] [PreservesFiniteColimits G']
     [PreservesFiniteLimits H'] [PreservesFiniteColimits H']
@@ -308,9 +306,8 @@ theorem isIso_derived_paste_app_iff_left
   rw [isIso_comp₄_iff]
   exact isIso_comp_right_iff _ _
 
-/-- **Horizontal pasting, the right square.** If the descended comparison of the first square is
-invertible at `X`, the descended comparison of the paste is invertible at `X` exactly when the
-descended comparison of the second square is invertible at `RG'(X)`. -/
+/-- If the descended comparison of the first square is invertible at `X`, that of the paste is
+invertible at `X` exactly when that of the second square is invertible at `RG'(X)`. -/
 theorem isIso_derived_paste_app_iff_right
     [PreservesFiniteLimits G'] [PreservesFiniteColimits G']
     [PreservesFiniteLimits H'] [PreservesFiniteColimits H'] (X : DerivedCategory.Plus A)
@@ -344,17 +341,13 @@ def triangleHom (T : Triangle 𝒞) : Φ.mapTriangle.obj T ⟶ Ψ.mapTriangle.ob
   hom₃ := τ.app T.obj₃
   comm₁ := τ.naturality T.mor₁
   comm₂ := τ.naturality T.mor₂
-  comm₃ :=
-    (Category.assoc _ _ _).trans
-      ((congrArg (fun z ↦ Φ.map T.mor₃ ≫ z)
-          (NatTrans.shift_app_comm τ (1 : ℤ) T.obj₁)).trans
-        ((Category.assoc _ _ _).symm.trans
-          ((congrArg (fun z ↦ z ≫ (Ψ.commShiftIso (1 : ℤ)).hom.app T.obj₁)
-              (τ.naturality T.mor₃)).trans (Category.assoc _ _ _))))
+  comm₃ := by
+    simp only [Functor.mapTriangle_obj, Triangle.mk_mor₃, Category.assoc,
+      NatTrans.shift_app_comm, NatTrans.naturality_assoc]
 
 /-- **Two out of three along a distinguished triangle.** A natural transformation of triangulated
-functors compatible with the shift is invertible at the first vertex of a distinguished triangle
-as soon as it is invertible at the other two. -/
+functors compatible with the shift is invertible at the first vertex of a distinguished triangle if
+it is invertible at the other two. -/
 theorem isIso_app_obj₁_of_triangle (T : Triangle 𝒞) (hT : T ∈ distTriang 𝒞)
     (h₂ : IsIso (τ.app T.obj₂)) (h₃ : IsIso (τ.app T.obj₃)) : IsIso (τ.app T.obj₁) :=
   isIso₁_of_isIso₂₃ (triangleHom τ T) (Φ.map_distinguished T hT) (Ψ.map_distinguished T hT)

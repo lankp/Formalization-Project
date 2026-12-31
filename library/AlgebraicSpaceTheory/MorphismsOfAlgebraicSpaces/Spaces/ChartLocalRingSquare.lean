@@ -2,43 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartLocalRingSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModule
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ChartZariskiStalkOrdinary
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartLocalRingGermsOnOpens
 
 /-!
-# The commuting square of local rings of Stacks 05VU
+# The square of local rings of a square of charts
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`, let `x̄` be a geometric
-point of `X` and let `U ⟶ V` be a commuting square of étale scheme charts over `f` together
-with a lift of `x̄` to `U`.  Writing `u` for the point of `U` under that lift and `v` for its
-image in `V`, there are two composites of ring homomorphisms
-
-`𝒪_{V, v} → 𝒪_{Y, ȳ} → 𝒪_{X, x̄}`  and  `𝒪_{V, v} → 𝒪_{U, u} → 𝒪_{X, x̄}`,
-
-the first through the canonical map of Stacks 05VP and the homomorphism of étale local rings of
-Stacks 04NG, the second through the stalk map of the vertical morphism of schemes and again
-Stacks 05VP.  This file proves that they agree; the square of local rings drawn in the proof of
-Stacks 05VU commutes.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.chartOpenOverRestrict` is the restriction of the vertical morphism of
-  the square to a Zariski open of the target chart and its preimage, as a morphism of the site.
-
-## Main results
-
-* `AlgebraicGeometry.Space.etaleLocalRingMap_comp_chartLocalRingToEtaleLocalRing`: **the
-  commuting square of local rings of Stacks 05VU**, as an identity of ring homomorphisms.
-* `AlgebraicGeometry.Space.etaleLocalRingMap_chartLocalRingToEtaleLocalRing_germ_open`: the same
-  identity read on the germ at `v` of a regular function on a Zariski open of the target chart.
-* `AlgebraicGeometry.Space.chartOpens_obj_hom_comp` and
-  `AlgebraicGeometry.Space.chartOpenNeighborhood_point_comp_restrict`: the refined square of
-  pointed étale charts given by a Zariski open of the target chart and its preimage commutes
-  over `f` and respects the chosen lifts.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces, `U ⟶ V` a morphism of étale charts over `f`, and
+`x̄` a geometric point of `X` with a lift to `U`. The square of the local rings of `V` and `U` and
+the étale local rings of `Y` and `X` commutes (Stacks 05VU).
 
 ## References
 
@@ -60,8 +39,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The refined square of étale charts -/
 
-/-- The restriction of the vertical morphism of a commuting square of étale scheme charts to a
-Zariski open of the target chart and its preimage, as a morphism of the site. -/
+/-- The restriction of a morphism of charts to an open subset of the target and its preimage. -/
 noncomputable def chartOpenOverRestrict (N : SmallEtale B S hS X) (V : SmallEtale B S hS Y)
     (g : N.obj.left ⟶ V.obj.left) (W : (chartScheme V).Opens) :
     chartOpenOver B S hS N (((BigFppfOver.toScheme B S hS).map g) ⁻¹ᵁ W) ⟶
@@ -74,7 +52,7 @@ noncomputable def chartOpenOverRestrict (N : SmallEtale B S hS X) (V : SmallEtal
     congr 1
     exact congrArg B.inclusion.map g.w)
 
-/-- The restricted morphism is compatible with the inclusions of the two opens. -/
+/-- The restricted morphism is compatible with the inclusions of the open subsets. -/
 theorem chartOpenOverRestrict_comp_ι (N : SmallEtale B S hS X) (V : SmallEtale B S hS Y)
     (g : N.obj.left ⟶ V.obj.left) (W : (chartScheme V).Opens) :
     chartOpenOverRestrict B S hS N V g W ≫ chartOpenOverι B S hS V W =
@@ -85,8 +63,8 @@ theorem chartOpenOverRestrict_comp_ι (N : SmallEtale B S hS X) (V : SmallEtale 
 
 variable {f : X ⟶ Y} {xbar : GeometricPoint B S hS X}
 
-/-- The refined square of étale scheme charts given by a Zariski open of the target chart and
-its preimage commutes over `f`. -/
+/-- The restriction of a square of charts over `f` to an open subset of the target and its preimage
+is again a square over `f`. -/
 theorem chartOpens_obj_hom_comp (N : SmallEtale B S hS X) (V : SmallEtale B S hS Y)
     (g : N.obj.left ⟶ V.obj.left) (W : (chartScheme V).Opens)
     (hcomm : N.obj.hom ≫ f = yoneda.map g ≫ V.obj.hom) :
@@ -99,8 +77,7 @@ theorem chartOpens_obj_hom_comp (N : SmallEtale B S hS X) (V : SmallEtale B S hS
   rw [Category.assoc, hcomm, ← Category.assoc, ← yoneda.map_comp,
     ← chartOpenOverRestrict_comp_ι, yoneda.map_comp, Category.assoc]
 
-/-- The chosen lifts of the geometric points into the two opens of the refined square are
-carried to one another by the restricted morphism. -/
+/-- The restricted morphism of charts maps the lift of the geometric point to its lift. -/
 theorem chartOpenNeighborhood_point_comp_restrict
     (N : SmallEtaleNeighborhood xbar) (Wc : SmallEtale B S hS Y)
     (g : N.chart.obj.left ⟶ Wc.obj.left)
@@ -132,9 +109,8 @@ variable {Xs Ys : AlgebraicSpaces B S hS} (f : Xs ⟶ Ys)
   (hcomm : N.chart.obj.hom ≫ f.hom = yoneda.map g ≫ Wc.obj.hom)
   (W : (chartScheme Wc).Opens)
 
-/-- **The commuting square of local rings of Stacks 05VU on a germ.**  The germ at `v` of a
-regular function on a Zariski open of the chart of `Y` is sent, going round the square either
-way, to the germ at `x̄` of its pullback. -/
+/-- Both ways round the square of local rings map the germ of a function on an open subset of `V` to
+the germ of its pullback. -/
 theorem etaleLocalRingMap_chartLocalRingToEtaleLocalRing_germ_open
     (hu : chartPoint B S hS Xs.1 N ∈ ((BigFppfOver.toScheme B S hS).map g) ⁻¹ᵁ W)
     (hv : chartPoint B S hS Ys.1 (targetNeighborhood B S hS N Wc g hcomm) ∈ W)
@@ -158,7 +134,7 @@ theorem etaleLocalRingMap_chartLocalRingToEtaleLocalRing_germ_open
   refine Eq.trans (congrArg (etaleLocalRingMap Xs.2 f.hom xbar)
     (chartLocalRingToEtaleLocalRing_germ_open B S hS Ys.2
       (targetNeighborhood B S hS N Wc g hcomm) W hv a)) ?_
-  refine Eq.trans (congrArg (fun k => k (W.topIso.inv a)) hsq).symm ?_
+  refine Eq.trans (congrArg (fun k ↦ k (W.topIso.inv a)) hsq).symm ?_
   refine Eq.trans (congrArg
     (etaleLocalRingGerm B S hS Xs.1 xbar
       (op (chartOpenNeighborhood B S hS N
@@ -172,9 +148,8 @@ theorem etaleLocalRingMap_chartLocalRingToEtaleLocalRing_germ_open
     (Scheme.Hom.germ_stalkMap_apply ((BigFppfOver.toScheme B S hS).map g) W
       (chartPoint B S hS Xs.1 N) hu a).symm
 
-/-- **The commuting square of local rings of Stacks 05VU.**  In a commuting square of étale
-scheme charts over `f : X ⟶ Y` carrying a lift of a geometric point `x̄`, the two composites
-`𝒪_{V, v} → 𝒪_{Y, ȳ} → 𝒪_{X, x̄}` and `𝒪_{V, v} → 𝒪_{U, u} → 𝒪_{X, x̄}` agree. -/
+/-- The composites `𝒪_{V, v} ⟶ 𝒪_{Y, ȳ} ⟶ 𝒪_{X, x̄}` and `𝒪_{V, v} ⟶ 𝒪_{U, u} ⟶ 𝒪_{X, x̄}` are equal
+(Stacks 05VU). -/
 theorem etaleLocalRingMap_comp_chartLocalRingToEtaleLocalRing :
     (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N).comp
         ((((BigFppfOver.toScheme B S hS).map g).stalkMap
@@ -182,7 +157,7 @@ theorem etaleLocalRingMap_comp_chartLocalRingToEtaleLocalRing :
       (etaleLocalRingMap Xs.2 f.hom xbar).comp
         (chartLocalRingToEtaleLocalRing B S hS Ys.1 Ys.2
           (targetNeighborhood B S hS N Wc g hcomm)) := by
-  refine RingHom.ext fun c => ?_
+  refine RingHom.ext fun c ↦ ?_
   obtain ⟨W, hw, a, ha⟩ := TopCat.Presheaf.exists_germ_eq (chartScheme Wc).presheaf c
   change chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N
       ((((BigFppfOver.toScheme B S hS).map g).stalkMap

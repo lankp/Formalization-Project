@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeDifferentialStalkMap/Scheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,53 +11,18 @@ public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalkMap.Kaehl
 public import SchemeTheory.MorphismsOfSchemes.SheafifyStalk.StalkMap
 
 /-!
-# The stalk of the relative differentials, over the local ring of the target
+# The stalks of the sheaf of relative differentials
 
-For a morphism of schemes `f : X ⟶ S` and a point `x` of `X`, **the stalk at `x` of the sheaf of
-relative differentials of `f` is `Ω[𝒪_{X,x}⁄𝒪_{S,f x}]`**, the module of Kähler differentials of
-`AlgebraicGeometry.Scheme.Hom.stalkMap`, compatibly with universal differentials.
-
-This is Stacks Tag 01V0 read at a point, in the spelling that conditions (3) and (4) of Stacks
-Tag 01V9 are stated in.
-
-`DCAG.RelativeDifferentialStalk.relativeDifferentialsStalkLinearEquiv` already identifies that
-stalk with Kähler differentials, but over the stalk `(f⁻¹𝒪_S)_x` of the *inverse image* of the
-structure sheaf of `S`, which is where the structural map
-`AlgebraicGeometry.inverseImageStructureMap` of `f` lives.  This file changes the base ring to
-`𝒪_{S,f x}`.
+For a morphism of schemes `f : X ⟶ S`, the stalk of `Ω_{X/S}` at `x` is `Ω[𝒪_{X,x}⁄𝒪_{S,f x}]`.
 
 ## Main definitions
 
-* `DCAG.RelativeDifferentialStalkMap.algebraStalkMap`: `𝒪_{X,x}` as an algebra over
-  `𝒪_{S,f x}`, through `AlgebraicGeometry.Scheme.Hom.stalkMap`.
-* `DCAG.RelativeDifferentialStalkMap.algebraStalkInverseImage`: `(f⁻¹𝒪_S)_x` as an algebra over
-  `𝒪_{S,f x}`, through `DCAG.SheafifyStalk.stalkInverseImageStructureSheafIso`.
-* `DCAG.RelativeDifferentialStalkMap.relativeDifferentialsStalkKaehlerEquiv`: the
-  identification of the stalk of the sheaf of relative differentials with
-  `Ω[𝒪_{X,x}⁄𝒪_{S,f x}]`.
+* `DCAG.RelativeDifferentialStalkMap.relativeDifferentialsStalkKaehlerEquiv`: the isomorphism.
 
 ## Main results
 
-* `DCAG.RelativeDifferentialStalkMap.isScalarTower_stalk` and
-  `DCAG.RelativeDifferentialStalkMap.surjective_algebraMap_stalkInverseImage`: the two
-  hypotheses that the change of base ring needs, namely that `𝒪_{S,f x} → (f⁻¹𝒪_S)_x → 𝒪_{X,x}`
-  composes to `f`'s stalk map and that its first leg is surjective.
-* `DCAG.RelativeDifferentialStalkMap.relativeDifferentialsStalkKaehlerEquiv_germ_d`: the
-  identification carries the germ at `x` of the universal relative differential of a local
-  section of `𝒪_X` to the universal `𝒪_{S,f x}`-differential of the germ of that section.
-
-## Implementation notes
-
-The change of base ring is `DCAG.RelativeDifferentialStalkMap.kaehlerMapEquivOfSurjective`,
-which asks for `𝒪_{S,f x} → (f⁻¹𝒪_S)_x` to be surjective; here it is in fact an isomorphism,
-being the inverse of `DCAG.SheafifyStalk.stalkInverseImageStructureSheafIso`, and surjectivity
-is read off from `CategoryTheory.Iso.hom_inv_id`.  That the two legs compose to `f`'s stalk map
-is `DCAG.SheafifyStalk.stalkMap_hom_eq_comp`.
-
-Every algebra and module structure appearing below has to be named.  None of them is found by
-instance search: `AlgebraicGeometry.Scheme.Hom.relativeDifferentials` is a definition that
-synthesis will not unfold, and the three algebra structures are induced by ring homomorphisms
-through `RingHom.toAlgebra`.
+* `DCAG.RelativeDifferentialStalkMap.relativeDifferentialsStalkKaehlerEquiv_germ_d`: it takes the
+  germ of `d a` to `d` of the germ of `a`.
 
 ## References
 
@@ -77,29 +42,22 @@ namespace DCAG.RelativeDifferentialStalkMap
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
 
-/-- The stalk `(f⁻¹𝒪_S)_x` of the inverse image of the structure sheaf of `S`, which is the base
-ring of `DCAG.RelativeDifferentialStalk.relativeDifferentialsStalkLinearEquiv`. -/
-public noncomputable abbrev inverseImageStalk : Type u :=
+/-- The stalk of `f⁻¹ 𝒪_S` at `x`. -/
+noncomputable abbrev inverseImageStalk : Type u :=
   ToType (((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj S.sheaf).presheaf.stalk x)
 
-/-- **`𝒪_{X,x}` as an algebra over `𝒪_{S,f x}`**, through
-`AlgebraicGeometry.Scheme.Hom.stalkMap`.  This is the base ring that conditions (3) and (4) of
-Stacks Tag 01V9 read the relative differentials over. -/
-public noncomputable abbrev algebraStalkMap :
+/-- The ring `𝒪_{X,x}` as an algebra over `𝒪_{S,f x}`. -/
+noncomputable abbrev algebraStalkMap :
     Algebra (ToType (S.presheaf.stalk (f x))) (ToType (X.sheaf.presheaf.stalk x)) :=
   (f.stalkMap x).hom.toAlgebra
 
-/-- **`(f⁻¹𝒪_S)_x` as an algebra over `𝒪_{S,f x}`**, through the inverse of
-`DCAG.SheafifyStalk.stalkInverseImageStructureSheafIso`. -/
-public noncomputable abbrev algebraStalkInverseImage :
+/-- The stalk of `f⁻¹ 𝒪_S` at `x` as an algebra over `𝒪_{S,f x}`. -/
+noncomputable abbrev algebraStalkInverseImage :
     Algebra (ToType (S.presheaf.stalk (f x))) (inverseImageStalk f x) :=
   (SheafifyStalk.stalkInverseImageStructureSheafIso f x).inv.hom.toAlgebra
 
-/-- **The two algebra structures on `𝒪_{X,x}` are compatible.**  The composite
-`𝒪_{S,f x} → (f⁻¹𝒪_S)_x → 𝒪_{X,x}` of the comparison of base rings with the stalk of the
-structural map of `f` is `f`'s stalk map.  This is
-`DCAG.SheafifyStalk.stalkMap_hom_eq_comp` read as a scalar tower. -/
-public theorem isScalarTower_stalk :
+/-- The composite `𝒪_{S,f x} ⟶ (f⁻¹ 𝒪_S)_x ⟶ 𝒪_{X,x}` is the map of local rings of `f`. -/
+theorem isScalarTower_stalk :
     letI := algebraStalkMap f x
     letI := algebraStalkInverseImage f x
     letI := algebraStalk (inverseImageStructureMap f).hom x
@@ -112,23 +70,20 @@ public theorem isScalarTower_stalk :
   simp only [RingHom.algebraMap_toAlgebra]
   exact SheafifyStalk.stalkMap_hom_eq_comp f x
 
-/-- **The comparison of base rings `𝒪_{S,f x} → (f⁻¹𝒪_S)_x` is surjective.**  It is the inverse
-of the isomorphism `DCAG.SheafifyStalk.stalkInverseImageStructureSheafIso`, so a section is
-given by that isomorphism itself. -/
-public theorem surjective_algebraMap_stalkInverseImage :
+/-- The map `𝒪_{S,f x} ⟶ (f⁻¹ 𝒪_S)_x` is surjective. -/
+theorem surjective_algebraMap_stalkInverseImage :
     letI := algebraStalkInverseImage f x
     Function.Surjective
       (algebraMap (ToType (S.presheaf.stalk (f x))) (inverseImageStalk f x)) := by
   let := algebraStalkInverseImage f x
   intro b
   refine ⟨(SheafifyStalk.stalkInverseImageStructureSheafIso f x).hom.hom b, ?_⟩
-  exact congrArg (fun z => CommRingCat.Hom.hom z b)
+  exact congrArg (fun z ↦ CommRingCat.Hom.hom z b)
     (SheafifyStalk.stalkInverseImageStructureSheafIso f x).hom_inv_id
 
-/-- **The relative differentials of `f` at `x` have the same Kähler differentials over
-`𝒪_{S,f x}` as over `(f⁻¹𝒪_S)_x`.**  The change of base ring along the comparison of the two,
-which is surjective. -/
-public noncomputable def kaehlerStalkBaseEquiv :
+/-- The isomorphism of the Kähler differentials of `𝒪_{X,x}` over `𝒪_{S,f x}` with those over `(f⁻¹
+𝒪_S)_x`. -/
+noncomputable def kaehlerStalkBaseEquiv :
     letI := algebraStalkMap f x
     letI := algebraStalkInverseImage f x
     letI := algebraStalk (inverseImageStructureMap f).hom x
@@ -143,13 +98,8 @@ public noncomputable def kaehlerStalkBaseEquiv :
 
 variable [DecidableEq (OrderDual (TopologicalSpace.OpenNhds x))]
 
-/-- **The stalk at `x` of the sheaf of relative differentials of `f : X ⟶ S` is
-`Ω[𝒪_{X,x}⁄𝒪_{S,f x}]`**, the module of Kähler differentials of `f`'s stalk map.
-
-This is Stacks Tag 01V0 at a point, in the spelling that conditions (3) and (4) of Stacks Tag
-01V9 use: `DCAG.RelativeDifferentialStalk.relativeDifferentialsStalkLinearEquiv` followed by
-the change of base ring `DCAG.RelativeDifferentialStalkMap.kaehlerStalkBaseEquiv`. -/
-public noncomputable def relativeDifferentialsStalkKaehlerEquiv :
+/-- The isomorphism of the stalk of `Ω_{X/S}` at `x` with `Ω[𝒪_{X,x}⁄𝒪_{S,f x}]`. -/
+noncomputable def relativeDifferentialsStalkKaehlerEquiv :
     letI := algebraStalkMap f x
     ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
         (Scheme.Hom.relativeDifferentials f).val.presheaf x)
@@ -161,9 +111,9 @@ public noncomputable def relativeDifferentialsStalkKaehlerEquiv :
   letI := algebraStalk (inverseImageStructureMap f).hom x
   exact (relativeDifferentialsStalkLinearEquiv f x).trans (kaehlerStalkBaseEquiv f x).symm
 
-/-- `DCAG.RelativeDifferentialStalkMap.relativeDifferentialsStalkKaehlerEquiv` is the composite
-of its two constituents. -/
-public theorem relativeDifferentialsStalkKaehlerEquiv_apply
+/-- The isomorphism `relativeDifferentialsStalkKaehlerEquiv f x` is the stalk of the differentials
+over `f⁻¹ 𝒪_S` followed by the inverse of `kaehlerStalkBaseEquiv f x`. -/
+theorem relativeDifferentialsStalkKaehlerEquiv_apply
     (m : ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
       (Scheme.Hom.relativeDifferentials f).val.presheaf x)) :
     letI := algebraStalkMap f x
@@ -173,10 +123,9 @@ public theorem relativeDifferentialsStalkKaehlerEquiv_apply
       (kaehlerStalkBaseEquiv f x).symm (relativeDifferentialsStalkLinearEquiv f x m) :=
   rfl
 
-/-- **The identification carries universal differentials to universal differentials.**  The germ
-at `x` of the universal relative differential of a section of `𝒪_X` over a neighbourhood of `x`
-goes to the universal `𝒪_{S,f x}`-differential of the germ of that section. -/
-public theorem relativeDifferentialsStalkKaehlerEquiv_germ_d
+/-- The isomorphism `relativeDifferentialsStalkKaehlerEquiv f x` takes the germ of `d a` to `d` of
+the germ of `a`. -/
+theorem relativeDifferentialsStalkKaehlerEquiv_germ_d
     (i : OrderDual (TopologicalSpace.OpenNhds x)) (a : nhdRing X.sheaf.presheaf i) :
     letI := algebraStalkMap f x
     relativeDifferentialsStalkKaehlerEquiv f x
@@ -196,5 +145,3 @@ public theorem relativeDifferentialsStalkKaehlerEquiv_germ_d
     (surjective_algebraMap_stalkInverseImage f x) _
 
 end DCAG.RelativeDifferentialStalkMap
-
-end

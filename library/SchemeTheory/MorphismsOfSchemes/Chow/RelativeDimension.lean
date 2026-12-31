@@ -2,57 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Chow/RelativeDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Topology.Dimension.DimensionFunctionIsCatenary
+public import Mathlib.Algebra.GroupWithZero.Submonoid.CancelMulZero
+public import Mathlib.AlgebraicGeometry.AlgebraicCycle.Basic
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.FieldTheory.FinTrdeg
+public import Mathlib.Order.WithBotTop
 public import Mathlib.RingTheory.KrullDimension.Field
-public import SchemeTheory.ChowHomologyAndChernClasses.Vocabulary
-public import SchemeTheory.MorphismsOfSchemes.FiniteType.DimensionFormula
-public import SchemeTheory.Varieties.Defs.Dimension.NoetherianFibre
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.EssFiniteType
+public import Mathlib.RingTheory.Localization.AtPrime.Extension
+public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
+public import Preliminaries.CommutativeAlgebra.Ideal.Over.HeightOne
+public import Preliminaries.CommutativeAlgebra.IntegralClosure.AlmostIntegral
+public import Preliminaries.CommutativeAlgebra.KrullAkizuki.DominatingDimOne
+public import Preliminaries.CommutativeAlgebra.Nagata.Finiteness
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.Localization
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.N1Criterion
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.NagataScheme
 public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.Topology.Dimension.DimensionFunction
+public import SchemeTheory.ChowHomologyAndChernClasses.ChowSituation
+public import SchemeTheory.ConstructionsOfSchemes.F6Rank128.FiberResidueField
+public import SchemeTheory.ConstructionsOfSchemes.Nagata
+public import SchemeTheory.MorphismsOfSchemes.FiniteType.DimensionFormula
+public import SchemeTheory.Schemes.CoherentPushforwardCriteria.ClosureSubscheme
+public import SchemeTheory.Varieties.Defs.Dimension.NoetherianFibre
+public import Std.Tactic.BVDecide.Normalize.Prop
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A dimension function propagates along a locally finite-type morphism
+# Dimension functions and morphisms locally of finite type
 
-Let `S` be a locally Noetherian, universally catenary scheme carrying a dimension function
-`δ`, and let `f : X ⟶ S` be locally of finite type. Then
+Let `S` be a locally Noetherian universally catenary scheme with a dimension function `δ` and `f : X
+⟶ S` locally of finite type. Then `x ↦ δ (f x) + trdeg_{κ(f x)} κ(x)` is a dimension function on
+`X`.
 
-  `x ↦ δ (f x) + trdeg_{κ(f x)} κ(x)`
+## Main definitions
 
-— the function `DCAG.Chow.relativeDimension` — is again a dimension function, on `X` this
-time. This is Stacks 02JW, the hypothesis under which the whole of chapter 42 assigns a
-delta-dimension to the integral closed subschemes of a scheme over `S`.
-
-The two clauses to check are local along a specialization `x ⤳ y`. Restricting to the integral
-closed subscheme `T = closure {x}` of `X` and to `U = closure {f x}` of `S` turns `f` into a
-dominant morphism `g : T ⟶ U` of integral schemes with `x` the generic point of `T`, and leaves
-both the relative dimension and the dimension function unchanged; the dimension formula
-(Stacks 02JU) over the universally catenary `U` then identifies the drop
-`relativeDimension x - relativeDimension y` with `dim 𝒪_{T,y}`, which is positive for `y ≠ x`
-and equal to one when the specialization is immediate.
+* `DCAG.Chow.pullbackDimensionFunctionClosed`: the restriction of a dimension function to a closed
+  subspace.
 
 ## Main results
 
-* `DCAG.Chow.relativeDimension_isDimensionFunction` — Stacks 02JW: `relativeDimension` is the
-  underlying function of a dimension function on `X`.
-
-## Implementation notes
-
-`DCAG.Chow.relativeDimension` is the definition already used throughout
-`SchemeTheory.ChowHomologyAndChernClasses.Vocabulary`; being a dimension function is expressed by
-exhibiting a `TopologicalSpace.DimensionFunction` with that underlying function, which is what
-the statements there take as a hypothesis. The closure of a point is realised as the subscheme
-cut out by `AlgebraicGeometry.Scheme.IdealSheafData.vanishingIdeal`, which is integral because
-it is reduced with irreducible underlying space.
+* `DCAG.Chow.relativeDimension_isDimensionFunction`: the function above is a dimension function.
+* `DCAG.Chow.relativeDimension_drop_of_specialization`: for a specialization `x ⤳ y`, it drops by
+  the dimension of the local ring at `y` of the closure of `x`.
 
 ## References
 
@@ -70,9 +67,7 @@ open TopologicalSpace.IrreducibleCloseds (closureSingleton coe_closureSingleton)
 
 namespace DCAG.Chow
 
-/-- A closed embedding pulls a dimension function back to a dimension function: it is injective
-and a homeomorphism onto its closed image, so it reflects specializations and immediate
-specializations. -/
+/-- The composite of a dimension function with a closed embedding is a dimension function. -/
 public def pullbackDimensionFunctionClosed {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] {e : Y → X} (he : Topology.IsClosedEmbedding e)
     (d : DimensionFunction X) : DimensionFunction Y where
@@ -95,24 +90,8 @@ public def pullbackDimensionFunctionClosed {X Y : Type*} [TopologicalSpace X]
     · exact Or.inl (congrArg e h)
     · exact Or.inr (congrArg e h)
 
-/-- The residue-field map of a morphism which is surjective on stalks is bijective: it is
-injective as a map of fields, and surjective because the stalk map is. -/
-private lemma schemeResidueFieldMap_bijective {X Y : Scheme.{u}}
-    (i : X ⟶ Y) [SurjectiveOnStalks i] (x : X) :
-    Function.Bijective (i.residueFieldMap x).hom := by
-  have hs : Function.Surjective (i.residueFieldMap x).hom := by
-    have hstalk : Function.Surjective (i.stalkMap x).hom := i.stalkMap_surjective x
-    have hres : Function.Surjective (X.residue x).hom := X.residue_surjective x
-    have h : Function.Surjective (i.stalkMap x ≫ X.residue x).hom := by
-      rw [CommRingCat.hom_comp, RingHom.coe_comp]
-      exact hres.comp hstalk
-    rw [← Scheme.residue_residueFieldMap i x] at h
-    rw [CommRingCat.hom_comp, RingHom.coe_comp] at h
-    exact Function.Surjective.of_comp h
-  exact ⟨(i.residueFieldMap x).hom.injective, hs⟩
-
-/-- The ideal sheaf of the closure of a point pushes forward to the ideal sheaf of the closure
-of its image. -/
+/-- The direct image of the ideal sheaf of the closure of `x` is the ideal sheaf of the closure of
+`f x`. -/
 private lemma vanishingIdeal_closure_singleton_map {X Y : Scheme.{u}}
     (f : X ⟶ Y) (x : X) :
     (Scheme.IdealSheafData.vanishingIdeal
@@ -128,31 +107,8 @@ private lemma vanishingIdeal_closure_singleton_map {X Y : Scheme.{u}}
     simpa using image_closure_subset_closure_image (s := ({x} : Set X)) f.continuous
   · exact closure_mono (Set.singleton_subset_iff.mpr ⟨x, subset_closure rfl, rfl⟩)
 
-/-- The closure of a point, as a closed subscheme, is integral: it is reduced and its
-underlying space is irreducible. -/
-lemma pointClosureSubscheme_isIntegral {X : Scheme.{u}} (x : X) :
-    IsIntegral (Scheme.IdealSheafData.vanishingIdeal
-      (TopologicalSpace.Closeds.closure ({x} : Set X))).subscheme := by
-  let I := Scheme.IdealSheafData.vanishingIdeal
-    (TopologicalSpace.Closeds.closure ({x} : Set X))
-  let : IsReduced I.subscheme :=
-    Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal
-      (TopologicalSpace.Closeds.closure ({x} : Set X))
-  let : IrreducibleSpace I.subscheme :=
-    Scheme.IdealSheafData.irreducibleSpace_subscheme X I (by
-      rw [Scheme.IdealSheafData.range_subschemeι,
-        Scheme.IdealSheafData.coe_support_vanishingIdeal]
-      exact isIrreducible_singleton.closure)
-  exact isIntegral_of_irreducibleSpace_of_isReduced I.subscheme
-
-/-- The underlying space of a scheme is sober: it is quasi-sober and every generic point is
-unique. -/
-@[sga "4 IV 4.2.1" "partial"]
-public lemma scheme_stacksSober (T : Scheme.{u}) : IsSoberSpace T :=
-  isSoberSpace_iff_t0Space_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩
-
-/-- On a sober `T0` space the coheight of the closure of a point, in the poset of irreducible
-closed subsets, is its coheight in the specialization order. -/
+/-- On a sober space, the coheight of the closure of a point among the irreducible closed subsets is
+the coheight of the point for specialization. -/
 public lemma coheight_closureSingleton_eq_coheight_point {T : Type*}
     [TopologicalSpace T] [QuasiSober T] [T0Space T] (x : T) :
     Order.coheight (closureSingleton x) =
@@ -166,8 +122,8 @@ public lemma coheight_closureSingleton_eq_coheight_point {T : Type*}
       (Order.coheight_orderIso e (e.symm x)).symm
     _ = Order.coheight x := congrArg Order.coheight (e.apply_symm_apply x)
 
-/-- On an integral scheme with a dimension function `d`, the dimension of the local ring at `y`
-is the drop of `d` from the generic point to `y`. -/
+/-- On an integral scheme with a dimension function `d`, the dimension of the local ring at `y` is
+`d η - d y` for the generic point `η`. -/
 private lemma relativeDelta_eq_stalkDimension_of_generic
     {T : Scheme.{u}} [IsIntegral T] (d : DimensionFunction T) (y : T) :
     let η := genericPoint T
@@ -181,8 +137,9 @@ private lemma relativeDelta_eq_stalkDimension_of_generic
     change (z : Set T) ⊆ closure ({η} : Set T)
     rw [hη]
     exact Set.subset_univ _
-  have hcod := codim_closure_singleton_eq_delta_diff
-    (scheme_stacksSober T) d (TopologicalSpace.DimensionFunction.isDimensionFunctionForCatenary d)
+  have hcod := topCodim_closureSingleton_eq
+    (isSoberSpace_iff_t0Space_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩) d
+    (TopologicalSpace.DimensionFunction.isDimensionFunctionForCatenary d)
     η y (genericPoint_specializes y)
   have hcod' : IrreducibleClosedsCodim.topCodim
       (closureSingleton y) (closureSingleton η) = Order.coheight y := by
@@ -192,7 +149,8 @@ private lemma relativeDelta_eq_stalkDimension_of_generic
     congrArg (fun n : ℕ∞ => (n : WithBot ℕ∞)) (hcod'.symm.trans hcod)
   exact (ringKrullDim_stalk_eq_coheight y).trans hcoe
 
-/-- The relative dimension is unchanged by precomposing with a closed immersion. -/
+/-- The function `relativeDimension` is unchanged by restriction to a closed subscheme of the
+source. -/
 private theorem relativeDimension_precomp_closedImmersion
     {X Y S : Scheme.{u}} (δ : DimensionFunction S) (f : X ⟶ S)
     (i : Y ⟶ X) [IsClosedImmersion i] (y : Y) :
@@ -203,14 +161,13 @@ private theorem relativeDimension_precomp_closedImmersion
   let : Algebra K A := ((i ≫ f).residueFieldMap y).hom.toAlgebra
   let : Algebra K B := (f.residueFieldMap (i y)).hom.toAlgebra
   have hmap : ((i ≫ f).residueFieldMap y).hom =
-      (i.residueFieldMap y).hom.comp (f.residueFieldMap (i y)).hom := by
-    simp [Scheme.residueFieldMap_comp]
-    rfl
+      (i.residueFieldMap y).hom.comp (f.residueFieldMap (i y)).hom :=
+    congrArg CommRingCat.Hom.hom (Scheme.residueFieldMap_comp i f y)
   let φ : B →ₐ[K] A :=
     { toRingHom := (i.residueFieldMap y).hom
       commutes' := fun a => (congrArg (fun g => g a) hmap).symm }
   have hbij : Function.Bijective φ := by
-    simpa [φ] using schemeResidueFieldMap_bijective i y
+    simpa [φ] using i.bijective_residueFieldMap y
   have ht : Algebra.trdeg K B = Algebra.trdeg K A :=
     (AlgEquiv.ofBijective φ hbij).trdeg_eq
   simp only [relativeDimension]
@@ -218,8 +175,8 @@ private theorem relativeDimension_precomp_closedImmersion
     δ ((i ≫ f) y) + (Cardinal.toNat (Algebra.trdeg K A) : ℤ)
   simp [ht]
 
-/-- The relative dimension over the base is the relative dimension over a closed subscheme of
-the base, for the pulled-back dimension function. -/
+/-- The function `relativeDimension` is unchanged if the target is replaced by a closed subscheme
+with the restricted dimension function. -/
 public theorem relativeDimension_postcomp_closedImmersion
     {X Y S : Scheme.{u}} (δ : DimensionFunction S) (i : Y ⟶ S)
     [IsClosedImmersion i] (f : X ⟶ Y) (x : X) :
@@ -232,12 +189,11 @@ public theorem relativeDimension_postcomp_closedImmersion
   let : Algebra K' L := (f.residueFieldMap x).hom.toAlgebra
   let eK : K ≃+* K' :=
     RingEquiv.ofBijective (i.residueFieldMap (f x)).hom
-      (schemeResidueFieldMap_bijective i (f x))
+      (i.bijective_residueFieldMap (f x))
   let : Algebra K K' := eK.toRingHom.toAlgebra
   have hmap : ((f ≫ i).residueFieldMap x).hom =
-      (f.residueFieldMap x).hom.comp (i.residueFieldMap (f x)).hom := by
-    simp [Scheme.residueFieldMap_comp]
-    rfl
+      (f.residueFieldMap x).hom.comp (i.residueFieldMap (f x)).hom :=
+    congrArg CommRingCat.Hom.hom (Scheme.residueFieldMap_comp f i x)
   have hcompat : ∀ a, (RingEquiv.refl L) (algebraMap K L a) = algebraMap K' L (eK a) :=
     fun a => congrArg (fun g => g a) hmap
   have ht : Algebra.trdeg K L = Algebra.trdeg K' L :=
@@ -247,16 +203,45 @@ public theorem relativeDimension_postcomp_closedImmersion
     δ (i (f x)) + (Cardinal.toNat (Algebra.trdeg K' L) : ℤ)
   simp [ht]
 
-/-- The function field of an integral scheme is the stalk at the generic point, hence of Krull
-dimension zero. -/
-public lemma ringKrullDim_genericPoint_eq_zero (T : Scheme.{u}) [IsIntegral T] :
-    ringKrullDim (T.presheaf.stalk (genericPoint T)) = 0 :=
-  ringKrullDim_eq_zero_of_isField (Field.toIsField T.functionField)
+/-- For a dominant morphism `f : X ⟶ S` locally of finite type of integral schemes with `S` locally
+Noetherian and universally catenary, the residue fields at the generic point of `X` and its image
+have the transcendence degree of the function fields, which is finite. -/
+private lemma trdeg_functionField_eq {X S : Scheme.{u}} [IsIntegral X] [IsIntegral S]
+    [IsLocallyNoetherian S] (hS : Scheme.IsUniversallyCatenary S) (f : X ⟶ S)
+    [LocallyOfFiniteType f] [IsDominant f] :
+    letI := (dominantFunctionFieldMap f).toAlgebra
+    letI := (f.residueFieldMap (genericPoint X)).hom.toAlgebra
+    Algebra.trdeg S.functionField X.functionField < Cardinal.aleph0 ∧
+      Cardinal.toNat (Algebra.trdeg (S.residueField (f (genericPoint X)))
+          (X.residueField (genericPoint X))) =
+        Cardinal.toNat (Algebra.trdeg S.functionField X.functionField) := by
+  let η := genericPoint X
+  let : Algebra S.functionField X.functionField := (dominantFunctionFieldMap f).toAlgebra
+  let : Algebra (S.residueField (f η)) (X.residueField η) := (f.residueFieldMap η).hom.toAlgebra
+  have : Algebra.EssFiniteType (S.residueField (f η)) (X.residueField η) :=
+    residueField_essFiniteType_of_locallyOfFiniteType f η
+  have hformula := localDimension_add_trdeg_eq f hS η
+  have hη : f η = genericPoint S :=
+    ((tfae_isDominant_of_isIntegral f).out 1 2).mp (inferInstance : IsDominant f)
+  have hSη : ringKrullDim (S.presheaf.stalk (f η)) = 0 := by
+    rw [hη]
+    exact ringKrullDim_eq_zero_of_field S.functionField
+  rw [show ringKrullDim (X.presheaf.stalk η) = 0 from ringKrullDim_eq_zero_of_field X.functionField,
+    hSη, zero_add, zero_add] at hformula
+  have h := WithBot.coe_inj.mp hformula
+  exact ⟨Cardinal.toENat_lt_top.mp (h ▸ Cardinal.toENat_lt_top.mpr (trdeg_lt_aleph0 _ _)),
+    congrArg ENat.toNat h⟩
 
-/-- For a dominant locally finite-type morphism of integral schemes over a universally catenary
-locally Noetherian base, the drop of the relative dimension from the generic point to `x` is
-the dimension of the local ring at `x`. This is the dimension formula of Stacks 02JU, with the
-function-field term cancelled against its value at the generic point. -/
+/-- A dimension function on an integral scheme takes its largest value at the generic point. -/
+private lemma dimensionFunction_le_genericPoint {S : Scheme.{u}} [IsIntegral S]
+    (δ : DimensionFunction S) (s : S) : δ s ≤ δ (genericPoint S) := by
+  by_cases h : genericPoint S = s
+  · rw [h]
+  · exact (δ.strictAnti_specializes (genericPoint_specializes s) h).le
+
+/-- Let `f : X ⟶ S` be a dominant morphism locally of finite type of integral schemes, with `S`
+locally Noetherian and universally catenary. The function `relativeDimension` drops from the generic
+point to `x` by the dimension of the local ring at `x` (compare Stacks 02JU). -/
 @[sga "6 X 1.5" "special case"]
 public theorem relativeDimension_drop_eq_localDimension
     {X S : Scheme.{u}} [IsIntegral X] [IsIntegral S] [IsLocallyNoetherian S]
@@ -265,100 +250,38 @@ public theorem relativeDimension_drop_eq_localDimension
     ∃ n : ℕ,
       relativeDimension δ f (genericPoint X) - relativeDimension δ f x = n ∧
       ringKrullDim (X.presheaf.stalk x) = (n : ℕ∞) := by
-  classical
   let η := genericPoint X
   let ηS := genericPoint S
   have hη : f η = ηS :=
     ((tfae_isDominant_of_isIntegral f).out 1 2).mp (inferInstance : IsDominant f)
-  let : Algebra S.functionField X.functionField :=
-    (dominantFunctionFieldMap f).toAlgebra
+  let : Algebra S.functionField X.functionField := (dominantFunctionFieldMap f).toAlgebra
   let : ∀ z : X, Algebra (S.residueField (f z)) (X.residueField z) := fun z =>
     (f.residueFieldMap z).hom.toAlgebra
-  have hfin : ∀ z : X, Algebra.trdeg (S.residueField (f z)) (X.residueField z) < Cardinal.aleph0 :=
-    fun z => by
-      let : Algebra.EssFiniteType (S.residueField (f z)) (X.residueField z) :=
-        residueField_essFiniteType_of_locallyOfFiniteType f z
-      exact trdeg_lt_aleph0 _ _
-  have htrdegX := hfin x
-  have htrdegη := hfin η
-  have hformulaη :
-      ringKrullDim (X.presheaf.stalk η) +
-          (Cardinal.toENat (Algebra.trdeg (S.residueField (f η)) (X.residueField η)) :
-            WithBot ℕ∞) =
-        ringKrullDim (S.presheaf.stalk (f η)) +
-          (Cardinal.toENat (Algebra.trdeg S.functionField X.functionField) : WithBot ℕ∞) :=
-    localDimension_add_trdeg_eq f hS η
-  have hgenericFun :
-      Cardinal.toENat (Algebra.trdeg (S.residueField (f η)) (X.residueField η)) =
-        Cardinal.toENat (Algebra.trdeg S.functionField X.functionField) := by
-    have hXη : ringKrullDim (X.presheaf.stalk η) = 0 :=
-      ringKrullDim_genericPoint_eq_zero X
-    have hSη : ringKrullDim (S.presheaf.stalk (f η)) = 0 := by
-      rw [hη]
-      exact ringKrullDim_genericPoint_eq_zero S
-    rw [hXη, hSη, zero_add, zero_add] at hformulaη
-    exact WithBot.coe_inj.mp hformulaη
-  have htrdegFun : Algebra.trdeg S.functionField X.functionField < Cardinal.aleph0 := by
-    refine Cardinal.toENat_lt_top.mp ?_
-    rw [← hgenericFun]
-    exact Cardinal.toENat_lt_top.mpr htrdegη
-  have htrdegηCard := Cardinal.toENat_eq_toNat_of_lt_aleph0 htrdegη
-  have htrdegXCard := Cardinal.toENat_eq_toNat_of_lt_aleph0 htrdegX
-  have htrdegFunCard := Cardinal.toENat_eq_toNat_of_lt_aleph0 htrdegFun
-  have hgenericNat :
-      Cardinal.toNat (Algebra.trdeg (S.residueField (f η)) (X.residueField η)) =
-        Cardinal.toNat (Algebra.trdeg S.functionField X.functionField) := by
-    have h := hgenericFun
-    rw [htrdegηCard, htrdegFunCard] at h
-    exact_mod_cast h
-  have hformulaX :
-      ringKrullDim (X.presheaf.stalk x) +
-          (Cardinal.toENat (Algebra.trdeg (S.residueField (f x)) (X.residueField x)) :
-            WithBot ℕ∞) =
-        ringKrullDim (S.presheaf.stalk (f x)) +
-          (Cardinal.toENat (Algebra.trdeg S.functionField X.functionField) : WithBot ℕ∞) :=
-    localDimension_add_trdeg_eq f hS x
-  have hbaseDim := relativeDelta_eq_stalkDimension_of_generic δ (f x)
-  have hbaseNonneg : 0 ≤ δ ηS - δ (f x) := by
-    by_cases h : ηS = f x
-    · simp [h]
-    · have hlt := δ.strictAnti_specializes (genericPoint_specializes (f x)) h
-      simpa [ηS] using (sub_nonneg.mpr hlt.le)
-  have hformulaNat :
-      ringKrullDim (X.presheaf.stalk x) +
-          (Cardinal.toNat (Algebra.trdeg (S.residueField (f x)) (X.residueField x)) : ℕ∞) =
-        (Int.toNat (δ ηS - δ (f x)) : ℕ∞) +
-          (Cardinal.toNat (Algebra.trdeg S.functionField X.functionField) : ℕ∞) := by
-    rw [htrdegXCard, htrdegFunCard] at hformulaX
-    simpa [hbaseDim] using hformulaX
-  cases hdimX : ringKrullDim (X.presheaf.stalk x) with
-  | bot =>
-      rw [hdimX] at hformulaNat
-      norm_cast at hformulaNat
-  | coe d =>
+  have : Algebra.EssFiniteType (S.residueField (f x)) (X.residueField x) :=
+    residueField_essFiniteType_of_locallyOfFiniteType f x
+  obtain ⟨htrdegFun, hgenericNat⟩ := trdeg_functionField_eq hS f
+  have hformula := localDimension_add_trdeg_eq f hS x
+  rw [Cardinal.toENat_eq_toNat_of_lt_aleph0 (trdeg_lt_aleph0 _ _),
+    Cardinal.toENat_eq_toNat_of_lt_aleph0 htrdegFun,
+    relativeDelta_eq_stalkDimension_of_generic δ (f x)] at hformula
+  have hbaseNonneg : 0 ≤ δ ηS - δ (f x) := sub_nonneg.mpr
+    (dimensionFunction_le_genericPoint δ (f x))
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, ringKrullDim (X.presheaf.stalk x) = (n : ℕ∞) := by
+    cases hdimX : ringKrullDim (X.presheaf.stalk x) with
+    | bot => rw [hdimX] at hformula; norm_cast at hformula
+    | coe d =>
       cases d with
-      | top =>
-          rw [hdimX] at hformulaNat
-          norm_cast at hformulaNat
-      | coe n =>
-          rw [hdimX] at hformulaNat
-          norm_cast at hformulaNat
-          have hn := hformulaNat
-          refine ⟨n, ?_, rfl⟩
-          dsimp [relativeDimension]
-          conv_lhs => arg 1; arg 1; rw [hη]
-          have hn' := congrArg (fun k : ℕ => (k : ℤ)) hn
-          have hbaseInt : (Int.toNat (δ ηS - δ (f x)) : ℤ) = δ ηS - δ (f x) :=
-            Int.toNat_of_nonneg hbaseNonneg
-          have hgenericNat' :
-              Cardinal.toNat
-                  (Algebra.trdeg (S.residueField (f (genericPoint X)))
-                    (X.residueField (genericPoint X))) =
-                Cardinal.toNat (Algebra.trdeg S.functionField X.functionField) := by
-            simpa [η] using hgenericNat
-          omega
+      | top => rw [hdimX] at hformula; norm_cast at hformula
+      | coe n => exact ⟨n, rfl⟩
+  refine ⟨n, ?_, hn⟩
+  rw [hn] at hformula
+  norm_cast at hformula
+  have hbaseInt := Int.toNat_of_nonneg hbaseNonneg
+  dsimp only [relativeDimension]
+  rw [show δ (f (genericPoint X)) = δ ηS from congrArg δ hη, hgenericNat]
+  lia
 
-/-- On an integral scheme the local ring at a point other than the generic point has positive
+/-- The local ring of an integral scheme at a point other than the generic point has positive
 dimension. -/
 private lemma ringKrullDim_pos_of_specializes_generic
     {T : Scheme.{u}} [IsIntegral T] {y : T}
@@ -373,8 +296,8 @@ private lemma ringKrullDim_pos_of_specializes_generic
     simpa [show genericPoint T = (⊤ : T) from rfl] using h
   exact_mod_cast lt_of_lt_of_le (by norm_num : (0 : ℕ∞) < 1) hlow
 
-/-- On an integral scheme the local ring at a point to which the generic point specializes
-immediately has dimension one. -/
+/-- The local ring of an integral scheme at an immediate specialization of the generic point has
+dimension one. -/
 public lemma ringKrullDim_eq_one_of_immediate_generic
     {T : Scheme.{u}} [IsIntegral T] {y : T}
     (hηy : genericPoint T ⤳ y) (hηyimm : IsImmediateSpecialization (genericPoint T) y) :
@@ -395,19 +318,18 @@ public lemma ringKrullDim_eq_one_of_immediate_generic
   rw [ringKrullDim_stalk_eq_coheight]
   exact congrArg (fun n : ℕ∞ => (n : WithBot ℕ∞)) (le_antisymm hupper hlower)
 
-/-- The point `x` is the generic point of the closed subscheme cut out by the closure of
-`{x}`. -/
+/-- The generic point of the closure of `x`, as a reduced closed subscheme, is `x`. -/
 private lemma pointClosure_genericPoint_eq {X : Scheme.{u}} (x : X) :
     let I := Scheme.IdealSheafData.vanishingIdeal
       (TopologicalSpace.Closeds.closure ({x} : Set X))
     let T := I.subscheme
-    letI : IsIntegral T := pointClosureSubscheme_isIntegral x
+    letI : IsIntegral T := Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure x
     genericPoint T = (⟨x, subset_closure (Set.mem_singleton x)⟩ : T) := by
   classical
   let I := Scheme.IdealSheafData.vanishingIdeal
     (TopologicalSpace.Closeds.closure ({x} : Set X))
   let T := I.subscheme
-  let : IsIntegral T := pointClosureSubscheme_isIntegral x
+  let : IsIntegral T := Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure x
   let i : T ⟶ X := I.subschemeι
   let tx : T := ⟨x, subset_closure (Set.mem_singleton x)⟩
   have htxgen : IsGenericPoint tx (Set.univ : Set T) := by
@@ -435,10 +357,50 @@ public lemma immediate_pullback_closedEmbedding {A X : Type*}
   · exact Or.inl (he.injective hz)
   · exact Or.inr (he.injective hz)
 
-/-- Along any specialization `x ⤳ y` in `X`, the relative dimension drops by the dimension of
-the local ring at `y` of the closed subscheme `closure {x}`. Restricting `f` to the closures of
-`x` and of `f x` makes it a dominant morphism of integral schemes over a universally catenary
-base, where `relativeDimension_drop_eq_localDimension` applies. -/
+/-- For a morphism `g` over a morphism `f` along closed immersions `i` and `j`, the function
+`relativeDimension` of `f` restricts to that of `g`. -/
+private lemma relativeDimension_comp_closedImmersion {X S T U : Scheme.{u}}
+    (δ : DimensionFunction S) (f : X ⟶ S) (i : T ⟶ X)
+    [IsClosedImmersion i] (j : U ⟶ S) [IsClosedImmersion j] (g : T ⟶ U)
+    (hcomp : g ≫ j = i ≫ f) (t : T) :
+    relativeDimension δ f (i t) =
+      relativeDimension (pullbackDimensionFunctionClosed j.isClosedEmbedding δ) g t :=
+  (relativeDimension_precomp_closedImmersion δ f i t).trans <|
+    (congrArg (fun k : T ⟶ S => relativeDimension δ k t) hcomp.symm).trans
+      (relativeDimension_postcomp_closedImmersion δ j g t)
+
+/-- A morphism of integral schemes that hits the generic point is dominant. -/
+private lemma isDominant_of_eq_genericPoint {T U : Scheme.{u}} [IsIntegral U] (g : T ⟶ U) {t : T}
+    (h : g t = genericPoint U) : IsDominant g := by
+  refine ⟨denseRange_iff_closure_range.mpr (Set.univ_subset_iff.mp fun z _ ↦ ?_)⟩
+  exact closure_mono (Set.singleton_subset_iff.mpr (Set.mem_range.mpr ⟨t, h⟩))
+    (specializes_iff_mem_closure.mp (genericPoint_specializes z))
+
+/-- Let `g : T ⟶ U` be a dominant morphism of integral schemes over `f : X ⟶ S` along closed
+immersions `i` and `j`, with `S` locally Noetherian and universally catenary and `f` locally of
+finite type. The function `relativeDimension` of `f` drops from the image of the generic point of
+`T` to that of `t` by the dimension of the local ring of `T` at `t`. -/
+private lemma relativeDimension_drop_of_comp_closedImmersion {X S T U : Scheme.{u}}
+    [IsIntegral T] [IsIntegral U] [IsLocallyNoetherian S] (hS : Scheme.IsUniversallyCatenary S)
+    (δ : DimensionFunction S) (f : X ⟶ S) [LocallyOfFiniteType f] (i : T ⟶ X)
+    [IsClosedImmersion i] (j : U ⟶ S) [IsClosedImmersion j] (g : T ⟶ U) [IsDominant g]
+    (hcomp : g ≫ j = i ≫ f) (t : T) :
+    ∃ n : ℕ, relativeDimension δ f (i (genericPoint T)) - relativeDimension δ f (i t) = n ∧
+      ringKrullDim (T.presheaf.stalk t) = (n : ℕ∞) := by
+  have : LocallyOfFiniteType (g ≫ j) := hcomp ▸ inferInstance
+  have : LocallyOfFiniteType g := locallyOfFiniteType_of_comp g j
+  have : IsLocallyNoetherian U := LocallyOfFiniteType.isLocallyNoetherian j
+  have hU : Scheme.IsUniversallyCatenary U := fun Z q hq =>
+    have : LocallyOfFiniteType q := hq
+    have : LocallyOfFiniteType (q ≫ j) := locallyOfFiniteType_comp q j
+    hS Z (q ≫ j)
+  rw [relativeDimension_comp_closedImmersion δ f i j g hcomp,
+    relativeDimension_comp_closedImmersion δ f i j g hcomp]
+  exact relativeDimension_drop_eq_localDimension hU _ g t
+
+/-- Let `S` be locally Noetherian and universally catenary and `f : X ⟶ S` locally of finite type.
+For a specialization `x ⤳ y`, the function `relativeDimension` drops by the dimension of the local
+ring at `y` of the closure of `x`. -/
 public theorem relativeDimension_drop_of_specialization
     {X S : Scheme.{u}} [IsLocallyNoetherian S]
     (hS : Scheme.IsUniversallyCatenary S) (δ : DimensionFunction S)
@@ -448,7 +410,6 @@ public theorem relativeDimension_drop_of_specialization
       ringKrullDim ((Scheme.IdealSheafData.vanishingIdeal
         (TopologicalSpace.Closeds.closure ({x} : Set X))).subscheme.presheaf.stalk
         ⟨y, specializes_iff_mem_closure.mp hxy⟩) = (n : ℕ∞) := by
-  classical
   let I := Scheme.IdealSheafData.vanishingIdeal
     (TopologicalSpace.Closeds.closure ({x} : Set X))
   let J := Scheme.IdealSheafData.vanishingIdeal
@@ -469,45 +430,19 @@ public theorem relativeDimension_drop_of_specialization
   have hcomp : g ≫ j = i ≫ f := by simp [g, i, j]
   have hjg : ∀ t : T, j (g t) = f (i t) := fun t => congrArg (fun k : T ⟶ S => k t) hcomp
   have hgtx : g tx = ux := j.isClosedEmbedding.injective (by rw [hjg, hix, hjx])
-  let : IsIntegral T := pointClosureSubscheme_isIntegral x
-  let : IsIntegral U := pointClosureSubscheme_isIntegral (f x)
+  let : IsIntegral T := Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure x
+  let : IsIntegral U := Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure (f x)
   have hUgen : genericPoint U = ux := by
     simpa [J, U, ux] using pointClosure_genericPoint_eq (f x)
   have hTgen : genericPoint T = tx := by
     simpa [I, T, tx] using pointClosure_genericPoint_eq x
-  have hDense : DenseRange g := by
-    rw [denseRange_iff_closure_range, ← Set.univ_subset_iff]
-    intro z _
-    have huxz : ux ⤳ z := hUgen ▸ genericPoint_specializes z
-    have huxrange : ux ∈ Set.range g := ⟨tx, hgtx⟩
-    exact closure_mono (Set.singleton_subset_iff.mpr huxrange)
-      (specializes_iff_mem_closure.mp huxz)
-  let : IsDominant g := ⟨hDense⟩
-  let : LocallyOfFiniteType (g ≫ j) := by
-    rw [hcomp]
-    infer_instance
-  let : LocallyOfFiniteType g := locallyOfFiniteType_of_comp g j
-  let : IsLocallyNoetherian U := LocallyOfFiniteType.isLocallyNoetherian j
-  have hUcat : Scheme.IsUniversallyCatenary U := fun Z q hq =>
-    have : LocallyOfFiniteType q := hq
-    have : LocallyOfFiniteType (q ≫ j) := locallyOfFiniteType_comp q j
-    hS Z (q ≫ j)
-  let δU := pullbackDimensionFunctionClosed j.isClosedEmbedding δ
-  have hdim : ∀ t : T, relativeDimension δ f (i t) = relativeDimension δU g t := fun t =>
-    calc
-      relativeDimension δ f (i t) = relativeDimension δ (i ≫ f) t :=
-        relativeDimension_precomp_closedImmersion δ f i t
-      _ = relativeDimension δ (g ≫ j) t :=
-        congrArg (fun k : T ⟶ S => relativeDimension δ k t) hcomp.symm
-      _ = relativeDimension δU g t := relativeDimension_postcomp_closedImmersion δ j g t
+  have : IsDominant g := isDominant_of_eq_genericPoint g (hgtx.trans hUgen.symm)
   obtain ⟨n, hdrop, hlocal⟩ :=
-    relativeDimension_drop_eq_localDimension hUcat δU g ty
-  refine ⟨n, ?_, hlocal⟩
-  rw [← hix, ← hiy, hdim, hdim, ← hTgen]
-  exact hdrop
+    relativeDimension_drop_of_comp_closedImmersion hS δ f i j g hcomp ty
+  exact ⟨n, by rwa [hTgen, hix, hiy] at hdrop, hlocal⟩
 
-/-- The local ring of `closure {x}` at a point `y` of it has positive dimension when `y ≠ x`,
-and dimension one when `x` specializes immediately to `y`. -/
+/-- For a specialization `x ⤳ y`, the local ring at `y` of the closure of `x` has positive dimension
+if `x ≠ y`, and dimension one if the specialization is immediate. -/
 private lemma closureStalk_dimension {X : Scheme.{u}} {x y : X} (hxy : x ⤳ y) :
     let T := (Scheme.IdealSheafData.vanishingIdeal
       (TopologicalSpace.Closeds.closure ({x} : Set X))).subscheme
@@ -521,7 +456,7 @@ private lemma closureStalk_dimension {X : Scheme.{u}} {x y : X} (hxy : x ⤳ y) 
   let i : T ⟶ X := I.subschemeι
   let tx : T := ⟨x, subset_closure (Set.mem_singleton x)⟩
   let ty : T := ⟨y, specializes_iff_mem_closure.mp hxy⟩
-  let : IsIntegral T := pointClosureSubscheme_isIntegral x
+  let : IsIntegral T := Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure x
   have hix : i tx = x := by simpa [i, tx] using I.subschemeι_apply tx
   have hiy : i ty = y := by simpa [i, ty] using I.subschemeι_apply ty
   have hTgen : genericPoint T = tx := by
@@ -531,24 +466,17 @@ private lemma closureStalk_dimension {X : Scheme.{u}} {x y : X} (hxy : x ⤳ y) 
     apply i.isClosedEmbedding.isInducing.specializes_iff.mp
     simpa [hix, hiy] using hxy
   constructor
-  · intro hne
-    apply ringKrullDim_pos_of_specializes_generic hηy
-    intro h
-    apply hne
-    calc
-      x = i tx := hix.symm
-      _ = i ty := congrArg i (hTgen.symm.trans h)
-      _ = y := hiy
+  · exact fun hne => ringKrullDim_pos_of_specializes_generic hηy fun h =>
+      hne (hix.symm.trans ((congrArg i (hTgen.symm.trans h)).trans hiy))
   · intro himm
     apply ringKrullDim_eq_one_of_immediate_generic hηy
     rw [hTgen]
     apply immediate_pullback_closedEmbedding i.isClosedEmbedding
     simpa [hix, hiy] using himm
 
-/-- **Stacks 02JW.** A dimension function on a locally Noetherian universally catenary scheme
-propagates along every locally finite-type morphism by adding the transcendence degree of the
-residue-field extension: `relativeDimension δ f` is the underlying function of a dimension
-function on the source. -/
+/-- **Stacks 02JW.** Let `S` be a locally Noetherian universally catenary scheme with a dimension
+function `δ` and `f : X ⟶ S` locally of finite type. Then `x ↦ δ (f x) + trdeg_{κ(f x)} κ(x)` is a
+dimension function on `X`. -/
 @[stacks 02JW, sga "6 X 1.5" "special case"]
 theorem relativeDimension_isDimensionFunction {X S : Scheme.{u}}
     [IsLocallyNoetherian S] (hS : Scheme.IsUniversallyCatenary S)
@@ -561,7 +489,7 @@ theorem relativeDimension_isDimensionFunction {X S : Scheme.{u}}
       have hpos := (closureStalk_dimension hxy).1 hne
       rw [hlocal] at hpos
       exact_mod_cast hpos
-    omega
+    lia
   , by
     intro x y hxy
     obtain ⟨n, hdrop, hlocal⟩ :=
@@ -570,6 +498,6 @@ theorem relativeDimension_isDimensionFunction {X S : Scheme.{u}}
     have hnOne : n = 1 := by
       rw [hlocal] at hlocalOne
       exact_mod_cast hlocalOne
-    omega⟩
+    lia⟩
 
 end DCAG.Chow

@@ -2,37 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/HypercohomologyEdge/HomologyComparisonCriteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
 
 /-!
-# When the homology comparison of a left exact functor is invertible
+# When the comparison of cohomology for a left exact functor is an isomorphism
 
-Let `F : A ⥤ B` be an additive left exact functor of abelian categories and `K` a cochain
-complex of `A`. The comparison `H^q(F K) ⟶ F(H^q K)` of `homologyComparison` is invertible exactly
-when `F` carries the cokernel presentation `K^{q-1} ⟶ Z^q K ⟶ H^q K ⟶ 0` of the cohomology of `K`
-to a cokernel presentation, that is, when the short complex
-
-`F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K)`
-
-is exact and its second map is an epimorphism. At the derived level, the edge morphism of an
-unbounded right derived functor of `F` is invertible at a K-injective complex only if the
-comparison of that complex is invertible.
+Let `F : A ⥤ B` be a left exact additive functor of abelian categories and `K` a complex over `A`.
+The comparison `H^q(F K) ⟶ F(H^q K)` is an isomorphism if and only if the sequence
+`F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K) ⟶ 0` is exact. If `K` is K-injective, then it is an isomorphism as
+soon as the comparison `H^q(RF K) ⟶ F(H^q K)` is one.
 
 ## Main definitions
 
-* `cyclesHomologyShortComplex`: the short complex `F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K)`.
+* `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.cyclesHomologyShortComplex`: the short
+  complex `F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K)`.
 
 ## Main results
 
-* `isIso_homologyComparison_iff`: the comparison is invertible if and only if that short complex
-  is exact with epimorphic second map.
-* `isIso_homologyComparison_of_isIso_derivedHomologyComparison_app`: the edge morphism of a right
-  derived functor of `F` is invertible at a K-injective complex only if the comparison of that
-  complex is.
+* `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_homologyComparison_iff`: the
+  criterion.
+* `HomologyComparison.isIso_homologyComparison_of_isIso_derivedHomologyComparison_app`:
+  the statement on K-injective complexes.
 -/
 
 @[expose] public noncomputable section
@@ -49,31 +43,19 @@ variable {A : Type uA} [Category.{vA} A] [Abelian A]
 
 section Complexes
 
-/-- The short complex `F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K)`: the functor `F` applied to the
-cokernel presentation of the cohomology of `K` in degree `q` by its cycles. -/
+/-- The short complex `F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K)`. -/
 def cyclesHomologyShortComplex (K : CochainComplex A ℤ) (q : ℤ) : ShortComplex B :=
   ShortComplex.mk (F.map (K.toCycles (q - 1) q)) (F.map (K.homologyπ q))
     (by rw [← F.map_comp, K.toCycles_comp_homologyπ, F.map_zero])
 
-/-- The cycles comparison is compatible with the maps from the previous term of the complex. -/
-@[reassoc]
-lemma toCycles_comp_cyclesComparison (K : CochainComplex A ℤ) (q : ℤ) :
-    ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).toCycles (q - 1) q ≫
-        cyclesComparison F K q =
-      F.map (K.toCycles (q - 1) q) := by
-  have := mono_map_iCycles F K q
-  apply (cancel_mono (F.map (K.iCycles q))).1
-  rw [Category.assoc, cyclesComparison_comp_map_iCycles, ← F.map_comp, K.toCycles_i]
-  exact ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).toCycles_i (q - 1) q
-
-/-- The cokernel presentation `(F K)^{q-1} ⟶ Z^q(F K) ⟶ H^q(F K)` of the cohomology of `F K`. -/
+/-- The short complex `F(K^{q-1}) ⟶ Z^q(F K) ⟶ H^q(F K)`. -/
 abbrev cyclesHomologyShortComplexOfMap (K : CochainComplex A ℤ) (q : ℤ) : ShortComplex B :=
   ShortComplex.mk (((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).toCycles (q - 1) q)
     (((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homologyπ q)
     (((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).toCycles_comp_homologyπ (q - 1) q)
 
-/-- The map from the cokernel presentation of `H^q(F K)` to `cyclesHomologyShortComplex F K q`
-given by the identity, the cycles comparison and the homology comparison. -/
+/-- The morphism from `F(K^{q-1}) ⟶ Z^q(F K) ⟶ H^q(F K)` to `F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K)` that
+the comparisons of cycles and of cohomology form. -/
 def cyclesHomologyShortComplexHom (K : CochainComplex A ℤ) (q : ℤ) :
     cyclesHomologyShortComplexOfMap F K q ⟶ cyclesHomologyShortComplex F K q where
   τ₁ := 𝟙 (F.obj (K.X (q - 1)))
@@ -83,7 +65,7 @@ def cyclesHomologyShortComplexHom (K : CochainComplex A ℤ) (q : ℤ) :
   comm₂₃ := (homologyπ_comp_homologyComparison F K q).symm
 
 omit [PreservesFiniteLimits F] in
-/-- The cokernel presentation of `H^q(F K)` is exact with epimorphic second map. -/
+/-- The sequence `F(K^{q-1}) ⟶ Z^q(F K) ⟶ H^q(F K) ⟶ 0` is exact. -/
 lemma exact_and_epi_cyclesHomologyShortComplexOfMap (K : CochainComplex A ℤ) (q : ℤ) :
     (cyclesHomologyShortComplexOfMap F K q).Exact ∧
       Epi (cyclesHomologyShortComplexOfMap F K q).g :=
@@ -91,8 +73,8 @@ lemma exact_and_epi_cyclesHomologyShortComplexOfMap (K : CochainComplex A ℤ) (
     ⟨((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homologyIsCokernel (q - 1) q
       (by simp)⟩
 
-/-- If the homology comparison is invertible, then `F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K)` is exact
-and its second map is an epimorphism. -/
+/-- If the comparison `H^q(F K) ⟶ F(H^q K)` is an isomorphism, then the sequence
+`F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K) ⟶ 0` is exact. -/
 lemma exact_and_epi_of_isIso_homologyComparison (K : CochainComplex A ℤ) (q : ℤ)
     [IsIso (homologyComparison F K q)] :
     (cyclesHomologyShortComplex F K q).Exact ∧ Epi (cyclesHomologyShortComplex F K q).g := by
@@ -100,19 +82,12 @@ lemma exact_and_epi_of_isIso_homologyComparison (K : CochainComplex A ℤ) (q : 
     rw [ShortComplex.isIso_iff]
     exact ⟨inferInstanceAs (IsIso (𝟙 _)), isIso_cyclesComparison F K q,
       inferInstanceAs (IsIso (homologyComparison F K q))⟩
-  let e := asIso (cyclesHomologyShortComplexHom F K q)
-  obtain ⟨hex, hepi⟩ := exact_and_epi_cyclesHomologyShortComplexOfMap F K q
-  refine ⟨(ShortComplex.exact_iff_of_iso e).1 hex, ?_⟩
-  have hfac : (cyclesHomologyShortComplex F K q).g =
-      e.inv.τ₂ ≫ (cyclesHomologyShortComplexOfMap F K q).g ≫ e.hom.τ₃ := by
-    symm
-    rw [← Category.assoc, e.inv.comm₂₃, Category.assoc, ← ShortComplex.comp_τ₃, e.inv_hom_id,
-      ShortComplex.id_τ₃, Category.comp_id]
-  rw [hfac]
-  infer_instance
+  exact (ShortComplex.exact_and_epi_g_iff_of_iso
+    (asIso (cyclesHomologyShortComplexHom F K q))).1
+      (exact_and_epi_cyclesHomologyShortComplexOfMap F K q)
 
-/-- If `F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K)` is exact and its second map is an epimorphism, then
-the homology comparison is invertible. -/
+/-- If the sequence `F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K) ⟶ 0` is exact, then the comparison
+`H^q(F K) ⟶ F(H^q K)` is an isomorphism. -/
 lemma isIso_homologyComparison_of_exact_of_epi (K : CochainComplex A ℤ) (q : ℤ)
     (hex : (cyclesHomologyShortComplex F K q).Exact)
     (hepi : Epi (cyclesHomologyShortComplex F K q).g) :
@@ -134,14 +109,13 @@ lemma isIso_homologyComparison_of_exact_of_epi (K : CochainComplex A ℤ) (q : �
     apply (cancel_epi (F.map (K.homologyπ q))).1
     rw [reassoc_of% hj, homologyπ_comp_homologyComparison, reassoc_of% hc₂, Category.comp_id]
 
-/-- **The homology comparison is invertible if and only if `F` preserves the cokernel
-presentation of the cohomology**: `H^q(F K) ⟶ F(H^q K)` is an isomorphism exactly when
-`F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K)` is exact with epimorphic second map. -/
+/-- The comparison `H^q(F K) ⟶ F(H^q K)` is an isomorphism if and only if the sequence
+`F(K^{q-1}) ⟶ F(Z^q K) ⟶ F(H^q K) ⟶ 0` is exact. -/
 theorem isIso_homologyComparison_iff (K : CochainComplex A ℤ) (q : ℤ) :
     IsIso (homologyComparison F K q) ↔
       (cyclesHomologyShortComplex F K q).Exact ∧ Epi (cyclesHomologyShortComplex F K q).g :=
-  ⟨fun _ => exact_and_epi_of_isIso_homologyComparison F K q,
-    fun h => isIso_homologyComparison_of_exact_of_epi F K q h.1 h.2⟩
+  ⟨fun _ ↦ exact_and_epi_of_isIso_homologyComparison F K q,
+    fun h ↦ isIso_homologyComparison_of_exact_of_epi F K q h.1 h.2⟩
 
 end Complexes
 
@@ -149,39 +123,20 @@ section Derived
 
 variable [HasDerivedCategory A] [HasDerivedCategory B]
 
-/-- The homology comparison of a complex is invertible as soon as its transport to the derived
-level is. -/
+/-- If `homotopyHomologyComparisonToDerived` is an isomorphism at a complex `K`, then so is the
+comparison `H^q(F K) ⟶ F(H^q K)`. -/
 lemma isIso_homologyComparison_of_isIso_homotopyHomologyComparisonToDerived_app
     (K : CochainComplex A ℤ) (q : ℤ)
     (h : IsIso ((homotopyHomologyComparisonToDerived F q).app
       ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K))) :
     IsIso (homologyComparison F K q) := by
-  have h₁ : IsIso ((homologyComparisonOnHomotopy F q).app
-      ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K)) := by
-    rw [homotopyHomologyComparisonToDerived] at h
-    simp only [NatTrans.comp_app] at h
-    exact (isIso_comp_right_iff _ _).1 ((isIso_comp_left_iff _ _).1 h)
-  rw [homologyComparisonOnHomotopy, Localization.liftNatTrans_app] at h₁
-  simp only [NatTrans.comp_app, Category.assoc] at h₁
-  have h₂ := (isIso_comp_left_iff _ _).1 ((isIso_comp_left_iff _ _).1 h₁)
-  have i₁ : IsIso ((Functor.isoWhiskerRight
-      (HomotopyCategory.homologyFunctorFactors A (ComplexShape.up ℤ) q) F).inv.app K) :=
-    ((Functor.isoWhiskerRight
-      (HomotopyCategory.homologyFunctorFactors A (ComplexShape.up ℤ) q) F).app K).isIso_inv
-  have i₂ : IsIso ((Localization.Lifting.iso (HomotopyCategory.quotient A (ComplexShape.up ℤ))
-      (HomologicalComplex.homotopyEquivalences A (ComplexShape.up ℤ))
-      (HomotopyCategory.quotient A (ComplexShape.up ℤ) ⋙
-        HomotopyCategory.homologyFunctor A (ComplexShape.up ℤ) q ⋙ F)
-      (HomotopyCategory.homologyFunctor A (ComplexShape.up ℤ) q ⋙ F)).inv.app K) :=
-    ((Localization.Lifting.iso (HomotopyCategory.quotient A (ComplexShape.up ℤ))
-      (HomologicalComplex.homotopyEquivalences A (ComplexShape.up ℤ))
-      (HomotopyCategory.quotient A (ComplexShape.up ℤ) ⋙
-        HomotopyCategory.homologyFunctor A (ComplexShape.up ℤ) q ⋙ F)
-      (HomotopyCategory.homologyFunctor A (ComplexShape.up ℤ) q ⋙ F)).app K).isIso_inv
-  exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ (IsIso.comp_isIso' i₁ i₂) h₂
+  rw [homotopyHomologyComparisonToDerived, homologyComparisonOnHomotopy] at h
+  simp only [NatTrans.comp_app, Localization.liftNatTrans_app, isIso_comp_left_iff,
+    isIso_comp_right_iff] at h
+  exact h
 
-/-- **The edge morphism is invertible at a K-injective complex only if the homology comparison
-of that complex is.** -/
+/-- If the comparison `H^q(RF I) ⟶ F(H^q I)` is an isomorphism for a K-injective complex `I`, then
+so is `H^q(F I) ⟶ F(H^q I)`. -/
 lemma isIso_homologyComparison_of_isIso_derivedHomologyComparison_app
     (R : DerivedCategory A ⥤ DerivedCategory B)
     (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶

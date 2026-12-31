@@ -1,261 +1,160 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/KFlat/ResolutionsOnARingedSite.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/KFlat/ResolutionsOfSize.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.Categories.Functor.Bifunctor
-public import Preliminaries.ModulesOnSites.ExtensionByZeroGenerators
-public import Preliminaries.ModulesOnSites.Presheaf.FlatFreeYoneda
-public import Preliminaries.ModulesOnSites.Sheaf.FlatCoproduct
-public import Preliminaries.ModulesOnSites.FlatTensorShortExact
-public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
-public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorBoundedAbove
-public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
-public import Preliminaries.DerivedCategories.Embedding.TruncLEDegreewise
+public import Preliminaries.ModulesOnSites.Sheaf.FlatRetract
+public import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
+public import Preliminaries.ModulesOnSites.RingedSite
+import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.LeftDerivedFunctor
+import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncLEResolutions
+import Preliminaries.DerivedCategories.Embedding.TruncLEDegreewise
+import Preliminaries.MoreOnAlgebra.KFlat.BifunctorBoundedAbove
 import Preliminaries.Tags.StacksAttribute
 
 /-!
 # K-flat resolutions on a ringed site
 
-Work towards Stacks Tag 06YS: every complex of modules on a ringed site admits a termwise
-surjective quasi-isomorphism from a K-flat complex with flat terms.
+Let `R` be a sheaf of commutative rings on a site. Every complex of `R`-modules has a termwise
+surjective quasi-isomorphism from a K-flat complex with flat terms, the colimit of a sequence of
+bounded above complexes of flat modules. No universe of the site is related to that of the sections
+of `R`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.KFlatResolution.isFlat_of_isSumOfExtensionByZeroStructureSheaves`: a
-  direct sum of extensions by zero `j_{U!}O_U` of the structure sheaves is flat, which is exactly
-  what the terms of 077J's ladder are. Flatness of a single `j_{U!}O_U` is
-  `DCAG.SheafOfModules.FlatTensorShortExact.isFlat_extensionByZero_unit`, proved in Chapter 18
-  because the sheaf-level flat quotient is needed there.
-* `DCAG.SheafOfModules.KFlatResolution.kFlat_single_of_isFlat`: a flat module placed in a single
-  degree is K-flat,
-  which is the base case 06YQ reduces the bounded-above case to.
-* `DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution`: **Tag 06YS.** Every complex of
-  `O`-modules admits a
-  termwise surjective quasi-isomorphism from a K-flat complex with flat terms.
-
-## Implementation notes
-
-The flatness of `j_{U!}O_U` as a *sheaf* of modules is the input 06YS needs and the one piece
-the 03E-cluster stopped short of: `DCAG.PresheafOfModules.FlatFreeYoneda.isFlat_freeYoneda`
-  proves it for the free
-*presheaf* on the representable at `U`, and
-  `DCAG.SheafOfModules.FlatSheafification.isFlat_sheafification` carries
-flatness across sheafification, but nothing connected `j_{U!}O_U` to that presheaf.
-`SheafOfModules.extensionByZeroIsoSheafifiedFreeYoneda` is that connection, and with it the
-sheaf statement is the two library results composed.
-
-Every spelling along the way was checked rather than assumed, because three of them could
-have differed and did not: `DCAG.SheafOfModules.Tensor.ringSheaf R` and
-`DCAG.SheafOfModules.Tensor.ringSheaf R` agree by `rfl`, as do
-`(PresheafOfModules.free R).obj` and `PresheafOfModules.freeObj`, and also
-`associatedRingMap J (𝟙 R.obj)` and `𝟙 (ringSheaf R).obj`.
-The last of those is `rfl` but *not* visible to instance search, which works at `instances`
-transparency and will not unfold `Functor.whiskerRight`; the two local-bijectivity instances
-are therefore seated by hand at the `associatedRingMap` spelling rather than left to the
-global instances at the `𝟙` spelling. `IsFlat` is moreover an `abbrev`, so in a statement
-it unfolds before a named `(O := R)` can land and its four universes default; they are given
-explicitly instead.
-
-Note also that `isFlat_freeYoneda` pins the ring universe to the *hom* universe of the site,
-which is where Mathlib states the universal property it rests on. That costs nothing here
-only because of the smallness assumption made for this statement: with `[SmallCategory.{u} C]`
-the hom universe is `u`, so the ring universe is the one we want.
-
-The resolution itself is the colimit of 077J's ladder, and each clause of 06YS is one
-property of that ladder pushed through a library result: K-flatness of each stage by
-`kFlat_of_isStrictlyLE` from the flat terms, K-flatness of the colimit by
-`kFlat_of_isColimit`, flatness of the terms of the colimit by
-  `DCAG.SheafOfModules.FlatCoproduct.isFlat_colimit`,
-the quasi-isomorphism directly from the ladder, and termwise surjectivity from the ladder's
-termwise surjectivity composed with `CochainComplex.epi_ιTruncLE_f_of_lt` — the inclusion of
-`τ_{≤ n+1} G` is a degreewise epimorphism in every degree below `n + 1`, and `i.toNat` is such
-a degree for any `i`.
-
-The two hypotheses `hF` and `hexact` of 06YQ's criteria are discharged once each, as the two
-private lemmas below. `hF` is immediate: `Mod(O)` is monoidal closed, so `X ⊗_O -` is a left
-adjoint, which is `preservesColimitsOfSize_sheafTensor_obj`. `hexact` is
-`CochainComplex.KFlat.acyclic_colimit` transported from `colimit E` to an arbitrary colimit
-cocone along `coconePointUniqueUpToIso`.
+* `DCAG.SheafOfModules.KFlatResolution.exists_resolution_colimit`: the resolution as a sequential
+  colimit.
+* `DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution`: the resolution, K-flat with flat
+  terms.
+* `DCAG.SheafOfModules.exists_kFlat_quasiIso`: a quasi-isomorphism from a K-flat complex.
 
 ## References
 
 * [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
+* [Stacks Project, Tag 077J](https://stacks.math.columbia.edu/tag/077J)
 -/
 
 @[expose] public section
 
-universe u
+open CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry.SheafOfModules (IsFlat)
 
-open CategoryTheory CategoryTheory.Limits Opposite
+universe v u w
 
-namespace DCAG.SheafOfModules.KFlatResolution
+namespace DCAG.SheafOfModules
 
-variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
-  [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  (R : Sheaf J CommRingCat.{u})
+namespace KFlatResolution
 
-/-- Flatness of `O`-modules is invariant under isomorphism. -/
-private theorem isFlat_of_iso_of_isFlat
-    {M N : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)} (e : N ≅ M)
-    (hN : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) N) :
-    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) M := by
-  rw [DCAG.SheafOfModules.FlatCoproduct.isFlat_iff_exactFunctor_sheafTensor.{u, u}] at hN ⊢
-  exact (exactFunctor _ _).prop_of_iso
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R).flip.mapIso e) hN
+attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
-/-- **A direct sum of extensions by zero of the structure sheaves is flat**, by 03EU. This is
-exactly the property the terms of 077J's ladder have. -/
-theorem isFlat_of_isSumOfExtensionByZeroStructureSheaves
-    (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R))
-    (hM : DCAG.DerivedTensor.ResolutionByExtensionsByZero.IsSumOfExtensionByZeroStructureSheaves R
-      M) :
-    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) M := by
-  obtain ⟨ι, U, ⟨e⟩⟩ := hM
-  have hsum : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R)
-      (∐ fun i : ι ↦ (SheafOfModules.extensionByZero
-        (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) (U i)).obj
-          (SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).over (U i))))
-            :=
-    DCAG.SheafOfModules.FlatCoproduct.isFlat_coproduct.{u, u} _ (fun i ↦
-      DCAG.SheafOfModules.FlatTensorShortExact.isFlat_extensionByZero_unit R (U i))
-  exact isFlat_of_iso_of_isFlat R e hsum
+variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
+  [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  (R : Sheaf J CommRingCat.{w})
 
-/-- **A flat module placed in a single degree gives a K-flat complex.** This is the hook
-`StacksTag06YQ`'s base case `kFlat_single_of_exact` leaves open for `⊗_O`: its hypothesis is
-that `· ⊗_O M` carries acyclic complexes to acyclic ones, and for a flat `M` that functor is
-exact, so `HomologicalComplex.Acyclic.map` supplies it. The row complex of 06YQ is by `rfl`
-the termwise application of `· ⊗_O M`, so nothing has to be transported. -/
-theorem kFlat_single_of_isFlat
-    (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R))
-    (hM : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) M) (q : ℤ) :
-    CochainComplex.KFlatBifunctor.KFlat (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R)
-      ((HomologicalComplex.single _ (ComplexShape.up ℤ) q).obj M) := by
-  obtain ⟨hlim, hcolim⟩ := (exactFunctor_iff _).1
-    ((DCAG.SheafOfModules.FlatCoproduct.isFlat_iff_exactFunctor_sheafTensor.{u, u} R M).1 hM)
-  refine CochainComplex.KFlatBifunctor.kFlat_single_of_exact _ M q (fun G hG ↦ ?_)
-  exact HomologicalComplex.Acyclic.map
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R).flip.obj M) hG
-
-/-- `X ⊗_O -` commutes with sequential colimits: `Mod(O)` is monoidal closed, so it is a left
-adjoint. This is the hypothesis `hF` of 06YQ's K-flatness criteria. -/
-lemma hF_sheafTensor :
-    ∀ X : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R),
-      PreservesColimitsOfShape ℕ
-        ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R).obj X) :=
-  fun _ ↦ ⟨fun {_} ↦ inferInstance⟩
-
-/-- A sequential colimit of acyclic complexes of `O`-modules is acyclic, stated at an
-arbitrary colimit cocone. This is the hypothesis `hexact` of 06YQ's K-flatness criteria. -/
-lemma hexact_sheafOfModules :
-    ∀ (E : ℕ ⥤ CochainComplex
-        (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) ℤ)
-      (s : Cocone E), IsColimit s → (∀ i, (E.obj i).Acyclic) → s.pt.Acyclic := by
-  intro E s hs hE n
-  exact (CochainComplex.KFlat.acyclic_colimit E hE n).of_iso
-    ((colimit.isColimit E).coconePointUniqueUpToIso hs)
-
-/-- **A sequential colimit of bounded above complexes of flat `O`-modules is K-flat**: each
-stage is K-flat by 06YQ and K-flatness passes to the colimit. -/
-theorem kFlat_colimit_of_isStrictlyLE_of_isFlat
-    (D : ℕ ⥤ CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u}
-      R)) ℤ)
-    (hLE : ∀ n : ℕ, ∃ b : ℤ, (D.obj n).IsStrictlyLE b)
-    (hflat : ∀ (n : ℕ) (i : ℤ), AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R)
-      ((D.obj n).X i)) :
-    CochainComplex.KFlatBifunctor.KFlat
-      (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R) (colimit D) := by
-  refine CochainComplex.KFlatBifunctor.kFlat_of_isColimit _ (colimit.cocone D)
-    (colimit.isColimit _) (hF_sheafTensor R) (hexact_sheafOfModules R) (fun n ↦ ?_)
-  obtain ⟨b, hb⟩ := hLE n
-  have := hb
-  exact CochainComplex.KFlatBifunctor.kFlat_of_isStrictlyLE _ (D.obj n) b
-    (hF_sheafTensor R) (hexact_sheafOfModules R)
-    (fun q ↦ kFlat_single_of_isFlat R _ (hflat n q) q)
-
-/-- **The terms of a sequential colimit of complexes with flat terms are flat**, by 03EU:
-evaluation in a degree commutes with the colimit. -/
+/-- The terms of a sequential colimit of complexes of flat sheaves of modules are flat. -/
 theorem isFlat_colimit_X
-    (D : ℕ ⥤ CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u}
-      R)) ℤ)
-    (hflat : ∀ (n : ℕ) (i : ℤ), AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R)
-      ((D.obj n).X i))
-    (i : ℤ) :
-    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) ((colimit D).X i) := by
-  have : HasExactColimitsOfShape ℕ
-      (SheafOfModules.{u, u, u, u}
-        (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) :=
-    (inferInstance : HasExactColimitsOfShape ℕ
-      (SheafOfModules.{u, u, u, u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)))
-  have hcol := DCAG.SheafOfModules.FlatCoproduct.isFlat_colimit.{u, u} (O := R)
-    (D ⋙ HomologicalComplex.eval _ (ComplexShape.up ℤ) i) (fun n ↦ hflat n i)
-  exact isFlat_of_iso_of_isFlat R
-    (preservesColimitIso (HomologicalComplex.eval _ (ComplexShape.up ℤ) i) D).symm hcol
+    (D : ℕ ⥤ CochainComplex (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} R)) ℤ)
+    (hflat : ∀ (n : ℕ) (i : ℤ), IsFlat.{v, u, w, w} (O := R) ((D.obj n).X i)) (i : ℤ) :
+    have := hasColimitsOfShape_nat R
+    IsFlat.{v, u, w, w} (O := R) ((colimit D).X i) := by
+  have := hasColimitsOfShape_nat R
+  have := hasExactColimitsOfShape_nat R
+  exact DCAG.SheafOfModules.FlatRetract.isFlat_of_iso R
+    (preservesColimitIso (HomologicalComplex.eval _ (ComplexShape.up ℤ) i) D).symm
+    (FlatCoproduct.isFlat_colimit_ofSize R (D ⋙ HomologicalComplex.eval _ (ComplexShape.up ℤ) i)
+      fun n ↦ hflat n i)
 
-/-- **The resolution of 06YS, presented as a sequential colimit.** Every complex of
-`O`-modules receives a termwise surjective quasi-isomorphism from the colimit of a sequence
-of bounded above complexes of flat `O`-modules.
-
-This is the shape of the resolution that the derived pullback needs (Tag 0G7E): what makes
-the pullback of the resolution K-flat is not K-flatness of the resolution itself — which does
-not transport along a functor — but the presentation of the resolution as a colimit of
-bounded above complexes with flat terms, each clause of which does transport. -/
+/-- Every complex of sheaves of modules has a termwise surjective quasi-isomorphism from the colimit
+of a sequence of bounded above complexes of flat modules. -/
 theorem exists_resolution_colimit
-    (G : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) ℤ)
-      :
-    ∃ (D : ℕ ⥤ CochainComplex
-        (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) ℤ) (f : colimit D
-          ⟶ G),
+    (G : CochainComplex (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} R)) ℤ) :
+    have := hasColimitsOfShape_nat R
+    ∃ (D : ℕ ⥤ CochainComplex (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} R)) ℤ)
+      (f : colimit D ⟶ G),
       (∀ n : ℕ, ∃ b : ℤ, (D.obj n).IsStrictlyLE b) ∧
-      (∀ (n : ℕ) (i : ℤ), AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R)
-        ((D.obj n).X i)) ∧
-      QuasiIso f ∧ (∀ i : ℤ, Epi (f.f i)) := by
-  obtain ⟨L⟩ :=
-    DCAG.DerivedTensor.ResolutionByExtensionsByZero.exists_resolutionByDirectSumsExtensionsByZero
-      R G
-  refine ⟨L.system, L.colimitComparison, L.boundedAbove, ?_, L.colimit_quasiIso, ?_⟩
-  · exact fun n i ↦
-      isFlat_of_isSumOfExtensionByZeroStructureSheaves R _ (L.term_isSum n i)
-  · intro i
-    have hlt : i < ((i.toNat + 1 : ℕ) : ℤ) := by
-      have := Int.self_le_toNat i
-      push_cast
-      omega
-    have h1 : Epi ((L.toTruncation i.toNat).f i) := L.epi_f i.toNat i
-    have h2 : Epi ((G.ιTruncLE ((i.toNat + 1 : ℕ) : ℤ)).f i) :=
-      G.epi_ιTruncLE_f_of_lt _ i hlt
-    have hfac : (colimit.ι L.system i.toNat).f i ≫ L.colimitComparison.f i
-        = (L.toTruncation i.toNat).f i ≫ (G.ιTruncLE ((i.toNat + 1 : ℕ) : ℤ)).f i :=
-      congrArg (fun φ ↦ φ.f i) (L.colimitComparison_fac i.toNat)
-    have h3 : Epi ((L.toTruncation i.toNat).f i ≫
-        (G.ιTruncLE ((i.toNat + 1 : ℕ) : ℤ)).f i) := epi_comp _ _
-    exact epi_of_epi_fac hfac
+      (∀ (n : ℕ) (i : ℤ), IsFlat.{v, u, w, w} (O := R) ((D.obj n).X i)) ∧
+      QuasiIso f ∧ ∀ i : ℤ, Epi (f.f i) := by
+  have := hasColimitsOfShape_nat R
+  have := hasExactColimitsOfShape_nat R
+  let P : ObjectProperty (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} R)) :=
+    fun X ↦ IsFlat.{v, u, w, w} (O := R) X
+  have : P.ContainsZero := FlatCoproduct.containsZero_isFlat_ofSize R
+  obtain ⟨Q, q, g, hq, hepi, hle, hflat, -, hg⟩ :=
+    CochainComplex.exists_sequence_quasiIso_truncLE P
+      (fun X Y hX hY ↦ FlatCoproduct.isFlat_biprod_ofSize R X Y hX hY)
+      (fun X ↦ have ⟨N, p, hN, hp⟩ := FlatCover.exists_epi_from_isFlat_ofSize R X
+        ⟨N, hN, p, hp⟩) G
+  let s : Cocone (Functor.ofSequence g) := Cocone.mk G
+    (NatTrans.ofSequence (fun n ↦ q n ≫ G.ιTruncLE (n : ℤ)) fun n ↦ by
+      rw [Functor.ofSequence_map_homOfLE_succ, Functor.const_obj_map]
+      exact (hg n).trans (Category.comp_id _).symm)
+  have hs (n : ℕ) : colimit.ι (Functor.ofSequence g) n ≫ colimit.desc _ s =
+      q n ≫ G.ιTruncLE (n : ℤ) := colimit.ι_desc s n
+  have hepi' (i : ℤ) : Epi ((colimit.desc _ s).f i) := by
+    have := hepi (i.toNat + 1) i
+    have := G.epi_ιTruncLE_f_of_lt ((i.toNat + 1 : ℕ) : ℤ) i (by lia)
+    have h := congrArg (HomologicalComplex.Hom.f · i) (hs (i.toNat + 1))
+    simp only [HomologicalComplex.comp_f] at h
+    have h' := epi_comp ((q (i.toNat + 1)).f i) ((G.ιTruncLE ((i.toNat + 1 : ℕ) : ℤ)).f i)
+    exact epi_of_epi_fac (h := (q (i.toNat + 1)).f i ≫ (G.ιTruncLE _).f i) h
+  exact ⟨_, colimit.desc _ s, fun n ↦ ⟨n, hle n⟩, hflat,
+    DCAG.UnboundedLeftDerivedFunctor.quasiIso_of_isColimit_of_quasiIso_truncLE q hq
+      (colimit.isColimit _) _ hs, hepi'⟩
 
-/-- **Stacks Tag 06YS.** Every complex of `O`-modules on a ringed site admits a termwise
-surjective quasi-isomorphism from a K-flat complex whose terms are flat: the colimit of the
-ladder of 077J. -/
+variable [(Tensor.sheafTensor.{u, v, w, w, w} R).Additive]
+  [∀ M, ((Tensor.sheafTensor.{u, v, w, w, w} R).obj M).Additive]
+  [∀ (K L : CochainComplex (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} R)) ℤ),
+    HomologicalComplex.HasMapBifunctor K L (Tensor.sheafTensor.{u, v, w, w, w} R)
+      (ComplexShape.up ℤ)]
+
+/-- A sequential colimit of bounded above complexes of flat sheaves of modules is K-flat. -/
+theorem kFlat_colimit_of_isStrictlyLE_of_isFlat
+    (D : ℕ ⥤ CochainComplex (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} R)) ℤ)
+    (hLE : ∀ n : ℕ, ∃ b : ℤ, (D.obj n).IsStrictlyLE b)
+    (hflat : ∀ (n : ℕ) (i : ℤ), IsFlat.{v, u, w, w} (O := R) ((D.obj n).X i)) :
+    have := hasColimitsOfShape_nat R
+    CochainComplex.KFlatBifunctor.KFlat (Tensor.sheafTensor.{u, v, w, w, w} R) (colimit D) := by
+  have := hasColimitsOfShape_nat R
+  have := hasTotal R
+  exact CochainComplex.KFlatBifunctor.kFlat_of_isColimit _ (colimit.cocone D)
+    (colimit.isColimit _) (preservesColimitsOfShape_nat_sheafTensor_obj R)
+    (acyclic_of_isColimit_nat R) fun n ↦ kFlat_of_boundedAbove_of_flat R _ (hLE n) (hflat n)
+
+/-- Every complex of sheaves of modules on a ringed site has a termwise surjective
+quasi-isomorphism from a K-flat complex with flat terms. -/
 @[stacks 06YS]
 theorem exists_kFlatResolution
-    (G : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) ℤ)
-      :
-    ∃ (K : CochainComplex
-        (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) ℤ) (f : K ⟶ G),
-      CochainComplex.KFlatBifunctor.KFlat
-        (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R) K ∧
-      (∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) (K.X i)) ∧
-      QuasiIso f ∧ (∀ i : ℤ, Epi (f.f i)) := by
-  obtain ⟨D, f, hLE, hflat, hqis, hepi⟩ := exists_resolution_colimit R G
+    (G : CochainComplex (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} R)) ℤ) :
+    ∃ (K : CochainComplex (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} R)) ℤ) (f : K ⟶ G),
+      CochainComplex.KFlatBifunctor.KFlat (Tensor.sheafTensor.{u, v, w, w, w} R) K ∧
+      (∀ i : ℤ, IsFlat.{v, u, w, w} (O := R) (K.X i)) ∧
+      QuasiIso f ∧ ∀ i : ℤ, Epi (f.f i) := by
+  have := hasColimitsOfShape_nat R
+  obtain ⟨D, f, hLE, hflat, hf, hepi⟩ := exists_resolution_colimit R G
   exact ⟨colimit D, f, kFlat_colimit_of_isStrictlyLE_of_isFlat R D hLE hflat,
-    isFlat_colimit_X R D hflat, hqis, hepi⟩
+    isFlat_colimit_X R D hflat, hf, hepi⟩
 
-end DCAG.SheafOfModules.KFlatResolution
+end KFlatResolution
+
+/-- Every complex of sheaves of modules on a ringed site has a quasi-isomorphism from a K-flat
+complex. -/
+theorem exists_kFlat_quasiIso (X : AlgebraicGeometry.RingedSite.{u, v, w})
+    [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+    [(Tensor.sheafTensor.{u, v, w, w, w} X.O).Additive]
+    [∀ M, ((Tensor.sheafTensor.{u, v, w, w, w} X.O).obj M).Additive]
+    [∀ (K L : CochainComplex (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} X.O)) ℤ),
+      HomologicalComplex.HasMapBifunctor K L (Tensor.sheafTensor.{u, v, w, w, w} X.O)
+        (ComplexShape.up ℤ)]
+    (G : CochainComplex (SheafOfModules.{w} (Tensor.ringSheaf X.O)) ℤ) :
+    ∃ (P : CochainComplex (SheafOfModules.{w} (Tensor.ringSheaf X.O)) ℤ) (p : P ⟶ G),
+      IsKFlat X.O P ∧ QuasiIso p := by
+  obtain ⟨K, f, hK, -, hf, -⟩ := KFlatResolution.exists_kFlatResolution X.O G
+  exact ⟨K, f, hK, hf⟩
+
+end DCAG.SheafOfModules
 
 end

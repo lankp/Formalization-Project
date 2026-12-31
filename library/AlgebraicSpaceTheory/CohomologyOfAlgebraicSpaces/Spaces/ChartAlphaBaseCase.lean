@@ -2,108 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartAlphaBaseCase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ChartComponentDetermination
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ChartIdealPowHomEquiv
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ChartPushComponentFormula
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ChartTransitionCompatibility
 
 /-!
-# The base case of the component determination of Stacks 07UM
+# The components of `chartAlpha`
 
-Let `X` be an algebraic space over a scheme `S` of a big fppf site `B`, let `ℐ ⊆ 𝒪_X` be a sheaf
-of ideals which is cartesian on affine charts, let `U = X ∖ V(ℐ)`, let `𝒢` be coherent and `ℱ`
-quasi-coherent, and let `θ : 𝒢|_U ⟶ ℱ|_U`.  `AlgebraicGeometry.Space.chartAlpha` reads a morphism
-`φ` out of `Iᵏ` times the chart restriction of `𝒢` on the scheme of an étale chart `A` as a
-morphism `(ℐᵏ𝒢)|_A ⟶ ℱ|_A` of the restrictions to the slice of the small étale site of `X` at `A`.
-
-The component determination of
-`library/AlgebraicSpaceTheory/CohomologyOfAlgebraicSpaces/Spaces/ChartComponentDetermination.lean`
-takes as a hypothesis
-`hbase` that the component of that morphism at the chart cut out by a Zariski open of the chart's
-scheme off the support of the chartwise sheaf of ideals is the transport of `θ` there.  **This
-file discharges `hbase`**, and therefore gives the component determination with no hypothesis
-beyond `AlgebraicGeometry.Space.exists_homRestrict_eq_chartThetaOver`'s conclusion
-`homRestrict φ = chartThetaOver`.
+Let `ℐ` be a sheaf of ideals on an algebraic space `X`, `U = X ∖ V(ℐ)`, and `𝒢`, `ℱ` modules on `X`.
+Let `φ : Iᵏ · 𝒢|_A ⟶ ℱ|_A` be a morphism on the scheme of an étale chart `A` that extends the one
+given by `θ : 𝒢|_U ⟶ ℱ|_U`.  The components of `chartAlpha`, the morphism on the slice at `A` given
+by `φ`, at the charts of `U` over `A` are those of `θ`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.iso_hom_val_app_inv_val_app_apply` and
-  `DCAG.SheafOfModules.val_app_apply_of_comp_eq₃`: the two generic facts about components of
-  morphisms of sheaves of modules used throughout — an isomorphism is undone by its inverse on
-  sections, and two factorizations of one morphism give the same value on a section.
-* `AlgebraicGeometry.Space.chartSchemeModuleIsoChartPush_inv` and
-  `AlgebraicGeometry.Space.chartSchemeModuleIsoChartPush_inv_comp_hom`: **the inverse of the
-  chart restriction isomorphism decomposed into its two pinned factors**, and the cancellation
-  which leaves only the transport along the equality of the two spellings of the chart
-  restriction.
-* `AlgebraicGeometry.Space.chartSectionsLinearEquiv_eqToIso_inv_apply`: the chart sections
-  identification read after the inverse of that transport is the sections identification of the
-  direct-image spelling.  This is the mirror of
-  `AlgebraicGeometry.Space.chartPushEquiv_eqToIso_apply`.
-* `AlgebraicGeometry.Space.chartSchemeModuleHomEquiv_symm_val_app_conj_apply'`: **the component
-  formula for the inverse Hom-set transport of a conjugated morphism** — for
-  `β = iso.hom ≫ ψ ≫ iso.inv`, the component of `(chartSchemeModuleHomEquiv … A).symm β` over the
-  object of the slice which a Zariski open `V` cuts out is the `V`-component of `ψ`, read through
-  the sections identifications of the direct-image spelling.
-* `AlgebraicGeometry.Space.phi_val_app_chartPushFactor_apply`: **a morphism out of `Iᵏ` times the
-  chart restriction of `𝒢` whose restriction off the support is the transport of `θ` is the
-  transport of `θ` on every section of the chart restriction of `ℐᵏ𝒢` over a Zariski open off the
-  support.**
-* `AlgebraicGeometry.Space.chartAlphaSheaf_val_app_openChartInclusion_eq_complementHomOnChart`:
-  **the base case**, in exactly the shape the hypothesis `hbase` of
-  `AlgebraicGeometry.Space.chartAlpha_val_app_eq_homOnChart` asks for.
-* `AlgebraicGeometry.Space.chartAlphaSheaf_val_app_eq_homOnChart_of_homRestrict`: **the component
-  determination for the chart transport of [Stacks, Tag 07UM], with its base case discharged.**
-
-## Implementation notes
-
-**A composite whose second factor is the chart restriction isomorphism must never have its `val`
-field projected.**  `AlgebraicGeometry.Space.chartSchemeModuleIsoChartPush` is a composite with
-`CategoryTheory.eqToIso` of an equality of sheaves of modules whose decision costs the heartbeat
-budget, and matching the component of such a composite against its decomposition forces that
-decision.  With the isomorphism as the *first* factor and the second factor a variable
-the match is immediate; with the isomorphism as the *second* factor it times out, in every
-spelling — including the instantiation of a fully generic lemma, and including the
-instantiation of a generic lemma whose only content is the cancellation `e.hom ∘ e.inv = id`.
-
-Every statement below is therefore shaped so that the isomorphism occurs either alone or as the
-first factor of a composite.  Three devices do this:
-
-1. **The conjugated morphism is a parameter with an equation.**
-   `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModuleSheaf_hom_val_app_conj_apply` takes
-   `β` and `hβ : β = iso.hom ≫ ψ ≫ iso.inv`, so its conclusion mentions each morphism alone;
-   the equation is consumed at the level of *morphisms*, where no `val` field is projected.
-2. **The equality of the two spellings is a parameter.**
-   `AlgebraicGeometry.Space.chartSchemeModuleIsoChartPush_hom_comp_eqToIso_inv_val_app_apply`
-   leaves the equality and the object it transports to as variables, exactly as
-   `AlgebraicGeometry.Space.eqToHom_chartPush_obj_eqToIso_hom_val_app_apply` does; written out,
-   the instantiation of a composite second factor times out.
-3. **The pinned half of the isomorphism is used wherever an inverse is needed.**
-   `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModuleSheaf` contains no
-   `CategoryTheory.eqToIso`, so the cancellation of its forward and inverse components *is*
-   affordable, and the surjectivity statements below are built from it rather than from
-   `AlgebraicGeometry.Space.chartSchemeModuleIsoChartPush`.
-
-**Surjectivity is obtained by `Function.Surjective.exists`, not by an inverse.**  The witness in
-`AlgebraicGeometry.Space.chartSchemeModuleHomEquiv_symm_val_app_conj_apply'` is produced by
-`LinearEquiv.surjective`, so the section of the pinned spelling stays a local variable; writing
-it as `(chartSectionsLinearEquiv …).symm w` makes the elaborator unfold the transport.
-
-**Every lambda binder carries its type.**  An unannotated `fun z => …` in a `congrArg` over the
-sections of a chart restriction makes the elaborator reconstruct that type, and the fourfold
-pushforward is reconstructed with it.
-
-**No declaration here carries a `stacks` tag.**  This is an input to [Stacks, Tag 07UM], not an
-assertion of it: the descent from the chart is not proved here, and the surjectivity clause of
-Tag 07UM is therefore still unavailable.
+* `chartAlphaSheaf_val_app_openChartOfComparisonOver_apply`: the components of `chartAlpha` at the
+  opens of the scheme of `A`.
+* `chartAlphaSheaf_val_app_eq_homOnChart_of_homRestrict`: the components at the charts of `U`.
 
 ## References
 
-* [Stacks Project, Tag 01YB](https://stacks.math.columbia.edu/tag/01YB)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 07UM](https://stacks.math.columbia.edu/tag/07UM)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01YB, 07UM
 -/
 
 @[expose] public noncomputable section
@@ -119,13 +43,12 @@ universe w m v₁ u₁
 variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
   {R : CategoryTheory.Sheaf J RingCat.{w}}
 
-/-- The component of the forward map of an isomorphism of sheaves of modules undoes the component
-of its inverse. -/
+/-- An isomorphism of sheaves of modules undoes its inverse on a section. -/
 theorem iso_hom_val_app_inv_val_app_apply {M N : _root_.SheafOfModules.{m} R} (e : M ≅ N)
     (Z : Cᵒᵖ) (w : N.val.obj Z) :
     (e.hom.val.app Z).hom ((e.inv.val.app Z).hom w) = w :=
   (comp_val_app_hom_apply e.inv e.hom Z w).symm.trans
-    (congrArg (fun k : N ⟶ N => (k.val.app Z).hom w) e.inv_hom_id)
+    (congrArg (fun k : N ⟶ N ↦ (k.val.app Z).hom w) e.inv_hom_id)
 
 end DCAG.SheafOfModules
 
@@ -149,8 +72,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The inverse of the chart restriction isomorphism, pinned -/
 
-/-- The inverse of `AlgebraicGeometry.Space.chartSchemeModuleIsoChartPush` is the composite of
-the inverses of its two pinned factors. -/
+/-- The two factors of the inverse of `chartSchemeModuleIsoChartPush`. -/
 theorem chartSchemeModuleIsoChartPush_inv (A : SmallEtale B S hS X.1) :
     (chartSchemeModuleIsoChartPush B S hS X M hM A).inv =
       (eqToIso (restrictModule_chartSchemeEtaleModule_eq_chartPush B S hS X M hM A)).inv ≫
@@ -158,9 +80,8 @@ theorem chartSchemeModuleIsoChartPush_inv (A : SmallEtale B S hS X.1) :
   (congrArg Iso.inv (chartSchemeModuleIsoChartPush_eq B S hS X M hM A)).trans
     (Iso.trans_inv _ _)
 
-/-- **Composing the inverse of `AlgebraicGeometry.Space.chartSchemeModuleIsoChartPush` with the
-forward map of its pinned first factor leaves the transport along the equality of the two
-spellings of the chart restriction.** -/
+/-- The inverse of `chartSchemeModuleIsoChartPush` followed by its first factor is the second
+factor. -/
 theorem chartSchemeModuleIsoChartPush_inv_comp_hom (A : SmallEtale B S hS X.1) :
     (chartSchemeModuleIsoChartPush B S hS X M hM A).inv ≫
         (chartSchemeModuleIsoRestrictModuleSheaf B S hS X M hM A).hom =
@@ -169,8 +90,8 @@ theorem chartSchemeModuleIsoChartPush_inv_comp_hom (A : SmallEtale B S hS X.1) :
 
 /-! ### Half-specialised component lemmas -/
 
-/-- A composite whose second factor is the forward map of the pinned chart restriction
-isomorphism, read on a section.  The first factor is a variable. -/
+/-- The component of a composite whose second factor is `chartSchemeModuleIsoRestrictModuleSheaf`,
+on a section. -/
 theorem comp_chartSchemeModuleIsoRestrictModuleSheaf_hom_val_app_apply
     (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
     {Q : SheafOfModules.{u} (chartScheme A).ringCatSheaf}
@@ -181,9 +102,8 @@ theorem comp_chartSchemeModuleIsoRestrictModuleSheaf_hom_val_app_apply
   DCAG.SheafOfModules.comp_val_app_hom_apply a
     (chartSchemeModuleIsoRestrictModuleSheaf B S hS X M hM A).hom (op V) x
 
-/-- A composite whose second factor is the inverse of a transport of the chart restriction along
-an equality of sheaves of modules, read on a section.  The equality, the transported object and
-the first factor are variables; the source spelling of the chart restriction is written out. -/
+/-- A composite whose second factor is the inverse of a transport of the chart restriction along an
+equality of sheaves of modules, read on a section. -/
 theorem comp_eqToIso_inv_val_app_apply (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
     {P : SheafOfModules.{u} (chartScheme A).ringCatSheaf}
     (h : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -195,9 +115,8 @@ theorem comp_eqToIso_inv_val_app_apply (A : SmallEtale B S hS X.1) (V : (chartSc
       ((eqToIso h).inv.val.app (op V)).hom ((a.val.app (op V)).hom x) :=
   DCAG.SheafOfModules.comp_val_app_hom_apply a (eqToIso h).inv (op V) x
 
-/-- A composite whose first factor is the forward map of
-`AlgebraicGeometry.Space.chartSchemeModuleIsoChartPush`, read on a section.  The second factor and
-its target are variables. -/
+/-- A composite whose first factor is the forward map of `chartSchemeModuleIsoChartPush`, read on a
+section.  The second factor and its target are variables. -/
 theorem chartSchemeModuleIsoChartPush_hom_comp_val_app_apply (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).Opens) {P : AlgebraicGeometry.Scheme.Modules (chartScheme A)}
     (b : chartPush B S hS X M A ⟶ P)
@@ -208,12 +127,9 @@ theorem chartSchemeModuleIsoChartPush_hom_comp_val_app_apply (A : SmallEtale B S
   DCAG.SheafOfModules.comp_val_app_hom_apply
     (chartSchemeModuleIsoChartPush B S hS X M hM A).hom b (op V) x
 
-/-- **A transport of the chart restriction along an equality of sheaves of modules, read
-backwards on a section and followed by a sections identification of the source, is a sections
-identification of the target.**
-
-This is the mirror, for the inverse of the transport, of
-`AlgebraicGeometry.Space.eqToHom_chartPush_obj_eqToIso_hom_val_app_apply`. -/
+/-- A transport of the chart restriction along an equality of sheaves of modules, read backwards on
+a section and followed by a sections identification of the source, is a sections identification of
+the target. -/
 theorem eqToHom_eqToIso_inv_val_app_apply (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).Opens)
     {P : SheafOfModules.{u} (chartScheme A).ringCatSheaf}
@@ -235,9 +151,8 @@ theorem eqToHom_eqToIso_inv_val_app_apply (A : SmallEtale B S hS X.1)
           (chartSchemeEtaleModule B S hS X M hM A)).val.obj (op V) = W =>
     (eqToHom k).hom z) (proof_irrel hL hP)
 
-/-- **The chart sections identification, read after the inverse of the pinned equality of the two
-spellings of the chart restriction, is the sections identification of the direct-image
-spelling.**  This is the mirror of `AlgebraicGeometry.Space.chartPushEquiv_eqToIso_apply`. -/
+/-- The equivalences `chartSectionsLinearEquiv` and `chartPushEquiv` correspond under the inverse of
+the equality of the two modules. -/
 theorem chartSectionsLinearEquiv_eqToIso_inv_apply (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).Opens) (z : (chartPush B S hS X M A).val.obj (op V)) :
     chartSectionsLinearEquiv B S hS X M hM A V
@@ -253,8 +168,7 @@ theorem chartSectionsLinearEquiv_eqToIso_inv_apply (A : SmallEtale B S hS X.1)
 
 /-! ### The component of a conjugated morphism -/
 
-/-- **Postcomposing the inverse of the chart restriction isomorphism with the forward map of its
-pinned first factor leaves the transport along the equality of the two spellings.** -/
+/-- A composite with the inverse of `chartSchemeModuleIsoChartPush` and its first factor. -/
 theorem comp_chartSchemeModuleIsoChartPush_inv_comp_hom (A : SmallEtale B S hS X.1)
     (ψ : (chartPush B S hS X M A : SheafOfModules.{u} (chartScheme A).ringCatSheaf) ⟶
       chartPush B S hS X N A) :
@@ -263,9 +177,8 @@ theorem comp_chartSchemeModuleIsoChartPush_inv_comp_hom (A : SmallEtale B S hS X
       ψ ≫ (eqToIso (restrictModule_chartSchemeEtaleModule_eq_chartPush B S hS X N hN A)).inv := by
   rw [Category.assoc, chartSchemeModuleIsoChartPush_inv_comp_hom]
 
-/-- **The factorization of a conjugated morphism, composed with the pinned sections
-identification of the target.**  The conjugated morphism is a parameter with an equation, so that
-the conclusion of the component lemma below mentions each morphism alone. -/
+/-- The conjugate of a morphism by `chartSchemeModuleIsoChartPush`, followed by the first factor for
+the target. -/
 theorem comp_chartSchemeModuleIsoRestrictModuleSheaf_hom_eq (A : SmallEtale B S hS X.1)
     (ψ : (chartPush B S hS X M A : SheafOfModules.{u} (chartScheme A).ringCatSheaf) ⟶
       chartPush B S hS X N A)
@@ -280,8 +193,7 @@ theorem comp_chartSchemeModuleIsoRestrictModuleSheaf_hom_eq (A : SmallEtale B S 
   subst hβ
   rw [Category.assoc, comp_chartSchemeModuleIsoChartPush_inv_comp_hom]
 
-/-- **The conjugated morphism, read through the pinned sections identification of the target, is
-its factorization through the transport**, on a section. -/
+/-- `comp_chartSchemeModuleIsoRestrictModuleSheaf_hom_eq` on a section. -/
 theorem chartSchemeModuleIsoRestrictModuleSheaf_hom_comp_val_app_conj_apply
     (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
     (ψ : (chartPush B S hS X M A : SheafOfModules.{u} (chartScheme A).ringCatSheaf) ⟶
@@ -305,11 +217,8 @@ theorem chartSchemeModuleIsoRestrictModuleSheaf_hom_comp_val_app_conj_apply
           SheafOfModules.{u} (chartScheme A).ringCatSheaf) => (m.val.app (op V)).hom x)
     (comp_chartSchemeModuleIsoRestrictModuleSheaf_hom_eq B S hS X M N hM hN A ψ β hβ)
 
-/-- **The component of the factorization.**  The equality of the two spellings of the chart
-restriction and the object it transports to are parameters; with them written out the
-instantiation of
-`AlgebraicGeometry.Space.chartSchemeModuleIsoChartPush_hom_comp_val_app_apply` at a composite
-second factor forces the definitional collapse of the fourfold pushforward. -/
+/-- The component of `chartSchemeModuleIsoChartPush` followed by a morphism and an equality of
+modules, on a section. -/
 theorem chartSchemeModuleIsoChartPush_hom_comp_eqToIso_inv_val_app_apply
     (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
     {P : SheafOfModules.{u} (chartScheme A).ringCatSheaf}
@@ -328,9 +237,8 @@ theorem chartSchemeModuleIsoChartPush_hom_comp_eqToIso_inv_val_app_apply
       (ψ ≫ (eqToIso h).inv) x).trans
     (comp_eqToIso_inv_val_app_apply B S hS X N hN A V h ψ _)
 
-/-- **The component of a conjugated morphism of the chosen chart restrictions, read through the
-pinned sections identification of the target.**  The conjugated morphism is a parameter with an
-equation. -/
+/-- The component of the conjugate of a morphism by `chartSchemeModuleIsoChartPush`, on a section.
+-/
 theorem chartSchemeModuleIsoRestrictModuleSheaf_hom_val_app_conj_apply
     (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
     (ψ : (chartPush B S hS X M A : SheafOfModules.{u} (chartScheme A).ringCatSheaf) ⟶
@@ -355,8 +263,8 @@ theorem chartSchemeModuleIsoRestrictModuleSheaf_hom_val_app_conj_apply
 
 /-! ### The component of the inverse Hom-set transport at a Zariski open -/
 
-/-- The component of the unpinned chart restriction isomorphism is the component of its pinned
-spelling, read on a section. -/
+/-- The components of `chartSchemeModuleIsoRestrictModule` and
+`chartSchemeModuleIsoRestrictModuleSheaf` agree. -/
 theorem chartSchemeModuleIsoRestrictModule_hom_val_app_apply (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).Opens) (t : (chartSchemeModule B S hS X M hM A).val.obj (op V)) :
     ((chartSchemeModuleIsoRestrictModule B S hS X M hM A).hom.val.app (op V)).hom t =
@@ -364,8 +272,7 @@ theorem chartSchemeModuleIsoRestrictModule_hom_val_app_apply (A : SmallEtale B S
   (DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
     (chartSchemeModuleIsoRestrictModuleSheaf_hom_val_app B S hS X M hM A V)) t).symm
 
-/-- The component of the pinned chart restriction isomorphism undoes the component of its
-inverse. -/
+/-- `chartSchemeModuleIsoRestrictModuleSheaf` undoes its inverse on a section. -/
 theorem chartSchemeModuleIsoRestrictModuleSheaf_hom_inv_val_app_apply
     (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
     (s : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -377,8 +284,8 @@ theorem chartSchemeModuleIsoRestrictModuleSheaf_hom_inv_val_app_apply
   DCAG.SheafOfModules.iso_hom_val_app_inv_val_app_apply
     (chartSchemeModuleIsoRestrictModuleSheaf B S hS X M hM A) (op V) s
 
-/-- The chart sections identification is unchanged by inserting the component of the chart
-restriction isomorphism after the component of the inverse of its pinned spelling. -/
+/-- The equivalence `chartSectionsLinearEquiv` after `chartSchemeModuleIsoRestrictModuleSheaf` and
+its inverse. -/
 theorem chartSectionsLinearEquiv_isoRestrictSheaf_inv_apply (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).Opens)
     (t : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -398,8 +305,7 @@ theorem chartSectionsLinearEquiv_isoRestrictSheaf_inv_apply (A : SmallEtale B S 
           (op V)).hom t)).trans
       (chartSchemeModuleIsoRestrictModuleSheaf_hom_inv_val_app_apply B S hS X M hM A V t))
 
-/-- **The component of the chart restriction isomorphism carries the witness built from a
-section of the pinned spelling to the section of the direct-image spelling it identifies.** -/
+/-- `chartSchemeModuleIsoChartPush` after the inverse of its first factor, on a section. -/
 theorem chartSchemeModuleIsoChartPush_hom_val_app_isoRestrictSheaf_inv_apply
     (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
     (t : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -416,10 +322,8 @@ theorem chartSchemeModuleIsoChartPush_hom_val_app_isoRestrictSheaf_inv_apply
             (op V)).hom t)).trans
       ((chartSectionsLinearEquiv_isoRestrictSheaf_inv_apply B S hS X M hM A V t).trans ht))
 
-/-- **The component formula for the inverse Hom-set transport of a conjugated morphism, at the
-sections identifications of the direct-image spelling.**
-
-The conjugated morphism is a parameter with an equation. -/
+/-- The components of the morphism on the slice that belongs to the conjugate of a morphism between
+`chartPush`. -/
 theorem chartSchemeModuleHomEquiv_symm_val_app_conj_apply (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).Opens)
     (ψ : (chartPush B S hS X M A : SheafOfModules.{u} (chartScheme A).ringCatSheaf) ⟶
@@ -451,13 +355,8 @@ theorem chartSchemeModuleHomEquiv_symm_val_app_conj_apply (A : SmallEtale B S hS
         ((ψ.val.app (op V)).hom
           (((chartSchemeModuleIsoChartPush B S hS X M hM A).hom.val.app (op V)).hom x))))
 
-/-- **The component formula for the inverse Hom-set transport of a conjugated morphism, at an
-arbitrary section of the direct-image spelling over a Zariski open of the chart's scheme.**
-
-This is the base case which the component determination of
-`library/AlgebraicSpaceTheory/CohomologyOfAlgebraicSpaces/Spaces/ChartComponentDetermination.lean`
-takes as a
-hypothesis. -/
+/-- The components of the morphism on the slice that belongs to the conjugate of a morphism between
+`chartPush`, at an arbitrary section. -/
 theorem chartSchemeModuleHomEquiv_symm_val_app_conj_apply' (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).Opens)
     (ψ : (chartPush B S hS X M A : SheafOfModules.{u} (chartScheme A).ringCatSheaf) ⟶
@@ -484,7 +383,7 @@ theorem chartSchemeModuleHomEquiv_symm_val_app_conj_apply' (A : SmallEtale B S h
   refine Eq.trans (chartSchemeModuleHomEquiv_symm_val_app_conj_apply B S hS X M N hM hN A V ψ β hβ
     (((chartSchemeModuleIsoRestrictModuleSheaf B S hS X M hM A).inv.val.app (op V)).hom t)) ?_
   exact congrArg
-    (fun v : (chartPush B S hS X M A).val.obj (op V) =>
+    (fun v : (chartPush B S hS X M A).val.obj (op V) ↦
       chartPushEquiv B S hS X N A V ((ψ.val.app (op V)).hom v))
     (chartSchemeModuleIsoChartPush_hom_val_app_isoRestrictSheaf_inv_apply
       B S hS X M hM A V t y ht)
@@ -497,9 +396,8 @@ variable (I : IdealSheaves B S hS X.1 X.2)
     (hIc : IsCartesianOnAffineCharts I.toSheafOfModules)
     (G F : Modules.{u, u} B S hS X.1 X.2)
 
-/-- The chart restriction of the inclusion `ℐᵏ𝒢 ⟶ 𝒢`, read through the sections
-identifications, is that inclusion on the sections over the étale chart which the open cuts
-out. -/
+/-- The chart restriction of the inclusion `ℐᵏ𝒢 ⟶ 𝒢`, read through the sections identifications, is
+that inclusion on the sections over the étale chart which the open cuts out. -/
 theorem chartPushEquiv_chartPushι_apply (A : SmallEtale B S hS X.1) (k : ℕ)
     (V : (chartScheme A).Opens)
     (y : (chartPush B S hS X (idealPowModule I k G) A).val.obj (op V)) :
@@ -508,9 +406,8 @@ theorem chartPushEquiv_chartPushι_apply (A : SmallEtale B S hS X.1) (k : ℕ)
         (op (openChartOfComparison B S hS X A V))).hom
           (chartPushEquiv B S hS X (idealPowModule I k G) A V y) := rfl
 
-/-- The factorization of the chart restriction of `ℐᵏ𝒢 ⟶ 𝒢` through `Iᵏ` times the chart
-restriction of `𝒢`, read on a section: it is that chart restriction, with the membership
-witness attached. -/
+/-- The factorization of the chart restriction of `ℐᵏ𝒢 ⟶ 𝒢` through `Iᵏ` times the chart restriction
+of `𝒢`, read on a section: it is that chart restriction, with the membership witness attached. -/
 theorem chartPushFactor_val_app_apply (hIq : I.toSheafOfModules.IsQuasicoherentOnSite)
     (hGq : G.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) (k : ℕ)
     (V : (chartScheme A).Opens)
@@ -519,8 +416,8 @@ theorem chartPushFactor_val_app_apply (hIq : I.toSheafOfModules.IsQuasicoherentO
       ⟨((chartPushι B S hS X I G A k).val.app (op V)).hom y,
         chartPushι_app_mem B S hS X I hIc G hIq hGq A k (op V) y⟩ := rfl
 
-/-- A composite whose first factor is the factorization of the chart restriction of
-`ℐᵏ𝒢 ⟶ 𝒢`, read on a section.  The second factor and its target are variables. -/
+/-- A composite whose first factor is the factorization of the chart restriction of `ℐᵏ𝒢 ⟶ 𝒢`, read
+on a section.  The second factor and its target are variables. -/
 theorem chartPushFactor_comp_val_app_apply (hIq : I.toSheafOfModules.IsQuasicoherentOnSite)
     (hGq : G.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) (k : ℕ)
     (V : (chartScheme A).Opens)
@@ -534,36 +431,35 @@ theorem chartPushFactor_comp_val_app_apply (hIq : I.toSheafOfModules.IsQuasicohe
   DCAG.SheafOfModules.comp_val_app_hom_apply
     (chartPushFactor B S hS X I hIc G hIq hGq A k) b (op V) y
 
-/-- The composite out of which `AlgebraicGeometry.Space.chartAlpha` is built, reassociated so
-that the factorization and the morphism on the chart's scheme form a single factor. -/
-theorem chartAlphaComposite_assoc (hZt : B.Contains (⊤_ Scheme.{u}))
-    (hNo : IsNoetherian B S hS hZt X.1)
+/-- The composite out of which `chartAlpha` is built, reassociated so that the factorization and the
+morphism on the chart's scheme form a single factor. -/
+theorem chartAlphaComposite_assoc
+    (hNo : IsNoetherian B S hS X.1)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
     (hG : IsCoherent B S hS X.1 X.2 G) (A : SmallEtale B S hS X.1) (k : ℕ)
     (φ : DCAG.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
         (idealSheafDataOfChart B S hS X I hIc A) k (chartPush B S hS X G A) ⟶
       chartPush B S hS X F A) :
     (chartSchemeModuleIsoChartPush B S hS X (idealPowModule I k G)
-          (isQuasicoherentOnSite_idealPowModule B S hS X I G hZt hNo hIq hG k) A).hom ≫
+          (isQuasicoherentOnSite_idealPowModule B S hS X I G hNo hIq hG k) A).hom ≫
         chartPushFactor B S hS X I hIc G hIq hG.toIsQuasicoherentOnSite A k ≫ φ ≫
           (chartSchemeModuleIsoChartPush B S hS X F hFq A).inv =
       (chartSchemeModuleIsoChartPush B S hS X (idealPowModule I k G)
-          (isQuasicoherentOnSite_idealPowModule B S hS X I G hZt hNo hIq hG k) A).hom ≫
+          (isQuasicoherentOnSite_idealPowModule B S hS X I G hNo hIq hG k) A).hom ≫
         (chartPushFactor B S hS X I hIc G hIq hG.toIsQuasicoherentOnSite A k ≫ φ) ≫
           (chartSchemeModuleIsoChartPush B S hS X F hFq A).inv :=
   congrArg
     (fun m : chartPush B S hS X (idealPowModule I k G) A ⟶
         chartSchemeModule B S hS X F hFq A =>
       (chartSchemeModuleIsoChartPush B S hS X (idealPowModule I k G)
-          (isQuasicoherentOnSite_idealPowModule B S hS X I G hZt hNo hIq hG k) A).hom ≫ m)
+          (isQuasicoherentOnSite_idealPowModule B S hS X I G hNo hIq hG k) A).hom ≫ m)
     (Category.assoc (chartPushFactor B S hS X I hIc G hIq hG.toIsQuasicoherentOnSite A k) φ
       (chartSchemeModuleIsoChartPush B S hS X F hFq A).inv).symm
 
-/-- **The component of `AlgebraicGeometry.Space.chartAlpha` at the object of the slice which a
-Zariski open of the chart's scheme cuts out.**  It is `φ` on the sections over that open,
-precomposed with the factorization of the chart restriction of `ℐᵏ𝒢 ⟶ 𝒢`. -/
-theorem chartAlphaSheaf_val_app_openChartOfComparisonOver_apply
-    (hZt : B.Contains (⊤_ Scheme.{u})) (hNo : IsNoetherian B S hS hZt X.1)
+/-- The component of `chartAlpha` at the object of the slice which a Zariski open of the chart's
+scheme cuts out.  It is `φ` on the sections over that open, precomposed with the factorization of
+the chart restriction of `ℐᵏ𝒢 ⟶ 𝒢`. -/
+theorem chartAlphaSheaf_val_app_openChartOfComparisonOver_apply (hNo : IsNoetherian B S hS X.1)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
     (hG : IsCoherent B S hS X.1 X.2 G) (A : SmallEtale B S hS X.1) (k : ℕ)
     (φ : DCAG.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
@@ -571,7 +467,7 @@ theorem chartAlphaSheaf_val_app_openChartOfComparisonOver_apply
       chartPush B S hS X F A)
     (V : (chartScheme A).Opens)
     (y : (chartPush B S hS X (idealPowModule I k G) A).val.obj (op V)) :
-    ((chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val.app
+    ((chartAlphaSheaf B S hS X I hIc G F hNo hIq hFq hG A k φ).val.app
           (op (openChartOfComparisonOver B S hS X A V))).hom
         (chartPushEquiv B S hS X (idealPowModule I k G) A V y) =
       chartPushEquiv B S hS X F A V
@@ -579,23 +475,19 @@ theorem chartAlphaSheaf_val_app_openChartOfComparisonOver_apply
           (((chartPushFactor B S hS X I hIc G hIq hG.toIsQuasicoherentOnSite A k).val.app
             (op V)).hom y)) :=
   (chartSchemeModuleHomEquiv_symm_val_app_conj_apply' B S hS X (idealPowModule I k G) F
-      (isQuasicoherentOnSite_idealPowModule B S hS X I G hZt hNo hIq hG k) hFq A V
+      (isQuasicoherentOnSite_idealPowModule B S hS X I G hNo hIq hG k) hFq A V
       (chartPushFactor B S hS X I hIc G hIq hG.toIsQuasicoherentOnSite A k ≫ φ) _
-      (chartAlphaComposite_assoc B S hS X I hIc G F hZt hNo hIq hFq hG A k φ) y).trans
+      (chartAlphaComposite_assoc B S hS X I hIc G F hNo hIq hFq hG A k φ) y).trans
     (congrArg
-      (fun v : (chartPush B S hS X F A).val.obj (op V) => chartPushEquiv B S hS X F A V v)
+      (fun v : (chartPush B S hS X F A).val.obj (op V) ↦ chartPushEquiv B S hS X F A V v)
       (chartPushFactor_comp_val_app_apply B S hS X I hIc G hIq hG.toIsQuasicoherentOnSite A k V
         φ y))
 
 variable (θ : (restrictToIdealComplement B S hS X I).obj G ⟶
   (restrictToIdealComplement B S hS X I).obj F)
 
-/-- **The morphism which [Stacks, Tag 01YB] produces on the chart's scheme, read on a section of
-the chart restriction of `ℐᵏ𝒢` over a Zariski open off the support, is the transport of `θ`
-there.**  The section is carried into `Iᵏ` times the chart restriction of `𝒢` by the
-factorization, and over an open off the support that submodule is the whole of the chart
-restriction, so the value is read off by
-`DCAG.AlgebraicGeometry.IdealPowerColimit.overApp_homRestrict`. -/
+/-- The morphism which [Stacks, Tag 01YB] produces on the chart's scheme, read on a section of the
+chart restriction of `ℐᵏ𝒢` over a Zariski open off the support, is the transport of `θ` there. -/
 theorem phi_val_app_chartPushFactor_apply
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hGq : G.IsQuasicoherentOnSite)
     (A : SmallEtale B S hS X.1) (k : ℕ)
@@ -637,12 +529,9 @@ theorem phi_val_app_chartPushFactor_apply
           (overApp_chartThetaOver B S hS X I hIc G F θ A hV
             (((chartPushι B S hS X I G A k).val.app (op V)).hom y)))))
 
-/-- **The base case of the component determination for the chart transport of
-[Stacks, Tag 07UM]**: the component of `AlgebraicGeometry.Space.chartAlpha` at the object of the
-slice which a Zariski open of the chart's scheme off the support cuts out is the transport of `θ`
-there, precomposed with the inclusion `ℐᵏ𝒢 ⟶ 𝒢`. -/
-theorem chartAlphaSheaf_val_app_eq_homOnChart
-    (hZt : B.Contains (⊤_ Scheme.{u})) (hNo : IsNoetherian B S hS hZt X.1)
+/-- The component of `chartAlpha` at an open that misses the support is `ℐᵏ𝒢 ⟶ 𝒢` followed by `θ`,
+on a section of `chartPush`. -/
+theorem chartAlphaSheaf_val_app_eq_homOnChart (hNo : IsNoetherian B S hS X.1)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
     (hG : IsCoherent B S hS X.1 X.2 G) (A : SmallEtale B S hS X.1) (k : ℕ)
     (φ : DCAG.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
@@ -658,7 +547,7 @@ theorem chartAlphaSheaf_val_app_eq_homOnChart
     (hpc : pc B S hS X I (idealComplementChart B S hS X I hIc A V hV) =
       openChartOfComparison B S hS X A V)
     (y : (chartPush B S hS X (idealPowModule I k G) A).val.obj (op V)) :
-    ((chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val.app
+    ((chartAlphaSheaf B S hS X I hIc G F hNo hIq hFq hG A k φ).val.app
           (op (openChartOfComparisonOver B S hS X A V))).hom
         (chartPushEquiv B S hS X (idealPowModule I k G) A V y) =
       (homOnChart B S hS X I G F θ hpc).hom
@@ -670,7 +559,7 @@ theorem chartAlphaSheaf_val_app_eq_homOnChart
     (chartPushEquiv_apply B S hS X G A V
         (((chartPushι B S hS X I G A k).val.app (op V)).hom y)).symm.trans
       (chartPushEquiv_chartPushι_apply B S hS X I G A k V y)
-  (chartAlphaSheaf_val_app_openChartOfComparisonOver_apply B S hS X I hIc G F hZt hNo hIq hFq
+  (chartAlphaSheaf_val_app_openChartOfComparisonOver_apply B S hS X I hIc G F hNo hIq hFq
         hG A k φ V y).trans
     ((chartPushEquiv_apply B S hS X F A V _).trans
       ((phi_val_app_chartPushFactor_apply B S hS X I hIc G F θ hIq
@@ -682,11 +571,9 @@ theorem chartAlphaSheaf_val_app_eq_homOnChart
                 (G.val.obj (op (openChartOfComparison B S hS X A V))) =>
               (homOnChart B S hS X I G F θ hpc).hom v) hg))))
 
-/-- `AlgebraicGeometry.Space.chartAlphaSheaf_val_app_eq_homOnChart` at an arbitrary section of
-`ℐᵏ𝒢` over the étale chart which the Zariski open cuts out: the sections identification of the
-direct-image spelling is bijective. -/
-theorem chartAlphaSheaf_val_app_eq_homOnChart'
-    (hZt : B.Contains (⊤_ Scheme.{u})) (hNo : IsNoetherian B S hS hZt X.1)
+/-- The component of `chartAlpha` at an open that misses the support is `ℐᵏ𝒢 ⟶ 𝒢` followed by `θ`.
+-/
+theorem chartAlphaSheaf_val_app_eq_homOnChart' (hNo : IsNoetherian B S hS X.1)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
     (hG : IsCoherent B S hS X.1 X.2 G) (A : SmallEtale B S hS X.1) (k : ℕ)
     (φ : DCAG.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
@@ -702,18 +589,16 @@ theorem chartAlphaSheaf_val_app_eq_homOnChart'
     (hpc : pc B S hS X I (idealComplementChart B S hS X I hIc A V hV) =
       openChartOfComparison B S hS X A V)
     (w : (idealPowModule I k G).val.obj (op (openChartOfComparison B S hS X A V))) :
-    ((chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val.app
+    ((chartAlphaSheaf B S hS X I hIc G F hNo hIq hFq hG A k φ).val.app
           (op (openChartOfComparisonOver B S hS X A V))).hom w =
       (homOnChart B S hS X I G F θ hpc).hom
         (((idealPowModuleι I k G).val.app (op (openChartOfComparison B S hS X A V))).hom w) := by
   obtain ⟨y, hy⟩ := (chartPushEquiv B S hS X (idealPowModule I k G) A V).surjective w
   subst hy
-  exact chartAlphaSheaf_val_app_eq_homOnChart B S hS X I hIc G F θ hZt hNo hIq hFq hG A k φ hφ
+  exact chartAlphaSheaf_val_app_eq_homOnChart B S hS X I hIc G F θ hNo hIq hFq hG A k φ hφ
     V hV hpc y
 
-/-- **The transport of the base case across the identification of the two spellings of the object
-of the slice which a Zariski open of the chart's scheme cuts out.**  The object of the slice and
-its identification are parameters, so that the whole statement is carried by a `subst`. -/
+/-- The components of a morphism on the slice at two equal objects. -/
 theorem val_app_eq_homOnChart_of_over_eq (k : ℕ) (A : SmallEtale B S hS X.1)
     (α : (asStructureSheafModule B S hS X (idealPowModule I k G)).over A ⟶
       (asStructureSheafModule B S hS X F).over A)
@@ -735,11 +620,10 @@ theorem val_app_eq_homOnChart_of_over_eq (k : ℕ) (A : SmallEtale B S hS X.1)
   subst hZ
   exact hb hpc y
 
-/-- **The base case of the component determination, at the spelling
-`Over.mk (openChartInclusion … A V)` of the object of the slice.**  This is exactly the hypothesis
-`hbase` of `AlgebraicGeometry.Space.chartAlpha_val_app_eq_homOnChart`. -/
+/-- The component of `chartAlpha` at the chart of an open that misses the support, for the inclusion
+of the open. -/
 theorem chartAlphaSheaf_val_app_openChartInclusion_eq_complementHomOnChart
-    (hZt : B.Contains (⊤_ Scheme.{u})) (hNo : IsNoetherian B S hS hZt X.1)
+    (hNo : IsNoetherian B S hS X.1)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
     (hG : IsCoherent B S hS X.1 X.2 G) (A : SmallEtale B S hS X.1) (k : ℕ)
     (φ : DCAG.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
@@ -753,31 +637,23 @@ theorem chartAlphaSheaf_val_app_openChartInclusion_eq_complementHomOnChart
     (V : (chartScheme A).Opens)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hIc A).support.compl : (chartScheme A).Opens))
     (y : (idealPowModule I k G).val.obj (op (openChart B S hS X.1 A V))) :
-    ((chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val.app
+    ((chartAlphaSheaf B S hS X I hIc G F hNo hIq hFq hG A k φ).val.app
           (op (Over.mk (openChartInclusion B S hS X.1 A V)))).hom y =
       (complementHomOnChart B S hS X I G F θ hIc A V hV).hom
         (((idealPowModuleι I k G).val.app (op (openChart B S hS X.1 A V))).hom y) :=
   val_app_eq_homOnChart_of_over_eq B S hS X I G F θ k A
-    (chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ) V
+    (chartAlphaSheaf B S hS X I hIc G F hNo hIq hFq hG A k φ) V
     (Over.mk (openChartInclusion B S hS X.1 A V))
     (openChartOfComparisonOver_eq B S hS X A V)
     (pc_idealComplementChart B S hS X I hIc A V hV)
-    (fun hpc' w =>
-      chartAlphaSheaf_val_app_eq_homOnChart' B S hS X I hIc G F θ hZt hNo hIq hFq hG A k φ hφ
+    (fun hpc' w ↦
+      chartAlphaSheaf_val_app_eq_homOnChart' B S hS X I hIc G F θ hNo hIq hFq hG A k φ hφ
         V hV hpc' w)
     y
 
-/-- **The component determination for the morphism which the chart transport of
-[Stacks, Tag 07UM] produces, with its base case discharged.**  For every étale chart `Z` of `X`
-lying over `U = X ∖ V(ℐ)` and every morphism `h : Z ⟶ A`, the component of
-`AlgebraicGeometry.Space.chartAlpha` at `h` is the transport of `θ` at `Z`, precomposed with the
-inclusion `ℐᵏ𝒢 ⟶ 𝒢`.
-
-The base case is `AlgebraicGeometry.Space.chartAlphaSheaf_val_app_eq_homOnChart`; the passage
-from it to an arbitrary chart over `U` is
-`AlgebraicGeometry.Space.chartAlpha_val_app_eq_homOnChart`. -/
-theorem chartAlphaSheaf_val_app_eq_homOnChart_of_homRestrict
-    (hZt : B.Contains (⊤_ Scheme.{u})) (hNo : IsNoetherian B S hS hZt X.1)
+/-- Let `φ` extend the morphism given by `θ`.  For every chart `Z` of `U` and every `h : Z ⟶ A` the
+component of `chartAlpha` at `h` is `ℐᵏ𝒢 ⟶ 𝒢` followed by the component of `θ` at `Z`. -/
+theorem chartAlphaSheaf_val_app_eq_homOnChart_of_homRestrict (hNo : IsNoetherian B S hS X.1)
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite) (hFq : F.IsQuasicoherentOnSite)
     (hG : IsCoherent B S hS X.1 X.2 G) (A : SmallEtale B S hS X.1) (k : ℕ)
     (φ : DCAG.AlgebraicGeometry.IdealPowerColimit.idealPowSmul
@@ -791,14 +667,14 @@ theorem chartAlphaSheaf_val_app_eq_homOnChart_of_homRestrict
     {P : SmallEtale B S hS (idealComplement B S hS X I).1} {Z : SmallEtale B S hS X.1}
     (hP : pc B S hS X I P = Z) (h : Z ⟶ A)
     (y : (idealPowModule I k G).val.obj (op Z)) :
-    ((chartAlphaSheaf B S hS X I hIc G F hZt hNo hIq hFq hG A k φ).val.app
+    ((chartAlphaSheaf B S hS X I hIc G F hNo hIq hFq hG A k φ).val.app
         (op (Over.mk h))).hom y =
       (homOnChart B S hS X I G F θ hP).hom
         (((idealPowModuleι I k G).val.app (op Z)).hom y) :=
-  chartAlpha_val_app_eq_homOnChart B S hS X I hIc G F θ hZt hNo hIq hFq hG A k φ
-    (fun V hV y =>
+  chartAlpha_val_app_eq_homOnChart B S hS X I hIc G F θ hNo hIq hFq hG A k φ
+    (fun V hV y ↦
       chartAlphaSheaf_val_app_openChartInclusion_eq_complementHomOnChart
-        B S hS X I hIc G F θ hZt hNo hIq hFq hG A k φ hφ V hV y)
+        B S hS X I hIc G F θ hNo hIq hFq hG A k φ hφ V hV y)
     hP h y
 
 end ChartAlpha

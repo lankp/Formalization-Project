@@ -2,34 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/InternalHomEquivalenceTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.Basic
-public import Mathlib.CategoryTheory.Equivalence
 public import Mathlib.CategoryTheory.Functor.Currying
-public import Mathlib.CategoryTheory.NatIso
-public import Mathlib.CategoryTheory.Products.Bifunctor
-public import Mathlib.CategoryTheory.Yoneda
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
-# An equivalence carrying one internal hom to another
+# Naturality of a tensor-hom bijection
 
-Let `E : D₁ ≌ D₂` be an equivalence of categories, let `H₁`, `T₁` be an internal hom and a
-tensor product on `D₁` carrying a tensor--hom bijection
+Let `H` be an internal hom and `T` a tensor product on a category, with bijections
+`Hom(A, H(B, C)) ≃ Hom(T(A, B), C)`.
 
-`(A ⟶ H₁(B, C)) ≃ (T₁(A, B) ⟶ C)`,
+## Main definitions
 
-and let `H₂`, `T₂` be the same data on `D₂`.  Suppose given an isomorphism of **bifunctors**
-
-`E(T₁(a, b)) ≅ T₂(E a, E b)`,
-
-with no associator or unitor compatibility asked of it.  Then `E` carries `H₁` to `H₂`:
-
-`H₁ ⋙ E ≅ (E.op × E) ⋙ H₂`,
-
-as an isomorphism of bifunctors.
+* `DCAG.Cohomology.DerivedInternalHomPullback.EquivalenceTranspose.CurriedTargetNatural`: the
+  bijections are natural in `C`.
 -/
 
 @[expose] public noncomputable section
@@ -41,7 +31,7 @@ namespace DCAG.Cohomology.DerivedInternalHomPullback.EquivalenceTranspose
 
 universe v₁ u₁ v₂ u₂
 
-/-! ### The same clauses against a curried internal hom -/
+/-! ### Naturality in the target -/
 
 section CurriedClauses
 

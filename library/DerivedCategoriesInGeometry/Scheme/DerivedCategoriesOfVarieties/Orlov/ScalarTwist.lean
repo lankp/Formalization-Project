@@ -2,17 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/Orlov/ScalarTwist.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: split in two; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; split in two; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.BoxPairings
-public import SchemeTheory.Varieties.GlobalSectionsOverField.SpecFieldScalars
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.ConvolutionPerfect
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.UnitComparison
-public import Preliminaries.Categories.Linear.ScalarObjectBiproducts
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.LimitHomDescent.Counterexample
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.PerfectUnit
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.StrongGenerator.CohomologicalWindow
+public import Preliminaries.Categories.Linear.ScalarObjectBiproducts
+public import SchemeTheory.Varieties.GlobalSectionsOverField.SpecFieldScalars
 
 /-!
 # A linear functor of perfect complexes commutes with twisting by vector spaces
@@ -285,8 +283,8 @@ include hF in
 isomorphisms `F(V ⊗ -) ≅ V ⊗ F(-)` of [Stacks, Section 0G07] commute with the maps induced by
 `φ`. -/
 theorem twistApply_comm {V V' : PerfectDerivedCategory (Spec (.of k))} {n m : ℕ}
-    (e : V ≅ ⨁ fun _ : Fin n => (perfectUnitSpecField (k := k)))
-    (e' : V' ≅ ⨁ fun _ : Fin m => (perfectUnitSpecField (k := k))) (φ : V ⟶ V') :
+    (e : V ≅ ⨁ fun _ : Fin n ↦ (perfectUnitSpecField (k := k)))
+    (e' : V' ≅ ⨁ fun _ : Fin m ↦ (perfectUnitSpecField (k := k))) (φ : V ⟶ V') :
     letI : Linear k (Spec (.of k)).Modules := modulesLinear k (specFieldOver k)
     (twistThenApply A.hom F).map φ ≫ (Linear.scalarBiproductIso (twistThenApply A.hom F)
         (applyThenTwist B.hom F) (twistApplyUnitIso A.hom B.hom F) e').hom =

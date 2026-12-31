@@ -2,59 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/Complete/SpecTranslation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.Flat.CompleteDevissageSpecTransport
+public import Preliminaries.CommutativeAlgebra.Smooth.SmoothLocusAffine
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.ModulesOnSites.Tensor
+public import Preliminaries.SitesAndSheaves.Density
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
+public import SchemeTheory.CohomologyOfSchemes.Devissage
+public import SchemeTheory.EtaleCohomology.GaloisActionStalks.Basic
+public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import SchemeTheory.EtaleCohomology.PullbackStalk.SitePoint
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.AlgebraTranslationAt
-public import SchemeTheory.MoreOnFlatness.Devissage.Complete.AlgebraicFlatness
+public import SchemeTheory.MoreOnFlatness.Flat.DevissageProjectiveStages
+public import SchemeTheory.MoreOnFlatness.FlatteningFunctor.ModuleIsoFlatness
+public import SchemeTheory.MorphismsOfSchemes.Flat.AffineComparison
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
+public import SchemeTheory.PropertiesOfSchemes.FinitePresentationExtension
+public import SchemeTheory.PropertiesOfSchemes.IdealPowerSmul.Coherence
+public import SchemeTheory.TopologiesOnSchemes.Etale.Precoverage
 
 /-!
-# The dictionary of Stacks 05I0 (2) stated for a ring map
+# From a geometric to an algebraic complete dévissage
 
-`Module.nonempty_completeDevissageAt_of_completeDevissageAt` is Stacks 05I0 (2) on global
-sections: a complete dévissage of `ℱ/X/S` at a point `x`, for `X` and `S` affine, gives a
-complete dévissage of `Γ(ℱ, ⊤)/Γ(X, ⊤)/Γ(S, ⊤)` at the prime of `x`. The source states the same
-result for a ring map `A → B` of finite type, a finite `B`-module `N` and a prime `q` of `B`,
-and that is the shape in which the consumers of Stacks 05I4 need it: it is
-`AlgebraicGeometry.GeometricCompleteDevissageAtGivesAlgebraic`.
-
-The two differ only by the identification of `Γ(Spec A, ⊤)`, `Γ(Spec B, ⊤)` and `Γ(Ñ, ⊤)` with
-`A`, `B` and `N`, which are isomorphisms and never equalities. This file performs that
-identification and proves
-`AlgebraicGeometry.GeometricCompleteDevissageAtGivesAlgebraic` outright, discharging the
-hypothesis carried by `AlgebraicGeometry.isFinitePresentation_isFlatOver_of_completeDevissageAt`
-and by the consumers below it.
+Let $A → B$ be a ring map of finite type, let $N$ be a finite $B$-module and let $\mathfrak q$ be a
+prime of $B$. A complete dévissage of $\widetilde N/\operatorname{Spec} B/\operatorname{Spec} A$ at
+$\mathfrak q$ gives a complete dévissage of $N/B/A$ at $\mathfrak q$.
 
 ## Main results
 
-* `AlgebraicGeometry.geometricCompleteDevissageAtGivesAlgebraic`: **Stacks 05I0 (2) for a ring
-  map**, which is the proposition
-  `AlgebraicGeometry.GeometricCompleteDevissageAtGivesAlgebraic`.
-* `AlgebraicGeometry.asIdeal_isoSpec_hom_spec`: the prime of `Γ(Spec B, ⊤)` attached to a point
-  of `Spec B` is the contraction of that prime of `B` along
-  `AlgebraicGeometry.Scheme.ΓSpecIso`.
-
-## Implementation notes
-
-The identification is `Module.nonempty_completeDevissageAt_ofRingEquiv`, whose three
-isomorphisms are here `AlgebraicGeometry.Scheme.ΓSpecIso` twice and
-`AlgebraicGeometry.tilde.isoTop` once. Its two compatibility hypotheses are
-`AlgebraicGeometry.Scheme.ΓSpecIso_naturality` for the structure map and the
-`B`-linearity of `AlgebraicGeometry.tilde.isoTop` for the action.
-
-The `Γ(Spec B, ⊤)`-action on `Γ(Ñ, ⊤)` that the dévissage uses and the `B`-action for which
-`AlgebraicGeometry.tilde.isoTop` is linear differ by `AlgebraicGeometry.Scheme.ΓSpecIso`: by the
-definition of `AlgebraicGeometry.modulesSpecToSheaf` the latter is the restriction of scalars of
-the former along `(Scheme.ΓSpecIso _).inv`, so the two agree definitionally once the ring element
-is moved across the isomorphism. That `B`-module structure on `Γ(Ñ, ⊤)` is supplied by hand from
-`AlgebraicGeometry.moduleSpecΓFunctor`, because instance synthesis does not find it on the type
-of sections, only on the object of `ModuleCat B` whose carrier that type is.
+* `Module.nonempty_completeDevissageAt_of_tilde`
+* `AlgebraicGeometry.asIdeal_isoSpec_hom_spec`: the prime of `Γ(Spec B, ⊤)` at a point of `Spec B`
 
 ## References
 
-* [Stacks Project, Tag 05HZ](https://stacks.math.columbia.edu/tag/05HZ)
 * [Stacks Project, Tag 05I0](https://stacks.math.columbia.edu/tag/05I0)
 -/
 
@@ -66,72 +50,60 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The prime of `Γ(Spec B, ⊤)` attached to a point of `Spec B` is the contraction of the
-corresponding prime of `B` along `AlgebraicGeometry.Scheme.ΓSpecIso`, because the canonical
-isomorphism of `Spec B` with the spectrum of its functions is `Spec.map` of that
-isomorphism. -/
+/-- The prime of `Γ(Spec B, ⊤)` at a point of `Spec B` is the inverse image of the prime of `B`
+under the isomorphism `Γ(Spec B, ⊤) ≅ B`. -/
 theorem asIdeal_isoSpec_hom_spec {B : Type u} [CommRing B] (q : PrimeSpectrum B) :
     ((Spec (CommRingCat.of B)).isoSpec.hom q).asIdeal
       = Ideal.comap (Scheme.ΓSpecIso (CommRingCat.of B)).commRingCatIsoToRingEquiv.toRingHom
         q.asIdeal := by
-  rw [Scheme.isoSpec_Spec_hom]
-  rfl
+  exact congrArg (fun φ : Spec (.of B) ⟶ Spec _ ↦ (φ q).asIdeal) (Scheme.isoSpec_Spec_hom (.of B))
 
-/-- **Stacks Project, Tag 05I0 (2)**, in the direction the source uses and in the form stated for
-a ring map: for `A → B` of finite type, `N` a finite `B`-module and `q` a prime of `B`, a
-complete dévissage of `Ñ/Spec B/Spec A` at `q` gives a complete dévissage of `N/B/A` at `q`.
-
-This is the proposition `AlgebraicGeometry.GeometricCompleteDevissageAtGivesAlgebraic`, which
-`AlgebraicGeometry.isFinitePresentation_isFlatOver_of_completeDevissageAt` and its consumers take
-as a hypothesis. The dévissage is translated on global sections by
-`Module.nonempty_completeDevissageAt_of_completeDevissageAt` and then carried from
-`Γ(Spec A, ⊤)`, `Γ(Spec B, ⊤)` and `Γ(Ñ, ⊤)` back to `A`, `B` and `N` by
-`Module.nonempty_completeDevissageAt_ofRingEquiv`. -/
-theorem geometricCompleteDevissageAtGivesAlgebraic :
-    GeometricCompleteDevissageAtGivesAlgebraic.{u} := by
-  intro A B _ _ _ _ N _ _ _ q hD
-  obtain ⟨D⟩ := hD
-  have hqp : q.asIdeal.IsPrime := q.isPrime
-  set X : Scheme.{u} := Spec (CommRingCat.of B)
-  set S : Scheme.{u} := Spec (CommRingCat.of A)
-  set M : ModuleCat.{u} (CommRingCat.of B) := ModuleCat.of B N
-  set f : X ⟶ S := Spec.map (CommRingCat.ofHom (algebraMap A B))
-  set F : X.Modules := tilde M
-  have hl : LocallyOfFiniteType f := locallyOfFiniteType_specMap_algebraMap A B
-  have ht : F.IsFiniteType := (tilde_isFiniteType_iff M).2 inferInstance
-  have hQp : ((X.isoSpec.hom q).asIdeal).IsPrime := (X.isoSpec.hom q).isPrime
-  -- Stacks 05I0 (2) on global sections.
-  have key := @Module.nonempty_completeDevissageAt_of_completeDevissageAt X S _ _ f F q hl _ ht
-    (X.isoSpec.hom q).asIdeal hQp rfl D
-  -- The three isomorphisms identifying the global sections with the original data.
-  let eR : ↥Γ(S, ⊤) ≃+* A := (Scheme.ΓSpecIso (CommRingCat.of A)).commRingCatIsoToRingEquiv
-  let eS : ↥Γ(X, ⊤) ≃+* B := (Scheme.ΓSpecIso (CommRingCat.of B)).commRingCatIsoToRingEquiv
-  let eN : ↥Γ(F, (⊤ : X.Opens)) ≃+ N := (tilde.isoTop M).toLinearEquiv.symm.toAddEquiv
-  let algΓ : Algebra ↥Γ(S, ⊤) ↥Γ(X, ⊤) := (Scheme.Hom.appTop f).hom.toAlgebra
-  let ftΓ : Algebra.FiniteType ↥Γ(S, ⊤) ↥Γ(X, ⊤) :=
-    HasRingHomProperty.appTop (P := @LocallyOfFiniteType) f hl
-  let finΓ : Module.Finite ↥Γ(X, ⊤) ↥Γ(F, (⊤ : X.Opens)) :=
-    DCAG.AlgebraicGeometry.CoherentFinite.finite_sections F (isAffineOpen_top X)
-  let instB : Module B ↥Γ(F, (⊤ : X.Opens)) :=
-    inferInstanceAs (Module ↥(CommRingCat.of B) ↥(moduleSpecΓFunctor.obj F))
-  have halg : ∀ x : ↥Γ(S, ⊤), algebraMap A B (eR x) = eS (algebraMap ↥Γ(S, ⊤) ↥Γ(X, ⊤) x) :=
-    fun x => (congrArg (fun k : Γ(S, ⊤) ⟶ CommRingCat.of B => k.hom x)
-      (Scheme.ΓSpecIso_naturality (CommRingCat.ofHom (algebraMap A B)))).symm
-  have hinv : ∀ s : ↥Γ(X, ⊤),
-      (Scheme.ΓSpecIso (CommRingCat.of B)).inv.hom (eS s) = s := fun s =>
-    congrArg (fun k : Γ(X, ⊤) ⟶ Γ(X, ⊤) => k.hom s)
-      (Scheme.ΓSpecIso (CommRingCat.of B)).hom_inv_id
-  have hsmul : ∀ (s : ↥Γ(X, ⊤)) (n : ↥Γ(F, (⊤ : X.Opens))), eN (s • n) = eS s • eN n := by
-    intro s n
-    have hact : (eS s) • n = s • n := by
-      change ((Scheme.ΓSpecIso (CommRingCat.of B)).inv.hom (eS s)) • n = s • n
-      rw [hinv]
-    rw [← hact]
-    exact (tilde.isoTop M).toLinearEquiv.symm.map_smul (eS s) n
-  have hprime : (X.isoSpec.hom q).asIdeal = Ideal.comap eS.toRingHom q.asIdeal :=
-    asIdeal_isoSpec_hom_spec q
-  exact Module.nonempty_completeDevissageAt_ofRingEquiv eR eS eN halg hsmul hprime key
+/-- The canonical isomorphism `Γ(Ñ, ⊤) ≅ N` is linear over `Γ(Spec B, ⊤) ≅ B`. -/
+private lemma isoTop_symm_smul {B : CommRingCat.{u}} (M : ModuleCat.{u} B) (s : Γ(Spec B, ⊤))
+    (n : Γ(tilde M, (⊤ : (Spec B).Opens))) :
+    (tilde.isoTop M).toLinearEquiv.symm (s • n) =
+      (Scheme.ΓSpecIso B).hom.hom s • (tilde.isoTop M).toLinearEquiv.symm n := by
+  have hs : (Scheme.ΓSpecIso B).inv.hom ((Scheme.ΓSpecIso B).hom.hom s) = s :=
+    congr($((Scheme.ΓSpecIso B).hom_inv_id).hom s)
+  refine .trans (congrArg _ ?_) ((tilde.isoTop M).toLinearEquiv.symm.map_smul _ n)
+  exact congrArg (· • n) hs.symm
 
 end AlgebraicGeometry
+
+open AlgebraicGeometry in
+/-- Let `A → B` be of finite type, let `N` be a finite `B`-module and let `q` be a prime of `B`. If
+`Ñ/Spec B/Spec A` has a complete dévissage at `q`, then so has `N/B/A`. -/
+@[stacks 05I0 "(2), the direction from left to right"]
+theorem Module.nonempty_completeDevissageAt_of_tilde (A B : Type u) [CommRing A] [CommRing B]
+    [Algebra A B] [Algebra.FiniteType A B] (N : Type u) [AddCommGroup N] [Module B N]
+    [Module.Finite B N] (q : PrimeSpectrum B)
+    (hD : Nonempty (@AlgebraicGeometry.CompleteDevissageAt (Spec (.of B)) (Spec (.of A))
+      (Spec.map (CommRingCat.ofHom (algebraMap A B)))
+      (tilde (R := .of B) (ModuleCat.of B N)) q
+      (locallyOfFiniteType_specMap (R := A) (A := B)) inferInstance
+      ((tilde_isFiniteType_iff (R := .of B) (ModuleCat.of B N)).2 inferInstance))) :
+    Nonempty (@Module.CompleteDevissageAt A B N _ _ _ _ _ _ _ q.asIdeal q.isPrime) := by
+  obtain ⟨D⟩ := hD
+  have := q.isPrime
+  let X : Scheme.{u} := Spec (.of B)
+  let S : Scheme.{u} := Spec (.of A)
+  let M : ModuleCat.{u} (CommRingCat.of B) := ModuleCat.of B N
+  let f : X ⟶ S := Spec.map (CommRingCat.ofHom (algebraMap A B))
+  have hl : LocallyOfFiniteType f := locallyOfFiniteType_specMap (R := A) (A := B)
+  have ht : (tilde M).IsFiniteType := (tilde_isFiniteType_iff M).2 inferInstance
+  have hq : ((X.isoSpec.hom q).asIdeal).IsPrime := (X.isoSpec.hom q).isPrime
+  let : Algebra Γ(S, ⊤) Γ(X, ⊤) := f.appTop.hom.toAlgebra
+  have : Algebra.FiniteType Γ(S, ⊤) Γ(X, ⊤) :=
+    HasRingHomProperty.appTop (P := @LocallyOfFiniteType) f hl
+  have : Module.Finite Γ(X, ⊤) Γ(tilde M, (⊤ : X.Opens)) :=
+    DCAG.AlgebraicGeometry.CoherentFinite.finite_sections _ (isAffineOpen_top X)
+  exact Module.nonempty_completeDevissageAt_ofRingEquiv (N := Γ(tilde M, (⊤ : X.Opens)))
+    (Scheme.ΓSpecIso (.of A)).commRingCatIsoToRingEquiv
+    (Scheme.ΓSpecIso (.of B)).commRingCatIsoToRingEquiv
+    (tilde.isoTop M).toLinearEquiv.symm.toAddEquiv
+    (fun x ↦ congr($((Scheme.ΓSpecIso_naturality (CommRingCat.ofHom (algebraMap A B))).symm).hom x))
+    (isoTop_symm_smul M) (asIdeal_isoSpec_hom_spec q)
+    (Module.nonempty_completeDevissageAt_of_completeDevissageAt (f := f) (F := tilde M)
+      (X.isoSpec.hom q).asIdeal hq rfl D)
 
 end

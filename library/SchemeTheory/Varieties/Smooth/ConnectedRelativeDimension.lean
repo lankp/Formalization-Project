@@ -7,7 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Preliminaries.DividedPowerAlgebra.Crystalline.FrobeniusAlphaPCoverSmooth
-public import SchemeTheory.RelativeCycles.Chow.RelativeCycles.SmoothSupportSpecialization
+public import SchemeTheory.RelativeCycles.SmoothSupportSpecialization
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!

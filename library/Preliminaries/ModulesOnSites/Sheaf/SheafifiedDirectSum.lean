@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SheafifiedDirectSum.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
@@ -10,75 +11,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
 public import Preliminaries.ModulesOnSites.Sheaf.UngradedRealization
 
 /-!
-# The underlying module of an ungraded realization is the sheafified direct sum
-
-Let `R` be a sheaf of rings on a site, let `P : ι → PresheafOfModules R.val` be a graded family
-and let `A` be a graded algebra structure on it. If `T` is a sheaf of rings receiving a locally
-bijective morphism `β` from the ungraded realization `DCAG.GradedAlgebra.totalPresheaf`, and
-`σ : R ⟶ T` is a morphism of sheaves of rings compatible with the structure map of `A`, then the
-`R`-module underlying `T` is the sheafification of the objectwise direct sum `⨁ᵢ Pᵢ`.
-
-This is the second half of Tag 01CF's passage from a sheaf of graded algebras to the ungraded
-sheaf of rings it presents: the first half, the construction of the ring structure, is
-`Preliminaries.ModulesOnSites.Sheaf.UngradedRealization`.
-
-## Main definitions
-
-* `DCAG.sheafifyHomOfPresheafHom`: the morphism from the sheafification of a presheaf of
-  modules into a sheaf of modules induced by a morphism into its sections.
-* `DCAG.sheafifyIsoOfLocallyBijective`: **a presheaf of modules which maps locally bijectively
-  into a sheaf of modules exhibits that sheaf as its sheafification.**
-* `DCAG.sheafifyDirectSumIso`: **the sheafification of the objectwise direct sum of a family
-  of sheaves of modules is their coproduct.**
-* `DCAG.GradedAlgebra.directSumHom`: the comparison morphism from the objectwise direct sum of
-  the homogeneous components to the module underlying the ungraded realization.
-* `DCAG.directSumNatToInt`: the inclusion of the direct sum over the nonnegative degrees of a
-  `ℤ`-graded family into the direct sum over all degrees.
-
-## Main results
-
-* `DCAG.GradedAlgebra.smul_eq_structureMap_mul`: the module structure of the ungraded
-  realization over the base ring is multiplication by the image of the structure map. This is
-  what makes the comparison morphism linear.
-* `DCAG.bijective_directSumNatToIntApp`: that inclusion is bijective as soon as the negative
-  components have no nonzero sections.
-* `DCAG.subsingleton_of_isZero`: a zero sheaf of modules has no nonzero local sections, which
-  is how the vanishing of the negative components is fed to the previous result.
-* `DCAG.isLocallyInjective_toPresheaf_map_comp` and
-  `DCAG.isLocallySurjective_toPresheaf_map_comp`: local bijectivity of the underlying morphism
-  of presheaves of abelian groups is stable under composition.
-
-## Implementation notes
-
-The comparison morphism is the identity on sections: both the objectwise direct sum and the
-module underlying the ungraded realization have `DCAG.GradedAlgebra.Total` as their sections,
-and the only thing to check is that the two scalar actions agree, which is
-`DCAG.GradedAlgebra.smul_eq_structureMap_mul`. The whole content of the comparison is
-therefore the passage from the presheaf to its sheafification, and that is carried out
-abstractly in `DCAG.sheafifyIsoOfLocallyBijective`: a locally bijective morphism of presheaves
-of abelian groups lies in `CategoryTheory.GrothendieckTopology.W`, so the transposed morphism of
-sheaves of modules becomes an isomorphism after `SheafOfModules.toSheaf`, which reflects
-isomorphisms.
-
-Local injectivity and local surjectivity are properties of the maps on sections only, so they
-transfer from a morphism of presheaves of rings to the underlying morphism of presheaves of
-abelian groups by the structure projections of `CategoryTheory.Presheaf.IsLocallyInjective` and
-`CategoryTheory.Presheaf.IsLocallySurjective`; no comparison of the two concrete structures is
-needed.
-
-The implicit arguments of `PresheafOfModules.sheafificationHomEquiv` have to be supplied by
-name. Its right-hand side is `M₀ ⟶ (restrictScalars α).obj ((SheafOfModules.forget R).obj F)`,
-and solving `(restrictScalars (𝟙 R.val)).obj ?F.val ≟ M.val` for `?F` sends unification into
-the sheafification functor; naming `F` avoids it.
-
-Local injectivity and local surjectivity are taken as explicit hypotheses rather than as
-instances throughout: the comparison morphisms carry the compatibility proof as an argument, and
-instance resolution does not solve the resulting higher-order unification problem.
-
-## References
-
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
+# Sheafification of direct sums of presheaves of modules
 -/
 
 @[expose] public section
@@ -97,14 +30,12 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   {M₀ : PresheafOfModules.{w} R.obj} {M : SheafOfModules.{w} R} (c : M₀ ⟶ M.val)
 
-/-- The morphism from the sheafification of a presheaf of modules `M₀` to a sheaf of modules `M`
-determined by a morphism `M₀ ⟶ M.val`. -/
+/-- The morphism from the sheafification of `M₀` of one from `M₀` to a sheaf of modules. -/
 noncomputable def sheafifyHomOfPresheafHom :
     (PresheafOfModules.sheafification (𝟙 R.obj)).obj M₀ ⟶ M :=
   (PresheafOfModules.sheafificationHomEquiv (𝟙 R.obj) (P := M₀) (F := M)).symm c
 
-/-- On underlying sheaves of abelian groups, `DCAG.sheafifyHomOfPresheafHom` is the
-sheafification of the morphism of presheaves of abelian groups underlying `c`. -/
+/-- `sheafifyHomOfPresheafHom` on the sheaves of abelian groups. -/
 theorem toSheaf_map_sheafifyHomOfPresheafHom :
     (SheafOfModules.toSheaf.{w} R).map (sheafifyHomOfPresheafHom c) =
       (presheafToSheaf J AddCommGrpCat.{w}).map ((PresheafOfModules.toPresheaf R.obj).map c) ≫
@@ -119,8 +50,7 @@ variable (hinj : Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf R.
 
 include hinj hsurj
 
-/-- A locally bijective morphism into a sheaf of modules induces an isomorphism out of the
-sheafification. -/
+/-- A locally bijective morphism to a sheaf induces an isomorphism from the sheafification. -/
 theorem isIso_sheafifyHomOfPresheafHom : IsIso (sheafifyHomOfPresheafHom c) := by
   have := hinj
   have := hsurj
@@ -133,8 +63,7 @@ theorem isIso_sheafifyHomOfPresheafHom : IsIso (sheafifyHomOfPresheafHom c) := b
     exact IsIso.comp_isIso' h (CategoryTheory.isIso_sheafificationAdjunction_counit _)
   exact isIso_of_reflects_iso _ (SheafOfModules.toSheaf.{w} R)
 
-/-- **A presheaf of modules which maps locally bijectively into a sheaf of modules exhibits that
-sheaf as its sheafification.** -/
+/-- A sheaf of modules with a locally bijective morphism from `M₀` is the sheafification of `M₀`. -/
 noncomputable def sheafifyIsoOfLocallyBijective :
     (PresheafOfModules.sheafification (𝟙 R.obj)).obj M₀ ≅ M :=
   haveI := isIso_sheafifyHomOfPresheafHom c hinj hsurj
@@ -149,8 +78,7 @@ section LocallyBijective
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C) {R : Cᵒᵖ ⥤ RingCat.{w}}
   {M₀ M₁ M₂ : PresheafOfModules.{w} R} (f : M₀ ⟶ M₁) (g : M₁ ⟶ M₂)
 
-/-- Local injectivity of the underlying morphism of presheaves of abelian groups is stable under
-composition. -/
+/-- The composition of locally injective morphisms is locally injective. -/
 lemma isLocallyInjective_toPresheaf_map_comp
     (hf : Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf R).map f))
     (hg : Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf R).map g)) :
@@ -160,8 +88,7 @@ lemma isLocallyInjective_toPresheaf_map_comp
   rw [Functor.map_comp]
   infer_instance
 
-/-- Local surjectivity of the underlying morphism of presheaves of abelian groups is stable under
-composition. -/
+/-- The composition of locally surjective morphisms is locally surjective. -/
 lemma isLocallySurjective_toPresheaf_map_comp
     (hf : Presheaf.IsLocallySurjective J ((PresheafOfModules.toPresheaf R).map f))
     (hg : Presheaf.IsLocallySurjective J ((PresheafOfModules.toPresheaf R).map g)) :
@@ -179,10 +106,10 @@ section IsZero
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
 
-/-- A zero sheaf of modules has no nonzero local sections. -/
+/-- A zero sheaf of modules has only zero sections. -/
 theorem subsingleton_of_isZero {M : SheafOfModules.{w} R} (hM : IsZero M) (X : Cᵒᵖ) :
     Subsingleton (M.val.obj X) := by
-  have key : ∀ x : M.val.obj X, x = 0 := fun x => by
+  have key : ∀ x : M.val.obj X, x = 0 := fun x ↦ by
     have h : (𝟙 M : M ⟶ M).val.app X x = (0 : M ⟶ M).val.app X x := by
       rw [hM.eq_of_src (𝟙 M) 0]
     have h0 : (0 : M ⟶ M).val.app X x = 0 := by
@@ -201,22 +128,20 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   {ι : Type} [DecidableEq ι] (N : ι → SheafOfModules.{w} R)
 
-/-- Sheafifying the objectwise direct sum of a family of sheaves of modules gives back the
-family, componentwise. -/
+/-- The sheafifications of the presheaves of the `N i` are the `N i`. -/
 noncomputable def sheafificationDirectSumComponentIso :
-    Discrete.functor (fun i => (N i).val) ⋙ PresheafOfModules.sheafification (𝟙 R.obj) ≅
+    Discrete.functor (fun i ↦ (N i).val) ⋙ PresheafOfModules.sheafification (𝟙 R.obj) ≅
       Discrete.functor N :=
-  Discrete.natIso fun i =>
+  Discrete.natIso fun i ↦
     (asIso (PresheafOfModules.sheafificationAdjunction.{w} (𝟙 R.obj)).counit).app (N i.as)
 
 variable [HasCoproduct N]
 
-/-- **The sheafification of the objectwise direct sum of a family of sheaves of modules is their
-coproduct.** -/
+/-- The sheafification of the direct sum of the presheaves of the `N i` is their coproduct. -/
 noncomputable def sheafifyDirectSumIso :
-    (PresheafOfModules.sheafification (𝟙 R.obj)).obj (directSum fun i => (N i).val) ≅ ∐ N :=
+    (PresheafOfModules.sheafification (𝟙 R.obj)).obj (directSum fun i ↦ (N i).val) ≅ ∐ N :=
   (isColimitOfPreserves (PresheafOfModules.sheafification (𝟙 R.obj))
-      (directSumIsColimit fun i => (N i).val)).coconePointUniqueUpToIso
+      (directSumIsColimit fun i ↦ (N i).val)).coconePointUniqueUpToIso
     ((IsColimit.precomposeHomEquiv (sheafificationDirectSumComponentIso N) _).symm
       (colimit.isColimit (Discrete.functor N)))
 
@@ -228,32 +153,28 @@ section Reindex
 
 variable {C : Type u} [Category.{v} C] {R : Cᵒᵖ ⥤ RingCat.{w}} (P : ℤ → PresheafOfModules.{w} R)
 
-/-- The inclusion of the direct sum over the nonnegative degrees of a `ℤ`-graded family of
-presheaves of modules into the direct sum over all degrees. -/
-noncomputable def directSumNatToInt : directSum (fun n : ℕ => P (n : ℤ)) ⟶ directSum P :=
-  directSumDesc _ fun n => inclHom P (n : ℤ)
+/-- The direct sum over nonnegative degrees is contained in that over all degrees. -/
+noncomputable def directSumNatToInt : directSum (fun n : ℕ ↦ P (n : ℤ)) ⟶ directSum P :=
+  directSumDesc _ fun n ↦ inclHom P (n : ℤ)
 
-/-- The inclusion `DCAG.directSumNatToInt` on sections, as an additive map whose target type
-is written as a direct sum. -/
+/-- `directSumNatToInt` on sections. -/
 noncomputable def directSumNatToIntApp (X : Cᵒᵖ) :
-    DirectSumType (fun n : ℕ => P (n : ℤ)) X →+ DirectSumType P X where
+    DirectSumType (fun n : ℕ ↦ P (n : ℤ)) X →+ DirectSumType P X where
   toFun z := (directSumNatToInt P).app X z
   map_zero' := map_zero ((directSumNatToInt P).app X).hom
   map_add' z z' := map_add ((directSumNatToInt P).app X).hom z z'
 
-/-- The inclusion of the nonnegative part sends a homogeneous section of degree `n` to the same
-section, viewed in degree `(n : ℤ)`. -/
+/-- `directSumNatToIntApp` preserves homogeneous sections. -/
 @[simp]
 lemma directSumNatToIntApp_of (X : Cᵒᵖ) (n : ℕ) (x : (P (n : ℤ)).obj X) :
     directSumNatToIntApp P X (DirectSum.of _ n x) =
-      DirectSum.of (fun m : ℤ => ((P m).obj X : Type w)) (n : ℤ) x :=
-  congrArg (fun f : P (n : ℤ) ⟶ directSum P => f.app X x)
-    (inclHom_directSumDesc (fun m : ℕ => P (m : ℤ)) (fun m => inclHom P (m : ℤ)) n)
+      DirectSum.of (fun m : ℤ ↦ ((P m).obj X : Type w)) (n : ℤ) x :=
+  congrArg (fun f : P (n : ℤ) ⟶ directSum P ↦ f.app X x)
+    (inclHom_directSumDesc (fun m : ℕ ↦ P (m : ℤ)) (fun m ↦ inclHom P (m : ℤ)) n)
 
-/-- The inclusion of the nonnegative part does not change the component of nonnegative
-degree. -/
+/-- `directSumNatToIntApp` preserves the components of nonnegative degree. -/
 lemma directSumNatToIntApp_apply_natCast (X : Cᵒᵖ) (m : ℕ)
-    (z : DirectSumType (fun n : ℕ => P (n : ℤ)) X) :
+    (z : DirectSumType (fun n : ℕ ↦ P (n : ℤ)) X) :
     directSumNatToIntApp P X z (m : ℤ) = z m := by
   induction z using DirectSum.induction_on with
   | zero => rw [map_zero, DirectSum.zero_apply, DirectSum.zero_apply]
@@ -261,17 +182,15 @@ lemma directSumNatToIntApp_apply_natCast (X : Cᵒᵖ) (m : ℕ)
     rw [directSumNatToIntApp_of]
     rcases eq_or_ne n m with rfl | hnm
     · rw [DirectSum.of_eq_same, DirectSum.of_eq_same]
-    · rw [DirectSum.of_eq_of_ne _ _ _ fun h => hnm (Nat.cast_injective h).symm,
-        DirectSum.of_eq_of_ne _ _ _ fun h => hnm h.symm]
+    · rw [DirectSum.of_eq_of_ne _ _ _ fun h ↦ hnm (Nat.cast_injective h).symm,
+        DirectSum.of_eq_of_ne _ _ _ fun h ↦ hnm h.symm]
   | add z z' hz hz' => rw [map_add, DirectSum.add_apply, hz, hz', DirectSum.add_apply]
 
-/-- **The direct sum over the nonnegative degrees of a `ℤ`-graded family of presheaves of
-modules is the direct sum over all degrees**, as soon as the components of negative degree have
-no nonzero sections. -/
+/-- `directSumNatToIntApp` is bijective if the family is zero in negative degrees. -/
 theorem bijective_directSumNatToIntApp (X : Cᵒᵖ)
     (hP : ∀ n : ℤ, n < 0 → Subsingleton ((P n).obj X)) :
     Function.Bijective (directSumNatToIntApp P X) := by
-  refine ⟨fun z z' h => DirectSum.ext fun m => ?_, fun y => ?_⟩
+  refine ⟨fun z z' h ↦ DirectSum.ext fun m ↦ ?_, fun y ↦ ?_⟩
   · rw [← directSumNatToIntApp_apply_natCast, ← directSumNatToIntApp_apply_natCast, h]
   induction y using DirectSum.induction_on with
   | zero => exact ⟨0, map_zero _⟩
@@ -291,19 +210,19 @@ variable (J : GrothendieckTopology C)
 
 include hP
 
-/-- The inclusion of the nonnegative part is locally injective, being injective. -/
+/-- `directSumNatToInt` is locally injective. -/
 lemma isLocallyInjective_directSumNatToInt :
     Presheaf.IsLocallyInjective J
       ((PresheafOfModules.toPresheaf R).map (directSumNatToInt P)) :=
-  Presheaf.isLocallyInjective_of_injective J _ fun X =>
-    (bijective_directSumNatToIntApp P X fun n hn => hP n hn X).1
+  Presheaf.isLocallyInjective_of_injective J _ fun X ↦
+    (bijective_directSumNatToIntApp P X fun n hn ↦ hP n hn X).1
 
-/-- The inclusion of the nonnegative part is locally surjective, being surjective. -/
+/-- `directSumNatToInt` is locally surjective. -/
 lemma isLocallySurjective_directSumNatToInt :
     Presheaf.IsLocallySurjective J
       ((PresheafOfModules.toPresheaf R).map (directSumNatToInt P)) :=
-  Presheaf.isLocallySurjective_of_surjective J _ fun X =>
-    (bijective_directSumNatToIntApp P X fun n hn => hP n hn X).2
+  Presheaf.isLocallySurjective_of_surjective J _ fun X ↦
+    (bijective_directSumNatToIntApp P X fun n hn ↦ hP n hn X).2
 
 end Reindex
 
@@ -317,8 +236,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
   {ι : Type} [DecidableEq ι] [AddMonoid ι] {P : ι → PresheafOfModules.{w} R.obj}
   (A : GradedAlgebra P)
 
-/-- The module structure of the ungraded realization over the base ring is multiplication by the
-image of the structure map. -/
+/-- `r • a` is the product of the image of `r` and `a`. -/
 lemma smul_eq_structureMap_mul {X : Cᵒᵖ} (r : R.obj.obj X) (a : A.Total X) :
     r • a = A.structureMap X r * a := by
   have h : A.structureMap X r * a = r • (1 : A.Total X) * a := rfl
@@ -326,52 +244,46 @@ lemma smul_eq_structureMap_mul {X : Cᵒᵖ} (r : R.obj.obj X) (a : A.Total X) :
 
 variable {T : Sheaf J RingCat.{w}} (σ : R ⟶ T) (β : A.totalPresheaf ⟶ T.obj)
 
-/-- A morphism of presheaves of rings out of the ungraded realization which is compatible with
-the structure maps is semilinear over the base ring. -/
+/-- A morphism of presheaves of rings that respects the structure morphisms is semilinear. -/
 lemma map_smul_totalPresheaf (fac : A.structureHom ≫ β = σ.hom) (X : Cᵒᵖ) (r : R.obj.obj X)
     (a : A.Total X) :
     (β.app X).hom (r • a) = (σ.hom.app X).hom r * (β.app X).hom a := by
   have hr : (β.app X).hom (A.structureMap X r) = (σ.hom.app X).hom r :=
-    congrArg (fun f : R.obj ⟶ T.obj => (f.app X).hom r) fac
+    congrArg (fun f : R.obj ⟶ T.obj ↦ (f.app X).hom r) fac
   rw [A.smul_eq_structureMap_mul]
   exact (map_mul (β.app X).hom _ _).trans (by rw [hr])
 
-/-- The comparison morphism from the objectwise direct sum of the homogeneous components of a
-graded algebra to the module underlying a sheaf of rings receiving its ungraded realization. -/
+/-- The morphism from the direct sum of the pieces of a graded algebra to a sheaf of rings. -/
 noncomputable def directSumHom (fac : A.structureHom ≫ β = σ.hom) :
     directSum P ⟶ ((SheafOfModules.restrictScalars.{w} σ).obj (SheafOfModules.unit T)).val where
   app X := ModuleCat.ofHom
       (Y := (ModuleCat.restrictScalars (σ.hom.app X).hom).obj
         (ModuleCat.of (T.obj.obj X) (T.obj.obj X)))
-    { toFun := fun z => (β.app X).hom z
-      map_add' := fun z z' => map_add (β.app X).hom z z'
-      map_smul' := fun r z => A.map_smul_totalPresheaf σ β fac X r z }
+    { toFun := fun z ↦ (β.app X).hom z
+      map_add' := fun z z' ↦ map_add (β.app X).hom z z'
+      map_smul' := fun r z ↦ A.map_smul_totalPresheaf σ β fac X r z }
   naturality {X Y} f := by
-    refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
+    refine ModuleCat.hom_ext (LinearMap.ext fun z ↦ ?_)
     exact CategoryTheory.congr_fun (β.naturality f) z
 
-/-- The comparison morphism of `DCAG.GradedAlgebra.directSumHom` is locally injective as soon
-as the morphism into the sheafified ring is. -/
+/-- `directSumHom` is locally injective if the morphism of rings is. -/
 lemma isLocallyInjective_toPresheaf_map_directSumHom
     (fac : A.structureHom ≫ β = σ.hom) (hβ : Presheaf.IsLocallyInjective J β) :
     Presheaf.IsLocallyInjective J
       ((PresheafOfModules.toPresheaf R.obj).map (A.directSumHom σ β fac)) :=
   have := hβ
-  ⟨fun x y h => Presheaf.equalizerSieve_mem J β x y h⟩
+  ⟨fun x y h ↦ Presheaf.equalizerSieve_mem J β x y h⟩
 
-/-- The comparison morphism of `DCAG.GradedAlgebra.directSumHom` is locally surjective as soon
-as the morphism into the sheafified ring is. -/
+/-- `directSumHom` is locally surjective if the morphism of rings is. -/
 lemma isLocallySurjective_toPresheaf_map_directSumHom
     (fac : A.structureHom ≫ β = σ.hom) (hβ : Presheaf.IsLocallySurjective J β) :
     Presheaf.IsLocallySurjective J
       ((PresheafOfModules.toPresheaf R.obj).map (A.directSumHom σ β fac)) :=
   have := hβ
-  ⟨fun s => Presheaf.imageSieve_mem J β s⟩
+  ⟨fun s ↦ Presheaf.imageSieve_mem J β s⟩
 
 end
 
 end GradedAlgebra
 
 end DCAG
-
-end

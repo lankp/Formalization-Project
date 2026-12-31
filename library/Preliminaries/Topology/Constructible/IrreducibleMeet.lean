@@ -2,84 +2,83 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Constructible/IrreducibleMeet.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; the proofs; the results on constructible sets.
 -/
 module
 
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Std.Tactic.BVDecide.Normalize.Prop
+public import Mathlib.Topology.Constructible
+public import Mathlib.Topology.Sober
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Finite unions of locally closed subsets meeting an irreducible set
+# Constructible sets and irreducible subsets
 
-For an irreducible subset `Z` of a topological space `X` and a subset `E` that is a finite
-union of locally closed subsets, the intersection `E ∩ Z` contains an open dense subset of
-`Z` exactly when it is dense in `Z`, and — if `Z` has a generic point `ξ` — exactly when
-`ξ ∈ E`.
+A constructible set `E` contains a nonempty open part of an irreducible subset `Z`, or it misses
+one.
 
 ## Main results
 
-* `irreducible_subset_finite_iUnion_closed`: an irreducible set contained in a finite union
-  of closed sets is contained in one of them.
+* `IsIrreducible.exists_subset_of_subset_iUnion`: an irreducible subset of a finite union of closed
+  sets is contained in one of them.
+* `Topology.IsConstructible.exists_isOpen_inter_subset_or_disjoint`: the alternative for a
+  constructible set and an irreducible set.
+* `Topology.IsConstructible.exists_isOpen_inter_closure_singleton_subset`: a constructible set
+  contains a neighbourhood of each of its points in the closure of the point.
 -/
 
 @[expose] public section
 
-open Set Topology
+open Topology
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- An irreducible subset contained in a finite union of closed sets is
-contained in one of them. -/
+/-- An irreducible subset of a finite union of closed sets is contained in one of them. -/
 @[ega "0 2.1.7" "more general"]
-lemma irreducible_subset_finite_iUnion_closed
-    {Y : Type*} [TopologicalSpace Y] {Z : Set Y} (hZ : IsIrreducible Z)
-    {n : ℕ} (F : Fin n → Set Y) (hF : ∀ i, IsClosed (F i))
-    (hsub : Z ⊆ ⋃ i, F i) :
+lemma IsIrreducible.exists_subset_of_subset_iUnion {ι : Type*} [Finite ι] {Z : Set X}
+    (hZ : IsIrreducible Z) (F : ι → Set X) (hF : ∀ i, IsClosed (F i)) (h : Z ⊆ ⋃ i, F i) :
     ∃ i, Z ⊆ F i := by
-  classical
-  let t : Finset (Set Y) := Finset.univ.image F
-  obtain ⟨z, hz, hZz⟩ := isIrreducible_iff_sUnion_isClosed.mp hZ t
-    (by
-      intro z hz
-      simp only [Finset.mem_image, Finset.mem_univ, true_and, t] at hz
-      obtain ⟨i, rfl⟩ := hz
-      exact hF i)
-    (fun x hx => by
-      obtain ⟨i, hi⟩ := mem_iUnion.mp (hsub hx)
-      exact ⟨F i, by simp [t], hi⟩)
-  simp only [Finset.mem_image, Finset.mem_univ, true_and, t] at hz
-  obtain ⟨i, rfl⟩ := hz
-  exact ⟨i, hZz⟩
+  have := isIrreducible_iff_sUnion_isClosed.mp hZ (Set.finite_range F).toFinset
+  simpa [hF, h] using this
+
+namespace Topology.IsConstructible
+
+/-- A constructible set contains a nonempty open part of an irreducible set `Z`, or it misses one.
+-/
+theorem exists_isOpen_inter_subset_or_disjoint {E Z : Set X} (hE : IsConstructible E)
+    (hZ : IsIrreducible Z) :
+    ∃ U, IsOpen U ∧ (U ∩ Z).Nonempty ∧ (U ∩ Z ⊆ E ∨ Disjoint (U ∩ Z) E) := by
+  induction hE using IsConstructible.empty_union_induction with
+  | open_retrocompact U hU _ =>
+    by_cases h : (U ∩ Z).Nonempty
+    · exact ⟨U, hU, h, .inl Set.inter_subset_left⟩
+    · refine ⟨Set.univ, isOpen_univ, by simpa using hZ.nonempty, .inr ?_⟩
+      rwa [Set.univ_inter, Set.disjoint_iff_inter_eq_empty, Set.inter_comm,
+        ← Set.not_nonempty_iff_eq_empty]
+  | union s _ t _ hs ht =>
+    obtain ⟨U, hU, hUZ, hs | hs⟩ := hs
+    · exact ⟨U, hU, hUZ, .inl (hs.trans Set.subset_union_left)⟩
+    obtain ⟨V, hV, hVZ, ht | ht⟩ := ht
+    · exact ⟨V, hV, hVZ, .inl (ht.trans Set.subset_union_right)⟩
+    refine ⟨U ∩ V, hU.inter hV, ?_,
+      .inr (Set.disjoint_union_right.mpr ⟨hs.mono_left ?_, ht.mono_left ?_⟩)⟩
+    · rw [Set.inter_comm] at hUZ hVZ ⊢
+      exact hZ.isPreirreducible U V hU hV hUZ hVZ
+    · exact Set.inter_subset_inter_left Z Set.inter_subset_left
+    · exact Set.inter_subset_inter_left Z Set.inter_subset_right
+  | compl s _ hs =>
+    obtain ⟨U, hU, hUZ, hs⟩ := hs
+    exact ⟨U, hU, hUZ, hs.symm.imp Set.subset_compl_iff_disjoint_right.mpr
+      Set.disjoint_compl_right_iff_subset.mpr⟩
+
+/-- Every point of a constructible set has an open neighbourhood whose intersection with the closure
+of the point lies in the set. -/
+@[stacks 005K "constructible case, (3) ⇒ (1)"]
+theorem exists_isOpen_inter_closure_singleton_subset {s : Set X} (hs : IsConstructible s) {x : X}
+    (hx : x ∈ s) : ∃ U, IsOpen U ∧ x ∈ U ∧ U ∩ closure {x} ⊆ s := by
+  obtain ⟨U, hU, ⟨y, hyU, hy⟩, h⟩ :=
+    hs.exists_isOpen_inter_subset_or_disjoint (isIrreducible_singleton (x := x)).closure
+  have hxU : x ∈ U := (specializes_iff_mem_closure.mpr hy).mem_open hU hyU
+  exact ⟨U, hU, hxU, h.resolve_right fun h ↦ Set.disjoint_left.mp h ⟨hxU, subset_closure rfl⟩ hx⟩
+
+end Topology.IsConstructible

@@ -2,70 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativeDescentPerfectObjects.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.HomSystem
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.QuasiCompactInduction
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.RestrictToSmaller
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfect
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectObject
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnconditional
+public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
 
 /-!
-# Relatively perfect objects along a relative descent situation
+# Relatively perfect objects in a relative descent situation
 
-In the relative descent situation of Stacks 0DI6 — a directed inverse limit `S = lim Sᵢ` of
-quasi-compact, quasi-separated schemes with affine transition maps, and a flat morphism of
-finite presentation `X₀ ⟶ S₀` with base changes `Xᵢ ⟶ Sᵢ` and `X ⟶ S` — the `S`-perfect objects
-of `D(𝒪_X)` are the colimit of the `Sᵢ`-perfect objects of `D(𝒪_{Xᵢ})`. One half of that
-assertion is that every `S`-perfect object of `D(𝒪_X)` is, at some stage `i`, the derived
-pullback `Lfᵢ^*Eᵢ` of an `Sᵢ`-perfect object `Eᵢ` of `D(𝒪_{Xᵢ})`. That half is stated here, as a
-predicate on the situation.
+Let `S = lim Sᵢ` be a directed limit of quasi-compact quasi-separated schemes with affine transition
+maps, `X₀ ⟶ S₀` flat and of finite presentation, and `Xᵢ ⟶ Sᵢ` and `X ⟶ S` its base changes
+([Stacks, Tag 0DI6]).  By [Stacks, Tag 0DI8] the category of `S`-perfect objects of `D(𝒪_X)` is the
+colimit of the categories of `Sᵢ`-perfect objects of `D(𝒪_{Xᵢ})`.  The file states one half: every
+`S`-perfect object of `D(𝒪_X)` is the derived pullback of an `Sᵢ`-perfect object of `D(𝒪_{Xᵢ})`, for
+some `i`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RelativeDescentSituation.structureMapAt` and `structureMapLimit`: the
-  structure morphisms `Xᵢ ⟶ Sᵢ` and `X ⟶ S`, the base changes of `X₀ ⟶ S₀`.
-* `AlgebraicGeometry.RelativeDescentSituation.StageCertificates` and `LimitCertificates`: the
-  derived-tensoring certificates on the inverse-image ringed spaces of those two morphisms,
-  against which relative perfectness is stated.
-* `AlgebraicGeometry.RelativeDescentSituation.PerfectEssentiallySurjective`: the half of
-  Stacks 0DI8 just described.
-
-## Implementation notes
-
-Relative perfectness is `AlgebraicGeometry.Scheme.Hom.IsPerfectRelativeTo` of Stacks 0DI0, whose
-second clause — local finiteness of the Tor dimension over the base — is stated against a family
-of derived-tensoring certificates, one on each open of the inverse-image ringed space, since no
-canonical derived tensor product is constructed there. Those families are therefore parameters:
-one for the limit and one for each stage.
-
-Flatness and local finite presentation of the structure morphisms are not hypotheses: they are
-base changes of `X₀ ⟶ S₀`, whose flatness and finite presentation are fields of the situation,
-and both properties are stable under base change.
-
-The conclusion asks for the existence of *some* isomorphism `Lfᵢ^*Eᵢ ≅ E`, which is what
-essential surjectivity of a functor means; it is the shape of
-`CategoryTheory.Functor.essImage`, and an isomorphism is data, so the predicate quantifies over
-`Nonempty`.
-
-The predicate is proved for every situation, at the canonical certificate families, in
-`Scheme/DerivedCategoriesOfSchemes/RelativeDescentPerfectColimit.lean`
-(`AlgebraicGeometry.RelativeDescentSituation.perfectEssentiallySurjectiveCanonical`),
-by the induction of Stacks 08DR over the quasi-compact opens of `X₀`: the affine case is
-Stacks 0DHX read through the affine dictionary, and the union step is the glueing of Stacks 08DG
-along an isomorphism on the overlap which descends to a stage by Stacks 0DI7. Stacks 0DI8 is
-`AlgebraicGeometry.RelativeDescentSituation.isPerfectRelativeTo_colimit`.
+* `AlgebraicGeometry.RelativeDescentSituation.structureMapAt`: the morphism `Xᵢ ⟶ Sᵢ`.
+* `AlgebraicGeometry.RelativeDescentSituation.structureMapLimit`: the morphism `X ⟶ S`.
+* `AlgebraicGeometry.RelativeDescentSituation.StageCertificates` and
+  `AlgebraicGeometry.RelativeDescentSituation.LimitCertificates`: the derived tensor products over
+  the inverse images of `𝒪_{Sᵢ}` and `𝒪_S`.
+* `AlgebraicGeometry.RelativeDescentSituation.PerfectEssentiallySurjective`: every `S`-perfect
+  object comes from some `Xᵢ`.
 
 ## References
 
-* [Stacks Project, Lemma 36.35.6 (Tag 0DI8)](https://stacks.math.columbia.edu/tag/0DI8)
 * [Stacks Project, Tag 0DI6](https://stacks.math.columbia.edu/tag/0DI6)
-* [Stacks Project, Definition 36.35.1 (Tag 0DI0)](https://stacks.math.columbia.edu/tag/0DI0)
-* [Stacks Project, Tag 0DHX](https://stacks.math.columbia.edu/tag/0DHX)
-* [Stacks Project, Lemma 36.35.3 (Tag 0DI2)](https://stacks.math.columbia.edu/tag/0DI2)
-* [Stacks Project, Tag 08DR](https://stacks.math.columbia.edu/tag/08DR)
-* [Stacks Project, Tag 08DG](https://stacks.math.columbia.edu/tag/08DG)
+* [Stacks Project, Tag 0DI8](https://stacks.math.columbia.edu/tag/0DI8)
 -/
 
 @[expose] public noncomputable section
@@ -82,17 +53,17 @@ namespace AlgebraicGeometry.RelativeDescentSituation
 
 variable {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] (D : RelativeDescentSituation.{u, u} I)
 
-/-- The structure morphism `Xᵢ ⟶ Sᵢ` of a stage, the base change of `X₀ ⟶ S₀`. -/
+/-- The morphism `Xᵢ ⟶ Sᵢ`, the base change of `X₀ ⟶ S₀`. -/
 abbrev structureMapAt (i : D.LaterIndex) :
     D.schemeAt i ⟶ D.descent.system.obj (op i.1) :=
   pullback.snd D.X₀.hom (D.baseMap i)
 
-/-- The structure morphism `X ⟶ S` of the limit, the base change of `X₀ ⟶ S₀`. -/
+/-- The morphism `X ⟶ S`, the base change of `X₀ ⟶ S₀`. -/
 abbrev structureMapLimit : D.limitScheme ⟶ D.descent.limitCone.pt :=
   pullback.snd D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base))
 
-/-- The derived-tensoring certificates on the inverse-image ringed space of the structure
-morphism of a stage. -/
+/-- The derived tensor products on the open subspaces of `Xᵢ` with the inverse image of
+`𝒪_{Sᵢ}`. -/
 abbrev StageCertificates (i : D.LaterIndex) : Type _ :=
   ∀ U : Opens (RingedSpace.inverseImage (D.descent.system.obj (op i.1)).toRingedSpace
       (D.structureMapAt i).base).carrier,
@@ -100,8 +71,7 @@ abbrev StageCertificates (i : D.LaterIndex) : Type _ :=
       ((RingedSpace.inverseImage (D.descent.system.obj (op i.1)).toRingedSpace
         (D.structureMapAt i).base).restrict U.isOpenEmbedding)
 
-/-- The derived-tensoring certificates on the inverse-image ringed space of the structure
-morphism of the limit. -/
+/-- The derived tensor products on the open subspaces of `X` with the inverse image of `𝒪_S`. -/
 abbrev LimitCertificates : Type _ :=
   ∀ U : Opens (RingedSpace.inverseImage D.descent.limitCone.pt.toRingedSpace
       D.structureMapLimit.base).carrier,
@@ -109,10 +79,9 @@ abbrev LimitCertificates : Type _ :=
       ((RingedSpace.inverseImage D.descent.limitCone.pt.toRingedSpace
         D.structureMapLimit.base).restrict U.isOpenEmbedding)
 
-/-- **One half of Stacks 0DI8.** Every object of `D(𝒪_X)` perfect relative to the limit base `S`
-is the derived pullback, from some stage `i`, of an object of `D(𝒪_{Xᵢ})` perfect relative to
-`Sᵢ`. This is essential surjectivity of the comparison out of the colimit of the categories of
-relatively perfect objects; nothing in this file proves it. -/
+/-- **Every `S`-perfect object comes from a stage**: every object of `D(𝒪_X)` perfect relative to
+`S` is the derived pullback of an object of `D(𝒪_{Xᵢ})` perfect relative to `Sᵢ`, for some `i`.  See
+also [Stacks, Tag 0DI8]. -/
 def PerfectEssentiallySurjective (cl : D.LimitCertificates)
     (cs : ∀ i : D.LaterIndex, D.StageCertificates i) : Prop :=
   letI : Flat D.X₀.hom := D.flat

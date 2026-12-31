@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Triangulated/FullSubcategoryEnvelope.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -10,33 +11,23 @@ public import Mathlib.CategoryTheory.Triangulated.Generators
 public import Preliminaries.DerivedCategories.OperationsOnFullSubcategories
 
 /-!
-# The stages of the triangulated envelope inside a triangulated subcategory
+# Triangulated envelopes in a triangulated subcategory
 
-Let `C` be a pretriangulated category and let `P` be a triangulated property of objects of `C`
-which is closed under isomorphisms, so that `P.FullSubcategory` is pretriangulated and its
-inclusion `ι` is exact and fully faithful. Let `Q` be a property of objects of the subcategory.
-This file shows that the stages `⟨Q⟩ₙ` of the triangulated envelope computed *inside* the
-subcategory are the traces of the stages `⟨ι Q⟩ₙ` computed in `C`:
+Let `P` be a triangulated subcategory of `C` with inclusion `ι`, and let `Q` be a property of
+objects of `P`. The stages of the triangulated envelope of `Q` in `P` are those of the envelope of
+`ι(Q)` in `C`, restricted to `P`.
 
-`ι X ∈ ⟨ι Q⟩ₙ  ⟹  X ∈ ⟨Q⟩ₙ`.
+## Main definitions
 
-No closure of `P` under direct summands is needed: by
-`CategoryTheory.ObjectProperty.retractClosure_extensionProductIter_retractClosure` the stage
-`⟨−⟩ₙ` is the retract closure of the `n`-fold extensions of finite sums of shifts, the latter
-objects are built from objects of `P` by shifts, sums and cones and so lie in `P`, and a retract
-of the image of an object of the subcategory, inside the image, is a retract in the subcategory,
-`ι` being fully faithful.
-
-This is what lets a strong generator be found by a computation in the ambient category: the
-proof of [Stacks, Tag 0FZ6] places a perfect complex in `⟨𝒢⟩ₙ` in `D(𝒪_X)`, and `D_perf(𝒪_X)`
-is a triangulated subcategory.
+* `CategoryTheory.ObjectProperty.ιProdIso`: the inclusion preserves binary products.
 
 ## Main results
 
-* `CategoryTheory.ObjectProperty.extensionProductIter_map_ι_le`: the `n`-fold extensions of
-  finite sums of shifts of `ι Q` are, up to isomorphism, images of those of `Q`.
-* `CategoryTheory.ObjectProperty.triangEnvelopeIter_of_triangEnvelopeIter_map_ι`: the trace
-  statement above.
+* `CategoryTheory.ObjectProperty.extensionProductIter_map_ι_le`: the `n`-fold extensions of finite
+  sums of shifts of objects of `ι(Q)` are images of those of `Q`.
+* `CategoryTheory.ObjectProperty.triangEnvelopeIter_of_triangEnvelopeIter_map_ι`: if `ι(X)` lies in
+  the `n`-th stage of the envelope of `ι(Q)`, then `X` lies in the `n`-th stage of the envelope of
+  `Q`.
 
 ## References
 
@@ -54,13 +45,13 @@ variable {C : Type*} [Category C] [HasZeroObject C] [HasShift C ℤ] [Preadditiv
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
   (P : ObjectProperty C) [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
 
-/-- The image under `ι` of a binary product in the subcategory is the binary product of the
-images. -/
+/-- The inclusion of the subcategory preserves binary products. -/
 noncomputable def ιProdIso (Y₁ Y₂ : P.FullSubcategory) :
     P.ι.obj (Y₁ ⨯ Y₂) ≅ P.ι.obj Y₁ ⨯ P.ι.obj Y₂ :=
   PreservesLimitPair.iso P.ι Y₁ Y₂
 
-/-- **Finite sums of shifts of `ι Q` are images of finite sums of shifts of `Q`.** -/
+/-- The finite sums of shifts of objects of `ι(Q)` are images of finite sums of shifts of objects of
+`Q`. -/
 theorem binaryProductsClosure_shiftClosure_map_ι_le (Q : ObjectProperty P.FullSubcategory) :
     ((Q.map P.ι).shiftClosure ℤ).binaryProductsClosure ≤
       ((Q.shiftClosure ℤ).binaryProductsClosure.map P.ι) := by
@@ -74,9 +65,8 @@ theorem binaryProductsClosure_shiftClosure_map_ι_le (Q : ObjectProperty P.FullS
   exact ⟨Y⟦a⟧, le_limitsClosure _ _ _ ⟨Y, a, Iso.refl _, hY⟩,
     ⟨(P.ι.commShiftIso a).app Y ≪≫ (shiftFunctor C a).mapIso e' ≪≫ e.symm⟩⟩
 
-/-- **The `n`-fold extensions of finite sums of shifts of `ι Q` are images of those of `Q`.**
-Shifts, binary products and cones of objects of the image of `ι` are again, up to isomorphism, in
-that image, `ι` being exact and the subcategory triangulated. -/
+/-- The `n`-fold extensions of finite sums of shifts of objects of `ι(Q)` are images of those of
+`Q`. -/
 theorem extensionProductIter_map_ι_le (Q : ObjectProperty P.FullSubcategory) (n : ℕ) :
     ((Q.map P.ι).shiftClosure ℤ).binaryProductsClosure.extensionProductIter n ≤
       (((Q.shiftClosure ℤ).binaryProductsClosure.extensionProductIter n).map P.ι) := by
@@ -99,8 +89,8 @@ theorem extensionProductIter_map_ι_le (Q : ObjectProperty P.FullSubcategory) (n
         simp only [Category.assoc, Iso.inv_hom_id_app_assoc, ← Functor.map_comp, Iso.inv_hom_id,
           Functor.map_id, Category.comp_id]))
 
-/-- **The stages of the envelope inside the subcategory are the traces of the ambient ones**:
-if `ι X ∈ ⟨ι Q⟩ₙ` in `C`, then `X ∈ ⟨Q⟩ₙ` in the subcategory. -/
+/-- If `ι(X)` lies in the `n`-th stage of the triangulated envelope of `ι(Q)`, then `X` lies in the
+`n`-th stage of the one of `Q`. -/
 theorem triangEnvelopeIter_of_triangEnvelopeIter_map_ι (Q : ObjectProperty P.FullSubcategory)
     (n : ℕ) {X : P.FullSubcategory} (hX : (Q.map P.ι).triangEnvelopeIter n (P.ι.obj X)) :
     Q.triangEnvelopeIter n X := by

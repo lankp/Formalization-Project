@@ -2,40 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/MayerVietoris/RestrictionCoverTriangle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+import Mathlib.Algebra.Homology.Functor
+import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+import Mathlib.CategoryTheory.Generator.Preadditive
+import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+import Preliminaries.Injectives.KInjective.Enlargement
+public import Mathlib.Algebra.Homology.DerivedCategory.Plus
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Preliminaries.CohomologyOfSheaves.MayerVietoris.RestrictionCoverShortExact
-public import Preliminaries.CohomologyOfSheaves.MayerVietoris.UnboundedTriangle
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianDerivedBaseChangeCriteria
-public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
+import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianDerivedBaseChangeCriteria
+import Preliminaries.HomologicalAlgebra.Abelian.Basic
+import Preliminaries.Injectives.KInjective.FunctorialResolution
 
 /-!
 # The Mayer–Vietoris triangle of a bounded below complex of injective sheaves of modules
 
 Let `X` be a topological space with a sheaf of rings `O`, let `U` and `V` be opens with
-`U ⊔ V = ⊤`, and let `I` be a bounded below complex of injective `O`-modules. Applying the
-Mayer–Vietoris short exact sequence of [Stacks, Tag 01EB]
+`U ⊔ V = ⊤`, and let `I` be a bounded below complex of injective `O`-modules. The Mayer–Vietoris
+sequence of [Stacks, Tag 01EB]
 
 `0 ⟶ M ⟶ M|ᵁ ⊞ M|ⱽ ⟶ M|ᵁ⊓ⱽ ⟶ 0`,
 
-where `M|ᵂ` denotes restriction to `W` followed by pushforward back to `X`, degreewise to `I`
-gives a short exact sequence of complexes, split in each degree because `Iⁿ` is injective. It is
-therefore a distinguished triangle of `D⁺(O)`
-
-`I ⟶ I|ᵁ ⊞ I|ⱽ ⟶ I|ᵁ⊓ⱽ ⟶ I⟦1⟧`.
-
-The consequence recorded here: a natural transformation of triangulated functors out of `D⁺(O)`,
-compatible with the shift, is invertible at `I` as soon as it is invertible at `I|ᵁ`, `I|ⱽ` and
-`I|ᵁ⊓ⱽ`.
+where `M|ᵂ` is the restriction to `W` pushed forward to `X`, is split at every `Iⁿ`, so that it
+gives a distinguished triangle `I ⟶ I|ᵁ ⊞ I|ⱽ ⟶ I|ᵁ⊓ⱽ ⟶ I⟦1⟧` of `D⁺(O)`. Therefore a natural
+transformation of triangulated functors out of `D⁺(O)` is invertible at `I` as soon as it is
+invertible at `I|ᵁ`, `I|ⱽ` and `I|ᵁ⊓ⱽ`.
 
 ## Main results
 
-* `DCAG.Cohomology.RestrictionCover.exists_plus_triangle`: a distinguished triangle of `D(C)`
-  whose vertices are bounded below is the image of a distinguished triangle of `D⁺(C)`.
-* `DCAG.Cohomology.RestrictionCover.isIso_app_of_restrictionCover`: the two out of three
-  statement above.
+* `DCAG.Cohomology.RestrictionCover.exists_plus_triangle`: a distinguished triangle of `D(C)` with
+  bounded below vertices is the image of a distinguished triangle of `D⁺(C)`.
+* `DCAG.Cohomology.RestrictionCover.isIso_app_of_restrictionCover`: the two out of three property
+  above.
 
 ## References
 
@@ -53,8 +56,8 @@ namespace DCAG.Cohomology.RestrictionCover
 
 /-! ### Lifting a triangle with bounded below vertices -/
 
-/-- Composing with the image of an identity does nothing. -/
-theorem comp_map_id_eq {𝒞 𝒟 : Type*} [Category* 𝒞] [Category* 𝒟] (Φ : 𝒞 ⥤ 𝒟) {A : 𝒟} {B : 𝒞}
+/-- Composition with the image of an identity changes nothing. -/
+private theorem comp_map_id_eq {𝒞 𝒟 : Type*} [Category* 𝒞] [Category* 𝒟] (Φ : 𝒞 ⥤ 𝒟) {A : 𝒟} {B : 𝒞}
     {x y : A ⟶ Φ.obj B} (h : x = y) : x ≫ Φ.map (𝟙 B) = y := by
   rw [h, Φ.map_id, Category.comp_id]
 
@@ -62,9 +65,8 @@ section Lift
 
 variable {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
 
-/-- **A distinguished triangle of `D(C)` with bounded below vertices lifts to `D⁺(C)`.** The
-lifted triangle has the same vertices and, through the inclusion `D⁺(C) ⥤ D(C)`, the same
-morphisms. -/
+/-- A distinguished triangle of `D(C)` with bounded below vertices lifts to a distinguished triangle
+of `D⁺(C)` with the same vertices. -/
 theorem exists_plus_triangle (T : Triangle (DerivedCategory C)) (hT : T ∈ distTriang _)
     (h₁ : DerivedCategory.TStructure.t.plus T.obj₁) (h₂ : DerivedCategory.TStructure.t.plus T.obj₂)
     (h₃ : DerivedCategory.TStructure.t.plus T.obj₃) :
@@ -93,8 +95,8 @@ theorem exists_plus_triangle (T : Triangle (DerivedCategory C)) (hT : T ∈ dist
       exact Category.comp_id _
     exact (comp_map_id_eq _ h).trans (Category.id_comp _).symm
 
-/-- **A degreewise split short exact sequence of bounded below complexes is a distinguished
-triangle of `D⁺(C)`.** -/
+/-- A degreewise split short exact sequence of bounded below complexes gives a distinguished
+triangle of `D⁺(C)`. -/
 theorem exists_plus_triangle_of_degreewiseSplit (S : ShortComplex (CochainComplex C ℤ))
     (σ : ∀ n, (S.map (HomologicalComplex.eval C (ComplexShape.up ℤ) n)).Splitting)
     (h₁ : CochainComplex.plus C S.X₁) (h₂ : CochainComplex.plus C S.X₂)
@@ -119,15 +121,10 @@ section Transport
 
 variable {𝒞 𝒟 : Type*} [Category* 𝒞] [Category* 𝒟] {Φ Ψ : 𝒞 ⥤ 𝒟} (τ : Φ ⟶ Ψ)
 
-/-- A natural transformation invertible at an object is invertible at every isomorphic
+/-- A natural transformation that is invertible at an object is invertible at every isomorphic
 object. -/
-theorem isIso_app_of_iso {X Y : 𝒞} (e : X ≅ Y) (h : IsIso (τ.app Y)) : IsIso (τ.app X) := by
-  have hX : τ.app X = Φ.map e.hom ≫ τ.app Y ≫ Ψ.map e.inv := by
-    have hn := τ.naturality e.hom
-    rw [← Category.assoc, hn, Category.assoc, ← Ψ.map_comp, e.hom_inv_id, Ψ.map_id,
-      Category.comp_id]
-  rw [hX]
-  infer_instance
+theorem isIso_app_of_iso {X Y : 𝒞} (e : X ≅ Y) (h : IsIso (τ.app Y)) : IsIso (τ.app X) :=
+  (NatTrans.isIso_app_iff_of_iso τ e).2 h
 
 /-- A natural transformation of additive functors is invertible at the point of a binary bicone
 with `fst ≫ inl + snd ≫ inr = 𝟙` as soon as it is invertible at the two summands. -/
@@ -153,8 +150,32 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 
-/-- Sheaves of modules over `O` form an abelian category; recorded once so that the instance
-searches for the triangulated structure of `D⁺(O)` find it directly. -/
+/-- The projection of `M|ᵁ ⊞ M|ⱽ` to `M|ᵁ`. -/
+def restrictionCoverFst (U V : Opens X) :
+    restrictionCoverMiddle O U V ⟶ restrictPush O U where
+  app _ := biprod.fst
+  naturality _ _ _ := by simp [restrictionCoverMiddle]
+
+/-- The projection of `M|ᵁ ⊞ M|ⱽ` to `M|ⱽ`. -/
+def restrictionCoverSnd (U V : Opens X) :
+    restrictionCoverMiddle O U V ⟶ restrictPush O V where
+  app _ := biprod.snd
+  naturality _ _ _ := by simp [restrictionCoverMiddle]
+
+/-- The inclusion of `M|ᵁ` in `M|ᵁ ⊞ M|ⱽ`. -/
+def restrictionCoverInl (U V : Opens X) :
+    restrictPush O U ⟶ restrictionCoverMiddle O U V where
+  app _ := biprod.inl
+  naturality _ _ _ := by simp [restrictionCoverMiddle]
+
+/-- The inclusion of `M|ⱽ` in `M|ᵁ ⊞ M|ⱽ`. -/
+def restrictionCoverInr (U V : Opens X) :
+    restrictPush O V ⟶ restrictionCoverMiddle O U V where
+  app _ := biprod.inr
+  naturality _ _ _ := by simp [restrictionCoverMiddle]
+
+-- A shortcut: the search for the triangulated structure of `D⁺(O)` finds it directly.
+/-- Sheaves of modules over `O` form an abelian category. -/
 @[instance_reducible] local instance abelianSheafOfModules : Abelian (SheafOfModules.{u} O) :=
   inferInstance
 

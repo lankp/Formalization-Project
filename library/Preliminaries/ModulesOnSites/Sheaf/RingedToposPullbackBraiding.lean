@@ -2,64 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposPullbackBraiding.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackAssociativity
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafBraidingSections
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
-# The braided coherence of Tag 03EL
-
-Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi. The comparison
-`DCAG.SheafOfModules.pullbackTensorIso` of Tag 03EL is compatible with the symmetry constraint
-of the monoidal structure of Tag 01CA:
-
-`f^*(β_{F,G}) ≫ δ_{G,F} = δ_{F,G} ≫ β_{f^*F, f^*G}`.
-
-## Main results
-
-* `DCAG.SheafOfModules.RingedToposPullback.braiding`: the braided coherence of Tag 03EL.
-* `DCAG.SheafOfModules.RingedToposPullback.canonicalPairing_braiding`: following the canonical
-  pairing of Tag 05NA of `F` and `G` by `β_{F,G}` is exchanging the two arguments and then
-  pairing.
-* `DCAG.SheafOfModules.RingedToposPullback.invImageCanonicalPairing_braiding`: the same
-  identity after `f⁻¹`.
-* `DCAG.SheafOfModules.RingedToposPullback.toPairing_pullbackMap_braiding_comparison_comp`:
-  steps 1 to 3 of the chain of Tag 03EL carry `f^*(β_{F,G}) ≫ v` to the exchange of the two
-  arguments followed by the pairing produced from `v` at the splitting `(G, F)`.
-* `DCAG.SheafOfModules.RingedToposPullback.residual_braiding`: the identity of pairings over
-  `f⁻¹O_D` to which the coherence reduces.
-
-## Implementation notes
-
-Both sides of the coherence are morphisms of sheaves of `O_C`-modules
-`f^*(F ⊗ G) ⟶ f^*G ⊗ f^*F`. Steps 1 to 3 of the chain of Tag 03EL identify such morphisms with
-bilinear pairings of `f⁻¹F` and `f⁻¹G` over `f⁻¹O_D`, and the two pairings are compared on a pair
-of local sections, where both are the exchanged local pure tensor `(1 ⊗ b) ⊗ (1 ⊗ a)` of the two
-units of Tag 03CZ.
-
-The computation crosses the spellings `DCAG.Sheaves.RingedToposModules.commRingSheaf J A hA`
-and `DCAG.SheafOfModules.TensorSheafification.structureSheaf A hA` of a sheaf of rings, and
-`(Tensor.ringSheaf Y.O).obj` and `TensorSheafification.structureRingPresheaf Y.O.obj` of its
-underlying presheaf. The second pair agrees only at default transparency, so the reductions are
-`congrArg`/`Eq.trans` chains rather than `rw`.
-
-`X : RingedTopos.{v, u, w}` and `Y : RingedTopos.{v', u', w'}` have independent sites and
-coefficient universes. Under the local instances
-`DCAG.SheafOfModules.Strict.monoidalUnderlyingRingSheaf` and
-`DCAG.SheafOfModules.Strict.braidedUnderlyingRingSheaf`, the monoidal product is the tensor
-product sheaf and the braiding is `DCAG.SheafOfModules.tensorSheafBraiding`.
+# Pullback along a morphism of ringed topoi respects the braidings
 
 ## References
 
-* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
-* [Stacks Project, Tag 03CZ](https://stacks.math.columbia.edu/tag/03CZ)
-* [Stacks Project, Tag 03D3](https://stacks.math.columbia.edu/tag/03D3)
-* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
-* [Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA)
 -/
 
 @[expose] public noncomputable section
@@ -76,8 +32,6 @@ attribute [local instance] DCAG.SheafOfModules.Strict.monoidalUnderlyingRingShea
 
 namespace DCAG.SheafOfModules.RingedToposPullback
 
-/-! ### Exchanging the two arguments of a pairing, and of a product comparison -/
-
 section Swap
 
 open DCAG.SheafOfModules
@@ -86,8 +40,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})]
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- A pairing precomposed with the exchange of the two factors of a product, on a pair of local
-sections: it is the given pairing evaluated on the exchanged pair. -/
+/-- A pairing with exchanged factors on sections. -/
 private lemma pairingApp_swap {R : Sheaf J RingCat.{w}}
     {P Q M : _root_.SheafOfModules.{w} R}
     (q : Sheaf.moduleSheaf R Q ⨯ Sheaf.moduleSheaf R P ⟶ Sheaf.moduleSheaf R M) (U : Cᵒᵖ)
@@ -98,14 +51,14 @@ private lemma pairingApp_swap {R : Sheaf J RingCat.{w}}
     Functor.map_fst_prodObjMk, Functor.map_snd_prodObjMk]
 
 omit [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
-/-- The identity acts as the identity on a local section. -/
+/-- The identity on sections. -/
 private lemma idHomValApp {R : Sheaf J RingCat.{w}} (M : _root_.SheafOfModules.{w} R)
     (U : Cᵒᵖ) (x : M.val.obj U) : (𝟙 M : M ⟶ M).val.app U x = x :=
   rfl
 
 end Swap
 
-/-- **The product comparison of a functor commutes with the exchange of the two factors.** -/
+/-- A functor respects the exchange of the factors of a product. -/
 private lemma prodComparison_swap {E : Type*} [Category E] {E' : Type*} [Category E']
     [HasBinaryProducts E] [HasBinaryProducts E'] (Φ : E' ⥤ E) (P Q : E') :
     Φ.map (prod.lift prod.snd prod.fst) ≫ prodComparison Φ Q P =
@@ -115,8 +68,6 @@ private lemma prodComparison_swap {E : Type*} [Category E] {E' : Type*} [Categor
       Category.assoc, prod.lift_fst, prodComparison_snd]
   · rw [Category.assoc, prodComparison_snd, ← Functor.map_comp, prod.lift_snd,
       Category.assoc, prod.lift_snd, prodComparison_fst]
-
-/-! ### The coherence -/
 
 section Coherence
 
@@ -132,9 +83,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
   (f : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y)
 
-/-- **The canonical pairing of Tag 05NA is compatible with the symmetry constraint of
-Tag 01CA**: following the canonical pairing of `F` and `G` by `β_{F,G}` is the same as exchanging
-the two arguments and taking the canonical pairing of `G` and `F`. -/
+/-- The braiding takes `a ⊗ b` to `b ⊗ a`. -/
 theorem canonicalPairing_braiding (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     canonicalPairing (Tensor.ringSheaf Y.O).property F G ≫
         (Sheaf.moduleSheafFunctor (Tensor.ringSheaf Y.O)).map (β_ F G).hom =
@@ -150,8 +99,7 @@ theorem canonicalPairing_braiding (F G : _root_.SheafOfModules.{w'} (Tensor.ring
               U a b).symm)))
 
 omit [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- **The canonical pairing of two inverse images is compatible with the symmetry constraint of
-Tag 01CA.** This is `canonicalPairing_braiding` after `f⁻¹`. -/
+/-- The inverse image of the braiding takes `a ⊗ b` to `b ⊗ a`. -/
 theorem invImageCanonicalPairing_braiding
     (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     invImageCanonicalPairing f F G ≫
@@ -179,10 +127,8 @@ theorem invImageCanonicalPairing_braiding
   exact whisker_eq _ (prodComparison_comp_invImageCanonicalPairing f G F).symm
 
 open DCAG.SheafOfModules in
-/-- **Steps 1 to 3 of the chain of Tag 03EL on a composite beginning with the pullback of the
-symmetry constraint.** The pairing of `f⁻¹F` and `f⁻¹G` over `f⁻¹O_D` produced by
-`f^*(β_{F,G}) ≫ v` is the exchange of the two arguments followed by the pairing which the chain
-at the splitting `(G, F)` produces from `v`. -/
+/-- The pairing of the pullback of the braiding followed by `v` is that of `v` with exchanged
+factors. -/
 theorem toPairing_pullbackMap_braiding_comparison_comp
     (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
@@ -220,8 +166,7 @@ theorem toPairing_pullbackMap_braiding_comparison_comp
   exact whisker_eq _ (toPairing_eq f G F N v).symm
 
 open DCAG.SheafOfModules in
-/-- **Steps 1 to 3 of the chain of Tag 03EL on a composite beginning with the comparison**: the
-pairing produced is `invChainPairing f F G N k`. -/
+/-- The pairing of `pullbackTensorComparison` followed by `k` is `invChainPairing f F G N k`. -/
 private lemma toPairing_comparison_comp
     (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
@@ -237,9 +182,7 @@ private lemma toPairing_comparison_comp
       ((pullbackTensorStep3 f F G N).apply_symm_apply _))
 
 open DCAG.SheafOfModules in
-/-- **The Yoneda step of the braided coherence**: two morphisms out of `f^*(F ⊗ G)` agree as soon
-as steps 1 to 3 of the chain of Tag 03EL carry them to the same pairing of `f⁻¹F` and `f⁻¹G` over
-`f⁻¹O_D`. -/
+/-- Two morphisms from `f^*(F ⊗ G)` with the same pairing are equal. -/
 private lemma eq_of_toPairing_eq
     (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O))
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
@@ -254,9 +197,7 @@ private lemma eq_of_toPairing_eq
       ((pullbackTensorStep3 f F G N).injective (Subtype.ext h)))
 
 open DCAG.SheafOfModules in
-/-- **The identity of pairings over `f⁻¹O_D` which the braided coherence of Tag 03EL comes down
-to.** Both sides carry a pair `(a, b)` of local sections to the exchanged local pure tensor
-`(1 ⊗ b) ⊗ (1 ⊗ a)` of the two units of Tag 03CZ. -/
+/-- The two sides take `(a, b)` to `(1 ⊗ b) ⊗ (1 ⊗ a)`. -/
 theorem residual_braiding (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     prod.lift prod.snd prod.fst ≫
         (invChainPairing f G F
@@ -277,9 +218,7 @@ theorem residual_braiding (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.
   exact (braiding_tensorSectionsAt X.O.obj (Tensor.ringSheaf X.O).property U
     (f.pullbackModules.obj F) (f.pullbackModules.obj G) _ _).symm
 
-/-- **The braided coherence of Tag 03EL**: the comparison
-`DCAG.SheafOfModules.pullbackTensorIso` is compatible with the symmetry constraint of the
-monoidal structure of Tag 01CA. -/
+/-- The isomorphism `f^*(F ⊗ G) ≅ f^* F ⊗ f^* G` respects the braidings. -/
 theorem braiding (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     f.pullbackModules.map (β_ F G).hom ≫ pullbackTensorComparison f G F =
       pullbackTensorComparison f F G ≫
@@ -306,5 +245,3 @@ theorem braiding (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
 end Coherence
 
 end DCAG.SheafOfModules.RingedToposPullback
-
-end

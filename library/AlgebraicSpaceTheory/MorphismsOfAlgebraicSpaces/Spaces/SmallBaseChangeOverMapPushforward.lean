@@ -2,97 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallBaseChangeOverMapPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DirectImageChartProjectionRepresentableComp
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DirectImageAlgebraMap
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DirectImageRepresentableComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallBaseChangeOverMap
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
 
 /-!
-# The chart value of the direct-image map is pullback along the base-changed morphism
+# The direct-image map over a chart is pullback along the base-changed morphism
 
 Let `X` be an algebraic space, `f : Y ⟶ Z` a morphism of algebraic spaces over `X` whose two
-structure morphisms are representable, and `V` an étale scheme chart of `X`.
-`AlgebraicGeometry.Space.pushforwardAlgebraSectionsIso` identifies the sections of the
-direct-image algebras over `V` with the global regular functions on the base-changed charts
-`Y ×_X V` and `Z ×_X V`, so the component at `V` of
-`AlgebraicGeometry.Space.pushforwardRingMap f` becomes a ring map
-`Γ(Z ×_X V) ⟶ Γ(Y ×_X V)`.  **This file proves that it is pullback of regular functions along
-`AlgebraicGeometry.Space.smallBaseChangeOverMap`, the base change of `f` to the chart.**
-
-What was available before is the same equality after precomposition with pullback along the
-cartesian projection `Z ×_X V ⟶ V`
-(`AlgebraicGeometry.Space.cartesianProjectionAppTop_comp_pushforwardRingMap_app_eq`), the
-triangle over the base, and the equality itself under the hypothesis that that precomposition is
-surjective (`AlgebraicGeometry.Space.pushforwardRingMap_app_eq_of_surjective`).  The result
-below carries no hypothesis beyond representability of the two structure morphisms, which is
-what the faithfulness clause of Stacks 081V in the chart presentation needs.
+structure morphisms are representable, and `V` an étale scheme chart of `X`.  The sections over `V`
+of the direct images of the structure sheaves are the regular functions on the schemes `Y ×_X V` and
+`Z ×_X V`.  This file proves that the map of direct images induced by `f` is over `V` the pullback
+of functions along the base change `Y ×_X V ⟶ Z ×_X V` of `f`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallBaseChangeComp_hom_app_snd`: the component of
-  `AlgebraicGeometry.Space.smallBaseChangeComp` commutes with the cartesian projections to the
-  original chart.  Compatibility with the projections to the *source space* is the triangle over
-  the chart and comes for free; this is the other half, and it is what makes the composition law
-  of chart base change a comparison of fibre products rather than merely a morphism of charts.
-* `AlgebraicGeometry.Space.smallBaseChangeComp_hom_app_left_comp`: **the factorisation.**  The
-  cartesian projection `Y ×_Z (Z ×_X V) ⟶ Z ×_X V` is the component of
-  `AlgebraicGeometry.Space.smallBaseChangeComp` followed by the base-changed morphism
-  `Y ×_X V ⟶ Z ×_X V`.  The base-changed morphism is given by its universal property rather than
-  as `AlgebraicGeometry.Space.smallBaseChangeOverMap`, for the reason recorded in the
-  implementation notes of
-  `AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallBaseChangeOverMap`.
-* `AlgebraicGeometry.Space.pushforwardRingMap_app_eq`: **the identification itself**, with no
-  hypothesis on `Z`.
+* `AlgebraicGeometry.Space.smallBaseChangeComp_hom_app_snd` and
+  `AlgebraicGeometry.Space.smallBaseChangeComp_hom_app_left_comp`: the comparison
+  `X ×_Y (Y ×_Z W) ⟶ X ×_Z W` commutes with the projections to `W` and to `Y ×_Z W`.
+* `AlgebraicGeometry.Space.pushforwardRingMap_app_eq`: the direct-image map over a chart.
 
 ## Implementation notes
 
-**The reindexing that the gap was about.**  Assembling the four factors of
-`AlgebraicGeometry.Space.pushforwardRingMap` needs
-`AlgebraicGeometry.Space.smallBaseChangeComp` for the pair `f.left`, `Z.hom`, whose third
-representability witness is one for `f.left ≫ Z.hom`, while the base-changed morphism is indexed
-by a witness for `Y.hom`; the two morphisms agree only by `CategoryTheory.Over.w`, and
-`AlgebraicGeometry.Space.smallBaseChange` depends on the witness it is handed.  There is nothing
-to transport: `CategoryTheory.Functor.relativelyRepresentable` is a
-`CategoryTheory.MorphismProperty`, hence `Prop`-valued, so two witnesses for the *same* morphism
-are definitionally equal by proof irrelevance, and the only genuine mismatch is the morphism
-itself.  That one is removed by stating the identification with the structure morphism of the
-source as a *variable* together with the equation
-`AlgebraicGeometry.Space.pushforwardRingMap`'s fourth factor is built from, so that the equation
-can be eliminated: after it is, the fourth factor is `CategoryTheory.eqToHom` of a reflexive
-equality and the two witnesses are the same one.  No comparison isomorphism of base-change
-functors is needed, and no `CategoryTheory.eqToHom` occurs in the statement of the result.
-
-**Why the chain is a lemma at variables.**  Joining the four factors is four rewrites inside a
-five-fold composite of maps of sections, each factor of which is a long term.  Performed in
-place the rewrites do not terminate within the heartbeat budget: a rewrite keys on the head
-symbol of its pattern, here `CategoryTheory.CategoryStruct.comp`, so it offers the whole
-composite as the first candidate and spends the budget deciding that two unrelated maps of
-sections are not definitionally equal.  Restated at variables, as
-`AlgebraicGeometry.Space.comp_eq_of_comp_chain` below, each of the four rewrites matches or
-fails at once, because every candidate head is a variable of a visibly different type.
-
-For the same reason the two `rfl` identifications of
-`AlgebraicGeometry.Space.pushforwardAlgebraSectionsIso` with the component of
-`AlgebraicGeometry.Space.smallEtaleRingedToposHom_representableRing` it is defined to be are
-discharged by the final `exact`, which compares the two sides argument by argument, and not by
-rewriting with them: a rewrite keyed on `CategoryTheory.Iso.hom` offers every other isomorphism
-in the composite as a candidate, and deciding those exhausts the budget as well.
-
-**No `@[stacks]` attribute is placed.**  What is proved is the chart reading of Stacks 03G8's
-direct-image map, internal to this development; the clause of Stacks 081V it serves is its
-faithfulness, which is not proved here.
+The auxiliary form of the last result takes the structure morphism of the source as a variable with
+an equation, so that the equation can be eliminated.
 
 ## References
 
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2), parts (3) and (4).
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8), the structure map and
-  the sections of a direct image over a chart.
-* [Stacks Project, Tag 0AGC](https://stacks.math.columbia.edu/tag/0AGC), part (1), used to see
-  that the morphism over `X` is itself representable.
 * [Stacks Project, Tag 081V](https://stacks.math.columbia.edu/tag/081V)
+* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 -/
 
 @[expose] public noncomputable section
@@ -109,18 +60,10 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y Z : AlgebraicSpaces B S hS}
 
-/-- **The component of the composition law of chart base change commutes with the cartesian
-projections to the original chart.**  For representable `f : X ⟶ Y` and `g : Y ⟶ Z` with `f ≫ g`
-representable and `W` an étale scheme chart of `Z`, the comparison
-`X ×_Y (Y ×_Z W) ⟶ X ×_Z W` of `AlgebraicGeometry.Space.smallBaseChangeComp` followed by the
-projection `X ×_Z W ⟶ W` is the two projections `X ×_Y (Y ×_Z W) ⟶ Y ×_Z W ⟶ W`.
-
-Compatibility with the projections to `X` is `CategoryTheory.CostructuredArrow.w` of the
-comparison, the chart structure maps being those projections.  This is the other half, and it is
-not formal: it is `AlgebraicGeometry.Space.smallBaseChangeComp_comparison`, which pins the
-comparison down against the spaces-étale composition law, read on the projections by
-`AlgebraicGeometry.Space.smallBaseChangeComparisonIso_hom_projection` and
-`AlgebraicGeometry.Space.spacesBaseChange_comp_projection`. -/
+/-- **The comparison of an iterated base change of a chart commutes with the projections to the
+chart.** For representable `f : X ⟶ Y` and `g : Y ⟶ Z` with `f ≫ g` representable and `W` an étale
+scheme chart of `Z`, the comparison `X ×_Y (Y ×_Z W) ⟶ X ×_Z W` followed by the projection to `W` is
+the composite of the two projections `X ×_Y (Y ×_Z W) ⟶ Y ×_Z W ⟶ W`. -/
 theorem smallBaseChangeComp_hom_app_snd (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom)
     (hg : yoneda.relativelyRepresentable g.hom)
@@ -136,46 +79,29 @@ theorem smallBaseChangeComp_hom_app_snd (f : X ⟶ Y) (g : Y ⟶ Z)
             ((comparisonFunctor B S hS Y).obj ((smallBaseChange B S hS g hg).obj W)) ≫
           (smallBaseChangeComparisonIso B S hS g hg W).hom.hom.left :=
     (spacesBaseChange B S hS f).projection.naturality _
-  have hcmp := smallBaseChangeComp_comparison B S hS f g hf hg hfg W
   have main :
       ((comparisonFunctor B S hS X).map
             ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app W)).hom.left ≫
-          (smallBaseChange_projection B S hS (f ≫ g) hfg).app W =
-        (smallBaseChange_projection B S hS f hf).app ((smallBaseChange B S hS g hg).obj W) ≫
-          (smallBaseChange_projection B S hS g hg).app W := by
+          (smallBaseChangeSpacesProjection B S hS (f ≫ g) hfg).app W =
+        (smallBaseChangeSpacesProjection B S hS f hf).app ((smallBaseChange B S hS g hg).obj W) ≫
+          (smallBaseChangeSpacesProjection B S hS g hg).app W := by
     rw [← smallBaseChangeComparisonIso_hom_projection B S hS (f ≫ g) hfg W,
       ← smallBaseChangeComparisonIso_hom_projection B S hS f hf
         ((smallBaseChange B S hS g hg).obj W),
       ← smallBaseChangeComparisonIso_hom_projection B S hS g hg W,
-      ← Category.assoc, ← Over.comp_left, ← ObjectProperty.FullSubcategory.comp_hom, hcmp]
+      ← Category.assoc, ← Over.comp_left, ← ObjectProperty.FullSubcategory.comp_hom,
+      smallBaseChangeComp_comparison B S hS f g hf hg hfg W]
     simp only [ObjectProperty.FullSubcategory.comp_hom, Over.comp_left, Category.assoc]
     rw [spacesBaseChange_comp_projection B S hS f g ((comparisonFunctor B S hS Z).obj W),
       ← Category.assoc (((spacesBaseChange B S hS f).functor.map
         (smallBaseChangeComparisonIso B S hS g hg W).hom).hom.left), hnat, Category.assoc]
-  have main' : yoneda.map ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app W).hom.left ≫
-        yoneda.map (hfg.snd W.1.hom) =
-      yoneda.map (hf.snd ((smallBaseChange B S hS g hg).obj W).1.hom) ≫
-        yoneda.map (hg.snd W.1.hom) :=
-    congrArg (fun k => k.hom) main
-  exact yoneda.map_injective
-    ((yoneda.map_comp _ _).trans (main'.trans (yoneda.map_comp _ _).symm))
+  exact yoneda.map_injective ((yoneda.map_comp _ _).trans
+    ((congrArg (·.hom) main).trans (yoneda.map_comp _ _).symm))
 
-/-- **The cartesian projection of an iterated base change factors through the base-changed
-morphism.**  For representable `f : X ⟶ Y` and `g : Y ⟶ Z` with `f ≫ g` representable and `W` an
-étale scheme chart of `Z`, the projection `X ×_Y (Y ×_Z W) ⟶ Y ×_Z W` is the comparison
-`AlgebraicGeometry.Space.smallBaseChangeComp` followed by the base change of `f` to the chart
-`Y ×_Z W`.
-
-The base-changed morphism is given as a morphism `m` satisfying the two identities that
-determine it — `AlgebraicGeometry.Space.eq_smallBaseChangeOverMap` — rather than as
-`AlgebraicGeometry.Space.smallBaseChangeOverMap` itself, so that the statement is in one
-spelling of the base-changed charts throughout; see the implementation notes of
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallBaseChangeOverMap`.
-
-Both sides are morphisms into the fibre product `Y ×_Z W`, so it is enough to compare the two
-projections: the one to `Y` is `CategoryTheory.CostructuredArrow.w` of the comparison together
-with the cartesian square of `f`, and the one to `W` is
-`AlgebraicGeometry.Space.smallBaseChangeComp_hom_app_snd`. -/
+/-- **The projection of an iterated base change factors through the base-changed morphism.** For
+representable `f : X ⟶ Y` and `g : Y ⟶ Z` with `f ≫ g` representable and `W` an étale scheme chart
+of `Z`, the projection `X ×_Y (Y ×_Z W) ⟶ Y ×_Z W` is the comparison `X ×_Y (Y ×_Z W) ⟶ X ×_Z W`
+followed by the base change `m : X ×_Z W ⟶ Y ×_Z W` of `f`. -/
 theorem smallBaseChangeComp_hom_app_left_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom)
     (hg : yoneda.relativelyRepresentable g.hom)
@@ -193,28 +119,16 @@ theorem smallBaseChangeComp_hom_app_left_comp (f : X ⟶ Y) (g : Y ⟶ Z)
       yoneda.map (hf.snd ((smallBaseChange B S hS g hg).obj W).1.hom) ≫ hg.fst W.1.hom :=
     hf.w ((smallBaseChange B S hS g hg).obj W).1.hom
   refine hg.hom_ext ?_ ?_
-  · refine (congrArg (fun k => k ≫ hg.fst W.1.hom) (yoneda.map_comp _ _)).trans ?_
-    refine (Category.assoc _ _ _).trans ?_
-    refine (congrArg (fun k =>
-      yoneda.map ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app W).hom.left ≫ k)
-      hfst).trans ?_
-    exact (Category.assoc _ _ _).symm.trans ((congrArg (fun k => k ≫ f.hom) hw).trans hww)
-  · refine (Category.assoc _ _ _).trans ?_
-    exact (congrArg (fun k =>
-        ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app W).hom.left ≫ k) hsnd).trans
-      (smallBaseChangeComp_hom_app_snd B S hS f g hf hg hfg W)
+  · refine (congrArg (· ≫ hg.fst W.1.hom) (yoneda.map_comp _ _)).trans ?_
+    exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hfst).trans
+      ((reassoc_of% hw) _ |>.trans hww))
+  · exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hsnd).trans
+      (smallBaseChangeComp_hom_app_snd B S hS f g hf hg hfg W))
 
-/-! ### The chart value of the direct-image map -/
+/-! ### The direct-image map over a chart -/
 
-/-- The chain of four identities that joins the factors of
-`AlgebraicGeometry.Space.pushforwardRingMap` on the sections over a chart, stated at variables:
-`ρ` is split off on the right by the retraction `ρ'`, and what is left is read with `h₁`, `h₂`,
-`h₃` and `h₄` in turn.
-
-It is a lemma at variables, rather than the same four rewrites performed in place, for the
-reason given in the implementation notes of this file: in place each rewrite offers a long map
-of sections as its first candidate, and deciding that the candidate does not match exhausts the
-heartbeat budget. -/
+/-- The formal step of `AlgebraicGeometry.Space.pushforwardRingMap_app_eq`: in a diagram in which
+`ρ` is split by `ρ'`, the four identities `h₁`, …, `h₄` give the last one. -/
 private theorem comp_eq_of_comp_chain {C : Type u} [Category.{v} C]
     {A A' A'' A₃ A₄ A₅ G H : C} (φ₁ : A ⟶ A') (φ₂ : A' ⟶ A'') (φ₃ : A'' ⟶ A₃) (ψ : A₃ ⟶ A₄)
     (ρ : A₄ ⟶ A₅) (ρ' : A₅ ⟶ A₄) (σ : A' ⟶ G) (τ : G ⟶ A₅) (ζ : A ⟶ H) (θ : H ⟶ G)
@@ -227,9 +141,55 @@ private theorem comp_eq_of_comp_chain {C : Type u} [Category.{v} C]
   simp only [Category.assoc]
   rw [h₁, ← Category.assoc, h₂, Category.assoc, h₃, h₄]
 
-/-- `AlgebraicGeometry.Space.pushforwardRingMap_app_eq` with the structure morphism of the
-source and the equation identifying it with the composite as separate data, so that the equation
-can be eliminated, and with the base-changed morphism given by its universal property. -/
+/-- On functions, the comparison `Y ×_Z (Z ×_X V) ⟶ Y ×_X V` followed by the base change `m` of `f`
+is the projection `Y ×_Z (Z ×_X V) ⟶ Z ×_X V`. -/
+private theorem appTop_comp_map_smallBaseChangeComp (f : X ⟶ Y) (g : Y ⟶ Z)
+    (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.1)
+    (m : hfg.pullback V.1.hom ⟶ hg.pullback V.1.hom)
+    (hfst : yoneda.map m ≫ hg.fst V.1.hom = hfg.fst V.1.hom ≫ f.hom)
+    (hsnd : m ≫ hg.snd V.1.hom = hfg.snd V.1.hom) :
+    ((BigFppfOver.toScheme B S hS).map m).appTop ≫
+        ((smallEtaleRingedTopos B S hS X).O).obj.map
+          ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app V).op =
+      ((BigFppfOver.toScheme B S hS).map
+        (hf.snd ((smallBaseChange B S hS g hg).obj V).1.hom)).appTop :=
+  (Scheme.Hom.comp_appTop ((BigFppfOver.toScheme B S hS).map
+      ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app V).hom.left)
+    ((BigFppfOver.toScheme B S hS).map m)).symm.trans <| congrArg Scheme.Hom.appTop <|
+      ((BigFppfOver.toScheme B S hS).map_comp _ _).symm.trans <|
+        congrArg (BigFppfOver.toScheme B S hS).map
+          (smallBaseChangeComp_hom_app_left_comp B S hS f g hf hg hfg V m hfst hsnd)
+
+/-- The comparison `Y ×_Z (Z ×_X V) ⟶ Y ×_X V` is invertible on functions. -/
+private theorem map_smallBaseChangeComp_hom_inv (f : X ⟶ Y) (g : Y ⟶ Z)
+    (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.1) :
+    ((smallEtaleRingedTopos B S hS X).O).obj.map
+        ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app V).op ≫
+      ((smallEtaleRingedTopos B S hS X).O).obj.map
+        ((smallBaseChangeComp B S hS f g hf hg hfg).inv.app V).op = 𝟙 _ := by
+  rw [← Functor.map_comp, ← op_comp, Iso.inv_hom_id_app, op_id, CategoryTheory.Functor.map_id]
+
+/-- The direct image along `g` of the structure map of `f`, over a chart `V`, is the structure map
+of `f` over the base change of `V`. -/
+private theorem map_fSharp_app_comp_representableRing (f : X ⟶ Y) (g : Y ⟶ Z)
+    (hg : yoneda.relativelyRepresentable g.hom) (V : SmallEtale B S hS Z.1) :
+    ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS g).toToposHom).map
+          (smallEtaleRingedToposHom B S hS f).fSharp).hom.app (op V) ≫
+        ((smallEtaleRingedToposHomRepresentableRingIso B S hS g hg).hom.app
+          ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).obj
+            (smallEtaleRingedTopos B S hS X).O)).hom.app (op V) =
+      ((smallEtaleRingedToposHomRepresentableRingIso B S hS g hg).hom.app
+          (smallEtaleRingedTopos B S hS Y).O).hom.app (op V) ≫
+        ((smallEtaleRingedToposHom B S hS f).fSharp).hom.app
+          (op ((smallBaseChange B S hS g hg).obj V)) :=
+  congrArg (fun t ↦ t.hom.app (op V))
+    ((smallEtaleRingedToposHomRepresentableRingIso B S hS g hg).hom.naturality
+      (smallEtaleRingedToposHom B S hS f).fSharp)
+
+/-- `AlgebraicGeometry.Space.pushforwardRingMap_app_eq` for the composite of `fl : Yl ⟶ Zl` and
+`zh : Zl ⟶ Xx`, with the base change `m` of `fl` given by its universal property. -/
 private theorem pushforwardRingMap_app_eq_aux {Xx Yl Zl : AlgebraicSpaces B S hS}
     (fl : Yl ⟶ Zl) (zh : Zl ⟶ Xx) (yh : Yl ⟶ Xx) (hw : fl ≫ zh = yh)
     (hY : yoneda.relativelyRepresentable yh.hom)
@@ -245,10 +205,10 @@ private theorem pushforwardRingMap_app_eq_aux {Xx Yl Zl : AlgebraicSpaces B S hS
             (pushforwardCommRingCompIso (smallEtaleRingedToposHom B S hS fl).toToposHom
                 (smallEtaleRingedToposHom B S hS zh).toToposHom
                 (smallEtaleRingedTopos B S hS Yl).O).hom ≫
-            (smallEtaleRingedToposHom_compRingIso B S hS fl zh).hom.app
+            (smallEtaleRingedToposHomCompRingIso B S hS fl zh).hom.app
               (smallEtaleRingedTopos B S hS Yl).O ≫
             eqToHom (congrArg
-              (fun q : Yl ⟶ Xx =>
+              (fun q : Yl ⟶ Xx ↦
                 (pushforwardCommRingFunctor
                   (smallEtaleRingedToposHom B S hS q).toToposHom).obj
                     (smallEtaleRingedTopos B S hS Yl).O)
@@ -258,98 +218,34 @@ private theorem pushforwardRingMap_app_eq_aux {Xx Yl Zl : AlgebraicSpaces B S hS
   rcases hw with rfl
   have hfl : yoneda.relativelyRepresentable fl.hom :=
     relativelyRepresentable_of_comp B S hS Zl.2.diagonal_representable fl.hom zh.hom hY
-  have hfact :
-      ((smallBaseChangeComp B S hS fl zh hfl hZ hY).hom.app V).hom.left ≫ m =
-        hfl.snd ((smallBaseChange B S hS zh hZ).obj V).1.hom :=
-    smallBaseChangeComp_hom_app_left_comp B S hS fl zh hfl hZ hY V m hfst hsnd
-  have hnat :
-      ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS zh).toToposHom).map
-            (smallEtaleRingedToposHom B S hS fl).fSharp).hom.app (op V) ≫
-          ((smallEtaleRingedToposHom_representableRing B S hS zh hZ).hom.app
-            ((pushforwardCommRingFunctor
-              (smallEtaleRingedToposHom B S hS fl).toToposHom).obj
-                (smallEtaleRingedTopos B S hS Yl).O)).hom.app (op V) =
-        ((smallEtaleRingedToposHom_representableRing B S hS zh hZ).hom.app
-            (smallEtaleRingedTopos B S hS Zl).O).hom.app (op V) ≫
-          ((smallEtaleRingedToposHom B S hS fl).fSharp).hom.app
-            (op ((smallBaseChange B S hS zh hZ).obj V)) :=
-    congrArg (fun t => t.hom.app (op V))
-      ((smallEtaleRingedToposHom_representableRing B S hS zh hZ).hom.naturality
-        (smallEtaleRingedToposHom B S hS fl).fSharp)
-  have h03G8 :
-      ((smallEtaleRingedToposHom B S hS fl).fSharp).hom.app
-            (op ((smallBaseChange B S hS zh hZ).obj V)) ≫
-          ((smallEtaleRingedToposHom_representableRing B S hS fl hfl).hom.app
-            (smallEtaleRingedTopos B S hS Yl).O).hom.app
-              (op ((smallBaseChange B S hS zh hZ).obj V)) =
-        ((BigFppfOver.toScheme B S hS).map
-          (hfl.snd ((smallBaseChange B S hS zh hZ).obj V).1.hom)).appTop :=
-    fSharp_app_comp_pushforwardAlgebraSectionsIso B S hS (Over.mk fl) hfl
-      ((smallBaseChange B S hS zh hZ).obj V)
-  have hcomp := smallBaseChangeComp_smallEtaleRingedToposHom_compRingIso B S hS fl zh hfl hZ hY
-    (smallEtaleRingedTopos B S hS Yl).O V
-  have hrestr :
-      ((BigFppfOver.toScheme B S hS).map m).appTop ≫
-          ((smallEtaleRingedTopos B S hS Yl).O).obj.map
-            ((smallBaseChangeComp B S hS fl zh hfl hZ hY).hom.app V).op =
-        ((BigFppfOver.toScheme B S hS).map
-          (hfl.snd ((smallBaseChange B S hS zh hZ).obj V).1.hom)).appTop :=
-    (Scheme.Hom.comp_appTop ((BigFppfOver.toScheme B S hS).map
-          ((smallBaseChangeComp B S hS fl zh hfl hZ hY).hom.app V).hom.left)
-        ((BigFppfOver.toScheme B S hS).map m)).symm.trans
-      (congrArg (fun h => Scheme.Hom.appTop h)
-        (((BigFppfOver.toScheme B S hS).map_comp _ _).symm.trans
-          (congrArg (fun k => (BigFppfOver.toScheme B S hS).map k) hfact)))
-  have hretr : ((smallEtaleRingedTopos B S hS Yl).O).obj.map
-        ((smallBaseChangeComp B S hS fl zh hfl hZ hY).hom.app V).op ≫
-      ((smallEtaleRingedTopos B S hS Yl).O).obj.map
-        ((smallBaseChangeComp B S hS fl zh hfl hZ hY).inv.app V).op = 𝟙 _ := by
-    rw [← CategoryTheory.Functor.map_comp, ← op_comp,
-      (smallBaseChangeComp B S hS fl zh hfl hZ hY).inv_hom_id_app V, op_id,
-      CategoryTheory.Functor.map_id]
   have hfinal :
       (((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS zh).toToposHom).map
                 (smallEtaleRingedToposHom B S hS fl).fSharp).hom.app (op V) ≫
             (pushforwardCommRingCompIso (smallEtaleRingedToposHom B S hS fl).toToposHom
                 (smallEtaleRingedToposHom B S hS zh).toToposHom
                 (smallEtaleRingedTopos B S hS Yl).O).hom.hom.app (op V) ≫
-              ((smallEtaleRingedToposHom_compRingIso B S hS fl zh).hom.app
+              ((smallEtaleRingedToposHomCompRingIso B S hS fl zh).hom.app
                 (smallEtaleRingedTopos B S hS Yl).O).hom.app (op V)) ≫
-          ((smallEtaleRingedToposHom_representableRing B S hS (fl ≫ zh) hY).hom.app
+          ((smallEtaleRingedToposHomRepresentableRingIso B S hS (fl ≫ zh) hY).hom.app
             (smallEtaleRingedTopos B S hS Yl).O).hom.app (op V) =
-        ((smallEtaleRingedToposHom_representableRing B S hS zh hZ).hom.app
+        ((smallEtaleRingedToposHomRepresentableRingIso B S hS zh hZ).hom.app
             (smallEtaleRingedTopos B S hS Zl).O).hom.app (op V) ≫
           ((BigFppfOver.toScheme B S hS).map m).appTop :=
-    comp_eq_of_comp_chain _ _ _ _ _ _ _ _ _ _ _ _ hretr hcomp hnat h03G8 hrestr
+    comp_eq_of_comp_chain _ _ _ _ _ _ _ _ _ _ _ _
+      (map_smallBaseChangeComp_hom_inv B S hS fl zh hfl hZ hY V)
+      (smallBaseChangeComp_smallEtaleRingedToposHom_compRingIso B S hS fl zh hfl hZ hY _ V)
+      (map_fSharp_app_comp_representableRing B S hS fl zh hZ V)
+      (fSharp_app_comp_pushforwardAlgebraSectionsIso B S hS (Over.mk fl) hfl _)
+      (appTop_comp_map_smallBaseChangeComp B S hS fl zh hfl hZ hY V m hfst hsnd)
   simp only [eqToHom_refl]
   exact (Iso.inv_comp_eq _).mpr hfinal
 
-/-- **The chart value of the direct-image map of a morphism over `X` is pullback of regular
-functions along the base-changed morphism.**
-
-Let `f : Y ⟶ Z` be a morphism of algebraic spaces over `X` whose two structure morphisms are
-representable, and let `V` be an étale scheme chart of `X`.  Read through
-`AlgebraicGeometry.Space.pushforwardAlgebraSectionsIso` at the source and the target, the
-component at `V` of `AlgebraicGeometry.Space.pushforwardRingMap f` is the map
-`Γ(Z ×_X V) ⟶ Γ(Y ×_X V)` induced on global regular functions by
-`AlgebraicGeometry.Space.smallBaseChangeOverMap`, the base change of `f` to the chart.
-
-This strengthens
-`AlgebraicGeometry.Space.cartesianProjectionAppTop_comp_pushforwardRingMap_app_eq`, which is the
-same equality after precomposition with pullback along the cartesian projection `Z ×_X V ⟶ V`,
-and removes the surjectivity hypothesis of
-`AlgebraicGeometry.Space.pushforwardRingMap_app_eq_of_surjective`.
-
-The proof reads the four factors of `AlgebraicGeometry.Space.pushforwardRingMap` on the sections
-over `V`: the direct image along `Z.hom` of the structure map of `f.left` by naturality of
-`AlgebraicGeometry.Space.smallEtaleRingedToposHom_representableRing` in the sheaf argument
-followed by `AlgebraicGeometry.Space.fSharp_app_comp_pushforwardAlgebraSectionsIso`, the two
-composition-carrying factors by
-`AlgebraicGeometry.Space.smallBaseChangeComp_smallEtaleRingedToposHom_compRingIso`, and the
-transport along `CategoryTheory.Over.w` by eliminating that equation.  What the first two produce
-is the projection `Y ×_Z (Z ×_X V) ⟶ Z ×_X V`, and
-`AlgebraicGeometry.Space.smallBaseChangeComp_hom_app_left_comp` is what turns it into the
-base-changed morphism. -/
+/-- **The direct-image map of a morphism over `X` is over a chart the pullback of regular functions
+along the base-changed morphism.** Let `f : Y ⟶ Z` be a morphism of algebraic spaces over `X` whose
+two structure morphisms are representable, and let `V` be an étale scheme chart of `X`. Under the
+identifications of the sections of the direct images over `V` with regular functions, the component
+at `V` of the direct-image map is the map `Γ(Z ×_X V) ⟶ Γ(Y ×_X V)` induced by the base change of
+`f`. -/
 theorem pushforwardRingMap_app_eq {Xx : AlgebraicSpaces B S hS} {Yy Zz : Over Xx} (f : Yy ⟶ Zz)
     (hY : yoneda.relativelyRepresentable Yy.hom.hom)
     (hZ : yoneda.relativelyRepresentable Zz.hom.hom) (V : SmallEtale B S hS Xx.1) :

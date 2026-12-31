@@ -174,9 +174,6 @@ end
 
 end UniverseDescent
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance] HasDerivedCategory.standard
   AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
@@ -216,6 +213,12 @@ instance : (toDqcSupported X T).CommShift ℤ := ObjectProperty.commShiftLift _ 
 
 /-- `toDqcSupported` is triangulated (Mathlib's `ObjectProperty.isTriangulated_lift`). -/
 instance : (toDqcSupported X T).IsTriangulated := ObjectProperty.isTriangulated_lift _ _ _
+
+/-- `toDqcSupported` is additive, because `ιZ` is. -/
+instance : (toDqcSupported X T).Additive := ⟨by
+  intros
+  ext
+  exact (ιZ X T).map_add⟩
 
 /-- `toDqcSupported` is an equivalence: fully faithful (as `ιZ` is) and essentially surjective
 (same objects). -/
@@ -265,8 +268,8 @@ section NonVacuity
 (`baseObject`) has affine, non-empty underlying scheme. -/
 theorem exists_bigFppfSite_isAffine_nonempty_terminalObj :
     ∃ (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))),
-      IsAffine ((BigFppfOver.toScheme B _ hS).obj (BigFppfOver.terminalObj B _ hS)) ∧
-      Nonempty ((BigFppfOver.toScheme B _ hS).obj (BigFppfOver.terminalObj B _ hS)) := by
+      IsAffine ((BigFppfOver.toScheme B _ hS).obj (baseObject B _ hS)) ∧
+      Nonempty ((BigFppfOver.toScheme B _ hS).obj (baseObject B _ hS)) := by
   obtain ⟨B, hS⟩ := AlgebraicGeometry.BigFppfSite.exists_contains (Spec (.of ℤ))
   exact ⟨B, hS, inferInstance, inferInstanceAs (Nonempty (Spec (.of ℤ)))⟩
 

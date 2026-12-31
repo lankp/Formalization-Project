@@ -2,70 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/BimoduleTensorRegularRight.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.DifferentialGradedAlgebra.Module.BaseChangeTensorKFlat
 public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorUnit
 public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorAlgebraComparison
 public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorLeftPropertyP
 public import Preliminaries.DifferentialGradedAlgebra.Module.RegularModuleRepresents
 public import Preliminaries.Tags.StacksAttribute
 
-/-! # Restriction of scalars is tensoring with the regular bimodule
+/-!
+# Restriction of scalars as a tensor product
 
-Let `(B, d)` and `(C, d)` be differential graded algebras over a commutative ring `R` and let
-`ψ : C → B` be a homomorphism of differential graded algebras. The algebra `B`, with `B` acting
-on the left by multiplication and `C` acting on the right through `ψ`, is a differential graded
-`(B, C)`-bimodule; tensoring a right differential graded `B`-module `M` with it over `B` gives
-back `M`, read over `C`. In other words, restriction of scalars along `ψ` *is* tensoring with
-the regular bimodule, which is the tensor half of Stacks 0BYX, and the same holds after passing
-to the derived categories.
+For a homomorphism `ψ : C → B` of differential graded algebras, `B` is a differential graded
+`(B, C)`-bimodule. Restriction of scalars along `ψ` is the tensor product with this bimodule, on
+differential graded modules and on derived categories.
 
 ## Main definitions
 
-* `DifferentialGraded.Bimodule.regularRight`: the regular `(B, C)`-bimodule of `ψ`.
-* `DifferentialGraded.Bimodule.tensorRegularRightIso`: the right unitor
-  `M ⊗_B B ≅ M|_C` of right differential graded `C`-modules.
-* `DifferentialGraded.Bimodule.tensorRegularRightNatIso`: the right unitor as an isomorphism of
-  functors `- ⊗_B B ≅ -|_C`, natural in `M`.
-* `DifferentialGraded.Bimodule.derivedTensorRegularRightIso`: its derived form,
-  `- ⊗_B^𝐋 B ≅ -|_C` as functors `D(B, d) ⥤ D(C, d)`.
-
-## Main results
-
-* `DifferentialGraded.Bimodule.tensorRegularRightIso_hom_pure`: the right unitor sends the pure
-  tensor `x ⊗ b` to `x b`, which determines it.
-* `DifferentialGraded.Bimodule.tensorPreservesQuasiIso_regularRight`: tensoring with the regular
-  bimodule carries quasi-isomorphisms to quasi-isomorphisms, since it is restriction of scalars.
-
-## Implementation notes
-
-*The unitor comes from the universal property.* The value `M ⊗_B B` is characterized, not named,
-by `DifferentialGraded.Bimodule.TensorDGFunctorData`, so the comparison `M ⊗_B B → M|_C` is the
-lift of the balanced bilinear map `(x, b) ↦ x b`: the right action of `B` on `M` adds degrees,
-satisfies the graded Leibniz rule, is balanced because the right action is associative, and is
-right `C`-linear because the right `C`-action on the bimodule is multiplication by `ψ(c)`. Its
-inverse is `x ↦ x ⊗ 1`, a homomorphism of differential graded modules because `d 1 = 0`. That
-the two composites are the identity is checked on pure tensors through
-`DifferentialGraded.Bimodule.tensorObj_hom_ext'`, where `x b ⊗ 1 = x ⊗ b` is an instance of the
-balance relation; naturality is checked the same way.
-
-*Why the derived statement is formal.* Restriction of scalars does not change the underlying
-complex of `R`-modules, so tensoring with the regular bimodule carries quasi-isomorphisms to
-quasi-isomorphisms. By `DifferentialGraded.Bimodule.derivedTensorIsoOfPreservesQuasiIso` — the
-construction of the derived tensor product in the proof of Tag 09LS — the comparison from the
-derived to the plain tensor product is then invertible, and the plain tensor product descends to
-derived restriction of scalars through the localizations.
+* `DifferentialGraded.Bimodule.regularRight`: the `(B, C)`-bimodule `B`
+* `DifferentialGraded.Bimodule.tensorRegularRightIso`: the isomorphism `M ⊗_B B ≅ M|_C`
+* `DifferentialGraded.Bimodule.tensorRegularRightNatIso`: the natural isomorphism `- ⊗_B B ≅ -|_C`
+* `DifferentialGraded.Bimodule.derivedTensorRegularRightIso`: the isomorphism `- ⊗_B^𝐋 B ≅ -|_C` of
+  functors `D(B, d) ⥤ D(C, d)`
 
 ## References
 
-* [Stacks Project, Tag 0BYX](https://stacks.math.columbia.edu/tag/0BYX), restriction of scalars
-  as tensoring with the regular bimodule.
-* [Stacks Project, Tag 09LM](https://stacks.math.columbia.edu/tag/09LM), the tensor functor and
-  its universal property, and [Tag 09LS](https://stacks.math.columbia.edu/tag/09LS), the derived
-  tensor functor.
+* [Stacks Project, Tag 0BYX](https://stacks.math.columbia.edu/tag/0BYX)
+* [Stacks Project, Tag 09LM](https://stacks.math.columbia.edu/tag/09LM)
+* [Stacks Project, Tag 09LS](https://stacks.math.columbia.edu/tag/09LS)
 -/
 
 @[expose] public noncomputable section
@@ -80,28 +47,22 @@ open DifferentialGradedModule DifferentialGradedAlgebra
 
 variable {R : Type u} [CommRing R] {B C : DifferentialGradedAlgebra.{u, u} R}
 
-/-- **The regular `(B, C)`-bimodule of a homomorphism `ψ : C → B`.** The algebra `B`, with `B`
-acting on the left by multiplication and `C` acting on the right through `ψ`. Tensoring with it
-is restriction of scalars along `ψ`. -/
+/-- The `(B, C)`-bimodule `B` of a homomorphism `ψ : C → B`. -/
 @[reducible] def regularRight (ψ : C.Hom B) : Bimodule B C where
   rightModule := restrictScalars ψ (regularModule B)
   leftAction := restrictScalarsBimoduleStructure ψ (regularBimoduleStructure (idHom B))
 
-/-! ### The right unitor of the relative tensor product -/
-
--- NO `rightActionBilinear` AND NO `rightActionBilinear_apply` HERE. They stated exactly
--- `DifferentialGradedModule.rightActionBilinear` and `..._apply`
--- (`library/Preliminaries/DifferentialGradedAlgebra/Module/BaseChangeTensorKFlat.lean`:403 and
--- :414),
--- which are public; `LinearMap.mk₂ R (fun x b => MulOpposite.op b • x) ...` elaborates to the
--- same nested structure as the survivor's explicit `toFun`, and both carry the same `rfl`
--- `_apply` lemma. That module is now imported.
-
-/-- The right action is associative: acting by `y` after `a` is acting by `a y`. -/
-private theorem op_smul_op_smul (M : DifferentialGradedModule.{u, u, u} B) (x : M.M)
-    (a y : B.A) :
-    MulOpposite.op y • (MulOpposite.op a • x) = MulOpposite.op (a * y) • x := by
-  rw [MulOpposite.op_mul, mul_smul]
+/-- The right action of `B` on `M` as a bilinear map. -/
+private def rightActionBilinear (M : DifferentialGradedModule.{u, u, u} B) :
+    M.M →ₗ[R] B.A →ₗ[R] M.M where
+  toFun x :=
+    { toFun := fun b ↦ MulOpposite.op b • x
+      map_add' := by intros; simp [add_smul]
+      map_smul' := by intros; simp [smul_assoc] }
+  map_add' := by intros; ext; simp [smul_add]
+  map_smul' := by
+    intro r x; ext b
+    exact smul_comm (MulOpposite.op b) r x
 
 /-- The graded Leibniz rule for the right action, with an arbitrary scalar in the second
 variable: both sides are additive in it, so the homogeneous case suffices. -/
@@ -117,23 +78,20 @@ private theorem rightAction_leibniz (M : DifferentialGradedModule.{u, u, u} B) (
     abel
   | @homogeneous q y => exact M.leibniz p q (x : M.M) y.1 x.property y.property
 
-/-- The right action of `B` on `M`, as a balanced bilinear map out of `M` and the regular
-bimodule into the restriction `M|_C`. This is the universal source of the unitor `M ⊗_B B ≅ M`.
--/
+/-- The right action of `B` on `M` as a balanced bilinear map. -/
 private def rightUnitorBilinear (ψ : C.Hom B) (M : DifferentialGradedModule.{u, u, u} B) :
     BalancedBilinearMap M (regularRight ψ) ((restrictScalarsFunctor ψ).obj M) where
-  toLinearMap := DifferentialGradedModule.rightActionBilinear M
+  toLinearMap := rightActionBilinear M
   map_grading p q x y := M.smul_mem p q x.1 y.1 x.property y.property
   map_d p x y := rightAction_leibniz M p x y
   balance p q n x y a :=
-    (op_smul_op_smul M x.1 a.1 y.1).trans
-      (congrArg (fun w : B.A => MulOpposite.op w • x.1)
+    (op_smul_op_smul x.1 a.1 y.1).trans
+      (congrArg (fun w : B.A ↦ MulOpposite.op w • x.1)
         (regularBimoduleStructure_action (idHom B) n q a y).symm)
   map_right x y b := by
-    exact (op_smul_op_smul M x y (ψ.toAlgebraHom b)).symm
+    exact (op_smul_op_smul (α := B.A) (β := M.M) x y (ψ.toAlgebraHom b)).symm
 
-/-- The right unitor `M ⊗_B B → M|_C`, from the universal property of the relative tensor
-product: it sends the pure tensor `x ⊗ b` to `x b`. -/
+/-- The homomorphism `M ⊗_B B → M|_C`, `x ⊗ b ↦ x b`. -/
 private def rightUnitorHom (ψ : C.Hom B) (M : DifferentialGradedModule.{u, u, u} B) :
     DifferentialGradedModule.Hom ((tensorDGFunctor (regularRight ψ)).functor.obj M)
       ((restrictScalarsFunctor ψ).obj M) :=
@@ -148,8 +106,7 @@ private theorem rightUnitorHom_pure (ψ : C.Hom B) (M : DifferentialGradedModule
   ((tensorDGFunctor (regularRight ψ)).universal M ((restrictScalarsFunctor ψ).obj M)
     (rightUnitorBilinear ψ M)).choose_spec.1 x y
 
-/-- Pure tensors absorb the right action: `x b ⊗ 1` is `x ⊗ b`. This is the balance relation of
-the universal pure tensor, read with `1` in the second variable. -/
+/-- In `M ⊗_B B` one has `x b ⊗ 1 = x ⊗ b`. -/
 private theorem pure_op_smul_one (ψ : C.Hom B) (M : DifferentialGradedModule.{u, u, u} B)
     (x : M.M) (b : B.A) :
     ((tensorDGFunctor (regularRight ψ)).pure M).toLinearMap (MulOpposite.op b • x)
@@ -210,33 +167,27 @@ private def rightUnitorInv (ψ : C.Hom B) (M : DifferentialGradedModule.{u, u, u
         exact h.symm
     exact LinearMap.ext key
 
-/-- **The right unitor of the relative tensor product.** Tensoring a right differential graded
-`B`-module `M` with the regular `(B, C)`-bimodule of `ψ : C → B` over `B` gives back `M`, read
-over `C`: there is an isomorphism `M ⊗_B B ≅ M|_C` of right differential graded `C`-modules
-carrying the pure tensor `x ⊗ b` to `x b`.
-
-The isomorphism is specified by its action on pure tensors, which by the universal property of
-Tag 09LM determines it uniquely; its inverse is `x ↦ x ⊗ 1`. -/
+/-- The isomorphism `M ⊗_B B ≅ M|_C`, `x ⊗ b ↦ x b`, of right differential graded `C`-modules. -/
 @[no_expose]
 def tensorRegularRightIso (ψ : C.Hom B) (M : DifferentialGradedModule.{u, u, u} B) :
-    tensorObj' (regularRight ψ) M ≅ (restrictScalarsFunctor ψ).obj M where
+    tensorObj (regularRight ψ) M ≅ (restrictScalarsFunctor ψ).obj M where
   hom := rightUnitorHom ψ M
   inv := rightUnitorInv ψ M
   hom_inv_id := by
-    refine tensorObj_hom_ext' (regularRight ψ) M _ (DifferentialGradedModule.Hom.id _)
-      fun x y => ?_
+    refine tensorObj_hom_ext (regularRight ψ) M _ (DifferentialGradedModule.Hom.id _)
+      fun x y ↦ ?_
     have key : ∀ z : B.A, (rightUnitorInv ψ M).toFun ((rightUnitorHom ψ M).toFun
         (((tensorDGFunctor (regularRight ψ)).pure M).toLinearMap x z)) =
-          ((tensorDGFunctor (regularRight ψ)).pure M).toLinearMap x z := fun z => by
+          ((tensorDGFunctor (regularRight ψ)).pure M).toLinearMap x z := fun z ↦ by
       rw [show (rightUnitorHom ψ M).toFun
           (((tensorDGFunctor (regularRight ψ)).pure M).toLinearMap x z) =
             MulOpposite.op z • x from rightUnitorHom_pure ψ M x z]
       exact pure_op_smul_one ψ M x z
     exact key y
   inv_hom_id := by
-    refine DifferentialGradedModule.Hom.ext (LinearMap.ext fun x => ?_)
+    refine DifferentialGradedModule.Hom.ext (LinearMap.ext fun x ↦ ?_)
     have key : ∀ z : M.M, (rightUnitorHom ψ M).toFun
-        (((tensorDGFunctor (regularRight ψ)).pure M).toLinearMap z (1 : B.A)) = z := fun z =>
+        (((tensorDGFunctor (regularRight ψ)).pure M).toLinearMap z (1 : B.A)) = z := fun z ↦
       (rightUnitorHom_pure ψ M z (1 : B.A)).trans (by rw [MulOpposite.op_one, one_smul])
     exact key x
 
@@ -248,33 +199,26 @@ theorem tensorRegularRightIso_hom_pure (ψ : C.Hom B)
       MulOpposite.op y • x :=
   rightUnitorHom_pure ψ M x y
 
-/-- **Stacks 0BYX, the tensor half, on differential graded modules.** Restriction of scalars
-along `ψ : C → B` is tensoring with the regular `(B, C)`-bimodule, naturally in the module.
-
-Naturality is an equality of two homomorphisms out of a tensor product, so it is checked on pure
-tensors, where both sides send `x ⊗ b` to `f(x) b`. -/
-@[stacks 0BYX "restriction of scalars is tensoring with the regular bimodule, on differential \
-graded modules"]
+/-- Restriction of scalars along `ψ : C → B` is the tensor product with the `(B, C)`-bimodule `B`,
+naturally in the module. -/
+@[stacks 0BYX "restriction of scalars as a tensor product, on differential graded modules"]
 def tensorRegularRightNatIso (ψ : C.Hom B) :
     tensorCompFunctor (regularRight ψ) ≅ restrictScalarsFunctor ψ :=
-  NatIso.ofComponents (fun M => tensorRegularRightIso ψ M) (by
+  NatIso.ofComponents (fun M ↦ tensorRegularRightIso ψ M) (by
     intro M N f
-    refine tensorObj_hom_ext' (regularRight ψ) M _ _ fun x y => ?_
+    refine tensorObj_hom_ext (regularRight ψ) M _ _ fun x y ↦ ?_
     have key : ∀ z : B.A, (tensorRegularRightIso ψ N).hom.toFun
         (((tensorCompFunctor (regularRight ψ)).map f).toFun
           (((tensorDGFunctor (regularRight ψ)).pure M).toLinearMap x z)) =
         ((restrictScalarsFunctor ψ).map f).toFun
           ((tensorRegularRightIso ψ M).hom.toFun
-            (((tensorDGFunctor (regularRight ψ)).pure M).toLinearMap x z)) := fun z => by
-      rw [tensorCompFunctor_map_pure', tensorRegularRightIso_hom_pure,
+            (((tensorDGFunctor (regularRight ψ)).pure M).toLinearMap x z)) := fun z ↦ by
+      rw [tensorCompFunctor_map_pure, tensorRegularRightIso_hom_pure,
         tensorRegularRightIso_hom_pure]
       exact (f.map_smul x z).symm
     exact key y)
 
-/-! ### The derived form -/
-
-/-- Tensoring with the regular bimodule carries quasi-isomorphisms to quasi-isomorphisms: it is
-restriction of scalars, which does not change the underlying complex of `R`-modules. -/
+/-- The tensor product with the `(B, C)`-bimodule `B` preserves quasi-isomorphisms. -/
 theorem tensorPreservesQuasiIso_regularRight (ψ : C.Hom B) :
     TensorPreservesQuasiIso (regularRight ψ) := by
   intro M M' f hf
@@ -288,27 +232,22 @@ scalars: both are quotient lifts, so the identification on differential graded m
 def tensorHomotopyRegularRightIso (ψ : C.Hom B) :
     tensorHomotopyFunctor (regularRight ψ) ≅ restrictScalarsHomotopyFunctor ψ :=
   CategoryTheory.Quotient.natIsoLift _
-    ((tensorCompFunctor_quotient (regularRight ψ)).symm ≪≫
+    ((tensorCompFunctorQuotientIso (regularRight ψ)).symm ≪≫
       Functor.isoWhiskerRight (tensorRegularRightNatIso ψ) (toHomotopyCategory C) ≪≫
       (restrictScalarsHomotopyFunctorIso ψ).symm)
 
-/-- **Stacks 0BYX, the tensor half, on derived categories.** Derived restriction of scalars
-along `ψ : C → B` is the derived tensor product with the regular `(B, C)`-bimodule.
-
-Tensoring with the regular bimodule already inverts the quasi-isomorphisms, so by the
-construction of the derived tensor product in the proof of Tag 09LS it computes the derived
-tensor product; and it descends to derived restriction of scalars through the localizations. -/
-@[stacks 0BYX "restriction of scalars is tensoring with the regular bimodule, on derived \
-categories"]
+/-- On derived categories, restriction of scalars along `ψ : C → B` is the derived tensor product
+with the `(B, C)`-bimodule `B`. -/
+@[stacks 0BYX "restriction of scalars as a tensor product, on derived categories"]
 def derivedTensorRegularRightIso (ψ : C.Hom B) :
     derivedTensorFunctor (regularRight ψ) ≅ derivedRestriction ψ :=
-  Localization.liftNatIso (quasiIsomorphisms' B).Q (quasiIsomorphisms' B)
-    ((quasiIsomorphisms' B).Q ⋙ derivedTensorFunctor (regularRight ψ))
-    ((quasiIsomorphisms' B).Q ⋙ derivedRestriction ψ)
+  Localization.liftNatIso (quasiIsomorphisms B).Q (quasiIsomorphisms B)
+    ((quasiIsomorphisms B).Q ⋙ derivedTensorFunctor (regularRight ψ))
+    ((quasiIsomorphisms B).Q ⋙ derivedRestriction ψ)
     (derivedTensorFunctor (regularRight ψ)) (derivedRestriction ψ)
     (derivedTensorIsoOfPreservesQuasiIso (regularRight ψ)
         (tensorPreservesQuasiIso_regularRight ψ) ≪≫
-      Functor.isoWhiskerRight (tensorHomotopyRegularRightIso ψ) (quasiIsomorphisms' C).Q ≪≫
+      Functor.isoWhiskerRight (tensorHomotopyRegularRightIso ψ) (quasiIsomorphisms C).Q ≪≫
       (derivedRestrictionFactorization ψ).symm)
 
 end DifferentialGraded.Bimodule

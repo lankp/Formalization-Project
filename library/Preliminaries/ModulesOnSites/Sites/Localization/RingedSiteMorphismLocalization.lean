@@ -2,47 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Localization/RingedSiteMorphismLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.SitesAndSheaves.SlicePost.MorphismOfSitesGeneral
+public import Mathlib.CategoryTheory.Sites.GlobalSections
+public import Preliminaries.ModulesOnSites.Sheaf.Relocalization
 public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SitesAndSheaves.SlicePost.Continuous
+public import Preliminaries.SitesAndSheaves.SlicePost.MorphismOfSitesGeneral
+public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Stacks 04J0: localizing a morphism of ringed sites
-
-Let `(f, f^♯) : (C, O) ⟶ (D, O')` be a morphism of ringed sites, given by a continuous functor
-`u : D ⥤ C`, let `V` be an object of `D` and put `U = u(V)`.  Stacks 04J0 constructs the localized
-morphism of ringed sites `(f', (f')^♯) : (C/U, O_U) ⟶ (D/V, O'_V)`.
-
-The underlying functor is `Over.post u : Over V ⥤ Over U`, which is a morphism of sites by Stacks
-03CF clause (a) — `Functor.isMorphismOfSites_overPost_of_isMorphismOfSites`, available here in the
-generality of 03CF, so that no finite-limit or flatness hypothesis is imposed on `u`.  The
-structure map is, as Stacks says, "just the restriction of `f^♯`": the localized structure sheaves
-are `O_U = j_U^{-1}O` and `O'_V = j_V^{-1}O'` by definition of
-`AlgebraicGeometry.RingedSite.over`, and clause (d) of 03CF
-(`CategoryTheory.sheafPushforwardContinuous_overPost_eq`) is a *strict* equality of functors, so
-`j_V^{-1}(f^♯)` already has the type required of `(f')^♯`, with no comparison map inserted.
-
-`StacksFrontier/CategoryTheory/Sites/Modules/LocalizationRingedSites/MorphismLocalization.lean`
-records the characterisation of this structure map
-(`AlgebraicGeometry.RingedSite.MorphismLocalization.localizedStructureMap_comp_comparisonIso_hom`)
-and the two direct-image formulas, taking the continuity of `Over.post u` as a hypothesis; this
-file is what supplies that hypothesis and assembles the morphism of ringed sites itself.
-
-## Main definitions
-
-* `AlgebraicGeometry.RingedSite.Hom.localized`: the localized morphism of ringed sites.
-
-## Main results
-
-* `AlgebraicGeometry.RingedSite.Hom.localized_u` and `.localized_fsharp`: its two components.
+# The localization of a morphism of ringed sites
 
 ## References
 
-* [Stacks Project, Tag 03CF](https://stacks.math.columbia.edu/tag/03CF)
 * [Stacks Project, Tag 04J0](https://stacks.math.columbia.edu/tag/04J0)
 -/
 
@@ -56,13 +32,7 @@ namespace AlgebraicGeometry.RingedSite.Hom
 
 variable {X Y : RingedSite.{u, u, u}} (f : RingedSite.Hom X Y) (V : Y.C)
 
-/-- **Stacks 04J0.** The localization of a morphism of ringed sites at an object `V` of the
-target: the underlying functor is `Over.post u`, a morphism of sites by Stacks 03CF clause (a),
-and the structure map is the restriction `j_V^{-1}(f^♯)` of the structure map of `f`.
-
-That this typechecks is the content of the choice: the target of `j_V^{-1}(f^♯)` is
-`j_V^{-1}f_*O`, which is `f'_*j_U^{-1}O = f'_*O_U` by the strict identity of Stacks 03CF, so no
-comparison isomorphism intervenes. -/
+/-- The localization of a morphism of ringed sites at an object `V` of the target. -/
 @[stacks 04J0 "(1): the localized morphism of ringed sites, with its canonical structure map
   `(f')♯ = j_V^{-1}(f♯)`"]
 noncomputable def localized :
@@ -72,16 +42,14 @@ noncomputable def localized :
     f.isMorphismOfSites
   fsharp := (Y.J.overPullback CommRingCat.{u} V).map f.fsharp
 
-/-- The underlying functor of `f.localized V` is `Over.post f.u`. -/
+/-- The functor of `f.localized V` is that of `f` on the objects over `V`. -/
 @[simp]
 theorem localized_u : (f.localized V).u = Over.post (X := V) f.u := rfl
 
-/-- The structure map of `f.localized V` is the restriction of the structure map of `f` along
-`Y.J.overPullback CommRingCat V`. -/
+/-- The structure map of `f.localized V` is the restriction of that of `f` to the objects over `V`.
+-/
 @[simp]
 theorem localized_fsharp :
     (f.localized V).fsharp = (Y.J.overPullback CommRingCat.{u} V).map f.fsharp := rfl
 
 end AlgebraicGeometry.RingedSite.Hom
-
-end

@@ -9,6 +9,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Boun
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ClosedImmersionModules
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DivisorUnitCone
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectiveBundle.DivisorOfDegreeOne
+public import SchemeTheory.Varieties.Curves.LargeDegreeVanishing
 public import TriangulatedCategories.ProjectiveLineOverDivisor
 
 /-!

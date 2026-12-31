@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/LocalRing/AdicCompleteRingEquiv.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,11 +10,9 @@ public import Mathlib.RingTheory.AdicCompletion.Topology
 public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
 
 /-!
-# Maximal-ideal-adic completeness transports along a ring isomorphism
+# Completeness of local rings and ring isomorphisms
 
-A ring isomorphism of local rings carries the maximal ideal to the maximal ideal, so it
-carries completeness for the maximal-ideal-adic topology to completeness for the
-maximal-ideal-adic topology.
+An isomorphism of local rings preserves completeness for the topology of the maximal ideal.
 -/
 
 @[expose] public section

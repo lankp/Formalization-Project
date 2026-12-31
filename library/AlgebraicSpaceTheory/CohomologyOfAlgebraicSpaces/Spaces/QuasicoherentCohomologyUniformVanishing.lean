@@ -2,65 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentCohomologyUniformVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AlternatingCech.DiagonalComplementQuasiSeparated
-public import Preliminaries.ModulesOnSites.Sheaf.FreeSectionsTuples
-public import Preliminaries.ModulesOnSites.Sheaf.UliftForPresentationSmallSections
-public import Preliminaries.ModulesOnSites.Sheaf.UniverseLift
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules
-public import Preliminaries.ModulesOnSites.Stacks.Quasicoherent.SectionUniverseLiftDescent
-public import Preliminaries.CohomologyOnSites.Topologies.CoherentSectionUniverseLift
-public import Mathlib.CategoryTheory.EssentiallySmall
-public import Mathlib.CategoryTheory.Sites.CoversTop.Basic
-public import Mathlib.Logic.Small.Set
-public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.CohomologyOverBaseUniverseLift
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.HigherDirectImageLeray
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageQuasicoherent
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageUniformBound
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherPushforwardQuasicoherentUnconditional
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.FormalAlgebraization
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperModuleCohomologyFinite
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AlternatingCech.DiagonalComplementQuasiSeparated
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
+public import Preliminaries.CohomologyOnSites.Cech.InjectivePresheafVanishing
+public import Preliminaries.ModulesOnSites.Topologies.CoherentSectionUniverseLift
+public import Preliminaries.ModulesOnSites.Stacks.Quasicoherent.SectionUniverseLiftDescent
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ModuleHomGlue.Pullback
+public import SchemeTheory.ConstructionsOfSchemes.Morphism.Twist
+public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.ThetaMultiplicativity
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 
 /-!
-# A uniform vanishing degree for the cohomology of quasi-coherent modules
-
-Let `X` be a quasi-compact and quasi-separated algebraic space over `Spec A`. There is a single
-degree `N` such that `Hᑫ(X, 𝓕) = 0` for every quasi-coherent `𝒪_X`-module `𝓕` and every
-`q ≥ N`. This is the content of [Stacks, Tag 072C], which the base registers on
-`AlgebraicGeometry.Space.SpacesEtale.exists_forall_isZero_sheafH_of_isQuasiCompactSpace_072C`
-for the cohomology of the underlying abelian sheaves on the spaces-étale site; this file gives
-the same vanishing for the cohomology of modules on the small étale site, the cohomology in which
-direct images, the finiteness theorem of [Stacks, Tag 08AS] and the Euler characteristic of
-[Stacks, Tag 0DN1] are stated. Nothing here is registered.
-
-The degree comes from the higher direct images along the structure morphism `f : X ⟶ Spec A`:
-by [Stacks, Tag 073G] there is `N` with `Rᑫ f_* 𝓕 = 0` for `q ≥ N` and all quasi-coherent `𝓕`;
-over the affine base these higher direct images are quasi-coherent ([Stacks, Tag 0720]), hence
-acyclic for sections over `Spec A`, so the Leray spectral sequence of `Γ(Spec A, f_* −)`
-degenerates and `Hᑫ(X, 𝓕) = Γ(Spec A, Rᑫ f_* 𝓕)`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.exists_forall_isZero_rightDerived_globalSections_of_qcqs`: the
-  uniform vanishing for `𝒪_X`-modules with sections in the universe of the structure sheaf.
+# A bound for the degree of the cohomology of quasi-coherent modules
 
 ## References
 
-* [Stacks Project, Tag 072C](https://stacks.math.columbia.edu/tag/072C)
 * [Stacks Project, Tag 073G](https://stacks.math.columbia.edu/tag/073G)
-* [Stacks Project, Tag 0720](https://stacks.math.columbia.edu/tag/0720)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite DCAG.Cohomology.SiteModules
+
+attribute [local instance] instPreservesFiniteLimitsModuleCatRestrictScalars
+  instPreservesFiniteColimitsModuleCatRestrictScalars
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -69,46 +49,34 @@ universe u w
 namespace AlgebraicGeometry.Space
 
 variable (A : Type u) [CommRing A] (B : BigFppfSite.{u}) (hA : B.Contains (Spec (.of A)))
-    (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : (BigFppfOver B (Spec (.of A)) hA)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B (Spec (.of A)) hA X)
 
-/-- Restriction of scalars preserves finite limits. -/
-private instance preservesFiniteLimits_restrictScalars {R S : Type*} [Ring R] [Ring S]
-    (f : R →+* S) : PreservesFiniteLimits (ModuleCat.restrictScalars.{u} f) :=
-  ⟨fun _ _ _ ↦ ⟨fun {_} ↦ inferInstance⟩⟩
-
-/-- Restriction of scalars preserves finite colimits. -/
-private instance preservesFiniteColimits_restrictScalars {R S : Type*} [Ring R] [Ring S]
-    (f : R →+* S) : PreservesFiniteColimits (ModuleCat.restrictScalars.{u} f) :=
-  ⟨fun _ _ _ ↦ ⟨fun {_} ↦ inferInstance⟩⟩
-
-/-- **A uniform vanishing degree for the cohomology of quasi-coherent modules**, with sections in
-the universe of the structure sheaf: on a quasi-compact and quasi-separated algebraic space over
-`Spec A` there is `N` with `Hᑫ(X, 𝓕) = 0` for all quasi-coherent `𝓕` and all `q ≥ N`. -/
+/-- For a quasi-compact and quasi-separated algebraic space over an affine scheme there is an `N`
+such that `Hᑫ(X, 𝓕) = 0` for all quasi-coherent `𝓕` and all `q ≥ N`. -/
 theorem exists_forall_isZero_rightDerived_globalSections_of_qcqs
     (hqc : IsQuasiCompactSpace B (Spec (.of A)) hA X)
-    (hqs : IsAbsolutelyQuasiSeparated B (Spec (.of A)) hA hZ X) :
+    (hqs : IsAbsolutelyQuasiSeparated B (Spec (.of A)) hA X) :
     have := hasInjectiveResolutions_modules B (Spec (.of A)) hA X hX
     ∃ N : ℕ, ∀ F : Modules.{u, u} B (Spec (.of A)) hA X hX, F.IsQuasicoherentOnSite →
       ∀ q, N ≤ q → IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
         (DCAG.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedSite B (Spec (.of A)) hA X hX).O)).rightDerived q).obj F) := by
   intro
-  let V := baseObject A B hA
+  let V : BigFppfOver B (Spec (.of A)) hA := Over.mk (𝟙 (B.obj hA))
   let Y : AlgebraicSpaces B (Spec (.of A)) hA :=
     ⟨yoneda.obj V, isAlgebraicSpace_yoneda B (Spec (.of A)) hA V⟩
   let X' : AlgebraicSpaces B (Spec (.of A)) hA := ⟨X, hX⟩
-  let g : X' ⟶ Y := ObjectProperty.homMk ((isTerminal_yoneda_obj_base B (Spec (.of A)) hA).from X)
+  let g : X' ⟶ Y := ObjectProperty.homMk ((isTerminalYonedaTerminalObj B (Spec (.of A)) hA).from X)
   have hV : IsAffine ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj V) := by
     change IsAffine (Spec (.of A))
     infer_instance
   have hgqc : IsQuasiCompact B (Spec (.of A)) hA g.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B (Spec (.of A)) hA hZ Y.2
-      (isAbsolutelyQuasiSeparated_yoneda_obj B (Spec (.of A)) hA hZ V
+    isQuasiCompact_of_isQuasiCompactSpace B (Spec (.of A)) hA Y.2
+      (isAbsolutelyQuasiSeparated_yoneda_obj B (Spec (.of A)) hA V
         (by change QuasiSeparatedSpace (Spec (.of A)); infer_instance)) hqc g.hom
   have hgqs : IsQuasiSeparated B (Spec (.of A)) hA g.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B (Spec (.of A)) hA hZ hX hqs g.hom
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B (Spec (.of A)) hA hX hqs g.hom
   obtain ⟨N, hN⟩ := exists_forall_isZero_rightDerived_modulePushforward_of_qcqs B (Spec (.of A)) hA
     g hgqc hgqs (isQuasiCompactSpace_yoneda_of_isAffine B (Spec (.of A)) hA V hV)
   refine ⟨N, fun F hF q hq ↦ ?_⟩
@@ -151,5 +119,3 @@ theorem exists_forall_isZero_rightDerived_globalSections_of_qcqs
   exact h₁
 
 end AlgebraicGeometry.Space
-
-end

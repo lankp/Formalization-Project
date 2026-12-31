@@ -2,14 +2,10 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/OverField/IdentityComponentGeometric.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
-public import Mathlib.FieldTheory.Separable
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.GroupoidSchemes.OverField.IdentityComponent
 public import SchemeTheory.Varieties.GroupScheme.OverField.GaloisFixedComponentDescent
 
@@ -17,22 +13,12 @@ public import SchemeTheory.Varieties.GroupScheme.OverField.GaloisFixedComponentD
 # Irreducible components through the identity of a group scheme
 
 Every irreducible component of a group scheme over a field which contains the identity is
-geometrically irreducible over the field.  After extension to a separable closure the identity
-point is Galois-fixed, so the unique irreducible component through it is fixed as well, and
-descent of fixed geometric components identifies it with the base change of a geometrically
-irreducible component; that component contains the identity, hence is the one given.
+geometrically irreducible over the field.
 
 ## Main results
 
 * `AlgebraicGeometry.geometricallyIrreducible_irreducibleComponent_of_identity`: an irreducible
   component containing the identity is geometrically irreducible.
-
-## Implementation notes
-
-An irreducible component is represented by an element of `irreducibleComponents G`.  To regard
-its underlying closed subset as a scheme, it is equipped with the reduced induced subscheme
-structure defined by its vanishing ideal.  The condition that the component passes through the
-identity is expressed by containment of the range of the unit section.
 
 ## References
 
@@ -50,77 +36,28 @@ universe u
 
 /-- The identity point of a base-changed group scheme is fixed by the Galois action on the
 base change. -/
-private theorem identityPoint_fixed_galoisAction
-    (k K : Type u) [Field k] [Field K] [Algebra k K]
-    (G : Grp (Over (Spec (.of k)))) (σ : K ≃ₐ[k] K) :
-    Scheme.forget.map
-      ((galoisActionOnBaseChange k K G.X).ρ (MulOpposite.op σ)).asHom
-      (identityPoint K ((Over.pullback
-        (Spec.map (CommRingCat.ofHom (algebraMap k K)))).mapGrp.obj G)) =
-    identityPoint K ((Over.pullback
-      (Spec.map (CommRingCat.ofHom (algebraMap k K)))).mapGrp.obj G) := by
-  let _ : GrpObj (Over.mk G.X.hom) := G.grp
+private theorem galoisActionOnBaseChange_one_left_closedPoint
+    {k : Type u} [Field k] {G : Scheme.{u}} (f : G ⟶ Spec (.of k)) [GrpObj (Over.mk f)]
+    (K : Type u) [Field K] [Algebra k K] (σ : K ≃ₐ[k] K) :
+    letI : GrpObj (Over.mk (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k K))))) :=
+      Over.grpObjMkPullbackSnd
+    let e := (η[Over.mk (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k K))))]).left
+      (IsLocalRing.closedPoint K)
+    ((galoisActionOnBaseChange k K (Over.mk f)).ρ (MulOpposite.op σ)).asHom e = e := by
   let g := Spec.map (CommRingCat.ofHom (algebraMap k K))
-  let _ : GrpObj (Over.mk (pullback.snd G.X.hom g)) := Over.grpObjMkPullbackSnd
-  let unit := η[Over.mk (pullback.snd G.X.hom g)].left
-  have hfst : unit ≫ pullback.fst G.X.hom g = g ≫ η[G.X].left := by
-    dsimp [unit]
-    rw [CategoryTheory.Over.grpObjMkPullbackSnd_one, CategoryTheory.Over.comp_left,
-      CategoryTheory.Over.ε_pullback_left]
-    change (inv (pullback.snd (𝟙 (Spec (.of k))) g) ≫
-        ((Over.pullback g).map (η[G.X])).left) ≫ pullback.fst G.X.hom g = _
-    dsimp [CategoryTheory.Over.pullback]
-    have hproj : inv (pullback.snd (𝟙 (Spec (.of k))) g) ≫
-        pullback.fst (𝟙 (Spec (.of k))) g = g := by
-      rw [show pullback.fst (𝟙 (Spec (.of k))) g = pullback.snd (𝟙 (Spec (.of k))) g ≫ g by
-        simpa using pullback.condition (f := 𝟙 (Spec (.of k))) (g := g)]
-      simp
-    change (inv (pullback.snd (𝟙 (Spec (.of k))) g) ≫
-      pullback.lift (pullback.fst (𝟙 (Spec (.of k))) g ≫ η[G.X].left)
-        (pullback.snd (𝟙 (Spec (.of k))) g) _ ≫ pullback.fst G.X.hom g) = _
-    rw [pullback.lift_fst, ← Category.assoc, hproj]
-  have hsnd : unit ≫ pullback.snd G.X.hom g = 𝟙 (Spec (.of K)) :=
-    Over.Hom.w (η[Over.mk (pullback.snd G.X.hom g)])
-  let s := Spec.map (CommRingCat.ofHom σ.toRingEquiv.toRingHom)
-  let a := (galoisActionOnBaseChange k K G.X).ρ (MulOpposite.op σ) |>.asHom
-  have hfstA : a ≫ pullback.fst G.X.hom g = pullback.fst G.X.hom g := by
-    dsimp [a, galoisActionOnBaseChange]
-    rw [pullback.map, pullback.lift_fst]
-    rfl
-  have hsndA : a ≫ pullback.snd G.X.hom g = pullback.snd G.X.hom g ≫ s := by
-    dsimp [a, s, galoisActionOnBaseChange]
-    rw [pullback.map, pullback.lift_snd]
-    rfl
-  have hs : s ≫ g = g := specMapAlgAut_comp_structureMap k K σ
-  have hcomp : unit ≫ a = s ≫ unit := by
-    apply pullback.hom_ext
-    · rw [Category.assoc, Category.assoc, hfstA, hfst, ← Category.assoc, hs]
-    · rw [Category.assoc, Category.assoc, hsndA, ← Category.assoc, hsnd]
-      simp
-  let e := (Over.tensorUnit_left (C := Scheme) (X := Spec (.of K))).symm ▸
-    (default : Spec (.of K))
-  have hpt := congrArg (fun q => (Scheme.forget.map q) e) hcomp
-  change (Scheme.forget.map a) ((Scheme.forget.map unit) e) =
-    (Scheme.forget.map unit) e
-  have hpt' : (Scheme.forget.map a) ((Scheme.forget.map unit) e) =
-      (Scheme.forget.map unit) ((Scheme.forget.map s) e) := by
-    simpa only [Functor.map_comp, CategoryTheory.comp_apply] using hpt
-  have : Subsingleton (Scheme.forget.obj (Spec (.of K))) :=
-    inferInstanceAs (Subsingleton (PrimeSpectrum K))
-  rwa [Subsingleton.elim ((Scheme.forget.map s) e) e] at hpt'
-
-/-- A bundled group scheme over a field has a unique irreducible component containing its
-identity point. -/
-@[sga "3 VIA 2.6.1" "Clause (i), special case"]
-private theorem existsUnique_identityComponent
-    (R : Type u) [Field R] (G : Grp (Over (Spec (.of R)))) :
-    ∃! Z : irreducibleComponents G.X.left,
-      identityPoint R G ∈ (Z : Set G.X.left) := by
-  let _ : GrpObj (Over.mk G.X.hom) := G.grp
-  have h : (default : Spec (.of R)) = IsLocalRing.closedPoint R := Subsingleton.elim _ _
-  simpa [identityPoint, h] using
-    (existsUnique_irreducibleComponent_containing_identity
-      (G.X.hom : G.X.left ⟶ Spec (.of R)))
+  let : GrpObj (Over.mk (pullback.snd f g)) := Over.grpObjMkPullbackSnd
+  let e := (η[Over.mk (pullback.snd f g)]).left
+  have hsnd : e ≫ pullback.snd f g = 𝟙 _ := Over.w (η[Over.mk (pullback.snd f g)])
+  have h : e ≫ pullback.map f g f g (𝟙 G) (specMapAlgAut k K σ) (𝟙 _) (by simp)
+      ((Category.comp_id _).trans (specMapAlgAut_comp_structureMap k K σ).symm) =
+        specMapAlgAut k K σ ≫ e := by
+    refine pullback.hom_ext ?_ ?_
+    · rw [Category.assoc, Category.assoc, pullback.lift_fst, Category.comp_id,
+        one_left_comp_pullback_fst, ← Category.assoc, specMapAlgAut_comp_structureMap]
+    · rw [Category.assoc, Category.assoc, pullback.lift_snd, reassoc_of% hsnd, hsnd]
+      exact (Category.comp_id _).symm
+  exact (congrArg (fun q ↦ q (IsLocalRing.closedPoint K)) h).trans
+    (congrArg e (tensorUnit_left_eq_closedPoint _))
 
 /-- **Stacks Project, Tag 047M.** An irreducible component of a group scheme over a field
 which contains the identity is geometrically irreducible over that field. -/
@@ -136,40 +73,25 @@ theorem geometricallyIrreducible_irreducibleComponent_of_identity
       ((Scheme.IdealSheafData.vanishingIdeal
         (⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩ :
           TopologicalSpace.Closeds G)).subschemeι ≫ f) := by
-  let G₀ : Grp (Over (Spec (.of k))) := Grp.mk (Over.mk f)
-  let eₖ := (Over.tensorUnit_left (C := Scheme) (X := Spec (.of k))).symm ▸
-    (default : Spec (.of k))
-  have hIdZ : identityPoint k G₀ ∈ (Z : Set G) := he ⟨eₖ, rfl⟩
   let K := SeparableClosure k
   let g := Spec.map (CommRingCat.ofHom (algebraMap k K))
-  let _ : GrpObj (Over.mk (pullback.snd f g)) := Over.grpObjMkPullbackSnd
-  let Gₖ : Grp (Over (Spec (.of K))) := (Over.pullback g).mapGrp.obj G₀
-  obtain ⟨Cₖ, hCₖ, hCₖunique⟩ := existsUnique_identityComponent K Gₖ
-  let Act := galoisActionOnGeometricIrreducibleComponents k K G₀.X
-  let Cbar : Act.V := ⟨Cₖ.1, Cₖ.2⟩
-  have hfixed : ∀ σ : MulOpposite (K ≃ₐ[k] K),
-      ConcreteCategory.hom (Act.ρ σ).asHom Cbar = Cbar := by
-    intro σ
-    let Y : irreducibleComponents Gₖ.X.left := ConcreteCategory.hom (Act.ρ σ).asHom Cbar
-    have hY : identityPoint K Gₖ ∈ (Y : Set Gₖ.X.left) := by
-      change identityPoint K Gₖ ∈ (ConcreteCategory.hom (Act.ρ σ).asHom Cbar).1
-      rw [galoisActionOnGeometricIrreducibleComponents_ρ_apply_coe]
-      exact ⟨identityPoint K Gₖ, hCₖ, by
-        simpa [G₀, Gₖ, Act] using identityPoint_fixed_galoisAction k K G₀ σ.unop⟩
-    exact hCₖunique Y hY
-  obtain ⟨T, hTgeom, hTpre⟩ :=
-    fixed_geometricComponent_iff_exists_geometricallyIrreducible_component
-      k K G f Cbar |>.mp hfixed
-  obtain ⟨D, -, hDunique⟩ := existsUnique_identityComponent k G₀
-  have hTid : identityPoint k G₀ ∈ (T : Set G) := by
-    have hpre : identityPoint K Gₖ ∈ (pullback.fst f g).base ⁻¹' (T : Set G) := by
-      rwa [hTpre]
-    have hmap : (pullback.fst f g).base (identityPoint K Gₖ) = identityPoint k G₀ := by
-      simpa [G₀, Gₖ, g] using identityPoint_baseChange_fst k K G₀
-    change (pullback.fst f g).base (identityPoint K Gₖ) ∈ (T : Set G) at hpre
-    rwa [hmap] at hpre
-  cases (hDunique T hTid).trans (hDunique Z hIdZ).symm
-  exact hTgeom
+  let : GrpObj (Over.mk (pullback.snd f g)) := Over.grpObjMkPullbackSnd
+  let Act := galoisActionOnGeometricIrreducibleComponents k K (Over.mk f)
+  obtain ⟨C, hC, hCunique⟩ :=
+    existsUnique_irreducibleComponent_containing_identity (pullback.snd f g)
+  have hfixed (σ : MulOpposite (K ≃ₐ[k] K)) :
+      ConcreteCategory.hom (Act.ρ σ).asHom ⟨C.1, C.2⟩ = ⟨C.1, C.2⟩ := by
+    refine hCunique _ ?_
+    change _ ∈ (ConcreteCategory.hom (Act.ρ σ).asHom ⟨C.1, C.2⟩).1
+    exact (galoisActionOnGeometricIrreducibleComponents_ρ_apply_coe k K (Over.mk f) σ
+      ⟨C.1, C.2⟩).symm.subset ⟨_, hC, galoisActionOnBaseChange_one_left_closedPoint f K σ.unop⟩
+  obtain ⟨T, hT, hTC⟩ := (fixed_geometricComponent_iff_exists_geometricallyIrreducible_component
+    k K G f ⟨C.1, C.2⟩).1 hfixed
+  have hTe : (η[Over.mk f]).left (IsLocalRing.closedPoint k) ∈ (T : Set G) :=
+    pullback_fst_one_left_closedPoint f K ▸ hTC.symm.subset hC
+  obtain rfl := (existsUnique_irreducibleComponent_containing_identity f).unique hTe
+    (he ⟨_, rfl⟩)
+  exact hT
 
 end AlgebraicGeometry
 

@@ -147,8 +147,7 @@ adjunctions, is the restriction of the right mate `G R₁ ⟶ R₂ H` of `α`. -
 theorem mateEquiv_resTwoCell :
     mateEquiv (resAdj adj₁ hL₁ hR₁) (resAdj adj₂ hL₂ hR₂) (resTwoCell α hG hL₂ hL₁ hH) =
       resTwoCell (mateEquiv adj₁ adj₂ α) hR₁ hG hH hR₂ := by
-  change mate (resAdj adj₁ hL₁ hR₁) (resAdj adj₂ hL₂ hR₂) (resTwoCell α hG hL₂ hL₁ hH) =
-    resTwoCell (mate adj₁ adj₂ α) hR₁ hG hH hR₂
+  rw [← mate_eq_mateEquiv, ← mate_eq_mateEquiv]
   ext X
   rw [mate_app, resTwoCell_app_hom, mate_app]
   simp only [ObjectProperty.FullSubcategory.comp_hom, resAdj_unit_app_hom, resFunctor_map_hom,

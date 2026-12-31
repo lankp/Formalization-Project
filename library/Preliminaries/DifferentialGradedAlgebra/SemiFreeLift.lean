@@ -6,34 +6,32 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.Combinatorics.WellFoundedChoice
+public import Preliminaries.DifferentialGradedAlgebra.Module.DGCategory
 public import Preliminaries.DifferentialGradedAlgebra.SemiFree
 public import Preliminaries.DifferentialGradedAlgebra.SurjectiveQuasiIso
 public import Preliminaries.Tags.Attribute
 
 /-!
-# Lifting morphisms out of a semi-free module through a surjective quasi-isomorphism
+# Lifting homomorphisms from a semi-free module
 
-Let `B` be a differential graded algebra vanishing in positive (cohomological) degrees, `F` a
-semi-free right differential graded `B`-module and `β : U ⟶ V` a surjective quasi-isomorphism.
-This file proves [Avr98, Proposition 1.3.1]: every morphism `α : F ⟶ V` lifts to a morphism
-`γ : F ⟶ U` with `γ ≫ β = α`, and two such liftings are homotopic.
+Let `B` be a differential graded algebra that is zero in positive degrees, `F` a semi-free right
+differential graded `B`-module and `β : U ⟶ V` a surjective quasi-isomorphism. Every homomorphism
+`α : F ⟶ V` is `γ ≫ β` for a homomorphism `γ : F ⟶ U`, unique up to homotopy [Avr98, Proposition
+1.3.1].
 
 ## Main definitions
 
-* `DifferentialGradedModule.basisLiftHom`: the homomorphism of differential graded modules taking
-  prescribed values on a homogeneous basis.
-* `DifferentialGradedModule.basisLiftHomotopy`: the homotopy between two homomorphisms taking
-  prescribed values on a homogeneous basis.
+* `DifferentialGradedModule.basisLiftHom`: the homomorphism with given values on a homogeneous basis
+* `DifferentialGradedModule.basisLiftHomotopy`: the homotopy with given values on a homogeneous
+  basis
 
 ## Main results
 
-* `DifferentialGradedModule.IsSemiFree.exists_comp_eq`: [Avr98, Proposition 1.3.1], existence of
-  the lifting.
-* `DifferentialGradedModule.IsSemiFree.homotopic_of_comp_eq`: [Avr98, Proposition 1.3.1],
-  uniqueness of the lifting up to homotopy.
-* `DifferentialGradedModule.exists_homogeneousMap_closed_comp_eq_zero_of_bijective_basisSum`:
-  closed homogeneous maps from a module with a homogeneous basis into the kernel of a surjective
-  quasi-isomorphism, with prescribed values on the basis elements of top degree.
+* `DifferentialGradedModule.IsSemiFree.exists_comp_eq`: the existence of `γ`
+* `DifferentialGradedModule.IsSemiFree.homotopic_of_comp_eq`: the uniqueness of `γ`
+* `DifferentialGradedModule.exists_homogeneousMap_closed_comp_eq_zero_of_bijective_basisSum`: closed
+  homogeneous maps to the kernel of `β` with given values on the basis elements of the lowest
+  homological degree
 
 ## References
 
@@ -68,9 +66,8 @@ variable {Λ : Type w'} {F : DifferentialGradedModule.{u, v, w} B}
   {U : DifferentialGradedModule.{u, v, w} B} {deg : Λ → ℤ} {e : Λ → F.M}
   (he : ∀ l, e l ∈ F.grading (deg l)) (hb : Function.Bijective (basisSum F e))
 
-/-- The homomorphism of differential graded modules `F ⟶ U` taking the values `g l` on a basis
-of homogeneous elements `e l` of `F`, for `g l` of the degree of `e l` and
-`d (g l) = ∑ g l' · c l'` whenever `d (e l) = ∑ e l' · c l'`. -/
+/-- The homomorphism `F ⟶ U` with the values `g l` on a homogeneous basis `e l` of `F`, where `g l`
+has the degree of `e l` and `d (g l) = ∑ g l' · c l'` if `d (e l) = ∑ e l' · c l'`. -/
 noncomputable def basisLiftHom (g : Λ → U.M) (hg : ∀ l, g l ∈ U.grading (deg l))
     (hd : ∀ l, U.d (g l) = basisLift hb g (F.d (e l))) : F ⟶ U where
   toFun := (basisLift hb g).restrictScalars R
@@ -90,9 +87,9 @@ theorem basisLiftHom_toFun_apply (g : Λ → U.M) (hg : ∀ l, g l ∈ U.grading
     (basisLiftHom he hb g hg hd).toFun x = basisLift hb g x :=
   rfl
 
-/-- The homotopy between two homomorphisms `γ γ' : F ⟶ U` taking the values `s l` on a basis of
-homogeneous elements `e l` of `F`, for `s l` of degree one less than `e l` and
-`γ (e l) - γ' (e l) = d (s l) + ∑ s l' · c l'` whenever `d (e l) = ∑ e l' · c l'`. -/
+/-- The homotopy between `γ γ' : F ⟶ U` with the values `s l` on a homogeneous basis `e l` of `F`,
+where `s l` has degree one less than `e l` and `γ (e l) - γ' (e l) = d (s l) + ∑ s l' · c l'` if
+`d (e l) = ∑ e l' · c l'`. -/
 noncomputable def basisLiftHomotopy (γ γ' : F ⟶ U) (s : Λ → U.M)
     (hs : ∀ l, s l ∈ U.grading (deg l + -1))
     (hd : ∀ l, γ.toFun (e l) - γ'.toFun (e l) = U.d (s l) + basisLift hb s (F.d (e l))) :
@@ -160,11 +157,9 @@ theorem d_basisLift_d_eq_sub (γ γ' : F ⟶ U) {s : Λ → U.M}
 variable (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) {N : ℤ} (hN : ∀ k : ℤ, N < k → F.grading k = ⊥)
 
 include he hB hN in
-/-- **The inductive step of the lifting** [Avr98, Proposition 1.3.1].  Let `β : U ⟶ V` be a
-surjective quasi-isomorphism and `α : F ⟶ V` a homomorphism.  If values `g l'` with
-`β (g l') = α (e l')` and `d (g l') = γ (d (e l'))` are given on the basis elements `e l'` of
-degree larger than that of `e l`, where `γ` is the map prescribed by `g`, then there is such a
-value on `e l`. -/
+/-- Let values `g l'` with `β (g l') = α (e l')` and `d (g l') = γ (d (e l'))` be given on the basis
+elements of degree larger than that of `e l`, where `γ` is the map with the values `g`. Then there
+is such a value on `e l`. -/
 private theorem exists_lift_basis (α : F ⟶ V) (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
     (hβq : QuasiIso ((forgetToCochainComplex B).map β)) (g : ∀ l, U.grading (deg l)) (l : Λ)
     (ih : ∀ l', deg l < deg l' ∧ deg l' ≤ N → β.toFun (g l') = α.toFun (e l') ∧
@@ -190,9 +185,8 @@ private theorem exists_lift_basis (α : F ⟶ V) (β : U ⟶ V) (hβ : Function.
   exact ⟨⟨u + y, add_mem hu hy⟩, by rw [map_add, hβy, add_zero, hβu], by rw [map_add, hdy]; abel⟩
 
 include he hb hB hN in
-/-- **Lifting through a surjective quasi-isomorphism**, for a module with a homogeneous basis:
-if the algebra vanishes in positive degrees and `F` is bounded above with a homogeneous basis,
-every homomorphism `α : F ⟶ V` factors through a surjective quasi-isomorphism `β : U ⟶ V`. -/
+/-- If `B` is zero in positive degrees and `F` is bounded above with a homogeneous basis, every
+homomorphism `F ⟶ V` factors through a surjective quasi-isomorphism `β : U ⟶ V`. -/
 theorem exists_comp_eq_of_bijective_basisSum (α : F ⟶ V) (β : U ⟶ V)
     (hβ : Function.Surjective β.toFun) (hβq : QuasiIso ((forgetToCochainComplex B).map β)) :
     ∃ γ : F ⟶ U, γ ≫ β = α := by
@@ -208,11 +202,10 @@ theorem exists_comp_eq_of_bijective_basisSum (α : F ⟶ V) (β : U ⟶ V)
   exact β.toFun_basisLift_eq hb α fun l _ ↦ (hg l).1
 
 include he hB hN in
-/-- **The inductive step of the homotopy** [Avr98, Proposition 1.3.1].  Let `β : U ⟶ V` be a
-surjective quasi-isomorphism and `γ γ' : F ⟶ U` with `γ ≫ β = γ' ≫ β`.  If values `s l'` with
-`β (s l') = 0` and `γ (e l') - γ' (e l') = d (s l') + σ (d (e l'))` are given on the basis
-elements `e l'` of degree larger than that of `e l`, where `σ` is the map prescribed by `s`, then
-there is such a value on `e l`. -/
+/-- Let `γ ≫ β = γ' ≫ β`, and let values `s l'` with `β (s l') = 0` and
+`γ (e l') - γ' (e l') = d (s l') + σ (d (e l'))` be given on the basis elements of degree larger
+than that of `e l`, where `σ` is the map with the values `s`. Then there is such a value on `e l`.
+-/
 private theorem exists_homotopy_basis (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
     (hβq : QuasiIso ((forgetToCochainComplex B).map β)) {γ γ' : F ⟶ U} (h : γ ≫ β = γ' ≫ β)
     (s : ∀ l, U.grading (deg l + -1)) (l : Λ)
@@ -242,10 +235,9 @@ private theorem exists_homotopy_basis (β : U ⟶ V) (hβ : Function.Surjective 
   exact ⟨⟨t, ht⟩, hβt, by rw [hdt]; abel⟩
 
 include he hb hB hN in
-/-- **Uniqueness up to homotopy of liftings through a surjective quasi-isomorphism**, for a
-module with a homogeneous basis: if the algebra vanishes in positive degrees and `F` is bounded
-above with a homogeneous basis, two homomorphisms `F ⟶ U` with the same composite with a
-surjective quasi-isomorphism `β : U ⟶ V` are homotopic. -/
+/-- If `B` is zero in positive degrees and `F` is bounded above with a homogeneous basis, two
+homomorphisms `F ⟶ U` with the same composite with a surjective quasi-isomorphism `U ⟶ V` are
+homotopic. -/
 theorem homotopic_of_comp_eq_of_bijective_basisSum (β : U ⟶ V)
     (hβ : Function.Surjective β.toFun) (hβq : QuasiIso ((forgetToCochainComplex B).map β))
     {γ γ' : F ⟶ U} (h : γ ≫ β = γ' ≫ β) : Homotopic γ γ' := by
@@ -263,18 +255,14 @@ end lifting
 
 variable {F U V : DifferentialGradedModule.{u, v, w} B}
 
-/-- **Proposition 1.3.1** [Avr98], existence. A morphism from a semi-free module lifts through a
-surjective quasi-isomorphism.
+/-- A homomorphism from a semi-free module lifts through a surjective quasi-isomorphism.
 
 Source statement: "If $F$ is a semi-free DG module over a DG algebra $A$, then each diagram of
 morphisms of DG modules over $A$ represented by solid arrows […] with a surjective quasi-isomorphism
 $\beta$ can be completed to a commutative diagram by a morphism $\gamma$, that is defined uniquely
-up to $A$–linear homotopy." The solid arrows of the diagram are $\alpha\colon F\to V$ and
-$\beta\colon U\to V$, and $\gamma\colon F\to U$.
-
-This is the existence of `γ`; the uniqueness is
-`DifferentialGradedModule.IsSemiFree.homotopic_of_comp_eq`. The hypothesis `hB` is the source's
-standing convention that $A_i = 0$ for $i < 0$, in the cohomological grading. -/
+up to $A$–linear homotopy." The solid arrows are $\alpha\colon F\to V$ and $\beta\colon U\to V$, and
+$\gamma\colon F\to U$. This is the existence of `γ` in [Avr98, Proposition 1.3.1]. The hypothesis
+`hB` is the convention there that $A_i = 0$ for $i < 0$. -/
 @[paper Avr98 "1.3.1" "(existence)"]
 theorem IsSemiFree.exists_comp_eq [F.IsSemiFree] (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥)
     (α : F ⟶ V) (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
@@ -282,18 +270,15 @@ theorem IsSemiFree.exists_comp_eq [F.IsSemiFree] (hB : ∀ k : ℤ, 0 < k → B.
   obtain ⟨⟨N, hN⟩, Λ, deg, e, he, hb⟩ := isSemiFree_iff.1 ‹F.IsSemiFree›
   exact exists_comp_eq_of_bijective_basisSum he hb hB hN α β hβ hβq
 
-/-- **Proposition 1.3.1** [Avr98], uniqueness up to homotopy. Two liftings of a morphism from a
-semi-free module through a surjective quasi-isomorphism are homotopic.
+/-- Two lifts of a homomorphism from a semi-free module through a surjective quasi-isomorphism are
+homotopic.
 
 Source statement: "If $F$ is a semi-free DG module over a DG algebra $A$, then each diagram of
 morphisms of DG modules over $A$ represented by solid arrows […] with a surjective quasi-isomorphism
 $\beta$ can be completed to a commutative diagram by a morphism $\gamma$, that is defined uniquely
-up to $A$–linear homotopy." The solid arrows of the diagram are $\alpha\colon F\to V$ and
-$\beta\colon U\to V$, and $\gamma\colon F\to U$.
-
-This is the clause "defined uniquely up to $A$–linear homotopy"; the existence is
-`DifferentialGradedModule.IsSemiFree.exists_comp_eq`. The hypothesis `hB` is the source's standing
-convention that $A_i = 0$ for $i < 0$, in the cohomological grading. -/
+up to $A$–linear homotopy." The solid arrows are $\alpha\colon F\to V$ and $\beta\colon U\to V$, and
+$\gamma\colon F\to U$. This is the uniqueness of `γ` in [Avr98, Proposition 1.3.1]. The hypothesis
+`hB` is the convention there that $A_i = 0$ for $i < 0$. -/
 @[paper Avr98 "1.3.1" "(uniqueness up to homotopy)"]
 theorem IsSemiFree.homotopic_of_comp_eq [F.IsSemiFree]
     (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
@@ -310,12 +295,10 @@ variable {Λ : Type w'} {F U V : DifferentialGradedModule.{u, v, w} B} {deg : Λ
 variable (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) {N : ℤ} (hN : ∀ k : ℤ, N < k → F.grading k = ⊥)
 
 include he hB hN in
-/-- The inductive step of the construction of a closed homogeneous map of degree `n` into the
-kernel of a surjective quasi-isomorphism `β : U ⟶ V`, with prescribed values `w l` of degree
-zero on the basis elements of degree `-n`, when `U` vanishes in positive degrees: if values
-`g l'` with `β (g l') = 0` and $\partial g_{l'}=(-1)^nT(\partial e_{l'})$ are given on the
-basis elements `e l'` of degree larger than that of `e l`, where `T` is the map prescribed by
-`g`, then there is such a value on `e l`. -/
+/-- Let `U` be zero in positive degrees, and let values `w l` of degree zero in the kernel of `β` be
+given for the basis elements of degree `-n`. If values `g l'` with `β (g l') = 0` and $\partial
+g_{l'}=(-1)^nT(\partial e_{l'})$ are given on the basis elements of degree larger than that of
+`e l`, where `T` is the map with the values `g`, then there is such a value on `e l`. -/
 private theorem exists_closed_lift_basis (hU : ∀ k : ℤ, 0 < k → U.grading k = ⊥) (β : U ⟶ V)
     (hβ : Function.Surjective β.toFun) (hβq : QuasiIso ((forgetToCochainComplex B).map β))
     (n : ℤ) (w : Λ → U.M) (hw : ∀ l, deg l + n = 0 → w l ∈ U.grading 0)
@@ -346,12 +329,10 @@ private theorem exists_closed_lift_basis (hU : ∀ k : ℤ, 0 < k → U.grading 
       fun h ↦ absurd h hgt.ne'⟩
 
 include he hb hB hN in
-/-- **Closed homogeneous maps into the kernel of a surjective quasi-isomorphism**, for a module
-`F` with a homogeneous basis: if the algebra vanishes in positive degrees, `F` is bounded above
-and `U` vanishes in positive degrees, then for a surjective quasi-isomorphism `β : U ⟶ V` and
-elements `w l` of degree zero in the kernel of `β`, attached to the basis elements `e l` of
-degree `-n`, there is a closed homogeneous map `T : F → U` of degree `n` with `β ∘ T = 0` and
-`T (e l) = w l` for the basis elements of degree `-n`. -/
+/-- Let `B` and `U` be zero in positive degrees, `F` bounded above with a homogeneous basis `e`, and
+`β : U ⟶ V` a surjective quasi-isomorphism. For elements `w l` of degree zero in the kernel of `β`,
+one for each `e l` of degree `-n`, there is a closed homogeneous map `T : F → U` of degree `n` with
+`β ∘ T = 0` and `T (e l) = w l` for all `e l` of degree `-n`. -/
 theorem exists_homogeneousMap_closed_comp_eq_zero_of_bijective_basisSum
     (hU : ∀ k : ℤ, 0 < k → U.grading k = ⊥) (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
     (hβq : QuasiIso ((forgetToCochainComplex B).map β)) (n : ℤ) (w : Λ → U.M)

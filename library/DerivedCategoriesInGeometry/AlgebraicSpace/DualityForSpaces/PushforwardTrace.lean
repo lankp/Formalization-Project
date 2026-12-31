@@ -66,8 +66,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 identification of the coherators of Stacks 0GG4. -/
 theorem pushforwardQcHomTrace_eq (L : (Dqc X).FullSubcategory) (K : (Dqc Y).FullSubcategory) :
     pushforwardQcHomTrace f hXqc hXqs hYqs adjX adjY L K =
-      (coheratorPushforwardSheafHomIso B.contains_terminal f hXqc hXqs hYqs adjX adjY L K).inv ≫
-        QY.map (smallEtalePushforwardTrace B.contains_terminal f hXqc hXqs hYqs L K) :=
+      (coheratorPushforwardSheafHomIso f hXqc hXqs hYqs adjX adjY L K).inv ≫
+        QY.map (smallEtalePushforwardTrace f hXqc hXqs hYqs L K) :=
   rfl
 
 /-- The map `Rf_* 𝐑𝓗om(L, f^× K) ⟶ 𝐑𝓗om(Rf_* L, K)` of the internal Homs of `D_qc`
@@ -82,7 +82,7 @@ theorem isIso_pushforwardQcHomTrace (L : (Dqc X).FullSubcategory) (K : (Dqc Y).F
   -- `Iso.isIso_inv` by hand: the structure sheaf is spelled `smallEtaleRingedSite.O` here and
   -- `Tensor.ringSheaf` in AxiomMath, and instance search does not identify the two.
   exact IsIso.comp_isIso' (Iso.isIso_inv _)
-    (isIso_coherator_map_smallEtalePushforwardTrace B.contains_terminal f hXqc hXqs hYqs adjY L K)
+    (isIso_coherator_map_smallEtalePushforwardTrace f hXqc hXqs hYqs adjY L K)
 
 /-- **Remark 2.12** (unlabelled): for a morphism `f : X ⟶ Y` of quasi-compact quasi-separated
 algebraic spaces, `L ∈ D_qc(X)` and `K ∈ D_qc(Y)`, the map
@@ -127,7 +127,7 @@ theorem not_isIso_smallEtalePushforwardTrace_affineLineMap :
       (hYqs : IsQuasiSeparatedSpace (affineBaseSpace B _ B.contains_terminal))
       (hL : Dqc (affineLineAlgebraicSpace B _ B.contains_terminal) (structureDerived _))
       (hK : Dqc (affineBaseSpace B _ B.contains_terminal) (structureDerived _)),
-      ¬ IsIso (smallEtalePushforwardTrace B.contains_terminal
+      ¬ IsIso (smallEtalePushforwardTrace
         (affineLineMap B _ B.contains_terminal) hXqc hXqs hYqs
         ⟨_, hL⟩ ⟨_, hK⟩) :=
   AlgebraicGeometry.Space.not_isIso_smallEtalePushforwardTrace_affineLineMap

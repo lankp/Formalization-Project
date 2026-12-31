@@ -2,81 +2,65 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ReesProjBridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Divisors.ReesSituationComparison
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.FiniteType
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Representatives
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.VanishingCohomology
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
 public import SchemeTheory.ConstructionsOfSchemes.ProjPresentationCompare.Basic
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Assembled
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.SituationComparison
+public import SchemeTheory.Divisors.ClassifyingMorphism
+public import SchemeTheory.Divisors.ReesSituationComparison
+public import SchemeTheory.Divisors.RelativeProjSituation.QuasiCompact
+public import SchemeTheory.MoreOnFlatness.BlowingUp.FiniteTypeIdealSheaf
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 public import SchemeTheory.PropertiesOfSchemes.ClosedSubschemeQuotient
 public import SchemeTheory.PropertiesOfSchemes.FiniteTypeIdealSheafDirected.Dictionary
-public import Preliminaries.CohomologyOfSheaves.FiniteTypeDegreeZero
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.SituationComparison
-public import SchemeTheory.Divisors.RelativeProjSituation.QuasiCompact
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeIdealSheafDirected.Operations
+public import SchemeTheory.Schemes.QuasiCoherent.FiniteTypeIdealSheaf
 
 /-!
-# The blowup is the relative `Proj` of the Rees algebra, on the `SheafGradedAlgebra` substrate
+# The relative `Proj` of the Rees algebra as a graded algebra of sheaves
 
-The Rees algebra `⨁_{n ≥ 0} Iⁿ` of a quasi-coherent ideal sheaf is built in
-`library/SchemeTheory/Divisors/ReesAlgebraSheaf.lean` as a
-`SheafOfModules.GradedAlgebra`, and `DCAG.Blowup.reesSituation` reads it as a
-`DCAG.RelativeProj.Situation`, whose relative `Proj` is identified with
-`AlgebraicGeometry.blowUp` over the base by
-`DCAG.Blowup.reesSituationBlowUpIso_hom_blowUpToBase`.
-
-Results about closed subschemes of a relative `Proj` — Tags 0801, 0802 and 0803 — are stated
-instead for a `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra` and the
-relative `Proj` assembled from it as a colimit over the small affine Zariski site of the base.
-**This file puts the Rees algebra on that substrate and identifies its relative `Proj` with the
-blowup, over the base.**
+The Rees algebra of a quasi-coherent ideal sheaf `I` as a `SheafGradedAlgebra`, the form in which
+closed subschemes of a relative `Proj` are described. Its relative `Proj` is the blowup in `I`.
 
 ## Main definitions
 
-* `DCAG.Blowup.reesSheafGradedAlgebra`: the Rees algebra of a quasi-coherent ideal sheaf as
-  sheaf-level graded algebra data in the sense of Situation 01NN.
+* `DCAG.Blowup.reesSheafGradedAlgebra`
 
 ## Main results
 
-* `DCAG.Blowup.exists_iso_relativeProj_reesSheafGradedAlgebra_blowUp`: **the relative `Proj` of
-  `DCAG.Blowup.reesSheafGradedAlgebra` is the blowup of the base in the centre, by an
-  isomorphism over the base.**
-
-## Implementation notes
-
-The two relative `Proj`s are glued by different frameworks — a colimit over the small affine
-Zariski site on the `SheafGradedAlgebra` side, and the cover by *all* affine opens on the
-`DCAG.RelativeProj.Data` side — and the comparison of those two glueings, from a graded ring
-isomorphism of the sections over each affine open, is
-`DCAG.AlgebraicGeometry.ProjPresentation.exists_iso_relativeProj`. The graded ring isomorphism
-itself is `DCAG.AlgebraicGeometry.RelativeProjBridge.situationSectionGradedHom`, which is
-carried by the identity map: both section rings are `⨁_{k ≥ 0} Γ(𝒜ₖ, U)` and only the two
-`CommRing` instances differ. So this file supplies no new mathematics; it composes the chart
-comparison with the glueing comparison and with the blowup comparison.
-
-`DCAG.Blowup.reesSituation` and
-`DCAG.AlgebraicGeometry.RelativeProjBridge.situationOfGradedAlgebra` of the Rees graded algebra
-are the same term: the two data fields are the same and the three remaining fields are `Prop`s.
-`DCAG.Blowup.reesSituation_eq_situationOfGradedAlgebra` records that, and is `rfl`.
-
-Negative-degree vanishing is asked for on local sections by
-`DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.VanishesInNegativeDegrees`, while
-`DCAG.Blowup.reesPiece_negative_isZero` gives it as a zero object; the passage evaluates the
-piece at the open and uses that a zero module is a subsingleton.
+* `DCAG.Blowup.exists_iso_relativeProj_reesSheafGradedAlgebra_blowUp`: its relative `Proj` is the
+  blowup.
+* `DCAG.Blowup.isFiniteType_reesSheafGradedAlgebra_piece`: its homogeneous parts are of finite type
+  if `I` is.
 
 ## References
 
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 01NQ](https://stacks.math.columbia.edu/tag/01NQ)
 * [Stacks Project, Tag 01OG](https://stacks.math.columbia.edu/tag/01OG)
-
-## Not done here
-
-No `@[stacks]` attribute is attached. The existence of the relative homogeneous spectrum is
-Tag 01NQ and is tagged where it is built; the identification of the blowup with the relative
-`Proj` of the Rees algebra is Tag 01OG, already claimed by
-`DCAG.Blowup.exists_reesAlgebraData` and by the construction of the blowup itself, and this is
-that identification moved to the other substrate.
 -/
 
 @[expose] public noncomputable section
@@ -93,13 +77,12 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-! ### The Rees algebra as sheaf-level graded algebra data -/
 
-/-- Homogeneous multiplication in the Rees algebra is commutative. -/
-public theorem reesIsCommutative : IsCommutative (reesGradedAlgebra I) :=
+/-- The Rees algebra is commutative. -/
+theorem reesIsCommutative : IsCommutative (reesGradedAlgebra I) :=
   (reesAlgebraData I).mul_comm
 
-/-- **The Rees algebra vanishes in negative degrees, on local sections.** The piece is a zero
-object there, so its module of sections over any open is a subsingleton. -/
-public theorem reesVanishesInNegativeDegrees :
+/-- The Rees algebra vanishes in negative degrees. -/
+theorem reesVanishesInNegativeDegrees :
     VanishesInNegativeDegrees (reesGradedAlgebra I) := by
   intro n hn U x
   let E := Scheme.Modules.toPresheafOfModules X ⋙
@@ -107,61 +90,54 @@ public theorem reesVanishesInNegativeDegrees :
   exact (ModuleCat.subsingleton_of_isZero
     (E.map_isZero (reesPiece_negative_isZero I n hn))).elim _ _
 
-/-- Every homogeneous piece of the Rees algebra is quasi-coherent. -/
-public theorem reesIsQuasicoherent (n : ℤ) :
+/-- The homogeneous parts of the Rees algebra are quasi-coherent. -/
+theorem reesIsQuasicoherent (n : ℤ) :
     (((reesGradedAlgebra I).piece n : X.Modules)).IsQuasicoherent :=
   (reesAlgebraData I).isQuasicoherent n
 
-/-- **The Rees algebra `⨁_{n ≥ 0} Iⁿ` as sheaf-level graded algebra data**, in the sense of
-Situation 01NN. This is the substrate on which the results about closed subschemes of a relative
-`Proj` — Tags 0801, 0802 and 0803 — are stated. -/
-public def reesSheafGradedAlgebra : SheafGradedAlgebra X :=
+/-- The Rees algebra `⨁ I ^ n` as a graded algebra of sheaves. -/
+def reesSheafGradedAlgebra : SheafGradedAlgebra X :=
   toSheafGradedAlgebra (reesGradedAlgebra I) (reesIsCommutative I)
     (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I)
 
 /-! ### The two glueings of the relative `Proj` of the Rees algebra agree -/
 
-/-- The graded-ring structure on the homogeneous sections of the Rees algebra over an open,
-indexed by `X.Opens`. This is
-`DCAG.RelativeProj.Situation.sectionRingGradedRing` verbatim; the restatement is needed
-because `DCAG.Blowup.reesSituation` is a plain definition, which instance search does not
-unfold, so the instance is not found at the index `U : X.Opens`. -/
-public instance gcommRingReesSituation (U : X.Opens) :
+/-- The sections of the Rees algebra over an open are a graded commutative ring. Instance search
+does not unfold `reesSituation`. -/
+instance gcommRingReesSituation (U : X.Opens) :
     DirectSum.GCommRing ((reesSituation I).sectionPieces U) :=
   DCAG.RelativeProj.Situation.sectionRingGradedRing (reesSituation I) U
 
-/-- The internal grading of the Rees algebra's section ring over an open, indexed by `X.Opens`.
-This is `DCAG.RelativeProj.Situation.sectionRingGradingGradedRing` verbatim, restated for the
-same reason as the instance above. -/
-public instance gradedRingReesSituation (U : X.Opens) :
+/-- The grading of the ring of sections of the Rees algebra over an open. Instance search does not
+unfold `reesSituation`. -/
+instance gradedRingReesSituation (U : X.Opens) :
     GradedRing ((reesSituation I).sectionRingGrading U) :=
   DCAG.RelativeProj.Situation.sectionRingGradingGradedRing (reesSituation I) U
 
-/-- The graded-ring comparison of the two substrates' sections over an affine open of the base. -/
-public def reesChartHom (U : X.AffineZariskiSite) :
+/-- The homomorphism from the graded ring of sections of `reesSheafGradedAlgebra` to that of
+`reesSituation`. -/
+def reesChartHom (U : X.AffineZariskiSite) :
     ((reesSheafGradedAlgebra I).toGradedAlgebra).grading U →+*ᵍ
       (reesSituation I).sectionRingGrading
         (DCAG.AlgebraicGeometry.ProjPresentation.siteAffineOpen U).1 :=
   situationSectionGradedHom (reesGradedAlgebra I) (reesIsCommutative I)
     (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) U.toOpens
 
-/-- The inverse graded-ring comparison. -/
-public def reesChartInv (U : X.AffineZariskiSite) :
+/-- The inverse of `reesChartHom`. -/
+def reesChartInv (U : X.AffineZariskiSite) :
     (reesSituation I).sectionRingGrading
         (DCAG.AlgebraicGeometry.ProjPresentation.siteAffineOpen U).1 →+*ᵍ
       ((reesSheafGradedAlgebra I).toGradedAlgebra).grading U :=
   situationSectionGradedInv (reesGradedAlgebra I) (reesIsCommutative I)
     (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) U.toOpens
 
-/-- **The comparison carries the degree-zero identification of the `SheafGradedAlgebra` to that
-of the situation.** Both send a section of the structure sheaf to its multiple of the unit
-section, read in degree zero. -/
-public theorem strZero_comp_reesChartHom (U : X.AffineZariskiSite) :
+/-- `reesChartHom` is compatible with the maps from the functions on `U` in degree zero. -/
+theorem strZero_comp_reesChartHom (U : X.AffineZariskiSite) :
     ((reesSheafGradedAlgebra I).toGradedAlgebra).strZero U ≫
         CommRingCat.ofHom (reesChartHom I U).gradedZeroRingHom =
       (DCAG.RelativeProj.Situation.chartData (reesSituation I)).base
         (DCAG.AlgebraicGeometry.ProjPresentation.siteAffineOpen U) := by
-  refine CommRingCat.hom_ext (RingHom.ext fun r => Subtype.ext ?_)
+  refine CommRingCat.hom_ext (RingHom.ext fun r ↦ Subtype.ext ?_)
   refine Eq.trans (congrArg (situationSectionRingEquiv (reesGradedAlgebra I)
     (reesIsCommutative I) (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) U.toOpens)
     (((reesSheafGradedAlgebra I).toGradedAlgebra).coe_strZero_apply U r)) ?_
@@ -171,12 +147,9 @@ public theorem strZero_comp_reesChartHom (U : X.AffineZariskiSite) :
     (DCAG.RelativeProj.Situation.sectionRingBaseMap_mem_zero
       (reesSituation I) U.toOpens r)).symm
 
-/-- **The relative `Proj` of the Rees algebra on the `SheafGradedAlgebra` substrate is the
-relative `Proj` of `DCAG.Blowup.reesSituation`, by an isomorphism over the base.** The two
-schemes are glued by different frameworks, and
-`DCAG.AlgebraicGeometry.ProjPresentation.exists_iso_relativeProj` compares the glueings from
-the graded-ring comparison of the sections over each affine open of the base. -/
-public theorem exists_iso_relativeProj_reesSituation :
+/-- The relative `Proj` of `reesSheafGradedAlgebra` and that of `reesSituation` are isomorphic over
+`X`. -/
+theorem exists_iso_relativeProj_reesSituation :
     ∃ e : (DCAG.AlgebraicGeometry.RelativeProj.relativeProj
           (reesSheafGradedAlgebra I)).scheme ≅
         DCAG.RelativeProj.Situation.relativeProj (reesSituation I),
@@ -186,31 +159,19 @@ public theorem exists_iso_relativeProj_reesSituation :
     (DCAG.RelativeProj.Situation.chartData (reesSituation I))
     ((reesSheafGradedAlgebra I).toGradedAlgebra)
     (reesChartHom I) (reesChartInv I)
-    (fun U => situationSectionGradedInv_comp_hom (reesGradedAlgebra I) (reesIsCommutative I)
+    (fun U ↦ situationSectionGradedInv_comp_hom (reesGradedAlgebra I) (reesIsCommutative I)
       (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) U.toOpens)
-    (fun U => situationSectionGradedHom_comp_inv (reesGradedAlgebra I) (reesIsCommutative I)
+    (fun U ↦ situationSectionGradedHom_comp_inv (reesGradedAlgebra I) (reesIsCommutative I)
       (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) U.toOpens)
-    (fun _ _ h => GradedRingHom.ext fun x =>
+    (fun _ _ h ↦ GradedRingHom.ext fun x ↦
       situationSectionRingEquiv_resRingHom (reesGradedAlgebra I) (reesIsCommutative I)
         (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) h x)
     (strZero_comp_reesChartHom I)
 
 /-! ### The relative `Proj` of the Rees algebra is the blowup -/
 
-/-- **The relative `Proj` of the Rees algebra of a quasi-coherent ideal sheaf, on the
-`SheafGradedAlgebra` substrate, is the blowup of the base in that ideal sheaf, by an isomorphism
-over the base.**
-
-This is the identification the results about closed subschemes of a relative `Proj` — Tags 0801,
-0802 and 0803 — have to be instantiated along in order to speak about the blowup: they are
-stated for a `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra` and the relative
-`Proj` assembled from it, and this says that relative `Proj` is `AlgebraicGeometry.blowUp`.
-
-It is `DCAG.Blowup.exists_iso_relativeProj_reesSituation`, the comparison of the two
-glueings, composed with `DCAG.Blowup.reesSituationBlowUpIso`, the comparison of the
-situation's relative `Proj` with the blowup. Both are isomorphisms over the base, so the
-composite is too. -/
-public theorem exists_iso_relativeProj_reesSheafGradedAlgebra_blowUp :
+/-- The relative `Proj` of `reesSheafGradedAlgebra` is the blowup in `I`, over `X`. -/
+theorem exists_iso_relativeProj_reesSheafGradedAlgebra_blowUp :
     ∃ e : (DCAG.AlgebraicGeometry.RelativeProj.relativeProj
           (reesSheafGradedAlgebra I)).scheme ≅ AlgebraicGeometry.blowUp I,
       e.hom ≫ AlgebraicGeometry.blowUpToBase I =
@@ -222,28 +183,21 @@ public theorem exists_iso_relativeProj_reesSheafGradedAlgebra_blowUp :
 
 /-! ### Two inputs of Tag 0803 at the Rees algebra -/
 
-/-- **A power of a finite-type ideal sheaf is of finite type.** Over an affine open the ideal of
-`I ^ n` is the `n`-th power of the ideal of `I`, and a power of a finitely generated ideal is
-finitely generated. -/
-public theorem isFiniteType_pow (hI : I.IsFiniteType) (n : ℕ) : (I ^ n).IsFiniteType := fun U => by
+/-- The powers of an ideal sheaf of finite type are of finite type. -/
+theorem isFiniteType_pow (hI : I.IsFiniteType) (n : ℕ) : (I ^ n).IsFiniteType := fun U ↦ by
   rw [Scheme.IdealSheafData.ideal_pow]
   exact (hI U).pow
 
-/-- **The homogeneous pieces of the Rees algebra of a finite-type ideal sheaf are of finite
-type.** The degree-`n` piece is the ideal sheaf `I ^ n` read as a submodule of the structure
-sheaf, which is of finite type because `I ^ n` is. This is the hypothesis `hA` of
-[Stacks, Tag 0803] at the Rees algebra. -/
-public theorem isFiniteType_reesSheafGradedAlgebra_piece (hI : I.IsFiniteType) (n : ℕ) :
+/-- If `I` is of finite type, then so are the homogeneous parts of its Rees algebra. -/
+theorem isFiniteType_reesSheafGradedAlgebra_piece (hI : I.IsFiniteType) (n : ℕ) :
     SheafOfModules.IsFiniteType.{u, u, u} ((reesSheafGradedAlgebra I).piece (n : ℤ)) :=
   SheafOfModules.IsFiniteType.of_iso
     (DCAG.FiniteTypeIdealSheaf.isFiniteType_unitSubmodule (I ^ n) (isFiniteType_pow I hI n))
     (DCAG.ClosedSubscheme.unitSubmoduleIsoKernel (I ^ n))
 
-/-- **The structure morphism of the relative `Proj` of the Rees algebra is quasi-compact**, for a
-centre of finite type. This is the instance argument `[QuasiCompact (relativeProj A).toBase]` of
-[Stacks, Tag 0803] at the Rees algebra: the comparison with the blowup is an isomorphism over the
-base, and `DCAG.Blowup.quasiCompact_blowUpToBase` gives it for the blowup. -/
-public theorem quasiCompact_relativeProj_reesSheafGradedAlgebra_toBase (hI : I.IsFiniteType) :
+/-- If `I` is of finite type, then the relative `Proj` of its Rees algebra is quasi-compact over
+`X`. -/
+theorem quasiCompact_relativeProj_reesSheafGradedAlgebra_toBase (hI : I.IsFiniteType) :
     QuasiCompact (DCAG.AlgebraicGeometry.RelativeProj.relativeProj
       (reesSheafGradedAlgebra I)).toBase := by
   obtain ⟨e, he⟩ := exists_iso_relativeProj_reesSheafGradedAlgebra_blowUp I

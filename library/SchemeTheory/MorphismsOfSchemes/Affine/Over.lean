@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Affine/Over.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,24 +14,11 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Schemes affine over a base
 
-Affine schemes over a scheme `S` form a full subcategory of the category of schemes over `S`,
-and base change along a morphism `T ⟶ S` carries it into the corresponding subcategory over
-`T`. This file also records the structural map `g⁻¹ 𝒪_S ⟶ 𝒪_T` attached to a morphism of
-schemes.
-
 ## Main definitions
 
-* `AlgebraicGeometry.IsAffineHomOver` is the property of an object over `S` that its structure
-  morphism is affine.
-* `AlgebraicGeometry.AffineOver` is the category of schemes affine over `S`.
-* `AlgebraicGeometry.inverseImageStructureMap` is the structural map `g⁻¹ 𝒪_S ⟶ 𝒪_T`.
-
-## Implementation notes
-
-`inverseImageStructureMap` is the adjunct of the comorphism `g.c` under the
-pullback-pushforward adjunction on sheaves of commutative rings, so it needs no choice of a
-construction of inverse images. `affineBaseChange` is well defined because affineness of a
-morphism is stable under base change.
+* `AlgebraicGeometry.IsAffineHomOver`: the structure morphism of a scheme over `S` is affine.
+* `AlgebraicGeometry.AffineOver`: the category of schemes affine over `S`.
+* `AlgebraicGeometry.inverseImageStructureMap`: the map `g⁻¹ 𝒪_S ⟶ 𝒪_T` of a morphism `g : T ⟶ S`.
 
 ## References
 
@@ -52,8 +40,8 @@ abbrev IsAffineHomOver (S : Scheme.{u}) : ObjectProperty (Over S) :=
 /-- The category of schemes affine over `S`. -/
 abbrev AffineOver (S : Scheme.{u}) := (IsAffineHomOver S).FullSubcategory
 
-/-- The structural map `g⁻¹ 𝒪_S ⟶ 𝒪_T` associated to a scheme morphism
-`g : T ⟶ S`. -/
+/-- The map `g⁻¹ 𝒪_S ⟶ 𝒪_T` of a morphism of schemes `g : T ⟶ S`: the adjoint of
+`𝒪_S ⟶ g_* 𝒪_T`. -/
 noncomputable def inverseImageStructureMap {T S : Scheme.{u}} (g : T ⟶ S) :
     (TopCat.Sheaf.pullback CommRingCat g.base).obj S.sheaf ⟶ T.sheaf :=
   ((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat g.base).homEquiv

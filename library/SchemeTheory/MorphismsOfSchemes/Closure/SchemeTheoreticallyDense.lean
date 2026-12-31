@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Closure/SchemeTheoreticallyDense.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -41,7 +42,6 @@ source are equal.
 
 * [Stacks Project, Tag 01RB](https://stacks.math.columbia.edu/tag/01RB)
 * [Stacks Project, Tag 01RD](https://stacks.math.columbia.edu/tag/01RD)
-* [Stacks Project, Tag 01RF](https://stacks.math.columbia.edu/tag/01RF)
 * [Stacks Project, Tag 01RH](https://stacks.math.columbia.edu/tag/01RH)
 -/
 
@@ -91,8 +91,7 @@ end Scheme.Opens
 /-- Let `X`, `Y` be schemes over `S` and let `f, g : X ⟶ Y` be morphisms over `S` which agree
 after restriction to an open subscheme `U ⊆ X`. If the scheme-theoretic closure of `U` in `X` is
 `X`, that is, `U.ι` is scheme-theoretically dominant, and `Y ⟶ S` is separated, then `f = g`. -/
-@[stacks 01RH "hypothesis: the scheme-theoretic closure of `U` in `X` is `X`, i.e. `U.ι` is \
-scheme-theoretically dominant"]
+@[stacks 01RH "scheme-theoretically dominant opens"]
 theorem eq_of_isSchemeTheoreticallyDominant_ι {S : Scheme.{u}} {X Y : Over S}
     (f g : X ⟶ Y) (U : X.left.Opens) [IsSchemeTheoreticallyDominant U.ι]
     [IsSeparated Y.hom] (hfg : U.ι ≫ f.left = U.ι ≫ g.left) :

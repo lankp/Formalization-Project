@@ -8,15 +8,10 @@ module
 
 public import Mathlib.CategoryTheory.Linear.Yoneda
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
 public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
 public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DepthCoheight
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.GoodElement
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DimensionDrop
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.RegularSequenceExtension
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayCriterion
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DepthFromExt
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
@@ -24,6 +19,7 @@ public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomDuality.ExtCompari
 public import Preliminaries.MoreOnAlgebra.Dualizing.DualizingDerivedHom
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ExtCompletionComparison
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Normalized
+public import Preliminaries.DerivedCategories.Elementary
 
 /-!
 # Duality on Cohen--Macaulay modules of fixed depth

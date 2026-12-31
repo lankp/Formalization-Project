@@ -2,59 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FlatBaseChangeCohomology/Pasting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackStalkMateComp
+public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 public import SchemeTheory.CohomologyOfSchemes.AffineBaseChange.BaseChange
 
 /-!
-# Pasting base-change squares along the base
+# Base change morphisms and composition of the bases
 
-For a commutative square of schemes
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-the canonical base-change morphism `g^* f_* ⟶ f'_* (g')^*` of sheaves of modules is
-`DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans`, the mate of the identification
-of the two composite direct images around the square.  This file proves that these morphisms
-*paste along the base*: given a second square stacked to the left,
-```
-X'' --h'--> X' --g'--> X
-|f''        |f'        |f
-S'' --h-->  S'  --g--> S
-```
-the base-change morphism of the outer rectangle is the vertical composite of the two
-base-change morphisms, transported along the canonical identifications
-`AlgebraicGeometry.Scheme.Modules.pullbackComp` of an inverse image along a composite with the
-composite of the inverse images.
+A commutative square `f ∘ g' = g ∘ f'` of schemes has a base change morphism `g^* f_* ⟶ f'_* (g')^*`
+of functors on modules. If a second square stands to the left of the first, then the morphism of the
+outer rectangle is the composite of the two.
 
 ## Main definitions
 
-* `baseChangeSquare`: the base-change morphism `baseChangeNatTrans` of a commutative square,
-  as a `CategoryTheory.TwoSquare`.
-* `pushforwardSquare`: the identification `pushforwardSquareIso` of the two composite direct
-  images around a commutative square, as a `CategoryTheory.TwoSquare`.
+* `baseChangeSquare`, `pushforwardSquare`: the base change morphism and the isomorphism of direct
+  images, as squares of functors.
 
 ## Main results
 
-* `pasteBase`: the outer rectangle obtained by stacking two commutative squares along the base
-  commutes.
-* `mateEquiv_baseChangeSquare`: the base-change square is the mate of the direct-image square.
-* `pushforwardSquare_pasteBase`: the direct-image square of the outer rectangle is the
-  horizontal composite of the two direct-image squares, whiskered by `pushforwardComp`.
-* `baseChangeSquare_pasteBase`: the base-change morphism of the outer rectangle is the vertical
-  composite of the two base-change morphisms, whiskered by the two `pullbackComp`
-  identifications.
+* `mateEquiv_baseChangeSquare`: the two squares correspond under adjunction.
+* `baseChangeSquare_pasteBase`: the composite for two squares.
 
 ## References
 
-* [Stacks Project, Tag 02KG](https://stacks.math.columbia.edu/tag/02KG)
-* [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
-* [Stacks Project, Tag 0F6X](https://stacks.math.columbia.edu/tag/0F6X)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 02N7
 -/
 
 @[expose] public section
@@ -72,44 +47,41 @@ variable {X X' X'' S S' S'' : Scheme.{u}}
   {f : X ⟶ S} {f' : X' ⟶ S'} {f'' : X'' ⟶ S''}
   {g : S' ⟶ S} {g' : X' ⟶ X} {h : S'' ⟶ S'} {h' : X'' ⟶ X'}
 
-/-- The base-change morphism `g^* f_* ⟶ f'_* (g')^*` of a commutative square, packaged as a
-`CategoryTheory.TwoSquare`. -/
+/-- The base change morphism `g^* f_* ⟶ f'_* (g')^*` of a commutative square, as a square of
+functors. -/
 noncomputable def baseChangeSquare (w : g' ≫ f = f' ≫ g) :
     TwoSquare (Scheme.Modules.pushforward f) (Scheme.Modules.pullback g')
       (Scheme.Modules.pullback g) (Scheme.Modules.pushforward f') :=
   TwoSquare.mk _ _ _ _ (AffinePushforward.baseChangeNatTrans w)
 
-/-- The natural transformation underlying `baseChangeSquare w` is the base-change morphism
-`AffinePushforward.baseChangeNatTrans w`. -/
+/-- The square of the base change morphism is the base change morphism. -/
 @[simp]
 theorem natTrans_baseChangeSquare (w : g' ≫ f = f' ≫ g) :
     baseChangeSquare w = AffinePushforward.baseChangeNatTrans w :=
   rfl
 
-/-- The identification `g'_* ∘ f_* ≅ f'_* ∘ g_*` of the two composite direct images around a
-commutative square, packaged as a `CategoryTheory.TwoSquare`. -/
+/-- The isomorphism `f_* g'_* ≅ g_* f'_*` of a commutative square, as a square of functors. -/
 noncomputable def pushforwardSquare (w : g' ≫ f = f' ≫ g) :
     TwoSquare (Scheme.Modules.pushforward g') (Scheme.Modules.pushforward f')
       (Scheme.Modules.pushforward f) (Scheme.Modules.pushforward g) :=
   TwoSquare.mk _ _ _ _ (AffinePushforward.pushforwardSquareIso w).hom
 
-/-- The base-change square is the mate of the direct-image square. -/
+/-- The square of the base change morphism is the mate of the square of direct images. -/
 theorem mateEquiv_baseChangeSquare (w : g' ≫ f = f' ≫ g) :
     (mateEquiv (Scheme.Modules.pullbackPushforwardAdjunction g')
       (Scheme.Modules.pullbackPushforwardAdjunction g)) (baseChangeSquare w) =
       pushforwardSquare w :=
   Equiv.apply_symm_apply _ _
 
-/-- Stacking two commutative squares along the base: the outer rectangle commutes. -/
+/-- The outer rectangle of two commutative squares side by side commutes. -/
 theorem pasteBase (w₁ : g' ≫ f = f' ≫ g) (w₂ : h' ≫ f' = f'' ≫ h) :
     (h' ≫ g') ≫ f = f'' ≫ (h ≫ g) := by
   rw [Category.assoc, w₁, ← Category.assoc, w₂, Category.assoc]
 
 /-! ### The pasting law -/
 
-/-- The pasting law for base-change squares, stated with the composite adjunctions: the mate of
-the vertical composite of the two base-change squares is the horizontal composite of the two
-direct-image squares. -/
+/-- The mate of the composite of two base change squares is the composite of the two squares of
+direct images. -/
 theorem mateEquiv_vComp_baseChangeSquare (w₁ : g' ≫ f = f' ≫ g) (w₂ : h' ≫ f' = f'' ≫ h) :
     (mateEquiv
         ((Scheme.Modules.pullbackPushforwardAdjunction g').comp
@@ -120,7 +92,8 @@ theorem mateEquiv_vComp_baseChangeSquare (w₁ : g' ≫ f = f' ≫ g) (w₂ : h'
       TwoSquare.hComp (pushforwardSquare w₂) (pushforwardSquare w₁) := by
   rw [CategoryTheory.mateEquiv_hcomp, mateEquiv_baseChangeSquare, mateEquiv_baseChangeSquare]
 
-/-- The direct-image square of the outer rectangle, in terms of the two direct-image squares. -/
+/-- The square of direct images of the outer rectangle is the composite of those of the two squares.
+-/
 theorem pushforwardSquare_pasteBase (w₁ : g' ≫ f = f' ≫ g) (w₂ : h' ≫ f' = f'' ≫ h) :
     pushforwardSquare (pasteBase w₁ w₂) =
       ((TwoSquare.hComp (pushforwardSquare w₂) (pushforwardSquare w₁)).whiskerTop
@@ -137,12 +110,9 @@ theorem pushforwardSquare_pasteBase (w₁ : g' ≫ f = f' ≫ g) (w₂ : h' ≫ 
     Scheme.Modules.pushforward_obj_presheaf_map, AddCommGrpCat.hom_comp]
   congr 1
   rw [← AddCommGrpCat.hom_comp, ← Functor.map_comp]
-  exact congrArg (fun t => AddCommGrpCat.Hom.hom (M.presheaf.map t)) (Subsingleton.elim _ _)
+  exact congrArg (fun t ↦ AddCommGrpCat.Hom.hom (M.presheaf.map t)) (Subsingleton.elim _ _)
 
-/-- **The base-change morphisms paste along the base.**  For two commutative squares stacked
-along the base, the base-change morphism of the outer rectangle is the vertical composite of
-the two base-change morphisms, whiskered by the canonical identifications of an inverse image
-along a composite with the composite of the inverse images. -/
+/-- The base change morphism of the outer rectangle is the composite of those of the two squares. -/
 theorem baseChangeSquare_pasteBase (w₁ : g' ≫ f = f' ≫ g) (w₂ : h' ≫ f' = f'' ≫ h) :
     baseChangeSquare (pasteBase w₁ w₂) =
       ((TwoSquare.vComp (baseChangeSquare w₁) (baseChangeSquare w₂)).whiskerLeft
@@ -167,5 +137,3 @@ theorem baseChangeSquare_pasteBase (w₁ : g' ≫ f = f' ≫ g) (w₂ : h' ≫ f
   exact pushforwardSquare_pasteBase w₁ w₂
 
 end DCAG.AlgebraicGeometry.FlatBaseChangeCohomology
-
-end

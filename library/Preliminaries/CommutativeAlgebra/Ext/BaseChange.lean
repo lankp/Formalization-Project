@@ -2,95 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ext/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Descent
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.CategoryTheory.Preadditive.LeftExact
 public import Mathlib.Algebra.Category.ModuleCat.Ext.DimensionShifting
 public import Mathlib.Algebra.FiveLemma
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
 public import Mathlib.Algebra.Module.StablyFree.Basic
-public import Mathlib.CategoryTheory.Limits.Shapes.Countable
-public import Preliminaries.CommutativeAlgebra.Tor.TorOneBaseChange
+public import Mathlib.CategoryTheory.Preadditive.Projective.Preserves
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.IndependentUniverses
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Flat base change for Ext
 
-Fix a flat ring homomorphism `φ : R → R'` of commutative rings, let `M` be an `R`-module and
-`N'` an `R'`-module. For every `i ≥ 0` there is a natural comparison map
-  `c^i : Ext^i_{R'}(M ⊗_R R', N') → Ext^i_R(M, N')`,
-where on the right `N'` is viewed as an `R`-module by restriction of scalars along `φ`. The
-theorem (Stacks tag 087N) is that `c^i` is an isomorphism of abelian groups for every
-`i ≥ 0`.
+Let `R → R'` be a flat ring map, `M` an `R`-module and `N'` an `R'`-module.
 
-Restriction of scalars is `ModuleCat.restrictScalars f : ModuleCat R' ⥤ ModuleCat R` and
-extension of scalars is `ModuleCat.extendScalars f : ModuleCat R ⥤ ModuleCat R'`, left
-adjoint to it; the adjunction (Stacks 05DQ) is `ModuleCat.extendRestrictScalarsAdj`. The Ext
-functors are `CategoryTheory.Abelian.Ext X Y i`, the derived functors of Hom, defined for any
-abelian category with `HasExt`. The comparison map `c^i` is induced by the adjunction, and in
-degree `0` it is the adjunction isomorphism `Hom_{R'}(M ⊗_R R', N') ≅ Hom_R(M, N')`. Note that
-`restrictScalars f` is exact, being both a left and a right adjoint, hence acts on `Ext` via
-`Functor.mapExtAddHom`.
+## Main definitions
 
-## Universes
+* `extendScalarsExtComparison`: the map `Ext^i_{R'}(M ⊗_R R', N') → Ext^i_R(M, N')`.
 
-The comparison map `extendScalarsExtComparison` and Stacks 087N,
-`extendScalarsExtComparison_bijective`, are stated for rings `R : Type uR` and `R' : Type uS` in
-independent universes, with both module categories `ModuleCat.{max uS v}` for an arbitrary `v`
-and `R` assumed `Small.{max uS v}`.
-These are the constraints Mathlib's API imposes:
-* `ModuleCat.extendScalars f` sends `ModuleCat.{w} R` to `ModuleCat.{max w uS} R'`, so for the
-  adjunction with `restrictScalars f` to relate modules of one size `w` on both sides, `w` must
-  be at least `uS`; that is the form `w = max uS v`.
-* `Ext` in `ModuleCat.{w} A`, and the projective presentations the dimension shift uses, come from
-  enough projectives, which Mathlib provides under `Small.{w} A`. For `A = R'` and `w = max uS v`
-  this holds automatically; for `A = R` it is the hypothesis `Small.{max uS v} R`, which is
-  automatic when `w` is at least `uR` (e.g. `v = max uR v'`).
-In particular the statement covers every pair of rings, with modules in any universe large
-enough to contain both rings. The declarations `extFlatBaseChangeComparison` and
-`flat_base_change_ext` are the instances of these with all universes `0`.
+## Main results
+
+* `extendScalarsExtComparison_bijective`: this map is an isomorphism.
 
 ## Implementation notes
 
-The dimension-shifting step is proved once for an arbitrary adjunction `L ⊣ G` between abelian
-categories with `G` exact and `L` exact and preserving projectives (`adjExtComparison`), and then
-applied to `ModuleCat.extendRestrictScalarsAdj f`; working abstractly keeps the elaboration of
-the five-lemma step independent of how Mathlib builds `Ext` in module categories.
+The rings lie in universes `uR` and `uS`, and the modules in `ModuleCat.{max uS v}`, as
+`ModuleCat.extendScalars` needs it; `Small.{max uS v} R` gives enough projectives. The induction on
+`i` is done for an adjunction of exact functors between abelian categories (`adjExtComparison`).
+
+## References
+
+* [Stacks Project, Tag 087N](https://stacks.math.columbia.edu/tag/087N)
 -/
 
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Abelian
 
-/-- The functor `ModuleCat.restrictScalars f` preserves finite colimits, being a left adjoint
-to `coextendScalars f`. -/
-@[ega "III 7.1.3" "partial", sga "4 IV 11.1.6" "special case"]
-instance restrictScalars_preservesFiniteColimits
-    {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) :
-    Limits.PreservesFiniteColimits (ModuleCat.restrictScalars f) :=
-  have : Limits.PreservesColimitsOfSize.{0, 0} (ModuleCat.restrictScalars f) :=
-    (ModuleCat.restrictCoextendScalarsAdj f).leftAdjoint_preservesColimits
-  Limits.PreservesColimitsOfSize.preservesFiniteColimits _
-
 section Universes
 
 universe uR uS v
 
-/-- The natural comparison map `c^i`, for rings and modules in arbitrary universes:
-`Ext^i_{R'}(M ⊗_R R', N') → Ext^i_R(M, N')`.
-
-It is the composite of the functorial action of the exact functor
-`restrictScalars f` on `Ext`
-(`Ext^i_{R'}(M ⊗_R R', N') → Ext^i_R(restrictScalars (M ⊗_R R'), restrictScalars N')`)
-with precomposition by the degree-0 class of the unit of the
-extension/restriction adjunction
-`η_M : M ⟶ restrictScalars (M ⊗_R R')`.
-In degree `i = 0` this reduces to the adjunction isomorphism
-`Hom_{R'}(M ⊗_R R', N') ≅ Hom_R(M, N')`. -/
+/-- The map `Ext^i_{R'}(M ⊗_R R', N') → Ext^i_R(M, N')`: restriction of scalars, followed by
+composition with `M → M ⊗_R R'`. -/
 noncomputable def extendScalarsExtComparison {R : Type uR} {R' : Type uS}
     [CommRing R] [CommRing R'] [Small.{max uS v} R]
     (f : R →+* R') (M : ModuleCat.{max uS v} R) (N' : ModuleCat.{max uS v} R') (i : ℕ) :
@@ -100,8 +61,7 @@ noncomputable def extendScalarsExtComparison {R : Type uR} {R' : Type uS}
       ((ModuleCat.restrictScalars f).obj N') (zero_add i)).comp
     ((ModuleCat.restrictScalars f).mapExtAddHom ((ModuleCat.extendScalars f).obj M) N' i)
 
-/-- **The comparison map is bijective in degree `0`.** Under `Ext.homEquiv₀`, the map
-`extendScalarsExtComparison f M N' 0` is the adjunction bijection
+/-- Under `Ext.homEquiv₀`, the map `extendScalarsExtComparison f M N' 0` is the adjunction bijection
 `(ModuleCat.extendRestrictScalarsAdj.{v, uR, uS} f).homEquiv M N'`. -/
 theorem extendScalarsExtComparison_zero_bijective {R : Type uR} {R' : Type uS}
     [CommRing R] [CommRing R'] [Small.{max uS v} R]
@@ -158,6 +118,34 @@ private theorem adjExtComparison_apply (X : C) (Y : D) (k : ℕ) (y : Ext.{w} (L
       (G.mapExtAddHom (L.obj X) Y k y) = _
   rw [Ext.precomp, Ext.bilinearComp_apply_apply, Functor.mapExtAddHom_apply]
 
+/-- `adjExtComparison` commutes with composition with a morphism `f`. -/
+private theorem adjExtComparison_mk₀_comp {X X' : C} (f : X ⟶ X') (Y : D) (n : ℕ)
+    (x : Ext.{w} (L.obj X') Y n) :
+    (Ext.mk₀ f).comp (adjExtComparison adj X' Y n x) (zero_add n) =
+      adjExtComparison adj X Y n ((Ext.mk₀ (L.map f)).comp x (zero_add n)) := by
+  have hnat := adj.unit.naturality f
+  simp only [Functor.comp_map, Functor.id_obj, Functor.id_map] at hnat
+  rw [adjExtComparison_apply, adjExtComparison_apply, Ext.mapExactFunctor_comp,
+    Ext.mapExactFunctor_mk₀, ← Ext.comp_assoc (Ext.mk₀ f) _ _ (zero_add 0) (zero_add n) (by lia),
+    ← Ext.comp_assoc (Ext.mk₀ (adj.unit.app X)) _ _ (zero_add 0) (zero_add n) (by lia),
+    Ext.mk₀_comp_mk₀, Ext.mk₀_comp_mk₀, hnat]
+
+/-- `adjExtComparison` commutes with composition with the class of a short exact sequence. -/
+private theorem adjExtComparison_extClass_comp [L.Additive] {S : ShortComplex C} (hS : S.ShortExact)
+    (hLS : (S.map L).ShortExact) (Y : D) (n : ℕ) (x : Ext.{w} (L.obj S.X₁) Y n) :
+    hS.extClass.comp (adjExtComparison adj S.X₁ Y n x) (add_comm 1 n) =
+      adjExtComparison adj S.X₃ Y (n + 1) (hLS.extClass.comp x (add_comm 1 n)) := by
+  rw [adjExtComparison_apply, adjExtComparison_apply, Ext.mapExactFunctor_comp,
+    Ext.mapExactFunctor_extClass,
+    ← Ext.comp_assoc (Ext.mk₀ (adj.unit.app S.X₃))
+      ((ShortComplex.ShortExact.map_of_exact hLS G).extClass)
+      (Ext.mapExactFunctor G x) (zero_add 1) (add_comm 1 n) (by lia),
+    ← Ext.comp_assoc hS.extClass (Ext.mk₀ (adj.unit.app S.X₁))
+      (Ext.mapExactFunctor G x) (add_zero 1) (zero_add n) (by lia)]
+  congr 1
+  exact hS.extClass_naturality (ShortComplex.ShortExact.map_of_exact hLS G)
+    (S.mapNatTrans adj.unit)
+
 /-- The dimension-shifting step for `adjExtComparison`. -/
 private theorem adjExtComparison_bijective_succ
     [L.Additive] [Limits.PreservesFiniteLimits L] [Limits.PreservesFiniteColimits L]
@@ -181,34 +169,15 @@ private theorem adjExtComparison_bijective_succ
     (fun y₃ ↦ Ext.contravariant_sequence_exact₃ hS _ y₃ (Ext.eq_zero_of_projective _)
       (add_comm 1 n))
   · ext x
-    have hnat := adj.unit.naturality S.f
-    simp only [Functor.comp_map, Functor.id_obj, Functor.id_map] at hnat
-    change (Ext.mk₀ S.f).comp (adjExtComparison adj S.X₂ Y n x) (zero_add n) =
-      adjExtComparison adj S.X₁ Y n ((Ext.mk₀ (L.map S.f)).comp x (zero_add n))
-    rw [adjExtComparison_apply, adjExtComparison_apply, Ext.mapExactFunctor_comp,
-      Ext.mapExactFunctor_mk₀,
-      ← Ext.comp_assoc (Ext.mk₀ S.f) _ _ (zero_add 0) (zero_add n) (by omega),
-      ← Ext.comp_assoc (Ext.mk₀ (adj.unit.app S.X₁)) _ _ (zero_add 0) (zero_add n) (by omega),
-      Ext.mk₀_comp_mk₀, Ext.mk₀_comp_mk₀, hnat]
+    exact adjExtComparison_mk₀_comp adj S.f Y n x
   · ext x
-    change hS.extClass.comp (adjExtComparison adj S.X₁ Y n x) (add_comm 1 n) =
-      adjExtComparison adj S.X₃ Y (n + 1) (hLS.extClass.comp x (add_comm 1 n))
-    rw [adjExtComparison_apply, adjExtComparison_apply, Ext.mapExactFunctor_comp,
-      Ext.mapExactFunctor_extClass,
-      ← Ext.comp_assoc (Ext.mk₀ (adj.unit.app S.X₃))
-        ((ShortComplex.ShortExact.map_of_exact hLS G).extClass)
-        (Ext.mapExactFunctor G x) (zero_add 1) (add_comm 1 n) (by omega),
-      ← Ext.comp_assoc hS.extClass (Ext.mk₀ (adj.unit.app S.X₁))
-        (Ext.mapExactFunctor G x) (add_zero 1) (zero_add n) (by omega)]
-    congr 1
-    exact hS.extClass_naturality (ShortComplex.ShortExact.map_of_exact hLS G)
-      (S.mapNatTrans adj.unit)
+    exact adjExtComparison_extClass_comp adj hS hLS Y n x
 
 end Adjunction
 
-/-- **The dimension-shifting step.** Let `S : 0 → K → P → M → 0` be short exact in `ModuleCat R`
-with `P` projective, and let `f` be flat. If the comparison maps for `K` and `P` in degree `n` are
-bijective, then the comparison map for `M` in degree `n + 1` is bijective. -/
+/-- Let `S : 0 → K → P → M → 0` be short exact in `ModuleCat R` with `P` projective, and let `f` be
+flat. If the comparison maps for `K` and `P` in degree `n` are bijective, then the comparison map
+for `M` in degree `n + 1` is bijective. -/
 private theorem extendScalarsExtComparison_succ_bijective {R : Type uR} {R' : Type uS}
     [CommRing R] [CommRing R'] [Small.{max uS v} R] (f : R →+* R') (hf : f.Flat)
     (S : ShortComplex (ModuleCat.{max uS v} R)) (hS : S.ShortExact) [Projective S.X₂]
@@ -226,17 +195,8 @@ private theorem extendScalarsExtComparison_succ_bijective {R : Type uR} {R' : Ty
   exact adjExtComparison_bijective_succ (ModuleCat.extendRestrictScalarsAdj.{v, uR, uS} f)
     S hS N' n h₂ h₁
 
-/-- **Flat base change for Ext.**
-For a flat ring map `f : R → R'`, an `R`-module `M`, an `R'`-module `N'`, and
-each `i ≥ 0`, the comparison map `c^i` of `extendScalarsExtComparison` is an
-isomorphism of abelian groups (here phrased as bijectivity of the underlying
-group homomorphism).
-
-The rings are arbitrary, in independent universes `uR` and `uS`; the modules live in
-`ModuleCat.{max uS v}` for any `v`, and `R` is assumed `Small.{max uS v}`, which holds whenever
-the module universe contains `R`. These are the constraints under which Mathlib's
-scalar-extension adjunction relates module categories of one size and provides `Ext` with enough
-projectives; see the module docstring. -/
+/-- Let `R → R'` be flat, `M` an `R`-module and `N'` an `R'`-module. Then
+`Ext^i_{R'}(M ⊗_R R', N') → Ext^i_R(M, N')` is an isomorphism for all `i`. -/
 @[stacks 087N]
 theorem extendScalarsExtComparison_bijective {R : Type uR} {R' : Type uS}
     [CommRing R] [CommRing R'] [Small.{max uS v} R]

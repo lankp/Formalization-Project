@@ -6,10 +6,10 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.DividedPowerAlgebra.TateResolution.GradeHomologySequence
-public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.EvenPolynomial
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.EvenVariable
 public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.ExistsUnique
-public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.OddExtensionLeibniz
-public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.OddExtensionUnique
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.OddVariable
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.SignRule
 public import Preliminaries.Tags.Attribute
 
 /-!

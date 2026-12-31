@@ -5,9 +5,12 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Functions
+public import Preliminaries.CommutativeAlgebra.Localization.Glueing.IdealPowerTorsion
+public import Preliminaries.MoreOnAlgebra.IPowerTorsion.Resolution
 public import Preliminaries.MoreOnAlgebra.DerivedTensorProduct.DerivedCounitComplex
 public import Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.RetractBaseChange
-public import Preliminaries.MoreOnAlgebra.Tor.FlatExtendRestrictCounitComplex
+public import Preliminaries.MoreOnAlgebra.Tor.FlatDerivedExtensionScalars
 
 /-!
 # The unit of derived extension of scalars at a ring in degree zero

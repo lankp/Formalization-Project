@@ -2,48 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Meromorphic/MeromorphicSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Homology.Homotopy
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.Grp.AB
+public import Preliminaries.ModulesOnSites.Sheaf.ChangeOfRingsSheafification
 public import SchemeTheory.Divisors.Meromorphic.RegularSections
 public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
-public import Preliminaries.ModulesOnSites.Sheaf.ChangeOfRingsSheafification
-public import Preliminaries.ModulesOnSites.DifferentialsComparisonMap
 
 /-!
 # Meromorphic sections of a sheaf of modules
 
-Let `O` be a sheaf of commutative rings on a topological space and let `K` be its sheaf of
-total quotient rings. A sheaf of `O`-modules `F` extends by scalars along the canonical
-morphism `O ⟶ K` to a sheaf of `K`-modules, the sheaf `K_X(F)` of meromorphic sections of `F`.
-Its global sections are the *meromorphic sections* of `F`. Such a section is *regular* when
-multiplication by it embeds `K` into `K_X(F)`.
-
 ## Main definitions
 
-* `AlgebraicGeometry.meromorphicSectionSheaf`: the sheaf `K_X(F)` of meromorphic sections of a
-  sheaf of modules `F`, obtained from `F` by extension of scalars along the canonical morphism
-  to the sheaf of total quotient rings.
-* `AlgebraicGeometry.MeromorphicSection`: a meromorphic section of `F`, that is, a global
-  section of `K_X(F)`.
-* `AlgebraicGeometry.IsRegularMeromorphicSection`: regularity of a meromorphic section.
-
-## Implementation notes
-
-The sheaf `K_X(F)` is defined as `F ⊗_{𝒪_X} K_X`, the extension of scalars of `F` along `O ⟶ K`,
-constructed sectionwise and then sheafified. Only the sheaf of rings enters, so `O` is an arbitrary
-sheaf of commutative rings on a space rather than a sheaf of local rings.
-
-Module carriers may lie in any universe at least as large as the universe of the space and of its
-rings; sheafification into such a universe is obtained from an equivalent small category of opens.
-
-In the equal-universe case, `SheafOfModules.unitHomEquiv` gives the morphism `K ⟶ K_X(F)` induced
-by a meromorphic section, and the section is regular when this morphism is a monomorphism
-(`AlgebraicGeometry.IsRegularSection`), which is the injectivity in the source. Regularity is
-defined for an arbitrary sheaf of modules, with no invertibility hypothesis.
+* `AlgebraicGeometry.meromorphicSectionSheaf`: the sheaf `K_X(F)` of meromorphic sections of `F`,
+  the extension of scalars to the sheaf of meromorphic functions.
+* `AlgebraicGeometry.MeromorphicSection`: a global section of `K_X(F)`.
+* `AlgebraicGeometry.IsRegularMeromorphicSection`: a meromorphic section by which multiplication is
+  injective.
 
 ## References
 

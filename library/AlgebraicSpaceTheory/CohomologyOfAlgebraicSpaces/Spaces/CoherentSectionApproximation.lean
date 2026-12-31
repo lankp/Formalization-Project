@@ -2,53 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CoherentSectionApproximation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
-public import Preliminaries.ModulesOnSites.Sheaf.SubmoduleKer
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineChartSurjectivityFromDescent
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineHigherPushforwardVanishing
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentChartSectionsFinite
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentFiniteProduct
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentNoetherian
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSubquotientNoetherian
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ConditionComparisons
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.AffineHomEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IntegralFinite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealCartesian
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardQcqs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRepresentability
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSpacePresentedSections
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentFiniteProduct
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSubquotientNoetherian
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ConditionComparisons
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteDirectImageChartSections
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteDirectImageCoherence
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.HigherPushforwardQuasicoherentReduction
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardQcqs
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseSchematicLocusEquivalence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullback
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsUnconditional
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardExactSequence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChangeAdjunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartEquivalenceClosure
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackCompCoherence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafPullbackUnitSections
+public import Preliminaries.DividedPowerAlgebra.Crystalline.BigSite.TrivialDividedPowers
+public import Preliminaries.SheavesOfModules.InvertiblePullbackFlat.SectionGenerator
+public import Preliminaries.SheavesOfModules.PicardGroup.Descent
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import SchemeTheory.Divisors.NormAmple.Nonvanishing
+public import SchemeTheory.Divisors.NormInvertible.Cocycle
 
 /-!
-# Coherent submodules through a section of a quasi-coherent module
-
-Let `X` be a Noetherian algebraic space over a scheme `S` and let `𝓟` be a quasi-coherent
-`𝒪_X`-module.  Every section of `𝓟` over an étale chart `V` of `X` with quasi-compact underlying
-scheme lies in a coherent `𝒪_X`-submodule of `𝓟`. For a surjective étale chart `j : U → X`
-with `U` affine, that submodule is `𝓖 = Ker(𝓟 → j_*j^*𝓟 → j_*(j^*𝓟/𝓗))`, where `𝓗 ⊆ j^*𝓟`
-is generated by finitely many sections of `𝓟` over `U`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isCoherent_of_isCoherent_etaleModulePullback_chartToSpace`: a
-  quasi-coherent module on a locally Noetherian space is coherent as soon as its restriction to
-  one surjective étale chart is.
+# Coherence is local on a surjective chart
 
 ## References
 
-* [Stacks Project, Tag 07UV](https://stacks.math.columbia.edu/tag/07UV)
-* [Stacks Project, Tag 07TU](https://stacks.math.columbia.edu/tag/07TU)
-* [Stacks Project, Tag 03M9](https://stacks.math.columbia.edu/tag/03M9)
 * [Stacks Project, Tag 07UB](https://stacks.math.columbia.edu/tag/07UB)
 -/
 
@@ -61,16 +53,16 @@ universe u m
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
+    (X : AlgebraicSpaces B S hS)
 
-/-! ### Finiteness from a covering family, and finite affine refinements of covering sieves -/
+/-! ### Finiteness on a covering -/
 
 section ChartCovers
 
 variable (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-/-- **A module cartesian on affine charts whose sections over the members of a covering family
-of affine étale charts form finite modules is of finite type on the small étale site.** -/
+/-- A module that is cartesian on affine charts is of finite type if its sections over the members
+of a covering by affine charts are finite modules. -/
 theorem isFiniteType_of_coversTop_of_moduleFinite (M : Modules.{u, m} B S hS F hF)
     (hMcart : IsCartesianOnAffineCharts M) {ι : Type (u + 1)} (A : ι → SmallEtale B S hS F)
     (hA : (smallEtaleRingedSite B S hS F hF).J.CoversTop A)
@@ -113,13 +105,13 @@ theorem isFiniteType_of_coversTop_of_moduleFinite (M : Modules.{u, m} B S hS F h
 
 end ChartCovers
 
-/-! ### Coherence is detected on one surjective chart -/
+/-! ### Coherence on a surjective chart -/
 
-/-- **The affine charts of the chart space of a surjective étale chart `U → X` cover `X`.** -/
+/-- If the chart `U ⟶ X` is surjective, then the affine charts of `U` cover `X`. -/
 theorem coversTop_postcomp_affineCharts (U : SmallEtale B S hS X.1)
     (hsurj : IsSurjective B S hS U.1.hom) :
     (SmallEtale.topology B S hS X.1).CoversTop
-      (fun A : {A : SmallEtale B S hS (chartSpace B S hS X U).1 // IsAffine (chartScheme A)} =>
+      (fun A : {A : SmallEtale B S hS (chartSpace B S hS X U).1 // IsAffine (chartScheme A)} ↦
         (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U)).obj A.1) := by
   intro W
@@ -133,18 +125,18 @@ theorem coversTop_postcomp_affineCharts (U : SmallEtale B S hS X.1)
     (Over.forget U).mapIso (E.counitIso.app (Over.mk a))
   obtain ⟨I, Yj, aj, haff, -, hpre⟩ :=
     SmallEtale.exists_affine_etale_ofArrows B S hS (chartSpace B S hS X U).1 T
-  have hcov : Sieve.ofArrows (fun j => (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
+  have hcov : Sieve.ofArrows (fun j ↦ (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
       (isEtale_chartToSpace B S hS X U)).obj (Yj j))
-      (fun j => (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
+      (fun j ↦ (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
         (isEtale_chartToSpace B S hS X U)).map (aj j)) ∈
       SmallEtale.topology B S hS X.1 _ :=
     SmallEtale.ofArrows_mem_topology B S hS X.1 _ _ hpre
-  have hle : Sieve.ofArrows (fun j => (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
+  have hle : Sieve.ofArrows (fun j ↦ (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
       (isEtale_chartToSpace B S hS X U)).obj (Yj j))
-      (fun j => (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
+      (fun j ↦ (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
         (isEtale_chartToSpace B S hS X U)).map (aj j)) ≤
       (Sieve.ofObjects (fun A : {A : SmallEtale B S hS (chartSpace B S hS X U).1 //
-        IsAffine (chartScheme A)} => (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
+        IsAffine (chartScheme A)} ↦ (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U)).obj A.1) W).pullback (e.hom ≫ g) := by
     intro Z' h hh
     obtain ⟨j, k, rfl⟩ := Sieve.ofArrows.exists hh
@@ -153,10 +145,10 @@ theorem coversTop_postcomp_affineCharts (U : SmallEtale B S hS X.1)
     ((SmallEtale.topology B S hS X.1).superset_covering hle hcov)
   rwa [← Sieve.pullback_comp, Iso.inv_hom_id_assoc] at this
 
-/-- **A quasi-coherent module on a locally Noetherian algebraic space is coherent as soon as its
-restriction to one surjective étale chart is.** -/
+/-- On a locally Noetherian algebraic space, a quasi-coherent module is coherent if its restriction
+to some surjective chart is. -/
 theorem isCoherent_of_isCoherent_etaleModulePullback_chartToSpace
-    [Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    [Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))]
     (U : SmallEtale B S hS X.1) (hsurj : IsSurjective B S hS U.1.hom)
     (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
     (h : IsCoherent B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2
@@ -166,9 +158,7 @@ theorem isCoherent_of_isCoherent_etaleModulePullback_chartToSpace
   (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X.1 X.2 M).2
     ⟨hM, isFiniteType_of_coversTop_of_moduleFinite B S hS X.1 X.2 M
       (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 M hM) _
-      (coversTop_postcomp_affineCharts B S hS X U hsurj) (fun A => A.2)
-      (fun A => moduleFinite_sections_of_isCoherent B S hS _ _ _ h A.2)⟩
+      (coversTop_postcomp_affineCharts B S hS X U hsurj) (fun A ↦ A.2)
+      (fun A ↦ moduleFinite_sections_of_isCoherent B S hS _ _ _ h A.2)⟩
 
 end AlgebraicGeometry.Space
-
-end

@@ -2,54 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ideal/WeaklyAssociatedPrime/TensorFibreFiniteType.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Localization.Away.Basic
-public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Composition
-public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocusNoetherian
+public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Defs
 public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.WeaklyAssociated
-public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.FlatTensorProduct
 public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Functoriality
-public import SchemeTheory.MorphismsOfSchemes.Flat.StalkFinitePresentationAffine
 
 /-!
-# Weakly associated primes of a flat tensor product over a finite type algebra
-
-Let `R → A` be a ring map of finite type, let `P` be a finite `A`-module and let `q` be a prime
-of `A`, lying over a prime `p` of `R`, at which `P` is flat over `R`.  For an arbitrary
-`R`-module `M` this file proves
-
-`q ∈ WeakAss_A(P ⊗_R M) ↔ (p ∈ WeakAss_R(M) and q ∈ WeakAss_A(P ⊗_R κ(p)))`,
-
-the second clause being the fibre condition of [Stacks, Tag 05IG] written over `A`:  over a
-Noetherian fibre ring `A ⊗_R κ(p)` it says exactly that some prime of the fibre ring associated
-to the fibre module contracts to `q`.
-
-The one input not proved here is [Stacks, Tag 05IG] itself, the case of a ring map of *finite
-presentation* and a *finitely presented* module, which is named
-`DCAG.WeaklyAssociatedPrimes.TensorFibreFormula05IG` and threaded through as a hypothesis.
-Everything else is proved in the library.  Two reductions carry the tag from there to the statement
-above, and they are the content of this file.
-
-First, the module.  A finite module flat over the base at `q` need not be finitely presented —
-`Module.not_forall_finitePresentation_of_finite_of_flat` is the counterexample — but by
-[Stacks, Tag 05I7], available here as
-`DCAG.Flatness.finitePresentation_isLocalizedModule_of_flat`, its localization at `q` is
-finitely presented over `A_q`.  A finitely presented `A`-module `P'` with the same localization
-then exists, and its relative flat locus is open ([Stacks, Tag 00RC]), so `P'` becomes flat over
-`R` on a basic open `D(g)` around `q`.  Tag 05IG applies to `A_g` and `P'_g`, and both sides of
-the equivalence depend only on the localization at `q`, so the answer transports back to `P`.
-
-Second, the algebra.  A finite type `R`-algebra is a quotient of a polynomial algebra, which is
-of finite presentation, and both sides of the equivalence are insensitive to a surjective change
-of the ring: the module is unchanged and the primes correspond under contraction.
+# Weakly associated primes along localizations and surjections
 
 ## Main results
 
-* `DCAG.WeaklyAssociatedPrimes.isWeaklyAssociatedPrime_tensorResidueField_iff` identifies the
-  fibre condition over `A` with the fibre condition over the fibre ring.
+* `isWeaklyAssociatedPrime_tensorProduct_iff_comap`: weak association of a prime to a tensor
+  product with a module over a base ring may be checked in a localization.
+* `isWeaklyAssociatedPrime_comap_iff_of_surjective`: weak association of a prime is the same over a
+  quotient of the ring.
 
 ## References
 
@@ -91,7 +61,7 @@ theorem isWeaklyAssociatedPrime_comap_of_fractions {A B L : Type*} [CommRing A] 
     · intro hc
       have hh : algebraMap A B d * b ∈ q := he.symm ▸ hc
       exact hb ((this.mem_or_mem hh).resolve_left
-        (fun h => this.ne_top (q.eq_top_of_isUnit_mem h hd)))
+        (fun h ↦ this.ne_top (q.eq_top_of_isUnit_mem h hd)))
     · rw [annihilator_comap (S := B), Ideal.mem_comap,
         Submodule.mem_annihilator_span_singleton, map_mul, map_pow, ← he,
         mul_assoc, mul_smul]
@@ -100,96 +70,14 @@ theorem isWeaklyAssociatedPrime_comap_of_fractions {A B L : Type*} [CommRing A] 
 
 /-- Over a Noetherian ring the weakly associated primes of a module are its associated primes in
 the sense of [Stacks, Tag 00LA]. -/
-theorem isWeaklyAssociatedPrime_iff_isAssociatedPrimeStacks {A L : Type*} [CommRing A]
+theorem isWeaklyAssociatedPrime_iff_isStrictlyAssociatedPrime {A L : Type*} [CommRing A]
     [IsNoetherianRing A] [AddCommGroup L] [Module A L] (q : Ideal A) :
-    IsWeaklyAssociatedPrime A L q ↔ IsAssociatedPrimeStacks A L q := by
-  simpa only [IsWeaklyAssociatedPrime, IsAssociatedPrimeStacks, Submodule.bot_colon',
+    IsWeaklyAssociatedPrime A L q ↔ IsStrictlyAssociatedPrime A L q := by
+  simpa only [IsWeaklyAssociatedPrime, IsStrictlyAssociatedPrime, Submodule.bot_colon',
     Submodule.span_eq, eq_comm] using
     (isAssociatedPrime_tfae_of_fg (M := L) (IsNoetherian.noetherian q)).out 3 1
 
 end Fibre
-
-/-- Weak association is preserved and reflected by localization:  for a prime `q` of a
-localization `S` of `R`, the prime `q` is weakly associated to the localized module exactly when
-its contraction is weakly associated to the original one. -/
-theorem isWeaklyAssociatedPrime_iff_of_isLocalization
-    {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
-    (U : Submonoid R) [IsLocalization U S]
-    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Module S N]
-    [IsScalarTower R S N] (f : M →ₗ[R] N) [IsLocalizedModule U f]
-    (q : Ideal S) (hq : q.IsPrime) :
-    IsWeaklyAssociatedPrime S N q ↔
-      IsWeaklyAssociatedPrime R M (Ideal.comap (algebraMap R S) q) := by
-  let e := IsLocalization.orderIsoOfPrime U S
-  let p : Ideal R := Ideal.under R q
-  have hp : p.IsPrime := Ideal.IsPrime.comap _
-  have hpd : Disjoint (U : Set R) (p : Set R) := by
-    change Disjoint (U : Set R) (Ideal.under R q : Set R)
-    rw [IsLocalization.disjoint_under_iff U S]
-    exact hq.ne_top
-  have heq : (e ⟨q, hq⟩).1 = p := rfl
-  constructor
-  · rintro ⟨n, hn⟩
-    obtain ⟨⟨m, s⟩, hsm⟩ := IsLocalizedModule.surj U f n
-    obtain ⟨v, hv⟩ := IsLocalization.map_units S s
-    have hmul : f m = (v : S) • n := by
-      rw [hv, algebraMap_smul]
-      exact hsm.symm
-    have hann : (S ∙ f m).annihilator = (S ∙ n).annihilator := by
-      rw [hmul, Submodule.span_singleton_smul_eq v.isUnit]
-    have hn' : q ∈ ((S ∙ f m).annihilator).minimalPrimes := by
-      rwa [hann]
-    change Minimal (fun J : Ideal S => J.IsPrime ∧ (S ∙ f m).annihilator ≤ J) q at hn'
-    have hAnnp : (R ∙ m).annihilator ≤ p := by
-      simpa [annihilatorOfElem_semiring] using
-        (annOfElem_localized_le_iff U f m q hq).mp hn'.1.2
-    refine ⟨m, ?_⟩
-    change Minimal (fun J : Ideal R => J.IsPrime ∧ (R ∙ m).annihilator ≤ J) p
-    refine ⟨⟨hp, hAnnp⟩, ?_⟩
-    intro p' hp' hp'le
-    have hpd' : Disjoint (U : Set R) (p' : Set R) :=
-      Set.disjoint_of_subset_right hp'le hpd
-    let z' : {J : Ideal S // J.IsPrime} := e.symm ⟨p', hp'.1, hpd'⟩
-    let q' : Ideal S := z'.1
-    have hq' : q'.IsPrime := z'.property
-    have hz' : (e z').1 = p' := by
-      simp [z']
-    have hporder : e z' ≤ e ⟨q, hq⟩ := Subtype.coe_le_coe.mp (by rwa [hz', heq])
-    have hq'le : z' ≤ ⟨q, hq⟩ := e.le_iff_le.mp hporder
-    have hAnnR' : annihilatorOfElem_semiring (R := R) m ≤
-        Ideal.comap (algebraMap R S) q' := by
-      change annihilatorOfElem_semiring (R := R) m ≤ (e z').1
-      rw [hz']
-      exact hp'.2
-    have hAnnq' : (S ∙ f m).annihilator ≤ q' := by
-      simpa [annihilatorOfElem_semiring] using
-        (annOfElem_localized_le_iff U f m q' hq').mpr hAnnR'
-    have hRorder := e.monotone (Subtype.mk_le_mk.mpr (hn'.2 ⟨hq', hAnnq'⟩ hq'le) :
-      (⟨q, hq⟩ : {J : Ideal S // J.IsPrime}) ≤ z')
-    simpa [heq, hz'] using (Subtype.mk_le_mk.mp hRorder : (e ⟨q, hq⟩).1 ≤ (e z').1)
-  · rintro ⟨m, hm⟩
-    change (R ∙ m).annihilator.IsMinimalPrime p at hm
-    have hAnnq : (S ∙ f m).annihilator ≤ q := by
-      simpa [annihilatorOfElem_semiring] using
-        (annOfElem_localized_le_iff U f m q hq).mpr hm.le
-    refine ⟨f m, ?_⟩
-    change Minimal (fun J : Ideal S => J.IsPrime ∧ (S ∙ f m).annihilator ≤ J) q
-    refine ⟨⟨hq, hAnnq⟩, ?_⟩
-    intro q' hq' hq'le
-    let z' : {J : Ideal S // J.IsPrime} := ⟨q', hq'.1⟩
-    let p' : Ideal R := (e z').1
-    have hp' : p'.IsPrime := (e z').property.1
-    have hp'le : p' ≤ p := by
-      have horder : e z' ≤ e ⟨q, hq⟩ := e.monotone hq'le
-      change (e z').1 ≤ p
-      rw [← heq]
-      exact Subtype.mk_le_mk.mp horder
-    have hAnnp' : (R ∙ m).annihilator ≤ p' := by
-      have hh := (annOfElem_localized_le_iff U f m q' hq'.1).mp hq'.2
-      simpa [annihilatorOfElem_semiring, p', z', e, IsLocalization.orderIsoOfPrime] using hh
-    have hmin := hm.2 ⟨hp', hAnnp'⟩ hp'le
-    have hRorder : e ⟨q, hq⟩ ≤ e z' := Subtype.coe_le_coe.mp (by rwa [heq])
-    exact e.le_iff_le.mp hRorder
 
 /-- Tensoring a localization map with an arbitrary module over the base ring again gives a
 localization map:  `(P ⊗[R] M)` localizes to `(N ⊗[R] M)` at the same submonoid. -/
@@ -221,7 +109,7 @@ theorem isLocalizedModule_tensorRight
 
 /-- Weak association of a prime to a tensor product `P ⊗[R] X` is unchanged by passing to a
 localization of the ring together with the corresponding localization of `P`. -/
-theorem isWeaklyAssociatedPrime_tensor_comap_iff_of_isLocalization
+theorem isWeaklyAssociatedPrime_tensorProduct_iff_comap
     {R A A' P P' X : Type*} [CommRing R] [CommRing A] [CommRing A']
     [Algebra R A] [Algebra R A'] [Algebra A A'] [IsScalarTower R A A']
     [AddCommGroup P] [Module R P] [Module A P] [IsScalarTower R A P]
@@ -230,28 +118,14 @@ theorem isWeaklyAssociatedPrime_tensor_comap_iff_of_isLocalization
     [AddCommGroup X] [Module R X]
     (U : Submonoid A) [IsLocalization U A']
     (f : P →ₗ[A] P') [IsLocalizedModule U f]
-    (q : Ideal A') (hq : q.IsPrime) :
+    (q : Ideal A') :
     IsWeaklyAssociatedPrime A' (P' ⊗[R] X) q ↔
       IsWeaklyAssociatedPrime A (P ⊗[R] X) (q.comap (algebraMap A A')) := by
   have : IsLocalizedModule U
       (TensorProduct.AlgebraTensorModule.map f (LinearMap.id : X →ₗ[R] X)) :=
     isLocalizedModule_tensorRight (S := A') U f
-  exact isWeaklyAssociatedPrime_iff_of_isLocalization U
-    (TensorProduct.AlgebraTensorModule.map f (LinearMap.id : X →ₗ[R] X)) q hq
-
-/-- Along a surjective ring map, the submonoid generated by the image of the complement of the
-contraction of a prime is the complement of that prime. -/
-theorem algebraMapSubmonoid_primeCompl_comap {A B : Type*} [CommRing A] [CommRing B]
-    [Algebra A B] (hs : Function.Surjective (algebraMap A B)) (q : Ideal B) [q.IsPrime]
-    [(q.comap (algebraMap A B)).IsPrime] :
-    Algebra.algebraMapSubmonoid B (q.comap (algebraMap A B)).primeCompl = q.primeCompl := by
-  ext b
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ha
-  · intro hb
-    obtain ⟨a, rfl⟩ := hs b
-    exact ⟨a, hb, rfl⟩
+  exact isWeaklyAssociatedPrime_iff_comap U
+    (TensorProduct.AlgebraTensorModule.map f (LinearMap.id : X →ₗ[R] X)) q
 
 /-- Along a surjective ring map `A → B`, weak association of an ideal of `B` to a `B`-module is
 weak association of its contraction to the same module read over `A`. -/
@@ -283,5 +157,3 @@ theorem isWeaklyAssociatedPrime_comap_iff_of_surjective
       rwa [Ideal.mem_comap, map_mul, map_pow] at this
 
 end DCAG.WeaklyAssociatedPrimes
-
-end

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FinitePresentationPoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,30 +13,18 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Morphisms of finite presentation
 
-A morphism of schemes is of finite presentation at a point if, on suitable affine
-neighbourhoods of that point and its image, the induced ring map is of finite
-presentation. It is locally of finite presentation when this holds at every point, and it
-is of finite presentation when it is additionally quasi-compact and quasi-separated.
-
-Part (1) of Stacks 01TP is `AlgebraicGeometry.FinitePresentationAt`; affine neighbourhoods
-are bundled as `Scheme.affineOpens`, and their coordinate ring map is `Scheme.Hom.appLE`.
-Part (2) is Mathlib's `AlgebraicGeometry.LocallyOfFinitePresentation`, whose
-`HasRingHomProperty.iff_exists_appLE` characterization identifies it with the pointwise
-condition defined here. Part (3) is the conjunction of Mathlib's three constituent
-morphism properties; its projection lemmas make the corresponding typeclass assumptions
-available to clients.
+A morphism of schemes is of finite presentation at a point if the ring map induced on suitable
+affine neighbourhoods of the point and of its image is of finite presentation. It is of finite
+presentation if it is locally of finite presentation, quasi-compact and quasi-separated.
 
 ## Main definitions
 
-* `AlgebraicGeometry.FinitePresentationAt` expresses finite presentation at a point.
-* `AlgebraicGeometry.LocallyOfFinitePresentation` (Mathlib) expresses local finite
-  presentation.
-* `AlgebraicGeometry.FinitePresentation` expresses finite presentation.
+* `AlgebraicGeometry.FinitePresentationAt`: finite presentation at a point.
+* `AlgebraicGeometry.FinitePresentation`: finite presentation.
 
 ## References
 
 * [Stacks Project, Tag 01TP](https://stacks.math.columbia.edu/tag/01TP)
-* [Stacks Project, Tag 01TS](https://stacks.math.columbia.edu/tag/01TS)
 -/
 
 @[expose] public section
@@ -64,7 +53,8 @@ presentation, quasi-compact, and quasi-separated. -/
 public abbrev FinitePresentation {X S : Scheme.{u}} (f : X ⟶ S) : Prop :=
   LocallyOfFinitePresentation f ∧ QuasiCompact f ∧ QuasiSeparated f
 
-/-- The three constituent properties define a morphism of finite presentation. -/
+/-- A morphism that is locally of finite presentation, quasi-compact and quasi-separated is of
+finite presentation. -/
 public lemma FinitePresentation.mk {X S : Scheme.{u}} {f : X ⟶ S}
     (hlfp : LocallyOfFinitePresentation f) (hqc : QuasiCompact f)
     (hqs : QuasiSeparated f) : FinitePresentation f :=

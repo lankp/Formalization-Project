@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/KGroup.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -45,79 +46,21 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
 public import Preliminaries.DerivedCategories.KGroup.Defs
 public import Preliminaries.HomologicalAlgebra.Abelian.GrothendieckGroup
 public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
 
 /-!
-# `K`-groups of bounded derived categories
+# The `K`-group of a bounded derived category
 
-Let `A` be an abelian category with a derived category `D(A)`. Its zeroth `K`-group `K₀(A)` is the
-free abelian group on the objects of `A` modulo `[X₂] - [X₁] - [X₃]` for every short exact sequence
-`0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0`, and the zeroth `K`-group of a pretriangulated category is
-`CategoryTheory.Pretriangulated.K0`, the same construction with the relations indexed by the
-distinguished triangles. This file identifies the two for a bounded derived category:
-`K₀(A) ≃+ K₀(D^b(A))`, and, for a weak Serre subcategory `B` of `A`,
-`K₀(B) ≃+ K₀(D^b_B(A))`, where `D^b_B(A) ⊆ D(A)` is the full subcategory of bounded objects all of
-whose homology objects lie in `B`. Both isomorphisms send the class of an object to the class of
-that object viewed as a complex in degree `0`, and this property determines them, the classes of
-objects generating the source.
-
-In one direction: a short exact sequence of `A` gives a distinguished triangle
-`X₁[0] ⟶ X₂[0] ⟶ X₃[0] ⟶ X₁[0]⟦1⟧` of `D(A)` whose three vertices are bounded, so `X ↦ [X[0]]`
-is additive and induces a homomorphism. For a weak Serre subcategory the same works because the
-inclusion `B ⥤ A` is exact, so a short exact sequence of `B` is one of `A`, and the vertices of the
-resulting triangle have all their homology in `B`.
-
-In the other: the Euler characteristic `[X] ↦ ∑ᶠ i, (-1)ⁱ [Hⁱ(X)]`, a finite sum because `X` is
-bounded. Its additivity along a distinguished triangle `X ⟶ Y ⟶ Z ⟶ X⟦1⟧` is the long exact
-sequence of homology plus a telescoping: writing `uᵢ`, `vᵢ`, `δᵢ` for the maps
-`Hⁱ(X) ⟶ Hⁱ(Y) ⟶ Hⁱ(Z) ⟶ Hⁱ⁺¹(X)` and `kᵢ = [ker uᵢ]`, exactness gives
-`[Hⁱ(X)] = kᵢ + [im uᵢ]`, `[Hⁱ(Y)] = [im uᵢ] + [im vᵢ]` and `[Hⁱ(Z)] = [im vᵢ] + kᵢ₊₁`, so the
-`i`-th defect `[Hⁱ(Y)] - [Hⁱ(X)] - [Hⁱ(Z)]` is `-kᵢ - kᵢ₊₁`, whose alternating sum over an interval
-`[a, b]` is the difference of the two boundary terms `(-1)ᵃ kₐ` and `(-1)^(b+1) k_{b+1}`; both
-vanish when the interval contains the support of the homology of all three objects. For a weak
-Serre subcategory this computation takes place in `B`: the inclusion is exact and faithful, so
-`ShortComplex.exact_map_iff_of_faithful` transports the long exact sequence of `D(A)` into `B`,
-where the kernels and images above are then formed.
-
-That the two homomorphisms are mutually inverse needs only one of the two composites, together with
-surjectivity, which is an induction on the length of an interval containing the support of the
-homology: the truncation triangle `τ_{≤a} X ⟶ X ⟶ τ_{>a} X ⟶ (τ_{≤a} X)⟦1⟧` of the canonical
-t-structure has all three vertices in the subcategory — for `D^b_B(A)` because the homology of a
-truncation is either zero or the homology of `X` — its first vertex has homology concentrated in
-the single degree `a`, hence is isomorphic to `Y[0]⟦-a⟧` for an object `Y`, whose class is
-`(-1)ᵃ [Y[0]]` because `[W⟦1⟧] = -[W]` in `K₀` of any pretriangulated category, and its third
-vertex has homology in `[a + 1, b]`.
+Let `A` be an abelian category, `B` a weak Serre subcategory and `D^b_B(A)` the category of the
+bounded objects of `D(A)` with cohomology in `B`.
 
 ## Main results
 
-* `DerivedCategory.exists_addEquiv_K0_symm_eq_finsum_of_isWeakSerreClass`: the same isomorphism
-  together with its inverse `[X] ↦ ∑ᶠ i, (-1)ⁱ [Hⁱ(X)]`.
-
-## Implementation notes
-
-Both statements are for bounded objects only, as in the source: for the unbounded derived category
-of a category with countable coproducts the Eilenberg swindle kills `K₀`.
-
-`K₀` of an abelian category is `KZero`, with its classes `KZero.mk` and its universal property
-`KZero.lift`. `K₀` of a pretriangulated category is `CategoryTheory.Pretriangulated.K0`, a quotient
-of a free abelian group by relations of the shape `[x₂] - [x₁] - [x₃]`; the relation itself and
-the value on a generator of a homomorphism lifted from a function killing the relations are
-proved for an arbitrary such quotient, in `quot_eq_add` and `liftCls`.
-
-The relations of `K₀` of a triangulated category are indexed by distinguished triangles, and the
-triangles available here are triangles of `D(A)` whose three vertices happen to lie in the
-subcategory. They are transported once and for all in `clsT_eq_add_of_distTriang_ι` and its
-counterpart for `D^b_B(A)`: a morphism of the subcategory is completed to a distinguished triangle
-*inside* the subcategory and the resulting cone is identified with the expected object through the
-uniqueness of cones, `Pretriangulated.isoTriangleOfIso₁₂`.
-
-The description of `D^b_B(A)` is taken as a hypothesis `hP` on an object property `P` rather than
-as a definition, so that a caller may use its own spelling of the subcategory; the hypothesis is
-substituted at the start of the proof, which then runs for the property `Db B` prescribed by it.
-Its triangulatedness is likewise a hypothesis: it is what makes `K₀(D^b_B(A))` a `K`-group of a
-pretriangulated category at all.
+* `DerivedCategory.exists_addEquiv_K0_symm_eq_finsum_of_isWeakSerreClass`: `[X] ↦ [X[0]]` is an
+  isomorphism `K₀(B) ≃+ K₀(D^b_B(A))`, with inverse `[X] ↦ ∑ (-1)ⁱ [Hⁱ(X)]`.
 
 ## References
 
@@ -132,14 +75,12 @@ open CategoryTheory Limits ObjectProperty Pretriangulated Triangulated ZeroObjec
 
 universe w v u
 
-/-! ### Quotients of a free abelian group by relations `[x₂] - [x₁] - [x₃]` -/
-
 section Quot
 
 variable {X : Type*} {s : Set (FreeAbelianGroup X)}
 
-/-- The relation `[x₂] = [x₁] + [x₃]` holds in `FreeAbelianGroup X ⧸ AddSubgroup.closure s`
-as soon as `[x₂] - [x₁] - [x₃]` belongs to `s`. -/
+/-- If `[x₂] - [x₁] - [x₃]` belongs to `s`, then `[x₂] = [x₁] + [x₃]` in the quotient of the free
+abelian group by `s`. -/
 private lemma quot_eq_add {x₁ x₂ x₃ : X}
     (h : FreeAbelianGroup.of x₂ - FreeAbelianGroup.of x₁ - FreeAbelianGroup.of x₃ ∈ s) :
     (QuotientAddGroup.mk (FreeAbelianGroup.of x₂) :
@@ -153,12 +94,12 @@ private lemma quot_eq_add {x₁ x₂ x₃ : X}
   rw [map_sub, map_sub, sub_sub, sub_eq_zero] at h0
   simpa only [QuotientAddGroup.mk'_apply] using h0
 
-/-- A function `f` which kills every relation of `s` induces a homomorphism on the quotient
-`FreeAbelianGroup X ⧸ AddSubgroup.closure s`. -/
+/-- A function that is zero on `s` gives a homomorphism on the quotient of the free abelian group by
+`s`. -/
 private def liftCls {M : Type*} [AddCommGroup M] (s : Set (FreeAbelianGroup X)) (f : X → M)
     (hf : ∀ x ∈ s, FreeAbelianGroup.lift f x = 0) :
     (FreeAbelianGroup X ⧸ AddSubgroup.closure s) →+ M :=
-  QuotientAddGroup.lift _ (FreeAbelianGroup.lift f) (fun x hx => by
+  QuotientAddGroup.lift _ (FreeAbelianGroup.lift f) (fun x hx ↦ by
     have h : AddSubgroup.closure s ≤ (FreeAbelianGroup.lift f).ker := by
       rw [AddSubgroup.closure_le]
       intro y hy
@@ -171,14 +112,7 @@ private lemma liftCls_cls {M : Type*} [AddCommGroup M] (s : Set (FreeAbelianGrou
   change FreeAbelianGroup.lift f (FreeAbelianGroup.of x) = f x
   simp
 
-/-- The value of `FreeAbelianGroup.lift f` on a generator. -/
-private lemma lift_of {M : Type*} [AddCommGroup M] (f : X → M) (x : X) :
-    FreeAbelianGroup.lift f (FreeAbelianGroup.of x) = f x := by
-  simp
-
 end Quot
-
-/-! ### The zeroth `K`-group of an abelian category -/
 
 section Abelian
 
@@ -189,16 +123,15 @@ private lemma mk_kernel_eq_mk_image_of_exact {W₁ W₂ W₃ : E} {f : W₁ ⟶ 
     KZero.mk _ (kernel g) = KZero.mk _ (Abelian.image f) :=
   (KZero.mk_eq_of_iso (IsLimit.conePointUniqueUpToIso h.isLimitImage (kernelIsKernel g))).symm
 
-/-- If `W₁ ⟶ W₂ ⟶ W₃` is exact at `W₂`, the class of `W₂` in `K₀(E)` is the sum of the classes of
-the images of the two maps. -/
+/-- If `W₁ ⟶ W₂ ⟶ W₃` is exact, then the class of `W₂` is the sum of those of the images of the two
+morphisms. -/
 private lemma mk_eq_add_image_image_of_exact {W₁ W₂ W₃ : E} {f : W₁ ⟶ W₂} {g : W₂ ⟶ W₃}
     {w : f ≫ g = 0} (h : (ShortComplex.mk f g w).Exact) :
     KZero.mk _ W₂ = KZero.mk _ (Abelian.image f) + KZero.mk _ (Abelian.image g) := by
   rw [KZero.mk_eq_kernel_add_image g, mk_kernel_eq_mk_image_of_exact h]
 
-/-- **The defect of additivity of a class along a four-term exact sequence**: for
-`W₁ ⟶ W₂ ⟶ W₃ ⟶ W₄` exact at `W₂` and at `W₃`, the defect `[W₂] - [W₁] - [W₃]` is measured by
-the kernel of the first map and the image of the last. -/
+/-- If `W₁ ⟶ W₂ ⟶ W₃ ⟶ W₄` is exact, then `[W₂] - [W₁] - [W₃]` is `-[K] - [I]` for the kernel `K` of
+the first morphism and the image `I` of the last. -/
 private lemma mk_sub_sub_eq {W₁ W₂ W₃ W₄ : E} {f : W₁ ⟶ W₂} {g : W₂ ⟶ W₃} {h : W₃ ⟶ W₄}
     {w₁ : f ≫ g = 0} {w₂ : g ≫ h = 0} (hf : (ShortComplex.mk f g w₁).Exact)
     (hg : (ShortComplex.mk g h w₂).Exact) :
@@ -217,8 +150,6 @@ private lemma mk_kernel_eq_zero {X Y : E} (f : X ⟶ Y) (hX : IsZero X) :
   KZero.mk_eq_zero_of_isZero (IsZero.of_mono (kernel.ι f) hX)
 
 end Abelian
-
-/-! ### The zeroth `K`-group of a pretriangulated category -/
 
 section Pretriang
 
@@ -246,8 +177,7 @@ private lemma clsT_eq_of_iso {X Y : C} (e : X ≅ Y) : clsT X = clsT Y := by
 private lemma clsT_eq_zero_of_isZero {X : C} (hX : IsZero X) : clsT X = 0 := by
   rw [clsT_eq_of_iso hX.isoZero, clsT_zero_eq_zero]
 
-/-- Shifting by `1` negates the class in `K₀(C)`: the triangle `X ⟶ 0 ⟶ X⟦1⟧` is
-distinguished. -/
+/-- In `K₀(C)`, `[X⟦1⟧] = -[X]`. -/
 private lemma clsT_shift_one (X : C) : clsT (X⟦(1 : ℤ)⟧) = -clsT X := by
   have h : clsT (0 : C) = clsT X + clsT (X⟦(1 : ℤ)⟧) :=
     clsT_eq_add (contractible_distinguished₂ X)
@@ -264,12 +194,12 @@ private lemma clsT_shift (X : C) (n : ℤ) : clsT (X⟦n⟧) = (n.negOnePow : �
     rw [clsT_eq_of_iso ((shiftFunctorAdd C (n : ℤ) 1).app X), Functor.comp_obj,
       clsT_shift_one, ih, Int.negOnePow_succ, Units.val_neg, neg_smul]
   | pred n ih =>
-    rw [clsT_eq_of_iso ((shiftFunctorAdd' C (-(n : ℤ) - 1) 1 (-(n : ℤ)) (by omega)).app X),
+    rw [clsT_eq_of_iso ((shiftFunctorAdd' C (-(n : ℤ) - 1) 1 (-(n : ℤ)) (by lia)).app X),
       Functor.comp_obj, clsT_shift_one, neg_eq_iff_eq_neg] at ih
     rw [ih, Int.negOnePow_sub, Int.negOnePow_one, Units.val_mul, Units.val_neg, Units.val_one,
       mul_neg_one, neg_smul]
 
-/-- A homomorphism to `K₀(C)` whose range contains every class `[X]` is surjective. -/
+/-- A homomorphism to `K₀(C)` whose image contains the class of every object is surjective. -/
 private lemma surjective_of_clsT_mem_range {M : Type*} [AddCommGroup M] (f : M →+ K0 C)
     (h : ∀ X : C, clsT X ∈ AddMonoidHom.range f) : Function.Surjective f := by
   intro z
@@ -284,30 +214,28 @@ private lemma surjective_of_clsT_mem_range {M : Type*} [AddCommGroup M] (f : M �
 
 end Pretriang
 
-/-! ### A telescoping sum over an interval of integers -/
-
-/-- If `F i = g (i + 1) - g i` and `g` vanishes at both ends of `[a, b + 1]`, the sum of `F` over
-`Finset.Icc a b` vanishes. -/
+/-- If `F i = g (i + 1) - g i` and `g a = g (b + 1) = 0`, then the sum of `F` over `[a, b]` is zero.
+-/
 private lemma sum_Icc_eq_zero_of_telescope {M : Type*} [AddCommGroup M] (F g : ℤ → M) (a b : ℤ)
     (hab : a ≤ b + 1) (h : ∀ i : ℤ, F i = g (i + 1) - g i) (ha : g a = 0) (hb : g (b + 1) = 0) :
     ∑ i ∈ Finset.Icc a b, F i = 0 := by
   suffices hsum : ∀ c : ℤ, a - 1 ≤ c → ∑ i ∈ Finset.Icc a c, F i = g (c + 1) - g a by
-    rw [hsum b (by omega), ha, hb, sub_zero]
+    rw [hsum b (by lia), ha, hb, sub_zero]
   intro c hc
   induction c, hc using Int.leInduction with
   | base =>
-    rw [Finset.Icc_eq_empty (by omega), Finset.sum_empty, show a - 1 + 1 = a from by omega,
+    rw [Finset.Icc_eq_empty (by lia), Finset.sum_empty, show a - 1 + 1 = a from by lia,
       sub_self]
   | succ c hc ih =>
     have hins : Finset.Icc a (c + 1) = insert (c + 1) (Finset.Icc a c) := by
       ext j
       simp only [Finset.mem_insert, Finset.mem_Icc]
-      omega
-    rw [hins, Finset.sum_insert (by simp only [Finset.mem_Icc]; omega), ih, h (c + 1)]
+      lia
+    rw [hins, Finset.sum_insert (by simp only [Finset.mem_Icc]; lia), ih, h (c + 1)]
     abel
 
-/-- If `F₂ i - F₁ i - F₃ i = g (i + 1) - g i` and `g` vanishes at both ends of `[a, b + 1]`, then
-the sum of `F₂` over `Finset.Icc a b` is the sum of those of `F₁` and `F₃`. -/
+/-- If `F₂ i - F₁ i - F₃ i = g (i + 1) - g i` and `g a = g (b + 1) = 0`, then the sum of `F₂` over
+`[a, b]` is the sum of those of `F₁` and `F₃`. -/
 private lemma sum_Icc_eq_add_of_telescope {M : Type*} [AddCommGroup M] (F₁ F₂ F₃ g : ℤ → M)
     (a b : ℤ) (hab : a ≤ b + 1) (h : ∀ i : ℤ, F₂ i - F₁ i - F₃ i = g (i + 1) - g i)
     (ha : g a = 0) (hb : g (b + 1) = 0) :
@@ -315,8 +243,6 @@ private lemma sum_Icc_eq_add_of_telescope {M : Type*} [AddCommGroup M] (F₁ F�
   have H := sum_Icc_eq_zero_of_telescope _ g a b hab h ha hb
   simp only [Finset.sum_sub_distrib] at H
   rwa [sub_sub, sub_eq_zero] at H
-
-/-! ### Homology of the derived category -/
 
 section Derived
 
@@ -337,7 +263,7 @@ private lemma isZero_Hobj_of_bounds {X : DerivedCategory A} {n m : ℤ}
   · exact DerivedCategory.isZero_of_isGE X n i hi
   · exact DerivedCategory.isZero_of_isLE X m i hi
 
-/-- Three bounded objects of `D(A)` have no homology outside a common interval `[a, b]`. -/
+/-- The cohomology of three bounded objects of `D(A)` is zero outside a common interval `[a, b]`. -/
 private lemma exists_interval_isZero_Hobj {X₁ X₂ X₃ : DerivedCategory A}
     (h₁ : TStructure.t.bounded X₁) (h₂ : TStructure.t.bounded X₂) (h₃ : TStructure.t.bounded X₃) :
     ∃ a b : ℤ, a ≤ b + 1 ∧ (∀ i : ℤ, (i < a ∨ b < i) → IsZero (Hobj i X₁)) ∧
@@ -347,69 +273,39 @@ private lemma exists_interval_isZero_Hobj {X₁ X₂ X₃ : DerivedCategory A}
   obtain ⟨⟨a₂, h₂⟩, ⟨b₂, h₂'⟩⟩ := h₂
   obtain ⟨⟨a₃, h₃⟩, ⟨b₃, h₃'⟩⟩ := h₃
   obtain ⟨a, ha₁, ha₂, ha₃⟩ : ∃ a : ℤ, a ≤ a₁ ∧ a ≤ a₂ ∧ a ≤ a₃ :=
-    ⟨min a₁ (min a₂ a₃), by omega, by omega, by omega⟩
+    ⟨min a₁ (min a₂ a₃), by lia, by lia, by lia⟩
   obtain ⟨b, hb₁, hb₂, hb₃, hab⟩ : ∃ b : ℤ, b₁ ≤ b ∧ b₂ ≤ b ∧ b₃ ≤ b ∧ a ≤ b + 1 :=
-    ⟨max (max b₁ (max b₂ b₃)) a, by omega, by omega, by omega, by omega⟩
+    ⟨max (max b₁ (max b₂ b₃)) a, by lia, by lia, by lia, by lia⟩
   exact ⟨a, b, hab,
-    fun i hi => isZero_Hobj_of_bounds (TStructure.t.isGE_of_ge _ a a₁ ha₁)
+    fun i hi ↦ isZero_Hobj_of_bounds (TStructure.t.isGE_of_ge _ a a₁ ha₁)
       (TStructure.t.isLE_of_le _ b₁ b hb₁) i hi,
-    fun i hi => isZero_Hobj_of_bounds (TStructure.t.isGE_of_ge _ a a₂ ha₂)
+    fun i hi ↦ isZero_Hobj_of_bounds (TStructure.t.isGE_of_ge _ a a₂ ha₂)
       (TStructure.t.isLE_of_le _ b₂ b hb₂) i hi,
-    fun i hi => isZero_Hobj_of_bounds (TStructure.t.isGE_of_ge _ a a₃ ha₃)
+    fun i hi ↦ isZero_Hobj_of_bounds (TStructure.t.isGE_of_ge _ a a₃ ha₃)
       (TStructure.t.isLE_of_le _ b₃ b hb₃) i hi⟩
 
-/-- In a distinguished triangle `W ⟶ X ⟶ V ⟶ W⟦1⟧` of `D(A)` whose third vertex has no homology
-in degrees `≤ a`, the map `Hⁱ(W) ⟶ Hⁱ(X)` is an isomorphism for every `i ≤ a`. -/
-private lemma isIso_homologyMap_mor₁ {T : Triangle (DerivedCategory A)}
-    (hT : T ∈ distTriang (DerivedCategory A)) (a i : ℤ) (hi : i ≤ a)
-    (hV : ∀ j : ℤ, j ≤ a → IsZero (Hobj j T.obj₃)) :
-    IsIso ((DerivedCategory.homologyFunctor A i).map T.mor₁) := by
-  have hmono : Mono ((DerivedCategory.homologyFunctor A i).map T.mor₁) := by
-    rw [DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff T hT (i - 1) i]
-    exact (hV (i - 1) (by omega)).eq_of_src _ _
-  have hepi : Epi ((DerivedCategory.homologyFunctor A i).map T.mor₁) := by
-    rw [DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff T hT i]
-    exact (hV i hi).eq_of_tgt _ _
-  exact isIso_of_mono_of_epi _
-
-/-- In a distinguished triangle `W ⟶ X ⟶ V ⟶ W⟦1⟧` of `D(A)` whose first vertex has no homology
-in degrees `> a`, the map `Hⁱ(X) ⟶ Hⁱ(V)` is an isomorphism for every `i > a`. -/
-private lemma isIso_homologyMap_mor₂ {T : Triangle (DerivedCategory A)}
-    (hT : T ∈ distTriang (DerivedCategory A)) (a i : ℤ) (hi : a < i)
-    (hW : ∀ j : ℤ, a < j → IsZero (Hobj j T.obj₁)) :
-    IsIso ((DerivedCategory.homologyFunctor A i).map T.mor₂) := by
-  have hmono : Mono ((DerivedCategory.homologyFunctor A i).map T.mor₂) := by
-    rw [DerivedCategory.HomologySequence.mono_homologyMap_mor₂_iff T hT i]
-    exact (hW i hi).eq_of_src _ _
-  have hepi : Epi ((DerivedCategory.homologyFunctor A i).map T.mor₂) := by
-    rw [DerivedCategory.HomologySequence.epi_homologyMap_mor₂_iff T hT i (i + 1)]
-    exact (hW (i + 1) (by omega)).eq_of_tgt _ _
-  exact isIso_of_mono_of_epi _
-
 end Derived
-
-/-! ### A weak Serre subcategory as an abelian category -/
 
 section WeakSerre
 
 variable {A : Type u} [Category.{v} A] [Abelian A] (B : ObjectProperty A) [B.IsWeakSerreClass]
 
-/-- Exactness of a short complex of a weak Serre subcategory `B` is exactness of its image in the
-ambient category: the inclusion of `B` is exact and faithful. -/
+/-- A short complex in a weak Serre subcategory is exact if its image in the ambient category is. -/
 private lemma exact_of_exact_map_ι (S : ShortComplex B.FullSubcategory) (h : (S.map B.ι).Exact) :
     S.Exact := by
   have := B.preservesFiniteLimits_ι_of_isWeakSerreClass
   have := B.preservesFiniteColimits_ι_of_isWeakSerreClass
   rwa [← ShortComplex.exact_map_iff_of_faithful S B.ι]
 
-/-- Exactness in `B` of a short complex given by morphisms of the ambient category. -/
+/-- A short complex in a weak Serre subcategory is exact if the morphisms of the ambient category
+form an exact one. -/
 private lemma exact_of_exact_hom {X Y Z : B.FullSubcategory} (f : X ⟶ Y) (g : Y ⟶ Z)
     (w : f ≫ g = 0)
     (h : (ShortComplex.mk f.hom g.hom (by rw [← FullSubcategory.comp_hom, w]; rfl)).Exact) :
     (ShortComplex.mk f g w).Exact :=
   exact_of_exact_map_ι B _ h
 
-/-- A short exact sequence of a weak Serre subcategory is short exact in the ambient category. -/
+/-- A short exact sequence of a weak Serre subcategory is one of the ambient category. -/
 private lemma shortExact_map_ι {S : ShortComplex B.FullSubcategory} (hS : S.ShortExact) :
     (S.map B.ι).ShortExact := by
   have := B.preservesFiniteLimits_ι_of_isWeakSerreClass
@@ -421,17 +317,16 @@ private lemma isZero_of_isZero_obj {X : B.FullSubcategory} (h : IsZero X.obj) : 
   (IsZero.iff_id_eq_zero X).2 (B.ι.map_injective (h.eq_of_src _ _))
 
 end WeakSerre
-/-! ### The Euler characteristic on the bounded derived category -/
-
 section Euler
 
 variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
 
-/-- The sum over `ℤ` of `(-1)ⁱ • f i` is the sum over `[a, b]` when `f` vanishes outside it. -/
+/-- If `f` is zero outside `[a, b]`, then the sum of `(-1)ⁱ • f i` over `ℤ` is that over `[a, b]`.
+-/
 private lemma finsum_negOnePow_smul_eq_sum {M : Type*} [AddCommGroup M] (f : ℤ → M) (a b : ℤ)
     (h : ∀ i : ℤ, (i < a ∨ b < i) → f i = 0) :
     ∑ᶠ i : ℤ, (i.negOnePow : ℤ) • f i = ∑ i ∈ Finset.Icc a b, (i.negOnePow : ℤ) • f i := by
-  refine finsum_eq_sum_of_support_subset _ fun i hi => ?_
+  refine finsum_eq_sum_of_support_subset _ fun i hi ↦ ?_
   simp only [Function.mem_support] at hi
   simp only [Finset.coe_Icc, Set.mem_Icc]
   by_contra hia
@@ -439,24 +334,22 @@ private lemma finsum_negOnePow_smul_eq_sum {M : Type*} [AddCommGroup M] (f : ℤ
 
 end Euler
 
-/-! ### The bounded derived category -/
-
 section Bounded
 
 variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
 
 open DerivedCategory
 
-/-- The class of an object of a triangulated subcategory of `D(A)` whose underlying object is zero
-lies in the range of every homomorphism to `K₀`. -/
+/-- The class of a zero object lies in the image of every homomorphism to `K₀`. -/
 private lemma clsT_mem_range_of_isZero_obj {P : ObjectProperty (DerivedCategory A)}
     [P.IsTriangulated] {M : Type*} [AddCommGroup M] {f : M →+ K0 P.FullSubcategory}
     {X : P.FullSubcategory} (h : IsZero X.obj) : clsT X ∈ AddMonoidHom.range f :=
   ⟨0, by rw [map_zero, clsT_eq_zero_of_isZero ((IsZero.iff_id_eq_zero X).2
     (P.ι.map_injective (h.eq_of_src _ _)))]⟩
 
-/-- Additivity of the class in `K₀(P)`, read off a distinguished triangle of `D(A)` whose three
-vertices are objects of a triangulated subcategory `P`. -/
+/-- Let `P` be a triangulated subcategory of `D(A)`. For a distinguished triangle of `D(A)` with
+objects in `P`, the class of the second object in `K₀(P)` is the sum of those of the first and the
+third. -/
 private lemma clsT_eq_add_of_distTriang_ι {P : ObjectProperty (DerivedCategory A)}
     [P.IsTriangulated] {X Y Z : P.FullSubcategory} (u : X.obj ⟶ Y.obj) (v : Y.obj ⟶ Z.obj)
     (w : Z.obj ⟶ (X.obj)⟦(1 : ℤ)⟧) (hT : Triangle.mk u v w ∈ distTriang (DerivedCategory A)) :
@@ -473,8 +366,6 @@ private lemma clsT_eq_add_of_distTriang_ι {P : ObjectProperty (DerivedCategory 
 
 end Bounded
 
-/-! ### The bounded derived category with homology in `B` -/
-
 section Db
 
 variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
@@ -482,8 +373,7 @@ variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
 
 open DerivedCategory
 
-/-- The object property cutting `D^b_B(A)` out of `D(A)`: the bounded objects all of whose
-homology objects lie in `B`. -/
+/-- The bounded objects of `D(A)` with cohomology in `B`. -/
 private abbrev Db : ObjectProperty (DerivedCategory A) :=
   (DerivedCategory.TStructure.t (C := A)).bounded ⊓ fun X ↦ ∀ n : ℤ, B (Hobj n X)
 
@@ -491,7 +381,7 @@ variable [hDb : ObjectProperty.IsTriangulated
   ((DerivedCategory.TStructure.t (C := A)).bounded ⊓
     fun X ↦ ∀ n : ℤ, B ((DerivedCategory.homologyFunctor A n).obj X))]
 
-/-- The `i`-th homology functor `D^b_B(A) ⥤ B`. -/
+/-- The functor `Hⁱ : D^b_B(A) ⥤ B`. -/
 private noncomputable abbrev homologyFunctorB (i : ℤ) :
     (Db B).FullSubcategory ⥤ B.FullSubcategory :=
   B.lift ((Db B).ι ⋙ DerivedCategory.homologyFunctor A i) (fun X ↦ X.property.2 i)
@@ -501,8 +391,7 @@ private lemma isZero_homologyFunctorB_obj {i : ℤ} {X : (Db B).FullSubcategory}
     (h : IsZero (Hobj i X.obj)) : IsZero ((homologyFunctorB B i).obj X) :=
   isZero_of_isZero_obj B h
 
-/-- The Euler characteristic `∑ᶠ i, (-1)ⁱ [Hⁱ(X)]` of an object of `D^b_B(A)`, an element of
-`K₀(B)`. -/
+/-- The class `∑ (-1)ⁱ [Hⁱ(X)]` in `K₀(B)` of an object `X` of `D^b_B(A)`. -/
 private noncomputable def eulerCharB (X : (Db B).FullSubcategory) : KZero B.FullSubcategory :=
   ∑ᶠ i : ℤ, (i.negOnePow : ℤ) • KZero.mk _ ((homologyFunctorB B i).obj X)
 
@@ -510,13 +399,51 @@ omit hDb in
 private lemma eulerCharB_eq_sum (X : (Db B).FullSubcategory) (a b : ℤ)
     (h : ∀ i : ℤ, (i < a ∨ b < i) → IsZero (Hobj i X.obj)) :
     eulerCharB B X =
-      ∑ i ∈ Finset.Icc a b, (i.negOnePow : ℤ) • KZero.mk _ ((homologyFunctorB B i).obj X) := by
-  exact finsum_negOnePow_smul_eq_sum _ a b fun i hi =>
+      ∑ i ∈ Finset.Icc a b, (i.negOnePow : ℤ) • KZero.mk _ ((homologyFunctorB B i).obj X) :=
+  finsum_negOnePow_smul_eq_sum _ a b fun i hi ↦
     KZero.mk_eq_zero_of_isZero (isZero_homologyFunctorB_obj B (h i hi))
 
-/-- The alternating sum of the classes of the homology objects of a distinguished triangle of
-`D^b_B(A)` over an interval `[a, b]` is additive, provided the homology of `T.obj₁` vanishes in
-degree `b + 1` and that of `T.obj₃` in degree `a - 1`. -/
+/-- The connecting morphism `Hⁱ(T.obj₃) ⟶ Hʲ(T.obj₁)` in `B`, for `j = i + 1`. -/
+private noncomputable abbrev connectingB (T : Triangle (Db B).FullSubcategory) (i j : ℤ)
+    (h : i + 1 = j) : (homologyFunctorB B i).obj T.obj₃ ⟶ (homologyFunctorB B j).obj T.obj₁ :=
+  ObjectProperty.homMk
+    (DerivedCategory.HomologySequence.δ ((Db B).ι.mapTriangle.obj T) i j h)
+
+/-- The class in `K₀(B)` of the kernel of `Hⁱ(T.obj₁) ⟶ Hⁱ(T.obj₂)`. -/
+private noncomputable abbrev kernelClassB (T : Triangle (Db B).FullSubcategory) (i : ℤ) :
+    KZero B.FullSubcategory :=
+  KZero.mk _ (kernel ((homologyFunctorB B i).map T.mor₁))
+
+/-- The kernel of `Hʲ(T.obj₁) ⟶ Hʲ(T.obj₂)` and the image of the connecting morphism have the same
+class. -/
+private lemma kernelClassB_eq_mk_image {T : Triangle (Db B).FullSubcategory}
+    (hT : T ∈ distTriang (Db B).FullSubcategory) (i j : ℤ) (h : i + 1 = j) :
+    kernelClassB B T j = KZero.mk _ (Abelian.image (connectingB B T i j h)) :=
+  mk_kernel_eq_mk_image_of_exact (exact_of_exact_hom B (connectingB B T i j h)
+    ((homologyFunctorB B j).map T.mor₁)
+    (ObjectProperty.hom_ext B (DerivedCategory.HomologySequence.δ_comp _ hT i j h))
+    (DerivedCategory.HomologySequence.exact₁ _ hT i j h))
+
+/-- For a distinguished triangle `T`, `[Hⁱ(T.obj₂)] - [Hⁱ(T.obj₁)] - [Hⁱ(T.obj₃)]` is minus the sum
+of the classes of the kernels of the first morphism on `Hⁱ` and `Hⁱ⁺¹`. -/
+private lemma mk_homologyFunctorB_sub_sub_eq {T : Triangle (Db B).FullSubcategory}
+    (hT : T ∈ distTriang (Db B).FullSubcategory) (i : ℤ) :
+    KZero.mk _ ((homologyFunctorB B i).obj T.obj₂) -
+        KZero.mk _ ((homologyFunctorB B i).obj T.obj₁) -
+        KZero.mk _ ((homologyFunctorB B i).obj T.obj₃) =
+      -kernelClassB B T i - kernelClassB B T (i + 1) := by
+  rw [kernelClassB_eq_mk_image B hT i (i + 1) rfl]
+  exact mk_sub_sub_eq
+    (exact_of_exact_hom B ((homologyFunctorB B i).map T.mor₁) ((homologyFunctorB B i).map T.mor₂)
+      (by rw [← Functor.map_comp, comp_distTriang_mor_zero₁₂ T hT, Functor.map_zero])
+      (DerivedCategory.HomologySequence.exact₂ _ hT i))
+    (exact_of_exact_hom B ((homologyFunctorB B i).map T.mor₂) (connectingB B T i (i + 1) rfl)
+      (ObjectProperty.hom_ext B (DerivedCategory.HomologySequence.comp_δ _ hT i (i + 1) rfl))
+      (DerivedCategory.HomologySequence.exact₃ _ hT i (i + 1) rfl))
+
+/-- Let `T` be a distinguished triangle with `Hᵇ⁺¹(T.obj₁) = 0` and `Hᵃ⁻¹(T.obj₃) = 0`. The
+alternating sum of the classes of the cohomology of `T.obj₂` over `[a, b]` is the sum of those of
+`T.obj₁` and `T.obj₃`. -/
 private lemma sum_Icc_eq_of_distTriangB {T : Triangle (Db B).FullSubcategory}
     (hT : T ∈ distTriang (Db B).FullSubcategory) (a b : ℤ) (hab : a ≤ b + 1)
     (h₁ : IsZero (Hobj (b + 1) T.obj₁.obj)) (h₃ : IsZero (Hobj (a - 1) T.obj₃.obj)) :
@@ -525,58 +452,16 @@ private lemma sum_Icc_eq_of_distTriangB {T : Triangle (Db B).FullSubcategory}
           (i.negOnePow : ℤ) • KZero.mk _ ((homologyFunctorB B i).obj T.obj₁)) +
         ∑ i ∈ Finset.Icc a b,
           (i.negOnePow : ℤ) • KZero.mk _ ((homologyFunctorB B i).obj T.obj₃) := by
-  have hT' : (Db B).ι.mapTriangle.obj T ∈ distTriang (DerivedCategory A) := hT
-  -- the maps of the long exact sequence of homology, as morphisms of `B`
-  have hu : ∀ i : ℤ, (homologyFunctorB B i).map T.mor₁ ≫ (homologyFunctorB B i).map T.mor₂ = 0 :=
-    fun i => by rw [← Functor.map_comp, comp_distTriang_mor_zero₁₂ T hT, Functor.map_zero]
-  have hvd : ∀ (i j : ℤ) (h : i + 1 = j), (homologyFunctorB B i).map T.mor₂ ≫
-      (ObjectProperty.homMk (DerivedCategory.HomologySequence.δ
-        ((Db B).ι.mapTriangle.obj T) i j h) :
-        (homologyFunctorB B i).obj T.obj₃ ⟶ (homologyFunctorB B j).obj T.obj₁) = 0 :=
-    fun i j h => ObjectProperty.hom_ext B
-      (DerivedCategory.HomologySequence.comp_δ _ hT' i j h)
-  have hdu : ∀ (i j : ℤ) (h : i + 1 = j),
-      (ObjectProperty.homMk (DerivedCategory.HomologySequence.δ
-        ((Db B).ι.mapTriangle.obj T) i j h) :
-        (homologyFunctorB B i).obj T.obj₃ ⟶ (homologyFunctorB B j).obj T.obj₁) ≫
-        (homologyFunctorB B j).map T.mor₁ = 0 :=
-    fun i j h => ObjectProperty.hom_ext B
-      (DerivedCategory.HomologySequence.δ_comp _ hT' i j h)
-  have exu : ∀ i : ℤ, (ShortComplex.mk _ _ (hu i)).Exact := fun i =>
-    exact_of_exact_hom B _ _ (hu i) (DerivedCategory.HomologySequence.exact₂ _ hT' i)
-  have exv : ∀ (i j : ℤ) (h : i + 1 = j), (ShortComplex.mk _ _ (hvd i j h)).Exact :=
-    fun i j h => exact_of_exact_hom B _ _ (hvd i j h)
-      (DerivedCategory.HomologySequence.exact₃ _ hT' i j h)
-  have exd : ∀ (i j : ℤ) (h : i + 1 = j), (ShortComplex.mk _ _ (hdu i j h)).Exact :=
-    fun i j h => exact_of_exact_hom B _ _ (hdu i j h)
-      (DerivedCategory.HomologySequence.exact₁ _ hT' i j h)
-  set k : ℤ → KZero B.FullSubcategory :=
-    fun i => KZero.mk _ (kernel ((homologyFunctorB B i).map T.mor₁)) with hk
-  have hkd : ∀ (i j : ℤ) (h : i + 1 = j), k j =
-      KZero.mk _ (Abelian.image (ObjectProperty.homMk (DerivedCategory.HomologySequence.δ
-        ((Db B).ι.mapTriangle.obj T) i j h) :
-        (homologyFunctorB B i).obj T.obj₃ ⟶ (homologyFunctorB B j).obj T.obj₁)) :=
-    fun i j h => mk_kernel_eq_mk_image_of_exact (exd i j h)
-  have key : ∀ i : ℤ, (i.negOnePow : ℤ) • KZero.mk _ ((homologyFunctorB B i).obj T.obj₂) -
-      (i.negOnePow : ℤ) • KZero.mk _ ((homologyFunctorB B i).obj T.obj₁) -
-      (i.negOnePow : ℤ) • KZero.mk _ ((homologyFunctorB B i).obj T.obj₃) =
-      (((i + 1).negOnePow : ℤ) • k (i + 1) - (i.negOnePow : ℤ) • k i) := by
-    intro i
-    have hdefect := mk_sub_sub_eq (exu i) (exv i (i + 1) rfl)
-    rw [← hkd i (i + 1) rfl] at hdefect
-    rw [← smul_sub, ← smul_sub, hdefect]
-    simp only [Int.negOnePow_succ, Units.val_neg, neg_smul, smul_neg, smul_sub, hk]
+  refine sum_Icc_eq_add_of_telescope _ _ _ (fun i ↦ (i.negOnePow : ℤ) • kernelClassB B T i) a b hab
+    (fun i ↦ ?_) ?_ ?_
+  · rw [← smul_sub, ← smul_sub, mk_homologyFunctorB_sub_sub_eq B hT i]
+    simp only [Int.negOnePow_succ, Units.val_neg, neg_smul, smul_neg, smul_sub]
     abel
-  have hga : ((a.negOnePow : ℤ) • k a) = 0 := by
-    rw [hkd (a - 1) a (by omega),
+  · rw [kernelClassB_eq_mk_image B hT (a - 1) a (by lia),
       mk_image_eq_zero _ (isZero_homologyFunctorB_obj B h₃), smul_zero]
-  have hgb : (((b + 1).negOnePow : ℤ) • k (b + 1)) = 0 := by
-    have hkb : k (b + 1) = KZero.mk _ (kernel ((homologyFunctorB B (b + 1)).map T.mor₁)) := by
-      rw [hk]
-    rw [hkb, mk_kernel_eq_zero _ (isZero_homologyFunctorB_obj B h₁), smul_zero]
-  exact sum_Icc_eq_add_of_telescope _ _ _ (fun i => (i.negOnePow : ℤ) • k i) a b hab key hga hgb
+  · exact (congrArg _ (mk_kernel_eq_zero _ (isZero_homologyFunctorB_obj B h₁))).trans (smul_zero _)
 
-/-- The object `X[0]` of `D^b_B(A)` attached to an object `X` of `B`. -/
+/-- The object `X[0]` of `D^b_B(A)` for an object `X` of `B`. -/
 private noncomputable abbrev sngB (X : B.FullSubcategory) : (Db B).FullSubcategory :=
   ⟨(DerivedCategory.singleFunctor A 0).obj X.obj,
     ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩⟩, fun n ↦ by
@@ -589,54 +474,36 @@ private noncomputable abbrev sngB (X : B.FullSubcategory) : (Db B).FullSubcatego
         · exact Or.inl h
         · exact Or.inr h⟩
 
-omit [B.IsWeakSerreClass] in
-/-- The class of an object of `D^b_B(A)` whose underlying object is zero lies in the range of every
-homomorphism to `K₀(D^b_B(A))`. -/
-private lemma clsT_mem_rangeB_of_isZero_obj {M : Type*} [AddCommGroup M]
-    {f : M →+ K0 (Db B).FullSubcategory} {X : (Db B).FullSubcategory} (h : IsZero X.obj) :
-    clsT X ∈ AddMonoidHom.range f :=
-  clsT_mem_range_of_isZero_obj h
-
-omit [B.IsWeakSerreClass] in
-/-- Additivity of the class in `K₀(D^b_B(A))`, read off a distinguished triangle of `D(A)` whose
-three vertices are objects of `D^b_B(A)`. -/
-private lemma clsT_eq_add_of_distTriang_ιB {X Y Z : (Db B).FullSubcategory} (u : X.obj ⟶ Y.obj)
-    (v : Y.obj ⟶ Z.obj) (w : Z.obj ⟶ (X.obj)⟦(1 : ℤ)⟧)
-    (hT : Triangle.mk u v w ∈ distTriang (DerivedCategory A)) :
-    clsT Y = clsT X + clsT Z :=
-  clsT_eq_add_of_distTriang_ι u v w hT
-
 private lemma clsT_sngB_eq_add {S : ShortComplex B.FullSubcategory} (hS : S.ShortExact) :
     clsT (sngB B S.X₂) = clsT (sngB B S.X₁) + clsT (sngB B S.X₃) :=
-  clsT_eq_add_of_distTriang_ιB B ((DerivedCategory.singleFunctor A 0).map S.f.hom)
+  clsT_eq_add_of_distTriang_ι ((DerivedCategory.singleFunctor A 0).map S.f.hom)
     ((DerivedCategory.singleFunctor A 0).map S.g.hom) (shortExact_map_ι B hS).singleδ
     (shortExact_map_ι B hS).singleTriangle_distinguished
 
-/-- The canonical homomorphism `K₀(B) ⟶ K₀(D^b_B(A))`, sending `[X]` to `[X[0]]`. -/
+/-- The homomorphism `K₀(B) ⟶ K₀(D^b_B(A))` with `[X] ↦ [X[0]]`. -/
 private noncomputable def toK0B :
     KZero B.FullSubcategory →+ Pretriangulated.K0 (Db B).FullSubcategory :=
-  KZero.lift (fun X => clsT (sngB B X)) fun _ hS => clsT_sngB_eq_add B hS
+  KZero.lift (fun X ↦ clsT (sngB B X)) fun _ hS ↦ clsT_sngB_eq_add B hS
 
 private lemma toK0B_mk (X : B.FullSubcategory) : toK0B B (KZero.mk _ X) = clsT (sngB B X) :=
   KZero.lift_mk _ _ _
 
 omit hDb in
-/-- The Euler characteristic of `X[0]` is `[X]`: the homology of `X[0]` is `X` in degree `0`
-and zero elsewhere. -/
+/-- The class `∑ (-1)ⁱ [Hⁱ(X[0])]` is `[X]`. -/
 private lemma eulerCharB_sng (X : B.FullSubcategory) : eulerCharB B (sngB B X) = KZero.mk _ X := by
   have hge : TStructure.t.IsGE (sngB B X).obj 0 := inferInstance
   have hle : TStructure.t.IsLE (sngB B X).obj 0 := inferInstance
-  rw [eulerCharB_eq_sum B _ 0 0 (fun i hi => isZero_Hobj_of_bounds hge hle i hi)]
+  rw [eulerCharB_eq_sum B _ 0 0 (fun i hi ↦ isZero_Hobj_of_bounds hge hle i hi)]
   simp only [Finset.Icc_self, Finset.sum_singleton, Int.negOnePow_zero, Units.val_one, one_smul]
   exact KZero.mk_eq_of_iso (ObjectProperty.isoMk _
     ((DerivedCategory.singleFunctorCompHomologyFunctorIso A 0).app X.obj))
 
-/-- The Euler characteristic as a homomorphism `K₀(D^b_B(A)) ⟶ K₀(B)`. -/
+/-- The homomorphism `K₀(D^b_B(A)) ⟶ K₀(B)` with `[X] ↦ ∑ (-1)ⁱ [Hⁱ(X)]`. -/
 private noncomputable def ofK0B :
     Pretriangulated.K0 (Db B).FullSubcategory →+ KZero B.FullSubcategory :=
-  liftCls _ (fun X => eulerCharB B X) (by
+  liftCls _ (fun X ↦ eulerCharB B X) (by
     rintro x ⟨T, hT, rfl⟩
-    simp only [map_sub, lift_of]
+    simp only [map_sub, FreeAbelianGroup.lift_apply_of]
     obtain ⟨a, b, hab, H₁, H₂, H₃⟩ :=
       exists_interval_isZero_Hobj T.obj₁.property.1 T.obj₂.property.1 T.obj₃.property.1
     rw [eulerCharB_eq_sum B _ a b H₂, eulerCharB_eq_sum B _ a b H₁, eulerCharB_eq_sum B _ a b H₃,
@@ -649,20 +516,20 @@ private lemma ofK0B_clsT (X : (Db B).FullSubcategory) : ofK0B B (clsT X) = euler
 
 private lemma ofK0B_comp_toK0B (y : KZero B.FullSubcategory) : ofK0B B (toK0B B y) = y :=
   DFunLike.congr_fun (KZero.hom_ext (F := (ofK0B B).comp (toK0B B)) (F' := AddMonoidHom.id _)
-    fun X => by rw [AddMonoidHom.comp_apply, toK0B_mk, ofK0B_clsT, eulerCharB_sng,
+    fun X ↦ by rw [AddMonoidHom.comp_apply, toK0B_mk, ofK0B_clsT, eulerCharB_sng,
       AddMonoidHom.id_apply]) y
 
-/-- An object of `D^b_B(A)` whose homology is concentrated in the single degree `a` has, up to the
-sign `(-1)ᵃ`, the class of an object of `B` placed in degree `0`. -/
+/-- The class of an object of `D^b_B(A)` with cohomology in one degree lies in the image of `K₀(B)`.
+-/
 private lemma clsT_mem_rangeB_of_isGE_of_isLE (X : (Db B).FullSubcategory) (a : ℤ)
     (hge : TStructure.t.IsGE X.obj a) (hle : TStructure.t.IsLE X.obj a) :
     clsT X ∈ AddMonoidHom.range (toK0B B) := by
-  have h1 : TStructure.t.IsGE ((X.obj)⟦a⟧) 0 := TStructure.t.isGE_shift X.obj a a 0 (by omega)
-  have h2 : TStructure.t.IsLE ((X.obj)⟦a⟧) 0 := TStructure.t.isLE_shift X.obj a a 0 (by omega)
+  have h1 : TStructure.t.IsGE ((X.obj)⟦a⟧) 0 := TStructure.t.isGE_shift X.obj a a 0 (by lia)
+  have h2 : TStructure.t.IsLE ((X.obj)⟦a⟧) 0 := TStructure.t.isLE_shift X.obj a a 0 (by lia)
   obtain ⟨Y, ⟨e⟩⟩ :=
     DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE ((X.obj)⟦a⟧) 0
   have hY : B Y := B.prop_of_iso
-    ((((DerivedCategory.homologyFunctor A 0).shiftIso a 0 a (by omega)).app X.obj).symm ≪≫
+    ((((DerivedCategory.homologyFunctor A 0).shiftIso a 0 a (by lia)).app X.obj).symm ≪≫
       (DerivedCategory.homologyFunctor A 0).mapIso e ≪≫
       (DerivedCategory.singleFunctorCompHomologyFunctorIso A 0).app Y) (X.property.2 a)
   have e' : (X⟦a⟧ : (Db B).FullSubcategory) ≅ sngB B ⟨Y, hY⟩ :=
@@ -672,56 +539,40 @@ private lemma clsT_mem_rangeB_of_isGE_of_isLE (X : (Db B).FullSubcategory) (a : 
     Int.units_mul_self, Units.val_one, one_smul]
 
 omit hDb in
-/-- Every homology object of the `≤ a`-truncation of an object of `D^b_B(A)` lies in `B`: it
-vanishes in degrees `> a`, and in degrees `≤ a` it is the homology of the object itself. -/
+/-- The cohomology of `τ^{≤ a} X` lies in `B` for `X` in `D^b_B(A)`. -/
 private lemma prop_homology_truncLE (X : (Db B).FullSubcategory) (a n : ℤ) :
     B (Hobj n ((TStructure.t.truncLE a).obj X.obj)) := by
   rcases le_or_gt n a with hn | hn
-  · have hiso : IsIso ((DerivedCategory.homologyFunctor A n).map
-        ((TStructure.t.truncLEι a).app X.obj)) :=
-      isIso_homologyMap_mor₁
-        (T := Triangle.mk ((TStructure.t.truncLEι a).app X.obj)
-          ((TStructure.t.truncGTπ a).app X.obj) ((TStructure.t.truncGTδLE a).app X.obj))
-        (TStructure.t.triangleLEGT_distinguished a X.obj) a n hn
-        (fun j hj => DerivedCategory.isZero_of_isGE
-          ((TStructure.t.truncGT a).obj X.obj) (a + 1) j (by omega))
+  · have := isIso_homologyMap_truncLEι_app a n hn X.obj
     exact B.prop_of_iso (asIso ((DerivedCategory.homologyFunctor A n).map
       ((TStructure.t.truncLEι a).app X.obj))).symm (X.property.2 n)
   · exact B.prop_of_isZero (DerivedCategory.isZero_of_isLE _ a n hn)
 
 omit hDb in
-/-- Every homology object of the `> a`-truncation of an object of `D^b_B(A)` lies in `B`: it
-vanishes in degrees `≤ a`, and in degrees `> a` it is the homology of the object itself. -/
+/-- The cohomology of `τ^{> a} X` lies in `B` for `X` in `D^b_B(A)`. -/
 private lemma prop_homology_truncGT (X : (Db B).FullSubcategory) (a n : ℤ) :
     B (Hobj n ((TStructure.t.truncGT a).obj X.obj)) := by
   rcases le_or_gt n a with hn | hn
-  · exact B.prop_of_isZero (DerivedCategory.isZero_of_isGE _ (a + 1) n (by omega))
-  · have hiso : IsIso ((DerivedCategory.homologyFunctor A n).map
+  · exact B.prop_of_isZero (DerivedCategory.isZero_of_isGE _ (a + 1) n (by lia))
+  · have : IsIso ((DerivedCategory.homologyFunctor A n).map
         ((TStructure.t.truncGTπ a).app X.obj)) :=
-      isIso_homologyMap_mor₂
-        (T := Triangle.mk ((TStructure.t.truncLEι a).app X.obj)
-          ((TStructure.t.truncGTπ a).app X.obj) ((TStructure.t.truncGTδLE a).app X.obj))
-        (TStructure.t.triangleLEGT_distinguished a X.obj) a n hn
-        (fun j hj => DerivedCategory.isZero_of_isLE
-          ((TStructure.t.truncLE a).obj X.obj) a j hj)
+      isIso_homologyMap_truncGEπ_app (a + 1) n (by lia) X.obj
     exact B.prop_of_iso (asIso ((DerivedCategory.homologyFunctor A n).map
       ((TStructure.t.truncGTπ a).app X.obj))) (X.property.2 n)
 
-/-- Every class of `K₀(D^b_B(A))` comes from `K₀(B)`: induction on the length of an interval
-containing the support of the homology, peeling off the truncation triangle. -/
+/-- The class of an object of `D^b_B(A)` with cohomology in `[a, b]` lies in the image of `K₀(B)`.
+-/
 private lemma clsT_mem_rangeB_aux (n : ℕ) : ∀ (X : (Db B).FullSubcategory) (a b : ℤ),
     TStructure.t.IsGE X.obj a → TStructure.t.IsLE X.obj b → b < a + n →
     clsT X ∈ AddMonoidHom.range (toK0B B) := by
   induction n with
   | zero =>
     intro X a b hge hle hn
-    exact clsT_mem_rangeB_of_isZero_obj B (TStructure.t.isZero X.obj b a (by omega))
+    exact clsT_mem_range_of_isZero_obj (TStructure.t.isZero X.obj b a (by lia))
   | succ n ih =>
     intro X a b hge hle hn
     by_cases hab : a ≤ b
-    · have hge' := hge
-      have hle' := hle
-      have hLge : TStructure.t.IsGE ((TStructure.t.truncLE a).obj X.obj) a :=
+    · have hLge : TStructure.t.IsGE ((TStructure.t.truncLE a).obj X.obj) a :=
         TStructure.t.isGE_of_iso
           ((TStructure.t.truncLEIsoTruncLT a (a + 1) rfl).app X.obj).symm a
       have hRle : TStructure.t.IsLE ((TStructure.t.truncGT a).obj X.obj) b :=
@@ -732,32 +583,26 @@ private lemma clsT_mem_rangeB_aux (n : ℕ) : ∀ (X : (Db B).FullSubcategory) (
             prop_homology_truncLE B X a⟩ : (Db B).FullSubcategory) +
           clsT (⟨(TStructure.t.truncGT a).obj X.obj, ⟨⟨a + 1, inferInstance⟩, ⟨b, hRle⟩⟩,
             prop_homology_truncGT B X a⟩ : (Db B).FullSubcategory) :=
-        clsT_eq_add_of_distTriang_ιB B ((TStructure.t.truncLEι a).app X.obj)
+        clsT_eq_add_of_distTriang_ι ((TStructure.t.truncLEι a).app X.obj)
           ((TStructure.t.truncGTπ a).app X.obj) ((TStructure.t.truncGTδLE a).app X.obj)
           (TStructure.t.triangleLEGT_distinguished a X.obj)
       rw [hsum]
       exact add_mem (clsT_mem_rangeB_of_isGE_of_isLE B _ a hLge inferInstance)
-        (ih _ (a + 1) b inferInstance hRle (by omega))
-    · have hge' := hge
-      have hle' := hle
-      exact clsT_mem_rangeB_of_isZero_obj B (TStructure.t.isZero X.obj b a (by omega))
+        (ih _ (a + 1) b inferInstance hRle (by lia))
+    · exact clsT_mem_range_of_isZero_obj (TStructure.t.isZero X.obj b a (by lia))
 
 private lemma surjective_toK0B : Function.Surjective ⇑(toK0B B) :=
-  surjective_of_clsT_mem_range _ fun X => by
+  surjective_of_clsT_mem_range _ fun X ↦ by
     obtain ⟨a, ha⟩ := X.property.1.1
     obtain ⟨b, hb⟩ := X.property.1.2
-    exact clsT_mem_rangeB_aux B (b + 1 - a).toNat X a b ha hb (by omega)
+    exact clsT_mem_rangeB_aux B (b + 1 - a).toNat X a b ha hb (by lia)
 
 end Db
 
 open DerivedCategory in
-/-- **The zeroth `K`-group of `D^b_B(A)` is that of `B`, with the inverse given by the Euler
-characteristic**: for a weak Serre subcategory `B` of an abelian category `A` there is a group
-isomorphism `e` from the zeroth `K`-group of `B` to the zeroth `K`-group of the triangulated
-subcategory `D^b_B(A) ⊆ D(A)` of bounded objects with all cohomology objects in `B`, sending the
-class `[X]` of an object of `B` to the class `[X[0]]` of `X` viewed as a complex in degree `0`,
-and its inverse sends the class `[Y]` of an object of `D^b_B(A)` to the alternating sum
-`∑ (-1)ⁱ [Hⁱ(Y)]` of the classes of its cohomology objects, a finite sum because `Y` is bounded. -/
+/-- Let `B` be a weak Serre subcategory of an abelian category `A` and `D^b_B(A)` the category of
+the bounded objects of `D(A)` with cohomology in `B`. There is an isomorphism `K₀(B) ≃+
+K₀(D^b_B(A))` with `[X] ↦ [X[0]]`, whose inverse is `[Y] ↦ ∑ (-1)ⁱ [Hⁱ(Y)]`. -/
 @[stacks 0FCS "isomorphism `[B] ↦ [B[0]]` with inverse `[X] ↦ ∑ (-1)ⁱ [Hⁱ(X)]`"]
 theorem DerivedCategory.exists_addEquiv_K0_symm_eq_finsum_of_isWeakSerreClass
     {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
@@ -780,9 +625,9 @@ theorem DerivedCategory.exists_addEquiv_K0_symm_eq_finsum_of_isWeakSerreClass
   subst hP
   let e := AddEquiv.ofBijective (toK0B B)
     ⟨Function.LeftInverse.injective (ofK0B_comp_toK0B B), surjective_toK0B B⟩
-  refine ⟨e, fun X => ⟨sngB B X, ⟨Iso.refl _⟩⟩,
-    fun X Y i => (toK0B_mk B X).trans (clsT_eq_of_iso (ObjectProperty.isoMk _ i)).symm,
-    fun Y => ?_⟩
+  refine ⟨e, fun X ↦ ⟨sngB B X, ⟨Iso.refl _⟩⟩,
+    fun X Y i ↦ (toK0B_mk B X).trans (clsT_eq_of_iso (ObjectProperty.isoMk _ i)).symm,
+    fun Y ↦ ?_⟩
   obtain ⟨y, hy⟩ := surjective_toK0B B (clsT Y)
   calc e.symm (clsT Y) = e.symm (e y) := congrArg e.symm hy.symm
     _ = ofK0B B (toK0B B y) := by rw [AddEquiv.symm_apply_apply, ofK0B_comp_toK0B]

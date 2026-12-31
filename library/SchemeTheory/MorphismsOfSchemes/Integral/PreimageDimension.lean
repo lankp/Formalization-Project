@@ -2,38 +2,96 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Integral/PreimageDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Mathlib.Algebra.Category.ModuleCat.Subobject
+public import Mathlib.AlgebraicGeometry.Birational.Dominant
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import SchemeTheory.ChowHomologyAndChernClasses.RelativeCycles.SpecialFibreDimension
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import Mathlib.Data.ENat.BigOperators
+public import Mathlib.FieldTheory.RatFunc.Degree
+public import Mathlib.NumberTheory.RamificationInertia.Inertia
+public import Mathlib.Tactic
+public import Preliminaries.CohomologyOfSheaves.ProjectionFormulaMap.Basic
+public import Preliminaries.CommutativeAlgebra.Blowup.Affine
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.SheavesOfModules.StalkTensor
+public import Preliminaries.SheavesOfModules.TensorCoherence.Basic
+public import SchemeTheory.ChowHomologyAndChernClasses.ClopenDecomposition
+public import SchemeTheory.ChowHomologyAndChernClasses.ClosedSubschemeDimension
+public import SchemeTheory.ChowHomologyAndChernClasses.CohenMacaulay
+public import SchemeTheory.ChowHomologyAndChernClasses.CoherentCycle.ClosedSubscheme
+public import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
+public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
+public import SchemeTheory.ChowHomologyAndChernClasses.GenericFibre
+public import SchemeTheory.ChowHomologyAndChernClasses.JacobsonDimension
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.PullbackStalk
+public import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
+public import SchemeTheory.ChowHomologyAndChernClasses.SchemeTheoreticImage
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+public import SchemeTheory.ChowHomologyAndChernClasses.ZeroScheme.Pullback
+public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.IdealSheafResolution
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import SchemeTheory.Divisors.AssociatedPoints.Reduced
+public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import SchemeTheory.Divisors.EffectiveCartier.Codimension
+public import SchemeTheory.Divisors.EffectiveCartierComplement
+public import SchemeTheory.Divisors.ReesAlgebra.AffineCharts
+public import SchemeTheory.Divisors.RegularImmersion.BaseChangeDivisor
+public import SchemeTheory.EtaleCohomology.GaloisActionStalks.Basic
+public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import SchemeTheory.EtaleCohomology.PullbackStalk.SitePoint
+public import SchemeTheory.EtaleCohomology.StalkEquivalence.FieldFiber
+public import SchemeTheory.EtaleMorphismsOfSchemes.NeighborhoodStalkFiber
+public import SchemeTheory.FunctorsAndMorphisms.Duality.ProjectionFormulaLocal
+public import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
+public import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.ResidueFieldMap
+public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import SchemeTheory.MorphismsOfSchemes.AffineAmbientMinimalPrimes.Basic
+public import SchemeTheory.MorphismsOfSchemes.AffinePushforwardStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.Birational.GenericResidueField
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
+public import SchemeTheory.MorphismsOfSchemes.ConstructibleAssociatedPointsLocus
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Equidimensional
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFinite
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.ResidueFieldDegree
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.UniversallyBoundedBaseChange
+public import SchemeTheory.MorphismsOfSchemes.Flat.AffinePushforward
 public import SchemeTheory.MorphismsOfSchemes.Integral.Dimension
+public import SchemeTheory.MorphismsOfSchemes.NagataNormalization.Basic
+public import SchemeTheory.MorphismsOfSchemes.RecoveryCatenary.Local
+public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Basic
+public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
+public import SchemeTheory.MorphismsOfSchemes.Valuative.GermInjective
+public import SchemeTheory.PropertiesOfSchemes.Ample.Defs
+public import SchemeTheory.PropertiesOfSchemes.Regular
+public import SchemeTheory.RelativeCycles.ModuleFamily
+public import SchemeTheory.RelativeCycles.ModuleRestriction
+public import SchemeTheory.Schemes.Glueing.ProjectiveLinePoints
+public import SchemeTheory.TopologiesOnSchemes.Etale.Precoverage
+public import SchemeTheory.Varieties.AmpleDimensionOne.Basic
+public import SchemeTheory.Varieties.CurveLocalRing.Basic
+public import SchemeTheory.Varieties.Defs.Fibre
+public import SchemeTheory.Varieties.NoetherianDimensionOne.GloballyGenerated
 
 /-!
-# The dimension of the preimage of a closed subset under an integral morphism
-
-An integral morphism does not raise dimension
-(`AlgebraicGeometry.topologicalKrullDim_le_of_isIntegralHom`). This file reads that off for the
-preimage of a closed subset of the target: give the closed subset its reduced induced structure,
-whose scheme-theoretic preimage is the fibre product, so the morphism from the preimage is a base
-change of the original one and is integral again.
+# The dimension of a preimage under an integral morphism
 
 ## Main results
 
-* `AlgebraicGeometry.topologicalKrullDim_preimage_le_of_isIntegralHom`: the preimage of a closed
-  subset under an integral morphism has at most the dimension of that subset.
-
-## Implementation notes
-
-The statement lives in its own module rather than beside
-`AlgebraicGeometry.topologicalKrullDim_le_of_isIntegralHom` in
-`SchemeTheory.MorphismsOfSchemes.Integral.Dimension`, because the identification of the
-underlying space of the subscheme cut out by an ideal sheaf with the support of that ideal sheaf
-is `DCAG.Chow.topologicalKrullDim_subscheme`, whose module already imports that one.
-
-This is the form Stacks 0B0E uses: the closed subscheme `C ∩ X = π^{-1}(π(Z))` has dimension at
-most that of `π(Z)`, which is `dim Z` because `π` is finite.
+* `AlgebraicGeometry.topologicalKrullDim_preimage_le_of_isIntegralHom`: if `f : X ⟶ Y` is integral
+  and `S` is closed in `Y`, then `dim f⁻¹S ≤ dim S`.
 
 ## References
 
@@ -48,11 +106,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **The preimage of a closed subset under an integral morphism has at most its dimension.**
-Give the closed subset its reduced induced structure; its scheme-theoretic preimage is the fibre
-product, so the morphism from the preimage to it is a base change of the original morphism and is
-integral, and the inequality for schemes applies. The underlying space of a subscheme cut out by
-an ideal sheaf is the support of that ideal sheaf, which identifies the two sides. -/
+/-- If `f : X ⟶ Y` is integral and `S` is a closed subset of `Y`, then `dim f⁻¹S ≤ dim S`. -/
 theorem topologicalKrullDim_preimage_le_of_isIntegralHom {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsIntegralHom f] {S : Set Y} (hS : IsClosed S) :
     topologicalKrullDim (f.base ⁻¹' S) ≤ topologicalKrullDim S := by
@@ -68,5 +122,3 @@ theorem topologicalKrullDim_preimage_le_of_isIntegralHom {X Y : Scheme.{u}} (f :
   exact h
 
 end AlgebraicGeometry
-
-end

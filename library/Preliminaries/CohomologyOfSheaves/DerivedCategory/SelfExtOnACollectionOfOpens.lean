@@ -6,19 +6,9 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Mathlib.Topology.Sheaves.Module
-public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
-public import Mathlib.Topology.Bases
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Homology.DerivedCategory.Basic
-public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZeroExact
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.Restriction
-public import Mathlib.Geometry.RingedSpace.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
-public import Mathlib.CategoryTheory.Sites.Spaces
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ConnectivityOnABasis
-public import Mathlib.Topology.Sheaves.Functors
 import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
 
@@ -74,8 +64,6 @@ namespace DCAG.DerivedGlueing
 
 universe w₁ w₂ w₃ v₁ v₂ v₃ u₁ u₂ u₃ u
 
-/-! ### Derived categories of exact functors: identity, composition, isomorphism -/
-
 section Generic
 
 variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁] [HasDerivedCategory.{w₁} C₁]
@@ -109,7 +97,8 @@ theorem faithful_mapDerivedCategory_of_comp (F : C₁ ⥤ C₂) [F.Additive] [Pr
   have := comp_preservesFiniteLimits F G
   have := comp_preservesFiniteColimits F G
   have h : F.mapDerivedCategory ⋙ G.mapDerivedCategory ≅ 𝟭 (DerivedCategory C₁) :=
-    mapDerivedCategoryCompIso F G ≪≫ Functor.mapDerivedCategoryCongr e ≪≫
+    mapDerivedCategoryCompIso F G ≪≫
+      DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _ e ≪≫
       DCAG.Homology.mapDerivedCategoryIdIso
   have : (F.mapDerivedCategory ⋙ G.mapDerivedCategory).Faithful :=
     Functor.Faithful.of_iso (F := 𝟭 (DerivedCategory C₁)) h.symm
@@ -132,8 +121,6 @@ theorem subsingleton_shiftedHom_of_iso {K L K' L' : DerivedCategory C₁} (eK : 
   Equiv.subsingleton (eK.homCongr ((shiftFunctor (DerivedCategory C₁) i).mapIso eL))
 
 end Generic
-
-/-! ### Restriction to the open `⊤` -/
 
 section Top
 
@@ -247,25 +234,9 @@ instance jShriekTopCompRestriction_preservesFiniteColimits (U : Opens T) :
 
 end Top
 
-/-! ### Tag 0D68, the vanishing of negative self-Ext -/
-
 section Main
 
 attribute [local instance] HasDerivedCategory.standard
-
-/-- The pushforward of the structure sheaf of a ringed space along a continuous map, as a ringed
-space on the target. -/
-abbrev pushforwardRingedSpace {X : RingedSpace.{u, u}} {T : TopCat.{u}} (g : X.carrier ⟶ T) :
-    RingedSpace.{u, u} where
-  carrier := T
-  presheaf := ((TopCat.Sheaf.pushforward CommRingCat.{u} g).obj X.sheaf).1
-  IsSheaf := ((TopCat.Sheaf.pushforward CommRingCat.{u} g).obj X.sheaf).2
-
-/-- A continuous map, as a morphism of ringed spaces into the pushforward of the source along
-it; the map of structure sheaves is the identity. -/
-abbrev pushforwardRingedMap {X : RingedSpace.{u, u}} {T : TopCat.{u}} (g : X.carrier ⟶ T) :
-    X ⟶ pushforwardRingedSpace g :=
-  InducedCategory.homMk { base := g, c := 𝟙 _ }
 
 end Main
 

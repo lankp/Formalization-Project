@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartRestrictionReadingsFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,54 +12,15 @@ public import Preliminaries.ModulesOnSites.Presheaf.PushforwardIndexIso
 public import SchemeTheory.MorphismsOfSchemes.RelativeSpecFinish.Restriction
 
 /-!
-# The two readings of the chart restriction are one
-
-`AlgebraicGeometry.Space.restrictToChart` and `AlgebraicGeometry.Space.restrictToChartScheme`
-restrict an `𝒪_X`-module to an étale scheme chart along the two index functors
-`AlgebraicGeometry.Space.chartOpens` and `AlgebraicGeometry.Space.openChartFunctor`.  Those
-functors read a Zariski open of the chart as an étale chart of `X` through
-`CategoryTheory.ObjectProperty.homMk` and through `CategoryTheory.Functor.preimage`
-respectively, which is the discrepancy `AlgebraicGeometry.Space.homMk_opens_ι_eq_preimage`
-removes.  This file carries that equality up to the two functors and hence to the two
-restrictions, so that a property proved of either reading holds of the other.
+# The two restrictions of a module to an étale chart agree
 
 ## Main results
 
-* `AlgebraicGeometry.Space.chartOpens_obj_eq_openChart`: the two readings of a Zariski open of
-  a chart as an étale chart of `X` agree.
-* `AlgebraicGeometry.Space.chartOpens_eq_openChartFunctor`: **the two index functors agree.**
-* `AlgebraicGeometry.Space.restrictToChartIsoRestrictToChartScheme`: **the two restrictions are
-  isomorphic.**
-
-## Implementation notes
-
-The equality of the two functors is `CategoryTheory.Functor.ext` over
-`AlgebraicGeometry.Space.chartOpens_obj_eq_openChart`; its morphism obligation is a morphism of
-the small étale site between objects of a full subcategory of a costructured-arrow category, so
-it is settled by the extensionality lemmas of those two layers and then by uniqueness of a
-morphism of the big fppf category over `S` lying over a given morphism of schemes.
-
-The remaining data of the two restrictions already agree: the change-of-scalars maps coincide
-by `AlgebraicGeometry.Space.chartRestrictionRingHom_eq`, because the structure sheaf of the
-small étale site sees only the underlying scheme of a chart, and the universe lift and the
-Zariski sheafification are shared.  Only the index functor distinguished them, and it no longer
-does.
-
-The isomorphism is therefore `DCAG.PresheafOfModules.pushforwardIsoOfIndexIso` at
-`CategoryTheory.eqToIso` of that equality, evaluated at the universe-lifted sections and carried
-through the Zariski sheafification.  Its compatibility hypothesis is discharged *whole*, by
-`DCAG.PresheafOfModules.comp_whiskerRight_eqToIso_inv`: the two change-of-scalars maps are one
-map, and asking instead for the equality of a single component of them makes the elaborator
-compare the structure sheaf of the small étale site with the global functions on a chart's
-scheme at that component, which does not terminate within the heartbeat limit even though the
-two presheaves of rings are definitionally equal as whole terms.
-
-The four `letI`s of the construction are those of
-`AlgebraicGeometry.Space.chartRestrictionPresheaf` and
-`AlgebraicGeometry.Space.restrictToChart`: the two categories of presheaves of modules, which
-instance search does not find at these universes, and the sheafification data of the Zariski
-site of the chart.  `CategoryTheory.Iso.app` is applied to the first two explicitly for the
-same reason.
+* `AlgebraicGeometry.Space.chartOpens_eq_openChartFunctor`: the two functors from the opens of an
+  étale chart to the étale charts of $X$ are equal.
+* `AlgebraicGeometry.Space.restrictToChartIsoRestrictToChartScheme`: the restrictions
+  `AlgebraicGeometry.Space.restrictToChart` and `AlgebraicGeometry.Space.restrictToChartScheme` of
+  an $𝒪_X$-module are isomorphic.
 
 ## References
 
@@ -76,35 +38,34 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
 
-/-- The two readings of a Zariski open of an étale scheme chart as an étale chart of `X` agree:
-the one of `AlgebraicGeometry.Space.chartOpens` and the one of
-`AlgebraicGeometry.Space.openChart`. -/
+/-- The étale charts of $X$ that `AlgebraicGeometry.Space.chartOpens` and
+`AlgebraicGeometry.Space.openChart` give for an open of an étale chart are equal. -/
 theorem chartOpens_obj_eq_openChart (U : SmallEtale B S hS X)
     (O : (etaleChartScheme B S hS U).Opens) :
     (chartOpens B S hS U).obj O = openChart B S hS X U O :=
-  DCAG.CategoryTheory.fullSubcategory_eq_of_obj_eq
-    (congrArg (fun g => CostructuredArrow.mk
+  ObjectProperty.FullSubcategory.ext
+    (congrArg (fun g ↦ CostructuredArrow.mk
         (yoneda.map (Over.homMk (V := (SmallEtale.toOver B S hS X).obj U)
           (U := Over.mk (g ≫ ((SmallEtale.toOver B S hS X).obj U).hom)) g (w := rfl)) ≫
             U.obj.hom))
       (homMk_opens_ι_eq_preimage B S hS ((SmallEtale.toOver B S hS X).obj U) O))
 
-/-- The scheme underlying an étale chart of `X`, functorially in the chart. -/
+/-- The functor from the étale charts of $X$ to their schemes. -/
 noncomputable abbrev chartSchemeForget : SmallEtale B S hS X ⥤ Scheme.{u} :=
   SmallEtale.toOver B S hS X ⋙ BigFppfOver.toScheme B S hS
 
-/-- `AlgebraicGeometry.Space.chartOpens_obj_eq_openChart` with the right-hand side read through
-`AlgebraicGeometry.Space.openChartFunctor`, which is the form the equality of the two functors
-is stated over. -/
+/-- The functors `AlgebraicGeometry.Space.chartOpens` and `AlgebraicGeometry.Space.openChartFunctor`
+agree on objects. -/
 theorem chartOpens_obj_eq_openChartFunctor_obj (U : SmallEtale B S hS X)
     (O : (etaleChartScheme B S hS U).Opens) :
     (chartOpens B S hS U).obj O = (openChartFunctor B S hS X U).obj O :=
   chartOpens_obj_eq_openChart B S hS U O
 
-/-- The two index functors of the chart restriction agree. -/
+/-- The functors `AlgebraicGeometry.Space.chartOpens` and `AlgebraicGeometry.Space.openChartFunctor`
+are equal. -/
 theorem chartOpens_eq_openChartFunctor (U : SmallEtale B S hS X) :
     chartOpens B S hS U = openChartFunctor B S hS X U :=
-  CategoryTheory.Functor.ext (chartOpens_obj_eq_openChartFunctor_obj B S hS U) (fun O O' i => by
+  CategoryTheory.Functor.ext (chartOpens_obj_eq_openChartFunctor_obj B S hS U) (fun O O' i ↦ by
     apply ObjectProperty.hom_ext
     apply CostructuredArrow.hom_ext
     apply Over.OverMorphism.ext
@@ -114,16 +75,11 @@ theorem chartOpens_eq_openChartFunctor (U : SmallEtale B S hS X) :
         (eqToHom (chartOpens_obj_eq_openChartFunctor_obj B S hS U O) ≫
           (openChartFunctor B S hS X U).map i ≫
             eqToHom (chartOpens_obj_eq_openChartFunctor_obj B S hS U O').symm)
-    simp only [Functor.map_comp, eqToHom_map]
-    rfl)
+    rw [Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
+    exact ((Category.id_comp _).trans (Category.comp_id _)).symm)
 
-/-- The two change-of-scalars maps of the chart restriction are compatible with the comparison
-of index functors that `AlgebraicGeometry.Space.chartOpens_eq_openChartFunctor` induces.
-
-This is the hypothesis of `DCAG.PresheafOfModules.pushforwardIsoOfIndexIso`.  It holds because
-the two maps are literally the same map, by
-`AlgebraicGeometry.Space.chartRestrictionRingHom_eq`, and the comparison of index functors
-attached to an equality of functors is an identity. -/
+/-- The changes of scalars of the two restrictions are compatible with the equality of the two
+functors on opens. -/
 theorem chartRestrictionRingHom_comp_whiskerRight (U : SmallEtale B S hS X) :
     chartRestrictionRingHom B S hS hX U ≫
         Functor.whiskerRight
@@ -134,11 +90,9 @@ theorem chartRestrictionRingHom_comp_whiskerRight (U : SmallEtale B S hS X) :
     (chartOpens_eq_openChartFunctor B S hS U)
     (heq_of_eq (chartRestrictionRingHom_eq B S hS hX U))
 
-/-- **The two readings of the chart restriction of an `𝒪_X`-module are isomorphic.**
-`AlgebraicGeometry.Space.restrictToChart` and `AlgebraicGeometry.Space.restrictToChartScheme`
-differ only in the index functor along which the sections are restricted, and
-`AlgebraicGeometry.Space.chartOpens_eq_openChartFunctor` says the two index functors are
-equal. -/
+/-- The restrictions `AlgebraicGeometry.Space.restrictToChart` and
+`AlgebraicGeometry.Space.restrictToChartScheme` of an $𝒪_X$-module to an étale chart are isomorphic.
+-/
 noncomputable def restrictToChartIsoRestrictToChartScheme (G : Modules.{u, m} B S hS X hX)
     (U : SmallEtale B S hS X) :
     restrictToChart B S hS hX G U ≅ restrictToChartScheme B S hS X hX G U := by

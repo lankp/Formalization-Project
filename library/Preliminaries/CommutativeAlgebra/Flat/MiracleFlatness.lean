@@ -2,21 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/MiracleFlatness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Dimension
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.DimensionCriterion
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.Depth
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.ReesExchange
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.LocalRingMap
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriterionVariant.TorVanishing
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriterionVariant.Criterion
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriterionVariant.BaseChangeSquare
 public import Preliminaries.CommutativeAlgebra.Flat.RegularSequence
-public import Preliminaries.CommutativeAlgebra.Kaehler.SmoothRingMapsInTheNoetherianCase
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Miracle flatness
@@ -69,9 +62,9 @@ private lemma isLocalHom_algebraMap_quotient {R : Type u} {S : Type v} [CommRing
     exact (IsLocalHom.map_nonunit (f := algebraMap R S) r
       (IsLocalHom.map_nonunit (f := Ideal.Quotient.mk _) _ ha)).map _
 
-/-- **One step of the induction**: the local criterion of flatness of tag 00ML for the principal
-ideal `xR`, with both fibres taken as ring quotients. If `xR ≠ R`, `x` is a nonzerodivisor on `S`
-and the fibre `S ⧸ xS` is flat over `R ⧸ xR`, then `S` is flat over `R`. -/
+/-- One step of the induction: the local criterion of flatness of tag 00ML for the principal ideal
+`xR`, with both fibres taken as ring quotients. If `xR ≠ R`, `x` is a nonzerodivisor on `S` and the
+fibre `S ⧸ xS` is flat over `R ⧸ xR`, then `S` is flat over `R`. -/
 private theorem flat_of_isSMulRegular_of_flat_quotient {R : Type u} (S : Type v) [CommRing R]
     [CommRing S] [IsLocalRing R] [IsLocalRing S] [IsNoetherianRing R] [IsNoetherianRing S]
     [Algebra R S] [IsLocalHom (algebraMap R S)] {x : R} (hI : Ideal.span {x} ≠ ⊤)
@@ -85,14 +78,8 @@ private theorem flat_of_isSMulRegular_of_flat_quotient {R : Type u} (S : Type v)
     (Module.Flat.of_linearEquiv
       ((fibreEquiv _).extendScalarsOfSurjective Ideal.Quotient.mk_surjective))
 
-/-- **The induction behind miracle flatness.** Let `R → S` be a local homomorphism of Noetherian
-local rings and let `xs` be a list of elements of `R` generating `𝔪_R` and weakly regular on `S`.
-Then `S` is flat over `R`.
-
-The induction is on the length of `xs`, so both rings vary: the empty list makes `R` a field, and
-cutting the head `x` off `xs` replaces `R → S` by `R/xR → S/xS`, over which the tail generates
-the maximal ideal and stays weakly regular, so the induction hypothesis gives flatness of the
-fibre and `flat_of_isSMulRegular_of_flat_quotient` lifts it back. -/
+/-- Let `R → S` be a local homomorphism of Noetherian local rings. If a sequence in `R` generates
+`𝔪_R` and is weakly regular on `S`, then `S` is flat over `R`. -/
 private theorem flat_of_isWeaklyRegular_of_ofList_eq_maximalIdeal {R : Type u} (S : Type v)
     [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S] [IsNoetherianRing R]
     [IsNoetherianRing S] [Algebra R S] [IsLocalHom (algebraMap R S)] (n : ℕ) (xs : List R)
@@ -113,7 +100,7 @@ private theorem flat_of_isWeaklyRegular_of_ofList_eq_maximalIdeal {R : Type u} (
       simpa [Ideal.span_singleton_eq_top] using (mem_maximalIdeal x).mp hxm
     have hJne : (Ideal.span {x}).map (algebraMap R S) ≠ (⊤ : Ideal S) := by
       rw [Ideal.map_span, Set.image_singleton, ne_eq, Ideal.span_singleton_eq_top]
-      exact fun hu => (mem_maximalIdeal x).mp hxm (isUnit_of_map_unit _ x hu)
+      exact fun hu ↦ (mem_maximalIdeal x).mp hxm (isUnit_of_map_unit _ x hu)
     have := isLocalRing_quotient hIne
     have := isLocalRing_quotient hJne
     have := isLocalHom_algebraMap_quotient (S := S) (Ideal.span {x})
@@ -141,16 +128,11 @@ private lemma exists_ofList_eq_maximalIdeal_length_eq_spanFinrank (R : Type u) [
   exact hspan
 
 open IsLocalRing in
-/-- **Miracle flatness, Stacks 00R4.** Let `R → S` be a local homomorphism of Noetherian local
-rings with `R` regular and `S` Cohen–Macaulay, i.e. `depth_{𝔪_S}(S) = dim(S)`. If
-`dim(S) = dim(R) + dim(S/𝔪_R S)`, then `S` is flat over `R`. -/
-@[stacks 00R4 "Regularity of the Noetherian local ring `R` is `IsRegularLocalRing R`;
-Cohen-Macaulayness of `S` (Definition 00N8) is `Module.IsMaximalCohenMacaulay S S`, i.e.
-`depth_{𝔪_S}(S) = dim S`; and `dim(S/𝔪_R S)` is the Krull dimension of the quotient of `S` by the
-image ideal of the maximal ideal of `R`.",
-  ega "IV 6.1.5" "case M = B",
-  ega "IV 15.4.2" "e′)⇒b), partial"]
-public theorem _root_.Module.Flat.of_isMaximalCohenMacaulay_of_ringKrullDim_eq_add
+/-- Let `R → S` be a local homomorphism of Noetherian local rings with `R` regular and `S`
+Cohen–Macaulay, i.e. `depth_{𝔪_S}(S) = dim(S)`. If `dim(S) = dim(R) + dim(S/𝔪_R S)`, then `S` is
+flat over `R`. See also [EGA, IV 6.1.5], [EGA, IV 15.4.2]. -/
+@[stacks 00R4]
+theorem _root_.Module.Flat.of_isMaximalCohenMacaulay_of_ringKrullDim_eq_add
     {R S : Type*} [CommRing R] [IsRegularLocalRing R] [CommRing S] [IsLocalRing S]
     [IsNoetherianRing S] [Algebra R S] [IsLocalHom (algebraMap R S)]
     (hS : Module.IsMaximalCohenMacaulay S S)
@@ -163,7 +145,6 @@ public theorem _root_.Module.Flat.of_isMaximalCohenMacaulay_of_ringKrullDim_eq_a
       + (xs.map (algebraMap R S)).length = ringKrullDim S := by
     rw [← Ideal.map_ofList, hspan, hdim, List.length_map, hlen,
       IsRegularLocalRing.spanFinrank_maximalIdeal, add_comm]
-  -- so by the numerical criterion of tag 02JN they are a regular sequence on `S`
   have hreg : IsWeaklyRegular S (xs.map (algebraMap R S)) :=
     ((isRegular_iff S _).mp ((hS.isRegular_iff_ringKrullDim_add_length_eq_ringKrullDim _
       (by
@@ -175,7 +156,3 @@ public theorem _root_.Module.Flat.of_isMaximalCohenMacaulay_of_ringKrullDim_eq_a
     ((isWeaklyRegular_map_algebraMap_iff S S xs).mp hreg)
 
 end DCAG.Flatness.MiracleFlatness
-
-@[expose] public section
-
-end

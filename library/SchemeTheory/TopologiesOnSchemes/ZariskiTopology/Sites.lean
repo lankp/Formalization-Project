@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/ZariskiTopology/Sites.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -11,31 +12,13 @@ public import SchemeTheory.TopologiesOnSchemes.Zariski.BigSite
 public import SchemeTheory.TopologiesOnSchemes.ZariskiTopology.StandardCoverings
 
 /-!
-# Big and small Zariski sites of a scheme
-
-For a scheme in a chosen big Zariski site, its big site is the slice category.
-The small and affine sites are full subcategories, with coverings inherited from
-the big site and restricted to standard coverings in the affine cases.
+# The big Zariski site over a scheme
 
 ## Main definitions
 
-* `AlgebraicGeometry.BigZariskiOver` is the slice of the big Zariski category over a scheme.
-* The four `IsCovering` predicates specify their respective covering families.
-
-## Implementation notes
-
-`BigZariskiOver` and its covering predicate give part (1); `SmallZariski` and its
-covering predicate give part (2); `BigAffineZariski` and `SmallAffineZariski`, with
-their covering predicates, give parts (3) and (4). The categories are full
-subcategories, so their inclusion functors are canonical. The
-precoverages remember indexed covering families, as in the source. Standard affine
-coverings use `AlgebraicGeometry.IsStandardZariskiCovering` after applying the canonical
-functor to schemes; the existence of the resulting Zariski cover is retained explicitly.
-
-The two predicates `BigZariskiOver.IsAffineOver` and
-`BigZariskiOver.IsStandardZariskiCovering` are nested inside `BigZariskiOver` because the
-names `IsAffineOver` and `IsStandardZariskiCovering` already denote different notions at the
-top of the `AlgebraicGeometry` namespace.
+* `AlgebraicGeometry.BigZariskiOver`: the slice of a big Zariski site over a scheme `S` in it.
+* `AlgebraicGeometry.BigZariskiOver.IsCovering`, `AlgebraicGeometry.BigZariskiOver.topology`: its
+  covering families and its topology.
 
 ## References
 
@@ -52,41 +35,40 @@ namespace AlgebraicGeometry
 
 variable (B : BigZariskiSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The big Zariski category of `S` is the slice of the chosen big category. -/
-@[stacks 020T "part (1), category",
-  stacks 03XB "big Zariski category",
+/-- The big Zariski category over `S`: the slice of the big category.  It is an abbreviation, so
+that the instances on slices apply. -/
+@[stacks 020T "part (1), category", stacks 03XB "big Zariski category",
   stacks 03PI "big Zariski site (Sch/S)_Zar, category"]
-public abbrev BigZariskiOver := Over (⟨S, hS⟩ : B.Schemes)
+abbrev BigZariskiOver := Over (⟨S, hS⟩ : B.Schemes)
 
 namespace BigZariskiOver
 
-/-- The inclusion of the big Zariski category of `S` into the chosen big category. -/
-public abbrev inclusion : BigZariskiOver B S hS ⥤ B.Schemes := Over.forget _
+/-- The forgetful functor to the big category.  It is an abbreviation, so that the lemmas on
+`Over.forget` apply. -/
+abbrev inclusion : BigZariskiOver B S hS ⥤ B.Schemes := Over.forget _
 
-/-- A family over `S` covers when its underlying family covers in the chosen big site. -/
-@[stacks 020T "part (1), coverings",
-  stacks 03XB "big Zariski coverings",
+/-- A family over `S` is a covering if it is one in the big site.  It is an abbreviation, so that a
+proof of one is a proof of the other. -/
+@[stacks 020T "part (1), coverings", stacks 03XB "big Zariski coverings",
   stacks 03PI "big Zariski site (Sch/S)_Zar, coverings"]
-public abbrev IsCovering (E : Covering (BigZariskiOver B S hS)) : Prop :=
+abbrev IsCovering (E : Covering (BigZariskiOver B S hS)) : Prop :=
   B.IsCovering ⟨(inclusion B S hS).obj E.1, E.2.map (inclusion B S hS)⟩
 
-/-- The precoverage of the big Zariski category of `S`, consisting of the presieves
-underlying its covering families. -/
-public def precoverage : Precoverage (BigZariskiOver B S hS) where
+/-- The coverings of the big Zariski category over `S`. -/
+def precoverage : Precoverage (BigZariskiOver B S hS) where
   coverings X :=
     {R | ∃ E : PreZeroHypercover.{u + 1} X, R = E.presieve₀ ∧ IsCovering B S hS ⟨X, E⟩}
 
-/-- Membership in the precoverage of the big Zariski category of `S` unfolds to the existence
-of a covering family with the given presieve. -/
-public theorem mem_precoverage_iff {X : BigZariskiOver B S hS} {R : Presieve X} :
+/-- A presieve is a covering exactly if it is given by a covering family. -/
+theorem mem_precoverage_iff {X : BigZariskiOver B S hS} {R : Presieve X} :
     R ∈ precoverage B S hS X ↔
       ∃ E : PreZeroHypercover.{u + 1} X, R = E.presieve₀ ∧ IsCovering B S hS ⟨X, E⟩ :=
   Iff.rfl
 
-/-- The Grothendieck topology generated by the coverings of the big Zariski category. -/
-@[stacks 03XB "big Zariski topology",
-  stacks 03PI "big Zariski site (Sch/S)_Zar, topology"]
-public abbrev topology : GrothendieckTopology (BigZariskiOver B S hS) :=
+/-- The topology of the big Zariski site over `S`.  It is an abbreviation, so that the lemmas on
+`Precoverage.toGrothendieck` apply. -/
+@[stacks 03XB "big Zariski topology", stacks 03PI "big Zariski site (Sch/S)_Zar, topology"]
+abbrev topology : GrothendieckTopology (BigZariskiOver B S hS) :=
   (precoverage B S hS).toGrothendieck
 
 end BigZariskiOver

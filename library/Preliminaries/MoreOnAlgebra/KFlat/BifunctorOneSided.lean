@@ -2,12 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/BifunctorOneSided.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization
-import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorComparisonOneVariable
 
 /-!
@@ -27,8 +26,8 @@ K-flat `K` against an arbitrary `L`.
   over the K-flat objects of `K(B)`.
 * `CochainComplex.KFlatBifunctor.derivedBifunctorRightIso`: the identification of
   `derivedBifunctor` with that descent, as an isomorphism of functors on `D(A)`.
-* `CochainComplex.KFlatBifunctor.comparisonRight`: **a K-flat right factor computes the
-  derived bifunctor against an arbitrary left factor**, the one-sided comparison.
+* `CochainComplex.KFlatBifunctor.comparisonRight`: a K-flat right factor computes the
+  derived bifunctor against an arbitrary left factor, the one-sided comparison.
 
 ## Main results
 
@@ -198,8 +197,8 @@ abbrev totalToDerivedRight :
   HomotopyCategory.quotient A (ComplexShape.up ℤ) ⋙ homotopyToDerivedRight F
 
 omit [HasDerivedCategory A] [HasDerivedCategory B] in
-/-- **`Tot(F(-, -))` inverts quasi-isomorphisms of the first variable, uniformly over K-flat
-second arguments.** A natural transformation of functors is an isomorphism exactly when each
+/-- `Tot(F(-, -))` inverts quasi-isomorphisms of the first variable, uniformly over K-flat
+second arguments. A natural transformation of functors is an isomorphism exactly when each
 component is, and each component is `isIso_Qh_map_homotopyBifunctor_map_app`. This is the
 hypothesis `Localization.lift` consumes in the functor category. -/
 theorem totalToDerivedRight_inverts :
@@ -250,7 +249,7 @@ abbrev derivedBifunctorRight :
     DerivedCategory A ⥤ (kFlatObjects F).FullSubcategory ⥤ DerivedCategory D :=
   derivedBifunctor F ⋙ (Functor.whiskeringLeft _ _ _).obj (kFlatQ F)
 
-/-- **The derived bifunctor is the descent of `Tot(F(-, -))` in the first variable alone**,
+/-- The derived bifunctor is the descent of `Tot(F(-, -))` in the first variable alone,
 uniformly over K-flat second arguments. Both sides restrict, along the localization
 `kFlatQLeft`, to the two-sided comparison, and precomposition with a localization functor is
 fully faithful on functor categories; so the isomorphism is the `preimageIso` of
@@ -266,8 +265,8 @@ def derivedBifunctorRightIso :
         (homotopyToDerivedRightIso F)).symm ≪≫
       (Functor.associator _ _ _).symm)
 
-/-- **A K-flat right factor computes the derived bifunctor against an arbitrary left
-factor.** This is the `comparisonRight` field of the ringed-site statement of Tag 06YU: the
+/-- A K-flat right factor computes the derived bifunctor against an arbitrary left
+factor. This is the `comparisonRight` field of the ringed-site statement of Tag 06YU: the
 two-sided `comparison` with its left-hand K-flatness hypothesis dropped. -/
 def comparisonRight (K : CochainComplex A ℤ) (L : CochainComplex B ℤ) (hL : KFlat F L) :
     ((derivedBifunctor F).obj (DerivedCategory.Q.obj K)).obj (DerivedCategory.Q.obj L) ≅
@@ -280,7 +279,7 @@ def comparisonRight (K : CochainComplex A ℤ) (L : CochainComplex B ℤ) (hL : 
       ⟨(HomotopyCategory.quotient B (ComplexShape.up ℤ)).obj L, hL⟩ ≪≫
     totalComplexQhIso F K L
 
-/-- **The derived bifunctor read on cochain complexes of `A` is the total complex**,
+/-- The derived bifunctor read on cochain complexes of `A` is the total complex,
 uniformly over K-flat second arguments: the two middle factors of `comparisonRight` bundled
 into one isomorphism of functors on `CochainComplex A ℤ`. Naturality of `comparisonRight` in
 either variable is a projection of this, which is why it is stated before the components. -/
@@ -303,7 +302,7 @@ theorem comparisonRight_hom (K : CochainComplex A ℤ) (L : CochainComplex B ℤ
     Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app, Iso.app_hom, Functor.mapIso_hom,
     Iso.symm_hom, Iso.app_inv, Category.assoc]
 
-/-- **Naturality of `comparisonRight` in the arbitrary left complex.** The isomorphism is
+/-- Naturality of `comparisonRight` in the arbitrary left complex. The isomorphism is
 assembled from three natural transformations, and this is the composite of their three
 squares: the `Q` versus `Qh ∘ quotient` bridge in the right-hand variable is natural,
 `comparisonRightFac` is itself a natural transformation of functors on `CochainComplex A ℤ`,
@@ -350,7 +349,7 @@ theorem comparisonRight_naturality_left
   rw [reassoc_of% hA, reassoc_of% hB]
   exact congrArg _ (congrArg _ hC)
 
-/-- **Naturality of `comparisonRight` in the K-flat right complex.** Here the three squares
+/-- Naturality of `comparisonRight` in the K-flat right complex. Here the three squares
 are: the `Q` versus `Qh ∘ quotient` bridge, which is natural by
 `DerivedCategory.quotientCompQhIso_inv_naturality`; the component of `comparisonRightFac` at
 `K`, which is a natural transformation of functors on the K-flat objects of `K(B)`, so this
@@ -398,7 +397,7 @@ theorem comparisonRight_naturality_right
   rw [reassoc_of% hA, reassoc_of% hB]
   exact congrArg _ (congrArg _ hC)
 
-/-- **`comparisonRight` is natural in both variables at once**: the composite of the two
+/-- `comparisonRight` is natural in both variables at once: the composite of the two
 one-variable squares. The right-hand map is the total complex of `f` and `g` written as the
 composite of the two one-variable maps, which is the one spelling in which both squares are
 stated. -/
@@ -423,7 +422,5 @@ end Comparison
 end
 
 end CochainComplex.KFlatBifunctor
-
-end
 
 end

@@ -2,10 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/QuasicoherentDenseSubsite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Limits.Shapes.CombinedProducts
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
 public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
@@ -13,52 +22,20 @@ public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
 
 /-!
-# Quasi-coherence is carried by restriction along a continuous cocontinuous functor
+# Restriction of quasi-coherent sheaves of modules to a subsite
 
-Let `G : D ⥤ C` be a functor of sites which is both continuous and cocontinuous, and let
-`φ : S ⟶ G_* R` be an *isomorphism* of sheaves of rings over it — the case of interest being the
-inclusion of a dense subsite, where the structure sheaf of the subsite is by definition the
-restriction of the structure sheaf of the ambient site.  Then restriction of sheaves of modules
-along `φ` carries quasi-coherence: the restriction of a quasi-coherent module is quasi-coherent.
-
-This is a form of Stacks 03DM for clause (6) of Stacks 03DL in which the comparison is a
-restriction functor rather than an equivalence of sites.
+Let `G : D ⥤ C` be a continuous and cocontinuous functor of sites, and let the structure sheaf of
+`D` be the restriction of that of `C`. The restriction of a quasi-coherent sheaf of modules on `C`
+to `D` is quasi-coherent.
 
 ## Main results
 
-* `DCAG.SheafOfModules.hasGlobalPresentation_pushforward`: a global presentation is carried by
-  such a restriction.
-* `DCAG.SheafOfModules.isQuasicoherentOnSite_pushforward`: **quasi-coherence is carried by such
-  a restriction**, granted colimit preservation on the slices.
-* `DCAG.Sites.overPost_isDenseSubsite`: the localization of a dense subsite inclusion at an
-  object is again a dense subsite inclusion, no full faithfulness asked of the inclusion; its
-  four conditions are `DCAG.Sites.overPost_functorPushforward_mem_iff`,
-  `DCAG.Sites.overPost_isCoverDense`, `DCAG.Sites.overPost_isLocallyFull` and
-  `DCAG.Sites.overPost_isLocallyFaithful`.
-* `DCAG.SheafOfModules.isQuasicoherentOnSite_restriction`: **the restriction of a quasi-coherent
-  sheaf of modules along a continuous cocontinuous functor, over the restricted structure sheaf,
-  is quasi-coherent.**
-
-## Implementation notes
-
-The colimit preservation on the slices is a hypothesis of
-`isQuasicoherentOnSite_pushforward` and is discharged in
-`isQuasicoherentOnSite_restriction` from `DCAG.SheafOfModules.pushforward_preservesColimits`,
-whose sheafification hypotheses on the slice sites come from essential smallness.  Keeping it a
-hypothesis in the first statement is what lets the second one choose those instances itself
-rather than requiring them of its caller, where two candidate sheafification instances at a
-still-unknown value universe would make the universe constraints unsolvable.
-
-`DCAG.Sites.overPost_isDenseSubsite` asks no full faithfulness of the inclusion: the three local
-conditions of `CategoryTheory.Functor.IsDenseSubsite` for `Over.post G` are proved from the
-corresponding local conditions on `G`, each lift existing only after a further covering. The
-special cocontinuous functor `v : C ⥤ C'` of [Stacks, Tag 03A2], and with it the one in [Stacks,
-Tag 03CJ] and [Stacks, Tag 03CR], is only *locally* full and *locally* faithful.
-
-## References
-
-* [Stacks Project, Tag 03DM](https://stacks.math.columbia.edu/tag/03DM)
-* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
+* `DCAG.SheafOfModules.hasGlobalPresentation_pushforward`: the restriction preserves global
+  presentations.
+* `DCAG.SheafOfModules.isQuasicoherentOnSite_pushforward`,
+  `DCAG.SheafOfModules.isQuasicoherentOnSite_restriction`: it preserves quasi-coherence.
+* `DCAG.Sites.overPost_isDenseSubsite`: the slices of a dense subsite are dense subsites. The
+  functor need not be full or faithful.
 -/
 
 @[expose] public section
@@ -69,8 +46,7 @@ universe u v r m t u₁ v₁ u₂ v₂
 
 namespace DCAG.SheafOfModules
 
-/-- Restriction of modules commutes with raising the universe of the sections, both being
-computed objectwise on sections. -/
+/-- Restriction of sheaves of modules commutes with the lift to a larger universe. -/
 noncomputable def pushforwardUliftForPresentationIso
     {C D : Type u} [Category.{v} C] [Category.{v} D]
     {J : GrothendieckTopology C} {K : GrothendieckTopology D}
@@ -83,8 +59,8 @@ noncomputable def pushforwardUliftForPresentationIso
       SheafOfModules.uliftForPresentation.{u, v, r, m, t}
         ((SheafOfModules.pushforward.{m} φ).obj M) := Iso.refl _
 
-/-- **A global presentation is carried by restriction along an isomorphism of structure
-sheaves.** -/
+/-- If the structure sheaf of `D` is the restriction of that of `C`, the restriction of sheaves of
+modules from `C` to `D` preserves global presentations. -/
 theorem hasGlobalPresentation_pushforward
     {C D : Type u} [Category.{v} C] [Category.{v} D]
     {J : GrothendieckTopology C} {K : GrothendieckTopology D}
@@ -106,7 +82,7 @@ theorem hasGlobalPresentation_pushforward
       isIso_of_reflects_iso _ (sheafToPresheaf K AddCommGrpCat.{r})
     exact isIso_of_reflects_iso _ (SheafOfModules.toSheaf S)
   have _ : (SheafOfModules.pushforward.{max u v r m} φ).PreservesZeroMorphisms :=
-    ⟨fun _ _ => by ext X x; rfl⟩
+    ⟨fun _ _ ↦ by ext X x; rfl⟩
   have η₁ : (SheafOfModules.pushforward.{max u v r m} φ).obj
         (SheafOfModules.uliftForPresentation.{u, v, r, r, max u v m} (SheafOfModules.unit R)) ≅
       SheafOfModules.uliftForPresentation.{u, v, r, r, max u v m} (SheafOfModules.unit S) :=
@@ -117,9 +93,9 @@ theorem hasGlobalPresentation_pushforward
     (F := SheafOfModules.pushforward.{max u v r m} φ) M η₁
     (pushforwardUliftForPresentationIso.{u, v, r, m, max u v r} φ M) hM
 
-/-- **Quasi-coherence is carried by restriction along a continuous cocontinuous functor and an
-isomorphism of structure sheaves**, granted that the restriction functors on the slices preserve
-colimits. -/
+/-- Let the structure sheaf of `D` be the restriction of that of `C`, and let the restriction
+functors on the slices preserve colimits. The restriction of a quasi-coherent sheaf of modules from
+`C` to `D` is quasi-coherent. -/
 theorem isQuasicoherentOnSite_pushforward
     {C D : Type u} [Category.{v} C] [Category.{v} D]
     {J : GrothendieckTopology C} {K : GrothendieckTopology D}
@@ -138,11 +114,11 @@ theorem isQuasicoherentOnSite_pushforward
   intro X
   obtain ⟨I, V, f, hcover, hV⟩ := hM.locally_hasGlobalPresentation (G.obj X)
   let L := Σ (Y : D), (Y ⟶ X) × (Σ i : I, G.obj Y ⟶ V i)
-  refine ⟨L, fun l => l.1, fun l => l.2.1, ?_, ?_⟩
+  refine ⟨L, fun l ↦ l.1, fun l ↦ l.2.1, ?_, ?_⟩
   · apply K.superset_covering _ (G.cover_lift K J hcover)
     intro Y g hg
     obtain ⟨i, a, ha⟩ := (Sieve.mem_ofArrows_iff V f (G.map g)).mp hg
-    exact Sieve.ofArrows_mk (fun l : L => l.1) (fun l => l.2.1) ⟨Y, g, i, a⟩
+    exact Sieve.ofArrows_mk (fun l : L ↦ l.1) (fun l ↦ l.2.1) ⟨Y, g, i, a⟩
   · intro l
     let G' := Over.post (X := l.1) G ⋙ Over.map l.2.2.2
     let ψ : S.over l.1 ⟶
@@ -165,14 +141,15 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 
 include J K
 
-/-- **A sieve on a slice of a dense subsite covers exactly when its image does.** -/
+/-- A sieve on a slice of a dense subsite is covering if and only if its image generates a covering
+sieve. -/
 theorem overPost_functorPushforward_mem_iff {U : Over X} {T : Sieve U} :
     T.functorPushforward (Over.post (X := X) G) ∈ (K.over (G.obj X)) _ ↔ T ∈ (J.over X) U := by
   rw [GrothendieckTopology.mem_over_iff, GrothendieckTopology.mem_over_iff,
     Sieve.overEquiv_functorPushforward_post]
   exact G.functorPushforward_mem_iff J K
 
-/-- **A slice of a dense subsite is cover dense.** -/
+/-- The slices of a dense subsite are cover dense. -/
 theorem overPost_isCoverDense : (Over.post (X := X) G).IsCoverDense (K.over (G.obj X)) := by
   have _ : G.IsCoverDense K := Functor.IsDenseSubsite.isCoverDense J K G
   constructor
@@ -187,10 +164,10 @@ theorem overPost_isCoverDense : (Over.post (X := X) G).IsCoverDense (K.over (G.o
   refine ⟨(Over.post (X := X) G).obj (Over.mk d), Over.homMk (G.map c ≫ map) ?_, p,
     Presieve.in_coverByImage _ _, ?_⟩
   · exact (Category.assoc (G.map c) map Y.hom).trans hd.symm
-  · rw [← fac, ← Category.assoc, hgp, Category.assoc]
-    rfl
+  · exact ((((Category.assoc _ _ _).symm.trans (congrArg (· ≫ map) hgp.symm)).trans
+      (Category.assoc _ _ _)).trans (congrArg (g ≫ ·) fac)).symm
 
-/-- **A slice of a dense subsite is locally full.** -/
+/-- The slices of a dense subsite are locally full. -/
 theorem overPost_isLocallyFull : (Over.post (X := X) G).IsLocallyFull (K.over (G.obj X)) := by
   constructor
   intro U V f
@@ -201,7 +178,7 @@ theorem overPost_isLocallyFull : (Over.post (X := X) G).IsLocallyFull (K.over (G
   have he : G.map (d₀ ≫ V.hom) = G.map (c₀ ≫ U.hom) := by
     rw [Functor.map_comp, Functor.map_comp, hd₀]
     exact (Category.assoc (G.map c₀) f.left (G.map V.hom)).trans
-      (congrArg (fun k => G.map c₀ ≫ k) hw)
+      (congrArg (fun k ↦ G.map c₀ ≫ k) hw)
   refine J.superset_covering ?_ (Functor.IsDenseSubsite.equalizer_mem J K G _ _ he)
   intro W₁ c₁ hc₁
   simp only [Sieve.equalizer_apply] at hc₁
@@ -211,13 +188,13 @@ theorem overPost_isLocallyFull : (Over.post (X := X) G).IsLocallyFull (K.over (G
   exact ⟨Over.mk (c₁ ≫ c₀ ≫ U.hom), Over.homMk (c₁ ≫ c₀) (by simp), 𝟙 _,
     ⟨Over.homMk (c₁ ≫ d₀) (by simpa [Category.assoc] using hc₁), by ext; exact key⟩, by simp⟩
 
-/-- **A slice of a dense subsite is locally faithful.** -/
+/-- The slices of a dense subsite are locally faithful. -/
 theorem overPost_isLocallyFaithful :
     (Over.post (X := X) G).IsLocallyFaithful (K.over (G.obj X)) := by
   constructor
   intro U V f₁ f₂ he
   rw [overPost_functorPushforward_mem_iff (J := J) G X, GrothendieckTopology.mem_over_iff]
-  have he' : G.map f₁.left = G.map f₂.left := congrArg (fun k => k.left) he
+  have he' : G.map f₁.left = G.map f₂.left := congrArg (fun k ↦ k.left) he
   refine J.superset_covering ?_ (Functor.IsDenseSubsite.equalizer_mem J K G _ _ he')
   intro W₀ c hc
   simp only [Sieve.equalizer_apply] at hc
@@ -226,11 +203,7 @@ theorem overPost_isLocallyFaithful :
   ext
   exact hc
 
-/-- The localization of a dense subsite inclusion at an object is again a dense subsite
-inclusion: a covering sieve of the slice is one exactly when its image is, and the objects of
-the slice over the image are covered by the images of objects of the slice.
-
-No full faithfulness is asked of `G`. -/
+/-- The slices of a dense subsite are dense subsites. -/
 theorem overPost_isDenseSubsite :
     (Over.post (X := X) G).IsDenseSubsite (J.over X) (K.over (G.obj X)) where
   isCoverDense' := overPost_isCoverDense (J := J) G X
@@ -244,8 +217,8 @@ end DCAG.Sites
 
 namespace DCAG.SheafOfModules
 
-/-- **The restriction of a quasi-coherent sheaf of modules along a continuous cocontinuous
-functor, over the restricted structure sheaf, is quasi-coherent.** -/
+/-- The restriction of a quasi-coherent sheaf of modules along a continuous and cocontinuous functor
+is quasi-coherent over the restricted structure sheaf. -/
 theorem isQuasicoherentOnSite_restriction
     {C D : Type u} [Category.{v} C] [Category.{v} D]
     {J : GrothendieckTopology C} {K : GrothendieckTopology D}
@@ -263,7 +236,7 @@ theorem isQuasicoherentOnSite_restriction
     isCocontinuous_comp _ _ (K.over X) (J.over (G.obj X))
   have sheafify : ∀ {E : Type (max u v)} [Category.{v} E] (T : GrothendieckTopology E),
       HasSheafify T AddCommGrpCat.{max u v r m} ∧
-        T.WEqualsLocallyBijective AddCommGrpCat.{max u v r m} := fun T =>
+        T.WEqualsLocallyBijective AddCommGrpCat.{max u v r m} := fun T ↦
     ⟨GrothendieckTopology.hasSheafify_addCommGrpCat.{max u v r m, v, max u v} T,
       AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{max u v r m,
         max u v, v} T⟩
@@ -272,5 +245,3 @@ theorem isQuasicoherentOnSite_restriction
   exact pushforward_preservesColimits G' _
 
 end DCAG.SheafOfModules
-
-end

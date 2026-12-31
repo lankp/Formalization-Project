@@ -68,8 +68,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
@@ -117,12 +115,12 @@ theorem exists_dbCoh_nonempty_retract_pull_fst_localHom (hS' : IsNoetherianSpace
     isFinitePresentation_of_isFiniteType B S hS (pullback f a).2 (yonedaSpace B S hS V).2 _
       hVN.2.2 hsnd.2.1 (DCAG.IntegralTransform.isQuasiSeparated_of_isProper hsnd)
   have := essSurj_pullDbCoh_of_isPullback_stalkHom V v sq hfp
-  let F := pullDbCoh g ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip
-    (isFlat_stalkHom V v))
+  have hgf := (isFlat_isStableUnderBaseChange B S hS).of_isPullback sq.flip (isFlat_stalkHom V v)
+  let F := pullDbCoh g hgf
   obtain ⟨E, hE, ⟨r⟩⟩ := exists_dbCoh_nonempty_retract_pull hW hY (pullback.fst f a) het hsep
     (F.objPreimage ⟨M, hM⟩).property
   have e₁ : M ≅ (pull g).obj (F.objPreimage ⟨M, hM⟩).obj :=
-    ((DbCoh _).ι.mapIso (F.objObjPreimageIso ⟨M, hM⟩)).symm
+    ((DbCoh _).ι.mapIso (F.objObjPreimageIso ⟨M, hM⟩)).symm ≪≫ eqToIso (pullDbCoh_obj_obj g hgf _)
   refine ⟨E, hE, ⟨((Retract.ofIso e₁).trans (r.map (pull g))).trans (.ofIso ?_)⟩⟩
   exact ((BaseChange.pullComp B S hS g (pullback.fst f a)).app E).symm ≪≫
     eqToIso (congrArg (fun k ↦ (pull k).obj E) hg)
@@ -171,7 +169,7 @@ theorem exists_commonPoint {p : Pts S'} (s t : EtaleGerm S' p) :
   refine ⟨z'.space, z'.hom ≫ pullback.fst _ _, z'.hom ≫ pullback.snd _ _, ?_,
     isNoetherianSpace_space z', ?_, ?_⟩
   · rw [Category.assoc, Category.assoc, pullback.condition]
-  · exact isFlat_of_fieldCover B S hS _ (yonedaSpace B S hS _).2 κ _ _ (𝟙 _)
+  · exact isFlat_of_fieldCover B S hS _ κ _ _ (𝟙 _)
       (fun q ↦ ⟨q, congrFun (pointsMap_id B S hS _) q⟩)
       (isFlat_id B S hS (yonedaSpace B S hS _).2) _ _ _ _
   · exact isSurjective_of_fieldCover B S hS _ κ _ _ (𝟙 _)
@@ -255,8 +253,9 @@ theorem full_and_faithful_symmGermTransformSg_iff {G₂ : D B S hS Y₂} (hG₂ 
         (symmGermTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂
           (dbCoh_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ E hE hE₂ adjZ) hR₁ hR₂ s).Faithful ↔
       (Perf _).trW ((pull (pullback.fst f₂ s.localHom)).map
-        (adj.counit.app ⟨G₂, dbCoh_le_dqc _ hG₂⟩).hom) :=
-  full_and_faithful_symmFibreTransformSg_iff f₁ f₂ s.localHom hS'
+        (adj.counit.app ⟨G₂, dbCoh_le_dqc _ hG₂⟩).hom) := by
+  rw [symmGermTransformSg_eq]
+  exact full_and_faithful_symmFibreTransformSg_iff f₁ f₂ s.localHom hS'
     (s.isNoetherianSpace_localSpace hS') (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ hfl₂ E
     hE hE₁ hE₂ adjZ hR₁ hR₂ adj G₂ hG₂ (dbCoh_pull_fst_localHom f₂ s hG₂)
     (triangEnvelope_pull_fst_localHom_eq_top f₂ hS' hf₂ s hG₂ hgen₂)

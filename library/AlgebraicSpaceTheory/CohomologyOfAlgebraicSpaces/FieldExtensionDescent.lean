@@ -2,55 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/FieldExtensionDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representability
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Basic
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocus
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedPermanence
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Support.CompatibleEtaleCharts
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import Preliminaries.CommutativeAlgebra.Noetherian.Spec
+public import Preliminaries.ModulesOnSites.Sheaf.EpiImageSubsheaf
+public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Divisors.AlgebraicGeometry.MoreMorphisms.RegularImmersion.Composition
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Divisors.IdealEquality
+public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.FlatBaseChange
+public import SchemeTheory.Divisors.QuasicoherentExtension.Basic
+public import SchemeTheory.Divisors.SequenceSpreadingOut
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.AffineSpaceImmersion
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.BaseChange
+public import SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.PropertiesOfSchemes.Ample.StructureSheaf
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.Schemes.FactorizationCriterion
+public import SchemeTheory.Schemes.IdealSheafAffine
 
 /-!
-# Equality of morphisms of the site descends along a field extension
-
-The surjectivity step of [Stacks, Tag 089J] needs to turn a coincidence detected on *points* —
-membership of a point of the fibre power in the range of the diagonal — back into an equality of
-*morphisms* out of the spectrum of a field. A point-level coincidence over a field `K` is only a
-coincidence after some extension `L/K`, so what is needed is that equality of morphisms out of
-the spectrum of a field descends along a field extension.
-
-That holds for a reason having nothing to do with fields: a morphism of schemes which is flat,
-surjective and quasi-compact is an effective epimorphism, because representable presheaves are
-sheaves for the fpqc topology. A morphism of the big fppf category over `S` is determined by its
-underlying morphism of schemes, so the same cancellation holds in the site. For
-`Spec L ⟶ Spec K` induced by a homomorphism of fields all three conditions are instances —
-a field extension is flat, a morphism of one-point spaces onto a one-point space is surjective,
-and an affine morphism is quasi-compact — with no finiteness assumption on `L/K`.
+# Morphisms of schemes that agree after a covering
 
 ## Main results
 
-* `AlgebraicGeometry.Space.eq_of_comp_eq_of_flat_surjective_quasiCompact`: **equality of
-  morphisms of the big fppf category over `S` is cancellable by a flat, surjective,
-  quasi-compact morphism.**
-
-## What is and is not proved
-
-No declaration here carries a Stacks attribute: the statement is Mathlib's
-`AlgebraicGeometry.Scheme` instance making a flat surjective quasi-compact morphism an effective
-epimorphism, transported along the faithful functor
-`AlgebraicGeometry.BigFppfOver.toScheme` by
-`AlgebraicGeometry.BigFppfOver.map_toScheme_injective`.
-
-This is **not** the valuation-ring descent
-`AlgebraicGeometry.Space.eq_of_comp_eq_of_isSeparated`, which cancels the inclusion of the
-generic point of a valuation ring and needs separatedness of the ambient algebraic space over
-the base; here the target is an object of the site, no separatedness is needed, and the morphism
-cancelled is a cover rather than a dominant monomorphism.
-
-Nothing about [Stacks, Tag 089J] is proved here; the surjectivity of its cover remains open.
+* `AlgebraicGeometry.Space.eq_of_comp_eq_of_flat_surjective_quasiCompact`: a flat, surjective and
+  quasi-compact morphism of schemes of the site is an epimorphism.
 
 ## References
 
 * [Stacks Project, Tag 023Q](https://stacks.math.columbia.edu/tag/023Q)
-* [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 -/
 
 @[expose] public section
@@ -63,13 +72,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Equality of morphisms of the big fppf category over `S` is cancellable by a flat,
-surjective, quasi-compact morphism.** Such a morphism of schemes is an effective epimorphism,
-hence an epimorphism; and a morphism of the site is determined by its underlying morphism of
-schemes.
-
-For `ε` whose underlying morphism is `Spec L ⟶ Spec K` induced by a homomorphism of fields the
-three hypotheses are instances, with no finiteness assumption on the extension. -/
+/-- Two morphisms of schemes of the site that agree after a flat, surjective and quasi-compact
+morphism are equal. -/
 theorem eq_of_comp_eq_of_flat_surjective_quasiCompact {T' T Z : BigFppfOver B S hS} (ε : T' ⟶ T)
     (hqc : AlgebraicGeometry.QuasiCompact ((BigFppfOver.toScheme B S hS).map ε))
     (hsurj : AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map ε))

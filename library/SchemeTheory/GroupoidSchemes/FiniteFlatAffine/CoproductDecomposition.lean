@@ -2,60 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/FiniteFlatAffine/CoproductDecomposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.Constructions
 public import Mathlib.AlgebraicGeometry.Limits
-public import SchemeTheory.GroupoidSchemes.FiniteFlatAffine.InvariantBaseChange
-public import SchemeTheory.GroupoidSchemes.Pullback
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 
 /-!
-# Groupoid schemes which are disjoint unions, and their invariant rings
+# Global functions on a disjoint union of two schemes
 
-A groupoid scheme `G` is the disjoint union of two groupoid schemes `G₁` and `G₂` when it
-receives morphisms from them which exhibit its object scheme as the coproduct of the two object
-schemes and its arrow scheme as the coproduct of the two arrow schemes. Since a morphism of
-groupoid schemes already carries compatibility with source, target, identity and composition,
-this says exactly that the quintuple `(U, R, s, t, c)` of `G` is the disjoint union of the
-quintuples of `G₁` and of `G₂`.
-
-On global functions a disjoint union becomes a product, and the subring of invariant functions
-of `G` becomes the product of the two subrings of invariant functions: the canonical ring
-homomorphism `invariantRing G →+* invariantRing G₁ × invariantRing G₂`, given by pullback of
-functions along the two object maps, is an isomorphism. Dually the spectrum of the invariant
-ring of `G` is the disjoint union of the spectra of the two invariant rings, compatibly with
-the canonical morphisms from the object schemes.
-
-## Main definitions
-
-* `AlgebraicGeometry.GroupoidScheme.IsCoproductDecomposition` says that a pair of morphisms of
-  groupoid schemes into `G` exhibits `G` as the disjoint union of their sources.
-* `AlgebraicGeometry.GroupoidScheme.invariantRingProdHom` is the canonical homomorphism from
-  the invariant ring of `G` to the product of the invariant rings of `G₁` and `G₂`.
-* `AlgebraicGeometry.GroupoidScheme.IsCoproductDecomposition.invariantSpectrumCoprodIso`
-  presents the spectrum of the invariant ring of `G` as the binary coproduct of the spectra of
-  the two invariant rings.
+Global functions on a scheme that is the coproduct of two others are the product of the global
+functions on the two pieces.
 
 ## Main results
 
 * `AlgebraicGeometry.bijective_prod_appTop`: global functions on a scheme presented as the
   disjoint union of two others are the product of the global functions on the two pieces.
-
-## Implementation notes
-
-The two coproduct conditions are stated on the underlying schemes, as the assertion that the
-morphism out of a binary coproduct of schemes is an isomorphism. This is the same idiom used
-for the decompositions of
-`AlgebraicGeometry.GroupoidScheme.exists_finite_openClosed_subgroupoid`, and it is equivalent
-to the corresponding condition in `CategoryTheory.Over S` because the forgetful functor from
-the over category creates colimits.
-
-The ring isomorphism is produced from an explicitly given ring homomorphism rather than from an
-existence statement, and `invariantRingProdHom_apply_fst_coe` and
-`invariantRingProdHom_apply_snd_coe` record that it is pullback of functions along the two
-object maps.
 
 ## References
 
@@ -65,7 +30,7 @@ object maps.
 
 @[expose] public section
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits DCAG.Groupoids
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 noncomputable section
 
@@ -122,8 +87,8 @@ theorem bijective_prod_appTop {X Y Z : Scheme.{u}} (f : X ⟶ Z) (g : Y ⟶ Z)
       (RingHom.prod (coprod.inl : X ⟶ X ⨿ Y).appTop.hom
         (coprod.inr : Y ⟶ X ⨿ Y).appTop.hom).comp (coprod.desc f g).appTop.hom := by
     ext a
-    · exact congrArg (fun k : Γ(Z, ⊤) ⟶ Γ(X, ⊤) => k.hom a) hf
-    · exact congrArg (fun k : Γ(Z, ⊤) ⟶ Γ(Y, ⊤) => k.hom a) hg
+    · exact congrArg (fun k : Γ(Z, ⊤) ⟶ Γ(X, ⊤) ↦ k.hom a) hf
+    · exact congrArg (fun k : Γ(Z, ⊤) ⟶ Γ(Y, ⊤) ↦ k.hom a) hg
   rw [key, RingHom.coe_comp]
   have := isIso_appTop (coprod.desc f g)
   exact (bijective_coprodSectionsProd X Y).comp (ConcreteCategory.bijective_of_isIso _)

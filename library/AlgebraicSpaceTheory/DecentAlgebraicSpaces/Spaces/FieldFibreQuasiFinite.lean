@@ -2,81 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FieldFibreQuasiFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PresentationFromQuotient
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DimensionZeroOverField
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreConditions
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.RelationFibers
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SchemeTheoreticImageSiteOpen
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocus
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocusBaseChange
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Support.CompatibleEtaleCharts
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.FieldExtension
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.Existence
+public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
+public import Preliminaries.CommutativeAlgebra.Smooth.Normal
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
+public import Preliminaries.Topology.Constructible.MeetConstructible
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.Defs
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.BaseChange
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Fibre
+public import SchemeTheory.PropertiesOfSchemes.Serre
+public import SchemeTheory.Schemes.BaseChange.Points
+public import SchemeTheory.Varieties.NormalizationBaseChange.Basic
 
 /-!
-# Dimension zero of the field fibre, and quasi-finiteness above the point
+# Quasi-finiteness of a morphism over a field-valued point
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` which is locally of finite
-type, let `p` be a field-valued point of `Y` with field of definition `k`, let `y` be the point
-of `|Y|` it represents, and let `X_k = X ×_Y Spec(k)` be the field fibre. Stacks 0ACK compares
-eight conditions on this data;
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/FieldFibreConditions.lean`
-states them and proves two of the eight implications of the source's diagram.
-
-This file adds the implications that Lemma 0ACA
-(`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/DimensionZeroOverField.lean`) and part
-(2) of Lemma
-0ABM supply: condition (7) implies conditions (5), (6) and (8), and conditions (8) implies
-conditions (7) and (5). The hinge is that condition (7), `dim(X_k) = 0`, is equivalent to
-local quasi-finiteness of the structure morphism `X_k ⟶ Spec(k)`, and that condition (8) is
-equivalent to that same local quasi-finiteness.
-
-## Main definitions
-
-No new definitions are introduced.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces locally of finite type and `X_k` its fiber over a
+field-valued point `Spec k ⟶ Y`.  Then `X_k ⟶ Spec k` is locally quasi-finite if and only if
+`dim X_k ≤ 0`, and if and only if `f` is quasi-finite at the points over the given one.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isLocallyOfFiniteType_snd_fieldFibre`: **Stacks 03XH** for the
-  field fibre, that the structure morphism `X_k ⟶ Spec(k)` is locally of finite type.
-* `AlgebraicGeometry.Space.isLocallyQuasiFinite_snd_fieldFibre_iff_dimension_le_zero`: the
-  structure morphism `X_k ⟶ Spec(k)` is locally quasi-finite exactly when `dim(X_k) ≤ 0`.
-* `isLocallyQuasiFinite_snd_fieldFibre_of_isQuasiFiniteAboveFieldValuedPoint` and
-  `isQuasiFiniteAboveFieldValuedPoint_of_isLocallyQuasiFinite_snd_fieldFibre`, in
-  `AlgebraicGeometry.Space`: condition (8) is local quasi-finiteness of `X_k ⟶ Spec(k)`.
-* `AlgebraicGeometry.Space.isDiscreteFieldFibrePoints_of_isQuasiFiniteAboveFieldValuedPoint`
-  is Stacks 0ACK, condition (8) implies condition (5).
-
-## Implementation notes
-
-The field fibre is `CategoryTheory.Limits.pullback f (yonedaEquiv.symm p.value)`, so its
-structure morphism to `Spec(k)` is `CategoryTheory.Limits.pullback.snd`, and the cartesian
-square used throughout is the flip of `CategoryTheory.IsPullback.of_hasPullback`: in the
-orientation that Tag 0ABM and Tag 03XH expect, the base change of `f` is the projection to
-`Spec(k)` and the projection to `X` sits over `Spec(k) ⟶ Y`.
-
-Condition (7) is `dim(X_k) = 0` for the dimension of Tag 04N6, which is a supremum in
-`WithBot ℕ∞`. Lemma 0ACA is therefore available here only in the `≤ 0` form, which is what
-`AlgebraicGeometry.Space.isLocallyQuasiFinite_snd_fieldFibre_iff_dimension_le_zero` states; the
-`= 0` form of condition (7) is strictly stronger, since it also forces `|X_k|` to be nonempty.
-That is why the implications *out of* condition (7) need no nonemptiness hypothesis — they get
-it for free from `AlgebraicGeometry.Space.nonempty_points_of_dimension_eq_zero` — while
-condition (8) implies condition (7) only for a nonempty field fibre. Condition (8) implies
-condition (5) with no nonemptiness hypothesis at all, because that route goes through local
-quasi-finiteness of `X_k ⟶ Spec(k)` and never through the dimension: the empty space is
-discrete, and has dimension `⊥`.
-
-The arrows back into condition (7) from the topological conditions live further along. From
-condition (5) it is
-`AlgebraicGeometry.Space.isZeroDimensionalFieldFibre_of_isDiscreteFieldFibrePoints`
-(`Spaces/FieldFibreDiscreteDecent.lean`); from condition (6) it is in
-`Spaces/FieldFibreZeroDimensionalDecent.lean`, where a decency hypothesis repairs the arrow of
-Lemma 0ACA from `dim(|X_k|) = 0` to discreteness of `|X_k|`, which is false without one.
+* `AlgebraicGeometry.Space.isLocallyOfFiniteType_snd_fieldFibre`: `X_k ⟶ Spec k` is locally of
+  finite type.
+* `AlgebraicGeometry.Space.isLocallyQuasiFinite_snd_fieldFibre_iff_dimension_le_zero`: the first
+  equivalence.
+*
+  `isLocallyQuasiFinite_snd_fieldFibre_of_isQuasiFiniteAboveFieldValuedPoint`,
+  `isQuasiFiniteAboveFieldValuedPoint_of_isLocallyQuasiFinite_snd_fieldFibre`:
+  the second equivalence.
+* `AlgebraicGeometry.Space.isDiscreteFieldFibrePoints_of_isQuasiFiniteAboveFieldValuedPoint`: in
+  this case `|X_k|` is discrete (Stacks 0ACK, (8) implies (5)).
 
 ## References
 
-* [Stacks Project, Tag 03XH](https://stacks.math.columbia.edu/tag/03XH)
-* [Stacks Project, Tag 04N6](https://stacks.math.columbia.edu/tag/04N6)
 * [Stacks Project, Tag 04NV](https://stacks.math.columbia.edu/tag/04NV)
 * [Stacks Project, Tag 0ABM](https://stacks.math.columbia.edu/tag/0ABM)
 * [Stacks Project, Tag 0ACA](https://stacks.math.columbia.edu/tag/0ACA)
@@ -96,9 +79,8 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **Stacks 03XH** for the field fibre. The structure morphism `X_k ⟶ Spec(k)` of the field
-fibre of a morphism locally of finite type is locally of finite type, being a base change of
-that morphism. -/
+/-- If `f` is locally of finite type, then so is the structure morphism `X_k ⟶ Spec k` of the fiber
+over a field-valued point. -/
 theorem isLocallyOfFiniteType_snd_fieldFibre (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) {f : X ⟶ Y} (hf : IsLocallyOfFiniteType B S hS f)
     (p : FieldValuedPoint B S hS Y) :
@@ -106,15 +88,8 @@ theorem isLocallyOfFiniteType_snd_fieldFibre (hX : IsAlgebraicSpace B S hS X)
   IsLocallyOfFiniteType.of_isPullback B S hS
     (IsPullback.of_hasPullback f (yonedaEquiv.symm p.value)).flip hX hY hf
 
-/-! ### Condition (7) is local quasi-finiteness of the structure morphism of the fibre -/
-
-/-- **Condition (7) of Stacks 0ACK is local quasi-finiteness over `Spec(k)`.** The structure
-morphism `X_k ⟶ Spec(k)` of the field fibre of a morphism locally of finite type is locally
-quasi-finite exactly when the field fibre has dimension at most zero.
-
-This is Lemma 0ACA, conditions (4) and (5), applied to `X_k` over `Spec(k)`: the spectrum of a
-field has one point, which is all that
-`AlgebraicGeometry.Space.isLocallyQuasiFinite_iff_dimension_le_zero` needs of the base. -/
+/-- Let `f` be locally of finite type.  The structure morphism `X_k ⟶ Spec k` of the fiber over a
+field-valued point is locally quasi-finite if and only if `dim X_k ≤ 0`. -/
 theorem isLocallyQuasiFinite_snd_fieldFibre_iff_dimension_le_zero
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) {f : X ⟶ Y}
     (hf : IsLocallyOfFiniteType B S hS f) (p : FieldValuedPoint B S hS Y)
@@ -125,9 +100,8 @@ theorem isLocallyQuasiFinite_snd_fieldFibre_iff_dimension_le_zero
     (subsingleton_toScheme_siteObject B S hS Y p) _
     (isLocallyOfFiniteType_snd_fieldFibre B S hS hX hY hf p)
 
-/-! ### Condition (8) and local quasi-finiteness of the structure morphism -/
-
-/-- Condition (8) of Stacks 0ACK says `X_k ⟶ Spec(k)` is quasi-finite at every point of `|X_k|`. -/
+/-- The morphism `f` is quasi-finite at the points over a field-valued point if and only if
+`X_k ⟶ Spec k` is quasi-finite at every point of `|X_k|`. -/
 private theorem isQuasiFiniteAboveFieldValuedPoint_iff_forall_isQuasiFiniteAt_snd
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) {f : X ⟶ Y}
     (hf : IsLocallyOfFiniteType B S hS f) (p : FieldValuedPoint B S hS Y) :
@@ -139,13 +113,8 @@ private theorem isQuasiFiniteAboveFieldValuedPoint_iff_forall_isQuasiFiniteAt_sn
     (IsPullback.of_hasPullback f (yonedaEquiv.symm p.value)).flip hX hY
     (isAlgebraicSpace_yoneda B S hS p.siteObject) hf w).symm
 
-/-- **Condition (8) of Stacks 0ACK gives local quasi-finiteness over `Spec(k)`.** If `f` is
-quasi-finite at every point of `|X|` above the point represented by `p`, then the structure
-morphism `X_k ⟶ Spec(k)` of the field fibre is locally quasi-finite.
-
-Part (2) of Tag 0ABM turns condition (8) into quasi-finiteness of the structure morphism at
-every point of `|X_k|`, and the pointwise form of Tag 04NV assembles those into local
-quasi-finiteness. -/
+/-- If `f` is quasi-finite at the points over a field-valued point, then `X_k ⟶ Spec k` is locally
+quasi-finite. -/
 theorem isLocallyQuasiFinite_snd_fieldFibre_of_isQuasiFiniteAboveFieldValuedPoint
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) {f : X ⟶ Y}
     (hf : IsLocallyOfFiniteType B S hS f) (p : FieldValuedPoint B S hS Y)
@@ -160,32 +129,19 @@ theorem isLocallyQuasiFinite_snd_fieldFibre_of_isQuasiFiniteAboveFieldValuedPoin
   exact (isQuasiFiniteAboveFieldValuedPoint_iff_forall_isQuasiFiniteAt_snd B S hS hX hY hf p).mp
     h w
 
-/-- **Local quasi-finiteness over `Spec(k)` gives condition (8) of Stacks 0ACK.** If the
-structure morphism `X_k ⟶ Spec(k)` of the field fibre is locally quasi-finite, then `f` is
-quasi-finite at every point of `|X|` above the point represented by `p`.
-
-A locally quasi-finite morphism is quasi-finite at every point of its source, and part (2) of
-Tag 0ABM transports that along the projection `|X_k| → |X|`, whose image is exactly the
-fibre. -/
+/-- If `X_k ⟶ Spec k` is locally quasi-finite, then `f` is quasi-finite at the points over the given
+field-valued point. -/
 theorem isQuasiFiniteAboveFieldValuedPoint_of_isLocallyQuasiFinite_snd_fieldFibre
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) {f : X ⟶ Y}
     (hf : IsLocallyOfFiniteType B S hS f) (p : FieldValuedPoint B S hS Y)
     (hXk : IsAlgebraicSpace B S hS (fieldFibre B S hS f p))
     (hqf : IsLocallyQuasiFinite B S hS (pullback.snd f (yonedaEquiv.symm p.value))) :
-    IsQuasiFiniteAboveFieldValuedPoint B S hS f p := by
-  exact (isQuasiFiniteAboveFieldValuedPoint_iff_forall_isQuasiFiniteAt_snd B S hS hX hY hf p).mpr
+    IsQuasiFiniteAboveFieldValuedPoint B S hS f p :=
+  (isQuasiFiniteAboveFieldValuedPoint_iff_forall_isQuasiFiniteAt_snd B S hS hX hY hf p).mpr
     (isQuasiFiniteAt_of_isLocallyQuasiFinite B S hS hXk hqf)
 
-/-! ### Condition (8) implies condition (5) -/
-
-/-- **Stacks 0ACK, condition (8) implies condition (5).** If `f` is quasi-finite at every point
-of `|X|` above the point represented by `p`, then the point space `|X_k|` of the field fibre is
-discrete.
-
-Condition (8) makes the structure morphism `X_k ⟶ Spec(k)` locally quasi-finite, and a space
-locally quasi-finite over a one-point base has discrete point space. No nonemptiness hypothesis
-intervenes: the empty space is discrete, and the route taken avoids the dimension of Tag 04N6,
-whose value on the empty space is `⊥` rather than `0`. -/
+/-- **Stacks 0ACK**, (8) implies (5).  If `f` is quasi-finite at the points over a field-valued
+point, then `|X_k|` is discrete. -/
 @[stacks 0ACK "condition (8) implies condition (5)"]
 theorem isDiscreteFieldFibrePoints_of_isQuasiFiniteAboveFieldValuedPoint
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) {f : X ⟶ Y}

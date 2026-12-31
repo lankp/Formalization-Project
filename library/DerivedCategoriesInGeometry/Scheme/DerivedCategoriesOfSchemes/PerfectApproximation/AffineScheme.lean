@@ -2,85 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/PerfectApproximation/AffineScheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.Affine
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.Comparison
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Approximation.OpenSubscheme
-public import Preliminaries.CohomologyOfSheaves.TransportAlongAnIsomorphism
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedPullback
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.Affine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
-public import SchemeTheory.LimitsOfSchemes.AffineTilde
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.AlongAnIsomorphism
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExtensionByZeroBaseChange
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.CohomologyOfSheaves.MayerVietoris.RestrictionCoverShortExact
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.CanonicalTruncation
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.ClosedSupportPerfect
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.DerivedPullback
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatCokernel
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.Triangles
+public import Preliminaries.CohomologyOfSheaves.TransportAlongAnIsomorphism
+public import Preliminaries.DerivedCategories.HomotopyCategory.AdjunctionComparison
+public import Preliminaries.DerivedCategories.MappingConeDegreewiseIso
+public import Preliminaries.ModulesOnSites.Sheaf.FlatTwoOutOfThree
+public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
+public import Preliminaries.SheavesOfModules.TensorExactness
+public import SchemeTheory.LimitsOfSchemes.AffineTilde
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
 
 /-!
 # Approximation by perfect complexes on an affine scheme
 
-[Stacks, Tag 08EQ] is stated for an affine scheme, and
-`Scheme/DerivedCategoriesOfSchemes/PerfectApproximation/Affine.lean` proves its second
-assertion, and its first for a closed subset cut out by `r` equations, for `Spec R`. This file
-carries these statements to an arbitrary affine scheme along `X ≅ Spec Γ(X, 𝒪_X)`.
-
 ## Main results
 
-* `AlgebraicGeometry.PerfectApproximation.approximationHolds_derivedPullback`: approximation
-  for a triple is carried along an isomorphism of schemes by derived pullback.
-* `AlgebraicGeometry.PerfectApproximation.approximationByPerfectComplexes_of_iso`: so is
-  approximation by perfect complexes.
-* `AlgebraicGeometry.PerfectApproximation.approximationByPerfectComplexes_of_isAffine` and
-  `AlgebraicGeometry.PerfectApproximation.hasApproximationByPerfectComplexes_of_isAffine`:
-  the second assertion of Tag 08EQ, for an arbitrary affine scheme.
-
-## Implementation notes
-
-Everything is read at `CategoryTheory.HasDerivedCategory.standard`, selected at raised
-priority as in
-`Scheme/DerivedCategoriesOfSchemes/PerfectApproximation/Affine.lean`, and
-the derived pullback used is therefore the ringed-space one,
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback`, applied to the underlying
-morphism of ringed spaces. `DCAG.Duality.derivedPullback` is the same functor for schemes but
-is pinned at the locally small model, where none of the statements of Tag 08EQ live; the
-crossing between the scheme spelling `X.Modules` and the ringed-space spelling of the category
-happens in term position, where it is `rfl`. For the same reason
-`AlgebraicGeometry.PerfectApproximation.homologyDerivedPullbackIsoOfExact` below is not a
-duplicate of `DCAG.Duality.homologyDerivedPullbackIso`: it is the same identification at the
-ringed-space spelling and at a free model, which is the only form that reaches the model these
-statements live at.
-
-Along an isomorphism every input transports:
-
-* perfectness by `DCAG.Cohomology.TransportAlongIso.isPerfect_derivedPullback_scheme_iff`;
-* `m`-pseudo-coherence by
-  `AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isPseudoCoherentFrom_derivedPullback`,
-  which needs no hypothesis on the morphism;
-* quasi-coherence of the cohomology by
-  `DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel`, which is the one form of
-  [Stacks, Tag 08DW] part (1) stated at a free model binder;
-* the support condition, degree by degree, by
-  `AlgebraicGeometry.PerfectApproximation.isZero_stalk_homology_derivedPullback` below. The
-  support hypothesis of [Stacks, Tag 08EN] is restricted to the degrees `≥ m - r`, so the
-  all-degrees statement
-  `DCAG.Cohomology.PushforwardRestriction.cohomologySupportedOn_derivedPullback` cannot be
-  used for it; the degreewise form is read off the stalk formula of [Stacks, Tag 0098] through
-  the identification of the cohomology of a derived pullback along an exact pullback with the
-  pullback of the cohomology.
-
-The map `α` of the approximation is carried by functoriality, and that it remains an
-isomorphism on cohomology above `m` and an epimorphism in degree `m` is
-`CategoryTheory.Functor.isIso_homologyFunctor_map_mapDerivedCategory_map` and its companion
-for epimorphisms, transported along
-`AlgebraicGeometry.SpecField.derivedPullbackMapDerivedIso`: pullback along an isomorphism is an
-equivalence, hence exact, so the derived pullback is degreewise pullback.
+* `AlgebraicGeometry.PerfectApproximation.hasPerfectApproximation_derivedPullback`: approximation
+  for `(T, E, m)` is preserved by the pullback along an isomorphism of schemes.
+* `AlgebraicGeometry.PerfectApproximation.hasApproximationByPerfectComplexes_of_iso`: approximation
+  by perfect complexes holds on a scheme if it holds on an isomorphic one.
+* `AlgebraicGeometry.PerfectApproximation.hasApproximationByPerfectComplexes_of_isAffine`:
+  approximation by perfect complexes holds on an affine scheme.
 
 ## References
 
-* [Stacks Project, Tag 08EQ](https://stacks.math.columbia.edu/tag/08EQ)
-* [Stacks Project, Tag 08EM](https://stacks.math.columbia.edu/tag/08EM)
-* [Stacks Project, Tag 08EN](https://stacks.math.columbia.edu/tag/08EN)
-* [Stacks Project, Tag 08DW](https://stacks.math.columbia.edu/tag/08DW)
-* [Stacks Project, Tag 0098](https://stacks.math.columbia.edu/tag/0098)
+* [Stacks, Tag 08EQ](https://stacks.math.columbia.edu/tag/08EQ)
+* [Stacks, Tag 08DW](https://stacks.math.columbia.edu/tag/08DW)
+* [Stacks, Tag 0098](https://stacks.math.columbia.edu/tag/0098)
 -/
 
 @[expose] public noncomputable section
@@ -101,10 +70,7 @@ section Transport
 variable {X Y : RingedSpace.{u, u}} (g : X ⟶ Y)
   [PreservesFiniteLimits (modulePullback g)]
 
-/-- **The cohomology of a derived pullback along an exact pullback is the pullback of the
-cohomology.** There the derived pullback is degreewise pullback,
-`AlgebraicGeometry.SpecField.derivedPullbackMapDerivedIso`, and the identification is
-`CategoryTheory.Functor.mapDerivedCategoryHomologyIso`. -/
+/-- If the pullback of modules along `g` is exact, then `Hⁱ(Lg^* E) ≅ g^* Hⁱ(E)`. -/
 def homologyDerivedPullbackIsoOfExact
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) (i : ℤ) :
     (DerivedCategory.homologyFunctor (SheafOfModules.{u} (structureSheafRing X)) i).obj
@@ -116,9 +82,8 @@ def homologyDerivedPullbackIsoOfExact
       ((AlgebraicGeometry.SpecField.derivedPullbackMapDerivedIso g).app E) ≪≫
     ((modulePullback g).mapDerivedCategoryHomologyIso i).app E
 
-/-- **The support condition transports, degree by degree.** If the stalk of `H^i(E)` vanishes
-at `g x` then the stalk of `H^i(Lg^*E)` vanishes at `x`: the stalk of a pullback at `x` is the
-base change of the stalk at `g x`, [Stacks, Tag 0098]. -/
+/-- Suppose that the pullback of modules along `g` is exact. If the stalk of `Hⁱ(E)` at `g x` is
+zero, then so is the stalk of `Hⁱ(Lg^* E)` at `x`. -/
 theorem isZero_stalk_homology_derivedPullback
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) (i : ℤ) (x : X.carrier)
     (hE : IsZero (TopCat.Presheaf.stalk
@@ -136,7 +101,8 @@ theorem isZero_stalk_homology_derivedPullback
     (h₁.of_iso ((SheafOfModules.stalkFunctor (structureSheafRing X) x).mapIso
       (homologyDerivedPullbackIsoOfExact g E i)))
 
-/-- The derived pullback of a morphism, written through the degreewise pullback it is. -/
+/-- If the pullback of modules along `g` is exact, then `Lg^*` on morphisms is the pullback of
+complexes, up to the isomorphism of the two functors. -/
 private theorem map_derivedPullback_eq
     {P E : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))} (α : P ⟶ E) :
     letI := preservesFiniteColimits_modulePullback g
@@ -149,7 +115,8 @@ private theorem map_derivedPullback_eq
     ← (AlgebraicGeometry.SpecField.derivedPullbackMapDerivedIso g).hom.naturality α, Category.assoc,
     Iso.hom_inv_id_app, Category.comp_id]
 
-/-- **A cohomology isomorphism stays one after an exact derived pullback.** -/
+/-- Suppose that the pullback of modules along `g` is exact. If `α` is an isomorphism on `Hⁱ`, then
+so is `Lg^* α`. -/
 theorem isIso_homology_map_derivedPullback
     {P E : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))} (α : P ⟶ E) (i : ℤ)
     (h : IsIso
@@ -161,7 +128,8 @@ theorem isIso_homology_map_derivedPullback
   have := Functor.isIso_homologyFunctor_map_mapDerivedCategory_map (modulePullback g) α i h
   infer_instance
 
-/-- **A cohomology epimorphism stays one after an exact derived pullback.** -/
+/-- Suppose that the pullback of modules along `g` is exact. If `α` is an epimorphism on `Hⁱ`, then
+so is `Lg^* α`. -/
 theorem epi_homology_map_derivedPullback
     {P E : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))} (α : P ⟶ E) (i : ℤ)
     (h : Epi
@@ -175,17 +143,17 @@ theorem epi_homology_map_derivedPullback
 
 end Transport
 
-/-- Degreewise pullback along an isomorphism of schemes is exact: it is an equivalence. -/
+/-- The pullback of modules along an isomorphism of schemes is left exact. -/
 theorem preservesFiniteLimits_modulePullback_of_isIso {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsIso f] : PreservesFiniteLimits (modulePullback f.toLRSHom.toShHom) :=
   inferInstanceAs (PreservesFiniteLimits (Scheme.Modules.pullback f))
 
-/-- Approximation for a triple only depends on the isomorphism class of the object. -/
-theorem ApproximationHolds.of_iso {X : Scheme.{u}} {T : Set X}
+/-- If approximation holds for `(T, E, m)` and `E ≅ E'`, then it holds for `(T, E', m)`. -/
+theorem hasPerfectApproximation_of_iso {X : Scheme.{u}} {T : Set X}
     {E E' : DerivedCategory.{u + 1} X.Modules} {m : ℤ}
-    (h : ApproximationHolds X T E m) (θ : E ≅ E') : ApproximationHolds X T E' m := by
+    (h : HasPerfectApproximation X T E m) (θ : E ≅ E') : HasPerfectApproximation X T E' m := by
   obtain ⟨P, hP, hsupp, α, hiso, hepi⟩ := h
-  refine ⟨P, hP, hsupp, α ≫ θ.hom, fun i hi => ?_, ?_⟩
+  refine ⟨P, hP, hsupp, α ≫ θ.hom, fun i hi ↦ ?_, ?_⟩
   · rw [Functor.map_comp]
     have := hiso i hi
     infer_instance
@@ -193,38 +161,39 @@ theorem ApproximationHolds.of_iso {X : Scheme.{u}} {T : Set X}
     have := hepi
     infer_instance
 
-/-- **Approximation for a triple is carried along an isomorphism of schemes.** -/
-theorem approximationHolds_derivedPullback {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIso f]
+/-- Let `f : X ⟶ Y` be an isomorphism of schemes. If approximation holds for `(T, E, m)` on `Y`,
+then it holds for `(f⁻¹(T), Lf^* E, m)` on `X`. -/
+theorem hasPerfectApproximation_derivedPullback {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIso f]
     (T : Set Y) (E : DerivedCategory.{u + 1} Y.Modules) (m : ℤ)
-    (h : ApproximationHolds Y T E m) :
-    ApproximationHolds X (f.base ⁻¹' T) ((derivedPullback f.toLRSHom.toShHom).obj E) m := by
+    (h : HasPerfectApproximation Y T E m) :
+    HasPerfectApproximation X (f.base ⁻¹' T) ((derivedPullback f.toLRSHom.toShHom).obj E) m := by
   let := preservesFiniteLimits_modulePullback_of_isIso f
   obtain ⟨P, hP, hsupp, α, hiso, hepi⟩ := h
   refine ⟨(derivedPullback f.toLRSHom.toShHom).obj P, ?_, ?_,
-    (derivedPullback f.toLRSHom.toShHom).map α, fun i hi => ?_, ?_⟩
+    (derivedPullback f.toLRSHom.toShHom).map α, fun i hi ↦ ?_, ?_⟩
   · exact (DCAG.Cohomology.TransportAlongIso.isPerfect_derivedPullback_scheme_iff
       (asIso f) P).2 hP
-  · exact fun i x hx =>
+  · exact fun i x hx ↦
       isZero_stalk_homology_derivedPullback f.toLRSHom.toShHom P i x (hsupp i _ hx)
   · exact isIso_homology_map_derivedPullback f.toLRSHom.toShHom α i (hiso i hi)
   · exact epi_homology_map_derivedPullback f.toLRSHom.toShHom α m hepi
 
-/-- Approximation on `Y` for the pullback along `e.inv` gives approximation on `X` for a set whose
-image under `e.hom` is the given one. -/
-private theorem approximationHolds_of_iso_derivedPullback {X Y : Scheme.{u}} (e : X ≅ Y)
+/-- Let `e : X ≅ Y` be an isomorphism of schemes and `Z ⊆ Y`. If approximation holds for
+`(Z, L(e⁻¹)^* E, m)` on `Y`, then it holds for `(e⁻¹(Z), E, m)` on `X`. -/
+private theorem hasPerfectApproximation_of_iso_derivedPullback {X Y : Scheme.{u}} (e : X ≅ Y)
     {T : Set X} {Z : Set Y} (hZ : e.hom.base ⁻¹' Z = T)
     {E : DerivedCategory.{u + 1} X.Modules} {m : ℤ}
-    (h : ApproximationHolds Y Z ((derivedPullback e.inv.toLRSHom.toShHom).obj E) m) :
-    ApproximationHolds X T E m := by
+    (h : HasPerfectApproximation Y Z ((derivedPullback e.inv.toLRSHom.toShHom).obj E) m) :
+    HasPerfectApproximation X T E m := by
   let := preservesFiniteLimits_modulePullback_of_isIso e.inv
   rw [← hZ]
-  exact (approximationHolds_derivedPullback e.hom Z _ m h).of_iso
+  exact hasPerfectApproximation_of_iso (hasPerfectApproximation_derivedPullback e.hom Z _ m h)
     ((DCAG.Cohomology.DerivedPullbackAlongIso.derivedPullbackInvHomIso
       (ringedSpaceIsoOfSchemeIso e)).app E)
 
-/-- **Approximation by perfect complexes is carried along an isomorphism of schemes.** -/
-theorem approximationByPerfectComplexes_of_iso {X Y : Scheme.{u}} (e : X ≅ Y)
-    (h : ApproximationByPerfectComplexes Y) : ApproximationByPerfectComplexes X := by
+/-- If approximation by perfect complexes holds on `Y` and `X ≅ Y`, then it holds on `X`. -/
+theorem hasApproximationByPerfectComplexes_of_iso {X Y : Scheme.{u}} (e : X ≅ Y)
+    (h : HasApproximationByPerfectComplexes Y) : HasApproximationByPerfectComplexes X := by
   intro T hT hTc
   have hclosed : IsClosed (e.inv.base ⁻¹' T) :=
     hT.preimage (Scheme.homeoOfIso e).symm.continuous
@@ -234,38 +203,26 @@ theorem approximationByPerfectComplexes_of_iso {X Y : Scheme.{u}} (e : X ≅ Y)
       (Scheme.homeoOfIso e).symm.isOpenEmbedding hTc
   obtain ⟨r, hr⟩ := h (e.inv.base ⁻¹' T) hclosed hretro
   let := preservesFiniteLimits_modulePullback_of_isIso e.inv
-  refine ⟨r, fun E m hqc hpc hsupp => ?_⟩
+  refine ⟨r, fun E m hqc hpc hsupp ↦ ?_⟩
   set E' := (derivedPullback e.inv.toLRSHom.toShHom).obj E with hE'
-  have hbase : ∀ x : X, e.inv.base (e.hom.base x) = x := fun x => by
+  have hbase : ∀ x : X, e.inv.base (e.hom.base x) = x := fun x ↦ by
     simp
-  have happ : ApproximationHolds Y (e.inv.base ⁻¹' T) E' m := by
-    refine hr E' m (fun i => ?_) ?_ (fun i y hi hy => ?_)
+  have happ : HasPerfectApproximation Y (e.inv.base ⁻¹' T) E' m := by
+    refine hr E' m (fun i ↦ ?_) ?_ (fun i y hi hy ↦ ?_)
     · exact DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel e.inv E hqc i
     · exact AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isPseudoCoherentFrom_derivedPullback
         e.inv.toLRSHom.toShHom E (m - r) hpc
     · exact isZero_stalk_homology_derivedPullback e.inv.toLRSHom.toShHom E i y
         (hsupp i _ hi hy)
-  refine approximationHolds_of_iso_derivedPullback e ?_ happ
+  refine hasPerfectApproximation_of_iso_derivedPullback e ?_ happ
   ext x
   simp [Set.mem_preimage, hbase x]
 
-/-- **Approximation by perfect complexes holds on an affine scheme.** This is the second
-assertion of [Stacks, Tag 08EQ]: the case of `Spec R`,
-`AlgebraicGeometry.PerfectApproximation.approximationByPerfectComplexes_spec`, transported
-along `AlgebraicGeometry.Scheme.isoSpec`. -/
-@[stacks 08EQ "second assertion: approximation by perfect complexes on an affine scheme"]
-theorem approximationByPerfectComplexes_of_isAffine (X : Scheme.{u}) [IsAffine X] :
-    ApproximationByPerfectComplexes X :=
-  approximationByPerfectComplexes_of_iso X.isoSpec
-    (approximationByPerfectComplexes_spec Γ(X, ⊤))
-
-/-- **Approximation by perfect complexes holds on an affine scheme**, in the encoding of
-`AlgebraicGeometry.HasApproximationByPerfectComplexes`. -/
+/-- Approximation by perfect complexes holds on an affine scheme. -/
 @[stacks 08EQ "second assertion: approximation by perfect complexes on an affine scheme"]
 theorem hasApproximationByPerfectComplexes_of_isAffine (X : Scheme.{u}) [IsAffine X] :
     HasApproximationByPerfectComplexes X :=
-  (approximationByPerfectComplexes_iff X).1 (approximationByPerfectComplexes_of_isAffine X)
+  hasApproximationByPerfectComplexes_of_iso X.isoSpec
+    (hasApproximationByPerfectComplexes_spec Γ(X, ⊤))
 
 end AlgebraicGeometry.PerfectApproximation
-
-end

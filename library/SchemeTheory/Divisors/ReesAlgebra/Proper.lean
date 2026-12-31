@@ -2,63 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ReesAlgebra/Proper.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Noetherian
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SectionRings
-public import SchemeTheory.Divisors.ReesAlgebra.BlowUp
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Properness of the blowup morphism
 
-Let `X` be a scheme and `I` a quasi-coherent ideal sheaf on it whose ideal is finitely generated
-on every affine open. The blowup morphism `AlgebraicGeometry.blowUpToBase` is then proper.
-
-The blowup is the relative `Proj` of the Rees algebra, and
-`library/SchemeTheory/ConstructionsOfSchemes/ProjectiveBundle/SectionRings.lean` reduces properness
-of the
-structure morphism of a relative `Proj` to two facts about the graded ring of sections over each
-affine open `U` of the base: that `Γ(X, U)` is carried isomorphically onto the degree-zero part,
-and that the section ring is a finite-type algebra over that degree-zero part. This file supplies
-both for the Rees algebra, from the affine-local identification
-`AlgebraicGeometry.ReesAlgebraData.pieceEquiv` of its degree-`n` piece with `Iⁿ`.
-
-Each of the two facts is one line of mathematics read through that identification. The degree-zero
-piece is `I⁰ = Γ(X, U)`, so multiplying the algebra unit by a function on the base is a bijection
-onto the degree-zero sections; and `Iⁿ⁺¹ = I · Iⁿ` says the algebra is generated in degree one, so
-a finite generating set of `I` over `U` gives a finite spanning set in degree one.
+Let `X` be a scheme and `I` a quasi-coherent ideal sheaf on it whose ideal is finitely generated on
+every affine open. The blowup morphism is then proper.
 
 ## Main results
 
 * `AlgebraicGeometry.isIso_sectionRingZeroMap_reesSituation`: the degree-zero identification of the
-  chart of the Rees algebra over an affine open is an isomorphism.
-* `AlgebraicGeometry.ReesAlgebraData.isGeneratedInDegreeOne` and
-  `AlgebraicGeometry.reesSituation_isGeneratedInDegreeOne`: the Rees algebra is generated in degree
-  one over every affine open.
+  chart of the Rees algebra over an affine open is an isomorphism
+* `AlgebraicGeometry.ReesAlgebraData.isGeneratedInDegreeOne`: A Rees algebra datum of a
+  quasi-coherent ideal sheaf is generated in degree one over an affine open
 * `AlgebraicGeometry.finiteType_sectionRing_reesSituation`: the section ring of the Rees algebra
   over an affine open is a finite-type algebra over its degree-zero part, as soon as the ideal is
-  finitely generated there.
-* `AlgebraicGeometry.isProper_blowUpToBase_of_fg`: **the blowup morphism is proper** when the ideal
-  is finitely generated on every affine open.
-* `AlgebraicGeometry.isProper_blowUpToBase`: the same for a locally Noetherian scheme, where finite
-  generation is automatic.
-
-## Implementation notes
-
-The sections of the structure sheaf appear with two carriers: `Γ(X, U)`, a `CommRingCat`, which is
-what an ideal of the ideal sheaf lives in, and `X.ringCatSheaf.obj.obj (op U)`, a `RingCat`, which
-is what acts on a homogeneous piece. They are definitionally equal and `ReesAlgebraData.pieceEquiv`
-is stated across the two with a `show`, so the transfers below do the same rather than inserting a
-coercion.
-
-`AlgebraicGeometry.ReesAlgebraData.pieceEquiv` is only an `AddEquiv`, with multiplicativity,
-compatibility with the unit and compatibility with the base action recorded as separate fields. The
-two transfer arguments are therefore phrased as "every element of the target is the image of an
-element of the source subgroup", which needs only additivity and injectivity, rather than as
-transport along a graded ring isomorphism.
+  finitely generated there
+* `AlgebraicGeometry.isProper_blowUpToBase_of_fg`: the blowup morphism is proper when the ideal
+  sheaf is finitely generated on every affine open
+* `AlgebraicGeometry.isProper_blowUpToBase`: the blowup morphism of a locally Noetherian scheme is
+  proper
 -/
 
 @[expose] public noncomputable section
@@ -95,8 +63,7 @@ theorem reesSituation_bijective_smul_one (U : X.affineOpens) :
   · exact ⟨(e a : X.presheaf.obj (op U.1)), e.injective (Subtype.ext (key _))⟩
 
 /-- The degree-zero identification of the chart of the Rees algebra over an affine open is an
-isomorphism. This is the hypothesis `hb` of the transfer results of
-`library/SchemeTheory/ConstructionsOfSchemes/RelativeProj/LocalAtBase.lean`. -/
+isomorphism. -/
 theorem isIso_sectionRingZeroMap_reesSituation (U : X.affineOpens) :
     IsIso ((reesSituation I).sectionRingZeroMap U.1) :=
   (reesSituation I).isIso_sectionRingZeroMap U.1 (reesSituation_bijective_smul_one I U)
@@ -111,20 +78,13 @@ private theorem mem_of_forall_exists_coe_eq {M A : Type*} [AddCommGroup M] [Comm
   obtain ⟨p, hp, hpz⟩ := h _ (e z).2
   exact e.injective (Subtype.ext hpz) ▸ hp
 
-/-- **A Rees algebra datum of a quasi-coherent ideal sheaf is generated in degree one over an
-affine open.** Through `AlgebraicGeometry.ReesAlgebraData.pieceEquiv` this is `Iⁿ⁺¹ = I · Iⁿ`, so
-every element of degree `n + 1` is a sum of products of a degree-one section with a degree-`n`
-one.
-
-Nothing in the argument is about the particular datum `AlgebraicGeometry.reesAlgebraData`, which
-is chosen opaquely: it runs on the affine-local identification alone. Stating it for an arbitrary
-datum is therefore free, and it is what lets the transparently constructed
-`DCAG.Blowup.reesAlgebraData` be fed to it too — needed to put generation in degree one on the
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra` substrate. -/
+/-- A Rees algebra datum of a quasi-coherent ideal sheaf is generated in degree one over an affine
+open. -/
 theorem ReesAlgebraData.isGeneratedInDegreeOne (d : ReesAlgebraData I) (U : X.affineOpens) :
     d.algebra.IsGeneratedInDegreeOne (op U.1) := by
   intro n P hP
-  have hn1 : ((1 : ℤ) + (n : ℤ)).toNat = n + 1 := by omega
+  have hn1 : ((1 : ℤ) + (n : ℤ)).toNat = n + 1 :=
+    (congrArg Int.toNat (add_comm _ _)).trans Int.toNat_natCast_add_one
   set e1 := d.pieceEquiv 1 (by norm_num) U with he1
   set en := d.pieceEquiv (n : ℤ) (by positivity) U with hen
   set e := d.pieceEquiv ((1 : ℤ) + (n : ℤ)) (by positivity) U with he
@@ -138,13 +98,6 @@ theorem ReesAlgebraData.isGeneratedInDegreeOne (d : ReesAlgebraData I) (U : X.af
     simp
   · rintro x y ⟨p, hp, hpx⟩ ⟨q, hq, hqy⟩
     exact ⟨p + q, AddSubgroup.add_mem _ hp hq, by rw [map_add]; push_cast [hpx, hqy]; ring⟩
-
-/-- **The Rees algebra is generated in degree one over an affine open.** Through
-`AlgebraicGeometry.ReesAlgebraData.pieceEquiv` this is `Iⁿ⁺¹ = I · Iⁿ`, so every element of degree
-`n + 1` is a sum of products of a degree-one section with a degree-`n` one. -/
-theorem reesSituation_isGeneratedInDegreeOne (U : X.affineOpens) :
-    (reesSituation I).algebra.IsGeneratedInDegreeOne (op U.1) :=
-  ReesAlgebraData.isGeneratedInDegreeOne I (reesAlgebraData I) U
 
 /-- A finite generating set of the ideal over an affine open gives a finite family of degree-one
 homogeneous sections spanning the degree-one sections over the structure-sheaf sections. -/
@@ -183,29 +136,25 @@ theorem exists_finset_span_reesSituation_degreeOne (U : X.affineOpens)
       exact (smul_eq_mul _ _).symm
 
 /-- The section ring of the Rees algebra over an affine open is a finite-type algebra over its
-degree-zero part, as soon as the ideal is finitely generated there. This is the hypothesis `hft`
-of the transfer results of
-`library/SchemeTheory/ConstructionsOfSchemes/RelativeProj/LocalAtBase.lean`. -/
+degree-zero part, as soon as the ideal is finitely generated there. -/
 theorem finiteType_sectionRing_reesSituation (U : X.affineOpens) (hfg : (I.ideal U).FG) :
     Algebra.FiniteType ((reesSituation I).sectionRingGrading U.1 0)
       ((reesSituation I).sectionRing U.1) := by
   obtain ⟨g, hg⟩ := exists_finset_span_reesSituation_degreeOne I U hfg
   exact (reesSituation I).finiteType_sectionRing U.1
-    (reesSituation_isGeneratedInDegreeOne I U) g hg
+    (ReesAlgebraData.isGeneratedInDegreeOne I (reesAlgebraData I) U) g hg
 
 /-! ### Properness -/
 
-/-- **The blowup morphism is proper** when the ideal sheaf is finitely generated on every affine
-open. -/
+/-- The blowup morphism is proper when the ideal sheaf is finitely generated on every affine open.
+-/
 theorem isProper_blowUpToBase_of_fg (hfg : ∀ U : X.affineOpens, (I.ideal U).FG) :
     IsProper (blowUpToBase I) :=
   (reesSituation I).isProper_relativeProjToBase
     (isIso_sectionRingZeroMap_reesSituation I)
     fun U => finiteType_sectionRing_reesSituation I U (hfg U)
 
-/-- **The blowup morphism of a locally Noetherian scheme is proper.** Finite generation of the
-ideal on an affine open is automatic there, and compactness of the whole space — the remaining
-half of `AlgebraicGeometry.IsNoetherian` — is not needed. -/
+/-- The blowup morphism of a locally Noetherian scheme is proper. -/
 @[ega "IV 19.4.10" "more general"]
 instance isProper_blowUpToBase [IsLocallyNoetherian X] :
     IsProper (blowUpToBase I) :=

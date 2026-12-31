@@ -2,12 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/FiniteFlatQuotient/QuotientArrows.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.GroupoidSchemes.FieldExtensionEvaluation
 public import SchemeTheory.GroupoidSchemes.Stabilizer.Compose
-public import SchemeTheory.GroupoidSchemes.Stabilizer.Evaluation
 
 /-!
 # Arrows of a groupoid scheme indexed by a kernel pair of its object scheme
@@ -39,15 +40,6 @@ exactly the normalization and the cocycle condition of the descent datum built f
   obey.
 * `AlgebraicGeometry.GroupoidQuotientArrows.twistHom_self` and
   `AlgebraicGeometry.GroupoidQuotientArrows.twistHom_twistHom`: the two laws of the twist.
-
-## Implementation notes
-
-The composition law is stated on generalized points because the witness that two points of `U`
-agree over `Ū` appears in the type of the lift into `U ×_Ū U`, so the composable pairs do not
-form a scheme-level fibre product that avoids naming the test object.  The calculus is then
-carried out in the groupoid `DCAG.Groupoids.GroupoidScheme.Evaluation` of generalized points,
-where associativity and the identity laws are those of a category, and the results are read back
-as identities between morphisms into the arrow scheme.
 
 ## References
 
@@ -81,6 +73,7 @@ def evaluationMk {G : GroupoidScheme S} {T : Over S} (r : T ⟶ G.arrows)
   source_eq := hx
   target_eq := hy
 
+/-- The underlying arrow of `evaluationMk r` is `r`. -/
 @[simp]
 lemma evaluationMk_arrow {G : GroupoidScheme S} {T : Over S} (r : T ⟶ G.arrows)
     {x y : T ⟶ G.objects} (hx : r ≫ G.source = x) (hy : r ≫ G.target = y) :
@@ -120,11 +113,13 @@ variable {T : Over S}
 def relHom {a b : T ⟶ G.objects} (h : a ≫ q = b ≫ q) : T ⟶ G.arrows :=
   pullback.lift a b h ≫ K.hom
 
+/-- The target of the arrow `[a, b]` is `a`. -/
 @[simp]
 lemma relHom_target {a b : T ⟶ G.objects} (h : a ≫ q = b ≫ q) :
     K.relHom h ≫ G.target = a := by
   rw [relHom, Category.assoc, K.hom_target, pullback.lift_fst]
 
+/-- The source of the arrow `[a, b]` is `b`. -/
 @[simp]
 lemma relHom_source {a b : T ⟶ G.objects} (h : a ≫ q = b ≫ q) :
     K.relHom h ≫ G.source = b := by
@@ -134,17 +129,18 @@ lemma relHom_source {a b : T ⟶ G.objects} (h : a ≫ q = b ≫ q) :
 def rel {a b : T ⟶ G.objects} (h : a ≫ q = b ≫ q) : evalObj b ⟶ evalObj a :=
   evaluationMk (K.relHom h) (K.relHom_source h) (K.relHom_target h)
 
+/-- The underlying arrow of `[a, b]`. -/
 @[simp]
 lemma rel_arrow {a b : T ⟶ G.objects} (h : a ≫ q = b ≫ q) :
     (K.rel h).arrow = K.relHom h := rfl
 
-/-- **The attached arrows compose.** -/
+/-- The attached arrows compose. -/
 lemma rel_comp {a b c : T ⟶ G.objects} (hab : a ≫ q = b ≫ q) (hbc : b ≫ q = c ≫ q) :
     K.rel hbc ≫ K.rel hab = K.rel (hab.trans hbc) := by
   apply GroupoidScheme.EvaluationHom.ext
   exact K.hom_comp a b c hab hbc
 
-/-- **The arrow attached to a pair of equal points is the identity.** -/
+/-- The arrow attached to a pair of equal points is the identity. -/
 lemma rel_refl {a : T ⟶ G.objects} (h : a ≫ q = a ≫ q) : K.rel h = 𝟙 (evalObj a) := by
   rw [← cancel_mono (K.rel h), Category.id_comp]
   exact K.rel_comp h h
@@ -165,7 +161,7 @@ variable {T : Over S} (r : T ⟶ G.arrows) {x y a b : T ⟶ G.objects}
   (hx : r ≫ G.source = x) (hy : r ≫ G.target = y)
   (ha : a ≫ q = y ≫ q) (hb : x ≫ q = b ≫ q)
 
-/-- **The twist of a generalized arrow.** For `r : x ⟶ y` an arrow of `G` and `a`, `b` points of
+/-- The twist of a generalized arrow. For `r : x ⟶ y` an arrow of `G` and `a`, `b` points of
 `U` lying over the same points of `Ū` as `y` and `x`, the arrow `[a, y] ∘ r ∘ [x, b] : b ⟶ a`. -/
 def twist : evalObj b ⟶ evalObj a :=
   K.rel hb ≫ evaluationMk r hx hy ≫ K.rel ha
@@ -173,10 +169,12 @@ def twist : evalObj b ⟶ evalObj a :=
 /-- The twist, as a morphism into the arrow scheme. -/
 def twistHom : T ⟶ G.arrows := (K.twist r hx hy ha hb).arrow
 
+/-- The source of the twist of an arrow onto `a` and `b` is `b`. -/
 @[simp]
 lemma twistHom_source : K.twistHom r hx hy ha hb ≫ G.source = b :=
   (K.twist r hx hy ha hb).source_eq
 
+/-- The target of the twist of an arrow onto `a` and `b` is `a`. -/
 @[simp]
 lemma twistHom_target : K.twistHom r hx hy ha hb ≫ G.target = a :=
   (K.twist r hx hy ha hb).target_eq
@@ -193,15 +191,16 @@ lemma twistHom_congr {r₁ r₂ : T ⟶ G.arrows} {x₁ y₁ a₁ b₁ x₂ y₂
     (ha₂ : a₂ ≫ q = y₂ ≫ q) (hb₂ : x₂ ≫ q = b₂ ≫ q)
     (hr : r₁ = r₂) (haa : a₁ = a₂) (hbb : b₁ = b₂) :
     K.twistHom r₁ hx₁ hy₁ ha₁ hb₁ = K.twistHom r₂ hx₂ hy₂ ha₂ hb₂ := by
-  subst hr; subst haa; subst hbb; subst hx₁; subst hy₁; subst hx₂; subst hy₂; rfl
+  subst hr haa hbb hx₁ hy₁ hx₂ hy₂
+  rfl
 
-/-- **Twisting an arrow by its own source and target does nothing.** -/
+/-- Twisting an arrow by its own source and target does nothing. -/
 lemma twistHom_self (hay : a = y) (hbx : b = x) : K.twistHom r hx hy ha hb = r := by
-  subst hay; subst hbx
+  subst hay hbx
   rw [twistHom, twist, K.rel_refl ha, K.rel_refl hb, Category.comp_id, Category.id_comp,
     evaluationMk_arrow]
 
-/-- **Twisting twice is twisting once.** -/
+/-- Twisting twice is twisting once. -/
 lemma twistHom_twistHom {x₂ y₂ a₂ b₂ : T ⟶ G.objects}
     (hx₂ : K.twistHom r hx hy ha hb ≫ G.source = x₂)
     (hy₂ : K.twistHom r hx hy ha hb ≫ G.target = y₂)
@@ -223,12 +222,13 @@ lemma twistHom_pre {T' : Over S} (k : T' ⟶ T) {x' y' a' b' : T' ⟶ G.objects}
     (ha' : a' ≫ q = y' ≫ q) (hb' : x' ≫ q = b' ≫ q)
     (hxx : x' = k ≫ x) (hyy : y' = k ≫ y) (haa : a' = k ≫ a) (hbb : b' = k ≫ b) :
     k ≫ K.twistHom r hx hy ha hb = K.twistHom (k ≫ r) hx' hy' ha' hb' := by
-  subst hxx; subst hyy; subst haa; subst hbb
+  subst hxx hyy haa hbb
   have eq : ∀ {T : Over S} (r : T ⟶ G.arrows) {x y a b : T ⟶ G.objects}
       (hx : r ≫ G.source = x) (hy : r ≫ G.target = y) (ha : a ≫ q = y ≫ q) (hb : x ≫ q = b ≫ q),
       K.twistHom r hx hy ha hb = G.compose (G.compose (K.relHom ha) r (by rw [K.relHom_source, hy]))
-        (K.relHom hb) (by rw [groupoidCompose_source, hx, K.relHom_target]) :=
-    by intros; rfl
+        (K.relHom hb) (by rw [groupoidCompose_source, hx, K.relHom_target]) := by
+    intros
+    rfl
   rw [eq, eq, groupoidCompose_pre]
   refine groupoidCompose_arrow_eq _ _ _ _ _ _ ?_ (K.relHom_pre k hb hb')
   rw [groupoidCompose_pre]

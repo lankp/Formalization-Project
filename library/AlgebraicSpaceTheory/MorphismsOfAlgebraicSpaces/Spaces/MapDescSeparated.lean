@@ -2,22 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/MapDescSeparated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
 
 /-!
-# An isomorphism of presheaves is a closed immersion of algebraic spaces
+# Isomorphisms are closed immersions
 
-An isomorphism of presheaves on the big fppf site of a scheme `S` is a closed immersion of
-algebraic spaces over `S`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isClosedImmersion_of_isIso`: an isomorphism of presheaves on the big
-  fppf site of `S` is a closed immersion of algebraic spaces.
+An isomorphism is a closed immersion of algebraic spaces.
 
 ## References
 
@@ -35,10 +31,9 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- An isomorphism of presheaves on the big fppf site of `S` is a closed immersion of algebraic
-spaces. -/
+/-- An isomorphism is a closed immersion of algebraic spaces. -/
 theorem isClosedImmersion_of_isIso (f : X ⟶ Y) [IsIso f] : IsClosedImmersion B S hS f := by
-  refine ⟨Functor.relativelyRepresentable.of_isIso yoneda f, fun a b g fst snd sq => ?_⟩
+  refine ⟨Functor.relativelyRepresentable.of_isIso yoneda f, fun a b g fst snd sq ↦ ?_⟩
   have : IsIso (yoneda.map snd) := sq.isIso_snd_of_isIso
   have : IsIso snd := Yoneda.fullyFaithful.isIso_of_isIso_map _
   change AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map snd)

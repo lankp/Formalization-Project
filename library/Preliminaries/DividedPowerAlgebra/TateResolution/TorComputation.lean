@@ -2,58 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DividedPowers/TateResolution/TorComputation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.ConcreteCategory
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.LinearAlgebra.TensorProduct.Quotient
+public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
 public import Preliminaries.DividedPowerAlgebra.TateResolution.Existence
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-public import Mathlib.Tactic.IntervalCases
-public import Mathlib.Algebra.Category.ModuleCat.Biproducts
-public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.Algebra.Homology.HomologySequenceLemmas
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-public import Mathlib.CategoryTheory.Limits.Shapes.Countable
-public import Mathlib.CategoryTheory.Monoidal.Tor
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.RingTheory.Flat.CategoryTheory
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.TorShift
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Horseshoe
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
 
-/-! # A Tate resolution computes Tor
+/-!
+# The projective resolution given by a Tate resolution
 
-A `Resolution R S σ φ` is a divided-power differential graded algebra resolving `S`, free over
-`R` in every degree. Forgetting the multiplication and the divided powers leaves a chain complex
-of free — hence projective — `R`-modules, and the exactness conditions of the resolution say
-exactly that its augmentation to `S` is a quasi-isomorphism. So it *is* a projective resolution
-of `S`, and therefore computes `Tor_*(S, M)`.
-
-This is what makes a Tate resolution useful homologically, and is the step by which Gulliksen's
-argument for Stacks Tag 09PU converts a non-vanishing homology class of `A/IA` into a
-non-vanishing `Tor^R_{2n}(S, R/I)`.
-
-The chain is: `differentialAt` and `complex` build the complex, `range_differentialAt_succ` and
-`range_differentialAt_zero` are its exactness (from `exact_positive` and `exact_zero`),
-`projectiveResolution` assembles the `ProjectiveResolution`, and `torIsoHomology` is the
-resulting identification of `Tor` with the homology of the tensored complex — obtained from
-`Tor'` via the Tag 00M1 balancing isomorphism, since `Tor'` is the functor derived in the
-variable `S` occupies. Finally `tensorQuotEquiv` rewrites each tensored term `𝒜 i ⊗ R/I` as the
-quotient `𝒜 i / I·𝒜 i`, which is the form in which the derivation of Tag 09PS acts.
+A Tate resolution of $S$ over $R$ is, as a complex, a resolution of $S$ by free $R$-modules.
 
 ## Main definitions
 
-* `Resolution.complex` — the underlying chain complex of free `R`-modules.
-* `Resolution.projectiveResolution` — it is a projective resolution of `S`.
+* `DividedPowers.TateResolution.Resolution.complex`: the complex of free $R$-modules.
+* `DividedPowers.TateResolution.Resolution.projectiveResolution`: the projective resolution of $S$.
 
 ## References
 
@@ -73,67 +40,42 @@ namespace Resolution
 variable {R S σ : Type u} [CommRing R] [CommRing S] [Algebra R S]
   {φ : MvPolynomial σ R →ₐ[R] S} (T : Resolution R S σ φ)
 
-/-- The differential of the resolution, restricted to a map between two homogeneous pieces. -/
-public def differentialAt (i : ℕ) : T.grade (i + 1) →ₗ[R] T.grade i := by
-  letI : Ring T.A := T.ring
-  letI : Algebra R T.A := T.algebra
-  letI : GradedAlgebra T.grade := T.graded
-  letI : IsStrictlyGradedComm T.grade := T.strict
-  letI : IsDifferentialGradedAlgebra T.grade T.differential := T.dga
-  exact (T.differential.comp (T.grade (i + 1)).subtype).codRestrict
-    (T.grade i) (fun x => IsDifferentialGradedAlgebra.d_mem
+attribute [local instance] Resolution.ring Resolution.algebra Resolution.graded Resolution.strict
+  Resolution.dga
+
+/-- The differential from degree $i + 1$ to degree $i$. -/
+def differentialAt (i : ℕ) : T.grade (i + 1) →ₗ[R] T.grade i :=
+  (T.differential.comp (T.grade (i + 1)).subtype).codRestrict
+    (T.grade i) (fun x ↦ IsDifferentialGradedAlgebra.d_mem
       (𝒜 := T.grade) (d := T.differential) x.2)
 
-/-- The underlying chain complex of `R`-modules, with `𝒜 i` in degree `i` and the restricted
-differential; it is a complex because the differential squares to zero. -/
-public def complex : ChainComplex (ModuleCat.{u} R) ℕ := by
-  letI : Ring T.A := T.ring
-  letI : Algebra R T.A := T.algebra
-  letI : GradedAlgebra T.grade := T.graded
-  letI : IsStrictlyGradedComm T.grade := T.strict
-  letI : IsDifferentialGradedAlgebra T.grade T.differential := T.dga
-  let term : ℕ → ModuleCat.{u} R := fun i => ModuleCat.of R (T.grade i)
-  let diff : ∀ i, term (i + 1) ⟶ term i := fun i =>
-    ModuleCat.ofHom (T.differentialAt i)
-  refine ChainComplex.of term diff ?_
-  intro i
-  ext x
-  simp only [diff, ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
-  exact IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := T.grade) (d := T.differential) x
+/-- The complex of the homogeneous parts. -/
+def complex : ChainComplex (ModuleCat.{u} R) ℕ :=
+  ChainComplex.of (fun i ↦ ModuleCat.of R (T.grade i))
+    (fun i ↦ ModuleCat.ofHom (T.differentialAt i)) fun i ↦ by
+      ext x
+      exact IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := T.grade) (d := T.differential) x
 
-/-- Exactness of the complex in positive degrees, which is `exact_positive`. -/
-public theorem range_differentialAt_succ (i : ℕ) :
+/-- The complex is exact in positive degrees. -/
+theorem range_differentialAt_succ (i : ℕ) :
     LinearMap.range (T.differentialAt (i + 1)) = LinearMap.ker (T.differentialAt i) := by
-  let : Ring T.A := T.ring
-  let : Algebra R T.A := T.algebra
-  let : GradedAlgebra T.grade := T.graded
-  let : IsStrictlyGradedComm T.grade := T.strict
-  let : IsDifferentialGradedAlgebra T.grade T.differential := T.dga
   apply le_antisymm
   · rw [LinearMap.range_le_ker_iff]
     ext y
     change T.differential (T.differential y.1) = 0
     exact IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := T.grade) (d := T.differential) y.1
   · intro x hx
-    obtain ⟨y, hy, hdy⟩ := T.exact_positive (i + 1) x.1 (by omega) x.2
+    obtain ⟨y, hy, hdy⟩ := T.exact_positive (i + 1) x.1 (by lia) x.2
       (congrArg Subtype.val (LinearMap.mem_ker.mp hx))
     exact ⟨⟨y, hy⟩, Subtype.ext hdy⟩
 
-/-- The augmentation on the degree-zero piece, as an `R`-linear map to `S`. -/
-public def augmentationAtZero : T.grade 0 →ₗ[R] S := by
-  letI : Ring T.A := T.ring
-  letI : Algebra R T.A := T.algebra
-  exact (T.augmentation.toLinearMap).comp (T.grade 0).subtype
+/-- The augmentation on the part of degree $0$. -/
+def augmentationAtZero : T.grade 0 →ₗ[R] S :=
+  (T.augmentation.toLinearMap).comp (T.grade 0).subtype
 
-/-- Exactness at the augmentation, which is `exact_zero` together with
-`augmentation_differential`. -/
-public theorem range_differentialAt_zero :
+/-- The kernel of the augmentation in degree $0$ is the image of the differential. -/
+theorem range_differentialAt_zero :
     LinearMap.range (T.differentialAt 0) = LinearMap.ker (T.augmentationAtZero) := by
-  let : Ring T.A := T.ring
-  let : Algebra R T.A := T.algebra
-  let : GradedAlgebra T.grade := T.graded
-  let : IsStrictlyGradedComm T.grade := T.strict
-  let : IsDifferentialGradedAlgebra T.grade T.differential := T.dga
   apply le_antisymm
   · rintro x ⟨y, rfl⟩
     change T.augmentation (T.differential y.1) = 0
@@ -142,37 +84,31 @@ public theorem range_differentialAt_zero :
     obtain ⟨y, hy, hdy⟩ := T.exact_zero x.1 x.2 hx
     exact ⟨⟨y, hy⟩, Subtype.ext hdy⟩
 
-/-- The augmentation is onto in degree zero, since `𝒜 0` is the image of the coefficient map and
-the augmentation restricted to it is `φ`, which is onto. -/
-public theorem surjective_augmentation_gradeZero (hφ : Function.Surjective φ) :
-    Function.Surjective fun x : T.grade 0 => T.augmentation x.1 := by
+/-- The augmentation is surjective in degree $0$. -/
+theorem surjective_augmentation_gradeZero (hφ : Function.Surjective φ) :
+    Function.Surjective fun x : T.grade 0 ↦ T.augmentation x.1 := by
   intro s
   obtain ⟨p, rfl⟩ := hφ s
   exact ⟨⟨T.coefficient p, (T.degree_zero _).2 ⟨p, rfl⟩⟩,
     DFunLike.congr_fun T.augmentation_coefficient p⟩
 
-/-- The complex is exact in every positive degree. -/
-public theorem complex_exactAt_succ (n : ℕ) : (T.complex).ExactAt (n + 1) := by
+/-- The complex is exact in positive degrees. -/
+theorem complex_exactAt_succ (n : ℕ) : (T.complex).ExactAt (n + 1) := by
   rw [HomologicalComplex.exactAt_iff' (T.complex) (n + 2) (n + 1) n
     (by simp only [ChainComplex.prev]; rfl) (by simp),
     ShortComplex.moduleCat_exact_iff_range_eq_ker]
   simp only [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor', complex]
-  rw [show n + 2 = (n + 1) + 1 by omega, ChainComplex.of_d, ChainComplex.of_d]
+  rw [show n + 2 = (n + 1) + 1 by lia, ChainComplex.of_d, ChainComplex.of_d]
   exact T.range_differentialAt_succ n
 
-/-- Hence its homology vanishes in every positive degree. -/
-public theorem isZero_complex_homology_succ (n : ℕ) :
+/-- The homology of the complex vanishes in positive degrees. -/
+theorem isZero_complex_homology_succ (n : ℕ) :
     IsZero ((T.complex).homology (n + 1)) :=
   (T.complex_exactAt_succ n).isZero_homology
 
-/-- The augmentation, as a chain map to `S` concentrated in degree zero. -/
-public def augmentationHom :
+/-- The augmentation as a homomorphism of complexes to $S$ in degree $0$. -/
+def augmentationHom :
     T.complex ⟶ (ChainComplex.single₀ (ModuleCat.{u} R)).obj (ModuleCat.of R S) := by
-  letI : Ring T.A := T.ring
-  letI : Algebra R T.A := T.algebra
-  letI : GradedAlgebra T.grade := T.graded
-  letI : IsStrictlyGradedComm T.grade := T.strict
-  letI : IsDifferentialGradedAlgebra T.grade T.differential := T.dga
   let C := T.complex
   let Dc := (ChainComplex.single₀ (ModuleCat.{u} R)).obj (ModuleCat.of R S)
   let f0 : C.X 0 ⟶ Dc.X 0 := ModuleCat.ofHom
@@ -185,9 +121,9 @@ public def augmentationHom :
     exact (T.augmentation_differential x.1).symm
   · intro n _
     exact ⟨0, (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0
-      (ModuleCat.of R S) (n + 1) (by omega)).eq_of_tgt _ _⟩
+      (ModuleCat.of R S) (n + 1) (by lia)).eq_of_tgt _ _⟩
 
-/-- The augmentation is a quasi-isomorphism in degree zero. -/
+/-- The augmentation is an isomorphism on the homology of degree $0$. -/
 private theorem quasiIsoAt_zero_augmentationHom (hφ : Function.Surjective φ) :
     QuasiIsoAt T.augmentationHom 0 := by
   rw [ChainComplex.quasiIsoAt₀_iff]
@@ -199,7 +135,7 @@ private theorem quasiIsoAt_zero_augmentationHom (hφ : Function.Surjective φ) :
   let c := ((HomologicalComplex.shortComplexFunctor' (ModuleCat.{u} R)
     (ComplexShape.down ℕ) 1 0 0).map (T.augmentationHom))
   have htgt : ∀ i j, ((ChainComplex.single₀ (ModuleCat.{u} R)).obj
-      (ModuleCat.of R S)).d i j = 0 := fun _ _ => by rw [HomologicalComplex.single_obj_d]
+      (ModuleCat.of R S)).d i j = 0 := fun _ _ ↦ by rw [HomologicalComplex.single_obj_d]
   have htgtf : S₂.f = 0 := htgt 1 0
   have htgtg : S₂.g = 0 := htgt 0 0
   have hexact : (ShortComplex.mk S₁.f c.τ₂ (by
@@ -209,8 +145,7 @@ private theorem quasiIsoAt_zero_augmentationHom (hφ : Function.Surjective φ) :
   exact (ShortComplex.quasiIso_iff_of_zeros' c rfl htgtf htgtg).2
     ⟨hexact, (ModuleCat.epi_iff_surjective _).2 (T.surjective_augmentation_gradeZero hφ)⟩
 
-/-- The augmentation is a quasi-isomorphism in every positive degree, where both homologies
-vanish. -/
+/-- The augmentation is an isomorphism on the homology of positive degrees. -/
 private theorem quasiIsoAt_succ_augmentationHom (i : ℕ) :
     QuasiIsoAt T.augmentationHom (i + 1) := by
   rw [quasiIsoAt_iff_isIso_homologyMap]
@@ -222,15 +157,11 @@ private theorem quasiIsoAt_succ_augmentationHom (i : ℕ) :
   rw [h₁.eq_of_src (HomologicalComplex.homologyMap T.augmentationHom (i + 1)) 0]
   exact (isIsoZero_iff_source_target_isZero _ _).2 ⟨h₁, h₂⟩
 
-/-- **A Tate resolution is a projective resolution of `S`.** Each term is free by `free`, hence
-projective; the augmentation is a quasi-isomorphism because the complex is exact in positive
-degrees and `range_differentialAt_zero` plus surjectivity give exactness at the end. -/
-public def projectiveResolution (hφ : Function.Surjective φ) :
+/-- The projective resolution of $S$ given by a Tate resolution. -/
+def projectiveResolution (hφ : Function.Surjective φ) :
     ProjectiveResolution (ModuleCat.of R S) where
   complex := T.complex
   projective i :=
-    letI : Ring T.A := T.ring
-    letI : Algebra R T.A := T.algebra
     letI : Module.Free R (T.grade i) := T.free i
     ModuleCat.projective_of_free (Module.Free.chooseBasis R (T.grade i))
   π := T.augmentationHom
@@ -243,5 +174,3 @@ public def projectiveResolution (hφ : Function.Surjective φ) :
 end Resolution
 
 end DividedPowers.TateResolution
-
-end

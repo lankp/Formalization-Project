@@ -2,14 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModelSlices.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleEquiUniverseModel
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictModules
+public import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
 public import Preliminaries.ModulesOnSites.Sheaf.InternalHomSiteEquivalence
-public import Preliminaries.ModulesOnSites.Sheaf.InternalHomSiteEquivalenceAnyUniverse
-public import Preliminaries.DerivedCategories.StrictlyPerfectApproximationLocal
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleFinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Slices of the small étale site of an algebraic space against its equi-universe model
@@ -18,12 +28,7 @@ Let `X` be an algebraic space, `SE` its small étale ringed site (an
 `AlgebraicGeometry.RingedSite.{u + 1, u, u}`) and `Y` the equi-universe model of `SE`
 (`AlgebraicGeometry.Space.smallEtaleModelRingedSite`, an `AlgebraicGeometry.RingedSite.{u, u, u}`),
 with the equivalence `e : Mod(𝒪_X) ≌ Mod(𝒪_Y)` of
-`AlgebraicGeometry.Space.modulesEquivModelModules`. For an étale chart `V` of `X`, with model
-object `V' := e⁻¹(V)`, this file gives the equivalence of the categories of modules on the slices
-`SE/V` and `Y/V'` (`AlgebraicGeometry.Space.modelObjSliceModulesEquiv`), under which restricting to
-`V'` after transporting along `e` is restricting to `V`
-(`AlgebraicGeometry.Space.modelSliceSquare`, an equality on the nose), and which carries the unit
-to the unit (`AlgebraicGeometry.Space.modelSliceUnitIso`).
+`AlgebraicGeometry.Space.modulesEquivModelModules`.
 -/
 
 @[expose] public noncomputable section
@@ -37,8 +42,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-/-- The reversed model equivalence, with its source and target spelled as the categories of the
-two ringed sites. -/
+/-- The equivalence from the category of the small étale ringed site of `F` to that of its small
+model. -/
 abbrev modelEqv :
     (smallEtaleRingedSite B S hS F hF).C ≌ (smallEtaleModelRingedSite B S hS F hF).C :=
   (smallEtaleModelEquivalence B S hS F).symm
@@ -55,8 +60,8 @@ instance modelEqv_inverse_isContinuous :
       (smallEtaleModelRingedSite B S hS F hF).J (smallEtaleRingedSite B S hS F hF).J :=
   smallEtaleModelRingedSite_functor_isContinuous B S hS F hF
 
-/-- The structure map of the reversed model equivalence: the counit identifies `𝒪_X` with the
-direct image of the model ring. -/
+/-- The structure map of the reversed model equivalence: the counit identifies `𝒪_X` with the direct
+image of the model ring. -/
 abbrev modelSharp :
     DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O ⟶
       ((modelEqv B S hS F hF).functor.sheafPushforwardContinuous RingCat.{u}
@@ -78,5 +83,3 @@ abbrev modelSharpInv :
 instance : IsIso (modelSharpInv B S hS F hF) := inferInstanceAs (IsIso (𝟙 _))
 
 end AlgebraicGeometry.Space
-
-end

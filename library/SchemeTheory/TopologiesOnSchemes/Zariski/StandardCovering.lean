@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/Zariski/StandardCovering.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -12,39 +13,16 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.TopologiesOnSchemes.ZariskiTopology.StandardCoverings
 
 /-!
-# Standard Zariski coverings
-
-A Zariski covering of an affine scheme `T` is *standard*, that is
-`AlgebraicGeometry.IsStandardZariskiCovering`, when it has finitely many members and each
-member is identified by its structure morphism with a standard affine open `T.basicOpen f`
-of the target.
-
-Every Zariski covering of an affine scheme admits a standard refinement: the covering can be
-refined by finitely many basic opens, each contained in a member of the original covering.
-This is the usual reduction of a Zariski covering of an affine scheme to a finite covering by
-distinguished opens, and it is what makes the affine Zariski site cofinal in the Zariski site.
+# Refinement of Zariski coverings by standard coverings
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.OpenCover.exists_isStandardZariski_refinement` — every Zariski
-  covering of an affine scheme admits a standard refinement.
-
-## Implementation notes
-
-A Zariski covering is Mathlib's `AlgebraicGeometry.Scheme.OpenCover`, equivalently a cover for
-`Scheme.zariskiPrecoverage`; the two are the same type, so `IsStandardZariskiCovering`
-applies to either spelling. A refinement is a morphism of covers, and finiteness of the
-refining cover's index type expresses the finite list of basic opens. A member is
-identified with a standard
-affine open exactly when its structure morphism factors as an isomorphism onto
-`T.basicOpen f` followed by that open subscheme's inclusion; since a component of a morphism
-of covers is itself an open immersion, the refinement datum also exhibits each basic open
-inside the corresponding member of the original covering.
+* `AlgebraicGeometry.Scheme.OpenCover.exists_isStandardZariski_refinement`: every Zariski covering
+  of an affine scheme has a refinement by finitely many standard opens.
 
 ## References
 
 * [Stacks Project, Tag 020Q](https://stacks.math.columbia.edu/tag/020Q)
-* [Stacks Project, Tag 020R](https://stacks.math.columbia.edu/tag/020R)
 -/
 
 @[expose] public section
@@ -56,13 +34,12 @@ universe u v
 
 namespace AlgebraicGeometry.Scheme
 
-/-- **Stacks Project, Tag 020Q.** Every Zariski covering of an affine scheme has a finite
-refinement by standard opens, each contained in a member of the original covering. -/
+/-- Every Zariski covering of an affine scheme has a refinement by finitely many standard opens. -/
 @[stacks 020Q]
-public theorem OpenCover.exists_isStandardZariski_refinement {T : Scheme.{u}} [IsAffine T]
+theorem OpenCover.exists_isStandardZariski_refinement {T : Scheme.{u}} [IsAffine T]
     (𝒰 : T.OpenCover.{v}) :
     ∃ (𝒱 : T.OpenCover.{v}) (_refinement : 𝒱 ⟶ 𝒰),
-      AlgebraicGeometry.IsStandardZariskiCovering 𝒱 := by
+      IsStandardZariskiCovering 𝒱 := by
   let β := Σ i, {f : Γ(T, ⊤) // T.basicOpen f ≤ (𝒰.f i).opensRange}
   have hcov : (Set.univ : Set T) ⊆ ⋃ b : β, (T.basicOpen b.2.1 : Set T) := by
     intro x _

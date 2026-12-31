@@ -2,65 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/F6Rank128/FiberResidueField.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.Morphisms.Preimmersion
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.FieldTheory.FinTrdeg
+public import Mathlib.RingTheory.AlgebraicIndependent.Basic
 
 /-!
 # Residue fields along a morphism surjective on stalks, and on a scheme-theoretic fibre
 
-A morphism of schemes which is surjective on stalks induces a surjection of residue fields, and
-a homomorphism of fields is injective, so the induced map on residue fields is an isomorphism.
-The scheme-theoretic fibre `X_y = X ×_Y Spec κ(y)` is the main example: its projection
-`f.fiberι y` to `X` is a base change of `Spec κ(y) ⟶ Y`, hence a preimmersion, so a point `x`
-of `X` and the corresponding point `f.asFiber x` of the fibre over `f x` have canonically
-isomorphic residue fields.
-
-That isomorphism is one of `κ(f x)`-algebras, where the fibre is a `κ(f x)`-scheme through
-`Scheme.Hom.fiberToSpecResidueField` and `κ(x)` is a `κ(f x)`-algebra through
-`Scheme.Hom.residueFieldMap`. Consequently the two residue fields have the same transcendence
-degree over `κ(f x)`. This is what lets the dimension formula for a scheme over a field be read
-on a fibre: the transcendence degree appearing in the formula for the fibre over `f x`, taken
-at `f.asFiber x`, is the transcendence degree of `κ(x)` over `κ(f x)`.
+A morphism of schemes that is surjective on stalks induces isomorphisms of residue fields. In
+particular a point `x` of `X` and the corresponding point of the fibre of `f : X ⟶ Y` over `f x`
+have canonically isomorphic residue fields, as `κ(f x)`-algebras, and hence the same transcendence
+degree over `κ(f x)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.bijective_residueFieldMap`: the residue field map of a morphism
-  surjective on stalks is bijective.
-* `AlgebraicGeometry.SpecMap_algebraMap_residueField`: the algebra structure a morphism to
-  `Spec A` puts on a residue field is characterised geometrically by
-  `Scheme.fromSpecResidueField`.
-* `AlgebraicGeometry.Scheme.Hom.fiberResidueFieldHom`: the comparison map from `κ(x)` to the
-  residue field of the fibre over `f x` at `f.asFiber x`, shown bijective by
-  `AlgebraicGeometry.Scheme.Hom.bijective_fiberResidueFieldHom` and characterised geometrically
-  by `AlgebraicGeometry.Scheme.Hom.SpecMap_fiberResidueFieldHom`.
-* `AlgebraicGeometry.Scheme.Hom.fiberResidueFieldHom_algebraMap`: the comparison map is one of
-  `κ(f x)`-algebras.
-* `AlgebraicGeometry.Scheme.Hom.trdeg_residueField_fiber`: the two residue fields have equal
-  transcendence degree over `κ(f x)`.
-
-## Implementation notes
-
-The `κ(f x)`-algebra structure on a residue field is not an instance; as everywhere else in the
-dimension theory of this library, each statement introduces it in its own `let` binding. On the
-fibre the canonical choice is the one induced by `Scheme.Hom.fiberToSpecResidueField`, written
-through global sections and evaluation so that it matches the form the dimension formula
-`AlgebraicGeometry.topologicalKrullDimAt_eq_trdeg_add_krullDim_stalk` uses; on `κ(x)` it is
-`Scheme.Hom.residueFieldMap`, which is definitionally the algebra map.
-
-The comparison is packaged as a morphism of `CommRingCat` rather than a `RingEquiv`, because
-`κ(x)` carries both a `Field` and a `CommRing` instance path and `CommRingCat.ofHom` applied to
-a `RingEquiv.toRingHom` picks the former, which then does not match the composites appearing in
-the geometric lemmas. The `RingEquiv` and the `AlgEquiv` are assembled where they are used.
-
-The compatibility of the two algebra structures is proved geometrically rather than by
-unfolding: both `Spec.map`s agree after composing with the monomorphism
-`Y.fromSpecResidueField (f x)`, and `Spec` is faithful.
+* `AlgebraicGeometry.Scheme.Hom.bijective_residueFieldMap`: A morphism that is surjective on stalks
+  induces a bijection of residue fields.
+* `AlgebraicGeometry.SpecMap_algebraMap_residueField`: The `A`-algebra structure that a morphism `g
+  : Z ⟶ Spec A` puts on a residue field of `Z` is characterised geometrically: `Spec` of its algebra
+  map is `Z.fromSpecResidueField z ≫ g`.
+* `AlgebraicGeometry.Scheme.Hom.fiberResidueFieldHom`: The comparison map from the residue field of
+  `X` at `x` to the residue field of the scheme-theoretic fibre over `f x` at the corresponding
+  point `f.asFiber x`.
+* `AlgebraicGeometry.Scheme.Hom.fiberResidueFieldHom_algebraMap`: `Scheme.Hom.fiberResidueFieldHom`
+  is a map of `κ(f x)`-algebras.
+* `AlgebraicGeometry.Scheme.Hom.trdeg_residueField_fiber`: The residue field of a scheme-theoretic
+  fibre at `f.asFiber x` has the same transcendence degree over `κ(f x)` as `κ(x)` does.
 -/
 
 @[expose] public noncomputable section
@@ -73,9 +44,7 @@ namespace AlgebraicGeometry
 
 variable {X Y : Scheme.{u}}
 
-/-- A morphism which is surjective on stalks induces a bijection of residue fields: the induced
-map is surjective because the stalk map is, and injective because it is a homomorphism of
-fields. -/
+/-- A morphism that is surjective on stalks induces a bijection of residue fields. -/
 theorem Scheme.Hom.bijective_residueFieldMap (i : Y ⟶ X) [SurjectiveOnStalks i] (y : Y) :
     Function.Bijective (i.residueFieldMap y).hom := by
   refine ⟨(i.residueFieldMap y).hom.injective, ?_⟩
@@ -102,8 +71,8 @@ theorem SpecMap_algebraMap_residueField {Z : Scheme.{u}} {A : CommRingCat.{u}} (
   rw [← SpecMap_ΓSpecIso_hom, ← AlgebraicGeometry.Spec.map_comp, Spec.map_inj]
   change (((Scheme.ΓSpecIso A).hom ≫ (Scheme.ΓSpecIso A).inv) ≫ g.appTop) ≫
       Z.Γevaluation z = _
-  rw [Iso.hom_inv_id, Category.id_comp]
-  rfl
+  rw [Iso.hom_inv_id]
+  exact congrArg (· ≫ Z.Γevaluation z) (Category.id_comp g.appTop)
 
 section Fiber
 
@@ -116,8 +85,7 @@ def Scheme.Hom.fiberResidueFieldHom :
   (X.residueFieldCongr (f.fiberι_asFiber x).symm).hom ≫
     (f.fiberι (f x)).residueFieldMap (f.asFiber x)
 
-/-- The comparison map of residue fields along a fibre is bijective: the fibre projection is a
-base change of `Spec κ(f x) ⟶ Y`, hence a preimmersion, so it is surjective on stalks. -/
+/-- The comparison map of residue fields along a fibre is bijective. -/
 theorem Scheme.Hom.bijective_fiberResidueFieldHom :
     Function.Bijective (f.fiberResidueFieldHom x).hom := by
   rw [Scheme.Hom.fiberResidueFieldHom, CommRingCat.hom_comp]
@@ -140,9 +108,7 @@ private abbrev fiberAlgebra :
     (f.fiberToSpecResidueField (f x)).appTop ≫
       (f.fiber (f x)).Γevaluation (f.asFiber x)).hom.toAlgebra
 
-/-- `Scheme.Hom.fiberResidueFieldHom` is a map of `κ(f x)`-algebras. On `κ(x)` the structure is
-`Scheme.Hom.residueFieldMap`, and on the residue field of the fibre it is the one induced by
-`Scheme.Hom.fiberToSpecResidueField`. -/
+/-- `Scheme.Hom.fiberResidueFieldHom` is a map of `κ(f x)`-algebras. -/
 theorem Scheme.Hom.fiberResidueFieldHom_algebraMap :
     letI : Algebra (Y.residueField (f x)) ((f.fiber (f x)).residueField (f.asFiber x)) :=
       ((Scheme.ΓSpecIso (Y.residueField (f x))).inv ≫
@@ -178,7 +144,7 @@ theorem Scheme.Hom.trdeg_residueField_fiber :
       ((f.fiber (f x)).residueField (f.asFiber x) : Type u) :=
     AlgEquiv.ofRingEquiv
       (f := RingEquiv.ofBijective (f.fiberResidueFieldHom x).hom
-        (f.bijective_fiberResidueFieldHom x)) (fun a => by
+        (f.bijective_fiberResidueFieldHom x)) (fun a ↦ by
       have h := DFunLike.congr_fun
         (congrArg CommRingCat.Hom.hom (f.fiberResidueFieldHom_algebraMap x)) a
       simp only [CommRingCat.hom_ofHom, CommRingCat.hom_comp, RingHom.coe_comp,
@@ -189,5 +155,3 @@ theorem Scheme.Hom.trdeg_residueField_fiber :
 end Fiber
 
 end AlgebraicGeometry
-
-end

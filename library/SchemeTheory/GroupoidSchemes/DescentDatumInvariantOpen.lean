@@ -2,13 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/DescentDatumInvariantOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import SchemeTheory.Descent.Scheme.TransitionSwap
-public import SchemeTheory.GroupoidSchemes.DescentDatumGroupoid
+public import SchemeTheory.GroupoidSchemes.PairGroupoidDescent
 public import SchemeTheory.GroupoidSchemes.Stabilizer.ConstructingInvariantOpens
+public import SchemeTheory.GroupoidSchemes.Stabilizer.Equivariant.ActionGroupoid
 
 /-!
 # Invariant opens of the groupoid of a descent datum are invariant opens of the datum
@@ -30,26 +33,8 @@ exactly when it is invariant under `φ`.
   of an arrow of `G'` on points: along
   `AlgebraicGeometry.descentDatumGroupoidArrowsIso` the target is the first projection of
   `V ×_S X` and the source is the second projection of `X ×_S V` after applying `φ`.
-* `AlgebraicGeometry.isTransitionInvariant_of_isInvariantOpen`: **an open of `V` invariant
-  under the groupoid of `D` is invariant under the gluing isomorphism of `D`.**
-
-## Implementation notes
-
-The object scheme of `G'` is `V` and its target map is the first projection of
-`V ×_{X,t} (X ×_S X)`, but that fibre product is formed in `CategoryTheory.Over S`, where it is
-not the fibre product of the underlying schemes. `AlgebraicGeometry.descentDatumGroupoidArrowsIso`
-is the composite of `AlgebraicGeometry.pairTargetPullbackIso`, which rewrites
-`V ×_{X,t} (X ×_S X)` as the binary product `V ×_S X` of `Over S`, and
-`CategoryTheory.Over.prodLeftIsoPullback`, which rewrites that binary product as the literal
-fibre product.
-
-The arrow scheme of `G'` is
-`CategoryTheory.Limits.pullback (AlgebraicGeometry.structureMap f D.over)
-(AlgebraicGeometry.pairTarget f)` definitionally but not syntactically, and rewriting inside a
-goal stated with `(AlgebraicGeometry.equivariantActionGroupoid _).arrows` leaves the goal
-ill-typed at `implicit` transparency. The isomorphism and the two `apply` lemmas are therefore
-stated with the fibre product written out, and `AlgebraicGeometry.descentDatumGroupoid_arrows`
-records the identification; the invariance statements use the groupoid spelling.
+* `AlgebraicGeometry.isTransitionInvariant_of_isInvariantOpen`: an open of `V` invariant
+  under the groupoid of `D` is invariant under the gluing isomorphism of `D`.
 
 ## References
 
@@ -74,7 +59,7 @@ variable {S X : Scheme.{u}} {f : X ⟶ S} (D : DescentDatum f)
 
 /-! ### The arrow scheme of the groupoid of a descent datum -/
 
-/-- **The arrow scheme of the groupoid of a descent datum is `V ×_S X`.**  The scheme
+/-- The arrow scheme of the groupoid of a descent datum is `V ×_S X`.  The scheme
 underlying the fibre product `V ×_{X,t} (X ×_S X)` of `CategoryTheory.Over S` is the literal
 fibre product `V ×_S X`: the comparison is
 `AlgebraicGeometry.pairTargetPullbackIso` followed by
@@ -108,7 +93,7 @@ lemma descentDatumGroupoid_target_left :
       (descentDatumGroupoidArrowsIso D).hom ≫ pullback.fst (D.over.hom ≫ f) f :=
   (descentDatumGroupoidArrowsIso_hom_comp_fst D).symm
 
-/-- **The source map of the groupoid of a descent datum is the gluing isomorphism.**  Read
+/-- The source map of the groupoid of a descent datum is the gluing isomorphism.  Read
 through `AlgebraicGeometry.descentDatumGroupoidArrowsIso`, it is `φ` followed by the projection
 of `X ×_S V` to `V`. -/
 lemma descentDatumGroupoid_source_left :
@@ -155,23 +140,28 @@ lemma descentDatumGroupoid_source_left_apply
 
 /-! ### Invariance of an open: the two notions agree -/
 
-/-- **An open invariant under the groupoid of a descent datum is invariant under the gluing
-isomorphism.** -/
+/-- If a subset `E` of `V` is invariant under the groupoid of a descent datum, then the gluing
+isomorphism carries every point of `E ×_S X` into `X ×_S E`. -/
+theorem snd_transitionPullbackIso_hom_mem_of_isInvariantSet {E : Set D.over.left}
+    (hE : IsInvariantSet (equivariantActionGroupoid (descentDatumToEquivariant D)) E)
+    {y : ↥(pullback (D.over.hom ≫ f) f)} (hy : pullback.fst (D.over.hom ≫ f) f y ∈ E) :
+    pullback.snd f (D.over.hom ≫ f) (D.transitionPullbackIso.hom y) ∈ E := by
+  have hr := Set.ext_iff.1 (GroupoidScheme.source_preimage_eq_target_preimage _ hE)
+    ((descentDatumGroupoidArrowsIso D).inv y)
+  have h := Scheme.inv_hom_apply (descentDatumGroupoidArrowsIso D) y
+  have ht := (descentDatumGroupoid_target_left_apply D _).trans
+    (congrArg (pullback.fst (D.over.hom ≫ f) f) h)
+  have hs := (descentDatumGroupoid_source_left_apply D _).trans
+    (congrArg (fun z ↦ pullback.snd f (D.over.hom ≫ f) (D.transitionPullbackIso.hom z)) h)
+  exact (congrArg (· ∈ E) hs).mp (hr.2 ((congrArg (· ∈ E) ht).mpr hy))
+
+/-- An open invariant under the groupoid of a descent datum is invariant under the gluing
+isomorphism. -/
 theorem isTransitionInvariant_of_isInvariantOpen (W : D.over.left.Opens)
     (hW : IsInvariantOpen (equivariantActionGroupoid (descentDatumToEquivariant D)) W) :
-    D.IsTransitionInvariant W := by
-  refine D.isTransitionInvariant_of_le W ?_
-  rintro z ⟨y, hy, rfl⟩
-  set r := (descentDatumGroupoidArrowsIso D).inv.base y
-  have hey : (descentDatumGroupoidArrowsIso D).hom r = y := Scheme.inv_hom_apply _ y
-  have hT : (equivariantActionGroupoid (descentDatumToEquivariant D)).target.left.base r ∈
-      (W : Set D.over.left) := by
-    rwa [descentDatumGroupoid_target_left_apply, hey]
-  have hS : (equivariantActionGroupoid (descentDatumToEquivariant D)).source.left.base r ∈
-      (W : Set D.over.left) :=
-    (Set.ext_iff.mp (GroupoidScheme.source_preimage_eq_target_preimage
-      (equivariantActionGroupoid (descentDatumToEquivariant D)) hW) r).mpr hT
-  rwa [descentDatumGroupoid_source_left_apply, hey] at hS
+    D.IsTransitionInvariant W :=
+  D.isTransitionInvariant_of_le W fun _ ⟨_, hy, h⟩ ↦
+    h ▸ snd_transitionPullbackIso_hom_mem_of_isInvariantSet D hW hy
 
 end AlgebraicGeometry
 

@@ -66,7 +66,7 @@ private noncomputable def matrixOn {m n : ℕ} (s : N ⟶ E) {U : X.Opens}
     Matrix (Fin n) (Fin m) Γ(X, U) := fun i j ↦ b'.repr (s.app U (b j)) i
 
 private theorem minorIdeal_one_column {R : Type u} [CommRing R] (A : Matrix (Fin 2) (Fin 1) R) :
-    minorIdeal A 1 = Ideal.span {A 0 0, A 1 0} := by
+    Matrix.minorIdeal A 1 = Ideal.span {A 0 0, A 1 0} := by
   refine le_antisymm (Ideal.span_le.2 ?_) (Ideal.span_le.2 ?_)
   · rintro _ ⟨f, g, rfl⟩
     rw [Matrix.det_fin_one, Matrix.submatrix_apply, Subsingleton.elim (g 0) 0]
@@ -88,7 +88,7 @@ include hu
 
 private theorem ideal_fittingIdeal {V : X.Opens} (hV : IsAffineOpen V)
     (b : Module.Basis (Fin 1) Γ(X, V) Γ(N, V)) (b' : Module.Basis (Fin 2) Γ(X, V) Γ(E, V)) (k : ℕ) :
-    (fittingIdeal C k).ideal ⟨V, hV⟩ = minorIdeal (matrixOn s b b') (2 - k) :=
+    (fittingIdeal C k).ideal ⟨V, hV⟩ = Matrix.minorIdeal (matrixOn s b b') (2 - k) :=
   fittingIdeal_ideal_eq_minorIdeal s u w hu ⟨V, hV⟩ b' b b.span_eq _
     (fun _ ↦ (b'.sum_repr _).symm) k
 
@@ -98,7 +98,7 @@ include hN hE
 bases. -/
 private theorem fittingIdeal_eq_bot {k : ℕ} (h : ∀ (V : X.Opens)
     (b : Module.Basis (Fin 1) Γ(X, V) Γ(N, V)) (b' : Module.Basis (Fin 2) Γ(X, V) Γ(E, V)),
-      minorIdeal (matrixOn s b b') (2 - k) = ⊥) : fittingIdeal C k = ⊥ := by
+      Matrix.minorIdeal (matrixOn s b b') (2 - k) = ⊥) : fittingIdeal C k = ⊥ := by
   have key (x : X) := Opens.isBasis_iff_nbhd.1 (isBasis_affineOpens_bases hN hE) (Opens.mem_top x)
   choose V hV hxV _ using key
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top (fun x ↦ ⟨V x, (hV x).1⟩)
@@ -109,7 +109,8 @@ private theorem fittingIdeal_eq_bot {k : ℕ} (h : ∀ (V : X.Opens)
 
 /-- The zeroth Fitting ideal of the cokernel is zero. -/
 theorem fittingIdeal_zero_cokernel : fittingIdeal C (0 : ℕ) = ⊥ :=
-  fittingIdeal_eq_bot hN hE w hu fun _ _ _ ↦ minorIdeal_eq_bot_of_card_lt _ _ (.inr (by simp))
+  fittingIdeal_eq_bot hN hE w hu fun _ _ _ ↦
+    Matrix.minorIdeal_eq_bot_of_card_lt _ _ (.inr (by simp))
 
 /-- The section is zero if and only if the first Fitting ideal of the cokernel is. -/
 theorem eq_zero_iff_fittingIdeal_cokernel : s = 0 ↔ fittingIdeal C (1 : ℕ) = ⊥ := by
@@ -122,7 +123,7 @@ theorem eq_zero_iff_fittingIdeal_cokernel : s = 0 ↔ fittingIdeal C (1 : ℕ) =
     simp
   · intro h
     refine hom_ext_of_isBasis _ _ (isBasis_affineOpens_bases hN hE) fun V ⟨hV, ⟨b⟩, ⟨b'⟩⟩ z ↦ ?_
-    have h₁ : minorIdeal (matrixOn s b b') 1 = ⊥ := by
+    have h₁ : Matrix.minorIdeal (matrixOn s b b') 1 = ⊥ := by
       rw [← ideal_fittingIdeal w hu hV b b' 1, h]
       rfl
     rw [minorIdeal_one_column, Ideal.span_eq_bot] at h₁

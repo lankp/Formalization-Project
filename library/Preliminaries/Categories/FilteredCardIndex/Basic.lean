@@ -2,44 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FilteredCardIndex/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.EssentiallySmall
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Presentable.Directed
-public import Mathlib.CategoryTheory.Subobject.Basic
-public import SchemeTheory.PropertiesOfSchemes.IntegralApproximation.Finiteness
-public import Mathlib.AlgebraicGeometry.Scheme
-public import Mathlib.CategoryTheory.Sites.Limits
-public import Mathlib.CategoryTheory.Subobject.Comma
-public import Mathlib.Topology.Sheaves.Limits
 public import Mathlib.Algebra.Category.Ring.Limits
 public import Mathlib.Algebra.Ring.Subring.Basic
+public import Mathlib.AlgebraicGeometry.Scheme
 public import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
-public import Mathlib.CategoryTheory.Subobject.WellPowered
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+public import Mathlib.CategoryTheory.EssentiallySmall
 public import Mathlib.CategoryTheory.Functor.EpiMono
+public import Mathlib.CategoryTheory.Limits.Final
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+public import Mathlib.CategoryTheory.Presentable.Directed
+public import Mathlib.CategoryTheory.Sites.Limits
+public import Mathlib.CategoryTheory.Subobject.Basic
+public import Mathlib.CategoryTheory.Subobject.Comma
+public import Mathlib.CategoryTheory.Subobject.WellPowered
+public import Mathlib.RingTheory.RingHom.Finite
+public import Mathlib.RingTheory.RingHom.FinitePresentation
+public import Mathlib.RingTheory.RingHom.FiniteType
+public import Mathlib.Topology.Sheaves.Limits
+public import SchemeTheory.PropertiesOfSchemes.IntegralApproximation.Finiteness
 
 /-!
-# A filtered colimit is a directed colimit indexed by a preorder in `Type u`
+# Filtered colimits as colimits over directed sets
 
-A colimit over a filtered, essentially `w`-small category is also a colimit over a nonempty
-directed preorder in `Type w`, and every object of the new diagram is an object of the old one.
-The second half of the file specialises this to diagrams of quasi-coherent, finite, finitely
-presented algebra sheaves on a scheme.
+A colimit over a filtered, essentially `w`-small category is a colimit over a nonempty directed
+preorder in `Type w`, and every object of the new diagram is an object of the old one.
 
 ## Main results
 
-* `DCAG.FilteredCardIndex.exists_directed_index_of_isFiltered`: a colimit over a filtered,
-  essentially `w`-small index is a colimit over a nonempty directed preorder in `Type w`,
-  preserving any property of the objects of the diagram.
+* `DCAG.FilteredCardIndex.exists_directed_index_of_isFiltered`: the diagram over a directed preorder
 
 ## References
 
-* [Stacks Project, Tag 0817](https://stacks.math.columbia.edu/tag/0817)
 * [Stacks Project, Tag 0032](https://stacks.math.columbia.edu/tag/0032)
+* [Stacks Project, Tag 0817](https://stacks.math.columbia.edu/tag/0817)
 * [Alexander Grothendieck and Jean-Louis Verdier, *Exposé I : Préfaisceaux*, SGA 4 I 8.1.6]
 -/
 
@@ -55,17 +55,9 @@ section General
 
 variable {C : Type u₁} [Category.{v₁} C]
 
-/-- The objects of a full subcategory of a `w`-small category form a `w`-small type: the
-inclusion on objects is injective, the property being a `Prop`. -/
-instance small_fullSubcategory [Small.{w} C] (P : ObjectProperty C) :
-    Small.{w} P.FullSubcategory :=
-  small_of_injective (f := fun B : P.FullSubcategory => B.obj)
-    fun _ _ h => ObjectProperty.FullSubcategory.ext h
-
-/-- If `D` is a filtered, essentially `w`-small category and `A` is the colimit of a diagram
-`G : D ⥤ C` under the cocone `t`, then `A` is also the colimit of a diagram indexed by a nonempty
-directed preorder lying in `Type w`, and every object of the new diagram is an object of the old
-one — so any property `P` holding throughout `G` holds throughout the new diagram. -/
+/-- Let `D` be a filtered category that is equivalent to a category in `Type w`, and let `A` be the
+colimit of a diagram `G : D ⥤ C`. Then `A` is the colimit of a diagram indexed by a nonempty
+directed preorder in `Type w` whose objects are among those of `G`. -/
 theorem exists_directed_index_of_isFiltered {D : Type u₂} [Category.{v₂} D]
     [IsFiltered D] [EssentiallySmall.{w} D] {G : D ⥤ C} {A : C}
     (t : G ⟶ (Functor.const D).obj A) (ht : IsColimit (Cocone.mk A t))
@@ -77,7 +69,7 @@ theorem exists_directed_index_of_isFiltered {D : Type u₂} [Category.{v₂} D]
   obtain ⟨α, _, _, _, F₀, _⟩ := IsFiltered.exists_directed (SmallModel.{w} D)
   let e : SmallModel.{w} D ≌ D := (equivSmallModel.{w} D).symm
   refine ⟨α, inferInstance, inferInstance, inferInstance, F₀ ⋙ e.functor ⋙ G,
-    (((Cocone.mk A t).whisker e.functor).whisker F₀).ι, ?_, fun i => hP _⟩
+    (((Cocone.mk A t).whisker e.functor).whisker F₀).ι, ?_, fun i ↦ hP _⟩
   exact (Functor.Final.isColimitWhiskerEquiv F₀ _).symm (ht.whiskerEquivalence e)
 
 end General

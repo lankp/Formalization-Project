@@ -66,7 +66,7 @@ theorem kFlat_of_field {k : Type u} [Field k] (C : CochainComplex (ModuleCat.{u}
     CochainComplex.KFlat.kFlat_colimit (CochainComplex.KFlat.truncLESequence C) (fun n ↦
       CochainComplex.KFlat.kFlat_of_flat (C.truncLE (n : ℤ)) n)
   let e := (colimit.isColimit (CochainComplex.KFlat.truncLESequence C)).coconePointUniqueUpToIso
-    (CochainComplex.KFlat.truncLECocone_isColimit C)
+    (CochainComplex.KFlat.isColimitTruncLECocone C)
   intro M hM
   exact HomologicalComplex.Acyclic.of_iso
     ((MonoidalCategory.tensorLeft M).mapIso e) (h M hM)

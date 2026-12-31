@@ -8,30 +8,18 @@ module
 
 public import Mathlib.Data.Fin.Tuple.Take
 public import Mathlib.RingTheory.MvPolynomial.Ideal
-public import Mathlib.RingTheory.Regular.RegularSequence
 public import Mathlib.Algebra.Category.ModuleCat.AB
-public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.Algebra.Homology.Embedding.RestrictionHomology
-public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
-public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Preliminaries.MoreOnAlgebra.HomologyColimit
 public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
-public import Mathlib.Algebra.Homology.HomologicalComplexLimits
-public import Mathlib.Algebra.Homology.HomotopyCategory.Shift
 public import Mathlib.CategoryTheory.Functor.OfSequence
-public import Mathlib.CategoryTheory.Limits.Preserves.Filtered
-public import Mathlib.LinearAlgebra.ExteriorPower.Basis
 public import Mathlib.LinearAlgebra.FreeProduct.Basic
 public import Preliminaries.CommutativeAlgebra.Cech.Substrate
-public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Defs
 public import Preliminaries.MoreOnAlgebra.Functoriality
 public import Preliminaries.MoreOnAlgebra.Regular
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The variables of a polynomial ring are a regular sequence

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/KInjectiveRepresentative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,36 +11,18 @@ public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Inverse
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
 
 /-!
-# Computing a right derived functor on a K-injective representative
+# Right derived functors at K-injective complexes
 
-Let `C` be an abelian category with an unbounded derived category. If K-injective resolutions
-exist in `C`, then every object of `DerivedCategory C` is isomorphic to the image of a K-injective
-cochain complex (Stacks 079P), and on such a complex a right derived functor of `F` is computed
-by `F` itself, because the canonical comparison is invertible there (Stacks 070K).
+Let `C` be an abelian category in which every complex has a quasi-isomorphism to a K-injective one.
 
-Together these two facts reduce an identity between two right derived functors to an identity
-between the underlying functors: choose a K-injective representative of the object, evaluate both
-derived functors there, and compare the resulting cochain complexes.
+## Main definitions
+
+* `CategoryTheory.rightDerivedObjIso`: the isomorphism `F(I) ≅ RF(I)` for a K-injective complex `I`.
 
 ## Main results
 
-* `CategoryTheory.exists_isKInjective_representative`: every object of the unbounded derived
-  category is `DerivedCategory.Q` of a K-injective complex. This is Stacks 079P.
-* `CategoryTheory.rightDerivedObjIso`: the value of a right derived functor of `F` at a
-  K-injective complex is `F` applied to that complex. This is Stacks 070K.
-
-## Implementation notes
-
-Both results take every typeclass fact they use as an **explicit argument** rather than as an
-instance. This is load-bearing for their consumers: a category can carry two definitionally equal
-but separately declared spellings — `AlgebraicGeometry.Scheme.Modules X` and
-`CategoryTheory.SheafOfModules (structureSheafRing X.toSheafedSpace)` are one
-such pair — and while *terms* cross that boundary by definitional unfolding, instance search does
-not, so a goal mixing the two spellings is not provable by search. Passing the facts explicitly
-lets the caller decide at which spelling each one is resolved.
-
-For the same reason `hres`, the existence of K-injective resolutions, is an argument rather than a
-consequence of `CategoryTheory.IsGrothendieckAbelian` deduced on the spot.
+* `CategoryTheory.exists_isKInjective_representative`: every object of `D(C)` is isomorphic to a
+  K-injective complex.
 
 ## References
 
@@ -56,13 +38,9 @@ namespace CategoryTheory
 
 universe u
 
-/-- Every object of the unbounded derived category is represented by a K-injective complex, as
-soon as K-injective resolutions exist.
-
-The hypothesis `hres` is Stacks 079P; it is taken as an argument rather than deduced from
-`CategoryTheory.IsGrothendieckAbelian` so that the caller controls at which spelling of its
-category the instances are resolved. -/
-public lemma exists_isKInjective_representative
+/-- If every complex has a quasi-isomorphism to a K-injective one, then every object of the derived
+category is isomorphic to a K-injective complex. -/
+lemma exists_isKInjective_representative
     {C : Type (u + 1)} [Category.{u} C] [Abelian C] [HasDerivedCategory.{u + 1} C]
     (hres : ∀ K : CochainComplex C ℤ,
       ∃ (J : CochainComplex C ℤ) (i : K ⟶ J), J.IsKInjective ∧ QuasiIso i)
@@ -73,12 +51,9 @@ public lemma exists_isKInjective_representative
   exact ⟨I, hI, ⟨(asIso (DerivedCategory.Q.map i)).symm ≪≫
     DerivedCategory.Q.objObjPreimageIso E⟩⟩
 
-/-- A right derived functor of `F` is computed on a K-injective complex by `F` itself: the
-canonical comparison `α` is invertible there, which is Stacks 070K.
-
-Every typeclass fact is an explicit argument, so that the lemma can be applied at a category with
-two definitionally equal spellings without instance search having to choose between them. -/
-public def rightDerivedObjIso
+/-- If every complex has a quasi-isomorphism to a K-injective one, then a right derived functor `RF`
+of an additive functor `F` satisfies `F(I) ≅ RF(I)` for every K-injective complex `I`. -/
+def rightDerivedObjIso
     {C : Type (u + 1)} [Category.{u} C] [Abelian C] [HasDerivedCategory.{u + 1} C]
     {A : Type (u + 1)} [Category.{u} A] [Abelian A] [HasDerivedCategory.{u + 1} A]
     (hres : ∀ K : CochainComplex C ℤ,

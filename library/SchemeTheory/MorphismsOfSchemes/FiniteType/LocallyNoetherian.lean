@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FiniteType/LocallyNoetherian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,15 +12,10 @@ public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Locally finite type morphisms over locally Noetherian schemes
+# Morphisms locally of finite type to a locally Noetherian scheme
 
-A morphism which is locally of finite type over a locally Noetherian scheme is
-quasi-separated.
-
-## Main results
-
-* `AlgebraicGeometry.quasiSeparated_of_locallyOfFiniteType`: a morphism locally of finite type
-  with locally Noetherian target is quasi-separated.
+* `AlgebraicGeometry.quasiSeparated_of_locallyOfFiniteType`: a morphism locally of finite type to a
+  locally Noetherian scheme is quasi-separated.
 
 ## References
 

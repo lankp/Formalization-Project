@@ -2,19 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/GabberResult/Abelian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import Mathlib.CategoryTheory.Abelian.Subcategory
-public import Mathlib.CategoryTheory.ObjectProperty.ContainsZero
-public import Mathlib.CategoryTheory.ObjectProperty.FiniteProducts
-public import Mathlib.CategoryTheory.ObjectProperty.Kernels
-public import Mathlib.CategoryTheory.Preadditive.Biproducts
 public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
 public import SchemeTheory.Schemes.QcohLimits.Basic
-import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Quasi-coherent modules on a scheme form an abelian category
@@ -27,15 +22,12 @@ kernels, cokernels and finite products.
 
 * `AlgebraicGeometry.isQuasicoherent_binaryProduct`: a binary product of quasi-coherent modules is
   quasi-coherent.
-* `AlgebraicGeometry.quasicoherentModules_abelian`: the category of quasi-coherent modules on a
+* `AlgebraicGeometry.isClosedUnderBinaryProducts_isQuasicoherent`: the same for the property of
+  being quasi-coherent.
+* `AlgebraicGeometry.instAbelianQuasicoherentModules`: the category of quasi-coherent modules on a
   scheme is abelian.
-* `AlgebraicGeometry.quasicoherentModules_abelian_toPreadditive`: its additive structure is the
+* `AlgebraicGeometry.instAbelianQuasicoherentModules_toPreadditive`: its additive structure is the
   one the full subcategory inherits.
-
-## Implementation notes
-
-`QCoh(𝒪_X)` is the full subcategory cut out by Mathlib's object property
-`SheafOfModules.isQuasicoherent X.ringCatSheaf`.
 
 ## References
 
@@ -64,9 +56,23 @@ lemma isQuasicoherent_binaryProduct (X : Scheme.{u})
   exact P.prop_of_iso (biprod.isoProd M N)
     (P.prop_of_iso (biprod.isoCoprod M N).symm (P.prop_coprod M N ‹_› ‹_›))
 
+/-- Quasi-coherence of modules on a scheme is closed under binary products. -/
+lemma isClosedUnderBinaryProducts_isQuasicoherent (X : Scheme.{u}) :
+    (SheafOfModules.isQuasicoherent X.ringCatSheaf).IsClosedUnderBinaryProducts := by
+  refine ⟨?_⟩
+  rintro Z ⟨p⟩
+  let A := p.diag.obj ⟨WalkingPair.left⟩
+  let B := p.diag.obj ⟨WalkingPair.right⟩
+  have hprod : (A ⨯ B).IsQuasicoherent := @isQuasicoherent_binaryProduct X A B
+    (p.prop_diag_obj ⟨WalkingPair.left⟩) (p.prop_diag_obj ⟨WalkingPair.right⟩)
+  have e : Z ≅ A ⨯ B :=
+    p.isLimit.conePointUniqueUpToIso (limit.isLimit p.diag) ≪≫
+      HasLimit.isoOfNatIso (Limits.diagramIsoPair p.diag)
+  exact ObjectProperty.prop_of_iso _ e.symm hprod
+
 /-- The category of quasi-coherent modules on a scheme is abelian. -/
 @[stacks 077P "grothendieck_qcoh"]
-noncomputable instance quasicoherentModules_abelian (X : Scheme.{u}) :
+noncomputable instance instAbelianQuasicoherentModules (X : Scheme.{u}) :
     Abelian (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory := by
   let P : ObjectProperty (SheafOfModules X.ringCatSheaf) :=
     SheafOfModules.isQuasicoherent X.ringCatSheaf
@@ -88,27 +94,16 @@ noncomputable instance quasicoherentModules_abelian (X : Scheme.{u}) :
       exact P.prop_of_iso (IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel f) hk)
         (@DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel X _ _ f hX hY)
   }
-  have : P.IsClosedUnderBinaryProducts := by
-    refine ⟨?_⟩
-    rintro Z ⟨p⟩
-    let A := p.diag.obj ⟨WalkingPair.left⟩
-    let B := p.diag.obj ⟨WalkingPair.right⟩
-    have hprod : P (A ⨯ B) := @isQuasicoherent_binaryProduct X A B
-      (p.prop_diag_obj ⟨WalkingPair.left⟩) (p.prop_diag_obj ⟨WalkingPair.right⟩)
-    have e : Z ≅ A ⨯ B :=
-      p.isLimit.conePointUniqueUpToIso (limit.isLimit p.diag) ≪≫
-        HasLimit.isoOfNatIso (Limits.diagramIsoPair p.diag)
-    exact P.prop_of_iso e.symm hprod
+  have : P.IsClosedUnderBinaryProducts := isClosedUnderBinaryProducts_isQuasicoherent X
   have : P.IsClosedUnderFiniteProducts :=
     ObjectProperty.IsClosedUnderFiniteProducts.mk'
   infer_instance
 
-/-- The abelian structure uses the usual addition of morphisms of sheaves of modules. -/
+/-- The addition of morphisms in the abelian category of quasi-coherent modules is the addition of
+morphisms of modules. -/
 @[simp]
-theorem quasicoherentModules_abelian_toPreadditive (X : Scheme.{u}) :
-    (quasicoherentModules_abelian X).toPreadditive =
+theorem instAbelianQuasicoherentModules_toPreadditive (X : Scheme.{u}) :
+    (instAbelianQuasicoherentModules X).toPreadditive =
       Preadditive.fullSubcategory (SheafOfModules.isQuasicoherent X.ringCatSheaf) := rfl
 
 end AlgebraicGeometry
-
-end

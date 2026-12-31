@@ -2,66 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/MorphismProperty/FaithfullyFlatRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.FinitePresentation
+public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import Mathlib.FieldTheory.FinTrdeg
 public import Mathlib.RingTheory.Finiteness.Descent
-public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.FaithfullyFlatModel
-public import Preliminaries.CommutativeAlgebra.Sequence.RegularLocus
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.FiniteTypeModel
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.DirectedModel
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.UniverseTransport
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
-public import Preliminaries.CommutativeAlgebra.FinitePresentation.FiniteTypeSystem
-public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Specialization
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.Semicontinuity
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.BaseChange
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.Basic
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Relative
-public import Preliminaries.CommutativeAlgebra.Syntomic.Morphisms
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.MaximalIdeal
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroCriterion
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.FibreCriteria
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.TorAndNilpotentDescent
-public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocus
-public import Preliminaries.CommutativeAlgebra.QuasiFinite.Locus
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.DimensionCriterion
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.Depth
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.ReesExchange
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.LocalRingMap
-public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.QuasiFiniteFactorization
 public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlatComp
 
 /-!
 # Descent of finiteness along a faithfully flat ring map
 
-Let `R → A → B` be ring maps with `A → B` faithfully flat and of finite presentation.
-Finiteness properties of the composite `R → B` then descend to `R → A`: if the composite is
-of finite presentation so is `R → A`, and if the composite is of finite type so is `R → A`.
+Let `R → A → B` be ring maps, with `A → B` faithfully flat and of finite presentation.  If `R → B`
+is of finite presentation or of finite type, then so is `R → A`.
 
 ## Main results
 
-* `RingHom.finitePresentation_of_comp_of_faithfullyFlat`: finite presentation descends
-  through a faithfully flat ring map of finite presentation.
-* `RingHom.finiteType_of_comp_of_faithfullyFlat_of_finitePresentation`: finite type
-  descends through a faithfully flat ring map of finite presentation.
-
-## Implementation notes
-
-Both statements are phrased for explicit ring homomorphisms rather than algebra structures,
-so the hypothesis on `R → B` is expressed using the composite `g.comp f`. This records the
-compatibility of all three maps without choosing algebra instances.
-
-Each proof first reduces to the case where the two upper rings live in a common universe, by
-transporting along `ULift.ringEquiv`, and then applies a finitely presented model of the
-faithfully flat map: faithfully flat base change descent over the model gives the conclusion
-over the model's source, and composition finishes the argument.
+* `RingHom.finitePresentation_of_comp_of_faithfullyFlat`: finite presentation.
+* `RingHom.finiteType_of_comp_of_faithfullyFlat_of_finitePresentation`: finite type.
 
 ## References
 
@@ -77,55 +38,33 @@ universe u v w
 
 namespace RingHom
 
-@[ega "IV 11.3.16" "special case",
-  ega "IV 11.3.17",
-  sga "3 XIX 2.1" "special case",
-  sga "4 IV 8.5.5" "special case"]
+/-- `finitePresentation_of_comp_of_faithfullyFlat` for `A` and `B` in one universe. -/
 private theorem finitePresentation_of_comp_of_faithfullyFlat_sameUniverse
     {R : Type u} {A B : Type v} [CommRing R] [CommRing A] [CommRing B]
     (f : R →+* A) (g : A →+* B) (hcomp : (g.comp f).FinitePresentation)
     (hff : g.FaithfullyFlat) (hfp : g.FinitePresentation) : f.FinitePresentation := by
-  let _ : Algebra R A := f.toAlgebra
-  let _ : Algebra A B := g.toAlgebra
-  let _ : Algebra R B := (g.comp f).toAlgebra
-  let _ : IsScalarTower R A B := .of_algebraMap_eq fun _ => rfl
-  have : Module.FaithfullyFlat A B :=
-    (RingHom.faithfullyFlat_algebraMap_iff).mp hff
-  have : Algebra.FinitePresentation A B := hfp
-  obtain ⟨A₀, B₀, _, _, _, _, _, _, _, _, _, _, hA₀, hB₀ff, hB₀fp, hpush⟩ :=
+  algebraize [f, g, g.comp f]
+  obtain ⟨A₀, B₀, _, _, _, _, _, _, _, _, _, _, _, _, _, hpush⟩ :=
     Algebra.exists_faithfullyFlat_finitePresentation_model (R := R) (A := A) (B := B)
-  let _ : IsScalarTower R A₀ B := .of_algebraMap_eq fun r => by
-    rw [IsScalarTower.algebraMap_apply R A B,
-      IsScalarTower.algebraMap_apply R A₀ A,
-      IsScalarTower.algebraMap_apply A₀ A B]
-  have hA₀ft : (algebraMap R A₀).FiniteType :=
-    .of_finitePresentation (RingHom.finitePresentation_algebraMap.mpr hA₀)
-  have hA₀B : (algebraMap A₀ B).FinitePresentation := by
-    apply RingHom.FinitePresentation.of_comp_finiteType (algebraMap R A₀) _ hA₀ft
-    change (algebraMap R B).FinitePresentation at hcomp
-    simpa only [← IsScalarTower.algebraMap_eq R A₀ B] using hcomp
-  have hB₀ft : (algebraMap A₀ B₀).FiniteType :=
-    .of_finitePresentation (RingHom.finitePresentation_algebraMap.mpr hB₀fp)
-  have hB₀B : Algebra.FinitePresentation B₀ B := by
-    apply RingHom.finitePresentation_algebraMap.mp
-    apply RingHom.FinitePresentation.of_comp_finiteType (algebraMap A₀ B₀) _ hB₀ft
-    rwa [← IsScalarTower.algebraMap_eq A₀ B₀ B]
-  let _ : Algebra.IsPushout A₀ B₀ A B := hpush.symm
+  let _ : Algebra R B₀ := ((algebraMap A₀ B₀).comp (algebraMap R A₀)).toAlgebra
+  have : IsScalarTower R A₀ B₀ := .of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower R B₀ B := .of_algebraMap_eq fun r ↦ by
+    rw [IsScalarTower.algebraMap_apply R A B, IsScalarTower.algebraMap_apply R A₀ A,
+      IsScalarTower.algebraMap_apply R A₀ B₀, ← IsScalarTower.algebraMap_apply A₀ A B,
+      ← IsScalarTower.algebraMap_apply A₀ B₀ B]
+  have : Algebra.FinitePresentation R B₀ := .trans R A₀ B₀
+  have : Algebra.FinitePresentation B₀ B := .of_restrict_scalars_finitePresentation R B₀ B
+  have : Algebra.IsPushout A₀ B₀ A B := hpush.symm
   have : Algebra.FinitePresentation B₀ (B₀ ⊗[A₀] A) :=
-    Algebra.FinitePresentation.equiv (Algebra.IsPushout.equiv A₀ B₀ A B).symm
-  have hA : Algebra.FinitePresentation A₀ A :=
-    Algebra.FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat B₀
-  change (algebraMap R A).FinitePresentation
-  rw [IsScalarTower.algebraMap_eq R A₀ A]
-  exact (RingHom.finitePresentation_algebraMap.mpr hA).comp
-    (RingHom.finitePresentation_algebraMap.mpr hA₀)
+    .equiv (Algebra.IsPushout.equiv A₀ B₀ A B).symm
+  have : Algebra.FinitePresentation A₀ A :=
+    .of_finitePresentation_tensorProduct_of_faithfullyFlat B₀
+  exact Algebra.FinitePresentation.trans R A₀ A
 
-/-- **Stacks Project, Tag 02KK.** If `R → B` is of finite presentation and `A → B` is
-faithfully flat and of finite presentation, then `R → A` is of finite presentation. -/
-@[stacks 02KK,
-  ega "IV 11.3.17" "finite presentation case",
-  ega "IV 11.3.16" "affine, fin. pres. case",
-  sga "3 V 9.1" "affine, finite pres.", sga "3 XIX 2.1" "special case"]
+/-- If `R → B` is of finite presentation and `A → B` is faithfully flat and of finite presentation,
+then `R → A` is of finite presentation. See also [EGA, IV 11.3.16], [EGA, IV 11.3.17],
+[SGA, 3 V 9.1], [SGA, 3 XIX 2.1]. -/
+@[stacks 02KK]
 theorem finitePresentation_of_comp_of_faithfullyFlat
     {R : Type u} {A : Type v} {B : Type w} [CommRing R] [CommRing A] [CommRing B]
     (f : R →+* A) (g : A →+* B) (hcomp : (g.comp f).FinitePresentation)
@@ -153,7 +92,7 @@ theorem finitePresentation_of_comp_of_faithfullyFlat
   ext x
   simp [f', RingHom.comp_apply]
 
-@[ega "IV 11.3.16" "special case", ega "IV 11.3.17", sga "4 IV 8.5.5" "special case"]
+/-- `finiteType_of_comp_of_faithfullyFlat_of_finitePresentation` for `A` and `B` in one universe. -/
 private theorem finiteType_of_comp_of_faithfullyFlat_of_finitePresentation_sameUniverse
     {R : Type u} {A B : Type v} [CommRing R] [CommRing A] [CommRing B]
     {f : R →+* A} {g : A →+* B} (hgf : (g.comp f).FiniteType)
@@ -188,13 +127,10 @@ private theorem finiteType_of_comp_of_faithfullyFlat_of_finitePresentation_sameU
   rw [RingHom.finiteType_algebraMap]
   exact (Algebra.FiniteType.of_finitePresentation (R := R) (A := A₀)).trans inferInstance
 
-/-- **Stacks Project, Tag 0367.** If `R → A → B` are ring maps, the
-composite is of finite type, and `A → B` is faithfully flat and of finite
-presentation, then `R → A` is of finite type. -/
-@[stacks 0367,
-  ega "IV 11.3.17" "finite type case",
-  ega "IV 11.3.16" "affine, finite type case",
-  sga "3 V 9.1" "affine, finite type", ega "IV 17.7.5" "affine schemes"]
+/-- If `R → B` is of finite type and `A → B` is faithfully flat and of finite presentation, then
+`R → A` is of finite type. See also [EGA, IV 11.3.16], [EGA, IV 11.3.17], [EGA, IV 17.7.5],
+[SGA, 3 V 9.1]. -/
+@[stacks 0367]
 theorem finiteType_of_comp_of_faithfullyFlat_of_finitePresentation
     {R : Type u} {A : Type v} {B : Type w}
     [CommRing R] [CommRing A] [CommRing B]

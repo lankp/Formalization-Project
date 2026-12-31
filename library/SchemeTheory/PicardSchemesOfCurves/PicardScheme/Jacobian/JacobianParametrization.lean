@@ -2,37 +2,89 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Jacobian/JacobianParametrization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Groupoids.GroupActionRelation
 public import Mathlib.AlgebraicGeometry.AlgClosed.Basic
+public import Preliminaries.Categories.Abelian.DeltaFunctor.Precomp
+public import Preliminaries.CohomologyOfSheaves.PicardScheme.Jacobian.RiemannRochEffective
+public import Preliminaries.CommutativeAlgebra.Kaehler.BaseChange
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceFiniteFamilies
+public import Preliminaries.SheavesOfModules.PicardGroup.Pullback
+public import Preliminaries.SheavesOfModules.SymmetricSituation.DegreeOnePiece
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.GeneratorRatioUnit
+public import SchemeTheory.CohomologyOfSchemes.Coherent.IdealSheafFiniteTypeBridge
+public import SchemeTheory.ConstructionsOfSchemes.PicardScheme.Jacobian.PicardSpecField
+public import SchemeTheory.ConstructionsOfSchemes.ProjInvertibleLocus.Locality
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleQuotients.Basic
+public import SchemeTheory.Descent.AffineHomDescentCocycle
+public import SchemeTheory.Divisors.ClosedSubschemeProjQuotient.Saturation
+public import SchemeTheory.Divisors.EffectiveCartier.SumPullback
+public import SchemeTheory.Divisors.InvertibleInternalHom
+public import SchemeTheory.Divisors.InvertiblePullbackFlat.FiberChart
+public import SchemeTheory.Divisors.RegularImmersion.BaseChangeDivisor
+public import SchemeTheory.Divisors.RegularImmersion.FlatCartierFibre
+public import SchemeTheory.Divisors.RegularImmersion.RelativeSum
+public import SchemeTheory.Divisors.RelativeProjGradedIdeal.ClosedSubscheme
+public import SchemeTheory.Divisors.TensorComparison
+public import SchemeTheory.FundamentalGroupsOfSchemes.Descent.EtaleLocal.Normal
+public import SchemeTheory.GroupoidSchemes.Differentials
 public import SchemeTheory.GroupoidSchemes.OverField.AbelianVarietyEquivalentDefinitions
 public import SchemeTheory.GroupoidSchemes.OverField.Separated
 public import SchemeTheory.GroupoidSchemes.Subgroups.Separation
+public import SchemeTheory.LimitsOfSchemes.CohomologyLinear
+public import SchemeTheory.LimitsOfSchemes.EilenbergWattsHypotheses
+public import SchemeTheory.LimitsOfSchemes.InvertibleUnconditional
+public import SchemeTheory.LimitsOfSchemes.RestrictPullbackCoherence
+public import SchemeTheory.MoreOnFlatness.Divisors.EtaQuasicoherent
+public import SchemeTheory.MoreOnMorphisms.Morphisms.Affine.QuasiAffineQuasiFinite
+public import SchemeTheory.MoreOnMorphisms.Morphisms.Projective.ProjectiveOverAmpleBase
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImageValuativeDiagram
+public import SchemeTheory.MorphismsOfSchemes.Differentials.CotangentSheafComparison
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.FibreDegreeFinrank
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.RankSections
+public import SchemeTheory.MorphismsOfSchemes.HProjective.AmpleBase
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.FiniteOverDenseOpen
+public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmpleTwist.CanonicalSymSurjective
+public import SchemeTheory.MorphismsOfSchemes.Smooth.EtaleAffineSpace
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Differentials
+public import SchemeTheory.PicardSchemesOfCurves.Degree.Curve
+public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.FamilyDegree
+public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.ZariskiSheaf
 public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.FamilyOfRationalPoints
-public import SchemeTheory.Varieties.PicardScheme.Jacobian.RepresentedPicardZero
-public import Preliminaries.CohomologyOfSheaves.PicardScheme.Jacobian.RiemannRochEffective
-public import SchemeTheory.PicardSchemesOfCurves.HilbertAbelMapDegree
 public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.HilbertChart
+public import SchemeTheory.PicardSchemesOfCurves.RelativeDivisor.DegreeOverField
+public import SchemeTheory.PropertiesOfSchemes.AmplePullback.Affine
+public import SchemeTheory.PropertiesOfSchemes.LocallySplitShortExact
+public import SchemeTheory.TopologiesOnSchemes.AffineRefinement
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Continuous
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Precoverage
+public import SchemeTheory.Varieties.ClosedCoverGlue.Basic
+public import SchemeTheory.Varieties.LiftInvertible.Surjective
+public import SchemeTheory.Varieties.PicardScheme.Jacobian.RepresentedPicardZero
 
 /-!
-# The Abel morphism from a fibre power of a curve
+# The Abel morphism from a power of a curve
 
-Let `f : X ⟶ S` be a proper smooth relative curve with a section `σ`. On `X ×_S X^n` the
-divisor `Γ_{pr₁} + ⋯ + Γ_{prₙ} - n σ` has degree zero on every fibre; rigidified along `σ` its
-class lies in `Pic⁰_{X/S,σ}(X^n)`, so a group scheme `A` representing `Pic⁰_{X/S,σ}` receives
-the Abel morphism `X^n ⟶ A`. Over an algebraically closed field and for `n` the genus this
-morphism hits every rational point of `A`.
+Let $f : X \to S$ be a proper smooth relative curve with a section $\sigma$, and let $A$ be a group
+scheme that represents the functor $\operatorname{Pic}^0_{X/S,\sigma}$. On $X \times_S X^n$ the
+divisor $\Gamma_{\mathrm{pr}_1} + \dots + \Gamma_{\mathrm{pr}_n} - n\sigma$ has degree zero on every
+fibre. Its rigidified class is an element of $\operatorname{Pic}^0_{X/S,\sigma}(X^n)$, and so it
+defines the Abel morphism $X^n \to A$.
 
 ## Main definitions
 
-* `DCAG.RigidifiedPicard.abelPowerClass`: the rigidified class of the divisor above.
-* `DCAG.RigidifiedPicard.abelPowerHom`: the Abel morphism `X^n ⟶ A`.
+* `DCAG.RigidifiedPicard.abelPowerClass`: the rigidified class of this divisor.
+* `DCAG.RigidifiedPicard.abelPowerHom`: the Abel morphism $X^n \to A$.
 
 ## Main results
 
-* `DCAG.RigidifiedPicard.isProper_fibrePower_hom`: fibre powers of proper schemes are proper.
+* `DCAG.RigidifiedPicard.schemePullbackClass_bcMap_abelPowerClass`: the class at a point
+  $(x_1, \dots, x_n)$ is $[\mathcal{O}(x_1 + \dots + x_n)] - [\mathcal{O}(n\sigma)]$.
+* `DCAG.RigidifiedPicard.isProper_fibrePower_hom`: the powers of a proper scheme are proper.
 
 ## References
 
@@ -48,184 +100,118 @@ universe u
 
 namespace DCAG.RigidifiedPicard
 
-/-- Pullback of Picard classes along `g` preserves subtraction. -/
-theorem schemePullbackClass_sub' {Y Z : Scheme.{u}} (g : Y ⟶ Z) (a b : DCAG.Picard.ofScheme Z) :
-    DCAG.Picard.schemePullbackClass g (a - b) =
-      DCAG.Picard.schemePullbackClass g a - DCAG.Picard.schemePullbackClass g b :=
-  map_sub (DCAG.Picard.schemePullbackClassHom g) a b
-
-/-- Pullback of Picard classes along `g` preserves zero. -/
-private theorem schemePullbackClass_zero_aux {Y Z : Scheme.{u}} (g : Y ⟶ Z) :
-    DCAG.Picard.schemePullbackClass g (0 : DCAG.Picard.ofScheme Z) = 0 :=
-  map_zero (DCAG.Picard.schemePullbackClassHom g)
-
-/-- A Picard class pulled back from the base `T` has degree zero on every fibre of `π`. -/
-theorem relativeInvertibleDegreeHomAt_schemePullbackClass_self {Y T : Scheme.{u}} (π : Y ⟶ T)
-    [IsProper π] (hdim : ∀ t : T, topologicalKrullDim ↥(π.fiber t) ≤ 1) (t : T)
-    (c : DCAG.Picard.ofScheme T) :
-    relativeInvertibleDegreeHomAt π hdim t (DCAG.Picard.schemePullbackClass π c) = 0 := by
-  rw [relativeInvertibleDegreeHomAt_apply, DCAG.Picard.schemePullbackClass_comp]
-  have hc : π.fiberι t ≫ π = π.fiberToSpecResidueField t ≫ T.fromSpecResidueField t :=
-    pullback.condition
-  rw [hc, ← DCAG.Picard.schemePullbackClass_comp,
-    eq_zero_of_subsingleton (DCAG.Picard.schemePullbackClass (T.fromSpecResidueField t) c),
-    schemePullbackClass_zero_aux]
-  exact map_zero _
-
-section Classes
-
-variable {X S : Scheme.{u}} (f : X ⟶ S) (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S)
-
-/-- The section `σ`, as a relative point `T ⟶ X` of an `S`-scheme `T`. -/
-abbrev sectionPoint (T : Over S) : T ⟶ Over.mk f :=
+/-- The section $\sigma$ as a morphism $T \to X$ over $S$. It is an abbreviation, so that the
+results on `Over.homMk` apply. -/
+abbrev sectionPoint {X S : Scheme.{u}} (f : X ⟶ S) (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S) (T : Over S) :
+    T ⟶ Over.mk f :=
   Over.homMk (T.hom ≫ σ) (by simp [hσ])
 
-variable [IsProper f] [LocallyOfFiniteType f]
-  (hdim : ∀ s : S, topologicalKrullDim ↥(f.fiber s) ≤ 1)
-
-/-- Normalizing a class along the section `σ` does not change its degree on any fibre. -/
-theorem relativeInvertibleDegreeHomAt_normalize (T : Over S) (c : DCAG.Picard.ofScheme (bc f T))
-    (t : T.left) :
-    relativeInvertibleDegreeHomAt (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t
-        (normalize f σ hσ T c) =
-      relativeInvertibleDegreeHomAt (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t
-        c := by
-  rw [normalize, map_sub, relativeInvertibleDegreeHomAt_schemePullbackClass_self, sub_zero]
-
-end Classes
-
-/-! ### The Abel morphism from a fibre power -/
+/-! ### The Abel morphism from a power -/
 
 section Abel
 
 variable {S X : Scheme.{u}} (f : X ⟶ S) [IsProper f] [SmoothOfRelativeDimension 1 f]
   (hdim : ∀ s : S, topologicalKrullDim ↥(f.fiber s) ≤ 1) (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S)
 
-/-- The structure morphism of `Over.mk f` is smooth of relative dimension `1`. -/
-instance smoothOfRelativeDimension_overMk : SmoothOfRelativeDimension 1 (Over.mk f).hom :=
-  inferInstanceAs (SmoothOfRelativeDimension 1 f)
-
 /-- The structure morphism of `Over.mk f` is separated. -/
 instance isSeparated_overMk : IsSeparated (Over.mk f).hom :=
   inferInstanceAs (IsSeparated f)
 
-/-- The fibre power `X^n = X ×_S ⋯ ×_S X`. -/
-abbrev fibrePower (n : ℕ) : Over S := ∏ᶜ fun _ : Fin n => Over.mk f
+/-- The power $X^n$ of $X$ over $S$. It is an abbreviation, so that the results on products apply.
+-/
+abbrev fibrePower (n : ℕ) : Over S := ∏ᶜ fun _ : Fin n ↦ Over.mk f
 
-/-- **The Abel class of the fibre power**: the rigidified class of
-`𝒪(Γ_{pr₁} + ⋯ + Γ_{prₙ}) ⊗ 𝒪(n · σ)⁻¹` on `X ×_S X^n`. -/
+/-- The rigidified class of the divisor
+$\Gamma_{\mathrm{pr}_1} + \dots + \Gamma_{\mathrm{pr}_n} - n\sigma$ on $X \times_S X^n$. -/
 def abelPowerClass (n : ℕ) : DCAG.Picard.ofScheme (bc f (fibrePower f n)) :=
   normalize f σ hσ (fibrePower f n)
-    (DCAG.Hilbert.abelClass (DCAG.Hilbert.familyOfPoints (Over.mk f) (fibrePower f n)
-        fun i => Pi.π (fun _ : Fin n => Over.mk f) i) -
-      DCAG.Hilbert.abelClass (DCAG.Hilbert.familyOfPoints (Over.mk f) (fibrePower f n)
-        fun _ : Fin n => sectionPoint f σ hσ (fibrePower f n)))
+    (abelClass f (DCAG.Hilbert.familyOfPoints (Over.mk f) (fibrePower f n)
+        fun i ↦ Pi.π (fun _ : Fin n ↦ Over.mk f) i) -
+      abelClass f (DCAG.Hilbert.familyOfPoints (Over.mk f) (fibrePower f n)
+        fun _ : Fin n ↦ sectionPoint f σ hσ (fibrePower f n)))
 
-include hdim in
-/-- The Abel class `𝒪(Γ_{x₁} + ⋯ + Γ_{xₙ})` of `n` relative points has degree `n` on every
-fibre. -/
+/-- The class of $\Gamma_{x_1} + \dots + \Gamma_{x_n}$ for morphisms $x_i : T \to X$ has degree $n$
+on every fibre. -/
 theorem relativeInvertibleDegreeHomAt_abelClass_familyOfPoints (T : Over S) {n : ℕ}
     (x : Fin n → (T ⟶ Over.mk f)) (t : T.left) :
     relativeInvertibleDegreeHomAt (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t
-      (DCAG.Hilbert.abelClass (DCAG.Hilbert.familyOfPoints (Over.mk f) T x)) = n := by
-  have : IsProper ((Over.pullback T.hom).obj (Over.mk f)).hom := isProper_bcProj f T
-  exact @DCAG.Hilbert.relativeInvertibleDegreeHomAt_abelClass S (Over.mk f)
-    (smoothOfRelativeDimension_overMk f) n T (DCAG.Hilbert.familyOfPoints (Over.mk f) T x) this
-    (topologicalKrullDim_fiber_bcProj_le f hdim T) t
+      (DCAG.Hilbert.familyOfPoints (Over.mk f) T x).picardClass = n :=
+  relativeInvertibleDegreeHomAt_abelClass f hdim _ t
 
-/-- The Abel class of the fibre power is rigidified along `σ`. -/
+/-- The class `abelPowerClass` is killed by the pullback along the section. -/
 theorem abelPowerClass_mem_group (n : ℕ) :
     (smallEquiv (bc f (fibrePower f n))).symm (abelPowerClass f σ hσ n) ∈
       group f σ hσ (fibrePower f n) := by
-  rw [mem_group_iff, AddEquiv.apply_symm_apply, abelPowerClass, normalize,
-    schemePullbackClass_sub', schemePullbackClass_bcSection_bcProj, sub_self]
+  rw [mem_group_iff, AddEquiv.apply_symm_apply, abelPowerClass,
+    schemePullbackClass_bcSection_normalize]
 
-/-- The Abel class of the fibre power has degree zero on every fibre. -/
+/-- The class `abelPowerClass` has degree zero on every fibre. -/
 theorem abelPowerClass_mem_groupZero (n : ℕ) :
     (⟨_, abelPowerClass_mem_group f σ hσ n⟩ : group f σ hσ (fibrePower f n)) ∈
       groupZero f hdim σ hσ (fibrePower f n) := by
-  rw [mem_groupZero_iff]
-  intro t
-  rw [degree_apply]
-  change relativeInvertibleDegreeHomAt _ _ t
-    ((smallEquiv (bc f (fibrePower f n)))
-      ((smallEquiv (bc f (fibrePower f n))).symm (abelPowerClass f σ hσ n))) = 0
-  rw [AddEquiv.apply_symm_apply, abelPowerClass,
+  refine (mem_groupZero_iff f hdim σ hσ _ _).2 fun t ↦ ?_
+  rw [degree_apply, AddEquiv.apply_symm_apply, abelPowerClass,
     relativeInvertibleDegreeHomAt_normalize f σ hσ hdim, map_sub,
-    relativeInvertibleDegreeHomAt_abelClass_familyOfPoints f hdim,
-    relativeInvertibleDegreeHomAt_abelClass_familyOfPoints f hdim, sub_self]
+    relativeInvertibleDegreeHomAt_abelClass f hdim, relativeInvertibleDegreeHomAt_abelClass f hdim,
+    sub_self]
 
 omit [IsProper f] [SmoothOfRelativeDimension 1 f] in
-/-- The section point is compatible with morphisms of `S`-schemes: `y ≫ σ_T = σ_{T'}`. -/
+/-- The composite of $y : T' \to T$ with the section $T \to X$ is the section $T' \to X$. -/
 theorem comp_sectionPoint {T' T : Over S} (y : T' ⟶ T) :
     y ≫ sectionPoint f σ hσ T = sectionPoint f σ hσ T' := by
   ext
   simp [Over.w_assoc y]
 
-/-- Base change of the Abel class of `n` relative points along `g` is the Abel class of the
-composed points. -/
+/-- The pullback along $g : T' \to T$ of the class of $\Gamma_{x_1} + \dots + \Gamma_{x_n}$ is the
+class of $\Gamma_{x_1 g} + \dots + \Gamma_{x_n g}$. -/
 private theorem schemePullbackClass_abelClass_familyOfPoints {T' T : Over S} (g : T' ⟶ T) {n : ℕ}
     (x : Fin n → (T ⟶ Over.mk f)) :
     DCAG.Picard.schemePullbackClass (bcMap f g)
-        (DCAG.Hilbert.abelClass (DCAG.Hilbert.familyOfPoints (Over.mk f) T x)) =
-      DCAG.Hilbert.abelClass (DCAG.Hilbert.familyOfPoints (Over.mk f) T' fun i => g ≫ x i) := by
-  have := DCAG.Hilbert.abelClass_baseChange g (DCAG.Hilbert.familyOfPoints (Over.mk f) T x)
-  rwa [DCAG.Hilbert.baseChange_familyOfPoints] at this
+        (abelClass f (DCAG.Hilbert.familyOfPoints (Over.mk f) T x)) =
+      abelClass f (DCAG.Hilbert.familyOfPoints (Over.mk f) T' fun i ↦ g ≫ x i) := by
+  rw [abelClass_baseChange, DCAG.Hilbert.baseChange_familyOfPoints]
 
-/-- **The Abel class at a point with trivial Picard group.** If the Picard group of `T` is
-trivial, the pullback of the Abel class along `y = (x₁, …, xₙ) : T ⟶ X^n` is
-`[𝒪(Γ_{x₁} + ⋯ + Γ_{xₙ})] - [𝒪(n · σ_T)]`. -/
+/-- Let $T$ be a scheme over $S$ with exactly one point. The pullback of `abelPowerClass` along
+$y = (x_1, \dots, x_n) : T \to X^n$ is
+$[\mathcal{O}(\Gamma_{x_1} + \dots + \Gamma_{x_n})] - [\mathcal{O}(n\sigma_T)]$. -/
 theorem schemePullbackClass_bcMap_abelPowerClass {T : Over S} [Subsingleton T.left]
     [Nonempty T.left] (n : ℕ) (y : T ⟶ fibrePower f n) :
     DCAG.Picard.schemePullbackClass (bcMap f y) (abelPowerClass f σ hσ n) =
-      DCAG.Hilbert.abelClass (DCAG.Hilbert.familyOfPoints (Over.mk f) T
-          fun i => y ≫ Pi.π (fun _ : Fin n => Over.mk f) i) -
-        DCAG.Hilbert.abelClass (DCAG.Hilbert.familyOfPoints (Over.mk f) T
-          fun _ : Fin n => sectionPoint f σ hσ T) := by
-  rw [abelPowerClass, normalize, schemePullbackClass_sub', schemePullbackClass_sub',
-    schemePullbackClass_bcProj_natural,
-    eq_zero_of_subsingleton (DCAG.Picard.schemePullbackClass y.left _),
-    schemePullbackClass_zero_aux, sub_zero]
-  have h1 := schemePullbackClass_abelClass_familyOfPoints f y
-    fun i => Pi.π (fun _ : Fin n => Over.mk f) i
-  have h2 := schemePullbackClass_abelClass_familyOfPoints f y
-    fun _ : Fin n => sectionPoint f σ hσ (fibrePower f n)
-  simp only [comp_sectionPoint] at h2
-  exact congrArg₂ (· - ·) h1 h2
+      (DCAG.Hilbert.familyOfPoints (Over.mk f) T
+          fun i ↦ y ≫ Pi.π (fun _ : Fin n ↦ Over.mk f) i).picardClass -
+        (DCAG.Hilbert.familyOfPoints (Over.mk f) T
+          fun _ : Fin n ↦ sectionPoint f σ hσ T).picardClass := by
+  have h : normalize f σ hσ T = id :=
+    funext fun c ↦ normalize_eq_self f σ hσ T c (DCAG.Picard.eq_zero_of_subsingleton _)
+  rw [abelPowerClass, normalize_bcMap, h, id_eq, DCAG.Picard.schemePullbackClass_sub,
+    schemePullbackClass_abelClass_familyOfPoints, schemePullbackClass_abelClass_familyOfPoints]
+  simp only [comp_sectionPoint]
+
+variable {A : Grp (Over S)} (e : yonedaGrp.obj A ≅ functorZero f hdim σ hσ)
+
+/-- The Abel morphism $X^n \to A$: the morphism of the class `abelPowerClass`. It sends a point
+$(x_1, \dots, x_n)$ to the class of $\mathcal{O}(x_1 + \dots + x_n - n\sigma)$. -/
+def abelPowerHom (n : ℕ) : fibrePower f n ⟶ A.X :=
+  classifyingHom f hdim σ hσ e _ (abelPowerClass_mem_groupZero f hdim σ hσ n)
 
 end Abel
 
-/-! ### The fibre power -/
+/-! ### The powers of a proper scheme -/
 
-/-- The fibre power of a proper `S`-scheme is proper over `S`. -/
+/-- The powers of a proper scheme over $S$ are proper over $S$. -/
 theorem isProper_fibrePower_hom {S : Scheme.{u}} (Y : Over S) [IsProper Y.hom] (n : ℕ) :
-    IsProper (∏ᶜ fun _ : Fin n => Y).hom := by
+    IsProper (∏ᶜ fun _ : Fin n ↦ Y).hom := by
   induction n with
   | zero =>
     have := DCAG.Scheme.isIso_fibrePower_zero_hom Y
     infer_instance
   | succ n ih =>
-    have h : (∏ᶜ fun _ : Fin (n + 1) => Y).hom = (DCAG.Scheme.fibrePowerSuccIso Y n).hom.left ≫
-        ((∏ᶜ fun _ : Fin n => Y) ⨯ Y).hom := (Over.w _).symm
+    have h : (∏ᶜ fun _ : Fin (n + 1) ↦ Y).hom = (DCAG.Scheme.fibrePowerSuccIso Y n).hom.left ≫
+        ((∏ᶜ fun _ : Fin n ↦ Y) ⨯ Y).hom := (Over.w _).symm
     have : IsIso (DCAG.Scheme.fibrePowerSuccIso Y n).hom.left := (Over.forget S).map_isIso _
     rw [h, DCAG.Scheme.prod_hom_eq]
     infer_instance
 
-/-! ### Over an algebraically closed field -/
-
-section AlgClosed
-
-variable {K : Type u} [Field K] [IsAlgClosed K] {X : Scheme.{u}} (f : X ⟶ Spec (.of K))
-  [IsProper f] [SmoothOfRelativeDimension 1 f]
-  (hdim : ∀ s : Spec (.of K), topologicalKrullDim ↥(f.fiber s) ≤ 1)
-  (σ : Spec (.of K) ⟶ X) (hσ : σ ≫ f = 𝟙 _)
-  {A : Grp (Over (Spec (.of K)))} (e : CategoryTheory.yonedaGrp.obj A ≅ functorZero f hdim σ hσ)
-
-/-- **The Abel morphism `X^n ⟶ A`**: the morphism classifying the Abel class of the fibre
-power. On a rational point `(x₁, …, xₙ)` it is the class of `𝒪(x₁ + ⋯ + xₙ - n σ)`. -/
-def abelPowerHom (n : ℕ) : fibrePower f n ⟶ A.X :=
-  classifyingHom f hdim σ hσ e _ (abelPowerClass_mem_groupZero f hdim σ hσ n)
-
-end AlgClosed
-
 end DCAG.RigidifiedPicard
+
+end

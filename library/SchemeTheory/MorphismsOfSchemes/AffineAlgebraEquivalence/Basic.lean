@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineAlgebraEquivalence/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -17,61 +18,29 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeSpec.QuasicoherentSqua
 public import SchemeTheory.MorphismsOfSchemes.Affine.Over
 
 /-!
-# Affine morphisms and quasi-coherent algebras
+# The algebra of a morphism of schemes and pullback of algebras
 
-Schemes affine over a scheme `S` are anti-equivalent to quasi-coherent sheaves of commutative
-`𝒪_S`-algebras; under the anti-equivalence an affine morphism `f : X ⟶ S` corresponds to
-`f_* 𝒪_X`, and the anti-equivalence commutes with arbitrary base change.
-
-This file sets up the vocabulary of that statement, packages it as the structure
-`AffineAlgebraAntiEquivalence`, and constructs the parts of such a structure that do not need
-the relative spectrum: the algebra-pullback functor together with its universal property, and
-the pushforward functor `X ↦ f_* 𝒪_X` which is the functor underlying the anti-equivalence.
+A morphism of schemes `f : X ⟶ S` gives the sheaf of `𝒪_S`-algebras `f_* 𝒪_X`, contravariantly in
+`X`. Sheaves of algebras are pulled back along a morphism `g : T ⟶ S` by extension of scalars.
 
 ## Main definitions
 
-* `IsAffineHomOver` and `AffineOver` are the property of being affine over `S` and the category
-  of schemes affine over `S`.
-* `IsQuasicoherentAlgebra` and `QuasicoherentAlgebra` are quasi-coherence of an algebra sheaf
-  and the category of quasi-coherent algebra sheaves.
-* `pushforwardAlgebra` is the `𝒪_S`-algebra `f_* 𝒪_X` of a morphism `f : X ⟶ S`, and
-  `pushforwardAlgebraMap` is the canonical contravariant map on pushed-forward structure
-  sheaves induced by a morphism over `S`.
-* `pushforwardAlgebraFunctor` assembles these into a functor `(Over S)ᵒᵖ ⥤ AlgebraSheaf S`,
-  and `affinePushforwardAlgebraFunctor` restricts it to the affine objects.
-* `algebraPullback` is pullback of algebra sheaves along `g : T ⟶ S`, i.e. extension of
-  scalars `g⁻¹ A ⊗_{g⁻¹ 𝒪_S} 𝒪_T`, with `algebraPullbackMap` the canonical map from the
-  inverse image.
-* `affineBaseChange` is base change of schemes restricted to the affine objects, and
-  `pushforwardBaseChangeMap` is the canonical comparison from the inverse image of a
-  pushed-forward structure sheaf to the pushforward along the base-changed morphism.
+* `DCAG.AffineAlgebraEquivalence.QuasicoherentAlgebra`: the category of quasi-coherent sheaves of
+  algebras.
+* `DCAG.AffineAlgebraEquivalence.pushforwardAlgebra`: the sheaf of algebras `f_* 𝒪_X`.
+* `DCAG.AffineAlgebraEquivalence.pushforwardAlgebraFunctor`,
+  `DCAG.AffineAlgebraEquivalence.affinePushforwardAlgebraFunctor`: the functor `X ↦ f_* 𝒪_X` on
+  schemes over `S` and on schemes affine over `S`.
+* `DCAG.AffineAlgebraEquivalence.algebraPullback`: the pullback of sheaves of algebras.
+* `DCAG.AffineAlgebraEquivalence.pushforwardBaseChangeMap`: the morphism from the inverse image of
+  `f_* 𝒪_X` to the direct image along the base change of `f`.
 
 ## Main results
 
-* `algebraPullback_isPushout` is the universal property of `algebraPullback`: it exhibits the
-  pullback of an algebra as the extension of scalars of its inverse image along
-  `g⁻¹ 𝒪_S ⟶ 𝒪_T`.
-* `pushforwardAlgebraMap_id` and `pushforwardAlgebraMap_comp` are the functoriality of the
-  canonical map on pushed-forward structure sheaves.
-
-## Implementation notes
-
-The inverse-image algebra along `g : T ⟶ S` is characterized intrinsically as the pushout of
-`g⁻¹ A` and `𝒪_T` over `g⁻¹ 𝒪_S`; this avoids choosing a particular construction of pushouts
-in the category of sheaves of commutative rings. The construction itself is nevertheless
-available, because `TopCat.Sheaf CommRingCat X` is by definition the category of
-`CommRingCat`-valued sheaves for the Grothendieck topology of the opens of `X`, which has
-every colimit that `CommRingCat` has; this is recorded as
-`hasPushouts_topCatSheafCommRingCat`, after which `algebraPullback` is literally
-`Under.post (TopCat.Sheaf.pullback CommRingCat g.base) ⋙ Under.pushout _` and its universal
-property is `IsPushout.of_hasPushout`.
-
-Functoriality of `pushforwardAlgebraMap` is proved by computing its sections over an open `U`
-of `S`. The definition carries an `eqToHom` transporting along `Over.w`, which is removed by
-`pushforwardAlgebraMap_app`: that lemma is stated for a general morphism `q` together with a
-proof `u ≫ p = q`, so that the equality can be substituted away, after which the sections of
-the map are the canonical `Scheme.Hom.appLE` of the morphism over `S`. Functoriality is then
-`Scheme.Hom.id_app` and `Scheme.Hom.appLE_comp_appLE`.
+* `DCAG.AffineAlgebraEquivalence.pushforwardAlgebraMap_id`,
+  `DCAG.AffineAlgebraEquivalence.pushforwardAlgebraMap_comp`: functoriality.
+* `DCAG.AffineAlgebraEquivalence.algebraPullback_isPushout`: the pullback of an algebra is a
+  pushout.
 
 ## References
 
@@ -88,7 +57,7 @@ namespace DCAG.AffineAlgebraEquivalence
 
 /-! ### The two categories -/
 
-/-- Quasi-coherence as an object property on algebra sheaves. -/
+/-- Quasi-coherence as a property of sheaves of algebras. -/
 public abbrev IsQuasicoherentAlgebra (S : Scheme.{u}) :
     ObjectProperty (DCAG.RelativeSpec.AlgebraSheaf S) :=
   DCAG.RelativeSpec.AlgebraSheaf.IsQuasicoherent
@@ -99,53 +68,49 @@ public abbrev QuasicoherentAlgebra (S : Scheme.{u}) :=
 
 /-! ### Pushforward of structure sheaves -/
 
-/-- The `𝒪_S`-algebra `f_* 𝒪_X` associated to a morphism `f : X ⟶ S`. -/
+/-- The sheaf of `𝒪_S`-algebras `f_* 𝒪_X` of a morphism `f : X ⟶ S`. -/
 public noncomputable def pushforwardAlgebra {X S : Scheme.{u}} (f : X ⟶ S) :
     DCAG.RelativeSpec.AlgebraSheaf S :=
   Under.mk (Y := (TopCat.Sheaf.pushforward CommRingCat f.base).obj X.sheaf) ⟨f.c⟩
 
-/-- The canonical map `p_* 𝒪_Y ⟶ (u ≫ p)_* 𝒪_X` of `𝒪_S`-algebras attached to a morphism
-`u : X ⟶ Y` and a morphism `p : Y ⟶ S`. This is `pushforwardAlgebraMap` with the structure
-morphism of the source left in composite form, so that no transport is involved. -/
+/-- The homomorphism of `𝒪_S`-algebras `p_* 𝒪_Y ⟶ (u ≫ p)_* 𝒪_X` of morphisms `u : X ⟶ Y` and `p : Y
+⟶ S`. -/
 public noncomputable def pushforwardAlgebraMapAux {X Y S : Scheme.{u}} (p : Y ⟶ S)
     (u : X ⟶ Y) : pushforwardAlgebra p ⟶ pushforwardAlgebra (u ≫ p) :=
   Under.homMk ((TopCat.Sheaf.pushforward CommRingCat p.base).map
     (⟨u.c⟩ : Y.sheaf ⟶ (TopCat.Sheaf.pushforward CommRingCat u.base).obj X.sheaf)) (by rfl)
 
-/-- A morphism of schemes over `S` induces the canonical map in the opposite
-direction between their pushed-forward structure sheaves. -/
+/-- The homomorphism of `𝒪_S`-algebras from the algebra of `Y` to the algebra of `X` of a morphism
+`X ⟶ Y` over `S`. -/
 public noncomputable def pushforwardAlgebraMap {S : Scheme.{u}} {X Y : Over S}
     (f : X ⟶ Y) : pushforwardAlgebra Y.hom ⟶ pushforwardAlgebra X.hom :=
   pushforwardAlgebraMapAux Y.hom f.left ≫ eqToHom (congrArg pushforwardAlgebra (Over.w f))
 
-/-- The sections over an open `U` of `S` of the canonical map
-`pushforwardAlgebraMapAux p u`, transported along an identification `u ≫ p = q` of the
-structure morphism of the source: they are the canonical map `Γ(Y, p⁻¹U) ⟶ Γ(X, q⁻¹U)`. -/
+/-- On sections over an open `U` of `S`, the homomorphism of algebras of `u : X ⟶ Y` is the map
+`Γ(Y, p⁻¹U) ⟶ Γ(X, q⁻¹U)` for `q = u ≫ p`. -/
 public theorem pushforwardAlgebraMapAux_app {X Y S : Scheme.{u}} (p : Y ⟶ S) (u : X ⟶ Y)
     (q : X ⟶ S) (h : u ≫ p = q) (U : S.Opens) (hle : q ⁻¹ᵁ U ≤ u ⁻¹ᵁ (p ⁻¹ᵁ U)) :
     (pushforwardAlgebraMapAux p u ≫
         eqToHom (congrArg pushforwardAlgebra h)).right.hom.app (op U) =
       u.appLE (p ⁻¹ᵁ U) (q ⁻¹ᵁ U) hle := by
   subst h
-  rw [show u.appLE (p ⁻¹ᵁ U) ((u ≫ p) ⁻¹ᵁ U) hle = u.app (p ⁻¹ᵁ U) from u.appLE_eq_app]
-  rfl
+  exact u.appLE_eq_app.symm
 
-/-- The preimage of an open of the base under the structure morphism of the source of a
-morphism over `S` is contained in the preimage of its preimage under the target's structure
-morphism. -/
+/-- For a morphism `f : X ⟶ Y` over `S`, the preimage in `X` of an open of `S` is contained in the
+preimage under `f` of its preimage in `Y`. -/
 public theorem preimage_le_preimage_preimage {S : Scheme.{u}} {X Y : Over S} (f : X ⟶ Y)
     (U : S.Opens) : X.hom ⁻¹ᵁ U ≤ f.left ⁻¹ᵁ (Y.hom ⁻¹ᵁ U) := by
   rw [← Over.w f]; exact le_rfl
 
-/-- The sections of `pushforwardAlgebraMap f` over an open `U` of `S` are the canonical map
-`Γ(Y, Y.hom⁻¹U) ⟶ Γ(X, X.hom⁻¹U)` induced by `f`. -/
+/-- On sections over an open of `S`, the homomorphism of algebras of a morphism `f` over `S` is the
+map of sections of `f`. -/
 public theorem pushforwardAlgebraMap_app {S : Scheme.{u}} {X Y : Over S} (f : X ⟶ Y)
     (U : S.Opens) (hle : X.hom ⁻¹ᵁ U ≤ f.left ⁻¹ᵁ (Y.hom ⁻¹ᵁ U)) :
     (pushforwardAlgebraMap f).right.hom.app (op U)
       = f.left.appLE (Y.hom ⁻¹ᵁ U) (X.hom ⁻¹ᵁ U) hle :=
   pushforwardAlgebraMapAux_app Y.hom f.left X.hom (Over.w f) U hle
 
-/-- The canonical map on pushed-forward structure sheaves of an identity is the identity. -/
+/-- The homomorphism of algebras of an identity is the identity. -/
 public theorem pushforwardAlgebraMap_id {S : Scheme.{u}} (X : Over S) :
     pushforwardAlgebraMap (𝟙 X) = 𝟙 (pushforwardAlgebra X.hom) := by
   ext1
@@ -156,7 +121,8 @@ public theorem pushforwardAlgebraMap_id {S : Scheme.{u}} (X : Over S) :
   simp only [Scheme.Hom.appLE, Over.id_left, AlgebraicGeometry.Scheme.Hom.id_app]
   exact X.left.presheaf.map_id _
 
-/-- The canonical map on pushed-forward structure sheaves is contravariantly functorial. -/
+/-- The homomorphism of algebras of a composite is the composite of the homomorphisms in the reverse
+order. -/
 public theorem pushforwardAlgebraMap_comp {S : Scheme.{u}} {X Y Z : Over S} (f : X ⟶ Y)
     (g : Y ⟶ Z) :
     pushforwardAlgebraMap (f ≫ g) = pushforwardAlgebraMap g ≫ pushforwardAlgebraMap f := by
@@ -172,9 +138,7 @@ public theorem pushforwardAlgebraMap_comp {S : Scheme.{u}} {X Y Z : Over S} (f :
     pushforwardAlgebraMap_app f U (preimage_le_preimage_preimage _ _)]
   exact (Scheme.Hom.appLE_comp_appLE f.left g.left _ _ _ _ _).symm
 
-/-- The functor `X ↦ f_* 𝒪_X` from schemes over `S`, contravariantly, to sheaves of
-commutative `𝒪_S`-algebras. This is the functor underlying the anti-equivalence of
-Stacks Tag 01SA. -/
+/-- The contravariant functor `X ↦ f_* 𝒪_X` from schemes over `S` to sheaves of `𝒪_S`-algebras. -/
 public noncomputable def pushforwardAlgebraFunctor (S : Scheme.{u}) :
     (Over S)ᵒᵖ ⥤ DCAG.RelativeSpec.AlgebraSheaf S where
   obj X := pushforwardAlgebra X.unop.hom
@@ -182,39 +146,35 @@ public noncomputable def pushforwardAlgebraFunctor (S : Scheme.{u}) :
   map_id X := pushforwardAlgebraMap_id X.unop
   map_comp f g := pushforwardAlgebraMap_comp g.unop f.unop
 
-/-- The functor `X ↦ f_* 𝒪_X` restricted to the schemes affine over `S`. -/
+/-- The contravariant functor `X ↦ f_* 𝒪_X` on schemes affine over `S`. -/
 public noncomputable def affinePushforwardAlgebraFunctor (S : Scheme.{u}) :
     (AffineOver S)ᵒᵖ ⥤ DCAG.RelativeSpec.AlgebraSheaf S :=
   (IsAffineHomOver S).ι.op ⋙ pushforwardAlgebraFunctor S
 
 /-! ### Inverse image and pullback of algebra sheaves -/
 
-/-- Pushouts exist in the category of sheaves of commutative rings on a topological space:
-`TopCat.Sheaf C X` is by definition the category of `C`-valued sheaves for the Grothendieck
-topology on the opens of `X`, which has all colimits that `C` has because sheafification
-exists. -/
+/-- The category of sheaves of commutative rings on a topological space has pushouts. -/
 public noncomputable instance hasPushouts_topCatSheafCommRingCat (X : TopCat.{u}) :
     HasPushouts (TopCat.Sheaf CommRingCat.{u} X) :=
   inferInstanceAs
     (HasPushouts (Sheaf (_root_.Opens.grothendieckTopology X) CommRingCat.{u}))
 
-/-- Pullback of algebra sheaves along a morphism of schemes `g : T ⟶ S`: the `𝒪_T`-algebra
-`g⁻¹A ⊗_{g⁻¹𝒪_S} 𝒪_T`, obtained by taking the inverse image of `A` as a sheaf of rings over
-`g⁻¹𝒪_S` and then pushing out along `g⁻¹𝒪_S ⟶ 𝒪_T`. -/
+/-- The pullback of sheaves of algebras along a morphism of schemes `g : T ⟶ S`: the `𝒪_T`-algebra
+`g⁻¹A ⊗_{g⁻¹𝒪_S} 𝒪_T`. -/
 public noncomputable def algebraPullback {T S : Scheme.{u}} (g : T ⟶ S) :
     DCAG.RelativeSpec.AlgebraSheaf S ⥤ DCAG.RelativeSpec.AlgebraSheaf T :=
   Under.post (TopCat.Sheaf.pullback CommRingCat g.base) ⋙
     Under.pushout (inverseImageStructureMap g)
 
-/-- The canonical map from the inverse image of an algebra sheaf to its pullback. -/
+/-- The canonical morphism from the inverse image of a sheaf of algebras to its pullback. -/
 public noncomputable def algebraPullbackMap {T S : Scheme.{u}} (g : T ⟶ S) :
     Under.post (TopCat.Sheaf.pullback CommRingCat g.base) ⋙ Under.forget _ ⟶
       algebraPullback g ⋙ Under.forget _ where
   app _ := Limits.pushout.inl _ _
   naturality _ _ _ := (Limits.pushout.inl_desc _ _ _).symm
 
-/-- Algebra pullback is extension of scalars from `g⁻¹ 𝒪_S` to `𝒪_T`: the pullback of `A`
-along `g` is `g⁻¹ A ⊗_{g⁻¹ 𝒪_S} 𝒪_T`. -/
+/-- The pullback of a sheaf of algebras `A` along `g` is the pushout of `g⁻¹A` and `𝒪_T` over
+`g⁻¹𝒪_S`. -/
 public theorem algebraPullback_isPushout {T S : Scheme.{u}} (g : T ⟶ S)
     (A : DCAG.RelativeSpec.AlgebraSheaf S) :
     IsPushout
@@ -224,8 +184,8 @@ public theorem algebraPullback_isPushout {T S : Scheme.{u}} (g : T ⟶ S)
       ((algebraPullback g).obj A).hom :=
   IsPushout.of_hasPushout _ _
 
-/-- The inverse-image comparison `g⁻¹(f_* 𝒪_X) ⟶ f'_* 𝒪_{X ×_S T}`. It is adjoint to the map
-on structure sheaves induced by the projection `X ×_S T ⟶ X`. -/
+/-- The morphism `g⁻¹(f_* 𝒪_X) ⟶ f'_* 𝒪_{X ×_S T}` for the base change `f'` of `f` along `g`. It is
+adjoint to the morphism of structure sheaves of the projection to `X`. -/
 public noncomputable def pushforwardBaseChangeMap {T S : Scheme.{u}} (g : T ⟶ S)
     (X : Over S) :
     (TopCat.Sheaf.pullback CommRingCat g.base).obj (pushforwardAlgebra X.hom).right ⟶

@@ -39,7 +39,7 @@ namespace AlgebraicGeometry
 theorem invertibleCurveDegree_pullback_nonneg (k : Type u) [Field k] {C F : Scheme.{u}}
     (p : F ⟶ Spec (.of k)) [IsProper p] (g : C ⟶ F) (q : C ⟶ Spec (.of k)) [IsProper q]
     (hq : g ≫ p = q) [IsIntegral C] (hC : topologicalKrullDim C = 1) (L : F.Modules)
-    [SheafOfModules.IsInvertible F.presheaf F.ringCatSheaf.2 L]
+    [DCAG.SheafOfModules.IsInvertible F.presheaf F.ringCatSheaf.2 L]
     (hL : ∀ (D : Scheme.{u}) (i : D ⟶ F) (_ : IsClosedImmersion i) (_ : IsIntegral D)
       (hD : topologicalKrullDim D = 1),
       0 ≤ invertibleCurveDegree k (i ≫ p) hD.le ((Scheme.Modules.pullback i).obj L)) :

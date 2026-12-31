@@ -2,72 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/RelativeAssassin/TensorPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.Noetherian
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.RingTheory.TensorProduct.Maps
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.Topology.Sheaves.Skyscraper
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.FlatBaseChange
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.SheavesOfModules.RingedSpace.Flat
+public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
+public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
+public import Preliminaries.SheavesOnSpaces.Sheafify.ModuleStalkTensor
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.Divisors.AssociatedPoints
 public import SchemeTheory.Divisors.RelativeAssassinTwo.AffineOpen
 public import SchemeTheory.MoreOnMorphisms.FibreStalk
-public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
-public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.FlatBaseChange
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
+import Preliminaries.Tags.EgaSgaAttribute
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Bourbaki's lemma on the associated points of a flat tensor product
+# The associated points of a flat tensor product
 
-Let `f : X ⟶ S` be a morphism of schemes, let `F` be an `𝒪_X`-module which is flat over `S`,
-and let `G` be an `𝒪_S`-module. The associated points of `F ⊗_{𝒪_X} f^* G` always *contain*
-the union, over the associated points `s` of `G`, of the images in `X` of the associated points
-of the restriction of `F` to the scheme-theoretic fibre `X_s`; if `S` is locally Noetherian the
-two sets are equal.
-
-The proof is stalkwise and reduces to the corresponding statement for modules
-(`associatedPrimes.tensorProduct_of_flat`, Stacks 0312): with `R = 𝒪_{S, f x}` and
-`A = 𝒪_{X, x}`, the stalk of the tensor product is `F_x ⊗_R G_{f x}`, the stalk of `F` on the
-fibre is `F_x / 𝔪_R F_x`, and the maximal ideal of `A` is an associated prime of `F_x ⊗_R G_{f x}`
-exactly when `𝔪_R ∈ Ass(G_{f x})` and `𝔪_A ∈ Ass(F_x / 𝔪_R F_x)`. The forward implication of
-that last equivalence is where Noetherianity of `R` enters: it is used to see that the prime of
-`R` contributed by the module-level statement can only be `𝔪_R`.
+Let `f : X ⟶ S` be a morphism of schemes, `F` a module on `X` flat over `S` and `G` a module on `S`.
+The associated points of `F ⊗ f^* G` contain the associated points of the restriction of `F` to the
+fiber over each associated point of `G`. If `S` is locally Noetherian, there are no others. On
+stalks this is the statement on associated primes of a flat tensor product.
 
 ## Main results
 
-* `AlgebraicGeometry.relativeAssassin_subset_associatedPoints_tensor_pullback`: the inclusion.
-* `AlgebraicGeometry.associatedPoints_tensor_pullback_eq_relativeAssassin`: the equality over a
-  locally Noetherian base.
-* `AlgebraicGeometry.stalkModule_eq_moduleStalk` identifies the two module structures that
-  exist on the stalk of an `𝒪_X`-module, and
-  `AlgebraicGeometry.tensorSheafStalkEquiv` restates the tensor-stalk comparison of Stacks
-  01CB against the one typeclass resolution finds.
-
-## Implementation notes
-
-The union in the source is indexed by the associated points of `G` and is written out
-explicitly as a union of images under the fibre inclusions `f.fiberι s`, rather than through
-`DCAG.Divisors.relativeAssassin`, because the source's index set is `Ass(G)` and not all of
-`S`.
-
-The tensor product of sheaves of modules is
-  `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf` and the pullback is
-Mathlib's `AlgebraicGeometry.Scheme.Modules.pullback`. Two module structures on the stalk of a
-sheaf of modules occur: `DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule`, which the
-  tensor-stalk comparison
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso` is stated against, and
-`AlgebraicGeometry.Scheme.Modules.moduleStalk`, which is the structure found by typeclass
-resolution and the one the associated-point predicate and the pullback-stalk comparison are
-stated against. The two are the same instance (`stalkModule_eq_moduleStalk`, by `rfl`), and the
-comparison is moved
-across that equality once and for all in `tensorSheafStalkEquiv`; every other statement below
-uses only the structure typeclass resolution finds, so that no local module structure ever
-competes with a global one.
-
-Associated primes are taken in the exact-annihilator sense of Stacks 00LA (`assStacks`).
+* `AlgebraicGeometry.relativeAssassin_subset_associatedPoints_tensor_pullback`
+* `AlgebraicGeometry.associatedPoints_tensor_pullback_eq_relativeAssassin`
 
 ## References
 
@@ -82,58 +57,85 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Associated primes in the exact-annihilator form -/
+/-! ### Associated primes of isomorphic modules -/
 
-/-- Linearly equivalent modules have the same associated primes. -/
+/-- Isomorphic modules have the same associated primes. -/
 private lemma assStacks_eq_of_linearEquiv
     {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N) :
-    assStacks R M = assStacks R N :=
-  (assStacks_subset_of_injective (f := e.toLinearMap) e.injective).antisymm
-    (assStacks_subset_of_injective (f := e.symm.toLinearMap) e.symm.injective)
+    strictlyAssociatedPrimes R M = strictlyAssociatedPrimes R N :=
+  (strictlyAssociatedPrimes_subset_of_injective (f := e.toLinearMap) e.injective).antisymm
+    (strictlyAssociatedPrimes_subset_of_injective (f := e.symm.toLinearMap) e.symm.injective)
 
+/-- An ideal is associated to a module if and only if it is associated to an isomorphic one. -/
 private lemma mem_assStacks_congr
     {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N) {p : Ideal R} :
-    p ∈ assStacks R M ↔ p ∈ assStacks R N := by
+    p ∈ strictlyAssociatedPrimes R M ↔ p ∈ strictlyAssociatedPrimes R N := by
   rw [assStacks_eq_of_linearEquiv e]
 
-/-! ### The module-theoretic input: Stacks 0312 -/
+/-! ### Associated primes of a flat tensor product -/
 
-/-- **Stacks 0312**, the inclusion, at the level of modules: an exact-annihilator associated
-prime of `N / 𝔭N` over `S` is one of `N ⊗_R M` whenever `𝔭` is one of `M` over `R`. -/
+/-- Let `N` be flat over `R` and `p` an associated prime of `M`. The associated primes of `N ⧸ pN`
+over `S` are associated to `N ⊗[R] M`. -/
 private lemma exact_associated_primes_tensor_flat_fiber_subset
     {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module S N] [Module R N]
     [IsScalarTower R S N] [Module.Flat R N]
-    (p : Ideal R) (hp : p ∈ assStacks R M)
+    (p : Ideal R) (hp : p ∈ strictlyAssociatedPrimes R M)
     (q : Ideal S)
-    (hq : q ∈ assStacks S
+    (hq : q ∈ strictlyAssociatedPrimes S
       (N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N)))) :
-    q ∈ assStacks S (N ⊗[R] M) := by
-  refine (associatedPrimes.tensorProduct_of_flat (R := R) (S := S) (M := M) (N := N)).1 ?_
+    q ∈ strictlyAssociatedPrimes S (N ⊗[R] M) := by
+  refine (strictlyAssociatedPrimes_tensorProduct_of_flat (R := R) (S := S) (M := M) (N := N)).1 ?_
   simp only [Set.mem_iUnion]
   exact ⟨p, hp, hq⟩
 
-/-- **Stacks 0312**, the Noetherian equality, at the level of modules. -/
+/-- Let `N` be flat over a Noetherian ring `R`. The associated primes of `N ⊗[R] M` over `S` are
+those of `N ⧸ pN` for the associated primes `p` of `M`. -/
 private lemma exact_associated_primes_tensor_flat_fiber_eq
     {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module S N] [Module R N]
     [IsScalarTower R S N] [Module.Flat R N] [IsNoetherianRing R] :
-    assStacks S (N ⊗[R] M) =
+    strictlyAssociatedPrimes S (N ⊗[R] M) =
       ⋃ p ∈ associatedPrimes R M,
-        assStacks S
+        strictlyAssociatedPrimes S
           (N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N))) :=
-  (associatedPrimes.tensorProduct_of_flat (R := R) (S := S) (M := M) (N := N)).2 inferInstance
+  (strictlyAssociatedPrimes_tensorProduct_of_flat (R := R) (S := S) (M := M) (N := N)).2
+    inferInstance
 
-/-- If the maximal ideal of `S` is an exact-annihilator associated prime of `N / 𝔭N` for a
-prime `𝔭` of the local ring `R`, and `N` is flat over `R`, then `𝔭` is the maximal ideal. -/
+/-- Let `N` be flat over `R` and `p` a prime ideal. An element outside `p` is a nonzerodivisor on `N
+⧸ pN`. -/
+private lemma eq_zero_of_smul_eq_zero_of_notMem {R S N : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] [AddCommGroup N] [Module S N] [Module R N] [IsScalarTower R S N]
+    [Module.Flat R N] (p : Ideal R) [p.IsPrime] {r : R} (hr : r ∉ p)
+    {w : N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N))} (hw : algebraMap R S r • w = 0) :
+    w = 0 := by
+  have hsub : (p.map (algebraMap R S) • (⊤ : Submodule S N)).restrictScalars R =
+      p • (⊤ : Submodule R N) := by
+    rw [Ideal.smul_restrictScalars, Submodule.restrictScalars_top]
+  let e : N ⊗[R] (R ⧸ p) ≃ₗ[R] N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N)) :=
+    (TensorProduct.tensorQuotEquivQuotSMul N p).trans
+    ((Submodule.quotEquivOfEq _ _ hsub.symm).trans
+      (Submodule.Quotient.restrictScalarsEquiv R
+        (p.map (algebraMap R S) • (⊤ : Submodule S N))))
+  have hreg : IsSMulRegular (R ⧸ p) r := by
+    refine IsSMulRegular.of_right_eq_zero_of_smul fun a ha ↦ ?_
+    rw [Algebra.smul_def] at ha
+    exact (mul_eq_zero.mp ha).resolve_left fun h ↦ hr (Ideal.Quotient.eq_zero_iff_mem.mp h)
+  have hw' : r • e.symm w = 0 := by
+    rw [← LinearEquiv.map_smul, ← IsScalarTower.algebraMap_smul S r w, hw, LinearEquiv.map_zero]
+  have hreg' : IsSMulRegular (N ⊗[R] (R ⧸ p)) r := hreg.lTensor N
+  exact (LinearEquiv.map_eq_zero_iff e.symm).mp (hreg'.right_eq_zero_of_smul hw')
+
+/-- Let `N` be flat over a local ring `R` and `p` a prime ideal. If the maximal ideal of `S` is
+associated to `N ⧸ pN`, then `p` is the maximal ideal. -/
 private lemma maximalIdeal_eq_of_maximalIdeal_associated_quotient
     {R S N : Type*} [CommRing R] [IsLocalRing R] [CommRing S] [IsLocalRing S]
     [Algebra R S] [IsLocalHom (algebraMap R S)] [AddCommGroup N] [Module S N]
     [Module R N] [IsScalarTower R S N] [Module.Flat R N]
     (p : Ideal R) (hp : p.IsPrime) (hpmax : p ≤ IsLocalRing.maximalIdeal R)
-    (hq : IsLocalRing.maximalIdeal S ∈ assStacks S
+    (hq : IsLocalRing.maximalIdeal S ∈ strictlyAssociatedPrimes S
       (N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N)))) :
     p = IsLocalRing.maximalIdeal R := by
   by_contra hne
@@ -141,79 +143,31 @@ private lemma maximalIdeal_eq_of_maximalIdeal_associated_quotient
   have hnot : ¬ IsLocalRing.maximalIdeal R ≤ p := not_le_of_gt hplt
   change ¬ (IsLocalRing.maximalIdeal R : Set R) ⊆ (p : Set R) at hnot
   obtain ⟨r, hrmax, hrp⟩ := Set.not_subset.mp hnot
-  obtain ⟨_, z, hz⟩ := mem_assStacks_iff_colon_singleton.mp hq
-  let Q := N ⧸ (p.map (algebraMap R S) • (⊤ : Submodule S N))
-  let _ : Module R Q :=
-    Submodule.Quotient.module' (R := S) (S := R)
-      (p.map (algebraMap R S) • (⊤ : Submodule S N))
-  have hsub : (p.map (algebraMap R S) • (⊤ : Submodule S N)).restrictScalars R =
-      p • (⊤ : Submodule R N) := by
-    rw [Ideal.smul_restrictScalars, Submodule.restrictScalars_top]
-  let e : N ⊗[R] (R ⧸ p) ≃ₗ[R] Q :=
-    (TensorProduct.tensorQuotEquivQuotSMul N p).trans
-      ((Submodule.quotEquivOfEq _ _ hsub.symm).trans
-        (Submodule.Quotient.restrictScalarsEquiv R
-          (p.map (algebraMap R S) • (⊤ : Submodule S N))))
-  let rbar : R ⧸ p := Ideal.Quotient.mk p r
-  let g : (R ⧸ p) →ₗ[R] (R ⧸ p) := LinearMap.mulLeft R rbar
-  have hrbar : rbar ≠ 0 := fun h => hrp (Ideal.Quotient.eq_zero_iff_mem.mp h)
-  have hginj : Function.Injective g := by
-    intro a b hab
-    apply mul_left_cancel₀ hrbar
-    simpa [g, LinearMap.mulLeft_apply, mul_comm] using hab
-  have hTinj : Function.Injective (g.lTensor N) :=
-    Module.Flat.lTensor_preserves_injective_linearMap g hginj
-  have hgt (t : N ⊗[R] (R ⧸ p)) : (g.lTensor N) t = r • t := by
-    refine TensorProduct.inductionOn t ?_ ?_
-    · intro n a
-      change n ⊗ₜ[R] (rbar * a) = (r • n) ⊗ₜ[R] a
-      rw [TensorProduct.smul_tmul]
-      simp [rbar, Algebra.smul_def]
-    · intro x y hx hy
-      simp [hx, hy]
-  have he_g (t : N ⊗[R] (R ⧸ p)) :
-      e ((g.lTensor N) t) = (algebraMap R S r) • e t := by
-    calc
-      e ((g.lTensor N) t) = e (r • t) := by rw [hgt]
-      _ = r • e t := map_smul e r t
-      _ = (algebraMap R S r) • e t := (IsScalarTower.algebraMap_smul S r _).symm
-  have hqinj : ∀ w : Q, (algebraMap R S r) • w = 0 → w = 0 := by
-    intro w hw
-    have hmap : e ((g.lTensor N) (e.symm w)) = 0 := by
-      rw [he_g, e.apply_symm_apply, hw]
-    have hzero : (g.lTensor N) (e.symm w) = 0 := e.injective hmap
-    have hsymmzero : e.symm w = 0 := hTinj hzero
-    exact e.symm.injective (by simpa using hsymmzero)
-  have hrkill : (algebraMap R S r) • z = 0 := by
-    have hrmem : (algebraMap R S r) ∈ (⊥ : Submodule S Q).colon {z} := by
-      rw [hz]
-      exact map_nonunit (algebraMap R S) r hrmax
-    have hzmem := Submodule.mem_colon_singleton.mp hrmem
-    simpa only [IsScalarTower.algebraMap_smul S, Submodule.mem_bot] using hzmem
-  have hztop : (⊥ : Submodule S Q).colon {z} = ⊤ := by
-    rw [hqinj z hrkill]
-    ext a
-    simp [Submodule.mem_colon_singleton]
-  refine absurd hz ?_
-  rw [hztop]
-  exact Ne.symm (IsLocalRing.maximalIdeal.isMaximal S).ne_top
+  obtain ⟨_, z, hz⟩ := mem_strictlyAssociatedPrimes_iff_colon_singleton.mp hq
+  have hrkill : algebraMap R S r • z = 0 := by
+    have h : algebraMap R S r ∈ IsLocalRing.maximalIdeal S := map_nonunit _ r hrmax
+    rwa [← hz, Submodule.mem_colon_singleton, Submodule.mem_bot] at h
+  rw [eq_zero_of_smul_eq_zero_of_notMem p hrp hrkill] at hz
+  refine (IsLocalRing.maximalIdeal.isMaximal S).ne_top (hz.symm.trans ?_)
+  ext a
+  simp [Submodule.mem_colon_singleton]
 
-/-- For a surjective map of local rings, the maximal ideal of the target is an
-exact-annihilator associated prime of a module exactly when the maximal ideal of the source
-is. -/
+/-- Let `R → S` be a surjective homomorphism of local rings. The maximal ideal of `S` is associated
+to an `S`-module if and only if that of `R` is. -/
 private lemma maximalIdeal_mem_assStacks_surjective_iff
     {R S M : Type*} [CommRing R] [IsLocalRing R] [CommRing S] [IsLocalRing S]
     [Algebra R S] [IsLocalHom (algebraMap R S)] [AddCommGroup M] [Module S M] [Module R M]
     [IsScalarTower R S M] (hsurj : Function.Surjective (algebraMap R S)) :
-    IsLocalRing.maximalIdeal S ∈ assStacks S M ↔
-      IsLocalRing.maximalIdeal R ∈ assStacks R M := by
+    IsLocalRing.maximalIdeal S ∈ strictlyAssociatedPrimes S M ↔
+      IsLocalRing.maximalIdeal R ∈ strictlyAssociatedPrimes R M := by
   have hcomap (m : M) :
       Ideal.comap (algebraMap R S) ((⊥ : Submodule S M).colon {m}) =
         (⊥ : Submodule R M).colon {m} := by
     ext r
     simp only [Ideal.mem_comap, Submodule.mem_colon_singleton, Submodule.mem_bot]
     rw [IsScalarTower.algebraMap_smul S]
-  rw [mem_assStacks_iff_colon_singleton, mem_assStacks_iff_colon_singleton]
+  rw [mem_strictlyAssociatedPrimes_iff_colon_singleton,
+    mem_strictlyAssociatedPrimes_iff_colon_singleton]
   constructor
   · rintro ⟨_, m, hm⟩
     refine ⟨(IsLocalRing.maximalIdeal.isMaximal R).isPrime, m, ?_⟩
@@ -233,17 +187,17 @@ private lemma maximalIdeal_mem_assStacks_surjective_iff
       _ = IsLocalRing.maximalIdeal S :=
         IsLocalRing.map_maximalIdeal_of_surjective _ hsurj
 
-/-- **Stacks 0312** over a Noetherian local base, read at the maximal ideals: the maximal ideal
-of `A` is associated to `M ⊗_R N` exactly when the maximal ideal of `R` is associated to `N`
-and the maximal ideal of `A` is associated to `M / 𝔪_R M`. -/
+/-- Let `M` be flat over a Noetherian local ring `R`. The maximal ideal of `A` is associated to `M
+⊗[R] N` if and only if the maximal ideal `m` of `R` is associated to `N` and that of `A` to `M ⧸
+mM`. -/
 private lemma maximalIdeal_mem_assStacks_tensor_iff
     {R A M N : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     [CommRing A] [IsLocalRing A] [Algebra R A] [IsLocalHom (algebraMap R A)]
     [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M] [Module.Flat R M]
     [AddCommGroup N] [Module R N] :
-    IsLocalRing.maximalIdeal A ∈ assStacks A (M ⊗[R] N) ↔
-      IsLocalRing.maximalIdeal R ∈ assStacks R N ∧
-        IsLocalRing.maximalIdeal A ∈ assStacks A
+    IsLocalRing.maximalIdeal A ∈ strictlyAssociatedPrimes A (M ⊗[R] N) ↔
+      IsLocalRing.maximalIdeal R ∈ strictlyAssociatedPrimes R N ∧
+        IsLocalRing.maximalIdeal A ∈ strictlyAssociatedPrimes A
           (M ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R A) •
             (⊤ : Submodule A M)) := by
   constructor
@@ -260,20 +214,15 @@ private lemma maximalIdeal_mem_assStacks_tensor_iff
       maximalIdeal_eq_of_maximalIdeal_associated_quotient p hprime hpmax hq
     subst p
     refine ⟨?_, hq⟩
-    rwa [assStacks_eq_associatedPrimes]
+    rwa [strictlyAssociatedPrimes_eq_associatedPrimes]
   · rintro ⟨hp, hq⟩
     exact exact_associated_primes_tensor_flat_fiber_subset
       (R := R) (S := A) (M := N) (N := M)
       (IsLocalRing.maximalIdeal R) hp (IsLocalRing.maximalIdeal A) hq
 
-/-! ### Two base-change identifications of a stalk
+/-! ### Base change of stalks -/
 
-Both are stated purely in terms of abstract modules, so that at their use sites the module
-structures involved are arguments and never the outcome of a typeclass search over a goal
-spelled two ways at once. -/
-
-/-- Cancelling a base change: if `T` is `N ⊗_A P` and `P` is `A ⊗_R M`, then `T` is
-`N ⊗_R M`. -/
+/-- If `T ≃ N ⊗[A] P` and `P ≃ A ⊗[R] M`, then `T ≃ N ⊗[R] M`. -/
 private noncomputable def tensorCancelBaseChangeEquiv
     {R A T N P M : Type*} [CommRing R] [CommRing A] [Algebra R A]
     [AddCommGroup T] [Module A T]
@@ -285,8 +234,7 @@ private noncomputable def tensorCancelBaseChangeEquiv
   eT.trans ((TensorProduct.congr (LinearEquiv.refl A N) eP).trans
     (AlgebraTensorModule.cancelBaseChange R A A N M))
 
-/-- Base change along a quotient map: if `C` is `A ⧸ I` and `L` is `C ⊗_A M`, then `L` is
-`M ⧸ I • M`. -/
+/-- If `C ≃ A ⧸ I` and `L ≃ C ⊗[A] M`, then `L ≃ M ⧸ IM`. -/
 noncomputable def quotientBaseChangeStalkEquiv
     {A C M L : Type*} [CommRing A] [CommRing C] [Algebra A C]
     [AddCommGroup L] [Module C L] [Module A L] [IsScalarTower A C L]
@@ -300,16 +248,13 @@ noncomputable def quotientBaseChangeStalkEquiv
 
 /-! ### The two module structures on the stalk of a sheaf of modules -/
 
-/-- The module structure on the stalk of a sheaf of modules used by the tensor-stalk
-comparison of Stacks 01CB is the one typeclass resolution finds. -/
+/-- The module structure on stalks used for the stalk of a tensor product is the usual one. -/
 lemma stalkModule_eq_moduleStalk {X : Scheme.{u}} (F : X.Modules) (x : X) :
     DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace F.val x =
       Scheme.Modules.moduleStalk F x :=
   rfl
 
-/-- Transport a linear equivalence onto a tensor product along equalities of the three module
-structures involved. The structures are ordinary arguments, so the transport is a `subst` and
-needs no definitional unfolding. -/
+/-- A linear equivalence with a tensor product, for equal module structures. -/
 noncomputable def transportLinearEquivTensor {R T M N : Type*} [CommRing R]
     [AddCommGroup T] [AddCommGroup M] [AddCommGroup N]
     {mT mT' : Module R T} {mM mM' : Module R M} {mN mN' : Module R N}
@@ -327,18 +272,8 @@ noncomputable def transportLinearEquivTensor {R T M N : Type*} [CommRing R]
   subst hN
   exact e
 
-/-- **Stacks 01CB** for an `𝒪_X`-module on a scheme, stated against the module structure on
-stalks that typeclass resolution finds: the stalk of a tensor product is the tensor product of
-the stalks.
-
-The tensor product is presented as a sheaf of modules `T` on `X` *equal* to
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf`, rather than as that term itself,
-  because the module structure
-typeclass resolution finds on the stalk of the latter is the Stacks 01CB one and not
-`Scheme.Modules.moduleStalk`: matching the carrier of `moduleStalk` against the stalk of
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf` requires unfolding `Scheme.ringCatSheaf`
-  past `sheafCompose`,
-beyond `instances` transparency. -/
+/-- The stalk of the tensor product of two modules on a scheme is the tensor product of the stalks.
+-/
 @[ega "I 9.1.12" "special case"]
 noncomputable def tensorSheafStalkEquiv {X : Scheme.{u}} (F G T : X.Modules)
     (hT : T = (((DCAG.SheafOfModules.Tensor.sheafTensor
@@ -356,16 +291,28 @@ noncomputable def tensorSheafStalkEquiv {X : Scheme.{u}} (F G T : X.Modules)
     (stalkModule_eq_moduleStalk F x) (stalkModule_eq_moduleStalk G x)
     (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X.toRingedSpace x F G)
 
-/-! ### The stalkwise criterion -/
+/-! ### The criterion on stalks -/
 
-/-- The point of the fibre corresponding to `x` is associated to the restriction of `F` to the
-fibre exactly when the maximal ideal of `𝒪_{X, x}` is associated to `F_x / 𝔪_{f x} F_x`. -/
+/-- The stalk of the pullback of a module is the base change of the stalk. -/
+private noncomputable def pullbackStalkEquiv {X Y : Scheme.{u}} (f : X ⟶ Y) (F : Y.Modules)
+    (x : X) :
+    letI : Algebra (Y.presheaf.stalk (f x)) (X.presheaf.stalk x) := (f.stalkMap x).hom.toAlgebra
+    TopCat.Presheaf.stalk (C := Ab.{u}) ((Scheme.Modules.pullback f).obj F).val.presheaf x
+      ≃ₗ[X.presheaf.stalk x] (X.presheaf.stalk x) ⊗[Y.presheaf.stalk (f x)]
+        TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf (f x) :=
+  letI : Algebra (Y.presheaf.stalk (f x)) (X.presheaf.stalk x) := (f.stalkMap x).hom.toAlgebra
+  Classical.choose (RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv
+    f.toLRSHom.toShHom F x)
+
+/-- The point `x` is associated to the restriction of `F` to its fiber if and only if the maximal
+ideal of the stalk at `x` is associated to the quotient of the stalk of `F` by the maximal ideal of
+`f x`. -/
 private lemma mem_associatedPoints_fiber_iff {X S : Scheme.{u}}
     (f : X ⟶ S) (F : X.Modules) (x : X) :
     f.asFiber x ∈ DCAG.Divisors.associatedPoints
         ((Scheme.Modules.pullback (f.fiberι (f x))).obj F) ↔
       IsLocalRing.maximalIdeal (X.presheaf.stalk (f.fiberι (f x) (f.asFiber x))) ∈
-        assStacks (X.presheaf.stalk (f.fiberι (f x) (f.asFiber x)))
+        strictlyAssociatedPrimes (X.presheaf.stalk (f.fiberι (f x) (f.asFiber x)))
           (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf
               (f.fiberι (f x) (f.asFiber x)) ⧸
             (Ideal.map (f.stalkMap (f.fiberι (f x) (f.asFiber x))).hom
@@ -385,7 +332,7 @@ private lemma mem_associatedPoints_fiber_iff {X S : Scheme.{u}}
       ((f.fiber (f x)).presheaf.stalk (f.asFiber x))
       (TopCat.Presheaf.stalk (C := Ab.{u})
         ((Scheme.Modules.pullback (f.fiberι (f x))).obj F).val.presheaf (f.asFiber x)) :=
-    IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
+    IsScalarTower.of_algebraMap_smul (fun _ _ ↦ rfl)
   have hsurj : Function.Surjective
       (algebraMap (X.presheaf.stalk (f.fiberι (f x) (f.asFiber x)))
         ((f.fiber (f x)).presheaf.stalk (f.asFiber x))) :=
@@ -394,30 +341,15 @@ private lemma mem_associatedPoints_fiber_iff {X S : Scheme.{u}}
       (algebraMap (X.presheaf.stalk (f.fiberι (f x) (f.asFiber x)))
         ((f.fiber (f x)).presheaf.stalk (f.asFiber x))) :=
     (f.fiberι (f x)).toLRSHom.prop (f.asFiber x)
-  have eL : TopCat.Presheaf.stalk (C := Ab.{u})
-        ((Scheme.Modules.pullback (f.fiberι (f x))).obj F).val.presheaf (f.asFiber x)
-      ≃ₗ[(f.fiber (f x)).presheaf.stalk (f.asFiber x)]
-      ((f.fiber (f x)).presheaf.stalk (f.asFiber x))
-        ⊗[X.presheaf.stalk (f.fiberι (f x) (f.asFiber x))]
-        TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf
-          (f.fiberι (f x) (f.asFiber x)) :=
-    Classical.choose (RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv
-      (f.fiberι (f x)).toLRSHom.toShHom F (f.asFiber x))
-  have heR := Classical.choose_spec (quotientStalk_bridge f x)
-  have eAlg : (X.presheaf.stalk (f.fiberι (f x) (f.asFiber x)) ⧸
-        Ideal.map (f.stalkMap (f.fiberι (f x) (f.asFiber x))).hom
-          (IsLocalRing.maximalIdeal
-            (S.presheaf.stalk (f (f.fiberι (f x) (f.asFiber x))))))
-      ≃ₐ[X.presheaf.stalk (f.fiberι (f x) (f.asFiber x))]
-      ((f.fiber (f x)).presheaf.stalk (f.asFiber x)) :=
-    AlgEquiv.ofRingEquiv (f := Classical.choose (quotientStalk_bridge f x)) fun a => heR a
-  exact (maximalIdeal_mem_assStacks_surjective_iff hsurj).trans
-    (mem_assStacks_congr (quotientBaseChangeStalkEquiv _ eAlg eL))
+  let eAlg := AlgEquiv.ofRingEquiv (f := Classical.choose (quotientStalk_bridge f x))
+    (Classical.choose_spec (quotientStalk_bridge f x))
+  exact (maximalIdeal_mem_assStacks_surjective_iff hsurj).trans (mem_assStacks_congr
+    (quotientBaseChangeStalkEquiv _ eAlg (pullbackStalkEquiv (f.fiberι (f x)) F
+      (f.asFiber x))))
 
-/-- **The stalkwise criterion for Stacks 05DB.** A point `x` is associated to
-`F ⊗_{𝒪_X} f^* G` as soon as `f x` is associated to `G` and the corresponding point of the
-fibre is associated to the restriction of `F`; over a Noetherian base stalk the converse holds
-as well. -/
+/-- Let `F` be flat over `S`. If `f x` is associated to `G` and `x` to the restriction of `F` to its
+fiber, then `x` is associated to `F ⊗ f^* G`. The converse holds if the stalk of `S` at `f x` is
+Noetherian. -/
 private lemma mem_associatedPoints_tensor_criterion {X S : Scheme.{u}}
     (f : X ⟶ S) (F : X.Modules) (G : S.Modules) (T : X.Modules)
     (hT : T = (((DCAG.SheafOfModules.Tensor.sheafTensor
@@ -440,26 +372,15 @@ private lemma mem_associatedPoints_tensor_criterion {X S : Scheme.{u}}
     Module.compHom _ (f.stalkMap x).hom
   let : IsScalarTower (S.presheaf.stalk (f x)) (X.presheaf.stalk x)
       (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-    IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
+    IsScalarTower.of_algebraMap_smul (fun _ _ ↦ rfl)
   have hlocal : IsLocalHom (algebraMap (S.presheaf.stalk (f x)) (X.presheaf.stalk x)) :=
     f.toLRSHom.prop x
   have hflat : Module.Flat (S.presheaf.stalk (f x))
       (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) := hF x
-  -- The stalk of the pullback of `G`, as a base change of the stalk of `G`.
-  have eP : TopCat.Presheaf.stalk (C := Ab.{u})
-        ((Scheme.Modules.pullback f).obj G).val.presheaf x ≃ₗ[X.presheaf.stalk x]
-      (X.presheaf.stalk x) ⊗[S.presheaf.stalk (f x)]
-        TopCat.Presheaf.stalk (C := Ab.{u}) G.val.presheaf (f x) :=
-    Classical.choose (RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv
-      f.toLRSHom.toShHom G x)
-  -- The stalk of `F ⊗ f^* G`, as the base change `F_x ⊗_{𝒪_{S, f x}} G_{f x}`.
-  have eT : TopCat.Presheaf.stalk (C := Ab.{u}) T.val.presheaf x
-      ≃ₗ[X.presheaf.stalk x]
-      (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x
-        ⊗[S.presheaf.stalk (f x)]
-        TopCat.Presheaf.stalk (C := Ab.{u}) G.val.presheaf (f x)) :=
-    tensorCancelBaseChangeEquiv
-      (tensorSheafStalkEquiv F ((Scheme.Modules.pullback f).obj G) T hT x) eP
+  -- The stalk of `F ⊗ f^* G` is the tensor product of the stalks of `F` and `G`.
+  let eT := tensorCancelBaseChangeEquiv
+    (tensorSheafStalkEquiv F ((Scheme.Modules.pullback f).obj G) T hT x)
+    (pullbackStalkEquiv f G x)
   have hassoc := mem_assStacks_congr eT (p := IsLocalRing.maximalIdeal _)
   have hfib := mem_associatedPoints_fiber_iff f F x
   rw [Scheme.Hom.fiberι_asFiber f x] at hfib
@@ -476,9 +397,8 @@ private lemma mem_associatedPoints_tensor_criterion {X S : Scheme.{u}}
 
 /-! ### The main results -/
 
-/-- **Stacks Project, Tag 05DB, inclusion.** The associated points of the tensor
-product with a pulled-back module contain the images of the associated points
-of `F` on scheme-theoretic fibres over associated points of `G`. -/
+/-- Let `F` be flat over `S`. The associated points of `F ⊗ f^* G` contain the associated points of
+the restriction of `F` to the fiber over each associated point of `G`. -/
 @[stacks 05DB "the inclusion",
   ega "IV 3.3.1" "inclusion (3.3.1.1)",
   ega "IV 3.3.6" "⊇ only, one factor ="]
@@ -512,9 +432,8 @@ theorem relativeAssassin_subset_associatedPoints_tensor_pullback
   subst y
   exact (mem_associatedPoints_tensor_criterion f F G _ rfl hF x).1 ⟨hsG, hy⟩
 
-/-- **Stacks Project, Tag 05DB, equality.** Over a locally Noetherian base, the
-associated points of the tensor product are exactly the images of the
-associated points of `F` on fibres over associated points of `G`. -/
+/-- Let `F` be flat over a locally Noetherian scheme `S`. The associated points of `F ⊗ f^* G` are
+those of the restrictions of `F` to the fibers over the associated points of `G`. -/
 @[stacks 05DB "equality for a locally Noetherian base",
   ega "IV 3.3.1" "equality (Noetherian)",
   ega "IV 3.3.6" "one factor = base"]
@@ -532,7 +451,7 @@ theorem associatedPoints_tensor_pullback_eq_relativeAssassin
         f.fiberι s ''
           DCAG.Divisors.associatedPoints
             ((Scheme.Modules.pullback (f.fiberι s)).obj F) := by
-  refine Set.Subset.antisymm (fun x hx => ?_)
+  refine Set.Subset.antisymm (fun x hx ↦ ?_)
     (relativeAssassin_subset_associatedPoints_tensor_pullback f F G hF)
   obtain ⟨hG, hXx⟩ :=
     (mem_associatedPoints_tensor_criterion f F G _ rfl hF x).2 inferInstance hx

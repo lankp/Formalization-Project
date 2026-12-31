@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/CompositionOfRightDerivedFunctors.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -14,45 +14,32 @@ public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
 public import Preliminaries.DerivedCategories.DefinedAt
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorPlusResolution
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Composition of right derived functors
+# The right derived functor of a composition
 
-Let `F : 𝒜 ⥤ ℬ` and `G : ℬ ⥤ 𝒞` be additive functors between abelian categories, with `𝒜` and
-`ℬ` having enough injectives, so that the right derived functors `RF : D⁺(𝒜) ⥤ D⁺(ℬ)`,
-`RG : D⁺(ℬ) ⥤ D⁺(𝒞)` and `R(G ∘ F) : D⁺(𝒜) ⥤ D⁺(𝒞)` are everywhere defined. As `R(G ∘ F)` is
-the right derived functor of `K⁺(𝒜) ⥤ D⁺(𝒞)` along the localization `Qh : K⁺(𝒜) ⥤ D⁺(𝒜)` at
-the quasi-isomorphisms, there is exactly one transformation
-
-`t : R(G ∘ F) ⟶ RG ∘ RF`
-
-whose composite with the unit of `R(G ∘ F)` is the transformation
-`G(F(K)) ⟶ RG(F(K)) ⟶ RG(RF(K))` assembled from the units of `RG` and of `RF`; it is the
-canonical map of [Stacks, Tag 05T2], and it need not be an isomorphism. It is one precisely when
-`F` carries the injective objects of `𝒜` to objects that are right acyclic for `G`.
+Let `F : 𝒜 ⥤ ℬ` and `G : ℬ ⥤ 𝒞` be additive functors of abelian categories, `𝒜` and `ℬ` with enough
+injectives.  The canonical map `R(G ∘ F) ⟶ RG ∘ RF` of functors on `D⁺(𝒜)` is an isomorphism if and
+only if `F` carries injective objects to right acyclic objects for `G`.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.rightComparisonUnit`: the transformation
-  `G(F(K)) ⟶ RG(F(K)) ⟶ RG(RF(K))` of functors `K⁺(𝒜) ⥤ D⁺(𝒞)` through which the canonical
-  map `t` factors.
+* `CategoryTheory.Functor.rightComparisonUnit`: the map `G(F(K)) ⟶ RG(F(K)) ⟶ RG(RF(K))`.
 
 ## Main results
 
-* `CategoryTheory.Functor.isIso_iff_rightAcyclic_obj_injective`: the canonical transformation
-  `t : R(G ∘ F) ⟶ RG ∘ RF`, characterised by that factorization through the unit of
-  `R(G ∘ F)`, is an isomorphism if and only if `F(I)` is right acyclic for `G` for every
-  injective object `I` of `𝒜`.
-* `CategoryTheory.Functor.isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic`: Leray's
-  acyclicity lemma, that a bounded below complex of objects right acyclic for `G` computes `RG`.
+* `CategoryTheory.Functor.isIso_iff_rightAcyclic_obj_injective`: Stacks 015M.
+* `CategoryTheory.Functor.isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic`: Leray's acyclicity
+  lemma.
 
 ## References
 
-* [Stacks, Tag 015M]
-* [Stacks, Tag 015E], Leray's acyclicity lemma
-* [Stacks, Tag 0157], right acyclic objects
-* [Stacks, Tag 05T2], the comparison transformation
+* [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
+* [Stacks Project, Tag 015E](https://stacks.math.columbia.edu/tag/015E)
+* [Stacks Project, Tag 0157](https://stacks.math.columbia.edu/tag/0157)
+* [Stacks Project, Tag 05T2](https://stacks.math.columbia.edu/tag/05T2)
 -/
 
 @[expose] public section
@@ -90,22 +77,15 @@ end
 omit [HasDerivedCategory.{w} C] in
 /-- Every term of the single complex on an injective object is injective. -/
 private lemma injective_single_obj_as_X (n : ℤ) (I : C) [Injective I] (m : ℤ) :
-    Injective (((HomotopyCategory.Plus.singleFunctor C n).obj I).obj.as.X m) := by
-  rcases eq_or_ne m n with rfl | hm
-  · exact Injective.of_iso
-      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) m I).symm inferInstance
-  · exact Injective.of_iso
-      (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) n I m hm).isoZero.symm
-      inferInstance
+    Injective (((HomotopyCategory.Plus.singleFunctor C n).obj I).obj.as.X m) :=
+  inferInstanceAs (Injective (((HomologicalComplex.single C (ComplexShape.up ℤ) n).obj I).X m))
 
 section
 
 variable {H : Type*} [Category* H] [EnoughInjectives C]
 
-/-- A transformation `t : RΨ ⟶ R` out of a right derived functor of `Ψ : K⁺(𝒜) ⥤ ℋ` along the
-localization `Qh : K⁺(𝒜) ⥤ D⁺(𝒜)` at the quasi-isomorphisms is invertible if and only if the
-transformation `β : Ψ ⟶ Qh ⋙ R` it is factored from by the unit `α` of `RΨ` is invertible at
-every bounded below complex of injective objects of `𝒜`. -/
+/-- A map `t : RΨ ⟶ R` out of a right derived functor of `Ψ : K⁺(𝒜) ⥤ ℋ` is an isomorphism if and
+only if the induced map `Ψ ⟶ Qh ⋙ R` is one at every bounded below complex of injective objects. -/
 private theorem isIso_iff_forall_isIso_app {Ψ : HomotopyCategory.Plus C ⥤ H}
     {RΨ R : DerivedCategory.Plus C ⥤ H} (α : Ψ ⟶ DerivedCategory.Plus.Qh ⋙ RΨ)
     [RΨ.IsRightDerivedFunctor α (HomotopyCategory.Plus.quasiIso C)]
@@ -113,7 +93,7 @@ private theorem isIso_iff_forall_isIso_app {Ψ : HomotopyCategory.Plus C ⥤ H}
     (ht : α ≫ Functor.whiskerLeft DerivedCategory.Plus.Qh t = β) :
     IsIso t ↔ ∀ K : HomotopyCategory.Plus C,
       (∀ n : ℤ, Injective (K.obj.as.X n)) → IsIso (β.app K) := by
-  refine ⟨fun _ K hK => ?_, fun h => ?_⟩
+  refine ⟨fun _ K hK ↦ ?_, fun h ↦ ?_⟩
   · rw [← ht, NatTrans.comp_app, Functor.whiskerLeft_app]
     infer_instance
   · rw [show t = RΨ.rightDerivedDesc α (HomotopyCategory.Plus.quasiIso C) R β from
@@ -121,38 +101,17 @@ private theorem isIso_iff_forall_isIso_app {Ψ : HomotopyCategory.Plus C ⥤ H}
           (by rw [ht, Functor.rightDerived_fac]),
       ← Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc,
       (HomotopyCategory.Plus.localizerMorphism_derives Ψ).isRightDerivedFunctor_iff_isIso β]
-    exact fun X => h _ fun n => inferInstance
+    exact fun X ↦ h _ fun n ↦ inferInstance
 
 end
 
-/-- The unit of `RG` (Mathlib's `rightDerivedFunctorPlusUnith`, whose definition is not exposed)
-is invertible at `K` exactly when the unit of `Functor.totalRightDerived` is: both are units of
-right derived functors of the same functor. -/
-private lemma isIso_rightDerivedFunctorPlusUnith_app_iff (G : D ⥤ E) [G.Additive]
-    [EnoughInjectives D] (K : HomotopyCategory.Plus D) :
-    IsIso (G.rightDerivedFunctorPlusUnith.app K) ↔
-      IsIso (((G.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-        DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso D)).app K) := by
-  have : IsIso (G.rightDerivedFunctorPlus.rightDerivedDesc G.rightDerivedFunctorPlusUnith
-      (HomotopyCategory.Plus.quasiIso D) _
-      ((G.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-        DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso D))) :=
-    (Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc _ _ _ _ _).1 inferInstance
-  rw [← Functor.rightDerived_fac_app G.rightDerivedFunctorPlus G.rightDerivedFunctorPlusUnith
-    (HomotopyCategory.Plus.quasiIso D) _
-    ((G.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-      DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso D)) K]
-  exact (isIso_comp_right_iff _ _).symm
-
-/-- Leray's acyclicity lemma: if every term of a bounded below complex `K` of objects of `ℬ` is
-right acyclic for the additive functor `G`, then `K` computes `RG`, i.e. the canonical map
-`G(K) ⟶ RG(K)` is an isomorphism. -/
-@[sga "4 V 0.4" "more general", sga "4 XVII 1.2.7" "Adaptation clause for RF"]
-public theorem isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic (G : D ⥤ E) [G.Additive]
+/-- **Leray's acyclicity lemma.** A bounded below complex `K` of right acyclic objects for `G`
+computes `RG`: the map `G(K) ⟶ RG(K)` is an isomorphism. -/
+theorem isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic (G : D ⥤ E) [G.Additive]
     [EnoughInjectives D] (K : HomotopyCategory.Plus D)
     (hK : ∀ n : ℤ, G.rightAcyclic (K.obj.as.X n)) :
     IsIso (G.rightDerivedFunctorPlusUnith.app K) := by
-  rw [isIso_rightDerivedFunctorPlusUnith_app_iff]
+  rw [G.isIso_rightDerivedFunctorPlusUnith_app_iff]
   exact Functor.isIso_totalRightDerivedUnit_app_of_rightAcyclic G K.obj.as
     ((HomotopyCategory.plus_quotient_obj_iff K.obj.as).1 K.2) hK
 
@@ -162,13 +121,11 @@ private lemma rightAcyclic_iff_isIso_rightDerivedFunctorPlusUnit_app (G : D ⥤ 
     [EnoughInjectives D] (A : D) :
     G.rightAcyclic A ↔ IsIso (G.rightDerivedFunctorPlusUnith.app
       ((HomotopyCategory.Plus.singleFunctor D 0).obj A)) := by
-  rw [isIso_rightDerivedFunctorPlusUnith_app_iff]
+  rw [G.isIso_rightDerivedFunctorPlusUnith_app_iff]
   rfl
 
-/-- The comparison transformation `G(F(K)) ⟶ RG(F(K)) ⟶ RG(RF(K))` of functors
-`K⁺(𝒜) ⥤ D⁺(𝒞)`, assembled from the units of `RG` and of `RF`, preceded by the identification of
-the functor induced by `G ∘ F` on `K⁺` with the composite of those induced by `F` and `G`. -/
-public noncomputable def rightComparisonUnit (F : C ⥤ D) (G : D ⥤ E)
+/-- The map `G(F(K)) ⟶ RG(F(K)) ⟶ RG(RF(K))` of functors `K⁺(𝒜) ⥤ D⁺(𝒞)`. -/
+noncomputable def rightComparisonUnit (F : C ⥤ D) (G : D ⥤ E)
     [F.Additive] [G.Additive] [EnoughInjectives C] [EnoughInjectives D] :
     (F ⋙ G).mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ⟶
       DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus :=
@@ -178,7 +135,7 @@ public noncomputable def rightComparisonUnit (F : C ⥤ D) (G : D ⥤ E)
     Functor.whiskerRight F.rightDerivedFunctorPlusUnith G.rightDerivedFunctorPlus
 
 /-- The component of the comparison transformation at a bounded below complex `K`. -/
-public lemma rightComparisonUnit_app (F : C ⥤ D) (G : D ⥤ E)
+lemma rightComparisonUnit_app (F : C ⥤ D) (G : D ⥤ E)
     [F.Additive] [G.Additive] [EnoughInjectives C] [EnoughInjectives D]
     (K : HomotopyCategory.Plus C) :
     (rightComparisonUnit F G).app K =
@@ -208,14 +165,12 @@ private theorem isIso_app_singleFunctor_obj_iff_rightAcyclic (F : C ⥤ D) (G : 
       (mapHomotopyCategoryPlusObjSingleIso F 0 I),
     rightAcyclic_iff_isIso_rightDerivedFunctorPlusUnit_app]
 
-/-- Let `F : 𝒜 ⥤ ℬ` and `G : ℬ ⥤ 𝒞` be additive functors between abelian categories, with `𝒜`
-and `ℬ` having enough injectives. The canonical transformation `t : R(G ∘ F) ⟶ RG ∘ RF` of
-functors `D⁺(𝒜) ⥤ D⁺(𝒞)`, namely the unique one whose composite with the unit of `R(G ∘ F)` is
-the transformation `G(F(K)) ⟶ RG(F(K)) ⟶ RG(RF(K))` built from the units of `RG` and of `RF`
-(the hypothesis `ht`), is an isomorphism if and only if `F(I)` is right acyclic for `G` for every
-injective object `I` of `𝒜`. -/
-@[stacks 015M, sga "4½ Etat_0 4.3.1" "enough injectives"]
-public theorem isIso_iff_rightAcyclic_obj_injective (F : C ⥤ D) (G : D ⥤ E)
+/-- **Stacks 015M.** Let `F : 𝒜 ⥤ ℬ` and `G : ℬ ⥤ 𝒞` be additive functors of abelian categories, `𝒜`
+and `ℬ` with enough injectives. The canonical map `t : R(G ∘ F) ⟶ RG ∘ RF` of functors on `D⁺(𝒜)`,
+which is the one that carries the unit of `R(G ∘ F)` to `G(F(K)) ⟶ RG(F(K)) ⟶ RG(RF(K))`, is an
+isomorphism if and only if `F(I)` is right acyclic for `G` for every injective object `I`. -/
+@[stacks 015M]
+theorem isIso_iff_rightAcyclic_obj_injective (F : C ⥤ D) (G : D ⥤ E)
     [F.Additive] [G.Additive] [EnoughInjectives C] [EnoughInjectives D]
     (t : (F ⋙ G).rightDerivedFunctorPlus ⟶
       F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus)

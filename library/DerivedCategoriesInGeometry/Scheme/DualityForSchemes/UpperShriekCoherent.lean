@@ -2,52 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/UpperShriekCoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.Cohomology.Coherent.FiniteTilde
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexCoverCriterion
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekStructureSheafCharts
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.SeparatedFiniteTypeProper
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.CompactificationMap
-public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.CompositionMonoidal
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekStructureSheafCharts
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.Bounded
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Divisors.Meromorphic.TorsionSections
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 
 /-!
-# The upper shriek functor preserves bounded below complexes with coherent cohomology
+# The upper shriek functor and coherent cohomology
 
-Let `S` be a Noetherian scheme and `f : X ⟶ Y` a morphism of `FTS S`, with `f^!` computed at any
-compactification. Then `f^!` maps `D⁺_Coh(𝒪_Y)` into `D⁺_Coh(𝒪_X)`: this is [Stacks, Tag 0AU1].
-
-The source factors `f` on affine charts as a closed immersion into affine space and uses
-[Stacks, Tag 0AA1], [Stacks, Tag 0A79] and [Stacks, Tag 0A7J]. Here the same affine input is read
-through the chart description of `f^!` ([Stacks, Tag 0BV2]): on affine charts `f^!E` is the
-associated sheaf of the algebraic upper shriek of a model of `E`, the model lies in
-`D⁺_Coh` of the chart ring, and the algebraic upper shriek preserves `D⁺_Coh`
-([Stacks, Tag 0BZK] (1)). Boundedness below of `f^!E` holds for any `E ∈ D⁺_QCoh`
-(`DCAG.Duality.isBoundedBelow_upperShriek_obj`).
+Let `S` be a Noetherian scheme and `f : X ⟶ Y` a morphism of `FTS S`.  Then `f^!` maps
+`D⁺_Coh(𝒪_Y)` into `D⁺_Coh(𝒪_X)`, for every compactification of `f`.
 
 ## Main results
 
-* `DCAG.Duality.finite_homology_of_tildeModel` and
-  `DCAG.Duality.isZero_homology_of_tildeModel` — a model over an affine open of a complex with
-  cohomology of finite type, resp. vanishing in a degree, has finite, resp. vanishing, cohomology
-  in that degree.
-* `DCAG.Duality.isCoherent_homology_of_finiteTildeModels` — a complex which near every point is
-  the associated sheaf of a complex with finite cohomology has coherent cohomology.
-* `DCAG.Duality.derivedCategoryBPlus_upperShriek` — [Stacks, Tag 0AU1].
+* `DCAG.Duality.finite_homology_of_tildeModel`: if `ω` gives `K` on an affine open and `H^i(K)` is
+  of finite type, then `H^i(ω)` is finite.
+* `DCAG.Duality.isCoherent_homology_of_finiteTildeModels`: complexes given on affine opens by
+  complexes with finite cohomology have coherent cohomology.
+* `DCAG.Duality.derivedCategoryBPlus_upperShriek`: the statement for `f^!`, [Stacks, Tag 0AU1].
 
 ## References
 
-* [Stacks Project, Tag 0AU1](https://stacks.math.columbia.edu/tag/0AU1)
-* [Stacks Project, Tag 0BV2](https://stacks.math.columbia.edu/tag/0BV2)
-* [Stacks Project, Tag 0BZK](https://stacks.math.columbia.edu/tag/0BZK)
+* [Stacks Project, Tag 01PB](https://stacks.math.columbia.edu/tag/01PB)
 * [Stacks Project, Tag 01XZ](https://stacks.math.columbia.edu/tag/01XZ)
+* [Stacks Project, Tag 0AU1](https://stacks.math.columbia.edu/tag/0AU1)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- The locally small derived categories, which are not global instances.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -62,7 +57,7 @@ universe u w w'
 
 namespace DCAG.Duality
 
-/-! ### The cohomology of a model over an affine open -/
+/-! ### Complexes given on an affine open by complexes of modules -/
 
 section TildeModel
 
@@ -70,8 +65,7 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules] {K : DerivedCategor
   {U : X.Opens} {hU : IsAffineOpen U} [HasDerivedCategory.{w'} U.toScheme.Modules]
   {ω : DerivedCategory.{u + 1, u, u + 1} (ModuleCat.{u} Γ(X, U))}
 
-/-- If `K|_U` is the associated sheaf of `ω`, transported to `U`, then `H^i(K)|_U` is the
-associated sheaf of `H^i(ω)`, transported to `U`; any model of `D(𝒪_U)` may be used. -/
+/-- If the complex `ω` over `Γ(X, U)` gives `K` on `U`, then `H^i(ω)` gives `H^i(K)` on `U`. -/
 def homologyRestrictIsoRestrictTilde
     (e : (Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj K ≅
       (tilde.functor Γ(X, U) ⋙
@@ -85,8 +79,8 @@ def homologyRestrictIsoRestrictTilde
     (Dualizing.mapDerivedCategoryHomologyIso
       (tilde.functor Γ(X, U) ⋙ Scheme.Modules.restrictFunctor hU.isoSpec.hom) i).app ω
 
-/-- The associated sheaf of the cohomology of a model of `K` over `U` is the cohomology of `K`,
-restricted to `U` and transported to `Spec Γ(X, U)`. -/
+/-- If the complex `ω` over `Γ(X, U)` gives `K` on `U`, then the sheaf of `H^i(ω)` on `Spec Γ(X,
+U)` is the restriction of `H^i(K)`. -/
 def tildeHomologyIsoOfTildeModel
     (e : (Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj K ≅
       (tilde.functor Γ(X, U) ⋙
@@ -101,9 +95,8 @@ def tildeHomologyIsoOfTildeModel
     (Scheme.Modules.restrictFunctor hU.isoSpec.inv).mapIso
       (homologyRestrictIsoRestrictTilde e i).symm
 
-/-- **A model of a complex whose cohomology is of finite type has finite cohomology.** If `K|_U`
-is the associated sheaf of `ω` and `H^i(K)` is of finite type, then `H^i(ω)` is a finite
-`Γ(X, U)`-module ([Stacks, Tag 01PB]). -/
+/-- Let the complex `ω` over `Γ(X, U)` give `K` on `U`.  If `H^i(K)` is of finite type, then
+`H^i(ω)` is a finite `Γ(X, U)`-module ([Stacks, Tag 01PB]). -/
 theorem finite_homology_of_tildeModel
     (he : Nonempty ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj K ≅
       (tilde.functor Γ(X, U) ⋙
@@ -119,8 +112,7 @@ theorem finite_homology_of_tildeModel
     DCAG.SheafOfModules.isFiniteType_of_iso.{u} (tildeHomologyIsoOfTildeModel he.some i).symm
   exact (AlgebraicGeometry.tilde_isFiniteType_iff _).mp this
 
-/-- **A model of a complex vanishing in degree `i` vanishes in degree `i`**: `tilde` reflects
-zero objects, being faithful. -/
+/-- Let the complex `ω` over `Γ(X, U)` give `K` on `U`.  If `H^i(K) = 0`, then `H^i(ω) = 0`. -/
 theorem isZero_homology_of_tildeModel
     (he : Nonempty ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj K ≅
       (tilde.functor Γ(X, U) ⋙
@@ -136,11 +128,10 @@ theorem isZero_homology_of_tildeModel
 
 end TildeModel
 
-/-! ### Globalisation -/
+/-! ### Coherent cohomology -/
 
-/-- **The cohomology sheaves of a complex with finite tilde models are coherent.** If around
-every point `K` is, on an affine open, the associated sheaf of a complex with finite cohomology,
-then the cohomology sheaves of `K` are coherent ([Stacks, Tag 01XZ]). -/
+/-- If around every point `K` is given, on an affine open, by a complex of modules with finite
+cohomology, then the cohomology sheaves of `K` are coherent ([Stacks, Tag 01XZ]). -/
 theorem isCoherent_homology_of_finiteTildeModels {X : Scheme.{u}} [IsLocallyNoetherian X]
     [HasDerivedCategory.{w} X.Modules] {K : DerivedCategory X.Modules}
     (h : ∀ x : X, ∃ (U : X.Opens) (hU : IsAffineOpen U), x ∈ U ∧
@@ -155,23 +146,23 @@ theorem isCoherent_homology_of_finiteTildeModels {X : Scheme.{u}} [IsLocallyNoet
   choose U hU hxU ω hω he using h
   set F := (DerivedCategory.homologyFunctor X.Modules i).obj K
   have hcov : IsOpenCover U := by
-    refine SetLike.ext fun x => ⟨fun _ => trivial, fun _ => ?_⟩
+    refine SetLike.ext fun x ↦ ⟨fun _ ↦ trivial, fun _ ↦ ?_⟩
     simpa only [Opens.mem_iSup] using ⟨x, hxU x⟩
-  have hfin : ∀ x : X, IsFiniteTildeOn F (U x) (hU x) := fun x =>
+  have hfin : ∀ x : X, IsFiniteTildeOn F (U x) (hU x) := fun x ↦
     isFiniteTildeOn_homology_of_tildeModel i (hω x i) (he x)
   have _ : F.IsQuasicoherent := isQuasicoherent_of_cover_isFiniteTildeOn F U hcov hU hfin
   have _ : F.IsFiniteType := isFiniteType_of_cover_isFiniteTildeOn F U hcov hU hfin
-  exact isCoherent_of_isQuasicoherent_of_isFiniteType F
+  exact DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isQuasicoherent_of_isFiniteType F
 
-/-! ### Tag 0AU1 -/
+/-! ### The upper shriek functor -/
 
 open ChartCompactification _root_.DCAG.Duality.ProjectiveSpace
   _root_.AlgebraicGeometry.ProjectiveSpace DCAG.AlgebraicGeometry.ProjPolyChart
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- A point of `X` has affine charts `x ∈ U ≤ f⁻¹V` with `E|_V` the associated sheaf of a complex
-`ω` with finite cohomology, when `E` has coherent cohomology. -/
+/-- Let `E` on `Y` have coherent cohomology.  Every point `x` of `X` has affine opens `U` and `V`
+with `x ∈ U ⊆ f⁻¹(V)` such that `E` is given on `V` by a complex with finite cohomology. -/
 private theorem exists_chart_finiteTildeModel
     {S : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S] {X Y : FTS S} (f : X ⟶ Y)
     (E : quasiCoherentDerivedCategory Y.left)
@@ -194,15 +185,14 @@ private theorem exists_chart_finiteTildeModel
   have : IsNoetherianRing Γ(Y.left, V) := IsLocallyNoetherian.component_noetherian ⟨V, hV⟩
   let := HasDerivedCategory.standard V.toScheme.Modules
   obtain ⟨ω, hω⟩ := exists_nonempty_iso_tilde_of_isQuasicoherent hV E.property
-  refine ⟨V, hV, U, hU, hxU, hUV, ω, hω, fun n => ?_⟩
+  refine ⟨V, hV, U, hU, hxU, hUV, ω, hω, fun n ↦ ?_⟩
   have := hE n
   have := (DCAG.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent
     ((DerivedCategory.homologyFunctor Y.left.Modules n).obj E.obj)).2
   exact finite_homology_of_tildeModel hω n
 
-/-- **Stacks Project, Tag 0AU1 (Lemma 48.17.6).** In Situation 48.16.1 let `f : X ⟶ Y` be a
-morphism of `FTS S`. Then `f^!` maps `D⁺_Coh(𝒪_Y)` into `D⁺_Coh(𝒪_X)`. Here `f^!` is computed at
-an arbitrary compactification `j`. -/
+/-- **Stacks Project, Tag 0AU1.** Let `S` be Noetherian and `f : X ⟶ Y` a morphism of `FTS S`.
+Then `f^!` maps `D⁺_Coh(𝒪_Y)` into `D⁺_Coh(𝒪_X)`, for every compactification of `f`. -/
 @[stacks 0AU1]
 theorem derivedCategoryBPlus_upperShriek
     {S : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S] {X Y : FTS S} (f : X ⟶ Y)
@@ -213,15 +203,15 @@ theorem derivedCategoryBPlus_upperShriek
       (fun M : X.left.Modules ↦ _root_.SheafOfModules.IsCoherent M)
       ((schemeShriek f j).obj E).obj := by
   have hcharts : UpperShriekCharts f j E := upperShriekCharts f j E hE.1
-  refine ⟨isBoundedBelow_upperShriek_obj f j E hE.1, fun i => ?_⟩
-  refine isCoherent_homology_of_finiteTildeModels (fun x => ?_) i
+  refine ⟨isBoundedBelow_upperShriek_obj f j E hE.1, fun i ↦ ?_⟩
+  refine isCoherent_homology_of_finiteTildeModels (fun x ↦ ?_) i
   obtain ⟨V, hV, U, hU, hxU, hUV, ω, hω, hωfin⟩ := exists_chart_finiteTildeModel f E hE.2 x
   have : IsNoetherianRing Γ(Y.left, V) := IsLocallyNoetherian.component_noetherian ⟨V, hV⟩
   have : IsNoetherianRing Γ(X.left, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   let := HasDerivedCategory.standard V.toScheme.Modules
   have hωbb : DerivedCategoryB.IsBoundedBelow ω :=
     let ⟨n₀, hn₀⟩ := hE.1
-    ⟨n₀, fun n hn => isZero_homology_of_tildeModel hω n (hn₀ n hn)⟩
+    ⟨n₀, fun n hn ↦ isZero_homology_of_tildeModel hω n (hn₀ n hn)⟩
   obtain ⟨p⟩ := Dualizing.nonempty_polynomialPresentation _ (f.left.finiteType_appLE hV hU hUV)
   exact ⟨U, hU, hxU, p.upperShriekFunctor.{u, u}.obj ω,
     (Dualizing.PolynomialPresentation.upperShriekFunctor_derivedCategoryBPlus p

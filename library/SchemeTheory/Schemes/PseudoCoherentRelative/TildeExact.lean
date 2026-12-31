@@ -2,77 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherentRelative/TildeExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
 public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-public import Mathlib.CategoryTheory.Preadditive.LeftExact
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.Algebra.Module.LocalizedModule.Exact
+public import Mathlib.AlgebraicGeometry.Modules.Tilde
+public import Mathlib.CategoryTheory.Preadditive.LeftExact
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
-public import SchemeTheory.Schemes.IdealSheafAffine
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Schemes.IdealSheafAffine
 public import SchemeTheory.Schemes.Modules.TildeExactness
 
 /-!
 # The functor `M ↦ M^~` on an affine scheme is exact
 
-Let `R` be a commutative ring. Mathlib's `AlgebraicGeometry.tilde.functor R` sends an `R`-module
-`M` to the quasi-coherent `𝒪_{Spec R}`-module `M^~`. It is a left adjoint, so it preserves
-colimits; this file shows that it also preserves kernels, hence is exact.
-
-The proof is the usual one. Over a standard open `D(g)` the sections of `M^~` are the localization
-`M_g`, by the instance `IsLocalizedModule.Away g (tilde.toOpen M (D g)).hom` that Mathlib provides,
-and localization of modules is exact. Therefore the canonical comparison
-`(ker f)^~ ⟶ ker (f^~)` is an isomorphism on sections over every standard open, and the standard
-opens form a basis of `Spec R`, so it is an isomorphism.
+Let `R` be a commutative ring.  The functor `AlgebraicGeometry.tilde.functor R` is a left adjoint,
+so it preserves colimits.  It preserves kernels as well, since the sections of `M^~` over `D(g)` are
+the localization `M_g`.
 
 ## Main results
 
-* `DCAG.AffineTilde.tilde_map_app_basicOpen` identifies the map induced by `tilde.map f` on
-  sections over `D(g)` with the localization `IsLocalizedModule.map` of `f`.
-* `DCAG.AffineTilde.exact_tilde_map_app_basicOpen`: sections over `D(g)` carry an exact
-  sequence of `R`-modules to an exact sequence.
-* `DCAG.AffineTilde.isLocalizing_of_bijective_apps`: `AlgebraicGeometry.IsLocalizing` is
-  carried along a morphism that is merely bijective on the sections it mentions.
-* `DCAG.AffineTilde.isIso_kernelComparison_tildeFunctor`: the comparison
-  `(ker f)^~ ⟶ ker (f^~)` is an isomorphism.
-* `DCAG.AffineTilde.preservesFiniteColimits_tildeFunctor`: `tilde.functor R` preserves finite
-  colimits. Finite limits are `AlgebraicGeometry.tilde.preservesFiniteLimits`.
-* `DCAG.AffineTilde.tildeFunctor_preservesHomology`: `tilde.functor R` preserves homology, i.e.
-  it is an exact functor.
-* `DCAG.AffineTilde.isQuasicoherent_kernel`: the kernel of a morphism of quasi-coherent
-  modules on an affine scheme is quasi-coherent, the kernel half of Stacks 01IC.
+* `DCAG.AffineTilde.tildeFunctor_preservesHomology`: `M ↦ M^~` is exact.
+* `DCAG.AffineTilde.isIso_kernelComparison_tildeFunctor`: `(ker f)^~ ⟶ ker (f^~)` is an isomorphism.
+* `DCAG.AffineTilde.tilde_map_app_basicOpen`: on `D(g)` the map `f^~` is the localization of `f`.
+* `DCAG.AffineTilde.isQuasicoherent_kernel`: on an affine scheme the kernel of a morphism of
+  quasi-coherent modules is quasi-coherent.
 
 ## Implementation notes
 
-Mathlib computes the sections of a sheaf of modules in two interchangeable ways: as
-`SheafOfModules.evaluation`, which is where the `PreservesFiniteLimits` instance lives, and as
-the sections of `AlgebraicGeometry.modulesSpecToSheaf`, which is where the `tilde` API lives.
-`DCAG.AffineTilde.evaluation_map_eq` records that the two agree on the nose, so both APIs can
-be used on the same morphism.
-
-The passage from "isomorphism on standard opens" to "isomorphism" does *not* go through
-`TopCat.Sheaf.isIso_iff_isIso_basis` directly: applying that lemma with
-`B := PrimeSpectrum.basicOpen` has to unify `Opens (PrimeSpectrum.Top R)` with
-`Opens ↥(Spec R).toPresheafedSpace`, and that unification does not terminate inside the
-heartbeat limit. It goes instead through `AlgebraicGeometry.isLocalizing_of_isIso_app_top`,
-which performs the same reduction inside Mathlib, where it is already compiled. That lemma
-needs `AlgebraicGeometry.IsLocalizing` for *both* sheaves, which is why
-`DCAG.AffineTilde.isLocalizing_kernel_tilde` is proved first; `⊤ = D(1)`
-(`PrimeSpectrum.basicOpen_one`) supplies the top-section hypothesis from the standard-open one.
-
-The sections functor is introduced as a `private abbrev`, and the `Additive` and
-`PreservesFiniteLimits` instances for it are restated explicitly: instance search does not see
-through the abbreviation to Mathlib's instances for `SheafOfModules.evaluation`. Binding it with
-`set` instead is worse — that defeats instance search altogether.
+`TopCat.Sheaf.isIso_iff_isIso_basis` does not unify with the basic opens of a spectrum in reasonable
+time.  `AlgebraicGeometry.isLocalizing_of_isIso_app_top` is used instead.
 
 ## References
 
+* [Stacks Project, Tag 01HV](https://stacks.math.columbia.edu/tag/01HV)
 * [Stacks Project, Tag 01IC](https://stacks.math.columbia.edu/tag/01IC)
 * [Stacks Project, Tag 08E7](https://stacks.math.columbia.edu/tag/08E7)
 -/
@@ -120,23 +89,20 @@ theorem exact_tilde_map_app_basicOpen {K M N : ModuleCat.{u} R} (i : K ⟶ M) (f
   exact IsLocalizedModule.map_exact (Submonoid.powers g) (tilde.toOpen K (basicOpen g)).hom
     (tilde.toOpen M (basicOpen g)).hom (tilde.toOpen N (basicOpen g)).hom i.hom f.hom h
 
-/-- Sections over the standard open `D(g)`, as a functor to modules over the ring of sections
-on `D(g)`. This is the form of the sections functor that carries Mathlib's
-`PreservesFiniteLimits` instance. -/
+/-- Sections over the standard open `D(g)`, as a functor to modules over the ring of sections. -/
 private abbrev sectionsOver (g : R) : (Spec R).Modules ⥤ ModuleCat Γ(Spec R, basicOpen g) :=
   SheafOfModules.evaluation (Spec R).ringCatSheaf (op (basicOpen g))
 
 /-- Taking sections is additive. -/
 private instance sectionsOver_additive (g : R) : (sectionsOver g).Additive :=
-  show (SheafOfModules.forget (Spec R).ringCatSheaf ⋙
-    PresheafOfModules.evaluation (Spec R).ringCatSheaf.obj (op (basicOpen g))).Additive from
-      inferInstance
+  inferInstanceAs (SheafOfModules.forget (Spec R).ringCatSheaf ⋙
+    PresheafOfModules.evaluation (Spec R).ringCatSheaf.obj (op (basicOpen g))).Additive
 
 /-- Taking sections over an open is left exact. -/
 private instance sectionsOver_preservesFiniteLimits (g : R) :
     PreservesFiniteLimits (sectionsOver g) :=
-  show PreservesFiniteLimits
-    (SheafOfModules.evaluation (Spec R).ringCatSheaf (op (basicOpen g))) from inferInstance
+  inferInstanceAs (PreservesFiniteLimits
+    (SheafOfModules.evaluation (Spec R).ringCatSheaf (op (basicOpen g))))
 
 /-- `exact_tilde_map_app_basicOpen`, transported to the sections functor `sectionsOver g`. -/
 private theorem sectionsOver_exact {K M N : ModuleCat.{u} R} (i : K ⟶ M) (f : M ⟶ N)
@@ -152,41 +118,33 @@ private theorem sectionsOver_injective {K M : ModuleCat.{u} R} (i : K ⟶ M)
     Function.Injective ⇑((sectionsOver g).map ((tilde.functor R).map i)) :=
   DCAG.ClosedImmersion.IdealSheafAffine.injective_tilde_map_app_basicOpen i h g
 
+/-- For an exact sequence `0 → K → M → N` of modules, a map `K ⟶ ker f` over `M` is an
+isomorphism. -/
+private theorem isIso_of_comp_kernel_ι {A : Type u} [Ring A] {K M N : ModuleCat.{u} A} {i : K ⟶ M}
+    {f : M ⟶ N} (hi : Function.Injective i) (h : Function.Exact i f) (a : K ⟶ kernel f)
+    (ha : a ≫ kernel.ι f = i) : IsIso a := by
+  have ha' (x : K) : kernel.ι f (a x) = i x := ConcreteCategory.congr_hom ha x
+  refine (ConcreteCategory.isIso_iff_bijective _).2 ⟨fun x y hxy ↦ hi ?_, fun y ↦ ?_⟩
+  · rw [← ha', ← ha', hxy]
+  · obtain ⟨x, hx⟩ := (h _).1 (show f (kernel.ι f y) = 0 by
+      simp)
+    exact ⟨x, (ModuleCat.mono_iff_injective (kernel.ι f)).1 inferInstance ((ha' x).trans hx)⟩
+
 /-- Over a standard open the comparison `(ker f)^~ ⟶ ker (f^~)` becomes an isomorphism of
 modules of sections. -/
 private theorem isIso_sectionsOver_kernelComparison {M N : ModuleCat.{u} R} (f : M ⟶ N) (g : R) :
     IsIso ((sectionsOver g).map (kernelComparison f (tilde.functor R))) := by
-  have hψι : ((sectionsOver g).map (kernelComparison f (tilde.functor R)) ≫
-        kernelComparison ((tilde.functor R).map f) (sectionsOver g)) ≫
-        kernel.ι ((sectionsOver g).map ((tilde.functor R).map f)) =
-      (sectionsOver g).map ((tilde.functor R).map (kernel.ι f)) := by
-    rw [Category.assoc, kernelComparison_comp_ι, ← Functor.map_comp, kernelComparison_comp_ι]
-  have hex := sectionsOver_exact (kernel.ι f) f
-    ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact
-      (ShortComplex.mk (kernel.ι f) f (kernel.condition f))).1
-      (ShortComplex.exact_kernel f)) g
-  have hinj := sectionsOver_injective (kernel.ι f)
-    ((ModuleCat.mono_iff_injective _).1 inferInstance) g
-  have hιinj : Function.Injective ⇑(kernel.ι ((sectionsOver g).map ((tilde.functor R).map f))) :=
-    (ModuleCat.mono_iff_injective _).1 inferInstance
-  have hψ : IsIso ((sectionsOver g).map (kernelComparison f (tilde.functor R)) ≫
+  have : IsIso ((sectionsOver g).map (kernelComparison f (tilde.functor R)) ≫
       kernelComparison ((tilde.functor R).map f) (sectionsOver g)) := by
-    refine (ConcreteCategory.isIso_iff_bijective _).2 ⟨?_, ?_⟩
-    · intro a b hab
-      refine hinj ?_
-      rw [← ConcreteCategory.congr_hom hψι a, ← ConcreteCategory.congr_hom hψι b]
-      simp only [ConcreteCategory.comp_apply, hab]
-    · intro y
-      have hy : (ConcreteCategory.hom ((sectionsOver g).map ((tilde.functor R).map f)))
-          (kernel.ι ((sectionsOver g).map ((tilde.functor R).map f)) y) = 0 := by
-        simpa using ConcreteCategory.congr_hom
-          (kernel.condition ((sectionsOver g).map ((tilde.functor R).map f))) y
-      obtain ⟨z, hz⟩ := (hex _).1 hy
-      refine ⟨z, hιinj ?_⟩
-      rw [← ConcreteCategory.comp_apply, hψι, hz]
-  exact @IsIso.of_isIso_comp_right _ _ _ _ _
-    ((sectionsOver g).map (kernelComparison f (tilde.functor R)))
-    (kernelComparison ((tilde.functor R).map f) (sectionsOver g)) inferInstance hψ
+    refine isIso_of_comp_kernel_ι
+      (sectionsOver_injective (kernel.ι f) ((ModuleCat.mono_iff_injective _).1 inferInstance) g)
+      (sectionsOver_exact (kernel.ι f) f
+        ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact
+          (ShortComplex.mk (kernel.ι f) f (kernel.condition f))).1 (ShortComplex.exact_kernel f)) g)
+      _ ?_
+    rw [Category.assoc, kernelComparison_comp_ι, ← Functor.map_comp, kernelComparison_comp_ι]
+  exact IsIso.of_isIso_comp_right _
+    (kernelComparison ((tilde.functor R).map f) (sectionsOver g))
 
 /-- The comparison `(ker f)^~ ⟶ ker (f^~)` is an isomorphism on sections over every standard
 open, in the form the basis criterion for sheaves asks for. -/
@@ -207,10 +165,8 @@ private theorem isIso_app_top_kernelComparison {M N : ModuleCat.{u} R} (f : M �
   have h1 := isIso_app_kernelComparison f (1 : R)
   rwa [basicOpen_one] at h1
 
-/-- A morphism of sheaves of `R`-modules on `Spec R` which is bijective on sections over `⊤`
-and over every standard open carries `AlgebraicGeometry.IsLocalizing` from its source to its
-target. This is `AlgebraicGeometry.isLocalizing_of_iso` with "isomorphism" relaxed to
-"bijective on the sections that `IsLocalizing` mentions". -/
+/-- If a morphism of sheaves of `R`-modules on `Spec R` is bijective on the sections over `⊤` and
+over every standard open, and its source is localizing, then so is its target. -/
 theorem isLocalizing_of_bijective_apps
     {M N : TopCat.Sheaf (ModuleCat.{u} R) (Spec R)} (φ : M ⟶ N)
     (htop : Function.Bijective (φ.hom.app (op ⊤)).hom)
@@ -257,19 +213,13 @@ theorem preservesLimit_parallelPair_tildeFunctor {M N : ModuleCat.{u} R} (f : M 
 theorem preservesFiniteColimits_tildeFunctor (R : CommRingCat.{u}) :
     PreservesFiniteColimits (tilde.functor R) := inferInstance
 
-/-- `M ↦ M^~` is an exact functor: being both left and right exact, it preserves homology.
-This is the exactness of `~` used in the proof of Stacks 01IC. -/
+/-- `M ↦ M^~` is an exact functor: it preserves homology. -/
 theorem tildeFunctor_preservesHomology (R : CommRingCat.{u}) :
     (tilde.functor R).PreservesHomology :=
   have := AlgebraicGeometry.tilde.preservesFiniteLimits R
   have := preservesFiniteColimits_tildeFunctor R
   inferInstance
 
-/-
-Stacks 01HV: `M ↦ M^~` is exact. Its left-adjoint instance gives right exactness; left exactness
-is `AlgebraicGeometry.tilde.preservesFiniteLimits`, and exactness in the form of preservation of
-homology is `DCAG.AffineTilde.tildeFunctor_preservesHomology`.
--/
 add_to_stacks 01HV "tilde_exact: left exactness"
   AlgebraicGeometry.tilde.preservesFiniteLimits
 add_to_stacks 01HV "tilde_exact: exactness as preservation of homology"
@@ -307,9 +257,7 @@ theorem preservesFiniteLimits_restrictFunctor {X Y : Scheme.{u}} (f : X ⟶ Y)
     preservesFiniteLimits_of_natIso e.symm
   exact preservesFiniteLimits_of_reflects_of_preserves _ (Scheme.Modules.toPresheaf X)
 
-/-- **Stacks Project, Tag 01IC (kernel).** The kernel of a morphism of quasi-coherent modules
-on an affine scheme is quasi-coherent. The cokernel half is
-`AlgebraicGeometry.Scheme.Modules.isQuasicoherent_cokernel`. -/
+/-- The kernel of a morphism of quasi-coherent modules on an affine scheme is quasi-coherent. -/
 @[stacks 01IC "kernel", ega "I 4.1.1" "affine, kernel"]
 instance isQuasicoherent_kernel {X : Scheme.{u}} [IsAffine X] {M N : X.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent] (f : M ⟶ N) : (kernel f).IsQuasicoherent := by
@@ -332,5 +280,3 @@ instance isQuasicoherent_kernel {X : Scheme.{u}} [IsAffine X] {M N : X.Modules}
     (eF.symm.trans ((Scheme.Modules.restrictFunctor X.isoSpec.hom).mapIso hker)).symm hG
 
 end DCAG.AffineTilde
-
-end

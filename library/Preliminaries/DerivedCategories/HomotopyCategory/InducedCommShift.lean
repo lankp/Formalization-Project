@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/HomotopyCategory/InducedCommShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,52 +11,20 @@ public import Preliminaries.Categories.Shift.DetectingCommShift
 public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
 
 /-!
-# Transformations induced on complexes commute with the shift
+# Transformations on homotopy categories and the shift
 
-An additive functor `F : 𝒜 ⥤ ℬ` of preadditive categories induces functors on cochain
-complexes, on the homotopy category and on the bounded below homotopy category, and an additive
-natural transformation `α : F ⟶ G` induces transformations between them. This file records that
-each of those induced transformations commutes with the shift by `ℤ`, together with the same
-statement for the two comparison isomorphisms `(𝟭 𝒜)_* ≅ 𝟭` and `F_* ⋙ G_* ≅ (F ⋙ G)_*`.
-
-Degreewise this is immediate: the shift of cochain complexes does not change the terms of a
-complex, so the commutation isomorphism of `F.mapHomologicalComplex` has identity components,
-and so does the transformation induced by `α`. The content is the transport of that statement
-along the quotient onto the homotopy category and along the inclusion of the bounded below
-subcategory, which is carried out with the two reduction lemmas of
-`Preliminaries.Categories.Shift.DetectingCommShift`: the quotient is essentially surjective and
-commutes with the shift, and the inclusion of the bounded below subcategory is faithful and
-commutes with the shift.
+An additive functor between preadditive categories induces functors on the homotopy category and on
+the bounded below homotopy category, and these commute with the shift. So do the transformations
+that a transformation of additive functors induces, and the isomorphisms for composites.
 
 ## Main results
 
-* `CategoryTheory.commShift_mapHomologicalComplex`,
-  `CategoryTheory.commShift_mapHomologicalComplexIdIso`,
-  `CategoryTheory.commShift_mapHomologicalComplexCompIso`: the degreewise statements.
-* `CategoryTheory.commShift_mapHomotopyCategory`: the transformation induced by `α` on homotopy
-  categories commutes with the shift.
+* `CategoryTheory.commShift_mapHomotopyCategory`: transformations on homotopy categories commute
+  with the shift.
 * `CategoryTheory.commShift_mapHomotopyCategoryCompIso` and
-  `CategoryTheory.commShift_mapHomotopyCategoryPlusCompIso`: the comparison
-  `F_* ⋙ G_* ≅ (F ⋙ G)_*` commutes with the shift, on homotopy categories and on bounded below
-  homotopy categories.
-
-## Implementation notes
-
-The comparison isomorphisms used to transport — `CategoryTheory.Functor.mapHomotopyCategoryFactors`
-and `CategoryTheory.ObjectProperty.liftCompιIso` — have identity components, which is why each
-transport step ends with the same two unitor equations rather than with a computation. They are
-discharged by `Category.id_comp` and `Category.comp_id` applied as a term rather than by `simp`:
-the object arguments of the two identities are produced by the comparison isomorphisms in a
-spelling which is only definitionally the source and target of the morphism between them, so the
-rewrite has nothing to match on. The same holds of `Functor.map_id` whiskered into such a chain,
-which is why it too is applied as a term, through `CategoryTheory.eq_whisker`.
-
-For the two comparison isomorphisms the transport is not a conjugation but an equality: the
-restriction of the comparison along the quotient, respectively its whiskering with the inclusion
-of the bounded below subcategory, is written out as an explicit composite of associators, of
-whiskerings of `mapHomotopyCategoryFactors` respectively `liftCompιIso`, and of the degreewise
-comparison — each factor shift-compatible for a reason of its own — and the two are then
-identified by `CategoryTheory.NatTrans.commShift_of_eq`.
+  `CategoryTheory.commShift_mapHomotopyCategoryPlusCompIso`: the isomorphisms `F_* ⋙ G_* ≅ H_*` that
+  an isomorphism `F ⋙ G ≅ H` induces on homotopy categories and on bounded below ones commute with
+  the shift.
 -/
 
 @[expose] public section
@@ -69,40 +38,8 @@ namespace CategoryTheory
 variable {A : Type u} [Category.{v} A] [Preadditive A] {B : Type u'} [Category.{v'} B]
   [Preadditive B] {E : Type u''} [Category.{v''} E] [Preadditive E]
 
-/-- **An additive natural transformation commutes with the shift degreewise**: the shift of
-cochain complexes leaves the terms of a complex unchanged, and both the transformation and the
-commutation isomorphism of `mapHomologicalComplex` are the identity in each degree. -/
-instance commShift_mapHomologicalComplex {F G : A ⥤ B} [F.Additive] [G.Additive] (α : F ⟶ G) :
-    NatTrans.CommShift (α.mapHomologicalComplex (ComplexShape.up ℤ)) ℤ := by
-  constructor
-  intro n
-  ext K i
-  simp [NatTrans.mapHomologicalComplex, CochainComplex.shiftFunctor_map_f']
-
-/-- **The comparison of the identity functor on complexes with the identity functor commutes
-with the shift**, both sides being the identity in each degree. -/
-instance commShift_mapHomologicalComplexIdIso :
-    NatTrans.CommShift (Functor.mapHomologicalComplexIdIso A (ComplexShape.up ℤ)).hom ℤ := by
-  constructor
-  intro n
-  ext K i
-  simp [CochainComplex.shiftFunctor_map_f']
-
-/-- **The comparison of a composite of functors on complexes with the functor induced by the
-composite commutes with the shift**, both sides being given in each degree by the component of
-the comparison of the underlying functors. -/
-instance commShift_mapHomologicalComplexCompIso {F : A ⥤ B} {G : B ⥤ E} {H : A ⥤ E}
-    (e : F ⋙ G ≅ H) [F.Additive] [G.Additive] [H.Additive] :
-    NatTrans.CommShift (Functor.mapHomologicalComplexCompIso e (ComplexShape.up ℤ)).hom ℤ := by
-  constructor
-  intro n
-  ext K i
-  simp [CochainComplex.shiftFunctor_map_f', Functor.commShiftIso_comp_hom_app]
-
-/-- **The transformation induced on homotopy categories by an additive natural transformation
-commutes with the shift.** The quotient onto the homotopy category is essentially surjective and
-commutes with the shift, so the equation may be tested on the image of a complex, where the
-transformation is the quotient of the degreewise one. -/
+/-- The transformation on homotopy categories that a transformation of additive functors induces
+commutes with the shift. -/
 instance commShift_mapHomotopyCategory {F G : A ⥤ B} [F.Additive] [G.Additive] (α : F ⟶ G) :
     NatTrans.CommShift (NatTrans.mapHomotopyCategory α (ComplexShape.up ℤ)) ℤ := by
   refine NatTrans.commShift_of_whiskerLeft
@@ -114,11 +51,8 @@ instance commShift_mapHomotopyCategory {F G : A ⥤ B} [F.Additive] [G.Additive]
   ext K
   exact ((Category.id_comp _).trans (Category.comp_id _)).symm
 
-/-- **The comparison of a composite of functors on homotopy categories with the functor induced
-by the composite commutes with the shift.** The quotient onto the homotopy category is
-essentially surjective and commutes with the shift, and after restriction along it the
-comparison is the degreewise one, transported across the two factorizations of the induced
-functors through the quotient. -/
+/-- The isomorphism `F_* ⋙ G_* ≅ H_*` on homotopy categories that `e : F ⋙ G ≅ H` induces commutes
+with the shift. -/
 instance commShift_mapHomotopyCategoryCompIso {F : A ⥤ B} {G : B ⥤ E} {H : A ⥤ E}
     (e : F ⋙ G ≅ H) [F.Additive] [G.Additive] [H.Additive] :
     NatTrans.CommShift (Functor.mapHomotopyCategoryCompIso e (ComplexShape.up ℤ)).hom ℤ := by
@@ -147,15 +81,12 @@ instance commShift_mapHomotopyCategoryCompIso {F : A ⥤ B} {G : B ⥤ E} {H : A
       ((Category.id_comp _).trans ((Category.id_comp _).trans ((Category.id_comp _).trans
         ((Category.id_comp _).trans (Category.comp_id _))))))).symm
 
-/-- **The comparison of a composite of functors on bounded below homotopy categories with the
-functor induced by the composite commutes with the shift.** The inclusion of the bounded below
-subcategory is faithful and commutes with the shift, and after whiskering with it the comparison
-is the one on the whole homotopy category, transported across the three presentations of the
-induced functors as lifts. -/
+/-- The isomorphism `F_* ⋙ G_* ≅ H_*` on bounded below homotopy categories that `e : F ⋙ G ≅ H`
+induces commutes with the shift. -/
 instance commShift_mapHomotopyCategoryPlusCompIso {F : A ⥤ B} {G : B ⥤ E} {H : A ⥤ E}
     (e : F ⋙ G ≅ H) [F.Additive] [G.Additive] [H.Additive] :
     NatTrans.CommShift (Functor.mapHomotopyCategoryPlusCompIso e).hom ℤ := by
-  refine NatTrans.commShift_of_whiskerRight _ (HomotopyCategory.Plus.ι E) ?_
+  refine NatTrans.CommShift.of_comp_faithful (G := HomotopyCategory.Plus.ι E) ?_
   let eF : F.mapHomotopyCategoryPlus ⋙ HomotopyCategory.Plus.ι B ≅
       HomotopyCategory.Plus.ι A ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) :=
     ObjectProperty.liftCompιIso ..
@@ -182,12 +113,9 @@ instance commShift_mapHomotopyCategoryPlusCompIso {F : A ⥤ B} {G : B ⥤ E} {H
         (Functor.mapHomotopyCategoryCompIso e (ComplexShape.up ℤ)).hom ≫
       eH.inv) ?_
   ext K
-  exact ((Category.id_comp _).trans
-    ((Category.id_comp _).trans
-      ((Category.id_comp _).trans
-        ((((G.mapHomotopyCategory (ComplexShape.up ℤ)).map_id _) =≫ _).trans
-          ((Category.id_comp _).trans
-            ((Category.id_comp _).trans (Category.comp_id _))))))).symm
+  exact ((Category.id_comp _).trans ((Category.id_comp _).trans ((Category.id_comp _).trans
+    ((((G.mapHomotopyCategory (ComplexShape.up ℤ)).map_id _) =≫ _).trans
+      ((Category.id_comp _).trans ((Category.id_comp _).trans (Category.comp_id _))))))).symm
 
 end CategoryTheory
 

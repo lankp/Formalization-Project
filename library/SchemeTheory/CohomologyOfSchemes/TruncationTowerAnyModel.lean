@@ -2,128 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Cohomology/TruncationTowerAnyModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.TruncationTowerInput
-public import Preliminaries.MoreOnAlgebra.Perfect.Characterizing
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparison
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparison
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelEquivalence
+public import SchemeTheory.CohomologyOfSchemes.TruncationTowerInput
 
 /-!
-# Convergence of the truncation tower at an arbitrary model of the derived category
+# An object as the derived limit of its truncations
 
-[Stacks, Tag 0D6M] says that, on a ringed site which is locally covered by objects carrying
-cofinal systems of coverings on whose members the cohomology of the cohomology sheaves of
-`E ∈ D(𝒪)` vanishes above an object- and degree-dependent bound, the canonical map from `E` to the
-derived limit of the tower `τ_{≥ -n}E` of its truncations from below is an isomorphism. It is
-proved by `DCAG.Cohomology.isIso_to_isDerivedLimit_truncationGETower`, which is *sorry*-free —
-but its module
-`Preliminaries.CohomologyOnSites.DerivedLimit.TruncationTowerConvergence`
-opens with a file-level `attribute [local instance] CategoryTheory.HasDerivedCategory.standard`,
-so the derived category in its type is the standard one and the statement says nothing
-about any other model. Everything the derived Spec–Γ development needs it for — [Stacks, Tag 08D3]
-and through it the upper half of [Stacks, Tag 08D4] and [Stacks, Tag 06Z0] — lives at the locally
-small model `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` of
-`library/Preliminaries/MoreOnAlgebra/DerivedCategory/LocallySmall.lean`, where the *objects* of the
-two derived
-categories agree definitionally and the *morphisms* do not:
-`Quiver.Hom.{u, u+1}` against `Quiver.Hom.{u+1, u+1}`. The *What is not done* section of
-`library/SchemeTheory/CohomologyOfSchemes/TruncationTowerInput.lean` records the resulting hard
-error and names the repair, which is what this file carries out.
-
-The repair is a transport, not a restatement: the pinned theorem is applied unchanged, to the
-image of the given data under the comparison equivalence of the two models.
-
-## The three steps
-
-1. **The t-structures.** `DCAG.TStructureTransport` works for an arbitrary exact functor `F`
-   between pretriangulated categories with t-structures which carries `t₁.IsGE _ n` to
-   `t₂.IsGE _ n`: the canonical comparison `τ_{≥n}(F X) ⟶ F(τ_{≥n}X)` obtained from the universal
-   property of `τ_{≥n}` is then invertible, and compatible with the transition maps of the tower.
-   Invertibility is `CategoryTheory.Triangulated.TStructure.triangle_iso_exists` applied to the
-   image under `F` of the truncation triangle of `X`, which is distinguished because `F` is exact
-   and whose two outer vertices lie in the right subcategories because `F` respects them.
-2. **The two models.** `DCAG.DerivedModel` specializes this to the comparison equivalence
-   `DCAG.Perfect.derivedEquivalence` of two chosen models of `D(C)`, which is already
-   known to be exact and to commute with the shift. Respect for the t-structure needs no homology
-   computation: `CategoryTheory.Triangulated.TStructure.IsGE` for the canonical t-structure on a
-   derived category is by definition *being isomorphic to `Q K` for a strictly bounded below
-   complex `K`*, and the comparison identifies the two localization functors `Q`. The homology
-   functors of the two models are identified separately, by the universal property of the
-   localization, because the vanishing hypothesis of Tag 0D6M is a statement about them.
-3. **The transport.** The product of the tower is carried over by exactness of an equivalence and
-   the objectwise comparison of step 1; the derived-limit triangle by exactness of the comparison;
-   and the normalization `c ≫ q ≫ π n = τ_{≥ -n}π` by the defining property of the comparison.
+The derived category is any localization of the category of complexes at the quasi-isomorphisms.
 
 ## Main definitions
 
-* `DCAG.TStructureTransport.truncGEComparison` — the comparison `τ_{≥n}(F X) ⟶ F(τ_{≥n}X)`.
-* `DCAG.DerivedModel.modelHomologyIso` — the homology functors of two chosen models of `D(C)`
-  agree along the comparison equivalence.
+* `DCAG.TStructureTransport.truncGEComparison`: the morphism `τ_{≥n}(F X) ⟶ F(τ_{≥n} X)` of a
+  functor `F` between categories with a t-structure.
+* `DCAG.DerivedModel.modelHomologyIso`: the homology functors of two models of the derived category
+  agree.
 
 ## Main results
 
-* `DCAG.TStructureTransport.isIso_truncGEComparison` and
-  `DCAG.TStructureTransport.truncGEComparison_natTrans` — the comparison is invertible, and
-  commutes with the transition maps `τ_{≥a} ⟶ τ_{≥b}`.
-* `DCAG.DerivedModel.isGE_modelEquiv_obj`, `DCAG.DerivedModel.isLE_modelEquiv_obj` — the
-  comparison equivalence respects the canonical t-structures.
-* `DCAG.TruncationTower.isIso_to_isDerivedLimit_truncGETower` — **[Stacks, Tag 0D6M] at an
-  arbitrary model** of the derived category of modules on a ringed site.
-* `DCAG.TruncationTower.isIso_to_isDerivedLimit_truncGETower_of_isQuasicoherent` — **its
-  instance for a scheme and an object with quasi-coherent cohomology**, which is [Stacks, Tag
-  08D3]: the distinguished objects are the affine opens, the distinguished coverings are the
-  coverings by affine opens, and the bound is identically `0` by Serre vanishing
-  ([Stacks, Tag 01XB]). The four pieces of instantiating data are the model-free ones of
-  `library/SchemeTheory/CohomologyOfSchemes/TruncationTowerInput.lean`.
-
-## Implementation notes
-
-*The derived limit is presented, not constructed.* Both statements take the derived limit as a
-distinguished triangle together with the requirement that the canonical truncation maps be the
-components of the asserted morphism, exactly as the pinned Tag 0D6M does; so the transported
-statement is the same statement, with the model freed and nothing else changed.
-
-*Why the model binders are passed by name.* `AlgebraicGeometry.Scheme.Modules` is a `def` and not
-a reducible abbreviation, and `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` is keyed on
-`X.Modules` while `SheafOfModules.hasDerivedCategory` is keyed on `SheafOfModules R`: at the
-ringed-site spelling `SheafOfModules X.ringCatSheaf` instance search finds the *second*, which is
-a different term, and the two `HasProduct` hypotheses then fail to match. The scheme-level
-statement therefore passes `hD` and `hP` to the ringed-site one by name rather than letting search
-supply them.
-
-*Why two `HasDerivedCategory` instances may not both be ambient.* With two local instances for one
-category, synthesis of `∀ n : ℤ, (shiftFunctor (DerivedCategory C) n).Additive` fails,
-so the standard model is introduced as a plain `let` and the two instances of that class are
-supplied by name as `CategoryTheory.DerivedCategory.instAdditiveShiftFunctorInt`, whose value is
-the one search would have produced.
-
-*Transparency.* Three steps are in term mode rather than tactic mode because `rw`'s motive check
-runs at `implicit` transparency, where the two models' identity morphisms are not interchangeable:
-the identification of `e.inv.hom₂` with the identity in `isIso_truncGEComparison`, the
-cancellation in the normalization, and the third commuting square of the triangle isomorphism.
-
-No `@[stacks]` attribute appears below. Tag 0D6M is already carried by
-`DCAG.Cohomology.isIso_to_isDerivedLimit_truncationGETower`, and what is proved here is
-the same statement at another model, not a second realization of the tag; Tag 08D3 is one of the
-covering statements of a tag whose remaining content — the identification of the derived limit
-itself — is not established here.
+* `DCAG.TStructureTransport.isIso_truncGEComparison`: the morphism is an isomorphism for a t-exact
+  functor.
+* `DCAG.TStructureTransport.exists_distinguished_truncGE`: such a functor which preserves countable
+  products respects the derived limit of the truncations.
+* `DCAG.TruncationTower.isIso_to_isDerivedLimit_truncGETower`: a criterion for an object to be the
+  derived limit of its truncations.
+* `DCAG.TruncationTower.isIso_to_isDerivedLimit_truncGETower_of_isQuasicoherent`: an object with
+  quasi-coherent cohomology on a scheme is the derived limit of its truncations.
 
 ## References
 
-* [Stacks Project, Tag 0D6M](https://stacks.math.columbia.edu/tag/0D6M)
-* [Stacks Project, Tag 0D62](https://stacks.math.columbia.edu/tag/0D62)
 * [Stacks Project, Tag 08D3](https://stacks.math.columbia.edu/tag/08D3)
-* [Stacks Project, Tag 08D4](https://stacks.math.columbia.edu/tag/08D4)
-* [Stacks Project, Tag 01XB](https://stacks.math.columbia.edu/tag/01XB)
-* [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
+* [Stacks Project, Tag 0D6M](https://stacks.math.columbia.edu/tag/0D6M)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- The locally small models of the derived categories, which are not global instances.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -144,16 +61,16 @@ variable {D₁ D₂ : Type*} [Category* D₁] [Preadditive D₁] [HasZeroObject 
   (t₁ : TStructure D₁) (t₂ : TStructure D₂) (F : D₁ ⥤ D₂) [F.CommShift ℤ] [F.IsTriangulated]
   (hGE : ∀ (n : ℤ) (X : D₁), t₁.IsGE X n → t₂.IsGE (F.obj X) n)
 
-/-- The canonical comparison morphism `τ_{≥n}(F X) ⟶ F(τ_{≥n}X)`, induced by the universal
-property of `τ_{≥n}` from `F` applied to the truncation map `X ⟶ τ_{≥n}X`. -/
+/-- The morphism `τ_{≥n}(F X) ⟶ F(τ_{≥n} X)` through which the image under `F` of `X ⟶ τ_{≥n} X`
+factors. -/
 def truncGEComparison (n : ℤ) (X : D₁) :
     (t₂.truncGE n).obj (F.obj X) ⟶ F.obj ((t₁.truncGE n).obj X) :=
   haveI := hGE n ((t₁.truncGE n).obj X) inferInstance
   t₂.descTruncGE (F.map ((t₁.truncGEπ n).app X)) n
 
 omit [F.CommShift ℤ] [F.IsTriangulated] in
-/-- The comparison `truncGEComparison` restricts along the truncation map `F X ⟶ τ_{≥n}(F X)` to
-the image under `F` of the truncation map `X ⟶ τ_{≥n}X`. -/
+/-- The composite of `F X ⟶ τ_{≥n}(F X)` with `truncGEComparison` is the image under `F` of `X ⟶
+τ_{≥n} X`. -/
 @[reassoc (attr := simp)]
 theorem π_truncGEComparison (n : ℤ) (X : D₁) :
     (t₂.truncGEπ n).app (F.obj X) ≫ truncGEComparison t₁ t₂ F hGE n X =
@@ -161,8 +78,8 @@ theorem π_truncGEComparison (n : ℤ) (X : D₁) :
   have := hGE n ((t₁.truncGE n).obj X) inferInstance
   t₂.π_descTruncGE _ n
 
-/-- If the exact functor `F` also carries `t₁.IsLE _ n` to `t₂.IsLE _ n`, then the comparison
-`τ_{≥n}(F X) ⟶ F(τ_{≥n}X)` is an isomorphism. -/
+/-- If `F` maps `t₁.IsLE _ n` to `t₂.IsLE _ n`, then `τ_{≥n}(F X) ⟶ F(τ_{≥n} X)` is an isomorphism.
+-/
 theorem isIso_truncGEComparison
     (hLE : ∀ (n : ℤ) (X : D₁), t₁.IsLE X n → t₂.IsLE (F.obj X) n) (n : ℤ) (X : D₁) :
     IsIso (truncGEComparison t₁ t₂ F hGE n X) := by
@@ -171,7 +88,7 @@ theorem isIso_truncGEComparison
   obtain ⟨e, he⟩ := t₂.triangle_iso_exists
     (F.map_distinguished _ (t₁.triangleLTGE_distinguished n X))
     (t₂.triangleLTGE_distinguished n (F.obj X)) (Iso.refl (F.obj X)) (n - 1) n
-    h₁ h₃ inferInstance inferInstance (by omega)
+    h₁ h₃ inferInstance inferInstance (by lia)
   have h1 : e.hom.hom₂ ≫ e.inv.hom₂ = 𝟙 _ := e.hom_inv_id_triangle_hom₂
   rw [he] at h1
   have hinv₂ : e.inv.hom₂ = 𝟙 _ := (Category.id_comp (e.inv.hom₂)).symm.trans h1
@@ -185,8 +102,7 @@ theorem isIso_truncGEComparison
   exact ⟨e.hom.hom₃, e.inv_hom_id_triangle_hom₃, e.hom_inv_id_triangle_hom₃⟩
 
 omit [F.CommShift ℤ] [F.IsTriangulated] in
-/-- The comparison `truncGEComparison` commutes with the transition maps `τ_{≥a} ⟶ τ_{≥b}` for
-`a ≤ b`. -/
+/-- The morphisms `truncGEComparison` are compatible with `τ_{≥a} ⟶ τ_{≥b}` for `a ≤ b`. -/
 theorem truncGEComparison_natTrans (a b : ℤ) (hab : a ≤ b) (X : D₁) :
     (t₂.natTransTruncGEOfLE a b hab).app (F.obj X) ≫ truncGEComparison t₁ t₂ F hGE b X =
       truncGEComparison t₁ t₂ F hGE a X ≫ F.map ((t₁.natTransTruncGEOfLE a b hab).app X) := by
@@ -196,6 +112,75 @@ theorem truncGEComparison_natTrans (a b : ℤ) (hab : a ≤ b) (X : D₁) :
   rw [← Category.assoc, t₂.π_natTransTruncGEOfLE_app a b hab, π_truncGEComparison,
     π_truncGEComparison_assoc, ← F.map_comp, t₁.π_natTransTruncGEOfLE_app a b hab]
 
+/-- The image under a triangulated functor `Φ` of a derived limit of a sequence `f`, for a sequence
+`g` isomorphic to the image of `f` under `Φ`. -/
+theorem exists_distinguished_of_iso (Φ : D₁ ⥤ D₂) [Φ.Additive] [Φ.CommShift ℤ] [Φ.IsTriangulated]
+    {f : ℕ → D₁} {g : ℕ → D₂} (a : ∀ n, f (n + 1) ⟶ f n) (b : ∀ n, g (n + 1) ⟶ g n)
+    (ι : ∀ n, Φ.obj (f n) ≅ g n) (hι : ∀ n, (ι (n + 1)).hom ≫ b n = Φ.map (a n) ≫ (ι n).hom)
+    [HasProduct f] [HasProduct g] [HasProduct fun n => Φ.obj (f n)]
+    [PreservesLimit (Discrete.functor f) Φ] {L : D₁} (q : L ⟶ ∏ᶜ f) (δ : (∏ᶜ f) ⟶ L⟦(1 : ℤ)⟧)
+    (h : Triangle.mk q (Pi.lift fun n => Pi.π f n - Pi.π f (n + 1) ≫ a n) δ ∈ distTriang D₁) :
+    ∃ (q' : Φ.obj L ⟶ ∏ᶜ g) (δ' : (∏ᶜ g) ⟶ (Φ.obj L)⟦(1 : ℤ)⟧),
+      Triangle.mk q' (Pi.lift fun n => Pi.π g n - Pi.π g (n + 1) ≫ b n) δ' ∈ distTriang D₂ ∧
+        ∀ n, q' ≫ Pi.π g n = Φ.map (q ≫ Pi.π f n) ≫ (ι n).hom := by
+  let e : Φ.obj (∏ᶜ f) ≅ ∏ᶜ g :=
+    PreservesProduct.iso Φ f ≪≫ HasLimit.isoOfNatIso (Discrete.natIso fun j => ι j.as)
+  have he (n : ℕ) : e.hom ≫ Pi.π g n = Φ.map (Pi.π f n) ≫ (ι n).hom := by
+    refine (Category.assoc _ _ _).trans ?_
+    rw [Pi.π, HasLimit.isoOfNatIso_hom_π, PreservesProduct.iso_hom]
+    exact piComparison_comp_π_assoc Φ f n (ι n).hom
+  have hm : (Pi.lift fun n => Pi.π g n - Pi.π g (n + 1) ≫ b n) ≫ e.inv =
+      e.inv ≫ Φ.map (Pi.lift fun n => Pi.π f n - Pi.π f (n + 1) ≫ a n) := by
+    rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq]
+    refine Pi.hom_ext _ _ fun n => ?_
+    rw [Category.assoc, Category.assoc, Pi.lift_comp_π, he, ← Φ.map_comp_assoc, Pi.lift_comp_π,
+      Preadditive.comp_sub, he, reassoc_of% he, hι, Φ.map_sub, Φ.map_comp, Preadditive.sub_comp,
+      Category.assoc]
+  exact ⟨Φ.map q ≫ e.hom, e.inv ≫ Φ.map δ ≫ (Φ.commShiftIso (1 : ℤ)).hom.app L,
+    isomorphic_distinguished _ (Φ.map_distinguished _ h) _ (Triangle.isoMk _ _ (Iso.refl _) e.symm
+      e.symm (by simp) hm (by simp)), fun n => by simp [he]⟩
+
+include hGE in
+/-- Let `F` be a triangulated functor which respects the t-structures and countable products.  If
+`L` is the derived limit of the truncations `τ_{≥ -n} X`, with a compatible morphism `c : X ⟶ L`,
+then `F L` is the derived limit of the truncations `τ_{≥ -n}(F X)`, compatibly with `F c`. -/
+theorem exists_distinguished_truncGE [F.Additive] [PreservesLimitsOfShape (Discrete ℕ) F]
+    (hLE : ∀ (n : ℤ) (X : D₁), t₁.IsLE X n → t₂.IsLE (F.obj X) n) {X L : D₁}
+    [HasProduct fun n : ℕ => (t₁.truncGE (-(n : ℤ))).obj X]
+    (a : ∀ n : ℕ, (t₁.truncGE (-((n + 1 : ℕ) : ℤ))).obj X ⟶ (t₁.truncGE (-(n : ℤ))).obj X)
+    (ha : ∀ n, a n = (t₁.natTransTruncGEOfLE _ _ (by lia)).app X)
+    (b : ∀ n : ℕ, (t₂.truncGE (-((n + 1 : ℕ) : ℤ))).obj (F.obj X) ⟶
+      (t₂.truncGE (-(n : ℤ))).obj (F.obj X))
+    (hb : ∀ n, b n = (t₂.natTransTruncGEOfLE _ _ (by lia)).app (F.obj X))
+    (c : X ⟶ L) (q : L ⟶ ∏ᶜ fun n : ℕ => (t₁.truncGE (-(n : ℤ))).obj X)
+    (δ : (∏ᶜ fun n : ℕ => (t₁.truncGE (-(n : ℤ))).obj X) ⟶ L⟦(1 : ℤ)⟧)
+    (h : Triangle.mk q (Pi.lift fun n => Pi.π _ n - Pi.π _ (n + 1) ≫ a n) δ ∈ distTriang D₁)
+    (hc : ∀ n : ℕ, c ≫ q ≫ Pi.π (fun n : ℕ => (t₁.truncGE (-(n : ℤ))).obj X) n =
+      (t₁.truncGEπ (-(n : ℤ))).app X) :
+    ∃ (_ : HasProduct fun n : ℕ => (t₂.truncGE (-(n : ℤ))).obj (F.obj X))
+      (q' : F.obj L ⟶ ∏ᶜ fun n : ℕ => (t₂.truncGE (-(n : ℤ))).obj (F.obj X))
+      (δ' : (∏ᶜ fun n : ℕ => (t₂.truncGE (-(n : ℤ))).obj (F.obj X)) ⟶ (F.obj L)⟦(1 : ℤ)⟧),
+      Triangle.mk q' (Pi.lift fun n => Pi.π _ n - Pi.π _ (n + 1) ≫ b n) δ' ∈ distTriang D₂ ∧
+        ∀ n : ℕ, F.map c ≫ q' ≫ Pi.π (fun n : ℕ => (t₂.truncGE (-(n : ℤ))).obj (F.obj X)) n =
+          (t₂.truncGEπ (-(n : ℤ))).app (F.obj X) := by
+  let f (n : ℕ) := (t₁.truncGE (-(n : ℤ))).obj X
+  let g (n : ℕ) := (t₂.truncGE (-(n : ℤ))).obj (F.obj X)
+  have := isIso_truncGEComparison t₁ t₂ F hGE hLE
+  let ι (n : ℕ) : F.obj (f n) ≅ g n := (asIso (truncGEComparison t₁ t₂ F hGE (-(n : ℤ)) X)).symm
+  have : HasProduct fun n => F.obj (f n) :=
+    HasLimit.mk ⟨_, Limits.isLimitOfHasProductOfPreservesLimit F f⟩
+  have : HasProduct g := hasLimit_of_iso
+    (Discrete.natIso (F := Discrete.functor fun n => F.obj (f n)) (G := Discrete.functor g)
+      fun j => ι j.as)
+  have hι (n : ℕ) : (ι (n + 1)).hom ≫ b n = F.map (a n) ≫ (ι n).hom := by
+    refine (Iso.inv_comp_eq _).mpr ((Iso.eq_comp_inv _).mpr ?_ |>.trans (Category.assoc _ _ _))
+    rw [ha, hb]
+    exact truncGEComparison_natTrans t₁ t₂ F hGE _ _ _ X
+  obtain ⟨q', δ', h', hq'⟩ := exists_distinguished_of_iso F a b ι hι q δ h
+  refine ⟨‹_›, q', δ', h', fun n => ?_⟩
+  rw [hq', ← F.map_comp_assoc, hc n]
+  exact (Iso.comp_inv_eq _).mpr (π_truncGEComparison t₁ t₂ F hGE (-(n : ℤ)) X).symm
+
 end DCAG.TStructureTransport
 
 /-! ### The two models of a derived category -/
@@ -204,8 +189,7 @@ namespace DCAG.DerivedModel
 variable {C : Type u} [Category.{v} C] [Abelian C]
   (h₁ : HasDerivedCategory.{w} C) (h₂ : HasDerivedCategory.{z} C)
 
-/-- The homology functors of two models of the derived category agree along the comparison
-equivalence `DCAG.Perfect.derivedEquivalence`. -/
+/-- The homology functors of two models of the derived category agree along their equivalence. -/
 def modelHomologyIso (n : ℤ) :
     (DCAG.Perfect.derivedEquivalence h₁ h₂).functor ⋙
         @DerivedCategory.homologyFunctor C _ _ h₂ n ≅
@@ -229,7 +213,7 @@ def modelHomologyIso (n : ℤ) :
     (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n)
     (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n) _ _ (Iso.refl _)
 
-/-- An isomorphism `X ≅ Q K` in one model gives one `Φ X ≅ Q K` in the other. -/
+/-- If `X ≅ Q K` in one model, then the image of `X` in the other model is `Q K`. -/
 private def modelEquivObjIsoQ {X : @DerivedCategory C _ _ h₁}
     {K : CochainComplex C ℤ} (e : X ≅ (@DerivedCategory.Q C _ _ h₁).obj K) :
     (DCAG.Perfect.derivedEquivalence h₁ h₂).functor.obj X ≅
@@ -237,8 +221,8 @@ private def modelEquivObjIsoQ {X : @DerivedCategory C _ _ h₁}
   (DCAG.Perfect.derivedEquivalence h₁ h₂).functor.mapIso e ≪≫
     (DCAG.Perfect.derivedEquivalenceCompQIso h₁ h₂).app K
 
-/-- The comparison equivalence between two models of the derived category carries objects which
-are `≥ n` for the canonical t-structure to objects which are `≥ n`. -/
+/-- The equivalence of two models of the derived category maps the objects in degrees `≥ n` to
+objects in degrees `≥ n`. -/
 theorem isGE_modelEquiv_obj (n : ℤ) (X : @DerivedCategory C _ _ h₁)
     (hX : @DerivedCategory.IsGE C _ _ h₁ X n) :
     @DerivedCategory.IsGE C _ _ h₂
@@ -246,8 +230,8 @@ theorem isGE_modelEquiv_obj (n : ℤ) (X : @DerivedCategory C _ _ h₁)
   obtain ⟨K, e, hK⟩ := hX.ge
   exact ⟨K, modelEquivObjIsoQ h₁ h₂ e, hK⟩
 
-/-- The comparison equivalence between two models of the derived category carries objects which
-are `≤ n` for the canonical t-structure to objects which are `≤ n`. -/
+/-- The equivalence of two models of the derived category maps the objects in degrees `≤ n` to
+objects in degrees `≤ n`. -/
 theorem isLE_modelEquiv_obj (n : ℤ) (X : @DerivedCategory C _ _ h₁)
     (hX : @DerivedCategory.IsLE C _ _ h₁ X n) :
     @DerivedCategory.IsLE C _ _ h₂
@@ -260,19 +244,18 @@ end DCAG.DerivedModel
 /-! ### Cohomology over an object is invariant under isomorphism -/
 
 namespace DCAG.Cohomology
-/-- If `F ≅ G` are isomorphic sheaves of modules and `H^p(U, G)` vanishes, then `H^p(U, F)`
-vanishes. -/
+/-- If `F ≅ G` and `Hᵖ(U, G) = 0`, then `Hᵖ(U, F) = 0`. -/
 theorem isZero_moduleCohomology_of_iso {C : Type uC} [Category.{vC} C]
     {J : GrothendieckTopology C} (O : Sheaf J RingCat.{wR'})
     [HasSheafify J AddCommGrpCat.{wM'}] [J.WEqualsLocallyBijective AddCommGrpCat.{wM'}]
     [EnoughInjectives (SheafOfModules.{wM'} O)] (U : C) (p : ℕ)
     {F G : SheafOfModules.{wM'} O} (e : F ≅ G)
     (h : IsZero (moduleCohomology O U p G)) : IsZero (moduleCohomology O U p F) := by
-  have : (SheafOfModules.evaluation.{wM'} O (.op U)).Additive := by
-    dsimp [SheafOfModules.evaluation]
+  have : (_root_.SheafOfModules.evaluation.{wM'} O (.op U)).Additive := by
+    dsimp [_root_.SheafOfModules.evaluation]
     infer_instance
   exact h.of_iso
-    ((Functor.rightDerived (SheafOfModules.evaluation.{wM'} O (.op U)) p).mapIso e)
+    ((Functor.rightDerived (_root_.SheafOfModules.evaluation.{wM'} O (.op U)) p).mapIso e)
 
 end DCAG.Cohomology
 
@@ -286,12 +269,11 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [EnoughInjectives (SheafOfModules.{wModule} O)]
   [hD : HasDerivedCategory.{w} (SheafOfModules.{wModule} O)]
 
-/-- Let `E` be an object of an arbitrary model of the derived category of modules on a ringed
-site. Suppose every object is covered by objects of `B`, and each `V ∈ B` carries a cofinal system
-`Cov V` of coverings on whose members the `p`-th cohomology of `H^{m-p}(E)` vanishes whenever
-`p > degreeBound V m`. Then the canonical map from `E` to the derived limit `L` of the tower
-`τ_{≥ -n}E`, presented by a distinguished triangle whose structure maps compose with `c` to the
-truncation maps, is an isomorphism. -/
+/-- **Stacks 0D6M.** Let `E` be an object of the derived category of modules on a ringed site.
+Suppose that every object of the site has a covering by objects of `B`, and that every `V ∈ B` has a
+cofinal system of coverings with `Hᵖ(W, H^{m - p}(E)) = 0` for the members `W` and `p > degreeBound
+V m`.  Then the canonical morphism from `E` to the derived limit `L` of the truncations `τ_{≥ -n} E`
+is an isomorphism. -/
 theorem isIso_to_isDerivedLimit_truncGETower
     (E : DerivedCategory (SheafOfModules.{wModule} O)) (B : Set C)
     (basisCover : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
@@ -322,6 +304,7 @@ theorem isIso_to_isDerivedLimit_truncGETower
       Pi.π (fun n : ℕ ↦ (truncGETower (SheafOfModules.{wModule} O) E).obj ⟨n⟩) n =
         (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E) :
     IsIso c := by
+  have : HasProduct fun n : ℕ => (DerivedCategory.TStructure.t.truncGE (-(n : ℤ))).obj E := hP
   let h₂ : HasDerivedCategory (SheafOfModules.{wModule} O) :=
     HasDerivedCategory.standard (SheafOfModules.{wModule} O)
   let i1 : ∀ n : ℤ,
@@ -334,116 +317,21 @@ theorem isIso_to_isDerivedLimit_truncGETower
   let : Φ.CommShift ℤ := DCAG.Perfect.derivedEquivalenceCommShift hD h₂
   have : Φ.IsTriangulated := DCAG.Perfect.derivedEquivalence_isTriangulated hD h₂
   have : Φ.Additive := DCAG.DerivedModel.modelEquiv_functor_additive hD h₂
-  have hGE := DCAG.DerivedModel.isGE_modelEquiv_obj hD h₂
-  have hLE := DCAG.DerivedModel.isLE_modelEquiv_obj hD h₂
-  set t1 := @DerivedCategory.TStructure.t (SheafOfModules.{wModule} O) _ _ hD with ht1
-  set t2 := @DerivedCategory.TStructure.t (SheafOfModules.{wModule} O) _ _ h₂ with ht2
-  have hcmpiso := DCAG.TStructureTransport.isIso_truncGEComparison t1 t2 Φ hGE hLE
-  have hnat := DCAG.TStructureTransport.truncGEComparison_natTrans t1 t2 Φ hGE
-  -- families
-  let f : ℕ → @DerivedCategory (SheafOfModules.{wModule} O) _ _ hD :=
-    fun n => (@truncGETower (SheafOfModules.{wModule} O) _ _ hD E).obj ⟨n⟩
-  let g : ℕ → @DerivedCategory (SheafOfModules.{wModule} O) _ _ h₂ :=
-    fun n => (@truncGETower (SheafOfModules.{wModule} O) _ _ h₂ (Φ.obj E)).obj ⟨n⟩
-  let ι : ∀ n : ℕ, Φ.obj (f n) ≅ g n := fun n =>
-    have := hcmpiso (-(n : ℤ)) E
-    (asIso (DCAG.TStructureTransport.truncGEComparison t1 t2 Φ hGE (-(n : ℤ)) E)).symm
-  have hιinv : ∀ n : ℕ, (ι n).inv =
-      DCAG.TStructureTransport.truncGEComparison t1 t2 Φ hGE (-(n : ℤ)) E := fun _ => rfl
-  have hpl : PreservesLimit (Discrete.functor f) Φ := inferInstance
-  have hlim := Limits.isLimitOfHasProductOfPreservesLimit Φ f
-  let α : Discrete.functor (fun n : ℕ => Φ.obj (f n)) ≅ Discrete.functor g :=
-    Discrete.natIso (fun j => ι j.as)
-  have hlim2 : IsLimit (Fan.mk (Φ.obj (∏ᶜ f)) (fun n : ℕ => Φ.map (Pi.π f n) ≫ (ι n).hom)) :=
-    IsLimit.ofIsoLimit ((IsLimit.postcomposeHomEquiv α _).symm hlim)
-      (Cone.ext (Iso.refl _) (by rintro ⟨n⟩; simp [α]))
-  have hprod2 : HasProduct g := HasLimit.mk ⟨_, hlim2⟩
-  let pIso : Φ.obj (∏ᶜ f) ≅ ∏ᶜ g :=
-    hlim2.conePointUniqueUpToIso (limit.isLimit (Discrete.functor g))
-  have hpIso : ∀ n : ℕ, pIso.hom ≫ Pi.π g n = Φ.map (Pi.π f n) ≫ (ι n).hom := fun n =>
-    IsLimit.conePointUniqueUpToIso_hom_comp hlim2 (limit.isLimit (Discrete.functor g)) ⟨n⟩
-  -- the tower square
-  have hnat' : ∀ n : ℕ,
-      (@truncGETower (SheafOfModules.{wModule} O) _ _ h₂ (Φ.obj E)).map
-          (homOfLE (Nat.le_succ n)).op ≫ (ι n).inv =
-        (ι (n + 1)).inv ≫ Φ.map ((@truncGETower (SheafOfModules.{wModule} O) _ _ hD E).map
-          (homOfLE (Nat.le_succ n)).op) := by
-    intro n
-    rw [truncGETower_map_homOfLE_succ, truncGETower_map_homOfLE_succ, hιinv, hιinv]
-    exact hnat (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) (by omega) E
-  have hsq : ∀ n : ℕ, (ι (n + 1)).hom ≫
-        (@truncGETower (SheafOfModules.{wModule} O) _ _ h₂ (Φ.obj E)).map
-          (homOfLE (Nat.le_succ n)).op =
-      Φ.map ((@truncGETower (SheafOfModules.{wModule} O) _ _ hD E).map
-        (homOfLE (Nat.le_succ n)).op) ≫ (ι n).hom := by
-    intro n
-    rw [← cancel_mono (ι n).inv, Category.assoc, hnat' n, Iso.hom_inv_id_assoc, Category.assoc,
-      Iso.hom_inv_id, Category.comp_id]
-  -- the two difference maps
-  let m1 : (∏ᶜ f) ⟶ ∏ᶜ f := Pi.lift fun n : ℕ => Pi.π f n -
-    Pi.π f (n + 1) ≫ (@truncGETower (SheafOfModules.{wModule} O) _ _ hD E).map
-      (homOfLE (Nat.le_succ n)).op
-  let m2 : (∏ᶜ g) ⟶ ∏ᶜ g := Pi.lift fun n : ℕ => Pi.π g n -
-    Pi.π g (n + 1) ≫ (@truncGETower (SheafOfModules.{wModule} O) _ _ h₂ (Φ.obj E)).map
-      (homOfLE (Nat.le_succ n)).op
-  have hcomm : pIso.hom ≫ m2 = Φ.map m1 ≫ pIso.hom := by
-    refine Limits.Pi.hom_ext _ _ (fun n => ?_)
-    have e1 : m2 ≫ Pi.π g n = Pi.π g n - Pi.π g (n + 1) ≫
-        (@truncGETower (SheafOfModules.{wModule} O) _ _ h₂ (Φ.obj E)).map
-          (homOfLE (Nat.le_succ n)).op := Pi.lift_comp_π _ n
-    have e2 : m1 ≫ Pi.π f n = Pi.π f n - Pi.π f (n + 1) ≫
-        (@truncGETower (SheafOfModules.{wModule} O) _ _ hD E).map
-          (homOfLE (Nat.le_succ n)).op := Pi.lift_comp_π _ n
-    rw [Category.assoc, Category.assoc, e1, hpIso n, Preadditive.comp_sub, hpIso n,
-      ← Category.assoc, hpIso (n + 1), Category.assoc, hsq n, ← Φ.map_comp_assoc,
-      ← Preadditive.sub_comp, ← Φ.map_sub, ← e2, Φ.map_comp_assoc]
-  -- the transported triangle
-  have hcomm2 : m2 ≫ pIso.inv = pIso.inv ≫ Φ.map m1 := by
-    rw [Iso.eq_inv_comp, ← Category.assoc, hcomm, Category.assoc, Iso.hom_inv_id,
-      Category.comp_id]
-  have hL' : Triangle.mk (Φ.map q ≫ pIso.hom) m2
-      (pIso.inv ≫ Φ.map δ ≫ (Φ.commShiftIso (1 : ℤ)).hom.app L) ∈
-      distTriang (@DerivedCategory (SheafOfModules.{wModule} O) _ _ h₂) := by
-    refine Pretriangulated.isomorphic_distinguished _ (Φ.map_distinguished _ hL) _ ?_
-    exact Triangle.isoMk _ _ (Iso.refl (Φ.obj L)) pIso.symm pIso.symm
-      ((Category.assoc _ _ _).trans
-        (((Φ.map q) ≫= Iso.hom_inv_id pIso).trans
-          ((Category.comp_id _).trans (Category.id_comp _).symm))) hcomm2
-      (by
-        have h : (shiftFunctor (@DerivedCategory (SheafOfModules.{wModule} O) _ _ h₂)
-            (1 : ℤ)).map (Iso.refl (Φ.obj L)).hom = 𝟙 _ :=
-          CategoryTheory.Functor.map_id _ _
-        exact (congrArg (fun z => (pIso.inv ≫ Φ.map δ ≫
-          (Functor.commShiftIso Φ (1 : ℤ)).hom.app L) ≫ z) h).trans (Category.comp_id _))
-  -- the transported normalization
-  have hc' : ∀ n : ℕ, Φ.map c ≫ (Φ.map q ≫ pIso.hom) ≫ Pi.π g n =
-      ((@DerivedCategory.TStructure.t (SheafOfModules.{wModule} O) _ _ h₂).truncGEπ
-        (-(n : ℤ))).app (Φ.obj E) := by
-    intro n
-    have hi := hcmpiso (-(n : ℤ)) E
-    have hπ := DCAG.TStructureTransport.π_truncGEComparison t1 t2 Φ hGE (-(n : ℤ)) E
-    have hιhom : (ι n).hom =
-        inv (DCAG.TStructureTransport.truncGEComparison t1 t2 Φ hGE (-(n : ℤ)) E) := rfl
-    rw [Category.assoc, hpIso n, ← Φ.map_comp_assoc, ← Φ.map_comp_assoc, Category.assoc,
-      hc n, hιhom]
-    exact (IsIso.comp_inv_eq
-      (DCAG.TStructureTransport.truncGEComparison t1 t2 Φ hGE (-(n : ℤ)) E)).2 hπ.symm
-  -- the transported vanishing
-  have hvan' : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{max u v} V),
-      Cov V hV 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ) (m : ℤ),
-        degreeBound V hV m < (p : ℤ) →
-          IsZero (DCAG.Cohomology.moduleCohomology O (𝒰.X i) p
-            ((@DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) _ _ h₂
-              (m - (p : ℤ))).obj (Φ.obj E))) := by
-    intro V hV 𝒰 h𝒰 i p m hm
-    exact DCAG.Cohomology.isZero_moduleCohomology_of_iso O (𝒰.X i) p
-      ((DCAG.DerivedModel.modelHomologyIso hD h₂ (m - (p : ℤ))).app E)
-      (vanishing V hV 𝒰 h𝒰 i p m hm)
-  -- apply the standard-model statement and reflect
-  have hkey := DCAG.Cohomology.isIso_to_isDerivedLimit_truncationGETower
-    O (Φ.obj E) B basisCover degreeBound Cov Cov_isCover Cov_cofinal hvan'
-    (Φ.obj L) (Φ.map c) (Φ.map q ≫ pIso.hom)
-    (pIso.inv ≫ Φ.map δ ≫ (Φ.commShiftIso (1 : ℤ)).hom.app L) hL' hc'
+  obtain ⟨hP', q', δ', hL', hc'⟩ := DCAG.TStructureTransport.exists_distinguished_truncGE
+    (@DerivedCategory.TStructure.t (SheafOfModules.{wModule} O) _ _ hD)
+    (@DerivedCategory.TStructure.t (SheafOfModules.{wModule} O) _ _ h₂) Φ
+    (DCAG.DerivedModel.isGE_modelEquiv_obj hD h₂) (DCAG.DerivedModel.isLE_modelEquiv_obj hD h₂)
+    _ (fun n => @truncGETower_map_homOfLE_succ _ _ _ hD E n)
+    (fun n => (@truncGETower (SheafOfModules.{wModule} O) _ _ h₂ (Φ.obj E)).map
+      (homOfLE (Nat.le_succ n)).op)
+    (fun n => @truncGETower_map_homOfLE_succ _ _ _ h₂ (Φ.obj E) n) c q δ hL hc
+  have : HasProduct fun n : ℕ => (@truncGETower (SheafOfModules.{wModule} O) _ _ h₂
+      (Φ.obj E)).obj ⟨n⟩ := hP'
+  have := DCAG.Cohomology.isIso_to_isDerivedLimit_truncationGETower O (Φ.obj E) B basisCover
+    degreeBound Cov Cov_isCover Cov_cofinal (fun V hV 𝒰 h𝒰 i p m hm =>
+      DCAG.Cohomology.isZero_moduleCohomology_of_iso O (𝒰.X i) p
+        ((DCAG.DerivedModel.modelHomologyIso hD h₂ (m - (p : ℤ))).app E)
+        (vanishing V hV 𝒰 h𝒰 i p m hm)) (Φ.obj L) (Φ.map c) q' δ' hL' hc'
   exact isIso_of_reflects_iso c Φ
 
 end DCAG.TruncationTower
@@ -452,10 +340,9 @@ end DCAG.TruncationTower
 
 namespace DCAG.TruncationTower
 
-/-- Let `X` be a scheme and `E` an object of the derived category of `𝒪_X`-modules whose
-cohomology sheaves are quasi-coherent. Then the canonical map from `E` to the derived limit `L` of
-the tower `τ_{≥ -n}E`, presented by a distinguished triangle whose structure maps compose with `c`
-to the truncation maps, is an isomorphism. -/
+/-- **Stacks 08D3.** Let `X` be a scheme and `E` an object of the derived category of `𝒪_X`-modules
+with quasi-coherent cohomology.  Then the canonical morphism from `E` to the derived limit `L` of
+the truncations `τ_{≥ -n} E` is an isomorphism. -/
 theorem isIso_to_isDerivedLimit_truncGETower_of_isQuasicoherent
     (X : AlgebraicGeometry.Scheme.{u}) (E : DerivedCategory X.Modules)
     (hE : ∀ n : ℤ, ((DerivedCategory.homologyFunctor X.Modules n).obj E).IsQuasicoherent)

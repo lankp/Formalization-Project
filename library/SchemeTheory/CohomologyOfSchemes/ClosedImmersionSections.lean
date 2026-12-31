@@ -2,43 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Cohomology/ClosedImmersionSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Subterminal
+public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Convergence
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
 public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionCohomology.Basic
 public import SchemeTheory.CohomologyOfSchemes.DerivedSections
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 /-!
 # Vanishing of cohomology along a closed immersion
 
-Let `i : E ⟶ X` be a closed immersion of schemes and `G` a sheaf of modules on `E`. The
-cohomology of the direct image `i_* G` on `X` vanishes in a degree exactly when the cohomology
-of `G` on `E` vanishes in that degree:
-
-`Hⁿ(X, i_* G) = 0 ↔ Hⁿ(E, G) = 0`.
-
-The comparison itself is `DCAG.Cohomology.ClosedImmersion.cohomologyObjIsoPushforward`, which
-identifies the two sides after restriction of scalars along `i^♯ : Γ(X, ⊤) ⟶ Γ(E, ⊤)`. What is
-added here is that the restriction of scalars may be dropped from a *vanishing* statement, and
-that the two sides are written with `DCAG.Cohomology.sectionsFunctor`, the spelling of global
-sections whose right derived functors the vanishing hypotheses of this development use.
-
-Restriction of scalars along a ring homomorphism is additive, so it carries a zero object to a
-zero object, and faithful, so it reflects one; both directions of the equivalence are therefore
-free. No quasi-coherence, properness or Noetherian hypothesis appears, and the sheaf of modules
-is arbitrary: a closed immersion has exact direct image, which is what makes the comparison hold
-for every module.
+Let `i : E ⟶ X` be a closed immersion and `G` a module on `E`.  Then `Hⁿ(X, i_* G) = 0` if and only
+if `Hⁿ(E, G) = 0`.
 
 ## Main results
 
-* `DCAG.Cohomology.ClosedImmersion.isZero_rightDerived_sectionsFunctor_pushforward_iff`: the
-  equivalence above, in every degree.
+* `isZero_rightDerived_sectionsFunctor_pushforward_iff`: this statement.
 
 ## References
 
-* [Stacks Project, Tag 01EX](https://stacks.math.columbia.edu/tag/01EX)
-* [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 01XC
 -/
 
 @[expose] public section
@@ -50,16 +43,14 @@ universe u
 
 namespace DCAG.Cohomology.ClosedImmersion
 
-/-- **Cohomology vanishes along a closed immersion exactly when it vanishes upstairs.** For a
-closed immersion `i : E ⟶ X` and a sheaf of modules `G` on `E`, the group `Hⁿ(X, i_* G)` is zero
-if and only if `Hⁿ(E, G)` is. -/
+/-- For a closed immersion `i : E ⟶ X` one has `Hⁿ(X, i_* G) = 0` if and only if `Hⁿ(E, G) = 0`. -/
 theorem isZero_rightDerived_sectionsFunctor_pushforward_iff {E X : Scheme.{u}} (i : E ⟶ X)
     [IsClosedImmersion i] (G : E.Modules) (n : ℕ) :
     IsZero (((DCAG.Cohomology.sectionsFunctor X ⊤).rightDerived n).obj
         ((Scheme.Modules.pushforward i).obj G)) ↔
       IsZero (((DCAG.Cohomology.sectionsFunctor E ⊤).rightDerived n).obj G) := by
   have _ : (ModuleCat.restrictScalars.{u} i.appTop.hom).Additive := ⟨by intros; rfl⟩
-  refine (cohomologyObjIsoPushforward i G n).isZero_iff.trans ⟨fun h => ?_, fun h => ?_⟩
+  refine (cohomologyObjIsoPushforward i G n).isZero_iff.trans ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rw [IsZero.iff_id_eq_zero]
     refine (ModuleCat.restrictScalars i.appTop.hom).map_injective ?_
     rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_zero]
@@ -67,5 +58,3 @@ theorem isZero_rightDerived_sectionsFunctor_pushforward_iff {E X : Scheme.{u}} (
   · exact CategoryTheory.Functor.map_isZero _ h
 
 end DCAG.Cohomology.ClosedImmersion
-
-end

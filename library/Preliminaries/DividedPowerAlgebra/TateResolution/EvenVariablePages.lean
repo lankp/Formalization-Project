@@ -5,9 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.DifferentialGradedAlgebra.Module.DirectSum
 public import Preliminaries.DifferentialGradedAlgebra.CohomologicalRegrading
 public import Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariableSequence
-public import Preliminaries.DividedPowerAlgebra.TateResolution.FreeGrade
+public import Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariable
 public import Preliminaries.HomologicalAlgebra.SpectralSequence.ModuleFiltration
 public import Preliminaries.Tags.Attribute
 
@@ -191,7 +192,7 @@ $\partial x=z$ is a differential graded algebra. -/
 theorem isDifferentialGradedAlgebra_evenPolynomialDifferential :
     IsDifferentialGradedAlgebra (grade 𝒜 (d + 1)) ∂ :=
   have : Fact (Even (d + 1)) := ⟨hd.add_one⟩
-  evenPolynomialDifferential_isDGA 𝒜 dA (d + 1) d.succ_pos z (by simpa using hz) hdz
+  evenPolynomialDifferential_isDGA 𝒜 dA d.succ_pos (by simpa using hz) hdz
 
 include hz hdz hd in
 /-- For a cycle `z` of odd degree, the differential of $A\langle x\mid\partial x=z\rangle$ raises

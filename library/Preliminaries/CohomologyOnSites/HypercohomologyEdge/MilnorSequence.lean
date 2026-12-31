@@ -2,60 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/HypercohomologyEdge/MilnorSequence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
 public import Preliminaries.CohomologyOfSheaves.CechOfPresheavesOfModules.TermFunctorExactness
 public import Preliminaries.CohomologyOnSites.DerivedLimit.DerivedSectionsAndInverseLimits
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphism
-import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The Milnor sequence for hypercohomology over an object of a ringed site
 
-Let `(C, O)` be a ringed site, `U` an object of `C` and `(K_n)` an inverse system in the
-unbounded derived category of `O`-modules with derived limit `L`. Then there is a short exact
-sequence
-
-`0 ⟶ R¹lim H^{m-1}(U, K_n) ⟶ H^m(U, L) ⟶ lim H^m(U, K_n) ⟶ 0`
-
-of modules over the ring of sections of `O` on `U`. This is Stacks 0BKX, the display used in the
-proof of Tag 0BKZ, and it is Tag 0D6K read with coefficients in modules rather than abelian
-groups.
-
-Tag 0D6K is also stated as
-`DCAG.Cohomology.DerivedSectionsMilnor.exists_shortExact_limOne_cohomology_derivedSections`,
-for a ringed site whose site, ring and module universes coincide. The statement here has
-independent universes and coefficients in modules over `O(U)`: it is the general
-`DCAG.Cohomology.DerivedSectionsMilnor.exists_milnor_shortExact_of_rightDerived` at
-`DCAG.Cohomology.HypercohomologyEdge.derivedSections`.
+Let `(C, O)` be a ringed site, `U` an object of `C` and `L` the derived limit of an inverse system
+`(K_n)` in the unbounded derived category of `O`-modules. There is a short exact sequence `0 ⟶ R¹lim
+H^{m-1}(U, K_n) ⟶ H^m(U, L) ⟶ lim H^m(U, K_n) ⟶ 0` of modules over `O(U)`.
 
 ## Main results
 
-* `DCAG.Cohomology.HypercohomologyEdge.exists_milnor_shortExact_derivedSections`: the Milnor
-  short exact sequence, with the quotient map characterized by its composites with the limit
-  projections.
-
-## Implementation notes
-
-The hypotheses the general lemma needs of the target category are that countable products exist,
-that they are exact, and that countable inverse limits exist; for modules over a ring the second
-is `moduleCat_hasExactLimitsOfShape_discrete`, which is not found by instance search from the
-`AB4Star` API and is therefore imported explicitly. Evaluation of sheaves of modules at an object
-preserves countable products, which is what makes the right derived functor carry a derived limit
-triangle to one.
-
-The derived limit is presented by its defining distinguished triangle rather than by
-`CategoryTheory.Pretriangulated.IsDerivedLimit`, so that the structural map can be named; this
-is the form `DCAG.Cohomology.AcyclicCover.isIso_to_isDerivedLimit_truncGETower_of_acyclic`
-produces and the form Tag 0D6K uses.
+* `DCAG.Cohomology.HypercohomologyEdge.exists_milnor_shortExact_derivedSections`: this sequence.
 
 ## References
 
 * [Stacks Project, Tag 0BKX](https://stacks.math.columbia.edu/tag/0BKX)
 * [Stacks Project, Tag 0D6K](https://stacks.math.columbia.edu/tag/0D6K)
-* [Stacks Project, Tag 0BKZ](https://stacks.math.columbia.edu/tag/0BKZ)
 -/
 
 @[expose] public noncomputable section
@@ -76,13 +47,9 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 attribute [local instance] evaluation_additive
 
-/-- **Stacks Project, Tag 0BKX.** The Milnor short exact sequence for hypercohomology over an
-object of a ringed site: the first derived inverse limit of the degree-`m - 1` hypercohomologies
-of an inverse system includes into the degree-`m` hypercohomology of its derived limit, with
-quotient the inverse limit of the degree-`m` hypercohomologies.
-
-This is Tag 0D6K with coefficients in modules over the ring of sections on `U`, at independent
-site, ring and module universes. -/
+/-- The Milnor sequence `0 ⟶ R¹lim H^{m-1}(U, K_n) ⟶ H^m(U, L) ⟶ lim H^m(U, K_n) ⟶ 0` of an inverse
+system `(K_n)` with derived limit `L`, which is given by its distinguished triangle. The second map
+is the one that the projections `L ⟶ K_n` induce. See [Stacks, Tag 0BKX]. -/
 theorem exists_milnor_shortExact_derivedSections (U : C)
     (K : ℕᵒᵖ ⥤ DerivedCategory (SheafOfModules.{wModule} O))
     [HasProduct fun n : ℕ ↦ K.obj ⟨n⟩]

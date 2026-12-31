@@ -5,9 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackProjectionFormula
 public import Preliminaries.CohomologyOnSites.DerivedTensor.Interface
-public import Preliminaries.CohomologyOnSites.KFlat.Resolution
+public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
 public import Preliminaries.DerivedCategories.BifunctorLinear
 public import Preliminaries.ModulesOnSites.GlobalSmulFunctoriality
 public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorUnitSmul
@@ -37,13 +38,11 @@ The objects of the site may live in a larger universe than its morphisms, as the
 
 public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry.RingedSite
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.RingedSite
 
 universe v c u d
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace DCAG.SheafOfModules
 
@@ -69,9 +68,9 @@ variable (X : AlgebraicGeometry.RingedSite.{c, u, u})
   (ψ : R →+* DCAG.Cohomology.SiteModules.GlobalSectionRing (Tensor.ringSheaf X.O))
 variable [(Tensor.sheafTensor.{c, u, u, u, u} X.O).Additive]
   [∀ M, ((Tensor.sheafTensor.{c, u, u, u, u} X.O).obj M).Additive]
-  [∀ (K₁ K₂ : CochainComplex (Modules.{c, u, u} X) ℤ),
+  [∀ (K₁ K₂ : CochainComplex (RingedSite.Modules.{c, u, u} X) ℤ),
     HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Tensor.sheafTensor X.O) (ComplexShape.up ℤ)]
-  [HasDerivedCategory.{d} (Modules.{c, u, u} X)]
+  [HasDerivedCategory.{d} (RingedSite.Modules.{c, u, u} X)]
 
 /-- **The functor `- ⊗^𝐋_𝒪 K` on `D(𝒪)` is `R`-linear**, for `R` acting through a ring
 homomorphism `R →+* Γ(𝒞, 𝒪)`. A K-flat complex `L` representing `K` exists by
@@ -80,14 +79,14 @@ induced by the total tensor complex `Tot(- ⊗ L)` ([Stacks, Tag 06YU]), which i
 AxiomMath's `HomologicalComplex.linear_map₂HomologicalComplex_flip_obj`. -/
 theorem DerivedTensorProduct.linear_tensor_flip_obj (T : DerivedTensorProduct.{c, u, u, d} X)
     (K : DerivedModules X) :
-    letI : Linear R (Modules.{c, u, u} X) := linearOver _ ψ
+    letI : Linear R (RingedSite.Modules.{c, u, u} X) := linearOver _ ψ
     (T.tensor.flip.obj K).Linear R := by
-  let _ : Linear R (Modules.{c, u, u} X) := linearOver _ ψ
+  let _ : Linear R (RingedSite.Modules.{c, u, u} X) := linearOver _ ψ
   obtain ⟨L, p, hL, hp⟩ := exists_kFlat_quasiIso X (DerivedCategory.Q.objPreimage K)
   let e : DerivedCategory.Q.obj L ≅ K :=
     asIso (DerivedCategory.Q.map p) ≪≫ DerivedCategory.Q.objObjPreimageIso K
-  have (M : Modules.{c, u, u} X) := linear_sheafTensor_flip_obj X.O ψ M
-  let F : CochainComplex (Modules.{c, u, u} X) ℤ ⥤ DerivedModules X :=
+  have (M : RingedSite.Modules.{c, u, u} X) := linear_sheafTensor_flip_obj X.O ψ M
+  let F : CochainComplex (RingedSite.Modules.{c, u, u} X) ℤ ⥤ DerivedModules X :=
     ((Tensor.sheafTensor.{c, u, u, u, u} X.O).map₂HomologicalComplex (ComplexShape.up ℤ)
       (ComplexShape.up ℤ) (ComplexShape.up ℤ)).flip.obj L ⋙ DerivedCategory.Q
   have := HomologicalComplex.linear_map₂HomologicalComplex_flip_obj R

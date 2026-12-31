@@ -2,118 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CoherentFinite/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import SchemeTheory.PropertiesOfSchemes.Cohomology.Coherent.FiniteTilde
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
 
 /-!
-# Finiteness of the sections of a finite-type quasi-coherent module on an affine open
+# Sections of a quasi-coherent module of finite type over an affine open
 
-This file proves [Stacks, Tag 01PB]: for a quasi-coherent `𝒪_X`-module `F` of finite type on a
-scheme `X` and an **arbitrary** affine open `U` of `X`, the sections `Γ(F, U)` form a finite
-`Γ(X, U)`-module. Equivalently — and this is the form in which it is consumed —
-`DCAG.AlgebraicGeometry.CoherentTFAE.specModule F hU` is a finite `Γ(X, U)`-module, which is
-exactly the hypothesis of
-`DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteTildeOn_of_finite_specModule`. So this file
-supplies the implication (2) ⇒ (4) of [Stacks, Tag 01XZ].
+For a quasi-coherent module `F` of finite type on a scheme `X` and an affine open `U`, the
+`Γ(X, U)`-module `Γ(F, U)` is finite ([Stacks, Tag 01PB]).
 
-The difficulty the statement hides is that finite type only provides finitely many generating
-sections on the members of *some* open covering, which has nothing to do with `U`; the content of
-the tag is the upgrade of that to every affine open.
+## Main definitions
 
-## The route
-
-1. **Off the slice site.** `SheafOfModules.IsFiniteType` hands out generating sections of
-   `F.over V` for `V` in a covering, i.e. sections of a sheaf of modules on the slice site over
-   `V`. `generatingSectionsOfOver` carries them to generating sections of `F.restrict V.ι` on the
-   open subscheme `V`, with the same index type, along `Scheme.Modules.overFunctorEquiv`.
-   This is the inverse direction of
-   `DCAG.AlgebraicGeometry.CoherentTFAE.generatingSectionsOver`.
-
-2. **Shrinking the open.** `generatingSectionsRestrictLE` restricts generating sections from `V`
-   to any smaller open `W ≤ V`, along `AlgebraicGeometry.Scheme.homOfLE`. Together with
-   `IsAffineOpen.exists_basicOpen_le` this produces, around any point of `U`, a *basic* open
-   `X.basicOpen g` with `g : Γ(X, U)` on which `F` has finitely many generating sections.
-
-3. **Sections of a quasi-coherent module on an affine open.** `specSectionsEquiv` is the
-   `Γ(X, U)`-linear equivalence `specModule F hU ≃ₗ Γ(F, U)`. With it,
-   `DCAG.AlgebraicGeometry.CoherentTFAE.finite_specModule_of_generatingSections` becomes
-   `finite_sections_of_generatingSections`: finitely many generating sections of `F|_W` make
-   `Γ(F, W)` a finite `Γ(X, W)`-module, for `W` affine.
-
-4. **Local-to-global.** The elements `g : Γ(X, U)` for which `Γ(F, X.basicOpen g)` is a finite
-   `Γ(X, X.basicOpen g)`-module generate the unit ideal, by step 2 and
-   `IsAffineOpen.self_le_iSup_basicOpen_iff`. Feeding that set to
-   `Module.Finite.of_localizationSpan'`, with
-   `DCAG.AlgebraicGeometry.QuasicoherentBaseChange.isLocalizedModule_restrictₗ` as the
-   localization data, gives `Module.Finite Γ(X, U) Γ(F, U)`.
-
-No Noetherian hypothesis is used anywhere: [Stacks, Tag 01PB] holds on an arbitrary scheme.
+* `DCAG.AlgebraicGeometry.CoherentFinite.generatingSectionsOfOver`: generating sections of
+  `M.over V` as generating sections of `M.restrict V.ι`.
+* `DCAG.AlgebraicGeometry.CoherentFinite.specSectionsEquiv`: the sections `Γ(F, U)` are the module
+  `specModule F hU`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.CoherentFinite.finite_sections`: [Stacks, Tag 01PB] as stated in the
-  source — `Γ(F, U)` is a finite `Γ(X, U)`-module.
-* `DCAG.AlgebraicGeometry.CoherentFinite.finite_specModule`: the same, read through
-  `U ≅ Spec Γ(X, U)`.
-* `DCAG.AlgebraicGeometry.CoherentFinite.isFiniteTildeOn` and
-  `DCAG.AlgebraicGeometry.CoherentFinite.forall_isFiniteTildeOn_of_isQuasicoherent_isFiniteType`:
-  the implication (2) ⇒ (4) of [Stacks, Tag 01XZ].
-
-## Implementation notes
-
-**Transparency.** `AlgebraicGeometry.Scheme.Modules` is a `def` for `SheafOfModules _`, so
-instances about functors between these categories are not found at the transparency instance
-synthesis uses. Checked here rather than assumed: `PreservesColimitsOfSize` for
-`(Scheme.Modules.overEquiv V).functor` is **not** synthesized — the plain application
-`SheafOfModules.GeneratingSections.map σ (Scheme.Modules.overEquiv V).functor _` fails with
-`failed to synthesize PreservesColimitsOfSize ...` — so `generatingSectionsOfOver` passes it
-positionally, with the thirteen leading implicits of
-`SheafOfModules.GeneratingSections.map` spelled as `_`, in the style of
-`DCAG.AlgebraicGeometry.CoherentTFAE.generatingSectionsRestrict`. No option is set and no
-transparency attribute is used.
-
-Also checked: the `Scheme.Modules.restrictFunctorCongr` step one might expect in
-`specRestrictIso` is unnecessary. `AlgebraicGeometry.IsAffineOpen.fromSpec` is by definition
-`hU.isoSpec.inv ≫ U.ι` (`IsAffineOpen.isoSpec_inv_ι` is `rfl`), and
-`(Scheme.Modules.restrictFunctorComp hU.isoSpec.inv U.ι).app F` elaborates directly at the type
-`F.restrict hU.fromSpec ≅ specRestrict F hU`.
-
-**Scalar structures.** The two `Γ(X, U)`-module structures that have to be reconciled are the
-one on `specModule F hU`, which `AlgebraicGeometry.moduleSpecΓFunctor` builds by restricting
-scalars along `(Scheme.ΓSpecIso Γ(X, U)).inv`, and the one on `Γ(F, U)` coming from the sheaf of
-modules. `specSectionsEquiv` reconciles them by composing the image of `specRestrictIso` under
-`moduleSpecΓFunctor` — which is where the restriction of scalars is handled, and the reason the
-sheaf-level isomorphism is pushed through that functor rather than evaluated at `⊤` by hand —
-with
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.restrictSectionsEquiv` and
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.sectionsCongrSelf`. No `change` or `show` is
-needed: `moduleSpecΓFunctor.obj N` and `Γ(N, ⊤)` share their carrier and their `Module`
-instance definitionally, the latter being `inferInstanceAs` of the former.
-
-For `U ≤ V` the ring `Γ(X, U)` is not a `Γ(X, V)`-algebra by instance search, so the data fed to
-`Module.Finite.of_localizationSpan'` is supplied by the `let`s in the proof of `finite_sections`,
-out of `QuasicoherentBaseChange.algebraOfLE`, `moduleOfLE`, `isScalarTowerOfLE` and
-`isLocalizedModule_restrictₗ`.
-
-## What is not done here
-
-Nothing about *coherence* is proved. [Stacks, Tag 01XZ] also needs the implications whose
-conclusion is its condition (1), `SheafOfModules.IsCoherent` — these are the ones that use the
-locally Noetherian hypothesis, and they are not in this file. Nor are the consequences the source
-draws from the equivalence (coherence of the structure sheaf, of invertible modules, and of
-finite locally free modules).
-
-The literal statement of [Stacks, Tag 01PB] is the affine equivalence
-`(tilde M).IsFiniteType ↔ Module.Finite R M` on `Spec R`, and that biconditional is not stated
-here: only the scheme-level form the equivalence of [Stacks, Tag 01XZ] consumes. Its backward
-direction is `DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteType_tilde`; its forward direction is
-`finite_sections` at `U = ⊤`, followed by a transport of both the ring and the module along
-`AlgebraicGeometry.Scheme.ΓSpecIso` and `AlgebraicGeometry.tilde.toTildeΓNatIso`, which is the
-only piece of bookkeeping separating the two forms.
+* `DCAG.AlgebraicGeometry.CoherentFinite.finite_sections`: the statement above.
+* `DCAG.AlgebraicGeometry.CoherentFinite.finite_specModule`: the same for `specModule F hU`.
+* `DCAG.AlgebraicGeometry.CoherentFinite.forall_isFiniteTildeOn_of_isQuasicoherent_isFiniteType`:
+  (2) ⇒ (4) of [Stacks, Tag 01XZ].
 
 ## References
 
@@ -138,10 +54,8 @@ variable {X : Scheme.{u}}
 
 /-! ### Generating sections off the slice site -/
 
-/-- **The equivalence `Scheme.Modules.overEquiv` carries the structure sheaf to the structure
-sheaf**, in the direction needed to transport generating sections out of the slice site. This is
-the counterpart of `DCAG.AlgebraicGeometry.AffinePushforward.overInverseUnitIso` for the
-functor rather than the inverse. -/
+/-- The equivalence `Scheme.Modules.overEquiv` takes the structure sheaf of the slice site over `V`
+to the structure sheaf of `V`. -/
 noncomputable def overFunctorUnitIso (V : X.Opens) :
     SheafOfModules.unit.{u} V.toScheme.ringCatSheaf ≅
       (Scheme.Modules.overEquiv V).functor.obj
@@ -149,11 +63,8 @@ noncomputable def overFunctorUnitIso (V : X.Opens) :
   (Scheme.Modules.restrictUnitIso V.ι).symm ≪≫
     ((Scheme.Modules.overFunctorEquiv V).app (SheafOfModules.unit.{u} X.ringCatSheaf)).symm
 
-/-- **Generating sections of `M.over V` give generating sections of `M.restrict V.ι`**, with the
-same index type. This is the direction opposite to
-`DCAG.AlgebraicGeometry.CoherentTFAE.generatingSectionsOver`, and is what turns the output of
-`SheafOfModules.IsFiniteType` — which lives on the slice site over a member of a covering — into
-sections of a module on an open subscheme. -/
+/-- Generating sections of `M.over V` give generating sections of `M.restrict V.ι`, with the same
+index type. -/
 noncomputable def generatingSectionsOfOver (V : X.Opens) (M : X.Modules)
     (σ : (M.over V).GeneratingSections) : (M.restrict V.ι).GeneratingSections :=
   GeneratingSections.equivOfIso ((Scheme.Modules.overFunctorEquiv V).app M)
@@ -170,13 +81,13 @@ theorem generatingSectionsOfOver_I (V : X.Opens) (M : X.Modules)
 
 /-! ### Restriction of generating sections to a smaller open -/
 
-/-- Restricting `M` to `W` is restricting it to `V` and then to `W`, for `W ≤ V`. -/
+/-- For `W ≤ V`, the restriction of `M` to `W` is the restriction to `V` and then to `W`. -/
 noncomputable def restrictLEIso (M : X.Modules) {W V : X.Opens} (h : W ≤ V) :
     M.restrict W.ι ≅ (M.restrict V.ι).restrict (X.homOfLE h) :=
   ((Scheme.Modules.restrictFunctorCongr (X.homOfLE_ι h)).app M).symm ≪≫
     (Scheme.Modules.restrictFunctorComp (X.homOfLE h) V.ι).app M
 
-/-- **Generating sections restrict to a smaller open**, with the same index type. -/
+/-- Generating sections over `V` restrict to a smaller open `W`, with the same index type. -/
 noncomputable def generatingSectionsRestrictLE (M : X.Modules) {W V : X.Opens} (h : W ≤ V)
     (σ : (M.restrict V.ι).GeneratingSections) : (M.restrict W.ι).GeneratingSections :=
   (GeneratingSections.equivOfIso (restrictLEIso M h)).symm
@@ -192,8 +103,8 @@ theorem generatingSectionsRestrictLE_I (M : X.Modules) {W V : X.Opens} (h : W �
 
 /-! ### What finite type gives at a point -/
 
-/-- **A module of finite type has finitely many generating sections near every point**, on an
-open subscheme rather than on a slice site. -/
+/-- A module of finite type is generated by finitely many sections on an open neighbourhood of every
+point. -/
 theorem exists_generatingSections_of_isFiniteType (M : X.Modules) [M.IsFiniteType] (x : X) :
     ∃ (V : X.Opens) (_ : x ∈ V) (σ : (M.restrict V.ι).GeneratingSections), Finite σ.I := by
   obtain ⟨d, hd⟩ := SheafOfModules.IsFiniteType.exists_localGeneratorsData M
@@ -206,15 +117,14 @@ theorem exists_generatingSections_of_isFiniteType (M : X.Modules) [M.IsFiniteTyp
 
 /-! ### The sections over an affine open as a module -/
 
-/-- The restriction of `F` along `Spec Γ(X, U) ⟶ X` is the restriction to `U` read on the
+/-- The restriction of `F` along `Spec Γ(X, U) ⟶ X` is the restriction to `U`, taken to the
 spectrum. -/
 noncomputable def specRestrictIso (F : X.Modules) {U : X.Opens} (hU : IsAffineOpen U) :
     F.restrict hU.fromSpec ≅ specRestrict F hU :=
   (Scheme.Modules.restrictFunctorComp hU.isoSpec.inv U.ι).app F
 
-/-- **The `Γ(X, U)`-module `specModule F hU` is the module of sections `Γ(F, U)`.** This is the
-identification of the two scalar structures described in the implementation notes; it holds for
-an arbitrary module `F`, quasi-coherent or not. -/
+/-- The `Γ(X, U)`-module `specModule F hU` is the module `Γ(F, U)` of sections, for every module
+`F`. -/
 noncomputable def specSectionsEquiv (F : X.Modules) {U : X.Opens} (hU : IsAffineOpen U) :
     specModule F hU ≃ₗ[Γ(X, U)] Γ(F, U) :=
   have hTop : hU.fromSpec ''ᵁ (⊤ : (Spec Γ(X, U)).Opens) = U :=
@@ -223,8 +133,8 @@ noncomputable def specSectionsEquiv (F : X.Modules) {U : X.Opens} (hU : IsAffine
     ((restrictSectionsEquiv F hU ⊤).trans
       (sectionsCongrSelf F hTop (fromSpec_image_le hU ⊤)))
 
-/-- **Finitely many generating sections of `F|_V` make `Γ(F, V)` a finite module**, for `V` an
-affine open and `F` quasi-coherent. -/
+/-- If `F|_V` is generated by finitely many sections, for an affine open `V` and a quasi-coherent
+module `F`, then `Γ(F, V)` is a finite module. -/
 theorem finite_sections_of_generatingSections (F : X.Modules) [F.IsQuasicoherent] {V : X.Opens}
     (hV : IsAffineOpen V) (σ : (F.restrict V.ι).GeneratingSections) [Finite σ.I] :
     Module.Finite Γ(X, V) Γ(F, V) :=
@@ -233,14 +143,8 @@ theorem finite_sections_of_generatingSections (F : X.Modules) [F.IsQuasicoherent
 
 /-! ### Stacks 01PB -/
 
-/-- **[Stacks, Tag 01PB].** For a quasi-coherent module of finite type on a scheme and an
-arbitrary affine open `U`, the sections over `U` form a finite `Γ(X, U)`-module.
-
-Finite type only provides generating sections on the members of some covering of `X`, so the
-proof covers `U` by basic opens `X.basicOpen g`, `g : Γ(X, U)`, small enough to sit inside a
-member of that covering; on each of those `F` has finitely many generating sections, hence finite
-sections by `finite_sections_of_generatingSections`, and `Γ(F, X.basicOpen g)` is the
-localization of `Γ(F, U)` away from `g`. Finiteness of modules is local on the base. -/
+/-- For a quasi-coherent module `F` of finite type and an affine open `U`, the module `Γ(F, U)` over
+`Γ(X, U)` is finite ([Stacks, Tag 01PB]). -/
 theorem finite_sections (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] {U : X.Opens}
     (hU : IsAffineOpen U) : Module.Finite Γ(X, U) Γ(F, U) := by
   set t : Set Γ(X, U) := {g | Module.Finite Γ(X, X.basicOpen g) Γ(F, X.basicOpen g)}
@@ -255,22 +159,22 @@ theorem finite_sections (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] {U 
         (generatingSectionsRestrictLE F hgV σ) hfin
     exact Opens.mem_iSup.mpr ⟨⟨g, hg⟩, hxg⟩
   let _ : ∀ g : t, Algebra Γ(X, U) Γ(X, X.basicOpen (g : Γ(X, U))) :=
-    fun g => algebraOfLE X (X.basicOpen_le (g : Γ(X, U)))
+    fun g ↦ algebraOfLE X (X.basicOpen_le (g : Γ(X, U)))
   let _ : ∀ g : t, IsLocalization.Away (g : Γ(X, U)) Γ(X, X.basicOpen (g : Γ(X, U))) :=
-    fun _ => hU.isLocalization_basicOpen _
+    fun _ ↦ hU.isLocalization_basicOpen _
   let _ : ∀ g : t, Module Γ(X, U) Γ(F, X.basicOpen (g : Γ(X, U))) :=
-    fun g => moduleOfLE F (X.basicOpen_le (g : Γ(X, U)))
+    fun g ↦ moduleOfLE F (X.basicOpen_le (g : Γ(X, U)))
   let _ : ∀ g : t, IsScalarTower Γ(X, U) Γ(X, X.basicOpen (g : Γ(X, U)))
       Γ(F, X.basicOpen (g : Γ(X, U))) :=
-    fun g => isScalarTowerOfLE F (X.basicOpen_le (g : Γ(X, U)))
+    fun g ↦ isScalarTowerOfLE F (X.basicOpen_le (g : Γ(X, U)))
   let _ : ∀ g : t, IsLocalizedModule.Away (g : Γ(X, U))
       (restrictₗ F (X.basicOpen_le (g : Γ(X, U)))) :=
-    fun _ => isLocalizedModule_restrictₗ F hU _ rfl _
+    fun _ ↦ isLocalizedModule_restrictₗ F hU _ rfl _
   exact Module.Finite.of_localizationSpan' t hspan
-    (fun g => restrictₗ F (X.basicOpen_le (g : Γ(X, U)))) (fun g => g.2)
+    (fun g ↦ restrictₗ F (X.basicOpen_le (g : Γ(X, U)))) (fun g ↦ g.2)
 
-/-- **[Stacks, Tag 01PB], read on the spectrum.** This is the hypothesis of
-`DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteTildeOn_of_finite_specModule`. -/
+/-- For a quasi-coherent module `F` of finite type and an affine open `U`, the module `specModule F
+hU` is finite ([Stacks, Tag 01PB]). -/
 theorem finite_specModule (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] {U : X.Opens}
     (hU : IsAffineOpen U) : Module.Finite Γ(X, U) (specModule F hU) :=
   have := finite_sections F hU
@@ -278,18 +182,10 @@ theorem finite_specModule (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] {
 
 /-! ### (2) ⇒ (4) of Stacks 01XZ -/
 
-/-- **Condition (4) of [Stacks, Tag 01XZ] holds at every affine open** for a quasi-coherent
-module of finite type. -/
-theorem isFiniteTildeOn (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] (U : X.Opens)
-    (hU : IsAffineOpen U) : IsFiniteTildeOn F U hU :=
-  isFiniteTildeOn_of_finite_specModule F U hU (finite_specModule F hU)
-
-/-- **(2) ⇒ (4) of [Stacks, Tag 01XZ].** -/
+/-- (2) ⇒ (4) of [Stacks, Tag 01XZ]. -/
 theorem forall_isFiniteTildeOn_of_isQuasicoherent_isFiniteType (F : X.Modules)
     (h : F.IsQuasicoherent ∧ F.IsFiniteType) :
     ∀ (U : X.Opens) (hU : IsAffineOpen U), IsFiniteTildeOn F U hU :=
-  fun U hU => @isFiniteTildeOn _ F h.1 h.2 U hU
+  fun U hU ↦ @isFiniteTildeOn_of_isQuasicoherent_of_isFiniteType _ F h.1 h.2 U hU
 
 end DCAG.AlgebraicGeometry.CoherentFinite
-
-end

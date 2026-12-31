@@ -2,42 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/AffineOpensZariskiDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.Constructions
-public import SchemeTheory.Descent.MorphismProperty.RingHomPi
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineOpensSite
 public import Preliminaries.ModulesOnSites.CartesianSheafCondition
-public import Mathlib.Algebra.DirectSum.Module
-public import Mathlib.RingTheory.Flat.Basic
-public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-public import Mathlib.RingTheory.RingHom.Flat
+public import SchemeTheory.Descent.MorphismProperty.RingHomPi
 import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Zariski descent for modules on the affine opens of a scheme
 
-Let `X` be a scheme and let `M` be a presheaf of modules on the site `X.affineOpens` of affine
-opens of `X` over the restriction of the structure sheaf, and suppose `M` is **cartesian**: for
-every inclusion `V ≤ U` of affine opens the base-change comparison
-`M(U) ⊗_{Γ(X, U)} Γ(X, V) ⟶ M(V)` is an isomorphism. This file proves that `M` then satisfies
-the sheaf condition for the Zariski topology `AlgebraicGeometry.Scheme.affineOpensTopology`.
-
-This is the implication (1) ⟹ (2) of [Stacks, Tag 0GZX] for the Zariski topology on a scheme, in
-the part which asserts the sheaf property; it is also the step of the source's proof of the
-comparison (3) ≃ (4) of [Stacks, Tag 0GZZ] which lists "the sheaf property for the Zariski
-topology" among its four conditions.
+Let `X` be a scheme and `M` a presheaf of modules on the affine opens of `X`. It is cartesian if
+`M(U) ⊗_{Γ(X, U)} Γ(X, V) ⟶ M(V)` is an isomorphism for all affine opens `V ⊆ U`. A cartesian
+presheaf of modules is a sheaf for the Zariski topology. This is part of [Stacks, Tag 0GZX] and of
+[Stacks, Tag 0GZZ].
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.isSheaf_affineOpensTopology_of_cartesian` — **a cartesian presheaf of
-  modules on the affine opens of a scheme is a Zariski sheaf.**
+* `AlgebraicGeometry.Scheme.isSheaf_affineOpensTopology_of_cartesian` — a cartesian presheaf of
+  modules on the affine opens of a scheme is a Zariski sheaf.
 * `AlgebraicGeometry.Scheme.isSheafFor_ofArrows_affineBasicOpen` — the sheaf axiom for a finite
   family of basic opens of an affine open whose sections generate the unit ideal.
-* `AlgebraicGeometry.Scheme.exists_spanning_basicOpen_family` — **a Zariski covering sieve of an
-  affine open is refined by a finite family of basic opens generating the unit ideal**, which is
+* `AlgebraicGeometry.Scheme.exists_spanning_basicOpen_family` — a Zariski covering sieve of an
+  affine open is refined by a finite family of basic opens generating the unit ideal, which is
   quasi-compactness of an affine scheme in the form the descent argument consumes.
 * `AlgebraicGeometry.isPushout_presheaf_map_basicOpen` — for `a b : Γ(X, U)` with `U` affine the
   square of restriction maps attached to `X.basicOpen a`, `X.basicOpen b` and their intersection
@@ -45,60 +35,12 @@ topology" among its four conditions.
 * `AlgebraicGeometry.faithfullyFlat_pi_presheaf_map_basicOpen` — the product of the restriction
   maps of a family of basic opens generating the unit ideal is faithfully flat.
 
-## The shape of the argument, and why basic opens
-
-The engine is `DCAG.PresheafOfModules.isSheafFor_of_cartesian`, descent of modules along a
-faithfully flat ring map read on a site: it asks for a finite covering family whose rings of
-sections are faithfully flat over the base and whose double overlaps make the ring square a
-pushout. Its companion
-`library/SchemeTheory/TopologiesOnSchemes/CartesianModulesOnAffineSite.lean` feeds it a site of
-affine *schemes with pullbacks*, which the poset of affine opens is not; the overlaps there are
-fibre products and the pushout comes from
-`AlgebraicGeometry.isPushout_appTop_of_isPullback`.
-
-Here the covering family is refined to **basic opens** of the affine open being covered, and that
-removes every trace of scheme geometry from the two ring-theoretic inputs:
-
-* the double overlap of `D(a)` and `D(b)` is `D(a|_{D(b)})`, a basic open of `D(b)`, so the
-  pushout is the base change of a localization away from one element and is
-  `CategoryTheory.CommRingCat.isPushout_of_isLocalization`;
-* `Γ(X, U) ⟶ Γ(X, D(a))` is that localization, hence flat, and the product over a family
-  generating the unit ideal is surjective on spectra because a prime cannot contain the whole
-  family — so `RingHom.FaithfullyFlat.pi` applies.
-
-Refining to basic opens costs nothing because a sieve is closed under precomposition: a basic
-open contained in a member of the sieve is itself a member. The refinement is produced by
-`AlgebraicGeometry.IsAffineOpen.exists_basicOpen_le` at each point and cut down to a finite
-family by `Ideal.span_eq_top_iff_finite`, through
-`AlgebraicGeometry.IsAffineOpen.self_le_iSup_basicOpen_iff`.
-
-Passing from the covering family to an arbitrary covering sieve is
-`CategoryTheory.Presieve.isSheafFor_subsieve`, which asks for the sheaf axiom on every pullback
-of the refining sieve. In a poset the pullback of the sieve generated by a family of opens along
-an inclusion `V' ≤ U` is the sieve generated by the intersections, and the intersection of `V'`
-with `D(a)` is the basic open `D(a|_{V'})`; so the pullbacks are again families of basic opens,
-and the restricted sections still generate the unit ideal. That bookkeeping is
-`AlgebraicGeometry.Scheme.mem_generate_ofArrows_affineOpens_iff`, which identifies the sieve
-generated by a family of affine opens with "being contained in one of them".
-
-## Implementation notes
-
-The structure presheaf is written `X.affineOpensToOpens.op ⋙ X.presheaf` rather than
-`X.affineZariskiRingedSite.O.obj`. The two are the same term, but with the second one the
-underlying category of the site is a projection `RingedSite.C` on which instance search cannot
-find the order on the affine opens, so `homOfLE` does not elaborate.
-
-Several goals mix the two spellings `Γ(X, ↑(X.affineBasicOpen a))` and `Γ(X, X.basicOpen a)` of
-one type; they are definitionally equal but not syntactically so, so `rw` refuses the goals that
-contain both and the inequalities are proved at the `X.Opens` level and transported by `exact`,
-as in `AlgebraicGeometry.flat_presheaf_map_of_isAffineOpen`.
-
 ## References
 
-* [Stacks Project, Tag 0GZX](https://stacks.math.columbia.edu/tag/0GZX)
-* [Stacks Project, Tag 0GZZ](https://stacks.math.columbia.edu/tag/0GZZ)
-* [Stacks Project, Tag 023M](https://stacks.math.columbia.edu/tag/023M)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
+* [Stacks, Tag 0GZX](https://stacks.math.columbia.edu/tag/0GZX)
+* [Stacks, Tag 0GZZ](https://stacks.math.columbia.edu/tag/0GZZ)
+* [Stacks, Tag 023M](https://stacks.math.columbia.edu/tag/023M)
+* [Stacks, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
 @[expose] public noncomputable section
@@ -113,19 +55,14 @@ variable {X : Scheme.{u}} {U : X.Opens}
 
 /-! ### The two ring-theoretic inputs -/
 
-/-- **The intersection of two basic opens of an affine open is a pushout on rings.** For
+/-- The intersection of two basic opens of an affine open is a pushout on rings. For
 `a b : Γ(X, U)` with `U` affine, the square of restriction maps
 
 `Γ(X, U) ⟶ Γ(X, D(a))`, `Γ(X, U) ⟶ Γ(X, D(b))`, `Γ(X, D(a)) ⟶ Γ(X, D(a) ⊓ D(b))`,
 `Γ(X, D(b)) ⟶ Γ(X, D(a) ⊓ D(b))`
 
 is a pushout in `CommRingCat`, the intersection being presented as the basic open of the
-restriction `ab` of `a` to `D(b)`.
-
-Both vertical maps are localizations away from one element — `Γ(X, D(a))` away from `a` and
-`Γ(X, D(a) ⊓ D(b))` away from the image of `a` — by
-`AlgebraicGeometry.IsAffineOpen.isLocalization_basicOpen`, so this is
-`CategoryTheory.CommRingCat.isPushout_of_isLocalization`. -/
+restriction `ab` of `a` to `D(b)`. -/
 theorem isPushout_presheaf_map_basicOpen (hU : IsAffineOpen U) (a b : Γ(X, U))
     (ab : Γ(X, X.basicOpen b)) (hab : ab = X.presheaf.map (homOfLE (X.basicOpen_le b)).op a)
     (h1 : X.basicOpen ab ≤ X.basicOpen a) :
@@ -148,16 +85,13 @@ theorem isPushout_presheaf_map_basicOpen (hU : IsAffineOpen U) (a b : Γ(X, U))
     (X.presheaf.map (homOfLE (X.basicOpen_le b)).op ≫
       X.presheaf.map (homOfLE (X.basicOpen_le ab)).op).hom x
   rw [← X.presheaf.map_comp, ← X.presheaf.map_comp]
-  rfl
+  exact congrArg (fun k ↦ (X.presheaf.map k).hom x)
+    (Quiver.Hom.unop_inj (Subsingleton.elim _ _))
 
-/-- **A family of basic opens generating the unit ideal is faithfully flat on sections.** For `U`
+/-- A family of basic opens generating the unit ideal is faithfully flat on sections. For `U`
 an affine open of `X` and a finite family `g` of sections over `U` with
 `Ideal.span (Set.range g) = ⊤`, the product of the restriction maps
-`Γ(X, U) ⟶ Γ(X, X.basicOpen (g i))` is faithfully flat.
-
-Each factor is a localization away from one element, hence flat, and the product is surjective on
-spectra: a prime of `Γ(X, U)` cannot contain every `g i`, and the image of the spectrum of a
-localization away from `g i` is the basic open of `g i`. -/
+`Γ(X, U) ⟶ Γ(X, X.basicOpen (g i))` is faithfully flat. -/
 theorem faithfullyFlat_pi_presheaf_map_basicOpen (hU : IsAffineOpen U) {I : Type*} [Finite I]
     (g : I → Γ(X, U)) (hg : Ideal.span (Set.range g) = ⊤) :
     (RingHom.pi
@@ -180,8 +114,8 @@ theorem faithfullyFlat_pi_presheaf_map_basicOpen (hU : IsAffineOpen U) {I : Type
 
 /-! ### Sieves on the poset of affine opens -/
 
-/-- **The sieve generated by a family of affine opens contained in `U` is "being contained in one
-of them".** In the poset `X.affineOpens` an arrow is an inclusion and any two arrows with the
+/-- The sieve generated by a family of affine opens contained in `U` is "being contained in one
+of them". In the poset `X.affineOpens` an arrow is an inclusion and any two arrows with the
 same source and target are equal, so a factorization through a member of the family is exactly an
 inclusion into it. -/
 theorem Scheme.mem_generate_ofArrows_affineOpens_iff (U : X.affineOpens)
@@ -196,17 +130,8 @@ theorem Scheme.mem_generate_ofArrows_affineOpens_iff (U : X.affineOpens)
   · rintro ⟨i, hi⟩
     exact ⟨V i, homOfLE hi, homOfLE (h i), Presieve.ofArrows.mk i, Subsingleton.elim _ _⟩
 
-/-- **A Zariski covering sieve of an affine open is refined by a finite family of basic opens
-generating the unit ideal.** For `U` an affine open of `X` and `S` a covering sieve of `U` for
-`AlgebraicGeometry.Scheme.affineOpensTopology` there is a finite family `g` of sections over `U`
-with `Ideal.span (Set.range g) = ⊤` all of whose basic opens are members of `S`.
-
-Around each point of `U` a member of `S` contains a basic open of `U`, by
-`AlgebraicGeometry.IsAffineOpen.exists_basicOpen_le`, and that basic open is itself a member of
-`S` because `S` is a sieve. The chosen sections span the unit ideal by
-`AlgebraicGeometry.IsAffineOpen.self_le_iSup_basicOpen_iff`, and `Ideal.span_eq_top_iff_finite`
-cuts the family down to a finite one — which is where quasi-compactness of an affine scheme
-enters. -/
+/-- Every Zariski covering sieve of an affine open `U` contains the principal opens `U_g` for a
+finite family of sections `g` over `U` that generate the unit ideal. -/
 theorem Scheme.exists_spanning_basicOpen_family (U : X.affineOpens)
     (S : Sieve U) (hS : S ∈ X.affineOpensTopology U) :
     ∃ (I : Type u) (_ : Finite I) (g : I → Γ(X, U)),
@@ -240,8 +165,8 @@ theorem Scheme.exists_spanning_basicOpen_family (U : X.affineOpens)
 
 /-! ### Descent -/
 
-/-- **A cartesian presheaf of modules satisfies the sheaf axiom for a family of basic opens
-generating the unit ideal.** This is
+/-- A cartesian presheaf of modules satisfies the sheaf axiom for a family of basic opens
+generating the unit ideal. This is
 `DCAG.PresheafOfModules.isSheafFor_of_cartesian` at the family
 `X.basicOpen (g i) ⟶ U`, whose double overlaps are the basic opens of the restricted sections;
 the two inputs are `AlgebraicGeometry.faithfullyFlat_pi_presheaf_map_basicOpen` and
@@ -272,23 +197,31 @@ theorem Scheme.isSheafFor_ofArrows_affineBasicOpen (X : Scheme.{u})
   · exact faithfullyFlat_pi_presheaf_map_basicOpen U.2 g hg
   · exact isPushout_presheaf_map_basicOpen U.2 (g i) (g j) _ rfl (hres i j)
 
-/-- **A cartesian presheaf of modules on the affine opens of a scheme is a Zariski sheaf.** Let
-`X` be a scheme and `M` a presheaf of modules on the affine opens of `X` over the restriction of
-the structure sheaf whose base-change comparisons
-`M(U) ⊗_{Γ(X, U)} Γ(X, V) ⟶ M(V)` are all isomorphisms. Then `M` is a sheaf for
-`AlgebraicGeometry.Scheme.affineOpensTopology`.
+/-- For affine opens `V' ≤ U` of `X` and sections `g_i` over `U`, the pullback to `V'` of the sieve
+generated by the principal opens `U_{g_i}` is the sieve generated by the principal opens of `V'` for
+the restrictions of the `g_i`. -/
+private theorem Scheme.pullback_generate_ofArrows_affineBasicOpen (X : Scheme.{u})
+    {U V' : X.affineOpens} (k : V' ⟶ U) {I : Type*} (g : I → Γ(X, (U : X.Opens))) :
+    (Sieve.generate (Presieve.ofArrows (fun i ↦ X.affineBasicOpen (g i))
+        (fun i ↦ homOfLE (X.affineBasicOpen_le (g i))))).pullback k =
+      Sieve.generate (Presieve.ofArrows
+        (fun i ↦ X.affineBasicOpen ((X.presheaf.map (homOfLE (leOfHom k)).op).hom (g i)))
+        (fun _ ↦ homOfLE (X.affineBasicOpen_le _))) := by
+  refine Sieve.ext fun W j ↦ ?_
+  rw [show ((Sieve.generate (Presieve.ofArrows (fun i ↦ X.affineBasicOpen (g i))
+      (fun i ↦ homOfLE (X.affineBasicOpen_le (g i))))).pullback k).arrows j =
+      (Sieve.generate (Presieve.ofArrows (fun i ↦ X.affineBasicOpen (g i))
+      (fun i ↦ homOfLE (X.affineBasicOpen_le (g i))))).arrows (j ≫ k) from rfl,
+    X.mem_generate_ofArrows_affineOpens_iff, X.mem_generate_ofArrows_affineOpens_iff]
+  refine exists_congr fun i ↦ ?_
+  change (W : X.Opens) ≤ X.basicOpen (g i) ↔ (W : X.Opens) ≤ X.basicOpen _
+  rw [show X.basicOpen ((X.presheaf.map (homOfLE (leOfHom k)).op).hom (g i)) =
+    (V' : X.Opens) ⊓ X.basicOpen (g i) from Scheme.basicOpen_res _ _ _]
+  exact ⟨fun hw ↦ le_inf (leOfHom j) hw, fun hw ↦ hw.trans inf_le_right⟩
 
-This is the sheaf half of the implication (1) ⟹ (2) of [Stacks, Tag 0GZX] for the Zariski
-topology on a scheme, which the source states for both topologies and proves for the étale one.
-A covering sieve is refined by a finite family of basic opens, by
-`AlgebraicGeometry.Scheme.exists_spanning_basicOpen_family`; the sheaf axiom for such a family is
-`AlgebraicGeometry.Scheme.isSheafFor_ofArrows_affineBasicOpen`; and the pullback of such a family
-along an inclusion of affine opens is again one, which is what
-`CategoryTheory.Presieve.isSheafFor_subsieve` needs.
-
-[Stacks, Tag 0GZX] (not registered here: this is not the whole statement of the tag): the
-sheaf-property half of the implication (1) implies (2), Zariski case
--/
+/-- Let `M` be a presheaf of modules on the affine opens of a scheme `X` such that
+`M(U) ⊗_{Γ(X, U)} Γ(X, V) ⟶ M(V)` is an isomorphism for all affine opens `V ⊆ U`. Then `M` is a
+sheaf for the Zariski topology. This is part of (1) ⟹ (2) in [Stacks, Tag 0GZX]. -/
 theorem Scheme.isSheaf_affineOpensTopology_of_cartesian (X : Scheme.{u})
     (M : _root_.PresheafOfModules.{u}
       ((X.affineOpensToOpens.op ⋙ X.presheaf) ⋙ forget₂ CommRingCat RingCat))
@@ -311,26 +244,8 @@ theorem Scheme.isSheaf_affineOpensTopology_of_cartesian (X : Scheme.{u})
     have hspan' : Ideal.span (Set.range g') = ⊤ := by
       rw [show Set.range g' = φ '' Set.range g from Set.range_comp φ g, ← Ideal.map_span, hspan,
         Ideal.map_top]
-    have hbo : ∀ i, X.basicOpen (g' i) = (V' : X.Opens) ⊓ X.basicOpen (g i) := fun i ↦
-      Scheme.basicOpen_res _ _ _
-    have heq : (Sieve.generate (Presieve.ofArrows (fun i ↦ X.affineBasicOpen (g i))
-          (fun i ↦ homOfLE (X.affineBasicOpen_le (g i))))).pullback k =
-        Sieve.generate (Presieve.ofArrows (fun i ↦ X.affineBasicOpen (g' i))
-          (fun i ↦ homOfLE (X.affineBasicOpen_le (g' i)))) := by
-      refine Sieve.ext fun W j ↦ ?_
-      rw [show ((Sieve.generate (Presieve.ofArrows (fun i ↦ X.affineBasicOpen (g i))
-          (fun i ↦ homOfLE (X.affineBasicOpen_le (g i))))).pullback k).arrows j =
-          (Sieve.generate (Presieve.ofArrows (fun i ↦ X.affineBasicOpen (g i))
-          (fun i ↦ homOfLE (X.affineBasicOpen_le (g i))))).arrows (j ≫ k) from rfl,
-        X.mem_generate_ofArrows_affineOpens_iff, X.mem_generate_ofArrows_affineOpens_iff]
-      refine exists_congr fun i ↦ ?_
-      change (W : X.Opens) ≤ X.basicOpen (g i) ↔ (W : X.Opens) ≤ X.basicOpen (g' i)
-      rw [hbo i]
-      exact ⟨fun hw ↦ le_inf (leOfHom j) hw, fun hw ↦ hw.trans inf_le_right⟩
-    rw [heq]
+    rw [X.pullback_generate_ofArrows_affineBasicOpen k g]
     exact (Presieve.isSheafFor_iff_generate _).mp
       (X.isSheafFor_ofArrows_affineBasicOpen M hM V' g' hspan')
 
 end AlgebraicGeometry
-
-end

@@ -2,78 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/TruncGELTSingle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.Algebra.Homology.DerivedCategory.Plus
-public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
+public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleMorphismHomology
 
 /-!
-# A one-step truncation is its cohomology object placed in a single degree
+# The cohomology of a truncation
 
-For the canonical t-structure on the derived category of an abelian category `C`, the
-truncation `τ^{≥q} τ^{<q+1}` of an object has its cohomology concentrated in degree `q`, and
-is therefore isomorphic to `H^q` of that object regarded as a complex sitting in degree `q`.
-This file proves that identification **as a natural isomorphism of functors**
-```
-τ^{≥q} τ^{<q+1} ≅ H^q(-)[-q]
-```
-on `DerivedCategory C` and on `DerivedCategory.Plus C`.
-
-The statement is what turns the second page of the spectral sequence of a canonical truncation
-tower into a double derived functor: for an additive functor `G`, the term
-`H^{p+q}(RG(τ^{≥q} τ^{<q+1} M))` becomes `H^{p+q}(RG((single q).obj (H^q M)))`, which is the
-`p`-th right derived functor of `G` applied to `H^q M`.
+The canonical maps `τ^{<c} X ⟶ X ⟶ τ^{≥c} X` are isomorphisms on `Hⁱ` for `i < c` and for `c ≤ i`.
+Hence `τ^{≥q} τ^{<q+1} X` is `H^q(X)` placed in degree `q`, naturally in `X`.  All statements are
+given on `D(C)` and on `D⁺(C)`.
 
 ## Main definitions
 
-* `DerivedCategory.truncGELTIsoHomologyFunctorCompSingleFunctor`: the natural isomorphism
-  `τ^{≥q} τ^{<q+1} ≅ H^q ⋙ single q` on `DerivedCategory C`.
-* `DerivedCategory.Plus.truncGELTIsoHomologyFunctorCompSingleFunctor`: the same on
-  `DerivedCategory.Plus C`, for the induced t-structure.
-* `DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIsoOfEq`: for a shift-commuting
-  functor `Φ` and `p + q = r`, the identification
-  `single q ⋙ Φ ⋙ H^r ≅ single 0 ⋙ Φ ⋙ H^p`, which turns the right-hand side of the previous
-  item into a `p`-th right derived functor.
-  `DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIso` is the case `r = p + q`,
-  which is how it is most often applied; the degree `r` is kept separate because the case
-  `p = 0`, `r = q` is the one that identifies `single q ⋙ Φ ⋙ H^q` with `R ⁰` of the
-  underlying functor, and there `0 + q = q` is not a definitional equality.
+* `DerivedCategory.truncGELTIsoHomologyFunctorCompSingleFunctor`: the isomorphism
+  `τ^{≥q} τ^{<q+1} ≅ H^q(-)[-q]` of functors on `D(C)`.
+* `DerivedCategory.Plus.truncGELTIsoHomologyFunctorCompSingleFunctor`: the same on `D⁺(C)`.
+* `DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIsoOfEq`: the isomorphism
+  `H^{p+q}(Φ(M[-q])) ≅ H^p(Φ(M[0]))` for a functor `Φ : D⁺(A) ⥤ D⁺(B)` that commutes with the shift.
 
 ## Main results
 
-* `DerivedCategory.isIso_homologyMap_truncLTι_app` and
-  `DerivedCategory.isIso_homologyMap_truncGEπ_app`: the canonical maps to and from a truncation
-  are isomorphisms on cohomology in the degrees the truncation retains, together with their
-  natural-isomorphism forms `truncLTCompHomologyFunctorIso`, `truncGECompHomologyFunctorIso`
-  and `truncGELTCompHomologyFunctorIso`.
-* The same four statements in the `DerivedCategory.Plus` namespace.
-
-## Implementation notes
-
-Two inputs are not in Mathlib and are supplied here.
-
-* No lemma in Mathlib relates a truncation functor of a t-structure to a homology functor.  The
-  comparison is therefore read off the truncation triangle `τ^{<c} X ⟶ X ⟶ τ^{≥c} X` through
-  the long exact cohomology sequence: the four `epi`/`mono` criteria
-  `DerivedCategory.HomologySequence.{epi,mono}_homologyMap_mor{₁,₂}_iff` turn invertibility of
-  the induced map into the vanishing of a cohomology object of the other vertex, which is the
-  defining property of the truncation.  For `DerivedCategory.Plus` the same four criteria are
-  not available, so the generic homological-functor versions
-  `CategoryTheory.Functor.homologySequence_{epi,mono}_shift_map_mor{₁,₂}_iff` are used
-  directly; they apply because `DerivedCategory.Plus.homologyFunctor C 0` is a homological
-  functor with a shift sequence whose `i`-th term is `DerivedCategory.Plus.homologyFunctor C i`.
-* Passing from "every value of the functor is isomorphic to a single complex" to a natural
-  isomorphism does not go through a choice of such an isomorphism at each object: the single
-  functor is fully faithful, so `CategoryTheory.Functor.essImage.liftFunctor` lifts the
-  truncation functor through it and `essImage.liftFunctorCompIso` provides the factorisation.
-  The lifted functor is then identified with `H^q` by applying `H^q` to that factorisation and
-  using `DerivedCategory.singleFunctorCompHomologyFunctorIso`.  This avoids the heart of the
-  t-structure, which has no instances outside Mathlib's own
-  `Mathlib/CategoryTheory/Triangulated/TStructure/Heart.lean`.
+* `DerivedCategory.isIso_homologyMap_truncLTι_app`,
+  `DerivedCategory.isIso_homologyMap_truncLEι_app`,
+  `DerivedCategory.isIso_homologyMap_truncGEπ_app`: the canonical maps are isomorphisms on
+  cohomology in the degrees that the truncation keeps.
 -/
 
 @[expose] public noncomputable section
@@ -84,62 +43,26 @@ universe w w' v v' u u'
 
 namespace DerivedCategory
 
-/-- If the third vertex of a distinguished triangle has vanishing homology in degrees `i - 1`
-and `i`, then the first map is an isomorphism in degree `i`. -/
-private theorem isIso_shift_map_mor₁_of_isZero {D : Type u'} {A : Type u} [Category.{v'} D]
-    [Category.{v} A] [Abelian A] [Preadditive D] [HasZeroObject D] [HasShift D ℤ]
-    [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] (F : D ⥤ A) [F.IsHomological]
-    [F.ShiftSequence ℤ] (T : Triangle D) (hT : T ∈ distTriang D) (i : ℤ)
-    (h₁ : IsZero ((F.shift (i - 1)).obj T.obj₃)) (h₂ : IsZero ((F.shift i).obj T.obj₃)) :
-    IsIso ((F.shift i).map T.mor₁) := by
-  have : Epi ((F.shift i).map T.mor₁) := by
-    rw [F.homologySequence_epi_shift_map_mor₁_iff T hT i]
-    exact h₂.eq_of_tgt _ _
-  have : Mono ((F.shift i).map T.mor₁) := by
-    rw [F.homologySequence_mono_shift_map_mor₁_iff T hT (i - 1) i (by omega)]
-    exact h₁.eq_of_src _ _
-  exact isIso_of_mono_of_epi _
-
-/-- If the first vertex of a distinguished triangle has vanishing homology in degrees `i` and
-`i + 1`, then the second map is an isomorphism in degree `i`. -/
-private theorem isIso_shift_map_mor₂_of_isZero {D : Type u'} {A : Type u} [Category.{v'} D]
-    [Category.{v} A] [Abelian A] [Preadditive D] [HasZeroObject D] [HasShift D ℤ]
-    [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] (F : D ⥤ A) [F.IsHomological]
-    [F.ShiftSequence ℤ] (T : Triangle D) (hT : T ∈ distTriang D) (i : ℤ)
-    (h₁ : IsZero ((F.shift i).obj T.obj₁)) (h₂ : IsZero ((F.shift (i + 1)).obj T.obj₁)) :
-    IsIso ((F.shift i).map T.mor₂) := by
-  have : Epi ((F.shift i).map T.mor₂) := by
-    rw [F.homologySequence_epi_shift_map_mor₂_iff T hT i (i + 1) rfl]
-    exact h₂.eq_of_tgt _ _
-  have : Mono ((F.shift i).map T.mor₂) := by
-    rw [F.homologySequence_mono_shift_map_mor₂_iff T hT i]
-    exact h₁.eq_of_src _ _
-  exact isIso_of_mono_of_epi _
-
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
 
-/-- **Below the truncation degree, `τ^{<c} X ⟶ X` is an isomorphism on cohomology.**  The
-truncation triangle `τ^{<c} X ⟶ X ⟶ τ^{≥c} X` has third vertex with vanishing cohomology in
-degrees `< c`, so the long exact sequence makes the first map epi in degree `i` and mono in
-degree `i` for every `i < c`. -/
+/-- The map `τ^{<c} X ⟶ X` is an isomorphism on `Hⁱ` for `i < c`. -/
 lemma isIso_homologyMap_truncLTι_app (c i : ℤ) (hi : i < c) (X : DerivedCategory C) :
-    IsIso ((homologyFunctor C i).map ((TStructure.t.truncLTι c).app X)) := by
-  exact isIso_shift_map_mor₁_of_isZero (homologyFunctor C 0) _
-    (TStructure.t.triangleLTGE_distinguished c X) i (isZero_of_isGE _ c (i - 1) (by omega))
-    (isZero_of_isGE _ c i hi)
+    IsIso ((homologyFunctor C i).map ((TStructure.t.truncLTι c).app X)) :=
+  isIso_homologyMap_mor₁_of_isGE₃ _ (TStructure.t.triangleLTGE_distinguished c X) i c
+    (inferInstanceAs (TStructure.t.IsGE _ c)) hi
 
-/-- **At and above the truncation degree, `X ⟶ τ^{≥c} X` is an isomorphism on cohomology.**
-The truncation triangle `τ^{<c} X ⟶ X ⟶ τ^{≥c} X` has first vertex with vanishing cohomology
-in degrees `> c - 1`, so the long exact sequence makes the second map epi and mono in degree
-`i` for every `c ≤ i`. -/
+/-- The map `τ^{≤c} X ⟶ X` is an isomorphism on `Hⁱ` for `i ≤ c`. -/
+lemma isIso_homologyMap_truncLEι_app (c i : ℤ) (hi : i ≤ c) (X : DerivedCategory C) :
+    IsIso ((homologyFunctor C i).map ((TStructure.t.truncLEι c).app X)) :=
+  isIso_homologyMap_truncLTι_app (c + 1) i (by lia) X
+
+/-- The map `X ⟶ τ^{≥c} X` is an isomorphism on `Hⁱ` for `c ≤ i`. -/
 lemma isIso_homologyMap_truncGEπ_app (c i : ℤ) (hi : c ≤ i) (X : DerivedCategory C) :
-    IsIso ((homologyFunctor C i).map ((TStructure.t.truncGEπ c).app X)) := by
-  exact isIso_shift_map_mor₂_of_isZero (homologyFunctor C 0) _
-    (TStructure.t.triangleLTGE_distinguished c X) i
-    (isZero_of_isLE _ (c - 1) i (by omega)) (isZero_of_isLE _ (c - 1) (i + 1) (by omega))
+    IsIso ((homologyFunctor C i).map ((TStructure.t.truncGEπ c).app X)) :=
+  isIso_homologyMap_mor₂_of_isLE₁ _ (TStructure.t.triangleLTGE_distinguished c X) i (c - 1)
+    (inferInstanceAs (TStructure.t.IsLE _ (c - 1))) (by lia)
 
-/-- **Truncating from above does not change cohomology below the truncation degree**, as a
-natural isomorphism `τ^{<c} ⋙ H^i ≅ H^i` for `i < c`. -/
+/-- The isomorphism `Hⁱ(τ^{<c} X) ≅ Hⁱ(X)` for `i < c`, natural in `X`. -/
 def truncLTCompHomologyFunctorIso (c i : ℤ) (hi : i < c) :
     TStructure.t.truncLT c ⋙ homologyFunctor C i ≅ homologyFunctor C i :=
   haveI : ∀ X : DerivedCategory C, IsIso ((Functor.whiskerRight (TStructure.t.truncLTι c)
@@ -149,8 +72,7 @@ def truncLTCompHomologyFunctorIso (c i : ℤ) (hi : i < c) :
   asIso (Functor.whiskerRight (TStructure.t.truncLTι c) (homologyFunctor C i)) ≪≫
     (homologyFunctor C i).leftUnitor
 
-/-- **Truncating from below does not change cohomology at or above the truncation degree**, as a
-natural isomorphism `H^i ≅ τ^{≥c} ⋙ H^i` for `c ≤ i`. -/
+/-- The isomorphism `Hⁱ(X) ≅ Hⁱ(τ^{≥c} X)` for `c ≤ i`, natural in `X`. -/
 def truncGECompHomologyFunctorIso (c i : ℤ) (hi : c ≤ i) :
     homologyFunctor C i ≅ TStructure.t.truncGE c ⋙ homologyFunctor C i :=
   haveI : ∀ X : DerivedCategory C, IsIso ((Functor.whiskerRight (TStructure.t.truncGEπ c)
@@ -160,20 +82,14 @@ def truncGECompHomologyFunctorIso (c i : ℤ) (hi : c ≤ i) :
   (homologyFunctor C i).leftUnitor.symm ≪≫
     asIso (Functor.whiskerRight (TStructure.t.truncGEπ c) (homologyFunctor C i))
 
-/-- **A one-step truncation has the cohomology of the object in the retained degree**, as a
-natural isomorphism `τ^{≥q} τ^{<q+1} ⋙ H^q ≅ H^q`. -/
+/-- The isomorphism `H^q(τ^{≥q} τ^{<q+1} X) ≅ H^q(X)`, natural in `X`. -/
 def truncGELTCompHomologyFunctorIso (q : ℤ) :
     TStructure.t.truncGELT q (q + 1) ⋙ homologyFunctor C q ≅ homologyFunctor C q :=
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (truncGECompHomologyFunctorIso q q le_rfl).symm ≪≫
       truncLTCompHomologyFunctorIso (q + 1) q (by omega)
 
-/-- **A one-step truncation is its cohomology object placed in a single degree**: the natural
-isomorphism `τ^{≥q} τ^{<q+1} ≅ H^q ⋙ single q` of functors on `DerivedCategory C`.
-
-Every value of `τ^{≥q} τ^{<q+1}` is `≥ q` and `≤ q`, hence isomorphic to a single complex in
-degree `q`; since `single q` is fully faithful this lifts the truncation functor through it,
-and applying `H^q` to the resulting factorisation identifies the lift with `H^q`. -/
+/-- The isomorphism `τ^{≥q} τ^{<q+1} X ≅ H^q(X)[-q]`, natural in `X`. -/
 def truncGELTIsoHomologyFunctorCompSingleFunctor (q : ℤ) :
     TStructure.t.truncGELT q (q + 1) ≅ homologyFunctor C q ⋙ singleFunctor C q := by
   have hG : ∀ X : DerivedCategory C,
@@ -199,47 +115,37 @@ def truncGELTIsoHomologyFunctorCompSingleFunctor (q : ℤ) :
 
 namespace Plus
 
-/-- **The single functor into the bounded below derived category is faithful**, because
-composing it with the fully faithful inclusion `D⁺(C) ⥤ D(C)` is the single functor into
-`D(C)`. -/
+/-- The functor `M ↦ M[-q]` from `C` to `D⁺(C)` is faithful. -/
 instance (q : ℤ) : (singleFunctor C q).Faithful :=
   haveI : (singleFunctor C q ⋙ Plus.ι).Faithful :=
     inferInstanceAs (DerivedCategory.singleFunctor C q).Faithful
   Functor.Faithful.of_comp _ Plus.ι
 
-/-- **The single functor into the bounded below derived category is full**, because composing it
-with the fully faithful inclusion `D⁺(C) ⥤ D(C)` is the single functor into `D(C)`. -/
+/-- The functor `M ↦ M[-q]` from `C` to `D⁺(C)` is full. -/
 instance (q : ℤ) : (singleFunctor C q).Full :=
   haveI : (singleFunctor C q ⋙ Plus.ι).Full :=
     inferInstanceAs (DerivedCategory.singleFunctor C q).Full
   Functor.Full.of_comp_faithful _ Plus.ι
 
-/-- **The cohomology of a single complex in the same degree is the object itself**, on the
-bounded below derived category.  This is
-`DerivedCategory.singleFunctorCompHomologyFunctorIso` read through the inclusion. -/
+/-- The isomorphism `H^q(M[-q]) ≅ M` on `D⁺(C)`, natural in `M`. -/
 def singleFunctorCompHomologyFunctorIso (q : ℤ) :
     singleFunctor C q ⋙ homologyFunctor C q ≅ 𝟭 C :=
   DerivedCategory.singleFunctorCompHomologyFunctorIso C q
 
-/-- **Below the truncation degree, `τ^{<c} X ⟶ X` is an isomorphism on cohomology**, on the
-bounded below derived category with its induced t-structure. -/
+/-- The map `τ^{<c} X ⟶ X` of `D⁺(C)` is an isomorphism on `Hⁱ` for `i < c`. -/
 lemma isIso_homologyMap_truncLTι_app (c i : ℤ) (hi : i < c) (X : Plus C) :
-    IsIso ((homologyFunctor C i).map ((TStructure.t.truncLTι c).app X)) := by
-  exact isIso_shift_map_mor₁_of_isZero (homologyFunctor C 0) _
-    (TStructure.t.triangleLTGE_distinguished c X) i
-    (isZero_homology_of_isGE _ c (i - 1) (by omega)) (isZero_homology_of_isGE _ c i hi)
+    IsIso ((homologyFunctor C i).map ((TStructure.t.truncLTι c).app X)) :=
+  (homologyFunctor C 0).isIso_shift_map_mor₁ _ (TStructure.t.triangleLTGE_distinguished c X) i
+    (isZero_homology_of_isGE _ c i hi) (isZero_homology_of_isGE _ c (i - 1) (by lia))
 
-/-- **At and above the truncation degree, `X ⟶ τ^{≥c} X` is an isomorphism on cohomology**, on
-the bounded below derived category with its induced t-structure. -/
+/-- The map `X ⟶ τ^{≥c} X` of `D⁺(C)` is an isomorphism on `Hⁱ` for `c ≤ i`. -/
 lemma isIso_homologyMap_truncGEπ_app (c i : ℤ) (hi : c ≤ i) (X : Plus C) :
-    IsIso ((homologyFunctor C i).map ((TStructure.t.truncGEπ c).app X)) := by
-  exact isIso_shift_map_mor₂_of_isZero (homologyFunctor C 0) _
-    (TStructure.t.triangleLTGE_distinguished c X) i
-    (isZero_homology_of_isLE _ (c - 1) i (by omega))
-    (isZero_homology_of_isLE _ (c - 1) (i + 1) (by omega))
+    IsIso ((homologyFunctor C i).map ((TStructure.t.truncGEπ c).app X)) :=
+  (homologyFunctor C 0).isIso_shift_map_mor₂ _ (TStructure.t.triangleLTGE_distinguished c X) i
+    (isZero_homology_of_isLE _ (c - 1) i (by lia))
+    (isZero_homology_of_isLE _ (c - 1) (i + 1) (by lia))
 
-/-- **Truncating from above does not change cohomology below the truncation degree**, on the
-bounded below derived category. -/
+/-- The isomorphism `Hⁱ(τ^{<c} X) ≅ Hⁱ(X)` for `i < c`, natural in `X` in `D⁺(C)`. -/
 def truncLTCompHomologyFunctorIso (c i : ℤ) (hi : i < c) :
     TStructure.t.truncLT c ⋙ homologyFunctor C i ≅ homologyFunctor C i :=
   haveI : ∀ X : Plus C, IsIso ((Functor.whiskerRight (TStructure.t.truncLTι c)
@@ -249,8 +155,7 @@ def truncLTCompHomologyFunctorIso (c i : ℤ) (hi : i < c) :
   asIso (Functor.whiskerRight (TStructure.t.truncLTι c) (homologyFunctor C i)) ≪≫
     (homologyFunctor C i).leftUnitor
 
-/-- **Truncating from below does not change cohomology at or above the truncation degree**, on
-the bounded below derived category. -/
+/-- The isomorphism `Hⁱ(X) ≅ Hⁱ(τ^{≥c} X)` for `c ≤ i`, natural in `X` in `D⁺(C)`. -/
 def truncGECompHomologyFunctorIso (c i : ℤ) (hi : c ≤ i) :
     homologyFunctor C i ≅ TStructure.t.truncGE c ⋙ homologyFunctor C i :=
   haveI : ∀ X : Plus C, IsIso ((Functor.whiskerRight (TStructure.t.truncGEπ c)
@@ -260,22 +165,14 @@ def truncGECompHomologyFunctorIso (c i : ℤ) (hi : c ≤ i) :
   (homologyFunctor C i).leftUnitor.symm ≪≫
     asIso (Functor.whiskerRight (TStructure.t.truncGEπ c) (homologyFunctor C i))
 
-/-- **A one-step truncation has the cohomology of the object in the retained degree**, on the
-bounded below derived category. -/
+/-- The isomorphism `H^q(τ^{≥q} τ^{<q+1} X) ≅ H^q(X)`, natural in `X` in `D⁺(C)`. -/
 def truncGELTCompHomologyFunctorIso (q : ℤ) :
     TStructure.t.truncGELT q (q + 1) ⋙ homologyFunctor C q ≅ homologyFunctor C q :=
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (truncGECompHomologyFunctorIso q q le_rfl).symm ≪≫
       truncLTCompHomologyFunctorIso (q + 1) q (by omega)
 
-/-- **A one-step truncation is its cohomology object placed in a single degree**, on the bounded
-below derived category: the natural isomorphism `τ^{≥q} τ^{<q+1} ≅ H^q ⋙ single q` of functors
-on `DerivedCategory.Plus C`.
-
-This is the identification that rewrites `H^{p+q}(RG(τ^{≥q} τ^{<q+1} M))`, the second page of
-the spectral sequence of the canonical truncation tower, as `H^{p+q}(RG((single q).obj H^q M))`.
-The essential-image condition is checked through the inclusion `D⁺(C) ⥤ D(C)`, where
-`DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE` applies. -/
+/-- The isomorphism `τ^{≥q} τ^{<q+1} X ≅ H^q(X)[-q]`, natural in `X` in `D⁺(C)`. -/
 def truncGELTIsoHomologyFunctorCompSingleFunctor (q : ℤ) :
     TStructure.t.truncGELT q (q + 1) ≅ homologyFunctor C q ⋙ singleFunctor C q := by
   have hG : ∀ X : Plus C,
@@ -304,18 +201,8 @@ section Shift
 variable {A : Type u} {B : Type u'} [Category.{v} A] [Category.{v'} B] [Abelian A] [Abelian B]
   [HasDerivedCategory.{w} A] [HasDerivedCategory.{w'} B]
 
-/-- **Moving the degree of a single complex across a shift-commuting functor.**  For a functor
-`Φ : D⁺(A) ⥤ D⁺(B)` commuting with the shift,
-```
-single q ⋙ Φ ⋙ H^{p+q} ≅ single 0 ⋙ Φ ⋙ H^p,
-```
-because `single q` is `single 0` shifted by `-q`, the shift passes through `Φ`, and the shift
-sequence of `H^0` turns `H^{p+q}` of a complex shifted by `-q` into `H^p`.
-
-Together with `truncGELTIsoHomologyFunctorCompSingleFunctor` this is what rewrites
-`H^{p+q}(Φ(τ^{≥q} τ^{<q+1} K))` as `H^p(Φ((single 0).obj (H^q K)))`, that is, as the `p`-th
-right derived functor of the underlying functor applied to `H^q K` when `Φ` is a right derived
-functor. -/
+/-- Let `Φ : D⁺(A) ⥤ D⁺(B)` be a functor that commutes with the shift and `p + q = r`.  This is the
+isomorphism `H^r(Φ(M[-q])) ≅ H^p(Φ(M[0]))`, natural in `M`. -/
 def singleFunctorCompHomologyFunctorShiftIsoOfEq (Φ : Plus A ⥤ Plus B) [Φ.CommShift ℤ]
     (p q r : ℤ) (hr : p + q = r) :
     singleFunctor A q ⋙ Φ ⋙ homologyFunctor B r ≅
@@ -327,8 +214,7 @@ def singleFunctorCompHomologyFunctorShiftIsoOfEq (Φ : Plus A ⥤ Plus B) [Φ.Co
       Functor.isoWhiskerLeft (singleFunctor A 0) (Functor.isoWhiskerLeft Φ
         ((homologyFunctor B 0).shiftIso (-q) r p (by omega)))
 
-/-- `singleFunctorCompHomologyFunctorShiftIsoOfEq` in the degree `r = p + q` in which it is most
-often applied. -/
+/-- The isomorphism `H^{p+q}(Φ(M[-q])) ≅ H^p(Φ(M[0]))`, natural in `M`. -/
 def singleFunctorCompHomologyFunctorShiftIso (Φ : Plus A ⥤ Plus B) [Φ.CommShift ℤ] (p q : ℤ) :
     singleFunctor A q ⋙ Φ ⋙ homologyFunctor B (p + q) ≅
       singleFunctor A 0 ⋙ Φ ⋙ homologyFunctor B p :=

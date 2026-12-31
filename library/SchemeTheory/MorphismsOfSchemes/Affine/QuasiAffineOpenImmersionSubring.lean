@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Affine/QuasiAffineOpenImmersionSubring.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 public import Mathlib.AlgebraicGeometry.QuasiAffine
 public import SchemeTheory.LimitsOfSchemes.CompactOpenLocalization.StageOpenImmersion
@@ -13,36 +15,21 @@ public import SchemeTheory.LimitsOfSchemes.NoetherianApproximation.FibreProductO
 public import SchemeTheory.PropertiesOfSchemes.AmpleCluster.Basic
 
 /-!
-# Finitely many global functions make a quasi-affine scheme open in a spectrum
+# Immersions of a quasi-affine scheme given by finitely many functions
 
-Let `π : V ⟶ U` be a morphism locally of finite type from a quasi-affine scheme to an affine
-scheme.  Then there is a finite set `s` of global functions on `V` with the following property:
-for every affine scheme `P` over `U` and every morphism `g : V ⟶ P` over `U` such that
-`g^* : Γ(P) ⟶ Γ(V)` is injective and its image contains `s`, the morphism `g` is an open
-immersion.
-
-This is the chart-level step in the proof of Stacks 0871 for an algebraic-space target: a
-quasi-affine morphism of finite type is an open immersion into the relative spectrum of any
-quasi-coherent subalgebra of its direct-image algebra which contains finitely many given local
-sections.
-
-## The argument
-
-Cover `V` by finitely many affine basic opens `V_{b_i}` of global sections.  Then
-`Γ(V)_{b_i} = Γ(V_{b_i})` is of finite type over `Γ(U)`; choose generators `h/b_i^N`.  The set
-`s` consists of the `b_i` and the numerators `h`.  If `φ = g^* : C = Γ(P) ⟶ Γ(V)` is injective
-with image containing `s`, write `b_i = φ(c_i)`; then `C_{c_i} ⟶ Γ(V)_{b_i}` is injective
-(localization is exact) and surjective (its image is a `Γ(U)`-subalgebra containing the
-generators), so `⨆ D(b_i) ⟶ Spec C` is an open immersion
-(`AlgebraicGeometry.isOpenImmersion_iSup_basicOpen_comp_SpecMap_of_isPullback`, along the
-trivial pullback square), and so is `V ⟶ Spec Γ(V) ⟶ Spec C`
-(`AlgebraicGeometry.isOpenImmersion_toSpecΓ_comp'`).
+Let `V ⟶ U` be locally of finite type, `V` quasi-affine and `U` affine. There is a finite set `s` of
+functions on `V` such that a morphism from `V` to an affine scheme `P` over `U` is an immersion as
+soon as every member of `s` comes from a function on `P`; it is an open immersion if moreover `Γ(P)
+⟶ Γ(V)` is injective.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finset_isOpenImmersion_toSpecΓ_comp_specMap`: the ring-level form.
-* `AlgebraicGeometry.exists_finset_isImmersion_of_range_appTop`: without injectivity, `g` is an
-  immersion (an open immersion into the spectrum of the image, followed by a closed immersion).
+* `AlgebraicGeometry.exists_finset_isOpenImmersion_toSpecΓ_comp_specMap`: open immersions.
+* `AlgebraicGeometry.exists_finset_isImmersion_of_range_appTop`: immersions.
+
+## References
+
+* [Stacks Project, Tag 0871](https://stacks.math.columbia.edu/tag/0871)
 -/
 
 @[expose] public section
@@ -73,7 +60,7 @@ theorem Scheme.exists_fin_isAffineOpen_basicOpen_iSup_eq_top (V : Scheme.{u})
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
   exact Opens.mem_iSup.2 ⟨t.equivFin ⟨y, hy⟩, by simpa using hxy⟩
 
-/-- **The localization of an injective ring map at a generating element is bijective.**  Let
+/-- Let
 `φ : C ⟶ A` be injective, `c ∈ C` with `φ c = a`, and suppose `A_a` is generated, as an algebra
 over a ring `R` mapping to `C`, by finitely many fractions whose numerators lie in the image of
 `φ`.  Then `C_c ⟶ A_a` is bijective. -/
@@ -112,10 +99,49 @@ theorem bijective_awayMap_of_adjoin {R C A : Type u} [CommRing R] [CommRing C] [
       exact Subtype.ext (map_pow φ c N)
     exact fun z => hle Algebra.mem_top
 
-/-- **The ring-level form.**  Let `π : V ⟶ U` be locally of finite type, `V` quasi-affine and
-`U` affine.  There is a finite set `s` of global functions on `V` such that for every ring `C`
-under `Γ(U)` and every injective `Γ(U)`-algebra map `φ : C ⟶ Γ(V)` whose image contains `s`, the
-composite `V ⟶ Spec Γ(V) ⟶ Spec C` is an open immersion. -/
+/-- Let `A` be an algebra over `R` and `b` an element of `A` such that `A_b` is of finite type over
+`R`. There is a finite subset `s` of `A` such that for every injective map `φ : C ⟶ A` of
+`R`-algebras whose image contains `s` and every `c` with `φ c = b`, the map `C_c ⟶ A_b` is
+bijective. -/
+theorem exists_finset_bijective_awayMap {R A : Type u} [CommRing R] [CommRing A] (θ : R →+* A)
+    (b : A) (h : ((algebraMap A (Localization.Away b)).comp θ).FiniteType) :
+    ∃ s : Finset A, ∀ {C : Type u} [CommRing C] (ψ : R →+* C) (φ : C →+* A),
+      Function.Injective φ → (∀ r, θ r = φ (ψ r)) → ∀ c, φ c = b → (s : Set A) ⊆ Set.range φ →
+        Function.Bijective (Localization.awayMap φ c) := by
+  classical
+  let : Algebra R (Localization.Away b) := ((algebraMap A (Localization.Away b)).comp θ).toAlgebra
+  obtain ⟨T, hT⟩ := (show Algebra.FiniteType R (Localization.Away b) from h).out
+  choose x y hxy using fun t : Localization.Away b ↦
+    IsLocalization.exists_mk'_eq (Submonoid.powers b) t
+  refine ⟨T.image x, ?_⟩
+  rintro C _ ψ φ hφ hθ c rfl hs
+  exact bijective_awayMap_of_adjoin ψ φ hφ θ hθ c T hT fun t ht ↦
+    ⟨x t, hs (Finset.mem_image_of_mem x ht), y t, (hxy t).symm⟩
+
+/-- Let `π : V ⟶ U` be locally of finite type, `V` quasi-affine and `U` affine. If `D(b)` is an
+affine open of `V`, then `Γ(V)_b` is of finite type over `Γ(U)`. -/
+theorem finiteType_localizationAway_of_isAffineOpen_basicOpen {V U : Scheme.{u}} (π : V ⟶ U)
+    [IsAffine U] [V.IsQuasiAffine] [LocallyOfFiniteType π] (b : Γ(V, ⊤))
+    (hb : IsAffineOpen (V.basicOpen b)) :
+    ((algebraMap Γ(V, ⊤) (Localization.Away b)).comp π.appTop.hom).FiniteType := by
+  have hloc : IsLocalization.Away b Γ(V, V.basicOpen b) :=
+    isLocalization_basicOpen_of_qcqs isCompact_univ isQuasiSeparated_univ b
+  let e : Γ(V, V.basicOpen b) ≃+* Localization.Away b :=
+    (IsLocalization.algEquiv (Submonoid.powers b) Γ(V, V.basicOpen b)
+      (Localization.Away b)).toRingEquiv
+  have hcomp : (e : Γ(V, V.basicOpen b) →+* Localization.Away b).comp
+      (π.appLE ⊤ (V.basicOpen b) le_top).hom =
+        (algebraMap Γ(V, ⊤) (Localization.Away b)).comp π.appTop.hom := by
+    ext x
+    simp only [RingHom.comp_apply, Scheme.Hom.appLE, CommRingCat.hom_comp, e]
+    exact IsLocalization.algEquiv_apply _ _ _ _ |>.trans
+      (IsLocalization.map_eq (S := Γ(V, V.basicOpen b)) _ _)
+  exact hcomp ▸ (π.finiteType_appLE (isAffineOpen_top U) hb le_top).comp_surjective e.surjective
+
+/-- Let `π : V ⟶ U` be locally of finite type, `V` quasi-affine and `U` affine. There is a finite
+set `s` of global functions on `V` such that for every ring `C` under `Γ(U)` and every injective
+`Γ(U)`-algebra map `φ : C ⟶ Γ(V)` whose image contains `s`, the composite `V ⟶ Spec Γ(V) ⟶ Spec C`
+is an open immersion. -/
 theorem exists_finset_isOpenImmersion_toSpecΓ_comp_specMap {V U : Scheme.{u}} (π : V ⟶ U)
     [IsAffine U] [V.IsQuasiAffine] [LocallyOfFiniteType π] :
     ∃ s : Finset Γ(V, ⊤), ∀ {C : CommRingCat.{u}} (ψ : Γ(U, ⊤) ⟶ C) (φ : C ⟶ Γ(V, ⊤)),
@@ -123,65 +149,15 @@ theorem exists_finset_isOpenImmersion_toSpecΓ_comp_specMap {V U : Scheme.{u}} (
         (s : Set Γ(V, ⊤)) ⊆ Set.range φ → IsOpenImmersion (V.toSpecΓ ≫ Spec.map φ) := by
   classical
   obtain ⟨n, b, hbaff, hbcov⟩ := V.exists_fin_isAffineOpen_basicOpen_iSup_eq_top
-  -- the localizations `Γ(V)_{b_i}` are of finite type over `Γ(U)`
-  let alg : ∀ i, Algebra Γ(U, ⊤) (Localization.Away (b i)) := fun i =>
-    ((algebraMap Γ(V, ⊤) (Localization.Away (b i))).comp π.appTop.hom).toAlgebra
-  have hft : ∀ i, @Algebra.FiniteType Γ(U, ⊤) (Localization.Away (b i)) _ _ (alg i) := by
-    intro i
-    have hloc : IsLocalization.Away (b i) Γ(V, V.basicOpen (b i)) :=
-      isLocalization_basicOpen_of_qcqs isCompact_univ isQuasiSeparated_univ (b i)
-    let e : Γ(V, V.basicOpen (b i)) ≃+* Localization.Away (b i) :=
-      (IsLocalization.algEquiv (Submonoid.powers (b i)) Γ(V, V.basicOpen (b i))
-        (Localization.Away (b i))).toRingEquiv
-    have happle : RingHom.FiniteType (π.appLE ⊤ (V.basicOpen (b i)) le_top).hom :=
-      HasRingHomProperty.appLE (P := @LocallyOfFiniteType) π inferInstance
-        ⟨⊤, isAffineOpen_top U⟩ ⟨_, hbaff i⟩ le_top
-    have hcomp : (e : Γ(V, V.basicOpen (b i)) →+* Localization.Away (b i)).comp
-        (π.appLE ⊤ (V.basicOpen (b i)) le_top).hom =
-          (algebraMap Γ(V, ⊤) (Localization.Away (b i))).comp π.appTop.hom := by
-      ext x
-      simp only [RingHom.comp_apply, Scheme.Hom.appLE, CommRingCat.hom_comp, e]
-      exact IsLocalization.algEquiv_apply _ _ _ _ |>.trans
-        (IsLocalization.map_eq (S := Γ(V, V.basicOpen (b i))) _ _)
-    have : RingHom.FiniteType
-        ((algebraMap Γ(V, ⊤) (Localization.Away (b i))).comp π.appTop.hom) := by
-      rw [← hcomp]
-      exact RingHom.FiniteType.comp_surjective happle e.surjective
-    exact this
-  have hfg : ∀ i, ∃ T : Finset (Localization.Away (b i)),
-      @Algebra.adjoin Γ(U, ⊤) _ _ _ (alg i) (T : Set (Localization.Away (b i))) = ⊤ :=
-    fun i => (hft i).out
-  choose T hT using hfg
-  have hsurj : ∀ i (t : Localization.Away (b i)), ∃ (r : Γ(V, ⊤)) (m : Submonoid.powers (b i)),
-      IsLocalization.mk' (Localization.Away (b i)) r m = t := fun i t => by
-    obtain ⟨⟨r, m⟩, h⟩ := IsLocalization.mk'_surjective (Submonoid.powers (b i)) t
-    exact ⟨r, m, h⟩
-  choose x y hxy using hsurj
-  refine ⟨Finset.univ.image b ∪ Finset.univ.biUnion (fun i => (T i).image (x i)), ?_⟩
-  intro C ψ φ hq hinj hs
-  have hb : ∀ i, b i ∈ Set.range φ := fun i =>
-    hs (Finset.mem_union_left _ (Finset.mem_image_of_mem b (Finset.mem_univ i)))
-  have hx : ∀ i, ∀ t ∈ T i, x i t ∈ Set.range φ := fun i t ht =>
-    hs (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ i,
-      Finset.mem_image_of_mem (x i) ht⟩))
-  choose c hc using hb
-  have hθ : ∀ r, π.appTop.hom r = φ.hom (ψ.hom r) := fun r => by
-    rw [← hq]
-    rfl
-  have hloc : ∀ i, Function.Bijective (Localization.awayMap φ.hom (c i)) := by
-    intro i
-    have key : ∀ (a : Γ(V, ⊤)), φ.hom (c i) = a →
-        ∀ (T' : Finset (Localization.Away a)),
-          (let _ : Algebra Γ(U, ⊤) (Localization.Away a) :=
-            ((algebraMap Γ(V, ⊤) (Localization.Away a)).comp π.appTop.hom).toAlgebra
-          Algebra.adjoin Γ(U, ⊤) (T' : Set (Localization.Away a)) = ⊤) →
-        (∀ t ∈ T', ∃ h ∈ Set.range φ.hom, ∃ y : Submonoid.powers a,
-          t = IsLocalization.mk' (Localization.Away a) h y) →
-        Function.Bijective (Localization.awayMap φ.hom (c i)) := by
-      rintro a rfl T' hT' hnum'
-      exact bijective_awayMap_of_adjoin ψ.hom φ.hom hinj π.appTop.hom hθ (c i)
-        T' hT' hnum'
-    exact key (b i) (hc i) (T i) (hT i) fun t ht => ⟨x i t, hx i t ht, y i t, (hxy i t).symm⟩
+  choose s hs using fun i ↦ exists_finset_bijective_awayMap π.appTop.hom (b i)
+    (finiteType_localizationAway_of_isAffineOpen_basicOpen π (b i) (hbaff i))
+  refine ⟨Finset.univ.image b ∪ Finset.univ.biUnion s, ?_⟩
+  intro C ψ φ hq hinj hsub
+  choose c hc using fun i ↦
+    hsub (Finset.mem_union_left _ (Finset.mem_image_of_mem b (Finset.mem_univ i)))
+  have hloc (i : Fin n) : Function.Bijective (Localization.awayMap φ.hom (c i)) :=
+    hs i ψ.hom φ.hom hinj (fun r ↦ by rw [← hq]; rfl) (c i) (hc i) fun x hx ↦
+      hsub (Finset.mem_union_right _ (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ i, hx⟩))
   have hcart : IsPullback (CommRingCat.ofHom (RingHom.id C))
       (CommRingCat.ofHom φ.hom) (CommRingCat.ofHom φ.hom)
       (CommRingCat.ofHom (RingHom.id Γ(V, ⊤))) := by
@@ -191,12 +167,9 @@ theorem exists_finset_isOpenImmersion_toSpecΓ_comp_specMap {V U : Scheme.{u}} (
     (isOpenImmersion_iSup_basicOpen_comp_SpecMap_of_isPullback φ.hom (RingHom.id C) φ.hom
       (RingHom.id Γ(V, ⊤)) hcart b c (fun i => (hc i).symm) hloc)
 
-/-- **Finitely many global functions make a quasi-affine scheme of finite type over an affine
-scheme a locally closed subscheme of every spectrum whose functions reach them.**  Let
-`π : V ⟶ U` be locally of finite type, `V` quasi-affine and `U` affine.  There is a finite set `s`
-of global functions on `V` such that every morphism `g : V ⟶ P` over `U` to an affine scheme `P`
-whose map on global functions has image containing `s` is an immersion: it is an open immersion
-into the spectrum of that image followed by the closed immersion of that spectrum. -/
+/-- Let `π : V ⟶ U` be locally of finite type, `V` quasi-affine and `U` affine. There is a finite
+set `s` of global functions on `V` such that every morphism `g : V ⟶ P` over `U` to an affine scheme
+`P` whose map on global functions has image containing `s` is an immersion. -/
 theorem exists_finset_isImmersion_of_range_appTop {V U : Scheme.{u}} (π : V ⟶ U)
     [IsAffine U] [V.IsQuasiAffine] [LocallyOfFiniteType π] :
     ∃ s : Finset Γ(V, ⊤), ∀ {P : Scheme.{u}} [IsAffine P] (q : P ⟶ U) (g : V ⟶ P),

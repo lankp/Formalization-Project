@@ -2,66 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/ChartCompactification.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.ProjectiveSpaceImmersion
-public import SchemeTheory.MorphismsOfSchemes.Blowup.QuasiProjective
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.CohomologyOfSheaves.CechToCohomology.CechCohomologyInTheDerivedCategory
+public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelpers
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerStalk
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceProper
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpace.StandardAffineChart
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import SchemeTheory.MorphismsOfSchemes.HProjectiveProper.Basic
-public import SchemeTheory.CohomologyOfSchemes.ProjectiveCohomology.Basic
-public import SchemeTheory.Varieties.ProjectiveSpaceBaseChange.Basic
+public import SchemeTheory.LimitsOfSchemes.ProjectiveSpace
 public import SchemeTheory.LimitsOfSchemes.SituationProjective
+public import SchemeTheory.MorphismsOfSchemes.AmpleImmersionReduction.Charts
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
+public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
+public import SchemeTheory.MorphismsOfSchemes.HProjective.Basic
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.ProjectiveSpaceImmersion
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjective.Basic
 public import SchemeTheory.MorphismsOfSchemes.QuasiProjective.HProjective
+public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Ample
+public import SchemeTheory.Varieties.AmpleCurve.Basic
+public import SchemeTheory.Varieties.ProjectiveSpaceBaseChange.Basic
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The projective compactification of an affine chart over `Spec R`
-
-The proof of Stacks 089J, Chow's lemma for algebraic spaces over `Spec A`, begins by choosing
-an affine scheme `W` with a surjective étale morphism to the algebraic space `X`, and then
-embeds `W` as an *open* subscheme of a scheme `Y` which is H-projective over `Spec A`. This
-file proves that second step, which is a statement about schemes alone: an affine scheme
-locally of finite type over the spectrum of a ring is H-quasi-projective over it, and
-therefore — by Stacks 01WA — an open subscheme of a scheme projective over it.
-
-## Main definitions
-
-There are no new definitions.
+# Projective compactifications of affine schemes of finite type
 
 ## Main results
 
-* `AlgebraicGeometry.isHQuasiProjective_of_isAffine_toSpec`: an affine scheme locally of
-  finite type over `Spec R` is H-quasi-projective over `Spec R`.
-* `AlgebraicGeometry.exists_isOpenImmersion_isProjectiveMorphism_of_isAffine_toSpec`: such an
-  affine scheme is an open subscheme of a scheme projective over `Spec R`, compatibly with the
-  structure morphisms.
-
-## What is and is not proved
-
-Stacks 089J itself is not proved; see
-`library/AlgebraicSpaceTheory/CohomologyOfAlgebraicSpaces/Basic.lean` for its statement and for the
-gap.
-Neither result here carries a Stacks attribute: the first is an unlabelled step of the proof
-of Stacks 089J, and the second is an application of Stacks 01WA, which is already carried by
-`AlgebraicGeometry.exists_isOpenImmersion_isProjectiveMorphism_of_isHQuasiProjective`.
-
-The immersion into projective space is
-`AlgebraicGeometry.exists_isImmersion_projectiveSpaceOver_of_isAffine`, a closed immersion
-into an affine space over the base followed by a standard chart of a projective space over
-it. What H-quasi-projectivity adds to that immersion is quasi-compactness, which holds
-because the source is a compact space and projective space over the spectrum of a ring is a
-quasi-separated space — the latter being
-`DCAG.ProjectiveCohomology.quasiSeparatedSpace_projectiveSpaceOverRing`, which is why the
-base is written as a spectrum rather than as an arbitrary affine scheme.
+* `AlgebraicGeometry.exists_isOpenImmersion_isProjectiveMorphism_of_isAffine_toSpec`: an affine
+  scheme of finite type over `Spec R` is an open subscheme of a projective one.
 
 ## References
 
-* [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 * [Stacks Project, Tag 01WA](https://stacks.math.columbia.edu/tag/01WA)
-* [Stacks Project, Tag 01VW](https://stacks.math.columbia.edu/tag/01VW)
 -/
 
 @[expose] public section
@@ -72,14 +55,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **An affine scheme locally of finite type over `Spec R` is H-quasi-projective over
-`Spec R`.** The immersion into a projective space over the base is
-`AlgebraicGeometry.exists_isImmersion_projectiveSpaceOver_of_isAffine`; it is quasi-compact
-because its source is a compact space and its target is a quasi-separated space.
-
-This is the input of the step of the proof of Stacks 089J which replaces the affine étale
-chart `W` of the algebraic space by an open subscheme of a scheme projective over the
-base. -/
+/-- An affine scheme locally of finite type over `Spec R` is H-quasi-projective. -/
 theorem isHQuasiProjective_of_isAffine_toSpec {R : CommRingCat.{u}} {W : Scheme.{u}}
     [IsAffine W] (g : W ⟶ Spec R) [LocallyOfFiniteType g] : IsHQuasiProjective g := by
   obtain ⟨m, j, hj, hjS⟩ := exists_isImmersion_projectiveSpaceOver_of_isAffine g
@@ -87,13 +63,8 @@ theorem isHQuasiProjective_of_isAffine_toSpec {R : CommRingCat.{u}} {W : Scheme.
     DCAG.ProjectiveCohomology.quasiSeparatedSpace_projectiveSpaceOverRing m R
   exact ⟨m, j, hj, quasiCompact_of_compactSpace j, hjS⟩
 
-/-- **An affine scheme locally of finite type over `Spec R` is an open subscheme of a scheme
-projective over `Spec R`.** This is
-`AlgebraicGeometry.isHQuasiProjective_of_isAffine_toSpec` followed by Stacks 01WA in the form
-`AlgebraicGeometry.exists_isOpenImmersion_isProjectiveMorphism_of_isHQuasiProjective`.
-
-It is the choice of the scheme `Y`, H-projective over the base with `W ⊆ Y` open, with which
-the proof of Stacks 089J forms the `d`-fold product in which the cover is cut out. -/
+/-- An affine scheme locally of finite type over `Spec R` is an open subscheme of a scheme that is
+H-projective over `Spec R`. -/
 @[ega "III 5.2.6" "special case"]
 theorem exists_isOpenImmersion_isProjectiveMorphism_of_isAffine_toSpec {R : CommRingCat.{u}}
     {W : Scheme.{u}} [IsAffine W] (g : W ⟶ Spec R) [LocallyOfFiniteType g] :

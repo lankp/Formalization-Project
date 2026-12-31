@@ -2,85 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/FiniteFlatQuotient/FppfQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Descent.LocalOnTarget.Integral
-public import SchemeTheory.Descent.FiniteLocallyFree.FpqcDescent
-public import SchemeTheory.Descent.FiniteLocallyFree.FpqcLocalAtTarget
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.BaseChange
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Degree
-public import SchemeTheory.GroupoidSchemes.FiniteFlatQuotient.RestrictionAffineQuotient
-public import SchemeTheory.GroupoidSchemes.QuotientSheaf.KernelPair
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.SeparatedQuasiFiniteEtaleDescent
 public import AlgebraicSpaceTheory.Bootstrap.Groupoids.QuotientSheaf.OpenSaturation
-public import SchemeTheory.GroupoidSchemes.QuotientSheaf.PullbackSquare
-public import Preliminaries.SetTheory.Cutoff
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ZariskiGluingCover
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFiniteTfae
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleFieldAtlas
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedAbsolute
+public import Preliminaries.CommutativeAlgebra.Ideal.FinitePrimeAvoidance
 public import Preliminaries.SitesAndSheaves.LocallySurjectiveCoproduct
 public import Preliminaries.SitesAndSheaves.Representable.CoproductYonedaDesc
+public import SchemeTheory.Divisors.Norm.Basic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Unramified.Examples.OverField
+public import SchemeTheory.GroupoidSchemes.FiniteFlatQuotient.InvariantAffineCover
+public import SchemeTheory.GroupoidSchemes.FiniteFlatQuotient.RestrictionAffineQuotient
+public import SchemeTheory.GroupoidSchemes.Stabilizer.InvariantOpen
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImageValuativeDiagram
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The quotient of a finite locally free groupoid scheme by a scheme
 
-Let `(U, R, s, t, c)` be a groupoid scheme over a scheme `S` whose source and target maps are
-finite locally free and whose pair of target and source maps is an equivalence relation, and
-let `V` be an invariant affine open of `U`.  The restriction of the groupoid to `V` has an
-affine quotient `M_V` (Stacks 03BM), and `M_V` is an open subspace of the fppf quotient sheaf
-`U/R` (Stacks 02WU).  The square formed by `V ⟶ U`, `V ⟶ M_V`, `M_V ⟶ U/R` and the projection
-`U ⟶ U/R` is Cartesian; this is Stacks 07S3 applied to the restriction, whose square on source
-maps is Cartesian because `V` is invariant.
-
-These are the charts out of which a scheme representing `U/R` is glued, and glueing them is
-Stacks 07S6: when in addition every nonempty closed subset of `U` contains a point whose
-`R`-equivalence class lies in an affine open, the invariant affine opens cover `U`, so the
-charts cover `U/R` and the glued scheme represents it.
+Let $(U, R, s, t, c)$ be a groupoid scheme over a scheme $S$ such that $s$ and $t$ are finite
+locally free and $(t, s)$ is an equivalence relation. If every nonempty closed subset of $U$
+contains a point whose equivalence class lies in an affine open, then the fppf quotient sheaf
+$U/R$ is represented by a scheme.
 
 ## Main results
 
-* `AlgebraicGeometry.GroupoidScheme.exists_schemeQuotient`: **Stacks 07S6**, the quotient
-  scheme, its finite locally free surjection from `U`, the kernel-pair square and the
-  representation of the fppf quotient sheaf.
+* `AlgebraicGeometry.GroupoidScheme.exists_schemeQuotient`: the scheme that represents $U/R$.
 * `AlgebraicGeometry.GroupoidScheme.exists_schemeQuotient_of_isFiniteLocallyFree_relation`: the
-  same for an equivalence relation `t, s : R ⟶ U` rather than a groupoid scheme, under the
-  stronger hypothesis that every finite set of points of `U` lies in an affine open.
-* `AlgebraicGeometry.GroupoidScheme.exists_chart_of_isInvariantAffineOpen`: the chart attached
-  to an invariant affine open, with its open immersion into `U`, its finite locally free
-  projection, its representable open immersion into `U/R`, its size bound and its Cartesian
-  square.
-* `AlgebraicGeometry.Space.pointsYonedaIso_hom_comp` and
-  `AlgebraicGeometry.Space.whiskerLeft_yonedaMap_comp`: naturality and multiplicativity of the
-  comparison between restricted functors of points and represented presheaves.
-
-## Implementation notes
-
-The comparison isomorphism `AlgebraicGeometry.Space.pointsYonedaIso` identifies the restricted
-functor of points of the image of a site object with the presheaf that object represents.  The
-two sides are equal only up to an unfolding of the inclusion of the site into `S`-schemes, so
-every composite in which both occur is type-correct only at default transparency, and `rw`
-cannot see through it.  The comparison isomorphisms are therefore introduced with their types
-written in terms of the `S`-schemes they are about rather than in terms of the site objects,
-after which the rewriting is purely formal.
-
-For the same reason the data of the restriction of the groupoid are taken as explicit
-arguments of `AlgebraicGeometry.GroupoidScheme.exists_chart_aux` rather than produced inside
-it: `AlgebraicGeometry.GroupoidScheme.restrict` is a choice from a large construction, and a
-conclusion mentioning it is expensive to elaborate.
-
-The charts are indexed by the invariant affine opens of `U` rather than by the points of `U`:
-the cardinality of a set of opens of `U` is bounded by the size of `U`, whereas the cardinality
-of the point set of `U` is not, and the size-restricted site asks of a covering family a bound
-of the first kind.
+  quotient by a finite locally free equivalence relation.
+* `AlgebraicGeometry.GroupoidScheme.exists_chart_of_isInvariantAffineOpen`: the open subspace of
+  $U/R$ that belongs to an invariant affine open of $U$.
 
 ## References
 
 * [Stacks Project, Tag 07S6](https://stacks.math.columbia.edu/tag/07S6)
-* [Stacks Project, Tag 07S3](https://stacks.math.columbia.edu/tag/07S3)
-* [Stacks Project, Tag 02WU](https://stacks.math.columbia.edu/tag/02WU)
-* [Stacks Project, Tag 03BM](https://stacks.math.columbia.edu/tag/03BM)
-* [Stacks Project, Tag 03JE](https://stacks.math.columbia.edu/tag/03JE)
-* [Stacks Project, Tag 01JJ](https://stacks.math.columbia.edu/tag/01JJ)
 -/
 
 @[expose] public section
@@ -90,52 +56,23 @@ open DCAG.Groupoids DCAG.Morphisms
 
 universe u v
 
-namespace AlgebraicGeometry.Space
-
-/-- An isomorphism of schemes over `S` induces an isomorphism of the functors of points
-restricted along a functor presenting a site of `S`-schemes. -/
-def pointsMapIso {C : Type v} [Category.{u} C] {S : Scheme.{u}} (F : C ⥤ Over S)
-    {X Y : Over S} (α : X ≅ Y) :
-    DCAG.Groupoids.points F X ≅ DCAG.Groupoids.points F Y :=
-  Functor.isoWhiskerLeft F.op (yoneda.mapIso α)
-
-/-- The forward map of `AlgebraicGeometry.Space.pointsMapIso F α` is the whiskering along `F.op`
-of the Yoneda image of `α.hom`. -/
-@[simp]
-theorem pointsMapIso_hom {C : Type v} [Category.{u} C] {S : Scheme.{u}} (F : C ⥤ Over S)
-    {X Y : Over S} (α : X ≅ Y) :
-    (pointsMapIso F α).hom = F.op.whiskerLeft (yoneda.map α.hom) :=
-  rfl
-
-/-- Maps of restricted functors of points compose. -/
-theorem whiskerLeft_yonedaMap_comp {C : Type v} [Category.{u} C] {S : Scheme.{u}} (F : C ⥤ Over S)
-    {X Y Z : Over S} (a : X ⟶ Y) (b : Y ⟶ Z) :
-    F.op.whiskerLeft (yoneda.map a) ≫ F.op.whiskerLeft (yoneda.map b) =
-      F.op.whiskerLeft (yoneda.map (a ≫ b)) := by
-  rw [CategoryTheory.Functor.map_comp, Functor.whiskerLeft_comp]
-
-end AlgebraicGeometry.Space
-
 namespace AlgebraicGeometry.GroupoidScheme
 
-/-- The object scheme of a groupoid scheme, regarded as an object of the big fppf category over
-the base when it satisfies the size bound of the site. -/
+/-- The object scheme $U$ of a groupoid scheme, as an object of the big fppf site. -/
 abbrev objectsSite (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (G : GroupoidScheme S) (hU : B.Contains G.objects.left) : BigFppfOver B S hS :=
-  BigFppfOver.mk B S hS hU G.objects.hom
+  siteObject B S hS hU G.objects.hom
 
-/-- The comparison between the restricted functor of points of the object scheme of a groupoid
-scheme and the presheaf represented by that scheme as an object of the site. -/
+/-- The functor of points of $U$ on the big fppf site is the presheaf that $U$ represents. -/
 noncomputable abbrev objectsPointsIso (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (G : GroupoidScheme S) (hU : B.Contains G.objects.left) :
     DCAG.Groupoids.points (Over.post (X := B.obj hS) B.inclusion) G.objects ≅
       yoneda.obj (objectsSite B S hS G hU) :=
-  Space.pointsYonedaIso (Over.post B.inclusion) (objectsSite B S hS G hU)
+  DCAG.Groupoids.pointsYonedaIso (Over.post B.inclusion) (objectsSite B S hS G hU)
 
-/-- The canonical map from the presheaf represented by the object scheme of a groupoid scheme,
-as an object of the site, to the fppf quotient sheaf of the groupoid. -/
+/-- The projection of $U$ onto the fppf quotient sheaf $U/R$. -/
 noncomputable abbrev yonedaToQuotientSheaf (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
+    (hS : B.Contains S)
     (G : GroupoidScheme S) (hU : B.Contains G.objects.left) :
     yoneda.obj (objectsSite B S hS G hU) ⟶
       (quotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
@@ -143,177 +80,101 @@ noncomputable abbrev yonedaToQuotientSheaf (B : BigFppfSite.{u}) (S : Scheme.{u}
   (objectsPointsIso B S hS G hU).inv ≫
     toQuotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion) (groupoidPreRelation G)
 
-/-- `AlgebraicGeometry.GroupoidScheme.exists_chart_of_isInvariantAffineOpen` with the
-restriction of the groupoid, its affine quotient and the open-immersion property of the induced
-map of quotient sheaves taken as explicit arguments. -/
-private theorem exists_chart_aux (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
-    (G : GroupoidScheme S) [IsEquivalenceRelation G.target G.source]
-    (hU : B.Contains G.objects.left) (V : G.objects.left.Opens)
-    (g : Over.mk (V.ι ≫ G.objects.hom) ⟶ G.objects) (hg : g.left = V.ι)
-    [IsOpenImmersion g.left] (hinv : IsInvariantSet G (Set.range g.left.base))
-    (H : Restriction G g) {A : Type u} [CommRing A] {q : Spec (CommRingCat.of A) ⟶ S}
-    (π : H.groupoid.objects ⟶ Over.mk q)
-    (hVsize : B.Contains (V : Scheme.{u})) (hAsize : B.Contains (Spec (CommRingCat.of A)))
-    (hsize : (Spec (CommRingCat.of A)).size ≤ G.objects.left.size)
-    (hflfπ : IsFiniteLocallyFree π.left) (hsurjπ : Surjective π.left)
-    (hpb : IsPullback H.groupoid.target H.groupoid.source π π)
-    (h02WU : Space.IsOpenImmersion B S hS
-      (restrictionQuotientMap (BigFppfOver.topology B S hS) (Over.post B.inclusion) G g H).hom) :
-    ∃ (Vo Xo : BigFppfOver B S hS) (v : Vo ⟶ objectsSite B S hS G hU) (c : Vo ⟶ Xo)
-      (f : yoneda.obj Xo ⟶ (quotientSheaf (BigFppfOver.topology B S hS)
-        (Over.post B.inclusion) (groupoidPreRelation G)).obj),
-      ((BigFppfOver.toScheme B S hS).obj Xo).size ≤ G.objects.left.size ∧
-        IsOpenImmersion ((BigFppfOver.toScheme B S hS).map v) ∧
-        Set.range ((BigFppfOver.toScheme B S hS).map v).base = (V : Set G.objects.left) ∧
-        (openImmersionOver B S hS).presheaf f ∧
-        IsFiniteLocallyFree ((Over.post B.inclusion).map c).left ∧
-        Surjective ((Over.post B.inclusion).map c).left ∧
-        IsPullback (yoneda.map c) (yoneda.map v) f
-          (yonedaToQuotientSheaf B S hS G hU) := by
-  classical
-  have hrange : Set.range g.left.base = (V : Set G.objects.left) := by
-    rw [hg]; exact V.range_ι
-  have hEH : IsEquivalenceRelation (groupoidPreRelation H.groupoid).target
-      (groupoidPreRelation H.groupoid).source := by
-    simp only [groupoidPreRelation_target, groupoidPreRelation_source]
-    infer_instance
-  have hEG : IsEquivalenceRelation (groupoidPreRelation G).target
-      (groupoidPreRelation G).source := by
-    simp only [groupoidPreRelation_target, groupoidPreRelation_source]
-    infer_instance
-  have hw : (groupoidPreRelation H.groupoid).target ≫ π =
-      (groupoidPreRelation H.groupoid).source ≫ π := by
-    simp only [groupoidPreRelation_target, groupoidPreRelation_source]
-    exact hpb.w
-  have hθ : IsIso (quotientSheafToPoints (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-      (groupoidPreRelation H.groupoid) π hw (isSheaf_points B S hS (Over.mk q))) :=
-    isIso_quotientSheafToPoints_of_isPullback B S hS H.groupoid π hflfπ hsurjπ hpb hw
-  set Vo : BigFppfOver B S hS := BigFppfOver.mk B S hS hVsize (V.ι ≫ G.objects.hom) with hVodef
-  set Xo : BigFppfOver B S hS := BigFppfOver.mk B S hS hAsize q with hXodef
-  set v : Vo ⟶ objectsSite B S hS G hU := (Over.post B.inclusion).preimage g with hvdef
-  set c : Vo ⟶ Xo :=
-    (Over.post B.inclusion).preimage (eqToHom H.objects_eq.symm ≫ π) with hcdef
-  have hFv : (Over.post B.inclusion).map v = g := Functor.map_preimage _ _
-  have hFc : (Over.post B.inclusion).map c = eqToHom H.objects_eq.symm ≫ π :=
-    Functor.map_preimage _ _
-  set PVo : DCAG.Groupoids.points (Over.post (X := B.obj hS) B.inclusion)
-      (Over.mk (V.ι ≫ G.objects.hom)) ≅ yoneda.obj Vo :=
-    Space.pointsYonedaIso (Over.post B.inclusion) Vo with hPVo
-  set PXo : DCAG.Groupoids.points (Over.post (X := B.obj hS) B.inclusion) (Over.mk q) ≅
-      yoneda.obj Xo :=
-    Space.pointsYonedaIso (Over.post B.inclusion) Xo with hPXo
-  set PUo : DCAG.Groupoids.points (Over.post (X := B.obj hS) B.inclusion) G.objects ≅
-      yoneda.obj (objectsSite B S hS G hU) := objectsPointsIso B S hS G hU with hPUo
-  have hnatv : PVo.inv ≫ (Over.post B.inclusion).op.whiskerLeft (yoneda.map g) ≫ PUo.hom =
-      yoneda.map v :=
-    Space.pointsYonedaIso_inv_comp (Over.post B.inclusion)
-      (X := Vo) (Y := objectsSite B S hS G hU) g
-  have hnatc : PVo.inv ≫ (Over.post B.inclusion).op.whiskerLeft
-      (yoneda.map (eqToHom H.objects_eq.symm ≫ π)) ≫ PXo.hom = yoneda.map c :=
-    Space.pointsYonedaIso_inv_comp (Over.post B.inclusion) (X := Vo) (Y := Xo)
-      (eqToHom H.objects_eq.symm ≫ π)
-  set eθ : (quotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-      (groupoidPreRelation H.groupoid)).obj ≅
-      DCAG.Groupoids.points (Over.post (X := B.obj hS) B.inclusion) (Over.mk q) :=
-    (sheafToPresheaf (BigFppfOver.topology B S hS) (Type u)).mapIso (asIso
-      (quotientSheafToPoints (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-        (groupoidPreRelation H.groupoid) π hw
-        (isSheaf_points B S hS (Over.mk q)))) with heθdef
-  have key : toQuotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-      (groupoidPreRelation H.groupoid) ≫ eθ.hom =
-      (Over.post B.inclusion).op.whiskerLeft (yoneda.map π) := by
-    rw [heθdef]
-    exact toQuotientSheaf_comp_quotientSheafToPoints _ _ _ _ hw _
-  set ρ := restrictionQuotientMap (BigFppfOver.topology B S hS) (Over.post B.inclusion) G g H
-    with hρdef
-  set f : yoneda.obj Xo ⟶ (quotientSheaf (BigFppfOver.topology B S hS)
-      (Over.post B.inclusion) (groupoidPreRelation G)).obj := PXo.inv ≫ eθ.inv ≫ ρ.hom
-    with hfdef
-  have htoS : (BigFppfOver.toScheme B S hS).map v = V.ι := by
-    have h1 : (BigFppfOver.toScheme B S hS).map v = ((Over.post B.inclusion).map v).left := rfl
-    rw [h1, hFv, hg]
-  refine ⟨Vo, Xo, v, c, f, hsize, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [htoS]
-    exact (inferInstance : AlgebraicGeometry.IsOpenImmersion V.ι)
-  · rw [htoS]; exact V.range_ι
-  · rw [hfdef]
-    exact MorphismProperty.RespectsIso.precomp _ PXo.inv _
-      (MorphismProperty.RespectsIso.precomp _ eθ.inv _ h02WU)
-  · have hisoe : IsIso (Over.Hom.left (eqToHom H.objects_eq.symm)) := by
-      change IsIso ((Over.forget S).map (eqToHom H.objects_eq.symm))
-      infer_instance
-    rw [hFc, Over.comp_left]
-    exact MorphismProperty.RespectsIso.precomp (@IsFiniteLocallyFree.{u})
-      (Over.Hom.left (eqToHom H.objects_eq.symm)) π.left hflfπ
-  · have hisoe : IsIso (Over.Hom.left (eqToHom H.objects_eq.symm)) := by
-      change IsIso ((Over.forget S).map (eqToHom H.objects_eq.symm))
-      infer_instance
-    have hresp : MorphismProperty.RespectsIso (@Surjective.{u}) :=
-      MorphismProperty.IsStableUnderBaseChange.respectsIso
-    rw [hFc, Over.comp_left]
-    exact MorphismProperty.RespectsIso.precomp (@Surjective.{u})
-      (Over.Hom.left (eqToHom H.objects_eq.symm)) π.left hsurjπ
-  · have hs : H.hom.mapArrows ≫ (groupoidPreRelation G).source =
-        (groupoidPreRelation H.groupoid).source ≫ H.hom.mapObjects := by
-      simpa [groupoidPreRelation, PreRelation.source] using H.hom.map_source
-    have ht : H.hom.mapArrows ≫ (groupoidPreRelation G).target =
-        (groupoidPreRelation H.groupoid).target ≫ H.hom.mapObjects := by
-      simpa [groupoidPreRelation, PreRelation.target] using H.hom.map_target
-    have hcart : IsPullback H.hom.mapArrows (groupoidPreRelation H.groupoid).source
-        (groupoidPreRelation G).source H.hom.mapObjects := by
-      simp only [groupoidPreRelation_source]
-      rw [H.mapArrows_eq, H.source_eq, H.mapObjects_eq]
-      refine (isPullback_restrictionArrowsToArrows_of_isInvariantSet G g hinv).of_iso
-        (eqToIso H.arrows_eq.symm) (Iso.refl _) (eqToIso H.objects_eq.symm) (Iso.refl _)
-        ?_ ?_ ?_ ?_
-      all_goals simp
-    have h07S3 : IsPullback (toQuotientSheaf (BigFppfOver.topology B S hS)
-        (Over.post B.inclusion) (groupoidPreRelation H.groupoid))
-        ((Over.post B.inclusion).op.whiskerLeft (yoneda.map H.hom.mapObjects)) ρ.hom
-        (toQuotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-          (groupoidPreRelation G)) :=
-      isPullback_toQuotientSheaf (BigFppfOver.topology B S hS)
-        (Over.post B.inclusion) (groupoidPreRelation H.groupoid) (groupoidPreRelation G)
-        H.hom.mapArrows H.hom.mapObjects hs ht hcart
-        (isSheaf_points B S hS H.groupoid.objects) (isSheaf_points B S hS G.objects)
-    refine h07S3.of_iso
-      (Space.pointsMapIso (Over.post B.inclusion) (eqToIso H.objects_eq) ≪≫ PVo)
-      (eθ ≪≫ PXo) PUo (Iso.refl _) ?_ ?_ ?_ ?_
-    · simp only [Iso.trans_hom, Space.pointsMapIso_hom, eqToIso.hom]
-      rw [← Category.assoc, key, ← hnatc]
-      simp only [Category.assoc, Iso.hom_inv_id_assoc]
-      rw [← Category.assoc, Space.whiskerLeft_yonedaMap_comp]
-      simp
-    · rw [H.mapObjects_eq, ← hnatv]
-      simp only [Iso.trans_hom, Space.pointsMapIso_hom, eqToIso.hom, Category.assoc,
-        Iso.hom_inv_id_assoc]
-      rw [← Category.assoc, Space.whiskerLeft_yonedaMap_comp]
-    · simp [hfdef]
-    · simp only [Iso.refl_hom, Category.comp_id]
-      exact ((objectsPointsIso B S hS G hU).hom_inv_id_assoc
-        (toQuotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-          (groupoidPreRelation G))).symm
+private instance isEquivalenceRelation_groupoidPreRelation {S : Scheme.{u}}
+    (G : GroupoidScheme S) [h : IsEquivalenceRelation G.target G.source] :
+    IsEquivalenceRelation (groupoidPreRelation G).target (groupoidPreRelation G).source := by
+  rwa [groupoidPreRelation_target, groupoidPreRelation_source]
 
-/-- **The chart of the fppf quotient sheaf attached to an invariant affine open.** Let a
-groupoid scheme over `S` have finite locally free source and target maps, let its target and
-source maps form an equivalence relation, let its object scheme `U` satisfy the size bound of
-the site, and let `V` be an invariant affine open of `U`.  Then there are objects `Vo` and `Xo`
-of the big fppf category over `S` — the open `V` itself and the quotient of the restriction of
-the groupoid to it — together with an open immersion `v : Vo ⟶ U` with image `V`, a finite
-locally free morphism `c : Vo ⟶ Xo`, and a representable open immersion `f` of the presheaf
-represented by `Xo` into the quotient sheaf `U/R`, such that the square formed by `v`, `c`, `f`
-and the projection of `U` onto `U/R` is Cartesian, and `Xo` is no larger than `U`.
+private theorem whiskerLeft_map_comp_pointsYonedaIso_hom {C : Type v} [Category.{u} C]
+    {S : Scheme.{u}} (Φ : C ⥤ Over S) [Φ.Full] [Φ.Faithful] {X Y : C} (a : X ⟶ Y) :
+    Φ.op.whiskerLeft (yoneda.map (Φ.map a)) ≫ (DCAG.Groupoids.pointsYonedaIso Φ Y).hom =
+      (DCAG.Groupoids.pointsYonedaIso Φ X).hom ≫ yoneda.map a := by
+  rw [← Iso.inv_comp_eq, Space.pointsYonedaIso_inv_comp, Functor.preimage_map]
 
-The quotient of the restriction is the affine quotient of Stacks 03BM; that it is an open
-subspace of `U/R` is Stacks 02WU; and the square is Cartesian by Stacks 07S3, whose hypothesis
-on source maps holds because `V` is invariant. -/
+/-- A morphism of groupoid schemes $H → G$ that is Cartesian over the sources and an open
+immersion on quotient sheaves gives, for a scheme $M$ representing the quotient of $H$, an open
+immersion of $M$ into the quotient sheaf of $G$. -/
+private theorem exists_isPullback_yonedaToQuotientSheaf (B : BigFppfSite.{u}) (S : Scheme.{u})
+    (hS : B.Contains S)
+    {H G : GroupoidScheme S} [IsEquivalenceRelation H.target H.source]
+    [IsEquivalenceRelation G.target G.source] (hH : B.Contains H.objects.left)
+    (hG : B.Contains G.objects.left) (r : H.arrows ⟶ G.arrows)
+    (v : objectsSite B S hS H hH ⟶ objectsSite B S hS G hG) {M : BigFppfOver B S hS}
+    (c : objectsSite B S hS H hH ⟶ M)
+    (hs : r ≫ (groupoidPreRelation G).source =
+      (groupoidPreRelation H).source ≫ (Over.post B.inclusion).map v)
+    (ht : r ≫ (groupoidPreRelation G).target =
+      (groupoidPreRelation H).target ≫ (Over.post B.inclusion).map v)
+    (hcart : IsPullback r H.source G.source ((Over.post B.inclusion).map v))
+    (hflf : IsFiniteLocallyFree ((Over.post B.inclusion).map c).left)
+    (hsurj : Surjective ((Over.post B.inclusion).map c).left)
+    (hpb : IsPullback H.target H.source ((Over.post B.inclusion).map c)
+      ((Over.post B.inclusion).map c))
+    (hopen : Space.IsOpenImmersion B S hS (quotientSheafMap (BigFppfOver.topology B S hS)
+      (Over.post B.inclusion) (groupoidPreRelation H) (groupoidPreRelation G) r
+      ((Over.post B.inclusion).map v) hs ht).hom) :
+    ∃ f : yoneda.obj M ⟶ (quotientSheaf (BigFppfOver.topology B S hS)
+        (Over.post B.inclusion) (groupoidPreRelation G)).obj,
+      (openImmersionOver B S hS).presheaf f ∧
+        IsPullback (yoneda.map c) (yoneda.map v) f (yonedaToQuotientSheaf B S hS G hG) := by
+  have hw : (groupoidPreRelation H).target ≫ (Over.post B.inclusion).map c =
+      (groupoidPreRelation H).source ≫ (Over.post B.inclusion).map c := by
+    simpa only [groupoidPreRelation_target, groupoidPreRelation_source] using hpb.w
+  have := isIso_quotientSheafToPoints_of_isPullback B S hS H _ hflf hsurj hpb hw
+  let θ := (sheafToPresheaf (BigFppfOver.topology B S hS) (Type u)).mapIso (asIso
+    (quotientSheafToPoints (BigFppfOver.topology B S hS) (Over.post B.inclusion)
+      (groupoidPreRelation H) _ hw
+      (BigFppfOver.isSheaf_post_inclusion_op_comp_yoneda_obj B S hS _)))
+  let PM := DCAG.Groupoids.pointsYonedaIso (Over.post B.inclusion) M
+  have hθ : toQuotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
+      (groupoidPreRelation H) ≫ θ.hom =
+        (Over.post B.inclusion).op.whiskerLeft (yoneda.map ((Over.post B.inclusion).map c)) :=
+    toQuotientSheaf_comp_quotientSheafToPoints _ _ _ _ hw _
+  have hcart' := isPullback_toQuotientSheaf (BigFppfOver.topology B S hS)
+    (Over.post B.inclusion) (groupoidPreRelation H) (groupoidPreRelation G) r _ hs ht
+    (by simpa only [groupoidPreRelation_source] using hcart)
+    (BigFppfOver.isSheaf_post_inclusion_op_comp_yoneda_obj B S hS H.objects)
+    (BigFppfOver.isSheaf_post_inclusion_op_comp_yoneda_obj B S hS G.objects)
+  refine ⟨PM.inv ≫ θ.inv ≫ _, MorphismProperty.RespectsIso.precomp _ PM.inv _
+    (MorphismProperty.RespectsIso.precomp _ θ.inv _ hopen),
+    hcart'.of_iso (objectsPointsIso B S hS H hH) (θ ≪≫ PM) (objectsPointsIso B S hS G hG)
+      (Iso.refl _) ?_ ?_ ?_ ?_⟩
+  · rw [Iso.trans_hom, ← Category.assoc, hθ]
+    exact whiskerLeft_map_comp_pointsYonedaIso_hom _ c
+  · exact whiskerLeft_map_comp_pointsYonedaIso_hom _ v
+  · simp
+  · simp
+
+/-- Over an invariant open, the arrows of the restricted groupoid are the arrows of the groupoid
+whose source lies in it. -/
+private theorem isPullback_restrict_hom {S : Scheme.{u}} (G : GroupoidScheme S) {W : Over S}
+    (g : W ⟶ G.objects) [IsOpenImmersion g.left] (hg : IsInvariantSet G (Set.range g.left.base)) :
+    IsPullback (restrict G g).hom.mapArrows (restrict G g).groupoid.source G.source
+      (restrict G g).hom.mapObjects := by
+  rw [Restriction.mapArrows_eq, Restriction.source_eq, Restriction.mapObjects_eq]
+  refine (isPullback_restrictionArrowsToArrows_of_isInvariantSet G g hg).of_iso
+    (eqToIso (restrict G g).arrows_eq.symm) (Iso.refl _) (eqToIso (restrict G g).objects_eq.symm)
+    (Iso.refl _) ?_ ?_ ?_ ?_
+  all_goals simp
+
+private theorem isOpenImmersion_restrict_hom {S : Scheme.{u}} (G : GroupoidScheme S) {W : Over S}
+    (g : W ⟶ G.objects) [IsOpenImmersion g.left] :
+    IsOpenImmersion (restrict G g).hom.mapObjects.left ∧
+      Set.range (restrict G g).hom.mapObjects.left.base = Set.range g.left.base := by
+  have h : (restrict G g).hom.mapObjects.left =
+      ((Over.forget S).mapIso (eqToIso (restrict G g).objects_eq)).hom ≫ g.left :=
+    congrArg Over.Hom.left (restrict G g).mapObjects_eq
+  rw [h]
+  exact ⟨inferInstance, (Scheme.Hom.surjective _).range_comp g.left⟩
+
+/-- Let $V$ be an invariant affine open of $U$. There are a scheme $X$ over $S$, no larger than
+$U$, a finite locally free surjection $c : V → X$ and an open immersion $f : X → U/R$ such that
+the square of $c$, the inclusion $v$ of $V$, $f$ and the projection $U → U/R$ is Cartesian. -/
 theorem exists_chart_of_isInvariantAffineOpen (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
+    (hS : B.Contains S)
     (G : GroupoidScheme S) [IsFiniteLocallyFree G.source.left]
-    [IsFiniteLocallyFree G.target.left] [IsEquivalenceRelation G.target G.source]
-    (hU : B.Contains G.objects.left) (V : G.objects.left.Opens) (hVinv : IsInvariantOpen G V)
-    (hVaff : IsAffineOpen V) :
+    [IsEquivalenceRelation G.target G.source] (hU : B.Contains G.objects.left)
+    (V : G.objects.left.Opens) (hVinv : IsInvariantOpen G V) (hVaff : IsAffineOpen V) :
     ∃ (Vo Xo : BigFppfOver B S hS) (v : Vo ⟶ objectsSite B S hS G hU) (c : Vo ⟶ Xo)
       (f : yoneda.obj Xo ⟶ (quotientSheaf (BigFppfOver.topology B S hS)
         (Over.post B.inclusion) (groupoidPreRelation G)).obj),
@@ -325,43 +186,138 @@ theorem exists_chart_of_isInvariantAffineOpen (B : BigFppfSite.{u}) (S : Scheme.
         Surjective ((Over.post B.inclusion).map c).left ∧
         IsPullback (yoneda.map c) (yoneda.map v) f
           (yonedaToQuotientSheaf B S hS G hU) := by
-  classical
-  set g : Over.mk (V.ι ≫ G.objects.hom) ⟶ G.objects := Over.homMk V.ι rfl with hgdef
-  have hg : g.left = V.ι := rfl
-  have hoi : AlgebraicGeometry.IsOpenImmersion g.left :=
-    (inferInstance : AlgebraicGeometry.IsOpenImmersion V.ι)
-  have hinv : IsInvariantSet G (Set.range g.left.base) := by
-    rw [hg, V.range_ι]; exact hVinv
-  obtain ⟨A, _, q, π, hsizeA, hflfπ, hsurjπ, hpb⟩ :=
-    exists_affineQuotient_of_isInvariantOpen G V hVinv hVaff g hg
-  exact exists_chart_aux B S hS G hU V g hg hinv (restrict G g) π
-    ((Scheme.size_coe_opens_le G.objects.left V).trans_lt hU)
-    ((hsizeA.trans (Scheme.size_coe_opens_le G.objects.left V)).trans_lt hU)
-    (hsizeA.trans (Scheme.size_coe_opens_le G.objects.left V)) hflfπ hsurjπ hpb
-    (isOpenImmersion_restrictionQuotientMap_of_isInvariantSet B S hS G g hinv)
+  let g : Over.mk (V.ι ≫ G.objects.hom) ⟶ G.objects := Over.homMk V.ι rfl
+  have : IsOpenImmersion g.left := inferInstanceAs (IsOpenImmersion V.ι)
+  have hinv : IsInvariantSet G (Set.range g.left.base) := V.range_ι.symm ▸ hVinv
+  obtain ⟨A, _, q, π, hA, hflf, hsurj, hpb⟩ :=
+    exists_affineQuotient_of_isInvariantOpen G V hVinv hVaff g rfl
+  have hA' := hA.trans (Scheme.size_coe_opens_le G.objects.left V)
+  have hV : B.Contains (restrict G g).groupoid.objects.left := by
+    rw [(restrict G g).objects_eq]
+    exact (Scheme.size_coe_opens_le G.objects.left V).trans_lt hU
+  obtain ⟨v, hv⟩ : ∃ v : objectsSite B S hS _ hV ⟶ objectsSite B S hS G hU,
+      (Over.post B.inclusion).map v = (restrict G g).hom.mapObjects :=
+    (Over.post B.inclusion).map_surjective _
+  obtain ⟨c, rfl⟩ : ∃ c : objectsSite B S hS _ hV ⟶ siteObject B S hS (hA'.trans_lt hU) q,
+      (Over.post B.inclusion).map c = π := (Over.post B.inclusion).map_surjective _
+  obtain ⟨f, hf, hsq⟩ := exists_isPullback_yonedaToQuotientSheaf B S hS hV hU
+    (restrict G g).hom.mapArrows v c
+    (by rw [hv, groupoidPreRelation_source, groupoidPreRelation_source]
+        exact (restrict G g).hom.map_source)
+    (by rw [hv, groupoidPreRelation_target, groupoidPreRelation_target]
+        exact (restrict G g).hom.map_target)
+    (hv ▸ isPullback_restrict_hom G g hinv) hflf hsurj hpb
+    (by simpa only [hv] using
+      isOpenImmersion_restrictionQuotientMap_of_isInvariantSet B S hS G g hinv)
+  have hW := isOpenImmersion_restrict_hom G g
+  rw [← hv] at hW
+  exact ⟨_, _, v, c, f, hA', hW.1, hW.2.trans V.range_ι, hf, hflf, hsurj, hsq⟩
 
-/-- The invariant affine opens of the object scheme of a groupoid scheme, as an index type.
-This is the index type of the covering of the fppf quotient sheaf by its affine charts; the
-cardinality of a set of opens of a scheme is bounded by the size of that scheme, which is the
-bound a size-restricted site asks of a covering family. -/
+private instance (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) := by
+  dsimp only [BigFppfOver.toScheme]
+  infer_instance
+
+private theorem isPullback_map_toScheme_of_iso {B : BigFppfSite.{u}} {S : Scheme.{u}}
+    {hS : B.Contains S} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {V X U Y : BigFppfOver B S hS}
+    {c : V ⟶ X} {v : V ⟶ U} {f : yoneda.obj X ⟶ F} {q : yoneda.obj U ⟶ F}
+    (h : IsPullback (yoneda.map c) (yoneda.map v) f q) (e : F ≅ yoneda.obj Y) {g : X ⟶ Y}
+    {p : U ⟶ Y} (hg : f ≫ e.hom = yoneda.map g) (hp : yoneda.map p = q ≫ e.hom) :
+    IsPullback ((BigFppfOver.toScheme B S hS).map c) ((BigFppfOver.toScheme B S hS).map v)
+      ((BigFppfOver.toScheme B S hS).map g) ((BigFppfOver.toScheme B S hS).map p) :=
+  .map _ <| .of_map_of_faithful yoneda <| h.of_iso (.refl _) (.refl _) (.refl _) e (by simp)
+    (by simp) (by simpa using hg) (by simpa using hp.symm)
+
+/-- The projection $U → U/R$ followed by an isomorphism onto a representable presheaf has the
+kernel pair $(t, s)$. -/
+private theorem isPullback_map_of_iso_quotientSheaf (B : BigFppfSite.{u}) (S : Scheme.{u})
+    (hS : B.Contains S)
+    (G : GroupoidScheme S) [IsFiniteLocallyFree G.source.left]
+    [IsEquivalenceRelation G.target G.source] (hU : B.Contains G.objects.left)
+    {Y : BigFppfOver B S hS} (p : objectsSite B S hS G hU ⟶ Y)
+    (e : (quotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
+      (groupoidPreRelation G)).obj ≅ yoneda.obj Y)
+    (hp : yoneda.map p = yonedaToQuotientSheaf B S hS G hU ≫ e.hom) :
+    IsPullback G.target G.source ((Over.post B.inclusion).map p)
+      ((Over.post B.inclusion).map p) := by
+  have : AlgebraicGeometry.IsFinite G.source.left :=
+    ((isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation _).mp inferInstance).1
+  let R : BigFppfOver B S hS := siteObject B S hS
+    ((Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact G.source.left).trans_lt hU)
+    G.arrows.hom
+  obtain ⟨t, ht⟩ : ∃ t : R ⟶ objectsSite B S hS G hU, (Over.post B.inclusion).map t = G.target :=
+    (Over.post B.inclusion).map_surjective _
+  obtain ⟨s, hs⟩ : ∃ s : R ⟶ objectsSite B S hS G hU, (Over.post B.inclusion).map s = G.source :=
+    (Over.post B.inclusion).map_surjective _
+  have hp' : toQuotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
+      (groupoidPreRelation G) ≫ e.hom =
+      (objectsPointsIso B S hS G hU).hom ≫ yoneda.map p := by
+    simp only [hp, yonedaToQuotientSheaf, Category.assoc, Iso.hom_inv_id_assoc]
+  have h : IsPullback (yoneda.map t) (yoneda.map s) (yoneda.map p) (yoneda.map p) := by
+    refine (isPullback_toQuotientSheaf_self (BigFppfOver.topology B S hS) (Over.post B.inclusion)
+      (groupoidPreRelation G)
+      (BigFppfOver.isSheaf_post_inclusion_op_comp_yoneda_obj B S hS G.arrows)
+      (BigFppfOver.isSheaf_post_inclusion_op_comp_yoneda_obj B S hS G.objects)).of_iso
+      (DCAG.Groupoids.pointsYonedaIso (Over.post B.inclusion) R)
+      (objectsPointsIso B S hS G hU) (objectsPointsIso B S hS G hU) e ?_ ?_ hp' hp'
+    · rw [DCAG.Groupoids.targetMap, groupoidPreRelation_target, ← ht]
+      exact whiskerLeft_map_comp_pointsYonedaIso_hom (Over.post B.inclusion) t
+    · rw [DCAG.Groupoids.sourceMap, groupoidPreRelation_source, ← hs]
+      exact whiskerLeft_map_comp_pointsYonedaIso_hom (Over.post B.inclusion) s
+  rw [← ht, ← hs]
+  exact .of_map_of_faithful (Over.forget S)
+    ((IsPullback.of_map_of_faithful yoneda h).map (BigFppfOver.toScheme B S hS))
+
+/-- A property of morphisms that is Zariski local at the target holds for $p$ if it holds for
+the base changes of $p$ to a covering family of open immersions. -/
+private theorem of_isPullback_of_isOpenImmersion (P : MorphismProperty Scheme.{u})
+    [IsZariskiLocalAtTarget P] {ι : Type u} {X Y : Scheme.{u}} {p : X ⟶ Y}
+    {U V : ι → Scheme.{u}} {a : ∀ i, U i ⟶ X} {c : ∀ i, U i ⟶ V i} {g : ∀ i, V i ⟶ Y}
+    [∀ i, IsOpenImmersion (g i)] (h : ∀ i, IsPullback (c i) (a i) (g i) p)
+    (hg : ⨆ i, (g i).opensRange = ⊤) (hc : ∀ i, P (c i)) : P p := by
+  refine IsZariskiLocalAtTarget.of_iSup_eq_top _ hg fun i ↦
+    (P.arrow_mk_iso_iff (morphismRestrictOpensRange p (g i))).mpr ?_
+  rw [← P.cancel_left_of_respectsIso (h i).flip.isoPullback.hom, IsPullback.isoPullback_hom_snd]
+  exact hc i
+
+/-- Charts of $U/R$ that belong to a covering of $U$ cover $U/R$. -/
+private theorem isLocallySurjective_sigmaDesc_of_isPullback (B : BigFppfSite.{u}) (S : Scheme.{u})
+    (hS : B.Contains S)
+    (G : GroupoidScheme S) (hU : B.Contains G.objects.left) {ι : Type u}
+    {V X : ι → BigFppfOver B S hS} {v : ∀ i, V i ⟶ objectsSite B S hS G hU}
+    {c : ∀ i, V i ⟶ X i} {f : ∀ i, yoneda.obj (X i) ⟶ (quotientSheaf
+      (BigFppfOver.topology B S hS) (Over.post B.inclusion) (groupoidPreRelation G)).obj}
+    (h : ∀ i, IsPullback (yoneda.map (c i)) (yoneda.map (v i)) (f i)
+      (yonedaToQuotientSheaf B S hS G hU))
+    (hv : Sieve.ofArrows V v ∈ BigFppfOver.topology B S hS (objectsSite B S hS G hU)) :
+    Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) (Limits.Sigma.desc f) := by
+  have := isLocallySurjective_toQuotientSheaf (BigFppfOver.topology B S hS)
+    (Over.post B.inclusion) (groupoidPreRelation G)
+  exact Presheaf.isLocallySurjective_sigmaDesc_of_fac _ f _ _ (yonedaToQuotientSheaf B S hS G hU)
+    (isLocallySurjective_coprodYonedaDesc _ V _ v hv) (Presheaf.isLocallySurjective_comp _ _ _)
+    fun i ↦ (h i).w
+
+/-- The invariant affine opens of the object scheme of a groupoid scheme. -/
 abbrev invariantAffineIndex {S : Scheme.{u}} (G : GroupoidScheme S) : Type u :=
   {W : G.objects.left.affineOpens // IsInvariantOpen G (W : G.objects.left.Opens)}
 
-/-- **Stacks 07S6.** Let `(U, R, s, t, c)` be a groupoid scheme over `S` with `s` and `t` finite
-locally free, with `(t, s)` an equivalence relation, and such that every nonempty closed subset
-of `U` contains a point whose `R`-equivalence class lies in an affine open.  Then there is a
-scheme `M` over `S`, no larger than `U`, and a finite locally free surjection `p : U ⟶ M`,
-whose kernel pair is `(t, s)` and which represents the fppf quotient sheaf `U/R`.
+private theorem iSup_invariantAffineIndex {S : Scheme.{u}} (G : GroupoidScheme S)
+    [IsFiniteLocallyFree G.source.left] [IsFiniteLocallyFree G.target.left]
+    (h : HasAffineOrbitInEveryClosed G) :
+    ⨆ i : invariantAffineIndex G, (i : G.objects.left.Opens) = ⊤ := by
+  obtain ⟨V, hVaff, hVinv, -, hV⟩ := exists_invariantAffineOpen_iSup_eq_top G h
+  rw [eq_top_iff, ← hV]
+  exact iSup_le fun x ↦ le_iSup (fun i : invariantAffineIndex G ↦ (i : G.objects.left.Opens))
+    ⟨⟨V x, hVaff x⟩, hVinv x⟩
 
-The invariant affine opens cover `U` (Stacks 03JE), the quotient of the restriction of the
-groupoid to each of them is affine (Stacks 03BM) and is an open subspace of `U/R`
-(Stacks 02WU), and those open subspaces jointly cover `U/R` because `U` covers it; glueing
-them (Stacks 01JJ) gives `M`.  Finite local freeness, surjectivity and the size bound transfer
-from the charts to `p` because they are local on the target, and the kernel-pair square is the
-identification of `R` with the kernel pair of the projection of `U` onto `U/R`. -/
+/-- Let $(U, R, s, t, c)$ be a groupoid scheme over $S$ such that $s$ and $t$ are finite locally
+free, $(t, s)$ is an equivalence relation, and every nonempty closed subset of $U$ contains a
+point whose equivalence class lies in an affine open. Then there are a scheme $M$ over $S$, no
+larger than $U$, and a finite locally free surjection $p : U → M$ with kernel pair $(t, s)$, and
+$M$ represents the fppf quotient sheaf $U/R$. -/
 @[stacks 07S6, sga "3 V 4.1" "(iv)"]
 theorem exists_schemeQuotient (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    [HasSheafify (BigFppfOver.topology B S hS) (Type u)] (G : GroupoidScheme S)
+    (G : GroupoidScheme S)
     [IsFiniteLocallyFree G.source.left] [IsFiniteLocallyFree G.target.left]
     [IsEquivalenceRelation G.target G.source] (hU : B.Contains G.objects.left)
     (h3 : HasAffineOrbitInEveryClosed G) :
@@ -374,271 +330,65 @@ theorem exists_schemeQuotient (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Con
         IsIso (quotientSheafToPoints (BigFppfOver.topology B S hS) (Over.post B.inclusion)
           (groupoidPreRelation G) p hp hM) := by
   classical
-  -- the index set of charts: the invariant affine opens of the object scheme
-  have hIne : Nonempty (invariantAffineIndex G) :=
-    ⟨⟨⟨⊥, isAffineOpen_bot G.objects.left⟩, fun r hr => absurd hr (by simp)⟩⟩
-  have hIle : Cardinal.mk (invariantAffineIndex G) ≤ G.objects.left.size :=
+  have : Nonempty (invariantAffineIndex G) :=
+    ⟨⟨⟨⊥, isAffineOpen_bot _⟩, fun r hr ↦ absurd hr (by simp)⟩⟩
+  have hι : Cardinal.mk (invariantAffineIndex G) ≤ G.objects.left.size :=
     (Cardinal.mk_subtype_le _).trans (Scheme.mk_affineOpens_le_size G.objects.left)
-  have hIlt : Cardinal.mk (invariantAffineIndex G) < B.cutoff := hIle.trans_lt hU
-  obtain ⟨V0, hV0aff, hV0inv, -, hV0top⟩ := exists_invariantAffineOpen_iSup_eq_top G h3
-  have hVVtop : ⨆ i : invariantAffineIndex G, (i : G.objects.left.Opens) = ⊤ := by
-    rw [eq_top_iff, ← hV0top]
-    refine iSup_le fun x => ?_
-    exact le_iSup (fun i : invariantAffineIndex G => (i : G.objects.left.Opens))
-      ⟨⟨V0 x, hV0aff x⟩, hV0inv x⟩
-  -- the charts
-  choose Vo Xo v c f hsz hoi hrng hpo hflf hsrj hsq using
-    fun i : invariantAffineIndex G =>
-      exists_chart_of_isInvariantAffineOpen B S hS G hU (i : G.objects.left.Opens) i.2 i.1.2
-  -- the charts cover the object scheme
-  have hcovU : ∀ x : (BigFppfOver.toScheme B S hS).obj (objectsSite B S hS G hU),
+  choose V X v c f hX hv hrange hf hflf hsurj hsq using fun i : invariantAffineIndex G ↦
+    exists_chart_of_isInvariantAffineOpen B S hS G hU (i : G.objects.left.Opens) i.2 i.1.2
+  have hcov (x : G.objects.left) :
       ∃ i, x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (v i)).base := by
-    intro x
-    have hx : x ∈ (⨆ i : invariantAffineIndex G, (i : G.objects.left.Opens)) := by
-      rw [hVVtop]; trivial
-    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.1 hx
-    exact ⟨i, by rw [hrng i]; exact hi⟩
-  have hsieve : Sieve.ofArrows Vo v ∈ BigFppfOver.topology B S hS (objectsSite B S hS G hU) :=
-    BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion B S hS v hoi hcovU
-  -- joint local surjectivity of the chart maps
-  have hu : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS)
-      (Limits.Sigma.desc fun i => yoneda.map (v i)) :=
-    isLocallySurjective_coprodYonedaDesc (BigFppfOver.topology B S hS) Vo
-      (objectsSite B S hS G hU) v hsieve
-  have hqU : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS)
-      (yonedaToQuotientSheaf B S hS G hU) := by
-    have h1 : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS)
-        (objectsPointsIso B S hS G hU).inv := inferInstance
-    have h2 : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS)
-        (toQuotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-          (groupoidPreRelation G)) :=
-      toQuotientSheaf_isLocallySurjective _ _ _
-    exact Presheaf.isLocallySurjective_comp _ _ _
-  have hsurjf : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS)
-      (Limits.Sigma.desc f) :=
-    Presheaf.isLocallySurjective_sigmaDesc_of_fac (BigFppfOver.topology B S hS) f
-      (fun i => yoneda.map (v i)) (fun i => yoneda.map (c i))
-      (yonedaToQuotientSheaf B S hS G hU) hu hqU fun i => (hsq i).w
-  -- glue
-  obtain ⟨Y, e, gg, hfg, hggoi, hggcov⟩ :=
-    exists_representing_cover_of_openCharts_of_size_le
-      (quotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-        (groupoidPreRelation G)).property hpo hsurjf hIlt hU hsz
-  set MO : invariantAffineIndex G → ((BigFppfOver.toScheme B S hS).obj Y).Opens :=
-    fun i => Scheme.Hom.opensRange ((BigFppfOver.toScheme B S hS).map (gg i)) with hMOdef
-  -- the arrow scheme is contained in the site
-  have hfin : _root_.AlgebraicGeometry.IsFinite G.source.left :=
-    ((isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation G.source.left).mp
-      inferInstance).1
-  have hRsize : B.Contains G.arrows.left :=
-    (Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact G.source.left).trans_lt hU
-  set Ro : BigFppfOver B S hS := BigFppfOver.mk B S hS hRsize G.arrows.hom with hRodef
-  set tO : Ro ⟶ objectsSite B S hS G hU := (Over.post B.inclusion).preimage G.target with htO
-  set sO : Ro ⟶ objectsSite B S hS G hU := (Over.post B.inclusion).preimage G.source with hsO
-  have hFt : (Over.post B.inclusion).map tO = G.target := Functor.map_preimage _ _
-  have hFs : (Over.post B.inclusion).map sO = G.source := Functor.map_preimage _ _
-  set PRo : DCAG.Groupoids.points (Over.post (X := B.obj hS) B.inclusion) G.arrows ≅
-      yoneda.obj Ro := Space.pointsYonedaIso (Over.post B.inclusion) Ro with hPRo
-  -- the projection onto the glued scheme
-  set pO : objectsSite B S hS G hU ⟶ Y :=
-    (yoneda (C := BigFppfOver B S hS)).preimage
-      (yonedaToQuotientSheaf B S hS G hU ≫ e.hom) with hpOdef
-  have hyp : yoneda.map pO = yonedaToQuotientSheaf B S hS G hU ≫ e.hom :=
-    Functor.map_preimage _ _
-  -- naturality of the comparison isomorphisms
-  have hnatt : PRo.inv ≫ (Over.post B.inclusion).op.whiskerLeft (yoneda.map G.target) ≫
-      (objectsPointsIso B S hS G hU).hom = yoneda.map tO :=
-    Space.pointsYonedaIso_inv_comp (Over.post B.inclusion) (X := Ro)
-      (Y := objectsSite B S hS G hU) G.target
-  have hnats : PRo.inv ≫ (Over.post B.inclusion).op.whiskerLeft (yoneda.map G.source) ≫
-      (objectsPointsIso B S hS G hU).hom = yoneda.map sO :=
-    Space.pointsYonedaIso_inv_comp (Over.post B.inclusion) (X := Ro)
-      (Y := objectsSite B S hS G hU) G.source
-  -- the arrow scheme is the kernel pair of the projection
-  have hEG : IsEquivalenceRelation (groupoidPreRelation G).target
-      (groupoidPreRelation G).source := by
-    simp only [groupoidPreRelation_target, groupoidPreRelation_source]
-    infer_instance
-  have hK : IsPullback
-      (DCAG.Groupoids.targetMap (Over.post B.inclusion) (groupoidPreRelation G))
-      (DCAG.Groupoids.sourceMap (Over.post B.inclusion) (groupoidPreRelation G))
-      (toQuotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-        (groupoidPreRelation G))
-      (toQuotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-        (groupoidPreRelation G)) :=
-    isPullback_toQuotientSheaf_self (BigFppfOver.topology B S hS) (Over.post B.inclusion)
-      (groupoidPreRelation G) (isSheaf_points B S hS G.arrows) (isSheaf_points B S hS G.objects)
-  have hpbYon : IsPullback (yoneda.map tO) (yoneda.map sO) (yoneda.map pO) (yoneda.map pO) := by
-    refine hK.of_iso PRo (objectsPointsIso B S hS G hU) (objectsPointsIso B S hS G hU) e
-      ?_ ?_ ?_ ?_
-    · rw [← hnatt]
-      simp only [DCAG.Groupoids.targetMap, groupoidPreRelation_target,
-        Iso.hom_inv_id_assoc]
-    · rw [← hnats]
-      simp only [DCAG.Groupoids.sourceMap, groupoidPreRelation_source,
-        Iso.hom_inv_id_assoc]
-    · rw [hyp]
-      simp only [yonedaToQuotientSheaf, Category.assoc, Iso.hom_inv_id_assoc]
-    · rw [hyp]
-      simp only [yonedaToQuotientSheaf, Category.assoc, Iso.hom_inv_id_assoc]
-  have hpbSite : IsPullback tO sO pO pO := IsPullback.of_map_of_faithful yoneda hpbYon
-  have hpresv : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) := by
-    dsimp [BigFppfOver.toScheme]
-    infer_instance
-  have hFtL : (BigFppfOver.toScheme B S hS).map tO = G.target.left :=
-    congrArg Over.Hom.left hFt
-  have hFsL : (BigFppfOver.toScheme B S hS).map sO = G.source.left :=
-    congrArg Over.Hom.left hFs
-  have hpbSch : IsPullback G.target.left G.source.left
-      ((Over.post B.inclusion).map pO).left ((Over.post B.inclusion).map pO).left := by
-    refine (hpbSite.map (BigFppfOver.toScheme B S hS)).of_iso (Iso.refl _) (Iso.refl _)
-      (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
-    · exact (Category.comp_id _).trans (hFtL.trans (Category.id_comp _).symm)
-    · exact (Category.comp_id _).trans (hFsL.trans (Category.id_comp _).symm)
-    · exact (Category.comp_id _).trans (Category.id_comp _).symm
-    · exact (Category.comp_id _).trans (Category.id_comp _).symm
-  have hpbOver : IsPullback G.target G.source ((Over.post B.inclusion).map pO)
-      ((Over.post B.inclusion).map pO) := IsPullback.of_map_of_faithful (Over.forget S) hpbSch
-  have hp : (groupoidPreRelation G).target ≫ (Over.post B.inclusion).map pO =
-      (groupoidPreRelation G).source ≫ (Over.post B.inclusion).map pO := by
-    simp only [groupoidPreRelation_target, groupoidPreRelation_source]
-    exact hpbOver.w
-  -- the chart squares in the site, and in schemes
-  have hsqSite : ∀ i, IsPullback (c i) (v i) (gg i) pO := by
-    intro i
-    refine IsPullback.of_map_of_faithful yoneda ?_
-    refine (hsq i).of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) e ?_ ?_ ?_ ?_
-    · simp
-    · simp
-    · simpa using hfg i
-    · simpa using hyp.symm
-  have hsqSch : ∀ i, IsPullback ((BigFppfOver.toScheme B S hS).map (c i))
-      ((BigFppfOver.toScheme B S hS).map (v i)) ((BigFppfOver.toScheme B S hS).map (gg i))
-      ((Over.post B.inclusion).map pO).left :=
-    fun i => (hsqSite i).map (BigFppfOver.toScheme B S hS)
-  have hMcov : ⨆ i, MO i = ⊤ := by
-    rw [eq_top_iff]
-    intro y _
-    obtain ⟨i, hi⟩ := hggcov y
-    exact TopologicalSpace.Opens.mem_iSup.2 ⟨i, hi⟩
-  have hflfp : IsFiniteLocallyFree ((Over.post B.inclusion).map pO).left := by
-    refine IsZariskiLocalAtTarget.of_iSup_eq_top MO hMcov fun i => ?_
-    have hoii : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (gg i)) :=
-      hggoi i
-    refine (MorphismProperty.arrow_mk_iso_iff (@IsFiniteLocallyFree.{u})
-      (@morphismRestrictOpensRange _ _ _ ((Over.post B.inclusion).map pO).left
-        ((BigFppfOver.toScheme B S hS).map (gg i)) hoii)).mpr ?_
-    have h1 : IsFiniteLocallyFree ((hsqSch i).flip.isoPullback.inv ≫
-        (BigFppfOver.toScheme B S hS).map (c i)) :=
-      (MorphismProperty.cancel_left_of_respectsIso (@IsFiniteLocallyFree.{u}) _ _).mpr (hflf i)
-    exact (hsqSch i).flip.isoPullback_inv_snd ▸ h1
-  have hsurjp : Surjective ((Over.post B.inclusion).map pO).left := by
-    have hresp : MorphismProperty.RespectsIso (@Surjective.{u}) :=
-      MorphismProperty.IsStableUnderBaseChange.respectsIso
-    refine IsZariskiLocalAtTarget.of_iSup_eq_top MO hMcov fun i => ?_
-    have hoii : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (gg i)) :=
-      hggoi i
-    refine (MorphismProperty.arrow_mk_iso_iff (@Surjective.{u})
-      (@morphismRestrictOpensRange _ _ _ ((Over.post B.inclusion).map pO).left
-        ((BigFppfOver.toScheme B S hS).map (gg i)) hoii)).mpr ?_
-    have h1 : Surjective ((hsqSch i).flip.isoPullback.inv ≫
-        (BigFppfOver.toScheme B S hS).map (c i)) :=
-      (MorphismProperty.cancel_left_of_respectsIso (@Surjective.{u}) _ _).mpr (hsrj i)
-    exact (hsqSch i).flip.isoPullback_inv_snd ▸ h1
-  refine ⟨(Over.post B.inclusion).obj Y, (Over.post B.inclusion).map pO, hp,
-    isSheaf_points B S hS ((Over.post B.inclusion).obj Y), ?_, hflfp, hsurjp, hpbOver,
-    isIso_quotientSheafToPoints_of_isPullback B S hS G ((Over.post B.inclusion).map pO)
-      hflfp hsurjp hpbOver hp⟩
-  have hoiGG : ∀ i, AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (gg i)) := hggoi
-  refine (Scheme.size_le_of_iSup_eq_top
-    MO hMcov).trans (max_le hIle (ciSup_le' fun i => ?_))
-  have hoii : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (gg i)) :=
-    hoiGG i
-  refine le_trans (le_of_eq ?_) (hsz i)
-  exact (Scheme.size_congr
-    (Scheme.Hom.isoOpensRange ((BigFppfOver.toScheme B S hS).map (gg i)))).symm
+    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.1
+      ((iSup_invariantAffineIndex G h3).symm ▸ TopologicalSpace.Opens.mem_top x)
+    exact ⟨i, (hrange i).symm ▸ hi⟩
+  obtain ⟨Y, e, g, hfg, hg, hgcov⟩ := exists_representing_cover_of_openCharts_of_size_le
+    (quotientSheaf (BigFppfOver.topology B S hS) (Over.post B.inclusion)
+      (groupoidPreRelation G)).property hf (isLocallySurjective_sigmaDesc_of_isPullback B S hS G hU
+        hsq (BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion B S hS v hv hcov))
+    (hι.trans_lt hU) hU hX
+  obtain ⟨p, hp⟩ := yoneda.map_surjective (yonedaToQuotientSheaf B S hS G hU ≫ e.hom)
+  have hpb := isPullback_map_of_iso_quotientSheaf B S hS G hU p e hp
+  have hsq' (i) := isPullback_map_toScheme_of_iso (hsq i) e (hfg i) hp
+  have hY : ⨆ i, ((BigFppfOver.toScheme B S hS).map (g i)).opensRange = ⊤ :=
+    eq_top_iff.2 fun y _ ↦ TopologicalSpace.Opens.mem_iSup.2 (hgcov y)
+  have hflfp := of_isPullback_of_isOpenImmersion @IsFiniteLocallyFree hsq' hY hflf
+  have hsurjp := of_isPullback_of_isOpenImmersion @Surjective hsq' hY hsurj
+  refine ⟨_, (Over.post B.inclusion).map p, ?_,
+    BigFppfOver.isSheaf_post_inclusion_op_comp_yoneda_obj B S hS _,
+    (Scheme.size_le_of_iSup_eq_top _ hY).trans (max_le hι (ciSup_le' fun i ↦ ?_)), hflfp, hsurjp,
+    hpb, isIso_quotientSheafToPoints_of_isPullback B S hS G _ hflfp hsurjp hpb _⟩
+  · simpa only [groupoidPreRelation_target, groupoidPreRelation_source] using hpb.w
+  · exact (Scheme.size_congr
+      ((BigFppfOver.toScheme B S hS).map (g i)).isoOpensRange).symm.trans_le (hX i)
 
-/-- **Stacks 07S6 for an equivalence relation.** Let `t, s : R ⟶ U` be finite locally free
-morphisms of schemes over `S` forming an equivalence relation, let `U` satisfy the size bound
-of the site, and assume every finite set of points of `U` lies in an affine open.  Then there
-is a scheme `M` over `S`, no larger than `U`, and a finite locally free surjection `π : U ⟶ M`
-whose kernel pair is `(t, s)`.
-
-This is `AlgebraicGeometry.GroupoidScheme.exists_schemeQuotient` read for an equivalence
-relation rather than for a groupoid scheme, the groupoid structure being the canonical
-extension of Stacks 0233.  The hypothesis on finite sets of points is stronger than condition
-(3) of Stacks 07S6 and implies it: the orbit of a point is the image of a fibre of `s`, which
-is finite because `s` is, so every point has affine orbit. -/
+/-- Let $t, s : R → U$ be finite locally free morphisms of schemes over $S$ that form an
+equivalence relation, such that every finite set of points of $U$ lies in an affine open. Then
+there are a scheme $M$ over $S$, no larger than $U$, and a finite locally free surjection
+$π : U → M$ with kernel pair $(t, s)$. -/
 theorem exists_schemeQuotient_of_isFiniteLocallyFree_relation (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
-    [HasSheafify (BigFppfOver.topology B S hS) (Type u)] {R U : Over S} (t s : R ⟶ U)
+    {R U : Over S} (t s : R ⟶ U)
     (hflft : IsFiniteLocallyFree t.left) (hflfs : IsFiniteLocallyFree s.left)
     (hrel : IsEquivalenceRelation t s) (hUc : B.Contains U.left)
     (haff : ∀ E : Set U.left, E.Finite → ∃ O : U.left.Opens, IsAffineOpen O ∧ E ⊆ O) :
     ∃ (M : Over S) (π : U ⟶ M), M.left.size ≤ U.left.size ∧
       IsFiniteLocallyFree π.left ∧ Surjective π.left ∧ IsPullback t s π π := by
-  classical
-  have _ := hflft
-  have _ := hflfs
-  have _ := hrel
-  set j : PreRelation R U := prod.lift t s with hj
-  have hjt : j.target = t := by simp [hj, PreRelation.target]
-  have hjs : j.source = s := by simp [hj, PreRelation.source]
-  have _ : IsEquivalenceRelation j.target j.source := by rw [hjt, hjs]; infer_instance
-  obtain ⟨G, hGext, -⟩ := existsUnique_groupoidScheme_of_isEquivalenceRelation j
-  obtain ⟨ho, ha, hsrc, htgt⟩ := hGext
-  have hoL : G.objects.left = U.left := congrArg Over.left ho
-  have haL : G.arrows.left = R.left := congrArg Over.left ha
-  have hsrcG : G.source = eqToHom ha ≫ s ≫ eqToHom ho.symm := by
-    rw [← hjs, ← hsrc]; simp
-  have htgtG : G.target = eqToHom ha ≫ t ≫ eqToHom ho.symm := by
-    rw [← hjt, ← htgt]; simp
-  have hsrcL : G.source.left = eqToHom haL ≫ s.left ≫ eqToHom hoL.symm := by
-    rw [hsrcG]; simp [Over.eqToHom_left]
-  have htgtL : G.target.left = eqToHom haL ≫ t.left ≫ eqToHom hoL.symm := by
-    rw [htgtG]; simp [Over.eqToHom_left]
-  have _ : IsFiniteLocallyFree G.source.left := by
-    rw [hsrcL]
-    exact MorphismProperty.RespectsIso.precomp (@IsFiniteLocallyFree.{u}) _ _
-      (MorphismProperty.RespectsIso.postcomp (@IsFiniteLocallyFree.{u}) _ _ hflfs)
-  have _ : IsFiniteLocallyFree G.target.left := by
-    rw [htgtL]
-    exact MorphismProperty.RespectsIso.precomp (@IsFiniteLocallyFree.{u}) _ _
-      (MorphismProperty.RespectsIso.postcomp (@IsFiniteLocallyFree.{u}) _ _ hflft)
-  have _ : IsEquivalenceRelation G.target G.source := by
-    rw [hsrcG, htgtG]
-    exact Space.isEquivalenceRelation_eqToHom_conj ha ho.symm t s
-  have hUc' : B.Contains G.objects.left := by rw [hoL]; exact hUc
-  -- condition (3) follows from finiteness of the orbits
-  have hfinsrc : _root_.AlgebraicGeometry.IsFinite G.source.left :=
-    ((isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation G.source.left).mp
-      inferInstance).1
-  have haff' : ∀ E : Set G.objects.left, E.Finite →
-      ∃ O : G.objects.left.Opens, IsAffineOpen O ∧ E ⊆ O := by
-    rw [hoL]; exact haff
-  have h3 : HasAffineOrbitInEveryClosed G := by
-    refine hasAffineOrbitInEveryClosed_of_forall fun x => ?_
-    have hfib : (G.source.left.base ⁻¹' {x}).Finite :=
-      G.source.left.finite_preimage_singleton x
-    obtain ⟨O, hOaff, hOsub⟩ :=
-      haff' (G.target.left.base '' (G.source.left.base ⁻¹' {x})) (hfib.image _)
-    exact ⟨O, hOaff, fun r hr => hOsub ⟨r, hr, rfl⟩⟩
-  obtain ⟨M, p, hp, hM, hsize, hflfp, hsurjp, hpb, -⟩ :=
-    exists_schemeQuotient B S hS G hUc' h3
-  refine ⟨M, eqToHom ho.symm ≫ p, ?_, ?_, ?_, ?_⟩
-  · rw [← hoL]; exact hsize
-  · rw [Over.comp_left, Over.eqToHom_left]
-    exact MorphismProperty.RespectsIso.precomp (@IsFiniteLocallyFree.{u}) _ _ hflfp
-  · have hresp : MorphismProperty.RespectsIso (@Surjective.{u}) :=
-      MorphismProperty.IsStableUnderBaseChange.respectsIso
-    rw [Over.comp_left, Over.eqToHom_left]
-    exact MorphismProperty.RespectsIso.precomp (@Surjective.{u}) _ _ hsurjp
-  · refine hpb.of_iso (eqToIso ha) (eqToIso ho) (eqToIso ho) (Iso.refl _) ?_ ?_ ?_ ?_
-    · rw [htgtG]; simp
-    · rw [hsrcG]; simp
-    · simp
-    · simp
+  have : IsEquivalenceRelation (PreRelation.target (prod.lift t s : PreRelation R U))
+      (PreRelation.source (prod.lift t s : PreRelation R U)) := by
+    simpa [PreRelation.target, PreRelation.source] using hrel
+  obtain ⟨G, ⟨hU, hR, hs, ht⟩, -⟩ :=
+    existsUnique_groupoidScheme_of_isEquivalenceRelation (prod.lift t s : PreRelation R U)
+  subst hU hR
+  obtain rfl : G.source = s := by simpa [PreRelation.source] using hs
+  obtain rfl : G.target = t := by simpa [PreRelation.target] using ht
+  have : AlgebraicGeometry.IsFinite G.source.left :=
+    ((isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation _).mp hflfs).1
+  obtain ⟨M, p, -, -, hM, hflf, hsurj, hpb, -⟩ := exists_schemeQuotient B S hS G hUc <|
+    hasAffineOrbitInEveryClosed_of_forall fun x ↦ by
+      obtain ⟨O, hO, hxO⟩ := haff (G.target.left '' (G.source.left ⁻¹' {x}))
+        ((G.source.left.finite_preimage_singleton x).image _)
+      exact ⟨O, hO, fun r hr ↦ hxO ⟨r, hr, rfl⟩⟩
+  exact ⟨M, p, hM, hflf, hsurj, hpb⟩
 
 end AlgebraicGeometry.GroupoidScheme
 

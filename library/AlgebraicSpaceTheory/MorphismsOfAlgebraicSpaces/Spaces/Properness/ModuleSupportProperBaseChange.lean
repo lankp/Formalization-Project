@@ -2,37 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Properness/ModuleSupportProperBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.ClosedImmersionEtaleDescent
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.ImmersionEtaleDescent
+public import SchemeTheory.Varieties.Geometrically.Reduced
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardSupport
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedSubset
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Properness.ProperClosedSubset
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Properness.ProperClosedSubsetBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSupport
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Base change of a module whose support is proper over the base
 
-Let
-
-```
-X' ⟶ X
-↓     ↓
-Y' ⟶ Y
-```
-
-be a cartesian square of algebraic spaces over a scheme `S` whose right vertical morphism `f` is
-locally of finite type, and let `F` be a finite type, quasi-coherent `𝒪_X`-module. If the
-support of `F` is proper over `Y`, then the support of the pullback of `F` to `X'` is proper
-over `Y'`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isProperOver_supportOfSheaf_modulePullback`: the support of the
-  pullback of a finite type module whose support is proper over the base is proper over the new
-  base.
+Let `X' = X ×_Y Y'` with `X ⟶ Y` locally of finite type, and let `F` be a quasi-coherent
+`𝒪_X`-module of finite type. If the support of `F` is proper over `Y`, then the support of its
+pullback to `X'` is proper over `Y'`.
 
 ## References
 
@@ -57,17 +54,14 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- In a cartesian square of algebraic spaces over `S` whose right vertical morphism `f` is
-locally of finite type, the support of the pullback along the upper horizontal morphism of a
-finite type, quasi-coherent `𝒪_X`-module whose support is proper over `Y` is proper over `Y'`.
-It takes the quasi-coherence of `F` (`_hqc`), its finite type (`hft`) and the properness of its
-support over `Y` (`hproper`) as hypotheses. -/
+/-- Let `X' = X ×_Y Y'` with `X ⟶ Y` locally of finite type, and let `F` be a quasi-coherent
+`𝒪_X`-module of finite type. If the support of `F` is proper over `Y`, then the support of its
+pullback to `X'` is proper over `Y'`. -/
 @[stacks 0CZJ]
 theorem isProperOver_supportOfSheaf_modulePullback {X' X Y' Y : AlgebraicSpaces B S hS}
     {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
     (sq : IsPullback g' f' f g) (hf : IsLocallyOfFiniteType B S hS f.hom)
     (F : Modules.{u, u} B S hS X.1 X.2)
-    (_hqc : SheafOfModules.IsQuasicoherentOnSite F)
     (hft : SheafOfModules.IsFiniteTypeOnSite F)
     (hproper : IsProperOver B S hS X.property Y.property f.hom hf
       (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))
@@ -86,7 +80,7 @@ theorem isProperOver_supportOfSheaf_modulePullback {X' X Y' Y : AlgebraicSpaces 
     (isClosed_supportOfSheaf_modulePullback B S hS g' F hft)
     (isClosed_preimage_pointsMap B S hS X'.property X.property g'.hom
       (let := hft; isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.property F))
-    (supportOfSheaf_modulePullback_subset B S hS g' F hft)
+    (supportOfSheaf_modulePullback_subset_preimage B S hS g' F)
     (isProperOver_preimage B S hS sq hf
       (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))
       (let := hft; isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.property F)

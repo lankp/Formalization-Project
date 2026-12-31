@@ -2,12 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/Bifunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.KFlat.DerivedCategoryAsLocalization
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorLeftPropertyP
+public import Preliminaries.CohomologyOnSites.DerivedTensor.KFlatResolutionInstances
 public import Preliminaries.CohomologyOnSites.KFlat.ResolutionIndependence
+public import Preliminaries.CohomologyOnSites.KFlat.TensorPreservesQuasiIso
+public import Preliminaries.CohomologyOnSites.KFlat.TriangulatedSubcategory
 public import Preliminaries.DerivedCategories.DerivedCategory.SubcategoryLocalization
 import Preliminaries.Tags.StacksAttribute
 
@@ -66,12 +72,9 @@ and it is proved before `DCAG.SheafOfModules.Tensor.sheafTensor` is substituted 
 
 ## Implementation notes
 
-That the K-flat complexes localize onto the derived category is obtained from the
-corresponding statement for the K-flat objects of the homotopy category
-(`DCAG.SheafOfModules.kFlatQ_isLocalization`) by the general two-step factorisation
+The derived category is the localization of the K-flat objects of the homotopy category; that it is
+the localization of the K-flat complexes follows by
 `CategoryTheory.ObjectProperty.ι_comp_Q_isLocalization`.
-
-The universes are all equal, inherited from the existence of K-flat resolutions.
 
 ## References
 
@@ -120,7 +123,6 @@ abbrev kFlatObj
 variable [HasDerivedCategory.{d}
   (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))]
 
-attribute [local instance] kFlatQ_isLocalization
 attribute [local implicit_reducible] DCAG.SheafOfModules.Tensor.tensorComplex
 
 /-- The functor from K-flat complexes to the derived category. -/

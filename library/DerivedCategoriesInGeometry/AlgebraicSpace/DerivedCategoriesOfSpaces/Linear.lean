@@ -7,9 +7,11 @@ module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Modules.ModulesLinearOver
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Functors
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.LongExactSequence.Triangulated
 public import Preliminaries.CohomologyOnSites.DerivedTensorLinear
 public import Preliminaries.DerivedCategories.Linear
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesHomEq
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import SchemeTheory.AlgebraicAndFormalGeometry.LocalCohomology.ArtinianOverLocalRing
 
 /-!
@@ -38,8 +40,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (k : Type u) [CommRing k] {P : BigFppfOver B S hS}
@@ -70,14 +70,14 @@ theorem linear_pull (f : X ⟶ Y) {g : X ⟶ schemeSpace P} (h : Y ⟶ schemeSpa
 
 /-- **The derived pushforward `Rf_*` is `k`-linear**, for a morphism `f : X ⟶ Y` over a scheme `P`
 over `Spec k`: it is right adjoint to `Lf^*` (AxiomMath's
-`DCAG.LocalCohomology.rightAdjoint_linear`). -/
+`CategoryTheory.Adjunction.right_adjoint_linear`). -/
 theorem linear_push (f : X ⟶ Y) {g : X ⟶ schemeSpace P} (h : Y ⟶ schemeSpace P) (w : f ≫ h = g) :
     letI := modulesLinearOver k p h; letI := modulesLinearOver k p g
     (push f).Linear k :=
   letI := modulesLinearOver k p h
   letI := modulesLinearOver k p g
   have := linear_pull k p f h w
-  DCAG.LocalCohomology.rightAdjoint_linear (pullPushAdj f)
+  CategoryTheory.Adjunction.right_adjoint_linear (pullPushAdj f)
 
 /-- **The derived tensor product `- ⊗^𝐋 K` on `D(X)` is `k`-linear**, for an algebraic space `X`
 over a scheme `P` over `Spec k`. -/

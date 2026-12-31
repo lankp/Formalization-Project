@@ -76,6 +76,7 @@ and in the ambient category. -/
 theorem inverseImage_ι_shiftInterval (G : P.FullSubcategory) (a b : ℤ) :
     (shiftInterval G.obj a b).inverseImage P.ι = shiftInterval G a b := by
   ext X
+  rw [ObjectProperty.prop_inverseImage_iff, shiftInterval_iff, shiftInterval_iff]
   constructor
   · rintro ⟨k, hk₀, hk₁, ⟨e⟩⟩
     exact ⟨k, hk₀, hk₁, ⟨P.fullyFaithfulι.preimageIso
@@ -88,7 +89,9 @@ omit [P.IsClosedUnderIsomorphisms] [Coreflective P.ι] in
 nonzero map from a shift of `G` in `P` has none in the ambient category. -/
 theorem homZeroLeft_shift_obj {G F : P.FullSubcategory} {n : ℤ} (h : homZeroLeft F (G⟦n⟧)) :
     homZeroLeft F.obj (G.obj⟦n⟧) := by
-  refine (homZeroLeft F.obj).prop_of_iso ((P.ι.commShiftIso n).app G) fun g ↦ ?_
-  exact (P.ι.map_preimage g).symm.trans ((congrArg P.ι.map (h _)).trans (P.ι.map_zero _ _))
+  refine (homZeroLeft F.obj).prop_of_iso ((P.ι.commShiftIso n).app G)
+    (homZeroLeft_iff.mpr fun g ↦ ?_)
+  exact (P.ι.map_preimage g).symm.trans
+    ((congrArg P.ι.map (homZeroLeft_iff.mp h _)).trans (P.ι.map_zero _ _))
 
 end DCAG.WeakApproximability

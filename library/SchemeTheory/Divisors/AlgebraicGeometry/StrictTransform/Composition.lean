@@ -2,106 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/StrictTransform/Composition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.Divisors.IsoOffCentre
 public import SchemeTheory.Divisors.Iterated
+public import SchemeTheory.Divisors.Quasicoherent
 
 /-!
-# Iterated strict transforms of a module: the comparison
+# Iterated strict transforms of a module
 
-Let `f : X ⟶ S` be a morphism of schemes, let `b : S₁ ⟶ S` and `c : S₂ ⟶ S₁` be a composable
-pair and let `d : T ⟶ S` be identified with `c ≫ b` as an `S`-scheme. Given ideal sheaves `E` on
-`S₁`, `E'` on `S₂` and `E''` on `T`, the strict transform along `c` of the strict transform along
-`b` is compared with the strict transform along `d`, over the identification
-`DCAG.IteratedBaseChange.iso` of the two base changes.
-
-Both quotient maps out of `pr_X^*F` are epimorphisms, and the comparison is the statement that
-they have the same kernel. Each becomes an isomorphism over the open `W` complementary to the
-union of the two exceptional preimages — that part is pure geometry and is unconditional here,
-since the support identity it needs is `DCAG.StrictTransform.iso_preimage_exceptionalPreimage`
-and tag 02OS is now in the repository. The remaining input is that the iterated strict transform
-has no nonzero local sections supported in that union: over the exceptional preimage of the
-*second* blowup this is its defining property
-(`DCAG.StrictTransform.supportedSections_sheaf_eq_zero`), and over the exceptional preimage of
-the *first* one it is `DCAG.StrictTransform.supportedSections_sheaf_blowUp_union_eq_zero`
-(`library/SchemeTheory/Divisors/CompositionBlowUp.lean`). It is carried as the
-hypothesis `hQJ` in this file and discharged there, where tag 080I part (1) is proved
-unconditionally. **It is not an application of [Stacks, Tag 080H] part (2)**; see the
-implementation notes.
+Let `f : X ⟶ S` be a morphism of schemes, let `b : S₁ ⟶ S` and `c : S₂ ⟶ S₁` be a composable pair
+and let `d : T ⟶ S` be identified with `c ≫ b` as an `S`-scheme. Given ideal sheaves `E` on `S₁`,
+`E'` on `S₂` and `E''` on `T`, the strict transform along `c` of the strict transform along `b` is
+compared with the strict transform along `d`. Both are quotients of the pullback of `F`, and they
+agree if the iterated strict transform has no nonzero local sections supported in the union of the
+two exceptional preimages.
 
 ## Main results
 
-* `DCAG.StrictTransform.preimage_exceptionalPreimage_union_blowUp`: for a blowup the union of
-  the two exceptional preimages is the inverse image of `Supp J ∪ Supp (exceptionalIdeal I)`,
-  which is the shape [Stacks, Tag 080H] part (2) speaks in.
-* `DCAG.StrictTransform.exists_sheaf_iso_comp`: the comparison of the two quotients, for an
-  arbitrary iterated base change, from the support identity and the vanishing of supported
-  sections.
-* `DCAG.StrictTransform.exists_baseChange_iso_sheaf_iso_comp`: the same together with the
-  identification of the two base changes and its two projection formulas, in the shape
-  [Stacks, Tag 080I] part (1) states it, for an arbitrary iterated base change.
-* `DCAG.StrictTransform.exists_baseChange_iso_sheaf_iso_comp_blowUp`: **[Stacks, Tag 080I]
-  part (1)** for blowups, with the support identity discharged. The vanishing of supported
-  sections remains as the hypothesis `hQJ`, which
-  `library/SchemeTheory/Divisors/CompositionBlowUp.lean` discharges; the tag
-  sits there.
-
-## Implementation notes
-
-`DCAG.StrictTransform.exists_sheaf_iso_comp` is the fold point for tag 080I part (1). All of
-its inputs except `hQJ` are theorems:
-
-* the identification of the two base changes and its two projection formulas are
-  `DCAG.IteratedBaseChange.iso`, `DCAG.IteratedBaseChange.iso_hom_fst` and
-  `DCAG.IteratedBaseChange.iso_hom_snd`;
-* the support identity `hZ` is `DCAG.StrictTransform.iso_preimage_exceptionalPreimage`, whose
-  blowup form `DCAG.StrictTransform.iso_preimage_exceptionalPreimage_blowUp` is unconditional
-  now that `AlgebraicGeometry.isIso_blowUpToBase_restrict_compl_support` ([Stacks, Tag 02OS]
-  part (1)) is an instance;
-* that each quotient map becomes an isomorphism over `W` is
-  `DCAG.StrictTransform.isIso_restrictFunctor_map_π` transported by
-  `AlgebraicGeometry.Scheme.Modules.isIso_restrictFunctor_map_pullback_map` and
-  `AlgebraicGeometry.Scheme.Modules.isIso_restrictFunctor_map_of_le`;
-* monomorphy of the unit on the pulled-back strict transform for `E''` is
-  `AlgebraicGeometry.Scheme.Modules.supportedSections_eq_zero_of_pullback`, applicable because
-  the comparison of base changes is an isomorphism hence an open immersion;
-* and the kernel comparison is `DCAG.Abelian.isoOfEpiSameKernel` fed by
-  `AlgebraicGeometry.Scheme.Modules.comp_eq_zero_iff_restrictFunctor_map_eq_zero` at `W`.
-
-`hQJ` is the remaining input. In the blowup shape it reads: the strict transform along the second
-blowup of the strict transform along the first has no nonzero local sections supported in the
-inverse image of `Supp J ∪ Supp (exceptionalIdeal I)`. It resembles [Stacks, Tag 080H]
-part (2) for the morphism `pr_{S₁} : X ×_S S₁ ⟶ S₁`, the centre `J` and the effective Cartier
-divisor `AlgebraicGeometry.exceptionalIdeal I` (an effective Cartier divisor by
-`DCAG.Blowup.isEffectiveCartierDivisor_exceptionalIdeal`), but it is not an application of it.
-080H part (2) is `DCAG.StrictTransform.exists_baseChange_iso_sheaf_iso_mul`
-(`library/SchemeTheory/Divisors/DifferentCentres.lean`); it concludes an
-existential with a `Nonempty`
-isomorphism where `hQJ` is a vanishing statement, and its own statement *takes* the isomorphism
-of blowups as a hypothesis, so that route would need 080H part (1) as well. Instead `hQJ`
-follows from 02OS(1), `supportedSectionsSubmodule_union_eq`, and the defining properties of the
-two strict transforms, as `supportedSections_sheaf_blowUp_union_eq_zero`
-(`library/SchemeTheory/Divisors/CompositionBlowUp.lean`), and 080I part (1) does
-not depend on 080H: it is proved unconditionally and tagged in `CompositionBlowUp.lean`.
-
-The statements are given for an arbitrary module `F`, with no quasi-coherence hypothesis, which
-is more general than the tag: `DCAG.StrictTransform.sheaf` is a cokernel and needs none. Where
-`F` is quasi-coherent so is every strict transform occurring here, by the instances
-`DCAG.StrictTransform.isQuasicoherent_sheaf` and
-`DCAG.StrictTransform.quasiCompact_ι_compl_support_exceptionalIdeal`.
-
-Two spelling facts. The comparison is stated three times — flat,
-then with the `let`-bindings the tag uses, then for blowups — because the kernel cannot check the
-`let`-shaped statement directly against the flat one *at the concrete blowup morphisms*: doing so
-is a `(kernel) deterministic timeout`, which no option reaches. Stating the `let`-shaped form for
-an arbitrary `b`, `c`, `d` and applying it is free. And the open `W` over which both quotient maps
-become isomorphisms is written `DCAG.IteratedBaseChange.iso … ⁻¹ᵁ exceptionalComplement f d E''`
-using the *open* `DCAG.StrictTransform.exceptionalComplement`, not as the complement of the
-closed `DCAG.StrictTransform.exceptionalPreimage`; the latter needs a `compl_compl` rewrite
-under a binder that does not fire with `rw`.
+* `DCAG.StrictTransform.preimage_exceptionalPreimage_union_blowUp`
+* `DCAG.StrictTransform.exists_sheaf_iso_comp`
+* `DCAG.StrictTransform.exists_baseChange_iso_sheaf_iso_comp`
+* `DCAG.StrictTransform.exists_baseChange_iso_sheaf_iso_comp_blowUp`
 
 ## References
 
@@ -124,10 +48,10 @@ open AlgebraicGeometry.Scheme.Modules hiding pullback
 
 variable {X S S₁ S₂ T : Scheme.{u}}
 
-/-- For a blowup of `S` in `I` followed by a blowup of the blowup in `J`, the union of the
-inverse image of the first exceptional preimage and the second exceptional preimage is the
-inverse image of `Supp J ∪ Supp (exceptionalIdeal I)` under the structure morphism of the
-iterated base change. The right-hand side is the shape [Stacks, Tag 080H] part (2) speaks in. -/
+/-- For a blowup of `S` in `I` followed by a blowup of the blowup in `J`, the union of the inverse
+image of the first exceptional preimage and the second exceptional preimage is the inverse image of
+`Supp J ∪ Supp (exceptionalIdeal I)` under the structure morphism of the iterated base change
+([Stacks, Tag 080H (2)]). -/
 public lemma preimage_exceptionalPreimage_union_blowUp (f : X ⟶ S) (I : S.IdealSheafData)
     (J : (AlgebraicGeometry.blowUp I).IdealSheafData) :
     (pullback.fst (pullback.snd f (AlgebraicGeometry.blowUpToBase I))
@@ -147,8 +71,8 @@ public lemma preimage_exceptionalPreimage_union_blowUp (f : X ⟶ S) (I : S.Idea
       (pullback.snd (pullback.snd f (AlgebraicGeometry.blowUpToBase I))
           (AlgebraicGeometry.blowUpToBase J) ≫
         AlgebraicGeometry.blowUpToBase J).base ⁻¹' J.supportSet := by
-    rw [hpre, ← supportSet_exceptionalIdeal J]
-    rfl
+    rw [hpre]
+    exact congrArg (_ ⁻¹' ·) (supportSet_exceptionalIdeal J)
   have h2 : (pullback.fst (pullback.snd f (AlgebraicGeometry.blowUpToBase I))
           (AlgebraicGeometry.blowUpToBase J)).base ⁻¹'
         exceptionalPreimage f (AlgebraicGeometry.blowUpToBase I)
@@ -164,17 +88,44 @@ public lemma preimage_exceptionalPreimage_union_blowUp (f : X ⟶ S) (I : S.Idea
         (g := AlgebraicGeometry.blowUpToBase J)]
   rw [h1, h2, ← Set.preimage_union, Set.union_comm]
 
-/-- **The comparison of iterated strict transforms of a module.** Base changing `f` along `b` and
-then along `c` is base changing it along `d` (`DCAG.IteratedBaseChange.iso`); under that
-identification the strict transform along `c` of the strict transform along `b` is the strict
-transform along `d`, compatibly with the quotient maps.
+/-- Two epimorphisms out of a module which are isomorphisms over an open `W`, onto modules without
+nonzero sections supported off `W`, differ by an isomorphism. -/
+private lemma exists_iso_of_isIso_restrictFunctor_map (W : X.Opens) {A B C : X.Modules}
+    (r : A ⟶ B) (q : A ⟶ C) [Epi r] [Epi q] (hr : IsIso ((restrictFunctor W.ι).map r))
+    (hq : IsIso ((restrictFunctor W.ι).map q)) (hB : Mono ((restrictAdjunction W.ι).unit.app B))
+    (hC : Mono ((restrictAdjunction W.ι).unit.app C)) : ∃ a : B ≅ C, r ≫ a.hom = q := by
+  have hkey {A' : X.Modules} (a : A' ⟶ A) : a ≫ r = 0 ↔ a ≫ q = 0 :=
+    (comp_eq_zero_iff_restrictFunctor_map_eq_zero W r a).trans
+      (comp_eq_zero_iff_restrictFunctor_map_eq_zero W q a).symm
+  exact ⟨DCAG.Abelian.isoOfEpiSameKernel r q hkey,
+    DCAG.Abelian.isoOfEpiSameKernel_fac r q hkey⟩
 
-The two inputs are `hZ`, that the inverse image of the exceptional preimage for `E''` is the
-union of the inverse image of the exceptional preimage for `E` and the exceptional preimage for
-`E'` — which is `DCAG.StrictTransform.iso_preimage_exceptionalPreimage` — and `hQJ`, that the
-iterated strict transform has no nonzero local sections supported in that union. For blowups
-`hQJ` is `DCAG.StrictTransform.supportedSections_sheaf_blowUp_union_eq_zero`, **not** an
-application of [Stacks, Tag 080H] part (2); see the implementation notes of this file. -/
+/-- The quotient map from the pullback of `F` to the iterated strict transform is an isomorphism
+over every open which misses both exceptional preimages. -/
+private lemma isIso_restrictFunctor_map_comp_π (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁)
+    (E : S₁.IdealSheafData) (E' : S₂.IdealSheafData) (F : X.Modules)
+    {A : (baseChange (pullback.snd f b) c).Modules}
+    (t : A ≅ (Scheme.Modules.pullback (pullback.fst (pullback.snd f b) c)).obj
+      ((Scheme.Modules.pullback (pullback.fst f b)).obj F))
+    (W : (baseChange (pullback.snd f b) c).Opens)
+    (hWI : W ≤ pullback.fst (pullback.snd f b) c ⁻¹ᵁ exceptionalComplement f b E)
+    (hWJ : W ≤ exceptionalComplement (pullback.snd f b) c E') :
+    IsIso ((restrictFunctor W.ι).map (t.hom ≫
+      (Scheme.Modules.pullback (pullback.fst (pullback.snd f b) c)).map (π f b E F) ≫
+        π (pullback.snd f b) c E' (sheaf f b E F))) := by
+  have := isIso_restrictFunctor_map_π f b E F
+  have := isIso_restrictFunctor_map_π (pullback.snd f b) c E' (sheaf f b E F)
+  have := isIso_restrictFunctor_map_pullback_map (pullback.fst (pullback.snd f b) c)
+    (exceptionalComplement f b E) (π f b E F)
+  have := isIso_restrictFunctor_map_of_le hWI
+    ((Scheme.Modules.pullback (pullback.fst (pullback.snd f b) c)).map (π f b E F))
+  have := isIso_restrictFunctor_map_of_le hWJ (π (pullback.snd f b) c E' (sheaf f b E F))
+  rw [Functor.map_comp, Functor.map_comp]
+  infer_instance
+
+/-- Under the identification of the base change of `f` along `b` and then along `c` with its base
+change along `d`, the strict transform along `c` of the strict transform along `b` of a module is
+its strict transform along `d`, compatibly with the quotient maps. -/
 public lemma exists_sheaf_iso_comp (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁) (d : T ⟶ S)
     (e : Over.mk (c ≫ b) ≅ Over.mk d) (E : S₁.IdealSheafData) (E' : S₂.IdealSheafData)
     (E'' : T.IdealSheafData) (F : X.Modules)
@@ -199,79 +150,26 @@ public lemma exists_sheaf_iso_comp (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ 
               (pullback.fst f b)).symm.app F)).hom ≫
           (Scheme.Modules.pullback (pullback.fst (pullback.snd f b) c)).map
             (π f b E F) ≫ π (pullback.snd f b) c E' (sheaf f b E F) := by
-  set f₁ := pullback.snd f b with hf₁
-  set g := DCAG.IteratedBaseChange.iso f b c d e with hgdef
-  set pI := pullback.fst f b with hpI
-  set pJ := pullback.fst f₁ c with hpJ
-  set pK := pullback.fst f d with hpK
-  set QI := sheaf f b E F with hQI
-  set QJ := sheaf f₁ c E' QI with hQJd
-  set QK := sheaf f d E'' F with hQK
-  set qI := π f b E F with hqI
-  set qJ := π f₁ c E' QI with hqJ
-  set qK := π f d E'' F with hqK
-  set VI := exceptionalComplement f b E with hVI
-  set VJ := exceptionalComplement f₁ c E' with hVJ
-  set VK := exceptionalComplement f d E'' with hVK
-  set W := g.hom ⁻¹ᵁ VK with hW
-  have hWcompl : (W : Set (baseChange f₁ c)) =
-      (g.hom.base ⁻¹' exceptionalPreimage f d E'')ᶜ := by
-    rw [hW]
+  let g := (DCAG.IteratedBaseChange.iso f b c d e).hom
+  let W := g ⁻¹ᵁ exceptionalComplement f d E''
+  have hWc : (W : Set (baseChange (pullback.snd f b) c))ᶜ =
+      g.base ⁻¹' exceptionalPreimage f d E'' := by
     ext x
-    simp [hVK, exceptionalPreimage]
-  set t : (Scheme.Modules.pullback g.hom).obj ((Scheme.Modules.pullback pK).obj F) ≅
-      (Scheme.Modules.pullback pJ).obj ((Scheme.Modules.pullback pI).obj F) :=
-    ((Scheme.Modules.pullbackComp g.hom pK).app F) ≪≫
-      ((Scheme.Modules.pullbackCongr (DCAG.IteratedBaseChange.iso_hom_fst f b c d e)).app F) ≪≫
-      ((Scheme.Modules.pullbackComp pJ pI).symm.app F) with ht
-  set r := (Scheme.Modules.pullback g.hom).map qK with hr
-  set q := t.hom ≫ (Scheme.Modules.pullback pJ).map qI ≫ qJ with hq
-  change ∃ a : (Scheme.Modules.pullback g.hom).obj QK ≅ QJ, r ≫ a.hom = q
-  have hWU : ∀ x ∈ W, x ∉ g.hom.base ⁻¹' exceptionalPreimage f d E'' := fun x hx => by
-    rw [← Set.mem_compl_iff, ← hWcompl]; exact hx
-  have hWI : W ≤ pJ ⁻¹ᵁ VI := fun x hx hi => hWU x hx (hZ ▸ Or.inl hi)
-  have hWJ : W ≤ VJ := fun x hx hi => hWU x hx (hZ ▸ Or.inr hi)
-  have : IsIso ((restrictFunctor VI.ι).map qI) := isIso_restrictFunctor_map_π f b E F
-  have : IsIso ((restrictFunctor VJ.ι).map qJ) := isIso_restrictFunctor_map_π f₁ c E' QI
-  have : IsIso ((restrictFunctor VK.ι).map qK) := isIso_restrictFunctor_map_π f d E'' F
-  have : IsIso ((restrictFunctor W.ι).map r) :=
-    isIso_restrictFunctor_map_pullback_map g.hom VK qK
-  have : IsIso ((restrictFunctor (pJ ⁻¹ᵁ VI).ι).map ((Scheme.Modules.pullback pJ).map qI)) :=
-    isIso_restrictFunctor_map_pullback_map pJ VI qI
-  have : IsIso ((restrictFunctor W.ι).map ((Scheme.Modules.pullback pJ).map qI)) :=
-    isIso_restrictFunctor_map_of_le hWI _
-  have : IsIso ((restrictFunctor W.ι).map qJ) := isIso_restrictFunctor_map_of_le hWJ qJ
-  have : IsIso ((restrictFunctor W.ι).map q) := by
-    rw [hq, Functor.map_comp, Functor.map_comp]
-    infer_instance
-  have hWc : ((W : Set (baseChange f₁ c)))ᶜ = g.hom.base ⁻¹' exceptionalPreimage f d E'' := by
-    rw [hWcompl, compl_compl]
-  have : IsOpenImmersion g.hom := inferInstance
-  have : Mono ((restrictAdjunction W.ι).unit.app ((Scheme.Modules.pullback g.hom).obj QK)) :=
-    mono_unit_app_of_supportedSections_eq_zero W _ (hWc ▸ supportedSections_eq_zero_of_pullback
-      g.hom (exceptionalPreimage f d E'') QK (supportedSections_sheaf_eq_zero f d E'' F))
-  have : Mono ((restrictAdjunction W.ι).unit.app QJ) :=
-    mono_unit_app_of_supportedSections_eq_zero W _ (hWc ▸ hZ ▸ hQJ)
-  have : Epi r := by rw [hr]; infer_instance
-  have : Epi q := by rw [hq]; infer_instance
-  have hkey : ∀ {A : (baseChange f₁ c).Modules}
-      (a : A ⟶ (Scheme.Modules.pullback g.hom).obj ((Scheme.Modules.pullback pK).obj F)),
-      a ≫ r = 0 ↔ a ≫ q = 0 := fun a =>
-    (comp_eq_zero_iff_restrictFunctor_map_eq_zero W r a).trans
-      (comp_eq_zero_iff_restrictFunctor_map_eq_zero W q a).symm
-  exact ⟨DCAG.Abelian.isoOfEpiSameKernel r q hkey,
-    DCAG.Abelian.isoOfEpiSameKernel_fac r q hkey⟩
+    simp [W, exceptionalPreimage]
+  have hW {x} (hx : x ∈ W) : x ∉ g.base ⁻¹' exceptionalPreimage f d E'' := fun h => hWc.ge h hx
+  have := isIso_restrictFunctor_map_π f d E'' F
+  exact exists_iso_of_isIso_restrictFunctor_map W _ _
+    (isIso_restrictFunctor_map_pullback_map g (exceptionalComplement f d E'') (π f d E'' F))
+    (isIso_restrictFunctor_map_comp_π f b c E E' F _ W (fun x hx h => hW hx (hZ ▸ Or.inl h))
+      fun x hx h => hW hx (hZ ▸ Or.inr h))
+    (mono_unit_app_of_supportedSections_eq_zero W _ (hWc ▸ supportedSections_eq_zero_of_pullback
+      g (exceptionalPreimage f d E'') _ (supportedSections_sheaf_eq_zero f d E'' F)))
+    (mono_unit_app_of_supportedSections_eq_zero W _ (hWc ▸ hZ ▸ hQJ))
 
-/-- **The comparison of iterated strict transforms, in the shape [Stacks, Tag 080I] part (1)
-states it**, for an arbitrary iterated base change: the identification `g` of the two base
-changes, its two projection formulas, and the induced isomorphism of module sheaves commuting
-with the quotient maps.
-
-This is `DCAG.StrictTransform.exists_sheaf_iso_comp` packaged with
-`DCAG.IteratedBaseChange.iso_hom_fst` and `DCAG.IteratedBaseChange.iso_hom_snd`. It is stated
-for arbitrary `b`, `c`, `d` rather than only for blowups because the kernel cannot check this
-`let`-shaped statement against the flat one at the concrete blowup morphisms; see the
-implementation notes of this file. -/
+/-- There are an isomorphism `g` of the iterated base change with the base change along `d`,
+compatible with both projections, and an isomorphism along `g` of the iterated strict transform of a
+module with its strict transform along `d`, compatible with the quotient maps ([Stacks, Tag 080I
+(1)]). -/
 public lemma exists_baseChange_iso_sheaf_iso_comp (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁)
     (d : T ⟶ S) (e : Over.mk (c ≫ b) ≅ Over.mk d) (E : S₁.IdealSheafData)
     (E' : S₂.IdealSheafData) (E'' : T.IdealSheafData) (F : X.Modules)
@@ -310,27 +208,10 @@ public lemma exists_baseChange_iso_sheaf_iso_comp (f : X ⟶ S) (b : S₁ ⟶ S)
     DCAG.IteratedBaseChange.iso_hom_snd f b c d e,
     exists_sheaf_iso_comp f b c d e E E' E'' F hZ hQJ⟩
 
-/-- **[Stacks, Tag 080I] part (1)**, in the shape that tag states it: for `b` the blowup of `S`
-in `I`, `c` the blowup of the blowup in `J`, and `d` the blowup of `S` in a third centre `K`
-whose support is `Supp I ∪ b(Supp J)`, the iterated strict transform of `F` agrees with the
-strict transform in the composite centre, compatibly with both projections and with the quotient
-maps.
-
-The support identity is discharged — it is
-`DCAG.StrictTransform.iso_preimage_exceptionalPreimage_blowUp`, unconditional now that
-[Stacks, Tag 02OS] part (1) is the instance
-`AlgebraicGeometry.isIso_blowUpToBase_restrict_compl_support`. The hypothesis `hQJ` that remains
-is `DCAG.StrictTransform.supportedSections_sheaf_blowUp_union_eq_zero`, which discharges it, so
-tag 080I part (1) is proved unconditionally as
-`DCAG.StrictTransform.strictTransformSheaf_comp_blowUp`
-(`library/SchemeTheory/Divisors/CompositionBlowUp.lean`). Because `hQJ` is a
-hypothesis *here* rather than a theorem, **no `@[stacks 080I]` attribute is attached to this
-declaration**: the tag asserts the comparison unconditionally and sits on the theorem in that
-file. `hQJ` is **not** an application of [Stacks, Tag 080H] part (2): the two propositions have
-different shapes
-(080H part (2) concludes an existential with an isomorphism, `hQJ` is a vanishing statement), and
-080H part (2)'s own statement takes the isomorphism of blowups as a hypothesis. See the
-implementation notes of this file. -/
+/-- For `b` the blowup of `S` in `I`, `c` the blowup of the blowup in `J`, and `d` the blowup of `S`
+in a third centre `K` whose support is `Supp I ∪ b(Supp J)`, the iterated strict transform of `F`
+agrees with the strict transform in the composite centre, compatibly with both projections and with
+the quotient maps ([Stacks, Tag 080I (1)]). -/
 public lemma exists_baseChange_iso_sheaf_iso_comp_blowUp (f : X ⟶ S) (I K : S.IdealSheafData)
     (J : (AlgebraicGeometry.blowUp I).IdealSheafData)
     (hK : K.supportSet = I.supportSet ∪

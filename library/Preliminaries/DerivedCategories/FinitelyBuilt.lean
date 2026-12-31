@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategoryCone
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
 public import Preliminaries.DerivedCategories.Triangulated.TStructureFinitelyBuilt
 

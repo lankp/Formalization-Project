@@ -12,7 +12,7 @@ import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Schemes
 import SchemeTheory.Divisors.EffectiveCartierComplement
 import SchemeTheory.Divisors.ExceptionalCartier
 import SchemeTheory.Divisors.IsomorphismOffCenter.Basic
-import SchemeTheory.Divisors.LocallyPrincipalComplementAffine
+import SchemeTheory.Divisors.LocallyPrincipalAffineComplement
 import SchemeTheory.Divisors.ReesAlgebra.Projective
 import SchemeTheory.Divisors.ReesAlgebra.Proper
 import SchemeTheory.MorphismsOfSchemes.Closure.SchemeTheoreticallyDense

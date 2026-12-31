@@ -6,8 +6,7 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpaceYoneda
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Invariance
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Locus
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.EtaleCharts
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FinitePresentation
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Points.Residual
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.BoundedCoherent.Coherent
@@ -148,19 +147,9 @@ locus of a flat morphism locally of finite presentation commutes with base chang
 Stacks 0E19). -/
 theorem isGorensteinHom_of_isPullback (sq : IsPullback q f' f g) (hX : IsNoetherianSpace X)
     (hf : IsProperHom f) (hG : IsGorensteinHom f) : IsGorensteinHom f' := by
-  have hflat : IsFlat B S hS f.hom := (isFlat_iff_forall_isFlatAt B S hS f.hom).2 fun y ↦ (hG y).1
-  have hlfp : IsLocallyOfFinitePresentation B S hS f.hom :=
+  exact isGorenstein_of_isPullback B S hS f g (AlgebraicSpaces.isPullback_hom B S hS sq)
     (isFinitePresentation_of_isFiniteType B S hS Y.2 X.2 f.hom hX.2.2 hf.2.1
-      (isQuasiSeparated_of_isSeparated B S hS hf.1)).1
-  have sq' := AlgebraicSpaces.isPullback_hom B S hS sq
-  have hcomm : sq'.isoPullback.hom ≫ pullback.snd f.hom g.hom = f'.hom ≫ (Iso.refl _).hom := by
-    rw [IsPullback.isoPullback_hom_snd, Iso.refl_hom, Category.comp_id]
-  intro p
-  refine (isGorensteinAt_iso_iff B S hS sq'.isoPullback (Iso.refl _) _ _ hcomm p).2 ?_
-  have h := Set.ext_iff.1 (isGorensteinAt_pullback_locus B S hS f g hflat hlfp)
-    (pointsMap B S hS _ sq'.isoPullback.hom p)
-  rw [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_ofPred_eq] at h
-  exact h.2 (hG _)
+      (isQuasiSeparated_of_isSeparated B S hS hf.1)).1 hG
 
 /-- **Base change of an elliptic fibration**: if `f : Y ⟶ X` is an elliptic fibration and
 `g : T ⟶ X` is a morphism from a Noetherian algebraic space, then the base change of `f` along

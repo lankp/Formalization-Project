@@ -13,6 +13,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.PullPush.Basic
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.PullPush.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardShift
+public import Preliminaries.Categories.Adjunction.CounitMatesComposition
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Bridge.Basic
 public import TriangulatedCategories.Mates.Restrict
 
@@ -158,9 +159,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 theorem isQcqsHom {X Y : Sp B S hS} (f : X ⟶ Y) : Duality.IsQcqsHom f.hom :=
   ⟨X.property.isQuasiCompactSpace, X.property.isQuasiSeparatedSpace,
     Y.property.isQuasiSeparatedSpace,
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.obj.2
+    isQuasiCompact_of_isQuasiCompactSpace B S hS Y.obj.2
       Y.property.isQuasiSeparatedSpace X.property.isQuasiCompactSpace f.hom.hom,
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.obj.2
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS X.obj.2
       X.property.isQuasiSeparatedSpace f.hom.hom⟩
 
 /-! ### The adjoint pair of pseudofunctors on `D_qc` -/
@@ -272,8 +273,8 @@ theorem dqcPullPushData_pushComp_hom_app_hom {X Y Z : Sp B S hS} (f : X ⟶ Y) (
     (E : (Dqc X.obj).FullSubcategory) :
     ((dqcPullPushData.pushComp f g).hom.app E).hom =
       (canonicalPushComp f.hom g.hom).hom.app E.obj :=
-  congrArg (fun c : pushSp (f ≫ g) ≅ pushSp f ⋙ pushSp g ↦ (c.hom.app E).hom)
-    (pushCompQc_eq_pushIso f g)
+  (congrArg (fun c : pushSp (f ≫ g) ≅ pushSp f ⋙ pushSp g ↦ (c.hom.app E).hom)
+    (pushCompQc_eq_pushIso f g)).trans (dqcRestriction.pushIso_hom_app_hom _ E)
 
 /-- Lemma 2.13, Lipman (3.6.2): the composition isomorphisms `d_{f,g}` of `(-)^*` and `c_{f,g}`
 of `(-)_*` are conjugate with respect to `L(f ≫ g)^* ⊣ R(f ≫ g)_*` and the composite
@@ -295,7 +296,7 @@ variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
 /-- Lemma 2.13, `Δ`: `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` is a triangulated functor (Stacks 06YY, AxiomMath's
 `isTriangulated_smallEtaleDerivedModulePullback`), for the commutation with shifts it carries as
-a total left derived functor (`commShift_smallEtaleDerivedModulePullback`). -/
+a total left derived functor (`instCommShiftSmallEtaleDerivedModulePullback`). -/
 theorem delta_pull : (pull f).IsTriangulated :=
   isTriangulated_smallEtaleDerivedModulePullback B S hS f
 

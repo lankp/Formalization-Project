@@ -2,65 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RelationSheafSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Preliminaries.ModulesOnSites.Sheaf.FlatRelationSheaves
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackRelationSheaf
 public import Preliminaries.SitesAndSheaves.Topos.TypeSheafSections
 
-/-! # The sections of the sheaf of relations are the relation data
+/-!
+# The sections of the sheaf of relations
 
-Let `(C, J, O)` be a ringed site and `F` a sheaf of `O`-modules.  There are two descriptions of
-an `n`-term relation `∑ᵢ aᵢ • sᵢ = 0` among sections of `F` in the tree:
-
-* a *concrete* one, `DCAG.SheafOfModules.RelationData O F U n`, a structure carrying `n`
-  sections of the structure sheaf, `n` sections of `F` and the vanishing of the contraction,
-  assembled into the presheaf of sets `DCAG.SheafOfModules.relationPresheaf O F n`;
-* a *limit-theoretic* one, `DCAG.Sheaves.RelationSheaf.relationSheaf`, the equalizer of the
-  contraction morphism `∑ᵢ aᵢ • sᵢ` of generalized elements and the zero morphism out of the
-  sheaf of sets `Oⁿ ⨯ Fⁿ`.
-
-The first is what the local equational criterion for flatness is stated against; the second is
-what an exact inverse image carries to the corresponding object for the inverse-image sheaf of
-rings and module.  This file identifies them: the sections of the sheaf of relations over `X`
-are the relation data over `X`, naturally in `X`.
+Let `F` be a sheaf of modules on a ringed site.
 
 ## Main definitions
 
-* `DCAG.Sheaves.RelationSheaf.ambientMk`: the section of `Oⁿ ⨯ Fⁿ` with prescribed
-  coefficients and elements.
-* `DCAG.Sheaves.RelationSheaf.relationSheafSectionsEquiv`: the bijection between the sections
-  over `X` of the sheaf of `n`-term relations and the `n`-term relation data over `X`.
-* `DCAG.Sheaves.RelationSheaf.relationSheafIso`: the same bijection as an isomorphism of
-  presheaves of types.
-
-## Implementation notes
-
-**The scalar actions on the two sides are the same instance, not merely isomorphic.**  The
-`relation` field of `DCAG.SheafOfModules.RelationData` uses the `Module` structure on
-`F.val.obj X` over `(DCAG.commRingSheafToRingSheaf O).obj.obj X`, while
-`DCAG.Sheaves.RelationSheaf.relationContract` is evaluated through
-`CategoryTheory.Sheaf.moduleSectionsModule`.  The latter is defined as `inferInstanceAs` of the
-former, so the two contraction statements are literally the same proposition and no bridging
-lemma appears below; this was checked before anything here was written.
-
-**The element calculus is used rather than the subtype description alone.**  Sections of the
-equalizer are described by `DCAG.Sheaves.TypeSheaf.equalizerSectionsEquiv` as a subtype of the
-sections of `Oⁿ ⨯ Fⁿ`, which is not yet a pair of families: that last step is the finite-product
-element calculus `CategoryTheory.Functor.prodObjMk` and `piObjMk`, which applies because the
-sections functor preserves finite products.  `DCAG.Sheaves.RelationSheaf.ambientMk` packages
-the composite, and `ambient_ext` is the extensionality principle it comes with.
-
-**Naturality is proved through `CategoryTheory.Sheaf.sectionsRestrict`.**  Restriction of
-sections is a natural transformation between sections functors, so
-`CategoryTheory.Functor.natTrans_app_map_apply` turns the naturality of the coefficient and
-element projections into the two pointwise restriction statements, which is exactly the shape
-`DCAG.SheafOfModules.relationRestrict` is defined at.
-
-**No tag is placed in this file.**  Nothing here is a statement of the Stacks project: it is a
-comparison of two of the library's own presentations of the same first-order condition.
+* `DCAG.Sheaves.RelationSheaf.relationSheafSectionsEquiv`: the sections over `U` of the sheaf of
+  relations are the relations between `n` sections of `F` over `U`.
+* `DCAG.Sheaves.RelationSheaf.relationSheafIso`: this bijection as an isomorphism of presheaves.
 
 ## References
 
@@ -84,10 +45,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})]
   (R : Sheaf J RingCat.{w}) (M : SheafOfModules.{w} R) (n : ℕ) (X : Cᵒᵖ)
 
-/-- The section of `Rⁿ ⨯ Mⁿ` over `X` with prescribed coefficients and elements.  The sections
-functor preserves finite products, so this is a bijection onto the sections of the product; the
-two halves of the bijection are `map_relationCoeff_ambientMk` and `map_relationElt_ambientMk`
-together with `ambient_ext`. -/
+/-- The section of `Rⁿ ⨯ Mⁿ` over `X` with prescribed coefficients and elements. -/
 def ambientMk (a : Fin n → (sectionsFunctor J X).obj (ringSheaf R))
     (s : Fin n → (sectionsFunctor J X).obj (moduleSheaf R M)) :
     (sectionsFunctor J X).obj (relationAmbient R M n) :=
@@ -143,9 +101,8 @@ lemma map_relationContract_ambientMk (a : Fin n → (sectionsFunctor J X).obj (r
   exact Finset.sum_congr rfl fun i _ => by
     rw [map_relationCoeff_ambientMk, map_relationElt_ambientMk]
 
-/-- The coefficients and the elements of a section of the sheaf of `n`-term relations do satisfy
-the relation.  This is the equalizer condition, read through `sections_relationContract` and the
-vanishing of the zero generalized element on sections. -/
+/-- The coefficients and the elements of a section of the sheaf of `n`-term relations do satisfy the
+relation. -/
 lemma sum_smul_relationIota_eq_zero (y : (relationSheaf R M n).obj.obj X) :
     ∑ i : Fin n, (sectionsFunctor J X).map (relationCoeff R M n i)
           ((relationIota R M n).hom.app X y) •
@@ -185,15 +142,6 @@ lemma map_relationElt_obj_map {X Y : Cᵒᵖ} (g : X ⟶ Y) (i : Fin n)
   (natTrans_app_map_apply (P := sectionsFunctor J X) (Q := sectionsFunctor J Y)
     (sectionsRestrict g) (relationElt R M n i) p).symm
 
-/-- The underlying section of `Rⁿ ⨯ Mⁿ` of the restriction of a section of the sheaf of
-relations is the restriction of its underlying section.  This is the naturality of
-`relationIota`. -/
-lemma relationIota_app_obj_map {X Y : Cᵒᵖ} (g : X ⟶ Y) (y : (relationSheaf R M n).obj.obj X) :
-    (relationIota R M n).hom.app Y ((relationSheaf R M n).obj.map g y) =
-      (relationAmbient R M n).obj.map g ((relationIota R M n).hom.app X y) :=
-  DCAG.Sheaves.TypeSheaf.equalizerSectionsEquiv_naturality
-    (relationContract R M n) 0 X g y
-
 end Restriction
 
 /-! ### The sections of the sheaf of relations -/
@@ -225,10 +173,8 @@ def relationSheafSectionsEquiv (O : Sheaf J CommRingCat.{w})
         (map_relationContract_ambientMk (DCAG.commRingSheafToRingSheaf O) F n X
             p.coeffs p.elts).trans
           (p.relation.trans (sectionsFunctor_map_hom_moduleZero X _).symm)⟩
-  left_inv y :=
-    (Equiv.symm_apply_eq _).2 (Subtype.ext
-      (ambientMk_map_relationCoeff_map_relationElt
-        (DCAG.commRingSheafToRingSheaf O) F n X
+  left_inv y := (Equiv.symm_apply_eq _).2 (Subtype.ext
+      (ambientMk_map_relationCoeff_map_relationElt (DCAG.commRingSheafToRingSheaf O) F n X
         ((relationIota (DCAG.commRingSheafToRingSheaf O) F n).hom.app X y)))
   right_inv p := by
     refine DCAG.SheafOfModules.RelationData.ext (funext fun i => ?_) (funext fun i => ?_)
@@ -266,9 +212,8 @@ lemma relationSheafSectionsEquiv_elts (X : Cᵒᵖ)
         ((relationIota (DCAG.commRingSheafToRingSheaf O) F n).hom.app X y) :=
   rfl
 
-/-- The identification of the sections of the sheaf of `n`-term relations with the `n`-term
-relations is natural in the object: an isomorphism of presheaves of types between the sheaf of
-`n`-term relations and `DCAG.SheafOfModules.relationPresheaf`. -/
+/-- The sheaf of relations between `n` sections of `F` is isomorphic to the presheaf of the
+relations over each object. -/
 def relationSheafIso :
     (DCAG.Sheaves.RelationSheaf.relationSheaf
         (DCAG.commRingSheafToRingSheaf O) F n).obj ≅
@@ -283,11 +228,13 @@ def relationSheafIso :
     refine DCAG.SheafOfModules.RelationData.ext (funext fun i => ?_) (funext fun i => ?_)
     · refine (congrArg (fun z => (sectionsFunctor J Y).map
           (relationCoeff (DCAG.commRingSheafToRingSheaf O) F n i) z)
-        (relationIota_app_obj_map (DCAG.commRingSheafToRingSheaf O) F n g y)).trans ?_
+        (NatTrans.naturality_apply (relationIota (DCAG.commRingSheafToRingSheaf O) F n).hom
+          g y)).trans ?_
       exact map_relationCoeff_obj_map (DCAG.commRingSheafToRingSheaf O) F n g i _
     · refine (congrArg (fun z => (sectionsFunctor J Y).map
           (relationElt (DCAG.commRingSheafToRingSheaf O) F n i) z)
-        (relationIota_app_obj_map (DCAG.commRingSheafToRingSheaf O) F n g y)).trans ?_
+        (NatTrans.naturality_apply (relationIota (DCAG.commRingSheafToRingSheaf O) F n).hom
+          g y)).trans ?_
       exact map_relationElt_obj_map (DCAG.commRingSheafToRingSheaf O) F n g i _)
 
 end Comparison

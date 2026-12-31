@@ -2,54 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/QuasicoherentBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import Mathlib.RingTheory.LocalProperties.Exactness
-public import Mathlib.RingTheory.Localization.BaseChange
 
 /-!
-# Base change for quasi-coherent modules on nested affine opens
+# Sections of a quasi-coherent module on nested affine opens
 
-Let `X` be a scheme, let `M` be a quasi-coherent `𝒪_X`-module and let `U ≤ U'` be affine opens
-of `X`. This file proves that the restriction map on sections `Γ(M, U') → Γ(M, U)` exhibits
-`Γ(M, U)` as the base change of `Γ(M, U')` along the restriction map of rings
-`Γ(X, U') → Γ(X, U)`, i.e. that `Γ(M, U) = Γ(M, U') ⊗_{Γ(X, U')} Γ(X, U)`.
+Let `M` be a quasi-coherent module on a scheme `X` and let `U ≤ U'` be affine opens.  Then
+`Γ(M, U) = Γ(M, U') ⊗_{Γ(X, U')} Γ(X, U)`.
 
 ## Main definitions
 
-* `moduleOfLE` and `algebraOfLE` record the module and algebra structures on sections obtained
-  by restricting scalars along a restriction map of the structure sheaf, and `restrictₗ` is the
-  restriction map on sections of `M` as a linear map for these structures.
+* `algebraOfLE`, `moduleOfLE`: the ring `Γ(X, U)` and the group `Γ(M, U)` over `Γ(X, V)`, for
+  `U ≤ V`.  They are no instances, since `U ≤ V` cannot be read off from the types.
+* `restrictₗ`: the restriction map `Γ(M, V) → Γ(M, U)` as a linear map over `Γ(X, V)`.
 
 ## Main results
 
-* `isLocalizedModule_restrictₗ`: for `U` an affine open and `a : Γ(X, U)`, the sections of a
-  quasi-coherent `M` over `X.basicOpen a` are the localization of `Γ(M, U)` away from `a`.
-* `isBaseChange_of_span`: being a base change is local on the base; this is the purely
-  algebraic local-to-global step.
-* `isBaseChange_restrictₗ`: the main result, as described above.
-
-## Implementation notes
-
-For `U ≤ V` the ring `Γ(X, U)` is not an algebra over `Γ(X, V)` by instance search (the
-relation `U ≤ V` is not recoverable from the types), so the relevant `Algebra`, `Module` and
-`IsScalarTower` instances are provided explicitly by `algebraOfLE`, `moduleOfLE` and
-`isScalarTowerOfLE`, and appear as `letI`s in the statements below. Mathlib's instance
-`AlgebraicGeometry.Scheme.algebra_section_section_basicOpen` is the special case
-`algebraOfLE X (X.basicOpen_le f)` of `algebraOfLE`.
-
-The basic-open case `isLocalizedModule_restrictₗ` is obtained from Mathlib's
-`AlgebraicGeometry.isIso_fromTildeΓ_iff_isLocalizing` by restricting `M` along
-`IsAffineOpen.fromSpec`; `smul_restrict` is the computation identifying the `Γ(X, U)`-action
-on the sections of that restriction with restriction of scalars along `𝒪_X`.
-
-The passage from basic opens to a general affine open `U ≤ U'` is a local-to-global argument:
-the basic opens `X.basicOpen a` for `a : Γ(X, U')` that are contained in `U` cover `U`, their
-restrictions to `U` generate the unit ideal of `Γ(X, U)`, and bijectivity of the canonical map
-`Γ(X, U) ⊗_{Γ(X, U')} Γ(M, U') → Γ(M, U)` may be checked after localizing at each of them.
+* `isLocalizedModule_restrictₗ`: for an affine open `U` and `a : Γ(X, U)`, the sections of `M` over
+  `X.basicOpen a` are the localization of `Γ(M, U)` away from `a`.
+* `isBaseChange_of_span`: being a base change is local on the base.
+* `isBaseChange_restrictₗ`: the statement above.
 
 ## References
 
@@ -65,9 +43,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Restriction of sections of a module along the inclusion of a standard open, as a map of
-modules over the sections of the structure sheaf. -/
-public noncomputable def basicOpenSectionMap {X : Scheme.{u}} (M : X.Modules)
+/-- Restriction of the sections of a module over `U` to the basic open of `r : Γ(X, U)`, as a linear
+map over `Γ(X, U)`. -/
+noncomputable def basicOpenSectionMap {X : Scheme.{u}} (M : X.Modules)
     {U : X.Opens} (r : Γ(X, U)) :
     letI : Algebra Γ(X, U) Γ(X, X.basicOpen r) :=
       (X.presheaf.map (homOfLE (X.basicOpen_le r)).op).hom.toAlgebra
@@ -113,7 +91,7 @@ noncomputable def restrictₗ (M : X.Modules) {U V : X.Opens} (h : U ≤ V) :
     map_add' := map_add _
     map_smul' := fun r x ↦ M.map_smul (homOfLE h) r x }
 
-/-- Restriction of sections over an affine scheme, as a linear map over the base ring. -/
+/-- Restriction of sections of a module on `Spec R`, as an `R`-linear map. -/
 noncomputable def specRestrictₗ {R : CommRingCat.{u}} (M : (Spec R).Modules)
     {U V : (Spec R).Opens} (h : U ≤ V) : Γ(M, V) →ₗ[R] Γ(M, U) where
   toFun := M.presheaf.map (homOfLE h).op
@@ -128,13 +106,26 @@ theorem specIsLocalizedModule {R : CommRingCat.{u}} (M : (Spec R).Modules) [M.Is
   subst hW
   exact (isIso_fromTildeΓ_iff_isLocalizing M).mp inferInstance a
 
-/-- The image under `IsAffineOpen.fromSpec` of an open of `Spec Γ(X, U)` lands in `U`. -/
+/-- The composite of two restriction maps is a restriction map. -/
+private theorem map_map_apply (M : X.Modules) {U V W : X.Opens} (f : op V ⟶ op U)
+    (g : op W ⟶ op V) (k : op W ⟶ op U) (x : Γ(M, W)) :
+    M.presheaf.map f (M.presheaf.map g x) = M.presheaf.map k x := by
+  exact (M.presheaf.map_comp_apply _ _ x).symm
+
+/-- A map of a presheaf from its value on an open to itself is the identity. -/
+private theorem map_map_self {C : Type*} [Category* C] {FC : C → C → Type*} {CC : C → Type*}
+    [∀ A B, FunLike (FC A B) (CC A) (CC B)] [ConcreteCategory C FC] (F : X.Opensᵒᵖ ⥤ C)
+    {U V : X.Opens} (f : op V ⟶ op U) (g : op U ⟶ op V) (x : ToType (F.obj (op U))) :
+    F.map f (F.map g x) = x := by
+  rw [← F.map_comp_apply, Subsingleton.elim (g ≫ f) (𝟙 _), F.map_id, ConcreteCategory.id_apply]
+
+/-- The image of an open of `Spec Γ(X, U)` in `X` lies in `U`. -/
 theorem fromSpec_image_le {U : X.Opens} (hU : IsAffineOpen U) (W : (Spec Γ(X, U)).Opens) :
     hU.fromSpec ''ᵁ W ≤ U :=
   (hU.fromSpec.image_le_opensRange W).trans hU.opensRange_fromSpec.le
 
-/-- The `Γ(X, U)`-action on the sections of the restriction of `M` to `Spec Γ(X, U)` is the
-one obtained by restricting sections of `𝒪_X` from `U`. -/
+/-- A section `r` of `𝒪_X` over `U` acts on the sections over `W` of the restriction of `M` to `Spec
+Γ(X, U)` as its restriction to the image of `W` acts. -/
 theorem smul_restrict (M : X.Modules) {U : X.Opens} (hU : IsAffineOpen U)
     (W : (Spec Γ(X, U)).Opens) (r : Γ(X, U)) (x : Γ((M.restrict hU.fromSpec), W)) :
     (Scheme.Modules.restrictAppIso hU.fromSpec M W).hom (r • x) =
@@ -146,7 +137,7 @@ theorem smul_restrict (M : X.Modules) {U : X.Opens} (hU : IsAffineOpen U)
       (Scheme.ΓSpecIso Γ(X, U)).inv ≫ (Spec Γ(X, U)).presheaf.map W.leTop.op := by
     rw [Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE, Scheme.Hom.appLE, hU.fromSpec_app_self,
       Category.assoc, ← Functor.map_comp]
-    rfl
+    exact congrArg (_ ≫ (Spec Γ(X, U)).presheaf.map ·) (Subsingleton.elim _ _)
   rw [← Iso.eq_comp_inv] at h
   exact congr($(h.symm).hom r)
 
@@ -163,7 +154,7 @@ noncomputable def restrictSectionsEquiv (M : X.Modules) {U : X.Opens} (hU : IsAf
     left_inv := fun _ ↦ rfl
     right_inv := fun _ ↦ rfl }
 
-/-- Transport of sections along an equality of opens. -/
+/-- Sections over equal opens `V = V'` agree, as modules over `Γ(X, U)`. -/
 noncomputable def sectionsCongr (M : X.Modules) {U V V' : X.Opens} (hVV' : V = V')
     (hV : V ≤ U) (hV' : V' ≤ U) :
     letI := moduleOfLE M hV
@@ -175,22 +166,14 @@ noncomputable def sectionsCongr (M : X.Modules) {U V V' : X.Opens} (hVV' : V = V
     invFun := M.presheaf.map (eqToHom hVV').op
     map_add' := map_add _
     map_smul' := fun r x ↦ by
-      have hring : (X.presheaf.map (eqToHom hVV'.symm).op) ((X.presheaf.map (homOfLE hV).op) r)
-          = (X.presheaf.map (homOfLE hV').op) r := by
-        rw [← Functor.map_comp_apply]; rfl
       refine (M.map_smul (eqToHom hVV'.symm) (X.presheaf.map (homOfLE hV).op r) x).trans ?_
-      rw [hring]
-      rfl
-    left_inv := fun _ ↦ by
-      rw [← Functor.map_comp_apply,
-        show (eqToHom hVV'.symm).op ≫ (eqToHom hVV').op = 𝟙 _ from rfl, M.presheaf.map_id]
-      rfl
-    right_inv := fun _ ↦ by
-      rw [← Functor.map_comp_apply,
-        show (eqToHom hVV').op ≫ (eqToHom hVV'.symm).op = 𝟙 _ from rfl, M.presheaf.map_id]
-      rfl }
+      exact congrArg (· • M.presheaf.map (eqToHom hVV'.symm).op x)
+        (X.presheaf.map_comp_apply _ _ r).symm
+    left_inv _ := by exact map_map_self M.presheaf _ _ _
+    right_inv _ := by exact map_map_self M.presheaf _ _ _ }
 
-/-- Transport of sections along an equality identifying an open with the ambient affine open. -/
+/-- Sections over an open `V` that is equal to `U` are the sections over `U`, as modules over `Γ(X,
+U)`. -/
 noncomputable def sectionsCongrSelf (M : X.Modules) {U V : X.Opens} (hVU' : V = U)
     (hVU : V ≤ U) :
     letI := moduleOfLE M hVU
@@ -201,25 +184,10 @@ noncomputable def sectionsCongrSelf (M : X.Modules) {U V : X.Opens} (hVU' : V = 
     map_add' := map_add _
     map_smul' := fun r x ↦ by
       refine (M.map_smul (eqToHom hVU'.symm) (X.presheaf.map (homOfLE hVU).op r) x).trans ?_
-      congr 1
-      rw [← Functor.map_comp_apply,
-        show (homOfLE hVU).op ≫ (eqToHom hVU'.symm).op = 𝟙 _ from rfl, X.presheaf.map_id]
-      rfl
-    left_inv := fun _ ↦ by
-      rw [← Functor.map_comp_apply,
-        show (eqToHom hVU'.symm).op ≫ (eqToHom hVU').op = 𝟙 _ from rfl, M.presheaf.map_id]
-      rfl
-    right_inv := fun _ ↦ by
-      rw [← Functor.map_comp_apply,
-        show (eqToHom hVU').op ≫ (eqToHom hVU'.symm).op = 𝟙 _ from rfl, M.presheaf.map_id]
-      rfl }
-
-/-- Applying two restriction maps of sections of a module in a row is a single restriction map. -/
-private theorem map_map_apply (M : X.Modules) {U V W : X.Opens} (f : op V ⟶ op U)
-    (g : op W ⟶ op V) (k : op W ⟶ op U) (x : Γ(M, W)) :
-    M.presheaf.map f (M.presheaf.map g x) = M.presheaf.map k x := by
-  rw [← Functor.map_comp_apply]
-  rfl
+      exact congrArg (· • M.presheaf.map (eqToHom hVU'.symm).op x)
+        (map_map_self X.presheaf _ _ r)
+    left_inv _ := by exact map_map_self M.presheaf _ _ _
+    right_inv _ := by exact map_map_self M.presheaf _ _ _ }
 
 /-- Sections of a quasi-coherent module over a basic open of an affine open are the localization
 of its sections over that affine open. -/
@@ -228,41 +196,31 @@ theorem isLocalizedModule_restrictₗ (M : X.Modules) [M.IsQuasicoherent] {U : X
     letI := moduleOfLE M hVU
     IsLocalizedModule.Away a (restrictₗ M hVU) := by
   let := moduleOfLE M hVU
-  have hWb : (hU.fromSpec ⁻¹ᵁ X.basicOpen a) = PrimeSpectrum.basicOpen a :=
-    hU.fromSpec_preimage_basicOpen a
-  have hWimg : hU.fromSpec ''ᵁ (hU.fromSpec ⁻¹ᵁ X.basicOpen a) = V := by
-    rw [hWb, hU.fromSpec_image_basicOpen, hV]
+  let W := hU.fromSpec ⁻¹ᵁ X.basicOpen a
+  have hW : W = PrimeSpectrum.basicOpen a := hU.fromSpec_preimage_basicOpen a
+  have hWV : hU.fromSpec ''ᵁ W = V := by rw [hW, hU.fromSpec_image_basicOpen, hV]
   have hTop : hU.fromSpec ''ᵁ (⊤ : (Spec Γ(X, U)).Opens) = U :=
     (Scheme.Hom.image_top_eq_opensRange _).trans hU.opensRange_fromSpec
-  set ι₁ := (restrictSectionsEquiv M hU ⊤).trans
-    (sectionsCongrSelf M hTop (fromSpec_image_le hU ⊤)) with hι₁
-  set ι₂ := (restrictSectionsEquiv M hU (hU.fromSpec ⁻¹ᵁ X.basicOpen a)).trans
-    (sectionsCongr M hWimg (fromSpec_image_le hU _) hVU) with hι₂
-  have hψ : IsLocalizedModule.Away a
-      (specRestrictₗ (M.restrict hU.fromSpec)
-        (le_top (a := hU.fromSpec ⁻¹ᵁ X.basicOpen a))) :=
-    specIsLocalizedModule _ a hWb
-  have h1 : IsLocalizedModule.Away a (ι₂.toLinearMap ∘ₗ
-      specRestrictₗ (M.restrict hU.fromSpec)
-        (le_top (a := hU.fromSpec ⁻¹ᵁ X.basicOpen a))) :=
-    have := hψ
-    IsLocalizedModule.of_linearEquiv (Submonoid.powers a) _ ι₂
-  have heq : ι₂.toLinearMap ∘ₗ
-      specRestrictₗ (M.restrict hU.fromSpec)
-        (le_top (a := hU.fromSpec ⁻¹ᵁ X.basicOpen a)) =
-      restrictₗ M hVU ∘ₗ ι₁.toLinearMap := by
+  let e := (restrictSectionsEquiv M hU ⊤).trans
+    (sectionsCongrSelf M hTop (fromSpec_image_le hU ⊤))
+  let e' := (restrictSectionsEquiv M hU W).trans
+    (sectionsCongr M hWV (fromSpec_image_le hU _) hVU)
+  let r := specRestrictₗ (M.restrict hU.fromSpec) (le_top (a := W))
+  have : IsLocalizedModule.Away a r := specIsLocalizedModule _ a hW
+  have h : IsLocalizedModule.Away a (e'.toLinearMap ∘ₗ r) :=
+    IsLocalizedModule.of_linearEquiv (Submonoid.powers a) _ e'
+  have he : e'.toLinearMap ∘ₗ r = restrictₗ M hVU ∘ₗ e.toLinearMap := by
     refine LinearMap.ext fun x ↦ ?_
     obtain ⟨y, rfl⟩ : ∃ y : Γ(M, hU.fromSpec ''ᵁ (⊤ : (Spec Γ(X, U)).Opens)), y = x := ⟨x, rfl⟩
     exact (map_map_apply M _ _ (homOfLE (hVU.trans hTop.ge)).op y).trans
       (map_map_apply M _ _ _ y).symm
-  rw [heq] at h1
+  rw [he] at h
   exact (IsLocalizedModule.comp_iff_of_bijective_right (Submonoid.powers a)
-    ι₁.toLinearMap ι₁.bijective).mp h1
+    e.toLinearMap e.bijective).mp h
 
-/-- Being a base change is local on the base: if `A → B` is a ring map, `res : N →ₗ[A] P` with
-`P` a `B`-module, and there is a family `s` of elements of `B` generating the unit ideal such
-that after localizing at each `r ∈ s` the map `res` becomes a base change, then `res` itself
-exhibits `P` as the base change of `N`. -/
+/-- Let `res : N → P` be a linear map over `A` from an `A`-module to a module over the `A`-algebra
+`B`, and let `s` be a subset of `B` that generates the unit ideal. If `res` becomes a base change
+after localizing at each `r ∈ s`, then `P` is the base change of `N` along `res`. -/
 theorem isBaseChange_of_span
     {A B N P : Type u} [CommRing A] [CommRing B] [Algebra A B]
     [AddCommGroup N] [Module A N] [AddCommGroup P] [Module A P] [Module B P]
@@ -307,10 +265,16 @@ theorem isScalarTowerOfLE (M : X.Modules) {U V : X.Opens} (h : U ≤ V) :
   let := moduleOfLE M h
   IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
 
-/-- The restriction map on sections of a quasi-coherent module between nested affine opens
-exhibits the smaller sections as the base change of the larger ones. -/
-theorem isBaseChange_restrictₗ (M : X.Modules) [M.IsQuasicoherent] {U U' : X.Opens}
-    (hU : IsAffineOpen U) (hU' : IsAffineOpen U') (h : U ≤ U') :
+/-- Let `U ≤ U'` be opens, `U` affine, and let `s` generate the unit ideal of `Γ(X, U)`. If for
+`r ∈ s` the sections of `M` over `X.basicOpen r` are the base change of `Γ(M, U')`, then so are
+those over `U`. -/
+private theorem isBaseChange_restrictₗ_of_span (M : X.Modules) [M.IsQuasicoherent] {U U' : X.Opens}
+    (hU : IsAffineOpen U) (h : U ≤ U') (s : Set Γ(X, U)) (hs : Ideal.span s = ⊤)
+    (hle : ∀ r : s, X.basicOpen r.1 ≤ U')
+    (hbc : ∀ r : s, letI := algebraOfLE X (hle r)
+      letI := moduleOfLE M (hle r)
+      letI := isScalarTowerOfLE M (hle r)
+      IsBaseChange Γ(X, X.basicOpen r.1) (restrictₗ M (hle r))) :
     letI := algebraOfLE X h
     letI := moduleOfLE M h
     letI := isScalarTowerOfLE M h
@@ -318,54 +282,48 @@ theorem isBaseChange_restrictₗ (M : X.Modules) [M.IsQuasicoherent] {U U' : X.O
   let := algebraOfLE X h
   let := moduleOfLE M h
   let := isScalarTowerOfLE M h
-  set s : Set Γ(X, U) :=
-    {r | ∃ a : Γ(X, U'), X.basicOpen a ≤ U ∧ r = X.presheaf.map (homOfLE h).op a} with hsdef
-  have hex : ∀ r : s, ∃ a : Γ(X, U'),
-      X.basicOpen a ≤ U ∧ (r : Γ(X, U)) = X.presheaf.map (homOfLE h).op a := fun r ↦ r.2
-  choose aa haa1 haa2 using hex
-  have hbasic : ∀ r : s, X.basicOpen (r : Γ(X, U)) = X.basicOpen (aa r) := fun r ↦ by
-    rw [haa2 r, Scheme.basicOpen_res, inf_eq_right.mpr (haa1 r)]
-  have hle : ∀ r : s, X.basicOpen (r : Γ(X, U)) ≤ U' := fun r ↦ (X.basicOpen_le _).trans h
-  let : ∀ r : s, Algebra Γ(X, U') Γ(X, X.basicOpen (r : Γ(X, U))) :=
-    fun r ↦ algebraOfLE X (hle r)
-  let : ∀ r : s, Module Γ(X, U') Γ(M, X.basicOpen (r : Γ(X, U))) :=
-    fun r ↦ moduleOfLE M (hle r)
-  let : ∀ r : s, Module Γ(X, U) Γ(M, X.basicOpen (r : Γ(X, U))) :=
-    fun r ↦ moduleOfLE M (X.basicOpen_le _)
-  let : ∀ r : s, IsScalarTower Γ(X, U') Γ(X, X.basicOpen (r : Γ(X, U)))
-      Γ(M, X.basicOpen (r : Γ(X, U))) := fun r ↦ isScalarTowerOfLE M (hle r)
-  let : ∀ r : s, IsScalarTower Γ(X, U) Γ(X, X.basicOpen (r : Γ(X, U)))
-      Γ(M, X.basicOpen (r : Γ(X, U))) := fun r ↦ isScalarTowerOfLE M (X.basicOpen_le _)
-  let : ∀ r : s, IsLocalization.Away (r : Γ(X, U)) Γ(X, X.basicOpen (r : Γ(X, U))) :=
-    fun r ↦ hU.isLocalization_basicOpen _
-  let : ∀ r : s, IsScalarTower Γ(X, U') Γ(X, U) Γ(X, X.basicOpen (r : Γ(X, U))) := fun r ↦
-    IsScalarTower.of_algebraMap_eq fun c ↦ by
-      change (X.presheaf.map (homOfLE (hle r)).op) c =
-        (X.presheaf.map (homOfLE (X.basicOpen_le (r : Γ(X, U)))).op)
-          ((X.presheaf.map (homOfLE h).op) c)
-      rw [← Functor.map_comp_apply]
-      rfl
-  let : ∀ r : s, IsLocalizedModule.Away (r : Γ(X, U))
-      (restrictₗ M (X.basicOpen_le (r : Γ(X, U)))) :=
-    fun r ↦ isLocalizedModule_restrictₗ M hU _ rfl _
-  refine isBaseChange_of_span (restrictₗ M h) s ?_
-    (fun r ↦ Γ(X, X.basicOpen (r : Γ(X, U)))) (fun r ↦ Γ(M, X.basicOpen (r : Γ(X, U))))
-    (fun r ↦ restrictₗ M (hle r)) (fun r ↦ restrictₗ M (X.basicOpen_le _)) (fun r ↦ ?_) ?_
+  let (r : s) := algebraOfLE X (hle r)
+  let (r : s) := moduleOfLE M (hle r)
+  let (r : s) := moduleOfLE M (X.basicOpen_le r.1)
+  let (r : s) := isScalarTowerOfLE M (hle r)
+  let (r : s) := isScalarTowerOfLE M (X.basicOpen_le r.1)
+  let (r : s) : IsLocalization.Away r.1 Γ(X, X.basicOpen r.1) := hU.isLocalization_basicOpen _
+  let (r : s) : IsScalarTower Γ(X, U') Γ(X, U) Γ(X, X.basicOpen r.1) :=
+    IsScalarTower.of_algebraMap_eq fun c ↦ X.presheaf.map_comp_apply (homOfLE h).op
+      (homOfLE (X.basicOpen_le r.1)).op c
+  let (r : s) : IsLocalizedModule.Away r.1 (restrictₗ M (X.basicOpen_le r.1)) :=
+    isLocalizedModule_restrictₗ M hU _ rfl _
+  exact isBaseChange_of_span (restrictₗ M h) s hs (fun r ↦ Γ(X, X.basicOpen r.1))
+    (fun r ↦ Γ(M, X.basicOpen r.1)) (fun r ↦ restrictₗ M (hle r))
+    (fun r ↦ restrictₗ M (X.basicOpen_le _)) hbc fun r x ↦ map_map_apply ..
+
+/-- Let `U ≤ U'` be affine opens. Then `Γ(M, U)` is the base change of `Γ(M, U')` along `Γ(X, U') →
+Γ(X, U)`, for a quasi-coherent module `M`. -/
+theorem isBaseChange_restrictₗ (M : X.Modules) [M.IsQuasicoherent] {U U' : X.Opens}
+    (hU : IsAffineOpen U) (hU' : IsAffineOpen U') (h : U ≤ U') :
+    letI := algebraOfLE X h
+    letI := moduleOfLE M h
+    letI := isScalarTowerOfLE M h
+    IsBaseChange Γ(X, U) (restrictₗ M h) := by
+  let s : Set Γ(X, U) :=
+    {r | ∃ a : Γ(X, U'), X.basicOpen a ≤ U ∧ r = X.presheaf.map (homOfLE h).op a}
+  have hle (r : s) : X.basicOpen r.1 ≤ U' := (X.basicOpen_le _).trans h
+  refine isBaseChange_restrictₗ_of_span M hU h s ?_ hle fun r ↦ ?_
   · rw [← hU.self_le_iSup_basicOpen_iff]
     intro x hx
-    obtain ⟨f, hf₁, hf₂⟩ := hU'.exists_basicOpen_le (⟨x, hx⟩ : U) (h hx)
-    refine Opens.mem_iSup.mpr ⟨⟨X.presheaf.map (homOfLE h).op f, f, hf₁, rfl⟩, ?_⟩
+    obtain ⟨f, hf, hxf⟩ := hU'.exists_basicOpen_le (⟨x, hx⟩ : U) (h hx)
+    refine Opens.mem_iSup.mpr ⟨⟨X.presheaf.map (homOfLE h).op f, f, hf, rfl⟩, ?_⟩
     rw [Scheme.basicOpen_res]
-    exact ⟨hx, hf₂⟩
-  · have : IsLocalization.Away (aa r) Γ(X, X.basicOpen (r : Γ(X, U))) :=
-      hU'.isLocalization_of_eq_basicOpen (aa r) (homOfLE (hle r)) (hbasic r)
-    have : IsLocalizedModule.Away (aa r) (restrictₗ M (hle r)) :=
-      isLocalizedModule_restrictₗ M hU' (aa r) (hbasic r) (hle r)
-    exact IsLocalizedModule.isBaseChange (Submonoid.powers (aa r))
-      Γ(X, X.basicOpen (r : Γ(X, U))) (restrictₗ M (hle r))
-  · intro r x
-    exact map_map_apply ..
+    exact ⟨hx, hxf⟩
+  · obtain ⟨a, ha, hr⟩ := r.2
+    have hra : X.basicOpen r.1 = X.basicOpen a := by
+      rw [hr, Scheme.basicOpen_res, inf_eq_right.mpr ha]
+    let := algebraOfLE X (hle r)
+    let := moduleOfLE M (hle r)
+    let := isScalarTowerOfLE M (hle r)
+    have : IsLocalization.Away a Γ(X, X.basicOpen r.1) :=
+      hU'.isLocalization_of_eq_basicOpen a (homOfLE (hle r)) hra
+    have := isLocalizedModule_restrictₗ M hU' a hra (hle r)
+    exact IsLocalizedModule.isBaseChange (Submonoid.powers a) _ (restrictₗ M (hle r))
 
 end DCAG.AlgebraicGeometry.QuasicoherentBaseChange
-
-end

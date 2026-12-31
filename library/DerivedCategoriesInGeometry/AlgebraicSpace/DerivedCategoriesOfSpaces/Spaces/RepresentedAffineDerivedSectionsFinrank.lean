@@ -2,60 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffineDerivedSectionsFinrank.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedSectionsHomology
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.RepresentedAffinePushforwardPerfect
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Quot.TwistedEulerCharacteristic
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Quot.TwistedEulerFlatBaseChange
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Sites.GlobalSections.ModuleCohomologyFilteredColimits
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineBaseHigherDirectImageAcyclic
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeMap
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatBaseChangePushforwardCollapse
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineDerivedModulePushforwardSingle
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyIso
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Quot.TwistedEulerFlatBaseChange
-public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.SingleObject
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyOverBaseFilteredColimits
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeBLinear
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeMap
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatBaseChangePushforwardCollapse
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPushforwardAffine
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomologyFilteredColimits
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModelCohomologyFilteredColimits
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModuleCohomologyFilteredColimits
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSourceModuleFMapCompDischarge
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesTensorQuasicoherent
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.RepresentedAffinePushforwardPerfect
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedSectionsHomology
+public import Preliminaries.CohomologyOnSites.FilteredColimits.CohomologyOverAnObject
 public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsTerminalObject
+public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.SingleObject
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjectiveLocalization
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 
 /-!
-# Dimensions of the derived sections of a direct image over the spectrum of a field
+# Dimensions of global sections over the spectrum of a field
 
-Let `U` be an object of the big fppf site whose scheme is affine with ring of functions
-`k = Γ(U)` a field, `f : X ⟶ U` a quasi-compact and quasi-separated morphism of algebraic spaces
-and `N` a quasi-coherent `𝒪_X`-module.  The derived sections `RΓ(U, Rf_*N[0])` are a complex of
-`k`-vector spaces, and
-
-`dim_k Hⁱ(RΓ(U, Rf_*N[0])) = dim_k Hⁱ(X, N)`
-
-for `i ≥ 0`, the cohomology on the right being read over `k` through `f`; for `i < 0` the left
-hand side vanishes.  This is the comparison by which a finite projective model of the derived
-sections of a family (Stacks 0A1Q) computes the cohomology of its fibres.
-
-The derived sections over `U` are the sections of the cohomology sheaves of `Rf_*N[0]` (which has
-quasi-coherent cohomology, Stacks 08FA), and these are the higher direct images `Rⁱf_*N`.  Over an
-affine base their global sections are `Hⁱ(X, N)` (Stacks 0732, 08EX).  It remains to compare the
-sections over `U` of a quasi-coherent module `P` in the sense of the associated-module
-equivalence with its global sections on the small étale site: `P` is the associated module of
-`Γ(U, P) ≅ k^d`, so it is free of rank `d`, and the global sections of a free module of rank `d`
-have dimension `d`.
+Let `U` be the spectrum of a field `k` and `P` a quasi-coherent module on the algebraic space `U`.
+The global sections of `P` on the small étale site have the same dimension as the `k`-vector space
+that corresponds to `P`.
 
 ## Main results
 
-All in the namespace `AlgebraicGeometry.Space`:
-
-* `globalSectionsUnitLinearEquiv`: the global sections of the structure sheaf are the ring of
-  global sections.
-* `finrank_globalSections_free`: the global sections of the free module of rank `d` have rank `d`.
-* `finrank_globalSections_eq_finrank_representedAffineSections`: the two readings of the sections
-  of a quasi-coherent module over an affine field-valued `U` have the same dimension.
-
-## Implementation notes
-
-The derived categories are those of the standard model `HasDerivedCategory.standard`, in which
-`AlgebraicGeometry.Space.representedAffineDerivedSections` and
-`AlgebraicGeometry.Space.derivedModulePushforward` are stated; the instances are named inside the
-statements and proofs.
+* `AlgebraicGeometry.Space.globalSectionsUnitLinearEquiv`: the global sections of the structure
+  sheaf are the ring of global functions.
+* `AlgebraicGeometry.Space.finrank_globalSections_free`: the global sections of a free module of
+  rank `d` have rank `d`.
+* `AlgebraicGeometry.Space.finrank_globalSections_eq_finrank_representedAffineSections`: the
+  equality of dimensions.
 
 ## References
 
@@ -73,7 +64,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
   enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
@@ -84,8 +74,8 @@ section Unit
 
 variable {C : Type*} [Category* C] {J : GrothendieckTopology C} (O : Sheaf J RingCat.{u})
 
-/-- The global sections of the structure sheaf, as a module over the ring of global sections, are
-that ring. -/
+/-- The global sections of the structure sheaf are the ring of global functions, as a module over
+it. -/
 def globalSectionsUnitLinearEquiv :
     (DCAG.Cohomology.SiteModules.globalSectionsFunctor O).obj
       (SheafOfModules.unit O) ≃ₗ[RingCat.sectionsSubring O.obj] RingCat.sectionsSubring O.obj where
@@ -98,9 +88,8 @@ def globalSectionsUnitLinearEquiv :
 
 end Unit
 
-/-- **The global sections of a free module of finite rank.**  On an algebraic space `Y` whose ring
-of global functions is nontrivial, the global sections of the free `𝒪_Y`-module of rank `d` form a
-module of rank `d`. -/
+/-- Let `Y` be an algebraic space with nonzero ring of global functions. The global sections of the
+free `𝒪_Y`-module of rank `d` have rank `d`. -/
 theorem finrank_globalSections_free (Y : AlgebraicSpaces B S hS)
     [Nontrivial (RingCat.sectionsSubring
       (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)]
@@ -128,12 +117,9 @@ theorem finrank_globalSections_free (Y : AlgebraicSpaces B S hS)
   rw [e.toLinearEquiv.finrank_eq, Module.finrank_pi_fintype, eU.finrank_eq, Module.finrank_self]
   simp
 
-/-- **Global sections and sections over an affine scheme have the same dimension.**  Let `U` be an
-object of the site whose scheme is affine with ring of functions `R = Γ(U)` a field, and `P` a
-quasi-coherent module on the algebraic space `U` represents whose module of sections
-`Γ(U, P)` over `R` is finite.  Then the global sections of `P` on the small étale site have the
-same dimension over the ring of global functions: `P` is the associated module of
-`Γ(U, P) ≅ R^d`, that is the free module of rank `d`. -/
+/-- Let `U` be the spectrum of a field `k` and `P` a quasi-coherent module on the algebraic space
+`U` that corresponds to a finite-dimensional vector space. The global sections of `P` have the
+dimension of this vector space. -/
 theorem finrank_globalSections_eq_finrank_representedAffineSections
     (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     (hU : IsField Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
@@ -172,7 +158,7 @@ theorem finrank_globalSections_eq_finrank_representedAffineSections
       (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (yoneda.obj U)
         (isAlgebraicSpace_yoneda B S hS U)).O).obj) :=
     (globalSectionsChartRingEquiv B S hS (schemeSpace U)
-      (isTerminal_of_isIso_chart B S hS _ (schemeSpaceSelfChart U))).toEquiv.nontrivial
+      (isTerminalOfIsIsoChart B S hS _ (schemeSpaceSelfChart U))).toEquiv.nontrivial
   exact ((DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
       _).mapIso eP).toLinearEquiv.finrank_eq.trans
     (@finrank_globalSections_free B S hS (schemeSpace U) hnt d)

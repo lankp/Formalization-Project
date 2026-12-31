@@ -2,44 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiberRank/ConstantRank.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.BaseChange
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 public import Preliminaries.SheavesOfModules.LocallyFree
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Local
 public import SchemeTheory.PropertiesOfSchemes.FiberRank.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Constant fibre rank and finite local freeness of a fixed rank
-
-A finite locally free module has locally constant fibre rank, and on a member of any of its
-local free bases the fibre rank is the cardinality of that basis. Conversely, an open subset on
-which the fibre rank is constantly `r` is one over which the module becomes finite locally free
-of rank `r`: the members of a local free basis meeting that open are bases of exactly `r`
-sections there, and they restrict to a local free basis of rank `r` of the restricted module.
+# Finite locally free modules of constant fibre rank
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.fiberRank_eq_of_isFiniteLocallyFreeOfRank`: a module which
-  is finite locally free of rank `r` has fibre rank constantly `r`.
-* `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFreeOfRank_restrict_of_fiberRank_eq` and
-  `isFiniteLocallyFreeOfRank_pullback_of_fiberRank_eq`: a finite locally free module whose
-  fibre rank is constantly `r` on an open set is finite locally free of rank `r` there.
-* `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFreeOfRank_unique`: on a nonempty scheme the
-  rank of a finite locally free module is determined.
-
-## Implementation notes
-
-The rank is read off the fibre rank rather than off a cardinal-valued rank function, so the
-constant-rank locus of a finite locally free module is a fibre of a locally constant
-`ℕ`-valued function and is therefore open.
+* `AlgebraicGeometry.Scheme.Modules.fiberRank_eq_of_isFiniteLocallyFreeOfRank`: a finite locally
+  free module of rank `r` has fibre rank `r` at every point.
+* `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFreeOfRank_restrict_of_fiberRank_eq`: a finite
+  locally free module with fibre rank `r` at the points of an open `U` is finite locally free of
+  rank `r` over `U`.
+* `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFreeOfRank_unique`: the rank is unique.
 
 ## References
 
 * [Stacks Project, Tag 01C9](https://stacks.math.columbia.edu/tag/01C9)
-* [Stacks Project, Tag 05P2](https://stacks.math.columbia.edu/tag/05P2)
 -/
 
 @[expose] public noncomputable section
@@ -50,10 +40,8 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- **Stacks Project, Tag 01C9.** A module which is finite locally free of rank `r` has fibre
-rank constantly `r`: every point lies in a member of a local free basis of `r` sections, where
-the fibre rank is the cardinality of that basis. -/
-public theorem fiberRank_eq_of_isFiniteLocallyFreeOfRank {X : Scheme.{u}} (F : X.Modules)
+/-- A finite locally free module of rank `r` has fibre rank `r` at every point. -/
+theorem fiberRank_eq_of_isFiniteLocallyFreeOfRank {X : Scheme.{u}} (F : X.Modules)
     (r : ℕ) [h : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F r] (x : X) :
     fiberRank F x = r := by
   obtain ⟨q, hq, hr⟩ := h.exists_isFiniteLocallyFreeOfRankData
@@ -62,14 +50,9 @@ public theorem fiberRank_eq_of_isFiniteLocallyFreeOfRank {X : Scheme.{u}} (F : X
   rw [DCAG.FiniteLocallyFree.ModuleTFAE.fiberRank_eq_card_of_trivialization F q hq i x hxi,
     Nat.card_eq_of_equiv_fin (hr i).some]
 
-/-- **Stacks Project, Tag 01C9.** A finite locally free module whose fibre rank is constantly
-`r` on an open set `U` restricts to a module which is finite locally free of rank `r` on `U`.
-
-A point of `U` lies in a member `W` of a local free basis of the module, and there the fibre
-rank is the cardinality of that basis; the hypothesis pins that cardinality to `r`. The
-trivialization over `W` restricts to one over `U ∩ W`, so the restriction to `U` has a local
-free basis of `r` sections near every point. -/
-public theorem isFiniteLocallyFreeOfRank_restrict_of_fiberRank_eq {X : Scheme.{u}}
+/-- A finite locally free module with fibre rank `r` at every point of an open `U` is finite locally
+free of rank `r` over `U`. -/
+theorem isFiniteLocallyFreeOfRank_restrict_of_fiberRank_eq {X : Scheme.{u}}
     (F : X.Modules) [h : SheafOfModules.IsFiniteLocallyFree.{u, u, u} F] (U : X.Opens) (r : ℕ)
     (hr : ∀ x : X, x ∈ U → fiberRank F x = r) :
     SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (F.restrict U.ι) r := by
@@ -96,15 +79,12 @@ public theorem isFiniteLocallyFreeOfRank_restrict_of_fiberRank_eq {X : Scheme.{u
   exact SheafOfModules.IsFiniteLocallyFreeOfRank.mk.{u, u, u}
     (exists_isFiniteLocallyFreeOfRankData_of_pointwise (F.restrict U.ι) r hpt)
 
-/-- The rank of a finite locally free module on a nonempty scheme is determined: both candidate
-ranks are the fibre rank at any point. -/
+/-- A module on a nonempty scheme that is finite locally free of ranks `r` and `s` has `r = s`. -/
 @[sga "6 I 6.10" "special case"]
-public theorem isFiniteLocallyFreeOfRank_unique {X : Scheme.{u}} (F : X.Modules) {r s : ℕ}
+theorem isFiniteLocallyFreeOfRank_unique {X : Scheme.{u}} (F : X.Modules) {r s : ℕ}
     (hr : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F r)
     (hs : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F s) (x : X) : r = s :=
   (fiberRank_eq_of_isFiniteLocallyFreeOfRank F r x).symm.trans
     (fiberRank_eq_of_isFiniteLocallyFreeOfRank F s x)
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

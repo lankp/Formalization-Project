@@ -2,13 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/LeftDualCoevaluation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CohomologyOnSites.Monoidal.DerivedCategory
 public import Preliminaries.CohomologyOnSites.Perfect.StructureSheafPerfect
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalRepresentationOfADerivedMap
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalLifting
 
 /-!
 # The coevaluation of a pairing in `D(O)`, read as a map of complexes
@@ -49,7 +51,7 @@ comparison isomorphism is introduced; the development's spelling is the one used
 the strict perfection already proved for it applies.
 
 The localization is Stacks 08FR (1),
-`AlgebraicGeometry.RingedSite.exists_coveringSieve_complexMap`, applied to
+`SheafOfModules.exists_coveringSieve_Q_map`, applied to
 `coevaluationUnitHomRestrict`: it asks that the source be strictly perfect *over the slice*, and
 that is `AlgebraicGeometry.RingedSite.isStrictlyPerfect_restrictComplex_structureSheafComplex`.
 Getting the morphism into `D(O|_U)` in the first place is the bookkeeping done here: restriction

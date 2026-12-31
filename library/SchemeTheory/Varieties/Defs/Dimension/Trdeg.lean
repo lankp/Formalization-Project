@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Defs/Dimension/Trdeg.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
@@ -11,39 +12,31 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
 public import Mathlib.AlgebraicGeometry.Properties
 public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
 public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Varieties.Defs.Dimension.Formula
-public import SchemeTheory.Varieties.NormalizationBaseChange.Basic
-public import SchemeTheory.Varieties.Defs.Dimension.NonemptyOpen
-public import Preliminaries.Topology.Irreducible.GenericPoints
 public import Preliminaries.Topology.Dimension.ClosedSubsetDimension
+public import Preliminaries.Topology.Irreducible.GenericPoints
+public import SchemeTheory.Varieties.Defs.Dimension.Formula
+public import SchemeTheory.Varieties.Defs.Dimension.NonemptyOpen
+public import SchemeTheory.Varieties.NormalizationBaseChange.Basic
 
 /-!
 # Dimension and the function fields of a scheme over a field
 
 The dimension of an irreducible scheme locally of finite type over a field is the transcendence
-degree of the residue field at its generic point, and for a general such scheme it is the
-supremum of those transcendence degrees over the generic points of the irreducible components.
+degree of the residue field at its generic point. In general it is the supremum of these
+transcendence degrees over the generic points of the irreducible components.
 
 ## Main results
 
-* `AlgebraicGeometry.topologicalKrullDim_eq_trdeg_residueField` identifies the dimension of an
-  irreducible locally algebraic scheme with the transcendence degree of its function field.
-* `AlgebraicGeometry.topologicalKrullDim_eq_iSup_trdeg_residueField` computes the dimension of a
-  locally algebraic scheme from its generic points.
-* `AlgebraicGeometry.ringKrullDim_stalk_eq_zero_of_mem_genericPoints` shows that the local ring
-  at a generic point of an irreducible component is zero-dimensional.
-* `AlgebraicGeometry.topologicalKrullDim_eq_zero_of_subsingleton` computes the dimension of a
-  nonempty space with at most one point.
-
-## Implementation notes
-
-The dimension is represented by `topologicalKrullDim X : WithBot ℕ∞`. Since a residue field of a
-scheme locally of finite type over a field has finite transcendence degree, its cardinal-valued
-transcendence degree is converted with `Cardinal.toENat` and then included in `WithBot ℕ∞`. The
-canonical algebra structure on the residue field is induced by the structure morphism through
-global sections and evaluation at the point. Mathlib's `genericPoints X` is the set of generic
-points of the irreducible components; the closure of such a point is given the reduced induced
-subscheme structure, so that the irreducible case applies to it.
+* `AlgebraicGeometry.topologicalKrullDim_eq_trdeg_residueField`: the dimension of an irreducible
+  scheme is the transcendence degree of its function field.
+* `AlgebraicGeometry.topologicalKrullDim_closure_singleton_eq_trdeg`: the dimension of the closure
+  of a point is the transcendence degree of its residue field.
+* `AlgebraicGeometry.topologicalKrullDim_eq_iSup_trdeg_residueField`: the dimension of a scheme is
+  the supremum of the transcendence degrees at its generic points.
+* `AlgebraicGeometry.ringKrullDim_stalk_eq_zero_of_mem_genericPoints`: the local ring at a generic
+  point of an irreducible component has dimension zero.
+* `AlgebraicGeometry.topologicalKrullDim_eq_iSup_irreducibleComponents`: the dimension of a space is
+  the supremum of the dimensions of its irreducible components.
 
 ## References
 
@@ -59,24 +52,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-private instance nonempty_irreducibleCloseds {Y : Type*} [TopologicalSpace Y] [Nonempty Y] :
-    Nonempty (IrreducibleCloseds Y) :=
-  ⟨closure {Classical.arbitrary Y}, isIrreducible_singleton.closure, isClosed_closure⟩
-
-/-- A nonempty space with at most one point has Krull dimension zero. -/
-theorem topologicalKrullDim_eq_zero_of_subsingleton
-    {Y : Type*} [TopologicalSpace Y] [Nonempty Y] [Subsingleton Y] :
-    topologicalKrullDim Y = 0 :=
-  have : Subsingleton (IrreducibleCloseds Y) := ⟨fun T T' ↦ IrreducibleCloseds.ext <| by
-    have h : ∀ s : Set Y, s.Nonempty → s = Set.univ := fun s ⟨y, hy⟩ ↦
-      Set.eq_univ_of_forall fun z ↦ Subsingleton.elim y z ▸ hy
-    rw [h _ T.isIrreducible.nonempty, h _ T'.isIrreducible.nonempty]⟩
-  Order.krullDim_eq_zero
-
-/-- The local ring at a generic point of an irreducible component is zero-dimensional: the
-image in `X` of the spectrum of the local ring is the set of generalizations of the point, and
-a generic point of an irreducible component has no generalization but itself, so that spectrum
-has a single point. -/
+/-- The local ring at a generic point of an irreducible component has dimension zero. -/
 @[ega "I 2.4.3" "partial"]
 theorem ringKrullDim_stalk_eq_zero_of_mem_genericPoints
     (X : Scheme.{u}) (x : X) (hx : x ∈ genericPoints X) :
@@ -90,18 +66,16 @@ theorem ringKrullDim_stalk_eq_zero_of_mem_genericPoints
     exact (mem_genericPoints_iff_forall_specializes_eq x).1 hx _ hy
   have : Subsingleton (PrimeSpectrum (X.presheaf.stalk x)) :=
     ⟨fun y z ↦ hi ((hgen y).trans (hgen z).symm)⟩
-  exact topologicalKrullDim_eq_zero_of_subsingleton
+  exact topologicalKrullDim_eq_zero_of_discreteTopology_nonempty
 
-/-- **The generic point of an irreducible space is a generic point of an irreducible component**,
-namely of the whole space. Stated for a topological space, which is where the proof lives; the
-scheme case is the instance at `X.carrier`. -/
+/-- The generic point of an irreducible space is the generic point of an irreducible component. -/
 theorem mem_genericPoints_of_isGenericPoint_univ {Y : Type*} [TopologicalSpace Y]
     [IrreducibleSpace Y] {y : Y} (hy : IsGenericPoint y Set.univ) : y ∈ genericPoints Y := by
   rw [genericPoints, Set.mem_ofPred_eq, hy, irreducibleComponents_eq_singleton]
-  rfl
+  exact Set.mem_singleton _
 
-/-- **Stacks Project, Tag 0A21.** The dimension of an irreducible scheme locally of finite type
-over a field equals the transcendence degree of its residue field at a generic point. -/
+/-- The dimension of an irreducible scheme locally of finite type over a field is the transcendence
+degree of the residue field at its generic point. -/
 @[stacks 0A21 "irreducible_dimension_trdeg", ega "IV 4.1.1" "special case", ega "IV 5.2.1"]
 theorem topologicalKrullDim_eq_trdeg_residueField
     (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k))
@@ -143,8 +117,7 @@ private lemma exists_mem_irreducibleComponents_height_le {T : Type*} [Topologica
   exact ⟨C, hC, (WithBot.coe_le_coe.mpr (Order.height_mono (show Z ≤ C' from hZC))).trans
     (height_le_topologicalKrullDim C')⟩
 
-/-- **The dimension of a space is the supremum of the dimensions of its irreducible
-components.** -/
+/-- The dimension of a space is the supremum of the dimensions of its irreducible components. -/
 @[ega "0 14.1.4" "(ii), special case", ega "IV 14.2.4" "more general"]
 lemma topologicalKrullDim_eq_iSup_irreducibleComponents (X : Type*) [TopologicalSpace X] :
     topologicalKrullDim X =
@@ -171,13 +144,8 @@ private lemma topologicalKrullDim_eq_iSup_genericPoints
     rwa [genericPoints.isGenericPoint_ofComponent ⟨C, hC⟩]
   · exact iSup_le fun x ↦ topologicalKrullDim_subspace_le T _
 
-/-- The dimension of the closure of a point of a locally algebraic scheme is the transcendence
-degree of the residue field at that point.
-
-The closure of `{x}`, with its reduced induced structure, is an irreducible scheme locally of
-finite type over `k` whose generic point is `x`, so its dimension is the transcendence degree of
-its residue field there; the closed immersion is surjective on stalks, so that residue field is
-the residue field of `X` at `x`. -/
+/-- The dimension of the closure of a point `x` of a scheme locally of finite type over a field is
+the transcendence degree of the residue field at `x`. -/
 @[ega "IV 4.1.1" "special case",
   ega "IV 5.2.1" "more general",
   ega "IV 5.2.2" "irreducible case",
@@ -201,7 +169,7 @@ lemma topologicalKrullDim_closure_singleton_eq_trdeg
   have h := topologicalKrullDim_eq_trdeg_residueField k I.subscheme (I.subschemeι ≫ f) y hy
   rwa [← trdeg_residueField_of_surjectiveOnStalks k f I.subschemeι y] at h
 
-/-- **Stacks Project, Tag 0A21.** The dimension of a scheme locally of finite type over a field
+/-- The dimension of a scheme locally of finite type over a field
 is the supremum of the transcendence degrees of the residue fields at the generic points of its
 irreducible components. -/
 @[stacks 0A21 "dimension_sup_trdeg", ega "IV 4.1.1", ega "IV 5.2.1" "more general", ega "IV 5.2.2"]

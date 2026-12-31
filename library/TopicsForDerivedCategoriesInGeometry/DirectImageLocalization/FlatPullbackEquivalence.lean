@@ -21,6 +21,7 @@ import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Elliptic
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.BoundedBelow
 import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperShriekPullback
 import TriangulatedCategories.ConservativeFunctor
+public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.StructureUnit
 
 /-!
 # Flat morphisms that are isomorphisms over a closed subspace
@@ -64,8 +65,6 @@ open DCAG.AlgebraicSpace DCAG.CategoricalPreliminaries DCAG.Equivalence
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y Y' Z : AlgebraicSpaces B S hS} {q : Y' ⟶ Y} {i : Z ⟶ Y} {i' : Z ⟶ Y'}
@@ -188,9 +187,9 @@ theorem isEquivalenceOn_pull_of_isPullback (hY : IsNoetherianSpace Y) (hY' : IsN
     (hi' : IsClosedImmersion B S hS i'.hom) :
     IsEquivalenceOn (DbCohSupported Y (Set.range (ptsMap i)))
       (DbCohSupported Y' (Set.range (ptsMap i'))) (pull q) := by
-  have hqc := isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hY.2.1 hY'.1
+  have hqc := isQuasiCompact_of_isQuasiCompactSpace B S hS Y.2 hY.2.1 hY'.1
     q.hom
-  have hqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal
+  have hqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS
     Y'.2 hY'.2.1 q.hom
   have hm (E : D B S hS Y) (hE : DbCohSupported Y (Set.range (ptsMap i)) E) :
       DbCohSupported Y' (Set.range (ptsMap i')) ((pull q).obj E) := by

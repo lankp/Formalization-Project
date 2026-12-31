@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/PullbackFullyFaithful/PullbackFunctorIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,20 +11,19 @@ public import SchemeTheory.Descent.PullbackFullyFaithful.BaseChangeComparison
 public import SchemeTheory.Descent.PullbackFullyFaithful.DescentIso
 
 /-!
-# Independence of the pullback functor on descent data from the chosen horizontal arrow
+# Pullback of descent data does not depend on the upper morphism of the square
 
-Two morphisms `f₀, f₁ : X' ⟶ X` completing the same commutative square induce canonically
-isomorphic pullback functors on descent data. The component of the comparison at a descent
-datum `D` is the base-change comparison `f₀^* V ≅ f₁^* V` supplied by the gluing isomorphism
-of `D`.
+Two morphisms `f₀, f₁ : X' ⟶ X` over the same morphism `S' ⟶ S` give isomorphic pullback functors on
+descent data; at a datum with object `V` the isomorphism is `f₀^* V ≅ f₁^* V`, from its gluing
+isomorphism.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.PullbackFunctorIso` records the comparison together with the
-  equations identifying its components.
-* `AlgebraicGeometry.DescentData.pullbackFunctorIsoOfSpec` constructs it for any two
-  specified pullback functors, and
-  `AlgebraicGeometry.DescentData.pullbackFunctorIso` for the canonical ones.
+* `AlgebraicGeometry.DescentData.PullbackFunctorIso`: the isomorphism with the equations that
+  determine its components.
+* `AlgebraicGeometry.DescentData.pullbackFunctorIsoOfSpec`: the isomorphism for any two pullback
+  functors.
+* `AlgebraicGeometry.DescentData.pullbackFunctorIso`: for the canonical ones.
 
 ## References
 
@@ -218,10 +218,7 @@ def baseChangeFunctorIso : P₀.functor ≅ P₁.functor :=
     simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc]
     rw [← Category.assoc ((P₀.functor.map g).hom ()), ← P₀.map g]
     simp only [Category.assoc]
-    rw [show (D.baseChangeIso f₀ f₁ (comm₀.trans comm₁.symm)).hom =
-      D.baseChangeMap f₀ f₁ (comm₀.trans comm₁.symm) from rfl,
-      show (E.baseChangeIso f₀ f₁ (comm₀.trans comm₁.symm)).hom =
-      E.baseChangeMap f₀ f₁ (comm₀.trans comm₁.symm) from rfl,
+    rw [baseChangeIso_hom, baseChangeIso_hom,
       ← Category.assoc ((Over.pullback f₀).map (g.hom ())),
       ← baseChangeMap_naturality f₀ f₁ (comm₀.trans comm₁.symm) g]
     simp only [Category.assoc, hP₁])
@@ -232,9 +229,7 @@ def pullbackFunctorIsoOfSpec :
     PullbackFunctorIso a a' hS f₀ f₁ comm₀ comm₁ P₀ P₁ where
   iso := baseChangeFunctorIso P₀ P₁
   comparisonMap D := D.baseChangeMap f₀ f₁ (comm₀.trans comm₁.symm)
-  component D := by
-    rw [← baseChangeObjIso_hom_objIso P₀ P₁ D]
-    rfl
+  component D := (baseChangeObjIso_hom_objIso P₀ P₁ D).symm
   comparisonSourceMap D := D.baseChangeSourceMap f₀ f₁ (comm₀.trans comm₁.symm)
   comparisonSourceMap_fst D := D.baseChangeSourceMap_fst f₀ f₁ (comm₀.trans comm₁.symm)
   comparisonSourceMap_snd D := D.baseChangeSourceMap_snd f₀ f₁ (comm₀.trans comm₁.symm)

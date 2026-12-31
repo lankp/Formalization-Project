@@ -2,56 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Descent/LocalOnSource/Fppf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.LocalOnSource.TopologyTransfer
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FppfSourceLocalityFiniteType
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Descent.EtaleLocal.FinitePresentationLocalAtSource
 public import SchemeTheory.Descent.LocalOnSourceTopologies.Fppf
-public import SchemeTheory.MorphismsOfSchemes.Descent.EtaleLocal.FiniteTypeLocalAtSource
 
 /-!
-# The finiteness properties of morphisms of algebraic spaces are fppf local on the source
-
-Let `S` be a scheme contained in a big fppf site `B`. Being locally of finite presentation
-(**Stacks 03XP**, part (1)) and being locally of finite type (**Stacks 03XF**, part (1)) are
-local on the source for the fppf topology of **Stacks 03YH** on the algebraic spaces over `S`.
-
-Local finite presentation is proved here, as an instance of the transfer
-`AlgebraicGeometry.Space.Topology.isLocalAtSource_of_schemes`: the property of morphisms
-of schemes is étale local on the source and target (**Stacks 04R3**) and local on the source
-for the fppf topology of schemes (**Stacks 036N**), and the fppf covering families of algebraic
-spaces compose and are stable under base change (**Stacks 03Y9**). Local finite type is the same
-transfer applied to **Stacks 036O**, and is proved in
-`library/AlgebraicSpaceTheory/DescentAndAlgebraicSpaces/Spaces/FppfSourceLocalityFiniteType.lean`,
-which this module
-imports and re-exports.
+# Morphisms locally of finite presentation are fppf local on the source
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isLocallyOfFinitePresentation_isLocalAtSource_fppf`:
-  **Stacks 06EV**.
-
-## Implementation notes
-
-Both are registered as instances, as `AlgebraicGeometry.Space.isFlat_isLocalAtSource_fpqc` is;
-this is the form in which `CategoryTheory.MorphismProperty.IsLocalAtSource`'s API — in
-particular the precomposition statement `AlgebraicGeometry.Space.comp_of_isMember` of
-**Stacks 06EQ** — consumes them.
-
-The counterpart on schemes of the fppf topology of algebraic spaces is
-`AlgebraicGeometry.Scheme.fppfPrecoverage`, which is how
-`AlgebraicGeometry.Space.Topology.schemePrecoverage` evaluates at `Topology.fppf`; the
-scheme-side locality instance is therefore supplied through a `letI` at that spelling rather
-than found by instance synthesis.
-
-## References
-
-* [Stacks Project, Tag 06EV](https://stacks.math.columbia.edu/tag/06EV)
-* [Stacks Project, Tag 06EW](https://stacks.math.columbia.edu/tag/06EW)
+* `AlgebraicGeometry.Space.isLocallyOfFinitePresentation_isLocalAtSource_fppf`: being locally of
+  finite presentation is fppf local on the source.
 -/
 
 @[expose] public section
@@ -64,12 +29,12 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Stacks 06EV.** Being locally of finite presentation, for a morphism of algebraic spaces
-over `S`, is local on the source for the fppf topology. -/
+/-- **Stacks 06EV.** Being locally of finite presentation is local on the source for the fppf
+topology on the algebraic spaces over `S`. -/
 @[stacks 06EV]
 instance isLocallyOfFinitePresentation_isLocalAtSource_fppf :
     MorphismProperty.IsLocalAtSource
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) =>
+      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦
         IsLocallyOfFinitePresentation B S hS f.hom)
       (Topology.fppf.precoverage.{u, v} B S hS) := by
   let : MorphismProperty.IsLocalAtSource

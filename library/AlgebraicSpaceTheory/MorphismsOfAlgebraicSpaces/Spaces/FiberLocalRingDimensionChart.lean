@@ -2,57 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiberLocalRingDimensionChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionChart
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.Topology.Sober.Defs
+public import SchemeTheory.Descent.Germ.OfSchemeHom
+public import SchemeTheory.Descent.Germs.FiberLocalRingDimension
 
 /-!
-# Reading the dimension of the local ring of a fibre off a single étale chart
+# The local ring of the fibre at a point of a chart
 
-The first of the three invariants of Stacks 04NM, the dimension of the local ring of the fibre
-at a point of a morphism of algebraic spaces, is defined in
-`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Spaces/RelativeDimensionAtPoint.lean` as
-the condition that the
-germ property of Tag 04NJ hold in *every* pointed pair of étale charts at the point. This file
-turns that quantifier into a numerical equation read off one chart, exactly as
-`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Spaces/RelativeDimensionChart.lean` does
-for the relative
-dimension of Tag 04NL.
-
-## Main results
-
-* `AlgebraicGeometry.MorphismOfGerms.ringKrullDim_stalk_fiber_eq_of_agreeNear`: the Krull
-  dimension of the local ring of the fibre of a representative at the distinguished point
-  depends only on the germ of that representative, and
-  `AlgebraicGeometry.hasFiberLocalRingDimension_iff_of_rep`,
-  `AlgebraicGeometry.hasFiberLocalRingDimension_ofSchemeHom_iff` read the property of Tag 04NJ
-  off an arbitrary, respectively the canonical, representative.
-
-## Implementation notes
-
-The square lemma `AlgebraicGeometry.ringKrullDim_stalk_fiber_eq_of_etale_square` is imported
-from `library/SchemeTheory/Descent/Germs/FiberLocalRingDimension.lean`. Its proof is
-the composite of two facts about the morphism of fibres induced by the square: it is étale
-(Tag 04NI, `AlgebraicGeometry.etale_fiberMap`), and an étale morphism preserves the Krull
-dimension of local rings (Tag 04N8, `AlgebraicGeometry.ringKrullDim_stalk_eq_of_etale`).
-
-`AlgebraicGeometry.HasFiberLocalRingDimension` is an existential over representatives of the
-germ, so reading it off one representative needs invariance under
-`AlgebraicGeometry.MorphismOfGerms.Representative.AgreeNear`; that is the square lemma applied
-twice, with the inclusion of a common smaller neighbourhood as the étale vertical arrow on the
-source and the identity on the target.
-
-Chart independence at the level of the space is Tag 04NC
-(`AlgebraicGeometry.Space.chart_property_iff_of_pointedCharts`), which needs no
-algebraic-space hypothesis; the hypotheses `hF` and `hG` appear only because they are recorded
-in the definition of `AlgebraicGeometry.Space.HasFiberLocalRingDimension`, following the source.
-The second equation indexes the point of the space by a point of the source chart through the
-comparison bijection `AlgebraicGeometry.Space.pointsEquivScheme` of Tag 03BX clause (1); this is
-the form a localisation argument on a chart consumes. The pointed chart built from a
-field-valued point of the source chart is
-`AlgebraicGeometry.Space.EtaleChartAtPoint.ofFieldValuedPoint`, reused from the Tag 04NL file.
+The Krull dimension of the local ring of the fibre, at a point of a morphism of schemes, depends
+only on the germ of the morphism. So the first of the three invariants of a morphism of algebraic
+spaces at a point, defined by all pairs of étale charts, is read off one pair.
 
 ## References
 
@@ -81,10 +47,9 @@ private theorem ringKrullDim_stalk_fiber_comp_etale {X' X Y : Scheme.{u}} (g : X
 
 namespace MorphismOfGerms
 
-/-- The Krull dimension of the local ring of the fibre of a representative of a morphism of
-germs at the distinguished point depends only on the morphism of germs: two representatives
-which agree near the distinguished point give the same value. -/
-public theorem ringKrullDim_stalk_fiber_eq_of_agreeNear {X Y : GermOfScheme.{u}}
+/-- Two representatives of a morphism of germs that agree near the distinguished point have, at this
+point, local rings of the fibre of the same Krull dimension. -/
+theorem ringKrullDim_stalk_fiber_eq_of_agreeNear {X Y : GermOfScheme.{u}}
     (r s : Representative X Y) (hrs : r.AgreeNear s) :
     ringKrullDim ((r.hom.fiber (r.hom ⟨X.point, r.mem_source⟩)).presheaf.stalk
         (r.hom.asFiber ⟨X.point, r.mem_source⟩)) =
@@ -107,36 +72,32 @@ public theorem ringKrullDim_stalk_fiber_eq_of_agreeNear {X Y : GermOfScheme.{u}}
 
 end MorphismOfGerms
 
-/-- The property of Tag 04NJ read off an arbitrary representative: the local ring of the fibre
-of a morphism of germs at the distinguished point has dimension `d` exactly when the one of a
-chosen representative does. -/
-public theorem hasFiberLocalRingDimension_iff_of_rep {X Y : GermOfScheme.{u}} (d : ℕ∞)
+/-- A morphism of germs has a local ring of the fibre of dimension `d` if and only if one given
+representative has. -/
+theorem hasFiberLocalRingDimension_iff_of_rep {X Y : GermOfScheme.{u}} (d : ℕ∞)
     {f : MorphismOfGerms X Y} (r : MorphismOfGerms.Representative X Y)
     (hr : MorphismOfGerms.mk r = f) :
     HasFiberLocalRingDimension d f ↔
       ringKrullDim ((r.hom.fiber (r.hom ⟨X.point, r.mem_source⟩)).presheaf.stalk
         (r.hom.asFiber ⟨X.point, r.mem_source⟩)) = (d : WithBot ℕ∞) := by
-  refine ⟨fun hd ↦ ?_, fun hd ↦ ⟨r, hr, hd⟩⟩
-  obtain ⟨s, hs, hsd⟩ := hd
+  refine ⟨fun ⟨s, hs, hsd⟩ ↦ ?_, fun hd ↦ ⟨r, hr, hd⟩⟩
   exact (MorphismOfGerms.ringKrullDim_stalk_fiber_eq_of_agreeNear s r
     (MorphismOfGerms.mk_eq_mk_iff.mp (hs.trans hr.symm))).symm.trans hsd
 
-/-- The property of Tag 04NJ for the germ morphism induced by a morphism of schemes at a point
-is the equation on the Krull dimension of the local ring of the fibre of that morphism of
-schemes. -/
-public theorem hasFiberLocalRingDimension_ofSchemeHom_iff {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X)
+/-- The germ of a morphism of schemes `f` at `x` has a local ring of the fibre of dimension `d` if
+and only if the local ring of the fibre of `f` at `x` has Krull dimension `d`. -/
+theorem hasFiberLocalRingDimension_ofSchemeHom_iff {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X)
     (d : ℕ∞) :
     HasFiberLocalRingDimension d (MorphismOfGerms.ofSchemeHom f x) ↔
       ringKrullDim ((f.fiber (f x)).presheaf.stalk (f.asFiber x)) = (d : WithBot ℕ∞) := by
   have hpt : X.topIso.hom (⟨x, by simp⟩ : (⊤ : X.Opens)) = x := by simp
-  have hrep : MorphismOfGerms.mk
-      ({ source := ⊤
-         mem_source := by simp
-         hom := X.topIso.hom ≫ f
-         map_point := by change f x = f x; rfl } :
-        MorphismOfGerms.Representative ⟨X, x⟩ ⟨Y, f x⟩) =
-      MorphismOfGerms.ofSchemeHom f x := rfl
-  rw [hasFiberLocalRingDimension_iff_of_rep d _ hrep,
+  let r : MorphismOfGerms.Representative ⟨X, x⟩ ⟨Y, f x⟩ :=
+    { source := ⊤
+      mem_source := by simp
+      hom := X.topIso.hom ≫ f
+      map_point := show f x = f x from rfl }
+  have hr : MorphismOfGerms.mk r = MorphismOfGerms.ofSchemeHom f x := rfl
+  rw [hasFiberLocalRingDimension_iff_of_rep d r hr,
     ringKrullDim_stalk_fiber_comp_etale X.topIso.hom f (⟨x, by simp⟩ : (⊤ : X.Opens)), hpt]
 
 end AlgebraicGeometry

@@ -2,83 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Meromorphic/IdealTimesModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.CategoryTheory.Abelian.Exact
-public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
-public import SchemeTheory.Divisors.AssociatedPoints.Embedded
-public import SchemeTheory.Divisors.AssociatedPoints.EmbeddedCharacterization
-public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
-public import SchemeTheory.Divisors.Meromorphic.DenominatorsInclusion
-public import Preliminaries.SheavesOfModules.Ample.AmpleCriteria
-public import Preliminaries.SheavesOfModules.Divisors.TensorPower
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
-public import SchemeTheory.Divisors.AssociatedPointsMono.Basic
-public import SchemeTheory.Schemes.QcohLimits.Basic
-public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
-public import SchemeTheory.Divisors.DenominatorQuasicoherent
-public import SchemeTheory.Divisors.DenominatorSupport
-public import Preliminaries.SheavesOfModules.PicardBaseChange.InversePairing
-public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
-public import SchemeTheory.Schemes.QuasiCoherent.Affine
-public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
-public import Preliminaries.SheavesOfModules.Colimits
-public import Preliminaries.SheavesOfModules.FiniteType
-public import Preliminaries.SheavesOfModules.Support
 public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.LinearEquiv
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortExactSequence
+public import Preliminaries.SheavesOfModules.Colimits
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.SheavesOfModules.PicardBaseChange.InversePairing
+public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
+public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.EmbeddedCharacterization
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
+public import SchemeTheory.Divisors.AssociatedPointsMono.Basic
+public import SchemeTheory.Divisors.DenominatorQuasicoherent
 
 /-!
 # The denominator ideal acting on a coherent module
 
 Let `X` be a locally Noetherian scheme, `L` an invertible `𝒪_X`-module and `s` a regular
-meromorphic section of `L`, with ideal of denominators `I` (Tag 02P0). Let `F` be coherent,
-with full support and no embedded associated points. This file constructs the product `I F`
-together with the two canonical injections of
-[Stacks, Tag 02P2](https://stacks.math.columbia.edu/tag/02P2)
-`1 : I F ⟶ F` and `s : I F ⟶ F ⊗ L`,
-and bounds both their cokernels by the union of the two cokernel supports of Tag 02P0.
+meromorphic section of `L`, with ideal of denominators `I`. Let `F` be coherent, with
+full support and no embedded associated points. The inclusion `I F ⟶ F` and multiplication by `s`,
+`I F ⟶ F ⊗ L`, are injective, and the supports of their cokernels are contained in the union of the
+supports of `𝒪_X/I` and `L/sI` ([Stacks, Tag 02P2]).
 
 ## Main definitions
 
-* `AlgebraicGeometry.denominatorIdealAction`: the action `I ⊗ F ⟶ F`.
-* `AlgebraicGeometry.denominatorIdealTimesModule`: the product `I F`, as the image of that
-  action.
-* `AlgebraicGeometry.denominatorIdealTimesModuleι`: the first canonical map `I F ⟶ F`.
-* `AlgebraicGeometry.denominatorIdealSectionTensor`: multiplication by `s` before taking that
-  image, as a map `I ⊗ F ⟶ F ⊗ L`.
-* `AlgebraicGeometry.denominatorIdealTimesModuleMul`: the second canonical map
-  `I F ⟶ F ⊗ L`, characterised by its composite with the epimorphism onto the image.
-* `AlgebraicGeometry.denominatorBadLocus`: the union of the supports of the two Tag 02P0
-  cokernels.
+* `AlgebraicGeometry.denominatorIdealAction`: the canonical action of the denominator ideal on a
+  module
+* `AlgebraicGeometry.denominatorIdealTimesModule`: the product `I F`, as a subobject of `F`
+* `AlgebraicGeometry.denominatorIdealTimesModuleι`: the inclusion `I F ⟶ F`
+* `AlgebraicGeometry.denominatorIdealSectionTensor`: multiplication by the section before taking the
+  image defining `I F`
+* `AlgebraicGeometry.denominatorIdealTimesModuleMul`: the canonical section action, specified by its
+  value on local products
+* `AlgebraicGeometry.denominatorBadLocus`: the union of the supports of the cokernels of
+  `denominatorIdealι X L s` and `denominatorIdealMul X L s`
 
 ## Main results
 
-* `AlgebraicGeometry.denominatorIdealTimesModuleι_mono` and
-  `AlgebraicGeometry.denominatorIdealTimesModuleMul_mono`: both maps are injective.
-* `AlgebraicGeometry.denominatorBadLocus_isClosed` and
-  `AlgebraicGeometry.denominatorBadLocus_isNowhereDense`: the exceptional subset is closed and
-  nowhere dense.
-* `AlgebraicGeometry.denominatorIdealTimesModuleι_cokernel_support` and
-  `AlgebraicGeometry.denominatorIdealTimesModuleMul_cokernel_supp`: both cokernels are
-  supported on it.
-
-## Implementation notes
-
-The product `I F` is the image of the canonical action map out of the tensor product, so the
-first map is the image inclusion and is a monomorphism by construction. The second map is not
-a choice of embedding: it is pinned down by requiring that its composite with
-`CategoryTheory.Abelian.factorThruImage` be multiplication by `s` on `I ⊗ F`, which is why
-`AlgebraicGeometry.denominatorIdealTimesModuleMul` returns a subtype rather than a bare
-morphism. Its existence is the one place where the hypotheses on `F` are used: the two kernels
-`ker(I ⊗ F ⟶ F)` and `ker(I ⊗ F ⟶ F ⊗ L)` have to die under the other map, and
-that is checked stalkwise at the associated points of `F`, which by the absence of embedded
-points are the generic points of the irreducible components of `X` and therefore avoid the
-nowhere dense exceptional set.
+* `AlgebraicGeometry.denominatorIdealTimesModuleι_mono`: the inclusion `I F ⟶ F` is a monomorphism
+* `AlgebraicGeometry.denominatorIdealTimesModuleMul_mono`: under the hypotheses of
+  `denominatorIdealTimesModuleMul`, the second canonical map `I F ⟶ F ⊗ L` is a monomorphism
+* `AlgebraicGeometry.denominatorBadLocus_isClosed`
+* `AlgebraicGeometry.denominatorBadLocus_isNowhereDense`
+* `AlgebraicGeometry.denominatorIdealTimesModuleι_cokernel_support`: the cokernel of the inclusion
+  `I F ⟶ F` is supported on `denominatorBadLocus X L s`
+* `AlgebraicGeometry.denominatorIdealTimesModuleMul_cokernel_supp`
 
 ## References
 
@@ -89,7 +64,8 @@ nowhere dense exceptional set.
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
-open DCAG.SheafOfModules.Invertible
+open DCAG.SheafOfModules.Invertible DCAG.SheafOfModules.TensorStalkRingedSpace
+open scoped TensorProduct
 
 universe u
 
@@ -112,207 +88,87 @@ local instance : (Opens.grothendieckTopology X).WEqualsLocallyBijective
 local instance : Abelian (_root_.SheafOfModules.{u} X.ringCatSheaf) := inferInstance
 
 open Scheme.Modules in
-/-- The kernel of a morphism of quasi-coherent modules is quasi-coherent. This is
-`DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel`, restated as an ordinary lemma
-because that instance's binders are typed `X.Modules`, which is a `def`, so instance search does
-not match a module spelled `_root_.SheafOfModules X.ringCatSheaf` against it, while an explicit
-application does. -/
+/-- The kernel of a morphism of quasi-coherent modules is quasi-coherent. -/
 private lemma isQuasicoherent_kernel {X : Scheme.{u}} {M N : X.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent] (f : M ⟶ N) :
     (kernel f).IsQuasicoherent :=
   DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel f
 
-/-- The cokernel of a morphism of quasi-coherent modules is quasi-coherent. This is
-`DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel`; see
-`isQuasicoherent_kernel` for why it is restated rather than inferred. -/
+/-- The cokernel of a morphism of quasi-coherent modules is quasi-coherent. -/
 private lemma isQuasicoherent_cokernel {X : Scheme.{u}} {M N : X.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent] (f : M ⟶ N) :
     (cokernel f).IsQuasicoherent :=
   DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel f
 
+/-- The stalk at `x` of a sheaf of `𝒪_X`-modules is a module over the local ring. -/
+private noncomputable local instance (F : SheafOfModules.{u} X.ringCatSheaf) (x : X) :
+    Module (ringStalk X.toRingedSpace x) (grpStalk X.toRingedSpace F.val x) :=
+  stalkModule X.toRingedSpace F.val x
 
-private theorem stalk_surjective_of_not_mem_cokernel_support
-    {F G : SheafOfModules.{u} X.ringCatSheaf} (f : G ⟶ F) (x : X)
-    (hx : x ∉ (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules (cokernel f)).supp) :
-    Function.Surjective (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace
-      G.val F.val f.val x) := by
-  let T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x
-  have hx' : x ∉ SheafOfModules.supp (cokernel f) := by
-    intro hs
-    apply hx
-    have hmem : x ∈
-        (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules
-          (cokernel f)).supp := by
-      rw [SheafOfModules.supp_eq_moduleSheaf_supp]
-      exact hs
-    exact hmem
-  have hzeroStalk : ∀ a : T.obj (cokernel f), a = 0 := by
-    intro a
-    by_contra ha
-    exact hx' ⟨a, ha⟩
-  have hzero : IsZero (T.obj (cokernel f)) := by
-    apply ModuleCat.isZero_iff_subsingleton.mpr
-    refine ⟨fun a b => ?_⟩
-    have ha := hzeroStalk (a - b)
-    exact sub_eq_zero.mp ha
-  have hzeroCok : IsZero (cokernel (T.map f)) :=
-    IsZero.of_iso hzero (PreservesCokernel.iso T f).symm
-  have hπ : cokernel.π (T.map f) = 0 := hzeroCok.eq_of_tgt _ _
-  have hepi : Epi (T.map f) := Abelian.epi_of_cokernel_π_eq_zero _ hπ
-  exact (ModuleCat.epi_iff_surjective (T.map f)).mp hepi
+/-- The tensor product of two sheaves of `𝒪_X`-modules. -/
+local macro:70 A:term:70 " ⊗ₓ " B:term:71 : term =>
+  `(((DCAG.SheafOfModules.Tensor.sheafTensor
+    ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj $A).obj $B)
 
-private theorem stalk_tensorMap_surjective_of_stalk_surjective
-    {A B G : SheafOfModules.{u} X.ringCatSheaf} (f : A ⟶ B) (x : X)
-    (hf : Function.Surjective
-      (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace A.val B.val f.val x))
-        :
-    Function.Surjective (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj A).obj G)).val
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).obj G)).val
-      ((((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩))).map
-        (X := (A, G)) (Y := (B, G)) (f, 𝟙 G)).val) x) := by
-  let idG : G ⟶ G := 𝟙 G
-  let : Module (DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk X.toRingedSpace x)
-      (DCAG.SheafOfModules.TensorStalkRingedSpace.grpStalk X.toRingedSpace A.val x) :=
-    DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace A.val x
-  let : Module (DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk X.toRingedSpace x)
-      (DCAG.SheafOfModules.TensorStalkRingedSpace.grpStalk X.toRingedSpace B.val x) :=
-    DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace B.val x
-  let : Module (DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk X.toRingedSpace x)
-      (DCAG.SheafOfModules.TensorStalkRingedSpace.grpStalk X.toRingedSpace G.val x) :=
-    DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace G.val x
-  let : Module (DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk X.toRingedSpace x)
-      (DCAG.SheafOfModules.TensorStalkRingedSpace.grpStalk X.toRingedSpace
-        (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj A).obj G).val x) :=
-    DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj A).obj G).val x
-  let : Module (DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk X.toRingedSpace x)
-      (DCAG.SheafOfModules.TensorStalkRingedSpace.grpStalk X.toRingedSpace
-        (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).obj G).val x) :=
-    DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).obj G).val x
-  change Function.Surjective (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj A).obj G).val
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).obj G).val
-      (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)).map
-          ((f, idG) : (A, G) ⟶ (B, G)))).val x)
-  let Q := DCAG.SheafOfModules.TensorStalkRingedSpace.grpStalk X.toRingedSpace G.val x
-  let e₁ := DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X.toRingedSpace x A G
-  let e₂ := DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X.toRingedSpace x B G
-  have hs := LinearMap.rTensor_surjective Q hf
-  intro y
-  obtain ⟨z, hz⟩ := hs (e₂ y)
-  refine ⟨e₁.symm z, ?_⟩
-  have hnat := DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso_natural X.toRingedSpace x
-    A G B G f idG
-  have hid : DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace G.val G.val
-    idG.val x =
-      LinearMap.id := by
-    ext z
-    exact congrArg (fun k => k z)
-      ((AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map_id G)
-  have he := LinearMap.congr_fun hnat (e₁.symm z)
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, hid] at he
-  rw [← LinearMap.rTensor_def] at he
-  apply e₂.injective
-  calc
-    e₂ (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj A).obj G).val
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).obj G).val
-      (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)).map
-          ((f, idG) : (A, G) ⟶ (B, G)))).val x
-        (e₁.symm z)) =
-        LinearMap.rTensor Q
-          (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace A.val B.val f.val
-            x)
-          (e₁ (e₁.symm z)) := he.symm
-    _ = LinearMap.rTensor Q
-          (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace A.val B.val f.val
-            x) z := by
-      rw [e₁.apply_symm_apply]
-    _ = e₂ y := hz
+/-- The map `f ⊗ G`. -/
+local macro:70 f:term:70 " ▷ₓ " G:term:71 : term =>
+  `((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor
+    ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)).map
+      (X := (_, $G)) (Y := (_, $G)) ($f, 𝟙 $G))
 
-private theorem not_mem_cokernel_support_of_stalk_surjective
-    {F G : SheafOfModules.{u} X.ringCatSheaf} (f : F ⟶ G) (x : X)
-    (hsurj : Function.Surjective (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL
-      X.toRingedSpace F.val G.val f.val x)) :
-    x ∉ (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules (cokernel f)).supp := by
-  let T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x
-  have hepi : Epi (T.map f) := (ModuleCat.epi_iff_surjective (T.map f)).2 hsurj
-  have hzeroCok : IsZero (cokernel (T.map f)) := isZero_cokernel_of_epi (T.map f)
-  have hzero : IsZero (T.obj (cokernel f)) :=
-    IsZero.of_iso hzeroCok (PreservesCokernel.iso T f)
-  have hx' : x ∉ SheafOfModules.supp (cokernel f) := by
-    intro hx
-    change ∃ a : T.obj (cokernel f), a ≠ 0 at hx
-    rcases hx with ⟨a, ha⟩
-    have hsub : Subsingleton (T.obj (cokernel f)) :=
-      ModuleCat.isZero_iff_subsingleton.mp hzero
-    exact ha (hsub.elim a 0)
-  intro hx
-  change x ∈
-    (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules
-      (cokernel f)).supp at hx
-  rw [SheafOfModules.supp_eq_moduleSheaf_supp] at hx
-  exact hx' hx
+/-- The stalk at `x` of a tensor product of sheaves of `𝒪_X`-modules is a module over the local
+ring. -/
+private noncomputable local instance (A G : SheafOfModules.{u} X.ringCatSheaf) (x : X) :
+    Module (ringStalk X.toRingedSpace x) (grpStalk X.toRingedSpace (A ⊗ₓ G).val x) :=
+  stalkModule X.toRingedSpace (A ⊗ₓ G).val x
 
-private theorem stalk_surjective_of_iso
-    {F G : SheafOfModules.{u} X.ringCatSheaf} (f : F ⟶ G) (x : X) [IsIso f] :
-    Function.Surjective (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace
-      F.val G.val f.val x) := by
-  let T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x
-  have : IsIso (T.map f) := Functor.map_isIso T f
-  exact (ModuleCat.epi_iff_surjective (T.map f)).mp inferInstance
+/-- The stalk at `x` as a functor on sheaves of `𝒪_X`-modules. -/
+local notation "stalkₓ" x:max => AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x
 
-private theorem stalk_surjective_comp
-    {F G H : SheafOfModules.{u} X.ringCatSheaf} (f : F ⟶ G) (g : G ⟶ H) (x : X)
-    (hf : Function.Surjective (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL
-      X.toRingedSpace
-      F.val G.val f.val x))
-    (hg : Function.Surjective (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL
-      X.toRingedSpace
-      G.val H.val g.val x)) :
-    Function.Surjective (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace
-      F.val H.val (f ≫ g).val x) := by
-  let T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x
-  have hEpiF : Epi (T.map f) := (ModuleCat.epi_iff_surjective (T.map f)).2 hf
-  have hEpiG : Epi (T.map g) := (ModuleCat.epi_iff_surjective (T.map g)).2 hg
-  have hEpi : Epi (T.map (f ≫ g)) := by
-    rw [T.map_comp]
-    infer_instance
-  exact (ModuleCat.epi_iff_surjective (T.map (f ≫ g))).mp hEpi
+private theorem notMem_supp_cokernel_iff {F G : SheafOfModules.{u} X.ringCatSheaf} (f : F ⟶ G)
+    (x : X) :
+    x ∉ (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules (cokernel f)).supp ↔
+      Epi ((stalkₓ x).map f) := by
+  have hsupp : x ∈ SheafOfModules.supp (cokernel f) ↔ ∃ a : (stalkₓ x).obj (cokernel f), a ≠ 0 :=
+    Iff.rfl
+  have hiso := (PreservesCokernel.iso (stalkₓ x) f).isZero_iff
+  rw [SheafOfModules.supp_eq_moduleSheaf_supp, hsupp, Preadditive.epi_iff_isZero_cokernel, ← hiso,
+    ModuleCat.isZero_iff_subsingleton, subsingleton_iff_forall_eq 0]
+  push Not
+  rfl
 
-/-- Tensoring a stalkwise surjective map with `G` and composing with an isomorphism is stalkwise
-surjective. -/
-private theorem stalk_surjective_tensorMap_comp_iso
-    {A B G C : SheafOfModules.{u} X.ringCatSheaf} (f : A ⟶ B)
-    (e : (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).obj G) ≅ C) (x : X)
-    (hf : Function.Surjective
-      (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace A.val B.val
-        f.val x)) :
-    Function.Surjective (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj A).obj G)).val C.val
-      (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)).map
-          (X := (A, G)) (Y := (B, G)) (f, 𝟙 G) ≫ e.hom).val) x) :=
-  have : IsIso (C := _root_.SheafOfModules.{u} X.ringCatSheaf) e.hom := Iso.isIso_hom e
-  stalk_surjective_comp X _ _ x (stalk_tensorMap_surjective_of_stalk_surjective X f x hf)
-    (stalk_surjective_of_iso X e.hom x)
+/-- The stalk of `A ⊗ G` is the tensor product of the stalks, naturally in `A`. -/
+private theorem exists_stalkMapL_tensorMap_eq {A B : SheafOfModules.{u} X.ringCatSheaf} (f : A ⟶ B)
+    (G : SheafOfModules.{u} X.ringCatSheaf) (x : X) :
+    ∃ (e : grpStalk X.toRingedSpace (A ⊗ₓ G).val x ≃ₗ[ringStalk X.toRingedSpace x]
+          grpStalk X.toRingedSpace A.val x ⊗[ringStalk X.toRingedSpace x]
+            grpStalk X.toRingedSpace G.val x)
+      (e' : grpStalk X.toRingedSpace (B ⊗ₓ G).val x ≃ₗ[ringStalk X.toRingedSpace x]
+          grpStalk X.toRingedSpace B.val x ⊗[ringStalk X.toRingedSpace x]
+            grpStalk X.toRingedSpace G.val x),
+      ∀ z, stalkMapL X.toRingedSpace (A ⊗ₓ G).val (B ⊗ₓ G).val (f ▷ₓ G).val x z =
+        e'.symm (LinearMap.rTensor _ (stalkMapL X.toRingedSpace A.val B.val f.val x) (e z)) := by
+  refine ⟨tensorStalkIso X.toRingedSpace x A G, tensorStalkIso X.toRingedSpace x B G, fun z => ?_⟩
+  have hid : stalkMapL X.toRingedSpace G.val G.val (𝟙 G : G ⟶ G).val x = LinearMap.id :=
+    LinearMap.ext fun z => congrArg (fun k => k z) ((stalkₓ x).map_id G)
+  have h := LinearMap.congr_fun (tensorStalkIso_natural X.toRingedSpace x A G B G f (𝟙 G)) z
+  rw [hid] at h
+  exact (LinearEquiv.eq_symm_apply _).mpr h.symm
+
+/-- If `f` is surjective on the stalk at `x`, so is `f ⊗ G` followed by an isomorphism. -/
+private theorem epi_stalk_tensorMap_comp {A B G C : SheafOfModules.{u} X.ringCatSheaf} (f : A ⟶ B)
+    (e : B ⊗ₓ G ≅ C) (x : X) [hf : Epi ((stalkₓ x).map f)] :
+    Epi ((stalkₓ x).map ((f ▷ₓ G) ≫ e.hom)) := by
+  obtain ⟨e₁, e₂, h⟩ := exists_stalkMapL_tensorMap_eq X f G x
+  have _ : Epi ((stalkₓ x).map (f ▷ₓ G)) := (ModuleCat.epi_iff_surjective _).2 fun y => by
+    obtain ⟨z, hz⟩ := LinearMap.rTensor_surjective (grpStalk X.toRingedSpace G.val x)
+      (g := stalkMapL X.toRingedSpace A.val B.val f.val x)
+      ((ModuleCat.epi_iff_surjective _).1 hf) (e₂ y)
+    refine ⟨e₁.symm z, (h _).trans ?_⟩
+    rw [e₁.apply_symm_apply]
+    exact (congrArg e₂.symm hz).trans (e₂.symm_apply_apply y)
+  have _ : IsIso ((stalkₓ x).map e.hom) := ((stalkₓ x).mapIso e).isIso_hom
+  exact (congrArg Epi ((stalkₓ x).map_comp (f ▷ₓ G) e.hom)).mpr (epi_comp _ _)
 
 universe v w
 
@@ -350,55 +206,20 @@ private theorem mono_imageDesc {C : Type v} [Category.{w} C] [Abelian C]
   rw [← he]
   infer_instance
 
-private theorem epi_right_factor {C : Type v} [Category.{w} C]
-    {A B D : C} (f : A ⟶ B) (g : B ⟶ D) (h : Epi (f ≫ g)) : Epi g := by
-  constructor
-  intro Z a b hab
-  let : Epi (f ≫ g) := h
-  apply (cancel_epi (f ≫ g)).mp
-  simpa only [Category.assoc] using congrArg (fun k => f ≫ k) hab
-
-/-- If `a ≫ m = c` and `c` is stalkwise surjective at `x`, then `x` is not in the support of the
+/-- If `a ≫ m = c` and `c` is surjective on the stalk at `x`, then `x` is not in the support of the
 cokernel of `m`. -/
-private theorem not_mem_cokernel_support_of_factor
+private theorem notMem_supp_cokernel_of_comp_eq
     {A B C : SheafOfModules.{u} X.ringCatSheaf} (a : A ⟶ B) (m : B ⟶ C) (c : A ⟶ C)
-    (hc : a ≫ m = c) (x : X)
-    (h : Function.Surjective
-      (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace A.val C.val
-        c.val x)) :
-    x ∉ (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules (cokernel m)).supp := by
-  let T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x
-  have hsplit : T.map a ≫ T.map m = T.map c := (T.map_comp _ _).symm.trans (congrArg T.map hc)
-  have hEpi : Epi (T.map a ≫ T.map m) := by
-    rw [hsplit]
-    exact (ModuleCat.epi_iff_surjective (T.map c)).2 h
-  exact not_mem_cokernel_support_of_stalk_surjective X m x
-    ((ModuleCat.epi_iff_surjective (T.map m)).1 (epi_right_factor _ _ hEpi))
-
-/-- A functor sends a composite whose two images are monomorphisms to a monomorphism. Stated
-for a bare pair of categories on purpose: at the geometry the same `rw [T.map_comp]` cannot form
-its motive, because the stalk functor's type mentions `X.ringCatSheaf.obj`, which is not
-type-correct at the `implicit` transparency level that motive type-checking uses. Here there is
-nothing to unfold, so the rewrite goes through and the consumer applies this as a term. -/
-private theorem mono_functor_map_comp {C D : Type v} [Category.{w} C] [Category.{w} D]
-    (T : C ⥤ D) {A B E : C} (a : A ⟶ B) (b : B ⟶ E)
-    (ha : Mono (T.map a)) (hb : Mono (T.map b)) : Mono (T.map (a ≫ b)) := by
-  rw [T.map_comp]
-  exact @mono_comp _ _ _ _ _ _ ha _ hb
-
-/-- A functor sends an isomorphism to a monomorphism. -/
-private theorem mono_functor_map_of_isIso {C D : Type v} [Category.{w} C] [Category.{w} D]
-    (T : C ⥤ D) {A B : C} (e : A ≅ B) : Mono (T.map e.hom) :=
-  have : IsIso (T.map e.hom) := (T.mapIso e).isIso_hom
-  mono_of_mono_fac (IsIso.hom_inv_id _)
+    (hc : a ≫ m = c) (x : X) (h : Epi ((stalkₓ x).map c)) :
+    x ∉ (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules (cokernel m)).supp :=
+  (notMem_supp_cokernel_iff X m x).2
+    (epi_of_epi_fac (((stalkₓ x).map_comp a m).symm.trans (congrArg (stalkₓ x).map hc)))
 
 /-- The canonical action of the denominator ideal on a module. -/
 noncomputable def denominatorIdealAction
     (L F : SheafOfModules.{u} X.ringCatSheaf)
     (s : MeromorphicSection X.sheaf L) :
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj (denominatorIdeal X L s)).obj F) ⟶
-        F :=
+    denominatorIdeal X L s ⊗ₓ F ⟶ F :=
   ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩))).map
       (X := (denominatorIdeal X L s, F))
@@ -426,35 +247,12 @@ noncomputable def denominatorIdealTimesModuleι
 noncomputable def denominatorIdealSectionTensor
     (L F : SheafOfModules.{u} X.ringCatSheaf)
     (s : MeromorphicSection X.sheaf L) :
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj (denominatorIdeal X L s)).obj F) ⟶
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj F).obj L) :=
+    denominatorIdeal X L s ⊗ₓ F ⟶ F ⊗ₓ L :=
   ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩))).map
       (X := (denominatorIdeal X L s, F)) (Y := (L, F))
       (denominatorIdealMul X L s, 𝟙 F) ≫
       (tensorProductBraiding X.sheaf.obj X.ringCatSheaf.property L F).hom
-
-/-- The action `I ⊗ F ⟶ F`, equal to `denominatorIdealAction X L F s`. -/
-private noncomputable abbrev actionMod
-    (L F : SheafOfModules.{u} X.ringCatSheaf)
-    (s : MeromorphicSection X.sheaf L) :
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj (denominatorIdeal X L s)).obj F) ⟶
-        F :=
-  denominatorIdealAction X L F s
-
-/-- Multiplication by `s` as a map `I ⊗ F ⟶ F ⊗ L`, equal to
-`denominatorIdealSectionTensor X L F s`. -/
-private noncomputable abbrev sectionTensorMod
-    (L F : SheafOfModules.{u} X.ringCatSheaf)
-    (s : MeromorphicSection X.sheaf L) :
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj (denominatorIdeal X L s)).obj F) ⟶
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj F).obj L) :=
-  denominatorIdealSectionTensor X L F s
 
 /-- The union of the supports of the cokernels of `denominatorIdealι X L s` and
 `denominatorIdealMul X L s`. -/
@@ -473,10 +271,9 @@ theorem denominatorBadLocus_isClosed
     (L : SheafOfModules.{u} X.ringCatSheaf)
     (s : MeromorphicSection X.sheaf L)
     [IsLocallyNoetherian X]
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L) :
+    (hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L) :
     IsClosed (denominatorBadLocus X L s) := by
-  let : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L :=
-    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).mpr hL
+  let : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L := hL
   let : L.IsCoherent := DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible X L
   let : (SheafOfModules.unit X.ringCatSheaf).IsCoherent :=
     DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent X
@@ -488,24 +285,17 @@ theorem denominatorBadLocus_isClosed
     intro M N _ f
     have : (cokernel f).IsFiniteType :=
       DCAG.SheafOfModules.isFiniteType_of_epi.{u, u, u} (cokernel.π f) inferInstance
-    change IsClosed ((AlgebraicGeometry.SheafOfModules.moduleSheafOfModules (cokernel f)).supp)
     rw [SheafOfModules.supp_eq_moduleSheaf_supp]
     exact SheafOfModules.isClosed_supp _
-  change IsClosed
-    ((AlgebraicGeometry.SheafOfModules.moduleSheafOfModules
-        (cokernel (denominatorIdealι X L s))).supp ∪
-      (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules
-        (cokernel (denominatorIdealMul X L s))).supp)
   exact (key _).union (key _)
 
-/-- If `L` is invertible and `s` is a regular meromorphic section of `L` on a locally Noetherian
-scheme, then `denominatorBadLocus X L s` is nowhere dense. -/
+/-- If `L` is invertible and `s` is a regular meromorphic section of `L`, then
+`denominatorBadLocus X L s` is nowhere dense. -/
 @[stacks 02P2 "the exceptional subset is nowhere dense"]
 theorem denominatorBadLocus_isNowhereDense
     (L : SheafOfModules.{u} X.ringCatSheaf)
     (s : MeromorphicSection X.sheaf L)
-    [IsLocallyNoetherian X]
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
     (hs : IsRegularMeromorphicSection X.sheaf L s) :
     IsNowhereDense (denominatorBadLocus X L s) := by
   obtain ⟨T₁, hT₁closed, hT₁nd, h₁⟩ :=
@@ -566,114 +356,38 @@ private theorem eq_zero_of_stalk_eq_zero_at_associated
 
 private theorem stalk_tensorRight_map_eq_zero
     {A B : _root_.SheafOfModules.{u} X.ringCatSheaf} (f : A ⟶ B)
-    (G : _root_.SheafOfModules.{u} X.ringCatSheaf) (x : X)
-    (hf : (AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map f = 0) :
-    (AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj G)).map f) = 0 := by
-  have nativeMap : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj G).map f =
-      (Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)).map ((f, 𝟙 G) : (A, G) ⟶ (B, G)) :=
-    (Category.comp_id (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).map f).app G)).symm.trans
-      (congrArg (fun morphism => ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).map f).app G ≫ morphism)
-        (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).map_id G).symm)
-  refine (congrArg (AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map
-    nativeMap).trans ?_
-  let := DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace A.val x
-  let := DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace B.val x
-  let := DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace G.val x
-  let := DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj A).obj G).val x
-  let := DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).obj G).val x
-  have hf' : DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace A.val B.val
-    f.val x = 0 := by
-    ext z
-    exact congrArg (fun k => k z) hf
-  have hnat := DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso_natural X.toRingedSpace x
-    A G B G f (𝟙 G)
-  rw [hf', TensorProduct.map_zero_left, LinearMap.zero_comp] at hnat
+    (G : _root_.SheafOfModules.{u} X.ringCatSheaf) (x : X) (hf : (stalkₓ x).map f = 0) :
+    (stalkₓ x).map (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj G).map f) = 0 := by
+  have hmap : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj G).map f = f ▷ₓ G :=
+    (Category.comp_id _).symm.trans (congrArg (_ ≫ ·)
+      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).map_id G).symm)
+  obtain ⟨e₁, e₂, h⟩ := exists_stalkMapL_tensorMap_eq X f G x
+  have hf' : stalkMapL X.toRingedSpace A.val B.val f.val x = 0 :=
+    LinearMap.ext fun z => congrArg (fun k => k z) hf
+  rw [hmap]
   ext z
-  change DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj A).obj G).val
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).obj G).val
-    (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)).map
-        ((f, (𝟙 G)) : (A, G) ⟶ (B, G)))).val x z =
-      0
-  apply (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X.toRingedSpace x B
-    G).injective
-  convert (LinearMap.congr_fun hnat z).symm using 1 <;> first | rfl | exact map_zero _
+  refine (h z).trans ?_
+  rw [hf', LinearMap.rTensor_zero]
+  exact map_zero e₂.symm
 
-private theorem stalk_tensorRight_map_mono
-    {A B : _root_.SheafOfModules.{u} X.ringCatSheaf} (f : A ⟶ B)
-    (G : _root_.SheafOfModules.{u} X.ringCatSheaf) (x : X)
-    [IsIso ((AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map f)] :
-    Mono ((AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map
-      ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)).map ((f, 𝟙 G) : (A, G) ⟶ (B, G)))) := by
-  let := DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace A.val x
-  let := DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace B.val x
-  let := DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace G.val x
-  let := DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj A).obj G).val x
-  let := DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule X.toRingedSpace
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).obj G).val x
-  let e := LinearEquiv.ofBijective
-    (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace A.val B.val f.val x)
-    (ConcreteCategory.bijective_of_isIso
-      ((AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map f))
-  let idG : G ⟶ G := 𝟙 G
-  have hnat := DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso_natural X.toRingedSpace x
-    A G B G f idG
-  have hid : DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace G.val G.val
-    idG.val x =
-      LinearMap.id := by
-    ext z
-    exact congrArg (fun k => k z)
-      ((AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map_id G)
-  rw [hid] at hnat
-  apply (ModuleCat.mono_iff_injective _).2
-  change Function.Injective (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL X.toRingedSpace
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj A).obj G).val
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).obj G).val
-    (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)).map
-        ((f, idG) : (A, G) ⟶ (B, G)))).val x)
-  intro z w hzw
-  apply (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso X.toRingedSpace x A
-    G).injective
-  apply (TensorProduct.congr e (LinearEquiv.refl _ _)).injective
-  have hz := LinearMap.congr_fun hnat z
-  have hw := LinearMap.congr_fun hnat w
-  exact hz.trans ((congrArg (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso
-    X.toRingedSpace x B G) hzw).trans
-    hw.symm)
-
-private theorem stalk_tensorMap_comp_iso_mono
+/-- If `f` is bijective on the stalk at `x`, then `f ⊗ G` followed by an isomorphism is injective
+there. -/
+private theorem mono_stalk_tensorMap_comp
     {A B C : _root_.SheafOfModules.{u} X.ringCatSheaf} (f : A ⟶ B)
-    (G : _root_.SheafOfModules.{u} X.ringCatSheaf)
-    (e : (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj B).obj G) ≅ C) (x : X)
-    [IsIso ((AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map f)] :
-    Mono ((AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map
-      ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)).map
-        (X := (A, G)) (Y := (B, G)) (f, 𝟙 G) ≫ e.hom)) :=
-  mono_functor_map_comp _ _ _ (stalk_tensorRight_map_mono X f G x)
-    (mono_functor_map_of_isIso _ e)
+    (G : _root_.SheafOfModules.{u} X.ringCatSheaf) (e : B ⊗ₓ G ≅ C) (x : X)
+    (hf : IsIso ((stalkₓ x).map f)) :
+    Mono ((stalkₓ x).map ((f ▷ₓ G) ≫ e.hom)) := by
+  obtain ⟨e₁, e₂, h⟩ := exists_stalkMapL_tensorMap_eq X f G x
+  let ef := LinearEquiv.ofBijective (stalkMapL X.toRingedSpace A.val B.val f.val x)
+    (ConcreteCategory.bijective_of_isIso ((stalkₓ x).map f))
+  have _ : Mono ((stalkₓ x).map (f ▷ₓ G)) := (ModuleCat.mono_iff_injective _).2 fun z w hzw =>
+    e₁.injective ((LinearEquiv.rTensor (grpStalk X.toRingedSpace G.val x) ef).injective
+      (e₂.symm.injective ((h z).symm.trans (hzw.trans (h w)))))
+  have _ : IsIso ((stalkₓ x).map e.hom) := ((stalkₓ x).mapIso e).isIso_hom
+  exact (congrArg Mono ((stalkₓ x).map_comp (f ▷ₓ G) e.hom)).mpr (mono_comp _ _)
 
 /-- If a morphism is a monomorphism on the stalk at `x`, composing it with any morphism that is
 zero on that stalk after precomposing with its kernel inclusion gives zero. -/
@@ -688,53 +402,61 @@ private theorem stalk_map_kernel_ι_comp_eq_zero
       ((congrArg T.map (kernel.condition f)).trans ((T.map_zero _ _).trans zero_comp.symm)))
   exact (T.map_comp _ _).trans ((congrArg (· ≫ T.map _) hk).trans zero_comp)
 
-private theorem eq_zero_of_stalk_eq_zero_at_associated_tensor
-    [IsLocallyNoetherian X] {F L : _root_.SheafOfModules.{u} X.ringCatSheaf}
-    {A : _root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)}
-    [A.IsQuasicoherent] [F.IsQuasicoherent]
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
-    (f : A ⟶ (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj F).obj L))
-    (hf : ∀ x ∈ DCAG.Divisors.associatedPoints F,
-      (AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map f = 0) : f = 0 := by
-  let := hL
-  let W : _root_.SheafOfModules.{u} X.ringCatSheaf :=
-    (DCAG.SheafOfModules.Invertible.tensorPower X.sheaf.obj X.ringCatSheaf.property L (-1))
-  let Q : _root_.SheafOfModules.{u} X.ringCatSheaf ⥤ _root_.SheafOfModules.{u} X.ringCatSheaf :=
+/-- An invertible module on a locally Noetherian scheme is quasi-coherent. -/
+private theorem isQuasicoherent_of_isInvertible [IsLocallyNoetherian X]
+    {L : _root_.SheafOfModules.{u} X.ringCatSheaf}
+    (hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L) :
+    L.IsQuasicoherent := by
+  let : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L := hL
+  have _ := DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible X L
+  exact (((DCAG.AlgebraicGeometry.CoherenceCriteria.coherent_tfae X L).out 1 2 rfl rfl).mp
+    inferInstance).1
+
+/-- Tensoring on the right by an invertible module on a scheme is an equivalence. -/
+private instance isEquivalence_tensorRight (L : _root_.SheafOfModules.{u} X.ringCatSheaf)
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] :
     ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj W)
-  have hWinv : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj
-      X.ringCatSheaf.property W :=
-    tensorPower_isInvertible X.sheaf.obj X.ringCatSheaf.property L (-1)
-  let : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property W :=
-    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ W).mpr hWinv
-  have : W.IsCoherent := DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible X W
-  have : W.IsQuasicoherent :=
-      (((DCAG.AlgebraicGeometry.CoherenceCriteria.coherent_tfae X W).out 1 2 rfl
-        rfl).mp inferInstance).1
-  have hWq : W.IsQuasicoherent := inferInstance
-  have hAq : A.IsQuasicoherent := inferInstance
-  have : (Q.obj A).IsQuasicoherent :=
-    @AlgebraicGeometry.tensorSheaf_isQuasicoherent X.toRingedSpace A W hAq hWq
+      ⟨X.sheaf.obj, X.sheaf.property⟩).flip.obj L).IsEquivalence :=
+  DCAG.SheafOfModules.TensorPower.isEquivalence_tensorRightFunctor X.sheaf.obj
+    X.ringCatSheaf.property L
+
+/-- The isomorphism `(F ⊗ L) ⊗ L⁻¹ ≅ F` for an invertible module `L`. -/
+private def tensorTensorPowerNegOneIso (F L : _root_.SheafOfModules.{u} X.ringCatSheaf)
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] :
+    (F ⊗ₓ L) ⊗ₓ DCAG.SheafOfModules.TensorPower.tensorPower X.sheaf.obj X.ringCatSheaf.property L
+      (-1) ≅ F :=
+  tensorProductAssociator X.sheaf.obj X.ringCatSheaf.property F L _ ≪≫
+    tensorProductIso X.sheaf.obj X.ringCatSheaf.property (Iso.refl F)
+      (tensorProductIso X.sheaf.obj X.ringCatSheaf.property
+        (DCAG.SheafOfModules.TensorPower.tensorPowerOneIso X.sheaf.obj X.ringCatSheaf.property
+          L).symm (Iso.refl _) ≪≫
+          tensorPowerMulIsoNegOne X.sheaf.obj X.ringCatSheaf.property L) ≪≫
+    tensorProductRightUnitor X.sheaf.obj X.ringCatSheaf.property F
+
+/-- Let `W` be invertible and `B ⊗ W ≅ F`. A morphism from a quasi-coherent module to `B` which is
+zero on the stalks at the associated points of `F` is zero. -/
+private theorem eq_zero_of_stalk_eq_zero_at_associated_tensor
+    [IsLocallyNoetherian X] {A B F W : _root_.SheafOfModules.{u} X.ringCatSheaf}
+    [hA : A.IsQuasicoherent] [F.IsQuasicoherent]
+    (hW : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property W)
+    (e : B ⊗ₓ W ≅ F) (f : A ⟶ B)
+    (hf : ∀ x ∈ DCAG.Divisors.associatedPoints F, (stalkₓ x).map f = 0) : f = 0 := by
+  let Q : _root_.SheafOfModules.{u} X.ringCatSheaf ⥤ _root_.SheafOfModules.{u} X.ringCatSheaf :=
+    (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).flip.obj W
+  let : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property W := hW
+  have : (Q.obj A).IsQuasicoherent := @AlgebraicGeometry.tensorSheaf_isQuasicoherent
+    X.toRingedSpace A W hA (isQuasicoherent_of_isInvertible X hW)
   have : Q.IsEquivalence :=
-    tensorRightFunctor_isEquivalence X.sheaf.obj X.ringCatSheaf.property W
-  let eLW : (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj L).obj W) ≅
-        SheafOfModules.unit X.ringCatSheaf :=
-    tensorProductIso X.sheaf.obj X.ringCatSheaf.property
-      (tensorPowerOneIso X.sheaf.obj X.ringCatSheaf.property L).symm (Iso.refl W) ≪≫
-      tensorPowerMulIsoNegOne X.sheaf.obj X.ringCatSheaf.property L
-  let e : Q.obj ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj F).obj L)) ≅ F :=
-    tensorProductAssociator X.sheaf.obj X.ringCatSheaf.property F L W ≪≫
-      tensorProductIso X.sheaf.obj X.ringCatSheaf.property (Iso.refl F) eLW ≪≫
-      tensorProductRightUnitor X.sheaf.obj X.ringCatSheaf.property F
-  have hz : Q.map f ≫ e.hom = 0 := by
-    apply eq_zero_of_stalk_eq_zero_at_associated X
-    intro x hx
-    rw [Functor.map_comp, stalk_tensorRight_map_eq_zero X f W x (hf x hx), zero_comp]
-  have hq : Q.map f = 0 := (cancel_mono e.hom).1 (by simpa using hz)
+    DCAG.SheafOfModules.TensorPower.isEquivalence_tensorRightFunctor X.sheaf.obj
+      X.ringCatSheaf.property W
+  let e' : Q.obj B ≅ F := e
+  have hz : Q.map f ≫ e'.hom = 0 :=
+    eq_zero_of_stalk_eq_zero_at_associated X _ fun x hx =>
+      ((stalkₓ x).map_comp (Q.map f) e'.hom).trans
+        ((congrArg (· ≫ (stalkₓ x).map e'.hom)
+          (stalk_tensorRight_map_eq_zero X f W x (hf x hx))).trans zero_comp)
+  have hq : Q.map f = 0 := (cancel_mono e'.hom).1 (hz.trans zero_comp.symm)
   exact Q.map_injective (hq.trans (Q.map_zero _ _).symm)
 
 /-- The generic point of an irreducible component of a locally Noetherian scheme does not lie in a
@@ -768,7 +490,7 @@ private theorem associated_not_mem_denominatorBadLocus
     (L F : SheafOfModules.{u} X.ringCatSheaf)
     (s : MeromorphicSection X.sheaf L)
     [IsLocallyNoetherian X]
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
     (hs : IsRegularMeromorphicSection X.sheaf L s)
     [F.IsCoherent] (hF : HasNoEmbeddedAssociatedPoints F)
     (hSupp : (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules F).supp = Set.univ)
@@ -791,85 +513,78 @@ private theorem associated_not_mem_denominatorBadLocus
     (denominatorBadLocus_isClosed X L s hL) (denominatorBadLocus_isNowhereDense X L s hL hs)
 
 
-private theorem stalk_isIso_of_not_mem_cokernel_support
-    {A B : _root_.SheafOfModules.{u} X.ringCatSheaf} (f : A ⟶ B) [Mono f] (x : X)
-    (hx : x ∉ (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules (cokernel f)).supp) :
-    IsIso ((AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map f) := by
-  have := stalk_mono X f x
-  have : Epi ((AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map f) :=
-    (ModuleCat.epi_iff_surjective _).2
-      (stalk_surjective_of_not_mem_cokernel_support X f x hx)
-  exact isIso_of_mono_of_epi _
+/-- At an associated point of `F`, the action and the multiplication by `s` are injective on
+stalks. -/
+private theorem mono_stalk_action_and_sectionTensor
+    (L F : SheafOfModules.{u} X.ringCatSheaf)
+    (s : MeromorphicSection X.sheaf L)
+    (hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
+    (hs : IsRegularMeromorphicSection X.sheaf L s)
+    {x : X} (hx : x ∉ denominatorBadLocus X L s) :
+    Mono ((stalkₓ x).map (denominatorIdealAction X L F s)) ∧
+      Mono ((stalkₓ x).map (denominatorIdealSectionTensor X L F s)) := by
+  have hiso {A B : _root_.SheafOfModules.{u} X.ringCatSheaf} (f : A ⟶ B) [Mono f]
+      (h : x ∉ (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules (cokernel f)).supp) :
+      IsIso ((stalkₓ x).map f) := by
+    have := stalk_mono X f x
+    have := (notMem_supp_cokernel_iff X f x).1 h
+    exact isIso_of_mono_of_epi _
+  have := denominatorIdeal_inclusion_mono X L s hL
+  have := denominatorIdeal_section_mono X L s hL hs
+  exact ⟨mono_stalk_tensorMap_comp X _ F
+      (tensorProductLeftUnitor X.sheaf.obj X.ringCatSheaf.property F) x
+      (hiso (denominatorIdealι X L s) fun h => hx (Or.inl h)),
+    mono_stalk_tensorMap_comp X _ F
+      (tensorProductBraiding X.sheaf.obj X.ringCatSheaf.property L F) x
+      (hiso (denominatorIdealMul X L s) fun h => hx (Or.inr h))⟩
 
+/-- Let `a : A ⟶ F` and `m : A ⟶ B` be morphisms of quasi-coherent modules which are injective on
+the stalks at the associated points of `F`, and let `B ⊗ W ≅ F` with `W` invertible. Then `m` is
+zero on the kernel of `a`, and the map to the image of `a` is zero on the kernel of `m`. -/
 private theorem kernel_compositions_eq_zero
+    [IsLocallyNoetherian X] {A B F W : _root_.SheafOfModules.{u} X.ringCatSheaf}
+    (hA : A.IsQuasicoherent) (hB : B.IsQuasicoherent) (hF : F.IsQuasicoherent)
+    (hW : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property W)
+    (e : B ⊗ₓ W ≅ F) (a : A ⟶ F) (m : A ⟶ B)
+    (hmono : ∀ x ∈ DCAG.Divisors.associatedPoints F,
+      Mono ((stalkₓ x).map a) ∧ Mono ((stalkₓ x).map m)) :
+    kernel.ι a ≫ m = 0 ∧ kernel.ι m ≫ Abelian.factorThruImage a = 0 := by
+  have : (kernel a).IsQuasicoherent := isQuasicoherent_kernel a
+  have : (kernel m).IsQuasicoherent := isQuasicoherent_kernel m
+  refine ⟨eq_zero_of_stalk_eq_zero_at_associated_tensor X hW e _ fun x hx => ?_,
+    (cancel_mono (Abelian.image.ι a)).1 ?_⟩
+  · have := (hmono x hx).1
+    exact stalk_map_kernel_ι_comp_eq_zero X _ _ x
+  · rw [Category.assoc, Abelian.image.fac, zero_comp]
+    refine eq_zero_of_stalk_eq_zero_at_associated X _ fun x hx => ?_
+    have := (hmono x hx).2
+    exact stalk_map_kernel_ι_comp_eq_zero X _ _ x
+
+/-- The two canonical maps out of `I ⊗ F` have the same kernel. -/
+private theorem kernel_action_and_sectionTensor
     (L F : SheafOfModules.{u} X.ringCatSheaf)
     (s : MeromorphicSection X.sheaf L)
     [IsLocallyNoetherian X]
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
     (hs : IsRegularMeromorphicSection X.sheaf L s)
     [F.IsCoherent] (hF : HasNoEmbeddedAssociatedPoints F)
     (hSupp : (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules F).supp = Set.univ) :
-    kernel.ι (actionMod X L F s) ≫ sectionTensorMod X L F s = 0 ∧
-      kernel.ι (sectionTensorMod X L F s) ≫ Abelian.factorThruImage (actionMod X L F s) = 0 := by
-  let := hL
-  have : F.IsQuasicoherent :=
-      (((DCAG.AlgebraicGeometry.CoherenceCriteria.coherent_tfae X F).out 1 2 rfl
-        rfl).mp inferInstance).1
-  let : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L :=
-    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).mpr hL
-  have : L.IsCoherent := DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible X L
-  have : L.IsQuasicoherent :=
-      (((DCAG.AlgebraicGeometry.CoherenceCriteria.coherent_tfae X L).out 1 2 rfl
-        rfl).mp inferInstance).1
-  have : (denominatorIdeal X L s).IsQuasicoherent :=
-    denominatorIdeal_isQuasicoherent X L s hL
-  have hIq : (denominatorIdeal X L s).IsQuasicoherent := inferInstance
-  have hFq : F.IsQuasicoherent := inferInstance
-  have hLq : L.IsQuasicoherent := inferInstance
-  have hIFq : ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj (denominatorIdeal X L s)).obj
-        F)).IsQuasicoherent :=
-    @AlgebraicGeometry.tensorSheaf_isQuasicoherent X.toRingedSpace _ _ hIq hFq
-  have hFLq : ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj F).obj L)).IsQuasicoherent :=
-    @AlgebraicGeometry.tensorSheaf_isQuasicoherent X.toRingedSpace _ _ hFq hLq
-  have : (kernel (actionMod X L F s)).IsQuasicoherent :=
-    @isQuasicoherent_kernel X _ _ hIFq hFq (actionMod X L F s)
-  have hKq : (kernel (sectionTensorMod X L F s)).IsQuasicoherent :=
-    @isQuasicoherent_kernel X _ _ hIFq hFLq (sectionTensorMod X L F s)
-  have hmono : ∀ x ∈ DCAG.Divisors.associatedPoints F,
-        Mono ((AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map
-          (actionMod X L F s)) ∧
-        Mono ((AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map
-          (sectionTensorMod X L F s)) := by
-    intro x hx
-    let T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x
-    have hx' := associated_not_mem_denominatorBadLocus X L F s hL hs hF hSupp x hx
-    have := denominatorIdeal_inclusion_mono X L s hL
-    have := denominatorIdeal_section_mono X L s hL hs
-    have : IsIso (T.map (denominatorIdealι X L s)) :=
-      stalk_isIso_of_not_mem_cokernel_support X _ x (fun h => hx' (Or.inl h))
-    have : IsIso (T.map (denominatorIdealMul X L s)) :=
-      stalk_isIso_of_not_mem_cokernel_support X _ x (fun h => hx' (Or.inr h))
-    exact ⟨stalk_tensorMap_comp_iso_mono X (denominatorIdealι X L s) F
-        (tensorProductLeftUnitor X.sheaf.obj X.ringCatSheaf.property F) x,
-      stalk_tensorMap_comp_iso_mono X (denominatorIdealMul X L s) F
-        (tensorProductBraiding X.sheaf.obj X.ringCatSheaf.property L F) x⟩
-  constructor
-  · apply eq_zero_of_stalk_eq_zero_at_associated_tensor X hL
-    intro x hx
-    have := (hmono x hx).1
-    exact stalk_map_kernel_ι_comp_eq_zero X _ _ x
-  · have hz := @eq_zero_of_stalk_eq_zero_at_associated X _ _ _ hKq hFq
-      (kernel.ι (sectionTensorMod X L F s) ≫ actionMod X L F s) (by
-        intro x hx
-        have := (hmono x hx).2
-        exact stalk_map_kernel_ι_comp_eq_zero X _ _ x)
-    exact (Abelian.imageStrongEpiMonoFactorisation (actionMod X L F s)).m_mono.right_cancellation
-      _ _ ((Category.assoc _ _ _).trans
-      ((congrArg (kernel.ι (sectionTensorMod X L F s) ≫ ·)
-        (Abelian.image.fac (actionMod X L F s))).trans (hz.trans zero_comp.symm)))
-
+    kernel.ι (denominatorIdealAction X L F s) ≫ denominatorIdealSectionTensor X L F s = 0 ∧
+      kernel.ι (denominatorIdealSectionTensor X L F s) ≫
+        Abelian.factorThruImage (denominatorIdealAction X L F s) = 0 := by
+  have hFq : F.IsQuasicoherent :=
+    (((DCAG.AlgebraicGeometry.CoherenceCriteria.coherent_tfae X F).out 1 2 rfl rfl).mp
+      inferInstance).1
+  exact kernel_compositions_eq_zero X
+    (@AlgebraicGeometry.tensorSheaf_isQuasicoherent X.toRingedSpace _ _
+      (denominatorIdeal_isQuasicoherent X L s hL) hFq)
+    (@AlgebraicGeometry.tensorSheaf_isQuasicoherent X.toRingedSpace _ _ hFq
+      (isQuasicoherent_of_isInvertible X hL)) hFq
+    (DCAG.SheafOfModules.TensorPower.isInvertible_tensorPower X.sheaf.obj X.ringCatSheaf.property L
+      (-1))
+    (tensorTensorPowerNegOneIso X F L) _ _ fun x hx =>
+      mono_stalk_action_and_sectionTensor X L F s hL hs
+        (associated_not_mem_denominatorBadLocus X L F s hL hs hF hSupp x hx)
 
 /-- The canonical section action, specified by its value on local products. -/
 @[stacks 02P2 "the second canonical map"]
@@ -877,24 +592,21 @@ noncomputable def denominatorIdealTimesModuleMul
     (L F : SheafOfModules.{u} X.ringCatSheaf)
     (s : MeromorphicSection X.sheaf L)
     [IsLocallyNoetherian X]
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
     (hs : IsRegularMeromorphicSection X.sheaf L s)
     [F.IsCoherent]
     (hF : HasNoEmbeddedAssociatedPoints F)
     (hSupp : (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules F).supp = Set.univ) :
-      { f : denominatorIdealTimesModule X L F s ⟶
-          (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj F).obj L) //
+      { f : denominatorIdealTimesModule X L F s ⟶ F ⊗ₓ L //
         Abelian.factorThruImage (denominatorIdealAction X L F s) ≫ f =
           denominatorIdealSectionTensor X L F s } := by
     exact ⟨(Abelian.coimageIsoImage (denominatorIdealAction X L F s)).inv ≫
         cokernel.desc (kernel.ι (denominatorIdealAction X L F s))
           (denominatorIdealSectionTensor X L F s)
-        (by exact (kernel_compositions_eq_zero X L F s hL hs hF hSupp).1),
+        (by exact (kernel_action_and_sectionTensor X L F s hL hs hF hSupp).1),
       by exact factorThruImage_imageDesc _ _ _⟩
 
-/-- The inclusion `I F ⟶ F` is a monomorphism, because `I F` is by definition the image of the
-action of `I` on `F`. -/
+/-- The inclusion `I F ⟶ F` is a monomorphism ([Stacks, Tag 02P2]). -/
 @[stacks 02P2 "injectivity of the first map"]
 theorem denominatorIdealTimesModuleι_mono
     (L F : SheafOfModules.{u} X.ringCatSheaf)
@@ -909,15 +621,15 @@ theorem denominatorIdealTimesModuleMul_mono
     (L F : SheafOfModules.{u} X.ringCatSheaf)
     (s : MeromorphicSection X.sheaf L)
     [IsLocallyNoetherian X]
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
     (hs : IsRegularMeromorphicSection X.sheaf L s)
     [F.IsCoherent]
     (hF : HasNoEmbeddedAssociatedPoints F)
     (hSupp : (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules F).supp = Set.univ) :
     Mono (denominatorIdealTimesModuleMul X L F s hL hs hF hSupp).val :=
   mono_imageDesc _ _
-    (kernel_compositions_eq_zero X L F s hL hs hF hSupp).1
-    (kernel_compositions_eq_zero X L F s hL hs hF hSupp).2
+    (kernel_action_and_sectionTensor X L F s hL hs hF hSupp).1
+    (kernel_action_and_sectionTensor X L F s hL hs hF hSupp).2
 
 /-- The cokernel of the inclusion `I F ⟶ F` is supported on `denominatorBadLocus X L s`. -/
 @[stacks 02P2 "support of the first cokernel"]
@@ -929,13 +641,11 @@ theorem denominatorIdealTimesModuleι_cokernel_support
       denominatorBadLocus X L s := by
   intro x hx
   by_contra hnot
-  have hι := stalk_surjective_of_not_mem_cokernel_support X (denominatorIdealι X L s) x
-    (fun h => hnot (Or.inl h))
-  exact not_mem_cokernel_support_of_factor X (Abelian.factorThruImage _)
-    (denominatorIdealTimesModuleι X L F s) (denominatorIdealAction X L F s)
-    (Abelian.image.fac _) x
-    (stalk_surjective_tensorMap_comp_iso X (denominatorIdealι X L s)
-      (tensorProductLeftUnitor X.sheaf.obj X.ringCatSheaf.property F) x hι) hx
+  have := (notMem_supp_cokernel_iff X (denominatorIdealι X L s) x).1 fun h => hnot (Or.inl h)
+  exact notMem_supp_cokernel_of_comp_eq X (Abelian.factorThruImage _)
+    (denominatorIdealTimesModuleι X L F s) (denominatorIdealAction X L F s) (Abelian.image.fac _) x
+    (epi_stalk_tensorMap_comp X (denominatorIdealι X L s)
+      (tensorProductLeftUnitor X.sheaf.obj X.ringCatSheaf.property F) x) hx
 
 /-- Under the hypotheses of `denominatorIdealTimesModuleMul`, the cokernel of the second
 canonical map `I F ⟶ F ⊗ L` is supported on `denominatorBadLocus X L s`. -/
@@ -944,7 +654,7 @@ theorem denominatorIdealTimesModuleMul_cokernel_supp
     (L F : SheafOfModules.{u} X.ringCatSheaf)
     (s : MeromorphicSection X.sheaf L)
     [IsLocallyNoetherian X]
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
     (hs : IsRegularMeromorphicSection X.sheaf L s)
     [F.IsCoherent]
     (hF : HasNoEmbeddedAssociatedPoints F)
@@ -952,14 +662,13 @@ theorem denominatorIdealTimesModuleMul_cokernel_supp
     (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules
       (cokernel (denominatorIdealTimesModuleMul X L F s hL hs hF hSupp).val)).supp ⊆
       denominatorBadLocus X L s := by
-      intro x hx
-      by_contra hnot
-      have hμ := stalk_surjective_of_not_mem_cokernel_support X (denominatorIdealMul X L s) x
-        (fun h => hnot (Or.inr h))
-      exact not_mem_cokernel_support_of_factor X (Abelian.factorThruImage _) _ _
-        (denominatorIdealTimesModuleMul X L F s hL hs hF hSupp).property x
-        (stalk_surjective_tensorMap_comp_iso X (denominatorIdealMul X L s)
-          (tensorProductBraiding X.sheaf.obj X.ringCatSheaf.property L F) x hμ) hx
+  intro x hx
+  by_contra hnot
+  have := (notMem_supp_cokernel_iff X (denominatorIdealMul X L s) x).1 fun h => hnot (Or.inr h)
+  exact notMem_supp_cokernel_of_comp_eq X (Abelian.factorThruImage _) _ _
+    (denominatorIdealTimesModuleMul X L F s hL hs hF hSupp).property x
+    (epi_stalk_tensorMap_comp X (denominatorIdealMul X L s)
+      (tensorProductBraiding X.sheaf.obj X.ringCatSheaf.property L F) x) hx
 
 
 end AlgebraicGeometry

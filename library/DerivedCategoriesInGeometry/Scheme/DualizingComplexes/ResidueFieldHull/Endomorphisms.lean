@@ -2,25 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/ResidueFieldHull/Endomorphisms.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Artinian
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ResidueFieldHull.PowerTorsionFiltration
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
 
 /-!
 # The endomorphism ring of the injective hull of the residue field
 
-Let `R` be a Noetherian local ring and let `E` be an injective hull of its residue field,
-presented by an essential monomorphism `i : κ ⟶ E` in `ModuleCat R`.  Restricting an
-endomorphism of `E` to the Artinian pieces `E[𝔪^(n+1)]` gives a compatible family of elements of
-the quotients `R / 𝔪^(n+1)`, and this identifies `End_R(E)` with the completion `R^∧` of `R`.
+Let `R` be a Noetherian local ring with maximal ideal `𝔪`, and `E` an injective hull of its residue
+field.  An endomorphism of `E` acts on `E[𝔪^(n+1)]` as an element of `R / 𝔪^(n+1)`, its coefficient.
+The coefficients form an element of the completion `R^∧`, and this identifies `End_R(E)` with `R^∧`.
 
-It was split from `StacksFrontier.RingTheory.Dualizing.ResidueFieldHull`, which re-exports it.
+## Main definitions
+
+* `Dualizing.endomorphismCoefficient`: the coefficient in `R / 𝔪^(n+1)` of an endomorphism of `E`.
+* `Dualizing.completionScalarAction`: the action of `R^∧` on `E`.
+* `Dualizing.endAlgEquivAdicCompletion`: the isomorphism `End_R(E) ≃ₐ[R] R^∧`.
 
 ## Main results
 
-* `Dualizing.endAlgEquivAdicCompletion` — `End_R(E) ≃ₐ[R] R^∧`.
+* `Dualizing.exists_mem_maximalIdealPowTorsion`: every element of `E` is killed by some `𝔪^(n+1)`.
+* `Dualizing.algebraMap_end_maximalIdealPowTorsion_bijective`: the endomorphisms of `E[𝔪^(n+1)]`
+  over `R / 𝔪^(n+1)` are the multiplications by the elements of `R / 𝔪^(n+1)`.
 
 ## References
 
@@ -38,7 +49,7 @@ namespace Dualizing
 section Endomorphisms
 
 /-- An `R`-linear endomorphism of `E` maps `E[𝔪^(n+1)]` into itself. -/
-public lemma endomorphism_preserves_maximalIdealPowTorsion
+public lemma apply_mem_maximalIdealPowTorsion
     (R : Type u) [CommRing R] [IsLocalRing R]
     (E : Type u) [AddCommGroup E] [Module R E]
     (f : Module.End R E) (n : ℕ)
@@ -50,16 +61,15 @@ public lemma endomorphism_preserves_maximalIdealPowTorsion
   rw [← f.map_smul]
   simpa using congrArg f (hx a)
 
-/-- `E[𝔪^(m+1)] ≤ E[𝔪^(n+1)]` for `m ≤ n`. -/
-private theorem maximalIdealPowTorsion_mono
+/-- `E[𝔪^(m+1)] ⊆ E[𝔪^(n+1)]` for `m ≤ n`. -/
+public theorem maximalIdealPowTorsion_mono
     (R : Type u) [CommRing R] [IsLocalRing R]
     (E : Type u) [AddCommGroup E] [Module R E] {m n : ℕ} (h : m ≤ n) :
     maximalIdealPowTorsion R (ModuleCat.of R E) m ≤ maximalIdealPowTorsion R (ModuleCat.of R E) n :=
   Submodule.torsionBySet_le_torsionBySet_pow _ _ (Nat.add_le_add_right h 1) _
 
-/-- Every element of an injective hull `E` of the residue field is killed by some power of the
-maximal ideal: it lies in some `E[𝔪^(n+1)]`. -/
-public lemma exists_maximalIdealPowTorsion_mem
+/-- Every element of an injective hull `E` of the residue field lies in some `E[𝔪^(n+1)]`. -/
+public lemma exists_mem_maximalIdealPowTorsion
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (E : Type u) [AddCommGroup E] [Module R E]
     (i : ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R) ⟶ ModuleCat.of R E)
@@ -76,7 +86,7 @@ public lemma exists_maximalIdealPowTorsion_mem
   exact (Submodule.mem_iSup_of_chain T x).mp hx
 
 /-- For a Noetherian local ring `R`, the quotient `R / 𝔪^(n+1)` is Artinian. -/
-public lemma artinian_maximalIdeal_pow_quotient
+public lemma _root_.IsLocalRing.isArtinianRing_quotient_maximalIdeal_pow
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (n : ℕ) : IsArtinianRing (R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1)) := by
   let m := IsLocalRing.maximalIdeal R
@@ -89,7 +99,7 @@ public lemma artinian_maximalIdeal_pow_quotient
   simp
 
 /-- For a local ring `R`, the quotient `R / 𝔪^(n+1)` is local. -/
-public lemma local_maximalIdeal_pow_quotient
+public lemma _root_.IsLocalRing.isLocalRing_quotient_maximalIdeal_pow
     (R : Type u) [CommRing R] [IsLocalRing R]
     (n : ℕ) : IsLocalRing (R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1)) := by
   let m := IsLocalRing.maximalIdeal R
@@ -102,15 +112,15 @@ public lemma local_maximalIdeal_pow_quotient
     Ideal.Quotient.mk_surjective
 
 /-- The quotient map `R → R / 𝔪^(n+1)` induces a bijection on residue fields. -/
-public lemma residueFieldMap_maximalIdealPow_quotient_bijective
+public lemma _root_.IsLocalRing.residueFieldMap_quotient_maximalIdeal_pow_bijective
     (R : Type u) [CommRing R] [IsLocalRing R] (n : ℕ) :
-    letI := local_maximalIdeal_pow_quotient R n
+    letI := IsLocalRing.isLocalRing_quotient_maximalIdeal_pow R n
     letI : IsLocalHom (Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ (n + 1))) :=
       IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective
     Function.Bijective
       (IsLocalRing.ResidueField.map
         (Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ (n + 1)))) := by
-  let := local_maximalIdeal_pow_quotient R n
+  let := IsLocalRing.isLocalRing_quotient_maximalIdeal_pow R n
   let q : R →+* R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1) := Ideal.Quotient.mk _
   have : IsLocalHom q := IsLocalHom.of_surjective q Ideal.Quotient.mk_surjective
   refine ⟨RingHom.injective _, ?_⟩
@@ -121,30 +131,30 @@ public lemma residueFieldMap_maximalIdealPow_quotient_bijective
 
 /-- The ring isomorphism between the residue fields of `R` and of `R / 𝔪^(n+1)` induced by the
 quotient map. -/
-public noncomputable def residueFieldMaximalIdealPowQuotientEquiv
+public noncomputable def _root_.IsLocalRing.residueFieldEquivQuotientPow
     (R : Type u) [CommRing R] [IsLocalRing R] (n : ℕ) :
-    letI := local_maximalIdeal_pow_quotient R n
+    letI := IsLocalRing.isLocalRing_quotient_maximalIdeal_pow R n
     IsLocalRing.ResidueField R ≃+*
       IsLocalRing.ResidueField (R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1)) := by
-  letI := local_maximalIdeal_pow_quotient R n
+  letI := IsLocalRing.isLocalRing_quotient_maximalIdeal_pow R n
   letI : IsLocalHom (Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R) ^ (n + 1))) :=
     IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective
   exact RingEquiv.ofBijective
     (IsLocalRing.ResidueField.map (Ideal.Quotient.mk _))
-    (residueFieldMap_maximalIdealPow_quotient_bijective R n)
+    (IsLocalRing.residueFieldMap_quotient_maximalIdeal_pow_bijective R n)
 
 /-- The identification of the residue field of `R / 𝔪^(n+1)` with the residue field of `R`, as a
 linear equivalence over `R / 𝔪^(n+1)`. -/
-public noncomputable def residueFieldMaximalIdealPowQuotientLinearEquiv
+public noncomputable def residueFieldQuotientPowLinearEquiv
     (R : Type u) [CommRing R] [IsLocalRing R] (n : ℕ) :
     let Q := R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1)
-    letI := local_maximalIdeal_pow_quotient R n
-    letI := (residueFieldIsTorsionByMaximalIdealPow R n).module
+    letI := IsLocalRing.isLocalRing_quotient_maximalIdeal_pow R n
+    letI := (isTorsionBySet_residueField_maximalIdeal_pow R n).module
     IsLocalRing.ResidueField Q ≃ₗ[Q] IsLocalRing.ResidueField R := by
   let Q := R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1)
-  letI := local_maximalIdeal_pow_quotient R n
-  letI := (residueFieldIsTorsionByMaximalIdealPow R n).module
-  let e := residueFieldMaximalIdealPowQuotientEquiv R n
+  letI := IsLocalRing.isLocalRing_quotient_maximalIdeal_pow R n
+  letI := (isTorsionBySet_residueField_maximalIdeal_pow R n).module
+  let e := IsLocalRing.residueFieldEquivQuotientPow R n
   refine { e.symm.toAddEquiv with map_smul' := ?_ }
   intro q x
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective q
@@ -156,31 +166,6 @@ public noncomputable def residueFieldMaximalIdealPowQuotientLinearEquiv
     e ((IsLocalRing.residue R r) * e.symm x)
   rw [map_mul, e.apply_symm_apply]
   congr 1
-
-/-- Precomposing an injective hull of `K` with a linear equivalence from the residue field onto `K`
-gives an injective hull of the residue field. -/
-public lemma injectiveHull_precomp_linearEquiv
-    (S : Type u) [CommRing S] [IsLocalRing S]
-    (K T : Type u) [AddCommGroup K] [AddCommGroup T]
-    [Module S K] [Module S T]
-    (e : IsLocalRing.ResidueField S ≃ₗ[S] K)
-    (j : ModuleCat.of S K ⟶ ModuleCat.of S T) [Mono j]
-    (hj : Module.IsInjectiveHull j) :
-    let i := e.toModuleIso.hom ≫ j
-    letI : Mono i :=
-      (ModuleCat.mono_iff_injective _).2 (by
-        intro x y h
-        change j.hom (e x) = j.hom (e y) at h
-        exact e.injective (((ModuleCat.mono_iff_injective j).1 (by infer_instance)) h))
-    Module.IsInjectiveHull i := by
-  intro i
-  refine ⟨hj.1, ?_⟩
-  have hmk : Subobject.mk i = Subobject.mk j :=
-    Subobject.mk_eq_mk_of_comm i j e.toModuleIso (by ext; rfl)
-  intro U hU
-  change U ⊓ Subobject.mk i ≠ ⊥
-  rw [hmk]
-  exact hj.2 U hU
 
 /-- The residue field of `R` and the quotient `R / 𝔪` are the same `R`-module. -/
 public def residueFieldQuotientLinearEquiv
@@ -198,37 +183,39 @@ public def residueFieldQuotientLinearEquiv
 public noncomputable def residueFieldQuotientLinearEquivOverPow
     (R : Type u) [CommRing R] [IsLocalRing R] (n : ℕ) :
     let Q := R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1)
-    letI := (residueFieldIsTorsionByMaximalIdealPow R n).module
-    letI := (residueFieldModelIsTorsionByMaximalIdealPow R
+    letI := (isTorsionBySet_residueField_maximalIdeal_pow R n).module
+    letI := (isTorsionBySet_maximalIdeal_pow_of_equiv R
       (ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R))
       (residueFieldQuotientLinearEquiv R) n).module
     IsLocalRing.ResidueField R ≃ₗ[Q] R ⧸ IsLocalRing.maximalIdeal R := by
-  letI := (residueFieldIsTorsionByMaximalIdealPow R n).module
-  letI := (residueFieldModelIsTorsionByMaximalIdealPow R
+  letI := (isTorsionBySet_residueField_maximalIdeal_pow R n).module
+  letI := (isTorsionBySet_maximalIdeal_pow_of_equiv R
     (ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R))
     (residueFieldQuotientLinearEquiv R) n).module
   exact { (residueFieldQuotientLinearEquiv R).toAddEquiv with
-    map_smul' := by intro _ _; rfl }
+    map_smul' := by
+      intro _ _
+      rfl }
 
-/-- Over `Q = R / 𝔪^(n+1)`, every endomorphism of `E[𝔪^(n+1)]` is multiplication by a unique
-scalar of `Q`: the map `Q → End_Q(E[𝔪^(n+1)])` is bijective. -/
-public lemma scalarAction_maximalIdealPowTorsion_bijective
+/-- Every endomorphism of `E[𝔪^(n+1)]` over `Q = R / 𝔪^(n+1)` is multiplication by a unique scalar:
+the map `Q → End_Q(E[𝔪^(n+1)])` is bijective. -/
+public lemma algebraMap_end_maximalIdealPowTorsion_bijective
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (E : Type u) [AddCommGroup E] [Module R E]
     (i : ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R) ⟶ ModuleCat.of R E)
     [Mono i] (hi : Module.IsInjectiveHull i) (n : ℕ) :
     let Q := R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1)
-    letI := artinian_maximalIdeal_pow_quotient R n
+    letI := IsLocalRing.isArtinianRing_quotient_maximalIdeal_pow R n
     Function.Bijective (algebraMap Q
       (Module.End Q (maximalIdealPowTorsion R (ModuleCat.of R E) n))) := by
   let Q := R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1)
-  let := artinian_maximalIdeal_pow_quotient R n
-  let := local_maximalIdeal_pow_quotient R n
+  let := IsLocalRing.isArtinianRing_quotient_maximalIdeal_pow R n
+  let := IsLocalRing.isLocalRing_quotient_maximalIdeal_pow R n
   let e₀ := residueFieldQuotientLinearEquiv R
-  let hK := residueFieldModelIsTorsionByMaximalIdealPow R
+  let hK := isTorsionBySet_maximalIdeal_pow_of_equiv R
     (ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R)) e₀ n
   let := hK.module
-  let e := (residueFieldMaximalIdealPowQuotientLinearEquiv R n).trans
+  let e := (residueFieldQuotientPowLinearEquiv R n).trans
     (residueFieldQuotientLinearEquivOverPow R n)
   let j := residueFieldToMaximalIdealPowTorsion R e₀ i n
   let : Mono (ModuleCat.ofHom j) :=
@@ -236,34 +223,33 @@ public lemma scalarAction_maximalIdealPowTorsion_bijective
       (residueFieldToMaximalIdealPowTorsion_injective R e₀ i
         ((ModuleCat.mono_iff_injective i).1 (by infer_instance)) n)
   have hj : Module.IsInjectiveHull (ModuleCat.ofHom j) :=
-    maximalIdealPowTorsion_isInjectiveHull R
+    isInjectiveHull_maximalIdealPowTorsion R
       (ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R))
       (ModuleCat.of R E) e₀ i hi n
   let iQ := e.toModuleIso.hom ≫ ModuleCat.ofHom j
   let : Mono iQ := inferInstance
   have hiQ : Module.IsInjectiveHull iQ :=
-    injectiveHull_precomp_linearEquiv Q _ _ e (ModuleCat.ofHom j) hj
+    Module.IsInjectiveHull.iso_comp e.toModuleIso (ModuleCat.ofHom j) hj
   exact algebraMap_end_bijective_of_isInjectiveHull Q _ iQ hiQ
 
-/-- Restricting an `R`-linear endomorphism of `E` to `E[𝔪^(n+1)]`, viewed as an endomorphism over
-`R / 𝔪^(n+1)`. -/
-public def restrictEndToMaximalIdealPowTorsionOverQuotient
+/-- The restriction of an endomorphism of `E` to `E[𝔪^(n+1)]`, as a ring homomorphism. -/
+public def restrictEndMaximalIdealPowTorsion
     (R : Type u) [CommRing R] [IsLocalRing R]
     (E : Type u) [AddCommGroup E] [Module R E] (n : ℕ) :
     Module.End R E →+* Module.End
       (R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1))
       (maximalIdealPowTorsion R (ModuleCat.of R E) n) where
   toFun f :=
-    { toFun := fun x ↦ ⟨f x, endomorphism_preserves_maximalIdealPowTorsion R E f n x⟩
+    { toFun := fun x ↦ ⟨f x, apply_mem_maximalIdealPowTorsion R E f n x⟩
       map_add' := fun x y ↦ Subtype.ext (f.map_add x y)
       map_smul' := by
         intro q x
         induction q using Quotient.inductionOn' with
         | _ r => exact Subtype.ext (f.map_smul r x) }
-  map_one' := by ext x; rfl
-  map_mul' f g := by ext x; rfl
-  map_zero' := by ext x; rfl
-  map_add' f g := by ext x; rfl
+  map_one' := LinearMap.ext fun _ ↦ Subtype.ext rfl
+  map_mul' _ _ := LinearMap.ext fun _ ↦ Subtype.ext rfl
+  map_zero' := LinearMap.ext fun _ ↦ Subtype.ext rfl
+  map_add' _ _ := LinearMap.ext fun _ ↦ Subtype.ext rfl
 
 /-- The scalar of `R / 𝔪^(n+1)` by which an endomorphism of `E` acts on `E[𝔪^(n+1)]`. -/
 public noncomputable def endomorphismCoefficient
@@ -273,8 +259,8 @@ public noncomputable def endomorphismCoefficient
     [Mono i] (hi : Module.IsInjectiveHull i)
     (n : ℕ) (f : Module.End R E) :
     R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1) :=
-  Classical.choose ((scalarAction_maximalIdealPowTorsion_bijective R E i hi n).2
-    (restrictEndToMaximalIdealPowTorsionOverQuotient R E n f))
+  Classical.choose ((algebraMap_end_maximalIdealPowTorsion_bijective R E i hi n).2
+    (restrictEndMaximalIdealPowTorsion R E n f))
 
 /-- An endomorphism of `E` acts on `E[𝔪^(n+1)]` as multiplication by its coefficient. -/
 public lemma endomorphismCoefficient_spec
@@ -287,9 +273,9 @@ public lemma endomorphismCoefficient_spec
       (Module.End (R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1))
         (maximalIdealPowTorsion R (ModuleCat.of R E) n))
       (endomorphismCoefficient R E i hi n f) =
-      restrictEndToMaximalIdealPowTorsionOverQuotient R E n f :=
-  Classical.choose_spec ((scalarAction_maximalIdealPowTorsion_bijective R E i hi n).2
-    (restrictEndToMaximalIdealPowTorsionOverQuotient R E n f))
+      restrictEndMaximalIdealPowTorsion R E n f :=
+  Classical.choose_spec ((algebraMap_end_maximalIdealPowTorsion_bijective R E i hi n).2
+    (restrictEndMaximalIdealPowTorsion R E n f))
 
 /-- The coefficient of an endomorphism is the only scalar of `R / 𝔪^(n+1)` acting on `E[𝔪^(n+1)]`
 as the endomorphism does. -/
@@ -302,12 +288,12 @@ public lemma endomorphismCoefficient_unique
     (q : R ⧸ (IsLocalRing.maximalIdeal R) ^ (n + 1))
     (hq : algebraMap _ (Module.End _
       (maximalIdealPowTorsion R (ModuleCat.of R E) n)) q =
-      restrictEndToMaximalIdealPowTorsionOverQuotient R E n f) :
+      restrictEndMaximalIdealPowTorsion R E n f) :
     q = endomorphismCoefficient R E i hi n f :=
-  (scalarAction_maximalIdealPowTorsion_bijective R E i hi n).1
+  (algebraMap_end_maximalIdealPowTorsion_bijective R E i hi n).1
     (hq.trans (endomorphismCoefficient_spec R E i hi n f).symm)
 
-/-- An endomorphism of `E` acts on `E[𝔪^(n+1)]` as multiplication by its coefficient. -/
+/-- The value of an endomorphism of `E` on `E[𝔪^(n+1)]` in terms of its coefficient. -/
 private theorem endomorphismCoefficient_smul_val
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (E : Type u) [AddCommGroup E] [Module R E]
@@ -334,7 +320,7 @@ private theorem val_factor_smul_maximalIdealPowTorsion
 
 /-- The coefficients of an endomorphism in degrees `m ≤ n` are compatible under the projection
 `R / 𝔪^(n+1) → R / 𝔪^(m+1)`. -/
-public lemma endomorphismCoefficient_compatible
+public lemma factor_endomorphismCoefficient
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (E : Type u) [AddCommGroup E] [Module R E]
     (i : ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R) ⟶ ModuleCat.of R E)
@@ -343,30 +329,16 @@ public lemma endomorphismCoefficient_compatible
     Ideal.Quotient.factor (Ideal.pow_le_pow_right (Nat.add_le_add_right hmn 1))
       (endomorphismCoefficient R E i hi n f) =
       endomorphismCoefficient R E i hi m f := by
-  apply (scalarAction_maximalIdealPowTorsion_bijective R E i hi m).1
+  apply (algebraMap_end_maximalIdealPowTorsion_bijective R E i hi m).1
   ext x
   simp only [Module.algebraMap_end_apply]
   exact (val_factor_smul_maximalIdealPowTorsion R E hmn _ x).trans
     ((endomorphismCoefficient_smul_val R E i hi n f _).trans
       (endomorphismCoefficient_smul_val R E i hi m f x).symm)
 
-/-- The components of an element of the `I`-adic completion are compatible under the projections
-`R / I^n → R / I^m` for `m ≤ n`. -/
-public lemma adicCompletion_evalₐ_factor
-    (R : Type u) [CommRing R] (I : Ideal R)
-    {m n : ℕ} (hmn : m ≤ n) (x : AdicCompletion I R) :
-    Ideal.Quotient.factor (Ideal.pow_le_pow_right hmn)
-      (AdicCompletion.evalₐ I n x) = AdicCompletion.evalₐ I m x := by
-  obtain ⟨a, rfl⟩ := AdicCompletion.mk_surjective I R x
-  change Ideal.Quotient.factor (Ideal.pow_le_pow_right hmn)
-      (AdicCompletion.evalₐ I n (AdicCompletion.mkₐ I a)) =
-      AdicCompletion.evalₐ I m (AdicCompletion.mkₐ I a)
-  simpa only [AdicCompletion.evalₐ_mkₐ, Ideal.Quotient.factor_mk] using
-    AdicCompletion.Ideal.mk_eq_mk I hmn a
-
 /-- For an element `y` of the completion, the action of its component in degree `m` on
 `E[𝔪^(m+1)]` agrees with that of its component in any degree `n ≥ m`. -/
-public lemma completionScalar_coherent
+public lemma evalₐ_smul_maximalIdealPowTorsion_eq
     (R : Type u) [CommRing R] [IsLocalRing R]
     (E : Type u) [AddCommGroup E] [Module R E]
     (y : AdicCompletion (IsLocalRing.maximalIdeal R) R)
@@ -379,8 +351,7 @@ public lemma completionScalar_coherent
         (m + 1) (n + 1) (Nat.add_le_add_right hmn 1)
         (IsLocalRing.maximalIdeal R) x.property⟩ :
         maximalIdealPowTorsion R (ModuleCat.of R E) n)).val := by
-  rw [← adicCompletion_evalₐ_factor R (IsLocalRing.maximalIdeal R)
-    (Nat.add_le_add_right hmn 1) y]
+  rw [← AdicCompletion.factorPow_evalₐ (IsLocalRing.maximalIdeal R) (Nat.add_le_add_right hmn 1) y]
   exact val_factor_smul_maximalIdealPowTorsion R E hmn _ x
 
 /-- The action of an element `y` of the completion `R^∧` on `E`: on an element of `E[𝔪^(n+1)]` it
@@ -391,13 +362,13 @@ public noncomputable def completionScalarAction
     (i : ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R) ⟶ ModuleCat.of R E)
     [Mono i] (hi : Module.IsInjectiveHull i)
     (y : AdicCompletion (IsLocalRing.maximalIdeal R) R) (x : E) : E :=
-  let n := Classical.choose (exists_maximalIdealPowTorsion_mem R E i hi x)
-  let hx := Classical.choose_spec (exists_maximalIdealPowTorsion_mem R E i hi x)
+  let n := Classical.choose (exists_mem_maximalIdealPowTorsion R E i hi x)
+  let hx := Classical.choose_spec (exists_mem_maximalIdealPowTorsion R E i hi x)
   ((AdicCompletion.evalₐ (IsLocalRing.maximalIdeal R) (n + 1) y) •
     (⟨x, hx⟩ : maximalIdealPowTorsion R (ModuleCat.of R E) n)).val
 
-/-- The action of `y ∈ R^∧` on an element of `E[𝔪^(n+1)]` is that of its component in
-`R / 𝔪^(n+1)`, whichever such `n` is used. -/
+/-- The action of `y ∈ R^∧` on an element of `E[𝔪^(n+1)]` is that of its
+component in `R / 𝔪^(n+1)`. -/
 public lemma completionScalarAction_eq
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
     (E : Type u) [AddCommGroup E] [Module R E]
@@ -410,11 +381,11 @@ public lemma completionScalarAction_eq
       ((AdicCompletion.evalₐ (IsLocalRing.maximalIdeal R) (n + 1) y) •
         (⟨x, hx⟩ : maximalIdealPowTorsion R (ModuleCat.of R E) n)).val := by
   unfold completionScalarAction
-  let k := Classical.choose (exists_maximalIdealPowTorsion_mem R E i hi x)
-  let hk := Classical.choose_spec (exists_maximalIdealPowTorsion_mem R E i hi x)
-  have hkt := completionScalar_coherent R E y (Nat.le_max_left k n)
+  let k := Classical.choose (exists_mem_maximalIdealPowTorsion R E i hi x)
+  let hk := Classical.choose_spec (exists_mem_maximalIdealPowTorsion R E i hi x)
+  have hkt := evalₐ_smul_maximalIdealPowTorsion_eq R E y (Nat.le_max_left k n)
     (⟨x, hk⟩ : maximalIdealPowTorsion R (ModuleCat.of R E) k)
-  have hnt := completionScalar_coherent R E y (Nat.le_max_right k n)
+  have hnt := evalₐ_smul_maximalIdealPowTorsion_eq R E y (Nat.le_max_right k n)
     (⟨x, hx⟩ : maximalIdealPowTorsion R (ModuleCat.of R E) n)
   exact hkt.trans hnt.symm
 
@@ -427,32 +398,19 @@ public noncomputable def completionToEnd
     (y : AdicCompletion (IsLocalRing.maximalIdeal R) R) : Module.End R E where
   toFun := completionScalarAction R E i hi y
   map_add' x z := by
-    obtain ⟨m, hm⟩ := exists_maximalIdealPowTorsion_mem R E i hi x
-    obtain ⟨n, hn⟩ := exists_maximalIdealPowTorsion_mem R E i hi z
-    let t := max m n
-    have hmt : maximalIdealPowTorsion R (ModuleCat.of R E) m ≤
-        maximalIdealPowTorsion R (ModuleCat.of R E) t :=
-      Submodule.torsionBySet_le_torsionBySet_pow
-        (m + 1) (t + 1) (Nat.add_le_add_right (Nat.le_max_left m n) 1)
-        (IsLocalRing.maximalIdeal R)
-    have hnt : maximalIdealPowTorsion R (ModuleCat.of R E) n ≤
-        maximalIdealPowTorsion R (ModuleCat.of R E) t :=
-      Submodule.torsionBySet_le_torsionBySet_pow
-        (n + 1) (t + 1) (Nat.add_le_add_right (Nat.le_max_right m n) 1)
-        (IsLocalRing.maximalIdeal R)
-    have hxt := hmt hm
-    have hzt := hnt hn
-    have hxzt : x + z ∈ maximalIdealPowTorsion R
-        (ModuleCat.of R E) t := add_mem hxt hzt
-    rw [completionScalarAction_eq R E i hi y t (x + z) hxzt,
-      completionScalarAction_eq R E i hi y t x hxt,
-      completionScalarAction_eq R E i hi y t z hzt]
+    obtain ⟨m, hm⟩ := exists_mem_maximalIdealPowTorsion R E i hi x
+    obtain ⟨n, hn⟩ := exists_mem_maximalIdealPowTorsion R E i hi z
+    have hxt := maximalIdealPowTorsion_mono R E (Nat.le_max_left m n) hm
+    have hzt := maximalIdealPowTorsion_mono R E (Nat.le_max_right m n) hn
+    rw [completionScalarAction_eq R E i hi y (max m n) (x + z) (add_mem hxt hzt),
+      completionScalarAction_eq R E i hi y (max m n) x hxt,
+      completionScalarAction_eq R E i hi y (max m n) z hzt]
     exact Subtype.ext_iff.mp (smul_add
-      (AdicCompletion.evalₐ (IsLocalRing.maximalIdeal R) (t + 1) y)
-      (⟨x, hxt⟩ : maximalIdealPowTorsion R (ModuleCat.of R E) t)
-      (⟨z, hzt⟩ : maximalIdealPowTorsion R (ModuleCat.of R E) t))
+      (AdicCompletion.evalₐ (IsLocalRing.maximalIdeal R) (max m n + 1) y)
+      (⟨x, hxt⟩ : maximalIdealPowTorsion R (ModuleCat.of R E) (max m n))
+      (⟨z, hzt⟩ : maximalIdealPowTorsion R (ModuleCat.of R E) (max m n)))
   map_smul' r x := by
-    obtain ⟨n, hx⟩ := exists_maximalIdealPowTorsion_mem R E i hi x
+    obtain ⟨n, hx⟩ := exists_mem_maximalIdealPowTorsion R E i hi x
     have hrx : r • x ∈ maximalIdealPowTorsion R
         (ModuleCat.of R E) n := Submodule.smul_mem _ r hx
     rw [completionScalarAction_eq R E i hi y n (r • x) hrx,
@@ -469,7 +427,7 @@ public noncomputable def endomorphismToCompletion
     (i : ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R) ⟶ ModuleCat.of R E)
     [Mono i] (hi : Module.IsInjectiveHull i)
     (f : Module.End R E) : AdicCompletion (IsLocalRing.maximalIdeal R) R :=
-  ⟨fun n => Ideal.Quotient.factor (show
+  ⟨fun n ↦ Ideal.Quotient.factor (show
       (IsLocalRing.maximalIdeal R) ^ (n + 1) ≤
         (IsLocalRing.maximalIdeal R) ^ n • ⊤ by
       simpa using (Ideal.pow_le_pow_right n.le_succ :
@@ -479,7 +437,7 @@ public noncomputable def endomorphismToCompletion
     intro m n hmn
     dsimp only [AdicCompletion.transitionMap, Submodule.factorPow]
     rw [Submodule.factor_eq_factor]
-    rw [← endomorphismCoefficient_compatible R E i hi hmn f]
+    rw [← factor_endomorphismCoefficient R E i hi hmn f]
     obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective
       (endomorphismCoefficient R E i hi n f)
     rw [← hr]
@@ -502,7 +460,7 @@ public lemma evalₐ_endomorphismToCompletion
       (IsLocalRing.maximalIdeal R) ^ (n + 1) by simp)]
   rw [Submodule.factor_eq_factor, AdicCompletion.eval_apply]
   dsimp only [endomorphismToCompletion]
-  rw [← endomorphismCoefficient_compatible R E i hi (Nat.le_succ n) f]
+  rw [← factor_endomorphismCoefficient R E i hi (Nat.le_succ n) f]
   obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective
     (endomorphismCoefficient R E i hi (n + 1) f)
   rw [← hr]
@@ -517,7 +475,7 @@ public lemma completionToEnd_endomorphismToCompletion
     (f : Module.End R E) :
     completionToEnd R E i hi (endomorphismToCompletion R E i hi f) = f := by
   ext x
-  obtain ⟨n, hx⟩ := exists_maximalIdealPowTorsion_mem R E i hi x
+  obtain ⟨n, hx⟩ := exists_mem_maximalIdealPowTorsion R E i hi x
   change completionScalarAction R E i hi (endomorphismToCompletion R E i hi f) x = f x
   rw [completionScalarAction_eq R E i hi _ n x hx,
     evalₐ_endomorphismToCompletion R E i hi n f]
@@ -540,7 +498,7 @@ public lemma endomorphismCoefficient_completionToEnd
   exact (completionScalarAction_eq R E i hi y n x x.property).symm
 
 /-- Two elements of the `I`-adic completion that agree in every positive degree are equal. -/
-public lemma adicCompletion_ext_of_evalₐ_succ
+public lemma _root_.AdicCompletion.ext_evalₐ_succ
     (R : Type u) [CommRing R] (I : Ideal R)
     {x y : AdicCompletion I R}
     (h : ∀ n : ℕ, AdicCompletion.evalₐ I (n + 1) x =
@@ -550,10 +508,10 @@ public lemma adicCompletion_ext_of_evalₐ_succ
   calc
     _ = Ideal.Quotient.factor (Ideal.pow_le_pow_right n.le_succ)
         (AdicCompletion.evalₐ I (n + 1) x) :=
-      (adicCompletion_evalₐ_factor R I n.le_succ x).symm
+      (AdicCompletion.factorPow_evalₐ I n.le_succ x).symm
     _ = Ideal.Quotient.factor (Ideal.pow_le_pow_right n.le_succ)
         (AdicCompletion.evalₐ I (n + 1) y) := by rw [h n]
-    _ = _ := adicCompletion_evalₐ_factor R I n.le_succ y
+    _ = _ := AdicCompletion.factorPow_evalₐ I n.le_succ y
 
 /-- The element of `R^∧` attached to the action of `y ∈ R^∧` on `E` is `y` itself. -/
 public lemma endomorphismToCompletion_completionToEnd
@@ -563,7 +521,7 @@ public lemma endomorphismToCompletion_completionToEnd
     [Mono i] (hi : Module.IsInjectiveHull i)
     (y : AdicCompletion (IsLocalRing.maximalIdeal R) R) :
     endomorphismToCompletion R E i hi (completionToEnd R E i hi y) = y := by
-  apply adicCompletion_ext_of_evalₐ_succ R (IsLocalRing.maximalIdeal R)
+  apply AdicCompletion.ext_evalₐ_succ R (IsLocalRing.maximalIdeal R)
   intro n
   rw [evalₐ_endomorphismToCompletion,
     endomorphismCoefficient_completionToEnd]
@@ -575,7 +533,9 @@ public lemma endomorphismCoefficient_one
     (i : ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R) ⟶ ModuleCat.of R E)
     [Mono i] (hi : Module.IsInjectiveHull i) (n : ℕ) :
     endomorphismCoefficient R E i hi n 1 = 1 := by
-  symm; apply endomorphismCoefficient_unique R E i hi n 1 1; simp
+  symm
+  apply endomorphismCoefficient_unique R E i hi n 1 1
+  simp
 
 /-- The zero endomorphism of `E` has coefficient `0` in every degree. -/
 public lemma endomorphismCoefficient_zero
@@ -584,7 +544,9 @@ public lemma endomorphismCoefficient_zero
     (i : ModuleCat.of R (R ⧸ IsLocalRing.maximalIdeal R) ⟶ ModuleCat.of R E)
     [Mono i] (hi : Module.IsInjectiveHull i) (n : ℕ) :
     endomorphismCoefficient R E i hi n 0 = 0 := by
-  symm; apply endomorphismCoefficient_unique R E i hi n 0 0; simp
+  symm
+  apply endomorphismCoefficient_unique R E i hi n 0 0
+  simp
 
 /-- The coefficient of a sum of endomorphisms is the sum of their coefficients. -/
 public lemma endomorphismCoefficient_add
@@ -596,7 +558,8 @@ public lemma endomorphismCoefficient_add
     endomorphismCoefficient R E i hi n (f + g) =
       endomorphismCoefficient R E i hi n f +
         endomorphismCoefficient R E i hi n g := by
-  symm; apply endomorphismCoefficient_unique R E i hi n (f + g) _
+  symm
+  apply endomorphismCoefficient_unique R E i hi n (f + g) _
   rw [map_add, map_add, endomorphismCoefficient_spec, endomorphismCoefficient_spec]
 
 /-- The coefficient of a composite of endomorphisms is the product of their coefficients. -/
@@ -609,7 +572,8 @@ public lemma endomorphismCoefficient_mul
     endomorphismCoefficient R E i hi n (f * g) =
       endomorphismCoefficient R E i hi n f *
         endomorphismCoefficient R E i hi n g := by
-  symm; apply endomorphismCoefficient_unique R E i hi n (f * g) _
+  symm
+  apply endomorphismCoefficient_unique R E i hi n (f * g) _
   rw [map_mul, map_mul, endomorphismCoefficient_spec, endomorphismCoefficient_spec]
 
 /-- Multiplication by `r ∈ R` on `E` has coefficient the class of `r` in `R / 𝔪^(n+1)`. -/
@@ -636,32 +600,31 @@ public noncomputable def endomorphismToCompletionAlgHom
     Module.End R E →ₐ[R] AdicCompletion (IsLocalRing.maximalIdeal R) R where
   toFun := endomorphismToCompletion R E i hi
   map_one' := by
-    apply adicCompletion_ext_of_evalₐ_succ R (IsLocalRing.maximalIdeal R)
+    apply AdicCompletion.ext_evalₐ_succ R (IsLocalRing.maximalIdeal R)
     intro n
     rw [evalₐ_endomorphismToCompletion, endomorphismCoefficient_one, map_one]
   map_mul' f g := by
-    apply adicCompletion_ext_of_evalₐ_succ R (IsLocalRing.maximalIdeal R)
+    apply AdicCompletion.ext_evalₐ_succ R (IsLocalRing.maximalIdeal R)
     intro n
     rw [evalₐ_endomorphismToCompletion, endomorphismCoefficient_mul, map_mul,
       evalₐ_endomorphismToCompletion, evalₐ_endomorphismToCompletion]
   map_zero' := by
-    apply adicCompletion_ext_of_evalₐ_succ R (IsLocalRing.maximalIdeal R)
+    apply AdicCompletion.ext_evalₐ_succ R (IsLocalRing.maximalIdeal R)
     intro n
     rw [evalₐ_endomorphismToCompletion, endomorphismCoefficient_zero, map_zero]
   map_add' f g := by
-    apply adicCompletion_ext_of_evalₐ_succ R (IsLocalRing.maximalIdeal R)
+    apply AdicCompletion.ext_evalₐ_succ R (IsLocalRing.maximalIdeal R)
     intro n
     rw [evalₐ_endomorphismToCompletion, endomorphismCoefficient_add, map_add,
       evalₐ_endomorphismToCompletion, evalₐ_endomorphismToCompletion]
   commutes' r := by
-    apply adicCompletion_ext_of_evalₐ_succ R (IsLocalRing.maximalIdeal R)
+    apply AdicCompletion.ext_evalₐ_succ R (IsLocalRing.maximalIdeal R)
     intro n
     rw [evalₐ_endomorphismToCompletion, endomorphismCoefficient_algebraMap]
     exact (AdicCompletion.evalₐ (IsLocalRing.maximalIdeal R) (n + 1)).commutes r |>.symm
 
-/-- **Stacks Project, Tag 08Z6.** The endomorphism ring of an injective hull of
-the residue field of a Noetherian local ring is canonically isomorphic to its
-completion. -/
+/-- **[Stacks, Tag 08Z6].**  The endomorphism ring of an injective hull of the residue field of a
+Noetherian local ring `R` is the completion `R^∧`. -/
 @[stacks 08Z6]
 public noncomputable def endAlgEquivAdicCompletion
     (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]

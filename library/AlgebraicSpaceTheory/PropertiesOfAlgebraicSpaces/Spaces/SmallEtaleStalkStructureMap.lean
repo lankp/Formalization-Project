@@ -2,45 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleStalkStructureMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FlatEtaleLocalRing
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalk
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleInverseImageStalkRing
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStructureMapChart
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.TorIndependence
-public import Mathlib.CategoryTheory.Adjunction.Mates
 
 /-!
-# The germ action of the fibre of the structure map on the small étale site
+# The map of structure sheaves on stalks
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` and let `x` be a geometric
-point of `X`, with image `f ∘ x`. The fibre at `x` of the inverse-image form of the structure map
-of the canonical morphism of small étale ringed topoi of Stacks 03G8, read through the fibre
-comparison `AlgebraicGeometry.Space.smallEtaleInverseImageFiberRingIso`, is a homomorphism of the
-structure-sheaf fibres `(𝒪_Y)_{f ∘ x} ⟶ (𝒪_X)_x`. This file computes its action on germs, and
-shows that, transported to the étale local rings by the comparison of Stacks 05VQ, it is the
-canonical homomorphism of étale local rings of Stacks 04NG.
+Let $f : X → Y$ be a morphism of algebraic spaces over $S$, $x$ a geometric point of $X$ and $y$ its
+image in $Y$. The homomorphism $𝒪_{Y,y} → (f^{-1}𝒪_Y)_x → 𝒪_{X,x}$ of stalks on the small étale
+sites is the one of étale local rings induced by $f$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.stalkStructureMap`: the fibre at `x` of the inverse-image structure
-  map, as a homomorphism out of the structure-sheaf fibre at the image point.
+* `AlgebraicGeometry.Space.stalkStructureMap`: the homomorphism $𝒪_{Y,y} → 𝒪_{X,x}$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.stalkStructureMap_toPresheafFiber`: the germ formula — the fibre of
-  the structure map carries the germ at a lift of `f ∘ x` of a regular function on an étale
-  chart `V` of `Y` to the germ at a compatible lift of `x` of its pullback along any
-  commutative diagram of étale scheme charts over `f` with lower chart `V`.
-* `AlgebraicGeometry.Space.isEtaleLocalRingMap_stalkStructureMap`: the transported fibre of the
-  structure map pulls germs back in every compatible diagram of étale scheme charts, that is,
-  it satisfies the germ characterization `AlgebraicGeometry.Space.IsEtaleLocalRingMap` of the
-  homomorphism induced by `f`.
-* `AlgebraicGeometry.Space.stalkStructureMapAsEtaleLocalRingMap_eq`: the transported fibre is the
-  canonical homomorphism of étale local rings of Stacks 04NG.
+* `AlgebraicGeometry.Space.stalkStructureMap_toPresheafFiber`: the homomorphism sends the germ of a
+  function on a chart of $Y$ to the germ of its pullback to a chart of $X$.
+* `AlgebraicGeometry.Space.stalkStructureMapAsEtaleLocalRingMap_eq`: it is the homomorphism of étale
+  local rings.
 
 ## References
 
@@ -60,9 +52,8 @@ namespace CategoryTheory.Adjunction
 
 variable {C : Type*} {D : Type*} [Category C] [Category D]
 
-/-- The mate, under two adjunctions, of an isomorphism of right adjoints: transposing a map out
-of the second left adjoint precomposed with the conjugate isomorphism is transposing it through
-the first adjunction and then postcomposing with the isomorphism. -/
+/-- An isomorphism `β` of right adjoints and the corresponding isomorphism of left adjoints are
+compatible with the bijections of morphisms. -/
 theorem mate_homEquiv {L₁ L₂ : C ⥤ D} {R₁ R₂ : D ⥤ C} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
     (β : R₁ ≅ R₂) {A : C} {M : D} (k : L₁.obj A ⟶ M) :
     adj₂.homEquiv A M (((conjugateIsoEquiv adj₁ adj₂).symm β).hom.app A ≫ k) =
@@ -72,8 +63,8 @@ theorem mate_homEquiv {L₁ L₂ : C ⥤ D} {R₁ R₂ : D ⥤ C} (adj₁ : L₁
     ← β.hom.naturality, ← Category.assoc]
   rfl
 
-/-- A criterion for a map out of a composite left adjoint to be the transpose of a given one, in
-terms of the conjugate isomorphism of a composite adjunction. -/
+/-- A condition for a morphism out of $P(F(A))$ to be adjoint to a given one, for an isomorphism of
+$Q ⋙ G$ with a right adjoint $T$. -/
 theorem conjugate_comp {E : Type*} [Category E] {F : C ⥤ D} {G : D ⥤ C} {P : D ⥤ E} {Q : E ⥤ D}
     {R : C ⥤ E} {T : E ⥤ C} (adjF : F ⊣ G) (adjP : P ⊣ Q) (adjR : R ⊣ T) (β : Q ⋙ G ≅ T)
     {A : C} {B : D} {M : E} (k : A ⟶ G.obj B) (a : P.obj B ⟶ M) (b : R.obj A ⟶ M)
@@ -97,19 +88,17 @@ variable {C : Type*} [Category C] {J : GrothendieckTopology C} (Φ : Point.{u} J
   {A : Type*} [Category A] [Limits.HasProducts.{u} A] [Limits.HasColimitsOfSize.{u, u} A]
 
 omit [Limits.HasColimitsOfSize.{u, u} A] in
-/-- Restriction in a skyscraper presheaf is reindexing of the product: it carries the factor
-of a lift of the point to the factor of the image of that lift. -/
+/-- The restriction maps of a skyscraper presheaf permute the factors: the factor at `w` goes to the
+one at the image of `w`. -/
 theorem skyscraperPresheaf_map_π {U V : C} (k : U ⟶ V) (M : A) (w : Φ.fiber.obj U) :
-    (Φ.skyscraperPresheaf M).map k.op ≫ Limits.Pi.π (fun _ : Φ.fiber.obj U => M) w =
-      Limits.Pi.π (fun _ : Φ.fiber.obj V => M) (Φ.fiber.map k w) :=
+    (Φ.skyscraperPresheaf M).map k.op ≫ Limits.Pi.π (fun _ : Φ.fiber.obj U ↦ M) w =
+      Limits.Pi.π (fun _ : Φ.fiber.obj V ↦ M) (Φ.fiber.map k w) :=
   (Limits.Pi.map'_comp_π _ _ w).trans (Category.comp_id _)
 
-/-- The unit of the skyscraper adjunction at a sheaf is germ formation: its component over an
-object of the site, followed by the projection to the factor of a lift of the point, is the
-germ map at that lift. -/
+/-- The unit of the skyscraper adjunction takes germs. -/
 theorem skyscraperSheafAdjunction_unit_π (F : Sheaf J A) (U : C) (w : Φ.fiber.obj U) :
     (Φ.skyscraperSheafAdjunction.homEquiv F (Φ.sheafFiber.obj F) (𝟙 _)).hom.app (op U) ≫
-        Limits.Pi.π (fun _ : Φ.fiber.obj U => Φ.sheafFiber.obj F) w =
+        Limits.Pi.π (fun _ : Φ.fiber.obj U ↦ Φ.sheafFiber.obj F) w =
       Φ.toPresheafFiber U w F.obj := by
   have h1 : (Φ.skyscraperSheafAdjunction.homEquiv F (Φ.sheafFiber.obj F) (𝟙 _)).hom =
       Φ.skyscraperPresheafHomEquiv (𝟙 (Φ.sheafFiber.obj F)) :=
@@ -117,13 +106,12 @@ theorem skyscraperSheafAdjunction_unit_π (F : Sheaf J A) (U : C) (w : Φ.fiber.
   rw [h1]
   exact (skyscraperPresheafHomEquiv_app_π Φ (𝟙 _) U w).trans (Category.comp_id _)
 
-/-- Transposing a homomorphism into a skyscraper sheaf across the skyscraper adjunction reads
-germs off its components: the germ map at a lift of the point, followed by the transpose, is
-the component of the homomorphism followed by the projection to the factor of that lift. -/
+/-- The morphism out of the fibre adjoint to a morphism `c` into a skyscraper sheaf has on germs the
+values of the components of `c`. -/
 theorem toPresheafFiber_comp_skyscraperSheafAdjunction_homEquiv_symm (F : Sheaf J A) (M : A)
     (c : F ⟶ Φ.skyscraperSheafFunctor.obj M) (U : C) (w : Φ.fiber.obj U) :
     Φ.toPresheafFiber U w F.obj ≫ (Φ.skyscraperSheafAdjunction.homEquiv F M).symm c =
-      c.hom.app (op U) ≫ Limits.Pi.π (fun _ : Φ.fiber.obj U => M) w := by
+      c.hom.app (op U) ≫ Limits.Pi.π (fun _ : Φ.fiber.obj U ↦ M) w := by
   have h1 : (Φ.skyscraperSheafAdjunction.homEquiv F M).symm c =
       Φ.skyscraperPresheafHomEquiv.symm c.hom :=
     skyscraperSheafAdjunction_homEquiv_symm_apply Φ c
@@ -137,12 +125,45 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
-/-! ### The chart correspondence against an arbitrary presentation of the source -/
+/-! ### Maps out of the structure sheaf on charts -/
 
-/-- **The chartwise description of a morphism of sheaves over the correspondence of Stacks
-03G8.** Applying a map out of a sheaf on the small étale site of `X` to the value of an `f`-map
-of Stacks 03G3 on a diagram of charts is restricting the corresponding map of spaces-étale
-sheaves along the diagram. -/
+/-- The case of `AlgebraicGeometry.Space.chartCorrespondence_postcomp` in which $F$ is the
+restriction of a sheaf on the site of algebraic spaces étale over $X$. -/
+private theorem chartCorrespondence_postcomp_aux
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
+    (H₀ H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
+    (i : F ≅ (smallEtaleComparisonRestriction B S hS X).obj H₀) (b : H₀ ⟶ H)
+    (ξ : FMap B S hS X.1 Y.1 f.hom F.obj G.obj)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (h : (comparisonFunctor B S hS X).obj d.U ⟶ chartBaseChange B S hS f d.V)
+    (hh : HEq (((SpacesEtale.toSpaces B S hS X).map h) ≫
+        (spacesBaseChange B S hS f).projection.app
+          ((comparisonFunctor B S hS Y).obj d.V)).hom
+      (yoneda.map d.g))
+    (s : G.obj.obj (op d.V)) :
+    (i.hom ≫ (smallEtaleComparisonRestriction B S hS X).map b).hom.app (op d.U) (ξ.app d s) =
+      H.obj.map h.op
+        ((fMapEquivPushforwardHomRingUniverse B S hS f F G ξ ≫
+          (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map
+            (i.hom ≫ (smallEtaleComparisonRestriction B S hS X).map b) ≫
+          (smallEtaleRingedToposHomPushforwardIso B S hS f).hom.app H).hom.app (op d.V) s) := by
+  have hc := fMapEquivPushforwardHomRingUniverse_chart B S hS f F G H₀ i ξ d h hh s
+  have hnat := NatTrans.naturality_apply b.hom h.op
+    ((fMapEquivPushforwardHomRingUniverse B S hS f F G ξ ≫
+      (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map i.hom ≫
+      (smallEtaleRingedToposHomPushforwardIso B S hS f).hom.app H₀).hom.app (op d.V) s)
+  refine (congrArg (b.hom.app (op ((comparisonFunctor B S hS X).obj d.U))) hc).trans
+    (hnat.trans (congrArg (H.obj.map h.op) ?_))
+  rw [CategoryTheory.Functor.map_comp, Category.assoc]
+  exact congrArg (fun k ↦ (fMapEquivPushforwardHomRingUniverse B S hS f F G ξ ≫
+      (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map i.hom ≫ k).hom.app
+        (op d.V) s)
+    ((smallEtaleRingedToposHomPushforwardIso B S hS f).hom.naturality b).symm
+
+/-- Let `ξ` be an $f$-map from $G$ to $F$ and `a` a map from $F$ to a sheaf $H$. On a commutative
+square of étale charts over $f$, the composite of `ξ` and `a` is the restriction of the
+corresponding map $G → f_*H$. -/
 theorem chartCorrespondence_postcomp
     (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -158,10 +179,10 @@ theorem chartCorrespondence_postcomp
     (s : G.obj.obj (op d.V)) :
     a.hom.app (op d.U) (ξ.app d s) =
       H.obj.map h.op
-        ((fMapEquivPushforwardHom_ringUniverse B S hS f F G ξ ≫
+        ((fMapEquivPushforwardHomRingUniverse B S hS f F G ξ ≫
           (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map a ≫
-          (smallEtaleRingedToposHom_pushforward B S hS f).hom.app H).hom.app (op d.V) s) := by
-  obtain ⟨H₀, i, b, hcomp⟩ :
+          (smallEtaleRingedToposHomPushforwardIso B S hS f).hom.app H).hom.app (op d.V) s) := by
+  obtain ⟨H₀, i, b, rfl⟩ :
       ∃ (H₀ : Sheaf (SpacesEtale.topology B S hS X) (Type u))
         (i : F ≅ (smallEtaleComparisonRestriction B S hS X).obj H₀) (b : H₀ ⟶ H),
         i.hom ≫ (smallEtaleComparisonRestriction B S hS X).map b = a := by
@@ -170,38 +191,49 @@ theorem chartCorrespondence_postcomp
       (smallEtaleComparisonRestriction B S hS X).preimage
         (((smallEtaleComparisonRestriction B S hS X).objObjPreimageIso F).symm.inv ≫ a), ?_⟩
     rw [(smallEtaleComparisonRestriction B S hS X).map_preimage, Iso.hom_inv_id_assoc]
-  have hc := fMapEquivPushforwardHom_ringUniverse_chart B S hS f F G H₀ i ξ d h hh s
-  have hleft : a.hom.app (op d.U) (ξ.app d s) =
-      b.hom.app (op ((comparisonFunctor B S hS X).obj d.U))
-        (i.hom.hom.app (op d.U) (ξ.app d s)) :=
-    (congrArg (fun k : F ⟶ (smallEtaleComparisonRestriction B S hS X).obj H =>
-      k.hom.app (op d.U) (ξ.app d s)) hcomp).symm
-  have hnat := NatTrans.naturality_apply b.hom h.op
-    ((fMapEquivPushforwardHom_ringUniverse B S hS f F G ξ ≫
-      (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map i.hom ≫
-      (smallEtaleRingedToposHom_pushforward B S hS f).hom.app H₀).hom.app (op d.V) s)
-  refine hleft.trans ((congrArg (b.hom.app (op ((comparisonFunctor B S hS X).obj d.U))) hc).trans
-    (hnat.trans (congrArg (H.obj.map h.op) ?_)))
-  have he : fMapEquivPushforwardHom_ringUniverse B S hS f F G ξ ≫
-        (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map i.hom ≫
-        (smallEtaleRingedToposHom_pushforward B S hS f).hom.app H₀ ≫
-        (((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
-            (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)) ⋙
-          (comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)).map b =
-      fMapEquivPushforwardHom_ringUniverse B S hS f F G ξ ≫
-        (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map a ≫
-        (smallEtaleRingedToposHom_pushforward B S hS f).hom.app H := by
-    rw [← (smallEtaleRingedToposHom_pushforward B S hS f).hom.naturality b,
-      CategoryTheory.Functor.comp_map, ← Category.assoc
-        ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map i.hom),
-      ← CategoryTheory.Functor.map_comp, hcomp]
-  exact congrArg (fun k => k.hom.app (op d.V) s) he
+  exact chartCorrespondence_postcomp_aux B S hS f F G H₀ H i b ξ d h hh s
 
-/-- **The chartwise formula for a map out of the target structure sheaf** obtained by pushing a
-map out of the source structure sheaf forward along the canonical morphism of small étale
-ringed topoi: restricting it along a diagram of charts is pullback of regular functions along
-the diagram's morphism of schemes, followed by the original map. -/
+/-- Let `a` be a map from $𝒪_X$ to a sheaf of sets $H$. On a commutative square of étale charts over
+$f$, the composite of $f^♯$ and $f_*a$ is the pullback of functions followed by `a`. -/
+theorem structureSetHom_postcomp_chart
+    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
+    (a : (smallEtaleRingedTopos B S hS X).forgetRing.obj (smallEtaleRingedTopos B S hS X).O ⟶
+      (smallEtaleComparisonRestriction B S hS X).obj H)
+    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (h : (comparisonFunctor B S hS X).obj d.U ⟶ chartBaseChange B S hS f d.V)
+    (hh : HEq (((SpacesEtale.toSpaces B S hS X).map h) ≫
+        (spacesBaseChange B S hS f).projection.app
+          ((comparisonFunctor B S hS Y).obj d.V)).hom
+      (yoneda.map d.g))
+    (s : ((smallEtaleRingedTopos B S hS Y).forgetRing.obj
+      (smallEtaleRingedTopos B S hS Y).O).obj.obj (op d.V)) :
+    H.obj.map h.op
+        (((smallEtaleRingedTopos B S hS Y).forgetRing.map
+            (smallEtaleRingedToposHom B S hS f).fSharp ≫
+          (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map a ≫
+          (smallEtaleRingedToposHomPushforwardIso B S hS f).hom.app H).hom.app (op d.V) s) =
+      a.hom.app (op d.U) (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map d.g)) s) := by
+  have hc := chartCorrespondence_postcomp B S hS f _ _ H a
+    ((fMapEquivPushforwardHomRingUniverse B S hS f
+        ((smallEtaleRingedTopos B S hS X).forgetRing.obj (smallEtaleRingedTopos B S hS X).O)
+        ((smallEtaleRingedTopos B S hS Y).forgetRing.obj
+          (smallEtaleRingedTopos B S hS Y).O)).symm
+      ((smallEtaleRingedTopos B S hS Y).forgetRing.map
+        (smallEtaleRingedToposHom B S hS f).fSharp))
+    d h hh s
+  have he : fMapEquivPushforwardHomRingUniverse B S hS f
+        ((smallEtaleRingedTopos B S hS X).forgetRing.obj (smallEtaleRingedTopos B S hS X).O)
+        ((smallEtaleRingedTopos B S hS Y).forgetRing.obj (smallEtaleRingedTopos B S hS Y).O)
+      ((fMapEquivPushforwardHomRingUniverse B S hS f _ _).symm
+        ((smallEtaleRingedTopos B S hS Y).forgetRing.map
+          (smallEtaleRingedToposHom B S hS f).fSharp)) = _ :=
+    Equiv.apply_symm_apply _ _
+  rw [he] at hc
+  exact hc.symm.trans
+    (congrArg (a.hom.app (op d.U)) (smallEtaleRingedToposHom_chart B S hS f d s))
+
+/-- Let `α` be a homomorphism from $𝒪_X$ to a sheaf of rings $H$. On a commutative square of étale
+charts over $f$, the composite of $f^♯$ and $f_*α$ is the pullback of functions followed by `α`. -/
 theorem structureSheafHom_postcomp_chart
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u})
     (α : (smallEtaleRingedTopos B S hS X).O ⟶
@@ -219,82 +251,48 @@ theorem structureSheafHom_postcomp_chart
     H.obj.map h.op
         (((smallEtaleRingedToposHom B S hS f).fSharp ≫
           (smallEtaleRingedToposHom B S hS f).toToposHom.pushforwardRing.map α ≫
-          (smallEtaleRingedToposHom_pushforwardRing B S hS f).hom.app H).hom.app (op d.V) s) =
+          (smallEtaleRingedToposHomPushforwardRing B S hS f).hom.app H).hom.app (op d.V) s) =
       α.hom.app (op d.U) (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map d.g)) s) := by
   have := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
-  have hc := chartCorrespondence_postcomp B S hS f
-    ((smallEtaleRingedTopos B S hS X).forgetRing.obj (smallEtaleRingedTopos B S hS X).O)
-    ((smallEtaleRingedTopos B S hS Y).forgetRing.obj (smallEtaleRingedTopos B S hS Y).O)
-    (DCAG.underlyingRingSheaf (SpacesEtale.topology B S hS X) H)
-    ((smallEtaleRingedTopos B S hS X).forgetRing.map α)
-    ((fMapEquivPushforwardHom_ringUniverse B S hS f
-        ((smallEtaleRingedTopos B S hS X).forgetRing.obj (smallEtaleRingedTopos B S hS X).O)
-        ((smallEtaleRingedTopos B S hS Y).forgetRing.obj
-          (smallEtaleRingedTopos B S hS Y).O)).symm
-      ((smallEtaleRingedTopos B S hS Y).forgetRing.map
-        (smallEtaleRingedToposHom B S hS f).fSharp))
-    d h hh s
-  have hd : ((fMapEquivPushforwardHom_ringUniverse B S hS f
-        ((smallEtaleRingedTopos B S hS X).forgetRing.obj (smallEtaleRingedTopos B S hS X).O)
-        ((smallEtaleRingedTopos B S hS Y).forgetRing.obj
-          (smallEtaleRingedTopos B S hS Y).O)).symm
-      ((smallEtaleRingedTopos B S hS Y).forgetRing.map
-        (smallEtaleRingedToposHom B S hS f).fSharp)).app d s =
-      Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map d.g)) s :=
-    smallEtaleRingedToposHom_chart B S hS f d s
-  have he : fMapEquivPushforwardHom_ringUniverse B S hS f
-        ((smallEtaleRingedTopos B S hS X).forgetRing.obj (smallEtaleRingedTopos B S hS X).O)
-        ((smallEtaleRingedTopos B S hS Y).forgetRing.obj (smallEtaleRingedTopos B S hS Y).O)
-      ((fMapEquivPushforwardHom_ringUniverse B S hS f
-          ((smallEtaleRingedTopos B S hS X).forgetRing.obj (smallEtaleRingedTopos B S hS X).O)
-          ((smallEtaleRingedTopos B S hS Y).forgetRing.obj
-            (smallEtaleRingedTopos B S hS Y).O)).symm
-        ((smallEtaleRingedTopos B S hS Y).forgetRing.map
-          (smallEtaleRingedToposHom B S hS f).fSharp)) =
-      (smallEtaleRingedTopos B S hS Y).forgetRing.map
-        (smallEtaleRingedToposHom B S hS f).fSharp :=
-    Equiv.apply_symm_apply _ _
-  rw [hd, he] at hc
   have h1 : (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
         ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforwardRing.map α) =
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map
         ((smallEtaleRingedTopos B S hS X).forgetRing.map α) :=
     MorphismOfTopoi.pushforwardRing_map_forget _ α
-  have h2 := smallEtaleRingedToposHom_pushforwardRing_forget B S hS f H
-  refine Eq.trans (congrArg (fun z => H.obj.map h.op z) ?_) hc.symm
-  refine Eq.trans (congrArg (fun k => k.hom.app (op d.V)
+  have h2 := smallEtaleRingedToposHomPushforwardRing_forget B S hS f H
+  refine Eq.trans (congrArg (H.obj.map h.op) ?_) (structureSetHom_postcomp_chart B S hS f
+    (DCAG.underlyingRingSheaf (SpacesEtale.topology B S hS X) H)
+    ((smallEtaleRingedTopos B S hS X).forgetRing.map α) d h hh s)
+  refine Eq.trans (congrArg (fun k ↦ k.hom.app (op d.V)
       (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforwardRing.map α).hom.app (op d.V)
         ((smallEtaleRingedToposHom B S hS f).fSharp.hom.app (op d.V) s))) h2) ?_
-  exact congrArg (fun w => ((smallEtaleRingedToposHom_pushforward B S hS f).hom.app
+  exact congrArg (fun w ↦ ((smallEtaleRingedToposHomPushforwardIso B S hS f).hom.app
       (DCAG.underlyingRingSheaf (SpacesEtale.topology B S hS X) H)).hom.app (op d.V) w)
-    (congrArg (fun k => k.hom.app (op d.V)
+    (congrArg (fun k ↦ k.hom.app (op d.V)
       ((smallEtaleRingedToposHom B S hS f).fSharp.hom.app (op d.V) s)) h1)
 
-/-! ### The germ action of the fibre of the structure map -/
+/-! ### The homomorphism of stalks -/
 
 variable (x : GeometricPoint B S hS X.1)
 
-/-- **The small étale skyscraper comparison on sections.** Over an étale scheme chart `V` of
-`Y` and at a lift `q` of the image point, the component of
-`AlgebraicGeometry.Space.smallEtaleSkyscraperRingIso` is the direct-image comparison of
-Stacks 03G8 followed by the projection to the lift of `x` into `X ×_Y V` that the cartesian
-square of Stacks 03G2, part (1) assigns to `q`. -/
+/-- The factors of the isomorphism from the direct image of the skyscraper sheaf at $x$ to the
+skyscraper sheaf at $y$: a lift of $y$ to $V$ corresponds to a lift of $x$ to $X ×_Y V$. -/
 theorem smallEtaleSkyscraperRingIso_hom_app_π (M : CommRingCat.{u})
     (V : SmallEtale B S hS Y.1)
     (q : (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).fiber.obj V) :
     ((smallEtaleSkyscraperRingIso B S hS f x).hom.app M).hom.app (op V) ≫
-        Pi.π (fun _ : (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).fiber.obj V =>
+        Pi.π (fun _ : (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).fiber.obj V ↦
           M) q =
-      ((smallEtaleRingedToposHom_pushforwardRing B S hS f).hom.app
+      ((smallEtaleRingedToposHomPushforwardRing B S hS f).hom.app
             ((spacesEtaleSitePoint x).skyscraperSheafFunctor.obj M)).hom.app (op V) ≫
-        Pi.π (fun _ : (spacesEtaleSitePoint x).fiber.obj (chartBaseChange B S hS f V) => M)
+        Pi.π (fun _ : (spacesEtaleSitePoint x).fiber.obj (chartBaseChange B S hS f V) ↦ M)
           ((spacesBaseChangeFiberIso B S hS f x).inv.app
             ((comparisonFunctor B S hS Y).obj V) q) := by
   have := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
   have hπ := spacesBaseChangeSkyscraperRingIso_hom_app_π B S hS f x M
     ((comparisonFunctor B S hS Y).obj V) q
   have hβ : (smallEtaleSkyscraperRingIso B S hS f x).hom.app M =
-      (smallEtaleRingedToposHom_pushforwardRing B S hS f).hom.app
+      (smallEtaleRingedToposHomPushforwardRing B S hS f).hom.app
           ((spacesEtaleSitePoint x).skyscraperSheafFunctor.obj M) ≫
         ((comparisonFunctor B S hS Y).sheafPushforwardContinuous CommRingCat.{u}
             (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)).map
@@ -304,7 +302,7 @@ theorem smallEtaleSkyscraperRingIso_hom_app_π (M : CommRingCat.{u})
               (𝟙 (((etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor
                 (A := CommRingCat.{u})).obj M)) ≫
             𝟙 _ ≫
-            (smallEtaleRingedToposHom_pushforwardRing B S hS f).hom.app
+            (smallEtaleRingedToposHomPushforwardRing B S hS f).hom.app
               ((spacesEtaleSitePoint x).skyscraperSheafFunctor.obj M) ≫
             𝟙 _ ≫
             ((comparisonFunctor B S hS Y).sheafPushforwardContinuous CommRingCat.{u}
@@ -314,17 +312,17 @@ theorem smallEtaleSkyscraperRingIso_hom_app_π (M : CommRingCat.{u})
       Category.id_comp, Category.comp_id]
     rfl
   rw [hβ, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
-  exact (Category.assoc _ _ _).trans (congrArg (fun m =>
-    ((smallEtaleRingedToposHom_pushforwardRing B S hS f).hom.app
+  exact (Category.assoc _ _ _).trans (congrArg (fun m ↦
+    ((smallEtaleRingedToposHomPushforwardRing B S hS f).hom.app
       ((spacesEtaleSitePoint x).skyscraperSheafFunctor.obj M)).hom.app (op V) ≫ m) hπ)
 
-/-- The structure-sheaf fibre at a geometric point, as an object of `CommRingCat`. -/
+/-- The stalk $𝒪_{X,x}$ of the structure sheaf at a geometric point. -/
 abbrev geometricStalkRing : CommRingCat.{u} :=
   ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := CommRingCat.{u})).obj
     (smallEtaleRingedTopos B S hS X).O
 
-/-- The unit of the skyscraper adjunction at the structure sheaf: germ formation at `x`, read
-as a homomorphism into the skyscraper with value the structure-sheaf fibre. -/
+/-- The homomorphism from $𝒪_X$ to the skyscraper sheaf at $x$ with value $𝒪_{X,x}$ that takes germs
+at $x$. -/
 abbrev stalkSkyscraperUnit :
     (smallEtaleRingedTopos B S hS X).O ⟶
       (etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor.obj
@@ -332,13 +330,13 @@ abbrev stalkSkyscraperUnit :
   ((etaleSitePoint B S hS X.1 x X.2).skyscraperSheafAdjunction (A := CommRingCat.{u})).homEquiv
     (smallEtaleRingedTopos B S hS X).O (geometricStalkRing B S hS x) (𝟙 _)
 
-/-- The spaces-étale skyscraper sheaf at `x` with value the structure-sheaf fibre. -/
+/-- The skyscraper sheaf at $x$ with value $𝒪_{X,x}$ on the site of algebraic spaces étale over $X$.
+-/
 abbrev stalkSkyscraperSheaf : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u} :=
   (spacesEtaleSitePoint x).skyscraperSheafFunctor.obj (geometricStalkRing B S hS x)
 
-/-- The homomorphism from `𝒪_Y` to the skyscraper sheaf at `f ∘ x` with value the
-structure-sheaf fibre at `x`: the structure map, followed by the direct image of germ formation at
-`x` and the skyscraper comparison of Stacks 03G8. -/
+/-- The homomorphism from $𝒪_Y$ to the skyscraper sheaf at $y$ with value $𝒪_{X,x}$: $f^♯$, followed
+by the direct image of taking germs at $x$. -/
 abbrev stalkStructureSkyscraperHom :
     (smallEtaleRingedTopos B S hS Y).O ⟶
       (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafFunctor.obj
@@ -348,11 +346,8 @@ abbrev stalkStructureSkyscraperHom :
       (stalkSkyscraperUnit B S hS x) ≫
     (smallEtaleSkyscraperRingIso B S hS f x).hom.app (geometricStalkRing B S hS x)
 
-/-- **The fibre of the structure map at a geometric point.** The fibre at `x` of the
-inverse-image form `f⁻¹𝒪_Y ⟶ 𝒪_X` of the structure map of the canonical morphism of small
-étale ringed topoi of Stacks 03G8, read as a homomorphism out of the structure-sheaf fibre at
-the image point `f ∘ x` by the fibre comparison
-`AlgebraicGeometry.Space.smallEtaleInverseImageFiberRingIso`. -/
+/-- The homomorphism $𝒪_{Y,y} → (f^{-1}𝒪_Y)_x → 𝒪_{X,x}$ of stalks at a geometric point $x$ and its
+image $y$. -/
 def stalkStructureMap :
     ((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).sheafFiber
         (A := CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS Y).O ⟶
@@ -362,9 +357,8 @@ def stalkStructureMap :
     ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := CommRingCat.{u})).map
       (smallEtaleRingedToposHom B S hS f).fSharpInverseImage
 
-/-- The fibre of the structure map is the transpose, across the skyscraper adjunction at the
-image point, of the direct image of the unit of the skyscraper adjunction at `x` followed by
-the skyscraper comparison of Stacks 03G8. -/
+/-- The homomorphism $𝒪_{Y,y} → 𝒪_{X,x}$ is adjoint to the homomorphism from $𝒪_Y$ to the skyscraper
+sheaf at $y$ with value $𝒪_{X,x}$. -/
 theorem stalkStructureMap_eq :
     stalkStructureMap B S hS f x =
       (((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafAdjunction
@@ -372,7 +366,7 @@ theorem stalkStructureMap_eq :
           (geometricStalkRing B S hS x)).symm
         (stalkStructureSkyscraperHom B S hS f x) := by
   refine Eq.trans (congrArg
-    (fun m => (smallEtaleInverseImageFiberRingIso B S hS f x).hom.app
+    (fun m ↦ (smallEtaleInverseImageFiberRingIso B S hS f x).hom.app
       (smallEtaleRingedTopos B S hS Y).O ≫ m) (Category.comp_id _).symm) ?_
   exact Adjunction.conjugate_comp (smallEtaleRingedToposHom B S hS f).toToposHom.ringAdjunction
     ((etaleSitePoint B S hS X.1 x X.2).skyscraperSheafAdjunction (A := CommRingCat.{u}))
@@ -381,9 +375,8 @@ theorem stalkStructureMap_eq :
     (smallEtaleSkyscraperRingIso B S hS f x) (smallEtaleRingedToposHom B S hS f).fSharp (𝟙 _) _
     (Equiv.apply_symm_apply _ _).symm
 
-/-- The lift of `x` into the cartesian base change `X ×_Y V` attached to a diagram of étale
-scheme charts over `f` and to compatible lifts of `x` and of its image: it is the one the
-cartesian square of Stacks 03G2, part (1) assigns to the lift downstairs. -/
+/-- On a commutative square of étale charts over $f$ with compatible lifts `p` of $x$ and `q` of
+$y$, the lift of $x$ to $X ×_Y V$ given by `q` is the image of `p`. -/
 theorem spacesBaseChangeFiberIso_inv_app (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (p : GeometricFiber B S hS X.1 x d.U)
     (q : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) d.V) (hpq : p.1 ≫ d.g = q.1) :
@@ -402,10 +395,8 @@ theorem spacesBaseChangeFiberIso_inv_app (d : ChartDiagram B S hS X.1 Y.1 f.hom)
   exact ConcreteCategory.congr_hom ((spacesBaseChangeFiberIso B S hS f x).hom_inv_id_app
     ((comparisonFunctor B S hS Y).obj d.V)) _
 
-/-- **The germ formula for the fibre of the structure map.** Given a commutative diagram of
-étale scheme charts over `f` and compatible lifts of `x` and of its image into its two charts,
-the fibre at `x` of the inverse-image structure map carries the germ of a regular function on
-the lower chart to the germ of its pullback along the diagram's morphism of schemes. -/
+/-- The homomorphism $𝒪_{Y,y} → 𝒪_{X,x}$ sends the germ of a function on a chart of $Y$ to the germ
+of its pullback to a chart of $X$. -/
 theorem stalkStructureMap_toPresheafFiber (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (p : GeometricFiber B S hS X.1 x d.U)
     (q : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) d.V) (hpq : p.1 ≫ d.g = q.1)
@@ -420,7 +411,7 @@ theorem stalkStructureMap_toPresheafFiber (d : ChartDiagram B S hS X.1 Y.1 f.hom
   have hgerm : (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).toPresheafFiber d.V q
         (smallEtaleRingedTopos B S hS Y).O.obj ≫ stalkStructureMap B S hS f x =
       (stalkStructureSkyscraperHom B S hS f x).hom.app (op d.V) ≫
-        Pi.π (fun _ : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) d.V =>
+        Pi.π (fun _ : GeometricFiber B S hS Y.1 (geometricPointMap f.hom x) d.V ↦
           geometricStalkRing B S hS x) q := by
     rw [stalkStructureMap_eq]
     exact Point.toPresheafFiber_comp_skyscraperSheafAdjunction_homEquiv_symm
@@ -437,8 +428,8 @@ theorem stalkStructureMap_toPresheafFiber (d : ChartDiagram B S hS X.1 Y.1 f.hom
   refine Eq.trans (ConcreteCategory.congr_hom (Point.skyscraperPresheaf_map_π
     (spacesEtaleSitePoint x) (baseChangeArrowOfChartDiagram B S hS f d)
     (geometricStalkRing B S hS x) p) _).symm ?_
-  refine Eq.trans (congrArg (fun z =>
-    Pi.π (fun _ : GeometricFiber B S hS X.1 x d.U => geometricStalkRing B S hS x) p z)
+  refine Eq.trans (congrArg (fun z ↦
+    Pi.π (fun _ : GeometricFiber B S hS X.1 x d.U ↦ geometricStalkRing B S hS x) p z)
     (structureSheafHom_postcomp_chart B S hS f (stalkSkyscraperSheaf B S hS x)
       (stalkSkyscraperUnit B S hS x) d (baseChangeArrowOfChartDiagram B S hS f d)
       (heq_of_eq (yoneda_map_baseChangeArrowOfChartDiagram B S hS f d)) s)) ?_
@@ -446,17 +437,15 @@ theorem stalkStructureMap_toPresheafFiber (d : ChartDiagram B S hS X.1 Y.1 f.hom
     (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O d.U p)
     (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map d.g)) s)
 
-/-- **The germ characterization of the fibre of the structure map.** The fibre at `x` of the
-inverse-image structure map of Stacks 03G8, transported to the étale local rings, pulls germs
-of regular functions back in every commuting diagram of pointed étale scheme charts over `f`:
-it satisfies `AlgebraicGeometry.Space.IsEtaleLocalRingMap`. -/
+/-- Read on étale local rings, the homomorphism $𝒪_{Y,y} → 𝒪_{X,x}$ pulls back germs along every
+commutative square of étale charts over $f$. -/
 theorem isEtaleLocalRingMap_stalkStructureMap :
     IsEtaleLocalRingMap f.hom x
       (((pointStalkRingEquiv B S hS X x).toRingHom.comp
           (stalkStructureMap B S hS f x).hom).comp
         (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).symm.toRingHom) := by
   intro U V g hcomm hpoint
-  refine RingHom.ext fun s => ?_
+  refine RingHom.ext fun s ↦ ?_
   have hX := pointStalkRingEquiv_germ_neighborhood B S hS X x U
     (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map g)) s)
   have hY := pointStalkRingEquiv_germ_neighborhood B S hS Y (geometricPointMap f.hom x) V s
@@ -471,12 +460,10 @@ theorem isEtaleLocalRingMap_stalkStructureMap :
     rw [← hY]
     exact (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).symm_apply_apply _
   refine Eq.trans hX.symm (Eq.trans (congrArg (pointStalkRingEquiv B S hS X x) hg.symm) ?_)
-  exact congrArg (fun z => pointStalkRingEquiv B S hS X x ((stalkStructureMap B S hS f x).hom z))
+  exact congrArg (fun z ↦ pointStalkRingEquiv B S hS X x ((stalkStructureMap B S hS f x).hom z))
     hY'.symm
 
-/-- **Stacks 04NG for the fibre of the structure map.** The transported fibre of the
-inverse-image structure map of Stacks 03G8 is the canonical homomorphism of étale local rings
-of Stacks 04NG. -/
+/-- Read on étale local rings, the homomorphism $𝒪_{Y,y} → 𝒪_{X,x}$ is the one induced by $f$. -/
 theorem stalkStructureMapAsEtaleLocalRingMap_eq :
     (((pointStalkRingEquiv B S hS X x).toRingHom.comp
           (stalkStructureMap B S hS f x).hom).comp

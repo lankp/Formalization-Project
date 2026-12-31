@@ -312,7 +312,7 @@ The proof uses Lemma 7.11(1), Lemma 7.9 and Mathlib's `conjugateEquiv_comp`. -/
 theorem conjugateEquiv_lam (sq : CommSq p' q' q p) :
     conjugateEquiv ((P.adj p).comp (P.adj q')) ((P.adj q).comp (P.adj p')) (P.lam sq).hom =
       (P.rho sq).hom := by
-  simp only [lam, rho, Iso.trans_hom, Iso.symm_hom, eqToIso.hom]
+  rw [lam_hom, rho_hom]
   rw [← P.conj_comp q' p, ← P.conj_comp_inv p' q, ← P.conj_eqToHom sq.w]
   simp only [conjugateEquiv_comp, Category.assoc]
 
@@ -444,7 +444,7 @@ lemma rho_hom_app (sq : CommSq p' q' q p) (d : X' ⟶ Z) (h₁ : q' ≫ p = d) (
     (P.rho sq).hom.app x =
       (P.pushComp' q' p d h₁).inv.app x ≫ (P.pushComp' p' q d h₂).hom.app x := by
   subst h₁
-  simp [rho, pushComp']
+  simp [rho_hom, pushComp']
 
 variable {X'' X' X Y'' Y' Y : S} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'} {h : Y' ⟶ Y}
   {f'' : X'' ⟶ Y''} {f' : X' ⟶ Y'} {f : X ⟶ Y}
@@ -548,7 +548,8 @@ theorem xi_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
     ← conjugateEquiv_comp _ (((P.adj g).comp (P.adj g')).comp cf'') _,
     conjugateEquiv_whiskerRight_comp_whiskerLeft (P.adj g) cf' (P.adj h')]
   simp only [conjugateEquiv_whiskerLeft, conjugateEquiv_whiskerRight,
-    conjugateEquiv_associator_inv, P.conj_comp, P.conj_comp_inv, Category.assoc, xi]
+    conjugateEquiv_associator_inv, P.conj_comp, P.conj_comp_inv, Category.assoc,
+    xi_eq_conjugateEquiv]
 
 end Pasting
 

@@ -2,48 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/UliftTensorSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
 public import Preliminaries.ModulesOnSites.Sheaf.UliftTensorPresheaf
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite
 
 /-!
-# The universe lift of a tensor product of sheaves of modules
+# The lift of sheaves of modules to a larger universe and tensor products
 
-`SheafOfModules.HasGlobalPresentation`, the global condition of Stacks 03DE(6) underlying
-quasi-coherence on an arbitrary site, states a presentation of a sheaf of modules after raising
-the universe of its sections by `SheafOfModules.uliftForPresentation`.  To present a tensor
-product that way one needs the tensor product *at that raised universe*, and the comparison of
-the raised-universe tensor product of the lifts with the lift of the tensor product.  This file
-proves that comparison.
+## Main definitions
 
-The tensor product used is `DCAG.SheafOfModules.Tensor.sheafTensor`, the Stacks 0GMW tensor
-product of sheaves of modules whose two module universes are independent of the universe of the
-ring sheaf.  That independence is what makes the statement possible: the ring sheaf stays at its
-own universe while both module universes are raised.
-
-## Main results
-
-* `DCAG.SheafOfModules.UliftTensor.uliftTensorSheafIso`: raising the universe of the sections
-  commutes with the tensor product of sheaves of modules.
-
-## Implementation notes
-
-Both sides are sheafifications of presheaves of modules, and both receive a locally bijective
-map from one: the raised-universe tensor product receives its own sheafification unit (the unit
-of the sealed `DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`), and the
-lift of the tensor product receives the universe lift of the sheafification unit, which is
-locally bijective because `ULift.up` is injective and hits every lifted section.  The two
-sources are identified by `presheafUliftTensorIso`, so `isoOfLocallyBijective` applies.
-
-The universe arguments of `DCAG.SheafOfModules.Tensor.sheafTensor` are written out: the
-unlifted bifunctor is used at the module universe of the sheaves and the lifted one at the
-raised universe, and the instance arguments of the two differ, so leaving the levels to
-inference picks up the wrong sheafification instances; for the same reason the module universe
-of `sheafificationForgetAdjunction` is written out.
+* `DCAG.SheafOfModules.UliftTensor.uliftTensorSheafIso`: the lift of a tensor product of sheaves of
+  modules is the tensor product of the lifts.
 
 ## References
 
@@ -66,8 +39,7 @@ open DCAG.SheafOfModules.Tensor
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{w})
   [J.WEqualsLocallyBijective AddCommGrpCat.{z}] [HasWeakSheafify J AddCommGrpCat.{z}]
 
-/-- The unit of the sealed sheafification, with the plain forgetful functor as right adjoint, is
-locally injective. -/
+/-- The unit of sheafification is locally injective. -/
 lemma isLocallyInjective_sheafificationForgetAdjunction_unit_app
     (P : PresheafOfModules.{z} (ringSheaf R).obj) :
     PresheafOfModules.IsLocallyInjective J
@@ -76,8 +48,7 @@ lemma isLocallyInjective_sheafificationForgetAdjunction_unit_app
     Functor.map_comp]
   infer_instance
 
-/-- The unit of the sealed sheafification, with the plain forgetful functor as right adjoint, is
-locally surjective. -/
+/-- The unit of sheafification is locally surjective. -/
 lemma isLocallySurjective_sheafificationForgetAdjunction_unit_app
     (P : PresheafOfModules.{z} (ringSheaf R).obj) :
     PresheafOfModules.IsLocallySurjective J
@@ -96,8 +67,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{max t w}]
 
 open DCAG.SheafOfModules.Tensor in
-/-- Raising the universe of the sections commutes with the tensor product of sheaves of
-modules. -/
+/-- The lift of a tensor product of sheaves of modules to a larger universe is the tensor product of
+the lifts. -/
 noncomputable def uliftTensorSheafIso
     (A B : SheafOfModules.{w} (CategoryTheory.Sheaf.toRingCat J Osharp)) :
     SheafOfModules.uliftForPresentation.{u, v, w, w, t}

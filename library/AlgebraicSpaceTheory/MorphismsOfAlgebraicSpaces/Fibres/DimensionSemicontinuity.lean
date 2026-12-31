@@ -2,44 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/Fibres/DimensionSemicontinuity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.Dimension
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedPermanence
-public import Mathlib.Topology.Semicontinuity.Basic
-public import Preliminaries.Topology.Dimension.LocalKrullDim
+public import Preliminaries.Topology.Sober.Defs
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Comparison
 
 /-!
-# Semicontinuity of the fibre dimension of a morphism of algebraic spaces
+# Bounds for the dimension of a fibre
 
-The two semicontinuity statements about the fibre-dimension function of
-**Stacks 0D4P** and **Stacks 0D4Q** both reduce the question to an étale scheme chart of the
-target. This file carries that reduction: the comparison of the fibre dimension of a morphism
-with the fibre dimension of a chart of it, the identification of the absolute dimension of a
-represented algebraic space with the Krull dimension of the representing scheme, and the
-characterisation of a fibre-dimension bound as a condition on the relative dimension at each
-point above the given one.
-
-## Main results
-
-* `AlgebraicGeometry.Space.dimension_yoneda_eq_topologicalKrullDim`: the dimension of a
-  represented algebraic space is the Krull dimension of the representing scheme.
-* `AlgebraicGeometry.Space.fiberDimension_le_iff`: a fibre-dimension bound by a natural number
-  is a bound on the relative dimension at every point above the given one.
-
-## Implementation notes
-
-`AlgebraicGeometry.Space.fiberDimension` is an infimum over `WithBot ℕ∞`, so turning a bound on
-it into a pointwise statement needs the infimum to be attained below a natural number; that is
-what `AlgebraicGeometry.Space.fiberDimension_le_iff` supplies, using that `n` is not a
-predecessor prelimit in `WithBot ℕ∞`.
-
-The point topology of Tag 03BX, `AlgebraicGeometry.Space.pointTopology`, is defined for an
-arbitrary presheaf, so none of the statements here carries an algebraicity hypothesis for the
-sake of the topology alone.
+The dimension of a scheme is its dimension as an algebraic space. The dimension of a fibre is at
+most `n` if and only if the relative dimension is at every point of the fibre.
 
 ## References
 
@@ -60,10 +37,7 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The dimension of a represented algebraic space is the Krull dimension of the representing
-scheme: the identity is an étale chart, so the dimension at each point is the local dimension
-of the scheme at the corresponding scheme point, and the Krull dimension of a topological space
-is the supremum of its local dimensions. -/
+/-- The dimension of the algebraic space given by a scheme is the Krull dimension of the scheme. -/
 theorem dimension_yoneda_eq_topologicalKrullDim (U : BigFppfOver B S hS) :
     dimension B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) =
       topologicalKrullDim ((BigFppfOver.toScheme B S hS).obj U) := by
@@ -77,8 +51,7 @@ theorem dimension_yoneda_eq_topologicalKrullDim (U : BigFppfOver B S hS) :
         (p.class B S hS (yoneda.obj U)) = topologicalKrullDimAt X (schemePoint B S hS U p) :=
     dimensionAtPoint_eq_of_etale_chart B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
       _ U (𝟙 (yoneda.obj U)) (presheaf_etale_id B S hS U) p rfl
-  unfold dimension
-  rw [hdim]
+  rw [dimension, hdim]
   refine le_antisymm (iSup_le fun x ↦ ?_) (iSup_le fun x ↦ ?_)
   · obtain ⟨p, rfl⟩ := Quot.exists_rep x
     rw [hchart p]
@@ -87,9 +60,8 @@ theorem dimension_yoneda_eq_topologicalKrullDim (U : BigFppfOver B S hS) :
     exact le_iSup (fun y : points B S hS (yoneda.obj U) ↦
       dimensionAtPoint B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) y) _
 
-/-- A fibre-dimension bound by a natural number is exactly a bound on the relative dimension at
-every point above the given point of the target: the infimum defining the fibre dimension is
-attained at `n`, because `n` is not a predecessor prelimit in `WithBot ℕ∞`. -/
+/-- The dimension of the fibre of `f` over `y` is at most the natural number `n` if and only if `f`
+has relative dimension at most `n` at every point over `y`. -/
 theorem fiberDimension_le_iff {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y)
     (y : points B S hS Y) (n : ℕ) :
     fiberDimension B S hS f y ≤ (n : WithBot ℕ∞) ↔
@@ -100,7 +72,6 @@ theorem fiberDimension_le_iff {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f :
     obtain ⟨e, he, hed⟩ := hd x hx
     exact ⟨e, he, hed.trans hdn⟩
   · refine Order.not_isPredPrelimit_iff.2 ⟨((SuccOrder.succ (n : ℕ∞)) : WithBot ℕ∞), ?_⟩
-    change ((n : ℕ∞) : WithBot ℕ∞) ⋖ ((SuccOrder.succ (n : ℕ∞)) : WithBot ℕ∞)
     exact WithBot.coe_covBy_coe.mpr (Order.covBy_succ_of_not_isMax (by simp))
 
 end AlgebraicGeometry.Space

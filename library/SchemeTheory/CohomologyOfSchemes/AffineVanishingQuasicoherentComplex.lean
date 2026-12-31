@@ -2,109 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineVanishingQuasicoherentComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AlgebraicGeometry.DerivedQCoh.Basic
 public import Preliminaries.CohomologyOfSheaves.GlobalSectionsOverRingCatSheaf
+public import Preliminaries.CohomologyOfSheaves.ToRingedSite
+public import Preliminaries.DerivedCategories.ComponentIso
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelpers
 public import Preliminaries.DerivedCategories.Duality.AffineVanishing.DerivedBounds
-public import Preliminaries.DerivedCategories.Duality.AffineVanishing.UpperBounds
+public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
+public import SchemeTheory.CohomologyOfSchemes.AffineVanishingBoundedBelow
 public import SchemeTheory.CohomologyOfSchemes.AffineVanishingUnbounded.Tower
+public import SchemeTheory.CohomologyOfSchemes.CoherentDevissage.Ideals
 
 /-!
-# Affine vanishing for a complex with quasi-coherent cohomology
+# Derived global sections of a complex with quasi-coherent cohomology on an affine scheme
 
-Let `X = Spec R` be an affine scheme and let `K` be a cochain complex of `𝒪_X`-modules. Derived
-global sections `RΓ(X, -)` is computed by applying `Γ(X, -)` termwise to a K-injective resolution
-of `K`; whether that already agrees with `Γ(X, K)` is the content of [Stacks, Tag 08D4] at
-`N = 1`, and for an unbounded complex it is not formal. Two instances of it are settled here, both
-stated *without* any derived category, so that they can be read at any `HasDerivedCategory` model:
-
-* termwise global sections inverts every K-injective resolution of the degreewise sheafification
-  `M̃^•` of a complex of `R`-modules — this is the hypothesis of
-  `AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_unit_app_of_quasiIso`, so it is
-  the invertibility of the unit of the derived Spec–Γ adjunction of [Stacks, Tag 06Z0];
-* if the global sections of a K-injective resolution of a complex with quasi-coherent cohomology
-  are acyclic, then the complex itself is acyclic — that is, `RΓ(X, -)` has zero kernel on
-  `D_QCoh(𝒪_X)`.
+Let `R` be a ring and `X = Spec R`.  The derived global sections of a complex are the global
+sections of a K-injective resolution.
 
 ## Main results
 
-* `AlgebraicGeometry.quasiIso_globalSectionsOver_map_tilde` — unbounded affine vanishing for the
-  complexes `M̃^•`.
-* `AlgebraicGeometry.isZero_homology_of_isZero_homology_globalSectionsOver` — derived global
-  sections detects the zero object among the complexes with quasi-coherent cohomology.
+* `AlgebraicGeometry.quasiIso_globalSectionsOver_map_tilde`: for a complex `M` of `R`-modules, the
+  global sections of `M̃` compute its derived global sections.
+* `AlgebraicGeometry.isZero_homology_of_isZero_homology_globalSectionsOver`: a complex with
+  quasi-coherent cohomology whose derived global sections are zero is acyclic.
 * `DCAG.SmallDerivedCategory.isIso_homologyFunctor_map_Q_map_iff`,
-  `DCAG.SmallDerivedCategory.isIso_homologyFunctor_map_Qh_quot_map_iff`,
-  `DCAG.SmallDerivedCategory.isIso_Qh_quot_map`,
-  `DCAG.SmallDerivedCategory.isZero_of_isZero_homologyFunctor_obj` and
-  `DCAG.SmallDerivedCategory.isZero_homologyFunctor_obj_of_isZero` — the translations between
-  the derived category and complexes that make a model-free statement possible.
-
-## Implementation notes
-
-**Why the argument happens at `CategoryTheory.HasDerivedCategory.standard`.** The input is
-[Stacks, Tag 08D4], formalized as
-`isLE_rightDerivedFunctor_obj_of_isZero_rightDerivedPlus` and
-`isIso_homologyFunctor_map_rightDerivedFunctor_truncGEπ_of_isZero_rightDerivedPlus`, both in the
-`AlgebraicGeometry` namespace, in
-`library/Preliminaries/DerivedCategories/Duality/AffineVanishing/UpperBounds.lean`, whose own input
-—
-the truncation-tower convergence of [Stacks, Tag 08D3], resting on [Stacks, Tag 0D6P] — is
-available only at that model. `HasDerivedCategory` carries the localized category as data, so a
-statement proved there says nothing about the locally small model
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` at which `AlgebraicGeometry.derivedTilde`
-and `AlgebraicGeometry.derivedGlobalSectionsOver` are stated. The cure taken here is not to
-re-bind the convergence chain but to pass through statements mentioning no derived category at
-all: `DCAG.SmallDerivedCategory.isIso_rightDerivedUnit_app_quotient_iff` turns invertibility of
-the structure map of *any* right derived functor along the quasi-isomorphisms into the assertion
-that the functor inverts one K-injective resolution, which is a statement about complexes. Both
-main results below have that shape, and
-`Scheme/DerivedCategoriesOfSchemes/AffineDerivedEquivalence.lean` reads them back at the
-locally small model.
-
-`attribute [local instance 10000] HasDerivedCategory.standard` is needed rather than a plain
-`attribute [local instance]`: this file imports the locally small instances
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`, `SheafOfModules.hasDerivedCategory` and
-`ModuleCat.hasDerivedCategory`, and at equal priority instance search picks the first two for the
-sheaf categories while picking `standard` for `ModuleCat`, which would put the two sides of
-`RΓ(X, -)` at different models.
-
-**Visibility and names.** Outside the `DCAG.SmallDerivedCategory` section, the public
-declarations are the two main results and the pieces that
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/EventualExtVanishing.lean`
-and
-`StacksFrontier/AlgebraicGeometry/Perfect/ProjectiveSpaceDirectImage/TwistCohomology.lean` reuse:
-`homSecs`, `derSecs`, `derSecsUnit`, the instances on `secsOver` and `homSecs`, and
-`isZero_rightDerivedPlus_gam`. The
-other declarations are `private`: each mentions the standard-model derived category of
-`𝒪_X`-modules, which a consumer at the locally small model cannot use. The names are abbreviated
-accordingly: `secsOver` is
-`AlgebraicGeometry.globalSectionsOver` with its source spelled
-`SheafOfModules X.ringCatSheaf` rather than `AlgebraicGeometry.Scheme.Modules` — the spelling
-[Stacks, Tag 08D4] is stated in, the two types being definitionally equal but carrying separately
-declared `Category` and `Preadditive` instances, so that the crossing has to be a type-ascribed
-definition as in
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/TildeFactorization.lean` —
-and
-`homSecs`, `derSecs`, `derSecsUnit` are its homotopy-category form, its unbounded total right
-derived functor and the structure map of that derived functor.
-
-**The two bounds of 08D4 are both cited, not reproved.**
-`AlgebraicGeometry.isIso_homologyFunctor_map_rightDerivedFunctor_truncLEι` and
-`isIso_homologyFunctor_map_rightDerivedFunctor_truncGEπ_of_isZero_rightDerivedPlus` are stated
-for an arbitrary abelian target, so `isIso_homologyFunctor_dGam_map_truncLEι` and
-`isIso_homologyFunctor_dGam_map_truncGEπ` below are one-line specializations of them at
-`ModuleCat R`.
+  `DCAG.SmallDerivedCategory.isIso_homologyFunctor_map_Qh_quot_map_iff`: a morphism of complexes is
+  a quasi-isomorphism in degree `i` if and only if its image in the derived category induces an
+  isomorphism on `Hⁱ`.
 
 ## References
 
 * [Stacks Project, Tag 08D4](https://stacks.math.columbia.edu/tag/08D4)
-* [Stacks Project, Tag 08D3](https://stacks.math.columbia.edu/tag/08D3)
 * [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
-* [Stacks Project, Tag 01XB](https://stacks.math.columbia.edu/tag/01XB)
-* [Stacks Project, Tag 015C](https://stacks.math.columbia.edu/tag/015C)
 -/
 
 @[expose] public noncomputable section
@@ -119,11 +54,8 @@ namespace DCAG.SmallDerivedCategory
 
 /-! ### Model-independent reformulations -/
 
-/-- **`Hⁱ` of the image of a morphism of complexes in the derived category is invertible exactly
-when the morphism is a quasi-isomorphism in degree `i`.** The localization functor `Q` factors the
-cohomology functors of the derived category through the cohomology of complexes, so the two
-assertions correspond. This is the translation that lets a statement proved at one
-`HasDerivedCategory` model be read at another. -/
+/-- A morphism of complexes is a quasi-isomorphism in degree `i` if and only if its image in the
+derived category induces an isomorphism on `Hⁱ`. -/
 public theorem isIso_homologyFunctor_map_Q_map_iff {C : Type*} [Category* C] [Abelian C]
     [HasDerivedCategory C] {K L : CochainComplex C ℤ} (φ : K ⟶ L) (i : ℤ) :
     IsIso ((DerivedCategory.homologyFunctor C i).map (DerivedCategory.Q.map φ)) ↔
@@ -134,8 +66,8 @@ public theorem isIso_homologyFunctor_map_Q_map_iff {C : Type*} [Category* C] [Ab
     quasiIsoAt_iff_isIso_homologyMap]
   rfl
 
-/-- The criterion of `DCAG.SmallDerivedCategory.isIso_homologyFunctor_map_Q_map_iff` for the
-localization read through the homotopy category. -/
+/-- A morphism of complexes is a quasi-isomorphism in degree `i` if and only if the image of its
+homotopy class in the derived category induces an isomorphism on `Hⁱ`. -/
 public theorem isIso_homologyFunctor_map_Qh_quot_map_iff {C : Type*} [Category* C] [Abelian C]
     [HasDerivedCategory C] {K L : CochainComplex C ℤ} (φ : K ⟶ L) (i : ℤ) :
     IsIso ((DerivedCategory.homologyFunctor C i).map (DerivedCategory.Qh.map
@@ -148,19 +80,7 @@ public theorem isIso_homologyFunctor_map_Qh_quot_map_iff {C : Type*} [Category* 
       (DerivedCategory.homologyFunctor C i))]
   exact isIso_homologyFunctor_map_Q_map_iff φ i
 
-/-- **A quasi-isomorphism becomes invertible in the derived category**, read through the homotopy
-category. -/
-public theorem isIso_Qh_quot_map {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
-    {K L : CochainComplex C ℤ} (φ : K ⟶ L) (hφ : QuasiIso φ) :
-    IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map φ)) := by
-  have := hφ
-  rw [show DerivedCategory.Qh.map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map φ) =
-      (HomotopyCategory.quotient C (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).map φ from rfl,
-    NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso C)]
-  exact (DerivedCategory.isIso_Q_map_iff_quasiIso (C := C) φ).2 inferInstance
-
-/-- **An object of the derived category with vanishing cohomology is zero.** The zero endomorphism
-is invertible on every cohomology object, hence invertible, hence equal to the identity. -/
+/-- An object of the derived category whose cohomology vanishes is zero. -/
 public theorem isZero_of_isZero_homologyFunctor_obj {C : Type*} [Category* C] [Abelian C]
     [HasDerivedCategory C] (X : DerivedCategory C)
     (h : ∀ n : ℤ, IsZero ((DerivedCategory.homologyFunctor C n).obj X)) : IsZero X := by
@@ -171,8 +91,7 @@ public theorem isZero_of_isZero_homologyFunctor_obj {C : Type*} [Category* C] [A
     exact ⟨⟨0, (h n).eq_of_src _ _, (h n).eq_of_src _ _⟩⟩
   rw [IsZero.iff_id_eq_zero, ← IsIso.inv_hom_id (0 : X ⟶ X), comp_zero]
 
-/-- **The cohomology objects of the zero object vanish**, the cohomology functors being
-additive. -/
+/-- The cohomology of a zero object of the derived category vanishes. -/
 public theorem isZero_homologyFunctor_obj_of_isZero {C : Type*} [Category* C] [Abelian C]
     [HasDerivedCategory C] {X : DerivedCategory C} (h : IsZero X) (n : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor C n).obj X) := by
@@ -238,7 +157,7 @@ private def secsFactors :
 
 variable {K L : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ}
 
-private theorem isIso_homGam_map_quot_map_iff (φ : K ⟶ L) :
+private theorem isIso_homSecs_map_quot_map_iff (φ : K ⟶ L) :
     IsIso ((homSecs f).map
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map φ)) ↔
       QuasiIso (((secsOver f).mapHomologicalComplex (ComplexShape.up ℤ)).map φ) := by
@@ -247,7 +166,7 @@ private theorem isIso_homGam_map_quot_map_iff (φ : K ⟶ L) :
     NatIso.isIso_map_iff (secsFactors f)]
   exact DerivedCategory.isIso_Q_map_iff_quasiIso (C := ModuleCat.{u} A) _
 
-private theorem isIso_homologyFunctor_homGam_map_quot_map_iff (φ : K ⟶ L) (i : ℤ) :
+private theorem isIso_homologyFunctor_homSecs_map_quot_map_iff (φ : K ⟶ L) (i : ℤ) :
     IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).map
         ((homSecs f).map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map φ))) ↔
       QuasiIsoAt (((secsOver f).mapHomologicalComplex (ComplexShape.up ℤ)).map φ) i := by
@@ -261,25 +180,25 @@ private theorem isIso_homologyFunctor_homGam_map_quot_map_iff (φ : K ⟶ L) (i 
 
 /-! ### Serre vanishing and the two bounds of Stacks 08D4 -/
 
-/-- **Serre vanishing in the form needed for 08D4.** On an affine scheme, the higher right
-derived functors of `secsOver f` vanish on a quasi-coherent module. -/
-public theorem isZero_rightDerivedPlus_gam [IsAffine X] (M : SheafOfModules.{u} X.ringCatSheaf)
+/-- On an affine scheme, the higher right derived functors of the global sections with values in
+`A`-modules vanish on quasi-coherent modules. -/
+public theorem isZero_rightDerivedPlus_secsOver [IsAffine X] (M : SheafOfModules.{u} X.ringCatSheaf)
     (hM : M.IsQuasicoherent) (p : ℤ) (hp : 0 < p) :
     IsZero (((secsOver f).rightDerivedPlus p).obj M) := by
   have hac : (secsOver f).rightAcyclic M := by
-    refine (DCAG.Cohomology.rightAcyclic_iff_isZero_rightDerived (secsOver f) M).2 fun q hq => ?_
+    refine (CategoryTheory.rightAcyclic_iff_isZero_rightDerived (secsOver f) M).2 fun q hq => ?_
     have := hM
     exact isZero_rightDerived_globalSectionsOver_of_isQuasicoherent f M q hq
   exact ((CategoryTheory.Functor.rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus
     (secsOver f) M).2 inferInstance).1 hac p hp
 
-private theorem isIso_dGamUnit_app_isKInjective
+private theorem isIso_derSecsUnit_app_isKInjective
     (I : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ) (hI : I.IsKInjective) :
     IsIso ((derSecsUnit f).app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) :=
-  DCAG.Perfect.CechAugmentation.isIso_app_quotient_obj_of_isKInjective (secsOver f) (derSecs f)
-    (derSecsUnit f) DCAG.Perfect.CechAugmentation.exists_isKInjective_quasiIso I hI
+  CategoryTheory.Functor.isIso_app_quotient_obj_of_isKInjective (secsOver f) (derSecs f)
+    (derSecsUnit f) (DCAG.Injectives.exists_quasiIso_isKInjective_of_isGrothendieckAbelian _) I hI
 
-private theorem isIso_homologyFunctor_dGam_map_truncGEπ [IsAffine X]
+private theorem isIso_homologyFunctor_derSecs_map_truncGEπ [IsAffine X]
     (E : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf))
     (hE : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
       (SheafOfModules.{u} X.ringCatSheaf) i).obj E).IsQuasicoherent) (i : ℤ) :
@@ -287,13 +206,13 @@ private theorem isIso_homologyFunctor_dGam_map_truncGEπ [IsAffine X]
       ((derSecs f).map ((DerivedCategory.TStructure.t.truncGEπ i).app E))) := by
   have h := isIso_homologyFunctor_map_rightDerivedFunctor_truncGEπ_of_isZero_rightDerivedPlus
     X (secsOver f) (derSecs f) (derSecsUnit f) 1
-    (fun M hM p hp => isZero_rightDerivedPlus_gam f M hM p (by exact_mod_cast hp))
+    (fun M hM p hp => isZero_rightDerivedPlus_secsOver f M hM p (by exact_mod_cast hp))
     E hE i i le_rfl
   have e : i - ((1 : ℕ) : ℤ) + 1 = i := by push_cast; ring
   rw [e] at h
   exact h
 
-private theorem isIso_homologyFunctor_dGam_map_truncLEι
+private theorem isIso_homologyFunctor_derSecs_map_truncLEι
     (E : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf))
     (hE : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
       (SheafOfModules.{u} X.ringCatSheaf) i).obj E).IsQuasicoherent) (i : ℤ) :
@@ -310,7 +229,7 @@ private theorem isIso_homologyFunctor_dGam_map_truncLEι
 
 /-! ### The bounded below case -/
 
-private theorem quasiIso_gam_map_of_plus [IsAffine X]
+private theorem quasiIso_secsOver_map_of_plus [IsAffine X]
     (M : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ)
     (hM : CochainComplex.plus _ M) (hqc : ∀ n : ℤ, (M.X n).IsQuasicoherent)
     {I : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ} (s : M ⟶ I)
@@ -319,19 +238,20 @@ private theorem quasiIso_gam_map_of_plus [IsAffine X]
   (isIso_globalSectionsComplexComparison_iff f s hI hs).1
     (isIso_globalSectionsComplexComparison_of_plus_of_isQuasicoherent f M hM hqc)
 
-private theorem isIso_dGamUnit_app_of_plus [IsAffine X]
+private theorem isIso_derSecsUnit_app_of_plus [IsAffine X]
     (M : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ)
     (hM : CochainComplex.plus _ M) (hqc : ∀ n : ℤ, (M.X n).IsQuasicoherent) :
     IsIso ((derSecsUnit f).app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj M)) := by
   obtain ⟨I, s, hI, hs⟩ :=
-    DCAG.Perfect.CechAugmentation.exists_isKInjective_quasiIso
-      (C := SheafOfModules.{u} X.ringCatSheaf) M
+    DCAG.Injectives.exists_quasiIso_isKInjective_of_isGrothendieckAbelian
+      (SheafOfModules.{u} X.ringCatSheaf) M
   refine (DCAG.SmallDerivedCategory.isIso_rightDerivedUnit_app_quotient_iff
     (A := SheafOfModules.{u} X.ringCatSheaf)
-    DCAG.Perfect.CechAugmentation.exists_isKInjective_quasiIso (homSecs f) (derSecs f)
+    (DCAG.Injectives.exists_quasiIso_isKInjective_of_isGrothendieckAbelian _) (homSecs f)
+      (derSecs f)
     (derSecsUnit f) s hI hs).2 ?_
-  exact (isIso_homGam_map_quot_map_iff f s).2 (quasiIso_gam_map_of_plus f M hM hqc s hI hs)
+  exact (isIso_homSecs_map_quot_map_iff f s).2 (quasiIso_secsOver_map_of_plus f M hM hqc s hI hs)
 
 /-! ### The factorization through the truncation -/
 
@@ -345,72 +265,54 @@ private def homologyFunctorObjQhQuotIso (K : CochainComplex (SheafOfModules.{u} 
       ((DerivedCategory.quotientCompQhIso (SheafOfModules.{u} X.ringCatSheaf)).app K) ≪≫
     (DerivedCategory.homologyFunctorFactors (SheafOfModules.{u} X.ringCatSheaf) n).app K
 
-private theorem isIso_homologyFunctor_dGam_map_Qh_quot_map [IsAffine X]
+/-- Let `u : E ⟶ E'` be a morphism of the derived category to an object in degrees `≥ i` which is an
+isomorphism on the cohomology in degrees `≥ i`.  Then the induced morphism `τ_{≥i} E ⟶ E'` is an
+isomorphism. -/
+private theorem isIso_descTruncGE {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
+    {E E' : DerivedCategory C} (u : E ⟶ E') (i : ℤ) [E'.IsGE i]
+    (h : ∀ j : ℤ, i ≤ j → IsIso ((DerivedCategory.homologyFunctor C j).map u)) :
+    IsIso (DerivedCategory.TStructure.t.descTruncGE u i) := by
+  rw [DerivedCategory.isIso_iff]
+  intro j
+  rcases le_or_gt i j with hj | hj
+  · have := DerivedCategory.isIso_homologyMap_truncGEπ_app i j hj E
+    have : IsIso ((DerivedCategory.homologyFunctor C j).map
+        ((DerivedCategory.TStructure.t.truncGEπ i).app E) ≫
+          (DerivedCategory.homologyFunctor C j).map
+            (DerivedCategory.TStructure.t.descTruncGE u i)) := by
+      rw [← Functor.map_comp, DerivedCategory.TStructure.t.π_descTruncGE]
+      exact h j hj
+    exact IsIso.of_isIso_comp_left ((DerivedCategory.homologyFunctor C j).map
+      ((DerivedCategory.TStructure.t.truncGEπ i).app E)) _
+  · exact ⟨⟨0, (((DerivedCategory.TStructure.t.truncGE i).obj E).isZero_of_isGE i j hj).eq_of_src
+      _ _, (E'.isZero_of_isGE i j hj).eq_of_src _ _⟩⟩
+
+private theorem isIso_homologyFunctor_derSecs_map_Qh_quot_map [IsAffine X]
     {K L : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ} (i : ℤ)
     (hK : ∀ n : ℤ, (K.homology n).IsQuasicoherent) (hL : L.IsStrictlyGE i)
     (π : K ⟶ L) (hπ : ∀ j : ℤ, i ≤ j → QuasiIsoAt π j) :
     IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).map
       ((derSecs f).map (DerivedCategory.Qh.map
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map π)))) := by
-  have := hL
-  set P := SheafOfModules.isQuasicoherent X.ringCatSheaf with hP
-  set E := DerivedCategory.Qh.obj
-    ((HomotopyCategory.quotient (SheafOfModules.{u} X.ringCatSheaf)
-      (ComplexShape.up ℤ)).obj K) with hEdef
-  set EL := DerivedCategory.Qh.obj
-    ((HomotopyCategory.quotient (SheafOfModules.{u} X.ringCatSheaf)
-      (ComplexShape.up ℤ)).obj L) with hELdef
-  have hE : ∀ n : ℤ, P ((DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} X.ringCatSheaf) n).obj E) := by
-    intro n
-    exact P.prop_of_iso (homologyFunctorObjQhQuotIso K n).symm (hK n)
-  have hGE : EL.IsGE i :=
-    DerivedCategory.TStructure.t.isGE_of_iso
-      ((DerivedCategory.quotientCompQhIso (SheafOfModules.{u} X.ringCatSheaf)).app L).symm i
-  set u := DerivedCategory.Qh.map
-    ((HomotopyCategory.quotient (SheafOfModules.{u} X.ringCatSheaf)
-      (ComplexShape.up ℤ)).map π) with hu
-  have hfac : (DerivedCategory.TStructure.t.truncGEπ i).app E ≫
-      DerivedCategory.TStructure.t.descTruncGE u i = u :=
-    DerivedCategory.TStructure.t.π_descTruncGE u i
-  have hg : IsIso (DerivedCategory.TStructure.t.descTruncGE u i) := by
-    rw [DerivedCategory.isIso_iff]
-    intro j
-    rcases le_or_gt i j with hj | hj
-    · have h1 : IsIso ((DerivedCategory.homologyFunctor
-          (SheafOfModules.{u} X.ringCatSheaf) j).map
-            ((DerivedCategory.TStructure.t.truncGEπ i).app E)) :=
-        DerivedCategory.isIso_homologyFunctor_map_truncGEπ i j hj E
-      have h2 : IsIso ((DerivedCategory.homologyFunctor
-          (SheafOfModules.{u} X.ringCatSheaf) j).map u) :=
-        (isIso_homologyFunctor_map_Qh_quot_map_iff π j).2 (hπ j hj)
-      have h3 : IsIso ((DerivedCategory.homologyFunctor
-            (SheafOfModules.{u} X.ringCatSheaf) j).map
-              ((DerivedCategory.TStructure.t.truncGEπ i).app E) ≫
-          (DerivedCategory.homologyFunctor (SheafOfModules.{u} X.ringCatSheaf) j).map
-            (DerivedCategory.TStructure.t.descTruncGE u i)) := by
-        rw [← Functor.map_comp, hfac]
-        exact h2
-      exact IsIso.of_isIso_comp_left
-        ((DerivedCategory.homologyFunctor (SheafOfModules.{u} X.ringCatSheaf) j).map
-          ((DerivedCategory.TStructure.t.truncGEπ i).app E)) _
-    · have hz1 : IsZero ((DerivedCategory.homologyFunctor
-          (SheafOfModules.{u} X.ringCatSheaf) j).obj
-            ((DerivedCategory.TStructure.t.truncGE i).obj E)) :=
-        ((DerivedCategory.TStructure.t.truncGE i).obj E).isZero_of_isGE i j hj
-      have hz2 : IsZero ((DerivedCategory.homologyFunctor
-          (SheafOfModules.{u} X.ringCatSheaf) j).obj EL) := EL.isZero_of_isGE i j hj
-      exact ⟨⟨0, hz1.eq_of_src _ _, hz2.eq_of_src _ _⟩⟩
-  have h4 : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).map
-      ((derSecs f).map ((DerivedCategory.TStructure.t.truncGEπ i).app E))) :=
-    isIso_homologyFunctor_dGam_map_truncGEπ f E hE i
-  have := hg
-  rw [← hfac, Functor.map_comp, Functor.map_comp]
+  let E := DerivedCategory.Qh.obj ((HomotopyCategory.quotient (SheafOfModules.{u} X.ringCatSheaf)
+    (ComplexShape.up ℤ)).obj K)
+  let E' := DerivedCategory.Qh.obj ((HomotopyCategory.quotient (SheafOfModules.{u} X.ringCatSheaf)
+    (ComplexShape.up ℤ)).obj L)
+  let u : E ⟶ E' := DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map π)
+  have hGE : E'.IsGE i := DerivedCategory.TStructure.t.isGE_of_iso
+    ((DerivedCategory.quotientCompQhIso (SheafOfModules.{u} X.ringCatSheaf)).app L).symm i
+  have := isIso_descTruncGE u i fun j hj =>
+    (isIso_homologyFunctor_map_Qh_quot_map_iff π j).2 (hπ j hj)
+  have := isIso_homologyFunctor_derSecs_map_truncGEπ f E (fun n =>
+    (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
+      (homologyFunctorObjQhQuotIso K n).symm (hK n)) i
+  change IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).map ((derSecs f).map u))
+  rw [← DerivedCategory.TStructure.t.π_descTruncGE u i, Functor.map_comp, Functor.map_comp]
   infer_instance
 
 /-! ### Unbounded affine vanishing -/
 
-private theorem isIso_dGamUnit_app_of_truncations [IsAffine X]
+private theorem isIso_derSecsUnit_app_of_truncations [IsAffine X]
     (K : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ)
     (hK : ∀ n : ℤ, (K.homology n).IsQuasicoherent)
     (hdata : ∀ i : ℤ, ∃ (L : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ)
@@ -422,34 +324,22 @@ private theorem isIso_dGamUnit_app_of_truncations [IsAffine X]
   rw [DerivedCategory.isIso_iff]
   intro i
   obtain ⟨L, π, hL, hLqc, hπ, hΓπ⟩ := hdata i
-  have hnat := (derSecsUnit f).naturality
-    ((HomotopyCategory.quotient (SheafOfModules.{u} X.ringCatSheaf)
-      (ComplexShape.up ℤ)).map π)
-  have ha : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).map
-      ((homSecs f).map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map π))) :=
-    (isIso_homologyFunctor_homGam_map_quot_map_iff f π i).2 hΓπ
+  let H := DerivedCategory.homologyFunctor (ModuleCat.{u} A) i
+  let p := (HomotopyCategory.quotient (SheafOfModules.{u} X.ringCatSheaf)
+    (ComplexShape.up ℤ)).map π
+  have ha : IsIso (H.map ((homSecs f).map p)) :=
+    (isIso_homologyFunctor_homSecs_map_quot_map_iff f π i).2 hΓπ
   have hb : IsIso ((derSecsUnit f).app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj L)) :=
-    isIso_dGamUnit_app_of_plus f L ⟨i, hL⟩ hLqc
-  have hd : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).map
-      ((derSecs f).map (DerivedCategory.Qh.map
-        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map π)))) :=
-    isIso_homologyFunctor_dGam_map_Qh_quot_map f i hK hL π hπ
-  have key : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).map
-        ((derSecsUnit f).app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K)) ≫
-      (DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).map
-        ((DerivedCategory.Qh ⋙ derSecs f).map
-          ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map π))) := by
-    rw [← Functor.map_comp, ← hnat, Functor.map_comp]
+    isIso_derSecsUnit_app_of_plus f L ⟨i, hL⟩ hLqc
+  have hd : IsIso (H.map ((DerivedCategory.Qh ⋙ derSecs f).map p)) :=
+    isIso_homologyFunctor_derSecs_map_Qh_quot_map f i hK hL π hπ
+  have key : IsIso (H.map ((derSecsUnit f).app
+        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K)) ≫
+      H.map ((DerivedCategory.Qh ⋙ derSecs f).map p)) := by
+    rw [← Functor.map_comp, ← (derSecsUnit f).naturality p, Functor.map_comp]
     infer_instance
-  have hd' : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).map
-      ((DerivedCategory.Qh ⋙ derSecs f).map
-        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map π))) := hd
-  exact IsIso.of_isIso_comp_right _
-    ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).map
-      ((DerivedCategory.Qh ⋙ derSecs f).map
-        ((HomotopyCategory.quotient (SheafOfModules.{u} X.ringCatSheaf)
-          (ComplexShape.up ℤ)).map π)))
+  exact IsIso.of_isIso_comp_right _ (H.map ((DerivedCategory.Qh ⋙ derSecs f).map p))
 
 /-! ### The affine case -/
 
@@ -465,24 +355,13 @@ private theorem isQuasicoherent_homology_tilde (R : CommRingCat.{u})
     (M : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
     ((((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj M).homology
       n).IsQuasicoherent :=
-  DCAG.DerivedQCoh.prop_homology (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)
+  CategoryTheory.ObjectProperty.prop_homology_of_prop_X
+    (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)
     (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)
     (isQuasicoherent_X_tilde R M) n
 
-/-- **Unbounded affine vanishing for the complexes `M̃^•`, [Stacks, Tag 08D4] at `N = 1`.** Let
-`M^•` be a cochain complex of `R`-modules and let `s : M̃^• ⟶ I` be a quasi-isomorphism into a
-K-injective complex of `𝒪_{Spec R}`-modules. Then `Γ(Spec R, s)` is again a quasi-isomorphism: the
-complex of global sections of `M̃^•` — which is `M^•` itself — already computes
-`RΓ(Spec R, M̃^•)`.
-
-By `AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_unit_app_of_quasiIso` this is
-exactly the invertibility of the unit of the derived Spec–Γ adjunction of [Stacks, Tag 06Z0].
-
-The proof is the source's: the comparison `Hⁱ(RΓ(Spec R, -))` of `M̃^•` with the sheafified
-truncation `(τ_{≥ i}M)^~` is an isomorphism by [Stacks, Tag 08D4] part (2), the truncation is
-bounded below with quasi-coherent terms so Leray's acyclicity lemma computes its derived global
-sections termwise, and `Γ ∘ (-)^~` is the identity. No derived category occurs in the statement,
-which is what lets it be read at the locally small model; see the implementation notes. -/
+/-- Let `M` be a complex of `R`-modules and `s : M̃ ⟶ I` a quasi-isomorphism to a K-injective
+complex of modules on `Spec R`.  Then `Γ(Spec R, s)` is a quasi-isomorphism. -/
 public theorem quasiIso_globalSectionsOver_map_tilde (R : CommRingCat.{u})
     (M : CochainComplex (ModuleCat.{u} R) ℤ)
     {I : CochainComplex (Spec R).Modules ℤ}
@@ -493,7 +372,7 @@ public theorem quasiIso_globalSectionsOver_map_tilde (R : CommRingCat.{u})
   have hunit : IsIso ((derSecsUnit (𝟙 (Spec R))).app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
         (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj M))) := by
-    refine isIso_dGamUnit_app_of_truncations (𝟙 (Spec R)) _
+    refine isIso_derSecsUnit_app_of_truncations (𝟙 (Spec R)) _
       (fun n => isQuasicoherent_homology_tilde R M n) fun i => ?_
     have h1 : CochainComplex.IsStrictlyGE
         (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj (M.truncGE i)) i :=
@@ -509,87 +388,115 @@ public theorem quasiIso_globalSectionsOver_map_tilde (R : CommRingCat.{u})
       infer_instance
     exact ⟨_, _, h1, h2, h3,
       quasiIsoAt_globalSectionsOver_map_tilde_map_πTruncGE R M i i le_rfl⟩
-  exact (isIso_homGam_map_quot_map_iff (𝟙 (Spec R)) s).1
+  exact (isIso_homSecs_map_quot_map_iff (𝟙 (Spec R)) s).1
     ((DCAG.SmallDerivedCategory.isIso_rightDerivedUnit_app_quotient_iff
       (A := SheafOfModules.{u} (Spec R).ringCatSheaf)
-      DCAG.Perfect.CechAugmentation.exists_isKInjective_quasiIso
+      (DCAG.Injectives.exists_quasiIso_isKInjective_of_isGrothendieckAbelian _)
       (homSecs (𝟙 (Spec R))) (derSecs (𝟙 (Spec R))) (derSecsUnit (𝟙 (Spec R))) s hI hs).1 hunit)
 
 /-! ### Derived global sections detects the zero object -/
 
-/-- The image of a complex under `RΓ` at the standard model is the complex of global sections of
-any K-injective resolution. -/
+/-- The derived global sections of a complex are the global sections of a K-injective resolution. -/
 private def derSecsObjIso {K I : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ} (s : K ⟶ I)
     (hI : I.IsKInjective) (hs : QuasiIso s) :
     (derSecs f).obj (DerivedCategory.Qh.obj
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K)) ≅
       DerivedCategory.Q.obj (((secsOver f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
-  haveI := isIso_Qh_quot_map s hs
-  haveI := isIso_dGamUnit_app_isKInjective f I hI
+  haveI := isIso_Qh_map_quotient_map_of_quasiIso s
+  haveI := isIso_derSecsUnit_app_isKInjective f I hI
   (derSecs f).mapIso (asIso (DerivedCategory.Qh.map
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s))) ≪≫
     (asIso ((derSecsUnit f).app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))).symm ≪≫
     (secsFactors f).app I
 
-/-- At the standard model, `H^i(RΓ(Spec R, M^~[-i]))` is `M`. -/
+/-- The complex of modules on `Spec R` with the term `Ñ` in degree `i`, as the object `Ñ[-i]` of the
+derived category. -/
+private def singleTildeIso (R : CommRingCat.{u}) (i : ℤ) (N : ModuleCat.{u} R) :
+    (DerivedCategory.singleFunctor (SheafOfModules.{u} (Spec R).ringCatSheaf) i).obj
+        ((tilde.functor R).obj N) ≅
+      DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
+        (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+          ((CochainComplex.singleFunctor (ModuleCat.{u} R) i).obj N))) :=
+  (DerivedCategory.singleFunctorIsoCompQ (SheafOfModules.{u} (Spec R).ringCatSheaf) i).app _ ≪≫
+    DerivedCategory.Q.mapIso ((HomologicalComplex.singleMapHomologicalComplex (tilde.functor R)
+      (ComplexShape.up ℤ) i).app N).symm ≪≫
+    ((DerivedCategory.quotientCompQhIso (SheafOfModules.{u} (Spec R).ringCatSheaf)).app _).symm
+
+/-- The `i`-th cohomology of the derived global sections of `Ñ[-i]` on `Spec R` is `N`. -/
 private def homologySecsSingleIso (R : CommRingCat.{u}) (i : ℤ) (N : ModuleCat.{u} R) :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj
         ((derSecs (𝟙 (Spec R))).obj ((DerivedCategory.singleFunctor
           (SheafOfModules.{u} (Spec R).ringCatSheaf) i).obj ((tilde.functor R).obj N))) ≅ N := by
-  set Scx : CochainComplex (SheafOfModules.{u} (Spec R).ringCatSheaf) ℤ :=
-    ((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-      ((CochainComplex.singleFunctor (ModuleCat.{u} R) i).obj N) with hScx
-  have hterm : ∀ n : ℤ, (Scx.X n).IsQuasicoherent := isQuasicoherent_X_tilde R _
-  have h0 : CochainComplex.IsStrictlyGE
-      ((CochainComplex.singleFunctor (ModuleCat.{u} R) i).obj N) i := inferInstance
-  have hS : Scx.IsStrictlyGE i := by
-    rw [hScx]
-    exact (CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff _ (tilde.functor R)
-      i).2 h0
-  haveI hL := isIso_dGamUnit_app_of_plus (𝟙 (Spec R)) Scx ⟨i, hS⟩ hterm
-  haveI : IsIso ((tildeGlobalSectionsComplexUnit R).app
-    ((CochainComplex.singleFunctor (ModuleCat.{u} R) i).obj N)) := NatIso.isIso_app_of_isIso _ _
-  let eSingle : (CochainComplex.singleFunctor (SheafOfModules.{u} (Spec R).ringCatSheaf) i).obj
-      ((tilde.functor R).obj N) ≅ Scx :=
-    ((HomologicalComplex.singleMapHomologicalComplex (tilde.functor R)
-      (ComplexShape.up ℤ) i).app N).symm
-  let e1 : (DerivedCategory.singleFunctor (SheafOfModules.{u} (Spec R).ringCatSheaf) i).obj
-        ((tilde.functor R).obj N) ≅
-      DerivedCategory.Qh.obj
-        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj Scx) :=
-    (DerivedCategory.singleFunctorIsoCompQ (SheafOfModules.{u} (Spec R).ringCatSheaf) i).app _ ≪≫
-      DerivedCategory.Q.mapIso eSingle ≪≫
-      ((DerivedCategory.quotientCompQhIso (SheafOfModules.{u} (Spec R).ringCatSheaf)).app
-        Scx).symm
-  let e2 : (derSecs (𝟙 (Spec R))).obj (DerivedCategory.Qh.obj
-        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj Scx)) ≅
+  let M := (CochainComplex.singleFunctor (ModuleCat.{u} R) i).obj N
+  let S : CochainComplex (SheafOfModules.{u} (Spec R).ringCatSheaf) ℤ :=
+    ((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj M
+  have h : M.IsStrictlyGE i := inferInstanceAs
+    (((CochainComplex.singleFunctor (ModuleCat.{u} R) i).obj N).IsStrictlyGE i)
+  have hS : S.IsStrictlyGE i :=
+    (CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff _ (tilde.functor R) i).2 h
+  have := isIso_derSecsUnit_app_of_plus (𝟙 (Spec R)) S ⟨i, hS⟩ (isQuasicoherent_X_tilde R _)
+  have : IsIso ((tildeGlobalSectionsComplexUnit R).app M) := NatIso.isIso_app_of_isIso _ _
+  let e₂ : (derSecs (𝟙 (Spec R))).obj (DerivedCategory.Qh.obj
+        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj S)) ≅
       DerivedCategory.Q.obj
-        (((secsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj Scx) :=
+        (((secsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj S) :=
     (asIso ((derSecsUnit (𝟙 (Spec R))).app
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj Scx))).symm ≪≫
-      (secsFactors (𝟙 (Spec R))).app Scx
-  let e3 : ((secsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj Scx ≅
-      (CochainComplex.singleFunctor (ModuleCat.{u} R) i).obj N :=
-    (asIso ((tildeGlobalSectionsComplexUnit R).app
-      ((CochainComplex.singleFunctor (ModuleCat.{u} R) i).obj N))).symm
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj S))).symm ≪≫
+      (secsFactors (𝟙 (Spec R))).app S
+  let e₃ : ((secsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj S ≅ M :=
+    (asIso ((tildeGlobalSectionsComplexUnit R).app M)).symm
   exact (DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).mapIso
-      ((derSecs (𝟙 (Spec R))).mapIso e1 ≪≫ e2 ≪≫ DerivedCategory.Q.mapIso e3 ≪≫
+      ((derSecs (𝟙 (Spec R))).mapIso (singleTildeIso R i N) ≪≫ e₂ ≪≫
+        DerivedCategory.Q.mapIso e₃ ≪≫
         ((DerivedCategory.singleFunctorIsoCompQ (ModuleCat.{u} R) i).app N).symm) ≪≫
     (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} R) i).app N
 
-/-- **Derived global sections detects the zero object on an affine scheme.** Let `K` be a cochain
-complex of `𝒪_{Spec R}`-modules whose cohomology sheaves are all quasi-coherent, and let
-`s : K ⟶ I` be a quasi-isomorphism into a K-injective complex. If the complex of global sections
-`Γ(Spec R, I)` — which computes `RΓ(Spec R, Q K)` — is acyclic, then `K` is acyclic.
+/-- The truncation `τ_{≥i} τ_{≤i} E` is `Y[-i]` for an object `Y` isomorphic to `Hⁱ(E)`. -/
+private theorem exists_truncGE_truncLE_iso_single {C : Type*} [Category* C] [Abelian C]
+    [HasDerivedCategory C] (E : DerivedCategory C) (i : ℤ) :
+    ∃ Y : C, Nonempty ((DerivedCategory.TStructure.t.truncGE i).obj
+      ((DerivedCategory.TStructure.t.truncLE i).obj E) ≅
+        (DerivedCategory.singleFunctor C i).obj Y) ∧
+      Nonempty (Y ≅ (DerivedCategory.homologyFunctor C i).obj E) := by
+  obtain ⟨Y, ⟨e⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE
+    ((DerivedCategory.TStructure.t.truncGE i).obj
+      ((DerivedCategory.TStructure.t.truncLE i).obj E)) i
+  have := DerivedCategory.isIso_homologyMap_truncGEπ_app i i le_rfl
+    ((DerivedCategory.TStructure.t.truncLE i).obj E)
+  have := DerivedCategory.isIso_homologyMap_truncLEι_app i i le_rfl E
+  exact ⟨Y, ⟨e⟩, ⟨((DerivedCategory.singleFunctorCompHomologyFunctorIso C i).app Y).symm ≪≫
+    (DerivedCategory.homologyFunctor C i).mapIso e.symm ≪≫
+    (asIso ((DerivedCategory.homologyFunctor C i).map
+      ((DerivedCategory.TStructure.t.truncGEπ i).app
+        ((DerivedCategory.TStructure.t.truncLE i).obj E)))).symm ≪≫
+    asIso ((DerivedCategory.homologyFunctor C i).map
+      ((DerivedCategory.TStructure.t.truncLEι i).app E))⟩⟩
 
-This is the kernel-vanishing hypothesis of [Stacks, Tag 09J1] for `RΓ(Spec R, -)` on
-`D_QCoh(𝒪_{Spec R})`, and it is what upgrades full faithfulness of derived sheafification to an
-equivalence. It is read off `Hⁱ(RΓ(Spec R, E)) ≅ Γ(Spec R, Hⁱ(E))`: the two truncation comparisons
-of [Stacks, Tag 08D4] identify `Hⁱ(RΓ(E))` with `Hⁱ(RΓ(τ_{≥ i}τ_{≤ i}E))`, that object is a single
-quasi-coherent module `M^~` in degree `i`, and Leray's acyclicity lemma computes its derived global
-sections as `M`. A quasi-coherent module with vanishing global sections is zero, `(-)^~` being an
-equivalence onto the quasi-coherent modules. -/
+/-- The `i`-th cohomology of the derived global sections of an object with quasi-coherent cohomology
+on `Spec R` is that of its truncation `τ_{≥i} τ_{≤i}`. -/
+private theorem nonempty_homology_derSecs_iso_truncGE_truncLE (R : CommRingCat.{u})
+    (E : DerivedCategory (SheafOfModules.{u} (Spec R).ringCatSheaf))
+    (hE : ∀ n : ℤ, SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf
+      ((DerivedCategory.homologyFunctor (SheafOfModules.{u} (Spec R).ringCatSheaf) n).obj E))
+    (i : ℤ) :
+    Nonempty ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj
+        ((derSecs (𝟙 (Spec R))).obj E) ≅
+      (DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj ((derSecs (𝟙 (Spec R))).obj
+        ((DerivedCategory.TStructure.t.truncGE i).obj
+          ((DerivedCategory.TStructure.t.truncLE i).obj E)))) := by
+  have := isIso_homologyFunctor_derSecs_map_truncLEι (𝟙 (Spec R)) E hE i
+  have := isIso_homologyFunctor_derSecs_map_truncGEπ (𝟙 (Spec R))
+    ((DerivedCategory.TStructure.t.truncLE i).obj E)
+    (DCAG.SmallDerivedCategory.prop_homologyFunctor_truncLE_obj _ E hE i) i
+  exact ⟨(asIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).map
+      ((derSecs (𝟙 (Spec R))).map ((DerivedCategory.TStructure.t.truncLEι i).app E)))).symm ≪≫
+    asIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).map
+      ((derSecs (𝟙 (Spec R))).map ((DerivedCategory.TStructure.t.truncGEπ i).app
+        ((DerivedCategory.TStructure.t.truncLE i).obj E))))⟩
+
+/-- Let `K` be a complex of modules on `Spec R` with quasi-coherent cohomology and `s : K ⟶ I` a
+quasi-isomorphism to a K-injective complex.  If `Γ(Spec R, I)` is acyclic, then `K` is acyclic. -/
 public theorem isZero_homology_of_isZero_homology_globalSectionsOver (R : CommRingCat.{u})
     (K : CochainComplex (SheafOfModules.{u} (Spec R).ringCatSheaf) ℤ)
     (hK : ∀ n : ℤ, (K.homology n).IsQuasicoherent)
@@ -598,74 +505,28 @@ public theorem isZero_homology_of_isZero_homology_globalSectionsOver (R : CommRi
     (hac : ∀ n : ℤ, IsZero ((((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj I).homology n)) (i : ℤ) :
     IsZero (K.homology i) := by
-  set P := SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf with hP
-  set E := DerivedCategory.Qh.obj
+  let E := DerivedCategory.Qh.obj
     ((HomotopyCategory.quotient (SheafOfModules.{u} (Spec R).ringCatSheaf)
-      (ComplexShape.up ℤ)).obj K) with hEdef
-  have hE : ∀ n : ℤ, P ((DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (Spec R).ringCatSheaf) n).obj E) := fun n =>
-    P.prop_of_iso (homologyFunctorObjQhQuotIso K n).symm (hK n)
-  -- `H^i(RΓ(E)) = 0`
-  have hz0 : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj
-      ((derSecs (𝟙 (Spec R))).obj E)) := by
-    refine IsZero.of_iso ?_ ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).mapIso
-      (derSecsObjIso (𝟙 (Spec R)) s hI hs))
-    exact IsZero.of_iso (hac i)
-      ((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) i).app _)
-  -- truncate from above
-  have h1 := isIso_homologyFunctor_dGam_map_truncLEι (𝟙 (Spec R)) E hE i
-  have hz1 : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj
-      ((derSecs (𝟙 (Spec R))).obj ((DerivedCategory.TStructure.t.truncLE i).obj E))) :=
-    IsZero.of_iso hz0 (asIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).map
-      ((derSecs (𝟙 (Spec R))).map ((DerivedCategory.TStructure.t.truncLEι i).app E))))
-  have hE₁ : ∀ n : ℤ, P ((DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (Spec R).ringCatSheaf) n).obj
-        ((DerivedCategory.TStructure.t.truncLE i).obj E)) := fun n =>
-    DCAG.SmallDerivedCategory.prop_homologyFunctor_truncLE_obj P E hE i n
-  -- truncate from below
-  have h2 := isIso_homologyFunctor_dGam_map_truncGEπ (𝟙 (Spec R))
-    ((DerivedCategory.TStructure.t.truncLE i).obj E) hE₁ i
-  have hz2 : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj
-      ((derSecs (𝟙 (Spec R))).obj ((DerivedCategory.TStructure.t.truncGE i).obj
-        ((DerivedCategory.TStructure.t.truncLE i).obj E)))) :=
-    IsZero.of_iso hz1 (asIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).map
-      ((derSecs (𝟙 (Spec R))).map ((DerivedCategory.TStructure.t.truncGEπ i).app
-        ((DerivedCategory.TStructure.t.truncLE i).obj E))))).symm
-  -- the doubly truncated object is a single quasi-coherent module
-  obtain ⟨Y, ⟨e⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE
-    ((DerivedCategory.TStructure.t.truncGE i).obj
-      ((DerivedCategory.TStructure.t.truncLE i).obj E)) i
-  have hg2 := DerivedCategory.isIso_homologyFunctor_map_truncGEπ i i le_rfl
-    ((DerivedCategory.TStructure.t.truncLE i).obj E)
-  have hl1 := DCAG.SmallDerivedCategory.isIso_homologyFunctor_map_truncLEι E i i le_rfl
-  have eY : Y ≅ K.homology i :=
-    ((DerivedCategory.singleFunctorCompHomologyFunctorIso
-        (SheafOfModules.{u} (Spec R).ringCatSheaf) i).app Y).symm ≪≫
-      (DerivedCategory.homologyFunctor (SheafOfModules.{u} (Spec R).ringCatSheaf) i).mapIso
-        e.symm ≪≫
-      (asIso ((DerivedCategory.homologyFunctor
-        (SheafOfModules.{u} (Spec R).ringCatSheaf) i).map
-          ((DerivedCategory.TStructure.t.truncGEπ i).app
-            ((DerivedCategory.TStructure.t.truncLE i).obj E)))).symm ≪≫
-      asIso ((DerivedCategory.homologyFunctor
-        (SheafOfModules.{u} (Spec R).ringCatSheaf) i).map
-          ((DerivedCategory.TStructure.t.truncLEι i).app E)) ≪≫
-        homologyFunctorObjQhQuotIso K i
-  have hY : P Y := P.prop_of_iso eY.symm (hK i)
+      (ComplexShape.up ℤ)).obj K)
+  have hE (n : ℤ) := (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).prop_of_iso
+    (homologyFunctorObjQhQuotIso K n).symm (hK n)
+  have hz : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj
+      ((derSecs (𝟙 (Spec R))).obj E)) :=
+    ((hac i).of_iso
+      ((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) i).app _)).of_iso
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).mapIso
+        (derSecsObjIso (𝟙 (Spec R)) s hI hs))
+  obtain ⟨Y, ⟨e⟩, ⟨eY⟩⟩ := exists_truncGE_truncLE_iso_single E i
+  have eY := eY ≪≫ homologyFunctorObjQhQuotIso K i
   obtain ⟨N, ⟨eN⟩⟩ : (tilde.functor R).essImage Y := by
     rw [essImage_tilde]
-    exact hY
-  have hz3 : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj
-      ((derSecs (𝟙 (Spec R))).obj ((DerivedCategory.singleFunctor
-        (SheafOfModules.{u} (Spec R).ringCatSheaf) i).obj ((tilde.functor R).obj N)))) :=
-    IsZero.of_iso hz2 ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).mapIso
-      ((derSecs (𝟙 (Spec R))).mapIso (e ≪≫ (DerivedCategory.singleFunctor
-        (SheafOfModules.{u} (Spec R).ringCatSheaf) i).mapIso eN.symm))).symm
-  have hzN : IsZero N := IsZero.of_iso hz3 (homologySecsSingleIso R i N).symm
-  have hz4 : IsZero ((tilde.functor R).obj N) := by
-    rw [IsZero.iff_id_eq_zero, ← (tilde.functor R).map_id,
-      hzN.eq_of_src (𝟙 N) 0, (tilde.functor R).map_zero]
-  exact IsZero.of_iso (IsZero.of_iso hz4 eN.symm) eY.symm
+    exact (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).prop_of_iso eY.symm (hK i)
+  obtain ⟨t⟩ := nonempty_homology_derSecs_iso_truncGE_truncLE R E hE i
+  have hN : IsZero N := hz.of_iso ((homologySecsSingleIso R i N).symm ≪≫
+    (DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).mapIso
+      ((derSecs (𝟙 (Spec R))).mapIso ((DerivedCategory.singleFunctor
+        (SheafOfModules.{u} (Spec R).ringCatSheaf) i).mapIso eN ≪≫ e.symm)) ≪≫ t.symm)
+  exact (Functor.map_isZero (tilde.functor R) hN).of_iso (eN ≪≫ eY).symm
 
 end AlgebraicGeometry
 

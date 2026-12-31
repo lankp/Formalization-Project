@@ -5,9 +5,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Changed by Pat Lank: a part of the file; names of modules.
 -/
 module
+public import Preliminaries.DifferentialGradedSheaves.DeRham.Complex.ExteriorAlgebraComparison
 
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorAlgebraPullbackIso
 public import Preliminaries.SheavesOfModules.DeRham.Complex.DifferentialForms
-public import SchemeTheory.MorphismsOfSchemes.Differentials.DifferentialMap
+public import SchemeTheory.MorphismsOfSchemes.Differentials.Functoriality
 
 /-!
 # Relative differential forms

@@ -2,31 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/RingedSpace/OfSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Geometry.RingedSpace.Basic
-public import Mathlib.Topology.Sheaves.Sheaf
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A sheaf of commutative rings on a space, read as a ringed space
+# The ringed space of a sheaf of commutative rings
 
-`AlgebraicGeometry.RingedSpace` bundles a space with a sheaf of commutative rings on it, and a
-`CategoryTheory.Sheaf (Opens.grothendieckTopology X) CommRingCat` is the same data. This module
-is the passage between the two spellings.
+## Main definitions
 
-They are not interchangeable to instance search, so results proved about one have to be
-transported by hand; this is the transport. It is a `def` and not an `abbrev` deliberately:
-`AlgebraicGeometry.RingedSpace` is a structure, and making the passage reducible would expose
-its fields to unification wherever a ringed space is expected.
-
-This module exists so that the passage is written once. It was defined identically in
-`library/Preliminaries/SheavesOfModules/StalkKFlat.lean` and
-`library/Preliminaries/SheavesOfModules/Flat/Stalk.lean`, which are import-independent, so neither
-could host the canonical: importing either from the other costs 4 and 27 modules respectively,
-while this module's only imports are Mathlib's.
+* `AlgebraicGeometry.SheafOfModules.ringedSpaceOfSheaf`: the ringed space given by a space and a
+  sheaf of commutative rings on it.
 -/
 
 @[expose] public section
@@ -37,7 +26,7 @@ namespace AlgebraicGeometry.SheafOfModules
 
 variable {X : TopCat.{u}}
 
-/-- The ringed space whose underlying space is `X` and whose structure sheaf is `R`. -/
+/-- The ringed space with underlying space `X` and structure sheaf `R`. -/
 @[ega "0 4.1.1"]
 def ringedSpaceOfSheaf
     (R : CategoryTheory.Sheaf.{u, u, u, u + 1} (Opens.grothendieckTopology X) CommRingCat.{u}) :
@@ -47,5 +36,3 @@ def ringedSpaceOfSheaf
   IsSheaf := R.property
 
 end AlgebraicGeometry.SheafOfModules
-
-end

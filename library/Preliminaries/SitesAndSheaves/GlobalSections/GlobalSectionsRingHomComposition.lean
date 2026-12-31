@@ -2,37 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/GlobalSections/GlobalSectionsRingHomComposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
 public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsAndPushforward
 public import Preliminaries.SitesAndSheaves.GlobalSections.PushforwardTerminalSectionsComposition
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The ring map on global sections is functorial
 
 A morphism of ringed topoi `f : (Sh(C), O_C) ⟶ (Sh(D), O_D)` induces a ring map
-`Γ(D, O_D) ⟶ Γ(C, O_C)` on global sections,
-`DCAG.Cohomology.SiteModules.globalSectionsRingHom`. This ring map is functorial: for
-`φ : X ⟶ Y`, `ψ : Y ⟶ Z` and a morphism `χ : X ⟶ Z` presented as their composite by a natural
-transformation `τ : φ_* ⋙ ψ_* ⟶ χ_*` of direct images of `𝒪`-modules, together with its
-underlying natural transformation `τ₀` of direct images of sheaves of sets,
-
-`globalSectionsRingHom χ = (globalSectionsRingHom φ) ∘ (globalSectionsRingHom ψ)`.
+`Γ(D, O_D) ⟶ Γ(C, O_C)`. Let `φ : X ⟶ Y`, `ψ : Y ⟶ Z` and `χ : X ⟶ Z` be morphisms of ringed topoi
+and let `τ : φ_* ⋙ ψ_* ⟶ χ_*` be a natural transformation of direct images of modules that lies
+over one of direct images of sheaves of sets. Then the ring map of `χ` is the composite of those
+of `ψ` and `φ`.
 
 ## Main results
 
-* `CategoryTheory.Functor.CorepresentableBy.homEquiv_uniqueUpToIso_hom_comp`: the comparison of
-  two objects corepresenting the same functor transports one corepresentation to the other.
-* `DCAG.Cohomology.SiteModules.unitTerminalHomEquiv_pushforwardUnitHomEquiv`: the adjunction
-  bijection `Hom(1_{O_D}, f_*N) ≃ Hom(1_{O_C}, N)` is, after reading both sides as global
-  sections of sheaves of sets, the comparison `MorphismOfTopoi.pushforwardTerminalHomEquiv`.
-* `DCAG.Cohomology.SiteModules.pushforwardUnitHomEquiv_natTrans`: that bijection is
-  compatible with `τ`.
-* `DCAG.Cohomology.SiteModules.globalSectionsRingHom_natTrans`: the ring map on global
-  sections is functorial.
+* `CategoryTheory.Functor.CorepresentableBy.homEquiv_uniqueUpToIso_hom_comp`: the isomorphism of
+  two objects that corepresent a functor carries one corepresentation to the other.
+* `DCAG.Cohomology.SiteModules.pushforwardUnitHomEquiv_natTrans`: the bijection
+  `Hom(O_D, f_*N) ≃ Hom(O_C, N)` is compatible with `τ`.
+* `DCAG.Cohomology.SiteModules.globalSectionsRingHom_natTrans`: the ring map on global sections is
+  functorial.
 -/
 
 @[expose] public section
@@ -46,10 +42,8 @@ universe w w' w'' v u v' u' v'' u''
 
 namespace CategoryTheory.Functor.CorepresentableBy
 
-/-- For `e` corepresenting `F` by `A` and `e'` by `A'`, the isomorphism `A ≅ A'` of
-`CategoryTheory.Functor.CorepresentableBy.uniqueUpToIso` carries `e'` to `e`: precomposing a
-morphism out of `A'` with it and reading the result through `e` is reading the morphism through
-`e'`. -/
+/-- If `A` and `A'` corepresent the same functor, then the isomorphism `A ≅ A'` carries one
+corepresentation to the other. -/
 @[ega "0 8.1.11" "partial"]
 theorem homEquiv_uniqueUpToIso_hom_comp {C : Type u} [Category.{v} C] {F : C ⥤ Type v}
     {A A' : C} (e : F.CorepresentableBy A) (e' : F.CorepresentableBy A')
@@ -74,10 +68,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (f : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y)
 
-/-- The identification `f^*O_D ≅ O_C` at the structure sheaf transports the corepresentation of
-`DCAG.Sheaves.RingedToposModules.pullbackModulesObjUnitCorepresentableBy` to the tautological
-one: precomposing a morphism out of `f^*(1_{O_D})` with it is reading that morphism as a global
-section through the adjunction `f^* ⊣ f_*`. -/
+/-- The composite of `O_C ≅ f^*O_D` with `h : f^*O_D ⟶ N` is the global section of `N` that
+corresponds to the adjoint `O_D ⟶ f_*N` of `h`. -/
 theorem pullbackModulesObjUnitIso_hom_comp (N : SheafOfModules.{w} (ringSheaf X.O))
     (h : (f.pullbackModules).obj (SheafOfModules.unit (ringSheaf Y.O)) ⟶ N) :
     (pullbackModulesObjUnitIso f).hom ≫ h =
@@ -88,9 +80,8 @@ theorem pullbackModulesObjUnitIso_hom_comp (N : SheafOfModules.{w} (ringSheaf X.
     (Opposite.op (SheafOfModules.unit (ringSheaf X.O)))).homEquiv_uniqueUpToIso_hom_comp
       (pullbackModulesObjUnitCorepresentableBy f) h
 
-/-- Reading morphisms out of the free module of rank one as global sections of the underlying
-sheaf of sets, the bijection `DCAG.Cohomology.SiteModules.pushforwardUnitHomEquiv` becomes
-`MorphismOfTopoi.pushforwardTerminalHomEquiv`. -/
+/-- On global sections of the underlying sheaves of sets the bijection `Hom(O_D, f_*N) ≃ Hom(O_C,
+N)` is `MorphismOfTopoi.pushforwardTerminalHomEquiv`. -/
 theorem unitTerminalHomEquiv_pushforwardUnitHomEquiv
     (N : SheafOfModules.{w} (ringSheaf X.O))
     (b : SheafOfModules.unit (ringSheaf Y.O) ⟶ (pushforwardModules f).obj N) :
@@ -100,7 +91,7 @@ theorem unitTerminalHomEquiv_pushforwardUnitHomEquiv
     (((pullbackAdjPushforwardModules f).homEquiv _ N).symm b), Equiv.apply_symm_apply,
     Equiv.apply_symm_apply]
 
-/-- The canonical morphism `pushforwardUnitSection f` corresponds to the identity. -/
+/-- The canonical morphism `O_D ⟶ f_*O_C` corresponds to the identity of `O_C`. -/
 private theorem pushforwardUnitHomEquiv_pushforwardUnitSection :
     pushforwardUnitHomEquiv f (SheafOfModules.unit (ringSheaf X.O))
       (pushforwardUnitSection f) = 𝟙 _ :=
@@ -133,8 +124,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
 
 include hτ
 
-/-- A morphism `1_{O_E} ⟶ ψ_*φ_*N` out of the free module of rank one, read through `τ` and
-transposed in one step, is what transposing it in two steps gives. -/
+/-- The bijection for `χ`, applied to `b : O_Z ⟶ ψ_*φ_*N` followed by `τ`, is the bijection for `ψ`
+followed by the one for `φ`, applied to `b`. -/
 theorem pushforwardUnitHomEquiv_natTrans (N : SheafOfModules.{w} (ringSheaf X.O))
     (b : SheafOfModules.unit (ringSheaf Z.O) ⟶
       (pushforwardModules ψ).obj ((pushforwardModules φ).obj N)) :
@@ -163,9 +154,8 @@ theorem pushforwardUnitHomEquiv_natTrans (N : SheafOfModules.{w} (ringSheaf X.O)
   exact MorphismOfTopoi.pushforwardTerminalHomEquiv_natTrans φ.toToposHom ψ.toToposHom
     χ.toToposHom τ₀ (Sheaf.moduleSheaf (ringSheaf X.O) N) _
 
-/-- The canonical morphisms `1_{O_D} ⟶ f_*1_{O_C}` of
-`DCAG.Cohomology.SiteModules.pushforwardUnitSection` are compatible with a composite: the one
-for `ψ` followed by the direct image of the one for `φ` and then by `τ` is the one for `χ`. -/
+/-- The canonical morphism `O_Z ⟶ ψ_*O_Y`, followed by the direct image of `O_Y ⟶ φ_*O_X` and by
+`τ`, is the canonical morphism `O_Z ⟶ χ_*O_X`. -/
 theorem pushforwardUnitSection_natTrans :
     pushforwardUnitSection ψ ≫
         (pushforwardModules ψ).map (pushforwardUnitSection φ) ≫
@@ -178,10 +168,9 @@ theorem pushforwardUnitSection_natTrans :
     pushforwardUnitHomEquiv_pushforwardUnitSection, Category.id_comp,
     pushforwardUnitHomEquiv_pushforwardUnitSection]
 
-/-- If `τ` presents `χ` as a composite of `φ` and `ψ` — a natural transformation
-`φ_* ⋙ ψ_* ⟶ χ_*` of direct images of `𝒪`-modules whose underlying map of sheaves of sets is
-`τ₀` — then the ring map `Γ(E, O_E) ⟶ Γ(C, O_C)` of `χ` is the composite of the ring maps of `ψ`
-and of `φ`. -/
+/-- If a natural transformation `τ : φ_* ⋙ ψ_* ⟶ χ_*` of direct images of modules lies over one of
+direct images of sheaves of sets, then the ring map `Γ(Z, O_Z) ⟶ Γ(X, O_X)` of `χ` is the composite
+of those of `ψ` and `φ`. -/
 theorem globalSectionsRingHom_natTrans :
     globalSectionsRingHom χ = (globalSectionsRingHom φ).comp (globalSectionsRingHom ψ) := by
   refine RingHom.ext fun a ↦ (unitEndEquiv (ringSheaf X.O)).injective ?_
@@ -197,5 +186,3 @@ theorem globalSectionsRingHom_natTrans :
 end Composition
 
 end DCAG.Cohomology.SiteModules
-
-end

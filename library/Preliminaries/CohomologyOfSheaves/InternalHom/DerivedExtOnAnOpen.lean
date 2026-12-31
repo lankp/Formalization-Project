@@ -2,88 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedExtOnAnOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsOnDerivedObjects
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplex
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCategorySections
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
-public import Preliminaries.CohomologyOnSites.InternalHom.KFlatIntoKInjectiveIsKInjective
-public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplexQuasiIso
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Ext groups on an open as cohomology of the internal Hom complex
+# Ext groups over an open as the cohomology of the internal Hom complex
 
-Let `(X, O_X)` be a ringed space and let `K`, `L` be objects of the derived category `D(O_X)`.
-Choosing a K-flat complex `A` representing `K` and a K-injective complex `I` representing `L`,
-the internal Hom complex `SheafHom^•(A, I)` is a complex of `O_X`-modules which is itself
-K-injective ([Stacks, Tag 0A8T]), and for every open `U ⊆ X` and every degree `n`
-
-`H^n(Γ(U, SheafHom^•(A, I))) = Ext^n(K|_U, L|_U)`.
-
-This is the degree-`n` form of [Stacks, Tag 08DK], whose statement is the case `n = 0`. It is
-obtained here **without** any shift of the derived internal Hom: the shift is taken on the
-K-injective complex `I|_U`, where it is again K-injective, and `DerivedCategory.Q.commShiftIso`
-carries it to the derived category. So nothing here needs a `CategoryTheory.Functor.CommShift`
-for the derived internal Hom, which this development does not have.
+Let `K` and `L` be objects of the derived category of a ringed space `(X, O_X)`, represented by a
+K-flat complex `A` and a K-injective complex `I`. The internal Hom complex `SheafHom^•(A, I)` is
+K-injective, and the cohomology of degree `n` of its sections over an open `U` is
+`Ext^n(K|_U, L|_U)`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.homSheafComplex`: the internal Hom complex of the chosen
-  representatives, a single complex of `O_X`-modules whose section cohomology computes
-  `Ext^n(K|_U, L|_U)` in *every* degree and over *every* open.
-* `DCAG.SheafOfModules.homSheafObject`: its class in `D(O_X)`, which is the object to feed to
-  a statement about hypercohomology on a basis.
+* `DCAG.SheafOfModules.homSheafComplex`: the internal Hom complex of the representatives.
+* `DCAG.SheafOfModules.homSheafComplexSectionHomologyEquiv`: the isomorphism with
+  `Ext^n(K|_U, L|_U)`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.sheafHomComplexSectionHomologyEquivShiftedHom`: the degree-`n`
-  identification at a K-injective target, the core of the file.
-* `DCAG.SheafOfModules.homSheafComplexSectionHomologyEquiv`: the same for the chosen
-  representatives of two objects of `D(O_X)`.
-* `DCAG.SheafOfModules.isKInjective_homSheafComplex`: the chosen internal Hom complex is
-  K-injective, so its *naive* sections already compute its hypercohomology.
-* `DCAG.SheafOfModules.isZero_homology_mapHomologicalComplex_iff`: a faithful exact additive
-  functor neither creates nor destroys the vanishing of a cohomology group.
-
-## Implementation notes
-
-The degree-`n` identification is assembled from
-`AlgebraicGeometry.RingedSite.sheafHomComplexSectionHomologyEquivHomotopyCategory`, which is
-already stated in every degree, followed by bijectivity of the localization functor on morphisms
-into a K-injective target. The two K-injectivity facts it needs are that restriction to a slice
-site preserves K-injectivity ([Stacks, Tag 08FI]) and that a shift of a K-injective complex is
-K-injective; both are the ones used for the degree-zero statement.
-
-`isZero_homology_mapHomologicalComplex_iff` exists because the hypercohomology of a complex over
-the inverse image of an open is recorded as a module over the sections of the structure sheaf of
-the *target*, whereas the internal Hom complex has its sections recorded as abelian groups. The
-two differ by restriction of scalars followed by the forgetful functor, both of which are
-faithful and exact, and vanishing of a cohomology group is `HomologicalComplex.ExactAt`, which
-such a functor reflects.
-
-`CategoryTheory.sheafCompose` is made `implicit_reducible` for this file, as in
-`Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom`, which defines the
-machinery used here. The declarations below are stated over
-`_root_.SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)`, i.e. modules over
-`(sheafCompose _ (forget₂ CommRingCat RingCat)).obj Rc`, whereas the ringed-site declarations they
-are built from are stated over `SheafOfModules (Tensor.ringSheaf.{u, u, u} Rc)`, i.e. modules over
-`DCAG.SheafOfModules.Tensor.ringSheaf Rc`. The two sheaves of rings are equal, but only after
-unfolding `sheafCompose`, which instance search will not do at reducible transparency. Without this
-attribute the `IsKInjective` instance for the chosen K-injective representative is carried at the
-first spelling and is not found at the second. Do not remove it.
-
-The attribute does not settle `PreservesFiniteLimits`, because there the two spellings differ in an
-*explicit* argument of `SheafOfModules.overFunctor` rather than in an instance argument, so the
-goal's discrimination key is computed on `(Tensor.ringSheaf.{u, u, u} Rc)` and the hypothesis
-carried over `structureSheaf Rc` is never retrieved — the two are interchangeable by
-`inferInstanceAs`, but instance search does not get far enough to try that. So
-`DCAG.SheafOfModules.homSheafComplexSectionHomologyEquiv` opens its body with an explicitly typed
-`letI` carrying the section's own hypothesis at the spelling
-`AlgebraicGeometry.RingedSite.restrictModelIso` asks for. Only the limits half is needed; the
-colimits hypothesis is reached at the spelling it is stated in.
+* `DCAG.SheafOfModules.isKInjective_homSheafComplex`: the internal Hom complex is K-injective.
 
 ## References
 
@@ -107,6 +51,10 @@ attribute [local instance] HasDerivedCategory.standard
 
 attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
+/-! ### Section cohomology of the internal Hom complex in every degree -/
+
+variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
+
 /-! ### Vanishing of cohomology is reflected by a faithful exact functor -/
 
 /-- A faithful exact additive functor neither creates nor destroys the vanishing of a cohomology
@@ -121,17 +69,9 @@ theorem isZero_homology_mapHomologicalComplex_iff {C D : Type (u + 1)} [Category
     ← HomologicalComplex.exactAt_iff_isZero_homology]
   exact ShortComplex.exact_map_iff_of_faithful (N.sc n) G
 
-/-! ### Section cohomology of the internal Hom complex in every degree -/
-
-variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
-
-/-- **Stacks 08DK at a K-injective target, in every degree.** If `I` is K-injective then the
-degree-`n` cohomology of the sections over `U` of the internal Hom complex from `L` to `I` is the
-group of degree-`n` morphisms `L|_U ⟶ I|_U` in the derived category of `O_U`-modules.
-
-The source statement is the case `n = 0`; the general case costs no more, because the shift is
-taken on the K-injective complex `I|_U` and carried to the derived category by
-`DerivedCategory.Q.commShiftIso`. -/
+/-- If `I` is K-injective, then the cohomology of degree `n` of the sections over `U` of the
+internal Hom complex of `L` and `I` is the group of morphisms `L|_U ⟶ I|_U` of degree `n` in the
+derived category of `O_U`-modules. -/
 def sheafHomComplexSectionHomologyEquivShiftedHom
     (L I : CochainComplex (_root_.SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)) ℤ)
     [I.IsKInjective] (U : Opens X) (n : ℤ) :
@@ -178,7 +118,7 @@ instance isKInjective_kInjectiveRepresentative :
     (kInjectiveRepresentative Rc L).IsKInjective :=
   RingedSite.isKInjective_kInjectiveModel (ringedSite Rc) L
 
-/-- **The internal Hom complex of `K` and `L`.** The internal Hom complex from the chosen K-flat
+/-- The internal Hom complex of `K` and `L`. The internal Hom complex from the chosen K-flat
 representative of `K` into the chosen K-injective representative of `L`: a single complex of
 `O_X`-modules whose cohomology of sections over an open `U` is `Ext^n(K|_U, L|_U)` in every
 degree. -/
@@ -186,16 +126,13 @@ abbrev homSheafComplex :
     CochainComplex (_root_.SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)) ℤ :=
   (sheafHomComplex Rc (kFlatRepresentative Rc K) (kInjectiveRepresentative Rc L)).obj
 
-/-- **The internal Hom complex is K-injective** ([Stacks, Tag 0A8T]): its source is K-flat and
-its target K-injective. Hence its naive sections over an open already compute its
-hypercohomology there. -/
+/-- The internal Hom complex `homSheafComplex` is K-injective. -/
 instance isKInjective_homSheafComplex : (homSheafComplex Rc K L).IsKInjective :=
   RingedSite.isKInjective_sheafHomComplex_of_isKFlat (ringedSite Rc) _ _
     (RingedSite.isKFlat_kFlatModel (ringedSite Rc) K)
 
-/-- **The derived internal Hom of `K` and `L` as an object of `D(O_X)`.** The class of
-`DCAG.SheafOfModules.homSheafComplex`; it is isomorphic to `RSheafHom(K, L)` by
-`DCAG.SheafOfModules.homSheafObjectIso`. -/
+/-- The object of `D(O_X)` of the complex `homSheafComplex`, which is isomorphic to
+`RSheafHom(K, L)`. It is reducible since it only abbreviates the image of the complex. -/
 abbrev homSheafObject :
     DerivedCategory (_root_.SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)) :=
   DerivedCategory.Q.obj (homSheafComplex Rc K L)
@@ -215,13 +152,8 @@ variable (U : Opens X)
   [PreservesFiniteLimits (SheafOfModules.overFunctor.{u} (Tensor.ringSheaf.{u, u, u} Rc) U)]
   [PreservesFiniteColimits (SheafOfModules.overFunctor.{u} (Tensor.ringSheaf.{u, u, u} Rc) U)]
 
-/-- **Ext on an open, in every degree.** The degree-`n` cohomology of the sections over `U` of
-the internal Hom complex of `K` and `L` is the group `Ext^n(K|_U, L|_U)` of degree-`n` morphisms
-between the restrictions, in the derived category of `O_U`-modules.
-
-This is [Stacks, Tag 08DK] in every degree, with the restrictions read on the slice site over
-`U`: the degree-`n` identification at the chosen representatives, transported along the
-isomorphisms identifying their restrictions with `K|_U` and `L|_U`. -/
+/-- The cohomology of degree `n` of the sections over `U` of `homSheafComplex` is the group
+`Ext^n(K|_U, L|_U)` in the derived category of `O_U`-modules. -/
 def homSheafComplexSectionHomologyEquiv (n : ℤ) :
     ((sectionComplex Rc (homSheafComplex Rc K L) U).homology n : Type u) ≃+
       ShiftedHom

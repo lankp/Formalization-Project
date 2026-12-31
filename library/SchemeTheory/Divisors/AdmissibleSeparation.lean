@@ -2,59 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/AdmissibleSeparation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeIdealSheafOfOpen
 public import SchemeTheory.Divisors.Admissible
 public import SchemeTheory.Divisors.AffineChart
 public import SchemeTheory.Divisors.ReesRestrictDegOne
 public import SchemeTheory.MoreOnFlatness.BlowingUp.FiniteTypeIdealSheaf
-public import SchemeTheory.PropertiesOfSchemes.ExtendIdealSheaf
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeIdealSheafOfOpen
+public import SchemeTheory.PropertiesOfSchemes.Sheaves.SectionsWithSupport.QuasiCompactOpenIdealSheaf
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Separating two disjoint quasi-compact opens by a blowup
+# Separating disjoint opens by a blowup
 
-Let `X` be a quasi-compact and quasi-separated scheme and let `U, V ⊆ X` be disjoint
-quasi-compact open subschemes. There is a `U ∪ V`-admissible blowup `b : X' ⟶ X` whose source
-splits as a disjoint union of two open subschemes `X' = X'₁ ⨿ X'₂` with `b⁻¹(U) ⊆ X'₁` and
-`b⁻¹(V) ⊆ X'₂`.
-
-The construction follows the source. Choose quasi-coherent sheaves of ideals `ℐ`, `𝒥` of finite
-type with `X ∖ U = V(ℐ)` and `X ∖ V = V(𝒥)`. Since `U` and `V` are disjoint, `V(ℐ𝒥) = X` as a
-set, so `ℐ𝒥` is contained in the nilradical. Blow up in `ℐ + 𝒥`: this is `U ∪ V`-admissible,
-because `V(ℐ + 𝒥) = X ∖ (U ∪ V)`. Over an affine open `W` the blowup is covered by the spectra of
-the affine blowup algebras `Γ(X, W)[(ℐ + 𝒥)(W)/c]`, `c ∈ (ℐ + 𝒥)(W)`
-(`DCAG.Blowup.iSup_opensRange_blowUpAffineChart`, Stacks tag 0804), and it suffices to take the
-charts with `c ∈ ℐ(W)` and those with `c ∈ 𝒥(W)`: writing `c = a + b` shows the two families
-still cover, and for `a ∈ ℐ(W)`, `b ∈ 𝒥(W)` the two charts are disjoint, because `a⁽¹⁾b⁽¹⁾` is a
-nilpotent element of the Rees algebra and so cuts out the empty basic open of its `Proj`.
-
-Comparing charts over two *different* affine opens is done by restricting both to a common affine
-open inside the intersection, along the transition morphism of the relative `Proj` the blowup is
-glued from.
+Let `U` and `V` be disjoint quasi-compact opens of a quasi-compact and quasi-separated scheme `X`.
+After a `U ∪ V`-admissible blowup their inverse images lie in complementary open and closed
+subschemes. The center is the sum of two ideal sheaves with supports the complements of `U` and `V`.
 
 ## Main results
 
-* `DCAG.Blowup.exists_admissibleBlowup_disjoint_open_cover`: **Tag 080P**, the separation
-  statement above.
-
-## Implementation notes
-
-"`X'` is the disjoint union of `X'₁` and `X'₂`" is recorded as two disjoint opens of `X'` whose
-supremum is `⊤`, rather than as an isomorphism with a coproduct: an open subscheme of `X'` *is*
-the data of an open of `X'`, and the two conditions say exactly that the two open subschemes are
-disjoint and jointly cover.
-
-The half of Stacks tag 01PH that the proof consumes — a quasi-compact open of a quasi-compact and
-quasi-separated scheme is the complement of the support of a quasi-coherent sheaf of ideals of
-finite type — is not available in the library, so it is proved here as
-`AlgebraicGeometry.exists_isFiniteType_support_eq_compl`: the vanishing ideal of the complement is
-everything on the affine opens inside the open, and `DCAG.IdealSheaf.exists_fg_le_of_mem`
-(Stacks tag 01PF for sheaves of ideals) shrinks it to a finite type subsheaf retaining a unit
-section on each member of a finite affine cover of the open.
+* `DCAG.Blowup.exists_admissibleBlowup_disjoint_open_cover`
 
 ## References
 
@@ -75,8 +45,7 @@ namespace DCAG.Blowup
 
 /-! ### Basic opens of `Proj` -/
 
-/-- A basic open of `Proj` attached to a sum is covered by the two basic opens of the summands:
-if a homogeneous prime contains both summands it contains the sum. -/
+/-- The basic open of `a + b` in `Proj` lies in the union of those of `a` and `b`. -/
 private theorem projBasicOpen_add_le_sup {R : Type*} [CommRing R] {σ : Type*} [SetLike σ R]
     [AddSubgroupClass σ R] (A : ℕ → σ) [GradedRing A] (a b : R) :
     Proj.basicOpen A (a + b) ≤ Proj.basicOpen A a ⊔ Proj.basicOpen A b := by
@@ -88,7 +57,7 @@ private theorem projBasicOpen_add_le_sup {R : Type*} [CommRing R] {σ : Type*} [
     · exact Or.inr ((Proj.mem_basicOpen A b x).2 hb)
   · exact Or.inl ((Proj.mem_basicOpen A a x).2 ha)
 
-/-- A nilpotent element cuts out the empty basic open of `Proj`. -/
+/-- The basic open of a nilpotent element of `Proj` is empty. -/
 private theorem projBasicOpen_eq_bot_of_isNilpotent {R : Type*} [CommRing R] {σ : Type*}
     [SetLike σ R] [AddSubgroupClass σ R] (A : ℕ → σ) [GradedRing A] {a : R}
     (ha : IsNilpotent a) : Proj.basicOpen A a = ⊥ := by
@@ -98,16 +67,16 @@ private theorem projBasicOpen_eq_bot_of_isNilpotent {R : Type*} [CommRing R] {σ
 
 /-! ### Degree-one elements of the Rees algebra -/
 
-/-- The degree-one element attached to a sum of two sections of the ideal is the sum of the two
-degree-one elements. -/
+/-- The degree-one element of the Rees algebra given by `a + b` is the sum of those given by `a` and
+`b`. -/
 private theorem reesDegOne_add {R : Type u} [CommRing R] (I : Ideal R) (a b : I) :
     reesDegOne I (a + b).2 = reesDegOne I a.2 + reesDegOne I b.2 :=
   Subtype.ext (by
     change monomial 1 ((a : R) + (b : R)) = monomial 1 (a : R) + monomial 1 (b : R)
     rw [map_add])
 
-/-- If the product of two sections of the ideal is nilpotent, so is the product of the two
-degree-one elements of the Rees algebra: that product is the monomial `(ab)·t²`. -/
+/-- If `a * b` is nilpotent, then so is the product of the degree-one elements given by `a` and `b`.
+-/
 private theorem isNilpotent_reesDegOne_mul {R : Type u} [CommRing R] (I : Ideal R) (a b : I)
     (hab : IsNilpotent ((a : R) * b)) :
     IsNilpotent (reesDegOne I a.2 * reesDegOne I b.2) := by
@@ -120,50 +89,45 @@ private theorem isNilpotent_reesDegOne_mul {R : Type u} [CommRing R] (I : Ideal 
 
 variable {X : Scheme.{u}}
 
-/-- The affine chart of the blowup of `X` in `ℐ` attached to an affine open `W` of `X` and a
-section `a ∈ ℐ(W)`, as an open of the blowup: the image of the basic open `D₊(a⁽¹⁾)` of
-`Proj (Γ(X, W)[ℐ(W)t])` under the chart of the blowup over `W`. By Stacks tag 0804 this is the
-spectrum of the affine blowup algebra `Γ(X, W)[ℐ(W)/a]`. -/
+/-- The chart of the blowup given by an affine open `W` and a section `a` of the center over `W`. -/
 private def chartOpen (ℐ : X.IdealSheafData) (W : X.affineOpens) (a : ℐ.ideal W) :
     (blowUp ℐ).Opens :=
   blowUpChart ℐ W ''ᵁ Proj.basicOpen (reesGrading (ℐ.ideal W)) (reesDegOne (ℐ.ideal W) a.2)
 
-/-- A point of the blowup lies in a chart exactly when it is the image of a point of the
-corresponding basic open of `Proj` of the Rees algebra. -/
+/-- A point lies in the chart given by `a` if and only if it is the image of a point of the basic
+open of `a t`. -/
 private theorem mem_chartOpen (ℐ : X.IdealSheafData) (W : X.affineOpens) (a : ℐ.ideal W)
     (p : blowUp ℐ) :
     p ∈ chartOpen ℐ W a ↔ ∃ q, q ∈ Proj.basicOpen (reesGrading (ℐ.ideal W))
       (reesDegOne (ℐ.ideal W) a.2) ∧ blowUpChart ℐ W q = p :=
   Iff.rfl
 
-/-- The chart attached to `a ∈ ℐ(W)` is the spectrum of the affine blowup algebra
-`Γ(X, W)[ℐ(W)/a]`. -/
+/-- The chart given by `a` is the spectrum of the affine blowup algebra `Γ(X, W)[I(W)/a]`. -/
 private theorem chartOpen_eq_opensRange (ℐ : X.IdealSheafData) (W : X.affineOpens)
     (a : ℐ.ideal W) : chartOpen ℐ W a = (blowUpAffineChart ℐ W a.2).opensRange := by
   rw [chartOpen, ← opensRange_specAffineBlowupι (ℐ.ideal W) (a : Γ(X, W.1)) a.2,
     ← Scheme.Hom.opensRange_comp]
   rfl
 
-/-- **Stacks Project, Tag 0804.** The charts attached to the sections of `ℐ(W)` cover the
-preimage of `W` in the blowup. -/
+/-- The charts given by the sections over `W` cover the inverse image of `W`. -/
 private theorem iSup_chartOpen (ℐ : X.IdealSheafData) (W : X.affineOpens) :
     ⨆ a : ℐ.ideal W, chartOpen ℐ W a = blowUpToBase ℐ ⁻¹ᵁ (W : X.Opens) := by
   rw [← iSup_opensRange_blowUpAffineChart ℐ W]
-  exact iSup_congr fun a => chartOpen_eq_opensRange ℐ W a
+  exact iSup_congr fun a ↦ chartOpen_eq_opensRange ℐ W a
 
-/-- Each chart over `W` lies over `W`. -/
+/-- The charts over `W` lie in the inverse image of `W`. -/
 private theorem chartOpen_le_preimage (ℐ : X.IdealSheafData) (W : X.affineOpens)
     (a : ℐ.ideal W) : chartOpen ℐ W a ≤ blowUpToBase ℐ ⁻¹ᵁ (W : X.Opens) :=
-  (iSup_chartOpen ℐ W) ▸ le_iSup (fun a : ℐ.ideal W => chartOpen ℐ W a) a
+  (iSup_chartOpen ℐ W) ▸ le_iSup (fun a : ℐ.ideal W ↦ chartOpen ℐ W a) a
 
-/-- Every point over `W` lies in the chart of some section of `ℐ(W)`. -/
+/-- Every point over `W` lies in a chart over `W`. -/
 private theorem exists_mem_chartOpen (ℐ : X.IdealSheafData) (W : X.affineOpens) {p : blowUp ℐ}
     (hp : blowUpToBase ℐ p ∈ (W : X.Opens)) : ∃ a : ℐ.ideal W, p ∈ chartOpen ℐ W a := by
   have hmem : p ∈ ⨆ a : ℐ.ideal W, chartOpen ℐ W a := by
     rw [iSup_chartOpen]; exact hp
   exact Opens.mem_iSup.mp hmem
 
-/-- The chart of a sum is covered by the charts of the two summands. -/
+/-- The chart given by `a + b` lies in the union of those given by `a` and `b`. -/
 private theorem chartOpen_add_le (ℐ : X.IdealSheafData) (W : X.affineOpens)
     (a b : ℐ.ideal W) :
     chartOpen ℐ W (a + b) ≤ chartOpen ℐ W a ⊔ chartOpen ℐ W b := by
@@ -174,13 +138,11 @@ private theorem chartOpen_add_le (ℐ : X.IdealSheafData) (W : X.affineOpens)
   · exact Or.inl ((mem_chartOpen ℐ W a p).mpr ⟨q, h, hqp⟩)
   · exact Or.inr ((mem_chartOpen ℐ W b p).mpr ⟨q, h, hqp⟩)
 
-/-- Two charts over the same affine open are disjoint as soon as the product of the two sections
-is nilpotent: the product of the two degree-one elements of the Rees algebra is then nilpotent,
-and the basic open it cuts out — the intersection of the two — is empty. -/
+/-- If `a * b` is nilpotent, then the charts given by `a` and `b` are disjoint. -/
 private theorem disjoint_chartOpen (ℐ : X.IdealSheafData) (W : X.affineOpens) (a b : ℐ.ideal W)
     (hab : IsNilpotent ((a : Γ(X, W.1)) * b)) :
     Disjoint (chartOpen ℐ W a) (chartOpen ℐ W b) := by
-  refine Opens.coe_disjoint.mp (Set.disjoint_left.mpr fun p hpa hpb => ?_)
+  refine Opens.coe_disjoint.mp (Set.disjoint_left.mpr fun p hpa hpb ↦ ?_)
   obtain ⟨q, hq, hqp⟩ := (mem_chartOpen ℐ W a p).mp hpa
   obtain ⟨r, hr, hrp⟩ := (mem_chartOpen ℐ W b p).mp hpb
   obtain rfl : q = r :=
@@ -195,14 +157,13 @@ private theorem disjoint_chartOpen (ℐ : X.IdealSheafData) (W : X.affineOpens) 
 
 /-! ### Comparing charts over different affine opens -/
 
-/-- The chart of the blowup over a smaller affine open factors through the chart over a bigger
-one, along the transition morphism of the relative `Proj`. -/
+/-- The chart over a smaller affine open factors through the chart over the larger one. -/
 private theorem blowUpChart_transition (ℐ : X.IdealSheafData) {T W : X.affineOpens} (h : T ≤ W) :
     Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h) ≫ blowUpChart ℐ W = blowUpChart ℐ T :=
   colimit.w (reesData ℐ).gluingData.functor (homOfLE h)
 
-/-- A point of a chart over `W` which lies over a smaller affine open `T` already lies in the
-chart over `T` attached to the restricted section. -/
+/-- A point over `T ≤ W` in the chart given by `a` lies in the chart given by the restriction of `a`
+to `T`. -/
 private theorem mem_chartOpen_of_le (ℐ : X.IdealSheafData) {T W : X.affineOpens} (h : T ≤ W)
     (a : ℐ.ideal W) {p : blowUp ℐ} (hp : p ∈ chartOpen ℐ W a)
     (hT : blowUpToBase ℐ p ∈ (T : X.Opens)) :
@@ -213,7 +174,7 @@ private theorem mem_chartOpen_of_le (ℐ : X.IdealSheafData) {T W : X.affineOpen
   obtain ⟨r, hrp⟩ := hpre
   have hfac : blowUpChart ℐ W (Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h) r)
       = blowUpChart ℐ T r :=
-    congrArg (fun f : Proj (reesGrading (ℐ.ideal T)) ⟶ blowUp ℐ => f.base r)
+    congrArg (fun f : Proj (reesGrading (ℐ.ideal T)) ⟶ blowUp ℐ ↦ f.base r)
       (blowUpChart_transition ℐ h)
   obtain rfl : Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h) r = q :=
     (blowUpChart ℐ W).isOpenEmbedding.injective (hfac.trans (hrp.trans hqp.symm))
@@ -224,23 +185,20 @@ private theorem mem_chartOpen_of_le (ℐ : X.IdealSheafData) {T W : X.affineOpen
 
 /-! ### The two halves of the blowup -/
 
-/-- The union of all charts of the blowup of `X` in `K` attached to sections of a smaller ideal
-sheaf `I ≤ K`. -/
+/-- The union of the charts of the blowup in `K` given by the sections of an ideal sheaf `I ≤ K`. -/
 private def chartsFromIdeal (I K : X.IdealSheafData) (hIK : I ≤ K) : (blowUp K).Opens :=
   ⨆ W : X.affineOpens, ⨆ a : I.ideal W, chartOpen K W ⟨a, le_def.mp hIK W a.2⟩
 
-/-- Each chart attached to a section of `I` lies in the union. -/
+/-- The chart given by a section of `I` lies in `chartsFromIdeal`. -/
 private theorem chartOpen_le_chartsFromIdeal (I K : X.IdealSheafData) (hIK : I ≤ K)
     (W : X.affineOpens) (a : I.ideal W) :
     chartOpen K W ⟨(a : Γ(X, W.1)), le_def.mp hIK W a.2⟩ ≤ chartsFromIdeal I K hIK :=
   le_iSup_of_le W (le_iSup_of_le a le_rfl)
 
-/-- The charts attached to `I` together with those attached to `J` cover the blowup in `I + J`:
-over an affine open every section of `(I + J)(W)` is a sum of a section of `I(W)` and one of
-`J(W)`, and the chart of a sum is covered by the charts of the summands. -/
+/-- The charts given by `I` and by `J` cover the blowup in `I + J`. -/
 private theorem chartsFromIdeal_sup (I J : X.IdealSheafData) :
     chartsFromIdeal I (I ⊔ J) le_sup_left ⊔ chartsFromIdeal J (I ⊔ J) le_sup_right = ⊤ := by
-  refine top_le_iff.mp fun p _ => ?_
+  refine top_le_iff.mp fun p _ ↦ ?_
   obtain ⟨W, hW, hpW, -⟩ :=
     exists_isAffineOpen_mem_and_subset (Opens.mem_top (blowUpToBase (I ⊔ J) p))
   obtain ⟨c, hc⟩ := exists_mem_chartOpen (I ⊔ J) ⟨W, hW⟩ hpW
@@ -252,16 +210,14 @@ private theorem chartsFromIdeal_sup (I J : X.IdealSheafData) :
   · exact Or.inl (chartOpen_le_chartsFromIdeal I (I ⊔ J) le_sup_left ⟨W, hW⟩ ⟨a, ha⟩ h)
   · exact Or.inr (chartOpen_le_chartsFromIdeal J (I ⊔ J) le_sup_right ⟨W, hW⟩ ⟨b, hb⟩ h)
 
-/-- The charts attached to `I` are disjoint from those attached to `J` as soon as `IJ` is
-contained in the nilradical: two such charts both lie over an affine open inside the intersection
-of their bases, and there they are disjoint by `DCAG.Blowup.disjoint_chartOpen`. -/
+/-- If `I * J` lies in the nilradical, then the charts given by `I` and by `J` are disjoint. -/
 private theorem disjoint_chartsFromIdeal (I J K : X.IdealSheafData) (hIK : I ≤ K) (hJK : J ≤ K)
     (hIJ : I * J ≤ X.nilradical) :
     Disjoint (chartsFromIdeal I K hIK) (chartsFromIdeal J K hJK) := by
   rw [chartsFromIdeal, chartsFromIdeal]
   simp only [iSup_disjoint_iff, disjoint_iSup_iff]
   intro Z b W a
-  refine Opens.coe_disjoint.mp (Set.disjoint_left.mpr fun p hpW hpZ => ?_)
+  refine Opens.coe_disjoint.mp (Set.disjoint_left.mpr fun p hpW hpZ ↦ ?_)
   have hW := chartOpen_le_preimage K W ⟨a, le_def.mp hIK W a.2⟩ hpW
   have hZ := chartOpen_le_preimage K Z ⟨b, le_def.mp hJK Z b.2⟩ hpZ
   obtain ⟨T, hT, hpT, hTWZ⟩ :=
@@ -278,9 +234,8 @@ private theorem disjoint_chartsFromIdeal (I J K : X.IdealSheafData) (hIK : I ≤
   exact Set.disjoint_left.mp
     (Opens.coe_disjoint.mpr (disjoint_chartOpen K ⟨T, hT⟩ _ _ hnil)) haT hbT
 
-/-- The preimage of an open disjoint from the support of `I` is covered by the charts attached to
-`I`: on an affine open inside it `I` is everything, so every section of `K` there is a section of
-`I`. -/
+/-- If `U` does not meet the support of `I`, then its inverse image lies in the charts given by `I`.
+-/
 private theorem preimage_le_chartsFromIdeal (I K : X.IdealSheafData) (hIK : I ≤ K) (U : X.Opens)
     (hU : Disjoint (U : Set X) (I.support : Set X)) :
     blowUpToBase K ⁻¹ᵁ U ≤ chartsFromIdeal I K hIK := by
@@ -291,10 +246,8 @@ private theorem preimage_le_chartsFromIdeal (I K : X.IdealSheafData) (hIK : I �
   obtain ⟨a, ha⟩ := exists_mem_chartOpen K ⟨W, hW⟩ hpW
   exact chartOpen_le_chartsFromIdeal I K hIK ⟨W, hW⟩ ⟨a, htop ▸ Submodule.mem_top⟩ ha
 
-/-! ### Cutting out a quasi-compact open by an ideal sheaf of finite type -/
-
-/-- If the supports of two ideal sheaves are the complements of disjoint opens, their product is
-contained in the nilradical. -/
+/-- If the supports of `I` and `J` are the complements of disjoint opens, then `I * J` lies in the
+nilradical. -/
 private theorem mul_le_nilradical_of_support_eq_compl {U V : X.Opens} {I J : X.IdealSheafData}
     (hI : ((I.support : Closeds X) : Set X) = (U : Set X)ᶜ)
     (hJ : ((J.support : Closeds X) : Set X) = (V : Set X)ᶜ) (hUV : Disjoint U V) :
@@ -307,10 +260,9 @@ private theorem mul_le_nilradical_of_support_eq_compl {U V : X.Opens} {I J : X.I
 
 /-! ### Separating two disjoint quasi-compact opens -/
 
-/-- **Stacks Project, Tag 080P.** Let `X` be a quasi-compact and quasi-separated scheme and let
-`U, V` be disjoint quasi-compact open subschemes of `X`. Then there is a `U ∪ V`-admissible
-blowup `b : X' ⟶ X` such that `X'` is the disjoint union of two open subschemes `X' = X'₁ ⨿ X'₂`
-with `b⁻¹(U) ⊆ X'₁` and `b⁻¹(V) ⊆ X'₂`. -/
+/-- Let `U` and `V` be disjoint quasi-compact opens of a quasi-compact and quasi-separated scheme
+`X`. There are a `U ∪ V`-admissible blowup `b` and disjoint opens `U₁` and `U₂` that cover its
+source, with `b⁻¹ U ≤ U₁` and `b⁻¹ V ≤ U₂`. -/
 @[stacks 080P]
 theorem exists_admissibleBlowup_disjoint_open_cover
     (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]

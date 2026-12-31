@@ -102,7 +102,7 @@ instance (A : Type u) [CommRing A] (Y : DerivedCategory (ModuleCat.{u} A)) :
 /-- For a homomorphism `φ : A → B`, the derived pullback of $\widetilde M$ along `Spec φ` is the
 associated complex of sheaves of $B \otimes^{\mathbf L}_A M$. -/
 def associatedSheafPullbackIso {A B : Type u} [CommRing A] [CommRing B] (φ : A →+* B) :
-    associatedSheaf A ⋙ specDerivedPullback (CommRingCat.ofHom φ) ≅
+    associatedSheaf A ⋙ SpecModules.derivedPullback (CommRingCat.ofHom φ) ≅
       (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} φ).functor ⋙
         associatedSheaf B :=
   tildeDerivedPullbackIso (CommRingCat.ofHom φ)
@@ -206,7 +206,7 @@ instance instCommShiftBimoduleSheafTensorRightHom
 /-- The derived pullback of $\widetilde M$ along the second projection is the complex of sheaves of
 the extension of scalars of `M` along the second inclusion. -/
 def bimoduleSheafPullbackIso :
-    associatedSheaf R ⋙ specDerivedPullback (CommRingCat.ofHom ι₂) ≅
+    associatedSheaf R ⋙ SpecModules.derivedPullback (CommRingCat.ofHom ι₂) ≅
       (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} ι₂).functor ⋙
         bimoduleSheaf k R :=
   associatedSheafPullbackIso ι₂
@@ -249,12 +249,12 @@ def affineIntegralTransform :
     DerivedCategory (SpecModules (CommRingCat.of R)) ⥤
       DerivedCategory (SpecModules (CommRingCat.of (R ⊗[k] R))) ⥤
         DerivedCategory (SpecModules (CommRingCat.of R)) :=
-  specDerivedPullback (CommRingCat.ofHom ι₂) ⋙ tensorPushforward k R
+  SpecModules.derivedPullback (CommRingCat.ofHom ι₂) ⋙ tensorPushforward k R
 
 instance (N : DerivedCategory (SpecModules (CommRingCat.of R))) :
     ((affineIntegralTransform k R).obj N).CommShift ℤ :=
   inferInstanceAs (((tensorPushforward k R).obj
-    ((specDerivedPullback (CommRingCat.ofHom ι₂)).obj N)).CommShift ℤ)
+    ((SpecModules.derivedPullback (CommRingCat.ofHom ι₂)).obj N)).CommShift ℤ)
 
 /-- The derived extension of scalars of `M` along the second inclusion.  An abbreviation, since it
 only shortens the statements below. -/

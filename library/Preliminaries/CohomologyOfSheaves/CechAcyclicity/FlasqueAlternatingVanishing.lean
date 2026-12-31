@@ -2,13 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechAcyclicity/FlasqueAlternatingVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingHomotopyEquivalence
-public import Preliminaries.CohomologyOfSheaves.Cech.ComplexComparison
-public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasqueCechVanishing
+public import Mathlib.Topology.Sheaves.Flasque
+public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComplex
+import Preliminaries.CohomologyOfSheaves.Cech.ComplexComparison
+import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasqueCechVanishing
 
 /-!
 # Alternating Čech acyclicity of flasque sheaves
@@ -23,20 +24,6 @@ homotopy equivalence (Tag 01FM).
 
 * `DCAG.Cech.isZero_alternatingCechComplex_homology_of_isFlasque`: the positive-degree
   homology of the alternating Čech complex of a flasque sheaf of abelian groups vanishes.
-
-## Implementation notes
-
-Tag 01FM compares the alternating Čech complex with the explicit model
-`DCAG.Cech.cechComplex`, whereas Tag 09SZ is stated for Mathlib's
-`CategoryTheory.cechComplexFunctor`. The two are identified by
-`DCAG.Cech.cechComplexIso`, so the vanishing transports along the composite.
-
-Tag 01FM needs a linear order on the index type, in order to sort the index tuples of a Čech
-cochain; a well-ordering serves, and the alternating Čech complex, the usual one and the
-inclusion between them do not depend on it, so no order is imposed on the statement.
-
-No covering hypothesis appears: the Čech complex of a family of opens is assembled from the
-intersections of its members, so Tag 09SZ may be applied to the family's own union.
 
 ## References
 

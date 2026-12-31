@@ -2,92 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/ProjectionFormulaTriangles.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaStrictlyPerfect
-public import Preliminaries.DerivedCategories.ComponentwiseInvertibility
 
 /-!
-# The projection-formula morphism and distinguished triangles
+# The projection morphism and distinguished triangles
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces and let
-`E ∈ D(𝒪_X)`.  The objects `K ∈ D(𝒪_Y)` at which the projection-formula morphism
-
-`Rf_*E ⊗^L_{𝒪_Y} K ⟶ Rf_*(E ⊗^L_{𝒪_X} Lf^*K)`
-
-of [Stacks, Tag 0B53] is invertible, *at every shift of `K`*, satisfy two-out-of-three for a
-distinguished triangle of `D(𝒪_Y)`.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. Suppose that
+`Rf_* E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^* K)` is an isomorphism at all shifts of two vertices of a
+distinguished triangle of `D(O_Y)`. Then it is one at all shifts of the third.
 
 ## Main results
 
-* `DCAG.Cohomology.ProjectionFormulaTriangles.isIso_projectionFormulaMap_triangle`: the three
-  implications above, in exactly the shape that the dévissage of [Stacks, Tag 09PB] —
-  `CochainComplex.KFlat.property_of_coproducts_of_two_out_of_three_of_shifts` — asks for as its
-  `htriangle` argument.
-* `DCAG.Cohomology.ProjectionFormulaTriangles.isIso_app_shifts_triangle`: the same three
-  implications for an arbitrary natural transformation between two exact functors of
-  pretriangulated categories.
-
-## Implementation notes
-
-This is step (c) of the dévissage of [Stacks, Tag 08EU], and it needs no hypothesis on `f` or on
-`E` at all: no quasi-compactness, no quasi-separatedness, no quasi-coherence.  The content is
-purely triangulated.  The projection-formula morphism is the natural transformation
-`DCAG.Cohomology.ProjectionFormulaPerfect.projectionFormulaTransformation` between two functors
-`D(𝒪_Y) ⥤ D(𝒪_Y)` that commute with the shift and are exact, and for such a transformation the
-three implications follow from the five lemma applied to the two long exact sequences, which is
-`DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_third_of_distinguished`.
-
-Everything here is for an arbitrary natural transformation between exact functors; only the final
-theorem mentions the projection formula.  The generic statement is `isIso_app_shifts_triangle`,
-which is the companion of
-`DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_middle_of_all_shifts` for the other
-two vertices and is stated for its own sake.
-
-The hypothesis is quantified over all shifts for two separate reasons, and neither can be
-dropped:
-
-* even to get the *third* vertex, `isIso_app_third_of_distinguished` needs invertibility at the
-  first two vertices **and** at their shifts by one, because the fourth and fifth morphisms of
-  the five lemma live at the shifted objects;
-* the other two implications are obtained by rotating the triangle, and a rotation moves a vertex
-  to a shift of a vertex, so the conclusion is only ever about `T.objᵢ⟦1⟧` and has to be
-  transported back along `shiftFunctorAdd'`.
-
-Crucially, none of this uses a `CategoryTheory.NatTrans.CommShift` for the transformation.  That
-would be a shift compatibility of the comparison of [Stacks, Tag 079U], which
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso` does not carry; compare
-`DCAG.Cohomology.ProjectionFormulaPerfect.isIso_projectionFormulaMap_singleUnit_iff_unitShift`.
-The five-morphism form of the five lemma is what makes that avoidable: the fourth and fifth
-morphisms are the component of the transformation at the shifted object, conjugated by the two
-`commShiftIso`s of the two *functors*, and no compatibility between them is required.
-
-The four structural hypotheses on the two functors are explicit arguments rather than instance
-binders: the two spellings of the structure sheaf of rings of a ringed space make the `HasShift`
-instance a consumer has agree with the one here only after a semireducible definition is unfolded,
-which instance search does not do.
-
-The same unfolding problem is what the four local transparency attributes are for, and all
-four are needed: without them the additivity of the shift functor of
-`D(SheafOfModules (structureSheafRing Y))` — one of the standing hypotheses of
-`Pretriangulated`, and so an instance argument of the generic statement — is not found, even
-though it is constructible by hand from `DerivedCategory.instAdditiveShiftFunctorInt`.  Supplying
-it by hand does not help: the instance the application then asks for is a different one, assembled
-through a different unfolding of `structureSheafRing`, so the two do not meet.  Making
-`structureSheafRing`, `DCAG.SheafOfModules.Tensor.ringSheaf`, `CategoryTheory.sheafCompose` and
-`AlgebraicGeometry.SheafedSpace.sheaf` transparent to instance search is what makes the two the
-same instance.  `Tensor.ringSheaf` is the spelling the derived tensor product of [Stacks,
-Tag 06YU] is indexed at, and it is semireducible, so its reduct is reached from neither side
-without it.
+* `DCAG.Cohomology.ProjectionFormulaTriangles.isIso_app_shifts_triangle`: the statement for natural
+  transformations of exact functors.
+* `DCAG.Cohomology.ProjectionFormulaTriangles.isIso_projectionFormulaMap_triangle`: the statement
+  for the projection morphism.
 
 ## References
 
 * [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
-* [Stacks Project, Tag 09PB](https://stacks.math.columbia.edu/tag/09PB)
-* [Stacks Project, Tag 0B53](https://stacks.math.columbia.edu/tag/0B53)
-* [Stacks Project, Tag 014A](https://stacks.math.columbia.edu/tag/014A)
 -/
 
 @[expose] public section
@@ -111,7 +48,7 @@ attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafComp
   DCAG.SheafOfModules.Tensor.ringSheaf
 attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
-/-! ### The generic triangulated statement -/
+/-! ### Natural transformations of exact functors -/
 
 /-- Invertibility of a natural transformation at every shift of an object gives invertibility at
 an iterated shift of it: `K⟦a⟧⟦b⟧ ≅ K⟦a + b⟧`. -/
@@ -126,20 +63,11 @@ private theorem isIso_app_shifts_of_shifts_shift {C D : Type*} [Category* C] [Ca
     [HasShift C ℤ] {F G : C ⥤ D} (α : F ⟶ G) {K : C} (a : ℤ)
     (h : ∀ n : ℤ, IsIso (α.app ((K⟦a⟧)⟦n⟧))) (n : ℤ) :
     IsIso (α.app (K⟦n⟧)) :=
-  (α.isIso_app_iff_of_iso ((shiftFunctorAdd' C a (n - a) n (by omega)).app K)).2 (h (n - a))
+  (α.isIso_app_iff_of_iso ((shiftFunctorAdd' C a (n - a) n (by lia)).app K)).2 (h (n - a))
 
-/-- **Two-out-of-three in all shifts for a natural transformation between exact functors.**  For
-a distinguished triangle `T`, if a natural transformation between two exact functors is
-invertible at every shift of two of the vertices of `T`, it is invertible at every shift of the
-third.
-
-The three implications are stated as a conjunction, in the order and the shape that
-`CochainComplex.KFlat.property_of_coproducts_of_two_out_of_three_of_shifts` ([Stacks, Tag 09PB])
-consumes.  No compatibility of the transformation with the shift is used.
-
-This is the companion, for the first and the third vertex, of
-`DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_middle_of_all_shifts`, whose second
-component it reproves. -/
+/-- Let `τ : F ⟶ G` be a natural transformation of exact functors and `T` a distinguished triangle.
+If `τ` is an isomorphism at all shifts of two vertices of `T`, then it is one at all shifts of the
+third. -/
 theorem isIso_app_shifts_triangle {C D : Type*} [Category* C] [Category* D]
     [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
@@ -174,7 +102,7 @@ theorem isIso_app_shifts_triangle {C D : Type*} [Category* C] [Category* D]
     exact isIso_app_shifts_of_shifts_shift α 1
       (third T.rotate (rot_of_distTriang T hT) h₂ h₃)
 
-/-! ### The projection formula -/
+/-! ### The projection morphism -/
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
@@ -183,22 +111,9 @@ variable [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **Step (c) of the dévissage of [Stacks, Tag 08EU]: the projection-formula morphism satisfies
-two-out-of-three in all shifts.**  For a morphism of ringed spaces `f`, an arbitrary `E ∈ D(𝒪_X)`
-and a distinguished triangle `T` of `D(𝒪_Y)`, if the projection-formula morphism of
-[Stacks, Tag 0B53] is invertible at every shift of two of the vertices of `T`, then it is
-invertible at every shift of the third.
-
-The three implications are given in the shape of the `htriangle` argument of
-`CochainComplex.KFlat.property_of_coproducts_of_two_out_of_three_of_shifts`
-([Stacks, Tag 09PB]), for the property "invertible at every shift of this object".
-
-No hypothesis on `f` or on `E` is needed.  The projection-formula morphism is the natural
-transformation `DCAG.Cohomology.ProjectionFormulaPerfect.projectionFormulaTransformation`, its
-source `K ↦ Rf_*E ⊗^L_{𝒪_Y} K` is exact by the `commShift_right`/`exact_right` data of the
-derived tensor product of [Stacks, Tag 06YU], and its target `K ↦ Rf_*(E ⊗^L_{𝒪_X} Lf^*K)` is a
-composite of three exact functors; the rest is the five lemma, which is
-`DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_third_of_distinguished`. -/
+/-- Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. Let `E` be in `D(O_X)` and `T` a
+distinguished triangle of `D(O_Y)`. If `Rf_* E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^* K)` is an isomorphism at all
+shifts of two vertices of `T`, then it is one at all shifts of the third. -/
 theorem isIso_projectionFormulaMap_triangle
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
     (T : CategoryTheory.Pretriangulated.Triangle

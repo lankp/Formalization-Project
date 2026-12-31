@@ -167,7 +167,7 @@ theorem sheafExtSMul_restrict {U U' : X.Opens} (hU : IsAffineOpen U) (hU' : IsAf
 instance instIsQuasicoherentHochschildSheaf :
     SheafOfModules.IsQuasicoherent (hochschildSheaf f : SheafOfModules.{u} X.ringCatSheaf) :=
   have := isCoherent_hochschildSheaf f
-  isQuasicoherent_of_isCoherent _
+  SheafOfModules.isQuasicoherent_of_isCoherent _
 
 /-- **Lemma 5.2** (`lem:global_hoch`), third claim.  Let $f \colon X \to \operatorname{Spec}(k)$ be
 flat, separated and locally of finite type over a Noetherian ring $k$, and $E, F \in
@@ -191,9 +191,20 @@ def sheafExtGradedModule : SheafOfModules.GradedModule.{u, u, u}
     (sheafExtSMul f E F hE hF) (sheafExtSMul_comm f E F hE hF)
     (fun hU s ↦ sheafExtSMul_restrict f E F hE hF hU (hU.basicOpen s) (X.basicOpen_le s))
 
+/-- The graded module $\bigoplus_q \mathcal{E}xt^q(E, F)$ is the one glued from the actions of
+$\operatorname{Sym}(\Gamma(U, \mathcal{V}))$ on the sections over the affine open subsets $U$. -/
+theorem sheafExtGradedModule_eq : sheafExtGradedModule f E F hE hF =
+    Scheme.Modules.gradedModuleOfSectionOperators (hochschildSheaf f) (M := sheafExtModule E F)
+      (sheafExtSMul f E F hE hF) (sheafExtSMul_comm f E F hE hF)
+      (fun hU s ↦ sheafExtSMul_restrict f E F hE hF hU (hU.basicOpen s) (X.basicOpen_le s)) :=
+  rfl
+
 /-- The piece of degree $q$ of `sheafExtGradedModule` is $\mathcal{E}xt^q(E, F)$. -/
 theorem sheafExtGradedModule_piece (q : ℤ) :
-    (sheafExtGradedModule f E F hE hF).piece q = sheafExtModule E F q := rfl
+    (sheafExtGradedModule f E F hE hF).piece q = sheafExtModule E F q :=
+  Scheme.Modules.gradedModuleOfSectionOperators_piece (hochschildSheaf f) (M := sheafExtModule E F)
+    (sheafExtSMul f E F hE hF) (sheafExtSMul_comm f E F hE hF)
+    (fun hU s ↦ sheafExtSMul_restrict f E F hE hF hU (hU.basicOpen s) (X.basicOpen_le s)) q
 
 /-- In `sheafExtGradedModule` a section $v$ of $\mathcal{V}$ over an affine open subset $U$ acts on
 the sections of $\mathcal{E}xt^q(E, F)$ as the class $\xi \in \operatorname{Ext}^2_{R \otimes_k
@@ -274,7 +285,8 @@ theorem sheafExtAffineEquiv_smul_gen (q : ℤ) {U : X.Opens} (hU : IsAffineOpen 
   let := Scheme.sectionsAlgebra k f U
   rw [sheafExtGradedModule_smul_gen f E F hE hF q hU v x, sheafExtAffineEquiv_apply,
     sheafExtAffineEquiv_apply, hochschildSheafAffineEquiv_apply, sectionsAffineEquiv_sheafExtSMul]
-  exact equiv_sheafExtChartSMul f (affineChart hU) (affineChart_comp f hU) E F hE hF q _ _
+  exact (equiv_sheafExtChartSMul f (affineChart hU) (affineChart_comp f hU) E F hE hF q _ _).trans
+    (diagonalExtSMul_apply _ _ q _ _)
 
 omit [Flat f] in
 /-- The isomorphism (5.1) of [Lan26l, Lemma 5.2] (`lem:global_hoch`) is compatible with restriction

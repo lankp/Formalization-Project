@@ -2,13 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImage/OpenBaseChangeComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
+public import SchemeTheory.Descent.FlatBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.ProperRestriction
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.TorIndependentBaseChange
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.OpenBaseChange
 public import Preliminaries.Categories.Adjunction.RightAdjointBaseChangeUnitCounit
 
 /-!
@@ -17,34 +17,36 @@ public import Preliminaries.Categories.Adjunction.RightAdjointBaseChangeUnitCoun
 For a cartesian square of schemes
 
 ```
-  U --j'--> X
-  |f'       |f
-  v         v
-  V --j---> Y
+U --j'--> X
+|         |
+f'        f
+v         v
+V --j---> Y
 ```
 
-with `j` an open immersion, the base change map `α : (j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0AA6]
-can be built with derived pullback `Lj^* ⊣ Rj_*` — this is
-`DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange` at the adjunctions of
-`DCAG.Duality.quasiCoherentDerivedAdjunction`, which is what the base change identities of
-[Stacks, Tag 0B6J], [Stacks, Tag 0B6K] and [Stacks, Tag 0B6P] are about — or with restriction
-`j^* ⊣ Rj_*`, which is the map of [Stacks, Tag 0A9L] whose invertibility on `D^+_QCoh` is
-[Stacks, Tag 0A9P]. The two are mates of the same transformation `ξ⁻¹` under two choices of the
-left adjoints of `Rj_*` and `Rj'_*`, so they differ by the comparisons of those left adjoints;
-in particular the first is invertible on `D^+_QCoh` for `f` proper over a Noetherian base.
+with `j` an open immersion, there are the base change map `L(j')^* ∘ a ⟶ a' ∘ Lj^*` of
+[Stacks, Tag 0AA6] and the map `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L].  They agree under the
+isomorphisms `Lj^* ≅ j^*` and `L(j')^* ≅ (j')^*`.  So the first is invertible on `D⁺_QCoh(𝒪_Y)` for
+`f` proper and `Y` Noetherian.
 
 ## Main results
 
-* `DCAG.Duality.twistedInverseImagePushforwardBaseChange_eq_rightAdjointSquare` — the
-  transformation `ξ` of [Stacks, Tag 0A9K] is `DCAG.CategoryTheory.BaseChange.rightAdjointSquare`
-  at the quasi-coherent derived adjunctions.
-* `DCAG.Duality.isIso_rightAdjointBaseChange_app_of_isOpenImmersion` — `α` at `K` is invertible
-  for `K ∈ D^+_QCoh`, `f` proper and `Y` Noetherian.
+* `DCAG.Duality.twistedInverseImagePushforwardBaseChange_eq_rightAdjointSquare`: the transformation
+  `ξ` of [Stacks, Tag 0A9K] as `DCAG.CategoryTheory.BaseChange.rightAdjointSquare`.
+* `DCAG.Duality.rightAdjointBaseChange_app_eq_twistedInverseImageRestrictionMap`: the comparison of
+  the two maps.
+* `DCAG.Duality.isIso_rightAdjointBaseChange_app_of_isOpenImmersion`: the base change map is
+  invertible on `D⁺_QCoh(𝒪_Y)` for `f` proper and `Y` Noetherian.
+
+## References
+
+* [Stacks Project, Tag 0A9K](https://stacks.math.columbia.edu/tag/0A9K)
+* [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
+* [Stacks Project, Tag 0A9P](https://stacks.math.columbia.edu/tag/0A9P)
+* [Stacks Project, Tag 0AA6](https://stacks.math.columbia.edu/tag/0AA6)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -58,7 +60,7 @@ namespace DCAG.Duality
 section Square
 
 variable {X' X Y' Y : Scheme.{u}} (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y)
-  [CompactSpace X] [CompactSpace Y] [CompactSpace Y'] [CompactSpace X']
+  [CompactSpace X] [CompactSpace Y] [CompactSpace Y']
   [QuasiCompact g'] [QuasiSeparated g'] [QuasiCompact f] [QuasiSeparated f]
   [QuasiCompact f'] [QuasiSeparated f'] [QuasiCompact g] [QuasiSeparated g]
   [(quasiCoherentDerivedPushforward f
@@ -66,11 +68,10 @@ variable {X' X Y' Y : Scheme.{u}} (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y)
   [(quasiCoherentDerivedPushforward f'
     (isQuasicoherent_homology_derivedPushforward_of_qcqs f')).IsLeftAdjoint]
 
-omit [CompactSpace X'] in
-/-- **`ξ` of [Stacks, Tag 0A9K] is the mate of the conjugate of the comparison of composite
-derived pullbacks**: the transformation `twistedInverseImagePushforwardBaseChange` is
-`DCAG.CategoryTheory.BaseChange.rightAdjointSquare` at the quasi-coherent derived adjunctions
-and the composition isomorphisms of derived pullback. -/
+
+/-- **The transformation `ξ` of [Stacks, Tag 0A9K]** is
+`DCAG.CategoryTheory.BaseChange.rightAdjointSquare` for the adjunctions `Lf^* ⊣ Rf_* ⊣ a` on
+`D_QCoh` and the isomorphism of the composite derived pullbacks. -/
 theorem twistedInverseImagePushforwardBaseChange_eq_rightAdjointSquare
     (sq : IsPullback g' f' f g) :
     twistedInverseImagePushforwardBaseChange g' f' f g
@@ -92,14 +93,14 @@ theorem twistedInverseImagePushforwardBaseChange_eq_rightAdjointSquare
         (twistedInverseImageAdjunction f (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
         (twistedInverseImageAdjunction f'
           (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))) :=
-  congrArg (fun γ => (mateEquiv (twistedInverseImageAdjunction f'
+  congrArg (fun γ ↦ (mateEquiv (twistedInverseImageAdjunction f'
       (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))
     (twistedInverseImageAdjunction f (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
       (TwoSquare.mk _ _ _ _ γ)))
     (quasiCoherentDerivedPushforwardSquareIso_hom_eq g' f' f g _ _ _ _ sq.w)
 
-omit [CompactSpace X'] in
-/-- `ξ` of a cartesian square along an open immersion is invertible, in the shape of
+
+/-- The transformation `ξ` of a cartesian square along an open immersion is invertible, for `ξ` as
 `DCAG.CategoryTheory.BaseChange.rightAdjointSquare`. -/
 theorem isIso_rightAdjointSquare_of_isOpenImmersion [IsOpenImmersion g]
     (sq : IsPullback g' f' f g) :
@@ -121,9 +122,9 @@ theorem isIso_rightAdjointSquare_of_isOpenImmersion [IsOpenImmersion g]
   rw [← twistedInverseImagePushforwardBaseChange_eq_rightAdjointSquare]
   exact isIso_twistedInverseImagePushforwardBaseChange_of_isOpenImmersion g' f' f g _ _ _ _ sq
 
-omit [CompactSpace X'] in
-/-- **The base change map `Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*` along an open immersion is
-invertible**: its conjugate is `ξ`, which is invertible. -/
+
+/-- **The base change map `Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*` along an open immersion is invertible.**
+-/
 theorem isIso_twoSquare_of_isOpenImmersion [IsOpenImmersion g] (sq : IsPullback g' f' f g) :
     IsIso (DCAG.CategoryTheory.BaseChange.twoSquare
         (quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f)
@@ -153,18 +154,18 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j :
   [QuasiSeparatedSpace X] [CompactSpace V] [QuasiSeparatedSpace V] [CompactSpace Y]
   [QuasiSeparatedSpace Y]
 
-/-- The inverse mate of `ξ⁻¹` does not depend on the proof that `ξ` is invertible, nor on its
-spelling up to equality. -/
+/-- Equal invertible transformations have inverses with equal mates. -/
 private lemma mateEquiv_symm_inv_congr {C D E F : Type*} [Category C] [Category D] [Category E]
     [Category F] {G : C ⥤ E} {H : D ⥤ F} {L₁ : C ⥤ D} {R₁ : D ⥤ C} {L₂ : E ⥤ F} {R₂ : F ⥤ E}
     (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) {x y : H ⋙ R₂ ⟶ R₁ ⋙ G} (h : x = y) [IsIso x] [IsIso y]
     (K : C) :
     ((mateEquiv adj₁ adj₂).symm (TwoSquare.mk _ _ _ _ (inv x))).app K =
       ((mateEquiv adj₁ adj₂).symm (TwoSquare.mk _ _ _ _ (inv y))).app K := by
-  subst h; rfl
+  subst h
+  rfl
 
-/-- The map of [Stacks, Tag 0A9L] at `K` is the inverse mate of `ξ⁻¹` under the restriction
-adjunctions `j^* ⊣ Rj_*` and `(j')^* ⊣ Rj'_*`. -/
+/-- The map of [Stacks, Tag 0A9L] is the mate of `ξ⁻¹` for the adjunctions `j^* ⊣ Rj_*` and
+`(j')^* ⊣ Rj'_*`. -/
 private lemma twistedInverseImageRestrictionMap_app_eq_mateEquiv_symm
     (sq : IsPullback j' f' f j) (K : quasiCoherentDerivedCategory Y) :
     haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance
@@ -193,54 +194,9 @@ private lemma twistedInverseImageRestrictionMap_app_eq_mateEquiv_symm
         (isQuasicoherent_homology_derivedPushforward_of_qcqs j) sq)))).app K := by
   simp [OpenImmersion.twistedInverseImageRestrictionMap, mateEquiv]
 
-/-- **The base change map `α : L(j')^* ∘ a ⟶ a' ∘ Lj^*` along an open immersion is invertible at
-`K` as soon as the map of [Stacks, Tag 0A9L] is**: the two are mates of the same `ξ⁻¹` under the
-two choices of the left adjoints of `Rj_*` and `Rj'_*`, so they differ by the comparisons of
-those left adjoints. -/
-theorem isIso_rightAdjointBaseChange_app_of_isIso_twistedInverseImageRestrictionMap
-    (sq : IsPullback j' f' f j) (K : quasiCoherentDerivedCategory Y) :
-    haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance
-    IsIso ((OpenImmersion.twistedInverseImageRestrictionMap j' f' f j
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs j')
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs f')
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs j)
-      (OpenImmersion.isQuasicoherent_homology_derivedRestrict j)
-      (OpenImmersion.isQuasicoherent_homology_derivedRestrict j') sq).app K) →
-    haveI := isIso_rightAdjointSquare_of_isOpenImmersion j' f' f j sq
-    IsIso ((DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange
-        (quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
-        (quasiCoherentDerivedAdjunction f' (isQuasicoherent_homology_derivedPullback' f')
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))
-        (quasiCoherentDerivedAdjunction j (isQuasicoherent_homology_derivedPullback' j)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs j))
-        (quasiCoherentDerivedAdjunction j' (isQuasicoherent_homology_derivedPullback' j')
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs j'))
-        (quasiCoherentDerivedPullbackCompIso f' j)
-        (quasiCoherentDerivedPullbackCompIso j' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w)
-        (twistedInverseImageAdjunction f (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
-        (twistedInverseImageAdjunction f'
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))).app K) := by
-  have : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance
-  intro hγ
-  have := isIso_rightAdjointSquare_of_isOpenImmersion j' f' f j sq
-  have := isIso_twistedInverseImagePushforwardBaseChange_of_isOpenImmersion j' f' f j
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs j')
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs f')
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs j) sq
-  have hξ := twistedInverseImagePushforwardBaseChange_eq_rightAdjointSquare j' f' f j sq
-  rw [DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange,
-    DCAG.CategoryTheory.BaseChange.mateEquiv_symm_app_leftAdjointUniq _ _ _ _ _ K,
-    mateEquiv_symm_inv_congr _ _ hξ.symm K,
-    ← twistedInverseImageRestrictionMap_app_eq_mateEquiv_symm j' f' f j sq K]
-  infer_instance
-
-/-- **The base change map `α` along an open immersion through the map of [Stacks, Tag 0A9L]**:
-`α` at `K` is the map of Tag 0A9L at `K`, conjugated by the comparisons
-(`CategoryTheory.Adjunction.leftAdjointUniq`) of restriction `j^*` with derived pullback `Lj^*`
-and of `(j')^*` with `L(j')^*` as left adjoints of `Rj_*` and `Rj'_*`. -/
+/-- **The base change map along an open immersion and the map of [Stacks, Tag 0A9L].**  The map
+`L(j')^*a(K) ⟶ a'(Lj^*K)` is the map `(j')^*a(K) ⟶ a'(j^*K)` composed with the isomorphisms
+`L(j')^* ≅ (j')^*` and `j^* ≅ Lj^*` of left adjoints. -/
 theorem rightAdjointBaseChange_app_eq_twistedInverseImageRestrictionMap
     (sq : IsPullback j' f' f j) (K : quasiCoherentDerivedCategory Y) :
     haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance
@@ -298,6 +254,38 @@ theorem rightAdjointBaseChange_app_eq_twistedInverseImageRestrictionMap
     mateEquiv_symm_inv_congr _ _ hξ.symm K,
     ← twistedInverseImageRestrictionMap_app_eq_mateEquiv_symm j' f' f j sq K]
 
+/-- **The base change map `L(j')^* ∘ a ⟶ a' ∘ Lj^*` along an open immersion is invertible at `K` if
+the map of [Stacks, Tag 0A9L] is.** -/
+theorem isIso_rightAdjointBaseChange_app_of_isIso_twistedInverseImageRestrictionMap
+    (sq : IsPullback j' f' f j) (K : quasiCoherentDerivedCategory Y) :
+    haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance
+    IsIso ((OpenImmersion.twistedInverseImageRestrictionMap j' f' f j
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs j')
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs f')
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs j)
+      (OpenImmersion.isQuasicoherent_homology_derivedRestrict j)
+      (OpenImmersion.isQuasicoherent_homology_derivedRestrict j') sq).app K) →
+    haveI := isIso_rightAdjointSquare_of_isOpenImmersion j' f' f j sq
+    IsIso ((DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange
+        (quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f)
+          (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
+        (quasiCoherentDerivedAdjunction f' (isQuasicoherent_homology_derivedPullback' f')
+          (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))
+        (quasiCoherentDerivedAdjunction j (isQuasicoherent_homology_derivedPullback' j)
+          (isQuasicoherent_homology_derivedPushforward_of_qcqs j))
+        (quasiCoherentDerivedAdjunction j' (isQuasicoherent_homology_derivedPullback' j')
+          (isQuasicoherent_homology_derivedPushforward_of_qcqs j'))
+        (quasiCoherentDerivedPullbackCompIso f' j)
+        (quasiCoherentDerivedPullbackCompIso j' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w)
+        (twistedInverseImageAdjunction f (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
+        (twistedInverseImageAdjunction f'
+          (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))).app K) := by
+  have : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance
+  intro hγ
+  rw [rightAdjointBaseChange_app_eq_twistedInverseImageRestrictionMap j' f' f j sq K]
+  infer_instance
+
 end Generic
 
 section Proper
@@ -305,12 +293,9 @@ section Proper
 variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j : V ⟶ Y)
   [IsOpenImmersion j] [IsNoetherian Y] [IsProper f]
 
-/-- **The base change map of twisted inverse images along an open immersion is invertible on
-`D^+_QCoh`** ([Stacks, Tag 0A9P] read through derived pullback): for `Y` Noetherian, `f` proper
-and `j` an open immersion, the base change map `α : L(j')^* ∘ a ⟶ a' ∘ Lj^*` of
-[Stacks, Tag 0AA6], built with the adjunctions `Lj^* ⊣ Rj_*` and `L(j')^* ⊣ Rj'_*`, is invertible
-at every `K ∈ D^+_QCoh(𝒪_Y)`. It is the map of [Stacks, Tag 0A9L] conjugated by the comparisons
-of the two left adjoints of `Rj_*` and of `Rj'_*`. -/
+/-- **The base change map along an open immersion is invertible on `D⁺_QCoh`**, [Stacks, Tag 0A9P]:
+for `Y` Noetherian, `f` proper and `j` an open immersion, the map `L(j')^*a(K) ⟶ a'(Lj^*K)` of
+[Stacks, Tag 0AA6] is invertible for every `K ∈ D⁺_QCoh(𝒪_Y)`. -/
 theorem isIso_rightAdjointBaseChange_app_of_isOpenImmersion (sq : IsPullback j' f' f j)
     (K : quasiCoherentDerivedCategory Y) (hK : DerivedCategoryB.IsBoundedBelow K.obj) :
     haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance

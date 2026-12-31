@@ -2,70 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/ChartSectionsLinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
+public import Preliminaries.MoreOnAlgebra.Derivation.Extension
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RingedSpaceDifferentials
 public import SchemeTheory.CohomologyOfSchemes.ChartSectionsComparison
+public import SchemeTheory.ConstructionsOfSchemes.ProjMapData.Basic
 public import SchemeTheory.DeRhamCohomology.ProjEulerSequence.StructureMorphism
-public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import SchemeTheory.MorphismsOfSchemes.Differentials.Relative
 
 /-!
-# The monomial chart is the module of sections of `𝒪(d)` over the coefficient ring
+# The action of the coefficients on the sections of the twists of the structure sheaf
 
-Let `R` be a commutative ring and let `P = R[T₀, …, Tₙ]` carry its grading by total degree, so
-that `ℙⁿ_R = Proj P`. A coefficient `r : R` pulls back along the structure morphism
-`ℙⁿ_R ⟶ Spec R` to a global section of `𝒪_{ℙⁿ_R}`, and multiplication by that section is the
-`R`-action on the sections of the twisting sheaf `𝒪(d)`. This file identifies that action, over
-the standard open `D₊(∏_{i ∈ s} Tᵢ)`, with the `R`-action on the free module
-`DCAG.ProjectiveSpace.Cohomology.twistChart` on the degree-`d` Laurent monomials: the additive
-identification `DCAG.ProjectiveSpace.Cohomology.chartSectionsAddEquivTwistChart` is `R`-linear.
-
-The bridge is that the pulled-back section restricts on a standard open `D₊(f)` to the image of
-`r` in the degree-zero localization `P₍f₎` under
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.awayToSection`, both being the constant fraction
-`C r / 1` in every fibre. The comparison of the sections on `D₊(f)` with `P₍f₎` is already
-`P₍f₎`-linear by [Stacks, Tag 01M6], so the coefficients are carried along by the structure map
-`R → P₍f₎`.
+An element of `R` gives a global section of the structure sheaf of `ℙⁿ_R`, which acts on the
+sections of `𝒪(d)`.  Over `D₊(∏_{i ∈ s} Tᵢ)` this is the action of `R` on the free module on the
+Laurent monomials.
 
 ## Main definitions
 
-* `DCAG.ProjectiveSpace.Cohomology.coeffToGlobalSections` — the ring homomorphism from the
-  coefficients to the global sections of `𝒪_{ℙⁿ_R}` given by the structure morphism.
-* `DCAG.ProjectiveSpace.Cohomology.coeffToChartSections` — the same, restricted to the standard
-  open `D₊(∏_{i ∈ s} Tᵢ)`.
-* `DCAG.ProjectiveSpace.Cohomology.chartSheafSectionsModule` — the sections of `𝒪(d)` over a
-  standard open as a module over the ring of sections of `𝒪` there.
+* `DCAG.ProjectiveSpace.Cohomology.coeffToGlobalSections`,
+  `DCAG.ProjectiveSpace.Cohomology.coeffToChartSections`: the ring homomorphisms from `R` to the
+  sections of the structure sheaf over `ℙⁿ_R` and over `D₊(∏_{i ∈ s} Tᵢ)`.
 
 ## Main results
 
-* `DCAG.ProjectiveSpace.Cohomology.res_coeffToGlobalSections` — **the key compatibility**: on a
-  standard open `D₊(f)` the pullback of `r : R` is `awayToSection` of the image of `r` in `P₍f₎`.
-* `DCAG.ProjectiveSpace.Cohomology.chartSectionsAddEquivTwistChart_smul` — **the payoff**:
-  through the identification of the sections of `𝒪(d)` over `D₊(∏_{i ∈ s} Tᵢ)` with the monomial
-  chart, multiplication by the pullback of `r` is multiplication by `r` on Laurent coefficients.
-
-## Implementation notes
-
-The `R`-action on the sections is supplied as a `def` rather than as an instance: a global
-`Module R` instance on the sections would meet the `R`-algebra structure of
-`DCAG.SymmetricAway.algebraChartRing` on the same carrier by a second path. A consumer that
-wants it supplies it with `letI`, which is also how the type of
-`DCAG.ProjectiveSpace.Cohomology.chartSectionsLinearEquivTwistChart` names it.
-
-The action of the ring of sections of `𝒪` is an instance, because nothing else provides it: the
-module structure carried by the twisting sheaf is stated over the image of that ring under
-`CategoryTheory.forget₂ CommRingCat RingCat`, which instance search does not see through.
-
-The restriction of `DCAG.ProjectiveSpace.Cohomology.coeffToGlobalSections` to a standard open
-is given a name of its own because its source, the global sections of `𝒪_{ℙⁿ_R}`, is spelled
-through the scheme `Proj P` while the restriction map is spelled through
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.structureSheaf`; identifying the two is a definitional
-unfolding that is done once here rather than inside every statement.
+* `DCAG.ProjectiveSpace.Cohomology.chartSectionsAddEquivTwistChart_smul`: the statement on the
+  actions.
 
 ## References
 
-* [Stacks Project, Tag 01XU](https://stacks.math.columbia.edu/tag/01XU)
 * [Stacks Project, Tag 01M6](https://stacks.math.columbia.edu/tag/01M6)
 -/
 
@@ -82,10 +52,7 @@ namespace DCAG.ProjectiveSpace.Cohomology
 
 /-! ### The coefficients as sections of the structure sheaf -/
 
-/-- **The coefficients as global functions on projective space.** The ring homomorphism
-`R → Γ(ℙⁿ_R, 𝒪)` obtained from the structure morphism `ℙⁿ_R ⟶ Spec R` of
-`DCAG.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff` by identifying `R` with the global
-sections of `Spec R`. -/
+/-- The ring homomorphism from `R` to the global sections of the structure sheaf of `ℙⁿ_R`. -/
 def coeffToGlobalSections (R : Type u) [CommRing R] (n : ℕ) :
     R →+* Γ(AlgebraicGeometry.Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R), ⊤) :=
   ((Scheme.ΓSpecIso (CommRingCat.of R)).inv ≫
@@ -95,11 +62,8 @@ section Restriction
 
 variable {R : Type u} [CommRing R] {n : ℕ} {f : MvPolynomial (Fin (n + 1)) R}
 
-/-- **The pullback of a coefficient on a standard open.** Restricting the global section
-`coeffToGlobalSections R n r` to `D₊(f)` gives the image of `r` under the structure map
-`R → P₍f₎` of the degree-zero localization, read as a section by
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.awayToSection`. Both sections have the constant value
-`C r / 1` in every fibre, so they agree there; no homogeneity of `f` is used. -/
+/-- The restriction to `D₊(f)` of the global section given by `r : R` is the image of `r` in the
+part of degree zero of the localization at `f`. -/
 theorem res_coeffToGlobalSections (r : R) :
     (ProjectiveSpectrum.Proj.structureSheaf _).obj.map
         (homOfLE (le_top : ProjectiveSpectrum.basicOpen _ f ≤ ⊤)).op
@@ -123,8 +87,7 @@ end Restriction
 
 variable (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (s : Finset (Fin (n + 1)))
 
-/-- **The coefficients as functions on a standard open.** The restriction of
-`coeffToGlobalSections R n` to `D₊(∏_{i ∈ s} Tᵢ)`. -/
+/-- The restriction of `coeffToGlobalSections R n` to `D₊(∏_{i ∈ s} Tᵢ)`. -/
 def coeffToChartSections :
     R →+* (ProjectiveSpectrum.Proj.structureSheaf
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)).obj.obj
@@ -136,8 +99,8 @@ def coeffToChartSections :
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) (chartDenom R n s) ≤ ⊤)).op).hom.comp
     (coeffToGlobalSections R n)
 
-/-- `res_coeffToGlobalSections` for the chart denominator: the coefficient `r`, as a function on
-`D₊(∏_{i ∈ s} Tᵢ)`, is the image of `r` in the degree-zero localization there. -/
+/-- The section over `D₊(∏_{i ∈ s} Tᵢ)` given by `r : R` is the image of `r` in the part of degree
+zero of the localization. -/
 theorem coeffToChartSections_apply (r : R) :
     coeffToChartSections R n s r
       = ProjectiveSpectrum.Proj.awayToSection _ (chartDenom R n s)
@@ -146,9 +109,8 @@ theorem coeffToChartSections_apply (r : R) :
 
 /-! ### The two scalar actions on the sections over a chart -/
 
-/-- **The sections of `𝒪` act on the sections of `𝒪(d)`.** The action of the ring
-`Γ(D₊(∏_{i ∈ s} Tᵢ), 𝒪)` on the sections of the twisting sheaf over that standard open; it is the
-pointwise action of `AlgebraicGeometry.ProjectiveSpectrum.Proj.modulePresheafModule`. -/
+/-- The sections of `𝒪(d)` over `D₊(∏_{i ∈ s} Tᵢ)` are a module over those of the structure sheaf.
+-/
 instance chartSheafSectionsModule :
     Module ((ProjectiveSpectrum.Proj.structureSheaf
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)).obj.obj
@@ -159,8 +121,8 @@ instance chartSheafSectionsModule :
 
 /-! ### `R`-linearity of the monomial model -/
 
-/-- The image of a coefficient in the degree-zero localization acts on the localization
-`P[1/∏_{i ∈ s} Tᵢ]` as the coefficient itself: it is the fraction `C r / 1`. -/
+/-- The image of `r : R` in the part of degree zero of the localization acts on the localization as
+`r`. -/
 theorem val_algebraMap_smul (r : R)
     (z : LocalizedModule.Away (chartDenom R n s) (MvPolynomial (Fin (n + 1)) R)) :
     (algebraMap R (HomogeneousLocalization.Away
@@ -169,10 +131,8 @@ theorem val_algebraMap_smul (r : R)
   rw [HomogeneousLocalization.val_algebraMap]
   exact IsScalarTower.algebraMap_smul _ r z
 
-/-- The fraction representing a section is linear over the degree-zero localization: the
-comparison `DCAG.ProjectiveSpace.Cohomology.chartSectionsAddEquiv` is the underlying map of
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv`, which is
-`P₍∏_{i ∈ s} Tᵢ₎`-linear. -/
+/-- The isomorphism from the sections of `𝒪(d)` to the part of degree `d` of the localization is
+linear over the part of degree zero. -/
 theorem coe_chartSectionsAddEquiv_smul (hs : s.Nonempty)
     (c : HomogeneousLocalization.Away
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) (chartDenom R n s))
@@ -187,8 +147,8 @@ theorem coe_chartSectionsAddEquiv_smul (hs : s.Nonempty)
       (twistGrading (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) d)
       (chartDenom_mem_homogeneousSubmodule n s) (Finset.card_pos.2 hs)) c x)
 
-/-- **The graded-piece model is `R`-linear.** A coefficient `r`, acting through the degree-zero
-localization, becomes the `R`-action on the degree-`d` part of `P[1/∏_{i ∈ s} Tᵢ]`. -/
+/-- The isomorphism from the sections of `𝒪(d)` to the part of degree `d` of the localization is
+`R`-linear. -/
 theorem chartSectionsAddEquiv_algebraMap_smul (hs : s.Nonempty) (r : R)
     (x : chartSheafSections R n d s) :
     chartSectionsAddEquiv R n d s hs
@@ -200,8 +160,8 @@ theorem chartSectionsAddEquiv_algebraMap_smul (hs : s.Nonempty) (r : R)
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) (chartDenom R n s)) r) x).trans
     (val_algebraMap_smul R n s r _))
 
-/-- **The monomial model is `R`-linear**, with the scalars taken in the degree-zero
-localization. -/
+/-- The isomorphism from the sections of `𝒪(d)` to the free module on the exponents is `R`-linear,
+for the action of `R` through the part of degree zero of the localization. -/
 theorem chartSectionsAddEquivTwistChart_algebraMap_smul (hs : s.Nonempty) (r : R)
     (x : chartSheafSections R n d s) :
     chartSectionsAddEquivTwistChart R n d s hs
@@ -211,11 +171,8 @@ theorem chartSectionsAddEquivTwistChart_algebraMap_smul (hs : s.Nonempty) (r : R
   (congrArg (fun w : twistSections R n d s => (twistChartEquivTwistSections R n d s).symm w)
     (chartSectionsAddEquiv_algebraMap_smul R n d s hs r x)).trans (map_smul _ r _)
 
-/-- **The monomial model of the sections of `𝒪(d)` is linear over the coefficients.** Let `g r`
-be the restriction to `D₊(∏_{i ∈ s} Tᵢ)` of the global section of `𝒪_{ℙⁿ_R}` that `r : R` pulls
-back to along the structure morphism. Through the identification of the sections of `𝒪(d)` with
-the monomial chart, multiplication by `g r` is multiplication by `r` on the Laurent
-coefficients. -/
+/-- The isomorphism from the sections of `𝒪(d)` to the free module on the exponents is `R`-linear,
+for the action of `R` through the sections of the structure sheaf. -/
 theorem chartSectionsAddEquivTwistChart_smul (R : Type u) [CommRing R] (n : ℕ) (d : ℤ)
     (s : Finset (Fin (n + 1))) (hs : s.Nonempty) (r : R) (x : chartSheafSections R n d s) :
     chartSectionsAddEquivTwistChart R n d s hs (coeffToChartSections R n s r • x)

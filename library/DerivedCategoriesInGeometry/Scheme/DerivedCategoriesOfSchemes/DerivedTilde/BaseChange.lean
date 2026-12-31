@@ -266,9 +266,9 @@ instance instCommShiftDerivedGlobalSectionsBaseChange :
 theorem isIso_derivedGlobalSectionsBaseChange_app (E : DerivedCategory (Spec R).Modules)
     (hE : ∀ n, ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj E).IsQuasicoherent) :
     IsIso ((derivedGlobalSectionsBaseChange a).app E) := by
-  have h1 := StandardModel.isIso_derivedTildeGlobalSectionsAdjunction_unit R'
+  have h1 := isIso_derivedTildeGlobalSectionsAdjunction_unit R'
   have h2 : IsIso ((derivedTildeGlobalSectionsAdjunction R).val.counit.app E) :=
-    StandardModel.isIso_derivedTildeGlobalSectionsAdjunction_counit_app R ⟨E, hE⟩
+    isIso_derivedTildeGlobalSectionsAdjunction_counit_app R ⟨E, hE⟩
   have h3 : (derivedGlobalSectionsBaseChange a).app E =
       (tildeSectionsAdjunction R').unit.app _ ≫
         (derivedGlobalSectionsOver (𝟙 (Spec R'))).map ((extensionTildeHom a).app _ ≫

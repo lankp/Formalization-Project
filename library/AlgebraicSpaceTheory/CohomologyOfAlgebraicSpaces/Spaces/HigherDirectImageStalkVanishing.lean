@@ -2,69 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/HigherDirectImageStalkVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.ProperFlatBaseChange
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FormalFunctionsGeometricStalk
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.ProperPullbackSquare
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ElementaryDistinguishedSquareTop
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FormalFunctionsGeometricStalkLimit
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.VanishingAboveTheDimensionInduction
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.DimensionOnePointBaseChange
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.VanishingAboveTheDimensionQcqs
-import Preliminaries.MoreOnAlgebra.FinitePresentation.Transport
-import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentStalkLocalProperties
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DimensionZeroOverFieldSpecialization
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeTfae
-import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.QcqsCriterion
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ModulePullbackSupportEquality
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SeparationAxioms
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenImmersionModulePushforward
+public import SchemeTheory.EtaleCohomology.EtaleZariskiCohomology
+public import SchemeTheory.EtaleCohomology.HenselianRings.StrictHenselizationComponentLift
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperHigherDirectImageCoherent
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactEtaleLocalTarget
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedVariants
+import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.RelativeLimitApproximation
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.VanishingAboveTheDimensionQcqs
 
 /-!
-# Vanishing of stalks of higher direct images above the dimension of the fibre
+# Stalks of higher direct images above the dimension of the fibre
 
-Let `f : X ⟶ Y` be a proper morphism of algebraic spaces over a scheme `S` with `Y` locally
-Noetherian, let `ȳ` be a geometric point of `Y` and let `ℱ` be a coherent `𝒪_X`-module.  If the
-geometric fibre `X_ȳ` has dimension at most `d`, then `(Rᵖ f_* ℱ)_ȳ = 0` for `p > d`
-(Stacks 0A4T); if `X_ȳ` has discrete underlying topological space, then `(Rᵖ f_* ℱ)_ȳ = 0` for
-`p > 0` (Stacks 0A4S).
-
-The proof is the source's.  By the theorem on formal functions at a geometric point
-(Stacks 08B1), the completion of `(Rᵖ f_* ℱ)_ȳ` is the limit of the cohomology groups
-`Hᵖ(X_n, ℱ_n)` on the infinitesimal neighbourhoods `X_n = Spec(𝒪_{Y,ȳ}/𝔪ⁿ) ×_Y X`.  Each `X_n`
-is a quasi-compact quasi-separated algebraic space, proper over the one-point affine scheme
-`Spec(𝒪_{Y,ȳ}/𝔪ⁿ)`, and its dimension is that of `X_ȳ`, so its cohomology vanishes above `d` by
-Stacks 0A4R.  Since `(Rᵖ f_* ℱ)_ȳ` is a finite module over the Noetherian local ring
-`𝒪_{Y,ȳ}` (Stacks 08AR), the vanishing of its completion forces its vanishing.
-
-## Main results
-
-* `AlgebraicGeometry.Space.subsingleton_moduleHigherPushforwardGeometricStalk_of_dimension_le`:
-  Stacks 0A4T, `(Rᵖ f_* ℱ)_ȳ = 0` for `p > d` when `dim X_ȳ ≤ d`.
-* `AlgebraicGeometry.Space.isZero_rightDerived_globalSectionsFunctor_of_isPullback_of_subsingleton`:
-  the cohomology of a quasi-coherent module on the base change of a proper morphism to a
-  one-point affine scheme vanishes above the dimension of the fibre over any field-valued point
-  with the same image.
-* `AlgebraicGeometry.Space.exists_pointsMap_idealQuotientSpec_eq_class`: the point of
-  `Spec (𝒪_{Y, ȳ} / J)` maps to the point of `Y` under `ȳ`, for `J` in the maximal ideal.
-* `AlgebraicGeometry.Space.subsingleton_geometricInfinitesimalNeighbourhoodCohomology`:
-  `Hᵖ(X_n, ℱ_n) = 0` for `p > d` when `dim X_ȳ ≤ d`.
-
-## Implementation notes
-
-The vanishing of a module is stated as `Subsingleton` of its carrier.  The dimension of the
-fibre is bounded rather than prescribed, `d` ranging over `WithBot ℕ∞`; this contains the
-source's statement, for which `dim X_ȳ = d`.
+Let `f : X ⟶ Y` be a proper morphism to a locally Noetherian algebraic space and `ℱ` a coherent
+module. If the geometric fibre of `f` at `ȳ` has dimension at most `d`, then `(Rᵖ f_* ℱ)_ȳ = 0` for
+`p > d`: by the theorem on formal functions the completion of this finite module is the limit of the
+cohomology of the infinitesimal neighbourhoods of the fibre, which vanishes.
 
 ## References
 
-* [Stacks Project, Tag 0A4S](https://stacks.math.columbia.edu/tag/0A4S)
 * [Stacks Project, Tag 0A4T](https://stacks.math.columbia.edu/tag/0A4T)
-* [Stacks Project, Tag 0A4R](https://stacks.math.columbia.edu/tag/0A4R)
-* [Stacks Project, Tag 08B1](https://stacks.math.columbia.edu/tag/08B1)
 -/
 
 @[expose] public section
@@ -81,10 +46,8 @@ namespace DCAG.AdicTowerComparison
 
 open DCAG.IntertwinedFiltration
 
-/-- **A finite module whose completion is a limit of zero modules is zero.**  If the maps
-`ρ n : M ⟶ Q n` assemble into an isomorphism `M ^∧_I ≅ lim_n Q n` and every `Q n` is zero, then
-`M` is zero, provided `M` is finite over a Noetherian ring `A` and `I` lies in the Jacobson
-radical of `A`: by the Krull intersection theorem `M` embeds in its `I`-adic completion. -/
+/-- Let `A` be Noetherian, `M` finite and `I` in the Jacobson radical. If the completion of `M` is
+the limit of zero modules, then `M` is zero. -/
 theorem CompletionIsoLimitOfQuotients.subsingleton {A : Type*} [CommRing A] [IsNoetherianRing A]
     {M : Type*} [AddCommGroup M] [Module A M] [Module.Finite A M] {I : Ideal A}
     (hI : I ≤ (⊥ : Ideal A).jacobson)
@@ -94,30 +57,29 @@ theorem CompletionIsoLimitOfQuotients.subsingleton {A : Type*} [CommRing A] [IsN
     Subsingleton M := by
   obtain ⟨e, -⟩ := h
   have : Subsingleton (towerLimit Q U) :=
-    ⟨fun a b => Subtype.ext (funext fun n => Subsingleton.elim _ _)⟩
+    ⟨fun a b ↦ Subtype.ext (funext fun n ↦ Subsingleton.elim _ _)⟩
   have : Subsingleton (AdicCompletion I M) := e.toEquiv.subsingleton
   have := IsHausdorff.of_le_jacobson I M hI
   exact (AdicCompletion.of_injective I M).subsingleton
 
 end DCAG.AdicTowerComparison
 
-/-- **A quotient of a local ring by an ideal whose radical is the maximal ideal has at most one
-prime ideal**: every prime of `R ⧸ J` pulls back to a prime of `R` containing `J`, hence
-containing its radical `𝔪`, hence equal to `𝔪`. -/
+/-- The quotient of a local ring by an ideal with radical the maximal ideal has at most one prime
+ideal. -/
 theorem IsLocalRing.subsingleton_primeSpectrum_quotient {R : Type*} [CommRing R] [IsLocalRing R]
     {J : Ideal R} (hJ : IsLocalRing.maximalIdeal R ≤ J.radical) :
     Subsingleton (PrimeSpectrum (R ⧸ J)) := by
   have key : ∀ P : PrimeSpectrum (R ⧸ J),
-      PrimeSpectrum.comap (Ideal.Quotient.mk J) P = IsLocalRing.closedPoint R := fun P => by
+      PrimeSpectrum.comap (Ideal.Quotient.mk J) P = IsLocalRing.closedPoint R := fun P ↦ by
     ext1
     refine ((IsLocalRing.maximalIdeal.isMaximal R).eq_of_le
       (PrimeSpectrum.comap (Ideal.Quotient.mk J) P).isPrime.ne_top ?_).symm
     refine hJ.trans ((Ideal.IsPrime.radical_le_iff
-      (PrimeSpectrum.comap (Ideal.Quotient.mk J) P).isPrime).2 fun a ha => ?_)
+      (PrimeSpectrum.comap (Ideal.Quotient.mk J) P).isPrime).2 fun a ha ↦ ?_)
     change Ideal.Quotient.mk J a ∈ P.asIdeal
     rw [Ideal.Quotient.eq_zero_iff_mem.2 ha]
     exact P.asIdeal.zero_mem
-  exact ⟨fun P Q => PrimeSpectrum.comap_injective_of_surjective _ Ideal.Quotient.mk_surjective
+  exact ⟨fun P Q ↦ PrimeSpectrum.comap_injective_of_surjective _ Ideal.Quotient.mk_surjective
     ((key P).trans (key Q).symm)⟩
 
 namespace AlgebraicGeometry.Space
@@ -127,18 +89,9 @@ attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modu
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 open DCAG.Cohomology.SiteModules in
-/-- **The cohomology of the infinitesimal neighbourhoods of a fibre vanishes above its
-dimension.**  Let `f : X ⟶ Y` be a proper morphism of algebraic spaces, `c : T ⟶ Y` a morphism
-from an affine scheme `T` with at most one point `t`, and `X'` the base change of `f` along `c`.
-If a field-valued point `p` of `Y` has the image of `t` as its image and the fibre of `f` over
-`p` has dimension at most `d`, then every quasi-coherent module on `X'` has vanishing cohomology
-in degrees above `d`.
-
-This applies to `T = Spec(𝒪_{Y,ȳ}/𝔪ⁿ)`, where `X'` is the `n`-th infinitesimal neighbourhood of
-the geometric fibre `X_ȳ`: `X'` is proper over the affine `T`, hence quasi-compact and
-quasi-separated, it has the dimension of the fibre by
-`AlgebraicGeometry.Space.dimension_pullback_eq_of_subsingleton`, and Stacks 0A4R, part (1),
-applies. -/
+/-- Let `f : X ⟶ Y` be proper and `X'` its base change to an affine scheme with at most one point,
+over the point `p` of `Y`. If the fibre of `f` over `p` has dimension at most `d`, then the
+cohomology of a quasi-coherent module on `X'` vanishes in degrees above `d`. -/
 theorem isZero_rightDerived_globalSectionsFunctor_of_isPullback_of_subsingleton
     {X Y X' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
     {T : BigFppfOver B S hS} (hTa : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
@@ -157,10 +110,10 @@ theorem isZero_rightDerived_globalSectionsFunctor_of_isPullback_of_subsingleton
   have hqc : IsQuasiCompactSpace B S hS X'.1 :=
     isQuasiCompactSpace_source_of_isQuasiCompact B S hS hTalg
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS T hTa) hf'.2.1.2
-  have hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X'.1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X'.2
+  have hqs : IsAbsolutelyQuasiSeparated B S hS X'.1 :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS X'.2
       (isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj T)
-        B.contains_terminal ⟨T, inferInstance, ⟨Functor.RepresentableBy.yoneda T⟩⟩)
+        ⟨T, inferInstance, ⟨Functor.RepresentableBy.yoneda T⟩⟩)
       (isQuasiSeparated_of_isSeparated B S hS hf'.1)
   have hdim : dimension B S hS X'.1 X'.2 ≤ d := by
     rwa [dimension_eq_of_iso B S hS X'.2
@@ -169,11 +122,8 @@ theorem isZero_rightDerived_globalSectionsFunctor_of_isPullback_of_subsingleton
   exact isZero_rightDerived_globalSectionsFunctor_of_dimension_le B S hS X' hqc hqs d hdim G hG
     q hq
 
-/-- **The stalks of the higher direct images along a proper morphism are finite.**  Let
-`f : X ⟶ Y` be a proper morphism of algebraic spaces with `Y` locally Noetherian and `ℱ` a
-coherent `𝒪_X`-module.  Then `(Rᵖ f_* ℱ)_ȳ` is a finite module over the étale local ring
-`𝒪_{Y,ȳ}` at every geometric point `ȳ`: `Rᵖ f_* ℱ` is coherent by Stacks 08AR, and the stalk of a
-quasi-coherent module of finite type is finite. -/
+/-- Let `f : X ⟶ Y` be proper, `Y` locally Noetherian and `ℱ` coherent. Then `(Rᵖ f_* ℱ)_ȳ` is a
+finite `𝒪_{Y, ȳ}`-module. -/
 theorem module_finite_moduleHigherPushforwardGeometricStalk {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
     (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
@@ -194,24 +144,23 @@ open IsLocalRing
 variable {B S hS} {X Y : AlgebraicSpaces B S hS} (y : GeometricPoint B S hS Y.1)
   (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
 
-/-- The evaluation `Γ(Spec 𝒪_{Y, ȳ}, 𝒪) ⟶ κ(ȳ)` at the closed point. -/
+/-- The evaluation of functions on `Spec 𝒪_{Y, ȳ}` at the closed point, with values in `κ(ȳ)`. -/
 noncomputable abbrev etaleLocalRingSpecFunctionsEval :
     Γ((BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤) →+*
       y.val.carrier :=
   (etaleLocalRingModelEval Y y).comp (Scheme.ΓSpecIso (.of (etaleLocalRingModel Y y))).hom.hom
 
-/-- The evaluation `Γ(Spec 𝒪_{Y, ȳ}, 𝒪) ⟶ κ(ȳ)` at the closed point vanishes on the maximal
-ideal. -/
+/-- The evaluation at the closed point vanishes on the maximal ideal. -/
 theorem etaleLocalRingSpecFunctionsEval_eq_zero
     {a : Γ((BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤)}
     (ha : a ∈ maximalIdeal _) : etaleLocalRingSpecFunctionsEval y hY a = 0 := by
-  refine etaleLocalRingModelEval_eq_zero Y y ((mem_maximalIdeal _).2 fun hu => ?_)
+  refine etaleLocalRingModelEval_eq_zero Y y ((mem_maximalIdeal _).2 fun hu ↦ ?_)
   refine (mem_maximalIdeal _).1 ha ?_
   exact (MulEquiv.isUnit_map (Scheme.ΓSpecIso
     (.of (etaleLocalRingModel Y y))).commRingCatIsoToRingEquiv.toMulEquiv).1 hu
 
-/-- A field-valued point is the image of a field-valued point with the same field whose section
-is carried to its section. -/
+/-- If `α` takes `v` to the value of a field-valued point `p`, then `p` is the image under `α` of
+the field-valued point with value `v`. -/
 theorem FieldValuedPoint.map_mk_eq {G F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (α : G ⟶ F)
     (p : FieldValuedPoint B S hS F)
     (v : G.obj (Opposite.op (Over.mk (⟨p.toBase⟩ : B.obj p.contained ⟶ B.obj hS))))
@@ -221,11 +170,38 @@ theorem FieldValuedPoint.map_mk_eq {G F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   obtain ⟨K, h, b, w⟩ := p
   exact congrArg (FieldValuedPoint.mk (B := B) (S := S) (hS := hS) (F := F) K h b) hv
 
-/-- **The closed points of the infinitesimal neighbourhoods lie over `ȳ`.**  For an ideal `J` of
-`R = Γ(Spec 𝒪_{Y, ȳ}, 𝒪)` contained in the maximal ideal, the morphism
-`Spec (R / J) ⟶ Spec R ⟶ U₀ ⟶ Y` carries a point of `Spec (R / J)` to the point of `Y` under `ȳ`:
-the evaluation `R ⟶ κ(ȳ)` at the closed point factors through `R / J`, and the resulting
-`Spec κ(ȳ) ⟶ Spec (R / J) ⟶ U₀` is the lift of `ȳ` to the chosen neighbourhood `U₀`. -/
+/-- Let `R` be the ring of functions on `Spec 𝒪_{Y, ȳ}` and `J` an ideal in its maximal ideal. The
+morphism `Spec κ(ȳ) ⟶ Spec (R / J) ⟶ Spec R` is the closed geometric point. -/
+private theorem specMap_lift_comp_idealQuotientSpecMap
+    (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤))
+    (hJ : J ≤ maximalIdeal _) :
+    (show Spec (.of y.val.carrier) ⟶
+        (BigFppfOver.toScheme B S hS).obj (idealQuotientSpecObject B S hS J) from
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.lift J (etaleLocalRingSpecFunctionsEval y hY)
+        fun _ ha ↦ etaleLocalRingSpecFunctionsEval_eq_zero y hY (hJ ha)))) ≫
+      (BigFppfOver.toScheme B S hS).map (idealQuotientSpecMap B S hS J) =
+      etaleLocalRingSpecGeometricPoint Y y := by
+  let ψ : (_ ⧸ J) →+* y.val.carrier := Ideal.Quotient.lift J (etaleLocalRingSpecFunctionsEval y hY)
+    fun a ha ↦ etaleLocalRingSpecFunctionsEval_eq_zero y hY (hJ ha)
+  have : IsAffine (Spec (.of (etaleLocalRingModel Y y))) := inferInstance
+  refine ext_of_isAffine ?_
+  ext b
+  rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, idealQuotientSpecMap_appTop]
+  have h1 := ConcreteCategory.congr_hom
+    (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom ψ)) (Ideal.Quotient.mk J b)
+  have h2 := ConcreteCategory.congr_hom
+    (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom (etaleLocalRingModelEval Y y)))
+    ((Scheme.ΓSpecIso (.of (etaleLocalRingModel Y y))).hom
+      (show Γ(Spec (.of (etaleLocalRingModel Y y)), ⊤) from b))
+  rw [CommRingCat.comp_apply, CommRingCat.comp_apply, Iso.hom_inv_id_apply] at h2
+  rw [CommRingCat.comp_apply, CommRingCat.comp_apply] at h1
+  change (Spec.map (CommRingCat.ofHom ψ)).appTop _ =
+    (Spec.map (CommRingCat.ofHom (etaleLocalRingModelEval Y y))).appTop b
+  rw [← h1, ← h2]
+  rfl
+
+/-- Let `R` be the ring of functions on `Spec 𝒪_{Y, ȳ}` and `J` an ideal in its maximal ideal. Some
+point of `Spec (R / J)` maps to the point of `Y` under `ȳ`. -/
 theorem exists_pointsMap_idealQuotientSpec_eq_class
     (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤))
     (hJ : J ≤ maximalIdeal _) :
@@ -236,28 +212,13 @@ theorem exists_pointsMap_idealQuotientSpec_eq_class
         y.val.class B S hS Y.1 := by
   let U₀ := affineEtaleNeighborhood Y y
   let ψ : (_ ⧸ J) →+* y.val.carrier := Ideal.Quotient.lift J (etaleLocalRingSpecFunctionsEval y hY)
-    fun a ha => etaleLocalRingSpecFunctionsEval_eq_zero y hY (hJ ha)
+    fun a ha ↦ etaleLocalRingSpecFunctionsEval_eq_zero y hY (hJ ha)
   let g : Spec (.of y.val.carrier) ⟶
       (BigFppfOver.toScheme B S hS).obj (idealQuotientSpecObject B S hS J) :=
     Spec.map (CommRingCat.ofHom ψ)
   have hgq : g ≫ (BigFppfOver.toScheme B S hS).map (idealQuotientSpecMap B S hS J) =
-      etaleLocalRingSpecGeometricPoint Y y := by
-    have : IsAffine (Spec (.of (etaleLocalRingModel Y y))) := inferInstance
-    refine ext_of_isAffine ?_
-    ext b
-    rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, idealQuotientSpecMap_appTop]
-    have h1 := ConcreteCategory.congr_hom
-      (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom ψ)) (Ideal.Quotient.mk J b)
-    have h2 := ConcreteCategory.congr_hom
-      (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom (etaleLocalRingModelEval Y y)))
-      ((Scheme.ΓSpecIso (.of (etaleLocalRingModel Y y))).hom
-        (show Γ(Spec (.of (etaleLocalRingModel Y y)), ⊤) from b))
-    rw [CommRingCat.comp_apply, CommRingCat.comp_apply, Iso.hom_inv_id_apply] at h2
-    rw [CommRingCat.comp_apply, CommRingCat.comp_apply] at h1
-    change (Spec.map (CommRingCat.ofHom ψ)).appTop _ =
-      (Spec.map (CommRingCat.ofHom (etaleLocalRingModelEval Y y))).appTop b
-    rw [← h1, ← h2]
-    rfl
+      etaleLocalRingSpecGeometricPoint Y y :=
+    specMap_lift_comp_idealQuotientSpecMap y hY J hJ
   have hj : (BigFppfOver.toScheme B S hS).map (etaleLocalRingSpecToChart (y := y) hY) =
       etaleLocalRingSpecToChartScheme Y y := rfl
   have hg : (g ≫ (BigFppfOver.toScheme B S hS).map (idealQuotientSpecMap B S hS J)) ≫
@@ -274,7 +235,7 @@ theorem exists_pointsMap_idealQuotientSpec_eq_class
   have e3 : (BigFppfOver.toScheme B S hS).map U₀.point ≫
       ((SmallEtale.toOver B S hS Y.1).obj U₀.chart).hom.hom =
       (y.val.siteObject B S hS Y.1).hom.hom :=
-    congrArg (fun k => k.hom) (Over.w U₀.point)
+    congrArg (fun k ↦ k.hom) (Over.w U₀.point)
   let τ : y.val.siteObject B S hS Y.1 ⟶ idealQuotientSpecObject B S hS J :=
     Over.homMk (ObjectProperty.homMk g) (ObjectProperty.hom_ext _ (by
       change g ≫ (idealQuotientSpecObject B S hS J).hom.hom = _
@@ -300,8 +261,7 @@ theorem exists_pointsMap_idealQuotientSpec_eq_class
         schemeSpaceMap (etaleLocalRingSpecToChart (y := y) hY) ≫
         chartToSpace B S hS Y (affineEtaleNeighborhood Y y).chart).hom y.val τ hv)⟩
 
-/-- `Spec (R / J)` has at most one point when the radical of `J` is the maximal ideal of
-`R = Γ(Spec 𝒪_{Y, ȳ}, 𝒪)`. -/
+/-- If the radical of `J` is the maximal ideal of `R`, then `Spec (R / J)` has at most one point. -/
 theorem subsingleton_idealQuotientSpecObject
     (J : Ideal Γ((BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤))
     (hJ : maximalIdeal _ ≤ J.radical) :
@@ -310,12 +270,8 @@ theorem subsingleton_idealQuotientSpecObject
 
 variable (f : X ⟶ Y)
 
-/-- **The cohomology of the infinitesimal neighbourhoods `X_n` vanishes above the dimension of
-the geometric fibre**: `H ᵖ (X_n, F_n) = 0` for `p > d` if `dim X_ȳ ≤ d`.  For `n = 0` the
-neighbourhood is empty (its cohomology is killed by `𝔪 ⁰ = R`); for `n > 0`, `Spec (R / 𝔪 ⁿ)`
-is a one-point affine scheme whose point lies over `ȳ`, and
-`AlgebraicGeometry.Space.isZero_rightDerived_globalSectionsFunctor_of_isPullback_of_subsingleton`
-applies. -/
+/-- If the geometric fibre has dimension at most `d`, then `H ᵖ (X_n, F_n) = 0` for `p > d` and all
+`n`. -/
 theorem subsingleton_geometricInfinitesimalNeighbourhoodCohomology (hf : IsProper B S hS f.hom)
     (d : WithBot ℕ∞)
     (hd : dimension B S hS (pullback (yonedaEquiv.symm y.val.value) f.hom)
@@ -326,13 +282,13 @@ theorem subsingleton_geometricInfinitesimalNeighbourhoodCohomology (hf : IsPrope
   rcases n with _ | n
   · have h0 := geometricInfinitesimalNeighbourhoodCohomology_smul_eq_zero f y hY F hF p 0 1
       (by simp)
-    exact ⟨fun a b => by simpa using (h0 a).trans (h0 b).symm⟩
+    exact ⟨fun a b ↦ by simpa using (h0 a).trans (h0 b).symm⟩
   · let J := maximalIdeal Γ((BigFppfOver.toScheme B S hS).obj
       (etaleLocalRingSpecObject (y := y) hY), ⊤) ^ (n + 1)
     obtain ⟨t, ht⟩ := exists_pointsMap_idealQuotientSpec_eq_class y hY J
       (Ideal.pow_le_self n.succ_ne_zero)
     have hT := subsingleton_idealQuotientSpecObject y hY J
-      fun a ha => ⟨n + 1, Ideal.pow_mem_pow ha _⟩
+      fun a ha ↦ ⟨n + 1, Ideal.pow_mem_pow ha _⟩
     have hG : (geometricInfinitesimalNeighbourhoodModule f y hY F (n + 1)).IsQuasicoherentOnSite :=
       isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ _
         (isQuasicoherentOnSite_geometricBaseChangeModule y hY F hF)
@@ -348,17 +304,8 @@ end InfinitesimalNeighbourhood
 
 /-! ### Vanishing of the stalks -/
 
-/-- **Stacks 0A4T: stalks of higher direct images vanish above the dimension of the fibre.**
-Let `f : X ⟶ Y` be a proper morphism of algebraic spaces over `S` with `Y` locally Noetherian,
-let `ȳ` be a geometric point of `Y` such that the geometric fibre `X_ȳ = Spec κ(ȳ) ×_Y X` has
-dimension at most `d`, and let `ℱ` be a coherent `𝒪_X`-module.  Then `(Rᵖ f_* ℱ)_ȳ = 0` for every
-`p > d`.
-
-By the theorem on formal functions at `ȳ` (Stacks 08B1) the completion of the finite module
-`(Rᵖ f_* ℱ)_ȳ` over the Noetherian local ring `𝒪_{Y, ȳ}` is `lim_n Hᵖ(X_n, ℱ_n)`, and each term
-vanishes by
-`AlgebraicGeometry.Space.subsingleton_geometricInfinitesimalNeighbourhoodCohomology`; a finite
-module over a Noetherian local ring embeds in its completion. -/
+/-- Let `f : X ⟶ Y` be proper, `Y` locally Noetherian and `ℱ` coherent. If the geometric fibre of
+`f` at `ȳ` has dimension at most `d`, then `(Rᵖ f_* ℱ)_ȳ = 0` for `p > d`. -/
 @[stacks 0A4T]
 theorem subsingleton_moduleHigherPushforwardGeometricStalk_of_dimension_le
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
@@ -377,7 +324,8 @@ theorem subsingleton_moduleHigherPushforwardGeometricStalk_of_dimension_le
       Γ((BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤)
       ((ModuleCat.restrictScalars (etaleLocalRingSpecFunctionsEquiv y hY).toRingHom).obj
         (geometricModuleStalk B S hS Y y (moduleHigherPushforward B S hS f F p))) :=
-    finite_restrict (M := geometricModuleStalk B S hS Y y (moduleHigherPushforward B S hS f F p)) _
+    Module.Finite.compHom_of_surjective
+      (M := geometricModuleStalk B S hS Y y (moduleHigherPushforward B S hS f F p)) _
       (etaleLocalRingSpecFunctionsEquiv y hY).surjective
   have h := (completionIsoLimitOfQuotients_geometricStalk f y hY hf F hF p).subsingleton
     (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge
@@ -386,5 +334,3 @@ theorem subsingleton_moduleHigherPushforwardGeometricStalk_of_dimension_le
   exact h
 
 end AlgebraicGeometry.Space
-
-end

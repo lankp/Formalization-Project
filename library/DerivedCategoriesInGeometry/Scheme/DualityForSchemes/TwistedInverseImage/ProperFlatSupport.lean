@@ -2,30 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImage/ProperFlatSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.RightAdjointDirectSumsFlat
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.OpenBaseChangeComparison
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.RestrictionSupport
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SupportedCompactGeneration
-public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.RelativeBoundedComplex
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
 
 /-!
-# Supports and restriction to opens for the twisted inverse image of a proper flat morphism
+# Unbounded objects and the twisted inverse image of a proper flat morphism
 
-Let `Y` be quasi-compact and quasi-separated and `f : X ⟶ Y` proper, flat and of finite
-presentation, with `a` the right adjoint of `Rf_*` on `D_QCoh`. Then `a` commutes with direct
-sums ([Stacks, Tag 0E4I]), so by [Stacks, Tag 0A9N] the map of [Stacks, Tag 0A9L] is invertible on
-all of `D_QCoh(𝒪_Y)` and not only on `D^+_QCoh(𝒪_Y)` ([Stacks, Tag 0A9P]), and `a` preserves
-supports: [Stacks, Tag 0E4J].
+Let `Y` be quasi-compact and quasi-separated, `f : X ⟶ Y` proper, flat and of finite presentation,
+and `j : V ⟶ Y` a quasi-compact open immersion with base change `j' : U ⟶ X`.  The map
+`(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on all of `D_QCoh(𝒪_Y)`
+([Stacks, Tag 0E4J], part (2)), and so is the base change map `L(j')^* ∘ a ⟶ a' ∘ Lj^*` of
+[Stacks, Tag 0AA6].
+
+## Main results
+
+* `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_app_of_flat_of_unbounded`: the first map is
+  invertible.
+* `DCAG.Duality.isIso_rightAdjointBaseChange_app_of_isOpenImmersion_of_flat`: the second map is
+  invertible.
+
+## References
+
+* [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
+* [Stacks Project, Tag 0AA6](https://stacks.math.columbia.edu/tag/0AA6)
+* [Stacks Project, Tag 0E4J](https://stacks.math.columbia.edu/tag/0E4J)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -42,11 +50,11 @@ variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j :
   [IsOpenImmersion j] [CompactSpace Y] [QuasiSeparatedSpace Y] [IsProper f] [Flat f]
   [LocallyOfFinitePresentation f] [AlgebraicGeometry.QuasiCompact j]
 
-/-- Let `Y` be a quasi-compact and quasi-separated scheme, `f : X ⟶ Y` proper, flat and of finite
-presentation, and `j : V ⟶ Y` the inclusion of a quasi-compact open, with base change
-`j' : U ⟶ X`. The map `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is an isomorphism at every
-`K ∈ D_QCoh(𝒪_Y)`. -/
-@[stacks 0E4J "(2)"]
+/-- **[Stacks, Tag 0E4J], part (2).**  Let `Y` be quasi-compact and quasi-separated, `f : X ⟶ Y`
+proper, flat and of finite presentation, and `j : V ⟶ Y` a quasi-compact open immersion with base
+change `j' : U ⟶ X`.  The map `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on
+`D_QCoh(𝒪_Y)`. -/
+@[stacks 0E4J "part (2)"]
 theorem isIso_twistedInverseImageRestrictionMap_app_of_flat_of_unbounded
     (sq : IsPullback j' f' f j) (K : quasiCoherentDerivedCategory Y) :
     haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance
@@ -70,14 +78,14 @@ theorem isIso_twistedInverseImageRestrictionMap_app_of_flat_of_unbounded
   have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated f
   have : QuasiSeparatedSpace V := j.isOpenEmbedding.quasiSeparatedSpace
   have : QuasiSeparatedSpace U := j'.isOpenEmbedding.quasiSeparatedSpace
-  exact (twistedInverseImageRestrictionMap_isIso_iff j' f' f j sq).2.2
-    (fun J => preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward_of_flat f
+  exact (isIso_twistedInverseImageRestrictionMap_iff j' f' f j sq).2.2
+    (fun J ↦ preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward_of_flat f
       (twistedInverseImageAdjunction f _) J)
-    (fun K hK => isIso_twistedInverseImageRestrictionMap_app_of_flat j' f' f j sq K hK) K
+    (fun K hK ↦ isIso_twistedInverseImageRestrictionMap_app_of_flat j' f' f j sq K hK) K
 
-/-- **The base change map `α : L(j')^* ∘ a ⟶ a' ∘ Lj^*` of [Stacks, Tag 0AA6] along a
-quasi-compact open immersion is invertible at every `K`** for `f` proper, flat and of finite
-presentation over a quasi-compact quasi-separated base. -/
+/-- **The base change map `L(j')^* ∘ a ⟶ a' ∘ Lj^*` of [Stacks, Tag 0AA6] along a quasi-compact open
+immersion is invertible on `D_QCoh(𝒪_Y)`** for `f` proper, flat and of finite presentation and `Y`
+quasi-compact and quasi-separated. -/
 theorem isIso_rightAdjointBaseChange_app_of_isOpenImmersion_of_flat (sq : IsPullback j' f' f j)
     (K : quasiCoherentDerivedCategory Y) :
     haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance

@@ -2,33 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/AffinePointwiseTildeStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.StalkComplexCriterion
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.ModulesStalkTensor
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePointwiseModelChange
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
+public import Preliminaries.CohomologyOfSheaves.BaseChange.DerivedStalk
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
+public import Preliminaries.MoreOnAlgebra.BaseChange.TorIndependence.PushoutBaseChange
+public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidal
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorScalarEquivalence
 
 /-!
-# The stalk of an associated complex as a base change
+# The stalk of an associated complex
 
-For a complex `M` of `R`-modules and a point `y` of `Spec R`, the germs at `y` of the global
-sections `M^p ⟶ Γ(M̃^p) ⟶ (M̃^p)_y` form a map of complexes which is a localization at the prime of
-`y` in every degree; hence the stalk complex of `M̃` at `y` is `𝒪_{Spec R, y} ⊗_R M`.
+For a complex `M` of `R`-modules and a point `y` of `Spec R`, the stalk of `M~` at `y` is the
+complex `𝒪_{Spec R, y} ⊗_R M`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedBaseChange.tildeStalkMap`: the germs at `y` of the global sections of
-  `M̃`, as a map of complexes over `R ⟶ 𝒪_{Spec R, y}`.
-* `RingTheory.TorIndependence.baseChangeComplexIsoOfIsLocalizedModule`: a map of complexes over a
-  localization `A ⟶ A₁` which is a localization in every degree, as an isomorphism
-  `A₁ ⊗_A M ≅ M₁`.
+* `RingTheory.TorIndependence.baseChangeComplexIsoOfIsLocalizedModule`: the isomorphism `A₁ ⊗_A M ≅
+  M₁` of a map of complexes that is a localization in every degree.
+* `DCAG.Cohomology.DerivedBaseChange.tildeStalkMap`: the germ map `M ⟶ M~_y`.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedBaseChange.isLocalizedModule_tildeStalkMap`: `tildeStalkMap M y` is a
+* `DCAG.Cohomology.DerivedBaseChange.isLocalizedModule_tildeStalkMap`: the germ map is a
   localization at the complement of the prime `y` in every degree.
 -/
 
@@ -44,26 +45,25 @@ namespace RingTheory.TorIndependence
 variable {A A₁ : Type u} [CommRing A] [CommRing A₁] [Algebra A A₁] (S : Submonoid A)
   [IsLocalization S A₁]
 
-/-- A localization `X ⟶ X₁` over a localization `A ⟶ A₁`, as an identification
-`A₁ ⊗_A X ≅ X₁`. -/
+/-- The isomorphism `A₁ ⊗_A X ≅ X₁` of a localization `X ⟶ X₁` over a localization `A ⟶ A₁`. -/
 def baseChangeEquivOfIsLocalizedModule {X : ModuleCat.{u} A} {X₁ : ModuleCat.{u} A₁}
     (μ : X ⟶ (ModuleCat.restrictScalars (algebraMap A A₁)).obj X₁)
     (hμ : IsLocalizedModule S μ.hom) : A₁ ⊗[A] X ≃ₗ[A₁] X₁ :=
   letI : Module A X₁ := Module.compHom X₁ (algebraMap A A₁)
-  haveI : IsScalarTower A A₁ X₁ := ⟨fun a b x => by rw [Algebra.smul_def, mul_smul]; rfl⟩
+  haveI : IsScalarTower A A₁ X₁ := ⟨fun a b x ↦ by rw [Algebra.smul_def, mul_smul]; rfl⟩
   ((isLocalizedModule_iff_isBaseChange S A₁ (show X →ₗ[A] X₁ from μ.hom)).1 hμ).equiv
 
-/-- The identification `A₁ ⊗_A X ≅ X₁` sends `b ⊗ x` to `b • μ x`. -/
+/-- The isomorphism `A₁ ⊗_A X ≅ X₁` sends `b ⊗ x` to `b • μ x`. -/
 theorem baseChangeEquivOfIsLocalizedModule_tmul {X : ModuleCat.{u} A} {X₁ : ModuleCat.{u} A₁}
     (μ : X ⟶ (ModuleCat.restrictScalars (algebraMap A A₁)).obj X₁)
     (hμ : IsLocalizedModule S μ.hom) (b : A₁) (x : X) :
     baseChangeEquivOfIsLocalizedModule S μ hμ (b ⊗ₜ[A] x) = b • (show X₁ from μ.hom x) := by
   let : Module A X₁ := Module.compHom X₁ (algebraMap A A₁)
-  have : IsScalarTower A A₁ X₁ := ⟨fun a b x => by rw [Algebra.smul_def, mul_smul]; rfl⟩
+  have : IsScalarTower A A₁ X₁ := ⟨fun a b x ↦ by rw [Algebra.smul_def, mul_smul]; rfl⟩
   exact IsBaseChange.equiv_tmul _ b x
 
-/-- A map of complexes `M ⟶ M₁` over a localization `A ⟶ A₁` which is a localization in every
-degree gives `A₁ ⊗_A M ≅ M₁`. -/
+/-- The isomorphism `A₁ ⊗_A M ≅ M₁` of a map of complexes `M ⟶ M₁` over a localization `A ⟶ A₁` that
+is a localization in every degree. -/
 def baseChangeComplexIsoOfIsLocalizedModule {M : CochainComplex (ModuleCat.{u} A) ℤ}
     {M₁ : CochainComplex (ModuleCat.{u} A₁) ℤ}
     (μ : M ⟶ ((ModuleCat.restrictScalars (algebraMap A A₁)).mapHomologicalComplex
@@ -71,8 +71,8 @@ def baseChangeComplexIsoOfIsLocalizedModule {M : CochainComplex (ModuleCat.{u} A
     (hμ : ∀ p, IsLocalizedModule S (μ.f p).hom) :
     ((baseChangeFunctor A A₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj M ≅ M₁ :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun p => (baseChangeEquivOfIsLocalizedModule S (μ.f p) (hμ p)).toModuleIso)
-    fun p q _ => by
+    (fun p ↦ (baseChangeEquivOfIsLocalizedModule S (μ.f p) (hμ p)).toModuleIso)
+    fun p q _ ↦ by
       apply baseChangeFunctor_hom_ext
       intro b x
       change (M₁.d p q).hom (baseChangeEquivOfIsLocalizedModule S (μ.f p) (hμ p) (b ⊗ₜ[A] x)) =
@@ -80,9 +80,9 @@ def baseChangeComplexIsoOfIsLocalizedModule {M : CochainComplex (ModuleCat.{u} A
       rw [baseChangeEquivOfIsLocalizedModule_tmul, baseChangeEquivOfIsLocalizedModule_tmul,
         map_smul]
       congr 1
-      exact congrArg (fun φ => φ.hom x) (μ.comm p q)
+      exact congrArg (fun φ ↦ φ.hom x) (μ.comm p q)
 
-/-- In each degree `p`, the identification `A₁ ⊗_A M ≅ M₁` sends `1 ⊗ x` to `μ x`. -/
+/-- The isomorphism `A₁ ⊗_A M ≅ M₁` sends `1 ⊗ x` to `μ x`. -/
 theorem baseChangeComplexIsoOfIsLocalizedModule_hom_f_tmul
     {M : CochainComplex (ModuleCat.{u} A) ℤ} {M₁ : CochainComplex (ModuleCat.{u} A₁) ℤ}
     (μ : M ⟶ ((ModuleCat.restrictScalars (algebraMap A A₁)).mapHomologicalComplex
@@ -103,8 +103,8 @@ instance (y : PrimeSpectrum R) :
     (DCAG.ModuleSkyscraper.modulesStalkFunctor (Spec R) y).Additive :=
   AlgebraicGeometry.modulesStalkFunctor_additive (X := Spec R) y
 
-/-- The germs at `y` of the global sections of `M̃`, as a map of complexes over the germ map
-`R ⟶ 𝒪_{Spec R, y}`. -/
+/-- The germs at `y` of the global sections of `M~`, as a map of complexes over `R ⟶ 𝒪_{Spec R, y}`.
+-/
 def tildeStalkMap (M : CochainComplex (ModuleCat.{u} R) ℤ) (y : PrimeSpectrum R) :
     M ⟶ ((ModuleCat.restrictScalars (StructureSheaf.toStalk R y).hom).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj (((DCAG.ModuleSkyscraper.modulesStalkFunctor (Spec R)
@@ -114,7 +114,7 @@ def tildeStalkMap (M : CochainComplex (ModuleCat.{u} R) ℤ) (y : PrimeSpectrum 
       (Y := (ModuleCat.restrictScalars (StructureSheaf.toStalk R y).hom).obj
         ((DCAG.ModuleSkyscraper.modulesStalkFunctor (Spec R) y).obj
           (tilde (M.X p))))
-    { toFun := fun m => (tilde.toStalk (M.X p) y).hom m
+    { toFun := fun m ↦ (tilde.toStalk (M.X p) y).hom m
       map_add' := (tilde.toStalk (M.X p) y).hom.map_add
       map_smul' := (tilde.toStalk (M.X p) y).hom.map_smul }
   comm' p q _ := by
@@ -124,10 +124,11 @@ def tildeStalkMap (M : CochainComplex (ModuleCat.{u} R) ℤ) (y : PrimeSpectrum 
     exact (DCAG.ModuleSkyscraper.stalkMapLinear_germ
       ((SheafOfModules.forget _).map (tilde.map (M.d p q))) y ⊤ trivial
         ((tilde.toOpen (M.X p) ⊤).hom m)).trans
-      (congrArg (fun φ => (tilde (M.X q)).presheaf.germ ⊤ y trivial (φ.hom m))
+      (congrArg (fun φ ↦ (tilde (M.X q)).presheaf.germ ⊤ y trivial (φ.hom m))
         (tilde.toOpen_map_app (M.d p q) ⊤))
 
-/-- In every degree, `tildeStalkMap M y` is a localization at the complement of the prime `y`. -/
+/-- In every degree the germ map `tildeStalkMap M y` is a localization at the complement of the
+prime `y`. -/
 theorem isLocalizedModule_tildeStalkMap (M : CochainComplex (ModuleCat.{u} R) ℤ)
     (y : PrimeSpectrum R) (p : ℤ) :
     IsLocalizedModule y.asIdeal.primeCompl ((tildeStalkMap M y).f p).hom := by

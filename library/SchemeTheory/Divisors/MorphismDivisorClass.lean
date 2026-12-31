@@ -45,14 +45,14 @@ namespace AlgebraicGeometry
 attribute [local instance] schemeModulesMonoidal schemeModulesSymmetric
 
 variable {X V : Scheme.{u}} {N L : X.Modules} (h : HasInverse N) (τ : N ⟶ L)
-  [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
+  [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
   (i : V ⟶ X)
 
-omit h [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
+omit h [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
 /-- If exactly the morphisms along which a section $s$ of an invertible module pulls back to zero
 factor through $i$, then $i$ is the scheme of zeros of $s$. -/
 theorem zeroScheme_eq_ker_of_factors_iff {M : X.Modules}
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] (s : Γ(M, ⊤))
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] (s : Γ(M, ⊤))
     (H : ∀ {T : Scheme.{u}} (f : T ⟶ X),
       pullbackGlobalSections f M s = 0 ↔ ∃ g : T ⟶ V, g ≫ i = f) :
     zeroScheme X M s = i.ker := by
@@ -75,11 +75,11 @@ $f^*\tau = 0$: the morphisms $f$ with this property are those which factor throu
 variable (H : IsZeroLocus τ i)
 include H
 
-omit [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
+omit [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
 /-- If exactly the morphisms $f$ with $f^*\tau = 0$ factor through $i$, then $i$ is the scheme of
 zeros of the section of $\tau$. -/
 theorem zeroScheme_homSection_eq_ker
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property (h.inv ⊗ L : X.Modules)] :
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property (h.inv ⊗ L : X.Modules)] :
     zeroScheme X (h.inv ⊗ L) ((homSection h τ).eval (op ⊤)) = i.ker :=
   zeroScheme_eq_ker_of_factors_iff i _ fun f ↦
     (pullbackGlobalSections_homSection_eq_zero_iff h τ f).trans (H f)
@@ -117,13 +117,13 @@ theorem nonempty_divisorSheaf_iso_of_isZeroLocus (hV : IsEffectiveCartierDivisor
   exact ⟨e⟩
 
 omit h H in
-omit [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
+omit [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
 /-- For an effective Cartier divisor $i \colon V \to X$ there is an exact sequence
 $0 \to I \to \mathcal{O}_X \to i_*\mathcal{O}_V \to 0$ in which $I$ is the inverse of
 $\mathcal{O}_X(V)$. -/
 theorem exists_shortExact_ker_of_isEffectiveCartierDivisor [IsClosedImmersion i]
     (hV : IsEffectiveCartierDivisor i.ker) :
-    ∃ (I : X.Modules) (_ : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property I)
+    ∃ (I : X.Modules) (_ : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property I)
       (_ : Nonempty (I ⊗ divisorSheaf i.ker ≅ 𝟙_ X.Modules)) (B F : X.Modules)
       (_ : Nonempty (B ≅ 𝟙_ X.Modules))
       (_ : Nonempty (F ≅ (Scheme.Modules.pushforward i).obj (𝟙_ V.Modules)))

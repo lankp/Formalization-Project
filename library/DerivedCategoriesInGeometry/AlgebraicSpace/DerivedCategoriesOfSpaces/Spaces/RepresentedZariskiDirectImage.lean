@@ -2,34 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedZariskiDirectImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiPullbackExact
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineChartCohomologyVanishing
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartsHaveEnoughObjects
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.AffineBaseCoveringSieveDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.AffineBaseCoveringSieveStepOne
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.CandidateEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedFunctorAmplitudeUnbounded
-public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.AcyclicObject
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiPullbackExact
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOfSheaves.MayerVietorisAndLimits.BasisOfOpens
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.KInjectiveSectionsComparison
-public import Preliminaries.CohomologyOfSheaves.DerivedCategory.HypercohomologyOverAcyclicOpens
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import SchemeTheory.Descent.AffineFlatChartCandidate
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
+public import SchemeTheory.Varieties.Geometrically.Reduced
 
 /-!
 # Cohomology sheaves of `ε_*` of a K-injective complex with quasi-coherent cohomology
 
 Let `X = yoneda.obj U` be the algebraic space represented by an object `U` of the big fppf site
 over `S`, with underlying scheme `X_0`, and let `ε : (X_étale, 𝒪_X) ⟶ (X_{0,Zar}, 𝒪_{X_0})` be
-`AlgebraicGeometry.Space.representedZariskiRingedToposHomRepresentedZariskiRingedToposHom`.
+`AlgebraicGeometry.Space.representedZariskiRingedToposHom`.
 For a K-injective complex `I` of `𝒪_X`-modules whose cohomology sheaves are quasi-coherent, the
 comparison
 
 `H^q(ε_* I) ⟶ ε_* H^q(I)`
 
-of the left exact functor `ε_*` is an isomorphism.  This is the computation of the cohomology
-sheaves of `Rε_*` in the proof of Stacks 071Q: over an affine open `V ⊆ X_0` the étale chart
-`V ⟶ X` is affine, so by Stacks 0BKZ, with the vanishing of the higher cohomology of
-quasi-coherent modules on affine charts as input, `H^q(V, I) = Γ(V, H^q(I))`; and affine opens
-cover `X_0`.
+of the left exact functor `ε_*` is an isomorphism (compare Stacks 071Q).
 
 ## Main results
 
@@ -59,10 +67,10 @@ section Chart
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hX : IsAlgebraicSpace B S hS X}
 
-/-- **Stacks 0BKZ on the small étale site of an algebraic space, read on sections.**  For a
-K-injective complex `I` of `𝒪_X`-modules with quasi-coherent cohomology sheaves and an affine
-étale chart `W`, the comparison `H^q(Γ(W, I)) ⟶ Γ(W, H^q(I))` is bijective, in the form of the
-comparison of the forgetful functor to presheaves of modules on sections over `W`. -/
+/-- **Stacks 0BKZ on the small étale site of an algebraic space, on sections.** For a K-injective
+complex `I` of `𝒪_X`-modules with quasi-coherent cohomology sheaves and an affine étale chart `W`,
+the comparison `H^q(Γ(W, I)) ⟶ Γ(W, H^q(I))` is bijective, in the form of the comparison of the
+forgetful functor to presheaves of modules on sections over `W`. -/
 theorem isIso_evaluation_homologyComparison_forget_of_isAffineChart_representedZariskiDirectImage
     (I : CochainComplex (Modules.{u, u} B S hS X hX) ℤ) (hI : I.IsKInjective)
     (hqc : ∀ q : ℤ, (I.homology q).IsQuasicoherentOnSite)
@@ -76,13 +84,13 @@ theorem isIso_evaluation_homologyComparison_forget_of_isAffineChart_representedZ
         I q)) := by
   have := smallEtaleRingedSite_hasSheafify B S hS X hX
   refine
-    isIso_evaluation_map_homologyComparison_forget_kInjectiveSectionsComparison.{u + 1, u, u, u, u}
+    isIso_evaluation_map_homologyComparison_forget.{u + 1, u, u, u, u}
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)) W q I hI ?_
   refine isIso_hypercohomologyEdge_app_of_acyclic_cover.{u + 1, u, u, u, u}
     ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)) W
     (DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))
     (IsAffineChart B S hS X) (hasEnoughObjects_isAffineChart B S hS X)
-    (fun V hV p hp m => ?_) hW q
+    (fun V hV p hp m ↦ ?_) hW q
   refine isZero_rightDerived_evaluation_of_isAffineChart B S hS X hX _ ?_ V hV p hp
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((DerivedCategory.homologyFunctorFactorsh _ m).app _ ≪≫
@@ -95,24 +103,24 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppf
 /-- The étale chart `V ⟶ X` attached to an affine open `V` of the scheme `X_0` underlying `U` is
 an affine chart. -/
 theorem isAffineChart_representedOpensToSmallEtale_obj_representedZariskiDirectImage
-    {V : (representedSchemeRepresentedZariskiRingedToposHom B S hS U).Opens}
+    {V : (representedScheme B S hS U).Opens}
     (hV : IsAffineOpen V) :
     IsAffineChart B S hS (yoneda.obj U)
-      ((representedSchemeOpensToSmallEtaleRepresentedZariskiRingedToposHom B S hS U).obj V) :=
+      ((representedSchemeOpensToSmallEtale B S hS U).obj V) :=
   hV
 
 /-- The pushforward `ε_*` of `𝒪_X`-modules along `ε` is an additive functor. -/
 instance additive_representedZariskiModulePushforward_representedZariskiDirectImage :
-    (representedZariskiModulePushforwardRepresentedZariskiPullbackExact B S hS U).Additive :=
+    (representedZariskiModulePushforward B S hS U).Additive :=
   RingedToposHom.pushforwardModules_additive
-    (representedZariskiRingedToposHomRepresentedZariskiRingedToposHom B S hS U)
+    (representedZariskiRingedToposHom B S hS U)
 
 /-- The pushforward `ε_*` of `𝒪_X`-modules along `ε` preserves finite limits. -/
 instance preservesFiniteLimits_representedZariskiModulePushforward_representedZariskiDirectImage :
     PreservesFiniteLimits
-      (representedZariskiModulePushforwardRepresentedZariskiPullbackExact B S hS U) :=
+      (representedZariskiModulePushforward B S hS U) :=
   RingedToposHom.pushforwardModules_preservesFiniteLimits
-    (representedZariskiRingedToposHomRepresentedZariskiRingedToposHom B S hS U)
+    (representedZariskiRingedToposHom B S hS U)
 
 /-- **The cohomology sheaves of `ε_*` of a K-injective complex with quasi-coherent cohomology.**
 For a K-injective complex `I` of `𝒪_X`-modules whose cohomology sheaves are quasi-coherent, the
@@ -122,15 +130,15 @@ theorem isIso_homologyComparison_representedZariskiModulePushforward_represented
       (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U)) ℤ) (hI : I.IsKInjective)
     (hqc : ∀ q : ℤ, (I.homology q).IsQuasicoherentOnSite) (q : ℤ) :
     IsIso (HomologyComparison.homologyComparison
-      (representedZariskiModulePushforwardRepresentedZariskiPullbackExact B S hS U) I q) :=
-  isIso_homologyComparison_of_isIso_evaluation_kInjectiveSectionsComparison
-    (representedZariskiModulePushforwardRepresentedZariskiPullbackExact B S hS U) I q
-    (DCAG.Cohomology.AcyclicOpen.hasEnoughObjects_of_isBasis
-      (representedSchemeRepresentedZariskiRingedToposHom B S hS U).isBasis_affineOpens)
-    (fun V _ => (representedSchemeOpensToSmallEtaleRepresentedZariskiRingedToposHom B S hS U).obj V)
-    (fun V _ =>
-      representedZariskiPushforwardEvaluationIsoRepresentedZariskiPullbackExact B S hS U V)
-    (fun _ hV =>
+      (representedZariskiModulePushforward B S hS U) I q) :=
+  isIso_homologyComparison_of_isIso_evaluation
+    (representedZariskiModulePushforward B S hS U) I q
+    (TopologicalSpace.Opens.IsBasis.hasEnoughObjects
+      (representedScheme B S hS U).isBasis_affineOpens)
+    (fun V _ ↦ (representedSchemeOpensToSmallEtale B S hS U).obj V)
+    (fun V _ ↦
+      representedZariskiPushforwardEvaluationIso B S hS U V)
+    (fun _ hV ↦
       isIso_evaluation_homologyComparison_forget_of_isAffineChart_representedZariskiDirectImage
         I hI hqc _ (isAffineChart_representedOpensToSmallEtale_obj_representedZariskiDirectImage
           B S hS U hV) q)

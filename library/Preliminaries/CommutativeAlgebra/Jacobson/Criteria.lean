@@ -2,88 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Jacobson/Criteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.DimensionTwoOpens
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A Jacobson criterion for Noetherian rings
-
-Let `R` be a Noetherian ring in which every prime ideal is either maximal or contained in
-infinitely many prime ideals. Then `R` is a Jacobson ring: every radical ideal is an
-intersection of maximal ideals. The polynomial ring `k[x, y]` over a field and the ring `ℤ`
-both satisfy the criterion, while `k[[t]]` does not: its only non-maximal prime `(0)` is
-contained in just one further prime.
-
-Suppose `R` is not Jacobson. Among the primes `𝔭` with `𝔭.jacobson ≠ 𝔭` choose a maximal one;
-it exists because `R` is Noetherian. It is not maximal, so it is contained in infinitely many
-primes, and there is an `x ∈ 𝔭.jacobson` with `x ∉ 𝔭`. Every prime `𝔮 ⊋ 𝔭` satisfies
-`𝔮.jacobson = 𝔮` by the maximal choice, so `x ∈ 𝔭.jacobson ⊆ 𝔮.jacobson = 𝔮`: the nonzero
-element `x` of the Noetherian domain `R/𝔭` lies in every nonzero prime. Hence `dim R/𝔭 ≤ 1`,
-because for a maximal ideal `𝔪` of `R/𝔭` the basic open `D(x)` of `Spec (R/𝔭)_𝔪` is the single
-point `(0)`, which is impossible for a Noetherian local domain of dimension at least two by
-Stacks 02IG. So every prime `𝔮 ⊋ 𝔭` is maximal, and then every such `𝔮` is a minimal
-prime over `𝔭 + (x)`: a prime `𝔮'` with `𝔭 + (x) ⊆ 𝔮' ⊆ 𝔮` contains `x ∉ 𝔭`, hence strictly
-contains `𝔭`, hence is maximal, hence equals `𝔮`. A Noetherian ring has only finitely many
-minimal primes over an ideal, so `𝔭` is contained in only finitely many primes -- the
-contradiction.
+# A criterion for Noetherian Jacobson rings
 
 ## Main results
 
-* `isJacobsonRing_of_forall_isMaximal_or_infinite_setOf_isPrime`: a Noetherian ring each of
-  whose primes is maximal or contained in infinitely many primes is a Jacobson ring.
-* `isJacobsonRing_of_forall_isMaximal_or_infinite_setOf_isPrime`: the same statement, proved in the
-  namespace.
-* `DCAG.Jacobson.NoetherianCriterion.isMaximal_of_isPrime_lt_of_forall_mem`: in a Noetherian
-  ring, if some `x ∉ 𝔭` lies in every prime strictly containing the prime `𝔭`, then every prime
-  strictly containing `𝔭` is maximal. This is the dimension bound `dim R/𝔭 ≤ 1` of the argument,
-  read back in `R`.
-
-## Implementation notes
-
-The source states the criterion in two parts: (1) a Noetherian domain of dimension `1` with
-infinitely many primes is Jacobson, and (2) a Noetherian ring in which every prime is maximal or
-contained in infinitely many primes is Jacobson. Part (2) is stated here, because part (1) is the
-instance of it in which the domain hypothesis does the work: in a domain with `Ring.KrullDimLE 1`
-every nonzero prime is maximal (`Ideal.IsPrime.isMaximal_of_ne_bot`), so `⊥` is the only
-non-maximal prime, and `{q | ⊥ ≤ q ∧ q.IsPrime}` is all of the spectrum, infinite by hypothesis.
-The source argues topologically and deduces part (2) from part (1) applied to `R/𝔭`; the proof of
-part (1) is the finiteness of the maximal spectrum of `R/(x)` for `x` in every maximal ideal,
-which is the finiteness of the minimal primes over `𝔭 + (x)` used here, so making the finiteness
-the last step avoids passing through the quotient a second time.
-
-Everything after the choice of `𝔭` and `x` is `finite_setOf_isPrime_of_forall_mem`: in a
-Noetherian ring, a prime `𝔭` admitting an `x ∉ 𝔭` that lies in every prime strictly containing
-`𝔭` is contained in only finitely many primes. It is stated for that datum alone rather than for
-the Jacobson radical, since the Jacobson hypothesis enters only through `x`;
-`isJacobsonRing_of_forall_isMaximal_or_infinite_setOf_isPrime` is then
-the choice of `𝔭` by Noetherian induction, the choice of `x`, and one application of it.
-
-The dimension bound is split off from the ring `R` in two steps. At the level of `R` it is
-`isMaximal_of_lt_of_forall_mem`: under the same datum every prime strictly containing `𝔭` is
-maximal, which is `dim R/𝔭 ≤ 1` for the domain `R/𝔭`, and this is the only place the quotient
-appears. That dimension bound is `krullDimLE_one_of_forall_mem`, a Noetherian domain in which
-some nonzero element lies in every nonzero prime has dimension at most `1`, proved by localizing
-at each maximal ideal; the local case is the source's use of Stacks 02IG.
-
-"Contained in infinitely many prime ideals" is `{q : Ideal R | p ≤ q ∧ q.IsPrime}.Infinite`,
-with the conjuncts in the order of `Ideal.radical_eq_sInf`. That set contains `p` itself, one
-element more than the set of primes strictly containing `p`, so the choice between `≤` and `<`
-cannot change its infinitude. It is equivalent to `Infinite (PrimeSpectrum (R ⧸ p))` and to
-`(PrimeSpectrum.zeroLocus (p : Set R)).Infinite`. "Jacobson" is Mathlib's `IsJacobsonRing`; the
-source's topological formulation, that `Spec R` is the closure of its set of closed points, is
-`PrimeSpectrum.isJacobsonRing_iff_jacobsonSpace`.
-
-Both hypotheses are needed: without the disjunction `k[[t]]` is Noetherian and not Jacobson, and
-without `IsNoetherianRing R` a valuation domain whose value group is `⨁_{n : ℕ} ℤ` ordered
-lexicographically from the left has primes forming an increasing chain `𝔭₀ ⊂ 𝔭₁ ⊂ ⋯` below its
-unique maximal ideal, so every non-maximal prime is contained in infinitely many primes while the
-ring, being local of positive dimension, is not Jacobson.
+* `isJacobsonRing_of_forall_isMaximal_or_infinite_setOf_isPrime`: a Noetherian ring is a Jacobson
+  ring if each of its primes is maximal or contained in infinitely many primes.
 
 ## References
 
@@ -91,19 +56,20 @@ ring, being local of positive dimension, is not Jacobson.
 * [Stacks Project, Tag 02IG](https://stacks.math.columbia.edu/tag/02IG)
 -/
 
+@[expose] public section
+
 namespace DCAG.Jacobson.NoetherianCriterion
 
 /-- A Noetherian local domain in which some nonzero element `x` lies in every nonzero prime ideal
 has dimension at most `1`: otherwise `D(x) = {(0)}` would be a finite nonempty open subset of the
 spectrum, contradicting Stacks 02IG. -/
-@[ega "IV 10.5.1" "d) ⇒ f)"]
 private theorem krullDimLE_one_of_isLocalRing_of_forall_mem (A : Type*) [CommRing A]
     [IsNoetherianRing A] [IsLocalRing A] [IsDomain A] {x : A} (hx : x ≠ 0)
     (hmem : ∀ q : Ideal A, q.IsPrime → q ≠ ⊥ → x ∈ q) : Ring.KrullDimLE 1 A := by
-  refine Ring.krullDimLE_iff.mpr (le_of_not_gt fun h => ?_)
+  refine Ring.krullDimLE_iff.mpr (le_of_not_gt fun h ↦ ?_)
   refine PrimeSpectrum.infinite_of_two_le_ringKrullDim A (Order.succ_le_of_lt h) _
     (PrimeSpectrum.basicOpen x).isOpen ⟨⟨⊥, Ideal.isPrime_bot⟩, by simpa using hx⟩
-    ((Set.finite_singleton (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum A)).subset fun P hP =>
+    ((Set.finite_singleton (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum A)).subset fun P hP ↦
       Set.mem_singleton_iff.mpr (PrimeSpectrum.ext ?_))
   by_contra hne
   exact (PrimeSpectrum.mem_basicOpen x P).mp hP (hmem P.asIdeal P.isPrime hne)
@@ -113,16 +79,16 @@ dimension at most `1`: the property passes to the localization at each maximal i
 private theorem krullDimLE_one_of_forall_mem (A : Type*) [CommRing A]
     [IsNoetherianRing A] [IsDomain A] {x : A} (hx : x ≠ 0)
     (hmem : ∀ q : Ideal A, q.IsPrime → q ≠ ⊥ → x ∈ q) : Ring.KrullDimLE 1 A := by
-  refine Ring.krullDimLE_of_isLocalization_maximal (fun P _ => Localization.AtPrime P)
-    fun P _ => ?_
+  refine Ring.krullDimLE_of_isLocalization_maximal (fun P _ ↦ Localization.AtPrime P)
+    fun P _ ↦ ?_
   have hinj : Function.Injective (algebraMap A (Localization.AtPrime P)) :=
     IsLocalization.injective _ P.primeCompl_le_nonZeroDivisors
   have : IsDomain (Localization.AtPrime P) :=
     IsLocalization.isDomain_localization P.primeCompl_le_nonZeroDivisors
   refine krullDimLE_one_of_isLocalRing_of_forall_mem _
-    (x := algebraMap A (Localization.AtPrime P) x) (fun hc => hx (hinj (by simpa using hc)))
-    fun Q hQ hQbot => ?_
-  refine hmem (Q.under A) inferInstance fun hc => hQbot ?_
+    (x := algebraMap A (Localization.AtPrime P) x) (fun hc ↦ hx (hinj (by simpa using hc)))
+    fun Q hQ hQbot ↦ ?_
+  refine hmem (Q.under A) inferInstance fun hc ↦ hQbot ?_
   rw [← IsLocalization.map_under P.primeCompl (Localization.AtPrime P) Q, hc, Ideal.map_bot]
 
 variable {R : Type*} [CommRing R] [IsNoetherianRing R]
@@ -137,10 +103,10 @@ private theorem isMaximal_of_lt_of_forall_mem {p : Ideal R} [p.IsPrime] {x : R} 
   have : q.IsPrime := hq
   have hdim : Ring.KrullDimLE 1 (R ⧸ p) := by
     refine krullDimLE_one_of_forall_mem _ (x := Ideal.Quotient.mk p x)
-      (by simpa [Ideal.Quotient.eq_zero_iff_mem] using hxp) fun Q hQ hQbot => ?_
-    have hle : p ≤ Q.comap (Ideal.Quotient.mk p) := fun y hy => by
+      (by simpa [Ideal.Quotient.eq_zero_iff_mem] using hxp) fun Q hQ hQbot ↦ ?_
+    have hle : p ≤ Q.comap (Ideal.Quotient.mk p) := fun y hy ↦ by
       simp [Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.mpr hy]
-    exact hx _ (hQ.comap _) (hle.lt_of_ne fun hc => hQbot <| by
+    exact hx _ (hQ.comap _) (hle.lt_of_ne fun hc ↦ hQbot <| by
       rw [← Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective Q, ← hc,
         Ideal.map_quotient_self])
   have hQbot : q.map (Ideal.Quotient.mk p) ≠ ⊥ := by
@@ -153,10 +119,8 @@ private theorem isMaximal_of_lt_of_forall_mem {p : Ideal R} [p.IsPrime] {x : R} 
         (by rw [Ideal.mk_ker]; exact hpq.le)))
   rwa [Ideal.comap_map_mk hpq.le] at hmax
 
-/-- In a Noetherian ring, a prime `p` admitting an `x ∉ p` that lies in every prime strictly
-containing `p` is contained in only finitely many primes: those primes are `p` itself and the
-minimal primes over `p + (x)`, since a prime `q ⊋ p` is maximal and hence equal to any minimal
-prime over `p + (x)` below it. -/
+/-- Let `p` be a prime of a Noetherian ring and `x ∉ p`. If `x` lies in every prime strictly above
+`p`, then `p` is contained in only finitely many primes. -/
 private theorem finite_setOf_isPrime_of_forall_mem {p : Ideal R} [p.IsPrime] {x : R} (hxp : x ∉ p)
     (hx : ∀ q : Ideal R, q.IsPrime → p < q → x ∈ q) :
     {q : Ideal R | p ≤ q ∧ q.IsPrime}.Finite := by
@@ -169,7 +133,7 @@ private theorem finite_setOf_isPrime_of_forall_mem {p : Ideal R} [p.IsPrime] {x 
   obtain ⟨q', hq', hq'q⟩ := Ideal.exists_minimalPrimes_le (I := p ⊔ Ideal.span {x})
     (sup_le hpq (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (hx q hq hlt))))
   have hxq' : x ∈ q' := hq'.1.2 (Submodule.mem_sup_right (Ideal.mem_span_singleton_self x))
-  have hpq' : p < q' := (le_sup_left.trans hq'.1.2).lt_of_ne fun hc => hxp (hc ▸ hxq')
+  have hpq' : p < q' := (le_sup_left.trans hq'.1.2).lt_of_ne fun hc ↦ hxp (hc ▸ hxq')
   exact ((isMaximal_of_lt_of_forall_mem hxp hx hq'.1.1 hpq').eq_of_le hq.ne_top hq'q) ▸ hq'
 
 /-- A Noetherian ring in which every prime ideal is either maximal or contained in infinitely
@@ -178,7 +142,7 @@ many prime ideals is a Jacobson ring. -/
   ega "IV 10.5.2" "sufficiency",
   ega "IV 10.5.5" "(ii) sufficiency, affine",
   ega "IV 10.4.3" "Artinian, PID clauses"]
-public theorem _root_.isJacobsonRing_of_forall_isMaximal_or_infinite_setOf_isPrime (R : Type*)
+theorem _root_.isJacobsonRing_of_forall_isMaximal_or_infinite_setOf_isPrime (R : Type*)
     [CommRing R] [IsNoetherianRing R] (h : ∀ p : Ideal R, p.IsPrime →
       p.IsMaximal ∨ {q : Ideal R | p ≤ q ∧ q.IsPrime}.Infinite) :
     IsJacobsonRing R := by
@@ -190,13 +154,12 @@ public theorem _root_.isJacobsonRing_of_forall_isMaximal_or_infinite_setOf_isPri
     (inferInstance : IsNoetherian R R) {I : Ideal R | I.IsPrime ∧ I.jacobson ≠ I} hcon
   have : Ideal.IsPrime p := hp
   obtain ⟨x, hxjac, hxp⟩ := IsConcreteLE.not_le_iff_exists.mp
-    (fun hle => hpjac (le_antisymm hle Ideal.le_jacobson))
+    (fun hle ↦ hpjac (le_antisymm hle Ideal.le_jacobson))
   -- Every prime `q ⊋ p` has `q.jacobson = q` by maximality of `p`, hence contains `x`.
-  have hxq : ∀ q : Ideal R, q.IsPrime → p < q → x ∈ q := fun q hq hpq =>
-    (by_contra fun hne => hpmax q ⟨hq, hne⟩ hpq : q.jacobson = q) ▸
+  have hxq : ∀ q : Ideal R, q.IsPrime → p < q → x ∈ q := fun q hq hpq ↦
+    (by_contra fun hne ↦ hpmax q ⟨hq, hne⟩ hpq : q.jacobson = q) ▸
       Ideal.jacobson_mono hpq.le hxjac
-  exact (h p hp).resolve_left (fun hm => hpjac (@Ideal.jacobson_eq_self_of_isMaximal _ _ p hm))
+  exact (h p hp).resolve_left (fun hm ↦ hpjac (@Ideal.jacobson_eq_self_of_isMaximal _ _ p hm))
     (finite_setOf_isPrime_of_forall_mem hxp hxq)
 
 end DCAG.Jacobson.NoetherianCriterion
-

@@ -65,7 +65,7 @@ def extendScalarsExtensionIso :
         extendScalars.{u, u, u} (algebraMap P.Ring R) ≅
       extendScalars.{u, u, u} (extensionTensorMap P) ⋙ restrictScalars.{u, u, u} ι₁ :=
   extendScalarsCompBaseChangeIso (extensionTensorLeft_comp_extensionTensorRight P)
-    (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
+    (isPushout_extensionTensorLeft P)
 
 variable [Module.Projective k P.Ring] [Module.Projective k R]
 

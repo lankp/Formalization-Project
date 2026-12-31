@@ -59,8 +59,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -93,7 +91,7 @@ theorem isSeparated_and_isFiniteType_comp_of_isEtale :
       IsSeparated B S hS a.hom ∧ IsSeparated B S hS (a ≫ f).hom ∧
         IsFiniteType B S hS (a ≫ f).hom := by
   have hX : IsNoetherianSpace X :=
-    isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal X.2
+    isNoetherian_of_isFiniteType_of_isQuasiSeparated X.2
       (AlgebraicSpace.fieldSpace hS hk σ).2 f.hom hft (isQuasiSeparated_of_isSeparated B S hS hsep)
       isNoetherianSpace_fieldSpace
   have hU' : IsQuasiCompactSpace B S hS (yonedaSpace B S hS U).1 :=
@@ -101,8 +99,8 @@ theorem isSeparated_and_isFiniteType_comp_of_isEtale :
   have hasep := (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hX.2.1 U inferInstance
     a).isSeparated
   have hasft : IsFiniteType B S hS a.hom := ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ ha,
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1 hU' a.hom⟩
-  exact ⟨hX, isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal
+    isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hX.2.1 hU' a.hom⟩
+  exact ⟨hX, isNoetherian_of_isFiniteType_of_isQuasiSeparated
       (yonedaSpace B S hS U).2 X.2 a.hom hasft
         (isQuasiSeparated_of_isSeparated B S hS hasep) hX,
     hasep, isSeparated_comp B S hS a.hom f.hom hasep hsep,
@@ -127,7 +125,7 @@ theorem nonempty_pull_upperShriek_fieldSpace_iso (c' : Compactification (a ≫ f
   have hO := Reflexivity.structureQcObj_mem_dplusCoh hk'
   obtain ⟨ca⟩ := nonempty_compactification a hX.1 hX.2.1 hasep
     ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ ha,
-      isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1 hU'.1 a.hom⟩
+      isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hX.2.1 hU'.1 a.hom⟩
   obtain ⟨e₁⟩ := nonempty_upperShriek_comp_iso hU' hX hk' ca c c'
     (structureQcObj (AlgebraicSpace.fieldSpace hS hk σ)) ⟨hO.1, fun i ↦ (coh_iff.1 (hO.2 i)).1⟩
   obtain ⟨e₂⟩ := nonempty_upperShriek_iso_pullQc_of_isEtale hU' hX hasep ha ca

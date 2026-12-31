@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.Divisors.StrictNormalCrossings.Defs
 public import SchemeTheory.Divisors.WeilDivisor.Defs

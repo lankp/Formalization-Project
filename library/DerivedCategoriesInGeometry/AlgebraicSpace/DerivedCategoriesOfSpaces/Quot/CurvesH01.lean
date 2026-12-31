@@ -2,72 +2,256 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Quot/CurvesH01.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.MorphismsOfSchemes.Descent.QuasiAffineFlatBaseChange
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Quot.CurveFamilyRelativeDimension
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedRepresentable
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.AffineBaseCoveringSieveStepOne
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineEtaleDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeSpaceMapComp
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallerBase
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.IntegralSpace
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.RepresentableByAlgebraicSpaces
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FlatFieldCover
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.FlatLocalAtSource
-public import SchemeTheory.Descent.EtaleLocal.FinitePresentationLocalAtSource
-public import SchemeTheory.MorphismsOfSchemes.Descent.EtaleLocal.FiniteTypeLocalAtSource
-public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-public import SchemeTheory.MoreOnMorphisms.OverAField
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Quot.CurveFamilies
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.CohenMacaulay.Invariance
-public import SchemeTheory.Descent.Germ.OfSchemeHom
-public import SchemeTheory.MoreOnMorphisms.LocusBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Support.CompatibleEtaleCharts
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartFppfDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.Cancellation
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv.IdealDescent
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierPullbackCriteria
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.MeromorphicFunctions
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RegularSections
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.GroupoidInSpaces.Basic
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SectionsColimitDescent
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SupportedSectionsSubsheaf
+public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.GroupoidInSpaces.PointwiseBaseChange
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleLocalRingMap
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.FibreDimension
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativeDimensionDenseOpen
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SmallEtaleCoveringSieves
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Thickening
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.CohenMacaulay.Representable
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.Cancellation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.FlatLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.EtaleChartAtPointYoneda
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FibreDimension
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.ConnectedNeighborhoods
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.Dimension
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Flat
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RelativeDimension
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionChartBaseChangeDense
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealCartesian
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPointIso
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartComposition
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartFppfDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleLocalRingFibreProduct
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatComposition
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleGeometricPointCriterion
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeNormalization
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedCriteria
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothFlat
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedPermanence
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedRepresentable
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.BaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.InvertibleModule
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineAtlas
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartDiagramCofinal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineSpaceGlobalFunctions
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineSurjectiveIndexChart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasCovering
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartCorrespondence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartDiagramBaseChangeComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CodimensionZeroPoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartSchemePoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingChart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleOpenOnPoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FactorThroughOpenSubspace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteLocallyFreeChartComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ForkOfTypes
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.IdealSupportIrreducible
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackInvertible
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSectionGenerators
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointTopologyEtaleOpen
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresentable
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopologyUnique
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedGlobalFunctions
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAffineComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAssociatedModule
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartCorrespondence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleImageData
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardIdIso
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleChartGlobalFunctions
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleCounitFork
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafGeometricStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Support.CompatibleEtaleCharts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedPermanence
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CohenMacaulay.EtaleCharts
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RelativeDimension
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallerBase
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
-public import Preliminaries.Categories.FiberedCategory.OfPresheaf
-public import Preliminaries.Categories.FiberedInGroupoids.Representability.Criterion
-public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
-public import Preliminaries.Categories.TwoFibreProductOver
-public import Preliminaries.Categories.FiberedInGroupoidsEquiv
-public import Mathlib.CategoryTheory.Adjunction.Basic
-public import Mathlib.CategoryTheory.FiberedCategory.HomLift
-public import Mathlib.CategoryTheory.Category.ULift
-public import Mathlib.CategoryTheory.FiberedCategory.Fibered
-public import Preliminaries.Categories.FibredOneMorphism
-public import Mathlib.CategoryTheory.FiberedCategory.Cartesian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleStructureSheaf
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Stacks.PresheafFibredCategory
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparison
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Coverings
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringBaseChange
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.GlobalFunctionsAtlas
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pushforward
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Category.ModuleCat.ProjectiveDimension
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.Ring.Limits
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.Homology.ConcreteCategory
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.Algebra.Homology.ShortComplex.Exact
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Module.LocalizedModule.Away
+public import Mathlib.Algebra.Module.SpanRankOperations
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Algebra.MvPolynomial.Equiv
+public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
+public import Mathlib.AlgebraicGeometry.Gluing
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import Mathlib.AlgebraicGeometry.Morphisms.Affine
+public import Mathlib.AlgebraicGeometry.Morphisms.Etale
+public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
+public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
+public import Mathlib.AlgebraicGeometry.PullbackCarrier
+public import Mathlib.AlgebraicGeometry.Pullbacks
+public import Mathlib.AlgebraicGeometry.ResidueField
+public import Mathlib.AlgebraicGeometry.Restrict
+public import Mathlib.AlgebraicGeometry.Sites.Fpqc
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
 public import Mathlib.Analysis.SpecialFunctions.Bernstein
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.Bicategory.InducedBicategory
+public import Mathlib.CategoryTheory.Category.ULift
+public import Mathlib.CategoryTheory.Comma.Over.Basic
 public import Mathlib.CategoryTheory.EffectiveEpi.Comp
 public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.FiberedCategory.BasedCategory
+public import Mathlib.CategoryTheory.FiberedCategory.Cartesian
+public import Mathlib.CategoryTheory.FiberedCategory.Fiber
+public import Mathlib.CategoryTheory.FiberedCategory.Fibered
+public import Mathlib.CategoryTheory.FiberedCategory.HomLift
+public import Mathlib.CategoryTheory.Groupoid.Discrete
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+public import Mathlib.CategoryTheory.Limits.Types.Limits
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.CategoryTheory.MorphismProperty.Limits
+public import Mathlib.CategoryTheory.ObjectProperty.ClosedUnderIsomorphisms
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import Mathlib.CategoryTheory.Presentable.Directed
+public import Mathlib.CategoryTheory.Quotient
+public import Mathlib.CategoryTheory.Sites.Continuous
+public import Mathlib.CategoryTheory.Sites.CoverLifting
+public import Mathlib.CategoryTheory.Sites.Coverage
+public import Mathlib.CategoryTheory.Sites.CoversTop.Over
+public import Mathlib.CategoryTheory.Sites.Grothendieck
+public import Mathlib.CategoryTheory.Sites.Over
+public import Mathlib.CategoryTheory.Sites.Pullback
+public import Mathlib.CategoryTheory.Sites.SheafHom
+public import Mathlib.CategoryTheory.Sites.Sheafification
+public import Mathlib.CategoryTheory.Subobject.Basic
+public import Mathlib.CategoryTheory.Widesubcategory
 public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.List.TFAE
 public import Mathlib.Data.NNRat.Floor
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+public import Mathlib.LinearAlgebra.FreeModule.Basic
+public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.NumberTheory.Height.NumberField
 public import Mathlib.NumberTheory.Height.Projectivization
 public import Mathlib.NumberTheory.LucasLehmer
 public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.FiniteType
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+public import Mathlib.RingTheory.Flat.Localization
+public import Mathlib.RingTheory.GradedAlgebra.Basic
+public import Mathlib.RingTheory.GradedAlgebra.RingHom
+public import Mathlib.RingTheory.Ideal.Maps
+public import Mathlib.RingTheory.Ideal.Operations
+public import Mathlib.RingTheory.Ideal.Quotient.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.RingTheory.Ideal.Quotient.PowTransition
+public import Mathlib.RingTheory.LocalProperties.FinitePresentation
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
+public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
+public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
+public import Mathlib.RingTheory.LocalRing.RingHom.Basic
+public import Mathlib.RingTheory.Localization.Away.Basic
+public import Mathlib.RingTheory.Localization.Basic
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.RingTheory.Noetherian.Basic
 public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.RingHom.FaithfullyFlat
+public import Mathlib.RingTheory.RingHom.Smooth
+public import Mathlib.RingTheory.Smooth.Quotient
+public import Mathlib.Tactic.CategoryTheory.Bicategory.Basic
 public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Module
 public import Mathlib.Tactic.NormNum.Irrational
 public import Mathlib.Tactic.NormNum.IsCoprime
 public import Mathlib.Tactic.NormNum.IsSquare
@@ -80,791 +264,598 @@ public import Mathlib.Tactic.NormNum.Ordinal
 public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Mathlib.CategoryTheory.Comma.Over.Basic
-public import Preliminaries.Categories.FiberedInGroupoids
-public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
-public import Mathlib.CategoryTheory.FiberedCategory.Fiber
-public import Mathlib.CategoryTheory.Monoidal.Mon
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
-public import Mathlib.CategoryTheory.Bicategory.InducedBicategory
-public import Mathlib.Algebra.Group.End
-public import Mathlib.CategoryTheory.Sites.Grothendieck
-public import Mathlib.CategoryTheory.FiberedCategory.BasedCategory
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Coverings
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasCovering
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallerBaseRestriction
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SectionFibre
-public import Preliminaries.Categories.FiberedCategory.SliceAsElements
-public import Preliminaries.Categories.FiberedInGroupoids.Representability.EquivalenceOverComp
-public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
-public import AlgebraicSpaceTheory.Bootstrap.Spaces.RepresentableByAlgebraicSpaces
-public import Mathlib.CategoryTheory.Groupoid.Discrete
-public import Preliminaries.Categories.FiberedCategory.Strictification
-public import Preliminaries.Categories.FiberedInGroupoids.DiscretePresheaf
-public import Preliminaries.Categories.FiberedInGroupoids.OfPresheaf
-public import Mathlib.CategoryTheory.Sites.Over
-public import Mathlib.CategoryTheory.Sites.Pullback
-public import Mathlib.CategoryTheory.Subobject.Basic
-public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
-public import Mathlib.Tactic.CategoryTheory.Bicategory.Basic
-public import Preliminaries.SitesAndSheaves.Localization.RelocalizeRestrict
-public import Preliminaries.SitesAndSheaves.Localization.RelocalizeFibre
-public import Mathlib.CategoryTheory.ObjectProperty.ClosedUnderIsomorphisms
-public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.GroupoidInSpaces.Basic
-public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.GroupoidInSpaces.PointwiseBaseChange
-public import Mathlib.CategoryTheory.Quotient
-public import Preliminaries.SitesAndSheaves.Stackification.UniversalProperty
-public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Stacks.PresheafFibredCategory
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartComposition
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatComposition
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothFlat
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
-public import SchemeTheory.TopologiesOnSchemes.Fppf.Precoverage
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FibreProduct
-public import SchemeTheory.TopologiesOnSchemes.Fppf
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
-public import Mathlib.CategoryTheory.Limits.Types.Limits
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparison
-public import Preliminaries.Stacks.FiberedCategory.Inertia
-public import Preliminaries.Topology.Dimension.Equidimensional
-public import Mathlib.CategoryTheory.Widesubcategory
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
-public import Mathlib.CategoryTheory.Sites.SheafHom
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
-public import Preliminaries.SitesAndSheaves.Localization.SheavesOverRepresentable
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationBaseChange
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperBaseChange
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FibreDimension
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Morphisms.Fibres.DimensionBaseChange
 public import Mathlib.Topology.LocallyConstant.Basic
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Morphisms.Fibres.DimensionLowerSemicontinuity
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Morphisms.Fibres.DimensionUpperSemicontinuity
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Bounded
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 public import Mathlib.Topology.NoetherianSpace
 public import Mathlib.Topology.Semicontinuity.Basic
-public import SchemeTheory.MoreOnMorphisms.FibrewiseDenseRelativeDimension
-public import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.Basic
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Equidimensional
-public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
-public import SchemeTheory.Varieties.Defs.Dimension.Components
-public import SchemeTheory.Varieties.GeometricFieldChange.QuasiFiniteCodimensionOne
-public import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.UpperSemicontinuity
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopologyUnique
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FactorThroughOpenSubspace
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Morphisms.RelativeDimensionDenseOpen
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
-public import Preliminaries.SitesAndSheaves.Localization.RelocalizeRepresentable
+public import Mathlib.Topology.Sheaves.CommRingCat
+public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.Topology.Sheaves.Presheaf
+public import Mathlib.Topology.Sheaves.Sheafify
+public import Preliminaries.Categories.FiberedCategory.CategoryOfElements
 public import Preliminaries.Categories.FiberedCategory.FibreProducts
-public import Mathlib.CategoryTheory.MorphismProperty.Limits
-public import Mathlib.CategoryTheory.Sites.Continuous
-public import Mathlib.CategoryTheory.Sites.Coverage
-public import Mathlib.CategoryTheory.Sites.CoverLifting
-public import Preliminaries.Stacks.Sites.Stack.InheritedSite
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
-public import SchemeTheory.PicardSchemesOfCurves.Curves.GenusCurve.Basic
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
-public import Mathlib.AlgebraicGeometry.Sites.Fpqc
-public import SchemeTheory.Descent.Germs.EtaleLocalDimension
-public import SchemeTheory.Descent.LocalOnSourceTopologies.Unramified
-public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.Basic
-public import Preliminaries.SheavesOfModules.Differentials.Functoriality
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.FiberDimension
-public import SchemeTheory.MorphismsOfSchemes.Unramified.Defs
-public import SchemeTheory.MorphismsOfSchemes.Differentials.Relative
-public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Composite
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-public import Mathlib.AlgebraicGeometry.Pullbacks
-public import Mathlib.RingTheory.RingHom.Smooth
-public import SchemeTheory.MoreOnMorphisms.Thickenings
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import SchemeTheory.MorphismsOfSchemes.Differentials.DifferentialMap
-public import Mathlib.Algebra.Homology.ShortComplex.Exact
-public import SchemeTheory.MorphismsOfSchemes.Differentials.Functoriality
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RingedSpaceDifferentials
-public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalkMap.Scheme
-public import Preliminaries.CommutativeAlgebra.Kaehler.JacobiZariski
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
-public import Preliminaries.SheavesOnSpaces.Sheafify.ModuleStalkTensor
-public import SchemeTheory.MorphismsOfSchemes.Differentials.FormallyUnramified
-public import Mathlib.Algebra.Module.LocalizedModule.Away
-public import Mathlib.RingTheory.Localization.Away.Basic
-public import SchemeTheory.MoreOnMorphisms.Smooth.LiftTorsor
-public import Mathlib.RingTheory.LocalProperties.FinitePresentation
-public import Preliminaries.MoreOnAlgebra.FinitePresentation.Transport
-public import SchemeTheory.MoreOnMorphisms.Smooth.CotangentQuasicoherent
-public import Mathlib.AlgebraicGeometry.Gluing
-public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSheafQuasicoherent
-public import Preliminaries.CommutativeAlgebra.CechAcyclicity
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import SchemeTheory.MorphismsOfSchemes.AffineDifferentialsIso.Surjective
-public import SchemeTheory.CohomologyOfSchemes.Coherent.IdealSheafFiniteTypeBridge
-public import SchemeTheory.MorphismsOfSchemes.Differentials.CotangentSheafComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineAtlas
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
-public import SchemeTheory.MorphismsOfSchemes.Support.Pullback
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
-public import SchemeTheory.MorphismsOfSchemes.Unramified.Differentials
-public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
-public import SchemeTheory.Descent.EtaleLocal.FromLocalAtSource
-public import SchemeTheory.Descent.SmoothAlgebra
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-public import Mathlib.RingTheory.Flat.Localization
-public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
-public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.RingHomProperty
-public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.DirectSumToPi
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.Flat.LimitExactness
-public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.TensorLimit
-public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.FlatCompletion
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.QuasiFinite
-public import Mathlib.RingTheory.Smooth.Quotient
+public import Preliminaries.Categories.FiberedCategory.IdentityFunctor
+public import Preliminaries.Categories.FiberedCategory.OfPresheaf
+public import Preliminaries.Categories.FiberedInGroupoids
+public import Preliminaries.Categories.FiberedInGroupoids.DiscretePresheaf
+public import Preliminaries.Categories.FiberedInGroupoids.OfPresheaf
+public import Preliminaries.Categories.FiberedInGroupoids.Representability.Criterion
+public import Preliminaries.Categories.FiberedInGroupoids.Representability.EquivalenceOverComp
+public import Preliminaries.Categories.FiberedInGroupoids.Split
+public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
+public import Preliminaries.Categories.FiberedInGroupoidsEquiv
+public import Preliminaries.Categories.FibredOneMorphism
+public import Preliminaries.Categories.Functor.ConjugateHom
+public import Preliminaries.Categories.TwoFibreProductOver
+public import Preliminaries.CohomologyOfSheaves.FilteredColimits.SectionsOverAQuasiCompactOpen
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.FiniteAlgebra
-public import Preliminaries.MoreOnAlgebra.AdicCompletion.PermanenceOfProperties
-public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
-public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
-public import Preliminaries.MoreOnAlgebra.Perfect.FibreDescent
-public import Preliminaries.MoreOnAlgebra.Perfect.Module
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
-public import Mathlib.Algebra.Category.ModuleCat.ProjectiveDimension
-public import Mathlib.RingTheory.FiniteType
-public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
-public import Mathlib.Algebra.Module.Torsion.Basic
-public import Mathlib.Algebra.MvPolynomial.Equiv
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Mathlib.RingTheory.Ideal.Quotient.PowTransition
-public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
-public import Mathlib.RingTheory.LocalRing.RingHom.Basic
-public import Mathlib.RingTheory.Noetherian.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-public import Mathlib.Tactic.IntervalCases
-public import Mathlib.Algebra.Category.ModuleCat.Biproducts
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.Algebra.Homology.HomologySequenceLemmas
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-public import Mathlib.CategoryTheory.Limits.Shapes.Countable
-public import Mathlib.CategoryTheory.Monoidal.Tor
-public import Mathlib.RingTheory.Flat.CategoryTheory
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.TorShift
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.Flat.LimitExactness
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.QuasiFinite
+public import Preliminaries.CommutativeAlgebra.CechAcyclicity
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.Depth
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.DimensionCriterion
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Relative
+public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.FaithfullyFlatModel
+public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.QuasiFiniteFactorization
+public import Preliminaries.CommutativeAlgebra.FinitePresentation.FiniteTypeSystem
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.FibreCriteria
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroCriterion
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.TorAndNilpotentDescent
+public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocus
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.FlatTensorProduct
+public import Preliminaries.CommutativeAlgebra.Kaehler.JacobiZariski
+public import Preliminaries.CommutativeAlgebra.Module.IdealSmulTop
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.MaximalIdeal
+public import Preliminaries.CommutativeAlgebra.QuasiFinite.Locus
+public import Preliminaries.CommutativeAlgebra.RegularRing.GlobalDimension
+public import Preliminaries.CommutativeAlgebra.RelativeDimension.BaseChange
+public import Preliminaries.CommutativeAlgebra.RelativeDimension.Basic
+public import Preliminaries.CommutativeAlgebra.RelativeDimension.Semicontinuity
+public import Preliminaries.CommutativeAlgebra.Sequence.RegularLocus
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Specialization
+public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.DirectedModel
+public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.FiniteTypeModel
+public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
+public import Preliminaries.CommutativeAlgebra.Syntomic.Defs
+public import Preliminaries.CommutativeAlgebra.Syntomic.Morphisms
 public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Horseshoe
 public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
-public import Mathlib.RingTheory.GradedAlgebra.RingHom
-public import Mathlib.RingTheory.Ideal.Operations
+public import Preliminaries.CommutativeAlgebra.Tor.Balancing.TorShift
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 public import Preliminaries.DividedPowerAlgebra.TateResolution.Basic
-public import Preliminaries.DividedPowerAlgebra.TateResolution.Homology.GradedAlgebra
-public import Mathlib.LinearAlgebra.Quotient.Basic
-public import Mathlib.RingTheory.Ideal.Quotient.Basic
-public import Mathlib.LinearAlgebra.FreeModule.Basic
-public import Mathlib.RingTheory.Ideal.Maps
-public import Mathlib.Tactic.Module
-public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-public import Mathlib.Algebra.Homology.ConcreteCategory
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.Algebra.MvPolynomial.Basic
-public import Mathlib.Algebra.MvPolynomial.Eval
-public import Mathlib.RingTheory.GradedAlgebra.Basic
-public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
 public import Preliminaries.DividedPowerAlgebra.TateResolution.GradedPolynomial
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.OneVariableLift
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.FiniteVariable
+public import Preliminaries.DividedPowerAlgebra.TateResolution.HomogeneousComponent
+public import Preliminaries.DividedPowerAlgebra.TateResolution.Homology.GradedAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
 public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.DirectLimit
 public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.Existence
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SquareZeroLiftStage
-public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
-public import Preliminaries.DividedPowerAlgebra.TateResolution.TowerPresentation.MappingProperty
+public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.FiniteVariable
+public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.OneVariableLift
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TowerPresentation.MixedStage
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TowerPresentation.Presentation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TowerPresentation.StageUnion
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.FiniteLocallyFreeOfRank
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.FinitePresentationSections
+public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackUnitGenerators
+public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
+public import Preliminaries.ModulesOnSites.Sites.Topos.AbelianPushforwardExact
+public import Preliminaries.ModulesOnSites.Spaces.FiniteLocallyFreeSiteComparison
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.DirectSumToPi
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.FlatCompletion
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.TensorLimit
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.PermanenceOfProperties
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.MoreOnAlgebra.Concatenation.GeneratorIndependence
 public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularAppend
 public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularQuotient
 public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
-public import Preliminaries.MoreOnAlgebra.Concatenation.GeneratorIndependence
-public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Quasiregular
-public import Mathlib.Algebra.Module.SpanRankOperations
-public import Preliminaries.CommutativeAlgebra.Module.IdealSmulTop
 public import Preliminaries.MoreOnAlgebra.Descent
-public import Preliminaries.MoreOnAlgebra.Ideal
-public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroCriterion
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.FibreCriteria
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.TorAndNilpotentDescent
+public import Preliminaries.MoreOnAlgebra.FinitePresentation.Transport
 public import Preliminaries.MoreOnAlgebra.FlatQuotient
-public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
-public import Preliminaries.CommutativeAlgebra.RegularRing.GlobalDimension
-public import Preliminaries.CommutativeAlgebra.Syntomic.Defs
-public import SchemeTheory.MorphismsOfSchemes.Etale.Descent
-public import SchemeTheory.Descent.Morphisms.EtaleSourceLocality
-public import SchemeTheory.MorphismsOfSchemes.SmoothMorphisms.Basic
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
+public import Preliminaries.MoreOnAlgebra.Ideal
+public import Preliminaries.MoreOnAlgebra.Perfect.FibreDescent
+public import Preliminaries.MoreOnAlgebra.Perfect.Module
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
+public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Quasiregular
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RingedSpaceDifferentials
+public import Preliminaries.SheavesOfModules.Differentials.Functoriality
+public import Preliminaries.SheavesOfModules.LocallyFree
+public import Preliminaries.SheavesOfModules.Sites.Modules.InvertibleRankOneEssentiallySmall
+public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
+public import Preliminaries.SheavesOnSpaces.Sheafify.ModuleStalkTensor
+public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
+public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
+public import Preliminaries.SitesAndSheaves.Localization.RelocalizeFibre
+public import Preliminaries.SitesAndSheaves.Localization.RelocalizeRepresentable
+public import Preliminaries.SitesAndSheaves.Localization.RelocalizeRestrict
+public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization
+public import Preliminaries.SitesAndSheaves.Localization.SheavesOverRepresentable
+public import Preliminaries.SitesAndSheaves.Stackification.UniversalProperty
+public import Preliminaries.Stacks.Sites.Stack.InheritedSite
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.Bases.QuasiCompactOpens
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import SchemeTheory.AlgebraicCurves.GenusCurve.Basic
+public import SchemeTheory.CohomologyOfSchemes.Coherent.IdealSheafFiniteTypeBridge
+public import SchemeTheory.Descent.AffineFlatChartCandidate
+public import SchemeTheory.Descent.EtaleLocal.Criterion
+public import SchemeTheory.Descent.EtaleLocal.FinitePresentationLocalAtSource
+public import SchemeTheory.Descent.EtaleLocal.FromLocalAtSource
+public import SchemeTheory.Descent.EtaleLocal.Properties
 public import SchemeTheory.Descent.EtaleLocal.ZariskiToEtale
-public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
-public import SchemeTheory.Descent.FpqcLocalAtTarget
 public import SchemeTheory.Descent.FiniteLocallyFree.FpqcDescent
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.BaseChange
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.Properties
-public import SchemeTheory.MorphismsOfSchemes.SyntomicBaseChange.Basic
+public import SchemeTheory.Descent.FpqcLocalAtTarget
+public import SchemeTheory.Descent.Germ.OfSchemeHom
+public import SchemeTheory.Descent.Germs.EtaleLocalDimension
 public import SchemeTheory.Descent.LocalOnTarget.Unramified
-public import SchemeTheory.MorphismsOfSchemes.Differentials.BaseChange
-public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
-public import Mathlib.CategoryTheory.Presentable.Directed
+public import SchemeTheory.Descent.Morphisms.EtaleSourceLocality
+public import SchemeTheory.Descent.SmoothAlgebra
+public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
+public import SchemeTheory.Divisors.AssociatedPoints.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
+public import SchemeTheory.Divisors.AssociatedPoints.Reduced
+public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
+public import SchemeTheory.Divisors.IdealSheafSections
+public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
+public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
 public import SchemeTheory.LimitsOfSchemes.AffineLimitGlobalSections
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.BaseChange
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
-public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.FaithfullyFlatModel
-public import Preliminaries.CommutativeAlgebra.Sequence.RegularLocus
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.FiniteTypeModel
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.DirectedModel
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.UniverseTransport
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
-public import Preliminaries.CommutativeAlgebra.FinitePresentation.FiniteTypeSystem
-public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Specialization
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.Semicontinuity
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.BaseChange
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.Basic
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Relative
-public import Preliminaries.CommutativeAlgebra.Syntomic.Morphisms
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.MaximalIdeal
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
-public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocus
-public import Preliminaries.CommutativeAlgebra.QuasiFinite.Locus
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.DimensionCriterion
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.Depth
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.ReesExchange
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.LocalRingMap
-public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.QuasiFiniteFactorization
-public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Unramified
+public import SchemeTheory.MoreOnFlatness.EtaleLocalization.EtalePullback
+public import SchemeTheory.MoreOnMorphisms.FibrewiseDenseRelativeDimension
+public import SchemeTheory.MoreOnMorphisms.LocusBaseChange
+public import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.Basic
+public import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.UpperSemicontinuity
+public import SchemeTheory.MoreOnMorphisms.OverAField
+public import SchemeTheory.MoreOnMorphisms.Smooth.CotangentQuasicoherent
+public import SchemeTheory.MoreOnMorphisms.Smooth.LiftTorsor
+public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import SchemeTheory.MorphismsOfSchemes.AffineDifferentialsIso.Surjective
+public import SchemeTheory.MorphismsOfSchemes.Birational.DenseOpenIso
+public import SchemeTheory.MorphismsOfSchemes.Descent.EtaleLocal.FiniteTypeLocalAtSource
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.MorphismsOfSchemes.Descent.QuasiAffineFlatBaseChange
+public import SchemeTheory.MorphismsOfSchemes.Differentials.BaseChange
+public import SchemeTheory.MorphismsOfSchemes.Differentials.CotangentSheafComparison
+public import SchemeTheory.MorphismsOfSchemes.Differentials.FormallyUnramified
+public import SchemeTheory.MorphismsOfSchemes.Differentials.Functoriality
+public import SchemeTheory.MorphismsOfSchemes.Differentials.Relative
+public import SchemeTheory.MorphismsOfSchemes.Etale.Descent
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Bounded
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Equidimensional
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFinite
-public import SchemeTheory.TopologiesOnSchemes.Fpqc.Coverings
-public import Mathlib.Data.List.TFAE
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Flat
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenCover
+public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
+public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Composite
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
+public import SchemeTheory.MorphismsOfSchemes.QuasiAffineSource.Basic
+public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalkMap.Scheme
+public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSheafQuasicoherent
+public import SchemeTheory.MorphismsOfSchemes.SmoothMorphisms.Basic
+public import SchemeTheory.MorphismsOfSchemes.Support.Pullback
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.BaseChange
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.FiberDimension
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Properties
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.RingHomProperty
+public import SchemeTheory.MorphismsOfSchemes.SyntomicBaseChange.Basic
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Defs
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Differentials
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
+public import SchemeTheory.PicardSchemesOfCurves.Group
+public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
+public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleSectionsBaseChange
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.Basic
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
+public import SchemeTheory.TopologiesOnSchemes.AssociatedModuleAffineBaseChange
+public import SchemeTheory.TopologiesOnSchemes.Fppf
 public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.GlobalFunctionsAtlas
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafGeometricStalk
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
-public import Preliminaries.ModulesOnSites.FiniteLocallyFreeOfRank
-public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-public import Preliminaries.ModulesOnSites.Spaces.FiniteLocallyFreeSiteComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.PicardFunctor
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleOpenOnPoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.IdealSupportIrreducible
-public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.IntegralSpace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineSurjectiveIndexChart
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartCorrespondence
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.MeromorphicFunctions
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
-public import Mathlib.AlgebraicGeometry.Restrict
-public import Mathlib.RingTheory.Localization.FractionRing
-public import Mathlib.Topology.Sheaves.CommRingCat
-public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
-public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
-public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
-public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
-public import Mathlib.Topology.Sheaves.Presheaf
-public import Mathlib.Topology.Sheaves.Sheafify
-public import Mathlib.Algebra.Category.Ring.FilteredColimits
-public import Mathlib.Algebra.Category.Ring.Limits
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CodimensionZeroPoints
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierPullbackCriteria
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RegularSections
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeNormalization
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingChart
-public import Mathlib.CategoryTheory.Sites.Sheafification
-public import Mathlib.RingTheory.Localization.Basic
-public import Preliminaries.ModulesOnSites.RingedSite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartDiagramBaseChangeComparison
-public import Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartDiagramCofinal
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleQuasicoherent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartCorrespondence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleGlobalSectionsFork
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleImageData
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSectionGenerators
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackInvertible
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleComparison
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleTopos
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiRestriction
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pushforward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteLocallyFreeChartComparison
-public import Mathlib.CategoryTheory.Sites.CoversTop.Over
-public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
-public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
-public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization
-public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
-public import Preliminaries.SheavesOfModules.LocallyFree
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineSpaceGlobalFunctions
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.Dimension
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleChartGlobalFunctions
-import SchemeTheory.AlgebraicCurves.VanishingResults.AutomaticProperties
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtFinitePoints
-import SchemeTheory.Descent.FpqcQuasiFinite
-import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineHigherPushforwardVanishing
-import Mathlib.Algebra.DirectSum.Basic
-import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.Cycles
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Chow.IntegralClosedSubspaceMaps
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.LocallyNoetherianFiniteType
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianPoints
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenComplement
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedImmersionFinitePresentation
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SeparationAxioms
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedImmersion
-import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.CoherentSheafCycle
-import Mathlib.Algebra.BigOperators.Finprod
-import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierDivisor
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedSubset
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ZeroScheme
-import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SectionsColimitDescent
-import Mathlib.Order.ConditionallyCompleteLattice.Basic
-import Mathlib.Order.Int.ConditionallyCompleteOrder
-import Mathlib.Order.WithBotTop
-import SchemeTheory.Descent.Germ.TranscendenceDegreeFinite
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionAtPoint
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
-import SchemeTheory.MorphismsOfSchemes.Chow.RelativeDimension
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Decent
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Specializations
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.TranscendenceDegreeChart
-import Preliminaries.Topology.Dimension.Catenary
-import Preliminaries.Topology.Dimension.DimensionFunctionCatenary
-import Preliminaries.Topology.Dimension.DimensionFunctionObstruction
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
-import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated
-import Preliminaries.Topology.Dimension.DimensionFunction
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ConditionComparisons
-import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.Decent.IntegralClosedSubspaces
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.QuasiCompactMonomorphicPoint
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReasonableImpliesFiniteFibres
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.VeryReasonableImpliesReasonable
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ZariskiLocallyQuasiSeparatedVeryReasonable
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.ChartBranchCodimension
-import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.DescentFullyFaithful
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FibreDegreeStratification
-import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PresentationFromQuotient
-import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.QuotientAlgebraic
-import Mathlib.AlgebraicGeometry.AffineSpace
-import SchemeTheory.GroupoidSchemes.Relations.PreRelations
-import SchemeTheory.Schemes.ClopenIdempotent
-import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-import Preliminaries.SetTheory.Cutoff
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
-import Mathlib.AlgebraicGeometry.Cover.MorphismProperty
-import Mathlib.AlgebraicGeometry.Cover.QuasiCompact
-import Mathlib.AlgebraicGeometry.Cover.Sigma
-import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-import Mathlib.CategoryTheory.MorphismProperty.Descent
-import SchemeTheory.Descent.LocalOnSourceTopologies.AffineCriteria
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Monomorphisms
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiFiniteFpqcLocalAtTarget
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteSeparatedRepresentable
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SeparatedFpqcLocalAtTarget
-import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.FppfCoverings
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothAtlas
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothMorphismProperty
-import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.ProdComparison
-import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalityFiniteness
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ImmersionPointEmbedding
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactTopology
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FinitePresentationFpqcLocalAtTarget
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FlatFpqcLocality
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatOpenOnPoints
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalProperties
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Stacks.TwoFibreProductAlgebraicStack
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionProper
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Unramified
-import Preliminaries.Categories.TwoFibreProduct.OverDiagonalBaseChange
-import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
-import Mathlib.AlgebraicGeometry.Morphisms.LocalFlatDescent
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FinitenessConditions
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Unramified
-import Preliminaries.Categories.MorphismProperty.BaseChangeCommSquare
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartRespectsIso
-import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtaleChartSmallerBase
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationMorphismProperties
-import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.GeometricallyConnected
-import Mathlib.CategoryTheory.Comma.StructuredArrow.Small
-import Mathlib.CategoryTheory.Sites.DenseSubsite.InducedTopology
-import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FiniteTypeStackSmall
-import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
-import Mathlib.CategoryTheory.Sites.CartesianMonoidal
-import Preliminaries.SetTheory.Coverings
-import Preliminaries.SetTheory.FlatSurjective
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Precoverage
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Coverings
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
+public import SchemeTheory.Varieties.Defs.Dimension.Components
+public import SchemeTheory.Varieties.GeometricFieldChange.QuasiFiniteCodimensionOne
+import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.EffectiveEtaleDescent
+import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.SeparatedQuasiFiniteEtaleDescent
+import AlgebraicSpaceTheory.AlgebraicSpaces.Size.BigFppfSite
 import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductAlgebraic
 import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductPullback
 import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductSheaf
-import AlgebraicSpaceTheory.Bootstrap.Spaces.CoveringAlgebraic
-import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenCoverAlgebraic
-import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PresentationSizeBounds
-import AlgebraicSpaceTheory.Bootstrap.Spaces.EtaleSheafSpaceCoverCriterion
-import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Sheaf
-import Mathlib.CategoryTheory.Sites.LocallyInjective
-import Mathlib.CategoryTheory.Sites.LocallySurjective
-import AlgebraicSpaceTheory.Bootstrap.Spaces.RepresentabilityCriteria
-import SchemeTheory.TopologiesOnSchemes.Fppf.StandardCoverings
-import AlgebraicSpaceTheory.Bootstrap.Spaces.Representable.Bootstrap.SeparatedQuasiFiniteDescent
-import AlgebraicSpaceTheory.Bootstrap.Spaces.Representable.Bootstrap.FlatRelationQuotient
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBridge
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Glueing.SmallSite
-import Preliminaries.SitesAndSheaves.Localization.RelocalizeRestrictProduct
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcTargetLocalityTransfer
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
-import Mathlib.CategoryTheory.Sites.Equivalence
-import SchemeTheory.TopologiesOnSchemes.Smooth.BigSite
-import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.GroupoidInSpacesOfComposable
-import Preliminaries.SitesAndSheaves.Descent.IsStack.FiberIso
-import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
-import Mathlib.CategoryTheory.Limits.Constructions.Pullbacks
-import Preliminaries.SitesAndSheaves.MorphismOfSitesLimits
-import SchemeTheory.Descent.BaseSites
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ValuativeCriteria
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperSmallerBase
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Valuative.Criterion
-import Mathlib.CategoryTheory.Bicategory.LocallyGroupoid
-import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringBaseChange
-import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
-import Mathlib.CategoryTheory.IsomorphismClasses
-import Mathlib.RingTheory.Valuation.ValuationRing
-import Mathlib.Tactic.TFAE
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.IndQuasiAffineFpqcSheaf
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedVariants
-import Mathlib.AlgebraicGeometry.Morphisms.Flat
-import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.RingTheory.RingHom.Injective
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Topologies.Fpqc.SheafCondition
-import Mathlib.CategoryTheory.Bicategory.LocallyDiscrete
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Fpqc.QuasiSeparated
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Fpqc.UniversallyClosed
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Proper
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.ProperMorphismProperty
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal
-import Mathlib.Algebra.MvPolynomial.Cardinal
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.SmoothLocalAtSource
-import SchemeTheory.Descent.SmoothFpqcLocalAtTarget
-import Preliminaries.SetTheory.Affine
-import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionPoints
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
-import Mathlib.Topology.Constructions
-import Mathlib.Topology.Maps.Basic
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothSourceLocalityTransfer
-import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
-import Mathlib.CategoryTheory.Sites.Subcanonical
-import SchemeTheory.PropertiesOfSchemes.AlgebraicGeometry.Properties.Noetherian
-import Preliminaries.Topology.Noetherian.Image
-import Preliminaries.Topology.Noetherian.QuasiCompactLocally
-import Mathlib.Topology.Sets.OpenCover
-import Mathlib.Topology.Sober
-import Preliminaries.Topology.Noetherian.Defs
-import SchemeTheory.Descent.LocalOnSourceTopologies.Fppf
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.LocalOnSource.Fppf
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.EtaleFppfSourceLocalityTransfer
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsPullback
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
-import Mathlib.AlgebraicGeometry.Noetherian
-import SchemeTheory.Descent.LocalProperties.Noetherian
-import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-import Mathlib.Topology.LocallyClosed
-import Mathlib.Algebra.Category.FGModuleCat.Basic
-import Mathlib.Topology.Constructible
-import SchemeTheory.TopologiesOnSchemes.Etale.SmallEtaleBaseChange
-import Mathlib.CategoryTheory.Sites.ConstantSheaf
-import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.DegreeOpenness
-import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.DegreeStratification
-import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.AffineTarget
-import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFiniteUniversallyBounded
-import SchemeTheory.MorphismsOfSchemes.FibreDimension.UniversallyBoundedBaseChange
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.MonomorphismPoints
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactComposition
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.QuasiCompactPointsConditions
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedFibreProducts
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PropertyGammaPermanence
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
-import Mathlib.AlgebraicGeometry.Properties
-import Mathlib.AlgebraicGeometry.Scheme
-import Preliminaries.Topology.Dimension.CatenaryAdditive
-import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
-import Preliminaries.Topology.Noetherian.CatenaryOpenCovering
-import Preliminaries.SetTheory.FiniteType
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtPoint
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresSchemes
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.QuasiCompactPointsFiniteFibres
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.RelativeDimensionFunction
-import Preliminaries.Topology.Dimension.DimensionFunctionDifference
-import Mathlib.Topology.Irreducible
-import Mathlib.RingTheory.OrderOfVanishing.Noetherian
-import Mathlib.Algebra.Category.Ring.Colimits
-import Mathlib.Algebra.Ring.ULift
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ElementaryEtaleNeighborhood
-import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.WeilDivisor
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RationalFunctions
-import Mathlib.RingTheory.RingHom.Flat
-import Mathlib.RingTheory.SimpleModule.Basic
-import Mathlib.RingTheory.TensorProduct.Quotient
-import Mathlib.Order.CompletePartialOrder
-import Mathlib.RingTheory.LocalRing.Length
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
-import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.IntegralClosedImage
-import Mathlib.Topology.LocallyFinite
-import Mathlib.Topology.Spectral.Prespectral
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactOnPoints
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ResidueField
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteAffineProper
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteLocallyFreeFiniteFlat
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineHomTfae
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Affine
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteLocallyFreeEtaleLocal
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleChart
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleMorphism
-import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeOfRank
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSharpBaseChange
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionQuasiFinite
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClopenPartRepresentable
-import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.CodimensionOneChartInduction
-import SchemeTheory.GroupoidSchemes.OverField.GroupoidOfEquivalenceRelation
-import Mathlib.AlgebraicGeometry.Morphisms.Finite
-import SchemeTheory.GroupoidSchemes.InvariantSubscheme.Basic
-import Mathlib.AlgebraicGeometry.Morphisms.Separated
-import Mathlib.RingTheory.KrullDimension.Basic
-import SchemeTheory.PropertiesOfSchemes.AmpleCluster.QuasiAffineAndImmersion
-import SchemeTheory.Divisors.Norm.Basic
-import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
-import SchemeTheory.GroupoidSchemes.Pullback
-import SchemeTheory.GroupoidSchemes.Basic
-import SchemeTheory.GroupoidSchemes.GroupSchemeProperties.InvariantAffineOpen
-import Mathlib.AlgebraicGeometry.Limits
-import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.LocalAtTarget
-import SchemeTheory.MoreOnGroupoidSchemes.OverPullback
-import SchemeTheory.MoreOnGroupoidSchemes.GroupoidInverse
-import SchemeTheory.GroupoidSchemes.Stabilizer.RestrictionGroupoid
-import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.BaseChange
-import Mathlib.Algebra.Category.Ring.Constructions
-import SchemeTheory.GroupoidSchemes.FieldExtensionEvaluation
-import SchemeTheory.Divisors.Groupoids.FittingIdealSheaf
-import SchemeTheory.GroupoidSchemes.IdealSheafComap
-import Preliminaries.MoreOnAlgebra.Fitting.Rank
-import SchemeTheory.Schemes.QuasiCoherent.AffineLocalFree
-import SchemeTheory.Schemes.QuasiCoherent.PushforwardAffine
-import Mathlib.AlgebraicGeometry.Morphisms.Integral
-import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
-import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
-import Mathlib.RingTheory.LocalRing.ResidueField.Instances
-import SchemeTheory.GroupoidSchemes.FiniteFlatAffine.InvariantNorm
-import SchemeTheory.GroupoidSchemes.InvariantPointsHelpers
-import SchemeTheory.CohomologyOfSchemes.ClauseThree.GenericStalkInput
-import SchemeTheory.Descent.Parasitic.FinitePushforward
-import SchemeTheory.MoreOnFlatness.SubschemeFinitePresentation
-import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
-import SchemeTheory.PropertiesOfSchemes.Constructible
-import SchemeTheory.PropertiesOfSchemes.GenericPoints
-import SchemeTheory.MoreOnMorphisms.Thickenings.Affine
-import Preliminaries.CommutativeAlgebra.Norm.Projective
-import SchemeTheory.LimitsOfSchemes.AffineFromSurjectiveUniversallyClosed
-import SchemeTheory.MorphismsOfSchemes.FinitePresentation.LocallyNoetherian
-import Mathlib.AlgebraicGeometry.Fiber
-import SchemeTheory.GroupoidSchemes.Stabilizer.ConstructingInvariantOpens
-import SchemeTheory.Varieties.FindingAffineOpens.CommonAffineOpenOfDimensionOnePointsFiniteComponents
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.RelativeLocalCriteria
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteMorphismSeparated
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtaleChartSmallerBase
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Extension
 import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.KernelPairRelation
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsOfPullback
-import Mathlib.AlgebraicGeometry.AffineScheme
-import Mathlib.RingTheory.Ideal.Height
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocalRingDimension
-import Preliminaries.CommutativeAlgebra.QuasiFinite.Dimension
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IntegralFinite
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReasonableDenseSchematicLocus
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DimensionEtaleInvariance
-import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.EffectiveEtaleDescent
-import SchemeTheory.MorphismsOfSchemes.Proper.Projective
-import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpace.StandardAffineChart
-import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.EtaleSplitQuasiFiniteReduction
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
-import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representability
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineHomTfaeComplete
-import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PointsAndCoverings.ChangeOfBaseScheme
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ImmersionQuasiAffineTfae
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
-import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SiteRepresentability
-import SchemeTheory.MorphismsOfSchemes.ChartImmersionFinish.Basic
-import SchemeTheory.MorphismsOfSchemes.Conormal.ConormalSequenceMiddle
-import SchemeTheory.ConstructionsOfSchemes.ProjShared.RelevantCover
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartSeparated
-import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteSurjectiveAffineSource
-import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcOpenSubspaceDescent
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Morphisms.IsomorphismLocusOnBase
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Surjective
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocusOnCharts
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ZariskiLocallyQuasiSeparatedTfae
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DimensionLocalRings
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Groupoids.FiniteFlatQuotient.FppfQuotient
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseSchematicLocus
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteFlatQuotientCharts
-import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.MonomorphicFieldRepresentative
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenCoverAlgebraic
 import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionCriteria
 import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation.Surjective
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PresentationFromQuotient
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PresentationSizeBounds
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.QuotientAlgebraic
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RelocalizeModules
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representability
 import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RepresentableOpenSubspace
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SchematicLocus
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianFiniteType
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated
+import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.Decent.IntegralClosedSubspaces
+import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.GeometricallyConnected
+import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.WeilDivisor
+import AlgebraicSpaceTheory.Bootstrap.Spaces.CoveringAlgebraic
+import AlgebraicSpaceTheory.Bootstrap.Spaces.RepresentabilityCriteria
+import AlgebraicSpaceTheory.Bootstrap.Spaces.Representable.Bootstrap.FlatRelationQuotient
+import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.GenericPoint
+import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.GeometricStalkExactness
+import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.IntegralClosedImage
+import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.PreimagePointSet
+import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.TranscendenceDegreeBound
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.CoverSideConditions
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.MinimalDegreeFibreBound
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineHigherPushforwardVanishing
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissageHigherRank
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSectionApproximation
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyDegreeZero
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.GenericTrivialization
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.GlobalSectionsRightExact
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageSectionsOverChart
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPushforwardAffine
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealSheafSmulTop
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperRepresentableDirectImageCoherence
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ReducedClosedSubspaceIrreducible
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SpecGlobalFunctions
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.AlgebraicGeometry.Spaces.Decent.ClosedPoints
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ConditionComparisons
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ElementaryEtaleNeighborhood
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.EtaleChartGeneralizations
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FinitenessConditions
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.OpenSubobject
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresSchemes
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PropertyGammaPermanence
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.QuasiCompactMonomorphicPoint
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReasonableDenseSchematicLocus
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReasonableImpliesFiniteFibres
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ResidueField
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Decent
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseSchematicLocus
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.EtaleSplitQuasiFiniteReduction
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FibreDegreeStratification
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericPointsFiniteComponents
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericallyFinite
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.MonomorphicFieldRepresentative
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Specializations
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.VeryReasonableImpliesReasonable
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ZariskiLocallyQuasiSeparatedVeryReasonable
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Fpqc.QuasiSeparated
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Fpqc.UniversallyClosed
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.LocalOnSource.Fppf
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.LocalOnSource.TopologyTransfer
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FinitePresentationFpqcLocalAtTarget
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FlatFpqcLocality
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcOpenSubspaceDescent
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcTargetLocalityTransfer
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiFiniteFpqcLocalAtTarget
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SeparatedFpqcLocalAtTarget
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalProperties
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalityFiniteness
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothSourceLocalityTransfer
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierDivisor
+import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ChartRestrictionFromSite
+import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Sheaf
+import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.GroupoidInSpacesOfComposable
+import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ImageSystemProperties
+import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SeparatedDescent
 import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.AffineOfUniversallyClosedSurjection
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ImageOnPoints
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RepresentedPoints
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.UnramifiedMonomorphism
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Affine
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedImmersionFinitePresentation
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.SmoothLocalAtSource
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IntegralFinite
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Monomorphisms
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Proper
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ProperCriteria
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SeparationAxioms
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineHomTfae
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineHomTfaeComplete
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionPoints
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBridge
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartRespectsIso
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteAffineProper
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteLocallyFreeEtaleLocal
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteLocallyFreeFiniteFlat
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteMorphismSeparated
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatOpenOnPoints
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ImmersionDenseOpenInSchemeTheoreticImage
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ImmersionQuasiAffineTfae
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.LocallyNoetherianFiniteType
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenComplement
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedImmersion
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedSubset
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperSmallerBase
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactComposition
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactOnPoints
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocusOnCharts
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteSeparatedRepresentable
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RationalFunctions
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionAtPoint
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionQuasiFinite
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedVariants
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationMorphismProperties
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothAtlas
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothMorphismProperty
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.TranscendenceDegreeChart
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Unramified
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Valuative.Criterion
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.WeaklyAssociatedPushforward
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ZariskiMainTheoremGeneral
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ZeroScheme
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Surjective
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Unramified
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ValuativeCriteria
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.IndQuasiAffineFpqcSheaf
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Groupoids.FiniteFlatQuotient.FppfQuotient
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtFinitePoints
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtPoint
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Chow.IntegralClosedSubspaceMaps
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClopenPartRepresentable
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionProper
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseSchematicLocusEquivalence
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.UnramifiedMonomorphism
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DimensionEtaleInvariance
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DimensionLocalRings
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartSeparated
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteFlatQuotientCharts
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.IdealProduct
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ImmersionPointEmbedding
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocalRingDimension
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleSectionsInjective
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianFiniteType
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianPoints
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.MonomorphismPoints
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsOfPullback
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsPullback
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Presentation.Points
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactPointSpace
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedFibreProducts
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleChart
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleMorphism
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SchematicLocus
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SeparatedAffineBase
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSharpBaseChange
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ZariskiGluingInSite
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ZariskiLocallyQuasiSeparatedTfae
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Topologies.Fpqc.SheafCondition
+import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.FppfCoverings
+import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
+import Mathlib.Algebra.BigOperators.Finprod
+import Mathlib.Algebra.Category.FGModuleCat.Basic
+import Mathlib.Algebra.Category.Ring.Colimits
+import Mathlib.Algebra.Category.Ring.Constructions
+import Mathlib.Algebra.DirectSum.Basic
+import Mathlib.Algebra.MvPolynomial.Cardinal
+import Mathlib.Algebra.Ring.ULift
+import Mathlib.AlgebraicGeometry.AffineScheme
+import Mathlib.AlgebraicGeometry.AffineSpace
+import Mathlib.AlgebraicGeometry.Cover.MorphismProperty
+import Mathlib.AlgebraicGeometry.Cover.QuasiCompact
+import Mathlib.AlgebraicGeometry.Cover.Sigma
+import Mathlib.AlgebraicGeometry.Fiber
+import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import Mathlib.AlgebraicGeometry.Limits
+import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+import Mathlib.AlgebraicGeometry.Morphisms.Finite
+import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
+import Mathlib.AlgebraicGeometry.Morphisms.Flat
+import Mathlib.AlgebraicGeometry.Morphisms.Immersion
+import Mathlib.AlgebraicGeometry.Morphisms.Integral
+import Mathlib.AlgebraicGeometry.Morphisms.LocalFlatDescent
+import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
+import Mathlib.AlgebraicGeometry.Morphisms.Separated
+import Mathlib.AlgebraicGeometry.Noetherian
+import Mathlib.AlgebraicGeometry.Properties
+import Mathlib.AlgebraicGeometry.Scheme
+import Mathlib.CategoryTheory.Bicategory.LocallyDiscrete
+import Mathlib.CategoryTheory.Bicategory.LocallyGroupoid
+import Mathlib.CategoryTheory.Comma.StructuredArrow.Small
+import Mathlib.CategoryTheory.IsomorphismClasses
+import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
+import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
+import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
+import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
+import Mathlib.CategoryTheory.Limits.Constructions.Pullbacks
+import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.ProdComparison
+import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
+import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
+import Mathlib.CategoryTheory.Localization.CalculusOfFractions
+import Mathlib.CategoryTheory.MorphismProperty.Descent
+import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+import Mathlib.CategoryTheory.Sites.ConstantSheaf
+import Mathlib.CategoryTheory.Sites.DenseSubsite.InducedTopology
+import Mathlib.CategoryTheory.Sites.Equivalence
+import Mathlib.CategoryTheory.Sites.LocallyInjective
+import Mathlib.CategoryTheory.Sites.LocallySurjective
+import Mathlib.CategoryTheory.Sites.Subcanonical
+import Mathlib.Order.CompletePartialOrder
+import Mathlib.Order.ConditionallyCompleteLattice.Basic
+import Mathlib.Order.Int.ConditionallyCompleteOrder
+import Mathlib.Order.WithBotTop
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.Ideal.Height
+import Mathlib.RingTheory.KrullDimension.Basic
+import Mathlib.RingTheory.LocalRing.Length
+import Mathlib.RingTheory.LocalRing.ResidueField.Instances
+import Mathlib.RingTheory.OrderOfVanishing.Noetherian
+import Mathlib.RingTheory.RingHom.Flat
+import Mathlib.RingTheory.RingHom.Injective
+import Mathlib.RingTheory.SimpleModule.Basic
+import Mathlib.RingTheory.TensorProduct.Quotient
+import Mathlib.RingTheory.Valuation.ValuationRing
+import Mathlib.Tactic.TFAE
+import Mathlib.Topology.Constructible
+import Mathlib.Topology.Constructions
+import Mathlib.Topology.Irreducible
+import Mathlib.Topology.LocallyClosed
+import Mathlib.Topology.LocallyFinite
+import Mathlib.Topology.Maps.Basic
+import Mathlib.Topology.Sets.OpenCover
+import Mathlib.Topology.Sober
+import Mathlib.Topology.Spectral.Prespectral
+import Preliminaries.Categories.MorphismProperty.BaseChangeCommSquare
+import Preliminaries.CohomologyOfSheaves.CompactSubset.CompactSections
+import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+import Preliminaries.CommutativeAlgebra.Norm.Projective
+import Preliminaries.CommutativeAlgebra.QuasiFinite.Dimension
+import Preliminaries.ModulesOnSites.Sheaf.GeneratedByGlobalSections
+import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.RlimBasic
+import Preliminaries.MoreOnAlgebra.Fitting.Rank
+import Preliminaries.SetTheory.Affine
+import Preliminaries.SetTheory.Coverings
+import Preliminaries.SetTheory.Cutoff
+import Preliminaries.SetTheory.FiniteType
+import Preliminaries.SetTheory.FlatSurjective
+import Preliminaries.SitesAndSheaves.Descent.IsStack.FiberIso
+import Preliminaries.SitesAndSheaves.Localization.RelocalizeRestrictProduct
+import Preliminaries.SitesAndSheaves.MorphismOfSitesLimits
+import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+import Preliminaries.Topology.Dimension.Catenary
+import Preliminaries.Topology.Dimension.CatenaryAdditive
+import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+import Preliminaries.Topology.Dimension.DimensionFunction
+import Preliminaries.Topology.Dimension.DimensionFunctionCatenary
+import Preliminaries.Topology.Dimension.DimensionFunctionDifference
+import Preliminaries.Topology.Dimension.DimensionFunctionObstruction
+import Preliminaries.Topology.Noetherian.CatenaryOpenCovering
+import Preliminaries.Topology.Noetherian.Defs
+import Preliminaries.Topology.Noetherian.Image
+import Preliminaries.Topology.Noetherian.QuasiCompactLocally
+import SchemeTheory.AlgebraicCurves.VanishingResults.AutomaticProperties
+import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+import SchemeTheory.CohomologyOfSchemes.AmpleH1Vanishing.SectionsEpi
+import SchemeTheory.CohomologyOfSchemes.FiniteSurjectiveAffine
+import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+import SchemeTheory.ConstructionsOfSchemes.ProjShared.RelevantCover
+import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpace.StandardAffineChart
+import SchemeTheory.Descent.BaseSites
+import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
+import SchemeTheory.Descent.FpqcQuasiFinite
+import SchemeTheory.Descent.Germ.TranscendenceDegreeFinite
+import SchemeTheory.Descent.LocalOnSourceTopologies.AffineCriteria
+import SchemeTheory.Descent.LocalOnSourceTopologies.Fppf
+import SchemeTheory.Descent.LocalProperties.Noetherian
+import SchemeTheory.Descent.Parasitic.FinitePushforward
+import SchemeTheory.Descent.SmoothFpqcLocalAtTarget
+import SchemeTheory.Divisors.AssociatedPoints.Vanishing
+import SchemeTheory.Divisors.EffectiveCartierStalk.Stalkwise
+import SchemeTheory.Divisors.Groupoids.FittingIdealSheaf
+import SchemeTheory.Divisors.Norm.Basic
+import SchemeTheory.Divisors.ReesAlgebra.AffineCharts
+import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+import SchemeTheory.Divisors.ReflexiveStalk.Basic
+import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.DescentFullyFaithful
+import SchemeTheory.GroupoidSchemes.Basic
+import SchemeTheory.GroupoidSchemes.FieldExtensionEvaluation
+import SchemeTheory.GroupoidSchemes.FiniteFlatAffine.AffineQuotientPoints
+import SchemeTheory.GroupoidSchemes.FiniteFlatAffine.InvariantNorm
+import SchemeTheory.GroupoidSchemes.IdealSheafComap
+import SchemeTheory.GroupoidSchemes.InvariantSubscheme.Basic
+import SchemeTheory.GroupoidSchemes.OverField.GroupoidOfEquivalenceRelation
+import SchemeTheory.GroupoidSchemes.Pullback
+import SchemeTheory.GroupoidSchemes.Relations.PreRelations
+import SchemeTheory.GroupoidSchemes.Stabilizer.ConstructingInvariantOpens
+import SchemeTheory.GroupoidSchemes.Stabilizer.InvariantAffineOpen
+import SchemeTheory.GroupoidSchemes.Stabilizer.RestrictionGroupoid
+import SchemeTheory.LimitsOfSchemes.AffineFromSurjectiveUniversallyClosed
+import SchemeTheory.LimitsOfSchemes.ModuleDescent.InvertibleInput
+import SchemeTheory.MoreOnFlatness.SubschemeFinitePresentation
+import SchemeTheory.MoreOnGroupoidSchemes.GroupoidInverse
+import SchemeTheory.MoreOnGroupoidSchemes.OverPullback
+import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.DegreeOpenness
+import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.DegreeStratification
+import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+import SchemeTheory.MoreOnMorphisms.Thickenings.Affine
+import SchemeTheory.MorphismsOfSchemes.ChartImmersionFinish.Basic
+import SchemeTheory.MorphismsOfSchemes.Chow.RelativeDimension
+import SchemeTheory.MorphismsOfSchemes.Conormal.AffineCoborder
+import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFiniteUniversallyBounded
+import SchemeTheory.MorphismsOfSchemes.FibreDimension.UniversallyBoundedBaseChange
+import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.BaseChange
+import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
+import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.LocalAtTarget
+import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeOfRank
+import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.AffineTarget
+import SchemeTheory.MorphismsOfSchemes.FinitePresentation.LocallyNoetherian
+import SchemeTheory.MorphismsOfSchemes.Proper.Projective
+import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+import SchemeTheory.PropertiesOfSchemes.AlgebraicGeometry.Properties.Noetherian
+import SchemeTheory.PropertiesOfSchemes.AmpleCluster.QuasiAffineAndImmersion
+import SchemeTheory.PropertiesOfSchemes.Constructible
+import SchemeTheory.PropertiesOfSchemes.GenericPoints
+import SchemeTheory.Schemes.ClopenIdempotent
+import SchemeTheory.Schemes.Glueing.ProjectiveLine
+import SchemeTheory.Schemes.QuasiCoherent.AffineLocalFree
+import SchemeTheory.Schemes.QuasiCoherent.PushforwardAffine
+import SchemeTheory.TopologiesOnSchemes.Etale.SmallEtaleBaseChange
+import SchemeTheory.TopologiesOnSchemes.Fppf.StandardCoverings
+import SchemeTheory.TopologiesOnSchemes.Fppf.Subcanonical
+import SchemeTheory.TopologiesOnSchemes.Smooth.BigSite
+import SchemeTheory.Varieties.FindingAffineOpens.CommonAffineOpenOfDimensionOnePointsFiniteComponents
 
 /-!
-# Families of curves with `H⁰ = κ` and fibres of dimension one (Stacks 0E6J)
-
-Let `f : X ⟶ S` be a family of curves (Tag 0D4Z) such that `f_*𝒪_X = 𝒪_S`, and this holds after
-every base change, and all of whose fibres have dimension one. These are the families defining
-the open substack `Curves^{h0,1}` of Tag 0E6I. Then `f` is Cohen–Macaulay of relative dimension
-one, so that the family is one of those defining the open substack `Curves^{CM,1}` of Tag 0E1F:
-this is the inclusion `Curves^{h0,1} ⊂ Curves^{CM,1}` of Tag 0E6J.
-
-The proof is the source's. At a point `x` of `X` lying over `s ∈ S`, choose a field-valued point
-`Spec k ⟶ S` representing `s`; the base change `X_k ⟶ Spec k` is again a family of curves with
-`H⁰(X_k, 𝒪_{X_k}) = k` and of dimension one, and both conditions at `x` may be read off it. The
-algebraic space `X_k` is a scheme (Tag 0ADD), so that Tag 0BY5 applies to it: a proper scheme of
-dimension one over `k` with only constant global functions is Cohen–Macaulay and
-equidimensional of dimension one.
+# The dimension of the fibres in a cartesian square
 
 ## Main results
 
-* `CurveFamily.isCohenMacaulayDimOneFamily_of_hasUniversallyBijectiveGlobalFunctions`:
-  **Stacks 0E6J**, a family of curves with `f_*𝒪_X = 𝒪_S` universally and fibres of dimension
-  one is Cohen–Macaulay of relative dimension one.
-
-## Implementation notes
-
-The open substacks of the source are determined by their objects, and inclusion of open
-substacks is inclusion of their objects (Tag 04YM), so the inclusion is stated objectwise, on the
-category of families of curves of Tag 0D4Z: the hypotheses are the defining conditions of
-`Curves^{h0,1}` in clause (1)(b) of Tag 0E6I, and the conclusion is
-`AlgebraicGeometry.IsCohenMacaulayDimOneFamily`, the defining condition of `Curves^{CM,1}` in
-clause (1)(b) of Tag 0E1F.
-
-The condition `f_*𝒪_X = 𝒪_S`, universally, is
-`AlgebraicGeometry.HasUniversallyBijectiveGlobalFunctions`: pullback of global regular functions
-along every base change `X ×_S Y ⟶ Y` by an algebraic space `Y` over `S` is bijective. The
-condition that the fibres have dimension one is that the fibre dimension of Tag 0D4M is one at
-every point of `S`; in particular every fibre is nonempty. Over a field `k` the first condition
-gives `H⁰(X_k, 𝒪_{X_k}) = k`, by base change along the identity of `Spec k`.
+* `AlgebraicGeometry.Space.fiberDimension_eq_comp_of_isPullback`: the dimension of the fibres of a
+  morphism of finite type does not change under base change.
 
 ## References
 
 * [Stacks Project, Tag 0E6J](https://stacks.math.columbia.edu/tag/0E6J)
-* [Stacks Project, Tag 0E6I](https://stacks.math.columbia.edu/tag/0E6I)
-* [Stacks Project, Tag 0E1F](https://stacks.math.columbia.edu/tag/0E1F)
-* [Stacks Project, Tag 0BY5](https://stacks.math.columbia.edu/tag/0BY5)
-* [Stacks Project, Tag 0ADD](https://stacks.math.columbia.edu/tag/0ADD)
-* [Stacks Project, Tag 0D4M](https://stacks.math.columbia.edu/tag/0D4M)
--/
-
-/- The source states the inclusion for the open substacks
-`Curves^{h0,1}` (Tag 0E6I) and `Curves^{CM,1}` (Tag 0E1F) of the algebraic
-stack `Curves` (Tag 0D5A). Neither open substack is constructed in this library. The inclusion
-of open substacks is the inequality of their object properties, which
-this theorem gives through their characterizations (1) in Tags 0E6I and 0E1F. -/
-
-@[expose] public section
-
-open CategoryTheory CategoryTheory.Limits
-
-end
-
-/-!
-## The open substack `Curves^{h0,1}` of the stack of curves (towards Stacks 0E6I)
-
-Stacks 0E6I cuts out of the stack of curves the open substack `Curves^{h0,1}` of families of
-curves `f : X → S` with `f_*𝒪_X = 𝒪_S`, universally, and whose fibres have dimension `1`. Its
-proof combines three inputs with the method of Section 0E0E:
-
-* the locus of points `s` of the base where `κ(s) = H⁰(X_s, 𝒪_{X_s})` is open, and its formation
-  commutes with base change (Stacks 0E0R);
-* the locus where the fibres have dimension `1` is open (Stacks 0D4R);
-* for a family all of whose fibres over fields `k` have `H⁰ = k`, `f_*𝒪_X = 𝒪_S` holds
-  universally (Stacks 0E6B, part (a)).
-
-This file proves the second input and every step of the assembly, including part (2) over a
-field; the first and third inputs enter as explicit hypotheses `hopen` and `hpush`, in the
-curve-family form stated here, so no declaration of this file carries a `stacks` attribute.
-
-## Main results
-
-* `AlgebraicGeometry.Space.fiberDimension_eq_comp_of_isPullback`: the fibre dimension of a base
-  change along a cartesian square is the fibre dimension of the original morphism at the image
-  point (Stacks 0D4N for an arbitrary cartesian square).
-
-## Implementation notes
-
-"`f_*𝒪_X = 𝒪_S`, universally" is `AlgebraicGeometry.HasUniversallyBijectiveGlobalFunctions`, as
-for prestable families (Stacks 0E6T). The fibrewise condition `κ = H⁰` is read in the same
-language, at the base changes along the morphisms `Spec k → S` of the site: pullback of global
-regular functions along `X ×_S Spec k → Spec k` is bijective. That is the hypothesis (2) of Stacks
-0E6B, and it is the specialization of `HasUniversallyBijectiveGlobalFunctions` to field spectra.
-
-The dimension of a fibre is `AlgebraicGeometry.Space.fiberDimension`, the quantity (1) of Stacks
-0D4M; it is `⊥` over a point with empty fibre, so "the fibres have dimension `1`" includes the
-surjectivity of `f` noted in the source.
-
-Part (2) is stated, as part (1) of Stacks 0E0E is, for the family of curves
-`AlgebraicGeometry.curveFamilyOfSchemeMorphism` of a proper morphism `g : T ⟶ W` of the site with
-`W = Spec k`; `H⁰(X, 𝒪_X) = k` is the bijectivity of pullback of global sections along
-`X → Spec k`. The converse direction of part (2) passes through hypothesis (2) of Stacks 0E6B:
-global sections of the quasi-compact, quasi-separated scheme `X` commute with the flat base change
-`k → k'` (`AlgebraicGeometry.isPushout_appTop_of_flat`).
-
-## References
-
-* [Stacks Project, Tag 0E6I](https://stacks.math.columbia.edu/tag/0E6I)
-* [Stacks Project, Tag 0E0E](https://stacks.math.columbia.edu/tag/0E0E)
-* [Stacks Project, Tag 0D4R](https://stacks.math.columbia.edu/tag/0D4R)
-* [Stacks Project, Tag 0E6B](https://stacks.math.columbia.edu/tag/0E6B)
-* [Stacks Project, Tag 0E0R](https://stacks.math.columbia.edu/tag/0E0R)
-* [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
+* [Stacks Project, Tag 0D4N](https://stacks.math.columbia.edu/tag/0D4N)
 -/
 
 @[expose] public noncomputable section
@@ -881,7 +872,7 @@ namespace Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- The fibre dimension is unchanged by precomposition with an isomorphism of the source. -/
+/-- The dimension of the fibres of a morphism does not change if an isomorphism is put before it. -/
 theorem fiberDimension_iso_comp {W X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : W ≅ X)
     (f : X ⟶ Y) (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
     (hf : IsLocallyOfFiniteType B S hS f) :
@@ -909,10 +900,8 @@ theorem fiberDimension_iso_comp {W X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} 
     obtain ⟨n, hn, hle⟩ := h (pointsMap B S hS W e.hom w) (by rw [← pointsMap_comp_apply, hw])
     exact ⟨n, (hiff n w).2 hn, hle⟩
 
-/-- **Fibre dimension along a cartesian square** (Stacks 0D4N for an arbitrary cartesian
-square). If `p : W ⟶ Z` is the base change of a morphism of finite type `f : X ⟶ Y` of algebraic
-spaces along `g : Z ⟶ Y`, the fibre of `p` over `z` has the dimension of the fibre of `f` over
-`g(z)`. -/
+/-- Let `p : W ⟶ Z` be the base change of a morphism `f : X ⟶ Y` of finite type along `g : Z ⟶ Y`.
+The fibre of `p` over `z` has the dimension of the fibre of `f` over `g z`. -/
 theorem fiberDimension_eq_comp_of_isPullback {W X Z Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {p : W ⟶ Z} {q : W ⟶ X} {g : Z ⟶ Y} {f : X ⟶ Y} (sq : IsPullback p q g f)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
@@ -931,8 +920,6 @@ theorem fiberDimension_eq_comp_of_isPullback {W X Z Y : (BigFppfOver B S hS)ᵒ�
     fiberDimension_pullback_snd B S hS f g hX hY hZ hf]
 
 end Space
-
-variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
 
 end AlgebraicGeometry
 

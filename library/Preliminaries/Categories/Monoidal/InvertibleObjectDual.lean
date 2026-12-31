@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/InvertibleObjectDual.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,63 +13,22 @@ public import Preliminaries.Categories.Monoidal.RigidAdjunction
 /-!
 # An invertible object and its inverse form an exact pairing
 
-Let `C` be a monoidal category and let `L` be an object admitting a two-sided tensor inverse
-`L'`, i.e. a `CategoryTheory.MonoidalCategory.HasInverse L` — isomorphisms `L ⊗ L' ≅ 𝟙_ C` and
-`L' ⊗ L ≅ 𝟙_ C`, with no compatibility between them. Then `L'` is a **left dual** of `L` in the
-sense of Categories, Definition 0FFP: there are a coevaluation `η : 𝟙_ C ⟶ L ⊗ L'` and an
-evaluation `ε : L' ⊗ L ⟶ 𝟙_ C` satisfying the two triangle identities, which is Mathlib's
-`CategoryTheory.ExactPairing L L'`.
-
-The coevaluation of the pairing produced below *is* `h.isoLeft.inv`, which
-`HasInverse.coevaluation_exactPairing` records; the evaluation, however, is **not**
-`h.isoRight.hom`. An exact pairing is more than a pair of isomorphisms: with the coevaluation
-fixed, the evaluation is determined, and the one the `HasInverse` datum happens to carry need not
-be it. The adjunction below supplies the one that is.
+Let `L` be an object of a monoidal category `C` with isomorphisms `L ⊗ L' ≅ 𝟙_ C` and
+`L' ⊗ L ≅ 𝟙_ C`. Then `L'` is a left dual of `L`: the inverse of the first isomorphism is the
+coevaluation of an exact pairing. Its evaluation differs in general from the second isomorphism.
 
 ## Main results
 
-* `CategoryTheory.MonoidalCategory.HasInverse.hasInverseInv`: the inverse of an invertible object
-  is invertible, with inverse the object itself.
 * `CategoryTheory.MonoidalCategory.HasInverse.tensorRightAdjunction`: the adjunction
-  `tensorRight L ⊣ tensorRight L'` whose hom-set bijection is
-  `f ↦ (unit iso) ≫ f ▷ L'`, written out so that its tensor compatibility is checkable.
-* `CategoryTheory.MonoidalCategory.HasInverse.isTensorCompatible`: that adjunction is compatible
-  with the tensor structure in the sense of `CategoryTheory.Adjunction.IsTensorCompatible`
-  (Stacks 0FFR).
-* `CategoryTheory.MonoidalCategory.HasInverse.exactPairing`: hence `ExactPairing L h.inv`.
-* `CategoryTheory.MonoidalCategory.HasInverse.coevaluation_exactPairing`: its coevaluation is the
-  given isomorphism `𝟙_ C ≅ L ⊗ L'`, which pins the pairing down rather than leaving it an
-  unconstrained inhabitant of its type.
+  `- ⊗ L ⊣ - ⊗ L'`
+* `CategoryTheory.MonoidalCategory.HasInverse.isTensorCompatible`: it is compatible with tensor
+  products
+* `CategoryTheory.MonoidalCategory.HasInverse.exactPairing`: the exact pairing of `L` and `L'`
 * `CategoryTheory.MonoidalCategory.IsInvertible.exists_exactPairing`: an invertible object has a
-  left dual.
-* `CategoryTheory.MonoidalCategory.hasInverseUnit`: the unit object is invertible, so the
-  hypothesis of the two preceding results has an inhabitant over every monoidal category and
-  neither is vacuous.
-
-## Implementation notes
-
-This is a step of the proof of Stacks 0FPG, clause (1) ⟹ clause (2) — the source's "then `N` is
-a left dual for `M` in the monoidal category `D(𝒪_X)` and we conclude that `M` is perfect by
-Lemma 0FPD" — and not a clause of any tag, so nothing here carries a `@[stacks …]` attribute.
-
-The route is the converse half of Stacks 0FFR, `CategoryTheory.Adjunction.IsTensorCompatible`
-of `Preliminaries.Categories.Monoidal.RigidAdjunction`: a tensor-compatible adjunction
-`tensorRight L ⊣ tensorRight L'` *is* an exact pairing. Going through it avoids the usual
-difficulty, that the candidate `η := h.isoLeft.inv` and `ε := h.isoRight.hom` read off a
-`HasInverse` do **not** satisfy the triangle identities — the evaluation has to be corrected by
-an automorphism of the unit, and the adjunction performs that correction.
-
-The adjunction is **not** `h.tensorRightEquivalence.toAdjunction`. `CategoryTheory.Equivalence.mk`
-replaces the unit it is given by `CategoryTheory.Equivalence.adjointifyη` of it, so the unit of
-that adjunction is a long composite rather than the natural isomorphism `unitIso` below, and
-tensor compatibility — which is a statement about the hom-set bijection — becomes unreadable.
-Here the bijection is built by hand out of `unitIso` and the full faithfulness of
-`tensorRight L'`, so `homEquiv_apply` is an equation one can rewrite with, and the tensor
-compatibility reduces to `unitIso_whiskerLeft`, a single pentagon-and-naturality identity.
+  left dual
 
 ## References
 
-* [Stacks Project, Tag 0FFN](https://stacks.math.columbia.edu/tag/0FFN)
 * [Stacks Project, Tag 0FFP](https://stacks.math.columbia.edu/tag/0FFP)
 * [Stacks Project, Tag 0FFR](https://stacks.math.columbia.edu/tag/0FFR)
 * [Stacks Project, Tag 0FPG](https://stacks.math.columbia.edu/tag/0FPG)
@@ -113,15 +73,15 @@ theorem unitIso_hom (A : C) :
     (h.unitIso A).hom = (ρ_ A).inv ≫ A ◁ h.isoLeft.inv ≫ (α_ A L h.inv).inv :=
   rfl
 
-/-- `unitIso` is natural: it is the unit of the pair of tensoring functors. -/
+/-- The isomorphism `unitIso` is natural. -/
 theorem unitIso_naturality {A B : C} (f : A ⟶ B) :
     f ≫ (h.unitIso B).hom = (h.unitIso A).hom ≫ (f ▷ L) ▷ h.inv := by
   simp only [unitIso_hom, Category.assoc]
   rw [rightUnitor_inv_naturality_assoc, ← whisker_exchange_assoc,
     associator_inv_naturality_left]
 
-/-- **The pentagon-and-naturality identity behind tensor compatibility.** The unit isomorphism
-at `W ⊗ A`, followed by the associator, is the unit isomorphism at `A` whiskered by `W`. -/
+/-- The isomorphism `unitIso` at `W ⊗ A` followed by the associator is `W` tensored with `unitIso`
+at `A`. -/
 theorem unitIso_whiskerLeft (W A : C) :
     (h.unitIso (W ⊗ A)).hom ≫ (α_ W A L).hom ▷ h.inv
       = W ◁ (h.unitIso A).hom ≫ (α_ W (A ⊗ L) h.inv).inv := by
@@ -143,18 +103,16 @@ theorem homEquiv_apply (A B : C) (f : A ⊗ L ⟶ B) :
   simp [homEquiv, fullyFaithfulTensorRightInv, Functor.FullyFaithful.homEquiv,
     Iso.homCongr]
 
-/-- **The adjunction `- ⊗ L ⊣ - ⊗ L'` of a two-sided inverse**, with the hom-set bijection
-`homEquiv` on the nose. Its naturality in the source variable is the naturality of `unitIso`, and
-in the target variable is the functoriality of `- ▷ L'`. -/
+/-- The adjunction `- ⊗ L ⊣ - ⊗ L'` of an object `L` with inverse `L'`. -/
 def tensorRightAdjunction : tensorRight L ⊣ tensorRight h.inv :=
   Adjunction.mkOfHomEquiv
     { homEquiv := h.homEquiv
-      homEquiv_naturality_left_symm := fun {A' A B} f g => by
+      homEquiv_naturality_left_symm := fun {A' A B} f g ↦ by
         rw [Equiv.symm_apply_eq, h.homEquiv_apply]
         change _ = (h.unitIso A').hom ≫ (f ▷ L ≫ (h.homEquiv A B).symm g) ▷ h.inv
         rw [comp_whiskerRight, ← Category.assoc, ← h.unitIso_naturality, Category.assoc,
           ← h.homEquiv_apply, Equiv.apply_symm_apply]
-      homEquiv_naturality_right := fun {A B B'} f g => by
+      homEquiv_naturality_right := fun {A B B'} f g ↦ by
         simp only [h.homEquiv_apply]
         change _ = ((h.unitIso A).hom ≫ f ▷ h.inv) ≫ g ▷ h.inv
         rw [comp_whiskerRight, Category.assoc] }
@@ -164,9 +122,7 @@ theorem tensorRightAdjunction_homEquiv (A B : C) :
     (h.tensorRightAdjunction).homEquiv A B = h.homEquiv A B := by
   rw [tensorRightAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
 
-/-- **The adjunction of a two-sided inverse is compatible with the tensor structure**, in the
-sense of Stacks 0FFR: tensoring on the left by an object commutes with the hom-set bijection.
-This is `unitIso_whiskerLeft` together with the naturality of the associator. -/
+/-- The adjunction `- ⊗ L ⊣ - ⊗ L'` is compatible with tensor products from the left. -/
 theorem isTensorCompatible : (h.tensorRightAdjunction).IsTensorCompatible := by
   intro W Z Z' f
   rw [h.tensorRightAdjunction_homEquiv, h.tensorRightAdjunction_homEquiv, h.homEquiv_apply,
@@ -175,12 +131,7 @@ theorem isTensorCompatible : (h.tensorRightAdjunction).IsTensorCompatible := by
   simp only [Category.assoc]
   rw [associator_inv_naturality_middle]
 
-/-- **An invertible object is a left dual of its inverse.** For a two-sided tensor inverse `L'`
-of `L` in a monoidal category, `L` and `L'` form an exact pairing: `L'` is a left dual of `L` in
-the sense of Categories, Definition 0FFP, with coevaluation `𝟙_ C ⟶ L ⊗ L'` and evaluation
-`L' ⊗ L ⟶ 𝟙_ C`.
-
-This is the converse half of Stacks 0FFR applied to the adjunction `- ⊗ L ⊣ - ⊗ L'`. -/
+/-- An object `L` and its inverse `L'` form an exact pairing: `L'` is a left dual of `L`. -/
 @[instance_reducible]
 def exactPairing : ExactPairing L h.inv :=
   h.isTensorCompatible.exactPairing
@@ -201,12 +152,10 @@ theorem coevaluation_exactPairing :
 
 end HasInverse
 
-/-- **An invertible object of a monoidal category has a left dual.** This is the step of the
-proof of Stacks 0FPG which turns clause (1), the invertibility of `M`, into the hypothesis of
-Stacks 0FPD, that `M` admits a left dual. -/
+/-- An invertible object of a monoidal category has a left dual. -/
 theorem IsInvertible.exists_exactPairing {L : C} (h : IsInvertible L) :
     ∃ N : C, Nonempty (ExactPairing L N) :=
-  h.elim fun h => ⟨h.inv, ⟨h.exactPairing⟩⟩
+  h.elim fun h ↦ ⟨h.inv, ⟨h.exactPairing⟩⟩
 
 /-! ### Non-vacuity of the hypothesis
 
@@ -215,7 +164,7 @@ depends on those data having inhabitants. The unit object supplies one over ever
 category, assuming nothing.
 -/
 
-/-- **The unit object is invertible**, its own two-sided tensor inverse by the left unitor. -/
+/-- The unit object is its own inverse. -/
 def hasInverseUnit : HasInverse (𝟙_ C) where
   inv := 𝟙_ C
   isoLeft := λ_ (𝟙_ C)

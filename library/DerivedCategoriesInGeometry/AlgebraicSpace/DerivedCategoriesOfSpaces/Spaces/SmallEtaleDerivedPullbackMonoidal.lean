@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
@@ -12,17 +12,13 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import Preliminaries.Categories.Monoidal.OplaxOfAssociativity
 
 /-!
-# Derived pullback as a monoidal functor on `D(𝒪)`
-
-For a morphism `g : X' ⟶ X` of algebraic spaces, derived pullback `Lg^* : D(𝒪_X) ⥤ D(𝒪_{X'})`
-with the isomorphisms `Lg^*(K ⊗^L L) ≅ Lg^*K ⊗^L Lg^*L` of Stacks 07A4 as structure maps is a
-strong monoidal functor for the monoidal structures of Stacks 0FPT: Stacks 07A4 is compatible
-with the associators, and `Lg^*𝒪_X ≅ 𝒪_{X'}`, so the tensor structure determines a unit
-satisfying both unit laws (`CategoryTheory.OplaxOfAssoc`).
+# The derived pullback as a monoidal functor
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackMonoidal`.
+* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackMonoidal`: for a morphism `g : X' ⟶ X` of
+  algebraic spaces, the functor `Lg^* : D(𝒪_X) ⥤ D(𝒪_{X'})` is monoidal, with the isomorphisms
+  `Lg^*(K ⊗^L L) ≅ Lg^* K ⊗^L Lg^* L`.
 
 ## References
 
@@ -39,8 +35,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -50,7 +44,7 @@ attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqual
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X X' : AlgebraicSpaces B S hS}
 
-/-- Naturality of Stacks 07A4 in the first variable. -/
+/-- The isomorphism `Lg^*(K ⊗^L L) ≅ Lg^* K ⊗^L Lg^* L` is natural in `K`. -/
 theorem smallEtaleDerivedPullbackTensorIso_naturality_left (g : X' ⟶ X)
     {K K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     (f : K ⟶ K')
@@ -65,7 +59,7 @@ theorem smallEtaleDerivedPullbackTensorIso_naturality_left (g : X' ⟶ X)
   simpa using ((smallEtaleDerivedPullbackTensorIso g).hom.naturality
     ((f, 𝟙 L) : ((K, L) : _ × _) ⟶ (K', L))).symm
 
-/-- Naturality of Stacks 07A4 in the second variable. -/
+/-- The isomorphism `Lg^*(K ⊗^L L) ≅ Lg^* K ⊗^L Lg^* L` is natural in `L`. -/
 theorem smallEtaleDerivedPullbackTensorIso_naturality_right (g : X' ⟶ X)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     {L L' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
@@ -80,8 +74,7 @@ theorem smallEtaleDerivedPullbackTensorIso_naturality_right (g : X' ⟶ X)
   simpa using ((smallEtaleDerivedPullbackTensorIso g).hom.naturality
     ((𝟙 K, f) : ((K, L) : _ × _) ⟶ (K, L'))).symm
 
-/-- The oplax monoidal structure of derived pullback on `D(𝒪)`, with cotensorator Stacks 07A4 and
-the counit that the cotensorator determines. -/
+/-- The oplax monoidal structure of `Lg^*` with the maps `Lg^*(K ⊗^L L) ⟶ Lg^* K ⊗^L Lg^* L`. -/
 @[instance_reducible]
 def smallEtaleDerivedPullbackOplaxMonoidal (g : X' ⟶ X) :
     @Functor.OplaxMonoidal
@@ -100,7 +93,7 @@ def smallEtaleDerivedPullbackOplaxMonoidal (g : X' ⟶ X) :
     (fun A A' A'' => (smallEtaleDerivedPullbackTensorIso_associativity g A A' A'').symm)
     (smallEtaleDerivedModulePullbackUnitIso g)
 
-/-- The counit of `smallEtaleDerivedPullbackOplaxMonoidal` is invertible. -/
+/-- The unit map of `smallEtaleDerivedPullbackOplaxMonoidal` is an isomorphism. -/
 theorem isIso_smallEtaleDerivedPullbackOplaxMonoidal_η (g : X' ⟶ X) :
     @IsIso _ _ _ _ (@Functor.OplaxMonoidal.η
       (DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) _
@@ -115,8 +108,8 @@ theorem isIso_smallEtaleDerivedPullbackOplaxMonoidal_η (g : X' ⟶ X) :
     (fun K L => (smallEtaleDerivedPullbackTensorIso g).hom.app (K, L))
     (smallEtaleDerivedModulePullbackUnitIso g)
 
-/-- **Derived pullback is a monoidal functor on `D(𝒪)`**, with the isomorphisms of Stacks 07A4 as
-its tensor structure, for the monoidal structures of Stacks 0FPT on `D(𝒪_X)` and `D(𝒪_{X'})`. -/
+/-- The monoidal structure of `Lg^* : D(𝒪_X) ⥤ D(𝒪_{X'})` with the isomorphisms `Lg^*(K ⊗^L L) ≅
+Lg^* K ⊗^L Lg^* L`. -/
 @[instance_reducible]
 def smallEtaleDerivedPullbackMonoidal (g : X' ⟶ X) :
     @Functor.Monoidal

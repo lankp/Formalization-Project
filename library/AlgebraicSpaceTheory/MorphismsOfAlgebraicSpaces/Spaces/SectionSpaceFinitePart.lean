@@ -2,64 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SectionSpaceFinitePart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Descent.SurjectiveEtaleDescent
+public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.AlgebraicSpace
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FinitePresentation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SectionOpenImmersion
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartSquares
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteAffineProper
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteLocallyFreeFiniteFlat
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteMorphismSeparated
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FlatFieldCover
-public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.AlgebraicSpace
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFiniteTfae
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IntegralFinite
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SectionOpenImmersion
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyClosed
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteBaseChange
-public import Mathlib.CategoryTheory.HomCongr
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
-public import Mathlib.CategoryTheory.Limits.Shapes.Products
-public import Mathlib.CategoryTheory.Limits.Yoneda
-public import Mathlib.Logic.Small.Basic
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
-public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ZariskiLocallyQuasiSeparatedTfae
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.ModulesOnSites.Presheaf.WellPowered
+public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import SchemeTheory.Divisors.ZeroSchemeExactSequence
+public import SchemeTheory.GroupoidSchemes.Modules.CoherentPullbackPushforward
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.PropertiesOfSchemes.IntegralApproximation.Basic
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeGeneration
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
 
 /-!
-# The space of sections as a locus in the finite part
+# Base change of étale morphisms
 
-Let `Z ⟶ U` be a finite morphism of the big fppf site of `U` and let `w : W ⟶ h_Z` be a
-morphism of presheaves on that site with `W` an algebraic space and `w` étale. A section of
-`W_T ⟶ Z_T` over a test object `T / U` is a morphism `σ : T × Z ⟶ W` over `Z`; such a `σ` is a
-section of the base change `T ×_U W ⟶ T × Z` of `w`, hence an open immersion, and its image is
-an open subspace of `T ×_U W` isomorphic to `T × Z` and therefore finite over `T`. So every
-section determines a pair of Stacks 04PC for the structure morphism `W ⟶ U`, that is a section
-of the finite part `(W/U)_fin`.
-
-This file carries out that construction and records its two properties: the pair attached to a
-restricted section is the base change of the pair attached to the section, and a section is
-determined by its pair.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isEtale_of_isPullback_of_isAlgebraicSpace`: étaleness of a morphism
-  of algebraic spaces passes to its base change along an arbitrary morphism of presheaves.
-
-## Implementation notes
-
-The target of the structure morphism `W ⟶ U` is the terminal presheaf rather than the presheaf
-represented by the final object `U / U` of the site, so that the structure morphism is literally
-`CategoryTheory.Limits.terminal.from` and the ambient fibre product of a pair is literally
-`CategoryTheory.Limits.pullback (terminal.from _) (terminal.from _)`. The terminal presheaf is
-an algebraic space by `AlgebraicGeometry.Space.isAlgebraicSpace_terminal`.
-
-The finiteness of `Z ⟶ U` is used only through finiteness of the projection `T × Z ⟶ T`, and no
-flatness or local freeness of it is needed here.
+A base change of an étale morphism of algebraic spaces is étale.
 
 ## References
 
@@ -78,12 +54,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-! ### Base change of étaleness along an arbitrary morphism -/
-
-/-- **Étaleness passes to a base change along an arbitrary morphism of presheaves.** Étaleness
-of morphisms of schemes is stable under base change and composition, holds for the étale
-morphisms and descends along a surjective étale morphism of sources, so the every-étale-chart
-form of étaleness is inherited by an arbitrary base change. -/
+/-- A base change of an étale morphism of algebraic spaces is étale. -/
 theorem isEtale_of_isPullback_of_isAlgebraicSpace (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {A C D E : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {a : A ⟶ C} {b : A ⟶ D} {g : C ⟶ E} {f : D ⟶ E} (sq : IsPullback a b g f)
@@ -93,15 +64,13 @@ theorem isEtale_of_isPullback_of_isAlgebraicSpace (B : BigFppfSite.{u}) (S : Sch
   (isEtale_iff_holdsOnEveryEtaleChart B S hS hA hC a).2
     (holdsOnEveryEtaleChart_of_isPullback_of_descent B S hS
       AlgebraicGeometry.Etale.etale_isStableUnderBaseChange
-      ⟨fun f g hf hg => by have := hf; have := hg; infer_instance⟩ (fun _ hi => hi)
-      (fun α k hα hαet h => by
+      ⟨fun f g hf hg ↦ by have := hf; have := hg; infer_instance⟩ (fun _ hi ↦ hi)
+      (fun α k hα hαet h ↦ by
         have := hα
         have := hαet
         have := h
         exact DCAG.Etale.etale_of_comp_surjective_etale α k)
       sq hD hE ((isEtale_iff_holdsOnEveryEtaleChart B S hS hD hE f).1 hf))
-
-/-! ### The terminal algebraic space and the structure morphisms -/
 
 variable (B : BigFppfSite.{u}) (U : Scheme.{u}) (hU : B.Contains U)
 

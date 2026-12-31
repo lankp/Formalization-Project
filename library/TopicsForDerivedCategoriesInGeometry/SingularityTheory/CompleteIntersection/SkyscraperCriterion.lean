@@ -15,7 +15,8 @@ public import SchemeTheory.CohomologyOfSchemes.DerivedVarieties.Orlov.Skyscraper
 public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.NoetherianInduction
 public import SchemeTheory.CohomologyOfSchemes.TopDegreeCoherentFiniteness.SupportedDevissage
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.Skyscraper
-import SchemeTheory.ChowHomologyAndChernClasses.Degrees.DimensionLayerStructureSheafClass
+
+import SchemeTheory.CohomologyOfSchemes.CoherentDevissage.Support
 
 /-!
 # Objects isomorphic to a shift of the residue field of a closed point
@@ -94,7 +95,7 @@ private theorem nonempty_pushforward_ideal_iso {Z : Scheme.{u}} (i : Z ⟶ X) [I
     (hx : SheafOfModules.supp ((pushforward i).obj I.toSheafOfModules) ⊆ {x}) :
     Nonempty ((pushforward i).obj I.toSheafOfModules ≅ residueFieldSkyscraperSheaf X x) := by
   have := hIc
-  have := isFinitePresentation_of_isCoherent I.toSheafOfModules
+  have := SheafOfModules.isFinitePresentation_of_isCoherent I.toSheafOfModules
   rw [supp_pushforward_submodule_eq_range i I inferInstance hI] at hx
   obtain ⟨z⟩ := (inferInstance : Nonempty Z)
   have hz : i.base z = x := hx ⟨z, rfl⟩
@@ -118,8 +119,8 @@ theorem exists_epi_mono_residueFieldSkyscraperSheaf [IsNoetherian X] {x : X} (F 
       (hG j.castSucc_le_succ)) ≅ S) := by
     obtain ⟨Z, i, _, _, I, hIc, hI, ⟨e⟩⟩ := hQ j
     obtain ⟨e'⟩ := nonempty_pushforward_ideal_iso i I hIc hI (x := x)
-      ((DCAG.Chow.supp_subset_of_epi (cokernel.π _ ≫ e.hom)).trans
-        ((DCAG.Chow.supp_subset_of_mono (G j.succ).arrow).trans hF))
+      ((DCAG.AlgebraicGeometry.CoherentDevissage.supp_subset_of_epi (cokernel.π _ ≫ e.hom)).trans
+        ((DCAG.AlgebraicGeometry.CoherentDevissage.supp_subset_of_mono (G j.succ).arrow).trans hF))
     exact ⟨e ≪≫ e'⟩
   obtain _ | n := n
   · have hz : IsZero ((⊥ : Subobject F) : X.Modules) :=

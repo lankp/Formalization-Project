@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/BimoduleTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 public import Preliminaries.CommutativeAlgebra.DirectSum.RangeGrading
@@ -13,64 +13,23 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.DGCategoryComp
 public import Preliminaries.DifferentialGradedAlgebra.Module.DGCategoryHomotopyCategory
 
 /-!
-# Tensoring with a differential graded bimodule
+# The tensor product with a differential graded bimodule
 
-Let `A` and `B` be differential graded algebras over a commutative ring `R`, let `M` be a right
-differential graded `A`-module and let `N` be a differential graded `(A, B)`-bimodule. The
-relative tensor product `M ⊗_A N` is then a right differential graded `B`-module, and the
-construction is a functor of differential graded categories from right differential graded
-`A`-modules to right differential graded `B`-modules. It therefore induces a functor on the
-ordinary categories of differential graded modules and a functor on their homotopy categories,
-and the square relating those two induced functors to the passage to homotopy classes commutes
-up to natural isomorphism.
+For a right differential graded `A`-module `M` and a differential graded `(A, B)`-bimodule `N`, the
+tensor product `M ⊗_A N` is a right differential graded `B`-module. It is a functor of differential
+graded categories in `M`, so it induces functors on the categories of differential graded modules
+and on their homotopy categories.
 
 ## Main definitions
 
-* `DifferentialGraded.Bimodule.BalancedBilinearMap`: a balanced, right `B`-linear bilinear chain
-  map out of `M` and `N`.
-* `DifferentialGraded.Bimodule.TensorDGFunctorData`: the tensor functor of differential graded
-  categories, together with its universal pure tensors.
-
-## Main results
-
-* `DifferentialGraded.Bimodule.tensorDGFunctor`: the tensor functor of differential graded
-  categories.
-* `DifferentialGraded.Bimodule.tensorCompFunctor` and
-  `DifferentialGraded.Bimodule.tensorHomotopyFunctor`: the induced functors on differential
-  graded modules and on homotopy categories.
-* `DifferentialGraded.Bimodule.tensorCompFunctor_quotient`: passing the ordinary tensor functor
-  to homotopy classes gives the tensor functor on homotopy categories.
-
-## Implementation notes
-
-*The tensor product is characterized, not named.* `TensorDGFunctorData` records a differential
-graded functor together with the universal balanced bilinear map into each of its values and the
-pure-tensor formula for its action on homogeneous morphisms. That is what pins the functor down:
-the underlying module of `M ⊗_A N` is built here as a direct sum of quotients, but no consumer
-should depend on that presentation, so the construction is private and only the data is public.
-
-*The underlying module is assembled degree by degree.* The degree-`k` piece of `M ⊗_A N` is the
-quotient of `⨁_{p + q = k} M^p ⊗_R N^q` by the homogeneous balancing relations
-`(x a) ⊗ y - x ⊗ (a y)`; `tensorFiberEquiv` identifies `M ⊗_R N` with the direct sum of those
-spaces, which is what lets the ungraded relative tensor product and the graded one be compared
-(`tensorQuotientEquiv`) and hence lets the universal property be proved on the ungraded quotient
-while the grading and differential are read off the graded one.
-
-*The left action is taken from the totalization API, and given a degree-correct name.* The left
-action of a homogeneous `a : A^n` on the whole of `N` is
-`DifferentialGraded.leftActionTotal`, with its multiplicativity, unitality, Leibniz rule and
-commutation with the right `B`-action. Beside it, `leftAct` names the action on a homogeneous
-element with the degree-`q + n` piece in its *declared* type. That is load-bearing rather than
-cosmetic: written through `Cochain.v`, the value only lies in `N^{q + n}` after unfolding
-`DifferentialGradedModule.toCochainComplex`, and a rewrite whose pattern mentions it then fails
-to match. Naming it is what removes the need to relax definitional-unfolding transparency, and
-with it the need for `erw`.
-
-*Bidegrees are packaged.* `tensorComponentInclusion_of_tmul` is
-`tensorComponentInclusion_tmul` with the bidegree carried as a single subtype element rather than
-as a pair of integers with a proof, so that rewriting with it requires no arithmetic unification
-on the index; this is what lets the graded Leibniz computation for the balancing relations run as
-a plain `rw`.
+* `DifferentialGraded.Bimodule.BalancedBilinearMap`: balanced bilinear maps on `M` and `N` that are
+  right `B`-linear and commute with the differentials
+* `DifferentialGraded.Bimodule.TensorDGFunctorData`: a functor with the universal property of
+  `- ⊗_A N`
+* `DifferentialGraded.Bimodule.tensorDGFunctor`: the functor `- ⊗_A N` of differential graded
+  categories
+* `DifferentialGraded.Bimodule.tensorCompFunctor`: the functor on differential graded modules
+* `DifferentialGraded.Bimodule.tensorHomotopyFunctor`: the functor on homotopy categories
 
 ## References
 
@@ -110,20 +69,15 @@ structure BalancedBilinearMap (M : DifferentialGradedModule A) (N : Bimodule A B
     toLinearMap (MulOpposite.op (a : A.A) • (x : M.M)) y =
       toLinearMap x
         ((show N.rightModule.grading (q + n) from
-          (N.leftAction.1.action n a).v q (q + n) (by omega) y) : N.rightModule.M)
+          (N.leftAction.1.action n a).v q (q + n) (by lia) y) : N.rightModule.M)
   /-- It is right `B`-linear in the second variable. -/
   map_right (x : M.M) (y : N.rightModule.M) (b : B.A) :
     toLinearMap x (MulOpposite.op b • y) = MulOpposite.op b • toLinearMap x y
 
-/-! ### The left action of `A` on the bimodule -/
-
-/-- The left action of a homogeneous `a : A^n` on a homogeneous element of the bimodule, as an
-element of the degree-shifted piece. Giving this its own name keeps the degree-`q + n` piece in
-the *declared* type, so that rewriting with it does not depend on unfolding
-`DifferentialGradedModule.toCochainComplex`. -/
+/-- The product of `a ∈ A^n` and `y ∈ N^q` in `N^{q + n}`. -/
 private noncomputable def leftAct (N : Bimodule A B) {n q : ℤ} (a : A.grading n)
     (y : N.rightModule.grading q) : N.rightModule.grading (q + n) :=
-  (N.leftAction.1.action n a).v q (q + n) (by omega) y
+  (N.leftAction.1.action n a).v q (q + n) (by lia) y
 
 /-- The left action of `A` on the whole of the bimodule. -/
 private noncomputable def leftTot (N : Bimodule A B) (a : A.A) :
@@ -133,12 +87,7 @@ private noncomputable def leftTot (N : Bimodule A B) (a : A.A) :
 private theorem leftTot_coe (N : Bimodule A B) {n q : ℤ} (a : A.grading n)
     (y : N.rightModule.grading q) :
     leftTot N (a : A.A) (y : N.rightModule.M) = (leftAct N a y : N.rightModule.M) := by
-  change leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A)
-    (y : N.rightModule.M) = _
-  rw [leftActionTotal_apply A B N.rightModule N.leftAction.1 n a,
-    totalizeCochain_apply_of_eq B N.rightModule n q (q + n) rfl
-      (N.leftAction.1.action n a) y]
-  rfl
+  exact leftActionTotal_apply_coe A B N.rightModule N.leftAction.1 a y
 
 private theorem leftTot_op_smul_coe (N : Bimodule A B) {n : ℤ} (a : A.grading n) (b : B.A)
     (y : N.rightModule.M) :
@@ -163,9 +112,7 @@ private theorem leftTot_leibniz (N : Bimodule A B) {n : ℤ} (a : A.grading n)
       leftTot N (A.d a) y + (n.negOnePow : ℤ) • leftTot N (a : A.A) (N.rightModule.d y) :=
   leftActionTotal_leibniz A B N.rightModule N.leftAction.1 a y
 
-/-- The balance condition of a balanced bilinear map, phrased through `leftAct`. This is the
-shape `tensorQuotientLift` consumes, and it differs from the field `balance` only in how the
-degree-shifted element is spelled. -/
+/-- The balance condition of a balanced bilinear map in terms of `leftAct`. -/
 private theorem balanced_leftAct {M : DifferentialGradedModule A} {N : Bimodule A B}
     {P : DifferentialGradedModule B} (t : BalancedBilinearMap M N P)
     (p q n : ℤ) (x : M.grading p) (y : N.rightModule.grading q) (a : A.grading n) :
@@ -181,8 +128,6 @@ private theorem leftTot_d (N : Bimodule A B) {n : ℤ} (a : A.grading n) (y : N.
   rw [show (((n + 1).negOnePow : ℤ)) = -(n.negOnePow : ℤ) by rw [Int.negOnePow_add]; simp,
     neg_zsmul, ← sub_eq_add_neg, h]
   abel
-
-/-! ### The relative tensor product, degree by degree -/
 
 private def tensorBalanceRelations (M : DifferentialGradedModule A) (N : Bimodule A B) :
     Submodule R (M.M ⊗[R] N.rightModule.M) :=
@@ -286,7 +231,7 @@ private theorem tensorComponentInclusion_tmul (M : DifferentialGradedModule A)
     (N : Bimodule A B) (k p q : ℤ) (h : p + q = k)
     (x : M.grading p) (y : N.rightModule.grading q) :
     tensorComponentInclusion M N k
-      (DirectSum.of (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k} =>
+      (DirectSum.of (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k} ↦
         M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)
         ⟨(p, q), h⟩ (x ⊗ₜ[R] y)) =
         (x : M.M) ⊗ₜ[R] (y : N.rightModule.M) := by
@@ -296,14 +241,12 @@ private theorem tensorComponentInclusion_tmul (M : DifferentialGradedModule A)
     LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply, DirectSum.lof_eq_of,
     tensorFiberEquiv_tmul]
 
-
-/-- `tensorComponentInclusion_tmul` with the bidegree packaged as a single index, so that
-rewriting with it needs no arithmetic unification on the index. -/
+/-- The lemma `tensorComponentInclusion_tmul` with the two degrees as one index. -/
 private theorem tensorComponentInclusion_of_tmul (M : DifferentialGradedModule A)
     (N : Bimodule A B) (k : ℤ) (idx : {pq : ℤ × ℤ // pq.1 + pq.2 = k})
     (u : M.grading idx.val.1) (v : N.rightModule.grading idx.val.2) :
     tensorComponentInclusion M N k
-        (DirectSum.of (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k} =>
+        (DirectSum.of (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k} ↦
           M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2) idx (u ⊗ₜ[R] v)) =
       (u : M.M) ⊗ₜ[R] (v : N.rightModule.M) := by
   obtain ⟨⟨p, q⟩, h⟩ := idx
@@ -314,16 +257,16 @@ private noncomputable def tensorBalanceGeneratorAt (M : DifferentialGradedModule
     (x : M.grading p) (y : N.rightModule.grading q) (a : A.grading n) :
     tensorComponents M N k :=
   DirectSum.of
-      (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k} =>
+      (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k} ↦
         M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)
-      ⟨(p + n, q), by omega⟩
+      ⟨(p + n, q), by lia⟩
       ((⟨MulOpposite.op (a : A.A) • (x : M.M),
         M.smul_mem p n (x : M.M) (a : A.A) x.property a.property⟩ :
         M.grading (p + n)) ⊗ₜ[R] y) -
     DirectSum.of
-      (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k} =>
+      (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k} ↦
         M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)
-      ⟨(p, q + n), by omega⟩
+      ⟨(p, q + n), by lia⟩
       ((x : M.grading p) ⊗ₜ[R] leftAct N a y)
 
 private noncomputable def tensorBalanceRelationsAt (M : DifferentialGradedModule A)
@@ -360,44 +303,35 @@ private noncomputable def tensorQuotientPureAt (M : DifferentialGradedModule A)
     (x : M.grading p) (y : N.rightModule.grading q) : tensorQuotientTotal M N :=
   DirectSum.of _ k (Submodule.Quotient.mk (DirectSum.of _ ⟨(p, q), h⟩ (x ⊗ₜ[R] y)))
 
-private theorem tensorQuotientClass_heq (M : DifferentialGradedModule A) (N : Bimodule A B)
-    (i j r s : ℤ) (hi : r + s = i) (hj : r + s = j)
-    (x : M.grading r ⊗[R] N.rightModule.grading s) :
-    HEq
-      ((Submodule.Quotient.mk (DirectSum.of
-        (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = i} =>
-          M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)
-        ⟨(r, s), hi⟩ x) : tensorQuotientPiece M N i))
-      ((Submodule.Quotient.mk (DirectSum.of
-        (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = j} =>
-          M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)
-        ⟨(r, s), hj⟩ x) : tensorQuotientPiece M N j)) := by
-  subst i
-  subst j
+private theorem tensorQuotientPureAt_congr (M : DifferentialGradedModule A) (N : Bimodule A B)
+    {k l p q : ℤ} (hk : p + q = k) (hl : p + q = l) (x : M.grading p)
+    (y : N.rightModule.grading q) :
+    tensorQuotientPureAt M N k p q hk x y = tensorQuotientPureAt M N l p q hl x y := by
+  obtain rfl : k = l := hk.symm.trans hl
   rfl
 
 private theorem tensorQuotientPureAt_balance (M : DifferentialGradedModule A)
     (N : Bimodule A B) (p q n : ℤ) (x : M.grading p) (y : N.rightModule.grading q)
     (a : A.grading n) :
-    tensorQuotientPureAt M N (p + n + q) (p + n) q (by omega)
+    tensorQuotientPureAt M N (p + n + q) (p + n) q (by lia)
       ⟨MulOpposite.op (a : A.A) • (x : M.M),
         M.smul_mem p n (x : M.M) (a : A.A) x.property a.property⟩ y =
-    tensorQuotientPureAt M N (p + n + q) p (q + n) (by omega) x (leftAct N a y) := by
+    tensorQuotientPureAt M N (p + n + q) p (q + n) (by lia) x (leftAct N a y) := by
   change DirectSum.of (fun i : ℤ ↦ tensorQuotientPiece M N i) (p + n + q)
       (Submodule.Quotient.mk
         (DirectSum.of
-          (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = p + n + q} =>
+          (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = p + n + q} ↦
             M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)
-          ⟨(p + n, q), by omega⟩
+          ⟨(p + n, q), by lia⟩
           ((⟨MulOpposite.op (a : A.A) • (x : M.M),
             M.smul_mem p n (x : M.M) (a : A.A) x.property a.property⟩ :
               M.grading (p + n)) ⊗ₜ[R] y))) =
     DirectSum.of (fun i : ℤ ↦ tensorQuotientPiece M N i) (p + n + q)
       (Submodule.Quotient.mk
         (DirectSum.of
-          (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = p + n + q} =>
+          (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = p + n + q} ↦
             M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)
-          ⟨(p, q + n), by omega⟩
+          ⟨(p, q + n), by lia⟩
           (x ⊗ₜ[R] leftAct N a y)))
   congr 1
   exact (Submodule.Quotient.eq (tensorBalanceRelationsAt M N (p + n + q))).mpr
@@ -406,7 +340,7 @@ private theorem tensorQuotientPureAt_balance (M : DifferentialGradedModule A)
 private noncomputable def tensorQuotientProjection (M : DifferentialGradedModule A)
     (N : Bimodule A B) :
     (⨁ n : ℤ, tensorComponents M N n) →ₗ[R] tensorQuotientTotal M N :=
-  DirectSum.toModule R ℤ _ fun n =>
+  DirectSum.toModule R ℤ _ fun n ↦
     (DirectSum.lof R ℤ (fun i : ℤ ↦ tensorQuotientPiece M N i) n).comp
       (tensorBalanceRelationsAt M N n).mkQ
 
@@ -418,72 +352,29 @@ private theorem tensorQuotientProjection_of (M : DifferentialGradedModule A)
       (fun i ↦ DirectSum.lof R ℤ (fun j : ℤ ↦ tensorQuotientPiece M N j) i ∘ₗ
         (tensorBalanceRelationsAt M N i).mkQ)
       (DirectSum.of (tensorComponents M N) n x) = _
-  rw [← DirectSum.lof_eq_of R ℤ (tensorComponents M N) n x, DirectSum.toModule_lof]
-  rfl
+  rw [← DirectSum.lof_eq_of R ℤ (tensorComponents M N) n x]
+  exact DirectSum.toModule_lof ..
 
 private noncomputable def tensorQuotientRawMap (M : DifferentialGradedModule A)
     (N : Bimodule A B) : M.M ⊗[R] N.rightModule.M →ₗ[R] tensorQuotientTotal M N :=
   (tensorQuotientProjection M N).comp (tensorFiberEquiv M N).toLinearMap
 
+private theorem tensorQuotientRawMap_tmul_coe (M : DifferentialGradedModule A) (N : Bimodule A B)
+    {p q : ℤ} (x : M.grading p) (y : N.rightModule.grading q) :
+    tensorQuotientRawMap M N (x.1 ⊗ₜ[R] y.1) = tensorQuotientPureAt M N (p + q) p q rfl x y := by
+  rw [tensorQuotientRawMap, LinearMap.comp_apply, LinearEquiv.coe_coe, tensorFiberEquiv_tmul]
+  exact tensorQuotientProjection_of ..
+
 private noncomputable def tensorQuotientMap (M : DifferentialGradedModule A)
     (N : Bimodule A B) :
     (M.M ⊗[R] N.rightModule.M) ⧸ tensorBalanceRelations M N →ₗ[R] tensorQuotientTotal M N := by
-  classical
-  refine (tensorBalanceRelations M N).liftQ (τ₁₂ := RingHom.id R)
-    (tensorQuotientRawMap M N) ?_
-  intro z hz
-  induction hz using Submodule.span_induction with
-  | mem z hz =>
-      rcases hz with ⟨p, q, n, x, y, a, rfl⟩
-      let xa : M.grading (p + n) :=
-        ⟨MulOpposite.op (a : A.A) • (x : M.M),
-          M.smul_mem p n (x : M.M) (a : A.A) x.property a.property⟩
-      let ya : N.rightModule.grading (q + n) := leftAct N a y
-      have hxa := tensorFiberEquiv_tmul M N (p + n) q xa y
-      have hya := tensorFiberEquiv_tmul M N p (q + n) x ya
-      simp only [LinearMap.mem_ker, map_sub, tensorQuotientRawMap, LinearMap.comp_apply]
-      change tensorQuotientProjection M N
-          (tensorFiberEquiv M N ((xa : M.M) ⊗ₜ[R] (y : N.rightModule.M))) -
-        tensorQuotientProjection M N
-          (tensorFiberEquiv M N ((x : M.M) ⊗ₜ[R] (ya : N.rightModule.M))) = 0
-      rw [hxa, hya, tensorQuotientProjection_of, tensorQuotientProjection_of]
-      apply sub_eq_zero.mpr
-      set k₁ : ℤ := p + n + q with hk₁
-      set k₂ : ℤ := p + (q + n) with hk₂
-      have hidx : k₁ = k₂ := by omega
-      let c₁ : tensorQuotientPiece M N k₁ :=
-        Submodule.Quotient.mk <| DirectSum.of
-          (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k₁} =>
-            M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)
-          ⟨(p + n, q), by omega⟩ (xa ⊗ₜ[R] y)
-      let c₂ : tensorQuotientPiece M N k₁ :=
-        Submodule.Quotient.mk <| DirectSum.of
-          (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k₁} =>
-            M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)
-          ⟨(p, q + n), by omega⟩ (x ⊗ₜ[R] ya)
-      let c₂' : tensorQuotientPiece M N k₂ :=
-        Submodule.Quotient.mk <| DirectSum.of
-          (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k₂} =>
-            M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)
-          ⟨(p, q + n), by omega⟩ (x ⊗ₜ[R] ya)
-      have hbal := tensorQuotientPureAt_balance M N p q n x y a
-      dsimp [tensorQuotientPureAt] at hbal
-      change DirectSum.of (fun i : ℤ ↦ tensorQuotientPiece M N i) k₁ c₁ =
-        DirectSum.of (fun i : ℤ ↦ tensorQuotientPiece M N i) k₂ c₂'
-      calc
-        DirectSum.of (fun i : ℤ ↦ tensorQuotientPiece M N i) k₁ c₁ =
-            DirectSum.of (fun i : ℤ ↦ tensorQuotientPiece M N i) k₁ c₂ := by
-              simpa [c₁, c₂, xa, ya] using hbal
-        _ = DirectSum.of (fun i : ℤ ↦ tensorQuotientPiece M N i) k₂ c₂' :=
-          DirectSum.of_eq_of_gradedMonoid_eq (Sigma.ext hidx (tensorQuotientClass_heq M N k₁ k₂ p
-            (q + n) (by omega) (by omega) (x ⊗ₜ[R] ya)))
-  | zero => simp
-  | add x y _ _ hx hy =>
-      simp only [LinearMap.mem_ker] at hx hy ⊢
-      simp [map_add, hx, hy]
-  | smul r x _ hx =>
-      simp only [LinearMap.mem_ker] at hx ⊢
-      simp [map_smul, hx]
+  refine (tensorBalanceRelations M N).liftQ (tensorQuotientRawMap M N) (Submodule.span_le.2 ?_)
+  rintro _ ⟨p, q, n, x, y, a, rfl⟩
+  refine (map_sub _ _ _).trans (sub_eq_zero.2 ?_)
+  exact (tensorQuotientRawMap_tmul_coe M N ⟨_, M.smul_mem p n x.1 a.1 x.2 a.2⟩ y).trans
+    ((tensorQuotientPureAt_balance M N p q n x y a).trans
+      ((tensorQuotientPureAt_congr M N _ rfl x (leftAct N a y)).trans
+        (tensorQuotientRawMap_tmul_coe M N x (leftAct N a y)).symm))
 
 private theorem tensorQuotientMap_mk_tmul (M : DifferentialGradedModule A) (N : Bimodule A B)
     (p q : ℤ) (x : M.grading p) (y : N.rightModule.grading q) :
@@ -491,8 +382,8 @@ private theorem tensorQuotientMap_mk_tmul (M : DifferentialGradedModule A) (N : 
       tensorQuotientPureAt M N (p + q) p q rfl x y := by
   change tensorQuotientProjection M N
       (tensorFiberEquiv M N ((x : M.M) ⊗ₜ[R] (y : N.rightModule.M))) = _
-  rw [tensorFiberEquiv_tmul, tensorQuotientProjection_of]
-  rfl
+  rw [tensorFiberEquiv_tmul]
+  exact tensorQuotientProjection_of ..
 
 private theorem tensorQuotientMap_surjective (M : DifferentialGradedModule A)
     (N : Bimodule A B) : Function.Surjective (tensorQuotientMap M N) := by
@@ -552,16 +443,15 @@ private theorem tensorQuotientInverse_of (M : DifferentialGradedModule A) (N : B
       (tensorBalanceRelations M N).mkQ (tensorComponentInclusion M N k z) := by
   change DirectSum.toModule R ℤ _ (tensorQuotientInversePiece M N)
     (DirectSum.lof R ℤ _ k (Submodule.Quotient.mk z)) = _
-  rw [DirectSum.toModule_lof]
-  rfl
+  exact DirectSum.toModule_lof ..
 
 private theorem tensorQuotientInverse_pure (M : DifferentialGradedModule A)
     (N : Bimodule A B) (k p q : ℤ) (h : p + q = k)
     (x : M.grading p) (y : N.rightModule.grading q) :
     tensorQuotientInverse M N (tensorQuotientPureAt M N k p q h x y) =
       Submodule.Quotient.mk ((x : M.M) ⊗ₜ[R] (y : N.rightModule.M)) := by
-  rw [tensorQuotientPureAt, tensorQuotientInverse_of, tensorComponentInclusion_tmul]
-  rfl
+  rw [tensorQuotientPureAt, tensorQuotientInverse_of]
+  exact congrArg _ (tensorComponentInclusion_tmul ..)
 
 /-- Two bilinear maps out of `M × N` that agree on homogeneous elements are equal. -/
 private theorem bilinear_ext_homogeneous (M : DifferentialGradedModule A) (N : Bimodule A B)
@@ -587,8 +477,8 @@ private theorem tensorQuotientInverse_map (M : DifferentialGradedModule A) (N : 
   change tensorQuotientInverse M N
     (tensorQuotientMap M N (Submodule.Quotient.mk
       ((x : M.M) ⊗ₜ[R] (y : N.rightModule.M)))) = _
-  rw [tensorQuotientMap_mk_tmul, tensorQuotientInverse_pure]
-  rfl
+  rw [tensorQuotientMap_mk_tmul]
+  exact tensorQuotientInverse_pure ..
 
 private theorem tensorQuotient_ext (M : DifferentialGradedModule A) (N : Bimodule A B)
     {P : Type*} [AddCommGroup P] [Module R P]
@@ -631,23 +521,19 @@ private theorem tensorQuotientLift_tmul (M : DifferentialGradedModule A) (N : Bi
     ((tensorBalanceRelations M N).mkQ (x ⊗ₜ[R] y))
   change tensorQuotientInverse M N (tensorQuotientRawMap M N (x ⊗ₜ[R] y)) =
     (tensorBalanceRelations M N).mkQ (x ⊗ₜ[R] y) at hinv
-  simp only [tensorQuotientLift, LinearMap.comp_apply, hinv]
-  rfl
-
-
-/-! ### The differential on the relative tensor product -/
+  exact (congrArg _ hinv).trans (TensorProduct.lift.tmul x y)
 
 private noncomputable def tensorComponentDifferentialPair (M : DifferentialGradedModule A)
     (N : Bimodule A B) (k p q : ℤ) (h : p + q = k) :
     (M.grading p ⊗[R] N.rightModule.grading q) →ₗ[R] tensorComponents M N (k + 1) := by
   let d₁ := (DirectSum.lof R ({pq : ℤ × ℤ // pq.1 + pq.2 = k + 1})
-      (fun pq => (M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2))
-      ⟨(p + 1, q), by omega⟩).comp
+      (fun pq ↦ (M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2))
+      ⟨(p + 1, q), by lia⟩).comp
     (TensorProduct.map (M.gradedDifferential p)
       (LinearMap.id : N.rightModule.grading q →ₗ[R] N.rightModule.grading q))
   let d₂ := (DirectSum.lof R ({pq : ℤ × ℤ // pq.1 + pq.2 = k + 1})
-      (fun pq => (M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2))
-      ⟨(p, q + 1), by omega⟩).comp
+      (fun pq ↦ (M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2))
+      ⟨(p, q + 1), by lia⟩).comp
     (TensorProduct.map (LinearMap.id : M.grading p →ₗ[R] M.grading p)
       (N.rightModule.gradedDifferential q))
   exact d₁ + (p.negOnePow : R) • d₂
@@ -655,25 +541,25 @@ private noncomputable def tensorComponentDifferentialPair (M : DifferentialGrade
 private noncomputable def tensorComponentsDifferential (M : DifferentialGradedModule A)
     (N : Bimodule A B) (k : ℤ) :
     tensorComponents M N k →ₗ[R] tensorComponents M N (k + 1) :=
-  DirectSum.toModule R _ _ fun pq =>
+  DirectSum.toModule R _ _ fun pq ↦
     tensorComponentDifferentialPair M N k pq.val.1 pq.val.2 pq.property
 
 private theorem tensorComponentsDifferential_of (M : DifferentialGradedModule A)
     (N : Bimodule A B) (k p q : ℤ) (h : p + q = k)
     (x : M.grading p) (y : N.rightModule.grading q) :
     tensorComponentsDifferential M N k
-        (DirectSum.of (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k} =>
+        (DirectSum.of (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k} ↦
           (M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)) ⟨(p, q), h⟩ (x ⊗ₜ[R] y)) =
-      DirectSum.of (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k + 1} =>
-          (M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)) ⟨(p + 1, q), by omega⟩
+      DirectSum.of (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k + 1} ↦
+          (M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)) ⟨(p + 1, q), by lia⟩
           (M.gradedDifferential p x ⊗ₜ[R] y) +
         (p.negOnePow : R) •
-          DirectSum.of (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k + 1} =>
-              (M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)) ⟨(p, q + 1), by omega⟩
+          DirectSum.of (fun pq : {pq : ℤ × ℤ // pq.1 + pq.2 = k + 1} ↦
+              (M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2)) ⟨(p, q + 1), by lia⟩
             (x ⊗ₜ[R] N.rightModule.gradedDifferential q y) := by
   rw [← DirectSum.lof_eq_of (R := R)
     (ι := {pq : ℤ × ℤ // pq.1 + pq.2 = k})
-    (M := fun pq => (M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2))
+    (M := fun pq ↦ (M.grading pq.val.1 ⊗[R] N.rightModule.grading pq.val.2))
     (i := ⟨(p, q), h⟩) (b := x ⊗ₜ[R] y)]
   rw [tensorComponentsDifferential, DirectSum.toModule_lof]
   simp [tensorComponentDifferentialPair, LinearMap.comp_apply,
@@ -684,18 +570,18 @@ private theorem tensorBalanceGeneratorAt_differential (M : DifferentialGradedMod
     (N : Bimodule A B) (k p q n : ℤ) (h : p + n + q = k)
     (x : M.grading p) (y : N.rightModule.grading q) (a : A.grading n) :
     tensorComponentsDifferential M N k (tensorBalanceGeneratorAt M N k p q n h x y a) =
-      tensorBalanceGeneratorAt M N (k + 1) (p + 1) q n (by omega)
+      tensorBalanceGeneratorAt M N (k + 1) (p + 1) q n (by lia)
         (M.gradedDifferential p x) y a +
       (p.negOnePow : R) •
-        tensorBalanceGeneratorAt M N (k + 1) p q (n + 1) (by omega) x y
+        tensorBalanceGeneratorAt M N (k + 1) p q (n + 1) (by lia) x y
           ⟨A.d a, A.d_mem n a a.property⟩ +
       ((p + n).negOnePow : R) •
-        tensorBalanceGeneratorAt M N (k + 1) p (q + 1) n (by omega) x
+        tensorBalanceGeneratorAt M N (k + 1) p (q + 1) n (by lia) x
           (N.rightModule.gradedDifferential q y) a := by
   apply tensorComponentInclusion_injective M N (k + 1)
   simp only [tensorBalanceGeneratorAt, map_sub, map_add, map_smul]
-  rw [tensorComponentsDifferential_of M N k (p + n) q (by omega) _ y,
-    tensorComponentsDifferential_of M N k p (q + n) (by omega) x _]
+  rw [tensorComponentsDifferential_of M N k (p + n) q (by lia) _ y,
+    tensorComponentsDifferential_of M N k p (q + n) (by lia) x _]
   simp only [map_add, map_smul]
   repeat rw [tensorComponentInclusion_of_tmul]
   simp only [← leftTot_coe]
@@ -712,7 +598,6 @@ private theorem tensorBalanceGeneratorAt_differential (M : DifferentialGradedMod
     Int.cast_neg, Int.cast_one, mul_neg, mul_one, neg_smul]
   abel
 
-
 private theorem tensorComponentsDifferential_sq (M : DifferentialGradedModule A)
     (N : Bimodule A B) (k : ℤ) :
     tensorComponentsDifferential M N (k + 1) ∘ₗ tensorComponentsDifferential M N k = 0 := by
@@ -728,27 +613,20 @@ private theorem tensorComponentsDifferential_sq (M : DifferentialGradedModule A)
       | add x y hx hy => simp [map_add, hx, hy]
       | tmul x y =>
           rw [tensorComponentsDifferential_of M N k p q hpq x y, map_add, map_smul,
-            tensorComponentsDifferential_of M N (k + 1) (p + 1) q (by omega)
+            tensorComponentsDifferential_of M N (k + 1) (p + 1) q (by lia)
               (M.gradedDifferential p x) y,
-            tensorComponentsDifferential_of M N (k + 1) p (q + 1) (by omega)
+            tensorComponentsDifferential_of M N (k + 1) p (q + 1) (by lia)
               x (N.rightModule.gradedDifferential q y)]
-          have hM := LinearMap.congr_fun M.d_comp_d (x : M.M)
-          have hN := LinearMap.congr_fun N.rightModule.d_comp_d (y : N.rightModule.M)
-          simp only [LinearMap.comp_apply, LinearMap.zero_apply] at hM hN
-          have hM' : M.gradedDifferential (p + 1) (M.gradedDifferential p x) = 0 :=
-            Subtype.ext hM
-          have hN' : N.rightModule.gradedDifferential (q + 1)
-              (N.rightModule.gradedDifferential q y) = 0 := Subtype.ext hN
-          simp only [hM', hN', map_zero, TensorProduct.zero_tmul,
-            TensorProduct.tmul_zero, zero_add]
-          have hsign : (Int.negOnePow 1 : R) = -1 := by norm_num
-          have hp1 : ((p + 1).negOnePow : R) + (p.negOnePow : R) = 0 := by
-            rw [Int.negOnePow_add]
-            push_cast
-            rw [hsign]
-            ring
-          simp only [smul_zero, add_zero]
-          rw [← add_smul, hp1, zero_smul]
+          have hM : M.gradedDifferential (p + 1) (M.gradedDifferential p x) = 0 :=
+            Subtype.ext (LinearMap.congr_fun M.d_comp_d (x : M.M))
+          have hN : N.rightModule.gradedDifferential (q + 1)
+              (N.rightModule.gradedDifferential q y) = 0 :=
+            Subtype.ext (LinearMap.congr_fun N.rightModule.d_comp_d (y : N.rightModule.M))
+          have hp : ((p + 1).negOnePow : R) + (p.negOnePow : R) = 0 := by
+            rw [Int.negOnePow_succ, Units.val_neg, Int.cast_neg, neg_add_cancel]
+          simp only [hM, hN, map_zero, TensorProduct.zero_tmul, TensorProduct.tmul_zero, zero_add,
+            smul_zero, add_zero]
+          rw [← add_smul, hp, zero_smul]
 
 private theorem tensorComponentsDifferential_mem (M : DifferentialGradedModule A)
     (N : Bimodule A B) (k : ℤ) :
@@ -760,13 +638,13 @@ private theorem tensorComponentsDifferential_mem (M : DifferentialGradedModule A
   rw [tensorBalanceGeneratorAt_differential]
   apply Submodule.add_mem
   · apply Submodule.add_mem
-    · exact Submodule.subset_span ⟨p + 1, q, n, M.gradedDifferential p x, y, a, by omega, rfl⟩
+    · exact Submodule.subset_span ⟨p + 1, q, n, M.gradedDifferential p x, y, a, by lia, rfl⟩
     · apply Submodule.smul_mem
       exact Submodule.subset_span ⟨p, q, n + 1, x, y,
-        ⟨A.d a, A.d_mem n a a.property⟩, by omega, rfl⟩
+        ⟨A.d a, A.d_mem n a a.property⟩, by lia, rfl⟩
   · apply Submodule.smul_mem
     exact Submodule.subset_span ⟨p, q + 1, n, x, N.rightModule.gradedDifferential q y,
-      a, by omega, rfl⟩
+      a, by lia, rfl⟩
 
 private noncomputable def tensorQuotientDifferential (M : DifferentialGradedModule A)
     (N : Bimodule A B) (k : ℤ) :
@@ -788,7 +666,7 @@ private theorem tensorQuotientDifferential_sq (M : DifferentialGradedModule A)
 
 private noncomputable def tensorTotalDifferential (M : DifferentialGradedModule A)
     (N : Bimodule A B) : tensorQuotientTotal M N →ₗ[R] tensorQuotientTotal M N :=
-  DirectSum.toModule R ℤ _ fun k =>
+  DirectSum.toModule R ℤ _ fun k ↦
     (DirectSum.lof R ℤ (tensorQuotientPiece M N) (k + 1)).comp
       (tensorQuotientDifferential M N k)
 
@@ -796,9 +674,7 @@ private theorem tensorTotalDifferential_of (M : DifferentialGradedModule A)
     (N : Bimodule A B) (k : ℤ) (x : tensorQuotientPiece M N k) :
     tensorTotalDifferential M N (DirectSum.of _ k x) =
       DirectSum.of _ (k + 1) (tensorQuotientDifferential M N k x) := by
-  change DirectSum.toModule R ℤ _ _ (DirectSum.lof R ℤ _ k x) = _
-  rw [DirectSum.toModule_lof]
-  rfl
+  exact DirectSum.toModule_lof ..
 
 private theorem tensorTotalDifferential_sq (M : DifferentialGradedModule A)
     (N : Bimodule A B) :
@@ -873,9 +749,6 @@ private theorem tensorQuotientRawMap_balance (M : DifferentialGradedModule A)
     apply (Submodule.Quotient.eq _).mpr
     exact Submodule.subset_span ⟨p, q, n, x, y, a, rfl⟩
 
-
-/-! ### The right `B`-module structure and the grading -/
-
 private noncomputable def tensorRightMap (M : DifferentialGradedModule A) (N : Bimodule A B)
     (b : B.Aᵐᵒᵖ) : tensorQuotientTotal M N →ₗ[R] tensorQuotientTotal M N := by
   let t := (TensorProduct.mk R M.M N.rightModule.M).compr₂ₛₗ
@@ -893,8 +766,7 @@ private theorem tensorRightMap_tmul (M : DifferentialGradedModule A) (N : Bimodu
     tensorRightMap M N b (tensorQuotientRawMap M N (x ⊗ₜ[R] y)) =
       tensorQuotientRawMap M N (x ⊗ₜ[R] (b • y)) := by
   unfold tensorRightMap
-  rw [tensorQuotientLift_tmul]
-  rfl
+  exact tensorQuotientLift_tmul ..
 
 @[instance_reducible] private noncomputable def tensorRightModule
     (M : DifferentialGradedModule A) (N : Bimodule A B) :
@@ -997,7 +869,7 @@ private theorem tensorGrading_map_mem (M : DifferentialGradedModule A) (N : Bimo
     (h : ∀ (p q : ℤ), p + q = k → ∀ (x : M.grading p) (y : N.rightModule.grading q),
       f (tensorQuotientRawMap M N ((x : M.M) ⊗ₜ[R] (y : N.rightModule.M))) ∈ S)
     (z : tensorQuotientTotal M N) (hz : z ∈ tensorGrading M N k) : f z ∈ S :=
-  tensorGrading_induction M N k (C := fun z => f z ∈ S) (by rw [map_zero]; exact S.zero_mem)
+  tensorGrading_induction M N k (C := fun z ↦ f z ∈ S) (by rw [map_zero]; exact S.zero_mem)
     (fun x y hx hy ↦ by simpa only [map_add] using add_mem hx hy) h z hz
 
 private theorem tensorTotalDifferential_mem (M : DifferentialGradedModule A) (N : Bimodule A B)
@@ -1010,7 +882,7 @@ private theorem tensorRight_smul_mem (M : DifferentialGradedModule A) (N : Bimod
     (k n : ℤ) (z : tensorQuotientTotal M N) (b : B.A)
     (hz : z ∈ tensorGrading M N k) (hb : b ∈ B.grading n) :
     MulOpposite.op b • z ∈ tensorGrading M N (k + n) := by
-  apply tensorGrading_induction M N k (C := fun z =>
+  apply tensorGrading_induction M N k (C := fun z ↦
     MulOpposite.op b • z ∈ tensorGrading M N (k + n))
     (by simp only [smul_zero]; exact Submodule.zero_mem _) ?_ ?_ z hz
   · intro x y hx hy
@@ -1027,7 +899,7 @@ private theorem tensorTotalDifferential_leibniz (M : DifferentialGradedModule A)
     tensorTotalDifferential M N (MulOpposite.op b • z) =
       MulOpposite.op b • tensorTotalDifferential M N z +
         (k.negOnePow : ℤ) • (MulOpposite.op (B.d b) • z) := by
-  apply tensorGrading_induction M N k (C := fun z =>
+  apply tensorGrading_induction M N k (C := fun z ↦
     tensorTotalDifferential M N (MulOpposite.op b • z) =
       MulOpposite.op b • tensorTotalDifferential M N z +
         (k.negOnePow : ℤ) • (MulOpposite.op (B.d b) • z))
@@ -1061,9 +933,6 @@ differential graded `(A, B)`-bimodule, as a right differential graded `B`-module
   d_mem := tensorTotalDifferential_mem M N
   leibniz := tensorTotalDifferential_leibniz M N
 
-
-/-! ### The tensor functor of differential graded categories -/
-
 private theorem tensorQuotient_ext_homogeneous (M : DifferentialGradedModule A)
     (N : Bimodule A B) {P : Type*} [AddCommGroup P] [Module R P]
     (f g : tensorQuotientTotal M N →ₗ[R] P)
@@ -1095,8 +964,7 @@ private theorem tensorHomLinear_tmul (N : Bimodule A B)
     tensorHomLinear N f (tensorQuotientRawMap L N (x ⊗ₜ[R] y)) =
       tensorQuotientRawMap M N (f.1 x ⊗ₜ[R] y) := by
   unfold tensorHomLinear
-  rw [tensorQuotientLift_tmul]
-  rfl
+  exact tensorQuotientLift_tmul ..
 
 @[reducible] private noncomputable def tensorHomogeneousMap (N : Bimodule A B)
     {L M : DifferentialGradedModule A} {n : ℤ} (f : HomogeneousMap A L M n) :
@@ -1108,7 +976,7 @@ private theorem tensorHomLinear_tmul (N : Bimodule A B)
     rw [tensorHomLinear_tmul]
     convert tensorGrading_tmul M N (p + n) q ⟨f.1 x, f.2.1 p x x.property⟩ y using 1
     congr 1
-    omega
+    lia
   · intro b z
     have h : tensorHomLinear N f ∘ₗ tensorRightMap L N (MulOpposite.op b) =
         tensorRightMap M N (MulOpposite.op b) ∘ₗ tensorHomLinear N f := by
@@ -1143,38 +1011,22 @@ private noncomputable def tensorDGCategoryFunctor (N : Bimodule A B) :
     DGCategory.DGFunctor (dgCategory.{u, u, u} A) (dgCategory.{u, u, u} B) where
   obj M := tensorDGModule M N
   map := tensorHomogeneousMap N
-  map_add := by
-    intro X Y n f g
-    apply Subtype.ext
-    change tensorHomLinear N (f + g) = tensorHomLinear N f + tensorHomLinear N g
-    apply tensorQuotient_ext _ N
-    intro x y
+  map_add f g := Subtype.ext <| tensorQuotient_ext _ N (tensorHomLinear N (f + g))
+      (tensorHomLinear N f + tensorHomLinear N g) fun x y ↦ by
     rw [tensorHomLinear_tmul, LinearMap.add_apply, tensorHomLinear_tmul, tensorHomLinear_tmul,
-      ← map_add, ← TensorProduct.add_tmul]
-    rfl
-  map_smul := by
-    intro X Y n r f
-    apply Subtype.ext
-    change tensorHomLinear N (r • f) = r • tensorHomLinear N f
-    apply tensorQuotient_ext _ N
-    intro x y
+      ← map_add]
+    exact congrArg _ (TensorProduct.add_tmul ..)
+  map_smul r f := Subtype.ext <| tensorQuotient_ext _ N (tensorHomLinear N (r • f))
+      (r • tensorHomLinear N f) fun x y ↦ by
     rw [tensorHomLinear_tmul, LinearMap.smul_apply, tensorHomLinear_tmul,
-      ← map_smul, TensorProduct.smul_tmul']
-    rfl
+      ← map_smul]
+    exact congrArg _ (TensorProduct.smul_tmul' ..).symm
   map_d := tensorHomogeneousMap_d N
-  map_comp h g f := by
-    apply Subtype.ext
-    change tensorHomLinear N (homogeneousMapComp A h g f) =
-      tensorHomLinear N g ∘ₗ tensorHomLinear N f
-    apply tensorQuotient_ext _ N
-    intro x y
-    simp [tensorHomLinear_tmul, homogeneousMapComp_val]
-  map_id M := by
-    apply Subtype.ext
-    change tensorHomLinear N (homogeneousMapId A M) = LinearMap.id
-    apply tensorQuotient_ext M N
-    intro x y
-    simp [tensorHomLinear_tmul, homogeneousMapId_val]
+  map_comp h g f := Subtype.ext <| tensorQuotient_ext _ N
+      (tensorHomLinear N (homogeneousMapComp A h g f)) (tensorHomLinear N g ∘ₗ tensorHomLinear N f)
+      fun x y ↦ by simp [tensorHomLinear_tmul, homogeneousMapComp_val]
+  map_id M := Subtype.ext <| tensorQuotient_ext M N (tensorHomLinear N (homogeneousMapId A M))
+      LinearMap.id fun x y ↦ by simp [tensorHomLinear_tmul, homogeneousMapId_val]
 
 /-- The tensor functor of differential graded categories attached to a differential graded
 bimodule, together with the universal pure tensors that characterize it. -/
@@ -1249,7 +1101,7 @@ private noncomputable def tensorBalancedLift (M : DifferentialGradedModule A)
       Int.cast_smul_eq_zsmul]
 
 private noncomputable def tensorFunctorData (N : Bimodule A B) : TensorDGFunctorData N := by
-  refine ⟨tensorDGCategoryFunctor N, fun M => tensorPureBalanced M N, ?_, ?_⟩
+  refine ⟨tensorDGCategoryFunctor N, fun M ↦ tensorPureBalanced M N, ?_, ?_⟩
   · intro M P t
     refine ⟨tensorBalancedLift M N P t, ?_, ?_⟩
     · exact tensorQuotientLift_tmul M N t.toLinearMap (balanced_leftAct t)
@@ -1260,13 +1112,12 @@ private noncomputable def tensorFunctorData (N : Bimodule A B) : TensorDGFunctor
       exact (hg x y).trans (tensorQuotientLift_tmul M N t.toLinearMap (balanced_leftAct t) x y).symm
   · exact fun f ↦ tensorHomLinear_tmul N f
 
-/-- **Stacks 09LM.** Tensoring with a differential graded `(A, B)`-bimodule is a functor of
-differential graded categories. -/
+/-- The functor `- ⊗_A N` of differential graded categories, with its universal property. -/
 @[stacks 09LM "the DG functor", no_expose]
 noncomputable def tensorDGFunctor (N : Bimodule A B) : TensorDGFunctorData N :=
   Classical.choice (show Nonempty (TensorDGFunctorData N) from ⟨tensorFunctorData N⟩)
 
-/-- **Stacks 09LM.** The induced functor on the categories of differential graded modules. -/
+/-- The functor `- ⊗_A N` on differential graded modules. -/
 @[stacks 09LM "the ordinary functor",
   stacks 09LQ "the functor Mod_(A,d) -> Mod_(B,d), M |-> M (x)_A N"]
 noncomputable abbrev tensorCompFunctor (N : Bimodule A B) :
@@ -1274,33 +1125,27 @@ noncomputable abbrev tensorCompFunctor (N : Bimodule A B) :
   (dgCategoryCompEquivalence A).1.inverse ⋙
     (tensorDGFunctor N).functor.onComp ⋙ (dgCategoryCompEquivalence B).1.functor
 
-/-- **Stacks 09LM.** The induced functor on the homotopy categories. -/
+/-- The functor `- ⊗_A N : K(A, d) ⥤ K(B, d)` on homotopy categories. -/
 @[stacks 09LM "the homotopy functor"]
 noncomputable def tensorHomotopyFunctor (N : Bimodule A B) :
     HomotopyCategory A ⥤ HomotopyCategory B :=
   (homotopyCategoryEquivalence A).functor ⋙
     (tensorDGFunctor N).functor.onK ⋙ (homotopyCategoryEquivalence B).inverse
 
-private noncomputable def tensorQuotientIso (N : Bimodule A B) :
+/-- The functors `- ⊗_A N` on differential graded modules and on homotopy categories commute with
+the quotient functors. -/
+@[stacks 09LM "compatibility with the quotient", no_expose]
+noncomputable def tensorCompFunctorQuotientIso (N : Bimodule A B) :
     (tensorCompFunctor N ⋙ toHomotopyCategory B) ≅
       (toHomotopyCategory A ⋙ tensorHomotopyFunctor N) := by
   let F := (tensorDGFunctor N).functor
   let E := (dgCategoryCompEquivalence A).1
   let H := (homotopyCategoryEquivalence B).inverse
-  have hF := (DGCategory.dgFunctor_induces_functors F).2.2.2.2
   refine (Functor.isoWhiskerLeft (E.inverse ⋙ F.onComp) (complexesQuotientSquareIso B)) ≪≫ ?_
   refine (eqToIso ?_) ≪≫ Functor.isoWhiskerRight (modulesHomotopySquareIso A).symm (F.onK ⋙ H)
   change (E.inverse ⋙ F.onComp) ⋙ DGCategory.compToK (dgCategory.{u, u, u} B) ⋙ H =
     (E.inverse ⋙ DGCategory.compToK (dgCategory.{u, u, u} A)) ⋙ F.onK ⋙ H
-  simpa only [Functor.assoc] using congrArg (fun G => E.inverse ⋙ G ⋙ H) hF.symm
-
-/-- **Stacks 09LM.** Passing the ordinary tensor functor to homotopy classes yields the tensor
-functor on the homotopy categories. -/
-@[stacks 09LM "compatibility with the quotient", no_expose]
-noncomputable def tensorCompFunctor_quotient (N : Bimodule A B) :
-    (tensorCompFunctor N ⋙ toHomotopyCategory B) ≅
-      (toHomotopyCategory A ⋙ tensorHomotopyFunctor N) :=
-  Classical.choice (show Nonempty ((tensorCompFunctor N ⋙ toHomotopyCategory B) ≅
-    (toHomotopyCategory A ⋙ tensorHomotopyFunctor N)) from ⟨tensorQuotientIso N⟩)
+  simpa only [Functor.assoc] using congrArg (fun G ↦ E.inverse ⋙ G ⋙ H)
+    (DGCategory.compToK_comp_onK F).symm
 
 end DifferentialGraded.Bimodule

@@ -2,34 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/LinearAlgebra/TensorProduct/SubmoduleBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.Flat.Basic
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Base change of submodules
 
-Lemmas about `Submodule.baseChange` along an algebra `A → B`: monotonicity, compatibility with
-`Submodule.map`, `LinearMap.range` and suprema, base change of `I • ⊤` for an ideal `I`, base
-change of multiplication by a scalar, and the fact that flat base change commutes with
-intersections of submodules.
+The base change of submodules along `A → B` is monotone and compatible with images, suprema, ideals
+and scalars. If `B` is flat, then it commutes with finite intersections.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct
 
 namespace ArtinReesBaseChange
-
-/-- Base change of submodules along `A → B` is monotone. -/
-theorem baseChange_mono {A B M : Type*} [CommRing A] [CommRing B] [Algebra A B]
-    [AddCommGroup M] [Module A M] {p q : Submodule A M} (h : p ≤ q) :
-    Submodule.baseChange B p ≤ Submodule.baseChange B q := by
-  rw [Submodule.baseChange_eq_span, Submodule.baseChange_eq_span]
-  exact Submodule.span_mono (SetLike.coe_mono (Submodule.map_mono h))
 
 /-- The image of `p.baseChange B` under `f.baseChange B` is the base change of `p.map f`. -/
 theorem map_baseChange {A B M N : Type*} [CommRing A] [CommRing B] [Algebra A B]
@@ -42,7 +34,7 @@ theorem map_baseChange {A B M N : Type*} [CommRing A] [CommRing B] [Algebra A B]
   congr 1
   rw [Submodule.map_coe, Submodule.map_coe, Submodule.map_coe,
     Set.image_image, Set.image_image]
-  refine Set.image_congr fun x _ => ?_
+  refine Set.image_congr fun x _ ↦ ?_
   simp [TensorProduct.mk_apply, LinearMap.baseChange_tmul]
 
 /-- The range of `f.baseChange B` is the base change of the range of `f`. -/
@@ -119,7 +111,8 @@ theorem baseChange_inf {A B N : Type*} [CommRing A] [CommRing B] [Algebra A B]
     [Module.Flat A B] [AddCommGroup N] [Module A N] (p q : Submodule A N) :
     Submodule.baseChange B (p ⊓ q)
       = Submodule.baseChange B p ⊓ Submodule.baseChange B q := by
-  refine le_antisymm (le_inf (baseChange_mono inf_le_left) (baseChange_mono inf_le_right)) ?_
+  refine le_antisymm (le_inf (Submodule.baseChange_mono _ inf_le_left)
+    (Submodule.baseChange_mono _ inf_le_right)) ?_
   rintro x ⟨hxp, hxq⟩
   rw [← range_subtype_baseChange] at hxp
   obtain ⟨y, hy⟩ := hxp
@@ -140,7 +133,7 @@ theorem baseChange_inf {A B N : Type*} [CommRing A] [CommRing B] [Algebra A B]
       rw [← Submodule.Quotient.mk_eq_zero q]
       exact t.2
     exact ⟨(g.ker.subtype t).2, hwq⟩
-  refine baseChange_mono hrange ?_
+  refine Submodule.baseChange_mono _ hrange ?_
   rw [← range_baseChange, hxh]
   exact ⟨z, rfl⟩
 

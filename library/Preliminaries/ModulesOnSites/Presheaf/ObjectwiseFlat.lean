@@ -2,46 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/ObjectwiseFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.RingTheory.Flat.Basic
 public import Preliminaries.ModulesOnSites.Flat
-public import Mathlib.RingTheory.Flat.CategoryTheory
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Objectwise flatness implies flatness of a presheaf of modules
-
-Let `O` be a presheaf of commutative rings on a category and `F` a presheaf of `O`-modules. If
-`F(U)` is a flat `O(U)`-module for every object `U`, then `F` is a flat presheaf of modules,
-that is, tensoring on the right with `F` is an exact endofunctor of presheaves of modules
-(Stacks 03ER(1)).
-
-The proof is the one in the source: limits and colimits of presheaves of modules are computed
-objectwise, so the evaluation functors jointly reflect them, and objectwise the tensor functor
-is the tensor functor of a module, which is exact precisely because that module is flat.
+# A presheaf of modules with flat sections is flat
 
 ## Main definitions
 
-* `AlgebraicGeometry.SheafOfModules.PresheafOfModules.sectionTensorRight`: tensoring modules
-  over a fixed ring with a fixed module, with the ring and module carriers in independent
-  universes.
+* `AlgebraicGeometry.SheafOfModules.PresheafOfModules.sectionTensorRight`: the functor `N ↦ N ⊗ M`
+  on modules.
 
 ## Main results
 
 * `AlgebraicGeometry.SheafOfModules.PresheafOfModules.isFlat_of_objectwise_flat`: a presheaf of
-  modules whose module of sections over every object is flat is a flat presheaf of modules.
-
-## Implementation notes
-
-Flatness is `AlgebraicGeometry.SheafOfModules.PresheafOfModules.IsFlat`, the exactness of
-tensoring on the right of Stacks 03ER(1), and the ring and module universes are independent,
-which is the form the Stacks 03EV, 03EW and 03EZ arguments use.
-
-`sectionTensorRight` is built here rather than taken from Mathlib's monoidal structure on
-`ModuleCat` because the module carriers and the ring carrier are allowed to lie in independent
-universes, which is what the presheaf-level statement needs.
+  modules is flat if its sections over every object are flat.
 
 ## References
 
@@ -59,8 +39,7 @@ namespace AlgebraicGeometry.SheafOfModules.PresheafOfModules
 
 variable {C : Type u} [Category.{v} C]
 
-/-- Tensoring modules over a fixed commutative ring with a fixed module, with independent
-universes for the ring and the module carriers. -/
+/-- The functor `N ↦ N ⊗ M` on `R`-modules, for a ring in an arbitrary universe. -/
 noncomputable def sectionTensorRight (R : Type w) [CommRing R] (M : ModuleCat.{z} R) :
     ModuleCat.{z} R ⥤ ModuleCat.{z} R where
   obj N := ModuleCat.of R (N ⊗[R] M)
@@ -68,10 +47,12 @@ noncomputable def sectionTensorRight (R : Type w) [CommRing R] (M : ModuleCat.{z
   map_id N := by ext x y; rfl
   map_comp f g := by ext x y; rfl
 
+/-- The functor `N ↦ N ⊗ M` is additive. -/
 private lemma sectionTensorRight_additive (R : Type w) [CommRing R] (M : ModuleCat.{z} R) :
     (sectionTensorRight R M).Additive :=
   ⟨ModuleCat.hom_ext (LinearMap.rTensor_add M _ _)⟩
 
+/-- The functor `N ↦ N ⊗ M` is exact if `M` is flat. -/
 private lemma sectionTensorRight_exact (R : Type w) [CommRing R] (M : ModuleCat.{z} R)
     [Module.Flat R M] :
     PreservesFiniteLimits (sectionTensorRight R M) ∧
@@ -89,10 +70,7 @@ private noncomputable def evaluationTensorRightIso (O : Cᵒᵖ ⥤ CommRingCat.
       _root_.PresheafOfModules.evaluation _ U ⋙ sectionTensorRight (O.obj U) (F.obj U) :=
   NatIso.ofComponents (fun _ => Iso.refl _) (by intros; rfl)
 
-/-- **A presheaf of modules whose sections over every object are flat is flat.** Finite limits
-and finite colimits of presheaves of modules are computed objectwise, so exactness of the
-objectwise tensor endofunctor is an objectwise condition, and over each object it is exactness
-of tensoring modules by the sections there. -/
+/-- A presheaf of modules is flat if its sections over every object are flat. -/
 @[stacks 03ES]
 theorem isFlat_of_objectwise_flat {O : Cᵒᵖ ⥤ CommRingCat.{w}}
     (F : _root_.PresheafOfModules.{z} (ringPresheaf O))

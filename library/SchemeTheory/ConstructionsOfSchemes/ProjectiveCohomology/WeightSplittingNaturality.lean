@@ -2,58 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveCohomology/WeightSplittingNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.ProjectiveCohomology.TwistWeights
-public import Mathlib.LinearAlgebra.DirectSum.Basis
+public import Mathlib.Algebra.MonoidAlgebra.Grading
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveCohomology.TwistSections
 
 /-!
 # The restriction maps of a twist on `Proj` are the localization maps
 
-Let `A = ⨁_{d ≥ 0} 𝒜 d` be a graded ring and let `f ∈ 𝒜 k`, `g ∈ 𝒜 l` be homogeneous of
-positive degrees with `D₊(g) ⊆ D₊(f)`. The sections of the twist `𝒪(d)` over `D₊(f)` are
-identified with the degree-`d` part of the localization `A[1/f]`
-(`DCAG.ProjectiveCohomology.sectionsTwistEquivAwayGrading`). This file proves that this
-identification is natural in the standard open: the restriction map of `𝒪(d)` is the localization
-map. It does so first for a general graded ring and then for a polynomial ring and an intersection
-of standard coordinate charts.
-
-For a polynomial ring and two chart intersections with `Set.range s ⊆ Set.range t` — so that the
-chart intersection at `t` is contained in the one at `s` — the square
-
-```
-Γ(D₊(T_{i₀} ⋯ T_{i_p}), 𝒪(d))  --restriction-->  Γ(D₊(T_{j₀} ⋯ T_{j_q}), 𝒪(d))
-            |                                                |
-            |  sectionsTwistProdXEquiv                       |  sectionsTwistProdXEquiv
-            v                                                v
-  (R[T, 1/(T_{i₀} ⋯ T_{i_p})])_d  --chartTransition-->  (R[T, 1/(T_{j₀} ⋯ T_{j_q})])_d
-```
-
-commutes (`DCAG.ProjectiveCohomology.coe_sectionsTwistProdXEquiv_map_homOfLE`). Since
-`DCAG.ProjectiveCohomology.chartTransition` carries each Laurent weight piece into the piece
-of the same weight, the restriction maps of `𝒪(d)` are weight-preserving
-(`DCAG.ProjectiveCohomology.mem_chartWeight_sectionsTwistProdXEquiv_map_homOfLE`).
-
-Everything here is on `AlgebraicGeometry.Proj (DCAG.ProjectiveCohomology.polyGrading R n)`,
-equivalently on `AlgebraicGeometry.Proj` of `MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R`
-(`DCAG.ProjectiveCohomology.polyGrading_eq`), not on `AlgebraicGeometry.projectiveSpaceOverRing`.
+Let `A = ⨁_{d ≥ 0} 𝒜 d` be a graded ring and let `f`, `g` be homogeneous of positive degrees with
+`D₊(g) ⊆ D₊(f)`. The restriction map of the twist `𝒪(d)` from `D₊(f)` to `D₊(g)` is the localization
+map between the parts of degree `d` of `A[1/f]` and `A[1/g]`. For the polynomial ring and
+intersections of standard charts it preserves the weights of the Laurent monomials.
 
 ## Main results
 
-* `DCAG.ProjectiveCohomology.standardOpenEquivTwist_map_homOfLE`: for an arbitrary graded ring,
-  the standard-open identification of the sections of a twist is natural in the standard open:
-  restriction along `D₊(g) ⊆ D₊(f)` becomes the canonical degree-zero restriction map of
-  [Stacks, Tag 01M4].
-* `DCAG.ProjectiveCohomology.coe_sectionsTwistEquivAwayGrading_map_homOfLE`: the same square
-  read on the degree-`d` part of the localization, where it becomes the map of ordinary
-  localizations.
-
-## Implementation notes
-
-No attribute for [Stacks, Tag 01XT] is attached: that tag is a statement about the cohomology
-groups `H^q(ℙⁿ_R, 𝒪(d))`, and nothing here mentions cohomology.
+* `DCAG.ProjectiveCohomology.standardOpenEquivTwist_map_homOfLE`: The restriction map of `𝒪(d)` from
+  `D₊(f)` to a smaller standard open `D₊(g)` is the restriction map of the degree-zero localizations
+  of [Stacks, Tag 01M4].
+* `DCAG.ProjectiveCohomology.coe_sectionsTwistEquivAwayGrading_map_homOfLE`: The restriction map of
+  `𝒪(d)` from `D₊(f)` to a smaller standard open `D₊(g)` is, on the parts of degree `d`, the map of
+  localizations `A[1/f] → A[1/g]`.
 
 ## References
 
@@ -66,7 +39,6 @@ groups `H^q(ℙⁿ_R, 𝒪(d))`, and nothing here mentions cohomology.
 
 open AlgebraicGeometry AlgebraicGeometry.ProjectiveSpectrum.Proj CategoryTheory
 open TopologicalSpace Opposite
-open DCAG.PartialLaurent
 
 universe u
 
@@ -95,10 +67,8 @@ section Graded
 variable {σ : Type*} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {f g : A} {k l : ℕ}
 
-/-- **The standard-open identification of the sections of a twist is natural in the standard
-open.** Restricting a section of `𝒪(d)` from `D₊(f)` to a smaller standard open `D₊(g)` and then
-reading it as a degree-zero fraction is the same as reading it on `D₊(f)` and applying the
-canonical degree-zero restriction map of [Stacks, Tag 01M4]. -/
+/-- The restriction map of `𝒪(d)` from `D₊(f)` to a smaller standard open `D₊(g)` is the restriction
+map of the degree-zero localizations of [Stacks, Tag 01M4]. -/
 theorem standardOpenEquivTwist_map_homOfLE
     (hf : f ∈ 𝒜 k) (hk : 0 < k) (hg : g ∈ 𝒜 l) (hl : 0 < l)
     (hfg : ProjectiveSpectrum.basicOpen 𝒜 g ≤ ProjectiveSpectrum.basicOpen 𝒜 f) (d : ℤ)
@@ -119,8 +89,8 @@ theorem standardOpenEquivTwist_map_homOfLE
       ⟨k, hk, hf⟩ ⟨l, hl, hg⟩ hfg a
   rw [key, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
 
-/-- **The same square, read on the degree-`d` part of the localization.** There the restriction
-map of `𝒪(d)` becomes the map of ordinary localizations `A[1/f] → A[1/g]`. -/
+/-- The restriction map of `𝒪(d)` from `D₊(f)` to a smaller standard open `D₊(g)` is, on the parts
+of degree `d`, the map of localizations `A[1/f] → A[1/g]`. -/
 theorem coe_sectionsTwistEquivAwayGrading_map_homOfLE
     (hf : f ∈ 𝒜 k) (hk : 0 < k) (hg : g ∈ 𝒜 l) (hl : 0 < l)
     (hfg : ProjectiveSpectrum.basicOpen 𝒜 g ≤ ProjectiveSpectrum.basicOpen 𝒜 f) (d : ℤ)
@@ -141,5 +111,3 @@ theorem coe_sectionsTwistEquivAwayGrading_map_homOfLE
 end Graded
 
 end DCAG.ProjectiveCohomology
-
-end

@@ -2,77 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/WeaklyAssociatedReduced.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingNoetherian
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocalRingDimension
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GermPropertyAtPoint
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-public import Mathlib.RingTheory.LocalProperties.Reduced
-public import Mathlib.RingTheory.Localization.BaseChange
-public import Mathlib.RingTheory.Localization.LocalizationLocalization
-public import Mathlib.RingTheory.RingHom.Etale
-public import Mathlib.RingTheory.RingHom.Flat
-public import Mathlib.RingTheory.Smooth.Basic
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Basic
-public import Preliminaries.CommutativeAlgebra.Smooth.Reduced
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSupportInvariance
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalk
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleStalkPointDescent
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedChart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRestrictionInverseImage
 
 /-!
-# Weakly associated points of a reduced algebraic space
-
-The weakly associated points of a reduced algebraic space are exactly its points of
-codimension zero, that is the points at which the local ring has Krull dimension zero.
+# The stalk of a sheaf of rings as a module over itself
 
 ## Main definitions
 
-* `DCAG.unitModuleStalkLargeEquiv`: the stalk at a point of a site of a sheaf of commutative
-  rings, viewed as a sheaf of modules over itself, is the stalk of that sheaf of rings.
-
-## Implementation notes
-
-Reducedness of the algebraic space is `AlgebraicGeometry.Space.HasEtaleLocalProperty` at
-reducedness of schemes, which is Stacks 03E6, and the codimension-zero condition is the
-vanishing of `AlgebraicGeometry.Space.localRingDimension` of Stacks 04NA.
-
-The argument is pointwise at a geometric point and passes through no étale scheme chart. Weak
-association is read on the stalks at the point of the small étale site by
-`AlgebraicGeometry.Space.isWeaklyAssociatedPoint_iff_moduleStalkLarge`, so no extension of
-scalars to the étale local ring is involved; there the module is the structure sheaf itself,
-whose stalk is the stalk of the sheaf of rings by `DCAG.unitModuleStalkLargeEquiv`. The
-remaining content is ring-theoretic: over a reduced ring the weakly associated primes are the
-minimal primes, which is Stacks 0EMA, so over a reduced local ring the maximal ideal is weakly
-associated exactly when it is the only prime.
-
-Reducedness of the étale local ring at a geometric point comes from reducedness of the space
-through its local rings, by Stacks 0BGS and Stacks 0E01, and is transported to the stalk at the
-point of the site along `AlgebraicGeometry.Space.pointStalkRingEquiv`, which also matches the
-two Krull dimensions.
-
-`DCAG.unitModuleStalkLargeEquiv` is built from the germ maps of the sheaf of rings through
-`DCAG.moduleStalkLargeDescOfCompatibleFamily`; it is bijective because germs are jointly
-surjective on both sides and a germ vanishes exactly when its section dies on a refinement.
+* `DCAG.unitModuleStalkLargeEquiv`: the stalk of a sheaf of commutative rings at a point of a site,
+  as a sheaf of modules over itself, is the stalk as a sheaf of rings.
 
 ## References
 
 * [Stacks Project, Tag 0EN1](https://stacks.math.columbia.edu/tag/0EN1)
-* [Stacks Project, Tag 0EMA](https://stacks.math.columbia.edu/tag/0EMA)
 -/
 
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-universe u v w t
-
-/-! ### The stalk of a sheaf of rings as a module over itself -/
+universe v w t
 
 namespace DCAG
 
@@ -81,8 +38,8 @@ variable {C : Type t} [Category.{v} C] [LocallySmall.{w} C]
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   (p : J.Point.{w}) (O : Sheaf J CommRingCat.{w})
 
-/-- The germ maps of a sheaf of commutative rings, read as a family of additive maps out of
-the sections of that sheaf viewed as a sheaf of modules over itself. -/
+/-- The germ maps of a sheaf of commutative rings, as additive maps out of the sections of the sheaf
+as a module over itself. -/
 noncomputable def unitStalkFamily (U : C) (x : p.fiber.obj U) :
     (SheafOfModules.unit (commRingSheafToRingSheaf O)).val.obj (op U) →+
       ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj) :=
@@ -97,15 +54,14 @@ theorem unitStalkFamily_w ⦃U V : C⦄ (f : U ⟶ V) (x : p.fiber.obj U)
       unitStalkFamily p O V (p.fiber.map f x) s :=
   p.toPresheafFiber_w_apply f x O.obj s
 
-/-- The additive map from the stalk of a sheaf of commutative rings viewed as a module over
-itself to the stalk of that sheaf of rings, descended from the germ maps. -/
+/-- The additive map from the stalk of a sheaf of commutative rings as a module over itself to its
+stalk as a sheaf of rings. -/
 noncomputable def unitModuleStalkLargeHom :
     moduleStalkLarge.{w} p O (SheafOfModules.unit (commRingSheafToRingSheaf O)) →+
       ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj) :=
   moduleStalkLargeDescOfCompatibleFamily p O _ (unitStalkFamily p O) (unitStalkFamily_w p O)
 
-/-- The descended map sends the germ of a regular function to the germ of the same function in
-the stalk of the sheaf of rings. -/
+/-- The map `unitModuleStalkLargeHom` takes the germ of a section to its germ. -/
 theorem unitModuleStalkLargeHom_germ (U : C) (x : p.fiber.obj U)
     (s : (SheafOfModules.unit (commRingSheafToRingSheaf O)).val.obj (op U)) :
     unitModuleStalkLargeHom p O
@@ -114,20 +70,19 @@ theorem unitModuleStalkLargeHom_germ (U : C) (x : p.fiber.obj U)
   moduleStalkLargeDescOfCompatibleFamily_germ p O _ (unitStalkFamily p O)
     (unitStalkFamily_w p O) U x s
 
-/-- The descended map is linear over the stalk of the sheaf of rings. -/
+/-- The map `unitModuleStalkLargeHom` is linear over the stalk of the sheaf of rings. -/
 theorem unitModuleStalkLargeHom_smul
     (r : ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj))
     (z : moduleStalkLarge.{w} p O (SheafOfModules.unit (commRingSheafToRingSheaf O))) :
     unitModuleStalkLargeHom p O (r • z) = r • unitModuleStalkLargeHom p O z :=
   moduleStalkLargeDescOfCompatibleFamily_smul p O _ (unitStalkFamily p O)
     (unitStalkFamily_w p O) (RingHom.id _)
-    (fun U x a s => map_mul (p.toPresheafFiber U x O.obj).hom a s) r z
+    (fun U x a s ↦ map_mul (p.toPresheafFiber U x O.obj).hom a s) r z
 
-/-- The descended map is injective: a germ of a regular function which vanishes in the stalk of
-the sheaf of rings already vanishes on a refinement of its neighbourhood. -/
+/-- The map `unitModuleStalkLargeHom` is injective. -/
 theorem unitModuleStalkLargeHom_injective :
     Function.Injective (unitModuleStalkLargeHom p O) := by
-  refine (injective_iff_map_eq_zero _).mpr fun z hz => ?_
+  refine (injective_iff_map_eq_zero _).mpr fun z hz ↦ ?_
   obtain ⟨U, x, s, rfl⟩ := moduleStalkLargeGerm_jointly_surjective p O
     (SheafOfModules.unit (commRingSheafToRingSheaf O)) z
   rw [unitModuleStalkLargeHom_germ] at hz
@@ -142,8 +97,7 @@ theorem unitModuleStalkLargeHom_injective :
   rw [← hgerm, h0]
   exact map_zero _
 
-/-- The descended map is surjective: every germ in the stalk of the sheaf of rings is the germ
-of a regular function. -/
+/-- The map `unitModuleStalkLargeHom` is surjective. -/
 theorem unitModuleStalkLargeHom_surjective :
     Function.Surjective (unitModuleStalkLargeHom p O) := by
   intro r
@@ -151,7 +105,7 @@ theorem unitModuleStalkLargeHom_surjective :
   exact ⟨moduleStalkLargeGerm p O (SheafOfModules.unit (commRingSheafToRingSheaf O)) U x a,
     unitModuleStalkLargeHom_germ p O U x a⟩
 
-/-- The descent of the germ maps, as a linear map over the stalk of the sheaf of rings. -/
+/-- The map `unitModuleStalkLargeHom` as a linear map. -/
 noncomputable def unitModuleStalkLargeLinearMap :
     (moduleStalkLarge.{w} p O (SheafOfModules.unit (commRingSheafToRingSheaf O)) : Type w) →ₗ[
         ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj)]
@@ -160,9 +114,8 @@ noncomputable def unitModuleStalkLargeLinearMap :
   map_add' := (unitModuleStalkLargeHom p O).map_add
   map_smul' := unitModuleStalkLargeHom_smul p O
 
-/-- **The stalk of a sheaf of commutative rings as a module over itself is the stalk of that
-sheaf of rings.** For a point `p` of a site and a sheaf of commutative rings `O`, the stalk at
-`p` of `O` viewed as a sheaf of modules over itself is `O_p` as a module over itself. -/
+/-- The stalk of a sheaf of commutative rings `O` at a point `p` of a site, as a module over itself,
+is `O_p`. -/
 noncomputable def unitModuleStalkLargeEquiv :
     (moduleStalkLarge.{w} p O (SheafOfModules.unit (commRingSheafToRingSheaf O)) : Type w) ≃ₗ[
         ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj)]

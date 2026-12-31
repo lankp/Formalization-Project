@@ -2,48 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/RelativelyPerfect/Colimit/StrictCocone.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.RelativelyPerfectDiagram
+public import Mathlib.AlgebraicTopology.SimplicialSet.NerveAdjunction
+public import Mathlib.CategoryTheory.Limits.Preserves.Filtered
+public import Mathlib.CategoryTheory.Limits.Types.Filtered
+public import Mathlib.Tactic.IntervalCases
+public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.Strictification
+import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
+import Mathlib.CategoryTheory.EffectiveEpi.Comp
+import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
-# The strict cocone and its colimit property
+# Filtered colimits of the strictification of a pseudofunctor
 
-The scalar diagram, cone data on a strictified diagram, the strict cocone, and the criterion
-that a cocone of categories over a filtered index category is a colimit when it is so on
-objects and arrows.
+Let `F` be a pseudofunctor from a filtered category to categories and `G` its strictification. A
+pseudonatural cocone of `F` with apex `T` gives a cocone of `G`. If the morphisms of `T` between
+images of objects of the `F i` descend to some `F i`, uniquely up to enlarging `i`, then this cocone
+of `G` is a colimit of categories. If every object of `T` comes from some `F i`, its apex is
+equivalent to `T`.
 
-This is part 9 of 10 of `StacksFrontier.Homology.RelativelyPerfect.Colimit`.
--/
+A cocone over a filtered diagram of categories is a colimit if its objects and its morphisms are the
+colimits of those of the diagram.
+
+## Main definitions
+
+* `CategoryTheory.Pseudofunctor.Strictification.ConeData`: a pseudonatural cocone
+* `CategoryTheory.Pseudofunctor.Strictification.strictCocone`: the cocone of the strictification
+* `CategoryTheory.Pseudofunctor.Strictification.limitEquivalence`: the equivalence of its apex and
+  `T`
+* `CategoryTheory.Pseudofunctor.Strictification.isColimitStrictCocone`: the cocone is a colimit
+* `CategoryTheory.Pseudofunctor.Strictification.smallCatPseudofunctor`: the lift of categories to a
+  larger universe -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits ZeroObject
-open CochainComplex.DerivedExtensionScalars
-open DCAG.TorAmplitude
-open scoped TensorProduct
+open CategoryTheory Limits Nerve Bicategory Opposite
 
-open DCAG.HomologyColimit
-
-namespace PseudoCoherence
-
-open DCAG.RelativelyPerfect (finite_homCochain_support homCochainBaseChange
-    homCochainBaseChange_bijective homCochainBaseChange_tmul homCochainExtendScalars
-    homCochainRestrict homComplexBaseChange linearMap_isBaseChange_of_finiteFree)
-
-universe uI uJ uR uA uM
-
-attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] CochainComplex.DerivedTensor.instAdditiveModuleCatExtensionScalars
-  CochainComplex.DerivedTensor.instIsLeftAdjointModuleCatExtensionScalars
-
-namespace Strictification
-
-open CategoryTheory.Bicategory
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
+-- the values of a pseudofunctor and of composed functors are unfolded throughout
+
+namespace CategoryTheory.Pseudofunctor.Strictification
+
+section
 
 universe uIndex vIndex uObj vHom uTarget
 
@@ -140,7 +144,8 @@ lemma limitLeg_naturality {source target : Index} (arrow : source ⟶ target) :
   dsimp [limitLeg, push, comparison, Cat.Hom.toNatIso]
   simp only [CategoryTheory.Functor.map_comp, Category.assoc]
   rw [cone_composition_inv_assoc, cone_composition_hom]
-  erw [(cone.comparison arrow).hom.naturality_assoc morphism.hom]
+  refine (congrArg (_ ≫ ·) (congrArg (_ ≫ ·)
+    ((cone.comparison arrow).hom.naturality_assoc morphism.hom _))).trans ?_
   simp
 
 /-- The cocone over `strictDiagram diagram` with apex `LimitStage diagram cone` and legs
@@ -201,7 +206,7 @@ lemma limitLeg_objects_eventually_equal [IsFiltered Index]
 
 /-- Over a filtered index category, the objects of the apex of `strictCocone diagram cone` are the
 colimit of the objects of the stages of `strictDiagram diagram`. -/
-def strictCocone_objects_isColimit [IsFiltered Index] :
+def isColimitObjectsStrictCocone [IsFiltered Index] :
     IsColimit (Cat.objects.mapCocone (strictCocone diagram cone)) :=
   Types.FilteredColimit.isColimitOf' _ _
     (fun object ↦ ⟨object.down.1, ⟨object.down.1, 𝟙 object.down.1, object.down.2⟩, rfl⟩)
@@ -220,8 +225,6 @@ lemma cone_comparison_transport {source target : Index}
   subst alternate
   simp
 
-set_option linter.flexible false in
--- the rewrites below act on the goal `simp` has just unfolded
 /-- If `cone.comparison` along identities is the leg of the unit isomorphism of `diagram`, then
 the isomorphisms `canonicalLegIso` are compatible with the cocone condition of
 `strictCocone diagram cone`, with `canonicalTransitionIso` and with `cone.comparison`. -/
@@ -246,21 +249,21 @@ lemma canonicalLeg_compatibility
         (cone.leg target).map ((canonicalTransitionIso diagram arrow).hom.app object) ≫
         (cone.comparison arrow).hom.app object := by
   dsimp only
-  simp [canonicalLegIso, canonicalStageEquivalence, canonicalUnitIso, canonicalInverse,
-    strictCocone, limitLeg, canonicalTransitionIso_hom_app, unit, eqToHom_map,
-    ← Functor.map_comp]
-  simp [strictDiagram, push, pushObject]
+  simp only [strictCocone, limitLeg, Functor.comp_obj, Functor.const_obj_obj, Cat.of_α,
+    Functor.toCatHom_toFunctor, canonicalStageEquivalence, canonicalInverse, canonicalUnitIso,
+    Functor.id_obj, inducedFunctor_obj, Cat.Hom.id_toFunctor, inducedFunctor_map,
+    InducedCategory.homMk_hom, eqToIso.hom, eqToHom_app, eqToHom_refl, InducedCategory.id_hom,
+    canonicalLegIso, NatIso.ofComponents_hom_app, Iso.refl_hom, Category.comp_id,
+    InducedCategory.isoMk_hom, Iso.symm_hom, Iso.app_inv, Cat.Hom.toNatIso_inv, Functor.comp_map,
+    Quiver.Hom.id_toLoc, unit, ← Functor.map_comp, Cat.Hom.inv_hom_id_toNatTrans_app,
+    Functor.map_id, canonicalTransitionIso_hom_app, eqToHom_map, Category.id_comp]
+  simp only [strictDiagram, push, pushObject, inducedFunctor_obj, Cat.of_α,
+    Functor.toCatHom_toFunctor, Quiver.Hom.comp_toLoc, Quiver.Hom.id_toLoc]
   exact (cone_comparison_transport diagram cone (Category.id_comp arrow) object).symm
 
-end Strictification
+end
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Nerve Opposite
-
-namespace Strictification
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
-set_option linter.unusedSectionVars false
+section
 
 universe uIndex vIndex uCat
 
@@ -279,7 +282,6 @@ lemma nerveLevel_map_mk₁ {source target : Cat.{uCat, uCat}}
   nerveMap_app_mk₁ functor.toFunctor arrow
 
 /-- The arrows of the image of a simplex under a functor are the images of its arrows. -/
-@[simp]
 lemma nerveLevel_map_map' {source target : Cat.{uCat, uCat}} (functor : source ⟶ target)
     {degree : ℕ} (simplex : ComposableArrows source degree)
     (first second : ℕ) (ordered : first ≤ second) (bound : second ≤ degree) :
@@ -294,6 +296,7 @@ lemma arrowEquiv_mk₁ {category : Type uCat} [Category.{uCat} category]
 
 variable (diagram : Index ⥤ Cat.{uCat, uCat}) (cone : Cocone diagram)
 
+omit [IsFiltered Index] in
 /-- The action on simplices of the transition functor along a composite is the composite of the
 actions. -/
 lemma nerveLevel_map_comp (degree : ℕ) {source middle target : Index}
@@ -305,6 +308,7 @@ lemma nerveLevel_map_comp (degree : ℕ) {source middle target : Index}
   rw [diagram.map_comp, Functor.map_comp]
   rfl
 
+omit [IsFiltered Index] in
 /-- The action on simplices of a transition functor followed by the leg of `cone` at its target is
 that of the leg at its source. -/
 lemma nerveLevel_leg_map (degree : ℕ) {source target : Index}
@@ -318,6 +322,7 @@ lemma nerveLevel_leg_map (degree : ℕ) {source target : Index}
   rw [← Functor.map_comp, cone.w arrow]
   rfl
 
+omit [IsFiltered Index] in
 /-- If the objects of the apex of `cone` are the colimit of the objects of the stages, every
 0-simplex of the apex comes from some stage. -/
 lemma nerveLevel_zero_surjective
@@ -427,7 +432,7 @@ lemma nerveLevel_two_surjective
 
 /-- A cocone over a filtered diagram of categories is a colimit if the objects and the
 1-simplices of its apex are the colimits of those of the stages. -/
-def catIsColimit_of_objects_and_arrows
+def isColimitOfObjectsAndArrows
     (objects : IsColimit (Cat.objects.mapCocone cone))
     (arrows : IsColimit ((nerveLevel 1).mapCocone cone)) : IsColimit cone := by
   apply isColimitOfReflects nerveFunctor₂
@@ -444,16 +449,11 @@ def catIsColimit_of_objects_and_arrows
       (nerveLevel_two_surjective diagram cone objects arrows)
       (nerveLevel_two_eventually_equal diagram cone arrows)
 
-end Strictification
+end
 
-namespace Strictification
-
-open CategoryTheory CategoryTheory.Bicategory
+section
 
 universe w v u
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
 
 /-- The pseudofunctor `Cat.{v, u} ⥤ᵖ Cat.{max w v u, max w v u}` sending a category to its
 `AsSmall` copy and a functor to its conjugate by `AsSmall.down` and `AsSmall.up`. -/
@@ -500,12 +500,9 @@ def smallCatPseudofunctor : Cat.{v, u} ⥤ᵖ Cat.{max w v u, max w v u} where
     apply ULift.ext
     simp
 
-end Strictification
+end
 
-namespace Strictification
-
-open CategoryTheory CategoryTheory.Limits
-open scoped CategoryTheory.Bicategory
+section
 
 universe uIndex vIndex uObject
 
@@ -514,9 +511,6 @@ variable (diagram : LocallyDiscrete Index ⥤ᵖ
   Cat.{max uIndex vIndex uObject, max uIndex vIndex uObject})
 variable {Target : Type (max uIndex vIndex uObject)}
   [Category.{max uIndex vIndex uObject} Target] (cone : ConeData diagram Target)
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
 
 /-- Morphisms between images under `limitLeg diagram cone` descend to finite stages. -/
 structure MorphismDescent where
@@ -684,15 +678,13 @@ lemma strictCocone_arrows_eventually_equal
 
 /-- Under `MorphismDescent` over a filtered index category, `strictCocone diagram cone` is a
 colimit cocone. -/
-def strictCocone_isColimit : IsColimit (strictCocone diagram cone) :=
-  catIsColimit_of_objects_and_arrows (strictDiagram diagram) (strictCocone diagram cone)
-    (strictCocone_objects_isColimit diagram cone)
+def isColimitStrictCocone : IsColimit (strictCocone diagram cone) :=
+  isColimitOfObjectsAndArrows (strictDiagram diagram) (strictCocone diagram cone)
+    (isColimitObjectsStrictCocone diagram cone)
     (Types.FilteredColimit.isColimitOf' _ _
       (strictCocone_arrows_surjective.{uIndex, vIndex, uObject} diagram cone descent)
       (strictCocone_arrows_eventually_equal.{uIndex, vIndex, uObject} diagram cone descent))
 
-end Strictification
-
-end PseudoCoherence
-
 end
+
+end CategoryTheory.Pseudofunctor.Strictification

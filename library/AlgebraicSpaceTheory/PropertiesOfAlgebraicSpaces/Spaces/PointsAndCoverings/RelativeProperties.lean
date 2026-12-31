@@ -2,39 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PointsAndCoverings/RelativeProperties.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-public import Mathlib.CategoryTheory.Limits.MorphismProperty
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
-public import Preliminaries.SetTheory.Cutoff
 public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
 public import SchemeTheory.TopologiesOnSchemes.Smooth.BigSite
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.TopologiesOnSchemes.Fppf
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Transferring étaleness and surjectivity to the big fppf site over a scheme
-
-Stability facts for the morphism properties from which properties of morphisms of algebraic
-spaces over `S` are built: stability under base change of an inverse image along a functor
-preserving fibre products, preservation of fibre products by
-`AlgebraicGeometry.BigFppfOver.toScheme`, and stability of surjectivity under composition.
+# Properties of morphisms on the big fppf site over a scheme
 
 ## Main results
 
-* `CategoryTheory.MorphismProperty.inverseImage_isStableUnderBaseChange`: the inverse image
-  of a base-change-stable property along a functor preserving fibre products is again
-  stable under base change.
-* `AlgebraicGeometry.Space.preservesLimitsOfShape_walkingCospan_toScheme`: the functor from
-  the big fppf site over `S` to schemes preserves fibre products.
-* `AlgebraicGeometry.surjective_isStableUnderComposition`: surjectivity of scheme morphisms is
+* `CategoryTheory.MorphismProperty.inverseImage_isStableUnderBaseChange`: the inverse image of a
+  property that is stable under base change, along a functor that preserves fibre products.
+* `AlgebraicGeometry.Space.preservesLimitsOfShape_walkingCospan_toScheme`: the functor from the big
+  fppf site over `S` to schemes preserves fibre products.
+* `AlgebraicGeometry.surjective_isStableUnderComposition`: surjective morphisms of schemes are
   stable under composition.
+* `AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff`: for a property `P` of
+  morphisms of schemes that is stable under base change, `yoneda.map j` has `P` in the relative
+  sense if and only if `j` has `P`.
 
 ## References
 
@@ -49,8 +39,8 @@ universe u v w
 
 namespace CategoryTheory.MorphismProperty
 
-/-- The inverse image of a base-change-stable morphism property along a functor which preserves
-fibre products is stable under base change. -/
+/-- The inverse image of a property that is stable under base change, along a functor that preserves
+fibre products, is stable under base change. -/
 theorem inverseImage_isStableUnderBaseChange {C : Type v} {D : Type w}
     [Category C] [Category D] (F : C ⥤ D) [PreservesLimitsOfShape WalkingCospan F]
     (P : MorphismProperty D) [P.IsStableUnderBaseChange] :
@@ -61,7 +51,7 @@ end CategoryTheory.MorphismProperty
 
 namespace AlgebraicGeometry
 
-/-- Surjectivity of scheme morphisms is stable under composition. -/
+/-- Surjective morphisms of schemes are stable under composition [EGA, I 2.2.7]. -/
 @[ega "I 2.2.7"]
 theorem surjective_isStableUnderComposition :
     MorphismProperty.IsStableUnderComposition
@@ -70,13 +60,24 @@ theorem surjective_isStableUnderComposition :
 
 namespace Space
 
-/-- The canonical functor from the big fppf site over `S` to schemes preserves fibre products. -/
+/-- The functor from the big fppf site over `S` to schemes preserves fibre products. -/
 theorem preservesLimitsOfShape_walkingCospan_toScheme (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) :
     PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) :=
   comp_preservesLimitsOfShape _ _
 
 end Space
+
+/-- Let `P` be a property of morphisms of schemes that is stable under base change. The morphism of
+presheaves `yoneda.map j` has `P` in the relative sense if and only if `j` has `P`. -/
+theorem BigFppfOver.presheaf_inverseImage_yoneda_map_iff
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    (P : MorphismProperty Scheme.{u}) [P.IsStableUnderBaseChange]
+    {W U : BigFppfOver B S hS} (j : W ⟶ U) :
+    (MorphismProperty.inverseImage P (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map j) ↔
+      P ((BigFppfOver.toScheme B S hS).map j) := by
+  have := MorphismProperty.inverseImage_isStableUnderBaseChange (BigFppfOver.toScheme B S hS) P
+  exact MorphismProperty.relative_map_iff
 
 end AlgebraicGeometry
 

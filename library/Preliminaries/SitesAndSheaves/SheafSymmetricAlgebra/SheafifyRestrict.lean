@@ -2,48 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SheafSymmetricAlgebra/SheafifyRestrict.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Scheme
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Localization
-public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
+public import Mathlib.AlgebraicGeometry.Modules.Presheaf
+public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafification
+public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Scheme
 
 /-!
-# Restriction to an open commutes with sheafification, for presheaves of modules
+# Locally bijective morphisms and sheafification of presheaves of modules
 
-Let `X` be a scheme, `U` an open of `X` and `P` a presheaf of `𝒪_X`-modules. This file identifies
-the restriction to `U` of the sheafification of `P` with the sheafification of the restriction of
-`P`, as sheaves of `𝒪_U`-modules:
-
-`(P^#)|_U ≅ (P|_U)^#`.
-
-Restriction is `AlgebraicGeometry.Scheme.Modules.restrictFunctor U.ι`, whose sections over `V` are
-`Γ(P, U.ι ''ᵁ V)`; its presheaf-level form is
-`DCAG.AlgebraicGeometry.SheafifyRestrict.presheafRestrict`.
-
-The comparison is specialized to the degree-`n` piece of
-`AlgebraicGeometry.Scheme.Modules.symmetricAlgebra`, the sheafified sectionwise symmetric algebra
-of a module `E` on an arbitrary scheme, and used to reduce its quasi-coherence condition
-`DCAG.SymGraded.IsQuasicoherentPieces` to a statement about an affine base. Since the degree-one
-piece is isomorphic to `E`, quasi-coherence of all the pieces implies quasi-coherence of `E`.
+Sheafification maps a locally bijective morphism of presheaves of modules to an isomorphism. In
+particular the sheafification of `P` is `N` if there is a locally bijective morphism from `P` to a
+sheaf of modules `N`.
 
 ## Main definitions
 
-* `DCAG.PresheafOfModules.sheafificationIsoOfIsLocallyBijective`: a locally bijective
-  comparison into a sheaf of modules identifies the sheafification with that sheaf.
+* `DCAG.PresheafOfModules.sheafificationIsoOfIsLocallyBijective`: the isomorphism with `N`.
 
 ## Main results
 
-* `DCAG.PresheafOfModules.isIso_sheafification_map_of_isLocallyBijective`: sheafification
-  inverts a locally bijective morphism of presheaves of modules.
-
-## References
-
-* [Stacks Project, Tag 00WY](https://stacks.math.columbia.edu/tag/00WY)
-* [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
-* [Stacks Project, Tag 01OB](https://stacks.math.columbia.edu/tag/01OB)
+* `DCAG.PresheafOfModules.isIso_sheafification_map_of_isLocallyBijective`: the sheafification of a
+  locally bijective morphism is an isomorphism.
 -/
 
 @[expose] public noncomputable section
@@ -59,7 +42,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [Presheaf.IsLocallyInjective J α] [Presheaf.IsLocallySurjective J α]
   [J.WEqualsLocallyBijective AddCommGrpCat.{a}] [HasWeakSheafify J AddCommGrpCat.{a}]
 
-/-- **Sheafification inverts a locally bijective morphism** of presheaves of modules. -/
+/-- The sheafification of a locally bijective morphism of presheaves of modules is an isomorphism.
+-/
 theorem isIso_sheafification_map_of_isLocallyBijective
     {P Q : _root_.PresheafOfModules.{a} R₀} (u : P ⟶ Q)
     [_root_.PresheafOfModules.IsLocallyInjective J u]
@@ -71,9 +55,8 @@ theorem isIso_sheafification_map_of_isLocallyBijective
     exact J.W_of_isLocallyBijective _
   exact h
 
-/-- **A locally bijective comparison into a sheaf of modules identifies the sheafification.**
-Given a sheaf of modules `N` and a locally bijective `u : P ⟶ N`, the sheafification of `P` is
-`N`. -/
+/-- The sheafification of `P` is isomorphic to a sheaf of modules `N` if there is a locally
+bijective morphism `P ⟶ N`. -/
 def sheafificationIsoOfIsLocallyBijective {P : _root_.PresheafOfModules.{a} R₀}
     (N : SheafOfModules.{a} R)
     (u : P ⟶ (SheafOfModules.forget R ⋙ _root_.PresheafOfModules.restrictScalars α).obj N)
@@ -94,11 +77,10 @@ universe u
 
 variable {X : Scheme.{u}} (U : X.Opens)
 
-/-! ### Restriction preserves local bijectivity -/
-
 variable {P Q : _root_.PresheafOfModules.{u} X.ringCatSheaf.obj} (v : P ⟶ Q)
 
-/-- The sheafification unit of a presheaf of modules on a scheme is locally surjective. -/
+/-- The morphism from a presheaf of modules on a scheme to its sheafification is locally surjective.
+-/
 instance isLocallySurjective_sheafifyUnit
     (P : _root_.PresheafOfModules.{u} X.ringCatSheaf.obj) :
     _root_.PresheafOfModules.IsLocallySurjective (Opens.grothendieckTopology X)
@@ -106,7 +88,8 @@ instance isLocallySurjective_sheafifyUnit
   inferInstanceAs (Presheaf.IsLocallySurjective (Opens.grothendieckTopology X)
     (CategoryTheory.toSheafify (Opens.grothendieckTopology X) P.presheaf))
 
-/-- The sheafification unit of a presheaf of modules on a scheme is locally injective. -/
+/-- The morphism from a presheaf of modules on a scheme to its sheafification is locally injective.
+-/
 instance isLocallyInjective_sheafifyUnit
     (P : _root_.PresheafOfModules.{u} X.ringCatSheaf.obj) :
     _root_.PresheafOfModules.IsLocallyInjective (Opens.grothendieckTopology X)
@@ -115,5 +98,3 @@ instance isLocallyInjective_sheafifyUnit
     (CategoryTheory.toSheafify (Opens.grothendieckTopology X) P.presheaf))
 
 end DCAG.AlgebraicGeometry.SheafifyRestrict
-
-end

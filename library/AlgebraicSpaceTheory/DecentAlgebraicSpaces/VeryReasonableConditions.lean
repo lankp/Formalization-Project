@@ -2,42 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Decent/VeryReasonableConditions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Descent.EtaleLocal.FromLocalAtSource
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ZariskiCover
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FinitenessConditions
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Reasonable
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Products
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Mono
-public import Mathlib.CategoryTheory.Limits.Types.Coproducts
-public import Preliminaries.SitesAndSheaves.Representable.CoproductYonedaRefinement
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
 
 /-!
-# Very reasonableness is Zariski local
+# Very reasonable algebraic spaces are defined Zariski locally
 
-Stacks 03KE says that each of the properties `(α)` to `(θ)` of Stacks 03JX is local for the
-Zariski topology: a presheaf on the big fppf site of `S` covered by open subspaces each
-having the property has the property itself. This file proves the case `(ε)`, very
-reasonableness.
-
-Property `(ε)` asks for a jointly surjective family of étale charts by schemes whose two
-self-intersection projections are quasi-compact, which is how
-`AlgebraicGeometry.Space.IsVeryReasonableSpace` spells it. The total space is not assumed to be
-an algebraic space.
+An algebraic space `X` is very reasonable if it has a jointly surjective family of étale morphisms
+`U_i ⟶ X` from schemes such that both projections `U_i ×_X U_i ⟶ U_i` are quasi-compact. A space
+with a Zariski cover by very reasonable open subspaces is very reasonable.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasiCompact_of_domainIso`: quasi-compactness of a morphism of
-  algebraic spaces only depends on the morphism up to an isomorphism of its source.
-* `AlgebraicGeometry.Space.isVeryReasonableSpace_of_isZariskiCover`: the case `(ε)` of
-  Stacks 03KE.
+* `AlgebraicGeometry.Space.isVeryReasonableSpace_of_isZariskiCover`: being very reasonable is
+  Zariski local
+* `AlgebraicGeometry.Space.isQuasiCompact_pullback_comp_mono_iff`: the projections of `U ×_F U` and
+  of `U ×_G U` agree for a monomorphism `F ⟶ G`
 
 ## References
 
-* [Stacks Project, Tag 02YY](https://stacks.math.columbia.edu/tag/02YY)
 * [Stacks Project, Tag 03JX](https://stacks.math.columbia.edu/tag/03JX)
 * [Stacks Project, Tag 03KE](https://stacks.math.columbia.edu/tag/03KE)
 -/
@@ -52,9 +46,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Quasi-compactness of a morphism of algebraic spaces over `S` is invariant under an
-isomorphism of its source: if `e : A ≅ A'` carries a quasi-compact `f : A ⟶ T` to
-`g : A' ⟶ T`, then `g` is quasi-compact. -/
+/-- Quasi-compactness of a morphism is invariant under an isomorphism of its source. -/
 theorem isQuasiCompact_of_domainIso {A A' T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : A ⟶ T} {g : A' ⟶ T} (e : A ≅ A') (he : e.hom ≫ g = f)
     (hf : IsQuasiCompact B S hS f) :
@@ -63,94 +55,34 @@ theorem isQuasiCompact_of_domainIso {A A' T : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
     (IsPullback.of_horiz_isIso (fst := e.inv) (g := 𝟙 T)
       ⟨by rw [Category.comp_id, ← he, Iso.inv_hom_id_assoc]⟩) hf
 
-/-- **Stacks 03KE, the case `(ε)`.** Property `(ε)` of Stacks 03JX — very reasonableness — is
-local for Zariski coverings: a presheaf on the big fppf site of `S` admitting a Zariski
-covering by very reasonable open subspaces is itself very reasonable. -/
-@[stacks 03KE "property_epsilon"]
+/-- Let `g : U ⟶ F` be a morphism of presheaves and `i : F ⟶ G` a monomorphism. The two projections
+of `U ×_G U` are quasi-compact if and only if the two projections of `U ×_F U` are. -/
+theorem isQuasiCompact_pullback_comp_mono_iff {U F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : U ⟶ F)
+    (i : F ⟶ G)
+    [Mono i] :
+    IsQuasiCompact B S hS (pullback.fst (g ≫ i) (g ≫ i)) ∧
+        IsQuasiCompact B S hS (pullback.snd (g ≫ i) (g ≫ i)) ↔
+      IsQuasiCompact B S hS (pullback.fst g g) ∧ IsQuasiCompact B S hS (pullback.snd g g) := by
+  have h := IsPullback.of_isLimit (pullbackIsPullbackOfCompMono g g i)
+  exact and_congr
+    ⟨isQuasiCompact_of_domainIso B S hS h.isoPullback.symm h.isoPullback_inv_fst,
+      isQuasiCompact_of_domainIso B S hS h.isoPullback h.isoPullback_hom_fst⟩
+    ⟨isQuasiCompact_of_domainIso B S hS h.isoPullback.symm h.isoPullback_inv_snd,
+      isQuasiCompact_of_domainIso B S hS h.isoPullback h.isoPullback_hom_snd⟩
+
+/-- A presheaf with a Zariski cover by very reasonable open subspaces is very reasonable: the case
+`(ε)` of [Stacks, Tag 03KE]. -/
+@[stacks 03KE "the case (epsilon)"]
 theorem isVeryReasonableSpace_of_isZariskiCover
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (I : Type u) (Xᵢ : I → Subfunctor X)
     (hcover : IsZariskiCover B S hS I Xᵢ)
     (hε : ∀ i : I, IsVeryReasonableSpace B S hS (Xᵢ i).toFunctor) :
     IsVeryReasonableSpace B S hS X := by
-  classical
-  set J := BigFppfOver.topology B S hS with hJ
-  choose A U φ hsurj hprops using hε
-  set K := Σ i : I, A i with hK
-  set V : K → BigFppfOver B S hS := fun k ↦ U k.1 k.2 with hV
-  set ψ : ∀ k : K, yoneda.obj (V k) ⟶ X := fun k ↦ φ k.1 k.2 ≫ (Xᵢ k.1).ι with hψ
-  refine ⟨K, V, ψ, ?_, ?_⟩
-  · refine ⟨?_⟩
-    set W₀ : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u := fun i ↦ (Xᵢ i).toFunctor with hW₀
-    set c := Sigma.desc fun i : I ↦ (Xᵢ i).ι with hc
-    set d := Sigma.desc fun k : K ↦ φ k.1 k.2 ≫ Sigma.ι W₀ k.1 with hd
-    have hcloc : Presheaf.IsLocallySurjective J c := hcover.2
-    have hdloc : Presheaf.IsLocallySurjective J d := by
-      refine ⟨?_⟩
-      intro T s
-      obtain ⟨i, y, hy⟩ := Presheaf.exists_sigmaι_app_eq W₀ (op T) s
-      apply J.superset_covering ?_ ((hsurj i).imageSieve_mem y)
-      rintro T' f ⟨t, ht⟩
-      obtain ⟨j, v, hv⟩ := Presheaf.exists_sigmaι_app_eq (fun j ↦ yoneda.obj (U i j)) (op T') t
-      have hlocal : (φ i j).app (op T') v = (Xᵢ i).toFunctor.map f.op y := by
-        rw [← hv] at ht
-        change ((Sigma.ι (fun j ↦ yoneda.obj (U i j)) j ≫ Sigma.desc (φ i)).app
-          (op T')) v = _ at ht
-        simpa only [Sigma.ι_comp_desc, NatTrans.comp_app] using ht
-      refine ⟨(Sigma.ι (fun k : K ↦ yoneda.obj (V k)) ⟨i, j⟩).app (op T') v, ?_⟩
-      change d.app (op T')
-        ((Sigma.ι (fun k : K ↦ yoneda.obj (V k)) ⟨i, j⟩).app (op T') v) = (∐ W₀).map f.op s
-      calc
-        d.app (op T')
-            ((Sigma.ι (fun k : K ↦ yoneda.obj (V k)) ⟨i, j⟩).app (op T') v) =
-            (Sigma.ι W₀ i).app (op T') ((φ i j).app (op T') v) := by
-          change ((Sigma.ι (fun k : K ↦ yoneda.obj (V k)) ⟨i, j⟩ ≫
-            Sigma.desc fun k : K ↦ φ k.1 k.2 ≫ Sigma.ι W₀ k.1).app (op T')) v = _
-          rw [Sigma.ι_comp_desc]
-          rfl
-        _ = (Sigma.ι W₀ i).app (op T') ((Xᵢ i).toFunctor.map f.op y) := by rw [hlocal]
-        _ = (∐ W₀).map f.op ((Sigma.ι W₀ i).app (op T) y) :=
-          NatTrans.naturality_apply (Sigma.ι W₀ i) f.op y
-        _ = (∐ W₀).map f.op s := by rw [hy]
-    have hcomp : d ≫ c = Sigma.desc ψ := by
-      refine Sigma.hom_ext _ _ fun k ↦ ?_
-      calc
-        Sigma.ι _ k ≫ d ≫ c = φ k.1 k.2 ≫ Sigma.ι W₀ k.1 ≫ c := by simp [hd]
-        _ = φ k.1 k.2 ≫ (Xᵢ k.1).ι := by simp [hc, Sigma.ι_comp_desc]
-        _ = Sigma.ι _ k ≫ Sigma.desc ψ := by simp [hψ]
-    have hglobal : Presheaf.IsLocallySurjective J (Sigma.desc ψ) := by
-      rw [← hcomp]
-      infer_instance
-    intro T x
-    exact hglobal.imageSieve_mem x
-  · intro k
-    have hpb : IsPullback (pullback.fst (φ k.1 k.2) (φ k.1 k.2))
-        (pullback.snd (φ k.1 k.2) (φ k.1 k.2)) (ψ k) (ψ k) :=
-      IsPullback.of_isLimit
-        (pullbackIsPullbackOfCompMono (φ k.1 k.2) (φ k.1 k.2) (Xᵢ k.1).ι)
-    refine ⟨?_, ?_, ?_⟩
-    · set P := MorphismProperty.inverseImage
-        (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S hS) with hP
-      have hle : MorphismProperty.inverseImage
-          (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
-          (BigFppfOver.toScheme B S hS) ≤ P :=
-        MorphismProperty.monotone_inverseImage _ fun _ _ f hf ↦ by
-          have : AlgebraicGeometry.IsOpenImmersion f := hf
-          infer_instance
-      have hincl : P.presheaf (Xᵢ k.1).ι :=
-        MorphismProperty.relative_monotone (F := yoneda) hle _ (hcover.1 k.1).2
-      have : P.IsStableUnderComposition :=
-        MorphismProperty.IsStableUnderComposition.inverseImage _
-      have : (P.presheaf).IsStableUnderComposition :=
-        MorphismProperty.relative_isStableUnderComposition (F := yoneda) P
-      intro W θ hθ
-      simpa only [hψ, Category.assoc] using
-        MorphismProperty.comp_mem _ (θ ≫ φ k.1 k.2) (Xᵢ k.1).ι
-          ((hprops k.1 k.2).1 W θ hθ) hincl
-    · exact isQuasiCompact_of_domainIso B S hS hpb.isoPullback hpb.isoPullback_hom_fst
-        (hprops k.1 k.2).2.1
-    · exact isQuasiCompact_of_domainIso B S hS hpb.isoPullback hpb.isoPullback_hom_snd
-        (hprops k.1 k.2).2.2
+  choose A U φ hsurj hφ using hε
+  exact ⟨Σ i, A i, fun k ↦ U k.1 k.2, fun k ↦ φ k.1 k.2 ≫ (Xᵢ k.1).ι,
+    Presheaf.isLocallySurjective_sigmaDesc_comp _ _ _ hcover.2 hsurj, fun k ↦
+      ⟨isEtale_comp B S hS (hφ k.1 k.2).1 (isEtale_of_isOpenImmersion B S hS (hcover.1 k.1).2),
+        (isQuasiCompact_pullback_comp_mono_iff B S hS _ _).2 (hφ k.1 k.2).2⟩⟩
 
 end AlgebraicGeometry.Space
 

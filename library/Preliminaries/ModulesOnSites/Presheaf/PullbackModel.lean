@@ -2,102 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/PullbackModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pullback
-public import Mathlib.CategoryTheory.Adjunction.Unique
-public import Mathlib.CategoryTheory.Functor.Flat
-public import Mathlib.Topology.Category.TopCat.Opens
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ChangeOfRings
+public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 
 /-!
-# A concrete model for the pullback of presheaves of modules: extension of scalars
+# Extension of scalars for presheaves of modules
 
-Mathlib defines `PresheafOfModules.pullback φ`, for `φ : S ⟶ F.op ⋙ R` a morphism of presheaves
-of rings, as `(PresheafOfModules.pushforward φ).leftAdjoint`: an abstract left adjoint, with no
-description of its sections.  Since `pushforward φ = pushforward₀ F R ⋙ restrictScalars φ`, that
-left adjoint factors as
-
-`pullback φ ≅ (left adjoint of restrictScalars φ) ⋙ (left adjoint of pushforward₀ F R)`,
-
-the first factor being *extension of scalars* and the second the objectwise filtered colimit
-`U ↦ colim_{V, U ⊆ F V} A(V)`.  This file builds the first factor concretely, with its
-adjunction, and supplies the filteredness of the index category of the second.
+Let `α : R ⟶ R'` be a morphism of presheaves of commutative rings on a category.
 
 ## Main definitions
 
-* `DCAG.PullbackModel.baseChange`: the base change of a semilinear map along a commuting
-  square of ring homomorphisms, `B ⊗[A] M →ₛₗ[σ] B' ⊗[A'] M'`, and
-  `DCAG.PullbackModel.baseChangeMap` the same map read between the `ModuleCat` objects
-  `ModuleCat.extendScalars`.
-* `DCAG.PullbackModel.tmul`: the pure tensor `b ⊗ m` as an element of
-  `(ModuleCat.extendScalars f).obj M`.  Every statement below is phrased through this
-  abbreviation; see the implementation notes.
-* `DCAG.PullbackModel.extendScalarsObj` and `DCAG.PullbackModel.extendScalars`: for a
-  morphism `α : R ⟶ R'` of presheaves of commutative rings, the objectwise extension of scalars
-  `M ↦ (V ↦ R'(V) ⊗_{R(V)} M(V))`, as an object and as a functor
-  `PresheafOfModules (R ⋙ forget₂ _ _) ⥤ PresheafOfModules (R' ⋙ forget₂ _ _)`.
-* `DCAG.PullbackModel.toRingCat`: `α` read as a morphism of presheaves of not necessarily
-  commutative rings, which is the shape `PresheafOfModules.restrictScalars` is stated for, and
-  `DCAG.PullbackModel.toRingCatId` the same morphism with the identity functor inserted, which
-  is the shape `PresheafOfModules.pushforward` and `PresheafOfModules.pullback` expect.
-* `DCAG.PullbackModel.transposeApp`: the adjoint transpose of a morphism
-  `M ⟶ restrictScalars (toRingCat α) N`, objectwise.
+* `DCAG.PullbackModel.extendScalars`: the functor that sends a presheaf of `R`-modules `M` to the
+  presheaf `V ↦ R'(V) ⊗ M(V)`, the tensor product over `R(V)`.
+* `DCAG.PullbackModel.extendScalarsAdjunction`: this functor is left adjoint to restriction of
+  scalars.
 
 ## Main results
 
-* `DCAG.PullbackModel.extendScalarsAdjunction`: extension of scalars is left adjoint to
-  restriction of scalars, `extendScalars α ⊣ PresheafOfModules.restrictScalars (toRingCat α)`.
-  Hence `DCAG.PullbackModel.extendScalarsIsoLeftAdjoint`: the concrete objectwise construction
-  *is* the left adjoint of `PresheafOfModules.restrictScalars (toRingCat α)`, canonically.
-* `DCAG.PullbackModel.extendScalarsObj_map_tmul`, `extendScalars_map_app_tmul`,
-  `homEquiv_apply_tmul`, `transposeApp_tmul`: the sections, the restriction maps, the
-  functoriality and both directions of the adjunction isomorphism, computed on pure tensors.
-* `DCAG.PullbackModel.representablyFlat_opensMap`: for `f : X ⟶ Y` in `TopCat`, the functor
-  `Opens.map f : Opens Y ⥤ Opens X` is representably flat, because the opens `V` of `Y` with
-  `U ⊆ f⁻¹V` contain `⊤` and are closed under intersection.  Consequently
-  `DCAG.PullbackModel.isFiltered_costructuredArrow_opensMap`: the index category
-  `CostructuredArrow (Opens.map f).op (op U)` of the objectwise colimit
-  `U ↦ colim_{V, U ⊆ f⁻¹V} A(V)` is filtered.
-
-## What remains for Tag 01CD
-
-With `extendScalarsIsoPullback` and `PresheafOfModules.pullbackComp`, the pullback of presheaves
-of modules along a general `F` factors as extension of scalars followed by the left adjoint
-`L₀` of `PresheafOfModules.pushforward₀ F R`, and only `L₀` is still abstract.  A concrete model
-for `L₀` is the objectwise filtered colimit `U ↦ colim_{V, U ⊆ F V} (R(U) ⊗_{R(F V)} A(V))`
-over `CostructuredArrow F.op (op U)`; `isFiltered_costructuredArrow_opensMap` supplies the
-filteredness of that index category for `F = Opens.map f`, and `baseChangeMap` the base change
-occurring in each term, but the diagram functor, the colimit presheaf and the adjunction for
-`L₀` are not built here.  Once they are, invertibility of
-`DCAG.RingedSpace.comparison` (and so Tag 01CD) follows from the facts that the objectwise
-tensor product commutes with filtered colimits and with extension of scalars, and that
-sheafification commutes with the objectwise tensor product (Tag 0GMW,
-`PresheafOfModules.sheafificationTensorIso`).
-
-## Implementation notes
-
-The whole difficulty here is that `(ModuleCat.extendScalars f).obj M` has underlying type
-`B ⊗[A] M` only for the `Module A B` structure that `ModuleCat.restrictScalars f` puts on `B`,
-and that structure is definitionally equal to, but not syntactically the same as,
-`Module.compHom B f`.  A pure tensor written with either one typechecks against either object,
-but `rw` and `simp` then fail to fire, and `change` is needed on every goal.  The definition
-`tmul` fixes one spelling once: it is a single head symbol, so the computation lemmas about it
-are ordinary rewrite rules, and the proofs below are rewriting rather than transparency
-management.  For the same reason `extendScalars_hom_ext` restates
-`ModuleCat.ExtendScalars.hom_ext` through `tmul`.
-
-`ModuleCat.extendScalars` is available only for *commutative* rings, while
-`PresheafOfModules` is indexed by a presheaf of `RingCat`.  So extension of scalars is stated
-here for a morphism `α : R ⟶ R'` of presheaves of `CommRingCat`, and the presheaves of modules
-are those over `R ⋙ forget₂ CommRingCat RingCat`; `toRingCat α` is the induced morphism of
-presheaves of rings.
-
-Everything is stated for `PresheafOfModules.{u}` over presheaves of `CommRingCat.{u}`, which
-is what `ModuleCat.extendScalars` preserves (its target universe is `max v u`).
 
 ## References
 
@@ -171,7 +97,7 @@ noncomputable def tmul (f : A →+* B) {M : ModuleCat.{u} A} (b : B) (m : M) :
 lemma smul_tmul (f : A →+* B) {M : ModuleCat.{u} A} (b b' : B) (m : M) :
     b • tmul f b' m = tmul f (b * b') m := rfl
 
-/-- Two maps out of a base change agree as soon as they agree on the pure tensors `1 ⊗ m`. -/
+/-- Two morphisms out of a base change are equal if they agree on the tensors `1 ⊗ m`. -/
 lemma extendScalars_hom_ext (f : A →+* B) {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
     {x y : (ModuleCat.extendScalars f).obj M ⟶ N}
     (h : ∀ m : M, x (tmul f 1 m) = y (tmul f 1 m)) : x = y :=
@@ -214,8 +140,7 @@ open PresheafOfModules
 
 variable {C : Type u₁} [Category.{v₁} C] {R R' : Cᵒᵖ ⥤ CommRingCat.{u}} (α : R ⟶ R')
 
-/-- The sections of `O ⋙ forget₂ CommRingCat RingCat` form a commutative ring: instance search
-does not unfold `⋙`. -/
+/-- The sections of `O ⋙ forget₂ CommRingCat RingCat` form a commutative ring. -/
 noncomputable local instance commRingObjForget₂ (O : Cᵒᵖ ⥤ CommRingCat.{u}) (X : Cᵒᵖ) :
     CommRing ((O ⋙ forget₂ CommRingCat RingCat).obj X) :=
   inferInstanceAs (CommRing (O.obj X))
@@ -242,18 +167,16 @@ noncomputable def extendScalarsObj (M : PresheafOfModules.{u} (R ⋙ forget₂ _
       ((ModuleCat.restrictScalars (α.app V).hom).obj (ModuleCat.of _ ↑(R'.obj V))).isModule
     ext m
     change ((R'.map (𝟙 V)).hom 1) ⊗ₜ[↑(R.obj V)] ((M.restrictₛₗ (𝟙 V)) m) = _
-    rw [map_one, restrictₛₗ_apply, ConcreteCategory.congr_hom (M.map_id V) m]
-    rfl
+    rw [map_one, restrictₛₗ_apply]
+    exact congrArg _ (ConcreteCategory.congr_hom (M.map_id V) m)
   map_comp {V W Z} g h := by
     let iZ : Module ↑(R.obj Z) ↑(R'.obj Z) :=
       ((ModuleCat.restrictScalars (α.app Z).hom).obj (ModuleCat.of _ ↑(R'.obj Z))).isModule
     ext m
     change ((R'.map (g ≫ h)).hom 1) ⊗ₜ[↑(R.obj Z)] (M.map (g ≫ h) m) = _
     rw [map_one, M.map_comp_apply]
-    change (1 : ↑(R'.obj Z)) ⊗ₜ[↑(R.obj Z)] _ =
-      ((R'.map h).hom ((R'.map g).hom 1)) ⊗ₜ[↑(R.obj Z)] _
-    rw [map_one, map_one]
-    rfl
+    exact congrArg (· ⊗ₜ[↑(R.obj Z)] _)
+      ((congrArg (R'.map h).hom (map_one (R'.map g).hom)).trans (map_one (R'.map h).hom)).symm
 
 /-- The restriction maps of the objectwise extension of scalars, on pure tensors. -/
 lemma extendScalarsObj_map_tmul (M : PresheafOfModules.{u} (R ⋙ forget₂ _ _)) {V W : Cᵒᵖ}
@@ -308,9 +231,7 @@ lemma transposeApp_tmul (h : M ⟶ (PresheafOfModules.restrictScalars.{u} (toRin
 
 end Transpose
 
-/-- **Extension of scalars is left adjoint to restriction of scalars** for presheaves of
-modules.  The bijection is objectwise `ModuleCat.extendRestrictScalarsAdj`, and
-`homEquiv_apply_tmul`, `transposeApp_tmul` compute both of its directions. -/
+/-- Extension of scalars is left adjoint to restriction of scalars for presheaves of modules. -/
 noncomputable def extendScalarsAdjunction :
     extendScalars α ⊣ PresheafOfModules.restrictScalars.{u} (toRingCat α) :=
   Adjunction.mkOfHomEquiv
@@ -332,8 +253,7 @@ noncomputable def extendScalarsAdjunction :
                       (tmul (α.app W).hom ((R'.map g).hom 1) (M.map g m))
                     = N.map g (transposeApp α h V (tmul (α.app V).hom 1 m))
                 rw [map_one, transposeApp_tmul]
-                exact (transposeApp_tmul α h W (M.map g m)).trans
-                  (naturality_apply h g m) }
+                exact (transposeApp_tmul α h W (M.map g m)).trans (naturality_apply h g m) }
           left_inv := fun _ => PresheafOfModules.hom_ext fun _ => Equiv.symm_apply_apply _ _
           right_inv := fun _ => PresheafOfModules.hom_ext fun _ => Equiv.apply_symm_apply _ _ }
       homEquiv_naturality_left_symm := fun f h =>
@@ -357,21 +277,6 @@ end Presheaf
 section Filtered
 
 variable {X Y : TopCat.{u}} (f : X ⟶ Y)
-
-/-- `Opens.map f : Opens Y ⥤ Opens X` is representably flat: for an open `U` of `X`, the opens
-`V` of `Y` with `U ⊆ f⁻¹V` form a cofiltered family, since they contain `⊤` and are closed
-under intersection. -/
-instance representablyFlat_opensMap : RepresentablyFlat (Opens.map f) where
-  cofiltered U :=
-    { cone_objs := fun A B =>
-        ⟨StructuredArrow.mk (Y := A.right ⊓ B.right)
-            (homOfLE (le_inf (leOfHom A.hom) (leOfHom B.hom))),
-          StructuredArrow.homMk (homOfLE inf_le_left) (Subsingleton.elim _ _),
-          StructuredArrow.homMk (homOfLE inf_le_right) (Subsingleton.elim _ _), trivial⟩
-      cone_maps := fun A _ g h => ⟨A, 𝟙 A, by
-        simp only [Category.id_comp]
-        exact StructuredArrow.hom_ext g h (Subsingleton.elim _ _)⟩
-      nonempty := ⟨StructuredArrow.mk (Y := (⊤ : Opens Y)) (homOfLE (by simp))⟩ }
 
 /-- The index category of the objectwise colimit `U ↦ colim_{V, U ⊆ f⁻¹V} A(V)` computing the
 left adjoint of `PresheafOfModules.pushforward₀ (Opens.map f)` is filtered. -/

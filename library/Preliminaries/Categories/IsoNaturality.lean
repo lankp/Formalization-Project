@@ -2,36 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/IsoNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.CommSq
 
 /-!
-# Transposing a naturality square across its two vertical isomorphisms
-
-A commuting square whose two vertical edges are isomorphisms stays commuting when both of them
-are inverted. Mathlib has this as `CategoryTheory.CommSq.horiz_inv`, phrased with the square
-packaged as a `CategoryTheory.CommSq`; the lemma here is the same fact as a bare equation
-between composites, which is the form in which the naturality of a comparison isomorphism is
-carried around and rewritten with.
-
-## Main results
-
-* `CategoryTheory.iso_inv_naturality`: from `f ≫ e'.hom = e.hom ≫ g` conclude
-  `g ≫ e'.inv = e.inv ≫ f`.
+# Inverting the vertical isomorphisms of a commutative square
 -/
 
 @[expose] public section
 
 namespace CategoryTheory
 
-/-- **Turning a naturality square for the forward directions into one for the inverses.**  Given
-a commuting square with vertical isomorphisms `e : A ≅ B` and `e' : A' ≅ B'`, horizontal edges
-`f : A ⟶ A'` and `g : B ⟶ B'`, the square with both isomorphisms inverted commutes as well.
-
-This is `CategoryTheory.CommSq.horiz_inv` read as an equation between composites. -/
+/-- If a square with vertical isomorphisms `e : A ≅ B` and `e' : A' ≅ B'` and horizontal edges
+`f : A ⟶ A'` and `g : B ⟶ B'` commutes, so does the square with both isomorphisms inverted. This is
+`CategoryTheory.CommSq.horiz_inv` as an equation. -/
 lemma iso_inv_naturality {C : Type*} [Category* C]
     {A B A' B' : C} (e : A ≅ B) (e' : A' ≅ B')
     (f : A ⟶ A') (g : B ⟶ B') (h : f ≫ e'.hom = e.hom ≫ g) :

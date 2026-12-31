@@ -2,45 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposModuleRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ToposRingImageAdjunction
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.ToposRingImageAdjunction
 
 /-!
-# The inverse image of a sheaf of modules along a continuous functor of sites is restriction
+# The inverse image along a restriction functor
 
-Let `G : C ⥤ D` be a continuous functor of sites and `O` a sheaf of rings on `D`. The inverse
-image of the morphism of topoi induced by `G` is restriction `G.sheafPushforwardContinuous`,
-so the sections over `X` of the inverse image of a sheaf of `O`-modules `F` are, on the nose,
-the sections of `F` over `G X` — but carrying the module structure *transported* along the
-sections functor rather than the original one. This file identifies the two, as
-`DCAG.Sheaves.ToposPullback.restrictionRingIso` does at the level of sheaves of rings.
-
-The comparison is the identity map on sections; the content is that the transported addition
-and scalar action agree with the original ones, which is
-`DCAG.Sheaves.ToposPullback.sectionsFunctor_map_moduleAddHom` and
-`DCAG.Sheaves.ToposPullback.sectionsFunctor_map_moduleSMulHom` evaluated at `G X`. The two
-sides live over different (isomorphic) sheaves of rings, so the restriction side is read
-through `SheafOfModules.restrictScalars` along `restrictionRingIso`.
+Let `G` be a continuous functor of sites. Restriction of sheaves of sets along `G` preserves finite
+products and acts on sheaves of modules.
 
 ## Main definitions
 
-* `DCAG.Sheaves.ToposPullback.restrictionModuleHom`: the comparison on sections over one
-  object, as a linear map.
-* `DCAG.Sheaves.ToposPullback.restrictionModuleIso`: the comparison as a natural isomorphism
-  of functors, `pullbackModuleFunctor` of the restriction functor against
-  `SheafOfModules.pushforward (𝟙 _)` followed by restriction of scalars.
-
-## Implementation notes
-
-The module instance on the inverse-image side is `moduleObjModule`, which is a `letI` inside
-`pullbackModuleVal` and so is not found by instance search; every declaration below therefore
-names it, and `ModuleCat.ofHom` is given its source and target objects explicitly, exactly as
-`Mathlib.Algebra.Category.ModuleCat.Presheaf.ChangeOfRings` does for `restrictScalarsObj`.
+* `DCAG.Sheaves.ToposPullback.restrictionModuleIso`: this action is the restriction of sheaves of
+  modules along `G`.
 
 ## References
 
@@ -64,17 +43,15 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (G : C ⥤ D) [G.IsContinuous J K] (O : Sheaf K RingCat.{ww})
 
 /-- Restriction of sheaves of modules along a continuous functor of sites: the pushforward of
-sheaves of modules along `G` with the identity structure map. For `G = Over.forget U` this is
-`SheafOfModules.overFunctor`. -/
+sheaves of modules along `G` with the identity structure map. -/
 noncomputable abbrev restrictionModules :
     SheafOfModules.{ww} O ⥤
       SheafOfModules.{ww} ((G.sheafPushforwardContinuous RingCat.{ww} J K).obj O) :=
   SheafOfModules.pushforward (F := G)
     (𝟙 ((G.sheafPushforwardContinuous RingCat.{ww} J K).obj O))
 
-/-- The transported module structure on the sections of the inverse image of `F` over `X` is
-the original module structure on the sections of `F` over `G X`: the identity is a linear map
-from the former to the latter, the scalars being compared along `restrictionRingIso`. -/
+/-- The module structure on the sections over `X` of the inverse image of `F` is that on the
+sections of `F` over `G X`. -/
 noncomputable def restrictionModuleHom (F : SheafOfModules.{ww} O) (X : Cᵒᵖ) :
     (pullbackModuleObj J (G.sheafPushforwardContinuous (Type ww) J K) O F).val.obj X ⟶
       ((SheafOfModules.restrictScalars (restrictionRingIso J K G O).hom).obj
@@ -130,10 +107,8 @@ noncomputable def restrictionModuleSheafIso (F : SheafOfModules.{ww} O) :
   (SheafOfModules.fullyFaithfulForget _).preimageIso
     (PresheafOfModules.isoMk (restrictionModuleObjIso J K G O F) (fun _ _ _ ↦ rfl))
 
-/-- **Stacks 03D2 for a continuous functor of sites.** The inverse image of a sheaf of
-`O`-modules along the restriction functor induced by a continuous functor `G` *is* its
-restriction along `G`: the sections agree on the nose and the transported module structure
-agrees with the original one. The scalars are compared along `restrictionRingIso`. -/
+/-- The inverse image of sheaves of modules along the restriction functor of `G` is the restriction
+of sheaves of modules along `G`. -/
 noncomputable def restrictionModuleIso :
     pullbackModuleFunctor J (G.sheafPushforwardContinuous (Type ww) J K) O ≅
       restrictionModules J K G O ⋙

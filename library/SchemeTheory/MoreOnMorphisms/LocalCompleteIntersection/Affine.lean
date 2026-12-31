@@ -2,69 +2,77 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/LocalCompleteIntersection/Affine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Divisors.Descent.LocalOnTarget.RegularImmersion
+public import SchemeTheory.PropertiesOfSchemes.Serre
+public import Preliminaries.MoreOnAlgebra.Homotopy
+public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
+public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
+public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.FaithfullyFlatDescent
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationComparison
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.HomologicalAlgebra.Subobject.Basic
+public import Preliminaries.Injectives.KInjective.Enlargement
+public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
+public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOneLocal
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Descent.EtaleLocal.FinitePresentationLocalAtSource
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.MorphismsOfSchemes.DiagonalConormal.AffineDiagonal
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
+public import SchemeTheory.Schemes.Immersion.ClosedSubspaceScheme
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import SchemeTheory.Descent.LocalOnTarget.RegularImmersionFpqc
+public import SchemeTheory.Divisors.KoszulRegularSmoothCover
 public import SchemeTheory.Divisors.Spaces.RegularImmersionComposition
 public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Defs
-public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Perfect
-public import SchemeTheory.Divisors.KoszulRegularSmoothCover
-public import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Criteria
-public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularAppend
-public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularQuotient
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
-public import Preliminaries.MoreOnAlgebra.Concatenation.GeneratorIndependence
-public import Preliminaries.MoreOnAlgebra.Localization
-public import Preliminaries.CommutativeAlgebra.Smooth.Syntomic
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.SmoothQuotient
 
 /-!
 # Local complete intersection morphisms of affine schemes
 
-A morphism of affine schemes is a local complete intersection morphism exactly when the induced
-homomorphism of their rings of global sections is a local complete intersection homomorphism.
+A morphism of affine schemes is a local complete intersection morphism if and only if the
+homomorphism of the rings of global sections is a local complete intersection homomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocalCompleteIntersectionMorphism_iff_appTop`: **Stacks 07DB**.
-
-## Implementation notes
-
-The morphism side is `AlgebraicGeometry.IsLocalCompleteIntersectionMorphism`, Stacks 069F, and the
-ring side is `RingHom.IsLocalCompleteIntersection`, Stacks 07D0. Affineness is carried by instances
-on the source and the target rather than by chosen presentations as spectra, so the ring map of the
-statement is `f.appTop.hom : Γ(S, ⊤) →+* Γ(X, ⊤)`.
-
-Being Koszul at a point provides an immersion of a neighbourhood into *some* scheme smooth over
-the target, and the affine criterion for Koszul-regular ideal sheaves, Stacks 063G, shrinks it to
-a Koszul-regular closed immersion of an affine open of the source into an affine open of that
-smooth scheme. Over an affine target such a chart presents the sections of the source as the
-quotient of a smooth algebra by a Koszul-regular ideal; a smooth algebra is syntomic and hence a
-local complete intersection by Stacks 07D3, so concatenating Koszul-regular generators of the two
-ideals, Stacks 0669, makes the chart a local complete intersection over the target. Locality of
-the property on the target, Stacks 07D1, assembles the charts. No independence of the chosen
-smooth ambient scheme is needed: one arbitrary smooth affine ambient already carries its own
-Koszul-regular presentation.
-
-Conversely a finite polynomial presentation with Koszul-regular kernel realizes the morphism as a
-Koszul-regular closed immersion into affine space over the target followed by the smooth
-projection, which is the factorization the definition asks for at every point of the source. That
-the closed immersion is Koszul-regular is read off its kernel on global sections, for which the
-coborder range of a closed immersion is the whole target and therefore constrains no
-neighbourhood.
+* `AlgebraicGeometry.isLocalCompleteIntersectionMorphism_iff_appTop` (Tag 07DB)
 
 ## References
 
-* [Stacks Project, Tag 07DB](https://stacks.math.columbia.edu/tag/07DB)
-* [Stacks Project, Tag 069F](https://stacks.math.columbia.edu/tag/069F)
-* [Stacks Project, Tag 07D0](https://stacks.math.columbia.edu/tag/07D0)
-* [Stacks Project, Tag 07D1](https://stacks.math.columbia.edu/tag/07D1)
-* [Stacks Project, Tag 07D3](https://stacks.math.columbia.edu/tag/07D3)
-* [Stacks Project, Tag 063G](https://stacks.math.columbia.edu/tag/063G)
-* [Stacks Project, Tag 0669](https://stacks.math.columbia.edu/tag/0669)
+* [Stacks Project, Lemma 37.62.5 (Tag 07DB)](https://stacks.math.columbia.edu/tag/07DB)
+* [Stacks Project, Definition 37.62.2 (Tag 069F)](https://stacks.math.columbia.edu/tag/069F)
+* [Stacks Project, Definition 15.34.2 (Tag 07D0)](https://stacks.math.columbia.edu/tag/07D0)
+* [Stacks Project, Lemma 31.21.7 (Tag 063G)](https://stacks.math.columbia.edu/tag/063G)
 -/
 
 @[expose] public section
@@ -76,206 +84,47 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Quotients of smooth algebras by Koszul-regular ideals -/
-
-/-- Koszul-regularity of a finite family is preserved by a flat ring homomorphism. -/
-private theorem koszulRegular_of_flat {R S : Type u} [CommRing R] [CommRing S]
-    (ψ : R →+* S) (hψ : ψ.Flat) {r : ℕ} (f : Fin r → R) (hf : Koszul.IsKoszulRegular f) :
-    Koszul.IsKoszulRegular fun i => ψ (f i) := by
-  let _ := ψ.toAlgebra
-  have : Module.Flat R S := hψ
-  simpa only [RingHom.algebraMap_toAlgebra] using Koszul.isKoszulRegular_map_of_flat (S := S) f hf
-
-/-- The ideal spanned by a concatenation of two families is the sum of the two spans. -/
-private theorem span_range_append {R : Type*} [CommRing R] {n m : ℕ} (f : Fin n → R)
-    (g : Fin m → R) :
-    Ideal.span (Set.range (Fin.append f g)) =
-      Ideal.span (Set.range f) ⊔ Ideal.span (Set.range g) := by
-  refine le_antisymm (Ideal.span_le.mpr ?_) (sup_le (Ideal.span_le.mpr ?_) (Ideal.span_le.mpr ?_))
-  · rintro x ⟨i, rfl⟩
-    refine Fin.addCases (fun i => ?_) (fun j => ?_) i
-    · exact Ideal.mem_sup_left (Ideal.subset_span ⟨i, by simp⟩)
-    · exact Ideal.mem_sup_right (Ideal.subset_span ⟨j, by simp⟩)
-  · rintro x ⟨i, rfl⟩
-    exact Ideal.subset_span ⟨Fin.castAdd m i, by simp⟩
-  · rintro x ⟨j, rfl⟩
-    exact Ideal.subset_span ⟨Fin.natAdd n j, by simp⟩
-
-/-- The image of the ideal spanned by a family is spanned by the image family. -/
-private theorem map_span_range {R S : Type*} [CommRing R] [CommRing S] (g : R →+* S) {r : ℕ}
-    (fam : Fin r → R) :
-    Ideal.map g (Ideal.span (Set.range fam)) = Ideal.span (Set.range fun i => g (fam i)) := by
-  rw [Ideal.map_span, ← Set.range_comp]
-  rfl
-
-/-- If `p` presents `C` over `A` and `φ : C → D` is surjective with Koszul-regular kernel of
-`φ ∘ p`, then `φ ∘ algebraMap A C` is a local complete intersection. -/
-private theorem isLocalCompleteIntersection_comp_of_ker {A C D : Type u} [CommRing A] [CommRing C]
-    [CommRing D] [Algebra A C] {φ : C →+* D} (hφ : Function.Surjective φ) {n : ℕ}
-    (p : MvPolynomial (Fin n) A →ₐ[A] C) (hp : Function.Surjective p)
-    (hk : Ideal.IsKoszulRegular (RingHom.ker (φ.comp p.toRingHom))) :
-    RingHom.IsLocalCompleteIntersection (φ.comp (algebraMap A C)) := by
-  let _ : Algebra A D := (φ.comp (algebraMap A C)).toAlgebra
-  let p' : MvPolynomial (Fin n) A →ₐ[A] D :=
-    { toRingHom := φ.comp p.toRingHom, commutes' := fun x => congrArg φ (p.commutes x) }
-  exact ⟨Algebra.FiniteType.of_surjective p' (hφ.comp hp), n, p', hφ.comp hp, hk⟩
-
-/-- A smooth ring homomorphism is a local complete intersection homomorphism, because a smooth
-algebra is syntomic and a syntomic ring map is flat and a local complete intersection. -/
-private theorem isLocalCompleteIntersection_of_smooth {A C : Type u} [CommRing A] [CommRing C]
-    {a : A →+* C} (ha : a.Smooth) : RingHom.IsLocalCompleteIntersection a := by
-  let _ : Algebra A C := a.toAlgebra
-  have : Algebra.Smooth A C := ha
-  exact ((RingHom.syntomic_iff_flat_and_isLocalCompleteIntersection a).mp
-    (Algebra.Smooth.syntomic A C)).2
-
-/-- **The quotient of a smooth algebra by a Koszul-regular ideal is a local complete
-intersection.** If `A → C` is smooth and `C → D` is surjective with kernel spanned by a
-Koszul-regular family, then `A → D` is a local complete intersection homomorphism. -/
-private theorem isLocalCompleteIntersection_of_smooth_of_ker_eq_span
-    {A C D : Type u} [CommRing A] [CommRing C] [CommRing D]
-    {a : A →+* C} (ha : a.Smooth) {φ : C →+* D} (hφ : Function.Surjective φ)
-    {r : ℕ} (fam : Fin r → C) (hfam : Koszul.IsKoszulRegular fam)
-    (hker : RingHom.ker φ = Ideal.span (Set.range fam)) :
-    RingHom.IsLocalCompleteIntersection (φ.comp a) := by
-  classical
-  let _ : Algebra A C := a.toAlgebra
-  obtain ⟨-, n, p, hp, hkerp⟩ := isLocalCompleteIntersection_of_smooth ha
-  choose famhat hfamhat using fun i => hp (fam i)
-  have hmapfam : Ideal.map p.toRingHom (Ideal.span (Set.range famhat)) =
-      Ideal.span (Set.range fam) := by
-    rw [map_span_range]
-    exact congrArg _ (congrArg Set.range (funext hfamhat))
-  have hkerq : RingHom.ker (φ.comp p.toRingHom)
-      = Ideal.span (Set.range famhat) ⊔ RingHom.ker p.toRingHom := by
-    rw [← RingHom.comap_ker, hker, ← hmapfam, Ideal.comap_map_of_surjective p.toRingHom hp,
-      ← RingHom.ker_eq_comap_bot]
-  have hkosq : Ideal.IsKoszulRegular (RingHom.ker (φ.comp p.toRingHom)) := by
-    intro P hP
-    have hle : RingHom.ker p.toRingHom ≤ P.asIdeal :=
-      le_trans (by rw [hkerq]; exact le_sup_right) hP
-    obtain ⟨g, hg, s, e, he, hspan⟩ := hkerp P hle
-    have hmaphat : Ideal.map (algebraMap (MvPolynomial (Fin n) A) (Localization.Away g))
-        (Ideal.span (Set.range famhat))
-        = Ideal.span (Set.range fun i =>
-            algebraMap (MvPolynomial (Fin n) A) (Localization.Away g) (famhat i)) :=
-      map_span_range _ _
-    refine ⟨g, hg, s + r,
-      Fin.append e fun i => algebraMap (MvPolynomial (Fin n) A) (Localization.Away g) (famhat i),
-      ?_, ?_⟩
-    · refine Koszul.koszul_regular_append e _ he ?_
-      rw [← hspan]
-      have hzero : ∀ x ∈ RingHom.ker p.toRingHom,
-          ((Ideal.Quotient.mk (Ideal.map
-              (algebraMap (MvPolynomial (Fin n) A) (Localization.Away g))
-              (RingHom.ker p.toRingHom))).comp
-            (algebraMap (MvPolynomial (Fin n) A) (Localization.Away g))) x = 0 := fun x hx =>
-        Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem _ hx)
-      let ρ : C →+* (Localization.Away g) ⧸ Ideal.map
-            (algebraMap (MvPolynomial (Fin n) A) (Localization.Away g))
-            (RingHom.ker p.toRingHom) :=
-        (Ideal.Quotient.lift (RingHom.ker p.toRingHom) _ hzero).comp
-          (RingHom.quotientKerEquivOfSurjective hp).symm.toRingHom
-      have hρ : ∀ x : MvPolynomial (Fin n) A, ρ (p x) =
-          Ideal.Quotient.mk _
-            (algebraMap (MvPolynomial (Fin n) A) (Localization.Away g) x) := by
-        intro x
-        have hx : (RingHom.quotientKerEquivOfSurjective hp).symm (p.toRingHom x)
-            = Ideal.Quotient.mk (RingHom.ker p.toRingHom) x := by
-          rw [RingEquiv.symm_apply_eq]
-          rfl
-        change (Ideal.Quotient.lift _ _ hzero)
-          ((RingHom.quotientKerEquivOfSurjective hp).symm (p.toRingHom x)) = _
-        rw [hx]
-        rfl
-      let _ : Algebra C ((Localization.Away g) ⧸ Ideal.map
-          (algebraMap (MvPolynomial (Fin n) A) (Localization.Away g))
-          (RingHom.ker p.toRingHom)) := ρ.toAlgebra
-      have hloc : IsLocalization ((Submonoid.powers g).map p.toRingHom)
-          ((Localization.Away g) ⧸ Ideal.map
-            (algebraMap (MvPolynomial (Fin n) A) (Localization.Away g))
-            (RingHom.ker p.toRingHom)) := by
-        refine IsLocalization.of_surjective (Submonoid.powers g) (Localization.Away g)
-          p.toRingHom hp (Ideal.Quotient.mk _) Ideal.Quotient.mk_surjective ?_ ?_
-        · exact RingHom.ext fun x => (hρ x).symm
-        · rw [Ideal.mk_ker]
-      have hmf : Module.Flat C ((Localization.Away g) ⧸ Ideal.map
-          (algebraMap (MvPolynomial (Fin n) A) (Localization.Away g))
-          (RingHom.ker p.toRingHom)) :=
-        IsLocalization.flat _ ((Submonoid.powers g).map p.toRingHom)
-      have hflat : ρ.Flat := hmf
-      have heq : ∀ i, Ideal.Quotient.mk (Ideal.map
-          (algebraMap (MvPolynomial (Fin n) A) (Localization.Away g))
-          (RingHom.ker p.toRingHom))
-            (algebraMap (MvPolynomial (Fin n) A) (Localization.Away g) (famhat i))
-          = ρ (fam i) := fun i => by rw [← hfamhat i, hρ]
-      simpa only [heq] using koszulRegular_of_flat ρ hflat fam hfam
-    · rw [hkerq, Ideal.map_sup, hspan, hmaphat, span_range_append, sup_comm]
-  exact isLocalCompleteIntersection_comp_of_ker hφ p hp hkosq
-
-/-- A local complete intersection homomorphism stays one after an isomorphism of the target. -/
-private theorem isLocalCompleteIntersection_ringEquiv
-    {A D D' : Type u} [CommRing A] [CommRing D] [CommRing D']
-    {ψ : A →+* D} (ε : D ≃+* D') (h : RingHom.IsLocalCompleteIntersection ψ) :
-    RingHom.IsLocalCompleteIntersection (ε.toRingHom.comp ψ) := by
-  let _ : Algebra A D := ψ.toAlgebra
-  obtain ⟨-, n, p, hp, hk⟩ := h
-  exact isLocalCompleteIntersection_comp_of_ker ε.surjective p hp
-    (by rwa [RingHom.ker_equiv_comp])
-
-/-- A local complete intersection homomorphism into a ring is one into any other model of the
-same principal localization. -/
-private theorem isLocalCompleteIntersection_of_away
-    {A B T T' : Type u} [CommRing A] [CommRing B] [CommRing T] [CommRing T']
-    [Algebra B T] [Algebra B T'] (ψ : A →+* B) (b : B)
-    [IsLocalization.Away b T] [IsLocalization.Away b T']
-    (h : RingHom.IsLocalCompleteIntersection ((algebraMap B T).comp ψ)) :
-    RingHom.IsLocalCompleteIntersection ((algebraMap B T').comp ψ) := by
-  have hcomp : (algebraMap B T').comp ψ
-      = (IsLocalization.algEquiv (Submonoid.powers b) T T').toRingEquiv.toRingHom.comp
-        ((algebraMap B T).comp ψ) := by
-    ext x
-    exact ((IsLocalization.algEquiv (Submonoid.powers b) T T').commutes (ψ x)).symm
-  rw [hcomp]
-  exact isLocalCompleteIntersection_ringEquiv _ h
-
-/-- **The principal localizations of a quotient of a smooth algebra by a Koszul-regular ideal are
-local complete intersections.** -/
-private theorem isLocalCompleteIntersection_away_of_smooth_of_ker_eq_span
-    {A C D Dd : Type u} [CommRing A] [CommRing C] [CommRing D] [CommRing Dd] [Algebra D Dd]
-    {a : A →+* C} (ha : a.Smooth) {φ : C →+* D} (hφ : Function.Surjective φ)
-    {r : ℕ} (fam : Fin r → C) (hfam : Koszul.IsKoszulRegular fam)
-    (hker : RingHom.ker φ = Ideal.span (Set.range fam))
-    (c : C) (hc : IsLocalization.Away (φ c) Dd) :
-    RingHom.IsLocalCompleteIntersection ((algebraMap D Dd).comp (φ.comp a)) := by
-  classical
-  let _ := hc
-  have hmp : (Submonoid.powers c).map φ = Submonoid.powers (φ c) := Submonoid.map_powers φ c
-  have hloc : IsLocalization ((Submonoid.powers c).map φ) Dd := by rw [hmp]; infer_instance
-  let _ := hloc
-  have hflatc : (algebraMap C (Localization.Away c)).Flat :=
-    RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat _ (Submonoid.powers c))
-  have ha' : ((algebraMap C (Localization.Away c)).comp a).Smooth :=
-    RingHom.Smooth.comp ha (RingHom.Smooth.holdsForLocalizationAway (Localization.Away c) c)
-  let φ' : Localization.Away c →+* Dd :=
-    IsLocalization.map Dd φ (Submonoid.le_comap_map (Submonoid.powers c))
-  have hφ' : Function.Surjective φ' :=
-    IsLocalization.map_surjective_of_surjective (Submonoid.powers c) (Localization.Away c) Dd hφ
-  have hkerφ' : RingHom.ker φ' = Ideal.span (Set.range fun i =>
-      algebraMap C (Localization.Away c) (fam i)) := by
-    have h := IsLocalization.ker_map (M := Submonoid.powers c) (S := Localization.Away c) Dd φ
-      (rfl : (Submonoid.powers c).map φ = (Submonoid.powers c).map φ)
-    rw [show φ' = _ from rfl, h, hker, map_span_range]
-  have hfam' : Koszul.IsKoszulRegular fun i => algebraMap C (Localization.Away c) (fam i) :=
-    koszulRegular_of_flat _ hflatc fam hfam
-  have hmain := isLocalCompleteIntersection_of_smooth_of_ker_eq_span ha' hφ' _ hfam' hkerφ'
-  have hcomp : φ'.comp ((algebraMap C (Localization.Away c)).comp a)
-      = (algebraMap D Dd).comp (φ.comp a) := by
-    rw [← RingHom.comp_assoc, show φ'.comp (algebraMap C (Localization.Away c))
-      = (algebraMap D Dd).comp φ from IsLocalization.map_comp _, RingHom.comp_assoc]
-  rwa [hcomp] at hmain
-
 /-! ### The affine chart supplied by the Koszul condition at a point -/
+
+/-- Restricting a morphism of schemes to an open subscheme `U` of its source does not change the map
+on sections over an open `W` of `U`. -/
+private theorem appLE_opens_ι_comp {X S : Scheme.{u}} (f : X ⟶ S) (U : X.Opens) (V : S.Opens)
+    (W : U.toScheme.Opens) (e : W ≤ (U.ι ≫ f) ⁻¹ᵁ V) (e' : U.ι ''ᵁ W ≤ f ⁻¹ᵁ V) :
+    (U.ι ≫ f).appLE V W e = f.appLE V (U.ι ''ᵁ W) e' := by
+  rw [← Scheme.Hom.appLE_comp_appLE U.ι f V (U.ι ''ᵁ W) W e' (U.ι.preimage_image_eq W).ge,
+    Scheme.Opens.ι_appLE]
+  exact f.appLE_map e' _
+
+/-- At a point where a morphism to an affine scheme `S` is Koszul, the sections over an affine open
+neighbourhood are the quotient of a smooth algebra over `Γ(S, ⊤)` by an ideal generated by a
+Koszul-regular family. -/
+private theorem exists_affineOpen_smooth_surjective_of_koszulAt
+    {X S : Scheme.{u}} [IsAffine S] {f : X ⟶ S} {x : X} (hx : KoszulAt f x) :
+    ∃ V : X.affineOpens, x ∈ V.1 ∧ ∃ (C : CommRingCat.{u}) (a : Γ(S, ⊤) ⟶ C) (φ : C ⟶ Γ(X, V.1))
+      (r : ℕ) (fam : Fin r → C), a.hom.Smooth ∧ Function.Surjective φ.hom ∧
+        Koszul.IsKoszulRegular fam ∧ RingHom.ker φ.hom = Ideal.span (Set.range fam) ∧
+        f.appLE ⊤ V.1 le_top = a ≫ φ := by
+  obtain ⟨-, U, hxU, P, i, π, _, hreg, _, hfact⟩ := hx
+  obtain ⟨V, hxV, r, fam, hfam, hker, -⟩ :=
+    DCAG.AlgebraicGeometry.exists_affine_koszul_kernel i.liftCoborder hreg ⟨x, hxU⟩
+  have hW : IsAffineOpen (i.liftCoborder ⁻¹ᵁ V.1) := V.2.preimage i.liftCoborder
+  have hO : IsAffineOpen (i.coborderRange.ι ''ᵁ V.1) := V.2.image_of_isOpenImmersion _
+  have hWO : i.liftCoborder ⁻¹ᵁ V.1 ≤ i ⁻¹ᵁ (i.coborderRange.ι ''ᵁ V.1) :=
+    (i.liftCoborder_preimage V.1).le
+  have hφ : i.appLE _ _ hWO = i.liftCoborder.app V.1 := by
+    rw [liftCoborder_app, Scheme.Hom.appLE]
+    congr 2
+  refine ⟨⟨U.ι ''ᵁ (i.liftCoborder ⁻¹ᵁ V.1), hW.image_of_isOpenImmersion U.ι⟩,
+    ⟨⟨x, hxU⟩, hxV, rfl⟩, _, π.appLE ⊤ (i.coborderRange.ι ''ᵁ V.1) le_top, i.appLE _ _ hWO, r, fam,
+    HasRingHomProperty.appLE (@Smooth) π ‹Smooth π› ⟨⊤, isAffineOpen_top S⟩ ⟨_, hO⟩ le_top, ?_,
+    hfam, ?_, ?_⟩
+  · rw [hφ]
+    exact i.liftCoborder.app_surjective V.1 V.2
+  · rw [hφ]
+    exact hker
+  · have h := appLE_opens_ι_comp f U ⊤ (i.liftCoborder ⁻¹ᵁ V.1) le_top le_top
+    simp only [hfact] at h
+    exact h.symm.trans (i.appLE_comp_appLE π ⊤ _ _ le_top hWO).symm
 
 /-- At a point where a morphism to an affine scheme is Koszul, every principal open of a suitable
 affine open neighbourhood is a local complete intersection over the target. -/
@@ -283,147 +132,59 @@ private theorem isLocalCompleteIntersection_appLE_basicOpen_of_koszulAt
     {X S : Scheme.{u}} [IsAffine S] {f : X ⟶ S} {x : X} (hx : KoszulAt f x) :
     ∃ V : X.affineOpens, x ∈ V.1 ∧ ∀ d : Γ(X, V.1),
       RingHom.IsLocalCompleteIntersection (f.appLE ⊤ (X.basicOpen d) le_top).hom := by
-  obtain ⟨-, U, hxU, P, i, π, hi, hreg, hπ, hfact⟩ := hx
-  let _ := hi
-  let _ := hπ
-  obtain ⟨V₀, hzV₀, r, fam, hfam, hkerfam, -⟩ :=
-    DCAG.AlgebraicGeometry.exists_affine_koszul_kernel i.liftCoborder hreg ⟨x, hxU⟩
-  have hWaff : IsAffineOpen (i.liftCoborder ⁻¹ᵁ V₀.1) := V₀.2.preimage i.liftCoborder
-  have hOaff : IsAffineOpen (i.coborderRange.ι ''ᵁ V₀.1) :=
-    V₀.2.image_of_isOpenImmersion i.coborderRange.ι
-  set VX := U.ι ''ᵁ (i.liftCoborder ⁻¹ᵁ V₀.1) with hVX
-  have hVXaff : IsAffineOpen VX := hWaff.image_of_isOpenImmersion U.ι
-  have eWO : (i.liftCoborder ⁻¹ᵁ V₀.1) ≤ i ⁻¹ᵁ (i.coborderRange.ι ''ᵁ V₀.1) :=
-    le_of_eq (i.liftCoborder_preimage V₀.1)
-  set φ := i.appLE (i.coborderRange.ι ''ᵁ V₀.1) (i.liftCoborder ⁻¹ᵁ V₀.1) eWO with hφ
-  set a := π.appLE ⊤ (i.coborderRange.ι ''ᵁ V₀.1) le_top with ha
-  -- the ambient affine chart is smooth over the target
-  have hasm : RingHom.Smooth a.hom :=
-    HasRingHomProperty.appLE (@Smooth) π ‹Smooth π› ⟨⊤, isAffineOpen_top S⟩ ⟨_, hOaff⟩ le_top
-  -- on that chart the morphism is a surjection with Koszul-regular kernel
-  have hiapp : φ = i.liftCoborder.app V₀.1 := by
-    rw [hφ, liftCoborder_app, Scheme.Hom.appLE]
-    congr 2
-  have hsurj : Function.Surjective φ.hom := by
-    rw [hiapp]; exact i.liftCoborder.app_surjective V₀.1 V₀.2
-  have hkerφ : RingHom.ker φ.hom = Ideal.span (Set.range fam) := by
-    rw [hiapp]; exact hkerfam
-  -- and the morphism factors through it on sections
-  have h1 : (U.ι ≫ f).appLE ⊤ (i.liftCoborder ⁻¹ᵁ V₀.1) le_top = f.appLE ⊤ VX le_top :=
-    appLE_opens_ι_comp f U ⊤ _ le_top le_top
-  have h2 : (i ≫ π).appLE ⊤ (i.liftCoborder ⁻¹ᵁ V₀.1) le_top = a ≫ φ :=
-    (Scheme.Hom.appLE_comp_appLE i π ⊤ (i.coborderRange.ι ''ᵁ V₀.1)
-      (i.liftCoborder ⁻¹ᵁ V₀.1) le_top eWO).symm
-  have h3 : (U.ι ≫ f).appLE ⊤ (i.liftCoborder ⁻¹ᵁ V₀.1) le_top
-      = (i ≫ π).appLE ⊤ (i.liftCoborder ⁻¹ᵁ V₀.1) le_top := by rw [hfact]
-  have hfac : f.appLE ⊤ VX le_top = a ≫ φ := h1.symm.trans (h3.trans h2)
-  obtain ⟨ψ, hψsurj, hψker, hψfac⟩ :
-      ∃ ψ : Γ(P, i.coborderRange.ι ''ᵁ V₀.1) →+* Γ(X, VX),
-        Function.Surjective ψ ∧ RingHom.ker ψ = Ideal.span (Set.range fam) ∧
-          ψ.comp a.hom = (f.appLE ⊤ VX le_top).hom :=
-    ⟨φ.hom, hsurj, hkerφ, by rw [hfac]; rfl⟩
-  refine ⟨⟨_, hVXaff⟩, ⟨⟨x, hxU⟩, hzV₀, rfl⟩, ?_⟩
-  intro d
-  have hinst : IsLocalization.Away d Γ(X, X.basicOpen d) := hVXaff.isLocalization_basicOpen d
-  obtain ⟨c, hc⟩ := hψsurj d
-  have hmain := isLocalCompleteIntersection_away_of_smooth_of_ker_eq_span
-    (Dd := Γ(X, X.basicOpen d)) hasm hψsurj fam hfam hψker c (by rw [hc]; exact hinst)
-  have hstep : f.appLE ⊤ VX le_top ≫ X.presheaf.map (homOfLE (X.basicOpen_le d)).op
-      = f.appLE ⊤ (X.basicOpen d) le_top :=
-    Scheme.Hom.appLE_map f le_top (homOfLE (X.basicOpen_le d)).op
-  have hcomp : (algebraMap Γ(X, VX) Γ(X, X.basicOpen d)).comp (ψ.comp a.hom)
-      = (f.appLE ⊤ (X.basicOpen d) le_top).hom := by
-    rw [hψfac, RingHom.algebraMap_toAlgebra, ← CommRingCat.hom_comp, hstep]
-  rw [← hcomp]
-  exact hmain
+  obtain ⟨V, hxV, C, a, φ, r, fam, ha, hφ, hfam, hker, hfac⟩ :=
+    exists_affineOpen_smooth_surjective_of_koszulAt hx
+  refine ⟨V, hxV, fun d ↦ ?_⟩
+  obtain ⟨c, rfl⟩ := hφ d
+  have h := RingHom.IsLocalCompleteIntersection.algebraMap_comp_of_smooth_of_ker_eq_span
+    (Dd := Γ(X, X.basicOpen (φ.hom c))) ha hφ fam hfam hker c (V.2.isLocalization_basicOpen _)
+  rw [← Scheme.Hom.appLE_map f le_top (homOfLE (X.basicOpen_le _)).op, hfac]
+  exact h
 
 /-! ### The forward implication -/
 
-/-- A local complete intersection morphism of affine schemes induces a local complete
-intersection homomorphism on global sections. -/
+/-- For a local complete intersection morphism of affine schemes, every point has a principal open
+neighbourhood `D(b)` such that `Γ(X, ⊤)_b` is a local complete intersection over `Γ(S, ⊤)`. -/
+private theorem exists_basicOpen_isLocalCompleteIntersection_localizationAway
+    {X S : Scheme.{u}} [IsAffine X] [IsAffine S] {f : X ⟶ S} {x : X} (hx : KoszulAt f x) :
+    ∃ b : Γ(X, ⊤), x ∈ X.basicOpen b ∧ RingHom.IsLocalCompleteIntersection
+      ((algebraMap Γ(X, ⊤) (Localization.Away b)).comp f.appTop.hom) := by
+  obtain ⟨V, hxV, H⟩ := isLocalCompleteIntersection_appLE_basicOpen_of_koszulAt hx
+  obtain ⟨b, hbV, hxb⟩ :=
+    (isAffineOpen_top X).exists_basicOpen_le (V := V.1) ⟨x, hxV⟩ (Set.mem_univ x)
+  have hb : X.basicOpen (X.presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op b) = X.basicOpen b := by
+    rw [Scheme.basicOpen_res]
+    exact inf_eq_right.2 hbV
+  have h := H (X.presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op b)
+  rw [hb] at h
+  have : IsLocalization.Away b Γ(X, X.basicOpen b) :=
+    (isAffineOpen_top X).isLocalization_basicOpen b
+  exact ⟨b, hxb, .algebraMap_comp_of_away (T := Γ(X, X.basicOpen b)) f.appTop.hom b h⟩
+
+/-- A local complete intersection morphism of affine schemes induces a local complete intersection
+homomorphism on global sections. -/
 private theorem isLocalCompleteIntersection_appTop_of_isLocalCompleteIntersectionMorphism
     {X S : Scheme.{u}} [IsAffine X] [IsAffine S] {f : X ⟶ S}
     (hf : IsLocalCompleteIntersectionMorphism f) :
     RingHom.IsLocalCompleteIntersection f.appTop.hom := by
-  classical
-  have key : ∀ x : X, ∃ b : Γ(X, ⊤), x ∈ X.basicOpen b ∧
-      RingHom.IsLocalCompleteIntersection
-        ((algebraMap Γ(X, ⊤) (Localization.Away b)).comp f.appTop.hom) := by
-    intro x
-    obtain ⟨V, hxV, H⟩ := isLocalCompleteIntersection_appLE_basicOpen_of_koszulAt (hf x)
-    obtain ⟨b, hbV, hxb⟩ :=
-      (isAffineOpen_top X).exists_basicOpen_le (V := V.1) ⟨x, hxV⟩ (Set.mem_univ x)
-    refine ⟨b, hxb, ?_⟩
-    have hdb : X.basicOpen (X.presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op b)
-        = X.basicOpen b := by
-      rw [Scheme.basicOpen_res]
-      exact inf_eq_right.mpr hbV
-    have hH := H (X.presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op b)
-    rw [hdb] at hH
-    have hAway : IsLocalization.Away b Γ(X, X.basicOpen b) :=
-      (isAffineOpen_top X).isLocalization_basicOpen b
-    have heq : (f.appLE ⊤ (X.basicOpen b) le_top).hom
-        = (algebraMap Γ(X, ⊤) Γ(X, X.basicOpen b)).comp f.appTop.hom := by
-      rw [RingHom.algebraMap_toAlgebra, ← CommRingCat.hom_comp]
-      rfl
-    rw [heq] at hH
-    exact isLocalCompleteIntersection_of_away (T := Γ(X, X.basicOpen b)) f.appTop.hom b hH
-  choose b hxb hlci using key
+  choose b hxb hb using fun x ↦
+    exists_basicOpen_isLocalCompleteIntersection_localizationAway (hf x)
   have hspan : Ideal.span (Set.range b) = ⊤ := by
     rw [← (isAffineOpen_top X).self_le_iSup_basicOpen_iff]
-    intro x _
-    exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨b x, Set.mem_range_self x⟩, hxb x⟩
-  obtain ⟨t, hts, ht1⟩ := Submodule.mem_span_finite_of_mem_span
-    (show (1 : Γ(X, ⊤)) ∈ Ideal.span (Set.range b) by rw [hspan]; trivial)
+    exact fun x _ ↦ TopologicalSpace.Opens.mem_iSup.2 ⟨⟨b x, Set.mem_range_self x⟩, hxb x⟩
+  obtain ⟨t, htb, ht⟩ := (Ideal.span_eq_top_iff_finite _).1 hspan
   refine RingHom.isLocalCompleteIntersection_of_localization_away f.appTop.hom
-    (fun j : Fin (Fintype.card ↥t) => ((Fintype.equivFin ↥t).symm j : Γ(X, ⊤))) ?_ ?_
-  · have hr : Set.range (fun j : Fin (Fintype.card ↥t) =>
-        ((Fintype.equivFin ↥t).symm j : Γ(X, ⊤))) = (t : Set Γ(X, ⊤)) := by
-      ext y
-      refine ⟨?_, fun hy => ⟨Fintype.equivFin ↥t ⟨y, hy⟩, by simp⟩⟩
-      rintro ⟨j, rfl⟩
-      exact ((Fintype.equivFin ↥t).symm j).2
-    rw [hr]
-    exact Ideal.eq_top_of_isUnit_mem _ ht1 isUnit_one
-  · intro j
-    obtain ⟨x, hx⟩ := hts ((Fintype.equivFin ↥t).symm j).2
-    rw [← hx]
-    exact hlci x
+    (fun j ↦ (t.equivFin.symm j : Γ(X, ⊤))) ?_ fun j ↦ ?_
+  · rw [← ht]
+    exact congrArg Ideal.span ((EquivLike.range_comp Subtype.val t.equivFin.symm).trans
+      Subtype.range_coe)
+  · obtain ⟨x, hx⟩ := htb (t.equivFin.symm j).2
+    exact hx ▸ hb x
 
-/-! ### The affine bridge for the converse -/
-
-/-- Koszul-regularity of an ideal is invariant under a ring isomorphism. -/
-private theorem isKoszulRegular_map_ringEquiv {R T : Type u} [CommRing R] [CommRing T]
-    (ε : R ≃+* T) {I : Ideal R} (hI : Ideal.IsKoszulRegular I) :
-    Ideal.IsKoszulRegular (I.map (ε : R →+* T)) := by
-  intro q hq
-  obtain ⟨g, hg, r, e, he, hspan⟩ := hI (PrimeSpectrum.comap ε.toRingHom q)
-    (Ideal.map_le_iff_le_comap.mp hq)
-  have hM : (Submonoid.powers g).map (ε : R →* T) = Submonoid.powers (ε g) :=
-    Submonoid.map_powers (ε : R →* T) g
-  let ε' : Localization.Away g ≃+* Localization.Away (ε g) :=
-    IsLocalization.ringEquivOfRingEquiv (M := Submonoid.powers g)
-      (Localization.Away g) (Localization.Away (ε g)) ε hM
-  have hcomm : ε'.toRingHom.comp (algebraMap R (Localization.Away g))
-      = (algebraMap T (Localization.Away (ε g))).comp (ε : R →+* T) :=
-    RingHom.ext fun x =>
-      IsLocalization.ringEquivOfRingEquiv_eq (S := Localization.Away g)
-        (Q := Localization.Away (ε g)) hM x
-  refine ⟨ε g, hg, r, fun i => ε' (e i), ?_, ?_⟩
-  · exact koszulRegular_of_flat ε'.toRingHom (RingHom.Flat.of_bijective ε'.bijective) e he
-  · rw [Ideal.map_map, ← hcomm, ← Ideal.map_map, hspan, map_span_range]
-    rfl
-
-/-- Koszul-regularity of an ideal is invariant under pulling back along a ring isomorphism. -/
-private theorem isKoszulRegular_comap_ringEquiv {R T : Type u} [CommRing R] [CommRing T]
-    (ε : R ≃+* T) {I : Ideal T} (hI : Ideal.IsKoszulRegular I) :
-    Ideal.IsKoszulRegular (I.comap (ε : R →+* T)) := by
-  have h := isKoszulRegular_map_ringEquiv ε.symm hI
-  rwa [Ideal.map_comap_of_equiv ε.symm, RingEquiv.symm_symm] at h
+/-! ### Koszul-regular immersions into affine schemes -/
 
 /-- A closed immersion whose defining ideal sheaf on the target is Koszul-regular is a
-Koszul-regular immersion: for a closed immersion the canonical open of Stacks 063J is the whole
-target, so it places no constraint on the witnessing neighbourhoods. -/
+Koszul-regular immersion. -/
 private theorem isKoszulRegularImmersion_of_isKoszulRegularIdealSheaf
     {Z Y : Scheme.{u}} (j : Z ⟶ Y) [IsClosedImmersion j]
     (hj : IsKoszulRegularIdealSheaf Y.toLocallyRingedSpace.toRingedSpace
@@ -440,11 +201,10 @@ private theorem isKoszulRegularImmersion_of_isKoszulRegularIdealSheaf
     (definingIdealOfHom j)).mpr ?_
   intro y _ hy
   obtain ⟨U, hyU, r, fam, hK, hG⟩ := hj y hy
-  exact ⟨U, hyU, fun z _ => hcb z, r, fam, hK, hG⟩
+  exact ⟨U, hyU, fun z _ ↦ hcb z, r, fam, hK, hG⟩
 
-/-- **The affine criterion for a Koszul-regular closed immersion.** A closed immersion into an
-affine scheme whose kernel on global sections is a Koszul-regular ideal is a Koszul-regular
-immersion. -/
+/-- A closed immersion into an affine scheme whose kernel on global sections is a Koszul-regular
+ideal is a Koszul-regular immersion. -/
 private theorem isKoszulRegularImmersion_of_isKoszulRegular_ker
     {Z Y : Scheme.{u}} [IsAffine Y] (j : Z ⟶ Y) [IsClosedImmersion j]
     (hj : Ideal.IsKoszulRegular (RingHom.ker j.appTop.hom)) :
@@ -452,7 +212,7 @@ private theorem isKoszulRegularImmersion_of_isKoszulRegular_ker
   isKoszulRegularImmersion_of_isKoszulRegularIdealSheaf j
     ((isKoszulRegularIdealSheaf_iff_kerGeneratedBy j).mpr
       (kerGeneratedBy_of_isLocallySpannedBy
-        (by intro A B _ _ φ hφ r fam hfam; exact koszulRegular_of_flat φ hφ fam hfam) j
+        (by intro A B _ _ φ hφ r fam hfam; exact Koszul.IsKoszulRegular.of_flat φ hφ fam hfam) j
         ((Ideal.isKoszulRegular_iff_isLocallySpannedBy _).mp hj)))
 
 /-- The spectrum of a surjection with Koszul-regular kernel is a Koszul-regular immersion. -/
@@ -472,7 +232,7 @@ private theorem isKoszulRegularImmersion_specMap {A B : CommRingCat.{u}} (φ : A
       ← CommRingCat.hom_comp, Scheme.ΓSpecIso_naturality, CommRingCat.hom_comp,
       RingHom.comap_ker]
   rw [hker]
-  exact isKoszulRegular_comap_ringEquiv
+  exact Ideal.IsKoszulRegular.comap_ringEquiv
     (Scheme.ΓSpecIso A).commRingCatIsoToRingEquiv hk
 
 /-! ### The converse implication -/
@@ -485,59 +245,30 @@ private theorem isLocalCompleteIntersectionMorphism_of_isLocalCompleteIntersecti
     IsLocalCompleteIntersectionMorphism f := by
   let : Algebra Γ(S, ⊤) Γ(X, ⊤) := f.appTop.hom.toAlgebra
   obtain ⟨hft, n, p, hp, hkerp⟩ := hf
-  -- the presentation of `f` by affine space over `S`
-  let φ : CommRingCat.of (MvPolynomial (Fin n) Γ(S, ⊤)) ⟶ Γ(X, ⊤) :=
-    CommRingCat.ofHom p.toRingHom
-  have hφ : Function.Surjective φ := hp
-  have : IsClosedImmersion (Spec.map φ) := IsClosedImmersion.spec_of_surjective φ hφ
-  have hreg0 : IsKoszulRegularImmersion (Spec.map φ) :=
-    isKoszulRegularImmersion_specMap φ hφ hkerp
-  let i : X ⟶ Spec (CommRingCat.of (MvPolynomial (Fin n) Γ(S, ⊤))) := X.isoSpec.hom ≫ Spec.map φ
-  have hi : IsClosedImmersion i := IsClosedImmersion.comp _ _
-  have hregi : IsKoszulRegularImmersion i :=
-    DCAG.AlgebraicGeometry.isKoszulRegularImmersion_iso_hom_comp
-      X.isoSpec (Spec.map φ) hreg0
-  -- the smooth structure morphism of affine space
+  -- The presentation gives a closed immersion of `X` into an affine space over `S`.
+  let φ : CommRingCat.of (MvPolynomial (Fin n) Γ(S, ⊤)) ⟶ Γ(X, ⊤) := CommRingCat.ofHom p.toRingHom
   let ψ : Γ(S, ⊤) ⟶ CommRingCat.of (MvPolynomial (Fin n) Γ(S, ⊤)) :=
-    CommRingCat.ofHom (algebraMap Γ(S, ⊤) (MvPolynomial (Fin n) Γ(S, ⊤)))
-  have hψsm : Smooth (Spec.map ψ) := by
-    rw [HasRingHomProperty.Spec_iff (P := @Smooth)]
-    change RingHom.Smooth (algebraMap Γ(S, ⊤) (MvPolynomial (Fin n) Γ(S, ⊤)))
-    rw [RingHom.smooth_algebraMap]
-    exact ⟨inferInstance, inferInstance⟩
-  let π : Spec (CommRingCat.of (MvPolynomial (Fin n) Γ(S, ⊤))) ⟶ S :=
-    Spec.map ψ ≫ S.isoSpec.inv
-  have hπ : Smooth π := by dsimp only [π]; infer_instance
-  -- they compose to `f`
-  have hcomm : φ.hom.comp ψ.hom = f.appTop.hom := by
-    ext a
-    exact p.commutes a
-  have hmaps : Spec.map φ ≫ Spec.map ψ = Spec.map f.appTop := by
-    rw [← Spec.map_comp]
-    exact congrArg Spec.map (CommRingCat.hom_ext hcomm)
-  have hfac : i ≫ π = f := by
-    dsimp only [i, π]
-    rw [Category.assoc, ← Category.assoc (Spec.map φ), hmaps]
-    have hn := Scheme.isoSpec_hom_naturality f
-    simpa using congrArg (fun k => k ≫ S.isoSpec.inv) hn
-  -- the factorization at every point
-  have hlft : LocallyOfFiniteType f :=
-    (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFiniteType)).mpr hft
-  intro x
-  refine ⟨?_, ⊤, trivial, _, (⊤ : X.Opens).ι ≫ i, π, inferInstance, ?_, hπ, ?_⟩
-  · exact (HasRingHomProperty.iff_exists_appLE (P := @LocallyOfFiniteType)
-      (Q := @RingHom.FiniteType)
-      (RingHom.finiteType_stableUnderComposition.stableUnderCompositionWithLocalizationAway
-        RingHom.finiteType_holdsForLocalizationAway).left).mp hlft x
-  · exact DCAG.AlgebraicGeometry.isKoszulRegularImmersion_iso_hom_comp
-      (Scheme.topIso X) i hregi
-  · rw [Category.assoc, hfac]
+    CommRingCat.ofHom (algebraMap _ _)
+  have : IsClosedImmersion (Spec.map φ) := IsClosedImmersion.spec_of_surjective φ hp
+  have : Smooth (Spec.map ψ) := (HasRingHomProperty.Spec_iff (P := @Smooth)).2
+    (RingHom.smooth_algebraMap.2 ⟨inferInstance, inferInstance⟩)
+  have : LocallyOfFiniteType f :=
+    (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFiniteType)).2 hft
+  have hψφ : ψ ≫ φ = f.appTop := CommRingCat.hom_ext (RingHom.ext p.commutes)
+  have hfac : (X.isoSpec.hom ≫ Spec.map φ) ≫ Spec.map ψ ≫ S.isoSpec.inv = f := by
+    rw [Category.assoc, ← Spec.map_comp_assoc, hψφ, Scheme.isoSpec_hom_naturality_assoc,
+      Iso.hom_inv_id, Category.comp_id]
+  refine fun x ↦ ⟨finiteTypeAt_of_locallyOfFiniteType f x, ⊤, trivial, _,
+    (⊤ : X.Opens).ι ≫ X.isoSpec.hom ≫ Spec.map φ, Spec.map ψ ≫ S.isoSpec.inv, inferInstance, ?_,
+    inferInstance, by rw [Category.assoc, hfac]⟩
+  exact DCAG.AlgebraicGeometry.isKoszulRegularImmersion_iso_hom_comp (Scheme.topIso X) _
+    (DCAG.AlgebraicGeometry.isKoszulRegularImmersion_iso_hom_comp X.isoSpec _
+      (isKoszulRegularImmersion_specMap φ hp hkerp))
 
 /-! ### The affine criterion -/
 
-/-- **Stacks 07DB.** A morphism of affine schemes is a local complete intersection morphism
-exactly when the induced homomorphism of the rings of global sections is a local complete
-intersection homomorphism. -/
+/-- A morphism of affine schemes is a local complete intersection morphism exactly when the induced
+homomorphism of the rings of global sections is a local complete intersection homomorphism. -/
 @[stacks 07DB]
 theorem isLocalCompleteIntersectionMorphism_iff_appTop {X S : Scheme.{u}} [IsAffine X]
     [IsAffine S] (f : X ⟶ S) :
@@ -546,5 +277,3 @@ theorem isLocalCompleteIntersectionMorphism_iff_appTop {X S : Scheme.{u}} [IsAff
     isLocalCompleteIntersectionMorphism_of_isLocalCompleteIntersection_appTop⟩
 
 end AlgebraicGeometry
-
-end

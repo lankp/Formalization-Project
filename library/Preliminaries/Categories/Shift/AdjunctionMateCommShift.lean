@@ -2,29 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Shift/AdjunctionMateCommShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Shift.Adjunction
 
 /-!
-# The adjoint transpose of a shift-compatible natural transformation
+# The adjoint transpose of a transformation that commutes with the shift
 
-Let `adj : F ⊣ G` be an adjunction between categories carrying a shift by an additive monoid
-`A`, compatible with the shift in the sense of `CategoryTheory.Adjunction.CommShift`, and let
-`H` and `K` be two further functors into the two categories, also compatible with the shift.
-The adjunction turns a natural transformation `τ : H ⟶ K ⋙ G` into its adjoint transpose
-`H ⋙ F ⟶ K`, whose value at an object is the inverse hom-equivalence applied to the value of
-`τ`. This file records that the transpose commutes with the shift as soon as `τ` does.
-
-## Main results
-
-* `CategoryTheory.Adjunction.homEquiv_symm_app_commShift`: the shift compatibility of the
-  transpose, in the form of a commuting square at an object.
-* `CategoryTheory.Adjunction.natTrans_commShift_of_homEquiv_symm`: a natural transformation
-  `H ⋙ F ⟶ K` whose values are the transposes of the values of `τ` commutes with the shift.
--/
+Let `F ⊣ G` be an adjunction compatible with a shift, and `τ : H ⟶ K ⋙ G` a transformation of
+functors that commute with the shift. If `τ` commutes with the shift, so does its adjoint transpose
+`H ⋙ F ⟶ K`. -/
 
 @[expose] public section
 
@@ -42,9 +31,8 @@ variable {B : Type u₁} [Category.{v₁} B] {E : Type u₂} [Category.{v₂} E]
   (H : D ⥤ B) (K : D ⥤ E) [H.CommShift A] [K.CommShift A]
   (τ : H ⟶ K ⋙ G) [NatTrans.CommShift τ A]
 
-/-- The adjoint transpose of a natural transformation commuting with the shift commutes with the
-shift. Both sides are compared after applying the hom-equivalence of the adjunction, where the
-statement becomes the compatibility of `τ` with the shift. -/
+/-- The adjoint transpose of a natural transformation that commutes with the shift commutes with the
+shift. -/
 lemma homEquiv_symm_app_commShift (X : D) (a : A) :
     (Functor.commShiftIso (H ⋙ F) a).hom.app X ≫
         (((adj.homEquiv (H.obj X) (K.obj X)).symm (τ.app X))⟦a⟧') =
@@ -60,7 +48,7 @@ lemma homEquiv_symm_app_commShift (X : D) (a : A) :
   calc
     _ = τ.app (X⟦a⟧) ≫ (Functor.commShiftIso (K ⋙ G) a).hom.app X ≫
           (G.commShiftIso a).inv.app (K.obj X) := by
-      simpa using congrArg (fun f => f ≫ (G.commShiftIso a).inv.app (K.obj X))
+      simpa using congrArg (fun f ↦ f ≫ (G.commShiftIso a).inv.app (K.obj X))
         (NatTrans.shift_app_comm τ a X)
     _ = τ.app (X⟦a⟧) ≫ G.map ((K.commShiftIso a).hom.app X) := by
       simp [Functor.commShiftIso_comp_hom_app]

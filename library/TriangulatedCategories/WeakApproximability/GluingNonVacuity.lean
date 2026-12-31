@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+import TriangulatedCategories.WeakApproximability.Characterizations
 public import TriangulatedCategories.WeakApproximability.Defs
 public import TriangulatedCategories.WeakApproximability.ZeroSubcategory
 
@@ -127,7 +128,7 @@ lemma le_zero_eq_coprod (C : Type u) [Category.{v} C] [Preadditive C] [HasZeroOb
     [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
     (G : ZeroSubcategory C) :
     (ZeroSubcategory.tStructure C).le 0 = Coprod.{v} (shiftTail G 0) :=
-  (eq_top_iff.2 fun X _ ↦ .of_mem _
+  (ZeroSubcategory.tStructure_le C 0).trans (eq_top_iff.2 fun X _ ↦ .of_mem _ <| shiftTail_iff.mpr
     ⟨0, le_rfl, ⟨(ZeroSubcategory.isZero X).iso (ZeroSubcategory.isZero _)⟩⟩).symm
 
 end

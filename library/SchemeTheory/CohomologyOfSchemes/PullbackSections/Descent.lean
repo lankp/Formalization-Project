@@ -2,74 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PullbackSections/Descent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.LinearAlgebra.TensorProduct.Prod
-public import Mathlib.Order.CompleteBooleanAlgebra
 public import Mathlib.RingTheory.Flat.Basic
-public import Mathlib.RingTheory.IsTensorProduct
-public import Mathlib.RingTheory.TensorProduct.Basic
 
 /-!
-# Flat descent for a comparison of sheaves of modules
+# Comparison of sections under a flat homomorphism of rings
 
-Let `A → B` be a flat ring map. This file proves the local-to-global step that turns an
-isomorphism over the members of a finite cover into an isomorphism over the union, for a
-comparison
-
-  `B ⊗[A] M U ⟶ N U`
-
-between an `A`-module-valued sheaf `M` and a `B`-module-valued sheaf `N` on a frame of opens.
-It is the engine of degree-zero flat base change for the sections of a quasi-coherent module
-([Stacks, Tag 02KH] part (2) for `i = 0`), which is proved in
-`library/SchemeTheory/CohomologyOfSchemes/PullbackSections/Qcqs.lean`; nothing here mentions
-schemes.
+Let `A → B` be a flat homomorphism of rings, `M` a sheaf of `A`-modules and `N` a sheaf of
+`B`-modules on the opens of a space, and `M U → N U` compatible homomorphisms over `A`.
 
 ## Main definitions
 
-* `DCAG.FlatSectionsDescent.Comparison`: the data of a comparison — restriction maps on both
-  sides, the comparison map, the two sheaf axioms needed, and their compatibilities.
-* `DCAG.FlatSectionsDescent.Comparison.baseChangeMap`: the induced `B`-linear map
-  `B ⊗[A] M U ⟶ N U`.
+* `DCAG.FlatSectionsDescent.Comparison`: these data.
+* `DCAG.FlatSectionsDescent.Comparison.baseChangeMap`: the homomorphism `B ⊗[A] M U ⟶ N U`.
 
 ## Main results
 
-* `DCAG.FlatSectionsDescent.injective_liftBaseChange_of_pi` and
-  `DCAG.FlatSectionsDescent.bijective_liftBaseChange_of_pair`: the two purely algebraic steps.
-  The first says that injectivity of a base change can be checked on a finite family of
-  quotients whose joint kernel is zero; the second is the Mayer–Vietoris step, deducing
-  bijectivity over a union from bijectivity over the two pieces and injectivity over the
-  intersection.
-* `DCAG.FlatSectionsDescent.Comparison.injective_baseChangeMap_of_iSup` and
-  `DCAG.FlatSectionsDescent.Comparison.bijective_baseChangeMap_of_iSup`: **the induction.**
-  The comparison is injective over a finite union of opens on which it is injective, and
-  bijective over a finite union of opens on which it is bijective provided it is injective over
-  the pairwise intersections.
-
-## Implementation notes
-
-Flatness is used three times and only through Mathlib: `Module.Flat.lTensor_exact` and
-`Module.Flat.lTensor_preserves_injective_linearMap` for the two algebraic steps, and the
-distributivity of `⊗` over finite products (`TensorProduct.piRight`, `TensorProduct.prodRight`)
-to read off the components. The algebraic steps are stated for abstract modules so that the
-tensor-product manipulations never run at a sheaf-section type; the induction then only applies
-them.
-
-The lattice of opens is taken abstractly, as an `Order.Frame`, and the target sheaf is indexed by
-the *source* lattice: in the application `N U` is the sections of the pulled-back module over the
-preimage of `U`, and that the preimage preserves suprema and infima is checked at the application
-site rather than assumed here.
-
-Only separation is asked of the target `N`; gluing is needed for the source `M` alone, and only
-for a pair of opens.
+* `DCAG.FlatSectionsDescent.Comparison.injective_baseChangeMap_of_iSup`: it is injective over a
+  finite union of opens over which it is injective.
+* `DCAG.FlatSectionsDescent.Comparison.bijective_baseChangeMap_of_iSup`: it is bijective over a
+  finite union of opens over which it is bijective, if it is injective over their intersections.
 
 ## References
 
 * [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
-* [Stacks Project, Tag 058S](https://stacks.math.columbia.edu/tag/058S)
 -/
 
 @[expose] public noncomputable section
@@ -83,7 +44,8 @@ namespace DCAG.FlatSectionsDescent
 
 /-! ### Two scalar-structure helpers, proved at abstract types -/
 
-/-- Two scalar structures given by ring maps through a commuting square form a tower. -/
+/-- The module structures given by the two composites of a commutative square of homomorphisms of
+rings form a tower. -/
 theorem isScalarTower_of_smul_eq {A B R M : Type*} [CommRing A] [CommRing B] [CommRing R]
     [AddCommGroup M] [Module R M] [Algebra A B] [Module A M] [Module B M]
     (ψ : B →+* R) (hB : ∀ (b : B) (m : M), b • m = ψ b • m)
@@ -93,8 +55,8 @@ theorem isScalarTower_of_smul_eq {A B R M : Type*} [CommRing A] [CommRing B] [Co
   refine ⟨fun a b m => ?_⟩
   rw [hB, hA, hB, Algebra.smul_def, map_mul, mul_smul, hcomp]
 
-/-- An additive map that is semilinear along a commuting square of ring maps is linear for the
-two induced scalar structures. -/
+/-- An additive map which is semilinear for a commutative square of homomorphisms of rings is
+linear. -/
 theorem map_smul_of_smul_eq {A R R' M N : Type*} [CommRing A] [CommRing R] [CommRing R']
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R' N] [Module A M] [Module A N]
     (α : A →+* R) (hM : ∀ (a : A) (m : M), a • m = α a • m)
@@ -113,7 +75,7 @@ variable {M M' : Type*} [AddCommGroup M] [Module A M] [AddCommGroup M'] [Module 
   {N N' : Type*} [AddCommGroup N] [Module A N] [Module B N] [IsScalarTower A B N]
   [AddCommGroup N'] [Module A N'] [Module B N'] [IsScalarTower A B N']
 
-/-- Given a commuting square `cmp' ∘ r = s ∘ cmp`, the base changes of `cmp` and `cmp'` satisfy
+/-- If `cmp' ∘ r = s ∘ cmp`, the homomorphisms from the base changes to `B` satisfy
 `cmp'.liftBaseChange B ∘ lTensor B r = s ∘ cmp.liftBaseChange B`. -/
 theorem liftBaseChange_lTensor
     (cmp : M →ₗ[A] N) (cmp' : M' →ₗ[A] N') (r : M →ₗ[A] M') (s : N →ₗ[B] N')
@@ -131,7 +93,8 @@ section Tmul
 variable {M N : Type*} [AddCommGroup M] [Module A M]
   [AddCommGroup N] [Module A N] [Module B N] [IsScalarTower A B N]
 
-/-- The base change of `cmp` is determined by its values on pure tensors. -/
+/-- A map which agrees with the homomorphism from the base change on the pure tensors is equal to
+it. -/
 theorem liftBaseChange_eq_of_tmul (cmp : M →ₗ[A] N) (g : B ⊗[A] M →+ N)
     (h : ∀ (b : B) (m : M), g (b ⊗ₜ[A] m) = b • cmp m) (x : B ⊗[A] M) :
     cmp.liftBaseChange B x = g x := by
@@ -139,15 +102,29 @@ theorem liftBaseChange_eq_of_tmul (cmp : M →ₗ[A] N) (g : B ⊗[A] M →+ N)
   | add u v hu hv => rw [map_add, map_add, hu, hv]
   | tmul b m => rw [LinearMap.liftBaseChange_tmul, h]
 
-/-- Bijectivity of the base change of `cmp`, read off a bijection agreeing with it on pure
-tensors. -/
+/-- The homomorphism from the base change is bijective if it agrees on the pure tensors with a
+bijective homomorphism. -/
 theorem bijective_liftBaseChange_of_tmul (cmp : M →ₗ[A] N) (g : B ⊗[A] M →+ N)
     (hg : Function.Bijective g) (h : ∀ (b : B) (m : M), g (b ⊗ₜ[A] m) = b • cmp m) :
     Function.Bijective (cmp.liftBaseChange B) := by
   rwa [show (cmp.liftBaseChange B : B ⊗[A] M → N) = g from
     funext (liftBaseChange_eq_of_tmul cmp g h)]
 
-/-- A bijective base change exhibits the target as a base change. -/
+/-- Let `D = B ⊗[A] C`, let `M` be a `C`-module and `ρ : M ⟶ N` the base change to `D`.  Then the
+homomorphism `B ⊗[A] M ⟶ N` is bijective. -/
+theorem bijective_liftBaseChange_of_isPushout {C D : Type*} [CommRing C] [CommRing D] [Algebra A C]
+    [Algebra A D] [Algebra B D] [Algebra C D] [IsScalarTower A C D] [IsScalarTower A B D]
+    [Algebra.IsPushout A B C D] [Module C M] [IsScalarTower A C M] [Module C N] [Module D N]
+    [IsScalarTower C D N] [IsScalarTower B D N] {ρ : M →ₗ[C] N} (hρ : IsBaseChange D ρ)
+    (cmp : M →ₗ[A] N) (h : ∀ m, cmp m = ρ m) : Function.Bijective (cmp.liftBaseChange B) := by
+  let e := (Algebra.IsPushout.cancelBaseChange A B C D M).symm
+  refine bijective_liftBaseChange_of_tmul cmp
+    (e.toAddEquiv.trans hρ.equiv.toAddEquiv).toAddMonoidHom
+    (e.toAddEquiv.trans hρ.equiv.toAddEquiv).bijective fun b m => ?_
+  change hρ.equiv (e (b ⊗ₜ[A] m)) = _
+  rw [Algebra.IsPushout.cancelBaseChange_symm_tmul, hρ.equiv_tmul, h, algebraMap_smul]
+
+/-- If the homomorphism from the base change is bijective, the target is a base change. -/
 theorem isBaseChange_of_bijective_liftBaseChange (cmp : M →ₗ[A] N)
     (h : Function.Bijective (cmp.liftBaseChange B)) : IsBaseChange B cmp :=
   IsBaseChange.of_equiv (LinearEquiv.ofBijective (cmp.liftBaseChange B) h)
@@ -165,7 +142,7 @@ variable [Module.Flat A B] {ι : Type*} [Finite ι]
   [∀ i, Module B (Ni i)] [∀ i, IsScalarTower A B (Ni i)]
 
 omit [Module.Flat A B] [Finite ι] in
-/-- The components of the base change of a map into a finite product. -/
+/-- The components of the base change of a homomorphism to a finite product. -/
 theorem piRightHom_lTensor_pi (r : ∀ i, M →ₗ[A] Mi i) (i : ι) (x : B ⊗[A] M) :
     TensorProduct.piRightHom A B B Mi (LinearMap.lTensor B (LinearMap.pi r) x) i =
       LinearMap.lTensor B (r i) x := by
@@ -173,7 +150,8 @@ theorem piRightHom_lTensor_pi (r : ∀ i, M →ₗ[A] Mi i) (i : ι) (x : B ⊗[
   | add u v hu hv => simp [hu, hv]
   | tmul b m => simp
 
-/-- **Injectivity from a finite cover.** -/
+/-- Let `M → ∏ Mᵢ` be an injective homomorphism to a finite product, `B` flat over `A`.  If `B ⊗ Mᵢ
+→ Nᵢ` is injective for all `i`, then so is `B ⊗ M → N`. -/
 theorem injective_liftBaseChange_of_pi
     (cmp : M →ₗ[A] N) (cmpi : ∀ i, Mi i →ₗ[A] Ni i)
     (r : ∀ i, M →ₗ[A] Mi i) (s : ∀ i, N →ₗ[B] Ni i)
@@ -198,8 +176,7 @@ theorem injective_liftBaseChange_of_pi
   refine (TensorProduct.piRight A B B Mi).injective ?_
   rw [map_zero]
   refine funext fun i => ?_
-  rw [TensorProduct.piRight_apply, piRightHom_lTensor_pi r i x, h0 i]
-  rfl
+  rw [TensorProduct.piRight_apply, piRightHom_lTensor_pi r i x, h0 i, Pi.zero_apply]
 
 end Pi
 
@@ -234,7 +211,39 @@ private theorem lTensor_diff (s₁ : M₁ →ₗ[A] M₀) (s₂ : M₂ →ₗ[A]
       abel
   | tmul b m => simp
 
-/-- **Mayer-Vietoris.** -/
+/-- Let `M` be the kernel of the difference `M₁ × M₂ ⟶ M₀`, and let `B` be flat.  Then `B ⊗[A] M` is
+the kernel of the difference of the base changes. -/
+private theorem lTensor_pair (r₁ : M →ₗ[A] M₁) (r₂ : M →ₗ[A] M₂) (s₁ : M₁ →ₗ[A] M₀)
+    (s₂ : M₂ →ₗ[A] M₀) (hcomm : ∀ m, s₁ (r₁ m) = s₂ (r₂ m))
+    (hsep : ∀ m : M, r₁ m = 0 → r₂ m = 0 → m = 0)
+    (hglue : ∀ (x₁ : M₁) (x₂ : M₂), s₁ x₁ = s₂ x₂ → ∃ m, r₁ m = x₁ ∧ r₂ m = x₂) :
+    (∀ x : B ⊗[A] M, LinearMap.lTensor B r₁ x = 0 → LinearMap.lTensor B r₂ x = 0 → x = 0) ∧
+      ∀ (y₁ : B ⊗[A] M₁) (y₂ : B ⊗[A] M₂), LinearMap.lTensor B s₁ y₁ = LinearMap.lTensor B s₂ y₂ →
+        ∃ x : B ⊗[A] M, LinearMap.lTensor B r₁ x = y₁ ∧ LinearMap.lTensor B r₂ x = y₂ := by
+  have hinj : Function.Injective (LinearMap.prod r₁ r₂) :=
+    (injective_iff_map_eq_zero _).mpr fun m hm =>
+      hsep m (congrArg Prod.fst hm) (congrArg Prod.snd hm)
+  have hex : Function.Exact (LinearMap.prod r₁ r₂)
+      (s₁ ∘ₗ LinearMap.fst A M₁ M₂ - s₂ ∘ₗ LinearMap.snd A M₁ M₂) := fun z => by
+    refine ⟨fun hz => ?_, ?_⟩
+    · obtain ⟨m, hm₁, hm₂⟩ := hglue z.1 z.2 (sub_eq_zero.mp hz)
+      exact ⟨m, Prod.ext hm₁ hm₂⟩
+    · rintro ⟨m, rfl⟩
+      exact sub_eq_zero.mpr (hcomm m)
+  refine ⟨fun x h₁ h₂ => ?_, fun y₁ y₂ hy => ?_⟩
+  · refine (injective_iff_map_eq_zero _).mp
+      (Module.Flat.lTensor_preserves_injective_linearMap (M := B) _ hinj) x
+        ((TensorProduct.prodRight A B B M₁ M₂).injective ?_)
+    rw [prodRight_lTensor_prod r₁ r₂ x, h₁, h₂, map_zero, Prod.mk_zero_zero]
+  · obtain ⟨z, hz⟩ := (TensorProduct.prodRight A B B M₁ M₂).surjective (y₁, y₂)
+    obtain ⟨x, rfl⟩ := (Module.Flat.lTensor_exact (M := B) hex z).mp
+      (by rw [lTensor_diff s₁ s₂ z, hz, hy, sub_self])
+    rw [prodRight_lTensor_prod r₁ r₂ x] at hz
+    exact ⟨x, congrArg Prod.fst hz, congrArg Prod.snd hz⟩
+
+/-- Let `M` and `N` be the kernels of the differences on two pieces.  If the base change
+homomorphism is bijective on the two pieces and injective on the intersection, then it is bijective.
+-/
 theorem bijective_liftBaseChange_of_pair
     (cmp : M →ₗ[A] N) (cmp₁ : M₁ →ₗ[A] N₁) (cmp₂ : M₂ →ₗ[A] N₂)
     (cmp₀ : M₀ →ₗ[A] N₀)
@@ -253,42 +262,7 @@ theorem bijective_liftBaseChange_of_pair
     (h₂ : Function.Bijective (cmp₂.liftBaseChange B))
     (h₀ : Function.Injective (cmp₀.liftBaseChange B)) :
     Function.Bijective (cmp.liftBaseChange B) := by
-  have hRinj : Function.Injective (LinearMap.prod r₁ r₂) :=
-    (injective_iff_map_eq_zero _).mpr fun m hm =>
-      hMsep m (congrArg Prod.fst hm) (congrArg Prod.snd hm)
-  have htsep : ∀ x : B ⊗[A] M, LinearMap.lTensor B r₁ x = 0 →
-      LinearMap.lTensor B r₂ x = 0 → x = 0 := by
-    intro x h1 h2
-    refine (injective_iff_map_eq_zero _).mp
-      (Module.Flat.lTensor_preserves_injective_linearMap (M := B) _ hRinj) x ?_
-    refine (TensorProduct.prodRight A B B M₁ M₂).injective ?_
-    rw [prodRight_lTensor_prod r₁ r₂ x, h1, h2, map_zero]
-    rfl
-  have hd : ∀ (x₁ : M₁) (x₂ : M₂),
-      (s₁ ∘ₗ LinearMap.fst A M₁ M₂ - s₂ ∘ₗ LinearMap.snd A M₁ M₂) (x₁, x₂) = 0 ↔
-        s₁ x₁ = s₂ x₂ := fun x₁ x₂ => by simp [sub_eq_zero]
-  have hex : Function.Exact (LinearMap.prod r₁ r₂)
-      (s₁ ∘ₗ LinearMap.fst A M₁ M₂ - s₂ ∘ₗ LinearMap.snd A M₁ M₂) := by
-    intro z
-    constructor
-    · intro hz
-      obtain ⟨m, hm1, hm2⟩ := hMglue z.1 z.2 ((hd z.1 z.2).mp hz)
-      exact ⟨m, Prod.ext hm1 hm2⟩
-    · rintro ⟨m, rfl⟩
-      exact (hd (r₁ m) (r₂ m)).mpr (hMcomm m)
-  have hexT := Module.Flat.lTensor_exact (M := B) hex
-  have htglue : ∀ (y₁ : B ⊗[A] M₁) (y₂ : B ⊗[A] M₂),
-      LinearMap.lTensor B s₁ y₁ = LinearMap.lTensor B s₂ y₂ →
-      ∃ x : B ⊗[A] M, LinearMap.lTensor B r₁ x = y₁ ∧ LinearMap.lTensor B r₂ x = y₂ := by
-    intro y₁ y₂ hy
-    obtain ⟨z, hpz⟩ := (TensorProduct.prodRight A B B M₁ M₂).surjective (y₁, y₂)
-    have hz : LinearMap.lTensor B
-        (s₁ ∘ₗ LinearMap.fst A M₁ M₂ - s₂ ∘ₗ LinearMap.snd A M₁ M₂) z = 0 := by
-      rw [lTensor_diff s₁ s₂ z, hpz, hy, sub_self]
-    obtain ⟨x, hx⟩ := (hexT z).mp hz
-    have hcomp := prodRight_lTensor_prod r₁ r₂ x
-    rw [hx, hpz] at hcomp
-    exact ⟨x, (congrArg Prod.fst hcomp).symm, (congrArg Prod.snd hcomp).symm⟩
+  obtain ⟨htsep, htglue⟩ := lTensor_pair (B := B) r₁ r₂ s₁ s₂ hMcomm hMsep hMglue
   have e₁ := liftBaseChange_lTensor cmp cmp₁ r₁ ρ₁ hsq₁
   have e₂ := liftBaseChange_lTensor cmp cmp₂ r₂ ρ₂ hsq₂
   constructor
@@ -307,16 +281,15 @@ theorem bijective_liftBaseChange_of_pair
     refine ⟨x, sub_eq_zero.mp (hNsep (cmp.liftBaseChange B x - n) ?_ ?_)⟩
     · rw [map_sub, ← e₁, hx₁, hy₁, sub_self]
     · rw [map_sub, ← e₂, hx₂, hy₂, sub_self]
+
 end Pair
-
-
 
 /-! ### The local-to-global induction -/
 
 section Lattice
 
-/-- The data of a comparison, over a flat ring map `A → B`, between a sheaf of `A`-modules on a
-space `X` and a sheaf of `B`-modules indexed by the opens of `X`. -/
+/-- Compatible homomorphisms from a sheaf of `A`-modules to a sheaf of `B`-modules on the opens of a
+space. -/
 structure Comparison (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
     (L : Type u) [Order.Frame L]
     (M : L → Type u) [∀ U, AddCommGroup (M U)] [∀ U, Module A (M U)]
@@ -351,7 +324,7 @@ variable {A B : Type u} [CommRing A] [CommRing B] [Algebra A B] [Module.Flat A B
   {N : L → Type u} [∀ U, AddCommGroup (N U)] [∀ U, Module A (N U)]
   [∀ U, Module B (N U)] [∀ U, IsScalarTower A B (N U)]
 
-/-- The base change of the comparison map: `B ⊗[A] M U ⟶ N U`. -/
+/-- The homomorphism `B ⊗[A] M U ⟶ N U`. -/
 def baseChangeMap (c : Comparison A B L M N) (U : L) : B ⊗[A] M U →ₗ[B] N U :=
   (c.cmp U).liftBaseChange B
 
@@ -376,7 +349,8 @@ theorem bijective_baseChangeMap_bot (c : Comparison A B L M N) :
     | tmul b m => rw [c.subsingleton_M_bot m, TensorProduct.tmul_zero]
   exact ⟨fun x y _ => by rw [h x, h y], fun n => ⟨0, by rw [map_zero, c.subsingleton_N_bot n]⟩⟩
 
-/-- **Injectivity is local on a finite cover.** -/
+/-- If the homomorphism `B ⊗[A] M U ⟶ N U` is injective for the opens of a finite family, then it is
+injective for their union. -/
 theorem injective_baseChangeMap_of_iSup (c : Comparison A B L M N) {ι : Type*} [Finite ι]
     (U : L) (V : ι → L)
     (hV : ∀ i, V i ≤ U) (hU : U ≤ ⨆ i, V i)
@@ -387,8 +361,24 @@ theorem injective_baseChangeMap_of_iSup (c : Comparison A B L M N) {ι : Type*} 
     (fun x hx => c.sepM U (Set.range V) (by rintro W ⟨i, rfl⟩; exact hV i)
       (by rwa [sSup_range]) x (by rintro W ⟨i, rfl⟩; exact hx i)) h
 
-/-- **Bijectivity is local on a finite cover, given injectivity on the pairwise
-intersections.** -/
+/-- If the homomorphism `B ⊗[A] M U ⟶ N U` is bijective for `U₁` and `U₂` and injective for their
+intersection, then it is bijective for their union. -/
+theorem bijective_baseChangeMap_sup (c : Comparison A B L M N) (U₁ U₂ : L)
+    (h₁ : Function.Bijective (c.baseChangeMap U₁)) (h₂ : Function.Bijective (c.baseChangeMap U₂))
+    (h₀ : Function.Injective (c.baseChangeMap (U₁ ⊓ U₂))) :
+    Function.Bijective (c.baseChangeMap (U₁ ⊔ U₂)) := by
+  refine bijective_liftBaseChange_of_pair (c.cmp (U₁ ⊔ U₂)) (c.cmp U₁) (c.cmp U₂) (c.cmp (U₁ ⊓ U₂))
+    (c.resM le_sup_left) (c.resM le_sup_right) (c.resM inf_le_left) (c.resM inf_le_right)
+    (c.resN le_sup_left) (c.resN le_sup_right) (c.resN inf_le_left) (c.resN inf_le_right)
+    (c.cmp_res _) (c.cmp_res _) (c.cmp_res _) (c.cmp_res _) (fun m => ?_) (fun m h₁ h₂ => ?_)
+    (c.glueM U₁ U₂) (fun n => ?_) (fun n h₁ h₂ => ?_) h₁ h₂ h₀
+  · rw [c.resM_resM, c.resM_resM]
+  · exact c.sepM _ {U₁, U₂} (by simp) (by simp) m (by rintro Z (rfl | rfl); exacts [h₁, h₂])
+  · rw [c.resN_resN, c.resN_resN]
+  · exact c.sepN _ {U₁, U₂} (by simp) (by simp) n (by rintro Z (rfl | rfl); exacts [h₁, h₂])
+
+/-- If the homomorphism `B ⊗[A] M U ⟶ N U` is bijective for the opens of a finite family and
+injective for their intersections, then it is bijective for their union. -/
 theorem bijective_baseChangeMap_of_iSup (c : Comparison A B L M N) {ι : Type*} [Finite ι]
     (U : L) (V : ι → L)
     (hV : ∀ i, V i ≤ U) (hU : U ≤ ⨆ i, V i)
@@ -406,26 +396,12 @@ theorem bijective_baseChangeMap_of_iSup (c : Comparison A B L M N) {ι : Type*} 
         exact c.bijective_baseChangeMap_bot
     | @insert a s ha ih =>
         rw [Finset.iSup_insert]
-        set W := ⨆ i ∈ s, V i with hW
-        have hdist : V a ⊓ W = ⨆ i : {x // x ∈ s}, (V a ⊓ V i) := by
-          rw [hW, iSup_subtype', inf_iSup_eq]
-        have h0 : Function.Injective (c.baseChangeMap (V a ⊓ W)) := by
-          refine c.injective_baseChangeMap_of_iSup (V a ⊓ W) (fun i : {x // x ∈ s} => V a ⊓ V i)
-            (fun i => by rw [hdist]; exact le_iSup (fun j : {x // x ∈ s} => V a ⊓ V j) i)
-            (le_of_eq hdist) (fun i => (hinj a i).comp (fun _ _ h => h))
-        refine bijective_liftBaseChange_of_pair (c.cmp (V a ⊔ W)) (c.cmp (V a))
-          (c.cmp W) (c.cmp (V a ⊓ W))
-          (c.resM le_sup_left) (c.resM le_sup_right) (c.resM inf_le_left) (c.resM inf_le_right)
-          (c.resN le_sup_left) (c.resN le_sup_right) (c.resN inf_le_left) (c.resN inf_le_right)
-          (fun m => c.cmp_res _ m) (fun m => c.cmp_res _ m)
-          (fun m => c.cmp_res _ m) (fun m => c.cmp_res _ m) ?_ ?_ ?_ ?_ ?_ (hb a) ih h0
-        · intro m; rw [c.resM_resM, c.resM_resM]
-        · exact fun m h1 h2 => c.sepM _ {V a, W} (by simp) (by simp) m
-            (by rintro Z (rfl | rfl); exacts [h1, h2])
-        · intro x₁ x₂ hx; exact c.glueM (V a) W x₁ x₂ hx
-        · intro n; rw [c.resN_resN, c.resN_resN]
-        · exact fun n h1 h2 => c.sepN _ {V a, W} (by simp) (by simp) n
-            (by rintro Z (rfl | rfl); exacts [h1, h2])
+        have hdist : V a ⊓ (⨆ i ∈ s, V i) = ⨆ i : {x // x ∈ s}, V a ⊓ V i := by
+          rw [iSup_subtype', inf_iSup_eq]
+        exact c.bijective_baseChangeMap_sup _ _ (hb a) ih
+          (c.injective_baseChangeMap_of_iSup _ (fun i : {x // x ∈ s} => V a ⊓ V i)
+            (fun i => hdist ▸ le_iSup (fun j : {x // x ∈ s} => V a ⊓ V j) i) hdist.le
+            fun i => hinj a i)
   have hu : (⨆ i ∈ (Finset.univ : Finset ι), V i) = ⨆ i, V i := by simp
   have := step Finset.univ
   rwa [hu] at this

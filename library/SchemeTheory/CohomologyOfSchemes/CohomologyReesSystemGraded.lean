@@ -2,49 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FormalFunctions/CohomologyReesSystemGraded.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.Divisors.ReesIdealPowerComparison
 
 /-!
-# The action of the Rees algebra of an ideal of the base on an arbitrary graded module
+# The action of the Rees algebra of the base on graded modules
 
-Let `A` be a ring, `I ⊆ A` an ideal, `X` a scheme over `Spec A` and `ℐ = I · 𝒪_X` the extension
-of `I` to `X`. Every element `a ∈ Iᵏ` gives a global section of the degree-`k` piece of the Rees
-algebra `⨁ₙ ℐⁿ`, so the Rees algebra `B = ⨁ₙ Iⁿ` of `I` in `A` acts on the pieces of an arbitrary
-graded `⨁ₙ ℐⁿ`-module. At the graded module `⨁ₙ ℐⁿℱ` of ideal-power multiples of an
-`𝒪_X`-module `ℱ` this action is multiplication by `a` from `ℐⁿℱ` to `ℐⁿ⁺ᵏℱ`.
+Let `X` be a scheme over `Spec A`, `I` an ideal of `A` and `ℐ = I 𝒪_X`.  An element `a` of `Iᵏ`
+defines a global section of the piece `ℐᵏ` of the Rees algebra `⨁ₙ ℐⁿ`, and hence a morphism
+`Mₙ ⟶ Mₙ₊ₖ` for every graded module `M` over this algebra.  For `M = ⨁ₙ ℐⁿℱ` it is the
+multiplication by `a` on `ℱ`.
 
 ## Main definitions
 
-* `SheafOfModules.GradedModule.smulSectionsHom`: for a graded module `M` over a sheaf of graded
-  algebras `B` on an arbitrary site, multiplication by a *global* homogeneous section of `B` of
-  degree `i`, as a morphism of sheaves of modules `Mₙ ⟶ Mₙ₊ᵢ`.
-* `DCAG.Cohomology.FormalFunctions.baseReesSection`: the global section of the degree-`k`
-  piece of the Rees algebra of `I · 𝒪_X` attached to an element of `Iᵏ`.
-* `DCAG.Cohomology.FormalFunctions.baseReesLift`: the same, as a morphism `𝒪_X ⟶ ℐᵏ`; the
-  section is its value at the unit section of `𝒪_X`.
-* `DCAG.Cohomology.FormalFunctions.submoduleCast`: transport along an equality of subsheaves
-  of a fixed `𝒪_X`-module, as a morphism.
+* `smulSectionsHom`: the morphism `Mₙ ⟶ Mₙ₊ᵢ` of a global section of degree `i`.
+* `baseReesSection`: the global section of `ℐᵏ` given by an element of `Iᵏ`.
 
 ## Main results
 
-* `DCAG.Cohomology.FormalFunctions.reesPieceAmbient_baseReesSection`: the image in `Γ(X, U)`
-  of `baseReesSection` is the restriction of the global function attached to `a`.
-* `DCAG.Cohomology.FormalFunctions.eval_baseReesSection_add`,
-  `eval_baseReesSection_smul`, `eval_baseReesSection_one` and
-  `reesPieceAmbient_reesMultiplication_baseReesSection`: `a ↦ baseReesSection a` is additive,
-  `A`-linear, unital and multiplicative.
+* `smulSectionsHom_reesGradedModule_coe`: the action on `⨁ₙ ℐⁿℱ`.
 
 ## References
 
-* [Stacks Project, Tag 0897](https://stacks.math.columbia.edu/tag/0897)
-* [Stacks Project, Tag 02O7](https://stacks.math.columbia.edu/tag/02O7)
-* [Stacks Project, Tag 02O8](https://stacks.math.columbia.edu/tag/02O8)
-* [Stacks Project, Tag 02OA](https://stacks.math.columbia.edu/tag/02OA)
-* [Stacks Project, Tag 01OG](https://stacks.math.columbia.edu/tag/01OG)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 02O8, 0897
 -/
 
 @[expose] public noncomputable section
@@ -74,8 +58,7 @@ def smulSectionsHom (M : SheafOfModules.GradedModule.{t', a', m'} B) (n i : ℤ)
           (M.smul_naturality n i f x (r.eval U)).symm }
     (fun U b x ↦ M.smul_smul_left n i U b x (r.eval U))⟩
 
-/-- Multiplication by a global homogeneous section, on sections: it is the action of `M`
-evaluated against the value of the section over the same object. -/
+/-- On sections, the morphism of a global section `r` is the multiplication by the values of `r`. -/
 @[simp]
 theorem smulSectionsHom_app (M : SheafOfModules.GradedModule.{t', a', m'} B) (n i : ℤ)
     (r : (B.piece i).val.sections) (U : Cᵒᵖ) (x : (M.piece n).val.obj U) :
@@ -91,8 +74,7 @@ attribute [local instance] AlgebraicGeometry.modulesLinear baseSectionsAlgebra
 
 variable {A : Type u} [CommRing A] (I : Ideal A) (X : Over (Spec (.of A)))
 
-/-- The global function attached to `a : A` restricts to the global function attached to
-`a`. -/
+/-- The functions on opens given by `a` are compatible with restriction. -/
 theorem res_baseRingToSections {U V : X.left.Opens} (h : V ≤ U) (a : A) :
     (X.left.presheaf.map (homOfLE h).op).hom
         (baseRingToSections A X (op U) a : Γ(X.left, U)) =
@@ -100,8 +82,7 @@ theorem res_baseRingToSections {U V : X.left.Opens} (h : V ≤ U) (a : A) :
   change (X.left.presheaf.map (homOfLE h).op).hom
       ((X.left.presheaf.map (homOfLE (le_top (a := U))).op).hom
         (((Scheme.ΓSpecIso (.of A)).inv ≫ X.hom.appTop).hom a)) = _
-  rw [← CommRingCat.comp_apply, ← Functor.map_comp, ← op_comp]
-  rfl
+  exact (ConcreteCategory.congr_hom (X.left.presheaf.map_comp _ _) _).symm
 
 /-- Over an affine open the function attached to `a ∈ Iᵏ` lies in the `k`-th power of the ideal
 that `I · 𝒪_X` cuts out there. -/
@@ -116,8 +97,20 @@ def baseUnitSection (a : A) (U : X.left.Opens) :
     (SheafOfModules.unit X.left.ringCatSheaf).val.obj (op U) :=
   baseRingToSections A X (op U) a
 
-/-- The function attached to `a ∈ Iᵏ` is killed by `𝒪_X ⟶ (ι_k)_* 𝒪_{V(Iᵏ𝒪_X)}`, i.e. it is a
-section of the degree-`k` piece of the Rees algebra of `I · 𝒪_X`. -/
+/-- Over an affine open, the function given by `a ∈ Iᵏ` maps to zero in the structure sheaf of the
+closed subscheme of `ℐᵏ`. -/
+private theorem subschemeι_app_baseRingToSections_eq_zero (k : ℕ) {a : A} (ha : a ∈ I ^ k)
+    (V : X.left.affineOpens) :
+    (((baseIdealSheaf A I X.hom) ^ k).subschemeι.app V.1).hom
+      (baseRingToSections A X (op V.1) a : Γ(X.left, V.1)) = 0 := by
+  have hmem : (baseRingToSections A X (op V.1) a : Γ(X.left, V.1)) ∈
+      ((baseIdealSheaf A I X.hom) ^ k).ideal V := by
+    rw [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply]
+    exact baseRingToSections_mem_pow I X k ha V
+  exact RingHom.mem_ker.mp ((((baseIdealSheaf A I X.hom) ^ k).ker_subschemeι_app V).ge hmem)
+
+/-- The function given by `a ∈ Iᵏ` maps to zero in the structure sheaf of the closed subscheme of
+`ℐᵏ`. -/
 theorem quotient_baseUnitSection_eq_zero (k : ℕ) {a : A} (ha : a ∈ I ^ k) (U : X.left.Opens) :
     ((SheafOfModules.unitToPushforwardObjUnit
         (((baseIdealSheaf A I X.hom) ^ k).subschemeι.toRingCatSheafHom)).val.app (op U)).hom
@@ -133,15 +126,8 @@ theorem quotient_baseUnitSection_eq_zero (k : ℕ) {a : A} (ha : a ∈ I ^ k) (U
   let V : X.left.affineOpens := ⟨V₀, hV₀⟩
   let h : V.1 ≤ U := hVU
   let f := (homOfLE h).op
-  have hmem : (baseRingToSections A X (op V.1) a : Γ(X.left, V.1)) ∈ J.ideal V := by
-    change (baseRingToSections A X (op V.1) a : Γ(X.left, V.1)) ∈
-      ((baseIdealSheaf A I X.hom) ^ k).ideal V
-    rw [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply]
-    exact baseRingToSections_mem_pow I X k ha V
-  have hqV : ((q.val.app (op V.1)).hom) (baseUnitSection X a V.1) = 0 := by
-    change (J.subschemeι.app V.1).hom
-      (baseRingToSections A X (op V.1) a : Γ(X.left, V.1)) = 0
-    exact RingHom.mem_ker.mp ((J.ker_subschemeι_app V).ge hmem)
+  have hqV : ((q.val.app (op V.1)).hom) (baseUnitSection X a V.1) = 0 :=
+    subschemeι_app_baseRingToSections_eq_zero I X k ha V
   refine ⟨V.1, h, hzV, ?_⟩
   change ConcreteCategory.hom (Q.val.map f)
       (((q.val.app (op U)).hom) (baseUnitSection X a U)) =
@@ -155,26 +141,24 @@ theorem quotient_baseUnitSection_eq_zero (k : ℕ) {a : A} (ha : a ∈ I ^ k) (U
         (ConcreteCategory.hom ((SheafOfModules.unit X.left.ringCatSheaf).val.map f)
           (baseUnitSection X a U)) :=
     (PresheafOfModules.naturality_apply q.val f _).symm
-  rw [hnat, hunit, hqV, map_zero]
-  rfl
+  rw [hnat, hunit, hqV]
+  exact (map_zero _).symm
 
 /-- `𝒪_X`, as an object of the category of `𝒪_X`-modules. -/
 abbrev unitModule : X.left.Modules := SheafOfModules.unit X.left.ringCatSheaf
 
-/-- The pushforward to `X` of the structure sheaf of the closed subscheme cut out by
-`Iᵏ · 𝒪_X`. -/
+/-- The direct image on `X` of the structure sheaf of the closed subscheme of `ℐᵏ`. -/
 abbrev baseSubschemeUnit (k : ℕ) : X.left.Modules :=
   (SheafOfModules.pushforward
       (((baseIdealSheaf A I X.hom) ^ k).subschemeι.toRingCatSheafHom)).obj
     (SheafOfModules.unit ((baseIdealSheaf A I X.hom) ^ k).subscheme.ringCatSheaf)
 
-/-- The quotient map `𝒪_X ⟶ 𝒪_{V(Iᵏ𝒪_X)}`, whose kernel is the degree-`k` piece of the Rees
-algebra of `I · 𝒪_X`. -/
+/-- The homomorphism `𝒪_X ⟶ 𝒪_X / ℐᵏ`, whose kernel is the piece of degree `k` of the Rees algebra.
+-/
 abbrev baseQuotientHom (k : ℕ) : unitModule X ⟶ baseSubschemeUnit I X k :=
   SheafOfModules.unitToPushforwardObjUnit _
 
-/-- Multiplication by `a ∈ Iᵏ` on `𝒪_X` followed by the quotient map to `𝒪_{V(Iᵏ𝒪_X)}` is
-zero. -/
+/-- The multiplication by `a ∈ Iᵏ` on `𝒪_X` composes to zero with `𝒪_X ⟶ 𝒪_X / ℐᵏ`. -/
 theorem baseSmul_comp_quotient_eq_zero (k : ℕ) {a : A} (ha : a ∈ I ^ k) :
     (a • 𝟙 (unitModule X)) ≫ baseQuotientHom I X k = 0 := by
   apply SheafOfModules.hom_ext
@@ -191,21 +175,19 @@ theorem baseSmul_comp_quotient_eq_zero (k : ℕ) {a : A} (ha : a ∈ I ^ k) :
       (DCAG.Blowup.ringSectionToGamma (baseRingToSections A X U a)) = 0 at h0
   rw [h0, zero_mul]
 
-/-- Multiplication by `a ∈ Iᵏ`, as a morphism from `𝒪_X` to the degree-`k` piece of the Rees
-algebra of `I · 𝒪_X`. -/
+/-- The multiplication by `a ∈ Iᵏ` as a homomorphism `𝒪_X ⟶ ℐᵏ`. -/
 def baseReesLift (k : ℕ) (a : A) (ha : a ∈ I ^ k) :
     unitModule X ⟶ DCAG.Blowup.idealPowerKernel (baseIdealSheaf A I X.hom) k :=
   kernel.lift (baseQuotientHom I X k) (a • 𝟙 (unitModule X))
     (baseSmul_comp_quotient_eq_zero I X k ha)
 
-/-- Followed by the inclusion of the degree-`k` piece into `𝒪_X`, the lift of multiplication by
-`a` is multiplication by `a`. -/
+/-- The homomorphism `𝒪_X ⟶ ℐᵏ` of `a`, followed by the inclusion in `𝒪_X`, is the multiplication by
+`a`. -/
 theorem baseReesLift_comp_ι (k : ℕ) (a : A) (ha : a ∈ I ^ k) :
     baseReesLift I X k a ha ≫ kernel.ι (baseQuotientHom I X k) = a • 𝟙 (unitModule X) :=
   kernel.lift_ι _ _ _
 
-/-- The global section of the degree-`k` piece of the Rees algebra of `I · 𝒪_X` attached to
-`a ∈ Iᵏ`. -/
+/-- The global section of `ℐᵏ` given by an element of `Iᵏ`. -/
 def baseReesSection (k : ℕ) (a : A) (ha : a ∈ I ^ k) :
     (DCAG.Blowup.reesPiece (baseIdealSheaf A I X.hom) (k : ℤ)).val.sections :=
   (DCAG.Blowup.reesPiece (baseIdealSheaf A I X.hom) (k : ℤ)).val.sectionsMk
@@ -215,8 +197,7 @@ def baseReesSection (k : ℕ) (a : A) (ha : a ∈ I ^ k) :
       (congrArg ((baseReesLift I X k a ha).val.app V)
         (PresheafOfModules.unit_map_one (R := X.left.ringCatSheaf.obj) f))))
 
-/-- The image in `Γ(X, U)` of the global section attached to `a ∈ Iᵏ` is the function attached
-to `a`. -/
+/-- The global section of `ℐᵏ` given by `a` is, as a function, `a`. -/
 theorem reesPieceAmbient_baseReesSection (k : ℕ) (a : A) (ha : a ∈ I ^ k) (U : X.left.Opens) :
     DCAG.Blowup.reesPieceAmbient (baseIdealSheaf A I X.hom) (k : ℤ) U
         ((baseReesSection I X k a ha).eval (op U)) =
@@ -231,8 +212,7 @@ theorem reesPieceAmbient_baseReesSection (k : ℕ) (a : A) (ha : a ∈ I ^ k) (U
   change _ * (1 : Γ(X.left, U)) = _
   rw [mul_one]
 
-/-- Sections of the degree-`k` piece of the Rees algebra are determined by their images in
-`Γ(X, U)`. -/
+/-- A section of `ℐᵏ` is determined by its image in the functions on `X`. -/
 private theorem eq_of_reesPieceAmbient_eq {k : ℕ} {U : X.left.Opens}
     {x y : (DCAG.Blowup.reesPiece (baseIdealSheaf A I X.hom) (k : ℤ)).val.obj (op U)}
     (h : DCAG.Blowup.reesPieceAmbient (baseIdealSheaf A I X.hom) (k : ℤ) U x =
@@ -240,7 +220,7 @@ private theorem eq_of_reesPieceAmbient_eq {k : ℕ} {U : X.left.Opens}
   DCAG.Blowup.reesPieceAmbient_injective (baseIdealSheaf A I X.hom) (k : ℤ)
     (Int.natCast_nonneg k) U h
 
-/-- The global section attached to `a ∈ Iᵏ` is additive in `a`. -/
+/-- The global section of `ℐᵏ` is additive in `a`. -/
 theorem eval_baseReesSection_add (k : ℕ) {a b : A} (ha : a ∈ I ^ k) (hb : b ∈ I ^ k)
     (U : X.left.Opens) :
     (baseReesSection I X k (a + b) (Ideal.add_mem _ ha hb)).eval (op U) =
@@ -250,8 +230,7 @@ theorem eval_baseReesSection_add (k : ℕ) {a b : A} (ha : a ∈ I ^ k) (hb : b 
     reesPieceAmbient_baseReesSection, reesPieceAmbient_baseReesSection]
   exact congrArg DCAG.Blowup.ringSectionToGamma (map_add (baseRingToSections A X (op U)) a b)
 
-/-- The global sections attached to elements of `Iᵏ` and `Iˡ` multiply to the one attached to
-their product, read on ambient sections. -/
+/-- The product of the global sections given by `a ∈ Iᵏ` and `b ∈ Iˡ` is, as a function, `a b`. -/
 theorem reesPieceAmbient_reesMultiplication_baseReesSection (k l : ℕ) {a b : A} (ha : a ∈ I ^ k)
     (hb : b ∈ I ^ l) (U : X.left.Opens) :
     DCAG.Blowup.reesPieceAmbient (baseIdealSheaf A I X.hom) ((k : ℤ) + (l : ℤ)) U
@@ -264,7 +243,7 @@ theorem reesPieceAmbient_reesMultiplication_baseReesSection (k l : ℕ) {a b : A
   exact (congrArg DCAG.Blowup.ringSectionToGamma
     (map_mul (baseRingToSections A X (op U)) a b)).symm
 
-/-- The global section attached to `1 ∈ I⁰` is the unit of the Rees algebra. -/
+/-- The global section given by `1` is the unit of the Rees algebra. -/
 theorem eval_baseReesSection_one (U : X.left.Opens) :
     (baseReesSection I X 0 1 (by rw [pow_zero, Ideal.one_eq_top]; exact Submodule.mem_top)).eval
         (op U) =
@@ -279,16 +258,14 @@ section Bridge
 
 variable (F : X.left.Modules)
 
-/-- `idealPowerSmul`, read on ambient sections of `ℱ`: it multiplies a section by the function
-attached to `a`. -/
+/-- On sections of `ℱ`, the morphism `ℐⁿℱ ⟶ ℐᵐℱ` of `a` is the multiplication by `a`. -/
 theorem idealPowerSmul_coe {k n m : ℕ} (hm : m ≤ k + n) (a : A) (ha : a ∈ I ^ k)
     (U : (Opens X.left)ᵒᵖ) (x : (idealPowerMod I X F n).val.obj U) :
     (((idealPowerSmul I X F hm a ha).val.app U) x).1 =
       baseRingToSections A X U a • (x.1 : F.val.obj U) :=
   apply_congr X (idealPowerSmul_comp_ι I X F hm a ha) U x
 
-/-- The action of `a ∈ Iᵏ` on the graded module `⨁ₙ ℐⁿℱ`, read on ambient sections of `ℱ`: it
-multiplies a section by the function attached to `a`, exactly as `idealPowerSmul` does. -/
+/-- The action of `a ∈ Iᵏ` on `⨁ₙ ℐⁿℱ` is the multiplication by `a` on sections of `ℱ`. -/
 theorem smulSectionsHom_reesGradedModule_coe (k n : ℕ) (a : A) (ha : a ∈ I ^ k)
     (U : (Opens X.left)ᵒᵖ)
     (x : ((DCAG.Blowup.reesGradedModule (baseIdealSheaf A I X.hom) F).piece (n : ℤ)).val.obj U) :
@@ -304,18 +281,18 @@ theorem smulSectionsHom_reesGradedModule_coe (k n : ℕ) (a : A) (ha : a ∈ I ^
   rw [h, reesPieceAmbient_baseReesSection]
   rfl
 
-/-- The degree-`n` piece of `⨁ₙ ℐⁿℱ` is the `n`-th member of the ideal-power filtration of
-`ℱ`. -/
+/-- The piece of degree `n` of `⨁ₙ ℐⁿℱ` is the `n`th term of the filtration of `ℱ` by powers of `ℐ`.
+-/
 theorem reesMultiple_natCast_eq_idealPowerSub (n : ℕ) :
     DCAG.Blowup.reesMultiple (baseIdealSheaf A I X.hom) (n : ℤ) F = idealPowerSub I X F n :=
   DCAG.Blowup.reesMultiple_eq_idealPowerMultiple (baseIdealSheaf A I X.hom) F n
 
-/-- Transport along an equality of subsheaves of `F`, as a morphism of `𝒪_X`-modules. -/
+/-- The isomorphism between two equal submodules. -/
 def submoduleCast {P Q : F.Submodule} (e : P = Q) :
     (P.toSheafOfModules : X.left.Modules) ⟶ (Q.toSheafOfModules : X.left.Modules) :=
   eqToHom (congrArg (fun N : F.Submodule ↦ (N.toSheafOfModules : X.left.Modules)) e)
 
-/-- Transport along an equality of subsheaves does not change an ambient section of `ℱ`. -/
+/-- The isomorphism between two equal submodules is the identity on sections. -/
 @[simp]
 theorem submoduleCast_coe {P Q : F.Submodule} (e : P = Q) (U : (Opens X.left)ᵒᵖ)
     (y : (P.toSheafOfModules).val.obj U) :
@@ -326,5 +303,3 @@ theorem submoduleCast_coe {P Q : F.Submodule} (e : P = Q) (U : (Opens X.left)ᵒ
 end Bridge
 
 end DCAG.Cohomology.FormalFunctions
-
-end

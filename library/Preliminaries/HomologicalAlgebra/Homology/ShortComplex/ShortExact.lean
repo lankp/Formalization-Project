@@ -2,55 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/Algebra/Homology/ShortComplex/ShortExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-public import Mathlib.Algebra.Homology.ShortComplex.Exact
 import Preliminaries.Tags.StacksAttribute
 
-/-! # Short exact sequences
+/-!
+# Short exact sequences
 
-Stacks 010E defines, among other notions, the short exact sequences `0 → X₁ → X₂ → X₃ → 0`,
-and Stacks 010J calls such a sequence an extension of `X₃` by `X₁`; this file records both tags
-on Mathlib's `CategoryTheory.ShortComplex.ShortExact`.
+## Main results
 
-A monomorphism followed by its cokernel is a short exact sequence
-(`CategoryTheory.ShortComplex.shortExact_mk_cokernel_π`), and so is an epimorphism preceded by
-its kernel (`CategoryTheory.ShortComplex.shortExact_mk_kernel_ι`).
+* `CategoryTheory.ShortComplex.shortExact_mk_cokernel_π`: a monomorphism and its cokernel are a
+  short exact sequence.
+* `CategoryTheory.ShortComplex.shortExact_mk_kernel_ι`: an epimorphism and its kernel are a short
+  exact sequence.
 
-In a preadditive balanced category, a short exact sequence is determined up to isomorphism by
-its second arrow: `CategoryTheory.ShortComplex.ShortExact.isoMk` constructs an isomorphism of
-short exact sequences from isomorphisms between the middle terms and between the last terms that
-commute with the second arrows, inducing the first component on the kernels. It is the case of
-short exact sequences of `CategoryTheory.ShortComplex.Exact.isoMk₁` in
-`StacksCore.Algebra.Homology.ShortComplex.Exact`.
+## References
+
+* [Stacks Project, Tag 010E](https://stacks.math.columbia.edu/tag/010E)
+* [Stacks Project, Tag 010J](https://stacks.math.columbia.edu/tag/010J)
 -/
+
+@[expose] public section
 
 add_to_stacks 010E CategoryTheory.ShortComplex.ShortExact
 add_to_stacks 010J CategoryTheory.ShortComplex.ShortExact
-
-@[expose] public section
 
 namespace CategoryTheory.ShortComplex
 
 open Limits
 
-section
-
 variable {C : Type*} [Category* C] [Preadditive C] [CategoryWithHomology C]
 
-/-- A monomorphism followed by its cokernel is a short exact sequence. -/
+/-- A monomorphism and its cokernel are a short exact sequence. -/
 lemma shortExact_mk_cokernel_π {Y W : C} (m : Y ⟶ W) [Mono m] [HasCokernel m] :
     (ShortComplex.mk m (cokernel.π m) (cokernel.condition m)).ShortExact where
   exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel m)
 
-/-- An epimorphism preceded by its kernel is a short exact sequence. -/
+/-- An epimorphism and its kernel are a short exact sequence. -/
 lemma shortExact_mk_kernel_ι {W Z : C} (e : W ⟶ Z) [Epi e] [HasKernel e] :
     (ShortComplex.mk (kernel.ι e) e (kernel.condition e)).ShortExact where
   exact := ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel e)
-
-end
 
 end CategoryTheory.ShortComplex

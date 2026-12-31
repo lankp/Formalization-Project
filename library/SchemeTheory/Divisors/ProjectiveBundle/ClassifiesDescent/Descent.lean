@@ -2,35 +2,62 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveBundle/ClassifiesDescent/Descent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.Ample.StructureSheaf
-public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
-public import SchemeTheory.ConstructionsOfSchemes.ChartCocycleRigidity.DegreeSection
-public import SchemeTheory.ChowHomologyAndChernClasses.GenuineChern.PullbackExt
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
+public import Preliminaries.SheavesOfModules.ProjectiveBundleConormal.CanonicalMap
 public import SchemeTheory.ChowHomologyAndChernClasses.GenuineChern.TwistPullback
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjUniversal
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOneRepresents
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ModuleHomGlue.PullbackCover
-public import SchemeTheory.Divisors.ProjectiveBundle.GlobalSection
-public import SchemeTheory.Divisors.ProjectiveBundleConormal.PullbackTautologicalSection
-public import SchemeTheory.Divisors.ProjectiveBundle.LocalChartPinning
-public import SchemeTheory.Divisors.ProjectiveBundle.Sections
+public import SchemeTheory.ConstructionsOfSchemes.ProjInclusionDegreeSection.Basic
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.DegreeOneProductsGlue
 public import SchemeTheory.ConstructionsOfSchemes.SymGenDegreeOne.Basic
 public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackRatio.ChartHom
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ProjectiveBundle.GlobalSection
+public import SchemeTheory.Divisors.ProjectiveBundle.LocalChartPinning
+public import SchemeTheory.Divisors.ProjectiveBundleConormal.PullbackTautologicalSection
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
 
 /-!
-# The classifying isomorphism descends from an open cover, and the local object comparison
+# Classification of invertible quotients is local on the base
 
-* `DCAG.Divisors.exists_iso_of_pullback_cover`: the descent of a comparison isomorphism.
-* `DCAG.RelativeProj.TautologicalDatum.exists_classifies_of_pullback_cover`: `exists_classifies`
-  reduced to the local classifying data.
-* The object half of the local classifying datum, the pulled-back tautological map on sections,
-  and the trivialisation of the inverse image carrying `q` to the trivialised quotient.
+An isomorphism between two quotients of a module descends from an open cover, so a section of a
+projective bundle classifies an invertible quotient if it does so locally on the base. The
+tautological quotient map is computed on sections, and so are the comparisons of the pullbacks
+involved.
+
+## Main definitions
+
+* `DCAG.RelativeProj.restrictChartFactorisationTwistIso`,
+  `DCAG.RelativeProj.restrictChartFactorisationPullbackTwistIso`: the twisting sheaf of the
+  projective bundle pulled back along a section and restricted to an affine open.
+* `DCAG.RelativeProj.globalSectionPullbackTwistIsoOnCover`: the case of the section given by an
+  invertible quotient.
+
+## Main results
+
+* `DCAG.Divisors.exists_iso_of_pullback_cover`: descent of an isomorphism of quotients.
+* `DCAG.RelativeProj.TautologicalDatum.exists_classifies_of_pullback_cover`: classification is
+  checked on an open cover.
+* `DCAG.RelativeProj.TautologicalDatum.pullbackQuotientMap_val_app`: the quotient map given by a
+  section of the bundle, on sections.
+* `DCAG.RelativeProj.pullback_map_comp_pullbackIsoUnitOfOverIsoUnit_hom_unitSection`: the
+  restriction of a quotient map to an open on which its target is trivial.
+
+## References
+
+* [Stacks Project, Tag 0B3V](https://stacks.math.columbia.edu/tag/0B3V)
 -/
 
 @[expose] public noncomputable section
@@ -44,13 +71,8 @@ namespace DCAG.Divisors
 
 variable {X : Scheme.{u}} {E M N : X.Modules}
 
-/-- **A comparison isomorphism carrying one quotient map to another descends along an open
-cover.** Let `p : E ⟶ M` be an epimorphism and `q : E ⟶ N` any morphism. If over every member
-of an open cover of `X` there is an isomorphism of the inverse images of `M` and `N` carrying
-the inverse image of `p` to that of `q`, then there is one over `X`.
-
-No agreement on intersections is assumed: over each open the equation `p ≫ α = q` determines
-`α`, because the inverse image of `p` is again an epimorphism. -/
+/-- Let `p : E ⟶ M` be an epimorphism and `q : E ⟶ N` a morphism. If `M` and `N` are isomorphic over
+each open of a cover, compatibly with `p` and `q`, then they are so over `X`. -/
 public theorem exists_iso_of_pullback_cover {ι : Type u} (V : ι → X.Opens)
     (hV : ∀ x : X, ∃ i, x ∈ V i) (p : E ⟶ M) (q : E ⟶ N) [Epi p]
     (h : ∀ i : ι, ∃ α : (Scheme.Modules.pullback (V i).ι).obj M ≅
@@ -62,8 +84,8 @@ public theorem exists_iso_of_pullback_cover {ι : Type u} (V : ι → X.Opens)
   have key : ∀ (i : ι) (W : X.Opens) (hW : W ≤ V i),
       (Scheme.Modules.pullback W.ι).map p ≫ pullbackRestrictLocal W hW (α i).hom =
         (Scheme.Modules.pullback W.ι).map q :=
-    fun i W hW =>
-      ((congrArg (fun z => z ≫ pullbackRestrictLocal W hW (α i).hom)
+    fun i W hW ↦
+      ((congrArg (fun z ↦ z ≫ pullbackRestrictLocal W hW (α i).hom)
             (pullbackRestrictLocal_pullback_map p hW).symm).trans
           ((pullbackRestrictLocal_comp hW ((Scheme.Modules.pullback (V i).ι).map p)
               (α i).hom).symm.trans
@@ -78,11 +100,11 @@ public theorem exists_iso_of_pullback_cover {ι : Type u} (V : ι → X.Opens)
     have : Epi ((Scheme.Modules.pullback W.ι).map p) := inferInstance
     exact (cancel_epi ((Scheme.Modules.pullback W.ι).map p)).mp
       ((key i W hi).trans (key j W hj).symm)
-  refine ⟨glueIsoOfCover V hV (fun i => (α i).hom) hagree,
-    hom_ext_of_pullbackCover V hV fun i => ?_⟩
+  refine ⟨glueIsoOfCover V hV (fun i ↦ (α i).hom) hagree,
+    hom_ext_of_pullbackCover V hV fun i ↦ ?_⟩
   refine Eq.trans (Functor.map_comp _ p _) ?_
-  refine Eq.trans (congrArg (fun z => (Scheme.Modules.pullback (V i).ι).map p ≫ z) ?_) (hα i)
-  exact pullback_map_glueOfCover V hV (fun i => (α i).hom) hagree i
+  refine Eq.trans (congrArg (fun z ↦ (Scheme.Modules.pullback (V i).ι).map p ≫ z) ?_) (hα i)
+  exact pullback_map_glueOfCover V hV (fun i ↦ (α i).hom) hagree i
 
 end DCAG.Divisors
 
@@ -92,10 +114,8 @@ open DCAG.Divisors
 
 variable {X : Scheme.{u}} {F : X.Modules} [F.IsQuasicoherent]
 
-/-- **A section of `π : 𝐏(ℰ) ⟶ X` classifies an invertible quotient as soon as it does so
-locally on the base.** The comparison isomorphism of
-`DCAG.RelativeProj.TautologicalDatum.Classifies` descends along any open cover of `X`, the
-pulled-back tautological map being an epimorphism. -/
+/-- A section of the projective bundle classifies an invertible quotient if it does so over each
+open of a cover. -/
 public theorem TautologicalDatum.classifies_of_pullback_cover (D : TautologicalDatum X F)
     (σ : X ⟶ projectiveBundle X F) (hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X)
     (Q : InvertibleQuotient X F) {ι : Type u} (V : ι → X.Opens)
@@ -110,19 +130,11 @@ public theorem TautologicalDatum.classifies_of_pullback_cover (D : TautologicalD
     (exists_iso_of_pullback_cover V hV (D.pullbackQuotientMap σ hσ) Q.q h)
 
 variable {L : X.Modules}
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
+  [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
 
-/-- **The glued section of `DCAG.RelativeProj.globalSection` classifies the quotient it was
-built from as soon as it does so locally on the base.** The section and the fact that it is a
-section are already established; what this statement asks for is only that the quotient it pulls
-back agree
-with the given one over the members of some open cover of `X`.
-
-This is the exact shape in which the remaining work on [Stacks, Tag 0B3V]'s bijection is owed;
-see this file's `Not done here`. -/
+/-- The section `globalSection q` classifies `q` if it does so over each open of a cover. -/
 public theorem TautologicalDatum.classifies_globalSection_of_pullback_cover
     (D : TautologicalDatum X F) (q : F ⟶ L) [hq : Epi q]
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
     {ι : Type u} (V : ι → X.Opens) (hV : ∀ x : X, ∃ i, x ∈ V i)
     (h : ∀ i : ι, ∃ α : (Scheme.Modules.pullback (V i).ι).obj
             ((Scheme.Modules.pullback (globalSection q)).obj D.twist) ≅
@@ -132,15 +144,14 @@ public theorem TautologicalDatum.classifies_globalSection_of_pullback_cover
                 (globalSection_comp_projectiveBundleToBase q)) ≫ α.hom =
           (Scheme.Modules.pullback (V i).ι).map q) :
     D.Classifies (globalSection q) (globalSection_comp_projectiveBundleToBase q)
-      ⟨L, hL, q, hq⟩ :=
-  D.classifies_of_pullback_cover _ _ ⟨L, hL, q, hq⟩ V hV h
+      ⟨L, ‹DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L›,
+        q, hq⟩ :=
+  D.classifies_of_pullback_cover _ _ _ V hV h
 
-/-- **`exists_classifies` for one invertible quotient, reduced to the local classifying data.**
-The field `DCAG.RelativeProj.TautologicalDatum.IsUniversal.exists_classifies` is this statement
-quantified over the quotients, so with the local data in hand the field is discharged. -/
+/-- If `globalSection q` classifies `q` over each open of a cover, then some section classifies `q`.
+-/
 public theorem TautologicalDatum.exists_classifies_of_pullback_cover
     (D : TautologicalDatum X F) (q : F ⟶ L) [hq : Epi q]
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
     {ι : Type u} (V : ι → X.Opens) (hV : ∀ x : X, ∃ i, x ∈ V i)
     (h : ∀ i : ι, ∃ α : (Scheme.Modules.pullback (V i).ι).obj
             ((Scheme.Modules.pullback (globalSection q)).obj D.twist) ≅
@@ -151,11 +162,13 @@ public theorem TautologicalDatum.exists_classifies_of_pullback_cover
           (Scheme.Modules.pullback (V i).ι).map q) :
     ∃ σ : X ⟶ projectiveBundle X F,
       ∃ hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X,
-        D.Classifies σ hσ ⟨L, hL, q, hq⟩ :=
+        D.Classifies σ hσ
+          ⟨L, ‹DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L›,
+            q, hq⟩ :=
   ⟨globalSection q, globalSection_comp_projectiveBundleToBase q,
-    D.classifies_globalSection_of_pullback_cover q hL V hV h⟩
+    D.classifies_globalSection_of_pullback_cover q V hV h⟩
 
-/-! ### The object half of the local classifying datum -/
+/-! ### The pullback of the twisting sheaf over an affine open -/
 
 section CoverTwist
 
@@ -167,29 +180,9 @@ open DCAG.SymGraded
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
   DCAG.SheafOfModules.TensorSheafification.structureSheaf
 
-/-- **The object the local classifying datum of `exists_classifies_of_pullback_cover` compares,
-read on the pinned frame — for an arbitrary section `σ` of `π` whose restriction to `V` has a
-chart factorisation.**
-
-Over an affine open `V` of `X` the inverse image along `V ⟶ X` of the module that `σ` pulls back
-from `𝒪_{𝐏(ℰ)}(1)` is — by an explicit isomorphism — the module
-`DCAG.AlgebraicGeometry.MorphismsIntoProj.pullbackTwist` on which the pulled-back degree-one
-section of a frame is a basis
-(`DCAG.AlgebraicGeometry.ProjTwistPinnedChart.bijective_smul_pullbackDegreeSection`) and on
-which the pinning match
-`DCAG.RelativeProj.resT_pullbackDegreeSection_localChartMap` holds.
-
-It is the composite of the splitting of the pullback along `V.ι ≫ σ`, the restriction
-`V.ι ≫ σ = τ`, and `DCAG.RelativeProj.chartFactorisationPullbackTwistIso` at the pair
-`(τ, h)`. For the glued section `DCAG.RelativeProj.globalSection q` the restriction is
-`DCAG.RelativeProj.ι_comp_globalSection_eq_localSection` and `h` is
-`DCAG.RelativeProj.localChartMap`, which is `globalSectionPullbackTwistIsoOnCover` below; for an
-arbitrary section `τ` is `V.ι ≫ σ` itself and `h` comes from
-`DCAG.AlgebraicGeometry.RelativeProj.chartHomEquivOver`.
-
-This is the **object** half of the datum that
-`DCAG.RelativeProj.TautologicalDatum.exists_classifies_of_pullback_cover` consumes; the half
-still owed is that the comparison *carries the pulled-back tautological map to `q`*. -/
+/-- Let the restriction of a section `σ` to an affine open `V` factor through the chart as `h : V ⟶
+Proj Γ(V, Sym F)`. The restriction to `V` of the pullback of the twisting sheaf along `σ` is the
+pullback of `𝒪(1)` along `h`. -/
 public def restrictChartFactorisationTwistIso (V : X.Opens) (hV : IsAffineOpen V)
     (σ : X ⟶ projectiveBundle X F) (τ : V.toScheme ⟶ projectiveBundle X F)
     (hcs : V.ι ≫ σ = τ)
@@ -206,11 +199,8 @@ public def restrictChartFactorisationTwistIso (V : X.Opens) (hV : IsAffineOpen V
     (Scheme.Modules.pullbackCongr hcs).app _ ≪≫
     chartFactorisationTwistIso V hV τ h hgh
 
-/-- **The object comparison over an affine open, read on the open `U_1` where the twist is
-invertible.** This is `restrictChartFactorisationTwistIso` followed by the transport along
-`DCAG.AlgebraicGeometry.ProjTwistPinnedChart.toProj_chartFactor`, so it is the shape the
-pinning match lives on; the raw version above is the one that needs no standard-open
-hypothesis `hg`, and it is what produces that hypothesis. -/
+/-- The isomorphism `restrictChartFactorisationTwistIso` with values in the pullback along the
+factorization of `h` through the basic open of `m₀`. -/
 public def restrictChartFactorisationPullbackTwistIso (V : X.Opens) (hV : IsAffineOpen V)
     (σ : X ⟶ projectiveBundle X F) (τ : V.toScheme ⟶ projectiveBundle X F)
     (hcs : V.ι ≫ σ = τ)
@@ -228,9 +218,8 @@ public def restrictChartFactorisationPullbackTwistIso (V : X.Opens) (hV : IsAffi
     (Scheme.Modules.pullbackCongr hcs).app _ ≪≫
     chartFactorisationPullbackTwistIso V hV τ h hgh hg
 
-/-- **The object half of the local classifying datum of the glued section**, which is
-`restrictChartFactorisationPullbackTwistIso` at `σ = DCAG.RelativeProj.globalSection q` and the
-restriction `DCAG.RelativeProj.ι_comp_globalSection_eq_localSection`. -/
+/-- The isomorphism `restrictChartFactorisationPullbackTwistIso` for the section `globalSection q`
+and an affine open on which `L` is trivial. -/
 public def globalSectionPullbackTwistIsoOnCover (q : F ⟶ L) [Epi q] (V : TrivAffineOpens L)
     (e : L.over V.1.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over V.1.1))
     (hq : Function.Surjective (q.val.app (op V.1.1))) {m₀ : Γ(F, V.1.1)}
@@ -248,29 +237,21 @@ public def globalSectionPullbackTwistIsoOnCover (q : F ⟶ L) [Epi q] (V : TrivA
 
 end CoverTwist
 
-/-! ### The pulled-back tautological map, on sections -/
+/-! ### The tautological quotient map on sections -/
 
 section OnSections
 
 open Opposite
 open DCAG.SymGraded
 
-/-- **A section of `p` collapses the preimage of an open to that open.** `σ ⁻¹ᵁ (p ⁻¹ᵁ W)` is
-`(σ ≫ p) ⁻¹ᵁ W` definitionally and `(𝟙 X) ⁻¹ᵁ W` is `W` definitionally, so the whole content is
-`σ ≫ p = 𝟙 X`; the equation itself is *not* definitional, and it is what every statement below
-needs in order to read a section over `σ ⁻¹ᵁ (p ⁻¹ᵁ W)` as a section over `W`. -/
+/-- If `σ` is a section of `p`, then `W` is the inverse image under `σ` of its inverse image under
+`p`. -/
 public theorem preimage_preimage_of_comp_eq_id {S P : Scheme.{u}} (p : P ⟶ S) (σ : S ⟶ P)
     (hσ : σ ≫ p = 𝟙 S) (W : S.Opens) : σ ⁻¹ᵁ (p ⁻¹ᵁ W) = W :=
-  congrArg (fun k : S ⟶ S => k ⁻¹ᵁ W) hσ
+  congrArg (fun k : S ⟶ S ↦ k ⁻¹ᵁ W) hσ
 
-/-- **The inverse of the identity comparison, on a section.** It is the pullback of the section
-along `𝟙 S` to the open it already lives on.
-
-This is `CategoryTheory.unit_conjugateEquiv` at
-`AlgebraicGeometry.Scheme.Modules.conjugateEquiv_pullbackId_hom`, which identifies the `hom` of
-the comparison with the inverse of the adjunction unit, together with the observation that the
-restriction `AlgebraicGeometry.Scheme.Modules.pullbackSection` interposes is along the identity
-of `(𝟙 S) ⁻¹ᵁ W = W`. -/
+/-- The isomorphism of a module with its pullback along the identity maps a section to its pullback.
+-/
 public theorem pullbackSection_pullbackId_inv {S : Scheme.{u}} (M : S.Modules) (W : S.Opens)
     (m : Γ(M, W)) :
     ((Scheme.Modules.pullbackId S).inv.app M).val.app (op W) m
@@ -278,7 +259,7 @@ public theorem pullbackSection_pullbackId_inv {S : Scheme.{u}} (M : S.Modules) (
   have hop : (homOfLE (le_rfl : W ≤ (𝟙 S) ⁻¹ᵁ W)).op = 𝟙 (op W) := Subsingleton.elim _ _
   have hsec : Scheme.Modules.pullbackSection (𝟙 S) M W W le_rfl m
       = ((Scheme.Modules.pullbackPushforwardAdjunction (𝟙 S)).unit.app M).val.app (op W) m := by
-    refine Eq.trans (congrArg (fun k => ((Scheme.Modules.pullback (𝟙 S)).obj M).val.map k
+    refine Eq.trans (congrArg (fun k ↦ ((Scheme.Modules.pullback (𝟙 S)).obj M).val.map k
         (((Scheme.Modules.pullbackPushforwardAdjunction (𝟙 S)).unit.app M).val.app (op W) m))
       hop) ?_
     exact PresheafOfModules.map_id_apply _ _ _
@@ -289,17 +270,18 @@ public theorem pullbackSection_pullbackId_inv {S : Scheme.{u}} (M : S.Modules) (
       (Scheme.Modules.pullbackPushforwardAdjunction (𝟙 S))
       (Scheme.Modules.pullbackId S).hom M
     rw [Scheme.Modules.conjugateEquiv_pullbackId_hom] at h
-    exact (congrArg (fun t => t.val.app (op W) m) h).symm
-  refine Eq.trans (congrArg (fun z => ((Scheme.Modules.pullbackId S).inv.app M).val.app (op W) z)
-    ((congrArg (fun z => ((Scheme.Modules.pullbackId S).hom.app M).val.app (op W) z)
+    exact (congrArg (fun t ↦ t.val.app (op W) m) h).symm
+  refine Eq.trans (congrArg (fun z ↦ ((Scheme.Modules.pullbackId S).inv.app M).val.app (op W) z)
+    ((congrArg (fun z ↦ ((Scheme.Modules.pullbackId S).hom.app M).val.app (op W) z)
       hsec).trans hunit).symm) ?_
   exact congrArg (fun k : (Scheme.Modules.pullback (𝟙 S)).obj M ⟶
-        (Scheme.Modules.pullback (𝟙 S)).obj M =>
+        (Scheme.Modules.pullback (𝟙 S)).obj M ↦
       k.val.app (op W) (Scheme.Modules.pullbackSection (𝟙 S) M W W le_rfl m))
     ((Scheme.Modules.pullbackId S).hom_inv_id_app M)
 
-/-- Splitting a section pulled back along a composite, via the inverse comparison. -/
-private theorem pullbackComp_inv_pullbackSection_aux {Y Z W : Scheme.{u}} (f : Y ⟶ Z) (g : Z ⟶ W)
+/-- The isomorphism of the pullback along `f ≫ g` with the iterated pullback maps the pullback of a
+section to its iterated pullback. -/
+public theorem pullbackComp_inv_pullbackSection {Y Z W : Scheme.{u}} (f : Y ⟶ Z) (g : Z ⟶ W)
     (M : W.Modules) (U : W.Opens) (T : Z.Opens) (V : Y.Opens) (hg : T ≤ g ⁻¹ᵁ U)
     (hf : V ≤ f ⁻¹ᵁ T) (h : V ≤ (f ≫ g) ⁻¹ᵁ U) (a : Γ(M, U)) :
     ((Scheme.Modules.pullbackComp f g).inv.app M).val.app (op V)
@@ -307,27 +289,19 @@ private theorem pullbackComp_inv_pullbackSection_aux {Y Z W : Scheme.{u}} (f : Y
       = Scheme.Modules.pullbackSection f ((Scheme.Modules.pullback g).obj M) T V hf
           (Scheme.Modules.pullbackSection g M U T hg a) :=
   (congrArg
-      (fun z : Γ((Scheme.Modules.pullback (f ≫ g)).obj M, V) =>
+      (fun z : Γ((Scheme.Modules.pullback (f ≫ g)).obj M, V) ↦
         ((Scheme.Modules.pullbackComp f g).inv.app M).val.app (op V) z)
       (Scheme.Modules.pullbackSection_comp f g M U T V hg hf h a)).symm.trans
     (congrArg
       (fun φ : (Scheme.Modules.pullback f).obj ((Scheme.Modules.pullback g).obj M) ⟶
-          (Scheme.Modules.pullback f).obj ((Scheme.Modules.pullback g).obj M) =>
+          (Scheme.Modules.pullback f).obj ((Scheme.Modules.pullback g).obj M) ↦
         φ.val.app (op V)
           (Scheme.Modules.pullbackSection f ((Scheme.Modules.pullback g).obj M) T V hf
             (Scheme.Modules.pullbackSection g M U T hg a)))
       ((Scheme.Modules.pullbackComp f g).hom_inv_id_app M))
 
-/-- **A factorisation `g ≫ p = q` carried across the two comparisons it induces and then along a
-morphism out of `p^*M`, on a section.** The composite
-`pullbackCongr`-`pullbackComp`-`pullback g`-of-`t` sends the pullback of `m` along `q` to the
-pullback along `g` of the value of `t` at the pullback of `m` along `p`.
-
-This is the shape `DCAG.RelativeProj.tautologicalDatumUniv` is literally in, so that statement
-is an instance of this one with nothing to re-associate. The two comparisons are cancelled
-forwards against `AlgebraicGeometry.Scheme.Modules.pullbackSection_congr` and
-`AlgebraicGeometry.Scheme.Modules.pullbackSection_comp`, and the last leg is
-`AlgebraicGeometry.Scheme.Modules.pullbackSection_naturality`. -/
+/-- Let `g ≫ p = q` and `t : p^*M ⟶ N`. The morphism `q^*M ≅ g^*p^*M ⟶ g^*N` maps the pullback of a
+section `m` to the pullback along `g` of the image under `t` of the pullback of `m` along `p`. -/
 public theorem pullbackSection_pullbackCongrComp_inv_map {S T P : Scheme.{u}} (g : T ⟶ P)
     (p : P ⟶ S) (q : T ⟶ S) (hgp : g ≫ p = q) {M : S.Modules} {N : P.Modules}
     (t : (Scheme.Modules.pullback p).obj M ⟶ N) (U : S.Opens) (V : T.Opens)
@@ -344,23 +318,18 @@ public theorem pullbackSection_pullbackCongrComp_inv_map {S T P : Scheme.{u}} (g
         = Scheme.Modules.pullbackSection (g ≫ p) M U V hg m := by
     subst hgp
     rfl
-  have hcomp := pullbackComp_inv_pullbackSection_aux g p M U (p ⁻¹ᵁ U) V le_rfl hg hg m
+  have hcomp := pullbackComp_inv_pullbackSection g p M U (p ⁻¹ᵁ U) V le_rfl hg hg m
   refine Eq.trans (SheafOfModules.comp_val_app_apply _ _ (op V) _) ?_
-  refine Eq.trans (congrArg (fun z => ((Scheme.Modules.pullbackComp g p).inv.app M ≫
+  refine Eq.trans (congrArg (fun z ↦ ((Scheme.Modules.pullbackComp g p).inv.app M ≫
       (Scheme.Modules.pullback g).map t).val.app (op V) z) hcongr) ?_
   refine Eq.trans (SheafOfModules.comp_val_app_apply _ _ (op V) _) ?_
   refine Eq.trans (congrArg
-    (fun z => ((Scheme.Modules.pullback g).map t).val.app (op V) z) hcomp) ?_
+    (fun z ↦ ((Scheme.Modules.pullback g).map t).val.app (op V) z) hcomp) ?_
   exact Scheme.Modules.pullbackSection_naturality g t (p ⁻¹ᵁ U) V hg
     (Scheme.Modules.pullbackSection p M U (p ⁻¹ᵁ U) le_rfl m)
 
-/-- **The three structural comparisons supplied by a section `σ ≫ p = 𝟙 S`, followed by a
-morphism out of `p^*M`, on a section.** At `m : Γ(M, W)` the composite is the pullback along `σ`
-of the value of `t` at the pullback of `m` along `p`.
-
-This is the shape `DCAG.RelativeProj.TautologicalDatum.pullbackQuotientMap` is literally in.
-Nothing of the projective bundle enters: `p` is an arbitrary morphism of schemes and `σ` an
-arbitrary section of it. -/
+/-- Let `σ` be a section of `p` and `t : p^*M ⟶ N`. The morphism `M ≅ σ^*p^*M ⟶ σ^*N` maps a section
+`m` to the pullback along `σ` of the image under `t` of the pullback of `m` along `p`. -/
 public theorem pullbackSection_sectionComparisons_map {S P : Scheme.{u}} (p : P ⟶ S) (σ : S ⟶ P)
     (hσ : σ ≫ p = 𝟙 S) {M : S.Modules} {N : P.Modules}
     (t : (Scheme.Modules.pullback p).obj M ⟶ N) (W : S.Opens) (hW : W ≤ σ ⁻¹ᵁ (p ⁻¹ᵁ W))
@@ -373,24 +342,14 @@ public theorem pullbackSection_sectionComparisons_map {S P : Scheme.{u}} (p : P 
           (t.val.app (op (p ⁻¹ᵁ W))
             (Scheme.Modules.pullbackSection p M W (p ⁻¹ᵁ W) le_rfl m)) := by
   refine Eq.trans (SheafOfModules.comp_val_app_apply _ _ (op W) m) ?_
-  refine Eq.trans (congrArg (fun z => ((Scheme.Modules.pullbackCongr hσ).inv.app M ≫
+  refine Eq.trans (congrArg (fun z ↦ ((Scheme.Modules.pullbackCongr hσ).inv.app M ≫
       (Scheme.Modules.pullbackComp σ p).inv.app M ≫
         (Scheme.Modules.pullback σ).map t).val.app (op W) z)
     (pullbackSection_pullbackId_inv M W m)) ?_
   exact pullbackSection_pullbackCongrComp_inv_map σ p (𝟙 S) hσ t W W le_rfl hW m
 
-/-- **A factorisation `c ≫ σ = τ` carried forwards across the two comparisons it induces, on a
-twice-pulled-back section.** The composite `pullbackComp`-`pullbackCongr` sends the pullback
-along `c` of the pullback along `σ` of `a` to the pullback of `a` along `τ`.
-
-This is the companion of `pullbackSection_pullbackCongrComp_inv_map` with both comparisons taken
-in the `hom` direction and in the opposite order, which is the order the *object* comparison
-`DCAG.RelativeProj.globalSectionPullbackTwistIsoOnCover` composes them in: the restriction of
-a glued section to a member of the cover is read by `pullbackComp` followed by the
-`pullbackCongr` of `DCAG.RelativeProj.ι_comp_globalSection_eq_localSection`, and the twist
-comparison `DCAG.RelativeProj.localSectionTwistIso` opens with the same pair at
-`bundlePresentationIso.inv`. Stated with the three morphisms of schemes as *variables*, so that
-each specialisation is a bare `exact` and the chart layer of the bundle is never unfolded. -/
+/-- Let `c ≫ σ = τ`. The isomorphism `c^*σ^*M ≅ τ^*M` maps the iterated pullback of a section to its
+pullback along `τ`. -/
 public theorem pullbackSection_compCongr_map {S P T : Scheme.{u}} (c : T ⟶ S) (σ : S ⟶ P)
     (τ : T ⟶ P) (hcs : c ≫ σ = τ) (M : P.Modules) (U : P.Opens) (W : S.Opens) (V : T.Opens)
     (hW : W ≤ σ ⁻¹ᵁ U) (hV : V ≤ c ⁻¹ᵁ W) (hτ : V ≤ τ ⁻¹ᵁ U) (a : Γ(M, U)) :
@@ -401,36 +360,12 @@ public theorem pullbackSection_compCongr_map {S P T : Scheme.{u}} (c : T ⟶ S) 
       = Scheme.Modules.pullbackSection τ M U V hτ a := by
   refine Eq.trans (SheafOfModules.comp_val_app_apply _ _ (op V) _) ?_
   refine Eq.trans (congrArg
-    (fun z => ((Scheme.Modules.pullbackCongr hcs).hom.app M).val.app (op V) z)
+    (fun z ↦ ((Scheme.Modules.pullbackCongr hcs).hom.app M).val.app (op V) z)
     (Scheme.Modules.pullbackSection_comp c σ M U W V hW hV
       (hV.trans (c.preimage_mono hW)) a)) ?_
   exact Scheme.Modules.pullbackSection_congr hcs M U V (hV.trans (c.preimage_mono hW)) hτ a
 
-/-- **The composite comparison turned around, on a section pulled back along the composite.**
-`AlgebraicGeometry.Scheme.Modules.pullbackSection_comp` is stated with the `hom` of
-`AlgebraicGeometry.Scheme.Modules.pullbackComp`, whereas
-`DCAG.RelativeProj.localSectionTwistIso` composes its `inv`: the chart comparison
-`DCAG.ProjectiveBundle.chartTwistIso` lives under *two* pullbacks and the single pullback along
-the composite has to be split before it can be reached. Turning the comparison around rather than
-inverting by injectivity is one use of `CategoryTheory.Iso.hom_inv_id_app`. -/
-public theorem pullbackComp_inv_pullbackSection {Y Z W : Scheme.{u}} (f : Y ⟶ Z) (g : Z ⟶ W)
-    (M : W.Modules) (U : W.Opens) (T : Z.Opens) (V : Y.Opens) (hg : T ≤ g ⁻¹ᵁ U)
-    (hf : V ≤ f ⁻¹ᵁ T) (h : V ≤ (f ≫ g) ⁻¹ᵁ U) (a : Γ(M, U)) :
-    ((Scheme.Modules.pullbackComp f g).inv.app M).val.app (op V)
-        (Scheme.Modules.pullbackSection (f ≫ g) M U V h a)
-      = Scheme.Modules.pullbackSection f ((Scheme.Modules.pullback g).obj M) T V hf
-          (Scheme.Modules.pullbackSection g M U T hg a) :=
-  pullbackComp_inv_pullbackSection_aux f g M U T V hg hf h a
-
-/-- **Pulling a global section back to an open is restricting its pullback.** The two
-restrictions interposed by `AlgebraicGeometry.Scheme.Modules.pullbackSection` compose, and the
-two inclusions are proofs of one proposition.
-
-This is the dictionary entry between the shape the twist comparisons produce — a
-`AlgebraicGeometry.Scheme.Modules.pullbackSection` over an open of the member — and the shape the
-pinning match of `DCAG.RelativeProj.resT_pullbackDegreeSection_localChartMap` and
-`DCAG.AlgebraicGeometry.ProjTwistPinnedChart.pinnedFrameIso_inv_smul_resT` are stated in, which
-is `DCAG.ProjectiveFromSections.resT` of a global section. -/
+/-- The pullback of a global section to an open is the restriction of its pullback. -/
 public theorem pullbackSection_top_eq_resT {Y Z : Scheme.{u}} (f : Y ⟶ Z) (M : Z.Modules)
     (U : Y.Opens) (hU : U ≤ f ⁻¹ᵁ (⊤ : Z.Opens)) (ht : (⊤ : Y.Opens) ≤ f ⁻¹ᵁ (⊤ : Z.Opens))
     (a : Γ(M, (⊤ : Z.Opens))) :
@@ -440,11 +375,8 @@ public theorem pullbackSection_top_eq_resT {Y Z : Scheme.{u}} (f : Y ⟶ Z) (M :
   (DCAG.Chow.GenuineChern.map_map_homOfLE ((Scheme.Modules.pullback f).obj M)
     (le_top : U ≤ ⊤) ht _).symm
 
-/-- **The pulled-back degree-`d` section is the pullback of the degree-`d` section**, in the
-`AlgebraicGeometry.Scheme.Modules.pullbackSection` spelling the twist comparisons produce. True
-by `rfl`; it is named because
-`DCAG.AlgebraicGeometry.ProjChartAlphaInstance.pullbackDegreeSection` is written with
-`AlgebraicGeometry.pullbackSectionHom`, and nothing said the two agree. -/
+/-- The section `pullbackDegreeSection 𝒜 φ f` is the pullback of the section of the twisting sheaf
+given by `f`. -/
 public theorem pullbackDegreeSection_eq_pullbackSection {Y : Scheme.{u}} {ι' : Type u}
     {A : Type u} [CommRing A] [SetLike ι' A] [AddSubgroupClass ι' A] (𝒜 : ℕ → ι')
     [GradedRing 𝒜] {d : ℕ} (φ : Y ⟶ (AlgebraicGeometry.Proj.degreeOpen 𝒜 d).toScheme)
@@ -458,16 +390,8 @@ public theorem pullbackDegreeSection_eq_pullbackSection {Y : Scheme.{u}} {ι' : 
         (AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection 𝒜 d f) :=
   rfl
 
-/-- **The pulled-back tautological quotient map of a tautological datum, on sections.** At a
-section `m` of `ℰ` over an open `W` of the base, the value of
-`DCAG.RelativeProj.TautologicalDatum.pullbackQuotientMap` is the pullback along `σ` of the
-value of the datum's universal surjection at the pullback of `m` along `π`.
-
-**This is the statement the remaining work on [Stacks, Tag 0B3V]'s bijection was owed**: the
-local classifying datum of `exists_classifies_of_pullback_cover` asks that the object comparison
-`globalSectionPullbackTwistIsoOnCover` carry the pulled-back tautological map to `q`, and nothing
-above evaluated that map past its three `AlgebraicGeometry.Scheme.Modules.pullback` comparisons.
-See `Not done here` for what is still owed after it. -/
+/-- The quotient map given by a section `σ` maps a section `m` of `F` to the pullback along `σ` of
+the image under the universal quotient map of the pullback of `m` to `𝐏(F)`. -/
 public theorem TautologicalDatum.pullbackQuotientMap_val_app (D : TautologicalDatum X F)
     (σ : X ⟶ projectiveBundle X F) (hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X)
     (W : X.Opens) (hW : W ≤ σ ⁻¹ᵁ (projectiveBundleToBase X F ⁻¹ᵁ W)) (m : Γ(F, W)) :
@@ -478,23 +402,16 @@ public theorem TautologicalDatum.pullbackQuotientMap_val_app (D : TautologicalDa
             (projectiveBundleToBase X F ⁻¹ᵁ W) le_rfl m)) :=
   pullbackSection_sectionComparisons_map (projectiveBundleToBase X F) σ hσ D.univ W hW m
 
-/-- **The comparison of the two bundle substrates lies over the base, read on preimages.** The
-preimage along `bundlePresentationIso.inv` of the preimage of `W` under the projection of the
-`SheafGradedAlgebra` presentation is the preimage of `W` under `π`. -/
+/-- The two presentations of the projective bundle have the same inverse images of an open of `X`.
+-/
 public theorem preimage_bundlePresentationIso_inv_preimage_toBase (W : X.Opens) :
     (bundlePresentationIso F).inv ⁻¹ᵁ ((symGradedBundle F).toBase ⁻¹ᵁ W)
       = projectiveBundleToBase X F ⁻¹ᵁ W :=
-  congrArg (fun k : projectiveBundle X F ⟶ X => k ⁻¹ᵁ W)
+  congrArg (fun k : projectiveBundle X F ⟶ X ↦ k ⁻¹ᵁ W)
     (bundlePresentationIso_inv_comp_toBase F)
 
-/-- **The universal surjection of `DCAG.RelativeProj.tautologicalDatum`, on sections.** Its
-value at the pullback of `m` along `π` is the pullback along `bundlePresentationIso.inv` of the
-value of `DCAG.ProjectiveBundleSplitting.tautologicalMap` at the pullback of `m` along the
-projection of the other presentation.
-
-So the `bundlePresentationIso` transport that separated
-`DCAG.ProjectiveBundleConormal.projectiveBundle_chartTwistIso_hom_pullbackSection` from the
-datum of `DCAG.RelativeProj.tautologicalDatum` is discharged on sections. -/
+/-- The universal quotient map of `tautologicalDatum F` on the pullback of a section of `F`, in
+terms of `tautologicalMap`. -/
 public theorem tautologicalDatumUniv_val_app (W : X.Opens)
     (hb : projectiveBundleToBase X F ⁻¹ᵁ W ≤
       (bundlePresentationIso F).inv ⁻¹ᵁ ((symGradedBundle F).toBase ⁻¹ᵁ W)) (m : Γ(F, W)) :
@@ -517,17 +434,8 @@ public theorem tautologicalDatumUniv_val_app (W : X.Opens)
       (isQuasicoherentPieces_of_isQuasicoherent F))
     W (projectiveBundleToBase X F ⁻¹ᵁ W) le_rfl hb m
 
-/-- **The tautological map of `𝐏(ℰ)` pulled back along a section, on sections, past all six
-comparisons.** At `m : Γ(ℰ, W)` the value of
-`DCAG.RelativeProj.TautologicalDatum.pullbackQuotientMap` at the repository's own tautological
-datum is the pullback along `σ` of the pullback along `bundlePresentationIso.inv` of the value of
-`DCAG.ProjectiveBundleSplitting.tautologicalMap` at the pullback of `m` along the projection of
-the `SheafGradedAlgebra` presentation.
-
-The right-hand side is the section that
-`DCAG.ProjectiveBundleConormal.projectiveBundle_chartTwistIso_hom_pullbackSection` computes
-through `DCAG.ProjectiveBundle.chartTwistIso`, which is the comparison
-`DCAG.RelativeProj.localSectionTwistIso` is built from. -/
+/-- The quotient map given by a section `σ` for `tautologicalDatum F`, on a section of `F`, in terms
+of `tautologicalMap`. -/
 public theorem pullbackQuotientMap_tautologicalDatum_val_app
     (σ : X ⟶ projectiveBundle X F) (hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X)
     (W : X.Opens) (hW : W ≤ σ ⁻¹ᵁ (projectiveBundleToBase X F ⁻¹ᵁ W))
@@ -546,13 +454,13 @@ public theorem pullbackQuotientMap_tautologicalDatum_val_app
             (Scheme.Modules.pullbackSection (symGradedBundle F).toBase F W
               ((symGradedBundle F).toBase ⁻¹ᵁ W) le_rfl m))) :=
   ((tautologicalDatum F).pullbackQuotientMap_val_app σ hσ W hW m).trans
-    (congrArg (fun z => Scheme.Modules.pullbackSection σ (tautologicalDatumTwist F)
+    (congrArg (fun z ↦ Scheme.Modules.pullbackSection σ (tautologicalDatumTwist F)
         (projectiveBundleToBase X F ⁻¹ᵁ W) W hW z)
       (tautologicalDatumUniv_val_app W hb m))
 
 end OnSections
 
-/-! ### The trivialisation of the inverse image, carrying `q` to the trivialised quotient -/
+/-! ### Restriction to an open on which the quotient is trivial -/
 
 section TrivBridge
 
@@ -565,24 +473,9 @@ attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
   DCAG.SheafOfModules.TensorSheafification.structureSheaf
 
 omit [F.IsQuasicoherent]
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
-/-- **The trivialisation of the inverse image of `ℒ` over `V` carries the inverse image of `q` to
-`DCAG.RelativeProj.trivializedQuotientHom`.**
-
-Over a trivialising open `V` the local classifying datum has to compare two trivialisations of
-the inverse image of `ℒ`: the one the cover member carries, which lives on the *restricted site*
-`Over V`, and the frame of the pulled-back twist, which lives on the open subscheme. The object
-comparison is `DCAG.AlgebraicGeometry.ProjInvertibleLocus.pullbackIsoUnitOfOverIsoUnit`; this
-is that comparison read on sections, and it lands exactly on the morphism
-`κ : ℰ ⟶ (V.ι)_*𝒪_V` the pinning match of
-`DCAG.RelativeProj.resT_pullbackDegreeSection_localChartMap` is stated in terms of.
-
-Three steps and no new mathematics:
-`AlgebraicGeometry.Scheme.Modules.unit_app_val_app_naturality` moves `q` past the adjunction
-unit, `DCAG.Chow.GenuineChern.restrictFunctorIsoPullback_inv_unitSection` evaluates the
-comparison of the two restriction functors on a pulled-back section, and
-`DCAG.RelativeProj.ofPushforwardUnit_trivializedQuotientHom_app` — which is `rfl` — says the
-result is `κ`. -/
+  [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
+/-- The restriction of `q` to an open `V`, followed by a trivialization of `L`, maps the restriction
+of a section `x` to its image under `trivializedQuotientHom V q e`. -/
 public theorem pullbackIsoUnitOfOverIsoUnit_hom_pullback_map_unitSection (V : X.Opens)
     (q : F ⟶ L) (e : L.over V ≅ SheafOfModules.unit (X.ringCatSheaf.over V)) (x : Γ(F, V)) :
     (pullbackIsoUnitOfOverIsoUnit V L e).hom.val.app (op (V.ι ⁻¹ᵁ V))
@@ -590,23 +483,21 @@ public theorem pullbackIsoUnitOfOverIsoUnit_hom_pullback_map_unitSection (V : X.
           (unitSection V.ι F V x))
       = ofPushforwardUnit V.ι ((trivializedQuotientHom V q e).val.app (op V) x) := by
   refine Eq.trans (congrArg
-    (fun z => (pullbackIsoUnitOfOverIsoUnit V L e).hom.val.app (op (V.ι ⁻¹ᵁ V)) z)
+    (fun z ↦ (pullbackIsoUnitOfOverIsoUnit V L e).hom.val.app (op (V.ι ⁻¹ᵁ V)) z)
     (Scheme.Modules.unit_app_val_app_naturality V.ι q V x)) ?_
   refine Eq.trans (SheafOfModules.comp_val_app_apply _ _ (op (V.ι ⁻¹ᵁ V)) _) ?_
   refine Eq.trans (congrArg
-    (fun z => (restrictIsoUnitOfOverIsoUnit V L e).hom.val.app (op (V.ι ⁻¹ᵁ V)) z)
+    (fun z ↦ (restrictIsoUnitOfOverIsoUnit V L e).hom.val.app (op (V.ι ⁻¹ᵁ V)) z)
     (DCAG.Chow.GenuineChern.restrictFunctorIsoPullback_inv_unitSection V.ι L V
       (q.val.app (op V) x))) ?_
   exact congrArg
-    (fun z => (restrictIsoUnitOfOverIsoUnit V L e).hom.val.app (op (V.ι ⁻¹ᵁ V)) z)
+    (fun z ↦ (restrictIsoUnitOfOverIsoUnit V L e).hom.val.app (op (V.ι ⁻¹ᵁ V)) z)
     (PresheafOfModules.naturality_apply q.val (homOfLE (V.ι.image_preimage_le V)).op x).symm
 
 omit [F.IsQuasicoherent]
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
-/-- **The `ℒ` side of the local classifying datum, on a pulled-back section.** The inverse image
-of `q` followed by the trivialisation of the inverse image of `ℒ` sends the pullback of `x` to
-the trivialised quotient of `x`. This is
-`pullbackIsoUnitOfOverIsoUnit_hom_pullback_map_unitSection` read on the composite. -/
+  [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
+/-- The statement of `pullbackIsoUnitOfOverIsoUnit_hom_pullback_map_unitSection` for the composite
+morphism. -/
 public theorem pullback_map_comp_pullbackIsoUnitOfOverIsoUnit_hom_unitSection (V : X.Opens)
     (q : F ⟶ L) (e : L.over V ≅ SheafOfModules.unit (X.ringCatSheaf.over V)) (x : Γ(F, V)) :
     ((Scheme.Modules.pullback V.ι).map q ≫

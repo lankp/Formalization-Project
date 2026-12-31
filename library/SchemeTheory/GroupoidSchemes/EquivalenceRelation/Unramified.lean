@@ -2,21 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/EquivalenceRelation/Unramified.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.IsIso
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import SchemeTheory.GroupoidSchemes.Relations.PreRelations
 public import SchemeTheory.MorphismsOfSchemes.Unramified.Diagonal
-public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
 
 /-!
 # Unramified pre-relations with equivalence operations are equivalence relations
 
-Let `j : R ⟶ U ×_S U` be a pre-relation whose source and target maps are unramified.  Suppose
+Let `j : R ⟶ U ×_S U` be a pre-relation whose target map is unramified.  Suppose
 that on points valued in an algebraically closed field the induced relation is an equivalence
 relation and `j` is injective, and that reflexivity, symmetry and transitivity are witnessed by
 morphisms of schemes.  Then `j` is an internal equivalence relation.
@@ -31,12 +27,6 @@ equivalence conditions then come straight from the three given morphisms.
 
 * `AlgebraicGeometry.isEquivalenceRelation_of_unramified`: such a pre-relation is an internal
   equivalence relation.
-
-## Implementation notes
-
-The three commutative diagrams of the source are stated componentwise through the two
-projections of the pre-relation, and the domain of the composition morphism is the categorical
-pullback of the source and target maps in schemes over the base.
 
 ## References
 
@@ -74,7 +64,7 @@ private theorem diagonal_surjective_of_field_injective
       g ≫ pullback.fst f.left f.left ≫ X.hom
     rw [← Over.w f]
     simpa using
-      (congrArg (fun z => g ≫ z ≫ Y.hom) pullback.condition).symm)
+      (congrArg (fun z ↦ g ≫ z ≫ Y.hom) pullback.condition).symm)
   have hcomp : r₁ ≫ f = r₂ ≫ f :=
     Over.OverMorphism.ext (congrArg (g ≫ ·) pullback.condition)
   have hlegs : g ≫ pullback.fst f.left f.left =
@@ -88,13 +78,13 @@ private theorem diagonal_surjective_of_field_injective
   rw [← hg, Scheme.Hom.comp_apply]
   exact P.fromSpecResidueField_apply q _
 
-/-- **Stacks Project, Tag 0DT7.** An unramified pre-relation which is an equivalence relation on
-points over every algebraically closed field, and whose reflexivity, symmetry, and composition
-operations are represented by morphisms, is an equivalence relation. -/
+/-- **Stacks Project, Tag 0DT7.** A pre-relation with unramified target map which is an
+equivalence relation on points over every algebraically closed field, and whose reflexivity,
+symmetry, and composition operations are represented by morphisms, is an equivalence relation. -/
 @[stacks 0DT7]
 theorem isEquivalenceRelation_of_unramified
     {S : Scheme.{u}} {R U : Over S} (j : PreRelation R U)
-    [Unramified j.source.left] [Unramified j.target.left]
+    [Unramified j.target.left]
     (hpoints : ∀ (k : Type u) [Field k] [IsAlgClosed k]
       (p : Spec (.of k) ⟶ S),
       (Function.Injective (fun r : Over.mk p ⟶ R ↦ r ≫ j) ∧
@@ -115,7 +105,7 @@ theorem isEquivalenceRelation_of_unramified
     have : IsOpenImmersion (pullback.diagonal j.left) :=
       Unramified.isOpenImmersion_diagonal j.left
     have : Surjective (pullback.diagonal j.left) :=
-      diagonal_surjective_of_field_injective j (fun k _ _ p => (hpoints k p).1)
+      diagonal_surjective_of_field_injective j (fun k _ _ p ↦ (hpoints k p).1)
     have : Mono j.left := (pullback.isIso_diagonal_iff j.left).1 <|
       (isIso_iff_isOpenImmersion_and_surjective _).2 ⟨inferInstance, inferInstance⟩
     exact Over.mono_of_mono_left j

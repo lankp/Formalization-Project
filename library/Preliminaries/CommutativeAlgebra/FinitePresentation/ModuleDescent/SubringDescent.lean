@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/FinitePresentation/ModuleDescent/SubringDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -50,6 +50,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
 import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CommutativeAlgebra.Module.Factorization
 
 /-!
 # Descent of algebras and modules of finite presentation to subrings of finite type
@@ -69,8 +70,6 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 universe u v
 
-@[expose] public section
-
 open scoped TensorProduct
 
 open TensorProduct
@@ -79,19 +78,10 @@ namespace DCAG.FinitePresentation.ModuleDescent
 
 variable {R S ι σ : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
-/-- **A linear map killing the kernel of a surjection factors through it.** Stated as an equation
-of composites, which is the form `LinearMap.congr_fun` turns into the pointwise one. -/
-public theorem exists_comp_eq_of_ker_le_ker {B : Type*} [CommRing B] {P M Q : Type*}
-    [AddCommGroup P] [Module B P] [AddCommGroup M] [Module B M] [AddCommGroup Q] [Module B Q]
-    (π : P →ₗ[B] M) (hπ : Function.Surjective π) (G : P →ₗ[B] Q)
-    (h : LinearMap.ker π ≤ LinearMap.ker G) : ∃ g' : M →ₗ[B] Q, g' ∘ₗ π = G :=
-  ⟨(LinearMap.ker π).liftQ G h ∘ₗ (LinearMap.quotKerEquivOfSurjective π hπ).symm.toLinearMap,
-    LinearMap.ext fun _ => by simp⟩
-
-/-- **Base change preserves cokernels.** Let `u : P₀ →ₗ[A] P` exhibit `P` as the base change of
-`P₀` along `A → B`, let `π₀ : P₀ →ₗ[A] M₀` and `π : P →ₗ[B] M` be surjective, and let
-`f : M₀ →ₗ[A] M` satisfy `f ∘ π₀ = π ∘ u`. If the kernel of `π` is generated over `B` by the
-image under `u` of the kernel of `π₀`, then `f` exhibits `M` as the base change of `M₀`. -/
+/-- Let `u : P₀ →ₗ[A] P` exhibit `P` as the base change of `P₀` along `A → B`, let
+`π₀ : P₀ →ₗ[A] M₀` and `π : P →ₗ[B] M` be surjective, and let `f : M₀ →ₗ[A] M` satisfy
+`f ∘ π₀ = π ∘ u`. If the kernel of `π` is generated over `B` by the image under `u` of the kernel of
+`π₀`, then `f` exhibits `M` as the base change of `M₀`. -/
 private theorem isBaseChange_of_surjective
     {A B : Type*} [CommRing A] [CommRing B] [Algebra A B]
     {P₀ M₀ P M : Type*}
@@ -107,7 +97,7 @@ private theorem isBaseChange_of_surjective
   apply IsBaseChange.of_lift_unique
   intro Q _ _ _ _ g
   set G := hu.lift (g ∘ₗ π₀)
-  have hGu : ∀ x, G (u x) = g (π₀ x) := fun x => hu.lift_eq _ x
+  have hGu : ∀ x, G (u x) = g (π₀ x) := fun x ↦ hu.lift_eq _ x
   have hkerG : LinearMap.ker π ≤ LinearMap.ker G := by
     refine hker.trans ?_
     rw [Submodule.span_le]
@@ -115,7 +105,7 @@ private theorem isBaseChange_of_surjective
     simp only [SetLike.mem_coe, LinearMap.mem_ker, hGu]
     rw [LinearMap.mem_ker.1 hy, map_zero]
   let _ : AddCommGroup Q := Module.addCommMonoidToAddCommGroup B
-  obtain ⟨g', hg'comp⟩ := exists_comp_eq_of_ker_le_ker π hπ G hkerG
+  obtain ⟨g', hg'comp⟩ := LinearMap.exists_comp_eq_of_ker_le hπ hkerG
   have hg'π : ∀ x, g' (π x) = G x := LinearMap.congr_fun hg'comp
   refine ⟨g', ?_, ?_⟩
   · ext m₀
@@ -124,7 +114,7 @@ private theorem isBaseChange_of_surjective
     rw [hcomm, hg'π, hGu]
   · intro g'' hg''
     have key : g'' ∘ₗ π = g' ∘ₗ π := by
-      refine hu.algHom_ext _ _ fun x => ?_
+      refine hu.algHom_ext _ _ fun x ↦ ?_
       change g'' (π (u x)) = g' (π (u x))
       rw [hg'π, hGu, ← hcomm]
       exact LinearMap.congr_fun hg'' (π₀ x)
@@ -132,9 +122,8 @@ private theorem isBaseChange_of_surjective
     obtain ⟨x, rfl⟩ := hπ m
     exact LinearMap.congr_fun key x
 
-/-- **Lifts of a generating family generate after base change.** If `u : P₀ →ₗ[A] P` sends a
-family `w₀` to a family `v`, then the `B`-span of the image of the `A`-span of `w₀` is the
-`B`-span of `v`. -/
+/-- If `u : P₀ →ₗ[A] P` sends a family `w₀` to a family `v`, then the `B`-span of the image of the
+`A`-span of `w₀` is the `B`-span of `v`. -/
 private theorem span_image_span_range {A B : Type*} [CommRing A] [CommRing B] [Algebra A B]
     {P₀ P κ : Type*} [AddCommGroup P₀] [Module A P₀] [AddCommGroup P] [Module A P] [Module B P]
     [IsScalarTower A B P] (u : P₀ →ₗ[A] P) {w₀ : κ → P₀} {v : κ → P} (h : ∀ i, u (w₀ i) = v i) :
@@ -142,10 +131,9 @@ private theorem span_image_span_range {A B : Type*} [CommRing A] [CommRing B] [A
   rw [← Submodule.map_coe, Submodule.map_span, ← Set.range_comp,
     show u ∘ w₀ = v from funext h, Submodule.span_span_of_tower]
 
-/-- **The model of a presentation over a subring of coefficients presents `S` as a base change.**
-If `R₀` contains the coefficients of the relations of a presentation `P` of `S` over `R`, then
-`S₀ = P.ModelOfHasCoeffs R₀` carries an `R₀`-algebra map to `S`, sending the class of a
-polynomial `y` to `aeval P.val y`, and `S` is the base change of `S₀` along `R₀ → R`. -/
+/-- If `R₀` contains the coefficients of the relations of a presentation `P` of `S` over `R`, then
+`S₀ = P.ModelOfHasCoeffs R₀` carries an `R₀`-algebra map to `S`, sending the class of a polynomial
+`y` to `aeval P.val y`, and `S` is the base change of `S₀` along `R₀ → R`. -/
 private theorem exists_algebra_isPushout_modelOfHasCoeffs (P : Algebra.Presentation R S ι σ)
     (R₀ : Type*) [CommRing R₀] [Algebra R₀ R] [Algebra R₀ S] [IsScalarTower R₀ R S]
     [P.HasCoeffs R₀] :
@@ -157,16 +145,16 @@ private theorem exists_algebra_isPushout_modelOfHasCoeffs (P : Algebra.Presentat
     ((P.tensorModelOfHasCoeffsHom R₀).restrictScalars R₀).comp Algebra.TensorProduct.includeRight
   let _ : Algebra (P.ModelOfHasCoeffs R₀) S := toS.toAlgebra
   have htower : IsScalarTower R₀ (P.ModelOfHasCoeffs R₀) S :=
-    IsScalarTower.of_algebraMap_eq fun x => (toS.commutes x).symm
+    IsScalarTower.of_algebraMap_eq fun x ↦ (toS.commutes x).symm
   have key : ∀ y : MvPolynomial ι R₀,
       P.tensorModelOfHasCoeffsEquiv R₀ (1 ⊗ₜ[R₀] Ideal.Quotient.mk _ y) =
-        MvPolynomial.aeval P.val y := fun y => by
+        MvPolynomial.aeval P.val y := fun y ↦ by
     rw [P.tensorModelOfHasCoeffsEquiv_tmul, map_one, one_mul]
   have halg : ∀ y : MvPolynomial ι R₀,
       algebraMap (P.ModelOfHasCoeffs R₀) S (Ideal.Quotient.mk _ y) =
         MvPolynomial.aeval P.val y := key
   refine ⟨_, htower, ⟨IsBaseChange.of_equiv (P.tensorModelOfHasCoeffsEquiv R₀).toLinearEquiv
-    fun x => ?_⟩, halg⟩
+    fun x ↦ ?_⟩, halg⟩
   obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective x
   exact (key y).trans (halg y).symm
 
@@ -188,17 +176,36 @@ private theorem finiteType_int_closure {T : Set R} (hT : T.Finite) :
     Algebra.FiniteType ℤ ↥(Subring.closure T) :=
   (Algebra.FiniteType.adjoin_of_finite hT).equiv (Subring.closureEquivAdjoinInt T).symm
 
-/-- **A finitely presented algebra with a finitely presented module descends to a subring of
-finite type over `ℤ`.** Let `R → S` be of finite presentation and let `M` be a finitely
-presented `S`-module. Then there are a subring `R₀ ⊆ R` of finite type over `ℤ`, an `R₀`-algebra
-`S₀` of finite type and a finite `S₀`-module `M₀`, together with an algebra map `S₀ → S` and an
-`S₀`-linear map `f : M₀ → M`, presenting `S` as `R ⊗_{R₀} S₀` and `M` as `S ⊗_{S₀} M₀`. -/
-@[stacks 00R1 "Stated as a descent along a single subring `R₀ ⊆ R` of finite type over `ℤ`
-rather than as a directed system: the six clauses of the source are recovered by taking for `Λ`
-the subrings of `R` of finite type over `ℤ` containing `R₀` and base changing `S₀` and `M₀`
-along `R₀ → R_λ`, and conversely the source's system gives such an `R₀` as the image of any
-`R_λ` in `R`."]
-public theorem _root_.Algebra.exists_subring_finiteType_int_isPushout_isBaseChange
+/-- Let `S₀ → S` be a ring map and `M` an `S`-module with a presentation `S^s → S^t → M → 0` whose
+matrix has entries in the image of `S₀`. Then `M` is the base change of a finite `S₀`-module. -/
+private theorem exists_finite_isBaseChange {S₀ S : Type u} [CommRing S₀] [CommRing S] [Algebra S₀ S]
+    {M : Type v} [AddCommGroup M] [Module S M] [Module S₀ M] [IsScalarTower S₀ S M] {s t : ℕ}
+    (π : (Fin t → S) →ₗ[S] M) (hπ : Function.Surjective π) (v : Fin s → Fin t → S)
+    (hker : LinearMap.ker π = Submodule.span S (Set.range v))
+    (hv : ∀ j i, ∃ y, algebraMap S₀ S y = v j i) :
+    ∃ (M₀ : Type u) (_ : AddCommGroup M₀) (_ : Module S₀ M₀) (f : M₀ →ₗ[S₀] M),
+      Module.Finite S₀ M₀ ∧ IsBaseChange S f := by
+  let u : (Fin t → S₀) →ₗ[S₀] (Fin t → S) := (Algebra.linearMap S₀ S).compLeft (Fin t)
+  have hu : IsBaseChange S u := IsBaseChange.finitePow (Fin t) (IsBaseChange.linearMap S₀ S)
+  choose w hw using hv
+  let N := Submodule.span S₀ (Set.range w)
+  have hspan : Submodule.span S (u '' (N : Set (Fin t → S₀))) = LinearMap.ker π := by
+    rw [span_image_span_range u fun j ↦ funext (hw j), hker]
+  have hN : N ≤ LinearMap.ker ((π.restrictScalars S₀) ∘ₗ u) := fun n hn ↦ by
+    have h : u n ∈ LinearMap.ker π := hspan ▸ Submodule.subset_span ⟨n, hn, rfl⟩
+    simpa [LinearMap.mem_ker] using h
+  refine ⟨(Fin t → S₀) ⧸ N, inferInstance, inferInstance, N.liftQ _ hN,
+    Module.Finite.of_surjective N.mkQ N.mkQ_surjective,
+    isBaseChange_of_surjective hu N.mkQ_surjective hπ (fun x ↦ rfl) ?_⟩
+  rw [Submodule.ker_mkQ]
+  exact hspan.ge
+
+/-- Let `R → S` be of finite presentation and let `M` be a finitely presented `S`-module. Then there
+are a subring `R₀ ⊆ R` of finite type over `ℤ`, an `R₀`-algebra `S₀` of finite type and a finite
+`S₀`-module `M₀`, together with an algebra map `S₀ → S` and an `S₀`-linear map `f : M₀ → M`,
+presenting `S` as `R ⊗_{R₀} S₀` and `M` as `S ⊗_{S₀} M₀`. -/
+@[stacks 00R1]
+theorem _root_.Algebra.exists_subring_finiteType_int_isPushout_isBaseChange
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] [Algebra.FinitePresentation R S]
     (M : Type v) [AddCommGroup M] [Module S M] [Module.FinitePresentation S M] :
     ∃ (R₀ : Subring R) (S₀ M₀ : Type u) (_ : CommRing S₀) (_ : Algebra R₀ S₀)
@@ -207,49 +214,27 @@ public theorem _root_.Algebra.exists_subring_finiteType_int_isPushout_isBaseChan
       Algebra.FiniteType ℤ R₀ ∧ Algebra.FiniteType R₀ S₀ ∧ Module.Finite S₀ M₀ ∧
         Algebra.IsPushout R₀ R S₀ S ∧ IsBaseChange S f := by
   classical
-  -- a finite presentation `S = R[x_1, …, x_n]/(f_1, …, f_m)`
-  set P := Algebra.Presentation.ofFinitePresentation R S with hP
-  -- `M` as the cokernel of a `t × s` matrix `v` over `S`
+  let P := Algebra.Presentation.ofFinitePresentation R S
   obtain ⟨t, K, e, hK⟩ := Module.FinitePresentation.exists_fin S M
   obtain ⟨s, v, hv⟩ := Submodule.fg_iff_exists_fin_generating_family.1 hK
-  set π : (Fin t → S) →ₗ[S] M := e.symm.toLinearMap ∘ₗ K.mkQ with hπdef
-  have hπsurj : Function.Surjective π := e.symm.surjective.comp K.mkQ_surjective
-  have hπker : LinearMap.ker π = Submodule.span S (Set.range v) := by
-    rw [hπdef, LinearMap.ker_comp, LinearEquiv.ker, Submodule.comap_bot, Submodule.ker_mkQ, hv]
-  -- the coefficients to be kept: those of the `f_j`, and those of the chosen polynomial lift of
-  -- every entry of `v`
-  set cf : Set R :=
-    P.coeffs ∪ ⋃ p : Fin s × Fin t, ((P.σ (v p.1 p.2)).coeffs : Set R) with hcfdef
+  -- the coefficients of the relations of `S` and of lifts of the entries of `v`
+  let cf : Set R := P.coeffs ∪ ⋃ p : Fin s × Fin t, ((P.σ (v p.1 p.2)).coeffs : Set R)
   have hcf : cf.Finite :=
-    P.finite_coeffs.union (Set.finite_iUnion fun _ => Finset.finite_toSet _)
-  set R₀ : Subring R := Subring.closure cf with hR₀def
-  have hmem : ∀ x ∈ cf, x ∈ R₀ := fun x hx => Subring.subset_closure hx
-  have : P.HasCoeffs ↥R₀ := ⟨fun x hx => ⟨⟨x, hmem x (Or.inl hx)⟩, rfl⟩⟩
-  set S₀ : Type u := P.ModelOfHasCoeffs ↥R₀ with hS₀def
+    P.finite_coeffs.union (Set.finite_iUnion fun _ ↦ Finset.finite_toSet _)
+  let R₀ : Subring R := Subring.closure cf
+  have hmem : ∀ x ∈ cf, x ∈ R₀ := fun x hx ↦ Subring.subset_closure hx
+  have : P.HasCoeffs ↥R₀ := ⟨fun x hx ↦ ⟨⟨x, hmem x (Or.inl hx)⟩, rfl⟩⟩
+  let S₀ : Type u := P.ModelOfHasCoeffs ↥R₀
   obtain ⟨_, _, hpush, halg⟩ := exists_algebra_isPushout_modelOfHasCoeffs P ↥R₀
-  -- `M` as an `S₀`-module, by restriction of scalars along `S₀ → S`
   let _ : Module S₀ M := Module.compHom M (algebraMap S₀ S)
-  have : IsScalarTower S₀ S M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  -- `S^t` is the base change of `S₀^t`
-  set u : (Fin t → S₀) →ₗ[S₀] (Fin t → S) := (Algebra.linearMap S₀ S).compLeft (Fin t) with hudef
-  have hu : IsBaseChange S u := IsBaseChange.finitePow (Fin t) (IsBaseChange.linearMap S₀ S)
-  -- the columns of `v` lift to `S₀^t`
-  choose w₀ hw₀ using fun (j : Fin s) (i : Fin t) =>
-    exists_algebraMap_eq_of_coeffs_subset_range P ↥R₀ halg (x := v j i)
-      fun c hc => ⟨⟨c, hmem c (Or.inr (Set.mem_iUnion.2 ⟨(j, i), hc⟩))⟩, rfl⟩
-  set N₀ : Submodule S₀ (Fin t → S₀) := Submodule.span S₀ (Set.range w₀) with hN₀def
-  have hspan : Submodule.span S (u '' (N₀ : Set (Fin t → S₀))) = LinearMap.ker π := by
-    rw [hN₀def, span_image_span_range u fun j => funext (hw₀ j), hπker]
-  have hN₀le : N₀ ≤ LinearMap.ker ((π.restrictScalars S₀) ∘ₗ u) := fun n hn => by
-    have h : u n ∈ LinearMap.ker π := hspan ▸ Submodule.subset_span ⟨n, hn, rfl⟩
-    simpa [LinearMap.mem_ker] using h
-  refine ⟨R₀, S₀, (Fin t → S₀) ⧸ N₀, inferInstance, inferInstance, inferInstance, inferInstance,
-    inferInstance, inferInstance, inferInstance, inferInstance,
-    N₀.liftQ ((π.restrictScalars S₀) ∘ₗ u) hN₀le, finiteType_int_closure hcf, inferInstance,
-    Module.Finite.of_surjective N₀.mkQ N₀.mkQ_surjective, hpush,
-    isBaseChange_of_surjective hu N₀.mkQ_surjective hπsurj (fun x => rfl) ?_⟩
-  rw [Submodule.ker_mkQ]
-  exact hspan.ge
+  have : IsScalarTower S₀ S M := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  obtain ⟨M₀, _, _, f, hM₀, hf⟩ := exists_finite_isBaseChange (S₀ := S₀)
+    (e.symm.toLinearMap ∘ₗ K.mkQ) (e.symm.surjective.comp K.mkQ_surjective) v
+    (by rw [LinearMap.ker_comp, LinearEquiv.ker, Submodule.comap_bot, Submodule.ker_mkQ, hv])
+    fun j i ↦ exists_algebraMap_eq_of_coeffs_subset_range P ↥R₀ halg (x := v j i)
+      fun c hc ↦ ⟨⟨c, hmem c (Or.inr (Set.mem_iUnion.2 ⟨(j, i), hc⟩))⟩, rfl⟩
+  exact ⟨R₀, S₀, M₀, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, f, finiteType_int_closure hcf, inferInstance,
+    hM₀, hpush, hf⟩
 
 end DCAG.FinitePresentation.ModuleDescent
-

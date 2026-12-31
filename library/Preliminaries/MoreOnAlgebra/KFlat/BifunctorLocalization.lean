@@ -2,134 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/BifunctorLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Categories.Functor.Bifunctor
-public import Preliminaries.MoreOnAlgebra.KFlat.Bifunctor
-public import Preliminaries.DerivedCategories.MapBifunctorNatIso
-public import Preliminaries.DerivedCategories.Localization.Pretriangulated
 public import Preliminaries.DerivedCategories.Localization.IndexCategory
-public import Preliminaries.DerivedCategories.Localization.Resolutions
-public import Mathlib.CategoryTheory.Localization.Resolution
-public import Mathlib.Algebra.Homology.DerivedCategory.Basic
+public import Mathlib.CategoryTheory.Abelian.DiagramLemmas.Four
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import Mathlib.Algebra.Homology.BifunctorFlip
-public import Mathlib.Algebra.Homology.Localization
 public import Mathlib.CategoryTheory.Localization.Bifunctor
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Preliminaries.DerivedCategories.Localization.Resolutions
+public import Preliminaries.DerivedCategories.MapBifunctorNatIso
+public import Preliminaries.MoreOnAlgebra.KFlat.Bifunctor
 
 /-!
 # The derived category is the localization of the K-flat complexes
 
-For an additive bifunctor `F : A ⥤ B ⥤ D` between abelian categories, the complexes of
-objects of `B` which are K-flat for `F` span a triangulated subcategory of the homotopy
-category `K(B)`, and — as soon as every complex admits a K-flat resolution — the inclusion
-of that subcategory localizes to the whole derived category `D(B)`.
-
-The same holds in the left variable, for the mirror predicate `KFlatLeft`. Together the two
-localizations are what `Localization.lift₂` consumes in order to descend `F` to a bifunctor
-`D(A) ⥤ D(B) ⥤ D(D)`, and the two quasi-isomorphism-preservation results
-(`quasiIso_of_kFlat`, `quasiIso_of_kFlatLeft`) are its two `IsInvertedBy` conditions.
-
-`Preliminaries.MoreOnAlgebra.Tor.DerivedTensor` carries the corresponding steps out only for
-`ModuleCat R`, and through the monoidal structure on complexes rather than through `F`, so
-nothing there applies to the tensor product of sheaves of modules on a ringed site.
+Let `F : A ⥤ B ⥤ D` be an additive bifunctor between abelian categories.  The K-flat complexes form
+a triangulated subcategory of `K(B)`.  If every complex has a K-flat resolution, `D(B)` is its
+localization at the quasi-isomorphisms, and `Tot(F(-, -))` descends to a derived bifunctor
+`D(A) ⥤ D(B) ⥤ D(D)`.
 
 ## Main definitions
 
-* `CochainComplex.KFlatBifunctor.acyclicPreimage`: for a fixed `G`, the objects `K` of
-  `K(B)` with `Tot(F(G, K))` acyclic, as an object property of `K(B)`.
-* `CochainComplex.KFlatBifunctor.kFlatObjects`: the K-flat objects of `K(B)`.
-* `CochainComplex.KFlatBifunctor.kFlatQuasiIso`: the quasi-isomorphisms between them.
-* `CochainComplex.KFlatBifunctor.kFlatLocalizer`: the inclusion of the K-flat objects as a
-  morphism of localizers.
-* `CochainComplex.KFlatBifunctor.kFlatQ`: the K-flat objects viewed in `D(B)`.
-* `CochainComplex.KFlatBifunctor.homotopyBifunctor`: the descent of `F` to a bifunctor
-  `K(A) ⥤ K(B) ⥤ K(D)` on the homotopy categories.
-* `CochainComplex.KFlatBifunctor.derivedBifunctor`: given K-flat resolutions on both sides,
-  the further descent to a bifunctor `D(A) ⥤ D(B) ⥤ D(D)` on the derived categories.
-* `CochainComplex.KFlatBifunctor.KFlatLeft`: K-flatness in the *first* argument of `F`, with
-  `kFlatObjectsLeft`, `kFlatQuasiIsoLeft`, `kFlatLocalizerLeft` and `kFlatQLeft` mirroring
-  the above on the `A` side.
+* `CochainComplex.KFlatBifunctor.kFlatObjects`, `kFlatObjectsLeft`: the K-flat objects of `K(B)` and
+  the left K-flat ones of `K(A)`.
+* `CochainComplex.KFlatBifunctor.kFlatQ`, `kFlatQLeft`: the functors from these to the derived
+  categories.
+* `CochainComplex.KFlatBifunctor.homotopyBifunctor`: `F` on the homotopy categories.
+* `CochainComplex.KFlatBifunctor.derivedBifunctor`: `F` on the derived categories.
+* `CochainComplex.KFlatBifunctor.comparison`: its value at K-flat complexes.
 
 ## Main results
 
-* `CochainComplex.KFlatBifunctor.kFlatObjects_isTriangulated`: `kFlatObjects F` is a
-  triangulated object property.
-* `CochainComplex.KFlatBifunctor.kFlatLocalizer_hasLeftResolutions`: a supply of K-flat
-  resolutions gives Mathlib's `CategoryTheory.LocalizerMorphism.HasLeftResolutions` for the
-  inclusion of the K-flat objects.
-* `CochainComplex.KFlatBifunctor.kFlatLocalizer_isLocalizedEquivalence_of_hasLeftResolutions`
-  and `kFlatLocalizerLeft_isLocalizedEquivalence_of_hasLeftResolutions` (instances): under
-  `HasLeftResolutions` the inclusion of the (left) K-flat objects is a localized equivalence.
-* `CochainComplex.KFlatBifunctor.kFlatQ_isLocalization_of_hasLeftResolutions` and
-  `kFlatQLeft_isLocalization_of_hasLeftResolutions` (instances): `D(B)` and `D(A)` are the
-  localizations of the (left) K-flat objects at the quasi-isomorphisms. These are what a descent
-  of a bifunctor by `Localization.lift₂` consumes.
-* `CochainComplex.KFlatBifunctor.kFlatLocalizer_isLocalizedEquivalence`,
-  `kFlatLocalizerLeft_isLocalizedEquivalence`, `kFlatQ_isLocalization` and
-  `kFlatQLeft_isLocalization`: the same, with the existence of resolutions as the explicit
-  hypothesis `hres`.
-* `CochainComplex.KFlatBifunctor.quasiIso_of_kFlatLeft`: the mirror of
-  `quasiIso_of_kFlat`, so that both variables of `IsInvertedBy₂` are available.
-* `CochainComplex.KFlatBifunctor.kFlatLeft_iff_kFlat_flip`: left K-flatness for `F` is
-  K-flatness for `F.flip`, so the whole bifunctor-generic K-flatness engine of
-  `StacksTag06YQ` applies to the left predicate too.
-* `CochainComplex.KFlatBifunctor.totalToHomotopy_inverts`: `Tot(F(-, -))` inverts homotopy
-  equivalences in each variable, which is what `Localization.lift₂` needs to produce
-  `homotopyBifunctor`.
-* `CochainComplex.KFlatBifunctor.kFlatToDerived_inverts`: `Tot(F(-, -))` inverts
-  quasi-isomorphisms between (left) K-flat objects, which is what the second
-  `Localization.lift₂` needs to produce `derivedBifunctor`.
-
-## Implementation notes
-
-K-flatness is an intersection over all acyclic `G` of the preimage of the acyclic objects of
-`K(D)` along `Φ_G = Tot(F(G, -))`, which is a triangulated functor by Tag 0G6E
-(`DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhi_isTriangulated`). Each preimage is therefore
-triangulated, and the three closure properties are checked one acyclic `G` at a time. The
-`CommShift` datum `DCAG.SheafOfModules.Tensor.Reduction.bifunctorXi F G` has to be seated by hand
-before each use, since `bifunctorPhi_isTriangulated` is stated under a `letI` for it.
-
-`acyclicPreimage` and `kFlatObjects` are `abbrev`s rather than `def`s on purpose: the three
-closure instances of the preimage of a triangulated object property are invisible to
-instance search behind a semireducible definition, and each use above needs them.
-
-The supply of K-flat resolutions is the instance argument
-`[(kFlatLocalizer F).HasLeftResolutions]`, and `[(kFlatLocalizerLeft F).HasLeftResolutions]` for
-the left variable (Mathlib's `CategoryTheory.LocalizerMorphism.HasLeftResolutions`), so that
-the localized equivalences and the localizations below are instances. For the ringed-site tensor
-product it is registered, at the universe restrictions of
-`DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution`, by
-`DCAG.DerivedTensor.RingedSite.kFlatLocalizer_hasLeftResolutions` and
-`DCAG.DerivedTensor.RingedSite.kFlatLocalizerLeft_hasLeftResolutions`. The forms taking the
-existence of resolutions as a hypothesis `hres` are kept alongside.
-
-The homotopy-category descent does not build a homotopy equivalence of total complexes by
-hand. Tag 0G6E's one-sided descents `bifunctorPhi`/`bifunctorPhiR` already exist, and a
-functor sends an isomorphism to an isomorphism, so each variable's `IsInvertedBy` condition
-is that observation transported along `bifunctorPhiFactors`/`bifunctorPhiRFactors`. The
-final `IsInvertedBy₂` step needs the goal restated with `change` rather than `dsimp`: after
-`rintro` it is phrased through `Functor.uncurry` and the pair projections, which instance
-search will not reduce.
-
-The derived descent is a second `Localization.lift₂`, over the two K-flat localizations.
-Its `IsInvertedBy₂` condition is reduced to the complex level by the `Lifting₂.fst`/`.snd`
-data of `homotopyBifunctor`, which have to be supplied by hand with both morphism properties
-written out: left as `_` the second one stays a metavariable and instance search reports
-itself stuck rather than failing. The resulting isomorphism must moreover be stated in the
-`Qh ∘ quotient` spelling and not as `DerivedCategory.Q`, because the two differ across the
-unexposed `HomologicalComplexUpToQuasiIso.Qh` and the application is then rejected.
-
-The left predicate is stated directly, as a condition on the first argument, rather than as
-`KFlat F.flip`; `kFlatLeft_iff_kFlat_flip` then identifies the two. That identification is
-the only place a transpose of total complexes is needed, and Mathlib's
-`HomologicalComplex.mapBifunctorFlipIso` supplies it with its Koszul signs already handled,
-so no braiding of total complexes has to be built — which matters because the only such
-braiding in this repository, `TotalTensorComplex.cochainComplex_symmetricMonoidalCategory`,
-is stated for `ModuleCat` alone.
+* `CochainComplex.KFlatBifunctor.kFlatObjects_isTriangulated`: the K-flat objects are a triangulated
+  subcategory.
+* `CochainComplex.KFlatBifunctor.kFlatQ_isLocalization`, `kFlatQLeft_isLocalization`: the derived
+  categories are localizations of the K-flat objects.
+* `CochainComplex.KFlatBifunctor.kFlatToDerived_inverts`: `Tot(F(-, -))` inverts quasi-isomorphisms
+  between K-flat objects.
 
 ## References
 
@@ -207,14 +122,8 @@ theorem kFlatObjects_isTriangulated : (kFlatObjects F).IsTriangulated :=
 
 /-! ### K-flatness in the left variable -/
 
-/-- A cochain complex `K` of objects of `A` is **left K-flat for `F`** when the total complex
-`Tot(F(K, G))` is acyclic for every acyclic cochain complex `G` of objects of `B`.
-
-This is the mirror of `KFlat`, which constrains the *second* argument of `F`. For a general
-bifunctor the two predicates are genuinely different conditions on genuinely different
-categories; they coincide only through a symmetry of `F`, and establishing that for the
-total complexes costs the Koszul-sign braiding, which exists in this repository only for
-`ModuleCat`. Stating the mirror predicate directly avoids it entirely. -/
+/-- A cochain complex `K` of objects of `A` is left K-flat for `F` when the total complex
+`Tot(F(K, G))` is acyclic for every acyclic cochain complex `G` of objects of `B`. -/
 def KFlatLeft (K : CochainComplex A ℤ) : Prop :=
   ∀ G : CochainComplex B ℤ, G.Acyclic → (totalComplex F K G).Acyclic
 
@@ -233,10 +142,8 @@ theorem acyclic_mappingCone_of_kFlatLeft (K : CochainComplex A ℤ) (hK : KFlatL
   exact HomologicalComplex.ExactAt.of_iso (hK (CochainComplex.mappingCone f) hf n)
     (DCAG.SheafOfModules.Tensor.Reduction.bifunctorMappingConeIso F K f)
 
-/-- **The total complex with a left K-flat first factor preserves quasi-isomorphisms in the
-second factor.** This is the mirror of `quasiIso_of_kFlat`, and together with it supplies
-both variables of the `IsInvertedBy₂` condition that descends `F` to a bifunctor on the
-derived category. -/
+/-- The total complex with a left K-flat first factor preserves quasi-isomorphisms in the second
+factor. -/
 theorem quasiIso_of_kFlatLeft (K : CochainComplex A ℤ) (hK : KFlatLeft F K)
     {X Y : CochainComplex B ℤ} (f : X ⟶ Y) (hf : QuasiIso f) :
     QuasiIso (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
@@ -248,13 +155,7 @@ section Flip
 
 /-- Transposing the arguments of `F` exchanges left and right K-flatness: the two total
 complexes are the two total complexes of transposed double complexes, and Mathlib's
-`HomologicalComplex.mapBifunctorFlipIso` identifies them, Koszul signs included.
-
-This is what puts the whole bifunctor-generic K-flatness engine of `StacksTag06YQ` —
-`kFlat_single_of_exact`, `kFlat_of_isStrictlyLE`, `kFlat_of_isColimit` and the rest — behind
-the left predicate as well, by reading it at `F.flip`. No hand-built braiding of total
-complexes is needed, which is the cost the `ModuleCat`-only
-`TotalTensorComplex.cochainComplex_symmetricMonoidalCategory` would have imposed. -/
+`HomologicalComplex.mapBifunctorFlipIso` identifies them, Koszul signs included. -/
 theorem kFlatLeft_iff_kFlat_flip (K : CochainComplex A ℤ) :
     KFlatLeft F K ↔ KFlat F.flip K :=
   ⟨fun hK G hG n ↦ (hK G hG n).of_iso
@@ -264,9 +165,8 @@ theorem kFlatLeft_iff_kFlat_flip (K : CochainComplex A ℤ) :
 
 end Flip
 
-/-- The image in `K(D)` of `Tot(F(K, G))` is acyclic exactly when the vertex `Φ^R_G(K)`
-obtained from the right-case descended functor is: the mirror of
-`mem_subcategoryAcyclic_bifunctorPhi_iff`, by `bifunctorPhiRFactors`. -/
+/-- The image in `K(D)` of `Tot(F(K, G))` is acyclic if and only if the value at `K` of the functor
+`bifunctorPhiR` of `G` is. -/
 theorem mem_subcategoryAcyclic_bifunctorPhiR_iff
     (G : CochainComplex B ℤ) (K : CochainComplex A ℤ) :
     HomotopyCategory.subcategoryAcyclic D
@@ -295,8 +195,7 @@ theorem kFlatObjectsLeft_iff (K : HomotopyCategory A (ComplexShape.up ℤ)) :
   ⟨fun hK G hG ↦ (mem_subcategoryAcyclic_bifunctorPhiR_iff F G K.as).2 (hK G hG),
     fun hK G hG ↦ (mem_subcategoryAcyclic_bifunctorPhiR_iff F G K.as).1 (hK G hG)⟩
 
-/-- The left K-flat objects span a triangulated subcategory of `K(A)`, by the mirror of
-`kFlatObjects_isTriangulated` through `bifunctorPhiR_isTriangulated`. -/
+/-- The left K-flat objects form a triangulated subcategory of `K(A)`. -/
 theorem kFlatObjectsLeft_isTriangulated : (kFlatObjectsLeft F).IsTriangulated :=
   isTriangulated_of_forall_isTriangulated _ (fun G : CochainComplex B ℤ ↦ G.Acyclic)
     (acyclicPreimageLeft F) (fun G _ ↦ by
@@ -330,9 +229,7 @@ def kFlatLocalizer :
   functor := (kFlatObjects F).ι
   map _ _ _ hf := hf
 
-/-- A supply of K-flat resolutions makes every object of `K(B)` resolvable by a K-flat one.
-For `F = ⊗_O` on a ringed site the hypothesis is
-  `DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution`. -/
+/-- If every complex has a K-flat resolution, so does every object of `K(B)`. -/
 theorem kFlatLocalizer_hasLeftResolutions
     (hres : ∀ G : CochainComplex B ℤ, ∃ (P : CochainComplex B ℤ) (f : P ⟶ G),
       KFlat F P ∧ QuasiIso f) :
@@ -345,7 +242,7 @@ theorem kFlatLocalizer_hasLeftResolutions
     w := (HomotopyCategory.quotient B (ComplexShape.up ℤ)).map f
     hw := (HomotopyCategory.quotient_map_mem_quasiIso_iff f).2 hf }⟩
 
-/-- **The K-flat objects localize to the whole derived category.** The inclusion of the
+/-- The K-flat objects localize to the whole derived category. The inclusion of the
 K-flat subcategory of `K(B)` is a localized equivalence for the quasi-isomorphisms: the
 quasi-isomorphisms are saturated and compatible with the triangulation because they are the
 homological kernel of the homology functor, the K-flat objects are a triangulated
@@ -383,8 +280,7 @@ theorem kFlatLocalizerLeft_hasLeftResolutions
     w := (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map f
     hw := (HomotopyCategory.quotient_map_mem_quasiIso_iff f).2 hf }⟩
 
-/-- **The left K-flat objects localize to the whole derived category `D(A)`**, the mirror of
-`kFlatLocalizer_isLocalizedEquivalence_of_hasLeftResolutions`. -/
+/-- The left K-flat objects localize to the derived category `D(A)` if there are enough of them. -/
 instance kFlatLocalizerLeft_isLocalizedEquivalence_of_hasLeftResolutions
     [(kFlatLocalizerLeft F).HasLeftResolutions] :
     (kFlatLocalizerLeft F).IsLocalizedEquivalence := by
@@ -417,7 +313,7 @@ private theorem isIso_map_of_homotopyEquivalences {C E : Type*} [Category C] [Ca
       (HomologicalComplex.homotopyEquivalences C (ComplexShape.up ℤ)) f hf
   exact (NatIso.isIso_map_iff e f).1 (Φ.map_isIso _)
 
-/-- A homotopy equivalence in the **first** variable becomes an isomorphism in `K(D)`. The
+/-- A homotopy equivalence in the first variable becomes an isomorphism in `K(D)`. The
 descended functor `Φ^R_{K₂}` of Tag 0G6E sends the image of a homotopy equivalence, which is
 already an isomorphism of `K(A)`, to an isomorphism; `bifunctorPhiRFactors` transports that
 back to the total complexes. -/
@@ -431,7 +327,7 @@ theorem isIso_quotient_map_map_app
   isIso_map_of_homotopyEquivalences _ ((totalToHomotopy F).flip.obj K₂)
     (DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhiRFactors F K₂) f hf
 
-/-- A homotopy equivalence in the **second** variable becomes an isomorphism in `K(D)`, by
+/-- A homotopy equivalence in the second variable becomes an isomorphism in `K(D)`, by
 the same argument through `bifunctorPhiFactors`. -/
 theorem isIso_quotient_map_obj_map
     (L₁ : CochainComplex A ℤ)
@@ -443,7 +339,7 @@ theorem isIso_quotient_map_obj_map
   isIso_map_of_homotopyEquivalences _ ((totalToHomotopy F).obj L₁)
     (DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhiFactors F L₁) g hg
 
-/-- **`Tot(F(-, -))` inverts homotopy equivalences in both variables**, which is the
+/-- `Tot(F(-, -))` inverts homotopy equivalences in both variables, which is the
 `IsInvertedBy₂` condition that `Localization.lift₂` requires. -/
 theorem totalToHomotopy_inverts :
     MorphismProperty.IsInvertedBy₂
@@ -461,10 +357,10 @@ theorem totalToHomotopy_inverts :
           (ComplexShape.up ℤ)).obj L₁).map g))
   infer_instance
 
-/-- **The descent of `F` to a bifunctor on the homotopy categories**,
+/-- The descent of `F` to a bifunctor on the homotopy categories,
 `K(A) ⥤ K(B) ⥤ K(D)`. Homotopy invariance in each variable is Tag 0G6E's one-sided
-descents, and `HomotopyCategory.quotient` is a localization at the homotopy equivalences. -/
-@[sga "4½ Etat_0 1.3.3" "special case"]
+descents, and `HomotopyCategory.quotient` is a localization at the homotopy equivalences. See also
+[SGA, 4½ Etat_0 1.3.3]. -/
 noncomputable def homotopyBifunctor :
     HomotopyCategory A (ComplexShape.up ℤ) ⥤ HomotopyCategory B (ComplexShape.up ℤ) ⥤
       HomotopyCategory D (ComplexShape.up ℤ) :=
@@ -491,8 +387,8 @@ inclusion. -/
 private theorem hasLeftCalculusOfFractions_quasiIso_inverseImage_ι (C : Type*) [Category C]
     [Abelian C] (P : ObjectProperty (HomotopyCategory C (ComplexShape.up ℤ)))
     [P.IsTriangulated] :
-    ((HomotopyCategory.quasiIso C (ComplexShape.up ℤ)).inverseImage P.ι).HasLeftCalculusOfFractions
-    := by
+    ((HomotopyCategory.quasiIso C (ComplexShape.up ℤ)).inverseImage
+      P.ι).HasLeftCalculusOfFractions := by
   have h : (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)).inverseImage P.ι =
       ((HomotopyCategory.subcategoryAcyclic C).inverseImage P.ι).trW := by
     ext X Y f
@@ -525,10 +421,7 @@ variable [HasDerivedCategory B]
 abbrev kFlatQ : (kFlatObjects F).FullSubcategory ⥤ DerivedCategory B :=
   (kFlatObjects F).ι ⋙ DerivedCategory.Qh
 
-/-- **`D(B)` is the localization of the K-flat objects of `K(B)` at the
-quasi-isomorphisms.** This is the input a bifunctor descent by `Localization.lift₂`
-consumes: a bifunctor defined on K-flat complexes and inverting quasi-isomorphisms between
-them descends to `D(B)`. -/
+/-- `D(B)` is the localization of the K-flat objects of `K(B)` at the quasi-isomorphisms. -/
 instance kFlatQ_isLocalization_of_hasLeftResolutions [(kFlatLocalizer F).HasLeftResolutions] :
     (kFlatQ F).IsLocalization (kFlatQuasiIso F) :=
   LocalizerMorphism.IsLocalizedEquivalence.isLocalization
@@ -553,8 +446,8 @@ variable [HasDerivedCategory A]
 abbrev kFlatQLeft : (kFlatObjectsLeft F).FullSubcategory ⥤ DerivedCategory A :=
   (kFlatObjectsLeft F).ι ⋙ DerivedCategory.Qh
 
-/-- **`D(A)` is the localization of the left K-flat objects of `K(A)` at the
-quasi-isomorphisms.** With `kFlatQ_isLocalization_of_hasLeftResolutions` this supplies both
+/-- `D(A)` is the localization of the left K-flat objects of `K(A)` at the
+quasi-isomorphisms. With `kFlatQ_isLocalization_of_hasLeftResolutions` this supplies both
 localizations that `Localization.lift₂` needs in order to descend `F` to a bifunctor
 `D(A) ⥤ D(B) ⥤ D(D)`. -/
 instance kFlatQLeft_isLocalization_of_hasLeftResolutions
@@ -663,13 +556,9 @@ noncomputable abbrev kFlatToDerived :
       (DerivedCategory.Qh (C := D))))
 
 omit [HasDerivedCategory A] [HasDerivedCategory B] in
-/-- **`Tot(F(-, -))` inverts quasi-isomorphisms between (left) K-flat objects**, which is the
+/-- `Tot(F(-, -))` inverts quasi-isomorphisms between (left) K-flat objects, which is the
 `IsInvertedBy₂` condition `Localization.lift₂` needs in order to descend the bifunctor from
-the K-flat objects of the homotopy categories to the derived categories.
-
-Unlike the `ModuleCat` template, which has only one preservation lemma and supplies the
-other variable from the Koszul braiding, both variables here are a preservation lemma of its
-own: `quasiIso_of_kFlat` in the first and `quasiIso_of_kFlatLeft` in the second. -/
+the K-flat objects of the homotopy categories to the derived categories. -/
 theorem kFlatToDerived_inverts :
     MorphismProperty.IsInvertedBy₂ (kFlatQuasiIsoLeft F) (kFlatQuasiIso F)
       (kFlatToDerived F) := by
@@ -686,7 +575,7 @@ theorem kFlatToDerived_inverts :
         (((homotopyBifunctor F).obj K'.1).map g.hom))
   infer_instance
 
-/-- **The derived bifunctor** `D(A) ⥤ D(B) ⥤ D(D)` induced by `F`, obtained by descending
+/-- The derived bifunctor `D(A) ⥤ D(B) ⥤ D(D)` induced by `F`, obtained by descending
 `Tot(F(-, -))` along the two K-flat localizations. -/
 noncomputable def derivedBifunctor
     [(kFlatQLeft F).IsLocalization (kFlatQuasiIsoLeft F)]
@@ -714,13 +603,8 @@ noncomputable def derivedBifunctorComparisonIso :=
   CategoryTheory.Localization.Lifting₂.iso (kFlatQLeft F) (kFlatQ F)
     (kFlatQuasiIsoLeft F) (kFlatQuasiIso F) (kFlatToDerived F) (derivedBifunctor F)
 
-/-- **On (left) K-flat representatives the derived bifunctor is the total complex.** This is
-what identifies `derivedBifunctor` as the *derived* functor of `F` rather than an arbitrary
-exact bifunctor, and it is the `comparison` field of the ringed-site statement of Tag 06YU.
-
-The chain is two `Lifting₂` isomorphisms — the derived descent and the homotopy descent —
-followed by `DerivedCategory.quotientCompQhIso` in each of the three variables, which is the
-`Q` versus `Qh ∘ quotient` bridge. -/
+/-- The derived bifunctor at a left K-flat and a K-flat complex is their total complex ([stacks
+06YU]). -/
 noncomputable def comparison (K : CochainComplex A ℤ) (L : CochainComplex B ℤ)
     (hK : KFlatLeft F K) (hL : KFlat F L) :
     ((derivedBifunctor F).obj (DerivedCategory.Q.obj K)).obj (DerivedCategory.Q.obj L) ≅
@@ -853,10 +737,8 @@ noncomputable def kFlatQuotientCompQIso :
 omit [HasDerivedCategory A] [HasDerivedCategory B]
   [(kFlatQLeft F).IsLocalization (kFlatQuasiIsoLeft F)]
   [(kFlatQ F).IsLocalization (kFlatQuasiIso F)] in
-/-- `HomologicalComplex.mapBifunctorMap_comp` at a pair of identities, after `DerivedCategory.Q`,
-in the spelling `comparison_naturality`'s right-hand side actually has. Stated separately
-because the merge must fire on `Q.map a ≫ Q.map b` directly; left to `← Functor.map_comp`
-inside a `simp` set it does not. -/
+/-- In the derived category, the map of total complexes induced by `f` followed by that induced by
+`g` is the map induced by both. -/
 theorem Q_map_mapBifunctorMap_merge
     {K K' : CochainComplex A ℤ} {L L' : CochainComplex B ℤ} (f : K ⟶ K') (g : L ⟶ L') :
     DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap f (𝟙 L) F
@@ -871,7 +753,5 @@ theorem Q_map_mapBifunctorMap_merge
 end Naturality
 
 end CochainComplex.KFlatBifunctor
-
-end
 
 end

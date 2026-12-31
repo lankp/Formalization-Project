@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FibreProductAffineChart/ChartBoxSectionRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,30 +10,17 @@ public import SchemeTheory.CohomologyOfSchemes.CoefficientIso.Unit
 public import SchemeTheory.MorphismsOfSchemes.FibreProductAffineChart.ChartBoxSectionLocalTensor
 
 /-!
-# The local box section of a chart, as a section of the box product over the chart
-
-Let `a : X ⟶ S` and `b : Y ⟶ S`, let `F` and `G` be modules on `X` and on `Y`, and let `c` be a
-chart of `X ×_S Y`. The comparison `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`
-of the restriction along the chart morphism with the inverse image along it carries the section
-`DCAG.ExternalTensorPullback.externalTensorSection` of `F ⊠ G` attached to a pair of local
-sections, read over the image of the chart, to
-`DCAG.FibreProductAffineChart.Chart.boxSectionLocal`.
+# Restriction of the sections `s ⊠ t`
 
 ## Main results
 
-* `DCAG.ExternalTensorPullback.externalTensorSection_presheaf_map`: the section of `F ⊠ G`
-  attached to a pair of local sections is compatible with restriction of the open it is read over.
-* `DCAG.ExternalTensorPullback.modulesPullbackUnitTop_restrictFunctorIsoPullback`: for an open
-  immersion and an open of the target whose preimage is the whole source, the global section of
-  the inverse image attached to a section over that open is the comparison applied to its
-  restriction to the image of the immersion.
-* `DCAG.FibreProductAffineChart.Chart.restrictFunctorIsoPullback_hom_externalTensorSection`:
-  the comparison carries the external tensor section over the image of a chart to the chart's
-  local box section.
+* `DCAG.ExternalTensorPullback.externalTensorSection_presheaf_map`: the restriction of `s ⊠ t` to a
+  smaller open is `s ⊠ t`.
+* `DCAG.FibreProductAffineChart.Chart.restrictFunctorIsoPullback_hom_externalTensorSection`: the
+  isomorphism of the restriction to a chart with the pullback takes `s ⊠ t` to `boxSectionLocal`.
 
 ## References
 
-* [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
 * [Stacks Project, Tag 0G45](https://stacks.math.columbia.edu/tag/0G45)
 -/
 
@@ -47,8 +34,7 @@ universe u
 
 namespace DCAG.ExternalTensorPullback
 
-/-- The restriction to a smaller open of the section of `F ⊠ G` attached to a pair of local
-sections is the section attached to the same pair. -/
+/-- The restriction of `x ⊠ y` from `W` to `W'` is `x ⊠ y`. -/
 theorem externalTensorSection_presheaf_map {S P Q : Scheme.{u}} (p : P ⟶ S) (q : Q ⟶ S)
     (F : P.Modules) (G : Q.Modules) {U : P.Opens} {V : Q.Opens} (x : Γ(F, U)) (y : Γ(G, V))
     {W W' : (pullback p q).Opens} (hW₁ : W ≤ pullback.fst p q ⁻¹ᵁ U)
@@ -75,9 +61,8 @@ theorem externalTensorSection_presheaf_map {S P Q : Scheme.{u}} (p : P ⟶ S) (q
         ((Scheme.Modules.pullback (pullback.fst p q)).obj F)
         ((Scheme.Modules.pullback (pullback.snd p q)).obj G) (op W') (z ⊗ₜ w)) h2 h3)
 
-/-- For an open immersion `j` and an open `U` of the target whose preimage is the whole source,
-the global section of `j ^* M` attached to a section `s` of `M` over `U` is the image under the
-comparison of the restriction of `s` to the image of `j`. -/
+/-- For an open immersion `j` and an open `U` that contains its image, the isomorphism of the
+restriction along `j` with `j^*` takes the restriction of `s` to the pullback of `s`. -/
 theorem modulesPullbackUnitTop_restrictFunctorIsoPullback {Z W : Scheme.{u}} (j : Z ⟶ W)
     [IsOpenImmersion j] (M : W.Modules) (U : W.Opens) (hU : j ⁻¹ᵁ U = ⊤) (s : Γ(M, U))
     (hle : j ''ᵁ (⊤ : Z.Opens) ≤ U) :
@@ -119,10 +104,8 @@ variable [Algebra Γ(S, c.base) Γ(X, c.left)] [Algebra Γ(S, c.base) Γ(Y, c.ri
   (hr : ofHom (algebraMap Γ(S, c.base) Γ(Y, c.right)) = c.rightHom)
   (F : X.Modules) (G : Y.Modules)
 
-/-- The comparison of the restriction along the chart morphism with the inverse image along it
-carries the section of `F ⊠ G` attached to a section `s` of `F` over `U'` and a section `t` of `G`
-over `V'`, read over the image of the chart, to
-`DCAG.FibreProductAffineChart.Chart.boxSectionLocal`. -/
+/-- The isomorphism of the restriction to a chart with the pullback takes `s ⊠ t` to
+`boxSectionLocal`. -/
 theorem restrictFunctorIsoPullback_hom_externalTensorSection (U' : X.Opens) (V' : Y.Opens)
     (hU : c.fromSpecLeft ⁻¹ᵁ U' = ⊤) (hV : c.fromSpecRight ⁻¹ᵁ V' = ⊤)
     (s : Γ(F, U')) (t : Γ(G, V'))
@@ -155,5 +138,3 @@ theorem restrictFunctorIsoPullback_hom_externalTensorSection (U' : X.Opens) (V' 
 end Chart
 
 end DCAG.FibreProductAffineChart
-
-end

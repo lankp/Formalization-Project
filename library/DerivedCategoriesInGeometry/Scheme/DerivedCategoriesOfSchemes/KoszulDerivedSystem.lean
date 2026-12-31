@@ -2,46 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/KoszulDerivedSystem.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Koszul
-public import Mathlib.Algebra.Homology.Embedding.Extend
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.AlgebraicGeometry.Restrict
+public import Mathlib.Algebra.Lie.OfAssociative
 public import Preliminaries.CohomologyOfSheaves.DerivedCategory.CohomologyOnAnOpenSubspace
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
 public import Preliminaries.MoreOnAlgebra.Homotopy
 public import Preliminaries.MoreOnAlgebra.Relations
 public import SchemeTheory.Schemes.Modules.TildeExactness
 public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
+import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExtensionByZeroBaseChange
 
 /-!
 # The derived Koszul system on an affine scheme and its augmentation to the structure sheaf
 
-Let `A` be a commutative ring, let `f = (f₁, …, f_r)` be a finite sequence of elements of `A`,
-let `X = Spec A` and let `U = D(f₁) ∪ ⋯ ∪ D(f_r) ⊆ X`.  Sheafifying the inverse system of
-truncated Koszul complexes `I^•(f₁^e, …, f_r^e)` gives an inverse system `e ↦ Iₑ` of objects of
-`D(𝒪_X)`, and the degree-one Koszul differential `K₁(f^{e+1}) → K₀(f^{e+1}) ≅ A` sheafifies to a
-compatible system of maps `Iₑ → 𝒪_X`.
-
-The main result is that these maps become isomorphisms after restriction to `U`.  Locally on
-`D(fᵢ)` the element `fᵢ` is invertible, so multiplication by `fᵢ^{e+1}` is null-homotopic on the
-Koszul complex and the augmentation is a quasi-isomorphism there; since the `D(fᵢ)` cover `U` and
-restriction detects isomorphisms of module sheaves on the stalks, the augmentation becomes
-invertible after restriction to `U`.
+Let `A` be a commutative ring, `f = (f₁, …, f_r)` a finite sequence in `A`, `X = Spec A` and
+`U = D(f₁) ∪ ⋯ ∪ D(f_r)`. The sheaves associated to the truncated Koszul complexes
+`I^•(f₁^{e+1}, …, f_r^{e+1})` form an inverse system `e ↦ Iₑ` in `D(𝒪_X)` with compatible maps
+`Iₑ ⟶ 𝒪_X`. These maps are isomorphisms over `U`, because multiplication by `fᵢ^{e+1}` is homotopic
+to zero on the Koszul complex.
 
 ## Main definitions
 
-* `Koszul.DerivedSystem.basicOpens`, `Koszul.DerivedSystem.unionOfBasicOpens` and
-  `Koszul.DerivedSystem.basicOpenCover` are the opens `D(fᵢ)`, their union `U` and the covering
-  of `U` by them.
+* `Koszul.DerivedSystem.basicOpens` and `Koszul.DerivedSystem.unionOfBasicOpens` are the opens
+  `D(fᵢ)` and their union `U`.
 * `Koszul.DerivedSystem.derivedCat` is `D(𝒪_X)` and
   `Koszul.DerivedSystem.structureSheafObject` is `𝒪_X` placed in degree zero.
 * `Koszul.DerivedSystem.sheafifyModule` is the associated-sheaf functor `M ↦ M̃` and
   `Koszul.DerivedSystem.derivedSheafify` is derived sheafification `D(A) ⥤ D(𝒪_X)`.
-* `Koszul.DerivedSystem.koszulDerivedSystem` is the inverse system `I₁ ← I₂ ← I₃ ← ⋯` in
+* `Koszul.DerivedSystem.koszulDerivedSystem` is the inverse system `I₀ ← I₁ ← I₂ ← ⋯` in
   `D(𝒪_X)`.
 * `Koszul.DerivedSystem.koszulIdealAugmentation` is the degree-one Koszul differential, read as
   a map `I^•(f^{e+1}) ⟶ A[0]`, and
@@ -58,34 +52,13 @@ invertible after restriction to `U`.
   restriction of `Iₑ → 𝒪_X`, together with
   `Koszul.DerivedSystem.restrictionIsoOfUnion_inv` identifying its inverse.
 
-## Implementation notes
-
-Following the indexing of the Koszul system, the index `e : ℕ` stands for the exponent `e + 1`,
-so stage `e` is attached to `I^•(f₁^{e+1}, …, f_r^{e+1})`.  A finite sequence `f₁, …, f_r` is an
-ordered `r`-tuple, so the index type is `Fin r`.
-
-The base ring is an object `A` of `CommRingCat`, not a type with a `CommRing` instance passed
-through `CommRingCat.of`: every typeclass about `AlgebraicGeometry.tilde.functor` is stated for a
-variable of `CommRingCat`, and instance search does not see through `CommRingCat.of`.
-
-The structure sheaf of rings is spelled `(Spec A).ringCatSheaf` and the modules over it
-`SheafOfModules (Spec A).ringCatSheaf`; `AlgebraicGeometry.tilde.functor` lands in the
-definitionally equal but separately instanced `(Spec A).Modules`, so the laundered
-`Koszul.DerivedSystem.sheafifyModule` is used throughout.  `structureSheafObject` is the
-degree-zero single functor applied to the unit module, which is the same object as the structure
-sheaf complex of the ringed site of `Spec A`.
-
-Derived restriction to an open subspace inverts the quasi-isomorphisms, so it has a total right
-derived functor; `homotopyRestriction_hasRightDerivedFunctor` records this, which is why none of
-the statements below carries a `HasRightDerivedFunctor` hypothesis.
-
 ## References
 
-* [Stacks Project, Tag 08DC](https://stacks.math.columbia.edu/tag/08DC)
-* [Stacks Project, Tag 08CZ](https://stacks.math.columbia.edu/tag/08CZ)
-* [Stacks Project, Tag 08CY](https://stacks.math.columbia.edu/tag/08CY)
-* [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
-* [Stacks Project, Tag 0D5V](https://stacks.math.columbia.edu/tag/0D5V)
+* [Stacks, Tag 08DC](https://stacks.math.columbia.edu/tag/08DC)
+* [Stacks, Tag 08CZ](https://stacks.math.columbia.edu/tag/08CZ)
+* [Stacks, Tag 08CY](https://stacks.math.columbia.edu/tag/08CY)
+* [Stacks, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
+* [Stacks, Tag 0D5V](https://stacks.math.columbia.edu/tag/0D5V)
 -/
 
 @[expose] public noncomputable section
@@ -100,20 +73,6 @@ namespace Koszul.DerivedSystem
 attribute [local instance] HasDerivedCategory.standard
 
 /-! ### Exactness of restriction to an open subspace -/
-
-/-- Restriction to an open subspace is left exact: it is a right adjoint. -/
-public instance jStar_preservesFiniteLimits {X : TopCat.{u}}
-    (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X) :
-    PreservesFiniteLimits (jStar U O) :=
-  have : (jStar U O).IsRightAdjoint := (jShriekAdjunction U O).isRightAdjoint
-  inferInstance
-
-/-- Restriction to an open subspace is right exact: it is a left adjoint. -/
-public instance jStar_preservesFiniteColimits {X : TopCat.{u}}
-    (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X) :
-    PreservesFiniteColimits (jStar U O) :=
-  have : (jStar U O).IsLeftAdjoint := (jStarAdjunction U O).isLeftAdjoint
-  inferInstance
 
 /-- Restriction to an open subspace has a total right derived functor: being exact, it inverts
 the quasi-isomorphisms already after passing to the derived category. -/
@@ -147,10 +106,7 @@ public abbrev unionOfBasicOpens (f : Fin r → A) : (Spec A).Opens := ⨆ i, bas
 public abbrev derivedCat (A : CommRingCat.{u}) :=
   DerivedCategory (SheafOfModules.{u} (Spec A).ringCatSheaf)
 
-/-- The associated-sheaf functor `M ↦ M̃` on `X = Spec A`, with its codomain spelled as the
-modules over `(Spec A).ringCatSheaf`.  The two spellings of that category are the same type but
-carry separately declared instances, and this is the one in which the derived category of
-`𝒪_X`-modules above is taken. -/
+/-- The functor `M ↦ M̃` from `A`-modules to `𝒪_X`-modules on `X = Spec A`. -/
 public def sheafifyModule (A : CommRingCat.{u}) :
     ModuleCat.{u} A ⥤ SheafOfModules.{u} (Spec A).ringCatSheaf :=
   tilde.functor A
@@ -190,7 +146,7 @@ public abbrev restrictionToUnion (f : Fin r → A) :
 
 /-! ### The derived Koszul system -/
 
-/-- The inverse system `I₁ ← I₂ ← I₃ ← ⋯` in `D(𝒪_X)`: the system of truncated Koszul complexes,
+/-- The inverse system `I₀ ← I₁ ← I₂ ← ⋯` in `D(𝒪_X)`: the system of truncated Koszul complexes,
 extended from nonnegative chain degrees to nonpositive cochain degrees and then sheafified.
 Stage `e` is attached to the Koszul ideal complex on the `(e + 1)`st powers of `f`. -/
 public def koszulDerivedSystem (f : Fin r → A) : ℕᵒᵖ ⥤ derivedCat A :=
@@ -198,8 +154,8 @@ public def koszulDerivedSystem (f : Fin r → A) : ℕᵒᵖ ⥤ derivedCat A :=
     ComplexShape.embeddingDownNat.extendFunctor (ModuleCat.{u} A) ⋙
     DerivedCategory.Q ⋙ derivedSheafify A
 
-/-- The Koszul differential from degree one to degree zero, read as the augmentation
-`I^•(f₁^{e+1}, …, f_r^{e+1}) ⟶ A[0]` of the Koszul ideal complex. -/
+/-- The augmentation `I^•(f₁^{e+1}, …, f_r^{e+1}) ⟶ A[0]` of the Koszul ideal complex, defined by
+the Koszul differential from degree one to degree zero. -/
 public def koszulIdealAugmentation (f : Fin r → A) (e : ℕ) :
     Koszul.koszulIdealComplexPower f e ⟶
       (ChainComplex.single₀ (ModuleCat.{u} A)).obj (ModuleCat.of A A) := by
@@ -238,7 +194,8 @@ public def canonicalKoszulToStructureSheaf (f : Fin r → A) (e : ℕ) :
       DerivedCategory.Q ⋙ derivedSheafify A).map (koszulIdealAugmentation f e) ≫
     (derivedRingObjectIso A).hom
 
-/-- The canonical map `Iₑ ⟶ 𝒪_X`, with the three stages of its construction spelled out. -/
+/-- The map `Iₑ ⟶ 𝒪_X` is the map of associated complexes of sheaves that the augmentation induces.
+-/
 public lemma canonicalKoszulToStructureSheaf_eq (f : Fin r → A) (e : ℕ) :
     canonicalKoszulToStructureSheaf f e =
       (derivedSheafify A).map (DerivedCategory.Q.map
@@ -267,20 +224,17 @@ public lemma koszulIdealAugmentation_transition (f : Fin r → A) (e : ℕ) :
       (Koszul.d (Koszul.seqDual (fun i ↦ f i ^ (e + 2))) 0 x)
   rw [Koszul.zeroEquiv_d_zero]
   conv_rhs => rw [Koszul.zeroEquiv_d_zero]
-  have hx := congrArg (fun g : (⋀[A]^1 (Fin r → A)) →ₗ[A] (Fin r → A) => g x)
-    (exteriorPower.oneEquiv_naturality (Koszul.coordinatewiseMul f))
-  rw [LinearMap.comp_apply, LinearMap.comp_apply] at hx
-  have hx' : (exteriorPower.oneEquiv A (Fin r → A)).toLinearMap
+  have hx : (exteriorPower.oneEquiv A (Fin r → A)).toLinearMap
       (exteriorPower.map 1 (Koszul.coordinatewiseMul f) x) =
       Koszul.coordinatewiseMul f
         ((exteriorPower.oneEquiv A (Fin r → A)).toLinearMap x) :=
-    hx
+    LinearMap.congr_fun (exteriorPower.oneEquiv_naturality (Koszul.coordinatewiseMul f)) x
   change Koszul.seqDual (fun i ↦ f i ^ (e + 1))
       ((exteriorPower.oneEquiv A (Fin r → A)).toLinearMap
         (exteriorPower.map 1 (Koszul.coordinatewiseMul f) x)) =
     Koszul.seqDual (fun i ↦ f i ^ (e + 2))
       ((exteriorPower.oneEquiv A (Fin r → A)).toLinearMap x)
-  rw [hx']
+  rw [hx]
   simp [Koszul.seqDual_apply, Koszul.coordinatewiseMul, pow_succ',
     mul_comm, mul_left_comm, mul_assoc]
 
@@ -314,6 +268,90 @@ public lemma koszulSystemToStructureSheaf_app (f : Fin r → A) (e : ℕ) :
 
 /-! ### Local contractibility of the Koszul augmentation -/
 
+section ScalarHomotopy
+
+variable (f : Fin r → A) (e : ℕ) {c : A}
+  (h : Homotopy (c • 𝟙 (Koszul.seqComplex fun j ↦ f j ^ (e + 1))) 0)
+
+/-- A homotopy between multiplication by `c` on the Koszul complex and zero defines a morphism from
+`A[0]` to the Koszul ideal complex, by its component from degree `0` to degree `1`. -/
+private def koszulIdealSection :
+    (ChainComplex.single₀ (ModuleCat.{u} A)).obj (ModuleCat.of A A) ⟶
+      Koszul.koszulIdealComplexPower f e :=
+  (ChainComplex.fromSingle₀Equiv _ _).symm
+    (ModuleCat.ofHom (exteriorPower.zeroEquiv A (Fin r → A)).symm.toLinearMap ≫ h.hom 0 1)
+
+/-- The morphism `koszulIdealSection` followed by the augmentation is multiplication by `c`. -/
+private lemma koszulIdealSection_comp_augmentation :
+    koszulIdealSection f e h ≫ koszulIdealAugmentation f e = c • 𝟙 _ := by
+  let K := Koszul.seqComplex fun j ↦ f j ^ (e + 1)
+  let u : ModuleCat.of A A ⟶ K.X 0 :=
+    ModuleCat.ofHom (exteriorPower.zeroEquiv A (Fin r → A)).symm.toLinearMap
+  let v : K.X 0 ⟶ ModuleCat.of A A :=
+    ModuleCat.ofHom (exteriorPower.zeroEquiv A (Fin r → A)).toLinearMap
+  have huv : u ≫ v = 𝟙 (ModuleCat.of A A) := ModuleCat.hom_ext <| LinearMap.ext fun x ↦
+    (exteriorPower.zeroEquiv A (Fin r → A)).apply_symm_apply x
+  have h₀ : h.hom 0 1 ≫ K.d 1 0 = c • 𝟙 (K.X 0) := by
+    have hc := h.comm 0
+    rw [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex] at hc
+    simpa using hc.symm
+  have hstep : (u ≫ h.hom 0 1) ≫ (K.d 1 0 ≫ v) = c • 𝟙 (ModuleCat.of A A) := by
+    rw [Category.assoc, ← Category.assoc (h.hom 0 1), h₀,
+      Linear.smul_comp, Category.id_comp, Linear.comp_smul, huv]
+  exact (ChainComplex.fromSingle₀Equiv _ (ModuleCat.of A A)).injective hstep
+
+/-- In positive degrees `m` multiplication by `c` on the Koszul complex is `d h + h d`. -/
+private lemma smul_id_eq_d_comp_hom_add (m : ℕ) :
+    c • 𝟙 ((Koszul.seqComplex fun j ↦ f j ^ (e + 1)).X (m + 1)) =
+      (Koszul.seqComplex fun j ↦ f j ^ (e + 1)).d (m + 1) m ≫ h.hom m (m + 1) +
+        h.hom (m + 1) (m + 2) ≫ (Koszul.seqComplex fun j ↦ f j ^ (e + 1)).d (m + 2) (m + 1) := by
+  have hm := h.comm (m + 1)
+  rw [Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex] at hm
+  simpa using hm
+
+/-- In degree zero the augmentation followed by `koszulIdealSection` is `d h`. -/
+private lemma augmentation_comp_koszulIdealSection_f_zero :
+    (koszulIdealAugmentation f e ≫ koszulIdealSection f e h).f 0 =
+      (Koszul.seqComplex fun j ↦ f j ^ (e + 1)).d 1 0 ≫ h.hom 0 1 := by
+  let K := Koszul.seqComplex fun j ↦ f j ^ (e + 1)
+  let u : ModuleCat.of A A ⟶ K.X 0 :=
+    ModuleCat.ofHom (exteriorPower.zeroEquiv A (Fin r → A)).symm.toLinearMap
+  let v : K.X 0 ⟶ ModuleCat.of A A :=
+    ModuleCat.ofHom (exteriorPower.zeroEquiv A (Fin r → A)).toLinearMap
+  have hvu : v ≫ u = 𝟙 (K.X 0) := ModuleCat.hom_ext <| LinearMap.ext fun x ↦
+    (exteriorPower.zeroEquiv A (Fin r → A)).symm_apply_apply x
+  change (K.d 1 0 ≫ v) ≫ (u ≫ h.hom 0 1) = K.d 1 0 ≫ h.hom 0 1
+  rw [Category.assoc, ← Category.assoc v u, hvu, Category.id_comp]
+
+/-- The augmentation followed by `koszulIdealSection` is homotopic to multiplication by `c`. -/
+private def augmentationCompKoszulIdealSectionHomotopy :
+    Homotopy (koszulIdealAugmentation f e ≫ koszulIdealSection f e h) (c • 𝟙 _) :=
+  let K := Koszul.seqComplex fun j ↦ f j ^ (e + 1)
+  let I := Koszul.koszulIdealComplexPower f e
+  let H (n m : ℕ) : I.X n ⟶ I.X m := h.hom (n + 1) (m + 1)
+  { hom := H
+    zero := fun n m hnm ↦ h.zero _ _ (by
+      simpa only [ComplexShape.down_Rel, Nat.add_right_cancel_iff] using hnm)
+    comm := fun n ↦ by
+      cases n with
+      | zero =>
+        refine (augmentation_comp_koszulIdealSection_f_zero f e h).trans ?_
+        simp only [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex]
+        change K.d 1 0 ≫ h.hom 0 1 =
+          ((0 : K.X 1 ⟶ K.X 1) + h.hom 1 2 ≫ (-K.d 2 1)) + c • 𝟙 (K.X 1)
+        rw [smul_id_eq_d_comp_hom_add f e h 0, Preadditive.comp_neg]
+        abel
+      | succ n =>
+        dsimp only [HomologicalComplex.comp_f]
+        simp only [Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex]
+        rw [koszulIdealSection, ChainComplex.fromSingle₀Equiv_symm_apply_f_succ, Limits.comp_zero]
+        change 0 = ((-K.d (n + 2) (n + 1)) ≫ h.hom (n + 1) (n + 2) +
+          h.hom (n + 2) (n + 3) ≫ (-K.d (n + 3) (n + 2))) + c • 𝟙 (K.X (n + 2))
+        rw [smul_id_eq_d_comp_hom_add f e h (n + 1), Preadditive.neg_comp, Preadditive.comp_neg]
+        abel }
+
+end ScalarHomotopy
+
 /-- Multiplication by `fᵢ^{e+1}` factors through the augmentation `I^•(f^{e+1}) ⟶ A[0]` in both
 directions, the second time up to homotopy: the Koszul complex on a sequence is annihilated up to
 homotopy by each member of the sequence. -/
@@ -324,68 +362,10 @@ private lemma koszulIdealAugmentation_scalar_homotopy
       s ≫ koszulIdealAugmentation f e = f i ^ (e + 1) • 𝟙 _ ∧
       Nonempty (Homotopy (koszulIdealAugmentation f e ≫ s)
         (f i ^ (e + 1) • 𝟙 _)) := by
-  let g : Fin r → A := fun j ↦ f j ^ (e + 1)
-  let K := Koszul.seqComplex g
-  let I := Koszul.koszulIdealComplexPower f e
-  let L := (ChainComplex.single₀ (ModuleCat.{u} A)).obj (ModuleCat.of A A)
-  let α := koszulIdealAugmentation f e
-  obtain ⟨hcontr⟩ :=
-    (Koszul.koszulSeq_smul_nullHomotopic_and_span_le_annihilator g).1 i
-  have hzero : hcontr.hom 0 1 ≫ K.d 1 0 = g i • 𝟙 (K.X 0) := by
-    have hc := hcontr.comm 0
-    rw [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex] at hc
-    simpa using hc.symm
-  let u : ModuleCat.of A A ⟶ K.X 0 :=
-    ModuleCat.ofHom ((exteriorPower.zeroEquiv A (Fin r → A)).symm.toLinearMap)
-  let v : K.X 0 ⟶ ModuleCat.of A A :=
-    ModuleCat.ofHom ((exteriorPower.zeroEquiv A (Fin r → A)).toLinearMap)
-  have huv : u ≫ v = 𝟙 (ModuleCat.of A A) := ModuleCat.hom_ext <| LinearMap.ext fun x =>
-    (exteriorPower.zeroEquiv A (Fin r → A)).apply_symm_apply x
-  have hvu : v ≫ u = 𝟙 (K.X 0) := ModuleCat.hom_ext <| LinearMap.ext fun x =>
-    (exteriorPower.zeroEquiv A (Fin r → A)).symm_apply_apply x
-  let s : L ⟶ I :=
-    (ChainComplex.fromSingle₀Equiv I (ModuleCat.of A A)).symm (u ≫ hcontr.hom 0 1)
-  have hstep : (u ≫ hcontr.hom 0 1) ≫ (K.d 1 0 ≫ v) = g i • 𝟙 (ModuleCat.of A A) := by
-    rw [Category.assoc, ← Category.assoc (hcontr.hom 0 1), hzero,
-      Linear.smul_comp, Category.id_comp, Linear.comp_smul, huv]
-  have hsα : s ≫ α = g i • 𝟙 L :=
-    (ChainComplex.fromSingle₀Equiv L (ModuleCat.of A A)).injective hstep
-  have hc (m : ℕ) : g i • 𝟙 (K.X (m + 1)) = K.d (m + 1) m ≫ hcontr.hom m (m + 1) +
-      hcontr.hom (m + 1) (m + 2) ≫ K.d (m + 2) (m + 1) := by
-    have h := hcontr.comm (m + 1)
-    rw [Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex] at h
-    simpa using h
-  let Hhom : ∀ n m : ℕ, I.X n ⟶ I.X m := fun n m ↦ hcontr.hom (n + 1) (m + 1)
-  let H : Homotopy (α ≫ s) (g i • 𝟙 I) := {
-    hom := Hhom
-    zero := by
-      intro n m hnm
-      change hcontr.hom (n + 1) (m + 1) = 0
-      apply hcontr.zero
-      simpa only [ComplexShape.down_Rel, Nat.add_right_cancel_iff] using hnm
-    comm := by
-      intro n
-      cases n with
-      | zero =>
-          dsimp only [HomologicalComplex.comp_f, HomologicalComplex.id_f]
-          simp only [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex]
-          change (K.d 1 0 ≫ v) ≫ (u ≫ hcontr.hom 0 1) =
-            ((0 : K.X 1 ⟶ K.X 1) + hcontr.hom 1 2 ≫ (-K.d 2 1)) + g i • 𝟙 (K.X 1)
-          have hlhs : (K.d 1 0 ≫ v) ≫ (u ≫ hcontr.hom 0 1) =
-              K.d 1 0 ≫ hcontr.hom 0 1 := by
-            rw [Category.assoc, ← Category.assoc v u, hvu, Category.id_comp]
-          rw [hlhs, hc 0, Preadditive.comp_neg]
-          abel
-      | succ n =>
-          dsimp only [HomologicalComplex.comp_f, HomologicalComplex.id_f]
-          simp only [Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex]
-          rw [ChainComplex.fromSingle₀Equiv_symm_apply_f_succ, Limits.comp_zero]
-          change 0 = ((-K.d (n + 2) (n + 1)) ≫
-              hcontr.hom (n + 1) (n + 2) + hcontr.hom (n + 2) (n + 3) ≫
-                (-K.d (n + 3) (n + 2))) + g i • 𝟙 (K.X (n + 2))
-          rw [hc (n + 1), Preadditive.neg_comp, Preadditive.comp_neg]
-          abel }
-  exact ⟨s, hsα, ⟨H⟩⟩
+  obtain ⟨h⟩ :=
+    (Koszul.koszulSeq_smul_nullHomotopic_and_span_le_annihilator fun j ↦ f j ^ (e + 1)).1 i
+  exact ⟨koszulIdealSection f e h, koszulIdealSection_comp_augmentation f e h,
+    ⟨augmentationCompKoszulIdealSectionHomotopy f e h⟩⟩
 
 /-- A morphism both of whose composites with a second morphism are invertible is itself
 invertible. -/
@@ -449,7 +429,7 @@ private lemma specScalar_app {R : CommRingCat.{u}} (a : R) (M : (Spec R).Modules
     (U : (Spec R).Opens) (x : Γ(M, U)) :
     (specScalar a M).val.app (op U) x = a • x := by
   have h := (modulesSpecToSheaf (R := R)).map_preimage (specScalarSheaf a M)
-  have h' := congrArg (fun q => (q.hom.app (op U)).hom x) h
+  have h' := congrArg (fun q ↦ (q.hom.app (op U)).hom x) h
   exact h'
 
 /-- Sheafification turns multiplication by `a` on a module into multiplication by `a` on the
@@ -482,7 +462,7 @@ private lemma specScalar_jStar_isIso {R : CommRingCat.{u}} (a : R)
   apply (NatTrans.isIso_iff_isIso_app _).2
   intro V
   apply (ConcreteCategory.isIso_iff_bijective _).2
-  change Function.Bijective (fun x : Γ(M, (TopCat.Presheaf.imF U).obj V.unop) =>
+  change Function.Bijective (fun x : Γ(M, (TopCat.Presheaf.imF U).obj V.unop) ↦
     (specScalar a M).val.app (op ((TopCat.Presheaf.imF U).obj V.unop)) x)
   simp_rw [specScalar_app]
   have hV : (TopCat.Presheaf.imF U).obj V.unop ≤ U := by
@@ -523,23 +503,6 @@ private lemma koszulIdealAugmentation_restrict_quasiIso
 
 /-! ### Restriction detects isomorphisms on an open covering -/
 
-/-- A morphism of module sheaves which becomes invertible after restriction to an open induces
-isomorphisms on the stalks at the points of that open. -/
-private lemma isIso_stalk_of_isIso_restrict {X : TopCat.{u}}
-    (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
-    (V : Opens X) {M N : SheafOfModules.{u} O} (h : M ⟶ N)
-    (hh : IsIso ((jStar V O).map h)) (x : X) (hx : x ∈ V) :
-    IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map ((toAb O).map h)) := by
-  have hab : IsIso ((toAb (resRing V O)).map ((jStar V O).map h)) :=
-    Functor.map_isIso _ _
-  have hrestr : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
-      (⟨x, hx⟩ : (Opens.toTopCat X).obj V)).map
-        (Functor.whiskerLeft (TopCat.Presheaf.imF V).op ((toAb O).map h))) := by
-    rw [← toAb_jStar_map V O h]
-    exact @Functor.map_isIso _ _ _ _ _ _ _ _ hab
-  exact (TopCat.Presheaf.isIso_stalkFunctor_map_whiskerLeft_iff V _ _
-    ((toAb O).map h) ⟨x, hx⟩).mp hrestr
-
 /-- A morphism of module sheaves which becomes invertible after restriction to each member of a
 family of opens becomes invertible after restriction to their union: both reductions pass through
 the stalks at the points of the union. -/
@@ -551,7 +514,8 @@ private lemma isIso_jStar_map_of_cover {X : TopCat.{u}}
   apply isIso_of_stalk_isIso (resRing (⨆ i, V i) O)
   intro y
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp y.2
-  have hstalk := isIso_stalk_of_isIso_restrict O (V i) h (hV i) y.1 hi
+  have hstalk :=
+    DCAG.Cohomology.ExtensionByZeroBaseChange.isIso_stalk_of_isIso_jStar_map O (V i) h (hV i) y.1 hi
   have hw := (TopCat.Presheaf.isIso_stalkFunctor_map_whiskerLeft_iff (⨆ i, V i) _ _
     ((toAb O).map h) y).mpr hstalk
   rw [← toAb_jStar_map (⨆ i, V i) O h] at hw
@@ -615,25 +579,20 @@ private lemma isIso_tildeRestrict_homologyMap_extend (f : Fin r → A) (i : Fin 
       (NatIso.isIso_map_iff
         ((tildeRestrict V).mapHomologicalComplexHomologyIso (ComplexShape.down ℕ) j)
         (koszulIdealAugmentation f e)).mp h1
-    have hnat := HomologicalComplex.extendHomologyIso_hom_naturality
-      (φ := koszulIdealAugmentation f e) (e := ComplexShape.embeddingDownNat)
-      (hj' := (rfl : ComplexShape.embeddingDownNat.f j = _))
-    have w := congrArg (tildeRestrict V).map hnat
+    have w := congrArg (tildeRestrict V).map
+      (HomologicalComplex.extendHomologyIso_hom_naturality
+        (φ := koszulIdealAugmentation f e) (e := ComplexShape.embeddingDownNat)
+        (hj' := (rfl : ComplexShape.embeddingDownNat.f j = _)))
     rw [Functor.map_comp, Functor.map_comp] at w
-    have hf : (tildeRestrict V).map (HomologicalComplex.homologyMap
+    have hc : IsIso ((tildeRestrict V).map (HomologicalComplex.homologyMap
           (HomologicalComplex.extendMap (koszulIdealAugmentation f e)
-            ComplexShape.embeddingDownNat) (ComplexShape.embeddingDownNat.f j)) =
-        ((tildeRestrict V).map (HomologicalComplex.extendHomologyIso
-              (Koszul.koszulIdealComplexPower f e) ComplexShape.embeddingDownNat rfl).hom ≫
-            (tildeRestrict V).map
-              (HomologicalComplex.homologyMap (koszulIdealAugmentation f e) j)) ≫
-          CategoryTheory.inv ((tildeRestrict V).map (HomologicalComplex.extendHomologyIso
-            ((ChainComplex.single₀ (ModuleCat.{u} A)).obj (ModuleCat.of A A))
-            ComplexShape.embeddingDownNat rfl).hom) := by
-      rw [← w]
-      simp
-    rw [hf]
-    infer_instance
+            ComplexShape.embeddingDownNat) (ComplexShape.embeddingDownNat.f j)) ≫
+        (tildeRestrict V).map (HomologicalComplex.extendHomologyIso
+          ((ChainComplex.single₀ (ModuleCat.{u} A)).obj (ModuleCat.of A A))
+          ComplexShape.embeddingDownNat rfl).hom) := by
+      rw [w]
+      infer_instance
+    exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ inferInstance hc
   · have := isIso_homologyMap_extend_of_notMem f e n (fun j hj ↦ hn ⟨j, hj⟩)
     exact Functor.map_isIso _ _
 
@@ -682,7 +641,7 @@ public lemma isIso_restrictionToUnion_map_canonical (f : Fin r → A) (e : ℕ) 
   exact (NatIso.isIso_map_iff (derivedRestrictionMapIso (unionOfBasicOpens f))
     (canonicalKoszulToStructureSheaf f e)).mpr h
 
-/-- **The maps `Iₑ → 𝒪_X` become isomorphisms after restriction to `U`.**  This is the inverse
+/-- The maps `Iₑ → 𝒪_X` become isomorphisms after restriction to `U`.  This is the inverse
 isomorphism `𝒪_X|_U ≅ Iₑ|_U`. -/
 public def restrictionIsoOfUnion (f : Fin r → A) (e : ℕ) :
     (restrictionToUnion f).obj (structureSheafObject A) ≅
@@ -698,5 +657,3 @@ public lemma restrictionIsoOfUnion_inv (f : Fin r → A) (e : ℕ) :
   rfl
 
 end Koszul.DerivedSystem
-
-end

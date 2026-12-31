@@ -2,33 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/PullbackFullyFaithful/BaseChangeComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.Descent.PullbackFullyFaithful.GluingAction
 
 /-!
-# Comparing two base changes of a descent datum
+# Two base changes of a descent datum
 
 Let `D` be a descent datum for `a : X ⟶ S` with underlying object `V` over `X`, and let
-`f₀, f₁ : X' ⟶ X` satisfy `f₀ ≫ a = f₁ ≫ a`. The gluing action of `D` carries a point of `V`
-over `f₀` to a point of `V` over `f₁`, hence gives a morphism `f₀^* V ⟶ f₁^* V` over `X'`.
-The cocycle condition makes these morphisms compose, so each is an isomorphism, and they are
-natural in `D`.
+`f₀, f₁ : X' ⟶ X` satisfy `f₀ ≫ a = f₁ ≫ a`.  The gluing isomorphism of `D` gives an isomorphism
+`f₀^* V ≅ f₁^* V` over `X'`, natural in `D`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.baseChangeMap` is the comparison morphism, and
-  `AlgebraicGeometry.DescentData.baseChangeIso` the isomorphism it defines.
-* `AlgebraicGeometry.DescentData.baseChangeSourceMap` is the map `f₀^* V ⟶ V ×_S X` sending
-  `(v, x')` to `(v, f₁ x')`.
+* `AlgebraicGeometry.DescentData.baseChangeMap`, `AlgebraicGeometry.DescentData.baseChangeIso`: the
+  morphism and the isomorphism.
+* `AlgebraicGeometry.DescentData.baseChangeSourceMap`: the map `f₀^* V ⟶ V ×_S X`,
+  `(v, x') ↦ (v, f₁ x')`.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.baseChangeMap_comp` and
-  `AlgebraicGeometry.DescentData.baseChangeMap_self` are the composition and identity laws.
-* `AlgebraicGeometry.DescentData.baseChangeMap_naturality` is naturality in the datum.
+* `AlgebraicGeometry.DescentData.baseChangeMap_comp`,
+  `AlgebraicGeometry.DescentData.baseChangeMap_self`: composition and identity.
+* `AlgebraicGeometry.DescentData.baseChangeMap_naturality`: naturality in the datum.
 
 ## References
 
@@ -143,7 +141,7 @@ private lemma pullback_over_hom_ext {f₀ f₁ : X' ⟶ X} {V W : Over X}
 lemma baseChangeMap_comp (f₂ : X' ⟶ X) (hf' : f₁ ≫ a = f₂ ≫ a) :
     D.baseChangeMap f₀ f₁ hf ≫ D.baseChangeMap f₁ f₂ hf' =
       D.baseChangeMap f₀ f₂ (hf.trans hf') := by
-  refine pullback_over_hom_ext ?_
+  apply pullback_over_hom_ext
   · rw [Over.comp_left, Category.assoc, D.baseChangeMap_left_fst, D.baseChangeMap_left_fst,
       baseChangeAct, D.comp_act]
     refine (D.act_congr (D.baseChangeMap_left_fst f₀ f₁ hf) ?_).trans
@@ -154,12 +152,13 @@ lemma baseChangeMap_comp (f₂ : X' ⟶ X) (hf' : f₁ ≫ a = f₂ ≫ a) :
 
 /-- The comparison morphism `f₀^* V ⟶ f₀^* V` is the identity. -/
 lemma baseChangeMap_self : D.baseChangeMap f₀ f₀ rfl = 𝟙 _ := by
-  refine pullback_over_hom_ext ?_
+  apply pullback_over_hom_ext
   · rw [D.baseChangeMap_left_fst, Over.id_left, Category.id_comp, baseChangeAct]
     exact (D.act_congr rfl pullback.condition.symm).trans
       (D.act_self (pullback.fst (D.obj ()).hom f₀))
 
 /-- The comparison isomorphism `f₀^* V ≅ f₁^* V` over `X'`. -/
+@[simps hom]
 def baseChangeIso :
     (Over.pullback f₀).obj (D.obj ()) ≅ (Over.pullback f₁).obj (D.obj ()) where
   hom := D.baseChangeMap f₀ f₁ hf
@@ -172,7 +171,7 @@ changes along `f₀` and `f₁` of a morphism `g : D ⟶ E` of descent data. -/
 lemma baseChangeMap_naturality {D E : DescentData (fun _ : Unit ↦ a)} (g : D ⟶ E) :
     D.baseChangeMap f₀ f₁ hf ≫ (Over.pullback f₁).map (g.hom ()) =
       (Over.pullback f₀).map (g.hom ()) ≫ E.baseChangeMap f₀ f₁ hf := by
-  refine pullback_over_hom_ext ?_
+  apply pullback_over_hom_ext
   · rw [Over.comp_left, Over.comp_left, Category.assoc, Category.assoc,
       pullbackMap_left_fst, D.baseChangeMap_left_fst_assoc, baseChangeAct,
       D.act_naturality, E.baseChangeMap_left_fst, baseChangeAct, E.comp_act]

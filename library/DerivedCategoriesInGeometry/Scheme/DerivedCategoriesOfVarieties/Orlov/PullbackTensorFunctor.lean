@@ -6,7 +6,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.CoherentAutoequivalence
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.InvertibleStalk
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Composition
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.ConvolutionPerfect
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
@@ -15,31 +15,19 @@ public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategory
 public import Preliminaries.CohomologyOnSites.DerivedTensor.DegreeZero
 public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
 public import Preliminaries.MoreOnAlgebra.TensorComplex.BifunctorSingleRightComplex
+public import Preliminaries.SheavesOfModules.Blowup.TwistFlatness
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExactAlongAnIsomorphism
 public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The functor `M ↦ f^*M ⊗^𝐋 ℒ` for an automorphism `f` and an invertible module `ℒ`
+# Invertible modules on a scheme are flat
 
-Let `f : Y ⟶ X` be an isomorphism of schemes and `ℒ` an invertible `𝒪_Y`-module. The functor
-`F'(M) = Lf^*M ⊗^𝐋 ℒ` of [Stacks, Tag 0G27] is
-`AlgebraicGeometry.dpull f ⋙ AlgebraicGeometry.dtenR`; this file identifies it with the derived
-functor of the exact functor `𝓕 ↦ f^*𝓕 ⊗ ℒ` of modules, so that on modules placed in degree zero it
-is `𝓕 ↦ (f^*𝓕 ⊗ ℒ)[0]`, naturally.
+## Main results
 
-* An invertible module is flat: tensoring by it is an equivalence of categories
-  (`DCAG.SheafOfModules.isEquivalence_tensorRightFunctor_of_stacksIsInvertible`), hence exact.
-* `- ⊗^𝐋 ℒ[0]` is the derived functor of `- ⊗ ℒ` for flat `ℒ`: `ℒ[0]` is K-flat, so the
-  derived tensor product is computed by the total tensor complex, which is `- ⊗ ℒ` applied
-  degreewise.
-* `Lf^*` is the derived functor of `f^*` because `f`, an isomorphism, is flat.
-
-## Main definitions
-
-* `DCAG.AlgebraicGeometry.DerivedVarieties.Orlov.pullbackDerivedTensorIso`: its identification
-  with the derived functor of `𝓕 ↦ f^*𝓕 ⊗ ℒ`.
+* `DCAG.AlgebraicGeometry.DerivedVarieties.Orlov.isFlat_of_isInvertible`: an invertible module on a
+  scheme is flat.
 
 ## References
 
@@ -51,7 +39,7 @@ is `𝓕 ↦ (f^*𝓕 ⊗ ℒ)[0]`, naturally.
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open DCAG.Cohomology.PerfectComplexes
 open DCAG.Perfect.BoundedLocallyFreeComplexes (PerfectDerivedCategory)
-open AlgebraicGeometry.CoherentModuleFunctors RingedSpaceModuleAdjunction
+open RingedSpaceModuleAdjunction
 
 universe u
 
@@ -63,13 +51,11 @@ variable {X Y : Scheme.{u}}
 
 /-! ### Exactness -/
 
-/-- **Tensoring by an invertible module is exact**: it is an equivalence of categories. -/
+/-- An invertible module on a scheme is flat. -/
 theorem isFlat_of_isInvertible (L : Y.Modules)
     (hL : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
-    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.sheaf) L := by
-  have := DCAG.SheafOfModules.isEquivalence_tensorRightFunctor_of_stacksIsInvertible
-    (O := Y.presheaf) (hO := Y.ringCatSheaf.2) L (hL := hL)
-  exact (exactFunctor_iff _).2 ⟨inferInstance, inferInstance⟩
+    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.sheaf) L :=
+  DCAG.SheafOfModules.isFlat_of_isInvertible (X := Y.toRingedSpace) L hL
 
 end DCAG.AlgebraicGeometry.DerivedVarieties.Orlov
 

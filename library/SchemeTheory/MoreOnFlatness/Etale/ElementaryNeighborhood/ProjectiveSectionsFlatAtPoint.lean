@@ -2,74 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Etale/ElementaryNeighborhood/ProjectiveSectionsFlatAtPoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.EtaleMorphismsOfSchemes.ElementaryNeighborhood.ShrinkingToBasicOpen
-public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackScheme
-public import SchemeTheory.MoreOnMorphisms.FlatLocus
-public import SchemeTheory.MorphismsOfSchemes.Flat.QuasicoherentCriteria
-public import SchemeTheory.MoreOnFlatness.Morphisms.FlatMorphisms.EtaleBase
-public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.PullbackFlatness
 public import Preliminaries.CommutativeAlgebra.Flat.DevissageLocalizeAwayProjective
+public import SchemeTheory.EtaleMorphismsOfSchemes.ElementaryNeighborhood.GlobalSectionsCompleteDevissage
+public import SchemeTheory.EtaleMorphismsOfSchemes.ElementaryNeighborhood.ShrinkingToBasicOpen
+public import SchemeTheory.MoreOnFlatness.Etale.ElementaryNeighborhood.ProjectiveSections05ID
+public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackScheme
 import SchemeTheory.LimitsOfSchemes.CanonicalDescent
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.ShortExact
+import SchemeTheory.LimitsOfSchemes.HomGlue
 
 /-!
-# Projective sections from flatness at a single point
+# Projective sections after elementary étale neighbourhoods
 
-Stacks Tag 05ID: let `f : X ⟶ S` be locally of finite presentation, let `F` be a quasi-coherent
-`𝒪_X`-module of finite presentation and let `x` be a point of `X` at which `F` is flat over `S`.
-Then there is a commutative square of pointed schemes
-```
-  (X, x) ← (X', x')
-    ↓         ↓
-  (S, s) ← (S', s')
-```
-whose horizontal arrows are elementary étale neighbourhoods, with `X'` and `S'` affine, such that
-`Γ(X', g^*F)` is a projective `Γ(S', 𝒪_{S'})`-module.
-
-The proof has three moves. Openness of the flat locus (Tag 0399) replaces `X` by the open
-subscheme on which `F` is flat over `S` everywhere; Proposition 05HR together with Remark 05I0
-produces an affine elementary étale square over which the global sections of the pullback of `F`
-acquire a complete dévissage at the prime belonging to the distinguished point; and Lemma 05IB
-over a general base turns that dévissage, together with flatness of those sections, into
-projectivity after inverting one global function `a` on the new base which does not vanish at the
-distinguished point. Shrinking the square to the basic opens of `a` and of its pullback restores
-all the data of the square and identifies the localized sections with the sections there.
-
-## Main definitions
-
-There are no new definitions.
+Let $f : X → S$ be locally of finite presentation and let $F$ be a quasi-coherent
+$\mathcal O_X$-module of finite presentation that is flat over $S$ at $x$. There are affine
+elementary étale neighbourhoods $g : (X', x') → (X, x)$ and $(S', s') → (S, f(x))$ and a morphism
+$X' → S'$ over $f$ that maps $x'$ to $s'$ such that $Γ(X', g^*F)$ is a projective
+$Γ(S', \mathcal O_{S'})$-module.
 
 ## Main results
 
-* `AlgebraicGeometry.flat_globalSections_of_isFlatOver`: for an affine square of étale
-  neighbourhoods over `f`, flatness of `F` over `S` at every point of `X` makes the global
-  sections of the pullback of `F` flat over the global functions on the lower neighbourhood.
-* `AlgebraicGeometry.exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt`:
-  **Tag 05ID**.
-
-## Implementation notes
-
-The prime at which the dévissage sits has to be the one belonging to the distinguished point of
-the upper neighbourhood: the element Lemma 05IB produces lies outside its contraction to the
-base, and that is what makes the element invertible at the distinguished point of the lower
-neighbourhood, hence the shrinking possible.
-
-Replacing `X` by the flat locus changes the module from `F` to its pullback, so the sections
-appearing in the conclusion are compared with those of the pullback through
-`AlgebraicGeometry.Scheme.Modules.pullbackComp`; the comparison is linear over the functions on
-the new base because it is a morphism of sheaves of modules on the upper neighbourhood.
+* `AlgebraicGeometry.exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt`: the
+  statement above
+* `AlgebraicGeometry.flat_globalSections_of_isFlatOver`: if $F$ is flat over $S$, then its sections
+  on an affine étale neighbourhood are flat over the functions on an affine étale neighbourhood of
+  the base
 
 ## References
 
 * [Stacks Project, Tag 05ID](https://stacks.math.columbia.edu/tag/05ID)
-* [Stacks Project, Tag 0399](https://stacks.math.columbia.edu/tag/0399)
-* [Stacks Project, Tag 05HR](https://stacks.math.columbia.edu/tag/05HR)
-* [Stacks Project, Tag 05I0](https://stacks.math.columbia.edu/tag/05I0)
-* [Stacks Project, Tag 05IB](https://stacks.math.columbia.edu/tag/05IB)
 -/
 
 @[expose] public noncomputable section
@@ -82,15 +46,15 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- An endomorphism of a sheaf of modules equal to the identity acts trivially on global
-sections. -/
+/-- An endomorphism of a sheaf of modules equal to the identity is the identity on global sections.
+-/
 private theorem app_top_apply_of_eq_id {Y : Scheme.{u}} {M : Y.Modules} {ψ : M ⟶ M} (h : ψ = 𝟙 M)
     (t : Γ(M, (⊤ : Y.Opens))) : (ψ.app ⊤).hom t = t := by
   subst h
   simp
 
-/-- An isomorphism of sheaves of modules on a scheme is an isomorphism of their global sections,
-linear over any ring acting on both of them through the global functions on that scheme. -/
+/-- The isomorphism on global sections of an isomorphism of modules, linear over a ring that acts
+through the global functions. -/
 private def globalSectionsEquivOfIso {Y : Scheme.{u}} {M N : Y.Modules} (e : M ≅ N) {R : Type*}
     [CommRing R] (φ : R →+* Γ(Y, ⊤)) :
     letI : Module R Γ(M, (⊤ : Y.Opens)) := Module.compHom _ φ
@@ -105,8 +69,8 @@ private def globalSectionsEquivOfIso {Y : Scheme.{u}} {M N : Y.Modules} (e : M �
     left_inv := fun t => app_top_apply_of_eq_id e.hom_inv_id t
     right_inv := fun t => app_top_apply_of_eq_id e.inv_hom_id t }
 
-/-- Projectivity of the global sections of a sheaf of modules on a scheme, over a ring acting
-through the global functions, depends only on its isomorphism class. -/
+/-- Projectivity of the global sections over a ring that acts through the global functions is
+invariant under isomorphisms of modules. -/
 private theorem projective_globalSections_of_iso {Y : Scheme.{u}} {M N : Y.Modules} (e : M ≅ N)
     {R : Type*} [CommRing R] (φ : R →+* Γ(Y, ⊤))
     (hM : letI : Module R Γ(M, (⊤ : Y.Opens)) := Module.compHom _ φ
@@ -118,14 +82,9 @@ private theorem projective_globalSections_of_iso {Y : Scheme.{u}} {M N : Y.Modul
   let := hM
   Module.Projective.of_equiv' (globalSectionsEquivOfIso e φ)
 
-/-- For an affine square of étale neighbourhoods over `f`, a quasi-coherent module which is flat
-over `S` at every point of `X` has the global sections of its pullback to the upper neighbourhood
-flat over the global functions on the lower one.
-
-Flatness over `S` of the pullback is flatness of `F` at the image point, the structure morphism of
-an étale neighbourhood being flat, and flatness over `S` may be traded for flatness over the étale
-base `V` by Stacks 05B9; on a pair of affine opens, flatness over the base is flatness of the
-module of sections by Stacks 01U4. -/
+/-- Let `U` and `V` be affine étale neighbourhoods of `x` and `f x` with a morphism `U ⟶ V` over
+`f`. If `F` is quasi-coherent and flat over `S`, then the global sections of its inverse image on
+`U` are flat over `Γ(V, ⊤)`. -/
 theorem flat_globalSections_of_isFlatOver {X S : Scheme.{u}} (f : X ⟶ S) {x : X}
     (V : EtaleNeighborhood S (f x)) (U : EtaleNeighborhood X x) (h : U.scheme ⟶ V.scheme)
     (hsq : h ≫ V.toBase = U.toBase ≫ f) [IsAffine U.scheme] [IsAffine V.scheme]
@@ -150,10 +109,27 @@ theorem flat_globalSections_of_isFlatOver {X S : Scheme.{u}} (f : X ⟶ S) {x : 
   rw [← happ] at hsec
   exact hsec
 
-/-- Projectivity of the global sections after inverting a function on the base survives being
-read on the shrunken square: the sections of the pullback of `F` to the basic open of `h^♯ a` are
-the localization away from `a` of the sections of the pullback to the whole neighbourhood, and the
-functions on the basic open of `a` are the localization of the functions on the base. -/
+/-- Let `A` be a localization of `R` at `T` and let the `A`-module `N` be a localization of the
+`R`-module `M`. If the localization `T⁻¹ M` is projective over `T⁻¹ R`, then `N` is projective over
+`A`. -/
+private theorem projective_of_isLocalizedModule {R M A N : Type*} [CommRing R] (T : Submonoid R)
+    [AddCommGroup M] [Module R M] [CommRing A] [Algebra R A] [IsLocalization T A] [AddCommGroup N]
+    [Module R N] [Module A N] [IsScalarTower R A N] (g : M →ₗ[R] N) [IsLocalizedModule T g]
+    (h : Module.Projective (Localization T) (LocalizedModule T M)) : Module.Projective A N := by
+  let ε : Localization T ≃ₐ[R] A := IsLocalization.algEquiv T _ _
+  let : Module (Localization T) N := Module.compHom N ε.toRingEquiv.toRingHom
+  have : IsScalarTower R (Localization T) N := .of_algebraMap_smul fun r n ↦
+    (congrArg (· • n) (ε.commutes r)).trans (algebraMap_smul A r n)
+  have := Module.Projective.of_equiv' <| LinearEquiv.extendScalarsOfIsLocalization T
+    (Localization T)
+    (IsLocalizedModule.linearEquiv T (LocalizedModule.mkLinearMap T M) g)
+  exact DCAG.AdicCompletion.SplitShortExact.projective_of_ringEquiv ε.toRingEquiv (AddEquiv.refl N)
+    (fun _ _ ↦ rfl) this
+
+/-- Let `U` and `V` be affine étale neighbourhoods with a morphism `h : U ⟶ V` over `f` and let `a`
+be a function on `V`. If the sections of the inverse image of `F` on `U` are projective over
+`Γ(V, ⊤)` after inverting `a`, then the sections on the basic open subscheme of `h^* a` are
+projective over the functions on the basic open subscheme of `a`. -/
 private theorem projective_sections_restrictBasicOpen {X S : Scheme.{u}} (f : X ⟶ S) {x : X}
     {V : EtaleNeighborhood S (f x)} {U : EtaleNeighborhood X x}
     [IsAffine U.scheme] [IsAffine V.scheme] (h : U.scheme ⟶ V.scheme) (F : X.Modules)
@@ -175,79 +151,110 @@ private theorem projective_sections_restrictBasicOpen {X S : Scheme.{u}} (f : X 
   let : Algebra Γ(V.scheme, ⊤) Γ(U.scheme, ⊤) := h.appTop.hom.toAlgebra
   let : Module Γ(V.scheme, ⊤) Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤) :=
     Module.compHom _ h.appTop.hom
-  let := modulePullbackBasicOpenSections U.toBase F (h.appTop.hom a)
-  let : Module Γ(V.scheme, ⊤) Γ((Scheme.Modules.pullback
-      ((U.scheme.basicOpen (h.appTop.hom a)).ι ≫ U.toBase)).obj F, ⊤) :=
+  let P := (Scheme.Modules.pullback ((U.scheme.basicOpen (h.appTop.hom a)).ι ≫ U.toBase)).obj F
+  let : Module Γ(U.scheme, ⊤) Γ(P, ⊤) := modulePullbackBasicOpenSections U.toBase F (h.appTop.hom a)
+  let : Module Γ(V.scheme, ⊤) Γ(P, ⊤) :=
     Module.compHom _ ((U.scheme.basicOpen (h.appTop.hom a)).ι.appTop.hom.comp h.appTop.hom)
   have : IsScalarTower Γ(V.scheme, ⊤) Γ(U.scheme, ⊤)
-      Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have : IsScalarTower Γ(V.scheme, ⊤) Γ(U.scheme, ⊤)
-      Γ((Scheme.Modules.pullback
-        ((U.scheme.basicOpen (h.appTop.hom a)).ι ≫ U.toBase)).obj F, ⊤) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have hψ : IsLocalizedModule.Away a
-      ((pullbackBasicOpenSectionsMap U.toBase F (h.appTop.hom a)).restrictScalars
-        Γ(V.scheme, ⊤)) :=
+      Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤) := .of_algebraMap_smul fun _ _ ↦ rfl
+  have : IsScalarTower Γ(V.scheme, ⊤) Γ(U.scheme, ⊤) Γ(P, ⊤) := .of_algebraMap_smul fun _ _ ↦ rfl
+  let g : Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤) →ₗ[Γ(V.scheme, ⊤)] Γ(P, ⊤) :=
+    (pullbackBasicOpenSectionsMap U.toBase F (h.appTop.hom a)).restrictScalars Γ(V.scheme, ⊤)
+  have hg : IsLocalizedModule.Away a g :=
     isLocalizedModule_pullbackBasicOpenSectionsMap_base f h F a
   let : Algebra Γ(V.scheme, ⊤) Γ((V.scheme.basicOpen a).toScheme, ⊤) :=
     (V.scheme.basicOpen a).ι.appTop.hom.toAlgebra
-  have hlocR : IsLocalization.Away a Γ((V.scheme.basicOpen a).toScheme, ⊤) :=
+  have : IsLocalization.Away a Γ((V.scheme.basicOpen a).toScheme, ⊤) :=
     V.isLocalization_away_restrictOpen_basicOpen a ha
-  let : Module Γ((V.scheme.basicOpen a).toScheme, ⊤) Γ((Scheme.Modules.pullback
-      ((U.scheme.basicOpen (h.appTop.hom a)).ι ≫ U.toBase)).obj F, ⊤) :=
+  let : Module Γ((V.scheme.basicOpen a).toScheme, ⊤) Γ(P, ⊤) :=
     Module.compHom _ (restrictBasicOpenHom h a).appTop.hom
-  have htowerN : IsScalarTower Γ(V.scheme, ⊤) Γ((V.scheme.basicOpen a).toScheme, ⊤)
-      Γ((Scheme.Modules.pullback
-        ((U.scheme.basicOpen (h.appTop.hom a)).ι ≫ U.toBase)).obj F, ⊤) :=
-    IsScalarTower.of_algebraMap_smul fun r t =>
-      congrArg (fun z => z • t)
-        (congrArg (fun φ : Γ(V.scheme, ⊤) ⟶ Γ((U.scheme.basicOpen (h.appTop.hom a)).toScheme, ⊤) =>
-          φ.hom r) (appTop_comp_restrictBasicOpenHom_appTop h a))
-  let ε : Γ((V.scheme.basicOpen a).toScheme, ⊤) ≃+* Localization.Away a :=
-    (IsLocalization.algEquiv (Submonoid.powers a) Γ((V.scheme.basicOpen a).toScheme, ⊤)
-      (Localization.Away a)).toRingEquiv
-  let : Module Γ((V.scheme.basicOpen a).toScheme, ⊤) (LocalizedModule (Submonoid.powers a)
-      Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤)) :=
-    Module.compHom _ (ε : Γ((V.scheme.basicOpen a).toScheme, ⊤) →+* Localization.Away a)
-  have htowerL : IsScalarTower Γ(V.scheme, ⊤) Γ((V.scheme.basicOpen a).toScheme, ⊤)
-      (LocalizedModule (Submonoid.powers a)
-        Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤)) :=
-    IsScalarTower.of_algebraMap_smul fun r m => by
-      change ε (algebraMap Γ(V.scheme, ⊤) Γ((V.scheme.basicOpen a).toScheme, ⊤) r) • m = r • m
-      rw [show ε (algebraMap Γ(V.scheme, ⊤) Γ((V.scheme.basicOpen a).toScheme, ⊤) r) =
-          algebraMap Γ(V.scheme, ⊤) (Localization.Away a) r from
-        (IsLocalization.algEquiv (Submonoid.powers a)
-          Γ((V.scheme.basicOpen a).toScheme, ⊤) (Localization.Away a)).commutes r,
-        IsScalarTower.algebraMap_smul]
-  have : Module.Projective (Localization.Away a) (LocalizedModule (Submonoid.powers a)
-      Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤)) := hproj
-  have : Module.Projective Γ((V.scheme.basicOpen a).toScheme, ⊤)
-      (LocalizedModule (Submonoid.powers a)
-        Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤)) :=
-    DCAG.AdicCompletion.SplitShortExact.projective_of_ringEquiv ε.symm (AddEquiv.refl _)
-      (fun c x => congrArg (fun r => r • x) (ε.apply_symm_apply c).symm) ‹_›
-  exact Module.Projective.of_equiv'
-    (LinearEquiv.extendScalarsOfIsLocalization (Submonoid.powers a)
-      Γ((V.scheme.basicOpen a).toScheme, ⊤)
-      (IsLocalizedModule.linearEquiv (Submonoid.powers a)
-        (LocalizedModule.mkLinearMap (Submonoid.powers a)
-          Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤))
-        ((pullbackBasicOpenSectionsMap U.toBase F (h.appTop.hom a)).restrictScalars
-          Γ(V.scheme, ⊤))))
+  have : IsScalarTower Γ(V.scheme, ⊤) Γ((V.scheme.basicOpen a).toScheme, ⊤) Γ(P, ⊤) :=
+    .of_algebraMap_smul fun r t ↦ congrArg (· • t) (congrArg (fun φ : Γ(V.scheme, ⊤) ⟶
+      Γ((U.scheme.basicOpen (h.appTop.hom a)).toScheme, ⊤) ↦ φ.hom r)
+        (appTop_comp_restrictBasicOpenHom_appTop h a))
+  exact projective_of_isLocalizedModule (Submonoid.powers a) g hproj
 
-/-- **Stacks Project, Tag 05ID.** A finitely presented quasi-coherent module which is flat over
-the base at a point has projective global sections after compatible affine elementary étale
-localization of the source and of the base.
+/-- Let `U` and `V` be affine elementary étale neighbourhoods with a morphism `h : U ⟶ V` over `f`
+and let `a` be a function on `V` that does not vanish at the point. If the sections of the inverse
+image of `F` on `U` are projective over `Γ(V, ⊤)` after inverting `a`, then there are such
+neighbourhoods on which these sections are projective. -/
+private theorem exists_projective_sections_of_away {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules)
+    {x : X} {V : EtaleNeighborhood S (f x)} {U : EtaleNeighborhood X x} (hV : V.IsElementary)
+    (hU : U.IsElementary) [IsAffine U.scheme] [IsAffine V.scheme] (h : U.scheme ⟶ V.scheme)
+    (hsq : h ≫ V.toBase = U.toBase ≫ f) (hpt : h U.point = V.point)
+    [((Scheme.Modules.pullback U.toBase).obj F).IsQuasicoherent] {a : Γ(V.scheme, ⊤)}
+    (ha : U.point ∈ U.scheme.basicOpen (h.appTop.hom a))
+    (hproj :
+      letI : Module Γ(V.scheme, ⊤) Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤) :=
+        Module.compHom _ h.appTop.hom
+      Module.Projective (Localization.Away a)
+        (LocalizedModule (Submonoid.powers a)
+          Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤))) :
+    ∃ (V : EtaleNeighborhood S (f x))
+      (U : EtaleNeighborhood X x) (h : U.scheme ⟶ V.scheme),
+      V.IsElementary ∧ U.IsElementary ∧
+        (h ≫ V.toBase = U.toBase ≫ f) ∧ (h U.point = V.point) ∧
+        IsAffine U.scheme ∧ IsAffine V.scheme ∧
+        (let M := (Scheme.Modules.pullback U.toBase).obj F
+         letI : Module Γ(V.scheme, ⊤) Γ(M, ⊤) :=
+           Module.compHom Γ(M, ⊤) h.appTop.hom
+         Module.Projective Γ(V.scheme, ⊤) Γ(M, ⊤)) := by
+  have hbV : V.point ∈ V.scheme.basicOpen a := by
+    rwa [← hpt, ← Scheme.Hom.mem_preimage, Scheme.preimage_basicOpen_top h a]
+  obtain ⟨hV', hU', hVaff', hUaff', hsq', hpt'⟩ :=
+    restrictBasicOpen_isAffineElementaryEtaleSquare (f := f) hV hU h hsq hpt a hbV
+  exact ⟨V.restrictOpen _ hbV, U.restrictOpen _ ha, restrictBasicOpenHom h a, hV', hU', hsq', hpt',
+    hUaff', hVaff', projective_sections_restrictBasicOpen f h F a hbV hproj⟩
 
-Openness of the flat locus (Tag 0399) replaces `X` by the open subscheme on which `F` is flat over
-`S`; Proposition 05HR and Remark 05I0 then produce an affine elementary étale square carrying a
-complete dévissage of the global sections at the prime of the distinguished point, and Lemma 05IB
-over a general base makes those sections projective after inverting a global function on the new
-base which does not vanish at the distinguished point. Shrinking the square to the basic opens of
-that function and of its pullback gives the square of the conclusion. -/
-@[stacks 05ID "exactly the source's hypotheses and full conclusion, unconditional: 0399, 05HR with \
-05I0 and 05IB are proved in the library, not assumed"]
+/-- The statement of the main theorem for a module that is flat over `S`. -/
+private theorem exists_projective_sections_of_isFlatOver
+    {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
+    [LocallyOfFinitePresentation f] [F.IsQuasicoherent] [F.IsFinitePresentation]
+    (hflat : IsFlatOver f.toLRSHom.toShHom F) :
+    ∃ (V : EtaleNeighborhood S (f x))
+      (U : EtaleNeighborhood X x) (h : U.scheme ⟶ V.scheme),
+      V.IsElementary ∧ U.IsElementary ∧
+        (h ≫ V.toBase = U.toBase ≫ f) ∧ (h U.point = V.point) ∧
+        IsAffine U.scheme ∧ IsAffine V.scheme ∧
+        (let M := (Scheme.Modules.pullback U.toBase).obj F
+         letI : Module Γ(V.scheme, ⊤) Γ(M, ⊤) :=
+           Module.compHom Γ(M, ⊤) h.appTop.hom
+         Module.Projective Γ(V.scheme, ⊤) Γ(M, ⊤)) := by
+  have : F.IsFiniteType := SheafOfModules.instIsFiniteTypeOfIsFinitePresentation F
+  obtain ⟨V, U, h, hV, hU, hsq, hpt, hUaff, hVaff, hfth, hq, ht, ⟨D⟩⟩ :=
+    exists_affine_elementaryEtaleNeighborhood_completeDevissageAt_globalSections f F x
+  let : Algebra Γ(V.scheme, ⊤) Γ(U.scheme, ⊤) := h.appTop.hom.toAlgebra
+  have : Algebra.FiniteType Γ(V.scheme, ⊤) Γ(U.scheme, ⊤) :=
+    HasRingHomProperty.appTop (P := @LocallyOfFiniteType) h hfth
+  let M := (Scheme.Modules.pullback U.toBase).obj F
+  have : Module.Finite Γ(U.scheme, ⊤) Γ(M, ⊤) :=
+    DCAG.AlgebraicGeometry.CoherentFinite.finite_sections _ (isAffineOpen_top U.scheme)
+  let : Module Γ(V.scheme, ⊤) Γ(M, ⊤) := Module.compHom _ h.appTop.hom
+  have : (U.scheme.isoSpec.hom U.point).asIdeal.IsPrime := (U.scheme.isoSpec.hom U.point).isPrime
+  cases D with
+  | empty hzero =>
+    have : Subsingleton Γ(M, ⊤) := hzero
+    have := Module.Free.of_subsingleton Γ(V.scheme, ⊤) Γ(M, ⊤)
+    exact ⟨V, U, h, hV, hU, hsq, hpt, hUaff, hVaff, Module.Projective.of_free⟩
+  | nonempty E =>
+    have : Algebra.FinitePresentation Γ(V.scheme, ⊤) Γ(U.scheme, ⊤) :=
+      EtaleNeighborhood.algebraFinitePresentation_globalSections f V U h hsq
+    have : Module.FinitePresentation Γ(U.scheme, ⊤) Γ(M, ⊤) :=
+      DCAG.AlgebraicGeometry.ModuleLimits.finitePresentation_sectionsTop _
+    have : IsScalarTower Γ(V.scheme, ⊤) Γ(U.scheme, ⊤) Γ(M, ⊤) := .of_algebraMap_smul fun _ _ ↦ rfl
+    have : Module.Flat Γ(V.scheme, ⊤) Γ(M, ⊤) :=
+      flat_globalSections_of_isFlatOver f V U h hsq F hflat
+    obtain ⟨a, ha, hproj⟩ := E.exists_away_projective
+    rw [Ideal.mem_primeCompl_iff, Ideal.mem_under, RingHom.algebraMap_toAlgebra] at ha
+    exact exists_projective_sections_of_away f F hV hU h hsq hpt
+      ((U.scheme.map_PrimeSpectrum_basicOpen_of_affine (h.appTop.hom a)).le ha) hproj
+
+/-- Let `f : X ⟶ S` be locally of finite presentation and let `F` be a quasi-coherent module of
+finite presentation that is flat over `S` at `x`. There are affine elementary étale neighbourhoods
+`U` of `x` and `V` of `f x` with a morphism `U ⟶ V` over `f` that maps the point of `U` to the point
+of `V` such that the global sections of the inverse image of `F` on `U` are a projective
+`Γ(V, ⊤)`-module. -/
+@[stacks 05ID]
 theorem exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt
     {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
     [LocallyOfFinitePresentation f] [F.IsQuasicoherent] [F.IsFinitePresentation]
@@ -261,89 +268,16 @@ theorem exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt
          letI : Module Γ(V.scheme, ⊤) Γ(M, ⊤) :=
            Module.compHom Γ(M, ⊤) h.appTop.hom
          Module.Projective Γ(V.scheme, ⊤) Γ(M, ⊤)) := by
-  have hFt : F.IsFiniteType := SheafOfModules.instIsFiniteTypeOfIsFinitePresentation F
-  -- Shrink `X` to the open locus on which `F` is flat over `S`.
-  let O : X.Opens := ⟨{y : X | IsFlatOverAt f.toLRSHom.toShHom F y},
-    isOpen_setOf_flatOverAt f F⟩
-  have hxO : x ∈ O := hflat
-  let P : EtaleNeighborhood X x := EtaleNeighborhood.ofEtale O.ι ⟨x, hxO⟩
-  have hPel : P.IsElementary :=
-    EtaleNeighborhood.isElementary_ofEtale_of_isOpenImmersion O.ι ⟨x, hxO⟩
-  let F' : O.toScheme.Modules := (Scheme.Modules.pullback O.ι).obj F
-  have hF't : F'.IsFiniteType := SheafOfModules.pullback_isFiniteType O.ι.toLRSHom.toShHom F
-  have hflat' : IsFlatOver (O.ι ≫ f).toLRSHom.toShHom F' := fun y =>
+  let O : X.Opens := ⟨{y | IsFlatOverAt f.toLRSHom.toShHom F y}, isOpen_setOf_flatOverAt f F⟩
+  have hO := EtaleNeighborhood.isElementary_ofEtale_of_isOpenImmersion O.ι ⟨x, hflat⟩
+  have hF : IsFlatOver (O.ι ≫ f).toLRSHom.toShHom ((Scheme.Modules.pullback O.ι).obj F) := fun y ↦
     (isFlatOverAt_iff_modulePullback_isFlatOverAt O.ι f F y (Flat.stalkMap O.ι y)).mp y.2
-  obtain ⟨V, U₀, h, hVel, hU₀el, hsq, hpt, hU₀aff, hVaff, hfth, hGq, hGt, hD⟩ :=
-    exists_affine_elementaryEtaleNeighborhood_completeDevissageAt_globalSections
-      (O.ι ≫ f) F' ⟨x, hxO⟩
-  let : IsAffine U₀.scheme := hU₀aff
-  let : IsAffine V.scheme := hVaff
-  let : Algebra Γ(V.scheme, ⊤) Γ(U₀.scheme, ⊤) := h.appTop.hom.toAlgebra
-  let : Algebra.FiniteType Γ(V.scheme, ⊤) Γ(U₀.scheme, ⊤) :=
-    HasRingHomProperty.appTop (P := @LocallyOfFiniteType) h hfth
-  let : ((Scheme.Modules.pullback U₀.toBase).obj F').IsQuasicoherent := hGq
-  let : ((Scheme.Modules.pullback U₀.toBase).obj F').IsFiniteType := hGt
-  let : Module.Finite Γ(U₀.scheme, ⊤)
-      Γ((Scheme.Modules.pullback U₀.toBase).obj F', ⊤) :=
-    DCAG.AlgebraicGeometry.CoherentFinite.finite_sections _ (isAffineOpen_top U₀.scheme)
-  let : Module Γ(V.scheme, ⊤) Γ((Scheme.Modules.pullback U₀.toBase).obj F', ⊤) :=
-    Module.compHom _ h.appTop.hom
-  let : (U₀.scheme.isoSpec.hom U₀.point).asIdeal.IsPrime :=
-    (U₀.scheme.isoSpec.hom U₀.point).isPrime
-  obtain ⟨D⟩ := hD
-  -- Sections of the pullback of `F'` are sections of the pullback of `F`.
-  have hcomp : ∀ {W : Scheme.{u}} (k : W ⟶ O.toScheme),
-      (Scheme.Modules.pullback k).obj F' ≅ (Scheme.Modules.pullback (k ≫ O.ι)).obj F :=
-    fun k => (Scheme.Modules.pullbackComp k O.ι).app F
-  cases D with
-  | empty hzero =>
-    refine ⟨V, P.comp U₀, h, hVel, hPel.comp hU₀el, ?_, hpt, hU₀aff, hVaff, ?_⟩
-    · change h ≫ V.toBase = (U₀.toBase ≫ O.ι) ≫ f
-      rw [Category.assoc]
-      exact hsq
-    · have hsub : Subsingleton Γ((Scheme.Modules.pullback U₀.toBase).obj F', ⊤) := hzero
-      have : Module.Free Γ(V.scheme, ⊤)
-          Γ((Scheme.Modules.pullback U₀.toBase).obj F', ⊤) :=
-        Module.Free.of_subsingleton _ _
-      have hproj0 : Module.Projective Γ(V.scheme, ⊤)
-          Γ((Scheme.Modules.pullback U₀.toBase).obj F', ⊤) := Module.Projective.of_free
-      exact projective_globalSections_of_iso (hcomp U₀.toBase) h.appTop.hom hproj0
-  | nonempty E =>
-    let : Algebra.FinitePresentation Γ(V.scheme, ⊤) Γ(U₀.scheme, ⊤) :=
-      EtaleNeighborhood.algebraFinitePresentation_globalSections (O.ι ≫ f) V U₀ h hsq
-    let : ((Scheme.Modules.pullback U₀.toBase).obj F').IsFinitePresentation := inferInstance
-    let : Module.FinitePresentation Γ(U₀.scheme, ⊤)
-        Γ((Scheme.Modules.pullback U₀.toBase).obj F', ⊤) :=
-      DCAG.AlgebraicGeometry.ModuleLimits.finitePresentation_sectionsTop _
-    let : IsScalarTower Γ(V.scheme, ⊤) Γ(U₀.scheme, ⊤)
-        Γ((Scheme.Modules.pullback U₀.toBase).obj F', ⊤) :=
-      IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-    let : Module.Flat Γ(V.scheme, ⊤) Γ((Scheme.Modules.pullback U₀.toBase).obj F', ⊤) :=
-      flat_globalSections_of_isFlatOver (O.ι ≫ f) V U₀ h hsq F' hflat'
-    obtain ⟨a, ha, hproj⟩ := E.exists_away_projective
-    rw [Ideal.mem_primeCompl_iff, Ideal.mem_under, RingHom.algebraMap_toAlgebra] at ha
-    have hbU : U₀.point ∈ U₀.scheme.basicOpen (h.appTop.hom a) := by
-      rw [← U₀.scheme.map_PrimeSpectrum_basicOpen_of_affine (h.appTop.hom a)]
-      exact ha
-    have hpre : U₀.point ∈ h ⁻¹ᵁ (V.scheme.basicOpen a) := by
-      rw [Scheme.preimage_basicOpen_top h a]
-      exact hbU
-    have hbV : V.point ∈ V.scheme.basicOpen a := by
-      rw [← hpt]
-      exact hpre
-    obtain ⟨hV'el, hU₀'el, hV'aff, hU₀'aff, hsq', hpt'⟩ :=
-      restrictBasicOpen_isAffineElementaryEtaleSquare (f := O.ι ≫ f) hVel hU₀el h hsq hpt a hbV
-    have hprojN := projective_sections_restrictBasicOpen (O.ι ≫ f) h F' a hbV hproj
-    refine ⟨V.restrictOpen (V.scheme.basicOpen a) hbV,
-      P.comp (U₀.restrictOpen (U₀.scheme.basicOpen (h.appTop.hom a)) hbU),
-      restrictBasicOpenHom h a, hV'el, hPel.comp hU₀'el, ?_, hpt', hU₀'aff, hV'aff, ?_⟩
-    · change restrictBasicOpenHom h a ≫ (V.scheme.basicOpen a).ι ≫ V.toBase =
-        (((U₀.scheme.basicOpen (h.appTop.hom a)).ι ≫ U₀.toBase) ≫ O.ι) ≫ f
-      rw [Category.assoc]
-      exact hsq'
-    · exact projective_globalSections_of_iso
-        (hcomp ((U₀.scheme.basicOpen (h.appTop.hom a)).ι ≫ U₀.toBase))
-        (restrictBasicOpenHom h a).appTop.hom hprojN
+  obtain ⟨V, U, h, hV, hU, hsq, hpt, hUaff, hVaff, hproj⟩ :=
+    exists_projective_sections_of_isFlatOver (O.ι ≫ f) _ ⟨x, hflat⟩ hF
+  exact ⟨V, (EtaleNeighborhood.ofEtale O.ι ⟨x, hflat⟩).comp U, h, hV, hO.comp hU,
+    hsq.trans (Category.assoc _ _ _).symm, hpt, hUaff, hVaff,
+    projective_globalSections_of_iso ((Scheme.Modules.pullbackComp U.toBase O.ι).app F)
+      h.appTop.hom hproj⟩
 
 end AlgebraicGeometry
 

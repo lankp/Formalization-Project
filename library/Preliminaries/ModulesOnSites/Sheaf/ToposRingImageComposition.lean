@@ -2,75 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposRingImageComposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.ToposCommRingImageAdjunction
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Inverse images of sheaves of rings compose
+# Successive inverse images of sheaves of rings
 
-Let `Φ₁ : Sh(D) ⥤ Sh(C₁)` and `Φ₂ : Sh(C₁) ⥤ Sh(C₂)` be finite-product-preserving functors of
-categories of sheaves of sets, as the inverse image of a morphism of topoi is. Transporting the
-ring structure of a sheaf of rings `R` on `D` along `Φ₁` and then along `Φ₂` gives the same
-sheaf of rings as transporting it along the composite `Φ₁ ⋙ Φ₂` in one step. This file proves
-that, first for sheaves of rings and then for sheaves of commutative rings, and in both cases
-packages the comparison as a natural isomorphism of the inverse-image functors.
-
-Everything rests on one observation. The underlying sheaf of sets of
-`DCAG.Sheaves.ToposPullback.pullbackRingSheaf J₁ Φ₁ R` is `Φ₁` of the underlying sheaf of
-sets of `R` *on the nose* — that is what `DCAG.Sheaves.ToposPullback.pullbackRingSheafIso`
-being `Iso.refl` records — so for a finite-product-preserving functor `Ψ` to types the two types
-`Ψ (Φ₁ R)` and `(Φ₁ ⋙ Ψ) R` are literally the same, and the question is only whether the
-transported ring operations agree. They do, and that is already available:
-`DCAG.Sheaves.ToposPushforward.ringAddObj_comp` and its siblings `ringMulObj_comp`,
-`ringNegObj_comp`, `ringZeroObj_comp`, `ringOneObj_comp` say exactly that the operation
-transported in two steps along `Φ₁` and then `Ψ` is the operation transported in one step along
-`Φ₁ ⋙ Ψ`. Taking `Ψ` to be `Φ₂` followed by the sections functor over an object of the target
-site turns those five identities into the statement that the identity map of sections is a ring
-isomorphism between the two iterated inverse images, whence the comparison below.
-
-The commutative case is read off through the fully faithful functor forgetting commutativity, as
-in `library/Preliminaries/ModulesOnSites/Sheaf/ToposCommRingImageAdjunction.lean`: the
-`forget₂`-images of the two sides are literally the iterated and the one-step inverse image of
-the underlying sheaf of rings, so the ring-valued comparison has a preimage.
+Let `Φ₁` and `Φ₂` be composable functors between categories of sheaves of sets that preserve finite
+products.
 
 ## Main definitions
 
-* `DCAG.Sheaves.ToposPullback.pullbackRingSheafCompRingHom` and `.pullbackRingSheafCompHom`:
-  the comparison on sections over one object, and as a morphism of sheaves of rings.
-* `DCAG.Sheaves.ToposPullback.pullbackRingSheafComp`: the comparison isomorphism
-  `Φ₂⁻¹(Φ₁⁻¹R) ≅ (Φ₁ ⋙ Φ₂)⁻¹R` for a sheaf of rings.
-* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafComp` and
-  `.pullbackCommRingSheafFunctorComp`: the commutative-ring analogues.
-
-## Main results
-
-* `DCAG.Sheaves.ToposPullback.sheafCompose_map_pullbackRingSheafComp_hom` and
-  `.forget_map_pullbackCommRingSheafComp_hom`: the comparison is the identity on underlying
-  sheaves of sets.
-* `DCAG.Sheaves.ToposPullback.pullbackRingSheafComp_naturality` and
-  `.pullbackCommRingSheafComp_naturality`: the comparison is natural in the sheaf of rings.
-
-## Implementation notes
-
-A single universe `ww` is used for the sections of all three topoi, because the composite
-`Φ₁ ⋙ Φ₂` only exists when the middle topos is the same on both sides, and the consumers of
-this file — inverse images along composable morphisms of topoi — have all three in one universe
-anyway. The object and morphism universes of the three sites stay independent.
-
-The two comparison morphisms are built directly, with the identity as the underlying map of
-sections, rather than lifted from an abstract argument; that is what makes
-`sheafCompose_map_pullbackRingSheafComp_hom` and the two `hom_inv_id` equations hold by `rfl`,
-exactly as for the comparison with restriction in
-`library/Preliminaries/ModulesOnSites/Sheaf/ToposRingImageAdjunction.lean`.
-
-`HasSheafCompose` for `forget RingCat`, for `forget₂ CommRingCat RingCat` and — only where the
-underlying sheaf of sets of a sheaf of commutative rings is mentioned — for `forget CommRingCat`
-is assumed rather than derived, exactly as in the two files this one builds on.
+* `DCAG.Sheaves.ToposPullback.pullbackRingSheafComp`: the image of a sheaf of rings under `Φ₁` and
+  `Φ₂` in succession is that under `Φ₁ ⋙ Φ₂`.
+* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafFunctorComp`: the same for sheaves of commutative
+  rings, as an isomorphism of functors.
 
 ## References
 
@@ -99,11 +49,8 @@ variable {C₁ : Type uu₁} [Category.{vv₁} C₁] {C₂ : Type uu₂} [Catego
   (Φ₂ : Sheaf J₁ (Type ww) ⥤ Sheaf J₂ (Type ww)) [PreservesFiniteProducts Φ₂]
   (R : Sheaf K RingCat.{ww})
 
-/-- Over an object of the target site, the identity map of sections is a ring homomorphism from
-the inverse image of `R` taken in two steps to the inverse image taken along the composite. The
-four conditions are the comparisons of
-`DCAG.Sheaves.ToposPushforward.ringAddObj_comp` and its siblings, taken for the functor to
-types given by `Φ₂` followed by the sections functor over that object. -/
+/-- Over an object of the target site, the identity map of sections is a ring homomorphism from the
+inverse image of `R` taken in two steps to the inverse image taken along the composite. -/
 noncomputable def pullbackRingSheafCompRingHom (X : C₂ᵒᵖ) :
     (pullbackRingSheaf J₂ Φ₂ (pullbackRingSheaf J₁ Φ₁ R)).obj.obj X ⟶
       (pullbackRingSheaf J₂ (Φ₁ ⋙ Φ₂) R).obj.obj X :=
@@ -154,9 +101,8 @@ noncomputable def pullbackRingSheafCompInv :
     { app := fun X ↦ pullbackRingSheafCompRingHomInv J₁ J₂ Φ₁ Φ₂ R X
       naturality := fun _ _ _ ↦ rfl }
 
-/-- Inverse images of sheaves of rings compose: transporting the ring structure along `Φ₁` and
-then along `Φ₂` gives the same sheaf of rings as transporting it along `Φ₁ ⋙ Φ₂` in one step.
-The comparison is the identity on underlying sheaves of sets. -/
+/-- Inverse images of sheaves of rings compose: transporting the ring structure along `Φ₁` and then
+along `Φ₂` gives the same sheaf of rings as transporting it along `Φ₁ ⋙ Φ₂` in one step. -/
 noncomputable def pullbackRingSheafComp :
     pullbackRingSheaf J₂ Φ₂ (pullbackRingSheaf J₁ Φ₁ R) ≅
       pullbackRingSheaf J₂ (Φ₁ ⋙ Φ₂) R where
@@ -208,10 +154,7 @@ variable {C₁ : Type uu₁} [Category.{vv₁} C₁] {C₂ : Type uu₂} [Catego
   (Φ₁ : Sheaf K (Type ww) ⥤ Sheaf J₁ (Type ww)) [PreservesFiniteProducts Φ₁]
   (Φ₂ : Sheaf J₁ (Type ww) ⥤ Sheaf J₂ (Type ww)) [PreservesFiniteProducts Φ₂]
 
-/-- Inverse images of sheaves of commutative rings compose. This is the ring-valued comparison
-`DCAG.Sheaves.ToposPullback.pullbackRingSheafComp`, read back through the fully faithful
-functor forgetting commutativity: the `forget₂`-images of the two sides are literally the
-iterated and the one-step inverse image of the underlying sheaf of rings. -/
+/-- Inverse images of sheaves of commutative rings compose. -/
 noncomputable def pullbackCommRingSheafComp (O : Sheaf K CommRingCat.{ww}) :
     pullbackCommRingSheaf J₂ Φ₂ (pullbackCommRingSheaf J₁ Φ₁ O) ≅
       pullbackCommRingSheaf J₂ (Φ₁ ⋙ Φ₂) O :=
@@ -262,8 +205,8 @@ lemma forget_map_pullbackCommRingSheafComp_hom
   change RingCat.Hom.hom
     ((((DCAG.forgetCommRingSheaf J₂).map
       (pullbackCommRingSheafComp J₁ J₂ Φ₁ Φ₂ O).hom).hom.app X)) s = s
-  rw [forgetCommRingSheaf_map_pullbackCommRingSheafComp_hom]
-  rfl
+  exact congrArg (fun t ↦ RingCat.Hom.hom (t.hom.app X) s)
+    (forgetCommRingSheaf_map_pullbackCommRingSheafComp_hom ..)
 
 end CommRingCompIso
 

@@ -2,25 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Etale/FinitelyPresentable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.CommAlgCat.Basic
 public import Mathlib.Algebra.Category.Ring.FinitePresentation
-public import Preliminaries.CommutativeAlgebra.Etale.FilteredColimit.Basic
+public import Mathlib.RingTheory.Etale.Basic
 
 /-!
 # Étale algebras are finitely presentable objects
 
-An étale algebra is of finite presentation as a ring map, and under the equivalence between
-`CommAlgCat R` and the category of rings under `R` finite presentation of a ring map is exactly
-finite presentability of the corresponding object. So an étale `R`-algebra is a finitely
-presentable object of `CommAlgCat R`.
-
 ## Main results
 
-* `CommAlgCat.isFinitelyPresentable_of_etale`: an étale `R`-algebra is a finitely presentable
-  object of `CommAlgCat R`.
+* `CommAlgCat.isFinitelyPresentable_of_etale`: an étale `R`-algebra is a finitely presentable object
+  of `CommAlgCat R`.
 -/
 
 @[expose] public section

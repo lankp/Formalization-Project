@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DirectImageFullyFaithful.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
@@ -11,41 +12,11 @@ public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
 public import Mathlib.CategoryTheory.Adjunction.Triple
 
 /-!
-# `g^*g_! = id` on sheaves of modules, for a fully faithful functor of sites
-
-Let `u : C ⥤ D` be a functor of sites which is continuous, cocontinuous and fully faithful, so
-that the associated morphism of topoi `g : Sh(C) ⟶ Sh(D)` presents `Sh(C)` as a subtopos of
-`Sh(D)` and `g^{-1}` is restriction along `u`. Let `O` be a sheaf of rings on `D` and let
-`φ : S ⟶ {}_su O` be an invertible structure morphism, so that restriction of sheaves of modules
-`g^* = SheafOfModules.pushforward φ` carries `O`-modules to `S`-modules. The unit `id ⟶ g^*L` of
-any left adjoint `L` of `g^*` is an isomorphism, and the direct image of sheaves of modules along
-`u` is fully faithful.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.RestrictScalars.equivalence`: restriction of scalars along an
-  isomorphism of sheaves of rings, as an equivalence, with the universe of the module sections
-  independent of the universe of the sheaves of rings.
-* `PresheafOfModules.ffIndexHom`: for a fully faithful `u`, the unique index morphism `x ⟶ y`
-  of `C` lying under a structural morphism `u x ⟶ u y`.
-* `PresheafOfModules.ffDirectImageCounitInv`: the inverse of the counit of the direct image of
-  presheaves of modules, sending a section to the compatible family of its restrictions.
-
-## Main results
-
-* `PresheafOfModules.isIso_directImageModuleCounit`: the counit `g^*g_* ⟶ id` of the direct
-  image of presheaves of modules is an isomorphism, hence
-  `PresheafOfModules.fullyFaithfulDirectImage`.
-* `SheafOfModules.isIso_pushforward0DirectImageAdjunction_counit` with
-  `SheafOfModules.full_directImage` and `SheafOfModules.faithful_directImage`: the same on
-  sheaves of modules.
+# Direct images along a fully faithful functor of sites
 
 ## References
 
 * [Stacks Project, Tag 00XT](https://stacks.math.columbia.edu/tag/00XT)
-* [Stacks Project, Tag 0788](https://stacks.math.columbia.edu/tag/0788)
-* [Stacks Project, Tag 0789](https://stacks.math.columbia.edu/tag/0789)
-* [Stacks Project, Tag 0797](https://stacks.math.columbia.edu/tag/0797)
 -/
 
 @[expose] public noncomputable section
@@ -56,8 +27,8 @@ universe m r w vC vD uC uD v u
 
 namespace DCAG.SheafOfModules.RestrictScalars
 
-/-- Restricting a presheaf of `T`-modules along `α : S ⟶ T` and then along a section `β : T ⟶ S`
-of `α` returns it, naturally. -/
+/-- Restriction of scalars along `α` and then along a section of `α` is the identity on presheaves.
+-/
 def presheafCompIso {C : Type u} [Category.{v} C] {S T : Cᵒᵖ ⥤ RingCat.{r}} (α : S ⟶ T)
     (β : T ⟶ S) (h : β ≫ α = 𝟙 T) :
     PresheafOfModules.restrictScalars.{m} α ⋙ PresheafOfModules.restrictScalars.{m} β ≅
@@ -78,8 +49,7 @@ def presheafCompIso {C : Type u} [Category.{v} C] {S T : Cᵒᵖ ⥤ RingCat.{r}
     ext
     rfl
 
-/-- Restricting a sheaf of `T`-modules along `α : S ⟶ T` and then along a section `β : T ⟶ S` of
-`α` returns it, naturally. -/
+/-- Restriction of scalars along `α` and then along a section of `α` is the identity on sheaves. -/
 def compIso {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {S T : Sheaf J RingCat.{r}} (α : S ⟶ T) (β : T ⟶ S) (h : β ≫ α = 𝟙 T) :
     _root_.SheafOfModules.restrictScalars.{m} α ⋙ _root_.SheafOfModules.restrictScalars.{m} β ≅
@@ -92,8 +62,7 @@ def compIso {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   · intro M N φ
     exact _root_.SheafOfModules.hom_ext (e.hom.naturality φ.val)
 
-/-- Restriction of scalars along an isomorphism of sheaves of rings, as an equivalence, at a
-universe of module sections independent of the universe of the sheaves of rings. -/
+/-- Restriction of scalars along an isomorphism is an equivalence. -/
 def equivalence {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {S T : Sheaf J RingCat.{r}} (α : S ⟶ T) [IsIso α] :
     _root_.SheafOfModules.{m} T ≌ _root_.SheafOfModules.{m} S :=
@@ -101,8 +70,7 @@ def equivalence {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (_root_.SheafOfModules.restrictScalars.{m} (inv α))
     (compIso.{m} α (inv α) (by simp)).symm (compIso.{m} (inv α) α (by simp))
 
-/-- Restriction of scalars along an isomorphism of sheaves of rings is an equivalence, at a
-universe of module sections independent of the universe of the sheaves of rings. -/
+/-- Restriction of scalars along an isomorphism is an equivalence. -/
 instance isEquivalence {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {S T : Sheaf J RingCat.{r}} (α : S ⟶ T) [IsIso α] :
     (_root_.SheafOfModules.restrictScalars.{m} α).IsEquivalence :=
@@ -115,39 +83,35 @@ namespace PresheafOfModules
 variable {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
   (f : C ⥤ D) [f.Full] [f.Faithful] (R : Dᵒᵖ ⥤ RingCat.{r})
 
-/-- The index morphism of `C` under a structural morphism of `D`: for a fully faithful `f` and an
-object `j = (y, ψ : f x ⟶ f y)` of the category indexing the right Kan extension along `f.op` at
-`f x`, the unique morphism `x ⟶ y` of `Cᵒᵖ` with `f.op` of it equal to `ψ`. -/
+/-- The morphism `x ⟶ y` that a fully faithful `f` takes to a given `f(x) ⟶ f(y)`. -/
 def ffIndexHom {x : Cᵒᵖ} (j : StructuredArrow (f.op.obj x) f.op) : x ⟶ j.right :=
   f.op.preimage j.hom
 
 omit [f.Faithful] in
-/-- The image under `f.op` of the index morphism at `j` is the structural morphism of `j`. -/
+/-- `f` takes `ffIndexHom f j` to the morphism of `j`. -/
 @[simp] lemma map_ffIndexHom {x : Cᵒᵖ} (j : StructuredArrow (f.op.obj x) f.op) :
     f.op.map (ffIndexHom f j) = j.hom := f.op.map_preimage _
 
-/-- The index morphisms are compatible with the morphisms of the indexing category. -/
+/-- `ffIndexHom` respects composition. -/
 lemma ffIndexHom_comp {x : Cᵒᵖ} {j k : StructuredArrow (f.op.obj x) f.op} (g : j ⟶ k) :
     ffIndexHom f j ≫ g.right = ffIndexHom f k :=
   f.op.map_injective (by
     rw [f.op.map_comp, map_ffIndexHom, map_ffIndexHom, StructuredArrow.w g])
 
-/-- The index morphism at the identity index is the identity. -/
+/-- `ffIndexHom` of the identity is the identity. -/
 lemma ffIndexHom_self (x : Cᵒᵖ) :
     ffIndexHom f (StructuredArrow.mk (𝟙 (f.op.obj x))) = 𝟙 x :=
   f.op.map_injective (by rw [map_ffIndexHom, f.op.map_id]; rfl)
 
 variable (N : PresheafOfModules.{max uC vD w} (f.op ⋙ R))
 
-/-- The compatible family of sections attached to a single section over `x`: its value at an index
-`j` is the given section restricted along `PresheafOfModules.ffIndexHom`. -/
+/-- The compatible family of the restrictions of a section over `x`. -/
 def ffCounitInvSections (x : Cᵒᵖ) (t : N.obj x) :
     directImageSections.{r, w} f R N (f.op.obj x) :=
   ⟨fun j ↦ N.map (ffIndexHom f j) t, fun {j k} g ↦ by
     rw [← N.map_comp_apply, ffIndexHom_comp f g]⟩
 
-/-- The inverse of the counit of the direct image of presheaves of modules, for a fully faithful
-functor of index categories. -/
+/-- The inverse of the counit `f^* f_* N ⟶ N`. -/
 def ffDirectImageCounitInv :
     N ⟶ (directImage.{r, w} f R ⋙ pushforward₀.{max uC vD w} f R).obj N where
   app x := ModuleCat.ofHom
@@ -172,8 +136,7 @@ def ffDirectImageCounitInv :
       f.op.map_injective (by rw [f.op.map_comp, map_ffIndexHom, map_ffIndexHom]; rfl)
     rw [h]
 
-/-- The counit `g^*g_* ⟶ id` of the direct image of presheaves of modules is an isomorphism at
-every presheaf of modules, when the functor of index categories is fully faithful. -/
+/-- The counit `f^* f_* N ⟶ N` is an isomorphism for a fully faithful `f`. -/
 theorem isIso_directImageModuleCounit_app :
     IsIso ((directImageModuleCounit.{r, w} f R).app N) := by
   refine ⟨ffDirectImageCounitInv f R N, ?_, ?_⟩
@@ -188,8 +151,7 @@ theorem isIso_directImageModuleCounit_app :
     rw [ffIndexHom_self, N.map_id]
     rfl
 
-/-- The counit of the direct image of presheaves of modules along a fully faithful functor is an
-isomorphism. -/
+/-- The counit `f^* f_* ⟶ id` is an isomorphism for a fully faithful `f`. -/
 theorem isIso_directImageModuleCounit :
     IsIso (directImageModuleCounit.{r, w} f R) := by
   have : ∀ N, IsIso ((directImageModuleCounit.{r, w} f R).app N) :=
@@ -211,15 +173,13 @@ variable {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
   [f.IsContinuous J K] [f.IsCocontinuous J K] (O : Sheaf K RingCat.{r})
 
 omit [f.Full] [f.Faithful] in
-/-- The direct image of sheaves of modules, read on underlying presheaves of modules, is the
-direct image of presheaves of modules, as an equality of functors. -/
+/-- The presheaf of the direct image of a sheaf of modules is the direct image of the presheaf. -/
 theorem directImage_comp_forget :
     directImage.{r, w} f J K O ⋙ forget O =
       forget ((f.sheafPushforwardContinuous RingCat.{r} J K).obj O) ⋙
         PresheafOfModules.directImage.{r, w} f O.obj := rfl
 
-/-- The direct image of sheaves of modules along a fully faithful continuous and cocontinuous
-functor of sites is full. -/
+/-- The direct image of sheaves of modules along a fully faithful functor of sites is full. -/
 instance full_directImage : (directImage.{r, w} f J K O).Full :=
   haveI : (forget ((f.sheafPushforwardContinuous RingCat.{r} J K).obj O) ⋙
       PresheafOfModules.directImage.{r, w} f O.obj).Full :=
@@ -227,8 +187,7 @@ instance full_directImage : (directImage.{r, w} f J K O).Full :=
       (PresheafOfModules.fullyFaithfulDirectImage.{r, w} f O.obj)).full
   Functor.Full.of_comp_faithful_iso (eqToIso (directImage_comp_forget.{r, w} f J K O))
 
-/-- The direct image of sheaves of modules along a fully faithful continuous and cocontinuous
-functor of sites is faithful. -/
+/-- The direct image of sheaves of modules along a fully faithful functor of sites is faithful. -/
 instance faithful_directImage : (directImage.{r, w} f J K O).Faithful :=
   haveI : (forget ((f.sheafPushforwardContinuous RingCat.{r} J K).obj O) ⋙
       PresheafOfModules.directImage.{r, w} f O.obj).Faithful :=
@@ -237,5 +196,3 @@ instance faithful_directImage : (directImage.{r, w} f J K O).Faithful :=
   Functor.Faithful.of_comp_eq (directImage_comp_forget.{r, w} f J K O)
 
 end SheafOfModules
-
-end

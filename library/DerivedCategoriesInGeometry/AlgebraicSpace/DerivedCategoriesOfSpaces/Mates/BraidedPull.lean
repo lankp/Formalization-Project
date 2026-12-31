@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.Characterizations
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.MonoidalPull
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineChartwiseBaseChangeTensorRight
 public import Preliminaries.Categories.Monoidal.ReseatConstraints
@@ -58,13 +59,10 @@ namespace DCAG.Mates
 
 open DCAG.AlgebraicSpace
 
-
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X X' : AlgebraicSpaces B S hS}
@@ -76,12 +74,12 @@ theorem braiding_symmetricD (A A' : D B S hS X) :
     (@BraidedCategory.braiding (D B S hS X) _ (monoidalD X) (symmetricD X).toBraidedCategory
       A A').hom = ((smallEtaleDerivedTensorProduct B S hS X).braiding A A').hom :=
   @reseatSymmetric_braiding (D B S hS X) _
-    (DCAG.SheafOfModules.DerivedMonoidalGeneral.derivedMonoidal
+    (DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal
       (smallEtaleRingedSite B S hS X.1 X.2).O) _ _
-    (DCAG.SheafOfModules.DerivedMonoidalGeneral.derivedSymmetric
+    (DCAG.SheafOfModules.DerivedMonoidal.derivedSymmetric
       (smallEtaleRingedSite B S hS X.1 X.2).O)
     (smallEtaleDerivedTensorProduct B S hS X).monoidalTensorIso
-    (DCAG.SheafOfModules.DerivedMonoidalGeneral.canonicalUnitIso
+    (DCAG.SheafOfModules.DerivedMonoidal.canonicalUnitIso
       (smallEtaleRingedSite B S hS X.1 X.2).O) A A'
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `Lg^* : D(𝒪_X) ⥤ D(𝒪_X')` is a
@@ -146,6 +144,6 @@ theorem braiding_symmetricDqc (E M : (Dqc X).FullSubcategory) :
     letI := monoidalDqc X
     letI := (symmetricDqc X).toBraidedCategory
     (β_ E M).hom.hom = ((tensorBraiding X).hom.app E.obj).app M.obj :=
-  braiding_symmetricD E.obj M.obj
+  (braiding_symmetricD E.obj M.obj).trans (tensorBraiding_hom_app_app _ _ _).symm
 
 end DCAG.Mates

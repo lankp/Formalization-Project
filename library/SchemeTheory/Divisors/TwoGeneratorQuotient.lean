@@ -2,54 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/TwoGeneratorQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
-public import Mathlib.RingTheory.MvPolynomial.Homogeneous
-public import Mathlib.RingTheory.GradedAlgebra.Homogeneous.Ideal
-public import Mathlib.RingTheory.Ideal.Quotient.Defs
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# `Spec` of a quotient ring as a closed subscheme
+# The spectrum of a quotient ring as a closed subscheme
 
-For an ideal `I` of a commutative ring `A`, the morphism `Spec (A ⧸ I) ⟶ Spec A` is a closed
-immersion, and this file identifies it, as an arrow, with the closed subscheme of `Spec A` cut
-out by the quasi-coherent ideal sheaf attached to `I`.
-
-The statement is proved in that generality and then specialized to the lower horizontal arrow of
-the two-generator almost blowup square of
-`StacksFrontier/AlgebraicGeometry/TwoGeneratorSquare.lean`, whose center is
-`Spec (A ⧸ (f₁, f₂)) ⟶ Spec A`.
+Let `I` be an ideal of a ring `A`. The ideal sheaf of the closed immersion `Spec (A ⧸ I) ⟶ Spec A`
+is the one given by `I`.
 
 ## Main results
 
-* `AlgebraicGeometry.ker_appTop_Spec_map`: the kernel of the global-sections map of `Spec φ` is
-  the kernel of `φ` read through the counit `Γ(Spec A, ⊤) ≅ A`.
-
-## Implementation notes
-
-Mathlib already knows that `Spec` of a surjection is a closed immersion
-(`AlgebraicGeometry.IsClosedImmersion.spec_of_quotient_mk`), that the scheme-theoretic image of
-a closed immersion is the whole domain (the `IsIso f.toImage` instance), that the subscheme cut
-out by `f.ker` *is* the scheme-theoretic image, and that `f.ker` is computed on an affine target
-by `AlgebraicGeometry.Scheme.ker_of_isAffine`. What is missing is only the
-assembly of those four facts into a comparison of arrows, together with the computation of
-`RingHom.ker (Spec.map φ).appTop.hom`; the latter is the naturality square of the counit
-`Γ(Spec ·, ⊤) ≅ ·` plus the fact that a ring isomorphism turns `Ideal.comap` into `Ideal.map`
-along its inverse.
-
-`DCAG.AlmostBlowUp.twoGenerator_center` records the identification as a
-`Nonempty (Arrow.mk _ ≅ Arrow.mk _)`; the underlying isomorphism is produced here as data, so
-clients that need the comparison morphisms themselves can use
-`AlgebraicGeometry.Spec.arrowIsoQuotientSubschemeι` directly. The statement of Tag 0EVH, which
-uses the identification over `Spec A`, is
-`DCAG.AlmostBlowUp.isAlmostBlowUpSquare_twoGeneratorSquare`.
+* `AlgebraicGeometry.ker_Spec_map_quotient_mk`
 
 ## References
 
@@ -64,14 +32,12 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- For an isomorphism `e` of commutative rings, pulling an ideal back along `e` is the same as
-pushing it forward along `e⁻¹`. -/
+/-- The inverse image of an ideal along an isomorphism is its image under the inverse. -/
 theorem Ideal.comap_hom_eq_map_inv {A B : CommRingCat.{u}} (e : A ≅ B) (J : Ideal B) :
-    Ideal.comap e.hom.hom J = Ideal.map e.inv.hom J := by
-  exact Ideal.comap_symm e.symm.commRingCatIsoToRingEquiv
+    Ideal.comap e.hom.hom J = Ideal.map e.inv.hom J :=
+  Ideal.comap_symm e.symm.commRingCatIsoToRingEquiv
 
-/-- The kernel of the map on global sections induced by `Spec φ` is the kernel of `φ`, transported
-along the inverse of the counit `Γ(Spec A, ⊤) ≅ A`. -/
+/-- The kernel of the map on global functions given by `Spec φ` is the kernel of `φ`. -/
 theorem ker_appTop_Spec_map {A B : CommRingCat.{u}} (φ : A ⟶ B) :
     RingHom.ker (Spec.map φ).appTop.hom =
       Ideal.map (Scheme.ΓSpecIso A).inv.hom (RingHom.ker φ.hom) := by
@@ -86,8 +52,7 @@ theorem ker_appTop_Spec_map {A B : CommRingCat.{u}} (φ : A ⟶ B) :
   rw [RingHom.comp_assoc, RingHom.ker_comp_of_injective _ hinj, ← RingHom.comap_ker,
     Ideal.comap_hom_eq_map_inv]
 
-/-- The kernel ideal sheaf of `Spec (A ⧸ I) ⟶ Spec A` is the quasi-coherent ideal sheaf attached
-to `I`. -/
+/-- The ideal sheaf of `Spec (A ⧸ I) ⟶ Spec A` is the one given by `I`. -/
 theorem ker_Spec_map_quotient_mk {A : Type u} [CommRing A] (I : Ideal A) :
     (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))).ker =
       Scheme.IdealSheafData.ofIdealTop

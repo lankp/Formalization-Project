@@ -2,73 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/HenselianRings/StrictHenselization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.Ring.Colimits
-public import Mathlib.Algebra.Category.Ring.FinitePresentation
-public import Mathlib.FieldTheory.IsSepClosed
-public import Mathlib.RingTheory.Etale.Field
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import SchemeTheory.EtaleCohomology.GeometricPointFiber
-public import Preliminaries.MoreOnAlgebra.EtaleCohomology.HenselianRings.HenselizationTower
+public import Preliminaries.CommutativeAlgebra.Etale.IndEtaleUniverse
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.AugmentedEtale
+public import Preliminaries.MoreOnAlgebra.EtaleCohomology.HenselianRings.StrictlyHenselianFiniteAlgebras
 public import SchemeTheory.EtaleCohomology.HenselianRings.EtaleLocalRing
 public import SchemeTheory.EtaleCohomology.HenselianRings.SchemeLocalRings
-public import Preliminaries.SetTheory.FiniteType
-public import Preliminaries.SetTheory.Monomorphism
-public import SchemeTheory.Descent.Topologies.SmallEtaleStructureSheaf
-public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselizationColimit
-public import Preliminaries.CommutativeAlgebra.Henselian.EtaleLifting.HenselianRetraction
-public import Preliminaries.CommutativeAlgebra.Henselian.EtaleLifting.IndEtale
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.CategoryTheory.ObjectProperty.Ind
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Etale.Finite
-public import Mathlib.RingTheory.Etale.Weakly
-public import Mathlib.RingTheory.Henselian
-public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.RingTheory.SimpleRing.Principal
-public import Mathlib.RingTheory.Unramified.LocalStructure
-public import Preliminaries.MoreOnAlgebra.EtaleCohomology.HenselianRings.StrictlyHenselianFiniteAlgebras
-
-public import Preliminaries.CommutativeAlgebra.Etale.IndEtaleUniverse
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The strict henselization of a scheme at a geometric point
 
-The étale local ring of a scheme `S` at a geometric point `s` is canonically the strict
-henselization of the ordinary local ring at the image of `s`. This file reads the commutative
-ring, local ring and algebra structures of the étale local ring off that identification, and
-introduces the affine scheme it defines together with the two canonical morphisms relating it
-to `S` and to the geometric point.
-
 ## Main definitions
 
-* `AlgebraicGeometry.geometricHenselizationTower` is the henselization tower used throughout:
-  the tower of the ordinary local ring at the image of `s`, over the separable closure of its
-  residue field inside the residue field of `s`.
-* `AlgebraicGeometry.strictHenselization` is the spectrum of the étale local ring at `s`.
-* `AlgebraicGeometry.strictHenselizationToBase` is its structure morphism to `S`.
-* `AlgebraicGeometry.geometricPointToStrictHenselization` is the canonical lift of `s` to the
-  strict henselization, induced by evaluation of étale germs in the residue field of `s`.
+* `AlgebraicGeometry.strictHenselization`: the spectrum of the étale local ring at a geometric
+  point.
+* `AlgebraicGeometry.strictHenselizationToBase`: the morphism to the scheme.
+* `AlgebraicGeometry.geometricPointToStrictHenselization`: the lift of the geometric point.
 
 ## Main results
 
-* `AlgebraicGeometry.geometricPointToStrictHenselization_comp` says the canonical lift composes
-  with the structure morphism to the original geometric point.
-* `AlgebraicGeometry.indEtale_etaleLocalRing` says the étale local ring is ind-étale over the
-  ordinary local ring at the image of `s`.
-
-## Implementation notes
-
-Commutativity of the étale local ring is not available where that ring is constructed, since it
-is the stalk of a sheaf of rings; it is obtained here from the canonical identification with a
-strict henselization. The commutative ring instance therefore extends the ring structure already
-present rather than transporting a new one, so that no two multiplications are in play.
+* `AlgebraicGeometry.indEtale_etaleLocalRing`: the étale local ring is a filtered colimit of étale
+  algebras over the local ring.
+* `AlgebraicGeometry.strictlyHenselianLocalRing_etaleLocalRing`: the étale local ring is strictly
+  henselian.
 
 ## References
 
@@ -86,10 +47,9 @@ namespace AlgebraicGeometry
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : GeometricPoint S)
 
-/-- The henselization tower attached to a geometric point `s` of `S`: the tower of the ordinary
-local ring at the image of `s`, taken over the separable closure of its residue field inside the
-residue field of `s`. -/
-public abbrev geometricHenselizationTower :
+/-- The tower of henselizations of the local ring of `S` at the image of a geometric point `s`, for
+the separable closure of the residue field in the field of `s`. -/
+abbrev geometricHenselizationTower :
     IsLocalRing.HenselizationTower
       ↥(S.presheaf.stalk (s.hom (closedPoint s.residueField)))
       (separableClosure
@@ -97,16 +57,15 @@ public abbrev geometricHenselizationTower :
         s.residueField) :=
   IsLocalRing.henselizationTower _ _
 
-/-- The canonical identification of the étale local ring at `s` with the strict henselization of
-the ordinary local ring in the tower `geometricHenselizationTower`. -/
-public abbrev etaleLocalRingEquivStrictHenselization :
+/-- The étale local ring is the strict henselization of the local ring at the image of the geometric
+point. -/
+abbrev etaleLocalRingEquivStrictHenselization :
     (geometricHenselizationTower S s).strictHenselization ≃+* ↥(etaleLocalRing B S hS s) :=
-  (etaleLocalRing_strictHenselization_canonical B S hS s
+  (strictHenselizationEquivEtaleStalk B S hS s
     (geometricHenselizationTower S s)).val
 
-/-- The étale local ring at a geometric point is commutative: it is the strict henselization of
-the ordinary local ring at the image of that point. -/
-public instance etaleLocalRingCommRing : CommRing ↥(etaleLocalRing B S hS s) :=
+/-- The étale local ring is commutative. -/
+instance etaleLocalRingCommRing : CommRing ↥(etaleLocalRing B S hS s) :=
   { (inferInstance : Ring ↥(etaleLocalRing B S hS s)) with
     mul_comm := by
       intro a b
@@ -116,37 +75,34 @@ public instance etaleLocalRingCommRing : CommRing ↥(etaleLocalRing B S hS s) :
         (etaleLocalRingEquivStrictHenselization B S hS s).surjective b
       rw [← map_mul, ← map_mul, mul_comm] }
 
-/-- The étale local ring at a geometric point is a local ring. -/
-public instance etaleLocalRingIsLocalRing : IsLocalRing ↥(etaleLocalRing B S hS s) :=
+/-- The étale local ring is a local ring. -/
+instance etaleLocalRingIsLocalRing : IsLocalRing ↥(etaleLocalRing B S hS s) :=
   (etaleLocalRingEquivStrictHenselization B S hS s).isLocalRing
 
-/-- The étale local ring at a geometric point is an algebra over the ordinary local ring at the
-image of that point, through the canonical ordinary-to-étale germ map. -/
-public instance etaleLocalRingAlgebra :
+/-- The étale local ring at a geometric point is an algebra over the local ring at the image of the
+point. -/
+instance etaleLocalRingAlgebra :
     Algebra ↥(S.presheaf.stalk (s.hom (closedPoint s.residueField)))
       ↥(etaleLocalRing B S hS s) :=
   (structureSheafStalkFromLocalRing B S hS s).toAlgebra
 
-/-- The map from the ordinary local ring to the étale local ring is the structure map of the
-algebra structure it defines. -/
-public theorem algebraMap_etaleLocalRing :
+/-- The structure map of the étale local ring is `structureSheafStalkFromLocalRing`. -/
+theorem algebraMap_etaleLocalRing :
     algebraMap ↥(S.presheaf.stalk (s.hom (closedPoint s.residueField)))
         ↥(etaleLocalRing B S hS s) = structureSheafStalkFromLocalRing B S hS s :=
   rfl
 
-/-- The canonical identification of the étale local ring with a strict henselization is a map of
-algebras over the ordinary local ring. -/
-public abbrev etaleLocalRingAlgEquivStrictHenselization :
+/-- The étale local ring is the strict henselization, as an algebra over the local ring. -/
+abbrev etaleLocalRingAlgEquivStrictHenselization :
     (geometricHenselizationTower S s).strictHenselization ≃ₐ[
         ↥(S.presheaf.stalk (s.hom (closedPoint s.residueField)))]
       ↥(etaleLocalRing B S hS s) :=
   { etaleLocalRingEquivStrictHenselization B S hS s with
-    commutes' := (etaleLocalRing_strictHenselization_canonical B S hS s
+    commutes' := (strictHenselizationEquivEtaleStalk B S hS s
       (geometricHenselizationTower S s)).property.1 }
 
-/-- The map from the ordinary local ring at the image of a geometric point to the étale local
-ring there is a local homomorphism. -/
-public instance isLocalHom_algebraMap_etaleLocalRing :
+/-- The map from the local ring to the étale local ring is local. -/
+instance isLocalHom_algebraMap_etaleLocalRing :
     IsLocalHom (algebraMap ↥(S.presheaf.stalk (s.hom (closedPoint s.residueField)))
       ↥(etaleLocalRing B S hS s)) := by
   set R := ↥(S.presheaf.stalk (s.hom (closedPoint s.residueField)))
@@ -155,7 +111,7 @@ public instance isLocalHom_algebraMap_etaleLocalRing :
       T.strictHenselization →+* ↥(etaleLocalRing B S hS s)).comp
         (algebraMap R T.strictHenselization)) =
       algebraMap R ↥(etaleLocalRing B S hS s) :=
-    RingHom.ext (etaleLocalRing_strictHenselization_canonical B S hS s T).property.1
+    RingHom.ext (strictHenselizationEquivEtaleStalk B S hS s T).property.1
   have : IsLocalHom (algebraMap R T.strictHenselization) := by
     rw [IsScalarTower.algebraMap_eq R T.henselization T.strictHenselization]
     infer_instance
@@ -166,10 +122,8 @@ public instance isLocalHom_algebraMap_etaleLocalRing :
   rw [← hbase]
   infer_instance
 
-/-- The étale local ring at a geometric point is ind-étale over the ordinary local ring at the
-image of that point: it is a strict henselization of that local ring, and a strict henselization
-is a filtered colimit of étale algebras. -/
-public theorem indEtale_etaleLocalRing :
+/-- The étale local ring is a filtered colimit of étale algebras over the local ring. -/
+theorem indEtale_etaleLocalRing :
     DCAG.IndEtale ↥(S.presheaf.stalk (s.hom (closedPoint s.residueField)))
       ↥(etaleLocalRing B S hS s) := by
   have hT : DCAG.IndEtale
@@ -179,45 +133,32 @@ public theorem indEtale_etaleLocalRing :
       (geometricHenselizationTower S s)).ind_etale
   exact DCAG.indEtale_of_equiv (RingEquiv.refl _)
     (etaleLocalRingEquivStrictHenselization B S hS s)
-    (etaleLocalRing_strictHenselization_canonical B S hS s
+    (strictHenselizationEquivEtaleStalk B S hS s
       (geometricHenselizationTower S s)).property.1 hT
 
-/-- The strict henselization of a scheme at a geometric point: the spectrum of the étale local
-ring there. -/
+/-- The strict henselization of `S` at a geometric point: the spectrum of the étale local ring. -/
 @[stacks 03PS "part (3)",
-  sga "2 XIV 1.1",
   sga "4 VIII 4.3",
-  sga "4 VIII 7.1" "partial",
-  sga "4½ Arcata 2.3.3" "Ỹ = Spec(O_{Y",
+  sga "2 XIV 1.1",
   sga "4½ Arcata 5.1.1",
   sga "4½ Th_finitude 2.11",
-  sga "7 I 0.0.4",
-  sga "7 XIII 2.1.3" "The scheme X_(x̄)",
-  sga "7 XVI 1.6" "S_(s̄) only"]
-public abbrev strictHenselization : Scheme.{u} :=
+  sga "7 I 0.0.4"]
+abbrev strictHenselization : Scheme.{u} :=
   Spec (.of ↥(etaleLocalRing B S hS s))
 
-/-- The canonical morphism from the strict henselization at a geometric point to the scheme: the
-spectrum of the ordinary-to-étale germ map, followed by the canonical morphism from the local
-scheme at the image of the geometric point. -/
-@[sga "2 XIV 1.1",
-  sga "4 VIII 7.1",
-  sga "4½ Arcata 2.3.3" "partial",
-  sga "4½ Th_finitude 2.11",
-  sga "7 I 0.0.4" "partial"]
-public def strictHenselizationToBase : strictHenselization B S hS s ⟶ S :=
+/-- The morphism `Spec 𝒪_{S, s}^{sh} ⟶ Spec 𝒪_{S, s} ⟶ S`. -/
+@[sga "4 VIII 7.1"]
+def strictHenselizationToBase : strictHenselization B S hS s ⟶ S :=
   Spec.map (CommRingCat.ofHom (structureSheafStalkFromLocalRing B S hS s)) ≫
     S.fromSpecStalk (s.hom (closedPoint s.residueField))
 
-/-- The canonical lift of a geometric point to the strict henselization there: the spectrum of
-the evaluation of étale germs in the residue field of the geometric point. -/
+/-- The lift of a geometric point of `S` to the strict henselization there. -/
 @[stacks 0GJ5 "the special geometric point"]
-public def geometricPointToStrictHenselization : s.source ⟶ strictHenselization B S hS s :=
+def geometricPointToStrictHenselization : s.source ⟶ strictHenselization B S hS s :=
   Spec.map (CommRingCat.ofHom (structureSheafStalkToGeometricField B S hS s))
 
-/-- Evaluating étale germs after the ordinary-to-étale germ map is evaluation of ordinary germs
-in the residue field of the geometric point. -/
-public theorem ofHom_toGeometricField_comp_fromLocalRing :
+/-- The composition `𝒪_{S, s} ⟶ 𝒪_{S, s}^{sh} ⟶ κ(s)` is the value at `s`. -/
+theorem ofHom_toGeometricField_comp_fromLocalRing :
     CommRingCat.ofHom ((structureSheafStalkToGeometricField B S hS s).comp
         (structureSheafStalkFromLocalRing B S hS s)) =
       Scheme.stalkClosedPointTo s.hom := by
@@ -225,7 +166,7 @@ public theorem ofHom_toGeometricField_comp_fromLocalRing :
   let κ := ResidueField R
   let κsep := separableClosure κ s.residueField
   let T := geometricHenselizationTower S s
-  let c := etaleLocalRing_strictHenselization_canonical B S hS s T
+  let c := strictHenselizationEquivEtaleStalk B S hS s T
   let e := c.val
   let η := structureSheafStalkFromLocalRing B S hS s
   let ε := structureSheafStalkToGeometricField B S hS s
@@ -244,15 +185,13 @@ public theorem ofHom_toGeometricField_comp_fromLocalRing :
     _ = Scheme.stalkClosedPointTo s.hom r := by
       change (algebraMap κ s.residueField) (residue R r) = _
       exact congrArg (fun φ : S.presheaf.stalk (s.hom (closedPoint s.residueField)) ⟶
-          CommRingCat.of s.residueField => φ r)
+          CommRingCat.of s.residueField ↦ φ r)
         (Scheme.residue_descResidueField (f := Scheme.stalkClosedPointTo s.hom))
 
-/-- **Stacks Project, Tag 0993.** The canonical lift of a geometric point to its strict
-henselization lies over that geometric point, so the strict henselization is a pro-étale
-neighbourhood of the point. -/
+/-- The lift of a geometric point to the strict henselization lies over the point. -/
 @[stacks 0993 "the canonical geometric point",
   stacks 0GJ5 "compatibility of the special geometric point"]
-public theorem geometricPointToStrictHenselization_comp :
+theorem geometricPointToStrictHenselization_comp :
     geometricPointToStrictHenselization B S hS s ≫ strictHenselizationToBase B S hS s =
       s.hom := by
   rw [geometricPointToStrictHenselization, strictHenselizationToBase, ← Spec.map_comp_assoc]
@@ -263,39 +202,23 @@ public theorem geometricPointToStrictHenselization_comp :
   rw [ofHom_toGeometricField_comp_fromLocalRing]
   exact Scheme.Spec_stalkClosedPointTo_fromSpecStalk (f := s.hom)
 
-/-- The étale local ring of a scheme at a geometric point is strictly henselian: it is the
-strict henselization of the ordinary local ring at the image of that point. -/
-@[sga "4 VIII 4.4" "A^hs, special case",
-  sga "4 VIII 7.1" "X̄(ξ) is strictly local",
-  sga "4½ Arcata 2.3.1" "special case"]
-public theorem etaleLocalRing_strictHenselian (B : BigEtaleSite.{u}) (Y : Scheme.{u})
-    (hY : B.Contains Y) (s : GeometricPoint Y) :
-    _root_.StrictlyHenselianLocalRing ↥(etaleLocalRing B Y hY s) :=
-  strictlyHenselianLocalRing_of_ringEquiv (etaleLocalRingEquivStrictHenselization B Y hY s)
+/-- The étale local ring at a geometric point is strictly henselian. -/
+@[sga "4 VIII 4.4" "A^hs, special case"]
+instance strictlyHenselianLocalRing_etaleLocalRing :
+    StrictlyHenselianLocalRing ↥(etaleLocalRing B S hS s) :=
+  strictlyHenselianLocalRing_of_ringEquiv (etaleLocalRingEquivStrictHenselization B S hS s)
 
-/-- Evaluation of étale germs at a geometric point is a local homomorphism: a germ with
-nonzero value has nonzero residue in the strict henselization, hence is a unit. -/
-public theorem structureSheafStalkToGeometricField_isLocalHom (B : BigEtaleSite.{u})
-    (Y : Scheme.{u}) (hY : B.Contains Y) (s : GeometricPoint Y) :
-    IsLocalHom (structureSheafStalkToGeometricField B Y hY s) := by
-  let R := ↥(Y.presheaf.stalk (s.hom (closedPoint s.residueField)))
-  let κsep := separableClosure (ResidueField R) s.residueField
-  let T := geometricHenselizationTower Y s
-  let c := etaleLocalRing_strictHenselization_canonical B Y hY s T
-  let e := c.val
-  let ε := structureSheafStalkToGeometricField B Y hY s
-  refine ⟨fun a ha => ?_⟩
-  have hres : residue T.strictHenselization (e.symm a) ≠ 0 := by
-    intro hz
-    refine (isUnit_iff_ne_zero.mp ha) ?_
-    calc
-      ε a = ε (e (e.symm a)) := congrArg ε (e.apply_symm_apply a).symm
-      _ = ((T.strictHenselizationResidueEquiv.symm
-            (residue T.strictHenselization (e.symm a)) : κsep) : s.residueField) :=
-        c.property.2 (e.symm a)
-      _ = 0 := by rw [hz]; simp
-  simpa only [e.apply_symm_apply] using ((residue_ne_zero_iff_isUnit _).mp hres).map e
+/-- The value at the geometric point is a local homomorphism from the étale local ring to the field
+of the point. -/
+instance isLocalHom_structureSheafStalkToGeometricField :
+    IsLocalHom (structureSheafStalkToGeometricField B S hS s) := by
+  let T := geometricHenselizationTower S s
+  let c := strictHenselizationEquivEtaleStalk B S hS s T
+  refine ⟨fun a ha ↦ ?_⟩
+  have hres : residue T.strictHenselization (c.val.symm a) ≠ 0 := fun hz ↦ ha.ne_zero <| by
+    rw [← c.val.apply_symm_apply a, c.property.2, hz, map_zero]
+    simp
+  simpa only [c.val.apply_symm_apply] using
+    ((residue_ne_zero_iff_isUnit _).mp hres).map c.val
 
 end AlgebraicGeometry
-
-end

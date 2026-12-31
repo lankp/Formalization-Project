@@ -2,474 +2,255 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PseudoCoherence/DerivedTensorProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
-public import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BoundedAbove
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedCharacterization
-public import Preliminaries.CohomologyOfSheaves.TriangleLemmas
+public import Preliminaries.CohomologyOfSheaves.KFlat.OnARingedSpace
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.TensorProduct
-public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Representative
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Defs
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BoundedAbove
+public import Preliminaries.CohomologyOnSites.DerivedTensor.OnARingedSite
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.MoreOnAlgebra.Homology.PseudoCoherent
+import Preliminaries.CohomologyOfSheaves.DerivedPullback.RestrictionToAnOpen
+import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.StrictlyPerfectIsKFlat
+import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Triangle
+import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.TensorProduct
+import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
 
 /-!
 # Pseudo-coherence of the derived tensor product on a ringed space
 
-Let `(X, 𝒪_X)` be a ringed space and let `K`, `L` be objects of `D(𝒪_X)`.  If `K` is
-`n`-pseudo-coherent with `H^i(K) = 0` for `i > a` and `L` is `m`-pseudo-coherent with
-`H^j(L) = 0` for `j > b`, then `K ⊗_{𝒪_X}^{𝐋} L` is `t`-pseudo-coherent for
-`t = max (m + a, n + b)`; and if `K` and `L` are pseudo-coherent then so is
-`K ⊗_{𝒪_X}^{𝐋} L`.  The derived tensor product is the one of Tag 06YU, instantiated on the site
-of open subsets of `X`.
-
-The argument is the source's.  Each factor is replaced by a K-flat representative, on which the
-derived tensor product is the total tensor complex, so that complex represents
-`K ⊗^{𝐋} L`; pseudo-coherence passes to those representatives by Tag 08CC part (2).  Over an
-open on which both carry strictly perfect approximations — of the first in degree `n`, of the
-second in degree `m` — the total tensor complex of the two models is strictly perfect (Tag 09J2)
-and the derived tensor product of the two approximations is an approximation in degree `t`.  The
-source asserts that last step as a consequence of "the spectral sequence of tors (details
-omitted)"; it is proved here instead from right t-exactness of the derived tensor product, by
-factoring `α ⊗^{𝐋} β` through `𝒫 ⊗^{𝐋} ℬ` and shifting the degree of each of the two legs by
-the cohomological bound of the factor that stays fixed.  Tag 08CC part (1) assembles the local
-approximations into `t`-pseudo-coherence.
+The derived tensor product of two pseudo-coherent objects of the derived category of a ringed space
+is pseudo-coherent.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSpace.isPseudoCoherent_derivedTensorProduct`: part (2), preservation
-  of pseudo-coherence.
-
-## Implementation notes
-
-**The degree estimate is derived-categorical.**  The local step is
-`AlgebraicGeometry.RingedSpace.exists_approximation_derivedTensor`, which needs no spectral
-sequence: the cocone triangle of an approximation in degree `s` has third vertex in
-`D^{≤ s - 1}`, tensoring with an object of `D^{≤ e}` keeps it in `D^{≤ s + e - 1}` by
-`DCAG.DerivedTensor.RingedSite.isLE_derivedTensorProduct`, and reading that dictionary
-backwards — `Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation` — returns an
-approximation in degree `s + e`.  Exactness of the derived tensor product in each variable
-separately, the `exact_left` and `exact_right` fields of
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`, is what makes the two legs available
-without a symmetry constraint.  Since `t = max (m + a, n + b)` dominates both `m + a` and
-`n + b`, and `t`-pseudo-coherence weakens as `t` grows, the two legs compose.
-
-**Why part (2) is not part (1) at `t = q`.**  A pseudo-coherent object of `D(𝒪_X)` need not be
-bounded above globally, so part (1) does not apply to it directly; the source restricts to an
-open covering on which both factors are bounded above.  Here the bounds are produced on the
-covering itself, in
-`AlgebraicGeometry.RingedSpace.localApproximationData_of_isPseudoCoherentComplex`: a strictly
-perfect approximation in degree `0` over an open has only finitely many nonzero terms, which
-bounds the cohomology of the factor there, and the two thresholds are then chosen as
-`n = min (q - b) a` and `m = min (q - a) b`, which makes `max (m + a, n + b) ≤ q`.
-
-**The two spellings of the category of `𝒪_X`-modules.**  `StrictlyPerfect.OXMod X`, which strict
-perfection, restriction to an open and pseudo-coherence are stated at, and
-`DCAG.DerivedTensor.RingedSite.Modules X.sheaf`, which the derived tensor product is stated
-at, are the same category by
-`AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.modules_eq_OXMod : rfl`, but unification
-must unfold the semireducible `StrictlyPerfect.structureSheafOfRings` to see it and instance
-search will not.  Every place where the two meet is cut into its own declaration —
-`AlgebraicGeometry.RingedSpace.LocalApproximationData` and
-`AlgebraicGeometry.RingedSpace.RestrictedIsLE` are the two predicates that exist only for that
-reason — which is what keeps each declaration inside the default heartbeat budget; written as
-one term the argument does not elaborate.
-
-**The derived-category universe is fixed.**  `attribute [local instance]
-HasDerivedCategory.standard` is used throughout, following
-`Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedPullback` and
-`Preliminaries.CohomologyOfSheaves.DerivedPullback.RestrictionToAnOpen`: a single uniform
-instance fires at both spellings of the category of modules, whereas a `HasDerivedCategory`
-binder at either spelling does not.
-
-**Relation to the existing reduction.**
-`StacksFrontier.Topology.Sheaves.Cohomology.PseudoCoherence.TensorProduct` carries the same two
-statements with the complex-level step
-`DCAG.Cohomology.PseudoCoherentTensor.ComplexLevel` as a hypothesis.  That hypothesis is the
-content of this tag, so nothing there carries the tag; the degenerate range of part (1), where
-one pseudo-coherence threshold exceeds the cohomological bound of its own factor and the
-estimate follows from right t-exactness alone, is reused from it as
-`DCAG.Cohomology.PseudoCoherentTensor.isPseudoCoherentFrom_derivedTensorProduct_of_lt`.
+* `AlgebraicGeometry.RingedSpace.isPseudoCoherent_derivedTensorProduct`: the statement above.
 
 ## References
 
-* [Stacks Project, Tag 05TC](https://stacks.math.columbia.edu/tag/05TC)
-* [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Tag 08CB](https://stacks.math.columbia.edu/tag/08CB)
-* [Stacks Project, Tag 08CC](https://stacks.math.columbia.edu/tag/08CC)
-* [Stacks Project, Tag 09J2](https://stacks.math.columbia.edu/tag/09J2)
-* [Stacks Project, Lemma 20.47.5 (Tag 09J3)](https://stacks.math.columbia.edu/tag/09J3)
+* [Stacks Project, Tag 09J3](https://stacks.math.columbia.edu/tag/09J3)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
-open TopologicalSpace
-open StrictlyPerfect
+open CategoryTheory CategoryTheory.Limits StrictlyPerfect TopologicalSpace
 
 namespace AlgebraicGeometry.RingedSpace
 
 universe v₁ u₁ w₁ u
 
-/-! ### Approximations and isomorphisms of complexes -/
+section Approximation
 
-/-- **Pre- and post-composing an approximation with isomorphisms leaves it one.** -/
-private theorem approximation_isoComp {A : Type u₁} [Category.{v₁} A] [Abelian A]
-    [HasDerivedCategory.{w₁} A] {W₁ W₂ Z₁ Z₂ : DerivedCategory A}
-    (e₁ : W₁ ≅ W₂) (φ : W₂ ⟶ Z₁) (e₂ : Z₂ ≅ Z₁) (t : ℤ)
-    (hiso : ∀ j : ℤ, t < j → IsIso ((DerivedCategory.homologyFunctor A j).map φ))
-    (hepi : Epi ((DerivedCategory.homologyFunctor A t).map φ)) :
-    (∀ j : ℤ, t < j →
-        IsIso ((DerivedCategory.homologyFunctor A j).map (e₁.hom ≫ φ ≫ e₂.inv))) ∧
-      Epi ((DerivedCategory.homologyFunctor A t).map (e₁.hom ≫ φ ≫ e₂.inv)) := by
-  refine ⟨fun j hj => ?_, ?_⟩
-  · have := hiso j hj
-    rw [Functor.map_comp, Functor.map_comp]
+variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [HasDerivedCategory.{w₁} A]
+  {Y Z W : DerivedCategory A}
+
+/-- A morphism of the derived category is an approximation in degree `m` if it is an isomorphism on
+cohomology above `m` and an epimorphism in degree `m`. -/
+private def IsApproximation (φ : Y ⟶ Z) (m : ℤ) : Prop :=
+  (∀ j : ℤ, m < j → IsIso ((DerivedCategory.homologyFunctor A j).map φ)) ∧
+    Epi ((DerivedCategory.homologyFunctor A m).map φ)
+
+/-- An approximation in degree `m` is one in every higher degree. -/
+private theorem IsApproximation.mono {φ : Y ⟶ Z} {m n : ℤ} (h : IsApproximation φ m)
+    (hmn : m ≤ n) : IsApproximation φ n :=
+  ⟨fun j hj ↦ h.1 j (hmn.trans_lt hj), DerivedCategory.epi_homologyMap_of_le φ m n hmn h.1 h.2⟩
+
+/-- An isomorphism is an approximation in every degree. -/
+private theorem isApproximation_of_iso (e : Y ≅ Z) (m : ℤ) : IsApproximation e.hom m :=
+  ⟨fun _ _ ↦ inferInstance, inferInstance⟩
+
+/-- The composite of two approximations in degree `m` is one. -/
+private theorem IsApproximation.comp {φ : Y ⟶ Z} {ψ : Z ⟶ W} {m : ℤ} (hφ : IsApproximation φ m)
+    (hψ : IsApproximation ψ m) : IsApproximation (φ ≫ ψ) m := by
+  refine ⟨fun j hj ↦ ?_, ?_⟩ <;> rw [Functor.map_comp]
+  · have := hφ.1 j hj
+    have := hψ.1 j hj
     infer_instance
-  · have := hepi
-    rw [Functor.map_comp, Functor.map_comp]
-    infer_instance
+  · have := hφ.2
+    have := hψ.2
+    exact epi_comp _ _
 
-/-! ### Restricting an approximation to a smaller open -/
+/-- The source of an approximation in degree `n ≤ a` lies in `D^{≤ a}` if the target does. -/
+private theorem IsApproximation.isLE {φ : Y ⟶ Z} {n a : ℤ} (h : IsApproximation φ n) (hna : n ≤ a)
+    (hZ : Z.IsLE a) : Y.IsLE a := by
+  rw [DerivedCategory.isLE_iff]
+  intro j hj
+  have := h.1 j (hna.trans_lt hj)
+  exact (DerivedCategory.isZero_of_isLE Z a j hj).of_iso
+    (asIso ((DerivedCategory.homologyFunctor _ j).map φ))
 
-section Local
+/-- A morphism of complexes which is an isomorphism on cohomology above `m` and an epimorphism in
+degree `m` is an approximation in degree `m` in the derived category. -/
+private theorem isApproximation_Q_map {K L : CochainComplex A ℤ} (α : K ⟶ L) (m : ℤ)
+    (hα : (∀ j : ℤ, m < j → IsIso (HomologicalComplex.homologyMap α j)) ∧
+      Epi (HomologicalComplex.homologyMap α m)) :
+    IsApproximation (DerivedCategory.Q.map α) m :=
+  ⟨fun j hj ↦ (DerivedCategory.isIso_homologyFunctor_map_Q_map_iff α j).2 (hα.1 j hj),
+    (DerivedCategory.epi_homologyFunctor_map_Q_map_iff α m).2 hα.2⟩
+
+end Approximation
 
 attribute [local instance] HasDerivedCategory.standard
 
+/-- Let `φ : P ⟶ A` be an approximation in degree `n ≤ a` and `ψ : Q ⟶ B` one in degree `m`, where
+`A` lies in `D^{≤ a}` and `B` in `D^{≤ b}`. Then `φ ⊗ ψ` is an approximation in degree
+`max (m + a) (n + b)`. -/
+private theorem isApproximation_tensor (Y : RingedSpace.{u, u})
+    (T : DCAG.DerivedTensor.RingedSite.DerivedTensorProduct Y.sheaf)
+    {P Q A B : DerivedCategory (DCAG.DerivedTensor.RingedSite.Modules Y.sheaf)}
+    {φ : P ⟶ A} {ψ : Q ⟶ B} {n m a b : ℤ} (hφ : IsApproximation φ n) (hψ : IsApproximation ψ m)
+    (hna : n ≤ a) (hA : A.IsLE a) (hB : B.IsLE b) :
+    IsApproximation ((T.tensor.obj P).map ψ ≫ (T.tensor.flip.obj B).map φ)
+      (max (m + a) (n + b)) := by
+  have hP := hφ.isLE hna hA
+  let : (T.tensor.obj P).CommShift ℤ := T.commShift_right P
+  have : (T.tensor.obj P).IsTriangulated := T.exact_right P
+  let : (T.tensor.flip.obj B).CommShift ℤ := T.commShift_left B
+  have : (T.tensor.flip.obj B).IsTriangulated := T.exact_left B
+  have h₁ : IsApproximation ((T.tensor.obj P).map ψ) (m + a) :=
+    DerivedCategory.approximation_of_isLE_functor (T.tensor.obj P) a (fun Z c _ ↦ add_comm a c ▸
+      DCAG.DerivedTensor.RingedSite.isLE_derivedTensorProduct Y.sheaf T P Z a c) ψ m hψ.1 hψ.2
+  have h₂ : IsApproximation ((T.tensor.flip.obj B).map φ) (n + b) :=
+    DerivedCategory.approximation_of_isLE_functor (T.tensor.flip.obj B) b (fun Z c _ ↦
+      DCAG.DerivedTensor.RingedSite.isLE_derivedTensorProduct Y.sheaf T Z B c b) φ n hφ.1 hφ.2
+  exact (h₁.mono (le_max_left _ _)).comp (h₂.mono (le_max_right _ _))
+
 variable (X : RingedSpace.{u, u})
 
-/-- Restriction between opens preserves a bound on the degrees of the nonzero terms. -/
-private theorem isZero_restrictModulesOfLE_X {U W : Opens X.carrier} (h : W ≤ U)
-    (P : CochainComplex (OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ) (c : ℤ)
-    (hP : ∀ j : ℤ, c < j → IsZero (P.X j)) (j : ℤ) (hj : c < j) :
-    IsZero ((((restrictModulesOfLE X h).mapHomologicalComplex (ComplexShape.up ℤ)).obj P).X j) :=
-  (restrictModulesOfLE X h).isZero_obj (hP j hj)
-
-/-- **A strictly perfect approximation over `U` restricts to one over any smaller open `W`.**
-Restriction to an open subspace is exact, so it preserves both cohomological conditions, and
-`AlgebraicGeometry.RingedSpace.restrictComplexOfLEIso` identifies the two-step restriction of
-the approximated complex with its one-step restriction. -/
-private theorem exists_restricted_approximation {U W : Opens X.carrier} (h : W ≤ U)
-    (A : CochainComplex (KFlatDerivedPullback.Modules X) ℤ) (s : ℤ)
-    (P : CochainComplex (OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ)
-    (α : P ⟶ restrictComplex A U)
-    (hiso : ∀ j : ℤ, s < j → IsIso (HomologicalComplex.homologyMap α j))
-    (hepi : Epi (HomologicalComplex.homologyMap α s)) :
-    ∃ α' : (((restrictModulesOfLE X h).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ⟶
-        restrictComplex A W,
-      (∀ j : ℤ, s < j → IsIso (HomologicalComplex.homologyMap α' j)) ∧
-        Epi (HomologicalComplex.homologyMap α' s) := by
-  refine ⟨((restrictModulesOfLE X h).mapHomologicalComplex (ComplexShape.up ℤ)).map α ≫
-    (restrictComplexOfLEIso X h A).hom, fun j hj => ?_, ?_⟩
-  · exact isIso_homologyMap_comp _ _ j
-      (isIso_homologyMap_mapHomologicalComplex (restrictModulesOfLE X h) α j (hiso j hj))
-      inferInstance
-  · refine epi_homologyMap_comp _ _ s
-      (epi_homologyMap_mapHomologicalComplex (restrictModulesOfLE X h) α s hepi) ?_
-    infer_instance
-
-/-- The statement that `𝒜|_W` lies in `D^{≤ a}(𝒪_W)`, written in the spelling of the derived
-tensor product rather than in the one restriction is stated at.  The two are the same category,
-and elaborating that identification here rather than at each use keeps the declarations that
-consume it inside the default heartbeat budget. -/
-private abbrev RestrictedIsLE (A : CochainComplex (KFlatDerivedPullback.Modules X) ℤ)
+/-- The restriction of `A` to `W` lies in `D^{≤ a}(O_W)`. The modules on `W` are written as in the
+derived tensor product. -/
+private def RestrictIsLE (A : CochainComplex (KFlatDerivedPullback.Modules X) ℤ)
     (W : Opens X.carrier) (a : ℤ) : Prop :=
   (DerivedCategory.Q.obj (restrictComplex A W :
     CochainComplex (DCAG.DerivedTensor.RingedSite.Modules
       (X.restrict W.isOpenEmbedding).sheaf) ℤ)).IsLE a
 
-/-- A strictly perfect approximation of `𝒜|_W` in degree `s` whose source has no terms above `c`
-puts `𝒜|_W` in `D^{≤ max s c}`. -/
-private theorem restrictedIsLE_of_approximation
-    (A : CochainComplex (KFlatDerivedPullback.Modules X) ℤ) (W : Opens X.carrier) (s c : ℤ)
+/-- If a complex with no terms above `c` maps to `A|_W` by an isomorphism on cohomology above `0`,
+then `A|_W` lies in `D^{≤ max 0 c}`. -/
+private theorem restrictIsLE_of_isIso_homologyMap
+    (A : CochainComplex (KFlatDerivedPullback.Modules X) ℤ) (W : Opens X.carrier) (c : ℤ)
     (P : CochainComplex (OXMod.{u, u} (X.restrict W.isOpenEmbedding)) ℤ)
-    (hPz : ∀ j : ℤ, c < j → IsZero (P.X j)) (α : P ⟶ restrictComplex A W)
-    (hiso : ∀ j : ℤ, s < j → IsIso (HomologicalComplex.homologyMap α j)) :
-    RestrictedIsLE X A W (max s c) :=
-  DerivedCategory.isLE_Q_obj_of_homologyMap_approximation s c hPz α hiso
+    (hP : ∀ j : ℤ, c < j → IsZero (P.X j)) (α : P ⟶ restrictComplex A W)
+    (hα : ∀ j : ℤ, 0 < j → IsIso (HomologicalComplex.homologyMap α j)) :
+    RestrictIsLE X A W (max 0 c) :=
+  DerivedCategory.isLE_Q_obj_of_homologyMap_approximation 0 c hP α hα
 
-end Local
+/-- A `0`-pseudo-coherent complex is locally bounded above in the derived category. -/
+private theorem exists_restrictIsLE (A : CochainComplex (KFlatDerivedPullback.Modules X) ℤ)
+    (hA : IsPseudoCoherentComplexFrom (X := X) A 0) (x : X.carrier) :
+    ∃ U : Opens X.carrier, x ∈ U ∧ ∃ a : ℤ, ∀ W ≤ U, RestrictIsLE X A W a := by
+  obtain ⟨U, hxU, P, hP, α, hα, hα₀⟩ := hA x
+  obtain ⟨c, hc⟩ := hP.exists_forall_gt_isZero
+  exact ⟨U, hxU, max 0 c, fun W hW ↦ restrictIsLE_of_isIso_homologyMap X A W c _
+    (fun j hj ↦ (restrictModulesOfLE X hW).map_isZero (hc j hj)) _
+    (isIso_and_epi_homologyMap_map_comp (restrictModulesOfLE X hW) α
+      (restrictComplexOfLEIso X hW A) 0 hα hα₀).1⟩
 
-/-! ### The derived-categorical core -/
+/-- The total tensor complex of two complexes of `O_X`-modules, as a complex of `O_X`-modules in the
+form used for strictly perfect complexes. -/
+private def tensorTotal (X : RingedSpace.{u, u}) (P Q : CochainComplex (OXMod.{u, u} X) ℤ) :
+    CochainComplex (OXMod.{u, u} X) ℤ :=
+  ((DCAG.SheafOfModules.Tensor.tensorComplex X.sheaf).obj P).obj Q
 
-section Core
-
-attribute [local instance] HasDerivedCategory.standard
-
-/-- **The derived-categorical heart of Tag 09J3 part (1).**  Let `α : 𝒫 ⟶ 𝒜` and `β : 𝒬 ⟶ ℬ` be
-morphisms of complexes of `𝒪_Y`-modules with `𝒜` and `ℬ` having no terms above `a`, resp. `b`,
-with `α` an approximation in degree `n ≤ a` and `β` one in degree `m`.  Then
-`α ⊗^{𝐋} β : 𝒫 ⊗^{𝐋} 𝒬 ⟶ 𝒜 ⊗^{𝐋} ℬ` is an approximation in degree `t = max (m + a, n + b)`.
-
-The morphism is factored as `𝒫 ⊗^{𝐋} 𝒬 ⟶ 𝒫 ⊗^{𝐋} ℬ ⟶ 𝒜 ⊗^{𝐋} ℬ`.  The first leg is `β`
-tensored with `𝒫`, which lies in `D^{≤ a}(𝒪_Y)` because `α` is an isomorphism on cohomology
-above `n ≤ a` and `𝒜` has no terms above `a`; the second is `α` tensored with `ℬ ∈ D^{≤ b}`.
-Right t-exactness of the derived tensor product in each variable shifts the degree of each
-approximation by the bound of the fixed factor, giving `m + a` and `n + b`; both are at most
-`t`, so both legs are isomorphisms on cohomology above `t` and surjections in degree `t`, and
-so is their composite. -/
-private theorem exists_approximation_derivedTensor (Y : RingedSpace.{u, u})
-    (T : DCAG.DerivedTensor.RingedSite.DerivedTensorProduct Y.sheaf)
-    (P Q A B : CochainComplex (DCAG.DerivedTensor.RingedSite.Modules Y.sheaf) ℤ)
-    (n m a b : ℤ) (hna : n ≤ a)
-    (hQA : (DerivedCategory.Q.obj A).IsLE a) (hQB : (DerivedCategory.Q.obj B).IsLE b)
-    (α : P ⟶ A)
-    (hαiso : ∀ j : ℤ, n < j → IsIso (HomologicalComplex.homologyMap α j))
-    (hαepi : Epi (HomologicalComplex.homologyMap α n))
-    (β : Q ⟶ B)
-    (hβiso : ∀ j : ℤ, m < j → IsIso (HomologicalComplex.homologyMap β j))
-    (hβepi : Epi (HomologicalComplex.homologyMap β m)) :
-    ∃ γ : (T.tensor.obj (DerivedCategory.Q.obj P)).obj (DerivedCategory.Q.obj Q) ⟶
-        (T.tensor.obj (DerivedCategory.Q.obj A)).obj (DerivedCategory.Q.obj B),
-      (∀ j : ℤ, max (m + a) (n + b) < j →
-          IsIso ((DerivedCategory.homologyFunctor _ j).map γ)) ∧
-        Epi ((DerivedCategory.homologyFunctor _ (max (m + a) (n + b))).map γ) := by
-  have hQA' := hQA
-  have hQB' := hQB
-  have hQαiso : ∀ j : ℤ, n < j → IsIso ((DerivedCategory.homologyFunctor _ j).map
-      (DerivedCategory.Q.map α)) := fun j hj =>
-    (NatIso.isIso_map_iff (DerivedCategory.homologyFunctorFactors _ j) α).mpr (hαiso j hj)
-  have hQαepi : Epi ((DerivedCategory.homologyFunctor _ n).map (DerivedCategory.Q.map α)) :=
-    (NatIso.epi_map_iff (DerivedCategory.homologyFunctorFactors _ n) α).mpr hαepi
-  have hQβiso : ∀ j : ℤ, m < j → IsIso ((DerivedCategory.homologyFunctor _ j).map
-      (DerivedCategory.Q.map β)) := fun j hj =>
-    (NatIso.isIso_map_iff (DerivedCategory.homologyFunctorFactors _ j) β).mpr (hβiso j hj)
-  have hQβepi : Epi ((DerivedCategory.homologyFunctor _ m).map (DerivedCategory.Q.map β)) :=
-    (NatIso.epi_map_iff (DerivedCategory.homologyFunctorFactors _ m) β).mpr hβepi
-  have hQP : (DerivedCategory.Q.obj P).IsLE a := by
-    rw [DerivedCategory.isLE_iff]
-    intro j hj
-    have := hQαiso j (by omega)
-    exact (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj A) a j hj).of_iso
-      (asIso ((DerivedCategory.homologyFunctor _ j).map (DerivedCategory.Q.map α)))
-  let csP : (T.tensor.obj (DerivedCategory.Q.obj P)).CommShift ℤ :=
-    T.commShift_right (DerivedCategory.Q.obj P)
-  have exP : (T.tensor.obj (DerivedCategory.Q.obj P)).IsTriangulated :=
-    T.exact_right (DerivedCategory.Q.obj P)
-  let csB : (T.tensor.flip.obj (DerivedCategory.Q.obj B)).CommShift ℤ :=
-    T.commShift_left (DerivedCategory.Q.obj B)
-  have exB : (T.tensor.flip.obj (DerivedCategory.Q.obj B)).IsTriangulated :=
-    T.exact_left (DerivedCategory.Q.obj B)
-  have hleg1 := DerivedCategory.approximation_of_isLE_functor
-    (T.tensor.obj (DerivedCategory.Q.obj P)) a
-    (fun Z c hZ => by
-      have := hZ
-      have h := DCAG.DerivedTensor.RingedSite.isLE_derivedTensorProduct Y.sheaf T
-        (DerivedCategory.Q.obj P) Z a c
-      exact DerivedCategory.TStructure.t.isLE_of_le _ (a + c) (c + a) (by omega))
-    (DerivedCategory.Q.map β) m hQβiso hQβepi
-  have hleg2 := DerivedCategory.approximation_of_isLE_functor
-    (T.tensor.flip.obj (DerivedCategory.Q.obj B)) b
-    (fun Z c hZ => by
-      have := hZ
-      exact DCAG.DerivedTensor.RingedSite.isLE_derivedTensorProduct Y.sheaf T Z
-        (DerivedCategory.Q.obj B) c b)
-    (DerivedCategory.Q.map α) n hQαiso hQαepi
-  refine ⟨(T.tensor.obj (DerivedCategory.Q.obj P)).map (DerivedCategory.Q.map β) ≫
-    (T.tensor.flip.obj (DerivedCategory.Q.obj B)).map (DerivedCategory.Q.map α), ?_, ?_⟩
-  · intro j hj
-    have h1 := hleg1.1 j (by omega)
-    have h2 := hleg2.1 j (by omega)
-    rw [Functor.map_comp]
-    infer_instance
-  · have h1 := DerivedCategory.epi_homologyMap_of_le _ (m + a) (max (m + a) (n + b))
-      (le_max_left _ _) hleg1.1 hleg1.2
-    have h2 := DerivedCategory.epi_homologyMap_of_le _ (n + b) (max (m + a) (n + b))
-      (le_max_right _ _) hleg2.1 hleg2.2
-    rw [Functor.map_comp]
-    infer_instance
-
-end Core
-
-/-! ### Tag 09J3 -/
-
-section Main
-
-attribute [local instance] HasDerivedCategory.standard
-
-variable (X : RingedSpace.{u, u})
-
-/-- The local data Tag 08CC part (1) consumes on an open `U`: a strictly perfect complex and a
-morphism to `Tot(𝒜 ⊗_{𝒪_X} ℬ)|_U` in the derived category which is an isomorphism on cohomology
-above `t` and a surjection in degree `t`.
-
-Named, rather than written out at each of its three uses, because it is the one place where the
-two spellings of the category of `𝒪_X`-modules meet: the restriction functor is stated at
-`StrictlyPerfect.OXMod` and the total tensor complex at
-`DCAG.DerivedTensor.RingedSite.Modules`, and the two are the same category by
-`AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.modules_eq_OXMod : rfl` while unification
-must unfold the semireducible `StrictlyPerfect.structureSheafOfRings` to see it.  Elaborating
-that identification once here keeps every declaration below inside the default heartbeat
-budget. -/
-private abbrev LocalApproximationData
-    (A B : CochainComplex (KFlatDerivedPullback.Modules X) ℤ) (t : ℤ) (U : Opens X.carrier) :
-    Prop :=
-  ∃ S : CochainComplex (DCAG.DerivedTensor.RingedSite.Modules
-      (X.restrict U.isOpenEmbedding).sheaf) ℤ,
-    IsStrictlyPerfect S ∧
-    ∃ δ : DerivedCategory.Q.obj S ⟶ DerivedCategory.Q.obj (restrictComplex
-        (((DCAG.SheafOfModules.Tensor.tensorComplex X.sheaf).obj A).obj B) U),
-      (∀ j : ℤ, t < j → IsIso ((DerivedCategory.homologyFunctor _ j).map δ)) ∧
-        Epi ((DerivedCategory.homologyFunctor _ t).map δ)
-
-/-- **The local step of Tag 09J3 part (1), on one open.**  Let `W` be an open contained in an
-open `U` over which `𝒜` has a strictly perfect approximation in degree `n` and in an open `V`
-over which `ℬ` has one in degree `m`, and suppose `𝒜|_W ∈ D^{≤ a}` and `ℬ|_W ∈ D^{≤ b}` with
-`n ≤ a`.  Then `W` carries the local data of degree `t = max (m + a, n + b)`.
-
-Both models restrict to `W`, where their total tensor complex is strictly perfect (Tag 09J2) and
-hence K-flat, and `AlgebraicGeometry.RingedSpace.exists_approximation_derivedTensor` makes the
-derived tensor product of the two restricted approximations an approximation in degree `t`.  Its
-source is the class of the total tensor complex of the restricted models by the comparison of
-Tag 06YU, and its target the class of `Tot(𝒜 ⊗ ℬ)|_W` by
-`DCAG.Cohomology.RestrictionTensor.derivedTensorRestrictIsoOfKFlat`. -/
-private theorem localApproximationData_of_approximations {U V W : Opens X.carrier}
-    (hWU : W ≤ U) (hWV : W ≤ V)
+/-- Let `A` and `B` be K-flat complexes with `A|_W ∈ D^{≤ a}` and `B|_W ∈ D^{≤ b}`. Approximations
+`P ⟶ A|_W` in degree `n ≤ a` and `Q ⟶ B|_W` in degree `m` by strictly perfect complexes give a
+morphism from the total tensor complex of `P` and `Q` to the restriction of that of `A` and `B`,
+which is an approximation in degree `max (m + a) (n + b)`. -/
+private theorem exists_isApproximation_tensorComplex
     (A B : CochainComplex (KFlatDerivedPullback.Modules X) ℤ)
-    (hAk : DCAG.SheafOfModules.KFlat X.sheaf A)
-    (hBk : DCAG.SheafOfModules.KFlat X.sheaf B)
-    (n m a b : ℤ) (hna : n ≤ a)
-    (hA : RestrictedIsLE X A W a) (hB : RestrictedIsLE X B W b)
-    (P₁ : CochainComplex (OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ)
-    (hP₁ : IsStrictlyPerfect P₁) (α : P₁ ⟶ restrictComplex A U)
-    (hαiso : ∀ j : ℤ, n < j → IsIso (HomologicalComplex.homologyMap α j))
-    (hαepi : Epi (HomologicalComplex.homologyMap α n))
-    (P₂ : CochainComplex (OXMod.{u, u} (X.restrict V.isOpenEmbedding)) ℤ)
-    (hP₂ : IsStrictlyPerfect P₂) (β : P₂ ⟶ restrictComplex B V)
-    (hβiso : ∀ j : ℤ, m < j → IsIso (HomologicalComplex.homologyMap β j))
-    (hβepi : Epi (HomologicalComplex.homologyMap β m)) :
-    LocalApproximationData X A B (max (m + a) (n + b)) W := by
-  obtain ⟨α', hα'iso, hα'epi⟩ := exists_restricted_approximation X hWU A n P₁ α hαiso hαepi
-  obtain ⟨β', hβ'iso, hβ'epi⟩ := exists_restricted_approximation X hWV B m P₂ β hβiso hβepi
-  obtain ⟨γ, hγiso, hγepi⟩ := exists_approximation_derivedTensor
-    (X.restrict W.isOpenEmbedding)
-    (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct
-      (X.restrict W.isOpenEmbedding).sheaf)
-    _ _ _ _ n m a b hna hA hB α' hα'iso hα'epi β' hβ'iso hβ'epi
-  obtain ⟨hδiso, hδepi⟩ := approximation_isoComp
-    ((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct
-        (X.restrict W.isOpenEmbedding).sheaf).comparison _ _
-      (KFlatDerivedPullback.kFlat_of_isStrictlyPerfect _
-        (isStrictlyPerfect_restrictModulesOfLE hWU hP₁))
-      (KFlatDerivedPullback.kFlat_of_isStrictlyPerfect _
-        (isStrictlyPerfect_restrictModulesOfLE hWV hP₂))).symm
-    γ
-    (DCAG.Cohomology.RestrictionTensor.derivedTensorRestrictIsoOfKFlat X W
-      (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct
-        (X.restrict W.isOpenEmbedding).sheaf) A B hAk hBk)
-    (max (m + a) (n + b)) hγiso hγepi
-  refine ⟨_, ?_, _, hδiso, hδepi⟩
-  exact isStrictlyPerfect_tensorComplex _ _ _
-    (isStrictlyPerfect_restrictModulesOfLE hWU hP₁)
-    (isStrictlyPerfect_restrictModulesOfLE hWV hP₂)
+    (hAk : DCAG.SheafOfModules.KFlat X.sheaf A) (hBk : DCAG.SheafOfModules.KFlat X.sheaf B)
+    (W : Opens X.carrier) {n m a b : ℤ} (hna : n ≤ a) (ha : RestrictIsLE X A W a)
+    (hb : RestrictIsLE X B W b)
+    {P Q : CochainComplex (OXMod.{u, u} (X.restrict W.isOpenEmbedding)) ℤ}
+    (hP : IsStrictlyPerfect P) (hQ : IsStrictlyPerfect Q)
+    (α : P ⟶ restrictComplex A W) (β : Q ⟶ restrictComplex B W)
+    (hα : (∀ j : ℤ, n < j → IsIso (HomologicalComplex.homologyMap α j)) ∧
+      Epi (HomologicalComplex.homologyMap α n))
+    (hβ : (∀ j : ℤ, m < j → IsIso (HomologicalComplex.homologyMap β j)) ∧
+      Epi (HomologicalComplex.homologyMap β m)) :
+    ∃ δ : DerivedCategory.Q.obj (tensorTotal (X.restrict W.isOpenEmbedding) P Q) ⟶
+        DerivedCategory.Q.obj (restrictComplex (tensorTotal X A B) W),
+      IsApproximation δ (max (m + a) (n + b)) := by
+  let T := DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct
+    (X.restrict W.isOpenEmbedding).sheaf
+  have h := isApproximation_tensor _ T (isApproximation_Q_map α n hα)
+    (isApproximation_Q_map β m hβ) hna ha hb
+  exact ⟨_, ((isApproximation_of_iso (T.comparison P Q
+    (KFlatDerivedPullback.kFlat_of_isStrictlyPerfect _ hP)
+    (KFlatDerivedPullback.kFlat_of_isStrictlyPerfect _ hQ)).symm _).comp h).comp
+    (isApproximation_of_iso (DCAG.Cohomology.RestrictionTensor.derivedTensorRestrictIsoOfKFlat
+      X W T A B hAk hBk).symm _)⟩
 
-/-- The local data of degree `t` is in particular the local data of any degree `t ≤ q`. -/
-private theorem LocalApproximationData.mono
-    {A B : CochainComplex (KFlatDerivedPullback.Modules X) ℤ} {t q : ℤ} {W : Opens X.carrier}
-    (h : LocalApproximationData X A B t W) (htq : t ≤ q) :
-    LocalApproximationData X A B q W := by
-  obtain ⟨S, hS, δ, hiso, hepi⟩ := h
-  exact ⟨S, hS, δ, fun j hj => hiso j (by omega),
-    DerivedCategory.epi_homologyMap_of_le δ t q htq hiso hepi⟩
+/-- There is a morphism in the derived category from a strictly perfect complex on `U` to the
+restriction of the total tensor complex of `A` and `B` which is an approximation in degree `q`. -/
+private def HasTensorApproximation (A B : CochainComplex (OXMod.{u, u} X) ℤ) (q : ℤ)
+    (U : Opens X.carrier) : Prop :=
+  ∃ S : CochainComplex (OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ, IsStrictlyPerfect S ∧
+    ∃ δ : DerivedCategory.Q.obj S ⟶ DerivedCategory.Q.obj (restrictComplex (tensorTotal X A B) U),
+      IsApproximation δ q
 
-/-- **The local step of Tag 09J3 part (2).**  For pseudo-coherent K-flat complexes `𝒜`, `ℬ` and
-any integer `q`, every point lies in an open carrying the local data of degree `q`.
-
-Neither factor is assumed bounded above, so the bounds are produced locally, which is the
-source's reduction to an open covering.  A strictly perfect approximation of `𝒜` in degree `0`
-over an open `U₀` has only finitely many nonzero terms, say none above `c`, so `𝒜|_{U₀}` lies in
-`D^{≤ a}` for `a = max 0 c`; likewise `ℬ|_{V₀} ∈ D^{≤ b}`.  With those bounds in hand the
-thresholds `n = min (q - b) a` and `m = min (q - a) b` give
-`max (m + a, n + b) ≤ q` and `n ≤ a`, and approximations in those degrees exist over opens `U₁`,
-`V₁`.  On the intersection of the four opens part (1)'s local step applies and
-`AlgebraicGeometry.RingedSpace.LocalApproximationData.mono` raises its degree to `q`. -/
-private theorem localApproximationData_of_isPseudoCoherentComplex
+/-- The total tensor complex of two pseudo-coherent K-flat complexes locally has an approximation in
+every degree. -/
+private theorem exists_hasTensorApproximation
     (A B : CochainComplex (KFlatDerivedPullback.Modules X) ℤ)
-    (hAk : DCAG.SheafOfModules.KFlat X.sheaf A)
-    (hBk : DCAG.SheafOfModules.KFlat X.sheaf B)
-    (hApc : IsPseudoCoherentComplex (X := X) A) (hBpc : IsPseudoCoherentComplex (X := X) B)
-    (q : ℤ) :
-    ∀ x : X.carrier, ∃ U : Opens X.carrier, x ∈ U ∧ LocalApproximationData X A B q U := by
-  intro x
-  obtain ⟨U₀, hxU₀, P₀, hP₀, α₀, hα₀iso, hα₀epi⟩ := hApc 0 x
-  obtain ⟨V₀, hxV₀, Q₀, hQ₀, β₀, hβ₀iso, hβ₀epi⟩ := hBpc 0 x
-  obtain ⟨c, hc⟩ := exists_isZero_X_of_lt hP₀
-  obtain ⟨d, hd⟩ := exists_isZero_X_of_lt hQ₀
-  obtain ⟨U₁, hxU₁, P₁, hP₁, α, hαiso, hαepi⟩ := hApc (min (q - max 0 d) (max 0 c)) x
-  obtain ⟨V₁, hxV₁, P₂, hP₂, β, hβiso, hβepi⟩ := hBpc (min (q - max 0 c) (max 0 d)) x
-  have hWU₀ : U₀ ⊓ U₁ ⊓ (V₀ ⊓ V₁) ≤ U₀ := le_trans inf_le_left inf_le_left
-  have hWU₁ : U₀ ⊓ U₁ ⊓ (V₀ ⊓ V₁) ≤ U₁ := le_trans inf_le_left inf_le_right
-  have hWV₀ : U₀ ⊓ U₁ ⊓ (V₀ ⊓ V₁) ≤ V₀ := le_trans inf_le_right inf_le_left
-  have hWV₁ : U₀ ⊓ U₁ ⊓ (V₀ ⊓ V₁) ≤ V₁ := le_trans inf_le_right inf_le_right
-  obtain ⟨α₀', hα₀'iso, -⟩ :=
-    exists_restricted_approximation X hWU₀ A 0 P₀ α₀ hα₀iso hα₀epi
-  obtain ⟨β₀', hβ₀'iso, -⟩ :=
-    exists_restricted_approximation X hWV₀ B 0 Q₀ β₀ hβ₀iso hβ₀epi
-  have hA : RestrictedIsLE X A (U₀ ⊓ U₁ ⊓ (V₀ ⊓ V₁)) (max 0 c) :=
-    restrictedIsLE_of_approximation X A _ 0 c _
-      (isZero_restrictModulesOfLE_X X hWU₀ P₀ c hc) α₀' hα₀'iso
-  have hB : RestrictedIsLE X B (U₀ ⊓ U₁ ⊓ (V₀ ⊓ V₁)) (max 0 d) :=
-    restrictedIsLE_of_approximation X B _ 0 d _
-      (isZero_restrictModulesOfLE_X X hWV₀ Q₀ d hd) β₀' hβ₀'iso
-  refine ⟨U₀ ⊓ U₁ ⊓ (V₀ ⊓ V₁), ⟨⟨hxU₀, hxU₁⟩, ⟨hxV₀, hxV₁⟩⟩,
-    LocalApproximationData.mono X
-      (localApproximationData_of_approximations X hWU₁ hWV₁ A B hAk hBk _ _ (max 0 c) (max 0 d)
-        (min_le_right _ _) hA hB P₁ hP₁ α hαiso hαepi P₂ hP₂ β hβiso hβepi) ?_⟩
-  have h1 : min (q - max 0 c) (max 0 d) + max 0 c ≤ q := by
-    have := min_le_left (q - max 0 c) (max 0 d)
-    omega
-  have h2 : min (q - max 0 d) (max 0 c) + max 0 d ≤ q := by
-    have := min_le_left (q - max 0 d) (max 0 c)
-    omega
-  exact max_le h1 h2
+    (hAk : DCAG.SheafOfModules.KFlat X.sheaf A) (hBk : DCAG.SheafOfModules.KFlat X.sheaf B)
+    (hA : IsPseudoCoherentComplex (X := X) A) (hB : IsPseudoCoherentComplex (X := X) B)
+    (q : ℤ) (x : X.carrier) :
+    ∃ U : Opens X.carrier, x ∈ U ∧ HasTensorApproximation X A B q U := by
+  obtain ⟨U₀, hxU₀, a, ha⟩ := exists_restrictIsLE X A (hA 0) x
+  obtain ⟨V₀, hxV₀, b, hb⟩ := exists_restrictIsLE X B (hB 0) x
+  obtain ⟨U₁, hxU₁, P, hP, α, hα, hα₀⟩ := hA (min (q - b) a) x
+  obtain ⟨V₁, hxV₁, Q, hQ, β, hβ, hβ₀⟩ := hB (q - a) x
+  let W := U₀ ⊓ U₁ ⊓ (V₀ ⊓ V₁)
+  obtain ⟨P', hP', α', hα'⟩ := exists_restricted_approximation
+    (show W ≤ U₁ from inf_le_left.trans inf_le_right) A _ P hP α hα hα₀
+  obtain ⟨Q', hQ', β', hβ'⟩ := exists_restricted_approximation
+    (show W ≤ V₁ from inf_le_right.trans inf_le_right) B _ Q hQ β hβ hβ₀
+  obtain ⟨δ, hδ⟩ := exists_isApproximation_tensorComplex X A B hAk hBk W (min_le_right _ _)
+    (ha W (inf_le_left.trans inf_le_left)) (hb W (inf_le_right.trans inf_le_left)) hP' hQ' α' β'
+    hα' hβ'
+  exact ⟨W, ⟨⟨hxU₀, hxU₁⟩, hxV₀, hxV₁⟩, _, isStrictlyPerfect_tensorComplex _ P' Q' hP' hQ', δ,
+    hδ.mono (max_le (sub_add_cancel q a).le
+      (le_sub_iff_add_le.1 (min_le_left (q - b) a)))⟩
 
-/-- **Tag 09J3, part (2).**  The derived tensor product of two pseudo-coherent objects of
-`D(𝒪_X)` is pseudo-coherent.
+/-- Every object of `D(O_X)` is represented by a K-flat complex. -/
+private theorem exists_kFlat_iso (K : DerivedCategory (KFlatDerivedPullback.Modules X)) :
+    ∃ A : CochainComplex (KFlatDerivedPullback.Modules X) ℤ,
+      DCAG.SheafOfModules.KFlat X.sheaf A ∧ Nonempty (DerivedCategory.Q.obj A ≅ K) := by
+  obtain ⟨A, f, hA, -, hf, -⟩ :=
+    KFlatDerivedPullback.exists_kFlatResolution X (DerivedCategory.Q.objPreimage K)
+  have := (DerivedCategory.isIso_Q_map_iff_quasiIso _ f).2 hf
+  exact ⟨A, hA, ⟨asIso (DerivedCategory.Q.map f) ≪≫ DerivedCategory.Q.objObjPreimageIso K⟩⟩
 
-Neither factor is assumed bounded above, so the representatives come from the unrestricted
-K-flat resolutions of Tag 06YS rather than from a bounded one; `Tot(𝒜 ⊗_{𝒪_X} ℬ)` is then a
-representative of `K ⊗^{𝐋} L`, and it suffices to see that it is `q`-pseudo-coherent as a
-complex for every `q`.  By Tag 08CC that is `q`-pseudo-coherence of `K ⊗^{𝐋} L`, which
-`AlgebraicGeometry.RingedSpace.localApproximationData_of_isPseudoCoherentComplex` supplies: the
-cohomological bounds that part (1) needs are produced on an open covering, which is the source's
-reduction to a covering on which both factors are bounded above. -/
+/-- The derived tensor product of two pseudo-coherent objects of `D(O_X)` is pseudo-coherent. -/
 @[stacks 09J3 "part (2)"]
 theorem isPseudoCoherent_derivedTensorProduct
     (T : DCAG.DerivedTensor.RingedSite.DerivedTensorProduct X.sheaf)
     (K L : DerivedCategory (KFlatDerivedPullback.Modules X))
     (hK : IsPseudoCoherent (X := X) K) (hL : IsPseudoCoherent (X := X) L) :
     IsPseudoCoherent (X := X) ((T.tensor.obj K).obj L) := by
-  obtain ⟨P, ⟨eP⟩⟩ : ∃ P, Nonempty (DerivedCategory.Q.obj P ≅ K) :=
-    ⟨_, ⟨DerivedCategory.Q.objObjPreimageIso K⟩⟩
-  obtain ⟨P', ⟨eP'⟩⟩ : ∃ P', Nonempty (DerivedCategory.Q.obj P' ≅ L) :=
-    ⟨_, ⟨DerivedCategory.Q.objObjPreimageIso L⟩⟩
-  obtain ⟨A, f, hAk, -, hfq, -⟩ := KFlatDerivedPullback.exists_kFlatResolution X P
-  obtain ⟨B, g, hBk, -, hgq, -⟩ := KFlatDerivedPullback.exists_kFlatResolution X P'
-  have hf : IsIso (DerivedCategory.Q.map f) :=
-    (DerivedCategory.isIso_Q_map_iff_quasiIso _ f).2 hfq
-  have hg : IsIso (DerivedCategory.Q.map g) :=
-    (DerivedCategory.isIso_Q_map_iff_quasiIso _ g).2 hgq
-  have eA : DerivedCategory.Q.obj A ≅ K := asIso (DerivedCategory.Q.map f) ≪≫ eP
-  have eB : DerivedCategory.Q.obj B ≅ L := asIso (DerivedCategory.Q.map g) ≪≫ eP'
-  have eG : DerivedCategory.Q.obj
+  obtain ⟨A, hAk, ⟨eA⟩⟩ := exists_kFlat_iso X K
+  obtain ⟨B, hBk, ⟨eB⟩⟩ := exists_kFlat_iso X L
+  have hA : IsPseudoCoherentComplex (X := X) A := fun q ↦
+    isPseudoCoherentComplexFrom_of_iso K q (hK.isPseudoCoherentFrom q) A eA
+  have hB : IsPseudoCoherentComplex (X := X) B := fun q ↦
+    isPseudoCoherentComplexFrom_of_iso L q (hL.isPseudoCoherentFrom q) B eB
+  have e : DerivedCategory.Q.obj
       (((DCAG.SheafOfModules.Tensor.tensorComplex X.sheaf).obj A).obj B) ≅
       (T.tensor.obj K).obj L :=
-    (T.comparison A B hAk hBk).symm ≪≫ (T.tensor.mapIso eA).app _ ≪≫
-      (T.tensor.obj K).mapIso eB
-  have hApc : IsPseudoCoherentComplex (X := X) A := fun q =>
-    isPseudoCoherentComplexFrom_of_iso K q (hK.isPseudoCoherentFrom q) A eA
-  have hBpc : IsPseudoCoherentComplex (X := X) B := fun q =>
-    isPseudoCoherentComplexFrom_of_iso L q (hL.isPseudoCoherentFrom q) B eB
-  refine ⟨_, fun q => isPseudoCoherentComplexFrom_of_iso ((T.tensor.obj K).obj L) q
-    (isPseudoCoherentFrom_of_local_derived_approximation ((T.tensor.obj K).obj L) q _ eG
-      (localApproximationData_of_isPseudoCoherentComplex X A B hAk hBk hApc hBpc q)) _ eG,
-    ⟨eG⟩⟩
-
-end Main
+    (T.comparison A B hAk hBk).symm ≪≫ (T.tensor.mapIso eA).app _ ≪≫ (T.tensor.obj K).mapIso eB
+  exact (isPseudoCoherent_iff_forall (X := X) _).2 fun q ↦
+    isPseudoCoherentFrom_of_local_derived_approximation (X := X) _ q _ e
+      (exists_hasTensorApproximation X A B hAk hBk hA hB q)
 
 end AlgebraicGeometry.RingedSpace
 

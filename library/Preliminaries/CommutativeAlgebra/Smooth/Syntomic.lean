@@ -2,23 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Smooth/Syntomic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Smooth.StandardSmoothOfFree
 public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Smooth
 public import Preliminaries.CommutativeAlgebra.Syntomic.Defs
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Smooth ring maps are locally standard smooth and syntomic
+# Smooth ring maps are syntomic
 
-Let `R → S` be a smooth ring map. Then `Spec(S)` is covered by standard opens `D(g)` with each
-`S_g` standard smooth over `R`, and `R → S` is syntomic. The cover is
-`Algebra.Smooth.exists_span_eq_top_isStandardSmooth`. For syntomicity: `R → S` is flat and of
-finite presentation, and each fibre `κ(p) ⊗_R S` is smooth over the field `κ(p)`, hence a local
-complete intersection over `κ(p)` by Lemma 00T5.
+A smooth ring map is syntomic, and `Spec S` is covered by basic open subsets on which it is standard
+smooth.
 
 ## References
 

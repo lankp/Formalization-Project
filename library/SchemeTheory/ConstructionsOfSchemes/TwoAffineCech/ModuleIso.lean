@@ -2,27 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwoAffineCech/ModuleIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComplexFunctor
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.TricomplexRotation
 public import SchemeTheory.CohomologyOfSchemes.TwoAffineCech.Family
 
 /-!
-# The two-term Čech complex of isomorphic modules
+# The Čech complexes of isomorphic modules
 
-An isomorphism `e : F ≅ F'` of `𝒪_X`-modules on a scheme over `Spec A` induces `A`-linear
-equivalences of the alternating Čech complexes, compatible with the differentials.
+A morphism of modules on a scheme over `Spec A` gives `A`-linear maps of alternating Čech cochains
+that commute with the differentials. An isomorphism gives isomorphisms.
 
 ## Main definitions
 
-* `DCAG.Cech.alternatingCechModuleObjCongr`: the degreewise equivalence.
+* `DCAG.Cech.alternatingCechModuleObjLinearMap`: the maps given by a morphism.
+* `DCAG.Cech.alternatingCechModuleObjCongr`: the isomorphisms given by an isomorphism.
 
 ## Main results
 
-* `DCAG.TwoAffineCech.cechD_congr`: the two-term Čech differential is invariant under
-  isomorphism of the module.
+* `DCAG.TwoAffineCech.cechD_congr`: the isomorphisms commute with the Čech differential of a
+  covering by two opens.
 -/
 
 @[expose] public noncomputable section
@@ -36,51 +40,49 @@ namespace DCAG.Cech
 variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A)) {I : Type u}
   (U : I → X.Opens) {F F' : X.Modules}
 
-/-- A morphism of modules acts `A`-linearly on alternating Čech cochains. -/
+/-- The `A`-linear map of alternating Čech cochains given by a morphism of modules. -/
 def alternatingCechModuleObjLinearMap (φ : F ⟶ F') (p : ℕ) :
     alternatingCechModuleObj f U F p →ₗ[A] alternatingCechModuleObj f U F' p :=
   letI := cochainModule f U F p
   letI := cochainModule f U F' p
-  { toFun := fun s => ⟨cochainMap U φ.mapPresheaf p s.1,
+  { toFun := fun s ↦ ⟨cochainMap U φ.mapPresheaf p s.1,
       cochainMap_isAlternating U φ.mapPresheaf p s.2⟩
-    map_add' := fun s t => Subtype.ext (map_add (cochainMap U φ.mapPresheaf p) s.1 t.1)
-    map_smul' := fun a s => Subtype.ext (by
+    map_add' := fun s t ↦ Subtype.ext (map_add (cochainMap U φ.mapPresheaf p) s.1 t.1)
+    map_smul' := fun a s ↦ Subtype.ext (by
       funext i
       change φ.app _ ((baseRingHom f (CechCochains.inter U i)).hom a • s.1 i) =
         (baseRingHom f (CechCochains.inter U i)).hom a • φ.app _ (s.1 i)
       exact Scheme.Modules.Hom.app_smul φ _ _) }
 
-/-- The action of `φ ≫ ψ` on alternating Čech cochains is the action of `φ` followed by that of
-`ψ`. -/
+/-- The map given by a composite is the composite of the maps. -/
 theorem alternatingCechModuleObjLinearMap_comp {F'' : X.Modules} (φ : F ⟶ F') (ψ : F' ⟶ F'')
     (p : ℕ) (s : alternatingCechModuleObj f U F p) :
     alternatingCechModuleObjLinearMap f U ψ p (alternatingCechModuleObjLinearMap f U φ p s) =
       alternatingCechModuleObjLinearMap f U (φ ≫ ψ) p s :=
-  Subtype.ext (funext fun _ => rfl)
+  Subtype.ext (funext fun _ ↦ rfl)
 
-/-- The identity morphism of a module acts as the identity on alternating Čech cochains. -/
+/-- The map given by the identity is the identity. -/
 theorem alternatingCechModuleObjLinearMap_id (p : ℕ) (s : alternatingCechModuleObj f U F p) :
     alternatingCechModuleObjLinearMap f U (𝟙 F) p s = s :=
-  Subtype.ext (funext fun _ => rfl)
+  Subtype.ext (funext fun _ ↦ rfl)
 
-/-- **An isomorphism of modules induces an `A`-linear equivalence of alternating Čech
-cochains.** -/
+/-- The `A`-linear isomorphism of alternating Čech cochains given by an isomorphism of modules. -/
 def alternatingCechModuleObjCongr (e : F ≅ F') (p : ℕ) :
     alternatingCechModuleObj f U F p ≃ₗ[A] alternatingCechModuleObj f U F' p :=
   { alternatingCechModuleObjLinearMap f U e.hom p with
     invFun := alternatingCechModuleObjLinearMap f U e.inv p
-    left_inv := fun s => by
+    left_inv := fun s ↦ by
       change alternatingCechModuleObjLinearMap f U e.inv p
         (alternatingCechModuleObjLinearMap f U e.hom p s) = s
       rw [alternatingCechModuleObjLinearMap_comp, e.hom_inv_id,
         alternatingCechModuleObjLinearMap_id]
-    right_inv := fun s => by
+    right_inv := fun s ↦ by
       change alternatingCechModuleObjLinearMap f U e.hom p
         (alternatingCechModuleObjLinearMap f U e.inv p s) = s
       rw [alternatingCechModuleObjLinearMap_comp, e.inv_hom_id,
         alternatingCechModuleObjLinearMap_id] }
 
-/-- The action of a morphism of modules commutes with the alternating Čech differential. -/
+/-- The maps given by a morphism of modules commute with the Čech differentials. -/
 theorem alternatingCechModuleObjLinearMap_d (φ : F ⟶ F') (p : ℕ)
     (s : alternatingCechModuleObj f U F p) :
     alternatingCechModuleObjLinearMap f U φ (p + 1) (alternatingCechModuleD f U F p s) =
@@ -94,7 +96,8 @@ namespace DCAG.TwoAffineCech
 variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
   (U : Cover.{u} → X.Opens) {F F' : X.Modules}
 
-/-- **The two-term Čech differential is invariant under isomorphism of the module.** -/
+/-- The isomorphisms given by an isomorphism of modules commute with the Čech differential of a
+covering by two opens. -/
 theorem cechD_congr (e : F ≅ F') :
     (DCAG.Cech.alternatingCechModuleObjCongr f U e 1).toLinearMap ∘ₗ cechD f U F =
       cechD f U F' ∘ₗ (DCAG.Cech.alternatingCechModuleObjCongr f U e 0).toLinearMap := by

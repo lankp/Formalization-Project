@@ -2,53 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjLargeDegreeSections/SaturationBound.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.CohomologyOfSchemes.ProjSaturation.Basic
 
 /-!
-# A uniform degree bound for `𝒮₊`-power torsion in a graded module
+# Torsion for the irrelevant ideal in large degrees
 
-Let `S = ⨁_{d ≥ 0} 𝒮 d` be a Noetherian graded ring generated in degree one over `𝒮 0`, let
-`M = ⨁_{d ∈ ℤ} 𝒨 d` be a finite graded `S`-module and let `N ⊆ M` be a homogeneous submodule.
-A homogeneous element `x` of `M` that some power of the irrelevant ideal `𝒮₊` carries into `N`
-need not itself lie in `N`; this file shows that it does as soon as its degree is large enough,
-and that *one* degree bound works for every such `x` at once.
+Let `S` be a Noetherian graded ring generated in degree one, `M` a finite graded module and `N ⊆ M`
+a graded submodule.  There is a degree `d₀` such that a homogeneous element `x` of degree at least
+`d₀` lies in `N` if a power of the irrelevant ideal maps it into `N`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjLargeDegreeSections.IsHomogeneousSubmodule`: a submodule of a
-  graded module is homogeneous when it contains all homogeneous components of its elements.
+* `IsHomogeneousSubmodule`: a submodule is graded.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjLargeDegreeSections.coe_decompose_smul_add_of_left_mem` and
-  `DCAG.AlgebraicGeometry.ProjLargeDegreeSections.coe_decompose_smul_add_of_right_mem`: a
-  homogeneous scalar shifts the homogeneous components of a module element by its degree.
-* `DCAG.AlgebraicGeometry.ProjLargeDegreeSections.isHomogeneousSubmodule_ker_lsmul`,
-  `DCAG.AlgebraicGeometry.ProjLargeDegreeSections.isHomogeneousSubmodule_top`,
-  `DCAG.AlgebraicGeometry.ProjLargeDegreeSections.isHomogeneousSubmodule_inf` and
-  `DCAG.AlgebraicGeometry.ProjLargeDegreeSections.isHomogeneousSubmodule_map_lsmul`: the
-  kernel of multiplication by a homogeneous scalar, the whole module, the intersection of two
-  homogeneous submodules and the image of a homogeneous submodule under multiplication by a
-  homogeneous scalar are homogeneous submodules.
-* `DCAG.AlgebraicGeometry.ProjLargeDegreeSections`
-  `.exists_homogeneous_spanning_of_isHomogeneousSubmodule`: over a Noetherian ring a homogeneous
-  submodule of a finite module is spanned by finitely many homogeneous elements of itself.
-* `DCAG.AlgebraicGeometry.ProjLargeDegreeSections.exists_irrelevant_pow_smul_mem`: if every
-  member of a family generating the irrelevant ideal pushes `x` into `N` after being raised to
-  a power, then one whole power of the irrelevant ideal does.
-* `DCAG.AlgebraicGeometry.ProjLargeDegreeSections`
-  `.exists_forall_mem_of_irrelevant_pow_smul_mem`: there is a degree beyond which every
-  homogeneous element that a power of the irrelevant ideal carries into `N` lies in `N`.
-* `DCAG.AlgebraicGeometry.ProjLargeDegreeSections.exists_forall_mem_of_forall_pow_smul_mem`:
-  the same bound with the torsion hypothesis phrased along a generating family.
+* `exists_forall_mem_of_irrelevant_pow_smul_mem`: this statement.
+* `exists_forall_mem_of_forall_pow_smul_mem`: the condition for powers of the generators.
 
 ## References
 
-* [Stacks Project, Tag 0AG7](https://stacks.math.columbia.edu/tag/0AG7)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0AG7
 -/
 
 @[expose] public noncomputable section
@@ -67,9 +46,8 @@ variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [SetLike.GradedSMul 𝒮 𝒨]
 
 omit [AddSubgroupClass σ S] [GradedRing 𝒮] in
-/-- **A homogeneous scalar shifts the homogeneous components of a module element.** If
-`a ∈ 𝒮 e` then the degree-`e + j` component of `a • x` is `a` times the degree-`j` component of
-`x`. This is the module analogue of `DirectSum.coe_decompose_mul_add_of_left_mem`. -/
+/-- For `a` of degree `e` the component of `a x` of degree `e + j` is the product of `a` and the
+component of `x` of degree `j`. -/
 theorem coe_decompose_smul_add_of_left_mem {e : ℕ} {a : S} (ha : a ∈ 𝒮 e) (x : M) (j : ℤ) :
     (decompose 𝒨 (a • x) ((e : ℤ) + j) : M) = a • (decompose 𝒨 x j : M) := by
   induction x using DirectSum.Decomposition.inductionOn 𝒨 with
@@ -79,14 +57,12 @@ theorem coe_decompose_smul_add_of_left_mem {e : ℕ} {a : S} (ha : a ∈ 𝒮 e)
       have hm : a • (m : M) ∈ 𝒨 ((e : ℤ) + i) := SetLike.GradedSMul.smul_mem ha m.2
       rcases eq_or_ne i j with rfl | hij
       · rw [DirectSum.decompose_of_mem_same 𝒨 hm, DirectSum.decompose_of_mem_same 𝒨 m.2]
-      · rw [DirectSum.decompose_of_mem_ne 𝒨 hm (by omega),
+      · rw [DirectSum.decompose_of_mem_ne 𝒨 hm (by lia),
           DirectSum.decompose_of_mem_ne 𝒨 m.2 hij, smul_zero]
   | add m m' hm hm' => simp [smul_add, hm, hm']
 
-/-- **The component of a scalar seen by a homogeneous module element.** If `x ∈ 𝒨 j` then the
-degree-`e + j` component of `c • x` is the degree-`e` component of `c` acting on `x`: only that
-one component of `c` contributes in that degree. This is the module analogue of
-`DirectSum.coe_decompose_mul_add_of_right_mem`. -/
+/-- For `x` of degree `j` the component of `c x` of degree `e + j` is the product of the component
+of `c` of degree `e` and `x`. -/
 theorem coe_decompose_smul_add_of_right_mem (c : S) (e : ℕ) {j : ℤ} {x : M} (hx : x ∈ 𝒨 j) :
     (decompose 𝒨 (c • x) ((e : ℤ) + j) : M) = (decompose 𝒮 c e : S) • x := by
   induction c using DirectSum.Decomposition.inductionOn 𝒮 with
@@ -96,17 +72,16 @@ theorem coe_decompose_smul_add_of_right_mem (c : S) (e : ℕ) {j : ℤ} {x : M} 
       have hb : (b : S) • x ∈ 𝒨 ((i : ℤ) + j) := SetLike.GradedSMul.smul_mem b.2 hx
       rcases eq_or_ne i e with rfl | hie
       · rw [DirectSum.decompose_of_mem_same 𝒨 hb, DirectSum.decompose_of_mem_same 𝒮 b.2]
-      · rw [DirectSum.decompose_of_mem_ne 𝒨 hb (by omega),
+      · rw [DirectSum.decompose_of_mem_ne 𝒨 hb (by lia),
           DirectSum.decompose_of_mem_ne 𝒮 b.2 hie, zero_smul]
   | add c c' hc hc' => simp [add_smul, hc, hc']
 
-/-- A submodule of a graded module is **homogeneous**, or graded, when every homogeneous
-component of every one of its elements again belongs to it. -/
+/-- A submodule is graded if it contains the homogeneous components of its elements. -/
 def IsHomogeneousSubmodule (N : Submodule S M) : Prop :=
   ∀ x ∈ N, ∀ d : ℤ, (decompose 𝒨 x d : M) ∈ N
 
 omit [AddSubgroupClass σ S] [GradedRing 𝒮] in
-/-- **`a • P` is a homogeneous submodule when `P` is one and `a` is homogeneous.** -/
+/-- For a homogeneous element `a` and a graded submodule `P` the submodule `a P` is graded. -/
 theorem isHomogeneousSubmodule_map_lsmul {e : ℕ} {a : S} (ha : a ∈ 𝒮 e) {P : Submodule S M}
     (hP : IsHomogeneousSubmodule 𝒨 P) :
     IsHomogeneousSubmodule 𝒨 (P.map (LinearMap.lsmul S M a)) := by
@@ -117,39 +92,37 @@ theorem isHomogeneousSubmodule_map_lsmul {e : ℕ} {a : S} (ha : a ∈ 𝒮 e) {
   refine Submodule.mem_map.mpr ⟨(decompose 𝒨 p (d - (e : ℤ)) : M), hP _ hp _, ?_⟩
   simpa only [LinearMap.lsmul_apply] using key.symm
 
-/-- **A homogeneous submodule of a finite module over a Noetherian ring is spanned by finitely
-many homogeneous elements of itself.** -/
+/-- A graded submodule of a finite module over a Noetherian ring is generated by finitely many
+homogeneous elements. -/
 theorem exists_homogeneous_spanning_of_isHomogeneousSubmodule [IsNoetherianRing S]
     [Module.Finite S M] {N : Submodule S M} (hN : IsHomogeneousSubmodule 𝒨 N) :
     ∃ (r : ℕ) (x : Fin r → M) (d : Fin r → ℤ), (∀ j, x j ∈ 𝒨 (d j)) ∧ (∀ j, x j ∈ N) ∧
       N ≤ Submodule.span S (Set.range x) := by
   classical
   obtain ⟨t, ht⟩ : N.FG := IsNoetherian.noetherian N
-  have hsub : ∀ y ∈ t, y ∈ N := fun y hy => ht ▸ Submodule.subset_span hy
-  set U : Finset (ℤ × M) := t.biUnion fun g =>
-    (decompose 𝒨 g).support.image fun i => (i, (decompose 𝒨 g i : M)) with hUdef
+  have hsub : ∀ y ∈ t, y ∈ N := fun y hy ↦ ht ▸ Submodule.subset_span hy
+  set U : Finset (ℤ × M) := t.biUnion fun g ↦
+    (decompose 𝒨 g).support.image fun i ↦ (i, (decompose 𝒨 g i : M)) with hUdef
   have hU : ∀ p ∈ U, p.2 ∈ 𝒨 p.1 ∧ p.2 ∈ N := by
     intro p hp
     simp only [hUdef, Finset.mem_biUnion, Finset.mem_image] at hp
     obtain ⟨g, hg, i, -, rfl⟩ := hp
     exact ⟨SetLike.coe_mem _, hN g (hsub g hg) i⟩
-  refine ⟨Fintype.card ↥U, fun j => (((Fintype.equivFin ↥U).symm j : ↥U) : ℤ × M).2,
-    fun j => (((Fintype.equivFin ↥U).symm j : ↥U) : ℤ × M).1,
-    fun j => (hU _ ((Fintype.equivFin ↥U).symm j).2).1,
-    fun j => (hU _ ((Fintype.equivFin ↥U).symm j).2).2, ?_⟩
+  refine ⟨Fintype.card ↥U, fun j ↦ (((Fintype.equivFin ↥U).symm j : ↥U) : ℤ × M).2,
+    fun j ↦ (((Fintype.equivFin ↥U).symm j : ↥U) : ℤ × M).1,
+    fun j ↦ (hU _ ((Fintype.equivFin ↥U).symm j).2).1,
+    fun j ↦ (hU _ ((Fintype.equivFin ↥U).symm j).2).2, ?_⟩
   rw [← ht, Submodule.span_le]
   intro g hg
   rw [SetLike.mem_coe, ← DirectSum.sum_support_decompose 𝒨 g]
-  refine Submodule.sum_mem _ fun i hi => Submodule.subset_span ?_
+  refine Submodule.sum_mem _ fun i hi ↦ Submodule.subset_span ?_
   have hmem : ((i, (decompose 𝒨 g i : M)) : ℤ × M) ∈ U := by
     simp only [hUdef, Finset.mem_biUnion, Finset.mem_image]
     exact ⟨g, hg, i, hi, rfl⟩
   exact ⟨Fintype.equivFin ↥U ⟨_, hmem⟩, by simp⟩
 
-/-- **From torsion along a generating family to torsion along a power of the irrelevant
-ideal.** If `S` is Noetherian and each member of a family `f` generating the irrelevant ideal
-carries `x` into `N` after being raised to some power, then one whole power of the irrelevant ideal
-carries `x` into `N`. -/
+/-- If a power of each generator of the irrelevant ideal maps `x` into `N`, then so does a power of
+the irrelevant ideal. -/
 theorem exists_irrelevant_pow_smul_mem [IsNoetherianRing S] {N : Submodule S M} {x : M}
     {ι : Type*} (f : ι → S)
     (hspan : Ideal.span (Set.range f) = (HomogeneousIdeal.irrelevant 𝒮).toIdeal)
@@ -165,9 +138,9 @@ theorem exists_irrelevant_pow_smul_mem [IsNoetherianRing S] {N : Submodule S M} 
     obtain ⟨k, hk⟩ := hf j
     exact Ideal.mem_radical_iff.mpr ⟨k, (hmemI _).mpr hk⟩
   obtain ⟨e, he⟩ := Ideal.exists_pow_le_of_le_radical_of_fg hrad (Ideal.fg_of_isNoetherianRing _)
-  exact ⟨e, fun a ha => (hmemI a).mp (he ha)⟩
+  exact ⟨e, fun a ha ↦ (hmemI a).mp (he ha)⟩
 
-/-- Every power of the irrelevant ideal is a homogeneous ideal. -/
+/-- The powers of the irrelevant ideal are homogeneous. -/
 private theorem isHomogeneous_irrelevant_pow (e : ℕ) :
     ((HomogeneousIdeal.irrelevant 𝒮).toIdeal ^ e).IsHomogeneous 𝒮 := by
   induction e with
@@ -178,47 +151,46 @@ private theorem isHomogeneous_irrelevant_pow (e : ℕ) :
       rw [pow_succ]
       exact ih.mul (HomogeneousIdeal.irrelevant 𝒮).isHomogeneous
 
-/-- The **saturation** of a submodule `N`: the elements that some power of the irrelevant ideal
-carries into `N`. -/
+/-- The submodule of the elements that a power of the irrelevant ideal maps into `N`. -/
 private def irrelevantSaturation (N : Submodule S M) : Submodule S M where
   carrier := {x | ∃ e : ℕ, ∀ a ∈ (HomogeneousIdeal.irrelevant 𝒮).toIdeal ^ e, a • x ∈ N}
-  zero_mem' := ⟨0, fun a _ => by simp⟩
+  zero_mem' := ⟨0, fun a _ ↦ by simp⟩
   add_mem' := by
     rintro x z ⟨e₁, h₁⟩ ⟨e₂, h₂⟩
-    refine ⟨max e₁ e₂, fun a ha => ?_⟩
+    refine ⟨max e₁ e₂, fun a ha ↦ ?_⟩
     rw [smul_add]
     exact N.add_mem (h₁ a (Ideal.pow_le_pow_right (le_max_left e₁ e₂) ha))
       (h₂ a (Ideal.pow_le_pow_right (le_max_right e₁ e₂) ha))
   smul_mem' := by
     rintro c x ⟨e, he⟩
-    refine ⟨e, fun a ha => ?_⟩
+    refine ⟨e, fun a ha ↦ ?_⟩
     rw [smul_comm]
     exact N.smul_mem c (he a ha)
 
-/-- Membership in the saturation, unfolded. -/
+/-- An element lies in the saturation if and only if a power of the irrelevant ideal maps it into
+`N`. -/
 private theorem mem_irrelevantSaturation {N : Submodule S M} {x : M} :
     x ∈ irrelevantSaturation 𝒮 N ↔
       ∃ e : ℕ, ∀ a ∈ (HomogeneousIdeal.irrelevant 𝒮).toIdeal ^ e, a • x ∈ N :=
   Iff.rfl
 
-/-- **The saturation of a homogeneous submodule is homogeneous.** -/
+/-- The saturation of a graded submodule is graded. -/
 private theorem isHomogeneousSubmodule_irrelevantSaturation {N : Submodule S M}
     (hN : IsHomogeneousSubmodule 𝒨 N) :
     IsHomogeneousSubmodule 𝒨 (irrelevantSaturation 𝒮 N) := by
   classical
   rintro x ⟨e, he⟩ d
-  refine (mem_irrelevantSaturation 𝒮).mpr ⟨e, fun a ha => ?_⟩
+  refine (mem_irrelevantSaturation 𝒮).mpr ⟨e, fun a ha ↦ ?_⟩
   rw [← DirectSum.sum_support_decompose 𝒮 a, Finset.sum_smul]
-  refine N.sum_mem fun i _ => ?_
+  refine N.sum_mem fun i _ ↦ ?_
   have hcomp : (decompose 𝒮 a i : S) ∈ (HomogeneousIdeal.irrelevant 𝒮).toIdeal ^ e :=
     isHomogeneous_irrelevant_pow 𝒮 e i ha
   rw [← coe_decompose_smul_add_of_left_mem 𝒮 𝒨 (SetLike.coe_mem (decompose 𝒮 a i)) x d]
   exact hN _ (he _ hcomp) _
 
-/-- **The uniform degree bound.** Let `S` be a Noetherian graded ring generated in degree one
-over `𝒮 0`, let `M` be a finite graded `S`-module and let `N ⊆ M` be a homogeneous submodule.
-Then there is a degree `d₀` beyond which no homogeneous element is `𝒮₊`-power torsion modulo
-`N` without already lying in `N`. -/
+/-- Let `S` be a Noetherian graded ring generated in degree one, `M` a finite graded module and `N`
+a graded submodule.  There is a `d₀` such that a homogeneous element of degree at least `d₀` lies in
+`N` if a power of the irrelevant ideal maps it into `N`. -/
 theorem exists_forall_mem_of_irrelevant_pow_smul_mem [IsNoetherianRing S] [Module.Finite S M]
     (hgen : Algebra.adjoin (𝒮 0) (𝒮 1 : Set S) = ⊤)
     {N : Submodule S M} (hN : IsHomogeneousSubmodule 𝒨 N) :
@@ -228,11 +200,11 @@ theorem exists_forall_mem_of_irrelevant_pow_smul_mem [IsNoetherianRing S] [Modul
   obtain ⟨r, y, dy, hy, hyT, hspanT⟩ :=
     exists_homogeneous_spanning_of_isHomogeneousSubmodule 𝒨
       (isHomogeneousSubmodule_irrelevantSaturation 𝒮 𝒨 hN)
-  choose ey hey using fun j => (mem_irrelevantSaturation 𝒮).mp (hyT j)
-  refine ⟨∑ j, (|dy j| + (ey j : ℤ)), fun d hd x hx hxT => ?_⟩
-  have hk : ∀ j, ey j ≤ (d - dy j).toNat ∧ (((d - dy j).toNat : ℕ) : ℤ) + dy j = d := fun j => by
-    grind [le_abs_self (dy j), Finset.single_le_sum (f := fun j => |dy j| + (ey j : ℤ))
-      (fun i _ => by positivity) (Finset.mem_univ j)]
+  choose ey hey using fun j ↦ (mem_irrelevantSaturation 𝒮).mp (hyT j)
+  refine ⟨∑ j, (|dy j| + (ey j : ℤ)), fun d hd x hx hxT ↦ ?_⟩
+  have hk : ∀ j, ey j ≤ (d - dy j).toNat ∧ (((d - dy j).toNat : ℕ) : ℤ) + dy j = d := fun j ↦ by
+    grind [le_abs_self (dy j), Finset.single_le_sum (f := fun j ↦ |dy j| + (ey j : ℤ))
+      (fun i _ ↦ by positivity) (Finset.mem_univ j)]
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun S).mp
     (hspanT ((mem_irrelevantSaturation 𝒮).mpr hxT))
   have hxeq : x = ∑ j, (decompose 𝒮 (c j) ((d - dy j).toNat) : S) • y j := by
@@ -240,18 +212,17 @@ theorem exists_forall_mem_of_irrelevant_pow_smul_mem [IsNoetherianRing S] [Modul
       _ = (decompose 𝒨 (∑ j, c j • y j) d : M) := by rw [hc]
       _ = ∑ j, (decompose 𝒨 (c j • y j) d : M) := by simp
       _ = ∑ j, (decompose 𝒮 (c j) ((d - dy j).toNat) : S) • y j := by
-          refine Finset.sum_congr rfl fun j _ => ?_
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
           have := coe_decompose_smul_add_of_right_mem 𝒮 𝒨 (c j) (d - dy j).toNat (hy j)
           rwa [(hk j).2] at this
   rw [hxeq]
-  exact N.sum_mem fun j _ => hey j _ (Ideal.pow_le_pow_right (hk j).1
+  exact N.sum_mem fun j _ ↦ hey j _ (Ideal.pow_le_pow_right (hk j).1
     (AlgebraicGeometry.ProjectiveSpectrum.Proj.mem_irrelevant_pow_of_mem 𝒮 hgen _
       (SetLike.coe_mem (decompose 𝒮 (c j) ((d - dy j).toNat)))))
 
-/-- **The uniform degree bound, with the torsion hypothesis along a generating family.** The
-same statement as `exists_forall_mem_of_irrelevant_pow_smul_mem`, with "some power of the
-irrelevant ideal carries `x` into `N`" replaced by "each `f j` carries `x` into `N` after being
-raised to a power", for any family `f` generating the irrelevant ideal. -/
+/-- Let `S` be a Noetherian graded ring generated in degree one, `M` a finite graded module and `N`
+a graded submodule.  There is a `d₀` such that a homogeneous element of degree at least `d₀` lies in
+`N` if a power of each generator of the irrelevant ideal maps it into `N`. -/
 theorem exists_forall_mem_of_forall_pow_smul_mem [IsNoetherianRing S] [Module.Finite S M]
     (hgen : Algebra.adjoin (𝒮 0) (𝒮 1 : Set S) = ⊤)
     {ι : Type*} (f : ι → S)
@@ -260,9 +231,7 @@ theorem exists_forall_mem_of_forall_pow_smul_mem [IsNoetherianRing S] [Module.Fi
     ∃ d₀ : ℤ, ∀ d : ℤ, d₀ ≤ d → ∀ x : M, x ∈ 𝒨 d →
       (∀ j, ∃ k : ℕ, (f j) ^ k • x ∈ N) → x ∈ N := by
   obtain ⟨d₀, hd₀⟩ := exists_forall_mem_of_irrelevant_pow_smul_mem 𝒮 𝒨 hgen hN
-  exact ⟨d₀, fun d hd x hx hf =>
+  exact ⟨d₀, fun d hd x hx hf ↦
     hd₀ d hd x hx (exists_irrelevant_pow_smul_mem 𝒮 f hspan hf)⟩
 
 end DCAG.AlgebraicGeometry.ProjLargeDegreeSections
-
-end

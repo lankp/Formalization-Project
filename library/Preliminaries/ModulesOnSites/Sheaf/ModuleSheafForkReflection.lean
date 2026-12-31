@@ -2,73 +2,60 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ModuleSheafForkReflection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Homology.Homotopy
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A limiting fork of sheaves of modules is detected by the underlying sheaves of sets
-
-Let `R` be a sheaf of rings on a site and let
-
-`E --ι--> F ⇉ H`
-
-be a fork of sheaves of `R`-modules.  This file proves that the fork is a limit as soon as the
-fork of the *underlying sheaves of sets* is: the functor
-`CategoryTheory.Sheaf.moduleSheafFunctor` reflects the limits of forks.
-
-The proof is the elementary one.  A morphism of sheaves of modules is the same thing as a
-morphism of the underlying sheaves of sets commuting with the addition and the scalar
-multiplication (`DCAG.Sheaves.RingedToposModules.homEquivSubtype`), so the lift of a fork
-produced by the limiting fork of sheaves of sets only has to be shown linear; and the first
-arrow of a limiting fork is a monomorphism, so each of the two linearity squares may be
-checked after composing with it, where it becomes the linearity of the arrows one started
-from.  Uniqueness of the lift is the same monomorphy together with faithfulness of the functor
-(`DCAG.Sheaves.RingedToposModules.hom_ext_moduleSheafFunctor`).
-
-No hypothesis beyond the two `CategoryTheory.GrothendieckTopology.HasSheafCompose` instances
-that `CategoryTheory.Sheaf.moduleSheafFunctor` itself needs is used; in particular neither
-sheafification nor any smallness condition is required, and nothing is assumed about the
-existence of limits in the category of sheaves of modules.
-
-## Main results
-
-* `DCAG.Sheaves.RingedToposModules.isLimitForkOfIsLimitForkModuleSheaf`: **a fork of sheaves
-  of modules whose fork of underlying sheaves of sets is a limit is a limit.**
-* `DCAG.Sheaves.RingedToposModules.reflectsLimit_parallelPair_moduleSheafFunctor`: the same
-  statement as an instance, **`CategoryTheory.Sheaf.moduleSheafFunctor` reflects the limit of a
-  parallel pair**, which is what makes Mathlib's reflection API apply to it.
-
-## Implementation notes
-
-The second form exists because the image of a morphism of sheaves of modules under
-`CategoryTheory.Sheaf.moduleSheafFunctor` is in practice available only up to a *proved*
-equation with the arrow a consumer actually holds, and not up to definitional unfolding: the
-direct images and restrictions those arrows are built from are not projections of a composite
-of functors but are produced by choice, so asking the elaborator to identify two such spellings
-unfolds them and does not come back.  Supplying the three equations as hypotheses lets the
-consumer discharge them by the lemmas it has.
-
-The fork condition of the image fork is named
-(`DCAG.Sheaves.RingedToposModules.moduleSheafFunctor_fork_condition`) rather than written
-inline, so that the hypothesis of the main result reads as the image of the given fork.
-
-**Applying these at a concrete site: pass `R` explicitly.**  Where the category of sheaves of
-modules carries a name of its own — `AlgebraicGeometry.Space.Modules` for the small étale site
-of an algebraic space, say — the sheaf of rings is visible only once that name is unfolded, so
-with `R` left to be inferred the two
-`CategoryTheory.GrothendieckTopology.HasSheafCompose` instances are searched for while the
-universe of the sections is still a metavariable, and the search stops undecided on a `UnivLE`
-constraint instead of reaching the site's own instances.  Writing
-`(R := AlgebraicGeometry.Space.structureRingSheaf B S hS Y)` in the application settles the
-universe first and the instances are then found.  With that, either spelling of the three terms
-of the fork of sheaves of sets is accepted — the `CategoryTheory.Sheaf.moduleSheafFunctor` one
-and the `AlgebraicGeometry.Space.smallEtaleDirectImage` one — because at variable modules the
-two are equal by `rfl` (`AlgebraicGeometry.Space.moduleSheaf_modulePushforward`); the object
-crossing therefore costs the consumer nothing, and only the three arrows need equations.
+# Equalizers of sheaves of modules and of sheaves of sets
 -/
 
 @[expose] public section
@@ -84,8 +71,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {R : Sheaf J RingCat.{w}} {E F H : SheafOfModules.{w} R} {ι : E ⟶ F} {φ ψ : F ⟶ H}
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- The fork condition of a fork of sheaves of modules, read on the underlying sheaves of
-sets. -/
+/-- A fork of sheaves of modules is one of sheaves of sets. -/
 lemma moduleSheafFunctor_fork_condition (w : ι ≫ φ = ι ≫ ψ) :
     (Sheaf.moduleSheafFunctor R).map ι ≫ (Sheaf.moduleSheafFunctor R).map φ =
       (Sheaf.moduleSheafFunctor R).map ι ≫ (Sheaf.moduleSheafFunctor R).map ψ := by
@@ -99,24 +85,20 @@ variable (w : ι ≫ φ = ι ≫ ψ)
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
 include h in
-/-- The first arrow of a fork of sheaves of modules whose image fork is a limit becomes a
-monomorphism on the underlying sheaves of sets. -/
+/-- The arrow of a fork that is an equalizer of sheaves of sets is a monomorphism of sheaves of
+sets. -/
 lemma mono_moduleSheafFunctor_map_of_isLimitFork :
     Mono ((Sheaf.moduleSheafFunctor R).map ι) :=
   Fork.IsLimit.mono h
 
-/-- The lift of a fork of sheaves of modules through a limiting image fork, as a morphism of
-the underlying sheaves of sets.  It is shown linear by
-`DCAG.Sheaves.RingedToposModules.forkModuleSheafLift_add` and
-`DCAG.Sheaves.RingedToposModules.forkModuleSheafLift_smul`. -/
+/-- The factorization of a fork through an equalizer of sheaves of sets. -/
 noncomputable def forkModuleSheafLift (s : Fork φ ψ) :
     (Sheaf.moduleSheafFunctor R).obj s.pt ⟶ (Sheaf.moduleSheafFunctor R).obj E :=
   Fork.IsLimit.lift h ((Sheaf.moduleSheafFunctor R).map s.ι)
     (moduleSheafFunctor_fork_condition s.condition)
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- The lift `forkModuleSheafLift` composed with the image of `ι` is the image of the first
-arrow of the given fork. -/
+/-- `forkModuleSheafLift` followed by `ι` is the given arrow. -/
 @[simp]
 lemma forkModuleSheafLift_comp (s : Fork φ ψ) :
     forkModuleSheafLift w h s ≫ (Sheaf.moduleSheafFunctor R).map ι =
@@ -124,7 +106,7 @@ lemma forkModuleSheafLift_comp (s : Fork φ ψ) :
   Fork.IsLimit.lift_ι' h _ _
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- The lift of a fork of sheaves of modules commutes with the addition maps. -/
+/-- `forkModuleSheafLift` is additive. -/
 lemma forkModuleSheafLift_add (s : Fork φ ψ) :
     Sheaf.moduleAddHom R s.pt ≫ forkModuleSheafLift w h s =
       prod.map (forkModuleSheafLift w h s) (forkModuleSheafLift w h s) ≫
@@ -135,7 +117,7 @@ lemma forkModuleSheafLift_add (s : Fork φ ψ) :
     Category.assoc, moduleAddHom_comp_moduleSheafFunctor_map, ← Category.assoc, prod.map_map,
     forkModuleSheafLift_comp]
 
-/-- The lift of a fork of sheaves of modules commutes with the scalar-multiplication maps. -/
+/-- `forkModuleSheafLift` is linear. -/
 lemma forkModuleSheafLift_smul (s : Fork φ ψ) :
     Sheaf.moduleSMulHom R s.pt ≫ forkModuleSheafLift w h s =
       prod.map (𝟙 (Sheaf.ringSheaf R)) (forkModuleSheafLift w h s) ≫ Sheaf.moduleSMulHom R E := by
@@ -145,20 +127,17 @@ lemma forkModuleSheafLift_smul (s : Fork φ ψ) :
     Category.assoc, moduleSMulHom_comp_moduleSheafFunctor_map, ← Category.assoc, prod.map_map,
     Category.comp_id, forkModuleSheafLift_comp]
 
-/-- The lift of a fork of sheaves of modules through a limiting image fork, as a morphism of
-sheaves of modules. -/
+/-- `forkModuleSheafLift` as a morphism of sheaves of modules. -/
 noncomputable def forkLift (s : Fork φ ψ) : s.pt ⟶ E :=
   homEquivSubtype.symm
     ⟨forkModuleSheafLift w h s, forkModuleSheafLift_add w h s, forkModuleSheafLift_smul w h s⟩
 
-/-- The underlying morphism of sheaves of sets of `forkLift` is `forkModuleSheafLift`. -/
+/-- The morphism of sheaves of sets of `forkLift` is `forkModuleSheafLift`. -/
 @[simp]
 lemma moduleSheafFunctor_map_forkLift (s : Fork φ ψ) :
     (Sheaf.moduleSheafFunctor R).map (forkLift w h s) = forkModuleSheafLift w h s := rfl
 
-/-- **A fork of sheaves of modules whose fork of underlying sheaves of sets is a limit is a
-limit.**  Equivalently: the functor `CategoryTheory.Sheaf.moduleSheafFunctor` taking a sheaf of
-`R`-modules to its underlying sheaf of sets reflects the limits of forks. -/
+/-- A fork of sheaves of modules that is an equalizer of sheaves of sets is an equalizer. -/
 noncomputable def isLimitForkOfIsLimitForkModuleSheaf : IsLimit (Fork.ofι ι w) := by
   have := mono_moduleSheafFunctor_map_of_isLimitFork w h
   refine Fork.IsLimit.mk _ (forkLift w h) (fun s ↦ ?_) (fun s m hm ↦ ?_)
@@ -171,14 +150,7 @@ noncomputable def isLimitForkOfIsLimitForkModuleSheaf : IsLimit (Fork.ofι ι w)
 
 end Fixed
 
-/-- **The underlying sheaf of sets reflects the limit of a parallel pair of morphisms of sheaves
-of modules.**  This is
-`DCAG.Sheaves.RingedToposModules.isLimitForkOfIsLimitForkModuleSheaf` registered as an
-instance, stated for an arbitrary cone over the parallel pair rather than for a fork in the
-`CategoryTheory.Limits.Fork.ofι` spelling, so that Mathlib's reflection API — in particular
-`CategoryTheory.Limits.isLimitOfReflects` and
-`CategoryTheory.Limits.isLimitOfIsLimitForkMap` — applies to
-`CategoryTheory.Sheaf.moduleSheafFunctor`. -/
+/-- The functor from sheaves of modules to sheaves of sets reflects equalizers. -/
 instance reflectsLimit_parallelPair_moduleSheafFunctor :
     ReflectsLimit (parallelPair φ ψ) (Sheaf.moduleSheafFunctor R) where
   reflects {c} hc :=
@@ -189,5 +161,3 @@ instance reflectsLimit_parallelPair_moduleSheafFunctor :
       (Fork.isoForkOfι c).symm⟩
 
 end DCAG.Sheaves.RingedToposModules
-
-end

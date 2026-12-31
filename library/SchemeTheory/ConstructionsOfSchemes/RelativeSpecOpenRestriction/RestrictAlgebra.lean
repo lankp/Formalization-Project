@@ -2,64 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeSpecOpenRestriction/RestrictAlgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.Basic
 public import SchemeTheory.ConstructionsOfSchemes.RelativeSpecOpenRestriction.InverseImageIso
+public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.Basic
 public import SchemeTheory.PropertiesOfSchemes.AlgebraSheafModuleFunctor.Basic
-public import SchemeTheory.ConstructionsOfSchemes.RelativeSpec.QuasicoherentSquare
 
 /-!
-# Restriction of a quasi-coherent algebra to an open subscheme
+# The base change of a sheaf of algebras along an open immersion
 
-Let `j : U ⟶ T` be an open immersion of schemes and let `B` be a sheaf of commutative
-`𝒪_T`-algebras.  The base change `(algebraPullback j).obj B = j⁻¹B ⊗_{j⁻¹𝒪_T} 𝒪_U` ought to be
-the restriction of `B` to `U`, and this file proves it: the extension of scalars is along the
-structural map `j⁻¹𝒪_T ⟶ 𝒪_U`, which is an isomorphism by
-`AlgebraicGeometry.isIso_inverseImageStructureMap_of_isOpenImmersion`, so no tensor product is
-computed.
-
-The restriction is given its own name `DCAG.AffineAlgebraEquivalence.restrictAlgebra`, built
-from the *naive* inverse image, whose sections over an open `W` of `U` are the sections of `B`
-over `j(W)`.  Its underlying `𝒪_U`-module is then *equal*, not merely isomorphic, to the
-restriction `Scheme.Modules.restrictFunctor j` of the underlying `𝒪_T`-module of `B`, because
-Mathlib defines that restriction by the same naive formula.  Quasi-coherence of the restriction
-is therefore Mathlib's `AlgebraicGeometry.Scheme.Modules.isQuasicoherent_restrictFunctor`, and
-quasi-coherence of the base change follows by transport along the isomorphism.
+For an open immersion `j : U ⟶ T` and a sheaf `B` of commutative `𝒪_T`-algebras, the base
+change `j⁻¹B ⊗_{j⁻¹𝒪_T} 𝒪_U` is the restriction `W ↦ B(j(W))`.  So it is quasi-coherent if `B` is.
 
 ## Main definitions
 
-* `DCAG.AffineAlgebraEquivalence.restrictAlgebraStructureMap` is the inverse of the naive
-  structural map, i.e. the morphism `𝒪_U ⟶ j⁻¹𝒪_T` whose sections are the inverses of
-  `AlgebraicGeometry.Scheme.Hom.appIso`.
-* `DCAG.AffineAlgebraEquivalence.restrictAlgebra` is the restriction of an algebra sheaf to an
-  open subscheme, built from the naive inverse image.
-* `DCAG.AffineAlgebraEquivalence.algebraPullbackIsoRestrictAlgebra` identifies the base change
-  of an algebra sheaf along an open immersion with its restriction.
+* `DCAG.AffineAlgebraEquivalence.restrictAlgebra`: the restriction of a sheaf of algebras to `U`.
+* `DCAG.AffineAlgebraEquivalence.algebraPullbackIsoRestrictAlgebra`: its isomorphism with the base
+  change.
 
 ## Main results
 
-* `DCAG.AffineAlgebraEquivalence.isQuasicoherent_algebraPullback_of_isOpenImmersion`:
-  **Stacks Tag 01LX part (2) for an open immersion.**  The base change of a quasi-coherent
-  `𝒪_T`-algebra along an open immersion is quasi-coherent.
-* `DCAG.AffineAlgebraEquivalence.isQuasicoherent_restrict_underlyingModule`: conversely, if the
-  base change of `B` along `j` is quasi-coherent then the restriction to `U` of the underlying
-  module of `B` is quasi-coherent.  This is the form in which the locality of quasi-coherence is
-  applied.
-
-## Implementation notes
-
-The comparison of the two inverse images is never computed.  `algebraPullbackIsoRestrictAlgebra`
-uses the canonical isomorphism `CategoryTheory.Adjunction.leftAdjointUniq` between the sheafified
-inverse image and the naive one, and the only property of it that is used is the identity
-`CategoryTheory.Adjunction.homEquiv_symm_eq_leftAdjointUniq_comp` relating the two adjuncts of
-the comorphism `j.c`, together with its naturality.  The leg
-`DCAG.AffineAlgebraEquivalence.algebraPullbackMap` of the defining pushout square is an
-isomorphism by `CategoryTheory.IsPushout.isIso_inl_of_isIso`, the other leg being the structural
-map.
+* `DCAG.AffineAlgebraEquivalence.isQuasicoherent_algebraPullback_of_isOpenImmersion`: the base
+  change of a quasi-coherent algebra is quasi-coherent.
 
 ## References
 
@@ -78,88 +45,74 @@ namespace DCAG.AffineAlgebraEquivalence
 
 variable {U T : Scheme.{u}} (j : U ⟶ T) [IsOpenImmersion j]
 
-/-! ### The restriction of an algebra sheaf to an open subscheme -/
-
-/-- The morphism `𝒪_U ⟶ j⁻¹𝒪_T` to the naive inverse image of the structure sheaf whose sections
-over an open `W` of `U` are the inverse of the canonical isomorphism `Γ(T, j(W)) ≅ Γ(U, W)`. -/
-public noncomputable def restrictAlgebraStructureMap :
+/-- The map `𝒪_U ⟶ 𝒪_T|_U` given on sections over `W` by the isomorphism `Γ(U, W) ≅ Γ(T, j(W))`. -/
+noncomputable def restrictAlgebraStructureMap :
     U.sheaf ⟶ (j.isOpenEmbedding.sheafPullback CommRingCat.{u}).obj T.sheaf :=
   ⟨{ app := fun W ↦ (j.appIso W.unop).inv
      naturality := fun {_ _} i ↦ j.appIso_inv_naturality i }⟩
 
-/-- **The restriction of an algebra sheaf to an open subscheme.** Its sections over an open `W`
-of `U` are the sections of `B` over `j(W)`, with the `Γ(U, W)`-algebra structure transported
-along `AlgebraicGeometry.Scheme.Hom.appIso`. -/
-public noncomputable def restrictAlgebra (B : DCAG.RelativeSpec.AlgebraSheaf.{u} T) :
+/-- The restriction of a sheaf of algebras `B` to an open subscheme, with sections `B(j(W))` over
+`W`. -/
+noncomputable def restrictAlgebra (B : DCAG.RelativeSpec.AlgebraSheaf.{u} T) :
     DCAG.RelativeSpec.AlgebraSheaf.{u} U :=
   Under.mk (restrictAlgebraStructureMap j ≫
     (j.isOpenEmbedding.sheafPullback CommRingCat.{u}).map B.hom)
 
-/-- The restriction of a quasi-coherent algebra sheaf to an open subscheme is
-quasi-coherent. -/
-public instance isQuasicoherent_restrictAlgebra (B : DCAG.RelativeSpec.AlgebraSheaf.{u} T)
+/-- The restriction of a quasi-coherent sheaf of algebras to an open subscheme is quasi-coherent. -/
+instance isQuasicoherent_restrictAlgebra (B : DCAG.RelativeSpec.AlgebraSheaf.{u} T)
     [DCAG.RelativeSpec.AlgebraSheaf.IsQuasicoherent B] :
     DCAG.RelativeSpec.AlgebraSheaf.IsQuasicoherent (restrictAlgebra j B) :=
   Scheme.Modules.isQuasicoherent_restrictFunctor j (underlyingModule B)
 
-/-! ### Identification of the base change with the restriction -/
-
-/-- Composing `DCAG.AffineAlgebraEquivalence.restrictAlgebraStructureMap` with the naive
-structural map gives the identity: on sections it is the composite of the two directions of
-`AlgebraicGeometry.Scheme.Hom.appIso`. -/
-public theorem restrictAlgebraStructureMap_comp_naive :
+/-- The map `𝒪_U ⟶ 𝒪_T|_U` followed by `𝒪_T|_U ⟶ 𝒪_U` is the identity. -/
+theorem restrictAlgebraStructureMap_comp_naive :
     restrictAlgebraStructureMap j ≫ naiveInverseImageStructureMap j = 𝟙 U.sheaf := by
   apply Sheaf.hom_ext
   refine NatTrans.ext (funext fun V ↦ ?_)
   obtain ⟨W⟩ := V
   exact appIso_inv_comp_naiveInverseImageStructureMap_app j W
 
-/-- The canonical isomorphism between the sheafified inverse image of sheaves of commutative
-rings along `j` and the naive one, obtained from uniqueness of left adjoints. -/
-public noncomputable abbrev inverseImageUniq :
+/-- The isomorphism between the inverse image along `j` and the restriction `P ↦ (W ↦ P(j(W)))`, by
+uniqueness of left adjoints. -/
+noncomputable abbrev inverseImageUniq :
     TopCat.Sheaf.pullback CommRingCat.{u} j.base ≅
       j.isOpenEmbedding.sheafPullback CommRingCat.{u} :=
   Adjunction.leftAdjointUniq (TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} j.base)
     (naiveInverseImageAdjunction j)
 
-/-- Transporting the structural map `j⁻¹𝒪_T ⟶ 𝒪_U` to the naive inverse image gives the naive
-structural map. -/
-public theorem inverseImageUniq_inv_comp_inverseImageStructureMap :
+/-- The isomorphism `𝒪_T|_U ≅ j⁻¹𝒪_T` followed by `j⁻¹𝒪_T ⟶ 𝒪_U` is the map `𝒪_T|_U ⟶ 𝒪_U`. -/
+theorem inverseImageUniq_inv_comp_inverseImageStructureMap :
     (inverseImageUniq j).inv.app T.sheaf ≫ inverseImageStructureMap j =
       naiveInverseImageStructureMap j := by
   refine Eq.trans (congrArg (fun k ↦ (inverseImageUniq j).inv.app T.sheaf ≫ k)
     (Adjunction.homEquiv_symm_eq_leftAdjointUniq_comp
       (TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} j.base)
       (naiveInverseImageAdjunction j) (comorphismSheafHom j))) ?_
-  rw [← Category.assoc, (inverseImageUniq j).inv_hom_id_app, Category.id_comp]
-  rfl
+  exact (Category.assoc _ _ _).symm.trans
+    ((congrArg (fun k ↦ k ≫ _) ((inverseImageUniq j).inv_hom_id_app T.sheaf)).trans
+      (Category.id_comp _))
 
-/-- The canonical map from the inverse image of an algebra sheaf to its base change along an open
-immersion is an isomorphism: it is one leg of a pushout square whose other leg is the structural
-map, which is an isomorphism. -/
-public theorem isIso_algebraPullbackMap_app_of_isOpenImmersion
+/-- For an open immersion `j`, the map from `j⁻¹B` to the base change of `B` is an isomorphism. -/
+theorem isIso_algebraPullbackMap_app_of_isOpenImmersion
     (B : DCAG.RelativeSpec.AlgebraSheaf.{u} T) : IsIso ((algebraPullbackMap j).app B) :=
   (algebraPullback_isPushout j B).isIso_inl_of_isIso
 
-/-- The canonical map from the inverse image of an algebra sheaf to its base change along an open
-immersion, as an isomorphism. -/
-public noncomputable def algebraPullbackMapIso
+/-- The isomorphism of `j⁻¹B` with the base change of `B`. -/
+noncomputable def algebraPullbackMapIso
     (B : DCAG.RelativeSpec.AlgebraSheaf.{u} T) :
     (TopCat.Sheaf.pullback CommRingCat.{u} j.base).obj B.right ≅
       ((algebraPullback j).obj B).right :=
   @asIso _ _ _ _ _ (isIso_algebraPullbackMap_app_of_isOpenImmersion j B)
 
-/-- The isomorphism of sheaves of rings between the restriction of `B` to `U` and the base change
-of `B` along `j`: the comparison of the two inverse images, followed by the canonical map of the
-defining pushout square. -/
-public noncomputable def restrictAlgebraRingIso
+/-- The isomorphism of sheaves of rings between the restriction of `B` to `U` and the base change of
+`B`. -/
+noncomputable def restrictAlgebraRingIso
     (B : DCAG.RelativeSpec.AlgebraSheaf.{u} T) :
     (restrictAlgebra j B).right ≅ ((algebraPullback j).obj B).right :=
   ((inverseImageUniq j).app B.right).symm ≪≫ algebraPullbackMapIso j B
 
-/-- The structure morphisms are compatible with
-`DCAG.AffineAlgebraEquivalence.restrictAlgebraRingIso`. -/
-public theorem restrictAlgebra_hom_comp_restrictAlgebraRingIso
+/-- The isomorphism `restrictAlgebraRingIso` is compatible with the maps from `𝒪_U`. -/
+theorem restrictAlgebra_hom_comp_restrictAlgebraRingIso
     (B : DCAG.RelativeSpec.AlgebraSheaf.{u} T) :
     (restrictAlgebraStructureMap j ≫
           (j.isOpenEmbedding.sheafPullback CommRingCat.{u}).map B.hom) ≫
@@ -189,28 +142,26 @@ public theorem restrictAlgebra_hom_comp_restrictAlgebraRingIso
     (restrictAlgebraStructureMap_comp_naive j)) ?_
   exact Category.id_comp _
 
-/-- **The base change of an algebra sheaf along an open immersion is its restriction.** -/
-public noncomputable def algebraPullbackIsoRestrictAlgebra
+/-- The isomorphism of algebras between the restriction of `B` to `U` and its base change along the
+open immersion. -/
+noncomputable def algebraPullbackIsoRestrictAlgebra
     (B : DCAG.RelativeSpec.AlgebraSheaf.{u} T) :
     restrictAlgebra j B ≅ (algebraPullback j).obj B :=
   Under.isoMk (restrictAlgebraRingIso j B)
     (restrictAlgebra_hom_comp_restrictAlgebraRingIso j B)
 
-/-- **Stacks Tag 01LX part (2) for an open immersion.** The base change along an open immersion
-of a quasi-coherent sheaf of commutative `𝒪_T`-algebras is a quasi-coherent sheaf of commutative
-`𝒪_U`-algebras. -/
-public theorem isQuasicoherent_algebraPullback_of_isOpenImmersion
+/-- The base change of a quasi-coherent sheaf of algebras along an open immersion is
+quasi-coherent.  This is the case of an open immersion of [Stacks, Tag 01LX], part (2). -/
+theorem isQuasicoherent_algebraPullback_of_isOpenImmersion
     (B : DCAG.RelativeSpec.AlgebraSheaf.{u} T)
     [DCAG.RelativeSpec.AlgebraSheaf.IsQuasicoherent B] :
     DCAG.RelativeSpec.AlgebraSheaf.IsQuasicoherent ((algebraPullback j).obj B) :=
   DCAG.RelativeSpec.AlgebraSheaf.isQuasicoherent_of_iso
     (algebraPullbackIsoRestrictAlgebra j B) (isQuasicoherent_restrictAlgebra j B)
 
-/-- Conversely, if the base change of `B` along an open immersion is quasi-coherent, then the
-restriction to `U` of the underlying module of `B` is quasi-coherent.  This is the form in which
-quasi-coherence on the members of an open covering is fed to
-`DCAG.AlgebraicGeometry.AffinePushforward.isQuasicoherent_of_presentations`. -/
-public theorem isQuasicoherent_restrict_underlyingModule
+/-- If the base change of `B` along an open immersion is quasi-coherent, so is the restriction of
+the module underlying `B`. -/
+theorem isQuasicoherent_restrict_underlyingModule
     (B : DCAG.RelativeSpec.AlgebraSheaf.{u} T)
     (h : DCAG.RelativeSpec.AlgebraSheaf.IsQuasicoherent ((algebraPullback j).obj B)) :
     ((Scheme.Modules.restrictFunctor j).obj (underlyingModule B)).IsQuasicoherent :=
@@ -218,5 +169,3 @@ public theorem isQuasicoherent_restrict_underlyingModule
     (algebraPullbackIsoRestrictAlgebra j B).symm h
 
 end DCAG.AffineAlgebraEquivalence
-
-end

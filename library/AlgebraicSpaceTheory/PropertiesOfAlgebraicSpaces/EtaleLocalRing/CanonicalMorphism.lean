@@ -5,15 +5,31 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.AffineBaseCoveringSieveStepOne
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv.IdealDescent
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierPullbackCriteria
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.Defs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Localization.Defs
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import SchemeTheory.Descent.AffineFlatChartCandidate
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageVanishingOnCoveringChart
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.GeometricPointNeighborhoodLift
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.StrictHenselization
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Localization.Flat
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkQuasicoherent
-import SchemeTheory.ChowHomologyAndChernClasses.Degrees.ZeroCycleDegree
-import SchemeTheory.MorphismsOfSchemes.Conormal.IdealLift
+import Preliminaries.SheavesOfModules.EvaluationZero
+import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackUnit
+import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
+import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
+import SchemeTheory.MorphismsOfSchemes.Affine.MorphismRestrictAppTop
+import SchemeTheory.MorphismsOfSchemes.Conormal.ModulePushforwardIso
+import SchemeTheory.MorphismsOfSchemes.ConormalOpenFactorizations.Basic
 
 /-!
 # The canonical morphism from the spectrum of the étale local ring
@@ -57,8 +73,6 @@ open scoped TensorProduct
 
 universe u v
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -390,7 +404,7 @@ theorem isZero_modulePullback_strictHenselizationSpaceHom_iff (x : GeometricPoin
       (isAffineSpace_yoneda B S hS _ (inferInstanceAs (IsAffine (Spec _)))) _
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ F hF) ?_⟩
   refine Limits.IsZero.of_iso ?_ ((DCAG.Cohomology.SiteModules.globalSectionsIsoEvaluation _
-    (isTerminal_idChart B S hS (strictHenselizationObj X.2 x))).app _)
+    (idChartIsTerminal B S hS (strictHenselizationObj X.2 x))).app _)
   exact ModuleCat.isZero_iff_subsingleton.2 ⟨fun a b ↦ congrArg ULift.up (h.elim a.down b.down)⟩
 
 end DCAG.AlgebraicSpace

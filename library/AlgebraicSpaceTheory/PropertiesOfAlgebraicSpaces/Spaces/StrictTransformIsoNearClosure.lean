@@ -2,43 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/StrictTransformIsoNearClosure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.AdmissibleBlowupStrictTransformSeparation
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupCompositeCentre
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupPropernessReesChart
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupStrictTransformSpaceEtale
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformProperties
-public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Stacks.ImmersionIntoQuotientStackSubspace
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformEtaleChartSubspace
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ClosedSubspaceExtension
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.StrictTransformOverAdmissibleOpen
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RationalMapDomainOfDefinition
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.OpenImmersionAfterBlowup
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RangeOfMonomorphism
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AlternatingCech.DiagonalComplementQuasiSeparated
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactEtaleLocalTarget
 
 /-!
-# Auxiliary results for making a proper morphism an isomorphism near a closure
+# Disjoint closed subsets of a spectral space, and the source of a blowup
 
-Cancellation properties of the second projection of a fibre product being an isomorphism, the
-separation of two disjoint closed subsets of a spectral space by disjoint constructible closed
-subsets, and permanence facts for blowups and open subspaces of algebraic spaces.
+Disjoint closed subsets of a spectral space lie in disjoint constructible closed subsets. A blowup
+of a quasi-compact and quasi-separated algebraic space in a centre of finite presentation is
+quasi-compact and quasi-separated.
 
 ## Main results
 
-* `Topology.exists_isConstructible_isClosed_supersets_of_disjoint`: two disjoint closed subsets
-  of a compact, quasi-separated, prespectral space lie in disjoint constructible closed subsets.
-* `AlgebraicGeometry.Space.isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isBlowupAlong`:
-  a blowup of a quasi-compact and quasi-separated algebraic space in a centre of finite
-  presentation is quasi-compact and quasi-separated.
-
-## References
-
-* [Stacks Project, Tag 0F47](https://stacks.math.columbia.edu/tag/0F47)
-* [Stacks Project, Tag 0A4G](https://stacks.math.columbia.edu/tag/0A4G)
+* `Topology.exists_isConstructible_isClosed_supersets_of_disjoint`: two disjoint closed subsets of a
+  compact, quasi-separated, prespectral space lie in disjoint constructible closed subsets.
+* `AlgebraicGeometry.Space.isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isBlowupAlong`: a
+  blowup of a quasi-compact and quasi-separated algebraic space in a centre of finite presentation
+  is quasi-compact and quasi-separated.
 -/
 
 @[expose] public noncomputable section
@@ -51,8 +43,8 @@ universe u
 
 namespace Topology
 
-/-- Two disjoint closed subsets of a compact, quasi-separated, prespectral space are contained
-in disjoint constructible closed subsets. -/
+/-- Two disjoint closed subsets of a compact, quasi-separated, prespectral space are contained in
+disjoint constructible closed subsets. -/
 theorem exists_isConstructible_isClosed_supersets_of_disjoint {X : Type*} [TopologicalSpace X]
     [CompactSpace X] [QuasiSeparatedSpace X] [PrespectralSpace X] {T T' : Set X}
     (hT : IsClosed T) (hT' : IsClosed T') (hd : Disjoint T T') :
@@ -80,14 +72,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The source of the blowup of a quasi-compact and quasi-separated algebraic space in a closed
 subspace of finite presentation is quasi-compact and quasi-separated. -/
 theorem isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isBlowupAlong
-    (hZ : B.Contains (⊤_ Scheme.{u})) {X X' : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    {X X' : AlgebraicSpaces B S hS}
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     {Zc : ClosedSubspaces B S hS X.1} (hfp : IsFinitePresentation B S hS Zc.1.ι) {b : X' ⟶ X}
     (hb : IsBlowupAlong B S hS Zc b) :
-    IsQuasiCompactSpace B S hS X'.1 ∧ IsAbsolutelyQuasiSeparated B S hS hZ X'.1 := by
+    IsQuasiCompactSpace B S hS X'.1 ∧ IsAbsolutelyQuasiSeparated B S hS X'.1 := by
   have hP := isProper_of_isBlowupAlong_of_isFinitePresentation B S hS Zc b hfp hb
   exact ⟨isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.2 hXqc hP.2.1.2,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X'.2 hXqs
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS X'.2 hXqs
       (isQuasiSeparated_of_isSeparated B S hS hP.1)⟩
 
 /-- An algebraic space with an open immersion into another whose image is compact is

@@ -2,64 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/InverseImageTorAmplitudeStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectDerivedSections
-public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.DerivedSectionsUnbounded
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.RelativelyPerfect
-public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.ColimitHom
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectObject
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.LocalTorDimensionCanonicalCertificate
-public import SchemeTheory.MoreOnMorphisms.Morphisms.PseudoCoherent
-public import Preliminaries.CohomologyOfSheaves.RestrictFunctorAlongIso
-public import Preliminaries.CohomologyOfSheaves.TransportAlongIso
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeRestriction
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeAffineTransport
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectThickening
-public import SchemeTheory.MorphismsOfSchemes.SheafifyStalk.StalkMap
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorDimensionStalkObject
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectDerivedSections
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorAmplitudeOnOpens
+public import Preliminaries.CohomologyOfSheaves.AffineCrossing
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExactAlongAnIsomorphism
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedPullback
+public import Preliminaries.MoreOnAlgebra.Perfect.Local
+public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.ColimitHom
 
 /-!
-# The two sheaf-side readings of finite Tor dimension over the base agree
+# Relative Tor amplitude and open immersions of the base
 
-Let `f : X ⟶ S` be a morphism of schemes and `E` an object of `D(𝒪_X)`. "`E` has Tor amplitude in
-`[a, b]` over `f⁻¹𝒪_S`" has two readings in this development: the ringed-space one of
-Stacks 08CG on the inverse-image ringed space `(X, f⁻¹𝒪_S)`, measured against the derived tensor
-product of Stacks 06YU, and the stalkwise one of `AlgebraicGeometry.HasTorAmplitudeOver`, which
-asks the stalk `E_x`, read over `𝒪_{S, f x}` along the stalk map of `f`, to have Tor amplitude in
-`[a, b]` at every point `x`. This file proves that they agree on every open `U` of `X`, which is
-`AlgebraicGeometry.Scheme.Hom.ChartTorSpellingsAgree`.
+Let `f : X ⟶ S` be a morphism of schemes and `E` an object of `D(𝒪_X)`. That `E` has Tor amplitude
+in `[a, b]` over `S` is a condition on the stalks `E_x`, read over `𝒪_{S, f x}`. It does not change
+when `f` is composed with an open immersion `S ⟶ T`, since this changes the local rings by
+isomorphisms.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.hasTorAmplitudeOver_comp_iff_of_isOpenImmersion`: nor by
-  composing the base morphism with an open immersion.
-
-## Implementation notes
-
-The ringed-space reading is local by Stacks 09U9 on an open subspace,
-`DCAG.Thickenings.hasTorAmplitude_restrictModules_iff_forall_stalk`, so both readings are
-conditions at the points of `U`, and the content is the comparison at one point `y`. There the
-stalk of `E` restricted along `f⁻¹𝒪_S ⟶ 𝒪_X` is the stalk of `E` restricted along the stalk map
-`(f⁻¹𝒪_S)_y ⟶ 𝒪_{X, y}` (`AlgebraicGeometry.SheafOfModules.stalkFunctorRestrictScalarsFunctorIso`),
-and that ring map is the stalk map `𝒪_{S, f y} ⟶ 𝒪_{X, y}` of `f` after the comparison
-`(f⁻¹𝒪_S)_y ≅ 𝒪_{S, f y}`
-(`DCAG.SheafifyStalk.stalkInverseImageStructureSheafIso_hom_comp_stalkMap`), up to the
-identification of the `RingCat`-valued stalks with the `CommRingCat`-valued ones
-(`SemilinearStalk.commStalkRingEquiv`). Restricting scalars along a ring isomorphism does not move
-Tor amplitude.
-
-The stalkwise reading of `E|_U` over the restriction `f.resLE V U e : U ⟶ V` is moved to the
-reading of `E` over `f` at the points of `U` by two invariances: changing the base along the open
-immersion `V ⟶ S` changes the coefficient rings by the germ isomorphisms of that open immersion,
-and the stalk of `E|_U` at a point of `U` is the extension of scalars of the stalk of `E` along
-the germ isomorphism of `U ⟶ X` (Mathlib's
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback` and
-`AlgebraicGeometry.pullbackRelativeStalkObjIso`).
+* `AlgebraicGeometry.Scheme.Hom.hasTorAmplitudeCanonicalLift_restrictScalars_extendScalars_iff`:
+  extending scalars along a ring isomorphism does not change Tor amplitude.
+* `AlgebraicGeometry.Scheme.Hom.hasTorAmplitudeOver_comp_iff_of_isOpenImmersion`: the invariance
+  under open immersions of the base.
 
 ## References
 
@@ -89,11 +59,11 @@ private theorem hasTorAmplitudeCanonicalLift_iff_of_iso {R : Type u} [CommRing R
     HasTorAmplitudeCanonicalLift.{u, u, u} K a b ↔ HasTorAmplitudeCanonicalLift.{u, u, u} L a b :=
   ⟨hasTorAmplitudeCanonicalLift_of_iso e a b, hasTorAmplitudeCanonicalLift_of_iso e.symm a b⟩
 
-/-- **Extending scalars along a ring isomorphism and restricting along the composite does not
-change Tor amplitude**, in either direction. If `τ = ρ ∘ σ` with `ρ` the ring map of an
+/-- Extending scalars along a ring isomorphism and restricting along the composite does not
+change Tor amplitude, in either direction. If `τ = ρ ∘ σ` with `ρ` the ring map of an
 isomorphism, a complex extended along `ρ` and restricted along `τ` has Tor amplitude in `[a, b]`
 exactly when the complex restricted along `σ` does. -/
-public theorem hasTorAmplitudeCanonicalLift_restrictScalars_extendScalars_iff
+theorem hasTorAmplitudeCanonicalLift_restrictScalars_extendScalars_iff
     {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
     (σ : R →+* A) (ρ : A →+* B) (τ : R →+* B) (e : A ≃+* B)
     (he : e.toRingHom = ρ) (hτ : τ = ρ.comp σ)
@@ -144,24 +114,21 @@ attribute [local instance] commRing_stalk_inverseImage_at
 
 /-! ### The stalkwise reading under restriction to an open -/
 
-/-- **Tor amplitude over the base is unchanged by composing the base morphism with an open
-immersion.** The representing complex is the same on both sides; the rings over which its stalk
-complexes are read change by the germ isomorphisms of the open immersion. -/
-public theorem hasTorAmplitudeOver_comp_iff_of_isOpenImmersion {Y Z : Scheme.{u}}
+/-- Tor amplitude over the base is unchanged by composing the base morphism with an open
+immersion. -/
+theorem hasTorAmplitudeOver_comp_iff_of_isOpenImmersion {Y Z : Scheme.{u}}
     (g : X ⟶ Y) (d : Y ⟶ Z) [IsOpenImmersion d] (E : DerivedCategory X.Modules) (a b : ℤ) :
     HasTorAmplitudeOver (g ≫ d) E a b ↔ HasTorAmplitudeOver g E a b := by
   have key : ∀ (K : CochainComplex X.Modules ℤ) (x : X),
       HasTorAmplitudeCanonicalLift.{u, u, u}
           (DerivedCategory.Q.obj (relativeStalkComplex (g ≫ d) K x)) a b ↔
         HasTorAmplitudeCanonicalLift.{u, u, u}
-          (DerivedCategory.Q.obj (relativeStalkComplex g K x)) a b := fun K x =>
+          (DerivedCategory.Q.obj (relativeStalkComplex g K x)) a b := fun K x ↦
     hasTorAmplitudeCanonicalLift_restrictScalars_comp_iff (g.stalkMap x).hom
       (d.stalkMap (g.base x)).hom ((g ≫ d).stalkMap x).hom
       (asIso (d.stalkMap (g.base x))).commRingCatIsoToRingEquiv rfl
       (DCAG.ModuleSkyscraper.stalkMap_hom_comp g d x) _ a b
-  exact ⟨fun ⟨K, hK, h⟩ => ⟨K, hK, fun x => (key K x).1 (h x)⟩,
-    fun ⟨K, hK, h⟩ => ⟨K, hK, fun x => (key K x).2 (h x)⟩⟩
+  exact ⟨fun ⟨K, hK, h⟩ ↦ ⟨K, hK, fun x ↦ (key K x).1 (h x)⟩,
+    fun ⟨K, hK, h⟩ ↦ ⟨K, hK, fun x ↦ (key K x).2 (h x)⟩⟩
 
 end AlgebraicGeometry.Scheme.Hom
-
-end

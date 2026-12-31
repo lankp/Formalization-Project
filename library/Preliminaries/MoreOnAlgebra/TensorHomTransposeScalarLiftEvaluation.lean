@@ -2,69 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorHomTransposeScalarLiftEvaluation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ChangeOfRingsModelIsoRestrictedEvaluation
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ChangeOfRingsTranspose
 public import Preliminaries.MoreOnAlgebra.TensorHomTransposeScalarLift
 
 /-!
-# The keystone's [stacks 0E1W] chain map as a transpose of a restricted evaluation
-
-`DCAG.DerivedHom.BaseChange.Q_map_homComplexChangeOfRingsMap_scalarLift` values the one chain
-map the [stacks 0E1W] side of the keystone carries, the localization of
-`DCAG.DerivedHom.BaseChange.homComplexChangeOfRingsMap f' K₀ J I q` at the scalar lift `f'` of
-the ring map and the scalar lift `K₀` of the K-flat complex `L`.  Its value is a [stacks 0A63]
-transpose, and the chain map transposed there is
-
-`W = homEquiv (P ⊗ K₀) J ((extendScalarsMonoidalIso f' P K₀).inv ≫ uncurry (ε Z)) ≫ q`
-
-for `Z = Hom_{A'}(A' ⊗ K₀, J)` the internal Hom complex over `ULift A` and `P = Z|_{R'}`.
-
-That display carries `CochainComplex.ExtendScalars.extendScalarsMonoidalIso` **at the pair
-`(P, K₀)`**, whose first entry is an internal-Hom complex, while the [stacks 068I] side carries
-the same natural isomorphism at the pair `(K, L)` of ordinary complexes -- identified there by
-`CochainComplex.DerivedTensor.IsTensorBaseChangeIso.hom_eq_extendScalarsMonoidalIso_hom`.  Two
-occurrences of one natural isomorphism at unrelated arguments are related by no coherence law,
-which is the obstruction recorded in
-`Preliminaries.MoreOnAlgebra.HomComplex.RHom.ChangeOfRingsModelIsoRestrictedEvaluation`.
-
-This file removes the mismatched occurrence from the keystone's data.
-`DCAG.DerivedHom.BaseChangeIso.homEquiv_monoidalIso_inv_uncurry_counit_comp` evaluates `W` as
-the **restricted evaluation**
-
-`(𝟙 P ⊗ₘ η K₀) ≫ ρ ≫ (ev)|_{R'} ≫ q`,
-
-with `η` the unit of degreewise extension--restriction, `ρ` the lax monoidal structure map
-`CochainComplex.ExtendScalars.restrictScalarsLaxTensor` of restriction of scalars and
-`ev : Z ⊗_{A'} (A' ⊗ K₀) ⟶ J` the evaluation of the internal Hom complex.  Neither
-`extendScalarsMonoidalIso` nor `DCAG.DerivedHom.DerivedInternalHom.Model.uncurry` survives
-in the value: the first is visible only inside `ρ`, which is a structure map of restriction of
-scalars and not an argument to be matched against the [stacks 068I] side.
-
-**What is not done here.**  No tag is registered and no caveat is lifted.  Both hypotheses of
-`Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor` remain open, and in particular
-the comparison identity `h` is untouched; its frontier remains
-`Dualizing.tensorComparisonCompatibility_of_kFlat_tail`.  What this file changes is the display of
-one factor of the other hypothesis.
+# The change-of-rings map of [stacks 0E1W] as the transpose of a restricted evaluation
 
 ## Main results
 
 * `DCAG.DerivedHom.BaseChange.Q_map_homComplexChangeOfRingsMap_scalarLift_evaluation` -- the
-  keystone's localized [stacks 0E1W] chain map as the [stacks 0A63] transpose of a restricted
+  localized [stacks 0E1W] chain map as the [stacks 0A63] transpose of a restricted
   evaluation, with no occurrence of
   `CochainComplex.ExtendScalars.extendScalarsMonoidalIso` at an internal-Hom argument.
-
-## Implementation notes
-
-The substitution is a single `congrArg` with a hand-written motive in the transposed chain map,
-which is where the two statements differ; no rewriting is involved, and in particular the two
-spellings of degreewise extension of scalars never have to be reconciled inside a tactic block.
-
-`DCAG.DerivedHom.BaseChangeIso.homEquiv_monoidalIso_inv_uncurry_counit_comp` is stated for two
-rings of one universe, which is what the scalar-lift world supplies: `ULift R` and `ULift A` and
-all their modules live in `max uR uA uM` together.
 
 ## References
 
@@ -86,20 +39,8 @@ universe uR uA uM
 
 namespace DCAG.DerivedHom.BaseChange
 
-/-- **The keystone's [stacks 0E1W] chain map as the [stacks 0A63] transpose of a restricted
-evaluation.**
-
-`DCAG.DerivedHom.BaseChange.Q_map_homComplexChangeOfRingsMap_scalarLift` with the transposed
-chain map replaced by its value
-`DCAG.DerivedHom.BaseChangeIso.homEquiv_monoidalIso_inv_uncurry_counit_comp`: the unit of
-degreewise extension--restriction whiskered into the second variable, the lax monoidal structure
-map `CochainComplex.ExtendScalars.restrictScalarsLaxTensor` of restriction of scalars, the
-restriction of the evaluation of the internal Hom complex over `ULift A`, and the chosen
-K-injective resolution `q`.  The value displays no
-`CochainComplex.ExtendScalars.extendScalarsMonoidalIso` at the pair `(P, K₀)`.
-
-The K-flatness of the Hom-source is `DCAG.DerivedHom.BaseChange.kFlat_scalarLift` at `L`, and
-`J` may be any complex of `ULift A`-modules; only `I` has to be K-injective. -/
+/-- The localized [stacks 0E1W] chain map as the [stacks 0A63] transpose of a restricted
+evaluation. -/
 theorem Q_map_homComplexChangeOfRingsMap_scalarLift_evaluation
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
     (L : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ)
@@ -123,7 +64,7 @@ theorem Q_map_homComplexChangeOfRingsMap_scalarLift_evaluation
           (ComplexShape.up ℤ)).unit.app K₀) ≫
       restrictScalarsLaxTensor f' Z EK ≫
         (CochainComplex.restrictScalarsLarge.{max uR uA uM, max uR uA uM, max uR uA uM} f').map
-            (DerivedInternalHom.Model.evaluationMor EK J) ≫ q
+            (DCAG.HomComplex.MonoidalClosed.evaluation EK J) ≫ q
     DerivedCategory.Q.map
           (DCAG.DerivedHom.BaseChange.homComplexChangeOfRingsMap f' K₀ J I q) =
       (DerivedInternalHom.Model.homEquiv (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj K₀)
@@ -135,7 +76,7 @@ theorem Q_map_homComplexChangeOfRingsMap_scalarLift_evaluation
   intro f' K₀ J I hI q EK Z P W
   refine (Q_map_homComplexChangeOfRingsMap_scalarLift.{uR, uA, uM} f L hL J I q).trans ?_
   exact congrArg
-    (fun z => (DerivedInternalHom.Model.homEquiv (DerivedCategory.Q.obj P)
+    (fun z ↦ (DerivedInternalHom.Model.homEquiv (DerivedCategory.Q.obj P)
           (DerivedCategory.Q.obj K₀) (DerivedCategory.Q.obj I)).symm
         (((DerivedInternalHom.Model.adjunction (ULift.{max uR uA uM} R)).tensorIso P K₀
             (kFlat_scalarLift.{uR, max uR uA uM} R L hL)).hom ≫ DerivedCategory.Q.map z) ≫
@@ -143,5 +84,3 @@ theorem Q_map_homComplexChangeOfRingsMap_scalarLift_evaluation
     (DCAG.DerivedHom.BaseChangeIso.homEquiv_monoidalIso_inv_uncurry_counit_comp f' K₀ J q)
 
 end DCAG.DerivedHom.BaseChange
-
-end

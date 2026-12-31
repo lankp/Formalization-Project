@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/Algebra/Module/LocalizedModule/Submodule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,9 +11,10 @@ public import Mathlib.Algebra.Module.LocalizedModule.Submodule
 import Preliminaries.Tags.StacksAttribute
 
 /-! ## Submodules of localized modules -/
-add_to_stacks 02C8 localizedQuotientEquiv
 
 @[expose] public section
+
+add_to_stacks 02C8 localizedQuotientEquiv
 
 variable {R : Type*} (S : Type*) {M N : Type*} [CommSemiring R] [CommSemiring S]
   [AddCommMonoid M] [AddCommMonoid N] [Module R M] [Module R N] [Algebra R S]
@@ -21,24 +23,8 @@ variable {R : Type*} (S : Type*) {M N : Type*} [CommSemiring R] [CommSemiring S]
 
 namespace Submodule
 
-section EqTop
-
-/-! ### When a submodule localizes to everything
-
-`Submodule.localized₀_top` says `⊤` localizes to `⊤`. The converse question — which submodules
-localize to `⊤` — has the expected answer: exactly those that every element of `M` can be pushed
-into by some element of the submonoid. The immediate consequence is that localizing at a *larger*
-submonoid preserves the property, which is what lets a spanning set of one localization be read
-as a spanning set of a bigger one.
--/
-
-/-- `M'` localizes onto everything exactly when every element of `M` is carried into `M'` by some
-element of `p`.
-
-The forward direction is the interesting one: `f m` lies in `M'.localized₀ p f`, so it is
-`mk' f n u` with `n ∈ M'`; clearing the denominator gives `f (u • m) = f n`, and
-`IsLocalizedModule.exists_of_eq` supplies the further `c ∈ p` making `(c * u) • m = c • n` hold
-already in `M`. -/
+/-- The localization of a submodule `M'` is the whole localized module if and only if every element
+of `M` has a multiple in `M'` by an element of `p`. -/
 theorem localized₀_eq_top_iff (M' : Submodule R M) :
     M'.localized₀ p f = ⊤ ↔ ∀ m : M, ∃ t : p, (t : R) • m ∈ M' := by
   constructor
@@ -55,22 +41,17 @@ theorem localized₀_eq_top_iff (M' : Submodule R M) :
     obtain ⟨t, ht⟩ := h m
     exact ⟨(t : R) • m, ht, t * u, IsLocalizedModule.mk'_cancel_left f m t u⟩
 
-/-- The `localized'` form of `localized₀_eq_top_iff`. -/
+/-- The localization of a submodule `M'`, as an `S`-module, is the whole localized module if and
+only if every element of `M` has a multiple in `M'` by an element of `p`. -/
 theorem localized'_eq_top_iff (M' : Submodule R M) :
     M'.localized' S p f = ⊤ ↔ ∀ m : M, ∃ t : p, (t : R) • m ∈ M' := by
   rw [← Submodule.restrictScalars_eq_top_iff (S := R), restrictScalars_localized',
     localized₀_eq_top_iff]
 
-/-- The span-level face of `localized'_eq_top_iff`: a set spans the localization exactly when
-every element of `M` is carried into its `R`-span by some element of `p`.
-
-This is the form that travels, because the right-hand side mentions neither the localized ring
-nor the localization map — so a span statement about one localization can be moved to another
-just by rewriting through it in both directions. -/
+/-- A subset of `M` generates the localized module if and only if every element of `M` has a
+multiple in its span by an element of `p`. -/
 theorem span_image_eq_top_iff (t : Set M) :
     span S (f '' t) = ⊤ ↔ ∀ m : M, ∃ x : p, (x : R) • m ∈ span R t := by
   rw [← localized'_span S p f t, localized'_eq_top_iff]
-
-end EqTop
 
 end Submodule

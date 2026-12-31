@@ -2,48 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackStalkMateComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.CompositionIso
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackStalkMate
 
 /-!
-# The stalk formula for a pullback is compatible with composition
+# The stalk of a pullback along a composition
 
-Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of schemes and `x` a point of `X`. The stalk
-formula `DCAG.ModuleSkyscraper.pullbackStalkIso`,
-
-`(f^*N)_x ≅ 𝒪_{X,x} ⊗_{𝒪_{Y,f x}} N_{f x}`,
-
-can be applied twice — along `g` at `f x` and then along `f` at `x` — or once, along `f ≫ g`.
-The two agree, through the composition isomorphisms
-`AlgebraicGeometry.Scheme.Modules.pullbackComp` for pullback and `extendScalarsStalkComp` for
-extension of scalars along the germ maps.
-
-## Main definitions
-
-* `DCAG.ModuleSkyscraper.restrictScalarsStalkComp`: restriction of scalars along the germ map
-  of `f ≫ g` at `x` is restriction along the germ map of `f` at `x` followed by restriction along
-  the germ map of `g` at `f x`.
-* `DCAG.ModuleSkyscraper.extendScalarsStalkComp`: the corresponding isomorphism for extension
-  of scalars, induced on left adjoints.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of schemes and `x` a point of `X`.
 
 ## Main results
 
-* `DCAG.CategoryTheory.mateEquiv_vComp_whiskerLeft_whiskerRight`: the mate of a vertical
-  composite of squares, whiskered by comparisons of composite left adjoints, is the horizontal
-  composite of the mates, whiskered by their conjugates.
-* `DCAG.ModuleSkyscraper.pushStalkMap_comp_app`: the germ map of `f ≫ g` at `x` is the germ
-  map of `g` at `f x` followed by the germ map of `f` at `x`.
-* `DCAG.ModuleSkyscraper.pushStalkMap_comp`: the same, as an equality of 2-squares.
-* `DCAG.ModuleSkyscraper.pullbackStalkIso_comp_app`: the stalk formula for `f ≫ g` at a module
-  `N` is the stalk formula for `g` at `f x`, extended along the germ map of `f`, followed by the
-  stalk formula for `f` at `x`, read through the two composition isomorphisms.
-* `DCAG.ModuleSkyscraper.pullbackStalkIso_comp`: the same as an equality of 2-squares, and
-  `DCAG.ModuleSkyscraper.pullbackStalkIso_comp_iso`, the same as an equality of isomorphisms of
-  functors.
+* `DCAG.ModuleSkyscraper.pullbackStalkIso_comp`: the isomorphism `(f^*N)_x ≅ 𝒪_{X,x} ⊗ N_{f x}` for
+  `f ≫ g` is the composite of those for `g` and `f`.
+* `DCAG.ModuleSkyscraper.pushStalkMap_comp`: the same for the morphism `(f_*M)_{f x} ⟶ M_x`.
 
 ## References
 
@@ -86,13 +61,9 @@ variable {C₀ : Type u₁} {C₁ : Type u₂} {C₂ : Type u₃}
   {H₀₂ : D₀ ⥤ D₂} {K₂₀ : D₂ ⥤ D₀}
   {S₀ : C₀ ⥤ D₀} {S₁ : C₁ ⥤ D₁} {S₂ : C₂ ⥤ D₂}
 
-/-- Suppose given a `2 × 2` grid of categories in which all four horizontal functors `F₀₁`, `F₁₂`,
-`H₀₁`, `H₁₂` and the two "long" horizontal functors `F₀₂`, `H₀₂` are left adjoints, together with
-comparisons `u : F₀₁ ⋙ F₁₂ ⟶ F₀₂` and `v : H₀₂ ⟶ H₀₁ ⋙ H₁₂`.
-
-Then the mate of the vertical composite of two squares, whiskered by `u` and `v` so as to be a
-square on `F₀₂` and `H₀₂`, is the horizontal composite of the two mates, whiskered by the
-conjugates of `u` and `v`. -/
+/-- Consider a `2 × 2` grid of categories whose horizontal functors are left adjoints, with
+morphisms `u : F₀₁ ⋙ F₁₂ ⟶ F₀₂` and `v : H₀₂ ⟶ H₀₁ ⋙ H₁₂`. The mate of the vertical composite of the
+two squares with `u` and `v` is the composite of the mates with the conjugates of `u` and `v`. -/
 theorem mateEquiv_vComp_whiskerLeft_whiskerRight
     (a₀₁ : F₀₁ ⊣ G₁₀) (a₁₂ : F₁₂ ⊣ G₂₁) (a₀₂ : F₀₂ ⊣ G₂₀)
     (b₀₁ : H₀₁ ⊣ K₁₀) (b₁₂ : H₁₂ ⊣ K₂₁) (b₀₂ : H₀₂ ⊣ K₂₀)
@@ -142,9 +113,8 @@ theorem stalkMap_hom_comp :
     ((f ≫ g).stalkMap x).hom = (f.stalkMap x).hom.comp (g.stalkMap (f x)).hom :=
   congrArg CommRingCat.Hom.hom (Scheme.Hom.stalkMap_comp f g x)
 
-/-- Reading an `𝒪_{X,x}`-module as an `𝒪_{Z,g (f x)}`-module along the germ map of `f ≫ g` is
-reading it as an `𝒪_{Y,f x}`-module along the germ map of `f` and then as an `𝒪_{Z,g (f x)}`-module
-along the germ map of `g`. The underlying map is the identity. -/
+/-- Restriction of scalars along the morphism of stalks of `f ≫ g` is the composite of the
+restrictions along those of `f` and `g`. -/
 noncomputable def restrictScalarsStalkComp :
     ModuleCat.restrictScalars.{u} ((f ≫ g).stalkMap x).hom ≅
       ModuleCat.restrictScalars.{u} (f.stalkMap x).hom ⋙
@@ -153,8 +123,7 @@ noncomputable def restrictScalarsStalkComp :
     ((f ≫ g).stalkMap x).hom (stalkMap_hom_comp f g x)
 
 /-- Base change of an `𝒪_{Z,g (f x)}`-module along the germ map of `g` at `f x` and then along the
-germ map of `f` at `x` is base change along the germ map of `f ≫ g` at `x`. This is the isomorphism
-of left adjoints induced by `restrictScalarsStalkComp`. -/
+germ map of `f` at `x` is base change along the germ map of `f ≫ g` at `x`. -/
 noncomputable def extendScalarsStalkComp :
     ModuleCat.extendScalars.{u} (g.stalkMap (f x)).hom ⋙
         ModuleCat.extendScalars.{u} (f.stalkMap x).hom ≅
@@ -165,9 +134,8 @@ noncomputable def extendScalarsStalkComp :
     (ModuleCat.extendRestrictScalarsAdj ((f ≫ g).stalkMap x).hom)
     (restrictScalarsStalkComp f g x).symm
 
-/-- Under the mate correspondence between natural transformations of left adjoints and of the
-corresponding right adjoints, the composition isomorphism for extension of scalars along the germ
-maps corresponds to the one for restriction of scalars. -/
+/-- The isomorphism for the composition of extensions of scalars is the conjugate of that for
+restrictions of scalars. -/
 theorem conjugateEquiv_extendScalarsStalkComp_inv :
     conjugateEquiv ((ModuleCat.extendRestrictScalarsAdj (g.stalkMap (f x)).hom).comp
         (ModuleCat.extendRestrictScalarsAdj (f.stalkMap x).hom))
@@ -175,9 +143,8 @@ theorem conjugateEquiv_extendScalarsStalkComp_inv :
       (extendScalarsStalkComp f g x).inv = (restrictScalarsStalkComp f g x).inv :=
   Adjunction.conjugateEquiv_leftAdjointCompIso_inv _ _ _ _
 
-/-- The conjugate of the hom of the pullback composition isomorphism
-`AlgebraicGeometry.Scheme.Modules.pullbackComp` is the inverse of the pushforward composition
-isomorphism `AlgebraicGeometry.Scheme.Modules.pushforwardComp`. -/
+/-- The isomorphism for the composition of pullbacks is the conjugate of the inverse of that for
+pushforwards. -/
 theorem conjugateEquiv_pullbackComp_hom :
     conjugateEquiv (Scheme.Modules.pullbackPushforwardAdjunction (f ≫ g))
       ((Scheme.Modules.pullbackPushforwardAdjunction g).comp
@@ -196,9 +163,8 @@ theorem modulesStalkFunctor_map_germ {W : Scheme.{u}} (p : W) {M N : W.Modules} 
       (N.presheaf.germ U p hp) ((φ.val.app (op U)).hom t) :=
   stalkMapLinear_germ _ p U hp t
 
-/-- A section of `M` over `(f ≫ g)⁻¹V` is a section of `(f ≫ g)_*M` over `V`, and its germ at
-`g (f x)` is sent to its germ at `x` either in one step — by the germ map of `f ≫ g` — or in two,
-by the germ map of `g` at `f x` and then the germ map of `f` at `x`. -/
+/-- The germ at `g (f x)` of a section of `M` over `(f ≫ g)⁻¹V` has the same image in the stalk at
+`x` along `f ≫ g` and along `g` and `f` in succession. -/
 theorem pushStalkMap_comp_app (M : X.Modules) :
     (pushStalkMap (f ≫ g) x).app M =
       (modulesStalkFunctor Z ((f ≫ g) x)).map ((Scheme.Modules.pushforwardComp f g).inv.app M) ≫
@@ -215,9 +181,9 @@ theorem pushStalkMap_comp_app (M : X.Modules) :
               ((Scheme.Modules.pushforwardComp f g).inv.app M))
             ((((Scheme.Modules.pushforward (f ≫ g)).obj M).presheaf.germ V ((f ≫ g) x) hV) t))))
   rw [pushStalkMap_germ (f ≫ g) x M V hV t, modulesStalkFunctor_map_germ]
-  erw [pushStalkMap_germ g (f x) ((Scheme.Modules.pushforward f).obj M) V hV t,
-    pushStalkMap_germ f x M (g ⁻¹ᵁ V) hV t]
-  rfl
+  exact ((congrArg (fun y ↦ (pushStalkMap f x).app M y)
+    (pushStalkMap_germ g (f x) ((Scheme.Modules.pushforward f).obj M) V hV t)).trans
+      (pushStalkMap_germ f x M (g ⁻¹ᵁ V) hV t)).symm
 
 /-- The germ map of `f ≫ g` at `x` is the germ map of `g` at `f x` followed by the germ map of `f`
 at `x`, as an equality of 2-squares. -/
@@ -230,13 +196,9 @@ theorem pushStalkMap_comp :
   refine NatTrans.ext (funext fun M ↦ (pushStalkMap_comp_app f g x M).trans ?_)
   exact (DCAG.CategoryTheory.whiskerBottom_whiskerTop_hComp_app _ _ _ _ M).symm
 
-/-! ### Tag 0098 composes -/
+/-! ### The stalk of a pullback along a composition -/
 
-/-- The stalk formula is compatible with composition, as an equality of 2-squares. Both sides are
-squares on the pullback along `f ≫ g` and the extension of scalars along the germ map of `f ≫ g`;
-the right-hand side is the vertical composite of the stalk formula for `g` at `f x` with the stalk
-formula for `f` at `x`, whiskered by the two composition isomorphisms so as to be a square of that
-shape. -/
+/-- The stalk formula is compatible with composition, as an equality of 2-squares. -/
 theorem pullbackStalkIso_comp :
     TwoSquare.mk _ _ _ _ (pullbackStalkIso (f ≫ g) x).hom =
       ((TwoSquare.mk _ _ _ _ (pullbackStalkIso g (f x)).hom ≫ᵥ
@@ -249,15 +211,7 @@ theorem pullbackStalkIso_comp :
   rw [← conjugateEquiv_pullbackComp_hom, ← conjugateEquiv_extendScalarsStalkComp_inv]
   exact (DCAG.CategoryTheory.mateEquiv_vComp_whiskerLeft_whiskerRight _ _ _ _ _ _ _ _ _ _).symm
 
-/-- The stalk formula is compatible with composition, on a module. For an `𝒪_Z`-module `N`, the
-isomorphism
-
-`𝒪_{X,x} ⊗_{𝒪_{Z,g (f x)}} N_{g (f x)} ≅ ((f ≫ g)^*N)_x`
-
-for `f ≫ g` is: the composition isomorphism for extension of scalars along the germ maps, then the
-stalk formula for `g` at `f x` with scalars extended along the germ map of `f`, then the stalk
-formula for `f` at `x` applied to `g^*N`, then the stalk at `x` of the composition isomorphism for
-pullback. -/
+/-- The stalk formula is compatible with composition, on a module. -/
 theorem pullbackStalkIso_comp_app (N : Z.Modules) :
     (pullbackStalkIso (f ≫ g) x).hom.app N =
       (extendScalarsStalkComp f g x).inv.app

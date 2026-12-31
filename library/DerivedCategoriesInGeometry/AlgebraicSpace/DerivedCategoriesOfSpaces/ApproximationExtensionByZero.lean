@@ -2,17 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ApproximationExtensionByZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Approximation
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ElementaryDistinguishedSquareCover
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardOfSupportedPerfect
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedEtalePullback
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleModuleShriekSupport
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedOnComplementClauses
-public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -27,31 +25,12 @@ Let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished square of algebraic 
   for `(j^{-1}T, E|_V, m)` and `Hⁱ(E)` is supported on `T` for `i ≥ m`, then approximation holds
   for `(T, E, m)`.
 
-## The proofs
-
-*Stacks 08HK.*  Perfectness is local along the square
-(`AlgebraicGeometry.Space.isPerfect_of_isPerfect_edsRestrict`).  The extension by zero `j_!E` of
-a perfect `E` supported on `j^{-1}T₀` is supported on `T₀`, so it restricts to zero on `U`; and
-its restriction to `V` is `E` by clause (2)(a) of Stacks 08GG.  So `j_!E` is perfect, and
-`Rj_*E ≅ j_!E` by clause (2)(c) of Stacks 08GG.
-
-*Stacks 08HL.*  For an approximation `α : P ⟶ E|_V` of the restricted triple, the approximation of
-`(T, E, m)` is `j_!P ⟶ j_!(E|_V) ⟶ E`, the image of `α` under `j_!` followed by the counit.  This
-is the source's `Rj_*P = j_!P ⟶ j_!(E|_V) ⟶ E`, the first identification being Stacks 08GG part
-(2) clause (c).  `j_!P` is perfect as in Stacks 08HK and supported on `T` by Equation 08GU.  Since
-`j_!` is exact it commutes with cohomology sheaves, so `j_!α` is an isomorphism on `Hⁱ` for
-`i > m` and a surjection on `Hᵐ`.  The counit is an isomorphism on `Hⁱ` for `i ≥ m`
-(`AlgebraicGeometry.Space.isIso_homology_counit_of_supportedFrom`): it is natural, the truncation
-`E ⟶ τ_{≥m}E` is an isomorphism on `Hⁱ` for `i ≥ m`, `τ_{≥m}E` is supported on `T₀` by the
-support hypothesis, and on objects supported on `T₀` the counit is an isomorphism by clause
-(1)(b) of Stacks 08GG.
-
 ## Implementation notes
 
-`T` is an arbitrary subset of `|X| \ |U|`, as in `AlgebraicGeometry.Space.ApproximationHolds`;
-closedness of `T` is part of the source's notion of a triple and is used nowhere in this lemma.
-The restricted triple is `(j^{-1}T, E|_V, m)` with `E|_V` the image of `E` under
-`AlgebraicGeometry.Space.quasicoherentDerivedEtalePullback`, Stacks 08F4 for an étale morphism.
+`T` is an arbitrary subset of `|X| \ |U|`, as in `AlgebraicGeometry.Space.ApproximationHolds`; in
+the source `T` is closed. The restricted triple is `(j^{-1}T, E|_V, m)` with `E|_V` the image of `E`
+under `AlgebraicGeometry.Space.quasicoherentDerivedEtalePullback`, Stacks 08F4 for an étale
+morphism.
 
 ## References
 
@@ -81,9 +60,7 @@ variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
   {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
-/-- **The extension by zero of a perfect object supported on `j^{-1}T₀` is perfect.**  It
-restricts to zero on the open subspace, being supported on `T₀`, and to the given object on the
-étale space, by clause (2)(a) of Stacks 08GG; perfectness is local along the square. -/
+/-- **The extension by zero of a perfect object supported on `j^{-1}T₀` is perfect.** -/
 theorem isPerfect_lowerShriek_of_cohomologySupportedOn
     (P : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
     (hP : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2).IsPerfect P)
@@ -110,7 +87,7 @@ theorem exists_truncGE {C : Type*} [Category C] [Abelian C] [HasDerivedCategory 
   let K := DerivedCategory.Q.objPreimage E
   let e : DerivedCategory.Q.obj K ≅ E := DerivedCategory.Q.objObjPreimageIso E
   refine ⟨DerivedCategory.Q.obj (K.truncGE m), e.inv ≫ DerivedCategory.Q.map (K.πTruncGE m),
-    fun i hi => ?_, fun i hi => ?_⟩
+    fun i hi ↦ ?_, fun i hi ↦ ?_⟩
   · have h1 : IsIso ((DerivedCategory.homologyFunctor C i).map
         (DerivedCategory.Q.map (K.πTruncGE m))) := by
       rw [← Functor.comp_map, NatIso.isIso_map_iff (DerivedCategory.homologyFunctorFactors C i)]
@@ -140,15 +117,15 @@ theorem isIso_homology_counit_of_supportedFrom (E : DerivedCategory (Modules.{u,
   let sh := etaleModuleLowerShriek B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)
   let r := etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq)
-  let H := fun k : ℤ => DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.1 W.2) k
+  let H := fun k : ℤ ↦ DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.1 W.2) k
   obtain ⟨τ, π, hπ, hτ⟩ := exists_truncGE E m
   have hτs : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) τ := by
     intro k
     rcases lt_or_ge k m with hk | hk
     · have h0 := (supportOfSheaf_eq_empty_iff_isZero B S hS W _).2 (hτ k hk)
-      exact fun x hx => absurd (h0.le hx) (Set.notMem_empty x)
+      exact fun x hx ↦ absurd (h0.le hx) (Set.notMem_empty x)
     · have := hπ k hk
-      exact fun x hx => hsupp k hk
+      exact fun x hx ↦ hsupp k hk
         ((supportOfSheaf_eq_of_iso B S hS W (asIso ((H k).map π))).ge hx)
   have hcτ : IsIso (adj.mapDerivedCategory.counit.app τ) :=
     isIso_counit_derivedRestrict_of_cohomologySupportedOn B S hS hsq adj.mapDerivedCategory τ hτs
@@ -171,10 +148,7 @@ Stacks 08HI.  If
 1. approximation holds for `(j^{-1}T, E|_V, m)`, and
 2. the sheaves `Hⁱ(E)` for `i ≥ m` are supported on `T`,
 
-then approximation holds for `(T, E, m)`.
-
-The approximation produced is `j_!P ⟶ j_!(E|_V) ⟶ E` for an approximation `P ⟶ E|_V` of the
-restricted triple; `j_!P = Rj_*P` by Stacks 08GG part (2) clause (c). -/
+then approximation holds for `(T, E, m)`. -/
 @[stacks 08HL "for an elementary distinguished square (U ⊆ X, j : V ⟶ X), T ⊆ |X| \\ |U| and a
 triple (T, E, m): approximation for (j^{-1}T, E|_V, m) with E|_V = quasicoherentDerivedEtalePullback
 of E, together with H^i(E) supported on T for i ≥ m, gives approximation for (T, E, m); nothing
@@ -203,28 +177,22 @@ theorem approximationHolds_of_approximationHolds_edsEtale
   let c : sh.mapDerivedCategory.obj ((quasicoherentDerivedEtalePullback B S hS
       (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)).obj E).obj ⟶ E.obj :=
     adj.mapDerivedCategory.counit.app E.obj
-  have hcounit : ∀ i : ℤ, m ≤ i →
-      IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.1 W.2) i).map c) :=
-    isIso_homology_counit_of_supportedFrom B S hS hsq E.obj m
-      (fun i hi => (hsupp i hi).trans hTU)
+  have hcounit := isIso_homology_counit_of_supportedFrom B S hS hsq E.obj m
+    fun i hi ↦ (hsupp i hi).trans hTU
   refine ⟨sh.mapDerivedCategory.obj P,
     isPerfect_lowerShriek_of_cohomologySupportedOn B S hS hsq P hPperf hPsupp',
     cohomologySupportedOn_mapDerivedCategory_etaleModuleLowerShriek B S hS
       (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq) P T hPsupp,
     sh.mapDerivedCategory.map α ≫ c, ?_, ?_⟩
   · intro i hi
-    have h₁ : IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.1 W.2) i).map
-        (sh.mapDerivedCategory.map α)) :=
-      sh.isIso_homologyFunctor_map_mapDerivedCategory_map α i (hαiso i hi)
-    have h₂ := hcounit i hi.le
+    have h₁ := sh.isIso_homologyFunctor_map_mapDerivedCategory_map α i (hαiso i hi)
     rw [Functor.map_comp]
-    infer_instance
+    exact IsIso.comp_isIso' h₁ (hcounit i hi.le)
   · have h₁ : Epi ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.1 W.2) m).map
         (sh.mapDerivedCategory.map α)) :=
       sh.epi_homologyFunctor_map_mapDerivedCategory_map α m hαepi
-    have h₂ := hcounit m le_rfl
     rw [Functor.map_comp]
-    exact epi_comp' h₁ (IsIso.epi_of_iso _)
+    exact epi_comp' h₁ (@IsIso.epi_of_iso _ _ _ _ _ (hcounit m le_rfl))
 
 end Square
 

@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import TriangulatedCategories.PreferredEquivalence.PreferredClass
+import TriangulatedCategories.WeakApproximability.Characterizations
 public import TriangulatedCategories.WeakApproximability.Transport
 
 /-!
@@ -55,33 +56,38 @@ theorem coprod_shiftTail_transport (G : C) (n₀ : ℤ) (Y : D) :
   constructor
   · intro h
     refine Coprod.map_obj e.inverse (fun Z hZ ↦ ?_) h
-    obtain ⟨n, hn, ⟨i⟩⟩ := hZ
-    exact .of_mem _ ⟨n, hn, ⟨e.inverse.mapIso i ≪≫ (e.inverse.commShiftIso n).app _ ≪≫
-      ((shiftFunctor C n).mapIso (e.unitIso.app G)).symm⟩⟩
+    obtain ⟨n, hn, ⟨i⟩⟩ := shiftTail_iff.mp hZ
+    exact .of_mem _ (shiftTail_iff.mpr
+      ⟨n, hn, ⟨e.inverse.mapIso i ≪≫ (e.inverse.commShiftIso n).app _ ≪≫
+        ((shiftFunctor C n).mapIso (e.unitIso.app G)).symm⟩⟩)
   · intro h
     refine (Coprod.{w} _).prop_of_iso (e.counitIso.app Y) (Coprod.map_obj e.functor
       (fun Z hZ ↦ ?_) h)
-    obtain ⟨n, hn, ⟨i⟩⟩ := hZ
-    exact .of_mem _ ⟨n, hn, ⟨e.functor.mapIso i ≪≫ (e.functor.commShiftIso n).app G⟩⟩
+    obtain ⟨n, hn, ⟨i⟩⟩ := shiftTail_iff.mp hZ
+    exact .of_mem _ (shiftTail_iff.mpr
+      ⟨n, hn, ⟨e.functor.mapIso i ≪≫ (e.functor.commShiftIso n).app G⟩⟩)
 
 omit [e.inverse.IsTriangulated] in
 /-- Neeman's equivalence of `t`-structures transports along a triangulated equivalence. -/
 theorem tStructureEquivalent_transport {t₁ t₂ : TStructure C} (h : TStructureEquivalent t₁ t₂) :
     TStructureEquivalent (transportTStructure e t₁) (transportTStructure e t₂) := by
-  obtain ⟨n, hn, h₁, h₂⟩ := h
-  exact ⟨n, hn, fun Y hY ↦ h₁ _ hY, fun Y hY ↦ h₂ _ hY⟩
+  obtain ⟨n, hn, h₁, h₂⟩ := tStructureEquivalent_iff.mp h
+  refine tStructureEquivalent_iff.mpr ⟨n, hn, fun Y hY ↦ ?_, fun Y hY ↦ ?_⟩ <;>
+    rw [transportTStructure_le] at hY ⊢
+  exacts [h₁ _ hY, h₂ _ hY]
 
 /-- **The preferred class is invariant under triangulated equivalences**, across Hom
 universes, for a fixed coproduct universe `w`. -/
 theorem inPreferredClass_transport {t : TStructure C} (h : InPreferredClass.{w} t) :
     InPreferredClass.{w} (transportTStructure e t) := by
-  obtain ⟨G, tG, hGc, hGg, htG, heq⟩ := h
-  refine ⟨e.functor.obj G, transportTStructure e tG, (isCompactAb_functor_obj_iff e G).2 hGc,
+  obtain ⟨G, tG, hGc, hGg, htG, heq⟩ := inPreferredClass_iff.mp h
+  refine inPreferredClass_iff.mpr ⟨e.functor.obj G, transportTStructure e tG,
+    (isCompactAb_functor_obj_iff e G).2 hGc,
     isZeroDetecting_functor_obj e hGg, ?_, tStructureEquivalent_transport e heq⟩
   funext Y
   apply propext
   rw [coprod_shiftTail_transport e G 0 Y]
-  exact Iff.of_eq (congrFun htG (e.inverse.obj Y))
+  rw [transportTStructure_le, htG]
 
 /-- The preferred class passes back along a triangulated equivalence `e : C ≌ D`. -/
 theorem inPreferredClass_transport_symm {t : TStructure D} (h : InPreferredClass.{w} t) :

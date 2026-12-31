@@ -2,59 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedDerivedPullbackQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAssociatedModuleEtalePullback
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleSmallModelPullbackExact
-public import Preliminaries.CohomologyOnSites.DerivedPullback.KFlatPullbackOfToposHom
-public import Preliminaries.CohomologyOnSites.KFlat.SiteEquivalenceKFlatTransport
-public import Preliminaries.SitesAndSheaves.RingedLocalization.RingedToposHomModulesCompare
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.BottomRankStratum
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackExists
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.SheafOfDifferentialsQuasicoherent
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleQuotients.Basic
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback
 public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.QuasicoherentAbelian
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RepresentedModules
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedModulePullbacksExistence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAssociatedModuleEtalePullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackExists
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfQuasiIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.RestrictionIsPullback
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.PullbackOnRingedSpaces
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackTensorOfToposHom
+public import Preliminaries.CohomologyOnSites.KFlat.SiteEquivalenceKFlatTransport
+public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
+public import Preliminaries.ModulesOnSites.FiniteLocallyFreeOfRank
+public import Preliminaries.MoreOnAlgebra.Duality.CompactGeneration
+public import Preliminaries.SitesAndSheaves.RingedLocalization.RingedToposHomModulesComparison
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleQuotients.Basic
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleExactAssociatedModule
 
 /-!
-# Derived pullback between represented algebraic spaces preserves `D_QCoh`
+# Pullback of K-flat complexes between representable algebraic spaces
 
-This is the case of a morphism of schemes in the proof of Stacks 08F4: for a morphism
-`h : h_{U'} ⟶ h_U` of algebraic spaces represented by a morphism of the big fppf site, with
-underlying morphism of schemes `r : T' ⟶ T`, degreewise pullback along `h` of a K-flat complex
-with flat terms and quasi-coherent cohomology has quasi-coherent cohomology.  It is Stacks 08DW
-part (1) for `r`, which is stated on the Zariski sites, transported to the small étale sites.
+Let `h` be the morphism of algebraic spaces represented by a morphism `r : T' ⟶ T` of schemes in the
+big fppf site.  The pullback along `h` of a K-flat complex with flat terms and quasi-coherent
+cohomology has quasi-coherent cohomology.
+
+## Main definitions
+
+* `AlgebraicGeometry.Space.derivedPullbackObjIsoOfIsKFlat`: `Lf^*P` is represented by `f^*P` for a
+  K-flat complex `P` with flat terms
+* `AlgebraicGeometry.Space.representedAssociatedModulePullbackFunctorIso`: `h^* ∘ ε^* ≅ ε^* ∘ r^*`
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isKFlat_representedAssociatedModule`: `ε^*` carries K-flat complexes
-  with flat terms on `T_Zar` to K-flat complexes with flat terms on the small étale site of
-  `h_U`, by Stacks 0G7E for `ε` and the reindexing along the equivalence of the small étale site
-  of `h_U` with that of `T`.
-* `AlgebraicGeometry.Space.derivedPullbackObjIsoOfIsKFlat`: `Lf^*` of a K-flat complex with flat
-  terms is computed degreewise, for any morphism `f` of algebraic spaces (Stacks 06YY).
-* `AlgebraicGeometry.Space.representedAssociatedModulePullbackFunctorIso`: `h^* ∘ ε^* ≅ ε^* ∘ r^*`.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_homology_pullbackModules_representedSpaceMap`:
-  the case of a morphism of schemes.
-
-## Implementation notes
-
-By Stacks 071Q the class of the complex is `ε^*ω` for `ω ∈ D_QCoh(𝒪_T)`; a K-flat representative
-`K` of `ω` gives a second K-flat representative `ε^*K`, so both compute `Lh^*`, and
-`h^*ε^*K ≅ ε^*r^*K` reduces the claim to Stacks 08DW part (1) for `r` in its K-flat form,
-`DCAG.Duality.isQuasicoherent_homology_modulePullback_of_kFlat`.
-
-The global instance `DCAG.Cohomology.SiteModules.moduleSheavesAbelian` is switched off in the
-two sections, as in
-`PropertiesOfAlgebraicSpaces/Spaces/RepresentedAssociatedModuleEtalePullback.lean`: it answers
-`Abelian` for these categories of modules at a universe join that is never the universe of the
-schemes.  For the same reason of instance search, the sheafification instances of the small étale
-site of `h_U` are supplied by hand where the reindexing is applied: the default ones found at the
-concrete universes produce a term the kernel rejects.
+* `AlgebraicGeometry.Space.isKFlat_representedAssociatedModule`: `ε^*` takes K-flat complexes with
+  flat terms to K-flat complexes with flat terms
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_homology_pullbackModules_representedSpaceMap`
 
 ## References
 
@@ -75,15 +66,11 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-
 section KFlat
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (T : BigFppfOver B S hS)
 
-/-- The small étale ringed topos of the scheme `T` underlying an object of the big fppf site,
-over the big étale site carried by the same category of schemes. -/
+/-- The small étale ringed topos of the scheme `T` underlying an object of the big fppf site. -/
 abbrev representedSchemeRingedTopos : RingedTopos.{u, u + 1, u} :=
   _root_.AlgebraicGeometry.SmallEtale.ringedTopos (associatedBigEtaleSite B)
     ((BigFppfOver.toScheme B S hS).obj T) T.left.property
@@ -118,8 +105,8 @@ instance : (representedSmallEtaleEquivalence B S hS T).functor.IsCocontinuous
   (inferInstance : (representedSmallEtaleEquivalence B S hS T).functor.IsCocontinuous
     (SmallEtale.topology B S hS (yoneda.obj T)) (representedSchemeSmallEtaleTopology B S hS T))
 
-/-- The morphism of ringed topoi `ε : (T_étale, 𝒪) ⟶ (T_Zar, 𝒪_T)` of Stacks 08H7 for the scheme
-`T` underlying an object of the big fppf site, in the two-field form of Stacks 01D3 (2). -/
+/-- The morphism `ε` of ringed topoi from the small étale site of a scheme `T` to its small Zariski
+site. -/
 abbrev representedToZariski :
     RingedToposHom
       (_root_.AlgebraicGeometry.SmallEtale.ringedTopos (associatedBigEtaleSite B)
@@ -128,9 +115,7 @@ abbrev representedToZariski :
   _root_.AlgebraicGeometry.SmallEtale.toZariskiAbstractRingedToposHom (associatedBigEtaleSite B)
     ((BigFppfOver.toScheme B S hS).obj T) T.left.property
 
-/-- The degreewise pullback of complexes along `ε` is the degreewise associated-module functor of
-Stacks 03DU (4): the two are left adjoints of the same direct image
-(`AlgebraicGeometry.SmallEtale.assocIso`). -/
+/-- The pullback of modules along `ε` is the associated-module functor. -/
 def representedToZariskiPullbackIso :
     (representedToZariski B S hS T).toModulesHom.pullbackModules ≅
       _root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
@@ -142,11 +127,8 @@ def representedToZariskiPullbackIso :
     _root_.AlgebraicGeometry.SmallEtale.assocIso (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj T) T.left.property
 
-/-- **`ε^*` carries K-flat complexes with flat terms to K-flat complexes with flat terms**, from
-the Zariski site of the scheme `T` underlying an object of the big fppf site to its small étale
-site.  This is Stacks 0G7E for the morphism of ringed topoi `ε`
-(`DCAG.Sheaves.DerivedPullback.KFlatPullbackOfToposHom.isKFlat_pullbackMapHomotopy`), read
-through the identification of the pullback along `ε` with the associated-module functor. -/
+/-- The functor `ε^*` takes K-flat complexes with flat terms on the small Zariski site of a scheme
+`T` to K-flat complexes with flat terms on its small étale site. -/
 theorem isKFlat_associatedModule_mapHomologicalComplex
     (K : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
       ((BigFppfOver.toScheme B S hS).obj T).zariskiRingedTopos.O)) ℤ)
@@ -167,17 +149,15 @@ theorem isKFlat_associatedModule_mapHomologicalComplex
         ((BigFppfOver.toScheme B S hS).obj T) T.left.property).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K :=
     HomologicalComplex.Hom.isoOfComponents
-      (fun i => (representedToZariskiPullbackIso B S hS T).app (K.X i))
-      (fun i j _ => ((representedToZariskiPullbackIso B S hS T).hom.naturality (K.d i j)).symm)
-  exact ⟨CochainComplex.KFlatBifunctor.KFlat.of_iso _ h₁.1 iso₁, fun i =>
+      (fun i ↦ (representedToZariskiPullbackIso B S hS T).app (K.X i))
+      (fun i j _ ↦ ((representedToZariskiPullbackIso B S hS T).hom.naturality (K.d i j)).symm)
+  exact ⟨CochainComplex.KFlatBifunctor.KFlat.of_iso _ h₁.1 iso₁, fun i ↦
     DCAG.SheafOfModules.FlatRetract.isFlat_of_iso _
       ((representedToZariskiPullbackIso B S hS T).app (K.X i)) (h₁.2 i)⟩
 
-/-- **The comparison of the small étale site of `yoneda.obj T` with that of its scheme carries
-K-flat complexes with flat terms to K-flat complexes with flat terms.**  This is the reindexing
-along the equivalence of the two sites
-(`DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.kFlat_reindexMod_mapHomologicalComplex`,
-`DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.isFlat_reindexMod_functor_obj`). -/
+/-- The equivalence from modules on the small étale site of a scheme `T` to those on the algebraic
+space that `T` represents takes K-flat complexes with flat terms to K-flat complexes with flat
+terms. -/
 theorem isKFlat_representedModulePushforward_mapHomologicalComplex
     (L : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
       (representedSchemeRingedTopos B S hS T).O)) ℤ)
@@ -197,16 +177,13 @@ theorem isKFlat_representedModulePushforward_mapHomologicalComplex
       (SmallEtale.topology B S hS (yoneda.obj T)) (representedSmallEtaleEquivalence B S hS T)
       (show Sheaf (representedSchemeSmallEtaleTopology B S hS T) CommRingCat.{u} from
         (representedSchemeRingedTopos B S hS T).O) L hL.1,
-    fun i => DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.isFlat_reindexMod_functor_obj
+    fun i ↦ DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.isFlat_reindexMod_functor_obj
       (SmallEtale.topology B S hS (yoneda.obj T)) (representedSmallEtaleEquivalence B S hS T)
       (show Sheaf (representedSchemeSmallEtaleTopology B S hS T) CommRingCat.{u} from
         (representedSchemeRingedTopos B S hS T).O) (L.X i) (hL.2 i)⟩
 
-/-- **`ε^*` carries K-flat complexes with flat terms on the Zariski site of the scheme `T`
-underlying an object of the big fppf site to K-flat complexes with flat terms on the small étale
-site of the algebraic space `T` represents**: the composite of
-`AlgebraicGeometry.Space.isKFlat_associatedModule_mapHomologicalComplex` and
-`AlgebraicGeometry.Space.isKFlat_representedModulePushforward_mapHomologicalComplex`. -/
+/-- The functor `ε^*` takes K-flat complexes with flat terms on the small Zariski site of a scheme
+`T` to K-flat complexes with flat terms on the algebraic space that `T` represents. -/
 theorem isKFlat_representedAssociatedModule
     (K : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
       ((BigFppfOver.toScheme B S hS).obj T).zariskiRingedTopos.O)) ℤ)
@@ -225,8 +202,7 @@ theorem isKFlat_representedAssociatedModule
 
 end KFlat
 
-/-- Equal functors induce the same functor on complexes, whatever the zero-morphism instances
-used to form it, so a property of `F(K)` holds for `G(K)` when `F = G`. -/
+/-- Equal functors `F` and `G` give the same complexes `F(K)` and `G(K)`. -/
 theorem mapHomologicalComplex_obj_congr {C₁ C₂ : Type*} [Category C₁] [Category C₂]
     [Abelian C₁] [Abelian C₂] {F G : C₁ ⥤ C₂} [F.PreservesZeroMorphisms]
     [G.PreservesZeroMorphisms] (h : F = G) (K : CochainComplex C₁ ℤ)
@@ -238,21 +214,17 @@ theorem mapHomologicalComplex_obj_congr {C₁ C₂ : Type*} [Category C₁] [Cat
 
 section Derived
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- Pullback of modules along a morphism of algebraic spaces, in the spelling of the morphism of
-small étale ringed topoi, is additive (`AlgebraicGeometry.RingedToposHom.pullbackModules_additive`,
-restated at this spelling for instance search). -/
+/-- The pullback of modules along the morphism of small étale ringed topoi of a morphism of
+algebraic spaces is additive. -/
 instance pullbackModules_smallEtaleRingedToposHom_additive {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) : (smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules.Additive :=
   RingedToposHom.pullbackModules_additive (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
 
-/-- Pullback of modules along a morphism of algebraic spaces, in the spelling of the morphism of
-small étale ringed topoi that the derived pullback is built from, is the pullback of modules of
-Stacks 03LU. -/
+/-- The pullback of modules along the morphism of small étale ringed topoi of `f` is
+`AlgebraicGeometry.Space.modulePullback`. -/
 theorem pullbackModules_eq_modulePullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     ((smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules :
       Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2) =
@@ -262,8 +234,9 @@ theorem pullbackModules_eq_modulePullback {X Y : AlgebraicSpaces B S hS} (f : X 
   unfold modulePullback smallEtaleRingedToposModulesHom
   congr 1
 
-/-- Quasi-coherence of the cohomology of a degreewise pullback does not depend on which of the two
-spellings of the pullback of modules is used. -/
+/-- The pullback of a complex along the morphism of small étale ringed topoi of `f` has
+quasi-coherent cohomology if and only if its pullback by `AlgebraicGeometry.Space.modulePullback`
+has. -/
 theorem isQuasicoherentOnSite_homology_pullbackModules_iff {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (C : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS Y).O)) ℤ) (i : ℤ) :
@@ -277,11 +250,10 @@ theorem isQuasicoherentOnSite_homology_pullbackModules_iff {X Y : AlgebraicSpace
     (@Functor.preservesZeroMorphisms_of_additive _ _ _ _ _ _ (modulePullback B S hS f)
       (modulePullback_additive f))
     (pullbackModules_eq_modulePullback B S hS f) C
-    (fun M => SheafOfModules.IsQuasicoherentOnSite (M.homology i))
+    (fun M ↦ SheafOfModules.IsQuasicoherentOnSite (M.homology i))
 
-/-- **`Lf^*` of a K-flat complex with flat terms is computed degreewise**, for an arbitrary
-morphism `f : X ⟶ Y` of algebraic spaces: this is the computation clause of Stacks 06YY for the
-morphism of small étale ringed topoi of `f`, at the resolving class of Stacks 06YS. -/
+/-- For a morphism `f` of algebraic spaces and a K-flat complex `P` with flat terms, `Lf^*P` is
+represented by `f^*P`. -/
 def derivedPullbackObjIsoOfIsKFlat {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (P : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS Y).O)) ℤ)
@@ -295,7 +267,7 @@ def derivedPullbackObjIsoOfIsKFlat {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
   have hres : DCAG.Cohomology.DerivedPullbackOfToposHom.HasResolutions
       (Y := smallEtaleRingedTopos B S hS Y)
       (DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
-        (Y := smallEtaleRingedTopos B S hS Y)) := fun N => by
+        (Y := smallEtaleRingedTopos B S hS Y)) := fun N ↦ by
     obtain ⟨K, hK, t, ht⟩ :=
       DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.hasResolutions_isKFlat
         (Y := smallEtaleRingedTopos B S hS Y) N
@@ -315,28 +287,23 @@ def derivedPullbackObjIsoOfIsKFlat {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
 variable {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 
-/-- Pullback of modules along a morphism of represented algebraic spaces preserves zero
-morphisms, being additive; restated at the represented spelling for instance search. -/
+/-- The pullback of modules along the morphism of small étale ringed topoi of a morphism of
+representable algebraic spaces preserves zero morphisms. -/
 instance pullbackModules_representedSpaceMap_preservesZeroMorphisms :
     (smallEtaleRingedToposHom B S hS
       (representedSpaceMap B S hS g)).toModulesHom.pullbackModules.PreservesZeroMorphisms :=
   have := pullbackModules_smallEtaleRingedToposHom_additive B S hS (representedSpaceMap B S hS g)
   Functor.preservesZeroMorphisms_of_additive _
 
-/-- The inverse image of modules along a morphism of represented algebraic spaces preserves zero
-morphisms, being additive; restated at the represented spelling for instance search. -/
+/-- The pullback of modules along a morphism of representable algebraic spaces preserves zero
+morphisms. -/
 instance modulePullback_representedSpaceMap_preservesZeroMorphisms :
     (modulePullback B S hS (representedSpaceMap B S hS g)).PreservesZeroMorphisms :=
   have := modulePullback_additive (representedSpaceMap B S hS g)
   Functor.preservesZeroMorphisms_of_additive _
 
-/-- **`ε^*` commutes with pullback along a morphism of represented algebraic spaces**, on
-modules: for `g : U' ⟶ U` in the big fppf site with underlying morphism of schemes `r`,
-`h^*(ε^*𝓕) ≅ ε^*(r^*𝓕)` naturally in the `𝒪_T`-module `𝓕`, where `h` is the morphism of
-represented algebraic spaces.  It is the comparison of the small étale site of `h_U` with that of
-its scheme (`AlgebraicGeometry.Space.representedModuleEquivalencePullbackSquare`) followed by
-Stacks 03LC (1) for the small étale sites of the two schemes
-(`AlgebraicGeometry.SmallEtale.associatedModuleBaseChangeIso`). -/
+/-- For a morphism `r : T' ⟶ T` of schemes in the big fppf site and the morphism `h` of algebraic
+spaces that it represents, `h^*(ε^*𝓕) ≅ ε^*(r^*𝓕)`, naturally in the `𝒪_T`-module `𝓕`. -/
 def representedAssociatedModulePullbackFunctorIso :
     representedAssociatedModule B S hS T (isAlgebraicSpace_yoneda B S hS T) ⋙
         modulePullback B S hS (representedSpaceMap B S hS g) ≅
@@ -349,9 +316,7 @@ def representedAssociatedModulePullbackFunctorIso :
       (associatedBigEtaleSite B) g.left).symm _ ≪≫
     Functor.associator _ _ _
 
-/-- `ε^*` commutes with pullback along a morphism of represented algebraic spaces, degreewise on
-complexes: the module square
-`AlgebraicGeometry.Space.representedAssociatedModulePullbackFunctorIso` applied to each term. -/
+/-- The isomorphism `h^*(ε^*K) ≅ ε^*(r^*K)` for a complex `K` of `𝒪_T`-modules. -/
 def representedAssociatedModulePullbackComplexIso
     (K : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
       ((BigFppfOver.toScheme B S hS).obj T).zariskiRingedTopos.O)) ℤ) :
@@ -365,22 +330,96 @@ def representedAssociatedModulePullbackComplexIso
         (((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map g)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K) :=
   let sq := representedAssociatedModulePullbackFunctorIso B S hS g
-  HomologicalComplex.Hom.isoOfComponents (fun i => sq.app (K.X i))
-    (fun i j _ => (sq.hom.naturality (K.d i j)).symm)
+  HomologicalComplex.Hom.isoOfComponents (fun i ↦ sq.app (K.X i))
+    (fun i j _ ↦ (sq.hom.naturality (K.d i j)).symm)
 
-/-- **Stacks 08DW part (1) for a morphism of represented algebraic spaces, on K-flat complexes.**
-Let `h : h_{U'} ⟶ h_U` be the morphism of algebraic spaces represented by a morphism `g` of the big
-fppf site and let `P` be a K-flat complex with flat terms of `𝒪_{h_U}`-modules all of whose
-cohomology sheaves are quasi-coherent.  Then every cohomology sheaf of the degreewise pullback
-`h^*P` is quasi-coherent.
+omit g in
+/-- A complex with quasi-coherent cohomology on the algebraic space that `T` represents is
+isomorphic in the derived category to `ε^*K` for a K-flat complex `K` of flat `𝒪_T`-modules with
+quasi-coherent cohomology. -/
+private theorem exists_kFlat_iso_representedAssociatedModule
+    (P : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedTopos B S hS ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩).O)) ℤ)
+    (hPq : ∀ j : ℤ, (P.homology j).IsQuasicoherentOnSite) :
+    ∃ K : CochainComplex ((BigFppfOver.toScheme B S hS).obj T).Modules ℤ,
+      DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
+        (Y := ((BigFppfOver.toScheme B S hS).obj T).zariskiRingedTopos)
+        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K) ∧
+      (∀ j : ℤ, (K.homology j).IsQuasicoherent) ∧
+      Nonempty (DerivedCategory.Q.obj P ≅ DerivedCategory.Q.obj
+        (((representedAssociatedModule B S hS T
+          (isAlgebraicSpace_yoneda B S hS T)).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj K)) := by
+  have hE : DerivedCategoryB.derivedCategoryB
+      (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (yoneda.obj T)
+          (isAlgebraicSpace_yoneda B S hS T)).O))) (DerivedCategory.Q.obj P) := fun n ↦
+    SheafOfModules.IsQuasicoherentOnSite.of_iso
+      ((DerivedCategory.homologyFunctorFactors _ n).app P).symm (hPq n)
+  obtain ⟨ω, hω, ⟨e⟩⟩ := exists_representedDerivedAssociatedModule_iso B S hS T _ hE
+  obtain ⟨K, k, hK, hKf, hk, -⟩ := DCAG.Cohomology.KFlatDerivedPullback.exists_kFlatResolution
+    ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace (DerivedCategory.Q.objPreimage ω)
+  have := hk
+  let eK : DerivedCategory.Q.obj K ≅ ω :=
+    asIso (DerivedCategory.Q.map k) ≪≫ DerivedCategory.Q.objObjPreimageIso ω
+  exact ⟨K, ⟨hK, hKf⟩, fun j ↦ (SheafOfModules.isQuasicoherent _).prop_of_iso
+      (((DerivedCategory.homologyFunctor _ j).mapIso eK).symm ≪≫
+        (DerivedCategory.homologyFunctorFactors _ j).app K) (hω j),
+    ⟨e.symm ≪≫ (representedDerivedAssociatedModule B S hS T).mapIso eK.symm ≪≫
+      (representedAssociatedModule B S hS T
+        (isAlgebraicSpace_yoneda B S hS T)).mapDerivedCategoryFactors.app K⟩⟩
 
-By Stacks 071Q the class of `P` is `ε^*ω` for `ω` in `D_QCoh` of the scheme `T` underlying `U`
-(`AlgebraicGeometry.Space.exists_representedDerivedAssociatedModule_iso`); represent `ω` by a
-K-flat complex `K` (Stacks 06YF).  Then `ε^*K` is again K-flat with flat terms, so both `h^*P` and
-`h^*(ε^*K)` compute `Lh^*` of the same object, and `h^*(ε^*K) ≅ ε^*(r^*K)` degreewise.  The
-cohomology of `r^*K` is quasi-coherent by Stacks 08DW part (1) for the morphism of schemes `r`
-(`DCAG.Duality.isQuasicoherent_homology_modulePullback_of_kFlat`), and `ε^*` is exact and
-preserves quasi-coherence. -/
+/-- For a morphism `g : T' ⟶ T` of schemes in the big fppf site and a K-flat complex `K` of flat
+`𝒪_T`-modules with quasi-coherent cohomology, `g^*K` has quasi-coherent cohomology. -/
+private theorem isQuasicoherent_homology_pullback_of_isKFlat
+    (K : CochainComplex ((BigFppfOver.toScheme B S hS).obj T).Modules ℤ)
+    (hK : DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
+      (Y := ((BigFppfOver.toScheme B S hS).obj T).zariskiRingedTopos)
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K))
+    (hKq : ∀ j : ℤ, (K.homology j).IsQuasicoherent) (j : ℤ) :
+    ((((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map g)).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj K).homology j).IsQuasicoherent := by
+  let e : ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map g)).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj K ≅ ((RingedSpaceModuleAdjunction.modulePullback
+      ((BigFppfOver.toScheme B S hS).map g).toLRSHom.toShHom).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj K :=
+    HomologicalComplex.Hom.isoOfComponents
+      (fun i ↦ (DCAG.ProjectiveBundleQuotients.pullbackIso
+        ((BigFppfOver.toScheme B S hS).map g)).app (K.X i))
+      (fun i j _ ↦ ((DCAG.ProjectiveBundleQuotients.pullbackIso
+        ((BigFppfOver.toScheme B S hS).map g)).hom.naturality (K.d i j)).symm)
+  exact (SheafOfModules.isQuasicoherent _).prop_of_iso
+    ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) j).mapIso e).symm
+    (DCAG.Duality.isQuasicoherent_homology_modulePullback_of_kFlat
+      ((BigFppfOver.toScheme B S hS).map g) K hK.1 hKq j)
+
+/-- Let `h` be the morphism of algebraic spaces represented by `g : T' ⟶ T`.  For a K-flat complex
+`K` of flat `𝒪_T`-modules with quasi-coherent cohomology, `h^*(ε^*K)` has quasi-coherent cohomology.
+-/
+private theorem isQuasicoherentOnSite_homology_pullbackModules_representedAssociatedModule
+    (K : CochainComplex ((BigFppfOver.toScheme B S hS).obj T).Modules ℤ)
+    (hK : DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
+      (Y := ((BigFppfOver.toScheme B S hS).obj T).zariskiRingedTopos)
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K))
+    (hKq : ∀ j : ℤ, (K.homology j).IsQuasicoherent) (i : ℤ) :
+    ((((smallEtaleRingedToposHom B S hS
+        (representedSpaceMap B S hS g)).toModulesHom.pullbackModules.mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj (((representedAssociatedModule B S hS T
+        (isAlgebraicSpace_yoneda B S hS T)).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj K)).homology i).IsQuasicoherentOnSite := by
+  refine (isQuasicoherentOnSite_homology_pullbackModules_iff B S hS
+    (representedSpaceMap B S hS g) _ i).2 (SheafOfModules.IsQuasicoherentOnSite.of_iso
+      ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) i).mapIso
+        (representedAssociatedModulePullbackComplexIso B S hS g K)).symm ?_)
+  exact SheafOfModules.IsQuasicoherentOnSite.of_iso
+    (((representedAssociatedModule B S hS T'
+      (isAlgebraicSpace_yoneda B S hS T')).mapHomologicalComplexHomologyIso
+        (ComplexShape.up ℤ) i).app _).symm
+    (isQuasicoherentOnSite_representedAssociatedModule B S hS T' _ _
+      (isQuasicoherent_homology_pullback_of_isKFlat B S hS g K hK hKq i))
+
+/-- Let `h` be a morphism of representable algebraic spaces.  If `P` is a K-flat complex with flat
+terms and quasi-coherent cohomology, then `h^*P` has quasi-coherent cohomology. -/
 theorem isQuasicoherentOnSite_homology_pullbackModules_representedSpaceMap
     (P : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩).O)) ℤ)
@@ -391,72 +430,19 @@ theorem isQuasicoherentOnSite_homology_pullbackModules_representedSpaceMap
     ((((smallEtaleRingedToposHom B S hS
         (representedSpaceMap B S hS g)).toModulesHom.pullbackModules.mapHomologicalComplex
       (ComplexShape.up ℤ)).obj P).homology i).IsQuasicoherentOnSite := by
-  have hE : DerivedCategoryB.derivedCategoryB
-      (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (yoneda.obj T)
-          (isAlgebraicSpace_yoneda B S hS T)).O))) (DerivedCategory.Q.obj P) := fun n =>
-    SheafOfModules.IsQuasicoherentOnSite.of_iso
-      ((DerivedCategory.homologyFunctorFactors _ n).app P).symm (hPq n)
-  obtain ⟨ω, hω, ⟨e⟩⟩ := exists_representedDerivedAssociatedModule_iso B S hS T _ hE
-  obtain ⟨K, k, hK, hKf, hk, -⟩ := DCAG.Cohomology.KFlatDerivedPullback.exists_kFlatResolution
-    ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace (DerivedCategory.Q.objPreimage ω)
-  have := hk
-  let eK : DerivedCategory.Q.obj K ≅ ω :=
-    asIso (DerivedCategory.Q.map k) ≪≫ DerivedCategory.Q.objObjPreimageIso ω
-  have hKq : ∀ j : ℤ, (K.homology j).IsQuasicoherent := fun j =>
-    (SheafOfModules.isQuasicoherent _).prop_of_iso
-      (((DerivedCategory.homologyFunctor _ j).mapIso eK).symm ≪≫
-        (DerivedCategory.homologyFunctorFactors _ j).app K) (hω j)
-  let M := ((representedAssociatedModule B S hS T
-      (isAlgebraicSpace_yoneda B S hS T)).mapHomologicalComplex (ComplexShape.up ℤ)).obj K
-  let eM : DerivedCategory.Q.obj P ≅ DerivedCategory.Q.obj M :=
-    e.symm ≪≫ (representedDerivedAssociatedModule B S hS T).mapIso eK.symm ≪≫
-      (representedAssociatedModule B S hS T
-        (isAlgebraicSpace_yoneda B S hS T)).mapDerivedCategoryFactors.app K
-  have hM : DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat
-      (Y := smallEtaleRingedTopos B S hS ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩)
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj M) :=
-    isKFlat_representedAssociatedModule B S hS T K ⟨hK, hKf⟩
+  obtain ⟨K, hK, hKq, ⟨e⟩⟩ := exists_kFlat_iso_representedAssociatedModule B S hS P hPq
   have := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS
     (representedSpaceMap B S hS g)
-  let e₁ := (derivedPullbackObjIsoOfIsKFlat B S hS (representedSpaceMap B S hS g) P hP).symm ≪≫
-    (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).mapIso eM ≪≫
-    derivedPullbackObjIsoOfIsKFlat B S hS (representedSpaceMap B S hS g) M hM
-  let G := ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map g)).mapHomologicalComplex
-    (ComplexShape.up ℤ)).obj K
-  let e₂ := representedAssociatedModulePullbackComplexIso B S hS g K
-  let e₃ : G ≅ (((RingedSpaceModuleAdjunction.modulePullback
-      ((BigFppfOver.toScheme B S hS).map g).toLRSHom.toShHom)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj K :=
-    HomologicalComplex.Hom.isoOfComponents
-      (fun i => (DCAG.ProjectiveBundleQuotients.pullbackIso
-        ((BigFppfOver.toScheme B S hS).map g)).app (K.X i))
-      (fun i j _ => ((DCAG.ProjectiveBundleQuotients.pullbackIso
-        ((BigFppfOver.toScheme B S hS).map g)).hom.naturality (K.d i j)).symm)
-  have hG : ∀ j : ℤ, (G.homology j).IsQuasicoherent := fun j =>
-    (SheafOfModules.isQuasicoherent _).prop_of_iso
-      ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) j).mapIso e₃).symm
-      (DCAG.Duality.isQuasicoherent_homology_modulePullback_of_kFlat
-        ((BigFppfOver.toScheme B S hS).map g) K hK hKq j)
-  have hεG : (((representedAssociatedModule B S hS T'
-      (isAlgebraicSpace_yoneda B S hS T')).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        G |>.homology i).IsQuasicoherentOnSite :=
-    SheafOfModules.IsQuasicoherentOnSite.of_iso
-      (((representedAssociatedModule B S hS T'
-        (isAlgebraicSpace_yoneda B S hS T')).mapHomologicalComplexHomologyIso
-          (ComplexShape.up ℤ) i).app G).symm
-      (isQuasicoherentOnSite_representedAssociatedModule B S hS T' _ _ (hG i))
-  have hfin' := SheafOfModules.IsQuasicoherentOnSite.of_iso
-    ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) i).mapIso e₂).symm hεG
-  have hfin := (isQuasicoherentOnSite_homology_pullbackModules_iff B S hS
-    (representedSpaceMap B S hS g) M i).2 hfin'
+  let e' := (derivedPullbackObjIsoOfIsKFlat B S hS (representedSpaceMap B S hS g) P hP).symm ≪≫
+    (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).mapIso e ≪≫
+    derivedPullbackObjIsoOfIsKFlat B S hS (representedSpaceMap B S hS g) _
+      (isKFlat_representedAssociatedModule B S hS T K hK)
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
     (((DerivedCategory.homologyFunctorFactors _ i).app _).symm ≪≫
-      (DerivedCategory.homologyFunctor _ i).mapIso e₁.symm ≪≫
-        (DerivedCategory.homologyFunctorFactors _ i).app _) hfin
+      (DerivedCategory.homologyFunctor _ i).mapIso e'.symm ≪≫
+        (DerivedCategory.homologyFunctorFactors _ i).app _)
+    (isQuasicoherentOnSite_homology_pullbackModules_representedAssociatedModule B S hS g K hK hKq i)
 
 end Derived
 
 end AlgebraicGeometry.Space
-
-end

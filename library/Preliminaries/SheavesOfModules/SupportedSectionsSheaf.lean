@@ -2,55 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/SupportedSectionsSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Submodule
-public import Mathlib.CategoryTheory.Sites.Subsheaf
-public import Preliminaries.SheavesOfModules.Support
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.SupportSection
 
 /-!
-# The sheaf of modules of sections supported on a subset
-
-Let `F` be a sheaf of modules on a ringed space `X` and let `Z ⊆ X` be a subset. The sections
-of `F` over an open `U` whose support is contained in `Z ∩ U` form a submodule, and these
-submodules form a sheaf of modules, a subsheaf of `F`. It is supported on `Z`, and it is the
-largest such subsheaf: every morphism into `F` out of a sheaf of modules supported on `Z`
-factors through it. No closedness assumption on `Z` is needed.
-
-Stacks 01AT already builds the corresponding subsheaf of *abelian* groups,
-`AlgebraicGeometry.SheafOfModules.supportedSectionsSheaf`. What is added here is the module
-structure: supported sections are stable under multiplication by sections of the structure
-sheaf, because the support of `a • s` is contained in the support of `s`, so the abelian
-subsheaf is in fact a subsheaf of modules.
+# Germs of sections that vanish
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSpace.ModuleSheaf.sectionGerm_eq_zero_iff`: a germ of a section
-  vanishes exactly when the section already vanishes on a neighbourhood of the point.
-
-## Implementation notes
-
-The specification of the construction is carried by the bundled inclusion rather than by a
-separate normal form: the inclusion is injective on sections and its range on every open set
-is identified with the intended subset of `F(U)`, which pins the subsheaf down up to unique
-isomorphism. It is returned together with the sheaf so that this identification is available
-to any construction built on top of it.
-
-Section support is read through the ringed-space presentation
-`AlgebraicGeometry.RingedSpace.ModuleSheaf` of a sheaf of modules, which is where the
-section-support API of Stacks 01AT/01AU lives; the repackaging is Stacks 01AT's
-`AlgebraicGeometry.SheafOfModules.moduleSheafOfModules`. Because `ModuleSheaf` is indexed by a
-ringed space whose carrier, structure sheaf and module sections all live in one universe, all
-universes here are identified as well.
+* `AlgebraicGeometry.RingedSpace.ModuleSheaf.sectionGerm_eq_zero_iff`: a germ of a section is zero
+  if and only if the section vanishes on a neighbourhood of the point.
 
 ## References
 
-* [Stacks Project, Definition 17.5.1 (Tag 0G6N)](https://stacks.math.columbia.edu/tag/0G6N)
-* [Stacks Project, Definition 17.5.1 (Tag 01AT)](https://stacks.math.columbia.edu/tag/01AT)
+* [Stacks Project, Tag 01AT](https://stacks.math.columbia.edu/tag/01AT)
 -/
 
 @[expose] public section
@@ -61,8 +30,8 @@ universe u
 
 namespace AlgebraicGeometry.RingedSpace.ModuleSheaf
 
-/-- A germ of a section vanishes exactly when the section vanishes on some neighbourhood of
-the point. -/
+/-- The germ of a section at `x` is zero if and only if the section vanishes on a neighbourhood of
+`x`. -/
 theorem sectionGerm_eq_zero_iff {X : RingedSpace} (F : ModuleSheaf X)
     (U : Opens X.carrier) (x : X.carrier) (hx : x ∈ U) (s : F.toPresheaf.obj (op U)) :
     F.sectionGerm U x hx s = 0 ↔

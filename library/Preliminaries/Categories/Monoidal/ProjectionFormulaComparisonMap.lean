@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/ProjectionFormulaComparisonMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -16,38 +17,27 @@ public import Preliminaries.Categories.Adjunction.ProjectionFormulaMap
 public import Preliminaries.Categories.Monoidal.Rigid
 
 /-!
-# The comparison map of a projection formula
+# The comparison map of the projection formula
 
-Declarations built on
-`Preliminaries.Categories.Monoidal.ProjectionFormulaDualizable`.
+Let `F : C ⥤ D` be a strong monoidal functor with a right adjoint `G`. The projection map
+`K ⊗ G M ⟶ G (F K ⊗ M)` is the transpose of `F (K ⊗ G M) ⟶ F K ⊗ F G M ⟶ F K ⊗ M`. If the projection
+maps are isomorphisms and `G` has a right adjoint `a`, then the comparison map
+`F K ⊗ a L ⟶ a (K ⊗ L)` is the transpose of the inverse of the projection map followed by the
+counit. It is an isomorphism if `K` has a dual.
+
+## Main definitions
+
+* `CategoryTheory.Adjunction.projectionMap`, `CategoryTheory.Adjunction.projectionTwoSquare`: the
+  projection map
+* `CategoryTheory.Adjunction.comparisonMap`, `CategoryTheory.Adjunction.comparisonTwoSquare`: the
+  comparison map
 
 ## Main results
 
-* `map_projectionMap_comp_counit`
-* `projectionMap_whiskerRight`
-* `whiskerLeft_projectionMap`
-* `projectionMap_unit`
-* `projectionMap_assoc`
-* `comparisonMap`
-* `projectionTwoSquare`
-* `projectionTwoSquare_natTrans_app`
-* `instance (K : C) : IsIso (adj.projectionTwoSquare K).natTrans := by
-  have : ∀ M, IsIso ((adj.projectionTwoSquare K).natTrans.app M) := fun M =>
-    inferInstanceAs (IsIso (adj.projectionMap K M))
-  exact NatIso.isIso_of_isIso_app _`
-* `projectionInvTwoSquare`
-* `projectionInvTwoSquare_natTrans_app`
-* `comparisonTwoSquare`
-* `comparisonTwoSquare_natTrans_app`
-* `adjunctionTensorMap_eq_projectionMap`
-* `isIso_projectionMap_iff`
-* `homEquiv_inv_adjunctionTensorMap_eq_comparisonMap`
-* `tensorLeftAdjunction_counit_app`
-* `whiskerLeft_projectionMap_comp_projectionMap_comp_counit`
-* `mateEquiv_projectionTwoSquare`
-* `isIso_comparisonTwoSquare_of_exactPairing`
-* `isIso_comparisonMap_of_exactPairing`
--/
+* `CategoryTheory.Adjunction.adjunctionTensorMap_eq_projectionMap`: the projection map of bifunctors
+  that are isomorphic to the tensor products
+* `CategoryTheory.Adjunction.isIso_comparisonMap_of_exactPairing`: the comparison map of an object
+  with a dual is an isomorphism -/
 
 @[expose] public noncomputable section
 
@@ -64,8 +54,8 @@ section Oplax
 
 variable [F.OplaxMonoidal]
 
-/-- **The projection map** `K ⊗ G M ⟶ G (F K ⊗ M)`: the adjoint transpose of the oplax
-structure `F (K ⊗ G M) ⟶ F K ⊗ F G M` followed by `F K` tensored with the counit. -/
+/-- The projection map `K ⊗ G M ⟶ G (F K ⊗ M)`: the transpose of
+`F (K ⊗ G M) ⟶ F K ⊗ F G M ⟶ F K ⊗ M`. -/
 def projectionMap (K : C) (M : D) : K ⊗ G.obj M ⟶ G.obj (F.obj K ⊗ M) :=
   adj.homEquiv _ _ (δ F K (G.obj M) ≫ F.obj K ◁ adj.counit.app M)
 
@@ -131,8 +121,8 @@ section Comparison
 variable [F.OplaxMonoidal] [∀ (K : C) (M : D), IsIso (adj.projectionMap K M)]
   {a : C ⥤ D} (adj₂ : G ⊣ a)
 
-/-- **The comparison map** `F K ⊗ a L ⟶ a (K ⊗ L)`: the adjoint transpose of the inverse
-projection map followed by `K` tensored with the counit of `G ⊣ a`. -/
+/-- The comparison map `F K ⊗ a L ⟶ a (K ⊗ L)`: the transpose of the inverse of the projection map
+followed by `K` tensored with the counit of `G ⊣ a`. -/
 def comparisonMap (K L : C) : F.obj K ⊗ a.obj L ⟶ a.obj (K ⊗ L) :=
   adj₂.homEquiv _ _ (inv (adj.projectionMap K (a.obj L)) ≫ K ◁ adj₂.counit.app L)
 
@@ -140,8 +130,8 @@ def comparisonMap (K L : C) : F.obj K ⊗ a.obj L ⟶ a.obj (K ⊗ L) :=
 def projectionTwoSquare (K : C) :
     TwoSquare G (tensorLeft (F.obj K)) (tensorLeft K) G :=
   TwoSquare.mk _ _ _ _
-    { app := fun M => adj.projectionMap K M
-      naturality := fun _ _ g => adj.whiskerLeft_projectionMap K g }
+    { app := fun M ↦ adj.projectionMap K M
+      naturality := fun _ _ g ↦ adj.whiskerLeft_projectionMap K g }
 
 omit [∀ (K : C) (M : D), IsIso (adj.projectionMap K M)] in
 /-- The component at `M` of the 2-square `projectionTwoSquare K` is the projection map
@@ -153,7 +143,7 @@ lemma projectionTwoSquare_natTrans_app (K : C) (M : D) :
 
 /-- The natural transformation of the 2-square `projectionTwoSquare K` is an isomorphism. -/
 instance (K : C) : IsIso (adj.projectionTwoSquare K) := by
-  have : ∀ M, IsIso ((adj.projectionTwoSquare K).app M) := fun M =>
+  have : ∀ M, IsIso ((adj.projectionTwoSquare K).app M) := fun M ↦
     inferInstanceAs (IsIso (adj.projectionMap K M))
   exact NatIso.isIso_of_isIso_app _
 
@@ -194,11 +184,9 @@ variable (TC : C ⥤ C ⥤ C) (ψC : TC ≅ curriedTensor C) (TD : D ⥤ D ⥤ D
   (α : Prod.swap C C ⋙ Functor.uncurry.obj TC ⋙ F ⟶
     F.prod F ⋙ Prod.swap D D ⋙ Functor.uncurry.obj TD)
 
-/-- **The projection-formula map of a bifunctor isomorphic to the tensor product.** If the
-comparison `α : F (TC Q P) ⟶ TD (F Q) (F P)` is the oplax structure of `F` transported along
-isomorphisms `TC ≅ - ⊗ -` and `TD ≅ - ⊗ -`, the projection-formula map
-`CategoryTheory.adjunctionTensorMap` built from `TC`, `TD` and `α` is the projection map
-`Adjunction.projectionMap`, transported along the same isomorphisms. -/
+/-- Let `TC` and `TD` be bifunctors that are isomorphic to the tensor products, and let
+`α : F (TC Q P) ⟶ TD (F Q) (F P)` correspond to `δ`. Then `CategoryTheory.adjunctionTensorMap` of
+`α` corresponds to the projection map. -/
 lemma adjunctionTensorMap_eq_projectionMap
     (hα : ∀ P Q : C, α.app (P, Q) = F.map ((ψC.hom.app Q).app P) ≫ δ F Q P ≫
       (ψD.inv.app (F.obj Q)).app (F.obj P)) (E : D) (K : C) :
@@ -228,8 +216,9 @@ lemma isIso_projectionMap_iff
   rw [adj.adjunctionTensorMap_eq_projectionMap TC ψC TD ψD α hα, isIso_comp_left_iff,
     isIso_comp_right_iff]
 
-/-- **The comparison map of `TC`, `TD`, `α` is the comparison map**, transported along the
-isomorphisms `TC ≅ - ⊗ -` and `TD ≅ - ⊗ -`. -/
+/-- Let `TC` and `TD` be bifunctors that are isomorphic to the tensor products, and let
+`α : F (TC Q P) ⟶ TD (F Q) (F P)` correspond to `δ`. Then the comparison map of `α` corresponds to
+`comparisonMap`. -/
 lemma homEquiv_inv_adjunctionTensorMap_eq_comparisonMap
     (hα : ∀ P Q : C, α.app (P, Q) = F.map ((ψC.hom.app Q).app P) ≫ δ F Q P ≫
       (ψD.inv.app (F.obj Q)).app (F.obj P))
@@ -307,10 +296,8 @@ lemma mateEquiv_projectionTwoSquare (K K' : C) [ExactPairing K K'] :
     ← adj.whiskerLeft_projectionMap_comp_projectionMap_comp_counit K K' M]
   simp
 
-/-- **The comparison map is invertible at an object with a left dual.** For a strong monoidal
-`F` with right adjoint `G`, invertible projection maps, and a right adjoint `a` of `G`, the
-comparison map `F K ⊗ a L ⟶ a (K ⊗ L)` is invertible whenever `K` is part of an exact pairing
-`(K, K')`: it is the conjugate of the projection map for `K'`. -/
+/-- If the projection maps are isomorphisms and `K` and `K'` form an exact pairing, then the natural
+transformation `F K ⊗ a L ⟶ a (K ⊗ L)` is an isomorphism. -/
 theorem isIso_comparisonTwoSquare_of_exactPairing (K K' : C) [ExactPairing K K'] :
     IsIso (adj.comparisonTwoSquare adj₂ K) := by
   let := ExactPairing.map F K K'
@@ -324,7 +311,8 @@ theorem isIso_comparisonTwoSquare_of_exactPairing (K K' : C) [ExactPairing K K']
   rw [comparisonTwoSquare, key]
   exact this
 
-/-- **The comparison map is invertible at an object with a left dual**, componentwise. -/
+/-- If the projection maps are isomorphisms and `K` and `K'` form an exact pairing, then
+`F K ⊗ a L ⟶ a (K ⊗ L)` is an isomorphism for every `L`. -/
 theorem isIso_comparisonMap_of_exactPairing (K K' : C) [ExactPairing K K'] (L : C) :
     IsIso (adj.comparisonMap adj₂ K L) := by
   have := adj.isIso_comparisonTwoSquare_of_exactPairing adj₂ K K'

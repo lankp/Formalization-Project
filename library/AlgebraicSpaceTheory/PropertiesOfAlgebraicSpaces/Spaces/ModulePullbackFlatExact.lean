@@ -2,38 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModulePullbackFlatExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CohenMacaulay.Source
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ElementaryEtaleNeighborhood
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleLocalRingMap
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.LocalProperties.EtaleLocalList
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleStalkConservative
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseAcyclic
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.IndependentUniverses
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAcyclic
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
+public import SchemeTheory.Descent.LocalProperties.CohenMacaulay
+public import SchemeTheory.MoreOnMorphisms.FibreStalk
+public import SchemeTheory.MoreOnMorphisms.Fibres
 
 /-!
-# Left exactness of the inverse image of modules along a flat morphism
+# Exactness of the inverse image of modules along a flat morphism
 
-Let `g : X' ⟶ X` be a flat morphism of algebraic spaces over a scheme `S`.  The inverse image
-`g^*` of `𝒪_X`-modules is always right exact, being a left adjoint; flatness of `g` makes it
-left exact as well, so `g^*` preserves finite limits and in particular kernels.
-
-The argument is stalkwise.  At a geometric point `x̄` of `X'` the stalk of `g^*` is the stalk at
-the image point followed by extension of scalars along the induced homomorphism of
-structure-sheaf stalks; the stalk functors are exact, that homomorphism is flat, and extension
-of scalars along a flat ring map is exact, so each composite `g^*` followed by a stalk functor
-is exact.  The geometric points of `X'` are a conservative family of points of its small étale
-site, so exactness of a short complex and injectivity of a map may be read off those composites.
+Let `g : X' ⟶ X` be a flat morphism of algebraic spaces. Then `g^*` on `𝒪_X`-modules preserves
+finite limits. At a geometric point `x` of `X'` the stalk of `g^*F` is the base change of the stalk
+of `F` at `g(x)` along a flat ring map (Stacks 05VQ), and exactness can be checked on stalks.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.flat_smallEtaleStalkPullbackRingMap`: the homomorphism
-  `(𝒪_X)_{g ∘ x̄} ⟶ (𝒪_{X'})_{x̄}` of structure-sheaf stalks induced by a flat morphism is flat.
-* `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`: the inverse image
-  of modules along a flat morphism of algebraic spaces preserves finite limits.
+* `AlgebraicGeometry.Space.flat_smallEtaleStalkPullbackRingMap`: the map of stalks of the structure
+  sheaves is flat.
+* `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`: `g^*` is left exact.
 
 ## References
 
@@ -53,12 +53,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X' X : AlgebraicSpaces B S hS}
 
-/-- **The homomorphism of structure-sheaf stalks of a flat morphism is flat.**  For a flat
-morphism `g : X' ⟶ X` of algebraic spaces and a geometric point `x̄` of `X'`, the homomorphism
-`(𝒪_X)_{g ∘ x̄} ⟶ (𝒪_{X'})_{x̄}` along which Stacks 05V5 extends scalars is flat.
-
-It is conjugate, by the comparisons of Stacks 05VQ with the étale local rings, to the
-homomorphism `𝒪_{X, g ∘ x̄} ⟶ 𝒪_{X', x̄}` of étale local rings, which is flat by Stacks 04NG. -/
+/-- Let `g : X' ⟶ X` be a flat morphism of algebraic spaces and `x` a geometric point of `X'`. The
+map `𝒪_{X, g(x)} ⟶ 𝒪_{X', x}` of stalks is flat. -/
 theorem flat_smallEtaleStalkPullbackRingMap (g : X' ⟶ X) (hg : IsFlat B S hS g.hom)
     (x : GeometricPoint B S hS X'.1) :
     (smallEtaleStalkPullbackRingMap B S hS g x).Flat := by
@@ -73,18 +69,13 @@ theorem flat_smallEtaleStalkPullbackRingMap (g : X' ⟶ X) (hg : IsFlat B S hS g
         ((pointStalkRingEquiv B S hS X' x).toRingHom.comp
           (smallEtaleStalkPullbackRingMap B S hS g x)) =
       smallEtaleStalkPullbackRingMap B S hS g x :=
-    RingHom.ext fun z => (pointStalkRingEquiv B S hS X' x).symm_apply_apply _
+    RingHom.ext fun z ↦ (pointStalkRingEquiv B S hS X' x).symm_apply_apply _
   rw [← heq]
   exact RingHom.Flat.comp hcomp
     (RingHom.Flat.of_bijective (pointStalkRingEquiv B S hS X' x).symm.bijective)
 
-/-- The stalk functor at a geometric point on `𝒪`-modules, valued in modules over the
-`CommRingCat`-valued stalk of the structure sheaf.
-
-This is `DCAG.sheafModuleFiberOfCommRing` at the point of the small étale site determined by
-the geometric point; the declared source and target fix the spelling of the two categories, so
-that the implicit category arguments of `CategoryTheory.Limits.PreservesFiniteLimits` match on
-the nose in the composites below. -/
+/-- The stalk of `𝒪`-modules at a geometric point, as a module over the stalk of the structure
+sheaf. -/
 private def structureModuleStalkFunctor (Z : AlgebraicSpaces B S hS)
     (z : GeometricPoint B S hS Z.1) :
     Modules.{u, u} B S hS Z.1 Z.2 ⥤
@@ -97,16 +88,11 @@ private def structureModuleStalkFunctor (Z : AlgebraicSpaces B S hS)
 private instance preservesZeroMorphisms_structureModuleStalkFunctor (Z : AlgebraicSpaces B S hS)
     (z : GeometricPoint B S hS Z.1) :
     (structureModuleStalkFunctor B S hS Z z).PreservesZeroMorphisms :=
-  DCAG.preservesZeroMorphisms_sheafModuleFiberOfCommRing
-    (smallEtaleRingedTopos B S hS Z).O (etaleSitePoint B S hS Z.1 z Z.2)
+  inferInstanceAs (DCAG.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.1 z Z.2)
+    (smallEtaleRingedTopos B S hS Z).O).PreservesZeroMorphisms
 
-/-- **Stacks 05VQ as a natural isomorphism of functors.**  The stalk at a geometric point `x̄` of
-`X'` of the inverse image of an `𝒪_X`-module along `g : X' ⟶ X` is the extension of scalars of
-its stalk at `g ∘ x̄` along the induced homomorphism of structure-sheaf stalks, naturally in the
-module.
-
-This is `DCAG.Sheaves.StalkPullback.stalkFunctorIso` for the morphism of small étale ringed
-topoi of Stacks 03G8 and the matched pair of points determined by `x̄`. -/
+/-- The stalk of `g^*F` at `x` is the base change of the stalk of `F` at `g(x)`, naturally in `F`
+(Stacks 05VQ). -/
 private def modulePullbackStalkFiberIso (g : X' ⟶ X) (x : GeometricPoint B S hS X'.1) :
     modulePullback B S hS g ⋙ structureModuleStalkFunctor B S hS X' x ≅
       structureModuleStalkFunctor B S hS X (geometricPointMap g.hom x) ⋙
@@ -116,9 +102,8 @@ private def modulePullbackStalkFiberIso (g : X' ⟶ X) (x : GeometricPoint B S h
     (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x) X.2)
     (smallEtaleInverseImageFiberIso B S hS g x)
 
-/-- The inverse image of modules along a flat morphism, followed by the stalk functor at a
-geometric point of the source, preserves finite limits: it is the stalk functor at the image
-point followed by extension of scalars along a flat homomorphism of stalk rings. -/
+/-- For `g` flat, `g^*` followed by the stalk functor at a geometric point preserves finite
+limits. -/
 private theorem preservesFiniteLimits_modulePullback_comp_stalk (g : X' ⟶ X)
     (hg : IsFlat B S hS g.hom) (x : GeometricPoint B S hS X'.1) :
     PreservesFiniteLimits
@@ -138,9 +123,8 @@ private theorem preservesFiniteLimits_modulePullback_comp_stalk (g : X' ⟶ X)
     comp_preservesFiniteLimits _ _
   exact preservesFiniteLimits_of_natIso (modulePullbackStalkFiberIso B S hS g x).symm
 
-/-- The inverse image of modules, followed by the stalk functor at a geometric point of the
-source, preserves finite colimits: both the stalk functors and extension of scalars are right
-exact, with no flatness hypothesis. -/
+/-- The functor `g^*` followed by the stalk functor at a geometric point preserves finite
+colimits. -/
 private theorem preservesFiniteColimits_modulePullback_comp_stalk (g : X' ⟶ X)
     (x : GeometricPoint B S hS X'.1) :
     PreservesFiniteColimits
@@ -160,26 +144,20 @@ private theorem preservesFiniteColimits_modulePullback_comp_stalk (g : X' ⟶ X)
     comp_preservesFiniteColimits _ _
   exact preservesFiniteColimits_of_natIso (modulePullbackStalkFiberIso B S hS g x).symm
 
-/-- A short complex of modules is exact once its image under every stalk functor at a geometric
-point is exact. -/
+/-- A short complex of modules is exact if its stalks at all geometric points are exact. -/
 private theorem shortComplex_exact_of_forall_exact_map_stalk
     (T : ShortComplex (Modules.{u, u} B S hS X'.1 X'.2))
     (h : ∀ x : GeometricPoint B S hS X'.1,
       (T.map (structureModuleStalkFunctor B S hS X' x)).Exact) : T.Exact := by
-  refine (DCAG.shortComplex_exact_iff_forall_exact_map_sheafModuleFiberOfCommRing
+  refine (DCAG.exact_iff_forall_exact_map_sheafModuleFiberOfCommRing
     (smallEtaleRingedTopos B S hS X').O
-    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X'.1 X'.2)).2 ?_
+    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X'.1 X'.2) _).2 ?_
   rintro ⟨Φ, hΦ⟩
   obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
   exact h x
 
-/-- **The inverse image of modules along a flat morphism of algebraic spaces is left exact.**
-For a flat morphism `g : X' ⟶ X` of algebraic spaces over `S`, the pullback `g^*` of
-`𝒪_X`-modules preserves finite limits.
-
-A short exact sequence of `𝒪_X`-modules is carried by `g^*` to an exact sequence with
-monomorphic first map, because that may be checked on the stalks at the geometric points of
-`X'`, where `g^*` becomes a flat base change of an exact stalk functor. -/
+/-- The inverse image of modules along a flat morphism of algebraic spaces preserves finite
+limits. -/
 theorem preservesFiniteLimits_modulePullback_of_isFlat_hom (g : X' ⟶ X)
     (hg : IsFlat B S hS g.hom) :
     PreservesFiniteLimits (modulePullback B S hS g) := by
@@ -188,10 +166,10 @@ theorem preservesFiniteLimits_modulePullback_of_isFlat_hom (g : X' ⟶ X)
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   have hadd : (modulePullback B S hS g).Additive :=
     Functor.additive_of_preservesBinaryBiproducts _
-  refine (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono _).2 fun σ hσ => ?_
+  refine (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono _).2 fun σ hσ ↦ ?_
   have hmono := hσ.mono_f
   refine ⟨?_, ?_⟩
-  · refine shortComplex_exact_of_forall_exact_map_stalk B S hS _ fun x => ?_
+  · refine shortComplex_exact_of_forall_exact_map_stalk B S hS _ fun x ↦ ?_
     have h₁ := preservesFiniteLimits_modulePullback_comp_stalk B S hS g hg x
     have h₂ := preservesFiniteColimits_modulePullback_comp_stalk B S hS g x
     exact hσ.exact.map (modulePullback B S hS g ⋙ structureModuleStalkFunctor B S hS X' x)
@@ -200,7 +178,7 @@ theorem preservesFiniteLimits_modulePullback_of_isFlat_hom (g : X' ⟶ X)
           (modulePullback B S hS g).obj σ.X₁)
         ((modulePullback B S hS g).map σ.f) zero_comp
     refine (T.exact_iff_mono rfl).1 ?_
-    refine shortComplex_exact_of_forall_exact_map_stalk B S hS _ fun x => ?_
+    refine shortComplex_exact_of_forall_exact_map_stalk B S hS _ fun x ↦ ?_
     have h₁ := preservesFiniteLimits_modulePullback_comp_stalk B S hS g hg x
     have h₂ := preservesFiniteColimits_modulePullback_comp_stalk B S hS g x
     refine ((T.map (structureModuleStalkFunctor B S hS X' x)).exact_iff_mono

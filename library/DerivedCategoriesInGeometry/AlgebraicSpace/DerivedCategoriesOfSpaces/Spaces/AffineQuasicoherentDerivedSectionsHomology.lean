@@ -2,16 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineQuasicoherentDerivedSectionsHomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedPerfect
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSectionsComparison
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.GlobalSectionsRightExact
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
-public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ForkOfTypes
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedPerfect
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 
 /-!
 # Derived sections of a represented affine algebraic space are t-exact on `D_QCoh`
@@ -28,21 +30,11 @@ object of `D_QCoh(𝒪_{h_U})`. Then `Hⁱ(RΓ(E))` is the module of sections of
 * `AlgebraicGeometry.Space.moduleFinite_representedAffineSections`: a quasi-coherent module whose
   sections over a final affine chart are finite over the ring of that chart has finite module of
   sections over `R`.
-
-## Implementation notes
-
-`E` is the associated object `Φ(RΓ(E))` by the counit of `Φ ⊣ RΓ`, the cohomology of `Φ(M)` is
-the associated module of the cohomology of `M` since `Φ` is induced by an exact functor, and the
-unit of the adjunction between associated modules and sections is invertible, the associated
-module functor being fully faithful.
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -124,17 +116,17 @@ theorem epi_freeHomEquiv_symm_of_span_eq_top
     (hTa : IsAffineChart B S hS (yoneda.obj U) T) {k : ℕ} (g : Fin k → N.val.obj (op T))
     (hg : Submodule.span (chartRing B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) T)
       (Set.range g) = ⊤) :
-    Epi (N.freeHomEquiv.symm fun j : ULift.{u} (Fin k) =>
+    Epi (N.freeHomEquiv.symm fun j : ULift.{u} (Fin k) ↦
       (DCAG.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal N hT).symm (g j.down)) := by
-  let s : ULift.{u} (Fin k) → N.sections := fun j =>
+  let s : ULift.{u} (Fin k) → N.sections := fun j ↦
     (DCAG.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal N hT).symm (g j.down)
   have hφj : ∀ j, SheafOfModules.ιFree j ≫ N.freeHomEquiv.symm s = N.unitHomEquiv.symm (s j) :=
-    fun j => by
+    fun j ↦ by
       rw [← SheafOfModules.unitHomEquiv_symm_freeHomEquiv_apply, Equiv.apply_symm_apply]
   refine epi_of_surjective_val_app_of_isAffine
-    (X := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩) B S hS _ fun W hW => ?_
+    (X := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩) B S hS _ fun W hW ↦ ?_
   rw [← LinearMap.range_eq_top, eq_top_iff]
-  have hspan := (chartBaseChange_surjective_iff_span_eq_top N (hT.from W)).1
+  have hspan := (surjective_sectionsBaseChange_iff N (hT.from W)).1
     ((isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U) N hN) T W hTa hW (hT.from W)).2
   rw [← hspan, Submodule.span_le]
@@ -143,26 +135,21 @@ theorem epi_freeHomEquiv_symm_of_span_eq_top
     (show y ∈ Submodule.span _ (Set.range g) by rw [hg]; trivial)
   change chartRestrictLinear N (hT.from W) (∑ i, c i • g i) ∈ _
   rw [map_sum]
-  refine Submodule.sum_mem _ fun j _ => ?_
+  refine Submodule.sum_mem _ fun j _ ↦ ?_
   rw [chartRestrictLinear_smul]
   refine ⟨((SheafOfModules.ιFree (R := (DCAG.SheafOfModules.Tensor.ringSheaf
     (smallEtaleRingedSite B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).O))
       (ULift.up j)).val.app (op W)).hom (chartRestrict (hT.from W) (c j)), ?_⟩
-  have h₁ := congrArg (fun f => (f.val.app (op W)).hom (chartRestrict (hT.from W) (c j)))
+  have h₁ := congrArg (fun f ↦ (f.val.app (op W)).hom (chartRestrict (hT.from W) (c j)))
     (hφj (ULift.up j))
   simp only [SheafOfModules.comp_val, PresheafOfModules.comp_app, ModuleCat.hom_comp,
     LinearMap.coe_comp] at h₁
   exact h₁.trans (unitHomEquiv_symm_val_app (X := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
     B S hS (s (ULift.up j)) (op W) _)
 
-/-- **Finiteness of the sections of a quasi-coherent module on an affine represented space.** If
-the sections of a quasi-coherent module `N` over a final affine chart `T` are a finite module over
-the ring of `T`, then its module of sections over `R` is finite.
-
-Generators over `T` give a map from a finite free module, surjective on the sections over every
-affine chart by the base change property of quasi-coherent modules, hence an epimorphism; the
-sections functor is exact on quasi-coherent modules, and the sections of the finite free module
-are `R^n`. -/
+/-- **Finiteness of the sections of a quasi-coherent module on an affine represented space.** If the
+sections of a quasi-coherent module `N` over a final affine chart `T` are a finite module over the
+ring of `T`, then its module of sections over `R` is finite. -/
 theorem moduleFinite_representedAffineSections
     (N : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
     (hN : N.IsQuasicoherentOnSite) (T : SmallEtale B S hS (yoneda.obj U)) (hT : IsTerminal T)
@@ -174,11 +161,11 @@ theorem moduleFinite_representedAffineSections
   classical
   obtain ⟨k, g, hg⟩ := Module.Finite.exists_fin (R := chartRing B S hS (yoneda.obj U)
     (isAlgebraicSpace_yoneda B S hS U) T) (M := N.val.obj (op T))
-  let φ : SheafOfModules.free (ULift.{u} (Fin k)) ⟶ N := N.freeHomEquiv.symm fun j =>
+  let φ : SheafOfModules.free (ULift.{u} (Fin k)) ⟶ N := N.freeHomEquiv.symm fun j ↦
     (DCAG.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal N hT).symm (g j.down)
   have hφ : Epi φ := epi_freeHomEquiv_symm_of_span_eq_top B S hS U N hN T hT hTa g hg
   let C : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) :=
-    ∐ fun _ : ULift.{u} (Fin k) => ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
+    ∐ fun _ : ULift.{u} (Fin k) ↦ ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
       Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
   let D := (representedAffineAssociated B S hS U).obj C
   let eD := representedAffineAssociatedSigmaUnitIso (B := B) (S := S) (hS := hS) (U := U) k

@@ -2,55 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TorsionQuasicoherent/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import SchemeTheory.Schemes.TorsionQuasicoherent.Local
-public import SchemeTheory.Divisors.TorsionSubsheaf.Basic
 public import Mathlib.Algebra.Module.LocalizedModule.Away
+public import Mathlib.AlgebraicGeometry.Properties
+public import SchemeTheory.Divisors.TorsionSubsheaf.Basic
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Quasi-coherence of the torsion subsheaf
+# Torsion and localization
 
-Let `X` be an integral scheme and `F` a quasi-coherent `𝒪_X`-module. This file proves that the
-torsion subsheaf `torsionSubsheaf F` of `F` -- equivalently, by
-`torsionSubmodule_eq_torsionSubsheaf`, the supremum `torsionSubmodule F` of all submodule
-sheaves of `F` with torsion sections -- is quasi-coherent.
-
-## Implementation notes
-
-Quasi-coherence of a subsheaf cannot be read off a presentation, so it is checked through the
-localization criterion `isQuasicoherent_of_isLocalizedModule_restrictₗ`: it suffices that for
-each affine open `U` and each `a : Γ(X, U)`, the torsion sections over `X.basicOpen a` are the
-localization away from `a` of the torsion sections over `U`. The three conditions of
-`IsLocalizedModule.Away.mk_of_addCommGroup` are discharged as follows, the corresponding
-statements for `F` itself coming from `QuasicoherentBaseChange.isLocalizedModule_restrictₗ`.
-
-* That `a` acts invertibly on the torsion sections over `X.basicOpen a` is purely a germ
-  computation: the germ of `a` is a unit at each point of `X.basicOpen a`, and dividing a
-  torsion germ by a unit leaves it torsion (`isTorsionElement_of_isUnit_smul`).
-* Injectivity up to powers of `a` is inherited from `F` verbatim, the torsion sections being a
-  subobject.
-* Surjectivity up to powers of `a` is the one place where [Stacks, Tag 0AXR] is needed: a
-  section of `F` over `U` whose restriction to `X.basicOpen a` is torsion must itself be
-  torsion. The argument runs through the generic point `η` of `X`, which lies in every nonempty
-  open: the local ring at `η` is a field, so a torsion germ there vanishes, a vanishing germ
-  means the section dies on some basic open `X.basicOpen c` with `c ≠ 0`, and the localization
-  property of `F` away from `c` then produces the single annihilator `c ^ n` on all of `U`.
-
-The torsion subsheaf is bundled as `torsionModule F : X.Modules`, with `mk` and `val` naming
-the two directions of the (definitional) identification of its sections with the torsion
-sections of `F`. The type `X.Modules` is a `def` for `SheafOfModules X.ringCatSheaf` that does
-not unfold at instance-reducible transparency, so without this bundling the
-`Module Γ(X, U) Γ(_, U)` instance of `AlgebraicGeometry.Scheme.Modules` is not found for
-`(torsionSubsheaf F).toSheafOfModules`.
-
-The field structure on the local ring at the generic point is used only through
-`isUnit_of_ne_zero_stalk_genericPoint`: a `Field` instance in the local context is picked up in
-preference to the `CommRingCat` structure when elaborating scalar multiplication, and then the
-module structure on the stalk of `F` is no longer found.
+Lemmas for the torsion of quasi-coherent modules on an integral scheme: the generic point lies in
+each nonempty open, torsion passes to a localization of modules, and the elements at which one
+localizes act bijectively.
 
 ## References
 

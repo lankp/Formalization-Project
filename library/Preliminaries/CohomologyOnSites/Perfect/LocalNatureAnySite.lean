@@ -2,11 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/LocalNatureAnySite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.BoundedLocalApproximationsGeneral
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedAboveApproximations
 public import Preliminaries.CohomologyOnSites.Perfect.LocalModelsGeneral
 public import Preliminaries.CohomologyOnSites.Perfect.LocalModels
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
@@ -32,12 +32,12 @@ morphisms and the sections of its structure sheaf in three independent universes
 `AlgebraicGeometry.RingedSite.isPerfect_of_locally` is this statement with the objects of the
 site tied to its morphisms and the sections of the structure sheaf pinned to `Type`. Both
 restrictions were inherited rather than needed. The tie came from Stacks 08FR, which
-`AlgebraicGeometry.RingedSite.exists_coveringSieve_complexMap_general` now carries at
+`SheafOfModules.exists_coveringSieve_Q_map` now carries at
 independent universes, and with it
 `AlgebraicGeometry.RingedSite.isPerfect_of_forall_coveringFamily_strictlyPerfect_general`;
 the pin to `Type` was never used by the argument at all. The proof below is the proof of the
 pinned statement with the universes opened up, and the shape of the argument is still that of
-`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_locally_general`, Stacks 08FU part (3).
+`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_locally`, Stacks 08FU part (3).
 
 The hypothesis is a statement about the objects of the slices `C/V`, and it is used only at the
 terminal object `Over.mk (𝟙 V)` of `C/V`, whose covering presieves are the covering presieves of
@@ -45,7 +45,7 @@ terminal object `Over.mk (𝟙 V)` of `C/V`, whose covering presieves are the co
 model it provides over an object `Z` of `C/V` lives on the iterated slice `(C/V)/Z` and is
 carried down to `C/Z.left` by `DCAG.SheafOfModules.sliceBackward`, which is exact and matches
 up the two structure sheaves, so it preserves strict perfectness
-(`DCAG.SheafOfModules.isStrictlyPerfect_mapHomologicalComplex`) and quasi-isomorphisms.
+(`SheafOfModules.isStrictlyPerfect_map`) and quasi-isomorphisms.
 
 Perfectness, unlike pseudo-coherence, asks for its local models to be isomorphic to the
 restriction in the *derived* category rather than merely to map to a chosen representative of
@@ -101,8 +101,6 @@ private theorem quasiIsoMapCompIsoGeneral {A D : Type*} [Category A] [Abelian A]
 end Transfer
 
 section GeneralUniverses
-
-attribute [local instance] sliceHasSheafify sliceWEqualsLocallyBijective
 
 local instance perfGenOvHasSheafifyIterAll (X : RingedSite.{u, v, w})
     [∀ (U : X.C) (W : Over U), HasSheafify ((X.J.over U).over W) AddCommGrpCat.{w}] (U : X.C) :
@@ -181,9 +179,8 @@ private theorem perfGenIsStrictlyPerfectSliceBackward (X : RingedSite.{u, v, w})
   have : PreservesFiniteColimits (DCAG.SheafOfModules.sliceBackward.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O) W.hom) :=
     perfGenSliceBackwardColimits X W
-  DCAG.SheafOfModules.isStrictlyPerfect_mapHomologicalComplex _
-    (DCAG.SheafOfModules.sliceBackwardUnitIso.{w} W.hom) hP
-
+  SheafOfModules.isStrictlyPerfect_map _
+    (DCAG.SheafOfModules.sliceBackwardUnitIso.{w} W.hom).symm hP
 
 attribute [local instance] locallyOverRingSheafHasDerivedCategory ovHasDerived
 
@@ -270,8 +267,8 @@ theorem isPerfect_of_locally_anySite (X : RingedSite.{u, v, w})
       refine (Om.mapDerivedCategoryFactors.app _).symm ≪≫ Om.mapDerivedCategory.mapIso eE' ≪≫ ?_
       refine Om.mapDerivedCategoryFactors.app _ ≪≫ ?_
       exact DerivedCategory.Q.mapIso
-        (DCAG.SheafOfModules.restrictComplexAlongOverIsoGeneral
-          (DCAG.SheafOfModules.Tensor.ringSheaf X.O) Z.hom K) ≪≫
+        ((DCAG.SheafOfModules.overFunctorMapComplexIso
+          (DCAG.SheafOfModules.Tensor.ringSheaf X.O) Z.hom).app K) ≪≫
         hrepr Z.left
   refine ⟨fun {Z} p => ∃ (V : X.C) (f : V ⟶ U) (hf : S f) (g : Z ⟶ V),
     (key V (hdata f hf)).choose g ∧ p = g ≫ f, ?_, ?_⟩

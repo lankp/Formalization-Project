@@ -92,7 +92,7 @@ $N \mapsto \mathbf R(\pi_1)_*(K \otimes^{\mathbf L} \mathbf L(\pi_2)^* N)$ with 
 def affineKernelTransform (K : DerivedCategory (SpecModules (CommRingCat.of (R ⊗[k] R)))) :
     DerivedCategory (SpecModules (CommRingCat.of R)) ⥤
       DerivedCategory (SpecModules (CommRingCat.of R)) :=
-  specDerivedPullback (CommRingCat.ofHom ι₂) ⋙
+  SpecModules.derivedPullback (CommRingCat.ofHom ι₂) ⋙
     (specDerivedTensor (CommRingCat.of (R ⊗[k] R))).obj K ⋙
       specDerivedPushforward (CommRingCat.ofHom ι₁)
 
@@ -100,7 +100,7 @@ def affineKernelTransform (K : DerivedCategory (SpecModules (CommRingCat.of (R �
 instance instCommShiftAffineKernelTransform
     (K : DerivedCategory (SpecModules (CommRingCat.of (R ⊗[k] R)))) :
     (affineKernelTransform k R K).CommShift ℤ :=
-  inferInstanceAs ((specDerivedPullback (CommRingCat.ofHom ι₂) ⋙
+  inferInstanceAs ((SpecModules.derivedPullback (CommRingCat.ofHom ι₂) ⋙
     (specDerivedTensor (CommRingCat.of (R ⊗[k] R))).obj K ⋙
       specDerivedPushforward (CommRingCat.ofHom ι₁)).CommShift ℤ)
 

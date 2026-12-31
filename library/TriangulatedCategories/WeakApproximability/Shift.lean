@@ -49,9 +49,9 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
 instance (P : ObjectProperty C) (s : ℤ) : (shiftImage P s).IsClosedUnderIsomorphisms where
-  of_iso e := by
-    rintro ⟨Y, hY, ⟨e'⟩⟩
-    exact ⟨Y, hY, ⟨e.symm.trans e'⟩⟩
+  of_iso e h := by
+    obtain ⟨Y, hY, ⟨e'⟩⟩ := shiftImage_iff.mp h
+    exact shiftImage_iff.mpr ⟨Y, hY, ⟨e.symm.trans e'⟩⟩
 
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
   [Preadditive C] in
@@ -79,13 +79,13 @@ lemma map_shift_coprod (P : ObjectProperty C) (s : ℤ) {X : C}
       (Coprod.{w} (shiftImage P s)).ext_of_isTriangulatedClosed₂ _
         (T.shift_distinguished hT s) h₁ h₃
   exact Coprod.le (Q := (Coprod.{w} (shiftImage P s)).inverseImage (shiftFunctor C s))
-    (fun Y hY ↦ .of_mem _ ⟨Y, hY, ⟨Iso.refl _⟩⟩) X hX
+    (fun Y hY ↦ .of_mem _ (shiftImage_iff.mpr ⟨Y, hY, ⟨Iso.refl _⟩⟩)) X hX
 
 /-- If `X` is in `⟨H⟩^[a,b]`, then `X[s]` is in `⟨H⟩^[a-s,b-s]`. -/
 lemma map_shift_envelope (H : C) (a b s : ℤ) {X : C}
     (hX : envelope.{w} H a b X) : envelope.{w} H (a - s) (b - s) (X⟦s⟧) := by
-  obtain ⟨Y, hY, ⟨r⟩⟩ := hX
-  exact ⟨Y⟦s⟧, by
+  obtain ⟨Y, hY, ⟨r⟩⟩ := envelope_iff.mp hX
+  exact envelope_iff.mpr ⟨Y⟦s⟧, by
     have h := map_shift_coprod (shiftInterval H a b) s hY
     rwa [shiftImage_shiftInterval] at h, ⟨r.map (shiftFunctor C s)⟩⟩
 
@@ -105,12 +105,13 @@ theorem shiftImage_envelope (H : C) (a b s : ℤ) :
     shiftImage (envelope.{v} H a b) s = envelope.{v} H (a - s) (b - s) := by
   ext X
   constructor
-  · rintro ⟨Y, hY, ⟨e⟩⟩
+  · intro h
+    obtain ⟨Y, hY, ⟨e⟩⟩ := shiftImage_iff.mp h
     exact (envelope.{v} H (a - s) (b - s)).prop_of_iso e.symm (map_shift_envelope H a b s hY)
   · intro hX
     have h := map_shift_envelope H (a - s) (b - s) (-s) hX
     rw [show a - s - -s = a by lia, show b - s - -s = b by lia] at h
-    exact ⟨X⟦-s⟧, h, ⟨(shiftNegShift X s).symm⟩⟩
+    exact shiftImage_iff.mpr ⟨X⟦-s⟧, h, ⟨(shiftNegShift X s).symm⟩⟩
 
 /-- **Lemma 3.1(2)** (`lem:closures2`), enlargement of the interval.
 

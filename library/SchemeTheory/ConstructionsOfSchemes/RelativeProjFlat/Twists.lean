@@ -2,44 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjFlat/Twists.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Divisors.RelativeProjFlat.Basic
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStructureSheaf
-public import Preliminaries.CommutativeAlgebra.Flat.DirectLimit
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Assembled
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjFlat.GradedPieces
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwists.Statement
 
 /-!
-# Relative flatness of the twists on a relative projective spectrum
+# The structure morphism of the relative `Proj` on standard opens
 
-Let `S` be a scheme and `A` a quasi-coherent graded `𝒪_S`-algebra. If the homogeneous piece `A_n`
-is a flat `𝒪_S`-module for all sufficiently large `n`, then every twist `𝒪_X(t)` on the relative
-projective spectrum `X = Proj_S(A)` is flat over `S`.
-
-Flatness of a quasi-coherent module over the target is a condition on affine opens upstairs and
-downstairs (`AlgebraicGeometry.isFlatOver_tfae`). The affine opens used here are the standard
-opens `D₊(f)` of the charts: the chart over an affine open `U` of the base is the absolute
-`Proj (A(U))`, the twists restrict on it to the absolute twists, and the sections of the absolute
-twist over `D₊(f)` are flat over `Γ(S, U)` by
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.flat_twistSections`.
-
-## Implementation notes
-
-The twists are taken as a parameter: `DCAG.AlgebraicGeometry.RelativeProjTwists.TwistData` is
-the structure Tag 01NR produces, and the statement is made for an arbitrary term of it. That is
-this development's convention for every other result about the twists, and it is the general
-form — the assertion about a particular glued family of twists is the instantiation of this one
-at that family.
-
-The quantification is not vacuous. Tag 01NR's existence assertion is discharged, for every
-quasi-coherent graded `𝒪_S`-algebra and with no hypothesis beyond the algebra itself, by
-`DCAG.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra`
-(`GluedTwistAlgebra/Assemble.lean`, `@[stacks 01NR]`), so the twists of Tag 0D4C's statement do
-exist and this result applies to them.
+Let `A` be a quasi-coherent graded `𝒪_S`-algebra, `U` an affine open of `S` and `f` a homogeneous
+element of positive degree of `A(U)`. On functions, `D₊(f) ⟶ U` is the homomorphism `Γ(S, U) → A(U)₀
+→ A(U)_{(f)}`.
 
 ## References
 
@@ -54,8 +30,6 @@ open CategoryTheory TopologicalSpace AlgebraicGeometry
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.AlgebraicGeometry.RelativeProjBridge
 open DCAG.AlgebraicGeometry.RelativeProj
-open DCAG.AlgebraicGeometry.RelativeProjTwists
-open DCAG.AlgebraicGeometry.RelativeProjTwistGlue
 
 universe u
 
@@ -64,10 +38,9 @@ namespace DCAG.AlgebraicGeometry.RelativeProjFlat
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S)
 
 include A in
-/-- **The structure morphism of a relative `Proj`, read on sections over a standard affine open of
-a chart.** It is the composite of the structure map `Γ(S, U) → A(U)_0 → A(U)_(f)` with the
-identification of `A(U)_(f)` with the functions on `D₊(f)`. -/
-public theorem chart_appLE (U : S.Opens) (hU : IsAffineOpen U) {d : ℕ}
+/-- The homomorphism from the functions on `U` to the functions on `D₊(f)` is `Γ(S, U) → A(U)₀ →
+A(U)_{(f)}`. -/
+theorem chart_appLE (U : S.Opens) (hU : IsAffineOpen U) {d : ℕ}
     {f : A.sectionRing U} (hf : f ∈ A.grading U d) (hd : 0 < d)
     (h : Proj.basicOpen (A.grading U) f ≤
       ((relativeProj A).chart U hU ≫ (relativeProj A).toBase) ⁻¹ᵁ U) :

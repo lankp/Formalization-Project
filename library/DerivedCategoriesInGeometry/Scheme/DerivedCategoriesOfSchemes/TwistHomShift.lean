@@ -8,10 +8,21 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedCohomologyGrowth
 public import Preliminaries.CohomologyOfSheaves.Extensions.ExtFromStructureSheaf
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryEquivalence
+public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraDegreeZeroIso
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerCoherenceUnique
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerMapSuccessor
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerPullbackMultiplication
+public import SchemeTheory.AlgebraicAndFormalGeometry.Algebraization.CoherentTripleLength
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.DerivedTwist
 public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.CohomologyOfSchemes.Coherent.HomColimit.FirstDisplaySurjectivity
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.Pasting
 public import SchemeTheory.CohomologyOfSchemes.ProperAmpleCohomology.Basic
-public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.TensorPowCongrIntBidegree
-public import SchemeTheory.ChowHomologyAndChernClasses.ChernClassDerived.TwistByInvertible
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.LaurentPullback
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.Quadruple
+public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.ThetaMultiplicativity
+public import SchemeTheory.Schemes.QcohPushforwardOpen.Basic
+public import SchemeTheory.Varieties.ProjectiveSpace.HyperplaneTwistSequence
 
 /-!
 # Extensions between powers of an ample invertible module
@@ -56,7 +67,7 @@ private theorem subsingleton_hom_tensorPowModule_shift_of_isZero {X : Scheme.{u}
   let S := DerivedCategory.singleFunctor X.Modules 0
   let eA : F.obj (S.obj (tensorPowModule X L a)) ≅ S.obj (SheafOfModules.unit X.ringCatSheaf) :=
     (T.mapDerivedCategorySingleFunctor 0).app _ ≪≫ S.mapIso
-      (DCAG.AlgebraicGeometry.TensorPowCongrInt.tensorPowModuleInvIsoRight X L a)
+      (DCAG.AlgebraicGeometry.ThetaMul.tensorPowModuleInvIsoRight X L a)
   let eB : F.obj ((S.obj (tensorPowModule X L b))⟦(n : ℤ)⟧) ≅
       (S.obj (tensorPowModule X L (c : ℤ)))⟦(n : ℤ)⟧ :=
     (F.commShiftIso (n : ℤ)).app _ ≪≫ (shiftFunctor _ (n : ℤ)).mapIso
@@ -82,8 +93,8 @@ theorem exists_forall_subsingleton_hom_tensorPowModule_shift {X : Scheme.{u}} {R
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have : SheafOfModules.IsCoherent (tensorPowModule X L 0) :=
     have h : IsInvertibleModule X (tensorPowModule X L 0) := inferInstance
-    have := DCAG.SheafOfModules.IsInvertible.ofAlgebraicGeometry X.sheaf.obj
-      X.ringCatSheaf.property _ h
+    have : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property
+      (tensorPowModule X L 0) := h
     DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible X _
   obtain ⟨d, hd⟩ :=
     DCAG.AlgebraicGeometry.ProperAmpleCohomology.exists_isZero_Hgroup_tensorPowTwist

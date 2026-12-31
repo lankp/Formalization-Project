@@ -6,15 +6,55 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportTriangulated
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalProperties
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IsoInvariance
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardExactSequence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasMorphismDescent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleTensorInstances
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafChartRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedModules
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.FlatTensorProduct
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MorphismsOfSchemes.Birational.DenseOpenIso
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSubmoduleColimit
 import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedVanishingConverse
 import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjectExtension
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardQcqs
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmallToposPushforward
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSupportInvariance
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenImmersionModuleEssentialImage
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.OpenRestriction
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DerivedStalkModel
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
 import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
+import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 
 /-!
 # Extending coherent modules and isomorphisms from an open subspace
@@ -54,8 +94,6 @@ universe u
 namespace DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U X : AlgebraicSpaces B S hS}
   (hX : IsNoetherianSpace X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
@@ -78,7 +116,7 @@ theorem exists_isCoherent_subobject_etaleModulePullback_iso
   have := hG'.toIsQuasicoherentOnSite
   have := hG'.toIsCoherentOnSite
   obtain ⟨M, hM, hM', e, he⟩ := exists_finiteTypeQuasicoherentSubobject_extension B S hS
-    B.contains_terminal j hj hX.1 hX.2.1 (isNoetherianSpace_of_isOpenImmersion hX j hj).1 F
+    j hj hX.1 hX.2.1 (isNoetherianSpace_of_isOpenImmersion hX j hj).1 F
     (Subobject.mk g)
   refine ⟨M, M.arrow, inferInstance, e ≪≫ Subobject.underlyingIso g, ?_, ?_⟩
   · exact (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X.1 X.2 _).2
@@ -101,7 +139,7 @@ theorem exists_isCoherent_nonempty_etaleModulePullback_iso
   obtain ⟨M, -, -, e, hM, -⟩ := exists_isCoherent_subobject_etaleModulePullback_iso hX j hj
     ((modulePushforward B S hS j).obj G)
     (isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS j
-      (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS B.contains_terminal X.2 U.2 hX j.hom
+      (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS X.2 U.2 hX j.hom
         (isImmersion_of_isOpenImmersion B S hS hj))
       (WeakApproximability.isQuasiSeparated_of_isOpenImmersion j hj) G
       hG.toIsQuasicoherentOnSite) hG g

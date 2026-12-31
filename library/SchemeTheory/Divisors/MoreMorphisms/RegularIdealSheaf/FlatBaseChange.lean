@@ -2,33 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/RegularIdealSheaf/FlatBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import SchemeTheory.Divisors.FlatBaseChange
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
 public import SchemeTheory.Divisors.BaseChange
-public import SchemeTheory.Divisors.AffineRegular
+public import SchemeTheory.Divisors.FlatBaseChange
+public import SchemeTheory.Divisors.Independence
 public import SchemeTheory.Divisors.RegularOpenIndependence
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Flat base change of a regular immersion
-
-Let `i : Z ⟶ X` be a regular immersion and `g : X' ⟶ X` a flat morphism. Then the base change
-`X' ×_X Z ⟶ X'` of `i` along `g` is again a regular immersion, and likewise for Koszul-regular,
-`H₁`-regular and quasi-regular immersions. This is Stacks tag 067P.
+# Flat base change of regular immersions
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.isRegularIdealSheaf_definingIdealOfHom_of_isPullback_of_flat`: the
-  statement for a closed immersion and a cartesian square whose vertical legs are flat.
-* `DCAG.AlgebraicGeometry.isRegularImmersion_of_isPullback_of_flat`: the same for an arbitrary
-  immersion and an arbitrary cartesian square.
+* `DCAG.AlgebraicGeometry.isRegularIdealSheaf_definingIdealOfHom_of_isPullback_of_flat`,
+  `DCAG.AlgebraicGeometry.isRegularImmersion_of_isPullback_of_flat`: the flat base change of a
+  regular immersion is regular.
 * `DCAG.AlgebraicGeometry.isKoszulRegularIdealSheaf_definingIdealOfHom_of_isPullback_of_flat`,
-  `DCAG.AlgebraicGeometry.isKoszulRegularImmersion_of_isPullback_of_flat` and
-  `DCAG.AlgebraicGeometry.isKoszulRegularImmersion_pullback_snd_of_flat`: the same three
-  statements for Koszul-regularity.
+  `DCAG.AlgebraicGeometry.isKoszulRegularImmersion_of_isPullback_of_flat`,
+  `DCAG.AlgebraicGeometry.isKoszulRegularImmersion_pullback_snd_of_flat`: the same for
+  Koszul-regular immersions.
 
 ## References
 
@@ -71,7 +68,7 @@ private theorem apply_mem_idealQuotientSupport {Z X Z' X' : Scheme.{u}} {i : Z �
     {k : Z' ⟶ Z} {g : X' ⟶ X} [IsClosedImmersion i] (H : IsPullback j k g i) (z : Z') :
     g (j z) ∈ idealQuotientSupport X.toRingedSpace (definingIdealOfHom i) := by
   rw [definingIdealQuotient_support_eq_range]
-  exact ⟨k z, congrArg (fun F : Z' ⟶ X => F.base z) H.w.symm⟩
+  exact ⟨k z, congrArg (fun F : Z' ⟶ X ↦ F.base z) H.w.symm⟩
 
 /-- In a cartesian square of closed immersions, a family generating the defining ideal of `i` over
 an affine open `U` is sent by `g.appLE U V` to a family generating the defining ideal of `j` over
@@ -83,7 +80,7 @@ private theorem isGeneratedByOn_definingIdealOfHom_appLE_of_isPullback
     (hVU : V ≤ g ⁻¹ᵁ U) {r : ℕ} (f : Fin r → Γ(X, U))
     (hgen : IsGeneratedByOn X.toRingedSpace (definingIdealOfHom i) U f) :
     IsGeneratedByOn X'.toRingedSpace (definingIdealOfHom j) V
-      (fun a => (g.appLE U V hVU).hom (f a)) := by
+      (fun a ↦ (g.appLE U V hVU).hom (f a)) := by
   refine isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span j hV _ ?_
   rw [ker_appLE_of_isPullback H hU hV hVU, ker_app_eq_span_range i hU _ hgen,
     Ideal.map_span, ← Set.range_comp]
@@ -106,7 +103,7 @@ theorem isRegularIdealSheaf_definingIdealOfHom_of_isPullback_of_flat
       (apply_mem_idealQuotientSupport H z)
   obtain ⟨V, hV, hxV, hVU⟩ := Opens.isBasis_iff_nbhd.mp X'.isBasis_affineOpens
     (show j z ∈ g ⁻¹ᵁ U.1 from hxU)
-  refine ⟨⟨V, hV⟩, hxV, r, fun a => (g.appLE U.1 V hVU).hom (f a), ?_, ?_⟩
+  refine ⟨⟨V, hV⟩, hxV, r, fun a ↦ (g.appLE U.1 V hVU).hom (f a), ?_, ?_⟩
   · exact isGeneratedByOn_definingIdealOfHom_appLE_of_isPullback H U.2 hV hVU f hgen
   · exact isWeaklyRegular_ofFn_map_of_flat _ (g.flat_appLE U.2 hV hVU) f hwr
 
@@ -173,21 +170,21 @@ theorem isKoszulRegularIdealSheaf_definingIdealOfHom_of_isPullback_of_flat
   obtain ⟨U, hU, hxU, hUU₀⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hxU₀
   have hgen : IsGeneratedByOn X.toRingedSpace (definingIdealOfHom i) U
-      (fun a => X.presheaf.map (homOfLE hUU₀).op (f₀ a)) :=
+      (fun a ↦ X.presheaf.map (homOfLE hUU₀).op (f₀ a)) :=
     isGeneratedByOn_of_le U₀ f₀ hgen₀ U hUU₀
   have hK : IsKoszulSequenceExactOn X.toRingedSpace U
-      (fun a => X.presheaf.map (homOfLE hUU₀).op (f₀ a)) (fun n => 0 < n) :=
+      (fun a ↦ X.presheaf.map (homOfLE hUU₀).op (f₀ a)) (fun n ↦ 0 < n) :=
     hK₀.of_le U hUU₀
   obtain ⟨V, hV, hxV, hVU⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp X'.isBasis_affineOpens
     (show j z ∈ g ⁻¹ᵁ U from hxU)
   refine ⟨V, hxV, r,
-    fun a => (g.appLE U V hVU).hom (X.presheaf.map (homOfLE hUU₀).op (f₀ a)), ?_, ?_⟩
+    fun a ↦ (g.appLE U V hVU).hom (X.presheaf.map (homOfLE hUU₀).op (f₀ a)), ?_, ?_⟩
   · have hpull := isKoszulSequenceExactOn_pullbackSections g.toLRSHom (hasFlatStalks_of_flat g) U
-      (fun a => X.presheaf.map (homOfLE hUU₀).op (f₀ a)) (fun n => 0 < n) hK
-    have hfam : (fun a => X'.presheaf.map (homOfLE hVU).op
+      (fun a ↦ X.presheaf.map (homOfLE hUU₀).op (f₀ a)) (fun n ↦ 0 < n) hK
+    have hfam : (fun a ↦ X'.presheaf.map (homOfLE hVU).op
           (pullbackSections g.toLRSHom U
-            (fun a => X.presheaf.map (homOfLE hUU₀).op (f₀ a)) a))
-        = fun a => (g.appLE U V hVU).hom (X.presheaf.map (homOfLE hUU₀).op (f₀ a)) := rfl
+            (fun a ↦ X.presheaf.map (homOfLE hUU₀).op (f₀ a)) a))
+        = fun a ↦ (g.appLE U V hVU).hom (X.presheaf.map (homOfLE hUU₀).op (f₀ a)) := rfl
     exact hfam ▸ hpull.of_le V hVU
   · exact isGeneratedByOn_definingIdealOfHom_appLE_of_isPullback H hU hV hVU _ hgen
 

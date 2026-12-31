@@ -2,60 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposTwoMorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
-public import Mathlib.CategoryTheory.Adjunction.Mates
-public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
 public import Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposComp
-import Preliminaries.Tags.StacksAttribute
 
 /-!
 # 2-morphisms of ringed topoi
 
-A 2-morphism between two morphisms of ringed topoi `f, g : (Sh(C), O_C) ⟶ (Sh(D), O_D)` is a
-2-morphism `t : f_* ⟶ g_*` of the underlying morphisms of topoi which is compatible with the two
-structure maps, in the sense that composing the structure map of `f` with `t` evaluated at the
-source structure sheaf gives the structure map of `g`.
+Let `f` and `g` be morphisms of ringed topoi `(Sh(C), O_C) ⟶ (Sh(D), O_D)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedToposHom.TwoMorphism` and
-  `AlgebraicGeometry.RingedToposHom.TwoIso`: the same notion, and its invertible case, for the
-  canonical two-field morphism of ringed topoi of Stacks 01D3 part (2).
-
-## Main results
-
-* `AlgebraicGeometry.RingedToposHom.TwoIso.refl`, `.symm`, `.trans`, `.whiskerLeft`,
-  `.whiskerRight` and `.associator`: the calculus of 2-isomorphisms of ringed topoi.
-
-## Implementation notes
-
-**Two morphisms of ringed topoi, so two notions of 2-morphism.** The structure in the
-`DCAG.Sheaves.RingedToposModules` namespace is the one for the four-field
-`DCAG.Sheaves.RingedToposModules.RingedToposHom`, whose structure map lives at the `RingCat`
-level and which carries both forms of it. The canonical two-field
-`AlgebraicGeometry.RingedToposHom` of Stacks 01D3 part (2) is a different structure — see the
-implementation notes of `library/Preliminaries/ModulesOnSites/Sheaf/RingedToposHom.lean` for
-why both are needed — and it is the one that *composes*
-(`AlgebraicGeometry.RingedToposHom.comp`). Since Stacks 04IC's 2-morphisms are used precisely to
-say that a diagram of composites commutes, the second half of this file gives Stacks 04IC for
-that structure, with the compatibility equation written against
-`AlgebraicGeometry.RingedTopos.forgetRing`, which forgets from `CommRingCat`, the level at which
-the canonical structure map lives.
-
-A 2-morphism of topoi is a transformation of the direct-image functors, and those act on sheaves
-of *sets*; so the compatibility equation is written after forgetting the ring operations of the
-two structure sheaves, which is composition with `forget RingCat`. This is not a weakening: the
-underlying sheaf of sets of the direct image of a sheaf of rings is, on the nose, the direct
-image of its underlying sheaf of sets (`pushforwardRingSheafIso` is `Iso.refl`), so the equation
-is literally the source's equation `t ∘ f♯ = g♯` read on sections.
-
-The morphism of ringed topoi is the library's `RingedToposHom`, which carries the structure map in
-both its direct-image and its inverse-image form; only the direct-image form `fSharp` enters
-here, as in the source.
+* `AlgebraicGeometry.RingedToposHom.TwoMorphism`: a morphism of functors `f_* ⟶ g_*` that is
+  compatible with the structure maps.
+* `AlgebraicGeometry.RingedToposHom.TwoIso`: an isomorphism with this property, with its composition
+  and its associator.
 
 ## References
 
@@ -68,11 +32,7 @@ open CategoryTheory AlgebraicGeometry
 
 universe v u w v' u' w'
 
-/-! ## 2-morphisms of the canonical morphisms of ringed topoi
-
-The same definition for `AlgebraicGeometry.RingedToposHom`, together with the calculus of
-2-isomorphisms — identity, inverse, vertical composition, the two whiskerings and the
-associator — that a commutative diagram of ringed topoi is pasted out of. -/
+/-! ## 2-morphisms and 2-isomorphisms -/
 
 namespace AlgebraicGeometry.RingedToposHom
 
@@ -86,33 +46,23 @@ variable {A : RingedTopos.{v₁, u₁, w₁}} {B : RingedTopos.{v₂, u₂, w₂
   [A.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w₂} RingCat.{w₂})]
 
-/-- The structure map of a morphism of ringed topoi on underlying sheaves of sets, as a map
-`O_D ⟶ f_*O_C` of sheaves of sets.
-
-This is `B.forgetRing.map f.fSharp`, but with its target spelled as a value of the direct image
-functor rather than as the direct image of a sheaf of commutative rings with its ring operations
-forgotten. The two are the same object; the first spelling is the one the components of a
-transformation of direct image functors have. -/
+/-- The structure map of a morphism of ringed topoi on underlying sheaves of sets, as a map `O_D ⟶
+f_*O_C` of sheaves of sets. -/
 noncomputable def forgetFSharp (f : RingedToposHom A B) :
     B.forgetRing.obj B.O ⟶ f.toToposHom.pushforward.obj (A.forgetRing.obj A.O) :=
   B.forgetRing.map f.fSharp
 
-/-- **Stacks 04IC for the canonical morphism of ringed topoi.** A 2-morphism between two
-morphisms of ringed topoi `f, g : (Sh(C), O_C) ⟶ (Sh(D), O_D)` in the sense of Stacks 01D3
-part (2): a transformation `t : f_* ⟶ g_*` of the underlying direct image functors — which is
-exactly a `TwoMorphismOfTopoi` of the underlying morphisms of topoi — whose value at the
-structure sheaf of the source carries the structure map of `f` to the structure map of `g`. -/
-@[stacks 04IC "2-morphisms of the canonical two-field morphisms of ringed topoi of 01D3 part (2),
-  which are the ones that compose"]
+/-- A 2-morphism between two morphisms of ringed topoi: a morphism of functors `f_* ⟶ g_*` that is
+compatible with the structure maps. -/
+@[stacks 04IC "for morphisms given by adjoint pairs"]
 structure TwoMorphism (f g : RingedToposHom A B) where
   /-- The underlying 2-morphism of the morphisms of topoi. -/
   t : f.toToposHom.pushforward ⟶ g.toToposHom.pushforward
   /-- Compatibility with the two maps from the structure sheaf of the target. -/
   commutes : forgetFSharp f ≫ t.app (A.forgetRing.obj A.O) = forgetFSharp g
 
-/-- A 2-*isomorphism* of morphisms of ringed topoi: an isomorphism of the underlying direct
-image functors which is compatible with the two structure maps. Stacks says that a diagram of
-ringed topoi *commutes* when its two composites are 2-isomorphic in this sense. -/
+/-- A 2-*isomorphism* of morphisms of ringed topoi: an isomorphism of the underlying direct image
+functors which is compatible with the two structure maps. -/
 structure TwoIso (f g : RingedToposHom A B) where
   /-- The underlying isomorphism of the direct-image functors. -/
   e : f.toToposHom.pushforward ≅ g.toToposHom.pushforward
@@ -155,13 +105,7 @@ def trans (s : TwoIso f g) (s' : TwoIso g h) : TwoIso f h where
 
 end TwoIso
 
-/-! ### Whiskering and reassociation
-
-The direct image of a composite of morphisms of ringed topoi is the composite of the direct
-images, and its structure map is the composite of the structure maps (`forgetFSharp_comp`). Both
-facts hold by definition, but only at default transparency, so the two composition operations are
-made reducible locally; that is what lets the goals below be stated with the composite spelled
-either way. -/
+/-! ### Whiskering and associativity -/
 
 section Whiskering
 
@@ -173,9 +117,8 @@ variable {C : RingedTopos.{v₃, u₃, w₃}} {D : RingedTopos.{v₄, u₄, w₄
 
 attribute [local implicit_reducible] AlgebraicGeometry.RingedToposHom.comp MorphismOfTopoi.comp
 
-/-- The structure map of a composite of morphisms of ringed topoi, on underlying sheaves of
-sets, is the composite of the two structure maps. This is `comp_fSharp_forget` with both sides
-read through `forgetFSharp`. -/
+/-- The structure map of a composite of morphisms of ringed topoi, on underlying sheaves of sets, is
+the composite of the two structure maps. -/
 theorem forgetFSharp_comp (g : RingedToposHom B C) (f : RingedToposHom A B) :
     forgetFSharp (g.comp f) =
       forgetFSharp g ≫ g.toToposHom.pushforward.map (forgetFSharp f) :=

@@ -6,11 +6,18 @@ Authors: Pat Lank
 module
 
 public import Mathlib.AlgebraicGeometry.Scheme
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
 public import Preliminaries.MoreOnAlgebra.AffineBlowup.RegularLocalRing
 public import SchemeTheory.Divisors.AffineChart
-import SchemeTheory.Divisors.FibreDimensionBound
-import SchemeTheory.Divisors.SecondCentreChart
 public import SchemeTheory.Schemes.SpecToStalk
+import Preliminaries.CommutativeAlgebra.Blowup.SecondCentreFactorization
+import SchemeTheory.Divisors.AffineBlowupCharts
+import SchemeTheory.Divisors.ChartSectionRing
+import SchemeTheory.Divisors.DivisorFlatPullback.Basic
+import SchemeTheory.Divisors.FibreDimensionBound
+import SchemeTheory.Divisors.FittingIdeals.Basic
+import SchemeTheory.Divisors.Transform.StandardChart
+import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
 
 /-!
 # The local rings on the exceptional divisor of the blowup of a regular local ring

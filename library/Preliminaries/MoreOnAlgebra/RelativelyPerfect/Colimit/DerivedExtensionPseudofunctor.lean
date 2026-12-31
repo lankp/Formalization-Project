@@ -2,72 +2,99 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/RelativelyPerfect/Colimit/DerivedExtensionPseudofunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.PolynomialRetract
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.RelativelyPerfect
 public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.HomComplexColimit
-import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ExtensionScalars
-import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.RingColimit
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
+import Preliminaries.MoreOnAlgebra.HomComplex.Linear
+import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
 import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ComplexDescent
+import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ExtensionScalars
 import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.HomComplexColimit
+import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.RingColimit
 
 /-!
 # Derived extension of scalars as a pseudofunctor
 
-The stage colimit of derived morphism groups, derived extension of scalars as a pseudofunctor,
-relative perfection under base change, and split pseudofunctors and their naturality.
+The derived categories of modules with the derived extensions of scalars form a pseudofunctor on
+commutative rings. The derived extension of scalars along the base change `S ⊗ A₀ → T ⊗ A₀` of a
+homomorphism `S → T` maps complexes that are perfect relative to `S` to complexes that are perfect
+relative to `T`. The morphisms between two extensions of scalars to the rings `A_i` of a filtered
+diagram have as their colimit those over the colimit `A`.
 
-This is part 7 of 10 of `StacksFrontier.Homology.RelativelyPerfect.Colimit`.
+## Main results
+
+* `PseudoCoherence.isRelativelyPerfect_tensorProduct_map`: the base change of relatively perfect
+  complexes
+
+## References
+
+* [Stacks Project, Tag 0DHX](https://stacks.math.columbia.edu/tag/0DHX)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits ZeroObject
+open CategoryTheory CategoryTheory.Limits
 open CochainComplex.DerivedExtensionScalars
 open DCAG.TorAmplitude
 open scoped TensorProduct
 
-open DCAG.HomologyColimit
-
 namespace PseudoCoherence
-
-open DCAG.RelativelyPerfect (finite_homCochain_support homCochainBaseChange
-    homCochainBaseChange_bijective homCochainBaseChange_tmul homCochainExtendScalars
-    homCochainRestrict homComplexBaseChange linearMap_isBaseChange_of_finiteFree)
 
 universe uI uJ uR uA uM
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] CochainComplex.DerivedTensor.instAdditiveModuleCatExtensionScalars
-  CochainComplex.DerivedTensor.instIsLeftAdjointModuleCatExtensionScalars
 
 section StageHomColimit
 
 attribute [local instance] CochainComplex.HomComplex.Cochain.isScalarTower
 
-variable
-    (comp : ∀ {A B C : Type (max uR uA)} [CommRing A] [CommRing B] [CommRing C]
-      (f : A →+* B) (g : B →+* C),
-      (totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} f).functor ⋙
-        (totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} g).functor ≅
-        (totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} (g.comp f)).functor)
-    (hcomp : ∀ {A B C : Type (max uR uA)} [CommRing A] [CommRing B] [CommRing C]
-      (f : A →+* B) (g : B →+* C)
-      (P : CochainComplex (ModuleCat.{max uR uA uM} A) ℤ),
-      (comp f g).hom.app (DerivedCategory.Q.obj P) ≫
-        (totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} (g.comp f)).comparison.app P =
-        (totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} g).functor.map
-          ((totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} f).comparison.app P) ≫
-          (totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} g).comparison.app
-            (((ModuleCat.extendScalars.{max uR uA, max uR uA, max uR uA uM}
-              f).mapHomologicalComplex (.up ℤ)).obj P) ≫
-          (extensionOfScalarsComplexComp.{max uR uA, uM} f g).inv.app P)
+/-- `exists_bounded_homComplex_representatives` over the lift of `A₀` to a larger universe. -/
+private theorem exists_bounded_homComplex_representatives_ulift
+    {R₀ : Type uR} [CommRing R₀] {A₀ : Type uA} [CommRing A₀] [Algebra R₀ A₀] [Module.Flat R₀ A₀]
+    (D₀ : DerivedTensoringDatum.{uR, max uR uA uM} R₀)
+    (K₀ L₀ : DerivedCategory (ModuleCat.{max uR uA uM} A₀))
+    (hK : DCAG.PseudoCoherence.IsPseudoCoherent K₀)
+    (hL : HasFiniteTorDimension D₀.tensor D₀.comparison D₀.isLeftDerived
+      ((ModuleCat.restrictScalars (algebraMap R₀ A₀)).mapDerivedCategory.obj L₀)) :
+    letI W := (ModuleCat.restrictScalars.{max uR uA uM}
+      (ULift.ringEquiv.toRingHom : ULift.{uR} A₀ →+* A₀)).mapDerivedCategory
+    ∃ P F : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{uR} A₀)) ℤ,
+      Nonempty (DerivedCategory.Q.obj P ≅ W.obj K₀) ∧
+      Nonempty (DerivedCategory.Q.obj F ≅ W.obj L₀) ∧
+      (∃ d : ℤ, P.IsStrictlyLE d) ∧
+      (∀ i : ℤ, Module.Finite (ULift.{uR} A₀) (P.X i) ∧ Module.Free (ULift.{uR} A₀) (P.X i)) ∧
+      (∃ a b : ℤ, F.IsStrictlyGE a ∧ F.IsStrictlyLE b) ∧
+      ∀ i : ℤ, Module.Flat R₀
+        ((ModuleCat.restrictScalars (algebraMap R₀ (ULift.{uR} A₀))).obj (F.X i)) := by
+  obtain ⟨P, Q, ⟨eP⟩, ⟨eQ⟩, ⟨d, _⟩, hP, ⟨a, b, _, _⟩, hQ⟩ :=
+    exists_bounded_homComplex_representatives.{uR, uA, uM} D₀ K₀ L₀ hK hL
+  let Res := ModuleCat.restrictScalars.{max uR uA uM}
+    (ULift.ringEquiv.toRingHom : ULift.{uR} A₀ →+* A₀)
+  let ResC := Res.mapHomologicalComplex (.up ℤ)
+  let e (E : CochainComplex (ModuleCat.{max uR uA uM} A₀) ℤ) :
+      DerivedCategory.Q.obj (ResC.obj E) ≅ Res.mapDerivedCategory.obj (DerivedCategory.Q.obj E) :=
+    (Res.mapDerivedCategoryFactors.app E).symm
+  refine ⟨ResC.obj P, ResC.obj Q, ⟨e P ≪≫ Res.mapDerivedCategory.mapIso eP⟩,
+    ⟨e Q ≪≫ Res.mapDerivedCategory.mapIso eQ⟩, ⟨d, inferInstance⟩, fun n ↦ ?_,
+      ⟨a, b, inferInstance, inferInstance⟩, fun n ↦ ?_⟩
+  · have := (hP n).1
+    have := (hP n).2
+    exact ⟨finite_restrictScalars_of_ringEquiv ULift.ringEquiv (P.X n),
+      free_restrictScalars_of_ringEquiv ULift.ringEquiv (P.X n)⟩
+  · have := hQ n
+    let r := (ModuleCat.restrictScalarsComp' (algebraMap R₀ (ULift.{uR} A₀))
+      (ULift.ringEquiv.toRingHom : ULift.{uR} A₀ →+* A₀) (algebraMap R₀ A₀)
+      (by ext r; rfl)).symm.app (Q.X n)
+    exact Module.Flat.of_linearEquiv r.toLinearEquiv
 
--- elaborating the composite natural transformations of derived functors below
-set_option backward.isDefEq.respectTransparency false in
-include hcomp in
-private def isColimit_stage_derivedHomFunctor
+/-- For a pseudo-coherent `K₀` and an `L₀` of finite Tor dimension over `R₀`, the morphisms between
+their extensions of scalars to `A` are the colimit of those between the extensions to the `A_i`. -/
+private def isColimitStageDerivedHomFunctor
     {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     (F : I ⥤ CommAlgCat.{uR} R₀) (c : Cocone F)
@@ -80,55 +107,26 @@ private def isColimit_stage_derivedHomFunctor
       ((ModuleCat.restrictScalars (algebraMap R₀ A₀)).mapDerivedCategory.obj L₀)) :
     let W := (ModuleCat.restrictScalars.{max uR uA uM}
       (ULift.ringEquiv.toRingHom : ULift.{uR} A₀ →+* A₀)).mapDerivedCategory
-    IsColimit ((derivedHomFunctor.{max uR uA, uM} comp hcomp (W.obj K₀) (W.obj L₀)).mapCocone
+    IsColimit ((derivedHomFunctor.{max uR uA, uM} (W.obj K₀) (W.obj L₀)).mapCocone
       (stageUnderCocone c A₀)) := by
-  classical
   intro W
   apply Classical.choice
-  obtain ⟨P, Q, ⟨eP⟩, ⟨eQ⟩, ⟨d, hPd⟩, hP, ⟨a, b, hQa, hQb⟩, hQ⟩ :=
-    exists_bounded_homComplex_representatives.{uR, uA, uM} D₀ K₀ L₀ hK hL
+  obtain ⟨P, F', ⟨eP⟩, ⟨eF⟩, ⟨d, _⟩, hP, ⟨a, b, _, _⟩, hF⟩ :=
+    exists_bounded_homComplex_representatives_ulift.{uR, uA, uM} D₀ K₀ L₀ hK hL
   refine ⟨?_⟩
-  let Res := ModuleCat.restrictScalars.{max uR uA uM}
-    (ULift.ringEquiv.toRingHom : ULift.{uR} A₀ →+* A₀)
-  let P' : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{uR} A₀)) ℤ :=
-    (Res.mapHomologicalComplex (.up ℤ)).obj P
-  let Q' : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{uR} A₀)) ℤ :=
-    (Res.mapHomologicalComplex (.up ℤ)).obj Q
-  have := hPd
-  have := hQa
-  have := hQb
-  have : P'.IsStrictlyLE d := inferInstance
-  have : Q'.IsStrictlyGE a := inferInstance
-  have : Q'.IsStrictlyLE b := inferInstance
-  have (n : ℤ) : Module.Free A₀ (P.X n) := (hP n).2
-  have (n : ℤ) : Module.Finite A₀ (P.X n) := (hP n).1
-  have (n : ℤ) : Module.Free (ULift.{uR} A₀) (P'.X n) :=
-    free_restrictScalars_of_ringEquiv ULift.ringEquiv (P.X n)
-  have (n : ℤ) : Module.Finite (ULift.{uR} A₀) (P'.X n) :=
-    finite_restrictScalars_of_ringEquiv ULift.ringEquiv (P.X n)
-  have (n : ℤ) : Module.Flat R₀ ((ModuleCat.restrictScalars
-      (algebraMap R₀ (ULift.{uR} A₀))).obj (Q'.X n)) := by
-    have := hQ n
-    let e := ((ModuleCat.restrictScalarsComp'
-      (algebraMap R₀ (ULift.{uR} A₀))
-      (ULift.ringEquiv.toRingHom : ULift.{uR} A₀ →+* A₀)
-      (algebraMap R₀ A₀) (by ext r; rfl)).symm.app (Q.X n))
-    exact Module.Flat.of_linearEquiv e.toLinearEquiv
-  let eP' : DerivedCategory.Q.obj P' ≅ W.obj K₀ :=
-    (Res.mapDerivedCategoryFactors.app P).symm ≪≫ W.mapIso eP
-  let eQ' : DerivedCategory.Q.obj Q' ≅ W.obj L₀ :=
-    (Res.mapDerivedCategoryFactors.app Q).symm ≪≫ W.mapIso eQ
-  have hF (i : I) : IsIso ((totalDerivedExtensionScalars.{max uR uA, max uR uA, uM}
-      ((stageUnderFunctor F A₀).obj i).hom.hom).comparison.app Q') :=
-    isIso_tensorBaseChange_comparison_app_of_flat.{uR, uA, uM} A₀ (F.obj i) Q' b
+  have (n : ℤ) : Module.Finite (ULift.{uR} A₀) (P.X n) := (hP n).1
+  have (n : ℤ) : Module.Free (ULift.{uR} A₀) (P.X n) := (hP n).2
+  have (i : I) : IsIso ((totalDerivedExtensionScalars.{max uR uA, max uR uA, uM}
+      ((stageUnderFunctor F A₀).obj i).hom.hom).comparison.app F') :=
+    isIso_tensorBaseChange_comparison_app_of_flat.{uR, uA, uM} A₀ (F.obj i) F' b
   have : IsIso ((totalDerivedExtensionScalars.{max uR uA, max uR uA, uM}
-      (stageUnderCocone c A₀).pt.hom.hom).comparison.app Q') :=
-    isIso_tensorBaseChange_comparison_app_of_flat.{uR, uA, uM} A₀ c.pt Q' b
-  apply isColimit_derivedHomFunctor_of_iso.{uI, uJ, max uR uA, uM} comp hcomp
-    (stageUnderFunctor F A₀) (stageUnderCocone c A₀) eP' eQ'
-  exact isColimit_derivedHomFunctor_of_representatives.{uI, uJ, max uR uA, uM} comp hcomp
+      (stageUnderCocone c A₀).pt.hom.hom).comparison.app F') :=
+    isIso_tensorBaseChange_comparison_app_of_flat.{uR, uA, uM} A₀ c.pt F' b
+  apply isColimitDerivedHomFunctorOfIso.{uI, uJ, max uR uA, uM}
+    (stageUnderFunctor F A₀) (stageUnderCocone c A₀) eP eF
+  exact isColimitDerivedHomFunctorOfRepresentatives.{uI, uJ, max uR uA, uM}
     (stageUnderFunctor F A₀) (stageUnderCocone c A₀)
-    (isColimit_stageUnderCocone_forget hc A₀) P' Q' a b d hF
+    (isColimitForgetStageUnderCocone hc A₀) P F' a b d inferInstance
 
 end StageHomColimit
 
@@ -137,116 +135,111 @@ section DerivedExtensionPseudofunctor
 universe u v
 open scoped CategoryTheory.Bicategory
 
-variable
-    (comp : ∀ {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
-      (f : A →+* B) (g : B →+* C),
-      (totalDerivedExtensionScalars.{u, u, v} f).functor ⋙
-        (totalDerivedExtensionScalars.{u, u, v} g).functor ≅
-        (totalDerivedExtensionScalars.{u, u, v} (g.comp f)).functor)
-    (hcomp : ∀ {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
-      (f : A →+* B) (g : B →+* C)
-      (P : CochainComplex (ModuleCat.{max u v} A) ℤ),
-      (comp f g).hom.app (DerivedCategory.Q.obj P) ≫
-        (totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app P =
-        (totalDerivedExtensionScalars.{u, u, v} g).functor.map
-          ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app P) ≫
-          (totalDerivedExtensionScalars.{u, u, v} g).comparison.app
-            (((ModuleCat.extendScalars.{u, u, max u v} f).mapHomologicalComplex (.up ℤ)).obj P) ≫
-          (extensionOfScalarsComplexComp.{u, v} f g).inv.app P)
-
-include hcomp in
+/-- `derivedExtensionScalarsComp` satisfies the left unit law. -/
 private theorem derivedExtensionScalarsComp_id_left
     {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
     (X : DerivedCategory (ModuleCat.{max u v} A)) :
     (totalDerivedExtensionScalars.{u, u, v} f).functor.map
         ((derivedExtensionScalarsId.{u, v} A).hom.app X) ≫
-      (comp (RingHom.id A) f).hom.app X = 𝟙 _ := by
+      (derivedExtensionScalarsComp.{u, v} (RingHom.id A) f).hom.app X = 𝟙 _ := by
   let T := totalDerivedExtensionScalars.{u, u, v} f
   let U := totalDerivedExtensionScalars.{u, u, v} (RingHom.id A)
   let e := derivedExtensionScalarsId.{u, v} A
-  have hc := derivedExtensionScalarsComp_assoc comp hcomp (RingHom.id A) (RingHom.id A) f X
-  have hu := derivedExtensionScalarsComp_id comp hcomp (RingHom.id A) X
+  have hc := derivedExtensionScalarsComp_assoc (RingHom.id A) (RingHom.id A) f X
+  have hu := derivedExtensionScalarsComp_id (RingHom.id A) X
   have hη : U.functor.map (e.hom.app X) = e.hom.app (U.functor.obj X) := by
     apply (cancel_epi (e.hom.app X)).mp
     exact (e.hom.naturality (e.hom.app X)).symm
-  have hL : (comp (RingHom.id A) f).hom.app (U.functor.obj X) =
-      T.functor.map ((comp (RingHom.id A) (RingHom.id A)).hom.app X) :=
-    ((cancel_mono ((comp (RingHom.id A) f).hom.app X)).mp hc).symm
-  have hleft : (comp (RingHom.id A) f).hom.app X ≫ T.functor.map (e.hom.app X) = 𝟙 _ := by
+  have hL : (derivedExtensionScalarsComp.{u, v} (RingHom.id A) f).hom.app (U.functor.obj X) =
+      T.functor.map ((derivedExtensionScalarsComp.{u, v} (RingHom.id A) (RingHom.id A)).hom.app X)
+        :=
+    ((cancel_mono ((derivedExtensionScalarsComp.{u, v} (RingHom.id A) f).hom.app X)).mp hc).symm
+  have hleft : (derivedExtensionScalarsComp.{u, v} (RingHom.id A) f).hom.app X ≫ T.functor.map
+    (e.hom.app X) = 𝟙 _ := by
     calc
       _ = T.functor.map (U.functor.map (e.hom.app X)) ≫
-          (comp (RingHom.id A) f).hom.app (U.functor.obj X) :=
-        ((comp (RingHom.id A) f).hom.naturality (e.hom.app X)).symm
+          (derivedExtensionScalarsComp.{u, v} (RingHom.id A) f).hom.app (U.functor.obj X) :=
+        ((derivedExtensionScalarsComp.{u, v} (RingHom.id A) f).hom.naturality (e.hom.app X)).symm
       _ = T.functor.map (e.hom.app (U.functor.obj X) ≫
-          (comp (RingHom.id A) (RingHom.id A)).hom.app X) := by
+          (derivedExtensionScalarsComp.{u, v} (RingHom.id A) (RingHom.id A)).hom.app X) := by
         rw [hη, hL, T.functor.map_comp]
       _ = 𝟙 _ := by rw [hu, T.functor.map_id]
   apply (cancel_mono (T.functor.map (e.hom.app X))).mp
   rw [Category.assoc, hleft]
   exact (Category.comp_id _).trans (Category.id_comp _).symm
 
-set_option backward.isDefEq.respectTransparency false in
-include hcomp in
+/-- The associativity of `derivedExtensionScalarsComp`, as an equation with the identity. -/
+private lemma derivedExtensionScalarsComp_pentagon
+    {A B C D : Type u} [CommRing A] [CommRing B] [CommRing C] [CommRing D]
+    (f : A →+* B) (g : B →+* C) (h : C →+* D) (X : DerivedCategory (ModuleCat.{max u v} A)) :
+    (derivedExtensionScalarsComp.{u, v} (g.comp f) h).inv.app X ≫
+      (totalDerivedExtensionScalars.{u, u, v} h).functor.map
+        ((derivedExtensionScalarsComp.{u, v} f g).inv.app X) ≫
+      (derivedExtensionScalarsComp.{u, v} g h).hom.app
+        ((totalDerivedExtensionScalars.{u, u, v} f).functor.obj X) ≫
+      (derivedExtensionScalarsComp.{u, v} f (h.comp g)).hom.app X = 𝟙 _ := by
+  rw [← derivedExtensionScalarsComp_assoc f g h X, ← Functor.map_comp_assoc, Iso.inv_hom_id_app,
+    CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app]
+
+/-- The left unit law for the inverses. -/
+private lemma derivedExtensionScalarsComp_inv_id_left {A B : Type u} [CommRing A] [CommRing B]
+    (f : A →+* B) (X : DerivedCategory (ModuleCat.{max u v} A)) :
+    (derivedExtensionScalarsComp.{u, v} (RingHom.id A) f).inv.app X ≫
+      (totalDerivedExtensionScalars.{u, u, v} f).functor.map
+        ((derivedExtensionScalarsId.{u, v} A).inv.app X) = 𝟙 _ := by
+  rw [← cancel_epi ((totalDerivedExtensionScalars.{u, u, v} f).functor.map
+    ((derivedExtensionScalarsId.{u, v} A).hom.app X) ≫
+      (derivedExtensionScalarsComp.{u, v} (RingHom.id A) f).hom.app X)]
+  rw [Category.assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp, Iso.hom_inv_id_app,
+    derivedExtensionScalarsComp_id_left f X, CategoryTheory.Functor.map_id]
+  exact (Category.id_comp _).symm
+
+/-- The right unit law for the inverses. -/
+private lemma derivedExtensionScalarsComp_inv_id {A B : Type u} [CommRing A] [CommRing B]
+    (f : A →+* B) (X : DerivedCategory (ModuleCat.{max u v} A)) :
+    (derivedExtensionScalarsComp.{u, v} f (RingHom.id B)).inv.app X ≫
+      (derivedExtensionScalarsId.{u, v} B).inv.app
+        ((totalDerivedExtensionScalars.{u, u, v} f).functor.obj X) = 𝟙 _ := by
+  rw [← cancel_epi ((derivedExtensionScalarsId.{u, v} B).hom.app
+    ((totalDerivedExtensionScalars.{u, u, v} f).functor.obj X) ≫
+      (derivedExtensionScalarsComp.{u, v} f (RingHom.id B)).hom.app X)]
+  rw [Category.assoc, Iso.hom_inv_id_app_assoc, Iso.hom_inv_id_app,
+    derivedExtensionScalarsComp_id f X]
+  exact (Category.id_comp _).symm
+
+/-- The derived categories of modules, as a pseudofunctor on commutative rings with the derived
+extensions of scalars. -/
 private def derivedExtensionScalarsPseudofunctor :
     LocallyDiscrete CommRingCat.{u} ⥤ᵖ Cat.{max u v + 1, max u v + 1} :=
   LocallyDiscrete.mkPseudofunctor
     (fun A : CommRingCat.{u} ↦ Cat.of (DerivedCategory (ModuleCat.{max u v} A)))
     (fun f ↦ (totalDerivedExtensionScalars.{u, u, v} f.hom).functor.toCatHom)
     (fun A ↦ Cat.Hom.isoMk (derivedExtensionScalarsId.{u, v} A).symm)
-    (fun f g ↦ Cat.Hom.isoMk (comp f.hom g.hom).symm)
-    (by
-      intro A B C D f g h
+    (fun f g ↦ Cat.Hom.isoMk (derivedExtensionScalarsComp.{u, v} f.hom g.hom).symm)
+    (fun f g h ↦ by
       ext X
-      change (comp (g.hom.comp f.hom) h.hom).inv.app X ≫
-        (totalDerivedExtensionScalars.{u, u, v} h.hom).functor.map
-          ((comp f.hom g.hom).inv.app X) ≫ 𝟙 _ ≫
-        (comp g.hom h.hom).hom.app
-          ((totalDerivedExtensionScalars.{u, u, v} f.hom).functor.obj X) ≫
-        (comp f.hom (h.hom.comp g.hom)).hom.app X = 𝟙 _
-      rw [Category.id_comp, ← derivedExtensionScalarsComp_assoc comp hcomp f.hom g.hom h.hom X]
-      simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app]
-      rw [(totalDerivedExtensionScalars.{u, u, v} h.hom).functor.map_id]
-      simp only [Category.id_comp, Iso.inv_hom_id_app])
-    (by
-      intro A B f
+      refine .trans ?_ (derivedExtensionScalarsComp_pentagon f.hom g.hom h.hom X)
+      exact congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (Category.id_comp _)))
+    (fun f ↦ by
       ext X
-      change (comp (RingHom.id A) f.hom).inv.app X ≫
-        (totalDerivedExtensionScalars.{u, u, v} f.hom).functor.map
-          ((derivedExtensionScalarsId.{u, v} A).inv.app X) ≫ 𝟙 _ = 𝟙 _
-      have hh := derivedExtensionScalarsComp_id_left comp hcomp f.hom X
-      apply (cancel_epi ((totalDerivedExtensionScalars.{u, u, v} f.hom).functor.map
-        ((derivedExtensionScalarsId.{u, v} A).hom.app X) ≫
-          (comp (RingHom.id A) f.hom).hom.app X)).mp
-      simp only [Category.assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp,
-        Iso.hom_inv_id_app, Category.comp_id]
-      exact ((totalDerivedExtensionScalars.{u, u, v} f.hom).functor.map_id _).trans
-        hh.symm)
-    (by
-      intro A B f
+      refine .trans ?_ (derivedExtensionScalarsComp_inv_id_left f.hom X)
+      exact congrArg (_ ≫ ·) (Category.comp_id _))
+    (fun f ↦ by
       ext X
-      change (comp f.hom (RingHom.id B)).inv.app X ≫
-        (derivedExtensionScalarsId.{u, v} B).inv.app
-          ((totalDerivedExtensionScalars.{u, u, v} f.hom).functor.obj X) ≫ 𝟙 _ = 𝟙 _
-      have hh := derivedExtensionScalarsComp_id comp hcomp f.hom X
-      apply (cancel_epi ((derivedExtensionScalarsId.{u, v} B).hom.app
-          ((totalDerivedExtensionScalars.{u, u, v} f.hom).functor.obj X) ≫
-          (comp f.hom (RingHom.id B)).hom.app X)).mp
-      simp only [Category.assoc, Iso.hom_inv_id_app_assoc, Iso.hom_inv_id_app,
-        Category.comp_id]
-      exact hh.symm)
+      refine .trans ?_ (derivedExtensionScalarsComp_inv_id f.hom X)
+      exact congrArg (_ ≫ ·) (Category.comp_id _))
 
-set_option backward.isDefEq.respectTransparency false in
-include hcomp in
+/-- The unit isomorphism of the pseudofunctor on a diagram of rings. -/
 private lemma derivedDiagram_mapId_inv
     {Index : Type uI} [Category.{uJ} Index] (diagram : Index ⥤ CommRingCat.{u})
     (stage : Index) (object : DerivedCategory (ModuleCat.{max u v} (diagram.obj stage))) :
-    (((diagram.toPseudofunctor.comp (derivedExtensionScalarsPseudofunctor comp hcomp)).mapId
+    (((diagram.toPseudofunctor.comp (derivedExtensionScalarsPseudofunctor )).mapId
       ⟨stage⟩).inv.toNatTrans.app object) =
       (derivedExtensionScalarsId.{u, v} (diagram.obj stage)).hom.app object ≫
         (derivedExtensionScalarsCongr.{u, v}
           (congrArg CommRingCat.Hom.hom (diagram.map_id stage).symm)).hom.app object := by
   change (derivedExtensionScalarsId.{u, v} (diagram.obj stage)).hom.app object ≫
-      ((derivedExtensionScalarsPseudofunctor comp hcomp).map₂
+      ((derivedExtensionScalarsPseudofunctor ).map₂
         (diagram.toPseudofunctor.mapId ⟨stage⟩).inv).toNatTrans.app object = _
   congr 1
   dsimp [Functor.toPseudofunctor, pseudofunctorOfIsLocallyDiscrete]
@@ -254,18 +247,21 @@ private lemma derivedDiagram_mapId_inv
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
-include hcomp in
+-- objects given by composed functors are compared with their values
+/-- The composition isomorphism of the pseudofunctor on a diagram of rings. -/
 private lemma derivedDiagram_mapComp_inv
     {Index : Type uI} [Category.{uJ} Index] (diagram : Index ⥤ CommRingCat.{u})
     {source middle target : Index} (first : source ⟶ middle) (second : middle ⟶ target)
     (object : DerivedCategory (ModuleCat.{max u v} (diagram.obj source))) :
-    (((diagram.toPseudofunctor.comp (derivedExtensionScalarsPseudofunctor comp hcomp)).mapComp
+    (((diagram.toPseudofunctor.comp (derivedExtensionScalarsPseudofunctor )).mapComp
       first.toLoc second.toLoc).inv.toNatTrans.app object) =
-      (comp (diagram.map first).hom (diagram.map second).hom).hom.app object ≫
+      (derivedExtensionScalarsComp.{u, v} (diagram.map first).hom (diagram.map second).hom).hom.app
+        object ≫
         (derivedExtensionScalarsCongr.{u, v}
           (congrArg CommRingCat.Hom.hom (diagram.map_comp first second).symm)).hom.app object := by
-  change (comp (diagram.map first).hom (diagram.map second).hom).hom.app object ≫
-      ((derivedExtensionScalarsPseudofunctor comp hcomp).map₂
+  change (derivedExtensionScalarsComp.{u, v} (diagram.map first).hom
+    (diagram.map second).hom).hom.app object ≫
+      ((derivedExtensionScalarsPseudofunctor ).map₂
         (diagram.toPseudofunctor.mapComp first.toLoc second.toLoc).inv).toNatTrans.app object = _
   congr 1
   dsimp [Functor.toPseudofunctor, pseudofunctorOfIsLocallyDiscrete, Quiver.Hom.toLoc]
@@ -279,6 +275,8 @@ section RelativePerfectionBaseChange
 universe uS uB
 
 set_option backward.isDefEq.respectTransparency false in
+-- objects given by composed functors are compared with their values
+/-- The extension of scalars of `M` along `A → B` is `B ⊗ M`. -/
 private def extendScalarsAlgebraMapEquiv {A : Type uA} {B : Type uB}
     [CommRing A] [CommRing B] [Algebra A B] (M : ModuleCat.{uM} A) :
     (ModuleCat.extendScalars (algebraMap A B)).obj M ≃ₗ[B] B ⊗[A] M := by
@@ -294,6 +292,7 @@ private def extendScalarsAlgebraMapEquiv {A : Type uA} {B : Type uB}
       | tmul c m => rw [ModuleCat.ExtendScalars.smul_tmul]; simp [e, eB, TensorProduct.smul_tmul']
       | add x y hx hy => simpa only [smul_add, map_add] using congrArg₂ (· + ·) hx hy }
 
+/-- Extension of scalars preserves finitely presented modules. -/
 private lemma finitePresentation_extendScalars {A : Type uA} {B : Type uB}
     [CommRing A] [CommRing B] (f : A →+* B)
     (M : ModuleCat.{uM} A) [Module.FinitePresentation A M] :
@@ -302,6 +301,9 @@ private lemma finitePresentation_extendScalars {A : Type uA} {B : Type uB}
   exact Module.FinitePresentation.of_equiv (extendScalarsAlgebraMapEquiv M).symm
 
 set_option backward.isDefEq.respectTransparency false in
+-- objects given by composed functors are compared with their values
+/-- For a pushout square of rings, the extension of scalars along `A → B` of a module that is flat
+over `R` is flat over `S`. -/
 private lemma flat_extendScalars_of_isPushout {R : Type uR} {A : Type uA} {S : Type uS} {B : Type
   uB}
     [CommRing R] [CommRing A] [CommRing S] [CommRing B]
@@ -326,8 +328,9 @@ private lemma flat_extendScalars_of_isPushout {R : Type uR} {A : Type uA} {S : T
   exact Module.Flat.of_linearEquiv
     (e'.trans (Algebra.IsPushout.cancelBaseChange R S A B M))
 
--- elaborating the composite natural transformations of derived functors below
-set_option backward.isDefEq.respectTransparency false in
+/-- For a pushout square of rings with `R → A` flat of finite presentation, the derived extension of
+scalars along `A → B` maps complexes perfect relative to `R` to complexes perfect relative to `S`.
+-/
 private theorem isRelativelyPerfect_derivedExtensionScalars_of_isPushout
     {R S : Type uR} {A B : Type uA}
     [CommRing R] [CommRing A] [CommRing S] [CommRing B]
@@ -341,8 +344,8 @@ private theorem isRelativelyPerfect_derivedExtensionScalars_of_isPushout
       DerivedCategory (ModuleCat.{max uR uA uM} B))
     (α : DerivedCategory.Q ⋙ L ⟶
       extensionOfScalarsComplexGeneral.{uA, max uR uM, uA} (algebraMap A B))
-    [L.IsLeftDerivedFunctor α
-      (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} A) (.up ℤ))]
+    (hL : L.IsLeftDerivedFunctor α
+      (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} A) (.up ℤ)))
     (K : DerivedCategory (ModuleCat.{max uR uA uM} A))
     (hK : IsRelativelyPerfect.{uR, uA, uM} D.tensor D.comparison D.isLeftDerived K) :
     IsRelativelyPerfect.{uR, uA, uM} D'.tensor D'.comparison D'.isLeftDerived
@@ -357,21 +360,8 @@ private theorem isRelativelyPerfect_derivedExtensionScalars_of_isPushout
   have (n : ℤ) : Module.FinitePresentation A (P.X n) := (hP n).2
   let Ex := ModuleCat.extendScalars.{uA, uA, max uR uA uM} (algebraMap A B)
   let Q : CochainComplex (ModuleCat.{max uR uA uM} B) ℤ := (Ex.mapHomologicalComplex (.up ℤ)).obj P
-  let LR := totalDerivedExtensionScalars.{uR, uR, max uA uM} (algebraMap R S)
-  let Res := ModuleCat.restrictScalars.{max uR uA uM} (algebraMap R A)
-  let PR : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ :=
-    (Res.mapHomologicalComplex (.up ℤ)).obj P
-  have : PR.IsStrictlyLE b := inferInstance
-  have (n : ℤ) : Module.Flat R (PR.X n) := hP n |>.1
-  have : IsIso (LR.comparison.app PR) :=
-    isIso_comparison_app_of_isStrictlyLE_flat LR PR b
-  have : Algebra.IsPushout R A S B := Algebra.IsPushout.symm inferInstance
-  have : LR.functor.IsLeftDerivedFunctor LR.comparison
-      (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} R) (.up ℤ)) := LR.isLeftDerived
   have : IsIso (α.app P) :=
-    isIso_comparison_app_of_torIndependent.{uR, uA, uR, uA, uM}
-      (torIndependent_of_flat (R := R) (A := A) (B := S))
-      LR.functor L LR.comparison α P
+    isIso_comparison_app_of_isPushout.{uR, uA, uM} (R := R) (S := S) L α hL P b
   apply (isRelativelyPerfect_iff_exists_bounded_flat_finitePresentation_bundled.{uR, uA, uM}
     (toKFlatDerivedTensorProduct D') (L.obj K)).mpr
   refine ⟨Q, ⟨a, inferInstance⟩, ⟨b, inferInstance⟩, ?_,
@@ -380,7 +370,8 @@ private theorem isRelativelyPerfect_derivedExtensionScalars_of_isPushout
   exact ⟨flat_extendScalars_of_isPushout (R := R) (S := S) (B := B) (P.X n),
     finitePresentation_extendScalars (algebraMap A B) (P.X n)⟩
 
-set_option backward.isDefEq.respectTransparency false in
+/-- The derived extension of scalars along `S ⊗ A₀ → T ⊗ A₀` maps complexes that are perfect
+relative to `S` to complexes that are perfect relative to `T`. -/
 theorem isRelativelyPerfect_tensorProduct_map
     {R₀ S T : Type uR} [CommRing R₀] [CommRing S] [CommRing T]
     [Algebra R₀ S] [Algebra R₀ T] (f : S →ₐ[R₀] T)
@@ -410,13 +401,9 @@ theorem isRelativelyPerfect_tensorProduct_map
         change g (1 ⊗ₜ[R₀] x) = 1 ⊗ₜ[R₀] x
         simp [g])
   let L := totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} g
-  have : L.functor.IsLeftDerivedFunctor L.comparison
-      (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} A) (.up ℤ)) := L.isLeftDerived
   exact isRelativelyPerfect_derivedExtensionScalars_of_isPushout.{uR, max uR uA, uM}
-    (R := S) (S := T) (A := A) (B := B) D D' L.functor L.comparison K hK
+    (R := S) (S := T) (A := A) (B := B) D D' L.functor L.comparison L.isLeftDerived K hK
 
 end RelativePerfectionBaseChange
 
 end PseudoCoherence
-
-end

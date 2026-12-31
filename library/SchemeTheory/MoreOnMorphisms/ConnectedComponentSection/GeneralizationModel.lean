@@ -2,225 +2,157 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/ConnectedComponentSection/GeneralizationModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Monomorphism
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Etale
+public import SchemeTheory.MorphismsOfSchemes.Limits.DescendingMorphisms.EtaleUnramified
+public import Mathlib.AlgebraicGeometry.Group.Affine
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.Descent.Finite
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
+public import Preliminaries.CommutativeAlgebra.Category.Ring.FinitePresentation
+public import Preliminaries.CommutativeAlgebra.ColimitPresentation.FinitePresentation
+public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
+public import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux1
+public import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux4
+public import SchemeTheory.GroupoidSchemes.IdealSheafComap
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Diagonal
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Flat
-public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
-public import SchemeTheory.LimitsOfSchemes.LimitDescentGlueing.Glueing
-public import SchemeTheory.LimitsOfSchemes.OverPullbackId
-public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
-import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.EtalePairBare
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Isomorphism
+public import SchemeTheory.LimitsOfSchemes.FlatImageSystem
+public import SchemeTheory.LimitsOfSchemes.ImageSystemComparison
+public import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
+public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
+public import SchemeTheory.MorphismsOfSchemes.Flat.SchemeTheoreticImage
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
+public import Preliminaries.CommutativeAlgebra.Category.Ring.FiniteSubalgebras
+public import SchemeTheory.LimitsOfSchemes.OverPullback
+public import SchemeTheory.LimitsOfSchemes.ObjectDescent.Basic
+public import SchemeTheory.MoreOnMorphisms.Section
 
 /-!
-# Models of a flat sectioned morphism over a stage of a cofiltered limit
+# Noetherian models of a morphism with a section
 
-Let `S = lim Sᵢ` be a cofiltered limit of affine schemes with affine transition morphisms, and
-let `f : X ⟶ S` be flat and of finite presentation with a specified section `s`. Then the whole
-package descends to one of the stages: there is an index `k`, a flat morphism `f₀ : X₀ ⟶ Sₖ` of
-finite presentation with a section `s₀`, and a cartesian square presenting `f` as the base
-change of `f₀` along `S ⟶ Sₖ` and `s` as the base change of `s₀`.
+A morphism of finite presentation to `Spec R` with a section is the base change of a morphism of
+finite presentation with a section to a Noetherian scheme, which is flat if the given one is: `R` is
+the filtered colimit of its subalgebras of finite type over `ℤ`, and the morphism, its flatness and
+the section descend to one of these.
 
 ## Main results
 
-* `AlgebraicGeometry.ConnectedAlongSection.exists_flat_section_model_of_isLimit`: the descent of
-  the flat sectioned morphism to a stage.
-
-## Implementation notes
-
-The morphism and its section are descended by Stacks Tag 01ZM, parts (1) and (2), in the form in
-which the library has them, namely for an essentially small index category and in the
-`CategoryTheory.Over.pullback` idiom; flatness is then descended by Stacks Tag 04AI, which costs
-one further change of stage. That change of stage is performed in the language of cartesian
-squares rather than of `CategoryTheory.Over`, by factoring the cartesian square over `Sⱼ`
-through the cartesian square of the transition morphism `Sₖ ⟶ Sⱼ`.
-
-Everything up to the flatness step repeats the construction of the private
-`AlgebraicGeometry.ConnectedAlongSection.exists_noetherian_section_model` of the module
-`LocallyConstructibleLocus` in this directory (`MoreMorphisms/ConnectedComponentSection`), which
-is not exported; it is reproduced here for an arbitrary diagram of affine schemes, and with the
-conclusion stated as a cartesian square.
+* `AlgebraicGeometry.ConnectedAlongSection.exists_isNoetherian_model`
 
 ## References
 
-* [Stacks Project, Tag 01ZM](https://stacks.math.columbia.edu/tag/01ZM)
-* [Stacks Project, Tag 04AI](https://stacks.math.columbia.edu/tag/04AI)
+* [Stacks Project, Lemma 32.10.1 (Tag 01ZM)](https://stacks.math.columbia.edu/tag/01ZM)
+* [Stacks Project, Lemma 32.8.7 (Tag 04AI)](https://stacks.math.columbia.edu/tag/04AI)
 -/
 
-@[expose] public section
+public section
 
-open CategoryTheory CategoryTheory.Limits TopologicalSpace
+open CategoryTheory CategoryTheory.Limits Opposite
 
 universe w v u
 
-namespace AlgebraicGeometry
-
-namespace ConnectedAlongSection
-
-noncomputable section
-
-section Diagram
-
-/-- Two morphisms in `Over S` out of the terminal object `Over.mk (𝟙 S)` into an object whose
-structure morphism is an isomorphism agree on underlying morphisms. -/
-theorem left_eq_of_isIso_hom {C : Type*} [Category C] {S : C} {Y : Over S} [IsIso Y.hom]
-    (a b : Over.mk (𝟙 S) ⟶ Y) : a.left = b.left :=
-  (cancel_mono Y.hom).mp ((Over.w a).trans (Over.w b).symm)
-
-/-- The base change of an isomorphism in `Over T` has an isomorphism as structure morphism. -/
-theorem isIso_overPullback_obj_hom {C : Type*} [Category C] [HasPullbacks C] {S T : C}
-    (g : S ⟶ T) (Y : Over T) [IsIso Y.hom] : IsIso ((Over.pullback g).obj Y).hom :=
-  inferInstanceAs (IsIso (pullback.snd Y.hom g))
-
-private alias finitePresentation_pullback_snd := AlgebraicGeometry.finitePresentation_pullback_snd
-
-/-- An isomorphism `Over.mk f ≅ (Over.pullback g).obj Y` presents `f` as the base change of
-`Y.hom` along `g`. -/
-theorem isPullback_of_iso_overPullback {X S T : Scheme.{u}} {f : X ⟶ S} {g : S ⟶ T}
-    {Y : Over T} (e : Over.mk f ≅ (Over.pullback g).obj Y) :
-    IsPullback (e.hom.left ≫ pullback.fst Y.hom g) f Y.hom g := by
-  refine (IsPullback.of_hasPullback Y.hom g).of_iso ((Over.forget S).mapIso e).symm
-    (Iso.refl Y.left) (Iso.refl S) (Iso.refl T) ?_ ?_ ?_ ?_
-  · simp
-  · have hw : e.hom.left ≫ pullback.snd Y.hom g = f := Over.w e.hom
-    calc
-      pullback.snd Y.hom g = (((Over.forget S).mapIso e).inv ≫ e.hom.left) ≫
-          pullback.snd Y.hom g := by simp
-      _ = ((Over.forget S).mapIso e).inv ≫ f := by rw [Category.assoc, hw]
-  · simp
-  · simp
-
-/-- Flatness is invariant under isomorphism. -/
-private instance respectsIso_flat :
-    MorphismProperty.RespectsIso (@Flat : MorphismProperty Scheme.{u}) :=
-  MorphismProperty.IsStableUnderBaseChange.respectsIso
-
-/-- Along a morphism `F : X ⟶ Y` in `Over T` with `Y.hom` an isomorphism, the base change of `F`
-along `g` is flat if and only if the base change of `X.hom` along `g` is. -/
-theorem flat_overPullback_map_left_iff {S T : Scheme.{u}} (g : S ⟶ T) {X Y : Over T}
-    [IsIso Y.hom] (F : X ⟶ Y) :
-    Flat ((Over.pullback g).map F).left ↔ Flat (pullback.snd X.hom g) := by
-  rw [← MorphismProperty.cancel_right_of_respectsIso (@Flat) _ (pullback.snd Y.hom g),
-    overPullback_map_left_snd g F]
+namespace AlgebraicGeometry.ConnectedAlongSection
 
 variable {I : Type v} [Category.{w} I] [IsCofiltered I] [EssentiallySmall.{u} I]
-  (D : I ⥤ Scheme.{u}) (c : Cone D)
+  {D : I ⥤ Scheme.{u}} {c : Cone D}
   [∀ {i j : I} (e : i ⟶ j), IsAffineHom (D.map e)] [∀ i : I, IsAffine (D.obj i)]
   {X : Scheme.{u}}
 
-/-- A sectioned morphism of finite presentation over the limit is the base change of a sectioned
-morphism of finite presentation over one of the stages, with the section downstairs inducing the
-given one. This is Stacks Tag 01ZM, parts (1) and (2). -/
-private theorem exists_section_model (hc : IsLimit c) (f : X ⟶ c.pt) (s : c.pt ⟶ X)
-    (hsec : s ≫ f = 𝟙 c.pt) (hf : FinitePresentation f) :
-    ∃ (j : I) (X₀ : Scheme.{u}) (f₀ : X₀ ⟶ D.obj j) (s₀ : D.obj j ⟶ X₀) (g' : X ⟶ X₀),
-      FinitePresentation f₀ ∧ s₀ ≫ f₀ = 𝟙 (D.obj j) ∧
-        IsPullback g' f f₀ (c.π.app j) ∧ s ≫ g' = c.π.app j ≫ s₀ := by
-  obtain ⟨i, Xi, hXi, eX⟩ :=
-    LimitDescent.exists_model_of_finitePresentation_of_essentiallySmall D c hc (Over.mk f) hf
-  let Bi : Over (D.obj i) := Over.mk (𝟙 (D.obj i))
-  have hBi : FinitePresentation Bi.hom := by
-    change FinitePresentation (𝟙 (D.obj i))
-    exact ⟨inferInstance, inferInstance, inferInstance⟩
-  let uIso : (Over.pullback (c.π.app i)).obj Bi ≅ Over.mk (𝟙 c.pt) :=
-    overPullbackIdIso (c.π.app i)
-  let XLim := (Over.pullback (c.π.app i)).obj Xi
-  have hXcomm : eX.some.hom.left ≫ XLim.hom = f := Over.w eX.some.hom
-  have hsLim : (s ≫ eX.some.hom.left) ≫ XLim.hom = 𝟙 c.pt := by
-    rw [Category.assoc, hXcomm, hsec]
-  let sLim : Over.mk (𝟙 c.pt) ⟶ XLim := Over.homMk (s ≫ eX.some.hom.left) hsLim
-  obtain ⟨j, eij, gj, α, β, hα, hβ, hgj⟩ :=
-    exists_morphism_after_baseChange D c hc i Bi Xi hBi hXi (uIso.hom ≫ sLim)
-  let Xj := (Over.pullback (D.map eij)).obj Xi
-  let Bj := (Over.pullback (D.map eij)).obj Bi
-  let uIsoj : Bj ≅ Over.mk (𝟙 (D.obj j)) := overPullbackIdIso (D.map eij)
-  let sj : Over.mk (𝟙 (D.obj j)) ⟶ Xj := uIsoj.inv ≫ gj
-  let e : Over.mk f ≅ (Over.pullback (c.π.app j)).obj Xj := eX.some ≪≫ β.symm
-  have hcompat : s ≫ e.hom.left = (overPullbackIdIso (c.π.app j)).inv.left ≫
-      ((Over.pullback (c.π.app j)).map sj).left := by
-    have h3 : sLim ≫ β.inv = uIso.inv ≫ α.inv ≫ (Over.pullback (c.π.app j)).map gj := by
-      rw [← cancel_epi (α.hom ≫ uIso.hom), Category.assoc, reassoc_of% hgj]
-      simp
-    have : IsIso Bi.hom := inferInstanceAs (IsIso (𝟙 _))
-    have := isIso_overPullback_obj_hom (D.map eij) Bi
-    have := isIso_overPullback_obj_hom (c.π.app j) Bj
-    have hsource : (uIso.inv ≫ α.inv).left =
-        ((overPullbackIdIso (c.π.app j)).inv ≫
-          (Over.pullback (c.π.app j)).map uIsoj.inv).left :=
-      left_eq_of_isIso_hom _ _
-    calc
-      s ≫ e.hom.left =
-          (uIso.inv ≫ α.inv).left ≫ ((Over.pullback (c.π.app j)).map gj).left := by
-        simpa [sLim, e] using congrArg Over.Hom.left h3
-      _ = (overPullbackIdIso (c.π.app j)).inv.left ≫
-            ((Over.pullback (c.π.app j)).map sj).left := by
-        rw [hsource]
-        have hmap : (Over.pullback (c.π.app j)).map uIsoj.inv ≫
-            (Over.pullback (c.π.app j)).map gj = (Over.pullback (c.π.app j)).map sj := by
-          simp [sj]
-        simpa only [Over.comp_left, Category.assoc] using
-          congrArg (fun k => (overPullbackIdIso (c.π.app j)).inv.left ≫ k.left) hmap
-  refine ⟨j, Xj.left, Xj.hom, sj.left, e.hom.left ≫ pullback.fst Xj.hom (c.π.app j),
-    finitePresentation_pullback_snd _ _ hXi, Over.w sj, isPullback_of_iso_overPullback e, ?_⟩
-  rw [← Category.assoc, hcompat, Category.assoc, overPullback_map_left_fst (c.π.app j) sj,
-    ← Category.assoc]
-  exact overPullbackIdIso_inv_left_comp_fst (c.π.app j) =≫ sj.left
+/-- A morphism of finite presentation to the limit of affine schemes is the base change of a
+morphism of finite presentation to one of these schemes, which is flat if the given one is. -/
+private theorem exists_flat_model (hc : IsLimit c) (f : X ⟶ c.pt) (hf : FinitePresentation f) :
+    ∃ (i : I) (Y : Scheme.{u}) (p : Y ⟶ D.obj i) (g : X ⟶ Y),
+      FinitePresentation p ∧ (Flat f → Flat p) ∧ IsPullback g f p (c.π.app i) := by
+  obtain ⟨i, Y, p, g, hp, hg⟩ :=
+    AlgebraicGeometry.LimitFPObjectDescent.exists_isPullback_of_finitePresentation D c hc f hf
+  by_cases h : Flat f
+  swap
+  · exact ⟨i, Y, p, g, hp, fun h' ↦ absurd h' h, hg⟩
+  have : LocallyOfFinitePresentation p := hp.1
+  have : QuasiCompact p := hp.2.1
+  have : QuasiSeparated p := hp.2.2
+  have : CompactSpace (Over.mk p).left := QuasiCompact.compactSpace_of_compactSpace p
+  have : QuasiSeparatedSpace (Over.mk p).left := quasiSeparatedSpace_of_quasiSeparated p
+  have hflat : Flat (pullback.snd p (c.π.app i)) := by
+    rw [← hg.isoPullback_inv_snd]
+    infer_instance
+  let F : Over.mk p ⟶ Over.mk (𝟙 (D.obj i)) := Over.homMk p
+  have : LocallyOfFinitePresentation F.left := hp.1
+  have : MorphismProperty.RespectsIso (@Flat : MorphismProperty Scheme.{u}) :=
+    MorphismProperty.IsStableUnderBaseChange.respectsIso
+  have : Flat ((Over.pullback (c.π.app i)).map F).left :=
+    (overPullback_map_terminal_iff @Flat _ (Over.mk p)).2 hflat
+  have : CompactSpace (Over.mk (𝟙 (D.obj i))).left := inferInstanceAs (CompactSpace (D.obj i))
+  have : QuasiSeparatedSpace (Over.mk (𝟙 (D.obj i))).left :=
+    inferInstanceAs (QuasiSeparatedSpace (D.obj i))
+  obtain ⟨k, a, ha⟩ := exists_flat_baseChange_of_limitBaseChange D c i (Over.mk p)
+    (Over.mk (𝟙 (D.obj i))) F hc
+  have hg' : IsPullback g f p (c.π.app k ≫ D.map a) := by rwa [c.w]
+  exact ⟨k, _, pullback.snd p (D.map a), _, finitePresentation_pullback_snd _ _ hp,
+    fun _ ↦ (overPullback_map_terminal_iff @Flat _ (Over.mk p)).1 ha,
+    hg'.of_right' (.of_hasPullback p (D.map a))⟩
 
-/-- **The descent of a flat sectioned morphism to a stage.** Let `S` be the limit of a cofiltered
-diagram of affine schemes with affine transition morphisms. A flat sectioned morphism of finite
-presentation over `S` is the base change of a flat sectioned morphism of finite presentation over
-one of the stages. -/
-theorem exists_flat_section_model_of_isLimit (hc : IsLimit c) (f : X ⟶ c.pt) (s : c.pt ⟶ X)
-    (hsec : s ≫ f = 𝟙 c.pt) (hf : FinitePresentation f) (hflat : Flat f) :
-    ∃ (k : I) (X₀ : Scheme.{u}) (f₀ : X₀ ⟶ D.obj k) (s₀ : D.obj k ⟶ X₀) (g' : X ⟶ X₀),
-      FinitePresentation f₀ ∧ Flat f₀ ∧ s₀ ≫ f₀ = 𝟙 (D.obj k) ∧
-        IsPullback g' f f₀ (c.π.app k) ∧ s ≫ g' = c.π.app k ≫ s₀ := by
-  obtain ⟨j, X₁, f₁, s₁, g₁, hf₁, hs₁, hpb₁, hsc₁⟩ := exists_section_model D c hc f s hsec hf
-  have : LocallyOfFinitePresentation f₁ := hf₁.1
-  have : QuasiCompact f₁ := hf₁.2.1
-  have : QuasiSeparated f₁ := hf₁.2.2
-  let F₁ : Over.mk f₁ ⟶ Over.mk (𝟙 (D.obj j)) := Over.homMk f₁
-  -- The hypotheses of Tag 04AI, in the shape its instance arguments are synthesized in.
-  have : CompactSpace (Over.mk f₁).left := QuasiCompact.compactSpace_of_compactSpace f₁
-  have : QuasiSeparatedSpace (Over.mk f₁).left := quasiSeparatedSpace_of_quasiSeparated f₁
-  have : CompactSpace (Over.mk (𝟙 (D.obj j))).left := inferInstanceAs (CompactSpace (D.obj j))
-  have : QuasiSeparatedSpace (Over.mk (𝟙 (D.obj j))).left :=
-    inferInstanceAs (QuasiSeparatedSpace (D.obj j))
-  have : LocallyOfFinitePresentation F₁.left := hf₁.1
-  -- Flatness of the base change of `f₁` to the limit, as Tag 04AI consumes it.
-  have hb : Flat (pullback.snd (Over.mk f₁).hom (c.π.app j)) :=
-    (MorphismProperty.arrow_mk_iso_iff (@Flat)
-      (Arrow.isoMk hpb₁.isoPullback (Iso.refl c.pt) (by simp))).mp hflat
-  have : IsIso (Over.mk (𝟙 (D.obj j))).hom := inferInstanceAs (IsIso (𝟙 _))
-  have : Flat ((Over.pullback (c.π.app j)).map F₁).left :=
-    (flat_overPullback_map_left_iff (c.π.app j) F₁).mpr hb
-  obtain ⟨k, ekj, hFk⟩ := exists_flat_baseChange_of_limitBaseChange D c j
-    (Over.mk f₁) (Over.mk (𝟙 (D.obj j))) F₁ hc
-  -- The model over the later stage `k`.
-  have hu : c.π.app k ≫ D.map ekj = c.π.app j := c.w ekj
-  have hR := IsPullback.of_hasPullback f₁ (D.map ekj)
-  have hcomp : IsPullback g₁ f f₁ (c.π.app k ≫ D.map ekj) := hu ▸ hpb₁
-  have hL : IsPullback (hR.lift g₁ (f ≫ c.π.app k)
-      (hcomp.w.trans (Category.assoc _ _ _).symm)) f (pullback.snd f₁ (D.map ekj))
-      (c.π.app k) := hcomp.of_right' hR
-  have hcond : (D.map ekj ≫ s₁) ≫ f₁ = 𝟙 (D.obj k) ≫ D.map ekj := by
-    rw [Category.assoc, hs₁, Category.comp_id, Category.id_comp]
-  refine ⟨k, pullback f₁ (D.map ekj), pullback.snd f₁ (D.map ekj),
-    pullback.lift (D.map ekj ≫ s₁) (𝟙 _) hcond, _, finitePresentation_pullback_snd _ _ hf₁,
-    (flat_overPullback_map_left_iff (D.map ekj) F₁).mp hFk, pullback.lift_snd _ _ _, hL, ?_⟩
-  refine pullback.hom_ext ?_ ?_
-  · rwa [Category.assoc, hR.lift_fst, Category.assoc, pullback.lift_fst, ← Category.assoc, hu]
-  · rw [Category.assoc, hR.lift_snd, Category.assoc, pullback.lift_snd, Category.comp_id,
-      ← Category.assoc, hsec, Category.id_comp]
+/-- A section of the base change to the limit of affine schemes of a morphism `p` locally of finite
+presentation is the base change of a section of `p` after a base change to one of these schemes. -/
+private theorem exists_section_model (hc : IsLimit c) {f : X ⟶ c.pt} {s : c.pt ⟶ X}
+    (hsec : s ≫ f = 𝟙 c.pt) {i : I} {Y : Scheme.{u}} {p : Y ⟶ D.obj i}
+    [LocallyOfFinitePresentation p] {g : X ⟶ Y} (hg : IsPullback g f p (c.π.app i)) :
+    ∃ (j : I) (a : j ⟶ i) (s₀ : D.obj j ⟶ pullback p (D.map a)) (g' : X ⟶ pullback p (D.map a)),
+      s₀ ≫ pullback.snd p (D.map a) = 𝟙 _ ∧
+        IsPullback g' f (pullback.snd p (D.map a)) (c.π.app j) ∧ s ≫ g' = c.π.app j ≫ s₀ := by
+  have : InitiallySmall.{u} (Over i) := initiallySmall_of_essentiallySmall _
+  have (j : Over i) : CompactSpace ((Over.forget i ⋙ D).obj j) :=
+    inferInstanceAs (CompactSpace (D.obj j.left))
+  have (j : Over i) : QuasiSeparatedSpace ((Over.forget i ⋙ D).obj j) :=
+    inferInstanceAs (QuasiSeparatedSpace (D.obj j.left))
+  obtain ⟨j, t, ht, htp⟩ :=
+    Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation_of_initiallySmall
+      (Over.forget i ⋙ D) (c.whisker (Over.forget i)) {
+        app := fun j ↦ D.map j.hom
+        naturality := fun _ _ a ↦ by simp [← D.map_comp] } p
+      ((Functor.Initial.isLimitWhiskerEquiv (Over.forget i) c).symm hc) (s ≫ g) (by
+        ext j
+        simp [hg.w, reassoc_of% hsec])
+  have hR := IsPullback.of_hasPullback p (D.map j.hom)
+  have hg' : IsPullback g f p (c.π.app j.left ≫ D.map j.hom) := by rwa [c.w]
+  refine ⟨j.left, j.hom, pullback.lift t (𝟙 _) (htp.trans (Category.id_comp _).symm), _,
+    pullback.lift_snd _ _ _, hg'.of_right' hR, pullback.hom_ext ?_ ?_⟩
+  · rw [Category.assoc, hR.lift_fst, Category.assoc, pullback.lift_fst]
+    exact ht.symm
+  · rw [Category.assoc, hR.lift_snd, Category.assoc, pullback.lift_snd, reassoc_of% hsec,
+      Category.comp_id]
 
-end Diagram
+/-- A morphism of finite presentation to `Spec R` with a section is the base change of a morphism of
+finite presentation with a section to a Noetherian scheme, which is flat if the given one is. -/
+theorem exists_isNoetherian_model {R : CommRingCat.{u}} (f : X ⟶ Spec R) (s : Spec R ⟶ X)
+    (hsec : s ≫ f = 𝟙 _) (hf : FinitePresentation f) :
+    ∃ (D₀ : ConnectedAlongSection.{u}) (g' : X ⟶ D₀.X) (g : Spec R ⟶ D₀.Y),
+      IsNoetherian D₀.Y ∧ FinitePresentation D₀.f ∧ (Flat f → Flat D₀.f) ∧
+        IsPullback g' f D₀.f g ∧ s ≫ g' = g ≫ D₀.s := by
+  let D := R.finiteSubalgebras.op ⋙ Scheme.Spec
+  let c : Cone D := Scheme.Spec.mapCone R.finiteSubalgebrasCocone.op
+  have hc : IsLimit c := isLimitOfPreserves _ R.finiteSubalgebrasIsColimit.op
+  have (i : (Finset R)ᵒᵖ) : IsAffine (D.obj i) := inferInstanceAs (IsAffine (Spec _))
+  obtain ⟨i, Y, p, g, hp, hflat, hg⟩ := exists_flat_model hc f hf
+  have := hp.1
+  obtain ⟨j, a, s₀, g', hs₀, hg', hs⟩ := exists_section_model hc hsec hg
+  refine ⟨⟨_, _, pullback.snd p (D.map a), s₀, hs₀⟩, g', c.π.app j, ?_,
+    finitePresentation_pullback_snd _ _ hp, fun h ↦ ?_, hg', hs⟩
+  · have : Algebra.FiniteType ℤ (Algebra.adjoin ℤ (j.unop : Set R)) :=
+      (Subalgebra.fg_iff_finiteType _).mp (Subalgebra.fg_adjoin_finset _)
+    have : IsNoetherianRing (Algebra.adjoin ℤ (j.unop : Set R)) :=
+      Algebra.FiniteType.isNoetherianRing ℤ _
+    exact inferInstanceAs (IsNoetherian (Spec (.of (Algebra.adjoin ℤ (j.unop : Set R)))))
+  · have := hflat h
+    exact inferInstanceAs (Flat (pullback.snd p (D.map a)))
 
-end
-
-end ConnectedAlongSection
-
-end AlgebraicGeometry
-
-end
+end AlgebraicGeometry.ConnectedAlongSection

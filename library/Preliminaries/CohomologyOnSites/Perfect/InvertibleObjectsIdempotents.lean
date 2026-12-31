@@ -2,13 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsIdempotents.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjects
-public import Preliminaries.CohomologyOfSheaves.InvertibleDerivedIdempotents
 public import Mathlib.RingTheory.Idempotents
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
+public import Preliminaries.Categories.Limits.CoproductOffDiagonal
+public import Preliminaries.Categories.Monoidal.InvertibleObjectDual
+public import Preliminaries.CohomologyOfSheaves.DerivedQCoh.StructureSheafAsADerivedUnit
+public import Preliminaries.CohomologyOfSheaves.Homology.StrictlyPerfectRestriction
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedSingleTensorIso
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorShiftCancel
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.Idempotents
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.LocalStalk
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.CanonicalTruncation
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.FiniteFreeRepresentation
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.FiniteType
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.LocalApproximation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftUnitorNaturality
+public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjects
+public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
+public import Preliminaries.CommutativeAlgebra.LocalRing.IdempotentElem
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.ModulesOnSites.Sheaf.RingSheafProductFactorLimit
+public import Preliminaries.ModulesOnSites.Sheaf.SheafifiedDirectSum
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import Preliminaries.SheavesOfModules.Divisors.IdealSheafSections.DualBasisOne
+public import Preliminaries.SheavesOfModules.MeromorphicGenericPointDecomposition.Coproduct
+public import Preliminaries.SheavesOfModules.TensorAndDuals.FlatPullback
+public import Preliminaries.SheavesOfModules.TensorExactness
+public import SchemeTheory.ConstructionsOfSchemes.MeromorphicGenericPointDecomposition.Quasicoherent
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 
 /-!
 # Product decompositions of the structure sheaf of a ringed site from global idempotents
@@ -61,7 +92,7 @@ universe u
 
 namespace AlgebraicGeometry.RingedSite.InvertibleDerived
 
-open DCAG.Cohomology.InvertibleDerived (mem_corner_iff_of_comm idem_mul_mul)
+open IsIdempotentElem (mem_corner_iff_mul_left mul_mul_eq)
 
 variable {X : RingedSite.{u, u, u}}
 
@@ -209,7 +240,7 @@ abbrev Corner (n : ℤ) (U : X.Cᵒᵖ) : Type u := (E.idem n U).Corner
 
 /-- An element of the corner `e_n O(U)` is fixed by multiplication by `e_n`. -/
 theorem mem_corner (n : ℤ) {U : X.Cᵒᵖ} (a : E.Corner n U) : (E.e n).val U * a.1 = a.1 :=
-  (mem_corner_iff_of_comm (E.idem n U)).mp a.2
+  (IsIdempotentElem.mem_corner_iff_mul_left (E.idem n U)).mp a.2
 
 /-- Where `e_n` vanishes, so does its corner. -/
 theorem corner_val_eq_zero {n : ℤ} {U : X.Cᵒᵖ} (h : (E.e n).val U = 0) (a : E.Corner n U) :
@@ -222,7 +253,7 @@ theorem Corner.ext {n : ℤ} {U : X.Cᵒᵖ} {a b : E.Corner n U} (h : a.1 = b.1
 
 /-- The element `e_n s` of the corner, for a section `s` of `O`. -/
 def toCorner (n : ℤ) {U : X.Cᵒᵖ} (s : (X.O.obj.obj U : Type u)) : E.Corner n U :=
-  ⟨(E.e n).val U * s, (mem_corner_iff_of_comm (E.idem n U)).mpr
+  ⟨(E.e n).val U * s, (IsIdempotentElem.mem_corner_iff_mul_left (E.idem n U)).mpr
     (by rw [← mul_assoc, (E.idem n U).eq])⟩
 
 /-- The underlying section of `toCorner n s` is `e_n s`. -/
@@ -231,7 +262,7 @@ theorem toCorner_val (n : ℤ) {U : X.Cᵒᵖ} (s : (X.O.obj.obj U : Type u)) :
 
 /-- Restriction of sections of the corner rings. -/
 def cornerMap (n : ℤ) {U V : X.Cᵒᵖ} (f : U ⟶ V) : E.Corner n U →+* E.Corner n V where
-  toFun a := ⟨X.O.obj.map f a.1, (mem_corner_iff_of_comm (E.idem n V)).mpr (by
+  toFun a := ⟨X.O.obj.map f a.1, (IsIdempotentElem.mem_corner_iff_mul_left (E.idem n V)).mpr (by
     rw [← (E.e n).map_val f, ← map_mul, E.mem_corner n a])⟩
   map_one' := Corner.ext E ((E.e n).map_val f)
   map_mul' a b := Corner.ext E (map_mul _ a.1 b.1)
@@ -266,7 +297,7 @@ theorem isSheaf_factorPresheaf (n : ℤ) : Presheaf.IsSheaf X.J (E.factorPreshea
     refine eq_of_locally_eq hS _ _ fun V f hf => ?_
     rw [map_mul, (E.e n).map_val]
     exact (congrArg _ (ht f hf)).trans ((E.mem_corner n (x f hf)).trans (ht f hf).symm)
-  exact ⟨⟨t, (mem_corner_iff_of_comm (E.idem n _)).mpr hmem⟩,
+  exact ⟨⟨t, (IsIdempotentElem.mem_corner_iff_mul_left (E.idem n _)).mpr hmem⟩,
     fun V f hf => Corner.ext E (ht f hf),
     fun t' ht' => Corner.ext E (htu t'.1 fun V f hf => congrArg Subtype.val (ht' f hf))⟩
 
@@ -283,7 +314,7 @@ theorem toCorner_naturality (n : ℤ) {U V : X.Cᵒᵖ} (f : U ⟶ V) (s : (X.O.
 def toCornerHom (n : ℤ) (U : X.Cᵒᵖ) : (X.O.obj.obj U : Type u) →+* E.Corner n U where
   toFun s := E.toCorner n s
   map_one' := Corner.ext E (mul_one _)
-  map_mul' s t := Corner.ext E (idem_mul_mul (E.idem n U) s t)
+  map_mul' s t := Corner.ext E (IsIdempotentElem.mul_mul_eq (E.idem n U) s t)
   map_zero' := Corner.ext E (mul_zero _)
   map_add' s t := Corner.ext E (mul_add _ s t)
 

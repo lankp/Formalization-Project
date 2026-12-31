@@ -2,33 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FlatOpenRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Topology.Sheaves.CommRingCat
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.SheavesOfModules.TensorExactness
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
+public import SchemeTheory.Divisors.AssociatedPoints
+public import Std.Tactic.BVDecide.Normalize.Prop
 public import Mathlib.RingTheory.Flat.Stability
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyFreeRank
 public import Preliminaries.SheavesOfModules.Flat.Stalk
 public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
 
 /-!
-# Restriction to an open subspace preserves flatness
-
-Let `(X, O_X)` be a ringed space, `U ⊆ X` open and `M` a flat sheaf of `O_X`-modules. Then the
-restriction of `M` to the open subspace `(U, O_X|_U)` is a flat sheaf of `O_X|_U`-modules.
-
-## Main results
-
-* `AlgebraicGeometry.SheafOfModules.isFlat_of_ringEquiv`: flatness of a module transported
-  along a ring isomorphism of its scalars.
-* `AlgebraicGeometry.SheafOfModules.isFlat_restrictMod`: **restriction to an open subspace
-  preserves flatness.**
+# Flat sheaves of modules on an open subspace
 
 ## References
 
 * [Stacks Project, Tag 05NE](https://stacks.math.columbia.edu/tag/05NE)
-* [Stacks Project, Tag 0E8J](https://stacks.math.columbia.edu/tag/0E8J)
-* [Stacks Project, Tag 03ER](https://stacks.math.columbia.edu/tag/03ER)
 -/
 
 @[expose] public section
@@ -39,11 +45,9 @@ universe u
 
 namespace AlgebraicGeometry.SheafOfModules
 
-/-- **Flatness transported along a ring isomorphism of the scalars.** If `M` is a flat
-`S`-module, `e : R ≃+* S` and the `R`-action on `M` is the `S`-action read through `e`, then `M`
-is a flat `R`-module. -/
+/-- A flat `S`-module is flat over `R` for an isomorphism `R ≅ S`. -/
 theorem isFlat_of_ringEquiv {R S : Type u} [CommRing R] [CommRing S]
-    {M : Type u} [AddCommGroup M] [Module R M] [Module S M] [Module.Flat S M]
+    {M : Type u} [AddCommGroup M] [Module R M] [Module S M] [hM : Module.Flat S M]
     (e : R ≃+* S) (hsmul : ∀ (r : R) (m : M), r • m = e r • m) :
     Module.Flat R M := by
   let _inst : Algebra R S := e.toRingHom.toAlgebra
@@ -63,8 +67,7 @@ theorem isFlat_of_ringEquiv {R S : Type u} [CommRing R] [CommRing S]
         right_inv := fun r ↦ e.symm_apply_apply r }
   exact Module.Flat.trans R S M
 
-/-- The restriction of a sheaf of commutative rings to an open subset, as a sheaf on the
-subspace. -/
+/-- The restriction of a sheaf of commutative rings to an open subspace. -/
 noncomputable def commRingRestrict {X : TopCat.{u}} (U : Opens X)
     (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u}) :
     Sheaf (Opens.grothendieckTopology (TopCat.of (U : Type u))) CommRingCat.{u} :=
@@ -72,8 +75,7 @@ noncomputable def commRingRestrict {X : TopCat.{u}} (U : Opens X)
     (Opens.grothendieckTopology (TopCat.of (U : Type u)))
     (Opens.grothendieckTopology X)).obj O
 
-/-- The stalk of the restriction of a sheaf of modules to an open subspace is a module over the
-`CommRingCat`-valued stalk of the restricted structure sheaf. -/
+/-- The stalk of `M|_U` as a module over the stalk of `O|_U`. -/
 noncomputable instance instModuleStalkRestrictModComm {X : TopCat.{u}} (U : Opens X)
     (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
     (M : _root_.SheafOfModules.{u} (LocallyFreeRank.toRingSheaf X O)) (y : (U : Type u)) :
@@ -83,8 +85,7 @@ noncomputable instance instModuleStalkRestrictModComm {X : TopCat.{u}} (U : Open
   LocallyFreeRank.instModuleStalkF (TopCat.of (U : Type u)) (commRingRestrict U O)
     (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M) y
 
-/-- The stalk of `M` at a point of `U`, as a module over the stalk of the *restricted* sheaf of
-rings, through `LocallyFreeRank.restrictStalkRingEquiv`. -/
+/-- The stalk of `M` at a point of `U` as a module over the stalk of `O|_U`. -/
 noncomputable instance instModuleStalkRestrictStalkRing {X : TopCat.{u}} (U : Opens X)
     (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
     (M : _root_.SheafOfModules.{u} (LocallyFreeRank.toRingSheaf X O)) (x : X) (hU : x ∈ U) :
@@ -92,8 +93,8 @@ noncomputable instance instModuleStalkRestrictStalkRing {X : TopCat.{u}} (U : Op
       (ToType (TopCat.Presheaf.stalk M.val.presheaf x)) :=
   Module.compHom _ (LocallyFreeRank.restrictStalkRingEquiv X O x hU).toRingHom
 
-/-- The ring isomorphism between the stalk `LocallyFreeRank.restrictStalkRing` of the restricted
-sheaf of rings and the `CommRingCat`-valued stalk of `commRingRestrict U O` at `⟨x, hU⟩`. -/
+/-- The two stalks of `O|_U` at a point of `U`, of rings and of commutative rings, are isomorphic.
+-/
 noncomputable def restrictCommStalkRingEquiv {X : TopCat.{u}} (U : Opens X)
     (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u}) (x : X) (hU : x ∈ U) :
     LocallyFreeRank.restrictStalkRing X O x U hU ≃+*
@@ -101,8 +102,7 @@ noncomputable def restrictCommStalkRingEquiv {X : TopCat.{u}} (U : Opens X)
         (⟨x, hU⟩ : (U : Type u))) :=
   SemilinearStalk.commStalkRingEquiv (commRingRestrict U O).obj (⟨x, hU⟩ : (U : Type u))
 
-/-- The two actions of the restricted ring stalk on the stalk of a restricted sheaf of modules
-agree through `restrictCommStalkRingEquiv`. -/
+/-- `restrictCommStalkRingEquiv` respects the actions on the stalk of `M|_U`. -/
 theorem restrictCommStalkRingEquiv_smul {X : TopCat.{u}} (U : Opens X)
     (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
     (M : _root_.SheafOfModules.{u} (LocallyFreeRank.toRingSheaf X O)) (x : X) (hU : x ∈ U)
@@ -115,59 +115,57 @@ theorem restrictCommStalkRingEquiv_smul {X : TopCat.{u}} (U : Opens X)
     (⟨x, hU⟩ : (U : Type u))
     (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M).val s n
 
-/-- **Restriction to an open subspace preserves flatness of a sheaf of modules.** -/
+/-- The stalks of the restriction of a flat sheaf of modules to an open subspace are flat. -/
+private theorem flat_stalk_restrictMod {X : TopCat.{u}} (U : Opens X)
+    (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
+    (M : _root_.SheafOfModules.{u} (LocallyFreeRank.toRingSheaf X O))
+    (hM : IsFlat.{u, u, u, u} (O := O) M) (x : X) (hU : x ∈ U) :
+    Module.Flat (ToType (TopCat.Presheaf.stalk (C := CommRingCat.{u})
+        (commRingRestrict U O).obj (⟨x, hU⟩ : (U : Type u))))
+      (ToType (TopCat.Presheaf.stalk (X := TopCat.of (U : Type u))
+        (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M).val.presheaf
+        (⟨x, hU⟩ : (U : Type u)))) := by
+  let e := (restrictCommStalkRingEquiv U O x hU).symm.trans
+    (LocallyFreeRank.restrictStalkRingEquiv X O x (U := U) hU)
+  let instMx : Module (ToType (TopCat.Presheaf.stalk (C := CommRingCat.{u})
+        (commRingRestrict U O).obj (⟨x, hU⟩ : (U : Type u))))
+      (ToType (TopCat.Presheaf.stalk M.val.presheaf x)) :=
+    Module.compHom _ e.toRingHom
+  have _hflat : Module.Flat (ToType (TopCat.Presheaf.stalk (C := CommRingCat.{u})
+        (commRingRestrict U O).obj (⟨x, hU⟩ : (U : Type u))))
+      (ToType (TopCat.Presheaf.stalk M.val.presheaf x)) :=
+    isFlat_of_ringEquiv (hM := (isFlat_iff_stalk_flat O M).1 hM x) e (fun _ _ ↦ rfl)
+  obtain ⟨eL⟩ :=
+    LocallyFreeRank.Trivialization.stalk_restrictMod_linearEquiv X O M x (U := U) hU
+  let eA : (ToType (TopCat.Presheaf.stalk (X := TopCat.of (U : Type u))
+        (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M).val.presheaf
+        (⟨x, hU⟩ : (U : Type u)))) ≃+
+      (ToType (TopCat.Presheaf.stalk M.val.presheaf x)) :=
+    { eL.toEquiv with map_add' := eL.map_add' }
+  have hsm : ∀ (r : ToType (TopCat.Presheaf.stalk (C := CommRingCat.{u})
+        (commRingRestrict U O).obj (⟨x, hU⟩ : (U : Type u))))
+      (n : ToType (TopCat.Presheaf.stalk (X := TopCat.of (U : Type u))
+        (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M).val.presheaf
+        (⟨x, hU⟩ : (U : Type u)))),
+      eA (r • n) = r • eA n := fun r n ↦ by
+    have h₁ : r • n = (restrictCommStalkRingEquiv U O x hU).symm r • n := by
+      rw [← restrictCommStalkRingEquiv_smul U O M x hU
+        ((restrictCommStalkRingEquiv U O x hU).symm r) n, RingEquiv.apply_symm_apply]
+    rw [h₁]
+    exact eL.map_smul' _ n
+  exact Module.Flat.of_linearEquiv
+    (eA.toLinearEquiv (R := ToType (TopCat.Presheaf.stalk (C := CommRingCat.{u})
+      (commRingRestrict U O).obj (⟨x, hU⟩ : (U : Type u)))) hsm)
+
+/-- The restriction of a flat sheaf of modules to an open subspace is flat. -/
 theorem isFlat_restrictMod {X : TopCat.{u}} (U : Opens X)
     (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
     (M : _root_.SheafOfModules.{u} (LocallyFreeRank.toRingSheaf X O))
     (hM : IsFlat.{u, u, u, u} (O := O) M) :
     IsFlat.{u, u, u, u} (O := commRingRestrict U O)
-      (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M) := by
-  have hkey : ∀ y : (U : Type u),
-      Module.Flat (ToType (TopCat.Presheaf.stalk (C := CommRingCat.{u})
-          (commRingRestrict U O).obj y))
-        (ToType (TopCat.Presheaf.stalk (X := TopCat.of (U : Type u))
-          (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M).val.presheaf
-          y)) := by
-    rintro ⟨x, hU⟩
-    let e := (restrictCommStalkRingEquiv U O x hU).symm.trans
-      (LocallyFreeRank.restrictStalkRingEquiv X O x (U := U) hU)
-    let instMx : Module (ToType (TopCat.Presheaf.stalk (C := CommRingCat.{u})
-          (commRingRestrict U O).obj (⟨x, hU⟩ : (U : Type u))))
-        (ToType (TopCat.Presheaf.stalk M.val.presheaf x)) :=
-      Module.compHom _ e.toRingHom
-    have _hflat : Module.Flat (ToType (TopCat.Presheaf.stalk (C := CommRingCat.{u})
-          (commRingRestrict U O).obj (⟨x, hU⟩ : (U : Type u))))
-        (ToType (TopCat.Presheaf.stalk M.val.presheaf x)) :=
-      @isFlat_of_ringEquiv _ _ _ _ _ _ _ _ ((isFlat_iff_stalk_flat O M).1 hM x) e (fun _ _ ↦ rfl)
-    obtain ⟨eL⟩ :=
-      LocallyFreeRank.Trivialization.stalk_restrictMod_linearEquiv X O M x (U := U) hU
-    let eA : (ToType (TopCat.Presheaf.stalk (X := TopCat.of (U : Type u))
-          (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M).val.presheaf
-          (⟨x, hU⟩ : (U : Type u)))) ≃+
-        (ToType (TopCat.Presheaf.stalk M.val.presheaf x)) :=
-      { toFun := eL.toFun
-        invFun := eL.invFun
-        left_inv := eL.left_inv
-        right_inv := eL.right_inv
-        map_add' := eL.map_add' }
-    have hsm : ∀ (r : ToType (TopCat.Presheaf.stalk (C := CommRingCat.{u})
-          (commRingRestrict U O).obj (⟨x, hU⟩ : (U : Type u))))
-        (n : ToType (TopCat.Presheaf.stalk (X := TopCat.of (U : Type u))
-          (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M).val.presheaf
-          (⟨x, hU⟩ : (U : Type u)))),
-        eA (r • n) = r • eA n := by
-      intro r n
-      have h₁ : r • n = (restrictCommStalkRingEquiv U O x hU).symm r • n := by
-        rw [← restrictCommStalkRingEquiv_smul U O M x hU
-          ((restrictCommStalkRingEquiv U O x hU).symm r) n, RingEquiv.apply_symm_apply]
-      rw [h₁]
-      exact eL.map_smul' _ n
-    exact Module.Flat.of_linearEquiv
-      (eA.toLinearEquiv (R := ToType (TopCat.Presheaf.stalk (C := CommRingCat.{u})
-        (commRingRestrict U O).obj (⟨x, hU⟩ : (U : Type u)))) hsm)
-  exact (isFlat_iff_stalk_flat (commRingRestrict U O)
-    (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M)).2 hkey
+      (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M) :=
+  (isFlat_iff_stalk_flat (commRingRestrict U O)
+    (LocallyFreeRank.restrictMod X U (LocallyFreeRank.toRingSheaf X O) M)).2
+      fun y ↦ flat_stalk_restrictMod U O M hM y.1 y.2
 
 end AlgebraicGeometry.SheafOfModules
-
-end

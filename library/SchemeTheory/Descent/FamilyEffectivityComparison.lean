@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FamilyEffectivityComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,47 +11,25 @@ public import SchemeTheory.Descent.PullbackFullyFaithful.DescentIso
 public import SchemeTheory.Descent.Scheme.SingleMorphism
 
 /-!
-# Effectivity relative to a morphism and relative to its one-member family
+# Effectivity for a morphism and for the family consisting of it
 
-A descent datum for a single morphism `f : X ⟶ S` of schemes is a descent datum for the
-one-member family consisting of `f`, and the library carries two canonical-datum functors for
-it: `AlgebraicGeometry.DescentData.canonicalFunctor`, which pulls the trivial descent datum of
-an `S`-scheme back along the square expressing `f` as a base change of `𝟙 S`, and
-`AlgebraicGeometry.canonicalFamilyDescentFunctor`, which writes the components of the canonical
-datum of a family down directly. The two agree, so the two notions of effectivity they define
-agree as well.
+Effectivity of a descent datum for a single morphism `f : X ⟶ S` can be defined by the pullback of
+trivial descent data or by the canonical descent data of the family with the one member `f`.  The
+two functors which assign to a scheme over `S` a descent datum are isomorphic, so the two notions
+agree.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.pulledBackTrivialDatumIso` identifies the pullback of a descent
-  datum relative to `𝟙 S` with the canonical descent datum of its underlying `S`-scheme.
-* `AlgebraicGeometry.DescentData.canonicalFunctorIso` is the resulting isomorphism of
-  canonical-datum functors.
+* `AlgebraicGeometry.DescentData.canonicalFunctorIso`: the isomorphism of the two functors.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.actOn_id`: a descent datum relative to the identity of `S` acts
-  by the first projection.
-* `AlgebraicGeometry.DescentData.isFamilyEffective_iff_isEffective`, with the two implications
-  `AlgebraicGeometry.DescentData.isFamilyEffective_of_isEffective` and
-  `AlgebraicGeometry.DescentData.isEffective_of_isFamilyEffective`: **the two notions of
-  effectivity of a descent datum relative to a single morphism agree.**
+* `AlgebraicGeometry.DescentData.isFamilyEffective_iff_isEffective`: the two notions agree.
 
 ## Implementation notes
 
-Both constructions are compared through the gluing action on the literal fibre products rather
-than by unfolding either of them. The pullback functor of a commutative square exposes its
-gluing isomorphism only through the projections of the fibre products it lives on
-(`AlgebraicGeometry.DescentData.PullbackFunctor.sourceMap` and its companions), and the
-canonical datum of a family exposes its transition map only through the two projections which
-characterize it; `AlgebraicGeometry.DescentData.isoOfActOn` turns the resulting pair of
-projection identities into an isomorphism of descent data.
-
-`AlgebraicGeometry.CanonicalDatum.datum` and `AlgebraicGeometry.CanonicalDatum.functor` are
-made `implicit_reducible` for this file. Their components are the base changes
-`(Over.pullback (f i)).obj U`, and the statements below compose with the projections of those
-fibre products, so the identification of a component with its base change has to be available
-to the elaborator and not only to `exact`.
+`CanonicalDatum.datum` and `CanonicalDatum.functor` are locally `implicit_reducible`: the statements
+compose with projections of the fibre products which are their components.
 
 ## References
 
@@ -73,8 +51,7 @@ attribute [local implicit_reducible] CanonicalDatum.datum CanonicalDatum.functor
 
 variable {S X : Scheme.{u}} {f : X ⟶ S}
 
-/-- A descent datum relative to the identity morphism of `S` has nothing to glue: its gluing
-action on `V ×_S S` is the first projection. -/
+/-- The action of a descent datum relative to the identity of `S` is the first projection. -/
 lemma actOn_id (D : DescentData (fun _ : Unit ↦ 𝟙 S)) :
     D.actOn = pullback.fst ((D.obj ()).hom ≫ 𝟙 S) (𝟙 S) := by
   have hsnd : pullback.fst ((D.obj ()).hom ≫ 𝟙 S) (𝟙 S) ≫ (D.obj ()).hom =
@@ -92,14 +69,13 @@ lemma actOn_id (D : DescentData (fun _ : Unit ↦ 𝟙 S)) :
     _ = pullback.fst ((D.obj ()).hom ≫ 𝟙 S) (𝟙 S) := D.act_self _
 
 variable (f) in
-/-- The canonical descent datum of a scheme over `S` relative to the one-member family
-consisting of `f : X ⟶ S`. -/
+/-- The canonical descent datum of a scheme over `S` relative to the family with the one member
+`f`. -/
 abbrev canonicalSingletonFamilyDatum (U : Over S) : DescentDatum f :=
   (canonicalFamilyDescentFunctor (fun _ : Unit ↦ f)).functor.obj U
 
-/-- The gluing action of the canonical descent datum of an `S`-scheme `U` relative to the
-one-member family `f`, followed by the projection to `U`, forgets the second factor: this is one
-of the two identities characterizing the canonical transition map. -/
+/-- The action of the canonical descent datum of `U`, followed by the projection to `U`, is the
+first projection followed by the projection to `U`. -/
 lemma canonicalSingletonFamilyDatum_actOn_comp_fst (U : Over S) :
     (canonicalSingletonFamilyDatum f U).actOn ≫ pullback.fst U.hom f =
       pullback.fst (((canonicalSingletonFamilyDatum f U).obj ()).hom ≫ f) f ≫
@@ -108,9 +84,8 @@ lemma canonicalSingletonFamilyDatum_actOn_comp_fst (U : Over S) :
   simp only [eqToHom_refl, Over.id_left, Category.id_comp] at h
   simpa only [DescentData.actOn, Category.assoc] using h
 
-/-- Pulling a descent datum relative to the identity of `S` back along the square expressing
-`f : X ⟶ S` as a base change of `𝟙 S` gives the canonical descent datum, relative to the
-one-member family `f`, of its underlying scheme over `S`. -/
+/-- The pullback along `f` of a descent datum relative to `𝟙 S` is the canonical descent datum of
+its underlying scheme over `S`. -/
 def pulledBackTrivialDatumIso (P : PullbackFunctor (𝟙 S) f (𝟙 S) f (by simp))
     (T : DescentData (fun _ : Unit ↦ 𝟙 S)) :
     P.functor.obj T ≅ canonicalSingletonFamilyDatum f (T.obj ()) := by
@@ -123,8 +98,7 @@ def pulledBackTrivialDatumIso (P : PullbackFunctor (𝟙 S) f (𝟙 S) f (by sim
       canonicalSingletonFamilyDatum_actOn_comp_fst, actOnMap_fst_assoc]
   · rw [Category.assoc, P.objIso_hom_left_snd T, actOn_hom, Category.assoc, hE, actOnMap_snd]
 
-/-- **The canonical descent datum functor of a morphism is the canonical descent datum functor
-of the one-member family consisting of it.** -/
+/-- The two functors from schemes over `S` to descent data for `f` are isomorphic. -/
 def canonicalFunctorIso (f : X ⟶ S) :
     canonicalFunctor f ≅ (canonicalFamilyDescentFunctor (fun _ : Unit ↦ f)).functor :=
   NatIso.ofComponents
@@ -133,10 +107,8 @@ def canonicalFunctorIso (f : X ⟶ S) :
     fun g ↦ hom_ext fun _ ↦
       ((pullbackFunctor (𝟙 S) f (𝟙 S) f (by simp)).map ((trivialFunctor S).map g)).symm
 
-/-- **The two notions of effectivity of a descent datum relative to a single morphism agree.**
-Being isomorphic to the canonical descent datum of an `S`-scheme relative to `f`, in the sense
-of the one-member family consisting of `f`, is the same as being so in the sense of the pullback
-of a trivial descent datum. -/
+/-- A descent datum for a morphism is effective if and only if it is effective for the family
+with this one member. -/
 theorem isFamilyEffective_iff_isEffective (D : DescentDatum f) :
     D.IsFamilyEffective ↔ D.IsEffective := by
   constructor
@@ -145,14 +117,13 @@ theorem isFamilyEffective_iff_isEffective (D : DescentDatum f) :
   · rintro ⟨U, ⟨e⟩⟩
     exact ⟨U, ⟨((canonicalFunctorIso f).app U).symm ≪≫ e⟩⟩
 
-/-- An effective descent datum relative to a single morphism is effective relative to the
-one-member family consisting of that morphism. -/
+/-- An effective descent datum for a morphism is effective for the family with this one member. -/
 theorem isFamilyEffective_of_isEffective {D : DescentDatum f} (h : D.IsEffective) :
     D.IsFamilyEffective :=
   (isFamilyEffective_iff_isEffective D).2 h
 
-/-- A descent datum relative to a single morphism which is effective for the one-member family
-consisting of that morphism is effective. -/
+/-- A descent datum for a morphism which is effective for the family with this one member is
+effective. -/
 theorem isEffective_of_isFamilyEffective {D : DescentDatum f} (h : D.IsFamilyEffective) :
     D.IsEffective :=
   (isFamilyEffective_iff_isEffective D).1 h

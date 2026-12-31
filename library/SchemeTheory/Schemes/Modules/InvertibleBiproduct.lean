@@ -28,13 +28,13 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 /-- The sum of two invertible modules is finite locally free of rank two. -/
 theorem isFiniteLocallyFreeOfRank_biprod_of_isInvertible {X : Scheme.{u}} (L M : X.Modules)
-    (hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
-    (hM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M) :
+    (hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
+    (hM : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M) :
     SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (L ⊞ M : X.Modules) 2 := by
-  have h1 := (DCAG.InvertibleRankOneScheme.stacksIsInvertible_iff_isFiniteLocallyFreeOfRank_one
-    X L).mp ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hL)
-  have h2 := (DCAG.InvertibleRankOneScheme.stacksIsInvertible_iff_isFiniteLocallyFreeOfRank_one
-    X M).mp ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hM)
+  have h1 := (DCAG.InvertibleRankOneScheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one
+    X L).mp hL
+  have h2 := (DCAG.InvertibleRankOneScheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one
+    X M).mp hM
   have := h1.isFiniteLocallyFree
   have := h2.isFiniteLocallyFree
   let Z := ShortComplex.mk (biprod.inl : L ⟶ L ⊞ M) biprod.snd (by simp)

@@ -2,15 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Relative/Presentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.FiniteFree
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Defs
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Polynomial
-
-@[expose] public section
 
 /-!
 # Independence of the polynomial presentation
@@ -24,22 +22,12 @@ presentation and requiring one are the same condition.
 
 * `PseudoCoherence.isPseudoCoherentFrom_polynomialPresentation_independent` (Stacks 065H).
 
-## Implementation notes
-
-Two presentations are compared through a common refinement: adjoining the variables of one to the
-other gives a presentation mapping onto both, and tag 065G says that adjoining a variable and
-evaluating it at zero leaves `m`-pseudo-coherence unchanged. Tag 064Z moves the property along
-the resulting surjections.
-
-Tags 064U, 064Z and 065G are cited from their providers -- the first two are cluster 10's, in
-`library/Preliminaries/MoreOnAlgebra/PseudoCoherent/{Basic,ChangeOfRings}.lean`, and 065G is this
-cluster's, in
-`Relative/Polynomial.lean`.
-
 ## References
 
 * [The Stacks Project, Lemma 15.82.3 (065H)](https://stacks.math.columbia.edu/tag/065H)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open DCAG.PseudoCoherence
@@ -52,7 +40,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-- On derived categories, restriction of scalars along a composite `g.comp f` is isomorphic to
 restriction along `g` followed by restriction along `f`. -/
-public noncomputable def restrictScalarsDerivedCompIso
+noncomputable def restrictScalarsDerivedCompIso
     {R : Type u} {S : Type w} {T : Type*} [CommRing R] [CommRing S] [CommRing T]
     (f : R →+* S) (g : S →+* T) (K : DerivedCategory (ModuleCat.{v} T)) :
     (ModuleCat.restrictScalars.{v} (g.comp f)).mapDerivedCategory.obj K ≅
@@ -78,8 +66,8 @@ private lemma isPseudoCoherentFrom_iff_restrictScalars_of_pseudoCoherent
     (hB : IsModulePseudoCoherent (R := A) ((ModuleCat.restrictScalars f).obj (ModuleCat.of B B)))
     (K : DerivedCategory (ModuleCat.{max u v w} B)) (m : ℤ) :
     IsPseudoCoherentFrom K m ↔
-      IsPseudoCoherentFrom ((ModuleCat.restrictScalars.{max u v w} f).mapDerivedCategory.obj K) m :=
-  by
+      IsPseudoCoherentFrom ((ModuleCat.restrictScalars.{max u v w} f).mapDerivedCategory.obj K)
+        m := by
   let P := DerivedCategory.Q.objPreimage K
   let a : DerivedCategory.Q.obj P ≅ K := DerivedCategory.Q.objObjPreimageIso K
   exact (isPseudoCoherentFrom_iso_iff a m).symm.trans
@@ -166,17 +154,17 @@ private lemma isPseudoCoherentFrom_restrictScalars_mvPolynomial_eval
     rw [h]
     exact isPseudoCoherentFrom_restrictScalars_ringEquiv _ K m
   | succ n ih =>
-    let f := MvPolynomial.eval (fun i : Fin n => x i.succ)
+    let f := MvPolynomial.eval (fun i : Fin n ↦ x i.succ)
     let g := Polynomial.evalRingHom (MvPolynomial.C (x 0) : MvPolynomial (Fin n) R)
     let e := (MvPolynomial.finSuccEquiv R n).toRingEquiv
     have h : MvPolynomial.eval x = (f.comp g).comp e.toRingHom := by
       ext r
       · simp [f, g, e, MvPolynomial.finSuccEquiv_apply]
-      · refine Fin.cases ?_ (fun j => ?_) r
+      · refine Fin.cases ?_ (fun j ↦ ?_) r
         · simp [f, g, e, MvPolynomial.finSuccEquiv_X_zero]
         · simp [f, g, e, MvPolynomial.finSuccEquiv_X_succ]
     rw [h]
-    exact (ih (fun i => x i.succ)).trans (isPseudoCoherentFrom_restrictScalars_comp_comp_ringEquiv
+    exact (ih (fun i ↦ x i.succ)).trans (isPseudoCoherentFrom_restrictScalars_comp_comp_ringEquiv
       e g f K m (isPseudoCoherentFrom_restrictScalars_polynomial_eval _ · m))
 
 private lemma isPseudoCoherentFrom_polynomialPresentation_iff
@@ -190,8 +178,8 @@ private lemma isPseudoCoherentFrom_polynomialPresentation_iff
       IsPseudoCoherentFrom
         ((ModuleCat.restrictScalars.{max u v} α₂.toRingHom).mapDerivedCategory.obj K) m := by
   classical
-  choose f hf using fun j : Fin n₂ => hα₁ (α₂ (MvPolynomial.X j))
-  choose g hg using fun i : Fin n₁ => hα₂ (α₁ (MvPolynomial.X i))
+  choose f hf using fun j : Fin n₂ ↦ hα₁ (α₂ (MvPolynomial.X j))
+  choose g hg using fun i : Fin n₁ ↦ hα₂ (α₁ (MvPolynomial.X i))
   let e₁ := MvPolynomial.sumRingEquiv R (Fin n₂) (Fin n₁)
   let e₂ := (MvPolynomial.renameEquiv R (Equiv.sumComm (Fin n₂) (Fin n₁))).toRingEquiv.trans
     (MvPolynomial.sumRingEquiv R (Fin n₁) (Fin n₂))
@@ -220,15 +208,15 @@ private lemma isPseudoCoherent_polynomialPresentation_iff
       IsPseudoCoherent
         ((ModuleCat.restrictScalars.{max u v} α₂.toRingHom).mapDerivedCategory.obj K) := by
   rw [pseudoCoherent_iff_all _, pseudoCoherent_iff_all _]
-  exact forall_congr' fun m => isPseudoCoherentFrom_polynomialPresentation_iff K m α₁ α₂ hα₁ hα₂
+  exact forall_congr' fun m ↦ isPseudoCoherentFrom_polynomialPresentation_iff K m α₁ α₂ hα₁ hα₂
 
-/-- **Stacks 065H.** For a finite-type `R`-algebra `A`, `m`-pseudo-coherence of an object of
+/-- Stacks 065H. For a finite-type `R`-algebra `A`, `m`-pseudo-coherence of an object of
 `D(A)` after restriction to a finite polynomial presentation is independent of the presentation.
 The same is true of pseudo-coherence. For an object represented by a complex,
 `Functor.mapDerivedCategoryFactors` identifies each restricted object below with the localization
 of the representing complex after degreewise restriction of scalars. -/
 @[stacks 065H]
-public theorem isPseudoCoherentFrom_polynomialPresentation_independent
+theorem isPseudoCoherentFrom_polynomialPresentation_independent
     {R : Type u} {A : Type w} [CommRing R] [CommRing A] [Algebra R A]
     [Algebra.FiniteType R A] (K : DerivedCategory (ModuleCat.{max u v} A)) (m : ℤ) :
     ((∃ (n : ℕ) (α : MvPolynomial (Fin n) R →ₐ[R] A), Function.Surjective α ∧
@@ -245,7 +233,7 @@ public theorem isPseudoCoherentFrom_polynomialPresentation_independent
           ((ModuleCat.restrictScalars.{max u v} α.toRingHom).mapDerivedCategory.obj K)) := by
   obtain ⟨n₀, α₀, hα₀⟩ :=
     (Algebra.FiniteType.iff_quotient_mvPolynomial'' (R := R) (S := A)).mp inferInstance
-  refine ⟨⟨?_, fun h => ⟨n₀, α₀, hα₀, h n₀ α₀ hα₀⟩⟩, ?_, fun h => ⟨n₀, α₀, hα₀, h n₀ α₀ hα₀⟩⟩
+  refine ⟨⟨?_, fun h ↦ ⟨n₀, α₀, hα₀, h n₀ α₀ hα₀⟩⟩, ?_, fun h ↦ ⟨n₀, α₀, hα₀, h n₀ α₀ hα₀⟩⟩
   · rintro ⟨n, α, hα, hK⟩ n' α' hα'
     exact (isPseudoCoherentFrom_polynomialPresentation_iff K m α α' hα hα').mp hK
   · rintro ⟨n, α, hα, hK⟩ n' α' hα'
@@ -282,11 +270,10 @@ private theorem nonempty_finiteFreeModuleResolution_of_surjective
       (((ModuleCat.restrictScalars.{u} β.toRingHom).mapDerivedCategorySingleFunctor 0).app
         (ModuleCat.of A M)))
 
-/-- **Stacks 065H for a module.** Let `A` be an `R`-algebra and `M` an `A`-module. Over two finite
+/-- Stacks 065H for a module. Let `A` be an `R`-algebra and `M` an `A`-module. Over two finite
 polynomial presentations `α` and `β` of `A`, the module `M` has a resolution by finite free
-modules over the one exactly when it has one over the other. The statement mentions no derived
-category; the proof reads pseudo-coherence in the model this file fixes. -/
-public theorem nonempty_finiteFreeModuleResolution_iff_of_surjective
+modules over the one exactly when it has one over the other. -/
+theorem nonempty_finiteFreeModuleResolution_iff_of_surjective
     {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (M : Type u) [AddCommGroup M] [Module A M] {n n' : ℕ}
     {α : MvPolynomial (Fin n) R →ₐ[R] A} {β : MvPolynomial (Fin n') R →ₐ[R] A}
@@ -316,6 +303,7 @@ noncomputable section
 
 variable (S : Type u) [CommRing S]
 
+/-- The terms of the complex: `S` in degrees `0` and `1`, zero above. -/
 private def term : ℕ → ModuleCat.{u} S
   | 0 => ModuleCat.of S S
   | 1 => ModuleCat.of S S
@@ -323,6 +311,7 @@ private def term : ℕ → ModuleCat.{u} S
 
 variable (f : S)
 
+/-- The differentials of the complex: multiplication by `f` in degree `0`, zero above. -/
 private def differential : (n : ℕ) → term S (n + 1) ⟶ term S n
   | 0 => ModuleCat.ofHom (LinearMap.mulLeft S f)
   | _ + 1 => 0
@@ -331,6 +320,7 @@ private lemma differential_sq (n : ℕ) :
     differential S f (n + 1) ≫ differential S f n = 0 := by
   cases n <;> exact zero_comp
 
+/-- The complex `S → S` with differential `f` in degrees `1` and `0`. -/
 private def complex : ChainComplex (ModuleCat.{u} S) ℕ :=
   ChainComplex.of (term S) (differential S f) (differential_sq S f)
 
@@ -339,11 +329,13 @@ abbrev quotientModule :=
   (ModuleCat.restrictScalars (Ideal.Quotient.mk (Ideal.span {f}))).obj
     (ModuleCat.of (S ⧸ Ideal.span {f}) (S ⧸ Ideal.span {f}))
 
+/-- The quotient map `S → S ⧸ (f)`, linear over `S`. -/
 private def augmentationLinear : S →ₗ[S] quotientModule S f where
   toFun := Ideal.Quotient.mk (Ideal.span {f})
   map_add' := map_add _
   map_smul' a b := map_mul (Ideal.Quotient.mk (Ideal.span {f})) a b
 
+/-- The map from the term of degree `0` to `S ⧸ (f)`. -/
 private def augmentation : (complex S f).X 0 ⟶ quotientModule S f :=
   ModuleCat.ofHom (augmentationLinear S f)
 
@@ -356,6 +348,7 @@ private lemma augmentation_condition :
   change Ideal.Quotient.mk (Ideal.span {f}) (f * a) = 0
   exact Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.mem_span_singleton.2 (dvd_mul_right f a))
 
+/-- The map from the complex to `S ⧸ (f)` in degree zero. -/
 private def pi : complex S f ⟶
     (ChainComplex.single₀ (ModuleCat S)).obj (quotientModule S f) :=
   (ChainComplex.toSingle₀Equiv (complex S f) (quotientModule S f)).symm
@@ -374,7 +367,7 @@ private lemma exactAt_one (hf : ∀ a : S, f * a = 0 → a = 0) :
 private lemma exactAt_succ_succ (n : ℕ) : (complex S f).ExactAt (n + 2) := by
   rw [HomologicalComplex.exactAt_iff' (complex S f) (n + 3) (n + 2) (n + 1)
     (by simp) (by simp), ShortComplex.moduleCat_exact_iff]
-  exact fun _ _ => ⟨0, @Subsingleton.elim (Fin 0 → S) inferInstance _ _⟩
+  exact fun _ _ ↦ ⟨0, @Subsingleton.elim (Fin 0 → S) inferInstance _ _⟩
 
 private lemma augmentation_exact :
     (ShortComplex.mk ((complex S f).d 1 0) (augmentation S f)
@@ -423,11 +416,11 @@ lemma isModulePseudoCoherent (hf : ∀ a : S, f * a = 0 → a = 0) :
   (modulePseudoCoherent_iff_finiteness_and_resolutions_of_small
     (quotientModule S f)).2.2.2.mpr ⟨{
       complex := complex S f
-      hasHomology := fun _ => inferInstance
+      hasHomology := fun _ ↦ inferInstance
       π := pi S f
       quasiIso := pi_quasiIso S f hf
-      free := fun n => (finite_free S f n).2
-      finite := fun n => (finite_free S f n).1 }⟩
+      free := fun n ↦ (finite_free S f n).2
+      finite := fun n ↦ (finite_free S f n).1 }⟩
 
 end
 

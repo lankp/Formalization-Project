@@ -2,53 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/MapDerivedCategoryOfALeftFraction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfQuasiIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.StrictlyPerfectIsKFlat
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.LeftDualRetract
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Representatives
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.PullbackOnRingedSpaces
+public import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
+public import Preliminaries.MoreOnAlgebra.KFlat.Iso
+public import Preliminaries.SheavesOnSpaces.RingedSpace.StalkModulePullback
+import Mathlib.CategoryTheory.EffectiveEpi.Comp
+import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
-# An exact functor on a morphism of the derived category written as a left fraction
+# Morphisms of complexes and exact functors in the derived category
 
-Let `R : A ⥤ B` be an exact additive functor of abelian categories with derived categories, and
-let `α : Q(E) ⟶ Q(F)` be a morphism of `D(A)` written as a left fraction `Q(γ) ∘ Q(f)⁻¹` for
-maps of complexes `γ : E ⟶ G` and `f : F ⟶ G` with `Q(f)` invertible. Then a map of complexes
-`β : R(E) ⟶ R(F)` induces `R(α)` — in the precise sense that the square formed with
-`CategoryTheory.Functor.mapDerivedCategoryFactors` commutes — as soon as `β ∘ R(f)` and `R(γ)`
-agree in the derived category of `B`, for instance because they are homotopic.
-
-This is how a *local* chain-level representative of a derived morphism, produced by a lifting
-statement at the level of complexes such as [Stacks, Tag 08FQ], is converted into the derived
-statement that the morphism becomes the image of a map of complexes, which is the form
-[Stacks, Tag 08FR] is stated in and the form its consumers use.
-
-Nothing here is a clause of a tag: it is a lemma about derived categories with no site and no
-space in it.
+Let `R : A ⥤ B` be an exact functor between abelian categories, and let `α = Q(γ) ≫ Q(f)⁻¹` be a
+morphism of the derived category of `A` written as a left fraction.
 
 ## Main results
 
-* `CategoryTheory.Functor.mapDerivedCategory_map_eq_of_Q_eq`: the statement above. It is declared
-  in `Preliminaries.CohomologyOfSheaves.PerfectComplexes.LeftDualRetract`, which this
-  module imports; it is not restated here.
-* `CategoryTheory.Functor.Q_map_eq_of_mapDerivedCategory_map_eq`: its converse — the square
-  determines the derived-category identity it was built from, so the two conditions on `β` are
-  equivalent. This is what lets a chain-level representative be *transported*: the square at one
-  place is turned back into a derived-category identity between maps of complexes, the identity is
-  pushed along a functor, and the square is rebuilt at the other place.
-* `CategoryTheory.Functor.Q_map_mapHomologicalComplex_eq_of_Q_map_eq`: an exact additive functor
-  preserves equality in the derived category of two maps of complexes. Such maps need not be
-  homotopic, so this is not `CategoryTheory.Functor.mapHomotopy`; it is naturality of
-  `mapDerivedCategoryFactors` together with the invertibility of its components.
+* `CategoryTheory.Functor.Q_map_eq_of_mapDerivedCategory_map_eq`: if a morphism of complexes `β`
+  induces `R(α)`, then `β ≫ R(f)` and `R(γ)` are equal in the derived category of `B`.
+* `CategoryTheory.Functor.Q_map_mapHomologicalComplex_eq_of_Q_map_eq`: `R` preserves the equality of
+  morphisms of complexes in the derived category.
 
 ## Implementation notes
 
-The proof is the calculus of left fractions and nothing else: `R` carries the fraction to a
-fraction, because `Q(R(f))` is invertible once `Q(f)` is — `R` being exact it preserves
-quasi-isomorphisms — and `mapDerivedCategoryFactors` is natural, so both sides are determined by
-their composites with `Q(R(f))`.
+The converse of the first result is `CategoryTheory.Functor.mapDerivedCategory_map_eq_of_Q_eq`.
 -/
 
 @[expose] public noncomputable section
@@ -57,10 +46,8 @@ open CategoryTheory Category Limits
 
 universe w₁ w₂ v₁ v₂ u₁ u₂
 
-/-- **The converse of `CategoryTheory.Functor.mapDerivedCategory_map_eq_of_Q_eq`.** If `β`
-induces `R(α)` through the comparison of `R`, and `α = Q(γ) ∘ Q(f)⁻¹`, then `β ∘ R(f)` and `R(γ)`
-agree in the derived category. So the square and the derived-category identity are equivalent
-conditions on `β`, which is what allows the square to be transported along a functor. -/
+/-- Let `α = Q(γ) ≫ Q(f)⁻¹`. If the morphism of complexes `β` induces `R(α)`, then `β ≫ R(f)` and
+`R(γ)` are equal in the derived category. -/
 theorem CategoryTheory.Functor.Q_map_eq_of_mapDerivedCategory_map_eq {A : Type u₁}
     [Category.{v₁} A] [Abelian A]
     [HasDerivedCategory.{w₁} A] {B : Type u₂} [Category.{v₂} B] [Abelian B]
@@ -84,11 +71,8 @@ theorem CategoryTheory.Functor.Q_map_eq_of_mapDerivedCategory_map_eq {A : Type u
   rw [DerivedCategory.Q.map_comp, ← Category.assoc, ← h, Category.assoc, ← hnatf,
     ← Category.assoc, ← R.mapDerivedCategory.map_comp, hαf, hnatγ]
 
-/-- **An exact additive functor preserves equality in the derived category of two maps of
-complexes.** The two maps need not be homotopic — equality in `D(A)` is weaker — so this is not
-the image of a homotopy; it is naturality of
-`CategoryTheory.Functor.mapDerivedCategoryFactors` together with the invertibility of its
-components. -/
+/-- If two morphisms of complexes are equal in the derived category, then so are their images under
+an exact functor. -/
 theorem CategoryTheory.Functor.Q_map_mapHomologicalComplex_eq_of_Q_map_eq {A : Type u₁}
     [Category.{v₁} A] [Abelian A]
     [HasDerivedCategory.{w₁} A] {B : Type u₂} [Category.{v₂} B] [Abelian B]
@@ -102,5 +86,3 @@ theorem CategoryTheory.Functor.Q_map_mapHomologicalComplex_eq_of_Q_map_eq {A : T
   have hy := R.mapDerivedCategoryFactors_hom_naturality y
   refine (cancel_epi (R.mapDerivedCategoryFactors.hom.app P)).1 ?_
   rw [← hx, ← hy, h]
-
-end

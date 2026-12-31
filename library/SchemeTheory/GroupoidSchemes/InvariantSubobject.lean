@@ -2,21 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/InvariantSubobject.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Subobject.Lattice
-public import SchemeTheory.GroupoidSchemes.Basic
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import Mathlib.CategoryTheory.Subobject.Basic
 
 /-!
 # Invariant subobjects of a groupoid scheme
 
 A monomorphism into the object scheme of a groupoid scheme is *invariant* when its
 pullbacks along the source and the target of the groupoid define the same subobject of
-the arrow scheme. This is the subobject form of invariance, applicable to an arbitrary
-immersion, where `DCAG.Groupoids.IsInvariantClosedSubscheme` applies only to a closed
-subscheme presented by an ideal sheaf.
+the arrow scheme.
 
 ## Main results
 
@@ -25,20 +24,6 @@ subscheme presented by an ideal sheaf.
   pulled-back ideal sheaf.
 * `AlgebraicGeometry.Scheme.IdealSheafData.subobject_mk_subschemeι_inj` says that an ideal
   sheaf is determined by the subobject its closed subscheme presents.
-
-## Implementation notes
-
-The two invariance conditions are not literally the same statement: one is an equality in
-the lattice of ideal sheaves on the arrow scheme, the other an equality in its subobject
-poset. They are identified here by two general facts about `Scheme.IdealSheafData`, both of
-which were missing. First, `Scheme.IdealSheafData.comapIso` exhibits the subscheme of a
-pulled-back ideal sheaf as a fibre product, so the pullback functor on subobjects carries
-`Subobject.mk I.subschemeι` to `Subobject.mk (I.comap f).subschemeι`; the square needed by
-`Subobject.pullback_obj_mk` is supplied by `isPullback_of_isClosedImmersion`, whose
-hypothesis on kernels is `Scheme.IdealSheafData.ker_subschemeι`. Second, the subobject
-presented by a closed subscheme determines the ideal sheaf, because the kernel of the
-arrow of `Subobject.mk f` agrees with the kernel of `f`; the two differ by the isomorphism
-`Subobject.underlyingIso`, along which `Scheme.Hom.ker` is invariant.
 
 ## References
 

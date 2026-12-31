@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FinitePresentation/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,28 +10,14 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 
 /-!
-# Permanence of finite presentation
-
-For a composable pair of morphisms of schemes, local finite presentation of the composite
-descends to the first morphism when the second is locally of finite type. If the composite is
-of finite presentation and the second morphism is also quasi-separated, then the first
-morphism is of finite presentation.
+# Finite presentation of a factor
 
 ## Main results
 
-* `AlgebraicGeometry.locallyOfFinitePresentation_of_comp` proves the local assertion.
-* `AlgebraicGeometry.finitePresentation_of_comp` proves the global assertion.
-
-## Implementation notes
-
-The structure morphism from the source scheme to the base is represented by the composite of
-the two displayed morphisms. The two independent assertions in the source are stated as
-separate lemmas. The local finite-presentation and finite-type conditions use Mathlib's
-morphism-property classes.
-
-The descent along a composite is isolated as a general statement about a pair of
-`HasRingHomProperty` morphism properties: it reduces to the affine case by three successive
-Zariski localizations, at the base, at the intermediate scheme, and at the source.
+* `AlgebraicGeometry.locallyOfFinitePresentation_of_comp`: if `f ≫ g` is locally of finite
+  presentation and `g` is locally of finite type, `f` is locally of finite presentation.
+* `AlgebraicGeometry.finitePresentation_of_comp`: if `f ≫ g` is of finite presentation and `g` is
+  quasi-separated and locally of finite type, `f` is of finite presentation.
 
 ## References
 
@@ -46,8 +32,8 @@ open CategoryTheory
 
 universe u
 
-/-- A morphism property defined by a property of ring maps descends along a composite whenever
-the corresponding property of ring maps does, after reducing to the affine case. -/
+/-- Let `P` and `P'` be properties of morphisms given by properties `Q` and `Q'` of ring maps. If `Q
+(b ∘ a)` and `Q' a` imply `Q b`, then `P (f ≫ g)` and `P' g` imply `P f`. -/
 private theorem HasRingHomProperty.of_comp_of
     {P P' : MorphismProperty Scheme.{u}}
     {Q Q' : ∀ {R T : Type u} [CommRing R] [CommRing T], (R →+* T) → Prop}
@@ -76,8 +62,8 @@ private theorem HasRingHomProperty.of_comp_of
   rw [HasRingHomProperty.iff_of_isAffine (P := P')] at hg
   exact H _ _ h hg
 
-/-- If `X ⟶ S` is locally of finite presentation and `Y ⟶ S` is locally of finite
-type, then a factor `X ⟶ Y` is locally of finite presentation. -/
+/-- **Stacks 02FV, (1).** If `f ≫ g` is locally of finite presentation and `g` is locally of finite
+type, `f` is locally of finite presentation. -/
 @[stacks 02FV "part (1)"]
 theorem locallyOfFinitePresentation_of_comp {X Y S : Scheme.{u}}
     (f : X ⟶ Y) (g : Y ⟶ S) [LocallyOfFinitePresentation (f ≫ g)]
@@ -87,8 +73,8 @@ theorem locallyOfFinitePresentation_of_comp {X Y S : Scheme.{u}}
     (fun a _ h ha ↦ RingHom.FinitePresentation.of_comp_finiteType a h ha)
     (f := f) (g := g) inferInstance inferInstance
 
-/-- If `X ⟶ S` is of finite presentation and `Y ⟶ S` is quasi-separated and locally
-of finite type, then a factor `X ⟶ Y` is of finite presentation. -/
+/-- **Stacks 02FV, (2).** If `f ≫ g` is of finite presentation and `g` is quasi-separated and
+locally of finite type, `f` is of finite presentation. -/
 @[stacks 02FV "part (2)"]
 theorem finitePresentation_of_comp {X Y S : Scheme.{u}}
     (f : X ⟶ Y) (g : Y ⟶ S) (hX : AlgebraicGeometry.FinitePresentation (f ≫ g))

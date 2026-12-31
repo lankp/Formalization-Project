@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Preliminaries.DerivedCategories.DirectedColimitClosure
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.SubcomplexEnlargement.UnionOfSubcomplexes
 
@@ -140,7 +141,7 @@ theorem prop_Q_obj_of_directed {J : Type u} [Preorder J] [IsDirectedOrder J] [No
     (hP : ∀ j, P (DerivedCategory.Q.obj (F j).toComplex)) : P (DerivedCategory.Q.obj M) := by
   have (I : Type u) :
       PreservesColimitsOfShape (Discrete I) (DerivedCategory.Q (C := ModuleCat.{u} R)) :=
-    derivedCategory_Q_preservesCoproductsOfShape_of_enoughInjectives _ I
+    DerivedCategory.preservesColimitsOfShape_discrete_Q_of_enoughInjectives _ I
   exact P.prop_of_iso (DerivedCategory.Q.mapIso
     ((colimit.isColimit _).coconePointUniqueUpToIso (familyIsColimit F hF hcover)))
     (DerivedCategory.prop_Q_obj_colimit_of_isDirectedOrder P (familyDiagram F hF) hP)

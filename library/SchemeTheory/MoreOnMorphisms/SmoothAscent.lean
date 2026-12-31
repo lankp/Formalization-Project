@@ -2,35 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/CohenMacaulay/SmoothAscent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Witnesses
+public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.RegularLocalRing
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
+public import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
+public import Preliminaries.MoreOnAlgebra.Projective.Invertible
+public import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization
 public import SchemeTheory.MoreOnMorphisms.Defs
 public import SchemeTheory.MoreOnMorphisms.FibreStalk
-public import SchemeTheory.MoreOnMorphisms.LocalRing
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.FlatLocalHom
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PicardSchemesOfCurves.SmoothCurveLocalDimension
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Smooth
+public import SchemeTheory.PicardSchemesOfCurves.RelativeDivisor.SmoothCurve
+public import SchemeTheory.PropertiesOfSchemes.RegularStalk
 public import SchemeTheory.Varieties.Smooth.Regular
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Witnesses
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Cohen–Macaulay local rings along a smooth morphism
 
-Let `f : X ⟶ Y` be a smooth morphism of locally Noetherian schemes and let `x ∈ X`. The map of
-local rings `𝒪_{Y, f x} ⟶ 𝒪_{X, x}` is a flat local homomorphism whose closed fibre is the local
-ring of the fibre `X_{f x}` at `x`, a regular local ring because `X_{f x}` is smooth over the
-residue field `κ(f x)`. A regular local ring is Cohen–Macaulay, so the flat local criterion for
-Cohen–Macaulayness (Stacks 045J) shows that `𝒪_{X, x}` is Cohen–Macaulay as soon as `𝒪_{Y, f x}`
-is.
-
 ## Main results
 
-* `AlgebraicGeometry.isCohenMacaulayLocalRing_stalk_of_smooth` — if `𝒪_{Y, f x}` is
-  Cohen–Macaulay then so is `𝒪_{X, x}`.
+* `AlgebraicGeometry.isCohenMacaulayLocalRing_stalk_of_smooth`: for a smooth morphism `f : X ⟶ Y` of
+  locally Noetherian schemes, if `𝒪_{Y, f x}` is Cohen–Macaulay, then so is `𝒪_{X, x}`.
 
 ## References
 
@@ -45,9 +42,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- For a smooth morphism `f : X ⟶ Y` of locally Noetherian schemes and `x ∈ X`, if the local
-ring `𝒪_{Y, f x}` is Cohen–Macaulay then so is `𝒪_{X, x}`. -/
-@[ega "IV 6.3.5" "(ii), special case", ega "IV 7.3.11" "(ii), special case"]
+/-- Let `f : X ⟶ Y` be a smooth morphism of locally Noetherian schemes.  If the local ring `𝒪_{Y, f
+x}` is Cohen–Macaulay, then so is `𝒪_{X, x}`.  See also [EGA IV, 6.3.5], [EGA IV, 7.3.11]. -/
 theorem isCohenMacaulayLocalRing_stalk_of_smooth {X Y : Scheme.{u}} (f : X ⟶ Y) [Smooth f]
     [IsLocallyNoetherian X] [IsLocallyNoetherian Y] (x : X)
     (h : IsCohenMacaulayLocalRing (Y.presheaf.stalk (f x))) :
@@ -70,12 +66,11 @@ theorem isCohenMacaulayLocalRing_stalk_of_smooth {X Y : Scheme.{u}} (f : X ⟶ Y
   let Q := B ⧸ I
   let e : Q ≃+* (f.fiber (f x)).presheaf.stalk (f.asFiber x) := quotientStalkEquivFiberStalk f x
   have hQsurj : Function.Surjective (algebraMap B Q) := Ideal.Quotient.mk_surjective
-  have : Nontrivial Q := ⟨0, 1, fun h => by simpa using congrArg e h⟩
+  have : Nontrivial Q := ⟨0, 1, fun h ↦ by simpa using congrArg e h⟩
   have : IsLocalRing Q := IsLocalRing.of_surjective' (Ideal.Quotient.mk I) hQsurj
-  have hQdepth : (Module.depth B (IsLocalRing.maximalIdeal B) Q : WithBot ℕ∞) =
-      ringKrullDim Q := by
-    rw [Module.depth_eq_depth_self_of_surjective_algebraMap (A := B) (B := Q) hQsurj]
-    exact (isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay Q).mp
+  have : IsNoetherianRing Q := isNoetherianRing_of_ringEquiv _ e.symm
+  have hQdepth : (Module.depth B (IsLocalRing.maximalIdeal B) Q : WithBot ℕ∞) = ringKrullDim Q :=
+    (isCohenMacaulayLocalRing_iff_depth_eq_ringKrullDim hQsurj).mp
       ((isCohenMacaulayLocalRing_iff_of_ringEquiv e).mpr
         (IsRegularLocalRing.isCohenMacaulayLocalRing _))
   exact (isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay B).mpr
@@ -83,5 +78,3 @@ theorem isCohenMacaulayLocalRing_stalk_of_smooth {X Y : Scheme.{u}} (f : X ⟶ Y
       ⟨(isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay A).mp h, hQdepth⟩)
 
 end AlgebraicGeometry
-
-end

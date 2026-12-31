@@ -3,6 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+import Preliminaries.MoreOnAlgebra.BaseChange
+import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.AbsolutelyQuasiSeparatedAffine
 import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.Regular
@@ -45,7 +50,7 @@ theorem isNoetherianSpace_yonedaSpace_of_isRegularRing
     [IsRegularRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)] :
     IsNoetherianSpace (yonedaSpace B S hS T) :=
   ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS T inferInstance,
-    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal T inferInstance,
+    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS T inferInstance,
     hasEtaleLocalProperty_of_representable B S hS _
       (fun W : Scheme.{u} ↦ IsLocallyNoetherian W) T (Iso.refl _)
       ((isRegular_iff_regular_stalks _).mp

@@ -2,30 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ULiftFiniteColimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Mathlib.CategoryTheory.Sites.Adjunction
 public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
 public import Preliminaries.SitesAndSheaves.UniverseLiftColimits
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Raising the universe of the sections of a sheaf of modules is right exact
-
-`DCAG.SheafOfModules.moduleULift` raises the universe of the sections of a sheaf of modules,
-leaving the site and the coefficient ring sheaf unchanged. It is additive
-(`DCAG.SheafOfModules.instAdditiveSheafOfModulesModuleULift`, in
-`Preliminaries.ModulesOnSites.Sheaf.ULiftUnit`) and left exact
-(`DCAG.SheafOfModules.preservesFiniteLimits_moduleULift`, in
-`Preliminaries.ModulesOnSites.Topologies.GlobalPresentationComparison`). It is also right exact.
-
-## Main results
-
-* `DCAG.SheafOfModules.toSheaf_preservesFiniteColimits` and
-  `DCAG.SheafOfModules.toSheaf_reflectsFiniteColimits`: the forgetful functor from sheaves of
-  `R`-modules to sheaves of abelian groups preserves and reflects finite colimits.
-* `DCAG.SheafOfModules.preservesFiniteColimits_moduleULift`: raising the universe of the
-  sections of a sheaf of modules preserves finite colimits.
+# Finite colimits of sheaves of modules and the change of universes
 
 ## References
 
@@ -43,14 +32,14 @@ universe t v u u₁ v₁
 variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
   (R : Sheaf J RingCat.{u})
 
-/-- A functor preserves finite colimits as soon as its composite with a reflector does. -/
+/-- Let `L` be a reflector. A functor `F` preserves finite colimits if `F ∘ L` does. -/
 theorem preservesFiniteColimits_of_reflector
     {A : Type*} [Category A] {D : Type*} [Category D] {E : Type*} [Category E]
     {L : A ⥤ D} {Rr : D ⥤ A} (adj : L ⊣ Rr) [IsIso adj.counit] (F : D ⥤ E)
     [HasFiniteColimits A] [PreservesFiniteColimits (L ⋙ F)] :
     PreservesFiniteColimits F := by
   have : L.IsLeftAdjoint := ⟨Rr, ⟨adj⟩⟩
-  refine ⟨fun shape => ⟨fun {diagram} => ?_⟩⟩
+  refine ⟨fun shape ↦ ⟨fun {diagram} ↦ ?_⟩⟩
   let comparison : (diagram ⋙ Rr) ⋙ L ≅ diagram :=
     Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft diagram (asIso adj.counit) ≪≫ diagram.rightUnitor
@@ -64,8 +53,7 @@ section
 
 variable [HasSheafify J AddCommGrpCat.{v}] [J.WEqualsLocallyBijective AddCommGrpCat.{v}]
 
-/-- The forgetful functor from sheaves of `R`-modules to sheaves of abelian groups preserves
-finite colimits. -/
+/-- The functor from sheaves of modules to abelian sheaves preserves finite colimits. -/
 theorem toSheaf_preservesFiniteColimits :
     PreservesFiniteColimits (_root_.SheafOfModules.toSheaf.{v} R) := by
   have := preservesFiniteColimits_of_natIso
@@ -73,12 +61,11 @@ theorem toSheaf_preservesFiniteColimits :
   exact preservesFiniteColimits_of_reflector
     (PresheafOfModules.sheafificationAdjunction.{v} (R := R) (𝟙 R.obj)) _
 
-/-- The forgetful functor from sheaves of `R`-modules to sheaves of abelian groups reflects
-finite colimits. -/
+/-- The functor from sheaves of modules to abelian sheaves reflects finite colimits. -/
 theorem toSheaf_reflectsFiniteColimits :
     ReflectsFiniteColimits (_root_.SheafOfModules.toSheaf.{v} R) := by
   have := toSheaf_preservesFiniteColimits.{v} R
-  exact { reflects := fun _ => ⟨fun {_} => reflectsColimit_of_reflectsIsomorphisms _ _⟩ }
+  exact { reflects := fun _ ↦ ⟨fun {_} ↦ reflectsColimit_of_reflectsIsomorphisms _ _⟩ }
 
 end
 
@@ -88,7 +75,7 @@ variable [HasSheafify J AddCommGrpCat.{v}] [J.WEqualsLocallyBijective AddCommGrp
   [HasSheafify J AddCommGrpCat.{max v t}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max v t}]
 
-/-- Raising the universe of the sections of a sheaf of modules preserves finite colimits. -/
+/-- Raising the universe of the sections of sheaves of modules preserves finite colimits. -/
 theorem preservesFiniteColimits_moduleULift :
     PreservesFiniteColimits (moduleULift.{t, v} R) := by
   have := toSheaf_preservesFiniteColimits.{v} R
@@ -107,5 +94,3 @@ theorem preservesFiniteColimits_moduleULift :
 end
 
 end DCAG.SheafOfModules
-
-end

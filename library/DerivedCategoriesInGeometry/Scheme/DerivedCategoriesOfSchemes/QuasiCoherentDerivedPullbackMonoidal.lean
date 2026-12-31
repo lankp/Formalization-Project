@@ -2,45 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedTilde/QuasiCoherentDerivedPullbackMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.TwistedInverseImage.QuasiCoherentPullback
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidal
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
 public import Preliminaries.Categories.Monoidal.ReseatFunctor
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackMonoidal
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedMonoidalStructure
+public import Preliminaries.MoreOnAlgebra.Duality.CompactGeneration
 
 /-!
-# Derived pullback is monoidal on `D_QCoh`
+# Derived pullback on `D_QCoh` is monoidal
 
-For a morphism of schemes `f : X ⟶ Y`, the restriction `Lf^* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)` of
-derived pullback ([Stacks, Tag 08DW] part (1)) is a strong monoidal functor for the monoidal
-structures `DCAG.Duality.quasiCoherentDerivedMonoidal` of [Stacks, Tag 0FPT] and
-[Stacks, Tag 08DX] on each side.
+For a morphism of schemes `f : X ⟶ Y`, the derived pullback `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` and its
+restriction `Lf^* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)` ([Stacks, Tag 08DW], part (1)) are strong monoidal
+for the derived tensor products.
 
 ## Main definitions
 
-* `DCAG.Duality.derivedPullbackDerivedMonoidal` — `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` is monoidal for
+* `DCAG.Duality.derivedPullbackDerivedMonoidal`: `Lf^*` is monoidal for
   `AlgebraicGeometry.Scheme.Modules.derivedMonoidal`.
-* `DCAG.Duality.derivedPullbackCanonicalMonoidal` — the same for
+* `DCAG.Duality.derivedPullbackCanonicalMonoidal`: `Lf^*` is monoidal for
   `AlgebraicGeometry.Scheme.Modules.canonicalDerivedMonoidal`.
-* `DCAG.Duality.quasiCoherentDerivedPullbackMonoidal` — the restriction to `D_QCoh` is monoidal
-  for `DCAG.Duality.quasiCoherentDerivedMonoidal`.
+* `DCAG.Duality.quasiCoherentDerivedPullbackMonoidal`: the restriction of `Lf^*` to `D_QCoh` is
+  monoidal for `DCAG.Duality.quasiCoherentDerivedMonoidal`.
 
 ## References
 
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 * [Stacks Project, Tag 08DW](https://stacks.math.columbia.edu/tag/08DW)
-* [Stacks Project, Tag 08DX](https://stacks.math.columbia.edu/tag/08DX)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- `D(R)` for a sheaf of rings and `D(𝒪_X)` in the locally small models, which are not global
+-- instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -55,15 +51,15 @@ namespace DCAG.Duality
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 /-- **`Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` is a strong monoidal functor** for the derived tensor products
-of [Stacks, Tag 0FPT], at the locally small model. -/
+([Stacks, Tag 079U]). -/
 @[instance_reducible]
 def derivedPullbackDerivedMonoidal :
     @Functor.Monoidal _ _ (Scheme.Modules.derivedMonoidal Y) _ _
       (Scheme.Modules.derivedMonoidal X) (derivedPullback f) :=
   DCAG.Cohomology.DerivedPullbackMonoidal.derivedPullbackMonoidal f.toLRSHom.toShHom
 
-/-- `Lf^*` is monoidal for the re-seated structures whose tensor bifunctor is the derived tensor
-product of [Stacks, Tag 06YU] on the nose. -/
+/-- `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` is a strong monoidal functor for the monoidal structures
+`canonicalDerivedMonoidal`. -/
 @[instance_reducible]
 def derivedPullbackCanonicalMonoidal :
     @Functor.Monoidal _ _ (Scheme.Modules.canonicalDerivedMonoidal Y) _ _
@@ -72,8 +68,8 @@ def derivedPullbackCanonicalMonoidal :
     (Scheme.Modules.derivedMonoidal X) _ _ (derivedPullback f) (derivedPullbackDerivedMonoidal f)
     _ _ _ _
 
-/-- The restriction of `Lf^*` to `D_QCoh` is monoidal for the full monoidal subcategories of
-`(D(𝒪), canonicalDerivedMonoidal)`. -/
+/-- The restriction of `Lf^*` to `D_QCoh` is a strong monoidal functor for the monoidal structures
+induced by `canonicalDerivedMonoidal`. -/
 @[instance_reducible]
 def quasiCoherentDerivedPullbackSubcategoryMonoidal :
     letI := Scheme.Modules.canonicalDerivedMonoidal Y
@@ -88,9 +84,8 @@ def quasiCoherentDerivedPullbackSubcategoryMonoidal :
   letI := derivedPullbackCanonicalMonoidal f
   ObjectProperty.liftMonoidal _ _ _
 
-/-- **`Lf^* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)` is a strong monoidal functor** for
-`DCAG.Duality.quasiCoherentDerivedMonoidal` on each side, whose tensor bifunctors are
-`DCAG.Duality.quasiCoherentDerivedTensor` on the nose. -/
+/-- **`Lf^* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)` is a strong monoidal functor** for the monoidal structures
+`quasiCoherentDerivedMonoidal`. -/
 @[instance_reducible]
 def quasiCoherentDerivedPullbackMonoidal :
     @Functor.Monoidal _ _ (quasiCoherentDerivedMonoidal Y) _ _ (quasiCoherentDerivedMonoidal X)

@@ -1,71 +1,36 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedSectionsNaturality.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedSectionsNaturality.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/GlobalDerivedHomTransport.lean and
+StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedSectionsAgreement.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
+public import Preliminaries.CohomologyOnSites.DerivedSections.SectionsKInjectiveNaturality
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsOnDerivedObjects
-public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomRepresentativePair
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalHomNaturality
 import Preliminaries.Tags.StacksAttribute
 
-/-! # Naturality of Stacks 08JA globally
+/-!
+# The cohomology of `RSheafHom` in degree `0` is natural
 
-Let `(C, O)` be a ringed site. **Stacks 08JA** identifies the degree-zero global
-hypercohomology of the derived internal Hom `RSheafHom(L, M)` with the group of morphisms
-`L ⟶ M` in `D(O)`, and `AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquiv` is
-that identification. This file proves it **natural in both variables, for arbitrary morphisms
-of `D(O)`** — contravariantly in `L`, covariantly in `M`.
-
-The argument is the one of
-`Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingNaturality`: the
-identification is constructed at a *model*, a K-flat complex in the first variable and a
-K-injective complex in the second, where
-`AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_naturality`
-gives naturality for morphisms of complexes; an arbitrary morphism of `D(O)` between classes of
-complexes is a fraction, and the apex of the pair of fractions is made into a model by a K-flat
-resolution in the first slot and the K-injective resolution in the second, so that both legs are
-classes of morphisms of complexes and the denominator is invertible.
-
-## Main definitions
-
-* `AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsFunctor`: the source of Stacks
-  08JA, `(L, M) ↦ H⁰(C, RSheafHom(L, M))`, as a bifunctor `D(O)ᵒᵖ × D(O) ⥤ Ab`.
-* `AlgebraicGeometry.RingedSite.homModels` and
-  `AlgebraicGeometry.RingedSite.modelSectionsEquiv`: the models of Stacks 08JA and the
-  identification at a model.
+Let `(C, O)` be a ringed site and `L`, `M ∈ D(O)`. The isomorphism
+`H⁰(C, RSheafHom(L, M)) ≅ Hom(L, M)` is natural in `L` and `M`, and it can be computed with every
+K-flat complex that represents `L` and every K-injective complex that represents `M`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.modelSectionsEquiv_naturality`: the identification at models is
-  natural for an arbitrary morphism of `D(O)` in each variable.
-* `AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquiv_naturality_bifunctor`:
-  **Stacks 08JA globally is natural in both variables.**
-
-## Implementation notes
-
-The naturality is stated as an equation between elements rather than as an isomorphism of
-bifunctors. That is not a matter of taste: the two sides of Stacks 08JA live in **different
-universes**. The source `H⁰(C, RSheafHom(L, M))` is an object of `AddCommGrpCat.{u}`, while the
-morphisms of `D(O)` at `CategoryTheory.HasDerivedCategory.standard` form a type in
-`Type (u + 1)`, the derived category's morphism universe being the maximum of the object and
-morphism universes of `SheafOfModules.{u} X.ringSheaf`. So the target bifunctor
-`(L, M) ↦ (L ⟶ M)` takes values in `AddCommGrpCat.{u + 1}`, the two cannot be compared by an
-isomorphism of functors into one category without interposing
-`AddCommGrpCat.uliftFunctor`, and `CategoryTheory.NatIso.ofModels` does not apply on the nose.
-An equation between elements is immune to this, and the functoriality of the source — which is
-what the fraction argument needs — is still available, as
-`derivedSheafHomGlobalSectionsFunctor`.
-
-The cancellation at the end of `modelSectionsEquiv_naturality` is therefore performed on
-morphisms of `D(O)`, not on the bifunctors: the denominator of the pair of fractions is
-invertible in each variable, so pre- and postcomposition with it is injective.
+* `AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquiv_naturality`: the
+  isomorphism is natural.
+* `AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquiv_apply_of_isKFlat`: the
+  isomorphism is computed with K-flat and K-injective complexes.
 
 ## References
 
 * [Stacks Project, Tag 08JA](https://stacks.math.columbia.edu/tag/08JA)
-* [Stacks Project, Tag 0A96](https://stacks.math.columbia.edu/tag/0A96)
 * [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
 -/
 
@@ -73,215 +38,331 @@ invertible in each variable, so pre- and postcomposition with it is injective.
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open DCAG.Cohomology.ModuleSections
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 namespace AlgebraicGeometry.RingedSite
 
-universe u
+universe w v u
 
 attribute [local instance] HasDerivedCategory.standard
 
 variable (X : RingedSite.{u, u, u})
-  [HasSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u,
-    u} X.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)]
+  [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- `(L, M) ↦ H⁰(C, RSheafHom(L, M))`, the source of Stacks 08JA globally, as a bifunctor on
-`D(O)`: the derived internal Hom uncurried, followed by derived global sections and degree-zero
-cohomology. -/
-def derivedSheafHomGlobalSectionsFunctor :
-    (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ×
-        DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
-      AddCommGrpCat.{u} :=
-  Functor.uncurry.obj (derivedSheafHomBifunctor X) ⋙
-    derivedModuleGlobalSections X ⋙ DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0
+/-! ### From morphisms of complexes to morphisms of the derived category -/
 
-/-- The models of Stacks 08JA: a K-flat complex in the first variable and a K-injective complex
-in the second, for which the internal Hom complex between them is K-injective by Stacks 0A96.
-Every pair of objects of `D(O)` is represented by one, which is what makes the identification on
-models extend to all of `D(O)`. -/
-abbrev homModels :=
-  {A : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ //
-      DCAG.SheafOfModules.IsKFlat X.O A} ×
-    {I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ //
-      I.IsKInjective}
+/-- For `θ : A ⟶ A'` in `D(O)` between complexes there are a K-flat complex `R`, a
+quasi-isomorphism `u : R ⟶ A` and a morphism of complexes `v : R ⟶ A'` with `u ≫ θ = v` in
+`D(O)`. -/
+theorem exists_kFlat_common_refinement
+    {A A' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
+    (θ : DerivedCategory.Q.obj A ⟶ DerivedCategory.Q.obj A') :
+    ∃ (R : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+      (_ : DCAG.SheafOfModules.IsKFlat X.O R) (u : R ⟶ A) (v : R ⟶ A'),
+      IsIso (DerivedCategory.Q.map u) ∧
+        DerivedCategory.Q.map u ≫ θ = DerivedCategory.Q.map v := by
+  obtain ⟨Y, s, hs, g, hθ⟩ := DerivedCategory.right_fac θ
+  obtain ⟨R, r, hR, hr⟩ := DCAG.SheafOfModules.exists_kFlat_quasiIso X Y
+  have hr' : IsIso (DerivedCategory.Q.map r) :=
+    (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 hr
+  refine ⟨R, hR, r ≫ s, r ≫ g, by rw [CategoryTheory.Functor.map_comp]; infer_instance, ?_⟩
+  rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp, hθ, Category.assoc,
+    IsIso.hom_inv_id_assoc]
 
-/-- The pair of objects of `D(O)` represented by a model. -/
-abbrev modelPair (a : homModels X) :
-    (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ×
-      DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :=
-  (op (DerivedCategory.Q.obj a.1.1), DerivedCategory.Q.obj a.2.1)
+section Models
 
-/-- Stacks 08JA globally, at a model. -/
-noncomputable def modelSectionsEquiv (a : homModels X) :
-    (((derivedSheafHomGlobalSectionsFunctor X).obj (modelPair X a) : Type u)) ≃+
-      (DerivedCategory.Q.obj a.1.1 ⟶ DerivedCategory.Q.obj a.2.1) :=
-  haveI := a.2.2
-  derivedSheafHomGlobalSectionsEquivOfKFlat X a.1.1 a.2.1 a.1.2
+variable {E : Type v} [Category.{w} E]
+  (H : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) ⥤ AddCommGrpCat.{u})
+  (T : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) ⥤ E)
+  (e : ∀ (A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ),
+    DCAG.SheafOfModules.IsKFlat X.O A → I.IsKInjective →
+      H.obj (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A))).obj
+        (DerivedCategory.Q.obj I)) →
+      (T.obj (DerivedCategory.Q.obj A) ⟶ T.obj (DerivedCategory.Q.obj I)))
+  (he : ∀ {A A' I I' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
+    (hA : DCAG.SheafOfModules.IsKFlat X.O A) (hA' : DCAG.SheafOfModules.IsKFlat X.O A')
+    (hI : I.IsKInjective) (hI' : I'.IsKInjective) (k : A' ⟶ A) (m : I ⟶ I')
+    (x : H.obj (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A))).obj
+      (DerivedCategory.Q.obj I))),
+    e A' I' hA' hI' (H.map (((derivedSheafHomBifunctor X).map (DerivedCategory.Q.map k).op).app
+        (DerivedCategory.Q.obj I) ≫
+      ((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A'))).map
+        (DerivedCategory.Q.map m)) x) =
+      T.map (DerivedCategory.Q.map k) ≫ e A I hA hI x ≫ T.map (DerivedCategory.Q.map m))
 
-/-- **The identification at models is natural for morphisms of complexes.** This is
-`derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_naturality` read at the bifunctor
-`derivedSheafHomGlobalSectionsFunctor`. -/
-theorem modelSectionsEquiv_complexMap (a b : homModels X)
-    (k : b.1.1 ⟶ a.1.1) (m : a.2.1 ⟶ b.2.1)
-    (z : ((derivedSheafHomGlobalSectionsFunctor X).obj (modelPair X a) : Type u)) :
-    modelSectionsEquiv X b
-        ((derivedSheafHomGlobalSectionsFunctor X).map
-          (((DerivedCategory.Q.map k).op, DerivedCategory.Q.map m) :
-            modelPair X a ⟶ modelPair X b) z) =
-      DerivedCategory.Q.map k ≫ modelSectionsEquiv X a z ≫ DerivedCategory.Q.map m := by
-  have := a.2.2
-  have := b.2.2
-  have := isKInjective_sheafHomComplex_of_isKFlat X a.1.1 a.2.1 a.1.2
-  have := isKInjective_sheafHomComplex_of_isKFlat X b.1.1 b.2.1 b.1.2
-  exact derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_naturality X k m z
+include he in
+/-- Let `H` and `T` be functors on `D(O)` and let `H(RSheafHom(A, I)) → Hom(T(A), T(I))` be maps for
+`A` K-flat and `I` K-injective. If they are natural for morphisms of complexes, then they are
+natural for morphisms of `D(O)`. -/
+theorem naturality_of_naturality_Q_map
+    {A A' I I' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
+    (hA : DCAG.SheafOfModules.IsKFlat X.O A) (hA' : DCAG.SheafOfModules.IsKFlat X.O A')
+    (hI : I.IsKInjective) (hI' : I'.IsKInjective)
+    (φ : DerivedCategory.Q.obj A' ⟶ DerivedCategory.Q.obj A)
+    (ψ : DerivedCategory.Q.obj I ⟶ DerivedCategory.Q.obj I')
+    (x : H.obj (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A))).obj
+      (DerivedCategory.Q.obj I))) :
+    e A' I' hA' hI' (H.map (((derivedSheafHomBifunctor X).map φ.op).app (DerivedCategory.Q.obj I) ≫
+      ((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A'))).map ψ) x) =
+      T.map φ ≫ e A I hA hI x ≫ T.map ψ := by
+  obtain ⟨m, rfl⟩ := exists_Q_map_eq_of_isKInjective X ψ
+  obtain ⟨R, hR, u, v, hu, huv⟩ := exists_kFlat_common_refinement X φ
+  have h₁ := he hA' hR hI' hI' u (𝟙 I') (H.map
+    (((derivedSheafHomBifunctor X).map φ.op).app (DerivedCategory.Q.obj I) ≫
+      ((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A'))).map
+        (DerivedCategory.Q.map m)) x)
+  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, derivedSheafHomBifunctor_map_comp, huv,
+    CategoryTheory.Functor.map_id, Category.comp_id, he hA hR hI hI' v m x, ← huv,
+    CategoryTheory.Functor.map_id, Category.comp_id, Functor.map_comp, Category.assoc] at h₁
+  exact ((cancel_epi (T.map (DerivedCategory.Q.map u))).1 h₁).symm
 
-/-- **The identification at models is natural for an arbitrary morphism of `D(O)` in each
-variable.** Each of the two components of the morphism is factored as a fraction through a third
-complex, contravariantly in the first slot and covariantly in the second; the apex is made into
-a model by a K-flat resolution in the first slot and the K-injective resolution in the second.
-Both legs of the resulting pair of fractions are then classes of morphisms of complexes, where
-naturality is `modelSectionsEquiv_complexMap`, and the denominator is invertible. -/
-theorem modelSectionsEquiv_naturality (a b : homModels X)
-    (φ : modelPair X a ⟶ modelPair X b)
-    (z : ((derivedSheafHomGlobalSectionsFunctor X).obj (modelPair X a) : Type u)) :
-    modelSectionsEquiv X b ((derivedSheafHomGlobalSectionsFunctor X).map φ z) =
-      φ.1.unop ≫ modelSectionsEquiv X a z ≫ φ.2 := by
-  obtain ⟨A₀, sk, hsk, gk, hk⟩ := DerivedCategory.right_fac φ.1.unop
-  obtain ⟨I₀, gi, si, hsi, hi⟩ := DerivedCategory.left_fac φ.2
-  obtain ⟨AF, qA, hAF, hqA⟩ := DCAG.SheafOfModules.exists_kFlat_quasiIso X A₀
-  have : IsIso (DerivedCategory.Q.map qA) :=
-    (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 hqA
-  have := hsk
-  have := hsi
-  set aug := (kInjectiveAugmentation X).app I₀ with haug
-  have : IsIso (DerivedCategory.Q.map aug) :=
-    (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 inferInstance
-  -- the apex model
-  set c : homModels X :=
-    (⟨AF, hAF⟩, ⟨(kInjectiveResolution X).obj I₀, inferInstance⟩) with hc
-  -- the two legs, as morphisms of complexes
-  set sA : AF ⟶ b.1.1 := qA ≫ sk with hsA
-  set tA : AF ⟶ a.1.1 := qA ≫ gk with htA
-  set sI : b.2.1 ⟶ (kInjectiveResolution X).obj I₀ := si ≫ aug with hsI
-  set tI : a.2.1 ⟶ (kInjectiveResolution X).obj I₀ := gi ≫ aug with htI
-  have : IsIso (DerivedCategory.Q.map sA) := by
-    rw [hsA, Functor.map_comp]; infer_instance
-  have : IsIso (DerivedCategory.Q.map sI) := by
-    rw [hsI, Functor.map_comp]; infer_instance
-  -- the two identities expressing that the fractions have a common apex
-  have h1 : DerivedCategory.Q.map sA ≫ φ.1.unop = DerivedCategory.Q.map tA := by
-    rw [hsA, htA, Functor.map_comp, Functor.map_comp, hk, Category.assoc,
-      IsIso.hom_inv_id_assoc]
-  have h2 : φ.2 ≫ DerivedCategory.Q.map sI = DerivedCategory.Q.map tI := by
-    rw [hsI, htI, Functor.map_comp, Functor.map_comp, hi, Category.assoc,
-      IsIso.inv_hom_id_assoc]
-  -- naturality along the two legs
-  have hb := modelSectionsEquiv_complexMap X b c sA sI
-    ((derivedSheafHomGlobalSectionsFunctor X).map φ z)
-  have ha := modelSectionsEquiv_complexMap X a c tA tI z
-  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp] at hb
-  -- the composite of the two product morphisms is the single one through the apex
-  have hcomp : φ ≫ (((DerivedCategory.Q.map sA).op, DerivedCategory.Q.map sI) :
-        modelPair X b ⟶ modelPair X c) =
-      (((DerivedCategory.Q.map tA).op, DerivedCategory.Q.map tI) :
-        modelPair X a ⟶ modelPair X c) := by
-    refine Prod.ext ?_ ?_
-    · exact Quiver.Hom.unop_inj h1
-    · exact h2
-  rw [hcomp, ha] at hb
-  -- cancel the invertible denominator in each variable
-  rw [← h1, ← h2] at hb
-  simp only [Category.assoc] at hb
-  replace hb := (cancel_epi (DerivedCategory.Q.map sA)).1 hb
-  refine (cancel_mono (DerivedCategory.Q.map sI)).1 ?_
-  simpa only [Category.assoc] using hb.symm
+include he in
+/-- Let `H` and `T` be functors on `D(O)` and let `H(RSheafHom(A, I)) → Hom(T(A), T(I))` be maps for
+`A` K-flat and `I` K-injective which are natural for morphisms of complexes. The maps
+`H(RSheafHom(L, M)) → Hom(T(L), T(M))` which they give for complexes that represent `L` and `M` are
+natural in `L` and `M`. -/
+theorem naturality_of_representatives
+    {L L' M M' : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    {A A' I I' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
+    (hA : DCAG.SheafOfModules.IsKFlat X.O A) (hA' : DCAG.SheafOfModules.IsKFlat X.O A')
+    (hI : I.IsKInjective) (hI' : I'.IsKInjective)
+    (eA : DerivedCategory.Q.obj A ≅ L) (eA' : DerivedCategory.Q.obj A' ≅ L')
+    (eI : DerivedCategory.Q.obj I ≅ M) (eI' : DerivedCategory.Q.obj I' ≅ M')
+    (φ : L' ⟶ L) (ψ : M ⟶ M') (x : H.obj (((derivedSheafHomBifunctor X).obj (op L)).obj M)) :
+    T.map eA'.inv ≫ e A' I' hA' hI' (H.map (derivedSheafHomObjectsModelIso X eA' eI').hom
+        (H.map (((derivedSheafHomBifunctor X).map φ.op).app M ≫
+          ((derivedSheafHomBifunctor X).obj (op L')).map ψ) x)) ≫ T.map eI'.hom =
+      T.map φ ≫ (T.map eA.inv ≫ e A I hA hI (H.map (derivedSheafHomObjectsModelIso X eA eI).hom x) ≫
+        T.map eI.hom) ≫ T.map ψ := by
+  have h := naturality_of_naturality_Q_map X H T e he hA hA' hI hI' (eA'.hom ≫ φ ≫ eA.inv)
+    (eI.hom ≫ ψ ≫ eI'.inv) (H.map (derivedSheafHomObjectsModelIso X eA eI).hom x)
+  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, derivedSheafHomObjectsModelIso_hom,
+    derivedSheafHomBifunctor_map_comp] at h
+  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, derivedSheafHomObjectsModelIso_hom,
+    derivedSheafHomBifunctor_map_comp]
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_assoc] at h
+  rw [h]
+  simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_map,
+    Category.comp_id, derivedSheafHomObjectsModelIso_hom]
 
-/-- The chosen model of a pair of objects of `D(O)`: the same representatives that
-`derivedSheafHomGlobalSectionsEquiv` is built from. -/
-abbrev chosenHomModel
-    (L M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
-    homModels X :=
-  (⟨kFlatModel X L, isKFlat_kFlatModel X L⟩, ⟨kInjectiveModel X M, inferInstance⟩)
+end Models
 
-/-- The chosen model does represent the given pair of objects of `D(O)`, as a morphism of the
-product category. -/
-abbrev chosenHomModelMap
-    (L M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
-    ((op L, M) :
-        (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ×
-          DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ⟶
-      modelPair X (chosenHomModel X L M) :=
-  ((kFlatModelIso X L).hom.op, (kInjectiveModelIso X M).inv)
+/-! ### Global sections -/
 
-/-- `derivedSheafHomGlobalSectionsEquiv` is the identification at the chosen model, transported
-along the chosen representatives. -/
-theorem derivedSheafHomGlobalSectionsEquiv_eq_chosenHomModel
-    (L M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
-    (z : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+/-- The isomorphism `H⁰(C, RSheafHom(A, I)) ≅ H⁰(Γ(C, SheafHom(A, I)))` is natural for the morphisms
+of complexes `SheafHom(A, I) ⟶ SheafHom(A', I')`. -/
+theorem derivedHomGlobalSectionsComparison_naturality_map
+    {A I A' I' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
+    [I.IsKInjective] [I'.IsKInjective]
+    [((sheafHomComplex X A I).obj).IsKInjective]
+    [((sheafHomComplex X A' I').obj).IsKInjective]
+    (φ : (sheafHomComplex X A I).obj ⟶ (sheafHomComplex X A' I').obj)
+    (x : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      ((derivedModuleGlobalSections X).obj
+        (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A))).obj
+          (DerivedCategory.Q.obj I))) : Type u)) :
+    (derivedHomGlobalSectionsComparison X A' I').hom
+        ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          ((derivedModuleGlobalSections X).map ((derivedSheafHomComparison X A I).hom ≫
+            DerivedCategory.Q.map φ ≫ (derivedSheafHomComparison X A' I').inv)) x) =
+      HomologicalComplex.homologyMap (globalSectionsComplexMap X φ) 0
+        ((derivedHomGlobalSectionsComparison X A I).hom x) := by
+  have hg : (derivedModuleGlobalSections X).map (DerivedCategory.Q.map φ) ≫
+        (globalSectionsKInjectiveIso X ((sheafHomComplex X A' I').obj)).inv =
+      (globalSectionsKInjectiveIso X ((sheafHomComplex X A I).obj)).inv ≫
+        DerivedCategory.Q.map (globalSectionsComplexMap X φ) := by
+    rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp]
+    exact (globalSectionsKInjectiveIso_naturality X φ).symm
+  have hc : (derivedModuleGlobalSections X).map ((derivedSheafHomComparison X A I).hom ≫
+          DerivedCategory.Q.map φ ≫ (derivedSheafHomComparison X A' I').inv) ≫
+        (derivedModuleGlobalSections X).map (derivedSheafHomComparison X A' I').hom ≫
+          (globalSectionsKInjectiveIso X ((sheafHomComplex X A' I').obj)).inv =
+      ((derivedModuleGlobalSections X).map (derivedSheafHomComparison X A I).hom ≫
+        (globalSectionsKInjectiveIso X ((sheafHomComplex X A I).obj)).inv) ≫
+          DerivedCategory.Q.map (globalSectionsComplexMap X φ) := by
+    simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id_map_assoc, hg]
+  have hf := (DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).hom.naturality
+    (globalSectionsComplexMap X φ)
+  have h := (((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map_commSq ⟨hc⟩).vert_comp
+    ⟨hf⟩).w
+  exact ConcreteCategory.congr_hom h x
+
+/-- The isomorphism `H⁰(C, RSheafHom(A, I)) ≅ Hom(A, I)`, for `I` and `SheafHom(A, I)` K-injective,
+is natural for morphisms of complexes. -/
+theorem derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_naturality
+    {A A' I I' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
+    [I.IsKInjective] [I'.IsKInjective]
+    [((sheafHomComplex X A I).obj).IsKInjective]
+    [((sheafHomComplex X A' I').obj).IsKInjective] (k : A' ⟶ A) (m : I ⟶ I')
+    (x : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      ((derivedModuleGlobalSections X).obj
+        (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A))).obj
+          (DerivedCategory.Q.obj I))) : Type u)) :
+    derivedSheafHomGlobalSectionsEquivOfKInjectiveHom X A' I'
+        ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          ((derivedModuleGlobalSections X).map
+            (((derivedSheafHomBifunctor X).map (DerivedCategory.Q.map k).op).app
+                (DerivedCategory.Q.obj I) ≫
+              ((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A'))).map
+                (DerivedCategory.Q.map m))) x) =
+      DerivedCategory.Q.map k ≫
+        derivedSheafHomGlobalSectionsEquivOfKInjectiveHom X A I x ≫
+          DerivedCategory.Q.map m := by
+  have h : ((derivedSheafHomBifunctor X).map (DerivedCategory.Q.map k).op).app
+        (DerivedCategory.Q.obj I) ≫
+      ((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A'))).map
+        (DerivedCategory.Q.map m) =
+      (derivedSheafHomComparison X A I).hom ≫ DerivedCategory.Q.map (homMap X k m) ≫
+        (derivedSheafHomComparison X A' I').inv := by
+    rw [← Category.assoc, Iso.eq_comp_inv, Category.assoc]
+    exact derivedSheafHomComparison_naturality X k m
+  rw [h, derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_eq_comparison,
+    derivedHomGlobalSectionsComparison_naturality_map,
+    sheafHomGlobalHomologyEquivDerivedCategoryHom_naturality,
+    derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_eq_comparison]
+
+/-- `derivedSheafHomGlobalSectionsEquiv` in terms of the chosen representatives. -/
+theorem derivedSheafHomGlobalSectionsEquiv_apply
+    (L M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))
+    (x : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
       ((derivedModuleGlobalSections X).obj
         (((derivedSheafHomBifunctor X).obj (op L)).obj M)) : Type u)) :
-    derivedSheafHomGlobalSectionsEquiv X L M z =
-      ((kFlatModelIso X L).inv ≫
-          modelSectionsEquiv X (chosenHomModel X L M)
-            ((derivedSheafHomGlobalSectionsFunctor X).map (chosenHomModelMap X L M) z)) ≫
-        (kInjectiveModelIso X M).hom := rfl
+    derivedSheafHomGlobalSectionsEquiv X L M x =
+      (kFlatModelIso X L).inv ≫
+        derivedSheafHomGlobalSectionsEquivOfKFlat X (kFlatModel X L) (kInjectiveModel X M)
+            (isKFlat_kFlatModel X L)
+            ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+              ((derivedModuleGlobalSections X).map
+                (derivedSheafHomObjectsModelIso X (kFlatModelIso X L)
+                  (kInjectiveModelIso X M)).hom) x) ≫
+          (kInjectiveModelIso X M).hom :=
+  Category.assoc (kFlatModelIso X L).inv _ (kInjectiveModelIso X M).hom
 
-/-- **Stacks 08JA globally is natural in both variables.** For arbitrary morphisms `f : L' ⟶ L`
-and `g : M ⟶ M'` of `D(O)`, the identification of the degree-zero global hypercohomology of
-`RSheafHom(L, M)` with `Hom_{D(O)}(L, M)` carries the derived internal Hom of `f` and `g` to
-precomposition with `f` and postcomposition with `g`. -/
+/-- The isomorphisms `H⁰(C, RSheafHom(L, M)) ≅ Hom(L, M)` which are given by K-flat complexes that
+represent `L` and K-injective complexes that represent `M` are natural in `L` and `M`. -/
+private theorem globalSections_naturality_of_representatives
+    {L L' M M' : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    {A A' I I' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
+    (hA : DCAG.SheafOfModules.IsKFlat X.O A) (hA' : DCAG.SheafOfModules.IsKFlat X.O A')
+    [hI : I.IsKInjective] [hI' : I'.IsKInjective]
+    (eA : DerivedCategory.Q.obj A ≅ L) (eA' : DerivedCategory.Q.obj A' ≅ L')
+    (eI : DerivedCategory.Q.obj I ≅ M) (eI' : DerivedCategory.Q.obj I' ≅ M')
+    (φ : L' ⟶ L) (ψ : M ⟶ M')
+    (x : (derivedModuleGlobalSections X ⋙ DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      (((derivedSheafHomBifunctor X).obj (op L)).obj M)) :
+    eA'.inv ≫ derivedSheafHomGlobalSectionsEquivOfKFlat X A' I' hA'
+        ((derivedModuleGlobalSections X ⋙
+          DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+            (derivedSheafHomObjectsModelIso X eA' eI').hom
+          ((derivedModuleGlobalSections X ⋙
+            DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+              (((derivedSheafHomBifunctor X).map φ.op).app M ≫
+                ((derivedSheafHomBifunctor X).obj (op L')).map ψ) x)) ≫ eI'.hom =
+      φ ≫ (eA.inv ≫ derivedSheafHomGlobalSectionsEquivOfKFlat X A I hA
+        ((derivedModuleGlobalSections X ⋙
+          DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+            (derivedSheafHomObjectsModelIso X eA eI).hom x) ≫ eI.hom) ≫ ψ :=
+  naturality_of_representatives X
+    (derivedModuleGlobalSections X ⋙ DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0) (𝟭 _)
+    (fun A I hA hI ↦ derivedSheafHomGlobalSectionsEquivOfKFlat X A I hA)
+    (fun {A A' I I'} hA hA' hI hI' k m x ↦ by
+      have := isKInjective_sheafHomComplex_of_isKFlat X A I hA
+      have := isKInjective_sheafHomComplex_of_isKFlat X A' I' hA'
+      exact derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_naturality X k m x)
+    hA hA' hI hI' eA eA' eI eI' φ ψ x
+
+/-- The isomorphism `H⁰(C, RSheafHom(L, M)) ≅ Hom(L, M)` is natural in `L` and `M`. -/
 @[stacks 08JA "global sections, naturality in both variables"]
-theorem derivedSheafHomGlobalSectionsEquiv_naturality_bifunctor
-    {L L' M M' : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
-    (f : L' ⟶ L) (g : M ⟶ M')
-    (z : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+theorem derivedSheafHomGlobalSectionsEquiv_naturality
+    {L L' M M' : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    (φ : L' ⟶ L) (ψ : M ⟶ M')
+    (x : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
       ((derivedModuleGlobalSections X).obj
         (((derivedSheafHomBifunctor X).obj (op L)).obj M)) : Type u)) :
     derivedSheafHomGlobalSectionsEquiv X L' M'
-        ((derivedSheafHomGlobalSectionsFunctor X).map
-          ((f.op, g) : ((op L, M) :
-            (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ×
-              DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ⟶
-            (op L', M')) z) =
-      f ≫ derivedSheafHomGlobalSectionsEquiv X L M z ≫ g := by
-  have hψ : ((f.op, g) : ((op L, M) :
-        (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ×
-          DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ⟶
-        (op L', M')) ≫
-        chosenHomModelMap X L' M' =
-      chosenHomModelMap X L M ≫
-        ((((kFlatModelIso X L').hom ≫ f ≫ (kFlatModelIso X L).inv).op,
-          (kInjectiveModelIso X M).hom ≫ g ≫ (kInjectiveModelIso X M').inv) :
-          modelPair X (chosenHomModel X L M) ⟶ modelPair X (chosenHomModel X L' M')) := by
-    refine Prod.ext ?_ ?_
-    · apply Quiver.Hom.unop_inj
-      simp [Category.assoc]
-    · simp [Category.assoc]
-  have hnat := modelSectionsEquiv_naturality X (chosenHomModel X L M) (chosenHomModel X L' M')
-    ((((kFlatModelIso X L').hom ≫ f ≫ (kFlatModelIso X L).inv).op,
-        (kInjectiveModelIso X M).hom ≫ g ≫ (kInjectiveModelIso X M').inv) :
-      modelPair X (chosenHomModel X L M) ⟶ modelPair X (chosenHomModel X L' M'))
-    ((derivedSheafHomGlobalSectionsFunctor X).map (chosenHomModelMap X L M) z)
-  have hL := derivedSheafHomGlobalSectionsEquiv_eq_chosenHomModel X L M z
-  have hL' := derivedSheafHomGlobalSectionsEquiv_eq_chosenHomModel X L' M'
-    ((derivedSheafHomGlobalSectionsFunctor X).map
-      ((f.op, g) : ((op L, M) :
-          (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ×
-            DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ⟶
-          (op L', M')) z)
-  have hmerge := congr_arg (fun h => (derivedSheafHomGlobalSectionsFunctor X).map h
-    (show ((derivedSheafHomGlobalSectionsFunctor X).obj (op L, M) : Type u) from z)) hψ
-  simp only [Functor.map_comp] at hmerge
-  rw [hL', hL]
-  erw [hmerge, hnat]
-  simp only [Quiver.Hom.unop_op, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
-    Category.comp_id]
+        ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          ((derivedModuleGlobalSections X).map
+            (((derivedSheafHomBifunctor X).map φ.op).app M ≫
+              ((derivedSheafHomBifunctor X).obj (op L')).map ψ)) x) =
+      φ ≫ derivedSheafHomGlobalSectionsEquiv X L M x ≫ ψ := by
+  rw [derivedSheafHomGlobalSectionsEquiv_apply, derivedSheafHomGlobalSectionsEquiv_apply]
+  exact globalSections_naturality_of_representatives X (isKFlat_kFlatModel X L)
+    (isKFlat_kFlatModel X L') _ _ _ _ φ ψ x
+
+/-- The isomorphism `H⁰(C, RSheafHom(L, M)) ≅ Hom(L, M)` is natural in `L`. -/
+@[stacks 08JA "global sections, naturality in the source"]
+theorem derivedSheafHomGlobalSectionsEquiv_naturality_source
+    {L L' : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    (M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) (φ : L' ⟶ L)
+    (x : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      ((derivedModuleGlobalSections X).obj
+        (((derivedSheafHomBifunctor X).obj (op L)).obj M)) : Type u)) :
+    derivedSheafHomGlobalSectionsEquiv X L' M
+        ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          ((derivedModuleGlobalSections X).map
+            (((derivedSheafHomBifunctor X).map φ.op).app M)) x) =
+      φ ≫ derivedSheafHomGlobalSectionsEquiv X L M x := by
+  have h := derivedSheafHomGlobalSectionsEquiv_naturality X φ (𝟙 M) x
+  rwa [CategoryTheory.Functor.map_id, Category.comp_id, Category.comp_id] at h
+
+/-- The isomorphism `H⁰(C, RSheafHom(L, M)) ≅ Hom(L, M)` is natural in `M`. -/
+@[stacks 08JA "global sections, naturality in the target"]
+theorem derivedSheafHomGlobalSectionsEquiv_naturality_target
+    (L : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))
+    {M M' : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))} (ψ : M ⟶ M')
+    (x : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      ((derivedModuleGlobalSections X).obj
+        (((derivedSheafHomBifunctor X).obj (op L)).obj M)) : Type u)) :
+    derivedSheafHomGlobalSectionsEquiv X L M'
+        ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          ((derivedModuleGlobalSections X).map
+            (((derivedSheafHomBifunctor X).obj (op L)).map ψ)) x) =
+      derivedSheafHomGlobalSectionsEquiv X L M x ≫ ψ := by
+  have h := derivedSheafHomGlobalSectionsEquiv_naturality X (𝟙 L) ψ x
+  rwa [op_id, CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp,
+    Category.id_comp] at h
+
+/-- The isomorphism `H⁰(C, RSheafHom(L, M)) ≅ Hom(L, M)` is given by every K-flat complex `A` that
+represents `L` and every K-injective complex `I` that represents `M`. -/
+theorem derivedSheafHomGlobalSectionsEquiv_apply_of_isKFlat
+    {L M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    {A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ} [I.IsKInjective]
+    (hA : DCAG.SheafOfModules.IsKFlat X.O A)
+    (eA : DerivedCategory.Q.obj A ≅ L) (eI : DerivedCategory.Q.obj I ≅ M)
+    (x : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      ((derivedModuleGlobalSections X).obj
+        (((derivedSheafHomBifunctor X).obj (op L)).obj M)) : Type u)) :
+    derivedSheafHomGlobalSectionsEquiv X L M x =
+      eA.inv ≫
+        derivedSheafHomGlobalSectionsEquivOfKFlat X A I hA
+            ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+              ((derivedModuleGlobalSections X).map
+                (derivedSheafHomObjectsModelIso X eA eI).hom) x) ≫
+          eI.hom := by
+  have h := globalSections_naturality_of_representatives X hA (isKFlat_kFlatModel X L) eA
+    (kFlatModelIso X L) eI (kInjectiveModelIso X M) (𝟙 L) (𝟙 M) x
+  have h₁ : ((derivedSheafHomBifunctor X).map (𝟙 L).op).app M ≫
+      ((derivedSheafHomBifunctor X).obj (op L)).map (𝟙 M) = 𝟙 _ := by
+    simp
+  rw [h₁, CategoryTheory.Functor.map_id, ConcreteCategory.id_apply, Category.id_comp,
+    Category.comp_id] at h
+  exact (derivedSheafHomGlobalSectionsEquiv_apply X L M x).trans h
+
+/-- For `A` K-flat and `I` K-injective the isomorphism `H⁰(C, RSheafHom(A, I)) ≅ Hom(A, I)` is the
+one constructed from `A` and `I`. -/
+theorem derivedSheafHomGlobalSectionsEquiv_eq_ofKFlat
+    (A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+    (hA : DCAG.SheafOfModules.IsKFlat X.O A) [I.IsKInjective]
+    (x : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      ((derivedModuleGlobalSections X).obj
+        (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A))).obj
+          (DerivedCategory.Q.obj I))) : Type u)) :
+    derivedSheafHomGlobalSectionsEquiv X (DerivedCategory.Q.obj A) (DerivedCategory.Q.obj I) x =
+      derivedSheafHomGlobalSectionsEquivOfKFlat X A I hA x := by
+  rw [derivedSheafHomGlobalSectionsEquiv_apply_of_isKFlat X hA (Iso.refl _) (Iso.refl _),
+    derivedSheafHomObjectsModelIso_refl, CategoryTheory.Functor.map_id,
+    CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
+  exact (Category.id_comp _).trans (Category.comp_id _)
 
 end AlgebraicGeometry.RingedSite
 

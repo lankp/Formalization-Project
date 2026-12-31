@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.FormalAlgebraicSpaces.PresheafPullbacks
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.QuasiSeparatedDiagonal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSupportInvariance
@@ -20,6 +21,8 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.ElementaryDistinguishedSquare
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.RepresentedPushforward
 public import Preliminaries.Tags.Attribute
+public import SchemeTheory.MoreOnMorphisms.Pushout.Affine
+public import SchemeTheory.MoreOnMorphisms.Pushout.SchemePushout
 
 /-!
 # LP26 Lemma 5.7: `Rj_*` along a quasi-compact open immersion, over algebraic spaces
@@ -110,9 +113,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 -- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -122,7 +122,6 @@ attribute [local instance] pointTopology
 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
-
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

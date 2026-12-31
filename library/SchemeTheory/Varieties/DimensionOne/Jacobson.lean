@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/DimensionOne/Jacobson.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; proofs, docstrings.
 -/
 module
 
@@ -15,30 +16,18 @@ public import Mathlib.RingTheory.Spectrum.Maximal.Basic
 /-!
 # The Jacobson radical of a ring of dimension at most one
 
-In a domain of Krull dimension at most one every nonzero prime is maximal, so the Jacobson
-radical is contained in every nonzero prime. Consequently a nonzero element of the Jacobson
-radical is divisible-into by every nonzero element: some power of it lies in any nonzero
-principal ideal. This single fact drives the gluing arguments for one-dimensional rings,
-where it is used to exhibit a localization as a fraction field and to clear denominators.
+Let `x` be an element of the Jacobson radical of a domain of dimension at most one. Every nonzero
+element of the domain divides a power of `x`.
 
 ## Main results
 
-* `Ring.exists_dvd_pow_of_mem_jacobson`: a power of an element of the Jacobson radical is
-  divisible by any given nonzero element.
-* `Ring.exists_algebraMap_eq_pow_mul`: every element of the fraction field becomes integral
-  after multiplication by a power of an element of the Jacobson radical.
-* `Ring.isUnit_add_of_isUnit_of_mem_jacobson`: adding an element of the Jacobson radical to a
-  unit gives a unit.
-* `Ring.mem_jacobson_of_algebraMap_mem`: the Jacobson radical of the base is detected in an
-  integral extension.
-
-## Implementation notes
-
-The divisibility statement is the common core of the arguments which each of the gluing
-results would otherwise re-derive: the radical of a nonzero principal ideal contains the
-Jacobson radical, because every prime containing a nonzero element is maximal in dimension at
-most one. The dimension hypothesis is `Ring.DimensionLEOne`, which is what the proofs use;
-the sources state dimension exactly one.
+* `Ring.exists_dvd_pow_of_mem_jacobson`: every nonzero element divides a power of `x`.
+* `Ring.exists_algebraMap_eq_pow_mul`: every element of the fraction field lies in the domain after
+  multiplication by a power of `x`.
+* `Ring.isUnit_add_of_isUnit_of_mem_jacobson`: the sum of a unit and an element of the Jacobson
+  radical is a unit.
+* `Ring.mem_jacobson_of_algebraMap_mem`: the Jacobson radical of an integral extension contracts
+  into that of the base.
 
 ## References
 
@@ -51,24 +40,30 @@ namespace Ring
 
 variable {A : Type*} [CommRing A]
 
-/-- In a ring of dimension at most one, a power of an element of the Jacobson radical is
-divisible by any given nonzero element. -/
-public lemma exists_dvd_pow_of_mem_jacobson [Ring.DimensionLEOne A] {x : A}
+/-- A domain of Krull dimension one has dimension at most one. -/
+lemma dimensionLEOne_of_ringKrullDim_eq_one {R : Type*} [CommRing R] [IsDomain R]
+    (h : ringKrullDim R = 1) : Ring.DimensionLEOne R :=
+  have : Ring.KrullDimLE 1 R := Ring.krullDimLE_iff.mpr (by simp only [h, Nat.cast_one, le_refl])
+  ⟨fun hp hprime ↦ hprime.isMaximal_of_ne_bot hp⟩
+
+/-- In a ring of dimension at most one, every nonzero element divides a power of each element of the
+Jacobson radical. -/
+lemma exists_dvd_pow_of_mem_jacobson [Ring.DimensionLEOne A] {x : A}
     (hx : x ∈ Ring.jacobson A) {a : A} (ha : a ≠ 0) :
     ∃ n : ℕ, a ∣ x ^ n := by
   have hrad : x ∈ (Ideal.span ({a} : Set A)).radical := by
     rw [Ideal.radical_eq_sInf, Ideal.mem_sInf]
     intro P hP
-    have hP0 : P ≠ ⊥ := fun h =>
+    have hP0 : P ≠ ⊥ := fun h ↦
       ha (Ideal.mem_bot.mp (h ▸ hP.1 (Ideal.mem_span_singleton_self a)))
     have : P.IsMaximal := Ring.DimensionLEOne.maximalOfPrime hP0 hP.2
     exact Ring.jacobson_le_of_isMaximal P hx
   obtain ⟨n, hn⟩ := Ideal.mem_radical_iff.mp hrad
   exact ⟨n, Ideal.mem_span_singleton.mp hn⟩
 
-/-- Multiplying an element of the fraction field by a large enough power of an element of the
-Jacobson radical brings it into the ring. -/
-public lemma exists_algebraMap_eq_pow_mul {K : Type*} [IsDomain A] [Ring.DimensionLEOne A]
+/-- Let `x` be an element of the Jacobson radical of a domain of dimension at most one and `z` an
+element of the fraction field. The product `x ^ n * z` lies in the domain for some `n`. -/
+lemma exists_algebraMap_eq_pow_mul {K : Type*} [IsDomain A] [Ring.DimensionLEOne A]
     [Field K] [Algebra A K] [IsFractionRing A K]
     (x : A) (hx : x ∈ Ring.jacobson A) (z : K) :
     ∃ n : ℕ, ∃ y : A, algebraMap A K y = (algebraMap A K x) ^ n * z := by
@@ -83,8 +78,8 @@ public lemma exists_algebraMap_eq_pow_mul {K : Type*} [IsDomain A] [Ring.Dimensi
   rw [map_mul, hcK, ← hdiv]
   field_simp
 
-/-- Adding an element of the Jacobson radical to a unit gives a unit. -/
-public lemma isUnit_add_of_isUnit_of_mem_jacobson {a b : A} (ha : IsUnit a)
+/-- The sum of a unit and an element of the Jacobson radical is a unit. -/
+lemma isUnit_add_of_isUnit_of_mem_jacobson {a b : A} (ha : IsUnit a)
     (hb : b ∈ Ring.jacobson A) : IsUnit (a + b) := by
   obtain ⟨u, rfl⟩ := ha
   have hb_bot : b ∈ Ideal.jacobson (⊥ : Ideal A) := by rwa [Ideal.jacobson_bot]
@@ -94,9 +89,9 @@ public lemma isUnit_add_of_isUnit_of_mem_jacobson {a b : A} (ha : IsUnit a)
   rw [hfactor]
   exact (Ideal.mem_jacobson_bot.mp hb_bot _).mul u.isUnit
 
-/-- For an injective integral extension, an element of the base whose image lies in the
-Jacobson radical already lies in the Jacobson radical. -/
-public lemma mem_jacobson_of_algebraMap_mem {R S : Type*} [CommRing R] [CommRing S]
+/-- If the image of `x` in an integral extension lies in the Jacobson radical, then `x` lies in the
+Jacobson radical. -/
+lemma mem_jacobson_of_algebraMap_mem {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [Algebra.IsIntegral R S]
     (hinj : Function.Injective (algebraMap R S)) {x : R}
     (hx : algebraMap R S x ∈ Ideal.jacobson (⊥ : Ideal S)) :
@@ -105,7 +100,7 @@ public lemma mem_jacobson_of_algebraMap_mem {R S : Type*} [CommRing R] [CommRing
   intro m hm
   have := hm.2
   obtain ⟨n, hn, he⟩ := Ideal.exists_ideal_over_maximal_of_isIntegral (S := S) m
-    (by rw [(RingHom.injective_iff_ker_eq_bot _).mp hinj]; exact bot_le)
+    (((RingHom.injective_iff_ker_eq_bot _).mp hinj).trans_le bot_le)
   rw [← he]
   exact hx ⟨bot_le, hn⟩
 

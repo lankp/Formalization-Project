@@ -14,33 +14,30 @@ public import Preliminaries.DifferentialGradedAlgebra.LeftSemiFreeTensor
 /-!
 # The bar construction is semi-free
 
-Let `A` be a differential graded algebra over a commutative ring `R`, zero in negative homological
-degrees, and `U` a left differential graded `A`-module, zero in negative homological degrees, such
-that the modules $\widetilde A_i$, for $\widetilde A=\operatorname{Coker}(R\to A)$, and $U_i$ are
-free over `R`.  Then the bar construction $B(A,U)$ is a semi-free `A`-module, and for a right
-differential graded `A`-module `V` there is an isomorphism of complexes, natural in `V`,
-$$V\otimes_AB(A,U)\cong
-  \bigoplus_{p\ge0}V\otimes_R(\Sigma\widetilde A)^{\otimes p}\otimes_RU,\qquad
-  v\otimes(a\otimes y)\mapsto va\otimes y.$$
-Hence the complex on the right takes quasi-isomorphisms $V\to V'$ to quasi-isomorphisms.
+Let `A` be a differential graded algebra over a commutative ring `R` and `U` a left differential
+graded `A`-module, both zero in negative homological degrees, such that the modules
+$\operatorname{Coker}(R\to A)_i$ and $U_i$ are free over `R`. Then the bar construction $B(A,U)$ is
+a semi-free `A`-module. For a right differential graded `A`-module `V` there is an isomorphism of
+complexes $$V\otimes_AB(A,U)\cong \bigoplus_{p\ge0}V\otimes_R(\Sigma\widetilde A)^{\otimes
+p}\otimes_RU,\qquad v\otimes(a\otimes y)\mapsto va\otimes y,$$ natural in `V`. So the complex on the
+right takes quasi-isomorphisms $V\to V'$ to quasi-isomorphisms.
 
 ## Main definitions
 
-* `DifferentialGraded.HasHomogeneousBasis`: graded modules with a basis of homogeneous elements.
-* `DifferentialGraded.LeftModule.barComplex`: the complex
-  $\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$.
-* `DifferentialGraded.LeftModule.tensorBarIso`: the isomorphism.
+* `DifferentialGraded.HasHomogeneousBasis`: graded modules with a basis of homogeneous elements
+* `DifferentialGraded.LeftModule.barComplex`: the complex $\bigoplus_pV\otimes(\Sigma\widetilde
+  A)^{\otimes p}\otimes U$
+* `DifferentialGraded.LeftModule.tensorBarIso`: the isomorphism
 
 ## Main results
 
-* `DifferentialGraded.LeftModule.isSemiFree_bar`: the bar construction is semi-free.
-* `DifferentialGraded.LeftModule.tensorMapRight_tensorBarIso_hom`: the isomorphism is natural.
-* `DifferentialGraded.LeftModule.quasiIso_barComplexMap`: quasi-isomorphisms are preserved.
+* `DifferentialGraded.LeftModule.isSemiFree_bar`: the bar construction is semi-free
+* `DifferentialGraded.LeftModule.quasiIso_barComplexMap`: quasi-isomorphisms are preserved
 
 ## References
 
-* [Avr98] L. L. Avramov, *Infinite free resolutions*, Construction 3.1.4 and the proof of
-  Theorem 3.1.1.
+* [Avr98] L. L. Avramov, *Infinite free resolutions*, Construction 3.1.4 and the proof of Theorem
+  3.1.1.
 
 ## Tags
 
@@ -147,10 +144,8 @@ theorem barBasis_apply {U : LeftModule A} {Λ : ℕ → Type u}
   rw [Algebra.TensorProduct.basis_apply]
   exact DirectSum.single_eq_lof R l.1 _
 
-/-- If the elements $y_{p,\lambda}$ of bases of the modules
-$(\Sigma\widetilde A)^{\otimes p}\otimes U$ are homogeneous, then the element
-$1\otimes y_{p,\lambda}$ of the basis of $B(A,U)$ over `A` is homogeneous of the same degree as
-$y_{p,\lambda}$. -/
+/-- If $y_{p,\lambda}$ is homogeneous, the element $1\otimes y_{p,\lambda}$ of the basis of $B(A,U)$
+is homogeneous of the same degree. -/
 theorem barBasis_mem {U : LeftModule A} {Λ : ℕ → Type u} {deg : ∀ p, Λ p → ℤ}
     (c : ∀ p, Module.Basis (Λ p) R (barStages U p).M)
     (hc : ∀ p l, c p l ∈ (barStages U p).grading (deg p l)) (l : Σ p : ULift.{u} ℕ, Λ p.down) :
@@ -160,8 +155,6 @@ theorem barBasis_mem {U : LeftModule A} {Λ : ℕ → Type u} {deg : ∀ p, Λ p
     SetLike.GradedOne.one_mem (hc l.1.down l.2)
   rw [zero_add] at h
   exact barMk_mem _ U h
-
-/-! ### The product $V\otimes_AB(A,U)$ -/
 
 section Comparison
 
@@ -183,9 +176,8 @@ noncomputable def barInsert (U : LeftModule A) (v : V.M) :
   DirectSum.toModule R (ULift.{u} ℕ) _ fun p ↦
     barMk V U p.down ∘ₗ (orbitMap v).rTensor (barStages U p.down).M
 
-/-- For `v` in a right differential graded `A`-module `V`, the map
-$B(A,U)\to\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$ given by `v` sends
-$a\otimes y$ in the `p`-th summand to $va\otimes y$ in the `p`-th summand. -/
+/-- For $v\in V$ the map $B(A,U)\to\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$
+sends $a\otimes y$ in the `p`-th summand to $va\otimes y$ in the `p`-th summand. -/
 theorem barInsert_barMk (v : V.M) (p : ℕ) (a : A.A) (y : (barStages U p).M) :
     barInsert U v (barMk (regularModule A) U p (a ⊗ₜ y)) =
       barMk V U p ((MulOpposite.op a • v) ⊗ₜ y) :=
@@ -228,8 +220,7 @@ noncomputable def coordsEquivBar :
     (DFinsupp.mapRange.linearEquiv fun p : ULift.{u} ℕ ↦
       (TensorProduct.equivFinsuppOfBasisRight (M := V.M) (c p.down)).symm)
 
-/-- For bases $(y_{p,\lambda})_\lambda$ of the modules $(\Sigma\widetilde A)^{\otimes p}\otimes U$,
-the bijection from coordinates to $\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$
+/-- The bijection from coordinates to $\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$
 sends the family with the single coordinate `v` at $(p,\lambda)$ to $v\otimes y_{p,\lambda}$. -/
 theorem coordsEquivBar_single (l : Σ p : ULift.{u} ℕ, Λ p.down) (v : V.M) :
     coordsEquivBar V c (Finsupp.single l v) = barMk V U l.1.down (v ⊗ₜ c l.1.down l.2) := by
@@ -347,8 +338,6 @@ theorem coordsEquivBar_symm_mem (hc : ∀ p l, c p l ∈ (barStages U p).grading
 
 end Comparison
 
-/-! ### The complex of the bar construction -/
-
 variable (V V' : DifferentialGradedModule.{u, u, u} A) (U : LeftModule A)
 
 /-- The complex $\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$. -/
@@ -407,8 +396,6 @@ noncomputable def barComplexMap (β : V ⟶ V') : barComplex V U ⟶ barComplex 
   CochainComplex.ofEndomorphismMap (barMap U β) (fun _ _ hx ↦ barMap_mem U β hx)
     fun _ x _ ↦ barMap_barD U β x
 
-/-! ### The bar construction is semi-free -/
-
 /-- The tensor product of two graded modules which vanish in positive degrees does so. -/
 theorem absModGrading_eq_bot {S : Type u} [CommRing S] {B C : DifferentialGradedAlgebra.{u, u} S}
     (X : DifferentialGradedModule.{u, u, u} B) (Y : DifferentialGradedModule.{u, u, u} C)
@@ -457,9 +444,8 @@ theorem barGrading_eq_bot (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     (barStages_grading_eq_bot hA hU p.down) k hk, Submodule.mem_bot] at hxp
 
 variable {U} in
-/-- **The bar construction is semi-free**: "the DG module $B^Q(A,U)$ is semi-free over $A$"
-([Avr98, proof of Theorem 3.1.1]), if the modules $\widetilde A_i$ and $U_i$ are free over the
-ground ring. -/
+/-- If the modules $\operatorname{Coker}(R\to A)_i$ and $U_i$ are free over `R`, the bar
+construction $B(A,U)$ is semi-free over `A` [Avr98, proof of Theorem 3.1.1]. -/
 theorem isSemiFree_bar [∀ n, Module.Free R ((unitCokernel A).grading n)]
     [∀ n, Module.Free R (U.grading n)] (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     (hU : ∀ k : ℤ, 0 < k → U.grading k = ⊥) : (bar U).IsSemiFree := by
@@ -467,8 +453,6 @@ theorem isSemiFree_bar [∀ n, Module.Free R ((unitCokernel A).grading n)]
     hasHomogeneousBasis_unitCokernel (hasHomogeneousBasis_of_free U.grading)
   exact ⟨⟨0, barGrading_eq_bot (V := regularModule A) hA hU hA⟩, _, _, barBasis c,
     barBasis_mem c hc⟩
-
-/-! ### The isomorphism -/
 
 section Iso
 
@@ -494,9 +478,8 @@ noncomputable def coordsComplexIsoBar :
     Subtype.ext ((coordsEquivBar V c).apply_symm_apply x.1))
 
 variable (V) in
-/-- **The isomorphism** $V\otimes_AB(A,U)\cong
-\bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes p}\otimes U$, $v\otimes(a\otimes y)\mapsto
-va\otimes y$. -/
+/-- The isomorphism $V\otimes_AB(A,U)\cong \bigoplus_pV\otimes(\Sigma\widetilde A)^{\otimes
+p}\otimes U$, $v\otimes(a\otimes y)\mapsto va\otimes y$. -/
 noncomputable def tensorBarIso : tensorComplex V (bar U) ≅ barComplex V U :=
   haveI := isIso_toCoords (F := bar U) (V := V) (barBasis c) (barBasis_mem c hc)
   asIso (toCoords (F := bar U) (barBasis c) V (barBasis_mem c hc)) ≪≫ coordsComplexIsoBar V c hc

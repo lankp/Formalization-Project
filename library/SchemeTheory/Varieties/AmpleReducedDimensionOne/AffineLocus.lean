@@ -2,74 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmpleReducedDimensionOne/AffineLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; proofs; names of modules.
 -/
 module
 
-public import SchemeTheory.Varieties.AmpleReducedDimensionOne.Components
+public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Functions
+public import Preliminaries.SheavesOfModules.InvertiblePullbackFlat.SectionGenerator
+public import SchemeTheory.CohomologyOfSchemes.ProjectionFormula.Basic
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.Divisors.NormAmple.Nonvanishing
+public import SchemeTheory.Divisors.ZeroSchemeData
 public import SchemeTheory.LimitsOfSchemes.AffineClosedUnion.Finite
-public import SchemeTheory.PropertiesOfSchemes.AffineNonvanishing.Basic
+public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.AffineOpenHom
 public import SchemeTheory.PropertiesOfSchemes.AmpleTensorPower.Basic
-public import SchemeTheory.Varieties.ClosedCoverGlue.Basic
-public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Multiplication
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Varieties.AmpleReducedDimensionOne.Components
+public import SchemeTheory.Varieties.AmpleReducedDimensionOne.ExtensionByZero
+public import SchemeTheory.Varieties.PicardBaseChange.MulIsomorphism
 
 /-!
-# Affineness of the nonvanishing locus of a glued section
+# Affine nonvanishing loci on a reduced scheme with a closed cover
 
-The fourth step of the proof of [Stacks, Tag 09NX](https://stacks.math.columbia.edu/tag/09NX)
-observes that `X_s` is set-theoretically the union of the affine closed subschemes `(Z_i)_{s_i}`
-and concludes that it is affine by [Tag 09NL](https://stacks.math.columbia.edu/tag/09NL).  This
-file supplies both halves.
-
-The identification of `(Z_i)_{s_i}` with the preimage of `X_s` is
-`preimage_nonvanishingOpen_eq_of_iso`: for a closed immersion `f` and an isomorphism
-`f^* M ≅ N` carrying the pulled-back section to a given one, the preimage of the nonvanishing
-locus of the section of `M` is the nonvanishing locus of the section of `N`.  That is exactly the
-data the glueing step of Tag 09NE delivers, and with it the affineness is the reduced case of
-Tag 09NL, proved as `DCAG.AffineClosedUnion.isAffine_of_isClosedImmersion_iUnion`.
+An open subset of a reduced scheme is affine if its preimages in the members of a finite closed
+cover are affine. The nonvanishing locus of a section is compatible with pullback.
 
 ## Main results
 
-* `DCAG.AmpleReducedDimensionOne.sections_eq_of_eval_top`: a global section of a sheaf of
-  modules is determined by its value over `⊤`.
-* `DCAG.AmpleReducedDimensionOne.preimage_nonvanishingOpen_eq_of_iso`: the nonvanishing locus
-  pulls back to the nonvanishing locus of the transported section.
-* `DCAG.AmpleReducedDimensionOne.isAffineOpen_of_isAffineOpen_preimage`: **an open subset of a
-  reduced scheme covered by finitely many closed subschemes in which its preimage is affine is
-  affine.**
-* `DCAG.AmpleReducedDimensionOne.isAffineOpen_of_isAffineOpen_preimage_of_subset_range`: the
-  one-piece case.
-* `DCAG.AmpleReducedDimensionOne.isAffineOpen_of_isAffineOpen_preimage_components`: the case of
-  the irreducible components, which is the step the proof of Tag 09NX takes.
+The elided prefix is `DCAG.AmpleReducedDimensionOne`.
 
-## Implementation notes
-
-**The one-piece case is used twice, and the second use is a gap in the source's prose.**  The last
-step of the proof of Tag 09NX concludes "`X_t` is affine" from "`(Z_1)_t` is affine" with no
-argument.  The reason it is legitimate is that the open in question is contained in `Z_1`, so the
-one-piece case of the same lemma applies — the cover consists of the single closed immersion
-`Z_1 ⟶ X`.  It is the same lemma as the four-sentences-earlier appeal to Tag 09NL, a reuse the
-source does not signpost, and `isAffineOpen_of_isAffineOpen_preimage_of_subset_range` is it.
-
-**Why the preimage identification needs the declared intermediate type.**  The pulled-back section
-is `DCAG.SheafOfModules.modulePullbackSection`, whose value over `⊤` is stated in terms of
-`DCAG.RingedSpace.pullbackUnit`, while Tag 09NE states its compatibility in terms of the unit of
-`RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction`.  The two are the same term, but
-`rw` with `modulePullbackSection_eval_top` fails across the `X.Modules` spelling of the module;
-binding the equation locally *with its type written out* goes through.
+* `preimage_nonvanishingOpen_eq_of_iso`: the preimage of a nonvanishing locus is the nonvanishing
+  locus of the pullback of the section.
+* `isAffineOpen_of_isAffineOpen_preimage`: affineness of an open subset covered by finitely many
+  closed subschemes.
+* `isAffineOpen_of_isAffineOpen_preimage_of_subset_range`: affineness of an open subset contained in
+  one closed subscheme.
+* `isAffineOpen_of_isAffineOpen_preimage_components`: affineness is checked on the irreducible
+  components of a reduced Noetherian scheme.
 
 ## References
 
-* [Stacks Project, Tag 09NX](https://stacks.math.columbia.edu/tag/09NX)
-* [Stacks Project, Tag 09NL](https://stacks.math.columbia.edu/tag/09NL)
-* [Stacks Project, Tag 0H78](https://stacks.math.columbia.edu/tag/0H78)
+* [EGA, II 6.7.3]
+* [Stacks, Tag 09NL]
+* [Stacks, Tag 09NX]
 -/
 
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite
-open DCAG.Topology.Irreducible
 open DCAG.SheafOfModules DCAG.SheafOfModules.Invertible
 open RingedSpaceModuleAdjunction
 
@@ -77,10 +56,7 @@ universe u
 
 namespace DCAG.AmpleReducedDimensionOne
 
-/-! ### Global sections are determined over `⊤` -/
-
-/-- **A global section of a sheaf of modules is determined by its value over `⊤`.**  Every other
-value is the restriction of that one, so `DCAG.SheafOfModules.sectionsOfTop` is a retraction. -/
+/-- A global section of a sheaf of modules is determined by its value on the whole space. -/
 theorem sections_eq_of_eval_top {Y : RingedSpace.{u, u}}
     {A : _root_.SheafOfModules.{u} (structureSheafRing Y)} {u v : A.sections}
     (h : u.eval (op ⊤) = v.eval (op ⊤)) : u = v := by
@@ -90,18 +66,13 @@ theorem sections_eq_of_eval_top {Y : RingedSpace.{u, u}}
 
 variable {X : Scheme.{u}}
 
-/-- **The preimage of `X_t` under a morphism is the nonvanishing locus of the transported
-section.**  The hypothesis is the conclusion of the glueing step of Tag 09NE: an isomorphism
-`f^* M ≅ N` taking the image of `t` under the unit of `f^* ⊣ f_*` to `v`, over `⊤`.
-
-Tag 0H78 identifies the preimage with the nonvanishing locus of the pulled-back section, and the
-isomorphism moves that to `v` because a nonvanishing locus depends on a section only through its
-value over `⊤`. -/
+/-- Let an isomorphism from the pullback of `M` to `N` map the pullback of a section `t` to `v`.
+Then the preimage of the nonvanishing locus of `t` is the nonvanishing locus of `v`. -/
 theorem preimage_nonvanishingOpen_eq_of_iso
     {Z : Scheme.{u}} (f : Z ⟶ X) (M : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
+    [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
     (t : M.sections) (N : Z.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 N]
+    [DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 N]
     (v : N.sections)
     (e : (modulePullback f.toLRSHom.toShHom).obj M ≅ N)
     (hev : e.hom.val.app (op ⊤)
@@ -110,12 +81,11 @@ theorem preimage_nonvanishingOpen_eq_of_iso
     f ⁻¹ᵁ nonvanishingOpen (X := X.toRingedSpace) M t
       = nonvanishingOpen (X := Z.toRingedSpace) N v := by
   have hMs : DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
-      (structureSheafRing X.toRingedSpace).property M :=
-    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ M).mpr ‹_›
+      (structureSheafRing X.toRingedSpace).property M := ‹_›
   have hpull : DCAG.SheafOfModules.IsInvertible Z.presheaf
       (structureSheafRing Z.toRingedSpace).property
       ((modulePullback f.toLRSHom.toShHom).obj M) :=
-    @DCAG.RingedSpace.isInvertible_modulePullback Z.toRingedSpace X.toRingedSpace
+    @DCAG.RingedSpace.modulePullback_isInvertible Z.toRingedSpace X.toRingedSpace
       f.toLRSHom.toShHom M hMs
   have h1 : (modulePullbackSection f.toLRSHom M t).eval (op ⊤) =
       ((modulePullbackPushforwardAdjunction f.toLRSHom.toShHom).unit.app M).val.app (op ⊤)
@@ -134,10 +104,8 @@ theorem preimage_nonvanishingOpen_eq_of_iso
 
 /-! ### Affineness from a closed cover of the open -/
 
-/-- **An open subset of a reduced scheme is affine once finitely many closed subschemes cover it
-and its preimage in each of them is affine.**  This is the reduced case of Tag 09NL applied inside
-the open subscheme: the preimages are closed subschemes of it by restriction, they are affine by
-hypothesis, they cover it, and it is reduced because the ambient scheme is. -/
+/-- Let finitely many closed subschemes of a reduced scheme cover an open subset `U`. If the
+preimages of `U` in them are affine, then `U` is affine. -/
 theorem isAffineOpen_of_isAffineOpen_preimage [AlgebraicGeometry.IsReduced X]
     {ι : Type*} [Finite ι] {Z : ι → Scheme.{u}} (f : ∀ i, Z i ⟶ X)
     [∀ i, IsClosedImmersion (f i)] (U : X.Opens)
@@ -145,27 +113,25 @@ theorem isAffineOpen_of_isAffineOpen_preimage [AlgebraicGeometry.IsReduced X]
     (haff : ∀ i, IsAffineOpen (f i ⁻¹ᵁ U)) : IsAffineOpen U := by
   have haff' : ∀ i, IsAffine (f i ⁻¹ᵁ U).toScheme := haff
   refine DCAG.AffineClosedUnion.isAffine_of_isClosedImmersion_iUnion
-    (X := U.toScheme) (fun i => f i ∣_ U) ?_
-  refine Set.eq_univ_of_forall fun y => Set.mem_iUnion.mpr ?_
+    (X := U.toScheme) (fun i ↦ f i ∣_ U) ?_
+  refine Set.eq_univ_of_forall fun y ↦ Set.mem_iUnion.mpr ?_
   obtain ⟨i, z, hz⟩ := Set.mem_iUnion.mp (hcov y.2)
   refine ⟨i, ⟨z, ?_⟩, Subtype.ext ?_⟩
   · change (f i) z ∈ U
     rw [hz]; exact y.2
   · exact (morphismRestrict_base_coe (f i) U _).trans hz
 
-/-- **The one-piece case: an open contained in the range of a single closed immersion is affine
-once its preimage there is.**  This is the step the last paragraph of the proof of Tag 09NX takes
-without comment when it concludes that `X_t` is affine from the affineness of `(Z_1)_t`. -/
+/-- Let a closed subscheme of a reduced scheme contain an open subset `U`. If the preimage of `U` is
+affine, then `U` is affine. -/
 theorem isAffineOpen_of_isAffineOpen_preimage_of_subset_range [AlgebraicGeometry.IsReduced X]
     {Z : Scheme.{u}} (f : Z ⟶ X) [IsClosedImmersion f] (U : X.Opens)
     (hU : (U : Set X) ⊆ Set.range f.base) (haff : IsAffineOpen (f ⁻¹ᵁ U)) : IsAffineOpen U :=
-  isAffineOpen_of_isAffineOpen_preimage (ι := Unit) (fun _ => f) U
-    (hU.trans (Set.subset_iUnion (fun _ : Unit => Set.range f.base) ())) fun _ => haff
+  isAffineOpen_of_isAffineOpen_preimage (ι := Unit) (fun _ ↦ f) U
+    (hU.trans (Set.subset_iUnion (fun _ : Unit ↦ Set.range f.base) ())) fun _ ↦ haff
 
 variable (X) in
-/-- **The case of the irreducible components, which is the fourth step of the proof of
-Tag 09NX.**  On a Noetherian reduced scheme an open subset whose preimage in every irreducible
-component is affine is affine: the components cover, and there are finitely many of them. -/
+/-- An open subset of a reduced Noetherian scheme is affine if its preimages in the irreducible
+components are affine. -/
 @[ega "II 6.7.3" "Sufficiency direction"]
 theorem isAffineOpen_of_isAffineOpen_preimage_components [AlgebraicGeometry.IsNoetherian X]
     [AlgebraicGeometry.IsReduced X] (U : X.Opens)
@@ -173,10 +139,8 @@ theorem isAffineOpen_of_isAffineOpen_preimage_components [AlgebraicGeometry.IsNo
     IsAffineOpen U := by
   have : Finite (irreducibleComponents (X : Type u)) :=
     TopologicalSpace.NoetherianSpace.finite_irreducibleComponents.to_subtype
-  refine isAffineOpen_of_isAffineOpen_preimage (componentι X) U (fun x _ => ?_) haff
+  refine isAffineOpen_of_isAffineOpen_preimage (componentι X) U (fun x _ ↦ ?_) haff
   obtain ⟨C, z, hz⟩ := exists_componentι_eq X x
   exact Set.mem_iUnion.mpr ⟨C, z, hz⟩
 
 end DCAG.AmpleReducedDimensionOne
-
-end

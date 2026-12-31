@@ -1,25 +1,38 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/TensorBaseChange/KFlatTensor.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.StalkCohomologyMap
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.LocalizedModuleCriterion
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.ModelTensor
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.ModulesStalkTensor
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.TotalTensorComplexAlongAComposite
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorOnModels
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackMap
-public import Preliminaries.CohomologyOfSheaves.KFlat.PullbackFromTheStalkCriterion
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.RingTensor
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.StalkComplexCriterion
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.StalkLocalization
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorOnModels
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.TotalTensorComplexAlongAComposite
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackMap
+public import Preliminaries.CohomologyOfSheaves.KFlat.PullbackOnRingedSpaces
+public import Preliminaries.DerivedCategories.DerivedCategory.LeftDerivedOfExactFunctor
+public import Preliminaries.DerivedCategories.LocalizedModuleHomology
+public import Preliminaries.DerivedCategories.TopDegreeBaseChange.TopSingleProjection
+public import Preliminaries.SheavesOfModules.PullbackTensorIso.Basic
 
 /-!
-# Stacks 0DJA (1) on K-flat representatives
+# Equal comparison maps have equal base-change maps on cohomology
 
-For a cartesian square of schemes, K-flat complexes `P`, `N` of `𝒪_X`-modules and a map of
-complexes `a : g'^*N ⟶ W` such that the map of Stacks 0DJ7 at `L(g')^*N ⟶ W` is invertible at
-every point and in every degree, the map of Stacks 0DJ7 at the base-change comparison
-`L(g')^*(P ⊗^L N) ⟶ L(g')^*P ⊗^L W` is invertible at every point and in every degree.
+The map of [Stacks, Tag 0DJ7] at a point depends only on the arrow `L(g')^*K ⟶ K'`.
+
+## References
+
+* [Stacks Project, Tag 0DJ7](https://stacks.math.columbia.edu/tag/0DJ7)
+* [Stacks Project, Tag 0DJA](https://stacks.math.columbia.edu/tag/0DJA)
 -/
 
 @[expose] public noncomputable section
@@ -32,7 +45,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-open DCAG.ModuleSkyscraper DCAG.Cohomology.DerivedPullbackTensor
+open DCAG.ModuleSkyscraper
 
 attribute [local instance] HasDerivedCategory.standard
 

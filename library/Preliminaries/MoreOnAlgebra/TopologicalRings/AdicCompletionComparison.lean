@@ -2,80 +2,55 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/FormallySmooth/TopologicalRings/AdicCompletionComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.AdicCompletion.Completeness
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Algebra.AdicTopology.Continuous
+public import Preliminaries.MoreOnAlgebra.AdicLifting
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.FlatCompletion
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.DirectSumToPi
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Preliminaries.CommutativeAlgebra.Flat.FibrewiseCriterionEssFPBase
+public import Mathlib.Topology.Algebra.Nonarchimedean.Completion
+public import Mathlib.RingTheory.LocalRing.Pullback
 public import Mathlib.RingTheory.AdicCompletion.RingHom
 public import Mathlib.RingTheory.AdicCompletion.Topology
-public import Mathlib.RingTheory.Finiteness.Ideal
-public import Mathlib.RingTheory.LocalRing.Pullback
-public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-public import Mathlib.RingTheory.Smooth.Basic
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import Mathlib.RingTheory.TensorProduct.Maps
-public import Mathlib.RingTheory.TensorProduct.Quotient
-public import Mathlib.Tactic.Abel
-public import Mathlib.Topology.Algebra.Module.Basic
-public import Mathlib.Topology.Algebra.Nonarchimedean.AdicTopology
-public import Mathlib.Topology.Algebra.Nonarchimedean.Completion
-public import Mathlib.Topology.Algebra.UniformRing
-public import Mathlib.Topology.UniformSpace.AbstractCompletion
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.DirectSumToPi
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.Flat.LimitExactness
-public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.TensorLimit
-public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.FlatCompletion
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.PowerSeriesSurjection
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.CompleteNoetherian
-public import Preliminaries.MoreOnAlgebra.AdicLifting
-public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Topological
-public import Preliminaries.MoreOnAlgebra.Algebra.AdicTopology.Continuous
 
-@[expose] public section
 
 /-!
 # Uniform and algebraic adic completions
 
-Preparation for Stacks Tag 07ED (formal smoothness and adic completion), treated in
-`Preliminaries.MoreOnAlgebra.TopologicalRings.Completion`.
-
-For a ring `R` with its `I`-adic topology, the uniform completion `UniformSpace.Completion R`
-is identified with the algebraic adic completion `AdicCompletion I R`, compatibly with the
-canonical maps from `R`, and the standard properties of `AdicCompletion` are transported to
-the uniform model.
+The completion of a ring `R` as a uniform space for the `I`-adic topology is its `I`-adic
+completion.  For `R` Noetherian it is Noetherian, and faithfully flat over `R` if `I` lies in the
+Jacobson radical.
 
 ## Main definitions
 
 * `AdicCompletionBridge.adicCompletionRingEquiv`: the ring isomorphism
   `Completion R ≃+* AdicCompletion I R` for an adic uniform ring.
-* `uniformCompletionRingEquiv`: the canonical ring equivalence between the uniform and
-  algebraic adic completions.
+* `UniformSpace.Completion.adicCompletionRingEquiv`: the canonical ring equivalence between the
+  uniform and algebraic adic completions.
 
 ## Main results
 
-* `isNoetherianRing_uniformCompletion`, `isLocalRing_uniformCompletion`,
-  `isAdicComplete_uniformCompletion`, `faithfullyFlat_coeRingHom`: properties of the uniform
-  adic completion obtained through the comparison.
-
-## Implementation notes
-
-`AdicCompletion I R` is given the uniformity of a subtype of the product of the discrete
-quotients `R ⧸ I ^ n`; it is then an `AbstractCompletion` of `R`, and the comparison is the
-one between two abstract completions.
+* `UniformSpace.Completion.isNoetherianRing`, `UniformSpace.Completion.isLocalRing`,
+  `UniformSpace.Completion.isAdicComplete_map`, `UniformSpace.Completion.faithfullyFlat_coeRingHom`:
+  properties of the uniform adic completion obtained through the comparison.
 
 ## References
 
 * Stacks Project, Tag 07ED.
 -/
 
+@[expose] public section
+
 /-! ### Stacks Tag 07ED -/
 
 section
-
-@[expose] public section
 
 universe u_bridge
 
@@ -122,7 +97,7 @@ private theorem pi_coord_mem_uniformity (n : ℕ) :
       𝓤 (∀ k, R ⧸ (I ^ k • (⊤ : Submodule R R))) := by
   rw [Pi.uniformity]
   exact Filter.mem_iInf_of_mem n
-    ⟨{p | p.1 = p.2}, Filter.mem_principal_self _, fun ⟨_, _⟩ h => h⟩
+    ⟨{p | p.1 = p.2}, Filter.mem_principal_self _, fun ⟨_, _⟩ h ↦ h⟩
 
 /-- `{(x,y) | eval n x = eval n y}` is in the subtype uniformity of AdicCompletion. -/
 private theorem eval_entourage_mem [UniformSpace R] (n : ℕ) :
@@ -131,7 +106,7 @@ private theorem eval_entourage_mem [UniformSpace R] (n : ℕ) :
         AdicCompletion.eval I R n p.2} ∈
       @uniformity (AdicCompletion I R) instUniformSpaceSubtype :=
   Filter.mem_comap.mpr ⟨{p | p.1 n = p.2 n}, pi_coord_mem_uniformity I n,
-    fun ⟨_, _⟩ h => h⟩
+    fun ⟨_, _⟩ h ↦ h⟩
 
 /-- Two images of `AdicCompletion.of` agree at level `n` iff the difference lies in `I ^ n`. -/
 private theorem of_val_eq_iff (a b : R) (n : ℕ) :
@@ -151,9 +126,9 @@ private theorem exists_forall_val_eq_mem_uniformity
   obtain ⟨W, hW, hWE⟩ := Filter.mem_comap.mp hE
   rw [Pi.uniformity, Filter.mem_iInf] at hW
   obtain ⟨S, hSfin, V_fn, hV_mem, hW_eq⟩ := hW
-  refine ⟨hSfin.toFinset.sup id, fun x y hxy => hWE ?_⟩
+  refine ⟨hSfin.toFinset.sup id, fun x y hxy ↦ hWE ?_⟩
   rw [hW_eq]
-  refine Set.mem_iInter.mpr fun ⟨i, hi⟩ => ?_
+  refine Set.mem_iInter.mpr fun ⟨i, hi⟩ ↦ ?_
   obtain ⟨D, hD, hDV⟩ := Filter.mem_comap.mp (hV_mem ⟨i, hi⟩)
   apply hDV
   change (x.val i, y.val i) ∈ D
@@ -199,9 +174,9 @@ private theorem adicCompletionSet_isClosed : IsClosed (adicCompletionSet I) := b
     ⋂ (p : ℕ × ℕ) (_ : p.1 ≤ p.2),
       {g | (AdicCompletion.transitionMap I R ‹p.1 ≤ p.2›) (g p.2) = g p.1} := by
     ext g; simp only [Set.mem_ofPred_eq, Set.mem_iInter]
-    exact ⟨fun h p hp => h hp, fun h m n hmn => h ⟨m, n⟩ hmn⟩
+    exact ⟨fun h p hp ↦ h hp, fun h m n hmn ↦ h ⟨m, n⟩ hmn⟩
   rw [this]
-  exact isClosed_iInter fun ⟨m, n⟩ => isClosed_iInter fun hmn =>
+  exact isClosed_iInter fun ⟨m, n⟩ ↦ isClosed_iInter fun hmn ↦
     isClosed_eq (continuous_of_discreteTopology.comp (continuous_apply n))
       (continuous_apply m)
 
@@ -219,21 +194,21 @@ theorem of_isUniformInducing (hadic : IsAdic I) :
     @IsUniformInducing R (AdicCompletion I R) _ (adicCompletionUniformSpace I)
       (AdicCompletion.of I R) := by
   constructor
-  have hbasis_nhds : (𝓝 (0 : R)).HasBasis (fun (_ : ℕ) => True)
-      (fun n => ((I ^ n : Ideal R) : Set R)) := by
+  have hbasis_nhds : (𝓝 (0 : R)).HasBasis (fun (_ : ℕ) ↦ True)
+      (fun n ↦ ((I ^ n : Ideal R) : Set R)) := by
     have h : @nhds R _ 0 = @nhds R I.adicTopology 0 := by rw [hadic]
     rw [h]; convert Ideal.hasBasis_nhds_adic I (0 : R) using 1
     funext n; simp [zero_add, Set.image_id']
   have hbasis_unif := hbasis_nhds.uniformity_of_nhds_zero
-  have hbasis_comap : (Filter.comap (fun x =>
+  have hbasis_comap : (Filter.comap (fun x ↦
       ((AdicCompletion.of I R) x.1, (AdicCompletion.of I R) x.2))
-      (𝓤 (AdicCompletion I R))).HasBasis (fun (_ : ℕ) => True)
-      (fun n => {x : R × R | x.2 - x.1 ∈ (I ^ n : Ideal R)}) := by
+      (𝓤 (AdicCompletion I R))).HasBasis (fun (_ : ℕ) ↦ True)
+      (fun n ↦ {x : R × R | x.2 - x.1 ∈ (I ^ n : Ideal R)}) := by
     constructor; intro U; constructor
     · intro hU
       obtain ⟨V, hV, hVU⟩ := Filter.mem_comap.mp hU
       obtain ⟨N, hN⟩ := exists_forall_val_eq_mem_uniformity I hV
-      exact ⟨N, trivial, fun ⟨a, b⟩ hab => hVU (hN _ _ fun i hi =>
+      exact ⟨N, trivial, fun ⟨a, b⟩ hab ↦ hVU (hN _ _ fun i hi ↦
         (of_val_eq_iff I a b i).mpr (Ideal.pow_le_pow_right hi hab))⟩
     · rintro ⟨n, -, hn⟩
       apply Filter.mem_comap.mpr
@@ -249,8 +224,8 @@ theorem of_denseRange (_hadic : IsAdic I) :
     @DenseRange (AdicCompletion I R) (adicCompletionUniformSpace I).toTopologicalSpace
       R (AdicCompletion.of I R) := by
   intro x
-  choose r hr using fun n => Submodule.Quotient.mk_surjective (I ^ n • ⊤) (x.val n)
-  have htendsto : Filter.Tendsto (fun n => AdicCompletion.of I R (r n))
+  choose r hr using fun n ↦ Submodule.Quotient.mk_surjective (I ^ n • ⊤) (x.val n)
+  have htendsto : Filter.Tendsto (fun n ↦ AdicCompletion.of I R (r n))
       Filter.atTop (@nhds _ (adicCompletionUniformSpace I).toTopologicalSpace x) := by
     rw [Filter.Tendsto, Filter.map_le_iff_le_comap, Filter.le_def]
     intro U hU
@@ -259,7 +234,7 @@ theorem of_denseRange (_hadic : IsAdic I) :
     rw [@nhds_eq_comap_uniformity _ (adicCompletionUniformSpace I)] at hV
     obtain ⟨E, hE, hEV⟩ := Filter.mem_comap.mp hV
     obtain ⟨N, hN⟩ := exists_forall_val_eq_mem_uniformity I hE
-    refine Filter.mem_atTop_sets.mpr ⟨N, fun m hm => hVU (hEV (hN _ _ fun i hi => ?_))⟩
+    refine Filter.mem_atTop_sets.mpr ⟨N, fun m hm ↦ hVU (hEV (hN _ _ fun i hi ↦ ?_))⟩
     have hle_m : i ≤ m := le_trans hi hm
     have heval : (AdicCompletion.of I R (r m)).val i = x.val i := by
       have h1 := (AdicCompletion.of I R (r m)).property hle_m
@@ -273,7 +248,7 @@ theorem of_denseRange (_hadic : IsAdic I) :
       rw [hr m, h2]
     exact heval.symm
   exact mem_closure_of_tendsto htendsto
-    (Filter.Eventually.of_forall fun n => Set.mem_range.mpr ⟨r n, rfl⟩)
+    (Filter.Eventually.of_forall fun n ↦ Set.mem_range.mpr ⟨r n, rfl⟩)
 
 /-- `AdicCompletion I R` with subtype uniformity as an `AbstractCompletion`. -/
 noncomputable def adicAbstractCompletion (hadic : IsAdic I) : AbstractCompletion R where
@@ -295,46 +270,58 @@ noncomputable def adicCompletionEquivInv (hadic : IsAdic I) :
     AdicCompletion I R → UniformSpace.Completion R :=
   (adicAbstractCompletion I hadic).compare (UniformSpace.Completion.cPkg (α := R))
 
+omit [UniformSpace R] [IsUniformAddGroup R] [IsTopologicalRing R] in
+/-- Multiplication on the completion is continuous for the limit topology. -/
+theorem continuousMul_adicCompletion : ContinuousMul (AdicCompletion I R) := ⟨by
+  refine Continuous.subtype_mk (continuous_pi fun n ↦ ?_) _
+  change Continuous fun p : AdicCompletion I R × AdicCompletion I R ↦ p.1.val n * p.2.val n
+  exact ((continuous_apply n).comp (continuous_subtype_val.comp continuous_fst)).mul
+    ((continuous_apply n).comp (continuous_subtype_val.comp continuous_snd))⟩
+
+omit [UniformSpace R] [IsUniformAddGroup R] [IsTopologicalRing R] in
+/-- Addition on the completion is continuous for the limit topology. -/
+theorem continuousAdd_adicCompletion : ContinuousAdd (AdicCompletion I R) := ⟨by
+  refine Continuous.subtype_mk (continuous_pi fun n ↦ ?_) _
+  change Continuous fun p : AdicCompletion I R × AdicCompletion I R ↦ p.1.val n + p.2.val n
+  exact ((continuous_apply n).comp (continuous_subtype_val.comp continuous_fst)).add
+    ((continuous_apply n).comp (continuous_subtype_val.comp continuous_snd))⟩
+
+omit [IsTopologicalRing R] in
+/-- The forward comparison is continuous. -/
+theorem continuous_adicCompletionEquiv (hadic : IsAdic I) :
+    Continuous (adicCompletionEquiv I hadic) :=
+  @UniformSpace.Completion.continuous_extension R _ (AdicCompletion I R)
+    (adicCompletionUniformSpace I) (f := AdicCompletion.of I R) (adicCompletionComplete I)
+
+omit [IsTopologicalRing R] in
+/-- The forward comparison is compatible with the maps from `R`. -/
+theorem adicCompletionEquiv_coe (hadic : IsAdic I) (a : R) :
+    adicCompletionEquiv I hadic (a : UniformSpace.Completion R) = AdicCompletion.of I R a :=
+  AbstractCompletion.compare_coe
+    UniformSpace.Completion.cPkg (adicAbstractCompletion I hadic) a
+
 /-- The ring isomorphism `Completion R ≃+* AdicCompletion I R`. -/
 noncomputable def adicCompletionRingEquiv (hadic : IsAdic I) :
     UniformSpace.Completion R ≃+* AdicCompletion I R := by
-  let e := adicCompletionEquiv I hadic
-  let e_inv := adicCompletionEquivInv I hadic
-  have : T2Space (AdicCompletion I R) := inferInstance
-  have : CompleteSpace (AdicCompletion I R) := adicCompletionComplete I
-  have : ContinuousMul (AdicCompletion I R) := ⟨by
-    apply Continuous.subtype_mk; apply continuous_pi; intro n
-    change Continuous fun p : AdicCompletion I R × AdicCompletion I R =>
-      p.1.val n * p.2.val n
-    exact ((continuous_apply n).comp (continuous_subtype_val.comp continuous_fst)).mul
-      ((continuous_apply n).comp (continuous_subtype_val.comp continuous_snd))⟩
-  have : ContinuousAdd (AdicCompletion I R) := ⟨by
-    apply Continuous.subtype_mk; apply continuous_pi; intro n
-    change Continuous fun p : AdicCompletion I R × AdicCompletion I R =>
-      p.1.val n + p.2.val n
-    exact ((continuous_apply n).comp (continuous_subtype_val.comp continuous_fst)).add
-      ((continuous_apply n).comp (continuous_subtype_val.comp continuous_snd))⟩
-  have he_cont : Continuous e := @UniformSpace.Completion.continuous_extension
-    R _ (AdicCompletion I R) (adicCompletionUniformSpace I)
-    (f := AdicCompletion.of I R) (adicCompletionComplete I)
-  have he_coe : ∀ a : R, e (↑a) = AdicCompletion.of I R a := fun a =>
-    AbstractCompletion.compare_coe
-      UniformSpace.Completion.cPkg (adicAbstractCompletion I hadic) a
+  have := continuousMul_adicCompletion I
+  have := continuousAdd_adicCompletion I
+  have he_cont := continuous_adicCompletionEquiv I hadic
+  have he_coe := adicCompletionEquiv_coe I hadic
   exact {
-    toFun := e
-    invFun := e_inv
-    left_inv := fun x => congr_fun (AbstractCompletion.inverse_compare
+    toFun := adicCompletionEquiv I hadic
+    invFun := adicCompletionEquivInv I hadic
+    left_inv := fun x ↦ congr_fun (AbstractCompletion.inverse_compare
       (adicAbstractCompletion I hadic) UniformSpace.Completion.cPkg) x
-    right_inv := fun x => congr_fun (AbstractCompletion.inverse_compare
+    right_inv := fun x ↦ congr_fun (AbstractCompletion.inverse_compare
       UniformSpace.Completion.cPkg (adicAbstractCompletion I hadic)) x
-    map_mul' := fun x y => by
+    map_mul' := fun x y ↦ by
       refine UniformSpace.Completion.induction_on₂ x y ?_ ?_
       · exact isClosed_eq (he_cont.comp continuous_mul)
           ((he_cont.comp continuous_fst).mul (he_cont.comp continuous_snd))
       · intro a b
         rw [← UniformSpace.Completion.coe_mul, he_coe, he_coe, he_coe]
         exact map_mul (algebraMap R (AdicCompletion I R)) a b
-    map_add' := fun x y => by
+    map_add' := fun x y ↦ by
       refine UniformSpace.Completion.induction_on₂ x y ?_ ?_
       · exact isClosed_eq (he_cont.comp continuous_add)
           ((he_cont.comp continuous_fst).add (he_cont.comp continuous_snd))
@@ -362,7 +349,8 @@ end AdicCompletionBridge
 open UniformSpace
 
 /-- The canonical ring equivalence between the uniform and algebraic adic completions. -/
-noncomputable def uniformCompletionRingEquiv {R : Type*} [CommRing R] (I : Ideal R) :
+noncomputable def UniformSpace.Completion.adicCompletionRingEquiv {R : Type*} [CommRing R]
+    (I : Ideal R) :
     letI : WithIdeal R := ⟨I⟩
     Completion R ≃+* AdicCompletion I R := by
   let : WithIdeal R := ⟨I⟩
@@ -370,106 +358,111 @@ noncomputable def uniformCompletionRingEquiv {R : Type*} [CommRing R] (I : Ideal
 
 /-- The comparison identifies the canonical maps from the original ring. -/
 @[simp]
-theorem uniformCompletionRingEquiv_coe {R : Type*} [CommRing R] (I : Ideal R) (r : R) :
+theorem UniformSpace.Completion.adicCompletionRingEquiv_coe {R : Type*} [CommRing R] (I : Ideal R)
+    (r : R) :
     letI : WithIdeal R := ⟨I⟩
-    uniformCompletionRingEquiv I (Completion.coeRingHom r) =
+    UniformSpace.Completion.adicCompletionRingEquiv I (Completion.coeRingHom r) =
       algebraMap R (AdicCompletion I R) r := by
   let : WithIdeal R := ⟨I⟩
   exact (AdicCompletionBridge.adicCompletionRingEquiv_coe I (by rfl) r).trans
     (AdicCompletion.algebraMap_apply I r).symm
 
 /-- Compatibility of the comparison with the canonical completion homomorphism. -/
-@[simp]
-theorem uniformCompletionRingEquiv_comp_coeRingHom {R : Type*} [CommRing R]
+theorem UniformSpace.Completion.adicCompletionRingEquiv_comp_coeRingHom {R : Type*} [CommRing R]
     (I : Ideal R) :
     letI : WithIdeal R := ⟨I⟩
-    (uniformCompletionRingEquiv I).toRingHom.comp Completion.coeRingHom =
+    (UniformSpace.Completion.adicCompletionRingEquiv I).toRingHom.comp Completion.coeRingHom =
       algebraMap R (AdicCompletion I R) := by
   let : WithIdeal R := ⟨I⟩
-  exact RingHom.ext (uniformCompletionRingEquiv_coe I)
+  exact RingHom.ext (UniformSpace.Completion.adicCompletionRingEquiv_coe I)
 
 /-- The comparison identifies the extended ideals in the two completion models. -/
-theorem uniformCompletionRingEquiv_map_ideal {R : Type*} [CommRing R] (I : Ideal R) :
+theorem UniformSpace.Completion.map_adicCompletionRingEquiv {R : Type*} [CommRing R] (I : Ideal R) :
     letI : WithIdeal R := ⟨I⟩
-    (I.map Completion.coeRingHom).map (uniformCompletionRingEquiv I) =
+    (I.map Completion.coeRingHom).map (UniformSpace.Completion.adicCompletionRingEquiv I) =
       I.map (algebraMap R (AdicCompletion I R)) := by
   let : WithIdeal R := ⟨I⟩
-  change (I.map Completion.coeRingHom).map (uniformCompletionRingEquiv I).toRingHom = _
-  rw [Ideal.map_map, uniformCompletionRingEquiv_comp_coeRingHom]
+  change (I.map Completion.coeRingHom).map
+    (UniformSpace.Completion.adicCompletionRingEquiv I).toRingHom = _
+  rw [Ideal.map_map, UniformSpace.Completion.adicCompletionRingEquiv_comp_coeRingHom]
 
 /-- A uniform adic completion of a Noetherian ring is Noetherian (Tag 0316). -/
-theorem isNoetherianRing_uniformCompletion {R : Type*} [CommRing R] [IsNoetherianRing R]
+theorem UniformSpace.Completion.isNoetherianRing {R : Type*} [CommRing R] [IsNoetherianRing R]
     (I : Ideal R) :
     letI : WithIdeal R := ⟨I⟩
     IsNoetherianRing (Completion R) := by
   let : WithIdeal R := ⟨I⟩
   exact isNoetherianRing_of_ringEquiv (AdicCompletion I R)
-    (uniformCompletionRingEquiv I).symm
+    (UniformSpace.Completion.adicCompletionRingEquiv I).symm
 
 /-- The completion at a finitely generated maximal ideal is a local ring. -/
-theorem isLocalRing_uniformCompletion {R : Type*} [CommRing R] [IsLocalRing R]
+theorem UniformSpace.Completion.isLocalRing {R : Type*} [CommRing R] [IsLocalRing R]
     (hI : (IsLocalRing.maximalIdeal R).FG) :
     letI : WithIdeal R := ⟨IsLocalRing.maximalIdeal R⟩
     IsLocalRing (Completion R) := by
   let : WithIdeal R := ⟨IsLocalRing.maximalIdeal R⟩
   let := AdicCompletion.isLocalRing_of_fg hI
-  exact (uniformCompletionRingEquiv (IsLocalRing.maximalIdeal R)).symm.isLocalRing
+  exact (UniformSpace.Completion.adicCompletionRingEquiv
+    (IsLocalRing.maximalIdeal R)).symm.isLocalRing
 
 /-- The maximal ideal of the completion is the extended maximal ideal. -/
-theorem maximalIdeal_uniformCompletion_eq_map {R : Type*} [CommRing R] [IsLocalRing R]
+theorem UniformSpace.Completion.maximalIdeal_eq_map {R : Type*} [CommRing R] [IsLocalRing R]
     (hI : (IsLocalRing.maximalIdeal R).FG) :
     letI : WithIdeal R := ⟨IsLocalRing.maximalIdeal R⟩
-    letI := isLocalRing_uniformCompletion hI
+    letI := UniformSpace.Completion.isLocalRing hI
     IsLocalRing.maximalIdeal (Completion R) =
       (IsLocalRing.maximalIdeal R).map Completion.coeRingHom := by
   let : WithIdeal R := ⟨IsLocalRing.maximalIdeal R⟩
-  let := isLocalRing_uniformCompletion hI
+  let := UniformSpace.Completion.isLocalRing hI
   let := AdicCompletion.isLocalRing_of_fg hI
-  let e := uniformCompletionRingEquiv (IsLocalRing.maximalIdeal R)
+  let e := UniformSpace.Completion.adicCompletionRingEquiv (IsLocalRing.maximalIdeal R)
   have h : (IsLocalRing.maximalIdeal (Completion R)).map e =
       ((IsLocalRing.maximalIdeal R).map Completion.coeRingHom).map e := by
-    rw [IsLocalRing.map_ringEquiv_maximalIdeal, uniformCompletionRingEquiv_map_ideal]
+    rw [IsLocalRing.map_ringEquiv_maximalIdeal, UniformSpace.Completion.map_adicCompletionRingEquiv]
     exact AdicCompletion.maximalIdeal_eq_map_of_fg hI
   ext x
-  have hx := congrArg (fun J : Ideal (AdicCompletion (IsLocalRing.maximalIdeal R) R) =>
+  have hx := congrArg (fun J : Ideal (AdicCompletion (IsLocalRing.maximalIdeal R) R) ↦
     e x ∈ J) h
   simpa only [Ideal.apply_mem_of_equiv_iff] using Eq.to_iff hx
 
 /-- For a finitely generated ideal the uniform completion is adically complete (Tag 05GG). -/
-theorem isAdicComplete_uniformCompletion {R : Type*} [CommRing R] (I : Ideal R)
+theorem UniformSpace.Completion.isAdicComplete_map {R : Type*} [CommRing R] (I : Ideal R)
     (hI : I.FG) :
     letI : WithIdeal R := ⟨I⟩
     IsAdicComplete (I.map Completion.coeRingHom) (Completion R) := by
   let : WithIdeal R := ⟨I⟩
   apply (IsAdicComplete.congr_ringEquiv (I.map Completion.coeRingHom)
-    (uniformCompletionRingEquiv I)).mp
-  rw [uniformCompletionRingEquiv_map_ideal]
+    (UniformSpace.Completion.adicCompletionRingEquiv I)).mp
+  rw [UniformSpace.Completion.map_adicCompletionRingEquiv]
   exact (IsAdicComplete.map_algebraMap_iff _ _).mpr (AdicCompletion.isAdicComplete hI)
 
 /-- Completion at a finitely generated maximal ideal is complete for its own maximal ideal. -/
-theorem isAdicComplete_maximalIdeal_uniformCompletion {R : Type*} [CommRing R]
+theorem UniformSpace.Completion.isAdicComplete_maximalIdeal {R : Type*} [CommRing R]
     [IsLocalRing R] (hI : (IsLocalRing.maximalIdeal R).FG) :
     letI : WithIdeal R := ⟨IsLocalRing.maximalIdeal R⟩
-    letI := isLocalRing_uniformCompletion hI
+    letI := UniformSpace.Completion.isLocalRing hI
     IsAdicComplete (IsLocalRing.maximalIdeal (Completion R)) (Completion R) := by
   let : WithIdeal R := ⟨IsLocalRing.maximalIdeal R⟩
-  let := isLocalRing_uniformCompletion hI
-  rw [maximalIdeal_uniformCompletion_eq_map hI]
-  exact isAdicComplete_uniformCompletion _ hI
+  let := UniformSpace.Completion.isLocalRing hI
+  rw [UniformSpace.Completion.maximalIdeal_eq_map hI]
+  exact UniformSpace.Completion.isAdicComplete_map _ hI
 
 /-- Uniform completion along an ideal in the Jacobson radical is faithfully flat (Tag 00MC). -/
-theorem faithfullyFlat_coeRingHom {R : Type*} [CommRing R] [IsNoetherianRing R]
+theorem UniformSpace.Completion.faithfullyFlat_coeRingHom {R : Type*} [CommRing R]
+    [IsNoetherianRing R]
     (I : Ideal R) (hI : I ≤ Ring.jacobson R) :
     letI : WithIdeal R := ⟨I⟩
     (Completion.coeRingHom : R →+* Completion R).FaithfullyFlat := by
   let : WithIdeal R := ⟨I⟩
   have h := RingHom.FaithfullyFlat.stableUnderComposition
-    (algebraMap R (AdicCompletion I R)) (uniformCompletionRingEquiv I).symm.toRingHom
+    (algebraMap R (AdicCompletion I R))
+      (UniformSpace.Completion.adicCompletionRingEquiv I).symm.toRingHom
     (RingHom.faithfullyFlat_algebraMap_iff.mpr
       (AdicCompletion.faithfullyFlat_of_le_ringJacobson I hI))
-    (RingHom.FaithfullyFlat.of_bijective (uniformCompletionRingEquiv I).symm.bijective)
-  have he : (uniformCompletionRingEquiv I).symm.toRingHom.comp
+    (RingHom.FaithfullyFlat.of_bijective
+      (UniformSpace.Completion.adicCompletionRingEquiv I).symm.bijective)
+  have he : (UniformSpace.Completion.adicCompletionRingEquiv I).symm.toRingHom.comp
       (algebraMap R (AdicCompletion I R)) = Completion.coeRingHom := by
     ext r
-    exact (uniformCompletionRingEquiv I).injective (by simp)
+    exact (UniformSpace.Completion.adicCompletionRingEquiv I).injective (by simp)
   rwa [he] at h

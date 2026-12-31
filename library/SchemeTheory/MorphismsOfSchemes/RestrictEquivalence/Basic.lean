@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RestrictEquivalence/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,111 +11,24 @@ public import SchemeTheory.MorphismsOfSchemes.AffineQcohRestriction.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Quasi-coherence of the quasi-inverse of Stacks Tag 01SB
+# Quasi-coherence of the left adjoint of a direct image
 
-Let `f : X ⟶ S` be an affine morphism of schemes and `A = f_* 𝒪_X`.  The quasi-inverse
-`DCAG.AlgebraicGeometry.AffineQcohEquivalence.pullbackModules f` of Stacks Tag 01SB carries a
-quasi-coherent `A`-module to a quasi-coherent `𝒪_X`-module.  This is the first of the three
-hypotheses of
-`DCAG.AlgebraicGeometry.AffineQcohEquivalence.isEquivalence_affineQuasicoherentPushforward`,
-the hypothesis called `hL` there.
+Let `f : X ⟶ S` be an affine morphism of schemes. The left adjoint of the direct image to `f_*
+𝒪_X`-modules sends quasi-coherent modules to quasi-coherent modules.
+
+## Main definitions
+
+* `DCAG.AlgebraicGeometry.RestrictEquivalence.presentationOfIsoSpec`: a presentation of a
+  quasi-coherent module over a quasi-coherent algebra on an affine scheme.
+* `DCAG.AlgebraicGeometry.RestrictEquivalence.restrictOverIso`: the restriction of `𝒪_S`-modules to
+  an open is Mathlib's.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RestrictEquivalence.presentationOfIsoSpec`: **on an affine scheme a
-  module over a quasi-coherent algebra which is quasi-coherent after restriction of scalars has
-  a global presentation.**  This is the open-subscheme counterpart of
-  `DCAG.AlgebraicGeometry.QcohLimits.presentationOverAffine`, which produces a presentation on
-  the slice site instead.
-* `DCAG.AlgebraicGeometry.RestrictEquivalence.isQuasicoherent_restrictOver`: **restriction to
-  an open preserves quasi-coherence of modules over a quasi-coherent algebra**, for an arbitrary
-  quasi-coherent `𝒪_S`-algebra `A`.
-* `DCAG.AlgebraicGeometry.RestrictEquivalence.isQuasicoherent_pullbackModules`: the
-  hypothesis `hL`.
-
-## The transport route, and why it is needed
-
-Quasi-coherence of `(pullbackModules f).obj G` is local on `X`, and `X` is covered by the
-inverse images of the affine opens of `S`, all of them affine because `f` is.  Over such an
-open the restriction of `(pullbackModules f).obj G` is identified with the quasi-inverse at the
-restricted morphism applied to the restriction of `G`, by
-`DCAG.AlgebraicGeometry.AffineQcohRestriction.leftSquare`.  The restricted morphism is a
-morphism of affine schemes, so `presentationOfIsoSpec` gives the restriction of `G` a global
-presentation there, and
-`DCAG.AlgebraicGeometry.AffineQcohEquivalence.isQuasicoherent_pullbackModules_of_presentation`
-applies.
-
-Two transports are needed to make that run, and both are forced by a mismatch of spellings
-rather than by mathematics.
-
-The first is across
-`DCAG.AlgebraicGeometry.AffineQcohRestriction.restrictPushforwardRing_eq`, which says that
-the restriction of `A` to an open `V` and the direct image of `𝒪_U` along the restricted
-morphism are **equal** sheaves of rings.  The equality is not definitional — the underlying
-identity of opens needs `inf_eq_right` — so the two categories of modules, although the same
-type, are not interchangeable to the elaborator.  The repair used here is the one recorded in
-`library/SchemeTheory/MorphismsOfSchemes/RelativeSpecFinish/Restriction.lean` and carried out in
-`library/SchemeTheory/MorphismsOfSchemes/AffineQcohRestriction/Basic.lean`: the retyped
-restriction functor is the direct image along
-`DCAG.AlgebraicGeometry.AffineQcohRestriction.restrictCompareRing`, which **is** the transport
-of the identity by `restrictCompareRing_eq_eqToHom`.  Quasi-coherence is then carried across it
-by generalising the target sheaf of rings and substituting the equality, which turns the
-transport into an identity functor; this is the `key` step inside
-`isQuasicoherent_pushforward_restrictCompareRing`.
-
-The second is between `DCAG.AlgebraicGeometry.AffineQcohRestriction.restrictOver` at the
-structure sheaf and Mathlib's `AlgebraicGeometry.Scheme.Modules.restrictFunctor`.  These are
-*not* equal: `restrictFunctor` is a direct image along the inverse of
-`AlgebraicGeometry.Scheme.Hom.appIso`, while `restrictOver` uses the identity.  For the
-inclusion of an open subscheme that inverse is the identity
-(`AlgebraicGeometry.Scheme.Opens.ι_appIso`), so `restrictOverIso` identifies them by a single
-`SheafOfModules.pushforwardCongr`.  It cannot be an equality, because `Iso.inv` is not exposed
-and the comparison does not hold by `rfl`.
-
-## Universe situation
-
-Everything is at a single universe `u`: the schemes are `Scheme.{u}`, the sheaves of rings are
-`RingCat.{u}`-valued, and the modules are `SheafOfModules.{u}`.  No universe is left free.  The
-index type of the covering is `S.affineOpens`, which is in `Type u`, and the index types of the
-generating families produced by `presentationOfIsoSpec` are in `Type u` as well, so the
-colimit-preservation hypotheses are needed only at `Type u`.
-
-## Transparency gotchas
-
-Three instances that one would expect instance search to find have to be supplied by hand.
-
-* `(SheafOfModules.restrictScalars β).PreservesZeroMorphisms` is not found, and neither is the
-  `Additive` instance Mathlib has, from which it would follow: the goal elaborates the two
-  `Preadditive` arguments of that class by a route along which instance search does not match
-  it.  The class carries no data beyond an equation that holds by `rfl`, so it is constructed
-  directly.
-* `PreservesColimitsOfShape (Discrete I) (SheafOfModules.restrictScalars β)` is an instance, but
-  its shape universes cannot be determined from the goal; it is named explicitly.
-* `PreservesLimit (parallelPair _ 0) (SheafOfModules.restrictScalars β)` is extracted from
-  `PreservesFiniteLimits` by hand for the same reason.
-
-`DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel` is stated for
-`AlgebraicGeometry.Scheme.Modules`, whose `Category` instance is a different instance from the
-one on `SheafOfModules`, so its two quasi-coherence arguments are passed positionally rather
-than found by instance search.
-
-`Topology.IsOpenEmbedding.functor_isContinuous` is a lemma rather than an instance and is needed
-to state the restriction of a sheaf at all, so it is a section-confined local instance, as in
-the two files this one builds on.
-
-## What is not done
-
-**This file does not prove the equivalence assertion of [Stacks, Tag 01SB]**, and no Stacks tag
-attribute is attached to anything here.  It supplies the hypothesis `hL`
-only.  The remaining two hypotheses of
-`DCAG.AlgebraicGeometry.AffineQcohEquivalence.isEquivalence_affineQuasicoherentPushforward`
-are untouched, and they are not of the same kind: `hL` is a closure property, whereas `hunit`
-and `hcounit` ask for the invertibility of a specific morphism.  Reducing those to the affine
-case would need, beyond `leftSquare`, a compatibility of the unit and the counit with that
-square, and then the affine statement itself — for which nothing is available: the unit and the
-counit of `SheafOfModules.pullbackPushforwardAdjunction` have no component formula, the
-adjunction being produced by `CategoryTheory.Adjunction.ofIsRightAdjoint`, and no form of the
-equivalence of Tag 01SB over an affine base is proved anywhere.
+* `DCAG.AlgebraicGeometry.RestrictEquivalence.isQuasicoherent_restrictOver`: restriction to an open
+  preserves quasi-coherence of modules over a quasi-coherent algebra.
+* `DCAG.AlgebraicGeometry.RestrictEquivalence.isQuasicoherent_pullbackModules`: the left adjoint
+  preserves quasi-coherence.
 
 ## References
 
@@ -145,59 +59,55 @@ section Presentation
 variable {T : Scheme.{u}} {B : Sheaf (Opens.grothendieckTopology T) RingCat.{u}}
   (β : T.ringCatSheaf ⟶ B)
 
-/-- Restriction of scalars along a morphism of sheaves of rings on a scheme preserves zero
-morphisms.  Mathlib's `Additive` instance, from which this would follow, is not matched by
-instance search at this spelling, so the equation is checked directly. -/
+/-- Restriction of scalars along a morphism of sheaves of rings preserves zero morphisms. -/
 theorem preservesZeroMorphisms_restrictScalars :
     (SheafOfModules.restrictScalars.{u} β).PreservesZeroMorphisms :=
   ⟨fun {_ _} ↦ rfl⟩
 
-/-- **On an affine scheme a module over a quasi-coherent algebra which is quasi-coherent after
-restriction of scalars has a global presentation.**  Generators come from a presentation of the
-restriction of scalars, transferred by
-`DCAG.AlgebraicGeometry.QcohOverAlgebra.generatingSectionsOfRestrictScalars`; the relations
-come from the same construction applied to the kernel, which is quasi-coherent because
-restriction of scalars preserves kernels and a kernel of a morphism of quasi-coherent modules is
-quasi-coherent. -/
+/-- If `ℬ` is quasi-coherent over `𝒪_T`, then so are the free `ℬ`-modules. -/
+theorem isQuasicoherent_restrictScalars_free
+    (hB : ((SheafOfModules.restrictScalars.{u} β).obj (SheafOfModules.unit B)).IsQuasicoherent)
+    (I : Type u) : ((SheafOfModules.restrictScalars.{u} β).obj
+      (SheafOfModules.free.{u} (R := B) I)).IsQuasicoherent :=
+  have : HasColimitsOfSize.{u, u} AddCommGrpCat.{u} := inferInstance
+  have : HasColimitsOfShape (Discrete I) AddCommGrpCat.{u} := inferInstance
+  have := RestrictScalarsColimits.preservesColimitsOfShape_restrictScalars β (Discrete I)
+  QuasicoherentColimits.isQuasicoherent_of_isColimit (fun _ ↦ hB)
+    (isColimitOfPreserves (SheafOfModules.restrictScalars.{u} β)
+      (SheafOfModules.isColimitFreeCofan I))
+
+/-- The kernel of a morphism of `ℬ`-modules that are quasi-coherent over `𝒪_T` is quasi-coherent
+over `𝒪_T`. -/
+theorem isQuasicoherent_restrictScalars_kernel {M N : SheafOfModules.{u} B} (φ : M ⟶ N)
+    (hM : ((SheafOfModules.restrictScalars.{u} β).obj M).IsQuasicoherent)
+    (hN : ((SheafOfModules.restrictScalars.{u} β).obj N).IsQuasicoherent) :
+    ((SheafOfModules.restrictScalars.{u} β).obj (kernel φ)).IsQuasicoherent := by
+  have := preservesZeroMorphisms_restrictScalars β
+  have hk : (kernel ((SheafOfModules.restrictScalars.{u} β).map φ)).IsQuasicoherent :=
+    @QcohLimits.isQuasicoherent_kernel T _ _ _ hM hN
+  have : PreservesLimit (parallelPair φ 0) (SheafOfModules.restrictScalars.{u} β) :=
+    ((QcohOverAlgebra.preservesFiniteLimits_restrictScalars β).preservesFiniteLimits
+      WalkingParallelPair).preservesLimit
+  exact (SheafOfModules.isQuasicoherent T.ringCatSheaf).prop_of_iso
+    (PreservesKernel.iso (SheafOfModules.restrictScalars.{u} β) φ).symm hk
+
+/-- A presentation of a module over a quasi-coherent algebra on an affine scheme, if the module is
+quasi-coherent over the structure sheaf. -/
 @[ega "II 1.4.3" "direction"]
 def presentationOfIsoSpec {R : CommRingCat.{u}} (e : T ≅ Spec R)
     (hB : ((SheafOfModules.restrictScalars.{u} β).obj (SheafOfModules.unit B)).IsQuasicoherent)
     (N : SheafOfModules.{u} B)
     (hN : ((SheafOfModules.restrictScalars.{u} β).obj N).IsQuasicoherent) :
-    N.Presentation := by
-  have _hN := hN
-  have _hz : (SheafOfModules.restrictScalars.{u} β).PreservesZeroMorphisms :=
-    preservesZeroMorphisms_restrictScalars β
-  have _ha : HasColimitsOfSize.{u, u} AddCommGrpCat.{u} := inferInstance
-  have _hd : ∀ I : Type u, HasColimitsOfShape (Discrete I) AddCommGrpCat.{u} := fun _ ↦
-    inferInstance
-  have _hc : ∀ I : Type u, PreservesColimitsOfShape (Discrete I)
-      (SheafOfModules.restrictScalars.{u} β) := fun I ↦
-    RestrictScalarsColimits.preservesColimitsOfShape_restrictScalars β (Discrete I)
-  have _hm : ∀ (I : Type u) (R : CommRingCat.{u}),
-      HasColimitsOfShape (Discrete I) (ModuleCat.{u} R) :=
-    fun _ _ ↦ inferInstance
-  have hfree : ∀ I : Type u,
-      ((SheafOfModules.restrictScalars.{u} β).obj
-        (SheafOfModules.free.{u} (R := B) I)).IsQuasicoherent := fun I ↦
-    QuasicoherentColimits.isQuasicoherent_of_isColimit (fun _ ↦ hB)
-      (isColimitOfPreserves (SheafOfModules.restrictScalars.{u} β)
-        (SheafOfModules.isColimitFreeCofan I))
-  set gen := QcohOverAlgebra.generatingSectionsOfRestrictScalars β
+    N.Presentation :=
+  let gen := QcohOverAlgebra.generatingSectionsOfRestrictScalars β
     (AffinePushforward.nonempty_presentation_of_isoSpec e
-      ((SheafOfModules.restrictScalars.{u} β).obj N)).some.generators with hgen
-  have hker : ((SheafOfModules.restrictScalars.{u} β).obj (kernel gen.π)).IsQuasicoherent := by
-    have hk : (kernel ((SheafOfModules.restrictScalars.{u} β).map gen.π)).IsQuasicoherent :=
-      @QcohLimits.isQuasicoherent_kernel T _ _ _ (hfree gen.I) hN
-    have : PreservesLimit (parallelPair gen.π 0) (SheafOfModules.restrictScalars.{u} β) :=
-      ((QcohOverAlgebra.preservesFiniteLimits_restrictScalars β).preservesFiniteLimits
-        WalkingParallelPair).preservesLimit
-    exact (SheafOfModules.isQuasicoherent T.ringCatSheaf).prop_of_iso
-      (PreservesKernel.iso (SheafOfModules.restrictScalars.{u} β) gen.π).symm hk
-  exact { generators := gen
-          relations := QcohOverAlgebra.generatingSectionsOfRestrictScalars β
-            (AffinePushforward.nonempty_presentation_of_isoSpec e
-              ((SheafOfModules.restrictScalars.{u} β).obj (kernel gen.π))).some.generators }
+      ((SheafOfModules.restrictScalars.{u} β).obj N)).some.generators
+  have := isQuasicoherent_restrictScalars_kernel β gen.π
+    (isQuasicoherent_restrictScalars_free β hB gen.I) hN
+  { generators := gen
+    relations := QcohOverAlgebra.generatingSectionsOfRestrictScalars β
+      (AffinePushforward.nonempty_presentation_of_isoSpec e
+        ((SheafOfModules.restrictScalars.{u} β).obj (kernel gen.π))).some.generators }
 
 end Presentation
 
@@ -208,18 +118,12 @@ section Restriction
 variable {S : Scheme.{u}} (V : S.Opens)
   {A : Sheaf (Opens.grothendieckTopology S) RingCat.{u}} (α : S.ringCatSheaf ⟶ A)
 
-/-- The restriction to an open `V` of a morphism of sheaves of rings on `S`.  Its source is
-`𝒪_V`, because the restriction of the structure sheaf of `S` to `V` is the structure sheaf of
-the open subscheme `V` on the nose. -/
+/-- The restriction of a morphism of sheaves of rings `𝒪_S ⟶ 𝒜` to an open `V` of `S`. -/
 abbrev restrictRingHom : (V : S.Opens).toScheme.ringCatSheaf ⟶ restrictRing V A :=
   ((opensImageFunctor V).sheafPushforwardContinuous RingCat.{u}
     (Opens.grothendieckTopology (V : S.Opens)) (Opens.grothendieckTopology S)).map α
 
-/-- **Restriction of `𝒪_S`-modules to an open subscheme, in the direct-image spelling, agrees
-with Mathlib's restriction functor.**  The two differ only in the morphism of sheaves of rings
-they push forward along — the identity against the inverse of
-`AlgebraicGeometry.Scheme.Hom.appIso` — and for the inclusion of an open subscheme that inverse
-is the identity. -/
+/-- The restriction of `𝒪_S`-modules to an open is naturally isomorphic to Mathlib's. -/
 def restrictOverIso :
     restrictOver V S.ringCatSheaf ≅ Scheme.Modules.restrictFunctor V.ι :=
   SheafOfModules.pushforwardCongr (by
@@ -227,22 +131,15 @@ def restrictOverIso :
     simp only [Scheme.Opens.ι_appIso, Iso.refl_inv]
     rfl)
 
-/-- Restriction to an open preserves quasi-coherence of `𝒪_S`-modules, in the direct-image
-spelling.  This is Mathlib's
-`AlgebraicGeometry.Scheme.Modules.isQuasicoherent_restrictFunctor` transported along
-`restrictOverIso`. -/
+/-- Restriction to an open preserves quasi-coherence of `𝒪_S`-modules. -/
 theorem isQuasicoherent_restrictOver_structureSheaf (M : S.Modules) (hM : M.IsQuasicoherent) :
     ((restrictOver V S.ringCatSheaf).obj M).IsQuasicoherent :=
   have := hM
   (SheafOfModules.isQuasicoherent (V : S.Opens).toScheme.ringCatSheaf).prop_of_iso
     ((restrictOverIso V).app M).symm (Scheme.Modules.isQuasicoherent_restrictFunctor V.ι M)
 
-/-- **Restriction to an open preserves quasi-coherence of modules over a quasi-coherent
-algebra.**  Let `α : 𝒪_S ⟶ A` be a sheaf of rings on `S` which is quasi-coherent as an
-`𝒪_S`-module.  The restriction to an open `V` of an `A`-module which is quasi-coherent as an
-`𝒪_S`-module is quasi-coherent as an `A|_V`-module.  Both hypotheses are checked downstairs, so
-Stacks Tag 0H88 on `V` turns the conclusion into the corresponding statement for
-`𝒪_S`-modules. -/
+/-- Let `𝒜` be a sheaf of `𝒪_S`-algebras that is quasi-coherent over `𝒪_S`. The restriction to an
+open of an `𝒜`-module that is quasi-coherent over `𝒪_S` is a quasi-coherent module. -/
 theorem isQuasicoherent_restrictOver
     (hA : ((SheafOfModules.restrictScalars.{u} α).obj (SheafOfModules.unit A)).IsQuasicoherent)
     (G : SheafOfModules.{u} A)
@@ -254,19 +151,14 @@ theorem isQuasicoherent_restrictOver
 
 end Restriction
 
-/-! ### The hypothesis `hL` of Stacks Tag 01SB -/
+/-! ### The left adjoint of the direct image -/
 
 section Main
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) [IsAffineHom f] (V : S.Opens)
 
-/-- The restriction of `G` to an open `V`, retyped as a module over the direct image of `𝒪_U`
-along the restricted morphism, is quasi-coherent.  The retyping is the direct image along
-`DCAG.AlgebraicGeometry.AffineQcohRestriction.restrictCompareRing`, which by
-`restrictCompareRing_eq_eqToHom` is the transport of the identity across
-`restrictPushforwardRing_eq`; generalising the target sheaf of rings and substituting that
-equality turns the transport into
-`DCAG.AlgebraicGeometry.AffineQcohRestriction.restrictOver`. -/
+/-- For an affine morphism `f`, the restriction to `V` of an `f_* 𝒪_X`-module that is quasi-coherent
+over `𝒪_S` is quasi-coherent over `(f|_U)_* 𝒪_U`. -/
 theorem isQuasicoherent_pushforward_restrictCompareRing
     (G : SheafOfModules.{u} (pushforwardRing f.base X.ringCatSheaf))
     (hG : ((SheafOfModules.restrictScalars f.toRingCatSheafHom).obj G).IsQuasicoherent) :
@@ -280,9 +172,8 @@ theorem isQuasicoherent_pushforward_restrictCompareRing
   rw [restrictCompareRing_eq_eqToHom]
   exact key _ (restrictPushforwardRing_eq f V)
 
-/-- **The hypothesis `hL` of Stacks Tag 01SB.**  For an affine morphism `f : X ⟶ S`, the
-quasi-inverse `𝒢 ↦ f^*𝒢 ⊗_{f^*f_*𝒪_X} 𝒪_X` carries a quasi-coherent `f_* 𝒪_X`-module to a
-quasi-coherent `𝒪_X`-module. -/
+/-- For an affine morphism `f : X ⟶ S`, the functor `𝒢 ↦ f^*𝒢 ⊗_{f^* f_* 𝒪_X} 𝒪_X` sends
+quasi-coherent `f_* 𝒪_X`-modules to quasi-coherent `𝒪_X`-modules. -/
 theorem isQuasicoherent_pullbackModules
     (G : SheafOfModules.{u} (pushforwardRing f.base X.ringCatSheaf)) (hG : G.IsQuasicoherent) :
     ((AffineQcohEquivalence.pullbackModules f).obj G).IsQuasicoherent := by
@@ -312,7 +203,5 @@ theorem isQuasicoherent_pullbackModules
 end Main
 
 end DCAG.AlgebraicGeometry.RestrictEquivalence
-
-end
 
 end

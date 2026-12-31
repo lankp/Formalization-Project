@@ -2,71 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Injectives/DerivedCategory/DerivedLimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
-public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
+public import Preliminaries.DerivedCategories.DerivedCategory.Basic
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.HomotopyLimit
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.Injectives.KInjective.Enlargement
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
 public import Mathlib.CategoryTheory.Functor.Derived.RightDerivedCommShift
 public import Mathlib.CategoryTheory.Functor.Derived.RightDerivedTriangulated
-public import Preliminaries.DerivedCategories.DerivedCategory.Basic
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
 public import Preliminaries.DerivedCategories.DerivedCategory.Products
-public import Preliminaries.DerivedCategories.HomotopyLimit
-public import Preliminaries.Injectives.KInjective.FunctorialResolution
-public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
 public import Preliminaries.Injectives.DerivedCategory.KInjectiveProducts
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
 
 /-!
 # Right derived functors and derived limits
 
-Let `F : A ⥤ B` be an additive functor from a Grothendieck abelian category to an abelian
-category with exact countable products, and suppose `F` preserves countable products. This
-file shows that a right derived functor `RF` of `F` carries derived limits of inverse systems
-indexed by `ℕ` to derived limits: if a distinguished triangle exhibits `K` as the derived
-limit of `X : ℕᵒᵖ ⥤ DerivedCategory A`, then the corresponding triangle built from `RF.obj K`
-and the countable product of the `RF.obj (X.obj ⟨n⟩)` is again distinguished.
-
-The argument has two halves. First, a triangulated functor which preserves the countable
-product occurring in a derived limit automatically transports the derived-limit triangle, the
-only work being to transport the Milnor differential along the product comparison map. Second,
-`RF` has both properties. It is triangulated because every object of `DerivedCategory A` is
-represented by a K-injective complex and the unit of the derived functor is an isomorphism
-there, so the triangulated criterion for left extensions applies; and it preserves countable
-products because a countable product of K-injective complexes is K-injective and is computed
-termwise, where `F` preserves it by hypothesis. Both halves use the chosen functorial
-K-injective resolution and the identification of derived-category products with termwise
-products of K-injective representatives.
+Let `F : A ⥤ B` be an additive functor from a Grothendieck abelian category to an abelian category
+with exact countable products.
 
 ## Main results
 
-* `DCAG.Injectives.isDerivedLimit_map_of_preservesProduct`: a triangulated functor which
-  preserves the countable product occurring in a derived limit carries the derived-limit
-  triangle to a derived-limit triangle.
-* `DCAG.Injectives.rightDerivedFunctor_isTriangulated`: a right derived functor of an
-  additive functor out of a Grothendieck abelian category is triangulated.
-* `DCAG.Injectives.isDerivedLimit_map_rightDerivedFunctor`: applying a right derived functor
-  to a derived-limit triangle again gives a derived-limit triangle, with the image of its
-  supplied structural map.
-
-## Implementation notes
-
-A right derived functor is allowed to be any functor equipped with its
-`IsRightDerivedFunctor` universal property. This makes the result independent of the choice of
-K-injective resolutions. The conclusion includes existence of the required product in the
-target derived category, rather than assuming it. The structural map is specified as
-`RF.map p ≫ piComparison RF _`, so its composite with each product projection is the image of
-the corresponding structural map of the original derived limit.
-
-Only products indexed by `ℕ` occur in a derived limit, so exact countable products and
-preservation of countable products are stated for that shape. The countable product of
-K-injective representatives is produced at the universe where the Grothendieck abelian
-category is well behaved, so the family is reindexed by `ULift ℕ` and the resulting fan
-transported back to one indexed by `ℕ`.
+* `DCAG.Injectives.isDerivedLimit_map_of_preservesProduct`: a triangulated functor that preserves
+  the countable product in a derived limit preserves the derived limit.
+* `DCAG.Injectives.rightDerivedFunctor_isTriangulated`: the right derived functor of `F` is
+  triangulated.
+* `DCAG.Injectives.isDerivedLimit_map_rightDerivedFunctor`: it preserves derived limits if `F`
+  preserves countable products.
 
 ## References
 
@@ -81,9 +55,9 @@ namespace DCAG.Injectives
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
-/-- A triangulated functor which preserves the countable product occurring in a derived limit
-carries the derived-limit triangle of an inverse system to a derived-limit triangle. The new
-structural map is the image of the old one followed by the product comparison. -/
+/-- Let `K` be a derived limit of `X` with structure morphism `p`, and let `G` be a triangulated
+functor that preserves the product of the `Xₙ`. Then `G(K)` is a derived limit of `G(X)`, with
+structure morphism the composition of `G(p)` and the comparison morphism of the products. -/
 lemma isDerivedLimit_map_of_preservesProduct
     {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
     [HasZeroObject C] [HasZeroObject D]
@@ -105,23 +79,19 @@ lemma isDerivedLimit_map_of_preservesProduct
           Pi.π (fun n : ℕ ↦ G.obj (X.obj ⟨n⟩)) (n + 1) ≫
             G.map (X.map (homOfLE (Nat.le_succ n)).op)) δ ∈ distTriang D := by
   obtain ⟨δ, hT⟩ := hK
-  let P : ℕ → C := fun n ↦ X.obj ⟨n⟩
+  let P (n : ℕ) : C := X.obj ⟨n⟩
   let d : (∏ᶜ P) ⟶ ∏ᶜ P := Pi.lift (fun n ↦ Pi.π P n -
     Pi.π P (n + 1) ≫ X.map (homOfLE (Nat.le_succ n)).op)
   let d' : (∏ᶜ fun n ↦ G.obj (P n)) ⟶ ∏ᶜ fun n ↦ G.obj (P n) := Pi.lift (fun n ↦
     Pi.π (fun n ↦ G.obj (P n)) n - Pi.π (fun n ↦ G.obj (P n)) (n + 1) ≫
       G.map (X.map (homOfLE (Nat.le_succ n)).op))
   let e := asIso (piComparison G P)
-  have hd : G.map d ≫ e.hom = e.hom ≫ d' := by
-    apply Pi.hom_ext
-    intro n
-    dsimp [e, d, d']
-    simp only [Category.assoc, piComparison_comp_π, Pi.lift_comp_π, Preadditive.comp_sub]
-    rw [← G.map_comp, Pi.lift_comp_π, G.map_sub, G.map_comp, ← Category.assoc,
-      piComparison_comp_π]
-  refine ⟨e.inv ≫ G.map δ ≫ (G.commShiftIso (1 : ℤ)).hom.app K, ?_⟩
-  apply isomorphic_distinguished _ (G.map_distinguished _ hT)
-  refine Triangle.isoMk _ _ (Iso.refl _) e.symm e.symm ?_ ?_ ?_
+  have hd : G.map d ≫ e.hom = e.hom ≫ d' := Pi.hom_ext _ _ fun n ↦ by
+    simp only [e, d, d', asIso_hom, Category.assoc, piComparison_comp_π, Pi.lift_comp_π,
+      Preadditive.comp_sub, piComparison_comp_π_assoc]
+    rw [← G.map_comp, Pi.lift_comp_π, G.map_sub, G.map_comp]
+  refine ⟨e.inv ≫ G.map δ ≫ (G.commShiftIso (1 : ℤ)).hom.app K, isomorphic_distinguished _
+    (G.map_distinguished _ hT) _ (Triangle.isoMk _ _ (Iso.refl _) e.symm e.symm ?_ ?_ ?_)⟩
   · change (G.map p ≫ e.hom) ≫ e.inv = 𝟙 _ ≫ G.map p
     simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, Category.id_comp]
   · change d' ≫ e.inv = e.inv ≫ G.map d
@@ -141,12 +111,11 @@ variable {A : Type u₁} {B : Type u₂} [Category.{v₁} A] [Category.{v₂} B]
     DerivedCategory.Qh ⋙ RF)
   [RF.IsRightDerivedFunctor α (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))]
 
-/-- A K-injective cochain complex representing a given object of the derived category,
-obtained by applying the chosen functorial K-injective resolution to a chosen preimage. -/
+/-- A K-injective complex that represents an object of the derived category. -/
 private noncomputable def resolution (Y : DerivedCategory A) : CochainComplex A ℤ :=
   (kInjectiveResolutionFunctor A).obj (DerivedCategory.Q.objPreimage Y)
 
-/-- The identification of `resolution Y` with `Y` in the derived category. -/
+/-- The isomorphism between the image of `resolution Y` in the derived category and `Y`. -/
 private noncomputable def resolutionIso (Y : DerivedCategory A) :
     DerivedCategory.Q.obj (resolution Y) ≅ Y :=
   (asIso (DerivedCategory.Q.map ((kInjectiveResolutionInclusion A).app
@@ -158,7 +127,7 @@ private lemma resolution_isKInjective (Y : DerivedCategory A) :
   dsimp [resolution]
   infer_instance
 
-/-- A limit fan indexed by `ULift ℕ` restricts to a limit fan indexed by `ℕ`. -/
+/-- A product indexed by `ULift ℕ` is a product indexed by `ℕ`. -/
 def isLimitFanMkULiftDown {C : Type u₁} [Category.{v₁} C] {f : ULift.{w} ℕ → C}
     {c : Fan f} (hc : IsLimit c) : IsLimit (Fan.mk c.pt fun n : ℕ ↦ c.proj ⟨n⟩) :=
   Fan.IsLimit.mk _ (fun s ↦ hc.lift (Fan.mk s.pt fun n ↦ s.proj n.down))
@@ -167,8 +136,7 @@ def isLimitFanMkULiftDown {C : Type u₁} [Category.{v₁} C] {f : ULift.{w} ℕ
       rw [hc.fac]
       exact hm n)
 
-/-- The image in the derived category of the termwise product of a countable family of
-K-injective complexes is a product. -/
+/-- The product of countably many K-injective complexes is their product in the derived category. -/
 noncomputable def isLimitQMapFanPiOfIsKInjective (I : ℕ → CochainComplex A ℤ)
     (hI : ∀ n, (I n).IsKInjective) :
     IsLimit (Fan.mk (DerivedCategory.Q.obj (∏ᶜ I))
@@ -188,8 +156,8 @@ noncomputable def isLimitQMapFanPiOfIsKInjective (I : ℕ → CochainComplex A �
   exact (hpT.conePointUniqueUpToIso_hom_comp (productIsProduct I) ⟨n⟩).symm
 
 include F α in
-/-- A right derived functor of `F` preserves the product of the images in the derived category
-of a countable family of K-injective complexes. -/
+/-- The right derived functor of `F` preserves the product of the images of countably many
+K-injective complexes. -/
 lemma preservesLimit_discrete_Q_of_isKInjective (I : ℕ → CochainComplex A ℤ)
     (hI : ∀ n, (I n).IsKInjective) :
     PreservesLimit (Discrete.functor fun n ↦ DerivedCategory.Q.obj (I n)) RF := by
@@ -205,14 +173,14 @@ lemma preservesLimit_discrete_Q_of_isKInjective (I : ℕ → CochainComplex A �
   let β : DerivedCategory.Q.obj (∏ᶜ J) ≅ RF.obj (DerivedCategory.Q.obj (∏ᶜ I)) :=
     (DerivedCategory.Q.mapIso (asIso (piComparison FB I))).symm ≪≫
       asIso ((complexUnit F RF α).app (∏ᶜ I))
-  let d := DCAG.DerivedProducts.productFanInDerivedCategory J
-  let hd := Classical.choice (DCAG.DerivedProducts.isLimit_productFanInDerivedCategory J)
+  let d := DerivedCategory.productFan J
+  let hd := Classical.choice (DerivedCategory.nonempty_isLimit_productFan J)
   let eJ : Discrete.functor (fun n ↦ DerivedCategory.Q.obj (J n)) ≅
       Discrete.functor (fun n ↦ DerivedCategory.Q.obj (I n)) ⋙ RF :=
     Discrete.natIso (fun n ↦ asIso ((complexUnit F RF α).app (I n.as)))
   refine IsLimit.ofIsoLimit ((IsLimit.postcomposeHomEquiv eJ d).symm hd) (Cone.ext β ?_)
   rintro ⟨n⟩
-  dsimp [d, DCAG.DerivedProducts.productFanInDerivedCategory, β, eJ]
+  dsimp [d, DerivedCategory.productFan, β, eJ]
   change DerivedCategory.Q.map (Pi.π J n) ≫ (complexUnit F RF α).app (I n) =
     (DerivedCategory.Q.map (inv (piComparison FB I)) ≫
       (complexUnit F RF α).app (∏ᶜ I)) ≫ RF.map (DerivedCategory.Q.map (Pi.π I n))
@@ -222,9 +190,7 @@ lemma preservesLimit_discrete_Q_of_isKInjective (I : ℕ → CochainComplex A �
       rw [← piComparison_comp_π FB I n, IsIso.inv_hom_id_assoc]]
 
 include F α in
-/-- A right derived functor of `F` preserves countable products. Both the product in
-`DerivedCategory A` and the product in `DerivedCategory B` are computed as termwise products of
-K-injective representatives, where `F` preserves the product by hypothesis. -/
+/-- The right derived functor of `F` preserves countable products. -/
 lemma preservesLimit_discrete_of_isRightDerivedFunctor
     (G : Functor (Discrete ℕ) (DerivedCategory A)) :
     PreservesLimit G RF := by
@@ -237,11 +203,9 @@ lemma preservesLimit_discrete_of_isRightDerivedFunctor
 omit [HasProductsOfShape ℕ B] [HasExactLimitsOfShape (Discrete ℕ) B]
   [PreservesLimitsOfShape (Discrete ℕ) F] in
 include F α in
-/-- A right derived functor of an additive functor out of a Grothendieck abelian category is
-triangulated. Every object of the derived category is represented by a K-injective complex, and
-a distinguished triangle may be completed inside the K-injective complexes, where the unit of
-the derived functor is an isomorphism. -/
-public lemma rightDerivedFunctor_isTriangulated :
+/-- The right derived functor of an additive functor on a Grothendieck abelian category is
+triangulated. -/
+lemma rightDerivedFunctor_isTriangulated :
     let := Functor.IsRightDerivedFunctor.commShift RF α
       (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) ℤ
     RF.IsTriangulated := by
@@ -270,11 +234,11 @@ public lemma rightDerivedFunctor_isTriangulated :
     ⟨Arrow.isoMk eI eJ (by simp [hg])⟩⟩
 
 include F α in
-/-- **Stacks 08U1.** The right derived functor of an additive functor from a Grothendieck
-abelian category to an abelian category with exact countable products carries every
-derived-limit triangle to a derived-limit triangle, if the functor preserves countable
-products. Its structural map is the image of the supplied `p`, followed by the canonical
-product comparison; hence its projections are `RF.map (p ≫ Pi.π _ n)`. -/
+/-- Let `F` be an additive functor from a Grothendieck abelian category to an abelian category
+with exact countable products, and suppose that `F` preserves countable products. Then the right
+derived functor of `F` preserves derived limits: if `K` is a derived limit of `X` with structure
+morphism `p`, then `RF(K)` is one of `RF(X)`, with structure morphism the composition of `RF(p)`
+and the comparison morphism of the products. -/
 @[stacks 08U1]
 theorem isDerivedLimit_map_rightDerivedFunctor (X : ℕᵒᵖ ⥤ DerivedCategory A)
     [HasProduct fun n : ℕ ↦ X.obj ⟨n⟩] (K : DerivedCategory A)
@@ -301,5 +265,3 @@ theorem isDerivedLimit_map_rightDerivedFunctor (X : ℕᵒᵖ ⥤ DerivedCategor
   exact ⟨h, isDerivedLimit_map_of_preservesProduct RF X K p hK⟩
 
 end DCAG.Injectives
-
-end

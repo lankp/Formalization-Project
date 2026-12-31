@@ -2,35 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Smooth/CotangentSheafQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 public import SchemeTheory.MoreOnMorphisms.Smooth.CotangentQuasicoherent
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentLocal
 
 /-!
 # The sheaf of relative differentials is quasi-coherent
 
-Let `f : X ⟶ S` be an arbitrary morphism of schemes. This file proves that the sheaf of
-relative differentials `Ω_{X/S}` is a quasi-coherent sheaf of `𝒪_X`-modules, together with two
-consequences for its pullback `a^*Ω_{X/S}` along a morphism `a : T ⟶ X`.
-
-## Main results
-
-* `DCAG.Smooth.isQuasicoherent_cotangentSheaf`: `Ω_{X/S}` is quasi-coherent.
-* `DCAG.Smooth.isQuasicoherent_pullbackCotangentSheaf'`: `a^*Ω_{X/S}` is quasi-coherent for an
-  arbitrary `a : T ⟶ X`.
-* `DCAG.Smooth.isLocalizedModule_restrictₗ_pullbackCotangentSheaf'`: for `T` affine and
-  `g : Γ(T, ⊤)`, the restriction map on sections of `a^*Ω_{X/S}` exhibits the sections over
-  `T.basicOpen g` as the localization of the global sections away from `g`.
+* `DCAG.Smooth.isQuasicoherent_cotangentSheaf`: the sheaf of relative differentials of a morphism of
+  schemes is quasi-coherent.
 
 ## References
 
-* [Stacks Project, Tag 01BG](https://stacks.math.columbia.edu/tag/01BG)
-* [Stacks Project, Tag 01BQ](https://stacks.math.columbia.edu/tag/01BQ)
-* [Stacks Project, Tag 01LA](https://stacks.math.columbia.edu/tag/01LA)
-* [Stacks Project, Tag 01UM](https://stacks.math.columbia.edu/tag/01UM)
+* [Stacks Project, Tag 01UQ](https://stacks.math.columbia.edu/tag/01UQ)
 -/
 
 @[expose] public section
@@ -44,8 +33,8 @@ namespace DCAG.Smooth
 
 variable {X S T : Scheme.{u}} (f : X ⟶ S) (a : T ⟶ X)
 
-/-- For an arbitrary morphism of schemes `f : X ⟶ S`, the sheaf of relative differentials
-`Ω_{X/S}` is a quasi-coherent sheaf of `𝒪_X`-modules. -/
+/-- The sheaf of relative differentials `Ω_{X/S}` of a morphism of schemes `X ⟶ S` is
+quasi-coherent. -/
 theorem isQuasicoherent_cotangentSheaf : (cotangentSheaf f).IsQuasicoherent := by
   have key : ∀ x : X, ∃ W : X.Opens, x ∈ W ∧
       ((cotangentSheaf f).restrict W.ι).IsQuasicoherent := by

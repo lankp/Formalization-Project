@@ -2,51 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentCokernelsUnconditional.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.Categories.Functor.Bifunctor
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsOnSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffinePresentationSurjectivity
-public import SchemeTheory.Descent.SectionUniverseLiftColimits
-public import SchemeTheory.Descent.BigSiteColimits.PresentationLifting
-
 public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
+public import SchemeTheory.Descent.SectionUniverseLiftColimits
 
 /-!
-# The cokernel of a morphism of quasi-coherent modules on an algebraic space
-
-Let `F` be an algebraic space over a scheme `S` contained in a big fppf site `B`. This file
-proves that the cokernel of a morphism of quasi-coherent `𝒪_F`-modules on the small étale site
-of `F` is quasi-coherent.
+# Cokernels of quasi-coherent modules
 
 ## Main results
 
-* `AlgebraicGeometry.Space.hasGlobalPresentation_cokernel_over_of_isAffineChart`: over an affine
-  étale chart carrying global presentations of the source and the target, the restricted
-  cokernel has a global presentation.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_cokernel`: the cokernel of a
-  morphism of quasi-coherent `𝒪_F`-modules is quasi-coherent.
-* `AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves`: the same in the
-  `CategoryTheory.ObjectProperty.IsClosedUnderCokernels` form.
-
-## Implementation notes
-
-The module universe is the universe `u` of the schemes, as in
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_cokernel_of_affineCharts`: a cokernel of sheaves
-of modules is the sheafification of the cokernel of presheaves, and sheafification of
-`AddCommGrpCat`-valued presheaves on the small étale site is available at `u` and at every
-universe containing the objects of the site. The universe of the indexing types of a
-presentation is `u + 1`, the universe of the objects of the site, as
-`SheafOfModules.HasGlobalPresentation` prescribes; at that universe the sheafification
-conditions on the slice sites come from
-`CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat`.
+* `AlgebraicGeometry.Space.hasGlobalPresentation_cokernel_over_of_isAffineChart`: the cokernel of `M
+  ⟶ N` has a global presentation on an affine chart where `M` and `N` have.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_cokernel`: the cokernel of a morphism of
+  quasi-coherent modules on an algebraic space is quasi-coherent.
+* `AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves`: the quasi-coherent modules
+  on an algebraic space are closed under cokernels.
 
 ## References
 
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
-* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
-* [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 -/
 
 @[expose] public section
@@ -60,16 +43,40 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-/-- A functor preserving zero morphisms sends a composite equal to zero to a composite equal to
-zero. -/
+/-- If `g ≫ h = 0`, then `G.map g ≫ G.map h = 0`. -/
 private theorem map_comp_eq_zero {C D : Type*} [Category C] [Category D] [HasZeroMorphisms C]
     [HasZeroMorphisms D] (G : C ⥤ D) [G.PreservesZeroMorphisms] {X Y Z : C} {g : X ⟶ Y}
     {h : Y ⟶ Z} (w : g ≫ h = 0) : G.map g ≫ G.map h = 0 := by
   rw [← G.map_comp, w, G.map_zero]
 
-/-- Let `f : M ⟶ N` be a morphism of `𝒪_F`-modules and let `V` be an étale chart of `F` whose
-underlying scheme is affine, over which both `M` and `N` admit a global presentation. Then the
-restriction of the cokernel of `f` to `V` admits a global presentation. -/
+/-- The restriction to a chart of a cokernel, with the universe raised, is a cokernel. -/
+private theorem exists_isColimit_uliftForPresentation_over_cokernel
+    {M N : Modules.{u, u} B S hS F hF} (f : M ⟶ N) (V : (smallEtaleRingedSite B S hS F hF).C) :
+    let R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O
+    let E := SheafOfModules.overFunctor.{u} R V
+    let L := SheafOfModules.uliftForPresentationFunctor.{u + 1, u, u, u, u + 1} (R := R.over V)
+    ∃ h : L.map (E.map f) ≫ L.map (E.map (cokernel.π f)) = 0,
+      Nonempty (IsColimit (CokernelCofork.ofπ (L.map (E.map (cokernel.π f))) h)) := by
+  intro R E L
+  have : E.PreservesZeroMorphisms := ⟨fun _ _ ↦ rfl⟩
+  have : ∀ U : (smallEtaleRingedSite B S hS F hF).C,
+      HasSheafify ((smallEtaleRingedSite B S hS F hF).J.over U) AddCommGrpCat.{u} := by
+    change ∀ U : SmallEtale B S hS F,
+      HasSheafify ((SmallEtale.topology B S hS F).over U) AddCommGrpCat.{u}
+    infer_instance
+  have := GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1, u, u + 1}
+    ((smallEtaleRingedSite B S hS F hF).J.over V)
+  have := SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{u + 1, u + 1, u}
+    ((smallEtaleRingedSite B S hS F hF).J.over V)
+  have : PreservesFiniteColimits E :=
+    DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits V
+  have : PreservesFiniteColimits L :=
+    SheafOfModules.preservesFiniteColimits_uliftForPresentationFunctor.{u + 1, u, u, u, u + 1}
+  have hE := map_comp_eq_zero E (cokernel.condition f)
+  exact ⟨map_comp_eq_zero L hE, ⟨isColimitCoforkMapOfIsColimit' L hE
+    (isColimitCoforkMapOfIsColimit' E (cokernel.condition f) (cokernelIsCokernel f))⟩⟩
+
+/-- The cokernel of `M ⟶ N` has a global presentation on an affine chart where `M` and `N` have. -/
 theorem hasGlobalPresentation_cokernel_over_of_isAffineChart
     {M N : Modules.{u, u} B S hS F hF} (f : M ⟶ N)
     (V : (smallEtaleRingedSite B S hS F hF).C) (hV : IsAffineChart B S hS F V)
@@ -91,40 +98,20 @@ theorem hasGlobalPresentation_cokernel_over_of_isAffineChart
   have hbepi : Epi b := Cofork.IsColimit.epi hb
   have hsurj := SmallEtale.surjective_val_app_of_isColimit_of_isAffineOver
     B S hS F hF κ ι hQ hP a b hab' hab hb (Over.mk (𝟙 V)) hV
-  set E := SheafOfModules.overFunctor.{u}
-    ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)) V with hE
-  have hEzero : E.PreservesZeroMorphisms := ⟨fun _ _ => rfl⟩
-  have hshAll : ∀ U : (smallEtaleRingedSite B S hS F hF).C,
-      HasSheafify ((smallEtaleRingedSite B S hS F hF).J.over U) AddCommGrpCat.{u} := by
-    change ∀ U : SmallEtale B S hS F,
-      HasSheafify ((SmallEtale.topology B S hS F).over U) AddCommGrpCat.{u}
-    infer_instance
-  have hshV := hshAll V
-  have hEfin : PreservesFiniteColimits E :=
-    DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits V
-  have hzE := map_comp_eq_zero E (cokernel.condition f)
-  have hcokover : IsColimit (CokernelCofork.ofπ (E.map (cokernel.π f)) hzE) :=
-    isColimitCoforkMapOfIsColimit' E (cokernel.condition f) (cokernelIsCokernel f)
-  set L := SheafOfModules.uliftForPresentationFunctor.{u + 1, u, u, u, u + 1}
-    (R := ((DCAG.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS F hF).O)).over V) with hL
-  have hLfin : PreservesFiniteColimits L :=
-    SheafOfModules.preservesFiniteColimits_uliftForPresentationFunctor.{u + 1, u, u, u, u + 1}
-  have hzL := map_comp_eq_zero L hzE
-  have hcokulift : IsColimit (CokernelCofork.ofπ (L.map (E.map (cokernel.π f))) hzL) :=
-    isColimitCoforkMapOfIsColimit' L hzE hcokover
+  obtain ⟨h, ⟨hc⟩⟩ := exists_isColimit_uliftForPresentation_over_cokernel B S hS F hF f V
   exact SheafOfModules.HasGlobalPresentation.of_isColimit_cokernelCofork_of_surjective_val_app
-    hP hQ hF' hab hb Over.mkIdTerminal hsurj (p := p) hzL hcokulift
+    hP hQ hF' hab hb Over.mkIdTerminal hsurj (p := p) h hc
 
-/-- The cokernel of a morphism of quasi-coherent `𝒪_F`-modules is quasi-coherent. -/
+/-- The cokernel of a morphism of quasi-coherent modules on an algebraic space is quasi-coherent. -/
 theorem isQuasicoherentOnSite_cokernel {M N : Modules.{u, u} B S hS F hF}
     [M.IsQuasicoherentOnSite] [N.IsQuasicoherentOnSite] (f : M ⟶ N) :
     (cokernel f).IsQuasicoherentOnSite :=
-  isQuasicoherentOnSite_cokernel_of_affineCharts B S hS F hF f
-    fun V hV hMV hNV =>
-      hasGlobalPresentation_cokernel_over_of_isAffineChart B S hS F hF f V hV hMV hNV
+  SheafOfModules.IsQuasicoherentOnSite.of_hasGlobalPresentation_pair_of_coverDense
+    (AffineEtale.inclusion B S hS F) (coverByImage_affineEtaleInclusion_mem B S hS F hF)
+    ‹M.IsQuasicoherentOnSite› ‹N.IsQuasicoherentOnSite›
+    fun W ↦ hasGlobalPresentation_cokernel_over_of_isAffineChart B S hS F hF f _ W.property
 
-/-- The quasi-coherent `𝒪_F`-modules are closed under cokernels. -/
+/-- The quasi-coherent modules on an algebraic space are closed under cokernels. -/
 theorem isClosedUnderCokernels_quasicoherentSheaves :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((DCAG.SheafOfModules.Tensor.ringSheaf

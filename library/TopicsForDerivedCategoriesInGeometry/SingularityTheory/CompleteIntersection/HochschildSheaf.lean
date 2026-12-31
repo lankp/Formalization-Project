@@ -9,6 +9,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Deri
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.Divisors.CoherentPullback.Basic
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.ClosedSubschemeSheafExt
+import SchemeTheory.MorphismsOfSchemes.ClosedPushforward.Quasicoherent
 
 /-!
 # The second Hochschild cohomology sheaf of a separated scheme
@@ -40,7 +41,7 @@ The derived categories are the standard model.  The module $\mathcal{V}$ is
 ## References
 
 * [Lan26l], Lemma 5.2 (`lem:global_hoch`)
-* [Stacks, Tags 01QY, 08KS, 0D0C, 0G9R]
+* [Stacks, Tags 01QY, 0D0C, 0G9R]
 -/
 
 @[expose] public section
@@ -80,14 +81,21 @@ theorem isCoherent_derivedSheafExt_derivedPushforwardStructureSheaf :
 
 /-- For a closed immersion $i \colon Z \to Y$ into a locally Noetherian scheme and every $q$, the
 adjunction morphism $\mathcal{E} \to i_*i^*\mathcal{E}$ is an isomorphism for $\mathcal{E} :=
-\mathcal{E}xt^q(Ri_*\mathcal{O}_Z, Ri_*\mathcal{O}_Z)$, as $\mathcal{E}$ is annihilated by the ideal
-sheaf of $Z$ (`DCAG.ClosedImmersion.isIso_unit_app_of_smul_eq_zero`, [Stacks, Tag 08KS]). -/
+\mathcal{E}xt^q(Ri_*\mathcal{O}_Z, Ri_*\mathcal{O}_Z)$: as $\mathcal{E}$ is annihilated by the ideal
+sheaf of $Z$, it is the direct image of a quasi-coherent module
+(`DCAG.ClosedImmersion.pushforwardQcoh_essImage_iff`, [Stacks, Tag 01QY]). -/
 theorem isIso_unit_app_derivedSheafExt_derivedPushforwardStructureSheaf :
     IsIso ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app
       (DCAG.SheafOfModules.derivedSheafExt Y.sheaf (derivedPushforwardStructureSheaf i)
-        (derivedPushforwardStructureSheaf i) q)) :=
-  DCAG.ClosedImmersion.isIso_unit_app_of_smul_eq_zero i _
-    (annihilatedByKer_derivedSheafExt_derivedPushforwardStructureSheaf i q)
+        (derivedPushforwardStructureSheaf i) q)) := by
+  have := isCoherent_derivedSheafExt_derivedPushforwardStructureSheaf i q
+  obtain ⟨G, ⟨e⟩⟩ := (DCAG.ClosedImmersion.pushforwardQcoh_essImage_iff i _
+    (SheafOfModules.isQuasicoherent_of_isCoherent _)).2
+      (annihilatedByKer_derivedSheafExt_derivedPushforwardStructureSheaf i q)
+  have := (DCAG.ClosedImmersion.fullyFaithfulPushforward i).full
+  have := (DCAG.ClosedImmersion.fullyFaithfulPushforward i).faithful
+  exact (Scheme.Modules.pullbackPushforwardAdjunction i).isIso_unit_app_of_iso
+    ((SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι.mapIso e).symm
 
 end ClosedImmersion
 
@@ -145,7 +153,7 @@ def derivedPushforwardHochschildSheafIsoSingle :
       (DerivedCategory.singleFunctor (pullback f f).Modules 0).obj
         ((Scheme.Modules.pushforward (pullback.diagonal f)).obj (hochschildSheaf f)) :=
   have := isCoherent_hochschildSheaf f
-  have : (hochschildSheaf f).IsQuasicoherent := isQuasicoherent_of_isCoherent _
+  have : (hochschildSheaf f).IsQuasicoherent := SheafOfModules.isQuasicoherent_of_isCoherent _
   (Scheme.Modules.derivedPushforwardModulesSingleIso
     (pullback.diagonal f) (hochschildSheaf f)).symm
 

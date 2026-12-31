@@ -2,13 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjPolyChart/Smooth.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import SchemeTheory.ConstructionsOfSchemes.ProjBaseChange.IsIso
-public import SchemeTheory.PropertiesOfSchemes.ProjPolyChart.Cover
 
 /-!
 # `Proj R[T₀, …, Tₙ]` is smooth over `R`
@@ -18,10 +18,10 @@ smooth, and so is the coefficient inclusion `R → R[T]_{(Tᵢ)}` into each char
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjPolyChart.smooth_coeffToAway`: the coefficient inclusion of `R`
-  into a chart ring is a smooth ring homomorphism.
-* `DCAG.AlgebraicGeometry.ProjPolyChart.smooth_projToSpecCoeff`: the structure morphism of the
-  polynomial model of projective `n`-space is smooth.
+* `DCAG.AlgebraicGeometry.ProjPolyChart.smooth_coeffToAway`: The coefficient inclusion `R →
+  R[T]_{(Tᵢ)}` is smooth.
+* `DCAG.AlgebraicGeometry.ProjPolyChart.smooth_projToSpecCoeff`: The structure morphism `Proj R[T₀,
+  …, Tₙ] ⟶ Spec R` is smooth.
 
 ## References
 
@@ -44,14 +44,14 @@ variable (R : Type u) [CommRing R] (n : ℕ)
 
 /-- The coefficient inclusion into a chart ring factors through the polynomial ring on the
 affine coordinates. -/
-public theorem chartHom_comp_C (i : Fin (n + 1)) :
+theorem chartHom_comp_C (i : Fin (n + 1)) :
     (chartHom R n i).comp
         (MvPolynomial.C : R →+* MvPolynomial {j : Fin (n + 1) // j ≠ i} R) =
       coeffToAway R n i :=
   RingHom.ext (chartHom_C R n i)
 
-/-- **The coefficient inclusion `R → R[T]_{(Tᵢ)}` is smooth.** -/
-public theorem smooth_coeffToAway (i : Fin (n + 1)) :
+/-- The coefficient inclusion `R → R[T]_{(Tᵢ)}` is smooth. -/
+theorem smooth_coeffToAway (i : Fin (n + 1)) :
     RingHom.Smooth (coeffToAway R n i) := by
   rw [← chartHom_comp_C R n i]
   refine RingHom.Smooth.comp ?_ (RingHom.Smooth.of_bijective
@@ -59,14 +59,13 @@ public theorem smooth_coeffToAway (i : Fin (n + 1)) :
   rw [← MvPolynomial.algebraMap_eq R {j : Fin (n + 1) // j ≠ i}]
   exact RingHom.smooth_algebraMap.mpr ⟨inferInstance, inferInstance⟩
 
-/-- **The polynomial model of projective `n`-space is smooth over its base.** The structure
-morphism `Proj R[T₀, …, Tₙ] ⟶ Spec R` is smooth. -/
-public theorem smooth_projToSpecCoeff : AlgebraicGeometry.Smooth (projToSpecCoeff R n) := by
+/-- The structure morphism `Proj R[T₀, …, Tₙ] ⟶ Spec R` is smooth. -/
+theorem smooth_projToSpecCoeff : AlgebraicGeometry.Smooth (projToSpecCoeff R n) := by
   let _ : AlgebraicGeometry.IsZariskiLocalAtSource (@AlgebraicGeometry.Smooth) :=
     AlgebraicGeometry.HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Smooth)
   have h : ∀ i : Fin (n + 1), AlgebraicGeometry.Smooth
       (AlgebraicGeometry.Proj.awayι (polyGrading R n) (MvPolynomial.X i)
-        (X_mem_one R n i) Nat.one_pos ≫ projToSpecCoeff R n) := fun i => by
+        (X_mem_one R n i) Nat.one_pos ≫ projToSpecCoeff R n) := fun i ↦ by
     rw [ProjBaseChange.awayι_comp_projToSpecCoeff]
     exact (AlgebraicGeometry.HasRingHomProperty.Spec_iff
       (P := @AlgebraicGeometry.Smooth)).2 (smooth_coeffToAway R n i)
@@ -74,5 +73,3 @@ public theorem smooth_projToSpecCoeff : AlgebraicGeometry.Smooth (projToSpecCoef
     (affineChartCover R n).openCover h
 
 end DCAG.AlgebraicGeometry.ProjPolyChart
-
-end

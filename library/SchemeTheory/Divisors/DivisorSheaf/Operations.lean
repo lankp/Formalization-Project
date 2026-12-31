@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.VoevodskyNilpotence.NormGroupTensorChart
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.GeneratorRatioUnit
 public import SchemeTheory.Divisors.DivisorSheaf.Invertible
 public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
@@ -169,8 +169,7 @@ theorem nonempty_pullback_divisorSheaf_iso {D : AlgebraicCycle W ℤ} {E : Algeb
     (hD : D.IsLocallyPrincipal) (hw : D.IsWeilDivisor) (hD' : IsRatCartier D.toRat)
     (hE : E.toRat = ratCartierPullback h hh hD') :
     Nonempty ((Scheme.Modules.pullback h).obj (divisorSheaf D) ≅ divisorSheaf E) := by
-  have hL := (isInvertible_iff_algebraicGeometry _ _ (divisorSheaf D)).mpr
-    ((isInvertibleModule_divisorSheaf_iff hw).2 hD)
+  have hL := (isInvertibleModule_divisorSheaf_iff hw).2 hD
   choose U ψ hU hψ using hD
   choose a ha hbij using fun x ↦ (hψ x).exists_bijective_smul
   let s (x : W) : GeneratorSections W.toRingedSpace (divisorSheaf D) (U x) := ⟨a x, hbij x⟩

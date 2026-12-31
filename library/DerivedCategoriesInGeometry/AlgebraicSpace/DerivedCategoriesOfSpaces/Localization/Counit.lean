@@ -50,9 +50,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The morphism of schemes underlying `stalkObjectHom T p` is the canonical one. -/
@@ -66,8 +63,9 @@ theorem isAffineHom_stalkHom (T : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     (p : (BigFppfOver.toScheme B S hS).obj T) :
     IsAffineHom B S hS (stalkHom T p).hom :=
-  isAffineHom_of_presheaf ((presheaf_yoneda_map_iff B S hS
-    (P := @_root_.AlgebraicGeometry.IsAffineHom.{u}) inferInstance _).2
+  isAffineHom_of_presheaf
+    ((AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS
+      @_root_.AlgebraicGeometry.IsAffineHom.{u} _).2
       (inferInstanceAs (_root_.AlgebraicGeometry.IsAffineHom
         (((BigFppfOver.toScheme B S hS).obj T).fromSpecStalk p))))
 

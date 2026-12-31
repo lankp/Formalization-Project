@@ -2,59 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/DerivedFibreBettiNumbers.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.DerivedPullbackPseudofunctor
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.BottomRankStratum
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackExists
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.RelationFibers
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.DerivedPullbackData
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedModulePullbacksExistence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleInverseImageStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableEquivalence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStalkAsPullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
+public import Mathlib.AlgebraicGeometry.Morphisms.FlatRank
+public import Mathlib.CategoryTheory.Action.Concrete
+public import Mathlib.CategoryTheory.Action.Continuous
+public import Mathlib.CategoryTheory.Sites.Point.Comap
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import SchemeTheory.EtaleCohomology.GaloisActionStalks.Basic
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.EtaleCohomology.PullbackStalk.SitePoint
+public import SchemeTheory.EtaleCohomology.StalkEquivalence.FieldFiber
+public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.CommonBigSites
 
 /-!
-# The derived-fibre Betti numbers and Euler characteristic on an algebraic space
+# Field-valued points as morphisms of algebraic spaces
 
-Let `Y` be an algebraic space over a scheme `S` and `K` an object of `D(𝒪_Y)`.  A point of `Y`
-is represented by a field-valued point `p : Spec(k) ⟶ Y`.  The *derived fibre* of `K` at `p` is
-the derived pullback `Lp^*K`, an object of the derived category of modules on the small étale
-site of `Spec(k)`; its `n`-th cohomology sheaf is a module on that site, and its sections over
-`Spec(k)` itself form a `k`-vector space.  The `n`-th derived-fibre Betti number of `K` at `p` is
-the dimension of that vector space, and the derived-fibre Euler characteristic is the alternating
-sum of the Betti numbers.  This is the function of Stacks 0D1Y and of Stacks 0D1Z, read through
-the description of the points of `Y` of Stacks 03BU.
+Let `Y` be an algebraic space over a scheme `S`.  A point of `Y` is represented by a field-valued
+point `p : Spec(k) ⟶ Y` (Stacks 03BU).  The derived fibre of `K ∈ D(𝒪_Y)` at `p` is the derived
+pullback `Lp^*K` along the morphism of algebraic spaces defined here.
 
 ## Main definitions
 
 * `AlgebraicGeometry.Space.FieldValuedPoint.toSpace`: the morphism `Spec(k) ⟶ Y` of algebraic
   spaces of a field-valued point.
 
-## Implementation notes
-
-A point of `Y` is an equivalence class of field-valued points, and the two functions on `|Y|`
-are evaluated at the representative `Quot.out x` of the class.  For a `K` with quasi-coherent
-cohomology, in particular a perfect `K`, the value does not depend on the representative, because
-a field extension `k ⊆ k'` is flat and the dimension of a vector space does not change under
-extension of scalars; that independence is not used to define the functions, and it is the
-theorem `AlgebraicGeometry.Space.derivedFibreBettiAt_eq_of_class_eq`.
-
-The Euler characteristic is a `finsum` over all of `ℤ`, which is `0` unless finitely many Betti
-numbers are nonzero.  This is the convention of
-`AlgebraicGeometry.DerivedFibreBetti.chiDerivedFibre` for schemes, with the same signs
-`Int.negOnePow`; for a perfect `K` only finitely many Betti numbers are nonzero.
-
-The derived pullback is `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`, whose existence
-premise is supplied by
-`AlgebraicGeometry.Space.hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy`.  The
-sections over `Spec(k)` are the sections over the identity chart
-`AlgebraicGeometry.Space.idChart`, the terminal object of the small étale site of `Spec(k)`, so
-they are the global sections of the cohomology sheaf.
-
 ## References
 
-* [Stacks Project, Tag 0D1Y](https://stacks.math.columbia.edu/tag/0D1Y)
-* [Stacks Project, Tag 0D1Z](https://stacks.math.columbia.edu/tag/0D1Z)
 * [Stacks Project, Tag 03BU](https://stacks.math.columbia.edu/tag/03BU)
 -/
 
@@ -66,7 +51,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 /- The standard model of the derived category is forced by
 `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`. -/
 attribute [local instance 10000] HasDerivedCategory.standard

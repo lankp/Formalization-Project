@@ -103,7 +103,7 @@ $q \colon S \times_S X \to X$. -/
 def pushforwardBaseProd : QuasicoherentDerivedCategory (pullback (𝟙 S) f) ⥤
     QuasicoherentDerivedCategory X :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ dpush (pullback.snd (𝟙 S) f))
-    fun A ↦ isQuasicoherent_derivedPushforward_affineLocal _ A
+    fun A ↦ isQuasicoherent_derivedPushforward _ A
 
 /-- The functors $\mathbf Lq^*$ and $\mathbf Rq_*$ are inverse to each other on $X$, since $q$ is an
 isomorphism. -/

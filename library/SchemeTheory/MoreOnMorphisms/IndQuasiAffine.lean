@@ -2,30 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/WeaklyEtale/IndQuasiAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.QuasiAffine
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Ind-quasi-affine schemes and morphisms
 
-A scheme is ind-quasi-affine when each of its quasi-compact open subschemes is quasi-affine.
-A morphism is ind-quasi-affine when the inverse image of every affine open subscheme of its
-target is an ind-quasi-affine scheme.
+A scheme is ind-quasi-affine if its quasi-compact open subschemes are quasi-affine.  A morphism is
+ind-quasi-affine if the inverse images of the affine open subschemes are ind-quasi-affine.
 
 ## Main definitions
 
-* `AlgebraicGeometry.IsIndQuasiAffine` is the ind-quasi-affineness predicate for schemes.
-* `AlgebraicGeometry.IsIndQuasiAffineHom` is the ind-quasi-affineness predicate for morphisms
-  of schemes.
-
-## Implementation notes
-
-An open subscheme is represented by `U.toScheme`. Quasi-compactness of the open is expressed
-as compactness of its underlying subset.
+* `AlgebraicGeometry.IsIndQuasiAffine`: ind-quasi-affine schemes.
+* `AlgebraicGeometry.IsIndQuasiAffineHom`: ind-quasi-affine morphisms.
 
 ## References
 
@@ -43,12 +36,14 @@ namespace AlgebraicGeometry
 /-- A scheme is ind-quasi-affine if each quasi-compact open subscheme is quasi-affine. -/
 @[stacks 0AP6 "schemes"]
 class IsIndQuasiAffine (X : Scheme.{u}) : Prop where
+  /-- A quasi-compact open subscheme is quasi-affine. -/
   isQuasiAffine (U : X.Opens) (hU : IsCompact (U : Set X)) : U.toScheme.IsQuasiAffine
 
-/-- A morphism of schemes is ind-quasi-affine if the inverse image of every affine open subscheme
-of its target is an ind-quasi-affine scheme. -/
+/-- A morphism of schemes is ind-quasi-affine if the inverse image of each affine open subscheme of
+the target is ind-quasi-affine. -/
 @[stacks 0AP6 "morphisms"]
 class IsIndQuasiAffineHom {X Y : Scheme.{u}} (f : X ⟶ Y) : Prop where
+  /-- The inverse image of an affine open subscheme is ind-quasi-affine. -/
   isIndQuasiAffine_preimage (U : Y.Opens) (hU : IsAffineOpen U) :
     IsIndQuasiAffine (f ⁻¹ᵁ U).toScheme
 

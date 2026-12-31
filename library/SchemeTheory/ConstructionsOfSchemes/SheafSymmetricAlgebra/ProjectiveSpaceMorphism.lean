@@ -2,103 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SheafSymmetricAlgebra/ProjectiveSpaceMorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpace
+public import SchemeTheory.ConstructionsOfSchemes.Blowup.ProjBaseChangeGlobal
 public import SchemeTheory.ConstructionsOfSchemes.ProjBaseChange.IsIso
-public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.MapDomain
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Assembled
 public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.ProjPoly
 public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.TerminalPullback
 public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.FreeChart
 public import SchemeTheory.Divisors.ProjRegrading
-public import SchemeTheory.Divisors.RelativeProj
 
 /-!
-# `ℙⁿ_X` is the projective bundle of `𝒪_X^{n+1}`
+# Projective space is the projective bundle of a free module
 
-**Stacks Tag 01OE**: `ℙⁿ_S` is a projective bundle over `S`, namely
-`ℙ(𝒪_S^{n+1}) = Proj_S(Sym(𝒪_S^{n+1}))`.  This file builds the comparison morphism over an
-**arbitrary** base scheme and proves that it is an isomorphism over that base.
-
-The route avoids base change of the relative homogeneous spectrum. Tag 01O3 is carried, by
-`DCAG.RelativeProj.Situation.relativeProjBaseChangeIso`, but it takes as its input an
-identification of the graded algebra over the new base with the pullback of the one over the old
-base, and that identification is not available for the symmetric algebra used here.
-`DCAG.AlgebraicGeometry.RelativeProjGlue.relativeProj` is literally a colimit of its affine
-charts, so a **cocone** of chart comparisons gives a morphism out of it with no cofinality
-question; and `ℙⁿ_X` is by definition the pullback `X ×_{Spec ℤ} ℙⁿ_ℤ`, so a morphism into it
-is a pair of morphisms with a commuting square, and the square commutes because both composites
-land in the terminal scheme.
+For a scheme `X`, `ℙⁿ_X = ℙ(𝒪_X^{n+1}) = Proj_X(Sym(𝒪_X^{n+1}))` over `X` [Stacks, Tag 01OE]. Over
+an affine open `U` of `X`, the isomorphism is that of `Proj Γ(X, U)[T₀, …, Tₙ]` with `ℙⁿ` over `Spec
+Γ(X, U)`.
 
 ## Main definitions
 
-* `DCAG.SymGraded.coordGradedHom` and `DCAG.SymGraded.chartCoordHom`: **the homogeneous
-  coordinates.** The integral polynomial ring `ℤ[T₀, …, Tₙ]` maps to the graded ring of
-  homogeneous sections of `Sym(𝒪_X^{n+1})` over an open `U`, sending `Tᵢ` to the `i`-th
-  coordinate section; the first homomorphism changes the coefficients and reindexes the
-  variables, the second is `DCAG.SymGraded.chartGradedHom`.
-* `DCAG.SymGraded.chartToProjectiveSpace`: the induced morphism
-  `Proj Γ(U, Sym(𝒪_X^{n+1})) ⟶ ℙⁿ_ℤ`.
-* `DCAG.SymGraded.projectiveSpaceCocone`: those morphisms as a cocone on the chart functor.
-* `DCAG.SymGraded.freeProjectiveBundle`: the projective bundle `ℙ(𝒪_X^{n+1})`, with its
-  projection to `X` and its charts.
-* `DCAG.SymGraded.projectiveBundleToProjectiveSpace`: **the comparison morphism
-  `ℙ(𝒪_X^{n+1}) ⟶ ℙⁿ_X`, over `X`.**
-* `DCAG.SymGraded.chartIsoProjPoly`: **a chart of the bundle is the polynomial model of
-  projective `n`-space over `Γ(X, U)`.**
-* `DCAG.SymGraded.chartCompare` and `DCAG.SymGraded.chartBaseMap`: the comparison over an
-  affine open of `X`, and the open immersion of `ℙⁿ` over that open into `ℙⁿ_X`.
-* `DCAG.SymGraded.projectiveBundleIsoProjectiveSpace`: **Tag 01OE**, the isomorphism
-  `ℙ(𝒪_X^{n+1}) ≅ ℙⁿ_X`.
+* `coordGradedHom`: the homomorphism `ℤ[T₀, …, Tₙ] ⟶ Γ(X, U)[T₀, …, Tₙ]` of graded rings.
+* `chartCoordHom`: the homomorphism from `ℤ[T₀, …, Tₙ]` to the graded ring of sections of
+  `Sym(𝒪_X^{n+1})` over `U` which carries `Tᵢ` to the `i`-th coordinate section.
+* `chartToProjectiveSpace`: the morphism from `Proj` of the ring of sections over `U` to `ℙⁿ_ℤ`
+  defined by the homogeneous coordinates.
+* `projectiveSpaceCocone`: the morphisms to `ℙⁿ_ℤ` over all affine opens of `X`, as a cocone.
+* `freeProjectiveBundle`: the projective bundle `ℙ(𝒪_X^{n+1}) = Proj_X(Sym(𝒪_X^{n+1}))`.
+* `projectiveBundleToProjectiveSpace`: the morphism `ℙ(𝒪_X^{n+1}) ⟶ ℙⁿ_X` over `X`.
+* `chartIsoProjPoly`: the isomorphism of `Proj` of the ring of sections of `Sym(𝒪_X^{n+1})` over `U`
+  with `Proj Γ(X, U)[T₀, …, Tₙ]`.
+* `chartCompare`: the morphism from `Proj` of the ring of sections over `U` to `ℙⁿ` over `Spec Γ(X,
+  U)`.
+* `chartBaseMap`: the morphism from `ℙⁿ` over `Spec Γ(X, U)` to `ℙⁿ_X`, for an affine open `U` of
+  `X`.
+* `projectiveBundleIsoProjectiveSpace`: the isomorphism `ℙ(𝒪_X^{n+1}) ≅ ℙⁿ_X`.
 
 ## Main results
 
-* `DCAG.SymGraded.res_comp_chartCoordHom`: **the homogeneous coordinates are natural in the
-  open.** This is the cocone condition.
-* `DCAG.SymGraded.irrelevant_le_map_chartCoordHom`: Mathlib's irrelevant-ideal hypothesis for
-  `AlgebraicGeometry.Proj.map` holds for the coordinate homomorphism, so the chart comparison is
-  defined on the whole chart.
-* `DCAG.SymGraded.projectiveBundleToProjectiveSpace_fst`: the comparison is a morphism **over
-  `X`**, by construction.
-* `DCAG.SymGraded.chart_comp_projectiveBundleToIntegralModel`: on each chart the comparison is
-  the chart comparison.
-* `DCAG.SymGraded.chartIsoProjPoly_hom_comp_coordinateProjMap`: **the `snd` leg of the chart
-  comparison.** Through `DCAG.SymGraded.chartIsoProjPoly`, the chart's morphism to the integral
-  model is the polynomial model's, that is the `snd` leg of
-  `DCAG.AlgebraicGeometry.ProjPolyChart.projCompare`.
-* `DCAG.SymGraded.chartIsoProjPoly_hom_comp_projToSpecCoeff`: **the `fst` leg of the chart
-  comparison.** Through the same isomorphism, the structure morphism of the polynomial model to
-  `Spec Γ(X, U)` is the chart's own projection to the affine open `U`. This is the leg that needs
-  the degree-zero half `DCAG.SymGraded.chartSectionsRingEquiv_C`.
-* `DCAG.SymGraded.isIso_projectiveBundleToProjectiveSpace`: **the comparison morphism is an
-  isomorphism.** Being an isomorphism is Zariski-local at the target, the inverse images of the
-  affine opens of `X` cover `ℙⁿ_X`, and over each of them the comparison is the chart comparison.
-* `DCAG.SymGraded.projectiveBundleIsoProjectiveSpace_hom_comp_fst`: the isomorphism is an
-  isomorphism **over `X`**, which is the rest of what Tag 01OE asserts.
-
-## Implementation notes
-
-**Naturality is proved on the variables only, and that is enough.** The source of the coordinate
-homomorphism is a polynomial ring over `ℤ` — strictly, over `ULift ℤ`, which the definition of
-`AlgebraicGeometry.projectiveSpaceAtUniverse` forces — and `ℤ` is initial among rings, so two
-ring homomorphisms out of it agree as soon as they agree on the variables
-(`DCAG.subsingleton_uliftIntRingHom`).  The degree-`0` half of
-`MvPolynomial.ringHom_ext` therefore needs no computation, and the whole content of naturality is
-`DCAG.SymGraded.resRingHom_chartSectionsRingEquiv_X`.
-
-**The universe of `DCAG.SymGraded.coordIndex` has to be written down.** `coordIndex n` is
-`ULift (Fin (n + 1))` with the lift level free, so in a statement that does not also mention
-`freeModule` the elaborator auto-binds a fresh universe for it and the result does not match the
-chart comparison. Every occurrence below is spelled `coordIndex.{u} n`.
-
-**The colimit is addressed through the gluing datum.**
-`DCAG.AlgebraicGeometry.RelativeProjGlue.chartFunctor 𝒜` and
-`(relativeGluingData 𝒜).functor` are equal by `rfl`, but `relativeGluingData` is a `def`, so
-`CategoryTheory.Limits.HasColimit` is found only for the second spelling; the cocone and its
-descent are stated with it.
+* `res_comp_chartCoordHom`: the homomorphisms `chartCoordHom` commute with restriction.
+* `irrelevant_le_map_chartCoordHom`: the irrelevant ideal of the ring of sections of
+  `Sym(𝒪_X^{n+1})` over `U` is generated by the image of that of `ℤ[T₀, …, Tₙ]`.
+* `projectiveBundleToProjectiveSpace_fst`: the morphism `ℙ(𝒪_X^{n+1}) ⟶ ℙⁿ_X` is a morphism over
+  `X`.
+* `chart_comp_projectiveBundleToIntegralModel`: the restriction of `projectiveBundleToIntegralModel`
+  to an affine open `U` is `chartToProjectiveSpace`.
+* `chartIsoProjPoly_hom_comp_coordinateProjMap`: the isomorphism `chartIsoProjPoly` is compatible
+  with the morphisms to `ℙⁿ_ℤ`.
+* `chartIsoProjPoly_hom_comp_projToSpecCoeff`: the isomorphism `chartIsoProjPoly` is an isomorphism
+  over `Spec Γ(X, U)`.
+* `isIso_projectiveBundleToProjectiveSpace`: the morphism `ℙ(𝒪_X^{n+1}) ⟶ ℙⁿ_X` is an isomorphism.
+* `projectiveBundleIsoProjectiveSpace_hom_comp_fst`: the isomorphism `ℙ(𝒪_X^{n+1}) ≅ ℙⁿ_X` is an
+  isomorphism over `X`.
 
 ## References
 
@@ -106,22 +61,6 @@ descent are stated with it.
 * [Stacks Project, Tag 01NF](https://stacks.math.columbia.edu/tag/01NF)
 * [Stacks Project, Tag 01NQ](https://stacks.math.columbia.edu/tag/01NQ)
 * [Stacks Project, Tag 01NP](https://stacks.math.columbia.edu/tag/01NP)
-
-## Implementation notes, continued
-
-**The affine case used is the comparison of the two models of projective space over a ring**,
-`DCAG.AlgebraicGeometry.ProjBaseChange.isIso_projCompare`, and not
-`DCAG.SymGraded.projectiveBundleIsoProjectiveSpaceOverRing`. That one is an isomorphism of
-bare schemes: it says nothing about either structure morphism, so it would leave the `fst` leg of
-the chart comparison — the degree-zero half — still owed.
-
-**Everything is forced into term mode where the two spellings of the structure-sheaf sections
-meet.** `DCAG.SymGraded.siteRing` is the `RingCat`-valued forgetful image of `Γ(X, U)`, and the
-two spellings are definitionally but not reducibly equal; in a statement mentioning both, `rw`
-cannot build a motive that is type-correct at `implicit` transparency. That defeats
-`CategoryTheory.Category.assoc` as readily as anything else, which is not obvious from the error.
-`Eq.trans` and `congrArg` build no motive and go through.
-
 -/
 
 @[expose] public noncomputable section
@@ -136,14 +75,13 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 universe v w u
 
-/-- **The universe copy of `ℤ` is initial among rings**, exactly as `ℤ` itself is: there is at
-most one ring homomorphism out of it. -/
+/-- There is at most one ring homomorphism from the copy of `ℤ` in a universe to a ring. -/
 instance DCAG.subsingleton_uliftIntRingHom {S : Type w} [Ring S] :
     Subsingleton (ULift.{v} ℤ →+* S) where
   allEq f g := by
     have h : f.comp (ULift.ringEquiv : ULift.{v} ℤ ≃+* ℤ).symm.toRingHom =
         g.comp (ULift.ringEquiv : ULift.{v} ℤ ≃+* ℤ).symm.toRingHom := Subsingleton.elim _ _
-    refine RingHom.ext fun r => ?_
+    refine RingHom.ext fun r ↦ ?_
     have h2 := DFunLike.congr_fun h ((ULift.ringEquiv : ULift.{v} ℤ ≃+* ℤ) r)
     rw [RingHom.comp_apply, RingHom.comp_apply] at h2
     rwa [show (ULift.ringEquiv : ULift.{v} ℤ ≃+* ℤ).symm.toRingHom
@@ -154,8 +92,7 @@ namespace DCAG.SymGraded
 
 variable {X : Scheme.{u}} (n : ℕ)
 
-/-- Coefficient change and reindexing in one step: the integral polynomial ring in the variables
-of projective `n`-space, into the polynomial ring on the chart coordinates over an open of `X`. -/
+/-- The homomorphism `ℤ[T₀, …, Tₙ] ⟶ Γ(X, U)[T₀, …, Tₙ]` of graded rings. -/
 def coordGradedHom (U : X.Opens) :
     MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ) →+*ᵍ
       MvPolynomial.homogeneousSubmodule (coordIndex.{u} n) ↥(siteRing X (op U)) where
@@ -164,8 +101,8 @@ def coordGradedHom (U : X.Opens) :
       (MvPolynomial.map (integralCoeffHom ↥(siteRing X (op U))))
   map_mem hx := MvPolynomial.IsHomogeneous.rename_isHomogeneous (hx.map _)
 
-/-- `DCAG.SymGraded.coordGradedHom` maps the coefficients of a polynomial into the sections and
-renames each variable `i` to `ULift.up i`. -/
+/-- The homomorphism `coordGradedHom` maps the coefficients to `Γ(X, U)` and renames the variables.
+-/
 @[simp] theorem coordGradedHom_apply (U : X.Opens)
     (F : MvPolynomial (Fin (n + 1)) (ULift.{u} ℤ)) :
     coordGradedHom n U F =
@@ -173,41 +110,32 @@ renames each variable `i` to `ULift.up i`. -/
         (MvPolynomial.map (integralCoeffHom ↥(siteRing X (op U))) F) :=
   rfl
 
-/-- `DCAG.SymGraded.coordGradedHom` sends the variable `Tᵢ` to the chart coordinate
-`ULift.up i`. -/
+/-- The homomorphism `coordGradedHom` carries `Tᵢ` to `Tᵢ`. -/
 @[simp] theorem coordGradedHom_X (U : X.Opens) (i : Fin (n + 1)) :
     coordGradedHom n U (MvPolynomial.X i) =
       MvPolynomial.X (ULift.up i : coordIndex.{u} n) := by
   rw [coordGradedHom_apply, MvPolynomial.map_X, MvPolynomial.rename_X]
 
-/-- **The homogeneous coordinates of projective space, as sections of `Sym(𝒪_X^{n+1})` over an
-open.** The integral polynomial ring in the variables of projective `n`-space maps to the graded
-ring of homogeneous sections of `Sym(𝒪_X^{n+1})` over `U`, sending `Tᵢ` to the `i`-th coordinate
-section. -/
+/-- The homomorphism from `ℤ[T₀, …, Tₙ]` to the graded ring of sections of `Sym(𝒪_X^{n+1})` over `U`
+which carries `Tᵢ` to the `i`-th coordinate section. -/
 def chartCoordHom (U : X.Opens) :
     MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ) →+*ᵍ
       (freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).grading U :=
   (chartGradedHom n U).comp (coordGradedHom n U)
 
-/-- `DCAG.SymGraded.chartCoordHom` is `DCAG.SymGraded.coordGradedHom` followed by the
-identification `DCAG.SymGraded.chartSectionsRingEquiv` of the polynomial ring on the chart
-coordinates with the homogeneous sections over `U`. -/
+/-- The homomorphism `chartCoordHom` is `coordGradedHom` followed by the isomorphism
+`chartSectionsRingEquiv`. -/
 theorem chartCoordHom_apply (U : X.Opens) (F : MvPolynomial (Fin (n + 1)) (ULift.{u} ℤ)) :
     chartCoordHom n U F = chartSectionsRingEquiv n U (coordGradedHom n U F) :=
   rfl
 
-/-- **The homogeneous coordinates are natural in the open.** This is the cocone condition the
-comparison with projective space rests on.
-
-A homomorphism out of the integral polynomial ring is pinned by its values on the variables,
-since `ℤ` is initial among rings; on the variables the statement is
-`DCAG.SymGraded.resRingHom_chartSectionsRingEquiv_X`. -/
+/-- The homomorphisms `chartCoordHom` commute with restriction. -/
 theorem res_comp_chartCoordHom {U V : X.Opens} (h : U ≤ V) :
     ((freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).res h).comp (chartCoordHom n V) =
       chartCoordHom n U := by
   have key : (((freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).res h).toRingHom.comp
       (chartCoordHom n V).toRingHom) = (chartCoordHom n U).toRingHom := by
-    refine MvPolynomial.ringHom_ext (fun r => ?_) (fun i => ?_)
+    refine MvPolynomial.ringHom_ext (fun r ↦ ?_) (fun i ↦ ?_)
     · exact DFunLike.congr_fun
         (Subsingleton.elim
           ((((freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).res h).toRingHom.comp
@@ -219,13 +147,12 @@ theorem res_comp_chartCoordHom {U V : X.Opens} (h : U ≤ V) :
         chartSectionsRingEquiv n U (coordGradedHom n U (MvPolynomial.X i))
       rw [coordGradedHom_X, coordGradedHom_X]
       exact resRingHom_chartSectionsRingEquiv_X n h (ULift.up i)
-  exact GradedRingHom.ext fun F => DFunLike.congr_fun key F
+  exact GradedRingHom.ext fun F ↦ DFunLike.congr_fun key F
 
-/-! ### Mathlib's hypothesis for `AlgebraicGeometry.Proj.map` -/
+/-! ### The irrelevant ideals -/
 
-/-- Coefficient change and reindexing satisfies the irrelevant-ideal hypothesis of
-`AlgebraicGeometry.Proj.map`: the image of the irrelevant ideal contains every variable, and a
-homogeneous polynomial of positive degree lies in the ideal the variables generate. -/
+/-- The irrelevant ideal of `Γ(X, U)[T₀, …, Tₙ]` is generated by the image of that of `ℤ[T₀, …,
+Tₙ]`. -/
 theorem irrelevant_le_map_coordGradedHom (U : X.Opens) :
     HomogeneousIdeal.irrelevant
         (MvPolynomial.homogeneousSubmodule (coordIndex.{u} n) ↥(siteRing X (op U))) ≤
@@ -235,15 +162,15 @@ theorem irrelevant_le_map_coordGradedHom (U : X.Opens) :
   refine DCAG.AlgebraicGeometry.ProjShared.irrelevant_le_map_of_mem_span
     (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ))
     (MvPolynomial.homogeneousSubmodule (coordIndex.{u} n) ↥(siteRing X (op U)))
-    (coordGradedHom n U) (fun d hd g hg => ?_)
+    (coordGradedHom n U) (fun d hd g hg ↦ ?_)
   refine Ideal.span_mono ?_ (mem_span_X_of_mem_homogeneousSubmodule hd hg)
   rintro _ ⟨j, rfl⟩
   exact ⟨MvPolynomial.X j.down, Set.mem_biUnion (Set.mem_Ioi.mpr Nat.zero_lt_one)
     ((MvPolynomial.mem_homogeneousSubmodule _ _).2 (MvPolynomial.isHomogeneous_X _ _)),
     by rw [coordGradedHom_X]⟩
 
-/-- The coordinate homomorphism satisfies the irrelevant-ideal hypothesis of
-`AlgebraicGeometry.Proj.map`. The chart comparison contributes nothing, being invertible. -/
+/-- The irrelevant ideal of the ring of sections of `Sym(𝒪_X^{n+1})` over `U` is generated by the
+image of that of `ℤ[T₀, …, Tₙ]`. -/
 theorem irrelevant_le_map_chartCoordHom (U : X.Opens) :
     HomogeneousIdeal.irrelevant
         ((freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).grading U) ≤
@@ -253,19 +180,16 @@ theorem irrelevant_le_map_chartCoordHom (U : X.Opens) :
   HomogeneousIdeal.irrelevant_le_map_comp (irrelevant_le_map_coordGradedHom n U)
     (DCAG.GradedRegrading.irrelevant_le_map_of_comp_eq_id (chartGradedHom_comp_inv n U))
 
-/-! ### The comparison morphism -/
+/-! ### The morphism to projective space -/
 
-/-- **The comparison of a chart of the projective bundle of `𝒪_X^{n+1}` with the integral model
-of projective `n`-space**, induced by the homogeneous coordinates. -/
+/-- The morphism from `Proj` of the ring of sections over `U` to `ℙⁿ_ℤ` defined by the homogeneous
+coordinates. -/
 def chartToProjectiveSpace (U : X.Opens) :
     AlgebraicGeometry.Proj ((freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).grading U) ⟶
       AlgebraicGeometry.projectiveSpaceAtUniverse.{u} n :=
   Proj.map (chartCoordHom n U) (irrelevant_le_map_chartCoordHom n U)
 
-/-- **The chart comparisons are compatible with the transition morphisms.** This is the cocone
-condition: the transition morphism is `AlgebraicGeometry.Proj.map` of the restriction map
-(`DCAG.AlgebraicGeometry.RelativeProj.GradedAlgebra.transition_eq_map`), so the statement is
-naturality of the homogeneous coordinates in the open. -/
+/-- The morphisms to `ℙⁿ_ℤ` are compatible for affine opens `U ⊆ V`. -/
 theorem transition_comp_chartToProjectiveSpace {U V : X.AffineZariskiSite} (φ : U ⟶ V) :
     (DCAG.AlgebraicGeometry.RelativeProjGlue.relativeGluingData
         (freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).toGradedAlgebra).functor.map φ ≫
@@ -287,24 +211,23 @@ theorem transition_comp_chartToProjectiveSpace {U V : X.AffineZariskiSite} (φ :
   exact Proj.map_congr
     (res_comp_chartCoordHom n (Scheme.AffineZariskiSite.toOpens_mono φ.le)) _ _
 
-/-- **The charts, compared with projective space, form a cocone on the chart functor.** -/
+/-- The morphisms to `ℙⁿ_ℤ` over all affine opens of `X`, as a cocone. -/
 def projectiveSpaceCocone :
     Cocone (DCAG.AlgebraicGeometry.RelativeProjGlue.relativeGluingData
       (freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).toGradedAlgebra).functor where
   pt := AlgebraicGeometry.projectiveSpaceAtUniverse.{u} n
   ι :=
-    { app := fun U => chartToProjectiveSpace n U.toOpens
-      naturality := fun {_U _V} φ =>
+    { app := fun U ↦ chartToProjectiveSpace n U.toOpens
+      naturality := fun {_U _V} φ ↦
         (transition_comp_chartToProjectiveSpace n φ).trans (Category.comp_id _).symm }
 
-/-- **The projective bundle `P(𝒪_X^{n+1}) = Proj_X(Sym(𝒪_X^{n+1}))`**, with its projection to
-`X` and its affine charts. -/
+/-- The projective bundle `ℙ(𝒪_X^{n+1}) = Proj_X(Sym(𝒪_X^{n+1}))`. -/
 abbrev freeProjectiveBundle :
     DCAG.AlgebraicGeometry.RelativeProj.RelativeProjData
       (freeSymGradedAlgebra (X := X) (coordIndex.{u} n)) :=
   DCAG.AlgebraicGeometry.RelativeProj.relativeProj _
 
-/-- **The descent of the chart comparisons to the projective bundle.** -/
+/-- The morphism `ℙ(𝒪_X^{n+1}) ⟶ ℙⁿ_ℤ`. -/
 def projectiveBundleToIntegralModel :
     (freeProjectiveBundle (X := X) n).scheme ⟶
       AlgebraicGeometry.projectiveSpaceAtUniverse.{u} n :=
@@ -312,42 +235,38 @@ def projectiveBundleToIntegralModel :
     (freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).toGradedAlgebra).functor
     (projectiveSpaceCocone n)
 
-/-- The chart of the projective bundle over an affine open `U`, followed by
-`DCAG.SymGraded.projectiveBundleToIntegralModel`, is the chart comparison
-`DCAG.SymGraded.chartToProjectiveSpace`. -/
+/-- The restriction of `projectiveBundleToIntegralModel` to an affine open `U` is
+`chartToProjectiveSpace`. -/
 @[simp] theorem chart_comp_projectiveBundleToIntegralModel (U : X.Opens) (hU : IsAffineOpen U) :
     (freeProjectiveBundle (X := X) n).chart U hU ≫ projectiveBundleToIntegralModel n =
       chartToProjectiveSpace n U := by
   rw [projectiveBundleToIntegralModel]
   exact colimit.ι_desc (projectiveSpaceCocone n) ⟨U, hU⟩
 
-/-- **The comparison morphism `P(𝒪_X^{n+1}) ⟶ ℙⁿ_X`, over `X`.** The relative homogeneous
-spectrum is a colimit of its charts, so the cocone of chart comparisons descends; the two
-projections of `ℙⁿ_X = X ×_{Spec ℤ} ℙⁿ_ℤ` are the structure morphism of the bundle and that
-descent, and the pullback square commutes because both composites land in the terminal
-scheme. -/
+/-- The morphism `ℙ(𝒪_X^{n+1}) ⟶ ℙⁿ_X` over `X`. -/
 def projectiveBundleToProjectiveSpace :
     (freeProjectiveBundle (X := X) n).scheme ⟶
       AlgebraicGeometry.projectiveSpaceOver.{u} n X :=
   pullback.lift (freeProjectiveBundle (X := X) n).toBase
     (projectiveBundleToIntegralModel n) (terminal.hom_ext _ _)
 
-/-- **The comparison morphism is a morphism over `X`.** -/
+/-- The morphism `ℙ(𝒪_X^{n+1}) ⟶ ℙⁿ_X` is a morphism over `X`. -/
 @[simp] theorem projectiveBundleToProjectiveSpace_fst :
     projectiveBundleToProjectiveSpace (X := X) n ≫ pullback.fst _ _ =
       (freeProjectiveBundle (X := X) n).toBase :=
   pullback.lift_fst _ _ _
 
-/-- The comparison morphism is compatible with the projections to the integral model. -/
+/-- The morphism `ℙ(𝒪_X^{n+1}) ⟶ ℙⁿ_X` followed by the projection to `ℙⁿ_ℤ` is
+`projectiveBundleToIntegralModel`. -/
 @[simp] theorem projectiveBundleToProjectiveSpace_snd :
     projectiveBundleToProjectiveSpace (X := X) n ≫ pullback.snd _ _ =
       projectiveBundleToIntegralModel n :=
   pullback.lift_snd _ _ _
 
-/-! ### The chart, compared with the polynomial model -/
+/-! ### The projective bundle over an affine open -/
 
-/-- The chart comparison satisfies the irrelevant-ideal hypothesis of
-`AlgebraicGeometry.Proj.map`, being invertible. -/
+/-- The irrelevant ideal of the ring of sections over `U` is generated by the image of that of the
+polynomial ring. -/
 theorem irrelevant_le_map_chartGradedHom (U : X.Opens) :
     HomogeneousIdeal.irrelevant ((freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).grading U) ≤
       (HomogeneousIdeal.irrelevant
@@ -355,12 +274,8 @@ theorem irrelevant_le_map_chartGradedHom (U : X.Opens) :
           (chartGradedHom n U) :=
   DCAG.GradedRegrading.irrelevant_le_map_of_comp_eq_id (chartGradedHom_comp_inv n U)
 
-/-- **A chart of the projective bundle of `𝒪_X^{n+1}` is the polynomial model of projective
-`n`-space over the sections of the structure sheaf.** Two steps: the graded ring of homogeneous
-sections over `U` is a polynomial ring (`DCAG.SymGraded.chartGradedHom`, invertible, so
-`AlgebraicGeometry.Proj.isIso_map` applies), and its variables, which are indexed in the module
-universe, are reindexed by `Fin (n + 1)`
-(`DCAG.AlgebraicGeometry.ProjPoly.projIsoULiftIndex`). -/
+/-- The isomorphism of `Proj` of the ring of sections of `Sym(𝒪_X^{n+1})` over `U` with `Proj Γ(X,
+U)[T₀, …, Tₙ]`. -/
 def chartIsoProjPoly (U : X.Opens) :
     AlgebraicGeometry.Proj ((freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).grading U) ≅
       AlgebraicGeometry.Proj (polyGrading ↥(siteRing X (op U)) n) :=
@@ -371,52 +286,37 @@ def chartIsoProjPoly (U : X.Opens) :
   asIso (Proj.map (chartGradedHom n U) (irrelevant_le_map_chartGradedHom n U)) ≪≫
     DCAG.AlgebraicGeometry.ProjPoly.projIsoULiftIndex ↥(siteRing X (op U)) n
 
-/-- The forward map of `DCAG.SymGraded.chartIsoProjPoly` is the map on `Proj` induced by
-`DCAG.SymGraded.chartGradedHom`, followed by the reindexing of the variables by `Fin (n + 1)`. -/
+/-- The isomorphism `chartIsoProjPoly` is induced by `chartGradedHom` and the renaming of the
+variables. -/
 @[simp] theorem chartIsoProjPoly_hom (U : X.Opens) :
     (chartIsoProjPoly n U).hom =
       Proj.map (chartGradedHom n U) (irrelevant_le_map_chartGradedHom n U) ≫
         (DCAG.AlgebraicGeometry.ProjPoly.projIsoULiftIndex ↥(siteRing X (op U)) n).hom :=
   rfl
 
-/-- **Reindexing undoes the coordinate homomorphism's reindexing.** Composing the canonical
-coefficient homomorphism with the renaming that lifts `Fin (n + 1)` into the module universe is
-the coordinate homomorphism of this file. -/
+/-- The homomorphism `ℤ[T₀, …, Tₙ] ⟶ Γ(X, U)[T₀, …, Tₙ]` followed by the renaming of the variables
+is `coordGradedHom`. -/
 theorem renameGradedHom_symm_comp_integralGradedHom (U : X.Opens) :
     (DCAG.AlgebraicGeometry.ProjPoly.renameGradedHom ↥(siteRing X (op U))
           ((Equiv.ulift.{u, 0}).symm : Fin (n + 1) → ULift.{u} (Fin (n + 1)))).comp
         (integralGradedHom ↥(siteRing X (op U)) n) =
       coordGradedHom n U :=
-  GradedRingHom.ext fun F => by
+  GradedRingHom.ext fun F ↦ by
     change MvPolynomial.rename _ (MvPolynomial.map _ F) = _
-    rw [coordGradedHom_apply]
-    rfl
+    exact (coordGradedHom_apply n U F).symm
 
-/-- **The `snd` leg of the chart comparison.** Through
-`DCAG.SymGraded.chartIsoProjPoly`, the chart's comparison with the integral model of projective
-`n`-space is the one of the polynomial model, that is the `snd` leg of
-`DCAG.AlgebraicGeometry.ProjPolyChart.projCompare`.
-
-Everything here is `AlgebraicGeometry.Proj.map` of a graded ring homomorphism — the polynomial
-model's morphism to the integral model is
-(`DCAG.AlgebraicGeometry.ProjBaseChange.coordinateProjMap_eq_projMap`) — so the statement is the
-single graded-hom identity `DCAG.SymGraded.renameGradedHom_symm_comp_integralGradedHom` moved
-through `AlgebraicGeometry.Proj.map_comp`.
-
-The proof is in term mode on purpose. Every spelling of the structure-sheaf sections reaches this
-statement at once, and `rw` — `Category.assoc` included — fails to build a motive that is
-type-correct at `implicit` transparency; `Eq.trans` and `congrArg` do not form motives at all. -/
+/-- The isomorphism `chartIsoProjPoly` is compatible with the morphisms to `ℙⁿ_ℤ`. -/
 theorem chartIsoProjPoly_hom_comp_coordinateProjMap (U : X.Opens) :
     (chartIsoProjPoly n U).hom ≫
         coordinateProjMap ↥(siteRing X (op U)) n (integralGradedHom ↥(siteRing X (op U)) n)
           (mapDomain_integralGradedHom_eq_top ↥(siteRing X (op U)) n) =
       chartToProjectiveSpace n U :=
-  ((congrArg (fun φ => (chartIsoProjPoly n U).hom ≫ φ)
+  ((congrArg (fun φ ↦ (chartIsoProjPoly n U).hom ≫ φ)
         (DCAG.AlgebraicGeometry.ProjBaseChange.coordinateProjMap_eq_projMap
           ↥(siteRing X (op U)) n)).trans
       (Category.assoc _ _ _)).trans
     (((congrArg
-          (fun φ => Proj.map (chartGradedHom n U) (irrelevant_le_map_chartGradedHom n U) ≫ φ)
+          (fun φ ↦ Proj.map (chartGradedHom n U) (irrelevant_le_map_chartGradedHom n U) ≫ φ)
           ((Proj.map_comp (integralGradedHom ↥(siteRing X (op U)) n)
               (DCAG.AlgebraicGeometry.ProjPoly.renameGradedHom ↥(siteRing X (op U))
                 ((Equiv.ulift.{u, 0}).symm : Fin (n + 1) → ULift.{u} (Fin (n + 1))))
@@ -430,16 +330,10 @@ theorem chartIsoProjPoly_hom_comp_coordinateProjMap (U : X.Opens) :
           (irrelevant_le_map_chartGradedHom n U)).symm).trans
       (Proj.map_congr rfl _ (irrelevant_le_map_chartCoordHom n U)))
 
-/-! ### The `fst` leg of the chart comparison: the structure morphism -/
+/-! ### The structure morphism -/
 
-/-- **The degree-`0` part of the chart comparison, read on elements.** The composite of the
-coefficient map of the polynomial model with the two degree-zero components of
-`DCAG.SymGraded.chartIsoProjPoly` carries `r` to
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.strHom` of `r`.
-
-This is `DCAG.SymGraded.chartSectionsRingEquiv_C` with the degree bookkeeping done: the
-degree-`0` projection of a constant is that constant, and renaming the variables of a constant
-does nothing. -/
+/-- The homomorphism of graded rings under `chartIsoProjPoly` carries a constant `r` to its image
+under the structure homomorphism of the ring of sections. -/
 theorem coe_gradedZeroRingHom_C (U : X.Opens) (r : ↥(siteRing X (op U))) :
     ((chartGradedHom n U).gradedZeroRingHom
         ((renameGradedHom ↥(siteRing X (op U))
@@ -462,10 +356,8 @@ theorem coe_gradedZeroRingHom_C (U : X.Opens) (r : ↥(siteRing X (op U))) :
           MvPolynomial (Fin (n + 1)) ↥(siteRing X (op U)))) = _
   rw [hz, MvPolynomial.rename_C, chartSectionsRingEquiv_C]
 
-/-- **The chart comparison is an isomorphism of `Γ(X, U)`-algebras**, at the level of the
-degree-zero structure maps: the coefficient map of the polynomial model, pushed through
-`DCAG.SymGraded.chartIsoProjPoly`, is
-`DCAG.AlgebraicGeometry.RelativeProj.GradedAlgebra.strZero`. -/
+/-- The homomorphism `Γ(X, U) ⟶ Γ(X, U)[T₀, …, Tₙ]₀` followed by the degree-zero part of the
+isomorphism with the ring of sections is the structure homomorphism. -/
 theorem strZero_eq_comp (U : X.Opens) (hU : IsAffineOpen U) :
     CommRingCat.ofHom ((GradedRing.projZeroRingHom' (polyGrading ↥(siteRing X (op U)) n)).comp
         (algebraMap ↥(siteRing X (op U))
@@ -475,7 +367,7 @@ theorem strZero_eq_comp (U : X.Opens) (hU : IsAffineOpen U) :
           Fin (n + 1) → ULift.{u} (Fin (n + 1)))).gradedZeroRingHom ≫
       CommRingCat.ofHom (chartGradedHom n U).gradedZeroRingHom =
       (freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).toGradedAlgebra.strZero ⟨U, hU⟩ :=
-  CommRingCat.hom_ext (RingHom.ext fun r => Subtype.ext (by
+  CommRingCat.hom_ext (RingHom.ext fun r ↦ Subtype.ext (by
     change ((chartGradedHom n U).gradedZeroRingHom
       ((renameGradedHom ↥(siteRing X (op U))
           ((Equiv.ulift.{u, 0}).symm :
@@ -488,14 +380,7 @@ theorem strZero_eq_comp (U : X.Opens) (hU : IsAffineOpen U) :
     exact (DCAG.AlgebraicGeometry.RelativeProj.GradedAlgebra.coe_strZero_apply
       (freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).toGradedAlgebra ⟨U, hU⟩ r).symm))
 
-/-- **The `fst` leg of the chart comparison.** Through `DCAG.SymGraded.chartIsoProjPoly`, the
-structure morphism of the polynomial model to `Spec Γ(X, U)` is the chart's own projection to the
-affine open `U`.
-
-This is the leg that needs the degree-zero half of the chart comparison, and it is the reason the
-affine isomorphism `DCAG.SymGraded.projectiveBundleIsoProjectiveSpaceOverRing` cannot be
-used in its place: that one is an isomorphism of bare schemes and says nothing about the two
-structure morphisms. -/
+/-- The isomorphism `chartIsoProjPoly` is an isomorphism over `Spec Γ(X, U)`. -/
 theorem chartIsoProjPoly_hom_comp_projToSpecCoeff (U : X.Opens) (hU : IsAffineOpen U) :
     (chartIsoProjPoly n U).hom ≫ projToSpecCoeff ↥(siteRing X (op U)) n =
       DCAG.AlgebraicGeometry.RelativeProj.projInclusionToOpen
@@ -509,13 +394,12 @@ theorem chartIsoProjPoly_hom_comp_projToSpecCoeff (U : X.Opens) (hU : IsAffineOp
   rw [hRHS]
   simp only [chartIsoProjPoly_hom, projIsoULiftIndex_hom, projToSpecCoeff, Category.assoc,
     Proj.map_toSpecZero_assoc, ← Spec.map_comp]
-  exact congrArg (fun φ => Proj.toSpecZero _ ≫ Spec.map φ) (strZero_eq_comp n U hU)
+  exact congrArg (fun φ ↦ Proj.toSpecZero _ ≫ Spec.map φ) (strZero_eq_comp n U hU)
 
-/-! ### The comparison is an isomorphism, chart by chart -/
+/-! ### The isomorphism over the affine opens -/
 
-/-- **The chart of the bundle over an affine open `U` is the inverse image of `Spec Γ(X, U)`.**
-This is the cartesian square of the chart with the affine identification pasted onto its bottom
-edge. -/
+/-- `Proj` of the ring of sections over an affine open `U` is the inverse image of `Spec Γ(X, U)` in
+the projective bundle. -/
 theorem isPullback_chart_isoSpec (U : X.Opens) (hU : IsAffineOpen U) :
     IsPullback ((freeProjectiveBundle (X := X) n).chart U hU)
       (DCAG.AlgebraicGeometry.RelativeProj.projInclusionToOpen
@@ -526,57 +410,46 @@ theorem isPullback_chart_isoSpec (U : X.Opens) (hU : IsAffineOpen U) :
   have h := ((freeProjectiveBundle (X := X) n).chart_isPullback U hU).paste_vert hiso.flip
   rwa [Category.comp_id] at h
 
-/-- **The comparison on a chart**: the chart of the bundle over an affine open `U`, compared with
-projective `n`-space over `Spec Γ(X, U)`. It is the chart's identification with the polynomial
-model followed by `DCAG.AlgebraicGeometry.ProjPolyChart.projCompare`. -/
+/-- The morphism from `Proj` of the ring of sections over `U` to `ℙⁿ` over `Spec Γ(X, U)`. -/
 def chartCompare (U : X.Opens) :
     AlgebraicGeometry.Proj ((freeSymGradedAlgebra (X := X) (coordIndex.{u} n)).grading U) ⟶
       AlgebraicGeometry.projectiveSpaceOver.{u} n (Spec Γ(X, U)) :=
   (chartIsoProjPoly n U).hom ≫ projCompare ↥(siteRing X (op U)) n
 
-/-- **The comparison on a chart is an isomorphism.** This is the affine case of Tag 01OE, and it
-is `DCAG.AlgebraicGeometry.ProjBaseChange.isIso_projCompare` — the comparison of the polynomial
-and base-change models of projective space over a ring — not the affine isomorphism
-`DCAG.SymGraded.projectiveBundleIsoProjectiveSpaceOverRing`, which is an isomorphism of bare
-schemes and carries no information about the structure morphisms. -/
+/-- The morphism `chartCompare` is an isomorphism. -/
 instance isIso_chartCompare (U : X.Opens) : IsIso (chartCompare n U) :=
   inferInstanceAs
     (IsIso ((chartIsoProjPoly n U).hom ≫ projCompare ↥(siteRing X (op U)) n))
 
-/-- The chart comparison, through the structure morphism to `Spec Γ(X, U)`. This is the `fst`
-leg. -/
+/-- The morphism `chartCompare` is a morphism over `Spec Γ(X, U)`. -/
 theorem chartCompare_comp_fst (U : X.Opens) (hU : IsAffineOpen U) :
     chartCompare n U ≫ pullback.fst (terminal.from (Spec Γ(X, U)))
         (terminal.from (AlgebraicGeometry.projectiveSpaceAtUniverse.{u} n)) =
       DCAG.AlgebraicGeometry.RelativeProj.projInclusionToOpen
         (freeSymGradedAlgebra (X := X) (coordIndex.{u} n)) U hU ≫ hU.isoSpec.hom :=
   ((Category.assoc _ _ _).trans
-      (congrArg (fun φ => (chartIsoProjPoly n U).hom ≫ φ)
+      (congrArg (fun φ ↦ (chartIsoProjPoly n U).hom ≫ φ)
         (projCompare_fst ↥(siteRing X (op U)) n))).trans
     (chartIsoProjPoly_hom_comp_projToSpecCoeff n U hU)
 
-/-- The chart comparison, through the projection to the integral model. This is the `snd` leg. -/
+/-- The morphism `chartCompare` is compatible with the morphisms to `ℙⁿ_ℤ`. -/
 theorem chartCompare_comp_snd (U : X.Opens) :
     chartCompare n U ≫ pullback.snd (terminal.from (Spec Γ(X, U)))
         (terminal.from (AlgebraicGeometry.projectiveSpaceAtUniverse.{u} n)) =
       chartToProjectiveSpace n U :=
   ((Category.assoc _ _ _).trans
-      (congrArg (fun φ => (chartIsoProjPoly n U).hom ≫ φ)
+      (congrArg (fun φ ↦ (chartIsoProjPoly n U).hom ≫ φ)
         (projCompare_snd ↥(siteRing X (op U)) n))).trans
     (chartIsoProjPoly_hom_comp_coordinateProjMap n U)
 
-/-- **Projective `n`-space over `Spec Γ(X, U)` as an open subscheme of `ℙⁿ_X`**, for `U` an
-affine open of `X`: projective space is a product over the terminal scheme, so it is stable under
-base change in its first factor
-(`DCAG.CategoryTheory.TerminalPullback.isPullback_baseMap`). -/
+/-- The morphism from `ℙⁿ` over `Spec Γ(X, U)` to `ℙⁿ_X`, for an affine open `U` of `X`. -/
 abbrev chartBaseMap (U : X.Opens) (hU : IsAffineOpen U) :
     AlgebraicGeometry.projectiveSpaceOver.{u} n (Spec Γ(X, U)) ⟶
       AlgebraicGeometry.projectiveSpaceOver.{u} n X :=
   DCAG.CategoryTheory.TerminalPullback.baseMap
     (AlgebraicGeometry.projectiveSpaceAtUniverse.{u} n) (hU.isoSpec.inv ≫ U.ι)
 
-/-- `ℙⁿ_{Spec Γ(X, U)} ⟶ ℙⁿ_X` is the base change of `Spec Γ(X, U) ≅ U ⟶ X` along the
-projections to the base. -/
+/-- `ℙⁿ` over `Spec Γ(X, U)` is the pullback of `ℙⁿ_X` along `Spec Γ(X, U) ⟶ X`. -/
 private theorem isPullback_chartBaseMap (U : X.Opens) (hU : IsAffineOpen U) :
     IsPullback (chartBaseMap n U hU)
       (pullback.fst (terminal.from (Spec Γ(X, U)))
@@ -586,10 +459,7 @@ private theorem isPullback_chartBaseMap (U : X.Opens) (hU : IsAffineOpen U) :
       (hU.isoSpec.inv ≫ U.ι) :=
   DCAG.CategoryTheory.TerminalPullback.isPullback_baseMap _ _
 
-/-- **The comparison restricted to a chart is the chart comparison.** Both sides are morphisms
-into the pullback `ℙⁿ_X = X ×_{Spec ℤ} ℙⁿ_ℤ`, so the statement is its two legs: the `fst` leg is
-`DCAG.SymGraded.chartCompare_comp_fst`, which rests on the degree-zero half of the chart
-comparison, and the `snd` leg is `DCAG.SymGraded.chartCompare_comp_snd`. -/
+/-- The restriction of `ℙ(𝒪_X^{n+1}) ⟶ ℙⁿ_X` to an affine open `U` is `chartCompare`. -/
 theorem chart_comp_comparison (U : X.Opens) (hU : IsAffineOpen U) :
     (freeProjectiveBundle (X := X) n).chart U hU ≫ projectiveBundleToProjectiveSpace n =
       chartCompare n U ≫ chartBaseMap n U hU := by
@@ -598,16 +468,15 @@ theorem chart_comp_comparison (U : X.Opens) (hU : IsAffineOpen U) :
       DCAG.CategoryTheory.TerminalPullback.baseMap_comp_fst, ← Category.assoc,
       chartCompare_comp_fst n U hU]
     exact (((freeProjectiveBundle (X := X) n).chart_isPullback U hU).w).trans
-      ((congrArg (fun φ => DCAG.AlgebraicGeometry.RelativeProj.projInclusionToOpen
+      ((congrArg (fun φ ↦ DCAG.AlgebraicGeometry.RelativeProj.projInclusionToOpen
             (freeSymGradedAlgebra (X := X) (coordIndex.{u} n)) U hU ≫ φ)
           (Iso.hom_inv_id_assoc hU.isoSpec U.ι)).symm.trans (Category.assoc _ _ _).symm)
   · rw [Category.assoc, projectiveBundleToProjectiveSpace_snd,
       chart_comp_projectiveBundleToIntegralModel, Category.assoc,
       DCAG.CategoryTheory.TerminalPullback.baseMap_comp_snd, chartCompare_comp_snd]
 
-/-- **The chart is the inverse image of its piece of `ℙⁿ_X`.** The outer rectangle is
-`DCAG.SymGraded.isPullback_chart_isoSpec` and the bottom square is the base change of
-projective space, so the top square is cartesian. -/
+/-- `Proj` of the ring of sections over an affine open `U` is the inverse image of `ℙⁿ` over `Spec
+Γ(X, U)`. -/
 theorem isPullback_chart_comparison (U : X.Opens) (hU : IsAffineOpen U) :
     IsPullback ((freeProjectiveBundle (X := X) n).chart U hU) (chartCompare n U)
       (projectiveBundleToProjectiveSpace n) (chartBaseMap n U hU) := by
@@ -616,8 +485,8 @@ theorem isPullback_chart_comparison (U : X.Opens) (hU : IsAffineOpen U) :
   rw [chartCompare_comp_fst n U hU, projectiveBundleToProjectiveSpace_fst]
   exact isPullback_chart_isoSpec n U hU
 
-/-- For `U` an affine open of `X`, the morphism `ℙⁿ_{Spec Γ(X, U)} ⟶ ℙⁿ_X` is an open immersion,
-being the base change of the open immersion `Spec Γ(X, U) ≅ U ⟶ X`. -/
+/-- For an affine open `U` of `X`, the morphism from `ℙⁿ` over `Spec Γ(X, U)` to `ℙⁿ_X` is an open
+immersion. -/
 instance isOpenImmersion_chartBaseMap (U : X.Opens) (hU : IsAffineOpen U) :
     IsOpenImmersion (chartBaseMap n U hU) := by
   have hoi : IsOpenImmersion (hU.isoSpec.inv ≫ U.ι) := inferInstance
@@ -626,7 +495,7 @@ instance isOpenImmersion_chartBaseMap (U : X.Opens) (hU : IsAffineOpen U) :
       (AlgebraicGeometry.projectiveSpaceAtUniverse.{u} n)
       (hU.isoSpec.inv ≫ U.ι)).flip hoi
 
-/-- **`ℙⁿ` over an affine open of `X` is the inverse image of that open.** -/
+/-- The image of `ℙⁿ` over `Spec Γ(X, U)` in `ℙⁿ_X` is the inverse image of `U`. -/
 theorem opensRange_chartBaseMap (U : X.Opens) (hU : IsAffineOpen U) :
     (chartBaseMap n U hU).opensRange =
       pullback.fst (terminal.from X)
@@ -635,42 +504,31 @@ theorem opensRange_chartBaseMap (U : X.Opens) (hU : IsAffineOpen U) :
     (isPullback_chartBaseMap n U hU).flip).trans ?_
   rw [Scheme.Hom.opensRange_comp_of_isIso, Scheme.Opens.opensRange_ι]
 
-/-- **The comparison morphism is an isomorphism.** Being an isomorphism is Zariski-local at the
-target; the inverse images of the affine opens of `X` cover `ℙⁿ_X`, each is `ℙⁿ` over that affine
-open, and over each the comparison is the chart comparison, which is an isomorphism. -/
+/-- The morphism `ℙ(𝒪_X^{n+1}) ⟶ ℙⁿ_X` is an isomorphism. -/
 instance isIso_projectiveBundleToProjectiveSpace :
     IsIso (projectiveBundleToProjectiveSpace (X := X) n) := by
   refine DCAG.AlgebraicGeometry.ProjBaseChange.isIso_of_isPullback_cover
     (projectiveBundleToProjectiveSpace n)
-    (fun U : X.affineOpens => pullback.fst (terminal.from X)
+    (fun U : X.affineOpens ↦ pullback.fst (terminal.from X)
       (terminal.from (AlgebraicGeometry.projectiveSpaceAtUniverse.{u} n)) ⁻¹ᵁ (U.1 : X.Opens))
-    ?_ _ (fun U => chartBaseMap n U.1 U.2)
-    (fun U => isOpenImmersion_chartBaseMap n U.1 U.2) (fun U => ?_)
-    _ (fun U => (freeProjectiveBundle (X := X) n).chart U.1 U.2)
-    (fun U => chartCompare n U.1) (fun U => isPullback_chart_comparison n U.1 U.2)
-    (fun U => inferInstance)
+    ?_ _ (fun U ↦ chartBaseMap n U.1 U.2)
+    (fun U ↦ isOpenImmersion_chartBaseMap n U.1 U.2) (fun U ↦ ?_)
+    _ (fun U ↦ (freeProjectiveBundle (X := X) n).chart U.1 U.2)
+    (fun U ↦ chartCompare n U.1) (fun U ↦ isPullback_chart_comparison n U.1 U.2)
+    (fun U ↦ inferInstance)
   · rw [← Scheme.Hom.preimage_iSup, iSup_affineOpens_eq_top, Scheme.Hom.preimage_top]
-  · rw [← opensRange_chartBaseMap n U.1 U.2]
-    rfl
+  · exact congrArg SetLike.coe (opensRange_chartBaseMap n U.1 U.2)
 
-/-! ### Tag 01OE -/
+/-! ### Projective space as a projective bundle -/
 
-/-- **`ℙⁿ_X` is a projective bundle over `X`**: the projective bundle of the free module sheaf
-`𝒪_X^{n+1}` — that is `Proj_X(Sym(𝒪_X^{n+1}))` — is projective `n`-space over `X`.
-
-This is the isomorphism; `DCAG.SymGraded.projectiveBundleIsoProjectiveSpace_hom_comp_fst` is
-the other half of the statement, that it is an isomorphism **over `X`**. -/
+/-- [Stacks, Tag 01OE] The isomorphism `ℙ(𝒪_X^{n+1}) ≅ ℙⁿ_X`. -/
 @[stacks 01OE]
 def projectiveBundleIsoProjectiveSpace :
     (freeProjectiveBundle (X := X) n).scheme ≅
       AlgebraicGeometry.projectiveSpaceOver.{u} n X :=
   asIso (projectiveBundleToProjectiveSpace n)
 
-/-- **The isomorphism of Tag 01OE is an isomorphism over `X`**: it carries the structure morphism
-of `ℙⁿ_X` to the projection of the bundle. Together with
-`DCAG.SymGraded.projectiveBundleIsoProjectiveSpace` this is the whole assertion of the tag,
-which is that `ℙⁿ_X` is a projective bundle **over `X`** and not merely abstractly isomorphic to
-one. -/
+/-- [Stacks, Tag 01OE] The isomorphism `ℙ(𝒪_X^{n+1}) ≅ ℙⁿ_X` is an isomorphism over `X`. -/
 @[stacks 01OE]
 theorem projectiveBundleIsoProjectiveSpace_hom_comp_fst :
     (projectiveBundleIsoProjectiveSpace (X := X) n).hom ≫

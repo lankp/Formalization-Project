@@ -2,54 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/HomRestrictScalarsTransposeModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.HomRestrictScalarsTranspose
-public import Preliminaries.MoreOnAlgebra.TensorCovariantKFlatLiftInverse
 
 /-!
-# The uncurried inverse component of [stacks 0E1W] with its one content factor passed in
+# The transposed inverse of [stacks 0E1W] by cochain complexes
 
-`DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app` values the
-[stacks 0A63] transpose `ψ` of the inverse component of [stacks 0E1W] in six factors.  Five are
-transport — two counits of the scalar equivalence, the scalar equivalence of the scalar-restriction
-comparison `δ`, the comparison `eF` of the two derived extensions of scalars, and the transported
-restriction comparison `τ` — and one carries the mathematics: the inverse component of the
-descended comparison `DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso` at the scalar lift
-of the ring map.
-
-`…_of_counit_values` already takes the two counits as hypotheses rather than substituting them,
-because neither of them sits at a class and a consumer may hold several presentations of its
-argument.  The content factor is in the same position for the same reason: its value depends on a
-K-flat presentation of the contravariant variable and a K-injective presentation of the covariant
-one, and at the keystone's pair those are
-`DCAG.DerivedHom.BaseChange.scalarLiftQObjIso` and
-`DCAG.DerivedHom.BaseChange.tensorKFlatKInjectiveLift`, while another consumer may hold others.
-
-So this file widens the hypothesis list by one: `ψ`'s value holds with whatever a consumer can
-prove the content factor to be.  As with the counits the value is passed as a local variable, which
-`subst` eliminates with no matching — the composite being far past the size at which `rw` fails on
-two sides that print identically, the implicit instance arguments of
-`CategoryTheory.Functor.mapDerivedCategoryFactors` being elaborated in different files and agreeing
-only at default transparency.
-
-The value to pass at the keystone's pair is
-`DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso_inv_app_tensorKFlat_changeOfRingsMap`, in
-which the factor is the canonical chain-level map
-`DCAG.DerivedHom.BaseChange.homComplexChangeOfRingsMap` of [stacks 0E1W] and nothing else.
-
-**What is not done here.**  No tag is registered and no caveat is lifted.  Both hypotheses of
-`Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor` remain open: this is the
-substitution hook for one factor of the identification `hmu`, and it says nothing about the
-comparison identity `h`, whose frontier is
-`Dualizing.tensorComparisonCompatibility_of_kFlat_tail`.
+The transpose of a component of the inverse of the isomorphism of [stacks 0E1W] is computed from
+presentations of the objects by cochain complexes.
 
 ## Main results
 
 * `DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app_of_model_value`
-  — the uncurried inverse component with the two counits **and** the descended comparison's
+  — the uncurried inverse component with the two counits and the descended comparison's
   inverse component all passed in.
 
 ## References
@@ -68,21 +37,9 @@ universe uR uA uM
 
 namespace DCAG.DerivedHom.BaseChange
 
-/-- **The uncurried inverse component of [stacks 0E1W] with its two counits and its one content
-factor passed in.**
-
-`DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app_of_counit_values`
-with a third hypothesis: the inverse component of the descended comparison
-`DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso` at the scalar lift `f'`, read at the
-contravariant object `E (K.unop)` and the covariant object `S M`, is also taken as a value rather
-than written out.  That factor is the only one of the six carrying mathematics, every other being
-a unit, a counit or a localization comparison, and its value depends on presentations of the two
-variables that the consumer chooses.
-
-At the keystone's pair the value to pass is
-`DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso_inv_app_tensorKFlat_changeOfRingsMap`,
-whose only non-transport factor is the chain-level map of [stacks 0E1W]. -/
-public theorem homEquiv_derivedHomRestrictScalarsNatIso_inv_app_of_model_value
+/-- The uncurried inverse component of [stacks 0E1W] with its two counits and its one content
+factor passed in. -/
+theorem homEquiv_derivedHomRestrictScalarsNatIso_inv_app_of_model_value
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A) :
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
       (ModuleCat.extendRestrictScalarsAdj.{max uR uM, uR, uA} f).isLeftAdjoint
@@ -179,5 +136,3 @@ public theorem homEquiv_derivedHomRestrictScalarsNatIso_inv_app_of_model_value
   exact homEquiv_derivedHomRestrictScalarsNatIso_inv_app.{uR, uA, uM} f F comparison K M
 
 end DCAG.DerivedHom.BaseChange
-
-end

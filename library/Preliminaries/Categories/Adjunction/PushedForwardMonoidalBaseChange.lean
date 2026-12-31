@@ -2,40 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/PushedForwardMonoidalBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+import Preliminaries.Categories.Monoidal.ConjugateMonoidal
 public import Preliminaries.Categories.Adjunction.PushedForwardTwistedBaseChange
 public import Preliminaries.Categories.Monoidal.FunctorTensorIso
 import Preliminaries.Categories.Adjunction.CounitHomExt
 
 /-!
-# The pushed-forward base change maps for monoidal functors
+# The direct image of a base change map for monoidal functors
 
-The constructions of `library/Preliminaries/Categories/Adjunction/PushedForwardBaseChange.lean` and
-`library/Preliminaries/Categories/Adjunction/PushedForwardTwistedBaseChange.lean` take bifunctors on
-the four corners of a square with comparisons along the four functors. Here the bifunctors are
-tensor products, read through the swapped bifunctors `(N, P) ↦ T(P, N)` for bifunctors `T`
-identified with `curriedTensor`, and the comparisons are the tensorators of monoidal functors,
-`Functor.Monoidal.swapTensorIso`. Then the compatibility of the comparisons around the square
-holds as soon as the identifications of the composites are monoidal, the unit compatibility is the
-unitality of the tensorator, and the projection-formula map at the unit `Rg 𝟙 ⊗ M ⟶ Rg(Lg M)` is
-invertible when the projection formula is and `Lg` is compatible with braidings.
+Let the functors of a commutative square be monoidal, with right adjoints. For the bifunctors
+`(N, P) ↦ P ⊗ N` the comparisons along the four functors are compatible around the square and with
+the units. If `Lg` is compatible with the braidings and the projection formula holds, then the map
+`Rg 𝟙 ⊗ M ⟶ Rg(Lg M)` is an isomorphism.
 
 ## Main definitions
 
-* `DCAG.CategoryTheory.BaseChange.swapLeftUnitor` — the left unitor `T(𝟙, N) ⟶ N`.
+* `DCAG.CategoryTheory.BaseChange.swapLeftUnitor`: the left unitor `T(𝟙, N) ⟶ N`
 
 ## Main results
 
-* `DCAG.CategoryTheory.BaseChange.tensorComparisonCompatible_swapTensorIso` — the four
-  tensorators are compatible around a square with monoidal identifications.
-* `DCAG.CategoryTheory.BaseChange.swapTensorIso_comp_map_swapLeftUnitor` — unit compatibility.
-* `DCAG.CategoryTheory.BaseChange.isIso_unitProjection_of_isIso` — the projection-formula map at
-  the unit is invertible.
--/
+* `DCAG.CategoryTheory.BaseChange.tensorComparisonCompatible_swapTensorIso`: the comparisons are
+  compatible around the square
+* `DCAG.CategoryTheory.BaseChange.swapTensorIso_comp_map_swapLeftUnitor`: they are compatible with
+  the units
+* `DCAG.CategoryTheory.BaseChange.isIso_unitProjection_of_isIso`: `Rg 𝟙 ⊗ M ⟶ Rg(Lg M)` is an
+  isomorphism -/
 
 @[expose] public noncomputable section
 
@@ -51,8 +47,7 @@ section Unitor
 variable {C : Type*} [Category C] [MonoidalCategory C] {TC : C ⥤ C ⥤ C}
   (eC : TC ≅ curriedTensor C)
 
-/-- **The left unitor** `T(𝟙, N) ⟶ N` of a bifunctor `T` identified with `curriedTensor`, read on
-the swapped bifunctor `(N, P) ↦ T(P, N)` at `P = 𝟙`. -/
+/-- The left unitor `T(𝟙, N) ⟶ N` of a bifunctor `T` that is isomorphic to the tensor product. -/
 def swapLeftUnitor :
     Functor.prod' (𝟭 C) ((Functor.const C).obj (𝟙_ C)) ⋙
         (CategoryTheory.Prod.swap C C ⋙ Functor.uncurry.obj TC) ⟶ 𝟭 C where
@@ -93,7 +88,7 @@ theorem swap_uncurry_map_comp_hom {P P' Q Q' : C} (p : P ⟶ P') (q : Q ⟶ Q') 
   rw [swap_uncurry_map, Category.assoc, (eC.hom.app Q').naturality p,
     ← NatTrans.comp_app_assoc, eC.hom.naturality q]
   change ((eC.hom.app Q).app P ≫ q ▷ P) ≫ Q' ◁ p = _
-  rw [Category.assoc, ← tensorHom_def]
+  rw [Category.assoc, ← MonoidalCategory.tensorHom_def]
 
 /-- The inverse identification with the tensor product, followed by the swapped bifunctor. -/
 theorem inv_comp_swap_uncurry_map {P P' Q Q' : C} (p : P ⟶ P') (q : Q ⟶ Q') :
@@ -103,8 +98,8 @@ theorem inv_comp_swap_uncurry_map {P P' Q Q' : C} (p : P ⟶ P') (q : Q ⟶ Q') 
     Category.assoc, Iso.inv_hom_id_app_app_assoc, Iso.inv_hom_id_app_app]
   exact (Category.comp_id _).symm
 
-/-- **Unit compatibility of the tensorator.** The tensorator of `F` at `(X, 𝟙)`, followed by the
-counit `η : F 𝟙 ⟶ 𝟙` in the second variable and the left unitor, is `F` of the left unitor. -/
+/-- The comparison of `F` at `(X, 𝟙)` followed by `η : F 𝟙 ⟶ 𝟙` and the left unitor is `F` of the
+left unitor. -/
 theorem swapTensorIso_comp_map_swapLeftUnitor (X : C) :
     (Functor.Monoidal.swapTensorIso F eC eD).hom.app (X, 𝟙_ C) ≫
         (CategoryTheory.Prod.swap D D ⋙ Functor.uncurry.obj TD).map (𝟙 (F.obj X) ×ₘ η F) ≫
@@ -132,16 +127,8 @@ variable {S : Type*} {T : Type*} {S' : Type*} {T' : Type*}
   (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc) [NatTrans.IsMonoidal eg.hom]
   [NatTrans.IsMonoidal ef.hom]
 
-/-- A monoidal natural transformation between monoidal functors commutes with the tensorators. -/
-theorem app_tensor_comp_δ {C D : Type*} [Category C] [Category D] [MonoidalCategory C]
-    [MonoidalCategory D] {F G : C ⥤ D} [F.Monoidal] [G.Monoidal] (τ : F ⟶ G)
-    [NatTrans.IsMonoidal τ] (X Y : C) :
-    τ.app (X ⊗ Y) ≫ δ G X Y = δ F X Y ≫ (τ.app X ⊗ₘ τ.app Y) := by
-  rw [← cancel_epi (Functor.LaxMonoidal.μ F X Y), Functor.Monoidal.μ_δ_assoc,
-    NatTrans.IsMonoidal.tensor_assoc, Functor.Monoidal.μ_δ, Category.comp_id]
-
-/-- **The four tensorators are compatible around a square** whose two composites are identified
-by monoidal natural isomorphisms. -/
+/-- The comparisons of four monoidal functors are compatible around a square whose two composites
+are isomorphic by monoidal natural isomorphisms. -/
 theorem tensorComparisonCompatible_swapTensorIso (M N : S) :
     TensorComparisonCompatible eg ef (CategoryTheory.Prod.swap S S ⋙ Functor.uncurry.obj TS)
       (CategoryTheory.Prod.swap S' S' ⋙ Functor.uncurry.obj TS')
@@ -156,8 +143,8 @@ theorem tensorComparisonCompatible_swapTensorIso (M N : S) :
       δ Lg' (Lf.obj N) (Lf.obj M) =
       Lf'.map (δ Lg N M) ≫ δ Lf' (Lg.obj N) (Lg.obj M) ≫
         ((squareCompositeIso eg ef).hom.app N ⊗ₘ (squareCompositeIso eg ef).hom.app M) := by
-    have h₁ := app_tensor_comp_δ eg.hom N M
-    have h₂ := app_tensor_comp_δ ef.inv N M
+    have h₁ := NatTrans.IsMonoidal.app_tensor_comp_δ eg.hom N M
+    have h₂ := NatTrans.IsMonoidal.app_tensor_comp_δ ef.inv N M
     simp only [Functor.OplaxMonoidal.comp_δ] at h₁ h₂
     rw [hsq, NatTrans.comp_app, Category.assoc, h₂, reassoc_of% h₁, NatTrans.comp_app,
       NatTrans.comp_app, tensorHom_comp_tensorHom]
@@ -174,7 +161,7 @@ theorem tensorComparisonCompatible_swapTensorIso (M N : S) :
         Lg'.map (Lf.map ((eS.hom.app N).app M)) :=
     (squareCompositeIso eg ef).hom.naturality ((eS.hom.app N).app M)
   rw [reassoc_of% hn]
-  rfl
+  dsimp
 
 end Square
 
@@ -196,9 +183,8 @@ instance (M N : C) : IsIso (swapBraiding eC M N) := by
   unfold swapBraiding
   infer_instance
 
-/-- **The projection-formula map at the unit in the other variable.** Composed with the braiding,
-the map `Φ_M : G 𝟙 ⊗ M ⟶ G(F M)` of `unitProjection` is the projection-formula map of `F ⊣ G`
-at `(𝟙, M)` followed by the right unitor. -/
+/-- The map `G 𝟙 ⊗ M ⟶ G(F M)` is, up to the braiding, the projection formula map of `F ⊣ G` at
+`(𝟙, M)` followed by the right unitor. -/
 theorem swapBraiding_comp_unitProjection (M : C) :
     swapBraiding eC M (G.obj (𝟙_ D)) ≫
         unitProjection adj (CategoryTheory.Prod.swap D D ⋙ Functor.uncurry.obj TD)
@@ -236,8 +222,8 @@ theorem swapBraiding_comp_unitProjection (M : C) :
     Category.id_comp, reassoc_of% (hbr _ _), tensorHom_id, id_tensorHom,
     ← BraidedCategory.braiding_naturality_right_assoc, braiding_leftUnitor (C := D) (F.obj M)]
 
-/-- **The projection-formula map at the unit `G 𝟙 ⊗ M ⟶ G(F M)` is invertible** when the
-projection-formula map of `F ⊣ G` at `(𝟙, M)` is and `F` is compatible with the braidings. -/
+/-- If the projection formula map of `F ⊣ G` at `(𝟙, M)` is an isomorphism and `F` is compatible
+with the braidings, then `G 𝟙 ⊗ M ⟶ G(F M)` is an isomorphism. -/
 theorem isIso_unitProjection_of_isIso (M : C)
     [IsIso (adjunctionTensorMap adj (CategoryTheory.Prod.swap C C ⋙ Functor.uncurry.obj TC)
       (CategoryTheory.Prod.swap D D ⋙ Functor.uncurry.obj TD)

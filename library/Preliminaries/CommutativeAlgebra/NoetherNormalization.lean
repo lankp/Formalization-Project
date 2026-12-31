@@ -2,24 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/NoetherNormalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.FiniteType
-public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
-public import Mathlib.RingTheory.KrullDimension.Basic
-import Mathlib.Data.List.Indexes
-import Mathlib.RingTheory.Henselian
-import Mathlib.RingTheory.KrullDimension.Field
-import Mathlib.RingTheory.KrullDimension.Polynomial
-import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
-import Mathlib.RingTheory.RegularLocalRing.Defs
-import Mathlib.RingTheory.SimpleRing.Principal
-import Mathlib.Tactic.ENatToNat
-import Mathlib.Tactic.Polynomial.Basic
-import Mathlib.Tactic.ReduceModChar
-import Preliminaries.CommutativeAlgebra.KrullDimension.IntegralExtension
+public import Mathlib.RingTheory.KrullDimension.Field
+public import Mathlib.RingTheory.KrullDimension.Polynomial
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.RingTheory.NoetherNormalization
+public import Preliminaries.CommutativeAlgebra.KrullDimension.IntegralExtension
 
 /-!
 # Noether normalization
@@ -49,303 +41,6 @@ namespace DCAG.RingTheory.NagataNormalization
 
 open MvPolynomial Polynomial
 
-/-- Uniqueness of base-`D` expansions, for exponent vectors: a vector of natural numbers all
-smaller than `D` is determined by `∑ i, v i * D ^ i`. -/
-private lemma finsupp_eq_of_sum_mul_pow_eq {m D : ℕ} (hD : 1 < D) {v w : Fin m →₀ ℕ}
-    (hv : ∀ i, v i < D) (hw : ∀ i, w i < D)
-    (h : ∑ i, v i * D ^ (i : ℕ) = ∑ i, w i * D ^ (i : ℕ)) : v = w := by
-  refine Finsupp.ext (congrFun (List.ofFn_inj.mp ?_))
-  refine Nat.ofDigits_inj_of_len_eq hD (by simp) (fun l hl => ?_) (fun l hl => ?_) ?_
-  · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hl; exact hv i
-  · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hl; exact hw i
-  · simp only [Nat.ofDigits_eq_sum_mapIdx, List.mapIdx_eq_ofFn, List.get_ofFn,
-      List.length_ofFn, Fin.val_cast, List.sum_ofFn]
-    exact h
-
-/-- **Nagata's degree trick.** Let `f` be a nonzero polynomial in `m` variables over a field `k`
-of total degree less than `D`, and let `g 0, …, g (m - 1)` be monic polynomials over a `k`-algebra
-domain `R` with `(g i).natDegree = D ^ i`. Then the leading coefficient of `f (g 0, …, g (m - 1))`
-is a unit: the degrees `∑ i, v i * D ^ i` of the images of the monomials `X ^ v` of `f` are
-pairwise distinct, so a single monomial contributes the leading coefficient. -/
-private lemma isUnit_leadingCoeff_aeval {k : Type*} [Field k] {m : ℕ} {R : Type*} [CommRing R]
-    [IsDomain R] [Algebra k R] {D : ℕ} (hD : 1 < D) {f : MvPolynomial (Fin m) k} (hf : f ≠ 0)
-    (hfD : f.totalDegree < D) (g : Fin m → R[X]) (hmon : ∀ i, (g i).Monic)
-    (hdeg : ∀ i, (g i).natDegree = D ^ (i : ℕ)) :
-    IsUnit (MvPolynomial.aeval g f).leadingCoeff := by
-  classical
-  set N : (Fin m →₀ ℕ) → ℕ := fun v => ∑ i, v i * D ^ (i : ℕ) with hNdef
-  set T : (Fin m →₀ ℕ) → R[X] :=
-    fun v => Polynomial.C (algebraMap k R (f.coeff v)) * ∏ i, g i ^ v i with hTdef
-  have hprodmon : ∀ v : Fin m →₀ ℕ, (∏ i, g i ^ v i).Monic := fun v =>
-    monic_prod_of_monic _ _ fun i _ => (hmon i).pow _
-  have hproddeg : ∀ v : Fin m →₀ ℕ, (∏ i, g i ^ v i).natDegree = N v := by
-    intro v
-    rw [natDegree_prod_of_monic _ _ fun i _ => (hmon i).pow _]
-    exact Finset.sum_congr rfl fun i _ => by rw [(hmon i).natDegree_pow, hdeg i]
-  have hunit : ∀ v ∈ f.support, IsUnit (algebraMap k R (f.coeff v)) := fun v hv =>
-    (isUnit_iff_ne_zero.mpr (MvPolynomial.mem_support_iff.mp hv)).map (algebraMap k R)
-  have hTdeg : ∀ v ∈ f.support, (T v).natDegree = N v := by
-    intro v hv
-    rw [hTdef, natDegree_mul (by simpa using (hunit v hv).ne_zero) (hprodmon v).ne_zero,
-      natDegree_C, zero_add, hproddeg]
-  have hTlead : ∀ v : Fin m →₀ ℕ,
-      (T v).leadingCoeff = algebraMap k R (f.coeff v) := by
-    intro v
-    rw [hTdef, leadingCoeff_mul, leadingCoeff_C, (hprodmon v).leadingCoeff, mul_one]
-  have hTne : ∀ v ∈ f.support, T v ≠ 0 := by
-    intro v hv h
-    exact (hunit v hv).ne_zero (by rw [← hTlead v, h, leadingCoeff_zero])
-  have haev : MvPolynomial.aeval g f = ∑ v ∈ f.support, T v := by
-    conv_lhs => rw [← MvPolynomial.support_sum_monomial_coeff f]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun v _ => ?_
-    rw [MvPolynomial.aeval_monomial, Finsupp.prod_fintype _ _ fun i => pow_zero _, hTdef]
-    congr 1
-  obtain ⟨v₀, hv₀, hmax⟩ :=
-    Finset.exists_max_image f.support N (MvPolynomial.support_nonempty.mpr hf)
-  have hNlt : ∀ v ∈ f.support, v ≠ v₀ → N v < N v₀ := by
-    intro v hv hne
-    refine lt_of_le_of_ne (hmax v hv) fun h => hne ?_
-    refine finsupp_eq_of_sum_mul_pow_eq hD (fun i => ?_) (fun i => ?_) h
-    · exact lt_of_le_of_lt ((MvPolynomial.monomial_le_degreeOf i hv).trans
-        (MvPolynomial.degreeOf_le_totalDegree f i)) hfD
-    · exact lt_of_le_of_lt ((MvPolynomial.monomial_le_degreeOf i hv₀).trans
-        (MvPolynomial.degreeOf_le_totalDegree f i)) hfD
-  have hdeglt : (∑ v ∈ f.support.erase v₀, T v).degree < (T v₀).degree := by
-    refine lt_of_le_of_lt (degree_sum_le _ _) ?_
-    refine (Finset.sup_lt_iff (Ne.bot_lt fun h => hTne v₀ hv₀ (degree_eq_bot.mp h))).mpr ?_
-    intro v hv
-    obtain ⟨hne, hv'⟩ := Finset.mem_erase.mp hv
-    refine degree_lt_degree ?_
-    rw [hTdeg v hv', hTdeg v₀ hv₀]
-    exact hNlt v hv' hne
-  rw [haev, ← Finset.add_sum_erase _ _ hv₀, add_comm, leadingCoeff_add_of_degree_lt hdeglt,
-    hTlead v₀]
-  exact hunit v₀ hv₀
-
-/-- **Stacks 00OX**, in the form the induction uses. If the generators `x 0, …, x n` of a
-`k`-algebra `S` satisfy a nonzero polynomial relation `f`, then `S` is integral over the
-subalgebra generated by the `n` elements `y i = x (i + 1) - x 0 ^ D ^ (i + 1)`, where
-`D = f.totalDegree + 2`; these lie in the `ℤ`-subalgebra generated by the `x i`. -/
-@[stacks 00OX]
-lemma exists_isIntegral_aeval {k : Type*} [Field k] {n : ℕ} {S : Type*} [CommRing S]
-    [Algebra k S] (x : Fin (n + 1) → S) (hx : Algebra.adjoin k (Set.range x) = ⊤)
-    {f : MvPolynomial (Fin (n + 1)) k} (hf : f ≠ 0) (hfx : MvPolynomial.aeval x f = 0) :
-    ∃ y : Fin n → S, (∀ i, y i ∈ Algebra.adjoin ℤ (Set.range x)) ∧
-      (MvPolynomial.aeval y : MvPolynomial (Fin n) k →ₐ[k] S).toRingHom.IsIntegral := by
-  classical
-  set D := f.totalDegree + 2 with hD
-  set e : Fin n → ℕ := fun i => D ^ ((i : ℕ) + 1) with he
-  obtain ⟨y, hy⟩ : ∃ y : Fin n → S, ∀ i, y i = x i.succ - x 0 ^ e i := ⟨_, fun _ => rfl⟩
-  refine ⟨y, fun i => ?_, ?_⟩
-  · have h1 : x i.succ ∈ Set.range x := ⟨i.succ, rfl⟩
-    have h2 : x 0 ∈ Set.range x := ⟨0, rfl⟩
-    rw [hy]
-    exact sub_mem (Algebra.subset_adjoin h1) (pow_mem (Algebra.subset_adjoin h2) _)
-  set g : Fin (n + 1) → (MvPolynomial (Fin n) k)[X] :=
-    Fin.cons Polynomial.X (fun i => Polynomial.X ^ e i + Polynomial.C (MvPolynomial.X i)) with hg
-  have hDpos : ∀ i : Fin n, e i ≠ 0 := fun i => pow_ne_zero _ (by omega)
-  have hmon : ∀ i, (g i).Monic := by
-    refine Fin.cases ?_ ?_
-    · simp [hg]
-    · exact fun i => by simpa [hg] using monic_X_pow_add_C (MvPolynomial.X i) (hDpos i)
-  have hdeg : ∀ i, (g i).natDegree = D ^ (i : ℕ) := by
-    refine Fin.cases ?_ ?_
-    · simp [hg]
-    · exact fun i => by simp [hg, he]
-  have hu := isUnit_leadingCoeff_aeval (D := D) (by omega) hf (by omega) g hmon hdeg
-  let inst : Algebra (MvPolynomial (Fin n) k) S :=
-    (MvPolynomial.aeval y : (MvPolynomial (Fin n) k) →ₐ[k] S).toRingHom.toAlgebra
-  have halg : (algebraMap (MvPolynomial (Fin n) k) S)
-      = (MvPolynomial.aeval y : (MvPolynomial (Fin n) k) →ₐ[k] S).toRingHom :=
-    RingHom.algebraMap_toAlgebra _
-  have hΘ : (Polynomial.aevalTower
-        (MvPolynomial.aeval y : (MvPolynomial (Fin n) k) →ₐ[k] S) (x 0)).comp
-      (MvPolynomial.aeval g) = MvPolynomial.aeval x := by
-    have hfun : (fun i => (Polynomial.aevalTower
-        (MvPolynomial.aeval y : (MvPolynomial (Fin n) k) →ₐ[k] S) (x 0)) (g i))
-        = x := by
-      refine funext (Fin.cases ?_ ?_)
-      · simp [hg]
-      · intro i
-        simp only [hg, Fin.cons_succ, map_add, map_pow, Polynomial.aevalTower_X,
-          Polynomial.aevalTower_C, MvPolynomial.aeval_X, hy i]
-        ring
-    rw [MvPolynomial.comp_aeval, hfun]
-  have heval : Polynomial.eval₂
-      (MvPolynomial.aeval y : (MvPolynomial (Fin n) k) →ₐ[k] S).toRingHom (x 0)
-      (MvPolynomial.aeval g f) = 0 := by
-    change (Polynomial.aevalTower
-        (MvPolynomial.aeval y : (MvPolynomial (Fin n) k) →ₐ[k] S) (x 0))
-        ((MvPolynomial.aeval g) f) = 0
-    rw [← AlgHom.comp_apply, hΘ, hfx]
-  have hint0 : IsIntegral (MvPolynomial (Fin n) k) (x 0) := by
-    refine ⟨_, monic_of_isUnit_leadingCoeff_inv_smul hu, ?_⟩
-    rw [halg, Units.smul_def, Polynomial.eval₂_smul, heval, mul_zero]
-  have htop : Algebra.adjoin (MvPolynomial (Fin n) k) {x 0} = ⊤ := by
-    have key : ∀ z : S, z ∈ Algebra.adjoin (MvPolynomial (Fin n) k) {x 0} := by
-      intro z
-      have hz : z ∈ Algebra.adjoin k (Set.range x) := hx ▸ Algebra.mem_top
-      induction hz using Algebra.adjoin_induction with
-      | mem u hu' =>
-        obtain ⟨i, rfl⟩ := hu'
-        refine Fin.cases ?_ ?_ i
-        · exact Algebra.self_mem_adjoin_singleton (MvPolynomial (Fin n) k) (x 0)
-        · intro j
-          have hxj : x j.succ
-              = algebraMap (MvPolynomial (Fin n) k) S (MvPolynomial.X j) + x 0 ^ e j := by
-            have hXj : algebraMap (MvPolynomial (Fin n) k) S (MvPolynomial.X j) = y j := by
-              rw [halg]; exact MvPolynomial.aeval_X y j
-            rw [hXj, hy j]
-            ring
-          rw [hxj]
-          exact add_mem (algebraMap_mem _ _)
-            (pow_mem (Algebra.self_mem_adjoin_singleton (MvPolynomial (Fin n) k) (x 0)) _)
-      | algebraMap r =>
-        have hcr : algebraMap k S r = algebraMap (MvPolynomial (Fin n) k) S (MvPolynomial.C r) := by
-          rw [halg]
-          exact (MvPolynomial.aeval_C y r).symm
-        rw [hcr]
-        exact algebraMap_mem _ _
-      | add u v _ _ hu' hv' => exact add_mem hu' hv'
-      | mul u v _ _ hu' hv' => exact mul_mem hu' hv'
-    exact eq_top_iff.mpr fun z _ => key z
-  have hfin : Module.Finite (MvPolynomial (Fin n) k) S := by
-    rw [Module.finite_def]
-    have hfg := hint0.fg_adjoin_singleton
-    rwa [htop, Algebra.top_toSubmodule] at hfg
-  exact fun z => (Algebra.IsIntegral.of_finite (MvPolynomial (Fin n) k) S).isIntegral z
-
-/-- If the tuple `x` generates `S` over `k`, then `k[X 0, …] → S`, `X i ↦ x i`, is surjective. -/
-private lemma surjective_aeval_of_adjoin_eq_top {k : Type*} [Field k] {m : ℕ} {S : Type*}
-    [CommRing S] [Algebra k S] {x : Fin m → S} (hx : Algebra.adjoin k (Set.range x) = ⊤) :
-    Function.Surjective (MvPolynomial.aeval x : MvPolynomial (Fin m) k →ₐ[k] S) := by
-  rw [← AlgHom.range_eq_top, ← Algebra.adjoin_range_eq_range_aeval]
-  exact hx
-
-/-- **Stacks 00OY**, by induction on the number of generators, in the form that produces an
-integral map. -/
-private theorem exists_aeval_inj_isIntegral {k : Type*} [Field k] (n : ℕ) :
-    ∀ {S : Type*} [CommRing S] [Nontrivial S] [Algebra k S] (x : Fin n → S),
-      Algebra.adjoin k (Set.range x) = ⊤ →
-      ∃ (r : ℕ) (y : Fin r → S), (∀ i, y i ∈ Algebra.adjoin ℤ (Set.range x)) ∧
-        Function.Injective (MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S) ∧
-        (MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S).toRingHom.IsIntegral := by
-  induction n with
-  | zero =>
-    intro S _ _ _ x hx
-    refine ⟨0, x, fun i => i.elim0, ?_,
-      RingHom.isIntegral_of_surjective _ (surjective_aeval_of_adjoin_eq_top hx)⟩
-    have hcomp : (MvPolynomial.aeval x : MvPolynomial (Fin 0) k →ₐ[k] S)
-        = (Algebra.ofId k S).comp (MvPolynomial.isEmptyAlgEquiv k (Fin 0)).toAlgHom :=
-      MvPolynomial.algHom_ext fun i => i.elim0
-    rw [hcomp]
-    exact (FaithfulSMul.algebraMap_injective k S).comp
-      (MvPolynomial.isEmptyAlgEquiv k (Fin 0)).injective
-  | succ n ih =>
-    intro S _ _ _ x hx
-    by_cases hinj :
-        Function.Injective (MvPolynomial.aeval x : MvPolynomial (Fin (n + 1)) k →ₐ[k] S)
-    · exact ⟨n + 1, x, fun i => Algebra.subset_adjoin ⟨i, rfl⟩, hinj,
-        RingHom.isIntegral_of_surjective _ (surjective_aeval_of_adjoin_eq_top hx)⟩
-    · rw [injective_iff_map_eq_zero] at hinj
-      push Not at hinj
-      obtain ⟨f, hfx, hf⟩ := hinj
-      obtain ⟨y, hymem, hyint⟩ := exists_isIntegral_aeval x hx hf hfx
-      set S' := Algebra.adjoin k (Set.range y) with hS'
-      set y' : Fin n → S' := fun i => ⟨y i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ with hy'
-      have hval : (S'.val).comp (MvPolynomial.aeval y' : MvPolynomial (Fin n) k →ₐ[k] S')
-          = MvPolynomial.aeval y := MvPolynomial.algHom_ext fun i => by simp [hy']
-      have htop' : Algebra.adjoin k (Set.range y') = ⊤ := by
-        rw [Algebra.adjoin_range_eq_range_aeval, AlgHom.range_eq_top]
-        intro z
-        obtain ⟨p, hp⟩ : ∃ p : MvPolynomial (Fin n) k,
-            (MvPolynomial.aeval y : MvPolynomial (Fin n) k →ₐ[k] S) p = (z : S) := by
-          have : (z : S) ∈ (MvPolynomial.aeval y : MvPolynomial (Fin n) k →ₐ[k] S).range := by
-            rw [← Algebra.adjoin_range_eq_range_aeval]; exact z.2
-          exact this
-        refine ⟨p, Subtype.ext ?_⟩
-        have := congrArg (fun φ => φ p) hval
-        simpa using this.trans hp
-      obtain ⟨r, z, hzmem, hzinj, hzint⟩ := ih y' htop'
-      have hcomp : (MvPolynomial.aeval (fun j => (z j : S)) : MvPolynomial (Fin r) k →ₐ[k] S)
-          = (S'.val).comp (MvPolynomial.aeval z) := MvPolynomial.algHom_ext fun j => by simp
-      refine ⟨r, fun j => (z j : S), fun j => ?_, ?_, ?_⟩
-      · have hle : Algebra.adjoin ℤ (Set.range y')
-            ≤ Subalgebra.comap (AlgHom.restrictScalars ℤ S'.val)
-              (Algebra.adjoin ℤ (Set.range x)) := by
-          refine Algebra.adjoin_le ?_
-          rintro u ⟨i, rfl⟩
-          simpa [hy'] using hymem i
-        have := hle (hzmem j)
-        simpa using this
-      · rw [hcomp]
-        exact Subtype.val_injective.comp hzinj
-      · have hSint : (S'.val : S' →ₐ[k] S).toRingHom.IsIntegral := by
-          refine RingHom.IsIntegral.tower_top
-            (MvPolynomial.aeval y' : MvPolynomial (Fin n) k →ₐ[k] S').toRingHom _ ?_
-          have : ((S'.val : S' →ₐ[k] S).toRingHom.comp
-              (MvPolynomial.aeval y' : MvPolynomial (Fin n) k →ₐ[k] S').toRingHom)
-              = (MvPolynomial.aeval y : MvPolynomial (Fin n) k →ₐ[k] S).toRingHom := by
-            rw [← hval]; rfl
-          rw [this]
-          exact hyint
-        rw [hcomp]
-        exact RingHom.IsIntegral.trans _ _ hzint hSint
-
-/-- **Stacks 00OY** (Noether normalization). Let `k` be a field and let `S` be a nonzero
-commutative `k`-algebra generated by a finite set `s`. Then there are `r : ℕ` and `y : Fin r → S`
-with every `y i` in the `ℤ`-subalgebra of `S` generated by `s`, such that the `k`-algebra map
-`MvPolynomial (Fin r) k →ₐ[k] S` sending `X i` to `y i` is injective and finite; the number `r`
-is the Krull dimension of `S`. -/
-@[stacks 00OY "Stated for a nonzero `k`-algebra with a finite generating set `s` rather than for a
-presentation `k[x_1, …, x_n]/I`, the source's `ℤ`-subalgebra being `Algebra.adjoin ℤ s`; the map
-`k[y_1, …, y_r] → S` is pinned as `MvPolynomial.aeval y`."]
-public theorem _root_.exists_finite_inj_aeval_ringKrullDim_eq_of_adjoin_eq_top (k : Type*)
-    {S : Type*}
-    [Field k] [CommRing S] [Nontrivial S] [Algebra k S] {s : Set S} (hs : s.Finite)
-    (hgen : Algebra.adjoin k s = ⊤) :
-    ∃ (r : ℕ) (y : Fin r → S), (∀ i, y i ∈ Algebra.adjoin ℤ s) ∧
-      Function.Injective (MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S) ∧
-      (MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S).Finite ∧
-      ringKrullDim S = r := by
-  classical
-  obtain ⟨t, rfl⟩ := hs.exists_finset_coe
-  set x : Fin t.card → S := fun i => (t.equivFin.symm i : S) with hxdef
-  have hxr : Set.range x = (t : Set S) := by
-    ext z
-    simp only [Set.mem_range, hxdef]
-    refine ⟨fun ⟨i, hi⟩ => hi ▸ (t.equivFin.symm i).2, fun hz => ⟨t.equivFin ⟨z, hz⟩, by simp⟩⟩
-  obtain ⟨r, y, hymem, hyinj, hyint⟩ :=
-    exists_aeval_inj_isIntegral t.card x (by rw [hxr]; exact hgen)
-  rw [hxr] at hymem
-  have hft : Algebra.FiniteType k S := ⟨⟨t, hgen⟩⟩
-  refine ⟨r, y, hymem, hyinj, ?_, ?_⟩
-  · refine hyint.to_finite ?_
-    have h : algebraMap k S = (MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S).toRingHom.comp
-        (algebraMap k (MvPolynomial (Fin r) k)) :=
-      ((MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S).comp_algebraMap).symm
-    exact (h ▸ RingHom.finiteType_algebraMap.mpr hft).of_comp_finiteType
-  · let inst : Algebra (MvPolynomial (Fin r) k) S :=
-      (MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S).toRingHom.toAlgebra
-    have : Algebra.IsIntegral (MvPolynomial (Fin r) k) S := ⟨hyint⟩
-    have : FaithfulSMul (MvPolynomial (Fin r) k) S :=
-      (faithfulSMul_iff_algebraMap_injective _ _).mpr hyinj
-    rw [← Algebra.IsIntegral.ringKrullDim_eq (MvPolynomial (Fin r) k) S,
-      MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field,
-      zero_add, ENat.card_eq_coe_fintype_card, Fintype.card_fin]
-    rfl
-
-end DCAG.RingTheory.NagataNormalization
-
-@[expose] public section
-
-end
-
-namespace DCAG.RingTheory.GenericNormalization
-
-open MvPolynomial
-
 /-! ### Integrality over an `R`-algebra map -/
 
 section Integral
@@ -370,7 +65,150 @@ private lemma isIntegralElem_smul (φ : A →ₐ[R] S) {w : S}
   · rw [Algebra.smul_def]
     exact mul_mem (Subalgebra.algebraMap_mem _ b) (Algebra.subset_adjoin rfl)
 
+/-- Powers of elements integral over an `R`-algebra map are integral over it. -/
+private lemma isIntegralElem_pow (φ : A →ₐ[R] S) {w : S} (h : φ.toRingHom.IsIntegralElem w)
+    (m : ℕ) : φ.toRingHom.IsIntegralElem (w ^ m) := by
+  let : Algebra A S := φ.toRingHom.toAlgebra
+  exact IsIntegral.pow (R := A) h m
+
 end Integral
+
+/-! ### Noether normalization over a field -/
+
+section Field
+
+variable {k S : Type*} [Field k] [CommRing S] [Algebra k S] {n : ℕ}
+
+/-- If `S` is integral over `R[x_i]` and each `x_i` is integral over an `R`-algebra map
+`φ : A →ₐ[R] S`, then `S` is integral over `φ`. -/
+private lemma isIntegral_of_isIntegral_aeval {R A S ι : Type*} [CommRing R] [CommRing A]
+    [CommRing S] [Algebra R A] [Algebra R S] (φ : A →ₐ[R] S) {x : ι → S}
+    (hx : (MvPolynomial.aeval x : MvPolynomial ι R →ₐ[R] S).toRingHom.IsIntegral)
+    (h : ∀ i, φ.toRingHom.IsIntegralElem (x i)) : φ.toRingHom.IsIntegral := by
+  let : Algebra A S := φ.toRingHom.toAlgebra
+  have : IsScalarTower R A S := .of_algebraMap_eq' (by ext a; simp [RingHom.algebraMap_toAlgebra])
+  let x' : ι → integralClosure A S := fun i ↦ ⟨x i, h i⟩
+  have hcomp : (algebraMap (integralClosure A S) S).comp
+      (MvPolynomial.aeval x' : MvPolynomial ι R →ₐ[R] integralClosure A S).toRingHom =
+      (MvPolynomial.aeval x : MvPolynomial ι R →ₐ[R] S).toRingHom :=
+    MvPolynomial.ringHom_ext (fun a ↦ by simp [← IsScalarTower.algebraMap_apply])
+      fun i ↦ by simp [x']
+  rw [← hcomp] at hx
+  exact fun z ↦ isIntegral_trans (R := A) z (RingHom.IsIntegral.tower_top _ _ hx z)
+
+/-- Let `S` be integral over `k[x 0, …, x n]`, and let `x` satisfy a nonzero polynomial over the
+field `k`. Then `S` is integral over `k[y 1, …, y n]` for some `y i ∈ ℤ[x 0, …, x n]`. -/
+private lemma exists_isIntegral_aeval_of_isIntegral {x : Fin (n + 1) → S}
+    (hx : (MvPolynomial.aeval x : MvPolynomial (Fin (n + 1)) k →ₐ[k] S).toRingHom.IsIntegral)
+    {f : MvPolynomial (Fin (n + 1)) k} (hf : f ≠ 0) (hfx : MvPolynomial.aeval x f = 0) :
+    ∃ y : Fin n → S, (∀ i, y i ∈ Algebra.adjoin ℤ (Set.range x)) ∧
+      (MvPolynomial.aeval y : MvPolynomial (Fin n) k →ₐ[k] S).toRingHom.IsIntegral := by
+  let y : Fin n → S := fun i ↦ x i.succ - x 0 ^ (2 + f.totalDegree) ^ (i.succ : ℕ)
+  have hmem : ∀ i, x i ∈ Algebra.adjoin ℤ (Set.range x) := fun i ↦ Algebra.subset_adjoin ⟨i, rfl⟩
+  refine ⟨y, fun i ↦ sub_mem (hmem _) (pow_mem (hmem _) _), ?_⟩
+  let φ : MvPolynomial (Fin n) k →ₐ[k] S := MvPolynomial.aeval y
+  -- the change of variables `X_i ↦ X_i + X_0 ^ (D ^ i)` makes `f` monic in `X_0`, up to a unit
+  have hcomp : ((Polynomial.aevalTower φ (x 0)).comp (finSuccEquiv k n).toAlgHom).comp
+      (NoetherNormalization.varChange f).toAlgHom = MvPolynomial.aeval x := by
+    refine MvPolynomial.algHom_ext fun i ↦ ?_
+    cases i using Fin.cases <;> simp [φ, y, finSuccEquiv_X_zero, finSuccEquiv_X_succ]
+  have h₀ : φ.toRingHom.IsIntegralElem (x 0) := by
+    refine ⟨_, monic_of_isUnit_leadingCoeff_inv_smul
+      (NoetherNormalization.varChange_leadingCoeff_isUnit f hf), ?_⟩
+    rw [Units.smul_def, Polynomial.eval₂_smul]
+    exact mul_eq_zero_of_right _ ((DFunLike.congr_fun hcomp f).trans hfx)
+  refine isIntegral_of_isIntegral_aeval φ hx (Fin.cases h₀ fun i ↦ ?_)
+  have hi : x i.succ = φ (MvPolynomial.X i) + x 0 ^ (2 + f.totalDegree) ^ (i.succ : ℕ) := by
+    simp [φ, y]
+  rw [hi]
+  exact φ.toRingHom.isIntegralElem_map.add _ (isIntegralElem_pow φ h₀ _)
+
+/-- If the tuple `x` generates `S` over `k`, then `S` is integral over `k[x_i]`. -/
+private lemma isIntegral_aeval_of_adjoin_eq_top {x : Fin n → S}
+    (hx : Algebra.adjoin k (Set.range x) = ⊤) :
+    (MvPolynomial.aeval x : MvPolynomial (Fin n) k →ₐ[k] S).toRingHom.IsIntegral := by
+  refine RingHom.isIntegral_of_surjective _ ?_
+  rwa [Algebra.adjoin_range_eq_range_aeval, AlgHom.range_eq_top] at hx
+
+/-- If generators `x 0, …, x n` of a `k`-algebra `S` satisfy a nonzero polynomial over the field
+`k`, then `S` is integral over the subalgebra generated by some `y 1, …, y n ∈ ℤ[x 0, …, x n]`. -/
+@[stacks 00OX]
+lemma exists_isIntegral_aeval {k : Type*} [Field k] {n : ℕ} {S : Type*} [CommRing S]
+    [Algebra k S] (x : Fin (n + 1) → S) (hx : Algebra.adjoin k (Set.range x) = ⊤)
+    {f : MvPolynomial (Fin (n + 1)) k} (hf : f ≠ 0) (hfx : MvPolynomial.aeval x f = 0) :
+    ∃ y : Fin n → S, (∀ i, y i ∈ Algebra.adjoin ℤ (Set.range x)) ∧
+      (MvPolynomial.aeval y : MvPolynomial (Fin n) k →ₐ[k] S).toRingHom.IsIntegral :=
+  exists_isIntegral_aeval_of_isIntegral (isIntegral_aeval_of_adjoin_eq_top hx) hf hfx
+
+/-- Stacks 00OY, by induction on the number of variables, for a ring `S` integral over
+`k[x_1, …, x_n]`. -/
+private theorem exists_aeval_inj_isIntegral [Nontrivial S] (n : ℕ) :
+    ∀ x : Fin n → S,
+      (MvPolynomial.aeval x : MvPolynomial (Fin n) k →ₐ[k] S).toRingHom.IsIntegral →
+      ∃ (r : ℕ) (y : Fin r → S), (∀ i, y i ∈ Algebra.adjoin ℤ (Set.range x)) ∧
+        Function.Injective (MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S) ∧
+        (MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S).toRingHom.IsIntegral := by
+  induction n with
+  | zero =>
+    refine fun x hx ↦ ⟨0, x, fun i ↦ i.elim0, ?_, hx⟩
+    have hcomp : (MvPolynomial.aeval x : MvPolynomial (Fin 0) k →ₐ[k] S)
+        = (Algebra.ofId k S).comp (MvPolynomial.isEmptyAlgEquiv k (Fin 0)).toAlgHom :=
+      MvPolynomial.algHom_ext fun i ↦ i.elim0
+    rw [hcomp]
+    exact (FaithfulSMul.algebraMap_injective k S).comp
+      (MvPolynomial.isEmptyAlgEquiv k (Fin 0)).injective
+  | succ n ih =>
+    intro x hx
+    by_cases hinj : Function.Injective (MvPolynomial.aeval x : MvPolynomial _ k →ₐ[k] S)
+    · exact ⟨n + 1, x, fun i ↦ Algebra.subset_adjoin ⟨i, rfl⟩, hinj, hx⟩
+    rw [injective_iff_map_eq_zero] at hinj
+    push Not at hinj
+    obtain ⟨f, hfx, hf⟩ := hinj
+    obtain ⟨y, hymem, hyint⟩ := exists_isIntegral_aeval_of_isIntegral hx hf hfx
+    obtain ⟨r, z, hzmem, hz⟩ := ih y hyint
+    exact ⟨r, z, fun i ↦ Algebra.adjoin_le (Set.range_subset_iff.mpr hymem) (hzmem i), hz⟩
+
+end Field
+
+/-- Let `S` be a nonzero algebra over a field `k` generated by a finite set `s`. There are
+`y 1, …, y r ∈ ℤ[s]` with `r = dim S` such that `k[Y_1, …, Y_r] → S`, `Y_i ↦ y i`, is injective and
+finite. -/
+@[stacks 00OY]
+theorem _root_.exists_finite_inj_aeval_ringKrullDim_eq_of_adjoin_eq_top (k : Type*)
+    {S : Type*}
+    [Field k] [CommRing S] [Nontrivial S] [Algebra k S] {s : Set S} (hs : s.Finite)
+    (hgen : Algebra.adjoin k s = ⊤) :
+    ∃ (r : ℕ) (y : Fin r → S), (∀ i, y i ∈ Algebra.adjoin ℤ s) ∧
+      Function.Injective (MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S) ∧
+      (MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S).Finite ∧
+      ringKrullDim S = r := by
+  classical
+  obtain ⟨t, rfl⟩ := hs.exists_finset_coe
+  set x : Fin t.card → S := fun i ↦ (t.equivFin.symm i : S) with hxdef
+  have hxr : Set.range x = (t : Set S) := by
+    ext z
+    simp only [Set.mem_range, hxdef]
+    refine ⟨fun ⟨i, hi⟩ ↦ hi ▸ (t.equivFin.symm i).2, fun hz ↦ ⟨t.equivFin ⟨z, hz⟩, by simp⟩⟩
+  obtain ⟨r, y, hymem, hyinj, hyint⟩ :=
+    exists_aeval_inj_isIntegral t.card x
+      (isIntegral_aeval_of_adjoin_eq_top (k := k) (by rw [hxr]; exact hgen))
+  rw [hxr] at hymem
+  have hft : Algebra.FiniteType k S := ⟨⟨t, hgen⟩⟩
+  refine ⟨r, y, hymem, hyinj, ?_, ?_⟩
+  · refine hyint.to_finite ?_
+    have h : algebraMap k S = (MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S).toRingHom.comp
+        (algebraMap k (MvPolynomial (Fin r) k)) :=
+      ((MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S).comp_algebraMap).symm
+    exact (h ▸ RingHom.finiteType_algebraMap.mpr hft).of_comp_finiteType
+  · let inst : Algebra (MvPolynomial (Fin r) k) S :=
+      (MvPolynomial.aeval y : MvPolynomial (Fin r) k →ₐ[k] S).toRingHom.toAlgebra
+    have : Algebra.IsIntegral (MvPolynomial (Fin r) k) S := ⟨hyint⟩
+    have : FaithfulSMul (MvPolynomial (Fin r) k) S :=
+      (faithfulSMul_iff_algebraMap_injective _ _).mpr hyinj
+    rw [← Algebra.IsIntegral.ringKrullDim_eq (MvPolynomial (Fin r) k) S,
+      MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field,
+      zero_add, ENat.card_eq_coe_fintype_card, Fintype.card_fin]
+    rfl
 
 /-! ### Localizing `S` at the image of a submonoid of `R` -/
 
@@ -427,10 +265,8 @@ section
 
 attribute [local instance] MvPolynomial.algebraMvPolynomial
 
-/-- If the image of `x : S` in the localization `T` of `S` at the image of a submonoid `M` of `R`
-is integral over `K[Y_1, …, Y_d]`, where `K` is the localization of `R` at `M` and
-`Y_i ↦ z_i / 1`, then `c • x` is integral over `R[Y_1, …, Y_d]`, `Y_i ↦ z_i`, for some
-`c ∈ M`. -/
+/-- Let `K = M⁻¹R` and `T = M⁻¹S`. If the image of `x : S` in `T` is integral over `K[z_1, …, z_d]`,
+then `c • x` is integral over `R[z_1, …, z_d]` for some `c ∈ M`. -/
 private lemma exists_mem_smul_isIntegralElem_aeval (M : Submonoid R) [IsLocalization M K]
     [IsLocalization (Algebra.algebraMapSubmonoid S M) T] {d : ℕ} {z : Fin d → S} {x : S}
     (h : (aeval fun i ↦ algebraMap S T (z i) :
@@ -498,7 +334,7 @@ private lemma adjoin_image_eq_top (M : Submonoid R) [IsLocalization M K]
 
 end Square
 
-/-! ### Assembling the subalgebra -/
+/-! ### The subalgebra -/
 
 section Assemble
 
@@ -532,8 +368,8 @@ private lemma finite_aeval_of_isIntegralElem {d : ℕ} {S' : Subalgebra R S} {z 
     exact hint v v.2
   exact Algebra.IsIntegral.finite
 
-/-- `R[Y_1, …, Y_d] → S'` is injective as soon as its composite with the inclusion of the
-subalgebra `S'` in `S` is. -/
+/-- `R[Y_1, …, Y_d] → S'` is injective if its composite with the inclusion of the subalgebra `S'` in
+`S` is. -/
 private lemma injective_aeval_of_injective_aeval_val {d : ℕ} {S' : Subalgebra R S} {y : Fin d → S'}
     (h : Function.Injective (aeval (fun i ↦ (y i : S)) : MvPolynomial (Fin d) R →ₐ[R] S)) :
     Function.Injective (aeval y : MvPolynomial (Fin d) R →ₐ[R] S') := by
@@ -568,7 +404,26 @@ private lemma exists_pow_smul_mem_of_mem_adjoin {S' : Subalgebra R S} {f : R} {s
 
 end Assemble
 
-/-! ### Stacks 07NA -/
+/-! ### Finite algebras over a polynomial ring -/
+
+/-- Let `K = M⁻¹R` and `T = M⁻¹S`. If the images in `T` of the members of a finite set `g` are
+integral over `K[z_1, …, z_d]`, then their multiples by one `f ∈ M` are integral over
+`R[z_1, …, z_d]`. -/
+private lemma exists_mem_forall_smul_isIntegralElem_aeval {R S K T : Type*} [CommRing R]
+    [CommRing S] [CommRing K] [CommRing T] [Algebra R S] [Algebra R K] [Algebra S T] [Algebra R T]
+    [Algebra K T] [IsScalarTower R S T] [IsScalarTower R K T] (M : Submonoid R)
+    [IsLocalization M K] [IsLocalization (Algebra.algebraMapSubmonoid S M) T] {d : ℕ}
+    {z : Fin d → S} (g : Finset S)
+    (h : ∀ x ∈ g, (aeval fun i ↦ algebraMap S T (z i) :
+        MvPolynomial (Fin d) K →ₐ[K] T).toRingHom.IsIntegralElem (algebraMap S T x)) :
+    ∃ f ∈ M, ∀ x ∈ g,
+      (aeval z : MvPolynomial (Fin d) R →ₐ[R] S).toRingHom.IsIntegralElem (f • x) := by
+  classical
+  have := fun x hx ↦ exists_mem_smul_isIntegralElem_aeval M (h x hx)
+  choose! c hcM hc using this
+  refine ⟨∏ x ∈ g, c x, prod_mem hcM, fun x hx ↦ ?_⟩
+  rw [← Finset.mul_prod_erase g c hx, mul_comm, ← smul_smul]
+  exact isIntegralElem_smul _ (hc x hx) _
 
 /-- Stacks 07NA for given models `K` of the fraction field of `R` and `T` of `S ⊗_R K`. -/
 private theorem exists_subalgebra_finite_of_isLocalization (R S : Type*) [CommRing R] [IsDomain R]
@@ -580,7 +435,6 @@ private theorem exists_subalgebra_finite_of_isLocalization (R S : Type*) [CommRi
       Function.Injective (MvPolynomial.aeval y : MvPolynomial (Fin d) R →ₐ[R] S') ∧
       (MvPolynomial.aeval y : MvPolynomial (Fin d) R →ₐ[R] S').Finite ∧
       ∀ x : S, ∃ n : ℕ, f ^ n • x ∈ S' := by
-  classical
   obtain ⟨g, hg⟩ := (Algebra.FiniteType.out : (⊤ : Subalgebra R S).FG)
   have : Nontrivial T :=
     nontrivial_of_isLocalization (S := S) (nonZeroDivisors R) zero_notMem_nonZeroDivisors
@@ -589,57 +443,34 @@ private theorem exists_subalgebra_finite_of_isLocalization (R S : Type*) [CommRi
     exists_finite_inj_aeval_ringKrullDim_eq_of_adjoin_eq_top K (S := T)
       (g.finite_toSet.image (algebraMap S T)) (adjoin_image_eq_top (nonZeroDivisors R) hg)
   -- the `y i` lie in a `ℤ`-subalgebra generated by the image of `S`, hence come from `S`
-  have hylift : ∀ i, ∃ w : S, algebraMap S T w = y i := fun i ↦
-    Algebra.adjoin_le (S := (algebraMap S T).toIntAlgHom.range)
-      (by rintro _ ⟨w, _, rfl⟩; exact ⟨w, rfl⟩) (hyZ i)
-  choose z hz using hylift
-  -- clear denominators and torsion: `c x • x` is integral over `R[Y_1, …, Y_r]` in `S`
-  have hcgen : ∀ x ∈ g, ∃ c ∈ nonZeroDivisors R,
-      (aeval z : MvPolynomial (Fin r) R →ₐ[R] S).toRingHom.IsIntegralElem (c • x) := fun x _ ↦
-    exists_mem_smul_isIntegralElem_aeval (nonZeroDivisors R)
-      (by rw [funext hz]; exact RingHom.Finite.to_isIntegral hyfin _)
-  choose! c hcM hcint using hcgen
-  set f : R := ∏ x ∈ g, c x with hfdef
-  have hf0 : f ≠ 0 := Finset.prod_ne_zero_iff.mpr fun x hx ↦ nonZeroDivisors.ne_zero (hcM x hx)
-  have hfint : ∀ x ∈ g,
-      (aeval z : MvPolynomial (Fin r) R →ₐ[R] S).toRingHom.IsIntegralElem (f • x) := by
-    intro x hx
-    rw [show f • x = (∏ w ∈ g.erase x, c w) • (c x • x) by
-      rw [smul_smul, hfdef, ← Finset.mul_prod_erase g c hx, mul_comm]]
-    exact isIntegralElem_smul _ (hcint x hx) _
+  choose z hz using fun i ↦ Algebra.adjoin_le (S := (algebraMap S T).toIntAlgHom.range)
+    (by rintro _ ⟨w, _, rfl⟩; exact ⟨w, rfl⟩) (hyZ i)
+  obtain rfl : (fun i ↦ algebraMap S T (z i)) = y := funext hz
+  -- clear denominators and torsion: `f • x` is integral over `R[Y_1, …, Y_r]` in `S`
+  obtain ⟨f, hf, hfint⟩ := exists_mem_forall_smul_isIntegralElem_aeval (nonZeroDivisors R)
+    (K := K) (T := T) (z := z) g fun x _ ↦ RingHom.Finite.to_isIntegral hyfin _
   -- `S' = R[y_1, …, y_r, f x_1, …, f x_n]`
-  set gens : Set S := Set.range z ∪ (fun w ↦ f • w) '' (g : Set S) with hgens
-  have hzS' : ∀ i, z i ∈ Algebra.adjoin R gens := fun i ↦
-    Algebra.subset_adjoin (by rw [hgens]; exact Or.inl ⟨i, rfl⟩)
-  have hfS' : ∀ w ∈ (g : Set S), f • w ∈ Algebra.adjoin R gens := fun w hw ↦
-    Algebra.subset_adjoin (by rw [hgens]; exact Or.inr ⟨w, hw, rfl⟩)
+  let gens : Set S := Set.range z ∪ (f • ·) '' (g : Set S)
+  have hzS' : ∀ i, z i ∈ Algebra.adjoin R gens := fun i ↦ Algebra.subset_adjoin (.inl ⟨i, rfl⟩)
   have hgint : ∀ w ∈ gens,
       (aeval z : MvPolynomial (Fin r) R →ₐ[R] S).toRingHom.IsIntegralElem w := by
-    rw [hgens]
     rintro w (⟨i, rfl⟩ | ⟨w, hw, rfl⟩)
-    · rw [show z i = (aeval z : MvPolynomial (Fin r) R →ₐ[R] S).toRingHom (X i) by simp]
-      exact RingHom.isIntegralElem_map
-        (f := (aeval z : MvPolynomial (Fin r) R →ₐ[R] S).toRingHom)
+    · simpa using (aeval z : MvPolynomial (Fin r) R →ₐ[R] S).toRingHom.isIntegralElem_map (x := X i)
     · exact hfint w hw
-  refine ⟨r, Algebra.adjoin R gens, fun i ↦ ⟨z i, hzS' i⟩, f, hf0,
+  exact ⟨r, Algebra.adjoin R gens, fun i ↦ ⟨z i, hzS' i⟩, f, nonZeroDivisors.ne_zero hf,
     injective_aeval_of_injective_aeval_val
-      (injective_aeval_of_injective_aeval_map (K := K) (T := T)
-        (IsLocalization.injective K le_rfl) (by rw [funext hz]; exact hyinj)),
+      (injective_aeval_of_injective_aeval_map (IsLocalization.injective K le_rfl) hyinj),
     finite_aeval_of_isIntegralElem hzS' (Algebra.FiniteType.adjoin_of_finite
       ((Set.finite_range z).union (g.finite_toSet.image _)))
       fun v hv ↦ isIntegralElem_of_mem_adjoin _ hgint hv,
-    fun x ↦ exists_pow_smul_mem_of_mem_adjoin hfS' (hg ▸ Algebra.mem_top)⟩
+    fun x ↦ exists_pow_smul_mem_of_mem_adjoin
+      (fun w hw ↦ Algebra.subset_adjoin (.inr ⟨w, hw, rfl⟩)) (hg ▸ Algebra.mem_top)⟩
 
-/-- **Stacks 07NA** (Noether normalization over a domain). Let `R` be a domain and let `S` be an
-`R`-algebra of finite type with `R → S` injective. Then there are an integer `d`, an `R`-subalgebra
-`S'` of `S`, elements `y_1, …, y_d ∈ S'` and a nonzero `f ∈ R` such that the `R`-algebra map
-`R[Y_1, …, Y_d] → S'`, `Y_i ↦ y_i`, is injective and makes `S'` a finite module over
-`R[Y_1, …, Y_d]`, and such that every element of `S` lies in `S'` after multiplication by a power
-of `f`; the last condition says precisely that `S'_f ≅ S_f`. -/
-@[stacks 07NA "The chain `R → R[y_1, …, y_d] → S' → S` is realized with `S'` a `Subalgebra R S` and
-the middle map `MvPolynomial.aeval y`; `S'_f ≅ S_f` is stated in the elementary form
-`∀ x : S, ∃ n, f ^ n • x ∈ S'`."]
-public theorem _root_.exists_subalgebra_finite_inj_aeval_pow_smul_mem (R S : Type*) [CommRing R]
+/-- Let `R` be a domain and `S ⊇ R` an algebra of finite type. There are a subalgebra `S' ⊆ S` that
+is finite over a polynomial ring `R[Y_1, …, Y_d] ⊆ S'` and a nonzero `f ∈ R` such that every element
+of `S` lies in `S'` after multiplication by a power of `f`; that is, `S'_f = S_f`. -/
+@[stacks 07NA]
+theorem _root_.exists_subalgebra_finite_inj_aeval_pow_smul_mem (R S : Type*) [CommRing R]
     [IsDomain R] [CommRing S] [Algebra R S] [FaithfulSMul R S] [Algebra.FiniteType R S] :
     ∃ (d : ℕ) (S' : Subalgebra R S) (y : Fin d → S') (f : R), f ≠ 0 ∧
       Function.Injective (MvPolynomial.aeval y : MvPolynomial (Fin d) R →ₐ[R] S') ∧
@@ -648,8 +479,4 @@ public theorem _root_.exists_subalgebra_finite_inj_aeval_pow_smul_mem (R S : Typ
   exists_subalgebra_finite_of_isLocalization R S (Localization (nonZeroDivisors R))
     (Localization (Algebra.algebraMapSubmonoid S (nonZeroDivisors R)))
 
-end DCAG.RingTheory.GenericNormalization
-
-@[expose] public section
-
-end
+end DCAG.RingTheory.NagataNormalization

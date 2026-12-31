@@ -2,40 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CohomologyOverBaseUniverseLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesGlobalSections
-public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsUniverseLift
+public import AlgebraicSpaceTheory.SimplicialSpaces.Sites.Simplicial.ExtChangeOfUniverse
+public import Preliminaries.CohomologyOnSites.Cech.DegreeZeroAndSheafCondition
+public import Preliminaries.CohomologyOnSites.Cech.FirstVanishingAndSections
+public import Preliminaries.CohomologyOnSites.Cech.InjectivePresheafVanishing
+public import Preliminaries.CohomologyOnSites.Cech.IntegralComplexIsAResolution
+public import Preliminaries.CohomologyOnSites.Modules.SectionUniverseLift
+public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
+public import Preliminaries.ModulesOnSites.Sites.Topos.AbelianPushforwardExact
+public import SchemeTheory.EtaleCohomology.CechComparison.QuasiCoherentAffineAcyclicity
+public import SchemeTheory.EtaleCohomology.HenselianRings.StrictHenselizationComponentLift
+public import SchemeTheory.EtaleCohomology.StrictlyHenselianVanishing
+public import SchemeTheory.MoreOnGroupoidSchemes.SectionsOnIntersection
+public import SchemeTheory.ProEtaleCohomology.ProEtale.Site.GeometricPointStalk
 
 /-!
-# Cohomology of an algebraic space in the universe of its structure sheaf
+# The cohomology of an algebraic space in two universes
 
-Let `X` be an algebraic space over `Spec A`, for schemes in `Type u`. Its cohomology appears in
-this library in two module universes. `AlgebraicGeometry.Space.cohomologyOverBase` is the
-cohomology of an `𝒪_X`-module whose sections lie in a universe `max (u + 1) w` containing the
-small étale site; the Euler characteristic of Stacks 0DN1 is taken of it. The right derived
-functors of `DCAG.Cohomology.SiteModules.globalSectionsFunctor` on `𝒪_X`-modules with sections
-in `Type u`, the universe of the structure sheaf, are where direct images
-(`AlgebraicGeometry.Space.modulePushforward`) and their higher direct images live.
+Let `X` be an algebraic space over `Spec A` and `M` an `𝒪_X`-module with sections in the universe of
+the schemes.  The cohomology of `M` is the same in this universe and in a larger one.
 
-This file identifies the two: for an `𝒪_X`-module `M` with sections in `Type u`, the
-cohomology over the base ring of its universe lift is the universe lift of its cohomology,
-`Hⁱ(X, M↑) ≅ Hⁱ(X, M)↑` as `A`-modules.
+## Main definitions
+
+* `AlgebraicGeometry.Space.cohomologyOverBaseUliftForPresentationIso`: `Hⁱ(X, M↑) ≅ Hⁱ(X, M)↑`
 
 ## Main results
 
-* `AlgebraicGeometry.Space.hasSeparator_modules_ringUniverse`: the `𝒪_X`-modules with sections
-  in the universe of the structure sheaf have a separator.
-* `AlgebraicGeometry.Space.cohomologyOverBaseUliftForPresentationIso`: **`Hⁱ(X, M↑) ≅ Hⁱ(X, M)↑`**
-  over the base ring.
+* `AlgebraicGeometry.Space.hasSeparator_modules_ringUniverse`
 * `AlgebraicGeometry.Space.moduleFinite_cohomologyOverBase_uliftForPresentation_iff_rightDerived`,
-  `AlgebraicGeometry.Space.isZero_cohomologyOverBase_uliftForPresentation_iff_rightDerived` and
-  `AlgebraicGeometry.Space.finrank_cohomologyOverBase_uliftForPresentation`: finiteness,
-  vanishing and dimension of the cohomology may be read in either universe.
+  `AlgebraicGeometry.Space.isZero_cohomologyOverBase_uliftForPresentation_iff_rightDerived`:
+  finiteness and vanishing agree
 
 ## References
 
@@ -52,9 +57,7 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-/-- The `𝒪_F`-modules on the small étale ringed site of an algebraic space, at the universe of
-the structure rings, have a separator: they form a Grothendieck abelian category, the site being
-essentially small. -/
+/-- The category of `𝒪_F`-modules with sections in the universe of the schemes has a separator. -/
 theorem hasSeparator_modules_ringUniverse (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) :
     HasSeparator (Modules.{u, u} B S hS F hF) := by
@@ -69,11 +72,9 @@ variable (A : Type u) [CommRing A] (B : BigFppfSite.{u}) (hA : B.Contains (Spec 
     (X : (BigFppfOver B (Spec (.of A)) hA)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B (Spec (.of A)) hA X)
 
-/-- **The cohomology over the base ring of the universe lift of a module is the universe lift of
-its cohomology.** For an `𝒪_X`-module `M` with sections in the universe `u` of the structure
-sheaf, `AlgebraicGeometry.Space.cohomologyOverBase` of its universe lift is, as an `A`-module, the
-universe lift of the `i`-th right derived functor of global sections at `M`, with scalars
-restricted along `AlgebraicGeometry.Space.baseRingHom`. -/
+/-- Let `M` be an `𝒪_X`-module with sections in the universe of the schemes, and `M↑` its lift to a
+larger universe.  The cohomology `Hⁱ(X, M↑)` over `A` is the lift of the `i`-th right derived
+functor of global sections at `M`. -/
 def cohomologyOverBaseUliftForPresentationIso (M : Modules.{u, u} B (Spec (.of A)) hA X hX)
     (i : ℕ) :
     have := enoughInjectives_modules B (Spec (.of A)) hA X hX
@@ -86,21 +87,12 @@ def cohomologyOverBaseUliftForPresentationIso (M : Modules.{u, u} B (Spec (.of A
               (smallEtaleRingedSite B (Spec (.of A)) hA X hX).O)).rightDerived i).obj M)) := by
   have := enoughInjectives_modules B (Spec (.of A)) hA X hX
   have := hasSeparator_modules_ringUniverse B (Spec (.of A)) hA X hX
-  have := site_hasSheafify_addCommGrp.{u + 1, u, w}
-    (J := (smallEtaleRingedSite B (Spec (.of A)) hA X hX).J)
-  have := site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, w}
-    (J := (smallEtaleRingedSite B (Spec (.of A)) hA X hX).J)
-  have := site_hasSheafify_addCommGrp.{u + 1, u, u}
-    (J := (smallEtaleRingedSite B (Spec (.of A)) hA X hX).J)
-  have := moduleSheavesEnoughInjectives.{u + 1, u, u, w}
-    (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X hX).O)
   exact (ModuleCat.restrictScalars (baseRingHom A B hA X hX)).mapIso
-    ((rightDerivedGlobalSectionsUliftForPresentationIso.{w}
+    ((rightDerivedGlobalSectionsUliftIso.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X hX).O)
         i).app M).symm
 
-/-- Finiteness over the base ring of the cohomology of the universe lift of a module is
-finiteness of the cohomology of the module. -/
+/-- The `A`-module `Hⁱ(X, M↑)` is finite if and only if `Hⁱ(X, M)` is. -/
 theorem moduleFinite_cohomologyOverBase_uliftForPresentation_iff_rightDerived
     (M : Modules.{u, u} B (Spec (.of A)) hA X hX) (i : ℕ) :
     have := enoughInjectives_modules B (Spec (.of A)) hA X hX
@@ -115,8 +107,7 @@ theorem moduleFinite_cohomologyOverBase_uliftForPresentation_iff_rightDerived
     (cohomologyOverBaseUliftForPresentationIso.{u, w} A B hA X hX M i).toLinearEquiv]
   exact Module.Finite.equiv_iff ULift.moduleEquiv
 
-/-- Vanishing of the cohomology of the universe lift of a module is vanishing of the cohomology
-of the module. -/
+/-- `Hⁱ(X, M↑) = 0` if and only if `Hⁱ(X, M) = 0`. -/
 theorem isZero_cohomologyOverBase_uliftForPresentation_iff_rightDerived
     (M : Modules.{u, u} B (Spec (.of A)) hA X hX) (i : ℕ) :
     have := enoughInjectives_modules B (Spec (.of A)) hA X hX
@@ -134,5 +125,3 @@ theorem isZero_cohomologyOverBase_uliftForPresentation_iff_rightDerived
   exact ⟨fun h ↦ @Equiv.subsingleton _ _ e.symm h, fun h ↦ @Equiv.subsingleton _ _ e h⟩
 
 end AlgebraicGeometry.Space
-
-end

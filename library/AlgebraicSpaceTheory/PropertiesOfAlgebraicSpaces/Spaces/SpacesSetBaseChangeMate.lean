@@ -2,86 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SpacesSetBaseChangeMate.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardEtaleBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SmallEtaleBaseChangeMate
 
 /-!
-# The spaces-étale base-change isomorphism is a mate, at the universe of the structure rings
+# The base change isomorphism for sheaves of sets on étale sites is a mate
 
-Let
-
-```
-X' --i--> X
-|f'       |f
-Y' --g--> Y
-```
-
-be a cartesian square of algebraic spaces over a scheme `S` contained in a big fppf site `B`,
-with `g` étale.  `AlgebraicGeometry.Space.spacesSetPushforwardBaseChangeIso` is Stacks 03LR,
-part (1) on the spaces-étale sites with coefficients in `Type u`, the universe of the structure
-rings — the instance of the square that the module development consumes, because the direct
-image of modules applies the direct image of sheaves of *sets* to the sheaf underlying a module
-and that direct image exists only at `Type u`.
-
-This file proves that this isomorphism **is** the adjunction mate of the comparison of the two
-composite direct images, with respect to the two adjunctions of Stacks 03LP between restriction
-along étale postcomposition and restriction along base change; and records the unit square that
-the mate relation is equivalent to.
-
-Nothing here is new mathematics.
-`AlgebraicGeometry.Space.mateEquiv_spacesPushforwardBaseChangeIso`
-(`PropertiesOfAlgebraicSpaces/Spaces/Topologies/SmallEtaleBaseChangeMate.lean`) is the same
-statement with coefficients in `Type (u + 1)`, and the coefficient category plays no role in its
-proof: the two inputs are
-`AlgebraicGeometry.Space.mateEquiv_spacesEtaleBaseChangeSquare`, a statement about the *sites*
-with no coefficients at all, and
-`CategoryTheory.mateEquiv_sheafPushforwardContinuousNatTrans`, which is stated for an arbitrary
-coefficient category.  So the port is the two assemblies of the comparison of composites,
-repeated at `Type u`, and one `exact`.
+Let `X' = X ×_Y Y'` be a fibre product of algebraic spaces with `g : Y' ⟶ Y` étale. The base change
+isomorphism for the direct images of sheaves of sets on the sites of étale algebraic spaces is the
+mate of the comparison of the two composites of direct images. So this mate is an isomorphism.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.spacesSetPushforwardCompSquare`: the comparison of the two composite
-  direct images around the square on the spaces-étale sites, with coefficients in `Type u`.
+* `AlgebraicGeometry.Space.spacesSetPushforwardCompSquare`: the comparison of the two composites of
+  direct images.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.mateEquiv_spacesSetPushforwardBaseChangeIso`: **the mate
-  characterization.**  The mate of the inverse of
-  `AlgebraicGeometry.Space.spacesSetPushforwardBaseChangeIso` is
-  `AlgebraicGeometry.Space.spacesSetPushforwardCompSquare`.
-* `AlgebraicGeometry.Space.spacesSetPushforwardCompSquare_eq` and
-  `AlgebraicGeometry.Space.spacesSetPushforwardBaseChangeIso_inv`: both sides of the mate
-  relation are the restriction to sheaves of the corresponding statement about the sites.
+* `AlgebraicGeometry.Space.mateEquiv_spacesSetPushforwardBaseChangeIso`,
+  `AlgebraicGeometry.Space.isIso_mateEquiv_symm_spacesSetPushforwardCompSquare`: the two statements
+  above.
 
 ## Implementation notes
 
-The claim recorded in the implementation notes of
-`StacksFrontier/AlgebraicGeometry/Spaces/ModuleHigherPushforwardBaseChangeCanonical.lean` that the
-`Type u` copies of Stacks 03LR, part (1) have *no* mate characterization is therefore false of
-the spaces-étale copy: the characterization is the port below.  What is genuinely absent is the
-corresponding statement for
-`AlgebraicGeometry.Space.smallEtaleSetPushforwardBaseChangeIso`, where the four functors are
-conjugates by the comparison equivalences of Stacks 03G1 and the comparison of the two
-assemblies is a separate computation.
-
-No `@[stacks]` attribute appears here.  Stacks 03LR, part (1) is already carried by
-`AlgebraicGeometry.Space.smallEtalePushforwardBaseChangeIso`, and identifying an isomorphism
-with its mate is not a separate numbered assertion.
+Sheaves have values in `Type u`, the universe of the structure rings.
 
 ## References
 
-* [Stacks Project, Tag 03LR](https://stacks.math.columbia.edu/tag/03LR)
-* [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
 * [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
+* [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
+* [Stacks Project, Tag 03LR](https://stacks.math.columbia.edu/tag/03LR)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory
 
@@ -93,24 +53,19 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y X' Y' : AlgebraicSpaces B S hS}
   (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y)
 
-/-- The comparison of the two composite direct images of a commuting square of algebraic spaces
-on the spaces-étale sites, with coefficients in `Type u`: both composites are restriction along
-base change along the common composite `X' ⟶ Y` of the square, by the composition isomorphism of
-Stacks 03G2, part (2).
-
-This is `AlgebraicGeometry.Space.spacesPushforwardCompSquare` one universe down. -/
-noncomputable def spacesSetPushforwardCompSquare (w : i ≫ f = f' ≫ g) :
+/-- For a commutative square of algebraic spaces, the comparison of the two composites of direct
+images of sheaves of sets. -/
+def spacesSetPushforwardCompSquare (w : i ≫ f = f' ≫ g) :
     spacesSetBaseChange B S hS i ⋙ spacesSetBaseChange B S hS f ⟶
       spacesSetBaseChange B S hS f' ⋙ spacesSetBaseChange B S hS g :=
-  (spacesBaseChange_pushforward_compTypeU B S hS i f).hom ≫
-    eqToHom (congrArg (fun k : X' ⟶ Y =>
+  (spacesBaseChangePushforwardCompTypeU B S hS i f).hom ≫
+    eqToHom (congrArg (fun k : X' ⟶ Y ↦
       (spacesBaseChange B S hS k).functor.sheafPushforwardContinuous (Type u)
         (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X')) w) ≫
-    (spacesBaseChange_pushforward_compTypeU B S hS f' g).inv
+    (spacesBaseChangePushforwardCompTypeU B S hS f' g).inv
 
-/-- The comparison of the two composite direct images is the restriction to sheaves of the
-comparison `AlgebraicGeometry.Space.spacesBaseChangeCompSquare` of the two composites of base
-change on the sites. -/
+/-- The comparison of the two composites of direct images is induced by that of the two composites
+of base change on the sites. -/
 theorem spacesSetPushforwardCompSquare_eq (w : i ≫ f = f' ≫ g) :
     letI := Functor.isContinuous_comp (spacesBaseChange B S hS g).functor
       (spacesBaseChange B S hS f').functor
@@ -130,8 +85,8 @@ theorem spacesSetPushforwardCompSquare_eq (w : i ≫ f = f' ≫ g) :
     Functor.sheafPushforwardContinuousNatTrans_eqToHom, Category.assoc]
   rfl
 
-/-- The spaces-étale base-change isomorphism of Stacks 03LR, part (1) at the universe of the
-structure rings is the restriction to sheaves of the Beck–Chevalley isomorphism of the sites. -/
+/-- The inverse of the base change isomorphism is induced by the Beck–Chevalley isomorphism of the
+sites. -/
 theorem spacesSetPushforwardBaseChangeIso_inv (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom)
     [((spacesBaseChange B S hS f').functor ⋙
@@ -147,13 +102,8 @@ theorem spacesSetPushforwardBaseChangeIso_inv (sq : IsPullback i f' f g)
         (SpacesEtale.topology B S hS Y') (SpacesEtale.topology B S hS X) :=
   rfl
 
-/-- **Beck–Chevalley on the spaces-étale sites at the universe of the structure rings, as a
-mate.**  The mate of the inverse of the base-change isomorphism of Stacks 03LR, part (1), with
-respect to the two adjunctions of Stacks 03LP between restriction along étale postcomposition
-and restriction along base change, is the comparison of the two composite direct images.
-
-This is `AlgebraicGeometry.Space.mateEquiv_spacesPushforwardBaseChangeIso` at `Type u`; the
-coefficient category plays no part in the proof. -/
+/-- For a fibre product with `g` étale, the mate of the inverse of the base change isomorphism is
+the comparison of the two composites of direct images. -/
 theorem mateEquiv_spacesSetPushforwardBaseChangeIso (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom) :
     mateEquiv (spacesEtalePostcompSheafAdjunction B S hS (Type u) i
@@ -182,8 +132,8 @@ theorem mateEquiv_spacesSetPushforwardBaseChangeIso (sq : IsPullback i f' f g)
   rw [spacesSetPushforwardBaseChangeIso_inv, spacesSetPushforwardCompSquare_eq]
   exact key
 
-/-- The inverse mate of the comparison of the two composite direct images is the inverse of the
-base-change isomorphism. -/
+/-- The inverse mate of the comparison of the two composites of direct images is the inverse of the
+base change isomorphism. -/
 private theorem mateEquiv_symm_spacesSetPushforwardCompSquare (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom) :
     (mateEquiv (spacesEtalePostcompSheafAdjunction B S hS (Type u) i
@@ -195,14 +145,8 @@ private theorem mateEquiv_symm_spacesSetPushforwardCompSquare (sq : IsPullback i
   rw [← mateEquiv_spacesSetPushforwardBaseChangeIso B S hS i f' f g sq hg,
     Equiv.symm_apply_apply]
 
-/-- **The mate of the comparison of composite direct images is invertible, on the spaces-étale
-sites at the universe of the structure rings.**  By
-`AlgebraicGeometry.Space.mateEquiv_spacesSetPushforwardBaseChangeIso` that mate *is* the inverse
-of the base-change isomorphism of Stacks 03LR, part (1).
-
-This is the back face of the cube along which
-`DCAG.CategoryTheory.isIso_mateEquiv_symm_of_reflectsIsomorphisms` transports invertibility to
-the module statement of Stacks 03LX. -/
+/-- For a fibre product with `g` étale, the inverse mate of the comparison of the two composites of
+direct images is an isomorphism. -/
 theorem isIso_mateEquiv_symm_spacesSetPushforwardCompSquare (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom) :
     IsIso ((mateEquiv (spacesEtalePostcompSheafAdjunction B S hS (Type u) i
@@ -215,5 +159,3 @@ theorem isIso_mateEquiv_symm_spacesSetPushforwardCompSquare (sq : IsPullback i f
     (IsIso (spacesSetPushforwardBaseChangeIso B S hS i f' f g sq hg).inv)
 
 end AlgebraicGeometry.Space
-
-end

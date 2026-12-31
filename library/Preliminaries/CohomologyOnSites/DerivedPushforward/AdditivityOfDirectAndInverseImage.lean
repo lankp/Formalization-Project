@@ -2,78 +2,76 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/AdditivityOfDirectAndInverseImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Homology.Homotopy
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.Grp.AB
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.RingedSite
 
 /-!
 # Additivity of the direct and inverse images of sheaves of modules
 
-The right derived direct image of Stacks 07A6, and the comparison of successive right derived
-direct images of Stacks 0D6E, both take place on homotopy categories of complexes of sheaves
-of modules. Forming `F.mapHomotopyCategory` requires `F` to be additive, so every statement in
-that family rests on the additivity of the underlying underived functor. This file supplies it
-for the whole transport chain of Stacks 03D1, 03D2 and 03D6.
-
-The substance is one lemma. The inverse image of Stacks 03D2 along a finite-product-preserving
-functor `Φ` between categories of sheaves of sets acts on a morphism of sheaves of modules by
-`Φ`, on the nose, on the underlying sheaves of sets
-(`DCAG.Sheaves.ToposPullback.moduleSheafFunctor_map_pullbackModuleMap`), while the addition on
-each transported module is `Φ` applied to the addition map of the source read through the
-product comparison (`CategoryTheory.Sheaf.moduleAddObj`). So additivity in the *morphism*
-variable is the statement that `Φ` carries one commuting square to another, and reduces, through
-`Functor.map_comp_apply` and `Functor.map_lift_apply`, to the additivity of each
-`φ.val.app X` — no adjointness, no exactness, no sheafification.
-
-That route matters: the direct image of modules is a right adjoint
-(`DCAG.Sheaves.RingedToposModules.pullbackAdjPushforwardModules`), so its additivity would
-also follow from `CategoryTheory.Adjunction.right_adjoint_additive` — but that adjunction is only
-available under `HasWeakSheafify X.J AddCommGrpCat` and
-`X.J.WEqualsLocallyBijective AddCommGrpCat`, because the left adjoint goes through extension of
-scalars. Neither hypothesis is inhabited at an arbitrary site, and neither appears in the
-statement of Stacks 03D1 or 03D6, so routing additivity through the adjunction would have
-imported two hypotheses that the source does not have. Everything below is unconditional.
+The inverse image of sheaves of modules along a functor of categories of sheaves of sets that
+preserves finite products is additive. So are the direct images along a morphism of topoi and along
+a morphism of ringed topoi.
 
 ## Main results
 
-* `DCAG.Sheaves.ToposPullback.additive_pullbackModuleFunctor` (Stacks 03D2): the inverse image
-  of sheaves of modules along a finite-product-preserving functor is additive.
-* `DCAG.Sheaves.ToposPushforward.additive_pushforwardModuleFunctor` (Stacks 03D1): the direct
-  image of sheaves of modules along a morphism of topoi is additive.
-* `DCAG.Sheaves.RingedToposModules.additive_directImageModules`,
-  `DCAG.Sheaves.RingedToposModules.additive_pushforwardModules` (Stacks 03D6, part (1)): the
-  same for the direct image read as a functor to modules over the structure sheaf, and for the
-  direct image along a morphism of ringed topoi.
-
-## Implementation notes
-
-Each statement is given as its own `instance` rather than left to instance search, because
-`pushforwardModuleFunctor` and `pushforwardModules` are plain `def`s: an instance proved at one
-spelling does not fire at its unfolding.
-
-`moduleSheafFunctor_map_add_eq` and `pullbackModuleFunctor_map_addObj` are stated at the raw
-type of the transported group, with no expected type imposed on the sides. Writing the chain as
-a single tactic proof fails instead: the closing `rw [Functor.map_comp_apply]` is rejected
-because the goal's `x` is typed through `((pullbackModuleFunctor J Φ O).obj G).val.obj X` while
-the rewrite needs it at `(Φ ⋙ Sheaf.sectionsFunctor J X).obj (Sheaf.moduleSheaf O G)`, and the
-two spellings only agree at default transparency.
-
-No tag is placed. Stacks Tag 0D6E is registered (`@[stacks 0D6E]`) on the invertibility of the
-derived
-comparison alone, and none of these results is any clause of 0D6E, 03D1, 03D2 or 03D6 — they are
-the additivity premise those statements consume, not part of what they assert.
+* `DCAG.Sheaves.ToposPullback.additive_pullbackModuleFunctor`: the inverse image.
+* `DCAG.Sheaves.ToposPushforward.additive_pushforwardModuleFunctor`: the direct image along a
+  morphism of topoi.
+* `DCAG.Sheaves.RingedToposModules.additive_pushforwardModules`: the direct image along a morphism
+  of ringed topoi.
 
 ## References
 
 * [Stacks Project, Tag 03D1](https://stacks.math.columbia.edu/tag/03D1)
 * [Stacks Project, Tag 03D2](https://stacks.math.columbia.edu/tag/03D2)
 * [Stacks Project, Tag 03D6](https://stacks.math.columbia.edu/tag/03D6)
-* [Stacks Project, Tag 0D6E](https://stacks.math.columbia.edu/tag/0D6E)
 -/
 
 @[expose] public section
@@ -92,62 +90,36 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (Φ : Sheaf K (Type ww') ⥤ Sheaf J (Type ww)) [PreservesFiniteProducts Φ]
   (O : Sheaf K RingCat.{ww'}) {G G' : SheafOfModules.{ww'} O}
 
+omit [J.HasSheafCompose (forget RingCat.{ww})] [K.HasSheafCompose (forget RingCat.{ww'})]
+  [J.HasSheafCompose (forget AddCommGrpCat.{ww})] [K.HasSheafCompose (forget AddCommGrpCat.{ww'})]
+  [PreservesFiniteProducts Φ] in
+/-- A functor `P` to sets that preserves finite products carries the pair of two morphisms followed
+by `c` to the pair of their images followed by `P(c)`. -/
+private lemma map_lift_comp_apply {P : Sheaf K (Type ww') ⥤ Type ww} [PreservesFiniteProducts P]
+    {A B E Z : Sheaf K (Type ww')} (a : Z ⟶ A) (b : Z ⟶ B) (c : A ⨯ B ⟶ E) (x : P.obj Z) :
+    P.map (Limits.prod.lift a b ≫ c) x = P.map c (P.prodObjMk (P.map a x) (P.map b x)) := by
+  rw [Functor.map_comp_apply, Functor.map_lift_apply]
+
 omit [K.HasSheafCompose (forget RingCat.{ww'})] in
-/-- The underlying morphism of sheaves of sets of a sum of two morphisms of sheaves of modules
-is the pair of the two underlying morphisms followed by the addition map of the target. This is
-the hom-level form of additivity, in the shape a finite-product-preserving functor can
-transport. -/
-lemma moduleSheafFunctor_map_add_eq (φ ψ : G ⟶ G') :
+/-- On the underlying sheaves of sets, the sum of two morphisms of sheaves of modules is the pair of
+the two morphisms followed by the addition of the target. -/
+lemma moduleSheafFunctor_map_add (φ ψ : G ⟶ G') :
     (moduleSheafFunctor O).map (φ + ψ) =
       Limits.prod.lift ((moduleSheafFunctor O).map φ) ((moduleSheafFunctor O).map ψ) ≫
-        Sheaf.moduleAddHom O G' := by
-  refine Sheaf.hom_ext_sections (fun X s ↦ ?_)
-  rw [Functor.map_comp_apply, Functor.map_lift_apply, Sheaf.sectionsFunctor_map_moduleAddHom]
-  rfl
+        Sheaf.moduleAddHom O G' :=
+  Sheaf.hom_ext_sections fun X s ↦ ((map_lift_comp_apply ((moduleSheafFunctor O).map φ)
+    ((moduleSheafFunctor O).map ψ) _ s).trans
+      (Sheaf.sectionsFunctor_map_moduleAddHom O G' X _ _)).symm
 
-omit [J.HasSheafCompose (forget RingCat.{ww})] [J.HasSheafCompose (forget AddCommGrpCat.{ww})] in
-/-- The inverse image of a morphism of sheaves of modules, read on a section, is `Φ` followed by
-sections applied to the underlying morphism of sheaves of sets. This is
-`moduleSheafFunctor_map_pullbackModuleMap` at the level of a single element. -/
-lemma pullbackModuleFunctor_map_apply (χ : G ⟶ G') (X : Cᵒᵖ)
-    (x : (Φ ⋙ Sheaf.sectionsFunctor J X).obj (Sheaf.moduleSheaf O G)) :
-    (((pullbackModuleFunctor J Φ O).map χ).val.app X).hom x =
-      (Φ ⋙ Sheaf.sectionsFunctor J X).map ((moduleSheafFunctor O).map χ) x := rfl
-
-omit [J.HasSheafCompose (forget RingCat.{ww})] [J.HasSheafCompose (forget AddCommGrpCat.{ww})] in
-/-- The addition of two morphisms of inverse-image modules, read on a section. -/
-lemma pullbackModuleFunctor_add_apply
-    (α β : (pullbackModuleFunctor J Φ O).obj G ⟶ (pullbackModuleFunctor J Φ O).obj G')
-    (X : Cᵒᵖ) (x : (Φ ⋙ Sheaf.sectionsFunctor J X).obj (Sheaf.moduleSheaf O G)) :
-    ((α + β).val.app X).hom x = (α.val.app X).hom x + (β.val.app X).hom x := rfl
-
-omit [J.HasSheafCompose (forget RingCat.{ww})] [K.HasSheafCompose (forget RingCat.{ww'})]
-  [J.HasSheafCompose (forget AddCommGrpCat.{ww})] in
-/-- `Φ` followed by sections carries the additivity square of `moduleSheafFunctor_map_add_eq` to
-the addition of the transported module. Stated at the raw type of that module. -/
-lemma pullbackModuleFunctor_map_addObj (X : Cᵒᵖ) (φ ψ : G ⟶ G')
-    (x : (Φ ⋙ Sheaf.sectionsFunctor J X).obj (Sheaf.moduleSheaf O G)) :
-    letI := Sheaf.moduleObjAddCommGroup O G' (Φ ⋙ Sheaf.sectionsFunctor J X)
-    (Φ ⋙ Sheaf.sectionsFunctor J X).map
-        (Limits.prod.lift ((moduleSheafFunctor O).map φ) ((moduleSheafFunctor O).map ψ) ≫
-          Sheaf.moduleAddHom O G') x =
-      (Φ ⋙ Sheaf.sectionsFunctor J X).map ((moduleSheafFunctor O).map φ) x +
-        (Φ ⋙ Sheaf.sectionsFunctor J X).map ((moduleSheafFunctor O).map ψ) x := by
-  rw [Functor.map_comp_apply, Functor.map_lift_apply]
-  rfl
-
-/-- **Stacks 03D2**, additivity: the inverse image of sheaves of modules along a
-finite-product-preserving functor between categories of sheaves of sets is an additive functor.
-Unconditional — no adjointness and no sheafification. -/
+/-- The inverse image of sheaves of modules along a functor between categories of sheaves of sets
+that preserves finite products is additive. Source: [Stacks Project, Tag 03D2]. -/
 instance additive_pullbackModuleFunctor : (pullbackModuleFunctor J Φ O).Additive where
-  map_add {G G' φ ψ} := by
-    refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun X ↦
-      ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_))
-    refine (pullbackModuleFunctor_map_apply J Φ O (φ + ψ) X x).trans ?_
-    refine ((congrArg (fun m ↦ (Φ ⋙ Sheaf.sectionsFunctor J X).map m x)
-      (moduleSheafFunctor_map_add_eq O φ ψ)).trans ?_).trans
-        (pullbackModuleFunctor_add_apply J Φ O _ _ X x).symm
-    exact pullbackModuleFunctor_map_addObj J Φ O X φ ψ x
+  map_add {_ _ φ ψ} :=
+    SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun X ↦
+      ModuleCat.hom_ext (LinearMap.ext fun x ↦
+        (congrArg (fun m ↦ (Φ ⋙ Sheaf.sectionsFunctor J X).map m x)
+          (moduleSheafFunctor_map_add O φ ψ)).trans
+            (map_lift_comp_apply (P := Φ ⋙ Sheaf.sectionsFunctor J X) _ _ _ x)))
 
 end DCAG.Sheaves.ToposPullback
 
@@ -165,9 +137,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (f : MorphismOfTopoi (Sheaf J (Type ww)) (Sheaf K (Type ww')))
   (O : Sheaf J RingCat.{ww})
 
-/-- **Stacks 03D1**, additivity: the direct image of sheaves of modules along a morphism of
-topoi is an additive functor. Restated at the `pushforwardModuleFunctor` spelling, since that
-is a plain `def` and the instance on `pullbackModuleFunctor` does not fire at it. -/
+/-- The direct image of sheaves of modules along a morphism of topoi is additive. Source:
+[Stacks Project, Tag 03D1]. -/
 instance additive_pushforwardModuleFunctor : (pushforwardModuleFunctor f O).Additive :=
   inferInstanceAs (pullbackModuleFunctor K f.pushforward O).Additive
 
@@ -185,9 +156,8 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   [J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [K.HasSheafCompose (forget AddCommGrpCat.{w'})]
 
-/-- The direct image of a sheaf of modules over the inverse-image sheaf of rings, read as a
-sheaf of modules over the structure sheaf, is additive: it is the direct image of Stacks 03D1
-followed by restriction of scalars along the unit, and restriction of scalars is additive. -/
+/-- The direct image, from modules over the inverse image of a sheaf of rings `O` to `O`-modules, is
+additive. -/
 instance additive_directImageModules
     (f : MorphismOfTopoi (Sheaf J (Type w)) (Sheaf K (Type w')))
     (O : Sheaf K RingCat.{w'}) :
@@ -202,10 +172,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})]
 
-/-- **Stacks 03D6, part (1)**, additivity: the direct image of sheaves of modules along a
-morphism of ringed topoi is an additive functor. This is the premise that lets
-`(pushforwardModules f).mapHomotopyCategory (ComplexShape.up ℤ)` be formed, and so the premise
-of the right derived direct image of Stacks 07A6 and of its composition law, Stacks 0D6E. -/
+/-- The direct image of sheaves of modules along a morphism of ringed topoi is additive. Source:
+[Stacks Project, Tag 03D6]. -/
 instance additive_pushforwardModules (f : RingedToposHom X Y) :
     (pushforwardModules f).Additive :=
   inferInstanceAs (SheafOfModules.restrictScalars f.fSharpInverseImage ⋙

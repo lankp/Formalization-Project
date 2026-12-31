@@ -2,114 +2,73 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectionFormula/LocalityRingedSpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.CommGrp_
+public import Preliminaries.Categories.Adjunction.ProjectionFormulaMap
+public import Preliminaries.Categories.CategoryTheory.Adjunction.Mates
 public import Preliminaries.CohomologyOfSheaves.CechAndResolutions.KInjectiveRestriction
 public import Preliminaries.CohomologyOfSheaves.DerivedLocality.InvertibilityOnAnOpenCover
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationComparison
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ConnectivityOnABasis
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.FiniteFreeRepresentation
 public import Preliminaries.CohomologyOfSheaves.ProjectionFormula.Locality
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.OpenImmersionPullback
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparison
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.Fitting.Basic
+public import Preliminaries.MoreOnAlgebra.Projective.Invertible
+public import Preliminaries.MoreOnAlgebra.Pushout.AffineGluing
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.AmplePowers.ModuleStalk
+public import Preliminaries.SheavesOfModules.ClosedPushforward.Basic
+public import Preliminaries.SheavesOfModules.NonvanishingTrivialization.Basic
+public import Preliminaries.SheavesOfModules.PicardBaseChange.InversePairing
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Preliminaries.SheavesOfModules.TensorCoherence.Basic
 public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
-public import Preliminaries.Tags.StacksAttribute
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
+public import Preliminaries.SheavesOnSpaces.PullbackTensor.GradedAlgebra
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 
 /-!
-# The projection formula for a morphism of ringed spaces, locally on the target
+# Isomorphisms of modules on a ringed space are local
 
-For a morphism of ringed spaces `f : Z ⟶ X`,
-`library/SchemeTheory/CohomologyOfSchemes/ProjectionFormula/Basic.lean` builds the canonical map
-
-`DCAG.AffineProjectionFormula.projectionFormulaMap f 𝒢 ℋ : f_*𝒢 ⊗_{𝒪_X} ℋ ⟶ f_*(𝒢 ⊗_{𝒪_Z} f^*ℋ)`
-
-and `ProjectionFormula/FiniteLocallyFree.lean` proves it invertible, for an arbitrary morphism of
-ringed spaces and with no hypothesis on `𝒢`, when `ℋ` is free of finite rank.  This file removes
-the globality of that hypothesis **for a morphism of ringed spaces**: the map is invertible as
-soon as `ℋ` is free of finite rank on each member of an open covering of the target.
-
-`ProjectionFormula/Locality.lean` proves the same statement for a morphism of *schemes*.  It is
-not subsumed by this file and is kept: it is cheaper, and it has consumers which already hold the
-scheme spelling of every functor involved.  What this file adds is the generality
-[Stacks, Tag 01E8] actually asks for — an arbitrary morphism of ringed spaces.
-
-## The argument, and what was already in the library
-
-The argument is the one of `ProjectionFormula/Locality.lean`, which is in turn the second half of
-the tag's own sentence *"This is clear when `ℰ = 𝒪_Y^{⊕ n}`, and follows in general by working
-locally on `Y`"*.  Nothing in it is new mathematics, and — this was the surprise — nothing in it
-needed new ringed-space geometry either.  Each of the five inputs the scheme proof draws from the
-scheme API has a ringed-space counterpart already in the library:
-
-* **invertibility of a morphism of sheaves of modules is local on the space**:
-  `DCAG.Cohomology.isIso_of_isIso_jStar_map_of_iSup_eq_top`, for an arbitrary sheaf of rings on
-  an arbitrary topological space, in place of
-  `DCAG.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_restrict`;
-* **the open subspace and its inclusion**: `DCAG.Cohomology.HigherDirectImage.restrictToOpen`
-  and `openSubspaceInclusion`, in place of `V.ι` of a scheme;
-* **the restriction functor and its adjunction with invertible counit**:
-  `ExtensionByZeroModules.jStar` with `jStarAdjunction` and
-  `ExtensionByZeroModules.isIso_jStarAdjunction_counit`, in place of
-  `AlgebraicGeometry.Scheme.Modules.restrictAdjunction`;
-* **base change along the restriction square**:
-  `DCAG.Cohomology.HigherDirectImage.modulePushforwardRestrictIso`, in place of
-  `DCAG.AlgebraicGeometry.AffineBaseChange.isIso_baseChangeNatTrans_restrictSquare`;
-* **functoriality of the inverse image**: `RingedSpaceModuleAdjunction.modulePullbackComp` and
-  `modulePullbackCongr`, in place of `AlgebraicGeometry.Scheme.Modules.pullbackComp` and
-  `pullbackCongr`.
-
-The remaining input, the finite-free case
-`DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_free`, was already stated for an
-arbitrary morphism of ringed spaces, as was the tensor transport
-`DCAG.AffineProjectionFormula.isIso_pullback_tensorSheaf_map` and the three abstract
-category-theoretic facts of `ProjectionFormula/Locality.lean`, all of which are reused verbatim.
+The projection formula `f_* 𝒢 ⊗ ℋ ≅ f_*(𝒢 ⊗ f^* ℋ)` for a finite locally free module `ℋ`
+([Stacks, Tag 01E8]) is local on the target. This file proves that isomorphisms of modules are
+local, and that restriction to an open of the target is compatible with direct and inverse images.
 
 ## Main definitions
 
-* `DCAG.AffineProjectionFormula.moduleRestrictionIsoPullback`: restriction of modules to an
-  open subspace is the inverse image along the open-subspace inclusion.
-* `DCAG.AffineProjectionFormula.pullbackRestrictSquareIsoRingedSpace`: the two ways of pulling
-  back around the square obtained by restricting a morphism of ringed spaces over an open of its
-  target agree.
+* `DCAG.AffineProjectionFormula.moduleRestrictionIsoPullback`: the restriction to an open subspace
+  is the inverse image along its inclusion.
+* `DCAG.AffineProjectionFormula.pullbackRestrictSquareIsoRingedSpace`: the inverse image commutes
+  with restriction to an open.
 
-## Implementation notes
+## Main results
 
-*The four spellings of restriction to an open are the same functor on the nose.*  The library
-carries `ExtensionByZeroModules.jStar V 𝒪` (restriction along the image functor on opens),
-`DCAG.Cohomology.HigherDirectImage.moduleRestriction X V` (the same, packaged for a ringed
-space), `DCAG.Cohomology.openInclusionSiteRestriction X V` (the same, packaged for the open
-immersion `X.ofRestrict`), and `RingedSpaceModuleAdjunction.modulePullback` of the inclusion.  The
-first three are equal by `rfl` — all three are `SheafOfModules.pushforward` of an identity along
-the image functor of the open embedding, and the three spellings of the restricted sheaf of rings
-agree too — so they are used interchangeably below, with the type ascribed where the elaborator
-needs it.  The fourth is only *isomorphic* to them, by uniqueness of left adjoints, and that is
-`moduleRestrictionIsoPullback`; it is needed because the tensor transport is stated for the
-inverse image while the base change along the restriction square is stated for the restriction,
-and `isIso_moduleRestriction_map_iff` is the crossing.
-
-*Only naturality of the restriction-square base change is used.*  As in the scheme proof, no
-compatibility of the projection-formula map itself with restriction is needed; the transport is
-along a morphism in the module on the target, through the naturality square of
-`DCAG.AffineProjectionFormula.projectionFormulaNatTrans`.  In particular
-`DCAG.Cohomology.HigherDirectImage.modulePushforwardRestrictIso` is consumed only through
-`DCAG.AffineProjectionFormula.isIso_functor_map_of_natIso`, so its description on sections is
-not needed either.
-
-*The hypothesis is finite local freeness written out pointwise*, as in
-`DCAG.AffineProjectionFormula.isIso_projectionFormulaMap_of_isFiniteLocallyFree`: for every
-point an open neighbourhood on which the module is isomorphic to `SheafOfModules.free I` for a
-finite `I : Type u`.  That is the condition of [Stacks, Tag 01C6]; the passage to the class
-`AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree`, which at schemes is
-`DCAG.Modules.isFiniteLocallyFree_iff_localGenerators`, compares local generators data on the
-*slice* sites with restriction to *open subspaces* and is not carried out here.
+* `DCAG.AffineProjectionFormula.isIso_of_isIso_moduleRestriction`: a morphism of modules that is an
+  isomorphism on each member of an open cover is an isomorphism.
+* `DCAG.AffineProjectionFormula.isIso_moduleRestriction_pullback_map`,
+  `DCAG.AffineProjectionFormula.isIso_moduleRestriction_pushforward_map`: if a morphism is an
+  isomorphism over an open of the target, then so are its inverse and direct image.
 
 ## References
 
 * [Stacks Project, Tag 01E8](https://stacks.math.columbia.edu/tag/01E8)
-* [Stacks Project, Tag 01C6](https://stacks.math.columbia.edu/tag/01C6)
-* [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 00A1](https://stacks.math.columbia.edu/tag/00A1)
-* [Stacks Project, Tag 00A7](https://stacks.math.columbia.edu/tag/00A7)
 -/
 
 @[expose] public noncomputable section
@@ -131,33 +90,28 @@ section Restriction
 
 variable (X : AlgebraicGeometry.RingedSpace.{u, u}) (V : Opens (X : TopCat))
 
-/-- **Restriction of sheaves of modules to an open subspace is the inverse image along the
-open-subspace inclusion.**  Both are left adjoint to the direct image along that inclusion —
-restriction by `ExtensionByZeroModules.jStarAdjunction`, the inverse image by the
-pullback–pushforward adjunction — so this is uniqueness of left adjoints. -/
+/-- The restriction of modules to an open subspace is the inverse image along its inclusion: both
+are left adjoint to the direct image. -/
 def moduleRestrictionIsoPullback :
     moduleRestriction X V ≅ pullbackFunctor (openSubspaceInclusion X V) :=
-  DCAG.Cohomology.openInclusionModulePullbackIso X V
+  DCAG.Cohomology.RelativeMayerVietoris.modulePullbackOpenInclusionIso X V
 
-/-- **Restriction to an open subspace and inverse image along its inclusion carry the same
-morphisms to isomorphisms**, being naturally isomorphic by `moduleRestrictionIsoPullback`. -/
+/-- The restriction of a morphism of modules to an open subspace is an isomorphism if and only if
+its inverse image is. -/
 theorem isIso_moduleRestriction_map_iff
     {M N : SheafOfModules.{u} (structureRingSheaf X)} (φ : M ⟶ N) :
     IsIso ((moduleRestriction X V).map φ) ↔
       IsIso ((pullbackFunctor (openSubspaceInclusion X V)).map φ) :=
-  ⟨fun h => isIso_functor_map_of_natIso (moduleRestrictionIsoPullback X V).symm _ h,
-    fun h => isIso_functor_map_of_natIso (moduleRestrictionIsoPullback X V) _ h⟩
+  ⟨fun h ↦ isIso_functor_map_of_natIso (moduleRestrictionIsoPullback X V).symm _ h,
+    fun h ↦ isIso_functor_map_of_natIso (moduleRestrictionIsoPullback X V) _ h⟩
 
-/-- The unit of the adjunction `j^* ⊣ j_*` at the inclusion of an open subspace: the canonical
-morphism from a module to the direct image of its restriction. -/
+/-- The canonical morphism from a module to the direct image of its restriction to an open subspace.
+It is reducible since it only abbreviates the unit of an adjunction. -/
 abbrev moduleRestrictUnit (M : SheafOfModules.{u} (structureRingSheaf X)) :
     M ⟶ (pushforwardFunctor (openSubspaceInclusion X V)).obj ((moduleRestriction X V).obj M) :=
   (ExtensionByZeroModules.jStarAdjunction V (structureRingSheaf X)).unit.app M
 
-/-- **The unit of the restriction adjunction becomes invertible on the open it restricts to.**
-The counit of that adjunction is invertible
-(`ExtensionByZeroModules.isIso_jStarAdjunction_counit`), so this is the left triangle
-identity. -/
+/-- The morphism `moduleRestrictUnit` is an isomorphism on the open subspace. -/
 theorem isIso_moduleRestriction_moduleRestrictUnit
     (M : SheafOfModules.{u} (structureRingSheaf X)) :
     IsIso ((moduleRestriction X V).map (moduleRestrictUnit X V M)) :=
@@ -166,17 +120,14 @@ theorem isIso_moduleRestriction_moduleRestrictUnit
 
 end Restriction
 
-/-! ### Invertibility of a morphism of modules is local on a ringed space -/
+/-! ### Isomorphisms are local -/
 
 section Locality
 
 variable (X : AlgebraicGeometry.RingedSpace.{u, u})
 
-/-- **Invertibility of a morphism of sheaves of modules on a ringed space is local**: a morphism
-whose restriction to each member of an open covering is invertible is invertible.  This is
-`DCAG.Cohomology.isIso_of_isIso_jStar_map_of_iSup_eq_top`, whose restriction functor
-`ExtensionByZeroModules.jStar` is `DCAG.Cohomology.HigherDirectImage.moduleRestriction` on the
-nose. -/
+/-- A morphism of modules on a ringed space whose restriction to each member of an open cover is an
+isomorphism is an isomorphism. -/
 theorem isIso_of_isIso_moduleRestriction {ι : Type*} (U : ι → Opens (X : TopCat))
     (hU : iSup U = ⊤) {M N : SheafOfModules.{u} (structureRingSheaf X)} (φ : M ⟶ N)
     (h : ∀ i, IsIso ((moduleRestriction X (U i)).map φ)) :
@@ -185,16 +136,14 @@ theorem isIso_of_isIso_moduleRestriction {ι : Type*} (U : ι → Opens (X : Top
 
 end Locality
 
-/-! ### The three geometric transports, for a morphism of ringed spaces -/
+/-! ### Restriction to an open of the target -/
 
 section Transports
 
 variable {Z X : AlgebraicGeometry.RingedSpace.{u, u}} (f : Z ⟶ X) (V : Opens (X : TopCat))
 
-/-- **The two ways of pulling back around the restriction square agree**: restricting to
-`f ⁻¹ V` an inverse image along `f` is the inverse image along `f ∣_ V` of a restriction to `V`.
-Both are inverse images along the two equal composites of the square, which are equal by
-`DCAG.Cohomology.HigherDirectImage.restrictedMorphism_comp_openSubspaceInclusion`. -/
+/-- The restriction to `f ⁻¹ V` of the inverse image along `f` is the inverse image along `f ∣_ V`
+of the restriction to `V`. -/
 def pullbackRestrictSquareIsoRingedSpace :
     pullbackFunctor f ⋙ pullbackFunctor (openSubspaceInclusion Z (preimageOpen f V)) ≅
       pullbackFunctor (openSubspaceInclusion X V) ⋙
@@ -203,15 +152,14 @@ def pullbackRestrictSquareIsoRingedSpace :
     modulePullbackCongr (restrictedMorphism_comp_openSubspaceInclusion f V) ≪≫
     modulePullbackComp (restrictedMorphism f V) (openSubspaceInclusion X V)
 
-/-- A functor naturally isomorphic to a composite `G ⋙ K` carries `k` to an isomorphism as soon
-as `G` does. -/
+/-- If `P ≅ G ⋙ K` and `G` sends `k` to an isomorphism, then so does `P`. -/
 private theorem isIso_map_of_natIso_comp {C D E : Type*} [Category C] [Category D] [Category E]
     {P : C ⥤ E} {G : C ⥤ D} {K : D ⥤ E} (θ : P ≅ G ⋙ K) {A B : C} (k : A ⟶ B)
     (hk : IsIso (G.map k)) : IsIso (P.map k) :=
   isIso_functor_map_of_natIso θ k (Functor.map_isIso K _)
 
-/-- **The inverse image commutes with restriction to an open of the target well enough to
-transport invertibility**, by `pullbackRestrictSquareIsoRingedSpace`. -/
+/-- If the restriction of `k` to `V` is an isomorphism, then so is the restriction of `f^* k` to
+`f ⁻¹ V`. -/
 theorem isIso_moduleRestriction_pullback_map
     {H H' : SheafOfModules.{u} (structureRingSheaf X)} (k : H ⟶ H')
     (hk : IsIso ((moduleRestriction X V).map k)) :
@@ -220,11 +168,8 @@ theorem isIso_moduleRestriction_pullback_map
     (isIso_map_of_natIso_comp (pullbackRestrictSquareIsoRingedSpace f V) k
       ((isIso_moduleRestriction_map_iff X V k).mp hk))
 
-/-- **The direct image commutes with restriction to an open of the target well enough to
-transport invertibility**: if the restriction of `m` to `f ⁻¹ V` is invertible, so is the
-restriction to `V` of `f_* m`.  This is the naturality of
-`DCAG.Cohomology.HigherDirectImage.modulePushforwardRestrictIso`, the identification of
-`(f_*ℳ)|_V` with `(f ∣_ V)_*(ℳ|_{f⁻¹V})`. -/
+/-- If the restriction of `m` to `f ⁻¹ V` is an isomorphism, then so is the restriction of `f_* m`
+to `V`. -/
 theorem isIso_moduleRestriction_pushforward_map
     {M N : SheafOfModules.{u} (structureRingSheaf Z)} (m : M ⟶ N)
     (hm : IsIso ((moduleRestriction Z (preimageOpen f V)).map m)) :

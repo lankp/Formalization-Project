@@ -2,28 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedTilde/AffineDualizingUniqueness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedTensor
-public import SchemeTheory.Schemes.Modules.TildeExactness
 public import Preliminaries.Categories.Monoidal.InvertibleObject
-public import Preliminaries.CohomologyOnSites.Monoidal.DerivedTensorReseat
 public import Preliminaries.MoreOnAlgebra.KFlat.ChosenResolution
-public import Preliminaries.Categories.Monoidal.InternalHomEvaluationBijection
-public import Preliminaries.MoreOnAlgebra.TensorBifunctorIsoGeneral
-public import Preliminaries.MoreOnAlgebra.Dualizing.Complexes.Uniqueness
 import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 /-!
-# Two dualizing complexes on an affine scheme differ by an invertible object
+# Invertible objects under tensor functors, and the comparison of derived tensor products
 
-Let `R` be a Noetherian ring and let `ω`, `ω'` be dualizing complexes for `R` in the sense of
-[Stacks, Tag 0A7B]. Their associated complexes of sheaves on `X = Spec R` differ by derived
-tensoring with an invertible object of `D(𝒪_X)`: there is an invertible `L` with
-`ω̃' ≅ ω̃ ⊗^L_{𝒪_X} L`, namely the associated complex of `RHom_R(ω, ω')`.
+A functor that carries tensor products to tensor products and the unit to the unit preserves
+invertible objects. Any two derived tensor products of `R`-modules in the sense of
+[Stacks, Tag 0BYI] have isomorphic values on each pair of objects.
 
 ## Main definitions
 
@@ -37,29 +31,17 @@ tensoring with an invertible object of `D(𝒪_X)`: there is an invertible `L` w
 
 ## References
 
-* [Stacks Project, Tag 0ATP](https://stacks.math.columbia.edu/tag/0ATP)
-* [Stacks Project, Tag 0A7F](https://stacks.math.columbia.edu/tag/0A7F)
-* [Stacks Project, Tag 08DX](https://stacks.math.columbia.edu/tag/08DX)
+* [Stacks, Tag 0BYI](https://stacks.math.columbia.edu/tag/0BYI)
 -/
-
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] SheafOfModules.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open CochainComplex.DerivedTensor Opposite
-open AlgebraicGeometry
 
 universe u
 
 open scoped AlgebraicGeometry.StandardDerivedModuleCat
-
-attribute [local instance] DCAG.AffineTilde.preservesFiniteColimits_tildeFunctor
 
 namespace DCAG.Duality
 
@@ -79,7 +61,7 @@ theorem isInvertible_obj_of_tensorIso {C D : Type*} [Category C] [Category D]
 
 /-! ### Comparing two derived tensor products of modules -/
 
-/-- **Any two derived tensor products of `R`-modules agree on a pair of objects**: the
+/-- Any two derived tensor products of `R`-modules agree on a pair of objects: the
 isomorphism between their values, through the total tensor complex of the chosen K-flat
 resolutions of representatives of the two objects. -/
 def derivedTensorGeneralCompare (A : Type u) [CommRing A]
@@ -101,5 +83,3 @@ def derivedTensorGeneralCompare (A : Type u) [CommRing A]
     (S.tensor.obj K).mapIso eL
 
 end DCAG.Duality
-
-end

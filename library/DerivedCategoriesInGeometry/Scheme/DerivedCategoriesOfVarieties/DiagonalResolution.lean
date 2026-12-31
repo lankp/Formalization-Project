@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.AlgebraicGeometry.ResolutionsAndBounds.DiagonalResolution
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DiagonalCover
 public import Preliminaries.Tags.Attribute
 
 /-!

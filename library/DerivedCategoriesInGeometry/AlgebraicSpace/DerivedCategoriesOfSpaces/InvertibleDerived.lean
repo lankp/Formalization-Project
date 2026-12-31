@@ -5,13 +5,21 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentInternalHom
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleRingedSiteEssentiallySmall
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisPushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentTensorProduct
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackKFlat
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedOnComplement
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DerivedDuality.Basic
 public import Preliminaries.Categories.Monoidal.InvertibleTransport
 public import Preliminaries.CohomologyOnSites.DerivedTensor.AssociativityGeneral
+public import Preliminaries.CohomologyOnSites.InternalHom.EssentiallySmallInternalHom
 public import Preliminaries.CohomologyOnSites.Perfect.EssentiallySmallDerivedDualAdjunction
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsTFAE
+public import Preliminaries.ModulesOnSites.Sheaf.UliftSectionsSelf
+public import Preliminaries.SheavesOfModules.Topologies.CoherentInternalHomOnSite
 
 /-!
 # Invertible objects of `D(𝒪_X)` and the model of the small étale site
@@ -75,7 +83,7 @@ def modelDerivedEquivalenceUnitIso :
         𝟙_ (ModelDerivedModules B S hS X.1 X.2) :=
   RingedSite.smallModelDerivedEquivalenceStructureSheafIso
       (smallEtaleRingedSite B S hS X.1 X.2) ≪≫
-    (DCAG.SheafOfModules.DerivedMonoidalGeneral.canonicalUnitIso
+    (DCAG.SheafOfModules.DerivedMonoidal.canonicalUnitIso
       (smallEtaleModelRingedSite B S hS X.1 X.2).O).symm
 
 /-- An object of `D(𝒪_X)` is invertible for the derived tensor product if and only if the
@@ -91,12 +99,12 @@ theorem isInvertible_iff_isInvertibleObject_model (E : DerivedModules B S hS X.1
   letI := DCAG.SheafOfModules.DerivedMonoidal.derivedSymmetric
     (smallEtaleModelRingedSite B S hS X.1 X.2).O
   letI : SymmetricCategory (DerivedModules B S hS X.1 X.2) :=
-    @reseatSymmetric _ _ (DCAG.SheafOfModules.DerivedMonoidalGeneral.derivedMonoidal
+    @reseatSymmetric _ _ (DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal
       (smallEtaleRingedSite B S hS X.1 X.2).O) _ _
-      (DCAG.SheafOfModules.DerivedMonoidalGeneral.derivedSymmetric
+      (DCAG.SheafOfModules.DerivedMonoidal.derivedSymmetric
         (smallEtaleRingedSite B S hS X.1 X.2).O)
       (smallEtaleDerivedTensorProduct B S hS X).monoidalTensorIso
-      (DCAG.SheafOfModules.DerivedMonoidalGeneral.canonicalUnitIso
+      (DCAG.SheafOfModules.DerivedMonoidal.canonicalUnitIso
         (smallEtaleRingedSite B S hS X.1 X.2).O)
   ⟨isInvertible_of_tensorComparison_of_braided (modelDerivedEquivalence B S hS X.1 X.2).functor
       (modelDerivedEquivalenceTensorIso X) (modelDerivedEquivalenceUnitIso X),

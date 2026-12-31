@@ -2,73 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/CompositionAssociativity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionUnconditional
-public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
-public import Mathlib.CategoryTheory.Adjunction.CompositionIso
+public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
 
 /-!
-# Associativity of the pushforward-composition comparison
+# Associativity of the composition isomorphisms of derived pushforwards and pullbacks
 
-For morphisms of ringed spaces `f : X ⟶ Y`, `g : Y ⟶ Z` and `h : Z ⟶ W` there are two ways to
-identify the pushforward `(f ≫ g ≫ h)_*` of sheaves of modules along the composite with the
-threefold composite `f_* ⋙ g_* ⋙ h_*` of degreewise pushforwards: through `g ≫ h`, or through
-`f ≫ g`.  This file proves that they agree, on complexes and on the unbounded homotopy category,
-and describes the inverse of the composition isomorphism
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso` of derived
-pushforward at a complex.  It deduces the cocycle identity and the unit laws for the composition
-isomorphisms of derived pushforward and of derived pullback.
+Let `f : X ⟶ Y`, `g : Y ⟶ Z` and `h : Z ⟶ W` be morphisms of ringed spaces. The two isomorphisms of
+`Rf_* ⋙ Rg_* ⋙ Rh_*` with `R(f ≫ g ≫ h)_*` agree, and so do the two isomorphisms of
+`Lh^* ⋙ Lg^* ⋙ Lf^*` with `L(f ≫ g ≫ h)^*`. The composition with an identity is the unit
+isomorphism.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.pushforwardCompComplex`: the comparison
-  `(f ≫ g)_* ⟶ f_* ⋙ g_*` on complexes of sheaves of modules.
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.pushforwardCompHomotopy`: the same
-  comparison on the unbounded homotopy categories.
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.modulePushforwardIdComplex` and
-  `modulePushforwardIdHomotopy`: the unit isomorphism
-  `RingedSpaceModuleAdjunction.modulePushforwardId` of degreewise pushforward,
-  `(𝟙 X)_* ≅ 𝟭`, on complexes and on the unbounded homotopy category.
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPushforwardIdIso`: the unit
-  isomorphism `R(𝟙 X)_* ≅ 𝟭` for derived pushforward.
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackIdIso`: the unit isomorphism
-  `L(𝟙 X)^* ≅ 𝟭` for derived pullback.
+* `DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPushforwardIdIso`,
+  `DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackIdIso`: the isomorphisms
+  `R(𝟙)_* ≅ 𝟭` and `L(𝟙)^* ≅ 𝟭`.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.pushforwardCompComplex_assoc`: the cocycle
-  identity on complexes.
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.pushforwardCompHomotopy_assoc`: the cocycle
-  identity on the unbounded homotopy categories.
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPushforwardUnit_comp_compIso_inv`:
-  the comparison for `R(f ≫ g)_*`, followed by the inverse of the composition isomorphism of
-  Tag 079W, is the degreewise comparison followed by the comparisons for `Rg_*` and for `Rf_*`.
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPushforwardCompIso_assoc`: the
-  cocycle identity for the composition isomorphism of Tag 079W on the unbounded derived
-  categories.
-* `derivedPullbackCompIsoCanonical_eq_leftAdjointCompIso`: the canonical composition isomorphism
-  for derived pullback is the left-adjoint companion of the one for derived pushforward.
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackCompIsoCanonical_assoc`:
-  the resulting cocycle identity for derived pullback, the coherence of Tag 0D5S.
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.pushforwardCompComplex_id_comp`,
-  `pushforwardCompComplex_comp_id`, `pushforwardCompHomotopy_id_comp` and
-  `pushforwardCompHomotopy_comp_id`: the two unit laws for the degreewise comparison, on
-  complexes and on the unbounded homotopy categories.
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPushforwardCompIso_id_comp` and
-  `derivedPushforwardCompIso_comp_id`: the two unit laws for the composition isomorphism of
-  Tag 079W.
-* `DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackCompIsoCanonical_id_comp`
-  and `derivedPullbackCompIsoCanonical_comp_id`: the resulting unit laws for derived pullback,
-  the unit coherence of Tag 0D5S.
+* `DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPushforwardCompIso_assoc`,
+  `DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackCompIsoCanonical_assoc`: the
+  associativity.
 
 ## References
 
 * [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
-* [Stacks Project, Tag 0D5T](https://stacks.math.columbia.edu/tag/0D5T)
-* [Stacks Project, Tag 0096](https://stacks.math.columbia.edu/tag/0096)
+* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
 -/
 
 @[expose] public section
@@ -93,8 +58,8 @@ theorem quotient_map_congr {V : Type*} [Category V] [Preadditive V] {ι : Type*}
 
 variable {X Y Z W : RingedSpace.{u, u}}
 
-/-- The comparison `(f ≫ g)_* ⟶ f_* ⋙ g_*` of degreewise pushforwards of sheaves of modules, on
-complexes. -/
+/-- The isomorphism `(f ≫ g)_* ≅ f_* ⋙ g_*` on complexes. It is reducible since it only abbreviates
+the one induced by the isomorphism for sheaves of modules. -/
 abbrev pushforwardCompComplex (f : X ⟶ Y) (g : Y ⟶ Z) :
     (modulePushforward (f ≫ g)).mapHomologicalComplex (ComplexShape.up ℤ) ⟶
       (modulePushforward f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
@@ -102,8 +67,8 @@ abbrev pushforwardCompComplex (f : X ⟶ Y) (g : Y ⟶ Z) :
   (Functor.mapHomologicalComplexCompIso (modulePushforwardComp f g)
     (ComplexShape.up ℤ)).inv
 
-/-- The comparison `(f ≫ g)_* ⟶ f_* ⋙ g_*` of degreewise pushforwards of sheaves of modules, on
-the unbounded homotopy categories. -/
+/-- The isomorphism `(f ≫ g)_* ≅ f_* ⋙ g_*` on the unbounded homotopy categories. It is reducible
+since it only abbreviates the one induced by the isomorphism for sheaves of modules. -/
 abbrev pushforwardCompHomotopy (f : X ⟶ Y) (g : Y ⟶ Z) :
     (modulePushforward (f ≫ g)).mapHomotopyCategory (ComplexShape.up ℤ) ⟶
       (modulePushforward f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
@@ -123,7 +88,7 @@ theorem pushforwardCompComplex_assoc (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W)
       (pushforwardCompComplex (f ≫ g) h).app K ≫
         ((modulePushforward h).mapHomologicalComplex (ComplexShape.up ℤ)).map
           ((pushforwardCompComplex f g).app K) :=
-  HomologicalComplex.hom_ext _ _ fun _ => rfl
+  HomologicalComplex.hom_ext _ _ fun _ ↦ rfl
 
 /-- The cocycle identity for the pushforward-composition comparison, on the unbounded homotopy
 categories: comparing `(f ≫ g ≫ h)_*` with `f_* ⋙ (g ≫ h)_*` and then with `f_* ⋙ g_* ⋙ h_*`
@@ -142,10 +107,8 @@ theorem pushforwardCompHomotopy_assoc (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W)
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The comparison from degreewise pushforward along `f ≫ g` to `R(f ≫ g)_*`, followed by the
-inverse of the composition isomorphism `derivedPushforwardCompIso f g`, is the degreewise
-comparison `(f ≫ g)_* ⟶ f_* ⋙ g_*`, then the comparison for `Rg_*`, then `Rg_*` of the
-comparison for `Rf_*`. -/
+/-- The comparison `(f ≫ g)_* ⟶ R(f ≫ g)_*` followed by the isomorphism with `Rf_* ⋙ Rg_*` is the
+isomorphism `(f ≫ g)_* ≅ f_* ⋙ g_*` followed by the comparisons for `Rg_*` and `Rf_*`. -/
 theorem derivedPushforwardUnit_comp_compIso_inv (f : X ⟶ Y) (g : Y ⟶ Z)
     (K : HomotopyCategory (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) :
     (derivedPushforwardUnit (f ≫ g)).app K ≫
@@ -170,9 +133,8 @@ theorem derivedPushforwardUnit_comp_compIso_inv_left (f : X ⟶ Y) (g : Y ⟶ Z)
         (derivedPushforward h).map ((derivedPushforwardUnit (f ≫ g)).app K) :=
   derivedPushforwardUnit_comp_compIso_inv (f ≫ g) h K
 
-/-- A naturality chase with every term a variable: a morphism `c` that factors as
-`p ≫ q ≫ T.map a` meets a natural transformation `θ : T ⟶ S` by moving `θ` across the naturality
-square at `a` and then rewriting the exposed two-factor head `q ≫ θ.app A`. -/
+/-- Let `θ : T ⟶ S` be a natural transformation. If `c = p ≫ q ≫ T(a)`, then `c ≫ θ` is given by
+`q ≫ θ` and `S(a)`. -/
 private theorem comp_app_of_naturality {D E : Type*} [Category D] [Category E]
     {T S : D ⥤ E} (θ : T ⟶ S) {A B : D} {a : A ⟶ B} {V U R₁ R₂ : E}
     {c : V ⟶ T.obj B} {p : V ⟶ U} {q : U ⟶ T.obj A} {r : U ⟶ R₁} {s : R₁ ⟶ R₂}
@@ -182,9 +144,7 @@ private theorem comp_app_of_naturality {D E : Type*} [Category D] [Category E]
   rw [h₁]
   simp only [Category.assoc, hn, reassoc_of% h₂]
 
-/-- The same chase one level further out: a morphism `c` that factors as `p ≫ e ≫ F.map m` is
-composed with `F.map n`, and the two images under `F` are merged, rewritten by a factorization
-of `m ≫ n`, and split again. -/
+/-- If `c = p ≫ e ≫ F(m)`, then `c ≫ F(n)` is given by a factorization of `m ≫ n`. -/
 private theorem comp_map_of_map_comp {C E : Type*} [Category C] [Category E] (F : C ⥤ E)
     {A B B' R₁ R₂ : C} {m : A ⟶ B} {n : B ⟶ B'} {r : A ⟶ R₁} {s : R₁ ⟶ R₂} {t : R₂ ⟶ B'}
     {V U : E} {c : V ⟶ F.obj B} {p : V ⟶ U} {e : U ⟶ F.obj A}
@@ -256,9 +216,8 @@ private theorem compIso_inv_app_assoc (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W)
   exact comp_three_congr (comp_app_of_whisker_naturality (derivedPushforwardUnit h)
     (pushforwardCompHomotopy_assoc f g h K)) _ _
 
-/-- The cocycle identity for the composition isomorphism of derived pushforward: the two ways of
-identifying `Rf_* ⋙ Rg_* ⋙ Rh_*` with `R(f ≫ g ≫ h)_*` — through `g ≫ h` on the left, or through
-`f ≫ g` on the right — agree. -/
+/-- The two isomorphisms of `Rf_* ⋙ Rg_* ⋙ Rh_*` with `R(f ≫ g ≫ h)_*`, by `g ≫ h` and by `f ≫ g`,
+agree. -/
 theorem derivedPushforwardCompIso_assoc (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W) :
     Functor.isoWhiskerLeft (derivedPushforward f) (derivedPushforwardCompIso g h) ≪≫
         derivedPushforwardCompIso f (g ≫ h) =
@@ -266,7 +225,7 @@ theorem derivedPushforwardCompIso_assoc (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W
             (derivedPushforward h)).symm ≪≫
         Functor.isoWhiskerRight (derivedPushforwardCompIso f g) (derivedPushforward h) ≪≫
           derivedPushforwardCompIso (f ≫ g) h := by
-  refine iso_ext_of_unit_comp _ _ _ fun K => ?_
+  refine iso_ext_of_unit_comp _ _ _ fun K ↦ ?_
   simp only [Iso.trans_inv, Iso.symm_inv, Functor.isoWhiskerLeft_inv,
     Functor.isoWhiskerRight_inv, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app, Functor.associator_hom_app, Category.comp_id, Category.assoc]
@@ -293,7 +252,7 @@ theorem conjugateEquiv_derivedPullbackCompIsoCanonical_inv (f : X ⟶ Y) (g : Y 
         (derivedAdjunction (f ≫ g))
         (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f g).inv =
       (derivedPushforwardCompIso f g).hom := by
-  refine conjugateEquiv_eq _ _ _ _ fun K => ?_
+  refine conjugateEquiv_eq _ _ _ _ fun K ↦ ?_
   simp only [Adjunction.comp_counit_app]
   exact derivedAdjunction_comp_counit f g K
 
@@ -309,9 +268,8 @@ theorem derivedPullbackCompIsoCanonical_eq_leftAdjointCompIso (f : X ⟶ Y) (g :
   rw [Adjunction.conjugateEquiv_leftAdjointCompIso_inv]
   exact conjugateEquiv_derivedPullbackCompIsoCanonical_inv f g
 
-/-- The cocycle identity for the canonical composition isomorphism of derived pullback: the two
-ways of identifying `Lh^* ⋙ Lg^* ⋙ Lf^*` with `L(f ≫ g ≫ h)^*` — through `f ≫ g` on the left, or
-through `g ≫ h` on the right — agree. -/
+/-- The two isomorphisms of `Lh^* ⋙ Lg^* ⋙ Lf^*` with `L(f ≫ g ≫ h)^*`, by `f ≫ g` and by `g ≫ h`,
+agree. -/
 theorem derivedPullbackCompIsoCanonical_assoc (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W) :
     Functor.isoWhiskerLeft (derivedPullback h)
           (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f g) ≪≫
@@ -344,19 +302,6 @@ theorem derivedPullbackCompIsoCanonical_assoc_app (f : X ⟶ Y) (g : Y ⟶ Z) (h
 
 /-! ### Pushforward along an identity morphism -/
 
-/-- A natural isomorphism of additive functors induces one between the functors they induce on
-the homotopy categories of homological complexes. -/
-def natIsoMapHomotopyCategory {V W : Type*} [Category V] [Category W] [Preadditive V]
-    [Preadditive W] {F G : V ⥤ W} [F.Additive] [G.Additive] (α : F ≅ G)
-    {ι : Type*} (c : ComplexShape ι) :
-    F.mapHomotopyCategory c ≅ G.mapHomotopyCategory c where
-  hom := NatTrans.mapHomotopyCategory α.hom c
-  inv := NatTrans.mapHomotopyCategory α.inv c
-  hom_inv_id := by
-    rw [← NatTrans.mapHomotopyCategory_comp, α.hom_inv_id, NatTrans.mapHomotopyCategory_id]
-  inv_hom_id := by
-    rw [← NatTrans.mapHomotopyCategory_comp, α.inv_hom_id, NatTrans.mapHomotopyCategory_id]
-
 /-- The functor induced on the homotopy category by the identity functor acts as the identity on
 morphisms. -/
 theorem mapHomotopyCategory_id_map (V : Type*) [Category V] [Preadditive V] {ι : Type*}
@@ -369,7 +314,7 @@ theorem mapHomotopyCategory_id_map (V : Type*) [Category V] [Preadditive V] {ι 
 complexes. -/
 def mapHomotopyCategoryIdIso (V : Type*) [Category V] [Preadditive V] {ι : Type*}
     (c : ComplexShape ι) : (𝟭 V).mapHomotopyCategory c ≅ 𝟭 (HomotopyCategory V c) :=
-  NatIso.ofComponents (fun _ => Iso.refl _) fun φ =>
+  NatIso.ofComponents (fun _ ↦ Iso.refl _) fun φ ↦
     Eq.trans (Category.comp_id _)
       (Eq.trans (mapHomotopyCategory_id_map V c φ) (Category.id_comp φ).symm)
 
@@ -392,7 +337,7 @@ sheaves of modules. -/
 def modulePushforwardIdHomotopy (X : RingedSpace.{u, u}) :
     (modulePushforward (𝟙 X)).mapHomotopyCategory (ComplexShape.up ℤ) ≅
       𝟭 (HomotopyCategory (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) :=
-  natIsoMapHomotopyCategory (modulePushforwardId X) (ComplexShape.up ℤ) ≪≫
+  DCAG.Homology.mapHomotopyCategoryIso (modulePushforwardId X) (ComplexShape.up ℤ) ≪≫
     mapHomotopyCategoryIdIso _ (ComplexShape.up ℤ)
 
 /-- `modulePushforwardIdHomotopy` is the class of `modulePushforwardIdComplex`. -/
@@ -411,7 +356,7 @@ theorem pushforwardCompComplex_id_comp (g : Y ⟶ Z)
     (pushforwardCompComplex (𝟙 Y) g).app K =
       ((modulePushforward g).mapHomologicalComplex (ComplexShape.up ℤ)).map
         ((modulePushforwardIdComplex Y).inv.app K) := by
-  refine HomologicalComplex.hom_ext _ _ fun i => ?_
+  refine HomologicalComplex.hom_ext _ _ fun i ↦ ?_
   simp only [modulePushforwardIdComplex, Iso.trans_inv, NatTrans.comp_app,
     mapHomologicalComplexIdIso_inv_app, HomologicalComplex.comp_f, HomologicalComplex.id_f,
     Functor.mapHomologicalComplex_map_f]
@@ -441,8 +386,8 @@ theorem pushforwardCompHomotopy_id_comp (g : Y ⟶ Z)
         ((modulePushforward g).mapHomotopyCategory (ComplexShape.up ℤ))
         (modulePushforwardIdHomotopy_inv_app_eq Y K).symm))
 
-/-- The localization functor factors the degreewise pushforward along the identity: `(𝟙)_*`
-followed by `Q` is `Q`. -/
+/-- The isomorphism of degreewise pushforward along the identity, followed by localization, with the
+localization functor. -/
 def pushforwardIdToDerived (X : RingedSpace.{u, u}) :
     DerivedCategory.Qh ⋙ 𝟭 (DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) ≅
       pushforwardToDerivedCategory (𝟙 X) :=
@@ -530,7 +475,7 @@ theorem derivedPushforwardCompIso_id_comp (g : Y ⟶ Z) :
     derivedPushforwardCompIso (𝟙 Y) g =
       Functor.isoWhiskerRight (derivedPushforwardIdIso Y) (derivedPushforward g) ≪≫
         (derivedPushforward g).leftUnitor := by
-  refine iso_ext_of_unit_comp _ _ _ fun K => ?_
+  refine iso_ext_of_unit_comp _ _ _ fun K ↦ ?_
   refine Eq.trans (derivedPushforwardUnit_comp_compIso_inv_id g K) ?_
   rw [derivedPushforwardIdIso_whiskerRight_inv_app, pushforwardIdToDerived_hom_app]
   have hnat := (derivedPushforwardUnit g).naturality

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.CategoryTheory.Abelian.SerreClass.Localization
 public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
 public import Mathlib.CategoryTheory.ObjectProperty.Shift
 public import Preliminaries.Categories.ObjectProperty.FiniteSums

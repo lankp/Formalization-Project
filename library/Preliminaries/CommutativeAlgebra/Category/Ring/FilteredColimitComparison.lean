@@ -2,51 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/Ring/FilteredColimitComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.FilteredColimits
-public import Mathlib.CategoryTheory.Filtered.Final
+public import Mathlib.Algebra.Category.Ring.Basic
 public import Mathlib.CategoryTheory.Filtered.FinallySmall
 public import Mathlib.CategoryTheory.Limits.Final.Type
 
 /-!
-# Comparing two colimit presentations of a commutative ring
-
-A commutative ring presented as a filtered colimit of a diagram of commutative rings is
-determined by that presentation up to a unique ring isomorphism compatible with the colimit
-injections. This file provides the comparison in the form in which it is used: both
-presentations are given as cocones *of types* which are colimits, together with the fact that
-each injection is a ring homomorphism, and the conclusion is a ring equivalence commuting with
-the injections.
-
-Two auxiliary facts about colimits of types are proved on the way, both of which are about an
-index category that is too large for the ambient universe to see directly.
+# Two presentations of a commutative ring as a filtered colimit
 
 ## Main definitions
 
-* `CommRingCat.coconeTypesOfRingHoms` reads a compatible family of ring homomorphisms out of a
-  diagram of commutative rings as a cocone of types.  The target is only required to be a
-  non-associative semiring, so that the comparison applies to the carrier of an object of
-  `RingCat` which has not been given a commutative ring structure.
-* `CommRingCat.ringEquivOfIsColimit` is the comparison ring equivalence between two colimit
-  presentations.
+* `CommRingCat.coconeTypesOfRingHoms`: the cocone of types of a compatible family of ring
+  homomorphisms.
+* `CommRingCat.ringEquivOfIsColimit`: the isomorphism of two rings that are colimits of the same
+  filtered diagram on the underlying types.
 
 ## Main results
 
-* `CategoryTheory.preservesColimit_of_finallySmall`: a functor preserving filtered colimits of
-  a given size preserves a filtered colimit over an index category which is merely locally
-  small and finally small at that size.
-* `CategoryTheory.Functor.CoconeTypes.IsColimit.comp_final`: a colimit cocone of types
-  restricts along a final functor to a colimit cocone.
-
-## Implementation notes
-
-`CommRingCat.ringEquivOfIsColimit` builds the underlying bijection from the two colimit
-comparison equivalences of types and then checks multiplicativity and additivity on the image
-of the injections, which is where the filteredness of the index category is used: two elements
-of the colimit come from a common stage.
+* `CategoryTheory.preservesColimit_of_finallySmall`: a functor that preserves filtered colimits of a
+  given size preserves those over locally small and finally small index categories.
+* `CategoryTheory.Functor.CoconeTypes.IsColimit.comp_final`: a colimit cocone of types restricts to
+  one along a final functor.
 -/
 
 @[expose] public section
@@ -134,5 +113,3 @@ noncomputable def ringEquivOfIsColimit {J : Type u} [Category.{v} J] [IsFiltered
     | rw [← map_add, he, map_add, he, he]
 
 end CommRingCat
-
-end

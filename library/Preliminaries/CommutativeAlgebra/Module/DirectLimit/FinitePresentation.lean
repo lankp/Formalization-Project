@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Module/DirectLimit/FinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -14,53 +15,20 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Finitely presented modules over a directed colimit of rings
 
-Let `A` be a ring and let `R = colim_j S j` be a directed colimit of `A`-algebras. The category
-of finitely presented `R`-modules is the colimit of the categories of finitely presented
-`S j`-modules:
-
-1. every finitely presented `R`-module is isomorphic to the base change `R ⊗[S j] M_j` of a
-   finitely presented `S j`-module `M_j`, for some stage `j`;
-2. every `R`-linear map `R ⊗[A] M → R ⊗[A] N` between base changes of `A`-modules, with `M`
-   finitely presented, is the base change of an `S j`-linear map `S j ⊗[A] M → S j ⊗[A] N`
-   for some `j`;
-3. two `A`-linear maps `u, u' : M → N` with `M` finite whose base changes to `R` agree already
-   have equal base changes to `S j` for some `j`.
-
-For (1), a presentation `R^m → R^n → M → 0` is an `m × n` matrix over `R`; its finitely many
-entries come from one stage `S j`, and base change takes the module presented over `S j` by the
-lifted matrix to `M`, since
-`R ⊗[S] ((ι → S) ⧸ ⟪range g⟫) ≃ (ι → R) ⧸ ⟪range (algebraMap S R ∘ g)⟫`. Items (2) and (3) follow
-from `DCAG.FinitePresentation.ColimitDescent.exists_baseChange_lift` and
-`DCAG.FinitePresentation.ColimitDescent.exists_baseChange_eq`, once `R ⊗[A] P` is shown to be the
-colimit of the `S j ⊗[A] P` (`DCAG.ColimitPresentation.FPModules.isModuleColimit`), which holds
-because tensoring commutes with directed colimits (`TensorProduct.directLimitLeft`).
+Let `R` be the colimit of a directed system `S j` of algebras over a ring `A`. The category of
+finitely presented `R`-modules is the colimit of the categories of finitely presented `S j`-modules.
 
 ## Main results
 
-* `Module.exists_finitePresentation_and_baseChange_eq_of_lift_bijective`: the three items above,
-  for a directed system `S` of `A`-algebras whose colimit is `R`.
+* `Module.exists_finitePresentation_and_baseChange_eq_of_lift_bijective`: finitely presented
+  `R`-modules, their maps, and equalities between maps come from some `S j`.
 * `DCAG.ColimitPresentation.FPModules.isModuleColimit`: `R ⊗[A] P` is the colimit of the
   `S j ⊗[A] P`.
 
-## Implementation notes
-
-The directed colimit is a `DirectedSystem` of `A`-algebras `S : J → Type*` over a nonempty
-directed preorder `J`, together with an `A`-algebra `R` receiving the maps `algebraMap (S j) R`,
-compatibly with the transition maps (`hf`), such that the induced map `colim_j S j → R` is
-bijective (`hR`). The case `R = DirectLimit S f` is an instance.
-
-Items (2) and (3) are stated over an arbitrary base ring `A` of which the whole system consists
-of algebras. In (2) only the source module is finitely presented, and in (3) the source is merely
-finite. The conclusion of (2), that `φ` is the base change of `φ_j`, is the commuting square
-`φ ∘ (ι_j ⊗ 1_M) = (ι_j ⊗ 1_N) ∘ φ_j` with `ι_j ⊗ 1_M = LinearMap.rTensor M ι_j`; since the image
-of `LinearMap.rTensor M ι_j` generates `R ⊗[A] M` as an `R`-module, this determines `φ`.
-
-Tensor products carry the new scalars on the left, as in `LinearMap.baseChange`.
-
 ## References
 
-* [StacksProject 05N7](https://stacks.math.columbia.edu/tag/05N7);
-  [StacksProject 05LI](https://stacks.math.columbia.edu/tag/05LI)
+* [Stacks Project, Tag 05N7](https://stacks.math.columbia.edu/tag/05N7)
+* [Stacks Project, Tag 05LI](https://stacks.math.columbia.edu/tag/05LI)
 -/
 
 @[expose] public section
@@ -88,9 +56,8 @@ private noncomputable def baseChangeQuotEquiv {N : Type*} [AddCommGroup N] [Modu
       rintro _ ⟨y, hy, rfl⟩
       exact ⟨(1 : R) ⊗ₜ[S] (⟨y, hy⟩ : p), rfl⟩))
 
-/-- Base change takes the module presented by a matrix over `S` to the module presented by the
-same matrix read over `R`: if the rows `t : κ → ι → R` are the images of the rows
-`g : κ → ι → S`, then `R ⊗[S] ((ι → S) ⧸ ⟪range g⟫) = (ι → R) ⧸ ⟪range t⟫`. -/
+/-- Let `t k` be the image in `R ^ ι` of `g k ∈ S ^ ι`. The base change to `R` of the quotient of
+`S ^ ι` by the span of the `g k` is the quotient of `R ^ ι` by the span of the `t k`. -/
 private noncomputable def baseChangeQuotSpanEquiv {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     (g : κ → ι → S) (t : κ → ι → R) (ht : ∀ k l, algebraMap S R (g k l) = t k l) :
     R ⊗[S] ((ι → S) ⧸ Submodule.span S (Set.range g)) ≃ₗ[R]
@@ -228,7 +195,7 @@ omit [DirectedSystem S fun i j h ↦ ⇑(f i j h)] [∀ j, IsScalarTower A (S j)
 include f hf hsurj in
 /-- Every finitely presented `R`-module is the base change of a finitely presented module over one
 of the stages. -/
-private theorem exists_finitePresentation (M : Type t) [AddCommGroup M] [Module R M]
+theorem exists_finitePresentation (M : Type t) [AddCommGroup M] [Module R M]
     [Module.FinitePresentation R M] :
     ∃ (j : J) (Mj : Type v) (_ : AddCommGroup Mj) (_ : Module (S j) Mj),
       Module.FinitePresentation (S j) Mj ∧ Nonempty (R ⊗[S j] Mj ≃ₗ[R] M) := by
@@ -275,31 +242,19 @@ end DCAG.ColimitPresentation.FPModules
 
 open scoped TensorProduct
 
-@[expose] public section
-
 namespace Module
 
-/-- Let `A` be a ring, let `S` be a directed system of `A`-algebras over a nonempty directed
-preorder `J` with transition maps `f i j : S i →ₐ[A] S j`, and let `R` be an `A`-algebra
-receiving compatible maps `algebraMap (S j) R` which exhibit it as the colimit `colim_j S j`.
-Then the category of finitely presented `R`-modules is the colimit of the categories of finitely
-presented `S j`-modules:
+/-- **Stacks 05N7.** Let `R` be the colimit of a directed system `S j` of algebras over a ring `A`.
 
-1. every finitely presented `R`-module `M` is isomorphic to the base change `R ⊗[S j] M_j` of a
-   finitely presented `S j`-module, for some `j`;
-2. for `A`-modules `M`, `N` with `M` finitely presented, every `R`-linear map
-   `R ⊗[A] M → R ⊗[A] N` is the base change of an `S j`-linear map `S j ⊗[A] M → S j ⊗[A] N`
-   for some `j`, in the sense that the square with the canonical maps
-   `S j ⊗[A] M → R ⊗[A] M` commutes;
-3. for `A`-modules `M`, `N` with `M` finite, two `A`-linear maps `u, u' : M → N` with
-   `u ⊗ 1_R = u' ⊗ 1_R` satisfy `u ⊗ 1_{S j} = u' ⊗ 1_{S j}` for some `j`. -/
-@[stacks 05N7 "The colimit is a `DirectedSystem` of `A`-algebras whose comparison map
-`colim_j S j → R` is bijective, as in 00QN; items (2) and (3) are stated over an arbitrary base
-ring `A` and with the finiteness hypotheses of 05LI (3) and (1), of which they are instances, the
-source's form being `A = R_λ` and the system restricted to `μ ≥ λ`; `φ = φ_μ ⊗ 1_R` is the
-commuting square with the canonical maps `LinearMap.rTensor M (algebraMap (S j) R)`. See the
-module docstring.", ega "IV 8.5.3" "affine case"]
-public theorem exists_finitePresentation_and_baseChange_eq_of_lift_bijective
+1. Every finitely presented `R`-module is the base change of a finitely presented `S j`-module for
+   some `j`.
+2. Let `M` and `N` be `A`-modules with `M` finitely presented. Every `R`-linear map
+   `R ⊗[A] M → R ⊗[A] N` is the base change of an `S j`-linear map `S j ⊗[A] M → S j ⊗[A] N` for
+   some `j`.
+3. Let `M` and `N` be `A`-modules with `M` finite. If the base changes to `R` of two linear maps
+   `M → N` agree, so do their base changes to `S j` for some `j`. -/
+@[stacks 05N7, ega "IV 8.5.3" "affine case"]
+theorem exists_finitePresentation_and_baseChange_eq_of_lift_bijective
     {J : Type w} [Preorder J] [Nonempty J] [IsDirectedOrder J] {A : Type u} [CommRing A]
     {S : J → Type v} [∀ j, CommRing (S j)] [∀ j, Algebra A (S j)]
     (f : ∀ i j, i ≤ j → S i →ₐ[A] S j) [DirectedSystem S fun i j h ↦ ⇑(f i j h)]
@@ -339,5 +294,3 @@ public theorem exists_finitePresentation_and_baseChange_eq_of_lift_bijective
       (fun j ↦ IsScalarTower.toAlgHom A (S j) R) (hc N) inferInstance u u' h
 
 end Module
-
-end

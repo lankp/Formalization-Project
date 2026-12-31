@@ -2,42 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjSectionsUniqueness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
-public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import SchemeTheory.ConstructionsOfSchemes.MorphismsIntoProj
-public import SchemeTheory.PropertiesOfSchemes.NonvanishingSpelling.Trivialize
 
 /-!
 # Uniqueness of a morphism into `Proj` and of its trivialization
 
-Let `S` be a graded ring, `X = Proj(S)`, let `d ≥ 1` and let `U_d = ⋃_{f ∈ S_d} D₊(f) ⊆ X`. Let
-`Y` be a scheme, `L` an invertible `𝒪_Y`-module and `ψ : S^{(d)} → Γ_*(Y, L)` a graded ring map
-whose degree-`d` part generates `L`. This file proves that a pair `(φ, α)` consisting of a
-morphism `φ : Y ⟶ U_d` and an isomorphism `α : φ⁎𝒪_{U_d}(d) ≅ L` compatible with `ψ` is unique.
+Let `S` be a graded ring, `X = Proj(S)`, let `d ≥ 1` and let `U_d = ⋃_{f ∈ S_d} D₊(f) ⊆ X`. Let `Y`
+be a scheme, `L` an invertible `𝒪_Y`-module and `ψ : S^{(d)} → Γ_*(Y, L)` a graded ring map whose
+part of degree `d` generates `L`. A pair of a morphism `φ : Y ⟶ U_d` and an isomorphism `α :
+φ⁎𝒪_{U_d}(d) ≅ L` compatible with `ψ` is unique.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjSectionsUnique.eq_of_smul_restrict_eq`: if a section of an
-  invertible module over an open inside the nonvanishing open of `t` is written as a multiple of
-  `t` in two ways, the two scalars agree.
-* `DCAG.AlgebraicGeometry.ProjSectionsUnique.eq_of_appLE_eq`: two morphisms `φ, φ' : Y ⟶ U_d`
-  with the same preimage `W_f` of each `D₊(f)`, `f ∈ S_d`, and with the same induced ring map
-  `Γ(X, D₊(f)) ⟶ Γ(Y, W_f)`, are equal.
-* `DCAG.AlgebraicGeometry.ProjSectionsUnique.eq_of_appLE_eq_on_away`: the same with the ring maps
-  compared only on the fractions `a/f^n`.
+* `DCAG.AlgebraicGeometry.ProjSectionsUnique.eq_of_smul_restrict_eq`: If one and the same section of
+  an invertible `𝒪_Y`-module `M`, over an open `V` inside the nonvanishing open of a global section
+  `t`, is written as `x · t|_V` and as `y · t|_V`, then `x = y`.
+* `DCAG.AlgebraicGeometry.ProjSectionsUnique.eq_of_appLE_eq`: Two morphisms `φ, φ' : Y ⟶ U_d` that
+  have the same inverse image `W f` of each standard open `D₊(f)` with `f ∈ S_d`, and that induce
+  the same ring map `Γ(X, D₊(f)) ⟶ Γ(Y, W f)`, are equal.
+* `DCAG.AlgebraicGeometry.ProjSectionsUnique.eq_of_appLE_eq_on_away`: Two morphisms `φ, φ' : Y ⟶
+  U_d` that have the same inverse image `W f` of each standard open `D₊(f)` with `f ∈ S_d`, and
+  whose induced ring maps `Γ(X, D₊(f)) ⟶ Γ(Y, W f)` agree on the elements `a/f^n`, are equal.
 * `DCAG.AlgebraicGeometry.ProjSectionsUnique.hom_ext_of_spansOver` and
-  `DCAG.AlgebraicGeometry.ProjSectionsUnique.hom_ext_of_iSup_nonvanishingOpen_eq_top`: two
-  morphisms out of a sheaf of modules that agree on a family of global sections generating it are
-  equal; for an invertible module, the sections generate it when their nonvanishing opens cover
-  `Y`.
-* `DCAG.AlgebraicGeometry.ProjSectionsUnique.iso_eq_of_app_eq`: two isomorphisms `M ≅ L` carrying
-  a fixed family of sections of `M` to a family of sections generating `L` are equal.
-* `DCAG.AlgebraicGeometry.ProjSectionsUnique.pair_eq`: the pair `(φ, α)` is determined, as an
-  equality in the type of such pairs.
+  `DCAG.AlgebraicGeometry.ProjSectionsUnique.hom_ext_of_iSup_nonvanishingOpen_eq_top`: two morphisms
+  out of a sheaf of modules that agree on a family of global sections generating it are equal; for
+  an invertible module, the sections generate it when their nonvanishing opens cover `Y`.
+* `DCAG.AlgebraicGeometry.ProjSectionsUnique.iso_eq_of_app_eq`: Two isomorphisms `α, α' : M ≅ L`
+  that send a fixed family of global sections `m i` of `M` to one and the same family `t i` of
+  global sections of `L` whose nonvanishing opens cover `Y` are equal.
+* `DCAG.AlgebraicGeometry.ProjSectionsUnique.pair_eq`: the pair `(φ, α)` is determined by its values
+  on fractions and sections.
 
 ## References
 
@@ -157,7 +160,7 @@ open DCAG.AlgebraicGeometry.MorphismsIntoProj
 variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A]
   [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [GradedRing 𝒜] {Y : Scheme.{u}} {d : ℕ}
 
-/-- The preimages under a morphism `Y ⟶ U_d` of the standard opens `D₊(f)`, `f ∈ S_d`, cover
+/-- The inverse images under a morphism `Y ⟶ U_d` of the standard opens `D₊(f)`, `f ∈ S_d`, cover
 `Y`. -/
 theorem iSup_preimage_basicOpen_eq_top (φ : Y ⟶ (degreeOpen 𝒜 d).toScheme) :
     ⨆ f : 𝒜 d, toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) = ⊤ := by
@@ -166,9 +169,8 @@ theorem iSup_preimage_basicOpen_eq_top (φ : Y ⟶ (degreeOpen 𝒜 d).toScheme)
   rw [← Scheme.Hom.preimage_iSup]
   exact (degreeOpen 𝒜 d).ι_preimage_self
 
-/-- Two morphisms `φ, φ' : Y ⟶ U_d` that have the same preimage `W f` of each standard open
-`D₊(f)` with `f ∈ S_d`, and that induce the same ring map `Γ(X, D₊(f)) ⟶ Γ(Y, W f)`, are
-equal. -/
+/-- Two morphisms `φ, φ' : Y ⟶ U_d` that have the same inverse image `W f` of each standard open
+`D₊(f)` with `f ∈ S_d`, and that induce the same ring map `Γ(X, D₊(f)) ⟶ Γ(Y, W f)`, are equal. -/
 theorem eq_of_appLE_eq (hd : 0 < d) {φ φ' : Y ⟶ (degreeOpen 𝒜 d).toScheme} {W : 𝒜 d → Y.Opens}
     (hW : ∀ f : 𝒜 d, toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) = W f)
     (hW' : ∀ f : 𝒜 d, toProj 𝒜 φ' ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) = W f)
@@ -189,9 +191,9 @@ theorem eq_of_appLE_eq (hd : 0 < d) {φ φ' : Y ⟶ (degreeOpen 𝒜 d).toScheme
   refine congrArg (· ≫ _) (AlgebraicGeometry.ext_of_isAffine ?_)
   simp only [Scheme.Hom.resLE_app_top, happ f]
 
-/-- Two morphisms `φ, φ' : Y ⟶ U_d` that have the same preimage `W f` of each standard open
-`D₊(f)` with `f ∈ S_d`, and whose induced ring maps `Γ(X, D₊(f)) ⟶ Γ(Y, W f)` agree on the
-elements `a/f^n`, are equal. -/
+/-- Two morphisms `φ, φ' : Y ⟶ U_d` that have the same inverse image `W f` of each standard open
+`D₊(f)` with `f ∈ S_d`, and whose induced ring maps `Γ(X, D₊(f)) ⟶ Γ(Y, W f)` agree on the elements
+`a/f^n`, are equal. -/
 theorem eq_of_appLE_eq_on_away (hd : 0 < d) {φ φ' : Y ⟶ (degreeOpen 𝒜 d).toScheme}
     {W : 𝒜 d → Y.Opens}
     (hW : ∀ f : 𝒜 d, toProj 𝒜 φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) = W f)
@@ -227,13 +229,12 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A]
 abbrev Pair (L : Y.Modules) (d : ℕ) : Type _ :=
   Σ φ : Y ⟶ (degreeOpen 𝒜 d).toScheme, pullbackTwist 𝒜 φ (d : ℤ) ≅ L
 
-/-- Two pairs `(φ, α)` and `(φ', α')` are equal as soon as
+/-- Two pairs `(φ, α)` and `(φ', α')` are equal if
 
-* the preimages of each `D₊(f)`, `f ∈ S_d`, under `φ` and under `φ'` are one and the same open
-  `W f`;
+* the inverse images of each `D₊(f)`, `f ∈ S_d`, under `φ` and under `φ'` are the same open `W f`;
 * `φ` and `φ'` induce the same ring map on the fractions `a/f^n`;
 * the nonvanishing opens of global sections `t f` of `L`, `f ∈ S_d`, cover `Y`;
-* `α` and `α'` both carry chosen sections `m f` of `φ⁎𝒪_X(d)` to `t f`. -/
+* `α` and `α'` both send given sections `m f` of `φ⁎𝒪_X(d)` to `t f`. -/
 theorem pair_eq (hd : 0 < d) {L : Y.Modules} [DCAG.Ample.IsInvertibleModule Y L]
     (p q : Pair 𝒜 L d) {W : 𝒜 d → Y.Opens}
     (hW : ∀ f : 𝒜 d, toProj 𝒜 p.1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) = W f)
@@ -256,5 +257,3 @@ theorem pair_eq (hd : 0 < d) {L : Y.Modules} [DCAG.Ample.IsInvertibleModule Y L]
 end Pair
 
 end DCAG.AlgebraicGeometry.ProjSectionsUnique
-
-end

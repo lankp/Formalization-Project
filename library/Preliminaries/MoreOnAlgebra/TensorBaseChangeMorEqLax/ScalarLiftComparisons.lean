@@ -2,36 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorBaseChangeMorEqLax/ScalarLiftComparisons.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.TensorBaseChangeMonoidalChainLevel
-public import Preliminaries.MoreOnAlgebra.TensorBaseChangePrefixExists
+public import Preliminaries.DerivedCategories.Embedding.ExtendMap
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction.Transport
+public import Preliminaries.MoreOnAlgebra.HomComplex.Linear
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ChangeOfRingsTranspose
+public import Preliminaries.MoreOnAlgebra.KFlat.ProjectiveResolution
+public import Preliminaries.MoreOnAlgebra.ScalarLiftExtendComparison
+public import Preliminaries.MoreOnAlgebra.ScalarLiftUnitChain
 public import Preliminaries.MoreOnAlgebra.TensorBaseChangeTransposeKFlat
-public import Preliminaries.MoreOnAlgebra.TensorBaseChangeUnitChainPrefix
-public import Preliminaries.MoreOnAlgebra.HomRestrictScalarsTransportClass
+public import Preliminaries.MoreOnAlgebra.TensorBaseChangeTransposedTensorSide
+public import Preliminaries.MoreOnAlgebra.TensorBaseChangeValuedPrefix
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleTensor
 public import Preliminaries.MoreOnAlgebra.TransportedMonoidalUnitChain
-public import Preliminaries.MoreOnAlgebra.HomComplex.RingEquivTransport
-public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunctionTransport
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ChangeOfRingsTransposePin
+import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction.Basic
 
 /-!
-# Chain-level and scalar-lift comparisons for derived base change
+# Derived tensor products and internal Homs over a ring and its lift
 
-Let `f : R → A` be a ring homomorphism. This file collects the chain-level and presentation
-lemmas used to identify the monoidality isomorphism of [stacks 068I] with the lax monoidal
-structure map of derived base change.
+Let `f : R → A` be a homomorphism of commutative rings. The derived internal Hom over a ring is
+defined over the lift of the ring to a larger universe. This file computes the transposes of
+morphisms out of a derived tensor product, the K-flat model of the tensor product, and the
+restriction of scalars along `f` through this equivalence.
 
 ## Main results
 
-* `DCAG.DerivedHom.DerivedInternalHom.Model.uncurry_Phi_postcomp` -- uncurrying the
-  chain-level currying `Φ ≫ postcomp g` of a chain map `g` out of a total tensor complex gives `g`
-  back.
-* `DCAG.DerivedHom.BaseChange.scalarEquivalence_inverse_map_tensor_scalarLift` -- the scalar
-  lift of the K-flat presentation of a derived tensor product.
-* `DCAG.DerivedHom.BaseChange.unitIso_comp_inverse_map_chain_comp_scalarRestrictionIso_inv` --
-  the scalar-restriction comparison `δ` at a class, inverted, against its chain value.
+* `DCAG.DerivedHom.DerivedInternalHom.Model.uncurry_Phi_postcomp`: a morphism out of the tensor
+  product of two complexes is recovered from its transpose.
+* `DCAG.DerivedHom.BaseChange.scalarEquivalence_inverse_map_tensor_scalarLift`: the K-flat model of
+  a derived tensor product, over the ring and over its lift.
+* `DCAG.DerivedHom.BaseChange.homEquiv_symm_derivedTensor_comparison_comp_model`: the transpose of a
+  morphism out of a derived tensor product is the class of a chain map.
+* `DCAG.DerivedHom.BaseChange.unitIso_comp_inverse_map_chain_comp_scalarRestrictionIso_inv`: the
+  comparison of the restrictions of scalars along `f` and along its lift.
+
+## Implementation notes
+
+The statements on arbitrary categories are the formal parts of these computations. They are stated
+separately because the terms of the derived categories are large.
 
 ## References
 
@@ -51,10 +63,8 @@ universe u
 
 variable {R : Type u} [CommRing R]
 
-/-- **Uncurrying the chain-level currying.**  The chain map
-`Φ_{K,L} ≫ postcomp g : K ⟶ Hom^•(L, M)` of [stacks 0A62] uncurries to `g`: on the generator
-`x ⊗ y` of the summand `K^p ⊗ L^q` both sides are `g (x ⊗ y)`. -/
-public lemma uncurry_Phi_postcomp {K L M : CochainComplex (ModuleCat.{u} R) ℤ}
+/-- The transpose `K ⟶ Hom(L, M)` of a morphism `g : K ⊗ L ⟶ M` gives back `g`. -/
+lemma uncurry_Phi_postcomp {K L M : CochainComplex (ModuleCat.{u} R) ℤ}
     (g : K ⊗ L ⟶ M) :
     uncurry (DCAG.HomComplex.TensorHomMap.Phi R K L ≫
       DCAG.HomComplex.TensorHomMap.postcomp R L (K ⊗ L) M g) = g := by
@@ -69,7 +79,7 @@ public lemma uncurry_Phi_postcomp {K L M : CochainComplex (ModuleCat.{u} R) ℤ}
         ((ιTensorObj K L p q n hpq).hom (a ⊗ₜ[R] b)) =
     g.f n ((ιTensorObj K L p q n hpq).hom (a ⊗ₜ[R] b))
   rw [uncurry_apply, HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
-    DCAG.HomComplex.TensorHomMap.Phi_f_apply, postcomp_apply,
+    DCAG.HomComplex.TensorHomMap.Phi_f_apply, DCAG.HomComplex.Currying.postcomp_v,
     DCAG.HomComplex.TensorHomMap.Phiv_v]
   rfl
 
@@ -79,10 +89,9 @@ namespace DCAG.DerivedHom.DerivedHomAdjunction
 
 universe u₁ u₂ u₃
 
-/-- **Splitting a tensored pair off an inverse transpose.**  The inverse transpose of
-`(a ⊗ᴸ b) ≫ c` is `a`, then the inverse transpose of `c`, then the internal Hom of `b` in the
-contravariant slot. -/
-public theorem homEquiv_symm_tensor_map_mkHom {B : Type u₁} [CommRing B]
+/-- The inverse transpose of `(a ⊗ᴸ b) ≫ c` is `a`, followed by the inverse transpose of `c` and by
+the internal Hom of `b` in the contravariant variable. -/
+theorem homEquiv_symm_tensor_map_mkHom {B : Type u₁} [CommRing B]
     [HasDerivedCategory.{u₃} (ModuleCat.{u₂} B)] (d : DerivedHomAdjunction.{u₁, u₂, u₃} B)
     {X X' Y Y' M : DerivedCategory (ModuleCat.{u₂} B)} (a : X ⟶ X') (b : Y ⟶ Y')
     (c : d.tensor.obj (X', Y') ⟶ M) :
@@ -99,9 +108,8 @@ public theorem homEquiv_symm_tensor_map_mkHom {B : Type u₁} [CommRing B]
   rw [AddEquiv.apply_symm_apply, d.homEquiv_naturality_left, d.homEquiv_symm_comp_hom_map,
     AddEquiv.apply_symm_apply, hsplit, Category.assoc, Category.comp_id]
 
-/-- `DCAG.DerivedHom.DerivedHomAdjunction.homEquiv_symm_tensor_map_mkHom` followed by an
-arbitrary morphism. -/
-public theorem homEquiv_symm_tensor_map_mkHom_assoc {B : Type u₁} [CommRing B]
+/-- `homEquiv_symm_tensor_map_mkHom`, followed by a morphism `z`. -/
+theorem homEquiv_symm_tensor_map_mkHom_assoc {B : Type u₁} [CommRing B]
     [HasDerivedCategory.{u₃} (ModuleCat.{u₂} B)] (d : DerivedHomAdjunction.{u₁, u₂, u₃} B)
     {X X' Y Y' M : DerivedCategory (ModuleCat.{u₂} B)} (a : X ⟶ X') (b : Y ⟶ Y')
     (c : d.tensor.obj (X', Y') ⟶ M) {Z : DerivedCategory (ModuleCat.{u₂} B)}
@@ -123,10 +131,9 @@ universe u v
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- **Cancelling a presentation against its transport.**  Abstract form of the identification of
-two scalar-lift presentations: if `Gd (κ⁻¹) ≫ c = s ≫ v` and `v ≫ u = 𝟙`, then
-`Gd ((a ≪≫ κ)⁻¹) ≫ Gd a ≫ c ≫ u = s`. -/
-public theorem transport_presentation_cancel {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
+/-- Let `a : T ≅ Y` and `κ : Y ≅ X`. If `Gd κ⁻¹ ≫ c = s ≫ v` and `v ≫ u = 𝟙`, then
+`Gd (a ≫ κ)⁻¹ ≫ Gd a ≫ c ≫ u = s`. -/
+theorem transport_presentation_cancel {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
     (Gd : 𝒞 ⥤ 𝒟) {T Y X : 𝒞} {A L : 𝒟} (a : T ≅ Y) (κ : Y ≅ X) (c : Gd.obj Y ⟶ A)
     (u : A ⟶ L) (s : Gd.obj X ⟶ L) (v : L ⟶ A) (hnat : Gd.map κ.inv ≫ c = s ≫ v)
     (htri : v ≫ u = 𝟙 L) :
@@ -135,12 +142,10 @@ public theorem transport_presentation_cancel {𝒞 𝒟 : Type*} [Category 𝒞]
   rw [← Gd.map_comp_assoc a.inv a.hom, Iso.inv_hom_id, Gd.map_id, Category.id_comp,
     reassoc_of% hnat, htri, Category.comp_id]
 
-/-- **The two scalar-lift presentations of a class are adjoint to each other.**  The presentation
-`CochainComplex.DerivedTensor.scalarEquivalenceQObjIso` of the class of `X` as the image of the
-class of its lift, pushed forward by the scalar lift and followed by the inverse unit of
-`DCAG.DerivedHom.derivedScalarEquivalence`, is the scalar-lift presentation
-`DCAG.DerivedHom.BaseChange.scalarLiftQObjIso` of `X`. -/
-public theorem scalarEquivalence_map_scalarEquivalenceQObjIso_inv_comp_unitIso_inv
+/-- The isomorphisms `scalarEquivalenceQObjIso` and `scalarLiftQObjIso` of the class of a complex
+`X` with the class of its lift correspond to each other under the equivalence of the derived
+categories. -/
+theorem scalarEquivalence_map_scalarEquivalenceQObjIso_inv_comp_unitIso_inv
     (B : Type u) [CommRing B] (X : CochainComplex (ModuleCat.{max u v} B) ℤ) :
     (_root_.DCAG.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence.{u, v} B).functor.map
         (CochainComplex.DerivedTensor.scalarEquivalenceQObjIso.{u, v} B X).inv ≫
@@ -177,8 +182,9 @@ public theorem scalarEquivalence_map_scalarEquivalenceQObjIso_inv_comp_unitIso_i
       ((NatIso.mapHomologicalComplex e₀.counitIso (ComplexShape.up ℤ)).app X))
     _ _ _ _ hnat htri'
 
-/-- Abstract folding of a covariant internal-Hom map through an equivalence. -/
-public theorem fold_covariant_through_equivalence {𝒜 𝒜' : Type*} [Category 𝒜] [Category 𝒜']
+/-- A morphism of the internal Hom of `𝒜'`, contravariant along `a` and covariant along `χ`, is the
+composition of the one along the transpose of `χ` under `S` and the one along `a` and the counit. -/
+theorem fold_covariant_through_equivalence {𝒜 𝒜' : Type*} [Category 𝒜] [Category 𝒜']
     (S : 𝒜 ≌ 𝒜') (HA : 𝒜'ᵒᵖ × 𝒜' ⥤ 𝒜') {Y M : 𝒜} {Z₃ N Q₀ : 𝒜'} {T₀ : 𝒜}
     (a : Z₃ ⟶ S.functor.obj Y) (χ : S.functor.obj M ⟶ N)
     (hc : HA.obj (Opposite.op Z₃, N) ⟶ Q₀) (v : S.inverse.obj Q₀ ⟶ T₀) :
@@ -198,8 +204,9 @@ public theorem fold_covariant_through_equivalence {𝒜 𝒜' : Type*} [Category
   · simp only [prod_comp, Functor.map_comp, Category.assoc, Equivalence.counit_naturality,
       Equivalence.functor_unit_comp_assoc]
 
-/-- Abstract assembly of the model-level tail of the transposed K-flat tensor presentation. -/
-public theorem transpose_model_tail_assembly {𝒜 𝒜' : Type*} [Category 𝒜] [Category 𝒜']
+/-- The value of a transposed morphism into an internal Hom of `𝒜'`, from the values of its factors.
+-/
+theorem transpose_model_tail_assembly {𝒜 𝒜' : Type*} [Category 𝒜] [Category 𝒜']
     (S : 𝒜 ≌ 𝒜') (Du : 𝟭 𝒜' ≅ S.inverse ⋙ S.functor) (hDu : Du = S.counitIso.symm)
     (HA : 𝒜'ᵒᵖ × 𝒜' ⥤ 𝒜') {QP QP' T₀ : 𝒜} {W₀ Hm L₀ J₀ X₀ Hx : 𝒜'}
     (s0 : QP ⟶ S.inverse.obj W₀) (m1 : W₀ ⟶ Hm) (hi : HA.obj (Opposite.op L₀, J₀) ≅ Hm)
@@ -251,8 +258,9 @@ public theorem transpose_model_tail_assembly {𝒜 𝒜' : Type*} [Category 𝒜
   rw [← H8, S.inverse.map_comp m1 pre, ← hS]
   simp only [Category.assoc]
 
-/-- Abstract: a presentation followed by a transported localized map and the factorization. -/
-public theorem presentation_comp_map_comp_factors {𝒞 𝒟 𝒜 𝒜' : Type*} [Category 𝒞]
+/-- Let `SIF : Qf' ⋙ Si ≅ G ⋙ Qf`. If `s0 ≫ SIF = Qf κi`, then
+`s0 ≫ Si (Qf' g) ≫ SIF = Qf (κi ≫ G g)`. -/
+theorem presentation_comp_map_comp_factors {𝒞 𝒟 𝒜 𝒜' : Type*} [Category 𝒞]
     [Category 𝒟] [Category 𝒜] [Category 𝒜'] (Qf : 𝒞 ⥤ 𝒜) (Qf' : 𝒟 ⥤ 𝒜') (Si : 𝒜' ⥤ 𝒜)
     (G : 𝒟 ⥤ 𝒞) (SIF : Qf' ⋙ Si ≅ G ⋙ Qf) {P : 𝒞} {X₀ Y₀ : 𝒟} (κi : P ⟶ G.obj X₀)
     (g : X₀ ⟶ Y₀) (s0 : Qf.obj P ⟶ Si.obj (Qf'.obj X₀)) (hs : s0 ≫ SIF.hom.app X₀ = Qf.map κi) :
@@ -261,8 +269,8 @@ public theorem presentation_comp_map_comp_factors {𝒞 𝒟 𝒜 𝒜' : Type*}
   simp only [Functor.comp_map] at h
   rw [h, ← Category.assoc, hs, Qf.map_comp]
 
-/-- Abstract form of the covariant step of the transposed K-flat tensor presentation. -/
-public theorem presentation_covariant_step {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
+/-- A morphism `qe` between two objects that come from `𝒟`, computed in `𝒟`. -/
+theorem presentation_covariant_step {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
     (Ei : 𝒟 ⥤ 𝒞) {A₀ A₁ QX QN : 𝒞} {B₁ B₂ B₃ B₄ W₀ : 𝒟} (t₁ : A₀ ⟶ A₁)
     (t₂ : A₁ ⟶ Ei.obj B₁) (r : B₁ ⟶ B₂) (σX : Ei.obj B₂ ⟶ QX) (qe : QX ⟶ QN)
     (le : B₂ ⟶ B₃) (σN : Ei.obj B₃ ⟶ QN) (u : QN ⟶ Ei.obj W₀) (s : W₀ ⟶ B₃) (qn : B₃ ⟶ B₄)
@@ -274,8 +282,9 @@ public theorem presentation_covariant_step {𝒞 𝒟 : Type*} [Category 𝒞] [
   simp only [Functor.map_comp, Category.assoc]
   rw [reassoc_of% hnat, reassoc_of% h2]
 
-/-- Abstract form of the lifted-unit identity. -/
-public theorem lifted_unit_generic {𝒞 𝒟 𝒜 : Type*} [Category 𝒞] [Category 𝒟] [Category 𝒜]
+/-- Let `lam : E1 ≅ E2`. If `η' ≫ Rs lam` factors as `Lf κ ≫ src` and `src` is natural, then
+`η' ≫ Rs t` is the image of `κ ≫ G (lam⁻¹ ≫ t)`, followed by `srcZ`. -/
+theorem lifted_unit_generic {𝒞 𝒟 𝒜 : Type*} [Category 𝒞] [Category 𝒟] [Category 𝒜]
     (Lf : 𝒜 ⥤ 𝒟) (Rs : 𝒞 ⥤ 𝒟) (G : 𝒞 ⥤ 𝒜) {X : 𝒜} {E1 E2 Z : 𝒞}
     (η' : Lf.obj X ⟶ Rs.obj E1) (lam : E1 ≅ E2) (t : E1 ⟶ Z) (κ : X ⟶ G.obj E2)
     (src : Lf.obj (G.obj E2) ⟶ Rs.obj E2) (srcZ : Lf.obj (G.obj Z) ⟶ Rs.obj Z)
@@ -286,8 +295,9 @@ public theorem lifted_unit_generic {𝒞 𝒟 𝒜 : Type*} [Category 𝒞] [Cat
     rw [Category.assoc, ← Rs.map_comp, Iso.hom_inv_id_assoc]
   rw [h1, hunit, Category.assoc, hnat, ← Category.assoc, ← Lf.map_comp]
 
-/-- Abstract: the localization of an exact functor's image depends only on the localization. -/
-public theorem map_congr_of_factors {𝒞 𝒟 𝒞' 𝒟' : Type*} [Category 𝒞] [Category 𝒟]
+/-- Let `G` induce `Gd` on localizations. If `x` and `y` have the same image under the localization
+functor, then so have `G x` and `G y`. -/
+theorem map_congr_of_factors {𝒞 𝒟 𝒞' 𝒟' : Type*} [Category 𝒞] [Category 𝒟]
     [Category 𝒞'] [Category 𝒟'] (Q₁ : 𝒞 ⥤ 𝒞') (Q₂ : 𝒟 ⥤ 𝒟') (G : 𝒞 ⥤ 𝒟) (Gd : 𝒞' ⥤ 𝒟')
     (fac : Q₁ ⋙ Gd ≅ G ⋙ Q₂) {X Y : 𝒞} (x y : X ⟶ Y) (h : Q₁.map x = Q₁.map y) :
     Q₂.map (G.map x) = Q₂.map (G.map y) := by
@@ -296,25 +306,25 @@ public theorem map_congr_of_factors {𝒞 𝒟 𝒞' 𝒟' : Type*} [Category �
   simp only [Functor.comp_map] at hx hy
   rw [← cancel_epi (fac.hom.app X), ← hx, ← hy, h]
 
-/-- Abstract: three isomorphisms cancelled against their inverses. -/
-public theorem three_iso_cancel {𝒞 : Type*} [Category 𝒞] {W X Y Z V : 𝒞} (a : Z ≅ W)
+/-- Three isomorphisms cancel against their inverses. -/
+theorem three_iso_cancel {𝒞 : Type*} [Category 𝒞] {W X Y Z V : 𝒞} (a : Z ≅ W)
     (b : Y ≅ Z) (c : X ≅ Y) (n : W ⟶ V) :
     (a.inv ≫ b.inv ≫ c.inv) ≫ c.hom ≫ b.hom ≫ a.hom ≫ n = n := by
   simp
 
-/-- Abstract: replacing a middle factor with one of the same localization. -/
-public theorem map_comp_congr_middle {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] (Q : 𝒞 ⥤ 𝒟)
+/-- A factor `x` of a composition may be replaced by `y` if `Q x = Q y`. -/
+theorem map_comp_congr_middle {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] (Q : 𝒞 ⥤ 𝒟)
     {A B C D E : 𝒞} (a : A ⟶ B) (b : B ⟶ C) (x y : C ⟶ D) (q : D ⟶ E)
     (h : Q.map x = Q.map y) : Q.map (a ≫ b ≫ x ≫ q) = Q.map (a ≫ b ≫ y ≫ q) := by
   simp only [Functor.map_comp, h]
 
-/-- Abstract: inserting an isomorphism and its inverse in front of an equation. -/
-public theorem eq_inv_hom_comp_of_eq {𝒞 : Type*} [Category 𝒞] {X Y Z : 𝒞} (i : X ≅ Y)
+/-- An isomorphism and its inverse may be inserted in front of an equation. -/
+theorem eq_inv_hom_comp_of_eq {𝒞 : Type*} [Category 𝒞] {X Y Z : 𝒞} (i : X ≅ Y)
     {a b : Y ⟶ Z} (h : a = b) : a = i.inv ≫ i.hom ≫ b := by
   rw [Iso.inv_hom_id_assoc, h]
 
-/-- Abstract cancellation for the valued fourth factor of [stacks 0E1W]. -/
-public theorem inv_comp_map_comp_eFv_cancel {𝒞 𝒟 ℰ : Type*} [Category 𝒞] [Category 𝒟]
+/-- In `α⁻¹ ≫ TB ex⁻¹ ≫ (TB ex ≫ α ≫ q ≫ s ≫ Sf c⁻¹) ≫ Sf c` the isomorphisms cancel. -/
+theorem inv_comp_map_comp_eFv_cancel {𝒞 𝒟 ℰ : Type*} [Category 𝒞] [Category 𝒟]
     [Category ℰ] (TB : 𝒞 ⥤ 𝒟) (Sf : ℰ ⥤ 𝒟) {X Y : 𝒞} {Z W : 𝒟} {P P' : ℰ}
     (α : TB.obj Y ⟶ Z) (hα : IsIso α) (ex : X ≅ Y) (q : Z ⟶ W) (s : W ⟶ Sf.obj P')
     (c : P ⟶ P') (hc : IsIso c) :
@@ -324,14 +334,15 @@ public theorem inv_comp_map_comp_eFv_cancel {𝒞 𝒟 ℰ : Type*} [Category �
   simp only [Category.assoc, ← Sf.map_comp, IsIso.inv_hom_id, Sf.map_id, Category.comp_id,
     ← TB.map_comp_assoc, Iso.inv_hom_id, TB.map_id, Category.id_comp, IsIso.inv_hom_id_assoc]
 
-/-- Abstract cancellation of a mapped isomorphism against the head of a composite. -/
-public theorem map_inv_comp_map_hom_cancel {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
+/-- The image of an isomorphism cancels against the image of its inverse. -/
+theorem map_inv_comp_map_hom_cancel {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
     (Sf : 𝒞 ⥤ 𝒟) {X Y : 𝒞} {Z W : 𝒟} (i : X ≅ Y) (s : Sf.obj Y ⟶ Z) (q : Z ⟶ W) :
     Sf.map i.inv ≫ ((Sf.map i.hom ≫ s) ≫ q) = s ≫ q := by
   simp only [← Category.assoc, ← Sf.map_comp, Iso.inv_hom_id, Sf.map_id, Category.id_comp]
 
-/-- Abstract combination of transported internal-Hom maps into one. -/
-public theorem hom_transport_combine {𝒜 𝒜' : Type*} [Category 𝒜] [Category 𝒜']
+/-- The composition of five morphisms between internal Homs, each contravariant or covariant, is one
+morphism of this form. -/
+theorem hom_transport_combine {𝒜 𝒜' : Type*} [Category 𝒜] [Category 𝒜']
     (Si : 𝒜' ⥤ 𝒜) (Sf : 𝒜 ⥤ 𝒜') (HA : 𝒜'ᵒᵖ × 𝒜' ⥤ 𝒜')
     {Y₁ Y₂ M₁ M₂ : 𝒜} {Z₁ Z₂ Z₃ N : 𝒜'} {Q₀ : 𝒜'} {T₀ : 𝒜}
     (l : Y₂ ⟶ Y₁) (g : M₁ ⟶ M₂) (e₁ : Z₁ ⟶ Sf.obj Y₂) (e₂ : Z₂ ⟶ Z₁) (y : Sf.obj M₂ ⟶ N)
@@ -357,8 +368,9 @@ public theorem hom_transport_combine {𝒜 𝒜' : Type*} [Category 𝒜] [Categ
   · simp
   · simp
 
-/-- Abstract triangle identity for a presentation `σ : E⁻¹ Y ≅ X` of an object. -/
-public theorem equivalence_presentation_unit_counit {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
+/-- For an equivalence `E` and `σ : E⁻¹ Y ≅ X`, the triangle identity for the adjunction read
+through `σ`. -/
+theorem equivalence_presentation_unit_counit {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
     (E : 𝒞 ≌ 𝒟) {X : 𝒞} {Y : 𝒟} (σ : E.inverse.obj Y ≅ X) :
     σ.hom ≫ E.unitIso.hom.app X ≫ E.inverse.map (E.functor.map σ.inv ≫ E.counitIso.hom.app Y) =
       𝟙 _ := by
@@ -367,8 +379,9 @@ public theorem equivalence_presentation_unit_counit {𝒞 𝒟 : Type*} [Categor
   rw [E.inverse.map_comp, reassoc_of% hu, Iso.hom_inv_id_assoc]
   exact E.unit_inverse_comp Y
 
-/-- Abstract glue: cancel a presentation `d` against its transported value. -/
-public theorem cancel_presentation_glue {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
+/-- If `Ei (a ≫ b ≫ r) = d ≫ u ≫ σ'`, with `d` an isomorphism, then `d` cancels in
+`d⁻¹ ≫ Ei (a ≫ b ≫ r ≫ …)`. -/
+theorem cancel_presentation_glue {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
     (Ei : 𝒟 ⥤ 𝒞) {X₀ X₁ X₂ X₃ X₄ X₅ X₆ : 𝒟} {W₀ T Z : 𝒞} (d : Ei.obj X₀ ≅ W₀)
     (a : X₀ ⟶ X₁) (b : X₁ ⟶ X₂) (r : X₂ ⟶ X₃) (s₁ : X₃ ⟶ X₄) (qc : X₂ ⟶ X₄)
     (x₁ : X₄ ⟶ X₅) (x₂ : X₅ ⟶ X₆) (u : W₀ ⟶ T) (σ' : T ⟶ Ei.obj X₃) (z : Ei.obj X₆ ⟶ Z)
@@ -381,15 +394,15 @@ public theorem cancel_presentation_glue {𝒞 𝒟 : Type*} [Category 𝒞] [Cat
   rw [h, hC]
   simp
 
-/-- Abstract cancellation `a ≫ (U b ≫ U c) ≫ d = 𝟙` from `b ≫ c = 𝟙` and `a ≫ d = 𝟙`. -/
-public theorem cancel_four_of_map {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] (U : 𝒞 ⥤ 𝒟)
+/-- If `b ≫ c = 𝟙` and `a ≫ d = 𝟙`, then `a ≫ U b ≫ U c ≫ d = 𝟙`. -/
+theorem cancel_four_of_map {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] (U : 𝒞 ⥤ 𝒟)
     {X Y : 𝒞} {W : 𝒟} (a : W ⟶ U.obj X) (b : X ⟶ Y) (c : Y ⟶ X) (d : U.obj X ⟶ W)
     (hbc : b ≫ c = 𝟙 X) (had : a ≫ d = 𝟙 W) : (a ≫ U.map b) ≫ U.map c ≫ d = 𝟙 W := by
   rw [Category.assoc, ← U.map_comp_assoc, hbc, U.map_id, Category.id_comp, had]
 
-/-- Abstract form of the transport of `δ` against its chain value: if `λ` is the transpose of
-`ψi ≫ dh` across `E` then the unit, `E⁻¹ λ` and `di = dh⁻¹` compose to `ψi`. -/
-public theorem unit_inverse_map_transpose_comp {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
+/-- Let `lam` be the transpose of `ψi ≫ dh` under an equivalence `E`, and `dh ≫ di = 𝟙`. Then the
+unit, `E⁻¹ lam` and `di` compose to `ψi`. -/
+theorem unit_inverse_map_transpose_comp {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
     (E : 𝒞 ≌ 𝒟) {z' P : 𝒞} {Vq : 𝒟} (ψi : z' ⟶ P) (dh : P ⟶ E.inverse.obj Vq)
     (di : E.inverse.obj Vq ⟶ P) (hd : dh ≫ di = 𝟙 P) (lam : E.functor.obj z' ⟶ Vq)
     (hlam : lam = E.functor.map (ψi ≫ dh) ≫ E.counitIso.hom.app Vq) :
@@ -402,8 +415,9 @@ public theorem unit_inverse_map_transpose_comp {𝒞 𝒟 : Type*} [Category �
   rw [E.inverse.map_comp, Category.assoc, reassoc_of% hu]
   simp only [reassoc_of% ht, hd, Category.comp_id]
 
-/-- Abstract solution of a transposed equation for its first factor. -/
-public theorem solve_transpose_of_key {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] (Ef : 𝒞 ⥤ 𝒟)
+/-- If `x₁ ≫ x₂ ≫ fh = Ef (ψi ≫ ψ₁ ≫ ψ₂) ≫ s ≫ r` and `ψi ≫ ψ₁ ≫ ψ₂ = 𝟙`, then
+`s ≫ r ≫ fh⁻¹ = x₁ ≫ x₂`. -/
+theorem solve_transpose_of_key {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] (Ef : 𝒞 ⥤ 𝒟)
     {z' P P₁ : 𝒞} {T₁ Vq Vq' M : 𝒟} (ψi : z' ⟶ P) (ψ₁ : P ⟶ P₁) (ψ₂ : P₁ ⟶ z')
     (hψ : ψi ≫ ψ₁ ≫ ψ₂ = 𝟙 z') (x₁ : Ef.obj z' ⟶ Vq') (x₂ : Vq' ⟶ Vq) (fh : Vq ≅ M)
     (s : Ef.obj z' ⟶ T₁) (r : T₁ ⟶ M)
@@ -413,8 +427,8 @@ public theorem solve_transpose_of_key {𝒞 𝒟 : Type*} [Category 𝒞] [Categ
   rw [← Category.assoc, ← key]
   simp
 
-/-- Abstract form of the naturality step of the transported unit chain. -/
-public theorem unit_chain_naturality_step {𝒞 𝒜 : Type*} [Category 𝒞] [Category 𝒜]
+/-- If `qφ = qη ≫ qr` and `qr ≫ fi' = fu ≫ U k₁`, then `qφ ≫ fi' ≫ U k₂ = qη ≫ fu ≫ U (k₁ ≫ k₂)`. -/
+theorem unit_chain_naturality_step {𝒞 𝒜 : Type*} [Category 𝒞] [Category 𝒜]
     (U : 𝒜 ⥤ 𝒞) {n₀ z' Y₀ : 𝒞} {y y₁ y₂ : 𝒜} (qφ : n₀ ⟶ z') (qη : n₀ ⟶ Y₀)
     (qr : Y₀ ⟶ z') (fi' : z' ⟶ U.obj y₁) (fu : Y₀ ⟶ U.obj y) (k₁ : y ⟶ y₁) (k₂ : y₁ ⟶ y₂)
     (hφ : qφ = qη ≫ qr) (hn : qr ≫ fi' = fu ≫ U.map k₁) :
@@ -422,16 +436,17 @@ public theorem unit_chain_naturality_step {𝒞 𝒜 : Type*} [Category 𝒞] [C
   subst hφ
   rw [U.map_comp, Category.assoc, reassoc_of% hn]
 
-/-- Abstract form of the scalar-lift unit cancellation. -/
-public theorem scalarLift_unit_cancel {𝒜 𝒜' : Type*} [Category 𝒜] [Category 𝒜'] (S : 𝒜 ≌ 𝒜')
+/-- The unit of an equivalence `S`, followed by two isomorphisms, cancels against its inverse. -/
+theorem scalarLift_unit_cancel {𝒜 𝒜' : Type*} [Category 𝒜] [Category 𝒜'] (S : 𝒜 ≌ 𝒜')
     {y : 𝒜} {zz : 𝒜'} {W : 𝒜} (sl : S.functor.obj y ≅ zz) (sif : S.inverse.obj zz ≅ W)
     (c : y ⟶ W) (h : S.unitIso.hom.app y ≫ S.inverse.map sl.hom ≫ sif.hom = c) :
     (c ≫ sif.inv) ≫ S.inverse.map sl.inv ≫ S.unitIso.inv.app y = 𝟙 y := by
   subst h
   simp
 
-/-- Abstract assembly of the transported unit chain. -/
-public theorem transported_unit_chain_assembly {𝒞 𝒟 𝒜 𝒜' : Type*} [Category 𝒞] [Category 𝒟]
+/-- The unit of an equivalence `E` at `n₀`, followed by the image under `E⁻¹` of a composition in
+`𝒟`, computed in `𝒞` from the values of its factors. -/
+theorem transported_unit_chain_assembly {𝒞 𝒟 𝒜 𝒜' : Type*} [Category 𝒞] [Category 𝒟]
     [Category 𝒜] [Category 𝒜'] (E : 𝒞 ≌ 𝒟) (U : 𝒜 ⥤ 𝒞) (Sf : 𝒜 ⥤ 𝒜') (Si : 𝒜' ⥤ 𝒜)
     (V : 𝒜' ⥤ 𝒟) (δinv : V ⋙ E.inverse ⟶ Si ⋙ U) {n₀ z' : 𝒞} {L₁ L₂ M₁ : 𝒟} {y : 𝒜}
     {zz : 𝒜'} {Y₀ : 𝒞} (a : E.functor.obj n₀ ⟶ L₁) (qlφ : L₁ ⟶ L₂) (qs : L₂ ⟶ M₁)
@@ -465,8 +480,8 @@ public theorem transported_unit_chain_assembly {𝒞 𝒟 𝒜 𝒜' : Type*} [C
     simp only [Category.assoc]
   rw [H2', reassoc_of% H3, H4', Category.comp_id]
 
-/-- Abstract assembly of a transported composite against a presentation and its inverse. -/
-public theorem map_comp_eq_comp_of_presentation {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
+/-- The image of a composition of four morphisms, with `σ ≫ ρ = 𝟙` inserted. -/
+theorem map_comp_eq_comp_of_presentation {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
     (Ei : 𝒟 ⥤ 𝒞) {X₁ X₂ X₃ X₄ X₅ : 𝒟} {W : 𝒞} (m₁ : X₁ ⟶ X₂) (m₂ : X₂ ⟶ X₃) (p : X₁ ⟶ X₃)
     (t : X₃ ⟶ X₄) (r : X₄ ⟶ X₅) (σ : Ei.obj X₅ ⟶ W) (ρ : W ⟶ Ei.obj X₅)
     (h1 : m₁ ≫ m₂ = p) (h2 : σ ≫ ρ = 𝟙 _) :
@@ -490,20 +505,16 @@ private theorem scalarEquivalenceQObjIso_hom_comp_unitIso_comp_scalarLiftQObjIso
       (_root_.DCAG.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence.{u, v}
         B).counitIso.hom.app (DerivedCategory.Q.obj (((ModuleCat.restrictScalars.{max u v}
           (ULift.ringEquiv : ULift.{v} B ≃+* B).toRingHom).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj X)) := by
-    rw [_root_.DCAG.DerivedHom.ScalarTransportedInternalHom.derivedScalarEquivalence_unitIso]
-    rfl
+            (ComplexShape.up ℤ)).obj X)) :=
+    _root_.DCAG.DerivedHom.ScalarTransportedInternalHom.derivedScalarEquivalence_symm_counit_app B _
   rw [← scalarEquivalence_map_scalarEquivalenceQObjIso_inv_comp_unitIso_inv.{u, v} B X, hcounit]
   exact equivalence_presentation_unit_counit
     (_root_.DCAG.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence.{u, v} B)
     (CochainComplex.DerivedTensor.scalarEquivalenceQObjIso.{u, v} B X)
 
-/-- **The K-flat presentation of a derived tensor product, transported into the scalar-lift
-world.**  The scalar lift of `CochainComplex.DerivedTensor.derivedTensor_comparison` is the
-fixed-universe tensor of the two scalar-lift presentations, followed by the K-flat tensor model
-over the lifted ring and the comparison of the lifted total tensor complex with the lift of the
-total tensor complex. -/
-public theorem scalarEquivalence_inverse_map_tensor_scalarLift
+/-- Let `L` be K-flat. The isomorphism of the derived tensor product of `K` and `L` with the class
+of the tensor product of complexes, over the lift of `B`, corresponds to the one over `B`. -/
+theorem scalarEquivalence_inverse_map_tensor_scalarLift
     (B : Type u) [CommRing B] (K L : CochainComplex (ModuleCat.{max u v} B) ℤ)
     (hL : CochainComplex.DerivedTensor.IsKFlat.{u, v} L) :
     let E := _root_.DCAG.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence.{u, v} B
@@ -528,7 +539,7 @@ public theorem scalarEquivalence_inverse_map_tensor_scalarLift
             (kFlat_scalarLift.{u, v} B L hL)).hom ≫
           DerivedCategory.Q.map (CochainComplex.DerivedTensor.restrictScalarsTensorComplexIso
             (ULift.ringEquiv : ULift.{v} B ≃+* B) K L).hom) =
-      (CochainComplex.DerivedTensor.derivedTensor_comparison.{u, v} B K L hL).hom ≫
+      (CochainComplex.DerivedTensor.derivedTensorComparison.{u, v} B K L hL).hom ≫
         E.unitIso.hom.app (DerivedCategory.Q.obj (CochainComplex.DerivedTensor.tensorComplex K L)) ≫
           E.inverse.map (scalarLiftQObjIso.{u, v} B
             (CochainComplex.DerivedTensor.tensorComplex K L)).hom := by
@@ -559,13 +570,70 @@ public theorem scalarEquivalence_inverse_map_tensor_scalarLift
   have h2 := scalarEquivalenceQObjIso_hom_comp_unitIso_comp_scalarLiftQObjIso.{u, v} B N
   exact map_comp_eq_comp_of_presentation E.inverse _ _ _ _ _ _ _ h1 h2
 
-/-- **The transposed K-flat tensor presentation followed by the model internal Hom is a localized
-chain map.**  Over a ring `B`, the inverse transpose of [stacks 0A63] of the K-flat presentation
-of `Q P ⊗ᴸ Q P'` followed by a chain map `e`, read into the model internal Hom over the lift of
-`B` through a contravariant chain map `lam` and a covariant chain map `n` into a K-injective
-complex, is the localization of the chain-level currying of `rSTCI ≫ lift e ≫ n` followed by
-precomposition with `lam`, pushed down along the scalar lift. -/
-public theorem homEquiv_symm_derivedTensor_comparison_comp_model (B : Type u) [CommRing B]
+/-- If `y` is the isomorphism `i`, then `(x ≫ i⁻¹) ≫ y = x`. -/
+private theorem comp_inv_comp_of_eq_hom {C : Type*} [Category C] {X Y Z : C} (x : X ⟶ Y)
+    (i : Z ≅ Y) {y : Z ⟶ Y} (h : y = i.hom) : (x ≫ i.inv) ≫ y = x := by
+  simp [h]
+
+/-- The class of `e` followed by `n`, over the lift of `B`. -/
+private theorem derivedTensor_comparison_hom_comp_unitIso
+    (B : Type u) [CommRing B]
+    (P P' N' : CochainComplex (ModuleCat.{max u v} B) ℤ)
+    (hP' : CochainComplex.DerivedTensor.IsKFlat.{u, v} P')
+    (e : CochainComplex.DerivedTensor.tensorComplex P P' ⟶ N')
+    (J : CochainComplex (ModuleCat.{max u v} (ULift.{v} B)) ℤ)
+    (n : ((ModuleCat.restrictScalars.{max u v}
+        (ULift.ringEquiv : ULift.{v} B ≃+* B).toRingHom).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj N' ⟶ J) :
+    let S := _root_.DCAG.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence.{u, v} B
+    let dB := derivedHomAdjunctionOverRing.{u, v, max u v + 1} B
+    let lift := (ModuleCat.restrictScalars.{max u v}
+        (ULift.ringEquiv : ULift.{v} B ≃+* B).toRingHom).mapHomologicalComplex (ComplexShape.up ℤ)
+    let sEQ := CochainComplex.DerivedTensor.scalarEquivalenceQObjIso.{u, v} B
+    ((CochainComplex.DerivedTensor.derivedTensorComparison.{u, v} B P P' hP').hom ≫
+      DerivedCategory.Q.map e) ≫ S.unitIso.hom.app (DerivedCategory.Q.obj N') ≫
+        S.inverse.map ((scalarLiftQObjIso.{u, v} B N').hom ≫ DerivedCategory.Q.map n) =
+      dB.tensor.map (CategoryTheory.Prod.mkHom (sEQ P).inv (sEQ P').inv) ≫
+        (derivedTensorModelIso.{u, v, max u v + 1} B (lift.obj P) (lift.obj P')
+          (kFlat_scalarLift.{u, v} B P' hP')).hom ≫
+          S.inverse.map (DerivedCategory.Q.map
+              ((CochainComplex.DerivedTensor.restrictScalarsTensorComplexIso
+                (ULift.ringEquiv : ULift.{v} B ≃+* B) P P').hom ≫ lift.map e ≫ n)) := by
+  intro S dB lift sEQ
+  have h2N := scalarEquivalenceQObjIso_hom_comp_unitIso_comp_scalarLiftQObjIso.{u, v} B N'
+  have hQh : DerivedCategory.Q.map
+        ((CochainComplex.DerivedTensor.restrictScalarsTensorComplexIso
+          (ULift.ringEquiv : ULift.{v} B ≃+* B) P P').hom ≫ lift.map e ≫ n) = DerivedCategory.Q.map
+        (CochainComplex.DerivedTensor.restrictScalarsTensorComplexIso
+          (ULift.ringEquiv : ULift.{v} B ≃+* B) P P').hom ≫
+      DerivedCategory.Q.map (lift.map e) ≫ DerivedCategory.Q.map n := by
+    simp only [Functor.map_comp]
+  exact presentation_covariant_step S.inverse _ _ _ _ _ _ _ _ _ _
+    (CochainComplex.DerivedTensor.scalarEquivalenceQObjIso_naturality.{u, v} B e).symm h2N _ hQh
+
+/-- The class of a chain map `g` out of the lift of `P`, over `B`. -/
+private theorem scalarEquivalenceQObjIso_inv_comp_inverse_map
+    (B : Type u) [CommRing B] (P : CochainComplex (ModuleCat.{max u v} B) ℤ)
+    {Y : CochainComplex (ModuleCat.{max u v} (ULift.{v} B)) ℤ}
+    (g : ((ModuleCat.restrictScalars.{max u v}
+        (ULift.ringEquiv : ULift.{v} B ≃+* B).toRingHom).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj P ⟶ Y) :
+    (CochainComplex.DerivedTensor.scalarEquivalenceQObjIso.{u, v} B P).inv ≫
+      (_root_.DCAG.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence.{u, v} B).inverse.map
+        (DerivedCategory.Q.map g) ≫ (scalarEquivalenceInverseFactors.{u, v} B).hom.app Y =
+      DerivedCategory.Q.map (scalarLiftCounitInv.{u, v} B P ≫
+        ((ModuleCat.restrictScalars.{max u v}
+          (ULift.ringEquiv : ULift.{v} B ≃+* B).symm.toRingHom).mapHomologicalComplex
+            (ComplexShape.up ℤ)).map g) := by
+  refine presentation_comp_map_comp_factors DerivedCategory.Q DerivedCategory.Q _ _
+    (scalarEquivalenceInverseFactors.{u, v} B) (scalarLiftCounitInv.{u, v} B P) g _ ?_
+  rw [Iso.inv_ext (scalarEquivalenceQObjIso_hom_comp_unitIso_comp_scalarLiftQObjIso.{u, v} B P)]
+  exact (Category.assoc _ _ _).trans (scalarEquivalence_unitIso_hom_app_Q_comp.{u, v} B P)
+
+/-- Let `P'` be K-flat, `e : P ⊗ P' ⟶ N'` and `n` a map from the lift of `N'` to a K-injective
+complex `J`. The transpose of the class of `e`, followed by the morphism of internal Homs over the
+lift of `B` given by `lam` and `n`, is the class of a chain map. -/
+theorem homEquiv_symm_derivedTensor_comparison_comp_model (B : Type u) [CommRing B]
     (P P' N' : CochainComplex (ModuleCat.{max u v} B) ℤ)
     (hP' : CochainComplex.DerivedTensor.IsKFlat.{u, v} P')
     (e : CochainComplex.DerivedTensor.tensorComplex P P' ⟶ N')
@@ -583,7 +651,7 @@ public theorem homEquiv_symm_derivedTensor_comparison_comp_model (B : Type u) [C
         (ULift.ringEquiv : ULift.{v} B ≃+* B).toRingHom).mapHomologicalComplex (ComplexShape.up ℤ)
     (dB.homEquiv (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj P')
           (DerivedCategory.Q.obj N')).symm
-        ((CochainComplex.DerivedTensor.derivedTensor_comparison.{u, v} B P P' hP').hom ≫
+        ((CochainComplex.DerivedTensor.derivedTensorComparison.{u, v} B P P' hP').hom ≫
           DerivedCategory.Q.map e) ≫
       S.inverse.map (HA.map ((DerivedCategory.Q.map lam ≫ (scalarLiftQObjIso.{u, v} B P').inv).op,
           (scalarLiftQObjIso.{u, v} B N').hom ≫ DerivedCategory.Q.map n) ≫
@@ -600,98 +668,35 @@ public theorem homEquiv_symm_derivedTensor_comparison_comp_model (B : Type u) [C
                 (ULift.ringEquiv : ULift.{v} B ≃+* B) P P').hom ≫ lift.map e ≫ n) ≫
             DCAG.HomComplex.TensorHomMap.precomp (ULift.{v} B) X (lift.obj P') J lam)) := by
   intro S HA dB lift
-  let D := derivedScalarEquivalence.{u, v, max u v + 1} B
   let sEQ := CochainComplex.DerivedTensor.scalarEquivalenceQObjIso.{u, v} B
+  let hc := _root_.DCAG.DerivedHom.ScalarTransportedInternalHom.Model.homComplexIso X J
   let h := (CochainComplex.DerivedTensor.restrictScalarsTensorComplexIso
     (ULift.ringEquiv : ULift.{v} B ≃+* B) P P').hom ≫ lift.map e ≫ n
-  have hP'₀ : CochainComplex.KFlat (lift.obj P') := kFlat_scalarLift.{u, v} B P' hP'
-  have hk : ((CochainComplex.DerivedTensor.derivedTensor_comparison.{u, v} B P P' hP').hom ≫
-      DerivedCategory.Q.map e) ≫ S.unitIso.hom.app (DerivedCategory.Q.obj N') ≫
-        S.inverse.map ((scalarLiftQObjIso.{u, v} B N').hom ≫ DerivedCategory.Q.map n) =
-      dB.tensor.map (CategoryTheory.Prod.mkHom (sEQ P).inv (sEQ P').inv) ≫
-        (derivedTensorModelIso.{u, v, max u v + 1} B (lift.obj P) (lift.obj P') hP'₀).hom ≫
-          S.inverse.map (DerivedCategory.Q.map h) := by
-    have h2N := scalarEquivalenceQObjIso_hom_comp_unitIso_comp_scalarLiftQObjIso.{u, v} B N'
-    have hQh : DerivedCategory.Q.map h = DerivedCategory.Q.map
-          (CochainComplex.DerivedTensor.restrictScalarsTensorComplexIso
-            (ULift.ringEquiv : ULift.{v} B ≃+* B) P P').hom ≫
-        DerivedCategory.Q.map (lift.map e) ≫ DerivedCategory.Q.map n := by
-      simp only [h, Functor.map_comp]
-    exact presentation_covariant_step S.inverse _ _ _ _ _ _ _ _ _ _
-      (CochainComplex.DerivedTensor.scalarEquivalenceQObjIso_naturality.{u, v} B e).symm h2N _ hQh
-  refine (congrArg (fun z => (dB.homEquiv (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj P')
-          (DerivedCategory.Q.obj N')).symm
-        ((CochainComplex.DerivedTensor.derivedTensor_comparison.{u, v} B P P' hP').hom ≫
-          DerivedCategory.Q.map e) ≫ z)
-    (fold_covariant_through_equivalence S HA
-      (DerivedCategory.Q.map lam ≫ (scalarLiftQObjIso.{u, v} B P').inv)
-      ((scalarLiftQObjIso.{u, v} B N').hom ≫ DerivedCategory.Q.map n)
-      (_root_.DCAG.DerivedHom.ScalarTransportedInternalHom.Model.homComplexIso X J).hom
-      ((scalarEquivalenceInverseFactors.{u, v} B).hom.app
-          (CochainComplex.HomComplexR (ULift.{v} B) X J)))).trans ?_
-  refine ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
+  refine ((congrArg (_ ≫ ·) (fold_covariant_through_equivalence S HA _ _ hc.hom _)).trans
+    (Category.assoc _ _ _).symm).trans ((congrArg (· ≫ _)
     (DCAG.DerivedHom.DerivedHomAdjunction.homEquiv_symm_naturality_right dB
       (S.unitIso.hom.app (DerivedCategory.Q.obj N') ≫
         S.inverse.map ((scalarLiftQObjIso.{u, v} B N').hom ≫ DerivedCategory.Q.map n))
-      ((CochainComplex.DerivedTensor.derivedTensor_comparison.{u, v} B P P' hP').hom ≫
-          DerivedCategory.Q.map e)).symm)).trans ?_
-  rw [hk]
+      ((CochainComplex.DerivedTensor.derivedTensorComparison.{u, v} B P P' hP').hom ≫
+        DerivedCategory.Q.map e)).symm).trans ?_)
+  rw [derivedTensor_comparison_hom_comp_unitIso.{u, v} B P P' N' hP' e J n]
   refine (DCAG.DerivedHom.DerivedHomAdjunction.homEquiv_symm_tensor_map_mkHom_assoc dB
     (sEQ P).inv (sEQ P').inv _ _).trans ?_
-  have hd : (dB.homEquiv (D.functor.obj (DerivedCategory.Q.obj (lift.obj P)))
-        (D.functor.obj (DerivedCategory.Q.obj (lift.obj P')))
-        (D.functor.obj (DerivedCategory.Q.obj J))).symm
-        ((derivedTensorModelIso.{u, v, max u v + 1} B (lift.obj P) (lift.obj P') hP'₀).hom ≫
-          D.functor.map (DerivedCategory.Q.map h)) =
-      D.functor.map (DerivedCategory.Q.map
-          (DCAG.HomComplex.TensorHomMap.Phi (ULift.{v} B) (lift.obj P) (lift.obj P') ≫
-            DCAG.HomComplex.TensorHomMap.postcomp (ULift.{v} B) (lift.obj P') _ J h)) ≫
-        (derivedHomModelIso.{u, v, max u v + 1} B (lift.obj P') J).inv :=
-    DCAG.DerivedHom.derivedHomAdjunctionOverRing_homEquiv_symm_apply (lift.obj P)
-      (lift.obj P') J hP'₀ h
-  refine (congrArg (fun z => (sEQ P).inv ≫ z) (congrArg (· ≫ _) hd)).trans ?_
-  have hi3 := scalarEquivalence_map_scalarEquivalenceQObjIso_inv_comp_unitIso_inv.{u, v} B P'
-  have H3 : (DerivedCategory.Q.map lam ≫ (scalarLiftQObjIso.{u, v} B P').inv) ≫
-      S.functor.map (sEQ P').inv ≫ D.unitIso.inv.app (DerivedCategory.Q.obj (lift.obj P')) =
-      DerivedCategory.Q.map lam := by
-    rw [hi3, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  have H5 := (derivedHomAdjunctionULift.{u, v, max u v + 1} (R := B)).homIso_naturality lam (𝟙 J)
-  have hpost : DCAG.HomComplex.TensorHomMap.precomp (ULift.{v} B) X (lift.obj P') J lam ≫
-      DCAG.HomComplex.TensorHomMap.postcomp (ULift.{v} B) X J J (𝟙 J) =
-      DCAG.HomComplex.TensorHomMap.precomp (ULift.{v} B) X (lift.obj P') J lam := by
-    rw [DerivedInternalHom.Model.postcomp_id, Category.comp_id]
-  have H8 : (sEQ P).inv ≫ S.inverse.map (DerivedCategory.Q.map
-        (DCAG.HomComplex.TensorHomMap.Phi (ULift.{v} B) (lift.obj P) (lift.obj P') ≫
-          DCAG.HomComplex.TensorHomMap.postcomp (ULift.{v} B) (lift.obj P') _ J h) ≫
-        DerivedCategory.Q.map (DCAG.HomComplex.TensorHomMap.precomp (ULift.{v} B) X
-          (lift.obj P') J lam ≫
-          DCAG.HomComplex.TensorHomMap.postcomp (ULift.{v} B) X J J (𝟙 J))) ≫
-      (scalarEquivalenceInverseFactors.{u, v} B).hom.app
-          (CochainComplex.HomComplexR (ULift.{v} B) X J) =
-      DerivedCategory.Q.map (scalarLiftCounitInv.{u, v} B P ≫
-        ((ModuleCat.restrictScalars.{max u v}
-          (ULift.ringEquiv : ULift.{v} B ≃+* B).symm.toRingHom).mapHomologicalComplex
-            (ComplexShape.up ℤ)).map
-          ((DCAG.HomComplex.TensorHomMap.Phi (ULift.{v} B) (lift.obj P) (lift.obj P') ≫
-            DCAG.HomComplex.TensorHomMap.postcomp (ULift.{v} B) (lift.obj P') _ J h) ≫
-            DCAG.HomComplex.TensorHomMap.precomp (ULift.{v} B) X (lift.obj P') J lam)) := by
-    rw [hpost, ← DerivedCategory.Q.map_comp]
-    have h2P := scalarEquivalenceQObjIso_hom_comp_unitIso_comp_scalarLiftQObjIso.{u, v} B P
-    have hs : (sEQ P).inv ≫ (scalarEquivalenceInverseFactors.{u, v} B).hom.app (lift.obj P) =
-        DerivedCategory.Q.map (scalarLiftCounitInv.{u, v} B P) := by
-      rw [Iso.inv_ext h2P]
-      exact (Category.assoc _ _ _).trans (scalarEquivalence_unitIso_hom_app_Q_comp.{u, v} B P)
-    exact presentation_comp_map_comp_factors DerivedCategory.Q DerivedCategory.Q S.inverse
-      ((ModuleCat.restrictScalars.{max u v}
-          (ULift.ringEquiv : ULift.{v} B ≃+* B).symm.toRingHom).mapHomologicalComplex
-            (ComplexShape.up ℤ))
-      (scalarEquivalenceInverseFactors.{u, v} B) (scalarLiftCounitInv.{u, v} B P) _ _ hs
-  refine (transpose_model_tail_assembly S D.unitIso
+  refine (congrArg ((sEQ P).inv ≫ ·) (congrArg (· ≫ _)
+    (DCAG.DerivedHom.derivedHomAdjunctionOverRing_homEquiv_symm_apply (lift.obj P)
+      (lift.obj P') J (kFlat_scalarLift.{u, v} B P' hP') h))).trans ?_
+  refine transpose_model_tail_assembly S _
     (_root_.DCAG.DerivedHom.ScalarTransportedInternalHom.derivedScalarEquivalence_unitIso.{u, v,
       max u v + 1} B) HA (sEQ P).inv _ ((derivedHomAdjunctionULift.{u, v, max u v + 1}
-        (R := B)).homIso (lift.obj P') J) (sEQ P').inv _
-    (_root_.DCAG.DerivedHom.ScalarTransportedInternalHom.Model.homComplexIso X J) _ _ _ _ _ H3
-    (DerivedCategory.Q.map_id J) H5 H8)
+        (R := B)).homIso (lift.obj P') J) (sEQ P').inv _ hc _ _ _ _ _
+    (comp_inv_comp_of_eq_hom _ _
+      (scalarEquivalence_map_scalarEquivalenceQObjIso_inv_comp_unitIso_inv.{u, v} B P'))
+    (DerivedCategory.Q.map_id J)
+    ((derivedHomAdjunctionULift.{u, v, max u v + 1} (R := B)).homIso_naturality lam (𝟙 J)) ?_
+  rw [DCAG.HomComplex.TensorHomMap.postcomp_id, Category.comp_id]
+  exact (congrArg (fun z ↦ (sEQ P).inv ≫ S.inverse.map z ≫ _)
+    (DerivedCategory.Q.map_comp _ _).symm).trans
+      (scalarEquivalenceQObjIso_inv_comp_inverse_map.{u, v} B P _)
 
 section Delta
 
@@ -701,13 +706,9 @@ attribute [local instance] Dualizing.extendScalarsAdditiveOfRingHom
 
 variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
 
-/-- **The scalar-restriction comparison `δ` at a class, transposed and inverted.**  At the class
-of a cochain complex `Z` of modules over the lift of `A`, the unit of the scalar lift over `R`,
-then the scalar lift's inverse of the chain value
-`DCAG.DerivedHom.BaseChange.scalarRestrictionChainComparison`, then the inverse component of
-`δ`, is the inverse factorization of derived restriction along `f` followed by the restriction of
-the inverse factorization of the scalar lift over `A`. -/
-public theorem unitIso_comp_inverse_map_chain_comp_scalarRestrictionIso_inv
+/-- The isomorphism between the restriction of scalars along `f` and along its lift, at the class of
+a complex `Z`, is given by the chain map `scalarRestrictionChainComparison`. -/
+theorem unitIso_comp_inverse_map_chain_comp_scalarRestrictionIso_inv
     (Z : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{max uR uA uM} A)) ℤ) :
     let f' : ULift.{max uR uA uM} R →+* ULift.{max uR uA uM} A :=
       (ULift.ringEquiv.symm.toRingHom.comp f).comp ULift.ringEquiv.toRingHom
@@ -759,9 +760,8 @@ public theorem unitIso_comp_inverse_map_chain_comp_scalarRestrictionIso_inv
     ((scalarRestrictionIso.{uR, uA, uM} f).inv.app (DerivedCategory.Q.obj Z))
     ((scalarRestrictionIso.{uR, uA, uM} f).hom_inv_id_app _) _ hlam
 
-/-- **`DCAG.DerivedHom.BaseChange.scalarRestrictionChainComparison` is natural.**  It is the
-identity on underlying elements. -/
-public theorem scalarRestrictionChainComparison_naturality
+/-- The chain map `scalarRestrictionChainComparison` is natural. -/
+theorem scalarRestrictionChainComparison_naturality
     {Z₁ Z₂ : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{max uR uA uM} A)) ℤ}
     (g : Z₁ ⟶ Z₂) :
     scalarRestrictionChainComparison.{uR, uA, uM} f Z₁ ≫

@@ -5,19 +5,34 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.Divisors.AlgebraicGeometry.Blowup.Basic
 public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
 public import SchemeTheory.MorphismsOfSchemes.Birational.Defs
 public import SchemeTheory.PropertiesOfSchemes.Regular
+import Preliminaries.CommutativeAlgebra.Blowup.SecondCentreFactorization
+import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.RegularLocalRing
 import Preliminaries.CommutativeAlgebra.NodalChart.Regularity
 import Preliminaries.MoreOnAlgebra.AffineBlowup.RegularLocalRing
+import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
+import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
+import Preliminaries.MoreOnAlgebra.Projective.Invertible
+import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization
 import Preliminaries.MoreOnAlgebra.TorResidueField
+import SchemeTheory.ConstructionsOfSchemes.CompactOpenSuperset
 import SchemeTheory.Divisors.AffineBlowUpComparison
+import SchemeTheory.Divisors.AffineBlowupCharts
+import SchemeTheory.Divisors.ChartSectionRing
+import SchemeTheory.Divisors.FittingIdeals.Basic
 import SchemeTheory.Divisors.IsomorphismOffCenter.Basic
-import SchemeTheory.Divisors.SecondCentreChart
 import SchemeTheory.Divisors.Transform.Birational
+import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
 import SchemeTheory.MorphismsOfSchemes.Birational.Basic
 import SchemeTheory.MorphismsOfSchemes.Birational.Stability
+import SchemeTheory.MorphismsOfSchemes.FibreDimension.Smooth
+import SchemeTheory.PicardSchemesOfCurves.RelativeDivisor.SmoothCurve
+import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
+import SchemeTheory.PropertiesOfSchemes.RegularStalk
 
 /-!
 # The blowup of a regular local ring in its closed point

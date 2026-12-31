@@ -3,6 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+import Preliminaries.MoreOnAlgebra.BaseChange
+import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!

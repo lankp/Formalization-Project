@@ -2,37 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Fibres/DenseFlatLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
 public import SchemeTheory.MoreOnFlatness.PureModules.Purity
-public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.GenericFlatness
 
 /-!
-# Generic flatness of a finite type morphism
-
-A finite type morphism to a reduced scheme is flat and of finite presentation over a dense open
-subset of its target. This is generic flatness, `AlgebraicGeometry.exists_dense_open_flat_`
-`finitePresentation`, read off for the structure sheaf of the source in place of an arbitrary
-quasi-coherent module of finite type; it is the form in which the spreading-out arguments about
-fibres consume generic flatness, since they shrink the base until the morphism itself is flat and
-of finite presentation and have no module to carry along.
+# Generic flatness of a morphism of finite type
 
 ## Main results
 
-* `AlgebraicGeometry.exists_dense_open_flat_finitePresentation_structureSheaf`: the dense open
-  subset of the target over which the morphism becomes flat and of finite presentation.
-
-## Implementation notes
-
-The restriction of `f` over an open subset `U` of the target is `f.resLE U (f ⁻¹ᵁ U) le_rfl`.
-The structure sheaf of a scheme, viewed as a module over itself, is quasi-coherent and of finite
-type, so generic flatness applies to it; only the two conclusions about the morphism are kept,
-the two about the module being automatic for the structure sheaf.
+* `AlgebraicGeometry.exists_dense_open_flat_finitePresentation_structureSheaf`: a morphism of finite
+  type to a reduced scheme is flat and of finite presentation over a dense open.
 
 ## References
 
@@ -47,8 +31,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A finite type morphism to a reduced scheme is flat and of finite presentation over a dense
-open subset of the target. -/
+/-- A morphism of finite type to a reduced scheme is flat and of finite presentation over a dense
+open of the target. -/
 theorem exists_dense_open_flat_finitePresentation_structureSheaf
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsReduced Y]
     [LocallyOfFiniteType f] [QuasiCompact f] :
@@ -62,9 +46,9 @@ theorem exists_dense_open_flat_finitePresentation_structureSheaf
   obtain ⟨U, hU, hflat, hfp, -, -⟩ := exists_dense_open_flat_finitePresentation f F
   exact ⟨U, hU, hflat, hfp⟩
 
-/-- Generic flatness applied simultaneously to `f` and to the reduced closed subscheme cut out by
-a closed subset `Z` of its source: dense opens `U` and `V` of the base over which each of the two
-morphisms to the base is flat and of finite presentation. -/
+/-- Let `f : X ⟶ Y` be of finite type with `Y` reduced, and let `Z` be a closed subset of `X`, with
+the reduced structure.  Then `X` and `Z` are each flat and of finite presentation over a dense open
+of `Y`. -/
 theorem exists_dense_opens_flat_source_and_closed {X Y : Scheme.{u}} (f : X ⟶ Y) [IsReduced Y]
     [LocallyOfFiniteType f] [QuasiCompact f] (Z : Set X) (hZ : IsClosed Z) :
     ∃ U V : Y.Opens, Dense (U : Set Y) ∧ Dense (V : Set Y) ∧
@@ -83,5 +67,3 @@ theorem exists_dense_opens_flat_source_and_closed {X Y : Scheme.{u}} (f : X ⟶ 
   exact ⟨U, V, hU, hV, hflat, hfp, hflatZ, hfpZ⟩
 
 end AlgebraicGeometry
-
-end

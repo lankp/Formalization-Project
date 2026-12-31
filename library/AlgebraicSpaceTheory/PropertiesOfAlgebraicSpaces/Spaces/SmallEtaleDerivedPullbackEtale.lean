@@ -2,51 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackEtale.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleSliceComparison
-public import Preliminaries.ModulesOnSites.Sheaf.UnitEndomorphisms
 public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.QuasicoherentAbelian
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSectionChartValue
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSectionGenerators
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSpellingBridge
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleSliceComparison
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackEtale
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafChartRestriction
-public import Preliminaries.Categories.Preadditive.RetractsOfFiniteFree
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.ModulesOnSites.Sheaf.FreeSheafification
+public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
 
 /-!
-# The derived pullback along an étale morphism, and perfect objects on charts
+# The derived pullback along an étale morphism, and strictly perfect models
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces. Pullback of modules along `f` is
-exact, so `Lf^*` is computed on every complex by degreewise pullback, and the cohomology sheaves
-of `Lf^*K` are the pullbacks of those of `K`. A perfect object of `D(𝒪_X)` is, on an étale
-covering of every étale chart `U` of `X`, isomorphic to a bounded complex of retracts of finite
-free modules, read in the model of `𝒪`-modules on the small étale site of each chart.
+Let $f \colon X \to Y$ be a morphism of algebraic spaces. If $f$ is étale, or for a bounded above
+complex of flat modules, $Lf^*$ is the pullback of complexes. Perfect objects of $D(\mathcal O_X)$
+are given by strictly perfect complexes on the charts of an étale covering.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.HasStrictlyPerfectModel`: an object of `D(𝒪_Y)` isomorphic to a
-  bounded complex of retracts of finite free `𝒪_Y`-modules.
+* `AlgebraicGeometry.Space.HasStrictlyPerfectModel`: the objects of $D(\mathcal O_Y)$ isomorphic to
+  a bounded complex of retracts of finite free modules.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.nonempty_smallEtaleDerivedModulePullback_obj_Q_iso_modulePullback`:
-  `Lf^*K = f^*K` for a bounded above complex of flat modules, with `f^* = modulePullback f`.
-* `AlgebraicGeometry.Space.HasStrictlyPerfectModel.smallEtaleDerivedModulePullback_obj` and
-  `AlgebraicGeometry.Space.HasStrictlyPerfectModel.chartRestriction`: strictly perfect models
-  pull back along every morphism, in particular along morphisms of charts.
-* `AlgebraicGeometry.Space.exists_hasStrictlyPerfectModel_chart_of_isPerfect`: a perfect object
-  has strictly perfect models on the members of an étale covering of every chart.
+* `AlgebraicGeometry.Space.nonempty_smallEtaleDerivedModulePullback_obj_Q_iso_modulePullback`: the
+  derived pullback of a bounded above complex of flat modules.
+* `AlgebraicGeometry.Space.exists_hasStrictlyPerfectModel_chart_of_isPerfect`: perfect objects have
+  strictly perfect models locally.
 
 ## References
 
-* [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
-* [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 * [Stacks Project, Tag 03LV](https://stacks.math.columbia.edu/tag/03LV)
+* [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
+* [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
 @[expose] public noncomputable section
@@ -61,7 +55,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
-/-- For `f` étale, `Lf^*` of a complex is its degreewise pullback. -/
+/-- For $f$ étale, $Lf^*$ of a complex of modules is its pullback. -/
 def smallEtaleDerivedModulePullbackObjQIsoOfIsEtale (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (K : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ) :
     (smallEtaleDerivedModulePullback B S hS f).obj ((DerivedCategory.Q).obj K) ≅
@@ -75,7 +69,7 @@ def smallEtaleDerivedModulePullbackObjQIsoOfIsEtale (f : X ⟶ Y) (hf : IsEtale 
     (DerivedCategory.Q).mapIso ((NatIso.mapHomologicalComplex
       (modulePullbackIsoEtaleModulePullback B S hS f hf).symm (ComplexShape.up ℤ)).app K)
 
-/-- For `f` étale, the cohomology sheaves of `Lf^*K` are the pullbacks of those of `K`. -/
+/-- For $f$ étale, the cohomology sheaves of $Lf^*K$ are the pullbacks of those of $K$. -/
 def smallEtaleDerivedModulePullbackHomologyIsoOfIsEtale (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) (j : ℤ) :
     (DerivedCategory.homologyFunctor (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
@@ -90,8 +84,7 @@ def smallEtaleDerivedModulePullbackHomologyIsoOfIsEtale (f : X ⟶ Y) (hf : IsEt
     ((etaleModulePullback.{u, u} B S hS f hf).mapDerivedCategoryHomologyIso j).app K ≪≫
     (modulePullbackIsoEtaleModulePullback B S hS f hf).symm.app _
 
-/-- **The derived pullback of a bounded above complex of flat modules is its degreewise
-pullback**, with the pullback of modules `modulePullback`. -/
+/-- The derived pullback of a bounded above complex of flat modules is its pullback. -/
 theorem nonempty_smallEtaleDerivedModulePullback_obj_Q_iso_modulePullback (f : X ⟶ Y)
     (K : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ) (n : ℤ)
     [K.IsStrictlyLE n]
@@ -110,8 +103,8 @@ theorem nonempty_smallEtaleDerivedModulePullback_obj_Q_iso_modulePullback (f : X
     (pullbackModulesIsoModulePullback B S hS f) (ComplexShape.up ℤ)).app K)⟩
 
 variable (B S hS) in
-/-- An object of `D(𝒪_Y)` *has a strictly perfect model* when it is isomorphic to a bounded
-complex whose terms are retracts of finite free `𝒪_Y`-modules. -/
+/-- An object of $D(\mathcal O_Y)$ has a strictly perfect model if it is isomorphic to a bounded
+complex of retracts of finite free modules. -/
 def HasStrictlyPerfectModel {Y : AlgebraicSpaces B S hS}
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) : Prop :=
   ∃ P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ,
@@ -120,8 +113,7 @@ def HasStrictlyPerfectModel {Y : AlgebraicSpaces B S hS}
     (∃ a b : ℤ, P.IsStrictlyGE a ∧ P.IsStrictlyLE b) ∧
     Nonempty (K ≅ (DerivedCategory.Q).obj P)
 
-/-- A strictly perfect model is carried by every derived pullback to a strictly perfect
-model. -/
+/-- If $K$ has a strictly perfect model, so has $Lf^*K$. -/
 theorem HasStrictlyPerfectModel.smallEtaleDerivedModulePullback_obj (f : X ⟶ Y)
     {K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
     (hK : HasStrictlyPerfectModel B S hS K) :
@@ -139,7 +131,7 @@ theorem HasStrictlyPerfectModel.smallEtaleDerivedModulePullback_obj (f : X ⟶ Y
       (modulePullbackUnitIso B S hS f) (hP j), ⟨a, b, inferInstance, inferInstance⟩,
     ⟨(smallEtaleDerivedModulePullback B S hS f).mapIso e ≪≫ e'⟩⟩
 
-/-- Strictly perfect models are invariant under isomorphism. -/
+/-- An object isomorphic to one with a strictly perfect model has a strictly perfect model. -/
 theorem HasStrictlyPerfectModel.of_iso
     {K K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
     (hK : HasStrictlyPerfectModel B S hS K) (e : K ≅ K') :
@@ -147,9 +139,8 @@ theorem HasStrictlyPerfectModel.of_iso
   obtain ⟨P, hP, hb, ⟨e'⟩⟩ := hK
   exact ⟨P, hP, hb, ⟨e.symm ≪≫ e'⟩⟩
 
-/-- **Restriction of a strictly perfect model along a morphism of charts.**  If the restriction
-of `E` to the chart `V` has a strictly perfect model, so has its restriction to every chart
-`V'` mapping to `V`. -/
+/-- For a morphism $V' \to V$ of étale charts, if $E|_V$ has a strictly perfect model, so has
+$E|_{V'}$. -/
 theorem HasStrictlyPerfectModel.chartRestriction
     {E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     {V V' : SmallEtale B S hS X.1} (k : V' ⟶ V)
@@ -163,7 +154,44 @@ theorem HasStrictlyPerfectModel.chartRestriction
       (smallEtaleDerivedModulePullbackCongr B S hS
         (chartMap_comp_chartToSpace B S hS X k)).app E)
 
-/-- **A perfect object has strictly perfect models on an étale covering of every chart.** -/
+/-- Let $V$ be an étale chart of $X$ and $P$ a direct summand of a finite free module on the slice
+of the small étale site of $X$ over $V$. The module on $V$ which corresponds to $P$ is a retract of
+a finite free module. -/
+private theorem isRetractOfFiniteFree_chartModuleSliceReindex_obj (V : SmallEtale B S hS X.1)
+    {P : SheafOfModules.{u} ((structureRingSheaf B S hS X).over V)}
+    (hP : IsDirectSummandOfFiniteFree ((structureRingSheaf B S hS X).over V) P)
+    [(chartModuleSliceReindex B S hS X V).Additive] :
+    IsRetractOfFiniteFree
+      (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X V)))
+      ((chartModuleSliceReindex B S hS X V).obj P) := by
+  obtain ⟨n, i, r, hir⟩ := (isDirectSummandOfFiniteFree_iff_free _ _).1 hP
+  let O := SheafOfModules.unit ((structureRingSheaf B S hS X).over V)
+  let e : SheafOfModules.free (R := (structureRingSheaf B S hS X).over V)
+      (ULift.{u} (Fin n)) ≅ ⨁ fun _ : Fin n ↦ O :=
+    (Sigma.reindex Equiv.ulift.symm (fun _ : ULift.{u} (Fin n) ↦ O)).symm ≪≫
+      (biproduct.isoCoproduct _).symm
+  have h : IsRetractOfFiniteFree O P := ⟨n, i ≫ e.hom, e.inv ≫ r, by simp [hir]⟩
+  exact IsRetractOfFiniteFree.map (F := chartModuleSliceReindex B S hS X V)
+    ((chartModuleRestrictionSliceIso B S hS X V).symm.app
+        (SheafOfModules.unit (structureRingSheaf B S hS X)) ≪≫
+      modulePullbackUnitIso B S hS (chartToSpace B S hS X V)) h
+
+/-- Let $V$ be an étale chart of $X$. The pullback of a complex of modules to $V$ is its restriction
+to the slice of the small étale site over $V$. -/
+private def modulePullbackComplexSliceIso (V : SmallEtale B S hS X.1)
+    [(chartModuleSliceReindex B S hS X V).Additive]
+    (E : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) :
+    ((modulePullback B S hS (chartToSpace B S hS X V)).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj E ≅
+      ((chartModuleSliceReindex B S hS X V).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+        (((SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS X) V).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj E) :=
+  HomologicalComplex.Hom.isoOfComponents
+    (fun i ↦ (chartModuleRestrictionSliceIso B S hS X V).app (E.X i))
+    (fun i j _ ↦ ((chartModuleRestrictionSliceIso B S hS X V).hom.naturality (E.d i j)).symm)
+
+/-- A perfect object of $D(\mathcal O_X)$ has a strictly perfect model on the charts of an étale
+covering of every étale chart ([Stacks, Tag 08G5]). -/
 theorem exists_hasStrictlyPerfectModel_chart_of_isPerfect
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
@@ -188,47 +216,19 @@ theorem exists_hasStrictlyPerfectModel_chart_of_isPerfect
     have := preservesBinaryBiproducts_of_preservesBinaryProducts Fr
     Functor.additive_of_preservesBinaryBiproducts Fr
   have : PreservesFiniteColimits Fr := inferInstance
-  let P' := (Fr.mapHomologicalComplex (ComplexShape.up ℤ)).obj P₀
-  have hq' : QuasiIso ((Fr.mapHomologicalComplex (ComplexShape.up ℤ)).map q₀) := inferInstance
-  have e1 : (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E ≅
-      (DerivedCategory.Q).obj
-        (((modulePullback B S hS (chartToSpace B S hS X V)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj E₀) :=
-    (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).mapIso eE₀.symm ≪≫
-      smallEtaleDerivedModulePullbackObjQIsoOfIsEtale _ (isEtale_chartToSpace B S hS X V) E₀
-  have e2 : ((modulePullback B S hS (chartToSpace B S hS X V)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj E₀ ≅
-      (Fr.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        ((O.mapHomologicalComplex (ComplexShape.up ℤ)).obj E₀) :=
-    HomologicalComplex.Hom.isoOfComponents
-      (fun i ↦ (chartModuleRestrictionSliceIso B S hS X V).app (E₀.X i))
-      (fun i j _ ↦ ((chartModuleRestrictionSliceIso B S hS X V).hom.naturality (E₀.d i j)).symm)
   have := (DerivedCategory.isIso_Q_map_iff_quasiIso _
-    ((Fr.mapHomologicalComplex (ComplexShape.up ℤ)).map q₀)).2 hq'
-  refine ⟨P', fun j ↦ ?_, ?_, ⟨e1 ≪≫ (DerivedCategory.Q).mapIso e2 ≪≫
-    (asIso ((DerivedCategory.Q).map
-      ((Fr.mapHomologicalComplex (ComplexShape.up ℤ)).map q₀))).symm⟩⟩
-  · have hsum : IsDirectSummandOfFiniteFree ((structureRingSheaf B S hS X).over V) (P₀.X j) :=
-      hterm j
-    obtain ⟨n, i, r, hir⟩ := (isDirectSummandOfFiniteFree_iff_free _ _).1 hsum
-    let O₁ := SheafOfModules.unit ((structureRingSheaf B S hS X).over V)
-    let eb : SheafOfModules.free (R := (structureRingSheaf B S hS X).over V)
-        (ULift.{u} (Fin n)) ≅ ⨁ fun _ : Fin n => O₁ :=
-      (Sigma.reindex Equiv.ulift.symm (fun _ : ULift.{u} (Fin n) => O₁)).symm ≪≫
-        (biproduct.isoCoproduct _).symm
-    have hret : IsRetractOfFiniteFree O₁ (P₀.X j) :=
-      ⟨n, i ≫ eb.hom, eb.inv ≫ r, by simp [hir]⟩
-    exact IsRetractOfFiniteFree.map (F := Fr)
-      ((chartModuleRestrictionSliceIso B S hS X V).symm.app
-          (SheafOfModules.unit (structureRingSheaf B S hS X)) ≪≫
-        modulePullbackUnitIso B S hS (chartToSpace B S hS X V)) hret
-  · obtain ⟨b, hb⟩ := hbd.bddAbove
-    obtain ⟨a, ha⟩ := hbd.bddBelow
-    exact ⟨a, b, (CochainComplex.isStrictlyGE_iff P' a).2 fun i hi ↦
-      Fr.map_isZero (by_contra fun h ↦ by have := ha h; omega),
-      (CochainComplex.isStrictlyLE_iff P' b).2 fun i hi ↦
-        Fr.map_isZero (by_contra fun h ↦ by have := hb h; omega)⟩
+    ((Fr.mapHomologicalComplex (ComplexShape.up ℤ)).map q₀)).2 inferInstance
+  obtain ⟨⟨b, hb⟩, a, ha⟩ := And.intro hbd.bddAbove hbd.bddBelow
+  refine ⟨(Fr.mapHomologicalComplex (ComplexShape.up ℤ)).obj P₀,
+    fun j ↦ isRetractOfFiniteFree_chartModuleSliceReindex_obj V (hterm j),
+    ⟨a, b, (CochainComplex.isStrictlyGE_iff _ a).2 fun i hi ↦
+        Fr.map_isZero (by_contra fun h ↦ (ha h).not_gt hi),
+      (CochainComplex.isStrictlyLE_iff _ b).2 fun i hi ↦
+        Fr.map_isZero (by_contra fun h ↦ (hb h).not_gt hi)⟩,
+    ⟨(smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).mapIso eE₀.symm ≪≫
+      smallEtaleDerivedModulePullbackObjQIsoOfIsEtale _ (isEtale_chartToSpace B S hS X V) E₀ ≪≫
+      (DerivedCategory.Q).mapIso (modulePullbackComplexSliceIso V E₀) ≪≫
+      (asIso ((DerivedCategory.Q).map
+        ((Fr.mapHomologicalComplex (ComplexShape.up ℤ)).map q₀))).symm⟩⟩
 
 end AlgebraicGeometry.Space
-
-end

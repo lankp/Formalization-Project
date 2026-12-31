@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentStructureSheaf
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackLocallyFree
@@ -18,7 +19,7 @@ public import Preliminaries.ModulesOnSites.Sheaf.RingedToposUnitStructureMap
 /-!
 # The structure sheaf, the kernel of the identity functor and the ideal sheaf of the diagonal
 
-The vocabulary on kernels of the results of [GL26], [GL26b] and [Lan26g] stated in `Preprints/`: the
+The vocabulary on kernels of the results of [GL26], [GL26b] and [Lan26g] stated in `preprints/`: the
 structure sheaf as an object of the derived category; its direct image along the diagonal, the
 kernel of the identity functor; the canonical morphism from the structure sheaf to the derived
 direct image of the structure sheaf; the ideal sheaf of the diagonal; and the convolution of
@@ -64,8 +65,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -129,8 +128,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -144,8 +141,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

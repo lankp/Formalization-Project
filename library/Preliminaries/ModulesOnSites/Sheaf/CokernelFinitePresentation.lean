@@ -2,71 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/CokernelFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.EpiMono
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.Basic.Finite.Sum
 public import Preliminaries.ModulesOnSites.Colimits
-public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.RingedSite
+import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 
 /-!
-# Cokernels of maps from finite-type to finitely presented modules on a ringed site
+# Cokernels of finite presentation
 
-On a ringed site, if `φ : G ⟶ F` is a morphism of sheaves of modules with `F` of finite
-presentation and `G` of finite type, then `coker φ` is of finite presentation.
-
-The argument is the one in the source, carried out locally. Over an object `U` where `F` has
-a finite presentation `free P.relations.I ⟶ free P.generators.I ⟶ F` and `G` has finitely
-many generators `σ.π : free σ.I ⟶ G`, one lifts `σ.π ≫ φ` through the surjection
-`P.generators.π`; such a lift exists after passing to a covering family, because the
-generating sections of `G` lift locally along an epimorphism. Given a lift `ℓ`, the morphism
-`free (P.relations.I ⊕ σ.I) ⟶ free P.generators.I` built from the relations of `F` and from
-`ℓ` has `P.generators.π ≫ coker.π φ` as its cokernel, which is a finite presentation of
-`coker φ`. Finite presentation is a local condition, so these local presentations assemble.
+Let `φ : G ⟶ F` be a morphism of sheaves of modules on a ringed site.
 
 ## Main results
 
-* `DCAG.SheafOfModules.LocalCokernel.isFinitePresentation_cokernel`: the statement above,
-  Stacks 0H98.
-* `DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteColimits` and
-  `overFunctor_preservesFiniteColimits`: restriction of sheaves of modules along a morphism
-  of the site, and restriction from the site to a slice, preserve finite colimits.
-* `DCAG.SheafOfModules.LocalCokernel.mapFinitePresentation` and
-  `mapFiniteGeneratingSections`: a finite presentation, resp. a finite generating family, is
-  carried along any finite-colimit-preserving functor which takes the unit sheaf to the unit
-  sheaf.
-* `DCAG.SheafOfModules.LocalCokernel.exists_local_lift`: a morphism from a finite free
-  sheaf of modules into the target of an epimorphism from a finite free sheaf lifts through
-  that epimorphism after restriction to the members of a covering sieve.
-* `DCAG.SheafOfModules.LocalCokernel.finitePresentation_cokernel_of_presentation_of_lift`:
-  the global form of the lemma, from a finite presentation of `F`, finitely many generators
-  of `G` and a lift.
-
-## Implementation notes
-
-Modules are sheaves of modules over the sheaf of rings underlying the structure sheaf of the
-ringed site, `AlgebraicGeometry.RingedSite.ringSheaf`, and the cokernel is taken in their
-abelian category. The sheafification hypotheses are those under which Mathlib's
-universe-polymorphic site API provides the free sheaf of modules on a slice and the abelian
-structure; they are hypotheses of the constructions used, not extra finiteness conditions.
-
-Two functors have to be shown to preserve finite colimits and neither preservation is in
-Mathlib: restriction along a morphism `V ⟶ U` of the site (`SheafOfModules.overMap`) and
-restriction from the site to a slice (`SheafOfModules.overFunctor`). Both are checked by the
-same route: each preserves finite limits (objectwise, since the underlying presheaf of a
-restriction is a reindexing) and each preserves epimorphisms (an epimorphism of sheaves of
-modules is a locally surjective map of underlying abelian sheaves, and local surjectivity is
-stable under whiskering along a continuous functor), and an additive functor between abelian
-categories which preserves finite limits and epimorphisms preserves finite colimits.
-
-The abelian structure used in the statement is Mathlib's `SheafOfModules.instAbelian`, so the
-high-priority instance `AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules` is
-removed for the final declaration; the two agree, but the statement is pinned to the former
-so that it is the cokernel of the surrounding development.
+* `DCAG.SheafOfModules.LocalCokernel.isFinitePresentation_cokernel`: if `G` is of finite type and
+  `F` of finite presentation, then the cokernel of `φ` is of finite presentation.
 
 ## References
 
@@ -80,44 +34,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u v w r
 
 namespace DCAG.SheafOfModules.LocalCokernel
-
-/-- An epimorphism of sheaves of modules is locally surjective on underlying presheaves. -/
-theorem locallySurjective_of_epi
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    {R : Sheaf J RingCat.{r}}
-    [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-    [HasSheafify J AddCommGrpCat.{w}]
-    {M N : SheafOfModules.{w} R} (f : M ⟶ N) [Epi f] :
-    Presheaf.IsLocallySurjective J
-      ((PresheafOfModules.toPresheaf R.obj).map f.val) := by
-  have h := (Sheaf.isLocallySurjective_iff_epi' AddCommGrpCat
-    ((SheafOfModules.toSheaf R).map f)).mpr inferInstance
-  exact (Sheaf.isLocallySurjective_sheafToPresheaf_map_iff
-    ((SheafOfModules.toSheaf R).map f)).mp h
-
-/-- Restriction along a morphism of the site acts on sections by reindexing, so the map it
-induces on sections over an object of the slice is literally the given one. -/
-theorem overMap_map_hom_app
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    {R : Sheaf J RingCat.{w}} {U V : C} (g : V ⟶ U)
-    {M N : SheafOfModules.{w} (R.over U)} (f : M ⟶ N)
-    (W : Over V) :
-    ConcreteCategory.hom
-        (((SheafOfModules.overMap R g).map f).val.app (Opposite.op W)) =
-      ConcreteCategory.hom (f.val.app (Opposite.op ((Over.map g).obj W))) := by
-  rfl
-
-/-- The comparison of unit sheaves along a restriction carries `1` to `1`. -/
-theorem overMapUnitIso_hom_app
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    {R : Sheaf J RingCat.{w}} {U V : C} (g : V ⟶ U)
-    (W : Over V) :
-    ConcreteCategory.hom
-        ((SheafOfModules.overMapUnitIso (R := R) g).hom.val.app (Opposite.op W))
-        (1 : (R.over V).obj.obj (Opposite.op W)) =
-        (1 : (R.over V).obj.obj (Opposite.op W)) := by
-  change (1 : (R.over V).obj.obj (Opposite.op W)) = _
-  rfl
 
 /-- A functor into sheaves of modules preserves finite limits if, after each evaluation functor
 from the source, the evaluation functors of the target are computed by the source's. -/
@@ -148,7 +64,7 @@ private theorem preservesEpimorphisms_of_isLocallySurjective
     F.PreservesEpimorphisms := by
   refine ⟨fun {A B} g _ => ?_⟩
   have : Presheaf.IsLocallySurjective J ((SheafOfModules.toSheaf R).map g).hom :=
-    locallySurjective_of_epi g
+    DCAG.SheafOfModules.EpiMono.isLocallySurjective_of_epi g
   have := h g this
   have : Sheaf.IsLocallySurjective ((SheafOfModules.toSheaf S).map (F.map g)) :=
     (Sheaf.isLocallySurjective_sheafToPresheaf_map_iff _).2 this
@@ -164,9 +80,7 @@ theorem overMap_preservesFiniteLimits
   exact preservesFiniteLimits_of_evaluation _ fun W => inferInstanceAs (PreservesFiniteLimits
     (SheafOfModules.evaluation (R.over U) (Opposite.op ((Over.map f).obj W.unop))))
 
-/-- Restriction of sheaves of modules along a morphism of the site preserves epimorphisms:
-an epimorphism is a locally surjective map of underlying abelian sheaves, and local
-surjectivity is stable under whiskering along `Over.map`. -/
+/-- The restriction of sheaves of modules along a morphism of the site preserves epimorphisms. -/
 theorem overMap_preservesEpimorphisms
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} {U V : C} (f : V ⟶ U)
@@ -353,9 +267,76 @@ noncomputable def sectionOfModuleAtTerminal
         simpa only [unop_comp, Quiver.Hom.unop_op] using hc
       rw [← M.val.map_comp_apply, hcomp])
 
-/-- A morphism from a finite free sheaf of modules into the target of an epimorphism from a
-finite free sheaf lifts through that epimorphism after restriction to the members of a
-covering sieve. This is the local lifting step of the Stacks 0H98 argument. -/
+/-- On a site with a terminal object `T`, a morphism from a free sheaf of modules to `B` lifts along
+`p : A ⟶ B` if the values of its sections at `T` are images of sections of `A`. -/
+private theorem exists_lift_of_forall_mem_range
+    {D : Type u} [Category.{v} D] {J : GrothendieckTopology D} {R : Sheaf J RingCat.{w}}
+    [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+    {A B : SheafOfModules.{w} R} {I : Type w} {T : D} (hT : IsTerminal T) (p : A ⟶ B)
+    (f : SheafOfModules.free I ⟶ B)
+    (h : ∀ i, ∃ y, p.val.app (Opposite.op T) y = (B.freeHomEquiv f i).val (Opposite.op T)) :
+    ∃ ℓ : SheafOfModules.free I ⟶ A, ℓ ≫ p = f := by
+  choose y hy using h
+  refine ⟨A.freeHomEquiv.symm fun i ↦ sectionOfModuleAtTerminal T hT (y i),
+    B.freeHomEquiv.injective (funext fun i ↦ PresheafOfModules.sections_ext _ _ fun Z ↦ ?_)⟩
+  rw [SheafOfModules.freeHomEquiv_comp_apply, Equiv.apply_symm_apply]
+  exact (PresheafOfModules.naturality_apply p.val (hT.from Z.unop).op (y i)).trans
+    ((congrArg (B.val.map (hT.from Z.unop).op) (hy i)).trans
+      (B.val.sections_property _ (hT.from Z.unop).op))
+
+/-- The sections of the restriction to `V` of a morphism `h` from a free sheaf of modules are the
+restrictions of the sections of `h`. -/
+private theorem freeHomEquiv_mapFreeIso_hom_comp_map
+    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}} {U V : C}
+    [∀ V : C, HasSheafify (J.over V) AddCommGrpCat.{w}]
+    [∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]
+    {N : SheafOfModules.{w} (R.over U)} {I : Type w} [Finite I] (g : V ⟶ U)
+    [PreservesFiniteColimits (SheafOfModules.overMap R g)]
+    (h : SheafOfModules.free I ⟶ N) (i : I) (W : (Over V)ᵒᵖ) :
+    (((SheafOfModules.overMap R g).obj N).freeHomEquiv
+      ((SheafOfModules.mapFreeIso (SheafOfModules.overMap R g) I
+        (SheafOfModules.overMapUnitIso (R := R) g)).hom ≫
+        (SheafOfModules.overMap R g).map h) i).val W =
+      (N.freeHomEquiv h i).val (Opposite.op ((Over.map g).obj W.unop)) := by
+  have key {D : Type (max u v)} [Category.{v} D] {K : GrothendieckTopology D}
+      {S : Sheaf K RingCat.{w}}
+      [HasWeakSheafify K AddCommGrpCat.{w}] [K.WEqualsLocallyBijective AddCommGrpCat.{w}]
+      {M : SheafOfModules.{w} S} (f : SheafOfModules.free I ⟶ M) :
+      M.freeHomEquiv f i = M.unitHomEquiv (SheafOfModules.ιFree i ≫ f) := by
+    rw [← SheafOfModules.unitHomEquiv_symm_freeHomEquiv_apply, Equiv.apply_symm_apply]
+  refine (congrArg (fun s : ((SheafOfModules.overMap R g).obj N).sections ↦ s.val W)
+    ((key _).trans (congrArg (SheafOfModules.unitHomEquiv _)
+      ((SheafOfModules.ιFree_mapFreeIso_hom_assoc _ _ _ _ _).trans
+        (congrArg (_ ≫ ·) (Functor.map_comp _ _ _).symm))))).trans ?_
+  exact (SheafOfModules.unitHomEquiv_apply_coe _ _ _).trans
+    (congrArg (fun s : N.sections ↦ s.val _) (key h).symm)
+
+/-- If the `i`-th generator of `h : 𝒪^I ⟶ N` has a preimage under `e : 𝒪^K ⟶ N` over `V`, then so
+has the `i`-th generator of the restriction of `h` to `V`. -/
+private theorem exists_overMap_app_eq_freeHomEquiv
+    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
+    {R : Sheaf J RingCat.{w}} {U V : C} (g : V ⟶ U)
+    [∀ V : C, HasSheafify (J.over V) AddCommGrpCat.{w}]
+    [∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]
+    [PreservesFiniteColimits (SheafOfModules.overMap R g)]
+    {N : SheafOfModules.{w} (R.over U)} {I K : Type w} [Finite I]
+    (e : SheafOfModules.free K ⟶ N) (h : SheafOfModules.free I ⟶ N) (i : I)
+    (x : (SheafOfModules.free (R := R.over U) K).val.obj (Opposite.op (Over.mk g)))
+    (hx : e.val.app (Opposite.op (Over.mk g)) x =
+      (N.freeHomEquiv h i).val (Opposite.op (Over.mk g))) :
+    ∃ y, ((SheafOfModules.overMap R g).map e).val.app (Opposite.op (Over.mk (𝟙 V))) y =
+      (((SheafOfModules.overMap R g).obj N).freeHomEquiv
+        ((SheafOfModules.mapFreeIso (SheafOfModules.overMap R g) I
+          (SheafOfModules.overMapUnitIso (R := R) g)).hom ≫ (SheafOfModules.overMap R g).map h)
+        i).val (Opposite.op (Over.mk (𝟙 V))) := by
+  let c : (Over.map g).obj (Over.mk (𝟙 V)) ⟶ Over.mk g := Over.homMk (𝟙 V)
+  refine ⟨(SheafOfModules.free K).val.map c.op x, ?_⟩
+  rw [freeHomEquiv_mapFreeIso_hom_comp_map]
+  exact (PresheafOfModules.naturality_apply e.val c.op x).trans
+    ((congrArg (N.val.map c.op) hx).trans (N.val.sections_property _ c.op))
+
+/-- A morphism from a finite free sheaf of modules into the target of an epimorphism from a finite
+free sheaf lifts through that epimorphism after restriction to the members of a covering sieve. -/
 theorem exists_local_lift
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}}
@@ -381,202 +362,46 @@ theorem exists_local_lift
   classical
   let : Fintype I := Fintype.ofFinite I
   let m := (PresheafOfModules.toPresheaf (R.over U).obj).map e.val
-  have : Presheaf.IsLocallySurjective (J.over U) m := locallySurjective_of_epi e
-  let sec (i : I) := (N.freeHomEquiv h) i
-  let secVal (i : I) := (sec i).val (Opposite.op (Over.mk (𝟙 U)))
-  let Si (i : I) := Presheaf.imageSieve m (U := Over.mk (𝟙 U)) (secVal i)
-  let S := Finset.univ.inf Si
-  have hS : S ∈ (J.over U) (Over.mk (𝟙 U)) :=
-    Finset.inf_induction (p := (· ∈ (J.over U) (Over.mk (𝟙 U)))) ((J.over U).top_mem _)
-      (fun _ h₁ _ h₂ => (J.over U).intersection_covering h₁ h₂)
-      fun i _ => Presheaf.imageSieve_mem (J.over U) m (secVal i)
-  refine ⟨S, hS, ?_⟩
-  intro V g hcol hg
+  have : Presheaf.IsLocallySurjective (J.over U) m :=
+    DCAG.SheafOfModules.EpiMono.isLocallySurjective_of_epi e
+  let S (i : I) := Presheaf.imageSieve m (U := Over.mk (𝟙 U))
+    ((N.freeHomEquiv h i).val (Opposite.op (Over.mk (𝟙 U))))
+  refine ⟨Finset.univ.inf S, Finset.inf_induction ((J.over U).top_mem _)
+    (fun _ h₁ _ h₂ ↦ (J.over U).intersection_covering h₁ h₂)
+    fun i _ ↦ Presheaf.imageSieve_mem (J.over U) m _, fun {V} g _ hg ↦ ?_⟩
   let T := SheafOfModules.overMap R g
-  let : PreservesFiniteColimits T := hcol
-  let eI : SheafOfModules.free (R := R.over V) I ≅
-      T.obj (SheafOfModules.free (R := R.over U) I) :=
-    SheafOfModules.mapFreeIso T I (SheafOfModules.overMapUnitIso (R := R) g)
-  let eK : SheafOfModules.free (R := R.over V) K ≅
-      T.obj (SheafOfModules.free (R := R.over U) K) :=
-    SheafOfModules.mapFreeIso T K (SheafOfModules.overMapUnitIso (R := R) g)
-  have hgi (i : I) :
-      (Si i).arrows (Over.homMk (U := Over.mk g)
-        (V := Over.mk (𝟙 U)) g (by simp)) :=
-    (Finset.inf_le (Finset.mem_univ i) : S ≤ Si i) _ hg
-  let a0 : Over.mk g ⟶ Over.mk (𝟙 U) :=
-    Over.homMk (U := Over.mk g) (V := Over.mk (𝟙 U)) g (by simp)
-  let c : (Over.map g).obj (Over.mk (𝟙 V)) ⟶ Over.mk g :=
-    Over.homMk (U := (Over.map g).obj (Over.mk (𝟙 V)))
-      (V := Over.mk g) (𝟙 V) (by simp)
-  let b : (Over.map g).obj (Over.mk (𝟙 V)) ⟶ Over.mk (𝟙 U) := c ≫ a0
-  let xG (i : I) := Presheaf.localPreimage m (secVal i)
-    (U := Opposite.op (Over.mk (𝟙 U)))
-    (V := Over.mk g) a0 (hgi i)
-  let x (i : I) :=
-    ((PresheafOfModules.toPresheaf (R.over U).obj).obj
-      (SheafOfModules.free (R := R.over U) K).val).map c.op (xG i)
-  let M' := T.obj (SheafOfModules.free (R := R.over U) K)
-  let hx (i : I) : ToType (M'.val.obj (Opposite.op (Over.mk (𝟙 V)))) := by
-    change ToType (((PresheafOfModules.toPresheaf (R.over U).obj).obj
-      (SheafOfModules.free (R := R.over U) K).val).obj
-        (Opposite.op ((Over.map g).obj (Over.mk (𝟙 V)))))
-    exact x i
-  let xsec (i : I) := sectionOfModuleAtTerminal (M := M')
-    (Over.mk (𝟙 V)) (Over.mkIdTerminal (X := V)) (hx i)
-  let ℓ : SheafOfModules.free (R := R.over V) I ⟶
-      SheafOfModules.free (R := R.over V) K :=
-    (SheafOfModules.free (R := R.over V) K).freeHomEquiv.symm fun i =>
-      (SheafOfModules.free (R := R.over V) K).unitHomEquiv
-        ((T.obj (SheafOfModules.free (R := R.over U) K)).unitHomEquiv.symm (xsec i) ≫ eK.inv)
-  have hlocal (i : I) :
-      (ConcreteCategory.hom (m.app (Opposite.op (Over.mk g)))) (xG i) =
-        (ConcreteCategory.hom
-          (((PresheafOfModules.toPresheaf (R.over U).obj).obj N.val).map a0.op))
-          (secVal i) :=
-    Presheaf.app_localPreimage m (secVal i) a0 (hgi i)
-  have hcancel (y : ToType ((T.obj (SheafOfModules.free (R := R.over U) K)).val.obj
-      (Opposite.op (Over.mk (𝟙 V))))) :
-      eK.hom.val.app (Opposite.op (Over.mk (𝟙 V)))
-          (eK.inv.val.app (Opposite.op (Over.mk (𝟙 V))) y) = y := by
-    have hh : eK.inv.val.app (Opposite.op (Over.mk (𝟙 V))) ≫
-        eK.hom.val.app (Opposite.op (Over.mk (𝟙 V))) = 𝟙 _ :=
-      congrArg (fun f => f.val.app (Opposite.op (Over.mk (𝟙 V)))) eK.inv_hom_id
-    change ((eK.inv.val.app (Opposite.op (Over.mk (𝟙 V))) ≫
-      eK.hom.val.app (Opposite.op (Over.mk (𝟙 V)))) y) = y
-    rw [hh]
-    rfl
-  have hℓ (i : I) : SheafOfModules.ιFree i ≫ ℓ =
-      (T.obj (SheafOfModules.free (R := R.over U) K)).unitHomEquiv.symm (xsec i) ≫ eK.inv := by
-    rw [← SheafOfModules.unitHomEquiv_symm_freeHomEquiv_apply]
-    simp [ℓ]
-  have hat {M N : SheafOfModules.{w} (R.over V)} {a b : M ⟶ N} (h : a = b)
-      (x : ToType (M.val.obj (Opposite.op (Over.mk (𝟙 V))))) :
-      a.val.app (Opposite.op (Over.mk (𝟙 V))) x = b.val.app (Opposite.op (Over.mk (𝟙 V))) x := by
-    rw [h]
-  have hℓ_eval (i : I) :
-      ℓ.val.app (Opposite.op (Over.mk (𝟙 V)))
-        ((SheafOfModules.ιFree i).val.app (Opposite.op (Over.mk (𝟙 V)))
-          (1 : (R.over V).obj.obj (Opposite.op (Over.mk (𝟙 V))))) =
-      (eK.inv.val.app (Opposite.op (Over.mk (𝟙 V))))
-        (((T.obj (SheafOfModules.free (R := R.over U) K)).unitHomEquiv.symm (xsec i)).val.app
-          (Opposite.op (Over.mk (𝟙 V)))
-          (1 : (R.over V).obj.obj (Opposite.op (Over.mk (𝟙 V))))) := by
-    exact hat (hℓ i) (1 : (R.over V).obj.obj (Opposite.op (Over.mk (𝟙 V))))
-  have hsecVal (i : I) : (xsec i).val (Opposite.op (Over.mk (𝟙 V))) = hx i := by
-    change ((PresheafOfModules.toPresheaf (R.over V).obj).obj M'.val).map
-      (Over.mkIdTerminal.from (Over.mk (𝟙 V))).op (hx i) = hx i
-    have hid : Over.mkIdTerminal.from (Over.mk (𝟙 V)) = 𝟙 _ :=
-      Over.mkIdTerminal.hom_ext _ _
-    rw [hid, op_id_unop]
-    exact Functor.map_id_apply
-      ((PresheafOfModules.toPresheaf (R.over V).obj).obj M'.val)
-      (Opposite.op (Over.mk (𝟙 V))) (hx i)
-  have hunit (i : I) :
-      ((T.obj (SheafOfModules.free (R := R.over U) K)).unitHomEquiv.symm
-        (xsec i)).val.app (Opposite.op (Over.mk (𝟙 V)))
-      (1 : (R.over V).obj.obj (Opposite.op (Over.mk (𝟙 V)))) = hx i := by
-    rw [← SheafOfModules.unitHomEquiv_apply_coe, Equiv.apply_symm_apply]
-    exact hsecVal i
-  have hIbase (i : I) :
-      eI.hom.val.app (Opposite.op (Over.mk (𝟙 V)))
-          ((SheafOfModules.ιFree i).val.app (Opposite.op (Over.mk (𝟙 V)))
-            (1 : (R.over V).obj.obj (Opposite.op (Over.mk (𝟙 V))))) =
-        (T.map (SheafOfModules.ιFree i)).val.app (Opposite.op (Over.mk (𝟙 V)))
-          ((SheafOfModules.overMapUnitIso (R := R) g).hom.val.app
-            (Opposite.op (Over.mk (𝟙 V)))
-            (1 : (R.over V).obj.obj (Opposite.op (Over.mk (𝟙 V))))) := by
-    exact hat (SheafOfModules.ιFree_mapFreeIso_hom T I
-      (SheafOfModules.overMapUnitIso (R := R) g) i)
-      (1 : (R.over V).obj.obj (Opposite.op (Over.mk (𝟙 V))))
-  have hterm (i : I) :
-      ((T.obj N).freeHomEquiv
-        (ℓ ≫ eK.hom ≫ T.map e) i).val (Opposite.op (Over.mk (𝟙 V))) =
-      ((T.obj N).freeHomEquiv
-        (eI.hom ≫ T.map h) i).val (Opposite.op (Over.mk (𝟙 V))) := by
-    change ((T.obj N).unitHomEquiv
-        (SheafOfModules.ιFree i ≫ ℓ ≫ eK.hom ≫ T.map e)).val
-        (Opposite.op (Over.mk (𝟙 V))) =
-      ((T.obj N).unitHomEquiv
-        (SheafOfModules.ιFree i ≫ eI.hom ≫ T.map h)).val
-        (Opposite.op (Over.mk (𝟙 V)))
-    rw [SheafOfModules.unitHomEquiv_apply_coe,
-      SheafOfModules.unitHomEquiv_apply_coe]
-    change (T.map e).val.app (Opposite.op (Over.mk (𝟙 V)))
-        (eK.hom.val.app (Opposite.op (Over.mk (𝟙 V)))
-          (ℓ.val.app (Opposite.op (Over.mk (𝟙 V)))
-            ((SheafOfModules.ιFree i).val.app (Opposite.op (Over.mk (𝟙 V)))
-              (1 : (R.over V).obj.obj (Opposite.op (Over.mk (𝟙 V))))))) =
-      (T.map h).val.app (Opposite.op (Over.mk (𝟙 V)))
-        (eI.hom.val.app (Opposite.op (Over.mk (𝟙 V)))
-          ((SheafOfModules.ιFree i).val.app (Opposite.op (Over.mk (𝟙 V)))
-            (1 : (R.over V).obj.obj (Opposite.op (Over.mk (𝟙 V))))))
-    rw [hℓ_eval, hunit, hIbase]
-    change (ConcreteCategory.hom (((SheafOfModules.overMap R g).map e).val.app
-        (Opposite.op (Over.mk (𝟙 V)))))
-        ((ConcreteCategory.hom (eK.hom.val.app (Opposite.op (Over.mk (𝟙 V)))))
-          ((ConcreteCategory.hom (eK.inv.val.app (Opposite.op (Over.mk (𝟙 V))))) (hx i))) =
-      (ConcreteCategory.hom (((SheafOfModules.overMap R g).map h).val.app
-        (Opposite.op (Over.mk (𝟙 V)))))
-        ((ConcreteCategory.hom (((SheafOfModules.overMap R g).map
-          (SheafOfModules.ιFree i)).val.app (Opposite.op (Over.mk (𝟙 V)))))
-          ((ConcreteCategory.hom ((SheafOfModules.overMapUnitIso (R := R) g).hom.val.app
-            (Opposite.op (Over.mk (𝟙 V)))))
-            (1 : (R.over V).obj.obj (Opposite.op (Over.mk (𝟙 V))))))
-    rw [overMap_map_hom_app (R := R) g e (Over.mk (𝟙 V)),
-      overMap_map_hom_app (R := R) g h (Over.mk (𝟙 V)),
-      overMap_map_hom_app (R := R) g (SheafOfModules.ιFree i) (Over.mk (𝟙 V)),
-      overMapUnitIso_hom_app (R := R) g (Over.mk (𝟙 V))]
-    rw [hcancel, show hx i = x i from rfl]
-    let W := (Over.map g).obj (Over.mk (𝟙 V))
-    let oneUnit : ToType ((SheafOfModules.unit (R.over U)).val.obj (Opposite.op W)) :=
-      Eq.mp (show ToType ((R.over U).obj.obj (Opposite.op W)) =
-        ToType ((SheafOfModules.unit (R.over U)).val.obj (Opposite.op W)) from rfl)
-        (1 : ToType ((R.over U).obj.obj (Opposite.op W)))
-    have hsecAtG : (sec i).val
-          (Opposite.op W) =
-        (h.val.app (Opposite.op W))
-          ((SheafOfModules.ιFree i).val.app (Opposite.op W) oneUnit) := by
-      change (N.unitHomEquiv (SheafOfModules.ιFree i ≫ h)).val
-        (Opposite.op W) = _
-      rw [SheafOfModules.unitHomEquiv_apply_coe]
-      change (ConcreteCategory.hom
-        ((SheafOfModules.ιFree i).val.app (Opposite.op W) ≫
-          h.val.app (Opposite.op W)))
-        oneUnit = _
-      rw [ConcreteCategory.comp_apply]
-    have hrestrict : (sec i).val
-          (Opposite.op W) =
-        (N.val.presheaf.map b.op)
-          (secVal i) :=
-      (N.val.sections_property (sec i) b.op).symm
-    have hmap : (ConcreteCategory.hom (e.val.app (Opposite.op W))) (x i) =
-        (N.val.presheaf.map b.op) (secVal i) := by
-      calc
-        _ = (N.val.presheaf.map c.op)
-            ((ConcreteCategory.hom (m.app (Opposite.op (Over.mk g)))) (xG i)) := by
-          dsimp [x]
-          exact NatTrans.naturality_apply m c.op (xG i)
-        _ = (N.val.presheaf.map c.op)
-            ((N.val.presheaf.map a0.op) (secVal i)) :=
-          congrArg (fun z => (N.val.presheaf.map c.op) z) (hlocal i)
-        _ = (N.val.presheaf.map b.op) (secVal i) := by
-          rw [← ConcreteCategory.comp_apply, ← Functor.map_comp,
-            show a0.op ≫ c.op = b.op by simp [b]]
-    exact hmap.trans (hrestrict.symm.trans hsecAtG)
-  refine ⟨ℓ, ?_⟩
-  apply (T.obj N).freeHomEquiv.injective
-  funext i
-  apply PresheafOfModules.sections_ext
-  intro Z
-  let a := (Over.mkIdTerminal (X := V)).from Z.unop
-  exact (((T.obj N).val.sections_property _ a.op).symm.trans
-    (congrArg (fun z => (T.obj N).val.map a.op z) (hterm i))).trans
-    ((T.obj N).val.sections_property _ a.op)
+  let η := SheafOfModules.overMapUnitIso (R := R) g
+  have hlift (i : I) : ∃ y, (T.map e).val.app (Opposite.op (Over.mk (𝟙 V))) y =
+      ((T.obj N).freeHomEquiv ((SheafOfModules.mapFreeIso T I η).hom ≫ T.map h) i).val
+        (Opposite.op (Over.mk (𝟙 V))) := by
+    obtain ⟨x, hx⟩ := (Finset.inf_le (Finset.mem_univ i) : Finset.univ.inf S ≤ S i) _ hg
+    exact exists_overMap_app_eq_freeHomEquiv g e h i x (hx.trans (N.val.sections_property _ _))
+  obtain ⟨ℓ, hℓ⟩ := exists_lift_of_forall_mem_range Over.mkIdTerminal (T.map e) _ hlift
+  exact ⟨ℓ ≫ (SheafOfModules.mapFreeIso T K η).inv, by
+    rw [Category.assoc, Iso.inv_hom_id_assoc, hℓ]⟩
 
-/-- The global form of Stacks 0H98: from a finite presentation of `F`, a finite generating
-family of `G` and a lift of `σ.π ≫ φ` through the surjection `P.generators.π`, the cokernel
-of `φ` has a finite presentation. -/
+/-- Let `π` be a cokernel of `rel`, `σ` an epimorphism onto the source of `φ`, and `lift` a morphism
+with `lift ≫ π = σ ≫ φ`. Then `π ≫ cokernel.π φ` is a cokernel of `coprod.desc rel lift`. -/
+private noncomputable def isColimitCokernelCoforkCoprodDesc {A : Type*} [Category* A]
+    [HasZeroMorphisms A] {K L P F G : A} {rel : K ⟶ P} {π : P ⟶ F} {h : rel ≫ π = 0}
+    (hP : IsColimit (CokernelCofork.ofπ π h)) (φ : G ⟶ F) [HasCokernel φ] (σ : L ⟶ G) [Epi σ]
+    (lift : L ⟶ P) (hlift : lift ≫ π = σ ≫ φ) [HasBinaryCoproduct K L]
+    (w : coprod.desc rel lift ≫ π ≫ cokernel.π φ = 0) :
+    IsColimit (CokernelCofork.ofπ (π ≫ cokernel.π φ) w) :=
+  have : Epi π := epi_of_isColimit_cofork hP
+  CokernelCofork.IsColimit.ofπ' _ w fun k hk ↦ by
+    have hrel : rel ≫ k = 0 := by
+      rw [← coprod.inl_desc_assoc rel lift k, hk, comp_zero]
+    have hliftk : lift ≫ k = 0 := by
+      rw [← coprod.inr_desc_assoc rel lift k, hk, comp_zero]
+    let z : F ⟶ _ := hP.desc (CokernelCofork.ofπ k hrel)
+    have hz : π ≫ z = k := hP.fac _ WalkingParallelPair.one
+    have hφ : φ ≫ z = 0 := by
+      rw [← cancel_epi σ, ← Category.assoc, ← hlift, Category.assoc, hz, hliftk, comp_zero]
+    exact ⟨cokernel.desc φ z hφ, by rw [Category.assoc, cokernel.π_desc, hz]⟩
+
+/-- The cokernel of `φ` has a finite presentation if `F` has a finite presentation, `G` a finite
+family of generators, and the images of these lift to the generators of `F`. -/
 theorem finitePresentation_cokernel_of_presentation_of_lift
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}}
@@ -592,46 +417,19 @@ theorem finitePresentation_cokernel_of_presentation_of_lift
   let rel : SheafOfModules.free P.relations.I ⟶ SheafOfModules.free P.generators.I :=
     (SheafOfModules.freeHomEquiv _).symm P.relations.s ≫ kernel.ι P.generators.π
   let e := SheafOfModules.freeSumIso (R := R) P.relations.I σ.I
-  let f : SheafOfModules.free (P.relations.I ⊕ σ.I) ⟶
-      SheafOfModules.free P.generators.I :=
-    e.inv ≫ coprod.desc rel lift
-  let g : SheafOfModules.free P.generators.I ⟶ cokernel φ :=
-    P.generators.π ≫ cokernel.π φ
-  have hP : IsColimit (CokernelCofork.ofπ (f := rel) P.generators.π
-      (by simp [rel, Category.assoc])) := by
+  have h : rel ≫ P.generators.π = 0 := by simp [rel, Category.assoc]
+  have hP : IsColimit (CokernelCofork.ofπ (f := rel) P.generators.π h) := by
     simpa [rel, SheafOfModules.GeneratingSections.π, Category.assoc] using P.isColimit
-  have hrel : rel ≫ g = 0 := by simp [g, rel, Category.assoc]
-  have hlift' : lift ≫ g = 0 := by simp [g, reassoc_of% hlift]
-  have hdesc : coprod.desc rel lift ≫ g = 0 := by
-    rw [coprod.desc_comp, hrel, hlift']
-    apply coprod.hom_ext <;> simp
-  have hf : f ≫ g = 0 := by
-    apply (cancel_epi e.hom).1
-    simpa [f, Category.assoc] using hdesc
-  have hc : IsColimit (CokernelCofork.ofπ g hf) :=
-    CokernelCofork.IsColimit.ofπ' g hf (by
-      intro Z k hk
-      have hk' : coprod.desc rel lift ≫ k = 0 := by
-        apply (cancel_epi e.inv).1
-        simpa [f, Category.assoc] using hk
-      have hrel : rel ≫ k = 0 := by
-        rw [← coprod.inl_desc_assoc rel lift k]
-        simpa using congrArg (fun q => coprod.inl ≫ q) hk'
-      have hliftk : lift ≫ k = 0 := by
-        rw [← coprod.inr_desc_assoc rel lift k]
-        simpa using congrArg (fun q => coprod.inr ≫ q) hk'
-      let z : F ⟶ Z := hP.desc (CokernelCofork.ofπ k hrel)
-      have hz : P.generators.π ≫ z = k := hP.fac _ WalkingParallelPair.one
-      have hφ : φ ≫ z = 0 := by
-        apply σ.epi.left_cancellation
-        calc
-          σ.π ≫ φ ≫ z = (σ.π ≫ φ) ≫ z := by simp [Category.assoc]
-          _ = (lift ≫ P.generators.π) ≫ z := by rw [← hlift]
-          _ = lift ≫ k := by simp [Category.assoc, hz]
-          _ = 0 := hliftk
-      refine ⟨(cokernelIsCokernel φ).desc (CokernelCofork.ofπ z hφ), ?_⟩
-      simp [g, Category.assoc, hz])
-  exact ⟨SheafOfModules.presentationOfIsCokernelFree f g hf hc,
+  have hdesc : coprod.desc rel lift ≫ P.generators.π ≫ cokernel.π φ = 0 := by
+    ext
+    · rw [coprod.inl_desc_assoc, reassoc_of% h, zero_comp, comp_zero]
+    · rw [coprod.inr_desc_assoc, reassoc_of% hlift, cokernel.condition, comp_zero, comp_zero]
+  have : Epi σ.π := σ.epi
+  have hf : (e.inv ≫ coprod.desc rel lift) ≫ P.generators.π ≫ cokernel.π φ = 0 := by
+    rw [Category.assoc, hdesc, comp_zero]
+  have hc : IsColimit (CokernelCofork.ofπ (P.generators.π ≫ cokernel.π φ) hf) :=
+    isCokernelEpiComp (isColimitCokernelCoforkCoprodDesc hP φ σ.π lift hlift hdesc) e.inv rfl
+  exact ⟨SheafOfModules.presentationOfIsCokernelFree _ _ hf hc,
     ⟨⟨inferInstanceAs (Finite P.generators.I)⟩, ⟨inferInstanceAs (Finite (P.relations.I ⊕ σ.I))⟩⟩⟩
 
 /-- A finite presentation of a restriction to a slice restricts further along any morphism of
@@ -667,9 +465,8 @@ theorem exists_finiteGeneratingSections_overMap
   let : τ.IsFiniteType := mapFiniteGeneratingSections_isFiniteType σ T _
   exact ⟨τ.ofEpi ((SheafOfModules.overFunctorMap R f).app G).hom, inferInstance⟩
 
-/-- Over an object where `F` has a finite presentation and `G` finitely many generators, the
-cokernel of `φ` has a finite presentation after restriction to the members of a covering
-sieve. -/
+/-- If `F` has a finite presentation and `G` finitely many generators over an object, then the
+cokernel of `φ` has a finite presentation over the members of a covering sieve. -/
 theorem exists_cover_finitePresentation_cokernel
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}}
@@ -681,10 +478,8 @@ theorem exists_cover_finitePresentation_cokernel
     (σ : (G.over U).GeneratingSections) [σ.IsFiniteType] :
     ∃ S : Sieve U, S ∈ J U ∧ ∀ ⦃V : C⦄ (f : V ⟶ U), S f →
       ∃ Q : ((cokernel φ).over V).Presentation, Q.IsFinite := by
-  obtain ⟨S, hS, hLift⟩ := exists_local_lift
-    P.generators.π (σ.π ≫ φ.over U)
-  refine ⟨Sieve.overEquiv (Over.mk (𝟙 U)) S, hS, ?_⟩
-  intro V f hf
+  obtain ⟨S, hS, hLift⟩ := exists_local_lift P.generators.π (σ.π ≫ φ.over U)
+  refine ⟨Sieve.overEquiv (Over.mk (𝟙 U)) S, hS, fun V f hf ↦ ?_⟩
   let T := SheafOfModules.overMap R f
   let : PreservesFiniteColimits T := overMap_preservesFiniteColimits f
   let : T.PreservesEpimorphisms := overMap_preservesEpimorphisms f
@@ -714,10 +509,27 @@ theorem exists_cover_finitePresentation_cokernel
     asIso (cokernelComparison φ (SheafOfModules.overFunctor R V))
   exact ⟨Q'.ofIsIso (e ≪≫ e').hom, inferInstance⟩
 
--- The abelian structure in the statement is Mathlib's `SheafOfModules.instAbelian`.
+/-- If `F` has a finite presentation over `U` and `G` is of finite type, then the objects over which
+the cokernel of `φ` has a finite presentation cover `U`. -/
+private theorem ofObjects_presentation_cokernel_mem
+    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
+    [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+    [∀ U : C, HasSheafify (J.over U) AddCommGrpCat.{w}]
+    [∀ U : C, (J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
+    {F G : SheafOfModules.{w} R} (φ : G ⟶ F) (qG : G.LocalGeneratorsData) [qG.IsFiniteType]
+    (U : C) (P : (F.over U).Presentation) [P.IsFinite] :
+    Sieve.ofObjects (Subtype.val :
+      {U : C | ∃ P : ((cokernel φ).over U).Presentation, P.IsFinite} → C) U ∈ J U := by
+  refine J.transitive (qG.coversTop U) _ fun V f ⟨j, ⟨g⟩⟩ ↦ ?_
+  obtain ⟨P', _⟩ := exists_finitePresentation_overMap F f P
+  have := SheafOfModules.LocalGeneratorsData.IsFiniteType.isFiniteType (p := qG) j
+  obtain ⟨σ, _⟩ := exists_finiteGeneratingSections_overMap G g (qG.generators j)
+  obtain ⟨S, hS, hfin⟩ := exists_cover_finitePresentation_cokernel φ V P' σ
+  exact J.superset_covering (fun W a ha => ⟨⟨W, hfin a ha⟩, ⟨𝟙 W⟩⟩) hS
+
 attribute [-instance] AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules in
-/-- **Stacks Project, Tag 0H98.** The cokernel of a morphism from a finite-type sheaf of
-modules to a finitely presented sheaf of modules on a ringed site is finitely presented. -/
+/-- The cokernel of a morphism from a sheaf of modules of finite type to one of finite presentation
+is of finite presentation. -/
 @[stacks 0H98, instance]
 theorem isFinitePresentation_cokernel
     (X : AlgebraicGeometry.RingedSite.{u, v, w})
@@ -737,33 +549,13 @@ theorem isFinitePresentation_cokernel
   let : qF.IsFinitePresentation := hqF
   obtain ⟨qG, hqG⟩ := SheafOfModules.IsFiniteType.exists_localGeneratorsData G
   let : qG.IsFiniteType := hqG
-  let B : Set X.C := fun U => ∃ P : ((cokernel φ).over U).Presentation, P.IsFinite
-  let Y : B → X.C := Subtype.val
-  have hlocal (U : X.C) (P : (F.over U).Presentation) [P.IsFinite] :
-      Sieve.ofObjects Y U ∈ X.J U := by
-    apply X.J.transitive (qG.coversTop U)
-    intro V f hf
-    obtain ⟨j, ⟨g⟩⟩ := hf
-    obtain ⟨P', hP'⟩ := exists_finitePresentation_overMap F f P
-    let : P'.IsFinite := hP'
-    let := hqG.isFiniteType j
-    obtain ⟨σ, hσ⟩ := exists_finiteGeneratingSections_overMap G g (qG.generators j)
-    let : σ.IsFiniteType := hσ
-    obtain ⟨S, hS, hfin⟩ := exists_cover_finitePresentation_cokernel φ V P' σ
-    exact X.J.superset_covering (fun W a ha => ⟨⟨W, hfin a ha⟩, ⟨𝟙 W⟩⟩) hS
-  have hY : X.J.CoversTop Y := by
-    intro U
-    apply X.J.transitive (qF.coversTop U)
-    intro V f hf
-    obtain ⟨i, ⟨g⟩⟩ := hf
-    obtain ⟨P, hP⟩ := exists_finitePresentation_overMap F g (qF.presentation i)
-    let : P.IsFinite := hP
-    exact hlocal V P
-  exact ⟨{ I := B
-           X := Y
-           coversTop := hY
-           presentation i := i.property.choose },
+  refine ⟨{ I := {U : X.C | ∃ P : ((cokernel φ).over U).Presentation, P.IsFinite}
+            X := Subtype.val
+            coversTop := fun U ↦ X.J.transitive (qF.coversTop U) _ fun V f ⟨i, ⟨g⟩⟩ ↦ ?_
+            presentation i := i.property.choose },
     ⟨fun i => i.property.choose_spec⟩⟩
+  obtain ⟨P, _⟩ := exists_finitePresentation_overMap F g (qF.presentation i)
+  exact ofObjects_presentation_cokernel_mem φ qG V P
 
 end DCAG.SheafOfModules.LocalCokernel
 

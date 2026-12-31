@@ -2,31 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/KFlatExactPairing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatLocalization
 public import Mathlib.CategoryTheory.Monoidal.Rigid.OfEquivalence
 public import Preliminaries.Categories.Monoidal.Rigid
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatLocalization
 
 /-!
-# An exact pairing of K-flat complexes descends to the derived category
+# Dual pairs of K-flat complexes
 
-Let `A` be a monoidal abelian category whose derived category carries the derived tensor
-product `CochainComplex.KFlatMonoidal.derivedMonoidal`, the localization of the K-flat objects
-of the homotopy category at the quasi-isomorphisms. If two K-flat complexes `P` and `P'` form an
-exact pairing in the monoidal category of complexes, their images in `D(A)` form an exact pairing
-for the derived tensor product: the pairing is carried to the homotopy category by the monoidal
-localization functor, lifted into the full monoidal subcategory of K-flat objects, and carried
-to `D(A)` by the monoidal localization functor of the K-flat objects.
-
-This is how a dualizable complex, for instance a strictly perfect complex with its dual complex
-(Stacks 0FPR), gives a dualizable object of the derived category.
+Let `P` and `P'` be K-flat complexes that form a dual pair in the monoidal category of complexes.
+Then they form a dual pair in the derived category.
 
 ## Main definitions
 
-* `CochainComplex.KFlatMonoidal.exactPairingQ`: the exact pairing of `Q P` and `Q P'`.
+* `CochainComplex.KFlatMonoidal.exactPairingQ`: the dual pair in the derived category.
 
 ## References
 
@@ -57,9 +49,7 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   (hres : ∀ G : CochainComplex A ℤ, ∃ (P : CochainComplex A ℤ) (f : P ⟶ G),
     KFlat (curriedTensor A) P ∧ QuasiIso f)
 
-/-- **An exact pairing of K-flat complexes descends to the derived category.** If `P` and `P'`
-are K-flat and `P ⊣ P'` is an exact pairing of complexes, then `Q P ⊣ Q P'` is an exact pairing
-of `D(A)` for the derived tensor product. -/
+/-- A dual pair of K-flat complexes is a dual pair in the derived category. -/
 @[instance_reducible]
 def exactPairingQ {P P' : CochainComplex A ℤ} (hP : KFlat (curriedTensor A) P)
     (hP' : KFlat (curriedTensor A) P') [ExactPairing P P'] :
@@ -81,5 +71,3 @@ def exactPairingQ {P P' : CochainComplex A ℤ} (hP : KFlat (curriedTensor A) P)
     (derivedQIso A P).symm (derivedQIso A P').symm
 
 end CochainComplex.KFlatMonoidal
-
-end

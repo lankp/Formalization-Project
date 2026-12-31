@@ -2,52 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/ConnectedComponentSection/FibreConnectedness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Geometrically.Connected
 public import Mathlib.AlgebraicGeometry.Geometrically.Reduced
 public import SchemeTheory.MoreOnMorphisms.ConnectedComponentSection.MultisectionPullback
 public import SchemeTheory.MoreOnMorphisms.Section
-public import SchemeTheory.Varieties.Geometrically.ConnectedBaseChange
 public import SchemeTheory.Varieties.Geometrically.ConnectedPoint
 
 /-!
 # Geometric connectedness of the fibres met by a section
 
-Tag 057I has to transport geometric connectedness between the fibres of a morphism, the fibres
-of its base changes, and the fibres of the restriction of the morphism to an open subscheme.
-The three transports, together with the identification of the sectioned locus `X⁰` of
-`AlgebraicGeometry.ConnectedAlongSection` inside a single fibre, are collected here.
-
 ## Main results
 
-* `AlgebraicGeometry.ConnectedComponentSection.geometricallyReduced_of_fibers` upgrades fibrewise
-  geometric reducedness to geometric reducedness of the morphism.
+* `AlgebraicGeometry.ConnectedComponentSection.geometricallyReduced_of_fibers`: a morphism with
+  geometrically reduced fibres is geometrically reduced.
 * `AlgebraicGeometry.ConnectedComponentSection.pullback_fiber_geometricallyConnected` and
-  `AlgebraicGeometry.ConnectedComponentSection.geometricallyConnected_of_pullback_fiber` move
-  geometric connectedness of a fibre across a cartesian square, in both directions.
-* `AlgebraicGeometry.ConnectedComponentSection.sectioned_locus_fiber_connected`: the trace of
-  `X⁰` on a fibre is connected, being the connected component selected by the section.
-* `AlgebraicGeometry.ConnectedComponentSection.sectioned_open_fiber_geometricallyConnected`: an
-  open subscheme whose trace on a fibre is exactly that connected component, and which contains the
-  section there, has geometrically connected fibre.
-
-## Implementation notes
-
-Both transports across a cartesian square run through
-`AlgebraicGeometry.geometricallyConnected_iff_baseChange_fieldExtension` (Tag 054N) for the
-residue field extension, after replacing the chosen limit pullback of the fibres by the given
-cartesian square via `CategoryTheory.MorphismProperty.arrow_mk_iso_iff`. The last result
-instead uses the rational-point criterion
-`AlgebraicGeometry.geometricallyConnected_of_connectedSpace_of_section` (Tag 04KV): the section
-supplies a rational point of the fibre, and connectedness of the fibre as a space comes from
-the identification of its underlying set with a connected component.
+  `AlgebraicGeometry.ConnectedComponentSection.geometricallyConnected_of_pullback_fiber`: in a
+  cartesian square, corresponding fibres are both geometrically connected or both not.
+* `AlgebraicGeometry.ConnectedComponentSection.sectioned_locus_fiber_connected`: the union `X⁰` of
+  the connected components of the fibres that meet a section has connected traces on the fibres.
+* `AlgebraicGeometry.ConnectedComponentSection.sectioned_open_fiber_geometricallyConnected`: an open
+  subscheme whose trace on a fibre is that of `X⁰` and contains the point of the section has
+  geometrically connected fibre.
 
 ## References
 
-* [Stacks Project, Tag 057I](https://stacks.math.columbia.edu/tag/057I)
+* [Stacks Project, Lemma 37.46.1 (Tag 057I)](https://stacks.math.columbia.edu/tag/057I)
 -/
 
 @[expose] public section
@@ -84,16 +66,16 @@ theorem geometricallyConnected_fiber_iff_of_isPullback
     (Y.residueField y) (f.fiberToSpecResidueField (g y)), GeometricallyConnected.eq_geometrically]
   exact MorphismProperty.arrow_mk_iso_iff (P := geometrically (ConnectedSpace ·)) e
 
-/-- Geometric connectedness of a fibre of `f` passes to the corresponding fibre of the base
-change of `f` along `g`. -/
+/-- Geometric connectedness of a fibre of `f` passes to the corresponding fibre of the base change
+of `f` along `g`. -/
 theorem pullback_fiber_geometricallyConnected {X Y Z : Scheme.{u}}
     (f : X ⟶ Y) (g : Z ⟶ Y) (z : Z)
     (hconn : GeometricallyConnected (f.fiberToSpecResidueField (g z))) :
     GeometricallyConnected ((pullback.snd f g).fiberToSpecResidueField z) :=
   (geometricallyConnected_fiber_iff_of_isPullback (IsPullback.of_hasPullback f g) z).2 hconn
 
-/-- If a square is cartesian and a fibre of its right-hand vertical map is geometrically
-connected, so is the corresponding fibre of its left-hand vertical map. -/
+/-- If a square is cartesian and a fibre of its right-hand vertical map is geometrically connected,
+so is the corresponding fibre of its left-hand vertical map. -/
 theorem geometricallyConnected_of_pullback_fiber
     {P X Y Z : Scheme.{u}} {a : P ⟶ X} {b : P ⟶ Y}
     {f : X ⟶ Z} {g : Y ⟶ Z} (h : IsPullback a b f g) (y : Y)
@@ -108,9 +90,9 @@ theorem sectioned_locus_fiber_connected
   rw [D.fiberι_preimage_locus]
   exact isConnected_connectedComponent
 
-/-- An open subscheme `O` whose trace on the fibre over `z` is exactly the trace of the
-sectioned locus `X⁰`, and which contains the value of the section at `z`, has geometrically
-connected fibre over `z`. -/
+/-- An open subscheme `O` whose trace on the fibre over `z` is exactly the trace of the sectioned
+locus `X⁰`, and which contains the value of the section at `z`, has geometrically connected fibre
+over `z`. -/
 theorem sectioned_open_fiber_geometricallyConnected
     (D : ConnectedAlongSection.{u}) (O : D.X.Opens) (z : D.Y)
     (hO : (D.f.fiberι z) ⁻¹' (O : Set D.X) = (D.f.fiberι z) ⁻¹' D.locus)
@@ -138,5 +120,3 @@ theorem sectioned_open_fiber_geometricallyConnected
     ((O.ι ≫ D.f).fiberToSpecResidueField z) sec (pullback.lift_snd _ _ _)
 
 end AlgebraicGeometry.ConnectedComponentSection
-
-end

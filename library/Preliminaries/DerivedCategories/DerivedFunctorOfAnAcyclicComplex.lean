@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedFunctorOfAnAcyclicComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -11,52 +11,29 @@ public import Preliminaries.MoreOnAlgebra.CompositeCollapse
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The derived functor of a complex of acyclic objects with acyclic cohomology
+# Left exact functors and complexes of acyclic objects with acyclic cohomology
 
-Let `T : D ⥤ E` be an additive, left exact functor between abelian categories, and let
-`K : CochainComplex D ℕ` be a cochain complex all of whose terms *and* all of whose cohomology
-objects are `T`-acyclic in the sense of `DCAG.RightDerivedComp.acyclic`.  Then the canonical
-comparison
-
-  `Hⁿ (T K) ⟶ T (Hⁿ K)`
-
-of `DCAG.Cohomology.RightDerivedCoEdge.homologyToMapHomology` is an isomorphism in every
-degree.  This is the degeneration step of the Leray spectral sequence, obtained without any
-spectral sequence: for `T = Γ(Y, -)` and `K` an acyclic resolution it says that the cohomology of
-the complex of sections computes the sections of the cohomology.
-
-The proof writes `Zⁿ = ker dⁿ` and `Bⁿ = im dⁿ⁻¹` and runs the two short exact sequences
-
-  `0 ⟶ Zⁿ ⟶ Kⁿ ⟶ Bⁿ⁺¹ ⟶ 0`,    `0 ⟶ Bⁿ ⟶ Zⁿ ⟶ Hⁿ ⟶ 0`
-
-alternately through the two-out-of-three property `DCAG.RightDerivedComp.acyclic_shortExact` of
-the `T`-acyclic objects.  An `ℕ`-indexed cochain complex has no incoming differential in degree
-zero, so `Z⁰ = H⁰` is acyclic to start with; the first sequence then makes `Bⁿ⁺¹` acyclic from
-`Zⁿ` and `Kⁿ`, and the second makes `Zⁿ⁺¹` acyclic from `Bⁿ⁺¹` and `Hⁿ⁺¹`.  Acyclicity of `Bⁿ`
-is more than vanishing: it also makes `T` keep both sequences short exact, and that exactness is
-exactly the statement that `T (Hⁿ K)` is a cokernel of `T (Kⁿ⁻¹) ⟶ T (Zⁿ)`, which is what
-invertibility of the comparison amounts to.  Left exactness of `T` enters only through
-`DCAG.Cohomology.RightDerivedCoEdge.isIso_mapCycles`, the identification `T (Zⁿ) ≅ Zⁿ (T K)`.
+Let `T` be an additive left exact functor of abelian categories, and let `K` be a cochain complex
+such that its terms and its cohomology objects are `T`-acyclic. Then `Hⁿ(T(K)) ⟶ T(Hⁿ(K))` is an
+isomorphism in all degrees.
 
 ## Main definitions
 
-* `DCAG.Cohomology.RightDerivedCoEdge.boundariesToCycles`: the inclusion `Bʲ ⟶ Zʲ` of the
-  boundaries into the cycles, with the boundaries presented as `Kⁱ / Zⁱ`.
-* `DCAG.Cohomology.RightDerivedCoEdge.homologyIsoMapHomologyOfAcyclic`: the comparison of the
-  main result, as an isomorphism.
+* `DCAG.Cohomology.RightDerivedCoEdge.boundariesToCycles`: the inclusion of the boundaries into the
+  cycles, with the boundaries as the quotient of the preceding term by its cycles.
+* `DCAG.Cohomology.RightDerivedCoEdge.homologyIsoMapHomologyOfAcyclic`: the isomorphism
+  `Hⁿ(T(K)) ≅ T(Hⁿ(K))`.
 
 ## Main results
 
 * `DCAG.Cohomology.RightDerivedCoEdge.shortExact_cycles`,
-  `DCAG.Cohomology.RightDerivedCoEdge.shortExact_boundaries`: the two short exact sequences
-  `0 ⟶ Zⁱ ⟶ Kⁱ ⟶ Bʲ ⟶ 0` and `0 ⟶ Bʲ ⟶ Zʲ ⟶ Hʲ ⟶ 0`.
-* `DCAG.Cohomology.RightDerivedCoEdge.isIso_homologyToMapHomology_of_isColimit`: the comparison
-  `Hⁱ (T K) ⟶ T (Hⁱ K)` is invertible as soon as `T` applied to the projection `Zⁱ ⟶ Hⁱ` is a
-  cokernel of `T` applied to `Kʲ ⟶ Zⁱ`.
-* `DCAG.Cohomology.RightDerivedCoEdge.acyclic_cycles`: the cycles of a complex of acyclic
-  objects with acyclic cohomology are acyclic.
-* `DCAG.Cohomology.RightDerivedCoEdge.isIso_homologyToMapHomology_of_acyclic`: **a left exact
-  functor commutes with the cohomology of a complex of acyclic objects with acyclic cohomology.**
+  `DCAG.Cohomology.RightDerivedCoEdge.shortExact_boundaries`: the exact sequences of the cycles and
+  of the boundaries.
+* `DCAG.Cohomology.RightDerivedCoEdge.isIso_homologyToMapHomology_of_isColimit`: the morphism
+  `Hⁱ(T(K)) ⟶ T(Hⁱ(K))` is an isomorphism if `T` preserves the cokernel that defines `Hⁱ(K)`.
+* `DCAG.Cohomology.RightDerivedCoEdge.acyclic_cycles`: the cycles of `K` are `T`-acyclic.
+* `DCAG.Cohomology.RightDerivedCoEdge.isIso_homologyToMapHomology_of_acyclic`: the morphism
+  `Hⁿ(T(K)) ⟶ T(Hⁿ(K))` is an isomorphism.
 
 ## References
 
@@ -83,64 +60,54 @@ section Boundaries
 
 variable (K : HomologicalComplex D c)
 
-/-- The inclusion of the cycles in degree `i` is killed by the comparison `Kⁱ ⟶ Zʲ` of the
-differential `dⁱ` with the cycles in degree `j`, because it is killed by `dⁱ` itself. -/
+/-- The composite `Zⁱ ⟶ Kⁱ ⟶ Zʲ` is zero. -/
 @[reassoc]
 lemma iCycles_comp_toCycles (i j : ι) : K.iCycles i ≫ K.toCycles i j = 0 := by
   rw [← cancel_mono (K.iCycles j), Category.assoc, HomologicalComplex.toCycles_i,
     HomologicalComplex.iCycles_d, zero_comp]
 
-/-- **The cycles in degree `i` are the kernel of `Kⁱ ⟶ Zʲ`.**  They are the kernel of `dⁱ`, and
-`Zʲ ⟶ Kʲ` is a monomorphism through which `dⁱ` factors. -/
+/-- The cycles `Zⁱ` are the kernel of `Kⁱ ⟶ Zʲ`. -/
 def cyclesIsKernelToCycles (i j : ι) (hij : c.Rel i j) :
     IsLimit (KernelFork.ofι (K.iCycles i) (iCycles_comp_toCycles K i j)) :=
   isKernelOfComp (K.iCycles j) (K.d i j) (K.cyclesIsKernel i j (c.next_eq' hij))
     (iCycles_comp_toCycles K i j) (K.toCycles_i i j)
 
-/-- **The short exact sequence `0 ⟶ Zⁱ ⟶ Kⁱ ⟶ Bʲ ⟶ 0`** presenting the boundaries in degree `j`
-as the quotient of `Kⁱ` by the cycles in degree `i`: the inclusion of the cycles is a
-monomorphism and the quotient is its cokernel. -/
+/-- The sequence `0 ⟶ Zⁱ ⟶ Kⁱ ⟶ Kⁱ/Zⁱ ⟶ 0` is exact. -/
 lemma shortExact_cycles (i : ι) :
     (ShortComplex.mk (K.iCycles i) (cokernel.π (K.iCycles i))
       (cokernel.condition (K.iCycles i))).ShortExact :=
   ⟨ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel _)⟩
 
-/-- **The inclusion `Bʲ ⟶ Zʲ` of the boundaries into the cycles**, with the boundaries in degree
-`j` presented as the quotient `Kⁱ / Zⁱ`: the comparison `Kⁱ ⟶ Zʲ` of the differential with the
-cycles kills `Zⁱ`, hence factors through that quotient. -/
+/-- The morphism `Kⁱ/Zⁱ ⟶ Zʲ` given by the differential. -/
 def boundariesToCycles (i j : ι) : cokernel (K.iCycles i) ⟶ K.cycles j :=
   cokernel.desc _ (K.toCycles i j) (iCycles_comp_toCycles K i j)
 
-/-- The composite of the projection `Kⁱ ⟶ Kⁱ / Zⁱ` with `boundariesToCycles` is the map
-`Kⁱ ⟶ Zʲ` induced by the differential. -/
+/-- The composite `Kⁱ ⟶ Kⁱ/Zⁱ ⟶ Zʲ` is given by the differential. -/
 @[reassoc (attr := simp)]
 lemma π_comp_boundariesToCycles (i j : ι) :
     cokernel.π (K.iCycles i) ≫ boundariesToCycles K i j = K.toCycles i j :=
   cokernel.π_desc _ _ _
 
-/-- The boundaries are a subobject of the cycles: `Kⁱ ⟶ Zʲ` has `Zⁱ ⟶ Kⁱ` as its kernel, so the
-induced map out of `Kⁱ / Zⁱ` is a monomorphism. -/
+/-- The morphism `Kⁱ/Zⁱ ⟶ Zʲ` is a monomorphism. -/
 lemma mono_boundariesToCycles (i j : ι) (hij : c.Rel i j) : Mono (boundariesToCycles K i j) :=
   (ShortComplex.exact_of_f_is_kernel
     (ShortComplex.mk (K.iCycles i) (K.toCycles i j) (iCycles_comp_toCycles K i j))
     (cyclesIsKernelToCycles K i j hij)).mono_cokernelDesc
 
-/-- The boundaries in degree `j` map to zero in the cohomology in degree `j`. -/
+/-- The composite `Kⁱ/Zⁱ ⟶ Zʲ ⟶ Hʲ` is zero. -/
 @[reassoc]
 lemma boundariesToCycles_comp_homologyπ (i j : ι) :
     boundariesToCycles K i j ≫ K.homologyπ j = 0 := by
   rw [← cancel_epi (cokernel.π (K.iCycles i)), comp_zero, π_comp_boundariesToCycles_assoc,
     HomologicalComplex.toCycles_comp_homologyπ]
 
-/-- **The cohomology in degree `j` is the cokernel of the boundaries inside the cycles.**  It is
-the cokernel of `Kⁱ ⟶ Zʲ`, and `Kⁱ ⟶ Bʲ` is an epimorphism through which that map factors. -/
+/-- The cohomology `Hʲ` is the cokernel of `Kⁱ/Zⁱ ⟶ Zʲ`. -/
 def homologyIsCokernelBoundaries (i j : ι) (hij : c.Rel i j) :
     IsColimit (CokernelCofork.ofπ (K.homologyπ j) (boundariesToCycles_comp_homologyπ K i j)) :=
   isCokernelOfComp (cokernel.π (K.iCycles i)) (K.toCycles i j)
     (K.homologyIsCokernel i j (c.prev_eq' hij)) _ (π_comp_boundariesToCycles K i j)
 
-/-- **The short exact sequence `0 ⟶ Bʲ ⟶ Zʲ ⟶ Hʲ ⟶ 0`** exhibiting the cohomology in degree `j`
-as the cycles modulo the boundaries. -/
+/-- The sequence `0 ⟶ Kⁱ/Zⁱ ⟶ Zʲ ⟶ Hʲ ⟶ 0` is exact. -/
 @[sga "4½ Etat_0 1.3.2" "partial"]
 lemma shortExact_boundaries (i j : ι) (hij : c.Rel i j) :
     (ShortComplex.mk (boundariesToCycles K i j) (K.homologyπ j)
@@ -152,11 +119,8 @@ end Boundaries
 
 /-! ### Invertibility of the comparison on cohomology -/
 
-/-- **The comparison `Hⁱ (T K) ⟶ T (Hⁱ K)` is invertible as soon as `T` preserves the
-presentation of `Hⁱ K` as a cokernel**: the source is the cokernel of the boundaries of `T K`
-inside its cycles, and left exactness of `T` identifies the latter with `T (Zⁱ K)`.  This
-generalizes `DCAG.Cohomology.RightDerivedCoEdge.isIso_homologyToMapHomology`, where the
-cokernel is preserved because `T` preserves all finite colimits. -/
+/-- If `T(Hⁱ(K))` is the cokernel of `T(Kʲ) ⟶ T(Zⁱ)`, then the morphism `Hⁱ(T(K)) ⟶ T(Hⁱ(K))` is an
+isomorphism. -/
 theorem isIso_homologyToMapHomology_of_isColimit (T : D ⥤ E) [T.Additive]
     [PreservesFiniteLimits T] (K : HomologicalComplex D c) (i j : ι)
     (hc : IsColimit (CokernelCofork.ofπ (T.map (K.homologyπ i))
@@ -184,14 +148,12 @@ section Acyclic
 variable [EnoughInjectives D] (T : D ⥤ E) [T.Additive] [PreservesFiniteLimits T]
 
 omit [PreservesFiniteLimits T] in
-/-- `T`-acyclicity only depends on the isomorphism class of an object. -/
+/-- An object isomorphic to a `T`-acyclic one is `T`-acyclic. -/
 lemma acyclic_of_iso {X Y : D} (e : X ≅ Y) (h : acyclic T X) : acyclic T Y :=
-  fun n hn => (h n hn).of_iso ((T.rightDerived n).mapIso e).symm
+  fun n hn ↦ (h n hn).of_iso ((T.rightDerived n).mapIso e).symm
 
-/-- **The outer two of three `T`-acyclic objects in a short exact sequence force the middle
-one**, and the sequence stays short exact under `T`.  This is the first part of
-[Stacks, Tag 015D] in Mathlib's `ℕ`-indexing, the companion of
-`DCAG.RightDerivedComp.acyclic_shortExact`. -/
+/-- Let `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` be an exact sequence. If `X₁` and `X₃` are `T`-acyclic, then so is
+`X₂`, and the image of the sequence under `T` is exact. -/
 lemma acyclic_shortExact_X₂ (S : ShortComplex D) (hS : S.ShortExact)
     (h₁ : acyclic T S.X₁) (h₃ : acyclic T S.X₃) :
     acyclic T S.X₂ ∧ (S.map T).ShortExact := by
@@ -205,10 +167,7 @@ variable (K : CochainComplex D ℕ) (hX : ∀ q, acyclic T (K.X q))
   (hH : ∀ q, acyclic T (K.homology q))
 
 include hX hH in
-/-- **The cycles of a complex of `T`-acyclic objects with `T`-acyclic cohomology are
-`T`-acyclic.**  In degree zero the cycles *are* the cohomology, there being no incoming
-differential; and `0 ⟶ Zⁿ ⟶ Kⁿ ⟶ Bⁿ⁺¹ ⟶ 0` followed by `0 ⟶ Bⁿ⁺¹ ⟶ Zⁿ⁺¹ ⟶ Hⁿ⁺¹ ⟶ 0`
-propagates acyclicity upwards. -/
+/-- If the terms and the cohomology objects of `K` are `T`-acyclic, then so are the cycles. -/
 lemma acyclic_cycles (n : ℕ) : acyclic T (K.cycles n) := by
   induction n with
   | zero => exact acyclic_of_iso T (CochainComplex.isoHomologyπ₀ K).symm (hH 0)
@@ -217,21 +176,16 @@ lemma acyclic_cycles (n : ℕ) : acyclic T (K.cycles n) := by
       (acyclic_shortExact T _ (shortExact_cycles K n) ih (hX n)).1 (hH (n + 1))).1
 
 include hX hH in
-/-- **The boundaries of a complex of `T`-acyclic objects with `T`-acyclic cohomology are
-`T`-acyclic**, and `T` keeps the presentation `Bⁿ⁺¹ = Kⁿ / Zⁿ` of the boundaries as a quotient
-exact, so that `T (Kⁿ) ⟶ T (Bⁿ⁺¹)` is still an epimorphism. -/
+/-- If the terms and the cohomology objects of `K` are `T`-acyclic, then so is `Kⁿ/Zⁿ`, and
+`T(Kⁿ) ⟶ T(Kⁿ/Zⁿ)` is an epimorphism. -/
 lemma acyclic_boundaries (n : ℕ) :
     acyclic T (cokernel (K.iCycles n)) ∧ Epi (T.map (cokernel.π (K.iCycles n))) :=
   have h := acyclic_shortExact T _ (shortExact_cycles K n) (acyclic_cycles T K hX hH n) (hX n)
   ⟨h.1, h.2.epi_g⟩
 
 include hX hH in
-/-- **A left exact functor commutes with the cohomology of a complex of acyclic objects with
-acyclic cohomology.**  The comparison `Hⁿ (T K) ⟶ T (Hⁿ K)` is an isomorphism in every degree.
-
-This is the degeneration step of the Leray spectral sequence: the `E₂` page is concentrated in
-the column `p = 0` precisely because `T` preserves the two short exact sequences that compute the
-cohomology of `K`, and then the edge morphism `Hⁿ ⟶ E₂^{0,n}` is invertible. -/
+/-- If the terms and the cohomology objects of `K` are `T`-acyclic, then the morphism
+`Hⁿ(T(K)) ⟶ T(Hⁿ(K))` is an isomorphism. -/
 theorem isIso_homologyToMapHomology_of_acyclic (n : ℕ) :
     IsIso (homologyToMapHomology T K n) := by
   obtain _ | n := n
@@ -247,7 +201,8 @@ theorem isIso_homologyToMapHomology_of_acyclic (n : ℕ) :
         (by rw [← T.map_comp, π_comp_boundariesToCycles]))
 
 include hX hH in
-/-- `isIso_homologyToMapHomology_of_acyclic` as an isomorphism `Hⁿ (T K) ≅ T (Hⁿ K)`. -/
+/-- The isomorphism `Hⁿ(T(K)) ≅ T(Hⁿ(K))` for a complex `K` such that its terms and its cohomology
+objects are `T`-acyclic. -/
 def homologyIsoMapHomologyOfAcyclic (n : ℕ) :
     ((T.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).homology n ≅
       T.obj (K.homology n) :=

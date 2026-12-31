@@ -2,15 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpaceCoefficient/Comparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.Trace
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpace.Cohomology.TwistedInverseImageProjToSpec
-public import Preliminaries.CohomologyOfSheaves.DerivedGlobalSectionsPushforward
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
-public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.Trace
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.TwistHom
+public import Preliminaries.ModulesOnSites.Sheaf.EvaluationOfSubsingleton
+public import SchemeTheory.CohomologyOfSchemes.ExtFromStructureSheaf
 
 /-!
 # The trace `Rp_*((𝒪(-n-1) ⊗ p^*M~)[n]) ≅ M~`
@@ -19,26 +19,20 @@ public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
 
 * `DCAG.Duality.ProjCoeff.Gqc`: `(𝒪(-n-1) ⊗ p^*M~)[n]` in `D_QCoh(ℙⁿ_R)`.
 * `DCAG.Duality.ProjCoeff.Mqc`: `M~` in `D_QCoh(Spec R)`, as derived sheafification of `M[0]`.
-* `DCAG.Duality.ProjCoeff.RΓ_Mqc_iso`: `RΓ(Spec R, M~) ≅ M[0]`.
+* `DCAG.Duality.ProjCoeff.derivedGlobalSectionsMqcIso`: `RΓ(Spec R, M~) ≅ M[0]`.
 
 ## Main results
 
-* `DCAG.Duality.ProjCoeff.nonempty_RΓ_Gqc_iso`: `RΓ(ℙⁿ_R, (𝒪(-n-1) ⊗ p^*M~)[n]) ≅ M[0]`.
+* `DCAG.Duality.ProjCoeff.nonempty_derivedGlobalSections_Gqc_iso`:
+  `RΓ(ℙⁿ_R, (𝒪(-n-1) ⊗ p^*M~)[n]) ≅ M[0]`.
 * `DCAG.Duality.ProjCoeff.nonempty_trace`: `Rp_*((𝒪(-n-1) ⊗ p^*M~)[n]) ≅ M~` in `D_QCoh(Spec R)`.
-
-The trace isomorphism `DCAG.Duality.ProjCoeff.traceIso` and its adjoint, the comparison map
-`DCAG.Duality.ProjCoeff.comparison : (𝒪(-n-1) ⊗ p^*M~)[n] ⟶ p^×(M~)`, are built from these in
-`DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.ComparisonIso`.
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
+-- The locally small models of the derived categories, which are not global instances.
 attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open DCAG.AlgebraicGeometry.ProjPolyChart
@@ -88,7 +82,7 @@ theorem nonempty_iso_single_of_homology {X : DerivedCategory (ModuleCat.{u} R)}
   exact ⟨e' ≪≫ (DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).mapIso e⟩
 
 /-- `RΓ(ℙⁿ_R, (𝒪(-n-1) ⊗ p^*M~)[n]) ≅ M[0]`. -/
-theorem nonempty_RΓ_Gqc_iso (M : ModuleCat.{u} R) :
+theorem nonempty_derivedGlobalSections_Gqc_iso (M : ModuleCat.{u} R) :
     Nonempty ((derivedGlobalSectionsOver (projToSpecCoeff R n)).obj (Gqc R n M).obj ≅
       (DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj M) := by
   let F := derivedGlobalSectionsOver (projToSpecCoeff R n)
@@ -97,11 +91,11 @@ theorem nonempty_RΓ_Gqc_iso (M : ModuleCat.{u} R) :
   refine ⟨e₁ ≪≫ (nonempty_iso_single_of_homology R ?_ ?_).some⟩
   · intro j hj
     exact (homologyShiftIso (F.obj (Gsingle R n M)) n j (n + j) rfl).isZero_iff.2
-      (isZero_homology_RΓ_Gsingle R n M (n + j) (by omega))
-  · exact homologyShiftIso (F.obj (Gsingle R n M)) n 0 n (by omega) ≪≫ homologyRΓTopIso R n M
+      (isZero_homology_RΓ_Gsingle R n M (n + j) (by lia))
+  · exact homologyShiftIso (F.obj (Gsingle R n M)) n 0 n (by lia) ≪≫ homologyRΓTopIso R n M
 
 /-- `RΓ(Spec R, M~) ≅ M[0]`. -/
-def RΓ_Mqc_iso (M : ModuleCat.{u} R) :
+def derivedGlobalSectionsMqcIso (M : ModuleCat.{u} R) :
     (derivedGlobalSectionsQuasicoherent (.of R)).obj (Mqc R M) ≅
       (DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj M :=
   have := derivedTilde_isEquivalence (.of R)
@@ -112,9 +106,9 @@ def RΓ_Mqc_iso (M : ModuleCat.{u} R) :
 /-- Pullback of sheaves of modules along the flat morphism `ℙⁿ_R ⟶ Spec R` preserves finite
 limits. -/
 instance : Limits.PreservesFiniteLimits (Scheme.Modules.pullback (projToSpecCoeff R n)) :=
-  AlgebraicGeometry.preservesFiniteLimits_pullback_of_flat (projToSpecCoeff R n)
+  AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat (projToSpecCoeff R n)
 
-/-- **The trace with coefficients**, `Rp_*((𝒪(-n-1) ⊗ p^*M~)[n]) ≅ M~` in `D_QCoh(Spec R)`. -/
+/-- The trace with coefficients, `Rp_*((𝒪(-n-1) ⊗ p^*M~)[n]) ≅ M~` in `D_QCoh(Spec R)`. -/
 theorem nonempty_trace (M : ModuleCat.{u} R) :
     Nonempty ((DCAG.ProjectiveSpace.Cohomology.quasiCoherentDerivedPushforwardProjToSpec R n).obj
       (Gqc R n M) ≅ Mqc R M) := by
@@ -125,6 +119,7 @@ theorem nonempty_trace (M : ModuleCat.{u} R) :
         (Gqc R n M).obj :=
     ((derivedGlobalSectionsOverIsoDerivedPushforward (projToSpecCoeff R n)).app
       (Gqc R n M).obj).symm
-  exact ⟨E.preimageIso (e₁ ≪≫ (nonempty_RΓ_Gqc_iso R n M).some ≪≫ (RΓ_Mqc_iso R M).symm)⟩
+  exact ⟨E.preimageIso (e₁ ≪≫
+    (nonempty_derivedGlobalSections_Gqc_iso R n M).some ≪≫ (derivedGlobalSectionsMqcIso R M).symm)⟩
 
 end DCAG.Duality.ProjCoeff

@@ -54,9 +54,10 @@ theorem areFourierMukaiPartners_refl {S Y : Scheme.{u}} (f : Y ⟶ S) [IsSeparat
   have h (M : BoundedCoherentDerived Y) :
       boundedCoherentDerived Y ((fourierMukai f f (diagonalKernel f)).obj M.obj) :=
     (boundedCoherentDerived Y).prop_of_iso (e.app M.obj).symm M.property
-  refine areFourierMukaiPartners_iff.2 ⟨diagonalKernel f,
-    derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf
-      (Limits.pullback.diagonal f), h, ?_⟩
+  have h₀ := derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf
+    (Limits.pullback.diagonal f)
+  rw [derivedPushforwardStructureSheaf_eq] at h₀
+  refine areFourierMukaiPartners_iff.2 ⟨diagonalKernel f, h₀, h, ?_⟩
   exact Functor.isEquivalence_of_iso (F := 𝟭 _)
     ((boundedCoherentDerived Y).fullyFaithfulι.whiskeringRight _ |>.preimageIso
       (Functor.isoWhiskerLeft (boundedCoherentDerived Y).ι e.symm))

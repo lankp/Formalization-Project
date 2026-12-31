@@ -2,61 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmpleH1Vanishing/Sections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.AmpleH1Vanishing.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import SchemeTheory.PropertiesOfSchemes.Ample.StructureSheaf
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.SheavesOfModules.NonvanishingTrivialization.Basic
 public import Preliminaries.SheavesOfModules.PullbackSections.Nonvanishing
 public import SchemeTheory.PropertiesOfSchemes.QuasiAffineNonvanishing.Basic
-public import Preliminaries.SheavesOfModules.NonvanishingTrivialization.Basic
-public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
+public import SchemeTheory.Schemes.ModuleGlobalSections
 
 /-!
-# Sections of an invertible sheaf: extension by zero, and lifting off a closed subscheme
-
-Three statements about global sections that the criterion for ampleness of [Stacks, Tag 0B5P]
-needs, and which are independent of its cohomology.
+# Global sections on a scheme with an open and closed point
 
 ## Main results
 
-* `DCAG.Cohomology.AmpleH1.exists_sections_eval_eq_of_isClopen`: a section over one half of a
-  decomposition of `X` into two disjoint opens extends by zero over the other half.
-* `DCAG.Cohomology.AmpleH1.exists_sections_nonvanishingLocus_eq_singleton`: **at a point
-  whose singleton is clopen, an invertible sheaf has a global section whose nonvanishing locus
-  is exactly that point.**
-* `DCAG.Cohomology.AmpleH1.surjective_modulePullbackSection`: surjectivity of
-  `Γ(X, L) ⟶ Γ(Z, i^*L)` as a map of modules gives surjectivity of the pullback of global
-  sections, which is the form [Stacks, Tag 0H78] is stated at.
-
-## The argument
-
-The germ is supplied by
-`DCAG.SheafOfModules.exists_notMem_maximalIdeal_smul_top_of_isInvertible`: an invertible sheaf
-has, near every point, a local section whose germ escapes `𝔪ₓLₓ`. When `{x}` is open that
-neighbourhood can be taken to be `{x}` itself, and when `{x}` is also closed the complement is
-open, so the sheaf condition glues the restricted section to zero and the result is a *global*
-section. Its germ at `x` is unchanged, and its germ at every other point is zero, so the
-nonvanishing locus is exactly `{x}`. No finiteness and no quasi-coherence is used; in particular
-the Nakayama argument of [Stacks, Tag 0B8M] is not needed, because
-`DCAG.SheafOfModules.stalkPairing` already exhibits `Lₓ` as an invertible `𝒪_{X,x}`-module.
-
-## Implementation notes
-
-No tag attribute is attached: none of these three statements is a Stacks lemma in its own
-right. They are steps inside the proof of Tag 0B5P, whose geometric half — choosing a closed
-point in the closure of a given point and an affine open around it — is still missing.
-
-The category of `𝒪_X`-modules is spelled
-`SheafOfModules ((DCAG.SheafOfModules.Tensor.ringSheaf (X).sheaf))` throughout, for the reason
-given in the implementation notes of
-`library/SchemeTheory/CohomologyOfSchemes/AmpleH1Vanishing/Basic.lean`.
-
-## References
-
-* [Stacks Project, Tag 0B5P](https://stacks.math.columbia.edu/tag/0B5P)
-* [Stacks Project, Tag 0H78](https://stacks.math.columbia.edu/tag/0H78)
-* [Stacks Project, Tag 01CY](https://stacks.math.columbia.edu/tag/01CY)
+* `DCAG.Cohomology.AmpleH1.exists_sections_eval_eq_of_isClopen`: Let `X` be the disjoint union of
+  the open sets `U` and `V`. A section over `U` extends to a global section that is zero on `V`.
+* `DCAG.Cohomology.AmpleH1.exists_sections_nonvanishingLocus_eq_singleton`: Let `x` be an open and
+  closed point. An invertible module has a global section that is nonzero exactly at `x`.
+* `DCAG.Cohomology.AmpleH1.surjective_modulePullbackSection`: if the global sections of `P ⟶ i_* i^*
+  P` are an epimorphism, then every global section of `i^* P` comes from one of `P`.
 -/
 
 @[expose] public noncomputable section
@@ -68,17 +38,17 @@ universe u
 
 namespace DCAG.Cohomology.AmpleH1
 
-/-- A section over one half of a decomposition of `X` into two disjoint opens extends by zero
-over the other half. -/
-public theorem exists_sections_eval_eq_of_isClopen {X : Scheme.{u}}
+/-- Let `X` be the disjoint union of the open sets `U` and `V`.  A section over `U` extends to a
+global section that is zero on `V`. -/
+theorem exists_sections_eval_eq_of_isClopen {X : Scheme.{u}}
     (M : _root_.SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (X).sheaf)))
     (U V : X.Opens) (hdisj : U ⊓ V = ⊥) (hcover : U ⊔ V = ⊤)
     (a : M.val.obj (op U)) :
     ∃ s : M.sections, s.eval (op U) = a ∧ s.eval (op V) = 0 := by
   classical
   let F : TopCat.Sheaf AddCommGrpCat.{u} X := ⟨M.val.presheaf, M.isSheaf⟩
-  let W : Bool → X.Opens := fun b => if b then U else V
-  let t : ∀ b, F.obj.obj (op (W b)) := fun b => by
+  let W : Bool → X.Opens := fun b ↦ if b then U else V
+  let t : ∀ b, F.obj.obj (op (W b)) := fun b ↦ by
     cases b
     · exact 0
     · exact a
@@ -93,12 +63,12 @@ public theorem exists_sections_eval_eq_of_isClopen {X : Scheme.{u}}
     cases b <;> cases c <;> first
       | rfl
       | exact @Subsingleton.elim _ (hempty _ (by simpa [W, inf_comm] using hdisj)) _ _
-  obtain ⟨s, hs, -⟩ := F.existsUnique_gluing' W ⊤ (fun _ => homOfLE le_top) hW t ht
+  obtain ⟨s, hs, -⟩ := F.existsUnique_gluing' W ⊤ (fun _ ↦ homOfLE le_top) hW t ht
   exact ⟨DCAG.SheafOfModules.sectionsOfTop M s, hs true, hs false⟩
 
-/-- **At a point whose singleton is clopen, an invertible sheaf has a global section whose
-nonvanishing locus is exactly that point.** -/
-public theorem exists_sections_nonvanishingLocus_eq_singleton {X : Scheme.{u}}
+/-- Let `x` be an open and closed point.  An invertible module has a global section that is nonzero
+exactly at `x`. -/
+theorem exists_sections_nonvanishingLocus_eq_singleton {X : Scheme.{u}}
     (L : _root_.SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (X).sheaf)))
     [DCAG.SheafOfModules.IsInvertible X.presheaf
       (structureSheafRing X.toRingedSpace).property L]
@@ -111,7 +81,7 @@ public theorem exists_sections_nonvanishingLocus_eq_singleton {X : Scheme.{u}}
   let U : X.Opens := ⟨{x}, hopen⟩
   let V : X.Opens := ⟨{x}ᶜ, hclosed.isOpen_compl⟩
   have hxU : x ∈ U := Set.mem_singleton x
-  have hUW : U ≤ W := fun y hy => Set.mem_singleton_iff.mp hy ▸ hxW
+  have hUW : U ≤ W := fun y hy ↦ Set.mem_singleton_iff.mp hy ▸ hxW
   obtain ⟨s, hsU, hsV⟩ := exists_sections_eval_eq_of_isClopen L U V
     (by ext y; simp [U, V]) (by ext y; simp [U, V])
     (L.val.map (homOfLE hUW).op b)
@@ -133,11 +103,9 @@ public theorem exists_sections_nonvanishingLocus_eq_singleton {X : Scheme.{u}}
     exact zero_mem _
   exact ⟨s, Set.eq_singleton_iff_unique_mem.mpr ⟨hkey, hout⟩⟩
 
-/-- **Lifting a section off a closed subscheme.**  When `Γ(X, L) ⟶ Γ(Z, i^*L)` is
-surjective as a map of modules, every global section of `i^*L` is the pullback of a global
-section of `L`.  Together with `epi_globalSections_map_unit_app` this is what Tag 0B5P uses
-to produce the section of `L` whose nonvanishing locus it then controls. -/
-public theorem surjective_modulePullbackSection {Z X : Scheme.{u}} (i : Z ⟶ X)
+/-- If the global sections of `P ⟶ i_* i^* P` are an epimorphism, then every global section of `i^*
+P` comes from one of `P`. -/
+theorem surjective_modulePullbackSection {Z X : Scheme.{u}} (i : Z ⟶ X)
     (P : _root_.SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (X).sheaf)))
     (h : Epi ((moduleGlobalSections X).map
       ((RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction

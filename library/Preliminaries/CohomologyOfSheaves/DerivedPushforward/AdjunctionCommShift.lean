@@ -2,68 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/AdjunctionCommShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.TwistedInverseImage.QuasiCoherentPullback
-public import Mathlib.Algebra.Homology.HomotopyCategory.Shift
-public import Mathlib.CategoryTheory.Adjunction.Restrict
-public import Mathlib.CategoryTheory.Functor.Derived.RightDerivedCommShift
-public import Mathlib.CategoryTheory.Shift.Adjunction
 public import Preliminaries.Categories.Localization.MapHomotopyCategoryAdjunctionCounit
 public import Preliminaries.Categories.Shift.AdjunctionMateCommShift
-public import Preliminaries.Categories.Shift.DetectingCommShift
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnconditional
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedSections.SheafificationOfTheCohomologyPresheaf
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.BaseChange
 
 /-!
-# The derived adjunction `Lf^* ⊣ Rf_*` commutes with the shift
+# The derived adjunction commutes with the shift
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces. The derived pullback `Lf^*` is a
-total left derived functor and the derived pushforward `Rf_*` a total right derived functor, so
-each carries its own commutation with the shift: the left derived one
-`DCAG.PseudoCoherence.leftDerivedCommShift` and the right derived one
-`CategoryTheory.Functor.IsRightDerivedFunctor.commShift`. This file proves that the adjunction
-`Lf^* ⊣ Rf_*` of [Stacks, Tag 079W] is compatible with these two structures, at an arbitrary
-model of the two derived categories, and draws the consequence on the quasi-coherent derived
-categories of schemes.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. The derived pullback `Lf^*` is a left
+derived functor and the derived pushforward `Rf_*` a right derived functor. Each commutes with the
+shift for this reason, and the adjunction `Lf^* ⊣ Rf_*` is compatible with both commutations.
 
 ## Main results
 
-* `CategoryTheory.Adjunction.commShift_of_isLeftDerivedFunctor`: an adjunction `LF ⊣ RG`
-  between localized categories whose unit is related, through the counit `α` of the left derived
-  functor `LF` and a shift-compatible transformation `β` towards `RG`, to the unit of a
-  shift-compatible adjunction `F ⊣ G`, is compatible with the shift for the left derived
-  commutation on `LF`.
-* `CategoryTheory.Adjunction.commShift_restrictFullyFaithful`: the restriction of a
-  shift-compatible adjunction along fully faithful shift-compatible functors is
-  shift-compatible for the induced commutations `Functor.CommShift.ofComp`.
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction_commShift`: **`Lf^* ⊣ Rf_*`
-  commutes with the shift**, for the derived-functor shifts on both sides.
-* `DCAG.Duality.commShift_quasiCoherentDerivedPullback_eq`: on the quasi-coherent derived
-  categories of schemes, the commutation of the restricted `Lf^*` with the shift obtained from the
-  restricted adjunction is the one induced from the left derived commutation of `Lf^*`.
-
-## Implementation notes
-
-*The route.* The left derived commutation of `LF` is characterised by the compatibility of the
-counit `α : L₁ ⋙ LF ⟶ F ⋙ L₂` with the shift
-(`CategoryTheory.Functor.IsLeftDerivedFunctor.commShift_ext`): two commutations of `LF` with the
-shift making `α` compatible agree, because `LF ⋙ shiftFunctor _ a` is again a left derived functor
-and maps into a left derived functor are detected after composing with its counit. So it suffices
-to check that the commutation `adj.leftAdjointCommShift` transported from `RG` along the
-adjunction makes `α` compatible. Under the adjunction, `α` is the transpose of
-`L₁(η^K) ≫ β`, which is the unit factorisation of Tag 079W; that transformation commutes with the
-shift because `η^K`, `β` and `L₁` do, and the transpose of a shift-compatible transformation is
-shift-compatible (`CategoryTheory.Adjunction.natTrans_commShift_of_homEquiv_symm`). No
-cancellation of `α` — which is not invertible — is needed anywhere.
-
-*The adjunction on homotopy categories.* The degreewise adjunction `f^* ⊣ f_*` induces
-adjunctions on cochain complexes and on homotopy categories, and both commute with the shift for
-Mathlib's commutations of `Functor.mapHomologicalComplex` and `Functor.mapHomotopyCategory`:
-on complexes this is a degreewise identity, and on homotopy categories it is detected on the image
-of the quotient functor.
+* `CategoryTheory.Functor.IsLeftDerivedFunctor.commShift_ext`: a left derived functor has at most
+  one commutation with the shift that is compatible with its counit.
+* `CategoryTheory.Adjunction.commShift_of_isLeftDerivedFunctor`: a criterion for an adjunction of
+  derived functors.
+* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction_commShift`: the statement for
+  ringed spaces.
 
 ## References
 
@@ -71,10 +41,6 @@ of the quotient functor.
 * [Stacks Project, Tag 06YJ](https://stacks.math.columbia.edu/tag/06YJ)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -107,11 +73,8 @@ theorem Functor.CommShift.ext_of_commShiftIso_hom_app {C D : Type*} [Category* C
 
 /-! ### Uniqueness of the commutation of a left derived functor with the shift -/
 
-/-- **A left derived functor carries at most one commutation with the shift compatible with its
-counit.** If `α : L ⋙ LF ⟶ F` makes `LF` a left derived functor of `F`, two commutations of `LF`
-with the shift for which `α` commutes with the shift agree: `LF ⋙ shiftFunctor D a` is a left
-derived functor of `F ⋙ shiftFunctor D a`, so a transformation into it is determined by its
-composite with the counit, and both commutation isomorphisms have the same such composite. -/
+/-- Let `α : L ⋙ LF ⟶ F` exhibit `LF` as a left derived functor of `F`. Two commutations of `LF`
+with the shift are equal if `α` commutes with the shift for both. -/
 theorem Functor.IsLeftDerivedFunctor.commShift_ext {C D H : Type*} [Category* C] [Category* D]
     [Category* H] (LF : H ⥤ D) {F : C ⥤ D} {L : C ⥤ H} (α : L ⋙ LF ⟶ F)
     (W : MorphismProperty C) [L.IsLocalization W] [LF.IsLeftDerivedFunctor α W]
@@ -139,9 +102,8 @@ theorem Functor.IsLeftDerivedFunctor.commShift_ext {C D H : Type*} [Category* C]
 
 /-! ### Uniqueness of the commutation of a left adjoint with the shift -/
 
-/-- **The commutation of a left adjoint with the shift is the one transported from the right
-adjoint**, as soon as the adjunction is compatible with it: the commutation isomorphisms of a left
-adjoint compatible with the unit are determined by those of the right adjoint. -/
+/-- If an adjunction commutes with the shift, then the commutation of the left adjoint is the one
+that corresponds to the commutation of the right adjoint. -/
 theorem Adjunction.leftAdjointCommShift_eq {C D : Type*} [Category* C] [Category* D]
     {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) (A : Type*) [AddGroup A] [HasShift C A]
     [HasShift D A] [F.CommShift A] [G.CommShift A] [adj.CommShift A] :
@@ -156,13 +118,9 @@ theorem Adjunction.leftAdjointCommShift_eq {C D : Type*} [Category* C] [Category
 
 /-! ### Restriction of a shift-compatible adjunction along fully faithful functors -/
 
-/-- **The restriction of a shift-compatible adjunction is shift-compatible.** Let `adj : L' ⊣ R'`
-be compatible with the shift, and let `L`, `R` be restrictions of `L'`, `R'` along fully faithful
-functors `iC`, `iD` commuting with the shift, through isomorphisms `e₁ : L ⋙ iD ≅ iC ⋙ L'` and
-`e₂ : R ⋙ iC ≅ iD ⋙ R'`. With the commutations of `L` and `R` with the shift induced by `e₁` and
-`e₂`, the restricted adjunction `Adjunction.restrictFullyFaithful` is compatible with the shift.
-The unit is tested after applying the faithful functor `iC`, where it is the conjugate of the
-unit of `adj` by `e₁` and `e₂`. -/
+/-- Let `L' ⊣ R'` be an adjunction that commutes with the shift, and let `L` and `R` be its
+restrictions along fully faithful functors that commute with the shift. Then the restricted
+adjunction commutes with the shift. -/
 theorem Adjunction.commShift_restrictFullyFaithful {C D C' D' : Type*} [Category* C]
     [Category* D] [Category* C'] [Category* D'] {iC : C ⥤ C'} {iD : D ⥤ D'} {L' : C' ⥤ D'}
     {R' : D' ⥤ C'} (adj : L' ⊣ R') (hiC : iC.FullyFaithful) (hiD : iD.FullyFaithful)
@@ -178,7 +136,7 @@ theorem Adjunction.commShift_restrictFullyFaithful {C D C' D' : Type*} [Category
   have := Functor.CommShift.ofComp_compatibility e₁ A
   have := Functor.CommShift.ofComp_compatibility e₂ A
   refine Adjunction.CommShift.mk' _ _ ?_
-  refine NatTrans.commShift_of_whiskerRight _ iC ?_
+  refine NatTrans.CommShift.of_comp_faithful (G := iC) ?_
   refine NatTrans.commShift_of_eq (θ := iC.leftUnitor.hom ≫ iC.rightUnitor.inv ≫
     whiskerLeft iC adj.unit ≫ (Functor.associator iC L' R').inv ≫ whiskerRight e₁.inv R' ≫
     (Functor.associator L iD R').hom ≫ whiskerLeft L e₂.inv ≫ (Functor.associator L R iC).inv) ?_
@@ -201,8 +159,7 @@ instance Adjunction.mapHomologicalComplexAdjunction_commShift :
   ext K n
   simp [Adjunction.mapHomologicalComplexAdjunction_unit_app_f, Functor.commShiftIso_comp_hom_app]
 
-/-- **The adjunction induced on homotopy categories commutes with the shift.** Its unit is tested
-on the image of the quotient functor, where it is the class of the unit on complexes. -/
+/-- The adjunction induced on homotopy categories commutes with the shift. -/
 instance Adjunction.mapHomotopyCategoryAdjunction_commShift :
     (Adjunction.mapHomotopyCategoryAdjunction adj (ComplexShape.up ℤ)).CommShift ℤ := by
   refine Adjunction.CommShift.mk' _ _ ?_
@@ -260,16 +217,9 @@ theorem Adjunction.natTrans_commShift_of_unit_fac :
   simpa using hunit M
 
 include hunit in
-/-- **An adjunction between a left and a right derived functor commutes with the shift.** Let
-`adjK : F ⊣ G` be compatible with the shift, `LF` a left derived functor of `F ⋙ L₂` with counit
-`α`, equipped with a commutation with the shift for which `α` commutes with the shift, and `RG`
-a functor commuting with the shift with a shift-compatible `β : G ⋙ L₁ ⟶ L₂ ⋙ RG`. An
-adjunction `LF ⊣ RG` whose unit factors as `hunit` through those of `adjK` is compatible with the
-shift.
-
-The commutation of `LF` transported from `RG` along the adjunction makes `α` compatible
-(`Adjunction.natTrans_commShift_of_unit_fac`), so it is the given one by
-`Functor.IsLeftDerivedFunctor.commShift_ext`. -/
+/-- Let `F ⊣ G` be an adjunction that commutes with the shift, `LF` a left derived functor of `F`
+and `RG` a functor with a comparison from `G`, both compatible with the shift. An adjunction
+`LF ⊣ RG` whose unit is given by the unit of `F ⊣ G` commutes with the shift. -/
 theorem Adjunction.commShift_of_isLeftDerivedFunctor (W₁ : MorphismProperty C₁)
     [L₁.IsLocalization W₁] [LF.IsLeftDerivedFunctor α W₁] [hLF : LF.CommShift A]
     (hα : NatTrans.CommShift α A) : adj.CommShift A := by
@@ -293,24 +243,15 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasDerivedCategory.{w₁} (SheafOfModules.{u} (structureSheafRing X))]
   [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheafRing Y))]
 
-/-- The commutation of the derived pullback `Lf^*` with the shift as a total left derived functor,
-`DCAG.PseudoCoherence.leftDerivedCommShift`, at arbitrary models of the derived
-categories. Not an instance: it is a datum, and a consumer seats it with `letI`. -/
+/-- The commutation of the derived pullback `Lf^*` with the shift, as a left derived functor. -/
 @[instance_reducible]
 def derivedPullbackLeftDerivedCommShift : (derivedPullback f).CommShift ℤ :=
   DCAG.PseudoCoherence.leftDerivedCommShift (derivedPullback f)
     (derivedPullbackComparison f)
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ)) ℤ
 
-/-- **The derived adjunction `Lf^* ⊣ Rf_*` commutes with the shift**, for an arbitrary morphism of
-ringed spaces and arbitrary models of the derived categories. The commutation of `Lf^*` with the
-shift is the one of a total left derived functor and that of `Rf_*` the one of a total right
-derived functor.
-
-The unit factorisation `derivedAdjunction_unit_fac` relates the derived unit to the unit of the
-adjunction `K(f^*) ⊣ K(f_*)` on homotopy categories, which commutes with the shift, through the
-counit of `Lf^*` and the unit of `Rf_*`, which commute with the shift for their derived
-commutations; `CategoryTheory.Adjunction.commShift_of_isLeftDerivedFunctor` concludes. -/
+/-- The adjunction `Lf^* ⊣ Rf_*` commutes with the shift, for the commutations of `Lf^*` as a left
+derived functor and of `Rf_*` as a right derived functor. -/
 theorem derivedAdjunction_commShift :
     letI := DCAG.PseudoCoherence.leftDerivedCommShift (derivedPullback f)
       (derivedPullbackComparison f)
@@ -348,19 +289,13 @@ variable (hpull : ∀ (K : quasiCoherentDerivedCategory Y) (i : ℤ),
     ((DerivedCategory.homologyFunctor Y.Modules i).obj
       ((derivedPushforward f).obj K.obj)).IsQuasicoherent)
 
-/-- **The commutation of the restricted `Lf^*` with the shift is induced by the left derived
-one.** `commShift_quasiCoherentDerivedPullback` is obtained from the restricted adjunction
-`Lf^* ⊣ Rf_*` on `D_QCoh`; it agrees with the commutation induced, through the fully faithful
-inclusion `D_QCoh(𝒪_X) ⥤ D(𝒪_X)`, by the left derived commutation of the ambient `Lf^*`. The
-ambient adjunction is compatible with the derived-functor shifts by
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction_commShift`, so its
-restriction is compatible with the induced ones, and a left adjoint carries a unique commutation
-with the shift compatible with a given adjunction. -/
+/-- For a morphism of schemes, the commutation of `Lf^* : D_QCoh(O_Y) ⥤ D_QCoh(O_X)` with the shift
+is induced by the one of `Lf^* : D(O_Y) ⥤ D(O_X)`. -/
 theorem commShift_quasiCoherentDerivedPullback_eq :
     letI : (derivedPullback f).CommShift ℤ :=
       DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackLeftDerivedCommShift
         f.toLRSHom.toShHom
-    commShift_quasiCoherentDerivedPullback f hpull hpush =
+    commShiftQuasiCoherentDerivedPullback f hpull hpush =
       Functor.CommShift.ofComp (quasiCoherentDerivedPullbackCompιIso f hpull) ℤ := by
   let : (derivedPullback f).CommShift ℤ :=
     DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackLeftDerivedCommShift

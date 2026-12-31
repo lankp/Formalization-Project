@@ -2,68 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeSpecEssSurj/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.Categories.IsIsoOfEqIsoHom
-public import SchemeTheory.MorphismsOfSchemes.Affine.Over
-public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence2.Equivalence
+public import SchemeTheory.ConstructionsOfSchemes.AffineAlgebraEquivalence2.RelativeSpec
+public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.Full
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Essential surjectivity of the pushforward functor, and the anti-equivalence
+# The anti-equivalence of affine morphisms and quasi-coherent algebras
 
-Let `S` be a scheme and let `A` be a quasi-coherent sheaf of commutative `𝒪_S`-algebras. The
-relative spectrum `relativeSpec A`, affine over `S` through `relativeSpecToBase A`, satisfies
-`(relativeSpecToBase A)_* 𝒪 ≅ A` as sheaves of `𝒪_S`-algebras. Hence the fully faithful functor
-`X ↦ f_* 𝒪_X` of `AffineAlgebraEquivalence2` is essentially surjective, and therefore is the
-anti-equivalence between the schemes affine over `S` and the quasi-coherent `𝒪_S`-algebras.
+Let `A` be a quasi-coherent sheaf of commutative algebras over a scheme `S`. The structure morphism
+`π : Spec_S A ⟶ S` satisfies `π_* 𝒪 ≅ A` [Stacks, Tag 01LX]. Hence `X ↦ f_* 𝒪_X` is an
+anti-equivalence between the schemes affine over `S` and the quasi-coherent `𝒪_S`-algebras [Stacks,
+Tag 01SA].
 
 ## Main definitions
 
-* `sectionsIso` is the isomorphism `Γ(relativeSpec A, relativeSpecToBase A ⁻¹ᵁ U) ≅ A(U)` for an
-  affine open `U` of `S`.
-* `pushforwardSheafIso` assembles those isomorphisms into an isomorphism of sheaves of rings, and
-  `pushforwardAlgebraIso` upgrades it to an isomorphism of algebra sheaves
-  `(relativeSpecToBase A)_* 𝒪 ≅ A`.
-* `affineQuasicoherentEquivalence` is the resulting anti-equivalence, and
-  `pushforwardIsoOfEquivalence` identifies its functor with pushforward of structure sheaves.
+* `sectionsIso`: the isomorphism `Γ(Spec_S A, π⁻¹ U) ≅ A(U)` for an affine open `U` of the base.
+* `pushforwardSheafIso`: the isomorphism of sheaves of rings `π_* 𝒪 ≅ A`.
+* `affineQuasicoherentEquivalence`: the anti-equivalence between the schemes affine over `S` and the
+  quasi-coherent `𝒪_S`-algebras.
 
 ## Main results
 
-* `essSurj_affineQuasicoherentPushforwardFunctor`: the functor `X ↦ f_* 𝒪_X` from the schemes
-  affine over `S` to the quasi-coherent `𝒪_S`-algebras is essentially surjective.
-
-## Implementation notes
-
-For an affine open `U` of `S`, the preimage `relativeSpecToBase A ⁻¹ᵁ U` is the range of the open
-immersion `Spec A(U) ⟶ relativeSpec A` given by the colimit inclusion
-(`toBase_preimage_eq_opensRange`), so the sections of the structure sheaf of `relativeSpec A` over
-that preimage are the global sections of `Spec A(U)`: this is `isIso_ι_appLE`, deduced from
-`AlgebraicGeometry.Scheme.Hom.isIso_app` and the fact that the colimit inclusion pulls the
-preimage back to the whole of `Spec A(U)`. Composing with `AlgebraicGeometry.Scheme.ΓSpecIso`
-gives `sectionsIso`.
-
-Naturality in `U` splits into a part that only concerns the gluing datum,
-`ι_appLE_naturality` — proved from `AlgebraicGeometry.Scheme.Hom.map_appLE`,
-`AlgebraicGeometry.Scheme.Hom.appLE_comp_appLE` and the colimit relation
-`CategoryTheory.Limits.colimit.w` — and one application of
-`AlgebraicGeometry.Scheme.ΓSpecIso_naturality`. Since the affine opens form a basis,
-`TopCat.Sheaf.restrictHomEquivHom` extends the resulting family to a morphism of sheaves of rings
-and `TopCat.Sheaf.isIso_iff_isIso_basis` shows it is an isomorphism.
-
-Compatibility with the structure morphisms is checked on the same basis. Over an affine open `U`
-it reduces, by `toBase_app_comp_ι_appLE`, to the statement
-`ιTopIso_comp_specMap_isoSpec_inv_appTop` about a single affine open, which is in turn
-`AlgebraicGeometry.IsAffineOpen.isoSpec_inv_appTop` together with the identification
-`ιTopIso_comp_topIso_hom` of `ιTopIso` with the inverse of
-`AlgebraicGeometry.Scheme.Opens.topIso`.
-
-Throughout, an affine open of `S` is bound at the type `S.directedAffineCover.I₀`, which is only
-definitionally `S.affineOpens`, and converted with the `coverOpen` abbreviation: instance search
-does not cross that identification, so neither the open-immersion instance for the colimit
-inclusions nor the affineness of the fibres is available for an `S.affineOpens`-typed index.
+* `essSurj_affineQuasicoherentPushforwardFunctor`: every quasi-coherent `𝒪_S`-algebra is isomorphic
+  to `f_* 𝒪_X` for a scheme `X` affine over `S`.
 
 ## References
 
@@ -81,32 +48,30 @@ namespace DCAG.AffineAlgebraEquivalence
 
 /-! ### Generalities -/
 
-/-- An isomorphism of presheaves of rings between two mutually nested opens: the restriction
-maps along `U ≤ V` and `V ≤ U` are mutually inverse. -/
-public theorem isIso_map_homOfLE {X : Scheme.{u}} {U V : X.Opens} (h : U ≤ V) (h' : V ≤ U) :
+/-- The restriction between two equal opens is an isomorphism. -/
+theorem isIso_map_homOfLE {X : Scheme.{u}} {U V : X.Opens} (h : U ≤ V) (h' : V ≤ U) :
     IsIso (X.presheaf.map (homOfLE h).op) :=
   ⟨⟨X.presheaf.map (homOfLE h').op,
     DCAG.RelativeSpec.map_homOfLE_comp_self X.presheaf h' h,
     DCAG.RelativeSpec.map_homOfLE_comp_self X.presheaf h h'⟩⟩
 
-/-- The canonical map from the sections over an open to the global sections of the corresponding
-open subscheme is inverse to `AlgebraicGeometry.Scheme.Opens.topIso`. -/
-public theorem ιTopIso_comp_topIso_hom {X : Scheme.{u}} (U : X.Opens) :
+/-- The map from the sections over an open to the global sections of the open subscheme is inverse
+to `Scheme.Opens.topIso`. -/
+theorem ιTopIso_comp_topIso_hom {X : Scheme.{u}} (U : X.Opens) :
     ιTopIso U ≫ U.topIso.hom = 𝟙 Γ(X, U) := by
   have h : ∀ f : op U ⟶ op U, X.presheaf.map f = 𝟙 Γ(X, U) := fun f ↦ by
     rw [Subsingleton.elim f (𝟙 (op U)), X.presheaf.map_id]
   simp only [Scheme.Opens.ι_appLE, homOfLE_leOfHom, Scheme.Opens.topIso_hom]
   exact Eq.trans (X.presheaf.map_comp _ _).symm (h _)
 
-/-- The composite of `ιTopIso U` with `AlgebraicGeometry.Scheme.Opens.topIso`, in the form in
-which it is cancelled from a longer composite. -/
-public theorem ιTopIso_comp_topIso_hom_comp {X : Scheme.{u}} (U : X.Opens)
+/-- `ιTopIso_comp_topIso_hom`, composed with a further homomorphism. -/
+theorem ιTopIso_comp_topIso_hom_comp {X : Scheme.{u}} (U : X.Opens)
     {P : CommRingCat.{u}} (g : Γ(X, U) ⟶ P) : ιTopIso U ≫ U.topIso.hom ≫ g = g := by
   rw [← Category.assoc, ιTopIso_comp_topIso_hom, Category.id_comp]
 
-/-- For an affine open `U` of `X` and a ring map `φ : Γ(X, U) ⟶ R`, the morphism of schemes
-`Spec R ⟶ U.toScheme` attached to `φ` induces `φ` back on sections over `U`. -/
-public theorem ιTopIso_comp_specMap_isoSpec_inv_appTop {X : Scheme.{u}} {U : X.Opens}
+/-- For an affine open `U` of `X`, the morphism `Spec R ⟶ U` attached to `φ : Γ(X, U) ⟶ R` induces
+`φ` on sections over `U`. -/
+theorem ιTopIso_comp_specMap_isoSpec_inv_appTop {X : Scheme.{u}} {U : X.Opens}
     (hU : IsAffineOpen U) {R : CommRingCat.{u}} (φ : Γ(X, U) ⟶ R) :
     ιTopIso U ≫ (Spec.map φ ≫ hU.isoSpec.inv).appTop ≫ (Scheme.ΓSpecIso R).hom = φ := by
   rw [show (Spec.map φ ≫ hU.isoSpec.inv).appTop
@@ -122,31 +87,30 @@ section
 
 variable {S : Scheme.{u}} (d : Scheme.Cover.RelativeGluingData S.directedAffineCover)
 
-/-- The affine opens of `S`, indexed by the directed affine cover, form a basis. -/
-public theorem isBasis_coverOpen :
+/-- The affine opens of `S` form a basis. -/
+theorem isBasis_coverOpen :
     Opens.IsBasis (Set.range (fun U : S.directedAffineCover.I₀ ↦ (coverOpen U : S.Opens))) := by
   convert S.isBasis_affineOpens using 2
   exact Subtype.range_coe
 
-/-- The preimage of an affine open of the base under the structure morphism of a relative gluing
-datum is the range of the corresponding colimit inclusion. -/
-public theorem toBase_preimage_eq_opensRange (U : S.directedAffineCover.I₀) :
+/-- The preimage of an affine open of the base in a glued scheme is the image of the corresponding
+piece. -/
+theorem toBase_preimage_eq_opensRange (U : S.directedAffineCover.I₀) :
     d.toBase ⁻¹ᵁ (coverOpen U : S.Opens) = (colimit.ι d.functor U).opensRange := by
   have h2 : (S.directedAffineCover.f U).opensRange = (coverOpen U : S.Opens) :=
     Scheme.Opens.opensRange_ι _
   have h := d.toBase_preimage_eq_opensRange_ι U
   rwa [h2] at h
 
-/-- The colimit inclusion of the fibre over an affine open `U` of the base pulls the preimage of
-`U` back to the whole fibre. -/
-public theorem le_ι_preimage (U : S.directedAffineCover.I₀) :
+/-- The piece over an affine open `U` of the base maps into the preimage of `U`. -/
+theorem le_ι_preimage (U : S.directedAffineCover.I₀) :
     (⊤ : (d.functor.obj U).Opens) ≤
       colimit.ι d.functor U ⁻¹ᵁ (d.toBase ⁻¹ᵁ (coverOpen U : S.Opens)) := by
   rw [toBase_preimage_eq_opensRange, Scheme.Hom.preimage_opensRange]
 
-/-- The sections of the glued scheme over the preimage of an affine open `U` of the base are the
-global sections of the fibre over `U`. -/
-public theorem isIso_ι_appLE (U : S.directedAffineCover.I₀) :
+/-- The sections of the glued scheme over the preimage of an affine open `U` are the global sections
+of the piece over `U`. -/
+theorem isIso_ι_appLE (U : S.directedAffineCover.I₀) :
     IsIso ((colimit.ι d.functor U).appLE (d.toBase ⁻¹ᵁ (coverOpen U : S.Opens)) ⊤
       (le_ι_preimage d U)) := by
   have h1 : IsIso ((colimit.ι d.functor U).app (d.toBase ⁻¹ᵁ (coverOpen U : S.Opens))) :=
@@ -155,11 +119,10 @@ public theorem isIso_ι_appLE (U : S.directedAffineCover.I₀) :
     isIso_map_homOfLE _ le_top
   exact IsIso.comp_isIso
 
-/-- The structure morphism of a relative gluing datum, read on sections over an affine open `U`
-of the base and then restricted to the fibre over `U`, is the component of the natural
-transformation of the datum, transported along `ιTopIso`. -/
+/-- The structure morphism of a glued scheme on sections over an affine open `U` of the base,
+restricted to the piece over `U`, is the structure morphism of the piece. -/
 @[reassoc]
-public theorem toBase_app_comp_ι_appLE (U : S.directedAffineCover.I₀) :
+theorem toBase_app_comp_ι_appLE (U : S.directedAffineCover.I₀) :
     d.toBase.app (coverOpen U : S.Opens) ≫ (colimit.ι d.functor U).appLE
           (d.toBase ⁻¹ᵁ (coverOpen U : S.Opens)) ⊤ (le_ι_preimage d U)
       = ιTopIso (coverOpen U : S.Opens) ≫ (d.natTrans.app U).appTop := by
@@ -176,10 +139,10 @@ public theorem toBase_app_comp_ι_appLE (U : S.directedAffineCover.I₀) :
     _ = ιTopIso (coverOpen U : S.Opens) ≫ (d.natTrans.app U).appTop := by
           rw [appLE_top_top]
 
-/-- The identifications of the sections of the glued scheme over the preimages of the affine
-opens of the base with the global sections of the fibres are natural. -/
+/-- The isomorphisms between the sections over the preimages of affine opens and the global sections
+of the pieces are natural. -/
 @[reassoc]
-public theorem ι_appLE_naturality {U V : S.directedAffineCover.I₀} (h : U ⟶ V) :
+theorem ι_appLE_naturality {U V : S.directedAffineCover.I₀} (h : U ⟶ V) :
     d.glued.presheaf.map ((Opens.map d.toBase.base).map
           (homOfLE (leOfHom h) : (coverOpen U : S.Opens) ⟶ (coverOpen V : S.Opens))).op ≫
         (colimit.ι d.functor U).appLE (d.toBase ⁻¹ᵁ (coverOpen U : S.Opens)) ⊤
@@ -201,9 +164,8 @@ section
 variable {S : Scheme.{u}} (A : DCAG.RelativeSpec.AlgebraSheaf S)
   [DCAG.RelativeSpec.AlgebraSheaf.IsQuasicoherent A]
 
-/-- The isomorphism `Γ(relativeSpec A, relativeSpecToBase A ⁻¹ᵁ U) ≅ A(U)` for an affine open `U`
-of the base. -/
-public noncomputable def sectionsIso (U : S.directedAffineCover.I₀) :
+/-- The isomorphism `Γ(Spec_S A, π⁻¹ U) ≅ A(U)` for an affine open `U` of the base. -/
+noncomputable def sectionsIso (U : S.directedAffineCover.I₀) :
     Γ((relativeSpecGluingData A).glued,
         (relativeSpecGluingData A).toBase ⁻¹ᵁ (coverOpen U : S.Opens)) ≅
       A.right.obj.obj (op (coverOpen U : S.Opens)) :=
@@ -214,7 +176,7 @@ public noncomputable def sectionsIso (U : S.directedAffineCover.I₀) :
     Scheme.ΓSpecIso (A.right.obj.obj (op (coverOpen U : S.Opens)))
 
 /-- The isomorphisms `sectionsIso` are natural in the affine open. -/
-public theorem sectionsIso_naturality {U V : S.directedAffineCover.I₀} (h : U ⟶ V) :
+theorem sectionsIso_naturality {U V : S.directedAffineCover.I₀} (h : U ⟶ V) :
     ((TopCat.Presheaf.pushforward CommRingCat (relativeSpecGluingData A).toBase.base).obj
         (relativeSpecGluingData A).glued.presheaf).map
           (homOfLE (leOfHom h) : (coverOpen U : S.Opens) ⟶ (coverOpen V : S.Opens)).op ≫
@@ -229,9 +191,8 @@ public theorem sectionsIso_naturality {U V : S.directedAffineCover.I₀} (h : U 
       (Scheme.ΓSpecIso (A.right.obj.obj (op (coverOpen U : S.Opens)))).hom)
     (Eq.trans (whisker_eq _ hmap) (Category.assoc _ _ _).symm)
 
-/-- Over an affine open `U` of the base, `sectionsIso` carries the structure morphism of the
-relative spectrum to the structure morphism of the algebra. -/
-public theorem structureMap_comp_sectionsIso (U : S.directedAffineCover.I₀) :
+/-- The isomorphism `sectionsIso` is one of `Γ(S, U)`-algebras. -/
+theorem structureMap_comp_sectionsIso (U : S.directedAffineCover.I₀) :
     (relativeSpecGluingData A).toBase.app (coverOpen U : S.Opens) ≫ (sectionsIso A U).hom
       = A.hom.hom.app (op (coverOpen U : S.Opens)) :=
   Eq.trans
@@ -241,38 +202,36 @@ public theorem structureMap_comp_sectionsIso (U : S.directedAffineCover.I₀) :
       (A.hom.hom.app (op (coverOpen U : S.Opens))))
 
 /-- The pushforward to the base of the structure sheaf of the relative spectrum. -/
-public noncomputable abbrev relativeSpecPushforward : TopCat.Sheaf CommRingCat.{u} S :=
+noncomputable abbrev relativeSpecPushforward : TopCat.Sheaf CommRingCat.{u} S :=
   (TopCat.Sheaf.pushforward CommRingCat (relativeSpecGluingData A).toBase.base).obj
     (relativeSpecGluingData A).glued.sheaf
 
-/-- The morphism of presheaves of rings from the pushed-forward structure sheaf of the relative
-spectrum to the algebra, extending the isomorphisms `sectionsIso` from the basis of affine
-opens. -/
-public noncomputable def pushforwardSheafHom :
+/-- The homomorphism `π_* 𝒪 ⟶ A` which is `sectionsIso` over the affine opens. -/
+noncomputable def pushforwardSheafHom :
     (relativeSpecPushforward A).obj ⟶ A.right.obj :=
   TopCat.Sheaf.restrictHomEquivHom (relativeSpecPushforward A).obj A.right isBasis_coverOpen
     { app := fun U ↦ (sectionsIso A U.unop).hom
       naturality := fun _ _ φ ↦ sectionsIso_naturality A (homOfLE (leOfHom φ.unop.hom)) }
 
 /-- Over an affine open of the base, `pushforwardSheafHom` is `sectionsIso`. -/
-public theorem pushforwardSheafHom_app (U : S.directedAffineCover.I₀) :
+theorem pushforwardSheafHom_app (U : S.directedAffineCover.I₀) :
     (pushforwardSheafHom A).app (op (coverOpen U : S.Opens)) = (sectionsIso A U).hom :=
   TopCat.Sheaf.extend_hom_app _ _ _ _ U
 
-/-- The isomorphism of sheaves of rings `(relativeSpecToBase A)_* 𝒪 ≅ A`. -/
-public noncomputable def pushforwardSheafIso : relativeSpecPushforward A ≅ A.right :=
+/-- The isomorphism of sheaves of rings `π_* 𝒪 ≅ A`. -/
+noncomputable def pushforwardSheafIso : relativeSpecPushforward A ≅ A.right :=
   haveI : IsIso (⟨pushforwardSheafHom A⟩ : relativeSpecPushforward A ⟶ A.right) :=
     TopCat.Sheaf.isIso_iff_isIso_basis isBasis_coverOpen
       fun U ↦ CategoryTheory.isIso_of_eq_iso_hom (sectionsIso A U) (pushforwardSheafHom_app A U)
   asIso (⟨pushforwardSheafHom A⟩ : relativeSpecPushforward A ⟶ A.right)
 
 /-- Over an affine open of the base, `pushforwardSheafIso` is `sectionsIso`. -/
-public theorem pushforwardSheafIso_hom_app (U : S.directedAffineCover.I₀) :
+theorem pushforwardSheafIso_hom_app (U : S.directedAffineCover.I₀) :
     (pushforwardSheafIso A).hom.hom.app (op (coverOpen U : S.Opens)) = (sectionsIso A U).hom :=
   pushforwardSheafHom_app A U
 
-/-- The isomorphism `pushforwardSheafIso` is compatible with the structure morphisms. -/
-public theorem structureMap_comp_pushforwardSheafIso :
+/-- The isomorphism `π_* 𝒪 ≅ A` is compatible with the structure morphisms from `𝒪_S`. -/
+theorem structureMap_comp_pushforwardSheafIso :
     (pushforwardAlgebra (relativeSpecGluingData A).toBase).hom ≫ (pushforwardSheafIso A).hom
       = A.hom := by
   apply CategoryTheory.Sheaf.hom_ext
@@ -282,31 +241,28 @@ public theorem structureMap_comp_pushforwardSheafIso :
       (pushforwardSheafIso_hom_app A U))
     (structureMap_comp_sectionsIso A U)
 
-/-- **Stacks Project, Tag 01LX(3).** The isomorphism of sheaves of `𝒪_S`-algebras
-`(relativeSpecToBase A)_* 𝒪 ≅ A`. Its inverse is the universal map
-`A ⟶ (relativeSpecToBase A)_* 𝒪` of the relative spectrum, so this says that the universal map
-is an isomorphism; it is also the essential surjectivity of the pushforward functor. -/
+/-- [Stacks, Tag 01LX (3)] The isomorphism of `𝒪_S`-algebras `π_* 𝒪 ≅ A`. -/
 @[stacks 01LX "universal_map_iso", sga "3 I 4.2" "A ≅ π_*O_Spec(A)"]
-public noncomputable def pushforwardAlgebraIso : pushforwardAlgebra (relativeSpecToBase A) ≅ A :=
+noncomputable def pushforwardAlgebraIso : pushforwardAlgebra (relativeSpecToBase A) ≅ A :=
   Under.isoMk (pushforwardSheafIso A) (structureMap_comp_pushforwardSheafIso A)
 
 end
 
 /-! ### The anti-equivalence -/
 
-/-- The functor `X ↦ f_* 𝒪_X` from the schemes affine over `S` to the quasi-coherent
-`𝒪_S`-algebras is essentially surjective: the preimage of `A` is the relative spectrum of `A`. -/
-public instance essSurj_affineQuasicoherentPushforwardFunctor (S : Scheme.{u}) :
+/-- Every quasi-coherent `𝒪_S`-algebra is isomorphic to `f_* 𝒪_X` for a scheme `X` affine over `S`.
+-/
+instance essSurj_affineQuasicoherentPushforwardFunctor (S : Scheme.{u}) :
     (affineQuasicoherentPushforwardFunctor S).EssSurj where
   mem_essImage A :=
     letI := A.property
     ⟨op (relativeSpecAffineOver A.obj),
       ⟨(IsQuasicoherentAlgebra S).ι.preimageIso (pushforwardAlgebraIso A.obj)⟩⟩
 
-/-- The anti-equivalence between the schemes affine over `S` and the quasi-coherent
-`𝒪_S`-algebras. -/
+/-- The anti-equivalence between the schemes affine over `S` and the quasi-coherent `𝒪_S`-algebras.
+-/
 @[sga "3 I 4.2"]
-public noncomputable def affineQuasicoherentEquivalence (S : Scheme.{u}) :
+noncomputable def affineQuasicoherentEquivalence (S : Scheme.{u}) :
     (AffineOver S)ᵒᵖ ≌ QuasicoherentAlgebra S :=
   equivalenceOfEssSurj S
 

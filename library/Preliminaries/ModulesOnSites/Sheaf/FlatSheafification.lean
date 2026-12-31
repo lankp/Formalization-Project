@@ -2,37 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FlatSheafification.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
+public import Mathlib.RingTheory.Flat.Basic
 public import Preliminaries.ModulesOnSites.Colimits
 public import Preliminaries.ModulesOnSites.Flat
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
-public import Mathlib.CategoryTheory.Adjunction.Additive
-public import Preliminaries.ModulesOnSites.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
-public import Mathlib.RingTheory.Flat.Basic
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Flatness of the sheafification of a presheaf of modules
+# Sheafifications of flat presheaves of modules
 
-Let `O` be a presheaf of commutative rings on a site, `O♯` an associated sheaf of rings
-presented by a locally bijective morphism `a : O ⟶ O♯`, and `F` a presheaf of `O`-modules. Two
-flatness criteria for the associated sheaf `F♯` are proved: it is flat when `F` is a flat
-presheaf of modules, and already when every object of the site has a covering whose members `U`
-have `F(U)` flat over `O(U)`.
+Let `O` be a presheaf of commutative rings on a site and `F` a presheaf of `O`-modules.
 
 ## Main results
 
-* `DCAG.SheafOfModules.FlatSheafification.isFlat_sheafification`: the sheafification of a
-  flat presheaf of modules is a flat sheaf of modules.
-* `DCAG.SheafOfModules.FlatSheafification.isFlat_sheafification_of_locally_objectwise_flat`:
-  the sheafification of a locally objectwise flat presheaf of modules is a flat sheaf of
-  modules.
+* `DCAG.SheafOfModules.FlatSheafification.isFlat_sheafification`: if `F` is flat, then its
+  sheafification is flat.
+* `DCAG.SheafOfModules.FlatSheafification.isFlat_sheafification_of_locally_objectwise_flat`: the
+  sheafification of `F` is flat if every object has a covering such that the sections of `F` over
+  its members are flat.
 
 ## References
 
@@ -55,36 +47,10 @@ open AlgebraicGeometry.SheafOfModules.PresheafOfModules (tensorObj tensorMap ten
 
 attribute [local implicit_reducible] tensorObj tensorMap CategoryTheory.sheafCompose
 
-private instance locallyInjective_identity_ringCat
-    {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-    (P : Cᵒᵖ ⥤ RingCat.{w}) :
-    Presheaf.IsLocallyInjective J (𝟙 P) where
-  equalizerSieve_mem {U} x y h := by
-    have hxy : x = y := by
-      change x = y at h
-      exact h
-    apply J.superset_covering (S := ⊤)
-    · intro V f hf
-      rw [Presheaf.equalizerSieve_apply]
-      exact congrArg (P.map f.op) hxy
-    · exact J.top_mem _
-
-private instance locallySurjective_identity_ringCat
-    {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-    (P : Cᵒᵖ ⥤ RingCat.{w}) :
-    Presheaf.IsLocallySurjective J (𝟙 P) where
-  imageSieve_mem {U} y := by
-    apply J.superset_covering (S := ⊤)
-    · intro V f hf
-      rw [Presheaf.imageSieve_apply]
-      exact ⟨P.map f.op y, rfl⟩
-    · exact J.top_mem _
-
 /-- Tensoring on the right with `F` agrees with tensoring on the left with `F`: the symmetry
 of the objectwise tensor product, sheafified. -/
 private noncomputable def sheafTensorFlipIso
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-    [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
     [HasWeakSheafify J AddCommGrpCat.{z}]
     (O : Sheaf J CommRingCat.{w})
@@ -142,7 +108,6 @@ private lemma locallyInjective_tensorMap_of_locallyFlat
 /-- Tensoring on the right with `F` preserves zero morphisms. -/
 public lemma sheafTensorRight_preservesZeroMorphisms
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-    [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
     [HasWeakSheafify J AddCommGrpCat.{z}]
     (O : Sheaf J CommRingCat.{w})
@@ -154,7 +119,6 @@ public lemma sheafTensorRight_preservesZeroMorphisms
 /-- Tensoring on the right with `F` preserves finite colimits. -/
 public lemma sheafTensorRight_preservesFiniteColimits
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-    [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
     [HasWeakSheafify J AddCommGrpCat.{z}]
     (O : Sheaf J CommRingCat.{w})
@@ -169,11 +133,10 @@ public lemma sheafTensorRight_preservesFiniteColimits
     PreservesColimitsOfSize.preservesFiniteColimits _
   exact preservesFiniteColimits_of_natIso (sheafTensorFlipIso J O F).symm
 
-/-- The right-tensor map `((sheafTensor O).flip.obj F).map φ`, written with the fixed argument
-given as a morphism `ψ` equal to `𝟙 F`. -/
+/-- The tensor product of a morphism `φ` with `F` is its tensor product with any `ψ` equal to the
+identity of `F`. -/
 private lemma sheafTensor_map_eq_of_eq_id
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-    [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
     [HasWeakSheafify J AddCommGrpCat.{z}]
     (Osharp : Sheaf J CommRingCat.{w})
@@ -254,6 +217,45 @@ private lemma productMap_mono_of_sheafificationIso
     exact mono_comp (((S.prod S) ⋙ T).map p) _
   exact (mono_comp_iff_of_isIso _ _).1 this
 
+/-- A morphism of presheaves of rings that underlie presheaves of commutative rings, as a morphism
+of the latter. -/
+private def commRingHom {C : Type u} [Category.{v} C] {O O' : Cᵒᵖ ⥤ CommRingCat.{w}}
+    (a : O ⋙ forget₂ CommRingCat.{w} RingCat.{w} ⟶ O' ⋙ forget₂ CommRingCat.{w} RingCat.{w}) :
+    O ⟶ O' where
+  app U := CommRingCat.ofHom (a.app U).hom
+  naturality _ _ f := (forget₂ CommRingCat.{w} RingCat.{w}).map_injective (a.naturality f)
+
+/-- If tensoring on the right with `F₀` sends objectwise injective maps to locally injective ones,
+then the sheafification of the tensor product of a monomorphism of sheaves of modules with `F₀` is a
+monomorphism. -/
+private lemma sheafification_map_tensorHom_mono
+    {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
+    [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
+    [HasWeakSheafify J AddCommGrpCat.{z}]
+    {O : Cᵒᵖ ⥤ CommRingCat.{w}} {Osharp : Sheaf J CommRingCat.{w}}
+    (a : O ⋙ forget₂ CommRingCat.{w} RingCat.{w} ⟶
+      (DCAG.SheafOfModules.Tensor.ringSheaf Osharp).obj)
+    [Presheaf.IsLocallyInjective J a] [Presheaf.IsLocallySurjective J a]
+    {F₀ : PresheafOfModules.{z} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})}
+    (hloc : ∀ {G₀ H₀ : PresheafOfModules.{z} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})}
+      (ψ : G₀ ⟶ H₀), (∀ U : Cᵒᵖ, Function.Injective (ψ.app U).hom) →
+        Presheaf.IsLocallyInjective J
+          ((PresheafOfModules.toPresheaf (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})).map
+            ((tensorRight F₀).map ψ)))
+    {G H : SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf Osharp)}
+    (φ : G ⟶ H) [Mono φ] :
+    Mono ((PresheafOfModules.sheafification (R := DCAG.SheafOfModules.Tensor.ringSheaf Osharp)
+      a).map (_root_.PresheafOfModules.tensorHom.{v, u, w, z, z}
+        ((PresheafOfModules.restrictScalars a).map φ.val) (𝟙 F₀))) := by
+  refine moduleSheafification_map_mono_of_locallyInjective J a _ (hloc _ fun U ↦ ?_)
+  have : PreservesFiniteLimits (SheafOfModules.forget.{z}
+      (DCAG.SheafOfModules.Tensor.ringSheaf Osharp)) :=
+    SheafOfModules.Finite.forgetPreservesFiniteLimits _
+  have : Mono ((SheafOfModules.forget.{z}
+      (DCAG.SheafOfModules.Tensor.ringSheaf Osharp)).map φ) := Functor.map_mono _ φ
+  exact PresheafOfModules.injective_of_mono ((SheafOfModules.forget
+    (DCAG.SheafOfModules.Tensor.ringSheaf Osharp)).map φ) U
+
 /-- Tensoring on the right with the sheafification of `F₀` preserves monomorphisms, provided
 tensoring on the right with `F₀` sends objectwise injective maps to locally injective ones. -/
 private lemma sheafTensor_flip_map_mono
@@ -276,76 +278,34 @@ private lemma sheafTensor_flip_map_mono
     Mono (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} Osharp).flip.obj
       ((PresheafOfModules.sheafification
         (R := DCAG.SheafOfModules.Tensor.ringSheaf Osharp) a).obj F₀)).map φ) := by
-  let ac : O ⟶ Osharp.obj := {
-    app := fun U => CommRingCat.ofHom (a.app U).hom
-    naturality := by
-      intro U V f
-      apply (forget₂ CommRingCat.{w} RingCat.{w}).map_injective
-      change (O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).map f ≫ a.app V =
-        a.app U ≫ (DCAG.SheafOfModules.Tensor.ringSheaf Osharp).obj.map f
-      exact a.naturality f
-  }
+  let ac : O ⟶ Osharp.obj := commRingHom a
   let ρ := CategoryTheory.Sheaf.toRingCatMap J ac
-  have hρ : ρ = a := by
-    dsimp [ρ, CategoryTheory.Sheaf.toRingCatMap, DCAG.SheafOfModules.Tensor.ringSheaf]
-    ext U
-    rfl
   have : Presheaf.IsLocallyInjective J ρ := (inferInstance : Presheaf.IsLocallyInjective J a)
   have : Presheaf.IsLocallySurjective J ρ :=
     (inferInstance : Presheaf.IsLocallySurjective J a)
   let S := _root_.PresheafOfModules.moduleSheafification.{v, u, w, z} J ac
-  let G₀ := (PresheafOfModules.restrictScalars ρ).obj G.val
-  let H₀ := (PresheafOfModules.restrictScalars ρ).obj H.val
-  let φ₀ : G₀ ⟶ H₀ := (PresheafOfModules.restrictScalars ρ).map φ.val
-  let T := (Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} Osharp))
-  let τ := _root_.PresheafOfModules.tensorHom.{v, u, w, z, z} φ₀ (𝟙 F₀)
-  have hτ : Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})).map τ) := by
-    change Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})).map
-        ((tensorRight F₀).map φ₀))
-    let : PreservesFiniteLimits (SheafOfModules.forget.{z}
-        (DCAG.SheafOfModules.Tensor.ringSheaf Osharp)) :=
-      SheafOfModules.Finite.forgetPreservesFiniteLimits _
-    have hmono : Mono ((SheafOfModules.forget.{z}
-        (DCAG.SheafOfModules.Tensor.ringSheaf Osharp)).map φ) := Functor.map_mono _ φ
-    exact hloc φ₀ (by
-      intro U
-      change Function.Injective (((SheafOfModules.forget
-        (DCAG.SheafOfModules.Tensor.ringSheaf Osharp)).map φ).app U).hom
-      exact PresheafOfModules.injective_of_mono _ U)
-  have hτmono : Mono ((PresheafOfModules.sheafification.{z, v, w, u} ρ).map τ) :=
-    moduleSheafification_map_mono_of_locallyInjective J ρ τ hτ
-  let α := _root_.PresheafOfModules.sheafificationTensorIso.{v, u, w, z, z} J ac
-  have hτmonoS : Mono (S.map τ) := by
-    simpa only [S] using hτmono
+  let φ₀ := (PresheafOfModules.restrictScalars ρ).map φ.val
   let adj := PresheafOfModules.sheafificationAdjunction.{z, v, w, u}
     (R₀ := O ⋙ forget₂ CommRingCat.{w} RingCat.{w})
     (R := CategoryTheory.Sheaf.toRingCat J Osharp) (α := ρ)
-  have : IsIso adj.counit := by infer_instance
   have hG : IsIso (adj.counit.app G) := NatIso.isIso_app_of_isIso adj.counit G
   have hH : IsIso (adj.counit.app H) := NatIso.isIso_app_of_isIso adj.counit H
-  let eG : S.obj G₀ ≅ G := @asIso _ _ _ _ _ hG
-  let eH : S.obj H₀ ≅ H := @asIso _ _ _ _ _ hH
-  have hmap : S.map φ₀ ≫ eH.hom = eG.hom ≫ φ := adj.counit.naturality φ
-  let p₀ : (G₀, F₀) ⟶ (H₀, F₀) := (φ₀, 𝟙 F₀)
-  have hQ : Mono
-      (((Functor.uncurry.obj (PresheafOfModules.tensorBifunctor.{v, u, w, z, z} O)) ⋙ S).map
-        p₀) :=
+  have hQ : Mono (((Functor.uncurry.obj (PresheafOfModules.tensorBifunctor.{v, u, w, z, z} O)) ⋙
+      S).map ((φ₀, 𝟙 F₀) : (_, F₀) ⟶ (_, F₀))) :=
     (congrArg (fun morphism ↦ Mono (S.map morphism))
-      (_root_.PresheafOfModules.tensorBifunctor_uncurry_map (O := O) φ₀ (𝟙 F₀))).mpr hτmonoS
-  change Mono (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} Osharp).flip.obj
-    (S.obj F₀)).map φ)
+      (_root_.PresheafOfModules.tensorBifunctor_uncurry_map (O := O) φ₀ (𝟙 F₀))).mpr
+        (sheafification_map_tensorHom_mono J a hloc φ)
   have tensorMono := productMap_mono_of_sheafificationIso S
-    ((Functor.uncurry.obj (PresheafOfModules.tensorBifunctor.{v, u, w, z, z} O))) T α
-    φ₀ φ eG eH hmap (by simpa only [p₀] using hQ)
+    (Functor.uncurry.obj (PresheafOfModules.tensorBifunctor.{v, u, w, z, z} O))
+    (Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} Osharp))
+    (_root_.PresheafOfModules.sheafificationTensorIso.{v, u, w, z, z} J ac)
+    φ₀ φ (@asIso _ _ _ _ _ hG) (@asIso _ _ _ _ _ hH) (adj.counit.naturality φ) hQ
   exact (congrArg Mono
     (sheafTensor_map_eq_of_eq_id J Osharp (S.obj F₀) (𝟙 _) rfl φ)).mp tensorMono
 
-/-- A sheaf of modules is flat as soon as tensoring with it preserves monomorphisms. -/
+/-- A sheaf of modules is flat if the tensor product with it preserves monomorphisms. -/
 private lemma isFlat_of_sheafTensor_flip_map_mono
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-    [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
     [HasWeakSheafify J AddCommGrpCat.{z}]
     (Osharp : Sheaf J CommRingCat.{w})

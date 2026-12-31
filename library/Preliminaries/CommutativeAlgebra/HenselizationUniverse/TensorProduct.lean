@@ -2,59 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/HenselizationUniverse/TensorProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.HenselizationUniverse.Basic
-public import Preliminaries.Tags.StacksAttribute
-import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
 
 /-!
-# The henselization after a ring map, at full source universe strength
-
-Let `R → S` be a ring map and let `q ⊆ S` be a prime lying over `p ⊆ R`. Let `R_p → R^h` and
-`S_q → S^h` be the henselizations. The local ring map `R^h → S^h` of Lemma 04GS identifies `S^h`
-with the henselization of `R^h ⊗_R S` at the unique prime lying over the maximal ideal of `R^h`
-and over `q`.
-
-**This is the source-strength statement of tag 08HU**: the six rings `R`, `R_p`, `R^h`, `S`,
-`S_q`, `S^h` carry six independent universes, as the source's own statement does. The existing
-provider of the tag,
-`IsLocalRing.IsHenselization.exists_unique_prime_isHenselization_tensorProduct` in
-`StacksFrontier/RingTheory/Henselian/Henselization/TensorProduct.lean`, is weaker: it pins all six
-rings to a single `Type u` in its `variable` block. The tag is therefore registered **here**, on
-`DCAG.henselization_tensorProduct_at_unique_prime`; the weaker declaration's
-`@[stacks 08HU]` is dropped, so that one tag keeps one provider. That removal lands in the
-module named above, which this cluster does not own.
+# The henselization after a ring map
 
 ## Main results
 
-* `DCAG.exists_isHenselization_localization_tensorProduct`: the shared engine — for any
-  local `R`-algebra map `f : R^h → S^h` between henselizations with prescribed residue fields
-  `Lr` and `Ls`, the prime `Q = g⁻¹(𝔪_{S^h})` of `R^h ⊗_R S` lies over `𝔪_{R^h}` and over `q`,
-  and `S^h` is a henselization of `(R^h ⊗_R S)_Q` with residue field `Ls`. A separable algebraic
-  closure of `κ(q)` remains one of `κ(Q)`, which is what tag 08HV needs.
+* `DCAG.exists_isHenselization_localization_tensorProduct`: let `q ⊆ S` lie over `p ⊆ R`. Then `S^h`
+  is the henselization of a localization of `R^h ⊗_R S` at a prime over `q` and over the maximal
+  ideal of `R^h`.
 
-## Implementation notes
+## Tags
 
-The whole argument is the single-universe one; the only step that pins universes is the
-ind-étale bookkeeping, and it is carried out here in the universe-independent predicate
-`DCAG.IndEtale` of `library/Preliminaries/CommutativeAlgebra/Etale/IndEtaleUniverse.lean`:
-
-* `R^h` is ind-étale over `R` because `R_p` is (`indEtale_atPrime`) and `R^h` is ind-étale over
-  `R_p` (the `ind_etale` field of `IsHenselization`), by `indEtale_comp`;
-* `R^h ⊗_R S` is ind-étale over `S` by cobase change, `indEtale_tensorProduct`;
-* `(R^h ⊗_R S)_Q` is ind-étale over `S` by `indEtale_comp` again;
-* `S^h` is ind-étale over `(R^h ⊗_R S)_Q` by cancellation, `indEtale_of_comp`, since `S^h` is
-  ind-étale over `S`.
-
-The universal property of the henselization is taken from
-`DCAG.existsUnique_henselization_map`, the independent-universe form of Lemma 04GS.
-The prime-theoretic lemmas (`DCAG.tensorProduct_prime_eq_of_residue`,
-`DCAG.surjectiveOnStalks_residue_of_localization`,
-`DCAG.isLocalHom_of_localizations`) are universe-polymorphic already, and are imported
-from `StacksFrontier/RingTheory/Henselian/Henselization/TensorProduct.lean`.
+henselization, tensor product, ind-étale, universe
 
 ## References
 
@@ -79,7 +45,6 @@ namespace DCAG
 
 /-- A ring map into a local ring extends to a local map out of the localization at the
 contraction of the maximal ideal. -/
-@[ega "IV 18.6.7" "partial"]
 private theorem exists_algebra_atPrime
     {A B : Type*} [CommRing A] [CommRing B] [IsLocalRing B]
     (g : A →+* B) (Q : Ideal A) [Q.IsPrime] (hQ : Q = (maximalIdeal B).comap g)
@@ -88,8 +53,8 @@ private theorem exists_algebra_atPrime
     ∃ alg : Algebra Aq B,
       letI := alg
       IsLocalHom (algebraMap Aq B) ∧ (algebraMap Aq B).comp (algebraMap A Aq) = g := by
-  have hu : ∀ y : Q.primeCompl, IsUnit (g y) := fun y =>
-    notMem_maximalIdeal.mp fun hy => y.2 (hQ ▸ hy)
+  have hu : ∀ y : Q.primeCompl, IsUnit (g y) := fun y ↦
+    notMem_maximalIdeal.mp fun hy ↦ y.2 (hQ ▸ hy)
   refine ⟨(IsLocalization.lift hu).toAlgebra, ?_, IsLocalization.lift_comp hu⟩
   apply ((local_hom_TFAE (IsLocalization.lift hu)).out 1 4).mpr
   rw [← IsLocalization.AtPrime.map_eq_maximalIdeal Q Aq, Ideal.map_le_iff_le_comap,
@@ -106,7 +71,7 @@ private theorem exists_prime_tensorProduct
     (q : Ideal S) [q.IsPrime] [IsLocalization.AtPrime B q]
     (f : A →ₐ[R] C) (hf : IsLocalHom f) :
     let g : A ⊗[R] S →ₐ[R] C :=
-      Algebra.TensorProduct.lift f (IsScalarTower.toAlgHom R S C) fun _ _ => .all _ _
+      Algebra.TensorProduct.lift f (IsScalarTower.toAlgHom R S C) fun _ _ ↦ .all _ _
     ∃ (Q : Ideal (A ⊗[R] S)) (_ : Q.IsPrime),
       Q.comap (Algebra.TensorProduct.includeLeftRingHom (R := R) (A := A) (B := S)) =
         maximalIdeal A ∧
@@ -157,10 +122,9 @@ private theorem exists_algebra_localization_tower
 
 /-! ### The ind-étale localization of the tensor product -/
 
-/-- The ind-étale core of Stacks 08HU, at independent universes. Given a local `R`-algebra map
-`f : A → C` with `A` ind-étale over `R` and `C` ind-étale over `S`, the prime
-`Q = g⁻¹(𝔪_C)` of `A ⊗[R] S` lies over `𝔪_A` and over `q`, and `C` is ind-étale over
-`(A ⊗[R] S)_Q`, which is in turn a local `S_q`-algebra in a tower `S_q → (A ⊗[R] S)_Q → C`. -/
+/-- Let `A` be ind-étale over `R`, `C` ind-étale over `S`, and `A → C` a local map of `R`-algebras.
+Let `Q` be the inverse image of `𝔪_C` in `A ⊗[R] S`. Then `Q` lies over `𝔪_A` and over `q`, and `C`
+is ind-étale over `(A ⊗[R] S)_Q`. -/
 private theorem exists_indEtale_localization_tensorProduct
     {R A S B C : Type*} [CommRing R] [CommRing A] [CommRing S] [CommRing B] [CommRing C]
     [IsLocalRing A] [IsLocalRing B] [IsLocalRing C] [Algebra R A] [Algebra R S] [Algebra R C]
@@ -169,8 +133,8 @@ private theorem exists_indEtale_localization_tensorProduct
     (q : Ideal S) [q.IsPrime] [IsLocalization.AtPrime B q]
     (hA : IndEtale R A) (hC : IndEtale S C)
     (f : A →ₐ[R] C) (hf : IsLocalHom f) :
-    let g : A ⊗[R] S →ₐ[R] C :=
-      Algebra.TensorProduct.lift f (IsScalarTower.toAlgHom R S C) fun _ _ => .all _ _
+    (let g : A ⊗[R] S →ₐ[R] C :=
+      Algebra.TensorProduct.lift f (IsScalarTower.toAlgHom R S C) fun _ _ ↦ .all _ _
     ∃ (Q : Ideal (A ⊗[R] S)) (_ : Q.IsPrime),
       Q.comap (Algebra.TensorProduct.includeLeftRingHom (R := R) (A := A) (B := S)) =
         maximalIdeal A ∧
@@ -185,7 +149,7 @@ private theorem exists_indEtale_localization_tensorProduct
           ∃ algB : Algebra B (Localization.AtPrime Q),
             letI := algB
             IsLocalHom (algebraMap B (Localization.AtPrime Q)) ∧
-              IsScalarTower B (Localization.AtPrime Q) C := by
+              IsScalarTower B (Localization.AtPrime Q) C) := by
   intro g
   obtain ⟨Q, hQ, hl, hr, hQg, alg, hc, hcomp⟩ := exists_prime_tensorProduct (B := B) q f hf
   let U := Localization.AtPrime Q
@@ -193,7 +157,7 @@ private theorem exists_indEtale_localization_tensorProduct
   let : Algebra S (A ⊗[R] S) := Algebra.TensorProduct.rightAlgebra
   let : IsScalarTower S (A ⊗[R] S) U := inferInstance
   have hSUC : IsScalarTower S U C := by
-    refine IsScalarTower.of_algebraMap_eq' (RingHom.ext fun s => ?_)
+    refine IsScalarTower.of_algebraMap_eq' (RingHom.ext fun s ↦ ?_)
     change algebraMap S C s = algebraMap U C (algebraMap (A ⊗[R] S) U (algebraMap S (A ⊗[R] S) s))
     rw [← RingHom.comp_apply, hcomp]
     change algebraMap S C s = g ((1 : A) ⊗ₜ[R] s)
@@ -205,12 +169,12 @@ private theorem exists_indEtale_localization_tensorProduct
   let := hSBU
   have hBUC : IsScalarTower B U C := by
     refine IsScalarTower.of_algebraMap_eq' (IsLocalization.ringHom_ext q.primeCompl
-      (RingHom.ext fun s => ?_))
+      (RingHom.ext fun s ↦ ?_))
     simp only [RingHom.comp_apply, ← IsScalarTower.algebraMap_apply S B C,
       ← IsScalarTower.algebraMap_apply S B U, ← IsScalarTower.algebraMap_apply S U C]
   have hT : IndEtale S (A ⊗[R] S) :=
     indEtale_of_equiv (RingEquiv.refl S) (Algebra.TensorProduct.comm R S A).toRingEquiv
-      (fun _ => rfl) (indEtale_tensorProduct S hA)
+      (fun _ ↦ rfl) (indEtale_tensorProduct S hA)
   have hU : IndEtale S U := indEtale_comp hT (indEtale_atPrime Q)
   exact ⟨Q, hQ, hl, hr, hQg, alg, hc, hcomp, indEtale_of_comp hU hC, algB, hBU, hBUC⟩
 
@@ -225,12 +189,10 @@ private theorem indEtale_isHenselization_atPrime
     [IsHenselization Ap L Ah] : IndEtale A Ah :=
   indEtale_comp (indEtale_atPrime (B := Ap) p) (indEtale_of_isHenselization (R := Ap) L (Rh := Ah))
 
-/-- **The henselization at the prime induced by a local map**, at independent universes. Let `Rh`
-and `Sh` be henselizations of `R_p` and `S_q` with residue fields `Lr` and `Ls`, and let
-`f : Rh → Sh` be a local `R`-algebra map. Let `g : Rh ⊗[R] S → Sh` be induced by `f` and
-`S → Sh`, and let `Q = g⁻¹(𝔪_Sh)`. Then `Q` lies over `𝔪_Rh` and over `q`, and `Sh` is a
-henselization of `(Rh ⊗[R] S)_Q` with residue field `Ls`, compatibly with `g`; a separable
-algebraic closure of `κ(q)` stays one. -/
+/-- Let `Rh` and `Sh` be henselizations of `R_p` and `S_q` with residue fields `Lr` and `Ls`, and
+`Rh → Sh` a local map of `R`-algebras. Let `Q` be the inverse image of `𝔪_Sh` in `Rh ⊗[R] S`. Then
+`Q` lies over `𝔪_Rh` and over `q`, and `Sh` is a henselization of `(Rh ⊗[R] S)_Q` with residue field
+`Ls`. A separable closure of `κ(q)` is one of `κ(Q)`. -/
 theorem exists_isHenselization_localization_tensorProduct
     {R : Type uR} {Rp : Type uRp} {Rh : Type uRh}
     {S : Type uS} {Sq : Type uSq} {Sh : Type uSh}
@@ -245,7 +207,7 @@ theorem exists_isHenselization_localization_tensorProduct
     {Ls : Type uLs} [Field Ls] [Algebra (ResidueField Sq) Ls] [IsHenselization Sq Ls Sh]
     (f : Rh →ₐ[R] Sh) (hf : IsLocalHom f) :
     let g : Rh ⊗[R] S →ₐ[R] Sh :=
-      Algebra.TensorProduct.lift f (IsScalarTower.toAlgHom R S Sh) fun _ _ => .all _ _
+      Algebra.TensorProduct.lift f (IsScalarTower.toAlgHom R S Sh) fun _ _ ↦ .all _ _
     ∃ (Q : Ideal (Rh ⊗[R] S)) (_ : Q.IsPrime),
       Q.comap (Algebra.TensorProduct.includeLeftRingHom (R := R) (A := Rh) (B := S)) =
         maximalIdeal Rh ∧
@@ -274,5 +236,3 @@ theorem exists_isHenselization_localization_tensorProduct
   exact ⟨Q, hQ, hl, hr, hQg, alg, hc, algRes, hh, hs, hcomp⟩
 
 end DCAG
-
-end

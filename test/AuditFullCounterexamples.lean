@@ -129,7 +129,18 @@ needs the full AxiomMath build.
 #print axioms DerivedCategoryB.finiteSums_shiftClosure_single
 -- (`Scheme/DerivedCategoriesOfVarieties/ClosedPointTransformations.lean`)
 #print axioms AlgebraicGeometry.exists_natTrans_shift_one_pointObject
-#print axioms AlgebraicGeometry.exists_natTrans_shift_one_notMem
+#print axioms AlgebraicGeometry.isIso_of_ne_zero_pointObject
+#print axioms AlgebraicGeometry.finiteDimensional_hom_pointObject
+-- (`library/TopicsForDerivedCategoriesInGeometry/Perfectness/Points/InvertibleTensor.lean`)
+#print axioms DCAG.AlgebraicSpace.exists_iso_shift_structureObj_of_isInvertible
+#print axioms DCAG.AlgebraicSpace.exists_tensorObj_push_structureObj_iso_shift
+-- (`library/TopicsForDerivedCategoriesInGeometry/Duality/SelfExtensionOfPoints.lean`)
+#print axioms DCAG.Duality.isLE_upperShriek_fieldSpace
+#print axioms DCAG.Duality.finrank_hom_pointObject_shift_one
+#print axioms DCAG.Duality.nontrivial_hom_pointObject_shift_one
+#print axioms DCAG.Duality.exists_comp_eq_of_ne_zero
+#print axioms DCAG.Duality.exists_natTrans_shift_one_app_eq
+#print axioms DCAG.Duality.exists_natTrans_shift_one_notMem
 -- (`Scheme/DerivedCategoriesOfVarieties/PointTransformation.lean`)
 #print axioms AlgebraicGeometry.nonempty_iso_biprod_truncations
 #print axioms AlgebraicGeometry.finiteSums_indecomposableCoherent

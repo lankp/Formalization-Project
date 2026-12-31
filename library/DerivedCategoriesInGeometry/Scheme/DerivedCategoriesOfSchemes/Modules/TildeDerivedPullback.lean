@@ -5,20 +5,26 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePullbackComparison
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.QuasiCompactInduction
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.RestrictToSmaller
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
+public import Preliminaries.CohomologyOfSheaves.KFlat.TildeStalkKFlat
+public import SchemeTheory.Schemes.QuasiCoherent.AffineTildeComplexes
+public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.TildeDerivedTensor
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentStandardModel
 
 /-!
 # The derived pullback between affine schemes
 
 Let `φ : A ⟶ B` be a homomorphism of commutative rings.  For `X` in `D(A)` the derived pullback of
 `X~` along `Spec φ` is `(B ⊗ᴸ_A X)~`, naturally in `X` (AxiomMath,
-`AlgebraicGeometry.StandardModel.affinePullbackComparison`, Stacks 08DW).  This file states the
+`AlgebraicGeometry.affinePullbackComparison`, Stacks 08DW).  This file states the
 isomorphism for the functor `AlgebraicGeometry.specTilde`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.specDerivedPullback`: the derived pullback along `Spec φ`.
 * `AlgebraicGeometry.tildeDerivedPullbackIso`: the isomorphism.
 
 ## References
@@ -41,18 +47,19 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {A B : CommRingCat.{u}} (φ : A ⟶ B)
 
-/-- The derived pullback along `Spec φ` (AxiomMath, Stacks 079W). An abbreviation, so that
-AxiomMath's results on it apply. -/
-abbrev specDerivedPullback : DerivedCategory (SpecModules A) ⥤ DerivedCategory (SpecModules B) :=
-  StandardModel.specDerivedPullback φ
+/-- The derived pullback along `Spec φ`, between the derived categories of `SpecModules`. It is
+reducible, for the instances of `specDerivedPullback`. -/
+abbrev SpecModules.derivedPullback :
+    DerivedCategory (SpecModules A) ⥤ DerivedCategory (SpecModules B) :=
+  specDerivedPullback φ
 
 /-- For `X` in `D(A)`, the isomorphism from the derived pullback of `X~` along `Spec φ` to the
 associated complex of sheaves of the derived extension of scalars of `X` along `φ`, natural in
 `X`. -/
 def tildeDerivedPullbackIso :
-    specDerivedTilde A ⋙ specDerivedPullback φ ≅
+    specDerivedTilde A ⋙ SpecModules.derivedPullback φ ≅
       (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
           φ.hom).functor ⋙ specDerivedTilde B :=
-  StandardModel.affinePullbackComparison A B φ
+  AlgebraicGeometry.affinePullbackComparison A B φ
 
 end AlgebraicGeometry

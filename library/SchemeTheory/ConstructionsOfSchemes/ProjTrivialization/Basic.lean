@@ -2,39 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjTrivialization/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.InvertibleLocallyFree.Basic
+public import Mathlib.RingTheory.Flat.LocallyFree
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOneLocal
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
 
 /-!
 # The twisting sheaves are trivial, hence invertible, on a standard open
 
 Let `S` be a graded ring, `X = Proj(S)`, and let `f ∈ S` be homogeneous of degree `d`. For every
-integer `n` the twisting sheaf `𝒪_X(nd)` becomes trivial once restricted to the standard open
-`D₊(f)`: it is isomorphic there to the structure sheaf, viewed as a module over itself. Being
-isomorphic to the unit object, it is in particular invertible. The trivializing section is `f ^ n`,
-the homogeneous fraction `f ^ max n 0 / f ^ max (-n) 0`.
-
-The restriction is taken on the *restricted site*: for an open `U` of the site
-`Opens(Proj S)`, Mathlib's `SheafOfModules.over` sends a sheaf of modules to a sheaf of modules
-over the sheaf of rings `𝒪_X.over U` on the induced topology `J.over U` of the over-category
-`Over U`. Objects of `Over U` are the opens contained in `U`, so this is exactly the restriction
-of the sheaf to the open subspace, and the unit object there is `𝒪_X|_U`.
+integer `n` the section `f ^ n` trivializes the twisting sheaf `𝒪_X(nd)` on the standard open
+`D₊(f)`. The restriction to an open `U` is taken on the site `Over U`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjTrivialization.twistingSheafOverBasicOpenIsoUnit`: the
-  trivialization `𝒪_X(nd)|_{D₊(f)} ≅ 𝒪_X|_{D₊(f)}`.
+* `DCAG.AlgebraicGeometry.ProjTrivialization.twistingSheafOverBasicOpenIsoUnit`: For `f` homogeneous
+  of degree `d`, multiplication by `f ^ n` is an isomorphism of the structure sheaf with the
+  twisting sheaf `𝒪(nd)` on the standard open `D₊(f)`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjTrivialization.bijective_trivializingHom`: on every open
-  `W ⊆ D₊(f)`, multiplication by the trivializing section is a bijection
-  `Γ(W, 𝒪_X) → Γ(W, 𝒪_X(nd))`.
+* `DCAG.AlgebraicGeometry.ProjTrivialization.bijective_trivializingHom`: Multiplication by the
+  trivializing section is a bijection `Γ(W, 𝒪) → Γ(W, 𝒪(nd))` on every open `W` contained in
+  `D₊(f)`.
 
 ## References
 
@@ -66,14 +64,14 @@ local instance (x : ProjectiveSpectrum.top 𝒮) : x.asHomogeneousIdeal.toIdeal.
 
 variable {f : S} {d : ℕ}
 
-/-- Multiplying an element of the integer-extended degree `j` piece by `f ^ q` lands in the
-nonnegative degree `j + q * d`. -/
+/-- The product of an element of degree `j` of the integer-extended grading with `f ^ q` has degree
+`j + q * d`, if this is nonnegative. -/
 lemma mul_pow_mem_of_mem_integerGrading (hf : f ∈ 𝒮 d) {j : ℤ} {m : S}
     (hm : m ∈ integerGrading 𝒮 j) {q N : ℕ} (hN : j + q * d = (N : ℤ)) :
     m * f ^ q ∈ 𝒮 N := by
   rcases le_or_gt 0 j with hj | hj
   · have hm' : m ∈ 𝒮 j.toNat := by simpa [integerGrading, hj] using hm
-    simpa only [smul_eq_mul, show j.toNat + q * d = N by omega] using
+    simpa only [smul_eq_mul, show j.toNat + q * d = N by lia] using
       SetLike.mul_mem_graded hm' (SetLike.pow_mem_graded q hf)
   · obtain rfl : m = 0 := by simpa [integerGrading, not_le.mpr hj] using hm
     simp [zero_mem]
@@ -91,12 +89,11 @@ lemma pow_toNat_mem (hf : f ∈ 𝒮 d) (p : ℕ) : f ^ p ∈ 𝒮 (p * d) := by
 /-- For `n : ℤ` and `d k : ℕ`, `(k + n * d) + max (-n) 0 * d = k + max n 0 * d` in `ℤ`. -/
 lemma toNat_degree_add (n : ℤ) (d k : ℕ) :
     (((k : ℤ) + n * d) + (((-n).toNat * d : ℕ) : ℤ)) = ((k + n.toNat * d : ℕ) : ℤ) := by
-  have key : ((-n).toNat : ℤ) + n = n.toNat := by omega
+  have key : ((-n).toNat : ℤ) + n = n.toNat := by lia
   push_cast
   linear_combination (d : ℤ) * key
 
-/-- `f ^ n`, read as an element of the local ring at a point `x` of `D₊(f)`: the fraction with
-numerator `f ^ max n 0` and denominator `f ^ max (-n) 0`. -/
+/-- `f ^ n` as an element of the local ring at a point `x` of `D₊(f)`. -/
 noncomputable def trivializingFun (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f) (x : W) :
     Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl :=
@@ -240,9 +237,8 @@ noncomputable def trivializingEquiv (hf : f ∈ 𝒮 d) (n : ℤ)
       moduleSections 𝒮 (twistGrading 𝒮 (n * d)) W :=
   LinearEquiv.ofBijective _ (bijective_trivializingHom 𝒮 hf n hW)
 
-/-- The structure sheaf of `Proj 𝒮`, read as a sheaf of (not necessarily commutative) rings on
-the site `Opens (ProjectiveSpectrum.top 𝒮)`: the sheaf of rings over which the twisting sheaves
-are modules. It is Mathlib's `AlgebraicGeometry.Scheme.ringCatSheaf` of `Proj 𝒮`. -/
+/-- The structure sheaf of `Proj 𝒮` as a sheaf of rings on the site `Opens (ProjectiveSpectrum.top
+𝒮)`. -/
 noncomputable abbrev projRingSheaf :
     Sheaf (Opens.grothendieckTopology (ProjectiveSpectrum.top 𝒮)) RingCat.{u} :=
   (sheafCompose (Opens.grothendieckTopology (ProjectiveSpectrum.top 𝒮))
@@ -264,13 +260,9 @@ noncomputable def unitOverIsoTwistingSheafOver (hf : f ∈ 𝒮 d) (n : ℤ) :
     (fun V ↦ (trivializingEquiv 𝒮 hf n (leOfHom V.unop.hom)).toModuleIso)
     (fun {_ _} _ ↦ ModuleCat.hom_ext (LinearMap.ext fun _ ↦ Subtype.ext (funext fun _ ↦ rfl)))
 
-/-- For `f` homogeneous of degree `d`, the twisting sheaf `𝒪(nd)` restricted to the standard
-open `D₊(f)` is trivial: it is isomorphic to the structure sheaf of the restricted site. The
-trivializing section is `f ^ n`. -/
-@[ega "II 2.5.7",
-  ega "II 3.2.5" "O(nd)|X_f ≅ O|X_f",
-  ega "II 2.6.4" "(f)",
-  ega "II 8.14.7" "more general"]
+/-- For `f` homogeneous of degree `d`, multiplication by `f ^ n` is an isomorphism of the structure
+sheaf with the twisting sheaf `𝒪(nd)` on the standard open `D₊(f)`. See also [EGA, II 8.14.7]. -/
+@[ega "II 2.5.7", ega "II 3.2.5" "O(nd)|X_f ≅ O|X_f", ega "II 2.6.4" "(f)"]
 noncomputable def twistingSheafOverBasicOpenIsoUnit (hf : f ∈ 𝒮 d) (n : ℤ) :
     (twistingSheaf 𝒮 (n * d)).over (ProjectiveSpectrum.basicOpen 𝒮 f) ≅
       SheafOfModules.unit ((projRingSheaf 𝒮).over
@@ -279,5 +271,3 @@ noncomputable def twistingSheafOverBasicOpenIsoUnit (hf : f ∈ 𝒮 d) (n : ℤ
     (unitOverIsoTwistingSheafOver 𝒮 hf n).symm
 
 end DCAG.AlgebraicGeometry.ProjTrivialization
-
-end

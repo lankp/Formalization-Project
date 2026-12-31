@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.BaseChange
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Discrepancy.LocalBase
 public import Preliminaries.CommutativeAlgebra.KrullDimension.SystemOfParameters.Regular
 public import SchemeTheory.Divisors.StrictNormalCrossings.Defs

@@ -2,57 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/GlobalDerivedHomLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHom
 public import Preliminaries.CohomologyOnSites.InternalHom.IntoAKInjectiveComplexGlobalNaturality
 
 /-!
-# The canonical map into the global derived hom, read on cohomology
+# The morphism `Hom(F, G) ⟶ RHom(F, G)` in degree `0`
 
-Let `(C, O)` be a ringed site and let `F`, `G` be complexes of `O`-modules. The Hom complex
-`Hom^•(F, G)` maps canonically to the global derived hom `RHom_O(F, G)` of Tag 0B6E; that map is
-`AlgebraicGeometry.RingedSite.homComplexToGlobalDerivedHom`, the composite of the global
-description of the internal Hom complex (Tag 0A8Z), the unit of derived global sections and the
-comparison with the derived internal Hom. This file shows that on degree-zero cohomology this
-map is the localization functor `K(O) ⥤ D(O)` on morphism groups.
-
-The statement is **at a representative pair**: the target `G` is K-injective and the internal
-Hom complex `SheafHom(F, G)` is K-injective, which for a K-flat `F` holds by Tag 0A96. Under
-these hypotheses both legs of the canonical map are invertible and the degree-zero cohomology of
-the target is a morphism group of `D(O)`
-(`AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquivOfKInjectiveHom`).
+Let `(C, O)` be a ringed site, `F` and `G` complexes of `O`-modules, with `G` and `SheafHom(F, G)`
+K-injective. On `H⁰` the morphism `Hom(F, G) ⟶ RHom(F, G)` is the map from `Hom(F, G)` in `K(O)` to
+`Hom(F, G)` in `D(O)`. The assumption on `SheafHom(F, G)` holds if `F` is K-flat.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.sheafHomComplexUnit_eq_derivedSheafHomComparison_inv` and
-  `AlgebraicGeometry.RingedSite.globalSectionsDerivedUnit_eq_globalSectionsKInjectiveIso`: on a
-  K-injective target, and on a K-injective complex, the two comparisons out of which the
-  canonical map is built are the inverses of the two isomorphisms out of which the degree-zero
-  reading of the global derived hom is built.
-* `AlgebraicGeometry.RingedSite.homComplexToGlobalDerivedHom_comp`: consequently, at such a pair
-  the canonical map composed with those two isomorphisms is the class of a *morphism of
-  complexes*, namely the inverse of the global description of Tag 0A8Z.
-* `AlgebraicGeometry.RingedSite.homComplexToGlobalDerivedHom_homology_zero`: **the degree-zero
-  reading.** At a K-injective `G` with `SheafHom(F, G)` K-injective, the degree-zero cohomology
-  of the canonical map is the localization functor on morphism groups: a degree-zero class of
-  `Hom^•(F, G)` is a morphism `F ⟶ G` of the homotopy category by Tag 09LC, and its image in
-  `Hom_{D(O)}(F, G)` under the degree-zero reading of `RHom_O(F, G)` is the image of that
-  morphism under `K(O) ⥤ D(O)`.
-* `AlgebraicGeometry.RingedSite.homComplexToGlobalDerivedHom_homology_zero_of_isKFlat`: the same
-  statement with the K-injectivity of `SheafHom(F, G)` discharged by Tag 0A96 from the
-  K-flatness of `F`, read at the identification
-  `AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquivOfKFlat`.
+* `AlgebraicGeometry.RingedSite.homComplexToGlobalDerivedHom_homology_zero`: this statement.
+* `AlgebraicGeometry.RingedSite.homComplexToGlobalDerivedHom_homology_zero_of_isKFlat`: the case of
+  a K-flat complex `F`.
 
 ## References
 
-* [Stacks Project, Tag 0A94](https://stacks.math.columbia.edu/tag/0A94)
-* [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
-* [Stacks Project, Tag 0A97](https://stacks.math.columbia.edu/tag/0A97)
-* [Stacks Project, Tag 08JA](https://stacks.math.columbia.edu/tag/08JA)
 * [Stacks Project, Tag 0B6E](https://stacks.math.columbia.edu/tag/0B6E)
+* [Stacks Project, Tag 08JA](https://stacks.math.columbia.edu/tag/08JA)
+* [Stacks Project, Tag 0A96](https://stacks.math.columbia.edu/tag/0A96)
+* [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
 -/
 
 @[expose] public noncomputable section
@@ -60,15 +37,16 @@ the target is a morphism group of `D(O)`
 open CategoryTheory CategoryTheory.ShortComplex CategoryTheory.Limits AlgebraicGeometry Opposite
 open CochainComplex.HomComplex
 open DCAG.Cohomology.ModuleSections
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 namespace AlgebraicGeometry.RingedSite
 
 universe v u
 
-/-! ### The universe-lift layer -/
+/-! ### Universe lifts -/
 
-/-- The comparison isomorphism between the homology of a short complex and the homology of its
-chosen left homology datum is the identity. -/
+/-- The isomorphism from the homology of a short complex to the homology of its chosen left homology
+data is the identity. -/
 theorem homologyData_left_homologyIso {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
     (S : ShortComplex C) [S.HasHomology] :
     S.homologyData.left.homologyIso = Iso.refl _ := by
@@ -77,18 +55,14 @@ theorem homologyData_left_homologyIso {C : Type u} [Category.{v} C] [HasZeroMorp
     Iso.symm_hom, Iso.refl_hom]
   exact Iso.inv_hom_id _
 
-/-- The degreewise universe lift of a complex of abelian groups, compared with the complex
-itself, read on the short complex computing degree-`n` homology. This is
-`AlgebraicGeometry.RingedSite.uliftComplexSelfIso` with its source written as the *image* of the
-short complex under the universe lift rather than as the short complex of the lifted complex. -/
+/-- The morphism from the universe lift of the short complex `Dⁿ⁻¹ ⟶ Dⁿ ⟶ Dⁿ⁺¹` to this short
+complex. -/
 def uliftScHom (D : CochainComplex AddCommGrpCat.{u} ℤ) (n : ℤ) :
     (D.sc n).map AddCommGrpCat.uliftFunctor.{u, u} ⟶ D.sc n :=
   (HomologicalComplex.shortComplexFunctor AddCommGrpCat.{u} (ComplexShape.up ℤ) n).map
     (uliftComplexSelfIso D).hom
 
-/-- **The universe lift is compatible with the chosen left homology datum**: `ULift.down` on
-cycles and on homology is a left homology map datum for
-`AlgebraicGeometry.RingedSite.uliftScHom`. -/
+/-- The map on cycles and homology induced by `uliftScHom`. -/
 def uliftLeftHomologyMapData (D : CochainComplex AddCommGrpCat.{u} ℤ) (n : ℤ) :
     LeftHomologyMapData (uliftScHom D n)
       ((D.sc n).homologyData.left.map AddCommGrpCat.uliftFunctor.{u, u})
@@ -103,9 +77,7 @@ def uliftLeftHomologyMapData (D : CochainComplex AddCommGrpCat.{u} ℤ) (n : ℤ
   commπ := by
     apply AddCommGrpCat.hom_ext; apply AddMonoidHom.ext; intro x; rfl
 
-/-- **The homology of the comparison of a lifted complex with itself is the comparison on
-homology.** The degree-`n` homology of `AlgebraicGeometry.RingedSite.uliftComplexSelfIso` is
-`AlgebraicGeometry.RingedSite.uliftHomologyIso` followed by `ULift.down`. -/
+/-- On `Hⁿ` the isomorphism `uliftComplexSelfIso` is `uliftHomologyIso` followed by `ULift.down`. -/
 theorem homologyMap_uliftComplexSelfIso_hom (D : CochainComplex AddCommGrpCat.{u} ℤ) (n : ℤ) :
     HomologicalComplex.homologyMap (uliftComplexSelfIso D).hom n =
       (uliftHomologyIso D n).hom ≫
@@ -113,9 +85,8 @@ theorem homologyMap_uliftComplexSelfIso_hom (D : CochainComplex AddCommGrpCat.{u
   have h := (uliftLeftHomologyMapData D n).homologyMap_eq
   rwa [homologyData_left_homologyIso, Iso.refl_inv] at h
 
-/-- **The two readings of the universe lift cancel.** Lifting a degree-`n` homology class along
-`AlgebraicGeometry.RingedSite.uliftComplexSelfIso` and bringing it back down along
-`AlgebraicGeometry.RingedSite.uliftHomologyIso` returns the class. -/
+/-- On `Hⁿ` the inverse of `uliftComplexSelfIso`, followed by `uliftHomologyIso` and `ULift.down`,
+is the identity. -/
 theorem uliftHomologyIso_homologyMap_uliftComplexSelfIso_inv
     (D : CochainComplex AddCommGrpCat.{u} ℤ) (n : ℤ) (ζ : D.homology n) :
     AddEquiv.ulift ((uliftHomologyIso D n).hom
@@ -130,13 +101,10 @@ variable (X : RingedSite.{u, u, u})
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- **The universe lift carried by Tag 0A8Z cancels against its inverse, on homology.** The
-morphism of complexes which the canonical map
-`AlgebraicGeometry.RingedSite.homComplexToGlobalDerivedHom` begins with, followed on homology by
-the global description of the internal Hom complex and the universe comparison, is the
-identity. -/
+/-- On `Hⁿ` the morphism `Hom(F, G) ⟶ Γ(C, SheafHom(F, G))`, followed by the identification of the
+target with `Hom(F, G)`, is the identity. -/
 theorem globalSectionsIso_homologyMap_cancel
-    (F G : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (F G : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     (n : ℤ)
     (ζ : (F.HomComplex G).homology n) :
     AddEquiv.ulift ((uliftHomologyIso (F.HomComplex G) n).hom
@@ -148,23 +116,12 @@ theorem globalSectionsIso_homologyMap_cancel
   rw [ConcreteCategory.comp_apply]
   exact uliftHomologyIso_homologyMap_uliftComplexSelfIso_inv _ _ _
 
-/-! ### The two comparisons of the canonical map are invertible at a representative pair -/
+/-! ### K-injective complexes -/
 
-/-- **On a K-injective target the comparison with the derived internal Hom is the inverse of the
-comparison of Tag 0A97.** `AlgebraicGeometry.RingedSite.sheafHomComplexUnit` is the inverse of
-`AlgebraicGeometry.RingedSite.derivedSheafHomComparison`. -/
-theorem sheafHomComplexUnit_eq_derivedSheafHomComparison_inv
-    (F G : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
-    [G.IsKInjective] :
-    sheafHomComplexUnit X F G = (derivedSheafHomComparison X F G).inv := rfl
-
-/-- The canonical map `Hom^•(F, G) ⟶ RHom_O(F, G)` at a K-injective target, written with the two
-comparisons of
-`AlgebraicGeometry.RingedSite.globalSectionsDerivedUnit_eq_globalSectionsKInjectiveIso` and
-`AlgebraicGeometry.RingedSite.sheafHomComplexUnit_eq_derivedSheafHomComparison_inv` in place of
-the two units. -/
+/-- For `G` and `SheafHom(F, G)` K-injective, `Hom(F, G) ⟶ RHom(F, G)` is the composite of
+`Hom(F, G) ≅ Γ(C, SheafHom(F, G)) ≅ RΓ(C, SheafHom(F, G)) ≅ RHom(F, G)`. -/
 theorem homComplexToGlobalDerivedHom_eq
-    (F G : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (F G : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     [G.IsKInjective]
     [((sheafHomComplex X F G).obj).IsKInjective] :
     homComplexToGlobalDerivedHom X F G =
@@ -173,12 +130,10 @@ theorem homComplexToGlobalDerivedHom_eq
         (globalSectionsKInjectiveIso X ((sheafHomComplex X F G).obj)).hom ≫
           (derivedModuleGlobalSections X).map (derivedSheafHomComparison X F G).inv := rfl
 
-/-- **At a representative pair the canonical map is the class of a morphism of complexes.**
-Composing `AlgebraicGeometry.RingedSite.homComplexToGlobalDerivedHom` with the two isomorphisms
-out of which the degree-zero reading of the global derived hom is built leaves only the inverse
-of the global description of Tag 0A8Z, a morphism of complexes of abelian groups. -/
+/-- For `G` and `SheafHom(F, G)` K-injective, `Hom(F, G) ⟶ RHom(F, G) ≅ Γ(C, SheafHom(F, G))` is the
+class of the isomorphism of complexes `Hom(F, G) ≅ Γ(C, SheafHom(F, G))`. -/
 theorem homComplexToGlobalDerivedHom_comp
-    (F G : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (F G : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     [G.IsKInjective]
     [((sheafHomComplex X F G).obj).IsKInjective] :
     homComplexToGlobalDerivedHom X F G ≫
@@ -186,7 +141,7 @@ theorem homComplexToGlobalDerivedHom_comp
           (globalSectionsKInjectiveIso X ((sheafHomComplex X F G).obj)).inv) =
       DerivedCategory.Q.map ((uliftComplexSelfIso (F.HomComplex G)).inv ≫
         (sheafHomComplex X F G).globalSectionsIso.inv) := by
-  refine (congrArg (fun f => f ≫
+  refine (congrArg (fun f ↦ f ≫
       ((derivedModuleGlobalSections X).map (derivedSheafHomComparison X F G).hom ≫
         (globalSectionsKInjectiveIso X ((sheafHomComplex X F G).obj)).inv))
     (homComplexToGlobalDerivedHom_eq X F G)).trans ?_
@@ -194,54 +149,37 @@ theorem homComplexToGlobalDerivedHom_comp
   rw [← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
     Category.id_comp, Iso.hom_inv_id, Category.comp_id]
 
-/-! ### Factoring a morphism of `D(O)` through the chosen K-injective model -/
+/-- For `G` and `SheafHom(F, G)` K-injective, `Hom(F, G) ⟶ RHom(F, G)` is on `H⁰` given by the
+isomorphism of complexes `Hom(F, G) ≅ Γ(C, SheafHom(F, G))`. -/
+private theorem derivedHomGlobalSectionsComparison_homComplexToGlobalDerivedHom
+    (F G : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+    [G.IsKInjective] [((sheafHomComplex X F G).obj).IsKInjective]
+    (η : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      (DerivedCategory.Q.obj (F.HomComplex G)) : Type u)) :
+    (derivedHomGlobalSectionsComparison X F G).hom
+        ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          (homComplexToGlobalDerivedHom X F G) η) =
+      HomologicalComplex.homologyMap ((uliftComplexSelfIso (F.HomComplex G)).inv ≫
+          (sheafHomComplex X F G).globalSectionsIso.inv) 0
+        (((DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).app
+          (F.HomComplex G)).hom η) :=
+  (congrArg _ (ConcreteCategory.congr_hom
+    (((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map_comp _ _).symm.trans
+      (congrArg (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+        (homComplexToGlobalDerivedHom_comp X F G))) η)).trans
+    (ConcreteCategory.congr_hom
+      ((DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).hom.naturality
+        ((uliftComplexSelfIso (F.HomComplex G)).inv ≫
+          (sheafHomComplex X F G).globalSectionsIso.inv)) η)
 
-/-- **The chosen K-injective model of the class of a complex is compared with it by the inverse
-of the class of a morphism of complexes.** There is a morphism of complexes
-`h : A ⟶ kInjectiveModel (Q A)` whose class is invertible and is the inverse of
-`AlgebraicGeometry.RingedSite.kInjectiveModelIso`. -/
-theorem exists_Q_map_eq_kInjectiveModelIso_inv
-    (A : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
-    ∃ h : A ⟶ kInjectiveModel X (DerivedCategory.Q.obj A),
-      IsIso (DerivedCategory.Q.map h) ∧
-        DerivedCategory.Q.map h = (kInjectiveModelIso X (DerivedCategory.Q.obj A)).inv := by
-  obtain ⟨h, hh⟩ := exists_Q_map_eq_of_isKInjective X
-    (kInjectiveModelIso X (DerivedCategory.Q.obj A)).inv
-  exact ⟨h, by rw [hh]; infer_instance, hh⟩
-
-/-! ### The degree-zero reading of the canonical map -/
+/-! ### The morphism in degree `0` -/
 
 variable [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- Tag 08JA at a representative pair, unfolded: the degree-zero reading of the global derived
-hom is the two comparisons followed by Tag 0A94. -/
-theorem derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_apply
-    (A I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
-    [I.IsKInjective]
-    [((sheafHomComplex X A I).obj).IsKInjective]
-    (ξ : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
-      ((derivedModuleGlobalSections X).obj
-        (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A))).obj
-          (DerivedCategory.Q.obj I))) : Type u)) :
-    derivedSheafHomGlobalSectionsEquivOfKInjectiveHom X A I ξ =
-      sheafHomGlobalHomologyEquivDerivedCategoryHom X A I
-        (((DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).app
-            (globalSectionsComplex X (sheafHomComplex X A I).obj)).hom
-          ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
-            ((derivedModuleGlobalSections X).map (derivedSheafHomComparison X A I).hom ≫
-              (globalSectionsKInjectiveIso X ((sheafHomComplex X A I).obj)).inv) ξ)) := rfl
-
-/-- **The canonical map `Hom^•(F, G) ⟶ RHom_O(F, G)` is the localization functor on degree-zero
-cohomology.** Let `G` be K-injective and let the internal Hom complex `SheafHom(F, G)` be
-K-injective — which for a K-flat `F` is Tag 0A96. The degree-zero cohomology of
-`RHom_O(F, G)` is `Hom_{D(O)}(F, G)` by Tag 08JA
-(`AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquivOfKInjectiveHom`), the
-degree-zero cohomology of `Hom^•(F, G)` is `Hom_{K(O)}(F, G)` by Tag 09LC, and the map between
-them induced by `AlgebraicGeometry.RingedSite.homComplexToGlobalDerivedHom` is the localization
-functor `K(O) ⥤ D(O)`, read on a K-injective target by
-`AlgebraicGeometry.RingedSite.homotopyHomDerivedCategoryEquiv`. -/
+/-- For `G` and `SheafHom(F, G)` K-injective, the morphism `Hom(F, G) ⟶ RHom(F, G)` is on `H⁰` the
+map from `Hom(F, G)` in `K(O)` to `Hom(F, G)` in `D(O)`. -/
 theorem homComplexToGlobalDerivedHom_homology_zero
-    (F G : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (F G : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     [G.IsKInjective]
     [((sheafHomComplex X F G).obj).IsKInjective]
     (η : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
@@ -254,62 +192,24 @@ theorem homComplexToGlobalDerivedHom_homology_zero
               (((DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).app
                 (F.HomComplex G)).hom η))) ≫
           (HomotopyCategory.quotient
-              (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+              (SheafOfModules.{u} (ringSheaf X.O))
               (ComplexShape.up ℤ)).map
             ((shiftFunctorZero
-              (CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+              (CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
               ℤ).app
               G).hom) := by
-  refine (derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_apply X F G _).trans ?_
-  have hA : (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
-        ((derivedModuleGlobalSections X).map (derivedSheafHomComparison X F G).hom ≫
-          (globalSectionsKInjectiveIso X ((sheafHomComplex X F G).obj)).inv)
-      ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
-        (homComplexToGlobalDerivedHom X F G) η) =
-      (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
-        (DerivedCategory.Q.map ((uliftComplexSelfIso (F.HomComplex G)).inv ≫
-          (sheafHomComplex X F G).globalSectionsIso.inv)) η := by
-    have h := congrArg (fun f => (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map f)
-      (homComplexToGlobalDerivedHom_comp X F G)
-    rw [CategoryTheory.Functor.map_comp] at h
-    exact ConcreteCategory.congr_hom h η
-  rw [hA]
-  have hB : ((DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).app
-        (globalSectionsComplex X (sheafHomComplex X F G).obj)).hom
-      ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
-        (DerivedCategory.Q.map ((uliftComplexSelfIso (F.HomComplex G)).inv ≫
-          (sheafHomComplex X F G).globalSectionsIso.inv)) η) =
-      HomologicalComplex.homologyMap ((uliftComplexSelfIso (F.HomComplex G)).inv ≫
-          (sheafHomComplex X F G).globalSectionsIso.inv) 0
-        (((DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).app
-          (F.HomComplex G)).hom η) :=
-    ConcreteCategory.congr_hom
-      ((DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).hom.naturality
-        ((uliftComplexSelfIso (F.HomComplex G)).inv ≫
-          (sheafHomComplex X F G).globalSectionsIso.inv)) η
-  rw [hB, sheafHomGlobalHomologyEquivDerivedCategoryHom_apply,
+  refine ((derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_eq_comparison X F G _).trans
+    (congrArg _ (derivedHomGlobalSectionsComparison_homComplexToGlobalDerivedHom X F G η))).trans ?_
+  rw [sheafHomGlobalHomologyEquivDerivedCategoryHom_apply,
     sheafHomGlobalHomotopyCategoryHom_eq]
   congr 3
-  exact congrArg (fun z => CohomologyClass.homAddEquiv (homologyAddEquiv F G 0 z))
+  exact congrArg (fun z ↦ CohomologyClass.homAddEquiv (homologyAddEquiv F G 0 z))
     (globalSectionsIso_homologyMap_cancel X F G 0 _)
 
-/-! ### The chosen K-flat model -/
-
-variable [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-
-variable [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u}
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) (ComplexShape.up ℤ)),
-  HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-    (ComplexShape.up ℤ)]
-
-/-- **The canonical map `Hom^•(F, G) ⟶ RHom_O(F, G)` is the localization functor on degree-zero
-cohomology, at a K-flat source and a K-injective target.** This is
-`AlgebraicGeometry.RingedSite.homComplexToGlobalDerivedHom_homology_zero`, where the
-K-injectivity of `SheafHom(F, G)` holds by Tag 0A96, read at the identification
-`AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquivOfKFlat`. -/
+/-- For `F` K-flat and `G` K-injective, the morphism `Hom(F, G) ⟶ RHom(F, G)` is on `H⁰` the map
+from `Hom(F, G)` in `K(O)` to `Hom(F, G)` in `D(O)`. -/
 theorem homComplexToGlobalDerivedHom_homology_zero_of_isKFlat
-    (F G : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (F G : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     (hF : DCAG.SheafOfModules.IsKFlat X.O F) [G.IsKInjective]
     (η : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
       (DerivedCategory.Q.obj (F.HomComplex G)) : Type u)) :
@@ -321,10 +221,10 @@ theorem homComplexToGlobalDerivedHom_homology_zero_of_isKFlat
               (((DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).app
                 (F.HomComplex G)).hom η))) ≫
           (HomotopyCategory.quotient
-              (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+              (SheafOfModules.{u} (ringSheaf X.O))
               (ComplexShape.up ℤ)).map
             ((shiftFunctorZero
-              (CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+              (CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
               ℤ).app
               G).hom) :=
   have := isKInjective_sheafHomComplex_of_isKFlat X F G hF

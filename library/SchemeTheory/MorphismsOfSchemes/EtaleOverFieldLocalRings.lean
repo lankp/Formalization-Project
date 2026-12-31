@@ -7,7 +7,11 @@ module
 
 public import Mathlib.AlgebraicGeometry.Limits
 public import Mathlib.AlgebraicGeometry.Stalk
+public import Mathlib.RingTheory.Etale.Finite
 public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
+public import SchemeTheory.Schemes.Immersion.Monomorphism
 
 /-!
 # Local rings of schemes étale over a field

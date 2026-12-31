@@ -2,61 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposInverseImageExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
-import Preliminaries.Tags.StacksAttribute
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Exactness of the inverse image on sheaves of modules
+# The inverse image of sheaves of modules is exact
 
-Let `f : Sh(C) ⟶ Sh(D)` be a morphism of topoi and let `O` be a sheaf of rings on `D`. The
-inverse image of sheaves of `O`-modules of Stacks 03D2
-(`DCAG.Sheaves.RingedToposModules.inverseImageModules`) is **exact**. This is Stacks 04JC
-for sheaves of modules; the corresponding statement for ordinary abelian sheaves is
-`CategoryTheory.Sites.abelianInverseImage_exact`.
-
-Right exactness is the adjunction of Stacks 03D3
-(`DCAG.Sheaves.RingedToposModules.inverseImageAdjDirectImageModules`): a left adjoint
-preserves colimits.
-
-Left exactness is **Stacks 00YR at module level**. The module-level inverse image is
-*constructed* by transporting the module structure along `f⁻¹` of the underlying sheaf of sets,
-so `DCAG.Sheaves.RingedToposModules.inverseImageModuleSheafIso`
-is the identity in each component: the
-underlying sheaf of sets of `(inverseImageModules f O).obj G` **is** `f⁻¹` of the underlying
-sheaf of sets of `G`, and
-`DCAG.Sheaves.RingedToposModules.moduleSheafFunctor_map_inverseImageModules_map` says the
-same for morphisms. Since `CategoryTheory.Sheaf.moduleSheafFunctor` preserves finite limits
-and reflects isomorphisms, it reflects finite limits, so left exactness of the module inverse
-image follows from left exactness of `f⁻¹` on sheaves of sets, which is the defining property
-of a morphism of topoi. No comparison of abelian-group structures is needed.
-
-The statement is about the inverse image *with no change of rings*; the pullback of sheaves of
-modules along a general morphism of ringed topoi is left exact only under a flatness
-hypothesis.
+Let `f` be a morphism of topoi.
 
 ## Main results
 
-* `CategoryTheory.Sheaf.moduleSheafFunctor_preservesFiniteLimits`: the underlying-sheaf-of-sets
-  functor on sheaves of modules preserves finite limits.
-* `DCAG.Sheaves.RingedToposModules.inverseImageModules_preservesFiniteLimits` and
-  `inverseImageModules_preservesFiniteColimits`.
-* `DCAG.Sheaves.RingedToposModules.shortExact_map_inverseImageModules`: a short exact
-  sequence of sheaves of `O`-modules has short exact inverse image.
-
-## Implementation notes
-
-`CategoryTheory.Limits.comp_preservesFiniteLimits` is a lemma and not an instance, so each
-composite is supplied by hand rather than by instance search.
-
-The universes of the two topoi stay independent: the site universes of source and target are
-unrelated and the sections of the sheaf of rings and of the modules on each side lie in that
-side's own universe, exactly as in `DCAG.Sheaves.RingedToposModules.inverseImageModules`.
+* `DCAG.Sheaves.RingedToposModules.shortExact_map_inverseImageModules`: the inverse image of a short
+  exact sequence of sheaves of modules is short exact.
 
 ## References
 
@@ -114,10 +75,9 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- **Stacks 04JC for sheaves of modules, left exactness.** The inverse image of sheaves of
-modules along a morphism of topoi preserves finite limits. -/
+/-- The inverse image of sheaves of modules along a morphism of topoi preserves finite limits. -/
 @[sga "4 IV 13.7" "partial"]
-theorem inverseImageModules_preservesFiniteLimits :
+instance inverseImageModules_preservesFiniteLimits :
     PreservesFiniteLimits (inverseImageModules f O) := by
   have hA : PreservesFiniteLimits (Sheaf.moduleSheafFunctor (inverseImageRingSheaf f O)) :=
     Sheaf.moduleSheafFunctor_preservesFiniteLimits (inverseImageRingSheaf f O)
@@ -132,32 +92,19 @@ theorem inverseImageModules_preservesFiniteLimits :
   exact preservesFiniteLimits_of_reflects_of_preserves (inverseImageModules f O)
     (Sheaf.moduleSheafFunctor (inverseImageRingSheaf f O))
 
-/-- **Stacks 04JC for sheaves of modules, right exactness.** The inverse image of sheaves of
-modules preserves finite colimits. -/
-theorem inverseImageModules_preservesFiniteColimits :
+/-- The inverse image of sheaves of modules along a morphism of topoi preserves finite colimits. -/
+instance inverseImageModules_preservesFiniteColimits :
     PreservesFiniteColimits (inverseImageModules f O) := by
   have : PreservesColimitsOfSize.{0, 0} (inverseImageModules f O) :=
     (inverseImageAdjDirectImageModules f O).leftAdjoint_preservesColimits
   exact PreservesColimitsOfSize.preservesFiniteColimits _
 
-/-- The inverse image of sheaves of modules preserves finite limits, as an instance. -/
-noncomputable instance inverseImageModules_preservesFiniteLimits_inst :
-    PreservesFiniteLimits (inverseImageModules f O) :=
-  inverseImageModules_preservesFiniteLimits f O
-
-/-- The inverse image of sheaves of modules preserves finite colimits, as an instance. -/
-noncomputable instance inverseImageModules_preservesFiniteColimits_inst :
-    PreservesFiniteColimits (inverseImageModules f O) :=
-  inverseImageModules_preservesFiniteColimits f O
-
-/-- The inverse image of sheaves of modules is a left adjoint (Stacks 03D3). -/
+/-- The inverse image of sheaves of modules is a left adjoint. -/
 noncomputable instance inverseImageModules_isLeftAdjoint :
     (inverseImageModules f O).IsLeftAdjoint :=
   (inverseImageAdjDirectImageModules f O).isLeftAdjoint
 
-/-- **Stacks 04JC for sheaves of modules.** The inverse image along a morphism of topoi
-carries a short exact sequence of sheaves of `O`-modules to a short exact sequence of sheaves
-of `f⁻¹O`-modules. -/
+/-- The inverse image of a short exact sequence of sheaves of modules is short exact. -/
 theorem shortExact_map_inverseImageModules
     (S : CategoryTheory.ShortComplex (SheafOfModules.{w'} O)) (hS : S.ShortExact) :
     (S.map (inverseImageModules f O)).ShortExact :=

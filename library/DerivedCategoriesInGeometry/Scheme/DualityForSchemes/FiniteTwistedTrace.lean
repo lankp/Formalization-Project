@@ -2,52 +2,62 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/FiniteTwistedTrace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.AlgebraicAndFormalGeometry.CompletionFullyFaithful.TowerHoms
-public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorDegreeZero
-public import Preliminaries.DerivedCategories.DerivedCategory.TruncationLevelHomology
-public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Sites.Continuous.PullbackOfRepresentable
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineMorphism
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DirectImageInDerivedCategory
-public import Preliminaries.SheavesOnSpaces.ClosedImmersion.ClosedQuotient
-public import Preliminaries.DerivedCategories.Duality.QuasiCoherentPushforwardAdjoint
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportDerived
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ClosedImmersionRightAdjointSheafHom
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.SeparatedFiniteTypeNoetherian
-public import Preliminaries.Tags.StacksAttribute
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStructureSheaf
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Exactness
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulRegularRightAdjoint.SheafHom
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.ProperRestriction
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.CohomologyOnSites.InternalHom.IntoAKInjectiveComplexGlobalNaturality
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorDegreeZero
+public import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
+public import SchemeTheory.AlgebraicAndFormalGeometry.CompletionFullyFaithful.TowerHoms
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 public import SchemeTheory.PropertiesOfSchemes.AffineOpenHomOfUnit
 
 /-!
-# The trace of the twisted inverse image of an affine morphism
+# Restriction to opens of the twisted inverse image of a proper morphism
 
-Let `g : Y ⟶ X` be an affine morphism of quasi-compact quasi-separated schemes and `a` the right
-adjoint of `Rg_* : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)`. For `E ∈ D_QCoh(𝒪_X)` with `E` and `a(E)` in
-`D^{≥0}`, the counit `Rg_* a(E) ⟶ E` induces in degree `0` a map
-`t_E : g_* H⁰(a(E)) ⟶ H⁰(E)`, and `φ ↦ t_E ∘ g_*φ` is a bijection
-`Hom(M, H⁰(a(E))) ≃ Hom(g_*M, H⁰(E))` for every quasi-coherent `𝒪_Y`-module `M`.
+Let `g : Y ⟶ X` be a proper morphism of Noetherian schemes and `U` an open of `X`.  This file fixes
+the functors on `D_QCoh` attached to the square over `U`, and has lemmas on sections over `U`.
+
+## Main definitions
+
+* `DCAG.Duality.FiniteTrace.restrictU`, `DCAG.Duality.FiniteTrace.pushU`,
+  `DCAG.Duality.FiniteTrace.adjU`: restriction to `U`, its right adjoint and the adjunction.
+* `DCAG.Duality.FiniteTrace.baseChangeMap`: the comparison map of [Stacks, Tag 0A9K] for the square
+  over `U`.
+
+## Main results
+
+* `DCAG.Duality.FiniteTrace.isIso_restrictAdjunction_unit_of_iso`: a pushforward from an open is
+  recovered from its restriction.
+* `DCAG.Duality.FiniteTrace.app_eq_smul_app_one`: a map out of the structure sheaf is given by the
+  image of the unit section.
+
+## References
+
+* [Stacks Project, Tag 0A9K](https://stacks.math.columbia.edu/tag/0A9K)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
+-- The locally small derived categories, which are not global instances.
 attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits DerivedCategory
 
@@ -104,7 +114,7 @@ theorem isPullback_restrict : IsPullback (g ⁻¹ᵁ U).ι (g ∣_ U) g U.ι :=
 instance : IsProper (g ∣_ U) :=
   MorphismProperty.of_isPullback (isPullback_restrict g U) inferInstance
 
-/-- The comparison `ξ : Rj'_* a' ⟶ a Rj_*` of [Stacks, Tag 0A9K] for the square over `U`. -/
+/-- The comparison map `Rj'_* a' ⟶ a Rj_*` of [Stacks, Tag 0A9K] for the square over `U`. -/
 abbrev baseChangeMap :=
   twistedInverseImagePushforwardBaseChange (g ⁻¹ᵁ U).ι (g ∣_ U) g U.ι
     (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
@@ -112,7 +122,7 @@ abbrev baseChangeMap :=
     (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
     (isQuasicoherent_homology_derivedPushforward_of_qcqs _) (isPullback_restrict g U)
 
-/-- The structure sheaf, placed in degree `0`, lies in `D^{≥0}`. -/
+/-- The structure sheaf lies in `D^{≥0}`. -/
 instance isGE_derivedStructureSheaf (Z : Scheme.{u}) :
     (DerivedPushforward.derivedStructureSheaf Z).obj.IsGE 0 := by
   rw [DerivedCategory.isGE_iff]
@@ -127,14 +137,15 @@ instance isGE_derivedStructureSheaf (Z : Scheme.{u}) :
 instance isGE_unitTarget :
     ((pushU U).obj ((restrictU U).obj
       (DerivedPushforward.derivedStructureSheaf X))).obj.IsGE 0 := by
-  have : TStructure.t.IsGE ((ObjectProperty.ι _).obj
-      ((restrictU U).obj (DerivedPushforward.derivedStructureSheaf X))) 0 :=
-    @isGE_derivedRestrict_obj _ _ _ _ _ 0 (isGE_derivedStructureSheaf X)
-  exact @isGE_derivedPushforward_obj' _ _ _ _ 0 this
+  have := isGE_derivedStructureSheaf X
+  have : ((restrictU U).obj (DerivedPushforward.derivedStructureSheaf X)).obj.IsGE 0 :=
+    isGE_derivedRestrict_obj U.ι (DerivedPushforward.derivedStructureSheaf X).obj 0
+  exact isGE_derivedPushforward_obj_of_isGE U.ι ((restrictU U).obj
+    (DerivedPushforward.derivedStructureSheaf X)).obj 0
 
 omit [IsProper g] [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] in
-/-- A sheaf of modules isomorphic to a pushforward along an open immersion is recovered from its
-restriction: the unit of `ι^* ⊣ ι_*` is invertible at it. -/
+/-- If `F` is isomorphic to the pushforward of a module on the open `V`, the unit `F ⟶ j_* (F|_V)`
+is an isomorphism. -/
 theorem isIso_restrictAdjunction_unit_of_iso {Z : Scheme.{u}} (V : Z.Opens) {F : Z.Modules}
     {Q : V.toScheme.Modules} (e : F ≅ (Scheme.Modules.pushforward V.ι).obj Q) :
     IsIso ((Scheme.Modules.restrictAdjunction V.ι).unit.app F) := by
@@ -156,8 +167,7 @@ theorem isIso_restrictAdjunction_unit_of_iso {Z : Scheme.{u}} (V : Z.Opens) {F :
     ((Scheme.Modules.pushforward V.ι).map ((Scheme.Modules.restrictFunctor V.ι).map e.hom))
 
 omit [IsProper g] [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] in
-/-- A morphism of sheaves of modules whose restriction to an open is invertible is bijective on
-sections over that open. -/
+/-- A map of modules that is an isomorphism on the open `V` is bijective on sections over `V`. -/
 theorem bijective_app_of_isIso_restrict {Z : Scheme.{u}} {M N : Z.Modules} (φ : M ⟶ N)
     (V : Z.Opens) [IsIso ((Scheme.Modules.restrictFunctor V.ι).map φ)] :
     Function.Bijective (φ.app V) := by
@@ -169,23 +179,24 @@ theorem bijective_app_of_isIso_restrict {Z : Scheme.{u}} {M N : Z.Modules} (φ :
 /-- `j^*𝒪_X` lies in `D^{≥0}`. -/
 instance isGE_restrictU_structureSheaf :
     ((restrictU U).obj (DerivedPushforward.derivedStructureSheaf X)).obj.IsGE 0 :=
-  @isGE_derivedRestrict_obj _ _ _ _ _ 0 (isGE_derivedStructureSheaf X)
+  have := isGE_derivedStructureSheaf X
+  isGE_derivedRestrict_obj U.ι (DerivedPushforward.derivedStructureSheaf X).obj 0
 
 omit [IsProper g] [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] in
-/-- The unit section of the structure sheaf, as a section of the unit sheaf of modules. -/
+/-- The unit section over `V` of the structure sheaf. -/
 def unitOne {Z : Scheme.{u}} (V : Z.Opens) : Γ(SheafOfModules.unit Z.ringCatSheaf, V) :=
   (1 : Γ(Z, V))
 
 omit [IsProper g] [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] in
-/-- A morphism `ψ : 𝒪_Z ⟶ M` sends a section `b` over `V` to `b • ψ(1)`. -/
+/-- A map `ψ : 𝒪_Z ⟶ M` sends a section `b` to `b • ψ(1)`. -/
 theorem app_eq_smul_app_one {Z : Scheme.{u}} {M : Z.Modules}
     (ψ : (SheafOfModules.unit Z.ringCatSheaf : Z.Modules) ⟶ M) (V : Z.Opens) (b : Γ(Z, V)) :
     Scheme.Modules.Hom.app ψ V b = b • Scheme.Modules.Hom.app ψ V (unitOne V) :=
-  (congrArg (fun z : Γ(Z, V) => Scheme.Modules.Hom.app ψ V z) (mul_one b)).symm.trans
+  (congrArg (fun z : Γ(Z, V) ↦ Scheme.Modules.Hom.app ψ V z) (mul_one b)).symm.trans
     (Scheme.Modules.Hom.app_smul ψ b (unitOne V))
 
 omit [IsProper g] [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] in
-/-- The action of a morphism of sheaves of modules on sections over `V`, as a linear map. -/
+/-- The map of sections over `V` induced by a map of modules, as a linear map. -/
 def appLinear {Z : Scheme.{u}} {M N : Z.Modules} (φ : M ⟶ N) (V : Z.Opens) :
     Γ(M, V) →ₗ[Γ(Z, V)] Γ(N, V) where
   toFun := φ.app V

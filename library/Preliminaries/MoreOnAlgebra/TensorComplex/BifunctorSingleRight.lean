@@ -2,11 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TensorComplex/BifunctorSingleRight.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Mathlib.Algebra.Homology.Bifunctor
+public import Mathlib.Algebra.Homology.HomotopyCategory.SingleFunctors
 
 /-!
 # The total complex of a bifunctor whose second argument is concentrated in degree zero
@@ -21,11 +22,6 @@ so the degree-`i` term is `F(K^i, N)`.
 
 * `HomologicalComplex.mapBifunctorSingleRightXIso`: the degree-`i` term of `Tot(F(K, N[0]))` is
   `F(K^i, N)`.
-
-## Implementation notes
-
-Only the terms are identified; the differentials are not compared. The hypotheses are exactly
-those of `HomologicalComplex.mapBifunctor`, and additivity of `F` is not assumed.
 
 ## References
 
@@ -54,7 +50,7 @@ theorem isZero_obj_obj_single_obj_X_right (a b : ℤ) (hb : b ≠ 0) :
 variable [F.PreservesZeroMorphisms]
   [HasMapBifunctor K ((CochainComplex.singleFunctor C₂ 0).obj N) F (ComplexShape.up ℤ)]
 
-/-- **The degree-`i` term of `Tot(F(K, N[0]))` is `F(K^i, N)`**: the summand at `(i, 0)` is the
+/-- The degree-`i` term of `Tot(F(K, N[0]))` is `F(K^i, N)`: the summand at `(i, 0)` is the
 whole biproduct. -/
 def mapBifunctorSingleRightXIso (i : ℤ) :
     (mapBifunctor K ((CochainComplex.singleFunctor C₂ 0).obj N) F (ComplexShape.up ℤ)).X i ≅
@@ -62,7 +58,7 @@ def mapBifunctorSingleRightXIso (i : ℤ) :
   let L := (CochainComplex.singleFunctor C₂ 0).obj N
   let q := ιMapBifunctor K L F (ComplexShape.up ℤ) i 0 i (by simp)
   let p : (mapBifunctor K L F (ComplexShape.up ℤ)).X i ⟶ (F.obj (K.X i)).obj (L.X 0) :=
-    mapBifunctorDesc fun a b hab =>
+    mapBifunctorDesc fun a b hab ↦
       if h : b = 0 then by
         subst h
         have ha : a = i := by simpa using hab
@@ -71,7 +67,7 @@ def mapBifunctorSingleRightXIso (i : ℤ) :
       else 0
   have hqp : q ≫ p = 𝟙 _ := by simp [q, p]
   have hpq : p ≫ q = 𝟙 _ := by
-    refine mapBifunctor.hom_ext fun a b hab => ?_
+    refine mapBifunctor.hom_ext fun a b hab ↦ ?_
     by_cases hb : b = 0
     · subst hb
       obtain rfl : a = i := by simpa using hab
@@ -81,5 +77,3 @@ def mapBifunctorSingleRightXIso (i : ℤ) :
     (F.obj (K.X i)).mapIso (singleObjXSelf (ComplexShape.up ℤ) 0 N)
 
 end HomologicalComplex
-
-end

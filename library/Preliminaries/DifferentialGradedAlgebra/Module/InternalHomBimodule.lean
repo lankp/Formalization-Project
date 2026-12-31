@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/InternalHomBimodule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -14,79 +15,27 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # The internal hom into the algebra as a bimodule
 
-Let `(A, d)` and `(B, d)` be differential graded algebras over a commutative ring `R` and let `T`
-be a differential graded `(A, B)`-bimodule. The internal hom
-`S = Hom^•_B(T, B) = Hom_{Mod^{dg}_{(B, d)}}(T, B)`
-is a right differential graded `A`-module, the algebra `A` acting by precomposition with its left
-action on `T` (Tag 0FQR). Because `B` is itself a differential graded `(B, B)`-bimodule, `S`
-carries in addition a *left* differential graded `B`-action: a homogeneous `b ∈ B^n` acts by
-postcomposition with left multiplication by `b`, which is a homogeneous right-`B`-linear
-endomorphism of `B`. This makes `S` a differential graded `(B, A)`-bimodule, which is the first
-assertion of [Stacks, Tag 0BZ0].
-
-The construction is the one of the source read through the internal hom functor of Tag 0FQQ: the
-source obtains the two actions from the composition pairing
-`Hom_B(T, B) ⊗ Hom_B(T, T) → Hom_B(T, B)` of Tag 09LC together with the maps `A → Hom_B(T, T)`
-and `B → Hom_B(B, B)`. Here the right `A`-action is already part of `Hom^•_B(T, B)` (it *is* that
-pairing with `A → Hom_B(T, T)`, built into Tag 0FQR), and the left `B`-action is the image of
-left multiplication under the differential graded functor `Hom^•_B(T, -)` of Tag 0FQQ, which is
-that pairing in its other variable.
-
-Nothing is chosen: the action is the image of an explicit homogeneous endomorphism under an
-already-constructed differential graded functor, and the three conditions defining a left
-differential graded action are the functor's `map_id`, `map_comp` and `map_d`. Its right
-`A`-linearity — the condition that makes it a bimodule structure — is automatic, the morphisms of
-`dgCategory A` being the right `A`-linear maps.
-
-*The structure is unconditional.* Tag 0BZ0 states this assertion under its hypotheses (1) that
-`T` defines a compact object of `D(B, d)` and (2) that `S` represents `R\Hom(T, B)` in
-`D(A, d)`. Neither is needed for the bimodule structure, and neither appears below; the tag
-attribute on `DifferentialGraded.Bimodule.homDualBimodule` is therefore on a statement with no
-hypothesis the source does not have.
-
-*What this file does not cover.* The second assertion of Tag 0BZ0 — the isomorphism
-`N ⊗_B^𝐋 S ⟶ R\Hom(T, N)` functorial in `N` — is **not** proved anywhere, and the clause string
-of the tag attribute below says so. The undervied comparison `N ⊗_B S ⟶ Hom^•_B(T, N)` out of
-which the source builds that map is
-`library/Preliminaries/DifferentialGradedAlgebra/Module/InternalHomTensorComparison.lean`, whose
-implementation notes record exactly what remains.
-
-**Not the graded character dual.** `DifferentialGraded.Bimodule.homDualModule` below is
-`Hom^•_B(T, B)`, homomorphisms into the *algebra* `B`. It is unrelated to the graded character
-dual `A^∨` of `library/Preliminaries/DifferentialGradedAlgebra/Module/CharacterDual.lean`, which is
-homomorphisms into the base ring.
+Let `(A, d)` and `(B, d)` be differential graded algebras over a commutative ring `R` and let `T` be
+a differential graded `(A, B)`-bimodule. The internal hom `S = Hom^•_B(T, B)` is a differential
+graded `(B, A)`-bimodule: `A` acts on the right by precomposition with its left action on `T`, and
+`B` acts on the left by postcomposition with left multiplication on `B`.
 
 ## Main definitions
 
-* `DifferentialGraded.Bimodule.regularBimodule`: a differential graded algebra as a differential
-  graded bimodule over itself.
-* `DifferentialGraded.Bimodule.homDualPresentation` and
-  `DifferentialGraded.Bimodule.homDualModule`: the chosen presentation of `S = Hom^•_B(T, B)` and
-  its underlying right differential graded `A`-module.
-* `DifferentialGraded.Bimodule.homDualActionHomogeneous`: the action of a homogeneous element of
-  `B` on `S`, as a homogeneous right-`A`-linear endomorphism of `S`.
-* `DifferentialGraded.Bimodule.homDualLeftAction`: the resulting left differential graded
-  `B`-action on the complex underlying `S`.
-* `DifferentialGraded.Bimodule.homDualBimodule`: **the differential graded `(B, A)`-bimodule
-  structure on `S` of Tag 0BZ0**.
+* `DifferentialGraded.Bimodule.regularBimodule`: a differential graded algebra as a bimodule over
+  itself
+* `DifferentialGraded.Bimodule.homDualModule`: the right differential graded `A`-module `S`
+* `DifferentialGraded.Bimodule.homDualBimodule`: the differential graded `(B, A)`-bimodule `S`
 
 ## Main results
 
-* `DifferentialGraded.Bimodule.leftMulRegular_apply`: left multiplication on the regular module
-  is left multiplication.
-* `DifferentialGraded.Bimodule.homDualSmul`: the action of a homogeneous element of `B` on a
-  homogeneous element of `S`, in its graded piece.
-* `DifferentialGraded.Bimodule.homDualBimodule_action_apply`: the homogeneous right-`B`-linear
-  map `T → B` attached to `b · f` is `t ↦ b * f t`. This is the identification that says the
-  structure constructed below is the one Tag 0BZ0 asks for.
+* `DifferentialGraded.Bimodule.homDualBimodule_action_apply`: the map `b · f` is `t ↦ b * f t`
 
 ## References
 
-* [Stacks Project, Tag 0BZ0](https://stacks.math.columbia.edu/tag/0BZ0); the internal hom is
-  [Tag 0FQR](https://stacks.math.columbia.edu/tag/0FQR), its functoriality
-  [Tag 0FQQ](https://stacks.math.columbia.edu/tag/0FQQ), the composition pairing the source uses
-  [Tag 09LC](https://stacks.math.columbia.edu/tag/09LC), and the regular bimodule
-  [Tag 0BYX](https://stacks.math.columbia.edu/tag/0BYX).
+* [Stacks Project, Tag 0BZ0](https://stacks.math.columbia.edu/tag/0BZ0)
+* [Stacks Project, Tag 0FQR](https://stacks.math.columbia.edu/tag/0FQR)
+* [Stacks Project, Tag 0FQQ](https://stacks.math.columbia.edu/tag/0FQQ)
 -/
 
 @[expose] public noncomputable section
@@ -98,8 +47,6 @@ namespace DifferentialGraded.Bimodule
 universe u
 
 variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra.{u, u} R}
-
-/-! ### The regular bimodule -/
 
 /-- A differential graded algebra as a differential graded bimodule over itself: the regular
 right module with the left action by multiplication. -/
@@ -158,8 +105,6 @@ theorem leftMulRegular_d {n : ℤ} (b : B.grading n) :
       (dgCategory B).d (leftMulRegular b) :=
   leftMulHomogeneous_d (regularBimodule B) b
 
-/-! ### The internal hom into the algebra -/
-
 /-- The chosen presentation of the internal hom `S = Hom^•_B(T, B)` of a differential graded
 `(A, B)`-bimodule `T`, as a right differential graded `A`-module. -/
 abbrev homDualPresentation (T : Bimodule A B) :
@@ -176,25 +121,25 @@ regular module, with the resulting endomorphism of `S = Hom^•_B(T, B)` named a
 def homDualMap (T : Bimodule A B) {n : ℤ}
     (f : (dgCategory B).Hom (regularModule B) (regularModule B) n) :
     HomogeneousMap A (homDualModule T) (homDualModule T) n :=
-  (homDGFunctorData A B T.rightModule T.leftAction).functor.map f
+  (homDGFunctor A B T.rightModule T.leftAction).map f
 
 /-- `homDualMap T` is additive. -/
 theorem homDualMap_add (T : Bimodule A B) {n : ℤ}
     (f g : (dgCategory B).Hom (regularModule B) (regularModule B) n) :
     homDualMap T (f + g) = homDualMap T f + homDualMap T g :=
-  (homDGFunctorData A B T.rightModule T.leftAction).functor.map_add f g
+  (homDGFunctor A B T.rightModule T.leftAction).map_add f g
 
 /-- `homDualMap T` is `R`-linear. -/
 theorem homDualMap_smul (T : Bimodule A B) {n : ℤ} (r : R)
     (f : (dgCategory B).Hom (regularModule B) (regularModule B) n) :
     homDualMap T (r • f) = r • homDualMap T f :=
-  (homDGFunctorData A B T.rightModule T.leftAction).functor.map_smul r f
+  (homDGFunctor A B T.rightModule T.leftAction).map_smul r f
 
 /-- `homDualMap T` sends the identity of `B` to the identity of `S = Hom^•_B(T, B)`. -/
 theorem homDualMap_id (T : Bimodule A B) :
     homDualMap T ((dgCategory B).id (regularModule B)) =
       (dgCategory A).id (homDualModule T) :=
-  (homDGFunctorData A B T.rightModule T.leftAction).functor.map_id (regularModule B)
+  (homDGFunctor A B T.rightModule T.leftAction).map_id (regularModule B)
 
 /-- `homDualMap T` preserves composition. -/
 theorem homDualMap_comp (T : Bimodule A B) {m n k : ℤ} (h : m + n = k)
@@ -202,17 +147,16 @@ theorem homDualMap_comp (T : Bimodule A B) {m n k : ℤ} (h : m + n = k)
     (f : (dgCategory B).Hom (regularModule B) (regularModule B) n) :
     homDualMap T ((dgCategory B).comp h g f) =
       (dgCategory A).comp h (homDualMap T g) (homDualMap T f) :=
-  (homDGFunctorData A B T.rightModule T.leftAction).functor.map_comp h g f
+  (homDGFunctor A B T.rightModule T.leftAction).map_comp h g f
 
 /-- `homDualMap T` commutes with the differentials of the differential graded categories. -/
 theorem homDualMap_d (T : Bimodule A B) {n : ℤ}
     (f : (dgCategory B).Hom (regularModule B) (regularModule B) n) :
     homDualMap T ((dgCategory B).d f) = (dgCategory A).d (homDualMap T f) :=
-  (homDGFunctorData A B T.rightModule T.leftAction).functor.map_d f
+  (homDGFunctor A B T.rightModule T.leftAction).map_d f
 
-/-- The action of a homogeneous element `b ∈ B^n` on `S = Hom^•_B(T, B)`, as a homogeneous
-right-`A`-linear endomorphism of `S` of degree `n`: it is the image, under the internal hom
-functor `Hom^•_B(T, -)` of Tag 0FQQ, of left multiplication by `b` on `B`. -/
+/-- The action of `b ∈ B^n` on `S = Hom^•_B(T, B)`, a homogeneous right `A`-linear endomorphism of
+degree `n`. -/
 def homDualActionHomogeneous (T : Bimodule A B) {n : ℤ} (b : B.grading n) :
     HomogeneousMap A (homDualModule T) (homDualModule T) n :=
   homDualMap T (leftMulRegular b)
@@ -252,29 +196,23 @@ def homDualLeftAction (T : Bimodule A B) :
       homDualActionHomogeneous, leftMulRegular_d, homDualMap_d,
       homogeneousMapCochain_differential]
 
-/-- **Stacks 0BZ0**, first assertion. For a differential graded `(A, B)`-bimodule `T`, the
-internal hom `S = Hom_{Mod^{dg}_{(B, d)}}(T, B)` is a differential graded `(B, A)`-bimodule: the
-right `A`-action is precomposition with the left action of `A` on `T`, and the left `B`-action is
-postcomposition with left multiplication on `B`. -/
+/-- The differential graded `(B, A)`-bimodule `S = Hom^•_B(T, B)`: `A` acts by precomposition with
+its left action on `T` and `B` by postcomposition with left multiplication. -/
 @[stacks 0BZ0 "the (B, A)-bimodule structure on S = Hom(T, B)"]
 def homDualBimodule (T : Bimodule A B) : Bimodule B A where
   rightModule := homDualModule T
   leftAction :=
-    ⟨homDualLeftAction T, fun n b =>
-      ⟨homDualActionHomogeneous T b, fun p x =>
-        homogeneousMapCochain_v' A (homDualModule T) n _ p (p + n) rfl x⟩⟩
-
-/-! ### The action is left multiplication -/
+    ⟨homDualLeftAction T, fun n b ↦
+      ⟨homDualActionHomogeneous T b, fun p x ↦
+        homogeneousMapCochain_v A (homDualModule T) n _ p (p + n) rfl x⟩⟩
 
 /-- The action of a homogeneous `b ∈ B^n` on a homogeneous element of `S = Hom^•_B(T, B)`, as an
 element of the degree-shifted graded piece. -/
 def homDualSmul (T : Bimodule A B) {n p : ℤ} (b : B.grading n)
     (f : (homDualModule T).grading p) : (homDualModule T).grading (p + n) :=
-  ((homDualLeftAction T).action n b).v p (p + n) (by omega) f
+  ((homDualLeftAction T).action n b).v p (p + n) (by lia) f
 
-/-- **The left `B`-action on `S = Hom^•_B(T, B)` is left multiplication.** The homogeneous
-right-`B`-linear map `T → B` attached to the action of a homogeneous `b ∈ B^n` on a degree-`p`
-element `f` of `S` is `t ↦ b * f t`. -/
+/-- For `b ∈ B^n` and `f ∈ S^p`, the map `b · f : T → B` is `t ↦ b * f t`. -/
 theorem homDualBimodule_action_apply (T : Bimodule A B) (n p q : ℤ) (b : B.grading n)
     (f : (homDualModule T).grading p) (x : T.rightModule.grading q) :
     ((((homDualPresentation T).homogeneousEquiv (p + n)) (homDualSmul T b f)).1
@@ -291,11 +229,11 @@ theorem homDualBimodule_action_apply (T : Bimodule A B) (n p q : ℤ) (b : B.gra
   have hcomm : v ∈ (homDualModule T).grading (n + p) := by
     rw [add_comm n p]; exact hplus
   have hval : homDualSmul T b f = ⟨v, hplus⟩ :=
-    Subtype.ext (homogeneousMapCochain_v' A (homDualModule T) n
+    Subtype.ext (homogeneousMapCochain_v A (homDualModule T) n
       (homDualActionHomogeneous T b) p (p + n) rfl f)
   rw [hval]
   refine (homogeneousEquiv_val_apply_congr (homDualPresentation T)
-    (show p + n = n + p by omega) ⟨v, hplus⟩
+    (show p + n = n + p by lia) ⟨v, hplus⟩
     (⟨v, hcomm⟩ : (homDualModule T).grading (n + p)) rfl x).trans ?_
   have hpost : v = (((homDualPresentation T).homogeneousEquiv (n + p)).symm g).1 :=
     homPostcompHomogeneousMap_apply A B T.rightModule T.leftAction

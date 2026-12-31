@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ReesTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -11,37 +11,20 @@ public import SchemeTheory.ConstructionsOfSchemes.Limits.ProjGradedSurjection01N
 public import SchemeTheory.Divisors.AlgebraicGeometry.Blowup.Basic
 
 /-!
-# Transport of the affine blowup along a map of the coefficient ring
+# Rees algebras and homomorphisms of rings
 
-A ring map `φ : R ⟶ S` carrying an ideal `I ⊆ R` onto an ideal `J ⊆ S` carries the Rees algebra
-`R[It]` into `S[Jt]` degreewise, by applying `φ` to the coefficients. When `φ` is invertible the
-induced map of graded rings is invertible too, so the blowup of `Spec S` in `J` is the blowup of
-`Spec R` in `I` base changed along `Spec φ`.
+Let `φ : R ⟶ S` be a homomorphism of rings that maps an ideal `I` onto generators of an ideal `J`.
+It gives a homomorphism of the Rees algebras, and a morphism of the blowups over `Spec φ`. If `φ` is
+an isomorphism, then so is this morphism.
 
 ## Main definitions
 
-* `DCAG.Blowup.reesAlgebraHom` is the map `R[It] ⟶ S[Jt]` applying `φ` to the coefficients.
-* `DCAG.Blowup.reesGradedHom` is that map as a homomorphism of graded rings.
+* `DCAG.Blowup.reesGradedHom`: the homomorphism of the Rees algebras.
 
 ## Main results
 
-* `DCAG.Blowup.reesGradedHom_comp` and `DCAG.Blowup.surjective_reesGradedHom`: a two-sided
-  inverse of `φ` induces a two-sided inverse of the transport, which is therefore surjective.
-* `DCAG.Blowup.isIso_map_reesGradedHom`: `Proj` of the transport along an isomorphism is an
-  isomorphism.
-* `DCAG.Blowup.gradedZeroRingHom_reesGradedHom` and
-  `DCAG.Blowup.map_reesGradedHom_comp_toSpec`: on degree zero the transport is `φ` itself, so
-  the induced morphism of blowups lies over `Spec φ`.
-
-## Implementation notes
-
-The hypothesis is an equality `Ideal.map φ I = J` rather than an inclusion, so that the
-degreewise condition `coeff i ∈ Jⁱ` of `mem_reesAlgebra_iff` is checked by rewriting rather than
-by monotonicity of ideal powers; both directions of the transport are then instances of the same
-definition, with no transport of `reesGrading` along an equality of ideals.
-
-`AlgebraicGeometry.Proj.isIso_map` wants a two-sided graded inverse, which is what
-`DCAG.Blowup.reesGradedHom_comp` supplies in both orders.
+* `DCAG.Blowup.isIso_map_reesGradedHom`
+* `DCAG.Blowup.map_reesGradedHom_comp_toSpec`
 
 ## References
 
@@ -58,7 +41,8 @@ namespace DCAG.Blowup
 
 variable {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S) (I : Ideal R) (J : Ideal S)
 
-/-- The map of Rees algebras induced by a ring map carrying `I` onto `J`. -/
+/-- The homomorphism of Rees algebras given by a homomorphism of rings: it is applied to the
+coefficients. -/
 def reesAlgebraHom (h : Ideal.map φ I = J) : reesAlgebra I →+* reesAlgebra J where
   toFun f := ⟨Polynomial.map φ (f : Polynomial R), by
     rw [mem_reesAlgebra_iff]
@@ -70,14 +54,14 @@ def reesAlgebraHom (h : Ideal.map φ I = J) : reesAlgebra I →+* reesAlgebra J 
   map_zero' := Subtype.ext (by simp)
   map_add' _ _ := Subtype.ext (by simp)
 
-/-- The underlying polynomial of the image under `reesAlgebraHom` is obtained by applying `φ` to
-the coefficients. -/
+/-- The homomorphism `reesAlgebraHom` applies `φ` to the coefficients. -/
 @[simp]
 theorem coe_reesAlgebraHom (h : Ideal.map φ I = J) (f : reesAlgebra I) :
     ((reesAlgebraHom φ I J h f : reesAlgebra J) : Polynomial S) =
       Polynomial.map φ (f : Polynomial R) := rfl
 
-/-- The map of Rees algebras induced by a ring map carrying `I` onto `J`, as a graded map. -/
+/-- The homomorphism of Rees algebras given by a homomorphism of rings, as a homomorphism of graded
+rings. -/
 def reesGradedHom (h : Ideal.map φ I = J) : reesGrading I →+*ᵍ reesGrading J where
   __ := reesAlgebraHom φ I J h
   map_mem := by
@@ -86,36 +70,34 @@ def reesGradedHom (h : Ideal.map φ I = J) : reesGrading I →+*ᵍ reesGrading 
       Polynomial.map φ (x : Polynomial R) from rfl, Polynomial.coeff_map,
       (mem_reesGrading_iff I).mp hx i hi, map_zero]
 
-/-- The underlying polynomial of the image under `reesGradedHom` is obtained by applying `φ` to
-the coefficients. -/
+/-- The homomorphism `reesGradedHom` applies `φ` to the coefficients. -/
 @[simp]
 theorem coe_reesGradedHom (h : Ideal.map φ I = J) (f : reesAlgebra I) :
     ((reesGradedHom φ I J h f : reesAlgebra J) : Polynomial S) =
       Polynomial.map φ (f : Polynomial R) := rfl
 
-/-- Mapping a polynomial along `f` and then `g` is the identity when `g.comp f` is. -/
+/-- If `g ∘ f` is the identity, then so is its application to the coefficients of a polynomial. -/
 private theorem map_map_eq_self {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
     (g : B →+* A) (hgf : g.comp f = RingHom.id A) (p : Polynomial A) :
     Polynomial.map g (Polynomial.map f p) = p := by
   rw [Polynomial.map_map, hgf, Polynomial.map_id]
 
-/-- If `ψ.comp φ` is the identity, then the transport along `ψ` composed with the transport along
-`φ` is the identity of the graded Rees algebra of `I`. -/
+/-- If `ψ ∘ φ` is the identity, then so is the composite of the homomorphisms of Rees algebras. -/
 theorem reesGradedHom_comp (h : Ideal.map φ I = J) (ψ : S →+* R) (h' : Ideal.map ψ J = I)
     (hψφ : ψ.comp φ = RingHom.id R) :
     (reesGradedHom ψ J I h').comp (reesGradedHom φ I J h) = GradedRingHom.id (reesGrading I) := by
-  refine GradedRingHom.ext fun f => Subtype.ext ?_
+  refine GradedRingHom.ext fun f ↦ Subtype.ext ?_
   exact map_map_eq_self φ ψ hψφ _
 
-/-- If `φ` has a right inverse `ψ` carrying `J` onto `I`, then the transport along `φ` is
-surjective. -/
+/-- If `φ ∘ ψ` is the identity, then the homomorphism of Rees algebras given by `φ` is surjective.
+-/
 theorem surjective_reesGradedHom (h : Ideal.map φ I = J) (ψ : S →+* R) (h' : Ideal.map ψ J = I)
     (hφψ : φ.comp ψ = RingHom.id S) : Function.Surjective (reesGradedHom φ I J h) := by
   intro g
   refine ⟨reesGradedHom ψ J I h' g, Subtype.ext ?_⟩
   exact map_map_eq_self ψ φ hφψ _
 
-/-- **The affine blowup transported along an isomorphism of the coefficient ring.** -/
+/-- The morphism of blowups given by an isomorphism of rings is an isomorphism. -/
 theorem isIso_map_reesGradedHom (h : Ideal.map φ I = J) (ψ : S →+* R) (h' : Ideal.map ψ J = I)
     (hψφ : ψ.comp φ = RingHom.id R) (hφψ : φ.comp ψ = RingHom.id S) :
     IsIso (Proj.map (reesGradedHom φ I J h)
@@ -125,16 +107,16 @@ theorem isIso_map_reesGradedHom (h : Ideal.map φ I = J) (ψ : S →+* R) (h' : 
     (Proj.irrelevant_le_map_of_surjective _ (surjective_reesGradedHom ψ J I h' φ h hψφ))
     (reesGradedHom_comp φ I J h ψ h' hψφ) (reesGradedHom_comp ψ J I h' φ h hφψ)
 
-/-- On the degree-zero parts the transport is the ring map itself. -/
+/-- In degree zero, the homomorphism of Rees algebras given by `φ` is `φ`. -/
 theorem gradedZeroRingHom_reesGradedHom (h : Ideal.map φ I = J) :
     (reesGradedHom φ I J h).gradedZeroRingHom.comp (reesGradingZeroEquiv I).toRingHom =
       (reesGradingZeroEquiv J).toRingHom.comp φ := by
-  refine RingHom.ext fun r => Subtype.ext (Subtype.ext ?_)
+  refine RingHom.ext fun r ↦ Subtype.ext (Subtype.ext ?_)
   change Polynomial.map φ ((algebraMap R (reesAlgebra I) r : Polynomial R)) =
     ((algebraMap S (reesAlgebra J) (φ r) : Polynomial S))
   simp
 
-/-- **The transport is a morphism over the transported base.** -/
+/-- The morphism of blowups given by `φ` is compatible with `Spec φ`. -/
 theorem map_reesGradedHom_comp_toSpec (h : Ideal.map φ I = J)
     (hle : HomogeneousIdeal.irrelevant (reesGrading J) ≤
       (HomogeneousIdeal.irrelevant (reesGrading I)).map (reesGradedHom φ I J h)) :

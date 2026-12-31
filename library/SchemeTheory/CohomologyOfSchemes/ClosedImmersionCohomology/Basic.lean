@@ -2,67 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedImmersionCohomology/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.PushforwardOfAnInjective
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforwardRelative
-public import Preliminaries.CohomologyOfSheaves.ModuleComparison.SectionsOverAnOpen
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictModules
 public import Preliminaries.DerivedCategories.ClosedImmersionCohomology.DerivedCollapse
+public import Preliminaries.DerivedCategories.DerivableOfInverts
 public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.AffineBase
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.Relative
 
 /-!
-# Cohomology does not change along a closed immersion
+# Cohomology of the direct image along a closed immersion
 
-For a closed immersion of schemes `i : Z ⟶ X` and a sheaf of modules `G` on `Z`, the cohomology
-of `i_* G` on `X` is the cohomology of `G` on `Z`:
-
-`Rⁿ Γ(Z, G) ≅ Rⁿ Γ(X, i_* G)`.
-
-The two sides are modules over *different* rings — `Γ(Z, ⊤)` and `Γ(X, ⊤)` — so the comparison
-is stated after restriction of scalars along `i.appTop : Γ(X, ⊤) ⟶ Γ(Z, ⊤)`, exactly as the
-underived identification `DCAG.Cohomology.AffineBase.sectionsRestrictionIsoTop` is. There is no
-isomorphism between the two sides as written without that decoration, because there is no
-functor between the two categories without it.
+Let `i : Z ⟶ X` be a closed immersion of schemes and `G` a sheaf of modules on `Z`.  Then `Hⁿ(Z, G)
+≅ Hⁿ(X, i_* G)` as modules over `Γ(X, ⊤)`, which acts on the left hand side through `i.appTop : Γ(X,
+⊤) ⟶ Γ(Z, ⊤)`.
 
 ## Main results
 
-* `DCAG.Cohomology.ClosedImmersion.rightAcyclic_moduleGlobalSections_pushforward_injective`:
-  global sections on `X` are acyclic on the pushforward of an injective module. True for an
-  arbitrary morphism of schemes; this is [Stacks, Tag 01EX] part (2) at the whole space.
-* `DCAG.Cohomology.ClosedImmersion.closedImmersionCohomologyIso`: the natural isomorphism
-  `Rⁿ Γ_Z ⋙ restrictScalars i.appTop ≅ i_* ⋙ Rⁿ Γ_X`, for `i` a closed immersion, every `n`,
-  and **every** sheaf of modules on `Z` — no quasi-coherence, no properness, no Noetherian
-  hypothesis.
-* `DCAG.Cohomology.ClosedImmersion.cohomologyObjIsoPushforward`: the same at a fixed module,
-  in the object spelling a consumer uses.
-
-## Implementation notes
-
-**What is special about a closed immersion, and what is not.** The route is the collapse of the
-derived functor of the composite `Γ_X ∘ i_* = Γ_Z` (`rightDerivedCompIsoOfAcyclic`), which needs
-two things of `i_*`: that it carry injectives to `Γ_X`-acyclic objects, and that it be exact.
-The *first* is not special at all — [Stacks, Tag 01EX] part (2) gives it for an arbitrary
-morphism of ringed spaces, which is why the Leray spectral sequence of a general morphism has
-`Rᵖ Γ ∘ Rᑫ f_*` as its page. The *second* is what closedness buys, and it is proved as
-`AlgebraicGeometry.Scheme.Modules.preservesFiniteColimits_pushforward_of_isClosedImmersion`:
-once `i_*` is exact it is its own derived functor, so the composite collapses degreewise instead
-of only to a spectral sequence.
-
-**`i_*` does not preserve injectives, so the usual splitting lemma does not apply.**
-`DCAG.Cohomology.CompositeRightDerived.compRightDerivedNatIso` would give the same conclusion
-from `(i_*).PreservesInjectiveObjects`, and that hypothesis is false here: for `Z = Spec k`
-closed in `X = Spec k[x]/(x²)`, `i_*` is restriction of scalars along `k[x]/(x²) ⟶ k`, whose left
-adjoint `− ⊗ k` is not exact, and indeed `k` is not injective over the self-injective ring
-`k[x]/(x²)`. Acyclicity of the values is the weaker hypothesis that survives, which is why
-`rightDerivedCompIsoOfAcyclic` is stated with it.
-
-**Spelling.** Everything here is in Mathlib's `ℕ`-indexed `Functor.rightDerived` of module-valued
-global sections. It is not the `ℤ`-indexed `rightDerivedPlus` and not `Hgroup`; the crossings to
-those are `DCAG.DerivedIndexing.rightDerivedIso` and
-`DCAG.Cohomology.AffineBase.rightAcyclic_moduleGlobalSections`'s route respectively, and
-neither is performed here.
+* `DCAG.Cohomology.ClosedImmersion.rightAcyclic_moduleGlobalSections_pushforward_injective`: the
+  direct image of an injective module along a morphism of schemes is acyclic for the global
+  sections.
+* `DCAG.Cohomology.ClosedImmersion.closedImmersionCohomologyIso`: the isomorphism, natural in `G`.
+* `DCAG.Cohomology.ClosedImmersion.cohomologyObjIsoPushforward`: the isomorphism for one `G`.
 
 ## References
 
@@ -77,6 +42,7 @@ open scoped AlgebraicGeometry
 
 namespace DCAG.Cohomology.ClosedImmersion
 
+open _root_.AlgebraicGeometry (moduleGlobalSections)
 open DCAG.Cohomology.AffineBase
 
 universe u
@@ -86,9 +52,8 @@ attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDeriv
 
 variable {Z X : AlgebraicGeometry.Scheme.{u}} (i : Z ⟶ X)
 
-/-- **[Stacks, Tag 01EX] part (2) at the whole space.** Global sections on the target are
-acyclic on the pushforward of an injective sheaf of modules. No hypothesis on `i`: this is the
-acyclicity that makes the Leray comparison of an arbitrary morphism available. -/
+/-- **Stacks 01EX.** The direct image of an injective sheaf of modules along a morphism of schemes
+is acyclic for the global sections. -/
 theorem rightAcyclic_moduleGlobalSections_pushforward_injective
     (I : Z.Modules) (hI : Injective I) :
     (moduleGlobalSections X).rightAcyclic
@@ -96,10 +61,8 @@ theorem rightAcyclic_moduleGlobalSections_pushforward_injective
   @DCAG.Cohomology.PushforwardAcyclic.pushforward_injective_rightAcyclic _ _
     (asRingedSpaceHom i) I hI ⊤
 
-/-- **Cohomology does not change along a closed immersion.** For a closed immersion
-`i : Z ⟶ X`, the `n`-th cohomology of a sheaf of modules on `Z`, viewed as a `Γ(X, ⊤)`-module
-along `i.appTop`, is the `n`-th cohomology on `X` of its pushforward. Naturally in the module,
-and for every sheaf of modules on `Z`. -/
+/-- For a closed immersion `i : Z ⟶ X` and a sheaf of modules `G` on `Z`, the natural isomorphism
+`Hⁿ(Z, G) ≅ Hⁿ(X, i_* G)` of modules over `Γ(X, ⊤)`. -/
 noncomputable def closedImmersionCohomologyIso
     [AlgebraicGeometry.IsClosedImmersion i] (n : ℕ) :
     (moduleGlobalSections Z).rightDerived n ⋙ ModuleCat.restrictScalars i.appTop.hom ≅
@@ -116,9 +79,8 @@ noncomputable def closedImmersionCohomologyIso
       (AlgebraicGeometry.Scheme.Modules.pushforward i) (moduleGlobalSections X)
       (rightAcyclic_moduleGlobalSections_pushforward_injective i) n
 
-/-- **Cohomology does not change along a closed immersion**, at a fixed sheaf of modules: the
-`n`-th cohomology on `X` of `i_* G` is the `n`-th cohomology of `G` on `Z` with scalars
-restricted along `i.appTop`. -/
+/-- For a closed immersion `i : Z ⟶ X` and a sheaf of modules `G` on `Z`, the isomorphism `Hⁿ(X, i_*
+G) ≅ Hⁿ(Z, G)` of modules over `Γ(X, ⊤)`. -/
 noncomputable def cohomologyObjIsoPushforward
     [AlgebraicGeometry.IsClosedImmersion i] (G : Z.Modules) (n : ℕ) :
     ((moduleGlobalSections X).rightDerived n).obj

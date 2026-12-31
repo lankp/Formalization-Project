@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/ProjectionFormulaDual.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,33 +13,25 @@ public import Preliminaries.Categories.Adjunction.ProjectionFormulaMap
 public import Preliminaries.Categories.Monoidal.Rigid
 
 /-!
-# The projection formula for a dual is the mate of the inverse projection formula
+# The projection formula map of a dual
 
-Let `F : C ⥤ D` be a strong monoidal functor with a right adjoint `G`, `adj : F ⊣ G`. For `K` in
-`C` the *projection formula map* `K ⊗ G E ⟶ G (F K ⊗ E)` is the mate, for `adj` on both sides,
-of the oplax structure map `δ : F (K ⊗ X) ⟶ F K ⊗ F X`. If `K'` is a right dual of `K`
-(`ExactPairing K K'`), then `F K'` is a right dual of `F K` (`CategoryTheory.ExactPairing.map`),
-tensoring with `K'` is left adjoint to tensoring with `K` on both sides
-(`CategoryTheory.tensorLeftAdjunction`), and the mate of the projection formula map for `K'` for
-these two adjunctions is the inverse of the projection formula map for `K`. In particular the
-projection formula map of a dualizable object is invertible.
+Let `F : C ⥤ D` be a strong monoidal functor with a right adjoint `G`. The projection formula map
+`K ⊗ G E ⟶ G (F K ⊗ E)` is the mate of `δ : F (K ⊗ X) ⟶ F K ⊗ F X`. If `K` and `K'` form an exact
+pairing, then the mate of the projection formula map of `K'` is the inverse of that of `K`.
 
 ## Main definitions
 
 * `CategoryTheory.ProjectionFormula.tensorLeftδ`, `CategoryTheory.ProjectionFormula.tensorLeftμ`:
-  the structure maps of `F` with a fixed left factor, as 2-squares.
-* `CategoryTheory.ProjectionFormula.projection`: the projection formula map as a 2-square.
+  the structure maps of `F` with a fixed left factor
+* `CategoryTheory.ProjectionFormula.projection`: the projection formula map
 
 ## Main results
 
-* `CategoryTheory.ProjectionFormula.adjunctionTensorMap_eq_projection_app`: the projection formula
-  map is `CategoryTheory.adjunctionTensorMap` for the comparison `δ`.
-* `CategoryTheory.ProjectionFormula.mateEquiv_tensorLeftμ`: for a pairing `(K, K')`, the mate of
-  `μ` with left factor `K'` is `δ` with left factor `K`.
-* `CategoryTheory.ProjectionFormula.mateEquiv_projection_comp_projection` and
+* `CategoryTheory.ProjectionFormula.mateEquiv_tensorLeftμ`: the mate of `μ` with left factor `K'` is
+  `δ` with left factor `K`
+* `CategoryTheory.ProjectionFormula.mateEquiv_projection_comp_projection`,
   `CategoryTheory.ProjectionFormula.projection_comp_mateEquiv_projection`: the mate of the
-  projection formula map for `K'` is inverse to the projection formula map for `K`.
--/
+  projection formula map of `K'` is inverse to that of `K` -/
 
 @[expose] public section
 
@@ -56,8 +49,8 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
 2-square `tensorLeft K ⋙ F ⟶ F ⋙ tensorLeft (F K)`. -/
 def tensorLeftδ (K : C) : TwoSquare (tensorLeft K) F F (tensorLeft (F.obj K)) :=
   TwoSquare.mk _ _ _ _
-    { app := fun X => δ F K X
-      naturality := fun _ _ f => (δ_natural_right F K f).symm }
+    { app := fun X ↦ δ F K X
+      naturality := fun _ _ f ↦ (δ_natural_right F K f).symm }
 
 /-- The component of `tensorLeftδ F K` at `X` is `δ F K X`. -/
 @[simp]
@@ -67,8 +60,8 @@ theorem tensorLeftδ_app (K X : C) : (tensorLeftδ F K).app X = δ F K X := rfl
 2-square `F ⋙ tensorLeft (F K) ⟶ tensorLeft K ⋙ F`. -/
 def tensorLeftμ (K : C) : TwoSquare F (tensorLeft K) (tensorLeft (F.obj K)) F :=
   TwoSquare.mk _ _ _ _
-    { app := fun X => μ F K X
-      naturality := fun _ _ f => μ_natural_right F K f }
+    { app := fun X ↦ μ F K X
+      naturality := fun _ _ f ↦ μ_natural_right F K f }
 
 /-- The component of `tensorLeftμ F K` at `X` is `μ F K X`. -/
 @[simp]
@@ -121,9 +114,8 @@ theorem mateEquiv_tensorLeftμ (K K' : C) [ExactPairing K K'] :
 
 variable {G : D ⥤ C} (adj : F ⊣ G)
 
-/-- **The projection formula map** `K ⊗ G E ⟶ G (F K ⊗ E)`, natural in `E`, as a 2-square
-`G ⋙ tensorLeft K ⟶ tensorLeft (F K) ⋙ G`: the mate of `tensorLeftδ F K` for `adj` on both
-sides. -/
+/-- The projection formula map `K ⊗ G E ⟶ G (F K ⊗ E)`, natural in `E`: the mate of
+`tensorLeftδ F K` for `F ⊣ G`. -/
 def projection (K : C) : TwoSquare G (tensorLeft (F.obj K)) (tensorLeft K) G :=
   mateEquiv adj adj (tensorLeftδ F K)
 
@@ -135,9 +127,8 @@ theorem projection_app (K : C) (E : D) :
         G.map (F.obj K ◁ adj.counit.app E) := by
   simp [projection]
 
-/-- **The projection formula map is `CategoryTheory.adjunctionTensorMap`** for the tensor
-products with their factors exchanged, `(X, K) ↦ K ⊗ X`, and a comparison whose component at
-`(X, K)` is `δ F K X`. -/
+/-- The projection formula map is `CategoryTheory.adjunctionTensorMap` of the tensor product
+`(X, K) ↦ K ⊗ X` and the comparison `δ F K X`. -/
 theorem adjunctionTensorMap_eq_projection_app
     (α : (Prod.swap C C ⋙ Functor.uncurry.obj (curriedTensor C)) ⋙ F ⟶
       F.prod F ⋙ (Prod.swap D D ⋙ Functor.uncurry.obj (curriedTensor D)))
@@ -154,8 +145,8 @@ theorem projection_natTrans_eq_conjugateEquiv (K K' : C) [ExactPairing K K'] :
       conjugateEquiv ((tensorLeftAdjunction K K').comp adj)
         (adj.comp (tensorLeftAdjunction (F.obj K) (F.obj K'))) (tensorLeftμ F K') := by
   let := ExactPairing.map F K K'
-  rw [← iterated_mateEquiv_conjugateEquiv, mateEquiv_tensorLeftμ]
-  rfl
+  exact (congrArg _ (mateEquiv_tensorLeftμ ..)).symm.trans
+    (iterated_mateEquiv_conjugateEquiv ..)
 
 /-- The mate of the projection formula map for `K'` is the conjugate of `δ`, for the composite
 adjunctions `F ⋙ (F K' ⊗ -) ⊣ (F K ⊗ -) ⋙ G` and `(K' ⊗ -) ⋙ F ⊣ G ⋙ (K ⊗ -)`. -/
@@ -175,8 +166,8 @@ theorem tensorLeftμ_comp_tensorLeftδ (K : C) :
   ext X
   simp
 
-/-- **The mate of the projection formula map for `K'` inverts the projection formula map for
-`K`**, on the side of `G (F K ⊗ -)`. -/
+/-- The mate of the projection formula map of `K'` followed by the projection formula map of `K` is
+the identity. -/
 theorem mateEquiv_projection_comp_projection (K K' : C) [ExactPairing K K'] :
     letI := ExactPairing.map F K K'
     (mateEquiv (tensorLeftAdjunction (F.obj K) (F.obj K')) (tensorLeftAdjunction K K')

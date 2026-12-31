@@ -2,13 +2,10 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/SpreadingOut/ColimitSystem.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-import Preliminaries.CommutativeAlgebra.EssentialFiniteness.ColimitFinitePresentation.LocalRingColimit
-import Preliminaries.CommutativeAlgebra.EssentialFiniteness.ColimitFinitePresentation.QuotientColimit
-import Preliminaries.CommutativeAlgebra.EssentialFiniteness.ColimitFinitePresentation.LocalizationColimit
 import Preliminaries.CommutativeAlgebra.EssentialFiniteness.ColimitFinitePresentation.BaseChangeLocalization
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Tactic.Polynomial.Basic
@@ -16,13 +13,16 @@ import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Algebra.Colimit.Ring
 import Mathlib.CategoryTheory.Limits.ConcreteCategory.Filtered
-import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
 import Mathlib.CategoryTheory.Filtered.Final
+public import Mathlib.CategoryTheory.Limits.Preserves.Filtered
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Mathlib.CategoryTheory.Limits.Filtered
 public import Mathlib.Algebra.Category.Grp.Colimits
 
 public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Composition
+public import Preliminaries.CommutativeAlgebra.Module.DirectLimit.FinitePresentation
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -32,9 +32,9 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 * `DCAG.SpreadingOut.LocalModuleSystem.sysFunctor`: a directed system of rings as a functor.
 * `DCAG.SpreadingOut.LocalModuleSystem.sysIsColimit`: its direct limit is a colimit.
-* `DCAG.SpreadingOut.LocalModuleSystem.relQuot`: the modules presented by the lifted relations.
-* `DCAG.SpreadingOut.LocalModuleSystem.modCocone`: the cocone of these modules with vertex `M`.
-* `DCAG.SpreadingOut.LocalModuleSystem.isColimit_modCocone`: this cocone is a colimit.
+* `DCAG.SpreadingOut.LocalModuleSystem.tensorSystem`: the system `B_i ⊗ P` of a module `P` over one
+  stage.
+* `DCAG.SpreadingOut.LocalModuleSystem.isColimitTensorCocone`: its colimit is `S ⊗ P`.
 
 ## Main results
 
@@ -61,19 +61,17 @@ open scoped TensorProduct
 /-- A localization of `P` which is a local ring is the localization of `P` at the
 contraction of its maximal ideal: every element of `P` outside that contraction already
 maps to a unit, so inverting it changes nothing. -/
-public lemma isLocalization_primeCompl_comap_maximalIdeal
+lemma isLocalization_primeCompl_comap_maximalIdeal
     {P S : Type*} [CommRing P] [CommRing S] [Algebra P S] (T : Submonoid P)
     [IsLocalization T S] [IsLocalRing S] :
     IsLocalization ((IsLocalRing.maximalIdeal S).comap (algebraMap P S)).primeCompl S := by
-  refine IsLocalization.of_le T _ (fun t ht => ?_) (fun n hn => ?_)
+  refine IsLocalization.of_le T _ (fun t ht ↦ ?_) (fun n hn ↦ ?_)
   · simpa [Ideal.primeCompl, IsLocalRing.notMem_maximalIdeal] using
       IsLocalization.map_units S ⟨t, ht⟩
   · exact IsLocalRing.notMem_maximalIdeal.mp hn
 
-/-- A local ring `S` which is essentially of finite presentation over `R` is the
-localization at a prime of a finitely presented `R`-algebra. This is the first line of the
-source's proof of 00QX, which writes `S = (R[x_1, …, x_n]/I)_𝔮` with `I` finitely
-generated. -/
+/-- A local ring `S` which is essentially of finite presentation over `R` is the localization at a
+prime of a finitely presented `R`-algebra. -/
 @[ega "IV 1.3.10" "special case"]
 private theorem exists_finitePresentation_isLocalization_atPrime
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] [IsLocalRing S]
@@ -92,27 +90,20 @@ private theorem exists_finitePresentation_isLocalization_atPrime
   exact ⟨P, hcr, halgRP, hfp, halgPS,
     (IsLocalRing.maximalIdeal S).comap (algebraMap P S), Ideal.IsPrime.comap _,
     isLocalization_primeCompl_comap_maximalIdeal T,
-    fun x => (IsScalarTower.algebraMap_apply R P S x).symm⟩
+    fun x ↦ (IsScalarTower.algebraMap_apply R P S x).symm⟩
 
-/-!
-### From a directed system of rings to a functor with a colimit cocone
-
-`descent_core` delivers the ring-side system as a family `Robj : Λ → Type u` with transition
-maps `fR` and an isomorphism of `Ring.DirectLimit Robj fR` with `R`. The statement of 00QX
-asks instead for a functor `Λ ⥤ CommRingCat` and an honest colimit cocone. This section is
-that translation.
--/
+/-! ### Directed systems of rings as functors -/
 
 section System
 
 variable {Λ : Type u} [Preorder Λ]
   (Robj : Λ → Type u) [∀ i, CommRing (Robj i)]
   (fR : ∀ i j, i ≤ j → Robj i →+* Robj j)
-  (hdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
+  (hdir : DirectedSystem Robj (fun i j h ↦ (fR i j h : Robj i → Robj j)))
 
 /-- A directed system of commutative rings over a preorder `Λ`, read as a functor
 `Λ ⥤ CommRingCat`. The functoriality is exactly the `DirectedSystem` laws. -/
-public abbrev sysFunctor : Λ ⥤ CommRingCat.{u} where
+abbrev sysFunctor : Λ ⥤ CommRingCat.{u} where
   obj i := CommRingCat.of (Robj i)
   map {i j} h := CommRingCat.ofHom (fR i j (leOfHom h))
   map_id i := by ext x; exact hdir.map_self x
@@ -120,28 +111,28 @@ public abbrev sysFunctor : Λ ⥤ CommRingCat.{u} where
 
 /-- Compatibility of the legs of a cocone on `sysFunctor` with the transition maps, read
 on elements. -/
-public lemma sysFunctor_leg_comp (s : Cocone (sysFunctor Robj fR hdir)) (i j : Λ)
+lemma sysFunctor_leg_comp (s : Cocone (sysFunctor Robj fR hdir)) (i j : Λ)
     (hij : i ≤ j) (x : Robj i) :
     (s.ι.app j).hom (fR i j hij x) = (s.ι.app i).hom x :=
-  congrArg (fun g => CommRingCat.Hom.hom g x) (s.w (homOfLE hij))
+  congrArg (fun g ↦ CommRingCat.Hom.hom g x) (s.w (homOfLE hij))
 
 /-- The ring homomorphism out of the direct limit induced by a cocone on `sysFunctor`. -/
-public noncomputable def sysLift (s : Cocone (sysFunctor Robj fR hdir)) :
-    Ring.DirectLimit Robj (fun i j h => (fR i j h : Robj i → Robj j)) →+* s.pt :=
-  Ring.DirectLimit.lift Robj (fun i j h => (fR i j h : Robj i → Robj j)) s.pt
-    (fun i => (s.ι.app i).hom) (fun i j hij x => sysFunctor_leg_comp Robj fR hdir s i j hij x)
+noncomputable def sysLift (s : Cocone (sysFunctor Robj fR hdir)) :
+    Ring.DirectLimit Robj (fun i j h ↦ (fR i j h : Robj i → Robj j)) →+* s.pt :=
+  Ring.DirectLimit.lift Robj (fun i j h ↦ (fR i j h : Robj i → Robj j)) s.pt
+    (fun i ↦ (s.ι.app i).hom) (fun i j hij x ↦ sysFunctor_leg_comp Robj fR hdir s i j hij x)
 
 private lemma sysLift_of (s : Cocone (sysFunctor Robj fR hdir)) (i : Λ) (x : Robj i) :
     sysLift Robj fR hdir s (Ring.DirectLimit.of Robj _ i x) = (s.ι.app i).hom x :=
   Ring.DirectLimit.lift_of _ _ _ i x
 
 variable (R : Type u) [CommRing R]
-  (eR : Ring.DirectLimit Robj (fun i j h => (fR i j h : Robj i → Robj j)) ≃+* R)
+  (eR : Ring.DirectLimit Robj (fun i j h ↦ (fR i j h : Robj i → Robj j)) ≃+* R)
 
 /-- The cocone on `sysFunctor` with apex `R` whose legs are the structure maps of the direct
 limit, read through an isomorphism of the direct limit with `R`. -/
 @[ega "0 1.4.5" "more general"]
-public noncomputable def sysCocone :
+noncomputable def sysCocone :
     sysFunctor Robj fR hdir ⟶ (Functor.const Λ).obj (CommRingCat.of R) where
   app i := CommRingCat.ofHom (eR.toRingHom.comp (Ring.DirectLimit.of Robj _ i))
   naturality {i j} h := by
@@ -152,7 +143,7 @@ public noncomputable def sysCocone :
 in `CommRingCat`: the legs are jointly surjective, and a map out of the direct limit is
 determined by its restrictions. -/
 @[ega "0 1.4.5" "more general"]
-public noncomputable def sysIsColimit [Nonempty Λ] [IsDirected Λ (· ≤ ·)] :
+noncomputable def sysIsColimit [Nonempty Λ] [IsDirected Λ (· ≤ ·)] :
     IsColimit (Cocone.mk (CommRingCat.of R) (sysCocone Robj fR hdir R eR)) where
   desc s := CommRingCat.ofHom ((sysLift Robj fR hdir s).comp eR.symm.toRingHom)
   fac s i := by
@@ -166,26 +157,19 @@ public noncomputable def sysIsColimit [Nonempty Λ] [IsDirected Λ (· ≤ ·)] 
     have hy : eR (Ring.DirectLimit.of Robj _ i x) = y := by
       rw [hx, eR.apply_symm_apply]
     have h1 : m.hom (eR (Ring.DirectLimit.of Robj _ i x)) = (s.ι.app i).hom x :=
-      congrArg (fun g => CommRingCat.Hom.hom g x) (hm i)
+      congrArg (fun g ↦ CommRingCat.Hom.hom g x) (hm i)
     rw [← hy, h1]
     change _ = sysLift Robj fR hdir s (eR.symm (eR (Ring.DirectLimit.of Robj _ i x)))
     rw [eR.symm_apply_apply]
     exact (sysLift_of Robj fR hdir s i x).symm
 
 include hdir in
-/-- **The structure maps of a colimit of local rings with local transition maps are local.**
-
-If `a ∈ R_λ` becomes a unit in `R = colim R_μ`, an inverse of its image comes from some stage
-`R_ν`; at a stage `μ ≥ λ, ν` the relation `a · y = 1` holds up to an element of the kernel of
-`R_μ → R`, hence holds outright at some later stage, so the image of `a` in that stage is a
-unit and `a` is a unit because the transition map is local.
-
-This is why 00QX needs no separate locality hypothesis on the structure maps of the
-ring-side input: locality of the transition maps suffices. -/
+/-- In a directed system of local rings and local homomorphisms, the maps to the colimit are local
+homomorphisms. -/
 private lemma isLocalHom_directLimit_of [Nonempty Λ] [IsDirected Λ (· ≤ ·)]
     (hloc : ∀ i j (hij : i ≤ j), IsLocalHom (fR i j hij)) (i : Λ) :
     IsLocalHom (eR.toRingHom.comp (Ring.DirectLimit.of Robj _ i)) := by
-  refine ⟨fun a ha => ?_⟩
+  refine ⟨fun a ha ↦ ?_⟩
   obtain ⟨b, hb0⟩ := ha.exists_right_inv
   have hb : eR (Ring.DirectLimit.of Robj _ i a) * b = 1 := hb0
   obtain ⟨j, y, hy⟩ := Ring.DirectLimit.exists_of (eR.symm b)
@@ -193,7 +177,7 @@ private lemma isLocalHom_directLimit_of [Nonempty Λ] [IsDirected Λ (· ≤ ·)
   have hb' : eR (Ring.DirectLimit.of Robj _ k (fR i k hik a * fR j k hjk y)) = 1 := by
     rw [map_mul, Ring.DirectLimit.of_f, Ring.DirectLimit.of_f, map_mul, hy,
       eR.apply_symm_apply, hb]
-  have hz : Ring.DirectLimit.of Robj (fun i j h => (fR i j h : Robj i → Robj j)) k
+  have hz : Ring.DirectLimit.of Robj (fun i j h ↦ (fR i j h : Robj i → Robj j)) k
       (fR i k hik a * fR j k hjk y - 1) = 0 := by
     rw [map_sub, map_one, sub_eq_zero]
     exact eR.injective (by rw [hb', map_one])
@@ -204,9 +188,8 @@ private lemma isLocalHom_directLimit_of [Nonempty Λ] [IsDirected Λ (· ≤ ·)
     rwa [← hdir.map_map hik hkl a]
   exact (hloc i l (hik.trans hkl)).1 _ hunit
 
-/-- The legs of the colimit cocone `sysCocone` are local homomorphisms; this is
-`isLocalHom_directLimit_of`, read on the legs. -/
-public lemma isLocalHom_sysCocone_app [Nonempty Λ] [IsDirected Λ (· ≤ ·)]
+/-- The legs of the colimit cocone `sysCocone` are local homomorphisms. -/
+lemma isLocalHom_sysCocone_app [Nonempty Λ] [IsDirected Λ (· ≤ ·)]
     (hloc : ∀ i j (hij : i ≤ j), IsLocalHom (fR i j hij)) (i : Λ) :
     IsLocalHom ((sysCocone Robj fR hdir R eR).app i).hom :=
   isLocalHom_directLimit_of Robj fR hdir R eR hloc i
@@ -218,42 +201,39 @@ section NatTrans
 variable {Λ : Type u} [Preorder Λ]
   (Robj Sobj : Λ → Type u) [∀ i, CommRing (Robj i)] [∀ i, CommRing (Sobj i)]
   (fR : ∀ i j, i ≤ j → Robj i →+* Robj j) (fS : ∀ i j, i ≤ j → Sobj i →+* Sobj j)
-  (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
-  (hSdir : DirectedSystem Sobj (fun i j h => (fS i j h : Sobj i → Sobj j)))
+  (hRdir : DirectedSystem Robj (fun i j h ↦ (fR i j h : Robj i → Robj j)))
+  (hSdir : DirectedSystem Sobj (fun i j h ↦ (fS i j h : Sobj i → Sobj j)))
   (ψ : ∀ i, Robj i →+* Sobj i)
   (comm : ∀ i j (hij : i ≤ j), (ψ j).comp (fR i j hij) = (fS i j hij).comp (ψ i))
 
 /-- A morphism of directed systems of rings, read as a natural transformation of the
 associated functors: the commuting squares of the system are its naturality. -/
-public def sysNatTrans : sysFunctor Robj fR hRdir ⟶ sysFunctor Sobj fS hSdir where
+def sysNatTrans : sysFunctor Robj fR hRdir ⟶ sysFunctor Sobj fS hSdir where
   app i := CommRingCat.ofHom (ψ i)
   naturality {i j} h := by
     ext x
     exact DFunLike.congr_fun (comm i j (leOfHom h)) x
 
-/-- The two colimit cocones intertwine the morphism of systems with the map of colimits:
-this is the identity `colim ψ = algebraMap R S` read on the structure maps. -/
-public lemma directLimit_of_intertwine {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
-    (eR : Ring.DirectLimit Robj (fun i j h => (fR i j h : Robj i → Robj j)) ≃+* R)
-    (eS : Ring.DirectLimit Sobj (fun i j h => (fS i j h : Sobj i → Sobj j)) ≃+* S)
+/-- The two colimit cocones intertwine the morphism of systems with the map of colimits. -/
+lemma directLimit_of_intertwine {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
+    (eR : Ring.DirectLimit Robj (fun i j h ↦ (fR i j h : Robj i → Robj j)) ≃+* R)
+    (eS : Ring.DirectLimit Sobj (fun i j h ↦ (fS i j h : Sobj i → Sobj j)) ≃+* S)
     (hcomm : (algebraMap R S).comp eR.toRingHom
       = eS.toRingHom.comp (Ring.DirectLimit.map ψ comm))
     (i : Λ) (x : Robj i) :
-    eS (Ring.DirectLimit.of Sobj (fun i j h => (fS i j h : Sobj i → Sobj j)) i (ψ i x))
+    eS (Ring.DirectLimit.of Sobj (fun i j h ↦ (fS i j h : Sobj i → Sobj j)) i (ψ i x))
       = algebraMap R S
-        (eR (Ring.DirectLimit.of Robj (fun i j h => (fR i j h : Robj i → Robj j)) i x)) := by
+        (eR (Ring.DirectLimit.of Robj (fun i j h ↦ (fR i j h : Robj i → Robj j)) i x)) := by
   have h2 := DFunLike.congr_fun hcomm
-    (Ring.DirectLimit.of Robj (fun i j h => (fR i j h : Robj i → Robj j)) i x)
+    (Ring.DirectLimit.of Robj (fun i j h ↦ (fR i j h : Robj i → Robj j)) i x)
   rw [RingHom.comp_apply, RingHom.comp_apply, Ring.DirectLimit.map_apply_of] at h2
   exact h2.symm
 
 end NatTrans
 
-/-- **Transport of "the localization at a prime" along an isomorphism of the base.**
-
-If `Z` is the localization of `Q` at a prime and `e : P ≃+* Q` is compatible with the two
+/-- If `Z` is the localization of `Q` at a prime and `e : P ≃+* Q` is compatible with the two
 algebra structures on `Z`, then `Z` is the localization of `P` at the contracted prime. -/
-public theorem exists_isLocalization_primeCompl_of_ringEquiv
+theorem exists_isLocalization_primeCompl_of_ringEquiv
     {P Q Z : Type u} [CommRing P] [CommRing Q] [CommRing Z]
     [Algebra P Z] [Algebra Q Z] (e : P ≃+* Q)
     (he : ∀ x, algebraMap P Z x = algebraMap Q Z (e x))
@@ -265,17 +245,12 @@ public theorem exists_isLocalization_primeCompl_of_ringEquiv
     ext x
     simp only [Submonoid.mem_map, Ideal.primeCompl, Submonoid.mem_mk, Subsemigroup.mem_mk,
       Set.mem_compl_iff, SetLike.mem_coe, Ideal.mem_comap]
-    exact ⟨fun ⟨_, hy, hxy⟩ => hxy ▸ hy, fun hx => ⟨e.symm x, by simpa using hx, by simp⟩⟩
+    exact ⟨fun ⟨_, hy, hxy⟩ ↦ hxy ▸ hy, fun hx ↦ ⟨e.symm x, by simpa using hx, by simp⟩⟩
   exact IsLocalization.of_ringEquiv_left e hM he
 
-/-- **The pushout in `CommRingCat` is the tensor product, and `pushout.desc` is
-`Algebra.TensorProduct.productMap`.**
-
-So the cartesian condition of 00QV, stated for `S_λ ⊗_{R_λ} R_μ` and the product map, is the
-cartesian condition of 00QX, stated for the pushout of `φ_λ` along `R_λ → R_μ` and
-`pushout.desc`. Both maps out of `S_λ ⊗_{R_λ} R_μ` restrict to `S_λ → S_μ` and `R_μ → S_μ`, so
-they agree, and `IsLocalization` transports along the resulting isomorphism. -/
-public theorem exists_isLocalization_primeCompl_pushout_of_tensorProduct
+/-- If `S ⊗[R] T → Z` is a localization at a prime, so is the map to `Z` from the pushout in
+`CommRingCat`. -/
+theorem exists_isLocalization_primeCompl_pushout_of_tensorProduct
     {Ri Si Rj Sj : Type u} [CommRing Ri] [CommRing Si] [CommRing Rj] [CommRing Sj]
     [Algebra Ri Si] [Algebra Ri Rj] [Algebra Si Sj] [Algebra Rj Sj] [Algebra Ri Sj]
     [IsScalarTower Ri Si Sj] [IsScalarTower Ri Rj Sj]
@@ -307,22 +282,16 @@ public theorem exists_isLocalization_primeCompl_pushout_of_tensorProduct
         (CommRingCat.ofHom (algebraMap Rj Sj)) sq).hom.toAlgebra
   exact exists_isLocalization_primeCompl_of_ringEquiv
     hpo.isoPushout.symm.commRingCatIsoToRingEquiv
-    (fun x => congrArg (fun g => CommRingCat.Hom.hom g x) key.symm) H
+    (fun x ↦ congrArg (fun g ↦ CommRingCat.Hom.hom g x) key.symm) H
 
-/-- **The cartesian condition, in the pushout form the statement of 00QX uses.**
-
-`descent_core` states condition (4) of 00QV as `IsLocalizationAtPrimeOfBaseChange`, i.e. with
-`S_i ⊗_{R_i} R_j` spelled as a tensor product and the map to `S_j` as
-`Algebra.TensorProduct.productMap`. The statement of 00QX spells the same ring as the pushout
-of `φ_i` along `A.map h` in `CommRingCat`, with the map to `S_j` given by `pushout.desc`.
-The two agree, by
-`exists_isLocalization_primeCompl_pushout_of_tensorProduct`. -/
+/-- A localization of the tensor product at a prime is a localization of the pushout in
+`CommRingCat` at a prime. -/
 private theorem isLocalization_primeCompl_pushout_of_isLocalizationAtPrimeOfBaseChange
     {Λ : Type u} [Preorder Λ]
     (Robj Sobj : Λ → Type u) [∀ i, CommRing (Robj i)] [∀ i, CommRing (Sobj i)]
     (fR : ∀ i j, i ≤ j → Robj i →+* Robj j) (fS : ∀ i j, i ≤ j → Sobj i →+* Sobj j)
-    (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
-    (hSdir : DirectedSystem Sobj (fun i j h => (fS i j h : Sobj i → Sobj j)))
+    (hRdir : DirectedSystem Robj (fun i j h ↦ (fR i j h : Robj i → Robj j)))
+    (hSdir : DirectedSystem Sobj (fun i j h ↦ (fS i j h : Sobj i → Sobj j)))
     (ψ : ∀ i, Robj i →+* Sobj i)
     (comm : ∀ i j (hij : i ≤ j), (ψ j).comp (fR i j hij) = (fS i j hij).comp (ψ i))
     {i j : Λ} (h : i ⟶ j)
@@ -339,23 +308,16 @@ private theorem isLocalization_primeCompl_pushout_of_isLocalizationAtPrimeOfBase
   let _ : Algebra (Sobj i) (Sobj j) := (fS i j (leOfHom h)).toAlgebra
   let _ : Algebra (Robj j) (Sobj j) := (ψ j).toAlgebra
   have _ : IsScalarTower (Robj i) (Sobj i) (Sobj j) :=
-    IsScalarTower.of_algebraMap_eq fun x => DFunLike.congr_fun (comm i j (leOfHom h)) x
+    IsScalarTower.of_algebraMap_eq fun x ↦ DFunLike.congr_fun (comm i j (leOfHom h)) x
   have _ : IsScalarTower (Robj i) (Robj j) (Sobj j) :=
-    IsScalarTower.of_algebraMap_eq fun _ => rfl
+    IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   exact exists_isLocalization_primeCompl_pushout_of_tensorProduct _ hbc
 
-/-!
-### Passing to a tail of the index
-
-The presentation matrix of `M` lives at a single stage `l`, so the module system is defined
-only from `l` on. That is why the conclusion of 00QX is allowed to replace the index: the tail
-`{x // l ≤ x}` of a directed preorder is a final subcategory, so restricting a colimit cocone
-to it gives a colimit cocone again.
--/
+/-! ### Tails of the index -/
 
 /-- The tail `{x // l ≤ x}` of a preorder, included into it. -/
-public def tailFunctor {Λ : Type u} [Preorder Λ] (l : Λ) : {x : Λ // l ≤ x} ⥤ Λ :=
-  Monotone.functor (f := (Subtype.val : {x : Λ // l ≤ x} → Λ)) fun _ _ h => h
+def tailFunctor {Λ : Type u} [Preorder Λ] (l : Λ) : {x : Λ // l ≤ x} ⥤ Λ :=
+  Monotone.functor (f := (Subtype.val : {x : Λ // l ≤ x} → Λ)) fun _ _ h ↦ h
 
 private lemma tailFunctor_full {Λ : Type u} [Preorder Λ] (l : Λ) : (tailFunctor l).Full where
   map_surjective h := ⟨homOfLE (leOfHom h), rfl⟩
@@ -366,729 +328,274 @@ private lemma tailFunctor_faithful {Λ : Type u} [Preorder Λ] (l : Λ) :
 
 attribute [local instance] tailFunctor_full tailFunctor_faithful
 
-/-- **A tail of a directed preorder is final in it.** Hence a cocone restricted to a tail is a
-colimit cocone as soon as the original one is, by
-`CategoryTheory.Functor.Final.isColimitWhiskerEquiv`. -/
-public lemma tailFunctor_final {Λ : Type u} [Preorder Λ] [IsDirected Λ (· ≤ ·)] (l : Λ) :
+/-- A tail of a directed preorder is final in it. -/
+lemma tailFunctor_final {Λ : Type u} [Preorder Λ] [IsDirected Λ (· ≤ ·)] (l : Λ) :
     (tailFunctor l).Final :=
-  Functor.final_of_exists_of_isFiltered_of_fullyFaithful _ fun d => by
+  Functor.final_of_exists_of_isFiltered_of_fullyFaithful _ fun d ↦ by
     obtain ⟨c, hlc, hdc⟩ := directed_of (· ≤ ·) l d
     exact ⟨⟨c, hlc⟩, ⟨homOfLE hdc⟩⟩
 
 attribute [local instance] tailFunctor_final
 
 /-- A tail of a directed preorder is directed. -/
-public lemma isDirected_tail {Λ : Type u} [Preorder Λ] [IsDirected Λ (· ≤ ·)] (l : Λ) :
+lemma isDirected_tail {Λ : Type u} [Preorder Λ] [IsDirected Λ (· ≤ ·)] (l : Λ) :
     IsDirected {x : Λ // l ≤ x} (· ≤ ·) := by
-  refine ⟨fun a b => ?_⟩
+  refine ⟨fun a b ↦ ?_⟩
   obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
   exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩
 
-/-!
-### Descending a presentation of `M` to a stage
+/-! ### Colimits of groups and rings, read on elements -/
 
-`descent_core` says nothing about `M`, so the module system has to be built by hand from a
-presentation `S^{⊕s} → S^{⊕n} → M → 0`. Its matrix has finitely many entries, so all of them
-come from a single `B_l`, and for `λ ≥ l` one takes `N_λ` to be the cokernel of the lifted
-matrix over `B_λ`. The three conditions are then elementary: `N_λ` is a quotient of
-`B_λ^{⊕n}`, so it is finite; the colimit of the `N_λ` is `M` because a filtered colimit of
-abelian groups is computed on elements; and `N_μ` is the base change of `N_λ` because a
-cokernel of a map of finite free modules base-changes to the cokernel of the same matrix.
--/
-
-/-- **A criterion for a cocone of abelian groups over a filtered index to be a colimit:**
-its legs are jointly surjective, and an element killed by a leg already dies at a later
-stage. Mathlib has the two consequences — `CategoryTheory.Limits.Concrete.colimit_exists_rep`
-and `CategoryTheory.Limits.IsColimit.eq_iff` — but not this converse. -/
-public noncomputable def isColimitAddCommGrpCatOf {J : Type u} [SmallCategory J] [IsFiltered J]
+/-- A cocone of abelian groups over a filtered category is a colimit if its legs are jointly
+surjective and an element killed by a leg is killed at a later stage. -/
+noncomputable def isColimitAddCommGrpCatOf {J : Type u} [SmallCategory J] [IsFiltered J]
     (F : J ⥤ AddCommGrpCat.{u}) (c : Cocone F)
     (hsurj : ∀ x : c.pt, ∃ (j : J) (y : F.obj j), (c.ι.app j) y = x)
     (hzero : ∀ (j : J) (y : F.obj j), (c.ι.app j) y = 0 →
       ∃ (k : J) (f : j ⟶ k), (F.map f) y = 0) :
     IsColimit c := by
-  have hc := colimit.isColimit F
-  have hfac : ∀ (j : J) (y : F.obj j), (hc.desc c) ((colimit.ι F j) y) = (c.ι.app j) y :=
-    fun j y => congrArg (fun g : F.obj j ⟶ c.pt => g y) (hc.fac c j)
-  have hw : ∀ {j k : J} (f : j ⟶ k) (y : F.obj j),
-      (colimit.ι F k) ((F.map f) y) = (colimit.ι F j) y :=
-    fun {j k} f y => congrArg (fun t : F.obj j ⟶ colimit F => t y) (colimit.w F f)
-  have hcw : ∀ {j k : J} (f : j ⟶ k) (y : F.obj j),
-      (c.ι.app k) ((F.map f) y) = (c.ι.app j) y :=
-    fun {j k} f y => congrArg (fun t : F.obj j ⟶ c.pt => t y) (c.w f)
-  haveI : IsIso (hc.desc c) := by
-    rw [ConcreteCategory.isIso_iff_bijective]
-    refine ⟨fun z z' hzz' => ?_, fun x => ?_⟩
-    · obtain ⟨j, y, rfl⟩ := Concrete.colimit_exists_rep F z
-      obtain ⟨j', y', rfl⟩ := Concrete.colimit_exists_rep F z'
-      rw [hfac, hfac] at hzz'
-      have hk : (c.ι.app (IsFiltered.max j j'))
-          ((F.map (IsFiltered.leftToMax j j')) y
-            - (F.map (IsFiltered.rightToMax j j')) y') = 0 := by
-        rw [map_sub, hcw, hcw, hzz', sub_self]
-      obtain ⟨m, t, ht⟩ := hzero _ _ hk
-      rw [map_sub, sub_eq_zero] at ht
-      rw [← hw (IsFiltered.leftToMax j j' ≫ t) y, ← hw (IsFiltered.rightToMax j j' ≫ t) y',
-        F.map_comp, F.map_comp]
-      exact congrArg _ ht
-    · obtain ⟨j, y, rfl⟩ := hsurj x
-      exact ⟨(colimit.ι F j) y, hfac j y⟩
-  exact hc.ofPointIso
+  have := reflectsColimitsOfShape_of_reflectsIsomorphisms (J := J)
+    (G := forget AddCommGrpCat.{u})
+  refine isColimitOfReflects (forget AddCommGrpCat) (Types.FilteredColimit.isColimitOf' _ _
+    (fun x ↦ ?_) fun i (x y : F.obj i) (h : c.ι.app i x = c.ι.app i y) ↦ ?_)
+  · obtain ⟨j, y, hy⟩ := hsurj x
+    exact ⟨j, y, hy.symm⟩
+  · obtain ⟨k, f, hf⟩ := hzero i (x - y) (by rw [map_sub, h, sub_self])
+    exact ⟨k, f, sub_eq_zero.1 ((map_sub (F.map f).hom x y).symm.trans hf)⟩
 
-/-- **The same criterion for a cocone of commutative rings over a filtered index:** its legs
-are jointly surjective, and an element killed by a leg already dies at a later stage. The proof
-is that of `isColimitAddCommGrpCatOf`, which uses of the ambient category only that its
-forgetful functor is faithful, reflects isomorphisms and preserves filtered colimits, and that
-its morphisms are additive. -/
-public noncomputable def isColimitCommRingCatOf {J : Type u} [SmallCategory J] [IsFiltered J]
+/-- A cocone of commutative rings over a filtered category is a colimit if its legs are jointly
+surjective and an element killed by a leg is killed at a later stage. -/
+noncomputable def isColimitCommRingCatOf {J : Type u} [SmallCategory J] [IsFiltered J]
     (F : J ⥤ CommRingCat.{u}) (c : Cocone F)
     (hsurj : ∀ x : c.pt, ∃ (j : J) (y : F.obj j), (c.ι.app j) y = x)
     (hzero : ∀ (j : J) (y : F.obj j), (c.ι.app j) y = 0 →
       ∃ (k : J) (f : j ⟶ k), (F.map f) y = 0) :
     IsColimit c := by
-  have hc := colimit.isColimit F
-  have hfac : ∀ (j : J) (y : F.obj j), (hc.desc c) ((colimit.ι F j) y) = (c.ι.app j) y :=
-    fun j y => congrArg (fun g : F.obj j ⟶ c.pt => g y) (hc.fac c j)
-  have hw : ∀ {j k : J} (f : j ⟶ k) (y : F.obj j),
-      (colimit.ι F k) ((F.map f) y) = (colimit.ι F j) y :=
-    fun {j k} f y => congrArg (fun t : F.obj j ⟶ colimit F => t y) (colimit.w F f)
-  have hcw : ∀ {j k : J} (f : j ⟶ k) (y : F.obj j),
-      (c.ι.app k) ((F.map f) y) = (c.ι.app j) y :=
-    fun {j k} f y => congrArg (fun t : F.obj j ⟶ c.pt => t y) (c.w f)
-  haveI : IsIso (hc.desc c) := by
-    rw [ConcreteCategory.isIso_iff_bijective]
-    refine ⟨fun z z' hzz' => ?_, fun x => ?_⟩
-    · obtain ⟨j, y, rfl⟩ := Concrete.colimit_exists_rep F z
-      obtain ⟨j', y', rfl⟩ := Concrete.colimit_exists_rep F z'
-      rw [hfac, hfac] at hzz'
-      have hk : (c.ι.app (IsFiltered.max j j'))
-          ((F.map (IsFiltered.leftToMax j j')) y
-            - (F.map (IsFiltered.rightToMax j j')) y') = 0 := by
-        rw [show ((c.ι.app (IsFiltered.max j j'))
-            ((F.map (IsFiltered.leftToMax j j')) y
-              - (F.map (IsFiltered.rightToMax j j')) y') : c.pt)
-          = (c.ι.app (IsFiltered.max j j')).hom
-              ((F.map (IsFiltered.leftToMax j j')) y
-                - (F.map (IsFiltered.rightToMax j j')) y') from rfl, map_sub]
-        rw [show ((c.ι.app (IsFiltered.max j j')).hom
-            ((F.map (IsFiltered.leftToMax j j')) y) : c.pt)
-          = (c.ι.app (IsFiltered.max j j')) ((F.map (IsFiltered.leftToMax j j')) y) from rfl]
-        rw [show ((c.ι.app (IsFiltered.max j j')).hom
-            ((F.map (IsFiltered.rightToMax j j')) y') : c.pt)
-          = (c.ι.app (IsFiltered.max j j')) ((F.map (IsFiltered.rightToMax j j')) y') from rfl]
-        rw [hcw, hcw, hzz', sub_self]
-      obtain ⟨m, t, ht⟩ := hzero _ _ hk
-      rw [show ((F.map t) ((F.map (IsFiltered.leftToMax j j')) y
-            - (F.map (IsFiltered.rightToMax j j')) y') : F.obj m)
-        = (F.map t).hom ((F.map (IsFiltered.leftToMax j j')) y
-            - (F.map (IsFiltered.rightToMax j j')) y') from rfl, map_sub, sub_eq_zero] at ht
-      rw [← hw (IsFiltered.leftToMax j j' ≫ t) y, ← hw (IsFiltered.rightToMax j j' ≫ t) y',
-        F.map_comp, F.map_comp]
-      exact congrArg _ ht
-    · obtain ⟨j, y, rfl⟩ := hsurj x
-      exact ⟨(colimit.ι F j) y, hfac j y⟩
-  exact hc.ofPointIso
+  have := reflectsColimitsOfShape_of_reflectsIsomorphisms (J := J)
+    (G := forget CommRingCat.{u})
+  refine isColimitOfReflects (forget CommRingCat) (Types.FilteredColimit.isColimitOf' _ _
+    (fun x ↦ ?_) fun i (x y : F.obj i) (h : c.ι.app i x = c.ι.app i y) ↦ ?_)
+  · obtain ⟨j, y, hy⟩ := hsurj x
+    exact ⟨j, y, hy.symm⟩
+  · obtain ⟨k, f, hf⟩ := hzero i (x - y)
+      ((map_sub (c.ι.app i).hom x y).trans (sub_eq_zero.2 h))
+    exact ⟨k, f, sub_eq_zero.1 ((map_sub (F.map f).hom x y).symm.trans hf)⟩
 
 /-- The leg `B_i → S` of a cocone of rings, as a ring homomorphism. -/
-public def legHom {J : Type u} [Preorder J] {S : Type u} [CommRing S]
+def legHom {J : Type u} [Preorder J] {S : Type u} [CommRing S]
     {B : J ⥤ CommRingCat.{u}} (σ : B ⟶ (Functor.const J).obj (CommRingCat.of S)) (i : J) :
     ↑(B.obj i) →+* S :=
   (σ.app i).hom
 
-/-- The legs `legHom σ` are compatible with the transition maps of the system. -/
-public lemma legHom_map {J : Type u} [Preorder J] {S : Type u} [CommRing S]
-    {B : J ⥤ CommRingCat.{u}} (σ : B ⟶ (Functor.const J).obj (CommRingCat.of S))
-    {i j : J} (h : i ⟶ j) (x : ↑(B.obj i)) :
-    legHom σ j ((B.map h).hom x) = legHom σ i x :=
-  congrArg (fun g => CommRingCat.Hom.hom g x) ((Cocone.mk (CommRingCat.of S) σ).w h)
+/-! ### The system `B_i ⊗ P` of a module `P` over one stage -/
 
-/-- Finitely many indices of a directed preorder have a common upper bound above any given one. -/
-private theorem exists_forall_le_of_finite {J : Type u} [Preorder J] [Nonempty J]
-    [IsDirected J (· ≤ ·)] {α : Type*} [Finite α] (k : α → J) (i₀ : J) :
-    ∃ p, i₀ ≤ p ∧ ∀ x, k x ≤ p := by
-  obtain ⟨M, hM⟩ := Finite.exists_le k
-  obtain ⟨p, hp, hMp⟩ := directed_of (· ≤ ·) i₀ M
-  exact ⟨p, hp, fun x => (hM x).trans hMp⟩
+section TensorSystem
 
-/-- Finitely many elements of a filtered colimit of rings come from a common stage, which may
-moreover be taken above any prescribed one. -/
-public lemma exists_stage_lift {J : Type u} [Preorder J] [Nonempty J] [IsDirected J (· ≤ ·)]
-    {S : Type u} [CommRing S] {B : J ⥤ CommRingCat.{u}}
-    (σ : B ⟶ (Functor.const J).obj (CommRingCat.of S))
-    (hσ : IsColimit (Cocone.mk (CommRingCat.of S) σ))
-    {α : Type*} [Finite α] (y : α → S) (i₀ : J) :
-    ∃ (j : J) (_ : i₀ ≤ j) (z : α → ↑(B.obj j)), ∀ a, legHom σ j (z a) = y a := by
-  choose ix iy hiy using fun a => Concrete.isColimit_exists_rep B hσ (y a)
-  obtain ⟨j, hij, key⟩ := exists_forall_le_of_finite ix i₀
-  refine ⟨j, hij, fun a => (B.map (homOfLE (key a))).hom (iy a), fun a => ?_⟩
-  exact (congrArg (fun g => CommRingCat.Hom.hom g (iy a))
-    ((Cocone.mk (CommRingCat.of S) σ).w (homOfLE (key a)))).trans (hiy a)
+open DCAG.FinitePresentation.ColimitDescent
 
-/-- Finitely many pairs of elements of `B_j` with equal images in the colimit already agree at
-a single later stage. -/
-public lemma exists_eventually_eq {J : Type u} [Preorder J] [Nonempty J] [IsDirected J (· ≤ ·)]
-    {S : Type u} [CommRing S] {B : J ⥤ CommRingCat.{u}}
-    (σ : B ⟶ (Functor.const J).obj (CommRingCat.of S))
-    (hσ : IsColimit (Cocone.mk (CommRingCat.of S) σ))
-    {α : Type*} [Finite α] {j : J} (a b : α → ↑(B.obj j))
-    (hab : ∀ x, legHom σ j (a x) = legHom σ j (b x)) :
-    ∃ (p : J) (hjp : j ≤ p),
-      ∀ x, (B.map (homOfLE hjp)).hom (a x) = (B.map (homOfLE hjp)).hom (b x) := by
-  have key : ∀ x : α, ∃ (k : J) (hjk : j ≤ k),
-      (B.map (homOfLE hjk)).hom (a x) = (B.map (homOfLE hjk)).hom (b x) := by
-    intro x
-    obtain ⟨k, f, g, hfg⟩ := (IsColimit.eq_iff B hσ).1 (hab x)
-    exact ⟨k, leOfHom f, hfg⟩
-  choose kk hkk hk using key
-  obtain ⟨p, hjp, hkp⟩ := exists_forall_le_of_finite kk j
-  refine ⟨p, hjp, fun x => ?_⟩
-  have e1 : ∀ y : ↑(B.obj j), (B.map (homOfLE hjp)).hom y
-      = (B.map (homOfLE (hkp x))).hom ((B.map (homOfLE (hkk x))).hom y) :=
-    fun y => congrArg (fun t => CommRingCat.Hom.hom t y)
-      (B.map_comp (homOfLE (hkk x)) (homOfLE (hkp x)))
-  rw [e1 (a x), e1 (b x), hk x]
+variable {Λ : Type u} [Preorder Λ] (B : Λ ⥤ CommRingCat.{u}) (l : Λ)
 
-/-- A transition ring map of the system, applied to each coordinate of `B_i^{⊕n}`. -/
-public def coordMap {J : Type u} [Preorder J] (B : J ⥤ CommRingCat.{u}) (n : ℕ)
-    {i j : J} (h : i ⟶ j) :
-    (Fin n → ↑(B.obj i)) →ₛₗ[(B.map h).hom] (Fin n → ↑(B.obj j)) where
-  toFun x := fun m => (B.map h).hom (x m)
-  map_add' _ _ := funext fun _ => map_add _ _ _
-  map_smul' _ _ := funext fun _ => map_mul _ _ _
+/-- A later stage is an algebra over the stage `l`. -/
+abbrev algebraStage (i : {x : Λ // l ≤ x}) : Algebra (B.obj l) (B.obj i.1) :=
+  (B.map (homOfLE i.2)).hom.toAlgebra
 
-/-- `coordMap` is functorial: the map along a composite is the composite of the maps. -/
-public lemma coordMap_comp {J : Type u} [Preorder J] (B : J ⥤ CommRingCat.{u}) (n : ℕ)
-    {i j k : J} (h : i ⟶ j) (h' : j ⟶ k) (x : Fin n → ↑(B.obj i)) :
-    coordMap B n (h ≫ h') x = coordMap B n h' (coordMap B n h x) :=
-  funext fun m => congrArg (fun t => CommRingCat.Hom.hom t (x m)) (B.map_comp h h')
+attribute [local instance] algebraStage
 
-/-- `coordMap` sends each standard basis vector of `B_i^{⊕n}` to the same basis vector of
-`B_j^{⊕n}`. -/
-public lemma coordMap_single {J : Type u} [Preorder J] (B : J ⥤ CommRingCat.{u}) (n : ℕ)
-    {i j : J} (h : i ⟶ j) (m : Fin n) :
-    coordMap B n h (Pi.single m 1) = Pi.single m 1 := by
-  funext m'
-  change (B.map h).hom ((Pi.single m 1 : Fin n → ↑(B.obj i)) m')
-    = (Pi.single m 1 : Fin n → ↑(B.obj j)) m'
-  by_cases hm : m' = m
-  · subst hm
-    rw [Pi.single_eq_same, Pi.single_eq_same, map_one]
-  · rw [Pi.single_eq_of_ne hm, Pi.single_eq_of_ne hm, map_zero]
+/-- The transition maps above the stage `l` are maps of algebras over it. -/
+def stageMap ⦃i j : {x : Λ // l ≤ x}⦄ (h : i ≤ j) : B.obj i.1 →ₐ[B.obj l] B.obj j.1 where
+  __ := (B.map (homOfLE (show i.1 ≤ j.1 from h))).hom
+  commutes' x := (ConcreteCategory.congr_hom
+    (B.map_comp (homOfLE i.2) (homOfLE (show i.1 ≤ j.1 from h))) x).symm
 
-/-- The leg `B_i^{⊕n} → S^{⊕n}` of the cocone of rings, coordinatewise. -/
-public def coordLeg {J : Type u} [Preorder J] {S : Type u} [CommRing S]
-    {B : J ⥤ CommRingCat.{u}} (n : ℕ)
-    (σ : B ⟶ (Functor.const J).obj (CommRingCat.of S)) (i : J) :
-    (Fin n → ↑(B.obj i)) →ₛₗ[legHom σ i] (Fin n → S) where
-  toFun x := fun m => legHom σ i (x m)
-  map_add' _ _ := funext fun _ => map_add _ _ _
-  map_smul' _ _ := funext fun _ => map_mul _ _ _
+/-- The transition map from a stage to itself is the identity. -/
+theorem stageMap_self (i : {x : Λ // l ≤ x}) (x : B.obj i.1) : stageMap B l le_rfl x = x :=
+  ConcreteCategory.congr_hom (B.map_id i.1) x
 
-/-- The coordinatewise legs `coordLeg` are compatible with the transition maps `coordMap`. -/
-public lemma coordLeg_coordMap {J : Type u} [Preorder J] {S : Type u} [CommRing S]
-    {B : J ⥤ CommRingCat.{u}} (n : ℕ)
-    (σ : B ⟶ (Functor.const J).obj (CommRingCat.of S)) {i j : J} (h : i ⟶ j)
-    (x : Fin n → ↑(B.obj i)) :
-    coordLeg n σ j (coordMap B n h x) = coordLeg n σ i x :=
-  funext fun m => legHom_map σ h (x m)
+/-- The transition maps are compatible with composition. -/
+theorem stageMap_stageMap {i j k : {x : Λ // l ≤ x}} (h : i ≤ j) (h' : j ≤ k) (x : B.obj i.1) :
+    stageMap B l h' (stageMap B l h x) = stageMap B l (h.trans h') x :=
+  (ConcreteCategory.congr_hom (B.map_comp (homOfLE (show i.1 ≤ j.1 from h))
+    (homOfLE (show j.1 ≤ k.1 from h'))) x).symm
 
-/-- Every vector of `A^{⊕n}` is the sum of its coordinates times the standard basis vectors. -/
-public lemma sum_smul_single {A : Type u} [CommRing A] {n : ℕ} (x : Fin n → A) :
-    ∑ m, x m • (Pi.single m 1 : Fin n → A) = x := by
-  have h1 : ∀ m, x m • (Pi.single m 1 : Fin n → A) = Pi.single m (x m) := by
-    intro m
-    rw [← Pi.single_smul]
-    simp
-  simp only [h1, Finset.univ_sum_single]
+variable (P : Type u) [AddCommGroup P] [Module (B.obj l) P]
 
-/-- A linear map out of `A^{⊕n}` modulo a submodule is determined by the images of the classes of
-the standard basis vectors. -/
-private lemma linearMap_mk_eq_sum {A : Type u} [CommRing A] {n : ℕ} {W : Submodule A (Fin n → A)}
-    {Q : Type*} [AddCommMonoid Q] [Module A Q] (g : ((Fin n → A) ⧸ W) →ₗ[A] Q)
-    (y : Fin n → A) :
-    g (Submodule.Quotient.mk y) = ∑ m, y m • g (Submodule.Quotient.mk (Pi.single m 1)) := by
-  calc g (Submodule.Quotient.mk y)
-      = (g ∘ₗ W.mkQ) (∑ m, y m • (Pi.single m 1 : Fin n → A)) := by
-        rw [sum_smul_single y]; rfl
-    _ = _ := by
-        rw [map_sum]
-        exact Finset.sum_congr rfl fun m _ => by rw [map_smul]; rfl
+/-- If `f : P → N` is a base change along `A → D`, then so is `C ⊗ P → N` along `C → D`. -/
+theorem _root_.IsBaseChange.of_one_tmul {A C D P N : Type*} [CommRing A] [CommRing C]
+    [CommRing D] [Algebra A C] [Algebra A D] (φ : C →ₐ[A] D) [AddCommGroup P] [Module A P]
+    [AddCommGroup N] [Module A N] [Module D N] [IsScalarTower A D N] {f : P →ₗ[A] N}
+    (hf : IsBaseChange D f) (g : C ⊗[A] P →+ N) (hg : ∀ p, g (1 ⊗ₜ p) = f p)
+    (hsmul : ∀ (c : C) x, g (c • x) = φ c • g x) :
+    letI := φ.toRingHom.toAlgebra
+    letI : Module C N := Module.compHom N φ.toRingHom
+    letI : IsScalarTower C D N := .of_algebraMap_smul fun _ _ ↦ rfl
+    IsBaseChange D (⟨g.toAddHom, hsmul⟩ : C ⊗[A] P →ₗ[C] N) := by
+  let := φ.toRingHom.toAlgebra
+  let : Module C N := Module.compHom N φ.toRingHom
+  have : IsScalarTower C D N := .of_algebraMap_smul fun _ _ ↦ rfl
+  have : IsScalarTower A C D := .of_algebraMap_eq fun x ↦ (φ.commutes x).symm
+  have : IsScalarTower A C N := .to₁₂₄ _ _ D _
+  refine IsBaseChange.of_comp (TensorProduct.isBaseChange A P C) ?_
+  convert hf using 1
+  exact LinearMap.ext hg
 
-/-- The submodule of relations at stage `i`: the span of the lifted presentation matrix. -/
-public def relSpan {J : Type u} [Preorder J] {B : J ⥤ CommRingCat.{u}} {n : ℕ} {ι : Type u}
-    (rel : ∀ i : J, ι → Fin n → ↑(B.obj i)) (i : J) :
-    Submodule ↑(B.obj i) (Fin n → ↑(B.obj i)) :=
-  Submodule.span _ (Set.range (rel i))
-
-/-- The transition map `coordMap` carries the relations at stage `i` into those at stage `j`,
-so it descends to the quotients. -/
-public lemma relSpan_le_ker {J : Type u} [Preorder J] {B : J ⥤ CommRingCat.{u}} {n : ℕ}
-    {ι : Type u} (rel : ∀ i : J, ι → Fin n → ↑(B.obj i))
-    (hrel : ∀ {i j : J} (h : i ⟶ j) (k : ι) (m : Fin n), (B.map h).hom (rel i k m) = rel j k m)
-    {i j : J} (h : i ⟶ j) :
-    relSpan rel i ≤ LinearMap.ker ((relSpan rel j).mkQ ∘ₛₗ coordMap B n h) := by
-  rw [relSpan, Submodule.span_le]
-  rintro x ⟨k, rfl⟩
-  simp only [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.coe_comp, Function.comp_apply,
-    Submodule.mkQ_apply]
-  rw [Submodule.Quotient.mk_eq_zero,
-    show coordMap B n h (rel i k) = rel j k from funext fun m => hrel h k m]
-  exact Submodule.subset_span ⟨k, rfl⟩
-
-/-- The transition map of the module system, semilinear over the transition ring map. -/
-public def relQuotMap {J : Type u} [Preorder J] {B : J ⥤ CommRingCat.{u}} {n : ℕ} {ι : Type u}
-    (rel : ∀ i : J, ι → Fin n → ↑(B.obj i))
-    (hrel : ∀ {i j : J} (h : i ⟶ j) (k : ι) (m : Fin n), (B.map h).hom (rel i k m) = rel j k m)
-    {i j : J} (h : i ⟶ j) :
-    ((Fin n → ↑(B.obj i)) ⧸ relSpan rel i) →ₛₗ[(B.map h).hom]
-      ((Fin n → ↑(B.obj j)) ⧸ relSpan rel j) :=
-  Submodule.liftQ _ _ (relSpan_le_ker rel hrel h)
-
-/-- The module system: `i ↦ B_i^{⊕n}` modulo the lifted relations. -/
-public def relQuot {J : Type u} [Preorder J] {B : J ⥤ CommRingCat.{u}} {n : ℕ} {ι : Type u}
-    (rel : ∀ i : J, ι → Fin n → ↑(B.obj i))
-    (hrel : ∀ {i j : J} (h : i ⟶ j) (k : ι) (m : Fin n), (B.map h).hom (rel i k m) = rel j k m) :
-    J ⥤ AddCommGrpCat.{u} where
-  obj i := AddCommGrpCat.of ((Fin n → ↑(B.obj i)) ⧸ relSpan rel i)
-  map h := AddCommGrpCat.ofHom (relQuotMap rel hrel h).toAddMonoidHom
+/-- The system `i ↦ B_i ⊗ P` above the stage `l`, for a `B_l`-module `P`. -/
+noncomputable def tensorSystem : {x : Λ // l ≤ x} ⥤ AddCommGrpCat.{u} where
+  obj i := .of (B.obj i.1 ⊗[B.obj l] P)
+  map h := AddCommGrpCat.ofHom
+    (LinearMap.rTensor P (stageMap B l (leOfHom h)).toLinearMap).toAddMonoidHom
   map_id i := by
     ext x
-    obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    change Submodule.Quotient.mk (coordMap B n (𝟙 i) y) = Submodule.Quotient.mk y
-    exact congrArg _ (funext fun m =>
-      congrArg (fun g => CommRingCat.Hom.hom g (y m)) (B.map_id i))
-  map_comp {i j k} f g := by
+    induction x using TensorProduct.inductionOn with
+    | tmul b p => exact congrArg (· ⊗ₜ p) (stageMap_self B l i b)
+    | add x y hx hy => rw [map_add, map_add, hx, hy]
+  map_comp h h' := by
     ext x
-    obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    change Submodule.Quotient.mk (coordMap B n (f ≫ g) y)
-      = Submodule.Quotient.mk (coordMap B n g (coordMap B n f y))
-    exact congrArg _ (coordMap_comp B n f g y)
+    induction x using TensorProduct.inductionOn with
+    | tmul b p => exact congrArg (· ⊗ₜ p) (stageMap_stageMap B l (leOfHom h) (leOfHom h') b).symm
+    | add x y hx hy => rw [map_add, map_add, hx, hy]
 
-/-- On the class of a vector, the transition map of `relQuot` is the class of its image under
-`coordMap`. -/
-public lemma relQuot_map_mk {J : Type u} [Preorder J] {B : J ⥤ CommRingCat.{u}} {n : ℕ}
-    {ι : Type u} (rel : ∀ i : J, ι → Fin n → ↑(B.obj i))
-    (hrel : ∀ {i j : J} (h : i ⟶ j) (k : ι) (m : Fin n), (B.map h).hom (rel i k m) = rel j k m)
-    {i j : J} (h : i ⟶ j) (y : Fin n → ↑(B.obj i)) :
-    (relQuot rel hrel).map h (Submodule.Quotient.mk y)
-      = Submodule.Quotient.mk (coordMap B n h y) :=
+/-- `B_i ⊗ P` is a `B_i`-module. -/
+noncomputable instance (i : {x : Λ // l ≤ x}) :
+    Module ((tailFunctor l ⋙ B).obj i) ((tensorSystem B l P).obj i) :=
+  inferInstanceAs (Module (B.obj i.1) (B.obj i.1 ⊗[B.obj l] P))
+
+/-- The transition maps of `tensorSystem` are semilinear over those of the rings. -/
+theorem tensorSystem_map_smul ⦃i j : {x : Λ // l ≤ x}⦄ (h : i ⟶ j)
+    (b : (tailFunctor l ⋙ B).obj i) (m : (tensorSystem B l P).obj i) :
+    (tensorSystem B l P).map h (b • m) =
+      (tailFunctor l ⋙ B).map h b • (tensorSystem B l P).map h m :=
+  LinearMap.rTensor_toLinearMap_smul (stageMap B l (leOfHom h)) b m
+
+instance finite_tensorSystem [Module.Finite (B.obj l) P] (i : {x : Λ // l ≤ x}) :
+    Module.Finite ((tailFunctor l ⋙ B).obj i) ((tensorSystem B l P).obj i) :=
+  inferInstanceAs (Module.Finite (B.obj i.1) (B.obj i.1 ⊗[B.obj l] P))
+
+/-- `B_j ⊗ P` is the base change of `B_i ⊗ P`. -/
+theorem isBaseChange_tensorSystem ⦃i j : {x : Λ // l ≤ x}⦄ (h : i ⟶ j) :
+    letI := ((tailFunctor l ⋙ B).map h).hom.toAlgebra
+    letI : Module ((tailFunctor l ⋙ B).obj i) ((tensorSystem B l P).obj j) :=
+      Module.compHom _ ((tailFunctor l ⋙ B).map h).hom
+    letI : IsScalarTower ((tailFunctor l ⋙ B).obj i) ((tailFunctor l ⋙ B).obj j)
+        ((tensorSystem B l P).obj j) := .of_algebraMap_smul fun _ _ ↦ rfl
+    IsBaseChange ((tailFunctor l ⋙ B).obj j)
+      (⟨((tensorSystem B l P).map h).hom.toAddHom, tensorSystem_map_smul B l P h⟩ :
+        (tensorSystem B l P).obj i →ₗ[(tailFunctor l ⋙ B).obj i] (tensorSystem B l P).obj j) :=
+  IsBaseChange.of_one_tmul (stageMap B l (leOfHom h))
+    (TensorProduct.isBaseChange (B.obj l) P (B.obj j.1)) ((tensorSystem B l P).map h).hom
+    (fun p ↦ (congrArg (· ⊗ₜ[B.obj l] p) (map_one (stageMap B l (leOfHom h))) :))
+    (tensorSystem_map_smul B l P h)
+
+variable {B} {S : Type u} [CommRing S] (σ : B ⟶ (Functor.const Λ).obj (CommRingCat.of S))
+
+/-- The colimit is an algebra over the stage `l`. -/
+abbrev algebraColimit : Algebra (B.obj l) S := (legHom σ l).toAlgebra
+
+/-- The maps from the stages above `l` to the colimit are maps of algebras over it. -/
+def stageLeg (i : {x : Λ // l ≤ x}) :
+    letI := algebraColimit l σ
+    B.obj i.1 →ₐ[B.obj l] S :=
+  letI := algebraColimit l σ
+  { legHom σ i.1 with
+    commutes' := fun x ↦ ConcreteCategory.congr_hom (σ.naturality (homOfLE i.2)) x }
+
+/-- The maps from the stages to the colimit are compatible with the transition maps. -/
+theorem stageLeg_stageMap ⦃i j : {x : Λ // l ≤ x}⦄ (h : i ≤ j) (x : B.obj i.1) :
+    letI := algebraColimit l σ
+    stageLeg l σ j (stageMap B l h x) = stageLeg l σ i x :=
+  ConcreteCategory.congr_hom (σ.naturality (homOfLE (show i.1 ≤ j.1 from h))) x
+
+variable (hσ : IsColimit (Cocone.mk (CommRingCat.of S) σ))
+
+include hσ in
+/-- `S ⊗ P` is the colimit of the `B_i ⊗ P`. -/
+theorem isModuleColimit_stage [IsDirected Λ (· ≤ ·)] :
+    letI := algebraColimit l σ
+    IsModuleColimit (stageMap B l) (stageLeg l σ) P := by
+  let := algebraColimit l σ
+  have : Nonempty Λ := ⟨l⟩
+  have : Nonempty {x : Λ // l ≤ x} := ⟨⟨l, le_rfl⟩⟩
+  have : IsDirected {x : Λ // l ≤ x} (· ≤ ·) := isDirected_tail l
+  let (i : {x : Λ // l ≤ x}) : Algebra (B.obj i.1) S := (stageLeg l σ i).toRingHom.toAlgebra
+  have (i : {x : Λ // l ≤ x}) : IsScalarTower (B.obj l) (B.obj i.1) S :=
+    .of_algebraMap_eq fun x ↦ ((stageLeg l σ i).commutes x).symm
+  have : DirectedSystem (fun i : {x : Λ // l ≤ x} ↦ B.obj i.1) fun i j h ↦ stageMap B l h :=
+    ⟨fun i x ↦ stageMap_self B l i x, fun _ _ _ h h' x ↦ stageMap_stageMap B l h h' x⟩
+  refine DCAG.ColimitPresentation.FPModules.isModuleColimit (fun i j h ↦ stageMap B l h)
+    (fun i j h x ↦ stageLeg_stageMap l σ h x) (fun r ↦ ?_) (fun i x hx ↦ ?_) P
+  · obtain ⟨i, x, hx⟩ := Concrete.isColimit_exists_rep B hσ r
+    obtain ⟨k, hik, hlk⟩ := directed_of (· ≤ ·) i l
+    exact ⟨⟨k, hlk⟩, B.map (homOfLE hik) x,
+      (ConcreteCategory.congr_hom (σ.naturality (homOfLE hik)) x).trans hx⟩
+  · obtain ⟨k, f, g, hfg⟩ := (IsColimit.eq_iff B hσ (xi := x) (xj := 0)).1
+      (hx.trans (map_zero (legHom σ i.1)).symm)
+    exact ⟨⟨k, i.2.trans (leOfHom f)⟩, leOfHom f, hfg.trans (map_zero (B.map g).hom)⟩
+
+variable {P} {M : Type u} [AddCommGroup M] [Module S M]
+  (e : letI := algebraColimit l σ; S ⊗[B.obj l] P ≃ₗ[S] M)
+
+/-- The cocone of the `B_i ⊗ P` with vertex `M = S ⊗ P`. -/
+noncomputable def tensorCocone :
+    tensorSystem B l P ⟶ (Functor.const {x : Λ // l ≤ x}).obj (AddCommGrpCat.of M) :=
+  letI := algebraColimit l σ
+  { app := fun i ↦ AddCommGrpCat.ofHom
+      (e.toAddMonoidHom.comp (canonMod (stageLeg l σ) P i).toAddMonoidHom)
+    naturality := fun i j h ↦ by
+      ext x
+      refine congrArg e ((LinearMap.rTensor_comp_apply P (stageLeg l σ j).toLinearMap
+        (stageMap B l (leOfHom h)).toLinearMap x).symm.trans ?_)
+      exact congrArg (fun f ↦ LinearMap.rTensor P f x)
+        (LinearMap.ext (stageLeg_stageMap l σ (leOfHom h))) }
+
+/-- The leg of `tensorCocone` at `i` is `e` after the base change of the leg of the rings. -/
+theorem tensorCocone_app_apply (i : {x : Λ // l ≤ x}) (x : B.obj i.1 ⊗[B.obj l] P) :
+    letI := algebraColimit l σ
+    ((tensorCocone l σ e).app i x : M) = e (canonMod (stageLeg l σ) P i x) :=
   rfl
 
-/-- The transition maps of the module system are semilinear over those of the ring system. -/
-public lemma relQuot_map_smul {J : Type u} [Preorder J] {B : J ⥤ CommRingCat.{u}} {n : ℕ}
-    {ι : Type u} (rel : ∀ i : J, ι → Fin n → ↑(B.obj i))
-    (hrel : ∀ {i j : J} (h : i ⟶ j) (k : ι) (m : Fin n), (B.map h).hom (rel i k m) = rel j k m)
-    ⦃i j : J⦄ (h : i ⟶ j) (b : ↑(B.obj i))
-    (m : (Fin n → ↑(B.obj i)) ⧸ relSpan rel i) :
-    (relQuot rel hrel).map h (b • m) = (B.map h) b • relQuotMap rel hrel h m :=
-  map_smulₛₗ (relQuotMap rel hrel h) b m
+/-- The legs of `tensorCocone` are semilinear over those of the rings. -/
+theorem tensorCocone_app_smul (i : {x : Λ // l ≤ x}) (b : (tailFunctor l ⋙ B).obj i)
+    (m : (tensorSystem B l P).obj i) :
+    ((tensorCocone l σ e).app i (b • m) : M) =
+      HSMul.hSMul (α := S) (β := M) ((Functor.whiskerLeft (tailFunctor l) σ).app i b)
+        ((tensorCocone l σ e).app i m) := by
+  let := algebraColimit l σ
+  exact (congrArg e (LinearMap.rTensor_toLinearMap_smul (stageLeg l σ i) b m)).trans
+    (e.map_smul (legHom σ i.1 b) (canonMod (stageLeg l σ) P i m))
 
-/-- Each `N_i` is a finite `B_i`-module: it is a quotient of `B_i^{⊕n}`. -/
-public lemma relQuot_finite {J : Type u} [Preorder J] {B : J ⥤ CommRingCat.{u}} {n : ℕ}
-    {ι : Type u} (rel : ∀ i : J, ι → Fin n → ↑(B.obj i)) (i : J) :
-    Module.Finite ↑(B.obj i) ((Fin n → ↑(B.obj i)) ⧸ relSpan rel i) :=
-  Module.Finite.of_surjective (relSpan rel i).mkQ (Submodule.Quotient.mk_surjective _)
+/-- `tensorCocone` is a colimit. -/
+noncomputable def isColimitTensorCocone [IsDirected Λ (· ≤ ·)] :
+    IsColimit (Cocone.mk (AddCommGrpCat.of M) (tensorCocone l σ e)) := by
+  let := algebraColimit l σ
+  have : Nonempty {x : Λ // l ≤ x} := ⟨⟨l, le_rfl⟩⟩
+  have : IsDirected {x : Λ // l ≤ x} (· ≤ ·) := isDirected_tail l
+  have hP := isModuleColimit_stage l P σ hσ
+  refine isColimitAddCommGrpCatOf _ _ (fun x ↦ ?_) (fun i y hy ↦ ?_)
+  · obtain ⟨i, y, hy⟩ := hP.jointly_surjective (e.symm x)
+    exact ⟨i, y, (congrArg e hy).trans (e.apply_symm_apply x)⟩
+  · obtain ⟨j, hij, hj⟩ := hP.exists_eq_of_canonMod_eq i y 0
+      ((e.map_eq_zero_iff.1 hy).trans (map_zero _).symm)
+    exact ⟨j, homOfLE hij, hj.trans (map_zero _)⟩
 
-/-- **The cartesian condition on the modules.** `N_j` is the base change of `N_i` along
-`B_i → B_j`, because a cokernel of a map of finite free modules base-changes to the cokernel of
-the same matrix. The proof is the universal property: a `B_i`-linear map out of `N_i` is `n`
-elements of the target killing the relations, and after base change the relations are the images
-of the same ones, so they impose the same conditions. -/
-public lemma isBaseChange_relQuot {J : Type u} [Preorder J] {B : J ⥤ CommRingCat.{u}} {n : ℕ}
-    {ι : Type u} (rel : ∀ i : J, ι → Fin n → ↑(B.obj i))
-    (hrel : ∀ {i j : J} (h : i ⟶ j) (k : ι) (m : Fin n), (B.map h).hom (rel i k m) = rel j k m)
-    {i j : J} (h : i ⟶ j) :
-    letI := (B.map h).hom.toAlgebra
-    letI : Module ↑(B.obj i) ((Fin n → ↑(B.obj j)) ⧸ relSpan rel j) :=
-      Module.compHom _ (B.map h).hom
-    letI : IsScalarTower ↑(B.obj i) ↑(B.obj j) ((Fin n → ↑(B.obj j)) ⧸ relSpan rel j) :=
-      .of_algebraMap_smul fun _ _ => rfl
-    ∀ (f : ((Fin n → ↑(B.obj i)) ⧸ relSpan rel i) →ₗ[↑(B.obj i)]
-        ((Fin n → ↑(B.obj j)) ⧸ relSpan rel j)),
-      (∀ y : Fin n → ↑(B.obj i),
-        f (Submodule.Quotient.mk y) = Submodule.Quotient.mk (coordMap B n h y)) →
-      IsBaseChange ↑(B.obj j) f := by
-  let _ : Algebra ↑(B.obj i) ↑(B.obj j) := (B.map h).hom.toAlgebra
-  let _ : Module ↑(B.obj i) ((Fin n → ↑(B.obj j)) ⧸ relSpan rel j) :=
-    Module.compHom _ (B.map h).hom
-  let _ : IsScalarTower ↑(B.obj i) ↑(B.obj j) ((Fin n → ↑(B.obj j)) ⧸ relSpan rel j) :=
-    .of_algebraMap_smul fun _ _ => rfl
-  intro f hf
-  have halg : ∀ a : ↑(B.obj i), algebraMap ↑(B.obj i) ↑(B.obj j) a = (B.map h).hom a :=
-    fun _ => rfl
-  refine IsBaseChange.of_lift_unique f ?_
-  intro Q _ _ _ _ g
-  -- a module over a ring is an additive group, which is what `Submodule.liftQ` needs
-  let _ : AddCommGroup Q := Module.addCommMonoidToAddCommGroup ↑(B.obj j)
-  obtain ⟨q, hq⟩ : ∃ q : Fin n → Q,
-      ∀ m, q m = g (Submodule.Quotient.mk (Pi.single m 1)) :=
-    ⟨fun m => g (Submodule.Quotient.mk (Pi.single m 1)), fun _ => rfl⟩
-  set G : (Fin n → ↑(B.obj j)) →ₗ[↑(B.obj j)] Q :=
-    Fintype.linearCombination ↑(B.obj j) q with hGdef
-  have hG : ∀ y : Fin n → ↑(B.obj j), G y = ∑ m, y m • q m := fun _ => rfl
-  -- `g` is determined by its values on the images of the standard basis vectors
-  have hgmk : ∀ y : Fin n → ↑(B.obj i),
-      g (Submodule.Quotient.mk y) = ∑ m, y m • q m := fun y => by
-    simp only [hq]; exact linearMap_mk_eq_sum g y
-  -- and `G` agrees with `g` after base change
-  have hGcoord : ∀ y : Fin n → ↑(B.obj i),
-      G (coordMap B n h y) = ∑ m, y m • q m := by
-    intro y
-    rw [hG]
-    refine Finset.sum_congr rfl fun m _ => ?_
-    change (B.map h) (y m) • q m = y m • q m
-    rw [← halg (y m), algebraMap_smul]
-  have hker : relSpan rel j ≤ LinearMap.ker G := by
-    rw [relSpan, Submodule.span_le]
-    rintro x ⟨k, rfl⟩
-    simp only [SetLike.mem_coe, LinearMap.mem_ker]
-    rw [show rel j k = coordMap B n h (rel i k) from (funext fun m => hrel h k m).symm,
-      hGcoord, ← hgmk,
-      show (Submodule.Quotient.mk (rel i k) : (Fin n → ↑(B.obj i)) ⧸ relSpan rel i) = 0 from
-        (Submodule.Quotient.mk_eq_zero _).2 (Submodule.subset_span ⟨k, rfl⟩), map_zero]
-  refine ⟨Submodule.liftQ (relSpan rel j) G hker, ?_, ?_⟩
-  · refine LinearMap.ext fun x => ?_
-    obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    change (Submodule.liftQ (relSpan rel j) G hker) (f (Submodule.Quotient.mk y))
-      = g (Submodule.Quotient.mk y)
-    rw [hf y]
-    change G (coordMap B n h y) = g (Submodule.Quotient.mk y)
-    rw [hGcoord, hgmk]
-  · intro g' hg'
-    have hbasis : ∀ m : Fin n,
-        g' (Submodule.Quotient.mk (Pi.single m 1 : Fin n → ↑(B.obj j))) = q m := by
-      intro m
-      have h1 : f (Submodule.Quotient.mk (Pi.single m 1 : Fin n → ↑(B.obj i)))
-          = Submodule.Quotient.mk (Pi.single m 1 : Fin n → ↑(B.obj j)) := by
-        rw [hf, coordMap_single]
-      have h2 : g' (f (Submodule.Quotient.mk (Pi.single m 1 : Fin n → ↑(B.obj i))))
-          = g (Submodule.Quotient.mk (Pi.single m 1 : Fin n → ↑(B.obj i))) :=
-        congrArg (fun t => t (Submodule.Quotient.mk
-          (Pi.single m 1 : Fin n → ↑(B.obj i)))) hg'
-      rw [h1] at h2
-      rw [h2, hq m]
-    refine LinearMap.ext fun x => ?_
-    obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    rw [linearMap_mk_eq_sum g']
-    exact (Finset.sum_congr rfl fun m _ => by rw [hbasis m]).trans (hG y).symm
+include hσ in
+/-- A finitely presented `S`-module is `S ⊗ P` for a finitely presented module `P` over some
+stage. -/
+theorem exists_stage_tensorProduct_equiv [Nonempty Λ] [IsDirected Λ (· ≤ ·)] (M : Type u)
+    [AddCommGroup M] [Module S M] [Module.FinitePresentation S M] :
+    ∃ (l : Λ) (P : Type u) (_ : AddCommGroup P) (_ : Module (B.obj l) P),
+      Module.FinitePresentation (B.obj l) P ∧
+        letI := algebraColimit l σ
+        Nonempty (S ⊗[B.obj l] P ≃ₗ[S] M) := by
+  let (i : Λ) : Algebra (B.obj i) S := algebraColimit i σ
+  exact DCAG.ColimitPresentation.FPModules.exists_finitePresentation
+    (fun i j h ↦ (B.map (homOfLE h)).hom.toIntAlgHom)
+    (fun i j h x ↦ ConcreteCategory.congr_hom (σ.naturality (homOfLE h)) x)
+    (fun r ↦ (Concrete.isColimit_exists_rep B hσ r :)) M
 
-/-- The leg `N_i → M` of the module cocone, read through the presentation of `M`. -/
-public def modLeg {J : Type u} [Preorder J] {S : Type u} [CommRing S]
-    {B : J ⥤ CommRingCat.{u}} {n : ℕ} {ι : Type u}
-    (σ : B ⟶ (Functor.const J).obj (CommRingCat.of S)) {v : ι → Fin n → S}
-    (rel : ∀ i : J, ι → Fin n → ↑(B.obj i))
-    (hv : ∀ (i : J) (k : ι) (m : Fin n), legHom σ i (rel i k m) = v k m) (i : J) :
-    ((Fin n → ↑(B.obj i)) ⧸ relSpan rel i) →ₛₗ[legHom σ i]
-      ((Fin n → S) ⧸ Submodule.span S (Set.range v)) := by
-  refine Submodule.liftQ _ ((Submodule.span S (Set.range v)).mkQ ∘ₛₗ coordLeg n σ i) ?_
-  rw [relSpan, Submodule.span_le]
-  rintro x ⟨k, rfl⟩
-  simp only [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.coe_comp, Function.comp_apply,
-    Submodule.mkQ_apply]
-  rw [Submodule.Quotient.mk_eq_zero,
-    show coordLeg n σ i (rel i k) = v k from funext fun m => hv i k m]
-  exact Submodule.subset_span ⟨k, rfl⟩
+end TensorSystem
 
-/-- The module cocone `N ⟶ M`. -/
-public def modCocone {J : Type u} [Preorder J] {S M : Type u} [CommRing S] [AddCommGroup M]
-    [Module S M] {B : J ⥤ CommRingCat.{u}} {n : ℕ} {ι : Type u}
-    (σ : B ⟶ (Functor.const J).obj (CommRingCat.of S)) {v : ι → Fin n → S}
-    (rel : ∀ i : J, ι → Fin n → ↑(B.obj i))
-    (hrel : ∀ {i j : J} (h : i ⟶ j) (k : ι) (m : Fin n), (B.map h).hom (rel i k m) = rel j k m)
-    (hv : ∀ (i : J) (k : ι) (m : Fin n), legHom σ i (rel i k m) = v k m)
-    (e : M ≃ₗ[S] ((Fin n → S) ⧸ Submodule.span S (Set.range v))) :
-    relQuot rel hrel ⟶ (Functor.const J).obj (AddCommGrpCat.of M) where
-  app i := AddCommGrpCat.ofHom
-    ((e.symm.toLinearMap.toAddMonoidHom).comp (modLeg σ rel hv i).toAddMonoidHom)
-  naturality {i j} h := by
-    ext x
-    obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    exact congrArg e.symm
-      (congrArg Submodule.Quotient.mk (coordLeg_coordMap n σ h y))
-
-/-- On the class of a vector, the leg of `modCocone` is `e.symm` of the class of its coordinatewise
-image in `S^{⊕n}`. -/
-public lemma modCocone_app_mk {J : Type u} [Preorder J] {S M : Type u} [CommRing S]
-    [AddCommGroup M] [Module S M] {B : J ⥤ CommRingCat.{u}} {n : ℕ} {ι : Type u}
-    (σ : B ⟶ (Functor.const J).obj (CommRingCat.of S)) {v : ι → Fin n → S}
-    (rel : ∀ i : J, ι → Fin n → ↑(B.obj i))
-    (hrel : ∀ {i j : J} (h : i ⟶ j) (k : ι) (m : Fin n), (B.map h).hom (rel i k m) = rel j k m)
-    (hv : ∀ (i : J) (k : ι) (m : Fin n), legHom σ i (rel i k m) = v k m)
-    (e : M ≃ₗ[S] ((Fin n → S) ⧸ Submodule.span S (Set.range v)))
-    (i : J) (y : Fin n → ↑(B.obj i)) :
-    (modCocone σ rel hrel hv e).app i (Submodule.Quotient.mk y)
-      = e.symm (Submodule.Quotient.mk (coordLeg n σ i y)) :=
-  rfl
-
-/-- **The module cocone of a lifted presentation is a colimit.** Its legs are jointly
-surjective because finitely many elements of `S` come from one stage, and an element killed by a
-leg dies at a later stage because the relation witnessing its vanishing over `S` descends. -/
-public noncomputable def isColimit_modCocone {S M : Type u} [CommRing S] [AddCommGroup M]
-    [Module S M] {J : Type u} [Preorder J] [Nonempty J] [IsDirected J (· ≤ ·)]
-    (B : J ⥤ CommRingCat.{u}) (σ : B ⟶ (Functor.const J).obj (CommRingCat.of S))
-    (hσ : IsColimit (Cocone.mk (CommRingCat.of S) σ))
-    {n : ℕ} {ι : Type u} [Finite ι] {v : ι → Fin n → S}
-    (e : M ≃ₗ[S] ((Fin n → S) ⧸ Submodule.span S (Set.range v)))
-    (rel : ∀ i : J, ι → Fin n → ↑(B.obj i))
-    (hrel : ∀ {i j : J} (h : i ⟶ j) (k : ι) (m : Fin n), (B.map h).hom (rel i k m) = rel j k m)
-    (hv : ∀ (i : J) (k : ι) (m : Fin n), legHom σ i (rel i k m) = v k m) :
-    IsColimit (Cocone.mk (AddCommGrpCat.of M) (modCocone σ rel hrel hv e)) := by
-  classical
-  letI : Fintype ι := Fintype.ofFinite ι
-  have : IsFiltered J := inferInstance
-  refine isColimitAddCommGrpCatOf _ _ (fun x => ?_) (fun i y hy => ?_)
-  · obtain ⟨y, hy⟩ :=
-      Submodule.Quotient.mk_surjective (Submodule.span S (Set.range v)) (e x)
-    obtain ⟨i, -, z, hz⟩ := exists_stage_lift σ hσ y (Classical.arbitrary J)
-    refine ⟨i, Submodule.Quotient.mk z, ?_⟩
-    rw [modCocone_app_mk, show coordLeg n σ i z = y from funext hz, hy,
-      e.symm_apply_apply]
-  · obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective (relSpan rel i) y
-    rw [modCocone_app_mk] at hy
-    have h2 := congrArg e hy
-    rw [e.apply_symm_apply, map_zero] at h2
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun S).1
-      ((Submodule.Quotient.mk_eq_zero _).1 h2)
-    obtain ⟨j, hij, d, hd⟩ := exists_stage_lift σ hσ c i
-    have hcomp : ∀ m, legHom σ j ((∑ k, d k • rel j k) m)
-        = legHom σ j ((coordMap B n (homOfLE hij) z) m) := by
-      have e1 : coordLeg n σ j (∑ k, d k • rel j k) = ∑ k, c k • v k := by
-        rw [map_sum]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        rw [map_smulₛₗ, hd k, show coordLeg n σ j (rel j k) = v k from
-          funext fun m => hv j k m]
-      exact congrFun (e1.trans (hc.trans (coordLeg_coordMap n σ (homOfLE hij) z).symm))
-    obtain ⟨p, hjp, hp⟩ :=
-      exists_eventually_eq σ hσ (∑ k, d k • rel j k) (coordMap B n (homOfLE hij) z) hcomp
-    refine ⟨p, homOfLE hij ≫ homOfLE hjp, ?_⟩
-    have hmem : coordMap B n (homOfLE hij ≫ homOfLE hjp) z ∈ relSpan rel p := by
-      rw [coordMap_comp B n (homOfLE hij) (homOfLE hjp) z,
-        show coordMap B n (homOfLE hjp) (coordMap B n (homOfLE hij) z)
-          = coordMap B n (homOfLE hjp) (∑ k, d k • rel j k) from funext fun m => (hp m).symm,
-        map_sum]
-      refine Submodule.sum_mem _ fun k _ => ?_
-      rw [map_smulₛₗ, show coordMap B n (homOfLE hjp) (rel j k) = rel p k from
-        funext fun m => hrel (homOfLE hjp) k m]
-      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩)
-    change (Submodule.Quotient.mk (coordMap B n (homOfLE hij ≫ homOfLE hjp) z) :
-      (Fin n → ↑(B.obj p)) ⧸ relSpan rel p) = 0
-    exact (Submodule.Quotient.mk_eq_zero _).2 hmem
-
-/-- The legs of the module cocone are semilinear over the legs of the ring cocone: this is what
-pins the `S`-module structure on the colimit. -/
-public lemma modCocone_app_smul {S M : Type u} [CommRing S] [AddCommGroup M]
-    [Module S M] {J : Type u} [Preorder J]
-    {B : J ⥤ CommRingCat.{u}} (σ : B ⟶ (Functor.const J).obj (CommRingCat.of S))
-    {n : ℕ} {ι : Type u} {v : ι → Fin n → S}
-    (rel : ∀ i : J, ι → Fin n → ↑(B.obj i))
-    (hrel : ∀ {i j : J} (h : i ⟶ j) (k : ι) (m : Fin n), (B.map h).hom (rel i k m) = rel j k m)
-    (hv : ∀ (i : J) (k : ι) (m : Fin n), legHom σ i (rel i k m) = v k m)
-    (e : M ≃ₗ[S] ((Fin n → S) ⧸ Submodule.span S (Set.range v)))
-    (i : J) (b : B.obj i) (m : (Fin n → ↑(B.obj i)) ⧸ relSpan rel i) :
-    ((modCocone σ rel hrel hv e).app i (b • m) : M)
-      = HSMul.hSMul (α := S) (β := M) (σ.app i b) ((modCocone σ rel hrel hv e).app i m) := by
-  obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective (relSpan rel i) m
-  have h1 : (modLeg σ rel hv i) (b • Submodule.Quotient.mk z)
-      = legHom σ i b • (modLeg σ rel hv i) (Submodule.Quotient.mk z) :=
-    map_smulₛₗ (modLeg σ rel hv i) b (Submodule.Quotient.mk z)
-  change e.symm ((modLeg σ rel hv i) (b • Submodule.Quotient.mk z)) = _
-  rw [h1, map_smul]
-  rfl
-
-/-- **The module system of 00QX built from a presentation of `M` descended to a stage.**
-
-`rel` is the presentation matrix of `M`, lifted to every stage compatibly (`hrel`) and lifting
-the matrix `v` over `S` (`hv`); `e` identifies `M` with the cokernel of `v`. -/
-public theorem exists_module_system_aux {S M : Type u} [CommRing S] [AddCommGroup M]
-    [Module S M] {J : Type u} [Preorder J] [Nonempty J] [IsDirected J (· ≤ ·)]
-    (B : J ⥤ CommRingCat.{u}) (σ : B ⟶ (Functor.const J).obj (CommRingCat.of S))
-    (hσ : IsColimit (Cocone.mk (CommRingCat.of S) σ))
-    {n : ℕ} {ι : Type u} [Finite ι] {v : ι → Fin n → S}
-    (e : M ≃ₗ[S] ((Fin n → S) ⧸ Submodule.span S (Set.range v)))
-    (rel : ∀ i : J, ι → Fin n → ↑(B.obj i))
-    (hrel : ∀ {i j : J} (h : i ⟶ j) (k : ι) (m : Fin n), (B.map h).hom (rel i k m) = rel j k m)
-    (hv : ∀ (i : J) (k : ι) (m : Fin n), legHom σ i (rel i k m) = v k m) :
-    ∃ (N : J ⥤ AddCommGrpCat.{u}) (_ : ∀ i, Module (B.obj i) (N.obj i))
-      (hsmul : ∀ ⦃i j : J⦄ (h : i ⟶ j) (b : B.obj i) (m : N.obj i),
-        N.map h (b • m) = B.map h b • N.map h m)
-      (ν : N ⟶ (Functor.const J).obj (AddCommGrpCat.of M))
-      (_ : IsColimit (Cocone.mk (AddCommGrpCat.of M) ν)),
-      (∀ (i : J) (b : B.obj i) (m : N.obj i),
-        (ν.app i (b • m) : M) = HSMul.hSMul (α := S) (β := M) (σ.app i b) (ν.app i m)) ∧
-      (∀ i, Module.Finite (B.obj i) (N.obj i)) ∧
-      (∀ ⦃i j : J⦄ (h : i ⟶ j),
-        letI := (B.map h).hom.toAlgebra
-        letI : Module ↑(B.obj i) ↑(N.obj j) := Module.compHom _ (B.map h).hom
-        letI : IsScalarTower ↑(B.obj i) ↑(B.obj j) ↑(N.obj j) :=
-          .of_algebraMap_smul fun _ _ => rfl
-        IsBaseChange ↑(B.obj j)
-          (⟨(N.map h).hom.toAddHom, hsmul h⟩ :
-            ↑(N.obj i) →ₗ[↑(B.obj i)] ↑(N.obj j))) :=
-  ⟨relQuot rel hrel,
-    fun i => inferInstanceAs (Module ↑(B.obj i) ((Fin n → ↑(B.obj i)) ⧸ relSpan rel i)),
-    relQuot_map_smul rel hrel, modCocone σ rel hrel hv e,
-    isColimit_modCocone B σ hσ e rel hrel hv, modCocone_app_smul σ rel hrel hv e,
-    relQuot_finite rel,
-    fun {_ _} h => isBaseChange_relQuot rel hrel h _ (relQuot_map_mk rel hrel h)⟩
-
-/-- **The module half of 00QX, which is all that is left of it.**
-
-Let `B : Λ ⥤ CommRingCat` be a directed system of rings with colimit `S` and let `M` be a
-finitely presented `S`-module. Choose a presentation `S^{⊕s} → S^{⊕t} → M → 0`; its `t × s`
-matrix has finitely many entries, so all of them come from a single stage `l`, and for `λ ≥ l`
-one may take `N_λ` to be the cokernel of the lifted matrix over `B_λ`. Then the `N_λ` form a
-functor on the tail `{x // l ≤ x}` with `B_λ`-module structures compatible with the transition
-maps, each finite over `B_λ` — a cokernel of a map into `B_λ^{⊕t}` is generated by `t`
-elements — with colimit `M`, because cokernels commute with filtered colimits, and cartesian,
-because cokernels commute with base change.
-
-Neither locality, nor essential finiteness, nor the cartesian condition (5) on the rings enters
-this construction, so it is stated for a bare directed system of rings. -/
-private theorem exists_module_system_of_isColimit
-    {S M : Type u} [CommRing S] [AddCommGroup M] [Module S M] [Module.FinitePresentation S M]
-    {Λ₀ : Type u} [Preorder Λ₀] [Nonempty Λ₀] [IsDirected Λ₀ (· ≤ ·)]
-    (B₀ : Λ₀ ⥤ CommRingCat.{u}) (σ₀ : B₀ ⟶ (Functor.const Λ₀).obj (CommRingCat.of S))
-    (hσ₀ : IsColimit (Cocone.mk (CommRingCat.of S) σ₀)) :
-    ∃ (l : Λ₀) (N : {x : Λ₀ // l ≤ x} ⥤ AddCommGrpCat.{u})
-      (_ : ∀ i, Module ((tailFunctor l ⋙ B₀).obj i) (N.obj i))
-      (hsmul : ∀ ⦃i j : {x : Λ₀ // l ≤ x}⦄ (h : i ⟶ j)
-          (b : (tailFunctor l ⋙ B₀).obj i) (m : N.obj i),
-        N.map h (b • m) = (tailFunctor l ⋙ B₀).map h b • N.map h m)
-      (ν : N ⟶ (Functor.const {x : Λ₀ // l ≤ x}).obj (AddCommGrpCat.of M))
-      (_ : IsColimit (Cocone.mk (AddCommGrpCat.of M) ν)),
-      (∀ (i : {x : Λ₀ // l ≤ x}) (b : (tailFunctor l ⋙ B₀).obj i) (m : N.obj i),
-        (ν.app i (b • m) : M) = HSMul.hSMul (α := S) (β := M)
-          ((Functor.whiskerLeft (tailFunctor l) σ₀).app i b) (ν.app i m)) ∧
-      (∀ i, Module.Finite ((tailFunctor l ⋙ B₀).obj i) (N.obj i)) ∧
-      (∀ ⦃i j : {x : Λ₀ // l ≤ x}⦄ (h : i ⟶ j),
-        letI : Algebra ↑((tailFunctor l ⋙ B₀).obj i) ↑((tailFunctor l ⋙ B₀).obj j) :=
-          ((tailFunctor l ⋙ B₀).map h).hom.toAlgebra
-        letI : Module ↑((tailFunctor l ⋙ B₀).obj i) ↑(N.obj j) :=
-          Module.compHom _ ((tailFunctor l ⋙ B₀).map h).hom
-        letI : IsScalarTower ↑((tailFunctor l ⋙ B₀).obj i) ↑((tailFunctor l ⋙ B₀).obj j)
-            ↑(N.obj j) := .of_algebraMap_smul fun _ _ => rfl
-        IsBaseChange ↑((tailFunctor l ⋙ B₀).obj j)
-          (⟨(N.map h).hom.toAddHom, hsmul h⟩ :
-            ↑(N.obj i) →ₗ[↑((tailFunctor l ⋙ B₀).obj i)] ↑(N.obj j))) := by
-  classical
-  -- a presentation `S^{⊕s} → S^{⊕n} → M → 0` of `M`, its relations indexed by a finite type
-  obtain ⟨n, K, e, t, ht⟩ := Module.FinitePresentation.exists_fin S M
-  have hspan : Submodule.span S (Set.range (fun x : {x : Fin n → S // x ∈ t} => x.1)) = K := by
-    rw [show Set.range (fun x : {x : Fin n → S // x ∈ t} => x.1) = (↑t : Set (Fin n → S)) from
-      by ext y; simp]
-    exact ht
-  -- the finitely many entries of the presentation matrix all come from one stage `l`
-  obtain ⟨l, -, z, hz⟩ := exists_stage_lift σ₀ hσ₀
-    (fun p : {x : Fin n → S // x ∈ t} × Fin n => p.1.1 p.2) (Classical.arbitrary Λ₀)
-  have : Nonempty {x : Λ₀ // l ≤ x} := ⟨⟨l, le_refl l⟩⟩
-  have : IsDirected {x : Λ₀ // l ≤ x} (· ≤ ·) := isDirected_tail l
-  -- the presentation matrix read at every stage of the tail
-  obtain ⟨rel, hreldef⟩ :
-      ∃ rel : ∀ i : {x : Λ₀ // l ≤ x}, {x : Fin n → S // x ∈ t} → Fin n →
-          ↑((tailFunctor l ⋙ B₀).obj i),
-        ∀ (i : {x : Λ₀ // l ≤ x}) (k : {x : Fin n → S // x ∈ t}) (m : Fin n),
-          rel i k m = ((tailFunctor l ⋙ B₀).map
-            (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.2))).hom (z (k, m)) :=
-    ⟨_, fun _ _ _ => rfl⟩
-  have hrel : ∀ {i j : {x : Λ₀ // l ≤ x}} (h : i ⟶ j)
-      (k : {x : Fin n → S // x ∈ t}) (m : Fin n),
-      ((tailFunctor l ⋙ B₀).map h).hom (rel i k m) = rel j k m := by
-    intro i j h k m
-    have hc : ((tailFunctor l ⋙ B₀).map
-          (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.2)))
-        ≫ ((tailFunctor l ⋙ B₀).map h)
-        = (tailFunctor l ⋙ B₀).map
-          (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ j from j.2)) := by
-      rw [← Functor.map_comp]; rfl
-    rw [hreldef, hreldef]
-    exact congrArg (fun g => CommRingCat.Hom.hom g (z (k, m))) hc
-  have hv : ∀ (i : {x : Λ₀ // l ≤ x}) (k : {x : Fin n → S // x ∈ t}) (m : Fin n),
-      legHom (Functor.whiskerLeft (tailFunctor l) σ₀) i (rel i k m) = k.1 m := by
-    intro i k m
-    rw [hreldef]
-    exact (legHom_map (Functor.whiskerLeft (tailFunctor l) σ₀)
-      (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.2)) (z (k, m))).trans
-      (hz (k, m))
-  obtain ⟨N, instMod, hsmul, ν, hν, hsemi, hfin, hbc⟩ :=
-    exists_module_system_aux (M := M) (tailFunctor l ⋙ B₀)
-      (Functor.whiskerLeft (tailFunctor l) σ₀)
-      ((Functor.Final.isColimitWhiskerEquiv (tailFunctor l) _).symm hσ₀)
-      (e.trans (Submodule.quotEquivOfEq K _ hspan.symm)) rel hrel hv
-  exact ⟨l, N, instMod, hsmul, ν, hν, hsemi, hfin, hbc⟩
-
-/-- **The ring system of 00QV, enlarged by the module system of 00QX.**
-
-The ring-side conditions are inherited by the tail `{x // l ≤ x}` of the index on which the
-module system lives: the colimit cocones because the tail is final (`tailFunctor_final`), and
-everything else because the restricted system is literally the old one at the objects of the
-tail. -/
-private theorem exists_isColimit_essFiniteType_module_of_ringSystem
-    {R S M : Type u} [CommRing R] [CommRing S] [Algebra R S]
-    [AddCommGroup M] [Module S M] [Module.FinitePresentation S M]
-    {Λ₀ : Type u} [Preorder Λ₀] [Nonempty Λ₀] [IsDirected Λ₀ (· ≤ ·)]
-    (A₀ B₀ : Λ₀ ⥤ CommRingCat.{u}) (φ₀ : A₀ ⟶ B₀)
-    (ρ₀ : A₀ ⟶ (Functor.const Λ₀).obj (CommRingCat.of R))
-    (σ₀ : B₀ ⟶ (Functor.const Λ₀).obj (CommRingCat.of S))
-    (hρ₀ : IsColimit (Cocone.mk (CommRingCat.of R) ρ₀))
-    (hσ₀ : IsColimit (Cocone.mk (CommRingCat.of S) σ₀))
-    (hcomm₀ : ∀ i, φ₀.app i ≫ σ₀.app i = ρ₀.app i ≫ CommRingCat.ofHom (algebraMap R S))
-    (hAloc : ∀ i, IsLocalRing (A₀.obj i)) (hBloc : ∀ i, IsLocalRing (B₀.obj i))
-    (hφloc : ∀ i, IsLocalHom (φ₀.app i).hom) (hρloc : ∀ i, IsLocalHom (ρ₀.app i).hom)
-    (hAess : ∀ i, Algebra.EssFiniteType ℤ (A₀.obj i))
-    (hφess : ∀ i, (φ₀.app i).hom.EssFiniteType)
-    (hcart₀ : ∀ ⦃i j : Λ₀⦄ (h : i ⟶ j),
-      letI := (pushout.desc (B₀.map h) (φ₀.app j) (φ₀.naturality h).symm).hom.toAlgebra
-      ∃ (p : Ideal ↑(pushout (φ₀.app i) (A₀.map h))) (_ : p.IsPrime),
-        IsLocalization p.primeCompl ↑(B₀.obj j)) :
-    ∃ (Λ : Type u) (_ : Preorder Λ) (_ : Nonempty Λ) (_ : IsDirected Λ (· ≤ ·))
-      (A B : Λ ⥤ CommRingCat.{u}) (φ : A ⟶ B) (N : Λ ⥤ AddCommGrpCat.{u})
-      (_ : ∀ i, Module (B.obj i) (N.obj i))
-      (hsmul : ∀ ⦃i j : Λ⦄ (h : i ⟶ j) (b : B.obj i) (m : N.obj i),
-        N.map h (b • m) = B.map h b • N.map h m)
-      (ρ : A ⟶ (Functor.const Λ).obj (CommRingCat.of R))
-      (σ : B ⟶ (Functor.const Λ).obj (CommRingCat.of S))
-      (ν : N ⟶ (Functor.const Λ).obj (AddCommGrpCat.of M))
-      (_ : IsColimit (Cocone.mk (CommRingCat.of R) ρ))
-      (_ : IsColimit (Cocone.mk (CommRingCat.of S) σ))
-      (_ : IsColimit (Cocone.mk (AddCommGrpCat.of M) ν)),
-      (∀ i, φ.app i ≫ σ.app i = ρ.app i ≫ CommRingCat.ofHom (algebraMap R S)) ∧
-      (∀ (i : Λ) (b : B.obj i) (m : N.obj i),
-        (ν.app i (b • m) : M) = HSMul.hSMul (α := S) (β := M) (σ.app i b) (ν.app i m)) ∧
-      (∀ i, IsLocalRing (A.obj i)) ∧ (∀ i, IsLocalRing (B.obj i)) ∧
-      (∀ i, IsLocalHom (φ.app i).hom) ∧
-      (∀ i, IsLocalHom (ρ.app i).hom) ∧
-      (∀ i, Algebra.EssFiniteType ℤ (A.obj i)) ∧
-      (∀ i, (φ.app i).hom.EssFiniteType) ∧
-      (∀ i, Module.Finite (B.obj i) (N.obj i)) ∧
-      (∀ ⦃i j : Λ⦄ (h : i ⟶ j),
-        letI := (pushout.desc (B.map h) (φ.app j) (φ.naturality h).symm).hom.toAlgebra
-        ∃ (q : Ideal ↑(pushout (φ.app i) (A.map h))) (_ : q.IsPrime),
-          IsLocalization q.primeCompl ↑(B.obj j)) ∧
-      (∀ ⦃i j : Λ⦄ (h : i ⟶ j),
-        letI : Algebra ↑(B.obj i) ↑(B.obj j) := (B.map h).hom.toAlgebra
-        letI : Module ↑(B.obj i) ↑(N.obj j) := Module.compHom _ (B.map h).hom
-        letI : IsScalarTower ↑(B.obj i) ↑(B.obj j) ↑(N.obj j) :=
-          .of_algebraMap_smul fun _ _ => rfl
-        IsBaseChange ↑(B.obj j)
-          (⟨(N.map h).hom.toAddHom, hsmul h⟩ :
-            ↑(N.obj i) →ₗ[↑(B.obj i)] ↑(N.obj j))) := by
-  obtain ⟨l, N, instMod, hsmul, ν, hν, hsemi, hfin, hcart⟩ :=
-    exists_module_system_of_isColimit (M := M) B₀ σ₀ hσ₀
-  exact ⟨{x : Λ₀ // l ≤ x}, inferInstance, ⟨⟨l, le_refl l⟩⟩, isDirected_tail l,
-    tailFunctor l ⋙ A₀, tailFunctor l ⋙ B₀, Functor.whiskerLeft (tailFunctor l) φ₀, N,
-    instMod, hsmul,
-    Functor.whiskerLeft (tailFunctor l) ρ₀, Functor.whiskerLeft (tailFunctor l) σ₀, ν,
-    (Functor.Final.isColimitWhiskerEquiv (tailFunctor l) _).symm hρ₀,
-    (Functor.Final.isColimitWhiskerEquiv (tailFunctor l) _).symm hσ₀, hν,
-    fun i => hcomm₀ i.1, hsemi, fun i => hAloc i.1, fun i => hBloc i.1,
-    fun i => hφloc i.1, fun i => hρloc i.1, fun i => hAess i.1, fun i => hφess i.1, hfin,
-    fun {_ _} h => hcart₀ ((tailFunctor l).map h), hcart⟩
-
-/-- **The ring-side system of 00QX.** The first two steps of the source's proof of 00QX, which
-say nothing about the module: `S` is a localization at a prime of a finitely presented
-`R`-algebra (`exists_finitePresentation_isLocalization_atPrime`), and that presentation is spread
-out over a system of local `ℤ`-algebras essentially of finite type by 00QV (`descent_core`), read
-here as a pair of functors to `CommRingCat` with colimit cocones. -/
-public theorem exists_ringSystem_of_essentiallyOfFinitePresentation
+/-- A local homomorphism `R → S` of local rings, essentially of finite presentation, is a directed
+colimit of local homomorphisms `A_λ → B_λ` as in Stacks 00QX. -/
+theorem exists_ringSystem_of_essentiallyOfFinitePresentation
     {R S : Type u} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
     [Algebra R S] [IsLocalHom (algebraMap R S)]
     (hS : (algebraMap R S).EssentiallyOfFinitePresentation) :
@@ -1112,14 +619,15 @@ public theorem exists_ringSystem_of_essentiallyOfFinitePresentation
   -- Step 1: replace `S` by the localization of a finitely presented `R`-algebra at a prime.
   obtain ⟨P, _, _, _, _, q, hq, hqS, hcomp⟩ :=
     exists_finitePresentation_isLocalization_atPrime hS
-  have : IsScalarTower R P S := IsScalarTower.of_algebraMap_eq fun x => (hcomp x).symm
+  have : IsScalarTower R P S := IsScalarTower.of_algebraMap_eq fun x ↦ (hcomp x).symm
   have := hq
   have := hqS
   -- Step 2: the ring-side system of 00QV.
   obtain ⟨Λ, instP, instNe, instDir, Robj, Sobj, instRC, instSC, instRL, instSL,
       fR, fS, ψ, comm, hRdir, hSdir, hRloc, hSloc, hψloc, ⟨eR, eS, hcomm⟩,
       hRess, hψess, hbc⟩ :=
-    descent_core R S (algebraMap R S) inferInstance P inferInstance q.primeCompl hqS rfl
+    IsLocalRing.exists_directedSystem_of_isLocalization R S (algebraMap R S) inferInstance P
+      inferInstance q.primeCompl hqS rfl
   let _ : Preorder Λ := instP
   let _ : Nonempty Λ := instNe
   let _ : IsDirected Λ (· ≤ ·) := instDir
@@ -1131,40 +639,30 @@ public theorem exists_ringSystem_of_essentiallyOfFinitePresentation
     sysNatTrans Robj Sobj fR fS hRdir hSdir ψ comm,
     sysCocone Robj fR hRdir R eR, sysCocone Sobj fS hSdir S eS,
     sysIsColimit Robj fR hRdir R eR, sysIsColimit Sobj fS hSdir S eS,
-    fun i => ?_, instRL, instSL, hψloc,
+    fun i ↦ ?_, instRL, instSL, hψloc,
     isLocalHom_sysCocone_app Robj fR hRdir R eR hRloc,
     isLocalHom_sysCocone_app Sobj fS hSdir S eS hSloc, hRess, hψess,
-    fun {i j} h => isLocalization_primeCompl_pushout_of_isLocalizationAtPrimeOfBaseChange
+    fun {i j} h ↦ isLocalization_primeCompl_pushout_of_isLocalizationAtPrimeOfBaseChange
       Robj Sobj fR fS hRdir hSdir ψ comm h (hbc i j (leOfHom h))⟩
   -- the colimit cocones intertwine `ψ` with `algebraMap R S`
   ext x
   exact directLimit_of_intertwine Robj Sobj fR fS ψ comm eR eS hcomm i x
 
 open CategoryTheory Limits in
-/-- **Stacks 00QX.** Let `R → S` be a local homomorphism of local rings which is
-essentially of finite presentation and let `M` be a finitely presented `S`-module. Then
-there are a nonempty directed set `Λ`, a system `φ : A ⟶ B` of local homomorphisms
-`A.obj i → B.obj i` of local rings, and `B.obj i`-modules `N.obj i`, such that (1) the
-colimits of `A`, `B` and `N` are `R`, `S` and `M`, compatibly with `algebraMap R S` and
-with the `S`-action on `M`; (2) each `A.obj i` is essentially of finite type over `ℤ`;
-(3) each `A.obj i → B.obj i` is essentially of finite type; (4) each `N.obj i` is a
-finite `B.obj i`-module; (5) for `i ≤ j` the ring `B.obj j` is a localization of
-`B.obj i ⊗_{A.obj i} A.obj j` at a prime ideal; (6) for `i ≤ j` the transition map
-`N.obj i → N.obj j` exhibits `N.obj j` as the base change of `N.obj i` along
-`B.obj i → B.obj j`. Moreover each structure map `A.obj i → R` of the colimit cocone is
-a local homomorphism, so that each transition map `A.obj i → A.obj j` is local too and
-each `𝔪_{A.obj i}` is the contraction of the maximal ideal of `R`. -/
-@[stacks 00QX "The system is a pair of functors `A B : Λ ⥤ CommRingCat` with a natural
-transformation `φ : A ⟶ B`, and a functor `N : Λ ⥤ AddCommGrpCat` with `B.obj i`-module
-structures compatible with the transition maps; `S_λ ⊗_{R_λ} R_μ` is the pushout in
-`CommRingCat` and (6) is `IsBaseChange`. Hypothesis (1) is
-`RingHom.EssentiallyOfFinitePresentation` (Definition 00QM (2)), Mathlib having no such
-predicate; (2) and (3) are Mathlib's `EssFiniteType` (Definition 00QM (1)). The
-conclusion also asserts that each structure map `ρ_λ : A.obj i → R` is local, which is
-the source's \"system of local homomorphisms of local rings\" read as a system in the
-category of local rings; it is realized by the construction of 00QU and is not implied
-by (1)–(6)."]
-public theorem _root_.RingHom.EssentiallyOfFinitePresentation.exists_isColimit_essFiniteType_module
+/-- **Stacks 00QX.** Let `R → S` be a local homomorphism of local rings, essentially of finite
+presentation, and `M` a finitely presented `S`-module. There is a directed system of local
+homomorphisms `A_λ → B_λ` of local rings with `B_λ`-modules `N_λ` such that:
+
+1. the colimits of `A_λ`, `B_λ` and `N_λ` are `R`, `S` and `M`;
+2. each `A_λ` is essentially of finite type over `ℤ`;
+3. each `B_λ` is essentially of finite type over `A_λ`;
+4. each `N_λ` is a finite `B_λ`-module;
+5. for `λ ≤ μ`, `B_μ` is a localization of `B_λ ⊗_{A_λ} A_μ` at a prime;
+6. for `λ ≤ μ`, `N_μ = N_λ ⊗_{B_λ} B_μ`.
+
+The maps `A_λ → R` are local homomorphisms. -/
+@[stacks 00QX]
+theorem _root_.RingHom.EssentiallyOfFinitePresentation.exists_isColimit_essFiniteType_module
     {R S M : Type u} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
     [Algebra R S] [IsLocalHom (algebraMap R S)]
     [AddCommGroup M] [Module S M] [Module.FinitePresentation S M]
@@ -1197,18 +695,22 @@ public theorem _root_.RingHom.EssentiallyOfFinitePresentation.exists_isColimit_e
         letI : Algebra ↑(B.obj i) ↑(B.obj j) := (B.map h).hom.toAlgebra
         letI : Module ↑(B.obj i) ↑(N.obj j) := Module.compHom _ (B.map h).hom
         letI : IsScalarTower ↑(B.obj i) ↑(B.obj j) ↑(N.obj j) :=
-          .of_algebraMap_smul fun _ _ => rfl
+          .of_algebraMap_smul fun _ _ ↦ rfl
         IsBaseChange ↑(B.obj j)
           (⟨(N.map h).hom.toAddHom, hsmul h⟩ :
             ↑(N.obj i) →ₗ[↑(B.obj i)] ↑(N.obj j))) := by
-  obtain ⟨Λ, instP, instNe, instDir, A, B, φ, ρ, σ, hρ, hσ, hcomm, hAloc, hBloc, hφloc,
-    hρloc, -, hAess, hφess, hcart⟩ := exists_ringSystem_of_essentiallyOfFinitePresentation hS
-  let _ : Preorder Λ := instP
-  let _ : Nonempty Λ := instNe
-  let _ : IsDirected Λ (· ≤ ·) := instDir
-  exact exists_isColimit_essFiniteType_module_of_ringSystem (M := M) A B φ ρ σ hρ hσ hcomm
-    hAloc hBloc hφloc hρloc hAess hφess hcart
+  obtain ⟨Λ, _, _, _, A, B, φ, ρ, σ, hρ, hσ, hcomm, hAloc, hBloc, hφloc, hρloc, -, hAess, hφess,
+    hcart⟩ := exists_ringSystem_of_essentiallyOfFinitePresentation hS
+  obtain ⟨l, P, _, _, _, ⟨e⟩⟩ := exists_stage_tensorProduct_equiv σ hσ M
+  exact ⟨{x : Λ // l ≤ x}, inferInstance, ⟨⟨l, le_rfl⟩⟩, isDirected_tail l, tailFunctor l ⋙ A,
+    tailFunctor l ⋙ B, Functor.whiskerLeft (tailFunctor l) φ, tensorSystem B l P, inferInstance,
+    tensorSystem_map_smul B l P, Functor.whiskerLeft (tailFunctor l) ρ,
+    Functor.whiskerLeft (tailFunctor l) σ, tensorCocone l σ e,
+    (Functor.Final.isColimitWhiskerEquiv (tailFunctor l) _).symm hρ,
+    (Functor.Final.isColimitWhiskerEquiv (tailFunctor l) _).symm hσ,
+    isColimitTensorCocone l σ hσ e, fun i ↦ hcomm i.1, tensorCocone_app_smul l σ e,
+    fun i ↦ hAloc i.1, fun i ↦ hBloc i.1, fun i ↦ hφloc i.1, fun i ↦ hρloc i.1,
+    fun i ↦ hAess i.1, fun i ↦ hφess i.1, inferInstance,
+    fun _ _ h ↦ hcart ((tailFunctor l).map h), isBaseChange_tensorSystem B l P⟩
 
 end DCAG.SpreadingOut.LocalModuleSystem
-
-end

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FinitePresentation/LocallyNoetherian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -13,20 +13,8 @@ public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 /-!
 # Finite presentation over locally Noetherian schemes
 
-Over a locally Noetherian base, a morphism locally of finite type is locally of finite
-presentation, and a morphism of finite type is of finite presentation.
-
-## Main results
-
-* `AlgebraicGeometry.instLocallyOfFinitePresentationOfIsLocallyNoetherianOfLocallyOfFiniteType`
-  upgrades local finite type to local finite presentation over a locally Noetherian scheme.
-* `AlgebraicGeometry.finitePresentation_of_finiteType` upgrades finite type to finite
-  presentation over a locally Noetherian scheme.
-
-## Implementation notes
-
-The first part is Mathlib's instance between its morphism-property typeclasses. In the second
-part, finite type is represented by `LocallyOfFiniteType` and `QuasiCompact`.
+* `AlgebraicGeometry.finitePresentation_of_finiteType`: a morphism of finite type to a locally
+  Noetherian scheme is of finite presentation.
 
 ## References
 
@@ -52,8 +40,8 @@ add_to_sga "1 IX 4.7" "partial"
 add_to_sga "3 V 6.1" "partial"
   AlgebraicGeometry.instLocallyOfFinitePresentationOfIsLocallyNoetherianOfLocallyOfFiniteType
 
-/-- **Stacks Project, Tag 01TX, part (2).** A morphism of finite type over a locally Noetherian
-scheme is of finite presentation. -/
+/-- **Stacks 01TX, (2).** A morphism of finite type to a locally Noetherian scheme is of finite
+presentation. -/
 @[stacks 01TX "part (2)"]
 theorem finitePresentation_of_finiteType {X S : Scheme.{u}} (f : X ⟶ S)
     [IsLocallyNoetherian S] [LocallyOfFiniteType f] [QuasiCompact f] :

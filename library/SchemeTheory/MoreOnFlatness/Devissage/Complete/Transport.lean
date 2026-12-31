@@ -2,151 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/Complete/Transport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
-public import Mathlib.AlgebraicGeometry.Geometrically.Irreducible
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-public import Mathlib.CategoryTheory.Functor.Flat
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.SheavesOfModules.FiniteType
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
 public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeIso.Reduction
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete
 public import SchemeTheory.MoreOnFlatness.FiniteOverSmoothFactorization
 public import SchemeTheory.MoreOnMorphisms.Defs
-public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
 public import SchemeTheory.MorphismsOfSchemes.Support.Pullback
 public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
-public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
-public import Preliminaries.SheavesOfModules.Quasicoherent
-public import Preliminaries.Topology.Dimension.Krull
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
 
 /-!
-# Transporting the data of a dévissage
+# Dévissages and isomorphisms
 
-This file collects the comparisons used to move the data of a one-step dévissage, and of a
-stage of a complete dévissage, along an isomorphism of the source and along a cartesian
-square: the inverse image of a free module, the invariance of the support of a module under
-an isomorphism, the comparison of the fibres of the two vertical morphisms of a cartesian
-square, the behaviour of generic points under continuous surjections and open embeddings, and
-the dévissage data carried along an isomorphism of the source over the base.
-
-It also carries a whole complete dévissage along an isomorphism of the source over the base and
-along an isomorphism of the base matching the base points. The first of the two leaves every
-stage but the first untouched, because a later stage dévisses a cokernel on the smooth scheme of
-its predecessor, which the transport does not move; the second changes every stage, since the
-structure morphism of each smooth scheme is composed with the inverse of the isomorphism, and is
-therefore a recursion down the chain.
+One-step and complete dévissages are transported along isomorphisms of the source over the base and
+along isomorphisms of the module.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.pullbackFreeIso`: the inverse image of the free module on
-  `I` is the free module on `I`.
-* `AlgebraicGeometry.fiberMapOfIsPullback`: for a cartesian square with vertical morphisms
-  `g'` and `g` and lower horizontal morphism `h`, the morphism `g'.fiber s' ⟶ g.fiber (h s')`
-  of scheme-theoretic fibres.
-* `AlgebraicGeometry.fiberIsoOfSourceIso` and
-  `AlgebraicGeometry.fiberSupportHomeoOfSourceIso`: the fibres, and the supports of the
-  modules on them, carried along an isomorphism of the source over the base.
-* `AlgebraicGeometry.OneStepDevissage.ofSourceIso`,
-  `AlgebraicGeometry.OneStepDevissageAt.ofSourceIso` and
-  `AlgebraicGeometry.DevissageStage.ofSourceIso`: a one-step dévissage, a one-step dévissage
-  at a point, and a stage of a complete dévissage, carried along an isomorphism of the source
-  over the base.
-* `AlgebraicGeometry.OneStepDevissageAt.ofModuleIso` and
-  `AlgebraicGeometry.OneStepDevissageAt.ofClosedModuleIso`: a one-step dévissage at a point
-  carried along an isomorphism of the module being dévissed, and along an isomorphism of the
-  module on the closed subscheme.
-* `AlgebraicGeometry.OneStepDevissage.ofModuleIso` and
-  `AlgebraicGeometry.DevissageStage.ofModuleIso`: a one-step dévissage and a stage of a complete
-  dévissage, carried along an isomorphism of the module being dévissed.
-* `AlgebraicGeometry.DevissageChain.ofSourceIso`,
-  `AlgebraicGeometry.PointedDevissageStage.ofSourceIso`,
-  `AlgebraicGeometry.PointedDevissageChain.ofSourceIso`,
-  `AlgebraicGeometry.NonemptyCompleteDevissage.ofSourceIso`,
-  `AlgebraicGeometry.NonemptyCompleteDevissageAt.ofSourceIso` and
-  `AlgebraicGeometry.CompleteDevissageAt.ofSourceIso`: a whole complete dévissage carried along
-  an isomorphism of the source over the base, and along one matching a chosen point of the new
-  source with the point the dévissage is taken at. Only the first stage of the chain changes,
-  since every later stage dévisses a cokernel on the smooth scheme, which the transport leaves
-  untouched.
-* `AlgebraicGeometry.DevissageChain.ofModuleIso`,
-  `AlgebraicGeometry.PointedDevissageChain.ofModuleIso`,
-  `AlgebraicGeometry.NonemptyCompleteDevissage.ofModuleIso`,
-  `AlgebraicGeometry.NonemptyCompleteDevissageAt.ofModuleIso` and
-  `AlgebraicGeometry.CompleteDevissageAt.ofModuleIso`: a whole complete dévissage carried along
-  an isomorphism of the module being dévissed. Only the first stage of the chain changes, since
-  every later stage dévisses a cokernel which the transport leaves untouched.
+* `AlgebraicGeometry.Scheme.Modules.pullbackFreeIso`: the inverse image of a free module is free
+* `AlgebraicGeometry.fiberMapOfIsPullback`: the morphism between the fibres of a cartesian square
+* `AlgebraicGeometry.fiberIsoOfSourceIso`, `AlgebraicGeometry.fiberSupportHomeoOfSourceIso`: the
+  fibres, and the supports on them, along an isomorphism of the source
+* `AlgebraicGeometry.OneStepDevissageAt.ofSourceIso`,
+  `AlgebraicGeometry.CompleteDevissageAt.ofSourceIso`: a dévissage at a point along an isomorphism
+  of the source
+* `AlgebraicGeometry.OneStepDevissageAt.ofModuleIso`,
+  `AlgebraicGeometry.CompleteDevissageAt.ofModuleIso`: a dévissage at a point along an isomorphism
+  of the module
 
 ## Main results
 
-* `SheafOfModules.mem_supp_iff_of_iso`: a point lies in the support of a module on a scheme
-  exactly when it lies in the support of any isomorphic module.
-* `SheafOfModules.isFiniteType_of_iso`, `SheafOfModules.isQuasicoherent_of_iso` and
-  `DCAG.Modules.isQuasicoherent_pullback`: the two finiteness conditions under isomorphism
-  and under inverse image.
-* `AlgebraicGeometry.surjective_fiberMapOfIsPullback` and
-  `AlgebraicGeometry.fiberMapOfIsPullback_genericPoint`: the comparison of fibres attached to
-  a cartesian square is surjective and carries the generic point to the generic point.
-* `IsGenericPoint.map_eq_of_surjective` and `IsGenericPoint.map_eq_of_isOpenEmbedding`: a
-  continuous surjection, and an open embedding into an irreducible space, carry the generic
-  point to the generic point.
-* `AlgebraicGeometry.isIso_pullback_map_fromSpecResidueField`: a morphism of modules which
-  becomes invertible over the residue field of the image of a point has an inverse image
-  which becomes invertible over the residue field of that point.
-* `topologicalKrullDimAt_congr`: the local dimension of a subspace at a point depends only on
-  the underlying subset.
-* `AlgebraicGeometry.PointedDevissageStage.g_y`: the distinguished point of the smooth scheme of
-  a pointed stage lies over the base point of the dévissage.
-
-## Implementation notes
-
-`AlgebraicGeometry.Scheme.Modules.pullbackFreeIso` is Mathlib's
-`SheafOfModules.pullbackObjFreeIso` for the ring-sheaf morphism induced by a morphism of
-schemes; it is given a name because the two instances its Mathlib form requires — the right
-adjointness of the direct image and the finality of the inverse-image functor on opens — are
-always available for a morphism of schemes, and supplying them at every use obscures the
-statements.
-
-The comparison of fibres attached to a cartesian square is the canonical morphism of fibre
-products: a fibre is the fibre product with the spectrum of the residue field of the base
-point, and the square induces a map of those data. It is surjective because it is, up to the
-cartesian square of the fibres over the residue fields, a base change of a morphism between
-spectra of fields.
-
-Carrying a one-step dévissage along an isomorphism `e` of the source changes only the closed
-immersion, which is composed with `e.inv`; the closed subscheme, the smooth scheme, the
-finite and smooth morphisms and the module on the closed subscheme are unchanged, and the
-projections of the construction are therefore definitional. The identification of the module
-is composed with the affine base-change isomorphism of the square exhibiting `e` as an
-isomorphism over the source, and the fibre-dimension condition is transported by the
-homeomorphism of fibre supports.
-
-The structure morphism produced by the transport along an isomorphism `d` of the base is
-`f ≫ d.inv` rather than an arbitrary `f' : X ⟶ S'` with `f' ≫ d.hom = f`. The two differ by the
-identity isomorphism of the source, so the `ofBaseIsoHom` family is the `ofBaseIso` family
-followed by `AlgebraicGeometry.DevissageChain.ofSourceIso` for `Iso.refl`; prescribing the
-morphism in the recursion instead would make the structure morphism of every stage a parameter
-of it, and the recursion is what the base transport is for.
-
-The comparison of the fibres under an isomorphism of the base is the canonical morphism of
-fibre products attached to the cartesian square exhibiting `f ≫ d.inv` as the base change of
-`f` along `d.hom`; it is an isomorphism because its three components are. Every clause of a
-one-step dévissage except the fibre-dimension condition is carried by it formally, and that
-condition is carried by the resulting homeomorphism of fibre supports. The pure transcendence
-of the residue field at the distinguished point is the one clause of a one-step dévissage *at a
-point* whose base field changes: the two algebra structures on `Y.residueField y` differ by the
-residue-field isomorphism induced by `d`, and
-`DCAG.Flatness.purelyTranscendental_of_ringEquiv_base` transports pure transcendence along
-exactly such a change of base field.
-
-`SheafOfModules.isFiniteType_of_iso`, `SheafOfModules.isQuasicoherent_of_iso` and
-`DCAG.Modules.isQuasicoherent_pullback` are the specializations to modules on a scheme of
-results stated over a general site or ringed space; they exist because those results have
-universe parameters in front of their instance arguments, or are stated for the ringed-space
-inverse image, so that neither applies without help at a scheme.
+* `SheafOfModules.mem_supp_iff_of_iso`: isomorphic modules have the same support
+* `AlgebraicGeometry.surjective_fiberMapOfIsPullback`,
+  `AlgebraicGeometry.fiberMapOfIsPullback_genericPoint`: the morphism between the fibres of a
+  cartesian square is surjective and maps the generic point to the generic point
+* `AlgebraicGeometry.isIso_pullback_map_fromSpecResidueField`: a map of modules that is an
+  isomorphism over the residue field of a point is one over the residue field of every point above
 -/
 
 @[expose] public noncomputable section
@@ -156,12 +56,9 @@ open DCAG.AlgebraicGeometry
 
 universe u
 
-/-! ### Free modules -/
-
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- The inverse image of the free module on `I` along a morphism of schemes is the free module
-on `I`. -/
+/-- The inverse image of the free module on `I` is the free module on `I`. -/
 def pullbackFreeIso {X Y : Scheme.{u}} (f : X ⟶ Y) (I : Type u) :
     (Scheme.Modules.pullback f).obj (SheafOfModules.free (R := Y.ringCatSheaf) I) ≅
       SheafOfModules.free (R := X.ringCatSheaf) I :=
@@ -172,9 +69,7 @@ def pullbackFreeIso {X Y : Scheme.{u}} (f : X ⟶ Y) (I : Type u) :
 
 end AlgebraicGeometry.Scheme.Modules
 
-/-- A functor sends a composite to an isomorphism as soon as it sends both factors to
-isomorphisms. This is the form in which invertibility of an inverse image of a long composite
-is checked factor by factor. -/
+/-- A functor maps a composite to an isomorphism if it maps both factors to isomorphisms. -/
 lemma CategoryTheory.Functor.isIso_map_comp {C D : Type*} [Category C] [Category D]
     (G : C ⥤ D) {A B E : C} (p : A ⟶ B) (q : B ⟶ E) (hp : IsIso (G.map p))
     (hq : IsIso (G.map q)) : IsIso (G.map (p ≫ q)) := by
@@ -185,8 +80,8 @@ lemma CategoryTheory.Functor.isIso_map_comp {C D : Type*} [Category C] [Category
 
 namespace SheafOfModules
 
-/-- Reindexing the free module on `Fin m` along an equality `m = n` is the identification of
-the two free modules. -/
+/-- The map of free modules given by an equality `m = n` is the identification of the two modules.
+-/
 lemma freeMap_finCast_eq_eqToHom {Y : AlgebraicGeometry.Scheme.{u}} {m n : ℕ} (hmn : m = n) :
     freeMap (R := Y.ringCatSheaf)
         (fun i : ULift.{u} (Fin m) => ULift.up (Fin.cast hmn i.down)) =
@@ -195,30 +90,24 @@ lemma freeMap_finCast_eq_eqToHom {Y : AlgebraicGeometry.Scheme.{u}} {m n : ℕ} 
   change freeMap (R := Y.ringCatSheaf) id = 𝟙 _
   exact (freeFunctor_map (𝟙 (ULift.{u} (Fin m)))).symm.trans (freeFunctor.map_id _)
 
-/-- Reindexing the free module on `Fin m` along the reflexivity equality is the identity. -/
+/-- The map of free modules given by `m = m` is the identity. -/
 lemma freeMap_finCast_rfl {Y : AlgebraicGeometry.Scheme.{u}} {m : ℕ} :
     freeMap (R := Y.ringCatSheaf)
-      (fun i : ULift.{u} (Fin m) => ULift.up (Fin.cast rfl i.down)) = 𝟙 _ := by
-  exact (freeMap_finCast_eq_eqToHom rfl).trans (eqToHom_refl _ _)
+      (fun i : ULift.{u} (Fin m) => ULift.up (Fin.cast rfl i.down)) = 𝟙 _ :=
+  (freeMap_finCast_eq_eqToHom rfl).trans (eqToHom_refl _ _)
 
 end SheafOfModules
 
-/-! ### Local dimension -/
-
-/-- The local dimension of a subspace at one of its points depends only on the underlying
-subset. -/
+/-- Equal subsets have the same local dimension at a point. -/
 lemma topologicalKrullDimAt_congr {T : Type u} [TopologicalSpace T] {A B : Set T} (hAB : A = B)
     {x : T} (ha : x ∈ A) (hb : x ∈ B) :
     topologicalKrullDimAt A ⟨x, ha⟩ = topologicalKrullDimAt B ⟨x, hb⟩ := by
   subst hAB
   rfl
 
-/-! ### Supports -/
-
 namespace SheafOfModules
 
-/-- A point lies in the support of a module on a scheme if and only if it lies in the support
-of any isomorphic module. -/
+/-- Isomorphic modules on a scheme have the same support. -/
 lemma mem_supp_iff_of_iso {X : AlgebraicGeometry.Scheme.{u}} {M N : X.Modules} (e : M ≅ N)
     (x : X) : x ∈ supp M ↔ x ∈ supp N := by
   rw [mem_supp_iff_nontrivial_stalk (F := M) x, mem_supp_iff_nontrivial_stalk (F := N) x]
@@ -232,41 +121,32 @@ lemma mem_supp_iff_of_iso {X : AlgebraicGeometry.Scheme.{u}} {M N : X.Modules} (
       (ConcreteCategory.bijective_of_isIso _)
   exact es.nontrivial_congr
 
-/-! ### Finiteness and quasi-coherence -/
-
-/-- Being of finite type is invariant under isomorphism of modules on a scheme. This is
-`DCAG.SheafOfModules.Site.isFiniteType_of_iso`, whose universe parameters precede its
-instance arguments and therefore have to be supplied by hand at this site. -/
+/-- A module isomorphic to one of finite type is of finite type. -/
 lemma isFiniteType_of_iso {X : AlgebraicGeometry.Scheme.{u}} {M N : X.Modules} (e : M ≅ N)
     (hM : M.IsFiniteType) : N.IsFiniteType :=
   DCAG.SheafOfModules.Site.isFiniteType_of_iso.{u, u, u} (R := X.ringCatSheaf) e hM
 
-/-- Quasi-coherence is invariant under isomorphism of modules on a scheme. -/
+/-- A module isomorphic to a quasi-coherent one is quasi-coherent. -/
 lemma isQuasicoherent_of_iso {X : AlgebraicGeometry.Scheme.{u}} {M N : X.Modules} (e : M ≅ N)
     (hM : M.IsQuasicoherent) : N.IsQuasicoherent :=
   (isQuasicoherent X.ringCatSheaf).prop_of_iso e hM
 
 end SheafOfModules
 
-/-! ### Generic points -/
-
-/-- A continuous surjection carries a generic point of the whole space to a generic point of the
-whole target. -/
+/-- A continuous surjection maps a generic point to a generic point. -/
 private lemma isGenericPoint_univ_map_of_surjective {α β : Type*} [TopologicalSpace α]
     [TopologicalSpace β] {x : α} {f : α → β} (hf : Continuous f) (hfs : Function.Surjective f)
     (hx : IsGenericPoint x Set.univ) : IsGenericPoint (f x) Set.univ := by
   simpa only [Set.image_univ_of_surjective hfs, closure_univ] using hx.image hf
 
-/-- A continuous surjection carries the generic point of its source to the generic point of
-its target. -/
+/-- A continuous surjection maps the generic point to the generic point. -/
 lemma IsGenericPoint.map_eq_of_surjective {α β : Type*} [TopologicalSpace α]
     [TopologicalSpace β] [T0Space β] {x : α} {y : β} {f : α → β} (hf : Continuous f)
     (hfs : Function.Surjective f) (hx : IsGenericPoint x Set.univ)
     (hy : IsGenericPoint y Set.univ) : f x = y :=
   (isGenericPoint_univ_map_of_surjective hf hfs hx).eq hy
 
-/-- An open embedding into an irreducible space carries the generic point of its source to the
-generic point of its target. -/
+/-- An open embedding into an irreducible space maps the generic point to the generic point. -/
 lemma IsGenericPoint.map_eq_of_isOpenEmbedding {α β : Type*} [TopologicalSpace α]
     [TopologicalSpace β] [T0Space β] [PreirreducibleSpace β] {a : α} {b : β} {j : α → β}
     (hj : Topology.IsOpenEmbedding j) (ha : IsGenericPoint a Set.univ)
@@ -283,22 +163,20 @@ namespace AlgebraicGeometry
 
 variable {Y Y' S S' : Scheme.{u}} {pY : Y' ⟶ Y} {g' : Y' ⟶ S'} {g : Y ⟶ S} {h : S' ⟶ S}
 
-/-- For a cartesian square with vertical morphisms `g'`, `g` and lower horizontal morphism
-`h`, the canonical morphism from the fibre of `g'` over `s'` to the fibre of `g` over
-`h s'`. -/
+/-- The morphism from the fibre of `g'` over `s'` to the fibre of `g` over `h s'`, for a cartesian
+square with `g' ≫ h = pY ≫ g`. -/
 def fiberMapOfIsPullback (hsq : IsPullback pY g' g h) (s' : S') :
     g'.fiber s' ⟶ g.fiber (h s') :=
   pullback.map _ _ _ _ pY (Spec.map (h.residueFieldMap s')) h hsq.w.symm (by simp)
 
+/-- The morphism between the fibres of a cartesian square is compatible with `pY`. -/
 @[reassoc]
 lemma fiberMapOfIsPullback_comp_fiberι (hsq : IsPullback pY g' g h) (s' : S') :
     fiberMapOfIsPullback hsq s' ≫ g.fiberι (h s') = g'.fiberι s' ≫ pY := by
   dsimp [fiberMapOfIsPullback, Scheme.Hom.fiber, Scheme.Hom.fiberι]
   rw [pullback.lift_fst]
 
-/-- The comparison of fibres attached to a cartesian square is surjective: it is the base
-change of the morphism of spectra of residue fields, which is surjective because those
-spectra are single points. -/
+/-- The morphism between the fibres of a cartesian square is surjective. -/
 lemma surjective_fiberMapOfIsPullback (hsq : IsPullback pY g' g h) (s' : S') :
     Function.Surjective (fiberMapOfIsPullback hsq s').base := by
   have hres : Surjective (Spec.map (h.residueFieldMap s')) :=
@@ -308,21 +186,20 @@ lemma surjective_fiberMapOfIsPullback (hsq : IsPullback pY g' g h) (s' : S') :
       (isPullback_fiberToSpecResidueField_of_isPullback hsq s').flip hres
   exact (fiberMapOfIsPullback hsq s').surjective
 
-/-- The comparison of fibres attached to a cartesian square of morphisms with geometrically
-irreducible fibres carries the generic point of the fibre of `g'` to the generic point of the
-fibre of `g`. -/
+/-- If the fibres are geometrically irreducible, then the morphism between the fibres of a cartesian
+square maps the generic point to the generic point. -/
 lemma fiberMapOfIsPullback_genericPoint (hsq : IsPullback pY g' g h) {s : S} {s' : S'}
     (hs : h s' = s) [GeometricallyIrreducible g] [GeometricallyIrreducible g']
     {η : g'.fiber s'} (hη : IsGenericPoint η Set.univ) {ξ : g.fiber s}
     (hξ : IsGenericPoint ξ Set.univ) :
-    fiberMapOfIsPullback hsq s' η = (fiberIsoOfEq g hs).inv ξ := by
-  exact IsGenericPoint.map_eq_of_surjective (fiberMapOfIsPullback hsq s').continuous
+    fiberMapOfIsPullback hsq s' η = (fiberIsoOfEq g hs).inv ξ :=
+  IsGenericPoint.map_eq_of_surjective (fiberMapOfIsPullback hsq s').continuous
     (surjective_fiberMapOfIsPullback hsq s') hη
     (isGenericPoint_univ_map_of_surjective (fiberIsoOfEq g hs).inv.continuous
       (fiberIsoOfEq g hs).inv.surjective hξ)
 
-/-- If a morphism of modules becomes an isomorphism over the residue field of the image of
-`y'`, then its inverse image becomes an isomorphism over the residue field of `y'`. -/
+/-- If a map of modules is an isomorphism over the residue field of `j y'`, then its inverse image
+is one over the residue field of `y'`. -/
 lemma isIso_pullback_map_fromSpecResidueField {Y Y' : Scheme.{u}} (j : Y' ⟶ Y)
     {M N : Y.Modules} (α : M ⟶ N) (y' : Y')
     (hα : IsIso ((Scheme.Modules.pullback (Y.fromSpecResidueField (j y'))).map α)) :
@@ -346,8 +223,7 @@ section SourceIso
 
 variable {X X' S : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S} {F : X.Modules} {F' : X'.Modules}
 
-/-- An isomorphism `e : X' ≅ X` over `S` induces an isomorphism of the fibres over any point
-of `S`. -/
+/-- An isomorphism over `S` induces an isomorphism of the fibres over a point of `S`. -/
 def fiberIsoOfSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f') (t : S) :
     f'.fiber t ≅ f.fiber t := by
   let m : f'.fiber t ⟶ f.fiber t :=
@@ -359,14 +235,15 @@ def fiberIsoOfSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f') (t : S) :
     infer_instance
   exact asIso m
 
+/-- The isomorphism of the fibres is compatible with the isomorphism of the schemes. -/
 @[reassoc]
 lemma fiberIsoOfSourceIso_hom_comp_fiberι (e : X' ≅ X) (he : e.hom ≫ f = f') (t : S) :
     (fiberIsoOfSourceIso e he t).hom ≫ f.fiberι t = f'.fiberι t ≫ e.hom := by
   dsimp only [fiberIsoOfSourceIso, Scheme.Hom.fiberι, pullback.map]
   exact pullback.lift_fst _ _ _
 
-/-- An isomorphism of the source over `S`, compatible with an identification of the two
-modules, induces a homeomorphism of the supports of the two modules on the fibres. -/
+/-- An isomorphism over `S`, with an isomorphism of the modules, induces a homeomorphism of the
+supports of the modules on the fibres. -/
 def fiberSupportHomeoOfSourceIso [F.IsFiniteType] (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') (t : S) :
     SheafOfModules.supp ((Scheme.Modules.pullback (f'.fiberι t)).obj F') ≃ₜ
@@ -385,6 +262,7 @@ def fiberSupportHomeoOfSourceIso [F.IsFiniteType] (e : X' ≅ X) (he : e.hom ≫
     DCAG.Modules.supp_pullback (fiberIsoOfSourceIso e he t).hom]
   rfl
 
+/-- The homeomorphism of the supports is the restriction of the isomorphism of the fibres. -/
 @[simp]
 lemma fiberSupportHomeoOfSourceIso_coe [F.IsFiniteType] (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') (t : S)
@@ -392,8 +270,7 @@ lemma fiberSupportHomeoOfSourceIso_coe [F.IsFiniteType] (e : X' ≅ X) (he : e.h
     (fiberSupportHomeoOfSourceIso e he eF t a).val = (fiberIsoOfSourceIso e he t).hom a.val :=
   rfl
 
-/-- The support of the module on a fibre has the same dimension before and after an
-isomorphism of the source over `S`. -/
+/-- The dimension of the support on a fibre is invariant under isomorphisms over `S`. -/
 lemma topologicalKrullDim_fiberSupport_of_sourceIso [F.IsFiniteType] (e : X' ≅ X)
     (he : e.hom ≫ f = f') (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') (t : S) :
     topologicalKrullDim (SheafOfModules.supp ((Scheme.Modules.pullback (f'.fiberι t)).obj F'))
@@ -402,8 +279,7 @@ lemma topologicalKrullDim_fiberSupport_of_sourceIso [F.IsFiniteType] (e : X' ≅
   IsHomeomorph.topologicalKrullDim_eq _
     (fiberSupportHomeoOfSourceIso e he eF t).isHomeomorph
 
-/-- Membership of a point in the support of the module on its fibre is carried across an
-isomorphism of the source over `S`. -/
+/-- Whether a point lies in the support on its fibre is invariant under isomorphisms over `S`. -/
 lemma mem_fiberSupport_iff_of_sourceIso [F.IsFiniteType] [F'.IsFiniteType] (e : X' ≅ X)
     (he : e.hom ≫ f = f') (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') (x' : X') :
     f'.asFiber x' ∈
@@ -415,8 +291,7 @@ lemma mem_fiberSupport_iff_of_sourceIso [F.IsFiniteType] [F'.IsFiniteType] (e : 
     ← SheafOfModules.supp_eq_of_iso eF, DCAG.Modules.supp_pullback]
   simp only [Set.mem_preimage, Scheme.Hom.fiberι_asFiber]
 
-/-- The local dimension of the support of the module on its fibre at a point is carried
-across an isomorphism of the source over `S`. -/
+/-- The local dimension of the support on the fibre is invariant under isomorphisms over `S`. -/
 lemma topologicalKrullDimAt_fiberSupport_of_sourceIso [F.IsFiniteType] (e : X' ≅ X)
     (he : e.hom ≫ f = f') (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') (x' : X')
     (hm : f'.asFiber x' ∈
@@ -444,10 +319,21 @@ lemma topologicalKrullDimAt_fiberSupport_of_sourceIso [F.IsFiniteType] (e : X' �
 variable [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
   [LocallyOfFiniteType f'] [F'.IsQuasicoherent] [F'.IsFiniteType]
 
-/-- A one-step dévissage is carried along an isomorphism `e : X' ≅ X` of its source over `S`,
-compatible with an identification of the two modules. The closed subscheme, the smooth
-scheme and the finite and smooth morphisms are unchanged; only the closed immersion is
-composed with `e.inv`. -/
+/-- The isomorphism of `F'` with the direct image of the module on `Z` under `Z ⟶ X ≅ X'`. -/
+def OneStepDevissage.sourceIsoModuleIso (e : X' ≅ X)
+    (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {s : S} (D : OneStepDevissage f F s) :
+    F' ≅ (Scheme.Modules.pushforward (D.i ≫ e.inv)).obj D.G :=
+  haveI : IsClosedImmersion D.i := D.closed_immersion
+  haveI : D.G.IsQuasicoherent := D.quasi_coherent_G
+  have hsq : IsPullback (𝟙 D.Z) (D.i ≫ e.inv) D.i e.hom := .of_horiz_isIso ⟨by simp⟩
+  haveI : IsIso ((AffinePushforward.baseChangeNatTrans hsq.w).app D.G) :=
+    AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom hsq D.G
+  eF.symm ≪≫ (Scheme.Modules.pullback e.hom).mapIso D.module_iso ≪≫
+    asIso ((AffinePushforward.baseChangeNatTrans hsq.w).app D.G) ≪≫
+    (Scheme.Modules.pushforward (D.i ≫ e.inv)).mapIso ((Scheme.Modules.pullbackId D.Z).app D.G)
+
+/-- The transport of a one-step dévissage along an isomorphism of the source over `S`
+and one of the modules. Only the closed immersion changes, by composition with the inverse. -/
 def OneStepDevissage.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {s : S} (D : OneStepDevissage f F s) :
     OneStepDevissage f' F' s := by
@@ -455,13 +341,7 @@ def OneStepDevissage.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
   haveI : LocallyOfFinitePresentation D.i := D.finite_presentation.1
   haveI : QuasiCompact D.i := D.finite_presentation.2.1
   haveI : QuasiSeparated D.i := D.finite_presentation.2.2
-  haveI : D.G.IsQuasicoherent := D.quasi_coherent_G
   haveI : IsAffine X := D.affine_X
-  have hsq : IsPullback (𝟙 D.Z) (D.i ≫ e.inv) D.i e.hom := by
-    apply IsPullback.of_horiz_isIso
-    exact ⟨by simp [Category.assoc]⟩
-  haveI : IsIso ((AffinePushforward.baseChangeNatTrans hsq.w).app D.G) :=
-    AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom hsq D.G
   exact
     { Z := D.Z
       Y := D.Y
@@ -471,53 +351,53 @@ def OneStepDevissage.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
       G := D.G
       quasi_coherent_G := D.quasi_coherent_G
       finite_type_G := D.finite_type_G
-      over_base := by
-        calc
-          (D.i ≫ e.inv) ≫ f' = (D.i ≫ e.inv) ≫ e.hom ≫ f := by rw [he]
-          _ = D.i ≫ f := by simp
-          _ = D.π ≫ D.g := D.over_base
+      over_base := by rw [← he, ← D.over_base]; simp
       affine_X := IsAffine.of_isIso e.hom
       affine_S := D.affine_S
       affine_Z := D.affine_Z
       affine_Y := D.affine_Y
       closed_immersion := inferInstance
       finite_presentation := ⟨inferInstance, inferInstance, inferInstance⟩
-      module_iso := eF.symm ≪≫ (Scheme.Modules.pullback e.hom).mapIso D.module_iso ≪≫
-        asIso ((AffinePushforward.baseChangeNatTrans hsq.w).app D.G) ≪≫
-        (Scheme.Modules.pushforward (D.i ≫ e.inv)).mapIso
-          ((Scheme.Modules.pullbackId D.Z).app D.G)
+      module_iso := D.sourceIsoModuleIso e eF
       finite := D.finite
       smooth := D.smooth
       geometrically_irreducible := D.geometrically_irreducible
       fiber_dimension := fun t => (D.fiber_dimension t).trans
         (topologicalKrullDim_fiberSupport_of_sourceIso e he eF s).symm }
 
+/-- The transport along an isomorphism of the source keeps the closed subscheme `Z`. -/
 @[simp] lemma OneStepDevissage.ofSourceIso_Z (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {s : S} (D : OneStepDevissage f F s) :
     (OneStepDevissage.ofSourceIso e he eF D).Z = D.Z := rfl
 
+/-- The transport along an isomorphism of the source keeps the smooth scheme `Y`. -/
 @[simp] lemma OneStepDevissage.ofSourceIso_Y (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {s : S} (D : OneStepDevissage f F s) :
     (OneStepDevissage.ofSourceIso e he eF D).Y = D.Y := rfl
 
+/-- The transport along an isomorphism `e` of the source composes the closed immersion with
+`e⁻¹`. -/
 @[simp] lemma OneStepDevissage.ofSourceIso_i (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {s : S} (D : OneStepDevissage f F s) :
     (OneStepDevissage.ofSourceIso e he eF D).i = D.i ≫ e.inv := rfl
 
+/-- The transport along an isomorphism of the source keeps the finite morphism `π`. -/
 @[simp] lemma OneStepDevissage.ofSourceIso_π (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {s : S} (D : OneStepDevissage f F s) :
     (OneStepDevissage.ofSourceIso e he eF D).π = D.π := rfl
 
+/-- The transport along an isomorphism of the source keeps the smooth morphism `g`. -/
 @[simp] lemma OneStepDevissage.ofSourceIso_g (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {s : S} (D : OneStepDevissage f F s) :
     (OneStepDevissage.ofSourceIso e he eF D).g = D.g := rfl
 
+/-- The transport along an isomorphism of the source keeps the module on `Z`. -/
 @[simp] lemma OneStepDevissage.ofSourceIso_G (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {s : S} (D : OneStepDevissage f F s) :
     (OneStepDevissage.ofSourceIso e he eF D).G = D.G := rfl
 
-/-- A one-step dévissage at a point is carried along an isomorphism of its source over `S`,
-compatible with an identification of the two modules. -/
+/-- The transport of a one-step dévissage at a point along an isomorphism of the source over `S`
+and one of the modules. -/
 def OneStepDevissageAt.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {x : X} {x' : X'} (hx : e.hom x' = x)
     (P : OneStepDevissageAt f F x) : OneStepDevissageAt f' F' x' := by
@@ -545,9 +425,8 @@ def OneStepDevissageAt.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
       fiber_eq_singleton := P.fiber_eq_singleton
       residueField_purelyTranscendental := P.residueField_purelyTranscendental }
 
-/-- A stage of a complete dévissage is carried along an isomorphism of its source over `S`,
-compatible with an identification of the two modules: the rank and the free-module map are
-unchanged. -/
+/-- The transport of a stage of a complete dévissage along an isomorphism of the source over `S`
+and one of the modules. -/
 def DevissageStage.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {s : S} (D : DevissageStage f F s) :
     DevissageStage f' F' s where
@@ -560,18 +439,14 @@ def DevissageStage.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
 
 end SourceIso
 
-/-! ### Isomorphisms of the source of a complete dévissage -/
-
 section ChainSourceIso
 
 variable {X X' S : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S} {F : X.Modules} {F' : X'.Modules}
   [hl : LocallyOfFiniteType f] [hq : F.IsQuasicoherent] [ht : F.IsFiniteType]
   [hl' : LocallyOfFiniteType f'] [hq' : F'.IsQuasicoherent] [ht' : F'.IsFiniteType]
 
-/-- A chain of stages of a complete dévissage is carried along an isomorphism of its source
-over `S`, compatible with an identification of the two modules: only the first stage changes,
-because every later stage dévisses the cokernel of the previous one, which
-`AlgebraicGeometry.DevissageStage.ofSourceIso_coker` leaves alone. -/
+/-- The transport of a chain of stages along an isomorphism of the source over `S` and one of the
+modules. Only the first stage changes. -/
 def DevissageChain.ofSourceIso {s : S} (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F')
     (C : DevissageChain s X f F hl hq ht) : DevissageChain s X' f' F' hl' hq' ht' :=
@@ -579,15 +454,14 @@ def DevissageChain.ofSourceIso {s : S} (e : X' ≅ X) (he : e.hom ≫ f = f')
   | .last stage hzero => .last (stage.ofSourceIso e he eF) hzero
   | .more stage hqC htC hlY tail => .more (stage.ofSourceIso e he eF) hqC htC hlY tail
 
-/-- A complete dévissage of `F/X/S` over `s` is carried along an isomorphism of its source over
-`S`, compatible with an identification of the two modules. -/
+/-- The transport of a complete dévissage along an isomorphism of the source over `S`
+and one of the modules. -/
 def NonemptyCompleteDevissage.ofSourceIso {s : S} (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F')
     (D : NonemptyCompleteDevissage f F s) : NonemptyCompleteDevissage f' F' s :=
   ⟨D.chain.ofSourceIso e he eF⟩
 
-/-- The distinguished point of the smooth scheme of a pointed stage lies over the base point of
-the dévissage. -/
+/-- The distinguished point of the smooth scheme of a stage lies over the base point. -/
 lemma PointedDevissageStage.g_y {s : S} {x : X} {stage : DevissageStage f F s}
     (P : PointedDevissageStage f F s x stage) (hx : f x = s) : stage.oneStep.g P.y = s := by
   cases hx
@@ -599,10 +473,8 @@ lemma PointedDevissageStage.g_y {s : S} {x : X} {stage : DevissageStage f F s}
       cases sameY
       exact atPoint.g_y
 
-/-- The distinguished points of a stage survive the transport along an isomorphism of the source
-over `S`: the one-step dévissage at the current point is transported by
-`AlgebraicGeometry.OneStepDevissageAt.ofSourceIso`, and the smooth scheme, which carries the
-distinguished target point, is unchanged. -/
+/-- The transport of the distinguished points of a stage along an isomorphism of the source over `S`
+and one of the modules. -/
 def PointedDevissageStage.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {s : S} {x : X} {x' : X'}
     (hx : e.hom x' = x) (hfx : f x = s) {stage : DevissageStage f F s}
@@ -621,9 +493,8 @@ def PointedDevissageStage.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
     subst hx
     exact P.sameY
 
-/-- The compatible distinguished points of a chain of stages survive the transport of the chain
-along an isomorphism of the source over `S`: only the first stage is affected, and the rest of
-the chain is reused. -/
+/-- The transport of the distinguished points of a chain along an isomorphism of the source over `S`
+and one of the modules. -/
 def PointedDevissageChain.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {s : S} {x : X} {x' : X'}
     (hx : e.hom x' = x) (hfx : f x = s) {C : DevissageChain s X f F hl hq ht}
@@ -636,9 +507,8 @@ def PointedDevissageChain.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
     .more x' (stage.ofSourceIso e he eF) hqC htC hlY tail
       (pointed.ofSourceIso e he eF hx hfx) pt
 
-/-- A complete dévissage of `F/X/S` at `x` is carried along an isomorphism `e : X' ≅ X` of its
-source over `S`, compatible with an identification of the two modules, to a complete dévissage
-at any point of `X'` above `x`. -/
+/-- The transport of a complete dévissage at a point along an isomorphism of the source over `S`
+and one of the modules. -/
 def NonemptyCompleteDevissageAt.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {x : X} {x' : X'} (hx : e.hom x' = x)
     (D : NonemptyCompleteDevissageAt f F x) : NonemptyCompleteDevissageAt f' F' x' := by
@@ -648,8 +518,8 @@ def NonemptyCompleteDevissageAt.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f
     { toNonemptyCompleteDevissage := D.toNonemptyCompleteDevissage.ofSourceIso e rfl eF
       pointed := D.pointed.ofSourceIso e rfl eF rfl rfl }
 
-/-- A complete dévissage of `F/X/S` at `x`, empty or not, is carried along an isomorphism of its
-source over `S`, compatible with an identification of the two modules. -/
+/-- The transport of a complete or empty dévissage at a point along an isomorphism of the source
+over `S` and one of the modules. -/
 def CompleteDevissageAt.ofSourceIso (e : X' ≅ X) (he : e.hom ≫ f = f')
     (eF : (Scheme.Modules.pullback e.hom).obj F ≅ F') {x : X} {x' : X'} (hx : e.hom x' = x)
     (D : CompleteDevissageAt f F x) : CompleteDevissageAt f' F' x' :=
@@ -667,8 +537,7 @@ section ModuleIso
 variable {X S : Scheme.{u}} {f : X ⟶ S} {F F' : X.Modules} [LocallyOfFiniteType f]
   [F.IsQuasicoherent] [F.IsFiniteType] [F'.IsQuasicoherent] [F'.IsFiniteType]
 
-/-- A one-step dévissage at `x` of `F` is a one-step dévissage at `x` of any module isomorphic
-to `F`: only the identification of the module with the direct image changes. -/
+/-- The transport of a one-step dévissage at a point to an isomorphic module. -/
 def OneStepDevissageAt.ofModuleIso {x : X} (D : OneStepDevissageAt f F x) (e : F' ≅ F) :
     OneStepDevissageAt f F' x :=
   have hsupp : SheafOfModules.supp ((Scheme.Modules.pullback (f.fiberι (f x))).obj F') =
@@ -685,9 +554,8 @@ def OneStepDevissageAt.ofModuleIso {x : X} (D : OneStepDevissageAt f F x) (e : F
       (D.dimension.trans
         (congrArg (fun T : Set (f.fiber (f x)) => topologicalKrullDim T) hsupp).symm) }
 
-/-- A one-step dévissage at `x` whose module on the closed subscheme has been replaced by an
-isomorphic one: the identification of the module with the direct image is composed with the
-direct image of the isomorphism. -/
+/-- A one-step dévissage at a point with the module on the closed subscheme replaced by an
+isomorphic one. -/
 def OneStepDevissageAt.ofClosedModuleIso {x : X} (D : OneStepDevissageAt f F x)
     (G : D.toOneStepDevissage.Z.Modules) (hq : G.IsQuasicoherent) (ht : G.IsFiniteType)
     (e : G ≅ D.toOneStepDevissage.G) : OneStepDevissageAt f F x :=
@@ -700,14 +568,14 @@ def OneStepDevissageAt.ofClosedModuleIso {x : X} (D : OneStepDevissageAt f F x)
         module_iso := D.toOneStepDevissage.module_iso ≪≫
           (Scheme.Modules.pushforward D.toOneStepDevissage.i).mapIso e.symm } }
 
+/-- The module on `Z` of `D.ofClosedModuleIso 𝒢` is `𝒢`. -/
 @[simp]
 lemma OneStepDevissageAt.ofClosedModuleIso_G {x : X} (D : OneStepDevissageAt f F x)
     (G : D.toOneStepDevissage.Z.Modules) (hq : G.IsQuasicoherent) (ht : G.IsFiniteType)
     (e : G ≅ D.toOneStepDevissage.G) :
     (D.ofClosedModuleIso G hq ht e).toOneStepDevissage.G = G := rfl
 
-/-- A one-step dévissage of `F/X/S` over `s` is a one-step dévissage of any isomorphic module:
-only the identification of the module with the direct image changes. -/
+/-- The transport of a one-step dévissage to an isomorphic module. -/
 def OneStepDevissage.ofModuleIso {s : S} (D : OneStepDevissage f F s) (e : F' ≅ F) :
     OneStepDevissage f F' s :=
   { D with
@@ -717,40 +585,44 @@ def OneStepDevissage.ofModuleIso {s : S} (D : OneStepDevissage f F s) (e : F' �
         (SheafOfModules.supp_eq_of_iso
           ((Scheme.Modules.pullback (f.fiberι s)).mapIso e))).symm }
 
+/-- The transport along an isomorphism of modules keeps the closed subscheme `Z`. -/
 @[simp] lemma OneStepDevissage.ofModuleIso_Z {s : S} (D : OneStepDevissage f F s) (e : F' ≅ F) :
     (D.ofModuleIso e).Z = D.Z := rfl
 
+/-- The transport along an isomorphism of modules keeps the smooth scheme `Y`. -/
 @[simp] lemma OneStepDevissage.ofModuleIso_Y {s : S} (D : OneStepDevissage f F s) (e : F' ≅ F) :
     (D.ofModuleIso e).Y = D.Y := rfl
 
+/-- The transport along an isomorphism of modules keeps the closed immersion. -/
 @[simp] lemma OneStepDevissage.ofModuleIso_i {s : S} (D : OneStepDevissage f F s) (e : F' ≅ F) :
     (D.ofModuleIso e).i = D.i := rfl
 
+/-- The transport along an isomorphism of modules keeps the finite morphism `π`. -/
 @[simp] lemma OneStepDevissage.ofModuleIso_π {s : S} (D : OneStepDevissage f F s) (e : F' ≅ F) :
     (D.ofModuleIso e).π = D.π := rfl
 
+/-- The transport along an isomorphism of modules keeps the smooth morphism `g`. -/
 @[simp] lemma OneStepDevissage.ofModuleIso_g {s : S} (D : OneStepDevissage f F s) (e : F' ≅ F) :
     (D.ofModuleIso e).g = D.g := rfl
 
+/-- The transport along an isomorphism of modules keeps the module on `Z`. -/
 @[simp] lemma OneStepDevissage.ofModuleIso_G {s : S} (D : OneStepDevissage f F s) (e : F' ≅ F) :
     (D.ofModuleIso e).G = D.G := rfl
 
-/-- A stage of a complete dévissage of `F` is a stage of a complete dévissage of any isomorphic
-module. The rank, the free-module map and the generic point are untouched: they live on the
-closed subscheme and the smooth scheme of the one-step dévissage, which do not change. -/
+/-- The transport of a stage of a complete dévissage to an isomorphic module. -/
 def DevissageStage.ofModuleIso {s : S} (D : DevissageStage f F s) (e : F' ≅ F) :
     DevissageStage f F' s :=
   { D with oneStep := D.oneStep.ofModuleIso e }
 
+/-- The one-step dévissage of a transported stage is the transport of its one-step dévissage. -/
 @[simp] lemma DevissageStage.ofModuleIso_oneStep {s : S} (D : DevissageStage f F s)
     (e : F' ≅ F) : (D.ofModuleIso e).oneStep = D.oneStep.ofModuleIso e := rfl
 
+/-- The transport along an isomorphism of modules keeps the rank of a stage. -/
 @[simp] lemma DevissageStage.ofModuleIso_rank {s : S} (D : DevissageStage f F s) (e : F' ≅ F) :
     (D.ofModuleIso e).rank = D.rank := rfl
 
 end ModuleIso
-
-/-! ### Isomorphisms of the module of a complete dévissage -/
 
 section ChainModuleIso
 
@@ -758,24 +630,19 @@ variable {X S : Scheme.{u}} {s : S} {f : X ⟶ S} {F F' : X.Modules}
   [hl : LocallyOfFiniteType f] [hq : F.IsQuasicoherent] [ht : F.IsFiniteType]
   [hq' : F'.IsQuasicoherent] [ht' : F'.IsFiniteType]
 
-/-- A chain of stages of a complete dévissage of `F` is one of any isomorphic module: only the
-first stage changes, because every later stage dévisses the cokernel of the previous one, which
-`AlgebraicGeometry.DevissageStage.ofModuleIso_coker` leaves alone. -/
+/-- The transport of a chain of stages to an isomorphic module. Only the first stage changes. -/
 def DevissageChain.ofModuleIso (C : DevissageChain s X f F hl hq ht) (e : F' ≅ F) :
     DevissageChain s X f F' hl hq' ht' :=
   match C with
   | .last stage hzero => .last (stage.ofModuleIso e) hzero
   | .more stage hqC htC hlY tail => .more (stage.ofModuleIso e) hqC htC hlY tail
 
-/-- A complete dévissage of `F/X/S` over `s` is one of any isomorphic module. -/
+/-- The transport of a complete dévissage to an isomorphic module. -/
 def NonemptyCompleteDevissage.ofModuleIso (D : NonemptyCompleteDevissage f F s) (e : F' ≅ F) :
     NonemptyCompleteDevissage f F' s :=
   ⟨D.chain.ofModuleIso e⟩
 
-/-- The distinguished points of a stage survive the transport along an isomorphism of the
-module: the one-step dévissage at the current point is transported by
-`AlgebraicGeometry.OneStepDevissageAt.ofModuleIso`, which changes nothing the identification of
-the stage with it mentions. -/
+/-- The transport of the distinguished points of a stage to an isomorphic module. -/
 def PointedDevissageStage.ofModuleIso {x : X} {stage : DevissageStage f F (f x)}
     (P : PointedDevissageStage f F (f x) x stage) (e : F' ≅ F) :
     PointedDevissageStage f F' (f x) x (stage.ofModuleIso e) where
@@ -786,9 +653,7 @@ def PointedDevissageStage.ofModuleIso {x : X} {stage : DevissageStage f F (f x)}
   y := P.y
   sameY := P.sameY
 
-/-- The compatible distinguished points of a chain of stages survive the transport of the chain
-along an isomorphism of the module: only the first stage is affected, and the rest of the chain
-is reused. -/
+/-- The transport of the distinguished points of a chain to an isomorphic module. -/
 def PointedDevissageChain.ofModuleIso {x : X} {C : DevissageChain (f x) X f F hl hq ht}
     (P : PointedDevissageChain (f x) X f F hl hq ht x C) (e : F' ≅ F) :
     PointedDevissageChain (f x) X f F' hl hq' ht' x (C.ofModuleIso e) :=
@@ -798,13 +663,13 @@ def PointedDevissageChain.ofModuleIso {x : X} {C : DevissageChain (f x) X f F hl
   | .more _ _ _ _ _, .more x stage hqC htC hlY tail pointed pt =>
     .more x (stage.ofModuleIso e) hqC htC hlY tail (pointed.ofModuleIso e) pt
 
-/-- A complete dévissage of `F/X/S` at `x` is one of any isomorphic module. -/
+/-- The transport of a complete dévissage at a point to an isomorphic module. -/
 def NonemptyCompleteDevissageAt.ofModuleIso {x : X} (D : NonemptyCompleteDevissageAt f F x)
     (e : F' ≅ F) : NonemptyCompleteDevissageAt f F' x where
   toNonemptyCompleteDevissage := D.toNonemptyCompleteDevissage.ofModuleIso e
   pointed := D.pointed.ofModuleIso e
 
-/-- A complete dévissage of `F/X/S` at `x`, empty or not, is one of any isomorphic module. -/
+/-- The transport of a complete or empty dévissage at a point to an isomorphic module. -/
 def CompleteDevissageAt.ofModuleIso {x : X} (D : CompleteDevissageAt f F x) (e : F' ≅ F) :
     CompleteDevissageAt f F' x :=
   match D with

@@ -2,78 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/PseudoCoherentMorphism/FlatBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
+public import Preliminaries.MoreOnAlgebra.Tor.Flat
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.MoreOnMorphisms.Morphisms.PseudoCoherent
 public import SchemeTheory.MorphismsOfSchemes.Pullback.AffineOpens
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
-public import Preliminaries.MoreOnAlgebra.Tor.Presentation
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-public import Mathlib.Tactic.IntervalCases
-public import Mathlib.Algebra.Category.ModuleCat.Biproducts
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.Algebra.Homology.HomologySequenceLemmas
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-public import Mathlib.CategoryTheory.Limits.Shapes.Countable
-public import Mathlib.CategoryTheory.Monoidal.Tor
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.RingTheory.Flat.CategoryTheory
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.TorShift
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Horseshoe
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
 import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TowerModule
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Flat base change of a pseudo-coherent morphism
 
-A flat base change of a pseudo-coherent morphism of schemes is pseudo-coherent (Stacks 0680).
-
 ## Main results
 
-* `Algebra.PseudoCoherent.of_isPushout_of_flat`: the algebra content, that a pseudo-coherent
-  ring map `A → B` stays pseudo-coherent after a flat base change `A → A'`, the base-changed
-  algebra being presented as a pushout `B' = A' ⊗_A B`.
-* `AlgebraicGeometry.pseudoCoherent_of_isPullback_of_flat`: **Stacks 0680**, in a cartesian
-  square of schemes whose base map is flat, the base change of a pseudo-coherent morphism is
+* `Algebra.PseudoCoherent.of_isPushout_of_flat`: a flat base change of a pseudo-coherent ring map is
   pseudo-coherent.
-* `AlgebraicGeometry.pseudoCoherent_pullback_snd`: the same in the `pullback` spelling.
-
-## Implementation notes
-
-The algebra statement is Stacks 067A, which carries relative pseudo-coherence over `A` of an
-object of `D(B)` to relative pseudo-coherence over `A'` of its derived base change, for a base
-change that is merely Tor independent from `B`. A flat `A`-algebra `A'` is Tor independent from
-every `A`-algebra: `Torᵢ^A(B, A')` is `Torᵢ^A(A', B)` by the symmetry of Tor (Stacks 00M3), and
-the latter vanishes in positive degrees because tensoring with a flat module preserves the
-exactness of a projective resolution. Applied to `B` as a module over itself, Stacks 067A then
-gives relative pseudo-coherence of the derived base change of `B`, which is `A' ⊗_A B` in degree
-zero because `B → A' ⊗_A B` is again flat; and relative pseudo-coherence of `A' ⊗_A B` over
-itself together with finite type is pseudo-coherence of `A' → A' ⊗_A B`.
-
-The reduction of the geometric statement to the algebra one is affine-local around points of the
-source: pseudo-coherence of a morphism of schemes may be checked on one compatible pair of
-affine opens around each point of the source
-(`AlgebraicGeometry.HasRingHomProperty.iff_exists_appLE`, available because pseudo-coherence of
-ring maps is stable under composition with a localization away from an element), and over an
-affine open `V` of the base, an affine open `U` of `X` over `V` and an affine open `V'` of `S'`
-over `V`, the sections over `g'⁻¹U ∩ f'⁻¹V'` are the tensor product
-`Γ(X, U) ⊗_{Γ(S, V)} Γ(S', V')`.
+* `AlgebraicGeometry.pseudoCoherent_of_isPullback_of_flat`: a flat base change of a pseudo-coherent
+  morphism of schemes is pseudo-coherent.
 
 ## References
 
-* [The Stacks Project, Lemma 37.60.3 (0680)](https://stacks.math.columbia.edu/tag/0680)
-* [The Stacks Project, Lemma 15.83.12 (067A)](https://stacks.math.columbia.edu/tag/067A)
-* [The Stacks Project, Lemma 10.75.5 (00M3)](https://stacks.math.columbia.edu/tag/00M3)
+* [Stacks Project, Tag 0680](https://stacks.math.columbia.edu/tag/0680)
+* [Stacks Project, Tag 067A](https://stacks.math.columbia.edu/tag/067A)
+* [Stacks Project, Tag 00M3](https://stacks.math.columbia.edu/tag/00M3)
 -/
 
 @[expose] public noncomputable section
@@ -90,24 +47,18 @@ namespace RingHom
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- A flat `R`-algebra `B` is Tor independent from every `R`-algebra `A`: the vanishing of
-`Torᵢ^R(A, B)` for `i > 0` is the vanishing of `Torᵢ^R(B, A)` by the symmetry of Tor, and that
-holds because tensoring with a flat module preserves the exactness of a projective
-resolution. -/
-@[sga "7 VIII 1.2" "special case"]
+/-- A flat `R`-algebra is Tor independent from each `R`-algebra.  See also [SGA 7, VIII 1.2]. -/
 private lemma torIndependent_of_flat_right {R A B : Type u} [CommRing R] [CommRing A]
     [CommRing B] [Algebra R A] [Algebra R B] [Module.Flat R B] :
     TorIndependent R A B := by
   rw [torIndependent_iff_isZero_tor]
   intro i hi
-  obtain ⟨k, rfl⟩ : ∃ k, i = k + 1 := ⟨i - 1, by omega⟩
-  obtain ⟨e⟩ := tor_symm_canonically_iso R (k + 1)
+  obtain ⟨k, rfl⟩ : ∃ k, i = k + 1 := ⟨i - 1, by lia⟩
+  obtain ⟨e⟩ := nonempty_tor_iso_flip R (k + 1)
   refine IsZero.of_iso (isZero_Tor_succ_of_flat (ModuleCat.of R B) (ModuleCat.of R A) k) ?_
   simpa [Functor.flip] using (e.app (ModuleCat.of R A)).app (ModuleCat.of R B)
 
-/-- Along a flat ring map, derived extension of scalars takes the source, as a module over
-itself in degree zero, to the target, as a module over itself in degree zero: flatness makes
-extension of scalars exact, so it commutes with the degree-zero single-object functor. -/
+/-- The derived extension of scalars along a flat ring map `S → B` maps `S` to `B`. -/
 private def derivedExtensionScalarsRingSingleIsoOfFlat {S B : Type u} [CommRing S] [CommRing B]
     (f : S →+* B) (hf : f.Flat) :
     (derivedExtensionScalarsGeneral.{u, u, u} f).functor.obj
@@ -130,15 +81,9 @@ private def derivedExtensionScalarsRingSingleIsoOfFlat {S B : Type u} [CommRing 
     (F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
     (DerivedCategory.singleFunctor (ModuleCat.{u} B) 0).mapIso (RingHom.extendScalarsRingIso f)
 
-/-- A flat base change of a pseudo-coherent ring map is pseudo-coherent, in the concrete model
-`A' ⊗[A] B` of the base-changed algebra.
-
-A flat `A`-algebra is Tor independent from `B`, so Stacks 067A carries relative pseudo-coherence
-of `B` over `A` to relative pseudo-coherence of `A' ⊗[A] B` over `A'`; the derived base change of
-`B` in degree zero is `A' ⊗[A] B` in degree zero because `B → A' ⊗[A] B` is again flat. -/
-@[sga "6 III 1.1.3" "Clause (ii)",
-  sga "6 III 1.10" "special case",
-  sga "6 III 4.7" "(a), special case"]
+/-- For `B` pseudo-coherent and `A'` flat over `A`, the `A'`-algebra `A' ⊗[A] B` is pseudo-coherent.
+See also [SGA 6, III 1.10], [SGA 6, III 4.7]. -/
+@[sga "6 III 1.1.3" "Clause (ii)"]
 private theorem _root_.Algebra.PseudoCoherent.baseChange_of_flat
     {A B A' : Type u} [CommRing A] [CommRing B] [CommRing A']
     [Algebra A B] [Algebra A A'] [Module.Flat A A']
@@ -157,12 +102,12 @@ private theorem _root_.Algebra.PseudoCoherent.baseChange_of_flat
       (torIndependent_of_flat_right (R := A) (A := B) (B := A'))
   dsimp only at hmain
   exact Algebra.pseudoCoherent_iff_isModuleRelativelyPseudoCoherent.mpr fun m ↦
-    isRelativelyPseudoCoherentFrom_of_iso (derivedExtensionScalarsRingSingleIsoOfFlat _ hfFlat) m
+    PseudoCoherence.IsRelativelyPseudoCoherentFrom.of_iso
+      (derivedExtensionScalarsRingSingleIsoOfFlat _ hfFlat) m
       (hmain.2 hrel m)
 
-/-- **The algebra content of Stacks 0680.** Let `A → B` be a pseudo-coherent ring map and let
-`A → A'` be flat. Then the base change `A' → B'` is pseudo-coherent, for any presentation of
-`B'` as the pushout `A' ⊗_A B`. -/
+/-- Let `A → B` be pseudo-coherent, `A → A'` flat, and `B'` the pushout `A' ⊗_A B`.  Then `A' → B'`
+is pseudo-coherent. -/
 theorem _root_.Algebra.PseudoCoherent.of_isPushout_of_flat
     (A B : Type u) {A' : Type u} {B' : Type v} [CommRing A] [CommRing B] [CommRing A']
     [CommRing B'] [Algebra A B] [Algebra A A'] [Algebra A B'] [Algebra B B'] [Algebra A' B']
@@ -177,32 +122,14 @@ end RingHom
 
 namespace AlgebraicGeometry
 
-/-- **Stacks 0680.** A flat base change of a pseudo-coherent morphism of schemes is
-pseudo-coherent: if `f : X ⟶ S` is pseudo-coherent, `g : S' ⟶ S` is flat and the square with
-sides `g' : X' ⟶ X` and `f' : X' ⟶ S'` is cartesian, then `f'` is pseudo-coherent. -/
-@[stacks 0680]
-theorem pseudoCoherent_of_isPullback_of_flat {X X' S S' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S}
-    {g' : X' ⟶ X} {f' : X' ⟶ S'} (sq : IsPullback g' f' f g) [Flat g] [PseudoCoherent f] :
-    PseudoCoherent f' := by
-  refine (HasRingHomProperty.iff_exists_appLE (P := @PseudoCoherent)
-    RingHom.pseudoCoherent_stableUnderCompositionWithLocalizationAway.left).mpr fun x ↦ ?_
-  obtain ⟨V, hV, hxV, -⟩ := exists_isAffineOpen_mem_and_subset
-    (show f.base (g'.base x) ∈ (⊤ : S.Opens) from trivial)
-  have hbase : g.base (f'.base x) = f.base (g'.base x) :=
-    (congrArg (fun q : X' ⟶ S => q.base x) sq.w).symm
-  obtain ⟨U, hU, hxU, hUV⟩ := exists_isAffineOpen_mem_and_subset
-    (show g'.base x ∈ f ⁻¹ᵁ V from hxV)
-  obtain ⟨V', hV', hxV', hV'V⟩ := exists_isAffineOpen_mem_and_subset
-    (show f'.base x ∈ g ⁻¹ᵁ V by simpa [hbase] using hxV)
+/-- In a cartesian square on `f` pseudo-coherent and `g` flat, let `U ⊆ f⁻¹ V` and `V' ⊆ g⁻¹ V` be
+affine opens.  Then the map of sections from `V'` to `g'⁻¹ U ∩ f'⁻¹ V'` is pseudo-coherent. -/
+private theorem pseudoCoherent_appLE_of_isPullback_of_flat {X X' S S' : Scheme.{u}} {f : X ⟶ S}
+    {g : S' ⟶ S} {g' : X' ⟶ X} {f' : X' ⟶ S'} (sq : IsPullback g' f' f g) [Flat g]
+    [PseudoCoherent f] {V : S.Opens} (hV : IsAffineOpen V) {U : X.Opens} (hU : IsAffineOpen U)
+    (hUV : U ≤ f ⁻¹ᵁ V) {V' : S'.Opens} (hV' : IsAffineOpen V') (hV'V : V' ≤ g ⁻¹ᵁ V) :
+    (f'.appLE V' (g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ V') inf_le_right).hom.PseudoCoherent := by
   have hsq := isPushout_appLE_of_isPullback sq hV hU hUV hV' hV'V rfl
-  have hcomp : (g'.appLE U (g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ V') inf_le_left).hom.comp
-        (f.appLE V U hUV).hom =
-      (f'.appLE V' (g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ V') inf_le_right).hom.comp
-        (g.appLE V V' hV'V).hom := by
-    simpa using congrArg CommRingCat.Hom.hom hsq.w
-  refine ⟨⟨V', hV'⟩, ⟨g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ V',
-      IsAffineOpen.inf_preimage_of_isPullback sq hV hU hUV hV' hV'V rfl⟩,
-    ⟨hxU, hxV'⟩, inf_le_right, ?_⟩
   let : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
   let : Algebra Γ(S, V) Γ(S', V') := (g.appLE V V' hV'V).hom.toAlgebra
   let : Algebra Γ(X, U) Γ(X', g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ V') :=
@@ -214,7 +141,7 @@ theorem pseudoCoherent_of_isPullback_of_flat {X X' S S' : Scheme.{u}} {f : X ⟶
   have : IsScalarTower Γ(S, V) Γ(X, U) Γ(X', g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ V') :=
     IsScalarTower.of_algebraMap_eq' rfl
   have : IsScalarTower Γ(S, V) Γ(S', V') Γ(X', g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ V') :=
-    IsScalarTower.of_algebraMap_eq' hcomp
+    IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom hsq.w)
   have := algebra_isPushout_appLE_of_isPullback sq hV hU hUV hV' hV'V rfl
     (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl)
   have : Module.Flat Γ(S, V) Γ(S', V') :=
@@ -222,13 +149,29 @@ theorem pseudoCoherent_of_isPullback_of_flat {X X' S S' : Scheme.{u}} {f : X ⟶
   exact (HasRingHomProperty.appLE @PseudoCoherent f ‹PseudoCoherent f› ⟨V, hV⟩ ⟨U, hU⟩
     hUV).of_isPushout_of_flat
 
-/-- The `pullback` spelling of `AlgebraicGeometry.pseudoCoherent_of_isPullback_of_flat`: the
-projection to a flat base from the fibre product of a pseudo-coherent morphism with it is
-pseudo-coherent. -/
+/-- A flat base change of a pseudo-coherent morphism of schemes is pseudo-coherent. -/
+@[stacks 0680]
+theorem pseudoCoherent_of_isPullback_of_flat {X X' S S' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S}
+    {g' : X' ⟶ X} {f' : X' ⟶ S'} (sq : IsPullback g' f' f g) [Flat g] [PseudoCoherent f] :
+    PseudoCoherent f' := by
+  refine (HasRingHomProperty.iff_exists_appLE (P := @PseudoCoherent)
+    RingHom.pseudoCoherent_stableUnderCompositionWithLocalizationAway.left).mpr fun x ↦ ?_
+  obtain ⟨V, hV, hxV, -⟩ := exists_isAffineOpen_mem_and_subset
+    (show f.base (g'.base x) ∈ (⊤ : S.Opens) from trivial)
+  have hbase : g.base (f'.base x) = f.base (g'.base x) :=
+    (congrArg (fun q : X' ⟶ S ↦ q.base x) sq.w).symm
+  obtain ⟨U, hU, hxU, hUV⟩ := exists_isAffineOpen_mem_and_subset
+    (show g'.base x ∈ f ⁻¹ᵁ V from hxV)
+  obtain ⟨V', hV', hxV', hV'V⟩ := exists_isAffineOpen_mem_and_subset
+    (show f'.base x ∈ g ⁻¹ᵁ V by simpa [hbase] using hxV)
+  exact ⟨⟨V', hV'⟩, ⟨g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ V',
+      IsAffineOpen.inf_preimage_of_isPullback sq hV hU hUV hV' hV'V rfl⟩,
+    ⟨hxU, hxV'⟩, inf_le_right, pseudoCoherent_appLE_of_isPullback_of_flat sq hV hU hUV hV' hV'V⟩
+
+/-- For `f` pseudo-coherent and `g` flat, the projection of `X ×_S S'` to `S'` is pseudo-coherent.
+-/
 theorem pseudoCoherent_pullback_snd {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S) [Flat g]
     [PseudoCoherent f] : PseudoCoherent (Limits.pullback.snd f g) :=
   pseudoCoherent_of_isPullback_of_flat (IsPullback.of_hasPullback f g)
 
 end AlgebraicGeometry
-
-end

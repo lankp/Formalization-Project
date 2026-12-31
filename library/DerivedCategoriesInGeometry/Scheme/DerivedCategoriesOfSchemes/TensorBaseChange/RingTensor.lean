@@ -1,30 +1,35 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/TensorBaseChange/RingTensor.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.ModelTensor
-public import Preliminaries.DerivedCategories.LocalizedModuleHomology
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Mathlib.Algebra.Module.LocalizedModule.Basic
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.RingTheory.TensorProduct.Basic
 
 /-!
-# The map of Stacks 0DJ7 for a tensor product with a K-flat complex, over rings
+# Localizations on cohomology in the derived category and in the homology of complexes
 
-Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a square of rings in which `A'` is a localization of
-`A ⊗_R R'`.  Let `N` be a complex of `A`-modules with a map `A' ⊗_A N ⟶ Z` whose map of
-Stacks 0DJ7 is an isomorphism in every degree.  For a K-flat complex `P` of `A`-modules the map of
-Stacks 0DJ7 at `A' ⊗_A (P ⊗_A N) ≅ (A' ⊗_A P) ⊗_{A'} (A' ⊗_A N) ⟶ (A' ⊗_A P) ⊗_{A'} Z` is then an
-isomorphism in every degree.  This is the ring-level computation of the source and the target of
-the map of Stacks 0DJ7 by transitivity of the derived tensor product (Tag 0BYJ).
+For a morphism of cochain complexes of modules, the map on cohomology computed in the derived
+category is a localization if and only if the map on the homology of the complexes is.
+
+## References
+
+* [Stacks Project, Tag 0BYJ](https://stacks.math.columbia.edu/tag/0BYJ)
+* [Stacks Project, Tag 0DJ7](https://stacks.math.columbia.edu/tag/0DJ7)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
-open scoped TensorProduct ChangeOfRings
-open CochainComplex.DerivedExtensionScalars
+open scoped TensorProduct
 
 universe u
 

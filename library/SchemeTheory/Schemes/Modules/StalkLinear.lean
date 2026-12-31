@@ -5,7 +5,14 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.BaseChange.TorIndependence.DerivedStalk
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
+import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
+public import Preliminaries.CohomologyOfSheaves.BaseChange.DerivedStalk
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackStalkMateComp
 public import SchemeTheory.Varieties.EulerChar.CohomologyLinear
 public import SchemeTheory.Varieties.StalkStructureMap
@@ -64,7 +71,7 @@ theorem modulesStalkFunctor_map_smul (c : k) {M N : X.Modules} (φ : M ⟶ N) :
   have h4 : X.presheaf.germ V x hV r = stalkStructureMap k f x c :=
     X.presheaf.germ_res_apply (homOfLE (le_top : V ≤ ⊤)) x hV (baseFieldToGlobalFunctions k f c)
   refine h1.trans ((congrArg _ h3).trans ?_)
-  refine (DCAG.ModuleSkyscraper.germ_smul' N.val x V hV r _).trans ?_
+  refine (PresheafOfModules.germ_smul N.val x V hV r _).trans ?_
   exact congrArg₂ (fun (a : X.presheaf.stalk x) (b : (modulesStalkFunctor X x).obj N) ↦ a • b)
     h4 h2.symm
 

@@ -2,57 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ModuleLimits/PullbackCanonical.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import SchemeTheory.LimitsOfSchemes.CanonicalAffine
 
 /-!
-# Formal properties of the canonical identification of an iterated pullback
+# The canonical isomorphism of an iterated pullback
 
-For a composite `q ≫ g = pi` of morphisms of schemes and a sheaf of modules `F` on the target,
-`DCAG.AlgebraicGeometry.ModuleLimits.canHom` is the canonical comparison
-`q^*(g^*F) ⟶ pi^*F` with which the conclusion of [Stacks Project, Tag 01ZR] (2) is stated.  This
-file packages it as an isomorphism and proves the cocycle condition for a chain of three
-morphisms.  The latter is the pseudofunctoriality of `F ↦ F.Modules` read at an object, and it is
-what lets a statement about a module pulled back from one stage of a diagram be transported to
-any later stage.
+For `q ≫ g = pi` and a sheaf of modules `F`, properties of the canonical isomorphism
+`q^*(g^*F) ⟶ pi^*F`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ModuleLimits.canIso`: the canonical comparison of an iterated
-  pullback with the pullback of the composite, as an isomorphism.
-* `DCAG.AlgebraicGeometry.ModuleLimits.canStep`: an endomorphism-shaped morphism between
-  pullbacks along `g`, carried along a further morphism `m` with `m ≫ g = mg` to a morphism
-  between pullbacks along `mg`.
+* `DCAG.AlgebraicGeometry.ModuleLimits.canIso`: the canonical isomorphism.
+* `DCAG.AlgebraicGeometry.ModuleLimits.canNatIso`: the same as an isomorphism of functors.
+* `DCAG.AlgebraicGeometry.ModuleLimits.canStep`: the pullback along `m` of a morphism between
+  pullbacks along `g`, as a morphism between pullbacks along `m ≫ g`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ModuleLimits.canHom_rfl`: for the composite written out, the
-  congruence factor of `canHom` is an identity.
-* `DCAG.AlgebraicGeometry.ModuleLimits.canHom_comp`: **the cocycle condition** for a chain
-  `r`, `q`, `g` of three morphisms.
-* `DCAG.AlgebraicGeometry.ModuleLimits.canonical_eq_of_further_step`: an equation between a
-  morphism of pullbacks along `g` and a morphism of pullbacks along `πi`, mediated by the
-  canonical comparison, is inherited by the morphism obtained by pulling back one stage further.
-
-## Implementation notes
-
-`AlgebraicGeometry.Scheme.Modules.pullbackCongr` is literally `eqToIso`, so a composite
-presented as a variable together with an equation can be eliminated by `subst`, after which the
-congruence factor of `canHom` becomes an identity (`canHom_rfl`) and the cocycle condition is
-exactly `AlgebraicGeometry.Scheme.Modules.pseudofunctor_associativity` read at the module.  The
-remaining `eqToHom` in that reading is the associativity of composition of morphisms of schemes,
-which is not a definitional equality; it is matched against the congruence factor of the
-left-hand side rather than removed.
-
-`canonical_eq_of_further_step` is then a formal consequence of the cocycle condition, the
-naturality and the fact that `canIso` is an isomorphism; no geometry enters.
-
-## References
-
-* [Stacks Project, Tag 01ZR](https://stacks.math.columbia.edu/tag/01ZR)
+* `DCAG.AlgebraicGeometry.ModuleLimits.canHom_comp`: the cocycle condition.
+* `DCAG.AlgebraicGeometry.ModuleLimits.isIso_pullback_map_comp_iff`: a morphism is an isomorphism
+  after pullback along `pi` if and only if it is so after pullback along `g` and then along `q`.
 -/
 
 @[expose] public section
@@ -71,9 +47,7 @@ section Iso
 variable {W Z X : Scheme.{u}} (q : W ⟶ Z) (g : Z ⟶ X) (pi : W ⟶ X) (hpi : q ≫ g = pi)
   (F : X.Modules)
 
-/-- The canonical identification of an iterated pullback with the pullback of the composite, as
-an isomorphism: `AlgebraicGeometry.Scheme.Modules.pullbackComp` followed by
-`AlgebraicGeometry.Scheme.Modules.pullbackCongr`, read at the module `F`. -/
+/-- The canonical isomorphism of an iterated pullback with the pullback of the composite. -/
 noncomputable def canIso :
     (Scheme.Modules.pullback q).obj ((Scheme.Modules.pullback g).obj F) ≅
       (Scheme.Modules.pullback pi).obj F :=
@@ -82,7 +56,8 @@ noncomputable def canIso :
 /-- The underlying morphism of `canIso` is `canHom`. -/
 @[simp] theorem canIso_hom : (canIso q g pi hpi F).hom = canHom q g pi hpi F := rfl
 
-/-- For the composite written out, the congruence factor of `canHom` is an identity. -/
+/-- For the composite `q ≫ g` itself, `canHom` is given by
+`AlgebraicGeometry.Scheme.Modules.pullbackComp`. -/
 theorem canHom_rfl : canHom q g (q ≫ g) rfl F = (Scheme.Modules.pullbackComp q g).hom.app F := by
   simp [canHom, Scheme.Modules.pullbackCongr]
 
@@ -90,11 +65,8 @@ end Iso
 
 /-! ### The cocycle condition -/
 
-/-- **The cocycle condition.** For a chain `V ⟶ W ⟶ Z ⟶ X` of three morphisms, the two ways of
-comparing the thrice iterated pullback of `F` with the pullback of `F` along the total composite
-agree.  This is `AlgebraicGeometry.Scheme.Modules.pseudofunctor_associativity` read at `F`.  The
-hypothesis `hrt` is a consequence of `hs`, `hpi` and `ht`; it is taken as a hypothesis so that
-both sides can be stated with the named composites. -/
+/-- For three morphisms `V ⟶ W ⟶ Z ⟶ X`, the two canonical morphisms from the threefold iterated
+pullback of `F` to the pullback along the composite agree. -/
 @[reassoc]
 theorem canHom_comp {V W Z X : Scheme.{u}} (r : V ⟶ W) (q : W ⟶ Z) (g : Z ⟶ X) (s : V ⟶ Z)
     (pi : W ⟶ X) (t : V ⟶ X) (hs : r ≫ q = s) (hpi : q ≫ g = pi) (ht : s ≫ g = t)
@@ -118,18 +90,16 @@ theorem canHom_comp {V W Z X : Scheme.{u}} (r : V ⟶ W) (q : W ⟶ Z) (g : Z �
 
 /-! ### Transporting along a further morphism -/
 
-/-- A morphism between pullbacks along `g`, carried along a further morphism `m` with
-`m ≫ g = mg` to a morphism between pullbacks along `mg`, by conjugating the pullback of the
-morphism along `m` with the canonical comparison. -/
+/-- The pullback along `m` of a morphism between pullbacks along `g`, as a morphism between
+pullbacks along `mg = m ≫ g`. -/
 noncomputable def canStep {Zk Zj Zi : Scheme.{u}} (m : Zk ⟶ Zj) (g : Zj ⟶ Zi) (mg : Zk ⟶ Zi)
     (hmg : m ≫ g = mg) {F G : Zi.Modules}
     (ψ : (Scheme.Modules.pullback g).obj F ⟶ (Scheme.Modules.pullback g).obj G) :
     (Scheme.Modules.pullback mg).obj F ⟶ (Scheme.Modules.pullback mg).obj G :=
   (canIso m g mg hmg F).inv ≫ (Scheme.Modules.pullback m).map ψ ≫ (canIso m g mg hmg G).hom
 
-/-- If a morphism `ψ` between pullbacks along `g` is carried by the canonical comparison to a
-morphism `φ` between pullbacks along `πi`, then so is the morphism obtained from `ψ` by pulling
-back one stage further, along `m`. -/
+/-- If a morphism `ψ` between pullbacks along `g` pulls back to a morphism `φ` between pullbacks
+along `πi`, so does its pullback along `m`. -/
 theorem canonical_eq_of_further_step {L Zk Zj Zi : Scheme.{u}} (πk : L ⟶ Zk) (m : Zk ⟶ Zj)
     (πj : L ⟶ Zj) (hm : πk ≫ m = πj) (g : Zj ⟶ Zi) (πi : L ⟶ Zi) (hg : πj ≫ g = πi)
     (mg : Zk ⟶ Zi) (hmg : m ≫ g = mg) (hki : πk ≫ mg = πi) {F G : Zi.Modules}
@@ -144,6 +114,20 @@ theorem canonical_eq_of_further_step {L Zk Zj Zi : Scheme.{u}} (πk : L ⟶ Zk) 
   rw [coc, canHom_naturality_assoc, h, ← reassoc_of% (coc F), ← canIso_hom m g mg hmg F,
     Iso.inv_hom_id_map_assoc]
 
-end DCAG.AlgebraicGeometry.ModuleLimits
+/-- The iterated pullback along `q` and `g` is naturally isomorphic to the pullback along the
+composite. -/
+noncomputable def canNatIso {W Z X : Scheme.{u}} (q : W ⟶ Z) (g : Z ⟶ X) (pi : W ⟶ X)
+    (hpi : q ≫ g = pi) :
+    Scheme.Modules.pullback g ⋙ Scheme.Modules.pullback q ≅ Scheme.Modules.pullback pi :=
+  Scheme.Modules.pullbackComp q g ≪≫ Scheme.Modules.pullbackCongr hpi
 
-end
+/-- The iterated pullback of a morphism of modules is an isomorphism if and only if its pullback
+along the composite is. -/
+theorem isIso_pullback_map_comp_iff {W Z X : Scheme.{u}} (q : W ⟶ Z) (g : Z ⟶ X) (pi : W ⟶ X)
+    (hpi : q ≫ g = pi) {F F' : X.Modules} (χ : F ⟶ F') :
+    IsIso ((Scheme.Modules.pullback q).map ((Scheme.Modules.pullback g).map χ)) ↔
+      IsIso ((Scheme.Modules.pullback pi).map χ) := by
+  rw [← isIso_comp_left_iff (canHom q g pi hpi F) ((Scheme.Modules.pullback pi).map χ),
+    ← canHom_naturality, isIso_comp_right_iff]
+
+end DCAG.AlgebraicGeometry.ModuleLimits

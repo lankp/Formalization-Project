@@ -2,20 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/ProjResKFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Preliminaries.MoreOnAlgebra.KFlat.Flat
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.FaithfullyFlat
 
 /-!
 # The chosen projective resolution is K-flat
 
-`DCAG.TorAmplitude.FaithfullyFlat.projResComplex M` is the chosen projective resolution of
-a module, read as a cochain complex in nonpositive degrees. It is a bounded-above complex of
-projective, hence flat, modules, so it is K-flat.
+The chosen projective resolution of a module, as a cochain complex in nonpositive degrees, is
+K-flat.
 -/
 
 @[expose] public section

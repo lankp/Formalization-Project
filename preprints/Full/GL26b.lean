@@ -21,7 +21,7 @@ import Preliminaries.CohomologyOfSheaves.CohomologyAffineReduction.Basic
 import Preliminaries.Categories.Abelian.RightDerivedPostcompose
 import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
 import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualizingComplexEtaleCharts
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Defs
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.Morphism
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImageFlatBaseChange
 import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtPoint
@@ -75,8 +75,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 -- AxiomMath has several proofs of these properties; one is chosen here, so that the statements are
 -- the same terms in the challenge and in its solution, whatever they import

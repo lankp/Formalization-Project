@@ -2,11 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TensorComplex/SingleBifunctorTensorDegrees.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Mathlib.Algebra.Homology.Bifunctor
+public import Mathlib.Algebra.Homology.Single
 
 /-!
 # The total complex of a bifunctor applied to two complexes concentrated in one degree each
@@ -64,11 +66,11 @@ theorem isZero_mapBifunctor_single_single_X (k : ℤ) (hk : k ≠ a + b) :
     IsZero ((mapBifunctor ((single C₁ (ComplexShape.up ℤ) a).obj M)
       ((single C₂ (ComplexShape.up ℤ) b).obj N) F (ComplexShape.up ℤ)).X k) := by
   rw [IsZero.iff_id_eq_zero]
-  refine mapBifunctor.hom_ext fun i j hij => ?_
+  refine mapBifunctor.hom_ext fun i j hij ↦ ?_
   refine (isZero_obj_obj_single_obj_X_X F M N a b i j ?_).eq_of_src _ _
   have hij' : i + j = k := hij
   by_cases hi : i = a
-  · exact Or.inr (by omega)
+  · exact Or.inr (by lia)
   · exact Or.inl hi
 
 omit [HasZeroObject D] in
@@ -77,10 +79,10 @@ isomorphism. -/
 theorem isIso_ιMapBifunctor_single_single :
     IsIso (ιMapBifunctor ((single C₁ (ComplexShape.up ℤ) a).obj M)
       ((single C₂ (ComplexShape.up ℤ) b).obj N) F (ComplexShape.up ℤ) a b (a + b) rfl) := by
-  refine ⟨mapBifunctorDesc fun i j hij => if h : i = a ∧ j = b then
+  refine ⟨mapBifunctorDesc fun i j hij ↦ if h : i = a ∧ j = b then
     eqToHom (by rw [h.1, h.2]) else 0, ?_, ?_⟩
   · simp
-  · refine mapBifunctor.hom_ext fun i j hij => ?_
+  · refine mapBifunctor.hom_ext fun i j hij ↦ ?_
     by_cases h : i = a ∧ j = b
     · obtain ⟨rfl, rfl⟩ := h
       simp
@@ -98,13 +100,13 @@ def mapBifunctorSingleSingleXIso :
     (F.mapIso (singleObjXSelf (ComplexShape.up ℤ) a M)).app _ ≪≫
     (F.obj M).mapIso (singleObjXSelf (ComplexShape.up ℤ) b N)
 
-/-- **The total complex of a bifunctor applied to two single complexes is a single complex**:
+/-- The total complex of a bifunctor applied to two single complexes is a single complex:
 `Tot(F(M[-a], N[-b])) ≅ F(M, N)[-a-b]`. -/
 def mapBifunctorSingleSingleIso :
     mapBifunctor ((single C₁ (ComplexShape.up ℤ) a).obj M)
       ((single C₂ (ComplexShape.up ℤ) b).obj N) F (ComplexShape.up ℤ) ≅
       (single D (ComplexShape.up ℤ) (a + b)).obj ((F.obj M).obj N) := by
-  refine Hom.isoOfComponents (fun k => if hk : k = a + b then
+  refine Hom.isoOfComponents (fun k ↦ if hk : k = a + b then
       (mapBifunctor ((single C₁ (ComplexShape.up ℤ) a).obj M)
         ((single C₂ (ComplexShape.up ℤ) b).obj N) F (ComplexShape.up ℤ)).XIsoOfEq hk ≪≫
         mapBifunctorSingleSingleXIso F M N a b ≪≫
@@ -116,10 +118,8 @@ def mapBifunctorSingleSingleIso :
     · subst hi
       have hj : j ≠ a + b := by
         have hij' : a + b + 1 = j := hij
-        omega
+        lia
       exact (isZero_single_obj_X _ (a + b) _ j hj).eq_of_tgt _ _
     · exact (isZero_mapBifunctor_single_single_X F M N a b i hi).eq_of_src _ _
 
 end HomologicalComplex
-
-end

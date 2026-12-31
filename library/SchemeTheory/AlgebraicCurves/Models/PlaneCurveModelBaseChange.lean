@@ -2,54 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Curves/Models/PlaneCurveModelBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; without the declarations that this
+library does not need; docstrings and proofs.
 -/
 module
 
-public import Mathlib.RingTheory.TensorProduct.MvPolynomial
-public import Mathlib.RingTheory.TensorProduct.Quotient
 public import SchemeTheory.AlgebraicCurves.Models.PlaneCurveModel
-public import SchemeTheory.ConstructionsOfSchemes.Blowup.ProjBaseChangeGlobal
 public import SchemeTheory.ConstructionsOfSchemes.ProjModelStructureMap.BaseChange
-public import SchemeTheory.Divisors.HomogeneousQuotient.Defs
 
 /-!
-# Base change and linear coordinate changes of a plane curve `V(F)`
+# Base change of a plane curve
 
-Let `F ∈ R[T₀, T₁, T₂]` be homogeneous and let `V(F) = Proj (R[T₀, T₁, T₂]/(F))`. This file
-proves two facts about these plane curves.
-
-* For a ring map `φ : R →+* S`, the base change of `V(F)` along `Spec S ⟶ Spec R` is `V(φ F)`.
-  The square formed by `V(φ F) ⟶ V(F)`, the two structure morphisms and `Spec S ⟶ Spec R` is
-  cartesian.
-* A graded automorphism `σ` of `S[T₀, T₁, T₂]` with `σ F ∈ (G)` and `σ⁻¹ G ∈ (F)` induces an
-  isomorphism `V(G) ≅ V(F)` over `Spec S`. Linear changes of coordinates are of this kind.
+Let $F \in R[T_0, T_1, T_2]$ be homogeneous and $V(F) = \operatorname{Proj} R[T_0, T_1,
+T_2]/(F)$.  For a ring map $\varphi \colon R \to S$, the base change of $V(F)$ along
+$\operatorname{Spec} S \to \operatorname{Spec} R$ is $V(\varphi(F))$.
 
 ## Main definitions
 
-* `DCAG.Models.PlaneCurveModel.coordHom`: the homomorphism `R[T]/(F) → S[T]/(G)` induced by a
-  graded homomorphism of polynomial rings carrying `F` into `(G)`.
-* `DCAG.Models.PlaneCurveModel.mapMap`: the morphism `V(φ F) ⟶ V(F)`.
+* `DCAG.Models.PlaneCurveModel.coordHom`: the graded homomorphism $R[T]/(F) \to S[T]/(G)$ induced
+  by a graded homomorphism $R[T] \to S[T]$ that sends $F$ into $(G)$.
+* `DCAG.Models.PlaneCurveModel.mapMap`: the morphism $V(\varphi(F)) \to V(F)$.
 
 ## Main results
 
-* `DCAG.Models.PlaneCurveModel.isPullback_mapMap`: **base change of `V(F)` is `V(φ F)`.**
+* `DCAG.Models.PlaneCurveModel.isPullback_mapMap`: $V(\varphi(F)) = V(F)
+  \times_{\operatorname{Spec} R} \operatorname{Spec} S$.
 
 ## Implementation notes
 
-The base change goes through `DCAG.ProjBaseChange.isPullback_map_of_baseChange`
-([Stacks, Tag 01N2]), which needs a grading by `R`-submodules. The grading of
-`DCAG.Models.PlaneCurveModel.grading` is by additive subgroups, so the argument passes through
-`moduleGrading F hF`, which has the same pieces as submodules. `moduleGradingIso F hF` identifies
-the two `Proj`s. The graded isomorphism `S ⊗[R] R[T]/(F) ≅ S[T]/(φ F)` is `baseChangeEquiv`.
-The argument follows the one for Weierstrass cubics in
-`StacksFrontier/AlgebraicGeometry/Stacks/WeierstrassCubicIso.lean`, for an arbitrary homogeneous
-equation.
+The base change of `Proj` needs a grading by $R$-submodules, while `PlaneCurveModel.grading` is by
+additive subgroups.  The grading `moduleGrading` has the same pieces, as submodules.
 
 ## References
 
 * [Stacks Project, Tag 01N2](https://stacks.math.columbia.edu/tag/01N2)
-* [Stacks Project, Tag 0CDL](https://stacks.math.columbia.edu/tag/0CDL)
 -/
 
 @[expose] public noncomputable section
@@ -110,7 +96,7 @@ theorem toSpec_eq :
       rw [mem_homogeneousSubmodule]; exact isHomogeneous_C _ _)]
   unfold toSpec DCAG.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff embedding
   rw [← Category.assoc, AlgebraicGeometry.Proj.map_toSpecZero, Category.assoc, ← Spec.map_comp]
-  exact congrArg (fun φ => Proj.toSpecZero (grading F hF) ≫ Spec.map φ) key
+  exact congrArg (fun φ ↦ Proj.toSpecZero (grading F hF) ≫ Spec.map φ) key
 
 end DegreeZero
 
@@ -141,8 +127,8 @@ private theorem irrelevant_le_map_of_comp_eq_id {A B σ τ : Type u} [CommRing A
     {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ] (f : 𝒜 →+*ᵍ ℬ) (g : ℬ →+*ᵍ 𝒜)
     (h : f.comp g = GradedRingHom.id ℬ) :
     HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map f :=
-  Proj.irrelevant_le_map_of_surjective _ fun x =>
-    ⟨g x, congrArg (fun f => GradedRingHom.toRingHom f x) h⟩
+  Proj.irrelevant_le_map_of_surjective _ fun x ↦
+    ⟨g x, congrArg (fun f ↦ GradedRingHom.toRingHom f x) h⟩
 
 /-! ### Change of coefficients -/
 
@@ -166,11 +152,11 @@ irrelevant ideal of `R[T]/(F)`. -/
 theorem irrelevant_le_map_mapHom :
     HomogeneousIdeal.irrelevant (grading (MvPolynomial.map φ F) (hF.map φ)) ≤
       (HomogeneousIdeal.irrelevant (grading F hF)).map (mapHom F hF φ) := by
-  refine (HomogeneousIdeal.irrelevant_le _).2 fun i hi x hx => ?_
+  refine (HomogeneousIdeal.irrelevant_le _).2 fun i hi x hx ↦ ?_
   obtain ⟨q, hq, rfl⟩ := (DCAG.HomogeneousIdeal.mem_quotientGrading_iff _ x).mp hx
   have hq' : q.IsHomogeneous i := (mem_homogeneousSubmodule i q).1 hq
   rw [← q.support_sum_monomial_coeff, map_sum]
-  refine Ideal.sum_mem _ fun m hm => ?_
+  refine Ideal.sum_mem _ fun m hm ↦ ?_
   have hdeg : (monomial m (1 : R)).IsHomogeneous i := by
     refine isHomogeneous_monomial 1 ?_
     by_contra hne
@@ -193,8 +179,8 @@ def mapMap : scheme (MvPolynomial.map φ F) (hF.map φ) ⟶ scheme F hF :=
   Proj.map (mapHom F hF φ) (irrelevant_le_map_mapHom F hF φ)
 
 /-- Each graded piece of `S[T]/(G)` is stable under multiplication by scalars of `S`. -/
-theorem smul_mem_grading {G : MvPolynomial (Fin 3) S} {e : ℕ} (hG : G.IsHomogeneous e) (c : S)
-    {i : ℕ} {x : MvPolynomial (Fin 3) S ⧸ (equationIdeal G hG).toIdeal}
+private theorem smul_mem_grading {G : MvPolynomial (Fin 3) S} {e : ℕ} (hG : G.IsHomogeneous e)
+    (c : S) {i : ℕ} {x : MvPolynomial (Fin 3) S ⧸ (equationIdeal G hG).toIdeal}
     (hx : x ∈ grading G hG i) : c • x ∈ grading G hG i := by
   obtain ⟨q, hq, rfl⟩ := (DCAG.HomogeneousIdeal.mem_quotientGrading_iff _ x).mp hx
   rw [← Ideal.Quotient.mkₐ_eq_mk S, ← map_smul]
@@ -234,24 +220,24 @@ irrelevant ideal of `grading F hF` under `toModuleGrading F hF`. -/
 theorem irrelevant_le_map_toModuleGrading :
     HomogeneousIdeal.irrelevant (moduleGrading F hF) ≤
       (HomogeneousIdeal.irrelevant (grading F hF)).map (toModuleGrading F hF) :=
-  Proj.irrelevant_le_map_of_surjective _ fun x => ⟨x, rfl⟩
+  Proj.irrelevant_le_map_of_surjective _ fun x ↦ ⟨x, rfl⟩
 
 /-- The irrelevant ideal of `grading F hF` lies in the ideal generated by the image of the
 irrelevant ideal of `moduleGrading F hF` under `fromModuleGrading F hF`. -/
 theorem irrelevant_le_map_fromModuleGrading :
     HomogeneousIdeal.irrelevant (grading F hF) ≤
       (HomogeneousIdeal.irrelevant (moduleGrading F hF)).map (fromModuleGrading F hF) :=
-  Proj.irrelevant_le_map_of_surjective _ fun x => ⟨x, rfl⟩
+  Proj.irrelevant_le_map_of_surjective _ fun x ↦ ⟨x, rfl⟩
 
 /-- `toModuleGrading F hF` is a left inverse of `fromModuleGrading F hF`. -/
 theorem toModuleGrading_comp_fromModuleGrading :
     (toModuleGrading F hF).comp (fromModuleGrading F hF) = GradedRingHom.id (moduleGrading F hF) :=
-  GradedRingHom.ext fun _ => rfl
+  GradedRingHom.ext fun _ ↦ rfl
 
 /-- `fromModuleGrading F hF` is a left inverse of `toModuleGrading F hF`. -/
 theorem fromModuleGrading_comp_toModuleGrading :
     (fromModuleGrading F hF).comp (toModuleGrading F hF) = GradedRingHom.id (grading F hF) :=
-  GradedRingHom.ext fun _ => rfl
+  GradedRingHom.ext fun _ ↦ rfl
 
 /-- `Proj` of the two gradings of `R[T]/(F)` are the same scheme. -/
 def moduleGradingIso : AlgebraicGeometry.Proj (moduleGrading F hF) ≅ scheme F hF where
@@ -268,7 +254,7 @@ def moduleGradingIso : AlgebraicGeometry.Proj (moduleGrading F hF) ≅ scheme F 
 
 /-- Under `moduleGradingIso F hF`, the structure morphism of `V(F)` is the structure morphism of
 `Proj (moduleGrading F hF)` over `Spec R` through its degree-zero part. -/
-theorem moduleGradingIso_hom_toSpec :
+private theorem moduleGradingIso_hom_toSpec :
     (moduleGradingIso F hF).hom ≫ toSpec F hF =
       Proj.toSpecZero (moduleGrading F hF) ≫
         Spec.map (CommRingCat.ofHom (algebraMap R ↥(moduleGrading F hF 0))) := by
@@ -333,7 +319,7 @@ def baseChangeGradedHom :
     have hx' : x ∈ Submodule.span S
         ((moduleGrading F hF i).map ((TensorProduct.mk R S _) 1)) := by
       rw [← Submodule.baseChange_eq_span]; exact hx
-    refine Submodule.span_induction (p := fun x _ => baseChangeEquiv F hF S x ∈
+    refine Submodule.span_induction (p := fun x _ ↦ baseChangeEquiv F hF S x ∈
       grading (MvPolynomial.map (algebraMap R S) F) (hF.map _) i) ?_ ?_ ?_ ?_ hx'
     · rintro _ ⟨b, hb, rfl⟩
       obtain ⟨p, hp, rfl⟩ :=
@@ -375,7 +361,7 @@ def baseChangeGradedInv :
         mul_one]
       rw [← map_sum, q.support_sum_monomial_coeff]
     have hmem : z ∈ DCAG.ProjBaseChange.grading (moduleGrading F hF) S i := by
-      refine Submodule.sum_mem _ fun m hm => Submodule.tmul_mem_baseChange_of_mem _
+      refine Submodule.sum_mem _ fun m hm ↦ Submodule.tmul_mem_baseChange_of_mem _
         (DCAG.RingTheory.HomogeneousQuotient.quotientGrading_mk_mem _ _
           ((mem_homogeneousSubmodule i _).2 (isHomogeneous_monomial 1 ?_)))
       by_contra hne
@@ -387,20 +373,20 @@ def baseChangeGradedInv :
 /-- `baseChangeGradedInv F hF S` is a left inverse of `baseChangeGradedHom F hF S`. -/
 theorem baseChangeGradedInv_comp_hom :
     (baseChangeGradedInv F hF S).comp (baseChangeGradedHom F hF S) = GradedRingHom.id _ :=
-  GradedRingHom.ext fun x => (baseChangeEquiv F hF S).symm_apply_apply x
+  GradedRingHom.ext fun x ↦ (baseChangeEquiv F hF S).symm_apply_apply x
 
 /-- `baseChangeGradedHom F hF S` is a left inverse of `baseChangeGradedInv F hF S`. -/
 theorem baseChangeGradedHom_comp_inv :
     (baseChangeGradedHom F hF S).comp (baseChangeGradedInv F hF S) = GradedRingHom.id _ :=
-  GradedRingHom.ext fun x => (baseChangeEquiv F hF S).apply_symm_apply x
+  GradedRingHom.ext fun x ↦ (baseChangeEquiv F hF S).apply_symm_apply x
 
 /-- The change of coefficients along `algebraMap R S` is the inclusion `a ↦ 1 ⊗ a` into the base
 change followed by `baseChangeGradedHom`. -/
-theorem mapHom_comp_fromModuleGrading_eq :
+private theorem mapHom_comp_fromModuleGrading_eq :
     (mapHom F hF (algebraMap R S)).comp (fromModuleGrading F hF) =
       (baseChangeGradedHom F hF S).comp
         (DCAG.ProjBaseChange.includeRight (moduleGrading F hF) S) :=
-  GradedRingHom.ext fun x => by
+  GradedRingHom.ext fun x ↦ by
     obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x
     change Ideal.Quotient.mk _ (MvPolynomial.map (algebraMap R S) p) =
       baseChangeEquiv F hF S (1 ⊗ₜ[R] Ideal.Quotient.mk (equationIdeal F hF).toIdeal p)
@@ -425,8 +411,8 @@ theorem irrelevant_le_map_baseChangeGradedInv :
   irrelevant_le_map_of_comp_eq_id _ (baseChangeGradedHom F hF S)
     (baseChangeGradedInv_comp_hom F hF S)
 
-/-- `isPullback_mapMap` for the structure map of an `R`-algebra `S`. -/
-theorem isPullback_mapMap_algebraMap :
+/-- The plane curve $V(F)$ commutes with base change to an $R$-algebra $S$. -/
+private theorem isPullback_mapMap_algebraMap :
     IsPullback (mapMap F hF (algebraMap R S))
       (toSpec (MvPolynomial.map (algebraMap R S) F) (hF.map _))
       (toSpec F hF) (Spec.map (CommRingCat.ofHom (algebraMap R S))) := by
@@ -451,7 +437,7 @@ theorem isPullback_mapMap_algebraMap :
     have hring : (baseChangeGradedHom F hF S).gradedZeroRingHom.comp
         (algebraMap S ↥(DCAG.ProjBaseChange.grading (moduleGrading F hF) S 0)) =
         toGradingZero (MvPolynomial.map (algebraMap R S) F) (hF.map _) := by
-      refine RingHom.ext fun s => Subtype.ext ?_
+      refine RingHom.ext fun s ↦ Subtype.ext ?_
       have h := baseChangeEquiv_tmul F hF S s 1
       rw [map_one, map_one, mul_one] at h
       exact h
@@ -461,9 +447,9 @@ theorem isPullback_mapMap_algebraMap :
 
 end BaseChange
 
-/-- **The plane curve `V(F)` commutes with base change.** For a ring map `φ : R →+* S`, the
-square formed by `mapMap F hF φ : V(φ F) ⟶ V(F)`, the two structure morphisms and
-`Spec S ⟶ Spec R` is cartesian. -/
+/-- The base change of the plane curve $V(F)$ along $\varphi \colon R \to S$ is $V(\varphi(F))$:
+the square formed by $V(\varphi(F)) \to V(F)$, the two structure morphisms and
+$\operatorname{Spec} S \to \operatorname{Spec} R$ is cartesian. -/
 theorem isPullback_mapMap {S : Type u} [CommRing S] (F : MvPolynomial (Fin 3) R) {d : ℕ}
     (hF : F.IsHomogeneous d) (φ : R →+* S) :
     IsPullback (mapMap F hF φ) (toSpec (MvPolynomial.map φ F) (hF.map φ)) (toSpec F hF)

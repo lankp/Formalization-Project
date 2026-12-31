@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisComparisonStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -12,50 +13,25 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import Preliminaries.Categories.Spaces.Perfect.FactorComparisonCounit
 
 /-!
-# The comparison out of the intersection is invertible on the stalk at a point of the open part
+# The stalk of `j_{P!}(F|_P) ⟶ j_{V!}(F|_V)` at a point of `U`
 
-Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a
-scheme `S`, let `P = U ×_X V` and let `F` be a sheaf of `𝒪_X`-modules.  The fifth and last stalk
-degeneracy of the Mayer–Vietoris sequence is that the comparison
+Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square of algebraic spaces with intersection `P
+= U ×_X V`, and write `j_!` for the extension by zero along an étale morphism `j`.  A geometric
+point of `U` has the same lifts to `P` as to `V`, so the morphism from the extension by zero from
+`P` to that from `V` is an isomorphism on the stalk there.
 
-`j_{P!}(F|_P) ⟶ j_{V!}(F|_V)`
+## Main definitions
 
-is invertible on the stalk at a geometric point of `U`.  It is *not* a formal consequence of the
-compatibility of that comparison with the counits: with the counit from `U` invertible on stalks,
-exactness in the middle is equivalent to invertibility of this comparison, and a geometric point
-of `U` with two or more lifts along `j_V` admits maps compatible with the counits that are not
-invertible.  So the comparison has to be identified, and it is:
-
-* `CategoryTheory.Adjunction.factorLeftAdjointComparison_app` writes it as the canonical
-  isomorphism of left adjoints followed by `j_{V!}` applied to the counit of the extension by
-  zero along the second projection `P ⟶ V`, read through the composition comparison of
-  restrictions;
-* Equation 08GU turns the stalk of `j_{V!}` of a map into the direct sum of the stalks of that
-  map at the lifts of the point to `V`;
-* and each of those is invertible because a lift to `V` of a point of `U` lifts uniquely to `P`,
-  which is `AlgebraicGeometry.Space.unique_geometricPointLift_edsSnd_of_mem`.
+* `edsEtaleComparisonFactor`: the morphism on `V` whose extension by zero is the comparison.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_edsModuleStalk_edsShriekEtaleComparison_of_mem`: **the
-  comparison out of the intersection is invertible on the stalk at a geometric point of the open
-  subspace.**
-
-## Implementation notes
-
-The auxiliary adjunction fed to
-`CategoryTheory.Adjunction.factorLeftAdjointComparison_app` is the chosen one of
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZero` along the
-second projection;
-it is free in that lemma, so taking it canonical costs nothing and makes Tag 0798 applicable to
-it.  The data `adjV` and `adjP` of the square itself stay arbitrary: the isomorphism of left
-adjoints absorbs `adjP`, and `adjV` is moved to the canonical extension by zero by the naturality
-of `CategoryTheory.Adjunction.leftAdjointUniq`.
+* `isIso_edsModuleStalk_edsShriekEtaleComparison_of_mem`: the comparison is an isomorphism on the
+  stalk.
 
 ## References
 
-* [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
-* [Stacks Project, Tag 08GU](https://stacks.math.columbia.edu/tag/08GU)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03S5, 08GV
 -/
 
 @[expose] public noncomputable section
@@ -71,9 +47,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
-/-- The map on the étale algebraic space of the square whose extension by zero is the comparison
-out of the intersection: the composition comparison of restrictions, extended by zero along the
-second projection, followed by the counit of that extension by zero. -/
+/-- If `G` carries `g` to an isomorphism, then also its composite with an isomorphism. -/
+private theorem isIso_map_comp {C D : Type*} [Category* C] [Category* D] (G : C ⥤ D) {X Y Z : C}
+    (e : X ≅ Y) (g : Y ⟶ Z) (hg : IsIso (G.map g)) : IsIso (G.map (e.hom ≫ g)) := by
+  rw [G.map_comp]
+  infer_instance
+
+/-- The morphism on `V` from the extension by zero of `F|_P` along `P ⟶ V` to `F|_V`, whose
+extension by zero to `X` is the comparison. -/
 abbrev edsEtaleComparisonFactor (F : Modules.{u, u} B S hS W.1 W.2) :
     (etaleModuleLowerShriek B S hS (edsSnd B S hS hsq) (isEtale_edsSnd B S hS hsq)).obj
         ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
@@ -87,22 +68,21 @@ abbrev edsEtaleComparisonFactor (F : Modules.{u, u} B S hS W.1 W.2) :
       ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).obj F)
 
-/-- **At a lift to the étale algebraic space of a geometric point of the open subspace, the
-counit of the extension by zero along the second projection is invertible on stalks**: that lift
-lifts uniquely to the intersection. -/
+/-- At a lift to `V` of a geometric point of `U`, the counit of the extension by zero along `P ⟶ V`
+is an isomorphism on the stalk. -/
 theorem isIso_sheafFiber_edsSnd_counit_of_mem
     (F : Modules.{u, u} B S hS W.1 W.2) (x : GeometricPoint B S hS W.1)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))
     (t : GeometricPointLift B S hS (edsEtaleHom B S hS hsq).hom x) :
     IsIso ((liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber.map
-      ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsEtale B S hS hsq))).map
+      ((SheafOfModules.toSheaf (structureRingSheaf B S hS (edsEtale B S hS hsq))).map
         ((etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
           (isEtale_edsSnd B S hS hsq)).counit.app
           ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
             (isEtale_edsEtaleHom B S hS hsq)).obj F)))) := by
   have huniq : Unique (GeometricPointLift B S hS (edsSnd B S hS hsq).hom
       (liftGeometricPoint B S hS (edsEtaleHom B S hS hsq) t)) :=
-    unique_geometricPointLift_edsSnd_of_mem B S hS hsq
+    uniqueGeometricPointLiftEdsSnd B S hS hsq
       (liftGeometricPoint B S hS (edsEtaleHom B S hS hsq) t)
       (by rw [geometricPointMap_liftGeometricPoint]; exact hx)
   exact isIso_sheafFiber_toSheaf_etaleModuleCounit B S hS (edsSnd B S hS hsq)
@@ -112,76 +92,29 @@ theorem isIso_sheafFiber_edsSnd_counit_of_mem
     (EtaleShriekStalk.isIso_sheafFiber_counit_of_unique B S hS (edsSnd B S hS hsq)
       (isEtale_edsSnd B S hS hsq) (liftGeometricPoint B S hS (edsEtaleHom B S hS hsq) t) _)
 
-/-- **At a lift to the étale algebraic space of a geometric point of the open subspace, the map
-whose extension by zero is the comparison out of the intersection is invertible on stalks.** -/
+/-- At a lift to `V` of a geometric point of `U`, `edsEtaleComparisonFactor` is an isomorphism on
+the stalk. -/
 theorem isIso_sheafFiber_edsSnd_factor_of_mem
     (F : Modules.{u, u} B S hS W.1 W.2) (x : GeometricPoint B S hS W.1)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))
     (t : GeometricPointLift B S hS (edsEtaleHom B S hS hsq).hom x) :
     IsIso ((liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber.map
-      ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsEtale B S hS hsq))).map
+      ((SheafOfModules.toSheaf (structureRingSheaf B S hS (edsEtale B S hS hsq))).map
         ((etaleModuleLowerShriek B S hS (edsSnd B S hS hsq)
               (isEtale_edsSnd B S hS hsq)).map
             ((edsFactorIsoEtale B S hS hsq).inv.app F) ≫
           (etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
             (isEtale_edsSnd B S hS hsq)).counit.app
             ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
-              (isEtale_edsEtaleHom B S hS hsq)).obj F)))) := by
-  have h1 : IsIso ((liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber.map
-      ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsEtale B S hS hsq))).map
-        ((etaleModuleLowerShriek B S hS (edsSnd B S hS hsq)
-          (isEtale_edsSnd B S hS hsq)).map
-          ((edsFactorIsoEtale B S hS hsq).inv.app F)))) :=
-    Iso.isIso_hom
-      (((liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber
-        (A := AddCommGrpCat.{u})).mapIso
-        ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsEtale B S hS hsq))).mapIso
-          ((etaleModuleLowerShriek B S hS (edsSnd B S hS hsq)
-            (isEtale_edsSnd B S hS hsq)).mapIso
-            ((edsFactorIsoEtale B S hS hsq).app F).symm)))
-  have h2 := isIso_sheafFiber_edsSnd_counit_of_mem B S hS hsq F x hx t
-  have hsplit : (liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber.map
-        ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsEtale B S hS hsq))).map
-          ((etaleModuleLowerShriek B S hS (edsSnd B S hS hsq)
-                (isEtale_edsSnd B S hS hsq)).map
-              ((edsFactorIsoEtale B S hS hsq).inv.app F) ≫
-            (etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
-              (isEtale_edsSnd B S hS hsq)).counit.app
-              ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
-                (isEtale_edsEtaleHom B S hS hsq)).obj F))) =
-      (liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber.map
-          ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsEtale B S hS hsq))).map
-            ((etaleModuleLowerShriek B S hS (edsSnd B S hS hsq)
-              (isEtale_edsSnd B S hS hsq)).map
-              ((edsFactorIsoEtale B S hS hsq).inv.app F))) ≫
-        (liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber.map
-          ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsEtale B S hS hsq))).map
-            ((etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
-              (isEtale_edsSnd B S hS hsq)).counit.app
-              ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
-                (isEtale_edsEtaleHom B S hS hsq)).obj F))) :=
-    (congrArg ((liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber
-        (A := AddCommGrpCat.{u})).map
-      ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsEtale B S hS hsq))).map_comp _ _)).trans
-      (((liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber
-        (A := AddCommGrpCat.{u})).map_comp _ _)
-  rw [hsplit]
-  exact IsIso.comp_isIso
-    (f := (liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber.map
-      ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsEtale B S hS hsq))).map
-        ((etaleModuleLowerShriek B S hS (edsSnd B S hS hsq)
-          (isEtale_edsSnd B S hS hsq)).map
-          ((edsFactorIsoEtale B S hS hsq).inv.app F))))
-    (h := (liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber.map
-      ((SheafOfModules.toSheaf (etaleRingSheaf B S hS (edsEtale B S hS hsq))).map
-        ((etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
-          (isEtale_edsSnd B S hS hsq)).counit.app
-          ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
-            (isEtale_edsEtaleHom B S hS hsq)).obj F))))
+              (isEtale_edsEtaleHom B S hS hsq)).obj F)))) :=
+  isIso_map_comp (SheafOfModules.toSheaf (structureRingSheaf B S hS (edsEtale B S hS hsq)) ⋙
+      (liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber (A := AddCommGrpCat.{u}))
+    ((etaleModuleLowerShriek B S hS (edsSnd B S hS hsq) (isEtale_edsSnd B S hS hsq)).mapIso
+      ((edsFactorIsoEtale B S hS hsq).app F).symm) _
+    (isIso_sheafFiber_edsSnd_counit_of_mem B S hS hsq F x hx t)
 
-/-- **The extension by zero along the étale morphism of the square of the map of
-`AlgebraicGeometry.Space.edsEtaleComparisonFactor` is invertible on the stalk at a geometric
-point of the open subspace.** -/
+/-- The extension by zero of `edsEtaleComparisonFactor` is an isomorphism on the stalk at a
+geometric point of `U`. -/
 theorem isIso_edsModuleStalk_edsEtale_shriek_factor_of_mem
     (F : Modules.{u, u} B S hS W.1 W.2) (x : GeometricPoint B S hS W.1)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
@@ -193,7 +126,7 @@ theorem isIso_edsModuleStalk_edsEtale_shriek_factor_of_mem
   exact isIso_sheafFiber_toSheaf_etaleModuleShriek_map_of_lifts B S hS
     (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq) x
     (edsEtaleComparisonFactor B S hS hsq F)
-    fun t => isIso_sheafFiber_edsSnd_factor_of_mem B S hS hsq F x hx t
+    fun t ↦ isIso_sheafFiber_edsSnd_factor_of_mem B S hS hsq F x hx t
 
 section Comparison
 
@@ -207,101 +140,28 @@ variable
   (adjP : shriekP ⊣ etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
     (isEtale_edsInterHom B S hS hsq))
 
-/-- The same for an arbitrary extension by zero along the étale morphism of the square: the
-canonical isomorphism of left adjoints moves the statement from the chosen one. -/
+/-- The same for every left adjoint of the restriction to `V`. -/
 theorem isIso_edsModuleStalk_shriekV_factor_of_mem
     (adj : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq))
     (F : Modules.{u, u} B S hS W.1 W.2) (x : GeometricPoint B S hS W.1)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
     IsIso ((edsModuleStalk B S hS x).map
-      (shriekV.map (edsEtaleComparisonFactor B S hS hsq F))) := by
-  have hcan := isIso_edsModuleStalk_edsEtale_shriek_factor_of_mem B S hS hsq F x hx
-  have hwR : IsIso ((edsModuleStalk B S hS x).map
-      ((Adjunction.leftAdjointUniq adj
-        (etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
-          (isEtale_edsEtaleHom B S hS hsq))).hom.app
-        ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
-          (isEtale_edsEtaleHom B S hS hsq)).obj F))) :=
-    Iso.isIso_hom ((edsModuleStalk B S hS x).mapIso
-      ((Adjunction.leftAdjointUniq adj
-        (etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
-          (isEtale_edsEtaleHom B S hS hsq))).app
-        ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
-          (isEtale_edsEtaleHom B S hS hsq)).obj F)))
-  have hwL : IsIso ((edsModuleStalk B S hS x).map
-      ((Adjunction.leftAdjointUniq adj
-        (etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
-          (isEtale_edsEtaleHom B S hS hsq))).hom.app
-        ((etaleModuleLowerShriek B S hS (edsSnd B S hS hsq)
-          (isEtale_edsSnd B S hS hsq)).obj
-          ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
-            (isEtale_edsInterHom B S hS hsq)).obj F)))) :=
-    Iso.isIso_hom ((edsModuleStalk B S hS x).mapIso
-      ((Adjunction.leftAdjointUniq adj
-        (etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
-          (isEtale_edsEtaleHom B S hS hsq))).app
-        ((etaleModuleLowerShriek B S hS (edsSnd B S hS hsq)
-          (isEtale_edsSnd B S hS hsq)).obj
-          ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
-            (isEtale_edsInterHom B S hS hsq)).obj F))))
-  have hnat := (Adjunction.leftAdjointUniq adj
-    (etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
-      (isEtale_edsEtaleHom B S hS hsq))).hom.naturality
-    (edsEtaleComparisonFactor B S hS hsq F)
-  have hnat' := (Functor.map_comp (edsModuleStalk B S hS x) _ _).symm.trans
-    ((congrArg (edsModuleStalk B S hS x).map hnat).trans
-      (Functor.map_comp (edsModuleStalk B S hS x) _ _))
-  have hrhs : IsIso ((edsModuleStalk B S hS x).map
-        ((Adjunction.leftAdjointUniq adj
-          (etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
-            (isEtale_edsEtaleHom B S hS hsq))).hom.app
-          ((etaleModuleLowerShriek B S hS (edsSnd B S hS hsq)
-            (isEtale_edsSnd B S hS hsq)).obj
-            ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
-              (isEtale_edsInterHom B S hS hsq)).obj F))) ≫
-      (edsModuleStalk B S hS x).map
-        ((etaleModuleLowerShriek B S hS (edsEtaleHom B S hS hsq)
-          (isEtale_edsEtaleHom B S hS hsq)).map
-          (edsEtaleComparisonFactor B S hS hsq F))) :=
-    IsIso.comp_isIso
-      (f := (edsModuleStalk B S hS x).map
-        ((Adjunction.leftAdjointUniq adj
-          (etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
-            (isEtale_edsEtaleHom B S hS hsq))).hom.app
-          ((etaleModuleLowerShriek B S hS (edsSnd B S hS hsq)
-            (isEtale_edsSnd B S hS hsq)).obj
-            ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
-              (isEtale_edsInterHom B S hS hsq)).obj F))))
-      (h := (edsModuleStalk B S hS x).map
-        ((etaleModuleLowerShriek B S hS (edsEtaleHom B S hS hsq)
-          (isEtale_edsEtaleHom B S hS hsq)).map
-          (edsEtaleComparisonFactor B S hS hsq F)))
-  exact IsIso.of_isIso_fac_right hnat'
+      (shriekV.map (edsEtaleComparisonFactor B S hS hsq F))) :=
+  (NatIso.isIso_map_iff (Functor.isoWhiskerRight (Adjunction.leftAdjointUniq adj
+      (etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
+        (isEtale_edsEtaleHom B S hS hsq))) (edsModuleStalk B S hS x)) _).2
+    (isIso_edsModuleStalk_edsEtale_shriek_factor_of_mem B S hS hsq F x hx)
 
-/-- **The comparison out of the intersection of an elementary distinguished square is invertible
-on the stalk at a geometric point of the open subspace.** -/
+/-- The comparison `j_{P!}(F|_P) ⟶ j_{V!}(F|_V)` is an isomorphism on the stalk at a geometric point
+of `U`. -/
 theorem isIso_edsModuleStalk_edsShriekEtaleComparison_of_mem
     (F : Modules.{u, u} B S hS W.1 W.2) (x : GeometricPoint B S hS W.1)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
     IsIso ((edsModuleStalk B S hS x).map
       ((edsShriekEtaleComparison B S hS hsq adjV adjP).app F)) := by
-  have hfac := isIso_edsModuleStalk_shriekV_factor_of_mem B S hS hsq adjV F x hx
-  have hA : (edsShriekEtaleComparison B S hS hsq adjV adjP).app F =
-      (Adjunction.leftAdjointUniq adjP (Adjunction.factorComposed
-          (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
-            (isEtale_edsEtaleHom B S hS hsq))
-          (etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
-            (isEtale_edsSnd B S hS hsq))
-          (etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
-            (isEtale_edsInterHom B S hS hsq))
-          (edsFactorIsoEtale B S hS hsq) adjV
-          (etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
-            (isEtale_edsSnd B S hS hsq)))).hom.app
-        ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
-          (isEtale_edsInterHom B S hS hsq)).obj F) ≫
-      shriekV.map (edsEtaleComparisonFactor B S hS hsq F) :=
-    Adjunction.factorLeftAdjointComparison_app
+  refine (congrArg (fun φ ↦ IsIso ((edsModuleStalk B S hS x).map φ))
+    (Adjunction.factorLeftAdjointComparison_app
       (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq))
       (etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq) (isEtale_edsSnd B S hS hsq))
@@ -309,52 +169,9 @@ theorem isIso_edsModuleStalk_edsShriekEtaleComparison_of_mem
         (isEtale_edsInterHom B S hS hsq))
       (edsFactorIsoEtale B S hS hsq) adjP adjV
       (etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
-        (isEtale_edsSnd B S hS hsq)) F
-  have hu : IsIso ((edsModuleStalk B S hS x).map
-      ((Adjunction.leftAdjointUniq adjP (Adjunction.factorComposed
-          (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
-            (isEtale_edsEtaleHom B S hS hsq))
-          (etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
-            (isEtale_edsSnd B S hS hsq))
-          (etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
-            (isEtale_edsInterHom B S hS hsq))
-          (edsFactorIsoEtale B S hS hsq) adjV
-          (etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
-            (isEtale_edsSnd B S hS hsq)))).hom.app
-        ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
-          (isEtale_edsInterHom B S hS hsq)).obj F))) :=
-    Iso.isIso_hom ((edsModuleStalk B S hS x).mapIso
-      ((Adjunction.leftAdjointUniq adjP (Adjunction.factorComposed
-          (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
-            (isEtale_edsEtaleHom B S hS hsq))
-          (etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
-            (isEtale_edsSnd B S hS hsq))
-          (etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
-            (isEtale_edsInterHom B S hS hsq))
-          (edsFactorIsoEtale B S hS hsq) adjV
-          (etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
-            (isEtale_edsSnd B S hS hsq)))).app
-        ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
-          (isEtale_edsInterHom B S hS hsq)).obj F)))
-  have hsplit := (congrArg (edsModuleStalk B S hS x).map hA).trans
-    (Functor.map_comp (edsModuleStalk B S hS x) _ _)
-  rw [hsplit]
-  exact IsIso.comp_isIso
-    (f := (edsModuleStalk B S hS x).map
-      ((Adjunction.leftAdjointUniq adjP (Adjunction.factorComposed
-          (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
-            (isEtale_edsEtaleHom B S hS hsq))
-          (etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
-            (isEtale_edsSnd B S hS hsq))
-          (etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
-            (isEtale_edsInterHom B S hS hsq))
-          (edsFactorIsoEtale B S hS hsq) adjV
-          (etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
-            (isEtale_edsSnd B S hS hsq)))).hom.app
-        ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
-          (isEtale_edsInterHom B S hS hsq)).obj F)))
-    (h := (edsModuleStalk B S hS x).map
-      (shriekV.map (edsEtaleComparisonFactor B S hS hsq F)))
+        (isEtale_edsSnd B S hS hsq)) F)).mpr ?_
+  exact isIso_map_comp _ ((Adjunction.leftAdjointUniq adjP _).app _) _
+    (isIso_edsModuleStalk_shriekV_factor_of_mem B S hS hsq adjV F x hx)
 
 end Comparison
 

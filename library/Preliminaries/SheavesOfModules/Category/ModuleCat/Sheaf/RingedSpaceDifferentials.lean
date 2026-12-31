@@ -2,42 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedSpaceDifferentials.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Topology.Sheaves.Functors
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 public import Preliminaries.ModulesOnSites.Sheaf.DifferentialsRepresentable
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Homology.ShortComplex.Exact
 
 /-!
-# Differentials of ringed spaces
-
-Let `h : X ⟶ S` be a morphism of ringed spaces.
+# Differentials of a morphism of ringed spaces
 
 ## Main definitions
 
-* `DCAG.Sheaves.RingedSpaceDifferentials.sheafAdjunction`: the adjunction `f⁻¹ ⊣ f_*` for sheaves of
+* `DCAG.Sheaves.RingedSpaceDifferentials.sheafAdjunction`: the adjunction `f⁻¹ ⊣ f_*` of sheaves of
   commutative rings.
-* `DCAG.Sheaves.RingedSpaceDifferentials.structureSheafMap`: the map `𝒪_X ⟶ f_* 𝒪_{X'}` of a
-  morphism `f : X' ⟶ X`.
-* `DCAG.Sheaves.RingedSpaceDifferentials.inverseImageSheaf`: the sheaf `h⁻¹ 𝒪_S`.
-* `DCAG.Sheaves.RingedSpaceDifferentials.inverseImageStructureMap`: the map `h⁻¹ 𝒪_S ⟶ 𝒪_X`.
-* `DCAG.Sheaves.RingedSpaceDifferentials.SDerivation`: the `S`-derivations of `𝒪_X` with values in
-  an `𝒪_X`-module.
-* `DCAG.Sheaves.RingedSpaceDifferentials.moduleOfDifferentials`: the sheaf `Ω_{X/S}`.
-* `DCAG.Sheaves.RingedSpaceDifferentials.universalDerivation`: the derivation `𝒪_X ⟶ Ω_{X/S}`.
-* `DCAG.Sheaves.RingedSpaceDifferentials.modulePullbackComparison`: the map
-  `(f' ≫ f)^* M ⟶ f'^* (f^* M)`.
+* `DCAG.Sheaves.RingedSpaceDifferentials.structureSheafMap`: the morphism `𝒪_X ⟶ f_* 𝒪_{X'}` of a
+  morphism of ringed spaces.
+* `DCAG.Sheaves.RingedSpaceDifferentials.inverseImageSheaf`: the sheaf `h⁻¹ 𝒪_S` of commutative
+  rings on `X`.
+* `DCAG.Sheaves.RingedSpaceDifferentials.inverseImageStructureMap`: the morphism `h⁻¹ 𝒪_S ⟶ 𝒪_X` of
+  a morphism of ringed spaces.
+* `DCAG.Sheaves.RingedSpaceDifferentials.SDerivation`: the `S`-derivations of `𝒪_X` into a sheaf of
+  modules `F`, that is, the derivations relative to `h⁻¹ 𝒪_S`.
+* `DCAG.Sheaves.RingedSpaceDifferentials.moduleOfDifferentials`: the sheaf of differentials
+  `Ω_{X/S}`.
+* `DCAG.Sheaves.RingedSpaceDifferentials.universalDerivation`: the universal derivation `d : 𝒪_X ⟶
+  Ω_{X/S}`.
+* `DCAG.Sheaves.RingedSpaceDifferentials.modulePullbackComparison`: the morphism `(f' ≫ f)^* M ⟶
+  f'^* (f^* M)`.
+
+## Main results
+
+* `DCAG.Sheaves.RingedSpaceDifferentials.homEquiv_inverseImageStructureMap`: the morphisms `h⁻¹ 𝒪_S
+  ⟶ 𝒪_X` and `𝒪_S ⟶ h_* 𝒪_X` correspond under the adjunction.
+* `DCAG.Sheaves.RingedSpaceDifferentials.homEquiv_modulePullbackComparison`: the morphism
+  `modulePullbackComparison` corresponds under the adjunction to the composition of the units.
+* `DCAG.Sheaves.RingedSpaceDifferentials.modulePushforward_preservesZeroMorphisms`: the direct image
+  of modules preserves zero morphisms.
 
 ## References
 
 * [Stacks Project, Tag 08RT](https://stacks.math.columbia.edu/tag/08RT)
-* [Stacks Project, Tag 08RU](https://stacks.math.columbia.edu/tag/08RU)
-* [Stacks Project, Tag 0H79](https://stacks.math.columbia.edu/tag/0H79)
 -/
 
 @[expose] public section
@@ -50,30 +59,26 @@ namespace DCAG.Sheaves.RingedSpaceDifferentials
 
 variable {X'' X' X S'' S' S : RingedSpace.{u, u}}
 
-/-- The adjunction `f⁻¹ ⊣ f_*` between sheaves of commutative rings on the two spaces
-underlying a morphism of ringed spaces. -/
+/-- The adjunction `f⁻¹ ⊣ f_*` of sheaves of commutative rings. -/
 noncomputable abbrev sheafAdjunction (f : X' ⟶ X) :
     TopCat.Sheaf.pullback CommRingCat.{u} f.hom.base ⊣
       TopCat.Sheaf.pushforward CommRingCat.{u} f.hom.base :=
   TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} f.hom.base
 
-/-- The component `f^♯ : 𝒪_X ⟶ f_* 𝒪_{X'}` of a morphism of ringed spaces, read as a
-morphism of sheaves of commutative rings on `X`. -/
+/-- The morphism `𝒪_X ⟶ f_* 𝒪_{X'}` of a morphism of ringed spaces. -/
 noncomputable def structureSheafMap (f : X' ⟶ X) :
     X.sheaf ⟶ (TopCat.Sheaf.pushforward CommRingCat.{u} f.hom.base).obj X'.sheaf :=
   ⟨f.hom.c⟩
 
-/-- The inverse image `h⁻¹ 𝒪_S` of the structure sheaf of `S` along a morphism of ringed
-spaces `h : X ⟶ S`, a sheaf of commutative rings on `X`. -/
+/-- The sheaf `h⁻¹ 𝒪_S` of commutative rings on `X`. -/
 noncomputable abbrev inverseImageSheaf (h : X ⟶ S) : TopCat.Sheaf CommRingCat.{u} X.carrier :=
   (TopCat.Sheaf.pullback CommRingCat.{u} h.hom.base).obj S.sheaf
 
-/-- The structure map `h⁻¹ 𝒪_S ⟶ 𝒪_X` of a morphism of ringed spaces `h : X ⟶ S`: the
-morphism adjoint to `h^♯` under `h⁻¹ ⊣ h_*`. -/
+/-- The morphism `h⁻¹ 𝒪_S ⟶ 𝒪_X` of a morphism of ringed spaces. -/
 noncomputable def inverseImageStructureMap (h : X ⟶ S) : inverseImageSheaf h ⟶ X.sheaf :=
   ((sheafAdjunction h).homEquiv S.sheaf X.sheaf).symm (structureSheafMap h)
 
-/-- `h^♯` is recovered from `h⁻¹ 𝒪_S ⟶ 𝒪_X` by adjunction. -/
+/-- The morphisms `h⁻¹ 𝒪_S ⟶ 𝒪_X` and `𝒪_S ⟶ h_* 𝒪_X` correspond under the adjunction. -/
 theorem homEquiv_inverseImageStructureMap (h : X ⟶ S) :
     (sheafAdjunction h).homEquiv S.sheaf X.sheaf (inverseImageStructureMap h)
       = structureSheafMap h :=
@@ -128,9 +133,8 @@ theorem exists_inverseImageComparison (f : X' ⟶ X) (h : X ⟶ S) (h' : X' ⟶ 
     homEquiv_inverseImageStructureMap, Equiv.apply_symm_apply]
   exact hγ.symm
 
-/-- `Der_S(𝒪_X, F)`, the type of *`S`-derivations* of a morphism of ringed spaces
-`h : X ⟶ S` with values in a sheaf of `𝒪_X`-modules `F`: a derivation of `𝒪_X` relative to
-`h⁻¹ 𝒪_S`, that is, an `inverseImageStructureMap h`-derivation in the sense of Tag 01UN. -/
+/-- The `S`-derivations of `𝒪_X` into a sheaf of modules `F`, that is, the derivations relative to
+`h⁻¹ 𝒪_S`. -/
 @[stacks 08RT "S-derivations into an O_X-module: the set Der_S(O_X, F)",
   ega "IV 16.5.1",
   sga "3 VIIA 1.2.0" "more general"]
@@ -139,21 +143,19 @@ noncomputable abbrev SDerivation (h : X ⟶ S)
   Differentials.SheafDerivation (C := Opens X.carrier) (inverseImageSheaf h) X.sheaf
     (inverseImageStructureMap h) F
 
-/-- The sheaf of relative differentials `Ω_{X/S}` of a morphism of ringed spaces `h : X ⟶ S`:
-the sheaf of differentials of `𝒪_X` relative to `h⁻¹ 𝒪_S`. -/
+/-- The sheaf of differentials `Ω_{X/S}`. -/
 @[stacks 08RT "the sheaf of differentials Omega_{X/S} of X over S"]
 noncomputable def moduleOfDifferentials (h : X ⟶ S) :
     SheafOfModules.{u} (structureSheafRing X) :=
   Differentials.moduleOfDifferentials (inverseImageSheaf h) X.sheaf (inverseImageStructureMap h)
 
-/-- The universal relative derivation `d_{X/S} : 𝒪_X ⟶ Ω_{X/S}`. -/
-@[stacks 08RT "the universal S-derivation d_{X/S} with which Omega_{X/S} is endowed"]
+/-- The universal derivation `d : 𝒪_X ⟶ Ω_{X/S}`. -/
+@[stacks 08RT "the universal derivation"]
 noncomputable def universalDerivation (h : X ⟶ S) :
     SDerivation h (moduleOfDifferentials h) :=
   Differentials.universalDerivation (inverseImageSheaf h) X.sheaf (inverseImageStructureMap h)
 
-/-- `RingedSpaceModuleAdjunction.homEquiv` is the hom-set bijection of the adjunction
-`f^* ⊣ f_*`. -/
+/-- The bijection `RingedSpaceModuleAdjunction.homEquiv` is that of the adjunction `f^* ⊣ f_*`. -/
 theorem homEquiv_eq (f : X' ⟶ X) (F : SheafOfModules.{u} (structureSheafRing X'))
     (G : SheafOfModules.{u} (structureSheafRing X)) :
     RingedSpaceModuleAdjunction.homEquiv f F G
@@ -294,9 +296,7 @@ end DifferentialMap
 
 section Functoriality
 
-/-- The canonical map `(f' ≫ f)^* M ⟶ f'^* (f^* M)`: the morphism adjoint to the composite
-of the two units of `f^* ⊣ f_*` and `f'^* ⊣ f'_*`, using that
-`(f' ≫ f)_* = f_* ∘ f'_*`. -/
+/-- The morphism `(f' ≫ f)^* M ⟶ f'^* (f^* M)`. -/
 noncomputable def modulePullbackComparison (f : X' ⟶ X) (f' : X'' ⟶ X')
     (M : SheafOfModules.{u} (structureSheafRing X)) :
     (RingedSpaceModuleAdjunction.modulePullback (f' ≫ f)).obj M ⟶
@@ -310,7 +310,8 @@ noncomputable def modulePullbackComparison (f : X' ⟶ X) (f' : X'' ⟶ X')
         ((RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction f').unit.app
           ((RingedSpaceModuleAdjunction.modulePullback f).obj M)))
 
-/-- The adjoint description of `modulePullbackComparison`. -/
+/-- The morphism `modulePullbackComparison` corresponds under the adjunction to the composition of
+the units. -/
 theorem homEquiv_modulePullbackComparison (f : X' ⟶ X) (f' : X'' ⟶ X')
     (M : SheafOfModules.{u} (structureSheafRing X)) :
     (RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction (f' ≫ f)).homEquiv M
@@ -320,9 +321,8 @@ theorem homEquiv_modulePullbackComparison (f : X' ⟶ X) (f' : X'' ⟶ X')
       = (RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction f).unit.app M ≫
         (RingedSpaceModuleAdjunction.modulePushforward f).map
           ((RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction f').unit.app
-            ((RingedSpaceModuleAdjunction.modulePullback f).obj M)) := by
-  rw [modulePullbackComparison, homEquiv_eq, Equiv.apply_symm_apply]
-  rfl
+            ((RingedSpaceModuleAdjunction.modulePullback f).obj M)) :=
+  (RingedSpaceModuleAdjunction.homEquiv (f' ≫ f) _ M).apply_symm_apply _
 
 end Functoriality
 
@@ -567,8 +567,7 @@ theorem toRelativeDifferentials_val_app_d (f : X ⟶ Y) (g : Y ⟶ S)
   rw [toRelativeDifferentials_eq]
   exact differentialMap_isDifferentialMap (𝟙 X) (f ≫ g) f g (by simp) U.unop a
 
-/-- Pushforward of sheaves of modules along a morphism of ringed spaces preserves zero
-morphisms. -/
+/-- The direct image of modules preserves zero morphisms. -/
 instance modulePushforward_preservesZeroMorphisms (f : X ⟶ Y) :
     (RingedSpaceModuleAdjunction.modulePushforward f).PreservesZeroMorphisms where
   map_zero A B := by

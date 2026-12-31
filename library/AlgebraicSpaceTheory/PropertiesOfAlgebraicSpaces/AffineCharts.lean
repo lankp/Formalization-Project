@@ -5,12 +5,36 @@ Authors: Pat Lank
 -/
 module
 
+import SchemeTheory.Divisors.ReflexiveStalk.Basic
+import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+import SchemeTheory.Divisors.NormInvertible.Recognition
+import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
+import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+import SchemeTheory.Descent.AffineFlatChartCandidate
+import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
+import Preliminaries.CohomologyOnSites.Cech.ComplexOverTheTerminalSlice
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSiteLimits
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentChartSchemeNonAffine
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.RelationFibers
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Monomorphisms
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageQuasicoherent
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageUniformBound
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperRepresentableDirectImageCoherence
 import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ResidualSpaceClosedPoint
 import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ResidualSpaceFactorization
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOpenRestriction
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteDirectImageChartFiniteness
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
 import SchemeTheory.CohomologyOfSchemes.Coherent.AffineDiagonal
 
 /-!
@@ -64,6 +88,13 @@ def IsQcqsScheme (U : BigFppfOver B S hS) : Prop :=
   CompactSpace ((BigFppfOver.toScheme B S hS).obj U) ∧
     QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj U)
 
+/-- An object of the site is a quasi-compact quasi-separated scheme if and only if its underlying
+scheme is quasi-compact and quasi-separated. -/
+theorem isQcqsScheme_iff {U : BigFppfOver B S hS} :
+    IsQcqsScheme U ↔ CompactSpace ((BigFppfOver.toScheme B S hS).obj U) ∧
+      QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj U) :=
+  Iff.rfl
+
 /-- An affine scheme of the site is quasi-compact and quasi-separated. -/
 theorem isQcqsScheme_of_isAffine {U : BigFppfOver B S hS}
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U)) : IsQcqsScheme U :=
@@ -107,7 +138,7 @@ theorem exists_affine_etale_surjective_square {Y X : AlgebraicSpaces B S hS} (f 
   have hWqc : IsQuasiCompactSpace B S hS (pullback f p).1 :=
     AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS Y.2 hYqc _
       (isQuasiCompact_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq.flip)
-        (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal
+        (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS
           X.2 hXqs hUqc
           p.hom))
   obtain ⟨V, t, hV, ht, htsurj⟩ := exists_affine_etale_chart (pullback f p) hWqc

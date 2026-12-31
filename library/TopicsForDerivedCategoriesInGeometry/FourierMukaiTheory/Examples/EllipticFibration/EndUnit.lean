@@ -5,6 +5,17 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Basic
@@ -65,6 +76,11 @@ def endUnitSection (f : SheafOfModules.unit R ⟶ SheafOfModules.unit R) :
   ⟨fun X ↦ (f.val.app X).hom (1 : R.obj.obj X),
     fun {_ _} φ ↦ ((SheafOfModules.unit R).unitHomEquiv f).property φ⟩
 
+/-- The value of `endUnitSection f` over `X` is the value of `f` at `1`. -/
+theorem endUnitSection_val (f : SheafOfModules.unit R ⟶ SheafOfModules.unit R) (X) :
+    (endUnitSection R f).val X = (f.val.app X).hom (1 : R.obj.obj X) :=
+  rfl
+
 /-- An endomorphism of the ring `A` as a module over itself is multiplication by its value at
 `1`. -/
 theorem moduleCatEnd_apply {A : Type w} [Ring A] (φ : ModuleCat.of A A ⟶ ModuleCat.of A A)
@@ -124,8 +140,6 @@ end Unit
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS)
 

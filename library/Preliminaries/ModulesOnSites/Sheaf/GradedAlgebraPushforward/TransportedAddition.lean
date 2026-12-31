@@ -2,21 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPushforward/TransportedAddition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
+public import Mathlib.CategoryTheory.Subterminal
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedDegreeColimits
 public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardFullyFaithful.PullbackModuleFunctor
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
 public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
 
 /-!
-# Pushforward of a graded algebra: transported addition
-
-The addition morphism `M ⨯ M ⟶ M` of a sheaf of modules, its transport along a functor
-preserving the product `M ⨯ M`, and the comparison of the transported additions for the direct
-image of sheaves of modules along a morphism of ringed topoi.
+# The addition of a sheaf of modules along a functor
 -/
 
 @[expose] public section
@@ -29,18 +31,19 @@ namespace DCAG.Sheaves.GradedAlgebraPushforward
 
 universe u u' v v' w w' x x'
 
-/-- Two sheaves of sets on a site have a binary product. -/
+/-- Two sheaves of sets on a site have a product. -/
 instance hasBinaryProductSheafType {C : Type u} [Category.{v, u} C]
     {J : GrothendieckTopology C} (M N : Sheaf J (Type w)) : HasLimit (pair M N) :=
   inferInstance
 
-/-- The addition morphism `M ⨯ M ⟶ M` of a sheaf of modules, the sum of the two projections. -/
+/-- The addition `M × M ⟶ M` of a sheaf of modules. -/
 noncomputable def modulePlusHom
     {C : Type u} [Category.{v, u} C] {J : GrothendieckTopology C}
     {O : Sheaf J RingCat.{w}} (M : SheafOfModules.{x} O) :
     M ⨯ M ⟶ M :=
   (Limits.prod.fst : M ⨯ M ⟶ M) + Limits.prod.snd
 
+/-- The underlying sheaf of sets of a sheaf of abelian groups preserves finite limits. -/
 lemma underlyingAdditiveSheafPreservesFiniteLimits
     {C : Type u} [Category.{v, u} C] {J : GrothendieckTopology C} :
     PreservesFiniteLimits (sheafCompose J (forget AddCommGrpCat.{u})) := by
@@ -55,8 +58,7 @@ lemma underlyingAdditiveSheafPreservesFiniteLimits
 
 attribute [local instance] underlyingAdditiveSheafPreservesFiniteLimits
 
-/-- The product comparison maps of two naturally isomorphic functors are intertwined by the
-natural isomorphism. -/
+/-- A natural isomorphism `F ≅ G` respects the morphisms `F(X × Y) ⟶ F(X) × F(Y)`. -/
 lemma naturalIso_prodComparison_coherence
     {C : Type u} [Category.{v, u} C] {D : Type u'} [Category.{v', u'} D]
     (F G : C ⥤ D) (α : F ≅ G) (X Y : C)
@@ -77,8 +79,7 @@ lemma naturalIso_prodComparison_coherence
       _ = α.hom.app (X ⨯ Y) ≫ G.map prod.snd := α.hom.naturality _
       _ = (α.hom.app (X ⨯ Y) ≫ prodComparison G X Y) ≫ prod.snd := by simp
 
-/-- The addition of a sheaf of modules `M` transported along a functor `F` preserving the product
-`M ⨯ M`: the morphism `F M ⨯ F M ⟶ F M` obtained from `F` applied to the addition of `M`. -/
+/-- The addition `F(M) × F(M) ≅ F(M × M) ⟶ F(M)`, for a functor `F` that preserves the product. -/
 noncomputable def transportedModuleAddition
     {C : Type u} [Category.{v, u} C] {D : Type u'} [Category.{v', u'} D]
     {J : GrothendieckTopology C} {O : Sheaf J RingCat.{w}}
@@ -87,7 +88,7 @@ noncomputable def transportedModuleAddition
     [IsIso (prodComparison F M M)] : F.obj M ⨯ F.obj M ⟶ F.obj M :=
   inv (prodComparison F M M) ≫ F.map (modulePlusHom M)
 
-/-- A natural isomorphism of functors intertwines the transported additions. -/
+/-- A natural isomorphism `F ≅ G` respects the additions of `F(M)` and `G(M)`. -/
 lemma naturalIso_transportedModuleAddition
     {C : Type u} [Category.{v, u} C] {D : Type u'} [Category.{v', u'} D]
     {J : GrothendieckTopology C} {O : Sheaf J RingCat.{w}}
@@ -100,7 +101,7 @@ lemma naturalIso_transportedModuleAddition
   have hc := naturalIso_prodComparison_coherence F G α M M
   have hci : inv (prodComparison F M M) ≫ α.hom.app (M ⨯ M) =
       prod.map (α.hom.app M) (α.hom.app M) ≫ inv (prodComparison G M M) := by
-    have hh := congrArg (fun q => inv (prodComparison F M M) ≫ q ≫
+    have hh := congrArg (fun q ↦ inv (prodComparison F M M) ≫ q ≫
       inv (prodComparison G M M)) hc
     simpa [Category.assoc] using hh.symm
   change (inv (prodComparison F M M) ≫ F.map (modulePlusHom M)) ≫ α.hom.app M =
@@ -123,8 +124,7 @@ lemma naturalIso_transportedModuleAddition
       rw [hci]
       exact Category.assoc _ _ _
 
-/-- An additive functor between sheaves of modules carries the addition of `M` to the addition of
-its image, up to the product comparison. -/
+/-- An additive functor `F` takes the addition of `M` to that of `F(M)`. -/
 lemma map_modulePlusHom
     {C : Type u} [Category.{v, u} C] {D : Type u'} [Category.{v', u'} D]
     {J : GrothendieckTopology C} {K : GrothendieckTopology D}
@@ -134,8 +134,8 @@ lemma map_modulePlusHom
     prodComparison F M M ≫ modulePlusHom (F.obj M) = F.map (modulePlusHom M) := by
   simp [modulePlusHom, Functor.map_add]
 
-/-- The comparison between the underlying sheaf of a direct image of modules and the direct image
-of the underlying sheaf intertwines the two additions. -/
+/-- The direct image of the sheaf of sets of `M` is that of the direct image of `M`, with its
+addition. -/
 lemma pushforwardModulesUnderlyingIso_addition
     {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

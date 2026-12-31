@@ -2,91 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeTwistRigidity/Cover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.Basic
 
 /-!
-# Degreewise generation for a nested pair of affine opens
+# Restriction of homogeneous sections between affine opens
 
-For a quasi-coherent graded `𝒪_S`-algebra `A` in the sheaf-theoretic form of Situation 01NN and
-a nested pair of affine opens `U ⊆ V` of `S`, the restriction `Γ(V, A_k) → Γ(U, A_k)` is **not**
-surjective. This file proves the two statements that replace surjectivity: every homogeneous
-section over `U` becomes a restriction from `V` after multiplication by a power of any function
-of `V` whose basic open sits inside `U`, and those functions generate the unit ideal of
-`Γ(S, U)`, so at least one of them is nonvanishing at any prescribed point.
-
-Together these are the generating hypothesis of
-`library/SchemeTheory/ConstructionsOfSchemes/RelativeTwistRigidity/Criterion.lean`; the assembly is
-in the
-sibling `Basic.lean`.
+Let `A` be a quasi-coherent graded `𝒪_S`-algebra and `U ⊆ V` affine opens of `S`. Every homogeneous
+section over `U` becomes the restriction of a section over `V` after multiplication by a power of
+any `f ∈ Γ(S, V)` with `D(f) ⊆ U`, and these `f` generate the unit ideal of `Γ(S, U)`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeTwistRigidity.innerBasicSections`: the sections over `V`
-  whose basic open sits inside `U`, restricted to `U`.
+* `innerBasicSections`: the restrictions to `U` of the functions `f` on `V` with `D(f) ⊆ U`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeTwistRigidity.span_innerBasicSections`: those sections span
-  `Γ(S, U)`, because the basic opens of `V` contained in `U` cover `U`.
-* `DCAG.AlgebraicGeometry.RelativeTwistRigidity.exists_basicOpen_strHom_notMem`: hence at every
-  point of `Proj Γ(U, A)` one of them is nonvanishing, as a degree-`0` element of the graded ring
-  of sections.
-* `DCAG.AlgebraicGeometry.RelativeTwistRigidity.exists_pow_smul_eq_resPiece`: **degreewise
-  surjectivity for the nested pair**, after multiplying by a power of such a function.
-* `DCAG.AlgebraicGeometry.RelativeTwistRigidity.exists_pow_mul_eq_res`: the same, read in the
-  graded ring of sections.
-
-## The route
-
-**Where the covering argument happens, and why it is on the base.** The failure of surjectivity
-is a statement about the base `S`, not about `Proj`: `Γ(V, 𝒪) → Γ(U, 𝒪)` already fails to be
-surjective for `U` a basic open of an affine `V`. So the cover used here is a cover of the *open*
-`U` by basic opens of `V`, and nothing covers `Proj Γ(U, A)` — the Proj-level statement that
-consumes this is checked pointwise instead. Taking `s` to be the set of **all** sections of `V`
-whose basic open lies inside `U` makes the cover canonical, so no choice of a finite cover and no
-quasi-compactness argument is needed; `AlgebraicGeometry.IsAffineOpen.exists_basicOpen_le` for
-the affine `V` supplies a member of `s` around each point of `U`, and
-`AlgebraicGeometry.IsAffineOpen.self_le_iSup_basicOpen_iff` for the affine `U` turns the covering
-into the span condition.
-
-The nonvanishing statement is then a one-line contradiction: if every one of those sections had
-its degree-`0` section inside the relevant homogeneous prime `x`, the comap of `x` along the
-structure map would be a prime ideal of `Γ(S, U)` containing the unit ideal.
-
-**Degreewise surjectivity needs quasi-coherence twice, on two different affines.** For
-`D = S.basicOpen f` with `f : Γ(S, V)` and `D ≤ U`, surjectivity *onto `D`* comes from
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.exists_resPiece_eq` on the
-affine `V`: it gives `a : Γ(V, A_k)` and `m` with `f^m · y|_D = a|_D`. That is an equation over
-`D`, not over `U`, and the gap is closed by the *annihilation* half,
-`exists_pow_smul_eq_zero` on the affine `U`: the difference `f^m · y - a|_U` restricts to zero on
-`D = S.basicOpen (f|_U)`, so a further power of `f|_U` kills it. Both halves are therefore used,
-and `U`'s affineness is needed for the second one alone.
-
-## Implementation notes
-
-The restriction `Γ(V, A_k) → Γ(D, A_k)` is invoked with `hf.trans h` as its inclusion witness
-rather than with `S.basicOpen_le f`. The two are proofs of the same proposition, hence equal, but
-`rw` matches syntactically and the composite `A.resPiece hf k ∘ A.resPiece h k` normalises to the
-one spelled with `hf.trans h`; passing the other witness leaves a rewrite that does not fire.
-`presheaf_map_map` and `resPiece_comp` are the two functoriality statements this needs, both
-proved by `← Functor.map_comp_apply` followed by `rfl`, since the hom sets of a poset are
-subsingletons.
+* `span_innerBasicSections`: the functions `f` on `V` with `D(f) ⊆ U` generate the unit ideal of
+  `Γ(S, U)`.
+* `exists_basicOpen_strHom_notMem`: for every point of `Proj Γ(U, A)` there is a function `f` on `V`
+  with `D(f) ⊆ U` whose image does not vanish at the point.
+* `exists_pow_smul_eq_resPiece`: if `D(f) ⊆ U`, every homogeneous section over `U`, times a power of
+  `f`, is the restriction of a section over `V` of the same degree.
+* `exists_pow_mul_eq_res`: if `D(f) ⊆ U`, every homogeneous element of the ring of sections over
+  `U`, times the image of a power of `f`, is the restriction of an element over `V` of the same
+  degree.
 
 ## References
 
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 01NO](https://stacks.math.columbia.edu/tag/01NO)
 * [Stacks Project, Tag 01I9](https://stacks.math.columbia.edu/tag/01I9)
-
-## Not done here
-
-Nothing is said about a non-affine `U` or `V`, and nothing about `Proj`: the four results are
-statements about sections over opens of `S` and about one prime of one graded ring. No tag is
-claimed; this supplies an input.
 -/
 
 @[expose] public section
@@ -100,23 +49,24 @@ universe u
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) {U V : S.Opens}
 
-/-- The sections over `V` whose basic open sits inside `U`, restricted to `U`. -/
-public def innerBasicSections (h : U ≤ V) : Set Γ(S, U) :=
+/-- The restrictions to `U` of the functions `f` on `V` with `D(f) ⊆ U`. -/
+def innerBasicSections (h : U ≤ V) : Set Γ(S, U) :=
   S.presheaf.map (homOfLE h).op '' {f : Γ(S, V) | S.basicOpen f ≤ U}
 
-/-- **The basic opens of `V` contained in `U` cover `U`.** -/
-public theorem span_innerBasicSections (h : U ≤ V) (hU : IsAffineOpen U)
+/-- The functions `f` on `V` with `D(f) ⊆ U` generate the unit ideal of `Γ(S, U)`. -/
+theorem span_innerBasicSections (h : U ≤ V) (hU : IsAffineOpen U)
     (hV : IsAffineOpen V) : Ideal.span (innerBasicSections (S := S) h) = ⊤ := by
-  refine hU.self_le_iSup_basicOpen_iff.mp fun ξ hξ => ?_
+  refine hU.self_le_iSup_basicOpen_iff.mp fun ξ hξ ↦ ?_
   obtain ⟨f, hfU, hξf⟩ := hV.exists_basicOpen_le (V := U) ⟨ξ, hξ⟩ (h hξ)
   have hmem : S.presheaf.map (homOfLE h).op f ∈ innerBasicSections (S := S) h := ⟨f, hfU, rfl⟩
-  refine le_iSup (fun t : (innerBasicSections (S := S) h) => S.basicOpen (t : Γ(S, U)))
+  refine le_iSup (fun t : (innerBasicSections (S := S) h) ↦ S.basicOpen (t : Γ(S, U)))
     ⟨_, hmem⟩ ?_
   rw [Scheme.basicOpen_res]
   exact ⟨hξ, hξf⟩
 
-/-- **At every point of `Proj Γ(U, A)` some basic open of `V` inside `U` is nonvanishing.** -/
-public theorem exists_basicOpen_strHom_notMem (h : U ≤ V) (hU : IsAffineOpen U)
+/-- For every point of `Proj Γ(U, A)` there is a function `f` on `V` with `D(f) ⊆ U` whose image
+does not vanish at the point. -/
+theorem exists_basicOpen_strHom_notMem (h : U ≤ V) (hU : IsAffineOpen U)
     (hV : IsAffineOpen V) (x : ProjectiveSpectrum (A.grading U)) :
     ∃ f : Γ(S, V), S.basicOpen f ≤ U ∧
       A.strHom U (S.presheaf.map (homOfLE h).op f) ∉ x.asHomogeneousIdeal := by
@@ -134,29 +84,22 @@ public theorem exists_basicOpen_strHom_notMem (h : U ≤ V) (hU : IsAffineOpen U
     exact h2
   exact x.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr h1)
 
-/-- Restriction of functions is functorial, in the `≤`-indexed spelling. -/
-public theorem presheaf_map_map {U V W : S.Opens} (hUV : U ≤ V) (hVW : V ≤ W) (r : Γ(S, W)) :
+/-- The restriction from `W` to `V` followed by the restriction from `V` to `U` is the restriction
+from `W` to `U`. -/
+theorem presheaf_map_map {U V W : S.Opens} (hUV : U ≤ V) (hVW : V ≤ W) (r : Γ(S, W)) :
     S.presheaf.map (homOfLE hUV).op (S.presheaf.map (homOfLE hVW).op r) =
-      S.presheaf.map (homOfLE (hUV.trans hVW)).op r := by
-  rw [← Functor.map_comp_apply]
-  rfl
+      S.presheaf.map (homOfLE (hUV.trans hVW)).op r :=
+  (Functor.map_comp_apply S.presheaf (homOfLE hVW).op (homOfLE hUV).op r).symm
 
-/-- Restriction of homogeneous sections is functorial. -/
-public theorem resPiece_comp {U V W : S.Opens} (hUV : U ≤ V) (hVW : V ≤ W) (n : ℕ)
-    (y : A.sectionPieces W n) :
-    A.resPiece hUV n (A.resPiece hVW n y) = A.resPiece (hUV.trans hVW) n y := by
-  rw [A.resPiece_apply, A.resPiece_apply, A.resPiece_apply, ← Functor.map_comp_apply]
-  rfl
-
-/-- Restriction as a graded ring homomorphism is restriction as a ring homomorphism. -/
-public theorem res_apply {U V : S.Opens} (h : U ≤ V) (x : A.sectionRing V) :
+/-- The homomorphism `res` is `resRingHom` on elements. -/
+theorem res_apply {U V : S.Opens} (h : U ≤ V) (x : A.sectionRing V) :
     A.res h x = A.resRingHom h x := rfl
 
-/-! ### Degreewise surjectivity for a nested affine pair -/
+/-! ### Extension of homogeneous sections -/
 
-/-- **Degreewise surjectivity after multiplying by a power of a function cutting out a basic
-open inside the smaller member of a nested affine pair.** -/
-public theorem exists_pow_smul_eq_resPiece (h : U ≤ V) (hU : IsAffineOpen U)
+/-- If `D(f) ⊆ U`, every homogeneous section over `U`, times a power of `f`, is the restriction of a
+section over `V` of the same degree. -/
+theorem exists_pow_smul_eq_resPiece (h : U ≤ V) (hU : IsAffineOpen U)
     (hV : IsAffineOpen V) (f : Γ(S, V)) (hf : S.basicOpen f ≤ U) (k : ℕ)
     (y : A.sectionPieces U k) :
     ∃ (N : ℕ) (b : A.sectionPieces V k),
@@ -168,7 +111,7 @@ public theorem exists_pow_smul_eq_resPiece (h : U ≤ V) (hU : IsAffineOpen U)
     (hf.trans h) k (A.resPiece hf k y)
   have hd : A.resPiece hf k
       (S.presheaf.map (homOfLE h).op f ^ m • y - A.resPiece h k a) = 0 := by
-    rw [map_sub, A.resPiece_smul, resPiece_comp A, map_pow, presheaf_map_map, ← map_pow, hm,
+    rw [map_sub, A.resPiece_smul, A.resPiece_comp, map_pow, presheaf_map_map, ← map_pow, hm,
       sub_self]
   obtain ⟨l, hl⟩ := A.exists_pow_smul_eq_zero (U := U) (V := S.basicOpen f) hU
     (S.presheaf.map (homOfLE h).op f) hD hf k _ hd
@@ -180,8 +123,9 @@ public theorem exists_pow_smul_eq_resPiece (h : U ≤ V) (hU : IsAffineOpen U)
   refine ⟨l + m, f ^ l • a, ?_⟩
   rw [A.resPiece_smul, map_pow, ← h1, smul_smul, ← pow_add]
 
-/-- **The ring-level form of degreewise surjectivity.** -/
-public theorem exists_pow_mul_eq_res (h : U ≤ V) (hU : IsAffineOpen U) (hV : IsAffineOpen V)
+/-- If `D(f) ⊆ U`, every homogeneous element of the ring of sections over `U`, times the image of a
+power of `f`, is the restriction of an element over `V` of the same degree. -/
+theorem exists_pow_mul_eq_res (h : U ≤ V) (hU : IsAffineOpen U) (hV : IsAffineOpen V)
     (f : Γ(S, V)) (hf : S.basicOpen f ≤ U) (k : ℕ) (a : A.grading U k) :
     ∃ (N : ℕ) (c : A.grading V k),
       (a : A.sectionRing U) * A.strHom U (S.presheaf.map (homOfLE h).op f ^ N) =

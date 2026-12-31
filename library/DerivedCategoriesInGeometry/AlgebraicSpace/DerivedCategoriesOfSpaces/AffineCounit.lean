@@ -5,13 +5,16 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.ThetaMultiplicativity
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.Flat
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCounit
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Functors
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperFlatSingleDegreeRankLocus
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedTorIndependentBaseChange
-public import Preliminaries.DerivedCategories.DerivedCategory.AdjunctionCounitTruncations
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreNatTransDevissage
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherence.EtaleLocal
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Bounded
 import TriangulatedCategories.EquivalenceOn
 
@@ -47,9 +50,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y' Y : AlgebraicSpaces B S hS} (g : Y' ⟶ Y)
 
@@ -64,9 +64,8 @@ theorem isIso_pullPushAdj_counit_app_singleFunctor (hfl : IsFlat B S hS g.hom)
   have h₀ := Equivalence.isIso_counit_app_shift (pullPushAdj g)
     (Y := (DerivedCategory.singleFunctor _ 0).obj M)
     (isIso_smallEtaleDerivedModuleAdjunction_counit_app_single g hfl haff M hM h) (-n)
-  exact DCAG.DerivedCategory.AdjunctionUnitTruncations.isIso_counit_app_of_iso_of_isIso
-    (pullPushAdj g)
-    (((DerivedCategory.singleFunctors _).shiftIso (-n) n 0 (by lia)).app M).symm h₀
+  exact (NatTrans.isIso_app_iff_of_iso (pullPushAdj g).counit
+    (((DerivedCategory.singleFunctors _).shiftIso (-n) n 0 (by lia)).app M)).1 h₀
 
 /-- For a flat morphism `g`, the functor `Lg^*` carries a morphism of `D(𝒪_Y)` inducing an
 isomorphism on `H^q` to one inducing an isomorphism on `H^q`. -/
@@ -96,7 +95,7 @@ theorem isIso_homologyFunctor_map_pull_map_of_isFlat (hfl : IsFlat B S hS g.hom)
 /-- Let `g : Y' ⟶ Y` be a flat affine morphism of algebraic spaces such that `g^*g_*M ⟶ M` is an
 isomorphism for every quasi-coherent `𝒪_{Y'}`-module `M`.  Then the counit `Lg^*Rg_*E ⟶ E` is an
 isomorphism for every `E ∈ D_qc(Y')`, bounded or not.  The passage from modules to complexes is
-AxiomMath's `DCAG.DerivedCategory.AdjunctionUnitTruncations.isIso_counit_app_of_homologyIn`. -/
+AxiomMath's `DerivedCategory.isIso_app_of_derivedCategoryB`. -/
 theorem isIso_pullPushAdj_counit_app_of_forall_isQuasicoherentOnSite
     (hfl : IsFlat B S hS g.hom) (haff : IsAffineHom B S hS g.hom)
     (hM : ∀ M : Space.Modules.{u, u} B S hS Y'.1 Y'.2, M.IsQuasicoherentOnSite →
@@ -106,16 +105,21 @@ theorem isIso_pullPushAdj_counit_app_of_forall_isQuasicoherentOnSite
       (C := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y')) (qcoh Y') :=
     ⟨fun e h ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso e h⟩
   have : (pull g).IsTriangulated := isTriangulated_smallEtaleDerivedModulePullback B S hS g
-  have h0 (Z : D B S hS Y')
-      (hZ : DCAG.DerivedCategory.AdjunctionUnitTruncations.HomologyIn (qcoh Y') Z) : Dqc Y' Z :=
-    fun i ↦ (hZ i).elim id fun h ↦ (qcoh Y').prop_of_isZero h
-  exact DCAG.DerivedCategory.AdjunctionUnitTruncations.isIso_counit_app_of_homologyIn
-    (pullPushAdj g) (qcoh Y')
-    (fun M h n ↦ isIso_pullPushAdj_counit_app_singleFunctor g hfl haff M h (hM M h) n)
-    (fun φ q hφ ↦ isIso_homologyFunctor_map_pull_map_of_isFlat g hfl φ q hφ)
-    (fun Z n hZ ↦ Perfectness.isGE_push g Z n hZ)
-    (fun Z hZ c hc ↦ Perfectness.isLE_push_of_isAffineHom g haff (h0 Z hZ) c hc)
-    E fun i ↦ Or.inl (hE i)
+  have : ObjectProperty.ContainsZero
+      (C := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y')) (qcoh Y') :=
+    inferInstanceAs (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
+      (ringedToposStructureRingSheaf B S hS Y')).ContainsZero
+  refine DerivedCategory.isIso_app_of_derivedCategoryB
+    (A := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y')) (qcoh Y')
+    (pullPushAdj g).counit
+    (fun Z hZ c hc ↦ ?_) (fun Z hZ c hc ↦ ?_) (fun _ _ _ h ↦ h) (fun _ _ _ h ↦ h)
+    (fun M n h ↦ isIso_pullPushAdj_counit_app_singleFunctor g hfl haff M h (hM M h) n) E hE
+  · have h := Perfectness.isLE_push_of_isAffineHom g haff hZ c hc
+    rw [DerivedCategory.isLE_iff] at h ⊢
+    exact fun i hi ↦ isZero_homology_pull_of_isFlat g hfl _ i (h i hi)
+  · have h := Perfectness.isGE_push g Z c hc
+    rw [DerivedCategory.isGE_iff] at h ⊢
+    exact fun i hi ↦ isZero_homology_pull_of_isFlat g hfl _ i (h i hi)
 
 /-- Let `g : Y' ⟶ Y` be a flat, quasi-compact and quasi-separated morphism of algebraic spaces and
 `h : U' ⟶ U` its base change along `s : U ⟶ Y`, such that `s' : U' ⟶ Y'` is flat and surjective.  If

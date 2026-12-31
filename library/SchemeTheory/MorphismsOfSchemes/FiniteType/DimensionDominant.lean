@@ -2,10 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FiniteType/DimensionDominant.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Mathlib.Algebra.GroupWithZero.Submonoid.CancelMulZero
+public import Mathlib.RingTheory.Localization.AtPrime.Extension
+public import Preliminaries.CommutativeAlgebra.Ideal.Over.HeightOne
+public import Preliminaries.CommutativeAlgebra.IntegralClosure.AlmostIntegral
+public import Preliminaries.CommutativeAlgebra.KrullAkizuki.DominatingDimOne
+public import Std.Tactic.BVDecide.Normalize.Prop
 public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.SetTheory.Cardinal.ENat
 public import Preliminaries.Tags.StacksAttribute
@@ -18,59 +25,25 @@ public import SchemeTheory.Varieties.Defs.Dimension.Trdeg
 public import SchemeTheory.Varieties.Defs.Fibre
 
 /-!
-# Dimension of a dominant morphism of integral schemes locally of finite type
+# Dimension of integral schemes and dominant morphisms
 
-Let `f : X ⟶ Y` be a dominant morphism of integral schemes, locally of finite type, with `Y`
-locally Noetherian. Then
-
-* `dim X ≤ dim Y + trdeg_{R(Y)} R(X)`, and
-* equality holds as soon as `f` is a closed map — in particular when `f` is proper.
+Let `f : X ⟶ Y` be a dominant morphism locally of finite type of integral schemes with `Y` locally
+Noetherian. Then `dim X ≤ dim Y + trdeg_{R(Y)} R(X)`, with equality if `f` is closed.
 
 ## Main results
 
-* `AlgebraicGeometry.topologicalKrullDim_le_add_trdeg` — the inequality.
-* `AlgebraicGeometry.topologicalKrullDim_eq_add_trdeg_of_isClosedMap` — the equality for a
-  closed morphism.
-
-Two facts about the fibre over the generic point are proved along the way and are of independent
-use:
-
-* `AlgebraicGeometry.Scheme.Hom.isGenericPoint_asFiber_genericPoint` — the fibre through the
-  generic point of an irreducible source has a generic point, namely the image of that point.
-* `AlgebraicGeometry.ringKrullDim_stalk_fiber_eq_residueFieldTrdeg` — at a closed point of that
-  fibre the local ring has dimension `trdeg_{κ(f η)} κ(η)`.
-
-## Implementation notes
-
-The inequality is not reproved from the dimension formula: it is the general bound
-`AlgebraicGeometry.topologicalKrullDim_le_add_iSup_residueFieldTrdeg` (Stacks 0BAG), whose
-supremum over the generic points of the irreducible components of `X` collapses to a single term
-because `X` is irreducible, together with the identification of that term with the
-transcendence degree of the function-field extension.
-
-The equality needs the lower bound `dim Y + r ≤ dim X`, where `r` is that transcendence degree.
-It is obtained at one point `x₀` of `X`: a closed point of the fibre over the generic point of
-`Y`, which exists because that fibre is a Jacobson space. Such a point has
-
-* coheight at least `r`, because the local ring of the fibre at it is a quotient of the local
-  ring of `X` (the fibre inclusion is a preimmersion, hence surjective on stalks) and has
-  dimension exactly `r` by the dimension formula for a scheme over a field (Stacks 0A21); and
-* height at least `dim Y`, because `f` is closed, so specializations lift along it and any chain
-  in `Y` lifts to a chain of specializations of `x₀`
-  (`Topology.topologicalKrullDim_le_height_closureSingleton_of_specializingMap`).
-
-Since height plus coheight at any point is at most the dimension, the two bounds add up. The
-transcendence degree is cardinal-valued and the dimensions live in `WithBot ℕ∞`, so the
-comparison goes through `Cardinal.toENat`; the function-field extension is
-`AlgebraicGeometry.functionFieldMap`, and the residue-field transcendence degree at the generic
-point is `AlgebraicGeometry.residueFieldTranscendenceDegree`.
+* `AlgebraicGeometry.topologicalKrullDim_le_add_trdeg`: the inequality.
+* `AlgebraicGeometry.topologicalKrullDim_eq_add_trdeg_of_isClosedMap`: the equality for closed
+  morphisms.
+* `AlgebraicGeometry.Scheme.Hom.isGenericPoint_asFiber_genericPoint`: the generic point of an
+  irreducible scheme is a generic point of the fibre through it.
+* `AlgebraicGeometry.ringKrullDim_stalk_fiber_eq_residueFieldTrdeg`: the dimension of the local
+  rings of this fibre at closed points.
 
 ## References
 
 * [Stacks Project, Tag 02JX](https://stacks.math.columbia.edu/tag/02JX)
-* [Stacks Project, Tag 0BAG](https://stacks.math.columbia.edu/tag/0BAG)
 * [Stacks Project, Tag 0A21](https://stacks.math.columbia.edu/tag/0A21)
-* [Stacks Project, Tag 0066](https://stacks.math.columbia.edu/tag/0066)
 -/
 
 @[expose] public section
@@ -85,9 +58,8 @@ namespace AlgebraicGeometry
 
 variable {X Y : Scheme.{u}}
 
-/-- The image of the generic point of an irreducible scheme is a generic point of the
-scheme-theoretic fibre through it: the fibre inclusion is an embedding, and the generic point of
-`X` specializes to the image of every point of the fibre. -/
+/-- The generic point of an irreducible scheme `X` is a generic point of the fibre of `f : X ⟶ Y`
+through it. -/
 @[sga "7 VIII 5.2" "more general"]
 theorem Scheme.Hom.isGenericPoint_asFiber_genericPoint (f : X ⟶ Y) [IrreducibleSpace X] :
     IsGenericPoint (f.asFiber (genericPoint X))
@@ -97,8 +69,7 @@ theorem Scheme.Hom.isGenericPoint_asFiber_genericPoint (f : X ⟶ Y) [Irreducibl
   rw [f.fiberι_asFiber]
   exact genericPoint_specializes _
 
-/-- The scheme-theoretic fibre through the generic point of an irreducible scheme is
-irreducible. -/
+/-- The fibre of a morphism through the generic point of an irreducible source is irreducible. -/
 theorem Scheme.Hom.irreducibleSpace_fiber_genericPoint (f : X ⟶ Y) [IrreducibleSpace X] :
     IrreducibleSpace (f.fiber (f (genericPoint X))) := by
   have hirr : IsIrreducible (Set.univ : Set (f.fiber (f (genericPoint X)))) := by
@@ -107,13 +78,8 @@ theorem Scheme.Hom.irreducibleSpace_fiber_genericPoint (f : X ⟶ Y) [Irreducibl
   exact { toPreirreducibleSpace := ⟨hirr.2⟩
           toNonempty := ⟨f.asFiber (genericPoint X)⟩ }
 
-/-- At a closed point of the fibre through the generic point `η` of `X`, the local ring of the
-fibre has dimension `trdeg_{κ(f η)} κ(η)`.
-
-The fibre is irreducible with generic point the image of `η`, so its dimension is that
-transcendence degree by the dimension formula for a scheme over a field (Stacks 0A21); being
-irreducible and locally of finite type over a field, it has that same dimension at every point,
-and at a closed point the local dimension is the dimension of the local ring. -/
+/-- Let `f` be locally of finite type with irreducible source and generic point `η`. The local ring
+of the fibre through `η` at a closed point has dimension `trdeg_{κ(f η)} κ(η)`. -/
 @[ega "II 7.4.1" "(a) ⇔ (b), special case",
   ega "IV 13.3.4" "special case",
   ega "IV 5.5.8" "special case"]
@@ -135,8 +101,8 @@ theorem ringKrullDim_stalk_fiber_eq_residueFieldTrdeg (f : X ⟶ Y) [Irreducible
     f.trdeg_residueField_fiber (genericPoint X)]
   rfl
 
-/-- The transcendence degree of the function-field extension of a dominant morphism of integral
-schemes is the transcendence degree of the residue-field extension at the generic point. -/
+/-- For a dominant morphism of integral schemes, the transcendence degree of the function fields is
+that of the residue fields at the generic points. -/
 private theorem toENat_trdeg_functionField_eq_residueFieldTrdeg (f : X ⟶ Y)
     [IsIntegral X] [IsIntegral Y] [IsDominant f] :
     letI := (functionFieldMap f).toAlgebra
@@ -149,8 +115,8 @@ private theorem toENat_trdeg_functionField_eq_residueFieldTrdeg (f : X ⟶ Y)
     (genericResidueEquivOfDominant f) (genericResidueEquiv X) fun a =>
       (DFunLike.congr_fun (residueFieldMap_comp_genericResidueEquivOfDominant f) a).symm)
 
-/-- On an irreducible scheme the supremum defining the quantity `E` of Stacks 0BAE has a single
-term, the one at the generic point. -/
+/-- On an irreducible scheme, the supremum over the generic points of the transcendence degrees of
+the residue fields is the one at the generic point. -/
 private theorem iSup_residueFieldTrdeg_genericPoints (f : X ⟶ Y) [IrreducibleSpace X] :
     (⨆ ξ : genericPoints X, residueFieldTranscendenceDegree f ξ.1) =
       residueFieldTranscendenceDegree f (genericPoint X) := by
@@ -161,9 +127,8 @@ private theorem iSup_residueFieldTrdeg_genericPoints (f : X ⟶ Y) [IrreducibleS
   obtain rfl : ξ = genericPoint X := by simpa [hsingle] using hξ
   exact le_rfl
 
-/-- **Stacks Project, Tag 02JX.** For a dominant morphism of integral schemes locally of finite
-type over a locally Noetherian base, the dimension of the source is at most the dimension of the
-target plus the transcendence degree of the extension of function fields. -/
+/-- **Stacks 02JX, the inequality.** Let `f : X ⟶ Y` be a dominant morphism locally of finite type
+of integral schemes with `Y` locally Noetherian. Then `dim X ≤ dim Y + trdeg_{R(Y)} R(X)`. -/
 @[stacks 02JX "dimension inequality"]
 theorem topologicalKrullDim_le_add_trdeg (f : X ⟶ Y) [IsLocallyNoetherian Y]
     [IsIntegral X] [IsIntegral Y] [IsDominant f] [LocallyOfFiniteType f] :
@@ -175,8 +140,8 @@ theorem topologicalKrullDim_le_add_trdeg (f : X ⟶ Y) [IsLocallyNoetherian Y]
     ← iSup_residueFieldTrdeg_genericPoints f]
   exact topologicalKrullDim_le_add_iSup_residueFieldTrdeg f
 
-/-- The coheight of a point of a scheme is the coheight of the closure of that point in the
-poset of irreducible closed subsets. -/
+/-- The coheight of a point of a scheme is the coheight of its closure among the irreducible closed
+subsets. -/
 private theorem coheight_closureSingleton (x : X) :
     Order.coheight (IrreducibleCloseds.closureSingleton x) = Order.coheight x := by
   have h : IrreducibleCloseds.closureSingleton x = irreducibleSetEquivPoints.symm x :=
@@ -185,12 +150,18 @@ private theorem coheight_closureSingleton (x : X) :
   rw [h]
   exact Order.coheight_orderIso irreducibleSetEquivPoints.symm x
 
-/-- The lower bound behind the equality of Stacks 02JX: for a closed dominant morphism of
-integral schemes locally of finite type, the dimension of the target plus the residue-field
-transcendence degree at the generic point is at most the dimension of the source.
+/-- The height and the coheight of an irreducible closed subset add up to at most the dimension. -/
+private theorem height_add_coheight_le_topologicalKrullDim {T : Type*} [TopologicalSpace T]
+    (Q : IrreducibleCloseds T) :
+    (Order.height Q : WithBot ℕ∞) + (Order.coheight Q : WithBot ℕ∞) ≤ topologicalKrullDim T := by
+  have : Nonempty (IrreducibleCloseds T) := ⟨Q⟩
+  change _ ≤ Order.krullDim (IrreducibleCloseds T)
+  rw [Order.krullDim_eq_iSup_height_add_coheight_of_nonempty]
+  exact WithBot.coe_mono
+    (le_iSup (fun Z : IrreducibleCloseds T => Order.height Z + Order.coheight Z) Q)
 
-Both terms are realised at a single point `x₀` of `X`, a closed point of the fibre over the
-generic point of `Y`: the first as a lower bound for its height, the second for its coheight. -/
+/-- Let `f : X ⟶ Y` be a closed dominant morphism locally of finite type of integral schemes and `η`
+the generic point of `X`. Then `dim Y + trdeg_{κ(f η)} κ(η) ≤ dim X`. -/
 @[ega "IV 5.6.8" "partial, special case", sga "3 VIB 1.5" "partial"]
 private theorem add_residueFieldTrdeg_le_topologicalKrullDim (f : X ⟶ Y)
     [IsIntegral X] [IsIntegral Y] [IsDominant f] [LocallyOfFiniteType f] (hf : IsClosedMap f) :
@@ -223,18 +194,10 @@ private theorem add_residueFieldTrdeg_le_topologicalKrullDim (f : X ⟶ Y)
     Topology.topologicalKrullDim_le_height_closureSingleton_of_specializingMap
       (fun z : X => f z) f.continuous hf.specializingMap
       (Set.top_eq_univ (α := Y) ▸ genericPoint_spec Y) hx₀
-  have hsum : (Order.height Q : WithBot ℕ∞) + (Order.coheight Q : WithBot ℕ∞) ≤
-      topologicalKrullDim X := by
-    have _ : Nonempty (IrreducibleCloseds X) := ⟨Q⟩
-    change _ ≤ Order.krullDim (IrreducibleCloseds X)
-    rw [Order.krullDim_eq_iSup_height_add_coheight_of_nonempty]
-    exact WithBot.coe_mono
-      (le_iSup (fun Z : IrreducibleCloseds X => Order.height Z + Order.coheight Z) Q)
-  exact (add_le_add hheight hco).trans hsum
+  exact (add_le_add hheight hco).trans (height_add_coheight_le_topologicalKrullDim Q)
 
-/-- **Stacks Project, Tag 02JX.** For a *closed* dominant morphism of integral schemes locally of
-finite type over a locally Noetherian base — in particular for a proper one — the bound on the
-dimension of the source is an equality. -/
+/-- **Stacks 02JX, the equality.** Let `f : X ⟶ Y` be a closed dominant morphism locally of finite
+type of integral schemes with `Y` locally Noetherian. Then `dim X = dim Y + trdeg_{R(Y)} R(X)`. -/
 @[stacks 02JX "equality for closed morphisms"]
 theorem topologicalKrullDim_eq_add_trdeg_of_isClosedMap (f : X ⟶ Y) [IsLocallyNoetherian Y]
     [IsIntegral X] [IsIntegral Y] [IsDominant f] [LocallyOfFiniteType f] (hf : IsClosedMap f) :

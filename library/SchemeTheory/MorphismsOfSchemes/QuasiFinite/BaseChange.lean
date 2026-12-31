@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/QuasiFinite/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -18,46 +19,14 @@ public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.ResidueField
 public import SchemeTheory.Schemes.BaseChange.Points
 
 /-!
-# Base change of quasi-finiteness
+# Base change of the quasi-finite locus
 
-For a morphism locally of finite type, a point closed in its fibre stays closed in its fibre
-after any base change. Closedness in the fibre is finiteness of the residue field extension, and
-finiteness is preserved by the pushout of fields computing the residue field of a point of the
-fibre product.
-
-The same holds for quasi-finiteness: the quasi-finite locus of a morphism locally of finite type
-pulls back to the quasi-finite locus of any base change. Consequently locally quasi-finite and
-quasi-finite morphisms are stable under arbitrary base change.
-
-## Main results
-
-* `AlgebraicGeometry.quasiFiniteLocus_eq_preimage_of_isPullback` identifies the quasi-finite
-  locus of a base change with the inverse image of the original quasi-finite locus.
-* The base-change instances for `AlgebraicGeometry.LocallyOfFiniteType`,
-  `AlgebraicGeometry.LocallyQuasiFinite` and `AlgebraicGeometry.QuasiCompact` jointly give
-  stability of locally quasi-finite and of quasi-finite morphisms under base change.
-
-## Implementation notes
-
-A base change is expressed by a cartesian square, independently of a chosen fibre product.
-Points of scheme-theoretic fibres are represented by `Scheme.Hom.asFiber`. The residue field at a
-point of the fibre product is identified with the residue field of the corresponding prime of the
-tensor product of residue fields, via `Scheme.Pullback.Triplet`.
-
-The quasi-finite locus is `AlgebraicGeometry.quasiFiniteLocus`, so the first assertion is an
-equality of opens of the source of the base change; the inverse image there is the set-theoretic
-realization of the fibre product of the quasi-finite locus with the new base. Its proof reduces
-to a square of affines, where the comparison becomes
-`Algebra.quasiFiniteAt_baseChange_iff` for the pushout of rings computed by
-`AlgebraicGeometry.isPushout_appTop_of_isPullback`. As in `AlgebraicGeometry.quasiFiniteAt`,
-local quasi-finiteness is represented by the pair `LocallyOfFiniteType` and
-`LocallyQuasiFinite`, and quasi-finiteness adds `QuasiCompact`; their Mathlib base-change
-instances therefore already state the remaining assertions.
+* `AlgebraicGeometry.quasiFiniteLocus_eq_preimage_of_isPullback`: the quasi-finite locus of a base
+  change is the preimage of the quasi-finite locus.
 
 ## References
 
 * [Stacks Project, Tag 01TM](https://stacks.math.columbia.edu/tag/01TM)
-* [Stacks Project, Tag 053M](https://stacks.math.columbia.edu/tag/053M)
 -/
 
 @[expose] public section
@@ -74,8 +43,8 @@ open Limits
 
 /-! ### Base change of the quasi-finite locus -/
 
-/-- On a compatible pair of affine opens, quasi-finiteness at a point of a morphism locally of
-finite type is quasi-finiteness of the induced ring map at the corresponding prime. -/
+/-- A morphism locally of finite type is quasi-finite at a point if and only if its ring map on
+affine open neighbourhoods is at the corresponding prime. -/
 private lemma quasiFiniteAt_iff_appLE_quasiFiniteAt {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (U : S.Opens) (hU : IsAffineOpen U) (V : X.Opens)
     (hV : IsAffineOpen V) (x : X) (hxV : x ∈ V) (hVU : V ≤ f ⁻¹ᵁ U) :
@@ -87,8 +56,8 @@ private lemma quasiFiniteAt_iff_appLE_quasiFiniteAt {X S : Scheme.{u}} (f : X �
       ⟨V, by simpa [Scheme.affineOpens] using hV⟩, hxV, hVU,
       f.finiteType_appLE hU hV hVU, hq⟩
 
-/-- Restricting a morphism locally of finite type to a compatible pair of opens does not change
-where it is quasi-finite. -/
+/-- A restriction of `f` to opens of source and target is quasi-finite at a point if and only if `f`
+is. -/
 private lemma quasiFiniteAt_resLE_iff {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
     (U : S.Opens) (V : X.Opens) (hVU : V ≤ f ⁻¹ᵁ U) (x : V.toScheme) :
     quasiFiniteAt (f.resLE U V hVU) x ↔ quasiFiniteAt f (V.ι x) := by
@@ -97,14 +66,13 @@ private lemma quasiFiniteAt_resLE_iff {X S : Scheme.{u}} (f : X ⟶ S) [LocallyO
       Scheme.Hom.quasiFiniteAt_comp_iff_of_isOpenImmersion]
   simpa [quasiFiniteAt, finiteTypeAt_of_locallyOfFiniteType] using hbase
 
-/-- The restriction of a morphism to the top opens is its global sections map. -/
+/-- The map of `f` on sections over the whole schemes is its map on global sections. -/
 private lemma appLE_top_top {X Y : Scheme.{u}} (f : X ⟶ Y) :
-    f.appLE ⊤ ⊤ (by simp) = f.appTop := by
-  simp [Scheme.Hom.appLE, Scheme.Hom.appTop]
-  rfl
+    f.appLE ⊤ ⊤ (by simp) = f.appTop :=
+  f.appLE_eq_app
 
-/-- Quasi-finiteness of an algebra of finite type at a prime is unchanged by the pushout of the
-base along any ring map, read at the prime lying under the given one. -/
+/-- For an algebra of finite type, being quasi-finite at a prime of a base change is being
+quasi-finite at the prime below. -/
 private lemma quasiFiniteAt_iff_of_isPushout {R A B C : Type*} [CommRing R] [CommRing A]
     [CommRing B] [CommRing C] [Algebra R A] [Algebra R B] [Algebra R C] [Algebra A C]
     [Algebra B C] [IsScalarTower R A C] [IsScalarTower R B C] [Algebra.IsPushout R B A C]
@@ -128,56 +96,44 @@ private lemma quasiFiniteAt_iff_of_isPushout {R A B C : Type*} [CommRing R] [Com
       (inferInstance : Algebra.QuasiFiniteAt B (qT.comap e.symm.toRingEquiv.toRingHom))
   exact (Algebra.quasiFiniteAt_baseChange_iff B qA qT hqT).symm.trans hEq.symm
 
-/-- The affine case of the comparison: in a cartesian square of affine schemes, the base change
-of a morphism locally of finite type is quasi-finite at a point exactly when the original
-morphism is quasi-finite at its image. -/
-@[sga "3 V 7.4" "special case"]
+/-- The statement of `quasiFiniteAt_isPullback_iff` for affine schemes. -/
 private lemma quasiFiniteAt_isPullback_of_isAffine {P X Y Z : Scheme.{u}} {fst : P ⟶ X}
     {snd : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z} [IsAffine X] [IsAffine Y] [IsAffine Z]
     (h : IsPullback fst snd f g) [LocallyOfFiniteType f] (p : P) :
     quasiFiniteAt f (fst p) ↔ quasiFiniteAt snd p := by
-  have : LocallyOfFiniteType snd :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback h ‹LocallyOfFiniteType f›
+  have : LocallyOfFiniteType snd := MorphismProperty.of_isPullback h ‹_›
   have : IsAffine P := IsAffine.of_isPullback h
-  have hX : IsAffineOpen (⊤ : X.Opens) := isAffineOpen_top X
-  have hY : IsAffineOpen (⊤ : Y.Opens) := isAffineOpen_top Y
-  have hZ : IsAffineOpen (⊤ : Z.Opens) := isAffineOpen_top Z
-  have hP : IsAffineOpen (⊤ : P.Opens) := isAffineOpen_top P
+  have hX := isAffineOpen_top X
+  have hpush := isPushout_appTop_of_isPullback h
   let R := (Γ(Z, ⊤)).1
   let A := (Γ(X, ⊤)).1
   let B := (Γ(Y, ⊤)).1
   let C := (Γ(P, ⊤)).1
   let qA : Ideal A := (hX.primeIdealOf ⟨fst p, by simp⟩).asIdeal
-  let qC : Ideal C := (hP.primeIdealOf ⟨p, by simp⟩).asIdeal
-  algebraize [f.appTop.hom, g.appTop.hom, fst.appTop.hom, snd.appTop.hom]
-  let : Algebra R C := (fst.appTop.hom.comp f.appTop.hom).toAlgebra
-  let : IsScalarTower R A C := .of_algebraMap_eq (fun _ => rfl)
-  let : IsScalarTower R B C := .of_algebraMap_eq (by
-    intro r
-    have hcat : f.appTop ≫ fst.appTop = g.appTop ≫ snd.appTop := by
-      simpa only [Scheme.Hom.comp_appTop] using congrArg Scheme.Hom.appTop h.w
-    have hw := congrArg (fun k : Γ(Z, ⊤) ⟶ Γ(P, ⊤) => (CommRingCat.Hom.hom k) r) hcat
-    simpa [CommRingCat.hom_comp, RingHom.comp_apply, RingHom.algebraMap_toAlgebra] using hw)
-  let : Algebra.IsPushout R B A C := by
-    apply CommRingCat.isPushout_iff_isPushout.mp
-    simpa [R, A, B, C, RingHom.algebraMap_toAlgebra, CommRingCat.ofHom_hom] using
-      (isPushout_appTop_of_isPullback h).flip
+  let qC : Ideal C := ((isAffineOpen_top P).primeIdealOf ⟨p, by simp⟩).asIdeal
+  algebraize [f.appTop.hom, g.appTop.hom, fst.appTop.hom, snd.appTop.hom,
+    fst.appTop.hom.comp f.appTop.hom]
+  let : IsScalarTower R B C := .of_algebraMap_eq
+    (RingHom.congr_fun (congrArg CommRingCat.Hom.hom hpush.w))
+  let : Algebra.IsPushout R B A C := CommRingCat.isPushout_iff_isPushout.mp <| by
+    simpa [R, A, B, C, RingHom.algebraMap_toAlgebra, CommRingCat.ofHom_hom] using hpush.flip
   let : Algebra.FiniteType R A := by
-    have hft := f.finiteType_appLE hZ hX (by simp)
-    rwa [appLE_top_top f] at hft
+    have := f.finiteType_appLE (isAffineOpen_top Z) hX (by simp)
+    rwa [appLE_top_top f] at this
   have hcomap : qA = qC.comap (algebraMap A C) := by
-    have hpoint := IsAffineOpen.comap_primeIdealOf_appLE ⊤ hX ⊤ hP
+    have hpoint := IsAffineOpen.comap_primeIdealOf_appLE ⊤ hX ⊤ (isAffineOpen_top P)
       (f := fst) (x := p) (by simp) (by simp)
-    have hideal := congrArg (fun z : PrimeSpectrum A => z.asIdeal) hpoint
-    simpa [qA, qC, appLE_top_top, RingHom.algebraMap_toAlgebra] using hideal.symm
+    simpa [qA, qC, appLE_top_top, RingHom.algebraMap_toAlgebra] using
+      (congrArg PrimeSpectrum.asIdeal hpoint).symm
   have hring := quasiFiniteAt_iff_of_isPushout (R := R) (A := A) (B := B) (C := C) qA qC hcomap
-  have hf := quasiFiniteAt_iff_appLE_quasiFiniteAt f ⊤ hZ ⊤ hX (fst p) (by simp) (by simp)
-  have hsnd := quasiFiniteAt_iff_appLE_quasiFiniteAt snd ⊤ hY ⊤ hP p (by simp) (by simp)
+  have hf := quasiFiniteAt_iff_appLE_quasiFiniteAt f ⊤ (isAffineOpen_top _) ⊤ hX (fst p)
+    (by simp) (by simp)
+  have hsnd := quasiFiniteAt_iff_appLE_quasiFiniteAt snd ⊤ (isAffineOpen_top _) ⊤
+    (isAffineOpen_top _) p (by simp) (by simp)
   exact (hf.trans (by simpa [Scheme.Hom.appLE, Scheme.Hom.appTop] using hring)).trans hsnd.symm
 
-/-- The pointwise comparison: in a cartesian square, the base change of a morphism locally of
-finite type is quasi-finite at a point exactly when the original morphism is quasi-finite at its
-image. -/
+/-- A base change of a morphism `f` locally of finite type is quasi-finite at a point if and only if
+`f` is quasi-finite at its image. -/
 @[sga "3 V 7.4"]
 private lemma quasiFiniteAt_isPullback_iff {X S S' X' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S}
     {f' : X' ⟶ S'} {g' : X' ⟶ X} [LocallyOfFiniteType f] (sq : IsPullback g' f' f g) (x' : X') :
@@ -212,9 +168,8 @@ private lemma quasiFiniteAt_isPullback_iff {X S S' X' : Scheme.{u}} {f : X ⟶ S
   rw [hpointV] at hloc
   exact hright.symm.trans (hloc.symm.trans hleft)
 
-/-- **Stacks Project, Tag 01TM.** In a cartesian square, the quasi-finite locus of the
-base-changed morphism is the inverse image of the quasi-finite locus of the original
-morphism. -/
+/-- **Stacks 01TM (1).** The quasi-finite locus of a base change of a morphism locally of finite
+type is the preimage of its quasi-finite locus. -/
 @[stacks 01TM "part (1)"]
 public theorem quasiFiniteLocus_eq_preimage_of_isPullback {X S S' X' : Scheme.{u}} {f : X ⟶ S}
     {g : S' ⟶ S} {f' : X' ⟶ S'} {g' : X' ⟶ X} [LocallyOfFiniteType f]

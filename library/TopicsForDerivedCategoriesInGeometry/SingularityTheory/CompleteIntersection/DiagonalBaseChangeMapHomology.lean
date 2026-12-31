@@ -82,12 +82,13 @@ lemma homologyMap_diagonalBaseChangeBarComplexMap_zero :
         extendScalarsDiagonalModuleHom P := by
   have nat := extendScalarsCompMap_naturality (extensionTensorMap P) (extensionTensorMap P')
     (Algebra.TensorProduct.map g.toAlgHom g.toAlgHom).toRingHom (extensionTensorMap_comp_map g)
-    (diagonalBarObjMap g.toAlgHom 1) (diagonalBarObjMap g.toAlgHom 0)
+    ((diagonalBarResolutionMap g.toAlgHom).f 0) (diagonalModuleMap g.toAlgHom)
     ((diagonalBarResolution k P.Ring).π.f 0) ((diagonalBarResolution k P'.Ring).π.f 0)
     (by
       rw [diagonalBarResolution_π, diagonalBarResolution_π, barResolutionAugmentation_f_zero,
-        barResolutionAugmentation_f_zero]
+        barResolutionAugmentation_f_zero, diagonalBarResolutionMap_f, ← diagonalBarObjMap_zero]
       exact diagonalBarObjMap_comp_map_barD g.toAlgHom 0)
+  rw [← diagonalBaseChangeBarComplexMap_f] at nat
   rw [← cancel_epi (HomologicalComplex.homologyπ _ 0),
     HomologicalComplex.homologyπ_naturality_assoc,
     ProjectiveResolution.homologyπ_comp_homologyZeroToObj_assoc,
@@ -120,13 +121,19 @@ lemma homologyMap_conormalHomologyClass (i : P.ker) :
     HomologicalComplex.homologyMap (diagonalBaseChangeBarComplexMap g) 1
         (conormalHomologyClass P i) =
       conormalHomologyClass P'
-        ⟨g.toAlgHom i, RingHom.mem_ker.2 (algebraMap_toAlgHom_eq_zero_of_mem_ker g i)⟩ :=
-  (HomologicalComplex.homologyMap_moduleCatHomologyClass 2 1 0 (by simp) (by simp)
+        ⟨g.toAlgHom i, RingHom.mem_ker.2 (algebraMap_toAlgHom_eq_zero_of_mem_ker g i)⟩ := by
+  have h : (diagonalBaseChangeBarComplexMap g).f 1 (conormalCycleKer P i).1 =
+      conormalCycle P' (g.toAlgHom i) := by
+    rw [coe_conormalCycleKer]
+    exact diagonalBaseChangeBarComplexMap_f_one_conormalCycle g i
+  rw [conormalHomologyClass_eq, conormalHomologyClass_eq]
+  exact (HomologicalComplex.homologyMap_moduleCatHomologyClass 2 1 0 (by simp) (by simp)
     (diagonalBaseChangeBarComplexMap g) (conormalCycleKer P i)
-    ((congrArg _ (diagonalBaseChangeBarComplexMap_f_one_conormalCycle g i)).trans
+    ((congrArg ((diagonalBaseChangeBarComplex P').d 1 0).hom h).trans
       (d_conormalCycle_eq_zero P' _ (algebraMap_toAlgHom_eq_zero_of_mem_ker g i)))).trans
     (congrArg ((diagonalBaseChangeBarComplex P').moduleCatHomologyClass 2 1 0 (by simp) (by simp))
-      (Subtype.ext (diagonalBaseChangeBarComplexMap_f_one_conormalCycle g i)))
+      (Subtype.ext (h.trans (coe_conormalCycleKer P' ⟨g.toAlgHom i,
+        RingHom.mem_ker.2 (algebraMap_toAlgHom_eq_zero_of_mem_ker g i)⟩).symm)))
 
 /-- The maps `[i] ↦ [1 ⊗ i ⊗ 1]` are compatible with `A → A'`. -/
 lemma cotangentToHomology_comp_homologyMap :

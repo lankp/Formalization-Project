@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Endomorphism/BimoduleAdmissible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,41 +12,20 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.Admissible
 /-!
 # Admissible short exact sequences of differential graded bimodules
 
-Let `A` and `B` be differential graded algebras over a commutative ring `R`. A homomorphism of
-*graded* differential graded `(A, B)`-bimodules is a degree-preserving right `B`-linear map which
-commutes with the homogeneous left `A`-multiplications; unlike a homomorphism of differential
-graded bimodules it is not required to commute with the differentials. A short exact sequence of
-differential graded bimodules is *admissible* when it is split as a sequence of graded bimodules.
-This is the bimodule counterpart of
-`library/Preliminaries/DifferentialGradedAlgebra/Module/Admissible.lean`, which treats right
-differential
-graded modules over a single algebra.
+A homomorphism of graded `(A, B)`-bimodules between differential graded bimodules preserves the
+degrees and both actions; it need not commute with the differentials. A short exact sequence of
+differential graded bimodules is admissible if it splits as a sequence of graded bimodules.
 
 ## Main definitions
 
-* `DifferentialGraded.Bimodule.GradedHom`: a homomorphism of graded bimodules.
-* `DifferentialGraded.Bimodule.Hom.toGradedHom`: forget compatibility with the differentials.
-* `DifferentialGraded.Bimodule.IsAdmissibleShortExact`: a short exact sequence of differential
-  graded bimodules split in graded bimodules.
-
-## Implementation notes
-
-`GradedHom` is modelled on `DifferentialGraded.Bimodule.Hom`, replacing the underlying
-homomorphism of right differential graded `B`-modules by a homomorphism of graded right
-`B`-modules and keeping the compatibility with the left action unchanged. As there,
-compatibility with the left action is stated on homogeneous elements, where the action is a
-cochain component; by additivity this determines the behaviour on the whole bimodule.
-
-Both graded splittings are recorded in `IsAdmissibleShortExact`, as in the single-algebra case:
-for a short exact sequence either splitting determines the other, so requiring both does not
-strengthen the condition, and consumers need each of them explicitly.
+* `DifferentialGraded.Bimodule.GradedHom`: homomorphisms of graded bimodules
+* `DifferentialGraded.Bimodule.Hom.toGradedHom`: the underlying homomorphism of graded bimodules
+* `DifferentialGraded.Bimodule.IsAdmissibleShortExact`: admissible short exact sequences
 
 ## References
 
-* [Stacks Project, Tag 09JT](https://stacks.math.columbia.edu/tag/09JT), admissible short exact
-  sequences of differential graded modules
-* [Stacks Project, Tag 0FQL](https://stacks.math.columbia.edu/tag/0FQL), where admissibility of a
-  sequence of differential graded bimodules is asserted
+* [Stacks Project, Tag 09JT](https://stacks.math.columbia.edu/tag/09JT)
+* [Stacks Project, Tag 0FQL](https://stacks.math.columbia.edu/tag/0FQL)
 -/
 
 @[expose] public section
@@ -73,9 +52,9 @@ structure GradedHom (M N : Bimodule A B) where
   map_left (n p : ℤ) (a : A.grading n) (x : M.rightModule.grading p) :
     rightHom.toFun
         ((show M.rightModule.grading (p + n) from
-          (M.leftAction.1.action n a).v p (p + n) (by omega) x) : M.rightModule.M) =
+          (M.leftAction.1.action n a).v p (p + n) (by lia) x) : M.rightModule.M) =
       ((show N.rightModule.grading (p + n) from
-        (N.leftAction.1.action n a).v p (p + n) (by omega)
+        (N.leftAction.1.action n a).v p (p + n) (by lia)
           ⟨rightHom.toFun x, rightHom.map_grading p x x.property⟩) : N.rightModule.M)
 
 /-- Forget compatibility with the differentials. -/

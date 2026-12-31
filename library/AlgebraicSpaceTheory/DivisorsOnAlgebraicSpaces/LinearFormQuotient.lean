@@ -55,14 +55,14 @@ theorem map_inr_comp_linearFormQuotientMap (x : Y ⟶ X)
     (l : (modulePullback B S hS x).obj G ⟶ structureModule Y) :
     (modulePullback B S hS x).map biprod.inr ≫ linearFormQuotientMap x l =
       (pullbackStructureModuleIso x).hom :=
-  have := additive_modulePullback B S hS x
+  have := modulePullback_additive x
   Functor.map_inr_comp_biprodDesc _ _ _
 
 /-- The restriction of `(ℓ, 1)` to `x^*𝒢` is `ℓ`. -/
 theorem map_inl_comp_linearFormQuotientMap (x : Y ⟶ X)
     (l : (modulePullback B S hS x).obj G ⟶ structureModule Y) :
     (modulePullback B S hS x).map biprod.inl ≫ linearFormQuotientMap x l = l :=
-  have := additive_modulePullback B S hS x
+  have := modulePullback_additive x
   Functor.map_inl_comp_biprodDesc _ _ _
 
 /-- If `(ℓ, 1)` and `(ℓ', 1)` differ by an automorphism of `𝒪_Y`, then `ℓ = ℓ'`. -/
@@ -85,7 +85,7 @@ theorem comp_map_linearFormQuotientMap (f : Z ⟶ Y) (x : Y ⟶ X)
         (modulePullback B S hS f).map (linearFormQuotientMap x l) ≫
           (pullbackStructureModuleIso f).hom =
       linearFormQuotientMap (f ≫ x) (linearFormPullback f x l) := by
-  have := additive_modulePullback B S hS (f ≫ x)
+  have := modulePullback_additive (f ≫ x)
   have h₁ := map_comp_modulePullbackCompInv_comp f x (biprod.inl : G ⟶ G ⊞ structureModule X)
     (linearFormQuotientMap x l) (pullbackStructureModuleIso f).hom
   have h₂ := map_comp_modulePullbackCompInv_comp f x
@@ -130,7 +130,7 @@ theorem exists_linearFormQuotient_isEquivalent_iff (x : Y ⟶ X)
     rw [h]
     exact Iso.isIso_hom _
   · intro h
-    have := additive_modulePullback B S hS x
+    have := modulePullback_additive x
     let s := (modulePullback B S hS x).map biprod.inr ≫ Q.q
     let a : structureModule Y ≅ Q.L := (pullbackStructureModuleIso x).symm ≪≫ asIso s
     refine ⟨(modulePullback B S hS x).map biprod.inl ≫ Q.q ≫ a.inv, a, ?_⟩

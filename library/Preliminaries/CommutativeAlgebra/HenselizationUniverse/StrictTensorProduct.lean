@@ -2,51 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/HenselizationUniverse/StrictTensorProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
 public import Preliminaries.CommutativeAlgebra.HenselizationUniverse.TensorProduct
 
 /-!
-# The strict henselization after a ring map, at full source universe strength
-
-Let `R → S` be a ring map and let `q ⊆ S` be a prime lying over `p ⊆ R`. Choose separable
-algebraic closures of `κ(p)` and `κ(q)` — here the residue fields of the two strict
-henselizations themselves — and a map `φ` between them compatible with the residue maps out of
-`R`. The local ring map `R^sh → S^sh` of Lemma 04GU inducing `φ` identifies `S^sh` with the
-strict henselization of `R^sh ⊗_R S` at the prime induced by that map.
-
-**This is the source-strength statement of tag 08HV**: the six rings `R`, `R_p`, `R^sh`, `S`,
-`S_q`, `S^sh` carry six independent universes, as the source's own statement does. The existing
-provider of the tag,
-`IsLocalRing.IsHenselization.exists_prime_isStrictHenselization_tensorProduct` in
-`StacksFrontier/RingTheory/Henselian/StrictHenselization/TensorProduct.lean`, is weaker: it pins all
-six rings to a single `Type u` in its `variable` block. The tag is therefore registered **here**,
-on `DCAG.strictHenselization_tensorProduct_at_induced_prime`; the weaker declaration's
-`@[stacks 08HV]` is dropped, so that one tag keeps one provider. That removal lands in the
-module named above, which this cluster does not own.
+# The strict henselization after a ring map
 
 ## Main results
 
-* `DCAG.strictHenselization_tensorProduct_at_induced_prime`: Stacks 08HV at six
-  independent universes.
+* `DCAG.strictHenselization_tensorProduct_at_induced_prime`: let `q ⊆ S` lie over `p ⊆ R`. Then
+  `S^sh` is the strict henselization of `R^sh ⊗_R S` at the prime induced by `R^sh → S^sh`.
 
-## Implementation notes
+## Tags
 
-Two ingredients do the universe work, neither of them in a file this cluster owns:
-
-* `DCAG.existsUnique_isLocalHom_comp_residue_of_indEtale`, the independent-universe form
-  of Lemma 04GU, which produces the map `f : R^sh → S^sh` inducing `φ`. The single-universe form
-  `HenselianLocalRing.indEtaleAlgHomOfResidue` takes
-  `{R Rsh : Type u}`, which is what forced `R_p` and `R^sh` into one universe.
-* `DCAG.exists_isHenselization_localization_tensorProduct`, the shared tensor-product
-  engine of tag 08HU, instantiated at `Lr = κ(R^sh)` and `Ls = κ(S^sh)`. Its last conjunct is
-  exactly the statement that a separable algebraic closure of `κ(q)` stays one of `κ(Q)`, which
-  is the extra content of 08HV over 08HU.
-
-The prescribed residue field is then replaced by the actual residue field of `(R^sh ⊗_R S)_Q`
-with `IsLocalRing.IsHenselization.exists_residueFieldAlgebra`, which is already universe-general.
+strict henselization, tensor product, separable algebraic closure, ind-étale, universe
 
 ## References
 
@@ -67,18 +40,10 @@ universe uR uRp uRsh uS uSq uSsh
 
 namespace DCAG
 
-/-- **Strict henselization after a ring map** (Stacks 08HV), at six independent universes. For
-primes `q` over `p` and compatible separable closures of their residue fields, the canonical local
-map between strict henselizations identifies the target with the strict henselization of
-`Rsh ⊗[R] S` at the prime induced by that map.
-
-This is the source-strength form of tag 08HV, and the provider of that tag. The weaker
-single-universe statement
-`IsLocalRing.IsHenselization.exists_prime_isStrictHenselization_tensorProduct` pins all six rings
-to one `Type u`; its `@[stacks 08HV]` attribute is dropped in favour of this one. See the module
-docstring. -/
-@[stacks 08HV "Stated over six independent universes, as the source requires: the tag's six
-rings `R`, `R_p`, `R^sh`, `S`, `S_q`, `S^sh` are unconstrained relative to one another."]
+/-- Let `q ⊆ S` lie over `p ⊆ R`, and let a map of the separable closures of the residue fields be
+given. The induced map `R^sh → S^sh` identifies `S^sh` with the strict henselization of
+`R^sh ⊗[R] S` at the induced prime. The six rings lie in independent universes. -/
+@[stacks 08HV]
 theorem strictHenselization_tensorProduct_at_induced_prime
     {R : Type uR} {Rp : Type uRp} {Rsh : Type uRsh}
     {S : Type uS} {Sq : Type uSq} {Ssh : Type uSsh}
@@ -106,9 +71,9 @@ theorem strictHenselization_tensorProduct_at_induced_prime
       (residue Ssh).comp f.toRingHom = phi.comp (residue Rsh) ∧
       (∀ f' : Rsh →ₐ[R] Ssh, IsLocalHom f' →
         (residue Ssh).comp f'.toRingHom = phi.comp (residue Rsh) → f' = f) ∧
-      let g : Rsh ⊗[R] S →ₐ[R] Ssh :=
+      (let g : Rsh ⊗[R] S →ₐ[R] Ssh :=
         Algebra.TensorProduct.lift f (IsScalarTower.toAlgHom R S Ssh)
-          (fun _ _ => Commute.all _ _)
+          (fun _ _ ↦ Commute.all _ _)
       ∃ (Q : Ideal (Rsh ⊗[R] S)) (_hQ : Q.IsPrime),
         Q.comap (Algebra.TensorProduct.includeLeftRingHom (R := R) (A := Rsh) (B := S)) =
             maximalIdeal Rsh ∧
@@ -126,7 +91,7 @@ theorem strictHenselization_tensorProduct_at_induced_prime
                       (residue (Localization.AtPrime Q) x) =
                     residue Ssh (algebraMap (Localization.AtPrime Q) Ssh x)) ∧
                 (algebraMap (Localization.AtPrime Q) Ssh).comp
-                    (algebraMap (Rsh ⊗[R] S) (Localization.AtPrime Q)) = g.toRingHom := by
+                    (algebraMap (Rsh ⊗[R] S) (Localization.AtPrime Q)) = g.toRingHom) := by
   have hRp : phi.comp ((residue Rsh).comp (algebraMap Rp Rsh)) =
       (residue Ssh).comp (algebraMap Rp Ssh) :=
     IsLocalization.ringHom_ext p.primeCompl <| by
@@ -136,11 +101,11 @@ theorem strictHenselization_tensorProduct_at_induced_prime
     existsUnique_isLocalHom_comp_residue_of_indEtale (A := Rp) (B := Rsh) (C := Ssh)
       (indEtale_of_isHenselization (R := Rp) (ResidueField Rsh) (Rh := Rsh)) phi hRp
   have hfR : IsLocalHom (fRp.restrictScalars R) := ⟨hf.map_nonunit⟩
-  refine ⟨fRp.restrictScalars R, hfR, hfres, fun f' hf' hf'res => ?_, ?_⟩
+  refine ⟨fRp.restrictScalars R, hfR, hfres, fun f' hf' hf'res ↦ ?_, ?_⟩
   · have hbase : f'.toRingHom.comp (algebraMap Rp Rsh) = algebraMap Rp Ssh :=
-      IsLocalization.ringHom_ext p.primeCompl <| RingHom.ext fun x => by
+      IsLocalization.ringHom_ext p.primeCompl <| RingHom.ext fun x ↦ by
         simp [← IsScalarTower.algebraMap_apply]
-    exact AlgHom.ext fun x => AlgHom.congr_fun
+    exact AlgHom.ext fun x ↦ AlgHom.congr_fun
       (hu { f'.toRingHom with commutes' := RingHom.congr_fun hbase } ⟨⟨hf'.map_nonunit⟩, hf'res⟩) x
   · obtain ⟨Q, hQ, hl, hr, hQdef, alg, hloc, algRes, hhens, hsep, hcomp⟩ :=
       exists_isHenselization_localization_tensorProduct p q (Rp := Rp) (Sq := Sq)
@@ -154,5 +119,3 @@ theorem strictHenselization_tensorProduct_at_induced_prime
       hres, hcomp⟩
 
 end DCAG
-
-end

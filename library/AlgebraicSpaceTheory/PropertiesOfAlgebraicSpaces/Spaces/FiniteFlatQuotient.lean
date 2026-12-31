@@ -2,29 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteFlatQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Square
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import SchemeTheory.GroupoidSchemes.Basic
 public import SchemeTheory.GroupoidSchemes.Spaces.QuotientSheaf
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeOfRank
 public import SchemeTheory.TopologiesOnSchemes.Fppf
 
 /-!
-# Global quotients of finite locally free equivalence relations
-
-A *finite flat quotient* of a groupoid scheme over a base scheme `S` is a scheme over `S`
-together with a surjective finite locally free morphism from the object scheme whose kernel
-pair is the given pair of source and target maps and which represents the fppf quotient sheaf
-of the associated pre-relation.
+# Finite flat quotients of groupoid schemes
 
 ## Main definitions
 
-* `DCAG.Groupoids.FiniteFlatQuotient` packages a quotient scheme, its quotient map, and
-  their universal properties.
+* `DCAG.Groupoids.FiniteFlatQuotient`: a scheme quotient of a groupoid scheme with a surjective
+  finite locally free quotient map, whose kernel pair is the pair of target and source and which
+  represents the fppf quotient sheaf.
 
 ## References
 
@@ -39,21 +35,22 @@ universe u
 
 namespace DCAG.Groupoids
 
-/-- A scheme quotient of a groupoid scheme over `S`, with its surjective finite locally free
-quotient map, kernel-pair square, and fppf sheaf universal property. -/
+/-- A finite flat quotient of a groupoid scheme over $S$: a scheme over $S$ with a surjective finite
+locally free morphism from the scheme of objects, whose kernel pair is the pair of target and
+source, and which represents the fppf quotient sheaf (compare Tag 07S6). -/
 structure FiniteFlatQuotient {S : Scheme.{u}} (G : GroupoidScheme S) where
-  /-- The quotient scheme over `S`. -/
+  /-- The quotient scheme. -/
   space : Over S
   /-- The quotient map. -/
   quotientMap : G.objects ⟶ space
   /-- The quotient map is finite locally free. -/
   finiteLocallyFree : DCAG.Morphisms.IsFiniteLocallyFree quotientMap.left
-  /-- The quotient projection is surjective. -/
+  /-- The quotient map is surjective. -/
   surjective : Surjective quotientMap.left
-  /-- The given arrows form the kernel pair of the quotient map. -/
+  /-- The target and the source are the kernel pair of the quotient map. -/
   kernelPair : IsPullback G.target G.source quotientMap quotientMap
-  /-- On each sufficiently large big fppf site, the quotient sheaf is naturally represented by
-  `space`, compatibly with `quotientMap`. -/
+  /-- On each big fppf site that contains the schemes involved, the quotient scheme represents the
+  quotient sheaf, compatibly with the quotient map. -/
   represents : ∀ (B : BigFppfSite.{u}) (hS : B.Contains S)
       (_hU : B.Contains G.objects.left) (_hR : B.Contains G.arrows.left)
       (_hM : B.Contains space.left),

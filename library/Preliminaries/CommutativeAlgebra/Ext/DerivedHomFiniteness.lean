@@ -2,61 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ext/DerivedHomFiniteness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Ext.Finite
-public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
-public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
-public import Mathlib.CategoryTheory.Triangulated.Yoneda
-public import Mathlib.RingTheory.Noetherian.Basic
 
 /-!
-# Finiteness of `Hom` in the derived category of modules
+# Finiteness of morphisms in the derived category of modules
 
-Over a Noetherian ring, finiteness of the `Hom`-modules of a derived category propagates along
-exact sequences and along distinguished triangles: a module squeezed between two finite modules by
-an exact sequence is finite, and the middle `Hom` of a distinguished triangle is finite when the
-outer two are. From these, the canonical truncation triangles give finiteness of the `Hom`-modules
-out of a finite module in degree `0` into any bounded-below object with finite cohomology.
+Let `R` be a Noetherian ring. Finiteness of the modules `Hom(X, -)` passes along distinguished
+triangles, and so from cohomology modules to complexes.
 
 ## Main results
 
-* `DCAG.DerivedHomFiniteness.module_finite_of_exact`: a module admitting an exact pair into
-  and out of finite modules is finite.
-* `DCAG.DerivedHomFiniteness.finite_hom_obj₂_of_distTriang`: finiteness of `Hom(X, -)` on
-  the middle term of a distinguished triangle.
-* `DCAG.DerivedHomFiniteness.finite_homology_truncLE` and
-  `DCAG.DerivedHomFiniteness.finite_homology_truncGE`: the canonical truncations of an
-  object with finite cohomology have finite cohomology.
-* `DCAG.DerivedHomFiniteness.finite_ext_between_finite_modules`: the integer-graded `Ext`
-  modules between two finite modules are finite.
-* `DCAG.DerivedHomFiniteness.finite_hom_single_shift`,
-  `DCAG.DerivedHomFiniteness.finite_hom_shift_of_isGE_of_isLE` and
-  `DCAG.DerivedHomFiniteness.finite_hom_shift_of_bounded`: finiteness of the morphisms from
-  a finite module in degree `0` to a shift of an object concentrated in one degree, or in a
-  bounded window of degrees, with finite cohomology.
-* `DCAG.DerivedHomFiniteness.finite_ext_of_isGE`: finiteness of `Ext^i` out of a finite
-  module into a bounded-below object with finite cohomology.
+In the namespace `DCAG.DerivedHomFiniteness`:
+
+* `module_finite_of_exact`: a module between two finite modules in an exact sequence is finite.
+* `finite_hom_obj₂_of_distTriang`: the same for `Hom(X, -)` on a distinguished triangle.
+* `finite_homology_truncLE`, `finite_homology_truncGE`: truncation keeps finite cohomology.
+* `finite_ext_between_finite_modules`: `Ext^i` between finite modules is finite.
+* `finite_hom_single_shift`, `finite_hom_shift_of_isGE_of_isLE`, `finite_hom_shift_of_bounded`,
+  `finite_ext_of_isGE`: the morphisms from a finite module to the shifts of a complex with finite
+  cohomology that is concentrated in one degree, bounded, or bounded below.
 
 ## Implementation notes
 
-The ring universe and the module universe are independent here, and the derived-category universe
-is an instance hypothesis. Consumers instantiate the module universe at whatever they work in —
-`ModuleCat.{u} R` and `ModuleCat.{max v u} R` are both instances — which is what lets one copy of
-these lemmas serve files that disagree about it.
-
-Because the module universe is independent of the ring universe, the `Ext`-modules of
-`ModuleCat.{v} R` are only known to be finite when `R` is `Small.{v}`, so that hypothesis is
-carried explicitly from `finite_ext_between_finite_modules` onwards. At `v = u` it is discharged by
-`small_self`.
-
-The `Ext`-modules appear here as `ShiftedHom`, that is as morphisms into a shift, which is the form
-taken by the codomain of `CategoryTheory.Abelian.Ext.homLinearEquiv`.
+The modules lie in a universe independent of that of `R`, which is `Small` in it.
 -/
 
 @[expose] public section
@@ -74,7 +48,7 @@ theorem module_finite_of_exact {R : Type u} [CommRing R] [IsNoetherianRing R]
     [AddCommGroup P] [Module R P] [Module.Finite R M] [Module.Finite R P]
     (f : M →ₗ[R] N) (g : N →ₗ[R] P)
     (hex : ∀ x, g x = 0 → ∃ y, f y = x) : Module.Finite R N := by
-  have hker : LinearMap.ker g ≤ LinearMap.range f := fun x hx => hex x hx
+  have hker : LinearMap.ker g ≤ LinearMap.range f := fun x hx ↦ hex x hx
   have : IsNoetherian R (LinearMap.ker g) := isNoetherian_of_le hker
   have : Module.Finite R (N ⧸ LinearMap.ker g) :=
     Module.Finite.equiv g.quotKerEquivRange.symm
@@ -90,7 +64,7 @@ theorem finite_hom_obj₂_of_distTriang (X : DerivedCategory (ModuleCat.{v} R))
     (h₁ : Module.Finite R (X ⟶ T.obj₁)) (h₃ : Module.Finite R (X ⟶ T.obj₃)) :
     Module.Finite R (X ⟶ T.obj₂) :=
   module_finite_of_exact (Linear.rightComp R X T.mor₁) (Linear.rightComp R X T.mor₂)
-    fun x hx => (Triangle.coyoneda_exact₂ T hT x hx).imp fun _ => Eq.symm
+    fun x hx ↦ (Triangle.coyoneda_exact₂ T hT x hx).imp fun _ ↦ Eq.symm
 
 /-- The canonical truncation `τ_{≤ m}` of an object with finite cohomology has finite
 cohomology. -/
@@ -103,8 +77,8 @@ theorem finite_homology_truncLE (L : DerivedCategory (ModuleCat.{v} R))
     have hT : T ∈ distTriang _ := TStructure.t.triangleLEGE_distinguished m (m + 1) rfl L
     have hTge : TStructure.t.IsGE ((TStructure.t.truncGE (m + 1)).obj L) (m + 1) := inferInstance
     have hmono : Mono ((homologyFunctor (ModuleCat.{v} R) k).map T.mor₁) := by
-      rw [HomologySequence.mono_homologyMap_mor₁_iff T hT (k - 1) k (by omega)]
-      exact (isZero_of_isGE (hX := hTge) _ (m + 1) (k - 1) (by omega)).eq_of_src _ _
+      rw [HomologySequence.mono_homologyMap_mor₁_iff T hT (k - 1) k (by lia)]
+      exact (isZero_of_isGE (hX := hTge) _ (m + 1) (k - 1) (by lia)).eq_of_src _ _
     have : IsNoetherian R ((homologyFunctor (ModuleCat.{v} R) k).obj T.obj₂) :=
       @isNoetherian_of_isNoetherianRing_of_finite R _ _ _ _ _ (hL k)
     exact Module.Finite.of_injective
@@ -112,7 +86,7 @@ theorem finite_homology_truncLE (L : DerivedCategory (ModuleCat.{v} R))
       ((ModuleCat.mono_iff_injective _).1 hmono)
   · have : Subsingleton ((homologyFunctor (ModuleCat.{v} R) k).obj
         ((TStructure.t.truncLE m).obj L)) :=
-      ModuleCat.isZero_iff_subsingleton.mp (isZero_of_isLE _ m k (by omega))
+      ModuleCat.isZero_iff_subsingleton.mp (isZero_of_isLE _ m k (by lia))
     infer_instance
 
 omit [IsNoetherianRing R] in
@@ -123,20 +97,20 @@ theorem finite_homology_truncGE (L : DerivedCategory (ModuleCat.{v} R))
     Module.Finite R ((homologyFunctor (ModuleCat.{v} R) k).obj
       ((TStructure.t.truncGE m).obj L)) := by
   by_cases hk : m ≤ k
-  · let T := (TStructure.t.triangleLEGE (m - 1) m (by omega)).obj L
+  · let T := (TStructure.t.triangleLEGE (m - 1) m (by lia)).obj L
     have hT : T ∈ distTriang _ :=
-      TStructure.t.triangleLEGE_distinguished (m - 1) m (by omega) L
+      TStructure.t.triangleLEGE_distinguished (m - 1) m (by lia) L
     have hTle : TStructure.t.IsLE ((TStructure.t.truncLE (m - 1)).obj L) (m - 1) := inferInstance
     have hepi : Epi ((homologyFunctor (ModuleCat.{v} R) k).map T.mor₂) := by
-      rw [HomologySequence.epi_homologyMap_mor₂_iff T hT k (k + 1) (by omega)]
-      exact (isZero_of_isLE (hX := hTle) _ (m - 1) (k + 1) (by omega)).eq_of_tgt _ _
+      rw [HomologySequence.epi_homologyMap_mor₂_iff T hT k (k + 1) (by lia)]
+      exact (isZero_of_isLE (hX := hTle) _ (m - 1) (k + 1) (by lia)).eq_of_tgt _ _
     have : Module.Finite R ((homologyFunctor (ModuleCat.{v} R) k).obj T.obj₂) := hL k
     exact Module.Finite.of_surjective
       ((homologyFunctor (ModuleCat.{v} R) k).map T.mor₂).hom
       ((ModuleCat.epi_iff_surjective _).1 hepi)
   · have : Subsingleton ((homologyFunctor (ModuleCat.{v} R) k).obj
         ((TStructure.t.truncGE m).obj L)) :=
-      ModuleCat.isZero_iff_subsingleton.mp (isZero_of_isGE _ m k (by omega))
+      ModuleCat.isZero_iff_subsingleton.mp (isZero_of_isGE _ m k (by lia))
     infer_instance
 
 variable [Small.{v} R]
@@ -149,12 +123,12 @@ theorem finite_ext_between_finite_modules (M N : ModuleCat.{v} R)
       ((singleFunctor (ModuleCat.{v} R) 0).obj N) i) := by
   rcases lt_or_ge i 0 with hi | hi
   · have hN : (((singleFunctor (ModuleCat.{v} R) 0).obj N)⟦i⟧).IsGE (-i) :=
-      TStructure.t.isGE_shift _ 0 i (-i) (by omega)
+      TStructure.t.isGE_shift _ 0 i (-i) (by lia)
     have : Subsingleton (ShiftedHom ((singleFunctor (ModuleCat.{v} R) 0).obj M)
         ((singleFunctor (ModuleCat.{v} R) 0).obj N) i) :=
-      subsingleton_of_forall_eq 0 fun f => TStructure.t.zero f 0 (-i) (by omega)
+      subsingleton_of_forall_eq 0 fun f ↦ TStructure.t.zero f 0 (-i) (by lia)
     infer_instance
-  · obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = (n : ℤ) := ⟨i.toNat, by omega⟩
+  · obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = (n : ℤ) := ⟨i.toNat, by lia⟩
     exact Module.Finite.equiv
       (Abelian.Ext.homLinearEquiv.{w, v} (R := R) (X := M) (Y := N) (n := n))
 
@@ -166,8 +140,8 @@ theorem finite_hom_single_shift (M N : ModuleCat.{v} R)
       ((singleFunctor (ModuleCat.{v} R) n).obj N)⟦j⟧) := by
   have e : ((singleFunctor (ModuleCat.{v} R) n).obj N)⟦j⟧ ≅
       ((singleFunctor (ModuleCat.{v} R) 0).obj N)⟦j - n⟧ :=
-    ((singleFunctors (ModuleCat.{v} R)).shiftIso j (n - j) n (by omega)).app N ≪≫
-      (((singleFunctors (ModuleCat.{v} R)).shiftIso (j - n) (n - j) 0 (by omega)).app N).symm
+    ((singleFunctors (ModuleCat.{v} R)).shiftIso j (n - j) n (by lia)).app N ≪≫
+      (((singleFunctors (ModuleCat.{v} R)).shiftIso (j - n) (n - j) 0 (by lia)).app N).symm
   have := finite_ext_between_finite_modules M N (j - n)
   exact Module.Finite.equiv (Linear.homCongr R (Iso.refl _) e).symm
 
@@ -228,7 +202,7 @@ theorem finite_ext_of_isGE (M : ModuleCat.{v} R) [Module.Finite R M]
     Module.Finite R (ShiftedHom ((singleFunctor (ModuleCat.{v} R) 0).obj M) L i) := by
   let m := max a i
   let T := (TStructure.t.triangleLEGE m (m + 1) rfl).obj L
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, m = a + n := ⟨(m - a).toNat, by omega⟩
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, m = a + n := ⟨(m - a).toNat, by lia⟩
   have h₁ : Module.Finite R
       ((singleFunctor (ModuleCat.{v} R) 0).obj M ⟶ T.obj₁⟦i⟧) := by
     have hle : T.obj₁.IsLE m :=
@@ -242,13 +216,11 @@ theorem finite_ext_of_isGE (M : ModuleCat.{v} R) [Module.Finite R M]
     have : T.obj₃.IsGE (m + 1) :=
       show TStructure.t.IsGE ((TStructure.t.truncGE (m + 1)).obj L) (m + 1) from inferInstance
     have : (T.obj₃⟦i⟧).IsGE (m + 1 - i) :=
-      TStructure.t.isGE_shift T.obj₃ (m + 1) i (m + 1 - i) (by omega)
+      TStructure.t.isGE_shift T.obj₃ (m + 1) i (m + 1 - i) (by lia)
     have : Subsingleton ((singleFunctor (ModuleCat.{v} R) 0).obj M ⟶ T.obj₃⟦i⟧) :=
-      subsingleton_of_forall_eq 0 fun x => TStructure.t.zero x 0 (m + 1 - i) (by omega)
+      subsingleton_of_forall_eq 0 fun x ↦ TStructure.t.zero x 0 (m + 1 - i) (by lia)
     infer_instance
   exact finite_hom_obj₂_of_distTriang _ _ (Triangle.shift_distinguished T
     (TStructure.t.triangleLEGE_distinguished m (m + 1) rfl L) i) h₁ h₃
 
 end DCAG.DerivedHomFiniteness
-
-end

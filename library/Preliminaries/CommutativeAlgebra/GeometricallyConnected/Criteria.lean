@@ -2,33 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyConnected/Criteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+public import Preliminaries.CommutativeAlgebra.GeometricallyConnected.Defs
 public import Preliminaries.CommutativeAlgebra.TensorProduct.Connected
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
-
-universe u v
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Geometric connectedness is detected by the finite separable extensions
-
-Let `k` be a field and let `R` be a `k`-algebra. Then `R` is geometrically connected over `k`,
-that is, `Spec (K ⊗[k] R)` is connected for every field extension `K/k`, if and only if
-`Spec (K ⊗[k] R)` is connected for every finite separable field extension `K/k`.
+# A criterion for geometric connectedness
 
 ## Main results
 
-* `Algebra.isGeometricallyConnected_iff_forall_finite_separable`: a `k`-algebra `R` over a field `k`
-  is
-  geometrically connected over `k` if and only if `Spec (K ⊗[k] R)` is connected for every finite
-  separable field extension `K/k`.
-* `Algebra.isGeometricallyConnected_iff_forall_finite_separable`: the same statement, in the
-  namespace `Algebra`.
+* `Algebra.isGeometricallyConnected_iff_forall_finite_separable`: an algebra `R` over a field `k` is
+  geometrically connected if and only if `Spec (K ⊗[k] R)` is connected for every finite separable
+  extension `K/k`.
 
 ## References
 
@@ -36,6 +26,8 @@ that is, `Spec (K ⊗[k] R)` is connected for every field extension `K/k`, if an
 -/
 
 @[expose] public section
+
+universe u v
 
 open scoped TensorProduct
 
@@ -106,16 +98,11 @@ private theorem connectedSpace_primeSpectrum_of_separableClosure (k : Type u) (R
 
 /-! ### The lemma -/
 
-/-- **Geometric connectedness is detected by the finite separable extensions.** Let `k` be a
-field and let `R` be a `k`-algebra. Then `R` is geometrically connected over `k`, that is,
-`Spec (K ⊗[k] R)` is connected for every field extension `K/k`, if and only if `Spec (K ⊗[k] R)`
-is connected for every finite separable field extension `K/k`. -/
-@[stacks 037S "Geometric connectedness of a `k`-algebra need only be tested on the finite
-  separable extensions of `k`. Condition (1) of the lemma is `Algebra.IsGeometricallyConnected`
-  (Stacks 037T), which is that condition verbatim; `Spec` is `PrimeSpectrum` and `connected` is
-  `ConnectedSpace`, which includes nonemptiness as the source's notion does.", ega "IV 8.4.5"
+/-- An algebra `R` over a field `k` is geometrically connected if and only if `Spec (K ⊗[k] R)` is
+connected for every finite separable extension `K/k`. -/
+@[stacks 037S, ega "IV 8.4.5"
     "affine case"]
-public theorem _root_.Algebra.isGeometricallyConnected_iff_forall_finite_separable
+theorem _root_.Algebra.isGeometricallyConnected_iff_forall_finite_separable
     (k : Type u) (R : Type v) [Field k] [CommRing R] [Algebra k R] :
     Algebra.IsGeometricallyConnected k R ↔
       ∀ (K : Type u) [Field K] [Algebra k K] [FiniteDimensional k K] [Algebra.IsSeparable k K],
@@ -130,15 +117,3 @@ public theorem _root_.Algebra.isGeometricallyConnected_iff_forall_finite_separab
   exact ⟨fun K _ _ ↦ connectedSpace_primeSpectrum_of_separableClosure k R K⟩
 
 end DCAG.GeometricallyConnectedCriterion
-
-end
-
-@[expose] public section
-
-open scoped TensorProduct
-
-namespace Algebra
-
-end Algebra
-
-end

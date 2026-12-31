@@ -2,34 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Germs/PullbackCompatibility.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.Scheme.FamilyCoproduct
-public import SchemeTheory.Descent.Scheme.PullbackFunctor
 public import SchemeTheory.Descent.Scheme.PullbackSquare
 
 /-!
-# Compatibility of pullback with coproducts of families
-
-Pullback of descent data along a morphism of families agrees, under the family–coproduct
-equivalences, with pullback along the induced morphism of coproducts. The agreement is natural
-in the descent datum and is determined by its restrictions to the members of the source family.
+# Pullback of descent data and coproducts of families
 
 ## Main definitions
 
-* `AlgebraicGeometry.MorphismOfSchemeFamilies.PullbackCompatibility` specifies the canonical
-  natural isomorphism together with its two projections on each member of the source family.
-
-## Main results
-
-* `AlgebraicGeometry.MorphismOfSchemeFamilies.pullbackCompatibility` constructs this comparison
-  for any morphism of families.
+* `AlgebraicGeometry.MorphismOfSchemeFamilies.PullbackCompatibility`: an isomorphism between
+  pullback of descent data along a morphism of families and pullback along the morphism of the
+  coproducts, under the equivalences of `AlgebraicGeometry.DescentData.familyCoproductEquivalence`,
+  with its projections on each member of the source family.
+* `AlgebraicGeometry.MorphismOfSchemeFamilies.pullbackCompatibility`: this isomorphism.
 
 ## References
 
@@ -51,16 +40,6 @@ open CategoryTheory CategoryTheory.Limits
 attribute [local simp] pullback.lift_fst pullback.lift_snd
 
 variable {I : Type v} [Small.{u} I]
-
-section SchemeCoproducts
-
-variable {I : Type v} [Small.{u} I]
-
-private lemma schemeCofanUniversal {X : I → Scheme.{u}} {c : Cofan X} (hc : IsColimit c) :
-    IsUniversalColimit c :=
-  (DescentData.sigma_universal X).of_iso ((coproductIsCoproduct X).uniqueUpToIso hc)
-
-end SchemeCoproducts
 
 private abbrev globalObject (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) : Over F.targetCoproduct :=
@@ -86,30 +65,6 @@ private def localToGlobalPullback (F : MorphismOfSchemeFamilies.{u})
   rw [← Category.assoc, pullback.condition]
   simp [j, q, Category.assoc]
 
-/-- The coproduct of a family of morphisms, evaluated on a point of a summand, is the image
-of that point under the corresponding component. -/
-private lemma sigmaMap_sigmaι_apply {Y X : I → Scheme.{u}} (α : ∀ i, Y i ⟶ X i) (j : I)
-    (z : Y j) : Limits.Sigma.map α (Sigma.ι Y j z) = Sigma.ι X j (α j z) := by
-  rw [← Scheme.Hom.comp_apply, Sigma.ι_map, Scheme.Hom.comp_apply]
-
-private lemma isPullback_sigmaι_sigmaMap {Y : I → Scheme.{u}}
-    {X : I → Scheme.{u}} (α : ∀ i, Y i ⟶ X i) (i : I) :
-    IsPullback (α i) (Sigma.ι Y i) (Sigma.ι X i) (Limits.Sigma.map α) := by
-  apply IsOpenImmersion.isPullback _ _ _ _ (by simp)
-  ext y
-  constructor
-  · rintro ⟨x, hx⟩
-    obtain ⟨j, z, rfl⟩ := (AlgebraicGeometry.sigmaOpenCover Y).exists_eq y
-    change Sigma.ι X i x = Limits.Sigma.map α (Sigma.ι Y j z) at hx
-    have heq : Sigma.ι X i x = Sigma.ι X j (α j z) :=
-      hx.trans (sigmaMap_sigmaι_apply α j z)
-    have hij : i = j := congrArg Sigma.fst
-      ((AlgebraicGeometry.sigmaι_eq_iff X i j x (α j z)).mp heq)
-    subst j
-    exact ⟨z, rfl⟩
-  · rintro ⟨z, rfl⟩
-    exact ⟨α i z, (sigmaMap_sigmaι_apply α i z).symm⟩
-
 private lemma sourceι_coproductHom (F : MorphismOfSchemeFamilies.{u})
     (i : F.sourceFamily.I₀) :
     Sigma.ι (fun k ↦ F.sourceFamily.X k) i ≫ F.coproductHom =
@@ -133,7 +88,7 @@ private lemma localGlobalPullback_isPullback (F : MorphismOfSchemeFamilies.{u})
       (Sigma.ι (fun k ↦ F.sourceFamily.X k) i) := by
   let j := F.familyHom.s₀ i
   let hp₁ := IsPullback.of_hasPullback (D.obj j).hom (F.familyHom.h₀ i)
-  let hp₂ := (isPullback_sigmaι_sigmaMap (fun k ↦ (D.obj k).hom) j).flip
+  let hp₂ := (DescentData.isPullback_sigmaι_sigmaMap (fun k ↦ (D.obj k).hom) j).flip
   have hp := hp₁.paste_horiz hp₂
   have hbot : Sigma.ι (fun k ↦ F.sourceFamily.X k) i ≫ F.coproductHom =
       F.familyHom.h₀ i ≫ Sigma.ι F.targetFamily.X j :=
@@ -154,8 +109,7 @@ private lemma localGlobalPullback_isPullback (F : MorphismOfSchemeFamilies.{u})
 private lemma localToGlobalPullback_sigmaDesc_isIso
     (F : MorphismOfSchemeFamilies.{u}) (D : DescentData F.targetFamily.f) :
     IsIso (Sigma.desc (fun i ↦ localToGlobalPullback F D i)) := by
-  let e (i : F.sourceFamily.I₀) :=
-    (localGlobalPullback_isPullback F D i).isoPullback
+  let e (i : F.sourceFamily.I₀) := (localGlobalPullback_isPullback F D i).isoPullback
   have hcomp :
       Limits.Sigma.map (fun i ↦ (e i).hom) ≫
           Sigma.desc (fun i ↦ pullback.fst (globalPullback F D).hom
@@ -163,33 +117,8 @@ private lemma localToGlobalPullback_sigmaDesc_isIso
         Sigma.desc (fun i ↦ localToGlobalPullback F D i) := by
     apply Sigma.hom_ext
     intro i
-    calc
-      _ = (Sigma.ι (fun k ↦ (localObj F D k).left) i ≫
-          Limits.Sigma.map (fun k ↦ (e k).hom) ≫
-          Sigma.desc (fun k ↦ pullback.fst (globalPullback F D).hom
-            (Sigma.ι (fun l ↦ F.sourceFamily.X l) k))) := by rfl
-      _ = (Sigma.ι (fun k ↦ (localObj F D k).left) i ≫
-          Limits.Sigma.map (fun k ↦ (e k).hom)) ≫
-          Sigma.desc (fun k ↦ pullback.fst (globalPullback F D).hom
-            (Sigma.ι (fun l ↦ F.sourceFamily.X l) k)) := by rw [← Category.assoc]
-      _ = ((e i).hom ≫
-          Sigma.ι (fun k ↦ pullback (globalPullback F D).hom
-            (Sigma.ι (fun l ↦ F.sourceFamily.X l) k)) i) ≫
-          Sigma.desc (fun k ↦ pullback.fst (globalPullback F D).hom
-            (Sigma.ι (fun l ↦ F.sourceFamily.X l) k)) := by
-              rw [Limits.Sigma.ι_map]
-      _ = (e i).hom ≫
-          (Sigma.ι (fun k ↦ pullback (globalPullback F D).hom
-            (Sigma.ι (fun l ↦ F.sourceFamily.X l) k)) i ≫
-          Sigma.desc (fun k ↦ pullback.fst (globalPullback F D).hom
-            (Sigma.ι (fun l ↦ F.sourceFamily.X l) k))) := by rw [Category.assoc]
-      _ = (e i).hom ≫ pullback.fst (globalPullback F D).hom
-          (Sigma.ι (fun k ↦ F.sourceFamily.X k) i) := by rw [Sigma.ι_comp_desc]
-      _ = localToGlobalPullback F D i :=
-        (localGlobalPullback_isPullback F D i).isoPullback_hom_fst
-      _ = Sigma.ι (fun k ↦ (localObj F D k).left) i ≫
-          Sigma.desc (fun k ↦ localToGlobalPullback F D k) := by
-            rw [Sigma.ι_comp_desc]
+    rw [Sigma.ι_map_assoc, Sigma.ι_comp_desc, Sigma.ι_comp_desc]
+    exact (localGlobalPullback_isPullback F D i).isoPullback_hom_fst
   have h₁ : IsIso (Limits.Sigma.map (fun i ↦ (e i).hom)) := by
     dsimp [e]
     infer_instance
@@ -295,43 +224,6 @@ private def pullbackObjectComparisonIso (F : MorphismOfSchemeFamilies.{u})
   let localIso := U.objIso (P.functor.obj D) ≪≫ totalOverIso (componentIso F D)
   exact globalIso ≪≫ (localTotalToGlobalPullbackIso F D).symm ≪≫ localIso.symm
 
-private lemma descentData_isIso_of_isIso_components {S : Scheme.{u}}
-    {K : Type v} [Small.{u} K] {X : K → Scheme.{u}} {f : ∀ k, X k ⟶ S}
-    {D E : DescentData f} (φ : D ⟶ E)
-    (h : ∀ k, IsIso (φ.hom k)) : IsIso φ := by
-  let (k : K) : IsIso (φ.hom k) := h k
-  let ψ : E ⟶ D :=
-    { hom := fun k ↦ inv (φ.hom k)
-      comm := by
-        intro i j
-        have hglue : (D.gluing i j).hom.left =
-            prod.map ((Over.map (f i)).map (φ.hom i)) (𝟙 (Over.mk (f j))) ≫
-              (E.gluing i j).hom.left ≫
-              prod.map (𝟙 (Over.mk (f i))) ((Over.map (f j)).map (inv (φ.hom j))) := by
-          calc
-            _ = (D.gluing i j).hom.left ≫
-                prod.map (𝟙 (Over.mk (f i))) ((Over.map (f j)).map (φ.hom j)) ≫
-                prod.map (𝟙 (Over.mk (f i))) ((Over.map (f j)).map (inv (φ.hom j))) := by simp
-            _ = _ := by
-              have h := congrArg (fun q => q ≫
-                prod.map (𝟙 (Over.mk (f i))) ((Over.map (f j)).map (inv (φ.hom j))))
-                (φ.comm i j)
-              simpa [Category.assoc] using h.symm
-        calc
-          prod.map ((Over.map (f i)).map (inv (φ.hom i))) (𝟙 (Over.mk (f j))) ≫
-                (D.gluing i j).hom.left =
-              prod.map ((Over.map (f i)).map (inv (φ.hom i))) (𝟙 (Over.mk (f j))) ≫
-                prod.map ((Over.map (f i)).map (φ.hom i)) (𝟙 (Over.mk (f j))) ≫
-                (E.gluing i j).hom.left ≫
-                prod.map (𝟙 (Over.mk (f i))) ((Over.map (f j)).map (inv (φ.hom j))) := by
-                  rw [hglue]
-          _ = (E.gluing i j).hom.left ≫
-                prod.map (𝟙 (Over.mk (f i))) ((Over.map (f j)).map (inv (φ.hom j))) := by
-                  simp
-          _ = _ := by simp }
-  refine ⟨⟨ψ, ?_, ?_⟩⟩ <;> refine DescentData.hom_ext fun i ↦ ?_ <;>
-    apply CategoryTheory.Comma.hom_ext <;> simp [ψ]
-
 section Transition
 variable {J : Type*} {S : Scheme.{u}} {X : J → Scheme.{u}} {f : ∀ i, X i ⟶ S}
 
@@ -351,58 +243,9 @@ private lemma transition_hom (D : DescentData f) (i j : J) :
   simp only [Over.comp_left, structureMap, Over.homMk_left] at h
   simp only [transition, DescentData.gluingPullbackIso, Iso.trans_hom,
     Iso.symm_hom, Functor.mapIso_hom, Over.forget_map, Category.assoc]
-  rw [reassoc_of% (prodLeftIsoPullback_hom_snd_left D i j), h, Over.prodLeftIsoPullback_inv_snd]
-  rfl
+  rw [reassoc_of% (prodLeftIsoPullback_hom_snd_left D i j), h]
+  exact Over.prodLeftIsoPullback_inv_snd _ _
 
-private lemma transition_eq (D : DescentData f) (i j : J) :
-    transition D i j =
-      (Over.prodLeftIsoPullback ((Over.map (f i)).obj (D.obj i)) (Over.mk (f j))).inv ≫
-        (D.gluing i j).hom.left.left ≫
-          (prod.snd : Over.mk (f i) ⨯ (Over.map (f j)).obj (D.obj j) ⟶ _).left := by
-  dsimp only [transition, DescentData.gluingPullbackIso, Iso.trans_hom, Iso.symm_hom,
-    Functor.mapIso_hom, Over.forget_map]
-  simp only [Category.assoc, prodLeftIsoPullback_hom_snd_left D i j]
-
-private def sourceMapOfHom {D E : DescentData f} (m : ∀ i, D.obj i ⟶ E.obj i)
-    (i j : J) : pullback ((D.obj i).hom ≫ f i) (f j) ⟶
-      pullback ((E.obj i).hom ≫ f i) (f j) :=
-  pullback.lift (pullback.fst _ _ ≫ (m i).left) (pullback.snd _ _)
-    (by simp [Category.assoc, pullback.condition])
-
-private def homOfTransition {D E : DescentData f} (m : ∀ i, D.obj i ⟶ E.obj i)
-    (h : ∀ i j, sourceMapOfHom m i j ≫ transition E i j =
-      transition D i j ≫ (m j).left) : D ⟶ E where
-  hom := m
-  comm i j := by
-    apply prod.hom_ext
-    · simp only [Category.assoc, E.gluing_hom_fst i j,
-        prod.map_fst_assoc]
-      rw [prod.map_fst, Category.comp_id, D.gluing_hom_fst i j]
-      apply congrArg (fun k ↦ prod.fst ≫ k)
-      apply Over.OverMorphism.ext
-      exact Over.w (m i)
-    · apply Over.OverMorphism.ext
-      apply (cancel_epi (Over.prodLeftIsoPullback
-        ((Over.map (f i)).obj (D.obj i)) (Over.mk (f j))).inv).mp
-      have hs : (Over.prodLeftIsoPullback ((Over.map (f i)).obj (D.obj i))
-          (Over.mk (f j))).inv ≫
-          (prod.map ((Over.map (f i)).map (m i)) (𝟙 (Over.mk (f j)))).left ≫
-          (Over.prodLeftIsoPullback ((Over.map (f i)).obj (E.obj i))
-            (Over.mk (f j))).hom = sourceMapOfHom m i j := by
-        apply pullback.hom_ext
-        · simp only [Category.assoc,
-            Over.prodLeftIsoPullback_hom_fst ((Over.map (f i)).obj (E.obj i)) (Over.mk (f j))]
-          rw [← Over.comp_left, prod.map_fst, Over.comp_left]
-          simp [sourceMapOfHom]
-        · simp only [Category.assoc,
-            Over.prodLeftIsoPullback_hom_snd ((Over.map (f i)).obj (E.obj i)) (Over.mk (f j))]
-          rw [← Over.comp_left, prod.map_snd, Over.comp_left]
-          simp [sourceMapOfHom]
-      have hh := h i j
-      rw [transition_eq, transition_eq, ← hs] at hh
-      simpa only [Category.assoc, Iso.hom_inv_id_assoc, Over.comp_left,
-        prod.map_snd,
-        Over.id_left, Category.id_comp] using! hh
 end Transition
 
 private lemma familySource_hom_ext {S : Scheme.{u}} {X : I → Scheme.{u}}
@@ -418,8 +261,8 @@ private lemma familySource_hom_ext {S : Scheme.{u}} {X : I → Scheme.{u}}
       (Cocone.ext ((Over.forget _).mapIso (T.objIso D)).symm (by intro j; rfl))
   let d := Cofan.mk _ (fun p : I × I ↦ T.sourceMap D p.1 p.2)
   have hd : Nonempty (IsColimit d) :=
-    (schemeCofanUniversal hc).nonempty_isColimit_prod_of_isPullback
-      (DescentData.sigma_universal X) (fun i ↦ (D.obj i).hom ≫ f i) f
+    (isUniversalColimit_of_isColimit_cofan hc).nonempty_isColimit_prod_of_isPullback
+      (isUniversalColimit_sigmaCofan X) (fun i ↦ (D.obj i).hom ≫ f i) f
       (((T.equivalence.functor.obj D).obj ()).hom ≫ Sigma.desc f) (Sigma.desc f)
       (fun i j ↦ IsPullback.of_hasPullback _ _) (IsPullback.of_hasPullback _ _)
       (d := d) (Iso.refl _)
@@ -548,21 +391,22 @@ private lemma singleton_transition (F : MorphismOfSchemeFamilies.{u})
 private lemma comparison_source (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
     (sourceEquiv F).sourceMap (localDatum F D) i j ≫
-      sourceMapOfHom (fun _ : Unit ↦ (objectComparison F D).hom) () () ≫
+      DescentData.sourceMap (f := fun _ : Unit ↦ Sigma.desc F.sourceFamily.f) (i := ())
+        (objectComparison F D).hom (Sigma.desc F.sourceFamily.f) ≫
       (singletonPB F).sourceMap ((targetEquiv F).equivalence.functor.obj D) =
     componentSource F D i j ≫
       (targetEquiv F).sourceMap D (F.familyHom.s₀ i) (F.familyHom.s₀ j) := by
   apply pullback.hom_ext
   · simp only [Category.assoc,
       (singletonPB F).sourceMap_fst ((targetEquiv F).equivalence.functor.obj D),
-      sourceMapOfHom, pullback.lift_fst_assoc,
+      pullback.lift_fst_assoc,
       reassoc_of% ((sourceEquiv F).sourceMap_fst (localDatum F D) i j),
       objectComparison_fst F D i,
       (targetEquiv F).sourceMap_fst D (F.familyHom.s₀ i) (F.familyHom.s₀ j),
       componentSource, pullback.lift_fst_assoc, componentMap]
   · simp only [Category.assoc,
       (singletonPB F).sourceMap_snd ((targetEquiv F).equivalence.functor.obj D),
-      sourceMapOfHom, pullback.lift_snd_assoc,
+      pullback.lift_snd_assoc, Category.comp_id,
       reassoc_of% ((sourceEquiv F).sourceMap_snd (localDatum F D) i j),
       sourceι_coproductHom F j,
       (targetEquiv F).sourceMap_snd D (F.familyHom.s₀ i) (F.familyHom.s₀ j),
@@ -570,7 +414,8 @@ private lemma comparison_source (F : MorphismOfSchemeFamilies.{u})
 
 private lemma comparison_transition (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) :
-    sourceMapOfHom (fun _ : Unit ↦ (objectComparison F D).hom) () () ≫
+    DescentData.sourceMap (f := fun _ : Unit ↦ Sigma.desc F.sourceFamily.f) (i := ())
+        (objectComparison F D).hom (Sigma.desc F.sourceFamily.f) ≫
       transition (globalDatum F D) () () =
     transition (totalDatum F D) () () ≫ (objectComparison F D).hom.left := by
   apply (cancel_mono
@@ -594,19 +439,12 @@ private lemma comparison_transition (F : MorphismOfSchemeFamilies.{u})
     have hb := transition_hom (totalDatum F D) () ()
     simp only [transition, Category.assoc] at ha hb
     rw [ha, hb]
-    simp [sourceMapOfHom]
-
-private def comparisonHom (F : MorphismOfSchemeFamilies.{u})
-    (D : DescentData F.targetFamily.f) : totalDatum F D ⟶ globalDatum F D :=
-  homOfTransition (fun _ ↦ (objectComparison F D).hom)
-    (fun _ _ ↦ comparison_transition F D)
+    simp
 
 private def comparisonIso (F : MorphismOfSchemeFamilies.{u})
-    (D : DescentData F.targetFamily.f) : totalDatum F D ≅ globalDatum F D := by
-  letI : IsIso (comparisonHom F D) :=
-    descentData_isIso_of_isIso_components _ (fun _ ↦ inferInstanceAs
-      (IsIso (objectComparison F D).hom))
-  exact asIso (comparisonHom F D)
+    (D : DescentData F.targetFamily.f) : totalDatum F D ≅ globalDatum F D :=
+  DescentData.isoMk (fun _ ↦ objectComparison F D) fun _ _ ↦ DescentData.comm_iff.2 <| by
+    simpa only [transition, Category.assoc] using comparison_transition F D
 
 private lemma family_map_ι {S : Scheme.{u}} {X : I → Scheme.{u}}
     {f : ∀ i, X i ⟶ S} (T : DescentData.FamilyCoproductEquivalence f)
@@ -648,8 +486,7 @@ private lemma comparison_naturality (F : MorphismOfSchemeFamilies.{u})
     have : IsIso ((sourceEquiv F).objIso (localDatum F D)).inv.left :=
       ((Over.forget _).mapIso ((sourceEquiv F).objIso (localDatum F D)).symm).isIso_hom
     apply (cancel_epi ((sourceEquiv F).objIso (localDatum F D)).inv.left).mp
-    apply Sigma.hom_ext
-    intro i
+    refine Sigma.hom_ext _ _ fun i ↦ ?_
     simp only [reassoc_of% (family_map_ι (sourceEquiv F) ((familyPB F).functor.map φ) i),
       objectComparison_fst F E i, reassoc_of% (objectComparison_fst F D i)]
     change (((familyPB F).functor.map φ).hom i).left ≫ componentMap F E i ≫
@@ -663,10 +500,11 @@ private lemma comparison_naturality (F : MorphismOfSchemeFamilies.{u})
     rw [← Over.pullback_obj_hom, Over.w, Over.w, Over.w, Over.w]
     exact (Over.w (objectComparison F D).hom).symm
 
-/-- Agreement between pullback for a family and pullback for its coproduct
-morphism, including the canonical description of every component. -/
-public structure PullbackCompatibility (F : MorphismOfSchemeFamilies.{u}) where
-  /-- The natural comparison after the two family–coproduct equivalences. -/
+/-- An isomorphism between the pullback of descent data for a family, followed by the equivalence
+with those for the coproduct, and the pullback for the morphism of coproducts, with its projections
+on each member of the family. -/
+structure PullbackCompatibility (F : MorphismOfSchemeFamilies.{u}) where
+  /-- The isomorphism of functors. -/
   iso :
     (DescentData.familyCoproductEquivalence F.targetFamily.f).equivalence.functor ⋙
         (DescentData.pullbackFunctor (Sigma.desc F.targetFamily.f)
@@ -674,8 +512,8 @@ public structure PullbackCompatibility (F : MorphismOfSchemeFamilies.{u}) where
           F.coproductHom_comp).functor ≅
       (MorphismOfSchemeFamilies.pullbackFunctor F).functor ⋙
         (DescentData.familyCoproductEquivalence F.sourceFamily.f).equivalence.functor
-  /-- On each member, the comparison has the canonical projection to the
-  original descent object. -/
+  /-- On each member of the source family its projection to the coproduct of the `D.obj j` is the
+  canonical one. -/
   fst (D : DescentData F.targetFamily.f) (i : F.sourceFamily.I₀) :
     Sigma.ι
         (fun i ↦
@@ -694,8 +532,8 @@ public structure PullbackCompatibility (F : MorphismOfSchemeFamilies.{u}) where
         pullback.fst _ _ ≫
         Sigma.ι (fun j ↦ (D.obj j).left) (F.familyHom.s₀ i) ≫
         ((DescentData.familyCoproductEquivalence F.targetFamily.f).objIso D).inv.left
-  /-- On each member, the comparison has the canonical projection to the
-  source coproduct. -/
+  /-- On each member of the source family its projection to the coproduct of the source family is
+  the canonical one. -/
   snd (D : DescentData F.targetFamily.f) (i : F.sourceFamily.I₀) :
     Sigma.ι
         (fun i ↦
@@ -723,10 +561,10 @@ private theorem pullbackCompatibility_nonempty (F : MorphismOfSchemeFamilies.{u}
   · intro D i
     exact objectComparison_snd F D i
 
-/-- Pullback of descent data commutes canonically with the equivalence between
-a family and its coproduct morphism. -/
+/-- Pullback of descent data along a morphism of families commutes with the equivalences between
+descent data for a family and for its coproduct. -/
 @[stacks 02VS "compatibility"]
-public noncomputable def pullbackCompatibility
+noncomputable def pullbackCompatibility
     (F : MorphismOfSchemeFamilies.{u}) : PullbackCompatibility F :=
   Classical.choice (by exact pullbackCompatibility_nonempty F)
 

@@ -2,61 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TopDegreeBaseChange/CohomologyLinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.QuasiCoherentExtension
+public import SchemeTheory.Descent.SectionUniverseLiftColimits
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Convergence
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelpers
+public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Mathlib.CategoryTheory.Subterminal
+public import Mathlib.CategoryTheory.ConnectedComponents
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.AffineBase
+public import SchemeTheory.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
 public import SchemeTheory.LimitsOfSchemes.DerivedFunctorAdditive
 
 /-!
-# Cohomology of a scheme over a base ring is additive and linear over that ring
+# Cohomology of a scheme over a base ring is linear over that ring
 
-The proof of [Stacks, Tag 0EX3] (b) reduces to an affine base, `Y' = Spec R'`, and there runs
-`DCAG.EilenbergWatts.iso` on an endofunctor of `ModuleCat R'` whose cohomological factor is
-`(DCAG.Cohomology.AffineBase.moduleGlobalSections X').rightDerived d`. Eilenberg-Watts asks
-for four properties of that endofunctor; this file supplies the two that are about the
-cohomological factor alone, namely that it is additive and `R'`-linear.
+## Main definitions
 
-Both come from `CategoryTheory.Functor.additive_rightDerived` and
-`CategoryTheory.Functor.linear_rightDerived` once the *undervied* global sections functor is
-known to be additive and `R`-linear. Additivity of that is
-`DCAG.Cohomology.AffineBase.moduleGlobalSections_additive`; linearity is
-`linear_moduleGlobalSections` below, and it holds for a reason that is a definitional
-coincidence rather than an argument: the `R`-action on morphisms of module sheaves is
-multiplication by `AlgebraicGeometry.baseRingToSections` open by open
-(`AlgebraicGeometry.baseScalar`), so at the open `⊤` it is already multiplication by the image
-of `r` in `Γ(X, ⊤)`, which is what the `R`-action on `ModuleCat Γ(X, ⊤)` is too.
+* `DCAG.Cohomology.AffineBase.baseSectionsAlgebra`: `Γ(X, ⊤)` is an `R`-algebra for `X` over
+  `Spec R`.
 
 ## Main results
 
-* `DCAG.Cohomology.AffineBase.baseSectionsAlgebra`: `Γ(X, ⊤)` is an `R`-algebra when `X` is a
-  scheme over `Spec R`. This is what makes `ModuleCat Γ(X, ⊤)` an `R`-linear category, hence
-  what makes `R`-linearity of a functor into it a meaningful statement.
-* `DCAG.Cohomology.AffineBase.linear_moduleGlobalSections`: global sections is `R`-linear.
-* `DCAG.Cohomology.AffineBase.linear_rightDerived_moduleGlobalSections`: **the second
-  hypothesis of `DCAG.EilenbergWatts.iso`, for the cohomology functor of a scheme over a
-  base ring.** The first, additivity, needs no base ring and is found by instance search, through
-  `CategoryTheory.Functor.additive_rightDerived`.
-
-## Implementation notes
-
-The two linear structures are passed as `letI` in the statements, as they are in
-`AlgebraicGeometry.quasicoherentIntegralTransform_isLinearOverBase`: neither is a global
-instance, because both depend on the structure morphism `X ⟶ Spec R` and not only on `X`.
-
-`linear_moduleGlobalSections` is proved through `CategoryTheory.Functor.linear_iff`, which
-reduces linearity to the value on `r • 𝟙 M`, and then through a `have` whose declared type
-spells the multiplication at `Γ(X, ⊤)`. The declared type is doing real work: the module
-structure on `(moduleGlobalSections X).obj M` is found over
-`X.ringCatSheaf.obj.obj (op ⊤)`, and the goal asks for it over `Γ(X, ⊤)`; the two are the same
-type but instance search does not see through the abbreviation, so the scalar action has to be
-named at the spelling the goal uses.
-
-## References
-
-* [Stacks Project, Tag 0EX3](https://stacks.math.columbia.edu/tag/0EX3)
+* `DCAG.Cohomology.AffineBase.linear_rightDerived_moduleGlobalSections`: cohomology is `R`-linear.
 -/
 
 @[expose] public section
@@ -70,18 +52,14 @@ namespace DCAG.Cohomology.AffineBase
 
 variable (R : Type u) [CommRing R] (X : Over (Spec (.of R)))
 
-/-- **The functions on a scheme over `Spec R` form an `R`-algebra**, by the structure morphism
-read at the open `⊤`. This is the algebra structure that makes `ModuleCat Γ(X, ⊤)` an
-`R`-linear category. -/
+/-- The functions on a scheme over `Spec R` form an `R`-algebra. -/
 @[instance_reducible]
 noncomputable def baseSectionsAlgebra : Algebra R Γ(X.left, ⊤) :=
   RingHom.toAlgebra (AlgebraicGeometry.baseRingToSections R X (op ⊤))
 
 attribute [local instance] AlgebraicGeometry.modulesLinear baseSectionsAlgebra
 
-/-- **Global sections of module sheaves on a scheme over `Spec R` is `R`-linear.** The
-`R`-action on a morphism of module sheaves is multiplication by the image of the scalar in the
-functions on each open; at `⊤` that is exactly the `R`-action on `ModuleCat Γ(X, ⊤)`. -/
+/-- Global sections of sheaves of modules on a scheme over `Spec R` are `R`-linear. -/
 theorem linear_moduleGlobalSections :
     letI := AlgebraicGeometry.modulesLinear R X
     letI := baseSectionsAlgebra R X
@@ -94,12 +72,9 @@ theorem linear_moduleGlobalSections :
     apply ModuleCat.hom_ext
     rfl
   rw [key, ModuleCat.lsmul_eq_smul_id]
-  rfl
+  ext; rfl
 
-/-- **The second hypothesis of `DCAG.EilenbergWatts.iso` for the cohomology functor of a
-scheme over `Spec R`**: cohomology is `R`-linear. This is the hypothesis that makes the
-Eilenberg-Watts comparison factor through a tensor product over `R`, so it is the one the
-affine case of [Stacks, Tag 0EX3] (b) cannot do without. -/
+/-- Cohomology of sheaves of modules on a scheme over `Spec R` is `R`-linear. -/
 theorem linear_rightDerived_moduleGlobalSections (d : ℕ) :
     letI := AlgebraicGeometry.modulesLinear R X
     letI := baseSectionsAlgebra R X
@@ -110,5 +85,3 @@ theorem linear_rightDerived_moduleGlobalSections (d : ℕ) :
   infer_instance
 
 end DCAG.Cohomology.AffineBase
-
-end

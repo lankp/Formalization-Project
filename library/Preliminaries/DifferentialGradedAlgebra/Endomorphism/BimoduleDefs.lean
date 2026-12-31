@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Endomorphism/BimoduleDefs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -23,14 +23,6 @@ the left action on homogeneous elements.
 * `DifferentialGraded.Bimodule.Hom`: a homomorphism of differential graded bimodules, and the
   resulting category.
 
-## Implementation notes
-
-The compatible left action is recorded as a `DifferentialGradedModule.BimoduleStructure` on the
-fixed right module, i.e. a left action on its underlying complex whose homogeneous multiplications
-are right `B`-linear. Compatibility of a homomorphism with the left action is stated on
-homogeneous elements, where the action is a cochain component; this is the form in which it is
-used, and by additivity it determines the behaviour on all of the module.
-
 ## References
 
 * [Stacks Project, Tag 0FQJ](https://stacks.math.columbia.edu/tag/0FQJ)
@@ -49,11 +41,7 @@ variable {R : Type u} [CommRing R] (A : DifferentialGradedAlgebra R)
 
 /-- A differential graded `(A, B)`-bimodule, presented as a right differential graded `B`-module
 with a compatible left differential graded `A`-action. -/
-@[stacks_fixed 0FQH "(3): a differential graded `(A, B)`-bimodule, presented as in Tag 0FQI by a \
-right differential graded `B`-module together with a left differential graded `A`-action on its \
-underlying complex whose homogeneous multiplications are right `B`-linear; the grading, the \
-differential and the two Leibniz rules are those of the right module and of the left action. Its \
-underlying graded bimodule, part (2), is `DifferentialGraded.Bimodule.toGradedBimodule`"]
+@[stacks_fixed 0FQH "(3), as a right module with a left action, as in Tag 0FQI"]
 structure Bimodule where
   /-- The underlying right differential graded `B`-module. -/
   rightModule : DifferentialGradedModule B
@@ -72,9 +60,9 @@ structure Hom (M N : Bimodule A B) where
   map_left (n p : ℤ) (a : A.grading n) (x : M.rightModule.grading p) :
     rightHom.toFun
         ((show M.rightModule.grading (p + n) from
-          (M.leftAction.1.action n a).v p (p + n) (by omega) x) : M.rightModule.M) =
+          (M.leftAction.1.action n a).v p (p + n) (by lia) x) : M.rightModule.M) =
       ((show N.rightModule.grading (p + n) from
-        (N.leftAction.1.action n a).v p (p + n) (by omega) (rightHom.gradedMap p x)) :
+        (N.leftAction.1.action n a).v p (p + n) (by lia) (rightHom.gradedMap p x)) :
           N.rightModule.M)
 
 /-- The identity homomorphism of a differential graded bimodule. -/
@@ -88,8 +76,8 @@ def Hom.comp {M N P : Bimodule A B} (f : Hom A B M N) (g : Hom A B N P) : Hom A 
   map_left := by
     intro n p a x
     change g.rightHom.toFun (f.rightHom.toFun _) = _
-    rw [f.map_left n p a x, g.map_left n p a (f.rightHom.gradedMap p x)]
-    rfl
+    rw [f.map_left n p a x]
+    exact g.map_left n p a (f.rightHom.gradedMap p x)
 
 /-- The category of differential graded `(A, B)`-bimodules. -/
 instance : Category (Bimodule A B) where

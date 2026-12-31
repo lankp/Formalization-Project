@@ -2,29 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PseudoCoherent/RestrictExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 
 /-!
-# Restriction of modules along an open immersion is exact
-
-For an open immersion of schemes `f`, the restriction functor
-`AlgebraicGeometry.Scheme.Modules.restrictFunctor f` on sheaves of modules is additive and
-preserves finite limits. Being a left adjoint, it also preserves colimits, so it is exact.
+# Restriction of modules along an open immersion of schemes is exact
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.restrictFunctor_additive`: restriction is additive.
-* `AlgebraicGeometry.Scheme.Modules.restrictFunctor_preservesFiniteLimits`: restriction preserves
-  finite limits.
-
-## References
-
-* [The Stacks Project, Lemma 36.14.2 (0A86)](https://stacks.math.columbia.edu/tag/0A86)
+* `AlgebraicGeometry.Scheme.Modules.restrictFunctor_additive` and
+  `AlgebraicGeometry.Scheme.Modules.restrictFunctor_preservesFiniteLimits`.
 -/
 
 @[expose] public noncomputable section
@@ -35,16 +25,16 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 universe u
 
-/-- Restriction of sheaves of modules along an open immersion is additive. -/
-public instance restrictFunctor_additive {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] :
-    (restrictFunctor f).Additive :=
+variable {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
+
+/-- Restriction of modules along an open immersion is additive. -/
+instance restrictFunctor_additive : (restrictFunctor f).Additive :=
   letI : PreservesBinaryBiproducts (restrictFunctor f) :=
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   Functor.additive_of_preservesBinaryBiproducts _
 
-/-- Restriction of sheaves of modules along an open immersion preserves finite limits. -/
-public instance restrictFunctor_preservesFiniteLimits {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [IsOpenImmersion f] : PreservesFiniteLimits (restrictFunctor f) :=
+/-- Restriction of modules along an open immersion is left exact. -/
+instance restrictFunctor_preservesFiniteLimits : PreservesFiniteLimits (restrictFunctor f) :=
   have : PreservesLimitsOfSize.{0, 0} (toPresheaf Y) := preservesLimitsOfSize_shrink _
   have : PreservesFiniteLimits
       ((Functor.whiskeringLeft _ _ Ab.{u}).obj f.opensFunctor.op) := inferInstance

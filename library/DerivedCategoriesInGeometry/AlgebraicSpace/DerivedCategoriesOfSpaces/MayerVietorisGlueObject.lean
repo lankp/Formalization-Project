@@ -2,81 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisGlueObject.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZeroExact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingNoetherian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalk
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenImmersionModulePushforward
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EtaleDerivedPushforwardAdjunction
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisGlueing
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedOnComplementClauses
-public import Mathlib.CategoryTheory.Adjunction.Triple
-public import Preliminaries.Categories.Adjunction.AdjunctionUnit
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
 
 /-!
 # The glued object of an elementary distinguished square
 
-Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a
-scheme `S`, let `P = U ×_X V` be its intersection and write `(-)|_Y` for restriction of modules
-along the étale morphism `j_Y : Y ⟶ X`.  The first assertion of Stacks 08HB says that an object
-`A` of `D(𝒪_U)`, an object `B` of `D(𝒪_V)` and an isomorphism `c : A|_P ⟶ B|_P` are glued by an
-object `F` of `D(𝒪_X)` and isomorphisms `f : F|_U ⟶ A`, `g : F|_V ⟶ B` with
-`c = g|_P ∘ f^{-1}|_P`.  This file proves it, by the source's argument: `F` is the fibre of
-
-`Rj_{U,*}A ⊕ Rj_{V,*}B ⟶ Rj_{P,*}(B|_P)`.
+Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square of algebraic spaces and `P = U ×_X
+V`.  An object `A` of `D(𝒪_U)`, an object `B` of `D(𝒪_V)` and an isomorphism `A|_P ≅ B|_P` come from
+an object of `D(𝒪_X)`.
 
 ## Main results
 
-* `CategoryTheory.isIso_fst_of_distinguished_triangle` and
-  `…isIso_map_fst_of_distinguished_triangle`: in a distinguished triangle
-  `F ⟶ A ⊞ B ⟶ W ⟶ F[1]` whose second map is invertible on the `B`-summand, the `A`-coordinate
-  of the first map is invertible, and a triangulated functor inverting the former inverts the
-  latter.
-* `CategoryTheory.isIso_of_isIso_map_of_bijective_comp_on_kernel`: a triangulated functor is
-  conservative on the morphisms it inverts, given bijectivity of composition on the objects it
-  kills.
-* `CategoryTheory.isZero_restrict_rightAdjoint_of_isZero_restrict`: given adjunctions
-  `sh_U ⊣ r_U`, `r_V ⊣ R_V`, `sh_P ⊣ r_{VP}` and an identification
-  `r_{UP} ⋙ sh_P ≅ sh_U ⋙ r_V`, the object `r_U(R_V Z)` vanishes whenever `r_{VP} Z` does.
-* `CategoryTheory.exists_gluing_triangle`: the fibre of the difference of the two canonical
-  maps into `R_P(Q_V B)`, with the two transposes it carries and their compatibility with `c`.
-* `CategoryTheory.exists_glue_of_restrictionData`: the whole triangulated argument for the
-  existence of the glued object, in an arbitrary pretriangulated category with the four
-  adjunctions, the extension by zero on `V` and the two identifications of iterated
-  restrictions.
-* `AlgebraicGeometry.Space.isIso_etaleModuleLowerShriekAdjunction_unit` and
-  `…isIso_derivedEtaleModuleLowerShriekAdjunction_unit`: along an open immersion the unit
-  `M ⟶ (j_!M)|_U` of extension by zero against restriction is an isomorphism, on modules and
-  on unbounded derived categories.
-* `AlgebraicGeometry.Space.isIso_counit_mapDerivedCategory_of_isOpenImmersion`: along an open
-  immersion the counit `(R E)|_U ⟶ E` of any right adjoint `R` of derived restriction is an
-  isomorphism.
-* `AlgebraicGeometry.Space.isIso_unit_mapDerivedCategory_lowerShriek_of_isZero_edsRestrictSnd`:
-  the unit `Z ⟶ (j_{V!}Z)|_V` is an isomorphism as soon as `Z|_P = 0`; this is where the
-  defining condition of the square enters, through clause (1)(b) of Stacks 08GG.
-* `AlgebraicGeometry.Space.exists_glued_object`: **the first assertion of Stacks 08HB**.
-
-## Implementation notes
-
-The compatibility `c = g|_P ∘ f^{-1}|_P` is written with the two identifications
-`AlgebraicGeometry.Space.edsDerivedRestrictCompOpen` and `…edsDerivedRestrictCompEtale` of the
-two iterated restrictions with the restriction to `P`, which the source writes silently; it is
-the spelling of the hypothesis `hc` of the induced-morphism statement, so the two assertions
-compose in
-`AlgebraicSpace/DerivedCategoriesOfSpaces/MayerVietorisGlueingTag.lean`.
-
-The derived direct images are not data of the statement.  Each is a right adjoint of derived
-restriction, which exists by
-`AlgebraicGeometry.Space.nonempty_etaleModulePullback_mapDerivedCategory_adjunction`; its
-additivity, its shift-commutation and its triangulatedness are those of a right adjoint of a
-triangulated functor.  Extension by zero is `AlgebraicGeometry.Space.etaleModuleLowerShriek`.
+* `CategoryTheory.isIso_fst_of_distinguished_triangle`,
+  `CategoryTheory.isIso_map_fst_of_distinguished_triangle`
+* `CategoryTheory.isIso_of_isIso_map_of_bijective_comp_on_kernel`: a criterion for a morphism that a
+  triangulated functor inverts to be an isomorphism.
+* `CategoryTheory.exists_glue_of_restrictionData`: glueing in pretriangulated categories.
+* `AlgebraicGeometry.Space.isIso_etaleModuleLowerShriekAdjunction_unit`,
+  `AlgebraicGeometry.Space.isIso_counit_mapDerivedCategory_of_isOpenImmersion`: the adjunctions of
+  the restriction along an open immersion.
+* `AlgebraicGeometry.Space.exists_glued_object`
 
 ## References
 
-* [Stacks Project, Tag 08HB](https://stacks.math.columbia.edu/tag/08HB)
 * [Stacks Project, Tag 08GG](https://stacks.math.columbia.edu/tag/08GG)
 * [Stacks Project, Tag 08HA](https://stacks.math.columbia.edu/tag/08HA)
+* [Stacks Project, Tag 08HB](https://stacks.math.columbia.edu/tag/08HB)
 -/
 
 @[expose] public noncomputable section
@@ -89,8 +56,7 @@ namespace CategoryTheory
 
 section Construct
 
-/-- A morphism into the value of a right adjoint vanishes as soon as the left adjoint kills
-its source: its transpose is a morphism out of a zero object. -/
+/-- Let `L ⊣ R`.  If `L Z` is zero, then every morphism `Z ⟶ R A` is zero. -/
 theorem hom_eq_zero_of_isZero_leftAdjoint {C : Type u₁} [Category.{v₁} C] {D : Type u₂}
     [Category.{v₂} D] [Preadditive C] [Preadditive D] {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R)
     [L.Additive] {Z : C} (hZ : IsZero (L.obj Z)) {A : D} (f : Z ⟶ R.obj A) : f = 0 := by
@@ -98,14 +64,13 @@ theorem hom_eq_zero_of_isZero_leftAdjoint {C : Type u₁} [Category.{v₁} C] {D
   rw [adj.homAddEquiv_symm_zero]
   exact hZ.eq_of_src _ _
 
-/-- A morphism out of the value of a left adjoint vanishes as soon as the right adjoint kills
-its target: its transpose is a morphism into a zero object. -/
+/-- Let `L ⊣ R`.  If `R A` is zero, then every morphism `L Z ⟶ A` is zero. -/
 theorem hom_eq_zero_of_isZero_rightAdjoint {C : Type u₁} [Category.{v₁} C] {D : Type u₂}
-    [Category.{v₂} D] [HasZeroMorphisms C] [HasZeroMorphisms D] {L : C ⥤ D} {R : D ⥤ C}
+    [Category.{v₂} D] [HasZeroMorphisms D] {L : C ⥤ D} {R : D ⥤ C}
     (adj : L ⊣ R) {A : D} (hA : IsZero (R.obj A)) {Z : C} (f : L.obj Z ⟶ A) : f = 0 :=
   (adj.homEquiv Z A).injective (hA.eq_of_tgt _ _)
 
-/-- A morphism into the value of an additive right adjoint vanishes if its transpose does. -/
+/-- Let `L ⊣ R` with `R` additive.  A morphism `X ⟶ R Y` is zero if its transpose is. -/
 private theorem eq_zero_of_homEquiv_symm_eq_zero {C : Type u₁} [Category.{v₁} C] {D : Type u₂}
     [Category.{v₂} D] [Preadditive C] [Preadditive D] {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R)
     [R.Additive] {X : C} {Y : D} (f : X ⟶ R.obj Y) (h : (adj.homEquiv X Y).symm f = 0) :
@@ -113,18 +78,11 @@ private theorem eq_zero_of_homEquiv_symm_eq_zero {C : Type u₁} [Category.{v₁
   rw [← (adj.homEquiv X Y).apply_symm_apply f, h, Adjunction.homEquiv_unit, Functor.map_zero,
     comp_zero]
 
-/-- **The restriction of a right adjoint vanishes where the restriction of its argument does.**
-Let `adjU : sh_U ⊣ r_U` and `adjP : sh_P ⊣ r_{VP}` be adjunctions of extension-by-zero type,
-let `adjV : r_V ⊣ R_V` exhibit `R_V` as a right adjoint of `r_V`, and let
-`e : r_{UP} ⋙ sh_P ≅ sh_U ⋙ r_V` be the base-change identification of the two composites from
-`DU` to `DV`.  Then `r_U(R_V Z)` vanishes for every object `Z` with `r_{VP} Z = 0`.
-
-Indeed a morphism `r_U(R_V Z) ⟶ r_U(R_V Z)` transposes across `adjU`, then across `adjV`, then
-across `e` and `adjP`, into a morphism with target `r_{VP} Z = 0`; so the identity of
-`r_U(R_V Z)` vanishes. -/
+/-- Let `sh_U ⊣ r_U`, `r_V ⊣ R_V` and `sh_P ⊣ r_{VP}` be adjunctions with `r_{UP} ⋙ sh_P ≅ sh_U ⋙
+r_V`. If `r_{VP} Z` is zero, then `r_U (R_V Z)` is zero. -/
 theorem isZero_restrict_rightAdjoint_of_isZero_restrict {DX : Type u₁} [Category.{v₁} DX]
     [Preadditive DX] {DU : Type u₂} [Category.{v₂} DU] [Preadditive DU] {DV : Type u₃}
-    [Category.{v₃} DV] [Preadditive DV] {DP : Type u₄} [Category.{v₄} DP] [Preadditive DP]
+    [Category.{v₃} DV] [Preadditive DV] {DP : Type u₄} [Category.{v₄} DP]
     {rU : DX ⥤ DU} {shU : DU ⥤ DX} (adjU : shU ⊣ rU)
     {rV : DX ⥤ DV} {RV : DV ⥤ DX} (adjV : rV ⊣ RV)
     {rVP : DV ⥤ DP} {shP : DP ⥤ DV} (adjP : shP ⊣ rVP)
@@ -136,15 +94,12 @@ theorem isZero_restrict_rightAdjoint_of_isZero_restrict {DX : Type u₁} [Catego
     have h := hom_eq_zero_of_isZero_rightAdjoint adjP hZ (e.hom.app (rU.obj (RV.obj Z)) ≫ β)
     calc β = e.inv.app (rU.obj (RV.obj Z)) ≫ e.hom.app (rU.obj (RV.obj Z)) ≫ β := by simp
       _ = 0 := by rw [h, comp_zero]
-  have hX : ∀ α : shU.obj (rU.obj (RV.obj Z)) ⟶ RV.obj Z, α = 0 := fun α =>
+  have hX : ∀ α : shU.obj (rU.obj (RV.obj Z)) ⟶ RV.obj Z, α = 0 := fun α ↦
     eq_zero_of_homEquiv_symm_eq_zero adjV α (hV _)
   exact eq_zero_of_homEquiv_symm_eq_zero adjU (𝟙 _) (hX _)
 
-/-- **A distinguished triangle whose second map is a split epi onto a biproduct summand.**  If
-`F ⟶ A ⊞ B ⟶ W ⟶ F[1]` is distinguished and the `B`-component `b : B ⟶ W` of its second map is
-invertible, then the `A`-component `F ⟶ A` of its first map is invertible: the second map is a
-split epi, so the first is a mono, and the `B`-coordinate of the first map is determined by its
-`A`-coordinate. -/
+/-- Let `F ⟶ A ⊞ B ⟶ W ⟶ F[1]` be distinguished.  If `B ⟶ W` is an isomorphism, then so is `F ⟶ A`.
+-/
 theorem isIso_fst_of_distinguished_triangle {C : Type u₁} [Category.{v₁} C] [Preadditive C]
     [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
     {F A B W : C} (f : F ⟶ A ⊞ B) (a : A ⟶ W) (b : B ⟶ W) (δ : W ⟶ F⟦(1 : ℤ)⟧)
@@ -169,24 +124,23 @@ theorem isIso_fst_of_distinguished_triangle {C : Type u₁} [Category.{v₁} C] 
     apply biprod.hom_ext
     · simpa only [Category.assoc] using hxy
     · simp only [Category.assoc, hf₂, Preadditive.comp_neg]
-      simpa only [← Category.assoc] using congrArg (fun q => -(q ≫ a ≫ inv b)) hxy
+      simpa only [← Category.assoc] using congrArg (fun q ↦ -(q ≫ a ≫ inv b)) hxy
   · intro x
     obtain ⟨y, hy⟩ := Triangle.coyoneda_exact₂ _ hT
       (biprod.lift x (-(x ≫ a ≫ inv b))) (by simp)
     refine ⟨y, ?_⟩
     simpa only [Triangle.mk_mor₁, Category.assoc, biprod.lift_fst] using
-      (congrArg (fun q => q ≫ biprod.fst) hy).symm
+      (congrArg (fun q ↦ q ≫ biprod.fst) hy).symm
 
-/-- The image of `CategoryTheory.isIso_fst_of_distinguished_triangle` under a triangulated
-functor: if `L` inverts the `B`-component of the second map of a distinguished triangle
-`F ⟶ A ⊞ B ⟶ W ⟶ F[1]`, then `L` inverts the `A`-component of its first map. -/
+/-- Let `F ⟶ A ⊞ B ⟶ W ⟶ F[1]` be distinguished and `L` a triangulated functor.  If `L` inverts `B ⟶
+W`, then it inverts `F ⟶ A`. -/
 theorem isIso_map_fst_of_distinguished_triangle {C : Type u₁} [Category.{v₁} C]
     {D : Type u₂} [Category.{v₂} D]
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
     [Preadditive D] [HasZeroObject D] [HasShift D ℤ]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
-    (L : C ⥤ D) [L.Additive] [L.CommShift ℤ] [L.IsTriangulated]
+    (L : C ⥤ D) [L.CommShift ℤ] [L.IsTriangulated]
     {F A B W : C} (t : F ⟶ A ⊞ B) (a : A ⟶ W) (b : B ⟶ W) (δ : W ⟶ F⟦(1 : ℤ)⟧)
     (hT : Triangle.mk t (biprod.desc a b) δ ∈ distTriang C) [IsIso (L.map b)] :
     IsIso (L.map (t ≫ biprod.fst)) := by
@@ -207,20 +161,17 @@ theorem isIso_map_fst_of_distinguished_triangle {C : Type u₁} [Category.{v₁}
   have h := isIso_fst_of_distinguished_triangle _ _ _ _ hT'
   simpa only [Functor.map_comp, Functor.mapBiprod_hom, Category.assoc, biprod.lift_fst] using h
 
-/-- **Conservativity of a triangulated functor on the subcategory it does not kill.**  Let `P`
-be a triangulated functor and `g : X ⟶ Y` a morphism with `P g` invertible.  If composition
-with `g` is bijective on morphisms out of every object that `P` kills, then `g` itself is
-invertible: the cone of `g` is killed by `P`, hence the connecting map out of it vanishes, so
-`g` is a split mono whose cone has a vanishing identity. -/
+/-- Let `P` be a triangulated functor and `g : X ⟶ Y` a morphism with `P g` an isomorphism.  If
+`Hom(Z, X) ⟶ Hom(Z, Y)` is bijective for each `Z` with `P Z = 0`, then `g` is an isomorphism. -/
 theorem isIso_of_isIso_map_of_bijective_comp_on_kernel {C : Type u₁} [Category.{v₁} C]
     {D : Type u₂} [Category.{v₂} D]
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
     [Preadditive D] [HasZeroObject D] [HasShift D ℤ]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
-    (P : C ⥤ D) [P.Additive] [P.CommShift ℤ] [P.IsTriangulated]
+    (P : C ⥤ D) [P.CommShift ℤ] [P.IsTriangulated]
     {X Y : C} (g : X ⟶ Y) [IsIso (P.map g)]
-    (hg : ∀ Z, IsZero (P.obj Z) → Function.Bijective (fun a : Z ⟶ X => a ≫ g)) : IsIso g := by
+    (hg : ∀ Z, IsZero (P.obj Z) → Function.Bijective (fun a : Z ⟶ X ↦ a ≫ g)) : IsIso g := by
   obtain ⟨K, b, δ, hT⟩ := distinguished_cocone_triangle g
   let T := Triangle.mk g b δ
   have hK : IsZero (P.obj K) :=
@@ -242,10 +193,8 @@ theorem isIso_of_isIso_map_of_bijective_comp_on_kernel {C : Type u₁} [Category
     rw [hgb, comp_zero]
   exact (T.isZero₃_iff_isIso₁ hT).mp ((IsZero.iff_id_eq_zero K).mpr hid)
 
-/-- **Composition with the second coordinate of the first map of a distinguished triangle.**
-Let `F ⟶ A ⊞ B ⟶ W ⟶ F[1]` be distinguished with first map `(u, v)` and let `Z` be an object
-admitting no nonzero morphism to `A`, to `W` or to `W[-1]`.  Then composition with `v` is a
-bijection from morphisms `Z ⟶ F` to morphisms `Z ⟶ B`. -/
+/-- Let `F ⟶ A ⊞ B ⟶ W ⟶ F[1]` be distinguished with first map `(u, v)`, and let `Z` have no nonzero
+morphism to `A`, `W` or `W[-1]`.  Then `v` gives a bijection `Hom(Z, F) ⟶ Hom(Z, B)`. -/
 theorem bijective_comp_snd_of_distinguished_triangle {C : Type u₁} [Category.{v₁} C]
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
@@ -253,7 +202,7 @@ theorem bijective_comp_snd_of_distinguished_triangle {C : Type u₁} [Category.{
     (hT : Triangle.mk (biprod.lift u v) d δ ∈ distTriang C)
     (hA : ∀ a : Z ⟶ A, a = 0) (hW : ∀ a : Z ⟶ W, a = 0)
     (hW' : ∀ a : Z ⟶ W⟦(-1 : ℤ)⟧, a = 0) :
-    Function.Bijective (fun a : Z ⟶ F => a ≫ v) := by
+    Function.Bijective (fun a : Z ⟶ F ↦ a ≫ v) := by
   constructor
   · intro a b hab
     apply sub_eq_zero.mp
@@ -270,22 +219,21 @@ theorem bijective_comp_snd_of_distinguished_triangle {C : Type u₁} [Category.{
       (hW (biprod.lift 0 b ≫ d))
     refine ⟨a, ?_⟩
     simpa only [Triangle.mk_mor₁, Category.assoc, biprod.lift_snd] using
-      (congrArg (fun t => t ≫ biprod.snd) ha).symm
+      (congrArg (fun t ↦ t ≫ biprod.snd) ha).symm
 
-/-- **Transport of a bijection along two adjunctions.**  Let `a : L ⊣ R` and `b : E ⊣ L`, and
-let `Z` be an object at which the unit of `b` is invertible.  If composition with
-`v : F ⟶ R B` is bijective on morphisms out of `E Z`, then composition with the transpose of
-`v` is bijective on morphisms out of `Z`. -/
+/-- Let `a : L ⊣ R` and `b : E ⊣ L`, and let the unit of `b` at `Z` be an isomorphism.  If `v : F ⟶
+R B` gives a bijection on morphisms from `E Z`, then its transpose `L F ⟶ B` gives a bijection on
+morphisms from `Z`. -/
 theorem bijective_comp_of_adjunctions {C : Type u₁} [Category.{v₁} C] {D : Type u₂}
     [Category.{v₂} D] {L : C ⥤ D} {R E : D ⥤ C} (a : L ⊣ R) (b : E ⊣ L)
     (Z : D) [IsIso (b.unit.app Z)] {F : C} {B : D} (v : F ⟶ R.obj B)
-    (hv : Function.Bijective (fun x : E.obj Z ⟶ F => x ≫ v)) :
-    Function.Bijective (fun x : Z ⟶ L.obj F => x ≫ (a.homEquiv F B).symm v) := by
+    (hv : Function.Bijective (fun x : E.obj Z ⟶ F ↦ x ≫ v)) :
+    Function.Bijective (fun x : Z ⟶ L.obj F ↦ x ≫ (a.homEquiv F B).symm v) := by
   let eL := b.homEquiv Z F
   let eR : (E.obj Z ⟶ R.obj B) ≃ (Z ⟶ B) :=
     (a.homEquiv (E.obj Z) B).symm.trans
-      { toFun := fun x => b.unit.app Z ≫ x
-        invFun := fun x => inv (b.unit.app Z) ≫ x
+      { toFun := fun x ↦ b.unit.app Z ≫ x
+        invFun := fun x ↦ inv (b.unit.app Z) ≫ x
         left_inv := by intro x; simp
         right_inv := by intro x; simp }
   have ht (x : E.obj Z ⟶ F) : eR (x ≫ v) = eL x ≫ (a.homEquiv F B).symm v := by
@@ -295,9 +243,9 @@ theorem bijective_comp_of_adjunctions {C : Type u₁} [Category.{v₁} C] {D : T
   simpa only [Function.comp_def, ht, Equiv.apply_symm_apply] using
     eR.bijective.comp (hv.comp eL.symm.bijective)
 
-/-- The transpose of `x ≫ α` where `α` is itself the transpose of a composite built from the
-counit of `L ⊣ R` read through `e : L ⋙ Q ≅ H`: it is the transpose of `x` pushed through `Q`
-and conjugated by `e`. -/
+/-- Let `L ⊣ R`, `H ⊣ T` and `e : L ⋙ Q ≅ H`.  Let `α : R A ⟶ T Z` be the transpose of the composite
+of `Q` of the counit with `c : Q A ⟶ Z`.  The transpose of `x ≫ α`, for `x : F ⟶ R A`, is the
+composite of `Q` of the transpose of `x` with `c`. -/
 theorem adjoint_restriction_map {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     {E : Type u₃} [Category.{v₃} E] {L : C ⥤ D} {R : D ⥤ C} {H : C ⥤ E} {T : E ⥤ C}
     (Q : D ⥤ E) (adjL : L ⊣ R) (adjH : H ⊣ T) (e : L ⋙ Q ≅ H)
@@ -307,19 +255,13 @@ theorem adjoint_restriction_map {C : Type u₁} [Category.{v₁} C] {D : Type u�
           (e.inv.app (R.obj A) ≫ Q.map (adjL.counit.app A) ≫ c)) =
       e.inv.app F ≫ Q.map ((adjL.homEquiv F A).symm x) ≫ c := by
   rw [adjH.homEquiv_naturality_left_symm, Equiv.symm_apply_apply]
-  simp only [Adjunction.homEquiv_symm_apply, Functor.map_comp, Category.assoc]
-  rw [e.inv.naturality_assoc]
-  rfl
+  simpa only [Adjunction.homEquiv_symm_apply, Functor.map_comp, Category.assoc, Functor.comp_map]
+    using e.inv.naturality_assoc x (Q.map (adjL.counit.app A) ≫ c)
 
-/-- **The glueing triangle.**  Let `r_U ⊣ R_U`, `r_V ⊣ R_V` and `r_P ⊣ R_P` be adjunctions out
-of a pretriangulated category `C`, let `Q_U` and `Q_V` be functors with
-`e_U : r_U ⋙ Q_U ≅ r_P` and `e_V : r_V ⋙ Q_V ≅ r_P`, and let `c : Q_U A ≅ Q_V B` be an
-isomorphism.  The fibre `F` of the difference of the two canonical maps
-`R_U A ⟶ R_P (Q_V B)` and `R_V B ⟶ R_P (Q_V B)` comes with maps `u : F ⟶ R_U A` and
-`v : F ⟶ R_V B` whose transposes `r_U F ⟶ A` and `r_V F ⟶ B` induce `c` on the overlap.
-
-This is the object the source of Stacks 08HB builds as the fibre of
-`Rj_{U,*}A ⊕ Rj_{V,*}B ⟶ Rj_{U ×_X V,*}(B|_{U ×_X V})`. -/
+/-- Let `r_U ⊣ R_U`, `r_V ⊣ R_V` and `r_P ⊣ R_P` be adjunctions out of a pretriangulated category
+`C`, let `r_U ⋙ Q_U ≅ r_P` and `r_V ⋙ Q_V ≅ r_P`, and let `c : Q_U A ≅ Q_V B`.  The fibre `F` of the
+difference of the maps `R_U A ⟶ R_P (Q_V B)` and `R_V B ⟶ R_P (Q_V B)` has maps to `R_U A` and `R_V
+B` whose transposes `r_U F ⟶ A` and `r_V F ⟶ B` give `c`. -/
 theorem exists_gluing_triangle {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     {E : Type u₃} [Category.{v₃} E] {W : Type u₄} [Category.{v₄} W]
     [Preadditive C] [HasZeroObject C] [HasBinaryBiproducts C] [HasShift C ℤ]
@@ -352,14 +294,13 @@ theorem exists_gluing_triangle {C : Type u₁} [Category.{v₁} C] {D : Type u�
       exact sub_eq_zero.mp hz
     have h := congrArg (adjH.homEquiv F (PV.obj B)).symm he
     rw [adjoint_restriction_map, adjoint_restriction_map] at h
-    have h' := congrArg (fun q => eU.hom.app F ≫ q) h
+    have h' := congrArg (fun q ↦ eU.hom.app F ≫ q) h
     dsimp only [Functor.id_obj] at h'
     simpa only [Category.assoc, Iso.hom_inv_id_app_assoc, Category.comp_id] using h'
 
-/-- **The second canonical map of the glueing triangle factors through the unit.**  The
-transpose of the composite of the counit of `a : L ⊣ R` with `e : L ⋙ Q ≅ H` is the image
-under `R` of the unit of `b : Q ⊣ S`, followed by the comparison of the two right adjoints of
-`L ⋙ Q`.  This is what exhibits the `V`-component of the glueing triangle as a unit map. -/
+/-- Let `a : L ⊣ R`, `b : Q ⊣ S`, `d : H ⊣ T` and `e : L ⋙ Q ≅ H`.  The transpose under `d` of `Q`
+of the counit of `a` is `R` of the unit of `b`, followed by the isomorphism of the right adjoints of
+`L ⋙ Q`. -/
 theorem adjoint_factor {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     {W : Type u₄} [Category.{v₄} W] {L : C ⥤ D} {R : D ⥤ C} {Q : D ⥤ W} {S : W ⥤ D}
     {H : C ⥤ W} {T : W ⥤ C} (a : L ⊣ R) (b : Q ⊣ S) (d : H ⊣ T) (e : L ⋙ Q ≅ H) (B : D) :
@@ -392,9 +333,8 @@ theorem adjoint_factor {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Cate
   rw [reassoc_of% hnatE, ← Q.map_comp_assoc, hnatC, Q.map_comp, Category.assoc, htri]
   simp
 
-/-- **A triangulated functor inverts a unit map whose cone it kills.**  Let `adj : L ⊣ R` with
-`L` triangulated and invertible counit, and let `F` be a triangulated functor killing every
-object that `L` kills.  Then `F` inverts the unit of `adj` at every object. -/
+/-- Let `L ⊣ R` with `L` triangulated and the counit an isomorphism, and let `F` be a triangulated
+functor with `F Z = 0` if `L Z = 0`.  Then `F` inverts the unit. -/
 theorem isIso_map_unit_of_kernel_le {C : Type u₁} [Category.{v₁} C] {D : Type u₂}
     [Category.{v₂} D] {E : Type u₃} [Category.{v₃} E]
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
@@ -404,8 +344,8 @@ theorem isIso_map_unit_of_kernel_le {C : Type u₁} [Category.{v₁} C] {D : Typ
     [Preadditive E] [HasZeroObject E] [HasShift E ℤ]
     [∀ n : ℤ, (shiftFunctor E n).Additive] [Pretriangulated E]
     {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R)
-    [L.Additive] [L.CommShift ℤ] [L.IsTriangulated] [IsIso adj.counit]
-    (F : C ⥤ E) [F.Additive] [F.CommShift ℤ] [F.IsTriangulated]
+    [L.CommShift ℤ] [L.IsTriangulated] [IsIso adj.counit]
+    (F : C ⥤ E) [F.CommShift ℤ] [F.IsTriangulated]
     (hF : ∀ Z, IsZero (L.obj Z) → IsZero (F.obj Z)) (A : C) :
     IsIso (F.map (adj.unit.app A)) := by
   have : IsIso (L.map (adj.unit.app A)) := by
@@ -434,35 +374,79 @@ variable {DX : Type u₁} [Category.{v₁} DX] [Preadditive DX] [HasZeroObject D
   {DP : Type u₄} [Category.{v₄} DP] [Preadditive DP] [HasZeroObject DP] [HasShift DP ℤ]
   [∀ n : ℤ, (shiftFunctor DP n).Additive] [Pretriangulated DP]
 
-/-- **Glueing an object out of a restriction datum along a Mayer–Vietoris situation.**  Let
-`DX`, `DU`, `DV`, `DP` be pretriangulated categories, let
+omit [HasBinaryBiproducts DX] in
+/-- Let `rV ⊣ RV`, `rVP ⊣ RVP` and `rP ⊣ RP` with `rV ⋙ rVP ≅ rP`, and suppose that the counit of
+`rVP ⊣ RVP` is an isomorphism and that `RV ⋙ rU` vanishes on the kernel of `rVP`.  Then `rU` takes
+the canonical map `RV B ⟶ RP (rVP B)` to an isomorphism. -/
+private theorem isIso_map_homEquiv_of_kernel_le (rU : DX ⥤ DU)
+    {rV : DX ⥤ DV} {RV : DV ⥤ DX} (adjV : rV ⊣ RV)
+    {rP : DX ⥤ DP} {RP : DP ⥤ DX} (adjP : rP ⊣ RP)
+    {rVP : DV ⥤ DP} {RVP : DP ⥤ DV} (adjQ : rVP ⊣ RVP) (cmpV : rV ⋙ rVP ≅ rP)
+    [rU.CommShift ℤ] [rU.IsTriangulated] [rVP.CommShift ℤ] [rVP.IsTriangulated]
+    [RV.CommShift ℤ] [RV.IsTriangulated] [IsIso adjQ.counit]
+    (hvanPush : ∀ Z : DV, IsZero (rVP.obj Z) → IsZero (rU.obj (RV.obj Z))) (B : DV) :
+    IsIso (rU.map (adjP.homEquiv (RV.obj B) (rVP.obj B)
+      (cmpV.inv.app (RV.obj B) ≫ rVP.map (adjV.counit.app B) ≫ 𝟙 _))) := by
+  rw [Category.comp_id, adjoint_factor adjV adjQ adjP cmpV, rU.map_comp]
+  have : IsIso (rU.map (RV.map (adjQ.unit.app B))) :=
+    isIso_map_unit_of_kernel_le adjQ (RV ⋙ rU) hvanPush B
+  infer_instance
 
-* `adjU : r_U ⊣ R_U`, `adjV : r_V ⊣ R_V`, `adjP : r_P ⊣ R_P` be adjunctions out of `DX`,
-* `adjQ : r_{VP} ⊣ R_{VP}` an adjunction from `DV` to `DP`,
-* `adjShV : sh_V ⊣ r_V` an adjunction exhibiting `sh_V` as a left adjoint of `r_V`,
-* `cmpU : r_U ⋙ r_{UP} ≅ r_P` and `cmpV : r_V ⋙ r_{VP} ≅ r_P` identify the two iterated
-  restrictions with the restriction to the overlap.
+omit [Preadditive DX] [HasZeroObject DX] [HasBinaryBiproducts DX] [HasShift DX ℤ]
+  [∀ n : ℤ, (shiftFunctor DX n).Additive] [Pretriangulated DX] [Preadditive DU] [HasZeroObject DU]
+  [HasShift DU ℤ] [∀ n : ℤ, (shiftFunctor DU n).Additive] [Pretriangulated DU] [Preadditive DV]
+  [HasZeroObject DV] [HasShift DV ℤ] [∀ n : ℤ, (shiftFunctor DV n).Additive] [Pretriangulated DV]
+  [Preadditive DP] [HasZeroObject DP] [HasShift DP ℤ] [∀ n : ℤ, (shiftFunctor DP n).Additive]
+  [Pretriangulated DP] in
+/-- If `f` and `g` are isomorphisms with `f|_P ≫ c = g|_P` on `F|_P`, then `c = f⁻¹|_P ≫ g|_P`. -/
+private theorem exists_iso_of_map_comp_eq {rU : DX ⥤ DU} {rV : DX ⥤ DV} {rP : DX ⥤ DP}
+    {rVP : DV ⥤ DP} (rUP : DU ⥤ DP) (cmpU : rU ⋙ rUP ≅ rP) (cmpV : rV ⋙ rVP ≅ rP)
+    {A : DU} {B : DV} (c : rUP.obj A ≅ rVP.obj B) {F : DX} (f : rU.obj F ⟶ A) (g : rV.obj F ⟶ B)
+    [IsIso f] [IsIso g]
+    (h : rUP.map f ≫ c.hom = cmpU.hom.app F ≫ cmpV.inv.app F ≫ rVP.map g) :
+    ∃ (F : DX) (f : rU.obj F ≅ A) (g : rV.obj F ≅ B),
+      c.hom = rUP.map f.inv ≫ cmpU.hom.app F ≫ cmpV.inv.app F ≫ rVP.map g.hom := by
+  refine ⟨F, asIso f, asIso g, ?_⟩
+  rw [asIso_hom, ← h, ← Category.assoc, ← Functor.map_comp, asIso_inv, IsIso.inv_hom_id, rUP.map_id,
+    Category.id_comp]
 
-Suppose the counits of `adjU` and of `adjQ` are invertible, and that for every object `Z` of
-`DV` whose restriction `r_{VP} Z` to the overlap vanishes,
+omit [HasZeroObject DU] [HasShift DU ℤ] [∀ n : ℤ, (shiftFunctor DU n).Additive] [Pretriangulated DU]
+  [Preadditive DV] [HasZeroObject DV] [HasShift DV ℤ] [∀ n : ℤ, (shiftFunctor DV n).Additive]
+  [Pretriangulated DV] [HasZeroObject DP] [∀ n : ℤ, (shiftFunctor DP n).Additive]
+  [Pretriangulated DP] in
+/-- Let `F ⟶ RU A ⊞ RV B ⟶ RP W` be part of a distinguished triangle, with right adjoints `RU`, `RV`
+and `RP` of `rU`, `rV` and `rP`, and let `shV` be left adjoint to `rV`.  If `Z ≅ rV (shV Z)` and
+`shV Z` is killed by `rU` and `rP`, then the map `rV F ⟶ B` is bijective on the morphisms out of
+`Z`. -/
+private theorem bijective_comp_of_isZero_shriek {rU : DX ⥤ DU} {RU : DU ⥤ DX} (adjU : rU ⊣ RU)
+    {rV : DX ⥤ DV} {RV : DV ⥤ DX} (adjV : rV ⊣ RV) {rP : DX ⥤ DP} {RP : DP ⥤ DX} (adjP : rP ⊣ RP)
+    {shV : DV ⥤ DX} (adjShV : shV ⊣ rV) [rU.Additive] [rP.Additive] [RP.CommShift ℤ]
+    {F : DX} {A : DU} {B : DV} {W : DP}
+    {u : F ⟶ RU.obj A} {v : F ⟶ RV.obj B} {d : RU.obj A ⊞ RV.obj B ⟶ RP.obj W}
+    {δ : RP.obj W ⟶ F⟦(1 : ℤ)⟧} (hT : Triangle.mk (biprod.lift u v) d δ ∈ distTriang DX)
+    (Z : DV) [IsIso (adjShV.unit.app Z)] (hU : IsZero (rU.obj (shV.obj Z)))
+    (hP : IsZero (rP.obj (shV.obj Z))) :
+    Function.Bijective (fun x : Z ⟶ rV.obj F ↦ x ≫ (adjV.homEquiv F B).symm v) := by
+  apply bijective_comp_of_adjunctions adjV adjShV Z v
+  apply bijective_comp_snd_of_distinguished_triangle u v _ δ hT
+  · exact hom_eq_zero_of_isZero_leftAdjoint adjU hU
+  · exact hom_eq_zero_of_isZero_leftAdjoint adjP hP
+  · intro a
+    let iW := (RP.commShiftIso (-1 : ℤ)).app W
+    apply (cancel_mono iW.inv).1
+    rw [zero_comp]
+    exact hom_eq_zero_of_isZero_leftAdjoint adjP hP (a ≫ iW.inv)
 
-* `r_U (R_V Z)` vanishes,
-* `r_U (sh_V Z)` vanishes,
-* the unit `Z ⟶ r_V (sh_V Z)` is invertible.
+/-- Let `DX`, `DU`, `DV`, `DP` be pretriangulated categories with adjunctions `r_U ⊣ R_U`, `r_V ⊣
+R_V`, `r_P ⊣ R_P` out of `DX`, `r_{VP} ⊣ R_{VP}` from `DV` to `DP` and `sh_V ⊣ r_V`, and with `r_U ⋙
+r_{UP} ≅ r_P` and `r_V ⋙ r_{VP} ≅ r_P`.  Suppose that the counits of `r_U ⊣ R_U` and `r_{VP} ⊣
+R_{VP}` are isomorphisms, and that for each `Z` with `r_{VP} Z = 0`
 
-Then every datum of an object `A` of `DU`, an object `B` of `DV` and an isomorphism
-`c : r_{UP} A ≅ r_{VP} B` is glued by an object `F` of `DX` together with isomorphisms
-`f : r_U F ≅ A` and `g : r_V F ≅ B` inducing `c` on the overlap.
+* `r_U (R_V Z)` and `r_U (sh_V Z)` are zero,
+* the unit `Z ⟶ r_V (sh_V Z)` is an isomorphism.
 
-This is the source's own proof of the first assertion of Stacks 08HB, with the geometry
-isolated into the three vanishing-and-invertibility hypotheses: `F` is the fibre of
-`R_U A ⊕ R_V B ⟶ R_P(r_{VP} B)`, invertibility of `f` comes from
-`CategoryTheory.isIso_map_fst_of_distinguished_triangle` applied to the `V`-component of that
-map, which `CategoryTheory.adjoint_factor` and
-`CategoryTheory.isIso_map_unit_of_kernel_le` exhibit as a unit map inverted by `r_U`, and
-invertibility of `g` comes from
-`CategoryTheory.isIso_of_isIso_map_of_bijective_comp_on_kernel`, whose bijectivity hypothesis
-is the triangle read against `sh_V Z`. -/
+Then for `A` in `DU`, `B` in `DV` and `c : r_{UP} A ≅ r_{VP} B` there are an object `F` of `DX` and
+isomorphisms `r_U F ≅ A` and `r_V F ≅ B` that give `c`. -/
 theorem exists_glue_of_restrictionData
     {rU : DX ⥤ DU} {RU : DU ⥤ DX} (adjU : rU ⊣ RU)
     {rV : DX ⥤ DV} {RV : DV ⥤ DX} (adjV : rV ⊣ RV)
@@ -472,8 +456,8 @@ theorem exists_glue_of_restrictionData
     (rUP : DU ⥤ DP) (cmpU : rU ⋙ rUP ≅ rP) (cmpV : rV ⋙ rVP ≅ rP)
     [rU.Additive] [rU.CommShift ℤ] [rU.IsTriangulated]
     [rP.Additive] [rUP.Additive]
-    [rVP.Additive] [rVP.CommShift ℤ] [rVP.IsTriangulated]
-    [RV.Additive] [RV.CommShift ℤ] [RV.IsTriangulated] [RP.CommShift ℤ]
+    [rVP.CommShift ℤ] [rVP.IsTriangulated]
+    [RV.CommShift ℤ] [RV.IsTriangulated] [RP.CommShift ℤ]
     (hcU : IsIso adjU.counit) (hcQ : IsIso adjQ.counit)
     (hvanPush : ∀ Z : DV, IsZero (rVP.obj Z) → IsZero (rU.obj (RV.obj Z)))
     (hvanShriek : ∀ Z : DV, IsZero (rVP.obj Z) → IsZero (rU.obj (shV.obj Z)))
@@ -487,57 +471,25 @@ theorem exists_glue_of_restrictionData
     exists_gluing_triangle rUP rVP adjU adjV adjP cmpU cmpV A B c
   let f := (adjU.homEquiv F A).symm u
   let g := (adjV.homEquiv F B).symm v
-  suffices hIso : IsIso f ∧ IsIso g by
-    have := hIso.1
-    have := hIso.2
-    refine ⟨F, asIso f, asIso g, ?_⟩
-    change rUP.map f ≫ c.hom = cmpU.hom.app F ≫ cmpV.inv.app F ≫ rVP.map g at hcompat
-    have hh := congrArg (fun t => rUP.map (inv f) ≫ t) hcompat
-    simp only [← Category.assoc, ← Functor.map_comp, IsIso.inv_hom_id] at hh
-    rw [rUP.map_id] at hh
-    simpa only [Category.id_comp, Category.assoc, asIso_inv, asIso_hom] using hh
-  have hunitB : IsIso ((RV ⋙ rU).map (adjQ.unit.app B)) :=
-    isIso_map_unit_of_kernel_le adjQ (RV ⋙ rU) hvanPush B
-  let aV := adjP.homEquiv (RV.obj B) (rVP.obj B)
-    (cmpV.inv.app (RV.obj B) ≫ rVP.map (adjV.counit.app B) ≫ 𝟙 _)
-  have haV : IsIso (rU.map aV) := by
-    dsimp only [aV]
-    rw [Category.comp_id, adjoint_factor adjV adjQ adjP cmpV, rU.map_comp]
-    have : IsIso (rU.map (RV.map (adjQ.unit.app B))) := hunitB
-    infer_instance
-  have hneg : IsIso (rU.map (-aV)) := by
-    rw [rU.map_neg]
-    exact (-asIso (rU.map aV)).isIso_hom
+  change rUP.map f ≫ c.hom = cmpU.hom.app F ≫ cmpV.inv.app F ≫ rVP.map g at hcompat
+  have haV := isIso_map_homEquiv_of_kernel_le rU adjV adjP adjQ cmpV hvanPush B
+  have hneg := (-asIso (rU.map (adjP.homEquiv (RV.obj B) (rVP.obj B)
+    (cmpV.inv.app (RV.obj B) ≫ rVP.map (adjV.counit.app B) ≫ 𝟙 _)))).isIso_hom
+  rw [Preadditive.neg_iso_hom, asIso_hom, ← rU.map_neg] at hneg
   have hu : IsIso (rU.map u) := by
-    have h := isIso_map_fst_of_distinguished_triangle rU _ _ (-aV) δ hT
-    have heq : biprod.lift u v ≫ biprod.fst = u := biprod.lift_fst u v
-    rw [heq] at h
-    exact h
-  have hf : IsIso f := by
-    change IsIso (rU.map u ≫ adjU.counit.app A)
-    infer_instance
-  refine ⟨hf, ?_⟩
+    have h := isIso_map_fst_of_distinguished_triangle rU _ _ _ δ hT
+    rwa [show biprod.lift u v ≫ biprod.fst = u from biprod.lift_fst u v] at h
+  have hf : IsIso f := inferInstanceAs (IsIso (rU.map u ≫ adjU.counit.app A))
   have hgP : IsIso (rVP.map g) := by
-    change rUP.map f ≫ c.hom = cmpU.hom.app F ≫ cmpV.inv.app F ≫ rVP.map g at hcompat
     have : IsIso ((cmpU.hom.app F ≫ cmpV.inv.app F) ≫ rVP.map g) := by
       rw [Category.assoc, ← hcompat]
       infer_instance
     exact IsIso.of_isIso_comp_left (cmpU.hom.app F ≫ cmpV.inv.app F) (rVP.map g)
-  apply isIso_of_isIso_map_of_bijective_comp_on_kernel rVP g
-  intro Z hZ
-  have hη : IsIso (adjShV.unit.app Z) := hunit Z hZ
-  have hLU : IsZero (rU.obj (shV.obj Z)) := hvanShriek Z hZ
-  have hH : IsZero (rP.obj (shV.obj Z)) :=
-    (rUP.map_isZero hLU).of_iso (cmpU.app (shV.obj Z)).symm
-  apply bijective_comp_of_adjunctions adjV adjShV Z v
-  apply bijective_comp_snd_of_distinguished_triangle u v _ δ hT
-  · exact hom_eq_zero_of_isZero_leftAdjoint adjU hLU
-  · exact hom_eq_zero_of_isZero_leftAdjoint adjP hH
-  · intro a
-    let iW := (RP.commShiftIso (-1 : ℤ)).app (rVP.obj B)
-    apply (cancel_mono iW.inv).1
-    rw [zero_comp]
-    exact hom_eq_zero_of_isZero_leftAdjoint adjP hH (a ≫ iW.inv)
+  suffices IsIso g from exists_iso_of_map_comp_eq rUP cmpU cmpV c f g hcompat
+  refine isIso_of_isIso_map_of_bijective_comp_on_kernel rVP g fun Z hZ ↦ ?_
+  have := hunit Z hZ
+  exact bijective_comp_of_isZero_shriek adjU adjV adjP adjShV hT Z (hvanShriek Z hZ)
+    ((rUP.map_isZero (hvanShriek Z hZ)).of_iso (cmpU.app (shV.obj Z)).symm)
 
 end Glueing
 
@@ -546,11 +498,6 @@ end CategoryTheory
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
--- The universe-polymorphic `Abelian` instance of `DCAG.Cohomology.SiteModules` leaves the
--- module universe of `AlgebraicGeometry.Space.Modules` undetermined; the instance of Mathlib is
--- the one used here.
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 section OpenImmersion
 
@@ -569,10 +516,8 @@ omit [HasSheafify (smallEtaleRingedSite B S hS U.1 U.2).J AddCommGrpCat.{u}]
   [(smallEtaleRingedSite B S hS U.1 U.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}]
   [(smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- **Restriction of modules along an open immersion is a left inverse of extension by zero.**
-For an open immersion `j : U ⟶ X` of algebraic spaces the unit `M ⟶ (j_!M)|_U` of
-`j_! ⊣ (-)|_U` is an isomorphism, since `j_! ⊣ (-)|_U ⊣ j_*` is an adjoint triple whose right
-counit `(j_*M)|_U ⟶ M` is one. -/
+/-- Let `j : U ⟶ X` be an open immersion of algebraic spaces.  The unit `M ⟶ (j_!M)|_U` is an
+isomorphism. -/
 theorem isIso_etaleModuleLowerShriekAdjunction_unit :
     IsIso (etaleModuleLowerShriekAdjunction B S hS j
       (isEtale_of_isOpenImmersion B S hS hj)).unit := by
@@ -584,13 +529,13 @@ theorem isIso_etaleModuleLowerShriekAdjunction_unit :
       adj₂ := etaleModulePullbackAdjunction B S hS j
         (isEtale_of_isOpenImmersion B S hS hj) }).2 inferInstance
 
-/-- The same on unbounded derived categories: for an open immersion the unit
-`E ⟶ (j_!E)|_U` of the derived adjunction `j_! ⊣ (-)|_U` is an isomorphism. -/
+/-- Let `j : U ⟶ X` be an open immersion of algebraic spaces.  The unit `E ⟶ (j_!E)|_U` on derived
+categories is an isomorphism. -/
 theorem isIso_derivedEtaleModuleLowerShriekAdjunction_unit :
     IsIso ((etaleModuleLowerShriekAdjunction B S hS j
       (isEtale_of_isOpenImmersion B S hS hj)).mapDerivedCategory).unit := by
   have h := isIso_etaleModuleLowerShriekAdjunction_unit B S hS j hj
-  exact DCAG.Adjunction.isIso_unit_of_comp_iso_id _
+  exact CategoryTheory.Adjunction.isIso_unit_of_iso _
     ((Functor.mapDerivedCategoryComp (etaleModuleLowerShriek B S hS j
         (isEtale_of_isOpenImmersion B S hS hj))
       (etaleModulePullback.{u, u} B S hS j (isEtale_of_isOpenImmersion B S hS hj))).symm ≪≫
@@ -598,13 +543,8 @@ theorem isIso_derivedEtaleModuleLowerShriekAdjunction_unit :
         (isEtale_of_isOpenImmersion B S hS hj)).unit).inv) ≪≫
       Functor.mapDerivedCategoryIdIso _)
 
-/-- **The counit of a right adjoint of derived restriction along an open immersion is
-invertible.**  Let `j : U ⟶ X` be an open immersion of algebraic spaces and let `R` be a right
-adjoint of restriction on unbounded derived categories of modules.  Then the counit
-`(R E)|_U ⟶ E` of that adjunction is an isomorphism.
-
-Extension by zero, restriction and `R` form an adjoint triple, and the unit of its left half is
-invertible by `AlgebraicGeometry.Space.isIso_derivedEtaleModuleLowerShriekAdjunction_unit`. -/
+/-- Let `j : U ⟶ X` be an open immersion of algebraic spaces and `R` right adjoint to the
+restriction on derived categories.  The counit `(R E)|_U ⟶ E` is an isomorphism. -/
 theorem isIso_counit_mapDerivedCategory_of_isOpenImmersion
     {R : DerivedCategory (Modules.{u, u} B S hS U.1 U.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
@@ -629,8 +569,8 @@ variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
   {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
-/-- The restriction to `U` of the extension by zero of an object of `D(𝒪_V)` vanishes if the
-restriction of that object to the intersection does (Stacks 08HA). -/
+/-- If an object `F` of `D(𝒪_V)` restricts to zero on `U ×_X V`, then `j_!F` restricts to zero on
+`U`. -/
 private theorem isZero_restrictOpen_lowerShriek_of_isZero_edsRestrictSnd
     (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
       (edsEtale B S hS hsq).2))
@@ -653,9 +593,8 @@ private theorem isZero_restrictOpen_lowerShriek_of_isZero_edsRestrictSnd
       (etaleModuleLowerShriekAdjunction B S hS (edsFst B S hS hsq)
         (isEtale_edsFst B S hS hsq)))).app F).symm
 
-/-- **The extension by zero of an object of `D(𝒪_V)` restricting to zero on the intersection is
-supported on `T = |X| \ |U|`.**  Stacks 08HA at the cartesian square `P = U ×_X V` identifies
-`(j_!F)|_U` with `p_!(F|_P)`, which vanishes. -/
+/-- If an object `F` of `D(𝒪_V)` restricts to zero on `U ×_X V`, then `j_!F` is supported on `|X| \
+|U|`. -/
 theorem cohomologySupportedOn_lowerShriek_of_isZero_edsRestrictSnd
     (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
       (edsEtale B S hS hsq).2))
@@ -667,11 +606,8 @@ theorem cohomologySupportedOn_lowerShriek_of_isZero_edsRestrictSnd
     (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq) _
     (isZero_restrictOpen_lowerShriek_of_isZero_edsRestrictSnd B S hS hsq F hF)
 
-/-- **The unit of extension by zero is invertible at an object restricting to zero on the
-intersection.**  For `F` in `D(𝒪_V)` with `F|_P = 0` the unit `F ⟶ (j_!F)|_V` of the derived
-adjunction of `AlgebraicGeometry.Space.etaleModuleLowerShriekAdjunction` is invertible: `j_!F`
-is supported on `T`, so clause (1)(b) of Stacks 08GG inverts the counit there, the triangle
-identity then inverts `j_!` of the unit, and `j_!` reflects isomorphisms. -/
+/-- If an object `F` of `D(𝒪_V)` restricts to zero on `U ×_X V`, then the unit `F ⟶ (j_!F)|_V` is an
+isomorphism. -/
 theorem isIso_unit_mapDerivedCategory_lowerShriek_of_isZero_edsRestrictSnd
     (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
       (edsEtale B S hS hsq).2))
@@ -690,24 +626,29 @@ theorem isIso_unit_mapDerivedCategory_lowerShriek_of_isZero_edsRestrictSnd
     (etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)) _ hmap
 
-/-- **The existence of the glued object.**  Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary
-distinguished square of algebraic spaces over a scheme `S`, let `P = U ×_X V` be its intersection
-and write `(-)|_Y` for restriction along the étale morphism `j_Y : Y ⟶ X`.  Then an object `A` of
-`D(𝒪_U)`, an object `Bo` of `D(𝒪_V)` and an isomorphism `c : A|_P ⟶ Bo|_P` are glued by an
-object `F` of `D(𝒪_X)` together with isomorphisms `f : F|_U ⟶ A` and `g : F|_V ⟶ Bo` satisfying
-`c = g|_P ∘ f^{-1}|_P`, which is the conclusion's equation.
+/-- Let `(-)|_V ⊣ R_V` on derived categories.  If an object `Z` of `D(𝒪_V)` restricts to zero on
+`U ×_X V`, then `R_V Z` restricts to zero on `U`. -/
+private theorem isZero_restrictOpen_rightAdjoint_of_isZero_edsRestrictSnd
+    {RV : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.1 W.2)} [RV.Additive]
+    (adjV : (edsRestrictEtale B S hS hsq).mapDerivedCategory ⊣ RV)
+    (Z : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
+    (hZ : IsZero ((edsRestrictSnd B S hS hsq).mapDerivedCategory.obj Z)) :
+    IsZero ((edsRestrictOpen B S hS hsq).mapDerivedCategory.obj (RV.obj Z)) := by
+  let adjU := etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)
+    (isEtale_edsOpenHom B S hS hsq)
+  let adjP := etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
+    (isEtale_edsSnd B S hS hsq)
+  have := isIso_derivedRestrictExtensionByZeroMap B S hS (isPullback_edsInter B S hS hsq).flip
+    (isEtale_edsOpenHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq) adjU adjP
+  exact isZero_restrict_rightAdjoint_of_isZero_restrict adjU.mapDerivedCategory adjV
+    adjP.mapDerivedCategory (asIso (derivedRestrictExtensionByZeroMap B S hS
+      (isPullback_edsInter B S hS hsq).flip (isEtale_edsOpenHom B S hS hsq)
+      (isEtale_edsEtaleHom B S hS hsq) adjU adjP)) hZ
 
-`F` is the source's own object, the fibre of `Rj_{U,*}A ⊕ Rj_{V,*}Bo ⟶ Rj_{P,*}(Bo|_P)`; the
-whole triangulated argument is `CategoryTheory.exists_glue_of_restrictionData`.  The two
-vanishings for `Z|_P = 0` are both Stacks 08HA, at the two readings of the cartesian square
-`P = U ×_X V`; the invertibility of the counits of `(-)|_U ⊣ Rj_{U,*}` and `(-)|_P ⊣ Rp_*` is
-`AlgebraicGeometry.Space.isIso_counit_mapDerivedCategory_of_isOpenImmersion`, the open
-immersions being `j_U` and its base change `P ⟶ V`; and the invertibility of the unit
-`Z ⟶ (j_{V!}Z)|_V` for `Z|_P = 0` is
-`AlgebraicGeometry.Space.isIso_unit_mapDerivedCategory_lowerShriek_of_isZero_edsRestrictSnd`.
-
-The source's object `B` of `D(𝒪_V)` is written `Bo` here, the letter `B` being the big fppf
-site. -/
+/-- Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square and `P = U ×_X V`.  For `A` in
+`D(𝒪_U)`, `Bo` in `D(𝒪_V)` and an isomorphism `c : A|_P ⟶ Bo|_P` there are an object `F` of `D(𝒪_X)`
+and isomorphisms `f : F|_U ⟶ A` and `g : F|_V ⟶ Bo` with `c = g|_P ∘ f^{-1}|_P`. -/
 theorem exists_glued_object
     (A : DerivedCategory
       (Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2))
@@ -742,39 +683,15 @@ theorem exists_glued_object
     isIso_counit_mapDerivedCategory_of_isOpenImmersion B S hS (edsSnd B S hS hsq)
       (isOpenImmersion_of_isPullback B S hS (isPullback_edsInter B S hS hsq)
         hsq.isOpenSubspace.2) _
-  have hvanPush : ∀ Z, IsZero ((edsRestrictSnd B S hS hsq).mapDerivedCategory.obj Z) →
-      IsZero ((edsRestrictOpen B S hS hsq).mapDerivedCategory.obj (RV.obj Z)) := by
-    intro Z hZ
-    have hbc' := isIso_derivedRestrictExtensionByZeroMap B S hS
-      (isPullback_edsInter B S hS hsq).flip (isEtale_edsOpenHom B S hS hsq)
-      (isEtale_edsEtaleHom B S hS hsq)
-      (etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)
-        (isEtale_edsOpenHom B S hS hsq))
-      (etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
-        (isEtale_edsSnd B S hS hsq))
-    exact isZero_restrict_rightAdjoint_of_isZero_restrict
-      (etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)
-        (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory adjV
-      (etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
-        (isEtale_edsSnd B S hS hsq)).mapDerivedCategory
-      (asIso (derivedRestrictExtensionByZeroMap B S hS
-        (isPullback_edsInter B S hS hsq).flip (isEtale_edsOpenHom B S hS hsq)
-        (isEtale_edsEtaleHom B S hS hsq)
-        (etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)
-          (isEtale_edsOpenHom B S hS hsq))
-        (etaleModuleLowerShriekAdjunction B S hS (edsSnd B S hS hsq)
-          (isEtale_edsSnd B S hS hsq)))) hZ
   exact exists_glue_of_restrictionData adjU adjV adjP adjQ
     (etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory
     (edsRestrictFst B S hS hsq).mapDerivedCategory
     (edsDerivedRestrictCompOpen B S hS hsq) (edsDerivedRestrictCompEtale B S hS hsq)
-    hcOpen hcSnd hvanPush
+    hcOpen hcSnd (isZero_restrictOpen_rightAdjoint_of_isZero_edsRestrictSnd B S hS hsq adjV)
     (isZero_restrictOpen_lowerShriek_of_isZero_edsRestrictSnd B S hS hsq)
     (isIso_unit_mapDerivedCategory_lowerShriek_of_isZero_edsRestrictSnd B S hS hsq) A Bo c
 
 end Square
 
 end AlgebraicGeometry.Space
-
-end

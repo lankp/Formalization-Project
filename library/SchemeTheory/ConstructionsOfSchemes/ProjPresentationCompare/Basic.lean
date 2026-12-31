@@ -2,85 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjPresentationCompare/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.ProjBundleProjectiveSpace.Descent
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Comparison
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.DataIso
 
 /-!
-# Comparing the two glueings of a relative homogeneous spectrum
+# Two constructions of the relative `Proj` agree
 
-This repository glues `Proj_S(𝒜)` twice, from two different records of the same local data.
-
-* `DCAG.AlgebraicGeometry.RelativeProjGlue.relativeProj` glues the charts of a
-  `DCAG.AlgebraicGeometry.RelativeProj.GradedAlgebra` as the colimit of the chart functor on
-  the small affine Zariski site of `S`.
-* `DCAG.RelativeProj.Data.relativeProj` glues the charts of a `DCAG.RelativeProj.Data` over
-  the locally directed cover of `S` by *all* of its affine opens.
-
-`SchemeTheory.ConstructionsOfSchemes.RelativeProj.DataIso` compares two `Data`s; this file compares
-a
-`GradedAlgebra` with a `Data`. The input is the same in both cases: a graded ring isomorphism
-over every affine open of the base, compatible with restriction and with the degree-zero
-identifications. The output is an isomorphism of the glued schemes **over the base**, which is
-what identifies the two constructions as relative homogeneous spectra rather than merely as
-schemes.
+`DCAG.AlgebraicGeometry.RelativeProjGlue.relativeProj` glues the relative `Proj` of a
+`GradedAlgebra` over the small affine Zariski site of `S`, and `DCAG.RelativeProj.Data.relativeProj`
+glues that of a `Data` over all affine opens.  If the graded rings over the affine opens are
+isomorphic, compatibly with restriction and with the maps from `𝒪_S`, the two schemes are isomorphic
+over `S`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjPresentation.projIso`: the induced isomorphism of charts.
-* `DCAG.AlgebraicGeometry.ProjPresentation.chartFamily`: the charts of the `Data` read as a
-  `DCAG.AlgebraicGeometry.RelativeProjDescent.ChartFamily` for the `GradedAlgebra`.
+* `DCAG.AlgebraicGeometry.ProjPresentation.projIso`: the isomorphism of the charts over an affine
+  open.
+* `DCAG.AlgebraicGeometry.ProjPresentation.chartFamily`: the charts of the `Data`, as a chart family
+  for the `GradedAlgebra`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjPresentation.exists_iso_relativeProj`: **the two glueings are
-  isomorphic over the base.**
-
-## Implementation notes
-
-The comparison goes through
-`DCAG.AlgebraicGeometry.RelativeProjDescent.ChartFamily`, the uniqueness half of Tag 01NQ for
-the colimit glueing: a scheme over `S` carrying cartesian charts over the affine opens,
-compatible with the transitions, is the colimit. The `Data`'s glued scheme carries exactly those
-charts, transported along the chart isomorphism, so no new glueing argument is needed.
-
-Only the *arrows of the site* — the basic open inclusions — need the transition compatibility.
-The hypothesis `hres` is nevertheless stated for an arbitrary inclusion of affine opens, which
-is no restriction: a `Data` has restriction maps along every inclusion and a `GradedAlgebra`
-has them too, so that is the shape both sides come in.
-
-`AlgebraicGeometry.Proj.map` is contravariant, so the chart isomorphism in the forward direction
-— from the `GradedAlgebra`'s chart to the `Data`'s chart — is `Proj.map` of the *inverse* graded
-ring homomorphism. Its hypothesis `ℬ₊ ≤ 𝒜₊.map f` is automatic for an isomorphism, by
-`DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id`.
-
-An object of `AlgebraicGeometry.Scheme.AffineZariskiSite` and a member of
-`AlgebraicGeometry.Scheme.affineOpens` are the same pair of an open and a proof of its
-affineness, but the two types are different definitions, so the conversion is written out as an
-anonymous constructor at each occurrence.
-
-The hypotheses are section variables, so each declaration takes exactly the ones it uses, in
-the order of the `variable` block; the `omit` lines record which of them a declaration does
-without.
+* `DCAG.AlgebraicGeometry.ProjPresentation.exists_iso_relativeProj`: the isomorphism over `S`.
 
 ## References
 
 * [Stacks Project, Tag 01NQ](https://stacks.math.columbia.edu/tag/01NQ)
 * [Stacks Project, Tag 01NO](https://stacks.math.columbia.edu/tag/01NO)
-* [Stacks Project, Tag 01NP](https://stacks.math.columbia.edu/tag/01NP)
-
-## Not done here
-
-No project tag is attached: the existence of the relative homogeneous spectrum is Tag 01NQ and
-is tagged where it is built, and the comparison of two constructions of it is not a labelled
-assertion of the source.
-
-Nothing here identifies the graded rings of two particular presentations; this file only glues
-such an identification once it is given.
 -/
 
 @[expose] public noncomputable section
@@ -93,13 +45,9 @@ namespace DCAG.AlgebraicGeometry.ProjPresentation
 
 universe u
 
-/-- **The inverse of a graded ring homomorphism**, from a two-sided inverse of its underlying
-function that respects the gradings. Mathlib has no bundled graded ring isomorphism, so the
-inverse is built by hand; its ring-homomorphism laws are *transported* from those of `f` rather
-than re-derived, which matters when the two gradings grade one carrier by two different ring
-structures: deriving them again would make the elaborator compare the two structures once per
-law. -/
-public def gradedRingHomInverse {A B σ τ : Type u} [Semiring A] [Semiring B]
+/-- The inverse of a map of graded rings, from an inverse of the underlying function that respects
+the gradings. -/
+def gradedRingHomInverse {A B σ τ : Type u} [Semiring A] [Semiring B]
     [SetLike σ A] [SetLike τ B] {𝒜 : ℕ → σ} {ℬ : ℕ → τ} (f : 𝒜 →+*ᵍ ℬ) (g : B → A)
     (hgf : ∀ x : A, g (f x) = x) (hfg : ∀ y : B, f (g y) = y)
     (hmem : ∀ (i : ℕ) (y : B), y ∈ ℬ i → g y ∈ 𝒜 i) : ℬ →+*ᵍ 𝒜 where
@@ -118,9 +66,9 @@ public def gradedRingHomInverse {A B σ τ : Type u} [Semiring A] [Semiring B]
     have h : f (g x + g y) = x + y := by rw [map_add f, hfg, hfg]
     calc g (x + y) = g (f (g x + g y)) := by rw [h]
       _ = g x + g y := hgf _
-  map_mem := fun {i x} h => hmem i x h
+  map_mem h := hmem _ _ h
 
-/-- If `f ∘ g` is the identity graded ring homomorphism then `f (g x) = x`. -/
+/-- If `f ∘ g` is the identity map of graded rings, then `f (g x) = x`. -/
 private theorem apply_apply_of_comp_eq_id {A B σ τ : Type u} [Semiring A] [Semiring B]
     [SetLike σ A] [SetLike τ B] {𝒜 : ℕ → σ} {ℬ : ℕ → τ} {f : ℬ →+*ᵍ 𝒜} {g : 𝒜 →+*ᵍ ℬ}
     (h : f.comp g = GradedRingHom.id 𝒜) (x : A) : f (g x) = x := by
@@ -131,21 +79,15 @@ section Compare
 
 variable {S : Scheme.{u}}
 
-/-- An object of the small affine Zariski site is an affine open of the base. Named, rather than
-written as the projection `U.2`, because `AlgebraicGeometry.Scheme.AffineZariskiSite` is a `def`
-and so `U.2` is type-correct only at default transparency: left inside a hypothesis's type it
-makes every later `rw` report the goal as ill-typed at `instances` transparency. -/
-public theorem isAffineOpen_toOpens (U : S.AffineZariskiSite) : IsAffineOpen U.toOpens := U.2
+/-- An object of the small affine Zariski site is an affine open. -/
+theorem isAffineOpen_toOpens (U : S.AffineZariskiSite) : IsAffineOpen U.toOpens := U.2
 
-/-- An object of the small affine Zariski site, read as an affine open. Reducible, so that the
-open underlying it is the usual `AlgebraicGeometry.Scheme.AffineZariskiSite.toOpens` spelling and
-the two indexings of the hypotheses below have the same types on the nose. -/
-public abbrev siteAffineOpen (U : S.AffineZariskiSite) : S.affineOpens :=
+/-- An object of the small affine Zariski site, as an element of `S.affineOpens`. -/
+abbrev siteAffineOpen (U : S.AffineZariskiSite) : S.affineOpens :=
   ⟨U.toOpens, isAffineOpen_toOpens U⟩
 
-/-- `siteAffineOpen` is monotone: an inclusion of objects of the small affine Zariski site is an
-inclusion of the corresponding affine opens. -/
-public theorem siteAffineOpen_le {U V : S.AffineZariskiSite} (h : U.toOpens ≤ V.toOpens) :
+/-- The map `siteAffineOpen` is monotone. -/
+theorem siteAffineOpen_le {U V : S.AffineZariskiSite} (h : U.toOpens ≤ V.toOpens) :
     siteAffineOpen U ≤ siteAffineOpen V := h
 
 variable
@@ -167,22 +109,20 @@ variable
 include d hm hn hnm hmn hres hbase
 
 omit d hmn hres hbase in
-/-- The irrelevant ideal of the `GradedAlgebra`'s chart is covered by the image of the `Data`'s;
-this is automatic for an isomorphism. -/
-public theorem irrelevant_le_hn (U : S.AffineZariskiSite) :
+/-- The irrelevant ideal of `𝒞.grading U` is generated by the image of that of `ℬ U`. -/
+theorem irrelevant_le_hn (U : S.AffineZariskiSite) :
     irrelevant (𝒞.grading U) ≤ (irrelevant (ℬ (siteAffineOpen U))).map (hn U) :=
   DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (hnm U)
 
 omit d hnm hres hbase in
-/-- The irrelevant ideal of the `Data`'s chart is covered by the image of the
-`GradedAlgebra`'s. -/
-public theorem irrelevant_le_hm (U : S.AffineZariskiSite) :
+/-- The irrelevant ideal of `ℬ U` is generated by the image of that of `𝒞.grading U`. -/
+theorem irrelevant_le_hm (U : S.AffineZariskiSite) :
     irrelevant (ℬ (siteAffineOpen U)) ≤ (irrelevant (𝒞.grading U)).map (hm U) :=
   DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (hmn U)
 
 omit d hres hbase in
-/-- **The induced isomorphism of charts** over an affine open of the base. -/
-public def projIso (U : S.AffineZariskiSite) :
+/-- The isomorphism of the charts over an affine open `U`. -/
+def projIso (U : S.AffineZariskiSite) :
     𝒞.projOver U ≅ AlgebraicGeometry.Proj (ℬ (siteAffineOpen U)) where
   hom := Proj.map (hn U) (irrelevant_le_hn 𝒞 hm hn hnm U)
   inv := Proj.map (hm U) (irrelevant_le_hm 𝒞 hm hn hmn U)
@@ -198,34 +138,32 @@ public def projIso (U : S.AffineZariskiSite) :
     exact (Proj.map_congr (hmn U) _ (by simp)).trans Proj.map_id
 
 omit d hres hbase in
-/-- The forward map of `projIso` is the map of `Proj`s induced by `hn U`. -/
-public theorem projIso_hom (U : S.AffineZariskiSite) :
+/-- The isomorphism `projIso` is induced by `hn U`. -/
+theorem projIso_hom (U : S.AffineZariskiSite) :
     (projIso 𝒞 hm hn hnm hmn U).hom =
       Proj.map (hn U) (irrelevant_le_hn 𝒞 hm hn hnm U) := rfl
 
 omit d hmn hres hbase in
-/-- The degree-zero parts of the two homomorphisms are inverse ring isomorphisms. -/
-public theorem gradedZeroRingHom_comp (U : S.AffineZariskiSite) :
+/-- The maps induced by `hm U` and `hn U` in degree zero compose to the identity. -/
+theorem gradedZeroRingHom_comp (U : S.AffineZariskiSite) :
     ((hn U).gradedZeroRingHom).comp ((hm U).gradedZeroRingHom) =
-      RingHom.id (𝒞.grading U 0) := by
-  exact RingHom.ext fun x => Subtype.ext (apply_apply_of_comp_eq_id (hnm U) (x : 𝒞.ring U))
+      RingHom.id (𝒞.grading U 0) :=
+  RingHom.ext fun x ↦ Subtype.ext (apply_apply_of_comp_eq_id (hnm U) (x : 𝒞.ring U))
 
 omit hmn hres in
-/-- The degree-zero identifications are compatible with the inverse homomorphism. -/
-public theorem base_comp_hn (U : S.AffineZariskiSite) :
+/-- The map `hn U` is compatible with the maps from `Γ(S, U)` in degree zero. -/
+private theorem base_comp_hn (U : S.AffineZariskiSite) :
     d.base (siteAffineOpen U) ≫ CommRingCat.ofHom (hn U).gradedZeroRingHom = 𝒞.strZero U := by
   rw [← hbase U, Category.assoc, ← CommRingCat.ofHom_comp,
     gradedZeroRingHom_comp 𝒞 hm hn hnm U, CommRingCat.ofHom_id,
     Category.comp_id]
 
 omit hbase in
-/-- The inverse homomorphism also commutes with the restriction maps. This is the form the
-naturality of the chart isomorphism needs, `AlgebraicGeometry.Proj.map` being
-contravariant. -/
-public theorem res_comp_hn (U V : S.AffineZariskiSite) (h : U.toOpens ≤ V.toOpens) :
+/-- The maps `hn` are compatible with restriction. -/
+private theorem res_comp_hn (U V : S.AffineZariskiSite) (h : U.toOpens ≤ V.toOpens) :
     (𝒞.res h).comp (hn V) =
       (hn U).comp (d.restrict (siteAffineOpen_le h)) := by
-  refine GradedRingHom.ext fun y => ?_
+  refine GradedRingHom.ext fun y ↦ ?_
   have hnat : hm U (𝒞.res h (hn V y)) =
       d.restrict (siteAffineOpen_le h) y := by
     have h1 := GradedRingHom.congr_fun (hres U V h) (hn V y)
@@ -235,8 +173,8 @@ public theorem res_comp_hn (U V : S.AffineZariskiSite) (h : U.toOpens ≤ V.toOp
     ← apply_apply_of_comp_eq_id (hnm U) (𝒞.res h (hn V y)), hnat]
 
 omit hres in
-/-- The chart isomorphism is a morphism over the affine open of the base. -/
-public theorem projIso_hom_chartToOpen (U : S.AffineZariskiSite) :
+/-- The isomorphism of the charts over `U` is one over `U`. -/
+theorem projIso_hom_chartToOpen (U : S.AffineZariskiSite) :
     (projIso 𝒞 hm hn hnm hmn U).hom ≫
         DCAG.RelativeProj.chartToOpen ℬ (siteAffineOpen U) (d.base (siteAffineOpen U)) =
       𝒞.toOpen U := by
@@ -245,8 +183,8 @@ public theorem projIso_hom_chartToOpen (U : S.AffineZariskiSite) :
   rfl
 
 omit hbase in
-/-- The chart isomorphism is natural in the affine open of the base. -/
-public theorem transition_projIso_hom (U V : S.AffineZariskiSite) (h : U.toOpens ≤ V.toOpens)
+/-- The isomorphisms of the charts are compatible with the inclusions of affine opens. -/
+theorem transition_projIso_hom (U V : S.AffineZariskiSite) (h : U.toOpens ≤ V.toOpens)
     (hi : irrelevant (𝒞.grading U) ≤ (irrelevant (𝒞.grading V)).map (𝒞.res h)) :
     Proj.map (𝒞.res h) hi ≫ (projIso 𝒞 hm hn hnm hmn V).hom =
       (projIso 𝒞 hm hn hnm hmn U).hom ≫
@@ -260,9 +198,8 @@ public theorem transition_projIso_hom (U V : S.AffineZariskiSite) (h : U.toOpens
     (irrelevant_le_hn 𝒞 hm hn hnm U))
   exact Proj.map_congr (res_comp_hn d 𝒞 hm hn hnm hmn hres U V h) _ _
 
-/-- **The charts of the `Data`'s glued scheme, read as a chart family for the
-`GradedAlgebra`.** -/
-public def chartFamily : ChartFamily 𝒞 d.relativeProj d.toBase where
+/-- The charts of the scheme glued from the `Data`, as a chart family for the `GradedAlgebra`. -/
+def chartFamily : ChartFamily 𝒞 d.relativeProj d.toBase where
   chart U := (projIso 𝒞 hm hn hnm hmn U).hom ≫ d.chartι (siteAffineOpen U)
   isPullback U := by
     refine (d.isPullback_chartι (siteAffineOpen U)).of_iso'
@@ -283,11 +220,9 @@ public def chartFamily : ChartFamily 𝒞 d.relativeProj d.toBase where
         (irrelevant_le_map_res_of_le 𝒞 φ.le hle),
       Category.assoc, hw]
 
-/-- **The two glueings of the relative homogeneous spectrum agree over the base.** The colimit
-glueing of a `GradedAlgebra` and the cover glueing of a `Data` whose graded rings of sections
-are isomorphic to the `GradedAlgebra`'s, compatibly with restriction and with the degree-zero
-identifications, produce isomorphic schemes over the base. -/
-public theorem exists_iso_relativeProj :
+/-- If the graded rings of a `GradedAlgebra` and of a `Data` are isomorphic, compatibly with
+restriction and with the maps from `𝒪_S`, their relative `Proj`s are isomorphic over `S`. -/
+theorem exists_iso_relativeProj :
     ∃ e : relativeProj 𝒞 ≅ d.relativeProj, e.hom ≫ d.toBase = relativeProjToBase 𝒞 :=
   ⟨(chartFamily d 𝒞 hm hn hnm hmn hres hbase).iso,
     (chartFamily d 𝒞 hm hn hnm hmn hres hbase).iso_hom_comp⟩
@@ -300,13 +235,9 @@ variable {S : Scheme.{u}}
   {B τ : S.affineOpens → Type u} [∀ U, CommRing (B U)] [∀ U, SetLike (τ U) (B U)]
   [∀ U, AddSubgroupClass (τ U) (B U)] {ℬ : ∀ U, ℕ → τ U} [∀ U, GradedRing (ℬ U)]
 
-/-- **The two glueings agree over the base, from one graded ring homomorphism and an inverse of
-its underlying function.** This is
-`DCAG.AlgebraicGeometry.ProjPresentation.exists_iso_relativeProj` with the inverse graded ring
-homomorphism and the two round-trip identities supplied by
-`DCAG.AlgebraicGeometry.ProjPresentation.gradedRingHomInverse`, so that a caller writes the
-comparison of the two graded rings of sections once rather than twice. -/
-public theorem exists_iso_relativeProj_of_inverse (d : DCAG.RelativeProj.Data ℬ)
+/-- The form of `exists_iso_relativeProj` in which the inverses of the maps `hm U` are given as
+functions. -/
+theorem exists_iso_relativeProj_of_inverse (d : DCAG.RelativeProj.Data ℬ)
     (𝒞 : DCAG.AlgebraicGeometry.RelativeProj.GradedAlgebra S)
     (hm : ∀ U : S.AffineZariskiSite, 𝒞.grading U →+*ᵍ ℬ (siteAffineOpen U))
     (g : ∀ U : S.AffineZariskiSite, B (siteAffineOpen U) → 𝒞.ring U)
@@ -320,12 +251,10 @@ public theorem exists_iso_relativeProj_of_inverse (d : DCAG.RelativeProj.Data �
       𝒞.strZero U ≫ CommRingCat.ofHom (hm U).gradedZeroRingHom = d.base (siteAffineOpen U)) :
     ∃ e : relativeProj 𝒞 ≅ d.relativeProj, e.hom ≫ d.toBase = relativeProjToBase 𝒞 :=
   exists_iso_relativeProj d 𝒞 hm
-    (fun U => gradedRingHomInverse (hm U) (g U) (hgf U) (hfg U) (hmem U))
-    (fun U => GradedRingHom.ext fun x => hgf U x)
-    (fun U => GradedRingHom.ext fun y => hfg U y) hres hbase
+    (fun U ↦ gradedRingHomInverse (hm U) (g U) (hgf U) (hfg U) (hmem U))
+    (fun U ↦ GradedRingHom.ext fun x ↦ hgf U x)
+    (fun U ↦ GradedRingHom.ext fun y ↦ hfg U y) hres hbase
 
 end Inverse
 
 end DCAG.AlgebraicGeometry.ProjPresentation
-
-end

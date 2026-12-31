@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/DescentOfMaps.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,31 +11,13 @@ public import Preliminaries.Categories.Functor.NatEndCentral
 /-!
 # Lifting a morphism through a factorization of a functor
 
-Let `Fi : C ⥤ E` be isomorphic, through `κ : Fe ⋙ Fj ≅ Fi`, to a composite of `Fe : C ⥤ D` and
-`Fj : D ⥤ E`. A morphism `φ : Fi.obj M ⟶ Fi.obj N` *descends along `κ`* when it is
-`Fj.map ψ` for some `ψ : Fe.obj M ⟶ Fe.obj N`, read through `κ`. In limit arguments `Fi` and
-`Fj` are inverse images to a limit, `Fe` an inverse image to a stage, and `κ` the comparison of
-iterated inverse images; the morphism clause of Stacks 01ZR says that morphisms descend at some
-stage.
+Let `κ : Fe ⋙ Fj ≅ Fi` be an isomorphism of functors. A morphism `φ : Fi.obj M ⟶ Fi.obj N` *descends
+along `κ`* if it is `Fj.map ψ` for some `ψ : Fe.obj M ⟶ Fe.obj N`, read through `κ`. In limit
+arguments `Fi` and `Fj` are inverse images to the limit and `Fe` an inverse image to a stage
+([Stacks, Tag 01ZR]).
 
-Two facts make such statements robust under change of models:
-
-* if every natural endomorphism of `Fi` is central, descent along one `κ` gives descent along
-  every `κ`, with the same `ψ` (`AlgebraicGeometry`-free form of the observation that two choices
-  of comparison isomorphisms differ by a central automorphism);
-* descent transports along fully faithful comparison functors intertwining the three functors.
-
-## Main definitions
-
-* `CategoryTheory.Functor.DescendsAlong`: `φ` descends along `κ`.
-
-## Main results
-
-* `CategoryTheory.Functor.DescendsAlong.of_natEndCentral`: change of `κ`.
-* `CategoryTheory.Functor.DescendsAlong.transport`: transport along fully faithful comparisons.
-* `CategoryTheory.Functor.DescendsAlong.of_iso`: invariance under isomorphisms of `M` and `N`.
-* `CategoryTheory.Functor.DescendsAlong.of_whiskerLeft`: restriction of the source.
--/
+If the natural endomorphisms of `Fi` are central, descent does not depend on `κ`. Descent is
+transported along fully faithful functors that intertwine the three functors. -/
 
 @[expose] public section
 
@@ -53,7 +35,7 @@ def DescendsAlong {Fe : C ⥤ D} {Fj : D ⥤ E} {Fi : C ⥤ E} (κ : Fe ⋙ Fj �
   ∃ ψ : Fe.obj M ⟶ Fe.obj N, Fj.map ψ ≫ κ.hom.app N = κ.hom.app M ≫ φ
 
 /-- If the natural endomorphisms of `Fi` are central, descent along one comparison gives descent
-along any other, with the same lift. -/
+along every other. -/
 theorem DescendsAlong.of_natEndCentral {Fe : C ⥤ D} {Fj : D ⥤ E} {Fi : C ⥤ E}
     (hFi : Fi.NatEndCentral) {κ₀ : Fe ⋙ Fj ≅ Fi} {M N : C} {φ : Fi.obj M ⟶ Fi.obj N}
     (h : DescendsAlong κ₀ φ) (κ : Fe ⋙ Fj ≅ Fi) : DescendsAlong κ φ := by
@@ -80,8 +62,8 @@ theorem DescendsAlong.of_iso {Fe : C ⥤ D} {Fj : D ⥤ E} {Fi : C ⥤ E} (κ : 
   rw [reassoc_of% hψ, ← Fi.map_comp, Iso.inv_hom_id, Fi.map_id, Category.comp_id,
     reassoc_of% ha, ← Fi.map_comp_assoc, Iso.inv_hom_id, Fi.map_id, Category.id_comp]
 
-/-- Descent along a comparison restricted along a functor `R` into the source is descent along
-the comparison itself. -/
+/-- Descent along a comparison restricted along a functor `R` implies descent along the comparison.
+-/
 theorem DescendsAlong.of_whiskerLeft {C₀ : Type u₄} [Category.{v₄} C₀] (R : C₀ ⥤ C)
     {Fe : C ⥤ D} {Fj : D ⥤ E} {Fi : C ⥤ E} (κ : Fe ⋙ Fj ≅ Fi) {M N : C₀}
     {φ : Fi.obj (R.obj M) ⟶ Fi.obj (R.obj N)}
@@ -93,11 +75,32 @@ theorem DescendsAlong.of_whiskerLeft {C₀ : Type u₄} [Category.{v₄} C₀] (
 variable {C' : Type u₄} [Category.{v₄} C'] {D' : Type u₅} [Category.{v₅} D']
   {E' : Type u₆} [Category.{v₆} E']
 
-/-- **Descent transports along fully faithful comparisons.** Let `Ri`, `Rj`, `Rl` compare
-`(Fe, Fj, Fi)` on `C, D, E` with `(Ge, Gj, Gi)` on `C', D', E'`, through natural isomorphisms
-`βe`, `βj`, `βi`, with `Rl` fully faithful. A morphism `φ' : Gi.obj (Ri.obj M) ⟶ Gi.obj (Ri.obj N)`
-descends along every comparison `(Ri ⋙ Ge) ⋙ Gj ≅ Ri ⋙ Gi` as soon as the morphism it corresponds
-to under `βi` descends along every comparison `Fe ⋙ Fj ≅ Fi`. -/
+/-- The isomorphism `Fe ⋙ Fj ≅ Fi` that corresponds to `(Ri ⋙ Ge) ⋙ Gj ≅ Ri ⋙ Gi` under comparisons
+`βe`, `βj`, `βi` with a fully faithful functor `Rl`. -/
+private noncomputable def compIsoOfFullyFaithful {Fe : C ⥤ D} {Fj : D ⥤ E} {Fi : C ⥤ E}
+    {Ge : C' ⥤ D'} {Gj : D' ⥤ E'} {Gi : C' ⥤ E'} {Ri : C ⥤ C'} {Rj : D ⥤ D'} {Rl : E ⥤ E'}
+    (hR : Rl.FullyFaithful) (βe : Ri ⋙ Ge ≅ Fe ⋙ Rj) (βj : Rj ⋙ Gj ≅ Fj ⋙ Rl)
+    (βi : Ri ⋙ Gi ≅ Fi ⋙ Rl) (κ' : (Ri ⋙ Ge) ⋙ Gj ≅ Ri ⋙ Gi) : Fe ⋙ Fj ≅ Fi :=
+  NatIso.ofComponents (fun X ↦ hR.preimageIso
+    ((βj.app (Fe.obj X)).symm ≪≫ Gj.mapIso (βe.app X).symm ≪≫ κ'.app X ≪≫ βi.app X))
+  (fun {X Y} f ↦ hR.map_injective (by
+    simp only [Functor.comp_map, Functor.map_comp, FullyFaithful.preimageIso_hom,
+      FullyFaithful.map_preimage, Iso.trans_hom, Iso.symm_hom, Iso.app_inv, Iso.app_hom,
+      Functor.mapIso_hom, Category.assoc]
+    have h1 : Rl.map (Fj.map (Fe.map f)) ≫ βj.inv.app (Fe.obj Y) =
+        βj.inv.app (Fe.obj X) ≫ Gj.map (Rj.map (Fe.map f)) := βj.inv.naturality (Fe.map f)
+    have h2 : Rj.map (Fe.map f) ≫ βe.inv.app Y = βe.inv.app X ≫ Ge.map (Ri.map f) :=
+      βe.inv.naturality f
+    have h3 : Gj.map (Ge.map (Ri.map f)) ≫ κ'.hom.app Y = κ'.hom.app X ≫ Gi.map (Ri.map f) :=
+      κ'.hom.naturality f
+    have h4 : Gi.map (Ri.map f) ≫ βi.hom.app Y = βi.hom.app X ≫ Rl.map (Fi.map f) :=
+      βi.hom.naturality f
+    rw [reassoc_of% h1, ← Gj.map_comp_assoc, h2, Gj.map_comp_assoc, reassoc_of% h3, h4]))
+
+/-- Let `Ri`, `Rj`, `Rl` compare `(Fe, Fj, Fi)` with `(Ge, Gj, Gi)` through isomorphisms `βe`, `βj`,
+`βi`, with `Rl` fully faithful. A morphism `φ' : Gi.obj (Ri.obj M) ⟶ Gi.obj (Ri.obj N)` descends
+along every `(Ri ⋙ Ge) ⋙ Gj ≅ Ri ⋙ Gi` if the morphism that corresponds to it under `βi` descends
+along every `Fe ⋙ Fj ≅ Fi`. -/
 theorem DescendsAlong.transport {Fe : C ⥤ D} {Fj : D ⥤ E} {Fi : C ⥤ E}
     {Ge : C' ⥤ D'} {Gj : D' ⥤ E'} {Gi : C' ⥤ E'} {Ri : C ⥤ C'} {Rj : D ⥤ D'} {Rl : E ⥤ E'}
     (hR : Rl.FullyFaithful) (βe : Ri ⋙ Ge ≅ Fe ⋙ Rj) (βj : Rj ⋙ Gj ≅ Fj ⋙ Rl)
@@ -105,25 +108,11 @@ theorem DescendsAlong.transport {Fe : C ⥤ D} {Fj : D ⥤ E} {Fi : C ⥤ E}
     (φ' : Gi.obj (Ri.obj M) ⟶ Gi.obj (Ri.obj N))
     (h : ∀ κ : Fe ⋙ Fj ≅ Fi, DescendsAlong κ (hR.preimage (βi.inv.app M ≫ φ' ≫ βi.hom.app N)))
     (κ' : (Ri ⋙ Ge) ⋙ Gj ≅ Ri ⋙ Gi) : DescendsAlong κ' φ' := by
-  let κ : Fe ⋙ Fj ≅ Fi := NatIso.ofComponents (fun X => hR.preimageIso
-      ((βj.app (Fe.obj X)).symm ≪≫ Gj.mapIso (βe.app X).symm ≪≫ κ'.app X ≪≫ βi.app X))
-    (fun {X Y} f => hR.map_injective (by
-      simp only [Functor.comp_map, Functor.map_comp, FullyFaithful.preimageIso_hom,
-        FullyFaithful.map_preimage, Iso.trans_hom, Iso.symm_hom, Iso.app_inv, Iso.app_hom,
-        Functor.mapIso_hom, Category.assoc]
-      have h1 : Rl.map (Fj.map (Fe.map f)) ≫ βj.inv.app (Fe.obj Y) =
-          βj.inv.app (Fe.obj X) ≫ Gj.map (Rj.map (Fe.map f)) := βj.inv.naturality (Fe.map f)
-      have h2 : Rj.map (Fe.map f) ≫ βe.inv.app Y = βe.inv.app X ≫ Ge.map (Ri.map f) :=
-        βe.inv.naturality f
-      have h3 : Gj.map (Ge.map (Ri.map f)) ≫ κ'.hom.app Y = κ'.hom.app X ≫ Gi.map (Ri.map f) :=
-        κ'.hom.naturality f
-      have h4 : Gi.map (Ri.map f) ≫ βi.hom.app Y = βi.hom.app X ≫ Rl.map (Fi.map f) :=
-        βi.hom.naturality f
-      rw [reassoc_of% h1, ← Gj.map_comp_assoc, h2, Gj.map_comp_assoc, reassoc_of% h3, h4]))
-  obtain ⟨ψ, hψ⟩ := h κ
+  obtain ⟨ψ, hψ⟩ := h (compIsoOfFullyFaithful hR βe βj βi κ')
   refine ⟨βe.hom.app M ≫ Rj.map ψ ≫ βe.inv.app N, ?_⟩
   have hψ' := congrArg Rl.map hψ
-  simp only [κ, Functor.map_comp, NatIso.ofComponents_hom_app, FullyFaithful.preimageIso_hom,
+  simp only [compIsoOfFullyFaithful, Functor.map_comp, NatIso.ofComponents_hom_app,
+    FullyFaithful.preimageIso_hom,
     FullyFaithful.map_preimage, Iso.trans_hom, Iso.symm_hom, Iso.app_inv, Iso.app_hom,
     Functor.mapIso_hom, Category.assoc] at hψ'
   have hn := βj.hom.naturality ψ

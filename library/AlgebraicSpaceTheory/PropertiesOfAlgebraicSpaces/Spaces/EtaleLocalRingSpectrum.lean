@@ -2,39 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleLocalRingSpectrum.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Filtration
-public import Mathlib.RingTheory.HopkinsLevitzki
-public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
-public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-public import Mathlib.SetTheory.Cardinal.Arithmetic
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CohenMacaulay.Source
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricStalkBaseChange
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Representable.Bootstrap.FlatRelationQuotient
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ElementaryEtaleNeighborhood
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedMinimalSupport
-public import Preliminaries.SetTheory.Cutoff
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleLocalRingMap
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.LocalProperties.EtaleLocalList
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricStalkBaseChange
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.Descent.LocalProperties.CohenMacaulay
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.FibreStalk
+public import SchemeTheory.MoreOnMorphisms.Fibres
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSheafQuasicoherent
+public import SchemeTheory.MorphismsOfSchemes.Smooth.LocusBaseChange
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Groupoids.More.FinitePart.Smallness
 import SchemeTheory.ConstructionsOfSchemes.RelativeSpecRepresentability.Basic
-import all AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.SmoothAtInfinitesimalLifting
+import SchemeTheory.MoreOnMorphisms.ThickeningMorphism.Stability
+import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 
 /-!
 # The spectrum of the étale local ring as an object of the site
 
-Let `Y` be an algebraic space over a scheme `S` and `ȳ` a geometric point of `Y`.  The étale
-local ring `𝒪_{Y, ȳ}` of `AlgebraicGeometry.Space.etaleLocalRing` is a colimit over the small
-étale neighbourhoods of `ȳ`, whose objects live in `Type (u + 1)`, so it is a ring in
-`Type (u + 1)`.  By Stacks 04KF it is isomorphic to the strict henselization of the local ring
-of any étale neighbourhood, which lives in `Type u`.  This file fixes such a model `A` of
-`𝒪_{Y, ȳ}` in `Type u`, attached to a chosen affine étale neighbourhood `(U₀, ū₀)`, and shows
-that when `Y` is locally Noetherian `Spec A` is an object of the big fppf site, flat over `U₀`.
-The morphism `Spec A ⟶ U₀ ⟶ Y` is the canonical morphism `Spec 𝒪_{Y, ȳ} ⟶ Y`: on functions on
-`U₀` it is the germ map at `ȳ`.
+Let `Y` be an algebraic space over a scheme `S` and `ȳ` a geometric point of `Y`. The étale local
+ring `𝒪_{Y, ȳ}` of `AlgebraicGeometry.Space.etaleLocalRing` is a colimit over the small étale
+neighbourhoods of `ȳ`, whose objects live in `Type (u + 1)`, so it is a ring in `Type (u + 1)`. By
+Stacks 04KF it is isomorphic to the strict henselization of the local ring of any étale
+neighbourhood, which lives in `Type u`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.affineEtaleNeighborhood`: a chosen affine small étale neighbourhood
-  of `ȳ`.
+* `AlgebraicGeometry.Space.affineEtaleNeighborhood`: a chosen affine small étale neighbourhood of
+  `ȳ`.
 * `AlgebraicGeometry.Space.etaleLocalRingModel`: the model `A` of `𝒪_{Y, ȳ}` in `Type u`, with
   `AlgebraicGeometry.Space.etaleLocalRingModelEquiv : A ≃+* 𝒪_{Y, ȳ}`.
 * `AlgebraicGeometry.Space.etaleLocalRingModelGerm`: the germ map `Γ(U₀, 𝒪) ⟶ A`.
@@ -47,25 +59,19 @@ The morphism `Spec A ⟶ U₀ ⟶ Y` is the canonical morphism `Spec 𝒪_{Y, ȳ
 
 ## Main results
 
-* `Cardinal.mk_quotient_maximalIdeal_pow_le` and `Cardinal.mk_le_max_residueField_pow_aleph0`:
-  for a Noetherian local ring `A` with residue field `κ`, `#(A ⧸ 𝔪 ⁿ) ≤ max ℵ₀ #κ` and
-  `#A ≤ (max ℵ₀ #κ) ^ ℵ₀`, by the Krull intersection theorem.  The finite-length bound they
-  rest on is `AlgebraicGeometry.Space.cardinalMk_le_max_residueField_of_isFiniteLength`.
+* `Cardinal.mk_quotient_maximalIdeal_pow_le` and `Cardinal.mk_le_max_residueField_pow_aleph0`: for a
+  Noetherian local ring `A` with residue field `κ`, `#(A ⧸ 𝔪 ⁿ) ≤ max ℵ₀ #κ` and
+  `#A ≤ (max ℵ₀ #κ) ^ ℵ₀`, by the Krull intersection theorem.
 * `AlgebraicGeometry.Space.etaleLocalRingModelEquiv_germ`: the model germ map followed by the
   comparison is the germ map of the étale local ring.
 * `AlgebraicGeometry.Space.isNoetherianRing_etaleLocalRingModel` and
-  `AlgebraicGeometry.Space.contains_spec_etaleLocalRingModel`: for `Y` locally Noetherian, `A`
-  is Noetherian and `Spec A` lies in the site; the cardinality bound is
-  `Cardinal.mk_le_max_residueField_pow_aleph0`, the residue field of `A` being a subfield of
-  the field of `ȳ`.
+  `AlgebraicGeometry.Space.contains_spec_etaleLocalRingModel`: for `Y` locally Noetherian, `A` is
+  Noetherian and `Spec A` lies in the site; the cardinality bound is
+  `Cardinal.mk_le_max_residueField_pow_aleph0`, the residue field of `A` being a subfield of the
+  field of `ȳ`.
 * `AlgebraicGeometry.Space.flat_etaleLocalRingSpecToChart`: `Spec A ⟶ U₀` is flat.
-* `AlgebraicGeometry.Space.etaleLocalRingSpecGeometricPoint_comp`: the closed point of `Spec A`
-  lies over `ȳ`: `Spec κ(ȳ) ⟶ Spec A ⟶ U₀` is the lift of `ȳ` to `U₀`.
-
-## References
-
-* [Stacks Project, Tag 04KF](https://stacks.math.columbia.edu/tag/04KF)
-* [Stacks Project, Tag 08B1](https://stacks.math.columbia.edu/tag/08B1)
+* `AlgebraicGeometry.Space.etaleLocalRingSpecGeometricPoint_comp`: the closed point of `Spec A` lies
+  over `ȳ`: `Spec κ(ȳ) ⟶ Spec A ⟶ U₀` is the lift of `ȳ` to `U₀`.
 -/
 
 @[expose] public noncomputable section
@@ -80,10 +86,28 @@ namespace Cardinal
 
 open Cardinal
 
+/-- A module of finite length over a local ring has cardinality at most the maximum of `ℵ₀` and the
+cardinality of the residue field. -/
+theorem mk_le_max_residueField_of_isFiniteLength {R M : Type u} [CommRing R] [IsLocalRing R]
+    [AddCommGroup M] [Module R M] (h : IsFiniteLength R M) : #M ≤ max ℵ₀ #(ResidueField R) := by
+  induction h with
+  | of_subsingleton => exact mk_le_aleph0.trans (le_max_left _ _)
+  | @of_simple_quotient M _ _ N _ _ ih =>
+    obtain ⟨I, hI, ⟨e⟩⟩ := isSimpleModule_iff_quot_maximal.1 (‹_› : IsSimpleModule R (M ⧸ N))
+    have h : #(M ⧸ N) = #(ResidueField R) := by
+      rw [(isMaximal_iff (R := R)).1 hI] at e
+      exact mk_congr e.toEquiv
+    calc #M = #(M ⧸ N) * #N :=
+          (mk_congr N.toAddSubgroup.addGroupEquivQuotientProdAddSubgroup).trans
+            (mul_def _ _).symm
+      _ ≤ max (max #(M ⧸ N) #N) ℵ₀ := mul_le_max _ _
+      _ ≤ max ℵ₀ #(ResidueField R) :=
+          max_le (max_le (h.le.trans (le_max_right _ _)) ih) (le_max_left _ _)
+
 variable {A : Type u} [CommRing A] [IsLocalRing A] [IsNoetherianRing A]
 
-/-- The quotient of a Noetherian local ring by a power of its maximal ideal has cardinality at
-most the maximum of `ℵ₀` and the cardinality of the residue field. -/
+/-- The quotient of a Noetherian local ring by a power of its maximal ideal has cardinality at most
+the maximum of `ℵ₀` and the cardinality of the residue field. -/
 theorem mk_quotient_maximalIdeal_pow_le (n : ℕ) :
     #(A ⧸ maximalIdeal A ^ n) ≤ max ℵ₀ #(ResidueField A) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -101,35 +125,34 @@ theorem mk_quotient_maximalIdeal_pow_le (n : ℕ) :
   have : IsNoetherianRing (A ⧸ maximalIdeal A ^ n) := Ideal.Quotient.isNoetherianRing _
   have : IsArtinianRing (A ⧸ maximalIdeal A ^ n) := by
     refine (isArtinianRing_iff_isNilpotent_maximalIdeal _).2 ⟨n, ?_⟩
-    rw [← hmax, ← Ideal.map_pow, Ideal.map_quotient_self]
-    rfl
-  refine (AlgebraicGeometry.Space.cardinalMk_le_max_residueField_of_isFiniteLength
+    rw [← hmax, ← Ideal.map_pow, Ideal.map_quotient_self, Ideal.zero_eq_bot]
+  refine (Cardinal.mk_le_max_residueField_of_isFiniteLength
     ((isArtinianRing_iff_isFiniteLength _).1 inferInstance)).trans (max_le_max le_rfl ?_)
   have : IsLocalHom (Ideal.Quotient.mk (maximalIdeal A ^ n)) :=
     IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective
-  refine Cardinal.mk_le_of_surjective (f := ResidueField.map (Ideal.Quotient.mk _)) fun z => ?_
+  refine Cardinal.mk_le_of_surjective (f := ResidueField.map (Ideal.Quotient.mk _)) fun z ↦ ?_
   obtain ⟨r, rfl⟩ := IsLocalRing.residue_surjective z
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective r
   exact ⟨residue A a, ResidueField.map_residue _ a⟩
 
-/-- **The cardinality of a Noetherian local ring** is at most `(max ℵ₀ #κ) ^ ℵ₀`, `κ` its
-residue field: by the Krull intersection theorem the ring embeds in `∏ₙ A ⧸ 𝔪 ⁿ`. -/
+/-- The cardinality of a Noetherian local ring is at most `(max ℵ₀ #κ) ^ ℵ₀`, `κ` its residue field:
+by the Krull intersection theorem the ring embeds in `∏ₙ A ⧸ 𝔪 ⁿ`. -/
 theorem mk_le_max_residueField_pow_aleph0 :
     #A ≤ (max ℵ₀ #(ResidueField A)) ^ ℵ₀ := by
-  let ι : A → ∀ n : ULift.{u} ℕ, A ⧸ maximalIdeal A ^ n.down := fun a n => Ideal.Quotient.mk _ a
+  let ι : A → ∀ n : ULift.{u} ℕ, A ⧸ maximalIdeal A ^ n.down := fun a n ↦ Ideal.Quotient.mk _ a
   have hι : Function.Injective ι := by
     intro a b hab
     rw [← sub_eq_zero]
-    have hmem : ∀ n : ℕ, a - b ∈ maximalIdeal A ^ n := fun n =>
+    have hmem : ∀ n : ℕ, a - b ∈ maximalIdeal A ^ n := fun n ↦
       Ideal.Quotient.eq.1 (congrFun hab ⟨n⟩)
     have : a - b ∈ (⨅ n : ℕ, maximalIdeal A ^ n) := Submodule.mem_iInf _ |>.2 hmem
     rwa [Ideal.iInf_pow_eq_bot_of_isLocalRing (maximalIdeal A) (maximalIdeal.isMaximal A).ne_top]
       at this
   calc #A ≤ #(∀ n : ULift.{u} ℕ, A ⧸ maximalIdeal A ^ n.down) :=
         Cardinal.mk_le_of_injective hι
-    _ = Cardinal.prod fun n : ULift.{u} ℕ => #(A ⧸ maximalIdeal A ^ n.down) := Cardinal.mk_pi _
-    _ ≤ Cardinal.prod fun _ : ULift.{u} ℕ => max ℵ₀ #(ResidueField A) :=
-        Cardinal.prod_le_prod _ _ fun n => mk_quotient_maximalIdeal_pow_le n.down
+    _ = Cardinal.prod fun n : ULift.{u} ℕ ↦ #(A ⧸ maximalIdeal A ^ n.down) := Cardinal.mk_pi _
+    _ ≤ Cardinal.prod fun _ : ULift.{u} ℕ ↦ max ℵ₀ #(ResidueField A) :=
+        Cardinal.prod_le_prod _ _ fun n ↦ mk_quotient_maximalIdeal_pow_le n.down
     _ = (max ℵ₀ #(ResidueField A)) ^ ℵ₀ := by
         rw [Cardinal.prod_const, Cardinal.lift_id, Cardinal.lift_id, Cardinal.mk_uLift,
           Cardinal.mk_nat, Cardinal.lift_aleph0]
@@ -152,8 +175,8 @@ instance isAffine_affineEtaleNeighborhood :
   (exists_smallEtaleNeighborhoodHom_isAffine B S hS Y y
     (nonempty_smallEtaleNeighborhood Y.2 y).some).choose_spec.choose_spec
 
-/-- **A model of the étale local ring `𝒪_{Y, ȳ}` in `Type u`**: the strict henselization of the
-local ring of the chosen affine étale neighbourhood, which is `𝒪_{Y, ȳ}` by Stacks 04KF. -/
+/-- A model of the étale local ring `𝒪_{Y, ȳ}` in `Type u`: the strict henselization of the local
+ring of the chosen affine étale neighbourhood, which is `𝒪_{Y, ȳ}` by Stacks 04KF. -/
 abbrev etaleLocalRingModel : Type u :=
   (chartHenselizationTower B S hS Y.1 (affineEtaleNeighborhood Y y)).strictHenselization
 
@@ -170,8 +193,8 @@ def etaleLocalRingModelGerm :
     ((chartScheme (affineEtaleNeighborhood Y y).chart).presheaf.germ ⊤
       (chartPoint B S hS Y.1 (affineEtaleNeighborhood Y y)) trivial).hom
 
-/-- The model germ map, followed by the comparison with the étale local ring, is the germ map of
-the étale local ring on the chosen neighbourhood. -/
+/-- The model germ map, followed by the comparison with the étale local ring, is the germ map of the
+étale local ring on the chosen neighbourhood. -/
 theorem etaleLocalRingModelEquiv_germ (a : Γ(chartScheme (affineEtaleNeighborhood Y y).chart, ⊤)) :
     etaleLocalRingModelEquiv Y y (etaleLocalRingModelGerm Y y a) =
       etaleLocalRingGerm B S hS Y.1 y (op (affineEtaleNeighborhood Y y)) a :=
@@ -218,9 +241,9 @@ theorem mk_residueField_etaleLocalRingModel_le :
     (Cardinal.mk_le_of_injective Subtype.val_injective)
 
 variable {Y y} in
-/-- **The spectrum of the étale local ring is an object of the site**, for `Y` locally
-Noetherian: its model `A` is a Noetherian local ring whose residue field embeds in the field of
-`ȳ`, so `#A ≤ (max ℵ₀ #κ(ȳ)) ^ ℵ₀`, which the strong limit cutoff of the site exceeds. -/
+/-- The spectrum of the étale local ring is an object of the site, for `Y` locally Noetherian: its
+model `A` is a Noetherian local ring whose residue field embeds in the field of `ȳ`, so
+`#A ≤ (max ℵ₀ #κ(ȳ)) ^ ℵ₀`, which the strong limit cutoff of the site exceeds. -/
 theorem contains_spec_etaleLocalRingModel
     (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     B.Contains (Spec (.of (etaleLocalRingModel Y y))) := by
@@ -231,8 +254,8 @@ theorem contains_spec_etaleLocalRingModel
   exact Cardinal.power_le_power_right (max_le_max le_rfl
     (mk_residueField_etaleLocalRingModel_le Y y))
 
-/-- The canonical morphism `Spec A ⟶ U₀` from the spectrum of the model of the étale local ring
-to the chart of the chosen affine neighbourhood: the spectrum of the germ map. -/
+/-- The canonical morphism `Spec A ⟶ U₀` from the spectrum of the model of the étale local ring to
+the chart of the chosen affine neighbourhood: the spectrum of the germ map. -/
 def etaleLocalRingSpecToChartScheme :
     Spec (.of (etaleLocalRingModel Y y)) ⟶ chartScheme (affineEtaleNeighborhood Y y).chart :=
   Spec.map (CommRingCat.ofHom (etaleLocalRingModelGerm Y y)) ≫
@@ -240,7 +263,7 @@ def etaleLocalRingSpecToChartScheme :
 
 /-- The canonical morphism `Spec A ⟶ U₀` is flat. -/
 instance flat_etaleLocalRingSpecToChartScheme : Flat (etaleLocalRingSpecToChartScheme Y y) :=
-  haveI : Flat (Spec.map (CommRingCat.ofHom (etaleLocalRingModelGerm Y y))) :=
+  have : Flat (Spec.map (CommRingCat.ofHom (etaleLocalRingModelGerm Y y))) :=
     (HasRingHomProperty.Spec_iff (P := @Flat)).2 (flat_etaleLocalRingModelGerm Y y)
   inferInstanceAs (Flat (_ ≫ _))
 
@@ -254,9 +277,9 @@ theorem etaleLocalRingSpecToChartScheme_appTop
   exact ConcreteCategory.congr_hom
     (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom (etaleLocalRingModelGerm Y y))).symm a
 
-/-- **The evaluation `A ⟶ κ(ȳ)` at the closed point.**  The residue map of the model `A` of the
-étale local ring, followed by the identification of its residue field with the separable
-closure of `κ(u₀)` inside the field `κ(ȳ)` of the geometric point. -/
+/-- The evaluation `A ⟶ κ(ȳ)` at the closed point. The residue map of the model `A` of the étale
+local ring, followed by the identification of its residue field with the separable closure of
+`κ(u₀)` inside the field `κ(ȳ)` of the geometric point. -/
 def etaleLocalRingModelEval : etaleLocalRingModel Y y →+* y.val.carrier :=
   (IntermediateField.val (separableClosure (ResidueField (chartLocalRing B S hS Y.1
       (affineEtaleNeighborhood Y y)))
@@ -285,18 +308,18 @@ theorem etaleLocalRingModelEval_algebraMap
   rw [← T.strictHenselizationResidueEquiv_residue r, RingEquiv.symm_apply_apply]
   change algebraMap k K (residue _ r) = _
   exact congrArg (fun φ : (chartScheme (affineEtaleNeighborhood Y y).chart).presheaf.stalk
-      (chartPoint B S hS Y.1 (affineEtaleNeighborhood Y y)) ⟶ CommRingCat.of K => φ r)
+      (chartPoint B S hS Y.1 (affineEtaleNeighborhood Y y)) ⟶ CommRingCat.of K ↦ φ r)
     (Scheme.residue_descResidueField
       (f := Scheme.stalkClosedPointTo (chartGeometricPoint (affineEtaleNeighborhood Y y)).hom))
 
-/-- **The closed point of `Spec 𝒪_{Y, ȳ}` over `ȳ`**: the morphism `Spec κ(ȳ) ⟶ Spec A` given by
-the evaluation at the closed point. -/
+/-- The closed point of `Spec 𝒪_{Y, ȳ}` over `ȳ`: the morphism `Spec κ(ȳ) ⟶ Spec A` given by the
+evaluation at the closed point. -/
 def etaleLocalRingSpecGeometricPoint :
     Spec (.of y.val.carrier) ⟶ Spec (.of (etaleLocalRingModel Y y)) :=
   Spec.map (CommRingCat.ofHom (etaleLocalRingModelEval Y y))
 
-/-- **The closed point of `Spec 𝒪_{Y, ȳ}` lies over `ȳ`**: `Spec κ(ȳ) ⟶ Spec A ⟶ U₀` is the lift of
-`ȳ` to the chosen neighbourhood `U₀`. -/
+/-- The closed point of `Spec 𝒪_{Y, ȳ}` lies over `ȳ`: `Spec κ(ȳ) ⟶ Spec A ⟶ U₀` is the lift of `ȳ`
+to the chosen neighbourhood `U₀`. -/
 theorem etaleLocalRingSpecGeometricPoint_comp :
     etaleLocalRingSpecGeometricPoint Y y ≫ etaleLocalRingSpecToChartScheme Y y =
       (chartGeometricPoint (affineEtaleNeighborhood Y y)).hom := by
@@ -317,8 +340,8 @@ theorem etaleLocalRingSpecGeometricPoint_comp :
 
 variable {Y y}
 
-/-- **`Spec 𝒪_{Y, ȳ}` as an object of the site**, through the model `A` of the étale local ring,
-over `S` through the chosen affine neighbourhood. -/
+/-- `Spec 𝒪_{Y, ȳ}` as an object of the site, through the model `A` of the étale local ring, over
+`S` through the chosen affine neighbourhood. -/
 def etaleLocalRingSpecObject
     (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     BigFppfOver B S hS :=
@@ -347,5 +370,3 @@ instance flat_etaleLocalRingSpecToChart
   inferInstanceAs (Flat (etaleLocalRingSpecToChartScheme Y y))
 
 end AlgebraicGeometry.Space
-
-end

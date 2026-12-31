@@ -11,7 +11,6 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Deri
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedFunctors
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectDirectImage
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.QuasicoherentCohomology
-public import Preliminaries.CohomologyOfSheaves.BaseChange.TorIndependence.DerivedStalk
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedFibreBoundedBelow
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.PropertiesOfSchemes.StalkFiniteType.Basic

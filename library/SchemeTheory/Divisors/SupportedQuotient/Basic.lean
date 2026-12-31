@@ -2,123 +2,63 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SupportedQuotient/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.EpiMono
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Homology.ShortComplex.Exact
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.PropertiesOfSchemes.CardinalGeneration.Basic
 public import SchemeTheory.PropertiesOfSchemes.SupportedSections
 
 /-!
 # The quotient by the sections supported in a closed subset
 
-Let `X` be a scheme, `V ⊆ X` an open subset and `F` a sheaf of `𝒪_X`-modules. The sections of
-`F` supported in the closed complement of `V` form a submodule
-`AlgebraicGeometry.Scheme.Modules.supportedSectionsSubmodule Vᶜ F` (tag 084L), and this file
-identifies its quotient: the projection `F ⟶ F / Γ_{Vᶜ}(F)` is, up to a unique isomorphism,
-*the* epimorphism out of `F` which becomes an isomorphism after restriction to `V` and whose
-target has no nonzero local sections supported in `Vᶜ`.
-
-That characterization is the engine of the strict transform of a quasi-coherent module along a
-blowup (tag 080D) and of the comparison of iterated strict transforms (tag 080I), neither of
-which can be stated in this repository yet; see the implementation notes. Nothing in this file
-mentions blowups.
+Let `X` be a scheme, `V ⊆ X` an open subset and `F` a sheaf of `𝒪_X`-modules. The sections of `F`
+supported in the closed complement of `V` form a submodule `Γ_{Vᶜ}(F)`. The projection `F ⟶ F /
+Γ_{Vᶜ}(F)` is, up to a unique isomorphism, the epimorphism out of `F` which becomes an isomorphism
+after restriction to `V` and whose target has no nonzero local sections supported in `Vᶜ`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.supportedSectionsObj` and
-  `AlgebraicGeometry.Scheme.Modules.supportedSectionsι`: the submodule of sections supported in
-  a subset and its inclusion, with their types recorded as a sheaf of modules on the scheme and
-  a morphism of such.
-* `AlgebraicGeometry.Scheme.Modules.supportedQuotientToRestriction`: the map from the quotient
-  into the pushforward of the restriction to `V`, induced by the fact that a section supported
-  in `Vᶜ` restricts to zero on `V`.
-* `DCAG.Abelian.isoOfEpiSameKernel`: two epimorphisms out of a common source whose kernels
-  agree — in the sense that a morphism dies against one exactly when it dies against the
-  other — have canonically isomorphic targets.
+* `AlgebraicGeometry.Scheme.Modules.supportedSectionsObj`: the sections of `F` supported in `Z`, as
+  a sheaf of modules on `X`
+* `AlgebraicGeometry.Scheme.Modules.supportedSectionsι`: the inclusion of the sections of `F`
+  supported in `Z`, as a morphism of sheaves of modules on `X`
+* `AlgebraicGeometry.Scheme.Modules.supportedQuotientToRestriction`: the map from the quotient of
+  `F` by the sections supported in the complement of `V` into the pushforward of the restriction of
+  `F` to `V`
+* `DCAG.Abelian.isoOfEpiSameKernel`: two epimorphisms out of a common source which kill the same
+  morphisms into that source have isomorphic targets
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.mem_supportedSectionsSubmodule_compl_iff_unit_app_eq_zero`:
-  a section is supported in `Vᶜ` exactly when the unit of the restriction adjunction kills it.
-* `AlgebraicGeometry.Scheme.Modules.isLimit_kernelFork_supportedSectionsι_compl`: the inclusion
-  of the sections supported in `Vᶜ` *is* the kernel of that unit.
-* `AlgebraicGeometry.Scheme.Modules.isIso_restrictFunctor_map_cokernel_π`: the quotient map
-  becomes an isomorphism on `V`.
-* `AlgebraicGeometry.Scheme.Modules.supportedSections_compl_cokernel_eq_zero`: the quotient has
-  no nonzero local sections supported in `Vᶜ`.
-* `AlgebraicGeometry.Scheme.Modules.exists_cokernelSupportedSectionsIso`: the universal
-  property. Any epimorphism `q : F ⟶ Q` which restricts to an isomorphism on `V` and whose
-  target has no sections supported in `Vᶜ` is the quotient map, compatibly.
-* `AlgebraicGeometry.Scheme.Modules.supportedSections_eq_zero_of_mono`,
-  `AlgebraicGeometry.Scheme.Modules.supportedSections_eq_zero_of_restrict` and
-  `AlgebraicGeometry.Scheme.Modules.supportedSections_eq_zero_of_pullback`: having no nonzero
-  sections supported in a subset passes to submodules, and is inherited by the restriction and
-  the pullback along an open immersion, for the preimage of that subset.
-* `AlgebraicGeometry.Scheme.Modules.isIso_restrictFunctor_map_pullback_map` and
-  `AlgebraicGeometry.Scheme.Modules.isIso_restrictFunctor_map_of_le`: becoming an isomorphism
-  over an open is inherited by pullback along an open immersion, and by smaller opens.
-
-## Implementation notes
-
-The whole file is organised around a single criterion: for a section `s` of `F` over `U`,
-
-* `s` is supported in `Vᶜ`,
-* the restriction of `s` to `U ⊓ V` is zero,
-* `((restrictAdjunction V.ι).unit.app F).app U s = 0`
-
-are equivalent, and the third is the one that composes. It turns the support condition into the
-vanishing of a morphism of sheaves of modules, which is what makes the kernel computation, and
-hence the universal property, available.
-
-`AlgebraicGeometry.Scheme.Modules.supportedSectionsObj` and
-`AlgebraicGeometry.Scheme.Modules.supportedSectionsι` exist for a technical reason worth
-recording, since every construction below goes through them.
-`AlgebraicGeometry.Scheme.Modules.supportedSectionsSubmodule` is a
-`SheafOfModules.Submodule`, and its `toSheafOfModules` and `ι` are stated over the site of
-opens of `X` as that structure sees it. `AlgebraicGeometry.Scheme.Modules` is a `def`, not an
-`abbrev`, so the category instance on `X.Modules` is a syntactically different term from the one
-carried by `SheafOfModules.Submodule.ι`, even though the two are definitionally equal. Instance
-search is syntactic, so `(supportedSectionsSubmodule Z F).ι ≫ φ = 0` does not elaborate: the
-zero morphism cannot be found. Both declarations here are `abbrev`s whose type is *declared* to
-be `X.Modules` and a morphism of `X.Modules`, which records the right instance once and for all
-and is definitionally transparent to everything downstream.
-
-That a monomorphism of `𝒪_X`-modules is injective on sections is
-`DCAG.AlgebraicGeometry.CardinalGeneration.injective_app_of_mono`, which is where this
-repository already has it; the import of
-`library/SchemeTheory/PropertiesOfSchemes/CardinalGeneration/Basic.lean` is only for that lemma, and
-the
-lemma deserves a general home rather than a file about Gabber's cardinal.
-
-No `@[stacks]` attribute for tag 080I is claimed here. The cartesian chart condition
-`DCAG.RelativeProj.Situation.ChartsCartesian` (tag 01NO) is not an extra hypothesis of
-`DCAG.RelativeProj.Situation.data`: `DCAG.RelativeProj.Situation.chartsCartesian`
-(`library/SchemeTheory/ConstructionsOfSchemes/RelativeProjSituation/ChartsCartesian.lean`) is an
-unconditional
-theorem, so `AlgebraicGeometry.blowUp`, `AlgebraicGeometry.blowUpToBase` and
-`AlgebraicGeometry.exceptionalIdeal` are unconditional constructions; and tag 080D is proved, as
-`DCAG.StrictTransform.{sheaf, ideal, scheme}`
-(`library/SchemeTheory/Divisors/AlgebraicGeometry/StrictTransform/Basic.lean`), stated for an
-arbitrary second
-morphism and an arbitrary ideal sheaf on its source.
-
-What tag 080I needs beyond this file is therefore tag 080H, the comparison of the strict
-transforms in a center and in its product with an effective Cartier divisor; the geometric
-transport of the exceptional preimage across the identification of the two iterated base changes
-(`DCAG.StrictTransform.iso_preimage_exceptionalPreimage`, proved in
-`library/SchemeTheory/Divisors/Iterated.lean`); and tag 02OS, that a blowup
-is an isomorphism away from its centre, which is the one input of that transport that the
-repository does not have. Given those, the Stacks proof of 080I runs as follows: both
-`(p ∘ q)^*F ⟶ F''` and `(p ∘ q)^*F ⟶ G` are epimorphisms; they have the same kernel, because
-each becomes an isomorphism off the union of the two centers, which is
-`AlgebraicGeometry.Scheme.Modules.comp_eq_zero_iff_restrictFunctor_map_eq_zero` twice; and
-`DCAG.Abelian.isoOfEpiSameKernel` concludes. Every step of that argument other than the
-appeal to tag 080H is proved below.
+* `AlgebraicGeometry.Scheme.Modules.mem_supportedSectionsSubmodule_compl_iff_unit_app_eq_zero`: a
+  section of `F` over `U` is supported in the complement of an open `V` exactly when the unit of the
+  restriction adjunction along `V` kills it
+* `AlgebraicGeometry.Scheme.Modules.isLimitKernelForkSupportedSectionsιCompl`: the sections
+  supported in the complement of `V` are precisely the kernel of the unit of the restriction
+  adjunction along `V`
+* `AlgebraicGeometry.Scheme.Modules.isIso_restrictFunctor_map_cokernel_π`: the quotient map by the
+  sections supported in the complement of `V` becomes an isomorphism after restriction to `V`
+* `AlgebraicGeometry.Scheme.Modules.supportedSections_compl_cokernel_eq_zero`: the quotient of `F`
+  by the sections supported in the complement of `V` has no nonzero local sections supported in the
+  complement of `V`
+* `AlgebraicGeometry.Scheme.Modules.exists_cokernelSupportedSectionsIso`: an epimorphism out of `F`
+  which becomes an isomorphism on `V` and whose target has monomorphic unit is the quotient map,
+  compatibly
+* `AlgebraicGeometry.Scheme.Modules.supportedSections_eq_zero_of_mono`: having no nonzero sections
+  supported in a subset passes to submodules
+* `AlgebraicGeometry.Scheme.Modules.supportedSections_eq_zero_of_restrict`: having no nonzero
+  sections supported in a subset is inherited by the restriction along an open immersion, for the
+  preimage of that subset
+* `AlgebraicGeometry.Scheme.Modules.supportedSections_eq_zero_of_pullback`: having no nonzero
+  sections supported in a subset is inherited by the pullback along an open immersion, for the
+  preimage of that subset
+* `AlgebraicGeometry.Scheme.Modules.isIso_restrictFunctor_map_pullback_map`: restricting to an open
+  and then pulling back along an open immersion: if a morphism becomes an isomorphism over `V`, its
+  pullback becomes an isomorphism over the preimage of `V`
+* `AlgebraicGeometry.Scheme.Modules.isIso_restrictFunctor_map_of_le`: becoming an isomorphism over
+  an open is inherited by smaller opens
 
 ## References
 
@@ -135,8 +75,7 @@ universe u
 
 namespace DCAG.Abelian
 
-/-- Two epimorphisms out of a common source with the same kernel — detected by the criterion
-that a morphism into the source dies against one exactly when it dies against the other — have
+/-- Two epimorphisms out of a common source which kill the same morphisms into that source have
 isomorphic targets. -/
 public def isoOfEpiSameKernel {C : Type*} [Category* C] [Abelian C]
     {A B D : C} (p : A ⟶ B) (q : A ⟶ D) [Epi p] [Epi q]
@@ -163,9 +102,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}}
 
-/-- The sections of `F` supported in `Z`, as a sheaf of modules on `X`. This is
-`AlgebraicGeometry.Scheme.Modules.supportedSectionsSubmodule` with its type recorded as
-`X.Modules`; see the implementation notes of this file for why that matters. -/
+/-- The sections of `F` supported in `Z`, as a sheaf of modules on `X`. -/
 public abbrev supportedSectionsObj (Z : Set X) (F : X.Modules) : X.Modules :=
   (supportedSectionsSubmodule Z F).toSheafOfModules
 
@@ -231,7 +168,7 @@ public lemma supportedSectionsι_compl_comp_unit (V : X.Opens) (F : X.Modules) :
 
 /-- The sections supported in the complement of `V` are precisely the kernel of the unit of the
 restriction adjunction along `V`. -/
-public def isLimit_kernelFork_supportedSectionsι_compl (V : X.Opens) (F : X.Modules) :
+public def isLimitKernelForkSupportedSectionsιCompl (V : X.Opens) (F : X.Modules) :
     IsLimit (KernelFork.ofι (supportedSectionsι (V : Set X)ᶜ F)
       (supportedSectionsι_compl_comp_unit V F)) := by
   apply KernelFork.IsLimit.ofι'
@@ -264,7 +201,7 @@ pushforward of the restriction of `F` to `V`. -/
 public lemma mono_supportedQuotientToRestriction (V : X.Opens) (F : X.Modules) :
     Mono (supportedQuotientToRestriction V F) :=
   ((ShortComplex.mk _ _ (supportedSectionsι_compl_comp_unit V F)).exact_of_f_is_kernel
-    (isLimit_kernelFork_supportedSectionsι_compl V F)).mono_cokernelDesc
+    (isLimitKernelForkSupportedSectionsιCompl V F)).mono_cokernelDesc
 
 /-- The unit of the restriction adjunction along `V` is a monomorphism on the quotient of `F`
 by the sections supported in the complement of `V`. -/
@@ -326,8 +263,7 @@ public lemma comp_eq_zero_iff_restrictFunctor_map_eq_zero (V : X.Opens) {A B D :
       (pushforward V.ι).map ((restrictFunctor V.ι).map (f ≫ q)) = 0
     simp [hf]
 
-/-- **The universal property of the quotient by the sections supported in `Vᶜ`.** An
-epimorphism out of `F` which becomes an isomorphism on `V` and whose target has monomorphic
+/-- An epimorphism out of `F` which becomes an isomorphism on `V` and whose target has monomorphic
 unit is the quotient map, compatibly. -/
 public lemma exists_cokernelSupportedSectionsIso (V : X.Opens) {F Q : X.Modules} (q : F ⟶ Q)
     [Epi q] [Mono ((restrictAdjunction V.ι).unit.app Q)]

@@ -5,13 +5,34 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackTensorSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTopDegree
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedSingleCounit
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangeSheafHom
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceWeakSerre
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedCohomologicalDimensionPlus
+public import Preliminaries.DerivedCategories.DerivedCategory.TruncGEOfIsLESingle
+public import Preliminaries.DerivedCategories.HomotopyCategory.HomComplexFromSingle
+public import Preliminaries.Injectives.Ext.SpectralSequenceIntoFunctoriality
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import Preliminaries.Tags.Attribute
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSpellingBridge
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCounit
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDevissage
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaQCoh
+import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaQCohCoproducts
+import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaTriangles
+import Preliminaries.CohomologyOnSites.DerivedTensor.ShiftedDegreeZero
 import SchemeTheory.LimitsOfSchemes.TopDegreeTensorNaturality
+import SchemeTheory.LocalCohomology.LowDegree.ExactSequence
+import SchemeTheory.PropertiesOfSchemes.FormalGeometry.CompletionCriteria.OpenExtension
 
 /-!
 # The top cohomology of a derived pullback
@@ -275,7 +296,8 @@ private theorem map_singleUnit_comp_counit (hmp : mp.Additive) (F w : A ⥤ C) (
     (u : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
     (h0 : ∀ K, L.map (u.app K) ≫ adjD.counit.app (DerivedCategory.Qh.obj K) =
       cmp.app ((F.mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
-        DerivedCategory.Qh.map ((adjT.mapHomotopyCategory (ComplexShape.up ℤ)).counit.app K))
+        DerivedCategory.Qh.map
+          ((adjT.mapHomotopyCategoryAdjunction (ComplexShape.up ℤ)).counit.app K))
     (H : A) (v : (DerivedCategory.singleFunctor C 0).obj (w.obj H) ⟶
       R.obj ((DerivedCategory.singleFunctor A 0).obj H))
     (φ₁ : (DerivedCategory.singleFunctor C 0).obj (w.obj H) ⟶
@@ -314,8 +336,7 @@ end Abstract
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck modules_abelian
+attribute [-instance] modules_abelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 

@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Adjunction.Parametrized
 public import Preliminaries.Categories.Adjunction.RestrictConjugate
 public import Preliminaries.Categories.CommutingSquares
 public import TopicsForDerivedCategoriesInGeometry.Duality.SerreFunctorIso
+import TopicsForDerivedCategoriesInGeometry.Duality.SerreFunctor.Basic
 
 /-!
 # Relative Serre functors and the internal Hom of `D_qc`
@@ -198,15 +199,19 @@ theorem dqc_sheafHomObj_pushQcHom (hY : IsNoetherianSpace Y) (hX : IsNoetherianS
     (hfp : IsProperHom f) (P Q : (Perf Y).FullSubcategory) :
     Dqc X (sheafHomObj (((pushQcHom f hf QY).obj (op P)).obj Q).obj
       (IntegralTransform.structureObj X)) := by
-  have hc := derivedCategoryBMinus_derivedModulePushforward B.contains_terminal f hfp hX _
-    ((isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y hY (perfSheafHom P Q)).1
-      (RingedSite.isPseudoCoherent_of_isPerfect_general
-        (smallEtaleRingedSite B S hS Y.1 Y.2) (perf_sheafHomObj P.property Q.property)))
+  have hc := derivedCategoryBMinus_derivedModulePushforward f hfp hX _
+    ((isPseudoCoherent_iff_isCoherent_homology Y hY (perfSheafHom P Q)).1
+      (by
+        rw [perfSheafHom_obj]
+        exact RingedSite.isPseudoCoherent_of_isPerfect_general
+          (smallEtaleRingedSite B S hS Y.1 Y.2) (perf_sheafHomObj P.property Q.property)))
+  rw [perfSheafHom_obj] at hc
   have hpc : AlgebraicSpace.IsPseudoCoherent X ((push f).obj (sheafHomObj P.obj Q.obj)) :=
-    (isPseudoCoherent_iff_isCoherent_homology B.contains_terminal X hX
+    (isPseudoCoherent_iff_isCoherent_homology X hX
       ⟨_, fun i ↦ (hc.2 i).toIsQuasicoherentOnSite⟩).2 hc
   exact sheafHomObj_mem_Dqc_of_isPseudoCoherent
-    (isPseudoCoherent_of_iso (((pushQcHomIso f hf adjY).app (op P)).app Q).symm hpc)
+    (isPseudoCoherent_of_iso (eqToIso (pushSheafHom_obj_obj f (op P.obj) Q.obj).symm ≪≫
+      (((pushQcHomIso f hf adjY).app (op P)).app Q).symm) hpc)
     (dplusQc_structureObj X)
 
 /-- **`𝐑𝓗om(Rf_* 𝐑𝓗om(P, Q), 𝒪_X) ≅ R𝓗om(Rf_* R𝓗om(P, Q), 𝒪_X)`, naturally in

@@ -2,107 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/DerivedStalk/StalkSpellingBridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
-public import Preliminaries.CohomologyOfSheaves.BaseChange.TorIndependence.DerivedStalk
-public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
+public import Preliminaries.CohomologyOfSheaves.BaseChange.DerivedStalk
 
 /-!
-# The two spellings of the stalk of a sheaf of modules on a scheme
+# Two forms of the stalk of a sheaf of modules on a scheme
 
-The stalk at a point `x` of a scheme `X` of a sheaf of `𝒪_X`-modules is taken in two
-different spellings, and they land in two different categories of modules:
-
-* `AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x` takes modules over the
-  `RingCat`-valued stalk of the sheaf of rings.  This is the spelling the stalkwise criterion
-  for invertibility in the derived category
-  (`DCAG.Cohomology.StalkwiseIso.isIso_iff_forall_derivedStalk_isIso`) and the computation of
-  the derived stalk of a pushforward along a closed immersion
-  (`DCAG.ClosedImmersion.derivedStalkDerivedPushforwardIso`) are stated in.
-* `DCAG.ModuleSkyscraper.modulesStalkFunctor X x` takes modules over the local ring
-  `𝒪_{X,x}`, the ring `AlgebraicGeometry.Scheme.Hom.stalkMap` and `ModuleCat.extendScalars` are
-  stated over.  This is the spelling the derived stalk of a derived pullback
-  (`AlgebraicGeometry.derivedPullbackStalkIso`) and everything about Tor independence are
-  stated in.
-
-The two differ by restriction of scalars along the ring isomorphism
-`AlgebraicGeometry.ringCatStalkRingEquiv`.  This file records that as an isomorphism of
-*functors*, and derives from it that the two derived stalks of a morphism of the derived
-category of `𝒪_X`-modules are invertible together.
+The stalk of a sheaf of modules on a scheme `X` at `x` is a module over the stalk of the structure
+sheaf in `RingCat` or over the local ring `𝒪_{X,x}`. The two stalk functors differ by restriction of
+scalars along the isomorphism of these rings.
 
 ## Main definitions
 
-* `AlgebraicGeometry.restrictScalarsStalkFunctorIso`: the comparison of the two stalk functors,
-  as an isomorphism of functors.
-
-## Main results
-
-* `AlgebraicGeometry.isEquivalence_restrictScalarsStalk`: restriction of scalars along
-  `AlgebraicGeometry.ringCatStalkRingEquiv` is an equivalence of categories, being restriction
-  along a ring isomorphism.
-* `AlgebraicGeometry.isIso_stalkFunctor_map_iff`: a morphism of sheaves of `𝒪_X`-modules has
-  invertible stalk at `x` in one spelling exactly when it has in the other.
-* `AlgebraicGeometry.isIso_derivedStalkFunctor_map_iff`: a morphism of the derived category of
-  `𝒪_X`-modules has invertible derived stalk at `x` in one spelling exactly when it has in the
-  other.  This is the form the two halves of Stacks 0E23 have to be joined in.
-
-## Implementation notes
-
-*Which bridge this is, and why it is not a duplicate.*  There is already a one-directional
-bridge for zero objects,
-`DCAG.Cohomology.ClosedImmersionBaseChange.isZero_derivedStalkFunctor_of_isZero`, which
-crosses from the `RingCat` spelling to the local-ring spelling degreewise through
-`AlgebraicGeometry.restrictScalarsStalkObjIso`.  That one is about a single object and in one
-direction only.  Recorded here is the comparison of the *functors*, from which the object-level
-statements follow in both directions, and the resulting statement about a *morphism*, which is
-what a claim about a base change map needs: the off-image half of Stacks 0E23
-(`DCAG.Cohomology.ClosedImmersionBaseChange.isIso_derivedStalk_derivedBaseChangeMap`) is
-stated in the local-ring spelling, while the stalkwise criterion that has to consume it is
-stated in the `RingCat` one.  The existing object-level lemma is kept exactly as it stands; it
-is a candidate for being re-proved from the ingredients here rather than deleted.
-
-*Why restriction of scalars here is an equivalence.*  `AlgebraicGeometry.ringCatStalkRingEquiv`
-is a ring *isomorphism*, so `ModuleCat.restrictScalarsEquivalenceOfRingEquiv` applies.  That
-single fact supplies additivity, exactness and reflection of isomorphisms, so none of them has
-to be proved by hand from the fact that restriction of scalars leaves the underlying abelian
-group alone.
-
-*Why the derived statement is about a morphism and not an isomorphism of functors.*  The
-derived comparison of the two derived stalk *functors* would be this underived comparison
-carried along `DCAG.Cohomology.PerfectComplexTriangles.mapDerivedCategoryIsoOfNatIso`, after
-splitting a composite with `...mapDerivedCategoryCompIso`.  Those two helpers ask for
-`CategoryTheory.Functor.Additive` of their arguments relative to the `Preadditive` structure
-their own `Abelian` instance binder supplies, and that demand is not met here even though each
-additivity instance is found on its own: `X.Modules` and
-`SheafOfModules X.ringCatSheaf` are one category in two spellings carrying two `Abelian`
-instances, and `Functor.Additive` of the stalk functor is available for one spelling, of
-`DCAG.ModuleSkyscraper.modulesStalkFunctor` for the other.  The route taken instead asks for
-no instance on a composite at all: invertibility in a derived category is tested degreewise on
-homology, which `CategoryTheory.Functor.isIso_mapDerivedCategory_map_iff` supplies on the
-local-ring side and the already-constructed
-`AlgebraicGeometry.SheafOfModules.derivedStalkHomologyIso` on the `RingCat` side, and in each
-degree the two stalks are compared by `isIso_stalkFunctor_map_iff`.
-
-*Why the underived comparison of morphisms goes through abelian groups.*  Both stalks of a
-morphism have the same underlying map of abelian groups, and `forget₂` to `AddCommGrpCat`
-reflects isomorphisms, so after reflecting both sides the two statements are literally the same
-one.  Reflecting through restriction of scalars instead would be the same argument one step
-later and runs into the instance-spelling obstruction above.
-
-## References
-
-* [Stacks Project, Tag 01AH](https://stacks.math.columbia.edu/tag/01AH)
-* [Stacks Project, Tag 0098](https://stacks.math.columbia.edu/tag/0098)
+* `AlgebraicGeometry.restrictScalarsStalkFunctorIso`: the isomorphism of the two stalk functors.
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
-
-noncomputable section
+open CategoryTheory CategoryTheory.Limits
 
 namespace AlgebraicGeometry
 
@@ -112,11 +36,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {X : Scheme.{u}} (x : X)
 
-/-! ### Restriction of scalars along the comparison of stalk rings -/
-
-/-- **Restriction of scalars along `ringCatStalkRingEquiv` is an equivalence of categories.**
-It is restriction of scalars along a ring isomorphism, so
-`ModuleCat.restrictScalarsEquivalenceOfRingEquiv` applies. -/
+/-- Restriction of scalars along the isomorphism of stalk rings is an equivalence. -/
 instance isEquivalence_restrictScalarsStalk :
     (ModuleCat.restrictScalars.{u, u, u}
       (ringCatStalkRingEquiv x).symm.toRingHom).IsEquivalence :=
@@ -124,40 +44,27 @@ instance isEquivalence_restrictScalarsStalk :
     ((ModuleCat.restrictScalarsEquivalenceOfRingEquiv
       (ringCatStalkRingEquiv x).symm).functor.IsEquivalence)
 
-/-- Restriction of scalars along `ringCatStalkRingEquiv` is additive.  It is an equivalence, so
-it preserves binary coproducts, and a functor between additive categories that preserves binary
-biproducts is additive. -/
+/-- Restriction of scalars along the isomorphism of stalk rings is additive. -/
 instance additive_restrictScalarsStalk :
     (ModuleCat.restrictScalars.{u, u, u} (ringCatStalkRingEquiv x).symm.toRingHom).Additive :=
   have := preservesBinaryBiproducts_of_preservesBinaryCoproducts
     (ModuleCat.restrictScalars.{u, u, u} (ringCatStalkRingEquiv x).symm.toRingHom)
   Functor.additive_of_preservesBinaryBiproducts _
 
-/-- Restriction of scalars along `ringCatStalkRingEquiv` reflects isomorphisms: it is the
-functor of an equivalence, hence fully faithful. -/
+/-- Restriction of scalars along the isomorphism of stalk rings reflects isomorphisms. -/
 instance reflectsIsomorphisms_restrictScalarsStalk :
     (ModuleCat.restrictScalars.{u, u, u}
       (ringCatStalkRingEquiv x).symm.toRingHom).ReflectsIsomorphisms :=
   (ModuleCat.restrictScalarsEquivalenceOfRingEquiv
     (ringCatStalkRingEquiv x).symm).fullyFaithfulFunctor.reflectsIsomorphisms
 
-/-! ### The comparison of the two stalk functors -/
-
-/-- **The two stalk functors differ by restriction of scalars.**  Taking the stalk at `x` over
-the `RingCat`-valued stalk of the sheaf of rings and then restricting scalars along
-`AlgebraicGeometry.ringCatStalkRingEquiv` is taking the stalk at `x` over the local ring
-`𝒪_{X,x}`.
-
-The components are `AlgebraicGeometry.restrictScalarsStalkObjIso`, which is the identity on
-underlying abelian groups.  Naturality is therefore the statement that the two stalk maps of a
-morphism of sheaves of modules have the same underlying map of abelian groups, and they do by
-construction: both are `TopCat.Presheaf.stalkFunctor AddCommGrpCat x` applied to the underlying
-morphism of presheaves of abelian groups, so naturality holds by `rfl`. -/
+/-- The stalk over the ring in `RingCat`, followed by restriction of scalars, is the stalk over
+`𝒪_{X,x}`. -/
 def restrictScalarsStalkFunctorIso :
     AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x ⋙
         ModuleCat.restrictScalars.{u, u, u} (ringCatStalkRingEquiv x).symm.toRingHom ≅
       DCAG.ModuleSkyscraper.modulesStalkFunctor X x :=
-  NatIso.ofComponents (restrictScalarsStalkObjIso x) (fun _ => rfl)
+  NatIso.ofComponents (restrictScalarsStalkObjIso x) (fun _ ↦ rfl)
 
 /-- The two stalks of a morphism of sheaves of modules are invertible together: the stalk over
 the local ring `𝒪_{X,x}` is an isomorphism exactly when the stalk over the `RingCat`-valued
@@ -203,7 +110,5 @@ theorem isIso_derivedStalkFunctor_map_iff
       X.ringCatSheaf x).map φ)).symm
 
 end AlgebraicGeometry
-
-end
 
 end

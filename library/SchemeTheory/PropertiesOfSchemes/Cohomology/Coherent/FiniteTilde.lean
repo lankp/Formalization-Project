@@ -2,41 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Cohomology/Coherent/FiniteTilde.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Coherent
+public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
 public import Preliminaries.SheavesOfModules.FiniteType
 public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
 public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
 
 /-!
-# A quasi-coherent module of finite type is a finite `tilde` on every affine open
-
-On a scheme `X`, a quasi-coherent `𝒪_X`-module of finite type restricts, over every affine open
-`U`, to the sheaf associated with a finite `Γ(X, U)`-module. This is the implication
-(2) ⇒ (4) of the coherence characterisation of a locally Noetherian scheme.
+# Quasi-coherent modules of finite type on affine opens
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteType_restrict`: finite type is preserved by
-  restriction along an open immersion of schemes.
-* `DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteTildeOn_of_isQuasicoherent_of_isFiniteType`:
-  a quasi-coherent module of finite type satisfies `IsFiniteTildeOn` at every affine open.
+* `DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteType_restrict`: the restriction of a module of finite
+  type along an open immersion is of finite type.
+* `DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteTildeOn_of_isQuasicoherent_of_isFiniteType`: on every
+  affine open `U` of a scheme `X`, a quasi-coherent module of finite type is the sheaf associated to
+  a finite `Γ(X, U)`-module.
 
-## Implementation notes
-
-`DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteTildeOn_of_finite_specModule` reduces the second
-statement to finiteness of the `Γ(X, U)`-module `specModule F hU`. That finiteness is read off
-the affine statement that the sheaf associated with a module is of finite type exactly when the
-module is finitely generated, applied on `Spec Γ(X, U)` to `specModule F hU`: the restriction
-`specRestrict F hU` is quasi-coherent, hence isomorphic to the sheaf associated with its global
-sections, and it is of finite type because `F` is and because restriction preserves finite type.
-
-Restriction preserves finite type because the restriction functor is isomorphic to the pullback
-functor, and the scheme-level pullback of modules is the ringed-space pullback of the underlying
-morphism of ringed spaces, for which preservation of finite type is already available.
+These are parts of [Stacks, Tag 01XZ].
 
 ## References
 
@@ -56,9 +45,7 @@ namespace DCAG.AlgebraicGeometry.CoherentTFAE
 
 variable {X Y : Scheme.{u}}
 
-/-- **Finite type is preserved by restriction along an open immersion.** The restriction functor
-is isomorphic to the pullback functor, and the pullback of a finite type module along a morphism
-of ringed spaces is of finite type. -/
+/-- The restriction of a module of finite type along an open immersion is of finite type. -/
 theorem isFiniteType_restrict (f : X ⟶ Y) [IsOpenImmersion f] (M : Y.Modules)
     [M.IsFiniteType] : (M.restrict f).IsFiniteType :=
   have : ((Scheme.Modules.pullback f).obj M).IsFiniteType :=
@@ -66,8 +53,8 @@ theorem isFiniteType_restrict (f : X ⟶ Y) [IsOpenImmersion f] (M : Y.Modules)
   DCAG.SheafOfModules.isFiniteType_of_iso.{u}
     ((Scheme.Modules.restrictFunctorIsoPullback f).app M).symm
 
-/-- **(2) ⇒ (4) of [Stacks, Tag 01XZ].** A quasi-coherent module of finite type is, on every
-affine open `U`, the sheaf associated with a finite `Γ(X, U)`-module. -/
+/-- On every affine open `U`, a quasi-coherent module of finite type is the sheaf associated to a
+finite `Γ(X, U)`-module ([Stacks, Tag 01XZ]). -/
 theorem isFiniteTildeOn_of_isQuasicoherent_of_isFiniteType (F : X.Modules)
     [F.IsQuasicoherent] [F.IsFiniteType] (U : X.Opens) (hU : IsAffineOpen U) :
     IsFiniteTildeOn F U hU :=
@@ -80,8 +67,8 @@ theorem isFiniteTildeOn_of_isQuasicoherent_of_isFiniteType (F : X.Modules)
   isFiniteTildeOn_of_finite_specModule F U hU
     ((AlgebraicGeometry.tilde_isFiniteType_iff (specModule F hU)).mp h)
 
-/-- **(1) ⇒ (4) of [Stacks, Tag 01XZ].** A coherent module is, on every affine open `U`, the
-sheaf associated with a finite `Γ(X, U)`-module. -/
+/-- On every affine open `U`, a coherent module is the sheaf associated to a finite `Γ(X, U)`-module
+([Stacks, Tag 01XZ]). -/
 theorem isFiniteTildeOn_of_isCoherent (F : X.Modules) [F.IsCoherent] (U : X.Opens)
     (hU : IsAffineOpen U) : IsFiniteTildeOn F U hU :=
   have ⟨h₁, h₂⟩ := isQuasicoherent_isFiniteType_of_isCoherent F

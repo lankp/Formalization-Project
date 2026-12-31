@@ -2,35 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedSingleCounitCompatible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedSingleCounit
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangeSheafHom
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.ModulesSpellingBridge
+public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceWeakSerre
 
 /-!
-# The derived counit against a map into an affine direct image, in degree zero
+# The counit of derived pullback and direct image for modules
 
-For an affine morphism `f : X ⟶ Y` of algebraic spaces, a quasi-coherent `𝒪_X`-module `M` and a
-map `a : G ⟶ f_*M`, consider `Lf^*(G[0]) ⟶ Lf^*((f_*M)[0]) ≅ Lf^*Rf_*(M[0]) ⟶ M[0]`, built from
-`a`, the identification `Rf_*(M[0]) ≅ (f_*M)[0]` and the counit of `Lf^* ⊣ Rf_*`. When the
-transpose `f^*G ⟶ M` of `a` is an isomorphism, this map is the comparison
-`Lf^*(G[0]) ⟶ (f^*G)[0]` followed by an isomorphism (Stacks 0FPI in degree `0`).
+Let `f : X ⟶ Y` be an affine morphism of algebraic spaces, `M` a quasi-coherent `𝒪_X`-module and `a
+: G ⟶ f_* M`. This gives a map `Lf^* G ⟶ Lf^* f_* M ≅ Lf^* Rf_* M ⟶ M`. If the adjoint `f^* G ⟶ M`
+of `a` is an isomorphism, it is the map `Lf^* G ⟶ f^* G` followed by an isomorphism.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.SingleCounitCompatible`: that statement, in the topos spelling, the
-  site-spelled inputs crossing through the identity bridges of
-  `AlgebraicSpace/DerivedCategoriesOfSpaces/Spaces/ModulesSpellingBridge.lean`.
+* `AlgebraicGeometry.Space.SingleCounitCompatible`: this condition.
 
 ## Main results
 
-* `DCAG.DerivedSingleCounit.exists_single_counit`: the statement for abstract data, from
-  Stacks 0FPI for the derived adjunction and the comparison of the two degreewise adjunctions.
-* `DCAG.DerivedSingleCounit.exists_single_counit_comparison`: the same, with the comparison of
-  the two degreewise pullbacks folded into the isomorphism, which is the form of
-  `AlgebraicGeometry.Space.SingleCounitCompatible`.
+* `DCAG.DerivedSingleCounit.exists_single_counit`,
+  `DCAG.DerivedSingleCounit.exists_single_counit_comparison`: the statement for abstract functors.
+
+## References
+
+* [Stacks Project, Tag 0FPI](https://stacks.math.columbia.edu/tag/0FPI)
 -/
 
 @[expose] public noncomputable section
@@ -44,7 +43,8 @@ namespace DCAG.DerivedSingleCounit
 variable {A Bc : Type*} [Category A] [Abelian A] [HasDerivedCategory A]
   [Category Bc] [Abelian Bc] [HasDerivedCategory Bc]
 
-/-- Bookkeeping shape for `singleFunctor_map_comp_mapSingleQhIso_inv`. -/
+/-- In a category let `sa ≫ qi₂ = qi₁ ≫ qa` and `qas = qa ≫ qs`. Then `sa ≫ qi₂ ≫ qs = qi₁ ≫ qas`,
+also with an identity `i` in front of the right side. -/
 theorem comp_comp_shape {C : Type*} [Category C] {X₁ X₂ Y₁ Y₂ Z : C} (sa : X₁ ⟶ X₂)
     (qi₂ : X₂ ⟶ Y₂) (qs : Y₂ ⟶ Z) (i : X₁ ⟶ X₁) (qi₁ : X₁ ⟶ Y₁) (qa : Y₁ ⟶ Y₂) (qas : Y₁ ⟶ Z)
     (hi : i = 𝟙 _) (h : sa ≫ qi₂ = qi₁ ≫ qa) (hc : qas = qa ≫ qs) :
@@ -53,7 +53,8 @@ theorem comp_comp_shape {C : Type*} [Category C] {X₁ X₂ Y₁ Y₂ Z : C} (sa
   simp [reassoc_of% h]
 
 omit [HasDerivedCategory A] in
-/-- `a[0] ≫ (w-single comparison)⁻¹` is the image of a map of complexes. -/
+/-- The map `a[0]` followed by the inverse of the isomorphism for `w` is the image of a map of
+complexes. -/
 @[reassoc]
 theorem singleFunctor_map_comp_mapSingleQhIso_inv (w : A ⥤ Bc) [w.Additive] {G : Bc} {M : A}
     (a : G ⟶ w.obj M) :
@@ -72,7 +73,9 @@ theorem singleFunctor_map_comp_mapSingleQhIso_inv (w : A ⥤ Bc) [w.Additive] {G
       ((HomologicalComplex.single Bc (ComplexShape.up ℤ) 0).map a))
     (by rw [Functor.map_comp, Functor.map_comp]; rfl)
 
-/-- Bookkeeping shape for `exists_single_counit`. -/
+/-- Let `L ⊣ R` be an adjunction and `f = qi ≫ θ ≫ uK ≫ R d`. If the counit after `L uK` and the
+image of `θ` under `L` factor through `c₁` and `c₂` as stated, then the counit after `L f` is `L qi
+≫ c₁ ≫ k ≫ m ≫ vh`. -/
 theorem exists_single_counit_shape {C D : Type*} [Category C] [Category D] {L : C ⥤ D}
     {R : D ⥤ C} (adj : L ⊣ R) {X₀ X₁ X₂ : C} {Y₀ Y₁ : D} {Z₁ Z₂ Z₃ Z₄ : D}
     (i : X₀ ⟶ X₀) (qi : X₀ ⟶ X₁) (θ : X₁ ⟶ X₂) (uK : X₂ ⟶ R.obj Y₀) (d : Y₀ ⟶ Y₁)
@@ -89,7 +92,7 @@ theorem exists_single_counit_shape {C D : Type*} [Category C] [Category D] {L : 
   rw [hc, reassoc_of% hLu, reassoc_of% hn, hD]
 
 omit [HasDerivedCategory A] [HasDerivedCategory Bc] in
-/-- The degreewise counit after `P(a[0])`, through the comparison of left adjoints. -/
+/-- The counit for complexes after `P(a[0])`, in terms of the isomorphism of the left adjoints. -/
 theorem complex_counit_comp (F : A ⥤ Bc) [F.Additive] (P mp : Bc ⥤ A) [P.Additive] [mp.Additive]
     (adjT : P ⊣ F) (adjM : mp ⊣ F) {G : Bc} {M : A} (a : G ⟶ F.obj M) :
     (P.mapHomologicalComplex (ComplexShape.up ℤ)).map
@@ -110,12 +113,10 @@ theorem complex_counit_comp (F : A ⥤ Bc) [F.Additive] (P mp : Bc ⥤ A) [P.Add
   simp only [Functor.comp_map] at h₁ h₂
   rw [reassoc_of% h₁, reassoc_of% h₂, Adjunction.homEquiv_counit, Functor.map_comp]
 
-/-- **The derived counit against a map into a direct image, in degree `0`, for abstract data.**
-`L ⊣ R` is a derived adjunction whose unit `u` and comparison `cmp` satisfy Stacks 0FPI
-(`h0`) for the degreewise adjunction `P ⊣ F`; `mp ⊣ w` is a second degreewise adjunction with
-`F = w`, and `pm : P ≅ mp` is the comparison of left adjoints. If the transpose of
-`a : G ⟶ w M` under `mp ⊣ w` is an isomorphism, then `L(a[0]) ≫ L(canonical map) ≫ ε` is the
-comparison `L(G[0]) ⟶ (mp G)[0]` followed by an isomorphism. -/
+/-- Let `L ⊣ R` be an adjunction of derived functors of an adjunction `P ⊣ F`, and `mp ⊣ w` an
+adjunction with `F = w` and `P ≅ mp`. If the adjoint of `a : G ⟶ w M` is an isomorphism, then
+`L(G[0]) ⟶ L((w M)[0]) ⟶ L(R(M[0])) ⟶ M[0]` is the map `L(G[0]) ⟶ (mp G)[0]` followed by an
+isomorphism. -/
 theorem exists_single_counit (F w : A ⥤ Bc) [F.Additive] [w.Additive] (hF : F = w)
     (P mp : Bc ⥤ A) (hP : P.Additive) (hmp : mp.Additive) (adjT : P ⊣ F) (adjM : mp ⊣ w)
     (L : DerivedCategory Bc ⥤ DerivedCategory A) (R : DerivedCategory A ⥤ DerivedCategory Bc)
@@ -124,7 +125,8 @@ theorem exists_single_counit (F w : A ⥤ Bc) [F.Additive] [w.Additive] (hF : F 
     (cmp : DerivedCategory.Qh ⋙ L ⟶ P.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
     (h0 : ∀ K, L.map (u.app K) ≫ adjD.counit.app (DerivedCategory.Qh.obj K) =
       cmp.app ((F.mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
-        DerivedCategory.Qh.map ((adjT.mapHomotopyCategory (ComplexShape.up ℤ)).counit.app K))
+        DerivedCategory.Qh.map
+          ((adjT.mapHomotopyCategoryAdjunction (ComplexShape.up ℤ)).counit.app K))
     (E : w.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh =
       F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
     (α : w.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
@@ -168,20 +170,19 @@ theorem exists_single_counit (F w : A ⥤ Bc) [F.Additive] [w.Additive] (hF : F 
   refine exists_single_counit_shape adjD _ _ _ _ _ _ _ _ _ _ _ _ rfl (h0 _)
     (cmp.naturality _) ?_
   rw [singleFunctorIsoCompQh_inv_app]
-  refine (quotientCompQhIso_shape _ _ _ _ _ (complex_counit_comp F P mp adjT adjM a)).trans ?_
+  refine (map_comp_map_comp_quotientCompQhIso_hom_app _ _ _ _ _
+    (complex_counit_comp F P mp adjT adjM a)).trans ?_
   simp only [Functor.mapIso_hom, Iso.trans_hom, Functor.map_comp, Iso.app_hom, asIso_hom, τ]
 
-
-/-- Bookkeeping shape for `exists_single_counit_comparison`. -/
+/-- In a category, `x ≫ (p ≫ q ≫ r ≫ s) ≫ t = x ≫ (p ≫ q ≫ r) ≫ st` for `st = s ≫ t`. -/
 theorem assoc_shape {C : Type*} [Category C] {X₀ X₁ X₂ X₃ X₄ X₅ X₆ : C} (x : X₀ ⟶ X₁)
     (p : X₁ ⟶ X₂) (q : X₂ ⟶ X₃) (r : X₃ ⟶ X₄) (s : X₄ ⟶ X₅) (t : X₅ ⟶ X₆) (st : X₄ ⟶ X₆)
     (hst : st = s ≫ t) : x ≫ (p ≫ q ≫ r ≫ s) ≫ t = x ≫ (p ≫ q ≫ r) ≫ st := by
   subst hst
   simp only [Category.assoc]
 
-/-- `DCAG.DerivedSingleCounit.exists_single_counit` with the comparison of left adjoints folded
-into the isomorphism: the comparison is the one of the derived pullback with the degreewise
-pullback `P`. -/
+/-- The theorem `exists_single_counit` with the map `L(G[0]) ⟶ (P G)[0]` in place of `L(G[0]) ⟶ (mp
+G)[0]`. -/
 theorem exists_single_counit_comparison (F w : A ⥤ Bc) [F.Additive] [w.Additive] (hF : F = w)
     (P mp : Bc ⥤ A) (hP : P.Additive) (hmp : mp.Additive) (adjT : P ⊣ F) (adjM : mp ⊣ w)
     (L : DerivedCategory Bc ⥤ DerivedCategory A) (R : DerivedCategory A ⥤ DerivedCategory Bc)
@@ -190,7 +191,8 @@ theorem exists_single_counit_comparison (F w : A ⥤ Bc) [F.Additive] [w.Additiv
     (cmp : DerivedCategory.Qh ⋙ L ⟶ P.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
     (h0 : ∀ K, L.map (u.app K) ≫ adjD.counit.app (DerivedCategory.Qh.obj K) =
       cmp.app ((F.mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
-        DerivedCategory.Qh.map ((adjT.mapHomotopyCategory (ComplexShape.up ℤ)).counit.app K))
+        DerivedCategory.Qh.map
+          ((adjT.mapHomotopyCategoryAdjunction (ComplexShape.up ℤ)).counit.app K))
     (E : w.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh =
       F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
     (α : w.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
@@ -228,22 +230,14 @@ end DCAG.DerivedSingleCounit
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-  AlgebraicGeometry.Space.modules_abelian
+attribute [-instance] AlgebraicGeometry.Space.modules_abelian
 attribute [local instance] HasDerivedCategory.standard SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
-/-- **The derived counit against a map into an affine direct image, in degree `0`.** For an
-affine `f : X ⟶ Y`, a quasi-coherent `𝒪_X`-module `M` and a map `a : G ⟶ f_*M`, the map
-`Lf^*(G[0]) ⟶ Lf^*((f_*M)[0]) ≅ Lf^*Rf_*(M[0]) ⟶ M[0]` is the comparison
-`Lf^*(G[0]) ⟶ (f^*G)[0]` of the derived pullback with the degreewise pullback of the ringed
-topoi (`AlgebraicGeometry.Space.smallEtaleDerivedPullbackQComparison`) followed by an
-isomorphism. Stated in the topos spelling; the inputs in the site spelling enter through
-`AlgebraicGeometry.Space.spaceToToposModules`, `AlgebraicGeometry.Space.spaceToToposDerived` and
-the identity isomorphisms of
-`AlgebraicSpace/DerivedCategoriesOfSpaces/Spaces/ModulesSpellingBridge.lean`. -/
+/-- The condition on an affine morphism `f : X ⟶ Y`, a quasi-coherent `𝒪_X`-module `M` and a map `a
+: G ⟶ f_* M` that the composite `Lf^* G ⟶ Lf^* f_* M ≅ Lf^* Rf_* M ⟶ M` is the map `Lf^* G ⟶ f^* G`
+followed by an isomorphism. -/
 def SingleCounitCompatible (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
     (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
     {G : Modules.{u, u} B S hS Y.1 Y.2} (a : G ⟶ (modulePushforward B S hS f).obj M) : Prop :=

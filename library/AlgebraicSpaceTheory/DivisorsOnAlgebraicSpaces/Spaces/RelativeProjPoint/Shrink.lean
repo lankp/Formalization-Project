@@ -2,42 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjPoint/Shrink.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProj
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSmallPresentation
 public import Preliminaries.ModulesOnSites.Stacks.Quasicoherent.SectionUniverseLiftDescent
-public import SchemeTheory.Descent.SectionUniverseLiftColimits
-public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
-public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
 
 /-!
-# Shrinking the module universe of Situation 0849
+# Relative Proj situations with sections in the universe of the site
 
-In Situation 0849 (`AlgebraicGeometry.Space.RelativeProjSituation`) the homogeneous pieces of the
-graded algebra `𝒜` have their sections in an arbitrary universe `m`, but those sections are bounded
-by the cutoff of the big fppf site, a cardinal of the universe `u`. So `𝒜` can be re-presented as a
-graded algebra with sections in `u`, by `SheafOfModules.GradedAlgebra.smallPresentation`; the
-re-presentation is identified with `𝒜` degreewise and sectionwise, compatibly with restriction,
-multiplication and unit. It is again commutative, concentrated in nonnegative degrees,
-quasi-coherent and bounded by the cutoff, so it gives a situation at the universes `u, u` with the
-same site, base and algebraic space.
+The sections of the graded algebra of a relative Proj situation are fewer than the cutoff of the
+site.  Hence the algebra is isomorphic to one with sections in the universe of the site.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.RelativeProjSituation.smallAlgebra`: the re-presented graded algebra.
-* `AlgebraicGeometry.Space.RelativeProjSituation.smallAlgebraEquiv`: its comparison with `𝒜`.
-* `AlgebraicGeometry.Space.RelativeProjSituation.shrink`: the situation with the re-presented
-  algebra.
-
-## Main results
-
-* `AlgebraicGeometry.Space.RelativeProjSituation.isQuasicoherent_smallAlgebra`: the pieces of the
-  re-presented algebra are quasi-coherent. Quasi-coherence is insensitive to the universe of the
-  sections: `SheafOfModules.isQuasicoherentOnSite_uliftForPresentation'` and
-  `SheafOfModules.IsQuasicoherentOnSite.of_uliftForPresentation'`.
+* `AlgebraicGeometry.Space.RelativeProjSituation.smallAlgebra`: the graded algebra with sections in
+  the universe `u`.
+* `AlgebraicGeometry.Space.RelativeProjSituation.smallAlgebraEquiv`: its comparison with the given
+  one.
+* `AlgebraicGeometry.Space.RelativeProjSituation.shrink`: the situation with this algebra.
 
 ## References
 
@@ -55,27 +42,21 @@ namespace AlgebraicGeometry.Space.RelativeProjSituation
 
 variable (s : RelativeProjSituation.{u, m})
 
-/-- The homogeneous sections of the algebra are `u`-small: they are bounded by the cutoff of
-the site, a cardinal of the universe `u`. -/
+/-- The sections of the graded algebra are `u`-small. -/
 instance small_sections (n : ℤ) (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ) :
     Small.{u} ((s.algebra.piece n).val.obj U) :=
   (s.sections_hasCardinalLT n U).small
 
-/-- **The graded algebra of the situation, re-presented with its sections in the universe `u`**:
-the small presentation `SheafOfModules.GradedAlgebra.smallPresentation`, available because the
-homogeneous sections are bounded by the cutoff of the site. -/
+/-- The graded algebra of the situation, with sections in the universe `u`. -/
 def smallAlgebra : SheafOfModules.GradedAlgebra.{u, u}
     (structureRingSheaf s.site s.base s.containsBase s.space) :=
   SheafOfModules.GradedAlgebra.smallPresentation.{u, m, u} s.algebra
 
-/-- **The comparison of the re-presented algebra with the original one**: in each degree and
-over each étale object an `𝒪(U)`-linear bijection of sections, natural in `U`. It carries the
-multiplication and the unit of `smallAlgebra` to those of the original algebra
-(`smallAlgebraEquiv_mul_app`, `smallAlgebraEquiv_one_eval`). -/
+/-- The comparison of the pieces of `smallAlgebra` with those of the graded algebra. -/
 def smallAlgebraEquiv : SheafOfModules.GradedAlgebra.PieceEquiv s.algebra s.smallAlgebra.piece :=
   SheafOfModules.GradedAlgebra.smallPresentationEquiv s.algebra
 
-/-- The comparison carries the multiplication of `smallAlgebra` to that of the algebra. -/
+/-- The comparison `smallAlgebraEquiv` is multiplicative. -/
 theorem smallAlgebraEquiv_mul_app (i j : ℤ)
     (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
     (x : (s.smallAlgebra.piece i).val.obj U) (y : (s.smallAlgebra.piece j).val.obj U) :
@@ -84,9 +65,7 @@ theorem smallAlgebraEquiv_mul_app (i j : ℤ)
         (s.smallAlgebraEquiv.equiv j U y) :=
   SheafOfModules.GradedAlgebra.smallPresentation_equiv_mul_app s.algebra i j U x y
 
-/-- The homogeneous pieces of the re-presented algebra are quasi-coherent: after raising both
-to a common universe they are isomorphic to those of the algebra, and quasi-coherence is unchanged
-by raising the universe of the sections, in either direction. -/
+/-- The pieces of `smallAlgebra` are quasi-coherent. -/
 theorem isQuasicoherent_smallAlgebra (n : ℤ) : (s.smallAlgebra.piece n).IsQuasicoherentOnSite := by
   have h₁ : (SheafOfModules.uliftForPresentation.{u + 1, u, u, m, u}
       (s.algebra.piece n)).IsQuasicoherentOnSite :=
@@ -97,7 +76,7 @@ theorem isQuasicoherent_smallAlgebra (n : ℤ) : (s.smallAlgebra.piece n).IsQuas
       (SheafOfModules.GradedAlgebra.smallPresentationPieceIso s.algebra n).symm h₁
   exact SheafOfModules.IsQuasicoherentOnSite.of_uliftForPresentation' h₂
 
-/-- The homogeneous pieces of negative degree of the re-presented algebra vanish. -/
+/-- The pieces of `smallAlgebra` in negative degrees are zero. -/
 theorem isZero_smallAlgebra_piece (n : ℤ) (hn : n < 0) : IsZero (s.smallAlgebra.piece n) := by
   have h₁ : IsZero ((DCAG.SheafOfModules.moduleULift.{u, m} _).obj (s.algebra.piece n)) :=
     Functor.map_isZero _ (s.negative_isZero n hn)
@@ -107,16 +86,8 @@ theorem isZero_smallAlgebra_piece (n : ℤ) (hn : n < 0) : IsZero (s.smallAlgebr
   apply (DCAG.SheafOfModules.moduleULiftFullyFaithful.{m, u} _).map_injective
   simpa using h₂
 
-/-- **Situation 0849 with the module universe shrunk to `u`.** The same site, base and algebraic
-space, with the graded algebra replaced by its re-presentation `smallAlgebra`; all the conditions
-of the situation carry over along the comparison `smallAlgebraEquiv`.
-
-This is a reducible alias: `s.shrink.site`, `s.shrink.base`, `s.shrink.containsBase` and
-`s.shrink.space` are `s.site`, `s.base`, `s.containsBase` and `s.space` at reducible
-transparency, so the two spellings of the site, the base and the space are never compared by
-unfolding anything but this alias. The one new object is the algebra `smallAlgebra`, with its
-characterising API (`smallAlgebraEquiv`, `smallAlgebraEquiv_mul_app`, `smallAlgebraEquiv_one_eval`,
-`isQuasicoherent_smallAlgebra`, `isZero_smallAlgebra_piece`). -/
+/-- The situation with the graded algebra `smallAlgebra`.  It is an abbreviation, so that its site,
+base and space are those of `s` by reduction. -/
 abbrev shrink : RelativeProjSituation.{u, u} where
   site := s.site
   base := s.base
@@ -133,11 +104,11 @@ abbrev shrink : RelativeProjSituation.{u, u} where
       (SheafOfModules.GradedAlgebra.smallPieceEquiv s.algebra n U).toEquiv _).2
       (s.sections_hasCardinalLT n U)
 
-/-- The site of `s.shrink` is the site of `s`. -/
+/-- The site of `s.shrink` is that of `s`. -/
 @[simp] theorem shrink_site : s.shrink.site = s.site := rfl
-/-- The base of `s.shrink` is the base of `s`. -/
+/-- The base of `s.shrink` is that of `s`. -/
 @[simp] theorem shrink_base : s.shrink.base = s.base := rfl
-/-- The algebraic space of `s.shrink` is the algebraic space of `s`. -/
+/-- The space of `s.shrink` is that of `s`. -/
 @[simp] theorem shrink_space : s.shrink.space = s.space := rfl
 
 end AlgebraicGeometry.Space.RelativeProjSituation

@@ -2,127 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointLemmas/ExactSupportSheafHomComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportDerived
-public import Preliminaries.ModulesOnSites.Sheaf.InternalHomVariance
-public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplexQuasiIso
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportPushforwardInternalHom
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplex
 public import Preliminaries.CohomologyOfSheaves.InternalHom.RealizationComparison
 public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexFunctoriality
+public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
+public import Preliminaries.HomologicalAlgebra.Homology.QuasiIso
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHom
+public import Preliminaries.SitesAndSheaves.GlobalSections
 
 /-!
-# The internal Hom complex along a closed quotient morphism of ringed spaces
+# The internal Hom complex along a closed immersion
 
-Let `i : Z ⟶ X` be a closed quotient morphism of ringed spaces, so that pushforward
-`i_* : Mod(𝒪_Z) ⥤ Mod(𝒪_X)` is left adjoint to sheaf Hom with exact support
-`ℰom(𝒪_Z, -) : Mod(𝒪_X) ⥤ Mod(𝒪_Z)`, and let `M` be a cochain complex of `𝒪_Z`-modules and
-`I` a cochain complex of `𝒪_X`-modules.  From the underived identification
-`SheafHom_X(i_*N, F) ≅ i_* SheafHom_Z(N, ℰom(𝒪_Z, F))`, natural in the `𝒪_Z`-module `N` and in
-the `𝒪_X`-module `F`, this file shows that the complex
-
-`i_*(SheafHom^•_Z(M, ℰom^•(𝒪_Z, I)))`
-
-*realizes* the internal Hom complex `SheafHom^•_X(i_*M, I)` in the sense of
-`DCAG.SheafOfModules.SheafHomComplex`: its sections over an open `U ⊆ X` are the Hom complex
-of the restrictions `(i_*M)|_U ⟶ I|_U`, compatibly with further restriction and with the action
-of `𝒪_X(U)`.
-
-The identification of sections is the one of the source.  Sections over `U` of the pushforward
-are sections over `i^{-1}U` of `SheafHom^•_Z(M, ℰom^•(𝒪_Z, I))`, hence — by the defining
-property of a realization on `Z` — cochains `M|_{i^{-1}U} ⟶ ℰom^•(𝒪_Z, I)|_{i^{-1}U}`.  A
-component of such a cochain is a section over `i^{-1}U` of the internal Hom
-`Hom_{𝒪_Z}(M^p, ℰom(𝒪_Z, I^q))`, because a section of an internal Hom over an open literally
-*is* a morphism of the restrictions to the slice site over that open.  Pushing forward is
-restriction to the preimage, so the underived identification turns that section into a section
-over `U` of `Hom_{𝒪_X}(i_*M^p, I^q)`, that is, into a component of a cochain
-`(i_*M)|_U ⟶ I|_U`.  Compatibility with the differentials is naturality of the underived
-identification in its two variables; compatibility with restriction and with scalars is
-naturality and linearity of the identification on sections.
+Let `i : Z ⟶ X` be a closed immersion of ringed spaces with `𝒪_Z` a quotient of `i⁻¹𝒪_X`. For
+complexes `M` of `𝒪_Z`-modules and `I` of `𝒪_X`-modules there is an isomorphism
+`i_* ℋom^•_Z(M, ℋom(𝒪_Z, I)) ≅ ℋom^•_X(i_* M, I)` of complexes, natural in `I`. It comes from the
+isomorphism `ℋom_X(i_* N, -) ≅ i_* ℋom_Z(N, ℋom(𝒪_Z, -))` for modules.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.InternalHom.internalHomPrecomp`: precomposition in the first variable
-  of the internal Hom of sheaves of modules.
-* `RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.PushforwardInternalHom`: the
-  underived identification `SheafHom_X(i_*N, -) ≅ i_* SheafHom_Z(N, ℰom(𝒪_Z, -))` of
-  [Stacks, Tag 0E2I], bundled with its naturality in `N`.
-* `PushforwardInternalHom.sliceEquiv`: the induced additive bijection between morphisms
-  `(i_*N)|_U ⟶ F|_U` on `X` and morphisms `N|_{i^{-1}U} ⟶ ℰom(𝒪_Z, F)|_{i^{-1}U}` on `Z`.
-* `PushforwardInternalHom.cochainEquiv`: the resulting additive bijection on cochains of a
-  fixed degree.
-* `DCAG.SheafOfModules.SheafHomComplexComparison`: a canonical isomorphism between any two
-  realizations of the internal Hom complex, compatible with their sections.
-* `DCAG.SheafOfModules.sheafHomComplexComparison`: that comparison, as the canonical
-  isomorphism of two realizations of the internal Hom complex.
-* `ClosedQuotientMorphismOfRingedSpaces.pushforwardSheafHomRealization`: the complex
-  `i_*(SheafHom^•_Z(M, ℰom^•(𝒪_Z, I)))`, as a realization of the internal Hom complex
-  `SheafHom^•_X(i_*M, I)`.
-* `RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.pushforwardSheafHomComplexIso`:
-  the resulting isomorphism with the canonical internal Hom complex `SheafHom^•_X(i_*M, I)`.
+Both are in the namespace `RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces`.
+
+* `pushforwardSheafHomRealization`: the sections of `i_* ℋom^•_Z(M, ℋom(𝒪_Z, I))` are those of the
+  internal Hom complex.
+* `pushforwardSheafHomComplexIso`: the isomorphism of complexes.
 
 ## Main results
 
-* `PushforwardInternalHom.natural_inv`: the inverse of the underived identification is natural
-  in the contravariant variable as well.
-* `PushforwardInternalHom.cochainEquiv_δ`: the bijection on cochains commutes with the
-  differential of the Hom complex, which is what makes the identification of sections an
-  isomorphism of complexes.
-* `DCAG.SheafOfModules.SheafHomComplex.hom_ext_sections`: a morphism between realizations of
-  the internal Hom complex is determined by the map it induces on cochains of sections.
-* `DCAG.SheafOfModules.SheafHomComplex.eq_of_isInducedMap`: two morphisms of realizations
-  induced by the same pair of morphisms of complexes are equal.
-* `ClosedQuotientMorphismOfRingedSpaces.pushforwardSheafHomComplexIso_sections`: the comparison
-  with the canonical internal Hom complex matches the two identifications of sections, which is
-  what pins it down.
-* `ClosedQuotientMorphismOfRingedSpaces.pushforwardSheafHomComplexIso_sections_v`: the
-  component at `(p, q)` of the cochain the canonical internal Hom complex attaches to the image
-  of a section under the comparison.
-* `DCAG.SheafOfModules.sheafHomComplexMap_eq_homMap`: the canonical map of internal Hom
-  complexes on a ringed space is the site-level induced map
-  `AlgebraicGeometry.RingedSite.homMap`, both being pinned by the same formula on sections.
-* `ClosedQuotientMorphismOfRingedSpaces.pushforwardSheafHomComplexIso_natural_right` and
-  `pushforwardSheafHomComplexIso_natural_right_homMap`: the comparison is natural in the
-  complex `I` of `𝒪_X`-modules, in the two spellings of the induced map.
+* `DCAG.SheafOfModules.SheafHomComplex.hom_ext_sections`: a morphism of internal Hom complexes is
+  determined on sections.
+* `pushforwardSheafHomComplexIso_natural_right`: the isomorphism is natural in `I`.
 
 ## Implementation notes
 
-The underived identification is a parameter of the constructions below rather than something
-they build: it is a statement about the adjoint pair `(i_*, ℰom(𝒪_Z, -))` and the two internal
-Homs, with no reference to complexes, and the complex-level statement below is a formal
-consequence of it.  It is constructed in
-`Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportPushforwardInternalHom`,
-whose argument is about adjunctions alone.  It is bundled as a structure because the isomorphism
-alone does not determine the construction: naturality in the contravariant variable, which is
-not part of the data of a family of isomorphisms of functors, is exactly what makes the
-identification compatible with the differential of the source complex.
-
-The right-hand side of the underived identification is written
-`(ℰom(𝒪_Z, -) ⋙ SheafHom_{𝒪_Z}(N, -)) ⋙ i_*`, with explicit parentheses, as the construction
-of the isomorphism produces it.  The other association is the same functor by
-`CategoryTheory.Functor.assoc`, which holds by `rfl`, but declaring it costs a definitional
-unfolding of `Functor.comp` inside every field of an `Iso` of functors, which exhausts the
-kernel's budget at these universes.  For the same reason the two section-level lemmas
-`PushforwardInternalHom.inv_app_app_restrict` and `inv_app_app_smul` are stated with that
-composite fully applied, so that no `⋙` occurs in their types.
-
-A realization of the internal Hom complex is determined up to canonical isomorphism by its
-identification of sections, since a morphism of sheaves of modules is determined by what it
-does to sections; the comparison of two realizations is the composite of one identification
-with the inverse of the other, and both of its naturality statements are read off from the
-section formula of the induced maps.
-
-Several definitions of the underlying libraries are made locally `implicit_reducible`.  Both
-sides of every identification below are spelled over different but definitionally equal sheaves
-of rings — the structure sheaf of `X` appears as `structureSheafRing S.X` in the pushforward and as
-`structureSheaf S.X.sheaf` in the internal Hom complex, and the restriction of a sheaf of
-modules to the opens contained in `U` appears both as `SheafOfModules.overFunctor` and as the
-presheaf-level `restrFun` — and these agree only after the forgetting of commutativity is
-commuted past a pushforward, which is invisible at the transparency elaboration uses by default.
-`AlgebraicGeometry.SheafedSpace.sheaf` is made locally `instance_reducible` for the same reason:
-`structureSheafRing S.X` reduces to `S.X.presheaf ⋙ forget₂ _ _`, while `structureSheaf S.X.sheaf`
-reaches that presheaf only through that projection.
+The local reducibility attributes identify the two forms of the structure sheaf, as a sheaf of rings
+and as a sheaf of commutative rings.
 
 ## References
 
@@ -133,7 +53,7 @@ reaches that presheaf only through that projection.
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite AlgebraicGeometry
+open CategoryTheory TopologicalSpace Opposite AlgebraicGeometry
 open CochainComplex CochainComplex.HomComplex
 
 universe u
@@ -165,112 +85,39 @@ attribute [local implicit_reducible]
 
 attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
-namespace DCAG.PresheafOfModules.InternalHom
-
-/-- Restricting a section of the internal Hom presheaf along `f : V ⟶ U` restricts the local
-morphism that section is: its component at an object `W ⟶ V` of the slice site over `V` is the
-component of the original at the composite `W ⟶ U`. -/
-theorem internalHom_map_app_apply {C : Type u} [Category.{u} C] (O : Cᵒᵖ ⥤ CommRingCat.{u})
-    (F G : _root_.PresheafOfModules.{u} (ringPresheaf O)) {V U : C} (f : V ⟶ U)
-    (α : (_root_.restrFun O U).obj F ⟶ (_root_.restrFun O U).obj G) (W : Over V)
-    (y : ((_root_.restrFun O V).obj F).obj (op W)) :
-    _root_.PresheafOfModules.Hom.app ((_root_.internalHom O F G).map f.op α) (op W) y =
-      _root_.PresheafOfModules.Hom.app α (op (Over.mk (W.hom ≫ f))) y :=
-  rfl
-
-end DCAG.PresheafOfModules.InternalHom
-
-namespace DCAG.SheafOfModules.InternalHom
-
-variable {C : Type u} [Category.{u} C] (J : GrothendieckTopology C)
-  [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] (O : Sheaf J CommRingCat.{u})
-
-/-- Precomposition in the first variable of the internal Hom of sheaves of modules: a morphism
-`f : F ⟶ F'` induces `Hom_O(F', G) ⟶ Hom_O(F, G)`, which on sections over an object `U` is
-precomposition with the restriction of `f` to the slice site over `U`. -/
-def internalHomPrecomp {F F' : _root_.SheafOfModules.{u} (Tensor.ringSheaf O)} (f : F ⟶ F')
-    (G : _root_.SheafOfModules.{u} (Tensor.ringSheaf O)) :
-    (internalHomSecondFunctor.{u, u, u, u} J O F').obj G ⟶
-      (internalHomSecondFunctor.{u, u, u, u} J O F).obj G :=
-  ⟨DCAG.PresheafOfModules.InternalHom.internalHomMapLeft O.obj f.val⟩
-
-end DCAG.SheafOfModules.InternalHom
-
 namespace DCAG.SheafOfModules
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 
-/-- A comparison of realizations of the internal Hom complex: a canonical isomorphism between
-any two realizations of `SheafHom^•(K, I)`, compatible with their identifications of sections.
-The compatibility pins the isomorphism down, a realization being determined by its sections. -/
-structure SheafHomComplexComparison where
-  /-- The isomorphism between the underlying complexes of two realizations. -/
-  iso : ∀ (K I : CochainComplex (StructureSheafModules Rc) ℤ)
-    (H H' : SheafHomComplex Rc K I), H.obj ≅ H'.obj
-  /-- On sections over any open, the isomorphism matches the two identifications of sections
-  with the Hom complex of the restrictions. -/
-  sectionsIso_hom : ∀ (K I : CochainComplex (StructureSheafModules Rc) ℤ)
-    (H H' : SheafHomComplex Rc K I) (U : Opens X) (n : ℤ)
-    (s : (H.obj.X n).val.obj (op U)),
-    AddCommGrpCat.Hom.hom ((H'.sectionsIso U).hom.f n)
-        (((iso K I H H').hom.f n).val.app (op U) s) =
-      AddCommGrpCat.Hom.hom ((H.sectionsIso U).hom.f n) s
-
-/-- Two morphisms between realizations of the internal Hom complex which induce the same map on
-the cochains of sections over every open, in every degree, are equal: a morphism of sheaves of
-modules is determined by its sections. -/
+/-- Two morphisms between internal Hom complexes are equal if they agree on sections over all open
+sets. -/
 theorem SheafHomComplex.hom_ext_sections
     {K I K' I' : CochainComplex (StructureSheafModules Rc) ℤ}
     (H : SheafHomComplex Rc K I) (H' : SheafHomComplex Rc K' I') (a b : H.obj ⟶ H'.obj)
     (hab : ∀ (U : Opens X) (n : ℤ) (s : (H.obj.X n).val.obj (op U)),
       AddCommGrpCat.Hom.hom ((H'.sectionsIso U).hom.f n) ((a.f n).val.app (op U) s) =
         AddCommGrpCat.Hom.hom ((H'.sectionsIso U).hom.f n) ((b.f n).val.app (op U) s)) :
-    a = b := by
-  refine HomologicalComplex.hom_ext a b fun n => ?_
-  apply _root_.SheafOfModules.hom_ext
-  apply PresheafOfModules.hom_ext
-  intro U
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro s
-  have hid : ∀ y, AddCommGrpCat.Hom.hom ((H'.sectionsIso U.unop).inv.f n)
-      (AddCommGrpCat.Hom.hom ((H'.sectionsIso U.unop).hom.f n) y) = y := fun y =>
-    congrArg (fun t : _ ⟶ _ => AddCommGrpCat.Hom.hom t y)
-      (congrArg (fun φ : _ ⟶ _ => HomologicalComplex.Hom.f φ n)
-        (H'.sectionsIso U.unop).hom_inv_id)
-  exact (hid _).symm.trans ((congrArg
-    (fun y => AddCommGrpCat.Hom.hom ((H'.sectionsIso U.unop).inv.f n) y)
-      (hab U.unop n s)).trans (hid _))
+    a = b :=
+  HomologicalComplex.hom_ext a b fun n ↦ hom_ext Rc H' fun U s ↦ hab U n s
 
-/-- Two morphisms between realizations of the internal Hom complex which are both induced by
-the same pair of morphisms of complexes are equal: the section formula `z ↦ g ≫ z ≫ f`
-determines the morphism. -/
+/-- Two morphisms between internal Hom complexes that are both given by `z ↦ g ≫ z ≫ f` on sections
+are equal. -/
 theorem SheafHomComplex.eq_of_isInducedMap
     {K K' I I' : CochainComplex (StructureSheafModules Rc) ℤ} (g : K' ⟶ K) (f : I' ⟶ I)
     (H : SheafHomComplex Rc K I') (H' : SheafHomComplex Rc K' I) {a b : H.obj ⟶ H'.obj}
     (ha : SheafHomComplex.IsInducedMap Rc g f H H' a)
     (hb : SheafHomComplex.IsInducedMap Rc g f H H' b) : a = b :=
-  SheafHomComplex.hom_ext_sections Rc H H' a b fun U n s =>
-    Cochain.ext _ _ fun p q hpq => (ha U n p q hpq s).trans (hb U n p q hpq s).symm
+  SheafHomComplex.hom_ext_sections Rc H H' a b fun U n s ↦
+    Cochain.ext _ _ fun p q hpq ↦ (ha U n p q hpq s).trans (hb U n p q hpq s).symm
 
-/-- **The canonical comparison of realizations of the internal Hom complex.**  Two realizations
-of `SheafHom^•(K, I)` are isomorphic by the composite of the identification of sections of the
-one with the inverse of the identification of sections of the other; the two realizations have
-the same Hom complexes of restrictions as targets, so nothing further is involved. -/
-def sheafHomComplexComparison : SheafHomComplexComparison Rc where
-  iso _ _ H H' := isoOfRealizations Rc H H'
-  sectionsIso_hom _ _ H H' U n s := isoOfRealizations_sectionsIso Rc H H' U n s
-
-/-- **The canonical map of internal Hom complexes is the site-level induced map.**  The map
-induced on the canonical internal Hom complexes of a ringed space by precomposition with `g`
-and postcomposition with `f` is `AlgebraicGeometry.RingedSite.homMap` of the ringed site: both
-send a cochain of sections to `g ≫ z ≫ f`, and that formula determines the morphism. -/
+/-- The morphism of internal Hom complexes given by `g` and `f` on a ringed space is that on the
+ringed site. -/
 theorem sheafHomComplexMap_eq_homMap
     {K K' I I' : CochainComplex (StructureSheafModules Rc) ℤ} (g : K' ⟶ K) (f : I' ⟶ I) :
     sheafHomComplexMap Rc g f =
       AlgebraicGeometry.RingedSite.homMap (ringedSite Rc) g f :=
   SheafHomComplex.eq_of_isInducedMap Rc g f (sheafHomComplex Rc K I') (sheafHomComplex Rc K' I)
-    (sheafHomComplexMap_isInduced Rc g f) fun U n p q hpq s =>
+    (sheafHomComplexMap_isInduced Rc g f) fun U n p q hpq s ↦
       AlgebraicGeometry.RingedSite.sectionsIso_homMap_v (ringedSite Rc) g f U n p q hpq s
 
 end DCAG.SheafOfModules
@@ -281,113 +128,70 @@ open DCAG.SheafOfModules DCAG.SheafOfModules.InternalHom
 
 variable (S : ClosedQuotientMorphismOfRingedSpaces.{u})
 
-/-- The preimage in `Z` of an open subset of `X` along a closed quotient morphism.  Sections of
-a pushforward over `U` are sections over this open. -/
+/-- The preimage in `Z` of an open subset of `X`. -/
 abbrev openPreimage (U : Opens S.X) : Opens S.Z := (opensMap S.i).obj U
 
-/-- Taking preimages along `i` preserves inclusions of opens. -/
+/-- Preimages preserve inclusions. -/
 theorem openPreimage_le_openPreimage {U V : Opens S.X} (hVU : V ≤ U) :
     S.openPreimage V ≤ S.openPreimage U :=
   leOfHom ((opensMap S.i).map (homOfLE hVU))
 
-/-- **Stacks 0E2I, underived form.** The internal Hom out of a pushforward along a closed
-quotient morphism of ringed spaces: the natural identification
-`Hom_{𝒪_X}(i_*N, -) ≅ i_* Hom_{𝒪_Z}(N, ℰom(𝒪_Z, -))`, together with its naturality in the
-`𝒪_Z`-module `N`. -/
-structure PushforwardInternalHom where
-  /-- The identification of `Hom_{𝒪_X}(i_*N, -)` with `i_* Hom_{𝒪_Z}(N, ℰom(𝒪_Z, -))`, as an
-  isomorphism of functors on `𝒪_X`-modules. -/
-  iso : ∀ N : SheafOfModules.{u} (structureSheafRing S.Z),
-    internalHomSecondFunctor.{u, u, u, u} (Opens.grothendieckTopology S.X.carrier) S.X.sheaf
-        ((modulePushforward S.i).obj N) ≅
-      (S.sheafHomExactSupport ⋙
-          internalHomSecondFunctor.{u, u, u, u} (Opens.grothendieckTopology S.Z.carrier)
-            S.Z.sheaf N) ⋙ modulePushforward S.i
-  /-- The identification is natural in the contravariant variable: precomposing with `i_*g` on
-  the left corresponds to precomposing with `g` on the right. -/
-  natural : ∀ {N N' : SheafOfModules.{u} (structureSheafRing S.Z)} (g : N ⟶ N')
-      (F : SheafOfModules.{u} (structureSheafRing S.X)),
-    internalHomPrecomp (Opens.grothendieckTopology S.X.carrier) S.X.sheaf
-        ((modulePushforward S.i).map g) F ≫ (iso N).hom.app F =
-      (iso N').hom.app F ≫ (modulePushforward S.i).map
-        (internalHomPrecomp (Opens.grothendieckTopology S.Z.carrier) S.Z.sheaf g
-          (S.sheafHomExactSupport.obj F))
-
-namespace PushforwardInternalHom
-
-variable {S}
-
-/-- The inverse of the underived identification is natural in the contravariant variable. -/
-theorem natural_inv (h : S.PushforwardInternalHom)
-    {N N' : SheafOfModules.{u} (structureSheafRing S.Z)} (g : N ⟶ N')
-    (F : SheafOfModules.{u} (structureSheafRing S.X)) :
-    (h.iso N').inv.app F ≫ internalHomPrecomp (Opens.grothendieckTopology S.X.carrier)
-          S.X.sheaf ((modulePushforward S.i).map g) F =
-      (modulePushforward S.i).map
-          (internalHomPrecomp (Opens.grothendieckTopology S.Z.carrier) S.Z.sheaf g
-            (S.sheafHomExactSupport.obj F)) ≫ (h.iso N).inv.app F :=
-  ((h.iso N').app F).inv_comp_eq.mpr
-    (((Iso.eq_comp_inv ((h.iso N).app F)).mpr (h.natural g F)).trans (Category.assoc _ _ _))
-
-/-- The underived identification, read on sections over an open `U ⊆ X`: a morphism
-`(i_*N)|_U ⟶ F|_U` of `𝒪_X`-modules on the opens contained in `U` is the same thing as a
-morphism `N|_{i^{-1}U} ⟶ ℰom(𝒪_Z, F)|_{i^{-1}U}` of `𝒪_Z`-modules on the opens contained in
-`i^{-1}U`.  This is where sections of an internal Hom being morphisms of restrictions is
-used. -/
-def sliceEquiv (h : S.PushforwardInternalHom) (N : SheafOfModules.{u} (structureSheafRing S.Z))
+/-- The bijection between morphisms `(i_* N)|_U ⟶ F|_U` and morphisms
+`N|_{i⁻¹U} ⟶ ℋom(𝒪_Z, F)|_{i⁻¹U}`. -/
+def sliceEquiv (N : SheafOfModules.{u} (structureSheafRing S.Z))
     (F : SheafOfModules.{u} (structureSheafRing S.X)) (U : Opens S.X) :
     (((modulePushforward S.i).obj N).over U ⟶ F.over U) ≃+
       (N.over (S.openPreimage U) ⟶
         (S.sheafHomExactSupport.obj F).over (S.openPreimage U)) where
-  toFun w := ⟨(((h.iso N).hom.app F).val.app (op U)).hom w.val⟩
-  invFun z := ⟨(((h.iso N).inv.app F).val.app (op U)).hom z.val⟩
+  toFun w := ⟨(((S.pushforwardInternalHomIso N).hom.app F).val.app (op U)).hom w.val⟩
+  invFun z := ⟨(((S.pushforwardInternalHomIso N).inv.app F).val.app (op U)).hom z.val⟩
   left_inv w := SheafOfModules.hom_ext <|
-    congrArg (fun t : _ ⟶ _ => (t.val.app (op U)).hom w.val) ((h.iso N).hom_inv_id_app F)
+    congrArg (fun t : _ ⟶ _ ↦ (t.val.app (op U)).hom w.val)
+      ((S.pushforwardInternalHomIso N).hom_inv_id_app F)
   right_inv z := SheafOfModules.hom_ext <|
-    congrArg (fun t : _ ⟶ _ => (t.val.app (op U)).hom z.val) ((h.iso N).inv_hom_id_app F)
+    congrArg (fun t : _ ⟶ _ ↦ (t.val.app (op U)).hom z.val)
+      ((S.pushforwardInternalHomIso N).inv_hom_id_app F)
   map_add' w w' := SheafOfModules.hom_ext <|
-    map_add (((h.iso N).hom.app F).val.app (op U)).hom w.val w'.val
+    map_add (((S.pushforwardInternalHomIso N).hom.app F).val.app (op U)).hom w.val w'.val
 
-/-- The inverse identification of sections turns postcomposition with `ℰom(𝒪_Z, f)` into
-postcomposition with `f`. -/
-theorem sliceEquiv_symm_comp (h : S.PushforwardInternalHom)
+/-- The inverse of `sliceEquiv` maps postcomposition with `ℋom(𝒪_Z, f)` to postcomposition with `f`.
+-/
+theorem sliceEquiv_symm_comp
     (N : SheafOfModules.{u} (structureSheafRing S.Z))
     {F F' : SheafOfModules.{u} (structureSheafRing S.X)} (f : F ⟶ F') (U : Opens S.X)
     (z : N.over (S.openPreimage U) ⟶
       (S.sheafHomExactSupport.obj F).over (S.openPreimage U)) :
-    (h.sliceEquiv N F' U).symm
+    (S.sliceEquiv N F' U).symm
         (z ≫ (S.sheafHomExactSupport.map f).over (S.openPreimage U)) =
-      (h.sliceEquiv N F U).symm z ≫ f.over U :=
+      (S.sliceEquiv N F U).symm z ≫ f.over U :=
   SheafOfModules.hom_ext <|
-    congrArg (fun t : _ ⟶ _ => (t.val.app (op U)).hom z.val) ((h.iso N).inv.naturality f)
+    congrArg (fun t : _ ⟶ _ ↦ (t.val.app (op U)).hom z.val)
+      ((S.pushforwardInternalHomIso N).inv.naturality f)
 
-/-- The inverse identification of sections turns precomposition with `g` into precomposition
-with `i_*g`. -/
-theorem sliceEquiv_symm_precomp (h : S.PushforwardInternalHom)
+/-- The inverse of `sliceEquiv` maps precomposition with `g` to precomposition with `i_* g`. -/
+theorem sliceEquiv_symm_precomp
     {N N' : SheafOfModules.{u} (structureSheafRing S.Z)} (g : N ⟶ N')
     (F : SheafOfModules.{u} (structureSheafRing S.X)) (U : Opens S.X)
     (z : N'.over (S.openPreimage U) ⟶
       (S.sheafHomExactSupport.obj F).over (S.openPreimage U)) :
-    (h.sliceEquiv N F U).symm (g.over (S.openPreimage U) ≫ z) =
-      ((modulePushforward S.i).map g).over U ≫ (h.sliceEquiv N' F U).symm z :=
+    (S.sliceEquiv N F U).symm (g.over (S.openPreimage U) ≫ z) =
+      ((modulePushforward S.i).map g).over U ≫ (S.sliceEquiv N' F U).symm z :=
   SheafOfModules.hom_ext
-    (congrArg (fun t : _ ⟶ _ => (t.val.app (op U)).hom z.val) (h.natural_inv g F)).symm
+    (congrArg (fun t : _ ⟶ _ ↦ (t.val.app (op U)).hom z.val)
+      (S.pushforwardInternalHomIso_inv_app_natural g F)).symm
 
-/-- The inverse identification of sections commutes with the action of the units of `ℤ`. -/
-theorem sliceEquiv_symm_units_smul (h : S.PushforwardInternalHom)
+/-- The inverse of `sliceEquiv` commutes with signs. -/
+theorem sliceEquiv_symm_units_smul
     (N : SheafOfModules.{u} (structureSheafRing S.Z))
     (F : SheafOfModules.{u} (structureSheafRing S.X))
     (U : Opens S.X) (c : ℤˣ)
     (z : N.over (S.openPreimage U) ⟶
       (S.sheafHomExactSupport.obj F).over (S.openPreimage U)) :
-    (h.sliceEquiv N F U).symm (c • z) = c • (h.sliceEquiv N F U).symm z := by
-  obtain rfl | rfl := Int.units_eq_one_or c
-  · rw [one_smul, one_smul]
-  · rw [Units.neg_smul, Units.neg_smul, one_smul, one_smul, map_neg]
+    (S.sliceEquiv N F U).symm (c • z) = c • (S.sliceEquiv N F U).symm z := by
+  rw [Units.smul_def, map_zsmul, Units.smul_def]
 
-/-- The inverse identification of sections is compatible with restriction to a smaller open:
-two sections agreeing after restriction have identifications agreeing after restriction. -/
-theorem inv_app_app_restrict (h : S.PushforwardInternalHom)
+/-- The inverse isomorphism on sections commutes with restriction to a smaller open set. -/
+theorem inv_app_app_restrict
     (N : SheafOfModules.{u} (structureSheafRing S.Z))
     (F : SheafOfModules.{u} (structureSheafRing S.X))
     {U V : Opens S.X} (hVU : V ≤ U)
@@ -405,22 +209,21 @@ theorem inv_app_app_restrict (h : S.PushforwardInternalHom)
           (S.sheafHomExactSupport.obj F))).val.map (homOfLE hVU).op) zU = zV)
     {W : Opens S.X} (hWV : W ≤ V)
     (x : ((modulePushforward S.i).obj N).val.obj (op W)) :
-    PresheafOfModules.Hom.app ((((h.iso N).inv.app F).val.app (op U)) zU)
+    PresheafOfModules.Hom.app ((((S.pushforwardInternalHomIso N).inv.app F).val.app (op U)) zU)
         (op (Over.mk (homOfLE (le_trans hWV hVU)))) x =
-      PresheafOfModules.Hom.app ((((h.iso N).inv.app F).val.app (op V)) zV)
+      PresheafOfModules.Hom.app ((((S.pushforwardInternalHomIso N).inv.app F).val.app (op V)) zV)
         (op (Over.mk (homOfLE hWV))) x := by
   subst hz
   refine Eq.trans ?_ (congrArg
     (fun t : _ ⟶ _ ↦ PresheafOfModules.Hom.app t (op (Over.mk (homOfLE hWV))) x)
-      (PresheafOfModules.naturality_apply ((h.iso N).inv.app F).val
+      (PresheafOfModules.naturality_apply ((S.pushforwardInternalHomIso N).inv.app F).val
         (homOfLE hVU).op zU)).symm
-  exact (DCAG.PresheafOfModules.InternalHom.internalHom_map_app_apply S.X.sheaf.obj
-    ((modulePushforward S.i).obj N).val F.val (homOfLE hVU) _
-    (Over.mk (homOfLE hWV)) x).symm
+  exact (DCAG.SheafOfModules.internalHom_map_app_apply S.X.sheaf.obj
+    ((modulePushforward S.i).obj N).val F.val (homOfLE hVU).op _
+    (op (Over.mk (homOfLE hWV))) x).symm
 
-/-- The inverse identification of sections is `𝒪_X(U)`-linear: scaling a section scales the
-cochain it is identified with, which on a smaller open is scaling by the restricted scalar. -/
-theorem inv_app_app_smul (h : S.PushforwardInternalHom)
+/-- The inverse isomorphism on sections is linear over `𝒪_X(U)`. -/
+theorem inv_app_app_smul
     (N : SheafOfModules.{u} (structureSheafRing S.Z))
     (F : SheafOfModules.{u} (structureSheafRing S.X))
     (U : Opens S.X) (r : (structureSheafRing S.X).obj.obj (op U))
@@ -430,24 +233,22 @@ theorem inv_app_app_smul (h : S.PushforwardInternalHom)
           (S.sheafHomExactSupport.obj F))).val.obj (op U))
     (hz : zr = r • z)
     {W : Opens S.X} (hWU : W ≤ U) (x : ((modulePushforward S.i).obj N).val.obj (op W)) :
-    PresheafOfModules.Hom.app ((((h.iso N).inv.app F).val.app (op U)) zr)
+    PresheafOfModules.Hom.app ((((S.pushforwardInternalHomIso N).inv.app F).val.app (op U)) zr)
         (op (Over.mk (homOfLE hWU))) x =
       (structureSheafRing S.X).obj.map (homOfLE hWU).op r •
-        PresheafOfModules.Hom.app ((((h.iso N).inv.app F).val.app (op U)) z)
+        PresheafOfModules.Hom.app ((((S.pushforwardInternalHomIso N).inv.app F).val.app (op U)) z)
           (op (Over.mk (homOfLE hWU))) x := by
   subst hz
   exact congrArg (fun t : _ ⟶ _ ↦ PresheafOfModules.Hom.app t (op (Over.mk (homOfLE hWU))) x)
-    ((((h.iso N).inv.app F).val.app (op U)).hom.map_smul r z)
+    ((((S.pushforwardInternalHomIso N).inv.app F).val.app (op U)).hom.map_smul r z)
 
 section Complexes
 
-variable (h : S.PushforwardInternalHom)
-  (M : CochainComplex (SheafOfModules.{u} (structureSheafRing S.Z)) ℤ)
+variable (M : CochainComplex (SheafOfModules.{u} (structureSheafRing S.Z)) ℤ)
   (I : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ)
 
-/-- The identification of sections, in a fixed cochain degree: a cochain
-`(i_*M)|_U ⟶ I|_U` on `X` is the same thing as a cochain
-`M|_{i^{-1}U} ⟶ ℰom^•(𝒪_Z, I)|_{i^{-1}U}` on `Z`. -/
+/-- The bijection between cochains `M|_{i⁻¹U} ⟶ ℋom(𝒪_Z, I)|_{i⁻¹U}` and cochains
+`(i_* M)|_U ⟶ I|_U` of degree `n`. -/
 def cochainEquiv (U : Opens S.X) (n : ℤ) :
     Cochain (restrictComplex S.Z.sheaf M (S.openPreimage U))
         (restrictComplex S.Z.sheaf
@@ -456,147 +257,125 @@ def cochainEquiv (U : Opens S.X) (n : ℤ) :
       Cochain (restrictComplex S.X.sheaf
           (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) U)
         (restrictComplex S.X.sheaf I U) n where
-  toFun z := Cochain.mk fun p q hpq => (h.sliceEquiv (M.X p) (I.X q) U).symm (z.v p q hpq)
-  invFun w := Cochain.mk fun p q hpq => h.sliceEquiv (M.X p) (I.X q) U (w.v p q hpq)
+  toFun z := Cochain.mk fun p q hpq ↦ (S.sliceEquiv (M.X p) (I.X q) U).symm (z.v p q hpq)
+  invFun w := Cochain.mk fun p q hpq ↦ S.sliceEquiv (M.X p) (I.X q) U (w.v p q hpq)
   left_inv z := by
-    refine Cochain.ext _ _ fun p q hpq => ?_
-    exact (h.sliceEquiv (M.X p) (I.X q) U).apply_symm_apply (z.v p q hpq)
+    refine Cochain.ext _ _ fun p q hpq ↦ ?_
+    exact (S.sliceEquiv (M.X p) (I.X q) U).apply_symm_apply (z.v p q hpq)
   right_inv w := by
-    refine Cochain.ext _ _ fun p q hpq => ?_
-    exact (h.sliceEquiv (M.X p) (I.X q) U).symm_apply_apply (w.v p q hpq)
+    refine Cochain.ext _ _ fun p q hpq ↦ ?_
+    exact (S.sliceEquiv (M.X p) (I.X q) U).symm_apply_apply (w.v p q hpq)
   map_add' z z' := by
-    refine Cochain.ext _ _ fun p q hpq => ?_
-    exact map_add (h.sliceEquiv (M.X p) (I.X q) U).symm (z.v p q hpq) (z'.v p q hpq)
+    refine Cochain.ext _ _ fun p q hpq ↦ ?_
+    exact map_add (S.sliceEquiv (M.X p) (I.X q) U).symm (z.v p q hpq) (z'.v p q hpq)
 
-/-- The components of the identification of cochains are the identifications of sections. -/
+/-- The components of `cochainEquiv` are given by `sliceEquiv`. -/
 theorem cochainEquiv_apply_v (U : Opens S.X) (n : ℤ)
     (z : Cochain (restrictComplex S.Z.sheaf M (S.openPreimage U))
       (restrictComplex S.Z.sheaf
         ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
         (S.openPreimage U)) n) (p q : ℤ) (hpq : p + n = q) :
-    (h.cochainEquiv M I U n z).v p q hpq =
-      (h.sliceEquiv (M.X p) (I.X q) U).symm (z.v p q hpq) :=
+    (S.cochainEquiv M I U n z).v p q hpq =
+      (S.sliceEquiv (M.X p) (I.X q) U).symm (z.v p q hpq) :=
   rfl
 
-/-- The identification of sections turns postcomposition with the differential of
-`ℰom^•(𝒪_Z, I)` into postcomposition with the differential of `I`. -/
+/-- The inverse of `sliceEquiv` maps postcomposition with the differential of `ℋom(𝒪_Z, I)` to
+postcomposition with that of `I`. -/
 theorem sliceEquiv_symm_comp_d (U : Opens S.X) (p q' q : ℤ)
     (z : (restrictComplex S.Z.sheaf M (S.openPreimage U)).X p ⟶
       (restrictComplex S.Z.sheaf
         ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
         (S.openPreimage U)).X q') :
-    (h.sliceEquiv (M.X p) (I.X q) U).symm
+    (S.sliceEquiv (M.X p) (I.X q) U).symm
         (z ≫ (restrictComplex S.Z.sheaf
           ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
           (S.openPreimage U)).d q' q) =
-      (h.sliceEquiv (M.X p) (I.X q') U).symm z ≫ (restrictComplex S.X.sheaf I U).d q' q :=
-  h.sliceEquiv_symm_comp (M.X p) (I.d q' q) U z
+      (S.sliceEquiv (M.X p) (I.X q') U).symm z ≫ (restrictComplex S.X.sheaf I U).d q' q :=
+  S.sliceEquiv_symm_comp (M.X p) (I.d q' q) U z
 
-/-- The identification of sections turns precomposition with the differential of `M` into
-precomposition with the differential of `i_*M`. -/
+/-- The inverse of `sliceEquiv` maps precomposition with the differential of `M` to precomposition
+with that of `i_* M`. -/
 theorem sliceEquiv_symm_precomp_d (U : Opens S.X) (p p' q : ℤ)
     (z : (restrictComplex S.Z.sheaf M (S.openPreimage U)).X p' ⟶
       (restrictComplex S.Z.sheaf
         ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
         (S.openPreimage U)).X q) :
-    (h.sliceEquiv (M.X p) (I.X q) U).symm
+    (S.sliceEquiv (M.X p) (I.X q) U).symm
         ((restrictComplex S.Z.sheaf M (S.openPreimage U)).d p p' ≫ z) =
       (restrictComplex S.X.sheaf
           (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) U).d p p' ≫
-        (h.sliceEquiv (M.X p') (I.X q) U).symm z :=
-  h.sliceEquiv_symm_precomp (M.d p p') (I.X q) U z
+        (S.sliceEquiv (M.X p') (I.X q) U).symm z :=
+  S.sliceEquiv_symm_precomp (M.d p p') (I.X q) U z
 
-/-- The identification of sections is additive, stated at the source and target the differential
-of the Hom complex produces.
-
-`sliceEquiv` is an additive equivalence, so this is `map_add`; what it adds is the spelling.
-The addition of the two morphism groups is spelled over the degrees of the restricted complexes
-here and over the restrictions of the individual sheaves of modules in the type of `sliceEquiv`,
-and only the first spelling occurs in the differential of the Hom complex. -/
+/-- The inverse of `sliceEquiv` is additive on morphisms between terms of the restricted complexes.
+-/
 private theorem sliceEquiv_symm_add (U : Opens S.X) (p q : ℤ)
     (z z' : (restrictComplex S.Z.sheaf M (S.openPreimage U)).X p ⟶
       (restrictComplex S.Z.sheaf
         ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
         (S.openPreimage U)).X q) :
-    (h.sliceEquiv (M.X p) (I.X q) U).symm (z + z') =
-      (h.sliceEquiv (M.X p) (I.X q) U).symm z + (h.sliceEquiv (M.X p) (I.X q) U).symm z' :=
-  map_add (h.sliceEquiv (M.X p) (I.X q) U).symm z z'
+    (S.sliceEquiv (M.X p) (I.X q) U).symm (z + z') =
+      (S.sliceEquiv (M.X p) (I.X q) U).symm z + (S.sliceEquiv (M.X p) (I.X q) U).symm z' :=
+  map_add (S.sliceEquiv (M.X p) (I.X q) U).symm z z'
 
-/-- The identification of sections commutes with the action of the units of `ℤ`, stated at the
-source and target the differential of the Hom complex produces.  This is
-`sliceEquiv_symm_units_smul` in the spelling of `sliceEquiv_symm_add`. -/
+/-- The inverse of `sliceEquiv` commutes with signs on morphisms between terms of the restricted
+complexes. -/
 private theorem sliceEquiv_symm_units_smul_restrict (U : Opens S.X) (p q : ℤ) (c : ℤˣ)
     (z : (restrictComplex S.Z.sheaf M (S.openPreimage U)).X p ⟶
       (restrictComplex S.Z.sheaf
         ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
         (S.openPreimage U)).X q) :
-    (h.sliceEquiv (M.X p) (I.X q) U).symm (c • z) =
-      c • (h.sliceEquiv (M.X p) (I.X q) U).symm z :=
-  h.sliceEquiv_symm_units_smul (M.X p) (I.X q) U c z
+    (S.sliceEquiv (M.X p) (I.X q) U).symm (c • z) =
+      c • (S.sliceEquiv (M.X p) (I.X q) U).symm z :=
+  S.sliceEquiv_symm_units_smul (M.X p) (I.X q) U c z
 
-/-- The identification of cochains commutes with the differential of the Hom complex. -/
+/-- The bijections `cochainEquiv` commute with the differential. -/
 theorem cochainEquiv_δ (U : Opens S.X) (n m : ℤ) (hnm : n + 1 = m)
     (z : Cochain (restrictComplex S.Z.sheaf M (S.openPreimage U))
       (restrictComplex S.Z.sheaf
         ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
         (S.openPreimage U)) n) :
-    h.cochainEquiv M I U m (δ n m z) = δ n m (h.cochainEquiv M I U n z) := by
-  refine Cochain.ext _ _ fun p q hpq => ?_
-  have hA : (h.sliceEquiv (M.X p) (I.X q) U).symm
-        (z.v p (q - 1) (by omega) ≫
+    S.cochainEquiv M I U m (δ n m z) = δ n m (S.cochainEquiv M I U n z) := by
+  refine Cochain.ext _ _ fun p q hpq ↦ ?_
+  have hA : (S.sliceEquiv (M.X p) (I.X q) U).symm
+        (z.v p (q - 1) (by lia) ≫
           (restrictComplex S.Z.sheaf
             ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
             (S.openPreimage U)).d (q - 1) q) =
-      (h.cochainEquiv M I U n z).v p (q - 1) (by omega) ≫
+      (S.cochainEquiv M I U n z).v p (q - 1) (by lia) ≫
         (restrictComplex S.X.sheaf I U).d (q - 1) q :=
-    (h.sliceEquiv_symm_comp_d M I U p (q - 1) q (z.v p (q - 1) (by omega))).trans
+    (S.sliceEquiv_symm_comp_d M I U p (q - 1) q (z.v p (q - 1) (by lia))).trans
       (congrArg (fun t ↦ t ≫ (restrictComplex S.X.sheaf I U).d (q - 1) q)
-        (h.cochainEquiv_apply_v M I U n z p (q - 1) (by omega)).symm)
-  have hB : (h.sliceEquiv (M.X p) (I.X q) U).symm
+        (S.cochainEquiv_apply_v M I U n z p (q - 1) (by lia)).symm)
+  have hB : (S.sliceEquiv (M.X p) (I.X q) U).symm
         ((restrictComplex S.Z.sheaf M (S.openPreimage U)).d p (p + 1) ≫
-          z.v (p + 1) q (by omega)) =
+          z.v (p + 1) q (by lia)) =
       (restrictComplex S.X.sheaf
           (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) U).d
             p (p + 1) ≫
-        (h.cochainEquiv M I U n z).v (p + 1) q (by omega) :=
-    (h.sliceEquiv_symm_precomp_d M I U p (p + 1) q (z.v (p + 1) q (by omega))).trans
+        (S.cochainEquiv M I U n z).v (p + 1) q (by lia) :=
+    (S.sliceEquiv_symm_precomp_d M I U p (p + 1) q (z.v (p + 1) q (by lia))).trans
       (congrArg (fun t ↦ (restrictComplex S.X.sheaf
             (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) U).d
               p (p + 1) ≫ t)
-        (h.cochainEquiv_apply_v M I U n z (p + 1) q (by omega)).symm)
-  rw [h.cochainEquiv_apply_v M I U m (δ n m z) p q hpq,
+        (S.cochainEquiv_apply_v M I U n z (p + 1) q (by lia)).symm)
+  rw [S.cochainEquiv_apply_v M I U m (δ n m z) p q hpq,
     δ_v n m hnm z p q hpq (q - 1) (p + 1) rfl rfl,
-    δ_v n m hnm (h.cochainEquiv M I U n z) p q hpq (q - 1) (p + 1) rfl rfl,
-    h.sliceEquiv_symm_add M I U p q,
-    h.sliceEquiv_symm_units_smul_restrict M I U p q]
-  exact Eq.trans
-    (congrArg (fun t ↦ t + m.negOnePow • (h.sliceEquiv (M.X p) (I.X q) U).symm
-        ((restrictComplex S.Z.sheaf M (S.openPreimage U)).d p (p + 1) ≫
-          z.v (p + 1) q (by omega))) hA)
-    (congrArg (fun t ↦ (h.cochainEquiv M I U n z).v p (q - 1) (by omega) ≫
-        (restrictComplex S.X.sheaf I U).d (q - 1) q + m.negOnePow • t) hB)
+    δ_v n m hnm (S.cochainEquiv M I U n z) p q hpq (q - 1) (p + 1) rfl rfl,
+    S.sliceEquiv_symm_add M I U p q,
+    S.sliceEquiv_symm_units_smul_restrict M I U p q]
+  exact congrArg₂ (fun s t ↦ s + m.negOnePow • t) hA hB
 
-end Complexes
-
-end PushforwardInternalHom
-
-section Realization
-
-variable {S}
-variable (h : S.PushforwardInternalHom)
-  (M : CochainComplex (SheafOfModules.{u} (structureSheafRing S.Z)) ℤ)
-  (I : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ)
-
-/-- The complex `i_*(SheafHom^•_Z(M, ℰom^•(𝒪_Z, I)))` of `𝒪_X`-modules. -/
+/-- The complex `i_* ℋom^•_Z(M, ℋom(𝒪_Z, I))`. -/
 abbrev pushforwardSheafHomObj : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ :=
   ((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj
     (DCAG.SheafOfModules.sheafHomComplex S.Z.sheaf M
       ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).obj
 
-/-- The identification of sections of `i_*(SheafHom^•_Z(M, ℰom^•(𝒪_Z, I)))` over `U` with the
-Hom complex of the restrictions `(i_*M)|_U ⟶ I|_U`, in a fixed cochain degree. -/
+/-- The sections over `U` of `i_* ℋom^•_Z(M, ℋom(𝒪_Z, I))` in degree `n` are the cochains
+`(i_* M)|_U ⟶ I|_U` of degree `n`. -/
 def pushforwardSectionsIsoApp (U : Opens S.X) (n : ℤ) :
-    (DCAG.SheafOfModules.sectionComplex S.X.sheaf (pushforwardSheafHomObj M I) U).X n ≅
+    (DCAG.SheafOfModules.sectionComplex S.X.sheaf (S.pushforwardSheafHomObj M I) U).X n ≅
       ((DCAG.SheafOfModules.restrictComplex S.X.sheaf
           (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) U).HomComplex
         (DCAG.SheafOfModules.restrictComplex S.X.sheaf I U)).X n :=
@@ -604,59 +383,55 @@ def pushforwardSectionsIsoApp (U : Opens S.X) (n : ℤ) :
       ((DCAG.SheafOfModules.sheafHomComplex S.Z.sheaf M
         ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).sectionsIso
           (S.openPreimage U)) n ≪≫
-    { hom := AddCommGrpCat.ofHom (h.cochainEquiv M I U n).toAddMonoidHom
-      inv := AddCommGrpCat.ofHom (h.cochainEquiv M I U n).symm.toAddMonoidHom
+    { hom := AddCommGrpCat.ofHom (S.cochainEquiv M I U n).toAddMonoidHom
+      inv := AddCommGrpCat.ofHom (S.cochainEquiv M I U n).symm.toAddMonoidHom
       hom_inv_id := by
         ext z
-        exact (h.cochainEquiv M I U n).symm_apply_apply z
+        exact (S.cochainEquiv M I U n).symm_apply_apply z
       inv_hom_id := by
         ext z
-        exact (h.cochainEquiv M I U n).apply_symm_apply z }
+        exact (S.cochainEquiv M I U n).apply_symm_apply z }
 
-/-- The identification of sections of `i_*(SheafHom^•_Z(M, ℰom^•(𝒪_Z, I)))` over `U` with the
-Hom complex of the restrictions `(i_*M)|_U ⟶ I|_U`, as an isomorphism of complexes of abelian
-groups. -/
+/-- The sections over `U` of `i_* ℋom^•_Z(M, ℋom(𝒪_Z, I))` are the Hom complex of `(i_* M)|_U` and
+`I|_U`. -/
 def pushforwardSectionsIso (U : Opens S.X) :
-    DCAG.SheafOfModules.sectionComplex S.X.sheaf (pushforwardSheafHomObj M I) U ≅
+    DCAG.SheafOfModules.sectionComplex S.X.sheaf (S.pushforwardSheafHomObj M I) U ≅
       (DCAG.SheafOfModules.restrictComplex S.X.sheaf
           (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) U).HomComplex
         (DCAG.SheafOfModules.restrictComplex S.X.sheaf I U) :=
-  HomologicalComplex.Hom.isoOfComponents (fun n => pushforwardSectionsIsoApp h M I U n) (by
+  HomologicalComplex.Hom.isoOfComponents (fun n ↦ S.pushforwardSectionsIsoApp M I U n) (by
     intro n m hnm
     ext s
-    have hz := congrArg (fun t : _ ⟶ _ => AddCommGrpCat.Hom.hom t s)
+    have hz := congrArg (fun t : _ ⟶ _ ↦ AddCommGrpCat.Hom.hom t s)
       (((DCAG.SheafOfModules.sheafHomComplex S.Z.sheaf M
         ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).sectionsIso
           (S.openPreimage U)).hom.comm n m)
-    exact (h.cochainEquiv_δ M I U n m hnm _).symm.trans
-      (congrArg (h.cochainEquiv M I U m) hz))
+    exact (S.cochainEquiv_δ M I U n m hnm _).symm.trans
+      (congrArg (S.cochainEquiv M I U m) hz))
 
-/-- The component at `(p, q)` of the cochain attached to a section over `U`. -/
+/-- The component at `(p, q)` of the cochain that `pushforwardSectionsIso` attaches to a section. -/
 theorem pushforwardSectionsIso_hom_f_apply_v (U : Opens S.X) (n : ℤ)
-    (s : ((pushforwardSheafHomObj M I).X n).val.obj (op U)) (p q : ℤ) (hpq : p + n = q) :
-    (AddCommGrpCat.Hom.hom ((pushforwardSectionsIso h M I U).hom.f n) s).v p q hpq =
-      (h.sliceEquiv (M.X p) (I.X q) U).symm
+    (s : ((S.pushforwardSheafHomObj M I).X n).val.obj (op U)) (p q : ℤ) (hpq : p + n = q) :
+    (AddCommGrpCat.Hom.hom ((S.pushforwardSectionsIso M I U).hom.f n) s).v p q hpq =
+      (S.sliceEquiv (M.X p) (I.X q) U).symm
         ((AddCommGrpCat.Hom.hom
           (((DCAG.SheafOfModules.sheafHomComplex S.Z.sheaf M
             ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj
               I)).sectionsIso (S.openPreimage U)).hom.f n) s).v p q hpq) :=
   rfl
 
-/-- **Stacks 0E2I at the level of complexes.**  The complex
-`i_*(SheafHom^•_Z(M, ℰom^•(𝒪_Z, I)))` realizes the internal Hom complex
-`SheafHom^•_X(i_*M, I)`: its sections over an open `U ⊆ X` are the Hom complex of the
-restrictions `(i_*M)|_U ⟶ I|_U`, compatibly with further restriction and with the action of
-`𝒪_X(U)`. -/
+/-- The complex `i_* ℋom^•_Z(M, ℋom(𝒪_Z, I))` has the sections of `ℋom^•_X(i_* M, I)`, compatibly
+with restriction and scalars. -/
 def pushforwardSheafHomRealization :
     DCAG.SheafOfModules.SheafHomComplex S.X.sheaf
       (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) I where
-  obj := pushforwardSheafHomObj M I
-  sectionsIso U := pushforwardSectionsIso h M I U
+  obj := S.pushforwardSheafHomObj M I
+  sectionsIso U := S.pushforwardSectionsIso M I U
   restrict_natural := by
     intro U V hVU n p q hpq s W hWV x
-    rw [pushforwardSectionsIso_hom_f_apply_v h M I U n s p q hpq,
-      pushforwardSectionsIso_hom_f_apply_v h M I V n _ p q hpq]
-    refine h.inv_app_app_restrict (M.X p) (I.X q) hVU _ _ ?_ hWV x
+    rw [S.pushforwardSectionsIso_hom_f_apply_v M I U n s p q hpq,
+      S.pushforwardSectionsIso_hom_f_apply_v M I V n _ p q hpq]
+    refine S.inv_app_app_restrict (M.X p) (I.X q) hVU _ _ ?_ hWV x
     apply PresheafOfModules.hom_ext
     intro W'
     apply ModuleCat.hom_ext
@@ -667,9 +442,9 @@ def pushforwardSheafHomRealization :
         (S.openPreimage_le_openPreimage hVU) n p q hpq s (leOfHom W'.unop.hom) y
   smul_natural := by
     intro U r n p q hpq s W hWU x
-    rw [pushforwardSectionsIso_hom_f_apply_v h M I U n (r • s) p q hpq,
-      pushforwardSectionsIso_hom_f_apply_v h M I U n s p q hpq]
-    refine h.inv_app_app_smul (M.X p) (I.X q) U r _ _ ?_ hWU x
+    rw [S.pushforwardSectionsIso_hom_f_apply_v M I U n (r • s) p q hpq,
+      S.pushforwardSectionsIso_hom_f_apply_v M I U n s p q hpq]
+    refine S.inv_app_app_smul (M.X p) (I.X q) U r _ _ ?_ hWU x
     apply PresheafOfModules.hom_ext
     intro W'
     apply ModuleCat.hom_ext
@@ -680,65 +455,53 @@ def pushforwardSheafHomRealization :
         (S.openPreimage U) ((structureSheafHom S.i).hom.app (op U) r) n p q hpq s
         (leOfHom W'.unop.hom) y
 
-end Realization
+end Complexes
 
-section Comparison
-
-variable {S}
-variable (h : S.PushforwardInternalHom)
-  (c : DCAG.SheafOfModules.SheafHomComplexComparison S.X.sheaf)
-
-/-- **Stacks 0E2I at the level of complexes.**  The isomorphism of complexes of `𝒪_X`-modules
-`i_*(SheafHom^•_Z(M, ℰom^•(𝒪_Z, I))) ≅ SheafHom^•_X(i_*M, I)` comparing the realization above
-with the canonical internal Hom complex. -/
+/-- The isomorphism `i_* ℋom^•_Z(M, ℋom(𝒪_Z, I)) ≅ ℋom^•_X(i_* M, I)` ([Stacks, Tag 0E2I]). -/
 def pushforwardSheafHomComplexIso
     (M : CochainComplex (SheafOfModules.{u} (structureSheafRing S.Z)) ℤ)
     (I : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ) :
-    pushforwardSheafHomObj M I ≅
+    S.pushforwardSheafHomObj M I ≅
       (DCAG.SheafOfModules.sheafHomComplex S.X.sheaf
         (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) I).obj :=
-  c.iso _ _ (pushforwardSheafHomRealization h M I)
+  isoOfRealizations S.X.sheaf (S.pushforwardSheafHomRealization M I)
     (DCAG.SheafOfModules.sheafHomComplex S.X.sheaf
       (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) I)
 
-/-- On sections over an open `U`, the comparison matches the identification of sections of the
-pushforward with the canonical identification of sections. -/
+/-- On sections, `pushforwardSheafHomComplexIso` is `pushforwardSectionsIso`. -/
 theorem pushforwardSheafHomComplexIso_sections
     (M : CochainComplex (SheafOfModules.{u} (structureSheafRing S.Z)) ℤ)
     (I : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ) (U : Opens S.X) (n : ℤ)
-    (s : ((pushforwardSheafHomObj M I).X n).val.obj (op U)) :
+    (s : ((S.pushforwardSheafHomObj M I).X n).val.obj (op U)) :
     AddCommGrpCat.Hom.hom
         (((DCAG.SheafOfModules.sheafHomComplex S.X.sheaf
           (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)
             I).sectionsIso U).hom.f n)
-        (((pushforwardSheafHomComplexIso h c M I).hom.f n).val.app (op U) s) =
-      AddCommGrpCat.Hom.hom ((pushforwardSectionsIso h M I U).hom.f n) s :=
-  c.sectionsIso_hom _ _ (pushforwardSheafHomRealization h M I) _ U n s
+        (((S.pushforwardSheafHomComplexIso M I).hom.f n).val.app (op U) s) =
+      AddCommGrpCat.Hom.hom ((S.pushforwardSectionsIso M I U).hom.f n) s :=
+  isoOfRealizations_sectionsIso S.X.sheaf (S.pushforwardSheafHomRealization M I) _ U n s
 
-/-- The component at `(p, q)` of the cochain the canonical internal Hom complex attaches to the
-image of a section of the pushforward realization: it is the identification of sections of the
-`𝒪_Z`-side internal Hom complex, followed in that component by the identification of
-sections of the underived Stacks 0E2I isomorphism. -/
+/-- The component at `(p, q)` of the cochain that `pushforwardSheafHomComplexIso` attaches to a
+section. -/
 theorem pushforwardSheafHomComplexIso_sections_v
     (M : CochainComplex (SheafOfModules.{u} (structureSheafRing S.Z)) ℤ)
     (I : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ) (U : Opens S.X) (n : ℤ)
-    (s : ((pushforwardSheafHomObj M I).X n).val.obj (op U)) (p q : ℤ) (hpq : p + n = q) :
+    (s : ((S.pushforwardSheafHomObj M I).X n).val.obj (op U)) (p q : ℤ) (hpq : p + n = q) :
     (AddCommGrpCat.Hom.hom
         (((DCAG.SheafOfModules.sheafHomComplex S.X.sheaf
           (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)
             I).sectionsIso U).hom.f n)
-        (((pushforwardSheafHomComplexIso h c M I).hom.f n).val.app (op U) s)).v p q hpq =
-      (h.sliceEquiv (M.X p) (I.X q) U).symm
+        (((S.pushforwardSheafHomComplexIso M I).hom.f n).val.app (op U) s)).v p q hpq =
+      (S.sliceEquiv (M.X p) (I.X q) U).symm
         ((AddCommGrpCat.Hom.hom
           (((DCAG.SheafOfModules.sheafHomComplex S.Z.sheaf M
             ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj
               I)).sectionsIso (S.openPreimage U)).hom.f n) s).v p q hpq) := by
-  rw [pushforwardSheafHomComplexIso_sections h c M I U n s]
-  exact pushforwardSectionsIso_hom_f_apply_v h M I U n s p q hpq
+  rw [S.pushforwardSheafHomComplexIso_sections M I U n s]
+  exact S.pushforwardSectionsIso_hom_f_apply_v M I U n s p q hpq
 
-/-- The same component formula for a section first moved by the pushforward of a morphism of
-the `𝒪_Z`-side internal Hom complexes: on sections such a pushforward is the morphism itself,
-read over the preimage open. -/
+/-- `pushforwardSheafHomComplexIso_sections_v` for the image of a section under the direct image of
+a morphism of internal Hom complexes on `Z`. -/
 theorem pushforwardSheafHomComplexIso_sections_v_comp
     (M₀ M : CochainComplex (SheafOfModules.{u} (structureSheafRing S.Z)) ℤ)
     (I₀ I : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ)
@@ -746,93 +509,87 @@ theorem pushforwardSheafHomComplexIso_sections_v_comp
           ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I₀)).obj ⟶
       (DCAG.SheafOfModules.sheafHomComplex S.Z.sheaf M
         ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).obj)
-    (U : Opens S.X) (n : ℤ) (s : ((pushforwardSheafHomObj M₀ I₀).X n).val.obj (op U))
+    (U : Opens S.X) (n : ℤ) (s : ((S.pushforwardSheafHomObj M₀ I₀).X n).val.obj (op U))
     (p q : ℤ) (hpq : p + n = q) :
     (AddCommGrpCat.Hom.hom
         (((DCAG.SheafOfModules.sheafHomComplex S.X.sheaf
           (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)
             I).sectionsIso U).hom.f n)
         (((((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).map ψ ≫
-            (pushforwardSheafHomComplexIso h c M I).hom).f n).val.app (op U) s)).v p q hpq =
-      (h.sliceEquiv (M.X p) (I.X q) U).symm
+            (S.pushforwardSheafHomComplexIso M I).hom).f n).val.app (op U) s)).v p q hpq =
+      (S.sliceEquiv (M.X p) (I.X q) U).symm
         ((AddCommGrpCat.Hom.hom
           (((DCAG.SheafOfModules.sheafHomComplex S.Z.sheaf M
             ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj
               I)).sectionsIso (S.openPreimage U)).hom.f n)
           ((ψ.f n).val.app (op (S.openPreimage U)) s)).v p q hpq) :=
-  pushforwardSheafHomComplexIso_sections_v h c M I U n
+  S.pushforwardSheafHomComplexIso_sections_v M I U n
     (((((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).map ψ).f n).val.app
       (op U) s) p q hpq
 
-/-- The comparison is natural in both variables at once: for `g : M' ⟶ M` and `f : I ⟶ I'`, it
-carries `i_*(SheafHom^•_Z(g, ℰom^•(𝒪_Z, f)))` to `SheafHom^•_X(i_* g, f)`. -/
+/-- The isomorphism `pushforwardSheafHomComplexIso` is natural in `M` and `I`. -/
 private theorem pushforwardSheafHomComplexIso_natural
     {M M' : CochainComplex (SheafOfModules.{u} (structureSheafRing S.Z)) ℤ}
     {I I' : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ} (g : M' ⟶ M)
     (f : I ⟶ I') :
-    (pushforwardSheafHomComplexIso h c M I).hom ≫
+    (S.pushforwardSheafHomComplexIso M I).hom ≫
         DCAG.SheafOfModules.sheafHomComplexMap S.X.sheaf
           (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).map g) f =
       ((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).map
           (DCAG.SheafOfModules.sheafHomComplexMap S.Z.sheaf g
             ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).map f)) ≫
-        (pushforwardSheafHomComplexIso h c M' I').hom := by
+        (S.pushforwardSheafHomComplexIso M' I').hom := by
   refine DCAG.SheafOfModules.SheafHomComplex.eq_of_isInducedMap S.X.sheaf
     (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).map g) f
-    (pushforwardSheafHomRealization h M I)
+    (S.pushforwardSheafHomRealization M I)
     (DCAG.SheafOfModules.sheafHomComplex S.X.sheaf
       (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M') I') ?_ ?_
   · intro U n p q hpq s
     have hstep := DCAG.SheafOfModules.sheafHomComplexMap_isInduced S.X.sheaf
       (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).map g) f U n p q
-      hpq (((pushforwardSheafHomComplexIso h c M I).hom.f n).val.app (op U) s)
-    rw [pushforwardSheafHomComplexIso_sections h c M I U n s] at hstep
+      hpq (((S.pushforwardSheafHomComplexIso M I).hom.f n).val.app (op U) s)
+    rw [S.pushforwardSheafHomComplexIso_sections M I U n s] at hstep
     exact hstep
   · intro U n p q hpq s
     have hZ := DCAG.SheafOfModules.sheafHomComplexMap_isInduced S.Z.sheaf g
       ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).map f)
       (S.openPreimage U) n p q hpq s
-    refine Eq.trans (pushforwardSheafHomComplexIso_sections_v_comp h c M M' I I'
+    refine Eq.trans (S.pushforwardSheafHomComplexIso_sections_v_comp M M' I I'
       (DCAG.SheafOfModules.sheafHomComplexMap S.Z.sheaf g
         ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).map f))
       U n s p q hpq) ?_
-    rw [hZ, h.sliceEquiv_symm_precomp]
-    exact congrArg _ (h.sliceEquiv_symm_comp (M.X p) (f.f q) U _)
+    rw [hZ, S.sliceEquiv_symm_precomp]
+    exact congrArg _ (S.sliceEquiv_symm_comp (M.X p) (f.f q) U _)
 
-/-- **The comparison is natural in the complex of `𝒪_X`-modules.**  A morphism `f : I ⟶ I'`
-induces `i_*(SheafHom^•_Z(M, ℰom^•(𝒪_Z, f)))` on the pushforward realization and
-`SheafHom^•_X(i_*M, f)` on the canonical internal Hom complex, and the comparison carries the
-first to the second. -/
+/-- The isomorphism `pushforwardSheafHomComplexIso` is natural in `I`. -/
 theorem pushforwardSheafHomComplexIso_natural_right
     (M : CochainComplex (SheafOfModules.{u} (structureSheafRing S.Z)) ℤ)
     {I I' : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ} (f : I ⟶ I') :
-    (pushforwardSheafHomComplexIso h c M I).hom ≫
+    (S.pushforwardSheafHomComplexIso M I).hom ≫
         DCAG.SheafOfModules.sheafHomComplexMap S.X.sheaf
           (𝟙 (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)) f =
       ((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).map
           (DCAG.SheafOfModules.sheafHomComplexMap S.Z.sheaf (𝟙 M)
             ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).map f)) ≫
-        (pushforwardSheafHomComplexIso h c M I').hom := by
-  have := pushforwardSheafHomComplexIso_natural h c (𝟙 M) f
+        (S.pushforwardSheafHomComplexIso M I').hom := by
+  have := S.pushforwardSheafHomComplexIso_natural (𝟙 M) f
   rwa [CategoryTheory.Functor.map_id] at this
 
-/-- **The comparison is natural in the complex of `𝒪_X`-modules**, with the induced maps
-spelled as the site-level `AlgebraicGeometry.RingedSite.homMap` of the two ringed sites. -/
+/-- The isomorphism `pushforwardSheafHomComplexIso` is natural in `I`, for the morphisms of internal
+Hom complexes on the ringed sites. -/
 theorem pushforwardSheafHomComplexIso_natural_right_homMap
     (M : CochainComplex (SheafOfModules.{u} (structureSheafRing S.Z)) ℤ)
     {I I' : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ} (f : I ⟶ I') :
     ((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).map
           (AlgebraicGeometry.RingedSite.homMap (DCAG.SheafOfModules.ringedSite S.Z.sheaf)
             (𝟙 M) ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).map f)) ≫
-        (pushforwardSheafHomComplexIso h c M I').hom =
-      (pushforwardSheafHomComplexIso h c M I).hom ≫
+        (S.pushforwardSheafHomComplexIso M I').hom =
+      (S.pushforwardSheafHomComplexIso M I).hom ≫
         AlgebraicGeometry.RingedSite.homMap (DCAG.SheafOfModules.ringedSite S.X.sheaf)
-          (𝟙 (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)) f :=
-  (by rw [← DCAG.SheafOfModules.sheafHomComplexMap_eq_homMap,
-      ← DCAG.SheafOfModules.sheafHomComplexMap_eq_homMap]
-      exact (pushforwardSheafHomComplexIso_natural_right h c M f).symm)
-
-end Comparison
+          (𝟙 (((modulePushforward S.i).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)) f := by
+  rw [← DCAG.SheafOfModules.sheafHomComplexMap_eq_homMap,
+    ← DCAG.SheafOfModules.sheafHomComplexMap_eq_homMap]
+  exact (S.pushforwardSheafHomComplexIso_natural_right M f).symm
 
 end RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces
 

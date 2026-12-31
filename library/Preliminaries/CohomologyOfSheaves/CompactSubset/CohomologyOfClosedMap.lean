@@ -2,72 +2,65 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CompactSubset/CohomologyOfClosedMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Ulift
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMap
-public import Preliminaries.CohomologyOnSites.DerivedSections.FreeYonedaSections
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
-public import Preliminaries.CohomologyOnSites.Sites.GlobalSections.ModuleCohomologyComparison
+public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
+public import Mathlib.AlgebraicGeometry.Properties
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
+public import Mathlib.CategoryTheory.Sites.EpiMono
 public import Preliminaries.Categories.Abelian.InjectiveResolution.DescHomotopy
-public import Preliminaries.CohomologyOfSheaves.SpectralSpaceLimit.CohomologyOnACofilteredLimit
+public import Preliminaries.Categories.Abelian.InjectiveResolutionLift
 public import Preliminaries.CohomologyOfSheaves.CompactSubset.FlasqueSoft
 public import Preliminaries.CohomologyOfSheaves.CompactSubset.SubsetSectionsOfCoeff
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMap
+public import Preliminaries.CohomologyOnSites.DerivedSections.FreeYonedaSections
+public import Preliminaries.CohomologyOnSites.Sites.GlobalSections.ModuleCohomologyComparison
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.Limits.DescendOpens
+public import Preliminaries.SheavesOnSpaces.Limits.PullbackSections
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
+public import Preliminaries.Topology.Spectral.ConstructibleProfinite
+public import Preliminaries.Topology.Spectral.QuasiCompactOpenInter
 
 /-!
-# The comparison map for cohomology along a quasi-compact separated subset
+# The comparison map for the cohomology of a subset
 
-Let `X` be a topological space, let `Z ⊆ X` be a subset and let `F` be a sheaf of abelian groups
-on `X`. Every open neighbourhood `U` of `Z` carries a canonical map
+Let `Z` be a subset of a topological space `X`, and `F` a sheaf of abelian groups on `X`. The maps
+`H^p(U, F) ⟶ H^p(Z, F|_Z)` for the open neighbourhoods `U` of `Z` are compatible with the
+restriction to a smaller `U`, and give the comparison map of [Stacks, Tag 09V3],
 
-`H^p(U, F) ⟶ H^p(Z, F|_Z)`,
-
-and these are compatible with shrinking `U`. This file builds the resulting map out of the
-colimit,
-
-`DCAG.Topology.cohomologyOfClosedMap : colim_{U ⊇ Z open} H^p(U, F) ⟶ H^p(Z, F|_Z)`,
-
-the canonical comparison map of [Stacks, Tag 09V3], and proves that it is an isomorphism in
-degree zero when `Z` is quasi-compact and any two of its distinct points have disjoint open
-neighbourhoods in `X`.
-
-Cohomology here is Mathlib's `CategoryTheory.Sheaf.cohomologyPresheaf`, the `Ext`-group out of the
-free abelian sheaf on a representable presheaf. On an open neighbourhood `U`, the comparison
-carries an `Ext`-class along the exact restriction functor by
-`CategoryTheory.Abelian.Ext.mapExactFunctor` and then pulls it back along the canonical map
-`freeRestrictionMap` of free abelian sheaves.
+`DCAG.Topology.cohomologyOfClosedMap : colim_{U ⊇ Z open} H^p(U, F) ⟶ H^p(Z, F|_Z)`.
 
 ## Main definitions
 
-* `DCAG.Topology.restrictionFunctor` is the inverse image of abelian sheaves along the inclusion
-  of `Z`.
-* `DCAG.Topology.freeRestrictionMap` is the canonical map from the free abelian sheaf on the
-  whole of `Z` to the restriction of the free abelian sheaf on an open neighbourhood of `Z`.
-* `DCAG.Topology.openNeighborhoodCohomology` is the diagram `U ↦ H^p(U, F)`.
-* `DCAG.Topology.cohomologyOfClosedMap` is the comparison map of [Stacks, Tag 09V3].
+* `DCAG.Topology.restrictionFunctor`: the restriction of abelian sheaves to `Z`.
+* `DCAG.Topology.freeRestrictionMap`: the map from the free abelian sheaf on `Z` to the restriction
+  of that on a neighbourhood of `Z`.
+* `DCAG.Topology.openNeighborhoodCohomology`: the diagram `U ↦ H^p(U, F)`.
+* `DCAG.Topology.cohomologyOfClosedMap`: the comparison map.
 
 ## Main results
 
-* `DCAG.Topology.ambientSection_naturality`: the section of an inverse image induced by a
-  section of the sheaf is natural in the sheaf.
-* `DCAG.Topology.freeRestrictionMap_comp`: the canonical maps are compatible with shrinking the
-  neighbourhood.
-* `DCAG.Topology.cohomologyOfClosedMapComp_naturality`: the comparison maps on the
-  neighbourhoods form a cocone.
-* `DCAG.Topology.cohomologyOfClosedMapComp_zero_apply`: in degree zero the comparison is the
-  comparison of sections, under the identification of degree-zero cohomology with sections.
-* `DCAG.Topology.cohomologyOfClosedMap_ι_comp`: the comparison map is compatible with
-  postcomposition by an `Ext`-class.
+* `DCAG.Topology.extSectionsAddEquiv_cohomologyOfClosedMap_zero`: in degree zero the comparison map
+  is that of sections.
+* `DCAG.Topology.cohomologyOfClosedMap_ι_comp`: the comparison map is compatible with the
+  composition with an `Ext`-class.
+
+## Implementation notes
+
+The cohomology is Mathlib's `CategoryTheory.Sheaf.cohomologyPresheaf`, the `Ext`-group out of the
+free abelian sheaf on an open subset.
 
 ## References
 
@@ -93,122 +86,35 @@ variable [PreservesFilteredColimits (CategoryTheory.forget C)]
 variable [(CategoryTheory.forget C).ReflectsIsomorphisms]
 variable {X Y : TopCat.{v}} (f : X ⟶ Y)
 
-/-- **The section of an inverse image induced by a section is natural in the sheaf.** -/
+/-- The section of an inverse image induced by a section is natural in the sheaf. -/
 theorem ambientSection_naturality {F G : Y.Sheaf C} (β : F ⟶ G)
     {U : Opens Y} {V : Opens X} (h : V ≤ (Opens.map f).obj U) :
     ambientSection f F h ≫ ((TopCat.Sheaf.pullback C f).map β).hom.app (op V) =
       β.hom.app (op U) ≫ ambientSection f G h := by
-  have hA : ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app F)).inv.app (op V)
-    ≫
-    ((TopCat.Sheaf.pullback C f).map β).hom.app (op V) =
-    (CategoryTheory.sheafifyMap (Opens.grothendieckTopology X)
-      ((Presheaf.pullback C f).map β.hom)).app (op V) ≫
-    ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app G)).inv.app (op V) :=
-    congrArg (fun m ↦ NatTrans.app m (op V))
-      (congrArg (fun m ↦ m.hom) ((TopCat.Sheaf.pullbackIso C f).inv.naturality β).symm)
-  have hC : ((Presheaf.pullback C f).map β.hom).app (op V) ≫
-    (CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-      (inverseImagePresheaf f G)).app (op V) =
-    (CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-      (inverseImagePresheaf f F)).app (op V) ≫
-    (CategoryTheory.sheafifyMap (Opens.grothendieckTopology X)
-      ((Presheaf.pullback C f).map β.hom)).app (op V) :=
-    congrArg (fun m ↦ NatTrans.app m (op V))
-      (CategoryTheory.toSheafify_naturality (Opens.grothendieckTopology X)
-        ((Presheaf.pullback C f).map β.hom))
-  have hD : β.hom.app (op U) ≫
-    ((Presheaf.pullbackPushforwardAdjunction C f).unit.app G.presheaf).app (op U) =
-    ((Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
-    ((Presheaf.pullback C f).map β.hom).app (op ((Opens.map f).obj U)) :=
-    congrArg (fun m ↦ NatTrans.app m (op U))
-      ((Presheaf.pullbackPushforwardAdjunction C f).unit.naturality β.hom)
-  have hres : ((Presheaf.pullback C f).map β.hom).app (op ((Opens.map f).obj U)) ≫
-    (inverseImagePresheaf f G).map (homOfLE h).op = (inverseImagePresheaf f F).map (homOfLE h).op ≫
-    ((Presheaf.pullback C f).map β.hom).app (op V) :=
-    (((Presheaf.pullback C f).map β.hom).naturality (homOfLE h).op).symm
-  have k1 : ((Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
-    ((inverseImagePresheaf f F).map (homOfLE h).op ≫
-    ((CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-      (inverseImagePresheaf f F)).app (op V) ≫
-    (((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app F)).inv.app (op V) ≫
-    ((TopCat.Sheaf.pullback C f).map β).hom.app (op V)))) =
-      ((Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
-        ((inverseImagePresheaf f F).map (homOfLE h).op ≫
-        ((CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-          (inverseImagePresheaf f F)).app (op V) ≫
-        ((CategoryTheory.sheafifyMap (Opens.grothendieckTopology X)
-          ((Presheaf.pullback C f).map β.hom)).app (op V) ≫
-        ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app G)).inv.app (op V))))
-          :=
-    congrArg (fun m ↦
-      ((Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
-      ((inverseImagePresheaf f F).map (homOfLE h).op ≫
-      ((CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-        (inverseImagePresheaf f F)).app (op V) ≫
-      m))) hA
-  have k2 : ((Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
-    ((inverseImagePresheaf f F).map (homOfLE h).op ≫
-    ((CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-      (inverseImagePresheaf f F)).app (op V) ≫
-    ((CategoryTheory.sheafifyMap (Opens.grothendieckTopology X)
-      ((Presheaf.pullback C f).map β.hom)).app (op V) ≫
-    ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app G)).inv.app (op V)))) =
-      ((Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
-        ((inverseImagePresheaf f F).map (homOfLE h).op ≫
-        (((Presheaf.pullback C f).map β.hom).app (op V) ≫
-        ((CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-          (inverseImagePresheaf f G)).app (op V) ≫
-        ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app G)).inv.app (op V))))
-          :=
-    congrArg (fun m ↦
-      ((Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
-      ((inverseImagePresheaf f F).map (homOfLE h).op ≫ m))
-      ((Category.assoc _ _ _).symm.trans
-        ((congrArg (fun m ↦ m ≫
-          ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app G)).inv.app (op V))
-            hC.symm).trans (Category.assoc _ _ _)))
-  have k3 : ((Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
-    ((inverseImagePresheaf f F).map (homOfLE h).op ≫
-    (((Presheaf.pullback C f).map β.hom).app (op V) ≫
-    ((CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-      (inverseImagePresheaf f G)).app (op V) ≫
-    ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app G)).inv.app (op V)))) =
-    ((Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
-    (((Presheaf.pullback C f).map β.hom).app (op ((Opens.map f).obj U)) ≫
-    ((inverseImagePresheaf f G).map (homOfLE h).op ≫
-    ((CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-      (inverseImagePresheaf f G)).app (op V) ≫
-    ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app G)).inv.app (op V)))) :=
-    congrArg (fun m ↦
-      ((Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
-      m)
-      ((Category.assoc _ _ _).symm.trans
-        ((congrArg (fun m ↦ m ≫
-          ((CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-            (inverseImagePresheaf f G)).app (op V) ≫
-          ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app G)).inv.app (op V)))
-            hres.symm).trans (Category.assoc _ _ _)))
-  have k4 : ((Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
-    (((Presheaf.pullback C f).map β.hom).app (op ((Opens.map f).obj U)) ≫
-    ((inverseImagePresheaf f G).map (homOfLE h).op ≫
-    ((CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-      (inverseImagePresheaf f G)).app (op V) ≫
-    ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app G)).inv.app (op V)))) =
-    β.hom.app (op U) ≫
-    (((Presheaf.pullbackPushforwardAdjunction C f).unit.app G.presheaf).app (op U) ≫
-    ((inverseImagePresheaf f G).map (homOfLE h).op ≫
-    ((CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-      (inverseImagePresheaf f G)).app (op V) ≫
-    ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app G)).inv.app (op V)))) :=
-    (Category.assoc _ _ _).symm.trans
-      ((congrArg (fun m ↦ m ≫ ((inverseImagePresheaf f G).map (homOfLE h).op ≫
-        ((CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-          (inverseImagePresheaf f G)).app (op V) ≫
-        ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app G)).inv.app (op V))))
-          hD.symm).trans (Category.assoc _ _ _))
+  let J := Opens.grothendieckTopology X
+  have hA : ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app F)).inv.app
+      (op V) ≫ ((TopCat.Sheaf.pullback C f).map β).hom.app (op V) =
+      (sheafifyMap J ((Presheaf.pullback C f).map β.hom)).app (op V) ≫
+        ((TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app G)).inv.app (op V) :=
+    congrArg (fun m ↦ m.hom.app (op V)) ((TopCat.Sheaf.pullbackIso C f).inv.naturality β).symm
+  have hC : (toSheafify J (inverseImagePresheaf f F)).app (op V) ≫
+      (sheafifyMap J ((Presheaf.pullback C f).map β.hom)).app (op V) =
+      ((Presheaf.pullback C f).map β.hom).app (op V) ≫
+        (toSheafify J (inverseImagePresheaf f G)).app (op V) :=
+    congrArg (fun m ↦ m.app (op V))
+      (toSheafify_naturality J ((Presheaf.pullback C f).map β.hom)).symm
+  have hD : ((Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
+      ((Presheaf.pullback C f).map β.hom).app (op ((Opens.map f).obj U)) =
+      β.hom.app (op U) ≫
+        ((Presheaf.pullbackPushforwardAdjunction C f).unit.app G.presheaf).app (op U) :=
+    congrArg (fun m ↦ m.app (op U))
+      ((Presheaf.pullbackPushforwardAdjunction C f).unit.naturality β.hom).symm
+  have hE := ((Presheaf.pullback C f).map β.hom).naturality (homOfLE h).op
   dsimp only [ambientSection, sheafPullbackPresheafIso]
   simp only [Category.assoc]
-  exact k1.trans (k2.trans (k3.trans k4))
+  exact (congrArg (_ ≫ _ ≫ _ ≫ ·) hA).trans <|
+    (congrArg (_ ≫ _ ≫ ·) ((reassoc_of% hC) _)).trans <|
+    (congrArg (_ ≫ ·) ((reassoc_of% hE) _)).trans ((reassoc_of% hD) _)
 
 /-- `ambientSection_naturality` on elements. -/
 theorem ambientSection_naturality_apply {F G : Y.Sheaf C} (β : F ⟶ G)
@@ -273,8 +179,8 @@ theorem sectionsEquiv_freeRestrictionMap (U : OpenNhdsSet Z) :
         (top_le_map_openNhdsSet U) (gen U.obj) :=
   (sectionsEquiv ⊤ _).apply_symm_apply _
 
-/-- **The canonical maps from the free abelian sheaf on `Z` are compatible with shrinking the
-neighbourhood.** -/
+/-- The canonical maps from the free abelian sheaf on `Z` are compatible with shrinking the
+neighbourhood. -/
 theorem freeRestrictionMap_comp {U V : OpenNhdsSet Z} (h : V.obj ⟶ U.obj) :
     freeRestrictionMap Z V ≫ (restrictionFunctor X Z).map
         ((freeYoneda (Opens.grothendieckTopology X)).map h) =
@@ -321,7 +227,7 @@ theorem cohomologyOfClosedMapComp_apply (p : ℕ) (U : OpenNhdsSet Z)
         (x.mapExactFunctor (restrictionFunctor X Z)) (zero_add p) :=
   rfl
 
-/-- **The comparison maps form a cocone**: they are compatible with shrinking the
+/-- The comparison maps form a cocone: they are compatible with shrinking the
 neighbourhood. -/
 theorem cohomologyOfClosedMapComp_naturality (p : ℕ) {U V : OpenNhdsSet Z} (h : V.obj ⟶ U.obj)
     (x : Ext.{u} ((freeYoneda (Opens.grothendieckTopology X)).obj U.obj) F p) :
@@ -332,7 +238,7 @@ theorem cohomologyOfClosedMapComp_naturality (p : ℕ) {U V : OpenNhdsSet Z} (h 
     Ext.mapExactFunctor_comp, Ext.mapExactFunctor_mk₀, Ext.mk₀_comp_mk₀_assoc,
     freeRestrictionMap_comp]
 
-/-- **The canonical comparison map**, from the colimit of the cohomology
+/-- The canonical comparison map, from the colimit of the cohomology
 over the open neighbourhoods of `Z` to the cohomology of the restriction of `F` to `Z`. -/
 def cohomologyOfClosedMap (p : ℕ) :
     colimit (openNeighborhoodCohomology Z F p) ⟶
@@ -368,7 +274,7 @@ theorem exists_colimit_ι_openNeighborhoodCohomology (p : ℕ)
 
 section DegreeZero
 
-/-- **The comparison in degree zero is the comparison of sections.** -/
+/-- The comparison in degree zero is the comparison of sections. -/
 theorem cohomologyOfClosedMapComp_zero_apply (U : OpenNhdsSet Z)
     (x : Ext.{u} ((freeYoneda (Opens.grothendieckTopology X)).obj U.obj) F 0) :
     extSectionsAddEquiv ⊤ ((restrictionFunctor X Z).obj F)
@@ -425,7 +331,7 @@ section DimensionShift
 variable [HasExt.{u} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})]
   [HasExt.{u} (Sheaf (Opens.grothendieckTopology (TopCat.of Z)) AddCommGrpCat.{u})]
 
-/-- **The comparison map is compatible with postcomposition by an `Ext`-class.** -/
+/-- The comparison map is compatible with postcomposition by an `Ext`-class. -/
 theorem cohomologyOfClosedMap_ι_comp
     {F G : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}} {m : ℕ}
     (β : Ext.{u} F G m) (p q : ℕ) (hpq : p + m = q) (U : (OpenNhdsSet Z)ᵒᵖ)

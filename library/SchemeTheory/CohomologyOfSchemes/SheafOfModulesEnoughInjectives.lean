@@ -2,23 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SheafOfModulesEnoughInjectives.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.AlgebraicGeometry.Modules.Presheaf
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 
 /-!
-# Module sheaves on a scheme have enough injectives
+# Enough injectives in the category of modules on a scheme
 
-The category of sheaves of modules over the sheaf of rings of a scheme is a Grothendieck abelian
-category, so it has enough injectives. Instance search does not find this at the `sheafCompose`
-expression `X.ringCatSheaf`, which is why the instance is stated; and it does not find it at the
-`structureSheafRing` spelling of the same sheaf of rings either, which is why the second instance
-is stated.
+The modules on a scheme form a Grothendieck abelian category, which therefore has enough injectives.
+The instance is given for the two forms `X.ringCatSheaf` and `structureSheafRing X.toRingedSpace` of
+the structure sheaf of rings.
 -/
 
 @[expose] public section
@@ -29,15 +27,13 @@ namespace DCAG.Cohomology
 
 universe u
 
-/-- Sheaves of modules over the ring sheaf of a scheme have enough injectives. -/
+/-- The category of modules on a scheme has enough injectives. -/
 instance enoughInjectives_sheafOfModules_ringCatSheaf (X : AlgebraicGeometry.Scheme.{u}) :
     EnoughInjectives (SheafOfModules.{u} X.ringCatSheaf) :=
   IsGrothendieckAbelian.enoughInjectives
 
-/-- Sheaves of modules over the structure sheaf of a scheme have enough injectives, at the
-`structureSheafRing` spelling of that sheaf of rings. The two spellings are equal by `rfl`, but
-instance search reaches the statement for `AlgebraicGeometry.Scheme.ringCatSheaf` only after
-unfolding, which is expensive inside the derived-functor instances that consume it. -/
+/-- The category of modules on a scheme has enough injectives, for the structure sheaf of the
+underlying ringed space. -/
 instance enoughInjectives_sheafOfModules_structureSheafRing
     (X : AlgebraicGeometry.Scheme.{u}) :
     EnoughInjectives (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) :=

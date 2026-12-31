@@ -2,12 +2,10 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/OverField/GroupoidOfEquivalenceRelation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.EquivalenceRelation
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.GroupoidSchemes.Pullback
 public import SchemeTheory.GroupoidSchemes.Spaces.EquivalenceRelations
 
@@ -38,18 +36,6 @@ transitivity gives composition.
 * `AlgebraicGeometry.groupoidSchemeOfIsEquivalenceRelation_extendsRelation` identifies the
   canonical groupoid scheme with the given relation.
 
-## Implementation notes
-
-The source denotes the morphism to the product by `j`; the order `(target, source)` agrees with
-the convention for pre-relations of Tag 022P.
-
-The fields of `ExtendsRelation` allow the schemes of objects and arrows in the bundled groupoid
-scheme to be propositionally, rather than only definitionally, the schemes appearing in the
-relation; the source and target maps are compared after transport along these equalities.  Its
-field projections give the object, arrow, source and target identification API for the
-canonical construction.  Thus uniqueness includes composition, identity, inverse and all the
-groupoid laws, while retaining the bundled groupoid interface of Tag 0231.
-
 ## References
 
 * [Stacks Project, Tag 0232](https://stacks.math.columbia.edu/tag/0232)
@@ -70,12 +56,20 @@ noncomputable abbrev groupoidPreRelation {S : Scheme.{u}} (G : GroupoidScheme S)
     PreRelation G.arrows G.objects :=
   prod.lift G.target G.source
 
+/-- The target map of the pre-relation attached to a groupoid scheme is its target map. -/
+theorem GroupoidScheme.groupoidPreRelation_target {S : Scheme.{u}} (K : GroupoidScheme S) :
+    (groupoidPreRelation K).target = K.target := prod.lift_fst _ _
+
+/-- The source map of the pre-relation attached to a groupoid scheme is its source map. -/
+theorem GroupoidScheme.groupoidPreRelation_source {S : Scheme.{u}} (K : GroupoidScheme S) :
+    (groupoidPreRelation K).source = K.source := prod.lift_snd _ _
+
 /-- The pre-relation underlying a groupoid scheme is a pre-equivalence relation. -/
 @[stacks 0232]
 theorem groupoidPreRelation_isPreEquivalenceRelation {S : Scheme.{u}} (G : GroupoidScheme S) :
     IsPreEquivalenceRelation (groupoidPreRelation G) := by
   intro T
-  suffices h : Equivalence (fun x y : T ⟶ G.objects =>
+  suffices h : Equivalence (fun x y : T ⟶ G.objects ↦
       ∃ r : T ⟶ G.arrows, r ≫ G.target = x ∧ r ≫ G.source = y) by
     convert h using 1
     funext x y
@@ -104,31 +98,27 @@ structure ExtendsRelation (j : PreRelation R U) (G : GroupoidScheme S) : Prop wh
   source_eq : eqToHom arrows_eq.symm ≫ G.source ≫ eqToHom objects_eq = j.source
   target_eq : eqToHom arrows_eq.symm ≫ G.target ≫ eqToHom objects_eq = j.target
 
-/-- The groupoid scheme built from a chosen witness that a pre-relation is an equivalence
-relation: composition is transitivity, the identity is reflexivity and the inverse is
-symmetry. -/
-private noncomputable def groupoidScheme (j : PreRelation R U)
-    [IsEquivalenceRelation j.target j.source] : GroupoidScheme S := by
-  let e : EquivalenceRelation j.target j.source :=
-    Classical.choice IsEquivalenceRelation.nonempty_equivalenceRelation
-  let k : pullback j.source j.target ⟶ e.c.pt :=
-    PullbackCone.IsLimit.lift e.isLimit (pullback.fst _ _) (pullback.snd _ _)
-      pullback.condition
-  let m : pullback j.source j.target ⟶ R := k ≫ e.t
+/-- The groupoid scheme of an equivalence relation: composition is transitivity, the identity is
+reflexivity and the inverse is symmetry. -/
+private noncomputable def groupoidSchemeOfEquivalenceRelation (j : PreRelation R U)
+    (e : EquivalenceRelation j.target j.source) : GroupoidScheme S := by
   refine
     { objects := U
       arrows := R
       source := j.source
       target := j.target
-      comp := m
+      comp := PullbackCone.IsLimit.lift e.isLimit (pullback.fst _ _) (pullback.snd _ _)
+        pullback.condition ≫ e.t
       identity := e.r
       inverse := e.s
       source_identity := e.reflexivity₂
       target_identity := e.reflexivity₁
       source_inverse := e.symmetry₂
       target_inverse := e.symmetry₁
-      source_comp := by simp [m, k, Category.assoc, e.transitivity₂]
-      target_comp := by simp [m, k, Category.assoc, e.transitivity₁]
+      source_comp := by simp only [Category.assoc, e.transitivity₂,
+        PullbackCone.IsLimit.lift_snd_assoc]
+      target_comp := by simp only [Category.assoc, e.transitivity₁,
+        PullbackCone.IsLimit.lift_fst_assoc]
       left_identity := ?_
       right_identity := ?_
       left_inverse := ?_
@@ -136,53 +126,50 @@ private noncomputable def groupoidScheme (j : PreRelation R U)
       assoc := ?_ }
   all_goals
     intros
-    dsimp [m, k] at *
     apply e.right_cancellation <;>
       simp only [Category.assoc, e.transitivity₁, e.transitivity₂,
         PullbackCone.IsLimit.lift_fst_assoc, PullbackCone.IsLimit.lift_snd_assoc,
         pullback.lift_fst_assoc, pullback.lift_snd_assoc, e.reflexivity₁, e.reflexivity₂,
         e.symmetry₁, e.symmetry₂, Category.comp_id]
 
+/-- The groupoid scheme of a pre-relation which is an equivalence relation. -/
+private noncomputable def groupoidScheme (j : PreRelation R U)
+    [IsEquivalenceRelation j.target j.source] : GroupoidScheme S :=
+  groupoidSchemeOfEquivalenceRelation j
+    (Classical.choice IsEquivalenceRelation.nonempty_equivalenceRelation)
+
+/-- A groupoid scheme whose target and source form an equivalence relation is determined by them. -/
+private theorem ext_of_isEquivalenceRelation {G H : GroupoidScheme S}
+    [IsEquivalenceRelation G.target G.source] (ho : G.objects = H.objects)
+    (ha : G.arrows = H.arrows) (hs : G.source = eqToHom ha ≫ H.source ≫ eqToHom ho.symm)
+    (ht : G.target = eqToHom ha ≫ H.target ≫ eqToHom ho.symm) : G = H := by
+  obtain ⟨⟨e⟩⟩ := ‹IsEquivalenceRelation G.target G.source›
+  obtain ⟨_, _, _, _, comp, identity, inverse, hi₁, hi₂, hv₁, hv₂, hc₁, hc₂, _, _, _, _, _⟩ := G
+  obtain ⟨_, _, _, _, comp', identity', inverse', hi₁', hi₂', hv₁', hv₂', hc₁', hc₂', _, _, _, _,
+    _⟩ := H
+  dsimp only at ho ha
+  subst ho ha
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at hs ht
+  subst hs ht
+  obtain rfl : comp = comp' := e.right_cancellation _ _ (hc₂.trans hc₂'.symm) (hc₁.trans hc₁'.symm)
+  obtain rfl : identity = identity' :=
+    e.right_cancellation _ _ (hi₂.trans hi₂'.symm) (hi₁.trans hi₁'.symm)
+  obtain rfl : inverse = inverse' :=
+    e.right_cancellation _ _ (hv₂.trans hv₂'.symm) (hv₁.trans hv₁'.symm)
+  rfl
+
 /-- An equivalence relation on a scheme over `S` extends in a unique way to a groupoid scheme
 over `S`. -/
 @[stacks 0233]
 theorem existsUnique_groupoidScheme_of_isEquivalenceRelation (j : PreRelation R U)
-    [IsEquivalenceRelation j.target j.source] :
+    [hj : IsEquivalenceRelation j.target j.source] :
     ∃! G : GroupoidScheme S, ExtendsRelation j G := by
-  refine ⟨groupoidScheme j, ?_, ?_⟩
-  · dsimp [groupoidScheme]
-    exact ⟨rfl, rfl, rfl, rfl⟩
-  intro G hG
-  rcases hG with ⟨hobjects, harrows, hsource, htarget⟩
-  rcases G with ⟨objects, arrows, source, target, comp, identity, inverse,
-    source_identity, target_identity, source_inverse, target_inverse,
-    source_comp, target_comp, left_identity, right_identity, left_inverse,
-    right_inverse, assoc⟩
-  dsimp only at hobjects harrows
-  subst objects arrows
-  simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at hsource htarget
-  cases htarget
-  cases hsource
-  let e : EquivalenceRelation j.target j.source :=
-    Classical.choice IsEquivalenceRelation.nonempty_equivalenceRelation
-  let k : pullback j.source j.target ⟶ e.c.pt :=
-    PullbackCone.IsLimit.lift e.isLimit (pullback.fst _ _) (pullback.snd _ _)
-      pullback.condition
-  obtain rfl : comp = k ≫ e.t := by
-    apply e.right_cancellation
-    · rw [target_comp]
-      dsimp [k]
-      simp only [Category.assoc, e.transitivity₁, PullbackCone.IsLimit.lift_fst_assoc]
-    · rw [source_comp]
-      dsimp [k]
-      simp only [Category.assoc, e.transitivity₂, PullbackCone.IsLimit.lift_snd_assoc]
-  obtain rfl : identity = e.r :=
-    e.right_cancellation identity e.r (target_identity.trans e.reflexivity₁.symm)
-      (source_identity.trans e.reflexivity₂.symm)
-  obtain rfl : inverse = e.s :=
-    e.right_cancellation inverse e.s (target_inverse.trans e.symmetry₁.symm)
-      (source_inverse.trans e.symmetry₂.symm)
-  rfl
+  refine ⟨groupoidScheme j, ⟨rfl, rfl, ?_, ?_⟩, fun G hG ↦ ?_⟩
+  · exact (Category.id_comp _).trans (Category.comp_id _)
+  · exact (Category.id_comp _).trans (Category.comp_id _)
+  · have : IsEquivalenceRelation (groupoidScheme j).target (groupoidScheme j).source := hj
+    exact (ext_of_isEquivalenceRelation (G := groupoidScheme j) hG.objects_eq.symm
+      hG.arrows_eq.symm hG.source_eq.symm hG.target_eq.symm).symm
 
 /-- The canonical groupoid scheme extending an equivalence relation. -/
 noncomputable def groupoidSchemeOfIsEquivalenceRelation (j : PreRelation R U)

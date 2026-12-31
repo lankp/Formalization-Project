@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Etale/Morphisms/GorensteinPermanence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -17,8 +18,8 @@ property.
 
 ## Main results
 
-* `RingHom.isGorensteinLocalRing_iff_of_isEtaleLocalHom`: the source of an étale local
-  homomorphism is Gorenstein if and only if its target is.
+* `RingHom.isGorensteinLocalRing_iff_of_isEtaleLocalHom`: gorensteinness is preserved and reflected
+  by an étale local homomorphism of Noetherian local rings.
 
 ## References
 
@@ -33,8 +34,8 @@ universe u v
 
 namespace RingHom
 
-/-- Gorensteinness is preserved and reflected by an étale local homomorphism of Noetherian
-local rings. -/
+/-- Gorensteinness is preserved and reflected by an étale local homomorphism of Noetherian local
+rings. -/
 theorem isGorensteinLocalRing_iff_of_isEtaleLocalHom
     {A : Type u} {B : Type v} [CommRing A] [CommRing B]
     [IsNoetherianRing A] [IsNoetherianRing B]
@@ -59,7 +60,7 @@ theorem isGorensteinLocalRing_iff_of_isEtaleLocalHom
       ringKrullDim_eq_zero_of_isField hfield]
     simp
   have hcrit := Dualizing.isGorensteinLocalRing_iff_of_flat A B
-  exact ⟨fun hA => hcrit.mpr ⟨hA, Dualizing.IsRegularLocalRing.isGorensteinLocalRing _⟩,
-    fun hB => (hcrit.mp hB).1⟩
+  exact ⟨fun hA ↦ hcrit.mpr ⟨hA, Dualizing.IsRegularLocalRing.isGorensteinLocalRing _⟩,
+    fun hB ↦ (hcrit.mp hB).1⟩
 
 end RingHom

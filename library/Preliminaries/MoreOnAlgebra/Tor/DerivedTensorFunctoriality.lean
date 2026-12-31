@@ -2,64 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Tor/DerivedTensorFunctoriality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
+public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.IsTriangulated
 public import Preliminaries.MoreOnAlgebra.Homology.KFlat
 public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
 public import Preliminaries.MoreOnAlgebra.KFlat.ScalarBaseChange
 public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.Descent
 public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.LeftMappingCone
 public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.RightMappingCone
-public import Preliminaries.CohomologyOfSheaves.TensorComplex.ExactFunctor.IsTriangulated
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRings
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Functoriality of the derived tensor product in the second variable
 
-Let `R → A` be a homomorphism of commutative rings. For a complex `N` of `A`-modules, the
-derived functor `- ⊗ᴸ_R N : D(R) ⥤ D(A)` is the total left derived functor of the ordinary
-tensor-total construction `M ↦ Tot(A ⊗_R M ⊗_A N)`.
-
-A map `f : L ⟶ N` of complexes of `A`-modules induces a natural transformation
-`- ⊗ᴸ_R L ⟶ - ⊗ᴸ_R N`, obtained from `1 ⊗ f` by the universal property of the left derived
-functor; it is an isomorphism as soon as `f` is a quasi-isomorphism.
-
-The two rings are related by nothing but a ring map, so their universes `uR` and `uA` are
-independent here, and so is the module universe: a derived tensor product along `R → A` has to
-accommodate the modules of both rings at once, so it cannot be tied to either ring's universe.
-The modules therefore live at `max v uR uA` for an independent `v`. Change of scalars is
-`CochainComplex.extendScalarsLarge` and tensoring is `CochainComplex.tensorRightLarge`, both of
-which use the lifted monoidal structure on `ModuleCat.{max v uR uA} A`; Mathlib's own monoidal
-structure on `ModuleCat` exists only when the module universe agrees with the ring's, its
-tensor unit being `R` itself.
+Let `R → A` be a homomorphism of commutative rings. For a complex `N` of `A`-modules, `- ⊗ᴸ_R N :
+D(R) ⥤ D(A)` is the left derived functor of `M ↦ Tot(A ⊗_R M ⊗_A N)`. A morphism `L ⟶ N` induces a
+natural transformation `- ⊗ᴸ_R L ⟶ - ⊗ᴸ_R N`, which is an isomorphism if the morphism is a
+quasi-isomorphism.
 
 ## Main results
 
-* `CochainComplex.DerivedTensor.exists_derivedTensorNatTrans_isIso_of_quasiIso`: the induced
-  transformation between any two chosen left-derived models, its characterization by the
-  ordinary tensor map, and its invertibility for a quasi-isomorphism.
+* `CochainComplex.DerivedTensor.exists_derivedTensorNatTrans_isIso_of_quasiIso`.
 
 ## Implementation notes
 
-The transformation is produced by the universal property, so it is independent of the models
-chosen for the two derived functors, and the displayed factorization pins it down uniquely.
-
-Invertibility is checked on the image of a K-flat complex `K`, which suffices because every
-object of `D(R)` is represented by one. On such a `K` both counits are invertible, extension of
-scalars carries `K` to a K-flat complex of `A`-modules, and tensoring a K-flat complex with a
-quasi-isomorphism again gives a quasi-isomorphism. K-flatness over the source ring is
-`CochainComplex.KFlat.{uR, max v uA}` and over the target ring
-`CochainComplex.KFlat.{uA, max v uR}`: one and the same module universe `max v uR uA`, with the
-two rings exchanging places in the first slot.
+The rings lie in independent universes `uR` and `uA` and the modules in `max v uR uA`, so the tensor
+product is that of the lifted monoidal structure.
 
 ## References
 
-* [The Stacks Project, Tag 0BYK](https://stacks.math.columbia.edu/tag/0BYK)
+* [Stacks Project, Tag 0BYK](https://stacks.math.columbia.edu/tag/0BYK)
 -/
 
 @[expose] public noncomputable section
@@ -74,9 +55,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 open CochainComplex.KFlat
 
-/-- The specified counit of any left-derived model of the change-of-rings tensor functor is
-invertible on a K-flat complex: uniqueness of left derived functors identifies the model with
-the normalized construction, whose counit is invertible there. -/
+/-- The comparison of every model of `- ⊗ᴸ_R X` is an isomorphism at a K-flat complex. -/
 private lemma isIso_leftDerived_counit_app_kFlat
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (φ : R →+* A)
     (X : CochainComplex (ModuleCat.{max v uR uA} A) ℤ)
@@ -108,17 +87,11 @@ private lemma isIso_leftDerived_counit_app_kFlat
   rw [← isIso_comp_left_iff (eFX.hom.app (DerivedCategory.Q.obj K)), h]
   infer_instance
 
-/-- A map `f : L ⟶ N` of complexes of `A`-modules induces a natural
-transformation `1 ⊗ᴸ f` between any chosen left-derived models of the change-of-rings tensor
-functors `- ⊗ᴸ_R L` and `- ⊗ᴸ_R N`. The compatibility equation says that this is the
-transformation induced by the ordinary tensor map `1 ⊗ f`. If `f` is a quasi-isomorphism, the
-induced transformation is an isomorphism of functors.
-
-The source ring universe `uR`, the target ring universe `uA` and the module universe are
-mutually independent: the two rings are related by nothing but `φ`, and the modules of both
-rings have to fit in one category, so they live at `max v uR uA`. -/
+/-- A morphism `f : L ⟶ N` of complexes of `A`-modules induces a natural transformation `- ⊗ᴸ_R L ⟶
+- ⊗ᴸ_R N` between any models of the two functors, compatible with `1 ⊗ f`. If `f` is a
+quasi-isomorphism, then the transformation is an isomorphism. -/
 @[stacks 0BYK]
-public theorem exists_derivedTensorNatTrans_isIso_of_quasiIso
+theorem exists_derivedTensorNatTrans_isIso_of_quasiIso
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (φ : R →+* A)
     {L N : CochainComplex (ModuleCat.{max v uR uA} A) ℤ}
     (f : L ⟶ N)
@@ -186,7 +159,7 @@ public theorem exists_derivedTensorNatTrans_isIso_of_quasiIso
   have htmap : IsIso (tensorMap.app K) := by
     dsimp [tensorMap]
     change IsIso (DerivedCategory.Q.map
-      ((TleftCochain ((extendScalarsLarge.{v, uR, uA} φ).obj K)).map f))
+      ((CochainComplex.tleftCochain ((extendScalarsLarge.{v, uR, uA} φ).obj K)).map f))
     rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
     exact quasiIso_tleft_map_of_kFlat.{uA, max v uR} _
       (ScalarBaseChange.kFlat_extendScalars.{uR, uA, v} φ K hK) f
@@ -201,5 +174,3 @@ public theorem exists_derivedTensorNatTrans_isIso_of_quasiIso
   infer_instance
 
 end CochainComplex.DerivedTensor
-
-end

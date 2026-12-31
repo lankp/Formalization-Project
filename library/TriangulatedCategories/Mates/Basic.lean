@@ -78,7 +78,7 @@ theorem mate_app (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K) 
     (mate adj adj' α).app d =
       adj'.unit.app (H.obj (G.obj d)) ≫
         G'.map (α.app (G.obj d)) ≫ G'.map (K.map (adj.counit.app d)) := by
-  simp [mate]
+  simp [mate_eq_mateEquiv]
 
 /-! ### Lemma 7.11(2): mates of isomorphisms -/
 

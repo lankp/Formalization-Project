@@ -2,14 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/Subgroups/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Closed and open subgroup schemes
@@ -32,16 +29,6 @@ subscheme.
   closed case.
 * `AlgebraicGeometry.isOpenSubgroupScheme_iff_factor` is the factorization criterion in the
   open case.
-
-## Implementation notes
-
-A group scheme over `S` is a group object in schemes over `S`, and the fibre product over the
-base is the tensor product of that cartesian monoidal category. A morphism in `Grp (Over S)`
-records compatibility with multiplication, identity and inverse; its underlying immersion
-exhibits the required subscheme, so the multiplication of the ambient scheme restricts to the
-subgroup scheme. A subgroup scheme is exhibited by a group object together with an isomorphism
-of its underlying scheme over the base onto the given subscheme, commuting with the inclusion
-into the ambient group scheme.
 
 ## References
 
@@ -88,71 +75,26 @@ private def groupObjectOfFactors {C : Type u} [Category C] [CartesianMonoidalCat
     [Mono j] (e : 𝟙_ C ⟶ H) (m : H ⊗ H ⟶ H) (i : H ⟶ H)
     (he : e ≫ j = η[G.X])
     (hm : m ≫ j = (j ⊗ₘ j) ≫ μ[G.X])
-    (hi : i ≫ j = j ≫ ι[G.X]) : GrpObj H := by
-  letI : MonObj H :=
-    { one := e
-      mul := m
-      one_mul := by
-        apply (cancel_mono j).1
-        calc
-          (e ▷ H ≫ m) ≫ j = (e ▷ H) ≫ (j ⊗ₘ j) ≫ μ[G.X] := by rw [Category.assoc, hm]
-          _ = (η[G.X] ⊗ₘ j) ≫ μ[G.X] := by rw [whiskerRight_comp_tensorHom_assoc, he]
-          _ = (λ_ H).hom ≫ j := MonObj.one_mul_hom j
-      mul_one := by
-        apply (cancel_mono j).1
-        calc
-          (H ◁ e ≫ m) ≫ j = (H ◁ e) ≫ (j ⊗ₘ j) ≫ μ[G.X] := by rw [Category.assoc, hm]
-          _ = (j ⊗ₘ η[G.X]) ≫ μ[G.X] := by rw [whiskerLeft_comp_tensorHom_assoc, he]
-          _ = (ρ_ H).hom ≫ j := MonObj.mul_one_hom j
-      mul_assoc := by
-        apply (cancel_mono j).1
-        calc
-          (m ▷ H ≫ m) ≫ j = (m ▷ H) ≫ (j ⊗ₘ j) ≫ μ[G.X] := by rw [Category.assoc, hm]
-          _ = (m ≫ j ⊗ₘ j) ≫ μ[G.X] := by rw [whiskerRight_comp_tensorHom_assoc]
-          _ = ((j ⊗ₘ j) ≫ μ[G.X] ⊗ₘ j) ≫ μ[G.X] := by rw [hm]
-          _ = ((j ⊗ₘ j) ⊗ₘ j) ≫ (μ[G.X] ▷ G.X) ≫ μ[G.X] := by
-            rw [← tensorHom_comp_whiskerRight_assoc]
-          _ = ((j ⊗ₘ j) ⊗ₘ j) ≫ ((α_ G.X G.X G.X).hom ≫ (G.X ◁ μ[G.X]) ≫ μ[G.X]) := by
-            rw [MonObj.mul_assoc]
-          _ = ((α_ H H H).hom ≫ (j ⊗ₘ (j ⊗ₘ j))) ≫ (G.X ◁ μ[G.X]) ≫ μ[G.X] := by
-            simp [Category.assoc]
-          _ = ((α_ H H H).hom ≫ (j ⊗ₘ ((j ⊗ₘ j) ≫ μ[G.X]))) ≫ μ[G.X] := by
-            simpa [Category.assoc] using congrArg (fun f => (α_ H H H).hom ≫ f ≫ μ[G.X])
-              (tensorHom_comp_whiskerLeft j (j ⊗ₘ j) μ[G.X])
-          _ = ((α_ H H H).hom ≫ (j ⊗ₘ (m ≫ j))) ≫ μ[G.X] := by rw [← hm]
-          _ = ((α_ H H H).hom ≫ (H ◁ m) ≫ (j ⊗ₘ j)) ≫ μ[G.X] := by
-            simpa [Category.assoc] using congrArg (fun f => (α_ H H H).hom ≫ f ≫ μ[G.X])
-              (whiskerLeft_comp_tensorHom j m j).symm
-          _ = ((α_ H H H).hom ≫ (H ◁ m) ≫ m) ≫ j := by
-            simpa [Category.assoc] using
-              congrArg (fun f => ((α_ H H H).hom ≫ (H ◁ m)) ≫ f) hm.symm }
-  letI : IsMonHom j := ⟨he, hm⟩
-  letI : GrpObj H :=
-    { toMonObj := inferInstance
-      inv := i
-      left_inv := by
-        apply (cancel_mono j).1
-        calc
-          (lift i (𝟙 H) ≫ m) ≫ j = lift i (𝟙 H) ≫ (j ⊗ₘ j) ≫ μ[G.X] := by
-            rw [Category.assoc, hm]
-          _ = lift (i ≫ j) ((𝟙 H) ≫ j) ≫ μ[G.X] := by
-            simp
-          _ = j ≫ (lift ι[G.X] (𝟙 G.X) ≫ μ[G.X]) := by
-            simp only [hi, Category.id_comp]
-            simp
-          _ = (toUnit H ≫ e) ≫ j := by rw [GrpObj.left_inv]; simp [he]
-      right_inv := by
-        apply (cancel_mono j).1
-        calc
-          (lift (𝟙 H) i ≫ m) ≫ j = lift (𝟙 H) i ≫ (j ⊗ₘ j) ≫ μ[G.X] := by
-            rw [Category.assoc, hm]
-          _ = lift ((𝟙 H) ≫ j) (i ≫ j) ≫ μ[G.X] := by
-            simp
-          _ = j ≫ (lift (𝟙 G.X) ι[G.X] ≫ μ[G.X]) := by
-            simp only [hi, Category.id_comp]
-            simp
-          _ = (toUnit H ≫ e) ≫ j := by rw [GrpObj.right_inv]; simp [he] }
-  exact inferInstance
+    (hi : i ≫ j = j ≫ ι[G.X]) : GrpObj H where
+  one := e
+  mul := m
+  one_mul := by
+    rw [← cancel_mono j, Category.assoc, hm, whiskerRight_comp_tensorHom_assoc, he, one_mul_hom]
+  mul_one := by
+    rw [← cancel_mono j, Category.assoc, hm, whiskerLeft_comp_tensorHom_assoc, he, mul_one_hom]
+  mul_assoc := by
+    rw [← cancel_mono j]
+    simp only [Category.assoc, hm, whiskerRight_comp_tensorHom_assoc,
+      whiskerLeft_comp_tensorHom_assoc]
+    rw [← tensorHom_comp_whiskerRight_assoc, MonObj.mul_assoc, associator_naturality_assoc,
+      tensorHom_comp_whiskerLeft_assoc]
+  inv := i
+  left_inv := by
+    rw [← cancel_mono j, Category.assoc, Category.assoc, hm, he, lift_map_assoc, hi,
+      Category.id_comp, lift_comp_inv_left]
+  right_inv := by
+    rw [← cancel_mono j, Category.assoc, Category.assoc, hm, he, lift_map_assoc, hi,
+      Category.id_comp, lift_comp_inv_right]
 
 /-- A monomorphism `j` into a group scheme is the inclusion of a subgroup scheme with property `P`
 of the underlying morphism iff the identity, multiplication and inverse factor through it. -/
@@ -169,7 +111,7 @@ private theorem exists_subgroup_iff_factor {S : Scheme.{u}} (G : Grp (Over S)) {
       ⟨e.hom ≫ ι[K.X] ≫ e.inv, ?_⟩⟩ <;> simp [Category.assoc, hj]
   · rintro ⟨⟨e, he⟩, ⟨m, hm⟩, ⟨i, hi⟩⟩
     let : GrpObj H := groupObjectOfFactors G H j e m i he hm hi
-    let : IsMonHom j := ⟨he, hm⟩
+    have : IsMonHom j := ⟨he, hm⟩
     exact ⟨Grp.mk H, Grp.homMk j, hP, Iso.refl H, rfl⟩
 
 /-- The factorization criterion for a closed subscheme to be a subgroup scheme. -/
@@ -184,8 +126,8 @@ theorem isClosedSubgroupScheme_iff_factor {S : Scheme.{u}}
        (∃ i : H ⟶ H, i ≫ j = j ≫ ι[G.X])) := by
   have : Mono j := Over.mono_of_mono_left j
   rw [← exists_subgroup_iff_factor G j @IsClosedImmersion inferInstance]
-  exact ⟨fun ⟨K, e, hj⟩ => ⟨K.carrier, K.ι, K.isClosedImmersion, e, hj⟩,
-    fun ⟨K, f, hf, e, hj⟩ => ⟨⟨K, f, hf⟩, e, hj⟩⟩
+  exact ⟨fun ⟨K, e, hj⟩ ↦ ⟨K.carrier, K.ι, K.isClosedImmersion, e, hj⟩,
+    fun ⟨K, f, hf, e, hj⟩ ↦ ⟨⟨K, f, hf⟩, e, hj⟩⟩
 
 /-- The factorization criterion for an open subscheme to be a subgroup scheme. -/
 @[stacks 0G8L "part (2)"]
@@ -199,7 +141,7 @@ theorem isOpenSubgroupScheme_iff_factor {S : Scheme.{u}}
        (∃ i : H ⟶ H, i ≫ j = j ≫ ι[G.X])) := by
   have : Mono j := Over.mono_of_mono_left j
   rw [← exists_subgroup_iff_factor G j @IsOpenImmersion inferInstance]
-  exact ⟨fun ⟨K, e, hj⟩ => ⟨K.carrier, K.ι, K.isOpenImmersion, e, hj⟩,
-    fun ⟨K, f, hf, e, hj⟩ => ⟨⟨K, f, hf⟩, e, hj⟩⟩
+  exact ⟨fun ⟨K, e, hj⟩ ↦ ⟨K.carrier, K.ι, K.isOpenImmersion, e, hj⟩,
+    fun ⟨K, f, hf, e, hj⟩ ↦ ⟨⟨K, f, hf⟩, e, hj⟩⟩
 
 end AlgebraicGeometry

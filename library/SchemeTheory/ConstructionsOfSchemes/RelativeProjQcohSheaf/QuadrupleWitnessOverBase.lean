@@ -2,90 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/QuadrupleWitnessOverBase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Sites.Representability
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineQuadrupleRoundTrip
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.QuadrupleWitness
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.UnionPullback
 
 /-!
-# Strict equivalence of quadruples over base morphisms that are equal rather than identical
+# Strict equivalence of quadruples over equal morphisms
 
-Let `S` be a scheme, `𝒜` a graded `𝒪_S`-algebra (Situation 01NN) and `d` an integer. Strict
-equivalence of quadruples (Section 01NS) is stated, and can only be stated, for two quadruples
-over **literally the same** morphism `f : T ⟶ S`: the map `ψ` of a quadruple over `f` has source
-`f^*𝒜^{(d)}`, so a comparison of two quadruples over two different morphisms is not even
-type-correct.
-
-A glueing argument meets a different situation. A family of charts `f i : Y i ⟶ S` with a
-quadruple `P i` over each, compared over the overlap of two chart images, produces the two
-chart pullbacks `(P i).pullback a_i` and `(P j).pullback a_j`, which lie over `a_i ≫ f i` and
-`a_j ≫ f j`. Those two morphisms are **equal** — both are the inclusion of the overlap into `S` —
-but they are not the same term, and `...RelativeProjQcohSheaf.Quadruple.StrictlyEquivalent` does
-not apply to them.
-
-`...RelativeProjQcohSheaf.Quadruple.congrBase` is the transport of a quadruple along an equality
-of base morphisms, and it is all that is needed: this file reads strict equivalence through it
-and carries the whole witness API of
-`library/SchemeTheory/ConstructionsOfSchemes/RelativeProjQcohSheaf/QuadrupleWitness.lean` across.
-Nothing new
-about the source is proved; the transport is pure bookkeeping, and every law below is the
-corresponding law for a single base morphism after the equality has been substituted away.
+Let `𝒜` be a graded algebra on a scheme `S`. When quadruples on the members of a cover are compared
+on the overlaps, they are quadruples over two morphisms to `S` that are equal but are not the same
+expression. Here strict equivalence and the isomorphism of the invertible sheaves that it gives are
+stated for quadruples `P` over `g` and `Q` over `g'` with `g = g'`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.StrictlyEquivalentOver`: **strict
-  equivalence of two quadruples over base morphisms that are equal**, namely strict equivalence
-  of the transport of the first along that equality with the second.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.witnessOver`: **the canonical
-  isomorphism `β : L ≅ L'` of the invertible modules of two such quadruples**, which is the
-  comparison a glueing argument consumes.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.StrictlyEquivalentOver`: strict
+  equivalence of quadruples over equal morphisms.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.witnessOver`: the isomorphism of the
+  invertible sheaves.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.pullbackWitness`: this isomorphism for the
+  inverse images of two quadruples.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.witnessOver_trans`: **the canonical
-  comparisons compose**, over three base morphisms that are only pairwise equal. This is the
-  cocycle condition on a triple overlap, with no hypothesis beyond the pairwise equivalences, and
-  it is the shape in which
-  `DCAG.SheafOfModules.ModulesGlueData.exists_modulesGlueData_of_chartPullbackIso` asks for its
-  comparisons.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.pullbackWitness`: **the comparison of
-  the inverse images of the invertible modules of two quadruples pulled back to a common test
-  scheme along morphisms whose composites with the two base morphisms agree.** This is
-  `witnessOver` at the chart situation above, with the two base equalities read off the
-  liftings.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.StrictlyEquivalentOver.pullback` and
-  `...Quadruple.witnessOver_pullback`: strict equivalence over equal base morphisms is preserved
-  by pulling both quadruples back along a further morphism of test schemes, and **the comparison
-  of the pullbacks is the inverse image of the comparison.**
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.laurentPullback_tensorPowerOneIso`: **the
-  comparison of the integral tensor powers of Tag 01CU carries the identification `L^{⊗ 1} = L`
-  in degree one**, which is the left-unit coherence of Tag 01CD; and
-  `...RelativeProjQcohSheaf.laurentTransport_tensorPowerOneIso`, the same read on the transport
-  of a degree-one comparison. These are what make `witness_pullback` true.
-
-## What is not here
-
-The cocycle **hypothesis** of
-`DCAG.SheafOfModules.ModulesGlueData.exists_modulesGlueData_of_chartPullbackIso` is not yet
-discharged from `witnessOver_trans` and `witnessOver_pullback`. That hypothesis compares the
-comparisons restricted to a triple overlap through
-`DCAG.SheafOfModules.chartPullbackRestrict`, which is
-`DCAG.AlgebraicGeometry.ModuleHomGlue.pullbackChartRestrict` — assembled from
-`AlgebraicGeometry.Scheme.Modules.pullbackComp` and `...pullbackCongr` — and not the inverse
-image along a single morphism that `witnessOver_pullback` produces. Identifying the two is the
-step still owed; the quadruple side of it is complete.
-
-## No tag is claimed
-
-Section 01NS states strict equivalence for quadruples over one morphism; reading it through a
-transport adds nothing to the source.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.witnessOver_trans`: the isomorphisms
+  satisfy the cocycle condition.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.witnessOver_pullback`: the isomorphisms
+  commute with inverse images.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.laurentPullback_tensorPowerOneIso`: the isomorphism
+  `g^*(L^{⊗n}) ≅ (g^*L)^{⊗n}` is the identity for `n = 1`.
 
 ## References
 
-* [Stacks Project, Section 01NS](https://stacks.math.columbia.edu/tag/01NS)
+* [Stacks Project, Tag 01NS](https://stacks.math.columbia.edu/tag/01NS)
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 01NV](https://stacks.math.columbia.edu/tag/01NV)
 -/
@@ -106,38 +61,21 @@ variable {T'' T' T S : Scheme.{u}}
 
 /-! ### The comparison of the integral tensor powers in degree one -/
 
-/-- **A conjugation cancelled, with every object and morphism free.** A composite built from two
-isomorphisms `o`, `o'` and a morphism `b` between their targets, pushed through a functor and
-conjugated by two isomorphisms `l`, `l'` that the functor's images of `o` and `o'` factor
-through, is the image of `b` conjugated by the remaining two isomorphisms.
-
-Stated abstractly because the concrete instance mixes the two spellings
-`DCAG.SheafOfModules.TensorSheafification.structureSheaf` and
-`DCAG.RingedSpace.structureRingSheaf` of the structure sheaf: a goal containing both is not
-type-correct at `implicit` transparency, so every rewriting tactic refuses it. Applying a helper
-with free arrows by `exact` crosses the definitional equality once. -/
+/-- Let `F` be a functor, `F(o) = l ≫ o₁` and `F(o') = l' ≫ o₁'` with isomorphisms `o`, `o'`, `o₁`,
+`o₁'` and `l`. Then `l⁻¹ ≫ F(o ≫ b ≫ o'⁻¹) ≫ l' = o₁ ≫ F(b) ≫ o₁'⁻¹`. -/
 private theorem map_conj_cancel {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
     {A B A' B' : C} {A₁ A₁' : D} (o : A ≅ B) (o' : A' ≅ B') (b : B ⟶ B')
-    (l : F.obj A ≅ A₁) (l' : F.obj A' ≅ A₁') (o₁ : A₁ ≅ F.obj B) (o₁' : A₁' ≅ F.obj B')
-    (h : F.map o.hom = l.hom ≫ o₁.hom) (h' : F.map o'.hom = l'.hom ≫ o₁'.hom) :
-    l.inv ≫ F.map (o.hom ≫ b ≫ o'.inv) ≫ l'.hom = o₁.hom ≫ F.map b ≫ o₁'.inv := by
-  have hinv : F.map o'.inv ≫ l'.hom = o₁'.inv := by
-    rw [show F.map o'.inv = (F.mapIso o').inv from rfl,
-      show F.mapIso o' = l' ≪≫ o₁' from Iso.ext h']
-    simp
-  rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp, h]
-  simp only [Category.assoc]
-  rw [hinv, Iso.inv_hom_id_assoc]
+    {l : F.obj A ⟶ A₁} (hl : IsIso l) (l' : F.obj A' ⟶ A₁') (o₁ : A₁ ≅ F.obj B)
+    (o₁' : A₁' ≅ F.obj B') (h : F.map o.hom = l ≫ o₁.hom) (h' : F.map o'.hom = l' ≫ o₁'.hom) :
+    inv l ≫ F.map (o.hom ≫ b ≫ o'.inv) ≫ l' = o₁.hom ≫ F.map b ≫ o₁'.inv := by
+  have h'' : F.map o'.inv ≫ l' = o₁'.inv := by
+    rw [(Iso.eq_comp_inv o₁').mpr h'.symm, ← Category.assoc, ← F.map_comp, o'.inv_hom_id,
+      F.map_id, Category.id_comp]
+  rw [IsIso.inv_comp_eq, F.map_comp, F.map_comp, h, Category.assoc, Category.assoc,
+    Category.assoc, h'']
 
-/-- **The comparison `g^*(L^{⊗ n}) ≅ (g^*L)^{⊗ n}` of the integral tensor powers of Tag 01CU
-carries the identification `L^{⊗ 1} = L` in degree one.** That identification is the left unit
-constraint of Tag 01CA, so this is the compatibility of the comparison of Tag 01CD with the left
-unit constraints, which is
-`DCAG.TensorPowerPullback.isLeftUnital_pullback`; the passage from that compatibility to this
-statement is
-`DCAG.SheafOfModules.TensorPower.map_tensorPowerOneIso_tensorPowerComparison`, and the
-comparison of tensor powers determined by the tensorator of Tag 01CD is `laurentPullback` by
-`rfl` (`DCAG.TensorPowerPullback.tensorPowerComparison_eq_pullbackIntPowIso`). -/
+/-- For `n = 1` the isomorphism `g^*(L^{⊗n}) ≅ (g^*L)^{⊗n}` is the identity of `g^*L`, under the
+identifications of the first tensor powers with the sheaves. -/
 theorem laurentPullback_tensorPowerOneIso (g : T' ⟶ T)
     (L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
     [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L] :
@@ -152,16 +90,8 @@ theorem laurentPullback_tensorPowerOneIso (g : T' ⟶ T)
     (DCAG.TensorPowerPullback.pullbackUnitSheafIso (ringedSpaceHom g))
     (DCAG.TensorPowerPullback.isLeftUnital_pullback (ringedSpaceHom g))
 
-/-- **The transport of a degree-one comparison along a morphism of test schemes is the inverse
-image of the morphism of invertible modules it comes from.** A morphism `L^{⊗ 1} ⟶ (L')^{⊗ 1}`
-read through the identifications `L^{⊗ 1} = L` and `(L')^{⊗ 1} = L'` of Tag 01CU is transported
-to the inverse image of `b` read through the same identifications for `g^*L` and `g^*L'`: the
-two comparisons of the integral tensor powers that `laurentTransport` cancels are exactly the
-ones `laurentPullback_tensorPowerOneIso` produces.
-
-The `IsIso` instance of the comparison is handed to `CategoryTheory.asIso` explicitly:
-instance search does not reach `...RelativeProjQcohSheaf.isIso_laurentPullback` from the goal
-`IsIso (laurentPullback g L 1)`, while the explicit application elaborates. -/
+/-- Let `b : L ⟶ L'`. The morphism of the first tensor powers on the inverse images given by `b` is
+`g^*b`, under the identifications of the first tensor powers with the sheaves. -/
 theorem laurentTransport_tensorPowerOneIso (g : T' ⟶ T)
     (L L' : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
     [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L]
@@ -178,8 +108,7 @@ theorem laurentTransport_tensorPowerOneIso (g : T' ⟶ T)
   map_conj_cancel (pullbackFunctor (ringedSpaceHom g))
     (tensorPowerOneIso T.toRingedSpace.presheaf (isSheafStruct T) L)
     (tensorPowerOneIso T.toRingedSpace.presheaf (isSheafStruct T) L') b
-    (@asIso _ _ _ _ (laurentPullback g L 1) (isIso_laurentPullback g L 1))
-    (@asIso _ _ _ _ (laurentPullback g L' 1) (isIso_laurentPullback g L' 1))
+    (isIso_laurentPullback g L 1) (laurentPullback g L' 1)
     (tensorPowerOneIso T'.toRingedSpace.presheaf (isSheafStruct T')
       ((pullbackFunctor (ringedSpaceHom g)).obj L))
     (tensorPowerOneIso T'.toRingedSpace.presheaf (isSheafStruct T')
@@ -192,16 +121,8 @@ variable {A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRinged
 
 /-! ### The canonical comparison and a further pullback -/
 
-/-- **The canonical comparison of two strictly equivalent quadruples is compatible with pulling
-both of them back along a morphism of test schemes**: the comparison of the pullbacks is the
-inverse image of the comparison.
-
-By `...RelativeProjQcohSheaf.Quadruple.witness_eq` it is enough to exhibit *some* witness of the
-strict equivalence of the pullbacks whose degree-one component is the inverse image of
-`witness h`, and `...RelativeProjQcohSheaf.laurentPullbackIso` applied to
-`...RelativeProjQcohSheaf.Quadruple.laurentWitness` is one: the compatibility with `ψ` is
-`...RelativeProjQcohSheaf.Twisting.pullbackApp_comp_laurentTransport_of_app` and the degree-one
-clause is `...RelativeProjQcohSheaf.laurentTransport_tensorPowerOneIso`. -/
+/-- The isomorphism of the invertible sheaves given by a strict equivalence commutes with inverse
+images. -/
 theorem witness_pullback {f : T ⟶ S}
     {P Q : Quadruple f A d} (h : StrictlyEquivalent P Q) (g : T' ⟶ T)
     (h' : StrictlyEquivalent (P.pullback g) (Q.pullback g)) :
@@ -211,54 +132,47 @@ theorem witness_pullback {f : T ⟶ S}
       change laurentTransport g P.L Q.L 1 1 ((laurentWitness h).hom.app 1) = _
       rw [laurentWitness_app_one h]
       exact laurentTransport_tensorPowerOneIso g P.L Q.L (witness h).hom)
-    fun n => Twisting.pullbackApp_comp_laurentTransport_of_app P.twisting Q.twisting g n
+    fun n ↦ Twisting.pullbackApp_comp_laurentTransport_of_app P.twisting Q.twisting g n
       ((laurentWitness h).hom.app n) (twisting_app_comp_laurentWitness h n)
 
 /-! ### The transport along an equality of base morphisms, on the data of a quadruple -/
 
-/-- Transporting a quadruple along the reflexivity of its own base morphism changes nothing. -/
+/-- The transport of a quadruple along `g = g` is the quadruple. -/
 @[simp] theorem congrBase_rfl {g : T ⟶ S} (P : Quadruple g A d) :
     congrBase (rfl : g = g) P = P :=
   congrBase_eq rfl P P rfl HEq.rfl
 
-/-- **Transport along an equality of base morphisms does not change the invertible module.** The
-field `L` of a quadruple does not mention the base morphism; only `twisting` does. -/
+/-- The transport of a quadruple along an equality of morphisms has the same invertible sheaf. -/
 theorem congrBase_L {g g' : T ⟶ S} (h : g = g') (P : Quadruple g A d) :
     (congrBase h P).L = P.L := by
   subst h
   rfl
 
-/-- The identification of the invertible module of a transported quadruple with the invertible
-module of the quadruple it was transported from. -/
+/-- The isomorphism of the invertible sheaf of the transport of a quadruple with that of the
+quadruple. -/
 def congrBaseLIso {g g' : T ⟶ S} (h : g = g') (P : Quadruple g A d) :
     (congrBase h P).L ≅ P.L :=
   eqToIso (congrBase_L h P)
 
-/-- Along the reflexivity of the base morphism, the identification `congrBaseLIso` is the
-identity of the invertible module. -/
+/-- For the equality `g = g` this isomorphism is the identity. -/
 @[simp] theorem congrBaseLIso_rfl {g : T ⟶ S} (P : Quadruple g A d) :
     congrBaseLIso (rfl : g = g) P = Iso.refl P.L :=
   eqToIso_refl (congrBase_L (rfl : g = g) P)
 
 /-! ### Strict equivalence over equal base morphisms -/
 
-/-- **Strict equivalence of two quadruples over base morphisms that are equal rather than
-identical**: strict equivalence of the transport of the first along the equality with the second.
-
-This is the relation a glueing argument has over the overlap of two charts, where the two
-quadruples are chart pullbacks lying over `a_i ≫ f i` and `a_j ≫ f j`. -/
+/-- Quadruples `P` over `g` and `Q` over `g'` with `g = g'` are strictly equivalent if the transport
+of `P` to `g'` is strictly equivalent to `Q`. -/
 def StrictlyEquivalentOver {g g' : T ⟶ S} (h : g = g') (P : Quadruple g A d)
     (Q : Quadruple g' A d) : Prop :=
   StrictlyEquivalent (congrBase h P) Q
 
-/-- Over one base morphism, strict equivalence over equal base morphisms is strict
-equivalence. -/
+/-- For the equality `g = g` this is strict equivalence. -/
 theorem strictlyEquivalentOver_rfl_iff {g : T ⟶ S} (P Q : Quadruple g A d) :
     StrictlyEquivalentOver (rfl : g = g) P Q ↔ StrictlyEquivalent P Q := by
   rw [StrictlyEquivalentOver, congrBase_rfl]
 
-/-- **Strict equivalence over equal base morphisms is transitive**, along the composite
-equality. -/
+/-- Strict equivalence over equal morphisms is transitive. -/
 theorem StrictlyEquivalentOver.trans {g g' g'' : T ⟶ S} {h : g = g'} {h' : g' = g''}
     {P : Quadruple g A d} {Q : Quadruple g' A d} {R : Quadruple g'' A d}
     (e : StrictlyEquivalentOver h P Q) (e' : StrictlyEquivalentOver h' Q R) :
@@ -269,34 +183,21 @@ theorem StrictlyEquivalentOver.trans {g g' g'' : T ⟶ S} {h : g = g'} {h' : g' 
 
 /-! ### The canonical comparison and its three laws -/
 
-/-- **The canonical isomorphism `β : L ≅ L'` of the invertible modules of two quadruples
-strictly equivalent over equal base morphisms.** It is
-`...RelativeProjQcohSheaf.Quadruple.witness` of the transported pair, read through the
-identification `congrBaseLIso` of the invertible module of the transport with the original one.
-
-This is the comparison a glueing argument consumes: over the overlap of two charts it is an
-isomorphism of the inverse images of the two chart modules. -/
+/-- The isomorphism of the invertible sheaves of two quadruples that are strictly equivalent over
+equal morphisms. -/
 def witnessOver {g g' : T ⟶ S} {h : g = g'} {P : Quadruple g A d} {Q : Quadruple g' A d}
     (e : StrictlyEquivalentOver h P Q) : P.L ≅ Q.L :=
   (congrBaseLIso h P).symm ≪≫ witness e
 
-/-- Over one base morphism the canonical comparison over equal base morphisms is the canonical
-comparison. -/
+/-- For the equality `g = g` this is the isomorphism given by the strict equivalence. -/
 theorem witnessOver_rfl {g : T ⟶ S} {P Q : Quadruple g A d}
     (e : StrictlyEquivalentOver (rfl : g = g) P Q) :
     witnessOver e = witness ((strictlyEquivalentOver_rfl_iff P Q).mp e) := by
   rw [witnessOver, congrBaseLIso_rfl]
   exact Iso.ext (Category.id_comp _)
 
-/-- **The canonical comparisons compose, over three base morphisms that are only pairwise
-equal.** For a family of quadruples on the members of an open covering of a test scheme, pairwise
-strictly equivalent on the overlaps, this is the cocycle condition on the triple overlaps, and it
-holds with no hypothesis beyond the pairwise equivalences: the comparisons are not chosen but
-determined.
-
-As in `...RelativeProjQcohSheaf.Quadruple.witness_trans`, the three proofs of strict equivalence
-are unrelated arguments rather than the third being derived from the first two; strict
-equivalence is a `Prop`, so this makes the statement no weaker. -/
+/-- The isomorphisms of the invertible sheaves of three quadruples that are strictly equivalent over
+equal morphisms satisfy the cocycle condition. -/
 theorem witnessOver_trans {g g' g'' : T ⟶ S} {h : g = g'} {h' : g' = g''}
     {P : Quadruple g A d} {Q : Quadruple g' A d} {R : Quadruple g'' A d}
     (e : StrictlyEquivalentOver h P Q) (e' : StrictlyEquivalentOver h' Q R)
@@ -309,21 +210,15 @@ theorem witnessOver_trans {g g' g'' : T ⟶ S} {h : g = g'} {h' : g' = g''}
 
 /-! ### The chart situation: two quadruples pulled back to a common test scheme -/
 
-/-- **Strict equivalence over equal base morphisms is preserved by pulling both quadruples back
-along a further morphism of test schemes.** The two base morphisms become `c ≫ g` and `c ≫ g'`,
-still equal; this is `...RelativeProjQcohSheaf.Quadruple.StrictlyEquivalent.pullback` after the
-equality has been substituted away. -/
+/-- Strict equivalence over equal morphisms is preserved by inverse images. -/
 theorem StrictlyEquivalentOver.pullback {g g' : T ⟶ S} {h : g = g'} {P : Quadruple g A d}
     {Q : Quadruple g' A d} (e : StrictlyEquivalentOver h P Q) (c : T' ⟶ T) :
-    StrictlyEquivalentOver (congrArg (fun z => c ≫ z) h) (P.pullback c) (Q.pullback c) := by
+    StrictlyEquivalentOver (congrArg (fun z ↦ c ≫ z) h) (P.pullback c) (Q.pullback c) := by
   subst h
   exact StrictlyEquivalent.pullback e c
 
-/-- **The canonical comparison over equal base morphisms is compatible with a further
-pullback.** This is `...RelativeProjQcohSheaf.Quadruple.witness_pullback` after the equality of
-base morphisms has been substituted away, and it is what a cocycle condition stated on a smaller
-open of the base needs: the comparison of the restricted quadruples is the inverse image of the
-comparison. -/
+/-- The isomorphism of the invertible sheaves of two quadruples that are strictly equivalent over
+equal morphisms commutes with inverse images. -/
 theorem witnessOver_pullback {g g' : T ⟶ S} {h : g = g'} {P : Quadruple g A d}
     {Q : Quadruple g' A d} (e : StrictlyEquivalentOver h P Q) {c : T' ⟶ T}
     {h' : c ≫ g = c ≫ g'}
@@ -334,17 +229,10 @@ theorem witnessOver_pullback {g g' : T ⟶ S} {h : g = g'} {P : Quadruple g A d}
   refine (witness_pullback ((strictlyEquivalentOver_rfl_iff P Q).mp e) c _).trans ?_
   exact congrArg (pullbackFunctor (ringedSpaceHom c)).mapIso (witnessOver_rfl e).symm
 
-/-- **The comparison of the inverse images of the invertible modules of two quadruples pulled
-back to a common test scheme.** Let `P` be a quadruple over `f : T ⟶ S` and `P'` one over
-`f' : T' ⟶ S`, and let `a : W ⟶ T` and `b : W ⟶ T'` satisfy `a ≫ f = b ≫ f'`. The two pullbacks
-`P.pullback a` and `P'.pullback b` are quadruples over those two equal morphisms `W ⟶ S`, and a
-strict equivalence of them over that equality is an isomorphism `a^*L ≅ b^*L'`.
-
-This is the shape in which the comparison of two chart quadruples over the overlap of the chart
-images arrives, and it is what
-`DCAG.SheafOfModules.ModulesGlueData.exists_modulesGlueData_of_chartPullbackIso` consumes: the
-two liftings `a` and `b` of an open of `S` inside both chart images satisfy exactly that equation
-with the two chart morphisms. -/
+/-- Let `P` and `P'` be quadruples over `f : T ⟶ S` and `f' : T' ⟶ S`, and let `a : W ⟶ T` and
+`b : W ⟶ T'` with `a ≫ f = b ≫ f'`. If the inverse images of `P` and `P'` on `W` are strictly
+equivalent, this is the isomorphism `a^*L ≅ b^*L'` of the inverse images of their invertible
+sheaves. -/
 def pullbackWitness {f : T ⟶ S} {f' : T' ⟶ S} {a : T'' ⟶ T} {b : T'' ⟶ T'}
     {h : a ≫ f = b ≫ f'} {P : Quadruple f A d} {P' : Quadruple f' A d}
     (e : StrictlyEquivalentOver h (P.pullback a) (P'.pullback b)) :
@@ -352,10 +240,8 @@ def pullbackWitness {f : T ⟶ S} {f' : T' ⟶ S} {a : T'' ⟶ T} {b : T'' ⟶ T
       (pullbackFunctor (ringedSpaceHom b)).obj P'.L :=
   witnessOver e
 
-/-- **The comparisons of three quadruples pulled back to a common test scheme compose.** This is
-`witnessOver_trans` at the chart situation of `pullbackWitness`: on an open of `S` contained in
-three chart images, the comparison of the first chart with the second followed by the comparison
-of the second with the third is the comparison of the first with the third. -/
+/-- The isomorphisms of the inverse images of the invertible sheaves of three quadruples satisfy the
+cocycle condition. -/
 theorem pullbackWitness_trans {T₃ : Scheme.{u}} {f : T ⟶ S} {f' : T' ⟶ S} {f'' : T₃ ⟶ S}
     {a : T'' ⟶ T} {b : T'' ⟶ T'} {c : T'' ⟶ T₃}
     {h : a ≫ f = b ≫ f'} {h' : b ≫ f' = c ≫ f''}

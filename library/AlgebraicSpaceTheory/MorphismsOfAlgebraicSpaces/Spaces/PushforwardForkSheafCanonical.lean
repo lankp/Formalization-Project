@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PushforwardForkSheafCanonical.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
@@ -10,68 +10,18 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Pushforward
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardParallelArrowCanonical
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardUnitArrowCanonical
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartEquivalenceClosure
+public import Mathlib.CategoryTheory.Sites.Point.Skyscraper
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposLowerShriekUnit
+public import Preliminaries.SitesAndSheaves.Density
 
 /-!
-# The sequence of Stacks 03M8 with its canonical arrows is a limiting fork of sheaves
+# The sheaf sequence of an étale presentation with its canonical arrows
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`, let `U` be a surjective étale scheme chart of `X`, let `R = U ×_X U` with its two
-projections `t, s : R ⟶ U`, and let `G` be a sheaf of sets on the small étale site of `X` at the
-universe of the structure rings.  Writing `τ` and `ρ` for the structure morphisms of `U` and `R`
-read as étale morphisms of algebraic spaces and putting `a = τ ≫ f`, `b = ρ ≫ f`, Stacks 03M8
-asserts the exactness of
-
-`0 → f_*G → a_*(G|_U) → b_*(G|_R)`.
-
-`AlgebraicGeometry.Space.isLimitForkSheafDirectImage` proves that this is a limiting fork in the
-category of sheaves on the small étale site of `Y`, but with the *geometric* arrows: its first
-arrow is restriction along the counit of the product comonad of the chart and its parallel
-arrows are restriction along `prod.map t (𝟙)` and `prod.map s (𝟙)`, each read in the `a_*`/`b_*`
-spelling.  This file replaces those three arrows by the **canonical** ones,
-`AlgebraicGeometry.Space.chartDirectImageUnitArrow` and
-`AlgebraicGeometry.Space.chartDirectImageParallelArrow`, which are built from the unit of
-`AlgebraicGeometry.Space.smallEtaleSetRestrictionAdjunction` and the composition comparison of
-Stacks 03G2, part (3), and in which no geometric spelling is left.
-
-Nothing is reproved: the identification of the first arrow is
-`AlgebraicGeometry.Space.chartDirectImageUnitArrow_sectionsIso` and the identification of the
-parallel arrows is
-`AlgebraicGeometry.Space.directImageEtaleRestrictionParallel_eq_chartDirectImageParallelArrow`,
-and the limiting fork is carried across them.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.isLimitForkSheafChartDirectImageCanonical`: **the canonical-arrow
-  form of Stacks 03M8 at the level of sheaves of sets.**
-
-## Main results
-
-* `AlgebraicGeometry.Space.sheafChartDirectImageUnit_eq_chartDirectImageUnitArrow` and
-  `AlgebraicGeometry.Space.sheafChartDirectImageParallel_eq_chartDirectImageParallelArrow`: the
-  three arrows of `AlgebraicGeometry.Space.isLimitForkSheafDirectImage` *are* the canonical
-  arrows, as morphisms of sheaves.
-* `AlgebraicGeometry.Space.fork_condition_chartDirectImageCanonical`: the fork condition on the
-  canonical arrows, which needs no identification at all — both composites are the canonical
-  first arrow attached to `ρ`, by
-  `AlgebraicGeometry.Space.chartDirectImageUnitArrow_comp_parallelArrow`.
-
-## Implementation notes
-
-The canonical parallel arrow at a morphism `t` of étale scheme charts of `X` needs the
-underlying morphism `R ⟶ U` of algebraic spaces to be étale, while the geometric one does not.
-No hypothesis is added for it: a morphism of étale scheme charts represents an étale morphism of
-algebraic spaces by `AlgebraicGeometry.Space.isEtale_chartMap`, so the assembled fork is as
-unconditional as the geometric one.
-
-The two limiting forks have the same three terms and, by the two identifications, the same three
-arrows; but a fork is a cone over `CategoryTheory.Limits.parallelPair` of its two parallel
-arrows, so the transport is along equalities of arrows and not along an isomorphism of cones.
-It is `CategoryTheory.Limits.isLimitForkOfMap` — the transport the geometric fork was itself
-assembled by — at the identity functor and the identity isomorphisms of the middle and right
-terms, whose three compatibility hypotheses are then the three arrow equalities with a unit of
-composition on one side.
-
-Nothing here raises a compiler limit or disables a linter.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces, `U` a surjective étale chart of `X` and `R = U
+×_X U`. Let `a : U ⟶ Y` and `b : R ⟶ Y` be the composites with `f`. For a sheaf of sets `G` on the
+small étale site of `X`, the canonical arrows `f_*G ⟶ a_*(G|_U) ⇉ b_*(G|_R)` form a limiting fork.
 
 ## References
 
@@ -92,19 +42,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
 
-/-! ### The arrows of the fork of sheaves are the canonical arrows -/
+/-! ### Comparison of the arrows -/
 
-/-- **The first arrow of the fork of sheaves of Stacks 03M8 is the canonical first arrow.**  The
-arrow `AlgebraicGeometry.Space.sheafChartDirectImageUnit` of
-`AlgebraicGeometry.Space.isLimitForkSheafDirectImage` is
-`AlgebraicGeometry.Space.chartDirectImageUnitArrow`, the direct image along `f` of the unit of
-`AlgebraicGeometry.Space.smallEtaleSetRestrictionAdjunction` at the structure morphism of the
-chart followed by the composition comparison of Stacks 03G2, part (3).
-
-Sheaves are a full subcategory of presheaves, so it suffices to compare the morphisms of
-presheaves; there the fork's arrow is restriction along the counit of the product comonad read
-across the sections identification, which is
-`AlgebraicGeometry.Space.chartDirectImageUnitArrow_sectionsIso`. -/
+/-- The two descriptions of the arrow `f_*G ⟶ a_*(G|_U)` agree: restriction to the chart, and the
+direct image of the unit. -/
 theorem sheafChartDirectImageUnit_eq_chartDirectImageUnitArrow (U : SmallEtale B S hS X.1) :
     sheafChartDirectImageUnit B S hS f G U =
       chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 G :=
@@ -118,17 +59,8 @@ theorem sheafChartDirectImageUnit_eq_chartDirectImageUnitArrow (U : SmallEtale B
 
 variable {U R : SmallEtale B S hS X.1}
 
-/-- **A parallel arrow of the fork of sheaves of Stacks 03M8 is a canonical parallel arrow.**
-The arrow `AlgebraicGeometry.Space.sheafChartDirectImageParallel` at a morphism `t` of étale
-scheme charts of `X` is `AlgebraicGeometry.Space.chartDirectImageParallelArrow` at the
-factorization of the structure morphism of `R` through that of `U` given by `t`.
-
-With `R = U ×_X U` and `t, s : R ⟶ U` its two projections this says that the source's `t^*` and
-`s^*` are the two parallel arrows of the fork.  Sheaves are a full subcategory of presheaves,
-and on presheaves this is
-`AlgebraicGeometry.Space.directImageEtaleRestrictionParallel_eq_chartDirectImageParallelArrow`;
-the étaleness the canonical arrow needs of the morphism `R ⟶ U` of algebraic spaces represented
-by `t` is `AlgebraicGeometry.Space.isEtale_chartMap`. -/
+/-- The two descriptions of the arrow `a_*(G|_U) ⟶ b_*(G|_R)` of a morphism of charts `R ⟶ U` agree.
+-/
 theorem sheafChartDirectImageParallel_eq_chartDirectImageParallelArrow (t : R ⟶ U) :
     sheafChartDirectImageParallel B S hS f G t =
       chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
@@ -147,14 +79,8 @@ theorem sheafChartDirectImageParallel_eq_chartDirectImageParallelArrow (t : R �
 
 /-! ### The canonical fork -/
 
-/-- **The fork condition on the canonical arrows of Stacks 03M8.**  For two morphisms `t, s` of
-étale scheme charts of `X` with the same source and target, the canonical first arrow followed
-by the canonical parallel arrow of `t` and followed by that of `s` agree.
-
-No identification is involved: both composites are the canonical first arrow attached to the
-structure morphism of `R`, by
-`AlgebraicGeometry.Space.chartDirectImageUnitArrow_comp_parallelArrow`, which is the statement
-that the composite does not depend on the factorization. -/
+/-- The composites of `f_*G ⟶ a_*(G|_U)` with the arrows of two morphisms of charts `R ⇉ U` agree.
+-/
 theorem fork_condition_chartDirectImageCanonical (t s : R ⟶ U) :
     chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 G ≫
         chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
@@ -170,31 +96,13 @@ theorem fork_condition_chartDirectImageCanonical (t s : R ⟶ U) :
     (Over.w ((comparisonFunctor B S hS X).map t).hom)
     (Over.w ((comparisonFunctor B S hS X).map s).hom) G
 
-/-- **Stacks 03M8 with its canonical arrows, as a fork of sheaves on the small étale site of the
-target.**  Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S`, let `U` be a surjective
-étale scheme chart of `X`, let `R = U ×_X U` with its two projections `t, s : R ⟶ U`, and let
-`G` be a sheaf of sets on the small étale site of `X` at the universe of the structure rings.
-Put `a = τ ≫ f` and `b = ρ ≫ f` for the structure morphisms `τ` of `U` and `ρ` of `R`.  Then
-
-`f_*G → a_*(G|_U) ⇉ b_*(G|_R)`
-
-is a limiting fork in the category of sheaves on the small étale site of `Y`, where the first
-arrow is `AlgebraicGeometry.Space.chartDirectImageUnitArrow` and the two parallel arrows are
-`AlgebraicGeometry.Space.chartDirectImageParallelArrow` at the two factorizations of `ρ` through
-`τ` given by `t` and by `s` — that is, with the canonical arrows of the source's sequence, the
-unit of `AlgebraicGeometry.Space.smallEtaleSetRestrictionAdjunction` pushed forward and
-conjugated by the composition comparisons of Stacks 03G2, part (3), and no geometric spelling
-left anywhere in the statement.
-
-`AlgebraicGeometry.Space.isLimitForkSheafDirectImage` is the same fork with the geometric
-arrows; this transports it along
-`AlgebraicGeometry.Space.sheafChartDirectImageUnit_eq_chartDirectImageUnitArrow` and
-`AlgebraicGeometry.Space.sheafChartDirectImageParallel_eq_chartDirectImageParallelArrow`. -/
+/-- Let `U` be a surjective étale chart of `X` and `R = U ×_X U`. For a sheaf of sets `G` on the
+small étale site of `X`, the fork `f_*G ⟶ a_*(G|_U) ⇉ b_*(G|_R)` is a limit. -/
 noncomputable def isLimitForkSheafChartDirectImageCanonical
     (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
     IsLimit (Fork.ofι
       (chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 G)
       (fork_condition_chartDirectImageCanonical B S hS f G t s)) :=

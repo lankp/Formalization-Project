@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EquivariantQuasicoherentPullback/NamedFlattening.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -59,16 +60,15 @@ If the flattening of `β` is the reindexing of `α` along `m` read between the t
 the flattening of the reindexing of `β` along `w` is the reindexing of `α` along the image of `w`
 under `m`, again read between two transports. -/
 theorem modulePullbackFlatten_reindex_of_flatten
-    (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS)
     (hβ : modulePullbackFlatten g β =
       pullbackTransport F ha ≫ modulePullbackReindex m α ≫ pullbackTransport F hb)
     (w : W ⟶ V') (n : W ⟶ V) (hn : w ≫ m = n)
     (E₁ : w ≫ a' ≫ g = n ≫ a) (E₂ : n ≫ b = w ≫ b' ≫ g) :
     modulePullbackFlatten g (modulePullbackReindex w β) =
       pullbackTransport F E₁ ≫ modulePullbackReindex n α ≫ pullbackTransport F E₂ :=
-  (hassoc.modulePullbackFlatten_reindex w g β).trans
+  (modulePullbackFlatten_reindex 𝒞 S hS w g β).trans
     ((congrArg (modulePullbackReindex w) hβ).trans
-      (modulePullbackReindex_transport_sandwich hassoc m ha hb F α w n hn E₁ E₂))
+      (modulePullbackReindex_transport_sandwich m ha hb F α w n hn E₁ E₂))
 
 end CocycleTransfer
 
@@ -203,7 +203,7 @@ theorem modulePullbackFlatten'_pullbackTransport (g : U' ⟶ U) {a b : V' ⟶ U'
 
 /-- The flattening of a reindexed transition morphism, as a named threefold composite. -/
 theorem modulePullbackFlatten_reindex_comp₃
-    (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS) (g : U' ⟶ U) {a b : V ⟶ U}
+    (g : U' ⟶ U) {a b : V ⟶ U}
     {a' b' : V' ⟶ U'} (m : V' ⟶ V) {ha : a' ≫ g = m ≫ a} {hb : m ≫ b = b' ≫ g}
     (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
@@ -216,14 +216,14 @@ theorem modulePullbackFlatten_reindex_comp₃
       comp₃ (pullbackTransport F (comp_comp_eq_of_matched g m ha hn))
         (modulePullbackReindex n α)
         (pullbackTransport F (comp_comp_eq_of_matched g m hb.symm hn).symm) :=
-  (modulePullbackFlatten_reindex_of_flatten g m F α β hassoc hβ w n hn
+  (modulePullbackFlatten_reindex_of_flatten g m F α β hβ w n hn
         (comp_comp_eq_of_matched g m ha hn)
         (comp_comp_eq_of_matched g m hb.symm hn).symm).trans (comp₃_eq _ _ _).symm
 
 /-- The flattening of a reindexed transition morphism, as a named threefold composite between
 canonical identifications whose composites are bracketed to the left. -/
 theorem modulePullbackFlatten_reindex_comp₃'
-    (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS) (g : U' ⟶ U) {a b : V ⟶ U}
+    (g : U' ⟶ U) {a b : V ⟶ U}
     {a' b' : V' ⟶ U'} (m : V' ⟶ V) {ha : a' ≫ g = m ≫ a} {hb : m ≫ b = b' ≫ g}
     (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
@@ -236,12 +236,12 @@ theorem modulePullbackFlatten_reindex_comp₃'
     modulePullbackFlatten g (modulePullbackReindex w β) =
       comp₃ (pullbackTransport F hc) (modulePullbackReindex n α)
         (pullbackTransport F hd.symm) :=
-  (modulePullbackFlatten_reindex_comp₃ hassoc g m F α β hβ w n hn).trans rfl
+  (modulePullbackFlatten_reindex_comp₃ g m F α β hβ w n hn).trans rfl
 
 /-- The flattening of a reindexed transition morphism, between canonical identifications whose
 composites are bracketed to the left. -/
 theorem modulePullbackFlatten_reindex_of_flatten'
-    (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS) (g : U' ⟶ U) {a b : V ⟶ U}
+    (g : U' ⟶ U) {a b : V ⟶ U}
     {a' b' : V' ⟶ U'} (m : V' ⟶ V) {ha : a' ≫ g = m ≫ a} {hb : m ≫ b = b' ≫ g}
     (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
@@ -253,14 +253,14 @@ theorem modulePullbackFlatten_reindex_of_flatten'
     (hc : (w ≫ a') ≫ g = n ≫ a) (hd : (w ≫ b') ≫ g = n ≫ b) :
     modulePullbackFlatten g (modulePullbackReindex w β) =
       pullbackTransport F hc ≫ modulePullbackReindex n α ≫ pullbackTransport F hd.symm :=
-  (modulePullbackFlatten_reindex_comp₃' hassoc g m F α β hβ w n hn hc hd).trans
+  (modulePullbackFlatten_reindex_comp₃' g m F α β hβ w n hn hc hd).trans
     (comp₃_eq _ _ _)
 
 /-- **The named flattening of a reindexed transition morphism is the reindexing of the given
 transition morphism along the pushed test morphism**, with no transports left over.  This is the
 identity that makes the cocycle law go through. -/
 theorem modulePullbackFlatten'_reindex_of_flatten
-    (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS) (g : U' ⟶ U) {a b : V ⟶ U}
+    (g : U' ⟶ U) {a b : V ⟶ U}
     {a' b' : V' ⟶ U'} (m : V' ⟶ V) {ha : a' ≫ g = m ≫ a} {hb : m ≫ b = b' ≫ g}
     (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
@@ -274,7 +274,7 @@ theorem modulePullbackFlatten'_reindex_of_flatten
       modulePullbackReindex n α :=
   (modulePullbackFlatten'_eq_comp g hc hd _).trans
     ((comp₃_congr rfl
-          (modulePullbackFlatten_reindex_of_flatten' hassoc g m F α β hβ w n hn hc hd)
+          (modulePullbackFlatten_reindex_of_flatten' g m F α β hβ w n hn hc hd)
           rfl).trans
       ((comp_transport_merge _ _ _ _ _ _ _ (pullbackTransport_comp_self F hc.symm hc)
             (pullbackTransport_comp_self F hd.symm hd)).trans
@@ -295,7 +295,7 @@ it at any triple of test morphisms pushed to that one by `m`.  Both sides of the
 are flattened factor by factor, where they become the corresponding sides of the law for `α`
 with no transports left over, and the named flattening is injective. -/
 theorem modulePullbackReindex_cocycle_of_flatten
-    (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS) (g : U' ⟶ U) {a b : V ⟶ U}
+    (g : U' ⟶ U) {a b : V ⟶ U}
     {a' b' : V' ⟶ U'} (m : V' ⟶ V) {ha : a' ≫ g = m ≫ a} {hb : m ≫ b = b' ≫ g}
     (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
@@ -327,7 +327,7 @@ theorem modulePullbackReindex_cocycle_of_flatten
   modulePullbackFlatten'_injective g K₀ K₅ <|
     calc modulePullbackFlatten' g K₀ K₅ (modulePullbackReindex R β)
         = modulePullbackReindex R' α :=
-          modulePullbackFlatten'_reindex_of_flatten hassoc g m F α β hβ R R' hR K₀ K₅
+          modulePullbackFlatten'_reindex_of_flatten g m F α β hβ R R' hR K₀ K₅
       _ = pullbackTransport F ht' ≫ modulePullbackReindex P' α ≫
             pullbackTransport F hm' ≫ modulePullbackReindex Q' α ≫
             pullbackTransport F hs'.symm := hcoc.trans (comp_assoc₅ _ _ _ _ _)
@@ -340,10 +340,10 @@ theorem modulePullbackReindex_cocycle_of_flatten
             modulePullbackFlatten' g K₄ K₅
               (pullbackTransport ((modulePullback 𝒞 S hS g).obj F) hs.symm) :=
           comp₅_congr (modulePullbackFlatten'_pullbackTransport g K₀ K₁ ht F ht').symm
-            (modulePullbackFlatten'_reindex_of_flatten hassoc g m F α β hβ P P' hP K₁
+            (modulePullbackFlatten'_reindex_of_flatten g m F α β hβ P P' hP K₁
               K₂).symm
             (modulePullbackFlatten'_pullbackTransport g K₂ K₃ hm F hm').symm
-            (modulePullbackFlatten'_reindex_of_flatten hassoc g m F α β hβ Q Q' hQ K₃
+            (modulePullbackFlatten'_reindex_of_flatten g m F α β hβ Q Q' hQ K₃
               K₄).symm
             (modulePullbackFlatten'_pullbackTransport g K₄ K₅ hs.symm F hs'.symm).symm
       _ = modulePullbackFlatten' g K₀ K₅

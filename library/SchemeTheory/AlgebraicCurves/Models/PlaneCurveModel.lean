@@ -2,54 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Curves/Models/PlaneCurveModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; without the declarations that this
+library does not need; docstrings and proofs.
 -/
 module
 
-public import Mathlib.RingTheory.Polynomial.UniqueFactorization
 public import Preliminaries.CommutativeAlgebra.Etale.FilteredColimit.Basic
 public import SchemeTheory.AlgebraicCurves.ProjectiveChart.HypersurfaceFinitePresentation
 public import SchemeTheory.CohomologyOfSchemes.ProjCoherentCohomologyFinite.ProjToSpec
-public import SchemeTheory.Divisors.ProjIdealSheaf.Basic
 public import SchemeTheory.Divisors.ProjSaturation.VPlus
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 
 /-!
-# Plane curves over a ring, cut out by one homogeneous equation
+# Plane curves over a ring
 
-Let `R` be a commutative ring and let `F ∈ R[T₀, T₁, T₂]` be homogeneous. The closed subscheme
-
-`V(F) = Proj (R[T₀, T₁, T₂]/(F)) ⊆ ℙ²_R`
-
-is the scheme the examples of models of genus zero curves are written in: `T₁T₂ - πT₀²` for
-[Stacks, Tag 0CA0] and `T₁² + T₂² - πT₀²` for [Stacks, Tag 0CDL]. This file builds it once, for an
-arbitrary homogeneous `F`, with its closed immersion into `ℙ²_R` and its structure morphism to
-`Spec R`, and reads off its homogeneous ideal and its standard affine charts.
+Let $R$ be a commutative ring and $F \in R[T_0, T_1, T_2]$ homogeneous.  The plane curve $V(F) =
+\operatorname{Proj} R[T_0, T_1, T_2]/(F)$ is a closed subscheme of $\mathbb{P}^2_R$, proper over
+$\operatorname{Spec} R$ and covered by the three affine charts $V(F) \cap D_+(T_j)$.
 
 ## Main definitions
 
-* `DCAG.Models.PlaneCurveModel.scheme`: the scheme `Proj (R[T₀, T₁, T₂]/(F))`.
-* `DCAG.Models.PlaneCurveModel.embedding`: its closed immersion into `ℙ²_R`.
-* `DCAG.Models.PlaneCurveModel.toSpec`: its structure morphism to `Spec R`.
-* `DCAG.Models.PlaneCurveModel.chart`: the chart `V(F) ∩ D₊(Tⱼ)`.
+* `DCAG.Models.PlaneCurveModel.scheme`: the plane curve $V(F)$.
+* `DCAG.Models.PlaneCurveModel.embedding`: its closed immersion into $\mathbb{P}^2_R$.
+* `DCAG.Models.PlaneCurveModel.toSpec`: its structure morphism to $\operatorname{Spec} R$.
+* `DCAG.Models.PlaneCurveModel.chart`: the chart $V(F) \cap D_+(T_j)$.
 
 ## Main results
 
-* `DCAG.Models.PlaneCurveModel.iSup_chart_eq_top`: the three charts cover `V(F)`.
-* The structure morphism is proper and locally of finite presentation.
-
-## Implementation notes
-
-The grading of the quotient is `DCAG.HomogeneousIdeal.quotientGrading`, the grading for which
-the saturation formula of [Stacks, Tag 0BXK] is available
-(`AlgebraicGeometry.ProjectiveSpectrum.Proj.idealOfClosedSubscheme_projMap_quotientMk_eq`). The
-ideal `(F)` is saturated as soon as one coordinate `Tⱼ` does not divide `F`: if
-`Tⱼᴺ · x ∈ (F)` then `F` divides `x`, since `Tⱼ` is prime and `R[T₀, T₁, T₂]` is a unique
-factorization domain. The homogeneous ideal being `(F)`, the chart presentations of
-`DCAG.ProjectiveChart.chartQuotientEquiv` apply.
+* `DCAG.Models.PlaneCurveModel.isProper_toSpec`: $V(F)$ is proper over $\operatorname{Spec} R$.
+* `DCAG.Models.PlaneCurveModel.iSup_chart_eq_top`: the three charts cover $V(F)$.
 
 ## References
 
-* [Stacks Project, Tag 0BXK](https://stacks.math.columbia.edu/tag/0BXK)
 * [Stacks Project, Tag 0CA0](https://stacks.math.columbia.edu/tag/0CA0)
 * [Stacks Project, Tag 0CDL](https://stacks.math.columbia.edu/tag/0CDL)
 -/
@@ -57,7 +41,6 @@ factorization domain. The homogeneous ideal being `(F)`, the chart presentations
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry MvPolynomial
-open AlgebraicGeometry.ProjectiveSpectrum.Proj (idealOfClosedSubscheme)
 
 universe u
 
@@ -82,7 +65,7 @@ theorem toIdeal_equationIdeal : (equationIdeal F hF).toIdeal = Ideal.span {F} :=
 abbrev grading : ℕ → AddSubgroup (MvPolynomial (Fin 3) R ⧸ (equationIdeal F hF).toIdeal) :=
   DCAG.HomogeneousIdeal.quotientGrading (equationIdeal F hF)
 
-/-- **The plane curve `V(F) = Proj (R[T₀, T₁, T₂]/(F))`.** -/
+/-- The plane curve `V(F) = Proj (R[T₀, T₁, T₂]/(F))`. -/
 abbrev scheme : Scheme.{u} := Proj (grading F hF)
 
 /-- The closed immersion `V(F) ⟶ ℙ²_R` induced by the quotient map. -/
@@ -106,23 +89,18 @@ instance isProper_toSpec : IsProper (toSpec F hF) := by
   unfold toSpec
   infer_instance
 
-variable [IsDomain R] [UniqueFactorizationMonoid R] [IsNoetherianRing R]
-
 /-- The chart `V(F) ∩ D₊(Tₖ)` of the plane curve. -/
 abbrev chart (k : Fin 3) : (scheme F hF).Opens :=
   DCAG.ProjectiveChart.subschemeChart (embedding F hF) k
 
-omit [IsDomain R] [UniqueFactorizationMonoid R] [IsNoetherianRing R] in
 /-- The chart `V(F) ∩ D₊(Tₖ)` is an affine open of `V(F)`. -/
 theorem isAffineOpen_chart (k : Fin 3) : IsAffineOpen (chart F hF k) :=
   DCAG.ProjectiveChart.isAffineOpen_subschemeChart (embedding F hF) k
 
-omit [IsDomain R] [UniqueFactorizationMonoid R] [IsNoetherianRing R] in
 /-- The three charts `V(F) ∩ D₊(Tₖ)` cover `V(F)`. -/
 theorem iSup_chart_eq_top : ⨆ k : Fin 3, chart F hF k = ⊤ :=
   DCAG.ProjectiveChart.iSup_subschemeChart_eq_top (embedding F hF)
 
-omit [IsDomain R] [UniqueFactorizationMonoid R] [IsNoetherianRing R] in
 include hF in
 /-- The equation `F` is homogeneous of degree `d • 1`. -/
 theorem mem_homogeneousSubmodule_smul_one :

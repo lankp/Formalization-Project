@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ExactEquivalence
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
 
@@ -126,33 +127,6 @@ attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
   CategoryTheory.Limits.comp_preservesFiniteColimits
 
-/-- **An adjunction of exact functors induces an adjunction of the derived functors.**  If `F` and
-`G` are exact functors of abelian categories with chosen derived categories and `F ⊣ G`, then the
-functors they induce on derived categories are adjoint.
-
-`CategoryTheory.Adjunction.mapHomologicalComplex` gives the adjunction on cochain complexes, and
-`CategoryTheory.Adjunction.localization` descends it to the localizations at the
-quasi-isomorphisms, the two squares being commutative by
-`CategoryTheory.Functor.mapDerivedCategoryFactors`. -/
-def mapDerivedCategoryAdjunction
-    {C D : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
-    [Category* D] [Abelian D] [HasDerivedCategory D]
-    {F : C ⥤ D} {G : D ⥤ C} [F.Additive] [G.Additive]
-    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    [PreservesFiniteLimits G] [PreservesFiniteColimits G]
-    (adj : F ⊣ G) : F.mapDerivedCategory ⊣ G.mapDerivedCategory := by
-  letI : CatCommSq (F.mapHomologicalComplex (ComplexShape.up ℤ))
-      DerivedCategory.Q DerivedCategory.Q F.mapDerivedCategory :=
-    ⟨F.mapDerivedCategoryFactors.symm⟩
-  letI : CatCommSq (G.mapHomologicalComplex (ComplexShape.up ℤ))
-      DerivedCategory.Q DerivedCategory.Q G.mapDerivedCategory :=
-    ⟨G.mapDerivedCategoryFactors.symm⟩
-  exact (adj.mapHomologicalComplex (ComplexShape.up ℤ)).localization
-    DerivedCategory.Q (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
-    DerivedCategory.Q (HomologicalComplex.quasiIso D (ComplexShape.up ℤ)) _ _
-
-/-! ### An exact equivalence induces an equivalence of derived categories -/
-
 section DerivedEquivalence
 
 variable {C₁ : Type*} [Category C₁] [Abelian C₁] [HasDerivedCategory.{w₁} C₁]
@@ -181,31 +155,6 @@ theorem mapDerivedCategoryIdIso_hom_app_Q (P : CochainComplex C₁ ℤ) :
   simp [mapDerivedCategoryIdIso]
   all_goals rfl
 
-/-- **An exact equivalence of abelian categories induces an equivalence of derived
-categories.**  The equivalence is presented by two functors and two isomorphisms, rather than by
-a `CategoryTheory.Equivalence`, so that the exactness hypotheses are stated at the two functors
-themselves. -/
-abbrev mapDerivedCategoryEquivalence
-    [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    [G.Additive] [PreservesFiniteLimits G] [PreservesFiniteColimits G]
-    (η : 𝟭 C₁ ≅ F ⋙ G) (ν : G ⋙ F ≅ 𝟭 C₂) :
-    DerivedCategory C₁ ≌ DerivedCategory C₂ :=
-  CategoryTheory.Equivalence.mk F.mapDerivedCategory G.mapDerivedCategory
-    (mapDerivedCategoryIdIso.symm ≪≫
-      DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _ η ≪≫
-      DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso F G)
-    ((DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso G F).symm ≪≫
-      DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _ ν ≪≫
-      mapDerivedCategoryIdIso)
-
-/-- The derived functor of the forward direction of an exact equivalence is an equivalence. -/
-theorem isEquivalence_mapDerivedCategory
-    [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    [G.Additive] [PreservesFiniteLimits G] [PreservesFiniteColimits G]
-    (η : 𝟭 C₁ ≅ F ⋙ G) (ν : G ⋙ F ≅ 𝟭 C₂) :
-    F.mapDerivedCategory.IsEquivalence :=
-  (mapDerivedCategoryEquivalence F G η ν).isEquivalence_functor
-
 omit [HasDerivedCategory C₁] [HasDerivedCategory C₂] in
 /-- The functor induced on cochain complexes by the forward direction of an exact equivalence is
 an equivalence. -/
@@ -223,18 +172,7 @@ theorem isEquivalence_mapHomologicalComplex [F.Additive] [G.Additive]
 
 end DerivedEquivalence
 
-/-! ### Restriction of scalars along the inverse of a ring isomorphism -/
-
 variable {R R₂ R' : Type u} [CommRing R] [CommRing R₂] [CommRing R']
-
-/-- **Restriction of scalars along a ring isomorphism is left adjoint to restriction of scalars
-along its inverse.**  The two functors are the two directions of the equivalence
-`ModuleCat.restrictScalarsEquivalenceOfRingEquiv`, which is an adjoint equivalence. -/
-def adjRestrictScalarsOfInv (ε : R →+* R₂) (ε' : R₂ →+* R)
-    (h₁ : ∀ x, ε' (ε x) = x) (h₂ : ∀ y, ε (ε' y) = y) :
-    ModuleCat.restrictScalars.{u, u, u} ε' ⊣ ModuleCat.restrictScalars.{u, u, u} ε :=
-  (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{u, u, u}
-    ({ ε with invFun := ε', left_inv := h₁, right_inv := h₂ } : R ≃+* R₂)).symm.toAdjunction
 
 variable (ε : R →+* R₂) (ε' : R₂ →+* R) (h₁ : ∀ x, ε' (ε x) = x) (h₂ : ∀ y, ε (ε' y) = y)
 
@@ -436,16 +374,6 @@ theorem derivedExtensionScalarsRestrictIso_hom_app_Q_comp_comparison (ψ : R₂ 
             (extendScalarsRestrictIso ε ε' h₁ h₂ ψ).hom (ComplexShape.up ℤ)).app P) :=
   (derivedExtensionScalarsRestrictIso_hom_app_Q ε ε' h₁ h₂ ψ P).trans
     (restrictCompComparison_app ε ε' h₁ h₂ ψ P)
-
-/-! ### The identity case
-
-`derivedExtensionScalarsRestrictIso` is consumed at the germ comparison of two *equal* points of a
-scheme, which is a ring homomorphism equal to the identity.  At such a `σ` restriction of scalars
-is the identity functor, and the comparison has to collapse to the transport of
-`ψ ∘ σ` against `ψ`.  The collapse is assembled here, in the module that owns the comparison,
-from the degreewise statement upwards; the derived statement itself is
-`DCAG.DerivedRingIso.restrictIsoApp_of_eq_id`, in the module that owns the rigid wrappers a
-chase needs. -/
 
 section Identity
 

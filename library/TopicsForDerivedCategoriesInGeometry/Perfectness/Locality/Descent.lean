@@ -5,12 +5,16 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.FlatSurjectiveMonomorphism
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.FpqcCovering
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PullPush
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.Flat
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Bounded
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullback
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.FpqcDescent
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 
 /-!
 # GL26 Lemma 3.7: pullback and faithfully flat descent of pseudo-coherence
@@ -120,7 +124,7 @@ theorem isPseudoCoherent_of_isPseudoCoherent_pull_of_isNoetherianSpace
     (hE : Dqc X E) (h : AlgebraicSpace.IsPseudoCoherent Y ((pull f).obj E)) :
       AlgebraicSpace.IsPseudoCoherent X E :=
   isPseudoCoherent_of_pull_of_flat_surjective f hf hs
-    ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal X.2
+    ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2
       hX.2.1 hY.1
       f.hom) E hE h
 

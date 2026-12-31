@@ -2,23 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Representable/CoproductYonedaDesc.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Sites.LocallySurjective
 
-/-! # Coverings become surjective after sheafification
+/-!
+# The morphism of presheaves of a covering
+
+A family of morphisms `U i ⟶ X` gives a morphism `∐ h_{U i} ⟶ h_X` of presheaves of sets. It is
+locally surjective when the family is a covering.
+
+## Main definitions
+
+* `coprodYonedaDesc`: the morphism.
 
 ## Main results
 
-* `coprodYonedaDesc`: the canonical morphism `∐_i h_{U_i} ⟶ h_U` of presheaves induced by a
-  family of morphisms `U_i ⟶ U`.
-* `isLocallySurjective_coprodYonedaDesc`: if `{U_i ⟶ U}` is a covering of the site, then this
-  morphism is locally
-  surjective, i.e. becomes an epimorphism after sheafification (Stacks 00WT).
+* `isLocallySurjective_coprodYonedaDesc`: Stacks 00WT.
 
-Tags covered: 00WT.
+## References
+
+* [Stacks Project, Tag 00WT](https://stacks.math.columbia.edu/tag/00WT)
 -/
 
 @[expose] public section
@@ -27,17 +33,16 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe v u
 
-/-- The canonical morphism `∐_{i ∈ I} h_{U i} ⟶ h_X` of presheaves of sets induced by a family
-of morphisms `f_i : U i ⟶ X`, where `h_(-) := yoneda.obj`. -/
+/-- The morphism `∐ h_{U i} ⟶ h_X` of presheaves of sets of a family of morphisms `f i : U i ⟶ X`.
+-/
 noncomputable def coprodYonedaDesc
     {C : Type u} [Category.{v} C]
     {I : Type v} (U : I → C) (X : C) (f : ∀ i, U i ⟶ X) :
-    (∐ fun i => yoneda.obj (U i)) ⟶ yoneda.obj X :=
-  Sigma.desc fun i => yoneda.map (f i)
+    (∐ fun i ↦ yoneda.obj (U i)) ⟶ yoneda.obj X :=
+  Sigma.desc fun i ↦ yoneda.map (f i)
 
-/-- **Stacks 00WT.** Let `(C, J)` be a site. If `{f_i : U_i ⟶ U}_{i ∈ I}` is a covering of `U`,
-then the canonical map `∐_i h_{U_i} ⟶ h_U` of presheaves of sets is locally surjective for
-`J`; equivalently, it becomes an epimorphism after sheafification. -/
+/-- For a covering `f i : U i ⟶ X` the morphism `∐ h_{U i} ⟶ h_X` of presheaves of sets is locally
+surjective. -/
 @[stacks 00WT]
 theorem isLocallySurjective_coprodYonedaDesc
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
@@ -48,6 +53,6 @@ theorem isLocallySurjective_coprodYonedaDesc
   intro V s
   refine J.superset_covering ?_ (J.pullback_stable s hf)
   rintro W g ⟨Y, h, k, ⟨i⟩, hcomp⟩
-  refine ⟨(Sigma.ι (fun i => yoneda.obj (U i)) i).app (op W) h, ?_⟩
+  refine ⟨(Sigma.ι (fun i ↦ yoneda.obj (U i)) i).app (op W) h, ?_⟩
   rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, coprodYonedaDesc, Sigma.ι_comp_desc]
   exact hcomp

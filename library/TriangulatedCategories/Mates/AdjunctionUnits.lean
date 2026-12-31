@@ -168,7 +168,7 @@ theorem mate_id_eq_iff (adj adj' : F ⊣ G) (γ : G ⟶ G) :
       G.rightUnitor.hom ≫ γ ≫ G.leftUnitor.inv ↔ γ = unitsComparison adj adj' := by
   have h : unitsComparison adj adj' = G.rightUnitor.inv ≫
       mate adj adj' (F.leftUnitor.hom ≫ F.rightUnitor.inv) ≫ G.leftUnitor.hom := by
-    ext; simp [mate]
+    ext; simp
   rw [h, eq_comm, ← Iso.eq_inv_comp, Iso.comp_inv_eq, Category.assoc]
 
 /-- Lemma C.1 (2), the unit formula: for `γ : G ≅ G`, `η' = (γF) ∘ η` iff `γ = β`.  This is

@@ -2,51 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Norm/Projective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.Constructions
+public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 public import Mathlib.LinearAlgebra.Charpoly.BaseChange
-public import Mathlib.RingTheory.LocalProperties.FinitePresentation
-public import Mathlib.RingTheory.Norm.Defs
 public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
-public import Preliminaries.MoreOnAlgebra.Projective.Determinant.Basic.Det
-public import Preliminaries.MoreOnAlgebra.Projective.Determinant.Basic.Invertible
 public import Preliminaries.MoreOnAlgebra.Projective.Determinant.Basic.Localization
-public import Preliminaries.MoreOnAlgebra.Projective.Determinant.Basic.RankStrata
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The norm of a finite projective algebra
 
-Let `R` be a commutative ring and `A` a commutative `R`-algebra which is finite and projective
-as an `R`-module. Multiplication by `a : A` is an `R`-linear endomorphism of `A`, and the
-scalar determinant `ProjectiveDeterminant.det` of that endomorphism is the *norm* of `a`.
-
-When `A` is finite free over `R` this is `Algebra.norm`.
+Let `A` be an `R`-algebra that is finite projective as a module.
 
 ## Main definitions
 
-* `Algebra.projectiveNorm`: the norm `A →* R` of a finite projective `R`-algebra.
+* `Algebra.projectiveNorm`: the norm `A →* R`, the determinant of the multiplication by an element.
 
 ## Main results
 
-* `Algebra.projectiveNorm_eq_norm_of_free`: it agrees with `Algebra.norm` on a finite free
-  algebra.
-* `Algebra.projectiveNorm_baseChange` and `Algebra.projectiveNorm_pushout`: compatibility with
-  base change, in the tensor-product form and in the form of an arbitrary pushout square of
-  commutative rings.
-* `Algebra.projectiveNorm_algebraMap_of_rankAtStalk`: the norm of a scalar is its `d`-th power,
-  when `A` has constant rank `d`.
-* `Algebra.projectiveNorm_eq_zero_of_field_hom`: the norm of an element vanishing at a point of
-  `Spec A` vanishes at its image in `Spec R`.
+* `Algebra.projectiveNorm_eq_norm_of_free`: it is `Algebra.norm` for a free algebra.
+* `Algebra.projectiveNorm_baseChange`, `Algebra.projectiveNorm_pushout`: it commutes with base
+  change.
+* `Algebra.projectiveNorm_algebraMap_of_rankAtStalk`: the norm of `r` is `r ^ d` if `A` has constant
+  rank `d`.
+* `Algebra.projectiveNorm_eq_zero_of_field_hom`: if `a` vanishes at a point of `Spec A`, then its
+  norm vanishes at the image.
 * `ProjectiveDeterminant.det_baseChange`, `ProjectiveDeterminant.det_conj`,
-  `ProjectiveDeterminant.det_smul_id_of_rankAtStalk`: the scalar determinant commutes with base
-  change, is invariant under conjugation, and is `r ^ d` on `r • id` in constant rank `d`.
-* `Module.rankAtStalk_eq_of_isFiniteLocallyFreeOfRank` and
-  `Module.finite_and_projective_of_isFiniteLocallyFree`: a locally free module of constant rank
-  `d` has `rankAtStalk` identically `d`, and a finite locally free module is finite
+  `ProjectiveDeterminant.det_smul_id_of_rankAtStalk`: the same properties of the determinant.
+* `Module.rankAtStalk_eq_of_isFiniteLocallyFreeOfRank`,
+  `Module.finite_and_projective_of_isFiniteLocallyFree`: finite locally free modules are finite
   projective.
 
 ## References
@@ -69,16 +56,16 @@ theorem det_id {R M : Type u} [CommRing R] [AddCommGroup M] [Module R M]
     ProjectiveDeterminant.det (LinearMap.id : M →ₗ[R] M) = 1 := by
   classical
   unfold ProjectiveDeterminant.det
-  have hid : ProjectiveDeterminant.map (fun _ => rfl) (LinearMap.id : M →ₗ[R] M) =
+  have hid : ProjectiveDeterminant.map (fun _ ↦ rfl) (LinearMap.id : M →ₗ[R] M) =
       (1 : R) • LinearMap.id := by
     ext x
     simp [ProjectiveDeterminant.map]
   exact ((Classical.choose_spec (ProjectiveDeterminant.existsUnique_scalar
-    (M := M) (ProjectiveDeterminant.map (fun _ => rfl) (LinearMap.id : M →ₗ[R] M)))).2
+    (M := M) (ProjectiveDeterminant.map (fun _ ↦ rfl) (LinearMap.id : M →ₗ[R] M)))).2
       1 hid).symm
 
-/-- If `M` is a direct summand of a finite free module `F` by `s ∘ i = id`,
-the scalar determinant of `f` is the ordinary determinant of `id + i ∘ (f - id) ∘ s`. -/
+/-- If `M` is a direct summand of a finite free module `F` by `s ∘ i = id`, the scalar determinant
+of `f` is the ordinary determinant of `id + i ∘ (f - id) ∘ s`. -/
 theorem det_stabilize {R M F : Type u}
     [CommRing R] [Nontrivial R]
     [AddCommGroup M] [Module R M] [Module.Finite R M] [Module.Projective R M]
@@ -144,8 +131,8 @@ theorem det_smul_id_of_rankAtStalk {R M : Type u}
     ProjectiveDeterminant.det (r • (LinearMap.id : M →ₗ[R] M)) = r ^ d := by
   classical
   apply Module.eq_of_localization_maximal
-    (Mₚ := fun (P : Ideal R) [P.IsMaximal] => Localization.AtPrime P)
-    (f := fun (P : Ideal R) [P.IsMaximal] => Algebra.linearMap R (Localization.AtPrime P))
+    (Mₚ := fun (P : Ideal R) [P.IsMaximal] ↦ Localization.AtPrime P)
+    (f := fun (P : Ideal R) [P.IsMaximal] ↦ Algebra.linearMap R (Localization.AtPrime P))
   intro P hP
   let A := Localization.AtPrime P
   let M_A := A ⊗[R] M
@@ -324,8 +311,8 @@ theorem projectiveNorm_pushout
   have hea : e' (1 ⊗ₜ[R] a) = k a :=
     congr($( (CommRingCat.isPushout_tensorProduct R S A).inr_isoIsPushout_hom
       S A h.flip) a)
-  rw [← hea, projectiveNorm_algEquiv, projectiveNorm_baseChange]
-  rfl
+  rw [← hea, projectiveNorm_algEquiv]
+  exact projectiveNorm_baseChange _ _
 
 /-- If `a : A` vanishes at a point of `Spec A`, its projective norm vanishes at the image point
 of `Spec R`. The point of `Spec A` is given by a ring map `k : A → L` to a field, the image
@@ -342,7 +329,7 @@ theorem projectiveNorm_eq_zero_of_field_hom
   let : IsScalarTower R K L := IsScalarTower.of_algebraMap_eq' rfl
   let k' : A →ₐ[R] L := { __ := k, commutes' r := congr($h r) }
   let μ : K ⊗[R] A →ₐ[K] L :=
-    Algebra.TensorProduct.lift (Algebra.ofId K L) k' (fun _ _ => Commute.all _ _)
+    Algebra.TensorProduct.lift (Algebra.ofId K L) k' (fun _ _ ↦ Commute.all _ _)
   have hμ : μ (1 ⊗ₜ[R] a) = 0 := by simp [μ, ha, k']
   change algebraMap R K (projectiveNorm R a) = 0
   rw [← projectiveNorm_baseChange (R := R) (A := K), projectiveNorm_eq_norm_of_free]
@@ -384,7 +371,7 @@ theorem rankAtStalk_eq_of_isFiniteLocallyFreeOfRank
       rintro ⟨r, ⟨i, rfl⟩⟩
       exact Module.Finite.of_basis (hbasis i).some)
   let : Module.Flat R M :=
-    flat_of_free_away f hspan fun i => Module.Free.of_basis (hbasis i).some
+    flat_of_free_away f hspan fun i ↦ Module.Free.of_basis (hbasis i).some
   intro p
   have hnot : ¬ Set.range f ⊆ (p.asIdeal : Set R) := by
     rw [← Ideal.span_le, hspan, top_le_iff]
@@ -397,7 +384,7 @@ theorem rankAtStalk_eq_of_isFiniteLocallyFreeOfRank
     exact (PrimeSpectrum.mem_basicOpen (f i) p).2 hap
   obtain ⟨q, hq⟩ := hpRange
   let : Nontrivial S :=
-    not_subsingleton_iff_nontrivial.mp fun _ => q.isPrime.ne_top (Subsingleton.elim _ _)
+    not_subsingleton_iff_nontrivial.mp fun _ ↦ q.isPrime.ne_top (Subsingleton.elim _ _)
   have hbase := Module.rankAtStalk_isBaseChange
     (LocalizedModule.isBaseChange (Submonoid.powers (f i)) M) q
   let b := (hbasis i).some
@@ -405,6 +392,23 @@ theorem rankAtStalk_eq_of_isFiniteLocallyFreeOfRank
     Module.Free.of_basis b
   rw [← hq, ← hbase]
   simpa using Module.finrank_eq_card_basis b
+
+private theorem projective_of_isFiniteLocallyFree {R M : Type u} [CommRing R]
+    [AddCommGroup M] [Module R M] [Module.Finite R M] [FinitePresentation R M] [Flat R M] :
+    Module.Projective R M := by
+  classical
+  apply Module.projective_of_localization_maximal
+  intro I hI
+  let : I.IsPrime := hI.isPrime
+  let : IsLocalRing (Localization.AtPrime I) := Localization.AtPrime.isLocalRing I
+  let : Module.Finite (Localization.AtPrime I) (LocalizedModule I.primeCompl M) :=
+    inferInstance
+  let : Module.Flat (Localization.AtPrime I) (LocalizedModule I.primeCompl M) :=
+    Module.Flat.of_isLocalizedModule (Localization.AtPrime I) I.primeCompl
+      (LocalizedModule.mkLinearMap I.primeCompl M)
+  let : Module.Free (Localization.AtPrime I) (LocalizedModule I.primeCompl M) :=
+    Module.free_of_flat_of_isLocalRing
+  infer_instance
 
 /-- A finite locally free module is finite and projective. -/
 theorem finite_and_projective_of_isFiniteLocallyFree
@@ -427,22 +431,8 @@ theorem finite_and_projective_of_isFiniteLocallyFree
       let : Module.Finite (Localization.Away (f i))
           (LocalizedModule.Away (f i) M) := (hlocal i).2
       exact Module.finitePresentation_of_projective _ _)
-  let : Module.Flat R M := flat_of_free_away f hspan fun i => (hlocal i).1
-  have hp : Module.Projective R M := by
-    apply Module.projective_of_localization_maximal
-    intro I hI
-    let : I.IsPrime := hI.isPrime
-    let : IsLocalRing (Localization.AtPrime I) := Localization.AtPrime.isLocalRing I
-    let : Module.Finite (Localization.AtPrime I) (LocalizedModule I.primeCompl M) :=
-      inferInstance
-    let : Module.Flat (Localization.AtPrime I) (LocalizedModule I.primeCompl M) :=
-      Module.Flat.of_isLocalizedModule (Localization.AtPrime I) I.primeCompl
-        (LocalizedModule.mkLinearMap I.primeCompl M)
-    let : Module.Free (Localization.AtPrime I) (LocalizedModule I.primeCompl M) :=
-      Module.free_of_flat_of_isLocalRing
-    infer_instance
+  let : Module.Flat R M := flat_of_free_away f hspan fun i ↦ (hlocal i).1
+  have hp : Module.Projective R M := projective_of_isFiniteLocallyFree
   exact ⟨inferInstance, hp⟩
 
 end Module
-
-end

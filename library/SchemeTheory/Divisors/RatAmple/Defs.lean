@@ -62,7 +62,7 @@ the condition because ampleness is defined for invertible modules. -/
 @[paper Lan26m "def:klt-models-divisors" "(ample)"]
 def IsRatAmple (D : AlgebraicCycle V ℚ) : Prop :=
   ∃ (r : ℕ) (E : AlgebraicCycle V ℤ) (_ : 0 < r) (_ : E.toRat = r • D) (_ : E.IsLocallyPrincipal)
-    (_ : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)),
+    (_ : DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)),
     Scheme.Modules.IsAmple V (divisorSheaf E)
 
 /-- **Definition 10.5** (`def:klt-models-divisors`), the degree of a `ℚ`-divisor `D` on a curve `C`
@@ -78,7 +78,7 @@ The degree is defined for every closed subscheme of dimension at most one of a f
 `D` only, not on `r` (`AlgebraicGeometry.relativeCurveDegree_eq_of_toRat_eq`). -/
 @[paper Lan26m "def:klt-models-divisors" "(degree)"]
 noncomputable def relativeCurveDegree (h : V ⟶ X) [IsProper h] (E : AlgebraicCycle V ℤ) (r : ℕ)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)] {w : X}
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)] {w : X}
     {C : Scheme.{u}} (i : C ⟶ h.fiber w) [IsClosedImmersion i] (hC : topologicalKrullDim C ≤ 1) :
     ℚ :=
   (invertibleCurveDegree (X.residueField w) (i ≫ h.fiberToSpecResidueField w) hC

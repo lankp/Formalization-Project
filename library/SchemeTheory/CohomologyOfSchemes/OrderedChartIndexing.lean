@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/OrderedChartIndexing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,61 +10,26 @@ public import Preliminaries.CommutativeAlgebra.Cech.OrderedIndexing
 public import SchemeTheory.CohomologyOfSchemes.MiddleDegrees
 
 /-!
-# The Čech cochains of a twist on projective space, indexed by increasing tuples
+# Čech cochains of a twisting sheaf and increasing tuples
 
-The degree-`p` Čech cochains of the standard cover of `ℙⁿ_R` for `𝒪(d)` in the monomial model
-are the Laurent coefficient families concentrated on the `(p + 1)`-element index sets, with the
-value at `S` lying in the chart `DCAG.ProjectiveSpace.Cohomology.twistChart R n d S`; this is
-the submodule `DCAG.ProjectiveSpace.Cohomology.laurentCechCochains R n d p`. Since a
-`(p + 1)`-element subset of `{0, …, n}` is the same thing as a strictly increasing tuple
-`Fin (p + 1) → Fin (n + 1)`, that submodule is also the dependent product
-$$ \prod_{i_0 < \cdots < i_p} \Gamma\bigl(D_+(T_{i_0} \cdots T_{i_p}), \mathcal{O}(d)\bigr), $$
-which is the shape in which the ordered Čech complex of a cover is usually written: no
-cardinality condition on the index and no ambient module of all index sets.
-
-This file sets up that reindexing and reads the Čech differential in it. In the subset indexing
-the differential is the signed sum over the elements of an index set, with the sign
-`Cech.cechSign`; in the tuple indexing it is the alternating sum
-`∑_j (-1)^j c_{i_0 … \widehat{i_j} … i_{p+1}}` over the omitted positions. The two agree, which
-is the content of `coe_ordChartEquiv_laurentCechDiffRestrict`.
+The sets with `p + 1` elements in `{0, …, n}` correspond to the strictly increasing tuples `i₀ < ⋯ <
+i_p`.
 
 ## Main definitions
 
-* `DCAG.ProjectiveSpace.Cohomology.OrdTuple`: the strictly increasing tuples
-  `Fin (p + 1) → Fin (n + 1)`, the index type of the degree-`p` ordered Čech cochains.
-* `DCAG.ProjectiveSpace.Cohomology.ordChartFamily`: the family of chart sections of a Čech
-  cochain, indexed by increasing tuples.
-* `DCAG.ProjectiveSpace.Cohomology.ordChartCochain`: the Čech cochain assembled from a family
-  of chart sections indexed by increasing tuples, in the other direction.
-* `DCAG.ProjectiveSpace.Cohomology.ordChartEquiv`: **the reindexing** — the degree-`p` Čech
-  cochains are the dependent product of the charts over the increasing tuples.
+* `DCAG.ProjectiveSpace.Cohomology.OrdTuple`: the strictly increasing tuples.
+* `DCAG.ProjectiveSpace.Cohomology.ordChartEquiv`: the isomorphism of the Čech cochains of degree
+  `p` with the families of sections indexed by the strictly increasing tuples.
 
 ## Main results
 
-* `DCAG.ProjectiveSpace.Cohomology.coe_ordChartEquiv_apply`: the reindexed cochain at a tuple
-  is the value of the cochain at the set of values of that tuple.
-* `DCAG.ProjectiveSpace.Cohomology.coe_ordChartEquiv_laurentCechDiffRestrict`: **the Čech
-  differential in the tuple indexing is the alternating sum over the omitted positions.**
-
-## Implementation notes
-
-The target of `DCAG.ProjectiveSpace.Cohomology.ordChartEquiv` is a *dependent* product — the
-chart depends on the tuple — so the two components of an equality of families are compared
-separately, the index by `Subtype.ext` and the section by
-`DCAG.ProjectiveSpace.Cohomology.coe_congr_ordTuple`. For the same reason every statement
-about a value of the reindexing is phrased after coercion into the ambient module
-`(Fin (n + 1) → ℤ) →₀ R` of all Laurent coefficient families, where the charts are invisible.
-
-The set of values of a tuple is spelled `Set.range i` in the charts, because that is how
-`DCAG.ProjectiveSpace.Cohomology.twistChart` takes its argument, and
-`Finset.image i Finset.univ` in the cochains, because that is how
-`DCAG.ProjectiveSpace.Cohomology.laurentCechCochains` takes its index;
-`DCAG.ProjectiveSpace.Cohomology.coe_image_univ_eq_range` passes between the two.
+* `DCAG.ProjectiveSpace.Cohomology.coe_ordChartEquiv_laurentCechDiffRestrict`: under this
+  isomorphism the Čech differential is the alternating sum over the omitted position.
 
 ## References
 
-* [Stacks Project, Tag 01XU](https://stacks.math.columbia.edu/tag/01XU)
-* [Stacks Project, Tag 01FJ](https://stacks.math.columbia.edu/tag/01FJ)
+* [Stacks Project, Tag 01FG](https://stacks.math.columbia.edu/tag/01FG)
+* [Stacks Project, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT)
 -/
 
 @[expose] public noncomputable section
@@ -75,9 +40,8 @@ namespace DCAG.ProjectiveSpace.Cohomology
 
 variable {R : Type u} [CommRing R] {n : ℕ} {d : ℤ} {p : ℕ}
 
-/-- The index type of the degree-`p` ordered Čech cochains of a cover by `n + 1` opens: the
-strictly increasing tuples `Fin (p + 1) → Fin (n + 1)`, one for each `(p + 1)`-element set of
-indices. -/
+/-- The strictly increasing tuples `Fin (p + 1) → Fin (n + 1)`; reducible, for its elements as maps.
+-/
 abbrev OrdTuple (n p : ℕ) : Type := {i : Fin (p + 1) → Fin (n + 1) // StrictMono i}
 
 /-- A strictly increasing tuple `Fin (p + 1) → Fin (n + 1)` takes `p + 1` distinct values. -/
@@ -102,33 +66,30 @@ theorem image_orderEmbOfFin_univ (S : Finset (Fin (n + 1))) (h : S.card = p + 1)
     Finset.image ⇑(S.orderEmbOfFin h) Finset.univ = S :=
   Finset.coe_injective (by rw [coe_image_univ_eq_range, Finset.range_orderEmbOfFin])
 
-/-- Two values of a family of chart sections indexed by increasing tuples have the same
-underlying Laurent coefficient family as soon as the tuples agree. This is the congruence lemma
-the dependence of the chart on the tuple makes necessary. -/
+/-- The values of a family indexed by tuples at equal tuples have equal coefficients. -/
 theorem coe_congr_ordTuple (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.1))
     {i j : OrdTuple n p} (h : i = j) :
     (f i : (Fin (n + 1) → ℤ) →₀ R) = (f j : (Fin (n + 1) → ℤ) →₀ R) := by
   subst h
   rfl
 
-/-- The family of chart sections of a degree-`p` Čech cochain, indexed by increasing tuples: the
-value at a tuple is the value of the cochain at the set of values of that tuple. -/
+/-- The family indexed by the strictly increasing tuples of a Čech cochain: the value at a tuple is
+that of the cochain at the set of its entries. -/
 def ordChartFamily (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ)
     (c : laurentCechCochains R n d p) (i : OrdTuple n p) : twistChart R n d (Set.range i.1) :=
   ⟨(c : LaurentCochain R n) (Finset.image i.1 Finset.univ), by
     rw [← coe_image_univ_eq_range i.1]
     exact (mem_laurentCechCochains.1 c.2).1 _⟩
 
-/-- The underlying Laurent coefficient family of a value of `ordChartFamily`. -/
+/-- The coefficients of a value of `ordChartFamily`. -/
 @[simp]
 theorem coe_ordChartFamily (c : laurentCechCochains R n d p) (i : OrdTuple n p) :
     (ordChartFamily R n d p c i : (Fin (n + 1) → ℤ) →₀ R)
       = (c : LaurentCochain R n) (Finset.image i.1 Finset.univ) :=
   rfl
 
-/-- The Čech cochain assembled from a family of chart sections indexed by increasing tuples: on
-a `(p + 1)`-element index set its value is the value of the family at the increasing enumeration
-of that set, and on an index set of any other size it is zero. -/
+/-- The Čech cochain of a family indexed by the strictly increasing tuples: its value at a set with
+`p + 1` elements is that of the family at the increasing enumeration, and zero at the other sets. -/
 def ordChartCochain (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ)
     (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.1)) : LaurentCochain R n :=
   fun S =>
@@ -136,14 +97,14 @@ def ordChartCochain (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ)
       ↑(f ⟨⇑(S.orderEmbOfFin h), (S.orderEmbOfFin h).strictMono⟩)
     else 0
 
-/-- The value of `ordChartCochain` on an index set of the right size. -/
+/-- The value of `ordChartCochain` at a set with `p + 1` elements. -/
 @[simp]
 theorem ordChartCochain_apply (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.1))
     {S : Finset (Fin (n + 1))} (h : S.card = p + 1) :
     ordChartCochain R n d p f S = ↑(f ⟨⇑(S.orderEmbOfFin h), (S.orderEmbOfFin h).strictMono⟩) :=
   dite_eq_left h
 
-/-- `ordChartCochain` vanishes on index sets of the wrong size. -/
+/-- The value of `ordChartCochain` at a set without `p + 1` elements is zero. -/
 @[simp]
 theorem ordChartCochain_apply_of_card_ne
     (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.1))
@@ -151,7 +112,7 @@ theorem ordChartCochain_apply_of_card_ne
     ordChartCochain R n d p f S = 0 :=
   dite_eq_right h
 
-/-- `ordChartCochain` is a degree-`p` Čech cochain. -/
+/-- The family `ordChartCochain` is a Čech cochain of degree `p`. -/
 theorem ordChartCochain_mem (f : (i : OrdTuple n p) → twistChart R n d (Set.range i.1)) :
     ordChartCochain R n d p f ∈ laurentCechCochains R n d p := by
   refine ⟨fun S => ?_, fun S hS => ordChartCochain_apply_of_card_ne f hS⟩
@@ -161,10 +122,8 @@ theorem ordChartCochain_mem (f : (i : OrdTuple n p) → twistChart R n d (Set.ra
   · rw [ordChartCochain_apply_of_card_ne f h]
     exact zero_mem _
 
-/-- **The degree-`p` Čech cochains of `𝒪(d)` on `ℙⁿ_R` in the monomial model are the dependent
-product of the charts over the strictly increasing tuples `Fin (p + 1) → Fin (n + 1)`**: a
-cochain goes to the family of its values at the sets of values of those tuples, and a family
-goes to the cochain supported on the `(p + 1)`-element index sets that it prescribes. -/
+/-- The isomorphism of the Čech cochains of degree `p` of `𝒪(d)` with the families of sections
+indexed by the strictly increasing tuples. -/
 def ordChartEquiv (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ) :
     laurentCechCochains R n d p ≃ₗ[R]
       ((i : OrdTuple n p) → twistChart R n d (Set.range i.1)) where
@@ -186,18 +145,16 @@ def ordChartEquiv (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ) :
     exact coe_congr_ordTuple f
       (Subtype.ext (orderEmbOfFin_image_univ i.2 (card_image_univ_of_strictMono i.2))))
 
-/-- The reindexed cochain at an increasing tuple is the value of the cochain at the set of
-values of that tuple. -/
+/-- The value of `ordChartEquiv` at a tuple is the value of the cochain at the set of its entries.
+-/
 @[simp]
 theorem coe_ordChartEquiv_apply (c : laurentCechCochains R n d p) (i : OrdTuple n p) :
     ((ordChartEquiv R n d p c i : twistChart R n d (Set.range i.1)) : (Fin (n + 1) → ℤ) →₀ R)
       = (c : LaurentCochain R n) (Finset.image i.1 Finset.univ) :=
   rfl
 
-/-- **The Čech differential of the standard cover of `ℙⁿ_R` in the tuple indexing is the
-alternating sum over the omitted positions**: the signed sum over the elements of an index set
-that defines `laurentCechDiff` becomes `∑_j (-1)^j c_{i₀ … î_j … i_{p+1}}` once the cochains are
-reindexed by strictly increasing tuples. -/
+/-- On the families indexed by strictly increasing tuples, the Čech differential is the alternating
+sum over the omitted position. -/
 theorem coe_ordChartEquiv_laurentCechDiffRestrict (c : laurentCechCochains R n d p)
     (i : OrdTuple n (p + 1)) :
     ((ordChartEquiv R n d (p + 1) (laurentCechDiffRestrict R n d p c) i :
@@ -218,7 +175,7 @@ theorem coe_ordChartEquiv_laurentCechDiffRestrict (c : laurentCechCochains R n d
   have hcard : ((Finset.image i.1 Finset.univ).erase
       ((Finset.image i.1 Finset.univ).orderEmbOfFin hS j)).card = p + 1 := by
     have := Finset.card_erase_of_mem hmem
-    omega
+    lia
   have hsign : Cech.cechSign (Finset.image i.1 Finset.univ) (i.1 j) = (-1 : ℤ) ^ (j : ℕ) := by
     rw [hj]
     exact Cech.cechSign_orderEmbOfFin _ hS j

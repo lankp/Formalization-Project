@@ -2,37 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ResolutionsAndBounds/SheafExtStalkVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.LocalFreeChart
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.SheafExtVanishingOn
+public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Preliminaries.ModulesOnSites.Sheaf.FreeSheafStalkBasis
 public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
-public import Preliminaries.SheavesOfModules.StalkFiniteType.RingCatStalk
-public import SchemeTheory.PropertiesOfSchemes.StalkRingComparison
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.Coherence
+public import SchemeTheory.CohomologyOfSchemes.CoherentAbelian.HigherDirectImage
 public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
-public import Preliminaries.SheavesOfModules.CoherentAbelian.Basic
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.GlobalDimension
+public import SchemeTheory.PropertiesOfSchemes.StalkRingComparison
 
 /-!
-# Stalks of modules on a scheme along the local resolution
+# Stalks of modules on a scheme
 
-Let `X` be a scheme and `y ∈ X`. This file records the facts about the stalk functor
-`M ↦ M_y`, from `𝒪_X`-modules to modules over the stalk of the structure sheaf, that the local
-computation of the sheaf Ext's consumes:
+Let `X` be a scheme and `y` a point of `X`. This file has properties of the stalk functor from
+`𝒪_X`-modules to modules over the stalk ring at `y`.
 
-* a module vanishing on a neighbourhood of `y` has zero stalk at `y`;
-* a morphism whose kernel and cokernel vanish near `y` induces an isomorphism on stalks at `y`;
-* the stalk of a finite free module is a finite free module;
-* the syzygy sequence of `DCAG.SheafHomInjective.exists_syzygy` is short exact on stalks.
+## Main definitions
+
+* `DCAG.SheafHomInjective.stk`: the stalk functor.
+* `DCAG.SheafHomInjective.basisStalkFree`: the basis of the stalk of a finite free module.
 
 ## Main results
 
-* `DCAG.SheafHomInjective.isZero_stalk_of_vanishesOn`
-* `DCAG.SheafHomInjective.isIso_stalk_map_of_vanishesOn`
-* `DCAG.SheafHomInjective.projective_stalk_free`
-* `DCAG.SheafHomInjective.shortExact_stalk_kernel`
+* `DCAG.SheafHomInjective.isZero_stalk_of_vanishesOn`: a module that vanishes near `y` has zero
+  stalk.
+* `DCAG.SheafHomInjective.isIso_stalk_map_of_vanishesOn`: a morphism whose kernel and cokernel
+  vanish near `y` is an isomorphism on stalks.
+* `DCAG.SheafHomInjective.hasProjectiveDimensionLE_stalk`: at a regular point of dimension at most
+  `d`, stalks have projective dimension at most `d`.
+
+## References
+
+* [Stacks Project, Tag 00O7](https://stacks.math.columbia.edu/tag/00O7)
 -/
 
 @[expose] public noncomputable section
@@ -45,7 +52,8 @@ namespace DCAG.SheafHomInjective
 
 variable {X : Scheme.{u}}
 
-/-- The stalk functor at `y` on `𝒪_X`-modules. -/
+/-- The stalk functor at `y` on `𝒪_X`-modules; reducible, it only fixes the form of the stalk ring.
+-/
 abbrev stk (y : X) :=
   AlgebraicGeometry.SheafOfModules.stalkFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf) y
 
@@ -54,7 +62,7 @@ theorem isZero_stalk_of_vanishesOn
     {E : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)} {U : X.Opens}
     (h : VanishesOn E U) {y : X} (hy : y ∈ U) : IsZero ((stk y).obj E) := by
   have : Subsingleton ((stk y).obj E) := by
-    refine ⟨fun a b => ?_⟩
+    refine ⟨fun a b ↦ ?_⟩
     suffices ∀ m : TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) E.val.presheaf y, m = 0 by
       rw [this a, this b]
     intro m
@@ -65,8 +73,7 @@ theorem isZero_stalk_of_vanishesOn
     exact map_zero _
   exact ModuleCat.isZero_of_subsingleton _
 
-/-- A morphism whose kernel and cokernel vanish near `y` induces an isomorphism on stalks at
-`y`. -/
+/-- A morphism whose kernel and cokernel vanish near `y` is an isomorphism on stalks at `y`. -/
 theorem isIso_stalk_map_of_vanishesOn
     {E E' : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)} (f : E ⟶ E')
     {U : X.Opens} (hk : VanishesOn (kernel f) U) (hc : VanishesOn (cokernel f) U) {y : X}
@@ -77,8 +84,8 @@ theorem isIso_stalk_map_of_vanishesOn
     ((isZero_stalk_of_vanishesOn hc hy).of_iso (PreservesCokernel.iso (stk y) f).symm)
   exact isIso_of_mono_of_epi _
 
-/-- On stalks, the sequence `0 ⟶ ker π ⟶ P ⟶ A ⟶ 0` is short exact at `y` when the cokernel of
-`π` vanishes near `y`. -/
+/-- If the cokernel of `π : P ⟶ A` vanishes near `y`, the sequence `0 ⟶ (ker π)_y ⟶ P_y ⟶ A_y ⟶ 0`
+is exact. -/
 theorem shortExact_stalk_kernel
     {P A : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)} (π : P ⟶ A)
     {U : X.Opens} (hc : VanishesOn (cokernel π) U) {y : X} (hy : y ∈ U) :
@@ -91,7 +98,7 @@ theorem shortExact_stalk_kernel
   change Mono ((stk y).map (kernel.ι π))
   infer_instance
 
-/-- **The stalk of a finite free module is free** on the same index type. -/
+/-- The stalk of the finite free module on `ι` is free on `ι`. -/
 def basisStalkFree (ι : Type u) [Finite ι] (y : X) :
     Module.Basis ι (TopCat.Presheaf.stalk (C := RingCat.{u}) X.ringCatSheaf.obj y)
       (ToType (TopCat.Presheaf.stalk
@@ -103,14 +110,13 @@ def basisStalkFree (ι : Type u) [Finite ι] (y : X) :
   exact DCAG.StalkFiniteType.basisRingCatStalk
     (SheafOfModules.free (R := X.ringCatSheaf) ι : X.Modules) y b
 
-/-- **The stalk of a finite free module is projective.** -/
+/-- The stalk of a finite free module is projective. -/
 theorem projective_stalk_free (ι : Type u) [Finite ι] (y : X) :
     Projective ((stk y).obj (SheafOfModules.free ι)) :=
   ModuleCat.projective_of_free (basisStalkFree ι y)
 
-/-- **Stalks on a regular scheme have bounded projective dimension**: if `𝒪_{X,y}` is a regular
-local ring of dimension at most `d`, then every module over the stalk of the structure sheaf
-has projective dimension at most `d` ([Stacks, Tag 00O7]). -/
+/-- If `𝒪_{X,y}` is a regular local ring of dimension at most `d`, every module over the stalk ring
+at `y` has projective dimension at most `d` ([Stacks, Tag 00O7]). -/
 theorem hasProjectiveDimensionLE_stalk (y : X) [IsRegularLocalRing (X.presheaf.stalk y)] {d : ℕ}
     (hd : ringKrullDim (X.presheaf.stalk y) ≤ d)
     (M : ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
@@ -125,8 +131,7 @@ theorem hasProjectiveDimensionLE_stalk (y : X) [IsRegularLocalRing (X.presheaf.s
     exact hd
   exact (IsRegularLocalRing.exists_leftResolution_free_finite_and_hasProjectiveDimensionLE hd').2 M
 
-/-- A projective quotient of a finite free module over the stalk ring is free on a finite basis:
-the stalk ring is local. -/
+/-- A projective quotient of a finite free module over the stalk ring at `y` has a finite basis. -/
 theorem exists_basis_of_projective [IsLocallyNoetherian X] {y : X}
     {F M : ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u}) X.ringCatSheaf.obj y)}
     {ι : Type u} [Finite ι]
@@ -140,7 +145,7 @@ theorem exists_basis_of_projective [IsLocallyNoetherian X] {y : X}
   let M' := E.functor.obj M
   have hM' : Projective M' := E.toAdjunction.map_projective M inferInstance
   let : Module (X.presheaf.stalk y) F := F'.isModule
-  let bF : Module.Basis ι (X.presheaf.stalk y) F' := b.mapCoeffs e (fun c x => by
+  let bF : Module.Basis ι (X.presheaf.stalk y) F' := b.mapCoeffs e (fun c x ↦ by
     change e.symm (e c) • x = c • x
     rw [RingEquiv.symm_apply_apply])
   have : Module.Finite (X.presheaf.stalk y) F' := Module.Finite.of_basis bF
@@ -153,8 +158,6 @@ theorem exists_basis_of_projective [IsLocallyNoetherian X] {y : X}
   let b₀ := Module.Free.chooseBasis (X.presheaf.stalk y) M'
   let : Module (TopCat.Presheaf.stalk (C := RingCat.{u}) X.ringCatSheaf.obj y) M' := M.isModule
   exact ⟨Module.Free.ChooseBasisIndex (X.presheaf.stalk y) M', inferInstance,
-    ⟨b₀.mapCoeffs e.symm (fun c x => rfl)⟩⟩
+    ⟨b₀.mapCoeffs e.symm (fun c x ↦ rfl)⟩⟩
 
 end DCAG.SheafHomInjective
-
-end

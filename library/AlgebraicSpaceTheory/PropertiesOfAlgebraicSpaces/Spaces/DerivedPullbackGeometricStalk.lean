@@ -2,60 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DerivedPullbackGeometricStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricStalkCohomologyMap
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Perfect.TorIndependentDerivedPullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStalkStructureMap
-public import Preliminaries.Categories.Localization.LeftDerivedByResolutions
-public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOfSize
-public import Preliminaries.SitesAndSheaves.Point.ModuleStalkDerived
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativeStalks
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleLocalRingFibreProduct
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleGeometricPointCriterion
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricDerivedStalk
+public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
+public import Preliminaries.CohomologyOnSites.TorAmplitude.Stalks
 public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkColimits
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
-public import Preliminaries.MoreOnAlgebra.KFlat.Iso
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.Tor.Independence
 
 /-!
-# The geometric stalk of a derived pullback of algebraic spaces
+# The geometric stalk of a derived pullback on algebraic spaces
 
-Let `g : X' ⟶ X` be a morphism of algebraic spaces, `x̄'` a geometric point of `X'` and
-`x̄ = g(x̄')`.  For `K` in `D(𝒪_X)` the stalk of `Lg^*K` at `x̄'` is the derived base change of
-`K_x̄` along `𝒪_{X,x̄} ⟶ 𝒪_{X',x̄'}`:
-
-`K_x̄ ⊗ᴸ_{𝒪_{X,x̄}} 𝒪_{X',x̄'} ⟶ (Lg^*K)_x̄'`.
+Let $g \colon X' \to X$ be a morphism of algebraic spaces, $\bar x'$ a geometric point of $X'$ and
+$\bar x = g(\bar x')$. For $K$ in $D(X)$ there is an isomorphism $K_{\bar x} \otimes^L_{\mathcal
+O_{X, \bar x}} \mathcal O_{X', \bar x'} \cong (Lg^*K)_{\bar x'}$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.geometricDerivedStalk`: the derived geometric stalk
-  `D(𝒪_X) ⥤ D(𝒪_{X,x̄})`.
-* `AlgebraicGeometry.Space.derivedPullbackGeometricStalkMap`: the comparison above, as a natural
-  transformation of functors `D(𝒪_X) ⥤ D(𝒪_{X',x̄'})`, and
-  `AlgebraicGeometry.Space.derivedPullbackGeometricStalkIso` the same as an isomorphism.
+* `AlgebraicGeometry.Space.derivedPullbackGeometricStalkMap`: the map, natural in $K$.
+* `AlgebraicGeometry.Space.derivedPullbackGeometricStalkIso`: the isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_derivedPullbackGeometricStalkMap`: the comparison is an
-  isomorphism.
-* `AlgebraicGeometry.Space.exists_kFlat_resolution_kFlat_geometricStalks`: every complex of
-  `𝒪_X`-modules has a K-flat resolution with flat terms and K-flat geometric stalk complexes.
-
-## Implementation notes
-
-`Lg^* ⋙ (-)_x̄'` is a left derived functor of degreewise pullback followed by the stalk, because
-`Lg^*` is computed on K-flat resolutions
-(`CategoryTheory.LeftDerivedByResolutions.isLeftDerivedFunctor_postcomp_of_resolutions`).  The
-comparison is the lift, along that left derived functor, of the comparison of derived extension
-of scalars with degreewise extension of scalars followed by Stacks 05V5 at `x̄'`.  On a complex
-of `𝒪_X`-modules it is therefore the composite of those two maps with the counit of `Lg^*`.
+* `AlgebraicGeometry.Space.isIso_derivedPullbackGeometricStalkMap`: the map is an isomorphism.
+* `AlgebraicGeometry.Space.exists_kFlat_resolution_kFlat_geometricStalks`: a complex of modules has
+  a K-flat resolution with K-flat geometric stalks.
 
 ## References
 
-* [Stacks Project, Tag 0DKE](https://stacks.math.columbia.edu/tag/0DKE)
 * [Stacks Project, Tag 05V5](https://stacks.math.columbia.edu/tag/05V5)
-* [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
+* [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
 -/
 
 @[expose] public noncomputable section
@@ -68,11 +51,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-/- A module imported here brings the global instance
-`DCAG.Cohomology.SiteModules.moduleSheavesAbelian` into scope; it gives `Abelian` for these
-categories of modules at a universe join that is never the one used here. -/
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local implicit_reducible] DCAG.SheafOfModules.Tensor.ringSheaf
   CategoryTheory.sheafCompose
 
@@ -84,19 +62,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {B S hS} {X' X : AlgebraicSpaces B S hS}
 
-/-- The two homomorphisms of geometric stalk rings attached to a morphism of algebraic spaces,
-the fibre of its structure map and the stalk ring map of the pullback of modules, coincide: both
-are the canonical homomorphism of étale local rings of Stacks 04NG. -/
-theorem stalkStructureMap_hom_eq_smallEtaleStalkPullbackRingMap_derived (g : X' ⟶ X)
+/-- The map of geometric stalks of the structure sheaves of a morphism $g$ is the ring map along
+which the stalk of a pullback of modules is an extension of scalars. -/
+theorem stalkStructureMap_hom_eq_smallEtaleStalkPullbackRingMap (g : X' ⟶ X)
     (x' : GeometricPoint B S hS X'.1) :
     (stalkStructureMap B S hS g x').hom = smallEtaleStalkPullbackRingMap B S hS g x' := by
   have h₁ := stalkStructureMapAsEtaleLocalRingMap_eq B S hS g x'
   have h₂ := pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap B S hS g x'
-  refine RingHom.ext fun z => (pointStalkRingEquiv B S hS X' x').injective ?_
+  refine RingHom.ext fun z ↦ (pointStalkRingEquiv B S hS X' x').injective ?_
   have e₁ : pointStalkRingEquiv B S hS X' x' ((stalkStructureMap B S hS g x').hom z) =
       etaleLocalRingMap X'.2 g.hom x' (pointStalkRingEquiv B S hS X _ z) := by
     have := DFunLike.congr_fun h₁ (pointStalkRingEquiv B S hS X _ z)
-    exact (congrArg (fun t => pointStalkRingEquiv B S hS X' x' ((stalkStructureMap B S hS g x').hom
+    exact (congrArg (fun t ↦ pointStalkRingEquiv B S hS X' x' ((stalkStructureMap B S hS g x').hom
       t)) ((pointStalkRingEquiv B S hS X _).symm_apply_apply z).symm).trans this
   have e₂ : pointStalkRingEquiv B S hS X' x' (smallEtaleStalkPullbackRingMap B S hS g x' z) =
       etaleLocalRingMap X'.2 g.hom x' (pointStalkRingEquiv B S hS X _ z) :=
@@ -105,22 +82,23 @@ theorem stalkStructureMap_hom_eq_smallEtaleStalkPullbackRingMap_derived (g : X' 
 
 variable (g : X' ⟶ X) (x' : GeometricPoint B S hS X'.1)
 
-/-- The derived extension of scalars along the stalk map `𝒪_{X,g(x̄')} ⟶ 𝒪_{X',x̄'}`. -/
+/-- The derived extension of scalars along $\mathcal O_{X, g(\bar x')} \to \mathcal O_{X', \bar
+x'}$. -/
 abbrev geometricStalkDerivedExtension :
     CochainComplex.DerivedExtensionScalars.TotalDerivedExtensionScalars.{u, u, u, u + 1, u + 1}
       (stalkStructureMap B S hS g x').hom :=
   CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
     (stalkStructureMap B S hS g x').hom
 
-/-- Degreewise pullback along `g` of a complex of `𝒪_X`-modules, followed by the derived
-geometric stalk at `x̄'`. -/
+/-- The functor $K \mapsto (g^*K)_{\bar x'}$ from the homotopy category of modules on $X$ to the
+derived category. -/
 abbrev pullbackGeometricStalkOnHomotopy :
     HomotopyCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
         (ComplexShape.up ℤ) ⥤
       DerivedCategory (ModuleCat.{u} (geometricStalkRing B S hS x')) :=
   smallEtaleModulePullbackOnHomotopy B S hS g ⋙ geometricDerivedStalk B S hS x'
 
-/-- The counit of `Lg^*`, followed by the derived geometric stalk at `x̄'`. -/
+/-- The natural map $(Lg^*K)_{\bar x'} \to (g^*K)_{\bar x'}$ for a complex $K$ of modules on $X$. -/
 abbrev derivedPullbackGeometricStalkCounit :
     DerivedCategory.Qh ⋙ (smallEtaleDerivedModulePullback B S hS g ⋙
         geometricDerivedStalk B S hS x') ⟶
@@ -129,9 +107,8 @@ abbrev derivedPullbackGeometricStalkCounit :
     Functor.whiskerRight (smallEtaleDerivedModulePullbackComparison B S hS g)
     (geometricDerivedStalk B S hS x')
 
-/-- `Lg^*` followed by the derived geometric stalk at `x̄'` is a left derived functor of
-degreewise pullback followed by that stalk: `Lg^*` is computed on K-flat resolutions, so it
-stays a left derived functor after composition with any functor. -/
+/-- The functor $K \mapsto (Lg^*K)_{\bar x'}$ is the left derived functor of $K \mapsto (g^*K)_{\bar
+x'}$. -/
 instance isLeftDerivedFunctor_derivedPullbackGeometricStalk :
     (smallEtaleDerivedModulePullback B S hS g ⋙
       geometricDerivedStalk B S hS x').IsLeftDerivedFunctor
@@ -144,8 +121,8 @@ instance isLeftDerivedFunctor_derivedPullbackGeometricStalk :
     DerivedCategory.Qh (smallEtaleDerivedModulePullback B S hS g)
     (smallEtaleDerivedModulePullbackComparison B S hS g) (geometricDerivedStalk B S hS x')
 
-/-- The derived geometric stalk at `g(x̄')`, followed by derived extension of scalars, on a
-complex of `𝒪_X`-modules: the derived extension of scalars of its stalk complex. -/
+/-- For a complex $K$ of modules on $X$, the derived extension of scalars of the stalk of $K$ in
+$D(X)$ is that of the stalk complex of $K$. -/
 def derivedExtensionGeometricStalkComplexIso :
     HomotopyCategory.quotient _ (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⋙
         geometricDerivedStalk B S hS (geometricPointMap g.hom x') ⋙
@@ -166,9 +143,8 @@ def derivedExtensionGeometricStalkComplexIso :
         (smallEtaleRingedTopos B S hS X).O).mapDerivedCategoryFactors
       (geometricStalkDerivedExtension g x').functor
 
-/-- **Stacks 05V5 at `x̄'`, in the derived category.**  Degreewise extension of scalars of the
-stalk complex at `g(x̄')` is the stalk complex at `x̄'` of the degreewise pullback, read in the
-derived category. -/
+/-- For a complex $K$ of modules on $X$, the extension of scalars of the stalk complex of $K$ at
+$g(\bar x')$ is the stalk of $g^*K$ at $\bar x'$ ([Stacks, Tag 05V5]). -/
 def extensionGeometricStalkComplexIso :
     (DCAG.sheafModuleFiberOfCommRing
           (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x') X.2)
@@ -180,12 +156,12 @@ def extensionGeometricStalkComplexIso :
     (smallEtaleRingedTopos B S hS X').O
   haveI := DCAG.instAdditiveSheafModuleFiberOfCommRing
     (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x') X.2) (smallEtaleRingedTopos B S hS X).O
-  eqToIso (congrArg (fun φ => (DCAG.sheafModuleFiberOfCommRing
+  eqToIso (congrArg (fun φ ↦ (DCAG.sheafModuleFiberOfCommRing
         (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x') X.2)
         (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
           (ModuleCat.extendScalars φ).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
             DerivedCategory.Q)
-      (stalkStructureMap_hom_eq_smallEtaleStalkPullbackRingMap_derived g x')) ≪≫
+      (stalkStructureMap_hom_eq_smallEtaleStalkPullbackRingMap g x')) ≪≫
     Functor.isoWhiskerRight (pullbackStalkComplexNatIso g x').symm DerivedCategory.Q ≪≫
     Functor.isoWhiskerLeft
       ((smallEtaleRingedToposHom B S hS g).toModulesHom.pullbackModules.mapHomologicalComplex
@@ -200,9 +176,8 @@ def extensionGeometricStalkComplexIso :
       ((smallEtaleRingedToposHom B S hS g).toModulesHom.pullbackModules.mapHomotopyCategoryFactors
         (ComplexShape.up ℤ)).symm (DerivedCategory.Qh ⋙ geometricDerivedStalk B S hS x')
 
-/-- The comparison, on complexes of `𝒪_X`-modules, from the derived base change of the stalk
-complex at `g(x̄')` to the stalk at `x̄'` of the degreewise pullback: the comparison of derived
-with degreewise extension of scalars, followed by Stacks 05V5 at `x̄'`. -/
+/-- The natural map $K_{g(\bar x')} \otimes^L \mathcal O_{X', \bar x'} \to (g^*K)_{\bar x'}$ for a
+complex $K$ of modules on $X$. -/
 def derivedPullbackGeometricStalkComplexMap :
     HomotopyCategory.quotient _ (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⋙
         geometricDerivedStalk B S hS (geometricPointMap g.hom x') ⋙
@@ -215,8 +190,8 @@ def derivedPullbackGeometricStalkComplexMap :
       (geometricStalkDerivedExtension g x').comparison ≫
     (extensionGeometricStalkComplexIso g x').hom
 
-/-- The comparison on complexes is invertible at a complex whose stalk complex at `g(x̄')` is
-K-flat. -/
+/-- The map $K_{g(\bar x')} \otimes^L \mathcal O_{X', \bar x'} \to (g^*K)_{\bar x'}$ is an
+isomorphism if the stalk complex of $K$ at $g(\bar x')$ is K-flat. -/
 theorem isIso_derivedPullbackGeometricStalkComplexMap_app
     (P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hst : (stalkComplex (geometricPointMap g.hom x') P).KFlat) :
@@ -225,20 +200,16 @@ theorem isIso_derivedPullbackGeometricStalkComplexMap_app
   rw [derivedPullbackGeometricStalkComplexMap, NatTrans.comp_app, NatTrans.comp_app]
   exact IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' this inferInstance)
 
-/-- The comparison `derivedPullbackGeometricStalkComplexMap`, on the homotopy category. -/
+/-- The natural map $K_{g(\bar x')} \otimes^L \mathcal O_{X', \bar x'} \to (g^*K)_{\bar x'}$ on the
+homotopy category of modules on $X$. -/
 def derivedPullbackGeometricStalkHomotopyMap :
     DerivedCategory.Qh ⋙ (geometricDerivedStalk B S hS (geometricPointMap g.hom x') ⋙
         (geometricStalkDerivedExtension g x').functor) ⟶
       pullbackGeometricStalkOnHomotopy g x' :=
   CategoryTheory.Quotient.natTransLift _ (derivedPullbackGeometricStalkComplexMap g x')
 
-/-- **The derived pullback-stalk comparison.**  For a morphism `g : X' ⟶ X` of algebraic spaces
-and a geometric point `x̄'` of `X'`, the canonical map
-
-`K_{g(x̄')} ⊗ᴸ_{𝒪_{X,g(x̄')}} 𝒪_{X',x̄'} ⟶ (Lg^*K)_x̄'`,
-
-natural in `K ∈ D(𝒪_X)`.  On a complex it is the comparison of derived with degreewise extension
-of scalars followed by Stacks 05V5 at `x̄'`, read through the counit of `Lg^*`. -/
+/-- The natural map $K_{g(\bar x')} \otimes^L \mathcal O_{X', \bar x'} \to (Lg^*K)_{\bar x'}$ for
+$K$ in $D(X)$. -/
 def derivedPullbackGeometricStalkMap :
     geometricDerivedStalk B S hS (geometricPointMap g.hom x') ⋙
         (geometricStalkDerivedExtension g x').functor ⟶
@@ -247,8 +218,8 @@ def derivedPullbackGeometricStalkMap :
     (derivedPullbackGeometricStalkCounit g x') (smallEtaleModuleQuasiIso B S hS X) _
     (derivedPullbackGeometricStalkHomotopyMap g x')
 
-/-- The derived pullback-stalk comparison followed by the counit of `Lg^*` is the comparison on
-complexes; this characterizes it. -/
+/-- The composite $K_{g(\bar x')} \otimes^L \mathcal O_{X', \bar x'} \to (Lg^*K)_{\bar x'} \to
+(g^*K)_{\bar x'}$ is the natural map for a complex $K$. -/
 theorem derivedPullbackGeometricStalkMap_fac
     (K : HomotopyCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
       (ComplexShape.up ℤ)) :
@@ -257,15 +228,16 @@ theorem derivedPullbackGeometricStalkMap_fac
       (derivedPullbackGeometricStalkHomotopyMap g x').app K :=
   Functor.leftDerived_fac_app _ _ _ _ _ K
 
-/-- The comparison on the homotopy category, at the class of a complex. -/
+/-- The natural map on the homotopy category, for the class of a complex. -/
 theorem derivedPullbackGeometricStalkHomotopyMap_app
     (P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) :
     (derivedPullbackGeometricStalkHomotopyMap g x').app ((HomotopyCategory.quotient _ _).obj P) =
       (derivedPullbackGeometricStalkComplexMap g x').app P :=
   rfl
 
-/-- The derived pullback-stalk comparison is invertible at a K-flat complex with flat terms whose
-stalk complex at `g(x̄')` is K-flat. -/
+/-- The map $K_{g(\bar x')} \otimes^L \mathcal O_{X', \bar x'} \to (Lg^*K)_{\bar x'}$ is an
+isomorphism if $K$ is a K-flat complex with flat terms whose stalk complex at $g(\bar x')$ is
+K-flat. -/
 theorem isIso_derivedPullbackGeometricStalkMap_app_of_kFlat
     (P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hP : smallEtaleModuleKFlat B S hS X ((HomotopyCategory.quotient _ _).obj P))
@@ -282,14 +254,35 @@ theorem isIso_derivedPullbackGeometricStalkMap_app_of_kFlat
     ← derivedPullbackGeometricStalkMap_fac g x' ((HomotopyCategory.quotient _ _).obj P)] at hm
   exact IsIso.of_isIso_comp_right _ ((derivedPullbackGeometricStalkCounit g x').app _)
 
-section Resolutions
+/-- The geometric stalks of a sequential colimit of bounded above complexes of flat modules are
+K-flat. -/
+private theorem kFlat_stalkComplex_colimit
+    (D : ℕ ⥤ CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
+    {c : Cocone D} (hc : IsColimit c) (hLE : ∀ n, ∃ b : ℤ, (D.obj n).IsStrictlyLE b)
+    (hflat : ∀ (n : ℕ) (i : ℤ), AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
+      (O := (smallEtaleRingedTopos B S hS X).O) ((D.obj n).X i))
+    (x : GeometricPoint B S hS X.1) : (stalkComplex x c.pt).KFlat := by
+  let Φ : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X) ⥤ _ :=
+    DCAG.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+      (smallEtaleRingedTopos B S hS X).O
+  have : Φ.Additive := DCAG.additive_sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+    (smallEtaleRingedTopos B S hS X).O
+  have : PreservesColimitsOfSize.{0, 0} Φ :=
+    DCAG.preservesColimits_sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+      (smallEtaleRingedTopos B S hS X).O
+  have := CochainComplex.KFlat.preservesColimit_mapHomologicalComplex D Φ
+  have hstage (n : ℕ) : CochainComplex.KFlat.{u, u}
+      ((D ⋙ Φ.mapHomologicalComplex (ComplexShape.up ℤ)).obj n) := by
+    obtain ⟨b, hb⟩ := hLE n
+    exact kFlat_stalkComplex x (D.obj n) b hb (hflat n)
+  exact CochainComplex.KFlat.of_iso
+    ((colimit.isColimit _).coconePointUniqueUpToIso
+      (isColimitOfPreserves (Φ.mapHomologicalComplex (ComplexShape.up ℤ)) hc))
+    (CochainComplex.KFlat.kFlat_colimit.{u, 0, 0, u} _ hstage)
 
 variable (X) in
-/-- **K-flat resolutions with K-flat geometric stalks.**  Every complex of `𝒪_X`-modules receives
-a quasi-isomorphism from a K-flat complex with flat terms whose stalk complex at every geometric
-point is K-flat: the colimit of the ladder of Stacks 06YS, a sequential colimit of bounded above
-complexes of flat modules, whose stalk complexes are sequential colimits of bounded above
-complexes of flat modules. -/
+/-- Every complex of modules on an algebraic space $X$ has a quasi-isomorphism from a K-flat complex
+with flat terms, whose stalk at every geometric point is K-flat. -/
 theorem exists_kFlat_resolution_kFlat_geometricStalks
     (M : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) :
     ∃ (P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
@@ -297,44 +290,17 @@ theorem exists_kFlat_resolution_kFlat_geometricStalks
       smallEtaleModuleKFlat B S hS X ((HomotopyCategory.quotient _ _).obj P) ∧
       ∀ x : GeometricPoint B S hS X.1, (stalkComplex x P).KFlat := by
   obtain ⟨D, s, hLE, hflat, hqis, -⟩ :=
-    DCAG.SheafOfModules.KFlatResolution.exists_resolution_colimit_ofSize
+    DCAG.SheafOfModules.KFlatResolution.exists_resolution_colimit
       (smallEtaleRingedTopos B S hS X).O M
-  have := DCAG.SheafOfModules.KFlatResolution.hasColimitsOfShape_nat_ofSize
+  have := DCAG.SheafOfModules.KFlatResolution.hasColimitsOfShape_nat
     (smallEtaleRingedTopos B S hS X).O
-  refine ⟨colimit D, s, hqis,
-    ⟨DCAG.SheafOfModules.KFlatResolution.kFlat_colimit_of_isStrictlyLE_of_isFlat_ofSize _ D hLE
-      hflat, DCAG.SheafOfModules.KFlatResolution.isFlat_colimit_X_ofSize _ D hflat⟩,
-    fun x => ?_⟩
-  have : Functor.Additive
-      (C := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-      (DCAG.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
-        (smallEtaleRingedTopos B S hS X).O) :=
-    DCAG.additive_sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
-      (smallEtaleRingedTopos B S hS X).O
-  have : PreservesColimitsOfSize.{0, 0}
-      (C := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-      (DCAG.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
-        (smallEtaleRingedTopos B S hS X).O) :=
-    DCAG.preservesColimits_sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
-      (smallEtaleRingedTopos B S hS X).O
-  have := CochainComplex.KFlat.preservesColimit_mapHomologicalComplex D
-    (DCAG.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
-      (smallEtaleRingedTopos B S hS X).O)
-  have hstage : ∀ n : ℕ, CochainComplex.KFlat.{u, u}
-      ((D ⋙ (DCAG.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
-        (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj n) := by
-    intro n
-    obtain ⟨b, hb⟩ := hLE n
-    exact kFlat_stalkComplex x (D.obj n) b hb (hflat n)
-  exact CochainComplex.KFlat.of_iso
-    (preservesColimitIso ((DCAG.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
-      (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ)) D).symm
-    (CochainComplex.KFlat.kFlat_colimit.{u, 0, 0, u} _ hstage)
+  exact ⟨colimit D, s, hqis,
+    ⟨DCAG.SheafOfModules.KFlatResolution.kFlat_colimit_of_isStrictlyLE_of_isFlat _ D hLE
+      hflat, DCAG.SheafOfModules.KFlatResolution.isFlat_colimit_X _ D hflat⟩,
+    kFlat_stalkComplex_colimit D (colimit.isColimit D) hLE hflat⟩
 
-end Resolutions
-
-/-- **The derived pullback-stalk comparison is an isomorphism**: it is one at the resolutions
-of `exists_kFlat_resolution_kFlat_geometricStalks`, which represent every object. -/
+/-- The map $K_{g(\bar x')} \otimes^L \mathcal O_{X', \bar x'} \to (Lg^*K)_{\bar x'}$ is an
+isomorphism. -/
 instance isIso_derivedPullbackGeometricStalkMap :
     IsIso (derivedPullbackGeometricStalkMap g x') := by
   rw [NatTrans.isIso_iff_isIso_app]
@@ -348,12 +314,8 @@ instance isIso_derivedPullbackGeometricStalkMap :
     (DerivedCategory.quotientCompQhIso _).app P ≪≫ asIso (DerivedCategory.Q.map s) ≪≫ e
   exact (NatTrans.isIso_app_iff_of_iso _ e').1 h₁
 
-/-- **The geometric stalk of a derived pullback.**  For a morphism `g : X' ⟶ X` of algebraic
-spaces and a geometric point `x̄'` of `X'`,
-
-`(Lg^*K)_x̄' ≅ K_{g(x̄')} ⊗ᴸ_{𝒪_{X,g(x̄')}} 𝒪_{X',x̄'}`,
-
-naturally in `K ∈ D(𝒪_X)`. -/
+/-- The isomorphism $K_{g(\bar x')} \otimes^L_{\mathcal O_{X, g(\bar x')}} \mathcal O_{X', \bar x'}
+\cong (Lg^*K)_{\bar x'}$, natural in $K$. -/
 def derivedPullbackGeometricStalkIso :
     geometricDerivedStalk B S hS (geometricPointMap g.hom x') ⋙
         (geometricStalkDerivedExtension g x').functor ≅
@@ -361,5 +323,3 @@ def derivedPullbackGeometricStalkIso :
   asIso (derivedPullbackGeometricStalkMap g x')
 
 end AlgebraicGeometry.Space
-
-end

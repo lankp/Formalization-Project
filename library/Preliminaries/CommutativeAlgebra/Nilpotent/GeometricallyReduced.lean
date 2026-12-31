@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Nilpotent/GeometricallyReduced.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,21 +10,14 @@ public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import Mathlib.RingTheory.Flat.Basic
 public import Mathlib.RingTheory.Nilpotent.GeometricallyReduced
 public import Preliminaries.CommutativeAlgebra.MinimalPrimes.Reduced
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Geometric reducedness is detected at the minimal primes
-
-Let `k` be a field and let `S` be a reduced `k`-algebra. If the localization `S_𝔭` is
-geometrically reduced over `k` for every minimal prime `𝔭` of `S`, then `S` itself is
-geometrically reduced over `k`. Geometric reducedness is Mathlib's
-`Algebra.IsGeometricallyReduced`, and `S_𝔭` is `Localization.AtPrime 𝔭`.
+# Geometric reducedness at the minimal primes
 
 ## Main results
 
-* `Algebra.IsGeometricallyReduced.of_forall_minimalPrimes`: a reduced algebra over a field whose
-  localizations at the minimal primes are geometrically reduced is geometrically reduced.
-* `Algebra.IsGeometricallyReduced.of_forall_minimalPrimes`: the same statement.
+* `Algebra.IsGeometricallyReduced.of_forall_minimalPrimes`: a reduced algebra over a field is
+  geometrically reduced if its localizations at the minimal primes are.
 
 ## References
 
@@ -84,7 +77,6 @@ private theorem piRightHom_injective [Module.Free R N] {ι : Type*} (M : ι → 
 /-- Base change along a free module preserves injectivity of a product of linear maps: if `N` is a
 free `R`-module and the family `f i : X →ₗ[R] Y i` has injective product, then the induced map
 `N ⊗[R] X → ∀ i, N ⊗[R] Y i` is injective. -/
-@[sga "3 VIB 11.7" "special case"]
 private theorem injective_pi_lTensor_of_free [Module.Free R N] {X : Type*} [AddCommGroup X]
     [Module R X] {ι : Type*} {Y : ι → Type*} [∀ i, AddCommGroup (Y i)] [∀ i, Module R (Y i)]
     (f : ∀ i, X →ₗ[R] Y i) (hf : Function.Injective (LinearMap.pi f)) :
@@ -97,9 +89,8 @@ private theorem injective_pi_lTensor_of_free [Module.Free R N] {X : Type*} [AddC
 
 end Free
 
-/-- Reducedness of a base change `K ⊗[k] X` follows from reducedness of the base changes
-`K ⊗[k] Y i` along a family of `k`-algebra maps `g i : X →ₐ[k] Y i` whose product is injective,
-for a field `k`. -/
+/-- Let `g i : X →ₐ[k] Y i` be a family of maps of algebras over a field `k` whose product is
+injective. If all `K ⊗[k] Y i` are reduced, so is `K ⊗[k] X`. -/
 private theorem isReduced_tensorProduct_of_injective_pi {k K X : Type*} {ι : Type*}
     {Y : ι → Type*} [Field k] [CommRing K] [Algebra k K] [CommRing X] [Algebra k X]
     [∀ i, CommRing (Y i)] [∀ i, Algebra k (Y i)] (g : ∀ i, X →ₐ[k] Y i)
@@ -111,10 +102,8 @@ private theorem isReduced_tensorProduct_of_injective_pi {k K X : Type*} {ι : Ty
 /-- Let `k` be a field and let `S` be a reduced `k`-algebra such that the localization
 `Localization.AtPrime p` is geometrically reduced over `k` for every minimal prime `p` of `S`. Then
 `S` is geometrically reduced over `k`. -/
-@[stacks 07K2 "Stated with Mathlib's `Algebra.IsGeometricallyReduced` in place of the source's
-  Definition 030S, the two being equivalent by Lemma 030V, and with the concrete localization
-  `Localization.AtPrime p` for the source's `S_𝔭`."]
-public theorem _root_.Algebra.IsGeometricallyReduced.of_forall_minimalPrimes {k : Type u}
+@[stacks 07K2]
+theorem _root_.Algebra.IsGeometricallyReduced.of_forall_minimalPrimes {k : Type u}
     {S : Type v}
     [Field k] [CommRing S] [Algebra k S] [IsReduced S]
     (H : ∀ (p : Ideal S) [p.IsPrime], p ∈ minimalPrimes S →
@@ -130,7 +119,3 @@ public theorem _root_.Algebra.IsGeometricallyReduced.of_forall_minimalPrimes {k 
       inferInstance
 
 end DCAG.GeometricallyReduced.MinimalPrimes
-
-@[expose] public section
-
-end

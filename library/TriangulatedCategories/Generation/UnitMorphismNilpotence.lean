@@ -59,10 +59,16 @@ variable {C : Type*} [Category* C] [MonoidalCategory C] {M : C} (h : M ⟶ 𝟙_
 def unitPowMap (n : ℕ) : tensorPow M n ⟶ 𝟙_ C :=
   tensorPowMap h n ≫ (tensorPowUnitIso n).hom
 
+/-- The morphism `unitPowMap h n` is $h^{\otimes n}$ followed by $\mathbf{1}^{\otimes n} \cong
+\mathbf{1}$. -/
+theorem unitPowMap_eq (n : ℕ) : unitPowMap h n = tensorPowMap h n ≫ (tensorPowUnitIso n).hom :=
+  rfl
+
 /-- The tensor power $h^{\otimes 0}$ of a morphism `h : M ⟶ 𝟙` is the identity of the unit. -/
 @[simp]
-theorem unitPowMap_zero : unitPowMap h 0 = 𝟙 _ :=
-  Category.comp_id _
+theorem unitPowMap_zero : unitPowMap h 0 = 𝟙 _ := by
+  rw [unitPowMap, tensorPowMap_zero, tensorPowUnitIso_zero]
+  exact Category.comp_id _
 
 /-- The tensor power $h^{\otimes (n+1)}$ of a morphism `h : M ⟶ 𝟙` is $M^{\otimes n} \otimes h$
 followed by $h^{\otimes n}$. -/

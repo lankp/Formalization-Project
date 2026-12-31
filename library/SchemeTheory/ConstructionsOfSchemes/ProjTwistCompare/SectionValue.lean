@@ -2,72 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjTwistCompare/SectionValue.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import SchemeTheory.ConstructionsOfSchemes.ProjMapData.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwistCompare.BaseMap
 
 /-!
 # The induced morphism on structure-sheaf sections, pointwise
 
-Sections of `AlgebraicGeometry.Proj.structureSheaf 𝒜` over an open `U` are literally dependent
-functions on `U` into the homogeneous localizations at the points of `U`, cut out by a
-local-fraction condition. This file computes the morphism `mapHom : U(ψ) ⟶ Proj 𝒜` of
-`DCAG.AlgebraicGeometry.ProjTwistChain` on such sections *pointwise*: the value of
-`mapHom.app U r` at a point `y ∈ U(ψ)` is the comparison map on fibres of
-`SchemeTheory.ConstructionsOfSchemes.ProjTwistCompare.BaseMap` applied to the value of `r` at the
-image point. In short, `mapHom` acts on a degree-zero homogeneous fraction `a / s` by `ψ`.
+The value at `y ∈ U(ψ)` of the image of a section `r` of the structure sheaf of `Proj 𝒜` is the
+image of the value of `r` at the image of `y`, under the map `a / s ↦ ψ a / ψ s` of localizations.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjTwistCompare.basePoint`: the image of a point of `U(ψ)` under
-  `mapHom`, bound at the `ProjectiveSpectrum` spelling.
-* `DCAG.AlgebraicGeometry.ProjTwistCompare.fibreHom`: the fibre comparison at a point of
-  `U(ψ)`.
-* `DCAG.AlgebraicGeometry.ProjTwistCompare.localRingHom_mapId`: the fibre comparison commutes
-  with the maps from a localization away from an element into a localization at a prime.
-* `DCAG.AlgebraicGeometry.ProjTwistCompare.val_app_basicOpen`: the pointwise formula on a
-  standard open, where the sections of the structure sheaf are `𝒜_{(g)}`.
-* `DCAG.AlgebraicGeometry.ProjTwistCompare.val_app`: the pointwise formula on an arbitrary
-  open.
-
-## Implementation notes
-
-The route is
-`DCAG.AlgebraicGeometry.ProjTwistChain.awayToSection_comp_appLE_mapHom` — Tag 01MY part (2)
-as a square of degree-zero homogeneous localizations — pushed to points, and then spread from
-standard opens to arbitrary opens along
-`DCAG.AlgebraicGeometry.ProjShared.exists_basicOpen_homogeneous_le`, the statement that the
-standard opens of positive-degree homogeneous elements form a basis. Nothing unwinds the gluing
-that defines `mapHom`, and nothing computes a stalk map.
-
-Three definitional facts make this cheap, and they are worth recording because the obvious
-expectation is that they fail. Sections of an open subscheme of `Proj ℬ` over `V` are *equal*,
-not merely isomorphic, to sections of `Proj ℬ` over the image of `V`; every restriction map of
-the structure sheaf is literally restriction of dependent functions; and `Scheme.Hom.appLE` is
-`Scheme.Hom.app` followed by such a restriction. Consequently each of the three reduction steps
-— from `app` to `appLE`, from `appLE` along the open immersion to plain restriction, and from a
-value on a larger open to a value on a smaller one — holds by `rfl`, with no transport along an
-equality of opens, even though the opens involved are only propositionally equal.
-
-The final step is purely algebraic, and is where Mathlib does the work:
-`AlgebraicGeometry.Proj.awayToSection` is *defined* by `HomogeneousLocalization.mapId`, the
-fibre comparison is `HomogeneousLocalization.localRingHom`, and both are instances of
-`HomogeneousLocalization.map`, so the square between them is a consequence of
-`HomogeneousLocalization.map_map` and proof irrelevance in the membership side conditions — it
-reduces to `rfl` on a representative fraction.
-
-The transparency gotchas of the neighbouring files appear in the same places: the carrier of
-`Proj 𝒜` is not `ProjectiveSpectrum 𝒜` at instance transparency, so the primality of a point's
-homogeneous ideal is not found unless the point is bound at the `ProjectiveSpectrum` spelling.
-That is why `basePoint` and `ambientPoint` are definitions rather than being inlined.
-
-## What is not done
-
-Nothing of the comparison map on twists is done here; it is built on top of this file, in
-`SchemeTheory.ConstructionsOfSchemes.ProjTwistCompare.Twist`, where `val_app` is exactly the
-semilinearity of the fibrewise comparison over `Γ(Proj 𝒜, U)`.
+* `DCAG.AlgebraicGeometry.ProjTwistCompare.basePoint`: The image of a point of `U(ψ)` under the
+  induced morphism, as a point of the homogeneous spectrum of `𝒜`.
+* `DCAG.AlgebraicGeometry.ProjTwistCompare.fibreHom`: The comparison map on structure-sheaf fibres
+  at a point of `U(ψ)`.
+* `DCAG.AlgebraicGeometry.ProjTwistCompare.localRingHom_mapId`: The map of fibres sends the image of
+  a fraction `a / gⁿ` of degree zero to the image of `ψ a / (ψ g)ⁿ`.
+* `DCAG.AlgebraicGeometry.ProjTwistCompare.val_app_basicOpen`: On `D₊(g)`, where the sections of the
+  structure sheaf are `𝒜_{(g)}`, the value at `y` of the image of a section is the image of its
+  value at the image of `y`.
+* `DCAG.AlgebraicGeometry.ProjTwistCompare.val_app`: For an open `U` of `Proj 𝒜`, a section `r` of
+  the structure sheaf over `U` and a point `y` of `U(ψ)` over `U`, the value at `y` of the image of
+  `r` is the image of the value of `r` at the image of `y`.
 
 ## References
 
@@ -93,45 +56,40 @@ variable {A B : Type u} {σ : Type w} {τ : Type w'}
 
 /-! ### The image point and the fibre comparison at it -/
 
-/-- The image of a point of `U(ψ)` under the induced morphism, as a point of `Proj 𝒜`. Kept as
-a definition so that it is bound at the `ProjectiveSpectrum` spelling, where the primality of
-its homogeneous ideal is found by instance search. -/
-public def basePoint (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
+/-- The image of a point of `U(ψ)` under the induced morphism, as a point of the homogeneous
+spectrum of `𝒜`. -/
+def basePoint (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
     ProjectiveSpectrum 𝒜 := (mapHom 𝒜 ℬ ψ).base y
 
 /-- The point of `Proj ℬ` underlying a point of `U(ψ)`. -/
-public def ambientPoint (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
+def ambientPoint (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
     ProjectiveSpectrum ℬ := y.1
 
-/-- The homogeneous ideal at `basePoint` is the `ψ`-preimage of the one at the point. -/
-public theorem basePoint_asHomogeneousIdeal (ψ : 𝒜 →+*ᵍ ℬ)
+/-- The homogeneous ideal of `basePoint` is the inverse image under `ψ` of that of the point. -/
+theorem basePoint_asHomogeneousIdeal (ψ : 𝒜 →+*ᵍ ℬ)
     (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
     (basePoint 𝒜 ℬ ψ y).asHomogeneousIdeal =
       (ambientPoint 𝒜 ℬ ψ y).asHomogeneousIdeal.comap ψ :=
   mapHom_base_asHomogeneousIdeal 𝒜 ℬ ψ y
 
 /-- The comparison map on structure-sheaf fibres at a point of `U(ψ)`. -/
-public def fibreHom (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
+def fibreHom (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
     AtPrime 𝒜 (basePoint 𝒜 ℬ ψ y).asHomogeneousIdeal.toIdeal →+*
       AtPrime ℬ (ambientPoint 𝒜 ℬ ψ y).asHomogeneousIdeal.toIdeal :=
   homogeneousFibreMap 𝒜 ℬ ψ _ _ (basePoint_asHomogeneousIdeal 𝒜 ℬ ψ y)
 
 omit [AddSubgroupClass σ A] [GradedRing 𝒜] in
 /-- A point of an open `V ⊆ U(ψ)` gives a point of the image of `V`. -/
-public theorem mem_image_of_mem (ψ : 𝒜 →+*ᵍ ℬ) {V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens}
+theorem mem_image_of_mem (ψ : 𝒜 →+*ᵍ ℬ) {V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens}
     (y : (mapDomain 𝒜 ℬ ψ).toScheme) (hy : y ∈ V) :
     (y.1 : AlgebraicGeometry.Proj ℬ) ∈ (mapDomain 𝒜 ℬ ψ).ι ''ᵁ V :=
   ⟨y, hy, rfl⟩
 
 /-! ### The algebraic square -/
 
-/-- The fibre comparison commutes with the maps out of a localization away from an element: a
-degree-zero homogeneous fraction `a / gⁿ` of `𝒜`, pushed into the fibre at a prime and then
-mapped by `ψ`, is `ψ a / (ψ g)ⁿ` pushed into the fibre at the corresponding prime of `ℬ`.
-
-Both sides are instances of `HomogeneousLocalization.map`, so on a representative fraction they
-are the same term, the membership side conditions being proof-irrelevant. -/
-public theorem localRingHom_mapId (ψ : 𝒜 →+*ᵍ ℬ) {I : Ideal A} [I.IsPrime] {J : Ideal B}
+/-- The map of fibres sends the image of a fraction `a / gⁿ` of degree zero to the image of `ψ a /
+(ψ g)ⁿ`. -/
+theorem localRingHom_mapId (ψ : 𝒜 →+*ᵍ ℬ) {I : Ideal A} [I.IsPrime] {J : Ideal B}
     [J.IsPrime] (hIJ : I = Ideal.comap (ψ : A →+* B) J) {g : A}
     (h₁ : Submonoid.powers g ≤ I.primeCompl)
     (h₂ : Submonoid.powers (ψ g) ≤ J.primeCompl) (w : HomogeneousLocalization.Away 𝒜 g) :
@@ -143,10 +101,9 @@ public theorem localRingHom_mapId (ψ : 𝒜 →+*ᵍ ℬ) {I : Ideal A} [I.IsPr
 
 /-! ### The pointwise formula -/
 
-/-- **The pointwise form of Tag 01MY part (2) on a standard open.** On `D₊(g)`, where the
-sections of the structure sheaf are the degree-zero homogeneous localization `𝒜_{(g)}`, the
-induced morphism acts fibre by fibre through `ψ`. -/
-public theorem val_app_basicOpen (ψ : 𝒜 →+*ᵍ ℬ) {d : ℕ} (hd : 0 < d) {g : A} (hg : g ∈ 𝒜 d)
+/-- On `D₊(g)`, where the sections of the structure sheaf are `𝒜_{(g)}`, the value at `y` of the
+image of a section is the image of its value at the image of `y`. -/
+theorem val_app_basicOpen (ψ : 𝒜 →+*ᵍ ℬ) {d : ℕ} (hd : 0 < d) {g : A} (hg : g ∈ 𝒜 d)
     (w : HomogeneousLocalization.Away 𝒜 g) (y : (mapDomain 𝒜 ℬ ψ).toScheme)
     (hy : y ∈ mapHom 𝒜 ℬ ψ ⁻¹ᵁ Proj.basicOpen 𝒜 g) :
     (((mapHom 𝒜 ℬ ψ).app (Proj.basicOpen 𝒜 g)).hom'
@@ -157,21 +114,16 @@ public theorem val_app_basicOpen (ψ : 𝒜 →+*ᵍ ℬ) {d : ℕ} (hd : 0 < d)
   have hzg : ψ g ∉ (ambientPoint 𝒜 ℬ ψ y).asHomogeneousIdeal :=
     (notMem_mapHom_base_iff 𝒜 ℬ ψ y hg).mp hxg
   have hyV : y ∈ (mapDomain 𝒜 ℬ ψ).ι ⁻¹ᵁ Proj.basicOpen ℬ (ψ g) := hzg
-  refine (congrArg (fun s => s.1 ⟨y.1, mem_image_of_mem 𝒜 ℬ ψ y hyV⟩)
+  refine (congrArg (fun s ↦ s.1 ⟨y.1, mem_image_of_mem 𝒜 ℬ ψ y hyV⟩)
     (ConcreteCategory.congr_hom (awayToSection_comp_appLE_mapHom 𝒜 ℬ ψ g d hg hd) w)).trans ?_
   exact (localRingHom_mapId 𝒜 ℬ ψ
     (congrArg HomogeneousIdeal.toIdeal (basePoint_asHomogeneousIdeal 𝒜 ℬ ψ y))
     (Submonoid.powers_le.mpr hxg) (Submonoid.powers_le.mpr hzg) w).symm
 
-/-- **The pointwise form of Tag 01MY part (2).** For any open `U` of `Proj 𝒜`, any section `r`
-of the structure sheaf over `U`, and any point `y` of `U(ψ)` mapping into `U`, the value at `y`
-of the pulled-back section is the fibre comparison applied to the value of `r` at the image of
-`y`.
-
-Nothing in the statement refers to standard opens: this is the statement needed to see the
-action of `Γ(Proj 𝒜, U)` on pushed-forward sections, and hence the statement needed to turn a
-pointwise comparison of twisting sheaves into a morphism of sheaves of modules. -/
-public theorem val_app (ψ : 𝒜 →+*ᵍ ℬ) (U : (AlgebraicGeometry.Proj 𝒜).Opens)
+/-- For an open `U` of `Proj 𝒜`, a section `r` of the structure sheaf over `U` and a point `y` of
+`U(ψ)` over `U`, the value at `y` of the image of `r` is the image of the value of `r` at the image
+of `y`. -/
+theorem val_app (ψ : 𝒜 →+*ᵍ ℬ) (U : (AlgebraicGeometry.Proj 𝒜).Opens)
     (r : Γ(AlgebraicGeometry.Proj 𝒜, U)) (y : (mapDomain 𝒜 ℬ ψ).toScheme)
     (hy : y ∈ mapHom 𝒜 ℬ ψ ⁻¹ᵁ U) :
     (((mapHom 𝒜 ℬ ψ).app U).hom' r).1 ⟨y.1, mem_image_of_mem 𝒜 ℬ ψ y hy⟩ =
@@ -192,9 +144,7 @@ public theorem val_app (ψ : 𝒜 →+*ᵍ ℬ) (U : (AlgebraicGeometry.Proj �
   have hmap := Scheme.Hom.map_appLE (mapHom 𝒜 ℬ ψ)
     (U := Proj.basicOpen 𝒜 g) (U' := U)
     (V := mapHom 𝒜 ℬ ψ ⁻¹ᵁ Proj.basicOpen 𝒜 g) le_rfl (homOfLE hgU).op
-  exact (congrArg (fun s => s.1 ⟨y.1, mem_image_of_mem 𝒜 ℬ ψ y hyg⟩)
+  exact (congrArg (fun s ↦ s.1 ⟨y.1, mem_image_of_mem 𝒜 ℬ ψ y hyg⟩)
     (ConcreteCategory.congr_hom hmap r)).symm.trans key
 
 end DCAG.AlgebraicGeometry.ProjTwistCompare
-
-end

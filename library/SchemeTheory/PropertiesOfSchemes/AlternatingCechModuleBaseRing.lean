@@ -2,35 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/AlternatingCechModuleBaseRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.Algebra.Category.Ring.Constructions
-public import Mathlib.RingTheory.IsTensorProduct
 public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleComplex
 
 /-!
-# The structural ring maps of a base change form a pushout square
+# Rings of functions of a base change
 
-Let `f : X ⟶ Spec A` be a scheme over an affine base, let `φ : A → A'` be a ring map and let
-`f' : X' ⟶ Spec A'` be the base change of `f` along `Spec φ`, with projection `g : X' ⟶ X`,
-presented as an arbitrary cartesian square. For an affine open `W` of `X` the preimage
-`g ⁻¹ᵁ W` is again affine and the four structural ring maps form a pushout square of rings:
-`Γ(X', g ⁻¹ᵁ W) = A' ⊗_A Γ(X, W)`. We also show that base change of modules is transitive across
-a pushout square of rings.
+Let `X'` be the base change of `f : X ⟶ Spec A` along `Spec A' ⟶ Spec A`, with projection
+`g : X' ⟶ X`, and let `W` be an affine open of `X`.
 
 ## Main results
 
-* `DCAG.Cech.isBaseChange_restrictScalars_of_isPushout`: base change of modules is transitive
-  across a pushout square of rings.
-* `DCAG.Cech.baseRingHom_comp_app`: the structural ring maps commute with `φ` and `g`.
-* `DCAG.Cech.isAffineOpen_preimage_of_isPullback`: `g ⁻¹ᵁ W` is affine when `W` is.
-* `DCAG.Cech.isPushout_baseRingHom`: the structural square is a pushout of rings.
+* `DCAG.Cech.isPushout_baseRingHom`: `Γ(X', g ⁻¹ᵁ W)` is the pushout `A' ⊗ Γ(X, W)` over `A`.
+* `DCAG.Cech.isAffineOpen_preimage_of_isPullback`: `g ⁻¹ᵁ W` is affine.
+* `DCAG.Cech.isBaseChange_restrictScalars_of_isPushout`: for a pushout `S` of `A'` and `R` over `A`,
+  a base change of modules along `R → S` is one along `A → A'`.
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite AlgebraicGeometry
 
@@ -38,15 +32,10 @@ open scoped TensorProduct
 
 universe u
 
-noncomputable section
-
 namespace DCAG.Cech
 
-/-! ### Transitivity of base change across a pushout of rings -/
-
-/-- **Base change is transitive across a pushout of rings.** If `S` is the pushout of
-`A → A'` and `A → R` and `c : M →ₗ[R] N` exhibits `N` as `S ⊗[R] M`, then `c` exhibits `N`
-as `A' ⊗[A] M`. -/
+/-- Let `S` be the pushout of `A'` and `R` over `A`. If `c : M →ₗ[R] N` exhibits `N` as `S ⊗[R] M`,
+then it exhibits `N` as `A' ⊗[A] M`. -/
 theorem isBaseChange_restrictScalars_of_isPushout
     {A A' R S : Type u} [CommRing A] [CommRing A'] [CommRing R] [CommRing S]
     [Algebra A A'] [Algebra A R] [Algebra R S] [Algebra A' S] [Algebra A S]
@@ -58,7 +47,7 @@ theorem isBaseChange_restrictScalars_of_isPushout
     IsBaseChange A' (c.restrictScalars A) :=
   IsBaseChange.of_equiv
     ((Algebra.IsPushout.cancelBaseChange A A' R S M).symm ≪≫ₗ hc.equiv.restrictScalars A')
-    fun m => by
+    fun m ↦ by
       have h : (Algebra.IsPushout.cancelBaseChange A A' R S M).symm (1 ⊗ₜ[A] m)
           = (1 : S) ⊗ₜ[R] m :=
         (LinearEquiv.symm_apply_eq _).mpr
@@ -66,23 +55,20 @@ theorem isBaseChange_restrictScalars_of_isPushout
       simp only [LinearEquiv.trans_apply, LinearEquiv.restrictScalars_apply, h,
         IsBaseChange.equiv_tmul, one_smul, LinearMap.restrictScalars_apply]
 
-/-! ### The structural square of a base change of schemes -/
-
 variable {A A' : Type u} [CommRing A] [CommRing A'] (φ : A →+* A')
   {X X' : Scheme.{u}} (f : X ⟶ Spec (.of A)) (f' : X' ⟶ Spec (.of A')) (g : X' ⟶ X)
 
-/-- The `A`-algebra structure on `Γ(X, W)` through the structural map of `f`. -/
+/-- The `A`-algebra structure on `Γ(X, W)`. -/
 @[instance_reducible]
 def baseAlgebra (W : X.Opens) : Algebra A Γ(X, W) :=
   (baseRingHom f W).hom.toAlgebra
 
-/-- The structural ring map of `DCAG.Cech.baseRingHom`, written with the canonical
-identification `Γ(Spec A, ⊤) ≅ A` rather than with `AlgebraicGeometry.toSpecΓ`. -/
+/-- The structure map `A → Γ(X, W)` in terms of `Scheme.ΓSpecIso` and `Scheme.Hom.appLE`. -/
 private theorem baseRingHom_eq_ΓSpecIso_inv_appLE (W : X.Opens) (h : W ≤ f ⁻¹ᵁ ⊤) :
     baseRingHom f W = (Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appLE ⊤ W h :=
   rfl
 
-/-- The structural ring maps of the two schemes commute with `φ` and with `g`. -/
+/-- The structure maps of `X` and `X'` commute with `φ` and `g`. -/
 theorem baseRingHom_comp_app
     (hsq : IsPullback g f' f (Spec.map (CommRingCat.ofHom φ))) (W : X.Opens) :
     baseRingHom f W ≫ g.app W = CommRingCat.ofHom φ ≫ baseRingHom f' (g ⁻¹ᵁ W) := by
@@ -94,18 +80,18 @@ theorem baseRingHom_comp_app
   simp only [hsq.w, Scheme.Hom.comp_appLE, Scheme.Hom.preimage_top,
     ← Scheme.ΓSpecIso_inv_naturality_assoc]
 
-/-- The top open of `Spec A'` lies over the top open of `Spec A`. -/
+/-- The preimage of `⊤` in `Spec A'` is `⊤`. -/
 private theorem top_le_preimage_top :
     (⊤ : (Spec (CommRingCat.of A')).Opens)
       ≤ Spec.map (CommRingCat.ofHom φ) ⁻¹ᵁ (⊤ : (Spec (CommRingCat.of A)).Opens) :=
   le_top
 
-/-- `g ⁻¹ᵁ W` is its intersection with the preimage under `f'` of the top open of `Spec A'`. -/
+/-- The open `g ⁻¹ᵁ W` is its intersection with the preimage of `⊤` in `Spec A'`. -/
 private theorem preimage_eq_inf_preimage_top (W : X.Opens) :
     g ⁻¹ᵁ W = g ⁻¹ᵁ W ⊓ f' ⁻¹ᵁ (⊤ : (Spec (CommRingCat.of A')).Opens) :=
   (inf_eq_left.2 le_top).symm
 
-/-- **The preimage of an affine open under a base change of an affine base is affine.** -/
+/-- The preimage of an affine open in a base change of an affine base is affine. -/
 theorem isAffineOpen_preimage_of_isPullback
     (hsq : IsPullback g f' f (Spec.map (CommRingCat.ofHom φ)))
     {W : X.Opens} (hW : IsAffineOpen W) : IsAffineOpen (g ⁻¹ᵁ W) := by
@@ -117,9 +103,8 @@ theorem isAffineOpen_preimage_of_isPullback
   exact .of_isIso (Scheme.Hom.isPullback_resLE hsq (top_le_preimage_top φ) le_top
     (preimage_eq_inf_preimage_top f' g W)).isoPullback.hom
 
-/-- **The structural ring maps of a base change form a pushout square.** For a cartesian
-square over an affine base and an affine open `W` of `X`, the ring of functions on
-`g ⁻¹ᵁ W` is `A' ⊗_A Γ(X, W)`. -/
+/-- For an affine open `W`, the ring of functions on `g ⁻¹ᵁ W` is the pushout of `Γ(X, W)` and `A'`
+over `A`. -/
 theorem isPushout_baseRingHom
     (hsq : IsPullback g f' f (Spec.map (CommRingCat.ofHom φ)))
     {W : X.Opens} (hW : IsAffineOpen W) :
@@ -141,7 +126,3 @@ theorem isPushout_baseRingHom
     exact (baseRingHom_eq_ΓSpecIso_inv_appLE f' (g ⁻¹ᵁ W) le_top).symm
 
 end DCAG.Cech
-
-end
-
-end

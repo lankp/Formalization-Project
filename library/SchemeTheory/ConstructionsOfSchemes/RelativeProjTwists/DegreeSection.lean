@@ -2,48 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjTwists/DegreeSection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwistSectionRing
-public import SchemeTheory.ConstructionsOfSchemes.GradedLocalization.ModuleMaps
-public import SchemeTheory.ConstructionsOfSchemes.ProjStalkGlobalSections.GlobalSections
 
 /-!
 # Homogeneous elements as global sections of the twists on Proj
 
-Let `S` be a commutative ring with a nonnegative grading `𝒮 : ℕ → σ`. A homogeneous element of
-degree `n` determines a global section of the `n`-th twist `𝒪(n)` of the structure sheaf of
-`Proj(S)`, whose value at every point is the fraction `a / 1`. That section is
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection`, an element of the group
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.twistGlobalSections 𝒮 n`.
+Let `S` be a commutative ring with a nonnegative grading. A homogeneous element `a` of degree `n`
+gives the global section of the twist `𝒪(n)` on `Proj(S)` with the value `a / 1` at every point.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjTwistSections.mem_twistGrading_zero`: a homogeneous element of
-  degree `n` lies in the degree-zero piece of the `n`-th shift of the regular graded module.
-* `DCAG.AlgebraicGeometry.ProjTwistSections.degreeSection_apply`: the value of the section at
-  a point is `a / 1`.
-* `DCAG.AlgebraicGeometry.ProjTwistSections.degreeSection_stalk`: its germ at a homogeneous
-  prime is `a / 1`.
-
-## Implementation notes
-
-The twist `𝒪(n)` is the sheaf associated with the shifted graded module `S(n)`, whose degree-zero
-piece is the degree-`n` piece of `S`, so the degree-`n` section map is
-`DCAG.AlgebraicGeometry.ProjStalkGlobalSections.degreeZeroToGlobalSections` applied to the
-shifted module, with `a ∈ 𝒮 n` read as `a ∈ (twistGrading 𝒮 n) 0`.
-
-The degree is kept as a single free variable `n : ℕ` and the membership proof is produced once,
-by `mem_twistGrading_zero`: the degree of a homogeneous element occurs inside the proofs carried
-by the Proj constructions, so two syntactically different degrees cannot be related by rewriting.
-
-The local transparency attributes are needed because the sheaf-of-modules index built by
-composing the structure sheaf with the forgetful functor, and the one the twist is stated over,
-are two spellings of one object; instance search and motive checks cross between them only when
-those wrappers are reducible.
+* `DCAG.AlgebraicGeometry.ProjTwistSections.mem_twistGrading_zero`: A homogeneous element of degree
+  `n` lies in the degree-zero piece of the `n`-th shift of the regular graded module.
+* `DCAG.AlgebraicGeometry.ProjTwistSections.degreeSection_apply`: The value at a point of `Proj(S)`
+  of the global section of `𝒪(n)` given by a homogeneous element `a` of degree `n` is the fraction
+  `a / 1`.
+* `DCAG.AlgebraicGeometry.ProjTwistSections.degreeSection_stalk`: The germ at a homogeneous prime of
+  the global section of `𝒪(n)` given by a homogeneous element `a` of degree `n` is the fraction `a /
+  1`.
 
 ## References
 
@@ -74,22 +55,22 @@ variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClas
 omit [GradedRing 𝒮] in
 /-- A homogeneous element of degree `n` lies in the degree-zero piece of the `n`-th shift of
 the regular graded module. -/
-public theorem mem_twistGrading_zero {n : ℕ} (a : 𝒮 n) :
+theorem mem_twistGrading_zero {n : ℕ} (a : 𝒮 n) :
     (a : S) ∈ twistGrading (S := S) 𝒮 (n : ℤ) 0 := by
   simp
 
-/-- The value at a point of `Proj(S)` of the global section of `𝒪(n)` attached to a homogeneous
-element `a` of degree `n` is the fraction `a / 1`. -/
-public theorem degreeSection_apply (n : ℕ) (a : 𝒮 n)
+/-- The value at a point of `Proj(S)` of the global section of `𝒪(n)` given by a homogeneous element
+`a` of degree `n` is the fraction `a / 1`. -/
+theorem degreeSection_apply (n : ℕ) (a : 𝒮 n)
     (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
     (AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection 𝒮 n a).1 x =
       LocalizedModule.mk (a : S) (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
   degreeZeroToGlobalSections_apply 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ))
     ⟨(a : S), mem_twistGrading_zero 𝒮 a⟩ x
 
-/-- The germ at a homogeneous prime of the global section of `𝒪(n)` attached to a homogeneous
-element `a` of degree `n` is the fraction `a / 1`. -/
-public theorem degreeSection_stalk (n : ℕ) (a : 𝒮 n) (x : ProjectiveSpectrum.top 𝒮) :
+/-- The germ at a homogeneous prime of the global section of `𝒪(n)` given by a homogeneous element
+`a` of degree `n` is the fraction `a / 1`. -/
+theorem degreeSection_stalk (n : ℕ) (a : 𝒮 n) (x : ProjectiveSpectrum.top 𝒮) :
     ((associatedModuleSheafStalkEquiv 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ)) x
       (associatedModuleSheafGerm 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ)) x ⊤
         (show x ∈ (⊤ : Opens (ProjectiveSpectrum.top 𝒮)) from trivial)
@@ -101,5 +82,3 @@ public theorem degreeSection_stalk (n : ℕ) (a : 𝒮 n) (x : ProjectiveSpectru
     ⟨(a : S), mem_twistGrading_zero 𝒮 a⟩
 
 end DCAG.AlgebraicGeometry.ProjTwistSections
-
-end

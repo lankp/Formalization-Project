@@ -5,11 +5,18 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+import SchemeTheory.CohomologyOfSchemes.ProperLimitStage.NoetherianChow
+import SchemeTheory.LimitsOfSchemes.AffineNoetherianApproximation
+import SchemeTheory.LimitsOfSchemes.Descent.Finiteness.ClosedImmersionLimit
+import SchemeTheory.LimitsOfSchemes.FiniteTypeApproximation.MapToFiniteType
+import SchemeTheory.LimitsOfSchemes.ProperImageSystemModels
+import SchemeTheory.MoreOnFlatness.SubschemeLimitQcqs
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.ConstructionsOfSchemes.Nagata
 import SchemeTheory.Divisors.GenericFunctions.GenericPoints
-import SchemeTheory.LimitsOfSchemes.ChowQcqs.Basic
+import SchemeTheory.LimitsOfSchemes.GenericPoints
 import SchemeTheory.MoreOnFlatness.NagataCompactification.Basic
 public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
 import SchemeTheory.MorphismsOfSchemes.Birational.Domination
@@ -17,7 +24,7 @@ import SchemeTheory.MorphismsOfSchemes.Birational.Stability
 import SchemeTheory.MorphismsOfSchemes.NagataNormalization.FiniteType
 import SchemeTheory.MorphismsOfSchemes.Properties.ExcellentCriteria
 public import SchemeTheory.PropertiesOfSchemes.Normal
-import SchemeTheory.ResolutionOfSurfaces.ResolutionOfSurfaces.QuadraticTransformations.PointBlowupChain
+import SchemeTheory.ResolutionOfSurfaces.QuadraticTransformations.PointBlowupChain
 
 /-!
 # Normal compactifications of birational models

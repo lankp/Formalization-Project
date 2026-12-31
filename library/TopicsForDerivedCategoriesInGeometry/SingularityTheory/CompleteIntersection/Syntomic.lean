@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.DiscriminantsAndDifferents.Morphisms.Syntomic.QuasiFinite
+public import SchemeTheory.DiscriminantsAndDifferents.SyntomicFibres
 public import SchemeTheory.MorphismsOfSchemes.Fiber.Proper
 public import SchemeTheory.MorphismsOfSchemes.LocalCompleteIntersection
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.FiberCriterion

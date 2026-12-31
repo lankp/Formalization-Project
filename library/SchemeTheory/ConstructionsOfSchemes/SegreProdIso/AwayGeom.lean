@@ -2,37 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SegreProdIso/AwayGeom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.SegreChartProduct.Ring
-public import Mathlib.AlgebraicGeometry.Pullbacks
 
 /-!
-# `Spec` of a ring isomorphism, and the geometric form of `awayCongr`
+# Isomorphisms of spectra from ring isomorphisms, and equal homogeneous elements
 
-Two pieces of glue needed to compare the chart-level ring isomorphisms of
-`library/SchemeTheory/ConstructionsOfSchemes/SegreChartProduct/Ring.lean` with morphisms of schemes.
+The isomorphism of spectra given by a ring isomorphism, and the standard charts of `Proj` at two
+equal homogeneous elements.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.SegreProdIso.specIsoOfRingEquiv`: `Spec` of a ring isomorphism, as an
-  isomorphism of schemes whose `hom` is `Spec.map` of the forward ring homomorphism *by
-  definition*.  `AlgebraicGeometry.Spec` is a functor out of the opposite category, so the
-  isomorphism obtained from `CategoryTheory.Functor.mapIso` has the wrong objects up to
-  `Opposite.op`, and its `hom` is not syntactically a `Spec.map`; both matter when the
-  isomorphism is fed to `CategoryTheory.IsPullback.of_iso`.
+* `DCAG.AlgebraicGeometry.SegreProdIso.specIsoOfRingEquiv`: The isomorphism of spectra given by a
+  ring isomorphism.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.SegreProdIso.basicOpenToSpec_awayCongr`: the geometric content of
-  `DCAG.AlgebraicGeometry.SegreChartProduct.awayCongr`.  Transporting a degree-zero homogeneous
-  localisation along an equality of elements is, on `Spec`, the transport of the standard open
-  along the induced equality of opens.  This is what lets the geometric layer, which localises at
-  `DCAG.AlgebraicGeometry.SegreProjection.substLeftGraded R X Y j (MvPolynomial.X i)`, be
-  compared with the ring-theoretic layer, which localises at
-  `DCAG.AlgebraicGeometry.SegreCharts.genSub R X Y (i, j)`.
+* `DCAG.AlgebraicGeometry.SegreProdIso.basicOpenToSpec_awayCongr`: Let `f = g`. The map `D₊(g) ⟶
+  Spec A_{(g)}` followed by the morphism of spectra of `A_{(f)} ≃+* A_{(g)}` is `D₊(g) ≅ D₊(f)`
+  followed by `D₊(f) ⟶ Spec A_{(f)}`.
 
 ## References
 
@@ -49,9 +41,8 @@ universe u w
 
 /-! ### `Spec` of a ring isomorphism -/
 
-/-- **`Spec` of a ring isomorphism.**  The `hom` field is `Spec.map` of the forward ring
-homomorphism by definition, which is what the comparison lemmas need. -/
-public def specIsoOfRingEquiv {S T : Type u} [CommRing S] [CommRing T] (e : S ≃+* T) :
+/-- The isomorphism of spectra given by a ring isomorphism. -/
+def specIsoOfRingEquiv {S T : Type u} [CommRing S] [CommRing T] (e : S ≃+* T) :
     Spec (CommRingCat.of T) ≅ Spec (CommRingCat.of S) where
   hom := Spec.map (CommRingCat.ofHom e.toRingHom)
   inv := Spec.map (CommRingCat.ofHom e.symm.toRingHom)
@@ -73,12 +64,12 @@ public def specIsoOfRingEquiv {S T : Type u} [CommRing S] [CommRing T] (e : S �
     rw [← Spec.map_comp, h, CommRingCat.ofHom_id, Spec.map_id]
 
 /-- The `hom` of `specIsoOfRingEquiv e` is `Spec.map` of `e`. -/
-@[simp] public theorem specIsoOfRingEquiv_hom {S T : Type u} [CommRing S] [CommRing T]
+@[simp] theorem specIsoOfRingEquiv_hom {S T : Type u} [CommRing S] [CommRing T]
     (e : S ≃+* T) :
     (specIsoOfRingEquiv e).hom = Spec.map (CommRingCat.ofHom e.toRingHom) := rfl
 
 /-- The `inv` of `specIsoOfRingEquiv e` is `Spec.map` of `e.symm`. -/
-@[simp] public theorem specIsoOfRingEquiv_inv {S T : Type u} [CommRing S] [CommRing T]
+@[simp] theorem specIsoOfRingEquiv_inv {S T : Type u} [CommRing S] [CommRing T]
     (e : S ≃+* T) :
     (specIsoOfRingEquiv e).inv = Spec.map (CommRingCat.ofHom e.symm.toRingHom) := rfl
 
@@ -89,12 +80,10 @@ section AwayCongr
 variable {A : Type u} [CommRing A] {σ : Type w} [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-/-- **The geometric form of `DCAG.AlgebraicGeometry.SegreChartProduct.awayCongr`.**  If `f = g`
-then the canonical map `D₊(g) ⟶ Spec A_{(g)}` followed by `Spec` of the transport
-`A_{(f)} ≃+* A_{(g)}` is the transport `D₊(g) ≅ D₊(f)` followed by the canonical map
-`D₊(f) ⟶ Spec A_{(f)}`. -/
+/-- Let `f = g`. The map `D₊(g) ⟶ Spec A_{(g)}` followed by the morphism of spectra of `A_{(f)} ≃+*
+A_{(g)}` is `D₊(g) ≅ D₊(f)` followed by `D₊(f) ⟶ Spec A_{(f)}`. -/
 @[reassoc]
-public theorem basicOpenToSpec_awayCongr {f g : A} (h : f = g) :
+theorem basicOpenToSpec_awayCongr {f g : A} (h : f = g) :
     AlgebraicGeometry.Proj.basicOpenToSpec 𝒜 g ≫
         Spec.map (CommRingCat.ofHom
           (SegreChartProduct.awayCongr 𝒜 h).toRingHom) =
@@ -111,5 +100,3 @@ public theorem basicOpenToSpec_awayCongr {f g : A} (h : f = g) :
 end AwayCongr
 
 end DCAG.AlgebraicGeometry.SegreProdIso
-
-end

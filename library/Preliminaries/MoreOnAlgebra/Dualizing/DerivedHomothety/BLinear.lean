@@ -2,55 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DerivedHomothety/BLinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
 public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomothety.Equivariance
 public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomothety.FiniteDual
 
 /-!
-# The `B`-action on the comparisons behind Tag 0AX0
+# The action of `B` on the derived coextension of scalars
 
-For a homomorphism of commutative rings `f : A →+* B` and a dualizing complex `ω` over `A`, the
-object `RHom_A(B, ω)` of [stacks 0A70] lives in `D(B)`, and
-`Dualizing.restrictScalarsDerivedHomIso` identifies it, after restriction of scalars, with the
-internal derived Hom `RHom_A(B[0], ω)` of [stacks 0A63]. That identification is built from four
-comparisons, and this file proves that multiplication by `b` crosses all four: it starts as
-`b • 𝟙` on `RHom_A(B, ω)` in the `B`-linear category `D(B)` and arrives as the derived dual of
-multiplication by `b` on `B[0]`.
-
-The crossing is not formal. On the coextension side the `B`-action on `Hom_A(B, M)` is
-precomposition with multiplication on `B` (`ModuleCat.CoextendScalars.smul_apply'`), while
-`Dualizing.coextendScalarsHomLinearEquiv` presents the same module as maps out of `B[0]`; the two
-agree because `B` is commutative, which is the content of
-`Dualizing.coextendScalarsHomLinearEquiv_smul`. On the internal-Hom side the crossing is the
-naturality of the K-injective model in its first variable,
-`Dualizing.derivedInternalHomModelIso₂_naturality_left`.
-
-With the crossing available, the degree-zero half of the Hom computation of [stacks 0AX0] becomes
-an identification of `End_{D(B)}(RHom_A(B, ω))` with `Hom_{D(A)}(1, B[0])` carrying `b • φ` to
-`φ` postcomposed with multiplication by `b`; that is
-`Dualizing.exists_endAddEquiv_hom_derivedTensorUnit`, and it is where the biduality theorem of
-[stacks 0A7C] and the adjunction of [stacks 0A70] are consumed.
+Let `f : A → B` be a homomorphism of commutative rings and `ω` an object of `D(A)`. Over `A` the
+object `RHom_A(B, ω)` is the internal derived Hom from `B` to `ω`, and the multiplication by an
+element of `B` corresponds to that on the source `B`. If `f` is finite and `ω` dualizing, the
+endomorphisms of `RHom_A(B, ω)` are the morphisms `A ⟶ B` in `D(A)`, compatibly with the action of
+`B`.
 
 ## Main definitions
 
-* `Dualizing.targetMul` — multiplication by `b`, as an `A`-linear endomorphism of
-  `Dualizing.targetAsModule`.
-* `Dualizing.postcompAddEquiv` — postcomposition with an isomorphism, additively.
+* `Dualizing.targetMul`: the multiplication by `b` on the `A`-module `B`.
 
 ## Main results
 
-* `Dualizing.coextendScalarsHomLinearEquiv_smul`,
-  `Dualizing.coextendComplexIsoHomComplexSingle_smul`,
-  `Dualizing.restrictScalarsDerivedHomModelIso_smul` — the `B`-action on the three cochain-level
-  comparisons.
-* `Dualizing.restrictScalarsDerivedHomIso_smul` — the `B`-action on the identification of
-  `RHom_A(B, ω)` with `RHom_A(B[0], ω)`.
-* `Dualizing.exists_endAddEquiv_hom_derivedTensorUnit` — derived endomorphisms of `RHom_A(B, ω)`
-  are the morphisms `1 ⟶ B[0]` of `D(A)`, `B`-equivariantly.
+* `Dualizing.restrictScalarsDerivedHomIso_smul`: the first statement.
+* `Dualizing.exists_endAddEquiv_hom_derivedTensorUnit`: the second statement.
 
 ## References
 
@@ -71,16 +47,15 @@ namespace Dualizing
 
 variable {A B : Type u} [CommRing A] [CommRing B]
 
-/-- Multiplication by `b`, as an `A`-linear endomorphism of `Dualizing.targetAsModule`. -/
+/-- The multiplication by `b` on the `A`-module `B`. It is an abbreviation, since it is a
+restriction of scalars. -/
 abbrev targetMul (f : A →+* B) (b : B) :
     targetAsModule.{u, v} f ⟶ targetAsModule.{u, v} f :=
   (ModuleCat.restrictScalars.{max v u} f).map
     (b • 𝟙 (ModuleCat.of B (ULift.{max v u} B)))
 
-/-- The `B`-action on `Hom_A(B, M)` is precomposition with multiplication on `B`: the
-comparison `Dualizing.coextendScalarsHomLinearEquiv` turns `b • w` into `w` precomposed with
-`Dualizing.targetMul`. This is where commutativity of `B` enters: coextension of scalars acts
-by *right* multiplication on the source. -/
+/-- The multiplication by `b` on `Hom_A(B, M)` is the composition with the multiplication by `b` on
+`B`. -/
 theorem coextendScalarsHomLinearEquiv_smul (f : A →+* B) (M : ModuleCat.{max v u} A) (b : B)
     (w : ((ModuleCat.restrictScalars.{max v u} f).obj
       ((ModuleCat.coextendScalars.{u, u, max v u} f).obj M) : Type (max v u))) :
@@ -94,9 +69,8 @@ theorem coextendScalarsHomLinearEquiv_smul (f : A →+* B) (M : ModuleCat.{max v
     (ModuleCat.CoextendScalars.equiv f M w) (b * x.down)
   rw [mul_comm]
 
-/-- **The `B`-action crosses the comparison of complexes.** Under
-`Dualizing.coextendComplexIsoHomComplexSingle`, multiplication by `b` on the degreewise
-coextension `Hom_A(B, I)` becomes precomposition with multiplication by `b` on `B[0]`. -/
+/-- The multiplication by `b` on the complex `Hom_A(B, I)` is that on the source of the Hom complex
+from `B`. -/
 theorem coextendComplexIsoHomComplexSingle_smul (f : A →+* B) (b : B)
     (I : CochainComplex (ModuleCat.{max v u} A) ℤ) :
     ((ModuleCat.restrictScalars.{max v u} f).mapHomologicalComplex (ComplexShape.up ℤ)).map
@@ -109,25 +83,24 @@ theorem coextendComplexIsoHomComplexSingle_smul (f : A →+* B) (b : B)
           I
           ((CochainComplex.singleFunctor (ModuleCat.{max v u} A) 0).map
             (targetMul.{u, v} f b)) := by
-  refine HomologicalComplex.hom_ext _ _ fun n => ModuleCat.hom_ext <| LinearMap.ext fun w => ?_
+  refine HomologicalComplex.hom_ext _ _ fun n ↦ ModuleCat.hom_ext <| LinearMap.ext fun w ↦ ?_
   change Cochain.fromSingleMk
       (ModuleCat.ofHom (coextendScalarsHomLinearEquiv.{u, v} f (I.X n)
         (((ModuleCat.restrictScalars.{max v u} f).map
           (b • 𝟙 ((ModuleCat.coextendScalars.{u, u, max v u} f).obj (I.X n)))).hom w)))
-      (by omega : (0 : ℤ) + n = n) =
+      (by lia : (0 : ℤ) + n = n) =
     Cochain.comp (Cochain.ofHom ((CochainComplex.singleFunctor (ModuleCat.{max v u} A) 0).map
         (targetMul.{u, v} f b)))
       (Cochain.fromSingleMk
         (ModuleCat.ofHom (coextendScalarsHomLinearEquiv.{u, v} f (I.X n) w))
-        (by omega : (0 : ℤ) + n = n)) (zero_add n)
+        (by lia : (0 : ℤ) + n = n)) (zero_add n)
   rw [← Cochain.fromSingleMk_precomp]
   exact congrArg
-    (fun φ => Cochain.fromSingleMk (K := I) (ModuleCat.ofHom φ) (show (0 : ℤ) + n = n by omega))
+    (fun φ ↦ Cochain.fromSingleMk (K := I) (ModuleCat.ofHom φ) (show (0 : ℤ) + n = n by lia))
     (coextendScalarsHomLinearEquiv_smul.{u, v} f (I.X n) b w)
 
-/-- **The `B`-action crosses the cochain model of `RHom_A(B, ω)`.** Under
-`Dualizing.restrictScalarsDerivedHomModelIso`, multiplication by `b` on `RHom_A(B, ω)` becomes
-multiplication by `b` on the degreewise coextension `Hom_A(B, I)`. -/
+/-- Let `I` represent `ω`. The multiplication by `b` on `RHom_A(B, ω)` is that on the complex
+`Hom_A(B, I)`. -/
 theorem restrictScalarsDerivedHomModelIso_smul (f : A →+* B) (b : B)
     {ω : DerivedCategory (ModuleCat.{max v u} A)}
     (I : CochainComplex (ModuleCat.{max v u} A) ℤ) (a : ℤ)
@@ -159,18 +132,21 @@ theorem restrictScalarsDerivedHomModelIso_smul (f : A →+* B) (b : B)
     (b • 𝟙 ((coextendComplex.{u, u, v} f).obj I))
   exact (CommSq.vert_comp ⟨hA⟩ ⟨hB⟩).w
 
-/-- Inverting the horizontal maps of a commuting square. -/
-theorem square_inv {𝒞 : Type*} [Category 𝒞] {A₀ A₁ B₀ B₁ : 𝒞} (m : A₀ ≅ B₀) (m' : A₁ ≅ B₁)
-    {v : A₀ ⟶ A₁} {w : B₀ ⟶ B₁} (h : v ≫ m'.hom = m.hom ≫ w) : w ≫ m'.inv = m.inv ≫ v := by
-  rw [Iso.comp_inv_eq, Category.assoc, h, Iso.inv_hom_id_assoc]
+/-- A bifunctor sends a morphism of the first variable and an isomorphism of the second to a
+commutative square. -/
+private theorem map_op_comp_mapIso_prod {C D E : Type*} [Category* C] [Category* D] [Category* E]
+    (H : Cᵒᵖ × D ⥤ E) {X Y : C} (g : X ⟶ Y) {Z W : D} (e : Z ≅ W) :
+    H.map ((g.op, 𝟙 Z) : (Opposite.op Y, Z) ⟶ (Opposite.op X, Z)) ≫
+        (H.mapIso ((Iso.refl (Opposite.op X)).prod e)).hom =
+      (H.mapIso ((Iso.refl (Opposite.op Y)).prod e)).hom ≫
+        H.map ((g.op, 𝟙 W) : (Opposite.op Y, W) ⟶ (Opposite.op X, W)) := by
+  dsimp only [Functor.mapIso_hom, Iso.prod_hom, Iso.refl_hom]
+  rw [← Functor.map_comp, ← Functor.map_comp]
+  congr 1
+  apply Prod.ext <;> simp
 
-/-- **The `B`-action crosses the identification of `RHom_A(B, ω)` with `RHom_A(B[0], ω)`.**
-Under `Dualizing.restrictScalarsDerivedHomIso`, multiplication by `b` on `RHom_A(B, ω)` becomes
-the derived dual of multiplication by `b` on `B[0]`.
-
-This is the point at which the `B`-structure of `RHom_A(B, ω)` is transported to the first
-variable of the internal derived Hom, and it is the step the source of [stacks 0AX0] leaves
-implicit. -/
+/-- The multiplication by `b` on `RHom_A(B, ω)` is that on the source of the internal derived Hom
+from `B` to `ω`. -/
 theorem restrictScalarsDerivedHomIso_smul [IsNoetherianRing A] (f : A →+* B) (b : B)
     {ω : DerivedCategory (ModuleCat.{max v u} A)}
     (I : CochainComplex (ModuleCat.{max v u} A) ℤ) (a : ℤ)
@@ -199,49 +175,49 @@ theorem restrictScalarsDerivedHomIso_smul [IsNoetherianRing A] (f : A →+* B) (
     ((CochainComplex.singleFunctor (ModuleCat.{max v u} A) 0).map (targetMul.{u, v} f b))
     ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map (targetMul.{u, v} f b))
     hphi I a hGE hinj
-  have h₃ := square_inv _ _ hmodel
-  have h₄ : (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, max v u} A).hom.map
-          ((((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map
-              (targetMul.{u, v} f b)).op, 𝟙 (DerivedCategory.Q.obj I)) :
-            (Opposite.op (targetSingle.{u, v} f), DerivedCategory.Q.obj I) ⟶
-              (Opposite.op (targetSingle.{u, v} f), DerivedCategory.Q.obj I)) ≫
-        ((DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, max v u} A).hom.mapIso
-          ((Iso.refl (Opposite.op (targetSingle.{u, v} f))).prod e.symm)).hom =
-      ((DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, max v u} A).hom.mapIso
-          ((Iso.refl (Opposite.op (targetSingle.{u, v} f))).prod e.symm)).hom ≫
-        (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, max v u} A).hom.map
-          ((((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map
-              (targetMul.{u, v} f b)).op, 𝟙 ω) :
-            (Opposite.op (targetSingle.{u, v} f), ω) ⟶
-              (Opposite.op (targetSingle.{u, v} f), ω)) := by
-    dsimp only [Functor.mapIso_hom, Iso.prod_hom, Iso.refl_hom, Iso.symm_hom]
-    rw [← Functor.map_comp, ← Functor.map_comp]
-    congr 1
-    apply Prod.ext <;> simp
-  exact paste₄ h₁ h₂ h₃ h₄
+  have h₃ := (CommSq.mk hmodel.symm).horiz_inv.w.symm
+  have h₄ := map_op_comp_mapIso_prod
+    (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, max v u} A).hom
+    ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map (targetMul.{u, v} f b)) e.symm
+  exact ((CommSq.mk h₁.symm).horiz_comp (.horiz_comp ⟨h₂.symm⟩
+    (.horiz_comp ⟨h₃.symm⟩ ⟨h₄.symm⟩))).w.symm
 
-/-- Transporting a commuting square along a morphism on the left. -/
-theorem comp_square_right {𝒞 : Type*} [Category 𝒞] {P Q R : 𝒞} (X : P ⟶ Q) {V : Q ⟶ Q}
-    {W : Q ⟶ R} {M : R ⟶ R} (h : V ≫ W = W ≫ M) : (X ≫ V) ≫ W = (X ≫ W) ≫ M := by
-  rw [Category.assoc, h, Category.assoc]
-
-/-- Postcomposition with an isomorphism, as an additive equivalence of morphism groups. -/
-def postcompAddEquiv {C : Type*} [Category C] [Preadditive C] (W : C) {X Y : C} (e : X ≅ Y) :
+/-- The composition with an isomorphism of the target, as an additive isomorphism. -/
+def postcompAddEquiv {C : Type*} [Category* C] [Preadditive C] (W : C) {X Y : C} (e : X ≅ Y) :
     (W ⟶ X) ≃+ (W ⟶ Y) where
-  toFun f := f ≫ e.hom
-  invFun g := g ≫ e.inv
-  left_inv f := by simp
-  right_inv g := by simp
-  map_add' f g := Preadditive.add_comp _ _ _ _ _ _
+  __ := e.homToEquiv
+  map_add' _ _ := Preadditive.add_comp _ _ _ _ _ _
 
-/-- **The derived endomorphisms of `RHom_A(B, ω)` are the morphisms `1 ⟶ B[0]` in `D(A)`**, and
-the `B`-action corresponds to postcomposition with multiplication by `b` on `B[0]`.
+/-- The transposition under an adjunction with linear left adjoint, here restriction of scalars,
+sends the multiplication by `b` to that on the source. -/
+private theorem homAddEquiv_symm_smul (f : A →+* B)
+    (adj : (ModuleCat.restrictScalars.{max v u} f).mapDerivedCategory ⊣ derivedHom.{u, v, u} f)
+    {X : DerivedCategory (ModuleCat.{max v u} B)} {ω : DerivedCategory (ModuleCat.{max v u} A)}
+    (b : B) (φ : X ⟶ (derivedHom.{u, v, u} f).obj ω) :
+    (adj.homAddEquiv X ω).symm (b • φ) =
+      (ModuleCat.restrictScalars.{max v u} f).mapDerivedCategory.map (b • 𝟙 X) ≫
+        (adj.homAddEquiv X ω).symm φ := by
+  apply (adj.homEquiv X ω).injective
+  rw [Adjunction.homAddEquiv_symm_apply, Equiv.apply_symm_apply, adj.homEquiv_naturality_left,
+    Adjunction.homAddEquiv_symm_apply, Equiv.apply_symm_apply, Linear.smul_comp, Category.id_comp]
 
-The chain is: the adjunction of [stacks 0A70]; the identification
-`Dualizing.restrictScalarsDerivedHomIso` of `RHom_A(B, ω)` with `RHom_A(B[0], ω)`, whose
-`B`-equivariance is `Dualizing.restrictScalarsDerivedHomIso_smul`; the adjunction-level
-description `Dualizing.homUnitAddEquiv` of morphisms into `ω`; and the biduality theorem of
-[stacks 0A7C] at `B[0]`, natural by `Dualizing.bidualityMor_naturality`. -/
+/-- Let `θ : X ≅ Y` carry the endomorphism `m` of `X` to `m'`. The morphism from the unit to the
+dual of `Y` that is given by `m ≫ x` is that given by `x`, followed by the dual of `m'`. -/
+private theorem homUnitAddEquiv_symm_precomp {X Y ω : DerivedCategory (ModuleCat.{max v u} A)}
+    (θ : X ≅ Y) {m : X ⟶ X} {m' : Y ⟶ Y} (h : θ.inv ≫ m = m' ≫ θ.inv) (x : X ⟶ ω) :
+    let d := DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, max v u} A
+    let e := homUnitAddEquiv d (DCAG.DerivedHom.derivedTensorUnit.{u, max v u} A)
+      (DCAG.DerivedHom.derivedTensorUnitLeft.{u, max v u} A) ω Y
+    e.symm (θ.inv ≫ m ≫ x) = e.symm (θ.inv ≫ x) ≫
+      d.hom.map ((m'.op, 𝟙 ω) : (Opposite.op Y, ω) ⟶ (Opposite.op Y, ω)) := by
+  intro d e
+  apply e.injective
+  rw [AddEquiv.apply_symm_apply, homUnitAddEquiv_naturality d _ _
+    (DCAG.DerivedHom.derivedTensorUnitLeft_natural.{u, max v u} A), AddEquiv.apply_symm_apply,
+    ← Category.assoc, h, Category.assoc]
+
+/-- Let `f` be finite and `ω` dualizing. The endomorphisms of `RHom_A(B, ω)` are the morphisms
+`A ⟶ B` in `D(A)`, and the multiplication by `b` corresponds to the composition with that on `B`. -/
 theorem exists_endAddEquiv_hom_derivedTensorUnit [IsNoetherianRing A] (f : A →+* B)
     (hf : f.Finite) {ω : DerivedCategory (ModuleCat.{max v u} A)} (hω : IsDualizingComplex ω) :
     ∃ E : End ((derivedHom.{u, v, u} f).obj ω) ≃+
@@ -249,66 +225,30 @@ theorem exists_endAddEquiv_hom_derivedTensorUnit [IsNoetherianRing A] (f : A →
       ∀ (b : B) (φ : End ((derivedHom.{u, v, u} f).obj ω)),
         E (b • φ) = E φ ≫ (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map
           (targetMul.{u, v} f b) := by
-  obtain ⟨a, bb, I, hGE, hLE, hinj, ⟨e⟩⟩ := hω.finiteInjectiveDimension
+  obtain ⟨a, _, I, hGE, _, hinj, ⟨e⟩⟩ := hω.finiteInjectiveDimension
   obtain ⟨adj⟩ := restrictScalarsDerived_adj_derivedHom.{u, v, u} f
-  have hbid := isIso_dualizingBidualityMor_of_finiteCohomology.{u, max v u} A ω
+  have := isIso_dualizingBidualityMor_of_finiteCohomology.{u, max v u} A ω
     (targetSingle.{u, v} f) hω (finite_homology_targetSingle.{u, v} f hf)
-  set d := DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, max v u} A with hd
-  set D₁ := d.hom.obj (Opposite.op (targetSingle.{u, v} f), ω) with hD₁
-  set θ := restrictScalarsDerivedHomIso.{u, v} f I a hGE hinj e with hθ
-  set bid := @asIso _ _ _ _ (dualizingBidualityMor.{u, max v u} A ω (targetSingle.{u, v} f)) hbid
-    with hbid'
-  set mb : ∀ b : B, targetSingle.{u, v} f ⟶ targetSingle.{u, v} f := fun b =>
-    (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map (targetMul.{u, v} f b)
-    with hmb
-  refine ⟨End.addEquiv.trans ((adj.homAddEquiv ((derivedHom.{u, v, u} f).obj ω) ω).symm.trans
-      ((precompAddEquiv θ ω).symm.trans
-        ((homUnitAddEquiv d (DCAG.DerivedHom.derivedTensorUnit.{u, max v u} A)
-            (DCAG.DerivedHom.derivedTensorUnitLeft.{u, max v u} A) ω D₁).symm.trans
-          (postcompAddEquiv _ bid.symm)))), fun b φ => ?_⟩
-  set P := d.hom.map (((mb b).op, 𝟙 ω) : (Opposite.op (targetSingle.{u, v} f), ω) ⟶
-    (Opposite.op (targetSingle.{u, v} f), ω)) with hP
-  set Q := d.hom.map ((P.op, 𝟙 ω) : (Opposite.op D₁, ω) ⟶ (Opposite.op D₁, ω)) with hQ
-  -- the four equivariance steps, read off the four naturality statements
-  have h₁ : (adj.homAddEquiv ((derivedHom.{u, v, u} f).obj ω) ω).symm (b • φ.asHom) =
-      (ModuleCat.restrictScalars.{max v u} f).mapDerivedCategory.map
-          (b • 𝟙 ((derivedHom.{u, v, u} f).obj ω)) ≫
-        (adj.homAddEquiv ((derivedHom.{u, v, u} f).obj ω) ω).symm φ.asHom := by
-    apply (adj.homEquiv ((derivedHom.{u, v, u} f).obj ω) ω).injective
-    rw [Adjunction.homAddEquiv_symm_apply, Equiv.apply_symm_apply,
-      adj.homEquiv_naturality_left, Adjunction.homAddEquiv_symm_apply,
-      Equiv.apply_symm_apply, Linear.smul_comp, Category.id_comp]
-  have h₂ : θ.inv ≫ (ModuleCat.restrictScalars.{max v u} f).mapDerivedCategory.map
-        (b • 𝟙 ((derivedHom.{u, v, u} f).obj ω)) = P ≫ θ.inv :=
-    (square_inv θ θ (restrictScalarsDerivedHomIso_smul.{u, v} f b I a hGE hinj e)).symm
-  have h₃ := homUnitAddEquiv_naturality d
-    (DCAG.DerivedHom.derivedTensorUnit.{u, max v u} A)
-    (DCAG.DerivedHom.derivedTensorUnitLeft.{u, max v u} A)
-    (DCAG.DerivedHom.derivedTensorUnitLeft_natural.{u, max v u} A) ω P
-  have h₄ : Q ≫ bid.inv = bid.inv ≫ mb b :=
-    square_inv bid bid (bidualityMor_naturality
-      (DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, max v u} A) ω (mb b))
-  -- the `B`-action passes through the two equivalences, becoming `P` and then `Q`
-  have h₅ : ∀ x, (homUnitAddEquiv d (DCAG.DerivedHom.derivedTensorUnit.{u, max v u} A)
-        (DCAG.DerivedHom.derivedTensorUnitLeft.{u, max v u} A) ω D₁).symm
-        ((precompAddEquiv θ ω).symm
-          ((ModuleCat.restrictScalars.{max v u} f).mapDerivedCategory.map
-            (b • 𝟙 ((derivedHom.{u, v, u} f).obj ω)) ≫ x)) =
-      (homUnitAddEquiv d (DCAG.DerivedHom.derivedTensorUnit.{u, max v u} A)
-        (DCAG.DerivedHom.derivedTensorUnitLeft.{u, max v u} A) ω D₁).symm
-        ((precompAddEquiv θ ω).symm x) ≫ Q := fun x => by
-    apply (homUnitAddEquiv d (DCAG.DerivedHom.derivedTensorUnit.{u, max v u} A)
-      (DCAG.DerivedHom.derivedTensorUnitLeft.{u, max v u} A) ω D₁).injective
-    rw [AddEquiv.apply_symm_apply, h₃, AddEquiv.apply_symm_apply]
-    change θ.inv ≫ _ ≫ _ = _ ≫ θ.inv ≫ _
-    rw [← Category.assoc, h₂, Category.assoc]
-  dsimp only [AddEquiv.trans_apply, postcompAddEquiv, AddEquiv.coe_mk, Equiv.coe_fn_mk,
-    Iso.symm_hom, End.addEquiv_apply]
-  rw [End.smul_asHom, h₁]
-  change _ ≫ bid.inv = _
-  rw [h₅]
-  exact comp_square_right _ h₄
+  let d := DCAG.DerivedHom.derivedHomAdjunctionOverRing.{u, max v u} A
+  let θ := restrictScalarsDerivedHomIso.{u, v} f I a hGE hinj e
+  let β := asIso (dualizingBidualityMor.{u, max v u} A ω (targetSingle.{u, v} f))
+  let X := (derivedHom.{u, v, u} f).obj ω
+  let U := homUnitAddEquiv d (DCAG.DerivedHom.derivedTensorUnit.{u, max v u} A)
+    (DCAG.DerivedHom.derivedTensorUnitLeft.{u, max v u} A) ω
+    (d.hom.obj (Opposite.op (targetSingle.{u, v} f), ω))
+  refine ⟨End.addEquiv.trans ((adj.homAddEquiv X ω).symm.trans ((precompAddEquiv θ ω).symm.trans
+    (U.symm.trans (postcompAddEquiv _ β.symm)))), fun b φ ↦ ?_⟩
+  have h₁ := homAddEquiv_symm_smul.{u, v} f adj b φ.asHom
+  have h₂ := homUnitAddEquiv_symm_precomp.{u, v} θ
+    (CommSq.mk (restrictScalarsDerivedHomIso_smul.{u, v} f b I a hGE hinj e).symm).horiz_inv.w
+    ((adj.homAddEquiv X ω).symm φ.asHom)
+  have h₃ := (CommSq.mk (show β.hom ≫ _ = _ ≫ β.hom from (bidualityMor_naturality d ω
+    ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map
+      (targetMul.{u, v} f b))).symm)).horiz_inv.w.symm
+  change U.symm (θ.inv ≫ (adj.homAddEquiv X ω).symm (b • φ.asHom)) ≫ β.inv =
+    (U.symm (θ.inv ≫ (adj.homAddEquiv X ω).symm φ.asHom) ≫ β.inv) ≫ _
+  rw [h₁, h₂]
+  exact (Category.assoc _ _ _).trans
+    ((congrArg (U.symm _ ≫ ·) h₃).trans (Category.assoc _ _ _).symm)
 
 end Dualizing
-
-end

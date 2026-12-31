@@ -124,30 +124,32 @@ theorem hom_zero_of_mem_envelope {H X Y : C} {a b : ℤ}
     (h : ∀ k : ℤ, a ≤ k → k ≤ b → ∀ f : H⟦-k⟧ ⟶ Y, f = 0)
     (hX : envelope.{v} H a b X) : ∀ f : X ⟶ Y, f = 0 := by
   refine envelope_le_of_shiftInterval_le (Q := homZeroLeft Y) H a b ?_ X hX
-  rintro Z ⟨k, hak, hkb, ⟨e⟩⟩ f
+  intro Z hZ
+  obtain ⟨k, hak, hkb, ⟨e⟩⟩ := shiftInterval_iff.mp hZ
+  refine homZeroLeft_iff.mpr fun f ↦ ?_
   rw [← cancel_epi e.inv, comp_zero]
   exact h k hak hkb _
 
 instance homZeroRight_isClosedUnderIsomorphisms (H : C) :
     (homZeroRight H).IsClosedUnderIsomorphisms where
   of_iso e h := by
-    intro f
+    refine homZeroRight_iff.mpr fun f ↦ ?_
     rw [← cancel_mono e.inv, zero_comp]
-    exact h _
+    exact homZeroRight_iff.mp h _
 
 instance homZeroRight_isTriangulatedClosed₂ (H : C) :
     (homZeroRight H).IsTriangulatedClosed₂ :=
   ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ ↦ by
-    intro f
-    obtain ⟨g, rfl⟩ := Triangle.coyoneda_exact₂ T hT f (h₃ _)
-    rw [h₁ g, zero_comp])
+    refine homZeroRight_iff.mpr fun f ↦ ?_
+    obtain ⟨g, rfl⟩ := Triangle.coyoneda_exact₂ T hT f (homZeroRight_iff.mp h₃ _)
+    rw [homZeroRight_iff.mp h₁ g, zero_comp])
 
 instance homZeroRight_isStableUnderRetracts (H : C) :
     (homZeroRight H).IsStableUnderRetracts where
   of_retract r h := by
-    intro f
+    refine homZeroRight_iff.mpr fun f ↦ ?_
     rw [← cancel_mono r.i, zero_comp]
-    exact h _
+    exact homZeroRight_iff.mp h _
 
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
   [HasShift C ℤ] in
@@ -157,13 +159,15 @@ instance homZeroRight_closedUnderSmallCoproducts (H : C) [IsCompactAb.{w} H]
     (J : Type w) : (homZeroRight H).IsClosedUnderColimitsOfShape (Discrete J) where
   colimitsOfShape_le := by
     classical
-    rintro Y ⟨p⟩ f
+    rintro Y ⟨p⟩
+    refine homZeroRight_iff.mpr fun f ↦ ?_
     let c : Cofan fun j ↦ p.diag.obj ⟨j⟩ := Cofan.mk Y fun j ↦ p.ι.app ⟨j⟩
     have hc : IsColimit c :=
       ((IsColimit.precomposeInvEquiv Discrete.natIsoFunctor p.cocone).symm p.isColimit).ofIsoColimit
         (Cocone.ext (Iso.refl _) fun ⟨j⟩ ↦ by simp [c, Cofan.mk])
     obtain ⟨x, rfl⟩ := (bijective_sumMap_of_isColimit ‹IsCompactAb.{w} H› hc).surjective f
-    have hx : x = 0 := DFinsupp.ext fun j ↦ p.prop_diag_obj ⟨j⟩ (x j)
+    have hx : x = 0 := DFinsupp.ext fun j ↦
+      homZeroRight_iff.mp (p.prop_diag_obj ⟨j⟩) (x j)
     rw [hx, map_zero]
 
 /-- **Lemma 3.1(4)** (`lem:closures4`), compactness part, combined. If `H` is compact

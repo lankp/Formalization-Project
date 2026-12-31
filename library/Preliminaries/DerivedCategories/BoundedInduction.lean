@@ -5,8 +5,34 @@ Authors: Pat Lank
 -/
 module
 
-public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import Preliminaries.MoreOnAlgebra.KFlat.Iso
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardRightExact
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactness
+public import Preliminaries.DerivedCategories.MapTotalComplex
 public import Preliminaries.DerivedCategories.AcyclicCohomology
+public import Preliminaries.Injectives.KInjective.FunctorialResolution
+public import Preliminaries.Injectives.KInjective.Enlargement
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
+public import Mathlib
+public import Preliminaries.Categories.Limits.InverseSystemDifference
+public import Preliminaries.Categories.MittagLefflerSections
+public import Preliminaries.Categories.Shift.CommShiftTwoOfIso
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DerivedCategory.Products
+public import Preliminaries.DerivedCategories.Functor
+public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+public import Preliminaries.ModulesOnSites.FlatMorphisms.RingedSites
+public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatLocalization
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSidedCommShift
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSidedComparison
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorLargeUniverse
+public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
+public import Preliminaries.DerivedCategories.DerivedCategory.TruncationLevelHomology
 
 /-!
 # Induction on the cohomology of a bounded object
@@ -17,7 +43,7 @@ cohomology objects of `K`, placed in their degrees.
 
 ## Main results
 
-* `DerivedCategory.prop_of_prop_homology`: the induction, along the truncation triangles.
+* `DerivedCategory.prop_of_prop_homology`: the induction, from the same statement for a t-structure.
 
 ## References
 
@@ -44,28 +70,11 @@ theorem prop_of_prop_homology (P : ObjectProperty (DerivedCategory A)) [P.Contai
     [P.IsClosedUnderIsomorphisms] [P.IsTriangulatedClosed₂] (a : ℤ) (m : ℕ)
     (K : DerivedCategory A) (hKa : K.IsGE a) (hK : K.IsLE (a + m - 1))
     (h : ∀ i, P ((singleFunctor A i).obj ((homologyFunctor A i).obj K))) : P K := by
-  induction m generalizing K with
-  | zero =>
-    have hK' : TStructure.t.IsLE K (a - 1) := by simpa using hK
+  obtain _ | m := m
+  · have : TStructure.t.IsLE K (a - 1) := by simpa using hK
     exact P.prop_of_isZero (TStructure.t.isZero K (a - 1) a (by lia))
-  | succ m ih =>
-    obtain ⟨b, hb⟩ : ∃ b : ℤ, b = a + m := ⟨_, rfl⟩
-    have hKb : K.IsLE b := by
-      rwa [show a + ((m + 1 : ℕ) : ℤ) - 1 = b by push_cast; lia] at hK
-    refine P.ext_of_isTriangulatedClosed₂ _ (TStructure.t.triangleLTGE_distinguished b K) ?_ ?_
-    · have hL : ((TStructure.t.truncLT b).obj K).IsLE (b - 1) :=
-        inferInstanceAs (TStructure.t.IsLE _ (b - 1))
-      refine ih ((TStructure.t.truncLT b).obj K) (inferInstanceAs (TStructure.t.IsGE _ a))
-        (hb ▸ hL) fun i ↦ ?_
-      rcases lt_or_ge i b with hi | hi
-      · exact P.prop_of_iso ((singleFunctor A i).mapIso
-          ((truncLTCompHomologyFunctorIso b i hi).app K)).symm (h i)
-      · exact P.prop_of_isZero
-          ((singleFunctor A i).map_isZero (isZero_of_isLE _ (b - 1) i (by lia)))
-    · have : ((TStructure.t.truncGE b).obj K).IsGE b := inferInstanceAs (TStructure.t.IsGE _ b)
-      have : ((TStructure.t.truncGE b).obj K).IsLE b := inferInstanceAs (TStructure.t.IsLE _ b)
-      obtain ⟨e⟩ := nonempty_iso_singleFunctor_homologyFunctor ((TStructure.t.truncGE b).obj K) b
-      exact P.prop_of_iso (e ≪≫ (singleFunctor A b).mapIso
-        ((truncGECompHomologyFunctorIso b b le_rfl).app K).symm).symm (h b)
+  · exact TStructure.t.prop_of_prop_truncGELT P a m K hKa (by simpa [← add_assoc] using hK)
+      fun q _ _ ↦ P.prop_of_iso
+        ((truncGELTIsoHomologyFunctorCompSingleFunctor q).app K).symm (h q)
 
 end DerivedCategory

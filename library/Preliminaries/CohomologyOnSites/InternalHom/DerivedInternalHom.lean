@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedInternalHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -14,79 +15,31 @@ public import Preliminaries.CohomologyOnSites.InternalHom.Bifunctor
 public import Preliminaries.CohomologyOnSites.InternalHom.QuasiIsoInvariance
 import Preliminaries.Tags.StacksAttribute
 
-/-! # The derived internal Hom on a ringed site
+/-!
+# The derived internal Hom on a ringed site
 
-Let `(C, O)` be a ringed site. This file constructs the derived internal Hom bifunctor
-
-`RSheafHom(-, -) : D(Mod(O))ᵒᵖ ⥤ D(Mod(O)) ⥤ D(Mod(O))`
-
-together with the isomorphism identifying its value at `(K, M)` with the class of the ordinary
-internal Hom complex `SheafHom(K, M)` whenever the *target* `M` is K-injective — for an
-arbitrary source — naturally in both variables.
-
-The construction is the one of the Stacks project: a complex of `O`-modules has a functorial
-K-injective resolution, because sheaves of `O`-modules form a Grothendieck abelian category
-(Stacks 079P, `DCAG.Injectives.kInjectiveResolutionFunctor`), and the internal Hom complex
-into a K-injective complex takes quasi-isomorphisms in either variable to
-quasi-isomorphisms (Stacks 0A95, `AlgebraicGeometry.RingedSite.homMap_quasiIso`). So the
-bifunctor `(K, M) ↦ Q(SheafHom(K, R M))`, with `R` the resolution functor, inverts
-quasi-isomorphisms in both variables simultaneously and descends along the pair of
-localization functors `Q.op` and `Q`. The comparison isomorphism is the lifting datum of that
-descent, composed with the resolution augmentation in the target, which is invertible in the
-derived category precisely because the target is K-injective.
+Let `(C, O)` be a ringed site. The bifunctor `RSheafHom(-, -) : D(O)ᵒᵖ ⥤ D(O) ⥤ D(O)` is the descent
+of `(K, M) ↦ SheafHom(K, I(M))` along the localizations, where `M ⟶ I(M)` is the functorial
+K-injective resolution. If `M` is K-injective, then its value at `(K, M)` is the class of
+`SheafHom(K, M)`, naturally in both variables.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.derivedSheafHomModel`: the internal Hom complex into a
-  K-injective resolution of the target, pushed into the derived category.
-* `AlgebraicGeometry.RingedSite.derivedSheafHomBifunctor`: the bifunctor
-  `RSheafHom(-, -)`.
-* `AlgebraicGeometry.RingedSite.derivedSheafHomResolutionComparison` and
-  `AlgebraicGeometry.RingedSite.derivedSheafHomComparison`: the comparison with the internal
-  Hom complex of the chosen resolution of the target, and of a K-injective target itself.
-* `AlgebraicGeometry.RingedSite.DerivedInternalHom`: the data of a derived internal Hom
-  bifunctor together with its K-injective model comparison and the naturality of that
-  comparison.
+* `AlgebraicGeometry.RingedSite.derivedSheafHomModel`: the bifunctor `(K, M) ↦ SheafHom(K, I(M))`.
+* `AlgebraicGeometry.RingedSite.derivedSheafHomBifunctor`: the bifunctor `RSheafHom(-, -)`.
+* `AlgebraicGeometry.RingedSite.derivedSheafHomResolutionComparison`,
+  `AlgebraicGeometry.RingedSite.derivedSheafHomComparison`: the isomorphisms from its values to the
+  classes of `SheafHom(K, I(M))` and, for `M` K-injective, of `SheafHom(K, M)`.
+* `AlgebraicGeometry.RingedSite.DerivedInternalHom`: a bifunctor with such isomorphisms.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.derivedSheafHomModel_inverts`: the inverting property that
-  makes the descent possible.
-* `AlgebraicGeometry.RingedSite.derivedSheafHomComparison_naturality`: the comparison is
-  natural in the arbitrary source and in the K-injective target at once.
-* `AlgebraicGeometry.RingedSite.exists_derivedInternalHom`: the derived internal Hom exists.
-
-## Implementation notes
-
-The resolution enters only in the second variable, and only through its universal properties:
-the augmentation `M ⟶ R M` is a quasi-isomorphism and `R M` is K-injective. Nothing below
-unfolds `R`, and nothing below unfolds `homMap`, which is used only through `homMap_id`,
-`homMap_comp` and `homMap_quasiIso`.
-
-That `R` preserves quasi-isomorphisms is not part of its interface and is deduced from the
-naturality of the augmentation, by the two-out-of-three property of quasi-isomorphisms.
-
-`AlgebraicGeometry.RingedSite.DerivedInternalHom` is the ringed-site notion and is unrelated to
-the namesake `DCAG.DerivedHom.DerivedInternalHom.Model` of
-`Preliminaries.MoreOnAlgebra.HomComplex.DerivedInternalHom`, which is the derived internal Hom of
-modules over a commutative ring, obtained there from the derived tensor–Hom adjunction rather
-than from K-injective resolutions.
-
-`kInjectiveResolution` and `kInjectiveAugmentation` are the site-specialised spellings of
-`DCAG.Injectives.kInjectiveResolutionFunctor` and
-`DCAG.Injectives.kInjectiveResolutionInclusion`; they name no new construction.
-
-The universes are all equal. That is not a choice: the functorial K-injective resolution needs
-sheaves of `O`-modules to be Grothendieck abelian *in the module universe*, which
-`DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules` supplies in `UnivLE` form,
-and the internal Hom complex of Stacks 0A8Z raises the module universe to `max u v m`, so an
-iterated internal Hom forces the three site universes and the module universe together. The
-universe `d` of the localization stays independent, as it does for the derived tensor product.
+* `AlgebraicGeometry.RingedSite.derivedSheafHomModel_inverts`: the model inverts quasi-isomorphisms.
+* `AlgebraicGeometry.RingedSite.derivedSheafHomComparison_naturality`: the comparison is natural.
 
 ## References
 
 * [Stacks Project, Tag 0A97](https://stacks.math.columbia.edu/tag/0A97)
-* [Stacks Project, Tag 0A95](https://stacks.math.columbia.edu/tag/0A95)
 * [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
 -/
 
@@ -94,41 +47,40 @@ universe `d` of the localization stays independent, as it does for the derived t
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
+open DCAG.SheafOfModules.Tensor (ringSheaf)
+
 universe u d
 
 namespace AlgebraicGeometry.RingedSite
 
 variable (X : RingedSite.{u, u, u})
 
-/-- The chosen functorial K-injective resolution of complexes of `O`-modules, which exists
-because sheaves of `O`-modules form a Grothendieck abelian category. -/
+/-- The functorial K-injective resolution `I` of complexes of `O`-modules. -/
 abbrev kInjectiveResolution :
-    CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ ⥤
-      CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ :=
+    CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ ⥤
+      CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ :=
   DCAG.Injectives.kInjectiveResolutionFunctor
-    (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    (SheafOfModules.{u} (ringSheaf X.O))
 
-/-- The augmentation of a complex of `O`-modules into its chosen K-injective resolution. -/
+/-- The quasi-isomorphism `M ⟶ I(M)`. -/
 abbrev kInjectiveAugmentation :
     Functor.id
-        (CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) ⟶
+        (CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) ⟶
       kInjectiveResolution X :=
   DCAG.Injectives.kInjectiveResolutionInclusion
-    (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    (SheafOfModules.{u} (ringSheaf X.O))
 
-/-- The augmentation into the chosen K-injective resolution is natural. -/
-private theorem kInjectiveAugmentation_app_comp_map
-    {M M' : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+/-- The morphism `M ⟶ I(M)` is natural in `M`. -/
+private lemma kInjectiveAugmentation_app_comp_map
+    {M M' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (m : M ⟶ M') :
     (kInjectiveAugmentation X).app M ≫ (kInjectiveResolution X).map m =
       m ≫ (kInjectiveAugmentation X).app M' :=
   ((kInjectiveAugmentation X).naturality m).symm
 
-/-- The chosen K-injective resolution preserves quasi-isomorphisms. This is not part of the
-interface of the resolution functor; it follows from the naturality of the augmentation and
-the two-out-of-three property of quasi-isomorphisms. -/
+/-- The functor `I` preserves quasi-isomorphisms. -/
 theorem quasiIso_kInjectiveResolution_map
-    {M M' : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {M M' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (m : M ⟶ M') [QuasiIso m] :
     QuasiIso ((kInjectiveResolution X).map m) := by
   have : QuasiIso ((kInjectiveAugmentation X).app M ≫ (kInjectiveResolution X).map m) := by
@@ -136,55 +88,50 @@ theorem quasiIso_kInjectiveResolution_map
   exact quasiIso_of_comp_left ((kInjectiveAugmentation X).app M)
     ((kInjectiveResolution X).map m)
 
-variable [HasDerivedCategory.{d} (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
+variable [HasDerivedCategory.{d} (SheafOfModules.{u} (ringSheaf X.O))]
 
-/-- The internal Hom complex into the chosen K-injective resolution of the target, pushed into
-the derived category. This is the bifunctor whose descent is the derived internal Hom. -/
+/-- The bifunctor `(K, M) ↦ SheafHom(K, I(M))` with values in the derived category. -/
 abbrev derivedSheafHomModel :
-    (CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)ᵒᵖ ⥤
-      CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ ⥤
-        DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :=
+    (CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)ᵒᵖ ⥤
+      CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ ⥤
+        DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) :=
   sheafHomComplexBifunctor X ⋙
     (Functor.whiskeringLeft _ _ _).obj (kInjectiveResolution X) ⋙
       (Functor.whiskeringRight _ _ _).obj DerivedCategory.Q
 
-/-- `derivedSheafHomModel` acts on a morphism of sources by precomposition into the resolved
-target. -/
+/-- `derivedSheafHomModel` on a morphism of sources. -/
 theorem derivedSheafHomModel_map_app
-    {K K' : (CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)ᵒᵖ}
+    {K K' : (CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)ᵒᵖ}
     (k : K ⟶ K')
-    (M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    (M : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
     ((derivedSheafHomModel X).map k).app M =
       DerivedCategory.Q.map
         (homMap X k.unop (𝟙 ((kInjectiveResolution X).obj M))) := rfl
 
-/-- `derivedSheafHomModel` acts on a morphism of targets by postcomposition with its
-resolution. -/
+/-- `derivedSheafHomModel` on a morphism of targets. -/
 theorem derivedSheafHomModel_obj_map
-    (K : (CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)ᵒᵖ)
-    {M M' : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    (K : (CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)ᵒᵖ)
+    {M M' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (m : M ⟶ M') :
     ((derivedSheafHomModel X).obj K).map m =
       DerivedCategory.Q.map
         (homMap X (𝟙 K.unop) ((kInjectiveResolution X).map m)) := rfl
 
-/-- The class in the derived category of `homMap` between K-injective targets and
-quasi-isomorphic sources is invertible. -/
-private theorem isIso_Q_map_homMap
-    {I I' L L' : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+/-- Quasi-isomorphisms `L' ⟶ L` and `I' ⟶ I`, with `I` and `I'` K-injective, induce an isomorphism
+of the classes of the internal Hom complexes. -/
+private lemma isIso_Q_map_homMap
+    {I I' L L' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (i : I' ⟶ I) [QuasiIso i] [I'.IsKInjective] [I.IsKInjective] (l : L' ⟶ L) [QuasiIso l] :
     IsIso (DerivedCategory.Q.map (homMap X l i)) :=
   (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 (homMap_quasiIso X i l)
 
-/-- `derivedSheafHomModel` inverts quasi-isomorphisms in the source and in the target
-simultaneously. Both halves are Stacks 0A95, applied with an identity in the other variable:
-the resolution of the target is K-injective, and it preserves quasi-isomorphisms. -/
+/-- `derivedSheafHomModel` inverts quasi-isomorphisms in both variables. -/
 theorem derivedSheafHomModel_inverts :
     MorphismProperty.IsInvertedBy₂
       (HomologicalComplex.quasiIso
-        (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ)).op
+        (SheafOfModules.{u} (ringSheaf X.O)) (ComplexShape.up ℤ)).op
       (HomologicalComplex.quasiIso
-        (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ))
+        (SheafOfModules.{u} (ringSheaf X.O)) (ComplexShape.up ℤ))
       (derivedSheafHomModel X) := by
   rintro ⟨K, M⟩ ⟨K', M'⟩ ⟨k, m⟩ ⟨hk, hm⟩
   have hk' : QuasiIso k.unop := (HomologicalComplex.mem_quasiIso_iff k.unop).1 hk
@@ -200,72 +147,65 @@ theorem derivedSheafHomModel_inverts :
   rw [Functor.uncurry_obj_map]
   infer_instance
 
-/-- The derived internal Hom bifunctor on the derived category of sheaves of modules on a
-ringed site, contravariant in its source. -/
+/-- The derived internal Hom `RSheafHom(-, -) : D(O)ᵒᵖ ⥤ D(O) ⥤ D(O)`. -/
 def derivedSheafHomBifunctor :
-    (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ⥤
-      DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
-        DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :=
+    (DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))ᵒᵖ ⥤
+      DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) ⥤
+        DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) :=
   Localization.lift₂ (derivedSheafHomModel X) (derivedSheafHomModel_inverts X)
     DerivedCategory.Q.op DerivedCategory.Q
 
-/-- `derivedSheafHomBifunctor` descends `derivedSheafHomModel` along the two localizations. -/
+/-- `derivedSheafHomBifunctor` is the descent of `derivedSheafHomModel` along the localizations. -/
 @[instance_reducible]
 def derivedSheafHomBifunctorLifting :
     Localization.Lifting₂ DerivedCategory.Q.op DerivedCategory.Q
       (HomologicalComplex.quasiIso
-        (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ)).op
+        (SheafOfModules.{u} (ringSheaf X.O)) (ComplexShape.up ℤ)).op
       (HomologicalComplex.quasiIso
-        (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ))
+        (SheafOfModules.{u} (ringSheaf X.O)) (ComplexShape.up ℤ))
       (derivedSheafHomModel X) (derivedSheafHomBifunctor X) := by
   unfold derivedSheafHomBifunctor
   infer_instance
 
 attribute [local instance] derivedSheafHomBifunctorLifting
 
-/-- The comparison isomorphism of bifunctors: on an arbitrary source and the chosen
-K-injective resolution of the target, the derived internal Hom is the ordinary internal Hom
-complex. -/
+/-- The isomorphism of bifunctors `RSheafHom(K, M) ≅ SheafHom(K, I(M))` on complexes `K` and `M`. -/
 abbrev derivedSheafHomNatIso :
     (((Functor.whiskeringLeft₂ _).obj DerivedCategory.Q.op).obj
         DerivedCategory.Q).obj (derivedSheafHomBifunctor X) ≅
       derivedSheafHomModel X :=
   Localization.Lifting₂.iso DerivedCategory.Q.op DerivedCategory.Q
     (HomologicalComplex.quasiIso
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ)).op
+      (SheafOfModules.{u} (ringSheaf X.O)) (ComplexShape.up ℤ)).op
     (HomologicalComplex.quasiIso
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ))
+      (SheafOfModules.{u} (ringSheaf X.O)) (ComplexShape.up ℤ))
     (derivedSheafHomModel X) (derivedSheafHomBifunctor X)
 
-/-- For arbitrary complexes `K` and `M`, the derived internal Hom of their classes is the
-class of the internal Hom complex from `K` into the chosen K-injective resolution of `M`. -/
+/-- The isomorphism `RSheafHom(K, M) ≅ SheafHom(K, I(M))` for complexes `K` and `M`. -/
 def derivedSheafHomResolutionComparison
-    (K M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    (K M : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
     ((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj K))).obj
         (DerivedCategory.Q.obj M) ≅
       DerivedCategory.Q.obj
         (sheafHomComplex X K ((kInjectiveResolution X).obj M)).obj :=
   ((derivedSheafHomNatIso X).app (op K)).app M
 
-/-- The augmentation of a K-injective target into its chosen resolution induces an
-isomorphism of internal Hom complexes in the derived category. -/
+/-- If `M` is K-injective, then `M ⟶ I(M)` induces an isomorphism
+`SheafHom(K, M) ≅ SheafHom(K, I(M))` in the derived category. -/
 instance isIso_Q_map_homMap_kInjectiveAugmentation
-    (K M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (K M : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     [M.IsKInjective] :
     IsIso (DerivedCategory.Q.map
       (homMap X (𝟙 K) ((kInjectiveAugmentation X).app M))) := by
-  have : ((Functor.id
-      (CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)).obj
-        M).IsKInjective :=
+  have : ((𝟭 (CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)).obj M).IsKInjective :=
     inferInstanceAs M.IsKInjective
   exact (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2
     (homMap_quasiIso X ((kInjectiveAugmentation X).app M) (𝟙 K))
 
-/-- **The K-injective model of the derived internal Hom.** If the target `M` is K-injective
-then the derived internal Hom of the classes of `K` and `M` is the class of the ordinary
-internal Hom complex `SheafHom(K, M)`. -/
+/-- The isomorphism `RSheafHom(K, M) ≅ SheafHom(K, M)` for complexes `K` and `M` with `M`
+K-injective. -/
 def derivedSheafHomComparison
-    (K M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (K M : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     [M.IsKInjective] :
     ((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj K))).obj
         (DerivedCategory.Q.obj M) ≅
@@ -274,10 +214,9 @@ def derivedSheafHomComparison
     (asIso (DerivedCategory.Q.map
       (homMap X (𝟙 K) ((kInjectiveAugmentation X).app M)))).symm
 
-/-- The comparison with the chosen resolution is natural in the source and in the target at
-once: it is the lifting datum of the descent, so this is the naturality of that datum. -/
+/-- `derivedSheafHomResolutionComparison` is natural in both variables. -/
 theorem derivedSheafHomResolutionComparison_naturality
-    {K K' M M' : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {K K' M M' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (f : K' ⟶ K) (g : M ⟶ M') :
     ((derivedSheafHomBifunctor X).map (DerivedCategory.Q.map f).op).app
           (DerivedCategory.Q.obj M) ≫
@@ -302,11 +241,9 @@ theorem derivedSheafHomResolutionComparison_naturality
           (homMap X (𝟙 K') ((kInjectiveResolution X).map g)) := h
   rw [h', ← Functor.map_comp, homMap_comp, Category.id_comp, Category.id_comp]
 
-/-- **The K-injective model comparison is natural.** It intertwines the maps induced on derived
-internal Hom with the maps `homMap` of internal Hom complexes, in the source and in the
-K-injective target at once. -/
+/-- `derivedSheafHomComparison` is natural in both variables. -/
 theorem derivedSheafHomComparison_naturality
-    {K K' M M' : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {K K' M M' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     [M.IsKInjective] [M'.IsKInjective] (f : K' ⟶ K) (g : M ⟶ M') :
     ((derivedSheafHomBifunctor X).map (DerivedCategory.Q.map f).op).app
           (DerivedCategory.Q.obj M) ≫
@@ -328,39 +265,36 @@ theorem derivedSheafHomComparison_naturality
   congr 1
   rw [IsIso.eq_inv_comp, ← Functor.map_comp, ← Functor.map_comp, key]
 
-/-- Data characterizing the derived internal Hom: a bifunctor on the derived category,
-contravariant in its source, whose value on a K-injective target is the class of the ordinary
-internal Hom complex, naturally in both variables. -/
+/-- A bifunctor `D(O)ᵒᵖ ⥤ D(O) ⥤ D(O)` with isomorphisms from its value at `(A, B)`, for `B`
+K-injective, to the class of `SheafHom(A, B)`, natural in both variables. -/
 structure DerivedInternalHom where
-  /-- The derived internal Hom bifunctor, contravariant in its first argument. -/
-  hom : (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ⥤
-    DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
-      DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
-  /-- A K-injective target computes the derived internal Hom. -/
+  /-- The bifunctor. -/
+  hom : (DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))ᵒᵖ ⥤
+    DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) ⥤
+      DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))
+  /-- The isomorphism from the value at `(A, B)` to the class of `SheafHom(A, B)`. -/
   homComparison
-      (A B : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+      (A B : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
       [B.IsKInjective] :
     (hom.obj (op (DerivedCategory.Q.obj A))).obj (DerivedCategory.Q.obj B) ≅
       DerivedCategory.Q.obj (sheafHomComplex X A B).obj
-  /-- The model comparison intertwines both variables with the canonical pre- and
-  postcomposition maps on internal Hom complexes. -/
+  /-- The isomorphism is natural in both variables. -/
   homComparison_natural
       {A A' B B' :
-        CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+        CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
       [B.IsKInjective] [B'.IsKInjective] (f : A' ⟶ A) (g : B ⟶ B') :
     (hom.map (DerivedCategory.Q.map f).op).app (DerivedCategory.Q.obj B) ≫
         (hom.obj (op (DerivedCategory.Q.obj A'))).map (DerivedCategory.Q.map g) ≫
         (homComparison A' B').hom =
       (homComparison A B).hom ≫ DerivedCategory.Q.map (homMap X f g)
 
-/-- **The derived internal Hom of sheaves of modules on a ringed site exists**, with its
-K-injective model comparison and the naturality of that comparison. -/
+/-- A derived internal Hom exists. -/
 theorem exists_derivedInternalHom : Nonempty (DerivedInternalHom.{u, d} X) :=
   ⟨{ hom := derivedSheafHomBifunctor X
-     homComparison := fun A B _ => derivedSheafHomComparison X A B
-     homComparison_natural := fun f g => derivedSheafHomComparison_naturality X f g }⟩
+     homComparison := fun A B _ ↦ derivedSheafHomComparison X A B
+     homComparison_natural := fun f g ↦ derivedSheafHomComparison_naturality X f g }⟩
 
-/-- The canonical derived internal Hom of sheaves of modules on a ringed site. -/
+/-- A derived internal Hom. -/
 def canonicalDerivedInternalHom : DerivedInternalHom.{u, d} X :=
   Classical.choice (exists_derivedInternalHom X)
 

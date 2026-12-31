@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.MinusAdamsOperator
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.DualExactPairing
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.CokernelHypersurface
 public import SchemeTheory.Schemes.Modules.DoubleDualPullback
 public import SchemeTheory.Schemes.Modules.IncidenceMorphism

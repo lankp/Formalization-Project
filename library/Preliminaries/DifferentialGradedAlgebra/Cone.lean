@@ -2,247 +2,285 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DGA/Cone.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; rewritten without the structure of
+cone data; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.Prod
+public import Preliminaries.DifferentialGradedAlgebra.Module.Homotopy
 public import Preliminaries.DifferentialGradedAlgebra.Module.Shift
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Mapping cones of differential graded module homomorphisms
+# The cone of a homomorphism of differential graded modules
 
-The cone of a homomorphism `f : K ⟶ L` has underlying module `L × K`, degree-`n`
-part `Lⁿ × Kⁿ⁺¹`, and differential `(l, k) ↦ (d l + f k, -d k)`.
-The inclusion of `L` and projection to `K[1]` are canonical morphisms.
+The cone `C(f)` of a homomorphism `f : K ⟶ L` of right differential graded modules has the
+underlying module `L × K`, the component `Lⁿ × Kⁿ⁺¹` in degree `n`, and the differential
+`d (l, k) = (d l + f k, -d k)`.
 
 ## Main definitions
 
-* `DifferentialGradedModule.Cone` specifies the cone together with its canonical maps.
-* `DifferentialGradedModule.cone` constructs this data.
-* `DifferentialGradedModule.coneModule`, `DifferentialGradedModule.coneInclusion`, and
-  `DifferentialGradedModule.coneProjection` expose the module and maps to clients.
-
-## Implementation notes
-
-The construction is bundled with an underlying linear equivalence to `L.M × K.M`.
-This equivalence fixes the grading, differential, inclusion, and projection without
-depending on a particular implementation of the internal direct-sum decomposition.
-The displayed maps are differential graded module homomorphisms, hence in particular
-morphisms of the underlying cochain complexes. The single construction obligation
-inhabits the subtype-like specification `Cone`; its projections are the canonical API.
+* `DifferentialGradedModule.coneModule f`: the cone, with `coneInclusion f : L ⟶ C(f)` and
+  `coneProjection f : C(f) ⟶ K[1]`.
+* `DifferentialGradedModule.coneDesc`: the homomorphism out of a cone given by a homotopy.
+* `DifferentialGradedModule.coneMap`: the homomorphism of cones given by a square that commutes up
+  to a homotopy.
 
 ## References
 
 * [Stacks Project, Tag 09KA](https://stacks.math.columbia.edu/tag/09KA)
+* [Stacks Project, Tag 09KD](https://stacks.math.columbia.edu/tag/09KD)
 -/
 
 @[expose] public section
 
-open CategoryTheory
+open CategoryTheory DirectSum
 
 universe u v w
 
 namespace DifferentialGradedModule
 
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra.{u, v} R}
-variable {K L : DifferentialGradedModule.{u, v, w} A}
 
-/-- The cone data of a differential graded module homomorphism. Its chosen
-underlying linear equivalence records the prescribed direct-sum coordinates. -/
-structure Cone (f : K ⟶ L) where
-  /-- The differential graded module underlying the cone. -/
-  module : DifferentialGradedModule.{u, v, w} A
-  /-- Coordinates in the direct sum `L ⊕ K`. -/
-  coordinates : module.M ≃ₗ[R] L.M × K.M
-  /-- The degree-`n` component is `Lⁿ ⊕ Kⁿ⁺¹`. -/
-  grading_iff : ∀ (n : ℤ) (x : module.M),
-    x ∈ module.grading n ↔
-      (coordinates x).1 ∈ L.grading n ∧ (coordinates x).2 ∈ K.grading (n + 1)
-  /-- The matrix differential `(d_L, f; 0, -d_K)`. -/
-  differential : ∀ x : module.M,
-    coordinates (module.d x) =
-      (L.d (coordinates x).1 + f.toFun (coordinates x).2,
-        -K.d (coordinates x).2)
-  /-- The canonical inclusion of `L`. -/
-  inclusion : L ⟶ module
-  /-- The inclusion is the first direct-sum injection. -/
-  inclusion_coordinates : ∀ x : L.M,
-    coordinates (inclusion.toFun x) = (x, 0)
-  /-- The canonical projection to the shifted module. -/
-  projection : module ⟶ shift K 1
-  /-- The projection is the second direct-sum projection. -/
-  projection_apply : ∀ x : module.M,
-    projection.toFun x = (coordinates x).2
+section Grading
 
-/-- The prescribed grading on the underlying module `L × K` of a cone: degree `n` is
-`Lⁿ × Kⁿ⁺¹`. -/
-def coneGrading (K L : DifferentialGradedModule.{u, v, w} A) (n : ℤ) :
-    Submodule R (L.M × K.M) :=
+variable (K L : DifferentialGradedModule.{u, v, w} A)
+
+/-- The grading of `L × K` whose component in degree `n` is `Lⁿ × Kⁿ⁺¹`. -/
+def coneGrading (n : ℤ) : Submodule R (L.M × K.M) :=
   (L.grading n).prod (K.grading (n + 1))
 
-/-- Membership in the cone grading is membership in each coordinate. -/
-theorem coneGrading_mem (n : ℤ) (x : L.M × K.M) :
+variable {K L} in
+/-- A pair is in degree `n` when its first entry is in degree `n` and its second in degree `n + 1`.
+-/
+theorem mem_coneGrading (n : ℤ) (x : L.M × K.M) :
     x ∈ coneGrading K L n ↔ x.1 ∈ L.grading n ∧ x.2 ∈ K.grading (n + 1) :=
   Submodule.mem_prod
 
-/-- The cone grading is a direct-sum decomposition of `L × K`, since it is the product
-of the decompositions of `L` and of `K[1]`. -/
-@[instance_reducible] noncomputable def coneGradingDecomposition
-    (K L : DifferentialGradedModule.{u, v, w} A) :
-    DirectSum.Decomposition (coneGrading K L) := by
-  classical
-  let S := shift K 1
-  have hind : iSupIndep (coneGrading K L) := by
-    have hL := (DirectSum.Decomposition.isInternal L.grading).submodule_iSupIndep
-    have hS := (DirectSum.Decomposition.isInternal S.grading).submodule_iSupIndep
-    refine iSupIndep_def.mpr fun n => Submodule.disjoint_def.mpr fun x hx hy => ?_
-    have hproj (M : Type w) [AddCommGroup M] [Module R M]
-        (p : L.M × K.M →ₗ[R] M) (G : ℤ → Submodule R M)
-        (hp : ∀ m, Submodule.map p (coneGrading K L m) ≤ G m) :
-        p x ∈ ⨆ m, ⨆ (_ : m ≠ n), G m := by
-      have hh : p x ∈ Submodule.map p
-          (⨆ m, ⨆ (_ : m ≠ n), coneGrading K L m) := ⟨x, hy, rfl⟩
-      have hle : Submodule.map p (⨆ m, ⨆ (_ : m ≠ n), coneGrading K L m) ≤
-          ⨆ m, ⨆ (_ : m ≠ n), G m := by
-        rw [Submodule.map_iSup]
-        refine iSup_le fun m => ?_
-        rw [Submodule.map_iSup]
-        exact iSup_le fun hm => le_trans (hp m)
-          (le_iSup₂ (f := fun m _ => G m) m hm)
-      exact hle hh
-    exact Prod.ext
-      ((Submodule.disjoint_def.mp (iSupIndep_def.mp hL n)) x.1
-        (coneGrading_mem n x |>.mp hx).1
-        (hproj L.M (LinearMap.fst R L.M K.M) L.grading (fun m => by
-          rintro _ ⟨y, hy, rfl⟩
-          exact (coneGrading_mem m y).mp hy |>.1)))
-      ((Submodule.disjoint_def.mp (iSupIndep_def.mp hS n)) x.2
-        (coneGrading_mem n x |>.mp hx).2
-        (hproj K.M (LinearMap.snd R L.M K.M) S.grading (fun m => by
-          rintro _ ⟨y, hy, rfl⟩
-          exact (coneGrading_mem m y).mp hy |>.2)))
-  have htop : (⨆ n, coneGrading K L n) = ⊤ := by
-    refine eq_top_iff.mpr fun x _ => ?_
-    have hpair : x ∈ (⨆ n, L.grading n).prod (⨆ n, S.grading n) := by
-      simp [(DirectSum.Decomposition.isInternal L.grading).submodule_iSup_eq_top,
-        (DirectSum.Decomposition.isInternal S.grading).submodule_iSup_eq_top]
-    rw [LinearMap.prod_eq_sup_map, Submodule.map_iSup, Submodule.map_iSup] at hpair
-    have hle :
-        (⨆ n, Submodule.map (LinearMap.inl R L.M K.M) (L.grading n)) ⊔
-          (⨆ n, Submodule.map (LinearMap.inr R L.M K.M) (S.grading n)) ≤
-            ⨆ n, coneGrading K L n := by
-      refine sup_le (iSup_le fun n => ?_) (iSup_le fun n => ?_) <;> rintro _ ⟨y, hy, rfl⟩
-      · exact le_iSup (coneGrading K L) n
-          ((coneGrading_mem n (y, 0)).mpr ⟨hy, (K.grading (n + 1)).zero_mem⟩)
-      · exact le_iSup (coneGrading K L) n
-          ((coneGrading_mem n (0, y)).mpr ⟨(L.grading n).zero_mem, hy⟩)
-    exact hle hpair
-  exact (DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top hind htop).chooseDecomposition _
+/-- The inclusion of `Lⁿ` in degree `n` of `L × K`. -/
+def coneGradingInl (n : ℤ) : L.grading n →ₗ[R] coneGrading K L n :=
+  (LinearMap.inl R L.M K.M ∘ₗ (L.grading n).subtype).codRestrict _
+    fun x ↦ (mem_coneGrading n _).mpr ⟨x.2, zero_mem _⟩
 
-/-- The matrix differential `(l, k) ↦ (d l + f k, -d k)` on the underlying module of a
-cone. -/
-def coneD (f : K ⟶ L) : L.M × K.M →ₗ[R] L.M × K.M where
-  toFun x := (L.d x.1 + f.toFun x.2, -K.d x.2)
-  map_add' x y := by ext <;> simp [map_add, add_assoc, add_left_comm, add_comm]
-  map_smul' r x := by ext <;> simp [map_smul, smul_add]
+/-- The inclusion of `Kⁿ⁺¹` in degree `n` of `L × K`. -/
+def coneGradingInr (n : ℤ) : (shift K 1).grading n →ₗ[R] coneGrading K L n :=
+  (LinearMap.inr R L.M K.M ∘ₗ (K.grading (n + 1)).subtype).codRestrict _
+    fun x ↦ (mem_coneGrading n _).mpr ⟨zero_mem _, x.2⟩
 
-/-- The cone differential in coordinates. -/
-theorem coneD_apply (f : K ⟶ L) (x : L.M × K.M) :
-    coneD f x = (L.d x.1 + f.toFun x.2, -K.d x.2) := rfl
+private lemma coeLinearMap_comp_lmap_coneGradingInl :
+    DirectSum.coeLinearMap (coneGrading K L) ∘ₗ DirectSum.lmap (coneGradingInl K L) =
+      LinearMap.inl R L.M K.M ∘ₗ DirectSum.coeLinearMap L.grading :=
+  DirectSum.linearMap_ext R fun n ↦ LinearMap.ext fun y ↦ by
+    exact (congrArg _ (DirectSum.lmap_lof ..)).trans ((DirectSum.coeLinearMap_lof ..).trans
+      (congrArg (LinearMap.inl R L.M K.M) (DirectSum.coeLinearMap_lof L.grading n y)).symm)
 
-/-- The differential graded module underlying the cone of `f`, with underlying module
-`L × K`, the cone grading, and the matrix differential. -/
-@[implicit_reducible] noncomputable def coneObject (f : K ⟶ L) :
-    DifferentialGradedModule.{u, v, w} A where
+private lemma coeLinearMap_comp_lmap_coneGradingInr :
+    DirectSum.coeLinearMap (coneGrading K L) ∘ₗ DirectSum.lmap (coneGradingInr K L) =
+      LinearMap.inr R L.M K.M ∘ₗ DirectSum.coeLinearMap (shift K 1).grading :=
+  DirectSum.linearMap_ext R fun n ↦ LinearMap.ext fun y ↦ by
+    exact (congrArg _ (DirectSum.lmap_lof ..)).trans ((DirectSum.coeLinearMap_lof ..).trans
+      (congrArg (LinearMap.inr R L.M K.M)
+        (DirectSum.coeLinearMap_lof (shift K 1).grading n y)).symm)
+
+/-- The module `L × K` is the direct sum of the components `Lⁿ × Kⁿ⁺¹`. -/
+@[instance_reducible] noncomputable def coneGradingDecomposition :
+    DirectSum.Decomposition (coneGrading K L) :=
+  .ofLinearMap _
+    ((DirectSum.lmap (coneGradingInl K L) ∘ₗ (decomposeLinearEquiv L.grading).toLinearMap ∘ₗ
+      LinearMap.fst R L.M K.M) +
+      DirectSum.lmap (coneGradingInr K L) ∘ₗ
+        (decomposeLinearEquiv (shift K 1).grading).toLinearMap ∘ₗ
+        LinearMap.snd R L.M K.M)
+    (by
+      rw [LinearMap.comp_add]
+      refine LinearMap.ext fun x ↦
+        (congrArg₂ (· + ·) (LinearMap.congr_fun (coeLinearMap_comp_lmap_coneGradingInl K L) _)
+          (LinearMap.congr_fun (coeLinearMap_comp_lmap_coneGradingInr K L) _)).trans <|
+          Prod.ext ?_ ?_
+      · exact (add_zero _).trans ((decompose L.grading).symm_apply_apply x.1)
+      · exact (zero_add _).trans ((decompose (shift K 1).grading).symm_apply_apply x.2))
+    (by
+      refine DirectSum.linearMap_ext R fun n ↦ LinearMap.ext fun ⟨x, hx⟩ ↦ ?_
+      obtain ⟨h₁, h₂⟩ := (mem_coneGrading n x).mp hx
+      simp only [LinearMap.comp_apply, LinearMap.add_apply, DirectSum.coeLinearMap_lof,
+        LinearMap.fst_apply, LinearMap.snd_apply, LinearEquiv.coe_coe, decomposeLinearEquiv_apply,
+        decompose_of_mem _ h₁, decompose_of_mem (shift K 1).grading (i := n) h₂,
+        LinearMap.id_apply, ← DirectSum.lof_eq_of R, DirectSum.lmap_lof]
+      refine (congrArg₂ (· + ·) rfl (DirectSum.lmap_lof _ _ _)).trans
+        ((map_add _ _ _).symm.trans ?_)
+      exact congrArg _ (Subtype.ext (Prod.ext (add_zero _) (zero_add _))))
+
+end Grading
+
+section Cone
+
+variable {K L : DifferentialGradedModule.{u, v, w} A} (f : K ⟶ L)
+
+/-- The differential `(l, k) ↦ (d l + f k, -d k)` of the cone of `f`. -/
+def coneD : L.M × K.M →ₗ[R] L.M × K.M :=
+  (L.d.coprod f.toFun).prod (-K.d ∘ₗ LinearMap.snd R L.M K.M)
+
+/-- The differential of the cone of `f` sends `(l, k)` to `(d l + f k, -d k)`. -/
+theorem coneD_apply (x : L.M × K.M) : coneD f x = (L.d x.1 + f.toFun x.2, -K.d x.2) := rfl
+
+/-- The cone `C(f)` of a homomorphism `f : K ⟶ L`. -/
+@[stacks 09KA, implicit_reducible]
+noncomputable def coneModule : DifferentialGradedModule.{u, v, w} A where
   M := L.M × K.M
   grading := coneGrading K L
   decomposition := coneGradingDecomposition K L
-  smul_mem := by
-    intro n m x a hx ha
-    rw [coneGrading_mem] at hx ⊢
-    refine ⟨L.smul_mem n m x.1 a hx.1 ha, ?_⟩
-    change (MulOpposite.op a • x.2) ∈ K.grading (n + m + 1)
-    simpa only [add_assoc, add_comm, add_left_comm] using
-      K.smul_mem (n + 1) m x.2 a hx.2 ha
+  smul_mem n m x a hx ha := by
+    rw [mem_coneGrading] at hx ⊢
+    exact ⟨L.smul_mem n m x.1 a hx.1 ha, (shift K 1).smul_mem n m x.2 a hx.2 ha⟩
   d := coneD f
   d_comp_d := by
-    refine LinearMap.ext fun x => ?_
+    refine LinearMap.ext fun x ↦ ?_
     have hL := LinearMap.congr_fun L.d_comp_d x.1
     have hK := LinearMap.congr_fun K.d_comp_d x.2
     have hf := LinearMap.congr_fun f.map_d x.2
     simp only [LinearMap.comp_apply, LinearMap.zero_apply] at hL hK hf
     simp [coneD_apply, map_add, hL, hK, hf]
-  d_mem := by
-    intro n x hx
-    rw [coneGrading_mem] at hx ⊢
-    rw [coneD_apply]
-    exact ⟨(L.grading (n + 1)).add_mem (L.d_mem n x.1 hx.1)
-      (f.map_grading (n + 1) x.2 hx.2),
-      (K.grading (n + 1 + 1)).neg_mem (K.d_mem (n + 1) x.2 hx.2)⟩
-  leibniz := by
-    intro n m x a hx ha
-    have hx' := (coneGrading_mem n x).mp hx
-    have hL := L.leibniz n m x.1 a hx'.1 ha
-    have hK := (shift K 1).leibniz n m x.2 a hx'.2 ha
-    have hf := f.map_smul x.2 a
-    apply Prod.ext
-    · change L.d (MulOpposite.op a • x.1) + f.toFun (MulOpposite.op a • x.2) =
-        MulOpposite.op a • (L.d x.1 + f.toFun x.2) +
-          (n.negOnePow : ℤ) • (MulOpposite.op (A.d a) • x.1)
-      rw [hL, hf, smul_add]
-      abel
-    · simpa [coneD_apply] using hK
+  d_mem n x hx := by
+    rw [mem_coneGrading] at hx ⊢
+    exact ⟨add_mem (L.d_mem n x.1 hx.1) (f.map_grading (n + 1) x.2 hx.2),
+      neg_mem (K.d_mem (n + 1) x.2 hx.2)⟩
+  leibniz n m x a hx ha := by
+    obtain ⟨h₁, h₂⟩ := (mem_coneGrading n x).mp hx
+    have hK := (shift K 1).leibniz n m x.2 a h₂ ha
+    refine Prod.ext ?_ (by simpa [coneD_apply] using hK)
+    simp only [coneD_apply, Prod.smul_fst, Prod.smul_snd, Prod.fst_add]
+    rw [L.leibniz n m x.1 a h₁ ha, f.map_smul, smul_add]
+    abel
 
-/-- The canonical inclusion `L ⟶ coneObject f`, the first direct-sum injection. -/
-def coneIncl (f : K ⟶ L) : L ⟶ coneObject f where
-  toFun := (LinearMap.id : L.M →ₗ[R] L.M).prod (0 : L.M →ₗ[R] K.M)
-  map_smul := by
-    intro x a
-    change (MulOpposite.op a • x, (0 : K.M)) =
-      (MulOpposite.op a • x, MulOpposite.op a • (0 : K.M))
-    simp
-  map_grading n x hx := (coneGrading_mem n (x, 0)).mpr ⟨hx, (K.grading (n + 1)).zero_mem⟩
-  map_d := by
-    refine LinearMap.ext fun x => ?_
-    change (L.d x, (0 : K.M)) = (L.d x + f.toFun 0, -K.d 0)
-    simp
+/-- The inclusion `l ↦ (l, 0)` of `L` in the cone of `f : K ⟶ L`. -/
+@[stacks 09KA "the inclusion"]
+def coneInclusion : L ⟶ coneModule f where
+  toFun := LinearMap.inl R L.M K.M
+  map_smul x a := Prod.ext rfl (smul_zero _).symm
+  map_grading n x hx := (mem_coneGrading n _).mpr ⟨hx, zero_mem _⟩
+  map_d := LinearMap.ext fun x ↦ by
+    refine Prod.ext ?_ ?_
+    · exact (add_zero (L.d x)).symm.trans (congrArg (L.d x + ·) (map_zero f.toFun).symm)
+    · exact (neg_zero.symm.trans (congrArg Neg.neg (map_zero K.d).symm))
 
-/-- The canonical projection `coneObject f ⟶ K[1]`, the second direct-sum projection. -/
-def coneProj (f : K ⟶ L) : coneObject f ⟶ shift K 1 where
+/-- The projection `(l, k) ↦ k` of the cone of `f : K ⟶ L` to `K[1]`. -/
+@[stacks 09KA "the projection"]
+def coneProjection : coneModule f ⟶ shift K 1 where
   toFun := LinearMap.snd R L.M K.M
   map_smul _ _ := rfl
-  map_grading n x hx := ((coneGrading_mem n x).mp hx).2
+  map_grading n x hx := ((mem_coneGrading n x).mp hx).2
+  map_d := LinearMap.ext fun x ↦ by
+    change -K.d x.2 = (shift K 1).d x.2
+    simp [shift_d, Units.smul_def]
+
+/-- The inclusion in the cone sends `l` to `(l, 0)`. -/
+@[simp] theorem coneInclusion_toFun_apply (l : L.M) : (coneInclusion f).toFun l = (l, (0 : K.M)) :=
+  rfl
+
+/-- The projection of the cone sends `(l, k)` to `k`. -/
+@[simp] theorem coneProjection_toFun_apply (x : L.M × K.M) : (coneProjection f).toFun x = x.2 := rfl
+
+/-- The inclusion in the cone followed by the projection is zero. -/
+@[reassoc (attr := simp)]
+theorem coneInclusion_coneProjection : coneInclusion f ≫ coneProjection f = 0 :=
+  Hom.ext (LinearMap.ext fun _ ↦ rfl)
+
+end Cone
+
+section Desc
+
+variable {K L M : DifferentialGradedModule.{u, v, w} A}
+
+/-- The homomorphism `(l, k) ↦ g l + h k` out of the cone of `f : K ⟶ L`, for a homomorphism
+`g : L ⟶ M` and a homotopy `h` from `f ≫ g` to zero. -/
+def coneDesc (f : K ⟶ L) (g : L ⟶ M) (H : Homotopy (f ≫ g) 0) : coneModule f ⟶ M where
+  toFun := g.toFun.coprod (H.toLinearMap.restrictScalars R)
+  map_smul x a := by
+    change g.toFun (MulOpposite.op a • x.1) + H.toLinearMap (MulOpposite.op a • x.2) =
+      MulOpposite.op a • (g.toFun x.1 + H.toLinearMap x.2)
+    rw [g.map_smul, H.toLinearMap.map_smul, smul_add]
+  map_grading n x hx := by
+    obtain ⟨hx₁, hx₂⟩ := (mem_coneGrading n x).mp hx
+    have hH := H.map_grading (n + 1) x.2 hx₂
+    rw [add_sub_cancel_right] at hH
+    exact add_mem (g.map_grading n x.1 hx₁) hH
   map_d := by
-    refine LinearMap.ext fun x => ?_
-    change (coneD f x).2 = ((shift K 1).d x.2)
-    simp [coneD_apply, shift_d, Int.negOnePow_one, Units.smul_def]
+    refine LinearMap.ext fun x ↦ ?_
+    have hg := LinearMap.congr_fun g.map_d x.1
+    have hH := H.homotopy_eq x.2
+    rw [Hom.comp_toFun_apply, Hom.hom_zero_toFun] at hH
+    simp only [LinearMap.comp_apply, LinearMap.zero_apply, sub_zero] at hg hH
+    change g.toFun (L.d x.1 + f.toFun x.2) + H.toLinearMap (-K.d x.2) =
+      M.d (g.toFun x.1 + H.toLinearMap x.2)
+    rw [map_add, map_add, map_neg, hg, hH]
+    abel
 
-/-- The mapping cone, with its direct-sum coordinates and canonical maps. -/
-@[stacks 09KA]
-noncomputable def cone (f : K ⟶ L) : Cone f where
-  module := coneObject f
-  coordinates := LinearEquiv.refl R (L.M × K.M)
-  grading_iff := coneGrading_mem
-  differential := coneD_apply f
-  inclusion := coneIncl f
-  inclusion_coordinates _ := rfl
-  projection := coneProj f
-  projection_apply _ := rfl
+/-- The homomorphism out of the cone given by `g` and `h` sends `(l, k)` to `g l + h k`. -/
+@[simp] theorem coneDesc_toFun_apply (f : K ⟶ L) (g : L ⟶ M) (H : Homotopy (f ≫ g) 0)
+    (x : L.M × K.M) :
+    (coneDesc f g H).toFun x = g.toFun x.1 + H.toLinearMap x.2 := rfl
 
-/-- The differential graded module of a mapping cone. -/
-noncomputable abbrev coneModule (f : K ⟶ L) : DifferentialGradedModule.{u, v, w} A :=
-  (cone f).module
+/-- The inclusion in the cone followed by the homomorphism given by `g` and `h` is `g`. -/
+@[reassoc (attr := simp)]
+theorem coneInclusion_coneDesc (f : K ⟶ L) (g : L ⟶ M) (H : Homotopy (f ≫ g) 0) :
+    coneInclusion f ≫ coneDesc f g H = g :=
+  Hom.ext (LinearMap.ext fun x ↦ (congrArg (g.toFun x + ·) (map_zero H.toLinearMap)).trans
+    (add_zero _))
 
-/-- The canonical inclusion into a mapping cone. -/
-noncomputable abbrev coneInclusion (f : K ⟶ L) : L ⟶ coneModule f :=
-  (cone f).inclusion
+end Desc
 
-/-- The canonical projection from a mapping cone. -/
-noncomputable abbrev coneProjection (f : K ⟶ L) : coneModule f ⟶ shift K 1 :=
-  (cone f).projection
+section Map
+
+variable {K₁ L₁ K₂ L₂ : DifferentialGradedModule.{u, v, w} A}
+  {f₁ : K₁ ⟶ L₁} {f₂ : K₂ ⟶ L₂} {a : K₁ ⟶ K₂} {b : L₁ ⟶ L₂}
+
+/-- The homomorphism `(l, k) ↦ (b l + h k, a k)` of cones, for a square that commutes up to the
+homotopy `h`. -/
+@[stacks 09KD]
+def coneMap (H : Homotopy (f₁ ≫ b) (a ≫ f₂)) : coneModule f₁ ⟶ coneModule f₂ where
+  toFun := (b.toFun.coprod (H.toLinearMap.restrictScalars R)).prod
+    (a.toFun ∘ₗ LinearMap.snd R L₁.M K₁.M)
+  map_smul x c := by
+    refine Prod.ext ?_ (a.map_smul x.2 c)
+    change b.toFun (MulOpposite.op c • x.1) + H.toLinearMap (MulOpposite.op c • x.2) =
+      MulOpposite.op c • (b.toFun x.1 + H.toLinearMap x.2)
+    rw [b.map_smul, H.toLinearMap.map_smul, smul_add]
+  map_grading n x hx := by
+    obtain ⟨hx₁, hx₂⟩ := (mem_coneGrading n x).mp hx
+    have hH := H.map_grading (n + 1) x.2 hx₂
+    rw [add_sub_cancel_right] at hH
+    exact (mem_coneGrading n _).mpr ⟨add_mem (b.map_grading n x.1 hx₁) hH, a.map_grading (n + 1) x.2
+      hx₂⟩
+  map_d := by
+    refine LinearMap.ext fun x ↦ ?_
+    have hb := LinearMap.congr_fun b.map_d x.1
+    have ha := LinearMap.congr_fun a.map_d x.2
+    have hH := H.homotopy_eq x.2
+    rw [Hom.comp_toFun_apply, Hom.comp_toFun_apply, sub_eq_iff_eq_add] at hH
+    simp only [LinearMap.comp_apply] at hb ha
+    refine Prod.ext ?_ ((map_neg a.toFun _).trans (congrArg Neg.neg ha))
+    change b.toFun (L₁.d x.1 + f₁.toFun x.2) + H.toLinearMap (-K₁.d x.2) =
+      L₂.d (b.toFun x.1 + H.toLinearMap x.2) + f₂.toFun (a.toFun x.2)
+    rw [map_add, map_add, map_neg, hb, hH]
+    abel
+
+/-- The homomorphism of cones given by `a`, `b` and `h` sends `(l, k)` to `(b l + h k, a k)`. -/
+@[simp] theorem coneMap_toFun_apply (H : Homotopy (f₁ ≫ b) (a ≫ f₂)) (x : L₁.M × K₁.M) :
+    (coneMap H).toFun x = (b.toFun x.1 + H.toLinearMap x.2, a.toFun x.2) := rfl
+
+/-- The homomorphism of cones is compatible with the inclusions. -/
+@[reassoc]
+theorem coneInclusion_coneMap (H : Homotopy (f₁ ≫ b) (a ≫ f₂)) :
+    coneInclusion f₁ ≫ coneMap H = b ≫ coneInclusion f₂ :=
+  Hom.ext (LinearMap.ext fun x ↦ Prod.ext
+    ((congrArg (b.toFun x + ·) (map_zero H.toLinearMap)).trans (add_zero _)) (map_zero a.toFun))
+
+/-- The homomorphism of cones is compatible with the projections. -/
+@[reassoc]
+theorem coneMap_coneProjection (H : Homotopy (f₁ ≫ b) (a ≫ f₂)) :
+    coneMap H ≫ coneProjection f₂ = coneProjection f₁ ≫ shiftMap a 1 :=
+  Hom.ext (LinearMap.ext fun _ ↦ rfl)
+
+end Map
 
 end DifferentialGradedModule
-
-end

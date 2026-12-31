@@ -2,65 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Localization/Glueing/FormalGlueingModuleProperties/AdicCompletion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Mathlib
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.CategoricalPullback
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Categorical.Basic
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Projective
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.LeftQuasiInverse
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.UnitIdeal
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.FormalGlueingCategory.GlueingDatum
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingCategory.Adjunction
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingComplex.Basic
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingComplex.Exact
-public import Preliminaries.CommutativeAlgebra.Cech.Substrate
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingFlatIsomorphism
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.IdealPowerTorsion
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Modules
-public import Preliminaries.SheavesOnSpaces.Glueing.Sheaf
-public import Preliminaries.SheavesOnSpaces.Glueing.MapGluing
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.BaseChange
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.MainTheorem
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.QuotientBijective
 public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingModuleProperties.PrincipalLocalization
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Formal glueing of finitely generated modules along an adic completion
 
+Let `R` be a Noetherian ring and let `f : R`.  A finitely generated `R`-module is the same as a
+finitely generated module over the `f`-adic completion `R^` and a finitely generated module over
+`R[1 / f]` with an isomorphism between their extensions of scalars to `R^[1 / f]`.
+
 ## Main definitions
 
 * `FormalGlueing.finiteExtensionOfScalars`: extension of scalars on finitely generated modules.
-* `FormalGlueing.adicCompletionFunctor`: adic completion as a functor on module categories.
-* `FormalGlueing.finiteAdicCompletion`: adic completion restricted to finitely generated modules
-  over a Noetherian ring.
+* `FormalGlueing.finiteAdicCompletion`: adic completion on finitely generated modules over a
+  Noetherian ring.
 
 ## Main results
 
-* `FormalGlueing.exists_adicCompletionGlueingEquivalence`: the canonical equivalence from
-  finitely generated modules to the categorical pullback of the two localized module categories.
-
-## Implementation notes
-
-In the adic setting the comparison is normalized on the images of elements of the original
-module; the functors allow independent ring and module universes, and the tensor-product
-comparison uses a module universe containing the completed ring.
+* `FormalGlueing.exists_adicCompletionGlueingEquivalence`: completion and localization give an
+  equivalence from finitely generated `R`-modules to these triples.
 
 ## References
 
 * [Stacks Project, Tag 05ET](https://stacks.math.columbia.edu/tag/05ET)
 -/
-
-/-! ### Formal glueing of finitely generated modules along an adic completion -/
-
-section
 
 @[expose] public section
 
@@ -71,7 +44,7 @@ universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 /-- Extension of scalars, restricted to finitely generated modules. -/
-public noncomputable def finiteExtensionOfScalars
+noncomputable def finiteExtensionOfScalars
     (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S] :
     FGModuleCat.{max v w} R ⥤ FGModuleCat.{max v w} S where
   obj M := FGModuleCat.of S (TensorProduct R S M)
@@ -84,7 +57,7 @@ public noncomputable def finiteExtensionOfScalars
     exact LinearMap.baseChange_comp _ _
 
 /-- Adic completion of modules, functorial for linear maps. -/
-public noncomputable def adicCompletionFunctor
+noncomputable def adicCompletionFunctor
     (R : Type u) [CommRing R] (I : Ideal R) :
     ModuleCat.{v} R ⥤ ModuleCat.{v} (AdicCompletion I R) where
   obj M := ModuleCat.of _ (AdicCompletion I M)
@@ -94,7 +67,7 @@ public noncomputable def adicCompletionFunctor
 
 /-- The canonical tensor equivalence with independent ring and module universes. Shrinking is
 used only to apply Mathlib's same-universe bijectivity result. -/
-public noncomputable def adicCompletionTensorEquiv
+noncomputable def adicCompletionTensorEquiv
     (R : Type u) [CommRing R] [IsNoetherianRing R] (I : Ideal R)
     (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M] :
     TensorProduct R (AdicCompletion I R) M ≃ₗ[AdicCompletion I R] AdicCompletion I M :=
@@ -110,7 +83,7 @@ public noncomputable def adicCompletionTensorEquiv
       (AdicCompletion.ofTensorProductEquivOfFiniteNoetherian I (Shrink.{u} M)).bijective)
 
 /-- Adic completion, restricted to finitely generated modules over a Noetherian ring. -/
-public noncomputable def finiteAdicCompletion
+noncomputable def finiteAdicCompletion
     (R : Type u) [CommRing R] [IsNoetherianRing R] (I : Ideal R) :
     FGModuleCat.{v} R ⥤ FGModuleCat.{v} (AdicCompletion I R) :=
   (ModuleCat.isFG (AdicCompletion I R)).lift
@@ -125,7 +98,7 @@ public noncomputable def finiteAdicCompletion
 Stacks 00MA. Its inverse is `AdicCompletion.ofTensorProduct`, with bijectivity supplied by
 `AdicCompletion.ofTensorProductEquivOfFiniteNoetherian`. -/
 @[ega "0 7.3.3", ega "0 7.7.8" "special case"]
-public noncomputable def finiteAdicCompletionIsoExtensionOfScalars
+noncomputable def finiteAdicCompletionIsoExtensionOfScalars
     (R : Type u) [CommRing R] [IsNoetherianRing R] (I : Ideal R) :
     finiteAdicCompletion.{u, max u v} R I ≅
       finiteExtensionOfScalars.{u, u, v} R (AdicCompletion I R) :=
@@ -140,7 +113,7 @@ public noncomputable def finiteAdicCompletionIsoExtensionOfScalars
 
 /-- The canonical completion comparison sends the image of `m` to `1 ⊗ₜ m`. -/
 @[simp]
-public theorem finiteAdicCompletionIsoExtensionOfScalars_hom_app_of
+theorem finiteAdicCompletionIsoExtensionOfScalars_hom_app_of
     (R : Type u) [CommRing R] [IsNoetherianRing R] (I : Ideal R)
     (M : FGModuleCat.{max u v} R) (m : M) :
     (finiteAdicCompletionIsoExtensionOfScalars R I).hom.app M (AdicCompletion.of I M m) =
@@ -152,27 +125,12 @@ public theorem finiteAdicCompletionIsoExtensionOfScalars_hom_app_of
 
 /-- The inverse comparison is the canonical map from the tensor product to the completion. -/
 @[simp]
-public theorem finiteAdicCompletionIsoExtensionOfScalars_inv_app_tmul
+theorem finiteAdicCompletionIsoExtensionOfScalars_inv_app_tmul
     (R : Type u) [CommRing R] [IsNoetherianRing R] (I : Ideal R)
     (M : FGModuleCat.{max u v} R) (r : AdicCompletion I R) (m : M) :
     (finiteAdicCompletionIsoExtensionOfScalars R I).inv.app M (r ⊗ₜ[R] m) =
       r • AdicCompletion.of I M m :=
   rfl
-
-end FormalGlueing
-end
-
-end
-
-section
-
-@[expose] public section
-
-open CategoryTheory CategoryTheory.Limits
-
-namespace FormalGlueing
-
-universe u v w
 
 /-- Scalar extension expressed using the supplied algebra action. -/
 private noncomputable def extendScalarsOfAlgebra (R : Type u) (S : Type v)
@@ -327,11 +285,11 @@ private abbrev HasCanonicalTensorGlueingEquivalence (R S T V : Type u)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.defeqAttrib.useBackward true in
-/-- **Stacks 05ET.** Over a Noetherian ring, finitely generated modules are equivalent to
-finitely generated modules on the adic completion and on the complementary principal open,
-identified over their common localization. -/
+/-- Over a Noetherian ring, finitely generated modules are equivalent to pairs of finitely
+generated modules over the `f`-adic completion and over `R[1 / f]`, identified over the
+localization of the completion at `f`. -/
 @[stacks 05ET]
-public theorem exists_adicCompletionGlueingEquivalence
+theorem exists_adicCompletionGlueingEquivalence
     (R : Type u) [CommRing R] [IsNoetherianRing R] (f : R) :
     let I := Ideal.span {f}
     let Rhat := AdicCompletion I R
@@ -422,7 +380,3 @@ public theorem exists_adicCompletionGlueingEquivalence
     exact CategoryTheory.Functor.isEquivalence_of_iso i.symm
 
 end FormalGlueing
-
-end
-
-end

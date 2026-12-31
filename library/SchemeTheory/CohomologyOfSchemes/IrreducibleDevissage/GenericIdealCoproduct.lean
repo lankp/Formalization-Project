@@ -2,51 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/IrreducibleDevissage/GenericIdealCoproduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.CohomologyOfSchemes.CoherentExtension.IdealPowerExtension
-public import SchemeTheory.CohomologyOfSchemes.CoherentKernel.Basic
 public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.GenericFreeNeighbourhood
 
 /-!
-# A finite sum of one ideal sheaf inside a coherent module, near the generic point
+# Sums of an ideal in a coherent module on an integral scheme
 
-Let `Z` be an integral Noetherian scheme with generic point `ξ` and let `𝒢` be a coherent
-`𝒪_Z`-module. Since `𝒪_{Z, ξ}` is the function field of `Z`, the stalk `𝒢_ξ` is a finite
-dimensional vector space, of dimension `r` say, so `𝒢` is free of rank `r` on some open
-neighbourhood `U` of `ξ`. Taking `ℐ` for the `n`-th power of the ideal sheaf of the closed
-complement of `U`, for `n` large enough, the identification over `U` extends to a monomorphism
-
-`ℐ ^{⊕ r} ⟶ 𝒢`
-
-which is still invertible over `U`. This is the case `Z = X` of [Stacks, Tag 01YE].
+Let `Z` be an integral Noetherian scheme with generic point `ξ`.
 
 ## Main results
 
-* `exists_idealCoproduct_mono_isIso_of_free`: the statement above, taking the generic freeness
-  of `𝒢` as an input.
-* `exists_idealCoproduct_mono_isIso_near_genericPoint`: the same with the generic freeness
-  discharged, which is [Stacks, Tag 01YE] in the case `Z = X`.
-
-## Implementation notes
-
-The extension of the identification over `U` is
-`AlgebraicGeometry.exists_idealPowSmul_hom_restrict`, the surjectivity half of
-[Stacks, Tag 01YB], which produces a morphism out of `ℐ ^ n 𝒪_Z^{⊕ r}` rather than out of
-`(ℐ ^ n)^{⊕ r}`. The comparison between the two is
-`AlgebraicGeometry.idealPowSmulMap`, applied to each of the `r` inclusions
-`𝒪_Z ⟶ 𝒪_Z^{⊕ r}`: no isomorphism between them is needed, only that the sum of the `r`
-copies of `ℐ ^ n` maps into `ℐ ^ n 𝒪_Z^{⊕ r}`, and that both agree with the free module over
-`U`, where `ℐ` is the unit ideal.
-
-Injectivity is where integrality of `Z` is used, and it is tested on the sections: a morphism
-into `∐ ℐ` is determined by its `r` components followed by `ℐ ⟶ 𝒪_Z`, because a finite
-coproduct of modules is a finite product, and a morphism into `𝒪_Z` is determined by its
-sections over the opens meeting the generic point, because restriction of functions to a
-nonempty open is injective on an integral scheme and an open missing the generic point is
-empty.
+* `IrreducibleDevissage.exists_idealCoproduct_mono_isIso_near_genericPoint`: every coherent module
+  on `Z` contains a direct sum of copies of a coherent ideal, with equality on a neighbourhood of
+  `ξ`.
 
 ## References
 
@@ -66,19 +38,17 @@ namespace DCAG.AlgebraicGeometry.IrreducibleDevissage
 
 attribute [local instance_reducible] AlgebraicGeometry.Scheme.Modules
 
-attribute [local instance] DCAG.AlgebraicGeometry.IrreducibleDevissage.hasFiniteBiproducts_modules
-
 variable {Z : Scheme.{u}}
 
 /-! ### A functor preserving coproducts turns a family of isomorphisms into one -/
 
-/-- A functor which preserves the two coproducts carries a coproduct of morphisms, each of whose
-images is invertible, to an invertible morphism. -/
-private lemma isIso_map_sigmaMap {C : Type*} [Category C] {D : Type*} [Category D]
+/-- Let `F` be a functor which preserves two coproducts.  If the images of the components of a
+homomorphism of these coproducts are isomorphisms, then so is its image. -/
+lemma isIso_map_sigmaMap {C : Type*} [Category C] {D : Type*} [Category D]
     (E : C ⥤ D) {J : Type} {F G : J → C} [HasCoproduct F] [HasCoproduct G]
     [HasCoproductsOfShape J D] [PreservesColimit (Discrete.functor F) E]
     [PreservesColimit (Discrete.functor G) E] (f : ∀ j, F j ⟶ G j)
-    [∀ j, IsIso (E.map (f j))] : IsIso (E.map (CategoryTheory.Limits.Sigma.map f)) := by
+    (hf : ∀ j, IsIso (E.map (f j))) : IsIso (E.map (CategoryTheory.Limits.Sigma.map f)) := by
   have h : E.map (CategoryTheory.Limits.Sigma.map f) = (PreservesCoproduct.iso E F).hom ≫
       (CategoryTheory.Limits.Sigma.map (fun j => E.map (f j))) ≫
         (PreservesCoproduct.iso E G).inv := by
@@ -93,16 +63,14 @@ private lemma isIso_map_sigmaMap {C : Type*} [Category C] {D : Type*} [Category 
 
 /-! ### Morphisms into the structure sheaf of an integral scheme -/
 
-/-- On an integral scheme, restriction of functions to a nonempty open subset is injective; the
-same map, read on the structure sheaf as a module over itself. -/
+/-- On an integral scheme, the restriction of functions to a nonempty open is injective, for the
+structure sheaf as a module. -/
 private lemma unit_val_map_injective [IsIntegral Z] {V W : Z.Opens} (i : W ⟶ V) [Nonempty W] :
     Function.Injective ((SheafOfModules.unit Z.ringCatSheaf).val.map i.op) :=
   map_injective_of_isIntegral (X := Z) i
 
-/-- **On an integral scheme a morphism into the structure sheaf is determined near the generic
-point.** Two morphisms into `𝒪_Z` agreeing on sections over every open contained in a
-neighbourhood `U` of the generic point are equal: over an open meeting `U` they agree after the
-injective restriction to the intersection, and an open missing the generic point is empty. -/
+/-- Two homomorphisms from a module to the structure sheaf of an integral scheme are equal if they
+agree on a nonempty open. -/
 private lemma hom_eq_of_app_eq_unit [IsIntegral Z]
     (ξ : Z) (hξ : IsGenericPoint ξ (Set.univ : Set Z)) (U : Z.Opens) (hξU : ξ ∈ U)
     {A : Z.Modules} {f g : A ⟶ SheafOfModules.unit Z.ringCatSheaf}
@@ -123,9 +91,8 @@ private lemma hom_eq_of_app_eq_unit [IsIntegral Z]
     ext s
     exact @Subsingleton.elim Γ(Z, ⊥) inferInstance _ _
 
-/-- **A morphism into a finite sum of copies of an ideal sheaf is determined near the generic
-point.** A finite coproduct is a finite product, so such a morphism is determined by its `r`
-components followed by the inclusion of the ideal sheaf into `𝒪_Z`. -/
+/-- Two homomorphisms from a module to a direct sum of copies of an ideal of an integral scheme are
+equal if they agree on a nonempty open. -/
 private lemma hom_eq_of_app_eq_idealCoproduct [IsIntegral Z]
     (ξ : Z) (hξ : IsGenericPoint ξ (Set.univ : Set Z)) (U : Z.Opens) (hξU : ξ ∈ U)
     (I : (SheafOfModules.unit Z.ringCatSheaf).Submodule) (r : ℕ) {A : Z.Modules}
@@ -136,6 +103,7 @@ private lemma hom_eq_of_app_eq_idealCoproduct [IsIntegral Z]
     intro k
     refine hom_eq_of_app_eq_unit ξ hξ U hξU fun W hW => ?_
     exact congrArg (fun m => m ≫ Scheme.Modules.Hom.app (X := Z) k W) (h W hW)
+  have : HasFiniteBiproducts Z.Modules := HasFiniteBiproducts.of_hasFiniteProducts
   let H : Fin r → Z.Modules := fun _ => I.toSheafOfModules
   let e := (biproduct.isoCoproduct H).symm ≪≫ biproduct.isoProduct H
   apply (cancel_mono e.hom).mp
@@ -143,8 +111,8 @@ private lemma hom_eq_of_app_eq_idealCoproduct [IsIntegral Z]
   exact (Category.assoc f (e.hom ≫ Pi.π H j) I.ι).trans
     ((key _).trans (Category.assoc g (e.hom ≫ Pi.π H j) I.ι).symm)
 
-/-- **A morphism out of a finite sum of copies of an ideal sheaf on an integral scheme which is
-invertible near the generic point is a monomorphism.** -/
+/-- A homomorphism from a direct sum of copies of an ideal of an integral scheme is a monomorphism
+if it is an isomorphism on a nonempty open. -/
 private lemma mono_of_isIso_restrictFunctor_idealCoproduct [IsIntegral Z]
     (ξ : Z) (hξ : IsGenericPoint ξ (Set.univ : Set Z)) (U : Z.Opens) (hξU : ξ ∈ U)
     (I : (SheafOfModules.unit Z.ringCatSheaf).Submodule) (r : ℕ) {G : Z.Modules}
@@ -158,14 +126,45 @@ private lemma mono_of_isIso_restrictFunctor_idealCoproduct [IsIntegral Z]
 
 /-! ### The integral case of [Stacks, Tag 01YE] -/
 
-/-- **A finite sum of one coherent ideal sheaf inside a coherent module, invertible near the
-generic point.** Let `Z` be an integral Noetherian scheme with generic point `ξ`, let `𝒢` be a
-coherent `𝒪_Z`-module, and suppose `𝒢` is free of rank `r` on a neighbourhood `U` of `ξ`. Then
-there is a coherent sheaf of ideals `ℐ ⊆ 𝒪_Z` and a monomorphism `ℐ^{⊕ r} ⟶ 𝒢` which is an
-isomorphism over `U`.
+/-- Let `ℐ` be the ideal of the complement of `U` and `𝓕` isomorphic to `𝒪^{⊕ r}`.  There is a
+morphism `(ℐⁿ)^{⊕ r} ⟶ ℐⁿ 𝓕` which is an isomorphism on `U`. -/
+private lemma exists_sigma_idealPowSmul_hom [IsNoetherian Z] (U : Z.Opens) (n r : ℕ)
+    (F : Z.Modules) [F.IsQuasicoherent]
+    (e : (∐ fun _ : Fin r => SheafOfModules.unit Z.ringCatSheaf) ≅ F) :
+    ∃ a : (∐ fun _ : Fin r => (idealPowSmul (closedIdeal ⟨(U : Set Z)ᶜ,
+        isClosed_compl_iff.mpr U.2⟩) n (SheafOfModules.unit Z.ringCatSheaf)).toSheafOfModules) ⟶
+      (idealPowSmul (closedIdeal ⟨(U : Set Z)ᶜ, isClosed_compl_iff.mpr U.2⟩) n
+        F).toSheafOfModules, IsIso ((Scheme.Modules.restrictFunctor U.ι).map a) := by
+  have : (SheafOfModules.unit Z.ringCatSheaf).IsCoherent :=
+    DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent Z
+  have : (SheafOfModules.unit Z.ringCatSheaf).IsQuasicoherent :=
+    SheafOfModules.isQuasicoherent_of_isCoherent _
+  set J := closedIdeal ⟨(U : Set Z)ᶜ, isClosed_compl_iff.mpr U.2⟩
+  set I := idealPowSmul J n (SheafOfModules.unit Z.ringCatSheaf)
+  let a : (∐ fun _ : Fin r => I.toSheafOfModules) ⟶ (idealPowSmul J n F).toSheafOfModules :=
+    Sigma.desc (fun j => idealPowSmulMap J n
+      (Sigma.ι (fun _ : Fin r => SheafOfModules.unit Z.ringCatSheaf) j ≫ e.hom))
+  have ha : a ≫ (idealPowSmul J n F).ι =
+      CategoryTheory.Limits.Sigma.map (fun _ : Fin r => I.ι) ≫ e.hom := by
+    refine Sigma.hom_ext _ _ fun j => ?_
+    rw [Sigma.ι_comp_desc_assoc, Sigma.ι_map_assoc]
+    exact idealPowSmulMap_comp_ι J n _
+  let R := Scheme.Modules.restrictFunctor U.ι
+  have : IsIso (R.map (idealPowSmul J n F).ι) := isIso_restrictFunctor_map_idealPowSmul_ι U n F
+  have hs : IsIso (R.map (CategoryTheory.Limits.Sigma.map (fun _ : Fin r => I.ι))) :=
+    isIso_map_sigmaMap _ _ fun _ => isIso_restrictFunctor_map_idealPowSmul_ι U n _
+  have h : R.map a ≫ R.map (idealPowSmul J n F).ι =
+      R.map (CategoryTheory.Limits.Sigma.map (fun _ : Fin r => I.ι)) ≫ R.map e.hom :=
+    (Functor.map_comp _ a (idealPowSmul J n F).ι).symm.trans
+      ((congrArg R.map ha).trans (Functor.map_comp _ _ _))
+  have : IsIso (R.map a ≫ R.map (idealPowSmul J n F).ι) := by
+    rw [h]
+    exact IsIso.comp_isIso' hs (inferInstanceAs (IsIso (R.mapIso e).hom))
+  exact ⟨a, IsIso.of_isIso_comp_right _ (R.map (idealPowSmul J n F).ι)⟩
 
-This is the case `Z = X` of [Stacks, Tag 01YE]; the generic freeness it assumes is where that
-proof uses that `𝒪_{Z, ξ}` is a field. -/
+/-- Let `𝒢` be a coherent module on an integral Noetherian scheme which is free of rank `r` on a
+neighbourhood `U` of the generic point.  There are a coherent ideal `ℐ` and a monomorphism `ℐ^{⊕ r}
+⟶ 𝒢` which is an isomorphism on `U`. -/
 theorem exists_idealCoproduct_mono_isIso_of_free [IsNoetherian Z] [IsIntegral Z]
     (G : Z.Modules) [G.IsCoherent] (ξ : Z) (hξ : IsGenericPoint ξ (Set.univ : Set Z))
     (r : ℕ) (U : Z.Opens) (hξU : ξ ∈ U)
@@ -179,72 +178,28 @@ theorem exists_idealCoproduct_mono_isIso_of_free [IsNoetherian Z] [IsIntegral Z]
       I.toSheafOfModules.IsCoherent ∧
       ∃ β : (∐ fun _ : Fin r => I.toSheafOfModules) ⟶ G, Mono β ∧
         IsIso ((Scheme.Modules.restrictFunctor U.ι).map β) := by
-  classical
-  have hGqc : G.IsQuasicoherent := isQuasicoherent_of_isCoherent G
+  have hGqc : G.IsQuasicoherent := SheafOfModules.isQuasicoherent_of_isCoherent G
   have hunit : (SheafOfModules.unit Z.ringCatSheaf).IsCoherent :=
-    DCAG.AlgebraicGeometry.CoherentKernel.structureSheaf_isCoherent Z
-  have hunitqc : (SheafOfModules.unit Z.ringCatSheaf).IsQuasicoherent :=
-    isQuasicoherent_of_isCoherent _
+    DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent Z
   have hFrqc : (SheafOfModules.free.{u} (R := Z.ringCatSheaf)
-      (ULift.{u} (Fin r))).IsQuasicoherent := isQuasicoherent_of_isCoherent _
-  set Fr := SheafOfModules.free.{u} (R := Z.ringCatSheaf) (ULift.{u} (Fin r))
-  set J : Z.IdealSheafData := closedIdeal ⟨(U : Set Z)ᶜ, isClosed_compl_iff.mpr U.2⟩
-  -- extend the identification over `U` to a morphism out of an ideal power
-  obtain ⟨n, ψ, hψ⟩ := exists_idealPowSmul_hom_restrict Fr G U eU.hom
-  set I : (SheafOfModules.unit Z.ringCatSheaf).Submodule :=
-    idealPowSmul J n (SheafOfModules.unit Z.ringCatSheaf)
-  -- the sum of `r` copies of `ℐ ^ n` maps into `ℐ ^ n 𝒪_Z^{⊕ r}`
-  set a : (∐ fun _ : Fin r => I.toSheafOfModules) ⟶ (idealPowSmul J n Fr).toSheafOfModules :=
-    Sigma.desc (fun j => idealPowSmulMap J n
-      (Sigma.ι (fun _ : Fin r => SheafOfModules.unit Z.ringCatSheaf) j ≫ eC.hom)) with ha
-  have hκ : a ≫ (idealPowSmul J n Fr).ι =
-      CategoryTheory.Limits.Sigma.map (fun _ : Fin r => I.ι) ≫ eC.hom := by
-    refine Sigma.hom_ext _ _ fun j => ?_
-    rw [ha, Sigma.ι_comp_desc_assoc, Sigma.ι_map_assoc]
-    exact idealPowSmulMap_comp_ι J n _
-  -- everything in sight is invertible over `U`
-  have hIiso : IsIso ((Scheme.Modules.restrictFunctor U.ι).map I.ι) :=
-    isIso_restrictFunctor_map_idealPowSmul_ι U n _
-  have hιiso : IsIso ((Scheme.Modules.restrictFunctor U.ι).map (idealPowSmul J n Fr).ι) :=
-    isIso_restrictFunctor_map_idealPowSmul_ι U n Fr
-  have hall : ∀ j : Fin r, IsIso ((Scheme.Modules.restrictFunctor U.ι).map
-      ((fun _ : Fin r => I.ι) j)) := fun _ => hIiso
-  have hsig : IsIso ((Scheme.Modules.restrictFunctor U.ι).map
-      (CategoryTheory.Limits.Sigma.map (fun _ : Fin r => I.ι))) :=
-    isIso_map_sigmaMap _ _
-  have heC : IsIso ((Scheme.Modules.restrictFunctor U.ι).map eC.hom) :=
-    inferInstanceAs (IsIso ((Scheme.Modules.restrictFunctor U.ι).mapIso eC).hom)
-  have haiso : IsIso ((Scheme.Modules.restrictFunctor U.ι).map a) := by
-    have h1 : (Scheme.Modules.restrictFunctor U.ι).map a ≫
-        (Scheme.Modules.restrictFunctor U.ι).map (idealPowSmul J n Fr).ι =
-          (Scheme.Modules.restrictFunctor U.ι).map
-            (CategoryTheory.Limits.Sigma.map (fun _ : Fin r => I.ι)) ≫
-            (Scheme.Modules.restrictFunctor U.ι).map eC.hom :=
-      (Functor.map_comp _ a (idealPowSmul J n Fr).ι).symm.trans
-        ((congrArg (Scheme.Modules.restrictFunctor U.ι).map hκ).trans (Functor.map_comp _ _ _))
-    have : IsIso ((Scheme.Modules.restrictFunctor U.ι).map a ≫
-        (Scheme.Modules.restrictFunctor U.ι).map (idealPowSmul J n Fr).ι) := by
-      rw [h1]
-      exact IsIso.comp_isIso' hsig heC
-    exact IsIso.of_isIso_comp_right _
-      ((Scheme.Modules.restrictFunctor U.ι).map (idealPowSmul J n Fr).ι)
+      (ULift.{u} (Fin r))).IsQuasicoherent := SheafOfModules.isQuasicoherent_of_isCoherent _
+  obtain ⟨n, ψ, hψ⟩ := exists_idealPowSmul_hom_restrict _ G U eU.hom
+  obtain ⟨a, ha⟩ := exists_sigma_idealPowSmul_hom U n r _ eC
   have hψiso : IsIso ((Scheme.Modules.restrictFunctor U.ι).map ψ) := by
     rw [← hψ]
+    have := isIso_restrictFunctor_map_idealPowSmul_ι U n
+      (SheafOfModules.free.{u} (R := Z.ringCatSheaf) (ULift.{u} (Fin r)))
     infer_instance
-  have hβiso : IsIso ((Scheme.Modules.restrictFunctor U.ι).map (a ≫ ψ)) := by
+  have hβ : IsIso ((Scheme.Modules.restrictFunctor U.ι).map (a ≫ ψ)) := by
     rw [show (Scheme.Modules.restrictFunctor U.ι).map (a ≫ ψ) = _ ≫ _ from
       Functor.map_comp (Scheme.Modules.restrictFunctor U.ι) a ψ]
     infer_instance
-  exact ⟨I, isCoherent_idealPowSmul J n _, a ≫ ψ,
-    mono_of_isIso_restrictFunctor_idealCoproduct ξ hξ U hξU I r (a ≫ ψ) hβiso, hβiso⟩
+  exact ⟨_, isCoherent_idealPowSmul _ n _, a ≫ ψ,
+    mono_of_isIso_restrictFunctor_idealCoproduct ξ hξ U hξU _ r (a ≫ ψ) hβ, hβ⟩
 
-/-- **The case `Z = X` of [Stacks, Tag 01YE].** On an integral Noetherian scheme `Z` with
-generic point `ξ`, every coherent module `𝒢` contains a finite sum of copies of one coherent
-sheaf of ideals, by a monomorphism which is an isomorphism on a neighbourhood of `ξ`.
-
-The rank `r` is `dim_{κ(ξ)} 𝒢_ξ`: the local ring at the generic point of an integral scheme is
-the function field, so the stalk is a finite dimensional vector space and `𝒢` is free of rank
-`r` near `ξ`, which is `exists_isIso_restrictFunctor_free_near_genericPoint`. -/
+/-- For a coherent module `𝒢` on an integral Noetherian scheme there are a coherent ideal `ℐ`, an
+`r`, and a monomorphism `ℐ^{⊕ r} ⟶ 𝒢` which is an isomorphism on a neighbourhood of the generic
+point. -/
 theorem exists_idealCoproduct_mono_isIso_near_genericPoint [AlgebraicGeometry.IsNoetherian Z]
     [IsIntegral Z] (G : Z.Modules) [G.IsCoherent] (ξ : Z)
     (hξ : IsGenericPoint ξ (Set.univ : Set Z)) :

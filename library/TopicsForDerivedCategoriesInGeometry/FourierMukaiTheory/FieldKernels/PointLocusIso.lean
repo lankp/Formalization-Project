@@ -79,7 +79,7 @@ $\mathcal{L}[\varsigma]$ along a closed immersion $h$, then $\operatorname{Supp}
 image of $h$. -/
 theorem derivedSupp_inter_range_eq [IsOpenImmersion c] [IsClosedImmersion h]
     {E : DerivedCategory P.Modules} (L : Z.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L]
+    [DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L]
       (s : LocallyConstant Z ℤ)
     (e : (dpull c).obj E ≅ (dpush h).obj (Scheme.Modules.locallyConstantShift L s)) :
     Scheme.Modules.derivedSupp E ∩ Set.range c = Set.range (h ≫ c) := by
@@ -117,7 +117,7 @@ theorem derivedSupp_inter_preimage_fst_eq_range {k : Type u} [Field k]
     {E : DerivedCategory (pullback f₁ f₂).Modules} {U : Y₁.Opens}
     (g : U.toScheme ⟶ Y₂) (w : U.ι ≫ f₁ = g ≫ f₂) (w' : 𝟙 _ ≫ U.ι ≫ f₁ = g ≫ f₂)
     (L : U.toScheme.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2 L]
+    [DCAG.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2 L]
     (s : LocallyConstant U.toScheme ℤ)
     (e : (dpull (baseChangeInclusion f₁ f₂ U.ι)).obj E ≅
       (dpush (pullback.lift (𝟙 _) g w')).obj (Scheme.Modules.locallyConstantShift L s)) :
@@ -143,8 +143,7 @@ theorem isAnnihilatedByFunction_relativeDual {X Y W : Scheme.{u}}
   let p := Scheme.Modules.derivedPullbackFactorIso U.ι j (U.ι ≫ j) rfl
   exact ((h.of_iso (p.app A)).derivedSheafHom _).of_iso
     ((Scheme.Modules.derivedPullbackDerivedSheafHomIso (U.ι ≫ j) A q.twistedStructureSheaf.obj
-      ((DCAG.Cohomology.TorAmplitude.isPseudoCoherent_iff_isPseudoCoherent' A).2
-        (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent X A hA))
+      (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent X A hA)
       (RingedSpace.isLocallyBoundedBelow_of_isBoundedBelow (X := X.toRingedSpace) _
         (q.isBoundedBelow_twistedInverseImageQc_obj _
           (DerivedCategoryB.isBoundedBelow_singleFunctor_zero_obj _)))).symm ≪≫
@@ -159,11 +158,11 @@ theorem ker_le_ker_of_relativeDual_iso {X Y W Z₁ Z₂ : Scheme.{u}}
     [IsOpenImmersion j] {A B : DerivedCategory X.Modules} (hA : boundedCoherentDerived _ A)
     (e : q.relativeDual A ≅ B) (i₁ : Z₁ ⟶ W) (i₂ : Z₂ ⟶ W) [IsClosedImmersion i₁]
     [IsClosedImmersion i₂] (L₁ : Z₁.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Z₁.presheaf Z₁.ringCatSheaf.2 L₁]
+    [DCAG.SheafOfModules.IsInvertible Z₁.presheaf Z₁.ringCatSheaf.2 L₁]
       (s₁ : LocallyConstant Z₁ ℤ)
     (e₁ : (dpull j).obj A ≅ (dpush i₁).obj (Scheme.Modules.locallyConstantShift L₁ s₁))
     (L₂ : Z₂.Modules)
-      [AlgebraicGeometry.SheafOfModules.IsInvertible Z₂.presheaf Z₂.ringCatSheaf.2 L₂]
+      [DCAG.SheafOfModules.IsInvertible Z₂.presheaf Z₂.ringCatSheaf.2 L₂]
     (s₂ : LocallyConstant Z₂ ℤ)
     (e₂ : (dpull j).obj B ≅ (dpush i₂).obj (Scheme.Modules.locallyConstantShift L₂ s₂)) :
     i₁.ker ≤ i₂.ker := by
@@ -227,7 +226,7 @@ theorem exists_graph {U : Y₁.Opens} (hU : U = hE.pointLocusFst) {V : Y₂.Open
     (hV : V = hE.pointLocusSnd) :
     ∃ (φ : U.toScheme ⟶ V.toScheme) (w : (φ ≫ V.ι) ≫ f₂ = U.ι ≫ f₁) (L : U.toScheme.Modules)
       (s : LocallyConstant U.toScheme ℤ),
-      AlgebraicGeometry.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2 L
+      DCAG.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2 L
         ∧
       (∀ y, IsClosed ({y} : Set U.toScheme) → Nonempty ((fourierMukai f₁ f₂ E).obj
         (skyscraperObj Y₁ (U.ι y)) ≅ (skyscraperObj Y₂ (V.ι (φ y)))⟦s y⟧)) ∧
@@ -268,9 +267,9 @@ section Inverse
 variable {U : Y₁.Opens} {V : Y₂.Opens} (φ : U.toScheme ⟶ V.toScheme) (ψ : V.toScheme ⟶ U.toScheme)
   (w : (φ ≫ V.ι) ≫ f₂ = U.ι ≫ f₁) (w' : (ψ ≫ U.ι) ≫ f₁ = V.ι ≫ f₂)
   (L : U.toScheme.Modules) (L' : V.toScheme.Modules)
-  [hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2
+  [hL : DCAG.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2
     L]
-  [hL' : AlgebraicGeometry.SheafOfModules.IsInvertible V.toScheme.presheaf V.toScheme.ringCatSheaf.2
+  [hL' : DCAG.SheafOfModules.IsInvertible V.toScheme.presheaf V.toScheme.ringCatSheaf.2
     L']
   (s : LocallyConstant U.toScheme ℤ) (s' : LocallyConstant V.toScheme ℤ)
   (e : (dpull (baseChangeInclusion f₁ f₂ U.ι)).obj E ≅
@@ -349,7 +348,7 @@ theorem exists_iso_pointLocus :
       (w : (φ.hom ≫ hE.pointLocusSnd.ι) ≫ f₂ = hE.pointLocusFst.ι ≫ f₁)
       (L : hE.pointLocusFst.toScheme.Modules)
       (s : LocallyConstant hE.pointLocusFst.toScheme ℤ),
-      AlgebraicGeometry.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
+      DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L ∧
       Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
         (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)

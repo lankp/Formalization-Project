@@ -2,47 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffinePushforward/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.Mates
-public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 
 /-!
-# The base-change morphism for direct images of sheaves of modules
+# The base change morphism for direct images of modules
 
-For a commutative square of schemes
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-this file constructs the canonical base-change morphism
-`g^* f_* ⟶ f'_* (g')^*` of functors on sheaves of modules.  It is the mate, under the two
-pullback--pushforward adjunctions, of the canonical identification of the two composite
-direct images around the square.
+For a commutative square `g' ≫ f = f' ≫ g` of schemes:
 
-## Main definitions
-
-* `DCAG.AlgebraicGeometry.AffinePushforward.pushforwardSquareIso` is the identification
-  `g'_* ∘ f_* ≅ f'_* ∘ g_*` of the two composite direct images around a commutative square.
-* `DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans` is the base-change
-  morphism `g^* f_* ⟶ f'_* (g')^*`, natural in the module.
-* `DCAG.AlgebraicGeometry.AffinePushforward.pullbackRestrictIso` identifies the
-  restriction of an inverse image to an open with the inverse image along the restricted
-  morphism.
-
-## Implementation notes
-
-The base-change morphism is defined as the mate of an isomorphism rather than postulated, so
-it is canonical and natural in the module.  A commutative square suffices to define it; the
-base-change assertion of Stacks Tag 02KG is that it is an isomorphism when the square is
-cartesian and `f` is affine, on quasi-coherent modules.
-
-`pullbackRestrictIso` is obtained by uniqueness of left adjoints: the right adjoints of the
-two composites are the direct images along the two ways around the restriction square, and
-those agree by `AlgebraicGeometry.morphismRestrict_ι`.
+* `DCAG.AlgebraicGeometry.AffinePushforward.pushforwardSquareIso`: `f_* g'_* ≅ g_* f'_*`.
+* `DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans`: the base change morphism `g^* f_* ⟶
+  f'_* g'^*`.
+* `DCAG.AlgebraicGeometry.AffinePushforward.pullbackRestrictIso`: the restriction of an inverse
+  image to an open is the inverse image along the restricted morphism.
 
 ## References
 
@@ -63,17 +38,15 @@ section BaseChange
 
 variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
 
-/-- For a commutative square `g' ≫ f = f' ≫ g`, the canonical identification of the two
-composite direct images `g'_* ∘ f_*` and `f'_* ∘ g_*` around the square. -/
+/-- The isomorphism `f_* g'_* ≅ g_* f'_*` for a commutative square `g' ≫ f = f' ≫ g`. -/
 noncomputable def pushforwardSquareIso (w : g' ≫ f = f' ≫ g) :
     Scheme.Modules.pushforward g' ⋙ Scheme.Modules.pushforward f ≅
       Scheme.Modules.pushforward f' ⋙ Scheme.Modules.pushforward g :=
   Scheme.Modules.pushforwardComp g' f ≪≫ Scheme.Modules.pushforwardCongr w ≪≫
     (Scheme.Modules.pushforwardComp f' g).symm
 
-/-- The canonical base-change morphism `g^* f_* ⟶ f'_* (g')^*` attached to a commutative
-square `g' ≫ f = f' ≫ g` of schemes.  It is the mate, under the two
-pullback--pushforward adjunctions, of `pushforwardSquareIso`. -/
+/-- The base change morphism `g^* f_* ⟶ f'_* g'^*` for a commutative square `g' ≫ f = f' ≫ g` of
+schemes. -/
 noncomputable def baseChangeNatTrans (w : g' ≫ f = f' ≫ g) :
     Scheme.Modules.pushforward f ⋙ Scheme.Modules.pullback g ⟶
       Scheme.Modules.pullback g' ⋙ Scheme.Modules.pushforward f' :=
@@ -83,8 +56,8 @@ noncomputable def baseChangeNatTrans (w : g' ≫ f = f' ≫ g) :
       (Scheme.Modules.pushforwardCongr w).hom ≫
       (Scheme.Modules.pushforwardComp f' g).inv)
 
-/-- The base-change morphism `baseChangeNatTrans w` is the mate, under the two
-pullback--pushforward adjunctions, of the identification `pushforwardSquareIso w`. -/
+/-- The base change morphism is the mate of `pushforwardSquareIso` under the adjunctions of inverse
+and direct images. -/
 lemma baseChangeNatTrans_eq (w : g' ≫ f = f' ≫ g) :
     baseChangeNatTrans w =
       (mateEquiv (Scheme.Modules.pullbackPushforwardAdjunction g')
@@ -99,8 +72,8 @@ section PullbackRestrict
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens)
 
-/-- The adjunction exhibiting `pullback f ⋙ restrictFunctor (f ⁻¹ᵁ V).ι` as a left adjoint of
-the direct image along `(f ⁻¹ᵁ V).ι ≫ f`. -/
+/-- The functor `pullback f ⋙ restrictFunctor (f ⁻¹ᵁ V).ι` is left adjoint to the direct image along
+`(f ⁻¹ᵁ V).ι ≫ f`. -/
 noncomputable def pullbackRestrictAdjunction :
     Scheme.Modules.pullback f ⋙ Scheme.Modules.restrictFunctor (f ⁻¹ᵁ V).ι ⊣
       Scheme.Modules.pushforward ((f ⁻¹ᵁ V).ι ≫ f) :=
@@ -108,8 +81,8 @@ noncomputable def pullbackRestrictAdjunction :
       (Scheme.Modules.restrictAdjunction (f ⁻¹ᵁ V).ι)).ofNatIsoRight
     (Scheme.Modules.pushforwardComp (f ⁻¹ᵁ V).ι f)
 
-/-- The adjunction exhibiting `restrictFunctor V.ι ⋙ pullback (f ∣_ V)` as a left adjoint of
-the direct image along `(f ∣_ V) ≫ V.ι`. -/
+/-- The functor `restrictFunctor V.ι ⋙ pullback (f ∣_ V)` is left adjoint to the direct image along
+`(f ∣_ V) ≫ V.ι`. -/
 noncomputable def restrictPullbackAdjunction :
     Scheme.Modules.restrictFunctor V.ι ⋙ Scheme.Modules.pullback (f ∣_ V) ⊣
       Scheme.Modules.pushforward ((f ∣_ V) ≫ V.ι) :=
@@ -117,9 +90,8 @@ noncomputable def restrictPullbackAdjunction :
       (Scheme.Modules.pullbackPushforwardAdjunction (f ∣_ V))).ofNatIsoRight
     (Scheme.Modules.pushforwardComp (f ∣_ V) V.ι)
 
-/-- Restriction to the preimage of an open `V` commutes with the inverse image: the
-restriction to `f ⁻¹ᵁ V` of `f^* M` is the inverse image along `f ∣_ V` of the restriction of
-`M` to `V`. -/
+/-- The restriction of `f^* M` to `f ⁻¹ᵁ V` is the inverse image along `f ∣_ V` of the restriction
+of `M` to `V`. -/
 noncomputable def pullbackRestrictIso :
     Scheme.Modules.pullback f ⋙ Scheme.Modules.restrictFunctor (f ⁻¹ᵁ V).ι ≅
       Scheme.Modules.restrictFunctor V.ι ⋙ Scheme.Modules.pullback (f ∣_ V) :=

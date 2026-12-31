@@ -2,45 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/AbsoluteTensorModuleLeftFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.DifferentialGradedAlgebra.Module.AbsoluteTensorModule
 
 /-!
-# The absolute tensor product is a functor in its left variable
+# The tensor product over the base ring as a functor of the left factor
 
-Let `R` be a commutative ring, let `(A, d)` and `(B, d)` be differential graded `R`-algebras and
-let `N` be a right differential graded `B`-module. Tensoring over the base ring with `N` on the
-right,
-
-`L ↦ DifferentialGradedModule.absoluteTensorModule L N`,
-
-is a functor `Mod_(A, d) ⥤ Mod_(B, d)`: a homomorphism `φ : L ⟶ L'` of right differential graded
-`A`-modules induces `φ ⊗ 1 : L ⊗_R N ⟶ L' ⊗_R N`.
-
-Nothing about the left factor beyond its grading and its differential is used, exactly as for the
-object `DifferentialGradedModule.absoluteTensorModule` itself. A homomorphism of differential
-graded modules has degree zero, so no Koszul sign enters: `φ ⊗ 1` commutes with
-`d_L ⊗ 1 + (-1)^deg ⊗ d_N` because `φ` commutes with `d_L` and preserves the grading, so it
-commutes with the sign operator `DifferentialGradedModule.absKoszulSign` as well.
+For a right differential graded `B`-module `N`, the right differential graded `B`-module `L ⊗_R N`
+is a functor of the right differential graded `A`-module `L`.
 
 ## Main definitions
 
-* `DifferentialGradedModule.absModLeftMap`: **the action on morphisms**, `φ ⊗ 1`.
-* `DifferentialGradedModule.absoluteTensorLeftFunctor`: **the absolute tensor product with `N` as
-  a functor in its left variable**, `Mod_(A, d) ⥤ Mod_(B, d)`.
-
-## Main results
-
-* `DifferentialGradedModule.absModLeftMap_tmul`: the induced map on a pure tensor.
+* `DifferentialGradedModule.absModLeftMap`: the homomorphism `φ ⊗ 1`
+* `DifferentialGradedModule.absoluteTensorLeftFunctor`: the functor `- ⊗_R N`
 
 ## References
 
-* [Stacks Project, Tag 09JI](https://stacks.math.columbia.edu/tag/09JI) is the notion of a
-  differential graded module and of a homomorphism of such, and
-  [Tag 065W](https://stacks.math.columbia.edu/tag/065W) the signed tensor differential.
+* [Stacks Project, Tag 09JI](https://stacks.math.columbia.edu/tag/09JI)
+* [Stacks Project, Tag 065W](https://stacks.math.columbia.edu/tag/065W)
 -/
 
 @[expose] public noncomputable section
@@ -56,10 +39,7 @@ attribute [local instance] absModRightModule absModRightScalarTower absModDecomp
 
 variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra.{u, u} R}
 
-/-! ### The action on morphisms -/
-
-/-- **The absolute tensor product on morphisms in the left variable**: a homomorphism
-`φ : L ⟶ L'` of right differential graded `A`-modules induces `φ ⊗ 1 : L ⊗_R N ⟶ L' ⊗_R N`. -/
+/-- The homomorphism `φ ⊗ 1 : L ⊗_R N ⟶ L' ⊗_R N` of a homomorphism `φ : L ⟶ L'`. -/
 def absModLeftMap {L L' : DifferentialGradedModule.{u, u, u} A} (φ : L ⟶ L')
     (N : DifferentialGradedModule.{u, u, u} B) :
     absoluteTensorModule L N ⟶ absoluteTensorModule L' N where
@@ -71,32 +51,22 @@ def absModLeftMap {L L' : DifferentialGradedModule.{u, u, u} A} (φ : L ⟶ L')
       rw [absMod_smul_tmul, TensorProduct.map_tmul, TensorProduct.map_tmul, LinearMap.id_apply,
         LinearMap.id_apply, absMod_smul_tmul]
   map_grading n z hz := by
-    induction hz using Submodule.span_induction with
-    | mem z hz =>
-      obtain ⟨p, q, u, v, hu, hv, rfl, rfl⟩ := hz
-      rw [TensorProduct.map_tmul, LinearMap.id_apply]
-      exact absModTmul_mem L' N p q _ _ (φ.map_grading p u hu) hv
-    | zero => simp
-    | add u v hu hv ihu ihv => simpa only [map_add] using Submodule.add_mem _ ihu ihv
-    | smul r u hu ih => simpa only [map_smul] using Submodule.smul_mem _ r ih
+    suffices h : absModGrading L N n ≤ (absModGrading L' N n).comap
+        (TensorProduct.map φ.toFun LinearMap.id) from h hz
+    refine Submodule.span_le.2 ?_
+    rintro _ ⟨p, q, u, v, hu, hv, rfl, rfl⟩
+    exact absModTmul_mem L' N p q _ _ (φ.map_grading p u hu) hv
   map_d := by
-    apply TensorProduct.ext'
-    intro x y
+    refine TensorProduct.ext' fun x y ↦ ?_
     change TensorProduct.map φ.toFun LinearMap.id (absModDifferential L N (x ⊗ₜ[R] y)) =
-      absModDifferential L' N (TensorProduct.map φ.toFun LinearMap.id (x ⊗ₜ[R] y))
+      absModDifferential L' N (φ.toFun x ⊗ₜ[R] y)
     induction x using DirectSum.Decomposition.inductionOn L.grading with
     | zero => simp
     | add x x' hx hx' => simp only [TensorProduct.add_tmul, map_add, hx, hx']
     | @homogeneous p x =>
-      have hx : φ.toFun (x : L.M) ∈ L'.grading p := φ.map_grading p x x.property
-      have hd : φ.toFun (L.d (x : L.M)) = L'.d (φ.toFun (x : L.M)) :=
-        LinearMap.congr_fun φ.map_d (x : L.M)
-      have key : absModDifferential L' N (φ.toFun (x : L.M) ⊗ₜ[R] y) =
-          (L'.d (φ.toFun (x : L.M)) ⊗ₜ[R] y : L'.M ⊗[R] N.M) +
-            (p.negOnePow : ℤ) • (φ.toFun (x : L.M) ⊗ₜ[R] N.d y) :=
-        absModDifferential_tmul L' N p ⟨φ.toFun (x : L.M), hx⟩ y
-      rw [absModDifferential_tmul]
-      simp only [TensorProduct.map_tmul, LinearMap.id_apply, map_add, map_zsmul, key, hd]
+      rw [absModDifferential_tmul, map_add, map_zsmul, TensorProduct.map_tmul,
+        TensorProduct.map_tmul, φ.toFun_d_apply]
+      exact (absModDifferential_tmul L' N p ⟨_, φ.map_grading p x x.2⟩ y).symm
 
 /-- The map `φ ⊗ 1` sends a pure tensor `x ⊗ y` to `φ x ⊗ y`. -/
 @[simp]
@@ -115,22 +85,18 @@ private theorem absoluteTensorModule_hom_ext {L : DifferentialGradedModule.{u, u
 /-- The identity of `L` induces the identity of `L ⊗_R N`. -/
 theorem absModLeftMap_id (L : DifferentialGradedModule.{u, u, u} A)
     (N : DifferentialGradedModule.{u, u, u} B) :
-    absModLeftMap (𝟙 L) N = 𝟙 (absoluteTensorModule L N) := by
-  exact absoluteTensorModule_hom_ext fun x y => by simp; rfl
+    absModLeftMap (𝟙 L) N = 𝟙 (absoluteTensorModule L N) :=
+  absoluteTensorModule_hom_ext fun _ _ ↦ rfl
 
 /-- The map induced by a composite is the composite of the induced maps:
 `(φ ≫ ψ) ⊗ 1 = (φ ⊗ 1) ≫ (ψ ⊗ 1)`. -/
 theorem absModLeftMap_comp {L L' L'' : DifferentialGradedModule.{u, u, u} A} (φ : L ⟶ L')
     (ψ : L' ⟶ L'') (N : DifferentialGradedModule.{u, u, u} B) :
-    absModLeftMap (φ ≫ ψ) N = absModLeftMap φ N ≫ absModLeftMap ψ N := by
-  exact absoluteTensorModule_hom_ext fun x y => by simp; rfl
+    absModLeftMap (φ ≫ ψ) N = absModLeftMap φ N ≫ absModLeftMap ψ N :=
+  absoluteTensorModule_hom_ext fun _ _ ↦ rfl
 
-/-! ### The functor -/
-
-/-- **The absolute tensor product with `N` is a functor in its left variable.** The right
-differential graded `B`-module `L ⊗_R N`, with `B` acting on the second factor and with the
-signed tensor differential, depends functorially on the right differential graded `A`-module
-`L`. -/
+/-- The functor `L ↦ L ⊗_R N` from right differential graded `A`-modules to right differential
+graded `B`-modules. -/
 def absoluteTensorLeftFunctor (N : DifferentialGradedModule.{u, u, u} B) :
     DifferentialGradedModule.{u, u, u} A ⥤ DifferentialGradedModule.{u, u, u} B where
   obj L := absoluteTensorModule L N

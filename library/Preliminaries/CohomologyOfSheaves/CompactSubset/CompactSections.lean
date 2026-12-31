@@ -2,46 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CompactSubset/CompactSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Topology.Separation.Hausdorff
-public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 public import Mathlib.Topology.Sheaves.Stalks
-public import Mathlib.Topology.Compactness.Compact
 
 /-!
-# Sections of a sheaf along a quasi-compact subset
+# Sections of a sheaf with the same germs along a subset
 
-Let `X` be a topological space, let `F` be a sheaf on `X` with values in a concrete category, and
-let `K ⊆ X` be quasi-compact. This file proves the two statements which say that the sections of
-`F` along `K` are the sections of `F` on the open neighbourhoods of `K`:
-
-* sections of `F` which agree *near* every point of a subset agree on an open neighbourhood of
-  that subset — no compactness needed;
-* local sections on an open cover of `K` which agree near every point of `K` can be *shrunk* to a
-  cover whose members they agree on outright, hence glued to a single section on an open
-  neighbourhood of `K`.
-
-Equivalently, writing `i : K → X` for the inclusion, the canonical map
-
-`colim_{U ⊇ K open} F(U) ⟶ Γ(K, i^{-1}F)`
-
-is injective by the first statement and surjective by the second.
+Let `F` be a sheaf on a topological space with values in a concrete category.
 
 ## Main results
 
-* `DCAG.Topology.exists_opens_restrict_eq_of_locallyEqOn`: two sections agreeing near every
+* `DCAG.Topology.exists_opens_restrict_eq_of_locallyEqOn`: two sections of `F` that agree near every
   point of a subset agree on an open neighbourhood of it.
-* `DCAG.Topology.exists_opens_restrict_eq_of_germ_eqOn` and
-  `DCAG.Topology.exists_opens_germ_eq_of_isCompact`: the same two statements phrased with germs
-  and stalks.
+* `DCAG.Topology.exists_opens_restrict_eq_of_germ_eqOn`: the same for two sections with the same
+  germs.
 
 ## References
 
 * [Stacks Project, Tag 0CY5](https://stacks.math.columbia.edu/tag/0CY5)
-* [Stacks Project, Tag 0DCU](https://stacks.math.columbia.edu/tag/0DCU)
 -/
 
 @[expose] public section

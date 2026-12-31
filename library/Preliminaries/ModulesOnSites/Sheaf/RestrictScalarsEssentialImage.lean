@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RestrictScalarsEssentialImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
@@ -13,91 +14,11 @@ public import Mathlib.CategoryTheory.Sites.LocallySurjective
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The essential image of restriction of scalars along a locally surjective map
-
-Let `α : R ⟶ R'` be a locally surjective morphism of sheaves of rings on a site `(C, J)` and let
-`I ⊆ R` be its sectionwise kernel. This file proves that a sheaf of `R`-modules `G` is in the
-essential image of `SheafOfModules.restrictScalars α` exactly when `I` annihilates `G`.
-
-Together with the full faithfulness proved in
-`Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful` this says that
-restriction of scalars along `α` is an equivalence of `Mod(R')` onto the full subcategory of
-`I`-annihilated `R`-modules. That is the step which the proof of
-[Stacks, Tag 08M3](https://stacks.math.columbia.edu/tag/08M3) performs with the words "which is
-given to us as we have the multiplication by `O'` which annihilates `I` by assumption and
-`i_*O = O'/I`": it is not a numbered lemma in the source, and it is the construction of the
-`i_*O`-action on an `I`-annihilated `O'`-module.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.ChangeOfRings.sectionRestrict`: the restriction map of the underlying
-  presheaf of abelian groups of a sheaf of modules, with its result type written in the module
-  spelling rather than in the restriction-of-scalars spelling.
-* `DCAG.SheafOfModules.ChangeOfRings.liftedSMul`: the action of a section of `R'` on a section
-  of `G` over the same object, obtained by lifting the scalar locally through `α` and amalgamating.
-* `DCAG.SheafOfModules.ChangeOfRings.liftedModule`: the resulting `R'`-module structure on the
-  sections of `G`.
-* `DCAG.SheafOfModules.ChangeOfRings.liftedSheaf`: the sheaf of `R'`-modules whose underlying
-  presheaf of abelian groups is that of `G`.
-
-## Main results
-
-* `DCAG.SheafOfModules.ChangeOfRings.isSheafOfTypes_of_isSheaf`: the underlying presheaf of
-  types of a sheaf of abelian groups is a sheaf, with no size condition relating the universe of
-  the groups to the universes of the site.
-* `DCAG.SheafOfModules.ChangeOfRings.map_liftedSMul`: the defining property of the lifted
-  action — over any object on which the scalar admits a lift through `α`, the lifted action is the
-  original action of that lift.
-* `DCAG.SheafOfModules.ChangeOfRings.liftedSMul_app`: the lifted action restricts scalars back
-  to the original one, so `liftedSheaf` is a preimage of `G`.
-
-## Implementation notes
-
-The construction is the source's: a section `a` of `R'` over `X` is, by local surjectivity, in
-the image of `α` after restriction along a covering sieve `S` of `X`; over a member `g : Y ⟶ X` of
-`S` the action of a lift `b` of `a` on the restriction of `m` does not depend on the choice of
-`b`, because two lifts differ by a section of the kernel of `α`, which annihilates `G`; so the
-resulting family is compatible and amalgamates to a section of `G` over `X`, which is `a • m`. All
-six module axioms, the semilinearity of the restriction maps, and the compatibility with the
-original action are then proved by separatedness of `G` over a suitable covering sieve — for the
-axioms that involve two scalars, the intersection of the two image sieves.
-
-Two spelling points cost more than the mathematics:
-
-* the restriction map of a presheaf of modules has codomain
-  `(ModuleCat.restrictScalars (R.map f)).obj (M.obj Y)`, whose carrier is `M.obj Y` definitionally
-  but not syntactically, and which carries two `SMul` instances. Every restriction below therefore
-  goes through `sectionRestrict`, a `def` whose *ascribed result type* is `G.val.obj (op Y)`; a
-  type ascription on the term would not do, since the elaborator's `inferType` ignores it.
-
-  **A dedup is owed here.** `DCAG.sectionRestrict`
-  (`Preliminaries.ModulesOnSites.Sheaf.UngradedAlgebras`) is the same device for a
-  general `PresheafOfModules`, bundled as an `AddMonoidHom`, and it already carries
-  `sectionRestrict_id`, `sectionRestrict_comp` and `sectionRestrict_smul`. It is *not* reused
-  below only because it is indexed by a morphism of `Cᵒᵖ` while every restriction here is indexed
-  by a morphism of `C` coming out of a covering sieve, so each use would carry an `op`/`unop`
-  round trip that `rw` does not see through; a dedup pass should generalise the index of
-  `DCAG.sectionRestrict` rather than keep two copies.
-* the sheaf condition is used in the form `Presieve.IsSheafFor` for the underlying presheaf of
-  types. Mathlib's `Presheaf.isSheaf_iff_isSheaf_forget` would force the module universe to be
-  `max u' v'`; `isSheafOfTypes_of_isSheaf` instead uses `AddCommGrpCat.coyonedaObjIsoForget`, so
-  that the statement is one instance of the definition of a sheaf and no universe is constrained.
-  This is the abelian-group analogue of
-  `DCAG.NoncommChangeOfRings.Silver.isSheaf_forget_of_isSheaf`.
-
-All four universes are free and independent: the site is `C : Type u'` with `Category.{v'} C`, the
-sheaves of rings are `RingCat.{u}`-valued, and the module universe `v` is unconstrained. Nothing
-ties them, since the local lifting happens in `R` and `R'` while the amalgamation happens in `G`.
-
-No `@[stacks 08M3]` attribute is carried here. The content of 08M3 is a statement about the direct
-image `i_*` along a closed immersion of ringed topoi, whose reverse implication needs this file
-*and* a reconstruction of a sheaf of modules from an internal module object on the source topos;
-see the implementation notes of
-`Preliminaries.ModulesOnSites.Sheaf.PushforwardEssentialImage`.
+# Sheaves of modules annihilated by the kernel of a morphism of ring sheaves
 
 ## References
 
-* [Stacks Project, Lemma 18.29.2 (Tag 08M3)](https://stacks.math.columbia.edu/tag/08M3)
+* [Stacks Project, Tag 08M3](https://stacks.math.columbia.edu/tag/08M3)
 -/
 
 @[expose] public section
@@ -110,11 +31,7 @@ namespace DCAG.SheafOfModules.ChangeOfRings
 
 variable {C : Type u'} [Category.{v'} C] {J : GrothendieckTopology C}
 
-/-- The underlying presheaf of types of a sheaf of abelian groups is a sheaf. Unlike
-`CategoryTheory.Presheaf.isSheaf_iff_isSheaf_forget` this needs no size condition relating the
-universe of the groups to the universes of the site: the forgetful functor of
-`AddCommGrpCat.{v}` is corepresented by `ULift ℤ`, so the statement is one instance of the
-definition of a sheaf. -/
+/-- The presheaf of sets of a sheaf of abelian groups is a sheaf. -/
 theorem isSheafOfTypes_of_isSheaf (P : Cᵒᵖ ⥤ AddCommGrpCat.{v}) (h : Presheaf.IsSheaf J P) :
     Presieve.IsSheaf J (P ⋙ forget AddCommGrpCat.{v}) :=
   Presieve.isSheaf_iso J (Functor.isoWhiskerLeft P AddCommGrpCat.coyonedaObjIsoForget)
@@ -124,14 +41,7 @@ section Restriction
 
 variable {R : Sheaf J RingCat.{u}} (G : SheafOfModules.{v} R)
 
-/-- The restriction of a section of a sheaf of modules along a morphism of the site, with its
-result type written as a module over the sections of `R` at the target rather than as the
-restriction of scalars of that module along `R.map`.
-
-The two types are definitionally equal, but the restriction-of-scalars spelling carries a second
-`SMul` instance, so a statement mixing the two spellings elaborates and is then inaccessible to
-`rw` and `simp`. This must be a `def` with an ascribed result type: a type ascription on the term
-is ignored by `inferType`. -/
+/-- The restriction of a section, as a section over the source. -/
 noncomputable def sectionRestrict {X : Cᵒᵖ} (m : G.val.obj X) {Y : C} (g : Y ⟶ X.unop) :
     G.val.obj (op Y) :=
   G.val.map g.op m
@@ -228,18 +138,14 @@ lemma liftedFamily_compatible {X : Cᵒᵖ} (a : R'.obj.obj X) (m : G.val.obj X)
 variable [Sheaf.IsLocallySurjective α]
 
 include hG in
-/-- The action of a section of `R'` on a section of `G` over the same object: the amalgamation of
-the local products by the lifts of the scalar through `α`.
-
-This is the `i_*O`-action on an `I`-annihilated `O'`-module of the proof of Stacks 08M3. -/
+/-- The action of a section `a` of `R'` on a section of `G`: locally that of a lift of `a` to `R`.
+-/
 noncomputable def liftedSMul {X : Cᵒᵖ} (a : R'.obj.obj X) (m : G.val.obj X) : G.val.obj X :=
   (isSheafOfTypes_of_isSheaf G.val.presheaf G.isSheaf _
       (Presheaf.imageSieve_mem J α.hom a)).amalgamate
     (liftedFamily α G a m) (liftedFamily_compatible α G hG a m)
 
-/-- **The defining property of the lifted action.** Over any object of the site on which the
-scalar `a` admits a lift `b` through `α`, the restriction of `a • m` is `b` times the restriction
-of `m`. The right-hand side does not depend on the lift, by `smul_eq_of_app_eq`. -/
+/-- If `b` lifts `a` over `Y`, then the restriction of `a • m` is `b` times that of `m`. -/
 theorem map_liftedSMul {X : Cᵒᵖ} (a : R'.obj.obj X) (m : G.val.obj X) {Y : C} (g : Y ⟶ X.unop)
     (b : R.obj.obj (op Y)) (hb : (α.hom.app (op Y)).hom b = (R'.obj.map g.op).hom a) :
     sectionRestrict G (liftedSMul α G hG a m) g = b • sectionRestrict G m g := by
@@ -277,11 +183,7 @@ private theorem sections_ext_of_lift₂ {X : Cᵒᵖ} (a a' : R'.obj.obj X) {t t
   sections_ext G (J.intersection_covering (Presheaf.imageSieve_mem J α.hom a)
     (Presheaf.imageSieve_mem J α.hom a')) fun _ g ⟨⟨b, hb⟩, ⟨b', hb'⟩⟩ ↦ h g b b' hb hb'
 
-/-! ### The module axioms for the lifted action
-
-Each is proved by separatedness of `G` over a covering sieve on which every scalar involved
-admits a lift through `α`: the image sieve of the scalar, the intersection of the two image
-sieves when there are two, and the whole sieve when the scalar is `0` or `1`. -/
+/-! ### The module axioms for the lifted action -/
 
 /-- The section `1` of `R'` acts as the identity under the lifted action. -/
 theorem one_liftedSMul {X : Cᵒᵖ} (m : G.val.obj X) : liftedSMul α G hG 1 m = m := by
@@ -357,9 +259,8 @@ noncomputable def liftedSheaf : SheafOfModules.{v} R' where
       (fun _ _ f a m ↦ map_smul_liftedSMul α G hG f a m)
   isSheaf := G.isSheaf
 
-/-- The identity of the underlying presheaf of abelian groups, read as a morphism from the
-restriction of scalars of `liftedSheaf` to `G`. The `def` with an ascribed result type is what
-pins the two spellings of that presheaf together. -/
+/-- The identity of the presheaf of abelian groups of `G`, as a morphism from that of `liftedSheaf`.
+-/
 noncomputable def liftedPresheafId :
     ((PresheafOfModules.restrictScalars.{v} α.hom).obj (liftedSheaf α G hG).val).presheaf ⟶
       G.val.presheaf :=
@@ -381,5 +282,3 @@ noncomputable def restrictScalarsLiftedSheafIso :
 end Lift
 
 end DCAG.SheafOfModules.ChangeOfRings
-
-end

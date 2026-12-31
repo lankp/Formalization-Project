@@ -1,46 +1,46 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Curves/VanishingResults/DualizingComplexBaseChange.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PullbackPushforwardTensor
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.VanishingResults.DualizingSheafDuality
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.AffineBaseChangeFlat
-public import SchemeTheory.GroupoidSchemes.Modules.CoherentPullbackPushforward
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.ProperFlatSupport
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import SchemeTheory.Divisors.Meromorphic.TorsionSections
 public import SchemeTheory.Varieties.EulerChar.BaseFieldInvariance
 
 /-!
 # The dualizing complex of a proper scheme under extension of the ground field
 
-Let `X` be a proper scheme over a field `k`, let `K/k` be a field extension and let
-`X' = X_K` with projection `g' : X' ⟶ X`. Part (2) of [Stacks, Tag 0E32]: the pullbacks of
+Let `X` be a proper scheme over a field `k`, let `K/k` be a field extension and let `X' = X_K` with
+projection `g' : X' ⟶ X`. Part (2) of [Stacks, Tag 0E32]: the pullbacks of
 `ω_X^• = f^×(𝒪_{Spec k})` and of `ω_X = H^{-1}(ω_X^•)` to `X'` are the dualizing complex and the
 dualizing sheaf of [Stacks, Tag 0BS2] for `X' ⟶ Spec K`.
 
 ## Main results
 
-* `DCAG.Duality.quasiCoherentDerivedPullbackDerivedStructureSheafIsoOfFlat`:
-  `L(g)^*𝒪_Y ≅ 𝒪_X` for a flat morphism `g : X ⟶ Y`.
+* `DCAG.Duality.quasiCoherentDerivedPullbackDerivedStructureSheafIsoOfFlat`: `L(g)^*𝒪_Y ≅ 𝒪_X` for
+  a flat morphism `g : X ⟶ Y`.
 * `DCAG.Duality.dualizingComplexOverFieldBaseChangeIso`: `L(g')^*ω_X^• ≅ ω_{X'}^•`.
 * `DCAG.Duality.dualizingSheafOverFieldBaseChangeIso`: `(g')^*ω_X ≅ ω_{X'}`.
 
 ## References
 
-* [Stacks Project, Tag 0E32](https://stacks.math.columbia.edu/tag/0E32)
 * [Stacks Project, Tag 0BS2](https://stacks.math.columbia.edu/tag/0BS2)
-* [Stacks Project, Tag 0AA8](https://stacks.math.columbia.edu/tag/0AA8)
-* [Stacks Project, Tag 0B6S](https://stacks.math.columbia.edu/tag/0B6S)
+* [Stacks Project, Tag 0E32](https://stacks.math.columbia.edu/tag/0E32)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 

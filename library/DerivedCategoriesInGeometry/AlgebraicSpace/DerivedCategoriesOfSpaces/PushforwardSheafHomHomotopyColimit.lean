@@ -2,57 +2,84 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/PushforwardSheafHomHomotopyColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.Quot.DerivedPullbackSectionFunctor
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedDirectImage
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.BaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentChartSchemeNonAffine
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSiteLimits
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedDirectImage
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom
-public import Preliminaries.DerivedCategories.DerivedCategory.AdjunctionUnitTruncations
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomCoproducts
 public import Mathlib.CategoryTheory.Preadditive.Opposite
+public import Preliminaries.Categories.Functor.ConjugateHom
+public import Preliminaries.CohomologyOfSheaves.Quot.DerivedPullbackSectionFunctor
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+public import Preliminaries.CohomologyOnSites.Cech.ComplexOverTheTerminalSlice
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomCoproducts
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleMorphismHomology
+public import Preliminaries.DerivedCategories.DerivedCategory.TruncationTower
 public import Preliminaries.DerivedCategories.HomotopyColimitCoprojections
 public import Preliminaries.DerivedCategories.HomotopyLimit
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.Injectives.DerivedCategory.DerivedLimit
+public import Preliminaries.ModulesOnSites.DerivedCountableCoproducts
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.ModuleRlimTensorLimit
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
 
 /-!
-# Direct image of the derived internal Hom out of a homotopy colimit
+# Products and direct sums in the derived category of modules
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces, let `K = hocolim Kₙ` in `D(𝒪_X)` and let
-`E` be an object of `D(𝒪_X)`. The proof of [Stacks, Tag 0DKY] computes
+## Main results
 
-`Rf_* R𝓗om(K, E) = R lim Rf_* R𝓗om(Kₙ, E)`
-
-and, for `L = hocolim Lₙ` in `D(𝒪_Y)`, `R𝓗om(L, 𝒪_Y) = R lim R𝓗om(Lₙ, 𝒪_Y)`. So as soon as the
-two inverse systems `n ↦ Rf_* R𝓗om(Kₙ, E)` and `n ↦ R𝓗om(Lₙ, 𝒪_Y)` are isomorphic, the objects
-`Rf_* R𝓗om(K, E)` and `R𝓗om(L, 𝒪_Y)` are isomorphic. This file proves these three facts.
-
-## Implementation notes
-
-`R𝓗om` on an algebraic space is `AlgebraicGeometry.Space.smallEtaleDerivedSheafHom`, the derived
-internal Hom of the equi-universe model of the small étale ringed site read through the derived
-equivalence `AlgebraicGeometry.Space.smallEtaleModelDerivedEquivalence`. The first result is
-therefore `AlgebraicGeometry.RingedSite.isDerivedLimit_derivedSheafHom_of_isHomotopyColimit'` on
-the model, transported along the two halves of that equivalence: the functor carries derived
-colimits to derived colimits (`CategoryTheory.Pretriangulated.IsHomotopyColimit.map`) and the
-inverse, being a right adjoint, carries derived limits to derived limits
-(`DCAG.Injectives.isDerivedLimit_map_rightAdjoint`).
+* `AlgebraicGeometry.Space.hasProducts_derivedModules`,
+  `AlgebraicGeometry.Space.hasCoproducts_derivedModules`: the derived category of modules on an
+  algebraic space has countable products and countable direct sums.
 
 ## References
 
-* [Stacks Project, Tag 0A07](https://stacks.math.columbia.edu/tag/0A07)
-* [Stacks Project, Tag 0A0A](https://stacks.math.columbia.edu/tag/0A0A)
-* [Stacks Project, Tag 0DKY](https://stacks.math.columbia.edu/tag/0DKY)
+* [Stacks Project, Tag 07D9](https://stacks.math.columbia.edu/tag/07D9)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -60,8 +87,7 @@ universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- `D(𝒪_X)` has countable products: it is the derived category of a Grothendieck abelian
-category ([Stacks, Tag 07D9]). -/
+/-- The derived category of modules on an algebraic space has countable products. -/
 instance hasProducts_derivedModules (X : AlgebraicSpaces B S hS) :
     HasProducts.{0} (derivedModules B S hS X) :=
   letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
@@ -71,8 +97,7 @@ instance hasProducts_derivedModules (X : AlgebraicSpaces B S hS) :
     (DCAG.Injectives.hasProducts_derivedCategory _ : HasProducts.{u} _)
   hasProducts_shrink.{0, u}
 
-/-- `D(𝒪_X)` has countable direct sums: it is the derived category of a Grothendieck abelian
-category ([Stacks, Tag 07D9]). -/
+/-- The derived category of modules on an algebraic space has countable direct sums. -/
 instance hasCoproducts_derivedModules (X : AlgebraicSpaces B S hS) :
     HasCoproducts.{0} (derivedModules B S hS X) :=
   letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)

@@ -2,140 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleRestrictionAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardEtaleBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtalePostcompCocontinuous
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRestrictionInverseImage
 
 /-!
-# Étale restriction is left adjoint to the direct image, at the universe of the structure rings
-
-Let `h : U ⟶ V` be an étale morphism of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`.  Restriction along small étale postcomposition with `h`,
-`AlgebraicGeometry.Space.smallEtaleSetRestriction`, is the inverse image of the morphism of
-small étale topoi of `h` — that is Stacks 03LQ, and
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleRestrictionInverseImage.lean` proves it at
-`Type (u + 1)`, the only universe at which that morphism of topoi exists.
-
-This file supplies the adjunction that identification expresses, at the universe `u` of the
-structure rings, against the direct image `AlgebraicGeometry.Space.smallEtaleDirectImage` that
-the module development actually uses:
-
-`(-)|_U ⊣ h_*`.
-
-No new mathematics is involved: on the *spaces*-étale sites, postcomposition with `h` is left
-adjoint to base change along `h` as a functor of sites
-(`AlgebraicGeometry.Space.spacesEtalePostcompBaseChangeAdjunction`), hence on sheaves with
-arbitrary coefficients (`AlgebraicGeometry.Space.spacesEtalePostcompSheafAdjunction`), and both
-functors of this file are the conjugates of those two by the comparison equivalences of
-Stacks 03G1 at `Type u`.  So the content here is the conjugation, plus the two computations that
-keep the *spaces*-étale adjunction it is conjugated from being opaque: that adjunction's unit is
-restriction along the cartesian projection.  The unit of the conjugated adjunction below is
-**not** computed; it is the spaces-étale unit composed with the unit and the counit of the two
-comparison equivalences.
+# Restriction along an étale morphism is left adjoint to the direct image
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleSetRestrictionAdjunction` is the adjunction: small étale
-  restriction along an étale morphism is left adjoint to the direct image of sheaves of sets at
-  the universe of the structure rings.
-* `AlgebraicGeometry.Space.smallEtaleDirectImageIsoPushforwardCocontinuous` identifies
-  `AlgebraicGeometry.Space.smallEtaleDirectImage` of an étale morphism with the pushforward
-  attached to the cocontinuity of Stacks 03LP, wherever the right Kan extensions that the latter
-  is built from exist.
+* `AlgebraicGeometry.Space.smallEtaleSetRestrictionAdjunction`: for sheaves of sets, restriction
+  along an étale morphism is left adjoint to the direct image.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.toSpaces_map_spacesEtalePostcompBaseChangeAdjunction_counit`: the
-  counit of the adjunction of *sites* is the cartesian projection of the base change.
-* `AlgebraicGeometry.Space.spacesEtalePostcompSheafAdjunction_unit_app`: the unit of the
-  spaces-étale adjunction on sheaves is restriction along that counit, by `rfl`.  Together with
-  the previous result this says that the unit, on sections over an object `W` of the
-  spaces-étale site of `V`, is restriction along the projection `W ×_V U ⟶ W`.
-
-There is deliberately *no* companion statement that the direct image is a right adjoint: it is
-one for an **arbitrary** morphism already, because
-`AlgebraicGeometry.Space.isRightAdjoint_sheafPushforwardContinuous_spacesBaseChange` supplies a
-left adjoint to its middle factor and the other two factors are halves of equivalences, so
-`unfold smallEtaleDirectImage; infer_instance` proves it outright.  What the adjunction below
-adds is the *identification* of that left adjoint with restriction, and that is what needs `h`
-to be étale.
-
-## Implementation notes
-
-**Why this is not tagged.** The assertion of Stacks 03LQ, and the clause of Stacks 03LP that
-the morphism of topoi attached to the postcomposition functor is `h_small`, are already carried
-by `AlgebraicGeometry.Space.smallToposMorphism_inverseImageIso` and
-`AlgebraicGeometry.Space.spacesToposMorphism_inverseImageIso`.  The source states nothing
-separately about the universe of the structure rings — that distinction is an artefact of this
-development, where `AlgebraicGeometry.Space.smallEtaleDirectImage` lives at `Type u` because
-the direct image of modules applies it to the sheaf of sets underlying a module — so the
-declarations here carry no attribute of their own.
-
-**What this is for.** It is *an* input that Stacks 03M8 needs and this development did not
-have — not the only one; the exactness of the resulting fork and the module-level reading of
-its arrows are both still owed.  In the notation of that
-lemma, write `τ : U ⟶ X` for the surjective étale chart, `ρ = t ≫ τ = s ≫ τ : R ⟶ X`, and
-`a = τ ≫ f`, `b = ρ ≫ f`.  Splitting those two composites with
-`AlgebraicGeometry.Space.modulePushforwardCompIso` turns the sequence
-`0 → f_*F → a_*(F|_U) → b_*(F|_R)` into `f_*` applied to
-`0 → F → τ_*(F|_U) → ρ_*(F|_R)`, whose first arrow is the unit at `τ` and whose two parallel
-arrows are `τ_*` of the units at `t` and at `s` — the two readings of `F|_R` being the two
-factorizations of `ρ`.  So the arrows are units of exactly this adjunction, and `f_*` carries a
-limiting fork to a limiting fork because it is a right adjoint
-(`AlgebraicGeometry.Space.isRightAdjoint_modulePushforward`).
-
-The adjunction here is at the level of sheaves of *sets*, so it does not by itself produce
-those arrows in `Mod(𝒪_Y)`: a morphism of modules needs in addition that the structure map of
-Stacks 03G8 for an étale morphism *is* this unit, which is the statement
-
-`structureSharpSet h = (smallEtaleSetRestrictionAdjunction h hh).unit.app (structureSetSheaf V)`
-
-and is not proved here.  The equation is well-posed for a reason worth recording: both sides are
-morphisms out of `𝒪_V`, because `(smallEtaleSetRestriction h hh).obj (structureSetSheaf V)` is
-`structureSetSheaf U` on the nose.
-
-That equation is a *third* route, and it supersedes the account in the implementation notes of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/PushforwardPresentationExact.lean`,
-which record two other
-routes — Stacks' Equation 03LW, and the hypothesis `hsharp` of the
-module form of Stacks 03LR, part (1) — and name
-`AlgebraicGeometry.Space.spacesEtalePostcompSheafAdjunction` as the available set-level
-adjunction without conjugating it to the small étale sites.
-
-**Coefficients and universes.** The conjugation below works at any coefficient category for
-which the comparison restriction of Stacks 03G1 is an equivalence — at `AddCommGrpCat.{u}` it
-is, by `AlgebraicGeometry.Space.hasLimitsOfShape_structuredArrow_comparisonFunctor_op_addCommGrp`
-— but `AlgebraicGeometry.Space.smallEtaleDirectImage` is declared only at `Type u`, so stating
-the general form would mean introducing a second direct image.  It is therefore stated at
-`Type u` only.
-
-**Elaboration: the hazard recorded by the sibling files does not arise here.**  The
-implementation notes of
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleRestrictionInverseImage.lean` and of
-`PropertiesOfAlgebraicSpaces/Spaces/ModulePushforwardEtaleBaseChange.lean` record that leaving
-a metavariable in a `CategoryTheory.Functor.comp` position in this area hands the unifier
-`?F ⋙ ?G =?= (P ⋙ A) ⋙ B`, whose fallback unfolds
-`AlgebraicGeometry.Space.smallEtaleDirectImage` through `CategoryTheory.Functor.objPreimage`
-into `Classical.choose` and diverges; both therefore name every intermediate functor with a
-`let`.  That is not needed below: the fully implicit
-term elaborates in three seconds.  The reason is that no metavariable ever reaches a
-composition position — the two composite adjunctions are determined by their *arguments*, and
-the target of `CategoryTheory.Adjunction.ofNatIsoLeft` is fixed by
-`AlgebraicGeometry.Space.smallEtaleSetRestrictionConjIso`, which carries both composites in its
-own declared type.  No `set_option` appears in this file.
+* `AlgebraicGeometry.Space.toSpaces_map_spacesEtalePostcompBaseChangeAdjunction_counit`: the counit
+  of the adjunction of composition with `h` and base change along `h` is the projection.
+* `AlgebraicGeometry.Space.spacesEtalePostcompSheafAdjunction_unit_app`: the unit of the adjunction
+  of restriction and direct image on étale spaces is restriction along the projection.
 
 ## References
 
 * [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
 * [Stacks Project, Tag 03LQ](https://stacks.math.columbia.edu/tag/03LQ)
-* [Stacks Project, Tag 03G1](https://stacks.math.columbia.edu/tag/03G1)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03M8](https://stacks.math.columbia.edu/tag/03M8)
 -/
 
 @[expose] public section
@@ -151,19 +43,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The unit of the spaces-étale adjunction -/
 
-/-- **The counit of the adjunction of sites is the cartesian projection.**  For an étale
-`h : U ⟶ V` and an object `W` of the spaces-étale site of `V`, the component at `W` of the
-counit of `AlgebraicGeometry.Space.spacesEtalePostcompBaseChangeAdjunction` is, on underlying
-algebraic spaces, the projection `W ×_V U ⟶ W` of
-`AlgebraicGeometry.Space.spacesBaseChange`.
-
-The adjunction is the restriction of `CategoryTheory.Over.mapPullbackAdj` along the two fully
-faithful inclusions of the étale objects into the slices, so
-`CategoryTheory.Adjunction.map_restrictFullyFaithful_counit_app` computes its counit in the
-slice; the two comparison isomorphisms are `CategoryTheory.Iso.refl` because
-`CategoryTheory.ObjectProperty.liftCompιIso` is, and the counit of `Over.mapPullbackAdj` is the
-first projection of the chosen fibre product, which is the projection of the base-change
-datum. -/
+/-- The counit of the adjunction of composition with `h` and base change along `h` is the
+projection. -/
 theorem toSpaces_map_spacesEtalePostcompBaseChangeAdjunction_counit (h : U ⟶ V)
     (hh : IsEtale B S hS h.hom) (W : SpacesEtale B S hS V) :
     (SpacesEtale.toSpaces B S hS V).map
@@ -183,17 +64,8 @@ theorem toSpaces_map_spacesEtalePostcompBaseChangeAdjunction_counit (h : U ⟶ V
     Over.mapPullbackAdj_counit_app] at h2
   exact h2
 
-/-- **The unit of the spaces-étale adjunction on sheaves is restriction along the counit of the
-adjunction of sites.**  For a sheaf `P` on the spaces-étale site of `V` and an object `W` of
-that site, the unit of `AlgebraicGeometry.Space.spacesEtalePostcompSheafAdjunction` sends a
-section of `P` over `W` to its restriction along
-`(spacesEtalePostcompBaseChangeAdjunction h hh).counit.app W`, which by
-`AlgebraicGeometry.Space.toSpaces_map_spacesEtalePostcompBaseChangeAdjunction_counit` is the
-projection `W ×_V U ⟶ W`.
-
-It holds by `rfl`: Mathlib's `CategoryTheory.Adjunction.sheafPushforwardContinuous` defines the
-unit by whiskering the opposite adjunction into the functor category, and both restriction
-functors are precomposition with the opposite functor of sites. -/
+/-- The unit of the adjunction of restriction and direct image on étale spaces is restriction along
+the projection. -/
 theorem spacesEtalePostcompSheafAdjunction_unit_app (h : U ⟶ V) (hh : IsEtale B S hS h.hom)
     (P : Sheaf (SpacesEtale.topology B S hS V) (Type u)) (W : SpacesEtale B S hS V)
     (x : P.obj.obj (op W)) :
@@ -202,21 +74,7 @@ theorem spacesEtalePostcompSheafAdjunction_unit_app (h : U ⟶ V) (hh : IsEtale 
 
 /-! ### The adjunction on the small étale sites -/
 
-/-- **Étale restriction is left adjoint to the direct image, at the universe of the structure
-rings.**  For an étale morphism `h : U ⟶ V` of algebraic spaces, restriction of sheaves of sets
-along small étale postcomposition with `h` is left adjoint to
-`AlgebraicGeometry.Space.smallEtaleDirectImage` of `h`:
-
-`Hom(G|_U, F) = Hom(G, h_*F)`.
-
-This is the adjunction of Stacks 03LP and 03G2, part (1) between the two functors of
-spaces-étale sites, carried to sheaves by
-`AlgebraicGeometry.Space.spacesEtalePostcompSheafAdjunction` and then conjugated by the
-comparison equivalences of Stacks 03G1 at `Type u`.  The conjugation is by two instances of
-`CategoryTheory.Adjunction.comp` against `CategoryTheory.Equivalence.toAdjunction`;
-`AlgebraicGeometry.Space.smallEtaleDirectImage` is literally the conjugated right adjoint, and
-the left adjoint is identified with small étale restriction by
-`AlgebraicGeometry.Space.smallEtaleSetRestrictionConjIso`. -/
+/-- For sheaves of sets, restriction along an étale morphism is left adjoint to the direct image. -/
 noncomputable def smallEtaleSetRestrictionAdjunction (h : U ⟶ V)
     (hh : IsEtale B S hS h.hom) :
     smallEtaleSetRestriction B S hS h hh ⊣ smallEtaleDirectImage B S hS h :=

@@ -2,46 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/Fppf/StandardCoverings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Cover.Open
 public import Preliminaries.SetTheory.Cutoff
-public import SchemeTheory.TopologiesOnSchemes.Fppf
 public import Preliminaries.SitesAndSheaves.Pretopology.CombinatorialEquivalence
 public import Preliminaries.SitesAndSheaves.Pretopology.EquivalenceComparison
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.TopologiesOnSchemes.Fppf
 
 /-!
-# Representing fppf coverings inside a big fppf site
+# Fppf coverings and a big fppf site
 
-A big fppf site chooses a set-sized collection of covering families on a size-bounded full
-subcategory of schemes.  An arbitrary fppf covering of one of its objects need not be one
-of the chosen families, since its source schemes need not even be objects of the site.
-This file shows that nothing is lost: every fppf covering of an object of the site is
-refined by a chosen family, and a standard fppf covering or a Zariski covering is already
-tautologically equivalent to one.
+A big fppf site has a set of chosen coverings. This file compares them with all fppf coverings of an
+object of the site. The schemes of such a covering need not belong to the site.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isCovering_tautologicallyEquivalent_of_sources_iso`: an fppf
-  family whose sources are represented in the site is tautologically equivalent to a chosen
-  covering.
-* `AlgebraicGeometry.exists_isCovering_refining_fppfCovering`: every fppf covering of an
-  object of the site is refined by a chosen covering.
-* `AlgebraicGeometry.exists_isCovering_tautologicallyEquivalent_standardFppfCovering` and
-  `AlgebraicGeometry.exists_isCovering_tautologicallyEquivalent_openCover`: standard fppf
-  coverings and Zariski coverings are tautologically equivalent to chosen coverings.
-
-## Implementation notes
-
-Families are `CategoryTheory.PreZeroHypercover`s, and the comparisons retain the
-family-level tautological equivalence — the index bijections together with the compatible
-isomorphisms of source schemes — rather than merely equality of the generated covering
-sieves.  Because the sources of the given family need not lie in the size-bounded
-subcategory, every comparison is made after applying the site's inclusion functor to the
-internal family.
+* `AlgebraicGeometry.exists_isCovering_refining_fppfCovering`: an fppf covering is refined by a
+  chosen one.
+* `AlgebraicGeometry.exists_isCovering_tautologicallyEquivalent_of_sources_iso`: an fppf covering by
+  schemes isomorphic to objects of the site is tautologically equivalent to a chosen one.
+* `AlgebraicGeometry.exists_isCovering_tautologicallyEquivalent_standardFppfCovering`,
+  `AlgebraicGeometry.exists_isCovering_tautologicallyEquivalent_openCover`: so are standard fppf
+  coverings and Zariski coverings.
 
 ## References
 
@@ -93,7 +80,7 @@ private lemma map_exists_iso_of_eqToHom {C : Type u} [Category.{v} C] {D : Type*
 
 /-- An fppf covering family whose sources are represented, over the target, by objects of a
 big fppf site is tautologically equivalent to one of the site's chosen coverings. -/
-public theorem exists_isCovering_tautologicallyEquivalent_of_sources_iso
+theorem exists_isCovering_tautologicallyEquivalent_of_sources_iso
     (B : AlgebraicGeometry.BigFppfSite.{u}) (T : B.Schemes)
     (U : PreZeroHypercover.{w} (B.inclusion.obj T))
     (hU : U.presieve₀ ∈ Scheme.fppfPrecoverage (B.inclusion.obj T))
@@ -151,7 +138,7 @@ public theorem exists_isCovering_tautologicallyEquivalent_of_sources_iso
 /-- A standard fppf covering of an object of a big fppf site is tautologically equivalent to a
 covering belonging to that site. -/
 @[stacks 03WX "standard_equivalence"]
-public theorem exists_isCovering_tautologicallyEquivalent_standardFppfCovering
+theorem exists_isCovering_tautologicallyEquivalent_standardFppfCovering
     (B : AlgebraicGeometry.BigFppfSite.{u}) (T : B.Schemes)
     (U : PreZeroHypercover.{w} (B.inclusion.obj T))
     (hU : U.presieve₀ ∈ Scheme.fppfPrecoverage (B.inclusion.obj T))
@@ -170,7 +157,7 @@ public theorem exists_isCovering_tautologicallyEquivalent_standardFppfCovering
 /-- A Zariski covering of an object of a big fppf site is tautologically equivalent to a
 covering belonging to that site. -/
 @[stacks 03WX "zariski_equivalence"]
-public theorem exists_isCovering_tautologicallyEquivalent_openCover
+theorem exists_isCovering_tautologicallyEquivalent_openCover
     (B : AlgebraicGeometry.BigFppfSite.{u}) (T : B.Schemes)
     (U : (B.inclusion.obj T).OpenCover.{w}) :
     ∃ V : PreZeroHypercover.{u + 1} T,
@@ -179,7 +166,7 @@ public theorem exists_isCovering_tautologicallyEquivalent_openCover
           (V.map B.inclusion) :=
   exists_isCovering_tautologicallyEquivalent_of_sources_iso B T
     U.toPreZeroHypercover (Scheme.zariskiPrecoverage_le_fppfPrecoverage _ U.mem₀)
-    (fun i => ⟨⟨U.X i, Scheme.size_lt_of_isOpenImmersion (U.f i) T.2⟩,
+    (fun i ↦ ⟨⟨U.X i, Scheme.size_lt_of_isOpenImmersion (U.f i) T.2⟩,
       ⟨U.f i⟩, Iso.refl _, rfl⟩)
 
 /-- Every point of the source of a morphism has an affine open neighbourhood mapping into
@@ -197,7 +184,7 @@ private lemma exists_affine_neighborhood_subordinate {X Y : Scheme.{u}} (f : X �
 /-- An arbitrary fppf covering of an object of a big fppf site is refined by a covering
 belonging to that site. -/
 @[stacks 03WX "site_refinement"]
-public theorem exists_isCovering_refining_fppfCovering
+theorem exists_isCovering_refining_fppfCovering
     (B : AlgebraicGeometry.BigFppfSite.{u}) (T : B.Schemes)
     (E : PreZeroHypercover.{w} (B.inclusion.obj T))
     (hE : E.presieve₀ ∈ Scheme.fppfPrecoverage (B.inclusion.obj T)) :
@@ -212,12 +199,12 @@ public theorem exists_isCovering_refining_fppfCovering
   let y (x : S) : E.X (i x) := (Set.mem_range.mp (hxrange x)).choose
   have hy (x : S) : E.f (i x) (y x) = x :=
     (Set.mem_range.mp (hxrange x)).choose_spec
-  choose A hA W hW hxA hAW using fun x : S =>
+  choose A hA W hW hxA hAW using fun x : S ↦
     exists_affine_neighborhood_subordinate (E.f (i x)) (y x)
   let E' : PreZeroHypercover.{u + 1} S :=
     { I₀ := ULift.{u + 1} S
-      X := fun x => (A x.down).toScheme
-      f := fun x => (A x.down).ι ≫ E.f (i x.down) }
+      X := fun x ↦ (A x.down).toScheme
+      f := fun x ↦ (A x.down).ι ≫ E.f (i x.down) }
   have hE' : E'.presieve₀ ∈ Scheme.fppfPrecoverage S := by
     refine (Scheme.presieve₀_mem_precoverage_iff E').2 ⟨?_, ?_⟩
     · intro x
@@ -243,12 +230,12 @@ public theorem exists_isCovering_refining_fppfCovering
       (Scheme.size_lt_of_isOpenImmersion (W z.down).ι T.2)
   obtain ⟨V, hV, htaut⟩ :=
     exists_isCovering_tautologicallyEquivalent_of_sources_iso B T E' hE'
-      (fun z => ⟨⟨E'.X z, hsize z⟩, ⟨E'.f z⟩, Iso.refl _, rfl⟩)
+      (fun z ↦ ⟨⟨E'.X z, hsize z⟩, ⟨E'.f z⟩, Iso.refl _, rfl⟩)
   rcases htaut.2 with ⟨β, hβ⟩
   refine ⟨V, hV, ⟨PreZeroHypercover.Hom.mk
-    (fun j => i (β j).down)
-    (fun j => (hβ j).choose.hom ≫ (A (β j).down).ι)
-    (fun j => ?_)⟩⟩
+    (fun j ↦ i (β j).down)
+    (fun j ↦ (hβ j).choose.hom ≫ (A (β j).down).ι)
+    (fun j ↦ ?_)⟩⟩
   simpa [E', Category.assoc] using (hβ j).choose_spec
 
 end AlgebraicGeometry

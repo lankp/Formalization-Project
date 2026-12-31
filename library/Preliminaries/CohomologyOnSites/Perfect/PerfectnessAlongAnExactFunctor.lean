@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/PerfectnessAlongAnExactFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -143,7 +143,7 @@ theorem isPerfectComplex_iff
 
 /-- **A strictly perfect local model descends along an arrow of the site.**  Restriction to a
 smaller slice is exact and carries the unit to the unit, so it preserves strict perfectness
-(`DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general`) and the
+(`SheafOfModules.isStrictlyPerfect_overMap`) and the
 quasi-isomorphism, and it carries the restriction of the ambient complex to the smaller
 restriction (`DCAG.SheafOfModules.overFunctorMapComplexIso`).
 
@@ -153,7 +153,7 @@ theorem hasStrictlyPerfectQuasiIso_of_hom
     {U V : X.C} (g : V ⟶ U)
     (h : X.HasStrictlyPerfectQuasiIso K U) : X.HasStrictlyPerfectQuasiIso K V := by
   obtain ⟨P, hP, q, hq⟩ := h
-  exact ⟨_, DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general
+  exact ⟨_, SheafOfModules.isStrictlyPerfect_overMap
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hP,
     ((SheafOfModules.overMap.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g).mapHomologicalComplex
@@ -313,7 +313,7 @@ whereas the statement above asks for them at the spelling
 `rfl` but `RingedSite.ringSheaf` does not reduce at instance transparency, so instance search does
 not cross between them; passing the hypotheses explicitly replaces synthesis by a definitional
 check, which does.  This is the same accommodation that
-`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_mapDerivedCategory_of_hypotheses` makes, and
+`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_mapDerivedCategory` makes, and
 for the same reason. -/
 theorem isPerfect_mapDerivedCategory_of_hypotheses
     (hFadd' : F.Additive) (hFlim' : PreservesFiniteLimits F)

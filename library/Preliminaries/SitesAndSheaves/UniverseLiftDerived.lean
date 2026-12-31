@@ -2,81 +2,66 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/UniverseLiftDerived.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.AB
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Mathlib.CategoryTheory.Adjunction.Evaluation
-public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Descent.AssociatedModule.UnitQuasicoherent
-public import SchemeTheory.EtaleCohomology.CechComparison.QuasiCoherentAffineAcyclicity
-public import Mathlib.CategoryTheory.Sites.CoverPreserving
-public import Mathlib.AlgebraicGeometry.Restrict
-public import Mathlib.AlgebraicGeometry.Sites.Etale
-public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
-public import Mathlib.Topology.Sheaves.Sheafify
-public import SchemeTheory.TopologiesOnSchemes.Etale.Sites
-public import SchemeTheory.EtaleCohomology.CechComparison.SmallEtaleHigherDirectImageVanishing
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleEssSurjReduction
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleLocalBijectivity
-public import Preliminaries.CohomologyOnSites.LocallyQuasiCompact.ZariskiSite
-public import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
-public import Preliminaries.CohomologyOfSheaves.CechDerivedEffaceability.EffaceabilityInput
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.PresheafOfModules
-public import Preliminaries.Categories.Abelian.DeltaFunctor.Transport
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.SheafifiedCohomologyPresheaf
-public import SchemeTheory.EtaleCohomology.EtaleZariskiCohomology
-public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Basic
-public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
-public import Preliminaries.CohomologyOnSites.ChangeOfTopology.BigSiteSheafCohomology
-public import SchemeTheory.EtaleCohomology.SmallEtaleAbelianDerivedFunctors
+public import Preliminaries.Categories.Abelian.DeltaFunctor.ComponentIso
 public import Preliminaries.Categories.Abelian.RightDerivedPostcompose
+public import Preliminaries.Categories.TwoFibreProductOver
+public import Preliminaries.CohomologyOfSheaves.CechOfPresheavesOfModules.TermFunctorExactness
+public import Preliminaries.CohomologyOfSheaves.CompactSubset.RestrictionUnivLE
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.SheafifiedCohomologyPresheaf
+public import Preliminaries.CohomologyOnSites.Cech.ComplexAlongACoefficientFunctor
+public import Preliminaries.CohomologyOnSites.Cech.ComplexMapOfARefinement
+public import Preliminaries.CohomologyOnSites.Cech.VanishingAlongAFunctor
 public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
-
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.PushforwardVanishingOnACover
+public import Preliminaries.CohomologyOnSites.Sites.LeftKanExtensionOfFlatFunctors
+public import Preliminaries.CommutativeAlgebra.CohomologyPresheaf.SiteSectionsComparison
+public import Preliminaries.CommutativeAlgebra.Etale.FinitelyPresentable
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.BaseChange
+public import Preliminaries.CommutativeAlgebra.HenselizationUniverse.Basic
+public import Preliminaries.CommutativeAlgebra.TensorProduct.LocalAlgebra
+public import Preliminaries.HomologicalAlgebra.Homology.AlternatingCofaceMapComplex
+public import Preliminaries.ModulesOnSites.InverseImage.AbelianSheaf
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Topologies.GlobalPresentationComparison
+public import Preliminaries.MoreOnAlgebra.EtaleCohomology.HenselianRings.HenselizationTower
+public import Preliminaries.MoreOnAlgebra.EtaleCohomology.HenselianRings.StrictlyHenselianFiniteAlgebras
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Module
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Descent
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.FormallyUnramified
+public import Preliminaries.SimplicialMethods.ConstantCofaceMapComplex
+public import Preliminaries.SimplicialMethods.SimplicialObject.CechConerve
+public import Preliminaries.SitesAndSheaves.Cocontinuous.MorphismsOfTopoi
+public import Preliminaries.SitesAndSheaves.Continuous.CoveringPullbacks
+public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
+public import Preliminaries.SitesAndSheaves.SlicePost.Continuous
+public import Preliminaries.SitesAndSheaves.Topos.ToposMorphismDefs
+public import Preliminaries.SitesAndSheaves.UniverseLiftColimits
 public import Preliminaries.SitesAndSheaves.UniverseLiftSeparator
+public import SchemeTheory.Descent.AssociatedModule.BaseRingedSite
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleEssSurjReduction
+public import SchemeTheory.EtaleCohomology.CechComparison.SmallEtaleHigherDirectImageVanishing
+public import SchemeTheory.EtaleCohomology.EtaleZariskiCohomology
+public import SchemeTheory.EtaleCohomology.Sheafification.SmallEtaleAbelian
+public import SchemeTheory.EtaleCohomology.SmallEtaleAbelianDerivedFunctors
 
 /-!
 # The universe lift of abelian sheaves commutes with right derived functors
 
-Let `L : Sheaf J AddCommGrpCat.{t} ⥤ Sheaf J AddCommGrpCat.{max t s}` be the universe lift of
-abelian sheaves on a site. It is exact and, by
-`DCAG.Sheaves.UniverseLift.preservesInjectiveObjects_uliftSheafFunctor_of_hasSeparator`, it
-carries injective abelian sheaves to injective abelian sheaves. So for an additive functor `G`
-out of abelian sheaves in the smaller universe and its counterpart `G'` in the larger universe,
-related by `G ⋙ L' ≅ L ⋙ G'` for an exact `L'` on the targets, the right derived functors are
-related in the same way: `Rᵠ G ⋙ L' ≅ L ⋙ Rᵠ G'`. Computing `Rᵠ G'` on the lift of an injective
-resolution, which is an injective resolution, proves it.
-
-The functors for which this is recorded are those built from the sites alone: direct image
-along a continuous functor of sites, which on the small étale site is `j_*` and restriction to
-an object `U`, and the global sections vanishing on a subobject, which on the small étale site
-is `Γ_Z` for a closed subset `Z`.
+The universe lift `L` of abelian sheaves on a site is exact, and under mild hypotheses it
+preserves injective objects. So an isomorphism `G ⋙ L' ≅ L ⋙ G'`, with `L'` exact, gives
+isomorphisms `Rᵠ G ⋙ L' ≅ L ⋙ Rᵠ G'` of right derived functors.
 
 ## Main results
 
-* `CategoryTheory.Functor.rightDerivedIsoOfSquare` — right derived functors along a square whose
-  source side is exact and preserves injective objects and whose target side is exact.
-* `DCAG.Sheaves.UniverseLift.preservesInjectiveObjects_uliftSheafFunctor_smallEtale` — on the
-  small étale site of a scheme the universe lift from `u` to `u + 1` preserves injectives.
-
-## Implementation notes
-
-The square is stated with the lift on the *target* of `G` as an arbitrary exact functor `L'`,
-so that a functor to abelian groups such as `Γ_Z` and a functor between sheaf categories such
-as `j_*` are covered by one statement.
+* `CategoryTheory.Functor.rightDerivedIsoOfSquare`: right derived functors along such a square.
+* `DCAG.Sheaves.UniverseLift.preservesInjectiveObjects_uliftSheafFunctor_smallEtale`: on the small
+  étale site of a scheme the universe lift from `u` to `u + 1` preserves injective objects.
 -/
 
 @[expose] public noncomputable section
@@ -95,10 +80,8 @@ variable {A A' B B' : Type*} [Category* A] [Category* A'] [Category* B] [Categor
   (G : A ⥤ B) [G.Additive] (G' : A' ⥤ B') [G'.Additive]
   (L' : B ⥤ B') [L'.Additive] [L'.PreservesHomology]
 
-/-- **Right derived functors along a square.** For an exact functor `L : A ⥤ A'` preserving
-injective objects, an exact functor `L' : B ⥤ B'` and additive functors `G : A ⥤ B`,
-`G' : A' ⥤ B'` with `G ⋙ L' ≅ L ⋙ G'`, the right derived functors satisfy
-`Rᵠ G ⋙ L' ≅ L ⋙ Rᵠ G'`. -/
+/-- Let `L : A ⥤ A'` be exact and preserve injective objects, let `L' : B ⥤ B'` be exact, and let `G
+: A ⥤ B` and `G' : A' ⥤ B'` be additive with `G ⋙ L' ≅ L ⋙ G'`. Then `Rᵠ G ⋙ L' ≅ L ⋙ Rᵠ G'`. -/
 def rightDerivedIsoOfSquare (sq : G ⋙ L' ≅ L ⋙ G') (q : ℕ) :
     G.rightDerived q ⋙ L' ≅ L ⋙ G'.rightDerived q :=
   (G.rightDerivedCompIso L' q).symm ≪≫ rightDerivedIsoOfNatIso sq q ≪≫
@@ -118,8 +101,7 @@ instance uliftSheafFunctor_additive : (uliftSheafFunctor.{s, t} J).Additive wher
 
 variable [HasSheafify J AddCommGrpCat.{t}] [HasSheafify J AddCommGrpCat.{max t s}]
 
-/-- The universe lift of abelian sheaves is left exact: it is so on presheaves, where it acts
-objectwise, and the forgetful functor from sheaves reflects the limits it preserves. -/
+/-- The universe lift of abelian sheaves is left exact. -/
 instance uliftSheafFunctor_preservesFiniteLimits :
     PreservesFiniteLimits (uliftSheafFunctor.{s, t} J) := by
   have : PreservesFiniteLimits
@@ -131,7 +113,7 @@ instance uliftSheafFunctor_preservesFiniteLimits :
 variable [J.WEqualsLocallyBijective AddCommGrpCat.{t}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max t s}]
 
-/-- The universe lift of abelian sheaves is right exact, preserving all colimits of size `t`. -/
+/-- The universe lift of abelian sheaves is right exact. -/
 instance uliftSheafFunctor_preservesFiniteColimits :
     PreservesFiniteColimits (uliftSheafFunctor.{s, t} J) :=
   have := sheafCompose_uliftFunctor_preservesColimits.{u₁, v₁, t, s} (J := J)
@@ -143,15 +125,22 @@ section SmallEtale
 
 variable (X : AlgebraicGeometry.Scheme.{u})
 
-/-- **On the small étale site of a scheme, the universe lift of abelian sheaves from `u` to
-`u + 1` preserves injective objects.** -/
+/-- Abelian sheaves in the universe `max (u + 1) z` on the small étale site of a scheme form a
+Grothendieck abelian category. -/
+private theorem isGrothendieckAbelian_sheaf_smallEtaleTopology_max :
+    IsGrothendieckAbelian.{max (u + 1) z}
+      (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) z}) :=
+  Sheaf.isGrothendieckAbelian_of_essentiallySmall X.smallEtaleTopology _
+
+/-- On the small étale site of a scheme the universe lift of abelian sheaves from `u` to `u + 1`
+preserves injective objects. -/
 instance preservesInjectiveObjects_uliftSheafFunctor_smallEtale :
     (uliftSheafFunctor.{u + 1, u} X.smallEtaleTopology).PreservesInjectiveObjects :=
+  have : IsGrothendieckAbelian.{u} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) :=
+    AlgebraicGeometry.Scheme.isGrothendieckAbelian_sheaf_smallEtaleTopology X AddCommGrpCat.{u}
   have : HasSeparator (Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) :=
-    @IsGrothendieckAbelian.hasSeparator.{u} _ _ _
-      (AlgebraicGeometry.Scheme.isGrothendieckAbelian_sheaf_smallEtaleTopology X
-        AddCommGrpCat.{u})
-  have := DCAG.EtaleCohomology.isGrothendieckAbelian_sheaf_smallEtale_objectUniverse X
+    IsGrothendieckAbelian.hasSeparator.{u}
+  have := isGrothendieckAbelian_sheaf_smallEtaleTopology_max.{u + 1, u} X
   preservesInjectiveObjects_uliftSheafFunctor_of_hasSeparator.{u + 1, u + 1, u} _
 
 end SmallEtale

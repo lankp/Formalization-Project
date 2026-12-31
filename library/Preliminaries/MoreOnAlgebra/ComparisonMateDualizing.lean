@@ -2,24 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/ComparisonMateDualizing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.ProjectionCompatibilityCanonical
 public import Preliminaries.MoreOnAlgebra.ComparisonMate
 public import Preliminaries.MoreOnAlgebra.RestrictionIsoComputation
 
 /-!
 # The unit side of the comparison of Stacks 0661
 
-The derived base-change comparison of [stacks 065Z] is the Beck--Chevalley mate of the
-identification of the two derived restrictions along a commutative square of rings
-(`Preliminaries.MoreOnAlgebra.ComparisonMate`). This file records the
-equation that identification satisfies against the units of [stacks 0GMT] for
-`Dualizing.restrictionBaseChangeIsoGeneral`, the unwhiskered comparison of [stacks 0661], whose
-inverse is the derived comparison of [stacks 065Z] by
-`Dualizing.restrictionBaseChangeIsoGeneral_inv_eq`. [stacks 0E2A] reads the comparison of
-[stacks 0661] in this packaging.
+The unit of [stacks 0GMT] along `R → R'`, followed by the inverse comparison of [stacks 0661], is
+the unit along `A → A ⊗_R R'`, restricted to `D(R)`.
 
 ## Main results
 
@@ -29,18 +24,6 @@ inverse is the derived comparison of [stacks 065Z] by
   `RingTheory.TorIndependence.restrictSquareDerivedIso` of the two derived restrictions to `D(R)`.
   Neither Tor independence nor K-flatness is used.
 
-## Implementation notes
-
-The `Dualizing` specialization lives in its own file because the additivity instance of
-degreewise extension of scalars used by
-`Preliminaries.MoreOnAlgebra.ComparisonMate` (the `private`
-`extendScalarsAdditive` of `Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange`, which
-`RingTheory.TorIndependence.derivedBaseChangeComparison`'s own signature uses) cannot be the
-active one in a file that also imports the `Dualizing` chain.
-
-No `@[stacks]` attribute is placed here: [stacks 0661] is already formalized as
-`RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent`, and this is a
-computation about a particular packaging of it.
 
 ## References
 
@@ -91,12 +74,11 @@ variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [
   [isLeftDerivedA : baseChangeA.IsLeftDerivedFunctor comparisonA
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} A) (ComplexShape.up ℤ))]
 
-/-- **The unit side of the comparison of [stacks 0661].** At an object `W` of `D(A)` the unit of
+/-- The unit side of the comparison of [stacks 0661]. At an object `W` of `D(A)` the unit of
 [stacks 0GMT] along `R → R'` at `W|_R`, followed by the restriction of the inverse of
 `Dualizing.restrictionBaseChangeIsoGeneral`, is the restriction along `R → A` of the unit of
 [stacks 0GMT] along `A → A ⊗_R R'` at `W`, followed by the identification
-`RingTheory.TorIndependence.restrictSquareDerivedIso` of the two derived restrictions to `D(R)`.
--/
+`RingTheory.TorIndependence.restrictSquareDerivedIso` of the two derived restrictions to `D(R)`. -/
 theorem unit_comp_restrictionBaseChangeIsoGeneral_inv
     (W : DerivedCategory (ModuleCat.{max v uR uA uRp} A)) :
     (derivedExtensionScalarsAdjunction.{uR, uRp, max v uA} (algebraMap R R') baseChangeR
@@ -131,5 +113,3 @@ theorem unit_comp_restrictionBaseChangeIsoGeneral_inv
     baseChangeR baseChangeA comparisonR comparisonA W
 
 end Dualizing
-
-end

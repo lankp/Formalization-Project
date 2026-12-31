@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PointsAndCoverings/LargeFieldSurjective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
@@ -11,28 +12,13 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsAndCo
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsAndCoverings.LargeFieldLift
 
 /-!
-# Surjectivity tested on points over large algebraically closed fields
-
-A morphism `X → Y` of algebraic spaces over a scheme `S` is surjective if and only if the
-induced map `X(k) → Y(k)` is surjective for every algebraically closed field `k` over `S`
-whose cardinality exceeds `λ(X)` and is at least `λ(Y)`.
+# Surjectivity on points over large algebraically closed fields
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isSurjective_iff_surjective_app_of_lambdaCard` is Stacks 0488
-  part (5).
-
-## Implementation notes
-
-Surjectivity of a morphism of algebraic spaces is `AlgebraicGeometry.Space.IsSurjective` of
-Tag 03ME, that is surjectivity of the induced map on the point sets of Tag 03BU.
-
-One direction is part (4), `AlgebraicGeometry.Space.exists_lift_of_large_field`: a `k`-valued
-point of `Y` has an image in `|Y|`, surjectivity produces a point of `|X|` above it, and
-part (4) lifts the pair to a `k`-valued point of `X`. The other direction is part (2),
-`AlgebraicGeometry.Space.exists_geometricPoint_liesOver_of_lambdaCard`: a point of `|Y|` is
-represented by a geometric point over a field satisfying the two cardinality bounds, and the
-`k`-valued point of `X` over it represents a point of `|X|` above the given one.
+* `AlgebraicGeometry.Space.isSurjective_iff_surjective_app_of_lambdaCard`: a morphism of algebraic
+  spaces is surjective if and only if it is surjective on the points over all large algebraically
+  closed fields.
 
 ## References
 
@@ -47,12 +33,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- **Stacks 0488, part (5).** A morphism `a : X ⟶ Y` of algebraic spaces over `S` is
-surjective if and only if, for every algebraically closed field `k` over `S` with
-`|k| > λ(X)` and `|k| ≥ λ(Y)`, the map `X(k) → Y(k)` is surjective.
-
-Following the source, `λ(X)` and `λ(Y)` are read off from chosen scheme atlases `UX → X` and
-`UY → Y`, carried along as explicit parameters. -/
+/-- A morphism from `X` to `Y` of algebraic spaces with étale atlases `UX` and `UY` is surjective if
+and only if it is surjective on `k`-points for every algebraically closed field `k` over `S` whose
+cardinality is greater than $\lambda(UX)$ and at least $\lambda(UY)$ [Stacks Project, Tag 0488]. -/
 theorem isSurjective_iff_surjective_app_of_lambdaCard
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -96,7 +79,7 @@ theorem isSurjective_iff_surjective_app_of_lambdaCard
     refine ⟨(⟨q.val.carrier, q.val.contained, q.val.toBase, z⟩ :
       FieldValuedPoint B S hS X).class B S hS X, ?_⟩
     rw [pointsMap_class]
-    exact (congrArg (fun w => FieldValuedPoint.class B S hS Y
+    exact (congrArg (fun w ↦ FieldValuedPoint.class B S hS Y
       (⟨q.val.carrier, q.val.contained, q.val.toBase, w⟩ : FieldValuedPoint B S hS Y)) hz).trans hq
 
 end AlgebraicGeometry.Space

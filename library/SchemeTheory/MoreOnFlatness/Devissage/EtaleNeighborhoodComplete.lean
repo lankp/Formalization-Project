@@ -2,58 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/EtaleNeighborhoodComplete.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
+public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.FiltrationData
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.BaseChange
-public import SchemeTheory.MoreOnFlatness.Devissage.Complete.Transport
 public import SchemeTheory.MoreOnFlatness.Devissage.EtaleNeighborhoodOneStep
+public import SchemeTheory.MoreOnMorphisms.Flatness.EtaleNeighborhood
 public import SchemeTheory.MorphismsOfSchemes.DevissageNoetherian.Support
+public import SchemeTheory.MorphismsOfSchemes.Limits.DescendingMorphisms.EtaleUnramified
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
 
 /-!
-# Complete dévissage after elementary étale neighbourhoods
+# Complete dévissages after elementary étale neighbourhoods: first cases
 
-Stacks 05HR asserts that a finite-type quasi-coherent module `F` on a scheme `X` locally of
-finite type over `S` acquires a complete dévissage at a chosen point `x` after passing to
-elementary étale neighbourhoods of `x` and of its image. Its proof is an induction on the
-dimension of the support of `F` on the fibre of `X` through `x`, whose base step is Stacks 05H6
-— the same statement with *one-step* dévissage in place of complete dévissage.
-
-This module collects the two terminal cases of that induction, in which no further dévissage is
-needed: the case where `x` does not lie in the support at all, which is the case the empty
-dévissage was introduced for, and the case where the free-module map produced by Stacks 05HF
-already has zero cokernel, in which the one-step dévissage *is* a complete dévissage of length
-one.
+Let $F$ be a quasi-coherent module of finite type on a scheme $X$ locally of finite type over $S$
+and let $x$ be a point of $X$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DevissageStage.ofOneStepDevissageAt`: a one-step dévissage at a point,
-  together with a free-module map invertible over the generic point of the distinguished fibre,
-  is a stage of a complete dévissage.
-* `AlgebraicGeometry.NonemptyCompleteDevissageAt.ofOneStepDevissageAt`: such a stage whose
-  free-module map has zero cokernel is a complete dévissage at the point, of length one.
+* `AlgebraicGeometry.NonemptyCompleteDevissageAt.ofOneStepDevissageAt`: a one-step dévissage with an
+  isomorphism from a free module at the generic point and zero cokernel, as a complete dévissage
 
 ## Main results
 
-* `AlgebraicGeometry.exists_etaleNeighborhood_completeDevissageAt_of_notMem_supp`: Stacks 05HR
-  for a point outside the support of the module, where the complete dévissage obtained is the
-  empty one.
+* `AlgebraicGeometry.exists_etaleNeighborhood_completeDevissageAt_of_notMem_supp`: a complete
+  dévissage outside the support
 * `AlgebraicGeometry.exists_etaleNeighborhood_completeDevissageAt_of_etaleNeighborhood`: the
-  conclusion of Stacks 05HR is local for elementary étale neighbourhoods, so that the induction
-  may pass to one at any point.
-
-## Implementation notes
-
-For a point outside the support, the elementary étale neighbourhood chosen is an *open*
-neighbourhood: the complement of the support, which is open because the support of a finite-type
-module is closed, and on which the module therefore pulls back to zero. An open immersion is
-étale and induces isomorphisms on residue fields, so this is an elementary étale neighbourhood,
-and the base needs no shrinking at all — the identity of `S` serves as its neighbourhood. This
-is the only case in which the complete dévissage produced is the empty one, and it is the reason
-`AlgebraicGeometry.CompleteDevissageAt` has an empty constructor: Stacks 05HR imposes no
-hypothesis on the support, so for `F = 0` nothing but the empty dévissage can satisfy it.
+  existence of a complete dévissage after elementary étale neighbourhoods is local for these
 
 ## References
 
@@ -68,16 +47,11 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### A one-step dévissage with zero cokernel -/
-
 variable {X S : Scheme.{u}} {f : X ⟶ S} {F : X.Modules} {x : X} [LocallyOfFiniteType f]
   [F.IsQuasicoherent] [F.IsFiniteType]
 
-/-- A one-step dévissage at `x`, together with a map from a finite free module to the direct
-image of its module which becomes an isomorphism over the residue field of the generic point of
-the distinguished fibre, is a stage of a complete dévissage. The generic point is the one
-supplied by `AlgebraicGeometry.OneStepDevissage.fiberGenericPoint`, which exists because the
-smooth structure morphism of a one-step dévissage has geometrically irreducible fibres. -/
+/-- The stage of a one-step dévissage at `x` with a map from a free module that is an isomorphism at
+the generic point of the distinguished fibre. -/
 def DevissageStage.ofOneStepDevissageAt (D : OneStepDevissageAt f F x) (r : ℕ)
     (α : SheafOfModules.free (R := D.toOneStepDevissage.Y.ringCatSheaf) (ULift.{u} (Fin r)) ⟶
       (Scheme.Modules.pushforward D.toOneStepDevissage.π).obj D.toOneStepDevissage.G)
@@ -91,8 +65,7 @@ def DevissageStage.ofOneStepDevissageAt (D : OneStepDevissageAt f F x) (r : ℕ)
   genericPoint_spec := D.toOneStepDevissage.isGenericPoint_fiberGenericPoint
   genericFiber_isIso := hα
 
-/-- The stage of `AlgebraicGeometry.DevissageStage.ofOneStepDevissageAt` is pointed by the
-distinguished points of the one-step dévissage it comes from. -/
+/-- The distinguished points of the stage of a one-step dévissage at `x`. -/
 def PointedDevissageStage.ofOneStepDevissageAt (D : OneStepDevissageAt f F x) (r : ℕ)
     (α : SheafOfModules.free (R := D.toOneStepDevissage.Y.ringCatSheaf) (ULift.{u} (Fin r)) ⟶
       (Scheme.Modules.pushforward D.toOneStepDevissage.π).obj D.toOneStepDevissage.G)
@@ -107,9 +80,8 @@ def PointedDevissageStage.ofOneStepDevissageAt (D : OneStepDevissageAt f F x) (r
 
 namespace NonemptyCompleteDevissageAt
 
-/-- A one-step dévissage at `x` whose free-module map is invertible over the generic point of the
-distinguished fibre and has zero cokernel is a complete dévissage at `x`: the chain consists of
-that single stage, which is final because its cokernel vanishes. -/
+/-- A one-step dévissage at `x` with a map from a free module that is an isomorphism at the generic
+point of the distinguished fibre and has zero cokernel, as a complete dévissage of one stage. -/
 def ofOneStepDevissageAt (D : OneStepDevissageAt f F x) (r : ℕ)
     (α : SheafOfModules.free (R := D.toOneStepDevissage.Y.ringCatSheaf) (ULift.{u} (Fin r)) ⟶
       (Scheme.Modules.pushforward D.toOneStepDevissage.π).obj D.toOneStepDevissage.G)
@@ -124,24 +96,21 @@ def ofOneStepDevissageAt (D : OneStepDevissageAt f F x) (r : ℕ)
 
 end NonemptyCompleteDevissageAt
 
-/-! ### Points outside the support -/
-
-/-- The complement of the support of a finite-type module, as an open subscheme. -/
+/-- The complement of the support of a module of finite type, as an open subscheme. -/
 def suppCompl (F : X.Modules) [F.IsFiniteType] : X.Opens :=
   ⟨(SheafOfModules.supp F)ᶜ,
     (DCAG.AlgebraicGeometry.DevissageNoetherian.isClosed_supp X.sheaf F).isOpen_compl⟩
 
-/-- A finite-type module pulls back to zero on the complement of its support. -/
+/-- A module of finite type is zero on the complement of its support. -/
 lemma isZero_pullback_suppCompl (F : X.Modules) [F.IsFiniteType] :
     IsZero ((Scheme.Modules.pullback (suppCompl F).ι).obj F) :=
   DCAG.AlgebraicGeometry.DevissageNoetherian.isZero_of_supp_eq_empty _ <| by
     rw [DCAG.Modules.supp_pullback]
     exact Set.eq_empty_of_forall_notMem fun p hp => p.property hp
 
-/-- **Stacks Project, Tag 05HR, the case of a point outside the support.** A finite-type
-quasi-coherent module admits a complete dévissage at a point outside its support after
-elementary étale neighbourhoods of the point and of its image — namely the empty one, on the
-open complement of the support. -/
+/-- Let `x` be a point outside the support of `F`. Then the inverse image of `F` on an elementary
+étale neighbourhood of `x` has a complete dévissage over an elementary étale neighbourhood of `f x`.
+-/
 theorem exists_etaleNeighborhood_completeDevissageAt_of_notMem_supp (f : X ⟶ S)
     [LocallyOfFiniteType f] (F : X.Modules) [F.IsFiniteType] [F.IsQuasicoherent] (x : X)
     (hx : x ∉ SheafOfModules.supp F) :
@@ -166,15 +135,9 @@ theorem exists_etaleNeighborhood_completeDevissageAt_of_notMem_supp (f : X ⟶ S
     hft, hqc, hfin,
     ⟨@CompleteDevissageAt.empty _ _ _ _ _ hft hqc hfin (isZero_pullback_suppCompl F)⟩⟩
 
-/-! ### Locality of the conclusion in the étale topology -/
-
-/-- **The conclusion of Stacks 05HR is local for elementary étale neighbourhoods.** If the
-pullback of `F` to an elementary étale neighbourhood `U` of `x`, over an elementary étale
-neighbourhood `V` of `f x`, acquires a complete dévissage after further elementary étale
-neighbourhoods, then so does `F` itself: the two pairs of neighbourhoods compose.
-
-This is the step the source of Stacks 05HR performs twice with the words "the local nature of
-the problem implies that we may replace `(X, x) → (S, s)` by `(X', x') → (S', s')`". -/
+/-- Let `U` and `V` be elementary étale neighbourhoods of `x` and `f x` with a morphism `U ⟶ V` over
+`f`. If the inverse image of `F` on `U` has a complete dévissage after elementary étale
+neighbourhoods, then so has `F`. -/
 theorem exists_etaleNeighborhood_completeDevissageAt_of_etaleNeighborhood (f : X ⟶ S)
     [LocallyOfFiniteType f] (F : X.Modules) [F.IsFiniteType] [F.IsQuasicoherent] (x : X)
     (U : EtaleNeighborhood X x) (V : EtaleNeighborhood S (f x)) (k : U.scheme ⟶ V.scheme)
@@ -228,12 +191,7 @@ theorem exists_etaleNeighborhood_completeDevissageAt_of_etaleNeighborhood (f : X
   refine ⟨U.comp U', V.comp T', k', hU.comp hU', hV.comp hT', ?_, hpt', hk', hq₃, hf₃,
     ⟨@CompleteDevissageAt.ofModuleIso _ _ _ _ _ hk' hq₂ hf₂ hq₃ hf₃ _ hD.some e.symm⟩⟩
   change (U'.toBase ≫ U.toBase) ≫ f = k' ≫ V'.toBase ≫ V.toBase
-  calc
-    (U'.toBase ≫ U.toBase) ≫ f = U'.toBase ≫ k ≫ V.toBase := by
-      rw [Category.assoc, hsq]
-    _ = (U'.toBase ≫ k) ≫ V.toBase := by rw [Category.assoc]
-    _ = (k' ≫ V'.toBase) ≫ V.toBase := by rw [hsq']
-    _ = k' ≫ V'.toBase ≫ V.toBase := by rw [Category.assoc]
+  rw [Category.assoc, hsq, ← Category.assoc, hsq', Category.assoc]
 
 end AlgebraicGeometry
 

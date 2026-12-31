@@ -2,80 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/OnSpaceMonoidalBraided.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.ModulesOnSites.Sheaf.OnSpaceMonoidal
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafBraidingSections
 
 /-!
-# The monoidal structure of Tag 01CA on a ringed space is symmetric
-
-`DCAG.SheafOfModules.OnSpace.monoidal` is the monoidal structure on sheaves of `O_X`-modules
-whose tensor product is the sheafified tensor product `DCAG.SheafOfModules.Tensor.sheafTensor`
-of [Stacks, Tag 01CA] *on the
-nose*.  It carried no braiding, and this file supplies one: the symmetry constraint
-`DCAG.SheafOfModules.tensorSheafBraiding` of the tensor product sheaf.
-
-Nothing about the braiding is reproved.  The structure is transported along the identity functor
-`DCAG.SheafOfModules.OnSpace.sheafModuleToLocalized` into the localized monoidal category, by
-`CategoryTheory.BraidedCategory.ofFaithful`, whose hypothesis is
-`DCAG.SheafOfModules.braiding_hom_eq` — the compatibility of the localized braiding with
-`DCAG.SheafOfModules.tensorObjIso`, proved in
-`Preliminaries.ModulesOnSites.Sheaf.TensorSheafCoherence`.  The same transport
-expresses the associator of `monoidal` as the localized associator conjugated by
-`DCAG.SheafOfModules.OnSpace.sheafModuleTensorCompareIso`.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.OnSpace.braided` and `DCAG.SheafOfModules.OnSpace.symmetric`: **the
-  braiding and its symmetry for `monoidal`**, with braiding
-  `DCAG.SheafOfModules.tensorSheafBraiding`.
-* `DCAG.SheafOfModules.OnSpace.sheafModuleLocalizedBraided` and
-  `…sheafModuleLocalizedSymmetric`: the braiding and the symmetry of the localized structure
-  `DCAG.SheafOfModules.OnSpace.sheafModuleLocalizedMonoidal`, which is what is transported.
-
-## Main results
-
-* `DCAG.SheafOfModules.OnSpace.braiding_eq_tensorSheafBraiding`: the braiding of `braided`
-  **is** `DCAG.SheafOfModules.tensorSheafBraiding`, by `rfl`.
-* `DCAG.SheafOfModules.OnSpace.associator_hom_eq`: **the associator of `monoidal` is the
-  localized associator conjugated by the comparison isomorphism.**  This is the handle a
-  downstream identification of the associator with a hand-built one needs.
-* `DCAG.SheafOfModules.OnSpace.sheafModuleUnitIso_eq`: the unit comparison chosen by
-  `OnSpace` is the one chosen by `DCAG.SheafOfModules.sheafifyUnitIso`.  This is what
-  identifies the two localizations.
-* `DCAG.SheafOfModules.OnSpace.sheafModuleTensorCompareIso_eq`: the comparison isomorphism of
-  `OnSpace` is `DCAG.SheafOfModules.tensorObjIso`.
-
-## Implementation notes
-
-**Why the two localizations have to be identified at all.** `OnSpace.monoidal` localizes
-sheafification at the unit comparison `OnSpace.sheafModuleUnitIso`, while
-`DCAG.SheafOfModules.monoidalCategory` localizes the same functor at the same class of
-morphisms but at `DCAG.SheafOfModules.sheafifyUnitIso`.  The two comparisons are equal —
-`sheafModuleUnitIso_eq` — but not definitionally: one of them carries a `Functor.map` of an
-`eqToHom`, and `CategoryTheory.inv` is not an exposed definition, so the two localized monoidal
-structures are not `rfl`-equal and the braiding of one is not usable for the other.
-
-The repair is to make the unit comparison a *variable*: `localizedMonoidalOfUnit` and
-`localizedBraidedOfUnit` take it as an argument, so that the two instantiations can be compared
-by `subst` rather than by unfolding — `localizedBraidedOfUnit_congr`.  Each instantiation is the
-corresponding named structure by `rfl`, since neither tensor product nor braiding of the
-localization mentions the unit comparison; only the unitors do.
-
-**The associator.** The associator of `monoidal` is not compared with the localized one by
-unfolding either: `monoidal` is `CategoryTheory.Monoidal.transport`ed along a `ULift`
-equivalence, so its associator carries that equivalence's unit isomorphisms. What is used
-instead is that `sheafModuleToLocalized` is a monoidal functor, whose associativity axiom
-`CategoryTheory.Functor.LaxMonoidal.associativity` *is* the statement that the associator of
-`monoidal` is the localized one conjugated by the tensorator — and the tensorator is
-`sheafModuleTensorCompareIso` by `rfl`.
+# The symmetric monoidal structure on modules over a ringed space
 
 ## References
 
-* [The Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
+* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
 -/
 
 @[expose] public noncomputable section
@@ -90,10 +31,7 @@ open DCAG.SheafOfModules.TensorStalkRingedSpace
 
 variable (X : AlgebraicGeometry.RingedSpace.{u, u})
 
-/-! ### The localized structure, with its unit comparison as a variable -/
-
-/-- The type of the unit-object comparison which parametrises the monoidal localization of
-sheafification. -/
+/-- The isomorphisms of the sheafified unit with `O_X`. -/
 abbrev localizedUnitIsoType :=
   (DCAG.SheafOfModules.sheafifyFunctor X.presheaf (structureSheafRing X).property).obj
       (𝟙_ (PresheafOfModules.{u}
@@ -101,7 +39,7 @@ abbrev localizedUnitIsoType :=
     SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf X.presheaf
       (structureSheafRing X).property)
 
-/-- The localized monoidal structure, as a function of the chosen unit comparison. -/
+/-- The localized monoidal structure of such an isomorphism. -/
 @[instance_reducible]
 def localizedMonoidalOfUnit (e : localizedUnitIsoType X) :
     MonoidalCategory (SheafOfModules.{u} (structureSheafRing X)) :=
@@ -109,8 +47,7 @@ def localizedMonoidalOfUnit (e : localizedUnitIsoType X) :
     (L := DCAG.SheafOfModules.sheafifyFunctor X.presheaf (structureSheafRing X).property)
     (W := DCAG.SheafOfModules.localIso (J := JX X) X.presheaf) e))
 
-/-- The braiding of the localized monoidal structure, as a function of the chosen unit
-comparison. -/
+/-- The braiding of the localized monoidal structure. -/
 @[instance_reducible]
 def localizedBraidedOfUnit (e : localizedUnitIsoType X) :
     @BraidedCategory _ _ (localizedMonoidalOfUnit X e) :=
@@ -118,25 +55,18 @@ def localizedBraidedOfUnit (e : localizedUnitIsoType X) :
     (L := DCAG.SheafOfModules.sheafifyFunctor X.presheaf (structureSheafRing X).property)
     (W := DCAG.SheafOfModules.localIso (J := JX X) X.presheaf) e))
 
-/-- **The braiding of the localized monoidal structure does not depend on the unit
-comparison.**  Only the unitors of the localization do, so this is `subst` and `rfl`; it is
-stated because the two unit comparisons in play are equal but not definitionally equal. -/
+/-- The localized braiding does not depend on the isomorphism of the units. -/
 theorem localizedBraidedOfUnit_congr (e₁ e₂ : localizedUnitIsoType X) (h : e₁ = e₂)
     (A B : SheafOfModules.{u} (structureSheafRing X)) :
     BraidedCategory.braiding (self := localizedBraidedOfUnit X e₁) A B =
       BraidedCategory.braiding (self := localizedBraidedOfUnit X e₂) A B := by
   subst h; rfl
 
-/-- **The braiding of the localized monoidal structure of `OnSpace`.** -/
+/-- The braiding of `sheafModuleLocalizedMonoidal`. -/
 abbrev sheafModuleLocalizedBraided : @BraidedCategory _ _ (sheafModuleLocalizedMonoidal X) :=
   localizedBraidedOfUnit X (sheafModuleUnitIso X)
 
-/-! ### The two localizations agree -/
-
-/-- **The unit comparison chosen by `OnSpace` is the one chosen by
-`DCAG.SheafOfModules.sheafifyUnitIso`.**  `OnSpace`'s carries one extra factor, the
-sheafification of an `eqToHom` between two spellings of the presheaf tensor unit; that `eqToHom`
-is an identity. -/
+/-- The two isomorphisms of the sheafified unit with `O_X` agree. -/
 theorem sheafModuleUnitIso_eq : sheafModuleUnitIso X =
     DCAG.SheafOfModules.sheafifyUnitIso X.presheaf (structureSheafRing X).property := by
   apply Iso.ext
@@ -144,9 +74,7 @@ theorem sheafModuleUnitIso_eq : sheafModuleUnitIso X =
   rw [eqToHom_refl, CategoryTheory.Functor.map_id]
   exact Category.id_comp _
 
-/-- The inverse of the comparison isomorphism, unfolded one step: the inverse of
-`DCAG.SheafOfModules.Tensor.sheafificationIso` at the presheaf tensor product, followed by the
-inverse of `sheafModuleLocalizedTensorIso`. -/
+/-- The inverse of `sheafModuleTensorCompareIso`. -/
 private theorem sheafModuleTensorCompareIso_inv (A B : SheafOfModules.{u} (structureSheafRing X)) :
     (sheafModuleTensorCompareIso X A B).inv =
       (DCAG.SheafOfModules.Tensor.sheafificationIso
@@ -154,12 +82,7 @@ private theorem sheafModuleTensorCompareIso_inv (A B : SheafOfModules.{u} (struc
           (PresheafOfModules.tensorObj (O := X.presheaf) A.val B.val) ≫
         (sheafModuleLocalizedTensorIso X A B).inv := rfl
 
-/-- **The comparison isomorphism of `OnSpace` is `DCAG.SheafOfModules.tensorObjIso`.**  The
-two are the same composite: by `DCAG.SheafOfModules.tensorObjIso_inv_eq`, the inverse of
-`tensorObjIso` begins, as that of the comparison isomorphism does, with the inverse of the
-comparison `DCAG.SheafOfModules.Tensor.sheafificationIso` of Mathlib's sheafification with the
-sealed one.  They are compared on inverses because `CategoryTheory.inv`, which both `.hom`s
-contain, is not an exposed definition. -/
+/-- `sheafModuleTensorCompareIso` is `tensorObjIso`. -/
 theorem sheafModuleTensorCompareIso_eq (A B : SheafOfModules.{u} (structureSheafRing X)) :
     sheafModuleTensorCompareIso X A B =
       DCAG.SheafOfModules.tensorObjIso X.presheaf (structureSheafRing X).property A B :=
@@ -168,8 +91,7 @@ theorem sheafModuleTensorCompareIso_eq (A B : SheafOfModules.{u} (structureSheaf
       DCAG.SheafOfModules.tensorObjIso_inv_eq X.presheaf (structureSheafRing X).property A B]
     rfl))
 
-/-- **The braiding of `OnSpace`'s localized structure is the braiding of
-`DCAG.SheafOfModules.braidedCategory`.** -/
+/-- The braidings of the two localized structures agree. -/
 theorem sheafModuleLocalizedBraiding_eq (A B : SheafOfModules.{u} (structureSheafRing X)) :
     BraidedCategory.braiding (self := sheafModuleLocalizedBraided X) A B =
       BraidedCategory.braiding
@@ -177,9 +99,7 @@ theorem sheafModuleLocalizedBraiding_eq (A B : SheafOfModules.{u} (structureShea
           (structureSheafRing X).property) A B :=
   localizedBraidedOfUnit_congr X _ _ (sheafModuleUnitIso_eq X) A B
 
-/-- **The comparison isomorphism carries the localized braiding to the symmetry constraint of
-the tensor product sheaf.**  This is `DCAG.SheafOfModules.braiding_hom_eq` read at `OnSpace`'s
-localization, and it is the hypothesis of `CategoryTheory.BraidedCategory.ofFaithful`. -/
+/-- `sheafModuleTensorCompareIso` respects the braidings. -/
 theorem compareIso_hom_comp_tensorSheafBraiding
     (A B : SheafOfModules.{u} (structureSheafRing X)) :
     (sheafModuleTensorCompareIso X A B).hom ≫
@@ -192,53 +112,38 @@ theorem compareIso_hom_comp_tensorSheafBraiding
   exact (DCAG.SheafOfModules.braiding_hom_eq X.presheaf (structureSheafRing X).property
     A B).symm
 
-/-! ### The braiding and the symmetry -/
-
 section Braided
 
 attribute [local instance] monoidal sheafModuleToLocalizedMonoidal
 
-/-- The identity functor from sheaves of modules to the localized monoidal category is
-faithful. -/
-theorem sheafModuleToLocalized_faithful : (sheafModuleToLocalized X).Faithful := ⟨fun h => h⟩
+/-- The functor to the localized monoidal category is faithful. -/
+theorem sheafModuleToLocalized_faithful : (sheafModuleToLocalized X).Faithful := ⟨fun h ↦ h⟩
 
 attribute [local instance] sheafModuleToLocalized_faithful
 
-/-- **The monoidal structure of [Stacks, Tag 01CA] on a ringed space is braided**, the braiding
-being the symmetry constraint `DCAG.SheafOfModules.tensorSheafBraiding` of the tensor product
-sheaf.
-
-Like `DCAG.SheafOfModules.OnSpace.monoidal` itself this is not a global instance: the modules
-on a ringed space carry several monoidal structures with the same isomorphism class and
-different terms, so a file that wants this one asks for it with `attribute [local instance]`. -/
+/-- The monoidal structure on sheaves of modules is braided. -/
 @[instance_reducible]
 def braided : @BraidedCategory _ _ (monoidal X) :=
   letI : BraidedCategory (localizedSheafModules X) := sheafModuleLocalizedBraided X
   BraidedCategory.ofFaithful (sheafModuleToLocalized X)
-    (fun A B => DCAG.SheafOfModules.tensorSheafBraiding X.presheaf
+    (fun A B ↦ DCAG.SheafOfModules.tensorSheafBraiding X.presheaf
       (structureSheafRing X).property A B)
-    (fun A B => compareIso_hom_comp_tensorSheafBraiding X A B)
+    (fun A B ↦ compareIso_hom_comp_tensorSheafBraiding X A B)
 
-/-- **The braiding of `braided` is the symmetry constraint of the tensor product sheaf**, on the
-nose. -/
+/-- The braiding of `braided` is `tensorSheafBraiding`. -/
 theorem braiding_eq_tensorSheafBraiding (A B : SheafOfModules.{u} (structureSheafRing X)) :
     BraidedCategory.braiding (self := braided X) A B =
       DCAG.SheafOfModules.tensorSheafBraiding X.presheaf (structureSheafRing X).property A B :=
   rfl
 
-/-- **The braiding of `braided` is a symmetry**: `tensorSheafBraiding` twice is the identity.
-This is `DCAG.SheafOfModules.tensorSheafBraiding_trans_self`, and it is the symmetry axiom of
-`DCAG.SheafOfModules.OnSpace.symmetric` stated as an equation of morphisms. -/
+/-- The braiding is a symmetry. -/
 theorem braiding_symmetry (A B : SheafOfModules.{u} (structureSheafRing X)) :
     (BraidedCategory.braiding (self := braided X) A B).hom ≫
         (BraidedCategory.braiding (self := braided X) B A).hom = 𝟙 _ :=
   congrArg Iso.hom (DCAG.SheafOfModules.tensorSheafBraiding_trans_self X.presheaf
     (structureSheafRing X).property A B)
 
-/-! ### The associator -/
-
-/-- `DCAG.SheafOfModules.OnSpace.compareIso_comp_associator` solved for the associator of
-`monoidal`. -/
+/-- The associator in terms of the localized one. -/
 theorem associator_hom_eq (A B C : SheafOfModules.{u} (structureSheafRing X)) :
     (α_ A B C).hom =
       (sheafModuleTensorCompareIso X ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -256,8 +161,7 @@ theorem associator_hom_eq (A B C : SheafOfModules.{u} (structureSheafRing X)) :
             (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).obj (B)).obj (C)))).hom :=
   Functor.Monoidal.map_associator (sheafModuleToLocalized X) A B C
 
-/-- Left whiskering in `monoidal` is left whiskering in the localized structure conjugated by
-the comparison isomorphism. -/
+/-- `A ⊗ f` in terms of the localized tensor product. -/
 theorem whiskerLeft_eq (A : SheafOfModules.{u} (structureSheafRing X))
     {B₁ B₂ : SheafOfModules.{u} (structureSheafRing X)} (f : B₁ ⟶ B₂) :
     A ◁ f =
@@ -267,8 +171,7 @@ theorem whiskerLeft_eq (A : SheafOfModules.{u} (structureSheafRing X))
           (sheafModuleTensorCompareIso X A B₂).hom :=
   Functor.Monoidal.map_whiskerLeft (sheafModuleToLocalized X) A f
 
-/-- Right whiskering in `monoidal` is right whiskering in the localized structure conjugated by
-the comparison isomorphism. -/
+/-- `f ⊗ B` in terms of the localized tensor product. -/
 theorem whiskerRight_eq {A₁ A₂ : SheafOfModules.{u} (structureSheafRing X)} (f : A₁ ⟶ A₂)
     (B : SheafOfModules.{u} (structureSheafRing X)) :
     f ▷ B =
@@ -281,5 +184,3 @@ theorem whiskerRight_eq {A₁ A₂ : SheafOfModules.{u} (structureSheafRing X)} 
 end Braided
 
 end DCAG.SheafOfModules.OnSpace
-
-end

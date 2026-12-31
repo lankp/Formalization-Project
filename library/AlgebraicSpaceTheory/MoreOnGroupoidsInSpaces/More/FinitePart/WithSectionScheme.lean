@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/WithSectionScheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -85,7 +86,7 @@ theorem isSeparated_ι_comp_baseMap_finitePartWithSection
     IsSeparated B S hS ((finitePartWithSection B S hS f σ hσ).toSubfunctor.ι ≫
       (finiteOpenSubspacePresheaf B S hS f).baseMap) :=
   isSeparated_comp B S hS _ _
-    (isSeparated_of_mono (finitePartWithSection B S hS f σ hσ).toSubfunctor.ι inferInstance)
+    (isSeparated_of_mono B S hS (finitePartWithSection B S hS f σ hσ).toSubfunctor.ι inferInstance)
     (isSeparated_baseMap_finiteOpenSubspacePresheaf B S hS f hsep hflat hfp)
 
 /-- For `f` separated, flat and locally of finite presentation and `Y` a scheme, `(X/Y, σ)_fin`

@@ -2,46 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveChart/CoefficientAlgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import SchemeTheory.CohomologyOfSchemes.ChartSectionsLinear
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveChart.Basic
 
 /-!
-# The chart identification is one of `R`-algebras
+# The charts of projective space over the base ring
 
-`DCAG.ProjectiveChart.chartRingEquiv` and `DCAG.ProjectiveChart.sectionsChartEquiv` identify
-the `j`-th standard chart of `ℙⁿ_R` with the polynomial ring `R[Y₁, …, Yₙ]`, but only as rings.
-Every statement about `ℙⁿ_R` *over* `R` — smoothness of a subscheme over `R`, the residue field
-of a point as an extension of `R` — reads the chart through the structure morphism
-`DCAG.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff`, so the identification is of no use
-there until it is known to carry the constants of `R[Y₁, …, Yₙ]` to the functions pulled back
-from `Spec R`.  That is what this file proves.
+The isomorphisms `R[Y₁, …, Yₙ] ≅ R[T₀, …, Tₙ]_{(Tⱼ)}` and `R[Y₁, …, Yₙ] ≅ Γ(D₊(Tⱼ), 𝒪)` are
+compatible with the maps from `R`.
 
 ## Main results
 
-* `DCAG.ProjectiveChart.chartRingEquiv_C`: the chart identification carries `C r` to the image
-  of `r` under the structure map of the chart ring as an `R`-algebra.
-* `DCAG.ProjectiveChart.sectionsChartEquiv_C`: **the chart identification is `R`-linear** — it
-  carries `C r` to the pullback of `r` along the structure morphism `ℙⁿ_R ⟶ Spec R`, restricted
-  to the chart.
-
-## Implementation notes
-
-The `R`-algebra structure on the chart ring is `HomogeneousLocalization.instAlgebra`, whose
-structure map is the composite `R → 𝒜₀ → HomogeneousLocalization`; `chartRingEquiv_C` is
-therefore the statement that `DCAG.ProjectiveChart.degreeZeroEquiv` is `R`-linear, which it is
-because `algebraMap R (MvPolynomial (Fin (n + 1)) R)` is `MvPolynomial.C`.
-
-On sections the comparison is with the pullback of a coefficient, which
-`DCAG.ProjectiveSpace.Cohomology.res_coeffToGlobalSections` already computes on an arbitrary
-standard open: both sides have the constant value `C r / 1` in every fibre.  What is added here
-is that the left-hand side of that computation is the restriction of the pullback along
-`DCAG.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff`, i.e. an
-`AlgebraicGeometry.Scheme.Hom.appLE`, and that the right-hand side is the image of `C r` under
-`sectionsChartEquiv`.
+* `DCAG.ProjectiveChart.chartRingEquiv_C`
+* `DCAG.ProjectiveChart.sectionsChartEquiv_C`
 
 ## References
 
@@ -60,17 +36,13 @@ variable (R : Type u) [CommRing R]
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- The degree-zero identification is `R`-linear: the constant polynomial `C r`, viewed as a
-degree-zero homogeneous polynomial, is the image of `r` under the structure map. -/
+/-- The inverse of `degreeZeroEquiv` is the map from `R` to the degree-zero part of `R[T₀, …, Tₙ]`.
+-/
 theorem degreeZeroEquiv_symm_eq_algebraMap {n : ℕ} (r : R) :
-    (degreeZeroEquiv R n).symm r = algebraMap R (Deg0 R n) r := by
-  apply Subtype.ext
-  rw [SetLike.GradeZero.coe_algebraMap, MvPolynomial.algebraMap_eq]
-  rfl
+    (degreeZeroEquiv R n).symm r = algebraMap R (Deg0 R n) r :=
+  Subtype.ext (SetLike.GradeZero.coe_algebraMap ..).symm
 
-/-- **The chart identification carries constants to constants.**  The `j`-th chart ring of
-`ℙⁿ_R` is an `R`-algebra through `HomogeneousLocalization.instAlgebra`, and
-`DCAG.ProjectiveChart.chartRingEquiv` is a map of `R`-algebras. -/
+/-- The isomorphism `R[Y₁, …, Yₙ] ≅ R[T₀, …, Tₙ]_{(Tⱼ)}` is compatible with the maps from `R`. -/
 theorem chartRingEquiv_C {n : ℕ} (j : Fin (n + 1)) (r : R) :
     chartRingEquiv R j (MvPolynomial.C r) = algebraMap R (ChartRing R n j) r := by
   rw [chartRingEquiv, RingEquiv.trans_apply, MvPolynomial.mapEquiv_apply, MvPolynomial.map_C]
@@ -78,12 +50,8 @@ theorem chartRingEquiv_C {n : ℕ} (j : Fin (n + 1)) (r : R) :
   change (chartHom R j) (MvPolynomial.C (algebraMap R (Deg0 R n) r)) = _
   exact MvPolynomial.aeval_C _ _
 
-/-- **The chart identification is `R`-linear on sections.**  The section of `𝒪_{ℙⁿ_R}` over
-`D₊(Tⱼ)` corresponding to the constant polynomial `C r` is the pullback of `r` along the
-structure morphism `ℙⁿ_R ⟶ Spec R`.
-
-This is what makes `DCAG.ProjectiveChart.sectionsChartEquiv` usable in a statement relative to
-the base: it upgrades a ring isomorphism to an isomorphism of `R`-algebras. -/
+/-- The isomorphism `R[Y₁, …, Yₙ] ≅ Γ(D₊(Tⱼ), 𝒪)` sends a constant `r` to the pullback of `r` along
+`ℙⁿ_R ⟶ Spec R`. -/
 theorem sectionsChartEquiv_C {n : ℕ} (j : Fin (n + 1)) (r : R) :
     sectionsChartEquiv R j (MvPolynomial.C r) =
       ((DCAG.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff R n).appLE ⊤
@@ -95,5 +63,3 @@ theorem sectionsChartEquiv_C {n : ℕ} (j : Fin (n + 1)) (r : R) :
     (f := MvPolynomial.X j) r).symm
 
 end DCAG.ProjectiveChart
-
-end

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/MittagLeffler/Descent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -131,7 +131,7 @@ private instance directedSystem_trans :
 
 /-- Each member of the presenting system is a finitely presented `R`-module: the free module on
 its finite set of generators, modulo the span of finitely many relations. -/
-public instance finitePresentation_sys (i : Idx R M) :
+instance finitePresentation_sys (i : Idx R M) :
     Module.FinitePresentation R (sys R M i) := by
   have := finitePresentation_freePart R M i.1
   refine Module.finitePresentation_of_surjective (rels R M i).mkQ
@@ -237,9 +237,8 @@ private theorem toMBC_transBC (i j : Idx R M) (h : i ≤ j) (x : sysBC R M S i) 
   | tmul s y => simp [toMBC, transBC, LinearMap.baseChange_tmul, toM_trans]
   | add x y hx hy => simp [map_add, hx, hy]
 
-/-- The key step for the base changed colimit: an element of `S ⊗[R] M i` killed by the map to
-`S ⊗[R] M` already dies at a later index. Flatness of `S` writes it as the image of an element of
-`S ⊗[R] Ker(M i → M)`, and each pure tensor there dies by `exists_trans_eq_zero`. -/
+/-- For a flat algebra `S`, an element of `S ⊗ M i` that vanishes in `S ⊗ M` vanishes in some
+`S ⊗ M j`. -/
 private theorem exists_transBC_eq_zero [Module.Flat R S] (i : Idx R M) (x : sysBC R M S i)
     (hx : toMBC R M S i x = 0) :
     ∃ (j : Idx R M) (h : i ≤ j), transBC R M S i j h x = 0 := by
@@ -315,15 +314,11 @@ private noncomputable def isColimitCocBC [Module.Flat R S] : IsColimit (cocBC R 
 
 end System
 
-/-- **Stacks 05A5.** Let `R → S` be a faithfully flat ring map and let `M` be an `R`-module. If the
-`S`-module `S ⊗_R M` is Mittag-Leffler, then `M` is Mittag-Leffler. The Mittag-Leffler condition is
-spelled out in the intrinsic form 059E (1): every map `f` from a finitely presented module into the
-module in question dominates and is dominated by a map `g` into a finitely presented module,
-domination meaning equality of the kernels of the maps `· ⊗ id_T`. -/
-@[stacks 05A5 "Mittag-Leffler is spelled out inline as condition (1) of 059E, as in 05A3, 05CN and
-  05CQ. The base change is written `S ⊗[R] M`, Mathlib's order, the source writing `M ⊗_R S`.",
+/-- **Stacks 05A5.** Let `R → S` be faithfully flat. If the `S`-module `S ⊗ M` is Mittag-Leffler, so
+is the `R`-module `M`. -/
+@[stacks 05A5,
   sga "3 VIB 11.8.2"]
-public theorem _root_.Module.mittagLeffler_of_mittagLeffler_tensorProduct {R : Type u} [CommRing R]
+theorem _root_.Module.mittagLeffler_of_mittagLeffler_tensorProduct {R : Type u} [CommRing R]
     [Small.{v} R] {S : Type v} [CommRing S] [Algebra R S] [Module.FaithfullyFlat R S]
     {M : Type v} [AddCommGroup M] [Module R M]
     (hM : ∀ (P : Type v) [AddCommGroup P] [Module S P] [Module.FinitePresentation S P]
@@ -338,7 +333,6 @@ public theorem _root_.Module.mittagLeffler_of_mittagLeffler_tensorProduct {R : T
     fun i ↦ inferInstanceAs (Module.FinitePresentation R (sys R M i))
   have hfpS : ∀ i : Idx R M, Module.FinitePresentation S ((diagBC R M S).obj i : Type v) :=
     fun i ↦ inferInstanceAs (Module.FinitePresentation S (S ⊗[R] sys R M i))
-  -- Condition (1) of 059E for the base change, transcribed from `hM`.
   have honeBC : ∀ (P : ModuleCat.{v} S) [Module.FinitePresentation S P]
       (f : P ⟶ (cocBC R M S).pt),
       ∃ (Q : ModuleCat.{v} S) (_ : Module.FinitePresentation S Q) (g : P ⟶ Q),
@@ -347,10 +341,8 @@ public theorem _root_.Module.mittagLeffler_of_mittagLeffler_tensorProduct {R : T
     intro P _ f
     obtain ⟨Q, _, _, _, g, hg⟩ := hM P f.hom
     exact ⟨ModuleCat.of S Q, ‹_›, ModuleCat.ofHom g, fun T ↦ hg T⟩
-  -- Condition (2) of 059E over `S`, for the base changed system.
   have htwoBC := (((diagBC R M S).tfae_isMittagLefflerSystem
     (isColimitCocBC R M S)).out 1 2).mp honeBC
-  -- Condition (2) of 059E over `R`, by faithfully flat descent.
   have htwo : ∀ i : Idx R M, ∃ (j : Idx R M) (u : i ⟶ j), ∀ T : ModuleCat.{v} R,
       LinearMap.ker (((coc R M).ι.app i).hom.rTensor T)
         ≤ LinearMap.ker (((diag R M).map u).hom.rTensor T) := by
@@ -359,7 +351,6 @@ public theorem _root_.Module.mittagLeffler_of_mittagLeffler_tensorProduct {R : T
     refine ⟨j, u, fun T ↦ ?_⟩
     exact forall_ker_rTensor_le_of_baseChange R S (toM R M i) (trans R M i j u.le)
       (fun T' _ _ ↦ hu (ModuleCat.of S T')) T
-  -- Condition (1) of 059E over `R`.
   have hone := (((diag R M).tfae_isMittagLefflerSystem (isColimitCoc R M)).out 2 1).mp htwo
   intro P _ _ _ f
   obtain ⟨Q, _, g, hg⟩ := hone (ModuleCat.of R P) (ModuleCat.ofHom f)
@@ -368,5 +359,3 @@ public theorem _root_.Module.mittagLeffler_of_mittagLeffler_tensorProduct {R : T
 end DCAG.MittagLeffler.FlatDescent
 
 open scoped TensorProduct
-
-end

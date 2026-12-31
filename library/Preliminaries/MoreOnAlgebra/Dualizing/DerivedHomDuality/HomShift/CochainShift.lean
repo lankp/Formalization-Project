@@ -2,36 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DerivedHomDuality/HomShift/CochainShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Mathlib.CategoryTheory.Monoidal.Subcategory
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.Localization.IndexCategory
+public import Preliminaries.DerivedCategories.Localization.Resolutions
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
 public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
+public import Preliminaries.MoreOnAlgebra.KFlat.Basic
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
 
 /-!
-# Shifting the target of a Hom complex
+# The shift of the target of a Hom complex
 
-Let `R` be a ring, let `C` be an `R`-linear preadditive category and let `M` and `K` be cochain
-complexes in `C`. Shifting the target of the Hom complex is the same as shifting the Hom complex
-itself: a degree-`n` cochain `M ⟶ K⟦a⟧` is a degree-`n + a` cochain `M ⟶ K` read through the
-canonical identification of the terms of a shifted complex, and the two differentials agree
-because the differential of a shifted complex carries the sign `(-1)^a`, which is exactly the
-sign that Mathlib's `CochainComplex.HomComplex.Cochain.rightShift` introduces.
-
-Unlike the general shift identification of [stacks 0FNN], which shifts source and target
-independently and therefore carries the degree-dependent Koszul sign `(-1)^(n b)`, this is the
-special case `b = 0`, where no such sign appears and the source complex is untouched. That is
-what makes the identification natural in the source complex: precomposition with a chain map
-acts only on the source index, so it commutes with the reindexing of the target on the nose.
+Let `M` and `K` be cochain complexes in a linear category.  The complex `Hom(M, K)⟦a⟧` is isomorphic
+to `Hom(M, K⟦a⟧)`, naturally in `M`.  A cochain of degree `n` with values in `K⟦a⟧` is one of degree
+`n + a` with values in `K`; both differentials carry the sign `(-1)ᵃ`.
 
 ## Main definitions
 
-* `DCAG.DerivedHom.HomShift.homComplexTargetShiftIso` — the identification
-  `Hom^•(M, K)⟦a⟧ ≅ Hom^•(M, K⟦a⟧)`.
-* `DCAG.DerivedHom.HomShift.homComplexInto` — the Hom complex into a fixed target as a
-  contravariant functor of the source complex.
-* `DCAG.DerivedHom.HomShift.homComplexIntoShiftIso` — the identification above as an
-  isomorphism of functors of the source complex.
+* `DCAG.DerivedHom.HomShift.homComplexTargetShiftIso`: the isomorphism.
+* `DCAG.DerivedHom.HomShift.homComplexInto`: the Hom complex into a fixed complex, as a functor.
+* `DCAG.DerivedHom.HomShift.homComplexIntoShiftIso`: the isomorphism of functors.
 
 ## References
 
@@ -42,7 +40,6 @@ acts only on the source index, so it commutes with the reindexing of the target 
 @[expose] public noncomputable section
 
 open CategoryTheory CochainComplex CochainComplex.HomComplex
-open CochainComplex.KFlatHomotopyTensor (C)
 
 namespace DCAG.DerivedHom.HomShift
 
@@ -52,10 +49,8 @@ section Cochain
 
 variable (R : Type*) [Ring R] {C : Type*} [Category* C] [Preadditive C] [Linear R C]
 
-/-- **Shifting the target of a Hom complex shifts the Hom complex.** The degree-`n` component is
-`CochainComplex.HomComplex.Cochain.rightShift`, which reindexes the target of a cochain of
-degree `n + a` by `a`; the differentials match because shifting a complex multiplies its
-differential by `(-1)^a`, and `Cochain.δ_rightShift` produces exactly that sign. -/
+/-- The isomorphism of `Hom(M, K)⟦a⟧` with `Hom(M, K⟦a⟧)`, which in degree `n` is
+`CochainComplex.HomComplex.Cochain.rightShift`. -/
 def homComplexTargetShiftIso (M K : CochainComplex C ℤ) (a : ℤ) :
     (HomComplexR R M K)⟦a⟧ ≅ HomComplexR R M (K⟦a⟧) :=
   HomologicalComplex.Hom.isoOfComponents
@@ -75,15 +70,15 @@ section Functorial
 
 variable (R : Type u) [CommRing R]
 
-/-- The Hom complex into a fixed target, as a contravariant functor of the source complex.
-This is `DCAG.DerivedHom.Model.homComplexFunctor` with its covariant variable fixed. -/
-abbrev homComplexInto (I : C R) : (C R)ᵒᵖ ⥤ C R :=
+/-- The Hom complex into `I`, as a contravariant functor. It is an abbreviation, since it is
+`DCAG.DerivedHom.Model.homComplexFunctor` with the second variable fixed. -/
+abbrev homComplexInto (I : Model.Complex R) : (Model.Complex R)ᵒᵖ ⥤ Model.Complex R :=
   (Functor.curry.obj (Model.homComplexFunctor R)).flip.obj I
 
-/-- **Precomposition commutes with shifting the target.** A chain map acts on a cochain by
-composition on the source side, which the target reindexing does not touch. -/
-theorem homComplexTargetShiftIso_naturality {M M' : C R} (f : M' ⟶ M)
-    (K : C R) (a : ℤ) :
+/-- The isomorphism `homComplexTargetShiftIso` commutes with the composition with a map of complexes
+`M' ⟶ M`. -/
+theorem homComplexTargetShiftIso_naturality {M M' : Model.Complex R} (f : M' ⟶ M)
+    (K : Model.Complex R) (a : ℤ) :
     (DCAG.HomComplex.TensorHomMap.precomp R M' M K f)⟦a⟧' ≫ (homComplexTargetShiftIso R M' K
       a).hom =
       (homComplexTargetShiftIso R M K a).hom ≫ DCAG.HomComplex.TensorHomMap.precomp R M' M (K⟦a⟧)
@@ -97,10 +92,9 @@ theorem homComplexTargetShiftIso_naturality {M M' : C R} (f : M' ⟶ M)
     Cochain.zero_cochain_comp_v, Cochain.zero_cochain_comp_v,
     Cochain.rightShift_v z a n rfl p q hpq (p + (n + a)) rfl, Category.assoc]
 
-/-- **Shifting the target of a Hom complex, as an isomorphism of functors of the source
-complex.** -/
-def homComplexIntoShiftIso (K : C R) (a : ℤ) :
-    homComplexInto R K ⋙ CategoryTheory.shiftFunctor (C R) a ≅
+/-- The isomorphism of `Hom(M, K)⟦a⟧` with `Hom(M, K⟦a⟧)`, as an isomorphism of functors of `M`. -/
+def homComplexIntoShiftIso (K : Model.Complex R) (a : ℤ) :
+    homComplexInto R K ⋙ CategoryTheory.shiftFunctor (Model.Complex R) a ≅
       homComplexInto R (K⟦a⟧) :=
   NatIso.ofComponents (fun M ↦ homComplexTargetShiftIso R M.unop K a) (by
     intro M M' f
@@ -111,5 +105,3 @@ def homComplexIntoShiftIso (K : C R) (a : ℤ) :
 end Functorial
 
 end DCAG.DerivedHom.HomShift
-
-end

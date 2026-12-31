@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/InjectiveDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules and docstrings.
 -/
 module
 
@@ -13,20 +14,11 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Injective amplitude and injective dimension in a derived category
 
-An object of the derived category of an abelian category has *injective amplitude in `[a, b]`*
-when it is represented by a complex of injective objects supported in degrees `a` through `b`,
-and *finite injective dimension* when some finite interval works.
-
 ## Main definitions
 
-* `DCAG.InjectiveDimension.HasInjectiveAmplitude`: injective amplitude in `[a, b]`.
-* `DCAG.InjectiveDimension.HasFiniteInjectiveDimension`: finite injective dimension.
-
-## Implementation notes
-
-The definitions are stated for an arbitrary abelian category, so they apply in particular to the
-derived category of modules over a ring. The strict bounds `IsStrictlyGE`/`IsStrictlyLE` express
-that the representing complex vanishes outside the specified interval.
+* `DCAG.InjectiveDimension.HasInjectiveAmplitude`: an object of the derived category is represented
+  by a complex of injective objects in the degrees `[a, b]`.
+* `DCAG.InjectiveDimension.HasFiniteInjectiveDimension`: some interval `[a, b]` works.
 
 ## References
 
@@ -43,18 +35,17 @@ universe w v u
 
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
 
-/-- An object of a derived category has *injective amplitude in `[a, b]`* if it is isomorphic
-to the image of a cochain complex which vanishes below `a` and above `b` and whose terms are
-injective. -/
+/-- An object of the derived category has *injective amplitude in `[a, b]`* if it is isomorphic to
+the image of a complex of injective objects that is zero outside the degrees `[a, b]`. -/
 @[stacks 0A5S "injective amplitude", sga "6 I 5.7" "(i) definition"]
-public def HasInjectiveAmplitude (K : DerivedCategory C) (a b : ℤ) : Prop :=
+def HasInjectiveAmplitude (K : DerivedCategory C) (a b : ℤ) : Prop :=
   ∃ (I : CochainComplex C ℤ) (_ : I.IsStrictlyGE a) (_ : I.IsStrictlyLE b),
     (∀ i : ℤ, Injective (I.X i)) ∧ Nonempty (K ≅ DerivedCategory.Q.obj I)
 
-/-- An object of a derived category has *finite injective dimension* if it has injective
-amplitude in some finite integer interval. -/
+/-- An object of the derived category has *finite injective dimension* if it has injective amplitude
+in some interval `[a, b]`. -/
 @[stacks 0A5S "finite injective dimension"]
-public def HasFiniteInjectiveDimension (K : DerivedCategory C) : Prop :=
+def HasFiniteInjectiveDimension (K : DerivedCategory C) : Prop :=
   ∃ a b : ℤ, HasInjectiveAmplitude K a b
 
 end DCAG.InjectiveDimension

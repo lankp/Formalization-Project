@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Support/AffineOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
@@ -16,27 +17,12 @@ public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
 public import SchemeTheory.Divisors.Meromorphic.AffineSections
 
 /-!
-# Support of a quasi-coherent module on an affine open
-
-For a quasi-coherent module sheaf on a scheme, a point of an affine open lies in the support of
-the sheaf exactly when the corresponding prime lies in the support of the module of sections
-over that open.
-
-Both sides are read off a single stalk: the stalk of the sheaf at the point is the localization
-of the module of sections at the prime, so one is nontrivial exactly when the other is.
+# The support of a quasi-coherent module over an affine open
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.mem_support_sections_iff_mem_supp`: support on an affine
-  open is detected by its module of sections.
-
-## Implementation notes
-
-The affine open is represented by `X.affineOpens`; its ring of functions is `Γ(X, U.1)` and the
-corresponding prime is `U.2.primeIdealOf ⟨x, hx⟩`. The support of the sheaf is
-`SheafOfModules.supp`, read off the stalks of the underlying sheaf of abelian groups; that is
-the same set as the support of the sheaf viewed as a module sheaf on the underlying ringed
-space, and it is available for a scheme in an arbitrary universe.
+* `AlgebraicGeometry.Scheme.Modules.mem_support_sections_iff_mem_supp`: a point `x` of an affine
+  open `U` lies in `Supp ℱ` if and only if its prime lies in `Supp Γ(U, ℱ)`.
 
 ## References
 
@@ -52,10 +38,10 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- On an affine open, support of the sections module agrees with support of the
-quasi-coherent sheaf. -/
+/-- Let `ℱ` be quasi-coherent and `U` an affine open. A point `x` of `U` lies in `Supp ℱ` if and
+only if its prime lies in the support of the `Γ(X, U)`-module `Γ(U, ℱ)` ([Stacks, Tag 056I]). -/
 @[stacks 056I]
-public lemma mem_support_sections_iff_mem_supp {X : Scheme.{u}} (F : X.Modules)
+lemma mem_support_sections_iff_mem_supp {X : Scheme.{u}} (F : X.Modules)
     [F.IsQuasicoherent] (U : X.affineOpens) (x : X) (hx : x ∈ U.1) :
     U.2.primeIdealOf ⟨x, hx⟩ ∈ Module.support Γ(X, U.1) Γ(F, U.1) ↔
       x ∈ SheafOfModules.supp F := by
@@ -79,14 +65,8 @@ public lemma mem_support_sections_iff_mem_supp {X : Scheme.{u}} (F : X.Modules)
     ((Scheme.Modules.toPresheaf (Spec A) ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} y).mapIso
       (asIso G.fromTildeΓ))
   have hxy : f y = x := U.2.fromSpec_primeIdealOf ⟨x, hx⟩
-  have hstalk :
-      (TopCat.Presheaf.stalkFunctor Ab.{u} (f y)).obj
-          ((Scheme.Modules.toPresheaf X).obj F) =
-        (TopCat.Presheaf.stalkFunctor Ab.{u} x).obj
-          ((Scheme.Modules.toPresheaf X).obj F) :=
-    congrArg (fun z : X =>
-      (TopCat.Presheaf.stalkFunctor Ab.{u} z).obj ((Scheme.Modules.toPresheaf X).obj F)) hxy
-  let castIso := eqToIso hstalk
+  let castIso := eqToIso (congrArg (fun z : X ↦
+    (TopCat.Presheaf.stalkFunctor Ab.{u} z).obj ((Scheme.Modules.toPresheaf X).obj F)) hxy)
   let restrictionIso := (Scheme.Modules.restrictStalkNatIso f y).app F
   let stalkEquiv := quasiIso.addCommGroupIsoToAddEquiv.trans
     (restrictionIso.addCommGroupIsoToAddEquiv.trans castIso.addCommGroupIsoToAddEquiv)

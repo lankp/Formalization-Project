@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Germ/TranscendenceDegreeFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,29 +12,12 @@ public import SchemeTheory.Descent.Germ.TranscendenceDegree
 public import SchemeTheory.Varieties.Defs.Dimension.NoetherianFibre
 
 /-!
-# Finiteness of the residue-field transcendence degree of a germ
-
-For a morphism of schemes which is locally of finite type, the residue-field transcendence
-degree at every point of the source is finite: the germ morphism induced at that point has
-the residue-field transcendence degree of Tag 04NK equal to a natural number.
+# Finite transcendence degree of the residue fields
 
 ## Main results
 
 * `AlgebraicGeometry.MorphismOfGerms.exists_natCast_hasResidueFieldTranscendenceDegree`: the
-  germ morphism induced by a locally-finite-type scheme morphism at a point of its source
-  has a finite residue-field transcendence degree.
-
-## Implementation notes
-
-The witness representative is the canonical one on the whole source scheme used by
-`AlgebraicGeometry.MorphismOfGerms.ofSchemeHom`; its distinguished-point equality is
-`rfl`, so the residue-field congruence appearing in the definition of Tag 04NK's property
-is the identity and the induced algebra structure is literally the one coming from
-`AlgebraicGeometry.Scheme.Hom.residueFieldMap`.
-
-Finiteness comes from `AlgebraicGeometry.residueField_essFiniteType_of_locallyOfFiniteType`:
-the residue-field extension is essentially of finite type, hence has finite transcendence
-degree by Mathlib's `FinTrdeg` instance for essentially-finite-type extensions.
+  transcendence degree is finite for a morphism that is locally of finite type.
 
 ## References
 
@@ -49,9 +32,8 @@ universe u
 
 namespace AlgebraicGeometry.MorphismOfGerms
 
-/-- A morphism of schemes which is locally of finite type has a finite residue-field
-transcendence degree at every point of its source: the induced germ morphism satisfies the
-condition of Tag 04NK for some natural number. -/
+/-- If `g` is locally of finite type, then its morphism of germs at every point has a finite
+transcendence degree of the residue fields. -/
 theorem exists_natCast_hasResidueFieldTranscendenceDegree {U V : Scheme.{u}} (g : U ⟶ V)
     [LocallyOfFiniteType g] (u : U) :
     ∃ n : ℕ, HasResidueFieldTranscendenceDegree (n : ℕ∞) (ofSchemeHom g u) := by
@@ -72,5 +54,3 @@ theorem exists_natCast_hasResidueFieldTranscendenceDegree {U V : Scheme.{u}} (g 
   exact ⟨n, gr, rfl, (congrArg Cardinal.toENat hn).trans (Cardinal.toENat_nat n)⟩
 
 end AlgebraicGeometry.MorphismOfGerms
-
-end

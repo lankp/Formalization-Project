@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/EssentialFiniteness/ColimitFinitePresentation/LocalRingColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,447 +14,304 @@ public import Mathlib.RingTheory.TotallySplit
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Local maps essentially of finite presentation as colimits: definitions and Tag 00QT
+# Local rings as directed colimits
 
-This file holds the definitions `Algebra.EssFinitePresentation`,
-`RingHom.EssFinitePresentation` and `IsLocalizationAtPrimeOfBaseChange`, and the presentation of a
-local ring as a filtered colimit of local rings essentially of finite type over `ℤ`
-(`exists_directed_colimit_essFiniteType_int`). It was split from
-`StacksFrontier.RingTheory.EssentialFiniteness.ColimitFinitePresentation`; the remaining
-parts are `QuotientColimit`, `LocalizationColimit` and `BaseChangeLocalization`.
-
-Stacks Project Tag 00QV (Lemma 10.127.11), Commutative Algebra, Section 10.127.
-
-Throughout, all rings are commutative with `1`, and ring homomorphisms send `1` to `1`.
-
-Let `φ : R → S` be a local homomorphism of local rings and assume that `S` is essentially of
-finite presentation over `R`. Then there exist a directed set `(Λ, ≤)` and a system of local
-homomorphisms of local rings `ψ_λ : R_λ → S_λ`, with transition maps that are again local
-homomorphisms, such that:
-
-1. the colimit of the system `R_λ → S_λ` is `R → S`;
-2. each `R_λ` is essentially of finite type over `ℤ`;
-3. each `S_λ` is essentially of finite type over `R_λ` (via `ψ_λ`);
-4. for each `λ ≤ μ` the canonical map `S_λ ⊗_{R_λ} R_μ → S_μ` presents `S_μ` as the
-   localization of `S_λ ⊗_{R_λ} R_μ` at a prime ideal.
-
-## Background
-
-* A ring `R` is *local* if it has a unique maximal ideal `m_R`, and a ring map `φ : R → S`
-  between local rings is a *local homomorphism* if `φ(m_R) ⊆ m_S`, equivalently
-  `φ⁻¹(m_S) = m_R`. In Mathlib these are `IsLocalRing` and `IsLocalHom`.
-* `R → S` is *essentially of finite type* if `S` is isomorphic, as an `R`-algebra, to a
-  localization of an `R`-algebra of finite type (`Algebra.EssFiniteType`), and *essentially of
-  finite presentation* if `S` is isomorphic to a localization of an `R`-algebra of finite
-  presentation. Mathlib has only the finite-type notion, so `Algebra.EssFinitePresentation` is
-  introduced here.
-* A *directed set* `(Λ, ≤)` is a nonempty preorder which is directed
-  (`IsDirected Λ (· ≤ ·)`); a directed system of rings is a family `(R_λ)` with transition maps
-  `R_λ → R_μ` for `λ ≤ μ` satisfying the coherence conditions of `DirectedSystem`, and its
-  colimit is `Ring.DirectLimit`.
-* For `λ ≤ μ` the *base-change map* is the canonical `R_μ`-algebra map `S_λ ⊗_{R_λ} R_μ → S_μ`
-  induced by `S_λ → S_μ` and `R_μ → S_μ`, that is, `Algebra.TensorProduct.productMap` of the
-  two structure maps.
-* For a ring `T` and a prime `q ⊂ T`, the *localization at `q`* is the localization at the
-  multiplicative set `T ∖ q`, in Mathlib `IsLocalization.AtPrime`.
+Let `β : B → S` be a homomorphism of `K`-algebras to a local ring. The localization of `B` at the
+contraction of the maximal ideal of `S` is a local ring with a local homomorphism to `S`.
 
 ## Main definitions
 
-* `IsLocalizationAtPrimeOfBaseChange`: condition (4) above for a single comparison `i ≤ j`.
+* `IsLocalRing.LocalizationComap`: this localization.
+* `IsLocalRing.LocalizationComap.toRing`, `IsLocalRing.LocalizationComap.map`: the map to `S`, and
+  the map induced by a map over `S`.
 
 ## Main results
 
-* `exists_directed_colimit_essFiniteType_int` (Lemma 10.127.9): every local ring is the filtered
-  colimit of a directed system of
-  local rings essentially of finite type over `ℤ`, with local transition maps.
-* `main_theorem_00qv` (Lemma 10.127.11): the statement above.
+* `IsLocalRing.LocalizationComap.exists_ringEquiv_directLimit`: this localization commutes with
+  directed colimits of the rings `B`.
+* `exists_directed_colimit_essFiniteType_int`: a local ring is the colimit of a directed system of
+  local rings essentially of finite type over `ℤ` and local homomorphisms.
 
-In the finite-type version (Lemma 10.127.10, Tag 00QU) the transition maps present `S_μ` only as
-a localization of a *quotient* of `S_λ ⊗_{R_λ} R_μ`; the stronger finite-presentation hypothesis
-used here yields a localization at a prime of `S_λ ⊗_{R_λ} R_μ` itself.
+## References
+
+* [Stacks Project, Tag 00QT](https://stacks.math.columbia.edu/tag/00QT)
 -/
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.style.show false
-set_option linter.style.multiGoal false
-set_option linter.style.cdot false
-
-open scoped TensorProduct
-
 universe u
 
-/-- Condition (4) for a single comparison `i ≤ j`: with the algebra structures coming
-from the local maps `ψ_i : R_i → S_i`, the transition maps `R_i → R_j`, `S_i → S_j`, and
-`ψ_j : R_j → S_j`, the canonical base-change map
-`S_i ⊗_{R_i} R_j → S_j` (the `R_i`-algebra map sending `s ⊗ r ↦ (S_i → S_j)(s) · (R_j → S_j)(r)`)
-presents `S_j` as the localization of `S_i ⊗_{R_i} R_j` at a prime ideal. -/
-def IsLocalizationAtPrimeOfBaseChange
-    {Λ : Type u} [Preorder Λ]
-    {Robj : Λ → Type u} {Sobj : Λ → Type u}
-    [∀ i, CommRing (Robj i)] [∀ i, CommRing (Sobj i)]
-    (fR : ∀ i j, i ≤ j → Robj i →+* Robj j)
-    (fS : ∀ i j, i ≤ j → Sobj i →+* Sobj j)
-    (ψ : ∀ i, Robj i →+* Sobj i)
-    (comm : ∀ i j (hij : i ≤ j), (ψ j).comp (fR i j hij) = (fS i j hij).comp (ψ i))
-    (i j : Λ) (hij : i ≤ j) : Prop :=
-  letI : Algebra (Robj i) (Sobj i) := (ψ i).toAlgebra
-  letI : Algebra (Robj i) (Robj j) := (fR i j hij).toAlgebra
-  letI : Algebra (Robj i) (Sobj j) := ((ψ j).comp (fR i j hij)).toAlgebra
-  letI : Algebra (Sobj i) (Sobj j) := (fS i j hij).toAlgebra
-  letI : Algebra (Robj j) (Sobj j) := (ψ j).toAlgebra
-  haveI : IsScalarTower (Robj i) (Sobj i) (Sobj j) :=
-    IsScalarTower.of_algebraMap_eq (fun x => by
-      show ((ψ j).comp (fR i j hij)) x = (fS i j hij) ((ψ i) x)
-      rw [comm i j hij]; rfl)
-  haveI : IsScalarTower (Robj i) (Robj j) (Sobj j) :=
-    IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-  -- the structure maps `S_i → S_j` and `R_j → S_j` as `R_i`-algebra maps
-  let g1 : Sobj i →ₐ[Robj i] Sobj j := IsScalarTower.toAlgHom _ _ _
-  let g2 : Robj j →ₐ[Robj i] Sobj j := IsScalarTower.toAlgHom _ _ _
-  -- the canonical base-change map `S_i ⊗_{R_i} R_j → S_j`
-  let can : (Sobj i) ⊗[Robj i] (Robj j) →ₐ[Robj i] Sobj j :=
-    Algebra.TensorProduct.productMap g1 g2
-  letI : Algebra ((Sobj i) ⊗[Robj i] (Robj j)) (Sobj j) := can.toRingHom.toAlgebra
-  ∃ (p : Ideal ((Sobj i) ⊗[Robj i] (Robj j))) (_ : p.IsPrime),
-    IsLocalization.AtPrime (Sobj j) p
+/-- Let `g i : G i → P` be compatible ring homomorphisms from a directed system. If they are jointly
+surjective and every element killed by some `g i` is killed at a later stage, then `P` is the
+colimit. -/
+theorem Ring.DirectLimit.exists_ringEquiv_of_surjective {Λ : Type*} [Preorder Λ] [Nonempty Λ]
+    [IsDirected Λ (· ≤ ·)] {G : Λ → Type*} [∀ i, CommRing (G i)] (f : ∀ i j, i ≤ j → G i →+* G j)
+    {P : Type*} [CommRing P] (g : ∀ i, G i →+* P) (hg : ∀ i j h x, g j (f i j h x) = g i x)
+    (hsurj : ∀ x, ∃ i y, g i y = x) (hzero : ∀ i x, g i x = 0 → ∃ j h, f i j h x = 0) :
+    ∃ e : Ring.DirectLimit G (fun i j h ↦ f i j h) ≃+* P,
+      ∀ i x, e (Ring.DirectLimit.of G (fun i j h ↦ f i j h) i x) = g i x := by
+  refine ⟨.ofBijective (Ring.DirectLimit.lift G (fun i j h ↦ f i j h) P g hg) ⟨?_, fun x ↦ ?_⟩,
+    fun i x ↦ Ring.DirectLimit.lift_of _ _ hg i x⟩
+  · refine (injective_iff_map_eq_zero _).2 fun z hz ↦ ?_
+    obtain ⟨i, x, rfl⟩ := Ring.DirectLimit.exists_of z
+    obtain ⟨j, h, hx⟩ := hzero i x (by rwa [Ring.DirectLimit.lift_of] at hz)
+    rw [← Ring.DirectLimit.of_f h, hx, map_zero]
+  · obtain ⟨i, y, rfl⟩ := hsurj x
+    exact ⟨_, Ring.DirectLimit.lift_of _ _ hg i y⟩
 
-/-!
-### Outline of the argument
+/-- A map of colimits is determined by its values on the members of the system. -/
+lemma Ring.DirectLimit.comp_eq_comp_map {Λ : Type*} [Preorder Λ] {G H : Λ → Type*}
+    [∀ i, CommRing (G i)] [∀ i, CommRing (H i)] {f : ∀ i j, i ≤ j → G i →+* G j}
+    {F : ∀ i j, i ≤ j → H i →+* H j} {P Q : Type*} [CommRing P] [CommRing Q] (φ : P →+* Q)
+    (e : Ring.DirectLimit G (fun i j h ↦ f i j h) →+* P)
+    (e' : Ring.DirectLimit H (fun i j h ↦ F i j h) →+* Q) (ψ : ∀ i, G i →+* H i)
+    (comm : ∀ i j h, (ψ j).comp (f i j h) = (F i j h).comp (ψ i))
+    (h : ∀ i x, φ (e (Ring.DirectLimit.of _ _ i x)) = e' (Ring.DirectLimit.of _ _ i (ψ i x))) :
+    φ.comp e = e'.comp (Ring.DirectLimit.map ψ comm) :=
+  Ring.DirectLimit.hom_ext (h := fun i ↦ RingHom.ext fun x ↦ by simp [h])
 
-Since `S` is essentially of finite presentation over `R`, there is an `R`-algebra
-`T = R[x₁, …, xₙ]/I` of finite presentation, with `I` generated by finitely many elements
-`f₁, …, f_m`, and a prime `q ⊂ T` with `T_q ≅ S` as `R`-algebras. Write `R = colim_λ R_λ` with
-each `R_λ` local and essentially of finite type over `ℤ` (Lemma 10.127.9,
-`exists_directed_colimit_essFiniteType_int` below).
-For `λ ≥ λ₀` the generators `f_j` descend to `f_{j,λ} ∈ R_λ[x]`; put
-`T_λ = R_λ[x]/(f_{j,λ})`, let `q_λ` be the preimage of `q`, and set `S_λ = (T_λ)_{q_λ}`.
-Restricted to `{λ ≥ λ₀}`, the system `ψ_λ : R_λ → S_λ` is a system of local homomorphisms of
-local rings satisfying (1)–(4). Condition (4) uses that base change commutes with
-`R_λ[x]/(finitely generated ideal)`, so `S_λ ⊗_{R_λ} R_μ` is a localization of
-`R_μ[x]/(f_{j,μ})` and localizing further at `q_μ` recovers `S_μ`.
+namespace IsLocalRing
 
-### The colimit presentation of a local ring
+variable {K B B' B'' S : Type*} [CommRing K] [CommRing B] [CommRing B'] [CommRing B''] [CommRing S]
+  [Algebra K B] [Algebra K B'] [Algebra K B''] [Algebra K S] [IsLocalRing S]
 
-For `exists_directed_colimit_essFiniteType_int` the index set is `Λ = Finset R`, the finite subsets
-of `R` ordered by inclusion.
-For `s : Finset R`:
+/-- The localization of `B` at the contraction of the maximal ideal along a homomorphism `β` to a
+local ring. -/
+abbrev LocalizationComap (β : B →ₐ[K] S) : Type _ :=
+  Localization.AtPrime ((maximalIdeal S).comap β)
 
-* `Asub R s = Subring.closure ↑s` is the finitely generated subring generated by `s`;
-* `Pcon R s = (Asub R s).subtype⁻¹ 𝔪_R` is the contraction of `𝔪_R`, a prime ideal;
-* `Robj R s = Localization.AtPrime (Pcon R s)` is the local ring `(A_s)_{p_s}`.
+namespace LocalizationComap
 
-The transition maps `fR R h : Robj R s → Robj R t` for `s ≤ t` come from the subring inclusion
-`Ainc R h : A_s ↪ A_t` together with the contraction-compatibility `Pcon_comap`. The statement
-is then assembled from `Pcon_comap`, `fR_directedSystem`, `fR_isLocalHom`,
-`Robj_essFiniteType`, the colimit isomorphism `colimEquiv : colim_s Robj R s ≃+* R`, and
-`colimEquiv_isLocalHom`.
--/
+/-- The map from the localization to the local ring. -/
+noncomputable def toRing (β : B →ₐ[K] S) : LocalizationComap β →ₐ[K] S :=
+  IsLocalization.liftAlgHom (M := ((maximalIdeal S).comap β).primeCompl) (f := β)
+    fun y ↦ notMem_maximalIdeal.1 y.2
 
-namespace DCAG.EssentialFiniteness.LocalRingColimit
+/-- `toRing β` extends `β`. -/
+@[simp] lemma toRing_algebraMap (β : B →ₐ[K] S) (b : B) :
+    toRing β (algebraMap _ _ b) = β b :=
+  IsLocalization.lift_eq _ b
 
-variable (R : Type u) [CommRing R] [IsLocalRing R]
+/-- `toRing β` sends `b / c` to `β b / β c`. -/
+lemma toRing_mk' (β : B →ₐ[K] S) (b : B) (c : ((maximalIdeal S).comap β).primeCompl) :
+    toRing β (IsLocalization.mk' _ b c) * β c = β b := by
+  rw [← toRing_algebraMap β c, ← map_mul, IsLocalization.mk'_spec, toRing_algebraMap]
 
-/-- The finitely-generated subring of `R` generated by a finite set `s`. -/
-def Asub (s : Finset R) : Subring R := Subring.closure (s : Set R)
+/-- If `β` is injective, then so is `toRing β`. -/
+lemma toRing_injective {β : B →ₐ[K] S} (hβ : Function.Injective β) :
+    Function.Injective (toRing β) := by
+  refine (injective_iff_map_eq_zero _).2 fun x hx ↦ ?_
+  obtain ⟨b, c, rfl⟩ := IsLocalization.exists_mk'_eq ((maximalIdeal S).comap β).primeCompl x
+  have hb : b = 0 := hβ (by rw [← toRing_mk' β b c, hx, zero_mul, map_zero])
+  rw [hb, IsLocalization.mk'_zero]
 
-/-- The contraction of `𝔪_R` to `Asub R s`, a prime ideal. -/
-def Pcon (s : Finset R) : Ideal (Asub R s) :=
-  Ideal.comap (Asub R s).subtype (IsLocalRing.maximalIdeal R)
+instance isLocalHom_toRing (β : B →ₐ[K] S) : IsLocalHom (toRing β).toRingHom := by
+  refine ⟨fun x hx ↦ ?_⟩
+  obtain ⟨b, c, rfl⟩ := IsLocalization.exists_mk'_eq ((maximalIdeal S).comap β).primeCompl x
+  rw [IsLocalization.AtPrime.isUnit_mk'_iff _ ((maximalIdeal S).comap β)]
+  refine notMem_maximalIdeal.2 ?_
+  rw [← toRing_mk' β b c]
+  exact hx.mul (notMem_maximalIdeal.1 c.2)
 
-/-- `Pcon R s` is a prime ideal, being the contraction of a prime ideal. -/
-instance Pcon_isPrime (s : Finset R) : (Pcon R s).IsPrime :=
-  Ideal.comap_isPrime _ _
+/-- The map of localizations induced by a homomorphism `f : B → B'` over the local ring. -/
+noncomputable def map {β : B →ₐ[K] S} {β' : B' →ₐ[K] S} (f : B →ₐ[K] B') (h : β'.comp f = β) :
+    LocalizationComap β →ₐ[K] LocalizationComap β' :=
+  Localization.localAlgHom _ _ f (by subst h; rfl)
 
-/-- The local ring `R_s = (A_s)_{p_s}`. -/
-def Robj (s : Finset R) : Type u := Localization.AtPrime (Pcon R s)
+section map
 
-/-- The commutative ring structure on `Robj R s`, that of the localization `(A_s)_{p_s}`. -/
-noncomputable instance (s : Finset R) : CommRing (Robj R s) :=
-  inferInstanceAs (CommRing (Localization.AtPrime (Pcon R s)))
+variable {β : B →ₐ[K] S} {β' : B' →ₐ[K] S} {β'' : B'' →ₐ[K] S}
 
-/-- `Robj R s` is a local ring, being a localization at a prime ideal. -/
-instance (s : Finset R) : IsLocalRing (Robj R s) :=
-  inferInstanceAs (IsLocalRing (Localization.AtPrime (Pcon R s)))
+/-- `map f h` extends `f`. -/
+@[simp] lemma map_algebraMap (f : B →ₐ[K] B') (h : β'.comp f = β) (b : B) :
+    map f h (algebraMap _ _ b) = algebraMap _ _ (f b) :=
+  Localization.localRingHom_to_map _ _ f.toRingHom (by subst h; rfl) b
 
-/-- For `s ⊆ t`, the inclusion of subrings `A_s ↪ A_t`. -/
-def Ainc {s t : Finset R} (h : s ≤ t) : Asub R s →+* Asub R t :=
-  Subring.inclusion (Subring.closure_mono (by exact_mod_cast Finset.coe_subset.mpr h))
+/-- Two homomorphisms from the localization agree if they agree on `B`. -/
+lemma algHom_ext {A : Type*} [CommRing A] [Algebra K A] {g g' : LocalizationComap β →ₐ[K] A}
+    (h : ∀ b : B, g (algebraMap _ _ b) = g' (algebraMap _ _ b)) : g = g' :=
+  IsLocalization.algHom_ext ((maximalIdeal S).comap β).primeCompl (AlgHom.ext h)
 
-/-- Contraction compatibility: `p_s = (A_s ↪ A_t)⁻¹ p_t`, since both ideals equal
-`A_s ∩ 𝔪_R`. -/
-lemma Pcon_comap {s t : Finset R} (h : s ≤ t) :
-    Pcon R s = Ideal.comap (Ainc R h) (Pcon R t) := by
-  ext a
-  simp only [Pcon, Ideal.mem_comap, Subring.coe_subtype]
-  rw [show ((Ainc R h a : Asub R t) : R) = (a : R) from Subring.coe_inclusion _ a]
+/-- `map f h` commutes with the maps to `S`. -/
+@[simp] lemma toRing_map (f : B →ₐ[K] B') (h : β'.comp f = β) (x : LocalizationComap β) :
+    toRing β' (map f h x) = toRing β x :=
+  DFunLike.congr_fun (f := (toRing β').comp (map f h)) (algHom_ext fun b ↦ by simp [← h]) x
 
-/-- The transition map `R_s → R_t` for `s ≤ t` (localization of the subring inclusion). -/
-noncomputable def fR {s t : Finset R} (h : s ≤ t) : Robj R s →+* Robj R t :=
-  Localization.localRingHom (Pcon R s) (Pcon R t) (Ainc R h) (Pcon_comap R h)
+instance isLocalHom_map (f : B →ₐ[K] B') (h : β'.comp f = β) : IsLocalHom (map f h).toRingHom :=
+  have : (toRing β').toRingHom.comp (map f h).toRingHom = (toRing β).toRingHom :=
+    RingHom.ext (toRing_map f h)
+  have : IsLocalHom ((toRing β').toRingHom.comp (map f h).toRingHom) := this ▸ inferInstance
+  isLocalHom_of_comp _ (toRing β').toRingHom
 
-private noncomputable instance (s : Finset R) : Algebra (Asub R s) (Robj R s) :=
-  inferInstanceAs (Algebra (Asub R s) (Localization.AtPrime (Pcon R s)))
+/-- `map` of the identity is the identity. -/
+lemma map_id_apply (h : β.comp (.id K B) = β) (x : LocalizationComap β) : map (.id K B) h x = x :=
+  DFunLike.congr_fun (g := .id K _) (algHom_ext fun b ↦ by simp) x
 
-private instance (s : Finset R) : IsLocalization (Pcon R s).primeCompl (Robj R s) :=
-  inferInstanceAs (IsLocalization (Pcon R s).primeCompl (Localization.AtPrime (Pcon R s)))
+/-- `map` is compatible with composition. -/
+lemma map_map_apply (f : B →ₐ[K] B') (h : β'.comp f = β) (f' : B' →ₐ[K] B'') (h' : β''.comp f' = β')
+    (f'' : B →ₐ[K] B'') (h'' : β''.comp f'' = β) (hf : f'.comp f = f'') (x : LocalizationComap β) :
+    map f' h' (map f h x) = map f'' h'' x :=
+  DFunLike.congr_fun (f := (map f' h').comp (map f h)) (algHom_ext fun b ↦ by simp [← hf]) x
 
-/-- `fR h ∘ ℓ_s = ℓ_t ∘ (A_s ↪ A_t)`: `fR` intertwines the localization maps. -/
-private theorem fR_algebraMap {s t : Finset R} (h : s ≤ t) (a : Asub R s) :
-    fR R h (algebraMap (Asub R s) (Robj R s) a)
-      = algebraMap (Asub R t) (Robj R t) (Ainc R h a) :=
-  Localization.localRingHom_to_map (Pcon R s) (Pcon R t) (Ainc R h) (Pcon_comap R h) a
+end map
 
-/-- The transition maps `fR` form a `DirectedSystem`: functoriality of
-`Localization.localRingHom` together with the fact that the subring inclusions `Ainc` compose to
-inclusions and that `Ainc _ (le_refl _)` is the identity. -/
-lemma fR_directedSystem :
-    DirectedSystem (Robj R) (fun s t h => (fR R h : Robj R s → Robj R t)) := by
-  refine ⟨fun i x => ?_, fun {i j k} hij hjk x => ?_⟩
-  · -- `map_self`: `fR (le_refl i) = id`, proven by agreement on the localization map.
-    have hmap : fR R (le_refl i) = RingHom.id (Robj R i) := by
-      apply IsLocalization.ringHom_ext (Pcon R i).primeCompl
-      apply RingHom.ext; intro a
-      show fR R (le_refl i) (algebraMap (Asub R i) (Robj R i) a)
-          = RingHom.id (Robj R i) (algebraMap (Asub R i) (Robj R i) a)
-      have hAinc : Ainc R (le_refl i) a = a := Subtype.ext (Subring.coe_inclusion _ a)
-      rw [fR_algebraMap, hAinc, RingHom.id_apply]
-    have := DFunLike.congr_fun hmap x
-    simpa using this
-  · -- `map_map`: `fR hjk ∘ fR hij = fR (le_trans hij hjk)`, by agreement on the localization map.
-    have hmap : (fR R hjk).comp (fR R hij) = fR R (le_trans hij hjk) := by
-      apply IsLocalization.ringHom_ext (Pcon R k).primeCompl
-      apply RingHom.ext; intro a
-      show (fR R hjk) (fR R hij (algebraMap (Asub R k) (Robj R k) a))
-          = fR R (le_trans hij hjk) (algebraMap (Asub R k) (Robj R k) a)
-      have hAinc : Ainc R hjk (Ainc R hij a) = Ainc R (le_trans hij hjk) a :=
-        Subtype.ext ((Subring.coe_inclusion _ (Ainc R hij a)).trans
-          ((Subring.coe_inclusion _ a).trans (Subring.coe_inclusion _ a).symm))
-      rw [fR_algebraMap, fR_algebraMap, fR_algebraMap, hAinc]
-    have := DFunLike.congr_fun hmap x
-    simpa using this
+section Colimit
 
-/-- Each transition map `fR R h` is a local homomorphism: it is the `localRingHom` of the
-inclusion `Ainc R h` for the contraction-compatible primes `p_s`, `p_t`, and the preimage of the
-maximal ideal of `(A_t)_{p_t}` is the maximal ideal of `(A_s)_{p_s}`. -/
-lemma fR_isLocalHom {s t : Finset R} (h : s ≤ t) : IsLocalHom (fR R h) := by
-  refine ⟨fun x hx => ?_⟩
-  obtain ⟨⟨n, d⟩, rfl⟩ := IsLocalization.mk'_surjective (Pcon R s).primeCompl x
-  rw [IsLocalization.AtPrime.isUnit_mk'_iff (Robj R s) (Pcon R s) n d]
-  have hmem_iff : ∀ a : Asub R s, a ∈ Pcon R s ↔ Ainc R h a ∈ Pcon R t := by
-    intro a
-    rw [Pcon_comap R h, Ideal.mem_comap]
-  have hd : Ainc R h (d : Asub R s) ∈ (Pcon R t).primeCompl := by
-    intro hc
-    exact d.property ((hmem_iff (d : Asub R s)).mpr hc)
-  have hval : fR R h (IsLocalization.mk' (Robj R s) n d)
-      = IsLocalization.mk' (Robj R t) (Ainc R h n) ⟨Ainc R h d, hd⟩ := by
-    rw [fR]
-    exact Localization.localRingHom_mk' (Pcon R s) (Pcon R t) (Ainc R h) (Pcon_comap R h) n d
-  rw [hval,
-    IsLocalization.AtPrime.isUnit_mk'_iff (Robj R t) (Pcon R t) (Ainc R h n) ⟨Ainc R h d, hd⟩]
-      at hx
-  intro hmem
-  exact hx ((hmem_iff n).mp hmem)
+variable {Λ : Type*} [Preorder Λ] {G : Λ → Type*} [∀ i, CommRing (G i)] [∀ i, Algebra K (G i)]
+  (f : ∀ i j, i ≤ j → G i →ₐ[K] G j) {β : ∀ i, G i →ₐ[K] S}
+  (hβ : ∀ i j h, (β j).comp (f i j h) = β i)
 
-/-- Each `Robj R s` is essentially of finite type over `ℤ`: the subring
-`Asub R s = Subring.closure ↑s` is of finite type over `ℤ` because `s` is finite, and
-`Robj R s = Localization.AtPrime (Pcon R s)` is a localization of `Asub R s`. -/
-lemma Robj_essFiniteType (s : Finset R) : Algebra.EssFiniteType ℤ (Robj R s) := by
-  -- Step 1: `Asub R s = Subring.closure ↑s` is of finite type over ℤ.
-  have hFT : Algebra.FiniteType ℤ (Asub R s) := by
-    have hFG : (Algebra.adjoin ℤ (s : Set R)).FG := ⟨s, rfl⟩
-    rw [Subalgebra.fg_iff_finiteType, Algebra.adjoin_int] at hFG
-    exact hFG
-  have : Algebra.FiniteType ℤ (Asub R s) := hFT
-  -- hence essentially of finite type over ℤ.
-  have hZA : Algebra.EssFiniteType ℤ (Asub R s) :=
-    Algebra.EssFiniteType.of_finiteType ℤ (Asub R s)
-  -- Step 2: `Robj R s = Localization.AtPrime (Pcon R s)` is a localization of `Asub R s`.
-  have hAR : Algebra.EssFiniteType (Asub R s) (Robj R s) :=
-    Algebra.EssFiniteType.of_isLocalization (Robj R s) (Pcon R s).primeCompl
-  -- Step 3: the ℤ-scalar tower (both ℤ-algebra maps are `Int.cast`).
-  have : IsScalarTower ℤ (Asub R s) (Robj R s) :=
-    IsScalarTower.of_algebraMap_eq (fun n => by simp)
-  -- Step 4: compose.
-  exact (Algebra.EssFiniteType.comp_iff ℤ (Asub R s) (Robj R s)).mpr hAR
+include hβ in
+/-- The localizations of a directed system of algebras over a local ring form a directed system. -/
+lemma directedSystem [DirectedSystem G fun i j h ↦ f i j h] :
+    DirectedSystem (fun i ↦ LocalizationComap (β i)) fun i j h ↦ map (f i j h) (hβ i j h) where
+  map_self i x := by
+    have : f i i le_rfl = .id K _ := AlgHom.ext fun x ↦ DirectedSystem.map_self (f := (f · · ·)) x
+    simp only [this, map_id_apply]
+  map_map _ _ _ _ _ x := map_map_apply _ _ _ _ _ _
+    (AlgHom.ext fun x ↦ DirectedSystem.map_map (f := (f · · ·)) _ _ x) x
 
-/-! ### The colimit isomorphism `colim_s (A_s)_{p_s} ≃+* R` -/
+/-- Suppose that every element of `ker (β i)` is killed in some `G j` by an element that is a unit
+in `S`. Then an element of the localization of `G i` that is zero in `S` is zero in the localization
+of some `G j`. -/
+private theorem exists_map_eq_zero_of_toRing_eq_zero
+    (h : ∀ i b, β i b = 0 → ∃ j h, ∃ y, IsUnit (β j y) ∧ y * f i j h b = 0) (i : Λ)
+    (x : LocalizationComap (β i)) (hx : toRing (β i) x = 0) :
+    ∃ j h, map (f i j h) (hβ i j h) x = 0 := by
+  obtain ⟨b, d, rfl⟩ := IsLocalization.exists_mk'_eq ((maximalIdeal S).comap (β i)).primeCompl x
+  obtain ⟨j, hij, y, hy, hyb⟩ := h i b (by
+    rw [← toRing_mk' (β i) b d]
+    exact mul_eq_zero_of_left hx _)
+  have hu := IsLocalization.map_units (LocalizationComap (β j))
+    (⟨y, notMem_maximalIdeal.2 hy⟩ : ((maximalIdeal S).comap (β j)).primeCompl)
+  have hd := (IsLocalization.map_units (LocalizationComap (β i)) d).map (map (f i j hij) (hβ ..))
+  refine ⟨j, hij, hd.mul_left_cancel (hu.mul_left_cancel ?_)⟩
+  have hy' := congrArg (algebraMap _ (LocalizationComap (β j))) hyb
+  rw [map_mul, map_zero] at hy'
+  rw [← map_mul, mul_comm (algebraMap _ _ _) (IsLocalization.mk' ..), IsLocalization.mk'_spec,
+    map_algebraMap, mul_zero, mul_zero]
+  exact hy'
 
-/-- The canonical `Asub R s`-algebra structure on `Robj R s` (it is `Localization.AtPrime`). -/
-noncomputable instance Robj_algebra (s : Finset R) : Algebra (Asub R s) (Robj R s) :=
-  inferInstanceAs (Algebra (Asub R s) (Localization.AtPrime (Pcon R s)))
+/-- Let `T` be the colimit of a directed system `G i`, with structure maps `c i`, and let `S` be a
+local ring which is a localization of `T`. Then `S` is the colimit of the localizations of the
+`G i`. -/
+theorem exists_ringEquiv_directLimit [Nonempty Λ] [IsDirected Λ (· ≤ ·)]
+    [DirectedSystem G fun i j h ↦ f i j h] {T : Type*} [CommRing T] [Algebra T S]
+    (M : Submonoid T) [IsLocalization M S] (c : ∀ i, G i →+* T)
+    (hc : ∀ i j h x, c j (f i j h x) = c i x) (hcβ : ∀ i x, algebraMap T S (c i x) = β i x)
+    (hsurj : ∀ t, ∃ i x, c i x = t) (hzero : ∀ i x, c i x = 0 → ∃ j h, f i j h x = 0) :
+    ∃ e : Ring.DirectLimit (fun i ↦ LocalizationComap (β i))
+        (fun i j h ↦ map (f i j h) (hβ i j h)) ≃+* S,
+      ∀ i x, e (Ring.DirectLimit.of _ _ i x) = toRing (β i) x := by
+  have hsurj₂ (t t' : T) : ∃ i x x', c i x = t ∧ c i x' = t' := by
+    obtain ⟨i, x, rfl⟩ := hsurj t
+    obtain ⟨j, y, rfl⟩ := hsurj t'
+    obtain ⟨k, hik, hjk⟩ := exists_ge_ge i j
+    exact ⟨k, f i k hik x, f j k hjk y, hc .., hc ..⟩
+  have hM {i} {x : G i} (hx : c i x ∈ M) : IsUnit (β i x) :=
+    hcβ i x ▸ IsLocalization.map_units S (⟨_, hx⟩ : M)
+  refine Ring.DirectLimit.exists_ringEquiv_of_surjective
+    (fun i j h ↦ (map (f i j h) (hβ i j h)).toRingHom)
+    (fun i ↦ (toRing (β i)).toRingHom) (fun i j h ↦ toRing_map _ _) (fun s ↦ ?_)
+    (exists_map_eq_zero_of_toRing_eq_zero f hβ fun i b hb ↦ ?_)
+  · obtain ⟨t, m, rfl⟩ := IsLocalization.exists_mk'_eq M s
+    obtain ⟨i, x, y, rfl, hy⟩ := hsurj₂ t m
+    have hyM : c i y ∈ M := hy ▸ m.2
+    refine ⟨i, IsLocalization.mk' _ x (⟨y, notMem_maximalIdeal.2 (hM hyM)⟩ :
+      ((maximalIdeal S).comap (β i)).primeCompl), ?_⟩
+    rw [IsLocalization.eq_mk'_iff_mul_eq, ← hy, hcβ, hcβ]
+    exact toRing_mk' ..
+  · obtain ⟨m, hm⟩ := (IsLocalization.map_eq_zero_iff M S _).1 ((hcβ i b).trans hb)
+    obtain ⟨j, y, hy⟩ := hsurj m
+    obtain ⟨k, hik, hjk⟩ := exists_ge_ge i j
+    obtain ⟨l, hkl, hl⟩ := hzero k (f j k hjk y * f i k hik b) (by rw [map_mul, hc, hc, hy, hm])
+    refine ⟨l, hik.trans hkl, f k l hkl (f j k hjk y), hM (by rw [hc, hc, hy]; exact m.2), ?_⟩
+    rw [← DirectedSystem.map_map (f := (f · · ·)) hik hkl b, ← map_mul, hl]
 
-/-- `Robj R s` is the localization of `Asub R s` at the prime `Pcon R s`. -/
-instance Robj_isLocalization (s : Finset R) :
-    IsLocalization (Pcon R s).primeCompl (Robj R s) :=
-  inferInstanceAs (IsLocalization (Pcon R s).primeCompl (Localization.AtPrime (Pcon R s)))
+end Colimit
 
-/-- The inclusion `A_s ↪ A_t` is compatible with the ambient inclusions into `R`. -/
-lemma Ainc_apply_coe {s t : Finset R} (h : s ≤ t) (a : Asub R s) :
-    ((Ainc R h a : Asub R t) : R) = (a : R) := by
-  rw [Ainc]
-  exact Subring.coe_inclusion _ a
+/-- If `B` is of finite type over `ℤ`, its localization is essentially of finite type. -/
+lemma essFiniteType_int [Algebra.FiniteType ℤ B] (β : B →ₐ[K] S) :
+    Algebra.EssFiniteType ℤ (LocalizationComap β) :=
+  have : Algebra.EssFiniteType B (LocalizationComap β) :=
+    .of_isLocalization _ ((maximalIdeal S).comap β).primeCompl
+  .comp ℤ B _
 
-/-- Each element of `M_s = A_s ∖ p_s` maps to a unit of `R`: in a local ring `x` is a unit iff
-`x ∉ 𝔪_R`, and `b ∈ (Pcon R s).primeCompl` means `(b : R) ∉ 𝔪_R`. -/
-lemma gR_unit (s : Finset R) (b : (Pcon R s).primeCompl) :
-    IsUnit ((Asub R s).subtype (b : Asub R s)) := by
-  rw [← IsLocalRing.notMem_maximalIdeal]
-  intro hb
-  exact b.property (Ideal.mem_comap.mpr hb)
+section Subalgebra
 
-/-- The localization-lift `g_s : R_s → R` of the subring inclusion `(Asub R s).subtype`. -/
-noncomputable def gR (s : Finset R) : Robj R s →+* R :=
-  IsLocalization.lift (M := (Pcon R s).primeCompl) (g := (Asub R s).subtype)
-    (fun y => gR_unit R s y)
+variable {Λ : Type*} [Preorder Λ] {A : Λ → Subalgebra K S} (hA : Monotone A)
 
-/-- `g_s ∘ ℓ_s = ι_s`: on the image of `algebraMap`, `g_s` is the subring inclusion. -/
-lemma gR_lift_eq (s : Finset R) (a : Asub R s) :
-    gR R s (algebraMap (Asub R s) (Robj R s) a) = (a : R) := by
-  rw [gR]
-  exact IsLocalization.lift_eq _ a
+/-- For `i ≤ j`, the map between the localizations of two members of an increasing family of
+subalgebras of a local ring. -/
+noncomputable def inclusion (i j : Λ) (h : i ≤ j) :
+    LocalizationComap (A i).val →ₐ[K] LocalizationComap (A j).val :=
+  map (Subalgebra.inclusion (hA h)) rfl
 
-/-- `f^R_{st} ∘ ℓ_s = ℓ_t ∘ (A_s ↪ A_t)`: the transition map intertwines the localization maps. -/
-lemma fR_comp_algebraMap {s t : Finset R} (h : s ≤ t) (a : Asub R s) :
-    fR R h (algebraMap (Asub R s) (Robj R s) a)
-      = algebraMap (Asub R t) (Robj R t) (Ainc R h a) :=
-  fR_algebraMap R h a
+/-- The transition maps commute with the maps to `S`. -/
+@[simp] lemma toRing_inclusion (i j : Λ) (h : i ≤ j) (x : LocalizationComap (A i).val) :
+    toRing (A j).val (inclusion hA i j h x) = toRing (A i).val x :=
+  toRing_map ..
 
-/-- Cocone compatibility: `g_t ∘ f^R_{st} = g_s` (uniqueness in the universal property of
-localization, reduced to the subring inclusions composing). -/
-lemma gR_compat {s t : Finset R} (h : s ≤ t) : (gR R t).comp (fR R h) = gR R s := by
-  apply IsLocalization.ringHom_ext (Pcon R s).primeCompl
-  apply RingHom.ext
-  intro a
-  show (gR R t) (fR R h (algebraMap (Asub R s) (Robj R s) a)) = gR R s (algebraMap _ _ a)
-  rw [fR_comp_algebraMap, gR_lift_eq, gR_lift_eq, Ainc_apply_coe]
+/-- The localizations of the subalgebras `A i` form a directed system. -/
+lemma directedSystem_inclusion :
+    DirectedSystem (fun i ↦ LocalizationComap (A i).val) (inclusion hA · · ·) :=
+  have : DirectedSystem (fun i ↦ A i) fun _ _ h ↦ Subalgebra.inclusion (hA h) :=
+    ⟨fun _ _ ↦ rfl, fun _ _ _ _ _ _ ↦ rfl⟩
+  directedSystem (fun _ _ h ↦ Subalgebra.inclusion (hA h)) fun _ _ _ ↦ rfl
 
-/-- Each `g_s` is injective: by `IsLocalization.lift_injective_iff` it reduces to the injectivity
-of the subring inclusion `(Asub R s).subtype`. -/
-lemma gR_injective (s : Finset R) : Function.Injective (gR R s) := by
-  rw [gR, IsLocalization.lift_injective_iff]
-  intro x y
-  refine ⟨fun h => ?_, fun h => ?_⟩
-  · have := congrArg (gR R s) h
-    rw [gR_lift_eq, gR_lift_eq] at this
-    exact this
-  · rw [Subtype.val_injective h]
+end Subalgebra
 
-/-- The induced map `Φ : colim_s R_s → R` from the compatible family `(g_s)`. -/
-noncomputable def Phi :
-    Ring.DirectLimit (Robj R) (fun s t h => (fR R h : Robj R s → Robj R t)) →+* R :=
-  Ring.DirectLimit.lift (Robj R) (fun s t h => (fR R h : Robj R s → Robj R t)) R (gR R)
-    (fun s t h x => congrFun (congrArg DFunLike.coe (gR_compat R h)) x)
+end LocalizationComap
 
-/-- `Φ ∘ (of s) = g_s`. -/
-lemma Phi_of (s : Finset R) (x : Robj R s) :
-    Phi R (Ring.DirectLimit.of (Robj R) (fun s t h => (fR R h : Robj R s → Robj R t)) s x)
-      = gR R s x := by
-  rw [Phi]
-  exact Ring.DirectLimit.lift_of _ _ _ _ _
+end IsLocalRing
 
-/-- `Φ` is surjective: `r = Φ (of {r} (ℓ ⟨r, _⟩))` since `r ∈ Asub R {r}`. -/
-lemma Phi_surjective : Function.Surjective (Phi R) := by
-  intro r
-  refine ⟨Ring.DirectLimit.of (Robj R) (fun s t h => (fR R h : Robj R s → Robj R t)) {r}
-    (algebraMap (Asub R {r}) (Robj R {r}) ⟨r, Subring.subset_closure (by simp)⟩), ?_⟩
-  rw [Phi_of, gR_lift_eq]
+open IsLocalRing LocalizationComap in
+/-- Let `R` be a local algebra over a ring `K` of finite type over `ℤ`. Then `R` is the directed
+union of local `K`-algebras essentially of finite type over `ℤ` with local inclusions. -/
+theorem IsLocalRing.exists_directedSystem_algebra (K : Type*) (R : Type u) [CommRing K]
+    [Algebra.FiniteType ℤ K] [CommRing R] [IsLocalRing R] [Algebra K R] :
+    ∃ (Λ : Type u) (_ : Preorder Λ) (_ : Nonempty Λ) (_ : IsDirected Λ (· ≤ ·)) (G : Λ → Type u)
+      (_ : ∀ i, CommRing (G i)) (_ : ∀ i, IsLocalRing (G i)) (_ : ∀ i, Algebra K (G i))
+      (f : ∀ i j, i ≤ j → G i →ₐ[K] G j) (g : ∀ i, G i →ₐ[K] R),
+      DirectedSystem G (fun i j h ↦ f i j h) ∧ (∀ i j h, IsLocalHom (f i j h).toRingHom) ∧
+      (∀ i, IsLocalHom (g i).toRingHom) ∧ (∀ i j h x, g j (f i j h x) = g i x) ∧
+      (∀ x, ∃ i y, g i y = x) ∧ (∀ i, Function.Injective (g i)) ∧
+      ∀ i, Algebra.EssFiniteType ℤ (G i) := by
+  classical
+  obtain ⟨A, hA, hsurj, hfin⟩ : ∃ A : Finset R → Subalgebra K R, Monotone A ∧
+      (∀ x, ∃ s, x ∈ A s) ∧ ∀ s, Algebra.FiniteType ℤ (A s) :=
+    ⟨fun s ↦ Algebra.adjoin K (s : Set R), fun _ _ h ↦ Algebra.adjoin_mono (Finset.coe_subset.2 h),
+      fun x ↦ ⟨{x}, Algebra.subset_adjoin (by simp)⟩,
+      fun s ↦ .trans ‹Algebra.FiniteType ℤ K› (.adjoin_of_finite s.finite_toSet)⟩
+  refine ⟨Finset R, inferInstance, inferInstance, inferInstance,
+    fun s ↦ LocalizationComap (A s).val, inferInstance, inferInstance, inferInstance, inclusion hA,
+    fun s ↦ toRing (A s).val, directedSystem_inclusion hA, fun _ _ _ ↦ isLocalHom_map _ _,
+    fun _ ↦ isLocalHom_toRing _, toRing_inclusion hA, fun x ↦ ?_,
+    fun _ ↦ toRing_injective Subtype.val_injective, fun s ↦ ?_⟩
+  · obtain ⟨s, hs⟩ := hsurj x
+    exact ⟨s, algebraMap (A s) _ ⟨x, hs⟩, toRing_algebraMap ..⟩
+  · have := hfin s
+    convert essFiniteType_int (A s).val
+    exact Subsingleton.elim _ _
 
-/-- `Φ` is injective: every element is `of s x`; `Φ (of s x) = g_s x` and each `g_s` is injective,
-so `Φ z = 0` forces `x = 0`, hence `z = of s 0 = 0`. -/
-lemma Phi_injective : Function.Injective (Phi R) := by
-  rw [injective_iff_map_eq_zero]
-  intro z hz
-  obtain ⟨s, x, rfl⟩ := Ring.DirectLimit.exists_of z
-  rw [Phi_of] at hz
-  have hx : x = 0 := gR_injective R s (by rw [hz, map_zero])
-  rw [hx, map_zero]
-
-/-- The direct limit of the system `(Robj R s, fR)` is isomorphic to `R`.
-
-For each `s` the inclusion `(Asub R s).subtype : Asub R s →+* R` sends `M_s = A_s ∖ p_s` into the
-units of `R`, since in a local ring `x` is a unit exactly when `x ∉ 𝔪_R`, so the universal
-property of the localization gives `g_s : Robj R s →+* R` with `g_s ∘ ℓ_s = subtype`. The `g_s`
-are compatible with the transition maps and hence induce `Φ : colim → R`, which is:
-
-* surjective, because `r = g_{​{r}} (ℓ ⟨r, _⟩)` as `r ∈ Asub R {r}`;
-* injective, because every element of the colimit is of the form `of s x`, and
-  `g_s (ℓ_s a) = (a : R)` with `(Asub R s).subtype` injective, so `Φ (of s x) = 0` forces
-  `x = 0`. -/
-@[ega "IV 5.13.3" "(iii), special case"]
-noncomputable def colimEquiv :
-    Ring.DirectLimit (Robj R) (fun s t h => (fR R h : Robj R s → Robj R t)) ≃+* R :=
-  RingEquiv.ofBijective (Phi R) ⟨Phi_injective R, Phi_surjective R⟩
-
-/-- `g_s : R_s → R` is a local homomorphism: its preimage of `𝔪_R` is
-`p_s · (A_s)_{p_s} = IsLocalRing.maximalIdeal (Robj R s)`, because `p_s = A_s ∩ 𝔪_R`. -/
-lemma gR_isLocalHom (s : Finset R) : IsLocalHom (gR R s) := by
-  refine ⟨fun x hx => ?_⟩
-  obtain ⟨⟨n, d⟩, rfl⟩ := IsLocalization.mk'_surjective (Pcon R s).primeCompl x
-  rw [IsLocalization.AtPrime.isUnit_mk'_iff (Robj R s) (Pcon R s) n d]
-  rw [gR, IsLocalization.lift_mk'] at hx
-  have hn : IsUnit ((Asub R s).subtype n) := (IsUnit.mul_iff.mp hx).left
-  intro hmem
-  rw [← IsLocalRing.notMem_maximalIdeal] at hn
-  exact hn hmem
-
-/-- Each structural map `Robj R s → colim → R` of the colimit presentation is a local
-homomorphism; it agrees with `gR R s`. -/
-lemma colimEquiv_isLocalHom (s : Finset R) :
-    IsLocalHom (((colimEquiv R).toRingHom).comp
-      (Ring.DirectLimit.of (Robj R) (fun s t h => (fR R h : Robj R s → Robj R t)) s)) := by
-  refine ⟨fun x hx => ?_⟩
-  have hcomp : (((colimEquiv R).toRingHom).comp
-      (Ring.DirectLimit.of (Robj R) (fun s t h => (fR R h : Robj R s → Robj R t)) s)) x
-      = gR R s x := by
-    show (colimEquiv R) (Ring.DirectLimit.of (Robj R)
-      (fun s t h => (fR R h : Robj R s → Robj R t)) s x) = gR R s x
-    exact Phi_of R s x
-  rw [hcomp] at hx
-  exact (gR_isLocalHom R s).map_nonunit x hx
-
-end DCAG.EssentialFiniteness.LocalRingColimit
-
-/-- **Stacks Tag 00QT (Lemma 10.127.9).** Every local ring `R` is a filtered colimit of a
-directed system of local rings `R_λ`, each essentially of finite type over `ℤ`, with *local*
-transition maps, such that the colimit recovers `R`.
-
-Index `Λ` by pairs `(A, p)` where `A ⊆ R` is a subring
-generated over `ℤ` by finitely many elements (so `A` is of finite type over `ℤ`, hence `A` is
-Noetherian) and `p = A ∩ 𝔪_R` is the (prime) contraction of the maximal ideal of `R`; set
-`R_{(A,p)} = A_p`, the localization of `A` at `p`, which is a local ring essentially of finite
-type over `ℤ`, with `IsLocalRing.maximalIdeal = p·A_p`. Order by inclusion of subrings (with the
-compatible localization maps `A_p → B_q` for `A ⊆ B`, `q = B ∩ 𝔪_R ⊇ p`). The set of finitely
-generated subrings of `R` is directed (the subring generated by `A ∪ B` dominates both) and its
-union is `R` (`Subring.closure` of any finite set is finite type; every element lies in some such
-subring), so `colim_λ A_λ = R`. Localization is exact / commutes with filtered colimits, and the
-contractions `p_λ` are compatible, so `colim_λ (A_λ)_{p_λ} = R_{𝔪_R} = R` (as `R` is already
-local). Each transition map `(A_λ)_{p_λ} → (A_μ)_{p_μ}` is local because `p_μ ∩ A_λ = p_λ`, and
-the colimit map to `R` is local because `p_λ = A_λ ∩ 𝔪_R`. -/
+/-- **Stacks 00QT.** Every local ring is the colimit of a directed system of local rings,
+essentially of finite type over `ℤ`, and local homomorphisms. -/
 @[sga "3 X 4.4" "partial"]
 theorem exists_directed_colimit_essFiniteType_int (R : Type u) [CommRing R] [IsLocalRing R] :
     ∃ (Λ : Type u) (_ : Preorder Λ) (_ : Nonempty Λ) (_ : IsDirected Λ (· ≤ ·))
       (Robj : Λ → Type u) (_ : ∀ i, CommRing (Robj i)) (_ : ∀ i, IsLocalRing (Robj i))
       (fR : ∀ i j, i ≤ j → Robj i →+* Robj j),
-      (DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j))) ∧
+      (DirectedSystem Robj (fun i j h ↦ (fR i j h : Robj i → Robj j))) ∧
       (∀ i j (hij : i ≤ j), IsLocalHom (fR i j hij)) ∧
       (∀ i, Algebra.EssFiniteType ℤ (Robj i)) ∧
-      (∃ (eR : Ring.DirectLimit Robj (fun i j h => (fR i j h : Robj i → Robj j)) ≃+* R),
+      (∃ (eR : Ring.DirectLimit Robj (fun i j h ↦ (fR i j h : Robj i → Robj j)) ≃+* R),
         ∀ i, IsLocalHom ((eR.toRingHom).comp (Ring.DirectLimit.of Robj _ i))) := by
-  -- Assemble from the `DCAG.EssentialFiniteness.LocalRingColimit` decomposition above:
-  -- Λ = `Finset R`, `Robj`/`fR` as defined, and the six sub-lemmas; the colimit isomorphism is
-  -- `DCAG.EssentialFiniteness.LocalRingColimit.colimEquiv`.
-  exact
-    ⟨Finset R, inferInstance, ⟨∅⟩, inferInstance, DCAG.EssentialFiniteness.LocalRingColimit.Robj
-      R, inferInstance,
-    inferInstance, fun s t h => DCAG.EssentialFiniteness.LocalRingColimit.fR R h,
-      DCAG.EssentialFiniteness.LocalRingColimit.fR_directedSystem R,
-    fun s t h => DCAG.EssentialFiniteness.LocalRingColimit.fR_isLocalHom R h,
-      DCAG.EssentialFiniteness.LocalRingColimit.Robj_essFiniteType R,
-    DCAG.EssentialFiniteness.LocalRingColimit.colimEquiv R,
-      DCAG.EssentialFiniteness.LocalRingColimit.colimEquiv_isLocalHom R⟩
-
-end
+  obtain ⟨Λ, _, _, _, G, _, _, _, f, g, hdir, hf, hg, hgf, hsurj, hinj, hess⟩ :=
+    IsLocalRing.exists_directedSystem_algebra ℤ R
+  obtain ⟨e, he⟩ := Ring.DirectLimit.exists_ringEquiv_of_surjective
+    (fun i j h ↦ (f i j h).toRingHom) (fun i ↦ (g i).toRingHom) hgf hsurj
+    fun i x hx ↦ ⟨i, le_rfl, (congrArg _ (hinj i (hx.trans (map_zero (g i)).symm))).trans
+      (map_zero _)⟩
+  refine ⟨Λ, inferInstance, inferInstance, inferInstance, G, inferInstance, inferInstance,
+    fun i j h ↦ (f i j h).toRingHom, hdir, hf, hess, e, fun i ↦ ?_⟩
+  exact (RingHom.ext (he i) : e.toRingHom.comp (Ring.DirectLimit.of _ _ i) = _) ▸ hg i

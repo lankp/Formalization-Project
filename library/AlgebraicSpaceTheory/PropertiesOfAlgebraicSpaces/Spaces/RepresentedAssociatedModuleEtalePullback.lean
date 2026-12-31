@@ -2,85 +2,80 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAssociatedModuleEtalePullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleExactAssociatedModule
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedModuleComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedModulePullbackBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Sheaves.ClosedImmersion.StalkRingMapSurjective
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalProperties
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ChartZariskiStalkOrdinary
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartStalkTensorIsomorphism
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackUnitComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedModulePullbackBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiRestriction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardEtaleBaseChange
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapDerivedCategorySquare
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.CoherentCohomology
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackId
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Descent.AssociatedModule.SmallEtaleDerivedEquivalence
-public import Preliminaries.CohomologyOfSheaves.DerivedCategory.SelfExtOnACollectionOfOpens
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePullbackComparison
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkSpellingFunctorBridge
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkCompositionAssembly
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.FlatPushforward
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.QuasiCompactInduction
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.RestrictToSmaller
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexSyntomicDescent
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.FaithfullyFlatDescent
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.GorensteinFibres
+public import Preliminaries.Categories.Adjunction.MateOfUnitSquare
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangeMap
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ClosedEmbedding
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedPullback
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.FlatTensorProduct
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
+public import Preliminaries.DerivedCategories.DerivedCategory.QuasiIsoFromDerivedIso
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapDerivedCategorySquare
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedHomTriangle
+public import Preliminaries.MoreOnAlgebra.Homology.ExtIso
+public import Preliminaries.SheavesOnSpaces.RingedSpace.PushforwardStructureSheaf
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.MoreOnFlatness.EtaleLocalization.EtalePullback
 
 /-!
-# `ε^*` on a represented algebraic space, and étale pullback
+# Modules on a scheme and on the algebraic space that it represents
 
-Let `U` be an object of the big fppf site over `S`, with scheme `T`, and let `h_U` be the algebraic
-space it represents.  The small étale site of `h_U` is the small étale site of `T`, and the
-associated-module functor `ε^* : Mod(𝒪_T) ⥤ Mod(𝒪_{h_U})` of Stacks 03DU (4) at `τ = étale` is
-`AlgebraicGeometry.Space.representedAssociatedModule`.  This file records how `ε^*` behaves under
-étale pullback, on modules and on unbounded derived categories, and how the equivalence
-`ε^* : D_QCoh(𝒪_T) ⥤ D_QCoh(T_étale, 𝒪)` of Stacks 071Q is read on `D(𝒪_{h_U})`.  These are the
-inputs of the dualizing complexes on algebraic spaces of Stacks 0E4X–0E4Z.
+Let `T` be a scheme in the site and `h_T` the algebraic space that it represents. The functor `ε^*`
+from `𝒪_T`-modules to modules on the small étale site of `h_T` is exact and commutes with étale
+pullback.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.representedDerivedAssociatedModule`: `ε^* : D(𝒪_T) ⥤ D(𝒪_{h_U})`.
+* `AlgebraicGeometry.Space.representedDerivedAssociatedModule`: the functor
+  `ε^* : D(𝒪_T) ⥤ D(𝒪_{h_T})`.
 * `AlgebraicGeometry.Space.representedDerivedPullback`: the étale pullback
-  `D(𝒪_{h_U}) ⥤ D(𝒪_{h_{U'}})` along the morphism represented by `g : U' ⟶ U`.
+  `D(𝒪_{h_T}) ⥤ D(𝒪_{h_{T'}})`.
 * `AlgebraicGeometry.Space.representedChartDerivedRestriction`: the restriction
-  `K ↦ K|_U` of `D(𝒪_X) ⥤ D(𝒪_{h_U})` along an étale chart `φ : h_U ⟶ X`.
+  `D(𝒪_X) ⥤ D(𝒪_{h_U})` to an étale chart `U` of an algebraic space `X`.
+* `AlgebraicGeometry.Space.representedDerivedAssociatedModulePullbackIso`: `ε^*` commutes with étale
+  pullback on derived categories.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.representedAssociatedModuleEtalePullbackIso`: **`ε^*` commutes with
-  étale pullback**, `(ε^*𝓕)|_{U'} ≅ ε^*(g^*𝓕)`, naturally in the `𝒪_T`-module `𝓕`.
-* `AlgebraicGeometry.Space.representedDerivedAssociatedModulePullbackIso`: the same on derived
-  categories, `(ε^*ω)|_{U'} ≅ ε^*(Lg^*ω)`, for `g` flat.
-* `AlgebraicGeometry.Space.representedChartDerivedRestrictionCompIso`: restricting to a chart and
-  then along a morphism of charts is restricting to the composite chart.
-* `AlgebraicGeometry.Space.exists_representedDerivedAssociatedModule_iso` and
-  `AlgebraicGeometry.Space.nonempty_iso_of_representedDerivedAssociatedModule_iso`: by the
-  equivalence `ε^* : D_QCoh(𝒪_T) ⥤ D_QCoh(T_étale, 𝒪)` of Stacks 071Q
-  (`AlgebraicGeometry.SmallEtale.derivedAssociatedModule_isEquivalence`), every object of
-  `D(𝒪_{h_U})` with quasi-coherent cohomology is `ε^*ω` for some `ω` with quasi-coherent
-  cohomology, and `ε^*` reflects isomorphisms between such `ω`.
-* `DCAG.Duality.isQuasicoherent_homology_of_isDualizingComplex`: the cohomology sheaves of a
-  dualizing complex on a locally Noetherian scheme are quasi-coherent.
-
-## Implementation notes
-
-The square of modules is assembled from three known comparisons: étale pullback is the inverse
-image of Stacks 03LU (`AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback`, Stacks 03LW),
-the inverse image along a represented morphism is the small étale pullback of the underlying
-morphism of schemes (`AlgebraicGeometry.Space.representedModulePullbackIso`), and that pullback
-commutes with `ε^*` (`AlgebraicGeometry.SmallEtale.associatedModuleBaseChangeIso`).  All functors
-involved are exact, so the square descends to derived categories by
-`CategoryTheory.Functor.mapDerivedCategorySquareIso`, and along a flat morphism of schemes the
-derived pullback is degreewise pullback
-(`AlgebraicGeometry.Scheme.Modules.derivedPullbackIsoMapDerivedCategory`).
-
-The derived functors carry their exactness instances as local `haveI`s: instance search does not
-find the exactness of `AlgebraicGeometry.Space.etaleModulePullback` at a morphism written as
-`ObjectProperty.homMk`, and the global instance
-`DCAG.Cohomology.SiteModules.moduleSheavesAbelian` is switched off here because it answers
-`Abelian` for these categories of modules at a universe join that is never the universe of the
-schemes, ending the search in an unsolvable universe constraint.
+* `AlgebraicGeometry.Space.exists_representedDerivedAssociatedModule_iso`: every object of
+  `D(𝒪_{h_T})` with quasi-coherent cohomology is `ε^* ω` for an object `ω` of `D(𝒪_T)` with
+  quasi-coherent cohomology.
+* `AlgebraicGeometry.Space.nonempty_iso_of_representedDerivedAssociatedModule_iso`: such an `ω` is
+  unique up to isomorphism.
 
 ## References
 
 * [Stacks Project, Tag 03DU](https://stacks.math.columbia.edu/tag/03DU)
 * [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
+* [Stacks Project, Tag 08H8](https://stacks.math.columbia.edu/tag/08H8)
 * [Stacks Project, Tag 0E4X](https://stacks.math.columbia.edu/tag/0E4X)
 -/
 
@@ -96,21 +91,19 @@ namespace DCAG.Duality
 open _root_.AlgebraicGeometry
 
 /-- The cohomology sheaves of a dualizing complex on a locally Noetherian scheme are
-quasi-coherent, being coherent. -/
+quasi-coherent. -/
 theorem isQuasicoherent_homology_of_isDualizingComplex {X : Scheme.{u}} [IsLocallyNoetherian X]
     [HasDerivedCategory.{w} X.Modules] {K : DerivedCategory X.Modules} (hK : IsDualizingComplex K)
     (i : ℤ) :
     ((DerivedCategory.homologyFunctor X.Modules i).obj K).IsQuasicoherent :=
   have := isCoherent_homology_of_isDualizingComplex hK i
-  isQuasicoherent_of_isCoherent _
+  SheafOfModules.isQuasicoherent_of_isCoherent _
 
 end DCAG.Duality
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance]
   _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
@@ -119,9 +112,8 @@ section Square
 
 variable {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 
-/-- The comparison of the small étale site of `h_U` with that of its scheme carries the inverse
-image of Stacks 03LU along a represented morphism to the small étale pullback of the underlying
-morphism of schemes, read with the comparison functors on both sides. -/
+/-- Under the equivalences of modules on the small étale sites of `T` and `h_T`, the pullback along
+the morphism that `g` represents is the pullback along `g`. -/
 def representedModuleEquivalencePullbackSquare :
     (representedSmallEtaleModuleEquivalence B S hS T).functor ⋙
         modulePullback B S hS (representedSpaceMap B S hS g) ≅
@@ -141,10 +133,8 @@ def representedModuleEquivalencePullbackSquare :
 
 variable (hφ : IsEtale B S hS (representedSpaceMap B S hS g).hom)
 
-/-- **`ε^*` commutes with étale pullback.** For an étale morphism `g : U' ⟶ U` of the big fppf
-site, restricting the associated module of an `𝒪_T`-module `𝓕` along the represented morphism
-`h_{U'} ⟶ h_U` is the associated module of the pullback of `𝓕` along the morphism of schemes
-underlying `g`, naturally in `𝓕`. -/
+/-- For `g : T' ⟶ T` étale, the restriction of `ε^* F` to `h_{T'}` is `ε^* g^* F`, naturally in the
+`𝒪_T`-module `F`. -/
 def representedAssociatedModuleEtalePullbackIso :
     representedAssociatedModule B S hS T (isAlgebraicSpace_yoneda B S hS T) ⋙
         etaleModulePullback.{u, u} B S hS (representedSpaceMap B S hS g) hφ ≅
@@ -164,7 +154,7 @@ section Exact
 
 variable (T : BigFppfOver B S hS) (hF : IsAlgebraicSpace B S hS (yoneda.obj T))
 
-/-- `ε^*` on a represented space is left exact (Stacks 08H8). -/
+/-- The functor `ε^*` is left exact. -/
 instance preservesFiniteLimits_representedAssociatedModule :
     PreservesFiniteLimits (representedAssociatedModule B S hS T hF) :=
   inferInstanceAs (PreservesFiniteLimits
@@ -172,7 +162,7 @@ instance preservesFiniteLimits_representedAssociatedModule :
         ((BigFppfOver.toScheme B S hS).obj T) T.left.property ⋙
       (representedSmallEtaleModuleEquivalence B S hS T).functor))
 
-/-- `ε^*` on a represented space is right exact, being a left adjoint. -/
+/-- The functor `ε^*` is right exact. -/
 instance preservesFiniteColimits_representedAssociatedModule :
     PreservesFiniteColimits (representedAssociatedModule B S hS T hF) :=
   inferInstanceAs (PreservesFiniteColimits
@@ -183,15 +173,15 @@ instance preservesFiniteColimits_representedAssociatedModule :
 end Exact
 
 attribute [local instance] AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat
-  AlgebraicGeometry.preservesFiniteColimits_modulesPullback AlgebraicGeometry.pullback_additive
+  AlgebraicGeometry.preservesFiniteColimits_modulesPullback
+    AlgebraicGeometry.Scheme.Modules.instAdditivePullback
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
 section Derived
 
-/-- `ε^* : D(𝒪_T) ⥤ D(𝒪_{h_U})`, the functor induced on unbounded derived categories by the
-exact associated-module functor of the scheme `T` underlying `U`. -/
+/-- The functor `ε^* : D(𝒪_T) ⥤ D(𝒪_{h_T})` induced by the exact functor `ε^*` of modules. -/
 def representedDerivedAssociatedModule (T : BigFppfOver B S hS) :
     DerivedCategory ((BigFppfOver.toScheme B S hS).obj T).Modules ⥤
       DerivedCategory (Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)) :=
@@ -200,8 +190,8 @@ def representedDerivedAssociatedModule (T : BigFppfOver B S hS) :
 variable {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
   (hφ : IsEtale B S hS (representedSpaceMap B S hS g).hom)
 
-/-- The étale pullback `D(𝒪_{h_U}) ⥤ D(𝒪_{h_{U'}})` along the morphism of represented algebraic
-spaces induced by `g : U' ⟶ U`; étale pullback is exact, so this is its total derived functor. -/
+/-- The étale pullback `D(𝒪_{h_T}) ⥤ D(𝒪_{h_{T'}})` along the morphism that `g : T' ⟶ T`
+represents. -/
 def representedDerivedPullback :
     DerivedCategory (Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)) ⥤
       DerivedCategory (Modules.{u, u} B S hS (yoneda.obj T') (isAlgebraicSpace_yoneda B S hS T')) :=
@@ -212,8 +202,8 @@ def representedDerivedPullback :
 
 variable [Flat ((BigFppfOver.toScheme B S hS).map g)]
 
-/-- **`ε^*` commutes with étale pullback, on derived categories.** For a flat `g : U' ⟶ U` whose
-represented morphism is étale, `(ε^*ω)|_{U'} ≅ ε^*(Lg^*ω)` naturally in `ω ∈ D(𝒪_T)`. -/
+/-- For `g : T' ⟶ T` flat such that the morphism it represents is étale, the restriction of `ε^* ω`
+to `h_{T'}` is `ε^* Lg^* ω`, naturally in `ω` in `D(𝒪_T)`. -/
 def representedDerivedAssociatedModulePullbackIso :
     representedDerivedAssociatedModule B S hS T ⋙ representedDerivedPullback B S hS g hφ ≅
       derivedPullback ((BigFppfOver.toScheme B S hS).map g).toLRSHom.toShHom ⋙
@@ -236,8 +226,7 @@ section Chart
 
 variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
 
-/-- The restriction `K ↦ K|_U` of `D(𝒪_X)` to an étale chart `φ : h_U ⟶ X`: the étale pullback
-along the morphism of algebraic spaces `φ`, on unbounded derived categories. -/
+/-- The restriction `D(𝒪_X) ⥤ D(𝒪_{h_U})` to an étale chart `φ : h_U ⟶ X`. -/
 def representedChartDerivedRestriction (U : BigFppfOver B S hS) (φ : yoneda.obj U ⟶ X)
     (hφ : IsEtale B S hS φ) :
     DerivedCategory (Modules.{u, u} B S hS X hX) ⥤
@@ -255,8 +244,8 @@ def representedChartDerivedRestriction (U : BigFppfOver B S hS) (φ : yoneda.obj
     (ObjectProperty.homMk φ : (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ :
       AlgebraicSpaces B S hS) ⟶ ⟨X, hX⟩) hφ).mapDerivedCategory
 
-/-- Restricting to a chart `φ : h_U ⟶ X` and then along a morphism `q : W ⟶ U` is restricting to
-the composite chart `h_W ⟶ h_U ⟶ X`. -/
+/-- The restriction to an étale chart `h_U ⟶ X` followed by the pullback along `q : W ⟶ U` is the
+restriction to the chart `h_W ⟶ h_U ⟶ X`. -/
 def representedChartDerivedRestrictionCompIso {U W : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ X)
     (hφ : IsEtale B S hS φ) (q : W ⟶ U)
     (hq : IsEtale B S hS (representedSpaceMap B S hS q).hom)
@@ -279,10 +268,10 @@ def representedChartDerivedRestrictionCompIso {U W : BigFppfOver B S hS} (φ : y
   haveI := etaleModulePullback_additive.{u, u} B S hS h hχ
   haveI := preservesFiniteLimits_etaleModulePullback B S hS h hχ
   haveI := preservesFiniteColimits_etaleModulePullback B S hS h hχ
-  Functor.mapDerivedCategoryCongr
-      ((etaleModulePullbackCompIso B S hS f g hq hφ hχ).symm :
-        etaleModulePullback.{u, u} B S hS h hχ ≅ _) ≪≫
-    (DCAG.DerivedGlueing.mapDerivedCategoryCompIso
+  (DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
+    ((etaleModulePullbackCompIso B S hS f g hq hφ hχ).symm :
+        etaleModulePullback.{u, u} B S hS h hχ ≅ _)) ≪≫
+    (DCAG.DerivedFunctor.mapDerivedCategoryCompIso
       (etaleModulePullback.{u, u} B S hS g hφ) (etaleModulePullback.{u, u} B S hS f hq)).symm
 
 end Chart
@@ -291,16 +280,15 @@ section Equivalence
 
 variable (T : BigFppfOver B S hS)
 
-/-- The comparison functor from modules on the small étale site of `T` to modules on the small
-étale site of `h_U` is additive. -/
+/-- The equivalence of modules on the small étale sites of `T` and `h_T` is additive. -/
 instance additive_representedSmallEtaleModuleEquivalence_functor :
     (representedSmallEtaleModuleEquivalence B S hS T).functor.Additive :=
   inferInstanceAs (representedModulePushforward B S hS T).Additive
 
-/-- The equivalence `D(T_étale, 𝒪) ≌ D(𝒪_{h_U})` induced by the identification of the small étale
-site of `h_U` with that of its scheme `T`. -/
+/-- The equivalence of the derived categories of modules on the small étale sites of `T` and
+`h_T`. -/
 abbrev representedDerivedModuleEquivalence :=
-  DCAG.DerivedQCoh.Equivalence.mapDerivedCategory
+  CategoryTheory.Equivalence.mapDerivedCategory
     (representedSmallEtaleModuleEquivalence B S hS T)
 
 private instance additive_associatedModule_comp_representedEquivalence :
@@ -321,9 +309,33 @@ private instance preservesFiniteColimits_associatedModule_comp_representedEquiva
         (representedSmallEtaleModuleEquivalence B S hS T).functor) :=
   preservesFiniteColimits_representedAssociatedModule B S hS T (isAlgebraicSpace_yoneda B S hS T)
 
-/-- By the equivalence `ε^* : D_QCoh(𝒪_T) ⥤ D_QCoh(T_étale, 𝒪)` of Stacks 071Q, every object
-of `D(𝒪_{h_U})` with quasi-coherent cohomology is `ε^*ω` for an object `ω` of `D(𝒪_T)` with
-quasi-coherent cohomology. -/
+/-- The object of `D(T_étale, 𝒪)` that corresponds to an object of `D(𝒪_{h_T})` with quasi-coherent
+cohomology has quasi-coherent cohomology. -/
+private theorem derivedCategoryB_inverse_obj
+    (M : DerivedCategory (Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)))
+    (hM : DerivedCategoryB.derivedCategoryB
+      (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (yoneda.obj T)
+          (isAlgebraicSpace_yoneda B S hS T)).O))) M) :
+    DerivedCategoryB.derivedCategoryB
+      (_root_.AlgebraicGeometry.SmallEtale.qcohOnSite (associatedBigEtaleSite B)
+        ((BigFppfOver.toScheme B S hS).obj T) T.left.property)
+      ((representedDerivedModuleEquivalence B S hS T).inverse.obj M) := fun n ↦ by
+  let M' := (representedDerivedModuleEquivalence B S hS T).inverse.obj M
+  have e : (representedSmallEtaleModuleEquivalence B S hS T).functor.obj
+        ((DerivedCategory.homologyFunctor
+          (SheafOfModules.{u} (representedSchemeStructureSheaf B S hS T)) n).obj M') ≅
+      (DerivedCategory.homologyFunctor
+        (Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)) n).obj M :=
+    ((DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso
+        (representedSmallEtaleModuleEquivalence B S hS T).functor n).app M').symm ≪≫
+      (DerivedCategory.homologyFunctor _ n).mapIso
+        ((representedDerivedModuleEquivalence B S hS T).counitIso.app M)
+  exact (isQuasicoherentOnSite_representedSmallEtaleModule_iff B S hS T _).mp
+    (SheafOfModules.IsQuasicoherentOnSite.of_iso e.symm (hM n))
+
+/-- Every object of `D(𝒪_{h_T})` with quasi-coherent cohomology is `ε^* ω` for an object `ω` of
+`D(𝒪_T)` with quasi-coherent cohomology. -/
 theorem exists_representedDerivedAssociatedModule_iso
     (M : DerivedCategory (Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)))
     (hM : DerivedCategoryB.derivedCategoryB
@@ -335,28 +347,13 @@ theorem exists_representedDerivedAssociatedModule_iso
         Nonempty ((representedDerivedAssociatedModule B S hS T).obj ω ≅ M) := by
   have := _root_.AlgebraicGeometry.SmallEtale.derivedAssociatedModule_isEquivalence.{u + 1}
     (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj T) T.left.property
-  let M' := (representedDerivedModuleEquivalence B S hS T).inverse.obj M
-  have hM' : DerivedCategoryB.derivedCategoryB
-      (_root_.AlgebraicGeometry.SmallEtale.qcohOnSite (associatedBigEtaleSite B)
-        ((BigFppfOver.toScheme B S hS).obj T) T.left.property) M' := fun n => by
-    have e : (representedSmallEtaleModuleEquivalence B S hS T).functor.obj
-          ((DerivedCategory.homologyFunctor
-            (SheafOfModules.{u} (representedSchemeStructureSheaf B S hS T)) n).obj M') ≅
-        (DerivedCategory.homologyFunctor
-          (Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)) n).obj M :=
-      ((DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso
-          (representedSmallEtaleModuleEquivalence B S hS T).functor n).app M').symm ≪≫
-        (DerivedCategory.homologyFunctor _ n).mapIso
-          ((representedDerivedModuleEquivalence B S hS T).counitIso.app M)
-    exact (isQuasicoherentOnSite_representedSmallEtaleModule_iff B S hS T _).mp
-      (SheafOfModules.IsQuasicoherentOnSite.of_iso e.symm (hM n))
   obtain ⟨ω₀, ⟨e₀⟩⟩ : ∃ ω₀, Nonempty
       ((_root_.AlgebraicGeometry.SmallEtale.derivedAssociatedModule.{u + 1}
       (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj T) T.left.property).obj ω₀ ≅
-        ⟨M', hM'⟩) :=
+        ⟨_, derivedCategoryB_inverse_obj B S hS T M hM⟩) :=
     ⟨_, ⟨Functor.objObjPreimageIso _ _⟩⟩
   refine ⟨ω₀.obj, ω₀.property, ⟨?_⟩⟩
-  exact (DCAG.DerivedGlueing.mapDerivedCategoryCompIso
+  exact (DCAG.DerivedFunctor.mapDerivedCategoryCompIso
       (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj T) T.left.property)
       (representedSmallEtaleModuleEquivalence B S hS T).functor).symm.app
@@ -365,8 +362,8 @@ theorem exists_representedDerivedAssociatedModule_iso
       ((ObjectProperty.ι _).mapIso e₀) ≪≫
     (representedDerivedModuleEquivalence B S hS T).counitIso.app M
 
-/-- By the equivalence of Stacks 071Q, `ε^* : D(𝒪_T) ⥤ D(𝒪_{h_U})` reflects isomorphisms
-between objects with quasi-coherent cohomology. -/
+/-- Objects of `D(𝒪_T)` with quasi-coherent cohomology are isomorphic if their images under
+`ε^* : D(𝒪_T) ⥤ D(𝒪_{h_T})` are. -/
 theorem nonempty_iso_of_representedDerivedAssociatedModule_iso
     (ω ω' : DerivedCategory ((BigFppfOver.toScheme B S hS).obj T).Modules)
     (hω : ∀ i : ℤ, ((DerivedCategory.homologyFunctor _ i).obj ω).IsQuasicoherent)
@@ -376,7 +373,7 @@ theorem nonempty_iso_of_representedDerivedAssociatedModule_iso
     Nonempty (ω ≅ ω') := by
   have := _root_.AlgebraicGeometry.SmallEtale.derivedAssociatedModule_isEquivalence.{u + 1}
     (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj T) T.left.property
-  let c := DCAG.DerivedGlueing.mapDerivedCategoryCompIso
+  let c := DCAG.DerivedFunctor.mapDerivedCategoryCompIso
       (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj T) T.left.property)
       (representedSmallEtaleModuleEquivalence B S hS T).functor
@@ -398,5 +395,3 @@ theorem nonempty_iso_of_representedDerivedAssociatedModule_iso
 end Equivalence
 
 end AlgebraicGeometry.Space
-
-end

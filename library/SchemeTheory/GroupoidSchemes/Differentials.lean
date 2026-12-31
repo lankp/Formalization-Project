@@ -2,116 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/Differentials.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Preliminaries.SheavesOfModules.Exactness
-public import SchemeTheory.PropertiesOfSchemes.AmpleWire.UnitStalk
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
-public import Mathlib.RingTheory.Ideal.Cotangent
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Schemes.FactorizationCriterion
-public import SchemeTheory.Divisors.Immersion
-public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Divisors.Germ
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
-public import Preliminaries.SheavesOnSpaces.Sheafify.ModuleStalkTensor
-public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-public import SchemeTheory.MorphismsOfSchemes.Differentials.DifferentialMap
-public import SchemeTheory.Descent.QuasiCoherent.PullbackSections
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import SchemeTheory.MorphismsOfSchemes.Affine.Over
-public import Preliminaries.SheavesOnSpaces.Topologies.InverseImageRingedSpace
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Mathlib.AlgebraicGeometry.Restrict
-public import SchemeTheory.MorphismsOfSchemes.Differentials.Functoriality
-public import Preliminaries.ModulesOnSites.Sheaf.DifferentialsPresheafFunctorial
-public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-public import Mathlib.AlgebraicGeometry.Pullbacks
-public import Mathlib.RingTheory.RingHom.Smooth
-public import SchemeTheory.MoreOnMorphisms.Thickenings
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Mathlib.Algebra.Homology.ShortComplex.Exact
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RingedSpaceDifferentials
-public import Preliminaries.SheavesOfModules.Differentials.Functoriality
-public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalkMap.Scheme
-public import Preliminaries.CommutativeAlgebra.Kaehler.JacobiZariski
-public import Mathlib.Algebra.Module.LocalizedModule.Away
-public import Mathlib.RingTheory.Localization.Away.Basic
-public import SchemeTheory.MoreOnMorphisms.Smooth.LiftTorsor
-public import Mathlib.RingTheory.LocalProperties.FinitePresentation
-public import Preliminaries.MoreOnAlgebra.FinitePresentation.Transport
-public import SchemeTheory.MoreOnMorphisms.Smooth.CotangentQuasicoherent
-public import Mathlib.AlgebraicGeometry.Gluing
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSheafQuasicoherent
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.Basic
-public import Preliminaries.CommutativeAlgebra.CechAcyclicity
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
-public import Mathlib.RingTheory.MvPowerSeries.Equiv
-public import Mathlib.RingTheory.PicardGroup
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.RingTheory.TotallySplit
-public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.Topology.Sheaves.Presheaf
-public import SchemeTheory.MorphismsOfSchemes.ConormalSequenceSplit.Basic
 public import SchemeTheory.PropertiesOfSchemes.LocallySplitShortExact
 public import SchemeTheory.MorphismsOfSchemes.Unramified.Differentials
-public import Mathlib.RingTheory.Smooth.Kaehler
-public import SchemeTheory.MoreOnFlatness.Devissage.Complete.Transport
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
-public import SchemeTheory.MorphismsOfSchemes.Differentials.BaseChange
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import SchemeTheory.MorphismsOfSchemes.AffineDifferentialsIso.Surjective
-public import SchemeTheory.CohomologyOfSchemes.Coherent.IdealSheafFiniteTypeBridge
 public import SchemeTheory.MorphismsOfSchemes.Differentials.CotangentSheafComparison
+public import SchemeTheory.MoreOnMorphisms.Smooth.LiftTorsor
+public import SchemeTheory.MoreOnFlatness.Devissage.Complete.Transport
+public import SchemeTheory.Descent.QuasiCoherent.PullbackSections
+public import SchemeTheory.CohomologyOfSchemes.Coherent.IdealSheafFiniteTypeBridge
+public import Preliminaries.SheavesOnSpaces.Topologies.InverseImageRingedSpace
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.CommutativeAlgebra.Kaehler.JacobiZariski
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import Preliminaries.CommutativeAlgebra.CechAcyclicity
+public import Mathlib.RingTheory.MvPowerSeries.Equiv
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineAtlas
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
+public import SchemeTheory.Divisors.Relative.SmoothSection
+public import SchemeTheory.MorphismsOfSchemes.Differentials.BaseChange
 
 /-!
 # The sheaf of relative differentials of a group scheme
 
 Let `G` be a group scheme over a scheme `S` with structure morphism `f : G ⟶ S`,
 multiplication `m` and identity section `e`.  The sheaf of relative differentials of `G` over
-`S` is pulled back from the base: there are canonical isomorphisms
-`Ω_{G/S} ≅ f^*𝒞_{S/G} ≅ f^*e^*Ω_{G/S}`, where `𝒞_{S/G}` is the conormal sheaf of `e`.  Over a
-field the pulled-back factor is a vector space, so `Ω_{G/S}` is a free module.
+`S` is pulled back from the base: there is a canonical isomorphism `Ω_{G/S} ≅ f^*e^*Ω_{G/S}`.
 
 ## Main definitions
 
@@ -124,15 +51,13 @@ field the pulled-back factor is a vector space, so `Ω_{G/S}` is a free module.
   `(g, h) ↦ (m(g, h), h)` of `G ×_S G` over `G`.
 * `AlgebraicGeometry.GroupSchemeDifferentials.shearDifferentialsIso` is the resulting
   identification `m^*Ω_{G/S} ≅ pr₀^*Ω_{G/S}`.
-* `AlgebraicGeometry.GroupSchemeDifferentials.conormalIsoPullbackIdentity` is the isomorphism
-  `𝒞_{S/G} ≅ e^*Ω_{G/S}` given by the first arrow of the conormal sequence of `e`.
 
 ## Main results
 
 * `AlgebraicGeometry.GroupSchemeDifferentials.isPullback_mul`: multiplication and the second
   projection exhibit `G ×_S G` as a fibre product of `f` with itself.
-* `AlgebraicGeometry.GroupSchemeDifferentials.relativeDifferentialsIsoPullbackIdentity`: their
-  composite `Ω_{G/S} ≅ f^*e^*Ω_{G/S}`.
+* `AlgebraicGeometry.GroupSchemeDifferentials.relativeDifferentialsIsoPullbackIdentity`: the
+  isomorphism `Ω_{G/S} ≅ f^*e^*Ω_{G/S}`.
 
 ## References
 
@@ -169,7 +94,7 @@ lemma mul_comp : mul f ≫ f = pullback.snd f f ≫ f := by
   simp only [Over.tensorObj_hom, Over.mk_hom] at hw
   rw [show mul f = (μ[Over.mk f]).left from rfl, hw, pullback.condition]
 
-/-- **The shearing automorphism** `(g, h) ↦ (m(g, h), h)` of `G ×_S G`, as an automorphism of
+/-- The shearing automorphism `(g, h) ↦ (m(g, h), h)` of `G ×_S G`, as an automorphism of
 `(Over.mk f) ⊗ (Over.mk f)` in the category of schemes over `S`.  Its inverse is
 `(g, h) ↦ (g h⁻¹, h)`. -/
 @[sga "3 VIA 0.1" "partial"]
@@ -179,8 +104,8 @@ noncomputable def shearIso : (Over.mk f ⊗ Over.mk f) ≅ (Over.mk f ⊗ Over.m
   hom_inv_id := by apply hom_ext <;> simp [GrpObj.comp_div, MonObj.mul_eq_mul]
   inv_hom_id := by apply hom_ext <;> simp [MonObj.comp_mul, MonObj.mul_eq_mul]
 
-/-- **Multiplication and the second projection exhibit `G ×_S G` as a fibre product of `f` with
-itself.** -/
+/-- Multiplication and the second projection exhibit `G ×_S G` as a fibre product of `f` with
+itself. -/
 @[sga "3 VIA 0.1" "partial"]
 lemma isPullback_mul : IsPullback (mul f) (pullback.snd f f) f f := by
   refine IsPullback.of_iso_pullback ⟨mul_comp f⟩ ((Over.forget S).mapIso (shearIso f)) ?_ ?_
@@ -198,7 +123,7 @@ noncomputable def unitSection : G ⟶ pullback f f :=
 lemma unitSection_mul : unitSection f ≫ mul f = 𝟙 G := by
   change (lift (toUnit (Over.mk f) ≫ η[Over.mk f]) (𝟙 (Over.mk f)) ≫ μ[Over.mk f]).left = _
   rw [MonObj.lift_comp_one_left]
-  rfl
+  exact Over.id_left _
 
 /-- The first component of `(e ∘ f, 1)` is `e ∘ f`. -/
 @[simp]
@@ -206,16 +131,16 @@ lemma unitSection_fst : unitSection f ≫ pullback.fst f f = f ≫ identity f :=
   change (lift (toUnit (Over.mk f) ≫ η[Over.mk f]) (𝟙 (Over.mk f)) ≫ fst _ _).left = _
   simp [identity]
 
-/-- **The shearing comparison on relative differentials**, `m^*Ω_{G/S} ≅ pr₀^*Ω_{G/S}`.  Both
+/-- The shearing comparison on relative differentials, `m^*Ω_{G/S} ≅ pr₀^*Ω_{G/S}`.  Both
 sides are identified with `Ω_{(G ×_S G)/G}` by the base change isomorphism of
 [Stacks, Tag 01V0], applied to the cartesian square of `isPullback_mul` and to the standard
 pullback square. -/
 noncomputable def shearDifferentialsIso :
     (Scheme.Modules.pullback (mul f)).obj (relativeDifferentials f) ≅
       (Scheme.Modules.pullback (pullback.fst f f)).obj (relativeDifferentials f) :=
-  haveI : IsIso (relativeDifferentialsMap (mul f) f (pullback.snd f f) f (isPullback_mul f).w) :=
+  have : IsIso (relativeDifferentialsMap (mul f) f (pullback.snd f f) f (isPullback_mul f).w) :=
     isIso_relativeDifferentialsMap_of_isPullback (mul f) (pullback.snd f f) f f (isPullback_mul f)
-  haveI : IsIso (relativeDifferentialsMap (pullback.fst f f) f (pullback.snd f f) f
+  have : IsIso (relativeDifferentialsMap (pullback.fst f f) f (pullback.snd f f) f
       (IsPullback.of_hasPullback f f).w) :=
     isIso_relativeDifferentialsMap_of_isPullback (pullback.fst f f) (pullback.snd f f) f f
       (IsPullback.of_hasPullback f f)
@@ -223,7 +148,7 @@ noncomputable def shearDifferentialsIso :
     (asIso (relativeDifferentialsMap (pullback.fst f f) f (pullback.snd f f) f
       (IsPullback.of_hasPullback f f).w)).symm
 
-/-- **The canonical isomorphism `Ω_{G/S} ≅ f^*e^*Ω_{G/S}`.**  The sheaf of relative
+/-- The canonical isomorphism `Ω_{G/S} ≅ f^*e^*Ω_{G/S}`.  The sheaf of relative
 differentials of a group scheme is the inverse image of its restriction along the identity
 section. -/
 @[stacks 047I "the composite Ω_{G/S} ≅ f^*e^*Ω_{G/S} of the chain of isomorphisms",
@@ -244,7 +169,7 @@ noncomputable def relativeDifferentialsIsoPullbackIdentity :
 /-- The identity section of a group scheme is an immersion. -/
 @[ega "IV 16.2.3" "special case"]
 instance isImmersion_identity : IsImmersion (identity f) :=
-  DCAG.ConormalSequenceSplit.isImmersion_of_section f (identity f) (identity_comp f)
+  DCAG.AlgebraicGeometry.isImmersion_of_comp_eq_id (identity f) f (identity_comp f)
 
 end AlgebraicGeometry.GroupSchemeDifferentials
 

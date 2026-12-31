@@ -2,34 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/CounitCompatibleCoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
-# Identifications of right adjoints compatible with the counits
+# Coherence of identifications of right adjoints
 
-Given adjunctions `Lf ⊣ Rf`, `Lh ⊣ Rh` and `Lo ⊣ Ro` and an isomorphism `cL : Lf ⋙ Lh ≅ Lo`,
-an isomorphism `cR : Rh ⋙ Rf ≅ Ro` is *counit compatible* with `cL` when it identifies the counit
-of `Lo ⊣ Ro` with that of the composite adjunction; there is exactly one such `cR`, the
-conjugate of `cL`. This file shows that coherence passes from the left adjoints to the right
-adjoints: if the identifications of the left adjoints of a triple composite are associative, so
-are the counit compatible identifications of the right adjoints, and likewise for the unit
-constraints.
-
-## Main definitions
-
-* `DCAG.CategoryTheory.BaseChange.CounitCompatible` — the compatibility.
-
-## Main results
-
-* `DCAG.CategoryTheory.BaseChange.counitCompatible_assoc` — associativity passes to the right
-  adjoints.
-* `DCAG.CategoryTheory.BaseChange.counitCompatible_unit_left`,
-  `DCAG.CategoryTheory.BaseChange.counitCompatible_unit_right` — so do the unit constraints.
--/
+Given adjunctions `Lf ⊣ Rf`, `Lh ⊣ Rh`, `Lo ⊣ Ro` and `cL : Lf ⋙ Lh ≅ Lo`, an isomorphism
+`cR : Rh ⋙ Rf ≅ Ro` is counit compatible with `cL` if it identifies the counit of `Lo ⊣ Ro` with
+that of the composite adjunction. If the identifications of the left adjoints are associative, or
+satisfy the unit constraints, so do the counit compatible identifications of the right adjoints. -/
 
 @[expose] public section
 
@@ -64,7 +49,17 @@ variable {C₀ C₁ C₂ C₃ : Type*} [Category C₀] [Category C₁] [Category
   {r₁₂ : R₂ ⋙ R₁ ≅ R₁₂} {r₂₃ : R₃ ⋙ R₂ ≅ R₂₃} {r₁₂₃ : R₃ ⋙ R₁₂ ≅ R₁₂₃}
   {r₁₂₃' : R₂₃ ⋙ R₁ ≅ R₁₂₃}
 
-/-- **Associativity passes to the counit compatible identifications of the right adjoints.** -/
+/-- Associativity of the identifications of the left adjoints, for the inverses. -/
+private theorem inv_assoc
+    (hl : ∀ X : C₀, L₃.map (l₁₂.hom.app X) ≫ l₁₂₃.hom.app X =
+      l₂₃.hom.app (L₁.obj X) ≫ l₁₂₃'.hom.app X) (X : C₀) :
+    l₁₂₃'.inv.app X ≫ l₂₃.inv.app (L₁.obj X) = l₁₂₃.inv.app X ≫ L₃.map (l₁₂.inv.app X) := by
+  rw [← cancel_epi (l₂₃.hom.app (L₁.obj X) ≫ l₁₂₃'.hom.app X)]
+  conv_rhs => rw [← hl X]
+  simp only [Category.assoc, Iso.hom_inv_id_app_assoc, Iso.hom_inv_id_app]
+  exact ((L₃.mapIso (l₁₂.app X)).hom_inv_id).symm
+
+/-- Associativity passes to the counit compatible identifications of the right adjoints. -/
 theorem counitCompatible_assoc (h₁₂ : CounitCompatible A₁ A₂ A₁₂ l₁₂ r₁₂)
     (h₂₃ : CounitCompatible A₂ A₃ A₂₃ l₂₃ r₂₃) (h₁₂₃ : CounitCompatible A₁₂ A₃ A₁₂₃ l₁₂₃ r₁₂₃)
     (h₁₂₃' : CounitCompatible A₁ A₂₃ A₁₂₃ l₁₂₃' r₁₂₃')
@@ -80,13 +75,6 @@ theorem counitCompatible_assoc (h₁₂ : CounitCompatible A₁ A₂ A₁₂ l�
   simp only [Adjunction.comp_counit_app, Functor.comp_obj] at e₁ e₂ k k'
   rw [k', k]
   set Z := R₁.obj (R₂.obj (R₃.obj Y))
-  have hl' : l₁₂₃'.inv.app Z ≫ l₂₃.inv.app (L₁.obj Z) =
-      l₁₂₃.inv.app Z ≫ L₃.map (l₁₂.inv.app Z) := by
-    rw [← cancel_epi (l₂₃.hom.app (L₁.obj Z) ≫ l₁₂₃'.hom.app Z)]
-    conv_rhs => rw [← hl Z]
-    simp only [Category.assoc, Iso.hom_inv_id_app_assoc, Iso.hom_inv_id_app]
-    rw [← L₃.map_comp, Iso.hom_inv_id_app, L₃.map_id]
-    rfl
   have n₁ : L₁₂₃.map (R₁.map (r₂₃.hom.app Y)) ≫ l₁₂₃'.inv.app (R₁.obj (R₂₃.obj Y)) =
       l₁₂₃'.inv.app Z ≫ L₂₃.map (L₁.map (R₁.map (r₂₃.hom.app Y))) :=
     l₁₂₃'.inv.naturality _
@@ -100,7 +88,7 @@ theorem counitCompatible_assoc (h₁₂ : CounitCompatible A₁ A₂ A₁₂ l�
       l₁₂₃.inv.app Z ≫ L₃.map (L₁₂.map (r₁₂.hom.app (R₃.obj Y))) :=
     l₁₂₃.inv.naturality _
   rw [reassoc_of% n₁, ← L₂₃.map_comp_assoc, n₂, L₂₃.map_comp_assoc, e₁, reassoc_of% n₃,
-    reassoc_of% n₄, reassoc_of% hl']
+    reassoc_of% n₄, reassoc_of% inv_assoc hl Z]
   congr 1
   simp only [← L₃.map_comp_assoc]
   rw [e₂]
@@ -123,7 +111,7 @@ private theorem comp_dR_eq_of_counit {C₀ C₁ : Type*} [Category C₀] [Catego
   simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc]
   rw [hd, ← h, ← hX, Category.assoc, ← hY, d.inv.naturality_assoc]
 
-/-- **The unit constraint passes to the right adjoints, identity on the target side.** Let
+/-- Let
 `L₀ ⊣ R₀` be an adjunction on `C₁` with `iL : L₀ ≅ 𝟭` and `iR : R₀ ≅ 𝟭` its conjugate, and let
 `eL : L ⋙ L₀ ≅ L'` and `eR : R₀ ⋙ R ≅ R'` be counit compatible, `d : L' ≅ L` and `dR : R' ≅ R`
 conjugate. If `eL ≫ d` is `iL` whiskered by `L`, then `eR ≫ dR` is `R` of `iR`. -/
@@ -149,7 +137,7 @@ theorem counitCompatible_unit_right {L₀ R₀ : C₁ ⥤ C₁} {L L' : C₀ ⥤
   refine Eq.trans ?_ (A.counit_naturality (iR.hom.app Y)).symm
   rw [hiR, reassoc_of% n₂]
 
-/-- **The unit constraint passes to the right adjoints, identity on the source side.** Let
+/-- Let
 `L₀ ⊣ R₀` be an adjunction on `C₀` with `iL : L₀ ≅ 𝟭` and `iR : R₀ ≅ 𝟭` its conjugate, and let
 `eL : L₀ ⋙ L ≅ L'` and `eR : R ⋙ R₀ ≅ R'` be counit compatible, `d : L' ≅ L` and `dR : R' ≅ R`
 conjugate. If `eL ≫ d` is `L` of `iL`, then `eR ≫ dR` is `iR` whiskered by `R`. -/

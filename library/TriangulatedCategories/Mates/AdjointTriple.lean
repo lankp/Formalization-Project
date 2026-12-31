@@ -339,7 +339,7 @@ theorem dual_theta (sq : CommSq p' q' q p) :
   have h := mateEquiv_op (T.adjCross p) (T.adjCross p')
     (T.xi sq.flip (T.adjCross q) (T.adjCross q'))
   rw [T.mateEquiv_xi_flip sq] at h
-  rwa [PullPushData.theta, dual_lam_hom]
+  rwa [PullPushData.theta_eq_mateEquiv, dual_lam_hom]
 
 /-- The pseudofunctoriality isomorphism `ρ_□` of the dual triple is the opposite of `ρ` of the
 transposed square. -/
@@ -393,7 +393,7 @@ theorem dual_beta (sq : CommSq p' q' q p) [IsIso (T.theta sq.flip)] :
   have hi : inv (T.dual.theta sq) =
       NatTrans.op (inv (T.xi sq.flip (T.adjCross q) (T.adjCross q'))) := by
     simp only [T.dual_theta sq, inv_op]
-  rwa [PullPushData.beta, hi]
+  rwa [PullPushData.beta_eq_mateEquiv, hi]
 
 end AdjointTriple
 

@@ -2,46 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/GlueingComplexes/Pullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.BinaryBiproducts
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.MayerVietorisHgroup.Basic
+public import Preliminaries.DerivedCategories.Duality.RightAdjointLemmas.DerivedAdjunction
+public import Preliminaries.DerivedCategories.HigherDirectImage.RightDerivedPlus
+public import Preliminaries.DerivedCategories.ShortComplex.MapHomologyPi
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
+public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.HomSystem
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.QuasiCompactInduction
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.RestrictToSmaller
 public import Preliminaries.CohomologyOfSheaves.GlueingComplexes.TwoOpens
 
 /-!
-# Pulling a glued object back along a morphism of covers
+# The pullback of a glued object
 
-Let `X` be a ringed space with opens `U`, `V` and intersection `W`, and let `X'` be a ringed
-space covered by opens `U'`, `V'` with intersection `W'`, with a morphism `p : X' ⟶ X` restricting
-to `pU : U' ⟶ U`, `pV : V' ⟶ V` and `pW : W' ⟶ W`. Let `F` be an object of `D(𝒪_X)` glued from
-`A ∈ D(𝒪_U)` and `B ∈ D(𝒪_V)` along `c : A|_W ≅ B|_W`. If an object `E` of `D(𝒪_{X'})` has
-restrictions to `U'` and `V'` identified with `Lp_U^*A` and `Lp_V^*B`, compatibly on `W'` with
-the derived pullback of `c`, then `Lp^*F ≅ E`, through an isomorphism restricting on `U'` and on
-`V'` to the given identifications.
+Let `X` be a ringed space with opens `U`, `V` and intersection `W`, let `X'` be a ringed space
+covered by opens `U'`, `V'` with intersection `W'`, and let `p : X' ⟶ X` restrict to `pU : U' ⟶ U`,
+`pV : V' ⟶ V` and `pW : W' ⟶ W`. Let `F` be a glueing of `A ∈ D(𝒪_U)` and `B ∈ D(𝒪_V)` along
+`c : A|_W ≅ B|_W`. If the restrictions of an object `E` of `D(𝒪_{X'})` are `Lp_U^* A` and
+`Lp_V^* B`, compatibly on `W'`, then `Lp^* F ≅ E`.
 
 ## Main definitions
 
 * `DCAG.Cohomology.GlueingComplexes.derivedRestrictSquareIso`: the comparison
-  `Lg^* ⋙ Lf^* ≅ Lg'^* ⋙ Lf'^*` attached to a commutative square `f ≫ g = f' ≫ g'`.
-* `DCAG.Cohomology.GlueingComplexes.glueingPullback`: the glueing on `X'` of the two
-  restrictions of `E`, carried by `Lp^*F`.
+  `Lg^* ⋙ Lf^* ≅ Lg'^* ⋙ Lf'^*` for a commutative square `f ≫ g = f' ≫ g'`.
+* `DCAG.Cohomology.GlueingComplexes.glueingPullback`: the object `Lp^* F` as a glueing of the two
+  restrictions of `E`.
 
 ## Main results
 
-* `DCAG.Cohomology.GlueingComplexes.overlapIso_eq_derivedRestrictSquareIso`: the canonical
-  comparison on an intersection is the square comparison of its square.
-* `DCAG.Cohomology.GlueingComplexes.cube_coherence`: the coherence of the square comparisons
-  around a cube of morphisms of ringed spaces.
-* `DCAG.Cohomology.GlueingComplexes.exists_iso_derivedRestrict_glueing`: `Lp^*F ≅ E`.
+* `DCAG.Cohomology.GlueingComplexes.cube_coherence`: the coherence of these comparisons for a cube
+  of ringed spaces.
+* `DCAG.Cohomology.GlueingComplexes.exists_iso_derivedRestrict_glueing`: the isomorphism
+  `Lp^* F ≅ E`.
 
 ## References
 
 * [Stacks Project, Tag 08DG](https://stacks.math.columbia.edu/tag/08DG)
 * [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
-* [Stacks Project, Lemma 36.35.9 (Tag 0DI8)](https://stacks.math.columbia.edu/tag/0DI8)
+* [Stacks Project, Tag 0DI8](https://stacks.math.columbia.edu/tag/0DI8)
 -/
 
 @[expose] public noncomputable section
@@ -61,31 +67,30 @@ section Square
 
 variable {A B B' C : RingedSpace.{u, u}}
 
-/-- The comparison `Lg^* ⋙ Lf^* ≅ Lg'^* ⋙ Lf'^*` attached to a commutative square
-`f ≫ g = f' ≫ g'` of morphisms of ringed spaces. -/
+/-- The comparison `Lg^* ⋙ Lf^* ≅ Lg'^* ⋙ Lf'^*` for a commutative square `f ≫ g = f' ≫ g'` of
+ringed spaces. -/
 def derivedRestrictSquareIso (f : A ⟶ B) (g : B ⟶ C) (f' : A ⟶ B') (g' : B' ⟶ C)
     (w : f ≫ g = f' ≫ g') :
     derivedRestrict g ⋙ derivedRestrict f ≅ derivedRestrict g' ⋙ derivedRestrict f' :=
   factorIso f g (f ≫ g) rfl ≪≫ (factorIso f' g' (f ≫ g) w.symm).symm
 
-/-- The comparison of a factorisation along a morphism equal to the composite is the composition
-isomorphism of Tag 0D5S followed by the transport along that equality. -/
+/-- The comparison for a morphism equal to a composite is the comparison for the composite of
+[Stacks, Tag 0D5S] followed by the isomorphism that the equality gives. -/
 theorem factorIso_eq_trans_eqToIso (f : A ⟶ B) (g : B ⟶ C) {k : A ⟶ C} (h : f ≫ g = k) :
     factorIso f g k h = DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f g ≪≫
-      eqToIso (congrArg (fun m : A ⟶ C => derivedRestrict m) h) := by
+      eqToIso (congrArg (fun m : A ⟶ C ↦ derivedRestrict m) h) := by
   subst h
-  rw [eqToIso_refl, Iso.trans_refl]
-  rfl
+  exact (Iso.trans_refl _).symm
 
 end Square
 
-/-- **The canonical comparison on an intersection is the square comparison of its square.** -/
+/-- The comparison on an intersection is the comparison for its square. -/
 theorem overlapIso_eq_derivedRestrictSquareIso {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X)
     (jV : V ⟶ X) (iU : W ⟶ U) (iV : W ⟶ V) (h : iU ≫ jU = iV ≫ jV) :
-    overlapIso jU jV iU iV h = derivedRestrictSquareIso iU jU iV jV h := by
-  unfold overlapIso derivedRestrictSquareIso
-  rw [factorIso_eq_trans_eqToIso iV jV h.symm]
-  rfl
+    overlapIso jU jV iU iV h = derivedRestrictSquareIso iU jU iV jV h :=
+  (congrArg (fun e : derivedRestrict jV ⋙ derivedRestrict iV ≅ derivedRestrict (iU ≫ jU) ↦
+    factorIso iU jU _ rfl ≪≫ e.symm)
+    (factorIso_eq_trans_eqToIso iV jV h.symm)).symm
 
 /-! ### Paths of three morphisms -/
 
@@ -93,31 +98,28 @@ section Path
 
 variable {P Q R T : RingedSpace.{u, u}}
 
-/-- The comparison of `La^* Lb^* Lc^*` with `Lκ^*` for `κ = a ≫ b ≫ c`, composing `b` and `c`
-first. -/
+/-- The comparison of `La^* Lb^* Lc^*` with `Lκ^*` for `κ = a ≫ (b ≫ c)`. -/
 def pathIsoInner (a : P ⟶ Q) (b : Q ⟶ R) (c : R ⟶ T) (m : Q ⟶ T) (hm : b ≫ c = m)
     (κ : P ⟶ T) (hκ : a ≫ m = κ) (M : DerivedModules T) :
     (derivedRestrict a).obj ((derivedRestrict b).obj ((derivedRestrict c).obj M)) ≅
       (derivedRestrict κ).obj M :=
   (derivedRestrict a).mapIso ((factorIso b c m hm).app M) ≪≫ (factorIso a m κ hκ).app M
 
-/-- The comparison of `La^* Lb^* Lc^*` with `Lκ^*` for `κ = a ≫ b ≫ c`, composing `a` and `b`
-first. -/
+/-- The comparison of `La^* Lb^* Lc^*` with `Lκ^*` for `κ = (a ≫ b) ≫ c`. -/
 def pathIsoOuter (a : P ⟶ Q) (b : Q ⟶ R) (c : R ⟶ T) (q : P ⟶ R) (hq : a ≫ b = q)
     (κ : P ⟶ T) (hκ : q ≫ c = κ) (M : DerivedModules T) :
     (derivedRestrict a).obj ((derivedRestrict b).obj ((derivedRestrict c).obj M)) ≅
       (derivedRestrict κ).obj M :=
   (factorIso a b q hq).app ((derivedRestrict c).obj M) ≪≫ (factorIso q c κ hκ).app M
 
-/-- The two bracketings of a path of three morphisms give the same comparison: the associativity
-of Tag 0D5S. -/
+/-- The two comparisons for a composite of three morphisms are equal ([Stacks, Tag 0D5S]). -/
 theorem pathIsoInner_eq_pathIsoOuter (a : P ⟶ Q) (b : Q ⟶ R) (c : R ⟶ T) (m : Q ⟶ T)
     (hm : b ≫ c = m) (q : P ⟶ R) (hq : a ≫ b = q) (κ : P ⟶ T) (hκ : a ≫ m = κ)
     (hκ' : q ≫ c = κ) (M : DerivedModules T) :
     pathIsoInner a b c m hm κ hκ M = pathIsoOuter a b c q hq κ hκ' M :=
   (factorIso_assoc a b c m q κ hm hq hκ' hκ M).symm
 
-/-- A square comparison on the inner pair of a path is absorbed by the inner comparisons. -/
+/-- The comparison for a square in the last two morphisms is compatible with `pathIsoInner`. -/
 theorem derivedRestrict_map_squareIso_comp_pathIsoInner (a : P ⟶ Q) {R' : RingedSpace.{u, u}}
     (b : Q ⟶ R) (c : R ⟶ T) (b' : Q ⟶ R') (c' : R' ⟶ T) (w : b ≫ c = b' ≫ c')
     (m : Q ⟶ T) (hm : b ≫ c = m) (hm' : b' ≫ c' = m) (κ : P ⟶ T) (hκ : a ≫ m = κ)
@@ -130,7 +132,7 @@ theorem derivedRestrict_map_squareIso_comp_pathIsoInner (a : P ⟶ Q) {R' : Ring
     Functor.mapIso_hom, Iso.symm_hom, NatTrans.comp_app]
   rw [← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
 
-/-- A square comparison on the outer pair of a path is absorbed by the outer comparisons. -/
+/-- The comparison for a square in the first two morphisms is compatible with `pathIsoOuter`. -/
 theorem squareIso_app_comp_pathIsoOuter {Q' : RingedSpace.{u, u}} (a : P ⟶ Q) (b : Q ⟶ R)
     (a' : P ⟶ Q') (b' : Q' ⟶ R) (c : R ⟶ T) (w : a ≫ b = a' ≫ b') (q : P ⟶ R)
     (hq : a ≫ b = q) (hq' : a' ≫ b' = q) (κ : P ⟶ T) (hκ : q ≫ c = κ)
@@ -142,8 +144,8 @@ theorem squareIso_app_comp_pathIsoOuter {Q' : RingedSpace.{u, u}} (a : P ⟶ Q) 
   simp only [pathIsoOuter, derivedRestrictSquareIso, Iso.trans_hom, Iso.app_hom,
     Iso.symm_hom, NatTrans.comp_app, Category.assoc, Iso.inv_hom_id_app_assoc]
 
-/-- The inverse of a square comparison on the outer pair of a path, absorbed by the outer
-comparisons. -/
+/-- The inverse of the comparison for a square in the first two morphisms is compatible with
+`pathIsoOuter`. -/
 theorem squareIso_inv_app_comp_pathIsoOuter {Q' : RingedSpace.{u, u}} (a : P ⟶ Q) (b : Q ⟶ R)
     (a' : P ⟶ Q') (b' : Q' ⟶ R) (c : R ⟶ T) (w : a ≫ b = a' ≫ b') (q : P ⟶ R)
     (hq : a ≫ b = q) (hq' : a' ≫ b' = q) (κ : P ⟶ T) (hκ : q ≫ c = κ)
@@ -165,9 +167,8 @@ variable {X U V W X' U' V' W' : RingedSpace.{u, u}}
   {jU' : U' ⟶ X'} {jV' : V' ⟶ X'} {iU' : W' ⟶ U'} {iV' : W' ⟶ V'}
   {p : X' ⟶ X} {pU : U' ⟶ U} {pV : V' ⟶ V} {pW : W' ⟶ W}
 
-/-- **The coherence of the square comparisons around a cube.** Going from `Li_U'^* Lj_U'^* Lp^*`
-to `Li_V'^* Lp_V^* Lj_V^*` through the face over `U`, the face over `W`, the bottom face and the
-face over `W` again agrees with going through the top face and the face over `V`. -/
+/-- The coherence for a cube of ringed spaces: the two composites of comparisons for its faces from
+`Li_U'^* Lj_U'^* Lp^*` to `Li_V'^* Lp_V^* Lj_V^*` are equal. -/
 theorem cube_coherence (h : iU ≫ jU = iV ≫ jV) (h' : iU' ≫ jU' = iV' ≫ jV')
     (hU : jU' ≫ p = pU ≫ jU) (hV : jV' ≫ p = pV ≫ jV) (hWU : pW ≫ iU = iU' ≫ pU)
     (hWV : pW ≫ iV = iV' ≫ pV) (M : DerivedModules X) :
@@ -220,20 +221,18 @@ variable {X U V W X' U' V' W' : RingedSpace.{u, u}}
   (a : (derivedRestrict pU).obj A ≅ (derivedRestrict jU').obj E)
   (b : (derivedRestrict pV).obj B ≅ (derivedRestrict jV').obj E)
 
-/-- The identification of the restriction to `U'` of the pullback of the glued object with the
-restriction of `E`. -/
+/-- The isomorphism of the restrictions to `U'` of the pullback of the glued object and of `E`. -/
 def glueingPullbackLeft : (derivedRestrict jU').obj ((derivedRestrict p).obj G.F) ≅
     (derivedRestrict jU').obj E :=
   (derivedRestrictSquareIso jU' p pU jU hU).app G.F ≪≫ (derivedRestrict pU).mapIso G.f ≪≫ a
 
-/-- The identification of the restriction to `V'` of the pullback of the glued object with the
-restriction of `E`. -/
+/-- The isomorphism of the restrictions to `V'` of the pullback of the glued object and of `E`. -/
 def glueingPullbackRight : (derivedRestrict jV').obj ((derivedRestrict p).obj G.F) ≅
     (derivedRestrict jV').obj E :=
   (derivedRestrictSquareIso jV' p pV jV hV).app G.F ≪≫ (derivedRestrict pV).mapIso G.g ≪≫ b
 
 include h' hWU hWV in
-/-- **The compatibility of the two identifications on `W'`.** -/
+/-- The two isomorphisms are compatible on `W'`. -/
 theorem glueingPullback_compatible
     (hc : (derivedRestrictSquareIso pW iU iU' pU hWU).inv.app A ≫
         (derivedRestrict pW).map c.hom ≫ (derivedRestrictSquareIso pW iV iV' pV hWV).hom.app B =
@@ -253,16 +252,14 @@ theorem glueingPullback_compatible
       (derivedRestrictSquareIso iU jU iV jV h).hom.app G.F ≫ (derivedRestrict iV).map G.g.hom := by
     rw [← overlapIso_eq_derivedRestrictSquareIso]
     exact G.compatible
-  unfold CompatibleOnOverlap
-  simp only [glueingPullbackLeft, glueingPullbackRight, Iso.trans_hom, Iso.app_hom,
-    Functor.mapIso_hom, Functor.map_comp, Category.assoc]
+  simp only [CompatibleOnOverlap, glueingPullbackLeft, glueingPullbackRight, Iso.trans_hom,
+    Iso.app_hom, Functor.mapIso_hom, Functor.map_comp, Category.assoc]
   rw [hc', reassoc_of% ((derivedRestrictSquareIso pW iU iU' pU hWU).inv.naturality G.f.hom),
     ← Functor.map_comp_assoc, hG, Functor.map_comp_assoc,
     reassoc_of% ((derivedRestrictSquareIso pW iV iV' pV hWV).hom.naturality G.g.hom),
     overlapIso_eq_derivedRestrictSquareIso, reassoc_of% (cube_coherence h h' hU hV hWU hWV G.F)]
 
-/-- **The glueing on `X'` of the two restrictions of `E`**, carried by the derived pullback of
-the glued object `F`. -/
+/-- The derived pullback of the glued object `F` as a glueing of the two restrictions of `E`. -/
 def glueingPullback
     (hc : (derivedRestrictSquareIso pW iU iU' pU hWU).inv.app A ≫
         (derivedRestrict pW).map c.hom ≫ (derivedRestrictSquareIso pW iV iV' pV hWV).hom.app B =
@@ -277,14 +274,11 @@ def glueingPullback
 
 end Glueing
 
-/-- **Pulling a glued object back along a morphism of covers.** Let `F` be glued on `X` from
-`A` and `B` along `c`, and let `p : X' ⟶ X` restrict to `pU`, `pV`, `pW` on the members of a
-cover of `X'` by two opens `U'`, `V'` with intersection `W'`. If `E ∈ D(𝒪_{X'})` has its
-restrictions to `U'` and `V'` identified with `Lp_U^*A` and `Lp_V^*B` by `a` and `b`, and the
-derived pullback of `c` is, through the square comparisons of the faces over `W'`, the
-comparison of these identifications on `W'`, then `Lp^*F ≅ E`, by an isomorphism whose
-restrictions to `U'` and `V'` are the square comparisons followed by the pullbacks of the
-identifications of `F` and by `a` and `b`. -/
+/-- Let `F` be a glueing of `A` and `B` along `c` on `X`, and let `p : X' ⟶ X` restrict to `pU`,
+`pV`, `pW` on two opens `U'`, `V'` that cover `X'` and their intersection `W'`. If the restrictions
+of `E ∈ D(𝒪_{X'})` are identified with `Lp_U^* A` and `Lp_V^* B` by `a` and `b`, compatibly with the
+pullback of `c` on `W'`, then there is an isomorphism `Lp^* F ≅ E` whose restrictions are given by
+the isomorphisms of `F` and by `a` and `b`. -/
 theorem exists_iso_derivedRestrict_glueing {X U V W X' U' V' W' : RingedSpace.{u, u}}
     {jU : U ⟶ X} {jV : V ⟶ X} {iU : W ⟶ U} {iV : W ⟶ V}
     {jU' : U' ⟶ X'} {jV' : V' ⟶ X'} {iU' : W' ⟶ U'} {iV' : W' ⟶ V'}

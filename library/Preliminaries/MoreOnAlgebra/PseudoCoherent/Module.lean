@@ -2,33 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Module.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Exact.Basic
-public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
 public import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
-public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
-public import Mathlib.Algebra.Homology.ShortComplex.Exact
-public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
 public import Preliminaries.CommutativeAlgebra.Homology.Resolution.Defs.Comparison
 public import Preliminaries.DerivedCategories.OperationsOnFullSubcategories
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Pseudo-coherent modules and cohomological criteria
 
-Let `R` be a ring. For an `R`-module `M`, pseudo-coherence in degrees `0` and `-1` is
-respectively finite generation and finite presentation; pseudo-coherence from degree `-d` is
-equivalent to admitting a finite free resolution through degree `d`, and pseudo-coherence is
-equivalent to admitting a resolution by finite free modules. These module-level statements then
-give cohomological criteria: a bounded-above complex whose degree-`i` term is
-`(m - i)`-pseudo-coherent is `m`-pseudo-coherent, an object whose cohomology vanishes far enough
-above `m` and is suitably finite in degrees `m` and `m + 1` is `m`-pseudo-coherent, and a
-cohomologically bounded-above object whose degree-`i` cohomology is `(m - i)`-pseudo-coherent is
-`m`-pseudo-coherent.
+Let `R` be a ring. For an `R`-module `M`, pseudo-coherence in degrees `0` and `-1` is respectively
+finite generation and finite presentation; pseudo-coherence from degree `-d` is equivalent to
+admitting a finite free resolution through degree `d`, and pseudo-coherence is equivalent to
+admitting a resolution by finite free modules.
 
 ## Main definitions
 
@@ -55,7 +46,6 @@ cohomologically bounded-above object whose degree-`i` cohomology is `(m - i)`-ps
 
 -- The syzygy construction and the truncation comparisons below elaborate deep instance
 -- problems.
-set_option maxRecDepth 8192
 -- Needed so that the `singleFunctor`, mapping-cone and stupid-truncation normalisations below
 -- close by `rfl`.
 set_option backward.isDefEq.respectTransparency false
@@ -108,22 +98,21 @@ private theorem finite_of_modulePseudoCoherentFrom
   have h0 := IsPseudoCoherentFrom.mono hN hm
   have hfin := _root_.PseudoCoherence.finite_homology_of_isPseudoCoherentFrom
     ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj N) 0 h0
-    (fun i hi => DerivedCategory.isZero_of_isLE _ 0 i hi)
+    (fun i hi ↦ DerivedCategory.isZero_of_isLE _ 0 i hi)
   have : Module.Finite R
       ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0 ⋙
         DerivedCategory.homologyFunctor (ModuleCat.{v} R) 0).obj N) := hfin
   exact Module.Finite.equiv
     ((DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{v} R) 0).app N).toLinearEquiv
 
-/-- A `(-1)`-pseudo-coherent module is finitely presented. -/
-@[sga "6 I 2.9" "(ii)⇒(i)"]
+/-- A `(-1)`-pseudo-coherent module is finitely presented. See also [SGA, 6 I 2.9]. -/
 private theorem finitePresentation_of_modulePseudoCoherentFrom
     [HasDerivedCategory (ModuleCat.{v} R)] (N : ModuleCat.{v} R)
     (hN : IsModulePseudoCoherentFrom (R := R) N (-1)) :
     Module.FinitePresentation R N := by
   have hfin := _root_.PseudoCoherence.finitePresentation_homology_succ_of_isPseudoCoherentFrom
     ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj N) (-1) hN
-    (fun i hi => DerivedCategory.isZero_of_isLE _ 0 i (by omega))
+    (fun i hi ↦ DerivedCategory.isZero_of_isLE _ 0 i (by lia))
   have : Module.FinitePresentation R
       ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0 ⋙
         DerivedCategory.homologyFunctor (ModuleCat.{v} R) 0).obj N) := hfin
@@ -203,11 +192,11 @@ private theorem quasiIso_toSingle_iff {C : Type*} [Category* C] [Abelian C]
   constructor
   · intro h
     have hzero := h0.mp (h.quasiIsoAt 0)
-    exact ⟨hzero.1, hzero.2, fun n =>
+    exact ⟨hzero.1, hzero.2, fun n ↦
       (exactAt_iff_of_quasiIsoAt π (n + 1)).mpr
         (ChainComplex.exactAt_succ_single_obj N n)⟩
   · rintro ⟨hex, hepi, hpos⟩
-    refine ⟨fun n => ?_⟩
+    refine ⟨fun n ↦ ?_⟩
     cases n with
     | zero => exact h0.mpr ⟨hex, hepi⟩
     | succ n => exact (quasiIsoAt_iff_exactAt' π (n + 1)
@@ -233,8 +222,8 @@ private noncomputable def presentationCover [Small.{v} R] (N : ModuleCat.{v} R) 
   apply Classical.choice
   by_cases hN : Module.Finite R N
   · obtain ⟨P, hfin, hfree, p, hp⟩ := exists_finite_free_epi N
-    exact ⟨⟨P, p, hp, fun _ => ⟨hfin, hfree⟩⟩⟩
-  · exact ⟨⟨N, 𝟙 _, inferInstance, fun h => (hN h).elim⟩⟩
+    exact ⟨⟨P, p, hp, fun _ ↦ ⟨hfin, hfree⟩⟩⟩
+  · exact ⟨⟨N, 𝟙 _, inferInstance, fun h ↦ (hN h).elim⟩⟩
 
 /-- The iterated syzygies of `N` obtained from the chosen presentation covers. -/
 private noncomputable def syzygy [Small.{v} R] (N : ModuleCat.{v} R) : ℕ → ModuleCat.{v} R
@@ -250,11 +239,11 @@ private theorem syzygy_pseudoCoherentFrom
       IsModulePseudoCoherentFrom (R := R) (syzygy N n) (m + n) := by
   intro n
   induction n with
-  | zero => simpa only [syzygy, Nat.cast_zero, add_zero] using fun _ : (0 : ℤ) ≤ -m => hN
+  | zero => simpa only [syzygy, Nat.cast_zero, add_zero] using fun _ : (0 : ℤ) ≤ -m ↦ hN
   | succ n ih =>
     intro hn
-    have hS := ih (by omega)
-    have hfin := finite_of_modulePseudoCoherentFrom (syzygy N n) hS (by omega)
+    have hS := ih (by lia)
+    have hfin := finite_of_modulePseudoCoherentFrom (syzygy N n) hS (by lia)
     obtain ⟨hP, hF⟩ := (presentationCover (syzygy N n)).finiteFree hfin
     simpa only [syzygy, Nat.cast_add, Nat.cast_one, ← add_assoc] using
       kernel_modulePseudoCoherentFrom _ _ (presentationCover (syzygy N n)).π (m + n) hS
@@ -274,7 +263,7 @@ private theorem resolutionDifferential_comp [Small.{v} R] (N : ModuleCat.{v} R) 
 /-- The syzygy resolution of `N` as a chain complex. -/
 private noncomputable def resolutionComplex [Small.{v} R] (N : ModuleCat.{v} R) :
     ChainComplex (ModuleCat.{v} R) ℕ :=
-  ChainComplex.of (fun n => (presentationCover (syzygy N n)).source)
+  ChainComplex.of (fun n ↦ (presentationCover (syzygy N n)).source)
     (resolutionDifferential N) (resolutionDifferential_comp N)
 
 /-- The differentials of `resolutionComplex` are the syzygy differentials. -/
@@ -319,7 +308,7 @@ private theorem chosenResolution_finiteFree
     Module.Finite R ((chosenResolution N).complex.X n) ∧
       Module.Free R ((chosenResolution N).complex.X n) :=
   (presentationCover (syzygy N n)).finiteFree
-    (finite_of_modulePseudoCoherentFrom _ (syzygy_pseudoCoherentFrom N m hN n hn) (by omega))
+    (finite_of_modulePseudoCoherentFrom _ (syzygy_pseudoCoherentFrom N m hN n hn) (by lia))
 
 /-- Conversely, if the kernel of a finite free cover of `N` is `(m + 1)`-pseudo-coherent then
 `N` is `m`-pseudo-coherent. -/
@@ -332,8 +321,7 @@ private theorem modulePseudoCoherentFrom_of_kernel
   exact _root_.PseudoCoherence.isPseudoCoherent_of_distinguished_one m hS.singleTriangle
     hS.singleTriangle_distinguished hK (modulePseudoCoherentFrom_of_finiteFree P m)
 
-/-- A finitely presented module is `(-1)`-pseudo-coherent. -/
-@[sga "6 I 2.9" "(i)⇒(ii)"]
+/-- A finitely presented module is `(-1)`-pseudo-coherent. See also [SGA, 6 I 2.9]. -/
 private theorem modulePseudoCoherentFrom_neg_one_of_finitePresentation
     [HasDerivedCategory (ModuleCat.{v} R)] [Small.{v} R]
     (N : ModuleCat.{v} R) [Module.FinitePresentation R N] :
@@ -359,11 +347,10 @@ private theorem exists_kernel_resolution (N : ModuleCat.{v} R) (F : ModuleResolu
     rw [← cancel_mono (kernel.ι p), Category.assoc, kernel.lift_ι,
       HomologicalComplex.d_comp_d, zero_comp]
   let C : ChainComplex (ModuleCat.{v} R) ℕ :=
-    ChainComplex.of (fun n => F.complex.X (n + 1))
-      (fun n => F.complex.d (n + 1 + 1) (n + 1))
-      (fun n => F.complex.d_comp_d _ _ _)
-  have hC : ∀ n : ℕ, C.ExactAt (n + 1) := by
-    intro n
+    ChainComplex.of (fun n ↦ F.complex.X (n + 1))
+      (fun n ↦ F.complex.d (n + 1 + 1) (n + 1))
+      (fun n ↦ F.complex.d_comp_d _ _ _)
+  have hC (n : ℕ) : C.ExactAt (n + 1) := by
     rw [HomologicalComplex.exactAt_iff' _ (n + 2) (n + 1) n (by simp) (by simp)]
     have h := (HomologicalComplex.exactAt_iff' F.complex
       (n + 2 + 1) (n + 1 + 1) (n + 1) (by simp) (by simp)).mp (hF.2.2 (n + 1))
@@ -376,12 +363,11 @@ private theorem exists_kernel_resolution (N : ModuleCat.{v} R) (F : ModuleResolu
     rw [quasiIso_toSingle_iff]
     simp only [π, ChainComplex.toSingle₀Equiv_symm_apply_f_zero]
     refine ⟨?_, hq, hC⟩
-    have h := (HomologicalComplex.exactAt_iff' F.complex 2 1 0 (by simp) (by simp)).mp
-      (hF.2.2 0)
+    have h := (HomologicalComplex.exactAt_iff' F.complex 2 1 0 (by simp) (by simp)).mp (hF.2.2 0)
     apply (exact_comp_mono_iff (ShortComplex.mk (C.d 1 0) q hz') (kernel.ι p)).mp
     simpa [q, C, ChainComplex.of.d,
       HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor'] using h
-  exact ⟨⟨C, fun _ => inferInstance, π, hπ⟩, fun _ => rfl⟩
+  exact ⟨⟨C, fun _ ↦ inferInstance, π, hπ⟩, fun _ ↦ rfl⟩
 
 /-- A resolution whose first `d + 1` terms are finite free makes its module
 `(-d)`-pseudo-coherent. -/
@@ -403,9 +389,9 @@ private theorem modulePseudoCoherentFrom_of_resolution
     have hp := ((quasiIso_toSingle_iff F.complex N F.π).mp F.quasiIso).2.1
     obtain ⟨hfin, hfree⟩ := hF 0 (Nat.zero_le _)
     obtain ⟨G, hG⟩ := exists_kernel_resolution N F
-    have hK := ih (kernel (F.π.f 0)) G (fun n hn => by
+    have hK := ih (kernel (F.π.f 0)) G (fun n hn ↦ by
       rw [hG n]
-      exact hF (n + 1) (by omega))
+      exact hF (n + 1) (by lia))
     apply modulePseudoCoherentFrom_of_kernel (F.complex.X 0) N (F.π.f 0) (-(↑(d + 1)))
     simpa only [Nat.cast_add, Nat.cast_one, neg_add_rev, neg_add_cancel_comm] using hK
 
@@ -422,31 +408,31 @@ theorem modulePseudoCoherent_iff_finiteness_and_resolutions_of_small
     (IsModulePseudoCoherent (R := R) M ↔
       Nonempty (FiniteFreeModuleResolution R M)) := by
   let N := ModuleCat.of R M
-  refine ⟨⟨fun h => finite_of_modulePseudoCoherentFrom N h le_rfl,
-    fun h => modulePseudoCoherentFrom_zero_of_finite N⟩,
-    ⟨fun h => finitePresentation_of_modulePseudoCoherentFrom N h,
-      fun h => modulePseudoCoherentFrom_neg_one_of_finitePresentation N⟩, ?_, ?_⟩
-  · exact fun d => ⟨fun h => ⟨chosenResolution N, fun n hn =>
-      chosenResolution_finiteFree N (-(d : ℤ)) h n (by omega)⟩,
-      fun ⟨F, hF⟩ => modulePseudoCoherentFrom_of_resolution d N F hF⟩
-  · have hU := pseudoCoherent_iff_all_of_small
+  refine ⟨⟨fun h ↦ finite_of_modulePseudoCoherentFrom N h le_rfl,
+    fun h ↦ modulePseudoCoherentFrom_zero_of_finite N⟩,
+    ⟨fun h ↦ finitePresentation_of_modulePseudoCoherentFrom N h,
+      fun h ↦ modulePseudoCoherentFrom_neg_one_of_finitePresentation N⟩, ?_, ?_⟩
+  · exact fun d ↦ ⟨fun h ↦ ⟨chosenResolution N, fun n hn ↦
+      chosenResolution_finiteFree N (-(d : ℤ)) h n (by lia)⟩,
+      fun ⟨F, hF⟩ ↦ modulePseudoCoherentFrom_of_resolution d N F hF⟩
+  · have hU := pseudoCoherent_iff_all
       ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj N)
     constructor
     · intro h
       have hfin : ∀ n : ℕ, Module.Finite R ((chosenResolution N).complex.X n) ∧
-          Module.Free R ((chosenResolution N).complex.X n) := fun n =>
-        chosenResolution_finiteFree N (-(n : ℤ)) ((hU.mp h) (-(n : ℤ))) n (by omega)
+          Module.Free R ((chosenResolution N).complex.X n) := fun n ↦
+        chosenResolution_finiteFree N (-(n : ℤ)) ((hU.mp h) (-(n : ℤ))) n (by lia)
       exact ⟨{
         toFreeModuleResolution := {
           toModuleResolution := chosenResolution N
-          free := fun n => (hfin n).2 }
-        finite := fun n => (hfin n).1 }⟩
+          free := fun n ↦ (hfin n).2 }
+        finite := fun n ↦ (hfin n).1 }⟩
     · rintro ⟨F⟩
       apply hU.mpr
       intro m
       have h := modulePseudoCoherentFrom_of_resolution (-m).toNat N
-        F.toModuleResolution (fun n _ => ⟨F.finite n, F.free n⟩)
-      exact IsPseudoCoherentFrom.mono h (by omega)
+        F.toModuleResolution (fun n _ ↦ ⟨F.finite n, F.free n⟩)
+      exact IsPseudoCoherentFrom.mono h (by lia)
 
 end Modules
 
@@ -460,7 +446,7 @@ private lemma isPseudoCoherent_of_forall_isModulePseudoCoherentFrom {R : Type u}
     (first : ∀ m : ℤ, (∀ i : ℤ, IsModulePseudoCoherentFrom (R := R) (M i) (m - i)) →
       IsPseudoCoherentFrom K m)
     (h : ∀ i : ℤ, IsModulePseudoCoherent (R := R) (M i)) : IsPseudoCoherent K :=
-  (pseudoCoherent_iff_all K).mpr fun m => first m fun i =>
+  (pseudoCoherent_iff_all K).mpr fun m ↦ first m fun i ↦
     (pseudoCoherent_iff_all ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj (M i))).mp
       (h i) (m - i)
 
@@ -482,8 +468,8 @@ private lemma exists_distinguished_single_stupidTrunc
   obtain ⟨ι, hιb⟩ := DerivedCategory.exists_hom_from_single_isIso_f L b
   obtain ⟨π, hπ⟩ := DerivedCategory.exists_hom_to_stupidTrunc_isIso_f L b
   have hMb : IsZero ((L.stupidTrunc (ComplexShape.embeddingUpIntLE (b - 1))).X b) :=
-    DerivedCategory.isZero_stupidTrunc_X_of_lt L (by omega)
-  have hcomp : ι ≫ π = 0 := HomologicalComplex.hom_ext _ _ fun i => by
+    DerivedCategory.isZero_stupidTrunc_X_of_lt L (by lia)
+  have hcomp : ι ≫ π = 0 := HomologicalComplex.hom_ext _ _ fun i ↦ by
     by_cases hi : i = b
     · subst hi
       exact hMb.eq_of_tgt _ _
@@ -520,12 +506,34 @@ private lemma zeroPseudoCoherentFrom_of_isStrictlyLE
     have := hαiso i hi
     have hsource := htarget.of_iso (asIso
       ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map α))
-    exact hsource.isIso (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj K) b i (by omega)) _
+    exact hsource.isIso (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj K) b i (by lia)) _
   · exact (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj K) b m hbm).epi _
 
+/-- The terms of the complex are pseudo-coherent to the required degree. -/
+private theorem isModulePseudoCoherentFrom_terms {m : ℤ} (n : ℕ)
+    {K : CochainComplex (ModuleCat.{v, u} R) ℤ}
+    (hterms : ∀ (i : ℤ), IsModulePseudoCoherentFrom (R := R) (K.X i) (m - i))
+    [K.IsStrictlyLE (m - 1 + (n + 1 : ℕ))] (i : ℤ) :
+    IsModulePseudoCoherentFrom (R := R) ((K.stupidTrunc
+      (ComplexShape.embeddingUpIntLE ((m - 1 + (n + 1 : ℕ)) - 1))).X i) (m - i) := by
+  let b : ℤ := m - 1 + (n + 1 : ℕ)
+  by_cases hib : i ≤ b - 1
+  · exact IsModulePseudoCoherentFrom.ofIso
+      (K.stupidTruncXIso _
+        (DerivedCategory.embeddingUpIntLE_f_toNat (b - 1) i hib)).symm _ (hterms i)
+  · have hLi := DerivedCategory.isZero_stupidTrunc_X_of_lt K (show b - 1 < i by lia)
+    by_cases hi : i = b
+    · subst i
+      have hKb1 : IsZero (K.X (b + 1)) := K.isZero_of_isStrictlyLE b (b + 1) (by lia)
+      have hz : IsModulePseudoCoherentFrom (R := R) (K.X (b + 1)) (m - b) :=
+        IsPseudoCoherentFrom.mono (hterms (b + 1)) (by lia)
+      exact IsModulePseudoCoherentFrom.ofIso (hKb1.isoZero ≪≫ hLi.isoZero.symm) _ hz
+    · have hKi : IsZero (K.X i) := K.isZero_of_isStrictlyLE b i (by lia)
+      exact IsModulePseudoCoherentFrom.ofIso
+        (hKi.isoZero ≪≫ hLi.isoZero.symm) _ (hterms i)
+
 /-- A complex vanishing above `m - 1 + n` whose degree-`i` term is `(m - i)`-pseudo-coherent
-is `m`-pseudo-coherent. -/
-@[sga "6 I 2.11" "Part a), special case"]
+is `m`-pseudo-coherent. See also [SGA, 6 I 2.11]. -/
 private lemma pseudoCoherentFrom_of_bound (m : ℤ) :
     ∀ n : ℕ, (K : CochainComplex (ModuleCat.{v} R) ℤ) → K.IsStrictlyLE (m - 1 + n) →
       (∀ i : ℤ, IsModulePseudoCoherentFrom (R := R) (K.X i) (m - i)) →
@@ -534,7 +542,7 @@ private lemma pseudoCoherentFrom_of_bound (m : ℤ) :
   induction n with
   | zero =>
       intro K hK hterms
-      exact zeroPseudoCoherentFrom_of_isStrictlyLE K (m - 1) m (by omega) (by simpa using hK)
+      exact zeroPseudoCoherentFrom_of_isStrictlyLE K (m - 1) m (by lia) (by simpa using hK)
         (by simpa using hterms m)
   | succ n ih =>
       intro K hK hterms
@@ -548,23 +556,9 @@ private lemma pseudoCoherentFrom_of_bound (m : ℤ) :
         intro i hi
         apply DerivedCategory.isZero_stupidTrunc_X_of_lt K
         dsimp [b]
-        omega
-      have hLterms : ∀ i : ℤ, IsModulePseudoCoherentFrom (R := R) (L.X i) (m - i) := by
-        intro i
-        by_cases hib : i ≤ b - 1
-        · exact IsModulePseudoCoherentFrom.ofIso
-            (K.stupidTruncXIso _
-              (DerivedCategory.embeddingUpIntLE_f_toNat (b - 1) i hib)).symm _ (hterms i)
-        · have hLi := DerivedCategory.isZero_stupidTrunc_X_of_lt K (show b - 1 < i by omega)
-          by_cases hi : i = b
-          · subst i
-            have hKb1 : IsZero (K.X (b + 1)) := K.isZero_of_isStrictlyLE b (b + 1) (by omega)
-            have hz : IsModulePseudoCoherentFrom (R := R) (K.X (b + 1)) (m - b) :=
-              IsPseudoCoherentFrom.mono (hterms (b + 1)) (by omega)
-            exact IsModulePseudoCoherentFrom.ofIso (hKb1.isoZero ≪≫ hLi.isoZero.symm) _ hz
-          · have hKi : IsZero (K.X i) := K.isZero_of_isStrictlyLE b i (by omega)
-            exact IsModulePseudoCoherentFrom.ofIso
-              (hKi.isoZero ≪≫ hLi.isoZero.symm) _ (hterms i)
+        lia
+      have hLterms : ∀ i : ℤ, IsModulePseudoCoherentFrom (R := R) (L.X i) (m - i) :=
+        isModulePseudoCoherentFrom_terms n hterms
       have hsingle : IsPseudoCoherentFrom
           ((DerivedCategory.singleFunctor (ModuleCat.{v} R) b).obj (K.X b)) m :=
         isPseudoCoherentFrom_single _ b m (hterms b)
@@ -574,8 +568,8 @@ private lemma pseudoCoherentFrom_of_bound (m : ℤ) :
 
 /-- A bounded-above complex with suitably pseudo-coherent terms is pseudo-coherent in the
 corresponding degrees. In particular, pseudo-coherence of every term implies pseudo-coherence
-of the complex. -/
-@[stacks 064Y, sga "5 VIII 5.1" "'if' direction", sga "6 I 2.11" "Part a), special case"]
+of the complex. See also [SGA, 6 I 2.11]. See also [SGA, 5 VIII 5.1]. -/
+@[stacks 064Y]
 theorem pseudoCoherentFrom_and_pseudoCoherent_of_boundedAbove
     (K : CochainComplex (ModuleCat.{v} R) ℤ) (hK : ∃ b : ℤ, K.IsStrictlyLE b) :
     (∀ m : ℤ, (∀ i : ℤ, IsModulePseudoCoherentFrom (R := R) (K.X i) (m - i)) →
@@ -590,11 +584,11 @@ theorem pseudoCoherentFrom_and_pseudoCoherent_of_boundedAbove
     let n : ℕ := (b - (m - 1)).toNat
     have hbound : b ≤ m - 1 + n := by
       dsimp [n]
-      omega
+      lia
     have hb' : K.IsStrictlyLE (m - 1 + n) := by
       apply (CochainComplex.isStrictlyLE_iff K (m - 1 + n)).2
       intro i hi
-      exact K.isZero_of_isStrictlyLE b i (by omega)
+      exact K.isZero_of_isStrictlyLE b i (by lia)
     exact pseudoCoherentFrom_of_bound m n K hb' hterms
   exact ⟨first, isPseudoCoherent_of_forall_isModulePseudoCoherentFrom _ K.X first⟩
 
@@ -620,7 +614,7 @@ private lemma pseudoCoherentFrom_of_isGE_of_isLE
   let e' : X ≅ (DerivedCategory.singleFunctor (ModuleCat.{v} R) d).obj
       ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) d).obj X) :=
     e ≪≫ (DerivedCategory.singleFunctor (ModuleCat.{v} R) d).mapIso q.symm
-  exact IsPseudoCoherentFrom.ofIso (isPseudoCoherentFrom_single _ d m h) e'.symm
+  exact IsPseudoCoherentFrom.of_iso (isPseudoCoherentFrom_single _ d m h) e'.symm
 
 /-- Below `d`, the canonical truncation `τ_{< d}` does not change cohomology. -/
 private lemma isIso_homology_truncLT (d i : ℤ) (hi : i < d)
@@ -641,8 +635,8 @@ private lemma isIso_homology_truncLT (d i : ℤ) (hi : i < d)
       ((DerivedCategory.TStructure.t.triangleLTGE d).obj X).mor₁)
     rw [DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff
       ((DerivedCategory.TStructure.t.triangleLTGE d).obj X)
-      (DerivedCategory.TStructure.t.triangleLTGE_distinguished d X) (i - 1) i (by omega)]
-    exact (DerivedCategory.isZero_of_isGE _ d (i - 1) (by omega)).eq_of_src _ _
+      (DerivedCategory.TStructure.t.triangleLTGE_distinguished d X) (i - 1) i (by lia)]
+    exact (DerivedCategory.isZero_of_isGE _ d (i - 1) (by lia)).eq_of_src _ _
   exact isIso_of_mono_of_epi _
 
 /-- In degree `d`, the canonical truncation `τ_{≥ d}` does not change cohomology. -/
@@ -654,10 +648,10 @@ private lemma isIso_homology_truncGE (d : ℤ)
   have hT := DerivedCategory.TStructure.t.triangleLTGE_distinguished d X
   have : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) d).map T.mor₂) := by
     rw [DerivedCategory.HomologySequence.epi_homologyMap_mor₂_iff T hT d (d + 1) rfl]
-    exact (DerivedCategory.isZero_of_isLE T.obj₁ (d - 1) (d + 1) (by omega)).eq_of_tgt _ _
+    exact (DerivedCategory.isZero_of_isLE T.obj₁ (d - 1) (d + 1) (by lia)).eq_of_tgt _ _
   have : Mono ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) d).map T.mor₂) := by
     rw [DerivedCategory.HomologySequence.mono_homologyMap_mor₂_iff T hT d]
-    exact (DerivedCategory.isZero_of_isLE T.obj₁ (d - 1) d (by omega)).eq_of_src _ _
+    exact (DerivedCategory.isZero_of_isLE T.obj₁ (d - 1) d (by lia)).eq_of_src _ _
   change IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) d).map T.mor₂)
   exact isIso_of_mono_of_epi _
 
@@ -674,6 +668,34 @@ private lemma pseudoCoherentFrom_truncGE (X : DerivedCategory (ModuleCat.{v} R))
     (asIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) d).map
       ((DerivedCategory.TStructure.t.truncGEπ d).app X))) _ h
 
+/-- The first term of the triangle is pseudo-coherent from `m`. -/
+private theorem isPseudoCoherentFrom_obj₁ {m : ℤ} {n : ℕ}
+    (ih : ∀ (X : DerivedCategory (ModuleCat.{v} R)) [X.IsLE (m + n)],
+      (∀ i : ℤ, IsModulePseudoCoherentFrom (R := R)
+        ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj X) (m - i)) →
+      IsPseudoCoherentFrom X m)
+    {X : DerivedCategory (ModuleCat.{v} R)}
+    (h : ∀ i : ℤ, IsModulePseudoCoherentFrom (R := R)
+      ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj X) (m - i)) :
+    IsPseudoCoherentFrom
+      ((DerivedCategory.TStructure.t.triangleLTGE (m + n + 1)).obj X).obj₁ m := by
+  let d : ℤ := m + n + 1
+  let T : Triangle (DerivedCategory (ModuleCat.{v, u} R)) :=
+    (DerivedCategory.TStructure.t.triangleLTGE d).obj X
+  let _ : T.obj₁.IsLE (m + n) := by
+    apply DerivedCategory.TStructure.t.isLE_of_le _ (d - 1) (m + n) (by
+      dsimp [d]
+      lia)
+  apply ih
+  intro i
+  by_cases hi : i < d
+  · have := isIso_homology_truncLT d i hi X
+    exact IsModulePseudoCoherentFrom.ofIso
+      (asIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
+        ((DerivedCategory.TStructure.t.truncLTι d).app X))).symm _ (h i)
+  · exact isModulePseudoCoherentFrom_of_isZero _
+      (DerivedCategory.isZero_of_isLE T.obj₁ (d - 1) i (by lia)) _
+
 /-- An object concentrated in degrees `≤ m + n` whose degree-`i` cohomology is
 `(m - i)`-pseudo-coherent is `m`-pseudo-coherent. -/
 private lemma pseudoCoherentFrom_boundedAbove_aux (m : ℤ) (n : ℕ)
@@ -688,31 +710,18 @@ private lemma pseudoCoherentFrom_boundedAbove_aux (m : ℤ) (n : ℕ)
       have hT := DerivedCategory.TStructure.t.triangleLTGE_distinguished m X
       have h₁ : IsPseudoCoherentFrom T.obj₁ m :=
         isPseudoCoherentFrom_of_homology_isZero T.obj₁ m
-          (fun i hi => DerivedCategory.isZero_of_isLE T.obj₁ (m - 1) i (by omega))
+          (fun i hi ↦ DerivedCategory.isZero_of_isLE T.obj₁ (m - 1) i (by lia))
       exact _root_.PseudoCoherence.isPseudoCoherent_of_distinguished_two m T hT h₁
         (pseudoCoherentFrom_truncGE X m m (by simpa using h m))
   | succ n ih =>
       let d : ℤ := m + n + 1
       let T := (DerivedCategory.TStructure.t.triangleLTGE d).obj X
       have hT := DerivedCategory.TStructure.t.triangleLTGE_distinguished d X
-      have h₁ : IsPseudoCoherentFrom T.obj₁ m := by
-        let _ : T.obj₁.IsLE (m + n) := by
-          apply DerivedCategory.TStructure.t.isLE_of_le _ (d - 1) (m + n) (by
-            dsimp [d]
-            omega)
-        apply ih
-        intro i
-        by_cases hi : i < d
-        · have := isIso_homology_truncLT d i hi X
-          exact IsModulePseudoCoherentFrom.ofIso
-            (asIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
-              ((DerivedCategory.TStructure.t.truncLTι d).app X))).symm _ (h i)
-        · exact isModulePseudoCoherentFrom_of_isZero _
-            (DerivedCategory.isZero_of_isLE T.obj₁ (d - 1) i (by omega)) _
+      have h₁ : IsPseudoCoherentFrom T.obj₁ m := isPseudoCoherentFrom_obj₁ ih h
       let _ : X.IsLE d := by
         apply DerivedCategory.TStructure.t.isLE_of_le _ (m + (n + 1 : ℕ)) d (by
           dsimp [d]
-          omega)
+          lia)
       exact _root_.PseudoCoherence.isPseudoCoherent_of_distinguished_two m T hT h₁
         (pseudoCoherentFrom_truncGE X d m (h d))
 
@@ -742,10 +751,10 @@ theorem pseudoCoherentFrom_and_pseudoCoherent_of_boundedAbove_cohomology
       intro i hi
       apply hb i
       dsimp [n] at hi ⊢
-      omega
+      lia
     exact pseudoCoherentFrom_boundedAbove_aux m n K h
   exact ⟨first, isPseudoCoherent_of_forall_isModulePseudoCoherentFrom K
-    (fun i => (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj K) first⟩
+    (fun i ↦ (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj K) first⟩
 
 end Cohomology
 

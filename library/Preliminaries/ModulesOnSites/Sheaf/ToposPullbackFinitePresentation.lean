@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullbackFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,49 +11,26 @@ public import Preliminaries.ModulesOnSites.Sheaf.BaseChangeUnitor
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleFinitePresentation
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackFree
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackLocalGeneration
-public import Preliminaries.ModulesOnSites.Colimits
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
 
 /-!
-# Finite presentation of sheaves of modules: the local criterion, and transport along a functor
+# The pullback of a sheaf of modules with a finite presentation
 
-A sheaf of modules on a ringed site is *of finite presentation* when it is locally the cokernel
-of a map between finite free modules. Mathlib formalizes this as
-`SheafOfModules.IsFinitePresentation`: the existence of a `SheafOfModules.QuasicoherentData`,
-i.e. of a *fixed family* of objects `X i` of the site covering the terminal object together
-with a finite `SheafOfModules.Presentation` of `M.over (X i)` for each `i`.
-
-This file proves three things. First, the fixed family can be replaced by a condition *local on
-each object*: a sheaf of modules with a finite global presentation on the members of some
-covering of each object is of finite presentation. Second, quasicoherent data transports along a
-functor between categories of sheaves of modules on two different sites, once that functor is
-given together with a family of *localized* functors. Third, for the pullback
-`f^*F = O_C ⊗_{f⁻¹O_D} f⁻¹F` along a morphism of ringed topoi, a finite global presentation of
-`F` pulls back to a finite global presentation of `f^*F`, and `f^*F` is of finite presentation
-as soon as `f⁻¹F` has a finite global presentation on the members of a covering of each object.
+Let `f` be a morphism of ringed topoi.
 
 ## Main definitions
 
-* `DCAG.Sheaves.FinitePresentation.pullbackModulesUnitIso`: the pullback of `O_D` along a
-  morphism of ringed topoi is `O_C`.
-* `DCAG.Sheaves.FinitePresentation.extendScalarsOver`: extension of scalars on a slice site,
-  with its adjunction, its unit isomorphism and its comparison with restriction to the slice.
-* `DCAG.Sheaves.FinitePresentation.presentationExtendScalarsOver`: a presentation restricted
-  to a slice site, transported across extension of scalars.
-* `DCAG.Sheaves.FinitePresentation.presentationPullbackModules`: a global presentation
-  transported along the pullback.
+* `DCAG.Sheaves.FinitePresentation.pullbackModulesUnitIso`: the pullback of the structure sheaf is
+  the structure sheaf.
+* `DCAG.Sheaves.FinitePresentation.presentationPullbackModules`: the pullback of a presentation.
 
 ## Main results
 
-* `DCAG.SheafOfModules.isFinitePresentation_of_locally_presented`: the local criterion.
-* `DCAG.Sheaves.FinitePresentation.preservesColimitsOfSize_pullbackModules`: pullback along a
-  morphism of ringed topoi preserves colimits.
-* `DCAG.Sheaves.FinitePresentation.presentationPullbackModules_isFinite`: the pullback of a
-  finite global presentation is finite, with the *same* index types for its generators and its
-  relations.
-* `DCAG.Sheaves.FinitePresentation.isFinitePresentation_pullbackModules_of_inverseImage_local`:
-  `f^*F` is of finite presentation when `f⁻¹F` has finite global presentations on the members of
-  a covering of each object.
+* `DCAG.SheafOfModules.isFinitePresentation_of_locally_presented`: a sheaf of modules with finite
+  presentations on a covering of every object is of finite presentation.
+* `DCAG.Sheaves.FinitePresentation.isFinitePresentation_pullbackModules_of_inverseImage_local`: the
+  pullback of `F` is of finite presentation if the inverse image of `F` has finite presentations on
+  a covering of every object.
 
 ## References
 
@@ -79,9 +57,8 @@ variable {C : Type u₁} [Category.{v} C] {J : GrothendieckTopology C} {R : Shea
   [∀ V : C, HasWeakSheafify (J.over V) AddCommGrpCat.{u}]
   [∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **The local criterion for finite presentation.** A sheaf of modules that has a finite
-global presentation on each member of some covering of each object of the site is of finite
-presentation. -/
+/-- A sheaf of modules is of finite presentation if every object has a covering on whose members the
+module has a finite presentation. -/
 theorem isFinitePresentation_of_locally_presented (M : _root_.SheafOfModules.{u} R)
     (hM : ∀ U : C, ∃ T : J.Cover U, ∀ (V : C) (g : V ⟶ U), T g →
       ∃ P : (M.over V).Presentation, P.IsFinite) :
@@ -140,8 +117,8 @@ noncomputable def extendScalarsFSharpUnitIso :
       (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).property
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O).property)
 
-/-- **The structure sheaf is its own pullback.** The pullback of `O_D`, viewed as a module over
-itself, along a morphism of ringed topoi is `O_C`. -/
+/-- The structure sheaf is its own pullback. The pullback of `O_D`, viewed as a module over itself,
+along a morphism of ringed topoi is `O_C`. -/
 noncomputable def pullbackModulesUnitIso :
     _root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ≅
       (f.pullbackModules).obj
@@ -158,7 +135,7 @@ instance preservesColimitsOfSize_pullbackModules :
 
 end RingedTopos
 
-/-! ### Extension of scalars and restriction to a slice site, at the level of presentations -/
+/-! ### Extension of scalars of presentations on a slice -/
 
 section ExtendScalarsOver
 
@@ -174,9 +151,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [∀ V : C, HasWeakSheafify (J.over V) AddCommGrpCat.{w}]
   [∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- **Extension of scalars on a slice site.** Extension of scalars along `θ` on the slice site
-over `V`, between the categories of modules over `(commRingSheaf J A₁ h₁).over V` and over
-`(commRingSheaf J A₂ h₂).over V`. -/
+/-- Extension of scalars of sheaves of modules on the slice over `V`. -/
 noncomputable def extendScalarsOver (V : C) :
     _root_.SheafOfModules.{w} ((commRingSheaf J A₁ h₁).over V) ⥤
       _root_.SheafOfModules.{w} ((commRingSheaf J A₂ h₂).over V) :=
@@ -210,8 +185,7 @@ noncomputable def extendScalarsOverUnitIso (V : C) :
   (DCAG.SheafOfModules.ChangeOfRings.baseChangeUnitor _
     (extendScalarsOverAdj θ h₁ h₂ V)).symm
 
-/-- Extension of scalars on the slice site over `V` commutes with restriction to `V`:
-`DCAG.Sheaves.LocalGeneration.extendScalarsOverIso`, with source spelled through
+/-- Extension of scalars commutes with restriction to the slice over `V`, for the functor
 `extendScalarsOver`. -/
 noncomputable def extendScalarsOverObjIso
     (M : _root_.SheafOfModules.{w} (commRingSheaf J A₁ h₁)) (V : C) :
@@ -219,9 +193,7 @@ noncomputable def extendScalarsOverObjIso
       ((extendScalars J θ h₁ h₂).obj M).over V :=
   extendScalarsOverIso θ h₁ h₂ V M
 
-/-- **Extension of scalars transports a presentation through restriction to a slice site.**
-A presentation of `M` restricted to `V` gives a presentation of the extension of scalars of
-`M`, restricted to `V`. -/
+/-- Extension of scalars transports a presentation through restriction to a slice site. -/
 noncomputable def presentationExtendScalarsOver
     (M : _root_.SheafOfModules.{w} (commRingSheaf J A₁ h₁)) (V : C)
     (P : (M.over V).Presentation) :
@@ -314,10 +286,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
   (f : RingedToposHom X Y)
 
 omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
-/-- **Pullback preserves finite presentation, given the inverse-image factor.** If the inverse
-image `f⁻¹F` has a finite global presentation on the members of some covering of each object of
-the source site (the hypothesis `hF`), then the pullback `f^*F = O_C ⊗_{f⁻¹O_D} f⁻¹F` is of
-finite presentation. -/
+/-- Pullback preserves finite presentation, given the inverse-image factor. -/
 theorem isFinitePresentation_pullbackModules_of_inverseImage_local
     (F : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
     (hF : ∀ U : X.C, ∃ T : X.J.Cover U, ∀ (V : X.C) (g : V ⟶ U), T g →

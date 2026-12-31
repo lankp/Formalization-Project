@@ -12,6 +12,7 @@ public import TriangulatedCategories.Functor
 public import TriangulatedCategories.Generation.CompactObjects
 public import TriangulatedCategories.Mates.Calculus
 public import TriangulatedCategories.Triangulated
+import TriangulatedCategories.Basic
 
 /-!
 # Transadjunctions and triadjunctions
@@ -130,8 +131,8 @@ are the 2-isomorphisms of `Trans`. -/
 lemma IsTransnatural.inv {T : C ⥤ C} {T' : C' ⥤ C'} {F G : C ⥤ C'}
     {ξ : T ⋙ F ≅ F ⋙ T'} {ζ : T ⋙ G ≅ G ⋙ T'} {e : F ≅ G}
     (h : IsTransnatural ξ ζ e.hom) : IsTransnatural ζ ξ e.inv := by
-  intro c
-  have hc := h c
+  refine isTransnatural_iff.2 fun c ↦ ?_
+  have hc := isTransnatural_iff.1 h c
   rw [← cancel_epi (e.hom.app (T.obj c)), e.hom_inv_id_app_assoc, reassoc_of% hc,
     ← T'.map_comp, e.hom_inv_id_app, T'.map_id, comp_id]
 
@@ -149,9 +150,9 @@ lemma counitTransnatural_iff_counitSquare :
         ξ.hom.app (G.obj d) ≫ T'.map (adj.counit.app d) =
           F.map (ζ.inv.app d) ≫ adj.counit.app (T'.obj d) :=
     eq_comm.trans (Iso.eq_inv_comp (F.mapIso (ζ.app d))).symm
-  rw [counitSquare_iff_app]
+  rw [counitSquare_iff_app, counitTransnatural_iff, isTransnatural_iff]
   refine forall_congr' fun d ↦ ?_
-  simpa [CounitTransnatural, IsTransnatural] using key d
+  simpa using key d
 
 /-- Condition (3) of Lemma B.4 is condition (3) of Lemma 7.4 (`lem:morph_adj`) for the pair
 `(ξ, ζ⁻¹)`: the square `G ξ ∘ η T = ζ⁻¹ F ∘ T η`. -/
@@ -162,15 +163,16 @@ lemma unitTransnatural_iff_unitSquare :
         T.map (adj.unit.app c) ≫ ζ.inv.app (F.obj c) := by
     rw [← Category.assoc]
     exact (Iso.eq_comp_inv (ζ.app (F.obj c))).symm
-  rw [unitSquare_iff_app]
+  rw [unitSquare_iff_app, unitTransnatural_iff, isTransnatural_iff]
   refine forall_congr' fun c ↦ ?_
-  simpa [UnitTransnatural, IsTransnatural, eq_comm] using key c
+  simpa [eq_comm] using key c
 
 /-- Condition (4) of Lemma B.4 is condition (4) of Lemma 7.4 (`lem:morph_adj`) for the pair
 `(ξ, ζ⁻¹)`. -/
 lemma homSquare_iff_homLadder :
-    HomSquare adj ξ ζ ↔ HomLadder adj adj ξ.hom ζ.inv :=
-  forall₃_congr fun _ _ _ ↦ eq_comm
+    HomSquare adj ξ ζ ↔ HomLadder adj adj ξ.hom ζ.inv := by
+  rw [homSquare_iff, homLadder_iff]
+  exact forall₃_congr fun _ _ _ ↦ eq_comm
 
 /-- **Lemma B.4** (`lem:equiv_transadj`).  Let `(F, ξ) : (C, T) → (C', T')` and
 `(G, ζ) : (C', T') → (C, T)` be 1-morphisms of categories with translation and `adj : F ⊣ G`
@@ -187,11 +189,13 @@ theorem areMates_tfae_isTransAdjunction :
     List.TFAE [AreMates adj ξ ζ, CounitTransnatural adj ξ ζ, UnitTransnatural adj ξ ζ,
       HomSquare adj ξ ζ, IsTransAdjunction adj ξ ζ] := by
   have h := mate_eq_tfae adj adj ξ.hom ζ.inv
+  rw [← areMates_iff] at h
   tfae_have 1 ↔ 2 := (h.out 1 2).trans (counitTransnatural_iff_counitSquare adj ξ ζ).symm
   tfae_have 1 ↔ 3 := (h.out 1 3).trans (unitTransnatural_iff_unitSquare adj ξ ζ).symm
   tfae_have 1 ↔ 4 := (h.out 1 4).trans (homSquare_iff_homLadder adj ξ ζ).symm
-  tfae_have 5 → 3 := And.left
-  tfae_have 3 → 5 := fun h₃ ↦ ⟨h₃, tfae_1_iff_2.1 (tfae_1_iff_3.2 h₃)⟩
+  tfae_have 5 → 3 := fun h₅ ↦ (isTransAdjunction_iff_and.1 h₅).1
+  tfae_have 3 → 5 := fun h₃ ↦
+    isTransAdjunction_iff_and.2 ⟨h₃, tfae_1_iff_2.1 (tfae_1_iff_3.2 h₃)⟩
   tfae_finish
 
 /-- Under the conditions of Lemma B.4, `ζ` is determined by `ξ`: `ζ⁻¹` is the mate of `ξ`.
@@ -199,7 +203,7 @@ theorem areMates_tfae_isTransAdjunction :
 private lemma inv_eq_mate_of_isTransAdjunction (h : IsTransAdjunction adj ξ ζ) :
     ζ.inv = mate adj adj ξ.hom := by
   have h₁ : AreMates adj ξ ζ := ((areMates_tfae_isTransAdjunction adj ξ ζ).out 5 1).1 h
-  exact h₁.symm
+  exact (areMates_iff.1 h₁).symm
 
 end B4
 
@@ -240,7 +244,7 @@ An adjunction in $\mathbf{Trans}$ is given by its unit and counit (`IsTransAdjun
 theorem existsUnique_isTransAdjunction [T.IsEquivalence] [T'.IsEquivalence] :
     ∃! ζ : T' ⋙ G ≅ G ⋙ T, IsTransAdjunction adj ξ ζ := by
   refine ⟨rightAdjointIso adj ξ, ?_, fun ζ hζ ↦ ?_⟩
-  · have h1 : AreMates adj ξ (rightAdjointIso adj ξ) := rfl
+  · have h1 : AreMates adj ξ (rightAdjointIso adj ξ) := areMates_iff.2 rfl
     have := areMates_tfae_isTransAdjunction adj ξ (rightAdjointIso adj ξ)
     exact (this.out 1 5).1 h1
   · have h := inv_eq_mate_of_isTransAdjunction adj ξ ζ hζ
@@ -291,9 +295,11 @@ theorem isEquivalence_iff_exists_isTransnatural :
     let adj : F ⊣ F.inv := F.asEquivalence.toAdjunction
     have := DCAG.CategoricalPreliminaries.isIso_mate adj adj ξ.hom
     let ζ : T' ⋙ F.inv ≅ F.inv ⋙ T := (asIso (mate adj adj ξ.hom)).symm
-    have h1 : AreMates adj ξ ζ := rfl
-    have h5 := ((areMates_tfae_isTransAdjunction adj ξ ζ).out 1 5).1 h1
-    exact ⟨F.inv, ζ, F.asEquivalence.unitIso, F.asEquivalence.counitIso, h5.1, h5.2⟩
+    have h1 : AreMates adj ξ ζ := areMates_iff.2 rfl
+    have h5 := isTransAdjunction_iff_and.1
+      (((areMates_tfae_isTransAdjunction adj ξ ζ).out 1 5).1 h1)
+    exact ⟨F.inv, ζ, F.asEquivalence.unitIso, F.asEquivalence.counitIso,
+      unitTransnatural_iff.1 h5.1, counitTransnatural_iff.1 h5.2⟩
   · rintro ⟨G, -, u, v, -, -⟩
     exact (CategoryTheory.Equivalence.mk F G u v).isEquivalence_functor
 
@@ -330,13 +336,14 @@ theorem existsUnique_isTransAdjunction_left [T.IsEquivalence] [T'.IsEquivalence]
     exact (mateEquiv adj adj).apply_symm_apply ζ.inv
   have : IsIso (mate adj adj α) := hα ▸ inferInstance
   have : IsIso α := (isIso_mate_iff_of_isEquivalence adj adj α).1 inferInstance
-  refine ⟨asIso α, ((areMates_tfae_isTransAdjunction adj (asIso α) ζ).out 1 5).1 hα,
+  have h1 : AreMates adj (asIso α) ζ := areMates_iff.2 hα
+  refine ⟨asIso α, ((areMates_tfae_isTransAdjunction adj (asIso α) ζ).out 1 5).1 h1,
     fun ξ hξ ↦ ?_⟩
   have h : AreMates adj ξ ζ := ((areMates_tfae_isTransAdjunction adj ξ ζ).out 5 1).1 hξ
   ext1
   exact (mateEquiv adj adj).injective (by
     rw [← mate_eq_mateEquiv, ← mate_eq_mateEquiv]
-    exact h.trans hα.symm)
+    exact (areMates_iff.1 h).trans hα.symm)
 
 /-- **Lemma B.5(1)** (`lem:adj_in_trans`), for left adjoints, first sentence: `G` has a left
 adjoint in `Cat` if and only if `(G, ζ)` has a left adjoint in `Trans`.
@@ -438,14 +445,15 @@ theorem isTrinatural_iff (η : ∀ A : C, F.obj A ⟶ G.obj A) :
   · intro h
     refine ⟨fun A B f ↦ ?_, fun A ↦ ?_⟩
     · obtain ⟨Z, g, k, hT⟩ := distinguished_cocone_triangle f
-      exact (h _ hT).1
+      exact (isTrinatural_iff_forall_distTriang.1 h _ hT).1
     · have h3 : (F.map (𝟙 (A⟦(1 : ℤ)⟧)) ≫ (F.commShiftIso (1 : ℤ)).hom.app A) ≫
           (η A)⟦(1 : ℤ)⟧' =
           η (A⟦(1 : ℤ)⟧) ≫ G.map (𝟙 (A⟦(1 : ℤ)⟧)) ≫ (G.commShiftIso (1 : ℤ)).hom.app A :=
-        (h _ (contractible_distinguished₂ A)).2.2
+        (isTrinatural_iff_forall_distTriang.1 h _ (contractible_distinguished₂ A)).2.2
       rw [F.map_id, G.map_id, id_comp, id_comp] at h3
       exact h3.symm
-  · rintro ⟨hnat, hsh⟩ T _
+  · rintro ⟨hnat, hsh⟩
+    refine isTrinatural_iff_forall_distTriang.2 fun T _ ↦ ?_
     refine ⟨hnat _, hnat _, ?_⟩
     rw [assoc, ← hsh, reassoc_of% (hnat T.mor₃)]
 
@@ -498,13 +506,14 @@ def Trinatural.ofIsTrinatural (η : ∀ A : C, F.obj A ⟶ G.obj A) (h : IsTrina
     let α : F ⟶ G := ⟨η, ((isTrinatural_iff η).1 h).1⟩
     have := commShift_of_isTrinatural α h
     exact NatTrans.shift_app_comm α n X
-  triangle_lift T hT :=
-    ⟨{ hom₁ := η T.obj₁
-       hom₂ := η T.obj₂
-       hom₃ := η T.obj₃
-       comm₁ := (h T hT).1
-       comm₂ := (h T hT).2.1
-       comm₃ := (h T hT).2.2 }, rfl, rfl, rfl⟩
+  triangle_lift T hT := by
+    have h' := isTrinatural_iff_forall_distTriang.1 h T hT
+    exact ⟨{ hom₁ := η T.obj₁
+             hom₂ := η T.obj₂
+             hom₃ := η T.obj₃
+             comm₁ := h'.1
+             comm₂ := h'.2.1
+             comm₃ := h'.2.2 }, rfl, rfl, rfl⟩
 
 /-- The inverse of a trinatural isomorphism is trinatural: trinatural isomorphisms are the
 2-isomorphisms of `Triang`. -/
@@ -531,13 +540,14 @@ theorem isTrinatural_tfae (α : F ⟶ G) :
       NatTrans.CommShift α ℤ, ∃ t : Trinatural F G, t.toNatTrans = α] := by
   tfae_have 1 ↔ 2 := by
     rw [isTrinatural_iff]
-    exact ⟨fun h ↦ h.2, fun h ↦ ⟨fun _ _ f ↦ α.naturality f, h⟩⟩
+    exact ⟨fun h ↦ Trans.isTransnatural_iff.2 h.2,
+      fun h ↦ ⟨fun _ _ f ↦ α.naturality f, Trans.isTransnatural_iff.1 h⟩⟩
   tfae_have 1 → 3 := commShift_of_isTrinatural α
   tfae_have 3 → 1 := fun _ ↦ isTrinatural_of_commShift α
-  tfae_have 3 → 4 := fun _ ↦ ⟨Trinatural.ofNatTrans α, rfl⟩
+  tfae_have 3 → 4 := fun _ ↦ ⟨Trinatural.ofNatTrans α, Trinatural.toNatTrans_ofNatTrans α⟩
   tfae_have 4 → 2 := by
-    rintro ⟨t, rfl⟩ X
-    exact (t.comm_shift X 1).symm
+    rintro ⟨t, rfl⟩
+    exact Trans.isTransnatural_iff.2 fun X ↦ (t.comm_shift X 1).symm
   tfae_finish
 
 end B7
@@ -637,14 +647,15 @@ theorem existsUnique_unitTransnatural :
     ∃! ζ : shiftFunctor D (1 : ℤ) ⋙ G ≅ G ⋙ shiftFunctor C (1 : ℤ),
       Trans.UnitTransnatural adj (F.commShiftIso (1 : ℤ)) ζ := by
   obtain ⟨ζ, hζ, -⟩ := Trans.existsUnique_isTransAdjunction adj (F.commShiftIso (1 : ℤ))
-  refine ⟨ζ, hζ.1, fun ζ' hζ' ↦ ?_⟩
+  have hη := (Trans.isTransAdjunction_iff_and.1 hζ).1
+  refine ⟨ζ, hη, fun ζ' hζ' ↦ ?_⟩
   have h : Trans.AreMates adj (F.commShiftIso (1 : ℤ)) ζ :=
-    ((Trans.areMates_tfae_isTransAdjunction adj _ ζ).out 3 1).1 hζ.1
+    ((Trans.areMates_tfae_isTransAdjunction adj _ ζ).out 3 1).1 hη
   have h' : Trans.AreMates adj (F.commShiftIso (1 : ℤ)) ζ' :=
     ((Trans.areMates_tfae_isTransAdjunction adj _ ζ').out 3 1).1 hζ'
   ext1
   rw [← Iso.inv_eq_inv]
-  exact h'.symm.trans h
+  exact (Trans.areMates_iff.1 h').symm.trans (Trans.areMates_iff.1 h)
 
 omit [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated D] [F.IsTriangulated] in
@@ -658,7 +669,7 @@ theorem commShiftIso_inv_eq_mate_of_isTrinatural_unit [G.CommShift ℤ]
   have h : Trans.AreMates adj (F.commShiftIso n) (G.commShiftIso n) :=
     ((Trans.areMates_tfae_isTransAdjunction adj (F.commShiftIso n)
       (G.commShiftIso n)).out 3 1).1 (unitTransnatural_commShiftIso adj hη n)
-  exact h.symm
+  exact (Trans.areMates_iff.1 h).symm
 
 /-- Complement to **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), uniqueness in all degrees:
 any `CommShift ℤ` structure on the right adjoint `G` for which the unit is trinatural is Mathlib's
@@ -808,15 +819,16 @@ theorem existsUnique_counitTransnatural :
     ∃! ξ : shiftFunctor C (1 : ℤ) ⋙ F ≅ F ⋙ shiftFunctor D (1 : ℤ),
       Trans.CounitTransnatural adj ξ (G.commShiftIso (1 : ℤ)) := by
   obtain ⟨ξ, hξ, -⟩ := Trans.existsUnique_isTransAdjunction_left adj (G.commShiftIso (1 : ℤ))
-  refine ⟨ξ, hξ.2, fun ξ' hξ' ↦ ?_⟩
+  have hε := (Trans.isTransAdjunction_iff_and.1 hξ).2
+  refine ⟨ξ, hε, fun ξ' hξ' ↦ ?_⟩
   have h : Trans.AreMates adj ξ (G.commShiftIso (1 : ℤ)) :=
-    ((Trans.areMates_tfae_isTransAdjunction adj ξ _).out 2 1).1 hξ.2
+    ((Trans.areMates_tfae_isTransAdjunction adj ξ _).out 2 1).1 hε
   have h' : Trans.AreMates adj ξ' (G.commShiftIso (1 : ℤ)) :=
     ((Trans.areMates_tfae_isTransAdjunction adj ξ' _).out 2 1).1 hξ'
   ext1
   exact (mateEquiv adj adj).injective (by
     rw [← mate_eq_mateEquiv, ← mate_eq_mateEquiv]
-    exact h'.trans h.symm)
+    exact (Trans.areMates_iff.1 h').trans (Trans.areMates_iff.1 h).symm)
 
 /-- Complement to **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), "there is a similar statement
 for left adjoints", uniqueness in all degrees: any `CommShift ℤ` structure on the left adjoint `F`

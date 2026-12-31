@@ -2,91 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteSurjectiveCoherentSupport/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.FiniteDirectImageCoherent.Basic
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
-public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
-public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
-public import SchemeTheory.Varieties.ComponentDegrees.Basic
-public import SchemeTheory.Schemes.CoherentPushforwardCriteria.ClosureSubscheme
-public import SchemeTheory.MorphismsOfSchemes.Support.Specialization
-public import SchemeTheory.MoreOnMorphisms.FiniteSingletonFibre
-public import Preliminaries.SheavesOnSpaces.ClosedImmersion.Pushforward
-public import Mathlib.Algebra.Category.Grp.Zero
-public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
-public import Mathlib.AlgebraicGeometry.Noetherian
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.Pushforward
+public import SchemeTheory.CohomologyOfSchemes.FiniteDirectImageCoherent.Basic
+public import SchemeTheory.MoreOnMorphisms.FiniteSingletonFibre
+public import SchemeTheory.MorphismsOfSchemes.Support.Specialization
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.Schemes.CoherentPushforwardCriteria.ClosureSubscheme
+public import SchemeTheory.Varieties.ComponentDegrees.Basic
 
 /-!
-# Coherent sheaves supported on an integral closed subscheme
+# Coherent modules with support an integral closed subscheme
 
-Let `f : Y ⟶ X` be a finite surjective morphism with `X` locally Noetherian and let `i : Z ⟶ X`
-be an integral closed subscheme with generic point `ξ`. This file constructs a coherent module
-on `Y` whose direct image has support exactly `Z` and whose stalk at `ξ` is annihilated by the
-maximal ideal of `𝒪_{X,ξ}`.
-
-The construction is the one in the source: pick `ξ'` in the fibre of `f` over `ξ`, let `W` be the
-reduced closed subscheme of `Y` supported on the closure of `{ξ'}`, and take `ℱ = j_* 𝒪_W` for
-`j : W ⟶ Y` the inclusion. Writing `g = j ≫ f`, the direct image `f_* ℱ` *is* `g_* 𝒪_W`: the two
-are definitionally equal, so no comparison isomorphism appears anywhere below.
+Let `f : Y ⟶ X` be finite and surjective with `X` locally Noetherian, and `Z` an integral closed
+subscheme of `X` with generic point `ξ`.  Then `Y` has a coherent module `ℱ` such that `f_* ℱ` has
+support `Z` and the maximal ideal of `𝒪_{X,ξ}` annihilates its stalk at `ξ`: the structure sheaf of
+the closure of a point over `ξ`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.FiniteSurjectiveCoherentSupport.isZero_stalk_pushforward_of_notMem`:
-  the stalk of a direct image of a sheaf of abelian groups vanishes at every point outside a
-  closed set containing the range of the morphism. Only closedness of that set is used, not
-  injectivity of the morphism.
-* `DCAG.AlgebraicGeometry.FiniteSurjectiveCoherentSupport.supp_pushforward_subset`: the
-  module-sheaf form of the same statement.
-* `DCAG.AlgebraicGeometry.FiniteSurjectiveCoherentSupport.nontrivial_stalk_unit`: the stalk of
-  the unit object of the category of sheaves of modules is nontrivial at every point.
-* `DCAG.AlgebraicGeometry.FiniteSurjectiveCoherentSupport.range_eq_closure_genericPoint`: the
-  range of a closed immersion with integral source is the closure of the image of the generic
-  point.
-* `DCAG.AlgebraicGeometry.FiniteSurjectiveCoherentSupport.subschemeι_genericPoint_closure`: the
-  generic point of the reduced closed subscheme supported on the closure of `{x}` maps to `x`.
-* `DCAG.AlgebraicGeometry.FiniteSurjectiveCoherentSupport.smul_maximalIdeal_stalk_eq_zero`: for
-  a finite morphism out of an integral scheme whose fibre over the image of the generic point is
-  a single point, the maximal ideal downstairs annihilates the stalk of the direct image of the
-  structure sheaf there.
-* `exists_isCoherent_of_pointClosure` is the construction with the point closure supplied as
-  data, and `exists_isCoherent_supp_pushforward_eq_range` is the theorem, both in the namespace
-  `DCAG.AlgebraicGeometry.FiniteSurjectiveCoherentSupport`.
-
-## Implementation notes
-
-Two places where the route taken here is shorter than the obvious one.
-
-The image point `g ξ'` is *equal* to `ξ`, not merely inseparable from it, so the annihilation
-statement is proved at `g ξ'` and transported by `subst`; the target point is a variable of
-`smul_maximalIdeal_stalk_eq_zero` precisely so that this is available. Routing the same transport
-through `TopCat.Presheaf.stalkCongr` instead would need the compatibility of
-`TopCat.Presheaf.stalkSpecializes` with the scalar action on the stalk of a presheaf of modules,
-which is not available in either tree.
-
-The containment `supp (f_* ℱ) ⊆ Z` is proved from closedness of `Set.range i` alone. The source
-argues instead that `f_* ℱ` is of the form `i_*(-)`, which needs the factorization of `g` through
-the scheme-theoretic image of `i` — available as
-`AlgebraicGeometry.Scheme.IdealSheafData.exists_lift_subschemeι_iff_range_subset_support` — and
-then the stalk vanishing for the closed *embedding* `i`. The hypothesis actually consumed by
-`ClosedImmersionSheaves.pushforwardStalkIsoOfEmptyPreimage` is only that the preimage of some
-neighbourhood of the point is empty, so neither the factorization nor injectivity is needed.
-
-Closedness of the support is likewise not needed: `Set.range i` is the closure of `{ξ}`, so the
-reverse containment follows from stability of the support of a quasi-coherent module under
-specialization, `AlgebraicGeometry.Scheme.Modules.stableUnderSpecialization_supp`.
+* `DCAG.AlgebraicGeometry.FiniteSurjectiveCoherentSupport.smul_maximalIdeal_stalk_eq_zero`: the
+  stalk at `ξ`.
+* `exists_isCoherent_supp_pushforward_eq_range`:
+  the module `ℱ`.
 
 ## References
 
-* [Stacks Project, Tag 01YO](https://stacks.math.columbia.edu/tag/01YO)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 01YO
 -/
 
 @[expose] public section
@@ -97,33 +44,27 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.FiniteSurjectiveCoherentSupport
 
-/-! ### Stalks of a direct image away from the range -/
+/-! ### The support of a direct image -/
 
-/-- The stalk of a direct image `p _* F` of a sheaf of abelian groups vanishes at every point
-outside a closed set containing the range of `p`.
-
-Only closedness of `K` is used: the complement of `K` is an open neighbourhood of `z` whose
-preimage is empty, which is the whole input of
-`ClosedImmersionSheaves.pushforwardStalkIsoOfEmptyPreimage`. In particular `p` need not be
-injective, so this applies to a finite morphism and not only to a closed immersion. -/
-@[ega "IV 21.9.1" "partial"]
-lemma isZero_stalk_pushforward_of_notMem {T S : TopCat.{u}} (p : T ⟶ S)
+/-- The stalk of a direct image `p_* F` at a point outside a closed set that contains the image of
+`p` is zero. -/
+theorem isZero_stalk_pushforward_of_notMem {T S : TopCat.{u}} (p : T ⟶ S)
     {F : T.Presheaf AddCommGrpCat.{u}} (hF : F.IsSheaf)
     {K : Set S} (hK : IsClosed K) (hrange : Set.range (ConcreteCategory.hom p) ⊆ K)
     {z : S} (hz : z ∉ K) :
     IsZero (TopCat.Presheaf.stalk (p _* F) z) := by
   let V : Opens S := ⟨Kᶜ, hK.isOpen_compl⟩
   have hV : (Opens.map p).obj V = ⊥ :=
-    le_antisymm (fun w hw => hw (hrange (Set.mem_range_self w))) bot_le
+    le_antisymm (fun w hw ↦ hw (hrange (Set.mem_range_self w))) bot_le
   have hterm : IsTerminal (TopCat.Presheaf.stalk (p _* F) z) :=
     IsTerminal.ofIso (ClosedImmersionSheaves.isTerminalPushforwardObj p hF V hV)
       (ClosedImmersionSheaves.pushforwardStalkIsoOfEmptyPreimage p hF z V hz hV)
   exact IsZero.of_iso (isZero_zero AddCommGrpCat.{u})
     (hterm.uniqueUpToIso HasZeroObject.zeroIsTerminal)
 
-/-- The support of a direct image of a sheaf of modules is contained in every closed set
-containing the range of the morphism. -/
-lemma supp_pushforward_subset {W X : Scheme.{u}} (g : W ⟶ X) (N : W.Modules)
+/-- The support of a direct image `g_* N` lies in every closed set that contains the image of `g`.
+-/
+theorem supp_pushforward_subset {W X : Scheme.{u}} (g : W ⟶ X) (N : W.Modules)
     {K : Set X} (hK : IsClosed K) (hrange : Set.range g.base ⊆ K) :
     SheafOfModules.supp ((Scheme.Modules.pushforward g).obj N) ⊆ K := by
   rintro z ⟨a, ha⟩
@@ -131,14 +72,10 @@ lemma supp_pushforward_subset {W X : Scheme.{u}} (g : W ⟶ X) (N : W.Modules)
   exact ha ((AddCommGrpCat.subsingleton_of_isZero
     (isZero_stalk_pushforward_of_notMem g.base (Scheme.Modules.isSheaf N) hK hrange hzK)).elim a 0)
 
-/-! ### The stalks of the structure sheaf as a sheaf of modules -/
+/-! ### Stalks of the structure sheaf -/
 
-/-- The stalk of the unit object of the category of sheaves of modules on a scheme is nontrivial
-at every point: it is the stalk of the structure sheaf, which is a local ring.
-
-The stalk is computed in `AddCommGrpCat` and the ring stalk in `CommRingCat`, so the two
-forgetful functors have to be commuted past the defining filtered colimit. -/
-lemma nontrivial_stalk_unit (W : Scheme.{u}) (x : W) :
+/-- The stalks of the structure sheaf, as a module, are not zero. -/
+theorem nontrivial_stalk_unit (W : Scheme.{u}) (x : W) :
     Nontrivial (TopCat.Presheaf.stalk (C := Ab.{u})
       (SheafOfModules.unit W.ringCatSheaf).val.presheaf x) := by
   let D₀ := (OpenNhds.inclusion x).op ⋙ W.presheaf
@@ -153,9 +90,9 @@ lemma nontrivial_stalk_unit (W : Scheme.{u}) (x : W) :
     (ConcreteCategory.bijective_of_isIso eCR.hom).injective.nontrivial
   exact (ConcreteCategory.bijective_of_isIso eAb.hom).injective.nontrivial
 
-/-- The generic point of an integral scheme lies in the support of the direct image of its
-structure sheaf, provided the fibre of the morphism over its image is that point alone. -/
-lemma mem_supp_pushforward_unit {W X : Scheme.{u}} (g : W ⟶ X) [IsFinite g] [IsIntegral W]
+/-- Let `g : W ⟶ X` be finite with `W` integral, and let the fibre over the image of the generic
+point be one point. Then this image lies in the support of `g_* 𝒪_W`. -/
+theorem mem_supp_pushforward_unit {W X : Scheme.{u}} (g : W ⟶ X) [IsFinite g] [IsIntegral W]
     (hfibre : g.base ⁻¹' ({g (genericPoint W)} : Set X) = {genericPoint W}) :
     g (genericPoint W) ∈ SheafOfModules.supp
       ((Scheme.Modules.pushforward g).obj (SheafOfModules.unit W.ringCatSheaf)) := by
@@ -174,16 +111,8 @@ lemma mem_supp_pushforward_unit {W X : Scheme.{u}} (g : W ⟶ X) [IsFinite g] [I
   have := (ConcreteCategory.bijective_of_isIso e.hom).injective.nontrivial
   exact exists_ne 0
 
-/-! ### A scalar that annihilates one side of an isomorphism annihilates the other -/
-
-/-- If a ring element annihilates `M` and `M` is isomorphic to `N` in `ModuleCat R`, then it
-annihilates `N`.
-
-Every typeclass argument here is a variable, so the scalar actions in the statement are the ones
-carried by `e` rather than ones instance search has to rediscover at the application site; that
-is what makes this usable against an isomorphism whose module structures are supplied as inlined
-`let`s. -/
-lemma smul_eq_zero_of_moduleCatIso {R : Type u} [Ring R] {M N : Type u}
+/-- If `a` annihilates `M` and `M ≅ N`, then `a` annihilates `N`. -/
+theorem smul_eq_zero_of_moduleCatIso {R : Type u} [Ring R] {M N : Type u}
     [AddCommGroup M] [AddCommGroup N] [Module R M] [Module R N]
     (e : ModuleCat.of R M ≅ ModuleCat.of R N) {a : R} (ha : ∀ m : M, a • m = 0) (n : N) :
     a • n = 0 := by
@@ -196,9 +125,8 @@ lemma smul_eq_zero_of_moduleCatIso {R : Type u} [Ring R] {M N : Type u}
 alias range_eq_closure_genericPoint :=
   _root_.DCAG.AlgebraicGeometry.ComponentDegrees.range_eq_closure_genericPoint
 
-/-- The generic point of the reduced closed subscheme supported on the closure of `{x}` maps to
-`x`. -/
-lemma subschemeι_genericPoint_closure {X : Scheme.{u}} (x : X) :
+/-- The generic point of the reduced closed subscheme on the closure of `x` maps to `x`. -/
+theorem subschemeι_genericPoint_closure {X : Scheme.{u}} (x : X) :
     (letI := Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure x
      (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X))).subschemeι
        (genericPoint (Scheme.IdealSheafData.vanishingIdeal
@@ -207,28 +135,20 @@ lemma subschemeι_genericPoint_closure {X : Scheme.{u}} (x : X) :
   set I : X.IdealSheafData :=
     Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X)) with hI
   have hsupport : (I.support : Set X) = closure ({x} : Set X) := by
-    rw [hI, Scheme.IdealSheafData.coe_support_vanishingIdeal]
-    rfl
+    rw [hI]
+    exact Scheme.IdealSheafData.coe_support_vanishingIdeal _
   have hclosure : closure ({I.subschemeι (genericPoint I.subscheme)} : Set X) =
       closure ({x} : Set X) := by
     rw [← Set.image_singleton, I.subschemeι.isClosedEmbedding.closure_image_eq,
       genericPoint_closure, Set.image_univ, I.range_subschemeι, hsupport]
   exact isGenericPoint_closure.eq (hclosure ▸ isGenericPoint_closure)
 
-/-! ### Annihilation of the generic stalk -/
+/-! ### The stalk at the generic point -/
 
-/-- Let `g : W ⟶ X` be a finite morphism out of an integral scheme whose fibre over the image `q`
-of the generic point `ξ'` of `W` is that single point. Then the maximal ideal of `𝒪_{X,q}`
-annihilates the stalk of `g_* 𝒪_W` at `q`.
-
-That stalk is the stalk of `𝒪_W` at `ξ'` by
-`AlgebraicGeometry.stalk_isomorphic_pushforward_of_finite_singleton_fiber`, and the latter is a
-field, so the local homomorphism `𝒪_{X,q} ⟶ 𝒪_{W,ξ'}` kills the maximal ideal outright.
-
-The target point `q` is a variable, with the identification `g ξ' = q` a hypothesis, so that
-transport to another spelling of the point is a `subst` rather than a comparison of stalks along
-`TopCat.Presheaf.stalkSpecializes`. -/
-lemma smul_maximalIdeal_stalk_eq_zero {W X : Scheme.{u}} (g : W ⟶ X) [IsFinite g] [IsIntegral W]
+/-- Let `g : W ⟶ X` be finite with `W` integral, and let the fibre over the image `q` of the generic
+point be one point.  Then the maximal ideal of `𝒪_{X,q}` annihilates the stalk of `g_* 𝒪_W` at `q`.
+-/
+theorem smul_maximalIdeal_stalk_eq_zero {W X : Scheme.{u}} (g : W ⟶ X) [IsFinite g] [IsIntegral W]
     (hfibre : g.base ⁻¹' ({g (genericPoint W)} : Set X) = {genericPoint W})
     (q : X) (hq : g (genericPoint W) = q) :
     (letI : Module (X.presheaf.stalk q)
@@ -266,32 +186,47 @@ lemma smul_maximalIdeal_stalk_eq_zero {W X : Scheme.{u}} (g : W ⟶ X) [IsFinite
   have hkill : g.stalkMap (genericPoint W) a = 0 := by
     by_contra hne
     exact ((IsLocalRing.mem_maximalIdeal _).mp ha)
-      (IsLocalHom.map_nonunit (f := (g.stalkMap (genericPoint W)).hom) a
-        (isUnit_iff_ne_zero.mpr hne))
+      (IsLocalHom.map_nonunit (f := (g.stalkMap (genericPoint W)).hom) a (isUnit_iff_ne_zero.2 hne))
   have hsource : ∀ r : TopCat.Presheaf.stalk (C := Ab.{u})
-      (SheafOfModules.unit W.ringCatSheaf).val.presheaf (genericPoint W), a • r = 0 := by
-    intro r
+      (SheafOfModules.unit W.ringCatSheaf).val.presheaf (genericPoint W), a • r = 0 := fun r ↦ by
     change (g.stalkMap (genericPoint W) a) • r = 0
     rw [hkill, zero_smul]
   exact smul_eq_zero_of_moduleCatIso e hsource s
 
-/-! ### The theorem -/
+/-! ### The module -/
 
-/-- The fibre of a finite morphism out of an integral scheme over the image of the generic point
-is that point alone. -/
-private lemma preimage_singleton_genericPoint_eq {W X : Scheme.{u}} (g : W ⟶ X) [IsFinite g]
+/-- Let `g : W ⟶ X` be finite with `W` integral.  The fibre over the image of the generic point is
+one point. -/
+private theorem preimage_singleton_genericPoint_eq {W X : Scheme.{u}} (g : W ⟶ X) [IsFinite g]
     [IsIntegral W] : g.base ⁻¹' ({g (genericPoint W)} : Set X) = {genericPoint W} := by
   have _ : DiscreteTopology (g.base ⁻¹' ({g (genericPoint W)} : Set X)) :=
     isDiscrete_iff_discreteTopology.mp (g.isDiscrete_preimage_singleton (g (genericPoint W)))
   ext z
   simp only [Set.mem_preimage, Set.mem_singleton_iff]
-  refine ⟨fun hz => ?_, fun h => by rw [h]⟩
+  refine ⟨fun hz ↦ ?_, fun h ↦ by rw [h]⟩
   have hsp : (⟨genericPoint W, rfl⟩ : g.base ⁻¹' ({g (genericPoint W)} : Set X)) ⤳ ⟨z, hz⟩ :=
     (subtype_specializes_iff _ _).mpr (genericPoint_specializes z)
   exact (congrArg Subtype.val (specializes_iff_eq.mp hsp)).symm
 
-/-- The construction behind [Stacks, Tag 01YO], with the closure of the chosen point of the fibre
-supplied as an integral closed subscheme `j : W ⟶ Y` whose generic point lies over `ξ`. -/
+/-- Let `f : Y ⟶ X` be a morphism, `i : Z ⟶ X` a closed immersion and `j : W ⟶ Y` a closed immersion
+with `W` and `Z` integral.  If the generic point of `W` maps to that of `Z`, then the image of `W`
+in `X` lies in `Z`. -/
+private theorem range_comp_subset_range {X Y Z W : Scheme.{u}} (f : Y ⟶ X) (i : Z ⟶ X)
+    [IsClosedImmersion i] [IsIntegral Z] (j : W ⟶ Y) [IsClosedImmersion j] [IsIntegral W]
+    (h : f (j (genericPoint W)) = i (genericPoint Z)) :
+    Set.range (j ≫ f).base ⊆ Set.range i.base := by
+  rw [range_eq_closure_genericPoint i]
+  rintro _ ⟨w, rfl⟩
+  have hw : j w ∈ closure ({j (genericPoint W)} : Set Y) :=
+    range_eq_closure_genericPoint j ▸ ⟨w, rfl⟩
+  have hs := (specializes_iff_mem_closure.mpr hw).map f.continuous
+  rw [h] at hs
+  exact specializes_iff_mem_closure.mp hs
+
+/-- Let `f : Y ⟶ X` be finite with `X` locally Noetherian, `Z ⊆ X` and `W ⊆ Y` integral closed
+subschemes, such that the generic point of `W` maps to the generic point `ξ` of `Z`.  Then `Y` has a
+coherent `ℱ` such that `f_* ℱ` has support `Z` and its stalk at `ξ` is annihilated by the maximal
+ideal. -/
 theorem exists_isCoherent_of_pointClosure {X Y Z W : Scheme.{u}} (f : Y ⟶ X) [IsFinite f]
     [IsLocallyNoetherian X] (i : Z ⟶ X) [IsClosedImmersion i] [IsIntegral Z]
     (j : W ⟶ Y) [IsClosedImmersion j] [IsIntegral W]
@@ -311,24 +246,15 @@ theorem exists_isCoherent_of_pointClosure {X Y Z W : Scheme.{u}} (f : Y ⟶ X) [
   have _ : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian f
   have _ : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian j
   have hgpoint : (j ≫ f) (genericPoint W) = i (genericPoint Z) := hpoint
-  -- the two ranges, as closures of the two generic points
   have hiclosure : Set.range i.base = closure ({i (genericPoint Z)} : Set X) :=
     range_eq_closure_genericPoint i
-  have hrange : Set.range (j ≫ f).base ⊆ Set.range i.base := by
-    rw [hiclosure]
-    rintro z ⟨w, rfl⟩
-    have hw : j w ∈ closure ({j (genericPoint W)} : Set Y) :=
-      range_eq_closure_genericPoint j ▸ ⟨w, rfl⟩
-    have hsp := (specializes_iff_mem_closure.mpr hw).map f.continuous
-    rw [hpoint] at hsp
-    exact specializes_iff_mem_closure.mp hsp
   have hfibre := preimage_singleton_genericPoint_eq (j ≫ f)
   refine ⟨(Scheme.Modules.pushforward j).obj (SheafOfModules.unit W.ringCatSheaf),
-    FiniteDirectImageCoherent.isCoherent_pushforward_of_isFinite j _, ?_, fun a ha s => ?_⟩
+    FiniteDirectImageCoherent.isCoherent_pushforward_of_isFinite j _, ?_, fun a ha s ↦ ?_⟩
   · change SheafOfModules.supp ((Scheme.Modules.pushforward (j ≫ f)).obj
       (SheafOfModules.unit W.ringCatSheaf)) = Set.range i.base
     refine Set.Subset.antisymm (supp_pushforward_subset (j ≫ f) _
-      i.isClosedEmbedding.isClosed_range hrange) ?_
+      i.isClosedEmbedding.isClosed_range (range_comp_subset_range f i j hpoint)) ?_
     have hxgen : IsGenericPoint (i (genericPoint Z)) (Set.range i.base) := hiclosure.symm
     have _ : ((Scheme.Modules.pushforward (j ≫ f)).obj
         (SheafOfModules.unit W.ringCatSheaf)).IsQuasicoherent :=
@@ -340,10 +266,9 @@ theorem exists_isCoherent_of_pointClosure {X Y Z W : Scheme.{u}} (f : Y ⟶ X) [
     exact mem_supp_pushforward_unit (j ≫ f) hfibre
   · exact smul_maximalIdeal_stalk_eq_zero (j ≫ f) hfibre (i (genericPoint Z)) hgpoint a ha s
 
-/-- **[Stacks, Tag 01YO].** Let `f : Y ⟶ X` be finite and surjective with `X` locally Noetherian
-and let `i : Z ⟶ X` be an integral closed subscheme with generic point `ξ`. Then there is a
-coherent module `ℱ` on `Y` whose direct image `f_* ℱ` has support exactly `Z` and whose stalk at
-`ξ` is annihilated by the maximal ideal of `𝒪_{X,ξ}`. -/
+/-- Let `f : Y ⟶ X` be finite and surjective with `X` locally Noetherian, and `Z` an integral closed
+subscheme of `X` with generic point `ξ`.  Then `Y` has a coherent `ℱ` such that `f_* ℱ` has support
+`Z` and its stalk at `ξ` is annihilated by the maximal ideal of `𝒪_{X,ξ}`. -/
 @[stacks 01YO]
 theorem exists_isCoherent_supp_pushforward_eq_range
     {X Y Z : Scheme.{u}} (f : Y ⟶ X) [IsFinite f] [Surjective f]
@@ -366,5 +291,3 @@ theorem exists_isCoherent_supp_pushforward_eq_range
     (by rw [subschemeι_genericPoint_closure y, hy])
 
 end DCAG.AlgebraicGeometry.FiniteSurjectiveCoherentSupport
-
-end

@@ -2,39 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/SchemeTheoreticImageValuativePoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseOpenSchemeLocus
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.UnramifiedMonomorphism
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.DecentOpenSubspace
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Reasonable
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.UnramifiedMonomorphism
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImmersionFactorization
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactSchemeTheoreticImageDense
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ImageRepresentableInduction
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Valuative.Criterion
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtPoint
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CodimensionZeroPoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.LargeFieldPoints
+public import Mathlib.Algebra.GroupWithZero.Submonoid.CancelMulZero
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MorphismsOfSchemes.Closure.ImageValuativeDiagram
 
 /-!
-# Reaching a point of the scheme-theoretic image by a valuation ring
+# Points of the scheme-theoretic image and valuation rings
 
-Let `f : X ⟶ Y` be a quasi-compact morphism of algebraic spaces over a scheme `S` contained in
-a big fppf site `B`, let `Z` be its scheme-theoretic image and let `z` be a point of `|Z|`.
-Then there are a valuation ring `A` with fraction field `K` and a commutative diagram whose top
-edge is `Spec K ⟶ X`, whose bottom edge is `Spec A ⟶ Z`, whose left edge is the inclusion of
-`A` in `K` and whose right edge is the canonical morphism `X ⟶ Z`, and whose bottom edge
-carries the closed point of `Spec A` to `z`. As a consequence, a quasi-compact morphism reaches
-every point of codimension zero of its scheme-theoretic image.
-
-## Main results
-
-The names below live in the namespace `AlgebraicGeometry.Space`.
-
-* `exists_valuativeSquare_toSchemeTheoreticImage`: every point of the scheme-theoretic image of
-  a quasi-compact morphism is the image of the closed point of a valuative square over the
-  canonical morphism to the image.
+Let `f : X ⟶ Y` be a quasi-compact morphism of algebraic spaces with scheme-theoretic image `Z`, and
+let `z` be a point of `Z`. There are a valuation ring `A` with fraction field `K` and compatible
+morphisms `Spec K ⟶ X` and `Spec A ⟶ Z` such that the closed point of `Spec A` maps to `z`.
 
 ## References
 
@@ -51,69 +43,55 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-! ### Valuation rings inside a residue field -/
+/-! ### Points of the image of a morphism of schemes -/
 
-/-- **A specialization in a scheme is witnessed by a valuation subring of a residue field.**
-If `m w` specializes to `v`, then the local homomorphism `𝒪_{V, v} → 𝒪_{V, m w} → κ(m w) → κ(w)`
-factors through a valuation subring `A` of `κ(w)`, and the resulting `Spec A ⟶ V` carries the
-closed point to `v`, restricts over `κ(w)` to the composite `Spec κ(w) ⟶ W ⟶ V`, and has image
-inside the closure of the image of `m`. -/
-private theorem exists_valuationSubring_of_specializes {V W : Scheme.{u}} (m : W ⟶ V) (w : W)
-    {v : V} (hsp : m w ⤳ v) :
-    ∃ (A : ValuationSubring (W.residueField w)) (vA : Spec (.of A) ⟶ V),
-      Spec.map (CommRingCat.ofHom (algebraMap A (W.residueField w))) ≫ vA =
-          W.fromSpecResidueField w ≫ m ∧
-        vA (closedPoint A) = v ∧
-        Set.range (vA : Spec (.of A) → V) ⊆ closure (Set.range (m : W → V)) := by
-  let φ : V.presheaf.stalk v ⟶ CommRingCat.of (W.residueField w) :=
-    V.presheaf.stalkSpecializes hsp ≫ V.residue (m w) ≫ m.residueFieldMap w
-  obtain ⟨A, hA, hAlocal⟩ := IsLocalRing.exists_factor_valuationRing φ.hom
-  let localMap : CommRingCat.of (V.presheaf.stalk v) ⟶ CommRingCat.of A :=
+/-- Let `R` be a domain with fraction field `K`. The morphism `Spec K ⟶ Spec R` maps the point to
+the generic point. -/
+theorem spec_algebraMap_closedPoint_eq_genericPoint
+    {R K : Type u} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFractionRing R K] :
+    (Spec.map (CommRingCat.ofHom (algebraMap R K)) : Spec (.of K) ⟶ Spec (.of R))
+        (IsLocalRing.closedPoint K) =
+      genericPoint (Spec (.of R)) := by
+  apply PrimeSpectrum.ext
+  change Ideal.comap (algebraMap R K) (IsLocalRing.maximalIdeal K) = _
+  rw [genericPoint_eq_bot_of_affine, IsLocalRing.maximalIdeal_eq_bot,
+    Ideal.comap_bot_of_injective _ (IsFractionRing.injective R K)]
+  rfl
+
+/-- Let `g : Spec K ⟶ T` be a morphism from the spectrum of a field and `y` a specialization of its
+image. It extends to `Spec A ⟶ T` with a valuation ring `A` of `K` whose closed point maps to `y`,
+and its image lies in the closure of the image of `g`. -/
+theorem exists_valuationSubring_map_closedPoint_eq {T : Scheme.{u}} {K : Type u} [Field K]
+    (g : Spec (.of K) ⟶ T) (y : T) (h : g (IsLocalRing.closedPoint K) ⤳ y) :
+    ∃ (A : ValuationSubring K) (m : Spec (.of A) ⟶ T),
+      Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ m = g ∧ m (IsLocalRing.closedPoint A) = y ∧
+        Set.range m ⊆ closure {g (IsLocalRing.closedPoint K)} := by
+  let φ : T.presheaf.stalk y ⟶ CommRingCat.of K :=
+    T.presheaf.stalkSpecializes h ≫ Scheme.stalkClosedPointTo g
+  have hφ : Spec.map φ ≫ T.fromSpecStalk y = g := by
+    rw [Spec.map_comp, Category.assoc, Scheme.SpecMap_stalkSpecializes_fromSpecStalk h]
+    exact Scheme.Spec_stalkClosedPointTo_fromSpecStalk (f := g)
+  obtain ⟨A, hA, hlocal⟩ := IsLocalRing.exists_factor_valuationRing φ.hom
+  let ψ : T.presheaf.stalk y ⟶ CommRingCat.of A :=
     CommRingCat.ofHom (φ.hom.codRestrict A.toSubring hA)
-  let _ : IsLocalHom localMap.hom := hAlocal
-  set vA : Spec (.of A) ⟶ V := Spec.map localMap ≫ V.fromSpecStalk v with hvAdef
-  have hfac : Spec.map (CommRingCat.ofHom (algebraMap A (W.residueField w))) ≫ vA =
-      W.fromSpecResidueField w ≫ m := by
-    have hring : CommRingCat.ofHom ((algebraMap A (W.residueField w)).comp localMap.hom) = φ :=
-      CommRingCat.hom_ext (by ext a; rfl)
-    calc Spec.map (CommRingCat.ofHom (algebraMap A (W.residueField w))) ≫ vA
-        = Spec.map (localMap ≫ CommRingCat.ofHom (algebraMap A (W.residueField w))) ≫
-            V.fromSpecStalk v := by rw [hvAdef, ← Spec.map_comp_assoc]
-      _ = Spec.map φ ≫ V.fromSpecStalk v := by rw [← CommRingCat.ofHom_comp, hring]
-      _ = W.fromSpecResidueField w ≫ m := by
-            change Spec.map (V.presheaf.stalkSpecializes hsp ≫
-              V.residue (m w) ≫ m.residueFieldMap w) ≫ V.fromSpecStalk v = _
-            rw [Spec.map_comp, Spec.map_comp, Category.assoc, Category.assoc,
-              Scheme.SpecMap_stalkSpecializes_fromSpecStalk hsp]
-            exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField m w
-  refine ⟨A, vA, hfac, ?_, ?_⟩
-  · rw [hvAdef]
-    change V.fromSpecStalk v (Spec.map localMap (closedPoint A)) = v
-    rw [show Spec.map localMap (closedPoint A) = closedPoint (V.presheaf.stalk v) from
-      IsLocalRing.comap_closedPoint localMap.hom]
-    exact Scheme.fromSpecStalk_closedPoint
-  · obtain ⟨t⟩ : Nonempty (Spec (CommRingCat.of (W.residueField w))) :=
-      ⟨closedPoint (W.residueField w)⟩
-    have ht : Spec.map (CommRingCat.ofHom (algebraMap A (W.residueField w))) t =
-        genericPoint (Spec (CommRingCat.of A)) := by
-      have : t.asIdeal.IsPrime := t.isPrime
-      apply PrimeSpectrum.ext
-      change Ideal.comap (algebraMap A (W.residueField w)) t.asIdeal = _
-      rw [genericPoint_eq_bot_of_affine, Ideal.eq_bot_of_prime t.asIdeal]
-      ext x
-      simp
-    have hgen : vA (genericPoint (Spec (CommRingCat.of A))) = m w := by
-      rw [← ht, ← Scheme.Hom.comp_apply, hfac, Scheme.Hom.comp_apply,
-        Scheme.fromSpecResidueField_apply]
-    rintro _ ⟨p, rfl⟩
-    have hspec : vA (genericPoint (Spec (CommRingCat.of A))) ⤳ vA p :=
-      (genericPoint_specializes p).map vA.base.hom.continuous
-    rw [hgen] at hspec
-    exact closure_mono
-      (Set.singleton_subset_iff.2 (Set.mem_range.2 ⟨w, rfl⟩)) hspec.mem_closure
+  have hm : Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ Spec.map ψ ≫ T.fromSpecStalk y = g := by
+    rw [← Spec.map_comp_assoc, ← hφ]
+    exact congrArg (fun χ ↦ Spec.map χ ≫ T.fromSpecStalk y) (CommRingCat.hom_ext (by ext; rfl))
+  refine ⟨A, Spec.map ψ ≫ T.fromSpecStalk y, hm, ?_, ?_⟩
+  · have _ : IsLocalRing ↥A.toSubring := A.isLocalRing
+    exact (Scheme.Hom.comp_apply _ _ _).trans ((congrArg (T.fromSpecStalk y)
+      (IsLocalRing.comap_closedPoint (φ.hom.codRestrict A.toSubring hA))).trans
+        T.fromSpecStalk_closedPoint)
+  · rintro _ ⟨p, rfl⟩
+    have hg : g (closedPoint K) = (Spec.map ψ ≫ T.fromSpecStalk y) (genericPoint (Spec (.of A))) :=
+      (congrArg (fun k : Spec (.of K) ⟶ T ↦ k (closedPoint K)) hm).symm.trans
+        ((Scheme.Hom.comp_apply _ _ _).trans
+          (congrArg _ spec_algebraMap_closedPoint_eq_genericPoint))
+    rw [← specializes_iff_mem_closure, hg]
+    exact (genericPoint_specializes p).map (Scheme.Hom.continuous _)
 
-/-- A point of the closure of the image of a quasi-compact morphism of schemes is the image of
-a point of its scheme-theoretic image. -/
+/-- Let `m` be a quasi-compact morphism of schemes. A point of the closure of its image is the image
+of a point of its scheme-theoretic image. -/
 private theorem exists_image_point_of_mem_closure {T U : Scheme.{u}} (m : T ⟶ U)
     [QuasiCompact m] {x : U} (hx : x ∈ closure (Set.range (m : T → U))) :
     ∃ p : m.image, m.imageι p = x := by
@@ -122,14 +100,14 @@ private theorem exists_image_point_of_mem_closure {T U : Scheme.{u}} (m : T ⟶ 
     rw [Scheme.IdealSheafData.range_subschemeι, Scheme.Hom.support_ker]
   exact Set.mem_range.mp (hrange ▸ hx)
 
-/-! ### Transfer of closures between a represented space and its scheme -/
+/-! ### Points of a scheme regarded as an algebraic space -/
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] pointTopology
 
-/-- The comparison map from the points of a represented presheaf to the points of the
-representing scheme identifies closures. -/
+/-- The bijection between the points of a scheme as an algebraic space and as a scheme preserves
+closures. -/
 private theorem pointsToScheme_mem_closure_iff {U : BigFppfOver B S hS}
     (C : Set (points B S hS (yoneda.obj U))) (x : points B S hS (yoneda.obj U)) :
     pointsToScheme B S hS U x ∈ closure (pointsToScheme B S hS U '' C) ↔ x ∈ closure C := by
@@ -146,19 +124,18 @@ private theorem pointsToScheme_mem_closure_iff {U : BigFppfOver B S hS}
       rw [isClosed_pointTopology_yoneda_iff_isClosed_image,
         Set.image_preimage_eq _ (surjective_pointsToScheme B S hS U)]
       exact isClosed_closure
-    refine closure_minimal (fun c hc => Set.mem_preimage.2 (subset_closure ?_)) hclosed hx
+    refine closure_minimal (fun c hc ↦ Set.mem_preimage.2 (subset_closure ?_)) hclosed hx
     exact Set.mem_image_of_mem _ hc
 
-/-- The comparison maps turn the image on points of a morphism of the site into the image of
-the underlying morphism of schemes. -/
+/-- A morphism of schemes has the same image on the points of algebraic spaces and of schemes. -/
 theorem image_pointsToScheme_range {U V : BigFppfOver B S hS} (h : U ⟶ V) :
     pointsToScheme B S hS V '' Set.range (pointsMap B S hS (yoneda.obj U) (yoneda.map h)) =
       Set.range ((BigFppfOver.toScheme B S hS).map h) := by
   rw [← Set.image_univ, image_pointsToScheme_image_pointsMap, Set.image_univ,
     Set.range_eq_univ.2 (surjective_pointsToScheme B S hS U), Set.image_univ]
 
-/-- Membership in the closure of the image of a morphism of the site can be checked on points of
-the represented presheaf or on the underlying schemes. -/
+/-- The closure of the image of a morphism of schemes is the same for the points of algebraic spaces
+and of schemes. -/
 private theorem pointsToScheme_mem_closure_range_iff {U V : BigFppfOver B S hS} (h : U ⟶ V)
     (p : points B S hS (yoneda.obj V)) :
     pointsToScheme B S hS V p ∈ closure (Set.range ((BigFppfOver.toScheme B S hS).map h)) ↔
@@ -166,15 +143,126 @@ private theorem pointsToScheme_mem_closure_range_iff {U V : BigFppfOver B S hS} 
   rw [← image_pointsToScheme_range B S hS h]
   exact pointsToScheme_mem_closure_iff B S hS _ p
 
-/-! ### Stacks 089B -/
+/-! ### Points of the scheme-theoretic image -/
 
 variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Let `f : X ⟶ Y` be a quasi-compact morphism of algebraic spaces over `S`,
-let `Z` be its scheme-theoretic image and let `z` be a point of `|Z|`. There is a valuation
-ring `A` with fraction field `K`, a morphism `Spec K ⟶ X` and a morphism `Spec A ⟶ Z` making
-the square over the canonical morphism `X ⟶ Z` commute, such that the closed point of
-`Spec A` maps to `z`. -/
+/-- Let `f : X ⟶ Y` be quasi-compact and let `y` be a point of the closure of its image. There are a
+quasi-compact morphism of schemes `W ⟶ V`, compatible morphisms `V ⟶ Y` and `W ⟶ X`, and a point of
+`V` over `y` in the closure of the image of `W`. -/
+private theorem exists_chart_mem_closure_range (f : X ⟶ Y) (hX : IsAlgebraicSpace B S hS X)
+    (hY : IsAlgebraicSpace B S hS Y) (hf : IsQuasiCompact B S hS f) {y : points B S hS Y}
+    (hy : y ∈ closure (Set.range (pointsMap B S hS X f))) :
+    ∃ (V W : BigFppfOver B S hS) (j : W ⟶ V) (g : yoneda.obj V ⟶ Y) (l : yoneda.obj W ⟶ X)
+      (v : points B S hS (yoneda.obj V)), QuasiCompact ((BigFppfOver.toScheme B S hS).map j) ∧
+        yoneda.map j ≫ g = l ≫ f ∧ pointsMap B S hS (yoneda.obj V) g v = y ∧
+        v ∈ closure (Set.range (pointsMap B S hS (yoneda.obj W) (yoneda.map j))) := by
+  obtain ⟨V, g, _, hg, v, rfl⟩ := exists_affine_etale_chart_at_point B S hS Y hY y
+  have hgE : IsEtale B S hS g := (isEtale_iff_presheaf_of_yoneda B S hS g).2 hg
+  have hV := isAlgebraicSpace_yoneda B S hS V
+  have hP := isAlgebraicSpace_pullback B S hS g f hV hX hY
+  have hVc : IsQuasiCompactSpace B S hS (yoneda.obj V) :=
+    (isQuasiCompactSpace_iff_compactSpace_points B S hS _ hV).2
+      (compactSpace_points_yoneda B S hS V)
+  obtain ⟨W, a, _, ha, _⟩ :=
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _ hP).1 (hf _ hV hVc g)
+  obtain ⟨j, hj⟩ := yoneda.map_surjective (a ≫ pullback.fst g f)
+  have hsq := (IsPullback.of_hasPullback g f).flip
+  refine ⟨V, W, j, g, a ≫ pullback.snd g f, v,
+    (quasiCompact_iff_compactSpace (f := (BigFppfOver.toScheme B S hS).map j)).mpr inferInstance,
+    by rw [hj, Category.assoc, Category.assoc, pullback.condition], rfl, ?_⟩
+  rw [hj, pointsMap_comp, Set.range_comp, Set.range_eq_univ.2
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS _ hP W a).mp ha),
+    ← Set.preimage_univ (f := pointsMap B S hS (pullback g f) (pullback.snd g f)),
+    ← preimage_image_pointsMap_of_isPullback B S hS hsq Set.univ, Set.image_univ,
+    ← (isOpenMap_pointsMap_of_isEtale B S hS g hV hY
+      hgE).preimage_closure_eq_closure_preimage (continuous_pointsMap B S hS g)]
+  exact hy
+
+/-- Let `W ⟶ V` be a morphism of schemes over `f : X ⟶ Y`. A morphism from a reduced scheme to `V`
+whose image lies in the closure of that of `W` gives a morphism to the scheme-theoretic image of
+`f`. -/
+private theorem exists_lift_schemeTheoreticImage (f : X ⟶ Y) (hX : IsAlgebraicSpace B S hS X)
+    (hY : IsAlgebraicSpace B S hS Y) (hf : IsQuasiCompact B S hS f) {V W O : BigFppfOver B S hS}
+    {j : W ⟶ V} {g : yoneda.obj V ⟶ Y} {l : yoneda.obj W ⟶ X} (hj : yoneda.map j ≫ g = l ≫ f)
+    [IsReduced ((BigFppfOver.toScheme B S hS).obj O)] (s : O ⟶ V)
+    (hs : Set.range ((BigFppfOver.toScheme B S hS).map s) ⊆
+      closure (Set.range ((BigFppfOver.toScheme B S hS).map j))) :
+    ∃ h : yoneda.obj O ⟶ (schemeTheoreticImageSubfunctor B S hS f).toFunctor,
+      h ≫ (schemeTheoreticImageSubfunctor B S hS f).ι = yoneda.map s ≫ g := by
+  have hO := hasEtaleLocalProperty_of_representable B S hS (yoneda.obj O)
+    (fun T : Scheme.{u} ↦ IsReduced T) O (Iso.refl _) ‹_›
+  refine (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS hY
+    (isAlgebraicSpace_yoneda B S hS O) _
+    (isClosedSubspace_schemeTheoreticImageSubfunctor B S hS f hY) hO _).2 ?_
+  rw [range_pointsMap_ι_schemeTheoreticImage_eq_closure_of_isQuasiCompact B S hS f hX hY hf]
+  rintro _ ⟨p, rfl⟩
+  have hp : pointsMap B S hS _ (yoneda.map s) p ∈
+      closure (Set.range (pointsMap B S hS (yoneda.obj W) (yoneda.map j))) := by
+    refine (pointsToScheme_mem_closure_range_iff B S hS j _).1 (hs ?_)
+    rw [pointsToScheme_pointsMap_yoneda]
+    exact ⟨_, rfl⟩
+  rw [pointsMap_comp_apply]
+  refine closure_mono ?_ (image_closure_subset_closure_image (continuous_pointsMap B S hS g)
+    (Set.mem_image_of_mem _ hp))
+  rintro _ ⟨_, ⟨t, rfl⟩, rfl⟩
+  rw [← pointsMap_comp_apply, hj, pointsMap_comp_apply]
+  exact ⟨_, rfl⟩
+
+/-- Let `j : W ⟶ V` be a quasi-compact morphism of schemes and `v` a point of the closure of its
+image. There are a point `w` of `W`, a valuation ring `A` of `κ(w)` and a morphism `Spec A ⟶ V` that
+extends `Spec κ(w) ⟶ V`, maps the closed point to `v` and has its image in this closure. -/
+private theorem exists_valuationSubring_of_mem_closure_range {V W : Scheme.{u}} (j : W ⟶ V)
+    [QuasiCompact j] {v : V} (hv : v ∈ closure (Set.range j)) :
+    ∃ (w : W) (A : ValuationSubring (W.residueField w)) (m : Spec (.of A) ⟶ V),
+      Spec.map (CommRingCat.ofHom (algebraMap A (W.residueField w))) ≫ m =
+          W.fromSpecResidueField w ≫ j ∧ m (closedPoint A) = v ∧
+        Set.range m ⊆ closure (Set.range j) := by
+  obtain ⟨t, ht⟩ := exists_image_point_of_mem_closure j hv
+  obtain ⟨w, hw⟩ := exists_specializes_of_image_point j t
+  have hwj : (W.fromSpecResidueField w ≫ j) (closedPoint (W.residueField w)) = j w :=
+    (Scheme.Hom.comp_apply _ _ _).trans (congrArg j (Scheme.fromSpecResidueField_apply _ _))
+  obtain ⟨A, m, hm, hmc, hmr⟩ := exists_valuationSubring_map_closedPoint_eq
+    (W.fromSpecResidueField w ≫ j) v ((specializes_of_eq hwj).trans (ht ▸ hw))
+  exact ⟨w, A, m, hm, hmc,
+    hmr.trans (closure_mono (Set.singleton_subset_iff.2 ⟨w, hwj.symm⟩))⟩
+
+/-- Let `W ⟶ V` lie over `f : X ⟶ Y`, and let `O ⟶ V` lie over a morphism from `O` to the
+scheme-theoretic image of `f`. A commutative square with sides `K ⟶ O` and `W ⟶ V` gives one with
+sides `K ⟶ O` and the morphism from `X` to the scheme-theoretic image. -/
+private theorem comp_toSchemeTheoreticImage_eq (f : X ⟶ Y) {K O V W : BigFppfOver B S hS}
+    {i : K ⟶ W} {j : W ⟶ V} {r : K ⟶ O} {s : O ⟶ V} {g : yoneda.obj V ⟶ Y} {l : yoneda.obj W ⟶ X}
+    {h : yoneda.obj O ⟶ (schemeTheoreticImageSubfunctor B S hS f).toFunctor} (hi : i ≫ j = r ≫ s)
+    (hj : yoneda.map j ≫ g = l ≫ f)
+    (hh : h ≫ (schemeTheoreticImageSubfunctor B S hS f).ι = yoneda.map s ≫ g) :
+    (yoneda.map i ≫ l) ≫ toSchemeTheoreticImage B S hS f = yoneda.map r ≫ h := by
+  rw [← cancel_mono (schemeTheoreticImageSubfunctor B S hS f).ι, Category.assoc, Category.assoc,
+    Category.assoc, toSchemeTheoreticImage_ι, ← hj, hh, ← yoneda.map_comp_assoc, hi,
+    yoneda.map_comp_assoc]
+
+/-- A commutative square of schemes with sides `Spec K ⟶ Spec R` and `j : W ⟶ V`, the second one
+over `S`, is a commutative square over `S`. -/
+private theorem exists_siteObject_comp_eq {V W : BigFppfOver B S hS} (j : W ⟶ V) {R K : Type u}
+    [CommRing R] [CommRing K] [Algebra R K] (hR : B.Contains (Spec (.of R)))
+    (hK : B.Contains (Spec (.of K))) (m : Spec (.of R) ⟶ (BigFppfOver.toScheme B S hS).obj V)
+    (c : Spec (.of K) ⟶ (BigFppfOver.toScheme B S hS).obj W)
+    (h : Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ m =
+      c ≫ (BigFppfOver.toScheme B S hS).map j) :
+    ∃ i : siteObject B S hS hK (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫
+        m ≫ B.inclusion.map V.hom) ⟶ W,
+      i ≫ j = (Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R K))) :
+          B.obj hK ⟶ B.obj hR) : _ ⟶ siteObject B S hS hR (m ≫ B.inclusion.map V.hom)) ≫
+        Over.homMk (ObjectProperty.homMk m : B.obj hR ⟶ V.left) rfl := by
+  refine ⟨Over.homMk (ObjectProperty.homMk c : B.obj hK ⟶ W.left) (ObjectProperty.hom_ext _ ?_),
+    Over.OverMorphism.ext (ObjectProperty.hom_ext _ h.symm)⟩
+  change c ≫ B.inclusion.map W.hom = _ ≫ m ≫ _
+  rw [← Category.assoc, h, Category.assoc]
+  exact congrArg _ (congrArg B.inclusion.map (Over.w j)).symm
+
+/-- Let `f : X ⟶ Y` be a quasi-compact morphism of algebraic spaces with scheme-theoretic image `Z`,
+and let `z` be a point of `Z`. There are a valuation ring `A` with fraction field `K` and morphisms
+`Spec K ⟶ X` and `Spec A ⟶ Z` that commute with `X ⟶ Z`, such that the closed point of `Spec A` maps
+to `z`. -/
 @[stacks 089B]
 theorem exists_valuativeSquare_toSchemeTheoreticImage (f : X ⟶ Y)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
@@ -184,201 +272,34 @@ theorem exists_valuativeSquare_toSchemeTheoreticImage (f : X ⟶ Y)
       (w : points B S hS (yoneda.obj (siteObject B S hS q.ring_mem q.base))),
       pointsToScheme B S hS (siteObject B S hS q.ring_mem q.base) w = closedPoint q.R ∧
         pointsMap B S hS (yoneda.obj (siteObject B S hS q.ring_mem q.base)) q.special w = z := by
-  classical
-  set G := BigFppfOver.toScheme B S hS
-  have hZc : IsClosedSubspace B S hS (schemeTheoreticImageSubfunctor B S hS f) :=
-    isClosedSubspace_schemeTheoreticImageSubfunctor B S hS f hY
-  have hZrange :
-      Set.range (pointsMap B S hS (schemeTheoreticImageSubfunctor B S hS f).toFunctor
-          (schemeTheoreticImageSubfunctor B S hS f).ι) =
-        closure (Set.range (pointsMap B S hS X f)) :=
-    range_pointsMap_ι_schemeTheoreticImage_eq_closure_of_isQuasiCompact B S hS f hX hY hf
-  set y := pointsMap B S hS (schemeTheoreticImageSubfunctor B S hS f).toFunctor
-    (schemeTheoreticImageSubfunctor B S hS f).ι z with hydef
-  have hy : y ∈ closure (Set.range (pointsMap B S hS X f)) := hZrange ▸ ⟨z, rfl⟩
-  obtain ⟨V, g, hVaff, hgPre, v, hv⟩ := exists_affine_etale_chart_at_point B S hS Y hY y
-  have hgEt : IsEtale B S hS g := (isEtale_iff_presheaf_of_yoneda B S hS g).2 hgPre
-  have hVsp : IsAlgebraicSpace B S hS (yoneda.obj V) := isAlgebraicSpace_yoneda B S hS V
-  have _ : IsAffine (G.obj V) := hVaff
-  have _ : CompactSpace (G.obj V) := Scheme.compactSpace_of_isAffine _
-  have hVqc : IsQuasiCompactSpace B S hS (yoneda.obj V) :=
-    (isQuasiCompactSpace_iff_compactSpace_points B S hS (yoneda.obj V) hVsp).2
-      (compactSpace_points_yoneda B S hS V)
-  have hPqc : IsQuasiCompactSpace B S hS (pullback g f) := hf (yoneda.obj V) hVsp hVqc g
-  have hP : IsAlgebraicSpace B S hS (pullback g f) :=
-    isAlgebraicSpace_pullback B S hS g f hVsp hX hY
-  obtain ⟨W, a, hWaff, haSurj, haEt⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS (pullback g f) hP).1
-      hPqc
-  have _ : IsAffine (G.obj W) := hWaff
-  have _ : CompactSpace (G.obj W) := Scheme.compactSpace_of_isAffine _
-  set jW : W ⟶ V := yoneda.preimage (a ≫ pullback.fst g f)
-  have hjW : yoneda.map jW = a ≫ pullback.fst g f := yoneda.map_preimage _
-  set mW : G.obj W ⟶ G.obj V := G.map jW with hmWdef
-  have _ : QuasiCompact mW := (quasiCompact_iff_compactSpace (f := mW)).mpr inferInstance
-  have hsq : IsPullback (pullback.snd g f) (pullback.fst g f) f g :=
-    (IsPullback.of_hasPullback g f).flip
-  have hrangeW : Set.range (pointsMap B S hS (yoneda.obj W) (yoneda.map jW)) =
-      Set.range (pointsMap B S hS (pullback g f) (pullback.fst g f)) := by
-    rw [hjW, pointsMap_comp, Set.range_comp,
-      Set.range_eq_univ.2 ((presheafSurjective_iff_isSurjective_yoneda B S hS
-        (pullback g f) hP W a).mp haSurj), Set.image_univ]
-  have hvcl : v ∈ closure (Set.range (pointsMap B S hS (yoneda.obj W) (yoneda.map jW))) := by
-    rw [hrangeW, ← Set.image_univ (f := pointsMap B S hS (pullback g f) (pullback.fst g f)),
-      ← Set.preimage_univ (f := pointsMap B S hS (pullback g f) (pullback.snd g f)),
-      ← preimage_image_pointsMap_of_isPullback B S hS hsq Set.univ, Set.image_univ,
-      ← (isOpenMap_pointsMap_of_isEtale B S hS g hVsp hY
-          hgEt).preimage_closure_eq_closure_preimage (continuous_pointsMap B S hS g)]
-    exact Set.mem_preimage.2 (hv ▸ hy)
-  have hvscheme : pointsToScheme B S hS V v ∈ closure (Set.range (mW : G.obj W → G.obj V)) := by
-    exact (pointsToScheme_mem_closure_range_iff B S hS jW v).2 hvcl
-  obtain ⟨zimg, hzimg⟩ := exists_image_point_of_mem_closure mW hvscheme
-  obtain ⟨w₀, hw₀⟩ := exists_specializes_of_image_point mW zimg
-  rw [hzimg] at hw₀
-  obtain ⟨A, vA, hfac, hclosedA, hrangeA⟩ := exists_valuationSubring_of_specializes mW w₀ hw₀
-  have hKmem : B.Contains (Spec (.of ((G.obj W).residueField w₀))) :=
-    B.residueField_spec_contains W.left.property w₀
-  have hAmem : B.Contains (Spec (.of A)) := by
-    change (Spec (.of A)).size < B.cutoff
-    rw [Scheme.size_Spec]
-    refine max_lt B.aleph0_lt_cutoff ?_
-    have hK : Cardinal.mk ((G.obj W).residueField w₀) < B.cutoff := by
-      have hcon := hKmem
-      change (Spec (.of ((G.obj W).residueField w₀))).size < B.cutoff at hcon
-      rw [Scheme.size_Spec] at hcon
-      exact (le_max_right _ _).trans_lt hcon
-    exact (Cardinal.mk_le_of_injective Subtype.val_injective).trans_lt hK
-  set baseA : Spec (.of A) ⟶ S := vA ≫ B.inclusion.map V.hom with hbaseAdef
-  set baseK : Spec (.of ((G.obj W).residueField w₀)) ⟶ S :=
-    Spec.map (CommRingCat.ofHom (algebraMap A ((G.obj W).residueField w₀))) ≫ baseA with hbaseK
-  set OA := siteObject B S hS hAmem baseA with hOAdef
-  set OK := siteObject B S hS hKmem baseK with hOKdef
-  set vV : B.obj hAmem ⟶ V.left := B.inclusion.preimage vA with hvVdef
-  have hvV : B.inclusion.map vV = vA :=
-    B.inclusion.map_preimage (X := B.obj hAmem) (Y := V.left) vA
-  set specialV : OA ⟶ V := Over.homMk vV (by
-    apply ObjectProperty.hom_ext
-    change B.inclusion.map vV ≫ B.inclusion.map V.hom = baseA
-    rw [hvV]) with hspecialVdef
-  have hGspecialV : G.map specialV = vA := hvV
-  set vK : B.obj hKmem ⟶ W.left :=
-    B.inclusion.preimage ((G.obj W).fromSpecResidueField w₀) with hvKdef
-  have hvK : B.inclusion.map vK = (G.obj W).fromSpecResidueField w₀ :=
-    B.inclusion.map_preimage (X := B.obj hKmem) (Y := W.left)
-      ((G.obj W).fromSpecResidueField w₀)
-  have hjWbase : mW ≫ B.inclusion.map V.hom = B.inclusion.map W.hom := by
-    rw [hmWdef]
-    change B.inclusion.map jW.left ≫ B.inclusion.map V.hom = B.inclusion.map W.hom
-    rw [← B.inclusion.map_comp]
-    exact congrArg (fun t => B.inclusion.map t) (Over.w jW)
-  set cK : OK ⟶ W := Over.homMk vK (by
-    apply ObjectProperty.hom_ext
-    change B.inclusion.map vK ≫ B.inclusion.map W.hom = baseK
-    calc B.inclusion.map vK ≫ B.inclusion.map W.hom
-        = (G.obj W).fromSpecResidueField w₀ ≫ mW ≫ B.inclusion.map V.hom := by
-            rw [hvK, hjWbase]
-      _ = ((G.obj W).fromSpecResidueField w₀ ≫ mW) ≫ B.inclusion.map V.hom :=
-            (Category.assoc _ _ _).symm
-      _ = (Spec.map (CommRingCat.ofHom (algebraMap A ((G.obj W).residueField w₀))) ≫ vA) ≫
-            B.inclusion.map V.hom := by rw [hfac]
-      _ = baseK := by rw [hbaseK, hbaseAdef, Category.assoc]) with hcKdef
-  set fracHom : OK ⟶ OA := Over.homMk
-    (ObjectProperty.homMk
-      (Spec.map (CommRingCat.ofHom (algebraMap A ((G.obj W).residueField w₀)))) :
-      B.obj hKmem ⟶ B.obj hAmem) with hfracdef
-  set specialY : yoneda.obj OA ⟶ Y := yoneda.map specialV ≫ g with hspecialYdef
-  have hOAredScheme : IsReduced ((BigFppfOver.toScheme B S hS).obj OA) :=
+  let T := BigFppfOver.toScheme B S hS
+  obtain ⟨V, W, j, g, l, v, _, hj, hv, hvc⟩ := exists_chart_mem_closure_range B S hS f hX hY hf
+    (range_pointsMap_ι_schemeTheoreticImage_eq_closure_of_isQuasiCompact B S hS f hX hY hf ▸
+      Set.mem_range_self z)
+  obtain ⟨w, A, m, hm, hmc, hmr⟩ := exists_valuationSubring_of_mem_closure_range (T.map j)
+    ((pointsToScheme_mem_closure_range_iff B S hS j v).2 hvc)
+  have hK := B.residueField_spec_contains W.left.property w
+  have hA : B.Contains (Spec (.of A)) := Scheme.size_Spec_lt_of_subring B.aleph0_lt_cutoff
+    B.cutoff_isStrongPrelimit A.toSubring hK
+  let s : siteObject B S hS hA (m ≫ B.inclusion.map V.hom) ⟶ V :=
+    Over.homMk (ObjectProperty.homMk m : B.obj hA ⟶ V.left) rfl
+  obtain ⟨i, hi⟩ := exists_siteObject_comp_eq B S hS j (K := (T.obj W).residueField w) hA hK m _ hm
+  have _ : IsReduced (T.obj (siteObject B S hS hA (m ≫ B.inclusion.map V.hom))) :=
     inferInstanceAs (IsReduced (Spec (CommRingCat.of A)))
-  have hOAred : HasEtaleLocalProperty B S hS (yoneda.obj OA)
-      (fun T : Scheme.{u} => IsReduced T) :=
-    hasEtaleLocalProperty_of_representable B S hS (yoneda.obj OA)
-      (fun T : Scheme.{u} => IsReduced T) OA (Iso.refl _) hOAredScheme
-  have hsubV : Set.range (pointsMap B S hS (yoneda.obj OA) (yoneda.map specialV)) ⊆
-      closure (Set.range (pointsMap B S hS (yoneda.obj W) (yoneda.map jW))) := by
-    intro p hp
-    refine (pointsToScheme_mem_closure_range_iff B S hS jW p).1 (hrangeA ?_)
-    rw [← hGspecialV, ← image_pointsToScheme_range B S hS specialV]
-    exact Set.mem_image_of_mem _ hp
-  have hsub : Set.range (pointsMap B S hS (yoneda.obj OA) specialY) ⊆
-      Set.range (pointsMap B S hS (schemeTheoreticImageSubfunctor B S hS f).toFunctor
-        (schemeTheoreticImageSubfunctor B S hS f).ι) := by
-    rw [hZrange, hspecialYdef, pointsMap_comp, Set.range_comp]
-    refine (Set.image_mono hsubV).trans ?_
-    refine (image_closure_subset_closure_image (continuous_pointsMap B S hS g)).trans
-      (closure_mono ?_)
-    rw [← Set.range_comp, ← pointsMap_comp, hjW]
-    rintro _ ⟨t, rfl⟩
-    refine ⟨pointsMap B S hS (yoneda.obj W) (a ≫ pullback.snd g f) t, ?_⟩
-    rw [← Function.comp_apply (f := pointsMap B S hS X f), ← pointsMap_comp,
-      Category.assoc, Category.assoc, hsq.w]
-  obtain ⟨h, hh⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS hY
-    (isAlgebraicSpace_yoneda B S hS OA) (schemeTheoreticImageSubfunctor B S hS f) hZc hOAred
-    specialY).2 hsub
-  set wA := (pointsEquivScheme B S hS OA).symm (closedPoint A) with hwAdef
-  have hptA : pointsToScheme B S hS OA wA = closedPoint A :=
-    (pointsEquivScheme B S hS OA).apply_symm_apply (closedPoint A)
-  have hspecialVpt : pointsMap B S hS (yoneda.obj OA) (yoneda.map specialV) wA = v := by
-    refine (injective_pointsToScheme B S hS V) ?_
-    rw [pointsToScheme_pointsMap_yoneda, hGspecialV, hptA]
-    exact hclosedA
-  have hfinal :
-      pointsMap B S hS (schemeTheoreticImageSubfunctor B S hS f).toFunctor
-          (schemeTheoreticImageSubfunctor B S hS f).ι
-          (pointsMap B S hS (yoneda.obj OA) h wA) =
-        pointsMap B S hS (schemeTheoreticImageSubfunctor B S hS f).toFunctor
-          (schemeTheoreticImageSubfunctor B S hS f).ι z :=
-    calc pointsMap B S hS (schemeTheoreticImageSubfunctor B S hS f).toFunctor
-          (schemeTheoreticImageSubfunctor B S hS f).ι
-          (pointsMap B S hS (yoneda.obj OA) h wA)
-        = pointsMap B S hS (yoneda.obj OA)
-            (h ≫ (schemeTheoreticImageSubfunctor B S hS f).ι) wA :=
-          (congrFun (pointsMap_comp B S hS (yoneda.obj OA) h
-            (schemeTheoreticImageSubfunctor B S hS f).ι) wA).symm
-      _ = pointsMap B S hS (yoneda.obj OA) specialY wA :=
-          congrArg (fun k : yoneda.obj OA ⟶ Y => pointsMap B S hS (yoneda.obj OA) k wA) hh
-      _ = pointsMap B S hS (yoneda.obj V) g
-            (pointsMap B S hS (yoneda.obj OA) (yoneda.map specialV) wA) := by
-          rw [hspecialYdef]
-          exact congrFun (pointsMap_comp B S hS (yoneda.obj OA) (yoneda.map specialV) g) wA
-      _ = pointsMap B S hS (yoneda.obj V) g v :=
-          congrArg (pointsMap B S hS (yoneda.obj V) g) hspecialVpt
-      _ = pointsMap B S hS (schemeTheoreticImageSubfunctor B S hS f).toFunctor
-            (schemeTheoreticImageSubfunctor B S hS f).ι z := hv.trans hydef
-  refine ⟨{ R := A, K := (G.obj W).residueField w₀, ring_mem := hAmem, field_mem := hKmem
-            base := baseA
-            generic := yoneda.map cK ≫ a ≫ pullback.snd g f
-            special := h
-            comm := ?_ }, wA, ?_, ?_⟩
-  · have hsite : cK ≫ jW = fracHom ≫ specialV := by
-      apply Over.OverMorphism.ext
-      apply ObjectProperty.hom_ext
-      change B.inclusion.map vK ≫ B.inclusion.map jW.left =
-        Spec.map (CommRingCat.ofHom (algebraMap A ((G.obj W).residueField w₀))) ≫
-          B.inclusion.map vV
-      rw [hvK, hvV]
-      have hfac' : (G.obj W).fromSpecResidueField w₀ ≫ G.map jW =
-          Spec.map (CommRingCat.ofHom (algebraMap A ((G.obj W).residueField w₀))) ≫ vA := by
-        rw [← hmWdef]
-        exact hfac.symm
-      exact hfac'
-    have hkey : (yoneda.map cK ≫ a ≫ pullback.snd g f) ≫ f =
-        yoneda.map fracHom ≫ specialY := by
-      rw [hspecialYdef]
-      calc (yoneda.map cK ≫ a ≫ pullback.snd g f) ≫ f
-          = yoneda.map cK ≫ a ≫ pullback.fst g f ≫ g := by
-              simp only [Category.assoc, hsq.w]
-        _ = yoneda.map (cK ≫ jW) ≫ g := by
-              rw [Functor.map_comp, hjW]
-              simp only [Category.assoc]
-        _ = yoneda.map fracHom ≫ yoneda.map specialV ≫ g := by
-              rw [hsite, Functor.map_comp, Category.assoc]
-    refine (cancel_mono (schemeTheoreticImageSubfunctor B S hS f).ι).1 ?_
-    simp only [Category.assoc]
-    rw [toSchemeTheoreticImage_ι, hh]
-    simpa only [Category.assoc] using hkey
-  · exact hptA
-  · exact pointsMap_injective_of_mono B S hS
-      (schemeTheoreticImageSubfunctor B S hS f).ι hfinal
+  obtain ⟨h, hh⟩ := exists_lift_schemeTheoreticImage B S hS f hX hY hf hj s hmr
+  obtain ⟨c, hc⟩ := surjective_pointsToScheme B S hS
+    (siteObject B S hS hA (m ≫ B.inclusion.map V.hom)) (closedPoint A)
+  have hcz : pointsMap B S hS _ h c = z := by
+    refine pointsMap_injective_of_mono B S hS (schemeTheoreticImageSubfunctor B S hS f).ι ?_
+    rw [← pointsMap_comp_apply, hh, pointsMap_comp_apply, ← hv]
+    refine congrArg _ (injective_pointsToScheme B S hS V ?_)
+    rw [pointsToScheme_pointsMap_yoneda]
+    exact (congrArg m hc).trans hmc
+  exact ⟨{ R := A, K := (T.obj W).residueField w, ring_mem := hA, field_mem := hK
+           base := m ≫ B.inclusion.map V.hom
+           generic := yoneda.map i ≫ l
+           special := h
+           comm := comp_toSchemeTheoreticImage_eq B S hS f hi hj hh }, c, hc, hcz⟩
 
 end AlgebraicGeometry.Space
 

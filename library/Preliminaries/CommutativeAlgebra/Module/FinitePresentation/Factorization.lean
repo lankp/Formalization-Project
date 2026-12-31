@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Module/FinitePresentation/Factorization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.CommutativeAlgebra.Module.Factorization
 
 /-!
 # Factorization through a finitely presented module
@@ -68,15 +69,16 @@ section Helpers
 
 variable {R : Type u} [CommRing R] {Q : Type w} [AddCommGroup Q] [Module R Q]
 
-/-- Tensoring the inclusion of submodules `A ≤ B` with `Q` is monotone on ranges. -/
+/-- For submodules `A ≤ B` of `F` the image of `A ⊗ Q` in `F ⊗ Q` is contained in that of
+`B ⊗ Q`. -/
 private lemma range_rTensor_subtype_mono {F : Type*} [AddCommGroup F] [Module R F]
     {A B : Submodule R F} (h : A ≤ B) :
     range (A.subtype.rTensor Q) ≤ range (B.subtype.rTensor Q) := by
   rw [show A.subtype = B.subtype ∘ₗ Submodule.inclusion h from rfl, rTensor_comp]
   exact range_comp_le_range _ _
 
-/-- An element of `F ⊗ Q` in the image of `K ⊗ Q` is in the image of `K₀ ⊗ Q` for some finitely
-generated `K₀ ≤ K`: only finitely many elements of `K` are involved in it. -/
+/-- An element of `F ⊗ Q` in the image of `K ⊗ Q` lies in the image of `K₀ ⊗ Q` for a finitely
+generated `K₀ ≤ K`. -/
 private lemma exists_fg_le_of_mem_range_rTensor_subtype {F : Type*} [AddCommGroup F] [Module R F]
     (K : Submodule R F) {v : F ⊗[R] Q} (hv : v ∈ range (K.subtype.rTensor Q)) :
     ∃ K₀ ≤ K, K₀.FG ∧ v ∈ range (K₀.subtype.rTensor Q) := by
@@ -91,10 +93,8 @@ private lemma exists_fg_le_of_mem_range_rTensor_subtype {F : Type*} [AddCommGrou
   · rw [← rTensor_range]
     exact ⟨w', by rw [rTensor_comp, comp_apply, hw']⟩
 
-/-- **The colimit step.** An element of `M₁ ⊗ Q`, for `M₁` a finitely generated submodule of `M`,
-which is killed in `M ⊗ Q` is already killed in `M₂ ⊗ Q` for some finitely generated
-`M₂` with `M₁ ≤ M₂`: this is the statement that `M ⊗ Q` is the direct limit of the `M' ⊗ Q`
-over the finitely generated submodules `M'` of `M`. -/
+/-- Let `M₁` be a finitely generated submodule of `M`. An element of `M₁ ⊗ Q` that vanishes in
+`M ⊗ Q` vanishes in `M₂ ⊗ Q` for a finitely generated `M₂ ≥ M₁`. -/
 private lemma exists_fg_ge_of_rTensor_subtype_eq_zero {M : Type v} [AddCommGroup M] [Module R M]
     {M₁ : Submodule R M} (h₁ : M₁.FG) (v : M₁ ⊗[R] Q)
     (hv : M₁.subtype.rTensor Q v = 0) :
@@ -110,9 +110,9 @@ private lemma exists_fg_ge_of_rTensor_subtype_eq_zero {M : Type v} [AddCommGroup
   obtain ⟨⟨M₂, h₂⟩, hle, hzero⟩ := Module.DirectLimit.of.zero_exact key
   exact ⟨M₂, hle, h₂, hzero⟩
 
-/-- **Shrinking the target.** A map `f : P → M` out of a finitely generated module factors
-through a finitely generated submodule `M₂` of `M`, and `M₂` can be chosen so that an element of
-`P ⊗ Q` killed by `f ⊗ id_Q` is killed by the corestriction of `f` to `M₂` tensored with `Q`. -/
+/-- Let `f : P → M` be a map from a finite module and `x ∈ P ⊗ Q` an element that `f ⊗ Q` kills.
+Then `f` factors through a finitely generated submodule `M₂` of `M` such that `P → M₂` already kills
+`x`. -/
 private lemma exists_fg_factorization_rTensor_eq_zero {P M : Type v} [AddCommGroup P] [Module R P]
     [AddCommGroup M] [Module R M] [Module.Finite R P] (f : P →ₗ[R] M) {x : P ⊗[R] Q}
     (hx : f.rTensor Q x = 0) :
@@ -128,62 +128,37 @@ private lemma exists_fg_factorization_rTensor_eq_zero {P M : Type v} [AddCommGro
   refine ⟨M₂, h₂, Submodule.inclusion hle ∘ₗ f.rangeRestrict, rfl, ?_⟩
   rw [rTensor_comp_apply, hzero]
 
-/-- **The construction.** A map from a finitely presented module to a finitely generated module
-factors through an explicit finite presentation `(Fin k → R) ⧸ K` in which a prescribed element of
-the kernel of `f ⊗ id_Q` is killed. -/
+/-- Let `f : P → M` be a map from a finitely presented to a finite module and `x ∈ P ⊗ Q` an element
+that `f ⊗ Q` kills. Then `f` factors through a quotient of `R ^ k` by a finitely generated submodule
+`K` such that `P → R ^ k ⧸ K` already kills `x`. -/
 private lemma exists_quotient_factorization_rTensor_eq_zero {P : Type v} {M : Type*}
     [AddCommGroup P] [Module R P] [AddCommGroup M] [Module R M] [Module.FinitePresentation R P]
     [Module.Finite R M] (f : P →ₗ[R] M) {x : P ⊗[R] Q} (hx : f.rTensor Q x = 0) :
     ∃ (k : ℕ) (K : Submodule R (Fin k → R)) (_ : K.FG) (f' : P →ₗ[R] (Fin k → R) ⧸ K)
       (g : ((Fin k → R) ⧸ K) →ₗ[R] M), f = g ∘ₗ f' ∧ f'.rTensor Q x = 0 := by
-  classical
-  -- a presentation `R^n / KP ≃ P` of `P`, with `KP` finitely generated
-  obtain ⟨n, KP, e, hKP⟩ := Module.FinitePresentation.exists_fin R P
-  set p : (Fin n → R) →ₗ[R] P := e.symm ∘ₗ KP.mkQ with hp
-  have hpsurj : Function.Surjective p := e.symm.surjective.comp KP.mkQ_surjective
-  -- a presentation `R^k ↠ M` of `M`, and a lift `u` of `f ∘ p` along it
+  obtain ⟨n, _, p, _, hp, hq⟩ := Module.FinitePresentation.exists_fin' R P
+  have hpK : (ker p).FG := by
+    rw [hq.linearMap_ker_eq, range_eq_map]
+    exact Module.Finite.fg_top.map _
   obtain ⟨k, σ, hσ⟩ := Module.Finite.exists_fin' R M
   obtain ⟨u, hu⟩ := Module.projective_lifting_property σ (f ∘ₗ p) hσ
-  obtain ⟨z, hz⟩ := rTensor_surjective Q hpsurj x
-  -- the relations of `P` land in `ker σ`
-  have hrel : KP.map u ≤ ker σ := by
-    rw [Submodule.map_le_iff_le_comap]
-    intro y hy
-    have hy' : p y = 0 := by
-      rw [hp]
-      simp [(Submodule.Quotient.mk_eq_zero _).2 hy]
-    simp [← comp_apply, hu, hy']
-  -- the lift of `x` is killed in `M ⊗ Q`, hence comes from `ker σ ⊗ Q`
-  have hmem : u.rTensor Q z ∈ range ((ker σ).subtype.rTensor Q) := by
-    rw [← (rTensor_exact Q (exact_subtype_ker_map σ) hσ).linearMap_ker_eq]
-    rw [mem_ker, ← rTensor_comp_apply, hu, rTensor_comp_apply, hz, hx]
-  obtain ⟨K₀, hK₀le, hK₀fg, hK₀mem⟩ := exists_fg_le_of_mem_range_rTensor_subtype _ hmem
-  -- the finite presentation: relations of `P` together with the witness of the vanishing
-  refine ⟨k, K₀ ⊔ KP.map u, hK₀fg.sup (hKP.map u), ?_⟩
-  have hmem₁ : ∀ y ∈ KP, u y ∈ K₀ ⊔ KP.map u := fun y hy ↦
-    Submodule.mem_sup_right (Submodule.mem_map_of_mem hy)
-  set K₁ := K₀ ⊔ KP.map u
-  have hK₁le : K₁ ≤ ker σ := sup_le hK₀le hrel
-  have hdesc : KP ≤ ker (K₁.mkQ ∘ₗ u) := fun y hy ↦ by
-    simpa using hmem₁ y hy
-  have hf'p : (KP.liftQ (K₁.mkQ ∘ₗ u) hdesc ∘ₗ e.toLinearMap) ∘ₗ p = K₁.mkQ ∘ₗ u := by
-    rw [hp]
-    ext y
-    simp
-  refine ⟨KP.liftQ (K₁.mkQ ∘ₗ u) hdesc ∘ₗ e.toLinearMap,
-    K₁.liftQ σ (fun y hy ↦ hK₁le hy), ?_, ?_⟩
-  · have hmaps : (K₁.liftQ σ (fun y hy ↦ hK₁le hy) ∘ₗ
-        (KP.liftQ (K₁.mkQ ∘ₗ u) hdesc ∘ₗ e.toLinearMap)) ∘ₗ p = f ∘ₗ p := by
-      rw [comp_assoc, hf'p, ← comp_assoc, Submodule.liftQ_mkQ, hu]
-    ext y
-    obtain ⟨y, rfl⟩ := hpsurj y
-    simpa using (congr($hmaps y)).symm
-  · rw [← hz, ← rTensor_comp_apply, hf'p, rTensor_comp_apply, ← mem_ker, rTensor_mkQ]
-    exact range_rTensor_subtype_mono le_sup_left hK₀mem
+  obtain ⟨z, rfl⟩ := rTensor_surjective Q hp x
+  have hz : u.rTensor Q z ∈ range ((ker σ).subtype.rTensor Q) := by
+    rw [← (rTensor_exact Q (exact_subtype_ker_map σ) hσ).linearMap_ker_eq, mem_ker,
+      ← rTensor_comp_apply, hu, rTensor_comp_apply, hx]
+  obtain ⟨K₀, hK₀, hfg, hzK₀⟩ := exists_fg_le_of_mem_range_rTensor_subtype _ hz
+  let K := K₀ ⊔ (ker p).map u
+  have hK : K ≤ ker σ := sup_le hK₀ (Submodule.map_le_iff_le_comap.2 fun y hy ↦ by
+    simp [← comp_apply, hu, mem_ker.1 hy])
+  obtain ⟨f', hf'⟩ := exists_comp_eq_of_ker_le hp (g := K.mkQ ∘ₗ u) fun y hy ↦ by
+    simpa using (le_sup_right : _ ≤ K) (Submodule.mem_map_of_mem hy)
+  refine ⟨k, K, hfg.sup (hpK.map u), f', K.liftQ σ hK, ?_, ?_⟩
+  · rw [← cancel_right hp, comp_assoc, hf', ← comp_assoc, Submodule.liftQ_mkQ, hu]
+  · rw [← rTensor_comp_apply, hf', rTensor_comp_apply, ← mem_ker, rTensor_mkQ]
+    exact range_rTensor_subtype_mono le_sup_left hzK₀
 
-/-- **The universe step.** A factorization through a finitely presented module in any universe
-gives one through a finitely presented module in the universe of `P` and `M`, as soon as the
-former is small. -/
+/-- A factorization through a small finitely presented module gives one through a finitely presented
+module in the universe of `P` and `M`. -/
 private lemma exists_shrink_factorization {P M : Type v} {P'' : Type t} [AddCommGroup P]
     [Module R P] [AddCommGroup M] [Module R M] [AddCommGroup P''] [Module R P'']
     [Module.FinitePresentation R P''] [Small.{v} P''] {f : P →ₗ[R] M} {x : P ⊗[R] Q}
@@ -201,13 +176,11 @@ private lemma exists_shrink_factorization {P M : Type v} {P'' : Type t} [AddComm
 
 end Helpers
 
-/-- **Stacks 059L.** Let `R` be a commutative ring, `P` a finitely presented `R`-module,
-`f : P → M` a map of `R`-modules and `Q` an `R`-module, and let `x ∈ P ⊗ Q` be killed by
-`f ⊗ id_Q`. Then there are a finitely presented `R`-module `P'` and maps `f' : P → P'`,
-`g : P' → M` with `f = g ∘ f'` such that `x` is killed by `f' ⊗ id_Q`. -/
-@[stacks 059L "The kernel conditions are elementwise, `x` being a single element; `f` factors
-through `f'` by the pinned equation `f = g ∘ₗ f'`."]
-public theorem _root_.LinearMap.exists_finitePresentation_factorization_of_rTensor_apply_eq_zero
+/-- **Stacks 059L.** Let `f : P → M` be a map from a finitely presented module and `x ∈ P ⊗ Q` an
+element that `f ⊗ Q` kills. Then `f` is the composite of maps `f' : P → P'` and `P' → M`, with `P'`
+finitely presented, such that `f' ⊗ Q` kills `x`. -/
+@[stacks 059L]
+theorem _root_.LinearMap.exists_finitePresentation_factorization_of_rTensor_apply_eq_zero
     {R : Type u} [CommRing R] [Small.{v} R] {P M : Type v} {Q : Type w} [AddCommGroup P]
     [Module R P] [AddCommGroup M] [Module R M] [AddCommGroup Q] [Module R Q]
     [Module.FinitePresentation R P] (f : P →ₗ[R] M) {x : P ⊗[R] Q}
@@ -226,9 +199,3 @@ public theorem _root_.LinearMap.exists_finitePresentation_factorization_of_rTens
   rw [← hf₀, hfg, comp_assoc]
 
 end DCAG.FinitePresentation.Factorization
-
-open TensorProduct
-
-@[expose] public section
-
-end

@@ -92,14 +92,14 @@ theorem exists_pushforward_iso_pointSheaf {D H : Scheme.{u}} [IsNoetherian D] [I
   have := AlgebraicGeometry.isQuasicoherent_of_isInvertible
     (𝟙_ (Spec (H.residueField (j z))).Modules)
   refine ⟨(Rp s).obj (lineSingle (𝟙_ _) (isInvertible_tensorUnit _)), boundedCoherent_pushforward s
-    (boundedCoherent_single DCAG.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_unit),
+    (boundedCoherent_single (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent _)),
       ⟨(pushforwardCompIso s j).app _ ≪≫ (pushforwardCongr hs).app _⟩⟩
 
 /-- An invertible module on the spectrum of a local ring is trivial. -/
 private theorem nonempty_iso_tensorUnit_of_isLocalRing (R : CommRingCat.{u}) (_ : IsLocalRing R)
     (M : (Spec R).Modules) (_ : SheafOfModules.IsInvertible (Spec R).sheaf.obj
       (Spec R).ringCatSheaf.property M) : Nonempty (M ≅ 𝟙_ _) := by
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible (Spec (CommRingCat.of R)).presheaf
+  have : DCAG.SheafOfModules.IsInvertible (Spec (CommRingCat.of R)).presheaf
       (Spec (CommRingCat.of R)).ringCatSheaf.2 M := ‹_›
   exact AlgebraicGeometry.nonempty_iso_unit_of_isInvertible_spec_isLocalRing R M
 

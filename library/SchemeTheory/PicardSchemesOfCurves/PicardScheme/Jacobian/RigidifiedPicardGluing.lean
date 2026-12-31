@@ -2,52 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Jacobian/RigidifiedPicardGluing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
+public import Preliminaries.Topology.Specialization.Lifting
 public import SchemeTheory.ConstructionsOfSchemes.PicardScheme.PicardSequenceSplitExact.DescentGluing
-public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.PicardSequenceSplitExact.SplittingExactness
-public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.PicardSequenceSplitExact.Surjectivity
+public import SchemeTheory.PicardSchemesOfCurves.PicardFunctor.BaseChange
+public import SchemeTheory.PicardSchemesOfCurves.PicardFunctor.Splitting
+public import SchemeTheory.PicardSchemesOfCurves.PicardFunctor.Exact
+public import SchemeTheory.PicardSchemesOfCurves.PicardFunctor.Surjective
 
 /-!
-# Rigidified Picard classes glue along fpqc coverings of an arbitrary base
+# Gluing of rigidified Picard classes
 
-Let `f : X ⟶ S` be a morphism of schemes with a section `σ`, and suppose that
-`𝒪_T ⟶ (X_T ⟶ T)_* 𝒪_{X_T}` is an isomorphism for every `S`-scheme `T`, where `X_T = X ×_S T`.
-For an `S`-scheme `T` let `σ_T : T ⟶ X_T` be the induced section. This file proves that the
-Picard classes of `X_T` killed by `σ_T^*` form a sheaf for every family of `S`-schemes
-`Uᵢ ⟶ T` whose base change `X_{Uᵢ} ⟶ X_T` is an fpqc covering:
+Let $f \colon X \to S$ be a morphism of schemes with a section $\sigma$, and suppose that
+$\mathcal{O}_T \to \pi_* \mathcal{O}_{X_T}$ is an isomorphism for every $S$-scheme $T$, where
+$\pi \colon X_T = X \times_S T \to T$ is the projection. Let $\sigma_T \colon T \to X_T$ be the
+section induced by $\sigma$. The Picard classes of $X_T$ whose pullback along $\sigma_T$ is trivial
+form a sheaf for the families $U_i \to T$ of $S$-schemes such that the $X_{U_i} \to X_T$ are an fpqc
+covering.
 
-* a class killed by `σ_T^*` and by every restriction to `X_{Uᵢ}` is zero
-  (`DCAG.RigidifiedPicard.eq_zero_of_section_eq_zero`);
-* classes on the `X_{Uᵢ}` killed by the induced sections and agreeing after every further
-  pullback come from a class on `X_T` (`DCAG.RigidifiedPicard.exists_glue`).
+## Main definitions
+
+* `DCAG.RigidifiedPicard.bc`: the scheme $X_T$, with `DCAG.RigidifiedPicard.bcMap` and
+  `DCAG.RigidifiedPicard.bcProj` for the morphisms $X_T \to X_U$ and $X_T \to T$.
+* `DCAG.RigidifiedPicard.bcSection`: the section $\sigma_T$.
 
 ## Main results
 
-* `DCAG.RigidifiedPicard.eq_zero_of_section_eq_zero`: separatedness.
-* `DCAG.RigidifiedPicard.exists_glue`: gluing.
-
-## Implementation notes
-
-The argument is that of the proof of [Stacks, Tag 0B9N], run with all `S`-schemes as test
-schemes, which is the generality of
-`AlgebraicGeometry.exists_grp_iso_of_representable_openSubfunctor` (Tag 0B9Q). The descent steps
-`DCAG.Picard.normalizedHom`, `DCAG.Picard.diagramDescentData`,
-`DCAG.Picard.nonempty_iso_of_pullHom_hom_eq` and
-`DCAG.Picard.isInvertible_of_pullback_fpqcCover` are applied to the base-change functor
-`DCAG.RigidifiedPicard.bcFunctor` on `Over S`.
+* `DCAG.RigidifiedPicard.eq_zero_of_section_eq_zero`: a class that is trivial along $\sigma_T$ and
+  on all $X_{U_i}$ is zero.
+* `DCAG.RigidifiedPicard.exists_glue`: classes on the $X_{U_i}$ that are trivial along the sections
+  and agree over common refinements come from a class on $X_T$.
 
 ## References
 
 * [Stacks Project, Tag 0B9N](https://stacks.math.columbia.edu/tag/0B9N)
-* [Stacks Project, Tag 0B9Q](https://stacks.math.columbia.edu/tag/0B9Q)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite DCAG.Picard
 open CategoryTheory.Pseudofunctor CategoryTheory.Pseudofunctor.LocallyDiscreteOpToCat
 
 universe u
@@ -58,10 +55,11 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
 
 /-! ### Base change along `S`-schemes -/
 
-/-- The base change `X_T = X ×_S T` of `f` along an `S`-scheme `T`. -/
+/-- The base change `X_T = X ×_S T` of `f` along an `S`-scheme `T`. It is an abbreviation, so that
+the results on `pullback` apply. -/
 abbrev bc (T : Over S) : Scheme.{u} := pullback f T.hom
 
-/-- The projection `X_T ⟶ T`. -/
+/-- The projection `X_T ⟶ T`. It is an abbreviation, so that the results on `pullback.snd` apply. -/
 abbrev bcProj (T : Over S) : bc f T ⟶ T.left := pullback.snd f T.hom
 
 /-- The morphism `X_T ⟶ X_U` induced by a morphism of `S`-schemes `T ⟶ U`. -/
@@ -90,11 +88,6 @@ theorem bcMap_comp {T U V : Over S} (g : T ⟶ U) (h : U ⟶ V) :
     bcMap f (g ≫ h) = bcMap f g ≫ bcMap f h := by
   apply pullback.hom_ext <;> simp
 
-/-- The base change of a composite named by an equation. -/
-theorem bcMap_comp_eq {T U W : Over S} (g : U ⟶ T) (b : W ⟶ U) (k : W ⟶ T) (hk : b ≫ g = k) :
-    bcMap f b ≫ bcMap f g = bcMap f k := by
-  rw [← bcMap_comp, hk]
-
 /-- The base change, as a functor from `S`-schemes to schemes. -/
 @[simps]
 def bcFunctor : Over S ⥤ Scheme.{u} where
@@ -103,76 +96,55 @@ def bcFunctor : Over S ⥤ Scheme.{u} where
   map_id T := bcMap_id f T
   map_comp g h := bcMap_comp f g h
 
-/-- The base change of a morphism `a : U ⟶ T` sits in a pullback square over `a`:
-`X_U = X_T ×_T U`. -/
+/-- The square of the morphisms `X_U ⟶ X_T` and `U ⟶ T` is cartesian. -/
 theorem bcMap_isPullback_proj {U T : Over S} (a : U ⟶ T) :
     IsPullback (bcMap f a) (bcProj f U) (bcProj f T) a.left := by
   refine IsPullback.of_right ?_ (bcMap_snd f a) (IsPullback.of_hasPullback _ _)
   rw [bcMap_fst, Over.w a]
   exact IsPullback.of_hasPullback _ _
 
-/-- The base change of a pullback square of `S`-schemes is a pullback square. -/
-theorem bcMap_isPullback {W U V T : Over S} (p : W ⟶ U) (q : W ⟶ V) (a : U ⟶ T) (b : V ⟶ T)
-    (h : IsPullback p.left q.left a.left b.left) (hw : p ≫ a = q ≫ b) :
-    IsPullback (bcMap f p) (bcMap f q) (bcMap f a) (bcMap f b) := by
-  refine DCAG.Limits.isPullback_of_isPullback_vert (bcMap_isPullback_proj f p)
-    (bcMap_isPullback_proj f q) (bcMap_isPullback_proj f a) (bcMap_isPullback_proj f b) h ?_
-  rw [← bcMap_comp, ← bcMap_comp, hw]
-
-/-- The base change of a family of `S`-schemes over `T` whose underlying family is in a
-precoverage stable under base change is in that precoverage. -/
+/-- The base change of a covering family of `T` is a covering family of `X_T`, for a precoverage
+that is stable under base change. -/
 theorem bc_mem_of_mem (K : Precoverage Scheme.{u}) [K.IsStableUnderBaseChange] {T : Over S}
     {ι : Type*} {U : ι → Over S} (g : ∀ i, U i ⟶ T)
-    (hg : Presieve.ofArrows (fun i => (U i).left) (fun i => (g i).left) ∈ K T.left) :
-    Presieve.ofArrows (fun i => bc f (U i)) (fun i => bcMap f (g i)) ∈ K (bc f T) :=
-  Precoverage.mem_coverings_of_isPullback (fun i => (g i).left) hg (bcProj f T)
-    (fun i => bcMap f (g i)) (fun i => bcProj f (U i)) (fun i => bcMap_isPullback_proj f (g i))
+    (hg : Presieve.ofArrows (fun i ↦ (U i).left) (fun i ↦ (g i).left) ∈ K T.left) :
+    Presieve.ofArrows (fun i ↦ bc f (U i)) (fun i ↦ bcMap f (g i)) ∈ K (bc f T) :=
+  Precoverage.mem_coverings_of_isPullback (fun i ↦ (g i).left) hg (bcProj f T)
+    (fun i ↦ bcMap f (g i)) (fun i ↦ bcProj f (U i)) (fun i ↦ bcMap_isPullback_proj f (g i))
 
-/-! ### Chosen fibre products -/
+/-! ### Fibre products -/
 
-/-- The chosen fibre product of two morphisms of `S`-schemes, carried by the fibre product of
-the underlying schemes. -/
-def overChosenPullback {U V T : Over S} (a : U ⟶ T) (b : V ⟶ T) : ChosenPullback a b := by
-  let W := Over.mk (pullback.fst a.left b.left ≫ U.hom)
-  let p : W ⟶ U := Over.homMk (pullback.fst a.left b.left)
-  let q : W ⟶ V := Over.homMk (pullback.snd a.left b.left) (by
+/-- The fibre product of two morphisms of `S`-schemes. -/
+private def overChosenPullback {U V T : Over S} (a : U ⟶ T) (b : V ⟶ T) : ChosenPullback a b :=
+  let p : Over.mk (pullback.fst a.left b.left ≫ U.hom) ⟶ U := Over.homMk (pullback.fst _ _)
+  let q : Over.mk (pullback.fst a.left b.left ≫ U.hom) ⟶ V := Over.homMk (pullback.snd _ _) (by
     change pullback.snd a.left b.left ≫ V.hom = pullback.fst a.left b.left ≫ U.hom
     rw [← Over.w a, ← Over.w b, ← Category.assoc, ← Category.assoc, pullback.condition])
   have h : p ≫ a = q ≫ b := Over.OverMorphism.ext pullback.condition
-  exact ⟨W, p, q, h, isLimitOfReflects (Over.forget S)
-    ((isLimitMapConePullbackConeEquiv (Over.forget S) h).symm
-      (IsPullback.of_hasPullback a.left b.left).isLimit), p ≫ a, rfl⟩
+  { pullback := Over.mk (pullback.fst a.left b.left ≫ U.hom)
+    p₁ := p
+    p₂ := q
+    condition := h
+    isLimit := (IsPullback.of_map (Over.forget S) h (IsPullback.of_hasPullback _ _)).isLimit }
 
-/-- The underlying square of schemes of the chosen fibre product is a pullback square. -/
-theorem overChosenPullback_isPullback {U V T : Over S} (a : U ⟶ T) (b : V ⟶ T) :
-    IsPullback (overChosenPullback a b).p₁.left (overChosenPullback a b).p₂.left a.left
-      b.left :=
-  IsPullback.of_hasPullback a.left b.left
-
-/-- The square of base changes attached to the chosen fibre product is a fibre-product
-square. -/
-theorem isPullback_bcChosen {U V T : Over S} (a : U ⟶ T) (b : V ⟶ T) :
+/-- The base change of the fibre product of two morphisms of `S`-schemes is the fibre product of the
+base changes. -/
+private theorem isPullback_bcMap_overChosenPullback {U V T : Over S} (a : U ⟶ T) (b : V ⟶ T) :
     IsPullback (bcMap f (overChosenPullback a b).p₁) (bcMap f (overChosenPullback a b).p₂)
-      (bcMap f a) (bcMap f b) :=
-  bcMap_isPullback f _ _ a b (overChosenPullback_isPullback a b)
-    (overChosenPullback a b).condition
+      (bcMap f a) (bcMap f b) := by
+  refine DCAG.Limits.isPullback_of_isPullback_vert (bcMap_isPullback_proj f _)
+    (bcMap_isPullback_proj f _) (bcMap_isPullback_proj f a) (bcMap_isPullback_proj f b)
+    (IsPullback.of_hasPullback a.left b.left) ?_
+  rw [← bcMap_comp, ← bcMap_comp, (overChosenPullback a b).condition]
 
-/-- The chosen wide fibre product of three morphisms of `S`-schemes. -/
-def overChosenPullback₃ {U V W T : Over S} (a : U ⟶ T) (b : V ⟶ T) (c : W ⟶ T) :
+/-- The fibre product of three morphisms of `S`-schemes. -/
+private def overChosenPullback₃ {U V W T : Over S} (a : U ⟶ T) (b : V ⟶ T) (c : W ⟶ T) :
     ChosenPullback₃ (overChosenPullback a b) (overChosenPullback b c) (overChosenPullback a c) :=
   DCAG.Limits.chosenPullback₃OfChosenPullback _ _ _
     (overChosenPullback (overChosenPullback a b).p₂ (overChosenPullback b c).p₁)
 
-/-- The base change of the square of projections of the chosen triple fibre product is a
-pullback square. -/
-theorem isPullback_bcChosen₃ {U V W T : Over S} (a : U ⟶ T) (b : V ⟶ T) (c : W ⟶ T) :
-    IsPullback (bcMap f (overChosenPullback₃ a b c).p₁₂)
-      (bcMap f (overChosenPullback₃ a b c).p₂₃)
-      (bcMap f (overChosenPullback a b).p₂) (bcMap f (overChosenPullback b c).p₁) :=
-  isPullback_bcChosen f (overChosenPullback a b).p₂ (overChosenPullback b c).p₁
-
-/-- The base change of a family of `S`-schemes, as a zero-hypercover of `X_T`. -/
-def bcHypercover {T : Over S} {ι : Type (u + 1)} {U : ι → Over S} (g : ∀ i, U i ⟶ T) :
+/-- The base change to `X` of a family of `S`-schemes over `T`, as a family over `X_T`. -/
+private def bcHypercover {T : Over S} {ι : Type (u + 1)} {U : ι → Over S} (g : ∀ i, U i ⟶ T) :
     PreZeroHypercover.{u + 1} (bc f T) where
   I₀ := ι
   X i := bc f (U i)
@@ -211,14 +183,14 @@ def bcSectionNatTrans : Over.forget S ⟶ bcFunctor f where
   app T := bcSection f σ hσ T
   naturality _ _ g := (bcSection_comp_bcMap f σ hσ g).symm
 
-/-- Pullback along `σ_T^*` is a left inverse of pullback along the projection. -/
+/-- The pullback along `σ_T` is a left inverse of the pullback along the projection. -/
 theorem schemePullbackClass_bcSection_bcProj (T : Over S) (x : DCAG.Picard.ofScheme T.left) :
     DCAG.Picard.schemePullbackClass (bcSection f σ hσ T)
       (DCAG.Picard.schemePullbackClass (bcProj f T) x) = x := by
   rw [DCAG.Picard.schemePullbackClass_comp, bcSection_comp_snd,
     DCAG.Picard.schemePullbackClass_id]
 
-/-- Pullback along the induced section commutes with restriction. -/
+/-- The pullback along the induced sections commutes with base change. -/
 theorem schemePullbackClass_bcSection_natural {T U : Over S} (g : T ⟶ U)
     (x : DCAG.Picard.ofScheme (bc f U)) :
     DCAG.Picard.schemePullbackClass (bcSection f σ hσ T)
@@ -228,7 +200,7 @@ theorem schemePullbackClass_bcSection_natural {T U : Over S} (g : T ⟶ U)
   rw [DCAG.Picard.schemePullbackClass_comp, DCAG.Picard.schemePullbackClass_comp,
     bcSection_comp_bcMap]
 
-/-- Pullback along the projection commutes with restriction. -/
+/-- The pullback along the projections commutes with base change. -/
 theorem schemePullbackClass_bcProj_natural {T U : Over S} (g : T ⟶ U)
     (x : DCAG.Picard.ofScheme U.left) :
     DCAG.Picard.schemePullbackClass (bcMap f g)
@@ -238,371 +210,305 @@ theorem schemePullbackClass_bcProj_natural {T U : Over S} (g : T ⟶ U)
   rw [DCAG.Picard.schemePullbackClass_comp, DCAG.Picard.schemePullbackClass_comp,
     bcMap_snd]
 
-/-! ### Normalised trivialisations -/
+/-! ### Homomorphisms with a given restriction along the sections -/
 
-/-- For `g : U ⟶ T`, the composite `U ⟶ T ⟶ X_T` equals `U ⟶ X_U ⟶ X_T`. -/
-theorem comp_bcSection_eq {U T : Over S} (g : U ⟶ T) :
-    g.left ≫ bcSection f σ hσ T = bcSection f σ hσ U ≫ bcMap f g :=
-  (bcSection_comp_bcMap f σ hσ g).symm
+/-- The pullback of modules along `g`. -/
+local notation "pb(" g ")" =>
+  Functor.obj (Cat.Hom.toFunctor (modulePullbackPseudofunctor.map
+    (Quiver.Hom.toLoc (Quiver.Hom.op g))))
 
-private theorem comp_sectionComp {T U W : Over S} (g : U ⟶ T) (b : W ⟶ U) (k : W ⟶ T)
+/-- The module of a Picard class `x` of a scheme `Y`. -/
+local notation "rep(" Y ", " x ")" =>
+  ObjectProperty.FullSubcategory.obj (picardRepresentative
+    (LocallyRingedSpace.toRingedSpace (Scheme.toLocallyRingedSpace Y)) x)
+
+/-- For morphisms `W ⟶ U ⟶ T` the composite `W ⟶ U ⟶ X_U ⟶ X_T` is `W ⟶ X_W ⟶ X_T`. -/
+private theorem comp_bcSection_comp_bcMap {T U W : Over S} (g : U ⟶ T) (b : W ⟶ U) (k : W ⟶ T)
     (hk : b ≫ g = k) :
-    b.left ≫ (bcSection f σ hσ U ≫ bcMap f g) = bcSection f σ hσ W ≫ bcMap f k := by
+    b.left ≫ bcSection f σ hσ U ≫ bcMap f g = bcSection f σ hσ W ≫ bcMap f k := by
   subst hk
   rw [← Category.assoc, ← bcSection_comp_bcMap f σ hσ b, Category.assoc, ← bcMap_comp]
 
-/-- The restriction along a morphism of `S`-schemes of a homomorphism between the pullbacks of
-two modules on `X_T` along the induced section of `T`. -/
-def sectionRestrict {T : Over S} {L' M' : (bc f T).Modules}
-    (β : (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj L' ⟶
-      (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj M')
-    {U : Over S} (g : U ⟶ T) :
-    (modulePullbackPseudofunctor.map (bcSection f σ hσ U ≫ bcMap f g).op.toLoc).toFunctor.obj
-        L' ⟶
-      (modulePullbackPseudofunctor.map (bcSection f σ hσ U ≫ bcMap f g).op.toLoc).toFunctor.obj
-        M' :=
-  pullHom β g.left _ _ (comp_bcSection_eq f σ hσ g) (comp_bcSection_eq f σ hσ g)
+/-- The restriction to `U` of a homomorphism between the pullbacks to `T` of two modules on `X_T`,
+for a morphism `U ⟶ T`. -/
+private def sectionRestrict {T : Over S} {L M : (bc f T).Modules}
+    (β : pb(bcSection f σ hσ T) L ⟶ pb(bcSection f σ hσ T) M) {U : Over S} (g : U ⟶ T) :
+    pb(bcSection f σ hσ U ≫ bcMap f g) L ⟶ pb(bcSection f σ hσ U ≫ bcMap f g) M :=
+  pullHom β g.left _ _ (bcSection_comp_bcMap f σ hσ g).symm (bcSection_comp_bcMap f σ hσ g).symm
 
-private theorem pullHom_sectionRestrict' {T : Over S} {L' M' : (bc f T).Modules}
-    (β : (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj L' ⟶
-      (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj M')
-    {U W : Over S} (g : U ⟶ T) (b : W ⟶ U) (k : W ⟶ T) (hk : b ≫ g = k) :
-    pullHom (sectionRestrict f σ hσ β g) b.left _ _ (comp_sectionComp f σ hσ g b k hk)
-        (comp_sectionComp f σ hσ g b k hk) =
-      sectionRestrict f σ hσ β k := by
+/-- Restricting to `U` and then to `W` is restricting to `W`. -/
+private theorem pullHom_sectionRestrict {T : Over S} {L M : (bc f T).Modules}
+    (β : pb(bcSection f σ hσ T) L ⟶ pb(bcSection f σ hσ T) M) {U W : Over S} (g : U ⟶ T)
+    (b : W ⟶ U) (k : W ⟶ T) (hk : b ≫ g = k) :
+    pullHom (sectionRestrict f σ hσ β g) b.left _ _ (comp_bcSection_comp_bcMap f σ hσ g b k hk)
+        (comp_bcSection_comp_bcMap f σ hσ g b k hk) = sectionRestrict f σ hσ β k := by
   subst hk
-  exact DCAG.Picard.pullHom_pullHom_of_eq β g.left _ _ _ _ b.left (b ≫ g).left rfl _ _ _ _ _ _
+  exact pullHom_pullHom_of_eq β g.left _ _ _ _ b.left (b ≫ g).left rfl _ _ _ _ _ _
 
-private theorem sectionRestrict_hom_comp_inv {T : Over S} {L' M' : (bc f T).Modules}
-    (β : (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj L' ≅
-      (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj M')
-    {U : Over S} (g : U ⟶ T) :
-    sectionRestrict f σ hσ β.hom g ≫ sectionRestrict f σ hσ β.inv g = 𝟙 _ :=
-  DCAG.Picard.pullHom_hom_comp_pullHom_inv β g.left _ _ _ _
-
-/-- Two homomorphisms whose restrictions along the induced section are the restrictions of an
-isomorphism and of its inverse compose to the identity. -/
-private theorem comp_eq_id_of_pullHom_section_eq
-    (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c)
-    {T : Over S} {L' M' : (bc f T).Modules}
-    (hL' : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 L')
-    (β : (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj L' ≅
-      (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj M')
-    {U : Over S} (g : U ⟶ T)
-    (a : (modulePullbackPseudofunctor.map (bcMap f g).op.toLoc).toFunctor.obj L' ⟶
-      (modulePullbackPseudofunctor.map (bcMap f g).op.toLoc).toFunctor.obj M')
-    (b : (modulePullbackPseudofunctor.map (bcMap f g).op.toLoc).toFunctor.obj M' ⟶
-      (modulePullbackPseudofunctor.map (bcMap f g).op.toLoc).toFunctor.obj L')
-    (ha : pullHom a (bcSection f σ hσ U) _ _ rfl rfl = sectionRestrict f σ hσ β.hom g)
-    (hb : pullHom b (bcSection f σ hσ U) _ _ rfl rfl = sectionRestrict f σ hσ β.inv g) :
-    a ≫ b = 𝟙 _ := by
-  refine (DCAG.Picard.bijective_pullHom_section' (bcMap f g) (bcMap f g) (bcProj f U)
-    (bcSection f σ hσ U) (bcSection_comp_snd f σ hσ U) (hOiso U) L' L' hL' hL' (Iso.refl _) _ _
-    rfl rfl).injective ?_
-  change pullHom (a ≫ b) _ _ _ rfl rfl = pullHom (𝟙 _) _ _ _ rfl rfl
-  rw [DCAG.Picard.pullHom_comp' a b (bcSection f σ hσ U) _ _ _ rfl rfl rfl, ha, hb,
-    sectionRestrict_hom_comp_inv]
-  exact (DCAG.Picard.pullHom_id' (F := modulePullbackPseudofunctor) L' (bcMap f g)
-    (bcSection f σ hσ U) _ rfl).symm
-
-/-- **The normalised trivialisation on a member of a family.** -/
-private theorem exists_pullHom_eq_sectionRestrict
-    (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c)
-    {T : Over S} (L' M' : (bc f T).Modules)
-    (hL' : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 L')
-    (hM' : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 M')
-    (β : (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj L' ≅
-      (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj M')
-    {U : Over S} (g : U ⟶ T)
-    (e : (modulePullbackPseudofunctor.map (bcMap f g).op.toLoc).toFunctor.obj L' ≅
-      (modulePullbackPseudofunctor.map (bcMap f g).op.toLoc).toFunctor.obj M') :
-    ∃ ψ : (modulePullbackPseudofunctor.map (bcMap f g).op.toLoc).toFunctor.obj L' ≅
-        (modulePullbackPseudofunctor.map (bcMap f g).op.toLoc).toFunctor.obj M',
-      pullHom ψ.hom (bcSection f σ hσ U) _ _ rfl rfl = sectionRestrict f σ hσ β.hom g := by
-  have hsec : bcSection f σ hσ U ≫ bcProj f U = 𝟙 _ := bcSection_comp_snd f σ hσ U
-  obtain ⟨a, ha⟩ := (DCAG.Picard.bijective_pullHom_section' (bcMap f g) (bcMap f g)
-    (bcProj f U) (bcSection f σ hσ U) hsec (hOiso U) L' M' hL' hM' e _ _ rfl
-    rfl).surjective (sectionRestrict f σ hσ β.hom g)
-  obtain ⟨b, hb⟩ := (DCAG.Picard.bijective_pullHom_section' (bcMap f g) (bcMap f g)
-    (bcProj f U) (bcSection f σ hσ U) hsec (hOiso U) M' L' hM' hL' e.symm _ _ rfl
-    rfl).surjective (sectionRestrict f σ hσ β.inv g)
-  have ha' : pullHom a (bcSection f σ hσ U) (bcSection f σ hσ U ≫ bcMap f g)
-      (bcSection f σ hσ U ≫ bcMap f g) rfl rfl = sectionRestrict f σ hσ β.hom g := ha
-  have hb' : pullHom b (bcSection f σ hσ U) (bcSection f σ hσ U ≫ bcMap f g)
-      (bcSection f σ hσ U ≫ bcMap f g) rfl rfl = sectionRestrict f σ hσ β.inv g := hb
-  exact ⟨⟨a, b, comp_eq_id_of_pullHom_section_eq f σ hσ hOiso hL' β g a b ha' hb',
-    comp_eq_id_of_pullHom_section_eq f σ hσ hOiso hM' β.symm g b a hb' ha'⟩, ha'⟩
-
-private theorem pullHom_section_pullHom_bcMap {T : Over S} {L' M' : (bc f T).Modules}
-    (β : (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj L' ⟶
-      (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj M')
-    {U W : Over S} (g : U ⟶ T) (b : W ⟶ U) (k : W ⟶ T) (hk : b ≫ g = k)
-    (φ : (modulePullbackPseudofunctor.map (bcMap f g).op.toLoc).toFunctor.obj L' ⟶
-      (modulePullbackPseudofunctor.map (bcMap f g).op.toLoc).toFunctor.obj M')
+/-- For morphisms `W ⟶ U ⟶ T`: if a homomorphism over `X_U` restricts along the section to the
+restriction of `β`, so does its pullback to `X_W`. -/
+private theorem pullHom_pullHom_bcMap {T : Over S} {L M : (bc f T).Modules}
+    (β : pb(bcSection f σ hσ T) L ⟶ pb(bcSection f σ hσ T) M) {U W : Over S} (g : U ⟶ T)
+    (b : W ⟶ U) (k : W ⟶ T) (hk : b ≫ g = k) (hbg : bcMap f b ≫ bcMap f g = bcMap f k)
+    (φ : pb(bcMap f g) L ⟶ pb(bcMap f g) M)
     (h : pullHom φ (bcSection f σ hσ U) _ _ rfl rfl = sectionRestrict f σ hσ β g) :
-    pullHom (pullHom φ (bcMap f b) (bcMap f k) (bcMap f k) (bcMap_comp_eq f g b k hk)
-          (bcMap_comp_eq f g b k hk))
-        (bcSection f σ hσ W) _ _ rfl rfl =
+    pullHom (pullHom φ (bcMap f b) _ _ hbg hbg) (bcSection f σ hσ W) _ _ rfl rfl =
       sectionRestrict f σ hσ β k := by
-  have hsw : bcSection f σ hσ W ≫ bcMap f b = b.left ≫ bcSection f σ hσ U :=
-    bcSection_comp_bcMap f σ hσ b
-  have p2 : b.left ≫ (bcSection f σ hσ U ≫ bcMap f g) = bcSection f σ hσ W ≫ bcMap f k :=
-    comp_sectionComp f σ hσ g b k hk
-  have p1 : (b.left ≫ bcSection f σ hσ U) ≫ bcMap f g = bcSection f σ hσ W ≫ bcMap f k :=
-    (Category.assoc _ _ _).trans p2
-  calc pullHom (pullHom φ (bcMap f b) (bcMap f k) (bcMap f k) (bcMap_comp_eq f g b k hk)
-          (bcMap_comp_eq f g b k hk)) (bcSection f σ hσ W) _ _ rfl rfl
-      = pullHom φ (b.left ≫ bcSection f σ hσ U) _ _ p1 p1 :=
-        DCAG.Picard.pullHom_pullHom_of_eq φ (bcMap f b) _ _ (bcMap_comp_eq f g b k hk)
-          (bcMap_comp_eq f g b k hk) (bcSection f σ hσ W) _ hsw _ _ rfl rfl p1 p1
-    _ = pullHom (pullHom φ (bcSection f σ hσ U) _ _ rfl rfl) b.left _ _ p2 p2 :=
-        (DCAG.Picard.pullHom_pullHom_of_eq φ (bcSection f σ hσ U) _ _ rfl rfl
-          b.left _ rfl _ _ p2 p2 p1 p1).symm
-    _ = pullHom (sectionRestrict f σ hσ β g) b.left _ _ p2 p2 := by rw [h]
-    _ = sectionRestrict f σ hσ β k := pullHom_sectionRestrict' f σ hσ β g b k hk
+  have hs := bcSection_comp_bcMap f σ hσ b
+  have p₂ := comp_bcSection_comp_bcMap f σ hσ g b k hk
+  have p₁ := (Category.assoc _ _ _).trans p₂
+  rw [pullHom_pullHom_of_eq φ (bcMap f b) _ _ hbg hbg (bcSection f σ hσ W) _ hs _ _ rfl rfl p₁ p₁,
+    ← pullHom_pullHom_of_eq φ (bcSection f σ hσ U) _ _ rfl rfl b.left _ rfl _ _ p₂ p₂ p₁ p₁, h]
+  exact pullHom_sectionRestrict f σ hσ β g b k hk
 
-/-- **Normalised trivialisations agree after any further pullback.** -/
-private theorem pullHom_eq_of_pullHom_section_eq
-    (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c)
-    {T : Over S} (L' M' : (bc f T).Modules)
-    (hL' : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 L')
-    (hM' : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 M')
-    (β : (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj L' ⟶
-      (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj M')
+section Isomorphisms
+
+variable (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c)
+
+/-- Let `L` be invertible. Endomorphisms of its pullback to `X_U` that restrict to the identity
+along the section are the identity. -/
+private theorem comp_eq_id {Z : Scheme.{u}} {L M : Z.Modules}
+    (hL : DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L) {U : Over S}
+    (hU : IsIso (bcProj f U).toLRSHom.toHom.c) (p : bc f U ⟶ Z) (a : pb(p) L ⟶ pb(p) M)
+    (b : pb(p) M ⟶ pb(p) L)
+    (h : pullHom a (bcSection f σ hσ U) _ _ rfl rfl ≫ pullHom b (bcSection f σ hσ U) _ _ rfl rfl =
+      𝟙 (pb(bcSection f σ hσ U ≫ p) L)) : a ≫ b = 𝟙 _ := by
+  refine (bijective_pullHom_section' p p (bcProj f U) (bcSection f σ hσ U)
+    (bcSection_comp_snd f σ hσ U) hU L L hL hL (Iso.refl _) _ _ rfl rfl).injective ?_
+  rw [pullHom_comp' a b _ _ _ _ rfl rfl rfl, h]
+  exact (pullHom_id' ..).symm
+
+include hOiso in
+/-- Let `L` and `M` be invertible modules on `X_T` with isomorphic pullbacks to `X_U`. Every
+isomorphism between their pullbacks to `T` is, after restriction to `U`, the restriction along the
+section of an isomorphism between their pullbacks to `X_U`. -/
+private theorem exists_iso_pullHom_hom_eq {T : Over S} {L M : (bc f T).Modules}
+    (hL : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 L)
+    (hM : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 M)
+    (β : pb(bcSection f σ hσ T) L ≅ pb(bcSection f σ hσ T) M) {U : Over S} (g : U ⟶ T)
+    (e : pb(bcMap f g) L ≅ pb(bcMap f g) M) :
+    ∃ ψ : pb(bcMap f g) L ≅ pb(bcMap f g) M,
+      pullHom ψ.hom (bcSection f σ hσ U) _ _ rfl rfl = sectionRestrict f σ hσ β.hom g := by
+  have hs := bcSection_comp_snd f σ hσ U
+  obtain ⟨a, ha⟩ := (bijective_pullHom_section' _ _ _ _ hs (hOiso U) L M hL hM e _ _ rfl
+    rfl).surjective (sectionRestrict f σ hσ β.hom g)
+  obtain ⟨b, hb⟩ := (bijective_pullHom_section' _ _ _ _ hs (hOiso U) M L hM hL e.symm _ _ rfl
+    rfl).surjective (sectionRestrict f σ hσ β.inv g)
+  dsimp only at ha hb
+  refine ⟨⟨a, b, comp_eq_id f σ hσ hL (hOiso U) _ a b ?_,
+    comp_eq_id f σ hσ hM (hOiso U) _ b a ?_⟩, ha⟩
+  · exact (congrArg₂ _ ha hb).trans (pullHom_hom_comp_pullHom_inv β _ _ _ _ _)
+  · exact (congrArg₂ _ hb ha).trans (pullHom_inv_comp_pullHom_hom β _ _ _ _ _)
+
+include hOiso in
+/-- For morphisms `U₁ ⟶ T` and `U₂ ⟶ T`: two homomorphisms over `X_{U₁}` and `X_{U₂}` that restrict
+along the sections to the restrictions of the same `β` have the same pullback to `X_W` for every
+`W` over `U₁` and `U₂`. -/
+private theorem pullHom_bcMap_eq {T : Over S} {L M : (bc f T).Modules}
+    (hL : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 L)
+    (hM : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 M)
+    (β : pb(bcSection f σ hσ T) L ⟶ pb(bcSection f σ hσ T) M)
+    {U₁ U₂ W : Over S} (g₁ : U₁ ⟶ T) (g₂ : U₂ ⟶ T) (b₁ : W ⟶ U₁) (b₂ : W ⟶ U₂)
+    (k : W ⟶ T) (h₁ : b₁ ≫ g₁ = k) (h₂ : b₂ ≫ g₂ = k)
+    (hb₁ : bcMap f b₁ ≫ bcMap f g₁ = bcMap f k) (hb₂ : bcMap f b₂ ≫ bcMap f g₂ = bcMap f k)
+    (φ₁ : pb(bcMap f g₁) L ⟶ pb(bcMap f g₁) M) (φ₂ : pb(bcMap f g₂) L ⟶ pb(bcMap f g₂) M)
+    (hφ₁ : pullHom φ₁ (bcSection f σ hσ U₁) _ _ rfl rfl = sectionRestrict f σ hσ β g₁)
+    (hφ₂ : pullHom φ₂ (bcSection f σ hσ U₂) _ _ rfl rfl = sectionRestrict f σ hσ β g₂)
+    (e : pb(bcMap f k) L ≅ pb(bcMap f k) M) :
+    pullHom φ₁ (bcMap f b₁) _ _ hb₁ hb₁ = pullHom φ₂ (bcMap f b₂) _ _ hb₂ hb₂ := by
+  refine (bijective_pullHom_section' (bcMap f k) (bcMap f k) (bcProj f W) (bcSection f σ hσ W)
+    (bcSection_comp_snd f σ hσ W) (hOiso W) L M hL hM e _ _ rfl rfl).injective ?_
+  exact (pullHom_pullHom_bcMap f σ hσ β g₁ b₁ k h₁ hb₁ φ₁ hφ₁).trans
+    (pullHom_pullHom_bcMap f σ hσ β g₂ b₂ k h₂ hb₂ φ₂ hφ₂).symm
+
+include hOiso in
+/-- Homomorphisms over the base changes to the members `U i` of a family over `T` that restrict
+along the sections to the restrictions of the same `β` agree on every scheme over two of them. -/
+private theorem pullHom_eq_of_pullHom_section_eq {T : Over S} {L M : (bc f T).Modules}
+    (hL : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 L)
+    (hM : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 M)
+    (β : pb(bcSection f σ hσ T) L ⟶ pb(bcSection f σ hσ T) M)
     {ι : Type*} {U : ι → Over S} (g : ∀ i, U i ⟶ T)
-    (ψ : ∀ i, (modulePullbackPseudofunctor.map (bcMap f (g i)).op.toLoc).toFunctor.obj L' ⟶
-      (modulePullbackPseudofunctor.map (bcMap f (g i)).op.toLoc).toFunctor.obj M')
-    (hψ : ∀ i, pullHom (ψ i) (bcSection f σ hσ (U i)) _ _ rfl rfl =
-      sectionRestrict f σ hσ β (g i))
-    (etriv : ∀ (V : Over S) (i : ι) (b : V ⟶ U i) (k : V ⟶ T), b ≫ g i = k →
-      Nonempty ((modulePullbackPseudofunctor.map (bcMap f k).op.toLoc).toFunctor.obj L' ≅
-        (modulePullbackPseudofunctor.map (bcMap f k).op.toLoc).toFunctor.obj M'))
-    ⦃Y : Scheme.{u}⦄ (q : Y ⟶ bc f T) ⦃i₁ i₂ : ι⦄
-    (a₁ : Y ⟶ bc f (U i₁)) (a₂ : Y ⟶ bc f (U i₂))
-    (ha₁ : a₁ ≫ bcMap f (g i₁) = q) (ha₂ : a₂ ≫ bcMap f (g i₂) = q) :
-    pullHom (ψ i₁) a₁ q q ha₁ ha₁ = pullHom (ψ i₂) a₂ q q ha₂ ha₂ := by
-  let c := overChosenPullback (g i₁) (g i₂)
-  let W := c.pullback
-  let b₁ := c.p₁
-  let b₂ := c.p₂
-  have hb : b₁ ≫ g i₁ = b₂ ≫ g i₂ := c.condition
-  obtain ⟨eW⟩ := etriv W i₁ b₁ (b₁ ≫ g i₁) rfl
-  have hpbbc : IsPullback (bcMap f b₁) (bcMap f b₂) (bcMap f (g i₁)) (bcMap f (g i₂)) :=
-    isPullback_bcChosen f (g i₁) (g i₂)
-  have hsecW : bcSection f σ hσ W ≫ bcProj f W = 𝟙 _ := bcSection_comp_snd f σ hσ W
-  have hkey : pullHom (ψ i₁) (bcMap f b₁) (bcMap f (b₁ ≫ g i₁)) (bcMap f (b₁ ≫ g i₁))
-        (bcMap_comp_eq f (g i₁) b₁ _ rfl) (bcMap_comp_eq f (g i₁) b₁ _ rfl) =
-      pullHom (ψ i₂) (bcMap f b₂) (bcMap f (b₁ ≫ g i₁)) (bcMap f (b₁ ≫ g i₁))
-        (bcMap_comp_eq f (g i₂) b₂ _ hb.symm) (bcMap_comp_eq f (g i₂) b₂ _ hb.symm) := by
-    refine (DCAG.Picard.bijective_pullHom_section' (bcMap f (b₁ ≫ g i₁))
-      (bcMap f (b₁ ≫ g i₁)) (bcProj f W) (bcSection f σ hσ W) hsecW (hOiso W)
-      L' M' hL' hM' eW _ _ rfl rfl).injective ?_
-    change pullHom _ (bcSection f σ hσ W) _ _ rfl rfl = pullHom _ (bcSection f σ hσ W) _ _ rfl rfl
-    rw [pullHom_section_pullHom_bcMap f σ hσ β (g i₁) b₁ _ rfl (ψ i₁) (hψ i₁),
-      pullHom_section_pullHom_bcMap f σ hσ β (g i₂) b₂ _ hb.symm (ψ i₂) (hψ i₂)]
-  have hl₁ : hpbbc.lift a₁ a₂ (by rw [ha₁, ha₂]) ≫ bcMap f b₁ = a₁ := hpbbc.lift_fst _ _ _
-  have hl₂ : hpbbc.lift a₁ a₂ (by rw [ha₁, ha₂]) ≫ bcMap f b₂ = a₂ := hpbbc.lift_snd _ _ _
-  have hq : hpbbc.lift a₁ a₂ (by rw [ha₁, ha₂]) ≫ bcMap f (b₁ ≫ g i₁) = q := by
-    rw [← bcMap_comp_eq f (g i₁) b₁ _ rfl, ← Category.assoc, hl₁, ha₁]
-  rw [← DCAG.Picard.pullHom_pullHom_of_eq (ψ i₁) (bcMap f b₁) _ _
-      (bcMap_comp_eq f (g i₁) b₁ _ rfl) (bcMap_comp_eq f (g i₁) b₁ _ rfl)
-      (hpbbc.lift a₁ a₂ (by rw [ha₁, ha₂])) a₁ hl₁ q q hq hq ha₁ ha₁,
-    ← DCAG.Picard.pullHom_pullHom_of_eq (ψ i₂) (bcMap f b₂) _ _
-      (bcMap_comp_eq f (g i₂) b₂ _ hb.symm) (bcMap_comp_eq f (g i₂) b₂ _ hb.symm)
-      (hpbbc.lift a₁ a₂ (by rw [ha₁, ha₂])) a₂ hl₂ q q hq hq ha₂ ha₂,
-    hkey]
+    (ψ : ∀ i, pb(bcMap f (g i)) L ⟶ pb(bcMap f (g i)) M)
+    (hψ : ∀ i, pullHom (ψ i) (bcSection f σ hσ (U i)) _ _ rfl rfl = sectionRestrict f σ hσ β (g i))
+    (e : ∀ (V : Over S) (i : ι) (b : V ⟶ U i),
+      Nonempty (pb(bcMap f (b ≫ g i)) L ≅ pb(bcMap f (b ≫ g i)) M))
+    ⦃Y : Scheme.{u}⦄ (q : Y ⟶ bc f T) ⦃i j : ι⦄ (a : Y ⟶ bc f (U i)) (b : Y ⟶ bc f (U j))
+    (ha : a ≫ bcMap f (g i) = q) (hb : b ≫ bcMap f (g j) = q) :
+    pullHom (ψ i) a q q ha ha = pullHom (ψ j) b q q hb hb := by
+  let c := overChosenPullback (g i) (g j)
+  have hc := isPullback_bcMap_overChosenPullback f (g i) (g j)
+  have h₁ : bcMap f c.p₁ ≫ bcMap f (g i) = bcMap f (c.p₁ ≫ g i) := (bcMap_comp f _ _).symm
+  have h₂ : bcMap f c.p₂ ≫ bcMap f (g j) = bcMap f (c.p₁ ≫ g i) := hc.w.symm.trans h₁
+  have hq : hc.lift a b (ha.trans hb.symm) ≫ bcMap f (c.p₁ ≫ g i) = q := by
+    rw [← h₁, ← Category.assoc, hc.lift_fst, ha]
+  rw [← pullHom_pullHom_of_eq (ψ i) (bcMap f c.p₁) _ _ h₁ h₁ (hc.lift a b (ha.trans hb.symm)) a
+      (hc.lift_fst _ _ _) q q hq hq ha ha,
+    ← pullHom_pullHom_of_eq (ψ j) (bcMap f c.p₂) _ _ h₂ h₂ (hc.lift a b (ha.trans hb.symm)) b
+      (hc.lift_snd _ _ _) q q hq hq hb hb,
+    pullHom_bcMap_eq f σ hσ hOiso hL hM β (g i) (g j) c.p₁ c.p₂ _ rfl c.condition.symm h₁ h₂ (ψ i)
+      (ψ j) (hψ i) (hψ j) (e _ i c.p₁).some]
+
+end Isomorphisms
 
 /-! ### Separatedness -/
 
-/-- **A Picard class of `X_T` killed by `σ_T^*` and by its restriction to every member of a
-family of `S`-schemes whose base change is an fpqc covering of `X_T` is zero.** -/
+/-- **A Picard class of `X_T` is zero if its pullback along `σ_T` is zero and it is zero on
+`X_{U i}` for a family `U i ⟶ T` whose base change to `X` is an fpqc covering of `X_T`.** -/
 theorem eq_zero_of_section_eq_zero
     (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c)
     {T : Over S} {ι : Type*} {U : ι → Over S} (g : ∀ i, U i ⟶ T)
-    (hfpqc : Presieve.ofArrows (fun i => bc f (U i)) (fun i => bcMap f (g i)) ∈
+    (hfpqc : Presieve.ofArrows (fun i ↦ bc f (U i)) (fun i ↦ bcMap f (g i)) ∈
       Scheme.fpqcPrecoverage.{u} (bc f T))
-    (c : DCAG.Picard.ofScheme (bc f T))
-    (hc : DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) c = 0)
-    (hloc : ∀ i, DCAG.Picard.schemePullbackClass (bcMap f (g i)) c = 0) :
-    c = 0 := by
-  classical
-  have hLinv : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2
-      (DCAG.Picard.picardRepresentative (bc f T).toRingedSpace c).obj :=
-    (DCAG.Picard.picardRepresentative (bc f T).toRingedSpace c).property
-  have hOinv : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2
-      (SheafOfModules.unit (bc f T).ringCatSheaf) :=
-    DCAG.SheafOfModules.isInvertible_unit _ _
-  obtain ⟨β⟩ := DCAG.Picard.nonempty_pullHomIso_of_schemePullbackClass_eq_zero
-    (bcSection f σ hσ T) c hc
-  have etriv : ∀ (V : Over S) (i : ι) (b : V ⟶ U i) (k : V ⟶ T), b ≫ g i = k →
-      Nonempty ((modulePullbackPseudofunctor.map (bcMap f k).op.toLoc).toFunctor.obj
-          (DCAG.Picard.picardRepresentative (bc f T).toRingedSpace c).obj ≅
-        (modulePullbackPseudofunctor.map (bcMap f k).op.toLoc).toFunctor.obj
-          (SheafOfModules.unit (bc f T).ringCatSheaf)) := by
-    intro V i b k hk
-    refine DCAG.Picard.nonempty_pullHomIso_of_schemePullbackClass_eq_zero (bcMap f k) c ?_
-    rw [← bcMap_comp_eq f (g i) b k hk, ← DCAG.Picard.schemePullbackClass_comp, hloc i]
-    exact map_zero (DCAG.Picard.schemePullbackClassHom (bcMap f b))
-  have hnorm : ∀ i : ι, ∃ ψ : (modulePullbackPseudofunctor.map
-          (bcMap f (g i)).op.toLoc).toFunctor.obj
-            (DCAG.Picard.picardRepresentative (bc f T).toRingedSpace c).obj ≅
-        (modulePullbackPseudofunctor.map (bcMap f (g i)).op.toLoc).toFunctor.obj
-            (SheafOfModules.unit (bc f T).ringCatSheaf),
-      pullHom ψ.hom (bcSection f σ hσ (U i)) _ _ rfl rfl =
-        sectionRestrict f σ hσ β.hom (g i) := fun i =>
-    exists_pullHom_eq_sectionRestrict f σ hσ hOiso _ _ hLinv hOinv β (g i)
-      (etriv (U i) i (𝟙 _) (g i) (Category.id_comp _)).some
-  choose ψ hψ using hnorm
-  have hLqc := DCAG.Picard.isQuasicoherent_of_isInvertible _ hLinv
-  have hOqc := DCAG.Picard.isQuasicoherent_of_isInvertible _ hOinv
-  rw [DCAG.Picard.eq_zero_iff_nonempty_iso_unit]
-  exact DCAG.Picard.nonempty_iso_of_pullHom_hom_eq (fun i => bcMap f (g i))
-    (DCAG.Picard.bijective_toDescentData_map_of_fpqc _ hfpqc _ _ hLqc hOqc)
-    (DCAG.Picard.bijective_toDescentData_map_of_fpqc _ hfpqc _ _ hOqc hLqc)
-    (DCAG.Picard.bijective_toDescentData_map_of_fpqc _ hfpqc _ _ hLqc hLqc)
-    (DCAG.Picard.bijective_toDescentData_map_of_fpqc _ hfpqc _ _ hOqc hOqc)
-    ψ (pullHom_eq_of_pullHom_section_eq f σ hσ hOiso _ _ hLinv hOinv β.hom g
-      (fun i => (ψ i).hom) hψ etriv)
+    (c : ofScheme (bc f T)) (hc : schemePullbackClass (bcSection f σ hσ T) c = 0)
+    (hloc : ∀ i, schemePullbackClass (bcMap f (g i)) c = 0) : c = 0 := by
+  have hL := (picardRepresentative (bc f T).toRingedSpace c).property
+  have hO := DCAG.SheafOfModules.isInvertible_unit (bc f T).presheaf (bc f T).ringCatSheaf.2
+  obtain ⟨β⟩ := nonempty_pullHomIso_of_schemePullbackClass_eq_zero (bcSection f σ hσ T) c hc
+  have e (V : Over S) (i : ι) (b : V ⟶ U i) :=
+    nonempty_pullHomIso_of_schemePullbackClass_eq_zero (bcMap f (b ≫ g i)) c <| by
+      rw [bcMap_comp, ← schemePullbackClass_comp, hloc i]
+      exact map_zero (schemePullbackClassHom (bcMap f b))
+  choose ψ hψ using fun i ↦ exists_iso_pullHom_hom_eq f σ hσ hOiso hL hO β (g i)
+    (nonempty_pullHomIso_of_schemePullbackClass_eq_zero _ c (hloc i)).some
+  have hLq := isQuasicoherent_of_isInvertible _ hL
+  have hOq := isQuasicoherent_of_isInvertible _ hO
+  exact (eq_zero_iff_nonempty_iso_unit c).2 <|
+    nonempty_iso_of_pullHom_hom_eq (fun i ↦ bcMap f (g i))
+      (bijective_toDescentData_map_of_fpqc _ hfpqc _ _ hLq hOq)
+      (bijective_toDescentData_map_of_fpqc _ hfpqc _ _ hOq hLq)
+      (bijective_toDescentData_map_of_fpqc _ hfpqc _ _ hLq hLq)
+      (bijective_toDescentData_map_of_fpqc _ hfpqc _ _ hOq hOq) ψ
+      (pullHom_eq_of_pullHom_section_eq f σ hσ hOiso hL hO β.hom g (fun i ↦ (ψ i).hom) hψ e)
 
-/-- Two Picard classes of `X_T` with the same pullback along `σ_T` that agree on every member
-of a family whose base change is an fpqc covering are equal. -/
+/-- Two Picard classes of `X_T` with the same pullback along `σ_T` are equal if they agree on
+`X_{U i}` for a family `U i ⟶ T` whose base change to `X` is an fpqc covering of `X_T`. -/
 theorem eq_of_section_eq
     (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c)
     {T : Over S} {ι : Type*} {U : ι → Over S} (g : ∀ i, U i ⟶ T)
-    (hfpqc : Presieve.ofArrows (fun i => bc f (U i)) (fun i => bcMap f (g i)) ∈
+    (hfpqc : Presieve.ofArrows (fun i ↦ bc f (U i)) (fun i ↦ bcMap f (g i)) ∈
       Scheme.fpqcPrecoverage.{u} (bc f T))
-    (c c' : DCAG.Picard.ofScheme (bc f T))
-    (hc : DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) c =
-      DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) c')
-    (hloc : ∀ i, DCAG.Picard.schemePullbackClass (bcMap f (g i)) c =
-      DCAG.Picard.schemePullbackClass (bcMap f (g i)) c') :
+    (c c' : ofScheme (bc f T))
+    (hc : schemePullbackClass (bcSection f σ hσ T) c =
+      schemePullbackClass (bcSection f σ hσ T) c')
+    (hloc : ∀ i, schemePullbackClass (bcMap f (g i)) c = schemePullbackClass (bcMap f (g i)) c') :
     c = c' := by
-  have key : ∀ {Y : Scheme.{u}} (h : Y ⟶ bc f T),
-      DCAG.Picard.schemePullbackClass h c = DCAG.Picard.schemePullbackClass h c' →
-        DCAG.Picard.schemePullbackClass h (c - c') = 0 := fun h e => by
-    change DCAG.Picard.schemePullbackClassHom h (c - c') = 0
-    rwa [map_sub, sub_eq_zero]
-  exact sub_eq_zero.1 (eq_zero_of_section_eq_zero f σ hσ hOiso g hfpqc _ (key _ hc)
-    fun i => key _ (hloc i))
+  have h {Y : Scheme.{u}} (p : Y ⟶ bc f T)
+      (e : schemePullbackClass p c = schemePullbackClass p c') :
+      schemePullbackClass p (c - c') = 0 :=
+    (map_sub (schemePullbackClassHom p) c c').trans (sub_eq_zero.2 e)
+  exact sub_eq_zero.1 (eq_zero_of_section_eq_zero f σ hσ hOiso g hfpqc _ (h _ hc)
+    fun i ↦ h _ (hloc i))
 
 /-! ### Gluing -/
 
-/-- A trivialisation along the induced section of a Picard class of `X_U` that dies on that
-restriction, with the structure sheaf of the base pulled back along `U ⟶ T` as target. -/
-private theorem nonempty_sectionTrivialization {T U : Over S} (g : U ⟶ T)
-    (x : DCAG.Picard.ofScheme (bc f U))
-    (hx : DCAG.Picard.schemePullbackClass (bcSection f σ hσ U) x = 0) :
-    Nonempty ((modulePullbackPseudofunctor.map (bcSection f σ hσ U).op.toLoc).toFunctor.obj
-        (DCAG.Picard.picardRepresentative (bc f U).toRingedSpace x).obj ≅
-      (modulePullbackPseudofunctor.map g.left.op.toLoc).toFunctor.obj
-        (SheafOfModules.unit T.left.ringCatSheaf)) :=
-  ((DCAG.Picard.schemePullbackClass_eq_zero_iff_nonempty_iso_unit
-    (bcSection f σ hσ U) x).1 hx).map
-      (fun e => e ≪≫ (AlgebraicGeometry.Scheme.Modules.pullbackUnitIso g.left).symm)
+/-- If the pullback of a Picard class along `p : Y ⟶ Z` is zero, its module pulls back to the
+structure sheaf, here written as the pullback of the structure sheaf along any `q : Y ⟶ W`. -/
+private theorem nonempty_iso_pullback_unit {Y Z W : Scheme.{u}} (p : Y ⟶ Z) (q : Y ⟶ W)
+    (x : ofScheme Z) (hx : schemePullbackClass p x = 0) :
+    Nonempty (pb(p) rep(Z, x) ≅ pb(q) (SheafOfModules.unit W.ringCatSheaf)) :=
+  ((schemePullbackClass_eq_zero_iff_nonempty_iso_unit p x).1 hx).map
+    fun e ↦ e ≪≫ (AlgebraicGeometry.Scheme.Modules.pullbackUnitIso q).symm
 
-/-- Two Picard classes whose pullbacks agree have isomorphic pulled-back representatives. -/
-private theorem nonempty_iso_pullback_representative {V U U' : Over S}
-    (a : V ⟶ U) (b : V ⟶ U') (xi : DCAG.Picard.ofScheme (bc f U))
-    (xj : DCAG.Picard.ofScheme (bc f U'))
-    (h : DCAG.Picard.schemePullbackClass (bcMap f a) xi =
-      DCAG.Picard.schemePullbackClass (bcMap f b) xj) :
-    Nonempty ((modulePullbackPseudofunctor.map (bcMap f a).op.toLoc).toFunctor.obj
-        (DCAG.Picard.picardRepresentative (bc f U).toRingedSpace xi).obj ≅
-      (modulePullbackPseudofunctor.map (bcMap f b).op.toLoc).toFunctor.obj
-        (DCAG.Picard.picardRepresentative (bc f U').toRingedSpace xj).obj) := by
+/-- The modules of two Picard classes with the same pullback have isomorphic pullbacks. -/
+private theorem nonempty_iso_pullback_picardRepresentative {Y Z₁ Z₂ : Scheme.{u}} (p : Y ⟶ Z₁)
+    (q : Y ⟶ Z₂) (x : ofScheme Z₁) (y : ofScheme Z₂)
+    (h : schemePullbackClass p x = schemePullbackClass q y) :
+    Nonempty (pb(p) rep(Z₁, x) ≅ pb(q) rep(Z₂, y)) := by
+  have hx := (picardRepresentative Z₁.toRingedSpace x).property
+  have hy := (picardRepresentative Z₂.toRingedSpace y).property
   refine (DCAG.SheafOfModules.picardClass_eq_iff _ _ _ _
-    (DCAG.RingedSpace.modulePullback_isInvertible_of (bcMap f a).toLRSHom.toShHom _
-      (DCAG.Picard.picardRepresentative (bc f U).toRingedSpace xi).property)
-    (DCAG.RingedSpace.modulePullback_isInvertible_of (bcMap f b).toLRSHom.toShHom _
-      (DCAG.Picard.picardRepresentative (bc f U').toRingedSpace xj).property)).1 ?_
-  refine ((DCAG.Picard.pullbackClass_classOf (bcMap f a).toLRSHom.toShHom _
-      (DCAG.Picard.picardRepresentative (bc f U).toRingedSpace xi).property).symm.trans
-    ?_).trans (DCAG.Picard.pullbackClass_classOf (bcMap f b).toLRSHom.toShHom _
-      (DCAG.Picard.picardRepresentative (bc f U').toRingedSpace xj).property)
-  rwa [DCAG.Picard.classOf_picardRepresentative, DCAG.Picard.classOf_picardRepresentative]
+    (DCAG.RingedSpace.modulePullback_isInvertible_of p.toLRSHom.toShHom _ hx)
+    (DCAG.RingedSpace.modulePullback_isInvertible_of q.toLRSHom.toShHom _ hy)).1 ?_
+  refine ((pullbackClass_classOf p.toLRSHom.toShHom _ hx).symm.trans ?_).trans
+    (pullbackClass_classOf q.toLRSHom.toShHom _ hy)
+  rw [classOf_picardRepresentative, classOf_picardRepresentative]
+  exact h
 
-/-- **The normalised local classes assemble into a quasi-coherent descent datum.** -/
-private theorem exists_quasicoherentDescentData
-    (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c)
-    {T : Over S} {ι : Type (u + 1)} {U : ι → Over S} (g : ∀ i, U i ⟶ T)
-    (x : ∀ i, DCAG.Picard.ofScheme (bc f (U i)))
-    (hx0 : ∀ i, DCAG.Picard.schemePullbackClass (bcSection f σ hσ (U i)) (x i) = 0)
-    (hagree : ∀ (V : Over S) (i j : ι) (a : V ⟶ U i) (b : V ⟶ U j), a ≫ g i = b ≫ g j →
-      DCAG.Picard.schemePullbackClass (bcMap f a) (x i) =
-        DCAG.Picard.schemePullbackClass (bcMap f b) (x j)) :
+section Gluing
+
+variable (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c)
+  {T : Over S} {ι : Type (u + 1)} {U : ι → Over S} (g : ∀ i, U i ⟶ T)
+  (x : ∀ i, ofScheme (bc f (U i)))
+  (hx0 : ∀ i, schemePullbackClass (bcSection f σ hσ (U i)) (x i) = 0)
+  (hagree : ∀ (V : Over S) (i j : ι) (a : V ⟶ U i) (b : V ⟶ U j), a ≫ g i = b ≫ g j →
+    schemePullbackClass (bcMap f a) (x i) = schemePullbackClass (bcMap f b) (x j))
+
+include hOiso hagree in
+/-- Restricting homomorphisms between the modules of `x i` and `x j` over `X_V` along the section
+is bijective. -/
+private theorem bijective_pullHom_bcSection {V : Over S} (q : V ⟶ T) {i j : ι} (a : V ⟶ U i)
+    (b : V ⟶ U j) (ha : a ≫ g i = q) (hb : b ≫ g j = q) :
+    Function.Bijective fun φ :
+        pb(bcMap f a) rep(bc f (U i), x i) ⟶ pb(bcMap f b) rep(bc f (U j), x j) ↦
+      pullHom φ (bcSection f σ hσ V) (bcSection f σ hσ V ≫ bcMap f a)
+        (bcSection f σ hσ V ≫ bcMap f b) rfl rfl :=
+  bijective_pullHom_section' (bcMap f a) (bcMap f b) (bcProj f V) (bcSection f σ hσ V)
+    (bcSection_comp_snd f σ hσ V) (hOiso V) _ _
+    (picardRepresentative (bc f (U i)).toRingedSpace (x i)).property
+    (picardRepresentative (bc f (U j)).toRingedSpace (x j)).property
+    (nonempty_iso_pullback_picardRepresentative _ _ _ _
+      (hagree V i j a b (ha.trans hb.symm))).some _ _ rfl rfl
+
+/-- The isomorphism from the module of `x i` over `X_V` to that of `x j` that is compatible with
+the trivializations along the section. -/
+private def gluingHom {V : Over S} (q : V ⟶ T) {i j : ι} (a : V ⟶ U i) (b : V ⟶ U j)
+    (ha : a ≫ g i = q) (hb : b ≫ g j = q) :
+    pb(bcMap f a) rep(bc f (U i), x i) ⟶ pb(bcMap f b) rep(bc f (U j), x j) :=
+  normalizedHom (F := modulePullbackPseudofunctor) (Over.forget S) (bcFunctor f)
+    (bcSectionNatTrans f σ hσ) g (fun i ↦ rep(bc f (U i), x i))
+    (SheafOfModules.unit T.left.ringCatSheaf)
+    (fun i ↦ (nonempty_iso_pullback_unit (bcSection f σ hσ (U i)) (g i).left (x i) (hx0 i)).some)
+    (fun q _ _ a b ha hb ↦ bijective_pullHom_bcSection f σ hσ hOiso g x hagree q a b ha hb)
+    q a b ha hb
+
+include hx0 hOiso hagree in
+/-- The modules of the classes `x i` are the components of a quasi-coherent descent datum. -/
+private theorem exists_quasicoherentDescentData :
     ∃ D : QuasicoherentDescentData (bcHypercover f g).f,
-      ∀ i, Nonempty (D.component i ≅
-        (DCAG.Picard.picardRepresentative (bc f (U i)).toRingedSpace (x i)).obj) := by
-  classical
-  have hLinv : ∀ i, DCAG.SheafOfModules.IsInvertible (bc f (U i)).presheaf
-      (bc f (U i)).ringCatSheaf.2
-      (DCAG.Picard.picardRepresentative (bc f (U i)).toRingedSpace (x i)).obj := fun i =>
-    (DCAG.Picard.picardRepresentative (bc f (U i)).toRingedSpace (x i)).property
-  refine ⟨⟨(Pseudofunctor.DescentData'.toDescentDataFunctor modulePullbackPseudofunctor
-      (fun i j => DCAG.Picard.mapChosenPullback (bcFunctor f)
-        (overChosenPullback (g i) (g j)) (isPullback_bcChosen f (g i) (g j)))
-      (DCAG.Picard.mapChosenPullback₃ (bcFunctor f)
-        (fun i j => overChosenPullback (g i) (g j))
-        (fun i j k => overChosenPullback₃ (g i) (g j) (g k))
-        (fun i j => isPullback_bcChosen f (g i) (g j))
-        (fun i j k => isPullback_bcChosen₃ f (g i) (g j) (g k)))).obj
-      (DCAG.Picard.diagramDescentData (F := modulePullbackPseudofunctor) (bcFunctor f)
-        (fun i j => overChosenPullback (g i) (g j))
-        (fun i j k => overChosenPullback₃ (g i) (g j) (g k))
-        (fun i j => isPullback_bcChosen f (g i) (g j))
-        (fun i j k => isPullback_bcChosen₃ f (g i) (g j) (g k))
-        (fun i => (DCAG.Picard.picardRepresentative (bc f (U i)).toRingedSpace (x i)).obj)
-        (fun {V} q {i j} a b ha hb =>
-          DCAG.Picard.normalizedHom (F := modulePullbackPseudofunctor)
-            (Over.forget S) (bcFunctor f) (bcSectionNatTrans f σ hσ) g
-            (fun i => (DCAG.Picard.picardRepresentative (bc f (U i)).toRingedSpace (x i)).obj)
-            (SheafOfModules.unit T.left.ringCatSheaf)
-            (fun i => (nonempty_sectionTrivialization f σ hσ (g i) (x i) (hx0 i)).some)
-            (fun {V'} q' {i' j'} a' b' ha' hb' =>
-              DCAG.Picard.bijective_pullHom_section' (bcMap f a') (bcMap f b')
-                (bcProj f V') (bcSection f σ hσ V') (bcSection_comp_snd f σ hσ V') (hOiso V')
-                _ _ (hLinv i') (hLinv j')
-                (nonempty_iso_pullback_representative f a' b' (x i') (x j')
-                  (hagree V' i' j' a' b' (ha'.trans hb'.symm))).some _ _ rfl rfl)
-            q a b ha hb)
-        (fun {V} q {i} a ha => DCAG.Picard.normalizedHom_self _ _ _ _ _ _ _ _ q a ha)
-        (fun {V} q {i j k} a b c ha hb hc =>
-          DCAG.Picard.normalizedHom_comp _ _ _ _ _ _ _ _ q a b c ha hb hc)
-        (fun {V W} r q {i j} a b ha hb =>
-          DCAG.Picard.normalizedHom_pull _ _ _ _ _ _ _ _ r q a b ha hb)),
-    fun i => DCAG.Picard.isQuasicoherent_of_isInvertible _ (hLinv i)⟩,
-    fun i => ⟨Iso.refl _⟩⟩
+      ∀ i, Nonempty (D.component i ≅ rep(bc f (U i), x i)) := by
+  let c (i j : ι) := overChosenPullback (g i) (g j)
+  let c₃ (i j k : ι) := overChosenPullback₃ (g i) (g j) (g k)
+  have h (i j : ι) := isPullback_bcMap_overChosenPullback f (g i) (g j)
+  have h₃ (i j k : ι) := isPullback_bcMap_overChosenPullback f (c i j).p₂ (c j k).p₁
+  let D := diagramDescentData (F := modulePullbackPseudofunctor) (bcFunctor f) c c₃ h h₃
+    (fun i ↦ rep(bc f (U i), x i))
+    (fun q _ _ a b ha hb ↦ gluingHom f σ hσ hOiso g x hx0 hagree q a b ha hb)
+    (fun q _ a ha ↦ normalizedHom_self _ _ _ _ _ _ _ _ q a ha)
+    (fun q _ _ _ a b c ha hb hc ↦ normalizedHom_comp _ _ _ _ _ _ _ _ q a b c ha hb hc)
+    (fun r q _ _ a b ha hb ↦ normalizedHom_pull _ _ _ _ _ _ _ _ r q a b ha hb)
+  exact ⟨⟨(DescentData'.toDescentDataFunctor modulePullbackPseudofunctor
+      (fun i j ↦ mapChosenPullback (bcFunctor f) (c i j) (h i j))
+      (mapChosenPullback₃ (bcFunctor f) c c₃ h h₃)).obj D,
+    fun i ↦ isQuasicoherent_of_isInvertible _
+      (picardRepresentative (bc f (U i)).toRingedSpace (x i)).property⟩, fun i ↦ ⟨Iso.refl _⟩⟩
 
-/-- **Gluing.** Picard classes on the base changes of the members of a family of `S`-schemes
-over `T` whose base change is an fpqc covering of `X_T`, killed by the induced sections and
-agreeing after every further pullback, are the restrictions of one Picard class of `X_T`. -/
+end Gluing
+
+/-- **Gluing of Picard classes.** Let `U i ⟶ T` be a family whose base change to `X` is an fpqc
+covering of `X_T`. Picard classes on the `X_{U i}` that are trivial along the sections and agree
+over common refinements come from a Picard class of `X_T`. -/
 theorem exists_glue
     (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c)
     {T : Over S} {ι : Type (u + 1)} {U : ι → Over S} (g : ∀ i, U i ⟶ T)
-    (hfpqc : Presieve.ofArrows (fun i => bc f (U i)) (fun i => bcMap f (g i)) ∈
+    (hfpqc : Presieve.ofArrows (fun i ↦ bc f (U i)) (fun i ↦ bcMap f (g i)) ∈
       Scheme.fpqcPrecoverage.{u} (bc f T))
-    (x : ∀ i, DCAG.Picard.ofScheme (bc f (U i)))
-    (hx0 : ∀ i, DCAG.Picard.schemePullbackClass (bcSection f σ hσ (U i)) (x i) = 0)
+    (x : ∀ i, ofScheme (bc f (U i)))
+    (hx0 : ∀ i, schemePullbackClass (bcSection f σ hσ (U i)) (x i) = 0)
     (hagree : ∀ (V : Over S) (i j : ι) (a : V ⟶ U i) (b : V ⟶ U j), a ≫ g i = b ≫ g j →
-      DCAG.Picard.schemePullbackClass (bcMap f a) (x i) =
-        DCAG.Picard.schemePullbackClass (bcMap f b) (x j)) :
-    ∃ c : DCAG.Picard.ofScheme (bc f T),
-      ∀ i, DCAG.Picard.schemePullbackClass (bcMap f (g i)) c = x i := by
-  classical
+      schemePullbackClass (bcMap f a) (x i) = schemePullbackClass (bcMap f b) (x j)) :
+    ∃ c : ofScheme (bc f T), ∀ i, schemePullbackClass (bcMap f (g i)) c = x i := by
   obtain ⟨D, hD⟩ := exists_quasicoherentDescentData f σ hσ hOiso g x hx0 hagree
-  have h𝒰 : (bcHypercover f g).presieve₀ ∈ Scheme.fpqcPrecoverage.{u} (bc f T) := hfpqc
-  obtain ⟨M, hMqc, hMiso⟩ :=
-    DCAG.Picard.exists_isQuasicoherent_nonempty_iso_component (bcHypercover f g) h𝒰 D
-  have hMinv : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 M := by
-    refine DCAG.Picard.isInvertible_of_pullback_fpqcCover M hMqc ⟨bcHypercover f g, h𝒰⟩
-      fun i => DCAG.Picard.isInvertible_of_iso (((hMiso i).some.trans (hD i).some).symm)
-        (DCAG.Picard.picardRepresentative (bc f (U i)).toRingedSpace (x i)).property
-  refine ⟨DCAG.SheafOfModules.picardClass (bc f T).presheaf (bc f T).ringCatSheaf.2 M hMinv,
-    fun i => ?_⟩
-  exact (DCAG.Picard.pullbackClass_classOf (bcMap f (g i)).toLRSHom.toShHom M hMinv).trans
-    (((DCAG.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).2
-        ⟨(hMiso i).some.trans (hD i).some⟩).trans
-      (DCAG.Picard.classOf_picardRepresentative (bc f (U i)).toRingedSpace (x i)))
+  obtain ⟨M, hMq, hM⟩ := exists_isQuasicoherent_nonempty_iso_component (bcHypercover f g) hfpqc D
+  have hMi : DCAG.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 M :=
+    isInvertible_of_pullback_fpqcCover M hMq ⟨bcHypercover f g, hfpqc⟩ fun i ↦
+      isInvertible_of_iso ((hM i).some.trans (hD i).some).symm
+        (picardRepresentative (bc f (U i)).toRingedSpace (x i)).property
+  exact ⟨DCAG.SheafOfModules.picardClass _ _ M hMi, fun i ↦
+    (pullbackClass_classOf (bcMap f (g i)).toLRSHom.toShHom M hMi).trans <|
+      ((DCAG.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).2
+        ⟨(hM i).some.trans (hD i).some⟩).trans
+        (classOf_picardRepresentative (bc f (U i)).toRingedSpace (x i))⟩
 
 end DCAG.RigidifiedPicard
 

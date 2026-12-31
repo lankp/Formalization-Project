@@ -2,89 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Henselian/PermanenceOfProperties/NoetherianCompletions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.FlatnessAndReducedness
+public import Preliminaries.CommutativeAlgebra.Henselian.Criteria
+public import Preliminaries.CommutativeAlgebra.Henselian.HenselizationUniversalProperty
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.BaseChange
+public import Preliminaries.MoreOnAlgebra.EtaleCohomology.HenselianRings.StrictlyHenselianFiniteAlgebras
 public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.NormalityAndDimension
-import all Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.NormalityAndDimension
-import Preliminaries.MoreOnAlgebra.Properties.PrincipalOpens.GeometricBranches
-import Mathlib.Order.CompletePartialOrder
-import Mathlib.RingTheory.Regular.RegularSequence
-import Mathlib.Algebra.Order.Floor.Extended
-import Mathlib.Algebra.Order.Interval.Basic
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.Analysis.SpecialFunctions.Bernstein
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Combinatorics.Enumerative.DyckWord
-import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-import Mathlib.Data.NNRat.Floor
-import Mathlib.Data.Nat.Choose.Multinomial
-import Mathlib.Geometry.Euclidean.Altitude
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Height.NumberField
-import Mathlib.NumberTheory.Height.Projectivization
-import Mathlib.NumberTheory.LucasLehmer
-import Mathlib.NumberTheory.SelbergSieve
-import Mathlib.RingTheory.Radical.NatInt
-import Mathlib.Tactic.Echelon.Zsqrtd
-import Mathlib.Tactic.NormNum.Irrational
-import Mathlib.Tactic.NormNum.IsCoprime
-import Mathlib.Tactic.NormNum.IsSquare
-import Mathlib.Tactic.NormNum.LegendreSymbol
-import Mathlib.Tactic.NormNum.ModEq
-import Mathlib.Tactic.NormNum.NatFib
-import Mathlib.Tactic.NormNum.NatLog
-import Mathlib.Tactic.NormNum.NatSqrt
-import Mathlib.Tactic.NormNum.Ordinal
-import Mathlib.Tactic.NormNum.Parity
-import Mathlib.Tactic.NormNum.Prime
-import Mathlib.Tactic.NormNum.RealSqrt
-import Mathlib.Topology.Sheaves.Init
-import Preliminaries.CommutativeAlgebra.Depth.Nakayama
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.Completion
 import Preliminaries.CommutativeAlgebra.Rig.AdicBasic
+import Preliminaries.MoreOnAlgebra.Properties.PrincipalOpens.GeometricBranches
+import all Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.NormalityAndDimension
 
 /-!
 # Permanence under henselization: Noetherian henselizations and completions
 
-Stacks Project, Chapter 15 "More on Algebra". The tags treated here are
+## References
 
-06LJ.
-
-## Tag 06LJ — Noetherian henselizations and their completions
-
-For a local ring, being Noetherian is equivalent to the henselization and the strict
-henselization being Noetherian. In the Noetherian case their completions are complete
-Noetherian local rings, and the expected flatness, formal-smoothness, base-change, and
-completion comparison results hold.
-
-### Main definitions
-
-There are no new definitions.
-
-### Main results
-
-* `isNoetherianRing_iff_henselizations`: Noetherianity is invariant under the two
-  henselizations, independently of any comparison map between them.
-* `isNoetherianRing_iff_henselizations_and_completion_properties`: the same
-  equivalences, together with the comparison results for their completions.
-
-### Implementation notes
-
-Henselizations are represented by `IsLocalRing.IsHenselization`, and completions by
-`AdicCompletion` at the maximal ideal. Canonical maps between completions are characterized by
-their compatibility with the maps from the original rings. The source's equalities of rings are
-represented by compatible ring equivalences, while its tensor-product description is expressed
-by saying that the tensor product is the corresponding strict henselization.
-
-### References
-
-* [A. Grothendieck and J. Dieudonné, *Éléments de géométrie algébrique IV*, Theorem 18.6.6 and
-  Proposition 18.8.8][EGA]
 * [Stacks Project, Tag 06LJ](https://stacks.math.columbia.edu/tag/06LJ)
-
 -/
 
 @[expose] public section
@@ -93,7 +30,7 @@ section
 
 section
 
-@[expose] public section
+section
 
 open IsLocalRing
 open scoped TensorProduct
@@ -132,7 +69,8 @@ private theorem strictHenselization_noetherian_and_completion_flat.{u, v}
   have := adicCompletion_isNoetherianRing_of_fg hfg
   have hfaith : Module.FaithfullyFlat Rsh (AdicCompletion (maximalIdeal Rsh) Rsh) :=
     Module.FaithfullyFlat.of_flat_of_isLocalHom
-  exact ⟨descent_noetherian (algebraMap Rsh (AdicCompletion (maximalIdeal Rsh) Rsh))
+  exact ⟨RingHom.FaithfullyFlat.isNoetherianRing
+    (algebraMap Rsh (AdicCompletion (maximalIdeal Rsh) Rsh))
     (RingHom.faithfullyFlat_algebraMap_iff.mpr hfaith) inferInstance,
     RingHom.flat_algebraMap_iff.mpr hflat⟩
 
@@ -157,9 +95,9 @@ private theorem noetherian_henselizations.{u, v}
     (IsHenselization.ind_etale (R := R) (L := ResidueField R) (Rh := Rh))
     residueField_map_bijective_of_isHenselization.surjective
   let : Algebra Rh Rsh := f.toRingHom.toAlgebra
-  have : IsScalarTower R Rh Rsh := IsScalarTower.of_algebraMap_eq (fun r => (f.commutes r).symm)
+  have : IsScalarTower R Rh Rsh := IsScalarTower.of_algebraMap_eq (fun r ↦ (f.commutes r).symm)
   have : IsLocalHom (algebraMap Rh Rsh) := ⟨hf.map_nonunit⟩
-  refine ⟨⟨fun h => ?_, fun h => ?_⟩, ⟨fun h => ?_, fun h => ?_⟩⟩
+  refine ⟨⟨fun h ↦ ?_, fun h ↦ ?_⟩, ⟨fun h ↦ ?_, fun h ↦ ?_⟩⟩
   · exact (henselization_completion_initial_properties (R := R) (Rh := Rh) (Rsh := Rsh) K).1
   · exact isNoetherianRing_of_henselization (R := R) (S := Rh) (ResidueField R)
   · exact (strictHenselization_noetherian_and_completion_flat (R := R) (Rh := Rh) (Rsh := Rsh) K).1
@@ -215,10 +153,7 @@ private theorem completion_extend_to_discrete
     change (Ideal.Quotient.lift (I ^ n) f hn) (AdicCompletion.evalₐ I n x) = 0
     rw [show AdicCompletion.evalₐ I n x = 0 from hx, map_zero]
   · ext r
-    simp only [g, RingHom.comp_apply, AdicCompletion.algebraMap_apply,
-      Algebra.algebraMap_self, RingHom.id_apply,
-      AlgHom.toRingHom_eq_coe]
-    rfl
+    exact Ideal.Quotient.lift_mk (I ^ n) f hn
 
 private theorem completionMap_comp_algebraMap
     {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
@@ -231,6 +166,16 @@ private theorem completionMap_comp_algebraMap
   intro n
   rw [RingHom.comp_apply, RingHom.comp_apply, adicCompletionMap_evalₐ]
   simp [AdicCompletion.algebraMap_apply, AdicCompletion.evalₐ_of]
+
+/-- The map of completions is continuous for the adic topologies. -/
+private theorem continuous_adicCompletionMap
+    {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
+    (I : Ideal R) (J : Ideal S) (hIJ : I.map f ≤ J) :
+    @Continuous _ _ (I.map (algebraMap R (AdicCompletion I R))).adicTopology
+      (J.map (algebraMap S (AdicCompletion J S))).adicTopology (adicCompletionMap f I J hIJ) := by
+  refine continuous_adic_of_map_le _ _ _ ?_
+  rw [Ideal.map_map, completionMap_comp_algebraMap, ← Ideal.map_map]
+  exact Ideal.map_mono hIJ
 
 private theorem formallySmooth_completionMap.{u, v, w}
     {R : Type v} {S : Type w} [CommRing R] [CommRing S]
@@ -258,37 +203,25 @@ private theorem formallySmooth_completionMap.{u, v, w}
   let : TopologicalSpace (AdicCompletion J S) := Jhat.adicTopology
   let : IsTopologicalRing (AdicCompletion J S) := Jhat.nonarchimedean.toIsTopologicalRing
   let : IsLinearTopology (AdicCompletion J S) (AdicCompletion J S) := Jhat.isLinearTopology
-  let F := adicCompletionMap f I J hIJ
   have hF := completionMap_comp_algebraMap f I J hIJ
-  have hFcont : Continuous F := by
-    apply continuous_adic_of_map_le Ihat Jhat F
-    change (I.map (algebraMap R (AdicCompletion I R))).map F ≤ Jhat
-    rw [Ideal.map_map, hF, ← Ideal.map_map]
-    exact Ideal.map_mono hIJ
-  refine ⟨hFcont, ?_⟩
-  intro A _ _ _ K hK a ha b hb hab
+  have hFcont := continuous_adicCompletionMap f I J hIJ
+  refine ⟨hFcont, fun A _ _ _ K hK a ha b hb hab ↦ ?_⟩
   let : TopologicalSpace S := J.adicTopology
   let : IsTopologicalRing S := J.nonarchimedean.toIsTopologicalRing
   let : TopologicalSpace R := ⊥
   let : DiscreteTopology R := ⟨rfl⟩
-  have hcoeS : Continuous (algebraMap S (AdicCompletion J S)) :=
-    continuous_adic_of_map_le J Jhat _ le_rfl
   have hcomm : (b.comp (algebraMap S (AdicCompletion J S))).comp f =
       (Ideal.Quotient.mk K).comp (a.comp (algebraMap R (AdicCompletion I R))) := by
     rw [RingHom.comp_assoc, ← hF, ← RingHom.comp_assoc, hab, RingHom.comp_assoc]
-  obtain ⟨g, hg, hgf, hπg⟩ := hsm A K hK
-    (a.comp (algebraMap R (AdicCompletion I R))) continuous_of_discreteTopology
-    (b.comp (algebraMap S (AdicCompletion J S))) (hb.comp hcoeS) hcomm
+  obtain ⟨g, hg, hgf, hπg⟩ := hsm A K hK (a.comp (algebraMap R (AdicCompletion I R)))
+    continuous_of_discreteTopology (b.comp (algebraMap S (AdicCompletion J S)))
+    (hb.comp (continuous_adic_of_map_le J Jhat _ le_rfl)) hcomm
   obtain ⟨G, hG, hGg⟩ := completion_extend_to_discrete J hJ g hg
   refine ⟨G, hG, ?_, ?_⟩
-  · apply completion_ext_to_discrete I hI (G.comp F) a (hG.comp hFcont) ha
+  · apply completion_ext_to_discrete I hI (G.comp _) a (hG.comp hFcont) ha
     rw [RingHom.comp_assoc, hF, ← RingHom.comp_assoc, hGg, hgf]
-  · have : DiscreteTopology (A ⧸ K) := by
-      apply discreteTopology_iff_isOpen_singleton.mpr
-      intro x
-      obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-      have h := (QuotientRing.isOpenMap_coe K) {x} (isOpen_discrete _)
-      simpa only [Set.image_singleton] using h
+  · have : DiscreteTopology (A ⧸ K) :=
+      QuotientAddGroup.discreteTopology (isOpen_discrete (K : Set A))
     apply completion_ext_to_discrete J hJ ((Ideal.Quotient.mk K).comp G) b
       ((show Continuous (Ideal.Quotient.mk K) from continuous_of_discreteTopology).comp hG) hb
     rw [RingHom.comp_assoc, hGg, hπg]
@@ -303,9 +236,9 @@ private theorem ind_etale_of_base_equiv.{u}
   let E := (commAlgCatEquivUnder (.of R)).trans
     ((Under.mapIso e.toCommRingCatIso).trans (commAlgCatEquivUnder (.of S)).symm)
   obtain ⟨J, _, _, pres, hp⟩ := h
-  refine ⟨J, inferInstance, inferInstance, (pres.map E.functor).ofIso ?_, fun j => ?_⟩
+  refine ⟨J, inferInstance, inferInstance, (pres.map E.functor).ofIso ?_, fun j ↦ ?_⟩
   · let B : CommAlgCat S := E.functor.obj (CommAlgCat.of R A)
-    let f : B ≃ₐ[S] A := { toRingEquiv := RingEquiv.refl A, commutes' := fun s => (he s).symm }
+    let f : B ≃ₐ[S] A := { toRingEquiv := RingEquiv.refl A, commutes' := fun s ↦ (he s).symm }
     exact CommAlgCat.isoMk f
   · let B := pres.diag.obj j
     let : Algebra S R := e.toRingHom.toAlgebra
@@ -328,7 +261,7 @@ private theorem henselization_of_base_equiv.{u, v, w}
   obtain ⟨a, ha⟩ := IsHenselization.exists_residueFieldEquiv (R := R) (L := K) (Rh := A)
   apply IsHenselization.of_ind_etale.{u,w} (IsHenselization.henselian R K)
     (ind_etale_of_base_equiv e he (IsHenselization.ind_etale_of_universe_le.{u,v} K))
-  exact ⟨eL.trans a, fun s => by rw [RingEquiv.trans_apply, hL, ha, ← he]⟩
+  exact ⟨eL.trans a, fun s ↦ by rw [RingEquiv.trans_apply, hL, ha, ← he]⟩
 
 private theorem henselization_of_algEquiv.{u, v}
     {R A B : Type u} [CommRing R] [IsLocalRing R]
@@ -342,7 +275,7 @@ private theorem henselization_of_algEquiv.{u, v}
     (DCAG.Henselian.henselianLocalRing_of_ringEquiv e.toRingEquiv)
     ((CommAlgCat.etale R).ind.prop_of_iso (CommAlgCat.isoMk e)
       (IsHenselization.ind_etale_of_universe_le.{u,v} K))
-  refine ⟨a.trans (ResidueField.mapEquiv e.toRingEquiv), fun r => ?_⟩
+  refine ⟨a.trans (ResidueField.mapEquiv e.toRingEquiv), fun r ↦ ?_⟩
   change ResidueField.map (e : A →+* B) (a _) = _
   rw [ha, ResidueField.map_residue]
   exact congrArg (residue B) (e.commutes r)
@@ -351,20 +284,7 @@ private theorem isHenselization_self.{u} (R : Type u) [CommRing R] [HenselianLoc
     IsHenselization R (ResidueField R) R := by
   apply IsHenselization.of_ind_etale.{u,u} inferInstance
     ((CommAlgCat.etale R).le_ind _ (show Algebra.Etale R R from inferInstance))
-  exact ⟨RingEquiv.refl _, fun _ => rfl⟩
-
-
-private noncomputable def localizationAtMaximalEquiv (R : Type*) [CommRing R] [IsLocalRing R] :
-    R ≃ₐ[R] Localization.AtPrime (maximalIdeal R) :=
-  IsLocalization.atUnits R (maximalIdeal R).primeCompl (by
-    intro x hx
-    change ¬¬IsUnit x at hx
-    exact not_not.mp hx)
-
-private theorem localizationAtMaximalEquiv_apply
-    (R : Type*) [CommRing R] [IsLocalRing R] (x : R) :
-    localizationAtMaximalEquiv R x = algebraMap R (Localization.AtPrime (maximalIdeal R)) x :=
-  (localizationAtMaximalEquiv R).commutes x
+  exact ⟨RingEquiv.refl _, fun _ ↦ rfl⟩
 
 private theorem strictHenselization_tensorProduct.{u}
     (R S Rh Rsh K : Type u)
@@ -372,7 +292,7 @@ private theorem strictHenselization_tensorProduct.{u}
     [Algebra R S] [IsLocalHom (algebraMap R S)]
     [CommRing Rh] [IsLocalRing Rh] [Algebra R Rh]
     [IsHenselization R (ResidueField R) Rh]
-    [Algebra Rh S] [IsScalarTower R Rh S] [IsLocalHom (algebraMap Rh S)]
+    [Algebra Rh S] [IsScalarTower R Rh S]
     [CommRing Rsh] [IsLocalRing Rsh] [Algebra R Rsh] [Algebra Rh Rsh]
     [IsScalarTower R Rh Rsh] [Field K]
     [Algebra (ResidueField R) K] [IsSepClosure (ResidueField R) K]
@@ -384,113 +304,67 @@ private theorem strictHenselization_tensorProduct.{u}
     ∃ hT : IsLocalRing (TensorProduct Rh S Rsh),
       letI := hT
       IsHenselization S K (TensorProduct Rh S Rsh) := by
-  classical
-  have hself := isHenselization_self S
-  obtain ⟨B, hB, hBloc, aSB, aSB', tSSB, hSB, hhB, hsB, hiB, hmB, eB, heB⟩ :=
+  have := isHenselization_self S
+  obtain ⟨B, _, _, aSB, _, _, _, hhB, _, hiB, _, eB, heB⟩ :=
     IsLocalRing.exists_strictHenselization S S
       (IsHenselization.ind_etale_of_universe_le.{u,u} (ResidueField S))
       (by simpa using
         (Function.surjective_id : Function.Surjective (id : ResidueField S → ResidueField S))) K
-  let : CommRing B := hB
-  let : IsLocalRing B := hBloc
-  let : Algebra S B := aSB
+  let := aSB
   have : IsHenselization S K B := IsHenselization.of_ind_etale.{u,u} hhB hiB ⟨eB, heB⟩
   let : Algebra R B := ((algebraMap S B).comp (algebraMap R S)).toAlgebra
   let : Algebra Rh B := ((algebraMap S B).comp (algebraMap Rh S)).toAlgebra
   have : IsScalarTower R S B := IsScalarTower.of_algebraMap_eq' rfl
   have : IsScalarTower Rh S B := IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower R Rh B := IsScalarTower.of_algebraMap_eq fun r => by
-    change algebraMap S B (algebraMap R S r) = algebraMap S B (algebraMap Rh S (algebraMap R Rh r))
-    rw [← IsScalarTower.algebraMap_apply R Rh S]
-  let Rp := Localization.AtPrime (maximalIdeal R)
-  let Sq := Localization.AtPrime (maximalIdeal S)
-  let er := (localizationAtMaximalEquiv R).toRingEquiv
-  let es := (localizationAtMaximalEquiv S).toRingEquiv
-  let kr := ResidueField.mapEquiv er
-  let ks := ResidueField.mapEquiv es
-  have : (maximalIdeal S).LiesOver (maximalIdeal R) := ⟨(maximalIdeal_comap _).symm⟩
-  let : Algebra Rp Sq := Localization.AtPrime.algebraOfLiesOver _ _
-  let : SMul Rp Sq := (inferInstance : Algebra Rp Sq).toSMul
-  have hloc (x : Rp) : es.symm (algebraMap Rp Sq x) = algebraMap R S (er.symm x) := by
-    obtain ⟨r, rfl⟩ := er.surjective x
-    change es.symm (algebraMap Rp Sq (localizationAtMaximalEquiv R r)) = _
-    rw [localizationAtMaximalEquiv_apply, Localization.AtPrime.algebraMap_eq,
-      Localization.localRingHom_to_map]
-    rw [← localizationAtMaximalEquiv_apply]
-    change es.symm (es (algebraMap R S r)) = algebraMap R S (er.symm (er r))
-    simp
-  have hrLoc : IsLocalHom (algebraMap Rp Sq) := by
-    change IsLocalHom (Localization.localRingHom _ _ _ _)
-    infer_instance
-  have hresloc (x : ResidueField Rp) :
-      ks.symm (ResidueField.map (algebraMap Rp Sq) x) =
-        ResidueField.map (algebraMap R S) (kr.symm x) := by
-    obtain ⟨r, rfl⟩ := residue_surjective x
-    change ResidueField.map (es.symm : Sq →+* S)
-      (ResidueField.map (algebraMap Rp Sq) (residue Rp r)) =
-      ResidueField.map (algebraMap R S) (ResidueField.map (er.symm : Rp →+* R) (residue Rp r))
-    simp only [ResidueField.map_residue, RingEquiv.coe_toRingHom]
-    exact congrArg (residue S) (hloc r)
-  have hbij : Function.Bijective (ResidueField.map (algebraMap Rp Sq)) := by
-    have heq : ResidueField.map (algebraMap Rp Sq) =
-        (ks.toRingHom.comp (ResidueField.map (algebraMap R S))).comp kr.symm.toRingHom := by
-      refine RingHom.ext fun x => ks.symm.injective ?_
-      change ks.symm (ResidueField.map (algebraMap Rp Sq) x) =
-        ks.symm (ks (ResidueField.map (algebraMap R S) (kr.symm x)))
-      rw [RingEquiv.symm_apply_apply]
-      exact hresloc x
-    rw [heq]
-    exact ks.bijective.comp (hres.comp kr.symm.bijective)
-  let : Algebra (ResidueField Rp) K :=
-    ((algebraMap (ResidueField R) K).comp kr.symm.toRingHom).toAlgebra
-  let : Algebra (ResidueField Sq) K :=
-    ((algebraMap (ResidueField S) K).comp ks.symm.toRingHom).toAlgebra
-  have : IsSepClosure (ResidueField Rp) K :=
-    AlgebraicGeometry.isSepClosure_of_equiv_equiv kr (RingEquiv.refl K)
-      (by ext x; simp [RingHom.algebraMap_toAlgebra])
-  have : IsSepClosure (ResidueField Sq) K :=
-    AlgebraicGeometry.isSepClosure_of_equiv_equiv ks (RingEquiv.refl K)
-      (by ext x; simp [RingHom.algebraMap_toAlgebra])
-  have hKloc (x : ResidueField Rp) : algebraMap (ResidueField Sq) K
-      (ResidueField.map (algebraMap Rp Sq) x) = algebraMap (ResidueField Rp) K x := by
-    change algebraMap (ResidueField S) K (ks.symm _) = algebraMap (ResidueField R) K (kr.symm x)
-    rw [hresloc, hK]
-  let : Algebra Rp Rh := ((algebraMap R Rh).comp er.symm.toRingHom).toAlgebra
-  let : Algebra Sq S := es.symm.toRingHom.toAlgebra
-  let : Algebra Rp S := ((algebraMap R S).comp er.symm.toRingHom).toAlgebra
-  let : Algebra Rp Rsh := ((algebraMap R Rsh).comp er.symm.toRingHom).toAlgebra
-  let : Algebra Sq B := ((algebraMap S B).comp es.symm.toRingHom).toAlgebra
-  let : Algebra Rp B := ((algebraMap R B).comp er.symm.toRingHom).toAlgebra
-  have : IsHenselization Rp (ResidueField Rp) Rh :=
-    henselization_of_base_equiv er.symm (fun _ => rfl) kr.symm (fun _ => rfl)
-  have : IsHenselization Sq (ResidueField Sq) S :=
-    henselization_of_base_equiv es.symm (fun _ => rfl) ks.symm (fun _ => rfl)
-  have : IsHenselization Rp K Rsh :=
-    henselization_of_base_equiv er.symm (fun _ => rfl) (RingEquiv.refl K) (fun _ => rfl)
-  have : IsHenselization Sq K B :=
-    henselization_of_base_equiv es.symm (fun _ => rfl) (RingEquiv.refl K) (fun _ => rfl)
-  have : IsScalarTower Rp Rh S := IsScalarTower.of_algebraMap_eq fun x => by
-    change algebraMap R S (er.symm x) = algebraMap Rh S (algebraMap R Rh (er.symm x))
-    exact IsScalarTower.algebraMap_apply R Rh S _
-  have : IsScalarTower Rp Sq S := IsScalarTower.of_algebraMap_eq (fun x => (hloc x).symm)
-  have : IsScalarTower Rp Rh Rsh := IsScalarTower.of_algebraMap_eq fun x =>
-    IsScalarTower.algebraMap_apply R Rh Rsh _
-  have : IsScalarTower Sq S B := IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower Rp Sq B := IsScalarTower.of_algebraMap_eq fun x => by
-    change algebraMap S B (algebraMap R S (er.symm x)) =
-      algebraMap S B (es.symm (algebraMap Rp Sq x))
-    rw [hloc]
-  have : IsScalarTower Rp Rh B := IsScalarTower.of_algebraMap_eq fun x =>
-    IsScalarTower.algebraMap_apply R Rh B _
-  obtain ⟨eRsh, heRsh⟩ := IsHenselization.exists_residueFieldEquiv (R := Rp) (L := K) (Rh := Rsh)
-  obtain ⟨eB', heB'⟩ := IsHenselization.exists_residueFieldEquiv (R := Sq) (L := K) (Rh := B)
-  obtain ⟨g, hg, hgres, e, he⟩ :=
-    IsHenselization.exists_algEquiv_tensorProduct_strictHenselization_atPrime
-      (R := R) (S := S) (maximalIdeal R) (maximalIdeal S) hbij K hKloc Rh S Rsh B
-      eRsh heRsh eB' heB'
-  let : IsLocalRing (TensorProduct Rh S Rsh) := e.toRingEquiv.isLocalRing
+  have : IsScalarTower R Rh B := IsScalarTower.of_algebraMap_eq fun r ↦
+    congrArg (algebraMap S B) (IsScalarTower.algebraMap_apply R Rh S r)
+  obtain ⟨eRsh, heRsh⟩ := IsHenselization.exists_residueFieldEquiv (R := R) (L := K) (Rh := Rsh)
+  obtain ⟨-, -, -, e, -⟩ := IsHenselization.exists_algEquiv_tensorProduct_strictHenselization
+    (Rp := R) (Sq := S) (Rh := Rh) (Sh := S) (Rsh := Rsh) (Ssh := B) hres hK eRsh heRsh eB heB
+  have : IsLocalRing (TensorProduct Rh S Rsh) := e.toRingEquiv.isLocalRing
   exact ⟨inferInstance, henselization_of_algEquiv K e⟩
 
+/-- If every element of `C` is congruent modulo `𝔞 C` to an element of `A`, then every element of
+`C ⊗[A] B` is congruent modulo the extension of `𝔞` to an element of `B`. -/
+private theorem exists_sub_one_tmul_mem {A B C : Type*} [CommRing A] [CommRing B] [CommRing C]
+    [Algebra A B] [Algebra A C] {𝔞 : Ideal A}
+    (h : ∀ c : C, ∃ x : A, c - algebraMap A C x ∈ 𝔞.map (algebraMap A C)) (t : C ⊗[A] B) :
+    ∃ b : B, t - 1 ⊗ₜ[A] b ∈ 𝔞.map (algebraMap A (C ⊗[A] B)) := by
+  induction t using TensorProduct.inductionOn with
+  | add x y hx hy =>
+    obtain ⟨b, hb⟩ := hx
+    obtain ⟨b', hb'⟩ := hy
+    refine ⟨b + b', ?_⟩
+    rw [TensorProduct.tmul_add, add_sub_add_comm]
+    exact add_mem hb hb'
+  | tmul c b =>
+    obtain ⟨x, hx⟩ := h c
+    refine ⟨algebraMap A B x * b, ?_⟩
+    have hc : c ⊗ₜ[A] b - (1 : C) ⊗ₜ[A] (algebraMap A B x * b) =
+        algebraMap C (C ⊗[A] B) (c - algebraMap A C x) * (1 : C) ⊗ₜ[A] b := by
+      rw [← Algebra.smul_def, ← TensorProduct.smul_tmul, Algebra.TensorProduct.algebraMap_apply,
+        Algebra.TensorProduct.tmul_mul_tmul, ← TensorProduct.sub_tmul]
+      simp [Algebra.smul_def]
+    rw [hc, IsScalarTower.algebraMap_eq A C (C ⊗[A] B), ← Ideal.map_map]
+    exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ hx)
+
+/-- If `C → A ⧸ 𝔞` is a map of `A`-algebras, then `B ⧸ 𝔞 B` embeds into the quotient of `C ⊗[A] B`
+by the extension of `𝔞`. -/
+private theorem mem_map_of_one_tmul_mem {A B C : Type*} [CommRing A] [CommRing B] [CommRing C]
+    [Algebra A B] [Algebra A C] {𝔞 : Ideal A} (γ : C →ₐ[A] A ⧸ 𝔞) {b : B}
+    (hb : (1 : C) ⊗ₜ[A] b ∈ 𝔞.map (algebraMap A (C ⊗[A] B))) : b ∈ 𝔞.map (algebraMap A B) := by
+  let F : C ⊗[A] B →ₐ[A] B ⧸ 𝔞.map (algebraMap A B) := Algebra.TensorProduct.lift
+    ((Ideal.quotientMapₐ _ (Algebra.ofId A B) Ideal.le_comap_map).comp γ)
+    (Ideal.Quotient.mkₐ A _) fun _ _ ↦ Commute.all _ _
+  have hF : 𝔞.map (algebraMap A (C ⊗[A] B)) ≤ RingHom.ker F := Ideal.map_le_iff_le_comap.mpr
+    fun x hx ↦ (F.commutes x).trans (Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem _ hx))
+  have h : F (1 ⊗ₜ[A] b) = Ideal.Quotient.mk _ b := by
+    refine (Algebra.TensorProduct.lift_tmul _ _ _ _ _).trans ?_
+    exact (congrArg (· * _) (map_one _)).trans (one_mul _)
+  exact Ideal.Quotient.eq_zero_iff_mem.mp (h.symm.trans (hF hb))
+
+/-- Base change along a ring isomorphic to the `I`-adic completion of `A` does not change the
+quotients by the powers of `J = I B`. -/
 private theorem quotient_tensor_completion_equiv
     {A B C : Type*} [CommRing A] [CommRing B] [CommRing C]
     [Algebra A B] [Algebra A C]
@@ -500,93 +374,33 @@ private theorem quotient_tensor_completion_equiv
       ((C ⊗[A] B) ⧸ (J.map (Algebra.TensorProduct.includeRight : B →ₐ[A] C ⊗[A] B)) ^ n),
       ∀ b : B, q (Ideal.Quotient.mk _ b) =
         Ideal.Quotient.mk _ (Algebra.TensorProduct.includeRight b) := by
-  classical
-  let T := C ⊗[A] B
-  let l : C →ₐ[A] T := Algebra.TensorProduct.includeLeft
-  let r : B →ₐ[A] T := Algebra.TensorProduct.includeRight
-  let IC := I.map (algebraMap A C)
-  let JT := J.map r
-  have hmap : IC.map e.toAlgHom = I.map (algebraMap A (AdicCompletion I A)) := by
-    change (I.map (algebraMap A C)).map e.toRingHom = _
-    rw [Ideal.map_map]
-    congr 1
-    apply RingHom.ext
-    intro a
-    exact e.commutes a
-  have hCJ : IC.map l = JT := by
-    change (I.map (algebraMap A C)).map l.toRingHom = J.map r.toRingHom
-    rw [← hJ, Ideal.map_map, Ideal.map_map]
-    congr 1
-    ext a
-    exact (l.commutes a).trans (r.commutes a).symm
-  let γ : C →ₐ[A] A ⧸ I ^ n := (AdicCompletion.evalₐ I n).comp e.toAlgHom
-  have hγ (a : A) : γ (algebraMap A C a) = Ideal.Quotient.mk _ a := by
-    change AdicCompletion.evalₐ I n (e (algebraMap A C a)) = _
-    rw [e.commutes]
-    simp [AdicCompletion.algebraMap_apply, AdicCompletion.evalₐ_of]
-  have hker : RingHom.ker γ.toRingHom = IC ^ n := by
-    change (RingHom.ker (AdicCompletion.evalₐ I n).toRingHom).comap e.toAlgHom = _
-    rw [AdicCompletion.ker_evalₐ I hI, ← hmap, ← Ideal.map_pow,
-      Ideal.comap_map_of_bijective e.toAlgHom e.bijective]
-  let g : C →ₐ[A] B ⧸ J ^ n :=
-    (Ideal.quotientMapₐ (J ^ n) (Algebra.ofId A B)
-      (Ideal.map_le_iff_le_comap.mp (by
-        change (I ^ n).map (algebraMap A B) ≤ J ^ n
-        rw [Ideal.map_pow, hJ]))).comp γ
-  let π : T →ₐ[A] T ⧸ JT ^ n := Ideal.Quotient.mkₐ A (JT ^ n)
-  let β : (B ⧸ J ^ n) →ₐ[A] T ⧸ JT ^ n :=
-    Ideal.quotientMapₐ (JT ^ n) r (Ideal.map_le_iff_le_comap.mp (by rw [Ideal.map_pow]))
-  have hβ (b : B) : β (Ideal.Quotient.mk _ b) = π (r b) := rfl
-  have hleft (c : C) : β (g c) = π (l c) := by
-    obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (γ c)
-    have hd : c - algebraMap A C a ∈ IC ^ n := by
-      rw [← hker, RingHom.mem_ker]
-      change γ (c - algebraMap A C a) = 0
-      rw [map_sub, hγ, ← ha, sub_self]
-    have heq : π (l c) = π (l (algebraMap A C a)) := by
-      rw [← sub_eq_zero, ← map_sub, ← map_sub]
-      apply Ideal.Quotient.eq_zero_iff_mem.mpr
-      have hd' := Ideal.mem_map_of_mem l hd
-      rwa [Ideal.map_pow, hCJ] at hd'
-    rw [heq, l.commutes]
-    have hg : g c = Ideal.Quotient.mk _ (algebraMap A B a) := by
-      dsimp only [g, AlgHom.comp_apply]
-      rw [← ha]
-      rfl
-    rw [hg, hβ, r.commutes]
-  let F : T →ₐ[A] B ⧸ J ^ n :=
-    Algebra.TensorProduct.lift g (Ideal.Quotient.mkₐ A (J ^ n)) (fun _ _ => Commute.all _ _)
-  have hFr (b : B) : F (r b) = Ideal.Quotient.mk _ b := by
-    change Algebra.TensorProduct.lift g (Ideal.Quotient.mkₐ A (J ^ n)) _
-      ((1 : C) ⊗ₜ[A] b) = _
-    rw [Algebra.TensorProduct.lift_tmul, map_one, one_mul]
-    rfl
-  have hFker : JT ^ n ≤ RingHom.ker F.toRingHom := by
-    change (J.map r) ^ n ≤ _
-    rw [← Ideal.map_pow, Ideal.map_le_iff_le_comap]
-    intro b hb
-    change F (r b) = 0
-    rw [hFr]
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr hb
-  let δ : T ⧸ JT ^ n →ₐ[A] B ⧸ J ^ n := Ideal.Quotient.liftₐ _ F hFker
-  have hround (t : T) : β (F t) = π t := by
-    induction t using TensorProduct.inductionOn with
-    | add x y hx hy => simp only [map_add, hx, hy]
-    | tmul c b =>
-      change β (g c * Ideal.Quotient.mk _ b) = _
-      rw [map_mul, hleft, hβ, ← map_mul]
-      congr 1
-      change (c ⊗ₜ[A] (1 : B)) * ((1 : C) ⊗ₜ[A] b) = _
-      rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
-  have hδβ : Function.LeftInverse δ β := by
-    intro b
-    obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
-    exact hFr b
-  have hβδ : Function.RightInverse δ β := by
-    intro t
-    obtain ⟨t, rfl⟩ := Ideal.Quotient.mk_surjective t
-    exact hround t
-  exact ⟨RingEquiv.ofBijective β.toRingHom ⟨hδβ.injective, hβδ.surjective⟩, fun b => rfl⟩
+  let r : B →ₐ[A] C ⊗[A] B := Algebra.TensorProduct.includeRight
+  have hJn : J ^ n = (I ^ n).map (algebraMap A B) := by rw [← hJ, Ideal.map_pow]
+  have hT : J.map r ^ n = (I ^ n).map (algebraMap A (C ⊗[A] B)) := by
+    rw [← Ideal.map_pow, hJn, ← r.comp_algebraMap]
+    exact Ideal.map_map _ _
+  have h (c : C) : ∃ x : A, c - algebraMap A C x ∈ (I ^ n).map (algebraMap A C) := by
+    obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ I n (e c))
+    refine ⟨x, ?_⟩
+    have hc : e (c - algebraMap A C x) ∈ (I ^ n).map (algebraMap A (AdicCompletion I A)) := by
+      rw [Ideal.map_pow, ← AdicCompletion.ker_evalₐ I hI, RingHom.mem_ker]
+      change AdicCompletion.evalₐ I n (e _) = 0
+      simp [map_sub, e.commutes, ← hx, AlgHom.commutes]
+    have := Ideal.mem_map_of_mem e.symm.toAlgHom.toRingHom hc
+    rw [Ideal.map_map, AlgHom.toRingHom_eq_coe, AlgHom.comp_algebraMap] at this
+    exact Eq.mp (congrArg (· ∈ (I ^ n).map (algebraMap A C))
+      (e.symm_apply_apply (c - algebraMap A C x))) this
+  let β := Ideal.quotientMap (J.map r ^ n) r.toRingHom
+    (Ideal.map_le_iff_le_comap.mp (Ideal.map_pow r.toRingHom J n).le)
+  refine ⟨RingEquiv.ofBijective β ⟨(injective_iff_map_eq_zero β).mpr fun b hb ↦ ?_, fun t ↦ ?_⟩,
+    fun b ↦ rfl⟩
+  · obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
+    rw [Ideal.Quotient.eq_zero_iff_mem, hJn]
+    exact mem_map_of_one_tmul_mem ((AdicCompletion.evalₐ I n).comp e.toAlgHom)
+      (hT ▸ Ideal.Quotient.eq_zero_iff_mem.mp hb)
+  · obtain ⟨t, rfl⟩ := Ideal.Quotient.mk_surjective t
+    obtain ⟨b, hb⟩ := exists_sub_one_tmul_mem h t
+    exact ⟨Ideal.Quotient.mk _ b, (Ideal.Quotient.eq.mpr (hT ▸ hb)).symm⟩
 
 private theorem henselization_of_residue_equiv.{u, v, w}
     {R A : Type u} [CommRing R] [IsLocalRing R]
@@ -599,7 +413,7 @@ private theorem henselization_of_residue_equiv.{u, v, w}
   obtain ⟨a, ha⟩ := IsHenselization.exists_residueFieldEquiv (R := R) (L := K) (Rh := A)
   exact ⟨IsHenselization.henselian R K,
     IsHenselization.ind_etale (R := R) (L := K), e.trans a,
-    fun r => by rw [RingEquiv.trans_apply, he, ha]⟩
+    fun r ↦ by rw [RingEquiv.trans_apply, he, ha]⟩
 
 private theorem strictHenselization_tensorProduct_of_residue_equiv.{u, v}
     (R S Rh Rsh : Type u) (K : Type v)
@@ -628,14 +442,48 @@ private theorem strictHenselization_tensorProduct_of_residue_equiv.{u, v}
   have : IsSepClosure (ResidueField S) L :=
     AlgebraicGeometry.isSepClosure_of_equiv_equiv (RingEquiv.refl _) a (by ext x; rfl)
   have : IsHenselization R L Rsh := henselization_of_residue_equiv a.symm
-    (fun x => a.symm_apply_apply _)
+    (fun x ↦ a.symm_apply_apply _)
   have hL (x : ResidueField R) : algebraMap (ResidueField S) L
       (ResidueField.map (algebraMap R S) x) = algebraMap (ResidueField R) L x :=
     congrArg a (hK x)
   obtain ⟨hT, hhT⟩ := strictHenselization_tensorProduct R S Rh Rsh L hres hL
   let := hT
   let := hhT
-  exact ⟨hT, henselization_of_residue_equiv a (fun _ => rfl)⟩
+  exact ⟨hT, henselization_of_residue_equiv a (fun _ ↦ rfl)⟩
+
+/-- For a Henselian local ring `S` over the henselization of `R` with the residue field of `R`, a
+separable closure of the residue field of `R` is one of that of `S`, and base change to `S` turns
+the strict henselization of `R` into that of `S`. -/
+private theorem exists_algebra_isHenselization_tensorProduct.{u, v}
+    (R S Rh Rsh : Type u) (K : Type v)
+    [CommRing R] [IsLocalRing R] [CommRing S] [HenselianLocalRing S]
+    [Algebra R S] [IsLocalHom (algebraMap R S)]
+    [CommRing Rh] [IsLocalRing Rh] [Algebra R Rh]
+    [IsHenselization R (ResidueField R) Rh]
+    [Algebra Rh S] [IsScalarTower R Rh S] [IsLocalHom (algebraMap Rh S)]
+    [CommRing Rsh] [IsLocalRing Rsh] [Algebra R Rsh] [Algebra Rh Rsh]
+    [IsScalarTower R Rh Rsh] [Field K]
+    [Algebra (ResidueField R) K] [IsSepClosure (ResidueField R) K]
+    [IsHenselization R K Rsh]
+    (hres : Function.Bijective (ResidueField.map (algebraMap R S))) :
+    ∃ aK : Algebra (ResidueField S) K,
+      letI := aK
+      (∀ x, algebraMap (ResidueField S) K (ResidueField.map (algebraMap R S) x) =
+        algebraMap (ResidueField R) K x) ∧
+      IsSepClosure (ResidueField S) K ∧
+      ∃ hT : IsLocalRing (S ⊗[Rh] Rsh),
+        letI := hT
+        IsHenselization S K (S ⊗[Rh] Rsh) := by
+  let e := RingEquiv.ofBijective _ hres
+  let : Algebra (ResidueField S) K :=
+    ((algebraMap (ResidueField R) K).comp e.symm.toRingHom).toAlgebra
+  have hK (x : ResidueField R) : algebraMap (ResidueField S) K
+      (ResidueField.map (algebraMap R S) x) = algebraMap (ResidueField R) K x :=
+    congrArg (algebraMap (ResidueField R) K) (e.symm_apply_apply x)
+  have hsep : IsSepClosure (ResidueField S) K :=
+    AlgebraicGeometry.isSepClosure_of_equiv_equiv e (RingEquiv.refl K) (RingHom.ext hK)
+  exact ⟨inferInstance, hK, hsep,
+    strictHenselization_tensorProduct_of_residue_equiv R S Rh Rsh K hres hK⟩
 
 private theorem completion_tensor_equiv
     {A B C : Type*} [CommRing A] [IsLocalRing A]
@@ -657,17 +505,113 @@ private theorem completion_tensor_equiv
       ∀ b : B, q (Ideal.Quotient.mk _ b) = Ideal.Quotient.mk _ (r.toRingHom b) := by
     obtain ⟨q, hq⟩ := quotient_tensor_completion_equiv
       (maximalIdeal A) hA (maximalIdeal B) hB e n
-    let eq := Ideal.quotientEquivAlgOfEq A (congrArg (fun I => I ^ n) hT)
-    refine ⟨q.trans eq.toRingEquiv, fun b => ?_⟩
+    let eq := Ideal.quotientEquivAlgOfEq A (congrArg (fun I ↦ I ^ n) hT)
+    refine ⟨q.trans eq.toRingEquiv, fun b ↦ ?_⟩
     change eq (q (Ideal.Quotient.mk _ b)) = _
     rw [hq]
     exact Ideal.quotientEquivAlgOfEq_mk A _ _
   obtain ⟨E, hE⟩ := exists_adicCompletion_equiv_of_quotient_equiv r.toRingHom
     (maximalIdeal B) (maximalIdeal (C ⊗[A] B)) hT.le hq
-  refine ⟨E.symm, fun b => ?_⟩
+  refine ⟨E.symm, fun b ↦ ?_⟩
   apply E.injective
   rw [RingEquiv.apply_symm_apply]
   exact (hE b).symm
+
+/-- If `𝔪_A B = 𝔪_B` and `𝔪_A C = 𝔪_C`, and `𝔪_C` generates the maximal ideal of `C ⊗[A] B`, then so
+does `𝔪_B`. -/
+private theorem map_includeRight_maximalIdeal {A B C : Type*} [CommRing A] [IsLocalRing A]
+    [CommRing B] [IsLocalRing B] [CommRing C] [IsLocalRing C] [Algebra A B] [Algebra A C]
+    [IsLocalRing (C ⊗[A] B)] (hB : (maximalIdeal A).map (algebraMap A B) = maximalIdeal B)
+    (hC : (maximalIdeal A).map (algebraMap A C) = maximalIdeal C)
+    (hT : (maximalIdeal C).map (algebraMap C (C ⊗[A] B)) = maximalIdeal (C ⊗[A] B)) :
+    (maximalIdeal B).map (Algebra.TensorProduct.includeRight : B →ₐ[A] C ⊗[A] B) =
+      maximalIdeal (C ⊗[A] B) := by
+  rw [← hT, ← hC, ← hB, Ideal.map_map, ← IsScalarTower.algebraMap_eq A C (C ⊗[A] B),
+    ← (Algebra.TensorProduct.includeRight : B →ₐ[A] C ⊗[A] B).comp_algebraMap]
+  exact Ideal.map_map _ _
+
+/-- The maximal ideal of the henselization generates the maximal ideal of the completion. -/
+private theorem map_maximalIdeal_completion_eq.{u} {R Rh : Type u} [CommRing R] [IsLocalRing R]
+    [CommRing Rh] [IsLocalRing Rh]
+    (e : AdicCompletion (maximalIdeal R) R ≃+* AdicCompletion (maximalIdeal Rh) Rh)
+    [IsNoetherianRing Rh] [IsLocalRing (AdicCompletion (maximalIdeal Rh) Rh)]
+    [IsLocalRing (AdicCompletion (maximalIdeal R) R)] :
+    letI : Algebra Rh (AdicCompletion (maximalIdeal R) R) :=
+      (e.symm.toRingHom.comp (algebraMap Rh (AdicCompletion (maximalIdeal Rh) Rh))).toAlgebra
+    (maximalIdeal Rh).map (algebraMap Rh (AdicCompletion (maximalIdeal R) R)) =
+      maximalIdeal (AdicCompletion (maximalIdeal R) R) := by
+  let C : Type u := AdicCompletion (maximalIdeal R) R
+  let D : Type u := AdicCompletion (maximalIdeal Rh) Rh
+  change (maximalIdeal Rh).map (e.symm.toRingHom.comp (algebraMap Rh D)) = _
+  rw [← Ideal.map_map, ← AdicCompletion.maximalIdeal_eq_map_of_fg
+    (maximalIdeal Rh).fg_of_isNoetherianRing]
+  exact map_ringEquiv_maximalIdeal e.symm
+
+/-- For a Noetherian local ring `R`, the completion `R^` is Henselian with the henselization of `R`
+over it, `R^ ⊗ R^sh` is its strict henselization, and the completion of `R^ ⊗ R^sh` is that of
+`R^sh`. -/
+private theorem isHenselization_completion_tensorProduct.{u, v}
+    (R Rh Rsh : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
+    [CommRing Rh] [IsLocalRing Rh] [Algebra R Rh] [IsNoetherianRing Rh]
+    [CommRing Rsh] [IsLocalRing Rsh] [Algebra R Rsh]
+    (κsep : Type v) [Field κsep] [Algebra (ResidueField R) κsep]
+    [IsSepClosure (ResidueField R) κsep]
+    [IsHenselization R (ResidueField R) Rh] [IsHenselization R κsep Rsh]
+    [Algebra Rh Rsh] [IsScalarTower R Rh Rsh]
+    [IsLocalRing (AdicCompletion (maximalIdeal R) R)]
+    [IsLocalRing (AdicCompletion (maximalIdeal Rh) Rh)]
+    (e : AdicCompletion (maximalIdeal R) R ≃+* AdicCompletion (maximalIdeal Rh) Rh)
+    (he : ∀ x : R, e (algebraMap R _ x) = algebraMap Rh _ (algebraMap R Rh x)) :
+    let Rhat := AdicCompletion (maximalIdeal R) R
+    let Rhhat := AdicCompletion (maximalIdeal Rh) Rh
+    let Rshhat := AdicCompletion (maximalIdeal Rsh) Rsh
+    let algRhRhat : Algebra Rh Rhat :=
+       (e.symm.toRingHom.comp (algebraMap Rh Rhhat)).toAlgebra
+    letI : Algebra Rh Rhat := algRhRhat
+    ∃ hRhatMapLocal : IsLocalHom (algebraMap R Rhat),
+      letI : IsLocalHom (algebraMap R Rhat) := hRhatMapLocal
+      ∃ algKhat : Algebra (ResidueField Rhat) κsep,
+      letI : Algebra (ResidueField Rhat) κsep := algKhat
+      (∀ x : ResidueField R,
+        algebraMap (ResidueField Rhat) κsep
+            (ResidueField.map (algebraMap R Rhat) x) =
+          algebraMap (ResidueField R) κsep x) ∧
+      IsSepClosure (ResidueField Rhat) κsep ∧
+      ∃ hTensorLocal : IsLocalRing (Rhat ⊗[Rh] Rsh),
+      letI : IsLocalRing (Rhat ⊗[Rh] Rsh) := hTensorLocal
+      IsHenselization Rhat κsep (Rhat ⊗[Rh] Rsh) ∧
+      ∃ ef : AdicCompletion (maximalIdeal (Rhat ⊗[Rh] Rsh))
+          (Rhat ⊗[Rh] Rsh) ≃+* Rshhat,
+        ∀ x : Rsh,
+          ef (algebraMap (Rhat ⊗[Rh] Rsh)
+              (AdicCompletion (maximalIdeal (Rhat ⊗[Rh] Rsh))
+                (Rhat ⊗[Rh] Rsh))
+              (Algebra.TensorProduct.includeRight x)) =
+            algebraMap Rsh Rshhat x := by
+  let C := AdicCompletion (maximalIdeal R) R
+  let D := AdicCompletion (maximalIdeal Rh) Rh
+  let : Algebra Rh C := (e.symm.toRingHom.comp (algebraMap Rh D)).toAlgebra
+  let E : C ≃ₐ[Rh] D := AlgEquiv.ofRingEquiv (f := e)
+    (fun x ↦ e.apply_symm_apply (algebraMap Rh D x))
+  have : IsScalarTower R Rh C := IsScalarTower.of_algebraMap_eq fun r ↦
+    e.injective ((he r).trans (e.apply_symm_apply _).symm)
+  have : IsLocalHom (algebraMap Rh C) := by
+    change IsLocalHom ((e.symm : D →+* C).comp (algebraMap Rh D))
+    infer_instance
+  have hfg := (maximalIdeal R).fg_of_isNoetherianRing
+  have hR : IsLocalHom (algebraMap R C) := AdicCompletion.algebraMap_isLocalHom_of_fg hfg
+  have : IsAdicComplete (maximalIdeal C) C := AdicCompletion.isAdicComplete_of_fg hfg
+  have : HenselianLocalRing C := henselianLocalRing_of_isAdicComplete_maximalIdeal C
+  obtain ⟨aK, hK, hsep, hT, hhT⟩ := exists_algebra_isHenselization_tensorProduct R C Rh Rsh κsep
+    (AdicCompletion.residueField_map_bijective_of_fg hfg)
+  refine ⟨hR, aK, hK, hsep, hT, hhT, ?_⟩
+  have hB : (maximalIdeal Rh).map (algebraMap Rh Rsh) = maximalIdeal Rsh := by
+    rw [← IsHenselization.map_maximalIdeal (R := R) (L := ResidueField R) (Rh := Rh),
+      Ideal.map_map, ← IsScalarTower.algebraMap_eq R Rh Rsh]
+    exact IsHenselization.map_maximalIdeal (R := R) (L := κsep) (Rh := Rsh)
+  exact completion_tensor_equiv (maximalIdeal Rh).fg_of_isNoetherianRing hB
+    (map_includeRight_maximalIdeal hB (map_maximalIdeal_completion_eq e)
+      (IsHenselization.map_maximalIdeal (R := C) (L := κsep) (Rh := C ⊗[Rh] Rsh))) E
 
 /-- A local ring is Noetherian if and only if its henselization is, if and only if its strict
 henselization is. In that case the latter two rings have complete Noetherian local completions;
@@ -676,7 +620,7 @@ completed ring to the completed strict henselization is formally smooth, strict 
 commutes with base change to the completion, and completing once more gives the completed strict
 henselization. -/
 @[stacks 06LJ, ega "IV 18.6.6" "(iv), (v)", ega "IV 18.8.8" "(iv)"]
-public theorem isNoetherianRing_iff_henselizations_and_completion_properties.{u, v, w}
+theorem isNoetherianRing_iff_henselizations_and_completion_properties.{u, v, w}
     (R Rh Rsh : Type u)
     [CommRing R] [IsLocalRing R]
     [CommRing Rh] [IsLocalRing Rh] [Algebra R Rh]
@@ -759,9 +703,8 @@ public theorem isNoetherianRing_iff_henselizations_and_completion_properties.{u,
   · have := IsHenselization.isLocalHom (R := R) (L := κsep) (Rh := Rsh)
     let F := adicCompletionMap (algebraMap R Rsh)
       (maximalIdeal R) (maximalIdeal Rsh) (map_maximalIdeal_le _)
-    refine ⟨F, ?_, ?_⟩
-    · exact RingHom.congr_fun (completionMap_comp_algebraMap (algebraMap R Rsh)
-        (maximalIdeal R) (maximalIdeal Rsh) (map_maximalIdeal_le _))
+    refine ⟨F, RingHom.congr_fun (completionMap_comp_algebraMap (algebraMap R Rsh)
+      (maximalIdeal R) (maximalIdeal Rsh) (map_maximalIdeal_le _)), ?_⟩
     · have hsm := (henselization_formallyEtale_and_isFormallySmooth.{u, v, w, w, w}
         R Rh Rsh κsep).2.2.2.2.2.2
       convert (formallySmooth_completionMap (maximalIdeal R) (maximalIdeal Rsh)
@@ -771,63 +714,7 @@ public theorem isNoetherianRing_iff_henselizations_and_completion_properties.{u,
           (AdicCompletion.maximalIdeal_eq_map_of_fg (maximalIdeal R).fg_of_isNoetherianRing)
       · exact congrArg Ideal.adicTopology
           (AdicCompletion.maximalIdeal_eq_map_of_fg (maximalIdeal Rsh).fg_of_isNoetherianRing)
-  · let C := AdicCompletion (maximalIdeal R) R
-    let D := AdicCompletion (maximalIdeal Rh) Rh
-    let : Algebra Rh C := (e.symm.toRingHom.comp (algebraMap Rh D)).toAlgebra
-    let E : C ≃ₐ[Rh] D := AlgEquiv.ofRingEquiv (f := e)
-      (fun x => e.apply_symm_apply (algebraMap Rh D x))
-    have : IsScalarTower R Rh C := IsScalarTower.of_algebraMap_eq fun r => by
-      apply e.injective
-      change e (algebraMap R C r) = e (e.symm (algebraMap Rh D (algebraMap R Rh r)))
-      rw [e.apply_symm_apply]
-      exact he r
-    have : IsLocalHom (algebraMap Rh C) := by
-      change IsLocalHom ((e.symm : D →+* C).comp (algebraMap Rh D))
-      infer_instance
-    have hRMap : IsLocalHom (algebraMap R C) :=
-      AdicCompletion.algebraMap_isLocalHom_of_fg (maximalIdeal R).fg_of_isNoetherianRing
-    have : IsAdicComplete (maximalIdeal C) C :=
-      AdicCompletion.isAdicComplete_of_fg (maximalIdeal R).fg_of_isNoetherianRing
-    have : HenselianLocalRing C := henselianLocalRing_of_isAdicComplete_maximalIdeal C
-    have hres : Function.Bijective (ResidueField.map (algebraMap R C)) :=
-      AdicCompletion.residueField_map_bijective_of_fg (maximalIdeal R).fg_of_isNoetherianRing
-    let er := RingEquiv.ofBijective (ResidueField.map (algebraMap R C)) hres
-    let aK : Algebra (ResidueField C) κsep :=
-      ((algebraMap (ResidueField R) κsep).comp er.symm.toRingHom).toAlgebra
-    let := aK
-    have hK (x : ResidueField R) : algebraMap (ResidueField C) κsep
-        (ResidueField.map (algebraMap R C) x) = algebraMap (ResidueField R) κsep x := by
-      change algebraMap (ResidueField R) κsep (er.symm (er x)) = _
-      rw [er.symm_apply_apply]
-    have hsep : IsSepClosure (ResidueField C) κsep :=
-      AlgebraicGeometry.isSepClosure_of_equiv_equiv er (RingEquiv.refl κsep) (RingHom.ext hK)
-    obtain ⟨hT, hhenT⟩ := strictHenselization_tensorProduct_of_residue_equiv
-      R C Rh Rsh κsep hres hK
-    let T := C ⊗[Rh] Rsh
-    let : IsLocalRing T := hT
-    let : IsHenselization C κsep T := hhenT
-    refine ⟨hRMap, aK, hK, hsep, hT, hhenT, ?_⟩
-    have hmB : (maximalIdeal Rh).map (algebraMap Rh Rsh) = maximalIdeal Rsh := by
-      rw [← IsHenselization.map_maximalIdeal (R := R) (L := ResidueField R) (Rh := Rh),
-        Ideal.map_map, ← IsScalarTower.algebraMap_eq R Rh Rsh]
-      exact IsHenselization.map_maximalIdeal (R := R) (L := κsep) (Rh := Rsh)
-    have hmC : (maximalIdeal Rh).map (algebraMap Rh C) = maximalIdeal C := by
-      change (maximalIdeal Rh).map (e.symm.toRingHom.comp (algebraMap Rh D)) = _
-      rw [← Ideal.map_map, ← AdicCompletion.maximalIdeal_eq_map_of_fg
-        (maximalIdeal Rh).fg_of_isNoetherianRing]
-      exact map_ringEquiv_maximalIdeal e.symm
-    let r : Rsh →ₐ[Rh] T := Algebra.TensorProduct.includeRight
-    have hmT : (maximalIdeal Rsh).map r = maximalIdeal T := by
-      change (maximalIdeal Rsh).map r.toRingHom = _
-      rw [← hmB, Ideal.map_map]
-      have hc : r.toRingHom.comp (algebraMap Rh Rsh) =
-          (algebraMap C T).comp (algebraMap Rh C) := by
-        apply RingHom.ext
-        intro x
-        exact (r.commutes x).trans (IsScalarTower.algebraMap_apply Rh C T x)
-      rw [hc, ← Ideal.map_map, hmC]
-      exact IsHenselization.map_maximalIdeal (R := C) (L := κsep) (Rh := T)
-    exact completion_tensor_equiv (maximalIdeal Rh).fg_of_isNoetherianRing hmB hmT E
+  · exact isHenselization_completion_tensorProduct R Rh Rsh κsep e he
 
 end
 
@@ -835,7 +722,7 @@ end
 
 section
 
-@[expose] public section
+section
 
 open IsLocalRing
 
@@ -843,7 +730,7 @@ open scoped TensorProduct
 
 /-- Noetherianity is equivalent for a local ring and either of its independently specified
 henselizations. The comparison map between the henselizations is unnecessary here. -/
-public theorem isNoetherianRing_iff_henselizations.{u, v}
+theorem isNoetherianRing_iff_henselizations.{u, v}
     (R Rh Rsh : Type u)
     [CommRing R] [IsLocalRing R]
     [CommRing Rh] [IsLocalRing Rh] [Algebra R Rh]

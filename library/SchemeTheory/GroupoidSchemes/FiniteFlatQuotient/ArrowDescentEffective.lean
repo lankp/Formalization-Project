@@ -2,12 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/FiniteFlatQuotient/ArrowDescentEffective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.MoreOnMorphisms.Descent.SeparatedQuasiFiniteSchemeDescent
-public import SchemeTheory.Descent.Scheme.DescendedScheme
 public import SchemeTheory.GroupoidSchemes.FiniteFlatQuotient.ArrowDescentDatum
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Basic
 
@@ -31,18 +30,6 @@ hypotheses that tag supplies; the proof of Tag 04S4 takes the same step through
 * `AlgebraicGeometry.surjective_pairCover`, `AlgebraicGeometry.flat_pairCover` and
   `AlgebraicGeometry.quasiCompact_pairCover`: the covering morphism `U ×_S U ⟶ Ū ×_S Ū` of the
   descent inherits surjectivity, flatness and quasi-compactness from `q`.
-
-## Implementation notes
-
-The covering morphism is the map on underlying schemes of `prod.map q q` formed in `Over S`.
-That it inherits a property stable under base change and composition from `q` is
-`AlgebraicGeometry.prodMap_left_mem`, obtained by conjugating it with
-`CategoryTheory.Over.prodLeftIsoPullback` into the literal `CategoryTheory.Limits.pullback.map`
-to which `CategoryTheory.MorphismProperty.pullbackMap` applies.
-
-Flatness and quasi-compactness of `q` are not hypotheses: they come from finite local freeness,
-through `DCAG.Morphisms.IsFiniteLocallyFree.flat` and
-`DCAG.Morphisms.IsFiniteLocallyFree.isFinite`.
 
 ## References
 

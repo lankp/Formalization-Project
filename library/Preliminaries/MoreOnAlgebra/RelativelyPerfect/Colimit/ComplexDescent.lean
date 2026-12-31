@@ -2,50 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/RelativelyPerfect/Colimit/ComplexDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ExtensionScalars
 public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.FiniteDescent
-import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ExtensionScalars
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsHomology
+import Preliminaries.CommutativeAlgebra.Module.DirectLimit.FinitePresentation
+import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
+import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.RingColimit
 import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.FiniteDescent
 
 /-!
-# Descent of bounded flat complexes
+# Descent of relatively perfect complexes
 
-Filtered colimits of tensor products, descent of bounded complexes of flat finitely presented
-modules to a stage, and the derived base change comparison for flat and Tor independent
-inputs.
+Let `R` be the colimit of a filtered diagram of `R₀`-algebras `R_i`, and `R₀ → A₀` flat of finite
+presentation. Put `A_i = R_i ⊗ A₀` and `A = R ⊗ A₀`. A bounded complex of finitely presented
+`A`-modules that are flat over `R` comes from such a complex over some `A_i`. On the complexes over
+`A_i` that are bounded above and flat over `R_i`, the derived extension of scalars to `A` is the
+extension of scalars.
 
-This is part 4 of 10 of `StacksFrontier.Homology.RelativelyPerfect.Colimit`.
+## References
+
+* [Stacks Project, Tag 0DHX](https://stacks.math.columbia.edu/tag/0DHX)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits ZeroObject
+open CategoryTheory CategoryTheory.Limits
 open CochainComplex.DerivedExtensionScalars
 open DCAG.TorAmplitude
 open scoped TensorProduct
 
-open DCAG.HomologyColimit
-
 namespace PseudoCoherence
-
-open DCAG.RelativelyPerfect (finite_homCochain_support homCochainBaseChange
-    homCochainBaseChange_bijective homCochainBaseChange_tmul homCochainExtendScalars
-    homCochainRestrict homComplexBaseChange linearMap_isBaseChange_of_finiteFree)
 
 universe uI uJ uR uA uM
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] CochainComplex.DerivedTensor.instAdditiveModuleCatExtensionScalars
-  CochainComplex.DerivedTensor.instIsLeftAdjointModuleCatExtensionScalars
 
 section TensorColimits
 
 universe u v w
 
+/-- The functor `S ↦ S ⊗ M` from `R`-algebras to `R`-modules. -/
 private def tensorModuleFunctor {R : Type u} [CommRing R]
     (M : Type v) [AddCommGroup M] [Module R M] :
     CommAlgCat.{w} R ⥤ ModuleCat.{max w v} R where
@@ -62,8 +63,8 @@ private def tensorModuleFunctor {R : Type u} [CommRing R]
     ext s m
     rfl
 
-set_option backward.isDefEq.respectTransparency false in
-private def isColimit_tensorModuleFunctor_of_isColimit_forget {R : Type u} [CommRing R]
+/-- The functor `S ↦ S ⊗ M` preserves filtered colimits. -/
+private def isColimitTensorModuleFunctor {R : Type u} [CommRing R]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{w} R} {c : Cocone F}
     (hc : IsColimit ((forget (CommAlgCat.{w} R)).mapCocone c))
@@ -82,36 +83,20 @@ private def isColimit_tensorModuleFunctor_of_isColimit_forget {R : Type u} [Comm
   let : ∀ j : J, Algebra (S j) c.pt := fun j ↦ (c.ι.app (G.obj j)).hom.toRingHom.toAlgebra
   let : ∀ j : J, IsScalarTower R (S j) c.pt := fun j ↦
     IsScalarTower.of_algebraMap_eq fun r ↦ ((c.ι.app (G.obj j)).hom.commutes r).symm
-  have : DirectedSystem S fun i j h ↦ ⇑(f i j h) := by
-    constructor
-    · intro i x
-      change (F.map (G.map (homOfLE (le_refl i)))).hom x = x
-      simp
-    · intro i j k hij hjk x
-      change (F.map (G.map (homOfLE hjk))).hom ((F.map (G.map (homOfLE hij))).hom x) =
-        (F.map (G.map (homOfLE (hij.trans hjk)))).hom x
-      rw [← CommAlgCat.comp_apply, ← F.map_comp, ← G.map_comp]
-      rfl
+  have : DirectedSystem S fun i j h ↦ ⇑(f i j h) := directedSystem_commAlgCat (G ⋙ F)
   have hf : ∀ (i j : J) (h : i ≤ j) (x : S i),
       algebraMap (S j) c.pt (f i j h x) = algebraMap (S i) c.pt x := by
     intro i j h x
     exact congrArg (fun a : F.obj (G.obj i) ⟶ c.pt ↦ a.hom x)
       (c.w (G.map (homOfLE h)))
-  have hsurj : ∀ x : c.pt, ∃ j : J, ∃ y : S j, algebraMap (S j) c.pt y = x := by
-    intro x
-    obtain ⟨j, y, hy⟩ := Types.jointly_surjective _ hG x
-    exact ⟨j, y, hy⟩
   have hinj : ∀ (j : J) (x : S j), algebraMap (S j) c.pt x = 0 →
       ∃ k : J, ∃ h : j ≤ k, f j k h x = 0 := by
     intro j x hx
-    have hx' : (c.ι.app (G.obj j)).hom x = (c.ι.app (G.obj j)).hom (0 : S j) := by
-      change (c.ι.app (G.obj j)).hom x = 0 at hx
-      simpa only [map_zero] using hx
-    obtain ⟨k, h, hh⟩ := (Types.FilteredColimit.isColimit_eq_iff' hG x (0 : S j)).mp hx'
-    refine ⟨k, leOfHom h, ?_⟩
-    change f j k (leOfHom h) x = f j k (leOfHom h) (0 : S j) at hh
-    exact hh.trans (map_zero _)
-  have hM := DCAG.ColimitPresentation.FPModules.isModuleColimit f hf hsurj hinj M
+    obtain ⟨k, h, hh⟩ := (Types.FilteredColimit.isColimit_eq_iff' hG x (0 : S j)).mp
+      (hx.trans (map_zero (algebraMap (S j) c.pt)).symm)
+    exact ⟨k, leOfHom h, hh.trans (map_zero (f j k (leOfHom h)))⟩
+  have hM := DCAG.ColimitPresentation.FPModules.isModuleColimit f hf
+    (fun x ↦ Types.jointly_surjective _ hG x) hinj M
   refine ⟨Types.FilteredColimit.isColimitOf' _ _ ?_ ?_⟩
   · intro x
     obtain ⟨j, y, hy⟩ := hM.jointly_surjective x
@@ -122,7 +107,7 @@ private def isColimit_tensorModuleFunctor_of_isColimit_forget {R : Type u} [Comm
 
 end TensorColimits
 
-/-- Base change along a tower of algebras preserves an equivariance relation of an equivalence. -/
+/-- If an isomorphism `R ⊗ M ≅ N` intertwines `g` and `h`, then so does that from `R ⊗ (B₂ ⊗ M)`. -/
 private theorem baseChange_cancelBaseChange_equivariant {B₁ B₂ R M N : Type*}
     [CommRing B₁] [CommRing B₂] [CommRing R] [Algebra B₁ B₂] [Algebra B₁ R] [Algebra B₂ R]
     [IsScalarTower B₁ B₂ R] [AddCommGroup M] [Module B₁ M] [AddCommGroup N] [Module R N]
@@ -134,8 +119,53 @@ private theorem baseChange_cancelBaseChange_equivariant {B₁ B₂ R M N : Type*
   rw [LinearMap.baseChange_baseChange]
   simpa using hα (TensorProduct.AlgebraTensorModule.cancelBaseChange B₁ B₂ R R M x)
 
-set_option synthInstance.maxHeartbeats 200000 in
--- the module structures on the stage tensor products are found through long scalar towers
+/-- Endomorphisms `e n` and `d` of a base change to `R`, with `e n = 0` outside a finite set, come
+from some `S_j`. -/
+private theorem exists_operators_baseChange
+    {A R : Type*} [CommRing A] [CommRing R] [Algebra A R]
+    {J : Type*} {S : J → Type*} [∀ j, CommRing (S j)] [∀ j, Algebra A (S j)]
+    [∀ j, Algebra (S j) R] [∀ j, IsScalarTower A (S j) R]
+    {M N : Type*} [AddCommGroup M] [Module A M] [AddCommGroup N] [Module R N]
+    (α : R ⊗[A] M ≃ₗ[R] N) (s : Finset ℤ) (e : ℤ → N →ₗ[R] N) (d : N →ₗ[R] N)
+    (hs : ∀ n ∉ s, e n = 0)
+    (h : ∀ φ : R ⊗[A] M →ₗ[R] R ⊗[A] (Option ↥s → M),
+      ∃ (j : J) (φj : S j ⊗[A] M →ₗ[S j] S j ⊗[A] (Option ↥s → M)),
+        ∀ x, φ (LinearMap.rTensor M (IsScalarTower.toAlgHom A (S j) R).toLinearMap x) =
+          LinearMap.rTensor (Option ↥s → M) (IsScalarTower.toAlgHom A (S j) R).toLinearMap (φj x)) :
+    ∃ (j : J) (e' : ℤ → S j ⊗[A] M →ₗ[S j] S j ⊗[A] M) (d' : S j ⊗[A] M →ₗ[S j] S j ⊗[A] M),
+      letI β := (TensorProduct.AlgebraTensorModule.cancelBaseChange A (S j) R R M).trans α
+      (∀ n ∉ s, e' n = 0) ∧ (∀ n, (e' n).baseChange R = β.symm.conj (e n)) ∧
+        d'.baseChange R = β.symm.conj d := by
+  classical
+  obtain ⟨j, ψ, hψ⟩ := exists_endomorphism_family_baseChange h α
+    (fun a : Option ↥s ↦ a.elim d fun n ↦ e n)
+  refine ⟨j, fun n ↦ if hn : n ∈ s then ψ (some ⟨n, hn⟩) else 0, ψ none,
+    fun n hn ↦ by simp [hn], fun n ↦ ?_, hψ none⟩
+  by_cases hn : n ∈ s
+  · simpa [hn] using hψ (some ⟨n, hn⟩)
+  · simp [hn, hs n hn]
+
+/-- An isomorphism intertwines an endomorphism and its conjugate. -/
+private lemma apply_conj_symm_apply {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    [AddCommGroup N] [Module R N] (α : M ≃ₗ[R] N) (e : N →ₗ[R] N) (x : M) :
+    α (α.symm.conj e x) = e (α x) := by
+  simp [LinearEquiv.conj_apply_apply]
+
+/-- The relations between idempotents `e n` and a differential `d` pass to their conjugates. -/
+private theorem complex_relations_of_conj {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    [AddCommGroup N] [Module R N] (α : M ≃ₗ[R] N) {e : ℤ → N →ₗ[R] N} {d : N →ₗ[R] N}
+    (he : ∀ n, IsIdempotentElem (e n)) (hd : ∀ n, d ∘ₗ e n = e (n + 1) ∘ₗ d) (hdd : d ∘ₗ d = 0)
+    {e' : ℤ → M →ₗ[R] M} {d' : M →ₗ[R] M} (he' : ∀ n, e' n = α.symm.conj (e n))
+    (hd' : d' = α.symm.conj d) :
+    (∀ n, IsIdempotentElem (e' n)) ∧ (∀ n, d' ∘ₗ e' n = e' (n + 1) ∘ₗ d') ∧ d' ∘ₗ d' = 0 := by
+  refine ⟨fun n ↦ ?_, fun n ↦ ?_, ?_⟩
+  · rw [he', IsIdempotentElem, Module.End.mul_eq_comp, ← LinearEquiv.conj_comp]
+    exact congrArg α.symm.conj (he n)
+  · rw [he', he', hd', ← LinearEquiv.conj_comp, ← LinearEquiv.conj_comp, hd]
+  · rw [hd', ← LinearEquiv.conj_comp, hdd, map_zero]
+
+/-- A finitely presented `A`-module with idempotents `e n` and a differential `d` comes from one
+over some `A_i`. -/
 private theorem exists_directed_stage_complex_operators {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
@@ -169,63 +199,34 @@ private theorem exists_directed_stage_complex_operators {R₀ : Type uR} [CommRi
     Module.FinitePresentation.of_equiv (ULift.moduleEquiv : M ≃ₗ[B k] Mk).symm
   let α : R ⊗[B k] M ≃ₗ[R] N :=
     (LinearEquiv.baseChange (B k) R M Mk ULift.moduleEquiv).trans αk
-  let T := Option ↥s
-  let φ : T → N →ₗ[R] N
-    | none => d
-    | some n => e n
   let := fun l : {l : K // k ≤ l} ↦
     (stageDirectedMap F A₀ G k l.1 l.2).toRingHom.toAlgebra
   let := fun l : {l : K // k ≤ l} ↦ (stageToLimitMap c A₀ (G.obj l.1)).toAlgebra
-  obtain ⟨htower, hmap, -⟩ :=
-    stage_above_finitePresentation_baseChange hc A₀ G k
+  obtain ⟨htower, hmap, -⟩ := stage_above_finitePresentation_baseChange hc A₀ G k
   let := htower
-  obtain ⟨l, ψ, hψ⟩ := exists_endomorphism_family_baseChange (hmap M (T → M)) α φ
+  obtain ⟨l, el, dl, hsel, hel, hdl⟩ :=
+    exists_operators_baseChange α s e d hs (hmap M (Option ↥s → M))
   let Ml := B l.1 ⊗[B k] M
   let αl : R ⊗[B l.1] Ml ≃ₗ[R] N :=
     (TensorProduct.AlgebraTensorModule.cancelBaseChange (B k) (B l.1) R R M).trans α
-  let el : ℤ → Ml →ₗ[B l.1] Ml := fun n ↦ if hn : n ∈ s then ψ (some ⟨n, hn⟩) else 0
-  let dl : Ml →ₗ[B l.1] Ml := ψ none
-  have hel : ∀ n, (el n).baseChange R = αl.symm.conj (e n) := by
-    intro n
-    by_cases hn : n ∈ s
-    · simpa [el, hn, αl, φ] using hψ (some ⟨n, hn⟩)
-    · simp [el, hn, hs n hn]
-  have hdl : dl.baseChange R = αl.symm.conj d := hψ none
-  have hsel : ∀ n ∉ s, el n = 0 := fun n hn ↦ by simp [el, hn]
-  have hel' : ∀ n, IsIdempotentElem ((el n).baseChange R) := by
-    intro n
-    rw [hel]
-    change αl.symm.conj (e n) ∘ₗ αl.symm.conj (e n) = αl.symm.conj (e n)
-    rw [← LinearEquiv.conj_comp]
-    exact congrArg αl.symm.conj (he n)
-  have hdel : ∀ n, dl.baseChange R ∘ₗ (el n).baseChange R =
-      (el (n + 1)).baseChange R ∘ₗ dl.baseChange R := by
-    intro n
-    rw [hel, hel, hdl, ← LinearEquiv.conj_comp, ← LinearEquiv.conj_comp, hd]
-  have hddl : dl.baseChange R ∘ₗ dl.baseChange R = 0 := by
-    rw [hdl, ← LinearEquiv.conj_comp, hdd, map_zero]
+  obtain ⟨hel', hdel, hddl⟩ := complex_relations_of_conj αl he hd hdd hel hdl
   let := fun m : {m : K // l.1 ≤ m} ↦
     (stageDirectedMap F A₀ G l.1 m.1 m.2).toRingHom.toAlgebra
   let := fun m : {m : K // l.1 ≤ m} ↦ (stageToLimitMap c A₀ (G.obj m.1)).toAlgebra
-  obtain ⟨htower', -, heq⟩ :=
-    stage_above_finitePresentation_baseChange hc A₀ G l.1
+  obtain ⟨htower', -, heq⟩ := stage_above_finitePresentation_baseChange hc A₀ G l.1
   let := htower'
   obtain ⟨m, hem, hdm, hddm⟩ :=
     exists_baseChange_complex_relations (heq Ml) s el dl hsel hel' hdel hddl
   let : IsScalarTower (B l.1) (B m.1) R := htower' m
-  let Mm := B m.1 ⊗[B l.1] Ml
-  let em := fun n ↦ (el n).baseChange (B m.1)
-  let dm := dl.baseChange (B m.1)
-  let αm : R ⊗[B m.1] Mm ≃ₗ[R] N :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange (B l.1) (B m.1) R R Ml).trans αl
-  refine ⟨m.1, Mm, inferInstance, inferInstance, em, dm, inferInstance,
-    (fun n hn ↦ by simp [em, hsel n hn]), hem, hdm, hddm, αm, ?_, ?_⟩
+  refine ⟨m.1, B m.1 ⊗[B l.1] Ml, inferInstance, inferInstance, fun n ↦ (el n).baseChange (B m.1),
+    dl.baseChange (B m.1), inferInstance, fun n hn ↦ by simp [hsel n hn], hem, hdm, hddm,
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange (B l.1) (B m.1) R R Ml).trans αl, ?_, ?_⟩
   · exact fun n ↦ baseChange_cancelBaseChange_equivariant αl (el n) (e n) fun x ↦ by
-      rw [hel]; simp [LinearEquiv.conj_apply_apply]
+      rw [hel, apply_conj_symm_apply]
   · exact baseChange_cancelBaseChange_equivariant αl dl d fun x ↦ by
-      rw [hdl]; simp [LinearEquiv.conj_apply_apply]
+      rw [hdl, apply_conj_symm_apply]
 
-/-- A bounded complex has subsingleton terms outside the interval of its bounds. -/
+/-- A bounded complex is zero outside the interval of its bounds. -/
 private theorem subsingleton_X_of_notMem_Icc {R : Type*} [Ring R]
     (P : CochainComplex (ModuleCat R) ℤ) (a b : ℤ) [P.IsStrictlyGE a] [P.IsStrictlyLE b] :
     ∀ n ∉ Finset.Icc a b, Subsingleton (P.X n) := by
@@ -233,8 +234,10 @@ private theorem subsingleton_X_of_notMem_Icc {R : Type*} [Ring R]
   apply ModuleCat.isZero_iff_subsingleton.mp
   by_cases ha : n < a
   · exact P.isZero_of_isStrictlyGE a n ha
-  · exact P.isZero_of_isStrictlyLE b n (by simp only [Finset.mem_Icc] at hn; omega)
+  · exact P.isZero_of_isStrictlyLE b n (by simp only [Finset.mem_Icc] at hn; lia)
 
+/-- In `exists_directed_stage_complex_operators`, if the module is flat over `R`, the one over `A_i`
+can be taken flat over `R_i`. -/
 private theorem exists_stage_flat_complex_operators {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
@@ -290,6 +293,9 @@ private theorem exists_stage_flat_complex_operators {R₀ : Type uR} [CommRing R
     exact hl
   · exact fun n ↦ baseChange_cancelBaseChange_equivariant α (e' n) (e n) (hαe n)
   · exact baseChange_cancelBaseChange_equivariant α d' d hαd
+
+/-- A bounded complex of finitely presented `A`-modules that are flat over `R` comes from such a
+complex over some `A_i`, with the same bounds. -/
 private theorem exists_stage_bounded_flat_finitePresentation_complex
     {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
@@ -303,14 +309,6 @@ private theorem exists_stage_bounded_flat_finitePresentation_complex
       (algebraMap c.pt (c.pt ⊗[R₀] A₀))).obj (P.X n)) ∧
       Module.FinitePresentation (c.pt ⊗[R₀] A₀) (P.X n)) :
     ∃ (i : I) (Q : CochainComplex (ModuleCat.{max uR uA uM} (stageAlgebra F A₀ i)) ℤ),
-      letI : (ModuleCat.extendScalars.{max uR uA, max uR uA, max uR uA uM}
-        (stageToLimitMap c A₀ i)).IsLeftAdjoint :=
-        (ModuleCat.extendRestrictScalarsAdj.{max uR uA uM, max uR uA, max uR uA}
-          (stageToLimitMap c A₀ i)).isLeftAdjoint
-      letI : (ModuleCat.extendScalars.{max uR uA, max uR uA, max uR uA uM}
-        (stageToLimitMap c A₀ i)).Additive :=
-        CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-          (by change PreservesFiniteColimits _; infer_instance)
       Q.IsStrictlyGE a ∧ Q.IsStrictlyLE b ∧
       (∀ n, Module.Flat (F.obj i) ((ModuleCat.restrictScalars
         (algebraMap (F.obj i) (stageAlgebra F A₀ i))).obj (Q.X n)) ∧
@@ -343,19 +341,11 @@ private theorem exists_stage_bounded_flat_finitePresentation_complex
   let : IsScalarTower (F.obj i) (stageAlgebra F A₀ i) M :=
     IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   let := hflatM
-  let : (ModuleCat.extendScalars.{max uR uA, max uR uA, max uR uA uM}
-    (stageToLimitMap c A₀ i)).IsLeftAdjoint :=
-    (ModuleCat.extendRestrictScalarsAdj.{max uR uA uM, max uR uA, max uR uA}
-      (stageToLimitMap c A₀ i)).isLeftAdjoint
-  let : (ModuleCat.extendScalars.{max uR uA, max uR uA, max uR uA uM}
-    (stageToLimitMap c A₀ i)).Additive :=
-    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-      (by change PreservesFiniteColimits _; infer_instance)
   refine ⟨i, complexOfIdempotents M e d hd hdd, ?_, ?_, ?_, ?_⟩
   · exact isStrictlyGE_complexOfIdempotents hd hdd a fun n hn ↦
-      hse' n (by simp only [s, Finset.mem_Icc]; omega)
+      hse' n (by simp only [s, Finset.mem_Icc]; lia)
   · exact isStrictlyLE_complexOfIdempotents hd hdd b fun n hn ↦
-      hse' n (by simp only [s, Finset.mem_Icc]; omega)
+      hse' n (by simp only [s, Finset.mem_Icc]; lia)
   · intro n
     exact ⟨flat_range_of_isIdempotentElem (he n),
       finitePresentation_range_of_isIdempotentElem (he n)⟩
@@ -370,6 +360,8 @@ private theorem exists_stage_bounded_flat_finitePresentation_complex
 section DerivedReflection
 
 universe u v u' v' w w'
+/-- The functor of derived categories of an exact functor that reflects isomorphisms reflects
+isomorphisms. -/
 private lemma isIso_of_mapDerivedCategory_map
     {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
     {D : Type u'} [Category.{v'} D] [Abelian D] [HasDerivedCategory.{w'} D]
@@ -394,7 +386,8 @@ section FlatTor
 universe uB
 open MonoidalCategory
 
-private lemma torIndependent_of_flat
+/-- A flat algebra is Tor-independent of every algebra; the universes are independent. -/
+private lemma torIndependent_of_flat'
     {R : Type uR} {A : Type uA} {B : Type uB}
     [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] [Module.Flat R A] :
@@ -407,7 +400,7 @@ private lemma torIndependent_of_flat
   let : Algebra R' B' := ULift.algebra' R B'
   let : Module.Flat R' A' := Module.Flat.ulift_left_iff.mpr inferInstance
   intro p hp
-  obtain ⟨n, rfl⟩ : ∃ n, p = n + 1 := ⟨p - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, p = n + 1 := ⟨p - 1, by lia⟩
   let P := ModuleCat.of R' A'
   let N := ModuleCat.of R' B'
   have hiso := (projectiveResolution N).isoLeftDerivedObj (tensorLeft P) (n + 1)
@@ -428,7 +421,8 @@ section UnderivedBaseChange
 universe uS uB v
 open scoped ChangeOfRings
 
-set_option backward.isDefEq.respectTransparency false in
+/-- For a pushout square of rings, a base change map that is the evident one on pure tensors is an
+isomorphism. -/
 private lemma isIso_baseChangeComparison_app
     {R : Type uR} {A : Type uA} {S : Type uS} {B : Type uB}
     [CommRing R] [CommRing A] [CommRing S] [CommRing B]
@@ -466,7 +460,7 @@ private lemma isIso_baseChangeComparison_app
   have he : (τ.app M : _ → _) = w.symm ∘ ψ ∘ u := by
     funext x
     change τ.app M x = w.symm (w (τ.app M (u.symm (u x))))
-    rw [LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
+    exact ((w.symm_apply_apply _).trans (congrArg _ (u.symm_apply_apply x))).symm
   rw [he]
   exact w.symm.bijective.comp ((hψ.symm ▸ e.bijective).comp u.bijective)
 
@@ -479,8 +473,11 @@ attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] TotalDerivedExtensionScalars.isLeftDerived
 open scoped ChangeOfRings
 
--- elaborating the composite natural transformations of derived functors below
 set_option backward.isDefEq.respectTransparency false in
+-- the instance for `αR` is found only with the extension of scalars of complexes unfolded
+/-- For a Tor-independent pushout square of rings, the derived extension of scalars along `A → B` is
+computed by the extension of scalars on the complexes whose restriction to `R` has this property for
+`R → S`. -/
 private lemma isIso_comparison_app_of_torIndependent
     {R : Type uR} {A : Type uA} {S : Type uS} {B : Type uB}
     [CommRing R] [CommRing A] [CommRing S] [CommRing B]
@@ -513,16 +510,6 @@ private lemma isIso_comparison_app_of_torIndependent
     (ModuleCat.restrictCoextendScalarsAdj.{max v uR uA uS uB, uS, uB} _).isLeftAdjoint
   let : Res'.IsRightAdjoint :=
     (ModuleCat.extendRestrictScalarsAdj.{max v uR uA uS uB, uS, uB} _).isRightAdjoint
-  let : (ModuleCat.extendScalars.{uA, uB, max v uR uA uS uB} (algebraMap A B)).IsLeftAdjoint :=
-    (ModuleCat.extendRestrictScalarsAdj.{max v uR uA uS uB, uA, uB} _).isLeftAdjoint
-  let : (ModuleCat.extendScalars.{uR, uS, max v uR uA uS uB} (algebraMap R S)).IsLeftAdjoint :=
-    (ModuleCat.extendRestrictScalarsAdj.{max v uR uA uS uB, uR, uS} _).isLeftAdjoint
-  let : (ModuleCat.extendScalars.{uA, uB, max v uR uA uS uB} (algebraMap A B)).Additive :=
-    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-      (by change PreservesFiniteColimits _; infer_instance)
-  let : (ModuleCat.extendScalars.{uR, uS, max v uR uA uS uB} (algebraMap R S)).Additive :=
-    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-      (by change PreservesFiniteColimits _; infer_instance)
   let sq : (algebraMap A B).comp (algebraMap R A) =
       (algebraMap S B).comp (algebraMap R S) :=
     (IsScalarTower.algebraMap_eq R A B).symm.trans (IsScalarTower.algebraMap_eq R S B)
@@ -530,7 +517,7 @@ private lemma isIso_comparison_app_of_torIndependent
     (algebraMap R A) (algebraMap R S) (algebraMap A B) (algebraMap S B) sq
     LR LA αR αA
   have : IsIso τ.2.1 :=
-    RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent.{uR,
+    RingTheory.TorIndependence.isIso_derivedBaseChangeComparison_of_torIndependent.{uR,
       uA, uS, uB, v} hTor LR LA αR αA
   let : Algebra.IsPushout R S A B := Algebra.IsPushout.symm inferInstance
   have : ∀ M, IsIso (τ.1.app M) := fun M ↦ isIso_baseChangeComparison_app τ.1 τ.2.2.1 M
@@ -550,7 +537,36 @@ private lemma isIso_comparison_app_of_torIndependent
 
 end RelativeFlatComparison
 
-set_option backward.isDefEq.respectTransparency false in
+/-- For a pushout square of rings with `R → A` flat, the derived extension of scalars along `A → B`
+is computed by the extension of scalars on the complexes that are bounded above and flat over `R`.
+-/
+private lemma isIso_comparison_app_of_isPushout
+    {R S : Type uR} {A B : Type uA} [CommRing R] [CommRing A] [CommRing S] [CommRing B]
+    [Algebra R A] [Algebra R S] [Algebra R B] [Algebra A B] [Algebra S B]
+    [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R S A B] [Module.Flat R A]
+    (L : DerivedCategory (ModuleCat.{max uR uA uM} A) ⥤
+      DerivedCategory (ModuleCat.{max uR uA uM} B))
+    (α : DerivedCategory.Q ⋙ L ⟶
+      extensionOfScalarsComplexGeneral.{uA, max uR uM, uA} (algebraMap A B))
+    (_ : L.IsLeftDerivedFunctor α
+      (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} A) (.up ℤ)))
+    (P : CochainComplex (ModuleCat.{max uR uA uM} A) ℤ) (b : ℤ) [P.IsStrictlyLE b]
+    [∀ n, Module.Flat R ((ModuleCat.restrictScalars (algebraMap R A)).obj (P.X n))] :
+    IsIso (α.app P) := by
+  let LR := totalDerivedExtensionScalars.{uR, uR, max uA uM} (algebraMap R S)
+  have := LR.isLeftDerived
+  let Res := (ModuleCat.restrictScalars.{max uR uA uM} (algebraMap R A)).mapHomologicalComplex
+    (ComplexShape.up ℤ)
+  have (n : ℤ) : Module.Flat R ((Res.obj P).X n) := inferInstanceAs
+    (Module.Flat R ((ModuleCat.restrictScalars (algebraMap R A)).obj (P.X n)))
+  have : IsIso (LR.comparison.app (Res.obj P)) :=
+    isIso_comparison_app_of_isStrictlyLE_flat LR (Res.obj P) b
+  have : Algebra.IsPushout R A S B := Algebra.IsPushout.symm inferInstance
+  exact isIso_comparison_app_of_torIndependent.{uR, uA, uR, uA, uM}
+    (torIndependent_of_flat' (R := R) (A := A) (B := S)) LR.functor L LR.comparison α P
+
+/-- On a complex over `A_i` that is bounded above and flat over `R_i`, the derived extension of
+scalars to `A` is the extension of scalars. -/
 lemma isIso_stage_comparison_app_of_flat
     {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] {F : I ⥤ CommAlgCat.{uR} R₀}
@@ -571,33 +587,13 @@ lemma isIso_stage_comparison_app_of_flat
   let : IsScalarTower Ri A B := IsScalarTower.of_algebraMap_eq fun x ↦ by
     change (c.ι.app i).hom x ⊗ₜ[R₀] 1 = stageToLimitMap c A₀ i (x ⊗ₜ[R₀] 1)
     simp [stageToLimitMap]
-  have hp : Algebra.IsPushout Ri c.pt A B :=
-    @Algebra.IsPushout.tensorProduct_tensorProduct R₀ A₀ Ri c.pt
-      _ _ _ _ _ _ _ _ _ ((stageToLimitMap c A₀ i).toAlgebra) inferInstance (by
-        ext x
-        change stageToLimitMap c A₀ i (1 ⊗ₜ[R₀] x) = 1 ⊗ₜ[R₀] x
-        simp only [stageToLimitMap, Functor.const_obj_obj, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
-          Algebra.TensorProduct.map_tmul, AlgHom.coe_id, id_eq]
-        exact congrArg (· ⊗ₜ[R₀] x) (c.ι.app i).hom.map_one')
-  let : Algebra.IsPushout Ri A c.pt B := Algebra.IsPushout.symm hp
-  let DR := totalDerivedExtensionScalars.{uR, uR, max uA uM} (algebraMap Ri c.pt)
+  have : Algebra.IsPushout Ri c.pt A B :=
+    Algebra.IsPushout.tensorProduct_tensorProduct R₀ A₀ Ri c.pt (by
+      ext x
+      change stageToLimitMap c A₀ i (1 ⊗ₜ[R₀] x) = 1 ⊗ₜ[R₀] x
+      simp [stageToLimitMap])
   let DA := totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} (stageToLimitMap c A₀ i)
-  let : DR.functor.IsLeftDerivedFunctor DR.comparison
-      (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} Ri) (.up ℤ)) := DR.isLeftDerived
-  let : DA.functor.IsLeftDerivedFunctor DA.comparison
-      (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} A) (.up ℤ)) := DA.isLeftDerived
-  let P' : CochainComplex (ModuleCat.{max uR uA uM} Ri) ℤ :=
-    ((ModuleCat.restrictScalars (algebraMap Ri A)).mapHomologicalComplex (.up ℤ)).obj P
-  let : ∀ n, Module.Flat Ri (P'.X n) := fun n ↦
-    inferInstanceAs (Module.Flat (F.obj i) ((ModuleCat.restrictScalars
-      (algebraMap (F.obj i) (stageAlgebra F A₀ i))).obj (P.X n)))
-  let : P'.IsStrictlyLE b := inferInstance
-  let : IsIso (DR.comparison.app P') :=
-    isIso_comparison_app_of_isStrictlyLE_flat.{uR, max uA uM, uR} DR P' b
-  exact isIso_comparison_app_of_torIndependent.{uR, max uR uA, uR, max uR uA, uM}
-    (torIndependent_of_flat (R := Ri) (A := A) (B := c.pt))
-    DR.functor DA.functor DR.comparison DA.comparison P
+  exact isIso_comparison_app_of_isPushout.{uR, max uR uA, uM} (R := Ri) (S := c.pt)
+    DA.functor DA.comparison DA.isLeftDerived P b
 
 end PseudoCoherence
-
-end

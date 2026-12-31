@@ -2,14 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsFactorFlatness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Sites.CoversTop.Basic
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.CorrespondingOpens
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjects
 public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FlatnessOfFiniteFreeSummands
-public import Mathlib.CategoryTheory.Sites.CoversTop.Basic
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # An invertible module over a factor is flat over the structure sheaf of a ringed site

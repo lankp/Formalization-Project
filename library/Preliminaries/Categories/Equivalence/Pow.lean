@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Equivalence/Pow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,36 +14,9 @@ public import Mathlib.Algebra.Order.Group.Int
 # The addition law for integer powers of an autoequivalence
 
 For an autoequivalence `e : C ≌ C` with integer powers `e ^ n` (`CategoryTheory.Equivalence.pow`),
-we construct the natural isomorphisms `(e ^ n).functor ⋙ (e ^ m).functor ≅ (e ^ p).functor` for
-`n + m = p`, and prove their naturality, their cocycle identity and their normalisations at the
-exponents `0` and `1`. The target exponent is an explicit argument constrained by an equation,
-as for `CategoryTheory.shiftFunctorAdd'`.
-
-## Main definitions
-
-* `CategoryTheory.Equivalence.powStepUp`, `CategoryTheory.Equivalence.powStepDown`: the one-step
-  comparisons `e.functor ⋙ (e ^ n).functor ≅ (e ^ (n + 1)).functor` and
-  `e.inverse ⋙ (e ^ n).functor ≅ (e ^ (n - 1)).functor`.
-* `CategoryTheory.Equivalence.powAdd`: the addition law
-  `(e ^ n).functor ⋙ (e ^ m).functor ≅ (e ^ p).functor` for `n + m = p`.
-* `CategoryTheory.Equivalence.powSucc`: the successor comparison
-  `(e ^ n).functor ⋙ e.functor ≅ (e ^ p).functor`, the addition law at right exponent one.
-
-## Main results
-
-* `powAdd_zero_left`, `powAdd_zero_right`: the addition law at a zero exponent is the identity
-  isomorphism.
-* `powAdd_one_right`: the addition law at right exponent one is the successor comparison.
-* `powAdd_succ`, `powAdd_pred`: the one-step recursions of the addition law in its left
-  exponent, for every integer `n`.
-* `powAdd_assoc`: the cocycle identity relating the two ways of composing three powers.
-* `powStepDown_powStepUp`, `powStepUp_powStepDown`: the two one-step comparisons cancel against
-  each other up to the unit, respectively the counit, of `e`.
-
-## References
-
-* [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
--/
+the isomorphisms `(e ^ n).functor ⋙ (e ^ m).functor ≅ (e ^ p).functor` for `n + m = p`, their
+cocycle identity and their values at the exponents `0` and `1`. As in
+`CategoryTheory.shiftFunctorAdd'`, the target exponent is a variable with an equation. -/
 
 @[expose] public section
 
@@ -55,33 +29,33 @@ variable {C : Type u} [Category.{v} C] (e : C ≌ C)
 /-- For `n ≥ 0`, the functor of `e ^ (n + 1)` is `e.functor ⋙ (e ^ n).functor`. -/
 theorem powFunctor_succ_eq_of_nonneg {n : ℤ} (h : 0 ≤ n) :
     (e ^ (n + 1)).functor = e.functor ⋙ (e ^ n).functor := by
-  obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = (k : ℤ) := ⟨n.toNat, by omega⟩
+  obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = (k : ℤ) := ⟨n.toNat, by lia⟩
   cases k <;> rfl
 
 /-- For `n < 0`, the functor of `e ^ n` is `e.inverse ⋙ (e ^ (n + 1)).functor`. -/
 theorem powFunctor_eq_inverse_comp_of_neg {n : ℤ} (h : n < 0) :
     (e ^ n).functor = e.inverse ⋙ (e ^ (n + 1)).functor := by
-  obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = Int.negSucc k := ⟨(-n - 1).toNat, by omega⟩
+  obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = Int.negSucc k := ⟨(-n - 1).toNat, by lia⟩
   cases k <;> rfl
 
 /-- For `n ≤ 0`, the functor of `e ^ (n - 1)` is `e.inverse ⋙ (e ^ n).functor`. -/
 theorem powFunctor_pred_eq_of_nonpos {n : ℤ} (h : n ≤ 0) :
     (e ^ (n - 1)).functor = e.inverse ⋙ (e ^ n).functor := by
-  rw [powFunctor_eq_inverse_comp_of_neg e (show n - 1 < 0 by omega),
-    show n - 1 + 1 = n by omega]
+  rw [powFunctor_eq_inverse_comp_of_neg e (show n - 1 < 0 by lia),
+    show n - 1 + 1 = n by lia]
 
 /-- For `n > 0`, the functor of `e ^ n` is `e.functor ⋙ (e ^ (n - 1)).functor`. -/
 theorem powFunctor_eq_functor_comp_of_pos {n : ℤ} (h : 0 < n) :
     (e ^ n).functor = e.functor ⋙ (e ^ (n - 1)).functor := by
-  rw [← powFunctor_succ_eq_of_nonneg e (show (0:ℤ) ≤ n - 1 by omega),
-    show n - 1 + 1 = n by omega]
+  rw [← powFunctor_succ_eq_of_nonneg e (show (0:ℤ) ≤ n - 1 by lia),
+    show n - 1 + 1 = n by lia]
 
 /-- The comparison `e.functor ⋙ (e ^ n).functor ≅ (e ^ p).functor` for `n + 1 = p`. -/
 noncomputable def powStepUp (n p : ℤ) (h : n + 1 = p) :
     e.functor ⋙ (e ^ n).functor ≅ (e ^ p).functor :=
   if hn : 0 ≤ n then eqToIso (by rw [← h, powFunctor_succ_eq_of_nonneg e hn])
   else
-    eqToIso (by rw [powFunctor_eq_inverse_comp_of_neg e (show n < 0 by omega),
+    eqToIso (by rw [powFunctor_eq_inverse_comp_of_neg e (show n < 0 by lia),
       ← Functor.assoc, h]) ≪≫ Functor.isoWhiskerRight e.unitIso.symm (e ^ p).functor
 
 /-- The comparison `e.inverse ⋙ (e ^ n).functor ≅ (e ^ p).functor` for `n - 1 = p`. -/
@@ -89,7 +63,7 @@ noncomputable def powStepDown (n p : ℤ) (h : n - 1 = p) :
     e.inverse ⋙ (e ^ n).functor ≅ (e ^ p).functor :=
   if hn : n ≤ 0 then eqToIso (by rw [← h, powFunctor_pred_eq_of_nonpos e hn])
   else
-    eqToIso (by rw [powFunctor_eq_functor_comp_of_pos e (show 0 < n by omega),
+    eqToIso (by rw [powFunctor_eq_functor_comp_of_pos e (show 0 < n by lia),
       ← Functor.assoc, h]) ≪≫ Functor.isoWhiskerRight e.counitIso (e ^ p).functor
 
 /-- For `n ≥ 0`, `powStepUp e n p h` is an `eqToIso`. -/
@@ -102,7 +76,7 @@ theorem powStepUp_of_neg {n p : ℤ} (h : n + 1 = p) (hn : n < 0) :
     powStepUp e n p h =
       eqToIso (by rw [powFunctor_eq_inverse_comp_of_neg e hn, ← Functor.assoc, h]) ≪≫
         Functor.isoWhiskerRight e.unitIso.symm (e ^ p).functor := by
-  rw [powStepUp, dite_eq_right_of_eq_false (by simp; omega)]
+  rw [powStepUp, dite_eq_right_of_eq_false (by simp; lia)]
 
 /-- For `n ≤ 0`, `powStepDown e n p h` is an `eqToIso`. -/
 theorem powStepDown_of_nonpos {n p : ℤ} (h : n - 1 = p) (hn : n ≤ 0) :
@@ -114,60 +88,60 @@ theorem powStepDown_of_pos {n p : ℤ} (h : n - 1 = p) (hn : 0 < n) :
     powStepDown e n p h =
       eqToIso (by rw [powFunctor_eq_functor_comp_of_pos e hn, ← Functor.assoc, h]) ≪≫
         Functor.isoWhiskerRight e.counitIso (e ^ p).functor := by
-  rw [powStepDown, dite_eq_right_of_eq_false (by simp; omega)]
+  rw [powStepDown, dite_eq_right_of_eq_false (by simp; lia)]
 
 /-! ### The two cancellation identities between the steps -/
 
 /-- A step down followed by a step up is the inverse of the unit of `e`. -/
 theorem powStepDown_powStepUp (n p : ℤ) (h : n - 1 = p) :
     Functor.isoWhiskerLeft e.functor (powStepDown e n p h) ≪≫
-        powStepUp e p n (by omega) =
+        powStepUp e p n (by lia) =
       Functor.isoWhiskerRight e.unitIso.symm (e ^ n).functor := by
   subst h
   by_cases hn : n ≤ 0
-  · rw [powStepDown_of_nonpos e rfl hn, powStepUp_of_neg e (by omega) (by omega)]
+  · rw [powStepDown_of_nonpos e rfl hn, powStepUp_of_neg e (by lia) (by lia)]
     ext X
     simp [eqToHom_app]
-  · rw [powStepDown_of_pos e rfl (by omega), powStepUp_of_nonneg e (by omega) (by omega)]
+  · rw [powStepDown_of_pos e rfl (by lia), powStepUp_of_nonneg e (by lia) (by lia)]
     ext X
-    have hc := Functor.congr_hom (powFunctor_eq_functor_comp_of_pos e (show 0 < n by omega))
+    have hc := Functor.congr_hom (powFunctor_eq_functor_comp_of_pos e (show 0 < n by lia))
       (e.unitIso.inv.app X)
     simp [eqToHom_app, Equivalence.counit_app_functor, hc]
 
 /-- A step up followed by a step down is the counit of `e`. -/
 theorem powStepUp_powStepDown (n p : ℤ) (h : n + 1 = p) :
     Functor.isoWhiskerLeft e.inverse (powStepUp e n p h) ≪≫
-        powStepDown e p n (by omega) =
+        powStepDown e p n (by lia) =
       Functor.isoWhiskerRight e.counitIso (e ^ n).functor := by
   subst h
   by_cases hn : 0 ≤ n
-  · rw [powStepUp_of_nonneg e rfl hn, powStepDown_of_pos e (by omega) (by omega)]
+  · rw [powStepUp_of_nonneg e rfl hn, powStepDown_of_pos e (by lia) (by lia)]
     ext X
     simp [eqToHom_app]
-  · rw [powStepUp_of_neg e rfl (by omega), powStepDown_of_nonpos e (by omega) (by omega)]
+  · rw [powStepUp_of_neg e rfl (by lia), powStepDown_of_nonpos e (by lia) (by lia)]
     ext X
-    have hc := Functor.congr_hom (powFunctor_eq_inverse_comp_of_neg e (show n < 0 by omega))
+    have hc := Functor.congr_hom (powFunctor_eq_inverse_comp_of_neg e (show n < 0 by lia))
       (e.counitIso.hom.app X)
     simp [eqToHom_app, Equivalence.unitInv_app_inverse, hc]
 
 /-- `powStepDown_powStepUp`, evaluated at an object. -/
 @[reassoc]
 theorem powStepDown_powStepUp_hom_app (n p : ℤ) (h : n - 1 = p) (X : C) :
-    (powStepDown e n p h).hom.app (e.functor.obj X) ≫ (powStepUp e p n (by omega)).hom.app X =
+    (powStepDown e n p h).hom.app (e.functor.obj X) ≫ (powStepUp e p n (by lia)).hom.app X =
       (e ^ n).functor.map (e.unitIso.inv.app X) := by
   simpa using NatTrans.congr_app (congrArg Iso.hom (powStepDown_powStepUp e n p h)) X
 
 /-- `powStepUp_powStepDown`, evaluated at an object. -/
 @[reassoc]
 theorem powStepUp_powStepDown_hom_app (n p : ℤ) (h : n + 1 = p) (X : C) :
-    (powStepUp e n p h).hom.app (e.inverse.obj X) ≫ (powStepDown e p n (by omega)).hom.app X =
+    (powStepUp e n p h).hom.app (e.inverse.obj X) ≫ (powStepDown e p n (by lia)).hom.app X =
       (e ^ n).functor.map (e.counitIso.hom.app X) := by
   simpa using NatTrans.congr_app (congrArg Iso.hom (powStepUp_powStepDown e n p h)) X
 
 /-- The inverse of `powStepDown_powStepUp`, evaluated at an object. -/
 @[reassoc]
 theorem powStepUp_powStepDown_inv_app (n p : ℤ) (h : n - 1 = p) (X : C) :
-    (powStepUp e p n (by omega)).inv.app X ≫
+    (powStepUp e p n (by lia)).inv.app X ≫
         (powStepDown e n p h).inv.app (e.functor.obj X) =
       (e ^ n).functor.map (e.unitIso.hom.app X) := by
   simpa using NatTrans.congr_app (congrArg Iso.inv (powStepDown_powStepUp e n p h)) X
@@ -175,7 +149,7 @@ theorem powStepUp_powStepDown_inv_app (n p : ℤ) (h : n - 1 = p) (X : C) :
 /-- The inverse of `powStepUp_powStepDown`, evaluated at an object. -/
 @[reassoc]
 theorem powStepDown_powStepUp_inv_app (n p : ℤ) (h : n + 1 = p) (X : C) :
-    (powStepDown e p n (by omega)).inv.app X ≫
+    (powStepDown e p n (by lia)).inv.app X ≫
         (powStepUp e n p h).inv.app (e.inverse.obj X) =
       (e ^ n).functor.map (e.counitIso.inv.app X) := by
   simpa using NatTrans.congr_app (congrArg Iso.inv (powStepUp_powStepDown e n p h)) X
@@ -186,25 +160,25 @@ theorem powStepDown_powStepUp_inv_app (n p : ℤ) (h : n + 1 = p) (X : C) :
 noncomputable def powAddNat (m : ℤ) : (k : ℕ) → (p : ℤ) → ((k : ℤ) + m = p) →
     ((e ^ (k : ℤ)).functor ⋙ (e ^ m).functor ≅ (e ^ p).functor)
   | 0, _, h => eqToIso (by
-      rw [← h, show ((0:ℕ) : ℤ) + m = m from by omega]
+      rw [← h, show ((0:ℕ) : ℤ) + m = m from by lia]
       exact Functor.id_comp _)
   | k + 1, p, h =>
-      Functor.isoWhiskerRight (powStepUp e (k : ℤ) ((k + 1 : ℕ) : ℤ) (by omega)).symm
+      Functor.isoWhiskerRight (powStepUp e (k : ℤ) ((k + 1 : ℕ) : ℤ) (by lia)).symm
           (e ^ m).functor ≪≫
         Functor.isoWhiskerLeft e.functor (powAddNat m k ((k : ℤ) + m) rfl) ≪≫
-        powStepUp e ((k : ℤ) + m) p (by omega)
+        powStepUp e ((k : ℤ) + m) p (by lia)
 
 /-- The addition law with a nonpositive left exponent. -/
 noncomputable def powAddNegNat (m : ℤ) : (k : ℕ) → (p : ℤ) → (-(k : ℤ) + m = p) →
     ((e ^ (-(k : ℤ))).functor ⋙ (e ^ m).functor ≅ (e ^ p).functor)
   | 0, _, h => eqToIso (by
-      rw [← h, show -((0:ℕ) : ℤ) + m = m from by omega]
+      rw [← h, show -((0:ℕ) : ℤ) + m = m from by lia]
       exact Functor.id_comp _)
   | k + 1, p, h =>
-      Functor.isoWhiskerRight (powStepDown e (-(k : ℤ)) (-((k + 1 : ℕ) : ℤ)) (by omega)).symm
+      Functor.isoWhiskerRight (powStepDown e (-(k : ℤ)) (-((k + 1 : ℕ) : ℤ)) (by lia)).symm
           (e ^ m).functor ≪≫
         Functor.isoWhiskerLeft e.inverse (powAddNegNat m k (-(k : ℤ) + m) rfl) ≪≫
-        powStepDown e (-(k : ℤ) + m) p (by omega)
+        powStepDown e (-(k : ℤ) + m) p (by lia)
 
 /-- The addition law for the integer powers of an autoequivalence. -/
 noncomputable def powAdd : (n m p : ℤ) → (n + m = p) →
@@ -218,20 +192,20 @@ theorem powAdd_zero_left (m : ℤ) : powAdd e 0 m m (zero_add m) = Iso.refl _ :=
 /-- The up-recursion of the addition law in its left exponent, for `n ≥ 0`. -/
 theorem powAdd_succ_of_nonneg {n : ℤ} (hn : 0 ≤ n) (m p q r : ℤ) (hr : n + 1 = r)
     (hp : n + m = p) (hq : p + 1 = q) :
-    powAdd e r m q (by omega) =
+    powAdd e r m q (by lia) =
       Functor.isoWhiskerRight (powStepUp e n r hr).symm (e ^ m).functor ≪≫
         Functor.isoWhiskerLeft e.functor (powAdd e n m p hp) ≪≫ powStepUp e p q hq := by
-  obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = (k : ℤ) := ⟨n.toNat, by omega⟩
+  obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = (k : ℤ) := ⟨n.toNat, by lia⟩
   subst hp hr
   rfl
 
 /-- The down-recursion of the addition law in its left exponent, for `n ≤ 0`. -/
 theorem powAdd_pred_of_nonpos {n : ℤ} (hn : n ≤ 0) (m p q r : ℤ) (hr : n - 1 = r)
     (hp : n + m = p) (hq : p - 1 = q) :
-    powAdd e r m q (by omega) =
+    powAdd e r m q (by lia) =
       Functor.isoWhiskerRight (powStepDown e n r hr).symm (e ^ m).functor ≪≫
         Functor.isoWhiskerLeft e.inverse (powAdd e n m p hp) ≪≫ powStepDown e p q hq := by
-  obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = -(k : ℤ) := ⟨(-n).toNat, by omega⟩
+  obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = -(k : ℤ) := ⟨(-n).toNat, by lia⟩
   subst hp hr
   cases k <;> rfl
 
@@ -246,12 +220,12 @@ private theorem hom_app_eq_of_comp_eq_map {F G H : C ⥤ C} (Φ : F ⋙ H ≅ G)
 
 /-- The up-recursion of the addition law in its left exponent. -/
 theorem powAdd_succ (n m p q r : ℤ) (hr : n + 1 = r) (hp : n + m = p) (hq : p + 1 = q) :
-    powAdd e r m q (by omega) =
+    powAdd e r m q (by lia) =
       Functor.isoWhiskerRight (powStepUp e n r hr).symm (e ^ m).functor ≪≫
         Functor.isoWhiskerLeft e.functor (powAdd e n m p hp) ≪≫ powStepUp e p q hq := by
   by_cases hn : 0 ≤ n
   · exact powAdd_succ_of_nonneg e hn m p q r hr hp hq
-  · rw [powAdd_pred_of_nonpos e (show r ≤ 0 by omega) m q p n (by omega) (by omega) (by omega)]
+  · rw [powAdd_pred_of_nonpos e (show r ≤ 0 by lia) m q p n (by lia) (by lia) (by lia)]
     ext X
     simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
       Functor.isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerRight_app,
@@ -261,13 +235,13 @@ theorem powAdd_succ (n m p q r : ℤ) (hr : n + 1 = r) (hp : n + m = p) (hq : p 
 
 /-- The down-recursion of the addition law in its left exponent. -/
 theorem powAdd_pred (n m p q r : ℤ) (hr : n - 1 = r) (hp : n + m = p) (hq : p - 1 = q) :
-    powAdd e r m q (by omega) =
+    powAdd e r m q (by lia) =
       Functor.isoWhiskerRight (powStepDown e n r hr).symm (e ^ m).functor ≪≫
         Functor.isoWhiskerLeft e.inverse (powAdd e n m p hp) ≪≫ powStepDown e p q hq := by
   by_cases hn : n ≤ 0
   · exact powAdd_pred_of_nonpos e hn m p q r hr hp hq
-  · rw [powAdd_succ_of_nonneg e (show (0:ℤ) ≤ r by omega) m q p n (by omega) (by omega)
-      (by omega)]
+  · rw [powAdd_succ_of_nonneg e (show (0:ℤ) ≤ r by lia) m q p n (by lia) (by lia)
+      (by lia)]
     ext X
     simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
       Functor.isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerRight_app,
@@ -288,49 +262,51 @@ theorem powAdd_zero_right (n : ℤ) : powAdd e n 0 n (add_zero n) = Iso.refl _ :
       ext X
       simp
 
+/-- One step of the recursion for the cocycle identity: if `α`, `β`, `γ`, `δ` satisfy it, so do the
+isomorphisms obtained from `α`, `β`, `γ` by composing with `E` on the left. -/
+private theorem assoc_step {E N M K P S T N' P' S' : C ⥤ C} (σ : E ⋙ N ≅ N') (τ : E ⋙ P ≅ P')
+    (ρ : E ⋙ S ≅ S') (α : N ⋙ M ≅ P) (β : P ⋙ K ≅ S) (δ : M ⋙ K ≅ T) (γ : N ⋙ T ≅ S)
+    (h : Functor.isoWhiskerRight α K ≪≫ β = Functor.isoWhiskerLeft N δ ≪≫ γ) :
+    Functor.isoWhiskerRight
+        (Functor.isoWhiskerRight σ.symm M ≪≫ Functor.isoWhiskerLeft E α ≪≫ τ) K ≪≫
+        Functor.isoWhiskerRight τ.symm K ≪≫ Functor.isoWhiskerLeft E β ≪≫ ρ =
+      Functor.isoWhiskerLeft N' δ ≪≫
+        Functor.isoWhiskerRight σ.symm T ≪≫ Functor.isoWhiskerLeft E γ ≪≫ ρ := by
+  ext X
+  have hIH := NatTrans.congr_app (congrArg Iso.hom h) (E.obj X)
+  have hnat := δ.hom.naturality (σ.inv.app X)
+  simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
+    Functor.isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerRight_app,
+    Functor.whiskerLeft_app, Functor.comp_obj, Functor.comp_map] at hIH hnat ⊢
+  rw [← Functor.map_comp_assoc, Category.assoc, Category.assoc, Iso.hom_inv_id_app]
+  simp only [Functor.comp_obj, Category.comp_id, Functor.map_comp, Category.assoc]
+  rw [reassoc_of% hIH, reassoc_of% hnat]
+
 /-- The cocycle identity: the two ways of multiplying three powers agree. -/
 theorem powAdd_assoc (n : ℤ) :
     ∀ (m k p t s : ℤ) (h₁ : n + m = p) (h₂ : m + k = t) (h₃ : p + k = s),
       Functor.isoWhiskerRight (powAdd e n m p h₁) (e ^ k).functor ≪≫ powAdd e p k s h₃ =
         Functor.isoWhiskerLeft (e ^ n).functor (powAdd e m k t h₂) ≪≫
-          powAdd e n t s (by omega) := by
+          powAdd e n t s (by lia) := by
   induction n using Int.induction_on with
   | zero =>
       intro m k p t s h₁ h₂ h₃
-      obtain rfl : p = m := by omega
-      obtain rfl : s = t := by omega
+      obtain rfl : p = m := by lia
+      obtain rfl : s = t := by lia
       ext X
       simp [powAdd_zero_left]
   | succ i ih =>
       intro m k p t s h₁ h₂ h₃
-      rw [powAdd_succ e i m (i + m) p (i + 1) rfl rfl (by omega),
-        powAdd_succ e (i + m) k (i + t) s p (by omega) (by omega) (by omega),
-        powAdd_succ e i t (i + t) s (i + 1) rfl rfl (by omega)]
-      ext X
-      have hIH := NatTrans.congr_app
-        (congrArg Iso.hom (ih m k (i + m) t (i + t) rfl h₂ (by omega))) (e.functor.obj X)
-      have hnat := (powAdd e m k t h₂).hom.naturality ((powStepUp e i (i + 1) rfl).inv.app X)
-      simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
-        Functor.isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerRight_app,
-        Functor.whiskerLeft_app, Functor.comp_obj, Functor.comp_map] at hIH hnat ⊢
-      rw [← Functor.map_comp_assoc, Category.assoc, Category.assoc, Iso.hom_inv_id_app]
-      simp only [Functor.comp_obj, Category.comp_id, Functor.map_comp, Category.assoc]
-      rw [reassoc_of% hIH, reassoc_of% hnat]
+      rw [powAdd_succ e i m (i + m) p (i + 1) rfl rfl (by lia),
+        powAdd_succ e (i + m) k (i + t) s p (by lia) (by lia) (by lia),
+        powAdd_succ e i t (i + t) s (i + 1) rfl rfl (by lia)]
+      exact assoc_step _ _ _ _ _ _ _ (ih m k (i + m) t (i + t) rfl h₂ (by lia))
   | pred i ih =>
       intro m k p t s h₁ h₂ h₃
-      rw [powAdd_pred e (-i) m (-i + m) p (-i - 1) rfl rfl (by omega),
-        powAdd_pred e (-i + m) k (-i + t) s p (by omega) (by omega) (by omega),
-        powAdd_pred e (-i) t (-i + t) s (-i - 1) rfl rfl (by omega)]
-      ext X
-      have hIH := NatTrans.congr_app
-        (congrArg Iso.hom (ih m k (-i + m) t (-i + t) rfl h₂ (by omega))) (e.inverse.obj X)
-      have hnat := (powAdd e m k t h₂).hom.naturality ((powStepDown e (-i) (-i - 1) rfl).inv.app X)
-      simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
-        Functor.isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerRight_app,
-        Functor.whiskerLeft_app, Functor.comp_obj, Functor.comp_map] at hIH hnat ⊢
-      rw [← Functor.map_comp_assoc, Category.assoc, Category.assoc, Iso.hom_inv_id_app]
-      simp only [Functor.comp_obj, Category.comp_id, Functor.map_comp, Category.assoc]
-      rw [reassoc_of% hIH, reassoc_of% hnat]
+      rw [powAdd_pred e (-i) m (-i + m) p (-i - 1) rfl rfl (by lia),
+        powAdd_pred e (-i + m) k (-i + t) s p (by lia) (by lia) (by lia),
+        powAdd_pred e (-i) t (-i + t) s (-i - 1) rfl rfl (by lia)]
+      exact assoc_step _ _ _ _ _ _ _ (ih m k (-i + m) t (-i + t) rfl h₂ (by lia))
 
 /-! ### Naturality and the normalisation at exponent one -/
 
@@ -338,7 +314,7 @@ theorem powAdd_assoc (n : ℤ) :
 the addition law at right exponent one. -/
 noncomputable def powSucc (n p : ℤ) (h : n + 1 = p) :
     (e ^ n).functor ⋙ e.functor ≅ (e ^ p).functor :=
-  powAdd e n 1 p (by omega)
+  powAdd e n 1 p (by lia)
 
 /-- The addition law at right exponent one is the successor comparison. -/
 theorem powAdd_one_right (n p : ℤ) (h : n + 1 = p) :

@@ -2,55 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/ReseatExactPairing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
-public import Preliminaries.Categories.Monoidal.Reseat
-public import Preliminaries.Categories.Monoidal.Rigid
 public import Preliminaries.Categories.Monoidal.ReseatFunctor
+public import Preliminaries.Categories.Monoidal.Rigid
 
 /-!
-# An exact pairing survives re-seating
+# Exact pairings for two monoidal structures on one category
 
-`CategoryTheory.MonoidalCategory.reseat` moves a monoidal structure onto a prescribed tensor
-bifunctor and a prescribed unit object, leaving the underlying category alone.  A library that
-re-seats the same base structure twice — once onto each of two isomorphic tensor bifunctors —
-ends up with two monoidal structures on one category, and a statement proved against one of them
-is not a statement about the other.  This file moves an exact pairing (Categories, Definition
-0FFP) between them.
+Let `e : curriedTensor C ≅ T` and `ε : 𝟙_ C ≅ U` be isomorphisms, and give `C` the monoidal
+structure with tensor product `T` and unit object `U`. The identity functor is monoidal for the two
+structures, in both directions. Hence two objects form an exact pairing for one structure if and
+only if they do for the other.
 
-The route is the one `CategoryTheory.MonoidalCategory.reseatMonoidal` already sets up: the
-identity functor is monoidal **from** a re-seated structure **to** the base.  What was missing was
-the other direction, and that is free — the identity functor is an equivalence, so
-`CategoryTheory.Equivalence.inverseMonoidal` turns a monoidal structure on it around.  Composing
-the two directions moves anything functorial between two re-seats of one base, and
-`CategoryTheory.ExactPairing.map` is what makes an exact pairing such a thing.
+## Main definitions
 
-## Main results
+* `CategoryTheory.MonoidalCategory.reseatMonoidalInverse`: the identity as a monoidal functor to the
+  new structure
+* `CategoryTheory.MonoidalCategory.exactPairingReseat`,
+  `CategoryTheory.MonoidalCategory.exactPairingOfReseat`: exact pairings for the two structures
+* `CategoryTheory.MonoidalCategory.exactPairingReseatOfReseat`: exact pairings for two new
+  structures
 
-* `CategoryTheory.MonoidalCategory.reseatMonoidalInverse`: the identity functor is monoidal from
-  the base structure to a re-seated one.
-* `CategoryTheory.MonoidalCategory.exactPairingReseat`: an exact pairing for the base structure
-  is one for a re-seated structure.
-* `CategoryTheory.MonoidalCategory.exactPairingOfReseat`: and conversely.
-* `CategoryTheory.MonoidalCategory.exactPairingReseatOfReseat`: an exact pairing transported
-  between two re-seats of **one** base structure along **one** unit isomorphism.  This is the
-  statement a library with two re-seated tensor products needs.
+## References
 
-## Implementation notes
-
-*Why the unit isomorphism has to be shared.*  `reseat e ε` and `reseat e' ε'` with `ε ≠ ε'` have
-different unit **objects**, and an exact pairing is a statement about the unit object — the
-coevaluation starts there.  Two re-seats with the same `ε` have the same unit by
-`CategoryTheory.MonoidalCategory.tensorUnit_reseat`, so no transport of the pairing's objects is
-needed and `CategoryTheory.exactPairingCongr` does not enter.  `exactPairingReseatOfReseat` is
-therefore stated at a single `ε` and two tensor comparisons.
-
-*Every application is by `@`.*  A re-seated structure is a `def`, not an instance, so each
-statement below names both monoidal structures positionally; left to instance search the
-elaborator would pick the ambient one on both sides and the statements would say nothing.
+* [Stacks Project, Tag 0FFP](https://stacks.math.columbia.edu/tag/0FFP)
 -/
 
 @[expose] public noncomputable section
@@ -63,22 +42,20 @@ universe v u
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] {T T' : C ⥤ C ⥤ C} {U : C}
 
-/-- **An exact pairing for the base structure is an exact pairing for a re-seated one.** -/
+/-- An exact pairing in `C` is an exact pairing for the structure given by `e` and `ε`. -/
 @[instance_reducible]
 def exactPairingReseat (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) (X Y : C) [ExactPairing X Y] :
     @ExactPairing C _ (reseat e ε) X Y :=
-  @ExactPairing.map C C _ _ _ (reseat e ε) (𝟭 C) (MonoidalCategory.reseatMonoidalInverse e ε) X Y
-      inferInstance
+  @ExactPairing.map C C _ _ _ (reseat e ε) (𝟭 C) (reseatMonoidalInverse e ε) X Y inferInstance
 
-/-- **An exact pairing for a re-seated structure is an exact pairing for the base.** -/
+/-- An exact pairing for the structure given by `e` and `ε` is an exact pairing in `C`. -/
 @[instance_reducible]
 def exactPairingOfReseat (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) (X Y : C)
     (p : @ExactPairing C _ (reseat e ε) X Y) : ExactPairing X Y :=
   @ExactPairing.map C C _ _ (reseat e ε) _ (𝟭 C) (reseatMonoidal e ε) X Y p
 
-/-- **An exact pairing moves between two re-seats of one base structure.**  The two re-seats must
-share the unit isomorphism `ε`, since an exact pairing is a statement about the unit object; they
-may re-seat onto any two tensor bifunctors. -/
+/-- An exact pairing for the structure given by `e` and `ε` is one for the structure given by `e'`
+and `ε`. -/
 @[instance_reducible]
 def exactPairingReseatOfReseat (e : curriedTensor C ≅ T) (e' : curriedTensor C ≅ T')
     (ε : 𝟙_ C ≅ U) (X Y : C) (p : @ExactPairing C _ (reseat e ε) X Y) :

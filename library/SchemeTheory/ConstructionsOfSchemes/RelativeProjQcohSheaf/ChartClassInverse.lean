@@ -2,58 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/ChartClassInverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.ChartClassifyingTransport
 
 /-!
-# The chart-wise class of a quadruple is a bijection, and its inverse
+# Quadruples on a scheme and on an open of the base
 
-Let `S` be a scheme, `𝒜` a quasi-coherent graded `𝒪_S`-algebra (Situation 01NN), `V` an open of
-the base and `T` a test scheme given with a morphism `g_V : T ⟶ V`.
-`...RelativeProjQcohSheaf.Fd.chartClass` of
-`SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.ChartClassifyingTransport` reads a strict
-equivalence class of quadruples for `𝒜` over the composite `g_V ≫ V.ι : T ⟶ S` as a point of
-`F_d(T)` for the restriction `𝒜|_V`, whose projective spectrum is the chart of `V`. This file
-**inverts it**.
-
-## Why the inverse is immediate, and what the blocked route was about
-
-`Fd.chartClass` is the composite of two maps each of which is already a bijection in the tree:
-
-* the base change of [Stacks, Tag 01NT] in the downward direction,
-  `...RelativeProjQcohSheaf.Fd.baseChangeDownQ`, whose inverse is
-  `...RelativeProjQcohSheaf.Fd.baseChangeUp` — the two round trips being
-  `...Fd.baseChangeUp_baseChangeDownQ` and `...Fd.baseChangeDownQ_baseChangeUp`; and
-* the comparison of the two spellings of the restriction,
-  `...RelativeProjQcohSheaf.Fd.pullbackRestrictEquiv`, which is by construction an `Equiv` — the
-  symm of `...Fd.restrictPullbackEquiv`.
-
-So the inverse is the composite of the two inverses, and that is `Fd.chartClassInv` below.
-
-This is *not* the construction that the implementation notes of
-`...ChartClassifyingTransport` record as blocked. That one is different: a map from quadruples
-for `𝒜|_U` to quadruples for `𝒜|_Z` for a nested pair `Z ≤ U` of opens, which would need
-`(𝒜.restrict U.ι).restrict (S.homOfLE h) = 𝒜.restrict Z.ι` and therefore does not exist. Going
-*back along one open* `V`, which is what inverting `Fd.chartClass` asks for, involves no iterated
-restriction at all: the one restriction `𝒜|_V` is undone by the Tag 01NT bijection, landing on
-`𝒜` on `S` itself. The two statements have been conflated; they are not the same.
+Let `𝒜` be a quasi-coherent graded algebra on a scheme `S` and `V` an open of `S`. Classes of
+quadruples for `𝒜` over morphisms `T ⟶ V ⟶ S` correspond to classes of quadruples for the
+restriction `𝒜|_V` over the morphisms `T ⟶ V`.
 
 ## Main definitions
 
-* `...RelativeProjQcohSheaf.Fd.chartClassInv`: **the inverse of the chart-wise class**, as a map
-  of the sets `F_d(T)`: a point of `F_d(T)` for `𝒜|_V` is a point of `F_d(T)` for `𝒜` over the
-  composite of its morphism with `V.ι`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Fd.chartClassInv`: the map from classes for `𝒜|_V`
+  to classes for `𝒜`.
 
 ## Main results
 
-* `...RelativeProjQcohSheaf.Fd.chartClassInv_chartClass` and
-  `...RelativeProjQcohSheaf.Fd.chartClass_chartClassInv`: **the two round trips**, so
-  `Fd.chartClass A V gV` is a bijection onto the classes over `g_V`.
-* `...RelativeProjQcohSheaf.Fd.chartClassInv_pullback`: **the inverse is natural in the test
-  scheme.**
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Fd.chartClassInv_chartClass`,
+  `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Fd.chartClass_chartClassInv`: it is inverse to
+  `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Fd.chartClass`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Fd.chartClassInv_pullback`: it is natural in `T`.
 
 ## References
 
@@ -74,37 +47,29 @@ namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (V : S.Opens) {k : ℤ} {T : Scheme.{u}}
 
-/-! ### The inverse of the chart-wise class -/
+/-! ### The map -/
 
-/-- **The inverse of `...RelativeProjQcohSheaf.Fd.chartClass`**, as a map of the sets `F_d(T)`: a
-point of `F_d(T)` for the restriction `𝒜|_V` is a point of `F_d(T)` for `𝒜` itself, over the
-composite of its own morphism `T ⟶ V` with the inclusion `V.ι : V ⟶ S`.
-
-This is the comparison `...RelativeProjQcohSheaf.Fd.restrictPullbackEquiv` of the two spellings of
-the restriction followed by the base change of [Stacks, Tag 01NT] in the *upward* direction,
-`...RelativeProjQcohSheaf.Fd.baseChangeUp` — each the inverse of the corresponding half of
-`Fd.chartClass`. -/
+/-- An element of `F_d(T)` for the restriction `𝒜|_V` gives an element of `F_d(T)` for `𝒜`, over the
+composite with the inclusion `V ⟶ S`. -/
 def Fd.chartClassInv (η : Fd (situationAlgebra (A.restrict V.ι)) k T) :
     Fd (situationAlgebra A) k T :=
   Fd.baseChangeUp V.ι (situationAlgebra A) k (Fd.restrictPullbackEquiv A V.ι k T η)
 
-/-- The morphism to the base recorded by the inverse is the composite with the inclusion of
-`V`. -/
+/-- The morphism to `S` of this element is the composite of the morphism to `V` with the
+inclusion. -/
 @[simp] theorem Fd.chartClassInv_fst (η : Fd (situationAlgebra (A.restrict V.ι)) k T) :
     (Fd.chartClassInv A V η).1 = η.1 ≫ V.ι := rfl
 
-/-! ### The two round trips -/
+/-! ### The two composites -/
 
-/-- Two equal points of `F_d(T)` have heterogeneously equal classes of quadruples. The classes
-live over the recorded morphisms, so this is the only shape available; where the two morphisms are
-*definitionally* equal, as they are below, `eq_of_heq` turns it into an equality. -/
+/-- Equal elements of `F_d(T)` have equal classes of quadruples. -/
 theorem Fd.heq_snd
     {B : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)} {d : ℤ}
     {T : Scheme.{u}} {ξ η : Fd B d T} (h : ξ = η) : HEq ξ.2 η.2 := by
   subst h; rfl
 
-/-- **The chart-wise class followed by its inverse is the identity.** A class of quadruples for
-`𝒜` over a chosen factorization `g_V ≫ V.ι` is recovered from its chart-wise class. -/
+/-- A class of quadruples for `𝒜` over a composite `T ⟶ V ⟶ S` is recovered from its class for
+`𝒜|_V`. -/
 theorem Fd.chartClassInv_chartClass (gV : T ⟶ V.toScheme)
     (q : Quotient (Quadruple.setoid (gV ≫ V.ι) (situationAlgebra A) k)) :
     Fd.chartClassInv A V (Fd.chartClass A V gV q) = ⟨gV ≫ V.ι, q⟩ := by
@@ -115,9 +80,7 @@ theorem Fd.chartClassInv_chartClass (gV : T ⟶ V.toScheme)
   rw [Equiv.apply_symm_apply]
   exact Fd.baseChangeUp_baseChangeDownQ V.ι (situationAlgebra A) k gV q
 
-/-- **The inverse followed by the chart-wise class is the identity.** A point of `F_d(T)` for
-`𝒜|_V` is recovered from the class of quadruples for `𝒜` it comes from, read over its own
-morphism to `V`. -/
+/-- A class of quadruples for `𝒜|_V` is recovered from its class for `𝒜`. -/
 theorem Fd.chartClass_chartClassInv (η : Fd (situationAlgebra (A.restrict V.ι)) k T) :
     Fd.chartClass A V η.1 (Fd.chartClassInv A V η).2 = η := by
   have h : Fd.baseChangeDownQ V.ι (situationAlgebra A) k η.1
@@ -130,11 +93,9 @@ theorem Fd.chartClass_chartClassInv (η : Fd (situationAlgebra (A.restrict V.ι)
   rw [h]
   exact (Fd.restrictPullbackEquiv A V.ι k T).symm_apply_apply η
 
-/-! ### Naturality in the test scheme -/
+/-! ### Naturality -/
 
-/-- **The inverse of the chart-wise class is natural in the test scheme.** Both halves are:
-`...RelativeProjQcohSheaf.Fd.restrictPullbackEquiv_pullback` and
-`...RelativeProjQcohSheaf.Fd.baseChangeUp_pullback`. -/
+/-- The map from `F_d(T)` for `𝒜|_V` to `F_d(T)` for `𝒜` is natural in `T`. -/
 theorem Fd.chartClassInv_pullback {T' : Scheme.{u}} (g : T' ⟶ T)
     (η : Fd (situationAlgebra (A.restrict V.ι)) k T) :
     Fd.chartClassInv A V (Fd.pullback g η) = Fd.pullback g (Fd.chartClassInv A V η) := by

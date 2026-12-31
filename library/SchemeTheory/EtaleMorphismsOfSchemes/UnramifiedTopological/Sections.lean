@@ -2,35 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Etale/UnramifiedTopological/Sections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Separated
-public import Mathlib.AlgebraicGeometry.OpenImmersion
-public import Mathlib.AlgebraicGeometry.Pullbacks
-public import Mathlib.Topology.Connected.Basic
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import SchemeTheory.MorphismsOfSchemes.Unramified.Diagonal
 
 /-!
-# Sections of separated unramified morphisms
-
-A section of an unramified morphism is an open immersion and a section of a separated morphism is
-a closed immersion, so a section of a morphism which is both unramified and separated is an open
-and closed immersion; in particular its image is open and closed.
-
-If the target is connected, a section of a separated unramified morphism identifies the target
-with a connected component of the source. Sections correspond canonically to the components on
-which the morphism is an isomorphism, and two sections meeting at a point are equal. As a
-consequence, two morphisms from a connected scheme to a separated unramified scheme over a base
-agree as soon as they agree at one point, together with the induced maps of residue fields
-there.
+# Sections of unramified morphisms
 
 ## Main results
 
-* `AlgebraicGeometry.Unramified.section_isOpenImmersion`: a section of an unramified morphism is
-  an open immersion.
+* `AlgebraicGeometry.Unramified.section_isOpenImmersion`: a section of an unramified morphism is an
+  open immersion.
 
 ## References
 
@@ -49,7 +35,7 @@ namespace AlgebraicGeometry.Unramified
 
 /-- A section of an unramified morphism is an open immersion. -/
 @[stacks 024T "part (1)"]
-public lemma section_isOpenImmersion {X Y : Scheme.{u}} (f : X ⟶ Y)
+lemma section_isOpenImmersion {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Unramified f] (s : Y ⟶ X) (hs : s ≫ f = 𝟙 Y) :
     IsOpenImmersion s := by
   have hdiag : @Unramified ≤ (@IsOpenImmersion : MorphismProperty Scheme).diagonal := by
@@ -63,5 +49,3 @@ public lemma section_isOpenImmersion {X Y : Scheme.{u}} (f : X ⟶ Y)
     s f inferInstance (by rw [hs]; exact MorphismProperty.id_mem IsOpenImmersion Y)
 
 end AlgebraicGeometry.Unramified
-
-end

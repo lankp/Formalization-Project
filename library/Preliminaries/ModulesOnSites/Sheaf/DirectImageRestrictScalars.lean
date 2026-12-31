@@ -2,42 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DirectImageRestrictScalars.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Homology.Homotopy
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
 public import Preliminaries.ModulesOnSites.Sheaf.ToposRingImageAdjunction
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Direct image of sheaves of modules versus restriction of scalars
-
-For a morphism of topoi `f` and a morphism `c : O' ⟶ O` of sheaves of rings on the target,
-taking the direct image over `O` and restricting scalars along `c` agrees with restricting
-scalars along `f⁻¹c` and then taking the direct image over `O'`. The comparison is the
-identity on underlying sheaves of sets.
-
-## Main results
-
-* `DCAG.Sheaves.RingedToposModules.pullbackModuleObjRestrictScalarsIso`: inverse image
-  commutes with restriction of scalars.
-* `DCAG.Sheaves.RingedToposModules.moduleSheafFunctor_map_restrictScalars_map`: restriction of
-  scalars acts on a morphism by the same morphism of underlying sheaves of sets.
-
-## Implementation notes
-
-The two module structures are propositionally but not definitionally equal: the pushforward's
-scalar action pushes a different morphism, so `moduleSMulObj_restrictScalars` is a genuine
-rewrite. The underlying-sheaf equality is therefore assembled from instantiations of abstract
-`rfl` lemmas, which the kernel checks cheaply; inlining it at the concrete instance exceeds
-the kernel's budget.
+# Inverse images of modules and restriction of scalars
 -/
 
 @[expose] public section
 open CategoryTheory Limits Functor Opposite
-
-/-! ## Direct image of sheaves of modules versus restriction of scalars -/
 
 namespace DCAG.Sheaves.RingedToposModules
 
@@ -53,7 +75,7 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
   [K.HasSheafCompose (forget RingCat.{ww'})]
 
-/-- Restricting scalars twice is restricting scalars along the composite. -/
+/-- Restriction of scalars along `b` and then along `a` is that along `b ∘ a`. -/
 lemma restrictScalars_comp {R₁ R₂ R₃ : Sheaf J RingCat.{ww}} (a : R₁ ⟶ R₂) (b : R₂ ⟶ R₃) :
     SheafOfModules.restrictScalars.{ww} b ⋙ SheafOfModules.restrictScalars.{ww} a =
       SheafOfModules.restrictScalars.{ww} (a ≫ b) := rfl
@@ -65,9 +87,8 @@ variable [J.HasSheafCompose (forget RingCat.{ww})]
   (J) (Φ : Sheaf K (Type ww') ⥤ Sheaf J (Type ww)) [PreservesFiniteProducts Φ]
   {S S' : Sheaf K RingCat.{ww'}} (α : S' ⟶ S) (G : SheafOfModules.{ww'} S)
 
-/-- The identity of the underlying sheaf of sets, read as a morphism from the inverse image of
-`G` with its scalars restricted along the inverse image of `α` to the inverse image of `G`
-with its scalars restricted along `α`. -/
+/-- The morphism from the restriction of scalars of the inverse image of `G` to the inverse image of
+that of `G`. -/
 noncomputable def pullbackModuleObjRestrictScalarsHom :
     (SheafOfModules.restrictScalars (pullbackRingSheafMap J Φ α)).obj (pullbackModuleObj J Φ S G) ⟶
       pullbackModuleObj J Φ S' ((SheafOfModules.restrictScalars α).obj G) := by
@@ -77,7 +98,8 @@ noncomputable def pullbackModuleObjRestrictScalarsHom :
   · intro X r x
     exact (moduleSMulObj_restrictScalars α G (Φ ⋙ sectionsFunctor J X) r x).symm
 
-/-- The identity of the underlying sheaf of sets, read in the other direction. -/
+/-- The morphism from the inverse image of the restriction of scalars of `G` to that of the inverse
+image of `G`. -/
 noncomputable def pullbackModuleObjRestrictScalarsInv :
     pullbackModuleObj J Φ S' ((SheafOfModules.restrictScalars α).obj G) ⟶
       (SheafOfModules.restrictScalars (pullbackRingSheafMap J Φ α)).obj
@@ -88,22 +110,20 @@ noncomputable def pullbackModuleObjRestrictScalarsInv :
   · intro X r x
     exact moduleSMulObj_restrictScalars α G (Φ ⋙ sectionsFunctor J X) r x
 
-/-- On underlying sheaves of sets, `pullbackModuleObjRestrictScalarsHom` is the identity. -/
+/-- `pullbackModuleObjRestrictScalarsHom` is the identity on the sheaves of sets. -/
 @[simp]
 lemma moduleSheafFunctor_map_pullbackModuleObjRestrictScalarsHom :
     (Sheaf.moduleSheafFunctor (pullbackRingSheaf J Φ S')).map
       (pullbackModuleObjRestrictScalarsHom J Φ α G) = 𝟙 _ := rfl
 
-/-- On underlying sheaves of sets, `pullbackModuleObjRestrictScalarsInv` is the identity. -/
+/-- `pullbackModuleObjRestrictScalarsInv` is the identity on the sheaves of sets. -/
 @[simp]
 lemma moduleSheafFunctor_map_pullbackModuleObjRestrictScalarsInv :
     (Sheaf.moduleSheafFunctor (pullbackRingSheaf J Φ S')).map
       (pullbackModuleObjRestrictScalarsInv J Φ α G) = 𝟙 _ := rfl
 
-/-- **Inverse image commutes with restriction of scalars.** Restricting the scalars of the
-inverse image of `G` along the inverse image of `α : S' ⟶ S` gives the inverse image of `G`
-whose scalars were restricted along `α`, by an isomorphism which is the identity on underlying
-sheaves of sets. -/
+/-- The inverse image of `G` with scalars restricted along the inverse image of `α` is the inverse
+image of `G` with scalars restricted along `α`. -/
 noncomputable def pullbackModuleObjRestrictScalarsIso :
     (SheafOfModules.restrictScalars (pullbackRingSheafMap J Φ α)).obj (pullbackModuleObj J Φ S G) ≅
       pullbackModuleObj J Φ S' ((SheafOfModules.restrictScalars α).obj G) where
@@ -112,15 +132,13 @@ noncomputable def pullbackModuleObjRestrictScalarsIso :
   hom_inv_id := hom_ext_moduleSheafFunctor (Sheaf.hom_ext_sections fun _ _ ↦ rfl)
   inv_hom_id := hom_ext_moduleSheafFunctor (Sheaf.hom_ext_sections fun _ _ ↦ rfl)
 
-/-- The forward morphism of `pullbackModuleObjRestrictScalarsIso` is
-`pullbackModuleObjRestrictScalarsHom`. -/
+/-- `pullbackModuleObjRestrictScalarsIso` is `pullbackModuleObjRestrictScalarsHom`. -/
 @[simp]
 lemma pullbackModuleObjRestrictScalarsIso_hom :
     (pullbackModuleObjRestrictScalarsIso J Φ α G).hom =
       pullbackModuleObjRestrictScalarsHom J Φ α G := rfl
 
-/-- **Inverse image commutes with restriction of scalars**, naturally in the sheaf of
-modules. -/
+/-- The inverse image commutes with restriction of scalars. -/
 noncomputable def pullbackModuleFunctorRestrictScalarsIso :
     pullbackModuleFunctor J Φ S ⋙
         SheafOfModules.restrictScalars (pullbackRingSheafMap J Φ α) ≅
@@ -128,8 +146,7 @@ noncomputable def pullbackModuleFunctorRestrictScalarsIso :
   NatIso.ofComponents (fun G ↦ pullbackModuleObjRestrictScalarsIso J Φ α G)
     (fun _ ↦ hom_ext_moduleSheafFunctor (Sheaf.hom_ext_sections fun _ _ ↦ rfl))
 
-/-- The component at `G` of the forward natural transformation of
-`pullbackModuleFunctorRestrictScalarsIso` is `pullbackModuleObjRestrictScalarsHom`. -/
+/-- `pullbackModuleFunctorRestrictScalarsIso` at `G` is `pullbackModuleObjRestrictScalarsHom`. -/
 @[simp]
 lemma pullbackModuleFunctorRestrictScalarsIso_hom_app :
     (pullbackModuleFunctorRestrictScalarsIso J Φ α).hom.app G =
@@ -151,8 +168,7 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   {O O' : Sheaf K RingCat.{w'}} (c : O' ⟶ O)
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- Restriction of scalars acts on a morphism of sheaves of modules by the very same morphism
-of underlying sheaves of sets. -/
+/-- A morphism of sheaves of modules and its restriction of scalars agree on the sheaves of sets. -/
 lemma moduleSheafFunctor_map_restrictScalars_map {R R' : Sheaf J RingCat.{w}} (u : R ⟶ R')
     {M N : SheafOfModules.{w} R'} (k : M ⟶ N) :
     (Sheaf.moduleSheafFunctor R).map ((SheafOfModules.restrictScalars u).map k) =
@@ -162,5 +178,3 @@ lemma moduleSheafFunctor_map_restrictScalars_map {R R' : Sheaf J RingCat.{w}} (u
 end DirectImageRestrictScalars
 
 end DCAG.Sheaves.RingedToposModules
-
-end

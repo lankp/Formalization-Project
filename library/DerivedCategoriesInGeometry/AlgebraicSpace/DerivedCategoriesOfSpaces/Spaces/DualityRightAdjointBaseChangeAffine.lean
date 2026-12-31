@@ -2,42 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DualityRightAdjointBaseChangeAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTensorComp
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullback
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.GlobalDerivedHomBaseChangeIso
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.QcqsCompactGeneration
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleDerivedPullbackSheafHomMap
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforwardGenerator
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedPullbackTensorCoherence
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityBaseChangeMap
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityPullbackComparisonCanonical
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityPushforwardTraceCriterion
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleDerivedPullbackSheafHomMap
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTensorComp
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.GlobalDerivedHomBaseChangeIso
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforwardGenerator
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedPullbackTensorCoherence
-public import Preliminaries.CohomologyOnSites.CompactObjects.RightAdjointCoproducts
-public import Preliminaries.DerivedCategories.CompactGenerationAdjunction
 public import Preliminaries.Categories.Adjunction.InternalHomTraceBaseChange
-public meta import Preliminaries.HomologicalAlgebra.HEqCongr
+public import Preliminaries.DerivedCategories.CompactGenerationAdjunction
+public import Preliminaries.DerivedCategories.CompactObjects.WeakGeneratorIso
+public import Preliminaries.HomologicalAlgebra.HEqCongr
 
 /-!
-# The base change map of the right adjoint of `Rf_*` over an affine base (Stacks 0E5I)
+# The derived pullback of derived internal Homs along an affine morphism
 
-Consider a cartesian square of quasi-compact and quasi-separated algebraic spaces
+For an affine morphism `g : X' ⟶ X` the functor `Rg_*` reflects isomorphisms of `D_QCoh`. So
+`Lg^* RHom(M, K) ⟶ RHom(Lg^* M, Lg^* K)` is an isomorphism if its direct image is.
 
-```
-X' --g'--> X
-|f'        |f
-Y' --g---> Y
-```
+## Main results
 
-with `X` and `Y'` Tor independent over `Y`, and the base change map
-`α_K : L(g')^* a(K) ⟶ a'(Lg^* K)` of Stacks 0E5D. The proof of Stacks 0E5I shows that `α_K` is an
-isomorphism by testing it against the generator `L(g')^*M`, for `M` a perfect generator of
-`D_QCoh(𝒪_X)`. Here the test is `Rf'_* R𝓗om(L(g')^*M, α_K)`, which is identified with
-`Lg^*` of the trace map `Rf_* R𝓗om(M, a(K)) ⟶ R𝓗om(Rf_*M, K)` of Stacks 0E57 followed by the map
-`Lg^* R𝓗om(Rf_*M, K) ⟶ R𝓗om(Lg^*Rf_*M, Lg^*K)` of Stacks 08JF
-(`CategoryTheory.InternalHomTrace.pushforwardTrace_baseChange`).
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom`: the map is an
+  isomorphism if `M` is perfect and `K` in `D_QCoh`.
+* `isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoherent`: the map is an
+  isomorphism if `M` is pseudo-coherent, `K` in `D^+_QCoh`, `Lg^* K` bounded below and
+  `Rg_* 𝒪_{X'}` of finite Tor dimension.
+* `AlgebraicGeometry.Space.smallEtalePushforwardTrace_baseChange`: the trace map on derived internal
+  Homs is compatible with base change.
+
+## References
+
+* [Stacks Project, Tag 0E5I](https://stacks.math.columbia.edu/tag/0E5I)
+* [Stacks Project, Tag 0E4R](https://stacks.math.columbia.edu/tag/0E4R)
+* [Stacks Project, Tag 0E57](https://stacks.math.columbia.edu/tag/0E57)
+* [Stacks Project, Tag 08JF](https://stacks.math.columbia.edu/tag/08JF)
 -/
 
 @[expose] public noncomputable section
@@ -54,17 +59,13 @@ attribute [-instance] SheafOfModules.hasBinBiprod
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (hZ : B.Contains (⊤_ Scheme.{u}))
 
-
-/-- **`Rf_*` reflects isomorphisms of `D_QCoh` for an affine morphism `f`** (Stacks 0E4R): its
-cone is sent to zero, hence is zero. -/
+/-- The functor `Rf_*` on `D_QCoh` reflects isomorphisms for an affine morphism `f`. -/
 theorem reflectsIsomorphisms_quasicoherentDerivedPushforward_of_isAffineHom
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) (hf : IsAffineHom B S hS f.hom) :
@@ -77,8 +78,8 @@ theorem reflectsIsomorphisms_quasicoherentDerivedPushforward_of_isAffineHom
   exact (Pretriangulated.Triangle.isZero₃_iff_isIso₁ _ mem).1
     ((isZero_quasicoherentDerivedPushforward_obj_iff_of_isAffineHom f hfqc hfqs hf Z).1 h₃)
 
-/-- The map of Stacks 08JF along an affine morphism is invertible once `Rg_*` of it is, as `Rg_*`
-reflects isomorphisms of `D_QCoh` (Stacks 0E4R). -/
+/-- Let `g` be affine. If `Rg_*` of the map `Lg^* RHom(M, K) ⟶ RHom(Lg^* M, Lg^* K)` is an
+isomorphism, then so is the map. -/
 private theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isIso_derivedPushforward_map
     {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) (hg : IsAffineHom B S hS g.hom)
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
@@ -105,11 +106,8 @@ private theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isIso_derivedPushf
   have := isIso_of_reflects_iso φ (quasicoherentDerivedPushforward B S hS g hgqc hgqs)
   exact (inferInstance : IsIso ((QcohDerived B S hS X').ι.map φ))
 
-/-- **The map of Stacks 08JF along an affine morphism is invertible at a perfect object.** For
-`g : X' ⟶ X` affine, `M` perfect and `K ∈ D_QCoh(𝒪_X)`, the map
-`Lg^*R𝓗om(M, K) ⟶ R𝓗om(Lg^*M, Lg^*K)` is an isomorphism: both sides lie in `D_QCoh(𝒪_{X'})`,
-`Rg_*` of the map is invertible (Stacks 0E4Q, as in the proof of Stacks 0E4S) and `Rg_*` reflects
-isomorphisms of `D_QCoh` (Stacks 0E4R). -/
+/-- Let `g : X' ⟶ X` be affine, `M` perfect and `K` in `D_QCoh(𝒪_X)`. Then `Lg^* RHom(M, K) ⟶
+RHom(Lg^* M, Lg^* K)` is an isomorphism. -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom {X X' : AlgebraicSpaces B S hS}
     (g : X' ⟶ X) (hg : IsAffineHom B S hS g.hom)
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
@@ -132,11 +130,9 @@ theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom {X X' : Algebr
         derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ g K hK⟩)
   exact isIso_smallEtaleDerivedPullbackSheafHomMap_of_isIso_derivedPushforward_map g hg M K hH ht h
 
-/-- **The map of Stacks 08JF along an affine morphism of finite Tor dimension is invertible at a
-pseudo-coherent object and a bounded below one.** For `g : X' ⟶ X` affine with `Rg_*𝒪_{X'}` of
-finite Tor dimension, `M` pseudo-coherent, `K ∈ D^+_QCoh(𝒪_X)` and `Lg^*K` bounded below, the map
-`Lg^*R𝓗om(M, K) ⟶ R𝓗om(Lg^*M, Lg^*K)` is an isomorphism (Stacks 0E4Q (3) after `Rg_*`, and
-Stacks 0E4R). -/
+/-- Let `g : X' ⟶ X` be affine with `Rg_* 𝒪_{X'}` of finite Tor dimension, `M` pseudo-coherent, `K`
+in `D^+_QCoh(𝒪_X)` and `Lg^* K` bounded below. Then `Lg^* RHom(M, K) ⟶ RHom(Lg^* M, Lg^* K)` is an
+isomorphism. -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoherent
     {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) (hg : IsAffineHom B S hS g.hom)
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
@@ -175,12 +171,13 @@ section Square
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
   {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-  (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.1)
+  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS Y.1)
+  (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS Y'.1)
   (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
 
-/-- The map of Stacks 08JF on algebraic spaces is the abstract pullback map of internal Homs. -/
+/-- The map `Lg^* RHom(M, K) ⟶ RHom(Lg^* M, Lg^* K)` is the general map for a monoidal functor
+between closed categories. -/
 theorem smallEtaleDerivedPullbackSheafHomMap_eq {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X)
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     smallEtaleDerivedPullbackSheafHomMap g M K =
@@ -193,39 +190,50 @@ theorem smallEtaleDerivedPullbackSheafHomMap_eq {X X' : AlgebraicSpaces B S hS} 
   unfold PullbackInternalHom.pullbackHomMap
   congr 1
 
-/-- **The trace map of Stacks 0E57 under base change.** `Rf'_*` of the map of Stacks 08JF
-followed by `R𝓗om(L(g')^*M, α_K)` and the trace map of `f'`, after the base change map and read in
-`R𝓗om(Lg^*Rf_*M, Lg^*K)`, is `Lg^*` of the trace map of `f` followed by the map of Stacks 08JF. -/
+include sq hXqc hXqs hYqs hTor in
+/-- The base change map `Lg^* Rf_* M ⟶ Rf'_* Lg'^* M` of a Tor independent cartesian square is an
+isomorphism for `M` in `D_QCoh(𝒪_X)`. -/
+theorem isIso_smallEtaleDerivedModuleBaseChangeMap_of_torIndependent
+    (M : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w M.obj) :=
+  isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS f g f' g' sq
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS Y.2 hYqs hXqc f.hom)
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS X.2 hXqs f.hom) hTor M.obj
+    M.property
+
+/-- The trace map `Rf_* RHom(M, a(K)) ⟶ RHom(Rf_* M, K)` is compatible with the base change maps of
+a Tor independent cartesian square. -/
 theorem smallEtalePushforwardTrace_baseChange
     (M : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    [IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w M.obj)] :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    haveI := isIso_smallEtaleDerivedModuleBaseChangeMap_of_torIndependent sq hXqc hXqs hYqs
+      hTor M
     DCAG.CategoryTheory.BaseChange.map (smallEtaleDerivedModuleAdjunction B S hS f)
         (smallEtaleDerivedModuleAdjunction B S hS f')
         (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
         (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w)
         (((smallEtaleDerivedSheafHom B S hS X).obj (op M.obj)).obj
-          ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj) ≫
+          ((quasicoherentDerivedRightAdjoint f hXqc hXqs hYqs).obj K).obj) ≫
       (derivedModulePushforward B S hS f').map
         (PullbackInternalHom.pullbackHomMap (smallEtaleDerivedTensor B S hS X)
             (smallEtaleDerivedTensor B S hS X') (smallEtaleDerivedPullbackTensorIso g')
             (smallEtaleDerivedSheafHom B S hS X) (smallEtaleDerivedSheafHom B S hS X')
             (smallEtaleDerivedTensorSheafHomAdjunction B S hS X)
             (smallEtaleDerivedTensorSheafHomAdjunction B S hS X') M.obj
-            ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj) ≫
+            ((quasicoherentDerivedRightAdjoint f hXqc hXqs hYqs).obj K).obj) ≫
       (derivedModulePushforward B S hS f').map
           (((smallEtaleDerivedSheafHom B S hS X').obj
             (op ((smallEtaleDerivedModulePullback B S hS g').obj M.obj))).map
-            (((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hXqc hXqs hYqs hY'qc hY'qs
+            (((quasicoherentDerivedRightAdjointBaseChangeMap sq hXqc hXqs hYqs hY'qc hY'qs
               hTor).app K).hom : (smallEtaleDerivedModulePullback B S hS g').obj
-                ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj ⟶ _)) ≫
+                ((quasicoherentDerivedRightAdjoint f hXqc hXqs hYqs).obj K).obj ⟶ _)) ≫
       InternalHomTrace.pushforwardTrace (smallEtaleDerivedModuleAdjunction B S hS f')
         (smallEtaleDerivedTensor B S hS X') (smallEtaleDerivedTensor B S hS Y')
         (smallEtaleDerivedPullbackTensorIso f').hom (smallEtaleDerivedSheafHom B S hS X')
         (smallEtaleDerivedSheafHom B S hS Y') (smallEtaleDerivedTensorSheafHomAdjunction B S hS X')
         (smallEtaleDerivedTensorSheafHomAdjunction B S hS Y')
         ((smallEtaleDerivedModulePullback B S hS g').obj M.obj)
-        (((squareAdjF' hZ sq hXqc hXqs hYqs hY'qc hY'qs).counit.app
+        (((squareAdjF' sq hXqc hXqs hYqs hY'qc hY'qs).counit.app
           ((quasicoherentDerivedModulePullback g).obj K)).hom :
             _ ⟶ (smallEtaleDerivedModulePullback B S hS g).obj K.obj) ≫
       (InternalHomTrace.internalHomPrecompIso (smallEtaleDerivedTensor B S hS Y')
@@ -239,15 +247,16 @@ theorem smallEtalePushforwardTrace_baseChange
             (smallEtaleDerivedSheafHom B S hS Y)
             (smallEtaleDerivedTensorSheafHomAdjunction B S hS X)
             (smallEtaleDerivedTensorSheafHomAdjunction B S hS Y) M.obj
-            ((squareAdjF hZ hXqc hXqs hYqs).counit.app K).hom) ≫
+            ((squareAdjF hXqc hXqs hYqs).counit.app K).hom) ≫
         PullbackInternalHom.pullbackHomMap (smallEtaleDerivedTensor B S hS Y)
           (smallEtaleDerivedTensor B S hS Y') (smallEtaleDerivedPullbackTensorIso g)
           (smallEtaleDerivedSheafHom B S hS Y) (smallEtaleDerivedSheafHom B S hS Y')
           (smallEtaleDerivedTensorSheafHomAdjunction B S hS Y)
           (smallEtaleDerivedTensorSheafHomAdjunction B S hS Y')
           ((derivedModulePushforward B S hS f).obj M.obj) K.obj := by
+  have := isIso_smallEtaleDerivedModuleBaseChangeMap_of_torIndependent sq hXqc hXqs hYqs hTor M
   have hL := congrArg InducedCategory.Hom.hom
-    (quasicoherentDerivedRightAdjointBaseChangeMap_trace hZ sq hXqc hXqs hYqs hY'qc hY'qs hTor K)
+    (quasicoherentDerivedRightAdjointBaseChangeMap_trace sq hXqc hXqs hYqs hY'qc hY'qs hTor K)
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom] at hL
   have h := InternalHomTrace.pushforwardTrace_baseChange
     (smallEtaleDerivedModuleAdjunction B S hS f) (smallEtaleDerivedModuleAdjunction B S hS f')
@@ -263,11 +272,11 @@ theorem smallEtalePushforwardTrace_baseChange
     (smallEtaleDerivedTensorSheafHomAdjunction B S hS X)
     (smallEtaleDerivedTensorSheafHomAdjunction B S hS Y')
     (smallEtaleDerivedTensorSheafHomAdjunction B S hS X') M.obj
-    ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj
-    ((squareAdjF hZ hXqc hXqs hYqs).counit.app K).hom
-    ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hXqc hXqs hYqs hY'qc hY'qs
+    ((quasicoherentDerivedRightAdjoint f hXqc hXqs hYqs).obj K).obj
+    ((squareAdjF hXqc hXqs hYqs).counit.app K).hom
+    ((quasicoherentDerivedRightAdjointBaseChangeMap sq hXqc hXqs hYqs hY'qc hY'qs
       hTor).app K).hom
-    ((squareAdjF' hZ sq hXqc hXqs hYqs hY'qc hY'qs).counit.app
+    ((squareAdjF' sq hXqc hXqs hYqs hY'qc hY'qs).counit.app
       ((quasicoherentDerivedModulePullback g).obj K)).hom hL
     (asIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w M.obj)) rfl
     (tensorComparisonCompatible_smallEtaleDerivedPullbackTensorIso f g f' g' sq.w _ _)

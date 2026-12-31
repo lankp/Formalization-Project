@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/Prod.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,15 +13,11 @@ public import Mathlib.RingTheory.Flat.Basic
 /-!
 # Flatness of a product of two modules
 
-A product of two modules is flat if and only if both factors are flat. Each factor is a
-direct summand of the product, so flatness passes to it by retraction; conversely the
-isomorphism `N ⊗ (X × Y) ≃ (N ⊗ X) × (N ⊗ Y)` of `TensorProduct.prodRight` turns injectivity
-of the two maps `N ⊗ X → P ⊗ X` and `N ⊗ Y → P ⊗ Y` into injectivity of
-`N ⊗ (X × Y) → P ⊗ (X × Y)`.
-
 ## Main results
 
 * `Module.Flat.prod`: a product of two flat modules is flat.
+
+Conversely, the factors of a flat product are flat.
 -/
 
 @[expose] public section
@@ -45,7 +42,7 @@ theorem Module.Flat.prod [Module.Flat T X] [Module.Flat T Y] : Module.Flat T (X 
   have key : (TensorProduct.prodRight T T P X Y).toLinearMap ∘ₗ N.subtype.rTensor (X × Y) =
       LinearMap.prodMap (N.subtype.rTensor X) (N.subtype.rTensor Y) ∘ₗ
         (TensorProduct.prodRight T T N X Y).toLinearMap := by
-    refine TensorProduct.ext' fun n p => ?_
+    refine TensorProduct.ext' fun n p ↦ ?_
     obtain ⟨x, y⟩ := p
     rfl
   intro z z' hzz'
@@ -58,5 +55,3 @@ theorem Module.Flat.prod [Module.Flat T X] [Module.Flat T Y] : Module.Flat T (X 
   · rw [← hz.2, ← hz'.2, hzz']
 
 end Prod
-
-end

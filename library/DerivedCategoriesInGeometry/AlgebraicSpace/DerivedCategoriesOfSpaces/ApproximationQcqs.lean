@@ -2,41 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ApproximationQcqs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationSquare
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenSubobjects
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QuasiSeparated
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.SchemeCase
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QcqsInduction
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenEnlargement
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationSquare
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Stacks 08HP: approximation by perfect complexes on a quasi-compact quasi-separated space
+# Approximation by perfect complexes on a quasi-compact quasi-separated space
 
 **Stacks 08HP.**  Let `S` be a scheme and let `X` be a quasi-compact and quasi-separated
 algebraic space over `S`.  Then approximation by perfect complexes holds on `X`.
-
-## The proof
-
-This is the source's proof: the induction principle of Stacks 08GP
-(`AlgebraicGeometry.Space.qcqs_induction_on_self`) applied to the property "approximation by
-perfect complexes holds", whose affine case is the second assertion of Stacks 08HM
-(`AlgebraicGeometry.Space.approximationByPerfectComplexes_of_isAffineSpace`) and whose inductive
-step is Stacks 08HN
-(`AlgebraicGeometry.Space.approximationByPerfectComplexes_of_isElementaryDistinguishedSquare`).
-The quasi-compactness of `U ×_W V` asked for by Stacks 08HN holds because `U` is quasi-compact,
-`V` is affine and `W` is quasi-separated (Stacks 073B, part (3)).
-
-Quasi-separatedness is absolute quasi-separatedness,
-`AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated`, which is the reading of Stacks 08GP; it is
-stated relative to the final object of the category of schemes, which is why that object is
-assumed to lie in the big fppf site.
 
 ## Main results
 
@@ -61,8 +40,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
   smallEtaleRingedSite_wEqualsLocallyBijective_over
@@ -70,19 +47,19 @@ attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSit
 /-- **Stacks 08HP.**  Let `S` be a scheme and let `X` be a quasi-compact and quasi-separated
 algebraic space over `S`.  Then approximation by perfect complexes holds on `X`. -/
 @[stacks 08HP]
-theorem approximationByPerfectComplexes_of_qcqs (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem approximationByPerfectComplexes_of_qcqs
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
-    (hXqc : IsQuasiCompactSpace B S hS X) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X) :
+    (hXqc : IsQuasiCompactSpace B S hS X) (hXqs : IsAbsolutelyQuasiSeparated B S hS X) :
     ApproximationByPerfectComplexes.{u, u} B S hS X hX := by
-  refine qcqs_induction_on_self B S hS hZ ⟨X, hX⟩ hXqc hXqs
-    (fun Y _ => ∀ hY : IsAlgebraicSpace B S hS Y,
+  refine qcqs_induction_on_self B S hS ⟨X, hX⟩ hXqc hXqs
+    (fun Y _ ↦ ∀ hY : IsAlgebraicSpace B S hS Y,
       ApproximationByPerfectComplexes.{u, u} B S hS Y hY) ?_ ?_ hX
   · intro V hVaff hY
     exact approximationByPerfectComplexes_of_isAffineSpace B S hS V.1.left.1 hY hVaff
   · intro W V U f _ hsq _ hWqs hUqc hVaff hPU _ _ hW
     have hUVqc : IsQuasiCompactSpace B S hS (U.preimage f).toFunctor :=
       isQuasiCompactSpace_of_iso B S hS (Subfunctor.isPullback_preimage f U).isoPullback.symm
-        (isQuasiCompactSpace_pullback B S hS hZ U.ι f hsq.isOpenSubspace.1 W.1.left.property
+        (isQuasiCompactSpace_pullback B S hS U.ι f hsq.isOpenSubspace.1 W.1.left.property
           hUqc hVaff.isQuasiCompactSpace hWqs)
     exact approximationByPerfectComplexes_of_isElementaryDistinguishedSquare B S hS hW U f hsq
       hUqc hVaff hUVqc (hPU hsq.isOpenSubspace.1)

@@ -2,57 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/RelativelyPerfect/CochainBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Mathlib
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
 public import Preliminaries.MoreOnAlgebra.HomComplex.Basic
-public import Preliminaries.MoreOnAlgebra.HomComplex.CochainScalarTower
-
-@[expose] public noncomputable section
+public import Preliminaries.MoreOnAlgebra.HomComplex.Linear
+import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.Data.Int.Interval
+import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
 
 /-!
-# Base change of cochains out of a complex into a bounded complex
+# Base change of Hom complexes
 
-Let `f : A →+* B` be a ring map and let `P`, `F` be cochain complexes of `A`-modules. Extending
-scalars along `f` termwise sends a degree-`n` cochain `P → F` to a degree-`n` cochain between the
-scalar extensions, and the resulting `A`-linear map lifts to a `B`-linear comparison out of
-`B ⊗[A] Cochain P F n`. This file collects that comparison together with the two finiteness
-facts that make it an isomorphism when `F` is concentrated in a bounded window: a cochain into
-such an `F` is determined by its finitely many components landing in the window, and there are
-only finitely many triplets of a fixed total degree whose target degree lies in it.
+Let `f : A → B` be a homomorphism of commutative rings and `P` and `F` complexes of `A`-modules.
+Extension of scalars gives a morphism from the base change of the Hom complex of `P` and `F` to the
+Hom complex of the base changes. It is an isomorphism if the terms of `P` are finite free and `F` is
+bounded.
 
 ## Main definitions
 
-* `DCAG.RelativelyPerfect.homCochainRestrict`: cochains into a complex concentrated in
-  `[a, b]` as a finite product of the Hom-modules of the components in that window.
-* `DCAG.RelativelyPerfect.homCochainExtendScalars`: termwise scalar extension of a
-  cochain.
-* `DCAG.RelativelyPerfect.homCochainBaseChange`: the induced `B`-linear base-change map
-  on cochains.
-* `DCAG.RelativelyPerfect.homComplexBaseChange`: those maps assembled into a morphism of
-  Hom complexes.
+* `DCAG.RelativelyPerfect.homCochainRestrict`: the cochains from `P` to a bounded complex as a
+  finite product.
+* `DCAG.RelativelyPerfect.homCochainExtendScalars`: the extension of scalars of a cochain.
+* `DCAG.RelativelyPerfect.homCochainBaseChange` and `DCAG.RelativelyPerfect.homComplexBaseChange`:
+  the base change map on cochains, and on Hom complexes.
 
 ## Main results
 
-* `DCAG.RelativelyPerfect.finite_homCochain_support`: the triplets of total degree `n`
-  with target degree in `[a, b]` form a finite type.
-* `DCAG.RelativelyPerfect.linearMap_isBaseChange_of_finiteFree`: linear maps out of a
-  finite free module base-change to linear maps out of the scalar extension.
-* `DCAG.RelativelyPerfect.homCochainBaseChange_bijective`: out of a finite free complex
-  into a complex concentrated in a bounded window, the base-change map on cochains is
-  bijective.
-
-## Implementation notes
-
-The `A`-module structure on cochains between complexes of `B`-modules comes from the scoped
-`ModuleCat.Algebra` instances together with
-`CochainComplex.HomComplex.Cochain.isScalarTower`, which is why the declarations after
-`finite_homCochain_support` are stated with those in scope. The ring universes and the module
-universe are independent.
+* `DCAG.RelativelyPerfect.linearMap_isBaseChange_of_finiteFree`: the statement for a finite free
+  module.
+* `DCAG.RelativelyPerfect.homCochainBaseChange_bijective`: the statement above.
 -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory
 
@@ -62,8 +48,8 @@ namespace DCAG.RelativelyPerfect
 
 universe u v w
 
-/-- Cochains into a complex concentrated in `[a, b]` are determined by their finitely many
-components landing in that window. -/
+/-- A cochain from `P` to a complex `F` in the degrees `a, …, b` is the family of its components in
+these degrees. -/
 def homCochainRestrict
     {A : Type u} [CommRing A] (P F : CochainComplex (ModuleCat.{v} A) ℤ)
     (n a b : ℤ) [F.IsStrictlyGE a] [F.IsStrictlyLE b] :
@@ -85,20 +71,19 @@ def homCochainRestrict
     · rfl
     · by_cases ha : t.q < a
       · exact (F.isZero_of_isStrictlyGE a t.q ha).eq_of_tgt _ _
-      · exact (F.isZero_of_isStrictlyLE b t.q (by omega)).eq_of_tgt _ _
+      · exact (F.isZero_of_isStrictlyLE b t.q (by lia)).eq_of_tgt _ _
   · intro z
     funext t
     exact dite_eq_left t.property
 
-/-- There are only finitely many triplets of a fixed total degree whose target degree lies in a
-bounded window. -/
+/-- A cochain of degree `n` has finitely many components with target in the degrees `a, …, b`. -/
 lemma finite_homCochain_support (n a b : ℤ) :
     Finite {t : CochainComplex.HomComplex.Triplet n // a ≤ t.q ∧ t.q ≤ b} := by
   apply Finite.of_injective
     (fun t ↦ (⟨t.val.q, t.property⟩ : Set.Icc a b))
   intro ⟨⟨p, q, hpq⟩, h⟩ ⟨⟨p', q', hpq'⟩, h'⟩ he
   have hq : q = q' := congrArg Subtype.val he
-  have hp : p = p' := by omega
+  have hp : p = p' := by lia
   subst p'
   subst q'
   rfl
@@ -107,7 +92,7 @@ open scoped ModuleCat.Algebra
 
 attribute [local instance] CochainComplex.HomComplex.Cochain.isScalarTower
 
-/-- Termwise scalar extension of a cochain. -/
+/-- The extension of scalars of a cochain. -/
 def homCochainExtendScalars
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
     (P F : CochainComplex (ModuleCat.{w} A) ℤ) (n : ℤ) :
@@ -123,8 +108,7 @@ def homCochainExtendScalars
       map_smul' := fun a z ↦ CochainComplex.HomComplex.Cochain.ext _ _ fun p q hpq ↦
         ModuleCat.hom_ext (LinearMap.baseChange_smul a (z.v p q hpq).hom) }
 
-/-- The base-change map from the scalar extension of the cochains to the cochains between the
-scalar extensions. -/
+/-- The linear map from the base change of the cochains to the cochains of the base changes. -/
 def homCochainBaseChange
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
     (P F : CochainComplex (ModuleCat.{w} A) ℤ) (n : ℤ) :
@@ -136,7 +120,22 @@ def homCochainBaseChange
   let := f.toAlgebra
   exact LinearMap.liftBaseChange B (homCochainExtendScalars f P F n)
 
-/-- The base-change maps on cochains assemble into a morphism of complexes. -/
+/-- The base change map on cochains commutes with the differential. -/
+lemma δ_comp_liftBaseChange {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
+    (P F : CochainComplex (ModuleCat.{w} A) ℤ) (i j : ℤ) :
+    let := f.toAlgebra
+    (CochainComplex.HomComplex.δ_hom B _ _ i j).comp
+        (LinearMap.liftBaseChange B (homCochainExtendScalars f P F i)) =
+      (LinearMap.liftBaseChange B (homCochainExtendScalars f P F j)).comp
+        ((CochainComplex.HomComplex.δ_hom A P F i j).baseChange B) := by
+  let := f.toAlgebra
+  refine TensorProduct.AlgebraTensorModule.ext fun a z ↦ ?_
+  simp only [LinearMap.comp_apply, LinearMap.baseChange_tmul, LinearMap.liftBaseChange_tmul,
+    map_smul]
+  exact congrArg (a • ·)
+    (CochainComplex.HomComplex.δ_map i j z (ModuleCat.extendScalars f))
+
+/-- The morphism from the base change of the Hom complex to the Hom complex of the base changes. -/
 def homComplexBaseChange
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
     (P F : CochainComplex (ModuleCat.{w} A) ℤ) :
@@ -149,68 +148,17 @@ def homComplexBaseChange
     let := f.toAlgebra
     exact ModuleCat.ofHom (X := B ⊗[A] CochainComplex.HomComplex.Cochain P F n)
       (homCochainBaseChange f P F n)
-  comm' i j hij := by
+  comm' i j _ := by
     let := f.toAlgebra
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro t
+    refine ModuleCat.hom_ext (LinearMap.ext fun t ↦ ?_)
     change B ⊗[A] CochainComplex.HomComplex.Cochain P F i at t
-    change (CochainComplex.HomComplex.δ_hom B _ _ i j)
-        (homCochainBaseChange f P F i t) =
+    change (CochainComplex.HomComplex.δ_hom B _ _ i j) (homCochainBaseChange f P F i t) =
       homCochainBaseChange f P F j
         ((LinearMap.baseChange B (CochainComplex.HomComplex.δ_hom A P F i j)) t)
-    dsimp only [homCochainBaseChange]
-    induction t using TensorProduct.inductionOn with
-    -- `t` is only definitionally an element of the tensor product, so the sum carries a
-    -- different `Add` path from the one the maps' domain declares and neither `rw` nor `simp`
-    -- can match `map_add` against it. That step is a term.
-    | add t s ht hs =>
-      have hLi : (LinearMap.liftBaseChange B (homCochainExtendScalars f P F i)) (t + s) =
-          (LinearMap.liftBaseChange B (homCochainExtendScalars f P F i)) t +
-            (LinearMap.liftBaseChange B (homCochainExtendScalars f P F i)) s := map_add _ _ _
-      have hbc : (LinearMap.baseChange B
-            (CochainComplex.HomComplex.δ_hom A P F i j)) (t + s) =
-          (LinearMap.baseChange B (CochainComplex.HomComplex.δ_hom A P F i j)) t +
-            (LinearMap.baseChange B
-              (CochainComplex.HomComplex.δ_hom A P F i j)) s := map_add _ _ _
-      have e₁ : (CochainComplex.HomComplex.δ_hom B _ _ i j)
-            ((LinearMap.liftBaseChange B (homCochainExtendScalars f P F i)) (t + s)) =
-          (CochainComplex.HomComplex.δ_hom B _ _ i j)
-              ((LinearMap.liftBaseChange B (homCochainExtendScalars f P F i)) t) +
-            (CochainComplex.HomComplex.δ_hom B _ _ i j)
-              ((LinearMap.liftBaseChange B (homCochainExtendScalars f P F i)) s) :=
-        (congrArg (fun z => (CochainComplex.HomComplex.δ_hom B _ _ i j) z) hLi).trans
-          (map_add _ _ _)
-      have e₂ : (LinearMap.liftBaseChange B (homCochainExtendScalars f P F j))
-            ((LinearMap.baseChange B
-              (CochainComplex.HomComplex.δ_hom A P F i j)) (t + s)) =
-          (LinearMap.liftBaseChange B (homCochainExtendScalars f P F j))
-              ((LinearMap.baseChange B
-                (CochainComplex.HomComplex.δ_hom A P F i j)) t) +
-            (LinearMap.liftBaseChange B (homCochainExtendScalars f P F j))
-              ((LinearMap.baseChange B
-                (CochainComplex.HomComplex.δ_hom A P F i j)) s) :=
-        (congrArg (fun z => (LinearMap.liftBaseChange B
-          (homCochainExtendScalars f P F j)) z) hbc).trans (map_add _ _ _)
-      refine e₁.trans (Eq.trans ?_ e₂.symm)
-      exact (congrArg (fun z => z +
-          (CochainComplex.HomComplex.δ_hom B _ _ i j)
-            ((LinearMap.liftBaseChange B (homCochainExtendScalars f P F i)) s)) ht).trans
-        (congrArg (fun z =>
-          (LinearMap.liftBaseChange B
-            (homCochainExtendScalars f P F j))
-            ((LinearMap.baseChange B
-              (CochainComplex.HomComplex.δ_hom A P F i j)) t) + z) hs)
-    | tmul a z =>
-      simp only [LinearMap.baseChange_tmul]
-      change (CochainComplex.HomComplex.δ_hom B _ _ i j)
-          (a • z.map (ModuleCat.extendScalars f)) =
-        a • ((CochainComplex.HomComplex.δ i j z).map (ModuleCat.extendScalars f))
-      rw [map_smul]
-      exact congrArg (a • ·) (CochainComplex.HomComplex.δ_map i j z _)
+    exact LinearMap.congr_fun (δ_comp_liftBaseChange f P F i j) t
 
-/-- Linear maps out of a finite free module base-change to linear maps out of the scalar
-extension. -/
+/-- For a finite free module `M` the linear maps between the base changes of `M` and `N` are the
+base change of those between `M` and `N`. -/
 lemma linearMap_isBaseChange_of_finiteFree
     {A B : Type*} [CommRing A] [CommRing B] [Algebra A B]
     (M N : Type*) [AddCommGroup M] [AddCommGroup N] [Module A M] [Module A N]
@@ -232,7 +180,8 @@ lemma linearMap_isBaseChange_of_finiteFree
           (TensorProduct.isBaseChange (R := A) (M := M) B) (TensorProduct.mk A B N 1) z x).symm
       _ = _ := by rw [← map_smul]; congr 1; simp [TensorProduct.smul_tmul']
 
-/-- For a finite free source and a bounded target, base change of cochains is bijective. -/
+/-- If the terms of `P` are finite free and `F` is bounded, the base change map on cochains is
+bijective. -/
 lemma homCochainBaseChange_bijective
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
     (P F : CochainComplex (ModuleCat.{w} A) ℤ) (a b n : ℤ)
@@ -260,21 +209,12 @@ lemma homCochainBaseChange_bijective
   have hg : IsBaseChange B g :=
     IsBaseChange.pi _ (fun t ↦ linearMap_isBaseChange_of_finiteFree _ _)
   let e := (eM.baseChange A B).trans (hg.equiv.trans eN.symm)
-  have he : homCochainBaseChange f P F n = e.toLinearMap := by
-    apply LinearMap.ext
-    intro t
-    change B ⊗[A] CochainComplex.HomComplex.Cochain P F n at t
-    change (LinearMap.liftBaseChange B (homCochainExtendScalars f P F n)) t = e t
-    apply eN.injective
-    induction t using TensorProduct.inductionOn with
-    | add t s ht hs => simp only [map_add, ht, hs]
-    | tmul c z =>
-      simp only [LinearMap.liftBaseChange_tmul, map_smul, e, LinearEquiv.trans_apply,
-        LinearEquiv.baseChange_tmul]
-      change c • eN ((homCochainExtendScalars f P F n) z) =
-        eN (eN.symm (hg.equiv (c ⊗ₜ[A] eM z)))
-      refine Eq.trans ?_ (eN.apply_symm_apply (hg.equiv (c ⊗ₜ[A] eM z))).symm
-      rfl
+  have he : LinearMap.liftBaseChange B (homCochainExtendScalars f P F n) = e.toLinearMap := by
+    refine TensorProduct.AlgebraTensorModule.ext fun c z ↦ eN.injective ?_
+    simp only [LinearMap.liftBaseChange_tmul, map_smul, e, LinearEquiv.coe_coe,
+      LinearEquiv.trans_apply, LinearEquiv.baseChange_tmul]
+    exact (eN.apply_symm_apply (hg.equiv (c ⊗ₜ[A] eM z))).symm
+  change Function.Bijective (LinearMap.liftBaseChange B (homCochainExtendScalars f P F n))
   rw [he]
   exact e.bijective
 

@@ -2,50 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/SyntomicScheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
-public import Mathlib.AlgebraicGeometry.Sites.MorphismProperty
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.BaseChange
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.RingHomProperty
 public import SchemeTheory.TopologiesOnSchemes.Syntomic.StandardRefinement
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Syntomic descent on the source
+# Properties that are syntomic local on the source
 
-A property of morphisms of schemes is local on the source for the syntomic precoverage as soon
-as it is Zariski local on the source and on the target, is preserved by precomposition with
-syntomic morphisms, and descends along surjective syntomic morphisms of affine schemes.
+A property of morphisms of schemes that is Zariski local on the source and the target and kept by
+precomposition with syntomic morphisms is syntomic local on the source if it descends along
+surjective syntomic morphisms of affine schemes.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocalAtSource_syntomic_of_affine_descent` is the syntomic affine descent
-  criterion.
-
-## Implementation notes
-
-The syntomic precoverage is Mathlib's jointly surjective precoverage
-`AlgebraicGeometry.Scheme.precoverage` associated to `AlgebraicGeometry.Syntomic`; its covering
-families are exactly the syntomic coverings of Tag 0225.
-
-The reduction to affine schemes is `AlgebraicGeometry.isLocalAtSource_of_affineCriterion`, which
-is stated for an arbitrary precoverage stable under base change and an arbitrary morphism
-property `Q` whose morphisms the given property respects on the left. It replaces an arbitrary
-morphism by its restrictions to the affine charts of an affine cover of the target and of the
-induced cover of the source, and base-changes the covering family along the resulting open
-immersion.
-
-Specialising to the syntomic precoverage, a syntomic covering of an affine scheme is refined by
-a *finite* covering by affine schemes that are standard syntomic over the target, by
-`AlgebraicGeometry.exists_finite_affine_standardSyntomic_refinement` (Tag 0228). The coproduct
-of such a finite family is again affine and syntomic over the target, and is surjective, so the
-affine descent hypothesis applies to it. This is why the criterion asks for descent only along
-*affine* surjective syntomic morphisms.
+* `AlgebraicGeometry.isLocalAtSource_of_affineCriterion`: locality on the source is a statement
+  about coverings of affine schemes.
+* `AlgebraicGeometry.affine_descent_of_refinement`: descent along a covering with a finite affine
+  refinement.
+* `AlgebraicGeometry.isLocalAtSource_syntomic_of_affine_descent`: the statement above.
 
 ## References
 
@@ -66,9 +44,9 @@ section Reduction
 
 variable {Q : MorphismProperty Scheme.{u}}
 
-/-- A property that is Zariski local on the source descends along a *finite* affine cover whose
-coproduct map satisfies `Q`, provided it descends along surjective `Q`-morphisms of affine
-schemes. -/
+/-- Let `P` be Zariski local on the source and descend along surjective morphisms of affine schemes
+in `Q`. If `f` has `P` on the members of a finite affine covering `V` and `∐ V_i ⟶ X` is in `Q`,
+then `f` has `P`. -/
 theorem affine_descent_of_finite_affineCover (P : MorphismProperty Scheme.{u})
     [IsZariskiLocalAtSource P]
     {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y] (f : X ⟶ Y)
@@ -86,8 +64,9 @@ theorem affine_descent_of_finite_affineCover (P : MorphismProperty Scheme.{u})
     simp
   exact hAffine (Sigma.desc V.f) f hsurj hQ hcomp
 
-/-- A property that is Zariski local on the source descends along a covering family that is
-refined, by open immersions, by a finite affine `Q`-cover with `Q`-coproduct map. -/
+/-- Let `P` be Zariski local on the source and descend along surjective morphisms of affine schemes
+in `Q`. If `f` has `P` on the members of a covering `U`, and `U` has a finite affine refinement `V`
+by open immersions with `∐ V_i ⟶ X` in `Q`, then `f` has `P`. -/
 theorem affine_descent_of_refinement (P : MorphismProperty Scheme.{u})
     [IsZariskiLocalAtSource P]
     {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y] (f : X ⟶ Y)
@@ -103,18 +82,25 @@ theorem affine_descent_of_refinement (P : MorphismProperty Scheme.{u})
   rw [← r.w₀ i]
   exact IsZariskiLocalAtSource.comp (hU (r.s₀ i)) (r.h₀ i)
 
-/-- The coproduct map of a family of `Q`-morphisms is a `Q`-morphism, when `Q` comes from a
-property of ring maps. -/
+/-- If `Q` is given by a property of ring maps and all `f i : X i ⟶ Y` are in `Q`, then so is
+`∐ X i ⟶ Y`. -/
 theorem sigmaDesc_of_hasRingHomProperty
     {R : ∀ {A B : Type u} [CommRing A] [CommRing B], (A →+* B) → Prop} [HasRingHomProperty Q R]
     {I : Type v} [Small.{u} I] {X : I → Scheme.{u}} {Y : Scheme.{u}} (f : ∀ i, X i ⟶ Y)
     (h : ∀ i, Q (f i)) : Q (Sigma.desc f) :=
   HasRingHomProperty.instIsZariskiLocalAtSource.sigmaDesc h
 
-/-- **Reduction of source-locality to the affine case.** A property that is Zariski local on the
-source and on the target, and that is preserved by precomposition with the `Q`-morphisms
-appearing in `K`-coverings, is local at the source for `K` as soon as it can be checked on
-`K`-coverings of affine schemes over affine bases. -/
+/-- If `P` is Zariski local on the target and `f ≫ v` has `P` for an open immersion `v`, then `f`
+has `P`. -/
+private theorem of_comp_isOpenImmersion (P : MorphismProperty Scheme.{u})
+    [IsZariskiLocalAtTarget P] {X Y Z : Scheme.{u}} (f : X ⟶ Y) (v : Y ⟶ Z) [IsOpenImmersion v]
+    (h : P (f ≫ v)) : P f :=
+  IsZariskiLocalAtTarget.of_isPullback
+    (IsPullback.of_horiz_isIso_mono ⟨by simp⟩ : IsPullback (𝟙 _) f (f ≫ v) v) h
+
+/-- Let `P` be Zariski local on the source and the target, and kept by precomposition with the
+members of `K`-coverings. Then `P` is local on the source for `K` if this holds for coverings of
+affine schemes over affine schemes. -/
 theorem isLocalAtSource_of_affineCriterion (P : MorphismProperty Scheme.{u})
     {K : Precoverage Scheme.{u}} [K.IsStableUnderBaseChange]
     [P.RespectsLeft Q] [IsZariskiLocalAtSource P] [IsZariskiLocalAtTarget P]
@@ -145,31 +131,25 @@ theorem isLocalAtSource_of_affineCriterion (P : MorphismProperty Scheme.{u})
   refine hAffine f' U' fun i ↦ ?_
   let c := pullback.snd g (E.f i)
   have : IsOpenImmersion c := by dsimp only [c]; infer_instance
-  have hcomp : P (c ≫ E.f i ≫ f) := IsZariskiLocalAtSource.comp (h i) c
-  have heq : c ≫ E.f i ≫ f = (U'.f i ≫ f') ≫ v := by
-    calc c ≫ E.f i ≫ f = pullback.fst g (E.f i) ≫ g ≫ f := by
-          simpa [c, Category.assoc] using
-            (pullback.condition_assoc (f := g) (g := E.f i) f).symm
-      _ = pullback.fst g (E.f i) ≫ f' ≫ v := by
-          simp only [g, f', Category.assoc, pullback.condition]
-      _ = (U'.f i ≫ f') ≫ v := by rw [Category.assoc]; rfl
-  have hv : IsOpenImmersion v := by dsimp only [v]; infer_instance
-  have hpb : IsPullback (𝟙 _) (U'.f i ≫ f') ((U'.f i ≫ f') ≫ v) v :=
-    IsPullback.of_horiz_isIso_mono ⟨by simp⟩
-  exact IsZariskiLocalAtTarget.of_isPullback hpb (heq ▸ hcomp)
+  refine of_comp_isOpenImmersion P _ v ?_
+  have heq : (U'.f i ≫ f') ≫ v = c ≫ E.f i ≫ f := by
+    change (pullback.fst g (E.f i) ≫ w ≫ pullback.snd f v) ≫ v = _
+    rw [Category.assoc, Category.assoc, ← pullback.condition]
+    exact (congrArg _ (Category.assoc _ _ _).symm).trans
+      (pullback.condition_assoc (f := g) (g := E.f i) f)
+  exact heq ▸ IsZariskiLocalAtSource.comp (h i) c
 
-/-- The precoverage attached to a base-change-stable morphism property of schemes is stable
-under base change. -/
+/-- The coverings by morphisms in a class that is stable under base change are stable under base
+change. -/
 theorem precoverage_isStableUnderBaseChange (Q : MorphismProperty Scheme.{u})
     [Q.IsStableUnderBaseChange] : (Scheme.precoverage Q).IsStableUnderBaseChange :=
   inferInstance
 
 end Reduction
 
-/-- **Stacks Project, Tag 036H, syntomic case.** A property of morphisms of schemes which is
-Zariski local on the source and on the target, which is preserved by precomposition with
-syntomic morphisms, and which descends along surjective syntomic morphisms of affine schemes,
-is syntomic local on the source. -/
+/-- A property that is Zariski local on the source and the target, is kept by precomposition with
+syntomic morphisms, and descends along surjective syntomic morphisms of affine schemes is syntomic
+local on the source. -/
 @[stacks 036H "syntomic case"]
 theorem isLocalAtSource_syntomic_of_affine_descent (P : MorphismProperty Scheme.{u})
     [P.RespectsLeft (@Syntomic.{u})] [IsZariskiLocalAtSource P] [IsZariskiLocalAtTarget P]
@@ -194,5 +174,3 @@ theorem isLocalAtSource_syntomic_of_affine_descent (P : MorphismProperty Scheme.
       (sigmaDesc_of_hasRingHomProperty (Q := @Syntomic.{u}) V.f V.map_prop)
 
 end AlgebraicGeometry
-
-end

@@ -2,10 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianTorsion/Cube/Thickening/FaceSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Schemes.DerivedQCoh.QuasiCoherentAbelian
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.QuasiCoherentExtension
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
+public import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelpers
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
 public import SchemeTheory.CohomologyOfSchemes.IdealPowerQuotientSections
 public import SchemeTheory.GroupoidSchemes.AbelianTorsion.Cube.AssemblyStructureSheaf
 
@@ -16,9 +23,7 @@ Let `k` be a field, `f : X ⟶ Spec k` proper with `k ≅ Γ(X, 𝒪_X)`, and `F
 ring `R` with a map `Spec R ⟶ Spec k`. For every ideal `J ⊆ R` and exponent `m`, every global
 section of `𝒪_F / Jᵐ𝒪_F` lifts to a global function on `F`.
 
-This is the face input of the thickening induction of the cube proof (step
-1(a)): on a face `A × Spec R` on which the invertible module is trivial, sections of
-`ℒ / Iⁿ⁺¹ℒ` lift to `ℒ / Iⁿ⁺²ℒ`.
+Consequently the global sections of `ℒ / Jⁿ⁺¹ℒ` lift to `ℒ / Jⁿ⁺²ℒ` for a trivial module `ℒ`.
 
 ## Main results
 
@@ -26,15 +31,6 @@ This is the face input of the thickening induction of the cube proof (step
   `Γ(F, 𝒪) ⟶ Γ(F ×_R Spec (R / J), 𝒪)` is surjective.
 * `DCAG.CubeOpenAtUnit.surjective_quoπ_unit_app_top`: the projection
   `Γ(F, 𝒪) ⟶ Γ(F, 𝒪 / Jᵐ𝒪)` is surjective.
-
-## Implementation notes
-
-`Γ(F, 𝒪 / Jᵐ𝒪)` is the ring of functions on the closed subscheme cut out by `(J𝒪_F)ᵐ`
-(`DCAG.Cohomology.FormalFunctions.idealPowerQuotientSectionsIso_hom_app_top_π`), which is
-`F ×_R Spec (R / Jᵐ)` (`DCAG.Cohomology.FormalFunctions.idealPowerSubschemeIsoPullback`). That
-fibre product is the base change of `f` along the flat `Spec (R / Jᵐ) ⟶ Spec k`, so its functions
-are `Γ(Spec (R / Jᵐ), 𝒪) = R / Jᵐ` (`DCAG.Groupoids.isIso_app_pullback_snd_of_isIso_appTop`,
-flat base change in degree zero), and `R ⟶ R / Jᵐ` is onto.
 -/
 
 @[expose] public noncomputable section
@@ -91,7 +87,7 @@ theorem surjective_appTop_pullback_fst_quotient {k : Type u} [Field k] {X F : Sc
   rw [← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop, ← CommRingCat.comp_apply,
     ← Scheme.Hom.comp_appTop, pullback.condition]
 
-/-- **Sections of `𝒪_F / Jᵐ𝒪_F` lift to `F`.** For `F = X ×_k Spec R` with `X` proper over the
+/-- Sections of `𝒪_F / Jᵐ𝒪_F` lift to `F`. For `F = X ×_k Spec R` with `X` proper over the
 field `k` and `k ≅ Γ(X, 𝒪_X)`, every global section of `𝒪_F / Jᵐ𝒪_F` is the image of a global
 function on `F`, for every ideal `J ⊆ R` and exponent `m`. -/
 theorem surjective_quoπ_unit_app_top {k : Type u} [Field k] {X F : Scheme.{u}}
@@ -110,7 +106,7 @@ theorem surjective_quoπ_unit_app_top {k : Type u} [Field k] {X F : Scheme.{u}}
     simp only [DCAG.Cohomology.FormalFunctions.idealPowerSubschemeIsoPullback, Iso.trans_hom,
       eqToIso.hom, Category.assoc]
     rw [DCAG.PuncturedSpectrumPicard.baseIdealSubschemeIsoPullback_hom_fst]
-    exact DCAG.PuncturedSpectrumPicard.subscheme_eqToHom_comp_subschemeι _ _
+    exact AlgebraicGeometry.eqToHom_subscheme_comp_subschemeι _ _
       (DCAG.Cohomology.FormalFunctions.baseIdealSheaf_pow R J g m).symm
   have hι : Function.Surjective (baseIdealSheaf R J g ^ m).subschemeι.appTop := by
     rw [← he, Scheme.Hom.comp_appTop, ConcreteCategory.coe_comp]
@@ -121,10 +117,8 @@ theorem surjective_quoπ_unit_app_top {k : Type u} [Field k] {X F : Scheme.{u}}
   let e := DCAG.Cohomology.FormalFunctions.idealPowerQuotientSubschemeIso
     (baseIdealSheaf R J g) m
   have hinj : Function.Injective (e.hom.app ⊤) :=
-    Function.LeftInverse.injective (g := e.inv.app ⊤) fun c => by
-      change (e.hom ≫ e.inv).app ⊤ c = c
-      rw [e.hom_inv_id]
-      rfl
+    Function.LeftInverse.injective (g := e.inv.app ⊤) fun c ↦
+      congrArg (fun φ ↦ φ.app ⊤ c) e.hom_inv_id
   intro q
   obtain ⟨x, hx⟩ := hι (e.hom.app ⊤ q)
   exact ⟨x, hinj <|
@@ -142,24 +136,15 @@ theorem surjective_π_app_top_of_iso {Y : Scheme.{u}} (I : Y.IdealSheafData) (m 
   let ψ := DCAG.Algebraization.idealPowerQuotientMap I I m m le_rfl e.inv
   intro y
   obtain ⟨x', hx'⟩ := h (φ.app ⊤ y)
-  refine ⟨e.inv.app ⊤ x', ?_⟩
-  calc (cokernel.π (C := Y.Modules)
-        (DCAG.Algebraization.idealPowerMultiple I m M).ι).app ⊤ (e.inv.app ⊤ x')
-      = (e.inv ≫ cokernel.π (C := Y.Modules)
-          (DCAG.Algebraization.idealPowerMultiple I m M).ι).app ⊤ x' := rfl
-    _ = (cokernel.π (C := Y.Modules)
-          (DCAG.Algebraization.idealPowerMultiple I m M').ι ≫ ψ).app ⊤ x' := by
-        rw [DCAG.Algebraization.idealPowerQuotientMap_π]
-    _ = ψ.app ⊤ (φ.app ⊤ y) := by
-        rw [← hx']
-        rfl
-    _ = (φ ≫ ψ).app ⊤ y := rfl
-    _ = y := by
-        rw [← DCAG.Algebraization.idealPowerQuotientMap_comp, e.hom_inv_id,
-          DCAG.Algebraization.idealPowerQuotientMap_id]
-        rfl
+  have h₁ := congrArg (fun φ ↦ φ.app ⊤ x')
+    (DCAG.Algebraization.idealPowerQuotientMap_π I I m m le_rfl e.inv)
+  have h₂ : φ ≫ ψ = 𝟙 _ := by
+    rw [← DCAG.Algebraization.idealPowerQuotientMap_comp, e.hom_inv_id,
+      DCAG.Algebraization.idealPowerQuotientMap_id]
+  exact ⟨e.inv.app ⊤ x', h₁.symm.trans
+    ((congrArg (ψ.app ⊤) hx').trans (congrArg (fun χ ↦ χ.app ⊤ y) h₂))⟩
 
-/-- **Sections of a trivial module lift through the thickenings of a face.** For `F` as in
+/-- Sections of a trivial module lift through the thickenings of a face. For `F` as in
 `surjective_quoπ_unit_app_top` and a module `G'` on `F` isomorphic to `𝒪_F`, the map
 `Γ(F, G' / Jⁿ⁺²G') ⟶ Γ(F, G' / Jⁿ⁺¹G')` is surjective. -/
 theorem surjective_quoDrop_app_top_of_iso_unit {k : Type u} [Field k] {X F : Scheme.{u}}

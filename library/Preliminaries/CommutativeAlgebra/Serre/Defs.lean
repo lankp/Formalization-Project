@@ -2,129 +2,79 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Serre/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Support
-import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Basic
+import Std.Tactic.BVDecide.Normalize.Prop
+public import Mathlib.Topology.Sheaves.Init
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.RingTheory.KrullDimension.Module
-public import Mathlib.RingTheory.Ideal.Height
-import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
-import Mathlib.RingTheory.Etale.Weakly
-import Mathlib.RingTheory.TotallySplit
-import Mathlib.RingTheory.SimpleRing.Principal
-import Mathlib.RingTheory.PicardGroup
-import Mathlib.Tactic.ENatToNat
-import Std.Tactic.BVDecide.Normalize.Prop
-import Preliminaries.CommutativeAlgebra.Matrix.CommSemiring
-
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Regular.RegularSequence
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.ENatToNat
+import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.LinearAlgebra.Matrix.Nonsingular
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.RingTheory.KrullDimension.Module
+public import Mathlib.RingTheory.TotallySplit
 public import Preliminaries.CommutativeAlgebra.Depth.Nakayama
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Basic
+public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Support
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The Serre conditions
+# Serre's conditions
 
-A Noetherian ring `R` satisfies `(Rₖ)` when every prime of height at most `k` has regular
-localization, and `(Sₖ)` when at every prime `𝔭` the depth of `R_𝔭` — or, for a finite module
-`M`, the depth of `M_𝔭` — is at least `min(k, dim)`. Both conditions are defined here, following
-Definition 031P, on top of the depth of a module along an ideal.
-
-Two lemmas about small `k` follow. At `k = 1` the condition on a finite module `M` over a
-Noetherian ring says exactly that `M` has no *embedded* associated prime, that is, that every
-associated prime of `M` is minimal among the associated primes of `M`: an embedded associated
-prime `𝔭 ⊋ 𝔮 ∈ Ass(M)` puts `𝔭R_𝔭` in `Ass(M_𝔭)` and `𝔮` in `Supp(M_𝔭)`, so `depth(M_𝔭) = 0`
-while `dim Supp(M_𝔭) ≥ 1`; conversely at a prime where `(S₁)` fails `𝔭` is associated to `M`, and
-so is a minimal prime of `Supp(M)` strictly inside it, exhibiting `𝔭` as embedded (Lemma 031Q).
-
-At `k = 2` the condition is what Serre's criterion gives a Noetherian normal domain `R` with
-fraction field `K`, and Lemma 031T is what it says about the *divisorial* quotients of `R` — the
-quotients by the ideals `R ∩ xR` cut out by an element `x` of `K`. Their associated primes are
-minimal among themselves and of height one, and `R` is the intersection, inside `K`, of its
-localizations at the height-one primes.
+A Noetherian ring satisfies `(Rₖ)` if its localizations at the primes of height at most `k` are
+regular. A finite module `M` satisfies `(Sₖ)` if `depth M_𝔭 ≥ min(k, dim Supp M_𝔭)` for all primes
+`𝔭`.
 
 ## Main definitions
 
-* `HasPropertyRk`: property `(Rₖ)`, regularity in codimension at most `k`.
-* `fibreRing`: the fibre ring `S ⊗_R κ(𝔭)` of an `R`-algebra `S` at a prime `𝔭` of `R`.
+* `HasPropertyRk`: the property `(Rₖ)`.
 
 ## Main results
 
-* `Module.forall_minimal_mem_associatedPrimes_iff_min_one_supportDim_le_depth`: a finite module
-  over a Noetherian ring has no embedded associated prime if and only if it satisfies `(S₁)`.
-* `associatedPrimes_minimal_and_height_eq_one_and_iInf_localization_eq_bot`: for a Noetherian
-  normal domain `R` with fraction field `K`, (1) every associated prime of `R/aR` with `a ≠ 0` is
-  minimal among them and of height `1`, (2) `R` is the intersection of the subalgebras `R_𝔭 ⊆ K`
-  over the height-one primes `𝔭`, and (3) the same as (1) for `R/(R ∩ xR)` with `0 ≠ x ∈ K`.
-
-## Implementation notes
-
-Property `(Rₖ)` uses no finiteness of the ring, so `HasPropertyRk` is stated over an arbitrary
-commutative ring. The two `(Sₖ)` predicates keep the Noetherian hypothesis of Definition 031P.
-Their conventions are Noetherian-local ones: `moduleDepth` is `0` on the zero module where the
-source writes `∞`, and `unbotD 0` reads the source's `dim(∅) = -∞` as `0`, so the spelling agrees
-with Definition 031P for a finite module over a Noetherian local ring. `fibreRing` is
-`Ideal.Fiber` with the two tensor factors interchanged.
-
-In `Module.forall_minimal_mem_associatedPrimes_iff_min_one_supportDim_le_depth`, property `(S₁)`
-is spelled out as the inequality `min{1, dim Supp(M_𝔭)} ≤ depth_{𝔭R_𝔭}(M_𝔭)` rather than as
-`PropertySkModule R M 1`: the predicates above are phrased with `moduleDepth` and
-`moduleSupportDim`, which are stated for a local ring and truncate the dimension of the empty
-support to `0`, while the lemma is phrased with `Module.depth` and `Module.supportDim`, whose
-conventions `depth(0) = ⊤` and `dim(∅) = ⊥` are the source's `∞` and `-∞`. The inequality is
-therefore read in `WithBot ℕ∞`, and the primes off the support impose no condition, so the
-statement may quantify over all of `PrimeSpectrum R`, as Definition 0AAH does. Having no
-embedded associated prime is spelled with `Minimal`, and the localizations are the canonical
-models `Localization.AtPrime 𝔭` and `LocalizedModule 𝔭.primeCompl M`.
-
-In `associatedPrimes_minimal_and_height_eq_one_and_iInf_localization_eq_bot` a normal domain is
-`IsDomain` plus `IsIntegrallyClosed`, and heights are `Ideal.height`, taken in `R` and not in a
-localization. Item (2) is the equality `⨅ 𝔭, R_𝔭 = ⊥` in the lattice of `R`-subalgebras of `K`,
-each `R_𝔭` being `Localization.subalgebra.ofField` and `⊥` the image of `algebraMap R K`, as in
-`IsDedekindDomain.HeightOneSpectrum.iInf_localization_eq_bot` and
-`PrimeSpectrum.iInf_localization_eq_bot`. When `R` is a field the intersection is empty, and
-`⊤ = ⊥` holds because `algebraMap R K` is then surjective. The ideal `R ∩ xR` is the pullback
-`(Submodule.span R {x}).comap (Algebra.linearMap R K)` of the `R`-submodule `xR` of `K`; for
-`x = algebraMap R K a` it equals `Ideal.span {a}`, so item (1) is the case `x ∈ R` of item (3),
-though not definitionally.
+* `Module.forall_minimal_mem_associatedPrimes_iff_min_one_supportDim_le_depth`: a finite module over
+  a Noetherian ring has no embedded associated prime if and only if it satisfies `(S₁)`.
+* `associatedPrimes_minimal_and_height_eq_one_and_iInf_localization_eq_bot`: a Noetherian normal
+  domain is the intersection of its localizations at the primes of height `1`.
 
 ## References
 
@@ -136,35 +86,20 @@ though not definitionally.
 @[expose] public section
 
 /-- Property `(Rₖ)`: every prime `𝔭` of `A` of height at most `k` has regular localization `A_𝔭`.
-As `height 𝔭 = dim A_𝔭`, this is regularity of `A` in codimension at most `k`. -/
-@[stacks 031P "Rk", ega "IV 5.8.2" "affine case", ega "IV 7.5.3" "partial"]
+As `height 𝔭 = dim A_𝔭`, this is regularity of `A` in codimension at most `k`. See also
+[EGA, IV 5.8.2], [EGA, IV 7.5.3]. -/
+@[stacks 031P "Rk"]
 def HasPropertyRk (A : Type*) [CommRing A] (k : ℕ) : Prop :=
   ∀ (p : Ideal A) [p.IsPrime], p.height ≤ (k : ℕ∞) → IsRegularLocalRing (Localization.AtPrime p)
-
-/-- The fibre ring `S ⊗_R κ(𝔭)` of an `R`-algebra `S` at a prime `𝔭` of `R`, where
-`κ(𝔭) = Ideal.ResidueField 𝔭` is the residue field of `R` at `𝔭`. -/
-@[ega "0 19.7.1" "more general",
-  ega "III 6.9.10" "special case",
-  ega "IV 1.8.6" "special case",
-  ega "IV 12.1.1.4" "special case",
-  ega "IV 15.4.1" "partial",
-  ega "IV 2.2.1" "special case",
-  ega "IV 5.5.2",
-  ega "IV 7.3.13" "more general",
-  ega "IV 7.8.1" "more general",
-  ega "IV 9.4.1" "special case", sga "1 III 1.7"]
-abbrev fibreRing (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
-    (p : Ideal R) [p.IsPrime] : Type _ :=
-  TensorProduct R S p.ResidueField
 
 /-! ### `(S₁)` and embedded associated primes -/
 
 namespace Module
 
 /-- Over a Noetherian local ring, a finite module has depth `0` along the maximal ideal exactly
-when the maximal ideal is one of its associated primes. -/
-@[ega "0 16.4.6", ega "IV 21.1.10" "more general"]
-public lemma depth_eq_zero_iff_maximalIdeal_mem_associatedPrimes {S : Type*} [CommRing S]
+when the maximal ideal is one of its associated primes. See also [EGA, IV 21.1.10]. -/
+@[ega "0 16.4.6"]
+lemma depth_eq_zero_iff_maximalIdeal_mem_associatedPrimes {S : Type*} [CommRing S]
     [IsLocalRing S] [IsNoetherianRing S] {N : Type*} [AddCommGroup N] [Module S N]
     [Module.Finite S N] :
     Module.depth S (IsLocalRing.maximalIdeal S) N = 0 ↔
@@ -174,12 +109,11 @@ public lemma depth_eq_zero_iff_maximalIdeal_mem_associatedPrimes {S : Type*} [Co
     Ideal.exists_mem_isSMulRegular_iff_forall_associatedPrimes_not_le _ N
       (associatedPrimes.finite S N)]
   push Not
-  refine ⟨fun ⟨q, hq, hle⟩ => ?_, fun h => ⟨_, h, le_rfl⟩⟩
+  refine ⟨fun ⟨q, hq, hle⟩ ↦ ?_, fun h ↦ ⟨_, h, le_rfl⟩⟩
   have : q.IsPrime := hq.isPrime
   exact le_antisymm hle (IsLocalRing.le_maximalIdeal_of_isPrime q) ▸ hq
 
-/-- An associated prime of a module lies in its support. -/
-@[sga "2 III 1.2" "(ii) ⇒ (i)"]
+/-- An associated prime of a module lies in its support. See also [SGA, 2 III 1.2]. -/
 private lemma mem_support_of_asIdeal_mem_associatedPrimes {S : Type*} [CommRing S]
     {N : Type*} [AddCommGroup N] [Module S N] {q : PrimeSpectrum S}
     (hq : q.asIdeal ∈ associatedPrimes S N) : q ∈ Module.support S N := by
@@ -198,8 +132,8 @@ private lemma exists_minimal_mem_support_le {S : Type*} [CommRing S]
   intro w hw hwz
   exact hz.2 ⟨w.2, Module.mem_support_iff_of_finite.mp hw⟩ hwz
 
-/-- Over a Noetherian local ring the support of a finite module has dimension at least `1`
-exactly when one of its associated primes is strictly contained in the maximal ideal. -/
+/-- Over a Noetherian local ring the support of a finite module has dimension at least `1` if and
+only if one of its associated primes is strictly contained in the maximal ideal. -/
 private lemma zero_lt_supportDim_iff_exists_mem_associatedPrimes_lt {S : Type*} [CommRing S]
     [IsLocalRing S] [IsNoetherianRing S] {N : Type*} [AddCommGroup N] [Module S N]
     [Module.Finite S N] :
@@ -227,9 +161,9 @@ variable {R : Type*} [CommRing R] [IsNoetherianRing R]
 
 omit [Module.Finite R M] in
 open Module.associatedPrimes in
-/-- A prime of `R_𝔭` is associated to `M_𝔭` exactly when its contraction to `R` is associated
-to `M`. -/
-public lemma mem_associatedPrimes_localized_iff (p : PrimeSpectrum R)
+/-- A prime of `R_𝔭` is associated to `M_𝔭` if and only if its contraction to `R` is associated to
+`M`. -/
+lemma mem_associatedPrimes_localized_iff (p : PrimeSpectrum R)
     (z : Ideal (Localization.AtPrime p.asIdeal)) :
     z ∈ associatedPrimes (Localization.AtPrime p.asIdeal)
         (LocalizedModule p.asIdeal.primeCompl M) ↔
@@ -238,9 +172,9 @@ public lemma mem_associatedPrimes_localized_iff (p : PrimeSpectrum R)
     p.asIdeal.primeCompl (Localization.AtPrime p.asIdeal)
     (LocalizedModule.mkLinearMap p.asIdeal.primeCompl M)) z).symm
 
-/-- At a prime `𝔭` the localization `M_𝔭` has depth `0` exactly when `𝔭` is an associated prime
-of `M`. -/
-public lemma depth_localized_eq_zero_iff (p : PrimeSpectrum R) :
+/-- At a prime `𝔭` the localization `M_𝔭` has depth `0` if and only if `𝔭` is an associated prime of
+`M`. -/
+lemma depth_localized_eq_zero_iff (p : PrimeSpectrum R) :
     Module.depth (Localization.AtPrime p.asIdeal)
         (IsLocalRing.maximalIdeal (Localization.AtPrime p.asIdeal))
         (LocalizedModule p.asIdeal.primeCompl M) = 0 ↔ p.asIdeal ∈ associatedPrimes R M := by
@@ -250,8 +184,8 @@ public lemma depth_localized_eq_zero_iff (p : PrimeSpectrum R) :
       Localization.AtPrime.under_maximalIdeal]
 
 omit [Module.Finite R M] in
-/-- `M_𝔭` has an associated prime strictly inside `𝔭R_𝔭` exactly when `M` has an associated
-prime strictly inside `𝔭`. -/
+/-- `M_𝔭` has an associated prime strictly inside `𝔭R_𝔭` if and only if `M` has an associated prime
+strictly inside `𝔭`. -/
 private lemma exists_mem_associatedPrimes_lt_maximalIdeal_localized_iff (p : PrimeSpectrum R) :
     (∃ z ∈ associatedPrimes (Localization.AtPrime p.asIdeal)
         (LocalizedModule p.asIdeal.primeCompl M),
@@ -263,7 +197,7 @@ private lemma exists_mem_associatedPrimes_lt_maximalIdeal_localized_iff (p : Pri
   constructor
   · rintro ⟨z, hz, hzm⟩
     refine ⟨_, (mem_associatedPrimes_localized_iff p z).mp hz,
-      lt_of_le_of_ne ((Ideal.comap_mono hzm.le).trans hmax.le) fun heq => hzm.ne ?_⟩
+      lt_of_le_of_ne ((Ideal.comap_mono hzm.le).trans hmax.le) fun heq ↦ hzm.ne ?_⟩
     calc z = Ideal.map (algebraMap R (Localization.AtPrime p.asIdeal))
             (Ideal.comap (algebraMap R (Localization.AtPrime p.asIdeal)) z) :=
           (IsLocalization.map_under p.asIdeal.primeCompl _ z).symm
@@ -281,10 +215,10 @@ private lemma exists_mem_associatedPrimes_lt_maximalIdeal_localized_iff (p : Pri
     have hprime : (Ideal.map (algebraMap R (Localization.AtPrime p.asIdeal)) q).IsPrime :=
       IsLocalization.isPrime_of_isPrime_disjoint _ _ q hqprime hdisj
     exact ⟨_, (mem_associatedPrimes_localized_iff p _).mpr (by rw [hunder]; exact hq),
-      lt_of_le_of_ne (IsLocalRing.le_maximalIdeal_of_isPrime _) fun heq => hqp.ne
+      lt_of_le_of_ne (IsLocalRing.le_maximalIdeal_of_isPrime _) fun heq ↦ hqp.ne
         (by rw [← hunder, heq, hmax])⟩
 
-/-- At a prime `𝔭` the support of `M_𝔭` has dimension at least `1` exactly when some associated
+/-- At a prime `𝔭` the support of `M_𝔭` has dimension at least `1` if and only if some associated
 prime of `M` is strictly contained in `𝔭`. -/
 private lemma zero_lt_supportDim_localized_iff (p : PrimeSpectrum R) :
     0 < Module.supportDim (Localization.AtPrime p.asIdeal)
@@ -293,9 +227,9 @@ private lemma zero_lt_supportDim_localized_iff (p : PrimeSpectrum R) :
   zero_lt_supportDim_iff_exists_mem_associatedPrimes_lt.trans
     (exists_mem_associatedPrimes_lt_maximalIdeal_localized_iff p)
 
-/-- Property `(S₁)` holds at `𝔭`, that is `min{1, dim Supp(M_𝔭)} ≤ depth(M_𝔭)`, exactly when
-`𝔭` is not an embedded associated prime of `M`, i.e. when `𝔭 ∈ Ass(M)` forces `𝔭` to be minimal
-in `Ass(M)`. -/
+/-- Property `(S₁)` holds at `𝔭`, that is `min{1, dim Supp(M_𝔭)} ≤ depth(M_𝔭)`, if and only if `𝔭`
+is not an embedded associated prime of `M`, i.e. when `𝔭 ∈ Ass(M)` forces `𝔭` to be minimal in
+`Ass(M)`. -/
 private lemma min_one_supportDim_le_depth_iff (p : PrimeSpectrum R) :
     min 1 (Module.supportDim (Localization.AtPrime p.asIdeal)
         (LocalizedModule p.asIdeal.primeCompl M)) ≤
@@ -311,30 +245,20 @@ private lemma min_one_supportDim_le_depth_iff (p : PrimeSpectrum R) :
           Minimal (· ∈ associatedPrimes R M) p.asIdeal) ↔
         ¬ ∃ q ∈ associatedPrimes R M, q < p.asIdeal := by
       simp only [hp, true_implies, minimal_iff_forall_lt, true_and, not_exists, not_and]
-      exact ⟨fun h q hq hlt => h hlt hq, fun h q hlt hq => h q hq hlt⟩
+      exact ⟨fun h q hq hlt ↦ h hlt hq, fun h q hlt hq ↦ h q hq hlt⟩
     rw [hmin, ← zero_lt_supportDim_localized_iff, hd]
     simp [min_le_iff, not_lt]
   · have hp : p.asIdeal ∉ associatedPrimes R M :=
-      fun h => hd ((depth_localized_eq_zero_iff p).mpr h)
+      fun h ↦ hd ((depth_localized_eq_zero_iff p).mpr h)
     simp only [hp, false_implies, iff_true]
     exact le_trans (min_le_left _ _) (by exact_mod_cast Order.one_le_iff_ne_zero.mpr hd)
 
 end
 
-/-- Let `R` be a Noetherian ring and let `M` be a finite `R`-module. Then
-`M` has no embedded associated prime — that is, every associated prime of `M` is minimal among
-the associated primes of `M` — if and only if `M` has property `(S₁)`: for every prime `𝔭` of
-`R` the depth of the `R_𝔭`-module `M_𝔭` along `𝔭R_𝔭` is at least `min{1, dim Supp(M_𝔭)}`, the
-inequality being read in `WithBot ℕ∞`. Concretely the right-hand side says that
-`depth(M_𝔭) ≥ 1` at every prime `𝔭` with `dim Supp(M_𝔭) ≥ 1`. -/
-@[stacks 031Q "Property `(S₁)` is spelled out as the inequality \
-  `min{1, dim Supp(M_𝔭)} ≤ depth_{𝔭R_𝔭}(M_𝔭)` of Definition 031P at `k = 1` rather than as \
-  `PropertySkModule R M 1`, whose depth and dimension truncate the conventions this statement \
-  needs; having no embedded associated prime is spelled out \
-  with `Minimal`, as in tag 02M6; and the localizations are the canonical models \
-  `Localization.AtPrime` and `LocalizedModule`, indexed by `PrimeSpectrum R` as in Definition \
-  0AAH. See the module docstring."]
-public theorem forall_minimal_mem_associatedPrimes_iff_min_one_supportDim_le_depth
+/-- A finite module `M` over a Noetherian ring has no embedded associated prime if and only if it
+satisfies `(S₁)`: `depth M_𝔭 ≥ min{1, dim Supp M_𝔭}` for all primes `𝔭`. -/
+@[stacks 031Q]
+theorem forall_minimal_mem_associatedPrimes_iff_min_one_supportDim_le_depth
     {R : Type*} [CommRing R] [IsNoetherianRing R]
     {M : Type*} [AddCommGroup M] [Module R M] [Module.Finite R M] :
     (∀ p ∈ associatedPrimes R M, Minimal (· ∈ associatedPrimes R M) p) ↔
@@ -344,16 +268,15 @@ public theorem forall_minimal_mem_associatedPrimes_iff_min_one_supportDim_le_dep
           (depth (Localization.AtPrime p.asIdeal)
             (IsLocalRing.maximalIdeal (Localization.AtPrime p.asIdeal))
             (LocalizedModule p.asIdeal.primeCompl M) : WithBot ℕ∞) :=
-  ⟨fun h1 p => (min_one_supportDim_le_depth_iff p).mpr (h1 p.asIdeal),
-    fun h2 p hp => (min_one_supportDim_le_depth_iff ⟨p, hp.isPrime⟩).mp (h2 _) hp⟩
+  ⟨fun h1 p ↦ (min_one_supportDim_le_depth_iff p).mpr (h1 p.asIdeal),
+    fun h2 p hp ↦ (min_one_supportDim_le_depth_iff ⟨p, hp.isPrime⟩).mp (h2 _) hp⟩
 
 end Module
 
 /-! ### Divisorial quotients of a Noetherian normal domain -/
 
-/-- **The stabiliser of a nonzero ideal is the ring itself.** In a Noetherian integrally closed
-domain `R` with fraction field `K`, an element `x` of `K` with `x𝔭 ⊆ 𝔭` for some nonzero ideal
-`𝔭` of `R` already lies in `R`. -/
+/-- In a Noetherian integrally closed domain `R` with fraction field `K`, an element `x` of `K` with
+`x𝔭 ⊆ 𝔭` for some nonzero ideal `𝔭` of `R` already lies in `R`. -/
 private theorem mem_bot_of_mul_ideal_le {R : Type*} [CommRing R] [IsNoetherianRing R]
     [IsIntegrallyClosed R] {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
     {p : Ideal R} (hp : p ≠ ⊥) {x : K}
@@ -370,8 +293,8 @@ private theorem mem_bot_of_mul_ideal_le {R : Type*} [CommRing R] [IsNoetherianRi
   obtain ⟨w, hw⟩ := IsIntegrallyClosed.isIntegral_iff.mp hxi
   exact Algebra.mem_bot.mpr ⟨w, hw⟩
 
-/-- **Normality in elementary form.** If `𝔭` is a nonzero ideal of a Noetherian normal domain,
-`a ≠ 0`, and `b𝔭 ⊆ a𝔭`, then `a ∣ b`. -/
+/-- If `𝔭` is a nonzero ideal of a Noetherian normal domain, `a ≠ 0`, and `b𝔭 ⊆ a𝔭`, then
+`a ∣ b`. -/
 private theorem dvd_of_mul_ideal_le {R : Type*} [CommRing R] [IsDomain R] [IsNoetherianRing R]
     [IsIntegrallyClosed R] {p : Ideal R} (hp : p ≠ ⊥) {a b : R} (ha : a ≠ 0)
     (h : ∀ r ∈ p, ∃ s ∈ p, r * b = a * s) : a ∣ b := by
@@ -395,9 +318,9 @@ private theorem height_maximalIdeal_localization {R : Type*} [CommRing R] (p : I
   rw [← IsLocalization.height_under p.primeCompl
     (IsLocalRing.maximalIdeal (Localization.AtPrime p)), Localization.AtPrime.under_maximalIdeal]
 
-/-- **Krull's principal ideal theorem, localized.** A prime `𝔭` of a Noetherian ring which becomes
-principal after inverting the complement of `𝔭` has height at most `1`: it suffices that some
-`y ∈ 𝔭` divide every `r ∈ 𝔭` up to a factor `d ∉ 𝔭`. -/
+/-- A prime `𝔭` of a Noetherian ring which becomes principal after inverting the complement of `𝔭`
+has height at most `1`: it suffices that some `y ∈ 𝔭` divide every `r ∈ 𝔭` up to a factor
+`d ∉ 𝔭`. -/
 private theorem height_le_one_of_forall_mul_eq {R : Type*} [CommRing R] [IsNoetherianRing R]
     {p : Ideal R} [p.IsPrime] {y : R} (hy : y ∈ p)
     (h : ∀ r ∈ p, ∃ d ∉ p, ∃ e : R, r * d = y * e) : p.height ≤ 1 := by
@@ -437,9 +360,9 @@ private theorem exists_forall_mem_iff_dvd_mul {R : Type*} [CommRing R] [IsNoethe
     ∃ b : R, ¬ a ∣ b ∧ ∀ r : R, r ∈ p ↔ a ∣ r * b := by
   obtain ⟨-, x0, hx0⟩ := isAssociatedPrime_iff.mp hp
   obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective x0
-  have hmem : ∀ r : R, r ∈ p ↔ a ∣ r * b := fun r => by
+  have hmem : ∀ r : R, r ∈ p ↔ a ∣ r * b := fun r ↦ by
     rw [hx0, mem_colon_singleton_quotient_iff]
-  exact ⟨b, fun hab => hp.isPrime.ne_top ((Ideal.eq_top_iff_one p).mpr
+  exact ⟨b, fun hab ↦ hp.isPrime.ne_top ((Ideal.eq_top_iff_one p).mpr
     ((hmem 1).mpr (by simpa using hab))), hmem⟩
 
 /-- In a Noetherian normal domain `R`, every associated prime of `R/aR` with `a ≠ 0` has
@@ -450,14 +373,14 @@ private theorem height_eq_one_of_mem_associatedPrimes {R : Type*} [CommRing R] [
   have hpp : p.IsPrime := hp.isPrime
   obtain ⟨b, hab, hmem⟩ := exists_forall_mem_iff_dvd_mul hp
   have hap : a ∈ p := (hmem a).mpr (dvd_mul_right a b)
-  have hpne : p ≠ ⊥ := fun h => ha (by simpa [h] using hap)
+  have hpne : p ≠ ⊥ := fun h ↦ ha (by simpa [h] using hap)
   refine le_antisymm ?_ ?_
   · obtain ⟨y, hy, d, hd, hyd⟩ : ∃ y ∈ p, ∃ d ∉ p, y * b = a * d := by
       by_contra hcon
-      refine hab (dvd_of_mul_ideal_le hpne ha fun r hr => ?_)
+      refine hab (dvd_of_mul_ideal_le hpne ha fun r hr ↦ ?_)
       obtain ⟨e, he⟩ := (hmem r).mp hr
-      exact ⟨e, not_not.mp fun hen => hcon ⟨r, hr, e, hen, he⟩, he⟩
-    refine height_le_one_of_forall_mul_eq hy fun r hr => ⟨d, hd, ?_⟩
+      exact ⟨e, not_not.mp fun hen ↦ hcon ⟨r, hr, e, hen, he⟩, he⟩
+    refine height_le_one_of_forall_mul_eq hy fun r hr ↦ ⟨d, hd, ?_⟩
     obtain ⟨e, he⟩ := (hmem r).mp hr
     exact ⟨e, mul_left_cancel₀ ha (by linear_combination y * he - r * hyd)⟩
   · rwa [Order.one_le_iff_ne_zero, Ne, Ideal.height_eq_zero_iff_eq_bot]
@@ -468,14 +391,14 @@ private theorem minimal_and_height_eq_one {R : Type*} [CommRing R] {S : Set (Ide
     (hS : ∀ q ∈ S, q.IsPrime ∧ q.height = 1) {p : Ideal R} (hp : p ∈ S) :
     Minimal (· ∈ S) p ∧ p.height = 1 := by
   obtain ⟨hpp, hph⟩ := hS p hp
-  refine ⟨⟨hp, fun q hq hqp => (hqp.eq_or_lt.resolve_right fun hlt => ?_).ge⟩, hph⟩
+  refine ⟨⟨hp, fun q hq hqp ↦ (hqp.eq_or_lt.resolve_right fun hlt ↦ ?_).ge⟩, hph⟩
   obtain ⟨hqp', hqh⟩ := hS q hq
   have hle := Ideal.height_add_one_le_of_lt_of_isPrime hlt
   rw [hqh, hph, one_add_one_eq_two] at hle
   exact absurd hle (by decide)
 
-/-- The ideal `R ∩ xR` cut out by `x = n / d` in the fraction field, `d ≠ 0`: an element `r` of
-`R` lies in it exactly when `n ∣ r * d`. -/
+/-- The ideal `R ∩ xR` cut out by `x = n / d` in the fraction field, `d ≠ 0`: an element `r` of `R`
+lies in it if and only if `n ∣ r * d`. -/
 private theorem mem_comap_span_singleton_div {R : Type*} [CommRing R] (K : Type*)
     [Field K] [Algebra R K] [IsFractionRing R K] {n d : R} (hd : d ≠ 0) (r : R) :
     r ∈ ((Submodule.span R {algebraMap R K n / algebraMap R K d}).comap
@@ -519,18 +442,14 @@ private theorem mem_bot_of_forall_height_eq_one {R : Type*} [CommRing R] [IsDoma
   field_simp at hzs
   linear_combination hzs
 
-/-- Let `R` be a Noetherian normal domain with fraction field `K`. Then
-(1) for every nonzero `a : R` each associated prime of `R/aR` is minimal among the associated
-primes of `R/aR` — that is, `R/aR` has no embedded primes — and has height `1`;
-(2) `R` is the intersection, inside `K`, of the subalgebras `R_𝔭` over the primes `𝔭` of height
-`1`; and (3) the same as (1) for the ideal `R ∩ xR` attached to a nonzero `x : K`. -/
-@[stacks 031T "A normal domain is `IsDomain` plus `IsIntegrallyClosed`, as in Definition 0309; \
-  having no embedded primes is spelled with `Minimal`, as in tags 02M6 and 031Q; item (2) is the \
-  equality `⨅ 𝔭, R_𝔭 = ⊥` of `R`-subalgebras of `K`, as in \
-  `IsDedekindDomain.HeightOneSpectrum.iInf_localization_eq_bot`; and `R ∩ xR` is the pullback of \
-  `xR ⊆ K` along `Algebra.linearMap R K`. See the module docstring.",
-  ega "0 23.2.9" "A normal (A = A')", ega "IV 7.8.3" "(viii), special case"]
-public theorem associatedPrimes_minimal_and_height_eq_one_and_iInf_localization_eq_bot
+/-- Let `R` be a Noetherian normal domain with fraction field `K`.
+
+1. For nonzero `a : R` the associated primes of `R/aR` are minimal among them and have height `1`.
+2. `R` is the intersection of the `R_𝔭 ⊆ K` over the primes `𝔭` of height `1`.
+3. For nonzero `x : K` the associated primes of `R/(R ∩ xR)` are minimal among them and have height
+   `1`. See also [EGA, 0 23.2.9], [EGA, IV 7.8.3]. -/
+@[stacks 031T]
+theorem associatedPrimes_minimal_and_height_eq_one_and_iInf_localization_eq_bot
     {R : Type*} [CommRing R] [IsDomain R] [IsNoetherianRing R] [IsIntegrallyClosed R]
     (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K] :
     (∀ a : R, a ≠ 0 → ∀ p ∈ associatedPrimes R (R ⧸ Ideal.span {a}),
@@ -543,12 +462,12 @@ public theorem associatedPrimes_minimal_and_height_eq_one_and_iInf_localization_
           Minimal (· ∈ associatedPrimes R
               (R ⧸ ((Submodule.span R {x}).comap (Algebra.linearMap R K) : Ideal R))) p ∧
             p.height = 1) := by
-  refine ⟨fun a ha p hp => minimal_and_height_eq_one (fun q hq =>
+  refine ⟨fun a ha p hp ↦ minimal_and_height_eq_one (fun q hq ↦
       ⟨hq.isPrime, height_eq_one_of_mem_associatedPrimes ha hq⟩) hp, ?_, ?_⟩
-  · refine bot_unique fun z hz => mem_bot_of_forall_height_eq_one K fun P hPp hPh => ?_
+  · refine bot_unique fun z hz ↦ mem_bot_of_forall_height_eq_one K fun P hPp hPh ↦ ?_
     obtain ⟨m, s, hs, hzs⟩ := Algebra.mem_iInf.mp (Algebra.mem_iInf.mp hz ⟨P, hPp⟩) hPh
     have hsne : algebraMap R K s ≠ 0 := by
-      simp [show s ≠ 0 from fun h => hs (h ▸ P.zero_mem)]
+      simp [show s ≠ 0 from fun h ↦ hs (h ▸ P.zero_mem)]
     exact ⟨m, s, hs, by rw [hzs]; field_simp⟩
   · intro x hx p hp
     obtain ⟨n, d, hd, rfl⟩ := IsFractionRing.div_surjective (A := R) x
@@ -565,8 +484,6 @@ public theorem associatedPrimes_minimal_and_height_eq_one_and_iInf_localization_
     have hinj : Function.Injective (((Submodule.span R {algebraMap R K n / algebraMap R K d}).comap
         (Algebra.linearMap R K) : Ideal R).liftQ _ hker.ge) :=
       LinearMap.ker_eq_bot.mp (Submodule.ker_liftQ_eq_bot _ _ _ hker.le)
-    exact minimal_and_height_eq_one (fun q hq => ⟨hq.isPrime,
+    exact minimal_and_height_eq_one (fun q hq ↦ ⟨hq.isPrime,
       height_eq_one_of_mem_associatedPrimes hn0
         (associatedPrimes.subset_of_injective hinj hq)⟩) hp
-
-end

@@ -2,56 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjQuadruplesLimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjBaseChange
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjQuadruplesFunctor
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjQuadruplesRestrict
 
 /-!
-# The functor of quadruples of Stacks 084A on an arbitrary test object
+# The functor of quadruples on all schemes
 
-In Situation 0849 the source defines the functor `F` of quadruples on a quasi-compact test scheme
-`T` as the union over `d ≥ 1` of the classes of quadruples `(d, f : T → X, ℒ, ψ)`, and on an
-arbitrary test scheme as the limit
-
-`F(T) = lim_{V ⊆ T quasi-compact open} F(V)`.
-
-Over a restriction datum `ρ` (`AlgebraicGeometry.Space.GradedAlgebraRestriction`) the union is
-the presheaf `AlgebraicGeometry.Space.GradedAlgebraRestriction.functor`.  This file constructs
-the limit, as the presheaf `AlgebraicGeometry.Space.GradedAlgebraRestriction.limFunctor` on the
-big fppf site, and shows that on a quasi-compact test object it is the union.
+For a scheme `T`, an element of the limit of the sets `F(W)` over the quasi-compact schemes `W` over
+`T` is a point of `X` together with compatible quadruples on all such `W` (Stacks 084A).
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.GradedAlgebraRestriction.LimPoint`: a point of `F(T)` for an arbitrary
-  test object `T` — a `T`-point `f` of `X` together with a compatible family of classes of
-  quadruples, one over every restriction of `f` to a test object with quasi-compact scheme mapping
-  to `T`.
-* `AlgebraicGeometry.Space.GradedAlgebraRestriction.limFunctor`: the presheaf of these points.
-
-## Implementation notes
-
-**The index of the limit.**  As in `AlgebraicGeometry.Scheme.QcExtension`, the limit is indexed
-by all morphisms `W ⟶ T` out of test objects with quasi-compact scheme rather than by the
-quasi-compact opens of `T` only, which makes the restriction along a morphism `T' ⟶ T` a
-reindexing.  The quasi-compact opens of `T` are objects of the site
-(`AlgebraicGeometry.Space.opensObject`) and every morphism out of a quasi-compact scheme factors
-through one of them, so the two limits agree; it is that agreement which the comparison with the
-relative homogeneous spectrum of Stacks 084B uses.
-
-**The point of `X` is recorded.**  A family of points of `F` over the quasi-compact test objects
-of `T` lies over a compatible family of points of `X`, and since `X` is a sheaf those glue to a
-point of `X` over `T`, which is the source's morphism `F(T) ⟶ X(T)`.  Here the glued point is
-part of the datum and the family is a family of points of the *fibres* over its restrictions:
-that is the same set, because a point of `X` over `T` is determined by its restrictions to the
-quasi-compact opens of `T`, and it spares the construction of the morphism to `X` the gluing.
+* `AlgebraicGeometry.Space.GradedAlgebraRestriction.LimPoint`: the elements of the limit.
+* `AlgebraicGeometry.Space.GradedAlgebraRestriction.limFunctor`: the functor of these elements.
 
 ## References
 
 * [Stacks Project, Tag 084A](https://stacks.math.columbia.edu/tag/084A)
-* [Stacks Project, Tag 084B](https://stacks.math.columbia.edu/tag/084B)
 -/
 
 @[expose] public noncomputable section
@@ -71,20 +43,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {r : GradedAlgebraPoints B S hS X} (ρ : GradedAlgebraRestriction r)
 
-/-- **A point of the functor of quadruples of Stacks 084A on an arbitrary test object `T`.**
-
-A `T`-point `f` of `X` together with, for every morphism `w : W ⟶ T` out of a test object whose
-scheme is quasi-compact, a point of the fibre of `F(W)` over the restricted point `w^*f` — a class
-of quadruples `(d, w^*f, ℒ, ψ)` — compatibly with the restriction maps of `F`.  This is the limit
-`lim F(V)` over the quasi-compact opens `V` of `T` by which the source defines `F(T)`, indexed by
-all quasi-compact test objects over `T`. -/
+/-- A point of `X` with values in `T`, and for each `w : W ⟶ T` with `W` quasi-compact an element of
+`F(W)` over its restriction to `W`, compatible with restriction. -/
 structure LimPoint (T : BigFppfOver B S hS) where
-  /-- The point of `X` the family lies over. -/
+  /-- The point of `X`. -/
   point : yoneda.obj T ⟶ X
-  /-- The point of the fibre of `F(W)` recorded at `w : W ⟶ T`. -/
+  /-- The value at `w : W ⟶ T`. -/
   val (W : BigFppfOver B S hS) (hW : CompactSpace ((BigFppfOver.toScheme B S hS).obj W))
     (w : W ⟶ T) : GradedAlgebraPoints.F.fibre r W (yoneda.map w ≫ point)
-  /-- The recorded points are compatible with the restriction maps of `F`. -/
+  /-- The values are compatible with restriction. -/
   compat (W W' : BigFppfOver B S hS) (hW : CompactSpace ((BigFppfOver.toScheme B S hS).obj W))
     (hW' : CompactSpace ((BigFppfOver.toScheme B S hS).obj W')) (h : W' ⟶ W) (w : W ⟶ T) :
     ρ.fibreRestrict h (yoneda.map w ≫ point) (yoneda.map (h ≫ w) ≫ point) rfl (val W hW w) =
@@ -94,43 +61,41 @@ namespace LimPoint
 
 variable {ρ}
 
-/-- Two points of the limit are equal as soon as they lie over the same point of `X` and record
-the same classes. -/
+/-- Two elements of the limit are equal if they have the same point of `X` and the same values. -/
 theorem ext' {T : BigFppfOver B S hS} {ξ η : LimPoint ρ T} (hp : ξ.point = η.point)
     (hv : ∀ (W : BigFppfOver B S hS) (hW : CompactSpace ((BigFppfOver.toScheme B S hS).obj W))
       (w : W ⟶ T), HEq (ξ.val W hW w) (η.val W hW w)) : ξ = η := by
   obtain ⟨p, v, c⟩ := ξ
   obtain ⟨p', v', c'⟩ := η
   obtain rfl : p = p' := hp
-  obtain rfl : v = v' := funext fun W => funext fun hW => funext fun w => eq_of_heq (hv W hW w)
+  obtain rfl : v = v' := funext fun W ↦ funext fun hW ↦ funext fun w ↦ eq_of_heq (hv W hW w)
   rfl
 
-/-- **The restriction of a point of the limit along a morphism of test objects**: the point of
-`X` is restricted and the family is reindexed. -/
+/-- The restriction of an element of the limit along `τ : T' ⟶ T`. -/
 def restrict {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (ξ : LimPoint ρ T) : LimPoint ρ T' where
   point := yoneda.map τ ≫ ξ.point
   val W hW w := ξ.val W hW (w ≫ τ)
   compat W W' hW hW' h w := ξ.compat W W' hW hW' h (w ≫ τ)
 
-/-- The point of `X` under a restriction is the restricted point. -/
+/-- The point of the restriction is the restriction of the point. -/
 @[simp] theorem restrict_point {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (ξ : LimPoint ρ T) :
     (ξ.restrict τ).point = yoneda.map τ ≫ ξ.point := rfl
 
 end LimPoint
 
-/-- **Stacks 084A: the functor of quadruples on the big fppf site, for every test object**, its
-value on `T` being the limit of the unions over the quasi-compact test objects over `T`. -/
+/-- **Stacks 084A.**  The functor that maps `T` to the limit of the sets `F(W)` over the
+quasi-compact `W ⟶ T`. -/
 def limFunctor : (BigFppfOver B S hS)ᵒᵖ ⥤ Type (u + 1) where
   obj T := LimPoint ρ T.unop
   map τ := TypeCat.ofHom (LimPoint.restrict τ.unop)
   map_id _ := rfl
   map_comp _ _ := rfl
 
-/-- The value of `limFunctor` on `T` is the type of points of the limit over `T`. -/
+/-- The value of `limFunctor` at `T`. -/
 @[simp] theorem limFunctor_obj (T : (BigFppfOver B S hS)ᵒᵖ) :
     ρ.limFunctor.obj T = LimPoint ρ T.unop := rfl
 
-/-- The map of `limFunctor` along `τ` is restriction along `τ.unop`. -/
+/-- The functor `limFunctor` maps `τ` to the restriction along `τ`. -/
 @[simp] theorem limFunctor_map {T T' : (BigFppfOver B S hS)ᵒᵖ} (τ : T ⟶ T')
     (ξ : LimPoint ρ T.unop) : ρ.limFunctor.map τ ξ = ξ.restrict τ.unop := rfl
 

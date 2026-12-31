@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Defs/Dimension/SpecializationTrdeg.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
@@ -14,28 +15,21 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Varieties.Defs.Dimension.NonemptyOpen
 public import SchemeTheory.Varieties.Defs.Dimension.ResidueField
 public import SchemeTheory.Varieties.Defs.Dimension.Specialization
+public import SchemeTheory.Varieties.Defs.Dimension.Trdeg
 
 /-!
-# Transcendence degree and specialization
+# Transcendence degree along a specialization
 
-On a scheme locally of finite type over a field, the transcendence degree of the residue field
-strictly decreases under a nontrivial specialization. The two points lie on the reduced induced
-subscheme on the closure of the more general one, which is irreducible, so the dimension formula
-applies with the same left-hand side at both points; the stalk dimension strictly increases, so
-the transcendence degree must strictly drop.
+Let `x` specialize to `x'` on a scheme locally of finite type over a field. The transcendence
+degrees of the residue fields at `x` and `x'` differ by the codimension of `x'` in the closure of
+`x`. In particular, the transcendence degree at `x'` is smaller than that at `x` if `x' ≠ x`.
 
 ## Main results
 
-* `AlgebraicGeometry.trdeg_residueField_lt_of_specialization` states the strict decrease of
-  residue-field transcendence degree along a nontrivial specialization.
-
-## Implementation notes
-
-A locally algebraic scheme over `k` is represented by its structure morphism to `Spec k` with a
-`LocallyOfFiniteType` instance. The `k`-algebra structure on each residue field is the canonical
-composite from `k` through global sections and evaluation at the point. The inequality is stated
-between Mathlib's cardinal-valued transcendence degrees, and the specialization relation is
-Mathlib's `Specializes`.
+* `AlgebraicGeometry.toENat_trdeg_residueField_eq_add_coheight`: the difference of the transcendence
+  degrees is the codimension of `x'` in the closure of `x`.
+* `AlgebraicGeometry.trdeg_residueField_lt_of_specialization`: a nontrivial specialization strictly
+  decreases the transcendence degree.
 
 ## References
 
@@ -51,8 +45,40 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- On a scheme locally of finite type over a field, residue-field transcendence degree strictly
-decreases along a nontrivial specialization. -/
+/-- Let `x` specialize to `x'` on a scheme locally of finite type over a field. The transcendence
+degree at `x` is that at `x'` plus the codimension of `x'` in the closure of `x`, that is, the
+coheight of `x'` among the specializations of `x`. -/
+theorem toENat_trdeg_residueField_eq_add_coheight
+    (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+    {x x' : X} (hxx' : x' ≤ x) :
+    letI : Algebra k (X.residueField x) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x).hom.toAlgebra
+    letI : Algebra k (X.residueField x') :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x').hom.toAlgebra
+    Cardinal.toENat (Algebra.trdeg k (X.residueField x)) =
+      Cardinal.toENat (Algebra.trdeg k (X.residueField x')) +
+        Order.coheight (⟨x', hxx'⟩ : Set.Iic x) := by
+  let I := Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X))
+  have : IrreducibleSpace I.subscheme :=
+    Subtype.irreducibleSpace (isIrreducible_singleton (x := x)).closure
+  let e : I.subscheme ≃o Set.Iic x :=
+    { toFun z := ⟨z.1, specializes_iff_mem_closure.mpr z.2⟩
+      invFun z := ⟨z.1, specializes_iff_mem_closure.mp z.2⟩
+      left_inv _ := rfl
+      right_inv _ := rfl
+      map_rel_iff' {a b} :=
+        show b.1 ⤳ a.1 ↔ b ⤳ a from Topology.IsInducing.subtypeVal.specializes_iff }
+  let y : I.subscheme := e.symm ⟨x', hxx'⟩
+  have hdim : topologicalKrullDim (closure ({x} : Set X)) = topologicalKrullDimAt I.subscheme y :=
+    topologicalKrullDim_eq_topologicalKrullDimAt_of_irreducible k _ (I.subschemeι ≫ f) y
+  rw [topologicalKrullDim_closure_singleton_eq_trdeg k X f x,
+    topologicalKrullDimAt_eq_trdeg_add_krullDim_stalk k _ (I.subschemeι ≫ f) y,
+    ← trdeg_residueField_of_surjectiveOnStalks k f I.subschemeι y,
+    ringKrullDim_stalk_eq_coheight, ← Order.coheight_orderIso e] at hdim
+  exact_mod_cast hdim
+
+/-- If `x` specializes to `x' ≠ x` on a scheme locally of finite type over a field, then the residue
+field at `x'` has smaller transcendence degree than the residue field at `x`. -/
 @[stacks 0A21 "specialization_trdeg"]
 theorem trdeg_residueField_lt_of_specialization
     (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f]
@@ -62,80 +88,21 @@ theorem trdeg_residueField_lt_of_specialization
     letI : Algebra k (X.residueField x') :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x').hom.toAlgebra
     Algebra.trdeg k (X.residueField x') < Algebra.trdeg k (X.residueField x) := by
-  let I := Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x} : Set X))
-  let Y := I.subscheme
-  let y : Y := ⟨x, subset_closure (Set.mem_singleton x)⟩
-  let y' : Y := ⟨x', specializes_iff_mem_closure.mp hxx'⟩
-  let i : Y ⟶ X := I.subschemeι
-  have iy : i y = x := by simpa [i, y] using I.subschemeι_apply y
-  have iy' : i y' = x' := by simpa [i, y'] using I.subschemeι_apply y'
-  have hyy' : y ⤳ y' := by
-    apply i.isClosedEmbedding.isInducing.specializes_iff.mp
-    simpa only [iy, iy'] using hxx'
-  have hneY : y ≠ y' := by
-    intro h
-    apply hne
-    simpa [iy, iy'] using congrArg i h
-  let g : Y ⟶ Spec (.of k) := i ≫ f
-  have : LocallyOfFiniteType g := locallyOfFiniteType_comp i f
-  let : Algebra k (Y.residueField y) :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop ≫ Y.Γevaluation y).hom.toAlgebra
-  let : Algebra k (Y.residueField y') :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop ≫ Y.Γevaluation y').hom.toAlgebra
-  have htoENatY : Cardinal.toENat (Algebra.trdeg k (Y.residueField y)) < ⊤ :=
-    Cardinal.toENat_lt_top.mpr (finTrdeg_iff_trdeg.mp (residueField_finTrdeg k g y))
-  have htrdeg : ∀ (w : X) (z : Y), i z = w →
-      letI : Algebra k (X.residueField w) :=
-        ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation w).hom.toAlgebra
-      letI : Algebra k (Y.residueField z) :=
-        ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop ≫ Y.Γevaluation z).hom.toAlgebra
-      Algebra.trdeg k (X.residueField w) = Algebra.trdeg k (Y.residueField z) := by
-    rintro w z rfl
-    exact trdeg_residueField_of_surjectiveOnStalks k f i z
-  have : IrreducibleSpace Y := Subtype.irreducibleSpace (isIrreducible_singleton (x := x)).closure
-  have hstalk := krullDimOfRing_stalk_lt_of_specialization k Y g hyy' hneY
-  have hsum :
-      (Cardinal.toENat (Algebra.trdeg k (Y.residueField y)) : WithBot ℕ∞) +
-          ringKrullDim (Y.presheaf.stalk y) =
-        (Cardinal.toENat (Algebra.trdeg k (Y.residueField y')) : WithBot ℕ∞) +
-          ringKrullDim (Y.presheaf.stalk y') := by
-    calc
-      _ = topologicalKrullDimAt Y y :=
-        (topologicalKrullDimAt_eq_trdeg_add_krullDim_stalk k Y g y).symm
-      _ = topologicalKrullDim Y :=
-        (topologicalKrullDim_eq_topologicalKrullDimAt_of_irreducible k Y g y).symm
-      _ = topologicalKrullDimAt Y y' :=
-        topologicalKrullDim_eq_topologicalKrullDimAt_of_irreducible k Y g y'
-      _ = _ := topologicalKrullDimAt_eq_trdeg_add_krullDim_stalk k Y g y'
-  have htrdegY : Algebra.trdeg k (Y.residueField y') < Algebra.trdeg k (Y.residueField y) := by
-    by_contra h
-    have hle : Algebra.trdeg k (Y.residueField y) ≤ Algebra.trdeg k (Y.residueField y') :=
-      le_of_not_gt h
-    have hsumlt :
-        (Cardinal.toENat (Algebra.trdeg k (Y.residueField y)) : WithBot ℕ∞) +
-            ringKrullDim (Y.presheaf.stalk y) <
-          (Cardinal.toENat (Algebra.trdeg k (Y.residueField y')) : WithBot ℕ∞) +
-            ringKrullDim (Y.presheaf.stalk y') := by
-      cases hd : ringKrullDim (Y.presheaf.stalk y) with
-      | bot =>
-          have ht : ⊥ < ringKrullDim (Y.presheaf.stalk y') := by
-            simpa [hd] using hstalk
-          have hn : ((Cardinal.toENat (Algebra.trdeg k (Y.residueField y')) : WithBot ℕ∞) +
-              ringKrullDim (Y.presheaf.stalk y')) ≠ ⊥ :=
-            WithBot.add_ne_bot.mpr ⟨by simp, ne_of_gt ht⟩
-          simpa [hd] using WithBot.bot_lt_iff_ne_bot.mpr hn
-      | coe d =>
-          cases hd' : ringKrullDim (Y.presheaf.stalk y') with
-          | bot => simp [hd'] at hstalk
-          | coe d' =>
-              have hdim : d < d' := by simpa [hd, hd'] using hstalk
-              rw [← WithBot.coe_add, ← WithBot.coe_add]
-              exact WithBot.coe_lt_coe.mpr (WithTop.add_lt_add_of_le_of_lt
-                htoENatY.ne (Cardinal.toENat.monotone' hle) hdim)
-    rw [hsum] at hsumlt
-    exact lt_irrefl _ hsumlt
-  rw [htrdeg x' y' iy', htrdeg x y iy]
-  exact htrdegY
+  let : Algebra k (X.residueField x) :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x).hom.toAlgebra
+  let : Algebra k (X.residueField x') :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x').hom.toAlgebra
+  have hfin : Algebra.trdeg k (X.residueField x) < Cardinal.aleph0 :=
+    finTrdeg_iff_trdeg.mp (residueField_finTrdeg k f x)
+  have h := toENat_trdeg_residueField_eq_add_coheight k X f (Scheme.le_iff_specializes.mpr hxx')
+  have hpos : Order.coheight (⟨x', hxx'⟩ : Set.Iic x) ≠ 0 := fun h0 ↦ hne
+    (hxx'.antisymm (Order.coheight_eq_zero.mp h0
+      (show (⟨x', hxx'⟩ : Set.Iic x) ≤ ⟨x, Set.self_mem_Iic⟩ from hxx'))).eq
+  have hfin' : Cardinal.toENat (Algebra.trdeg k (X.residueField x')) ≠ ⊤ :=
+    ne_top_of_le_ne_top (Cardinal.toENat_ne_top.mpr hfin) (h ▸ le_self_add)
+  rw [← not_le, ← Cardinal.toENat_le_iff_of_lt_aleph0 (not_le.mp fun h' ↦ hfin' (by simpa)), h,
+    not_le]
+  simpa using (ENat.add_lt_add_iff_left hfin').mpr (pos_iff_ne_zero.mpr hpos)
 
 end AlgebraicGeometry
 

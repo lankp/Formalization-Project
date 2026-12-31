@@ -13,9 +13,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Quasicoher
 
 GL26 §2.2 (`sec:preliminaries_stacks`) works with algebraic spaces over a fixed base scheme,
 following the Stacks Project.  This library builds GL26's notions on AxiomMath/Stacks' definitions
-(`AlgebraicGeometry.AlgebraicSpaces`, the small étale site, `D(𝒪_X)`, `D_QCoh`); see
-`results/AXIOMMATH_MAP.md` for the reading of each definition against its source.  This file only
-fixes the base imports.  The notions are in
+(`AlgebraicGeometry.AlgebraicSpaces`, the small étale site, `D(𝒪_X)`, `D_QCoh`).
+This file only fixes the base imports.  The notions are in
 `AlgebraicSpace/DerivedCategoriesOfSpaces/DerivedCategory/Defs.lean` (`D`, `D_qc`, `D^b_qc`,
 `D^-_coh`,
 `D^b_coh`, `Perf`, support, `D_{qc,T}`, `Lf^*`, `Rf_*`, `⊗^L`),

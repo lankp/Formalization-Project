@@ -44,8 +44,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
 -- additive functors.
 attribute [-instance] ObjectProperty.instHasZeroMorphismsFullSubcategory
@@ -107,9 +105,10 @@ theorem transformDbMap_add {K L : D B S hS (pullback g₁ g₂)} (hK : preserves
     (hL : preservesDbCoh g₁ g₂ L) (w w' : K ⟶ L) :
     transformDbMap hK hL (w + w') = transformDbMap hK hL w + transformDbMap hK hL w' := by
   ext A
-  exact (transformDbMap_app_hom hK hL (w + w') A).trans
-    ((spanTransformMap_add_app _ _ w w' A.obj).trans (congr_arg₂ (· + ·)
-      (transformDbMap_app_hom hK hL w A).symm (transformDbMap_app_hom hK hL w' A).symm))
+  refine (transformDbMap_app_hom hK hL (w + w') A).trans (Eq.trans ?_ (congr_arg₂ (· + ·)
+    (transformDbMap_app_hom hK hL w A).symm (transformDbMap_app_hom hK hL w' A).symm))
+  simp only [transformOverMap_eq]
+  exact spanTransformMap_add_app _ _ w w' A.obj
 
 /-- **The restriction of `Φ_w` to `D^b_coh` commutes with the shifts.** -/
 instance commShift_transformDbMap {K L : D B S hS (pullback g₁ g₂)}
@@ -137,6 +136,7 @@ theorem transformDbMap_neg {K L : D B S hS (pullback g₁ g₂)} (hK : preserves
 theorem preservesDbCoh_biprod {K L : D B S hS (pullback g₁ g₂)} (hK : preservesDbCoh g₁ g₂ K)
     (hL : preservesDbCoh g₁ g₂ L) : preservesDbCoh g₁ g₂ (K ⊞ L) := by
   rw [preservesDbCoh_iff] at hK hL ⊢
+  simp only [spanTransform_obj] at hK hL ⊢
   intro A hA
   let F := kernelFunctor (pullback.fst g₁ g₂) (pullback.snd g₁ g₂) A
   have : (push (pullback.snd g₁ g₂)).Additive :=

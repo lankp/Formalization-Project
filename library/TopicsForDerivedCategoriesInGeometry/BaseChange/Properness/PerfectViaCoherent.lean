@@ -74,8 +74,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -128,7 +126,7 @@ theorem isPseudoCoherent_push_unit (T₀ : BigFppfOver B S hS)
   have hi := Perfectness.isAffineHom_representative hN.2.1 (residueRep T₀ p)
   exact AlgebraicSpace.isPseudoCoherent_of_iso
     (derivedModulePushforwardStructureModuleIso B S hS _ hi).symm
-    (isPseudoCoherent_single_structureSheafPushforward B S hS B.contains_terminal hN _
+    (isPseudoCoherent_single_structureSheafPushforward B S hS hN _
       (isClosedImmersion_residueRep T₀ p hp))
 
 /-- **Lemma 6.5** (`lem:perfectness_via_coherence`): let `X` be a Noetherian scheme (an object `T₀`

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/BaseChangeSquareTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,32 +10,26 @@ public import Preliminaries.Categories.Adjunction.BaseChangeSquare
 public import Preliminaries.Categories.Adjunction.BaseChangeSquareMates
 
 /-!
-# Transport of a base change map along a morphism of squares of adjunctions
+# The base change maps of two squares of adjunctions
 
-Let `Da ⊣ ra`, `Da' ⊣ ra'` be adjunctions forming, with `Db`, `Db'` and identifications
-`egr : Db ⋙ Da' ≅ Dc`, `efr : Da ⋙ Db' ≅ Dc`, a square (for instance derived extension and
-restriction of scalars along a commutative square of rings), and let `Lf ⊣ Rf`, `Lf' ⊣ Rf'`,
-`Lg`, `Lg'`, `eg`, `ef` be a second square (for instance derived pullback and direct image along
-a commutative square of algebraic spaces).  Let functors `Φ` from the corners of the first square
-to those of the second intertwine the left adjoints through isomorphisms `β`, compatibly with the
-identifications of the two composites around the squares (`hhex`).
-
-Then the base change map of the second square at `Φ M`, read through the transposes `γ` of the
-`β`, is `Φ` of the base change map of the first square at `M`.
+Let functors `Φ` map the corners of a square of adjunctions `Da ⊣ ra`, `Da' ⊣ ra'` to those of a
+second square `Lf ⊣ Rf`, `Lf' ⊣ Rf'`, and let isomorphisms `β` compare the left adjoints, compatibly
+with the isomorphisms between the two composites around the squares. Then the base change map of the
+second square at `Φ M` is, through the transposes of the `β`, the image under `Φ` of the base change
+map of the first square at `M`.
 
 ## Main definitions
 
-* `DCAG.CategoryTheory.BaseChange.transportUnit`: the map `Φ (ra M) ⟶ Rf (Φ M)` transpose to
-  `β` followed by `Φ` of the counit of `Da ⊣ ra`.
+* `DCAG.CategoryTheory.BaseChange.transportUnit`: the map `Φ (ra M) ⟶ Rf (Φ M)` that is the
+  transpose of `β` followed by the image of the counit of `Da ⊣ ra`
 
 ## Main results
 
-* `DCAG.CategoryTheory.BaseChange.map_transport`
-* `DCAG.CategoryTheory.BaseChange.map_transport_of_central`: the same when the compatibility
-  holds only up to an automorphism of the identity functor of the last corner.
-* `DCAG.CategoryTheory.BaseChange.app_eq_map_of_unit`: a 2-cell `Rf ⋙ Lg ⟶ Lg' ⋙ Rf'` with the
-  unit equation of the mate is the base change map.
--/
+* `DCAG.CategoryTheory.BaseChange.map_transport`: the equation between the two base change maps
+* `DCAG.CategoryTheory.BaseChange.map_transport_of_central`: the same if the compatibility holds up
+  to an automorphism of the identity functor
+* `DCAG.CategoryTheory.BaseChange.app_eq_map_of_unit`: the base change map is determined by the unit
+  equation -/
 
 @[expose] public section
 
@@ -55,6 +49,7 @@ by `Φ_A` of the counit of `Da ⊣ ra` at `M`. -/
 def transportUnit (M : D₁) : ΦR.obj (ra.obj M) ⟶ Rf.obj (ΦA.obj M) :=
   adjf.homEquiv _ _ (βf.hom.app (ra.obj M) ≫ ΦA.map (adja.counit.app M))
 
+/-- The transpose of `transportUnit` is `βf` followed by the image of the counit. -/
 theorem homEquiv_symm_transportUnit (M : D₁) :
     (adjf.homEquiv _ _).symm (transportUnit adja adjf ΦR ΦA βf M) =
       βf.hom.app (ra.obj M) ≫ ΦA.map (adja.counit.app M) :=
@@ -72,7 +67,7 @@ theorem transportUnit_naturality {M M' : D₁} (φ : M ⟶ M') :
   dsimp only [Functor.comp_obj, Functor.comp_map, Functor.id_map] at h₁ h₂
   rw [reassoc_of% h₁, ← ΦA.map_comp, h₂, ΦA.map_comp, Category.assoc]
 
-/-- **`ΓR` of the transported unit.**  For adjunctions `ΦR ⊣ ΓR` and `ΦA ⊣ ΓA`, the unit of
+/-- `ΓR` of the transported unit.  For adjunctions `ΦR ⊣ ΓR` and `ΦA ⊣ ΓA`, the unit of
 `ΦR ⊣ ΓR` at `ra M` followed by `ΓR` of `transportUnit` is `ra` of the unit of `ΦA ⊣ ΓA` at `M`
 followed by the conjugate of `βf` at `ΦA M`. -/
 theorem unit_comp_map_transportUnit {ΓR : C₂ ⥤ C₁} {ΓA : D₂ ⥤ D₁} (adjΦR : ΦR ⊣ ΓR)
@@ -124,10 +119,10 @@ variable {CR CA CR' CA' DV DU DW DP : Type*} [Category CR] [Category CA] [Catego
   (βf : ΦR ⋙ Lf ≅ Da ⋙ ΦA) (βf' : ΦR' ⋙ Lf' ≅ Da' ⋙ ΦA')
   (βg : ΦR ⋙ Lg ≅ Db ⋙ ΦR') (βg' : ΦA ⋙ Lg' ≅ Db' ⋙ ΦA')
 
-/-- **Transport of the base change map.**  If the `β` are compatible with the identifications of
-the two composites around the squares (`hhex`), then `Lg` of the transpose of `βf` followed by
-the base change map of the second square at `Φ_A M` is `βg`, then `Φ_{R'}` of the base change map
-of the first square at `M`, then the transpose of `βf'` and `Rf'` of `βg'⁻¹`. -/
+/-- Suppose that the `β` are compatible with the isomorphisms between the two composites around the
+squares. Then `Lg` of the transpose of `βf`, followed by the base change map of the second square at
+`Φ_A M`, is the composite of `βg`, of `Φ_{R'}` of the base change map of the first square at `M`, of
+the transpose of `βf'` and of `Rf'` of `βg'⁻¹`. -/
 theorem map_transport
     (hhex : ∀ N : CR, Lf'.map (βg.hom.app N) ≫ βf'.hom.app (Db.obj N) ≫
         ΦA'.map (egr.hom.app N ≫ efr.inv.app N) =
@@ -152,15 +147,13 @@ theorem map_transport
   have hh := hhex (ra.obj M)
   simp only [Functor.map_comp] at hh
   rw [reassoc_of% hh, ← reassoc_of% h₂, Iso.hom_inv_id_app]
-  exact (congrArg (fun t => eg.hom.app (ΦR.obj (ra.obj M)) ≫ ef.inv.app (ΦR.obj (ra.obj M)) ≫
+  exact (congrArg (fun t ↦ eg.hom.app (ΦR.obj (ra.obj M)) ≫ ef.inv.app (ΦR.obj (ra.obj M)) ≫
     Lg'.map (βf.hom.app (ra.obj M)) ≫ t)
     (Category.comp_id (Lg'.map (ΦA.map (adja.counit.app M))))).symm
 
-/-- **Transport of the base change map up to a central automorphism.**  If the `β` are
-compatible with the identifications of the composites around the squares only up to `Φ_{A'}` of
-an automorphism `t` of the identity functor of the corner `CA'` (`hhex`), then the base change map
-of the second square at `Φ_A M` is still `Φ_{R'}` of the base change map of the first square,
-read through the transposes of the `β`, with `βg'` corrected by `t`. -/
+/-- The form of `map_transport` in which the `β` are compatible with the isomorphisms between the
+composites around the squares up to `Φ_{A'}` of an automorphism `t` of the identity functor of
+`CA'`; the map `βg'` is then composed with `t`. -/
 theorem map_transport_of_central (t : 𝟭 CA' ≅ 𝟭 CA')
     (hhex : ∀ N : CR, Lf'.map (βg.hom.app N) ≫ βf'.hom.app (Db.obj N) ≫
         ΦA'.map (egr.hom.app N ≫ efr.inv.app N) =
@@ -192,11 +185,10 @@ theorem hhex_of_comp_eq (t : 𝟭 CA' ≅ 𝟭 CA')
   rw [ΦA'.map_comp, h']
   simp only [← ΦA'.map_comp, hn, Iso.hom_inv_id_app_assoc]
 
-/-- **Invertibility transported along the squares.**  Under the hypotheses of
-`map_transport_of_central`, if the transposed units are invertible and `Φ_{R'}` reflects
-isomorphisms, the base change map of the second square at `Φ_A M` followed by `Rf'` of `βg'`
-and of `Φ_{A'} φ` is invertible exactly when the base change map of the first square at `M`
-followed by `ra' φ` is. -/
+/-- Under the hypotheses of `map_transport_of_central`, suppose that the transposed units are
+isomorphisms and that `Φ_{R'}` reflects isomorphisms. Then the base change map of the second square
+at `Φ_A M`, followed by `Rf'` of `βg'` and of `Φ_{A'} φ`, is an isomorphism if and only if the base
+change map of the first square at `M` followed by `ra' φ` is. -/
 theorem isIso_map_comp_iff_of_central (t : 𝟭 CA' ≅ 𝟭 CA')
     (hhex : ∀ N : CR, Lf'.map (βg.hom.app N) ≫ βf'.hom.app (Db.obj N) ≫
         ΦA'.map (egr.hom.app N ≫ efr.inv.app N) =
@@ -250,14 +242,14 @@ theorem app_eq_app_of_unit (τ τ' : Rf ⋙ Lg ⟶ Lg' ⋙ Rf')
     exact (congrArg (· ≫ σ.app K) (Lg.map_id _)).trans (Category.id_comp _) |>.symm
   rw [key τ, key τ', reassoc_of% (h (Rf.obj K))]
 
-/-- **The unit characterization of the base change map.**  A morphism of functors
-`τ : Rf ⋙ Lg ⟶ Lg' ⋙ Rf'` such that `Lg` of the unit of `Lf ⊣ Rf` followed by `τ` is the unit of
-`Lf' ⊣ Rf'` followed by `Rf'` of the comparison of the two composites is the base change map. -/
+/-- Let `τ : Rf ⋙ Lg ⟶ Lg' ⋙ Rf'` be a natural transformation such that `Lg` of the unit of
+`Lf ⊣ Rf` followed by `τ` is the unit of `Lf' ⊣ Rf'` followed by `Rf'` of the comparison of the two
+composites. Then `τ` is the base change map. -/
 theorem app_eq_map_of_unit (τ : Rf ⋙ Lg ⟶ Lg' ⋙ Rf')
     (h : ∀ N : A, Lg.map (adjf.unit.app N) ≫ τ.app (Lf.obj N) =
       adjf'.unit.app (Lg.obj N) ≫ Rf'.map (eg.hom.app N ≫ ef.inv.app N)) (K : B) :
     τ.app K = map adjf adjf' eg ef K :=
-  app_eq_app_of_unit adjf τ (twoSquare adjf adjf' eg ef) (fun N => (h N).trans
+  app_eq_app_of_unit adjf τ (twoSquare adjf adjf' eg ef) (fun N ↦ (h N).trans
     (unit_mateEquiv adjf adjf' (pullbackComparison eg ef) N).symm) K
 
 end Unit

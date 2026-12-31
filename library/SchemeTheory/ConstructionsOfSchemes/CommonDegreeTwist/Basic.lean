@@ -2,46 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CommonDegreeTwist/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenCover
 public import SchemeTheory.ConstructionsOfSchemes.GoodOpenClose.Basic
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # A common-degree cover makes the divisible twists invertible
 
-Let `S` be a graded ring and `Y` an open of `Proj(S)` admitting a finite cover by standard opens
-`D₊(f)` with every `f` homogeneous of one common positive degree `d`. Then `Y` is contained in
-the invertible locus `W_d`, and for every integer `n` the restriction of `𝒪(dn)` to `Y` is
-invertible.
-
-The cover is `AlgebraicGeometry.Proj.CommonDegreeCover`, which bundles the common positive
-degree, the finite family of homogeneous elements of that degree, and the covering equality;
-`AlgebraicGeometry.Proj.commonDegreeCover` produces one from quasi-compactness of `Y`.
+Let `S` be a graded ring and `Y` an open of `Proj(S)` with a finite cover by standard opens `D₊(f)`,
+every `f` homogeneous of one positive degree `d`. Then `Y` lies in the invertible locus `W_d`, and
+the restriction of `𝒪(dn)` to `Y` is invertible for every integer `n`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.CommonDegreeTwist.le_whereInvertible` places such a cover inside the
-  invertible locus `W_d` of Tag 01MU.
-* `DCAG.AlgebraicGeometry.CommonDegreeTwist.isInvertible_restrict_twistingSheaf_mul_degree`:
-  the restriction of `𝒪(dn)` to `Y` is invertible.
-
-## The route
-
-Both steps are applications of results about Tag 01MU's open `W_d`.
-
-* `DCAG.AlgebraicGeometry.GoodOpenClose.whereInvertible_eq_iSup_basicOpen_mul` identifies `W_d`
-  with the union of the standard opens `D₊(fg)` for homogeneous `f`, `g` with
-  `deg f = deg g + d`. Each member `D₊(f)` of the cover is one of those opens, with `g = 1` of
-  degree `0`, so the cover — and hence `Y` — lies in `W_d`.
-* `DCAG.AlgebraicGeometry.GoodOpenClose.isGoodOpen_iff_le_whereInvertible` turns that
-  containment back into goodness of `Y`, whose first clause is the invertibility assertion.
-
-Positivity of the common degree is therefore not used: it is carried in the bundled cover because
-Tag 01MW's statement carries it, and the Tag 01MU results do not need it.
+* `DCAG.AlgebraicGeometry.CommonDegreeTwist.le_whereInvertible`: An open covered by standard opens
+  of homogeneous elements of one degree `d` is contained in the invertible locus `W_d` ([Stacks, Tag
+  01MW (1)]).
+* `DCAG.AlgebraicGeometry.CommonDegreeTwist.isInvertible_restrict_twistingSheaf_mul_degree`: On an
+  open covered by standard opens of homogeneous elements of one degree `d`, the twists `𝒪(dn)` are
+  invertible ([Stacks, Tag 01MW (2)]).
 
 ## References
 
@@ -62,8 +45,8 @@ universe u
 variable {σ : Type*} {A : Type u} [CommRing A] [SetLike σ A]
   [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-/-- **Tag 01MW (1).** An open covered by homogeneous standard opens of one common degree `d` is
-contained in the invertible locus `W_d`. -/
+/-- An open covered by standard opens of homogeneous elements of one degree `d` is contained in the
+invertible locus `W_d` ([Stacks, Tag 01MW (1)]). -/
 theorem le_whereInvertible (Y : (AlgebraicGeometry.Proj 𝒜).Opens)
     (c : AlgebraicGeometry.Proj.CommonDegreeCover 𝒜 Y) :
     Y ≤ ProjInvertibleLocus.whereInvertible 𝒜 c.degree := by
@@ -84,8 +67,8 @@ theorem le_whereInvertible (Y : (AlgebraicGeometry.Proj 𝒜).Opens)
             AlgebraicGeometry.Proj.basicOpen 𝒜 ((x : A) * (y : A)) :=
           le_iSup_of_le 0 <| le_iSup_of_le f' <| le_iSup_of_le g le_rfl
 
-/-- **Tag 01MW (2).** Every integral multiple of a common covering degree gives an invertible
-twist on the covered open subscheme of `Proj`. -/
+/-- On an open covered by standard opens of homogeneous elements of one degree `d`, the twists
+`𝒪(dn)` are invertible ([Stacks, Tag 01MW (2)]). -/
 @[ega "II 2.5.8"]
 theorem isInvertible_restrict_twistingSheaf_mul_degree
     (Y : (AlgebraicGeometry.Proj 𝒜).Opens)

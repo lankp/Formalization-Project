@@ -8,7 +8,7 @@ module
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.NoetherianOfFiniteTypeOverIntegers
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SectionSpaceFinitePart
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedEtaleDiagonalChartDecomposition
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedHigherDirectImageQuasicoherent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedBaseChangeSquare
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
 public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.RelativeDual
 public import TopicsForDerivedCategoriesInGeometry.Duality.EtaleShriek
@@ -71,8 +71,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -106,13 +104,13 @@ variable {f}
 /-- `Δ_f^! ≅ LΔ_f^*` for the compactification `diagCompactification` of the diagonal of an
 étale morphism: `𝟙^× ≅ 𝟭`. -/
 def upperShriekDiagIso (hét : IsEtale B S hS f.hom)
-    (hWN : IsNoetherian B S hS B.contains_terminal (selfFibreSquare B S hS f).1) :
+    (hWN : IsNoetherian B S hS (selfFibreSquare B S hS f).1) :
     upperShriek (diagCompactification f hét) hWN.1 hWN.2.1 ≅ pullQc (selfFibreDiagonal B S hS f) :=
   Functor.isoWhiskerRight (upperTimesIdIso (selfFibreSquare B S hS f)
     ((diagCompactification f hét).isQcqsHom_p hWN.1 hWN.2.1)) _ ≪≫ Functor.leftUnitor _
 
 /-- `𝟙^! ≅ 𝟭` on `D_qc(Y)` for the compactification of the identity by itself. -/
-def upperShriekIdIso (hYN : IsNoetherian B S hS B.contains_terminal Y.1) :
+def upperShriekIdIso (hYN : IsNoetherian B S hS Y.1) :
     upperShriek (Compactification.ofProper (𝟙 Y) (AlgebraicSpace.isProperHom_id Y))
       hYN.1 hYN.2.1 ≅ 𝟭 _ :=
   Functor.isoWhiskerRight (upperTimesIdIso Y (isQcqsHom_of_qcqs _ hYN.1 hYN.2.1 hYN.2.1)) _ ≪≫
@@ -121,7 +119,7 @@ def upperShriekIdIso (hYN : IsNoetherian B S hS B.contains_terminal Y.1) :
 /-- For every compactification of an endomorphism of `Y` equal to the identity, its upper shriek
 functor is isomorphic to the identity of `D_qc(Y)`. -/
 theorem nonempty_upperShriek_iso_id {g : Y ⟶ Y} (hg : g = 𝟙 Y) (c : Compactification g)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) :
+    (hYN : IsNoetherian B S hS Y.1) :
     Nonempty (upperShriek c hYN.1 hYN.2.1 ≅ 𝟭 (AlgebraicSpace.Dqc Y).FullSubcategory) := by
   subst hg
   obtain ⟨e⟩ := nonempty_upperShriek_iso c
@@ -131,26 +129,26 @@ theorem nonempty_upperShriek_iso_id {g : Y ⟶ Y} (hg : g = 𝟙 Y) (c : Compact
 
 /-- An étale separated morphism of Noetherian algebraic spaces is a 1-morphism of
 `(Sp/S)_{Noeth,sep,fp}`. -/
-theorem isNoethSepFpHom_of_isEtale (hYN : IsNoetherian B S hS B.contains_terminal Y.1)
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hsep : IsSeparated B S hS f.hom)
+theorem isNoethSepFpHom_of_isEtale (hYN : IsNoetherian B S hS Y.1)
+    (hXN : IsNoetherian B S hS X.1) (hsep : IsSeparated B S hS f.hom)
     (hét : IsEtale B S hS f.hom) : IsNoethSepFpHom f where
   noetherian_source := hYN
   noetherian_target := hXN
   separated := hsep
   finitePresentation := ⟨isLocallyOfFinitePresentation_of_isEtale B S hS hét,
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXN.2.1 hYN.1 f.hom,
+    isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXN.2.1 hYN.1 f.hom,
     isQuasiSeparated_of_isSeparated B S hS hsep⟩
 
 /-- The fibre product `Y ×_X Y` is Noetherian for `f : Y ⟶ X` separated étale between Noetherian
 algebraic spaces: its projection to `Y` is separated of finite type. -/
-theorem isNoetherian_selfFibre (hYN : IsNoetherian B S hS B.contains_terminal Y.1)
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hsep : IsSeparated B S hS f.hom)
-    (hét : IsEtale B S hS f.hom) : IsNoetherian B S hS B.contains_terminal
+theorem isNoetherian_selfFibre (hYN : IsNoetherian B S hS Y.1)
+    (hXN : IsNoetherian B S hS X.1) (hsep : IsSeparated B S hS f.hom)
+    (hét : IsEtale B S hS f.hom) : IsNoetherian B S hS
     (selfFibreSquare B S hS f).1 := by
   have sq := IsPullback.of_hasPullback f.hom f.hom
   have hqc : IsQuasiCompact B S hS f.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXN.2.1 hYN.1 f.hom
-  exact isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal
+    isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXN.2.1 hYN.1 f.hom
+  exact isNoetherian_of_isFiniteType_of_isQuasiSeparated
     (selfFibreSquare B S hS f).2 Y.2
     (selfFibreFst B S hS f).hom
     ⟨isLocallyOfFiniteType_of_isEtale B S hS Y.2
@@ -170,8 +168,8 @@ theorem dplusQc_structureQcObj (X : AlgebraicSpaces B S hS) :
 /-- `Δ_f^! ∘ r₁^! ≅ 𝟭` for the first projection `r₁ : Y ×_X Y ⟶ Y`: `r₁ ∘ Δ_f = 𝟙` is proper
 ([GL26, Lemma 2.21 (3)]). -/
 theorem nonempty_upperShriek_selfFibreFst_comp_diag (hYN :
-    IsNoetherian B S hS B.contains_terminal Y.1)
-    (hWN : IsNoetherian B S hS B.contains_terminal (selfFibreSquare B S hS f).1)
+    IsNoetherian B S hS Y.1)
+    (hWN : IsNoetherian B S hS (selfFibreSquare B S hS f).1)
     (hét : IsEtale B S hS f.hom)
     (c : Compactification (selfFibreFst B S hS f)) :
     Nonempty (upperShriek c hYN.1 hYN.2.1 ⋙
@@ -198,8 +196,8 @@ theorem nonempty_upperShriek_selfFibreFst_comp_diag (hYN :
 
 /-- **`f^!𝒪_X ≅ 𝒪_Y`** for `f : Y ⟶ X` separated étale between Noetherian algebraic spaces and
 every compactification of `f`. -/
-theorem nonempty_upperShriek_structureQcObj_iso (hYN : IsNoetherian B S hS B.contains_terminal Y.1)
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hsep : IsSeparated B S hS f.hom)
+theorem nonempty_upperShriek_structureQcObj_iso (hYN : IsNoetherian B S hS Y.1)
+    (hXN : IsNoetherian B S hS X.1) (hsep : IsSeparated B S hS f.hom)
     (hét : IsEtale B S hS f.hom) (c : Compactification f) :
     Nonempty ((upperShriek c hXN.1 hXN.2.1).obj (structureQcObj X) ≅ structureQcObj Y) := by
   have hWN := isNoetherian_selfFibre hYN hXN hsep hét
@@ -264,8 +262,8 @@ spaces.  Then $f^!$ is naturally isomorphic to $\mathbf{L}f^\ast$ on
 $D_{\operatorname{qc}}(X)$. -/
 @[paper GL26b "lem:upper_shriek_equals_pullback_for_etale"]
 theorem nonempty_upperShriek_iso_pullQc_of_isEtale (hYN :
-    IsNoetherian B S hS B.contains_terminal Y.1)
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hsep : IsSeparated B S hS f.hom)
+    IsNoetherian B S hS Y.1)
+    (hXN : IsNoetherian B S hS X.1) (hsep : IsSeparated B S hS f.hom)
     (hét : IsEtale B S hS f.hom) (c : Compactification f) :
     Nonempty (upperShriek c hXN.1 hXN.2.1 ≅ pullQc f) := by
   obtain ⟨e⟩ := nonempty_upperShriek_structureQcObj_iso hYN hXN hsep hét c
@@ -295,8 +293,8 @@ Noetherian algebraic spaces with a Nagata compactification, and `j^! ≅ Lj^*`. 
 theorem nonempty_upperShriek_iso_pullQc_opensInclusion (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) [AlgebraicGeometry.IsNoetherian S]
     (U : S.Opens) :
-    ∃ (_ : IsNoetherian B S hS B.contains_terminal (opensSpace B S hS U).1)
-      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
+    ∃ (_ : IsNoetherian B S hS (opensSpace B S hS U).1)
+      (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1)
       (c : Compactification (opensInclusion B S hS U)),
       IsSeparated B S hS (opensInclusion B S hS U).hom ∧
         IsEtale B S hS (opensInclusion B S hS U).hom ∧
@@ -310,9 +308,9 @@ theorem nonempty_upperShriek_iso_pullQc_opensInclusion (B : BigFppfSite.{u}) (S 
       (openSubobject B S hS (Over.mk (𝟙 (B.obj hS))) U.ι inferInstance)) := by
     rw [toScheme_obj_openSubobject]
     exact hUS
-  have hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1 :=
+  have hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1 :=
     isNoetherian_yoneda_of_isNoetherian _
-  have hUN : IsNoetherian B S hS B.contains_terminal (opensSpace B S hS U).1 :=
+  have hUN : IsNoetherian B S hS (opensSpace B S hS U).1 :=
     isNoetherian_yoneda_of_isNoetherian _
   have hj := isOpenImmersion_opensInclusion B S hS U
   have hsep := isSeparated_of_isImmersion B S hS (isImmersion_of_isOpenImmersion B S hS hj)

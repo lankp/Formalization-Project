@@ -2,72 +2,69 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/HigherDirectImage/DerivedSectionsOfAPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
 public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.PushforwardOfAnInjective
-public import Preliminaries.DerivedCategories.DerivedCategory.CompositionComparisonIso
-public import Preliminaries.DerivedCategories.DerivedCategory.CompositionOfRightDerivedFunctors
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorPlusComparisons
 public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.DerivedCategories.DerivedCategory.BaseChangeBoundedBelow
 
 /-!
-# Derived sections and pushforward
+# Derived sections and direct image
 
-For a morphism of ringed spaces, derived sections over an open commute with derived
-pushforward after restricting scalars along the induced map on sections of the structure
-sheaves.
+For a morphism `f : X ⟶ Y` of ringed spaces and an open `V ⊆ Y`, derived sections over `f⁻¹(V)`,
+with scalars restricted to `Γ(V, 𝒪_Y)`, are the derived sections over `V` of the derived direct
+image.
 
 ## Main definitions
 
-* `sectionsRestrictionIso` identifies sections of a pushforward with sections on the inverse
-  image by the identity on sections.
-* `rightDerivedSectionsRestrictionIso` is the natural isomorphism expressing the commutative
-  square of bounded-below derived categories.
-
-## Implementation notes
-
-An open `V` of the target is sent by `opensMap f` to its inverse image in the source.
-`rightDerivedSectionsRestrictionIso` gives the general square; taking `V = ⊤` gives the
-global-sections square. Its characterization uses the homotopy-category units, so it applies
-to every bounded-below complex, in particular to every injective resolution.
-
-Both vertical arrows of the square are the right derived functors of the corresponding
-underived functors, with their canonical comparisons, rather than arbitrary isomorphic
-functors. The square is assembled from two instances of [Stacks, Tag 015M]
-(`CategoryTheory.Functor.isIso_iff_rightAcyclic_obj_injective`), one for each of the two
-composites. Along the top and right side the acyclicity input is that restriction of scalars
-is exact, so that every module is right acyclic for it (`rightAcyclic_restrictScalars`);
-along the left and bottom side it is that the pushforward of an injective module has acyclic
-sections, which is part (2) of [Stacks, Tag 01EX]
-(`DCAG.Cohomology.PushforwardAcyclic.pushforward_injective_rightAcyclic`). The two
-canonical isomorphisms have for sources the right derived functors of the two underived
-composites, which agree only up to the isomorphism `sectionsRestrictionIso` between them, so
-the middle of the square is the isomorphism of right derived functors that it induces
-(`CategoryTheory.Functor.rightDerivedNatIso`).
-
-`squareIso` and `squareIso_hom_app` record this assembly for an arbitrary commutative square
-of additive functors, and the two results about ringed spaces are the instance of it at hand.
-Stating the assembly abstractly is also what keeps the file free of compiler options: the
-concrete statements name the four functors directly rather than through local `let`
-abbreviations, so that typechecking them needs no definitional unfolding of the pushforward
-of the structure sheaf — the source of restriction of scalars is
-`Γ(V, (opensMap f)_* 𝒪_X)`, and that it is `Γ(f⁻¹V, 𝒪_X)` is true by unfolding
-`Functor.sheafPushforwardContinuous`, which instance search does not do.
+* `squareIso`: the square of right derived functors of a commutative square of additive functors.
+* `sectionsRestrictionIso`: sections of a direct image over `V` are sections over `f⁻¹(V)`.
+* `rightDerivedSectionsRestrictionIso`: the commutative square of bounded below derived categories.
 
 ## References
 
 * [Stacks Project, Tag 01EZ](https://stacks.math.columbia.edu/tag/01EZ)
 * [Stacks Project, Tag 01EX](https://stacks.math.columbia.edu/tag/01EX)
 * [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
-* [Stacks Project, Tag 05T2](https://stacks.math.columbia.edu/tag/05T2)
-* [Stacks Project, Tag 05T8](https://stacks.math.columbia.edu/tag/05T8)
 -/
 
 @[expose] public section
@@ -79,56 +76,6 @@ universe u
 namespace DCAG.Cohomology.DerivedPushforwardSections
 
 attribute [local instance] HasDerivedCategory.standard
-
-/-! ### The canonical comparison for a composite of right derived functors -/
-
-section Composition
-
--- As in `Preliminaries.DerivedCategories.DerivedCategory.CompositionOfRightDerivedFunctors`:
--- this section mentions `Functor.rightDerivedFunctorPlus` throughout, so the cheap instance
--- that gets pointwise right derivability from `EnoughInjectives` is given precedence over the
--- one that would embark on proving termwise injectivity of an unknown complex.
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-
-variable {A B C : Type*} [Category* A] [Category* B] [Category* C]
-  [Abelian A] [Abelian B] [Abelian C]
-  [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory C]
-  (F : A ⥤ B) (G : B ⥤ C) [F.Additive] [G.Additive]
-  [EnoughInjectives A] [EnoughInjectives B]
-
--- The canonical comparison itself is `CategoryTheory.Functor.rightDerivedFunctorPlusComp`
--- ([Stacks, Tag 05T2]), with its unit `Functor.rightComparisonUnit` and its characterising
--- factorizations `Functor.rightDerivedFunctorPlusComp_fac` and
--- `Functor.rightDerivedFunctorPlusComp_fac_app`, none of which needs an acyclicity hypothesis.
--- What this section adds is its invertibility under `hFG` ([Stacks, Tag 015M]), which is a
--- weaker hypothesis than the `F.PreservesInjectiveObjects` that
--- `Functor.isIso_rightDerivedFunctorPlusComp` and `Functor.rightDerivedFunctorPlusCompIso`
--- are stated under.
-
-variable (hFG : ∀ I : A, Injective I → G.rightAcyclic (F.obj I))
-
-include hFG in
-/-- **[Stacks, Tag 015M].** If `F` carries the injective objects of `𝒜` to objects that are
-right acyclic for `G`, the canonical map `R(G ∘ F) ⟶ RG ∘ RF` of [Stacks, Tag 05T2],
-`CategoryTheory.Functor.rightDerivedFunctorPlusComp`, is an isomorphism. This is the direction
-of the criterion `CategoryTheory.Functor.isIso_iff_rightAcyclic_obj_injective` complementary to
-`CategoryTheory.Functor.isIso_rightDerivedFunctorPlusComp`, which draws the same conclusion
-from the stronger hypothesis that `F` preserve injective objects. -/
-theorem isIso_compComparison : IsIso (Functor.rightDerivedFunctorPlusComp F G) :=
-  (Functor.isIso_iff_rightAcyclic_obj_injective F G _
-    (Functor.rightDerivedFunctorPlusComp_fac F G)).2 hFG
-
-/-- The canonical isomorphism `R(G ∘ F) ≅ RG ∘ RF` of [Stacks, Tag 015M], under the
-acyclicity hypothesis `hFG`. Its `hom` is the canonical map of [Stacks, Tag 05T2], so it is
-the same isomorphism as `CategoryTheory.Functor.rightDerivedFunctorPlusCompIso` wherever the
-stronger hypothesis `F.PreservesInjectiveObjects` of that one holds as well. -/
-noncomputable def compIso :
-    (F ⋙ G).rightDerivedFunctorPlus ≅
-      F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus :=
-  haveI := isIso_compComparison F G hFG
-  asIso (Functor.rightDerivedFunctorPlusComp F G)
-
-end Composition
 
 /-! ### The derived square attached to a commutative square of additive functors -/
 
@@ -144,8 +91,8 @@ variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* 
   [F₁.Additive] [G₁.Additive] [F₂.Additive] [G₂.Additive]
   (e : F₁ ⋙ G₁ ≅ F₂ ⋙ G₂)
 
-/-- The isomorphism of functors `K⁺(𝒜) ⥤ D⁺(𝒟)` that a commutative square `e` induces
-between the two underived composites, after passing to the derived category of the target. -/
+/-- The isomorphism of functors `K⁺(𝒜) ⥤ D⁺(𝒟)` induced by a commutative square of additive
+functors. -/
 noncomputable def squareUnitIso :
     (F₁ ⋙ G₁).mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ≅
       (F₂ ⋙ G₂).mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh :=
@@ -157,60 +104,25 @@ noncomputable def squareUnitIso :
 variable (h₁ : ∀ I : A, Injective I → G₁.rightAcyclic (F₁.obj I))
   (h₂ : ∀ I : A, Injective I → G₂.rightAcyclic (F₂.obj I))
 
-/-- **The derived square.** Given a commutative square `e : F₁ ⋙ G₁ ≅ F₂ ⋙ G₂` of additive
-functors in which `F₁` carries injectives to `G₁`-acyclic objects and `F₂` carries injectives
-to `G₂`-acyclic objects, the square of bounded-below right derived functors commutes:
-`RF₁ ⋙ RG₁ ≅ RF₂ ⋙ RG₂`. It is the composite of the inverse of the canonical isomorphism
-`R(G₁ ∘ F₁) ≅ RG₁ ∘ RF₁`, the isomorphism of right derived functors induced by `e`, and the
-canonical isomorphism `R(G₂ ∘ F₂) ≅ RG₂ ∘ RF₂`. -/
+/-- **The derived square.** Let `e : F₁ ⋙ G₁ ≅ F₂ ⋙ G₂` be a commutative square of additive functors
+such that `F₁` carries injectives to `G₁`-acyclic objects and `F₂` carries injectives to
+`G₂`-acyclic objects. Then `RF₁ ⋙ RG₁ ≅ RF₂ ⋙ RG₂` on bounded below derived categories. -/
 noncomputable def squareIso :
     F₁.rightDerivedFunctorPlus ⋙ G₁.rightDerivedFunctorPlus ≅
       F₂.rightDerivedFunctorPlus ⋙ G₂.rightDerivedFunctorPlus :=
-  (compIso F₁ G₁ h₁).symm.trans
+  (Functor.rightDerivedFunctorPlusCompIsoOfRightAcyclic F₁ G₁ h₁).symm.trans
     ((Functor.rightDerivedNatIso
         (F₁ ⋙ G₁).rightDerivedFunctorPlus (F₂ ⋙ G₂).rightDerivedFunctorPlus
         (F₁ ⋙ G₁).rightDerivedFunctorPlusUnith (F₂ ⋙ G₂).rightDerivedFunctorPlusUnith
         (HomotopyCategory.Plus.quasiIso A)
-        (squareUnitIso F₁ G₁ F₂ G₂ e)).trans (compIso F₂ G₂ h₂))
+        (squareUnitIso F₁ G₁ F₂ G₂ e)).trans
+      (Functor.rightDerivedFunctorPlusCompIsoOfRightAcyclic F₂ G₂ h₂))
 
 end Square
 
-/-! ### Restriction of scalars is exact -/
-
-section RestrictScalars
-
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-
-/-- Restriction of scalars along a ring homomorphism is exact, so every module is right
-acyclic for it: the class of all objects is adapted to it in the sense of
-[Stacks, Tag 05T8]. -/
-theorem rightAcyclic_restrictScalars {R S : Type u} [Ring R] [Ring S] (g : R →+* S)
-    (M : ModuleCat.{u} S) : (ModuleCat.restrictScalars.{u} g).rightAcyclic M := by
-  have : PreservesFiniteLimits (ModuleCat.restrictScalars.{u} g) :=
-    ⟨fun _ _ _ => ⟨fun {_} => inferInstance⟩⟩
-  exact Functor.le_rightAcyclic _ ⊤ (fun N => ⟨N, trivial, 𝟙 N, inferInstance⟩)
-    (fun _ hS _ _ => ⟨trivial, hS.map_of_exact _⟩) M trivial
-
-end RestrictScalars
-
-/-! ### Additivity of the pushforward of modules -/
-
-section PushforwardAdditive
-
-/-- Pushforward of modules along a morphism of ringed spaces is a right adjoint. -/
-local instance modulePushforwardIsRightAdjoint {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
-    (RingedSpaceModuleAdjunction.modulePushforward f).IsRightAdjoint :=
-  RingedSpaceModuleAdjunction.modulePushforward_isRightAdjoint f
-
 attribute [local instance] Limits.preservesBinaryBiproducts_of_preservesBinaryProducts
-
-/-- Pushforward of modules along a morphism of ringed spaces is additive: being a right
-adjoint it preserves products, hence binary biproducts. -/
-theorem modulePushforward_additive {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
-    (RingedSpaceModuleAdjunction.modulePushforward f).Additive :=
-  Functor.additive_of_preservesBinaryBiproducts _
-
-end PushforwardAdditive
+  RingedSpaceModuleAdjunction.modulePushforward_isRightAdjoint
+  RingedSpaceModuleAdjunction.modulePushforward_additive
 
 /-! ### Derived sections and pushforward for a morphism of ringed spaces -/
 
@@ -218,23 +130,20 @@ section RingedSpace
 
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
--- Seated from `PushforwardOfAnInjective`, not restated; inside this section, since a local
--- attribute reverts at its `end`. The `Abelian` one is a memoising shortcut: without it the goal
--- inside the `HasRightDerivedFunctor` elaboration exhausts its 20000-heartbeat budget.
+/-- Restriction of scalars along a ring homomorphism is exact, so every module is right acyclic for
+it. -/
+theorem rightAcyclic_restrictScalars {R S : Type u} [Ring R] [Ring S] (g : R →+* S)
+    (M : ModuleCat.{u} S) : (ModuleCat.restrictScalars.{u} g).rightAcyclic M :=
+  have : PreservesFiniteLimits (ModuleCat.restrictScalars.{u} g) :=
+    ⟨fun _ _ _ ↦ ⟨fun {_} ↦ inferInstance⟩⟩
+  Functor.rightAcyclic_of_exact _ M
+
+-- A shortcut: the search for this instance is slow.
 attribute [local instance]
   DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian
 
-/-- Pushforward of modules along a morphism of ringed spaces is additive: being a right
-adjoint it preserves products, hence binary biproducts. -/
-local instance modulePushforwardAdditive {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
-    (RingedSpaceModuleAdjunction.modulePushforward f).Additive :=
-  modulePushforward_additive f
-
-/-- Restriction of scalars along the structure morphism is additive, stated with the source
-category spelled as the target of sections over `f⁻¹V`. The `Mathlib` instance spells it as
-`Γ(V, (opensMap f)_* 𝒪_X)` instead; the two agree only after unfolding
-`Functor.sheafPushforwardContinuous`, which instance search does not do, so the square below
-needs this form. -/
+/-- Restriction of scalars along `Γ(V, 𝒪_Y) → Γ(f⁻¹(V), 𝒪_X)` is additive. Instance search does not
+identify the source ring with `Γ(V, f_* 𝒪_X)`. -/
 local instance restrictScalarsSectionsAdditive {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (V : Opens Y.carrier) :
     @Functor.Additive
@@ -246,8 +155,8 @@ local instance restrictScalarsSectionsAdditive {X Y : RingedSpace.{u, u}} (f : X
         ((RingedSpaceModuleAdjunction.structureSheafHom f).hom.app (op V)).hom) :=
   ⟨by intros; rfl⟩
 
-/-- Sections of a pushforward are sections on the inverse image, with scalars restricted
-along the structure morphism. The identification is the identity on sections. -/
+/-- Sections of a direct image over `V` are sections over `f⁻¹(V)`, with scalars restricted to
+`Γ(V, 𝒪_Y)`. -/
 @[simps! hom_app inv_app]
 noncomputable def sectionsRestrictionIso
     {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) (V : Opens Y.carrier) :
@@ -260,8 +169,8 @@ noncomputable def sectionsRestrictionIso
       SheafOfModules.evaluation (structureSheafRing Y) (op V) :=
   NatIso.ofComponents (fun _ ↦ Iso.refl _) (by intros; rfl)
 
-/-- The pushforward of an injective module has right acyclic sections over every open: this
-is part (2) of [Stacks, Tag 01EX], in the form the derived square takes as input. -/
+/-- The direct image of an injective module is right acyclic for sections over every open: part (2)
+of [Stacks, Tag 01EX], with the injectivity as an explicit hypothesis. -/
 theorem rightAcyclic_modulePushforward_obj {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (V : Opens Y.carrier)
     (I : SheafOfModules.{u} (structureSheafRing X)) (hI : Injective I) :
@@ -270,11 +179,10 @@ theorem rightAcyclic_modulePushforward_obj {X Y : RingedSpace.{u, u}} (f : X ⟶
   have : Injective I := hI
   DCAG.Cohomology.PushforwardAcyclic.pushforward_injective_rightAcyclic f I V
 
-/-- **Stacks 01EZ.** For a morphism `f : X ⟶ Y` of ringed spaces and an open `V` of `Y`,
-let `U = f⁻¹(V)`. The composite of derived sections over `U` with derived restriction of
-scalars along `Γ(V, 𝒪_Y) → Γ(U, 𝒪_X)` is naturally isomorphic to the composite of
-derived pushforward along `f` with derived sections over `V`. Thus the corresponding square of
-bounded-below derived categories commutes. -/
+/-- **Stacks 01EZ.** For a morphism `f : X ⟶ Y` of ringed spaces and an open `V ⊆ Y` with
+`U = f⁻¹(V)`, derived sections over `U` followed by restriction of scalars along
+`Γ(V, 𝒪_Y) → Γ(U, 𝒪_X)` agree with the derived direct image followed by derived sections over
+`V`. -/
 @[stacks 01EZ "the natural isomorphism"]
 public noncomputable def rightDerivedSectionsRestrictionIso
     {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) (V : Opens Y.carrier) :
@@ -294,7 +202,7 @@ public noncomputable def rightDerivedSectionsRestrictionIso
     (RingedSpaceModuleAdjunction.modulePushforward f)
     (SheafOfModules.evaluation (structureSheafRing Y) (op V))
     (sectionsRestrictionIso f V)
-    (fun _ _ => rightAcyclic_restrictScalars _ _)
+    (fun _ _ ↦ rightAcyclic_restrictScalars _ _)
     (rightAcyclic_modulePushforward_obj f V)
 
 end RingedSpace

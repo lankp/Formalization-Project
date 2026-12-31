@@ -6,10 +6,11 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
+public import SchemeTheory.Divisors.ProjectiveBundle.Universal
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentMayerVietoris
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentPerfectUnion
 public import Preliminaries.CohomologyOfSheaves.GlueingComplexes.Pullback
-public import SchemeTheory.Descent.QuasiCoherent.SigmaSummands
+public import SchemeTheory.Descent.QuasiCoherent.FpqcEffective
 
 /-!
 # Glueing morphisms of the derived category over a finite open cover of a scheme
@@ -60,7 +61,7 @@ theorem subsingleton_hom_derivedCategory_of_isEmpty {Y : Scheme.{u}} [IsEmpty Y]
       IsZero C := fun C => by
     rw [IsZero.iff_id_eq_zero]
     ext n : 1
-    exact (subsingleton_hom_of_isEmpty (Y := Y) (C.X n) (C.X n)).elim _ _
+    exact (DCAG.Modules.subsingleton_hom_of_isEmpty Y (C.X n) (C.X n)).elim _ _
   have hA : IsZero A :=
     IsZero.of_iso (DerivedCategory.Q.map_isZero (hC _))
       (DerivedCategory.Q.objObjPreimageIso A).symm

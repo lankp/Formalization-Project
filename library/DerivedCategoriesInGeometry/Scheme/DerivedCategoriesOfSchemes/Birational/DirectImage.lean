@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Preliminaries.Tags.Attribute
@@ -60,7 +61,7 @@ theorem IsBirational.bijective_appTop {B : CommRingCat.{u}} [IsDomain B] [IsInte
   have hγ : Function.Injective γ := Y.germToFunctionField_injective ⊤
   let : Algebra B Y.functionField := (γ.comp φ).toAlgebra
   have : IsFractionRing B Y.functionField :=
-    SeparableGoUp.isFractionRing_of_isBirational' f hf
+    SeparableGoUp.isFractionRing_functionField_of_isBirational f hf
   refine ⟨.of_comp (f := γ) (IsFractionRing.injective B Y.functionField), fun s ↦ ?_⟩
   have hs : φ.IsIntegralElem s :=
     ((Scheme.ΓSpecIso B).inv.hom.isIntegral_of_surjective

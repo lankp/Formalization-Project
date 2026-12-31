@@ -2,46 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/FiniteOverSmoothFactorization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.Ring.Basic
 public import Mathlib.FieldTheory.FinTrdeg
-public import SchemeTheory.MoreOnMorphisms.Flatness.FiniteNeighborhood
-public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-public import Mathlib.RingTheory.MvPolynomial.Localization
+public import Mathlib.Logic.Equiv.PartialEquiv
 public import Preliminaries.Fields.PurelyTranscendental
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.Sober.Defs
+public import SchemeTheory.MoreOnMorphisms.Flatness.FiniteNeighborhood
+public import SchemeTheory.MoreOnMorphisms.Thickenings
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Comparison
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.QuasiFiniteAffineSpace
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.Basic
 public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Criteria
 
 /-!
-# Comparing residue fields across an affine chart
-
-This file identifies the residue field of a point of an affine scheme with the residue field of
-the corresponding prime, compatibly with `Spec.map`, and transports pure transcendence of a field
-extension along ring isomorphisms and across such identifications.
+# Purely transcendental extensions and isomorphisms of fields
 
 ## Main results
 
-* `DCAG.Flatness.purelyTranscendental_of_ringEquiv_base` and
-  `DCAG.Flatness.purelyTranscendental_of_ringEquiv` transport pure transcendence along
-  isomorphisms of the base field, respectively of both fields of an extension.
-* `DCAG.Flatness.residueFieldIso_square` says that the residue field map of a `Spec.map`
-  agrees, after `AlgebraicGeometry.Scheme.Spec.residueFieldIso`, with the ring map on the image
-  of the structure maps; `DCAG.Flatness.residueFieldIso_square'` is the same with the
-  morphism and its defining equation as separate arguments.
-* `DCAG.Flatness.purelyTranscendental_of_factorisation` transfers pure transcendence along a
-  factorisation of an algebra map as an isomorphism, a ring map and an isomorphism.
-
-## Implementation notes
-
-Every ring is behind a variable and no residue field is ever written out: instantiating a
-written-out conclusion in this area exhausts the heartbeat budget, whereas the same term is
-free when its type is inferred.
+* `DCAG.Flatness.purelyTranscendental_of_ringEquiv_base`,
+  `DCAG.Flatness.purelyTranscendental_of_ringEquiv`: pure transcendence is invariant under
+  isomorphisms of the base field and of both fields
+* `DCAG.Flatness.purelyTranscendental_of_factorisation`: the same for an extension that factors
+  through isomorphisms and a ring map
 
 ## References
 
@@ -50,15 +36,13 @@ free when its type is inferred.
 
 @[expose] public section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MvPolynomial
+open CategoryTheory MvPolynomial
 
 universe u
 
 namespace DCAG.Flatness
 
-/-! ### Transport of pure transcendence along isomorphisms -/
-
-/-- Pure transcendence is transported along a ring isomorphism of the base field. -/
+/-- Pure transcendence is invariant under isomorphisms of the base field. -/
 theorem purelyTranscendental_of_ringEquiv_base {k k' K : Type*} [Field k] [Field k'] [Field K]
     [Algebra k K] [Algebra k' K] (e : k' ≃+* k)
     (he : ∀ a, algebraMap k' K a = algebraMap k K (e a))
@@ -72,16 +56,9 @@ theorem purelyTranscendental_of_ringEquiv_base {k k' K : Type*} [Field k] [Field
         (MvPolynomial.map e.toRingHom p) = 0 := by
       change MvPolynomial.eval₂ (algebraMap k K) (fun i : s ↦ (i : K))
         (MvPolynomial.map e.toRingHom p) = 0
-      calc
-        _ = MvPolynomial.eval₂ ((algebraMap k K).comp e.toRingHom)
-            (fun i : s ↦ (i : K)) p :=
-          MvPolynomial.eval₂_map e.toRingHom (fun i : s ↦ (i : K)) (algebraMap k K) p
-        _ = MvPolynomial.eval₂ (algebraMap k' K) (fun i : s ↦ (i : K)) p := by
-          congr 1
-          ext a
-          rw [RingHom.comp_apply]
-          exact (he a).symm
-        _ = 0 := by simpa [MvPolynomial.aeval_def] using hp
+      rw [MvPolynomial.eval₂_map, show (algebraMap k K).comp e.toRingHom = algebraMap k' K from
+        RingHom.ext fun a ↦ (he a).symm]
+      simpa [MvPolynomial.aeval_def] using hp
     exact (MvPolynomial.map_injective (f := e.toRingHom) e.injective)
       (by simpa using hind.eq_zero_of_aeval_eq_zero _ hmap)
   · refine eq_top_iff.mpr fun y _ => ?_
@@ -96,7 +73,7 @@ theorem purelyTranscendental_of_ringEquiv_base {k k' K : Type*} [Field k] [Field
     rw [hval]
     exact (IntermediateField.adjoin k' s).algebraMap_mem _
 
-/-- Pure transcendence is transported along ring isomorphisms of both fields. -/
+/-- Pure transcendence is invariant under isomorphisms of both fields. -/
 theorem purelyTranscendental_of_ringEquiv {k k' K K' : Type*}
     [Field k] [Field k'] [Field K] [Field K'] [Algebra k K] [Algebra k' K']
     (e : k' ≃+* k) (E : K ≃+* K')
@@ -107,12 +84,9 @@ theorem purelyTranscendental_of_ringEquiv {k k' K K' : Type*}
   exact purelyTranscendental_of_ringEquiv_base e he
     (AlgEquiv.purelyTranscendental (AlgEquiv.ofRingEquiv (f := E) (fun _ => rfl)))
 
-/-! ### Pure transcendence across a factorisation -/
-
-/-- **Transfer of pure transcendence along a factorisation.** If the algebra map of a field
-extension factors as an isomorphism, a morphism `m` of commutative rings, and an isomorphism, and
-if `m` is identified with the algebra map of a purely transcendental extension, then the given
-extension is purely transcendental. -/
+/-- A field extension is purely transcendental if its algebra map is the composite of an
+isomorphism, a ring map `m` and an isomorphism, where `m` corresponds to a purely transcendental
+extension. -/
 theorem purelyTranscendental_of_factorisation {E₁ E₂ : CommRingCat.{u}} {k L k₁ L₁ : Type u}
     [Field k] [Field L] [Field k₁] [Field L₁] [Algebra k L] [Algebra k₁ L₁]
     (b : CommRingCat.of k ⟶ E₁) (hb : Function.Bijective b.hom) (m : E₁ ⟶ E₂)

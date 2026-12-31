@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Limits/PullbackAlongFactoringMono.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,21 +11,6 @@ public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The pullback of a monomorphism along a morphism that factors through it
-
-If `m : A ⟶ D` is a monomorphism and `f : B ⟶ D` factors as `g ≫ m`, then the pullback of `m`
-along `f` is `B` itself: the second projection `B ×_D A ⟶ B` is an isomorphism, with inverse the
-lift of `g` and the identity.
-
-## Main results
-
-* `CategoryTheory.Limits.isIso_pullback_snd_of_factors_through_mono`.
-
-## Implementation notes
-
-The inverse is `pullback.lift g (𝟙 B)`.  That it is a section of the second projection is the
-defining property of the lift; that it is a retraction needs
-`pullback.snd m f ≫ g = pullback.fst m f`, which holds after composing with the monomorphism `m`
-because both sides then become the cartesian square's own commutation.
 -/
 
 @[expose] public section

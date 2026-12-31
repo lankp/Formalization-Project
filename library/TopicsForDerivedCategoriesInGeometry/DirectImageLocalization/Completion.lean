@@ -179,7 +179,7 @@ private theorem range_ptsMap_residueField {V : BigFppfOver B S hS} {t' : V ⟶ T
       ptsMap (representedSpaceMap B S hS t') s = x' := by
     have h : e'.hom (pointsToScheme B S hS T' (ptsMap (representedSpaceMap B S hS t') s)) =
         PrimeSpectrum.comap (residue R') (ε.hom (pointsToScheme B S hS V s)) :=
-      (congrArg e'.hom (pointsToScheme_pointsMap B S hS t' s)).trans congr($ht _)
+      (congrArg e'.hom (pointsToScheme_pointsMap_yoneda B S hS t' s)).trans congr($ht _)
     apply injective_pointsToScheme B S hS T'
     apply e'.schemeIsoToHomeo.injective
     refine h.trans (Eq.trans ?_ (pointsToScheme_eq_closedPoint_of_isClosedPt e' hx').symm)
@@ -190,8 +190,6 @@ private theorem range_ptsMap_residueField {V : BigFppfOver B S hS} {t' : V ⟶ T
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology
 
 /-! ### The equivalences -/

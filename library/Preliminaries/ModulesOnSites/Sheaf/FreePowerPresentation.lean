@@ -2,96 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FreePowerPresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
+public import Mathlib.Algebra.Category.ModuleCat.Products
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
 public import Preliminaries.ModulesOnSites.Sheaf.FreePowerArbitraryIndex
+public import Preliminaries.ModulesOnSites.Sheaf.FreePowerSheafify
 public import Preliminaries.ModulesOnSites.Sheaf.FreeTensorFree
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AlgebraBundleStalk
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPresentationExact
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SymmetricPresentationExact
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 
 /-!
-# Free presentations of the symmetric and exterior powers of a presented sheaf of modules
-
-Let `X` be a ringed space and let `M₂ --q--> M₁ --p--> M ⟶ 0` be an exact presentation of a
-sheaf of `O_X`-modules, with `M₂` and `M₁` isomorphic to free sheaves of modules on index types
-`I₂` and `I₁`. Tag 01CJ gives, for every `n ≥ 1`, the three-term exact sequence
-
-`M₂ ⊗ Sym^{n-1}(M₁) ⟶ Symⁿ(M₁) ⟶ Symⁿ(M) ⟶ 0`
-
-and its exterior analogue. This file records that the first two terms of those sequences are
-themselves free: the middle term because a symmetric or exterior power of a free sheaf of modules
-is free
-(`DCAG.SheafOfModules.symmetricPowerFreeIsoOfIsoAnyIndex`,
-`exteriorPowerFreeIsoOfIsoAnyIndex`), and the first term because the tensor product of two free
-sheaves of modules is free (`DCAG.SheafOfModules.tensorIsoFree`). So an exact presentation by
-free sheaves of modules presents every positive symmetric and exterior power by free sheaves of
-modules, on the same space and with the same presentation data.
-
-## Main results
-
-* `DCAG.SheafOfModules.exists_free_symmetricPower_presentation` and
-  `exists_free_exteriorPower_presentation`: **the general form.** For an arbitrary package of
-  algebras in the sense of Section 17.21 over `M₁` and over `M`, the complex of Tag 01CJ in
-  degree `n` is exact with epimorphic second map and has free first and middle terms, with the
-  freeness of the two index types recorded as an implication from the freeness of `I₂` and `I₁`.
-
-## Implementation notes
-
-**Nothing here is new mathematics; the file is the assembly.** Each of the three inputs is
-already proved:
-
-* the exact sequence and the epimorphy are Tag 01CJ,
-  `SheafOfModules.SymPresentation.symmetricPresentation_exact` and
-  `SheafOfModules.ExtPresentation.exteriorPresentation_exact`;
-* the middle term is free by `DCAG.SheafOfModules.symmetricPowerFreeIsoOfIsoAnyIndex` and
-  `exteriorPowerFreeIsoOfIsoAnyIndex`, which carry **no finiteness hypothesis** on the index
-  type;
-* the first term is free by `DCAG.SheafOfModules.tensorIsoFree`.
-
-**The index types are produced concretely, not existentially.** The consumer forms
-`exists_nonempty_iso_free_symmetricPower` and `exists_nonempty_iso_free_exteriorPower` hide the
-index type behind an existential, which makes the finiteness clause of the finite statements
-unprovable; the isomorphisms themselves name the index types
-(`{d : I₁ →₀ ℕ | d.degree = n}` and `Set.powersetCard I₁ n`), so the finite case is then an
-instance search. The first term's index type is the product `I₂ × …`.
-
-**The degree is peeled once, at the start.** `1 ≤ n` is turned into `n = m + 1` by `obtain`, so
-every subsequent degree is `m` or `m + 1` for a variable `m`, and `n - 1` becomes `m` by `rfl`.
-This is the discipline the symmetric-algebra development needs throughout: at a numeral degree
-the reducible `SymmetricAlgebra` is unfolded by `whnf` through a `RingCon` quotient.
-
-**The epimorphy of the presentation is an explicit hypothesis, not an instance.** The structure
-sheaf of a ringed space has two definitionally equal spellings — `structureSheafRing X` and
-`CategoryTheory.Sheaf.toRingCat (Opens.grothendieckTopology X.carrier) X.sheaf` — and `Epi` in
-the two resulting categories is not one discrimination-tree key, so an instance binder
-`[Epi S.g]` at one spelling is not found at the other. A `Prop`-valued hypothesis is exactly as
-strong and crosses the boundary at the application site, where the defeq is checked once.
-Correspondingly the general theorems are stated throughout in the `toRingCat` spelling, which is
-the one all the machinery above uses, and the four consumer forms in the `structureSheafRing`
-spelling, which is the one a ringed-space consumer uses.
-
-**Universes.** Everything is at a single universe: `RingedSpace.{u, u}` with modules in
-`SheafOfModules.{u}`. This is forced, not chosen — Tag 01CJ's stalkwise proof is stated for
-`X : TopCat.{u}` with `Osharp : Sheaf _ CommRingCat.{u}` and graded algebras in
-`GradedAlgebra.{u, u}`, and `SheafOfModules.free` takes its index type in the module universe.
-
-**No `@[stacks]` attribute.** The exact sequences are Tag 01CJ, whose covering set is already
-complete and recorded on `symmetricPresentation_exact` and `exteriorPresentation_exact`. The
-freeness of the powers is Tag 01CK clause (6), which is the assertion for a *locally* free sheaf
-of modules; what is proved here, as in `FreePowerFree`, `FreePowerSheafify` and
-`FreePowerArbitraryIndex`, is the globally free case, so the tag is declined for the same reason
-those three files decline it. The module-level analogue of this statement is
-`SymPow.symmetricPower_freePresentation` in
-`Preliminaries.CommutativeAlgebra.SymmetricPower.FreePresentation`.
+# Presentations of exterior powers
 
 ## References
 
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
 * [Stacks Project, Tag 01CJ](https://stacks.math.columbia.edu/tag/01CJ)
 * [Stacks Project, Tag 01CK](https://stacks.math.columbia.edu/tag/01CK)
 -/
@@ -111,14 +73,8 @@ variable {X : RingedSpace.{u, u}}
   {S : ShortComplex (SheafOfModules.{u}
     (toRingCat (Opens.grothendieckTopology X.carrier) X.sheaf))}
 
-/-- **An exact presentation by free sheaves of modules presents every positive exterior power by
-free sheaves of modules.** The exterior half of
-`DCAG.SheafOfModules.exists_free_symmetricPower_presentation`: for `n ≥ 1` the complex
-
-`M₂ ⊗ ⋀^{n-1}(M₁) ⟶ ⋀ⁿ(M₁) ⟶ ⋀ⁿ(M)`
-
-of Tag 01CJ is exact at the middle term, its second map is an epimorphism, and its first two
-terms are free. -/
+/-- Let `M₁ ⟶ M₂ ⟶ M₃ ⟶ 0` be exact with `M₁` and `M₂` free. Then `Λⁿ M₃`, for `n ≥ 1`, is the
+cokernel of a morphism of free modules to `Λⁿ M₂`. -/
 theorem exists_free_exteriorPower_presentation (hS : S.Exact) (hg : Epi S.g)
     (A₂ : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras
       (Opens.grothendieckTopology X.carrier) S.X₂)
@@ -143,14 +99,14 @@ theorem exists_free_exteriorPower_presentation (hS : S.Exact) (hg : Epi S.g)
       Nonempty (T.X₂ ≅ _root_.SheafOfModules.free
         (R := toRingCat (Opens.grothendieckTopology X.carrier) X.sheaf) K) := by
   classical
-  obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = m + 1 := ⟨n - 1, by omega⟩
+  obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = m + 1 := ⟨n - 1, by lia⟩
   have _ := hg
   let _ : LinearOrder I₁ := IsWellOrder.linearOrder WellOrderingRel
   have hex := _root_.SheafOfModules.ExtPresentation.exteriorPresentation_exact
     (A' := A₂.exterior) (B' := A₃.exterior) A₂.exteriorGenerator A₃.exteriorGenerator
     A₂.exterior_isExteriorAlgebra A₃.exterior_isExteriorAlgebra S.g S.f S.zero hS m
   refine ⟨_, I₂ × ↥(Set.powersetCard I₁ m), ↥(Set.powersetCard I₁ (m + 1)),
-    fun h₂ h₁ => ?_, fun h₁ => ?_, rfl, rfl, rfl,
+    fun h₂ h₁ ↦ ?_, fun h₁ ↦ ?_, rfl, rfl, rfl,
     hex.1,
     hex.2,
     ⟨tensorIsoFree (Opens.grothendieckTopology X.carrier) e₂
@@ -166,5 +122,3 @@ theorem exists_free_exteriorPower_presentation (hS : S.Exact) (hg : Epi S.g)
 end General
 
 end DCAG.SheafOfModules
-
-end

@@ -2,12 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/RestrictionGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
-public import Preliminaries.CohomologyOnSites.RestrictionGeneral
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedAboveApproximations
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
 
 /-!
 # Restriction of a perfect object to a slice, at independent universes
@@ -28,7 +30,7 @@ statements apply to the small étale site of an algebraic space.
 ## Implementation notes
 
 The proof is the one of
-`AlgebraicGeometry.RingedSite.isPseudoCoherentComplexFrom_restrictComplex_general`, with the
+`AlgebraicGeometry.RingedSite.isPseudoCoherentComplexFrom_restrictComplex`, with the
 quasi-isomorphism of the strictly perfect local model transported along the equivalence of
 Stacks 04IX between the slice of a slice and a slice, `DCAG.SheafOfModules.sliceEquiv`, which
 is exact and so preserves quasi-isomorphisms.
@@ -53,7 +55,6 @@ variable [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 variable [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{w}]
 variable [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-attribute [local instance] sliceHasSheafify sliceWEqualsLocallyBijective
 attribute [local instance] iterHasSheafify iterWEq iterHasSheafifyAll iterWEqAll
 attribute [local instance] overMapLimits overMapColimits ovFunctorLimits ovFunctorColimits
 
@@ -77,14 +78,15 @@ theorem isPerfectComplex_restrictComplex_general
     obtain ⟨P, hP, α, hα⟩ := hdata (Over.Hom.left f) hf
     let Fe := (DCAG.SheafOfModules.sliceEquiv
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V W).functor
+    have : Fe.Additive := Functor.additive_of_preserves_binary_products _
     let Fec := Fe.mapHomologicalComplex (ComplexShape.up ℤ)
     let e : Fec.obj (X.restrictComplex K W.left) ≅
         (X.over V).restrictComplex (X.restrictComplex K V) W :=
       Fec.mapIso
           ((DCAG.SheafOfModules.overFunctorMapComplexIso.{w}
             (DCAG.SheafOfModules.Tensor.ringSheaf X.O) W.hom).app K).symm ≪≫
-        (DCAG.SheafOfModules.sliceEquivOverFunctorComplexIsoGeneral
-          (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V W).app
+        (Functor.mapHomologicalComplexCompIso (DCAG.SheafOfModules.sliceEquivOverMapFunctorIso
+          (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V W) (ComplexShape.up ℤ)).app
           (X.restrictComplex K V)
     have : PreservesFiniteLimits Fe := inferInstance
     have : PreservesFiniteColimits Fe := inferInstance
@@ -96,8 +98,8 @@ theorem isPerfectComplex_restrictComplex_general
     have h2 : QuasiIso ((Fe.mapHomologicalComplex (ComplexShape.up ℤ)).map α ≫ e.hom) :=
       quasiIso_comp _ _
     exact ⟨Fec.obj P,
-      DCAG.SheafOfModules.isStrictlyPerfect_sliceEquiv_general
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V W hP,
+      SheafOfModules.isStrictlyPerfect_map Fe (DCAG.SheafOfModules.sliceEquivUnitIso
+        (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V W) hP,
       Fec.map α ≫ e.hom, h2⟩
 
 variable [HasDerivedCategory.{d} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]

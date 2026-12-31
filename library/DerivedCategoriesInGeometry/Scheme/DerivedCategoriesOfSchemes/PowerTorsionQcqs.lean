@@ -2,22 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/PowerTorsionQcqs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PowerTorsionMayerVietoris
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 
 /-!
 # Power torsion of morphisms in `D(𝒪_X)`: reduction to affine opens
 
-Let `X` be a scheme, `f ∈ Γ(X, 𝒪_X)` and let `E`, `F` be objects of `D(𝒪_X)`. Say that the open
-`W` of `X` *has `f`-power torsion morphisms* when every morphism from each shift of `E|_W` into
-`F|_W` is annihilated by a power of `f|_W`; that is
-`DCAG.DerivedQCoh.HomPowerTorsionOn f E F W`. The property passes from two opens and their
-intersection to their union; hence it holds for every quasi-compact open of a quasi-separated
-scheme as soon as it holds for every affine open, and on a quasi-compact quasi-separated scheme
-every morphism `E⟦n⟧ ⟶ F` is then annihilated by a power of `f`.
+Let `X` be a scheme, `f ∈ Γ(X, 𝒪_X)` and `E`, `F` objects of `D(𝒪_X)`. An open `W` has `f`-power
+torsion morphisms if every morphism from a shift of `E|_W` to `F|_W` is annihilated by a power of
+`f|_W`. The property passes from two opens and their intersection to the union. If it holds for all
+affine opens of a quasi-separated scheme, it therefore holds for all quasi-compact opens.
 
 ## Main definitions
 
@@ -37,9 +37,9 @@ every morphism `E⟦n⟧ ⟶ F` is then annihilated by a power of `f`.
 
 ## References
 
-* [Stacks Project, Tag 08EJ](https://stacks.math.columbia.edu/tag/08EJ)
-* [Stacks Project, Tag 08DR](https://stacks.math.columbia.edu/tag/08DR)
-* [Stacks Project, Tag 08BU](https://stacks.math.columbia.edu/tag/08BU)
+* [Stacks, Tag 08EJ](https://stacks.math.columbia.edu/tag/08EJ)
+* [Stacks, Tag 08DR](https://stacks.math.columbia.edu/tag/08DR)
+* [Stacks, Tag 08BU](https://stacks.math.columbia.edu/tag/08BU)
 -/
 
 @[expose] public noncomputable section
@@ -55,28 +55,23 @@ universe u
 namespace DCAG.DerivedQCoh
 
 open DCAG.Koszul.PowerLift
+open DCAG.DerivedCategoryComparisons (mapDerivedCategoryCompIso mapDerivedCategoryIsoOfNatIso)
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] preservesFiniteLimits_restrictFunctor
+attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
 attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
 
 /-! ### Restriction to an open of an open subscheme -/
 
-/-- Composing `DCAG.DerivedQCoh.imageOpensIso` with the inclusion of the image is the
-inclusion of the open of the open subscheme. -/
-public theorem imageOpensIso_inv_comp {X : Scheme.{u}} (W : X.Opens) (U : W.toScheme.Opens) :
-    (imageOpensIso W U).inv ≫ (U.ι ≫ W.ι) = (W.ι ''ᵁ U).ι :=
-  IsOpenImmersion.isoOfRangeEq_hom_fac _ _ (by simp [Set.range_comp])
-
-/-- Restriction of modules to an open of an open subscheme is restriction to its image, read
-along `DCAG.DerivedQCoh.imageOpensIso`. -/
+/-- Restriction of modules to an open of an open subscheme is restriction to its image in the
+scheme. -/
 public def restrictFunctorImageOpensIso {X : Scheme.{u}} (W : X.Opens)
     (U : W.toScheme.Opens) :
     Scheme.Modules.restrictFunctor (W.ι ''ᵁ U).ι ≅
       (Scheme.Modules.restrictFunctor W.ι ⋙ Scheme.Modules.restrictFunctor U.ι) ⋙
-        Scheme.Modules.restrictFunctor (imageOpensIso W U).inv :=
-  Scheme.Modules.restrictFunctorCongr (imageOpensIso_inv_comp W U).symm ≪≫
-    Scheme.Modules.restrictFunctorComp (imageOpensIso W U).inv (U.ι ≫ W.ι) ≪≫
+        Scheme.Modules.restrictFunctor (W.ι.isoImage U).inv :=
+  Scheme.Modules.restrictFunctorCongr (W.ι.isoImage_inv_ι U).symm ≪≫
+    Scheme.Modules.restrictFunctorComp (W.ι.isoImage U).inv (U.ι ≫ W.ι) ≪≫
       Functor.isoWhiskerRight (Scheme.Modules.restrictFunctorComp U.ι W.ι) _
 
 /-- `DCAG.DerivedQCoh.restrictFunctorImageOpensIso` on the unbounded derived categories. -/
@@ -84,18 +79,18 @@ public def derivedRestrictImageOpensIso {X : Scheme.{u}} (W : X.Opens)
     (U : W.toScheme.Opens) :
     derivedRestrict (W.ι ''ᵁ U).ι ≅
       (derivedRestrict W.ι ⋙ derivedRestrict U.ι) ⋙
-        derivedRestrict (imageOpensIso W U).inv :=
-  mapDerivedCategoryCongr _ _ (restrictFunctorImageOpensIso W U) ≪≫
-    mapDerivedCategoryComp _ _ ≪≫
-      Functor.isoWhiskerRight (mapDerivedCategoryComp _ _) _
+        derivedRestrict (W.ι.isoImage U).inv :=
+  mapDerivedCategoryIsoOfNatIso _ _ (restrictFunctorImageOpensIso W U) ≪≫
+    mapDerivedCategoryCompIso _ _ ≪≫
+      Functor.isoWhiskerRight (mapDerivedCategoryCompIso _ _) _
 
 /-- Pulling a section back to an open of an open subscheme is pulling it back to the image and
-then along `DCAG.DerivedQCoh.imageOpensIso`. -/
+then along `AlgebraicGeometry.Scheme.Hom.isoImage`. -/
 public theorem appTop_imageOpens {X : Scheme.{u}} (W : X.Opens) (U : W.toScheme.Opens)
     (f : Γ(X, ⊤)) :
-    (imageOpensIso W U).inv.appTop (U.ι.appTop (W.ι.appTop f)) = (W.ι ''ᵁ U).ι.appTop f :=
-  congrArg (fun φ : Γ(X, ⊤) ⟶ Γ((W.ι ''ᵁ U).toScheme, ⊤) => φ f)
-    (congrArg (fun m : (W.ι ''ᵁ U).toScheme ⟶ X => m.appTop) (imageOpensIso_inv_comp W U))
+    (W.ι.isoImage U).inv.appTop (U.ι.appTop (W.ι.appTop f)) = (W.ι ''ᵁ U).ι.appTop f :=
+  congrArg (fun φ : Γ(X, ⊤) ⟶ Γ((W.ι ''ᵁ U).toScheme, ⊤) ↦ φ f)
+    (congrArg (fun m : (W.ι ''ᵁ U).toScheme ⟶ X ↦ m.appTop) (W.ι.isoImage_inv_ι U))
 
 /-- Power torsion over an open of an open subscheme follows from power torsion over its image in
 the ambient scheme. -/
@@ -107,7 +102,7 @@ public theorem homPowerTorsion_restrict_imageOpens {X : Scheme.{u}} (f : Γ(X, �
     HomPowerTorsion (globalScalar U.toScheme.ringCatSheaf (U.ι.appTop (W.ι.appTop f)))
       (((derivedRestrict U.ι).obj ((derivedRestrict W.ι).obj E))⟦n⟧)
       ((derivedRestrict U.ι).obj ((derivedRestrict W.ι).obj F)) := by
-  refine homPowerTorsion_of_derivedRestrict (imageOpensIso W U)
+  refine homPowerTorsion_of_derivedRestrict (W.ι.isoImage U)
     (U.ι.appTop (W.ι.appTop f)) _ _ n ?_
   rw [appTop_imageOpens]
   exact HomPowerTorsion.of_iso_target ((derivedRestrictImageOpensIso W U).app F)
@@ -151,9 +146,9 @@ public theorem homPowerTorsionOn_sup {X : Scheme.{u}} (f : Γ(X, ⊤))
   exact homPowerTorsion_of_restrictions_ι ((U ⊔ V).ι.appTop f)
     ((U ⊔ V).ι ⁻¹ᵁ U) ((U ⊔ V).ι ⁻¹ᵁ V) hcover
     ((derivedRestrict (U ⊔ V).ι).obj E) ((derivedRestrict (U ⊔ V).ι).obj F)
-    (fun m => homPowerTorsion_restrict_imageOpens f (U ⊔ V) _ E F m (hU2 m))
-    (fun m => homPowerTorsion_restrict_imageOpens f (U ⊔ V) _ E F m (hV2 m))
-    (fun m => homPowerTorsion_restrict_imageOpens f (U ⊔ V) _ E F m (hW2 m)) n
+    (fun m ↦ homPowerTorsion_restrict_imageOpens f (U ⊔ V) _ E F m (hU2 m))
+    (fun m ↦ homPowerTorsion_restrict_imageOpens f (U ⊔ V) _ E F m (hV2 m))
+    (fun m ↦ homPowerTorsion_restrict_imageOpens f (U ⊔ V) _ E F m (hW2 m)) n
 
 /-- On a quasi-separated scheme, if every affine open has `f`-power torsion morphism groups for
 `E` and `F`, then so does every quasi-compact open. -/
@@ -163,7 +158,7 @@ public theorem homPowerTorsionOn_of_isCompact_of_affine {X : Scheme.{u}}
     (W : X.Opens) (hW : IsCompact (W : Set X)) : HomPowerTorsionOn f E F W :=
   DCAG.AlgebraicGeometry.InductionPrinciple.induction_isCompact_open
     (HomPowerTorsionOn f E F) haffine
-    (fun U V _ _ hU hV hUV => homPowerTorsionOn_sup f E F U V hU hV hUV) W hW
+    (fun U V _ _ hU hV hUV ↦ homPowerTorsionOn_sup f E F U V hU hV hUV) W hW
 
 /-- On a quasi-compact quasi-separated scheme, if every affine open has `f`-power torsion
 morphism groups for `E` and `F`, then every morphism `E⟦n⟧ ⟶ F` is annihilated by a power of
@@ -176,10 +171,4 @@ public theorem homPowerTorsion_of_compact_of_affine {X : Scheme.{u}} [CompactSpa
     (homPowerTorsionOn_of_isCompact_of_affine f E F haffine ⊤
       (by simpa using isCompact_univ (X := X)) n)
 
-/-! ### Non-vacuity
-
-At `Spec ℤ`, with scalar `0` and both objects the structure sheaf in degree zero. -/
-
 end DCAG.DerivedQCoh
-
-end

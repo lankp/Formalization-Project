@@ -2,60 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/InternalHomAndFlatness/InternalHomFilteredColimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
-public import Preliminaries.SheavesOfModules.InternalHomLocalKernel.Basic
-public import Preliminaries.ModulesOnSites.QcohRestrictEquiv.IsoLocality
 public import Preliminaries.ModulesOnSites.InternalHomAndFlatness.InternalHomFirstVariable
+public import Preliminaries.ModulesOnSites.QcohRestrictEquiv.IsoLocality
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
 public import Preliminaries.ModulesOnSites.SliceRestrictionColimits
-public import Preliminaries.SitesAndSheaves.AbelianSheafificationExistence
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.InternalHomLocalKernel.Basic
+public import Preliminaries.SheavesOfModules.TensorExactness
 
 /-!
-# Internal Hom out of a finitely presented module commutes with filtered colimits
-
-Let `(C, O)` be a ringed site, let `F` be an `O`-module of finite presentation and let
-`G = colim_λ G_λ` be a filtered colimit of `O`-modules. Then the canonical map
-
-`colim_λ Hom_O(F, G_λ) ⟶ Hom_O(F, colim_λ G_λ)`
-
-is an isomorphism, that is, the functor `Hom_O(F, -)` preserves filtered colimits. The site has
-objects and morphisms in `Type u`, the structure sheaf is `CommRingCat.{u}`-valued and the
-modules are `SheafOfModules.{u}`.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.InternalHom.internalHomNatLeft`: precomposition in the first variable,
-  as a natural transformation between the internal Hom functors in the second variable.
-* `DCAG.SheafOfModules.InternalHom.freeInternalHomNatIso`: internal Hom out of a finite free
-  module is the finite direct sum functor, as a natural isomorphism.
-* `DCAG.SheafOfModules.InternalHom.internalHomOverNatIso`: restricting `Hom_O(F, -)` to a
-  localized site is internal Hom out of the restriction of `F`, as a natural isomorphism of
-  functors in the target.
-
-## Main results
-
-* `DCAG.SheafOfModules.InternalHom.isIso_map_colimitPost`: a functor preserving the relevant
-  colimits carries the comparison morphism of a colimit to an isomorphism.
-* `DCAG.SheafOfModules.InternalHom.isIso_colimitPost_of_isKernel`: a functor exhibited
-  pointwise as the kernel of a map between colimit-preserving functors preserves those
-  colimits.
-* `DCAG.SheafOfModules.InternalHom.isIso_colimitPost_of_presentation`: the case of a module
-  with a global finite presentation.
-* `DCAG.SheafOfModules.InternalHom.internalHomSecondFunctor_preservesFilteredColimits`:
-  internal Hom out of a module of finite presentation preserves filtered colimits.
+# The internal Hom from a finitely presented module commutes with filtered colimits
 
 ## References
 
 * [Stacks Project, Tag 0GMZ](https://stacks.math.columbia.edu/tag/0GMZ)
-* [Stacks Project, Tag 0GMY](https://stacks.math.columbia.edu/tag/0GMY)
-* [Stacks Project, Tag 03EN](https://stacks.math.columbia.edu/tag/03EN)
-* [Stacks Project, Tag 03DB](https://stacks.math.columbia.edu/tag/03DB)
-* [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
-* [Stacks Project, Tag 0E8H](https://stacks.math.columbia.edu/tag/0E8H)
 -/
 
 @[expose] public section
@@ -70,9 +33,8 @@ section Comparison
 
 universe v₁ u₁ v₂ u₂ v₃ u₃ v₄ u₄
 
-/-- A functor that preserves the colimit of `D ⋙ H` and whose composite with `H` preserves the
-colimit of `D` carries the comparison morphism `colim (D ⋙ H) ⟶ H (colim D)` to an
-isomorphism. -/
+/-- If `ρ` preserves the colimit of `D ⋙ H` and `H ⋙ ρ` that of `D`, then `ρ` inverts
+`colim (D ⋙ H) ⟶ H (colim D)`. -/
 theorem isIso_map_colimitPost {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
     {B' : Type u₃} [Category.{v₃} B'] {K : Type u₄} [Category.{v₄} K]
     (D : K ⥤ A) (H : A ⥤ B) (ρ : B ⥤ B')
@@ -87,8 +49,7 @@ variable {M : Type u₁} [Category.{v₁} M] [Preadditive M]
 variable {K : Type u₂} [Category.{v₂} K] [HasColimitsOfShape K M]
 
 omit [Preadditive M] in
-/-- The comparison morphisms of two functors `H₀ ⟶ H₁` at a diagram `D` form a commuting square
-with the natural transformation between them. -/
+/-- The morphism `colim (D ⋙ H) ⟶ H (colim D)` is natural in `H`. -/
 theorem colimitPost_naturality (D : K ⥤ M) {H₀ H₁ : M ⥤ M} (β : H₀ ⟶ H₁) :
     (colim : (K ⥤ M) ⥤ M).map (Functor.whiskerLeft D β) ≫ colimit.post D H₁ =
       colimit.post D H₀ ≫ β.app (colimit D) := by
@@ -99,8 +60,8 @@ theorem colimitPost_naturality (D : K ⥤ M) {H₀ H₁ : M ⥤ M} (β : H₀ �
   rw [ι_colimMap, colimit.ι_post, Category.assoc, colimit.ι_post]
   exact (β.naturality (colimit.ι D k)).symm
 
-/-- A functor exhibited pointwise as the kernel of a map between two functors that preserve
-`K`-colimits preserves the `K`-colimit of `D`, provided `K`-colimits in `M` are left exact. -/
+/-- The kernel of a transformation of functors that preserve colimits of shape `K` preserves them,
+if they commute with kernels. -/
 theorem isIso_colimitPost_of_isKernel [Balanced M]
     [Functor.PreservesZeroMorphisms (colim : (K ⥤ M) ⥤ M)]
     (D : K ⥤ M) {H₀ H₁ H₂ : M ⥤ M} (β : H₀ ⟶ H₁) (α : H₁ ⟶ H₂)
@@ -113,7 +74,7 @@ theorem isIso_colimitPost_of_isKernel [Balanced M]
     ext k
     exact hw (D.obj k)
   have L : IsLimit (KernelFork.ofι (Functor.whiskerLeft D β) hwW) :=
-    evaluationJointlyReflectsLimits _ (fun k =>
+    evaluationJointlyReflectsLimits _ (fun k ↦
       (isLimitMapConeForkEquiv' ((CategoryTheory.evaluation K M).obj k) hwW).symm (hker (D.obj k)))
   have L' := isLimitForkMapOfIsLimit' (colim : (K ⥤ M) ⥤ M) hwW L
   have s₁ := colimitPost_naturality D β
@@ -150,8 +111,7 @@ universe u
 variable {C : Type u} [Category.{u} C] (J : GrothendieckTopology C)
   [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] (O : Sheaf J CommRingCat.{u})
 
-/-- Precomposition by `f : F ⟶ F'` in the first variable of the internal Hom sheaf, as a
-natural transformation `Hom_O(F', -) ⟶ Hom_O(F, -)`. -/
+/-- The natural transformation `Hom(F', -) ⟶ Hom(F, -)` of `f : F ⟶ F'`. -/
 @[sga "4 IV 12.2" "Bifunctoriality"]
 noncomputable def internalHomNatLeft
     {F F' : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)}
@@ -162,15 +122,14 @@ noncomputable def internalHomNatLeft
   naturality _ _ _ := by ext; rfl
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- Precomposition by an identity is the identity. -/
+/-- `internalHomNatLeft` respects identities. -/
 theorem internalHomNatLeft_id
     (F : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :
     internalHomNatLeft J O (𝟙 F) = 𝟙 _ := by
   ext; rfl
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- Precomposition by a composite is the composite of the precompositions, in the opposite
-order. -/
+/-- `internalHomNatLeft` respects composition. -/
 theorem internalHomNatLeft_comp
     {F F' F'' : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)}
     (f : F ⟶ F') (g : F' ⟶ F'') :
@@ -178,7 +137,7 @@ theorem internalHomNatLeft_comp
   ext; rfl
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- Precomposition is additive in the morphism. -/
+/-- `internalHomNatLeft` is additive. -/
 theorem internalHomNatLeft_add
     {F F' : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)}
     (f g : F ⟶ F') :
@@ -192,16 +151,16 @@ theorem internalHomNatLeft_add
         (_root_.restrFun O.obj V.unop).map g.val := by
     ext; rfl
   ext a
-  exact (congrArg (fun φ => φ ≫ a) hrestr).trans (Preadditive.add_comp _ _ _ _ _ _)
+  exact (congrArg (fun φ ↦ φ ≫ a) hrestr).trans (Preadditive.add_comp _ _ _ _ _ _)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- Precomposition by a zero morphism is zero. -/
+/-- `internalHomNatLeft` takes zero to zero. -/
 theorem internalHomNatLeft_zero
     (F F' : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :
     internalHomNatLeft J O (0 : F ⟶ F') = 0 := by
   simpa using internalHomNatLeft_add J O (0 : F ⟶ F') 0
 
-/-- Precomposition, at a fixed target, as an additive map on morphisms of the first variable. -/
+/-- `internalHomNatLeft` at `G`, as an additive map. -/
 noncomputable def internalHomNatLeftAppAddHom
     (F F' G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :
     (F ⟶ F') →+ ((internalHomSecondFunctor.{u, u, u, u} J O F').obj G ⟶
@@ -211,7 +170,7 @@ noncomputable def internalHomNatLeftAppAddHom
   map_add' f g := by rw [internalHomNatLeft_add]; rfl
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- Precomposition takes a finite sum of morphisms to the sum of the precompositions. -/
+/-- `internalHomNatLeft` respects finite sums. -/
 theorem internalHomNatLeft_app_sum
     {F F' : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)}
     {ι : Type*} (s : Finset ι) (c : ι → (F ⟶ F'))
@@ -230,17 +189,15 @@ universe u
 
 variable {C : Type u} [Category.{u} C] (J : GrothendieckTopology C)
 
-/-- A site whose objects and morphisms lie in the module universe is essentially small
-there. -/
+/-- The site is essentially small. -/
 local instance essentiallySmallSite_filteredColimits : EssentiallySmall.{u} C :=
   essentiallySmallSelf.{u, u, u} C
 
-/-- Abelian presheaves on a site essentially small in the module universe are sheafifiable. -/
+/-- Presheaves of abelian groups have a sheafification. -/
 local instance hasSheafifyAbelian_filteredColimits : HasSheafify J AddCommGrpCat.{u} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{u, u, u} J
 
-/-- On a site essentially small in the module universe the maps inverted by sheafification of
-abelian presheaves are exactly the locally bijective ones. -/
+/-- Sheafification inverts the locally bijective morphisms. -/
 local instance wEqualsLocallyBijectiveAbelian_filteredColimits :
     J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{u, u, u, u + 1, u} J
@@ -251,7 +208,7 @@ open DCAG.AlgebraicGeometry.InternalHomLocalKernel
 
 attribute [local instance] _root_.SheafOfModules.monoidalCategorySheafTensor
 
-/-- Internal Hom out of the unit sheaf of modules is the identity functor. -/
+/-- The functor `Hom(O, -)` is the identity. -/
 noncomputable def unitInternalHomNatIso :
     internalHomSecondFunctor.{u, u, u, u} J O
         (_root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) ≅ 𝟭 _ :=
@@ -261,113 +218,108 @@ noncomputable def unitInternalHomNatIso :
 
 variable (I : Type u) [Finite I]
 
-/-- A finite coproduct of copies of the unit sheaf of modules is a biproduct. -/
+/-- The finite coproducts of copies of `O` are biproducts. -/
 local instance hasBiproduct_unit :
-    HasBiproduct (fun _ : I =>
+    HasBiproduct (fun _ : I ↦
       _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :=
   HasBiproduct.of_hasProduct _
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- A finite free module is the coproduct of copies of the unit sheaf of modules. -/
+/-- A free sheaf of modules is the coproduct of copies of `O`. -/
 theorem free_eq_sigma :
     (_root_.SheafOfModules.free I :
         SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) =
-      ∐ fun _ : I =>
+      ∐ fun _ : I ↦
         _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O) :=
   rfl
 
-/-- The `i`-th projection of `O^{⊕I}` for a finite index type, read through the identification
-of the coproduct with the biproduct. -/
+/-- The projections of `O^I`. -/
 noncomputable def freeInternalHomProj (i : I) :
-    (∐ fun _ : I =>
+    (∐ fun _ : I ↦
       _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) ⟶
       _root_.SheafOfModules.unit _ :=
-  (biproduct.isoCoproduct (fun _ : I => _root_.SheafOfModules.unit
+  (biproduct.isoCoproduct (fun _ : I ↦ _root_.SheafOfModules.unit
     ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O))).inv ≫ biproduct.π _ i
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- An inclusion followed by a projection of `O^{⊕I}` is the corresponding matrix entry of the
-biproduct. -/
+/-- An inclusion of `O^I` followed by a projection. -/
 theorem ι_comp_freeInternalHomProj (i j : I) :
-    Sigma.ι (fun _ : I =>
+    Sigma.ι (fun _ : I ↦
         _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) j ≫
         freeInternalHomProj J O I i =
-      biproduct.ι (fun _ : I =>
+      biproduct.ι (fun _ : I ↦
         _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) j ≫
         biproduct.π _ i := by
-  have h : Sigma.ι (fun _ : I =>
+  have h : Sigma.ι (fun _ : I ↦
       _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) j ≫
       (biproduct.isoCoproduct _).inv =
-      biproduct.ι (fun _ : I =>
+      biproduct.ι (fun _ : I ↦
         _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) j := by
     simp
   rw [freeInternalHomProj, ← Category.assoc, h]
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- The biproduct identity for `O^{⊕I}`: the projections and inclusions sum to the identity. -/
+/-- The sum of the projections followed by the inclusions is the identity. -/
 theorem sum_freeInternalHomProj_comp_ι [Fintype I] :
     ∑ i : I, freeInternalHomProj J O I i ≫
-        Sigma.ι (fun _ : I =>
+        Sigma.ι (fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) i =
-      𝟙 (∐ fun _ : I =>
+      𝟙 (∐ fun _ : I ↦
         _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) := by
   have hι (i : I) :
-      biproduct.ι (fun _ : I =>
+      biproduct.ι (fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) i ≫
         (biproduct.isoCoproduct _).hom =
-      Sigma.ι (fun _ : I =>
+      Sigma.ι (fun _ : I ↦
         _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) i := by
     simp
   have h (i : I) : freeInternalHomProj J O I i ≫
-      Sigma.ι (fun _ : I =>
+      Sigma.ι (fun _ : I ↦
         _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) i =
       (biproduct.isoCoproduct _).inv ≫
-        (biproduct.π (fun _ : I =>
+        (biproduct.π (fun _ : I ↦
             _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) i ≫
-          biproduct.ι (fun _ : I =>
+          biproduct.ι (fun _ : I ↦
             _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) i) ≫
           (biproduct.isoCoproduct _).hom := by
     conv_lhs => rw [← hι i]
     rw [freeInternalHomProj]
     simp only [Category.assoc]
   have htot : ∑ i : I,
-      biproduct.π (fun _ : I =>
+      biproduct.π (fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) i ≫
-        biproduct.ι (fun _ : I =>
+        biproduct.ι (fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) i =
-      𝟙 (⨁ fun _ : I =>
+      𝟙 (⨁ fun _ : I ↦
         _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :=
     IsBilimit.total (biproduct.isBilimit _)
-  rw [Finset.sum_congr rfl (fun i _ => h i), ← Preadditive.comp_sum, ← Preadditive.sum_comp,
+  rw [Finset.sum_congr rfl (fun i _ ↦ h i), ← Preadditive.comp_sum, ← Preadditive.sum_comp,
     htot, Category.id_comp, Iso.inv_hom_id]
 
-/-- The `i`-th inclusion `𝟭 ⟶ Hom_O(O^{⊕I}, -)`: precomposition by the `i`-th projection of
-`O^{⊕I}`, read through `Hom_O(O, -) ≅ 𝟭`. -/
+/-- The inclusions `G ⟶ Hom(O^I, G)`. -/
 noncomputable def freeInternalHomInj (i : I) :
     𝟭 (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) ⟶
       internalHomSecondFunctor.{u, u, u, u} J O
-        (∐ fun _ : I =>
+        (∐ fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :=
   (unitInternalHomNatIso J O).inv ≫ internalHomNatLeft J O (freeInternalHomProj J O I i)
 
-/-- The `i`-th evaluation `Hom_O(O^{⊕I}, -) ⟶ 𝟭`: precomposition by the `i`-th inclusion of
-`O^{⊕I}`, read through `Hom_O(O, -) ≅ 𝟭`. -/
+/-- The projections `Hom(O^I, G) ⟶ G`. -/
 noncomputable def freeInternalHomEval (i : I) :
     internalHomSecondFunctor.{u, u, u, u} J O
-        (∐ fun _ : I =>
+        (∐ fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) ⟶
       𝟭 (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :=
-  internalHomNatLeft J O (Sigma.ι (fun _ : I =>
+  internalHomNatLeft J O (Sigma.ι (fun _ : I ↦
     _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) i) ≫
       (unitInternalHomNatIso J O).hom
 
-/-- `Hom_O(O^{⊕I}, G)`, with the evaluations and inclusions above, as a bicone on the family of
-`I` copies of `G`. -/
+/-- The object `Hom(O^I, G)` with its inclusions and projections. -/
 noncomputable def freeInternalHomBicone
     (G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :
-    Limits.Bicone (fun _ : I => G) where
+    Limits.Bicone (fun _ : I ↦ G) where
   pt := (internalHomSecondFunctor.{u, u, u, u} J O
-    (∐ fun _ : I =>
+    (∐ fun _ : I ↦
       _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O))).obj G
   π i := (freeInternalHomEval J O I i).app G
   ι i := (freeInternalHomInj J O I i).app G
@@ -375,10 +327,10 @@ noncomputable def freeInternalHomBicone
     classical
     intro j j'
     have hmid : (internalHomNatLeft J O (freeInternalHomProj J O I j)).app G ≫
-        (internalHomNatLeft J O (Sigma.ι (fun _ : I =>
+        (internalHomNatLeft J O (Sigma.ι (fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O))
             j')).app G =
-        (internalHomNatLeft J O (Sigma.ι (fun _ : I =>
+        (internalHomNatLeft J O (Sigma.ι (fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) j' ≫
             freeInternalHomProj J O I j)).app G := by
       rw [internalHomNatLeft_comp]; rfl
@@ -396,7 +348,7 @@ noncomputable def freeInternalHomBicone
       simp [h]
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- The bicone of `Hom_O(O^{⊕I}, G)` satisfies the biproduct identity. -/
+/-- The sum of the projections of `Hom(O^I, G)` followed by the inclusions is the identity. -/
 theorem freeInternalHomBicone_total [Fintype I]
     (G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :
     ∑ i : I, (freeInternalHomBicone J O I G).π i ≫ (freeInternalHomBicone J O I G).ι i =
@@ -404,7 +356,7 @@ theorem freeInternalHomBicone_total [Fintype I]
   have h (i : I) :
       (freeInternalHomBicone J O I G).π i ≫ (freeInternalHomBicone J O I G).ι i =
       (internalHomNatLeft J O (freeInternalHomProj J O I i ≫
-        Sigma.ι (fun _ : I =>
+        Sigma.ι (fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O))
             i)).app G := by
     change ((internalHomNatLeft J O _).app G ≫ (unitInternalHomNatIso J O).hom.app G) ≫
@@ -413,25 +365,25 @@ theorem freeInternalHomBicone_total [Fintype I]
       Iso.hom_inv_id_app, Category.id_comp, internalHomNatLeft_comp]
     rfl
   have key : ∑ i : I, (internalHomNatLeft J O (freeInternalHomProj J O I i ≫
-        Sigma.ι (fun _ : I =>
+        Sigma.ι (fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O))
             i)).app G =
       𝟙 ((internalHomSecondFunctor.{u, u, u, u} J O
-        (∐ fun _ : I =>
+        (∐ fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O))).obj
           G) := by
     rw [internalHomNatLeft_app_sum, sum_freeInternalHomProj_comp_ι, internalHomNatLeft_id]
     rfl
-  exact (Finset.sum_congr rfl (fun i _ => h i)).trans key
+  exact (Finset.sum_congr rfl (fun i _ ↦ h i)).trans key
 
-/-- `∐_{i ∈ I} G ≅ Hom_O(O^{⊕I}, G)` for a finite index type. -/
+/-- The isomorphism `∐_I G ≅ Hom(O^I, G)`. -/
 noncomputable def freeInternalHomIso
     (G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :
     (Functor.const (Discrete I) ⋙ colim :
         SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O) ⥤
           SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)).obj G ≅
       (internalHomSecondFunctor.{u, u, u, u} J O
-        (∐ fun _ : I =>
+        (∐ fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O))).obj
           G :=
   letI := Fintype.ofFinite I
@@ -440,8 +392,7 @@ noncomputable def freeInternalHomIso
     (isBilimitOfTotal _ (freeInternalHomBicone_total J O I G)).isColimit
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- On the `i`-th inclusion, the isomorphism `∐_{i ∈ I} G ≅ Hom_O(O^{⊕I}, G)` is the `i`-th
-inclusion of the bicone. -/
+/-- `freeInternalHomIso` respects the inclusions. -/
 theorem ι_freeInternalHomIso_hom
     (G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O))
     (i : Discrete I) :
@@ -449,14 +400,14 @@ theorem ι_freeInternalHomIso_hom
       (freeInternalHomInj J O I i.as).app G :=
   colimit.ι_desc _ _
 
-/-- Internal Hom out of a finite free module is the finite direct sum functor. -/
+/-- The isomorphism `∐_I G ≅ Hom(O^I, G)`, natural in `G`. -/
 @[ega "0 5.4.2" "more general"]
 noncomputable def freeInternalHomNatIso :
     (Functor.const (Discrete I) ⋙ colim :
         SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O) ⥤
           SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) ≅
       internalHomSecondFunctor.{u, u, u, u} J O
-        (∐ fun _ : I =>
+        (∐ fun _ : I ↦
           _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :=
   NatIso.ofComponents (freeInternalHomIso J O I) (by
     intro G G' g
@@ -471,10 +422,10 @@ noncomputable def freeInternalHomNatIso :
     exact (freeInternalHomInj J O I i.as).naturality g)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- Internal Hom out of a finite free module commutes with every colimit. -/
+/-- The functor `Hom(O^I, -)` preserves colimits. -/
 theorem preservesColimits_internalHomSecondFunctor_free (K : Type u) [Category.{u} K] :
     PreservesColimitsOfShape K (internalHomSecondFunctor.{u, u, u, u} J O
-      (∐ fun _ : I =>
+      (∐ fun _ : I ↦
         _root_.SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O))) :=
   have hadj : (Functor.const (Discrete I) ⋙ colim :
       SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O) ⥤
@@ -488,9 +439,7 @@ theorem preservesColimits_internalHomSecondFunctor_free (K : Type u) [Category.{
   preservesColimitsOfShape_of_natIso (freeInternalHomNatIso J O I)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- If `F` admits a finite presentation then the canonical map
-`colim_λ Hom_O(F, G_λ) ⟶ Hom_O(F, colim_λ G_λ)` is an isomorphism for every filtered
-diagram. -/
+/-- If `F` has a finite presentation, then `Hom(F, -)` commutes with filtered colimits. -/
 theorem isIso_colimitPost_of_presentation
     {F : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)}
     (P : F.Presentation) (hP : P.IsFinite)
@@ -532,8 +481,7 @@ theorem isIso_colimitPost_of_presentation
 
 variable (X : RingedSite.{u, u, u})
 
-/-- Restricting the internal Hom sheaf `Hom_O(F, -)` to the localized site over `U` gives the
-internal Hom sheaf `Hom_{O|_U}(F|_U, -)` of the restrictions, naturally in the target. -/
+/-- The functor `Hom(F, -)` commutes with restriction to `U`. -/
 noncomputable def internalHomOverNatIso (U : X.C)
     (F : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) :
     internalHomSecondFunctor.{u, u, u, u} X.J X.O F ⋙
@@ -542,11 +490,50 @@ noncomputable def internalHomOverNatIso (U : X.C)
       _root_.SheafOfModules.overFunctor
           ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U ⋙
         internalHomSecondFunctor.{u, u, u, u} (X.J.over U) (X.O.over U) (F.over U) :=
-  NatIso.ofComponents (fun G => sheafInternalHomOverIso X U F G) (by intros; ext; rfl)
+  NatIso.ofComponents (fun G ↦ sheafInternalHomOverIso X U F G) (by intros; ext; rfl)
 
-/-- On a ringed site, internal Hom out of a module of finite presentation commutes with filtered
-colimits: the canonical map `colim_λ Hom_O(F, G_λ) ⟶ Hom_O(F, colim_λ G_λ)` is an isomorphism
-for every filtered diagram `λ ↦ G_λ`. -/
+/-- If `F|_U` has a finite presentation, then `Hom(F, -)` commutes with filtered colimits on `U`. -/
+private theorem isIso_overFunctor_map_colimitPost
+    (F : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) {U : X.C}
+    (P : (F.over U).Presentation) (hPfin : P.IsFinite) {K : Type u} [Category.{u} K] [IsFiltered K]
+    (D : K ⥤ SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) :
+    IsIso ((_root_.SheafOfModules.overFunctor
+      ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U).map
+        (colimit.post D (internalHomSecondFunctor.{u, u, u, u} X.J X.O F))) := by
+  have hρ : PreservesColimitsOfSize.{u, u}
+      (_root_.SheafOfModules.overFunctor
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U) :=
+    DCAG.SheafOfModules.preservesColimits_overFunctor_of_small _ U
+  have hsl : IsIso (colimit.post (D ⋙ _root_.SheafOfModules.overFunctor
+      ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U)
+      (internalHomSecondFunctor.{u, u, u, u} (X.J.over U) (X.O.over U)
+        (F.over U))) :=
+    isIso_colimitPost_of_presentation (X.J.over U) (X.O.over U) P hPfin _
+  have _ : PreservesColimit (D ⋙ _root_.SheafOfModules.overFunctor
+      ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U)
+      (internalHomSecondFunctor.{u, u, u, u} (X.J.over U) (X.O.over U)
+        (F.over U)) :=
+    preservesColimit_of_isIso_post _ _
+  have _ : PreservesColimit D
+      (_root_.SheafOfModules.overFunctor
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U) :=
+    hρ.preservesColimitsOfShape.preservesColimit
+  have hcomp : PreservesColimit D
+      (_root_.SheafOfModules.overFunctor
+          ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U ⋙
+        internalHomSecondFunctor.{u, u, u, u} (X.J.over U) (X.O.over U)
+          (F.over U)) :=
+    comp_preservesColimit _ _
+  have _ : PreservesColimit D
+      (internalHomSecondFunctor.{u, u, u, u} X.J X.O F ⋙
+        _root_.SheafOfModules.overFunctor
+          ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U) :=
+    (preservesColimit_iff_of_natIso D (internalHomOverNatIso X U F)).2 hcomp
+  exact isIso_map_colimitPost D (internalHomSecondFunctor.{u, u, u, u} X.J X.O F)
+    (_root_.SheafOfModules.overFunctor
+      ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) U)
+
+/-- If `F` is of finite presentation, then `Hom(F, -)` commutes with filtered colimits. -/
 @[stacks 0GMZ]
 theorem internalHomSecondFunctor_preservesFilteredColimits
     (F : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O))
@@ -558,44 +545,11 @@ theorem internalHomSecondFunctor_preservesFilteredColimits
       ‹F.IsFinitePresentation›
   refine ⟨fun {D} ↦ ?_⟩
   have hiso : IsIso (colimit.post D (internalHomSecondFunctor.{u, u, u, u} X.J X.O F)) := by
-    refine DCAG.AlgebraicGeometry.QcohRestrictEquiv.isIso_of_isIso_over hU _ (fun i => ?_)
+    refine DCAG.AlgebraicGeometry.QcohRestrictEquiv.isIso_of_isIso_over hU _ (fun i ↦ ?_)
     obtain ⟨P, hPfin⟩ := hP i
-    have hρ : PreservesColimitsOfSize.{u, u}
-        (_root_.SheafOfModules.overFunctor
-          ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) (U i)) :=
-      DCAG.SheafOfModules.preservesColimits_overFunctor_of_small _ (U i)
-    have hsl : IsIso (colimit.post (D ⋙ _root_.SheafOfModules.overFunctor
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) (U i))
-        (internalHomSecondFunctor.{u, u, u, u} (X.J.over (U i)) (X.O.over (U i))
-          (F.over (U i)))) :=
-      isIso_colimitPost_of_presentation (X.J.over (U i)) (X.O.over (U i)) P hPfin _
-    have _ : PreservesColimit (D ⋙ _root_.SheafOfModules.overFunctor
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) (U i))
-        (internalHomSecondFunctor.{u, u, u, u} (X.J.over (U i)) (X.O.over (U i))
-          (F.over (U i))) :=
-      preservesColimit_of_isIso_post _ _
-    have _ : PreservesColimit D
-        (_root_.SheafOfModules.overFunctor
-          ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) (U i)) :=
-      hρ.preservesColimitsOfShape.preservesColimit
-    have hcomp : PreservesColimit D
-        (_root_.SheafOfModules.overFunctor
-            ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) (U i) ⋙
-          internalHomSecondFunctor.{u, u, u, u} (X.J.over (U i)) (X.O.over (U i))
-            (F.over (U i))) :=
-      comp_preservesColimit _ _
-    have _ : PreservesColimit D
-        (internalHomSecondFunctor.{u, u, u, u} X.J X.O F ⋙
-          _root_.SheafOfModules.overFunctor
-            ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) (U i)) :=
-      (preservesColimit_iff_of_natIso D (internalHomOverNatIso X (U i) F)).2 hcomp
-    exact isIso_map_colimitPost D (internalHomSecondFunctor.{u, u, u, u} X.J X.O F)
-      (_root_.SheafOfModules.overFunctor
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) (U i))
+    exact isIso_overFunctor_map_colimitPost X F P hPfin D
   exact preservesColimit_of_isIso_post _ _
 
 end SmallSite
 
 end DCAG.SheafOfModules.InternalHom
-
-end

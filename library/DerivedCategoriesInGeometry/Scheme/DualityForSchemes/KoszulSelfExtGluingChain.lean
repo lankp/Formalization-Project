@@ -2,126 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularSequence/KoszulSelfExtGluingChain.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulIdealOpenSubspace
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtAlgebraDescent
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtGluingSteps
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtIteratedContractionStalk
+public import Preliminaries.ModulesOnSites.Sheaf.ExteriorAlgebraSliceComparisonGluing
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraDescentTransport
 
 /-!
-# The descended chain of presentations over an open
+# The exterior algebra property from the Koszul complex over an open to the whole space
 
-The three Koszul-specific links of the chain of presentations of the self-Ext algebra over an
-open `U` are proved in
-`DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtGluingSteps`, each as a statement
-about the composition-product algebra **over the structure sheaf of `X|_U`**. The comparison map
-of [Stacks, Tag 0BQY] is built in the algebra **descended** along `O_X ↠ O_X/I`, and the local
-statements that feed the chain are descended too. This file runs the two links that are not
-already descended through the descent, and chains all three.
+Let `α : O_X ↠ O_X/𝓘` be a quotient of the structure sheaf, `I` a K-injective resolution of `O_X/𝓘`
+and `f₁, …, f_r` sections over an open `U` that generate `𝓘` there. If the composition-product
+algebra of the Koszul complex of the `fᵢ` is the exterior algebra of its degree-one piece, then so
+is the restriction to `Opens X / U` of the composition-product algebra of `I`, both taken over
+`O_X/𝓘`.
 
 ## Main results
 
-* `SheafOfModules.GradedAlgebra.isExteriorAlgebra_id_descend_of_ringIso`: the identity-generator
-  form of the transport along an identification of the quotient the algebra is descended along.
-* `SheafOfModules.GradedAlgebra.IsExteriorAlgebra.genOver_id`: the restricted identity generator,
-  from the identity generator of the restriction — the shape the gluing primitive consumes.
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.smul_openSubspaceRestrictComplex_piece_eq_zero`
-  and `smul_openSubspaceGradedAlgebra_piece_eq_zero`: the annihilation hypothesis of each
-  algebra of the chain, transported from the one of the Koszul algebra.
-* `RegularIdealSheaf.isExteriorAlgebra_id_descend_openSubspaceRestrictComplex`: the
-  descended third link.
-* `RegularIdealSheaf.isExteriorAlgebra_id_descend_openSubspaceGradedAlgebra`: the
-  descended first link.
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.isExteriorAlgebra_id_over_descend_koszulChain`:
-  **the whole chain**, from the descended Koszul conclusion over `U` to the restriction, to the
-  slice site at `U`, of the globally descended composition-product algebra of a K-injective
-  resolution.
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.isExteriorAlgebra_id_over_descend_koszul` and
-  `isExteriorAlgebra_genOver_descend_koszul`: **the hypothesis `hBV` of the gluing of
-  [Stacks, Tag 0BQY] at one member of the cover**, with the local conclusion supplied by
-  `DCAG.RegularSequence.KoszulChainData.isExteriorAlgebra_extSelfAlgebra`, in the two shapes a
-  consumer uses.
-
-## Implementation notes
-
-**One annihilation hypothesis serves for the whole chain.** Each link is a unital homomorphism
-of sheaves of graded algebras which is an isomorphism in every degree, and
-`SheafOfModules.GradedAlgebra.UnitalHom.smul_piece_eq_zero_of_ker` carries an annihilation
-hypothesis across such a homomorphism, so the hypothesis proved for the Koszul algebra —
-`DCAG.RegularSequence.KoszulChainData.smul_homologyPiece_eq_zero` — is available for every
-algebra of the chain. The descent of each link is then
-`SheafOfModules.GradedAlgebra.isExteriorAlgebra_id_descend_of_degreewiseIso`.
-
-**The direction is the one the gluing consumes.** The universal property is known for the
-descended Koszul algebra, which is the far end of the chain from the algebra the comparison map
-is built in, so every link is traversed backwards; the two directions differ only by
-`SheafOfModules.GradedAlgebra.UnitalHom.inverse`.
-
-**What this is used for.** The conclusion below is `hBV` at *one* member of a cover, and
-`SheafOfModules.GradedAlgebra.IsExteriorAlgebra.isIso_desc_app_of_coversTop` consumes it at every
-member of a family covering the final object; that instantiation is
-`DCAG.AlgebraicGeometry.RegularIdealSheaf.isIso_desc_app_koszulRegular` of
-`DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtGlobal`, and the global statement
-of
-[Stacks, Tag 0BQY] it yields is
-`DCAG.AlgebraicGeometry.RegularIdealSheaf.isIso_desc_app_isKoszulRegularIdealSheaf` of
-`DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtKoszulRegular`.
-
-**The covering family, and no degenerate case for it.** The hypothesis
-of [Stacks, Tag 063D] part (2) supplies an open with a generating Koszul-exact sequence only near
-each point of the *support* of the quotient. Away from that support the sheaf of ideals already
-contains the unit section, and the one-term sequence `(1)` is then itself such a sequence, so the
-opens carrying a Koszul presentation cover all of `X`:
-`DCAG.AlgebraicGeometry.RegularIdealSheaf.coversTop_koszulPresentationOpen` of
-`SchemeTheory.Divisors.KoszulUnitCover`, indexed by the subtype of
-opens that carry one. An earlier form of this note expected a degenerate case over the zero sheaf of
-rings on the opens where the quotient vanishes; that is not what the cover needs.
-
-**Where the three remaining inputs of that instantiation come from.** The first two are two
-readings of one fact.
-
-* `hgen`, the equality of the sections of
-  `DCAG.AlgebraicGeometry.RegularIdealSheaf.sliceIdealOfSections` with those of
-  `DCAG.Sites.idealOfHom` of the restricted global morphism, over the objects of
-  `Opens X / U`. This is the tag's own local hypothesis, which
-  `DCAG.AlgebraicGeometry.RegularIdealSheaf.IsGeneratedByOn` already records; what separates the
-  two is that `IsGeneratedByOn` speaks of the sections over the opens `V ≤ U` of `Opens X` while
-  `DCAG.AlgebraicGeometry.RegularIdealSheaf.generatedIdealOn` is an infimum of subsheaves and
-  `sliceIdealOfSections` a local closure of an objectwise span. Both local closures live on the
-  slice site, so no change of site is involved; the meeting point is the germ criterion
-  `DCAG.AlgebraicGeometry.RegularIdealSheaf.mem_generatedIdealOn_iff`, from which a section of
-  the generated ideal is locally a combination of the sequence. This is
-  `DCAG.AlgebraicGeometry.RegularIdealSheaf.sectionIdeal_sliceIdealOfSections_eq` of
-  `DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtGlobalGeneration`.
-* `θ` together with `hθ`. `DCAG.Sites.quotientRingSheafIso` and
-  `DCAG.Sites.toQuotientRingSheaf_comp_quotientRingSheafIso_hom` of
-  `Preliminaries.ModulesOnSites.QuotientRingSheafRecognition` produce both from the
-  equality of `RingHom.ker ((overRingHom α U).hom.app V).hom` with
-  `sectionIdeal (sliceIdealOfSections U f) V`, and `DCAG.Sites.kerIdeal_quotientRingHom`
-  identifies that kernel with the sheaf of ideals itself, so this is the previous item again.
-  This is `DCAG.AlgebraicGeometry.RegularIdealSheaf.sliceQuotientRingHom` of
-  `DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtGlobalQuotient`, together with
-  its
-  local surjectivity and its compatibility with the two quotient maps.
-* `hAglob`, that the sheaf of ideals annihilates every homogeneous piece of the
-  composition-product algebra of the global resolution. The local analogue is
-  `DCAG.RegularSequence.KoszulChainData.smul_homologyPiece_eq_zero`, whose argument identifies
-  the piece with a sheaf of homomorphisms into the quotient and so runs on a strictly perfect
-  resolution; on all of `X` there is none, [Stacks, Tag 063D] part (2) being local. What the
-  global statement rests on instead is that annihilation of a homogeneous piece is local on the
-  space, the pieces being sheaves: the tool is
-  `DCAG.SheafOfModules.eq_zero_of_locally_eq_zero`, over the cover by the opens of a Koszul
-  presentation, with `smul_openSubspaceGradedAlgebra_piece_eq_zero` below on each member. This is
-  `DCAG.AlgebraicGeometry.RegularIdealSheaf.smul_globalHomologyPiece_eq_zero` of
-  `DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtGlobalAnnihilation`; it is not
-  unconditional in the complex, taking the presentation of the quotient and the morphism whose
-  cokernel it is.
-
-**No `@[stacks]` attribute.** Nothing here is a clause of Tag 0BQY: these are the links of the
-chain of presentations one hypothesis of that tag's gluing is transported along.
+* `DCAG.AlgebraicGeometry.RegularIdealSheaf.isExteriorAlgebra_id_over_descend_koszulChain`: the
+  statement above.
+* `DCAG.AlgebraicGeometry.RegularIdealSheaf.isExteriorAlgebra_id_over_descend_koszul`,
+  `DCAG.AlgebraicGeometry.RegularIdealSheaf.isExteriorAlgebra_genOver_descend_koszul`: the
+  conclusion for a sequence whose Koszul complex is a resolution, for two choices of the generator.
 
 ## References
 
@@ -151,18 +56,11 @@ variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     ∀ m : (B.piece n).val.obj V, b • m = 0)
 
 include hθ in
-/-- **The identity-generator form of the transport of the universal property along an
-identification of the quotient the algebra is descended along.** If the descent of `B` along one
+/-- The identity-generator form of the transport of the universal property along an
+identification of the quotient the algebra is descended along. If the descent of `B` along one
 locally surjective quotient map is the exterior algebra of its own degree-one piece, so is its
 descent along a second one identified with the first by a locally surjective comparison carrying
-the one quotient map to the other.
-
-`SheafOfModules.GradedAlgebra.isExteriorAlgebra_descend_of_ringIso` tracks a generator, and at
-the identity the generator it asks for is the restriction of scalars of the identity followed by
-the transport; both are invertible
-(`SheafOfModules.GradedAlgebra.isIso_genScalarRestrict` and
-`SheafOfModules.GradedAlgebra.isIso_descendRingIsoHom_app`), so
-`SheafOfModules.GradedAlgebra.IsExteriorAlgebra.of_id_of_isIso` supplies it. -/
+the one quotient map to the other. -/
 theorem isExteriorAlgebra_id_descend_of_ringIso [hθ' : Presheaf.IsLocallySurjective J θ.hom]
     (h : IsExteriorAlgebra (descend α₁ B hB₁) (𝟙 ((descend α₁ B hB₁).piece 1))) :
     IsExteriorAlgebra (descend α₂ B hB₂) (𝟙 ((descend α₂ B hB₂).piece 1)) := by
@@ -176,13 +74,8 @@ section SliceGenerator
 variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
   {B : GradedAlgebra.{u, u} R}
 
-/-- **The restricted identity generator, from the identity generator of the restriction.** The
-gluing primitive
-`SheafOfModules.GradedAlgebra.IsExteriorAlgebra.isIso_desc_app_of_coversTop` asks for the
-universal property of the restriction of the target at the *restricted* generator, while a chain
-of presentations delivers it at the identity generator of the restriction. The two differ by the
-restriction of an identity, which is invertible, so
-`SheafOfModules.GradedAlgebra.IsExteriorAlgebra.of_id_of_isIso` converts. -/
+/-- If the restriction of a sheaf of graded algebras to a slice site is the exterior algebra of its
+degree-one piece, it is so at the restriction of the identity generator. -/
 theorem IsExteriorAlgebra.genOver_id (V : C)
     (h : IsExteriorAlgebra (B.over V) (𝟙 ((B.over V).piece 1))) :
     IsExteriorAlgebra (B.over V) (genOver (𝟙 (B.piece 1)) V) :=
@@ -219,11 +112,11 @@ variable {X : RingedSpace.{u, u}} (U : Opens X.carrier)
     (Opens.grothendieckTopology ↥(openSubspace U).carrier)
     (koszulFreeSheaf (openSubspace U).sheaf r)}
   (K : KoszulChainData.{u, u, u} A
-    (koszulHomOfSections (openSubspace U).sheaf fun j => sectionOnRestriction X U (f j)))
+    (koszulHomOfSections (openSubspace U).sheaf fun j ↦ sectionOnRestriction X U (f j)))
   [QuasiIso K.augmentation]
 
-/-- **The quotient map of the structure sheaf of `X|_U` that the local statements over `U`
-descend along**: the quotient by the sheaf of ideals the Koszul morphism of `f₁, …, f_r`
+/-- The quotient map of the structure sheaf of `X|_U` that the local statements over `U`
+descend along: the quotient by the sheaf of ideals the Koszul morphism of `f₁, …, f_r`
 generates there. -/
 abbrev koszulOpenSubspaceQuotient :
     openSubspaceRing U ⟶
@@ -231,15 +124,8 @@ abbrev koszulOpenSubspaceQuotient :
         (quotientRingSheaf.{u, u, u} (koszulOpenSubspaceIdeal U f)) :=
   quotientRingHom (koszulOpenSubspaceIdeal U f)
 
-/-- **A sheaf of graded algebras on the slice site over `U`, read on the open subspace, at the
-`DCAG.SheafOfModules.openSubspaceRing` spelling of its sheaf of rings.** The ascription is the
-point: the structure sheaf of rings of `X.restrict U` is written both as
-`AlgebraicGeometry.structureSheafRing (openSubspace U)`, which is the sheaf of
-rings `DCAG.SheafOfModules.openSubspaceGradedAlgebra` produces its algebra over, and as
-`DCAG.SheafOfModules.openSubspaceRing`, which is the source of
-`DCAG.Sites.quotientRingHom` for a sheaf of ideals formed on `X.restrict U`; elaboration
-crosses the two and instance search does not, so the scalar action on a homogeneous piece is
-found only at one of them. -/
+/-- A sheaf of graded algebras on the slice site over `U`, as a sheaf of graded algebras over
+`DCAG.SheafOfModules.openSubspaceRing` on the open subspace. -/
 abbrev openSubspaceSliceAlgebra
     (B : _root_.SheafOfModules.GradedAlgebra.{u, u}
       ((structureSheafRing X).over U)) :
@@ -264,19 +150,10 @@ variable {F : _root_.SheafOfModules.{u} (structureSheafRing X)}
 
 omit [HasWeakSheafify ((Opens.grothendieckTopology X.carrier).over U) CommRingCat.{u}] in
 include K hgen hI e in
-/-- **The composition-product algebra of the restriction to `U` of a global resolution is
-annihilated by the sheaf of ideals.** The comparison of the two models over `U` identifies its
+/-- The composition-product algebra of the restriction to `U` of a global resolution is
+annihilated by the sheaf of ideals. The comparison of the two models over `U` identifies its
 pieces with those of the Koszul algebra, where the annihilation is
-`DCAG.RegularSequence.KoszulChainData.smul_homologyPiece_eq_zero`.
-
-**The scalar is ascribed to the sheaf of rings the algebra is indexed by.**
-`DCAG.SheafOfModules.homologyGradedAlgebra` produces its algebra over
-`structureSheaf (openSubspace U).sheaf`, which is therefore where the scalar action on a
-homogeneous piece lives, while `b` is read out of `DCAG.SheafOfModules.openSubspaceRing` — the
-canonical `DCAG.SheafOfModules.Tensor.ringSheaf` spelling that `DCAG.Sites.quotientRingHom`
-is stated at. The two are one sheaf of rings by `rfl`, so the ascription names a spelling and
-weakens nothing; it is the scalar counterpart of the algebra ascriptions
-`openSubspaceSliceAlgebra` above and `globalHomologyGradedAlgebra` below. -/
+`DCAG.RegularSequence.KoszulChainData.smul_homologyPiece_eq_zero`. -/
 theorem smul_openSubspaceRestrictComplex_piece_eq_zero (n : ℤ) (V : (Opens ↥U)ᵒᵖ)
     (b : (openSubspaceRing U).obj.obj V)
     (hb : b ∈ RingHom.ker ((koszulOpenSubspaceQuotient U f).hom.app V).hom)
@@ -291,15 +168,10 @@ theorem smul_openSubspaceRestrictComplex_piece_eq_zero (n : ℤ) (V : (Opens ↥
 
 omit [HasWeakSheafify ((Opens.grothendieckTopology X.carrier).over U) CommRingCat.{u}] in
 include K hgen hI e in
-/-- **The descended third link: the Koszul complex over `U` against the restriction of a global
-resolution.** If the descended composition-product algebra of the Koszul cochain complex over
+/-- The Koszul complex over `U` against the restriction of a global
+resolution. If the descended composition-product algebra of the Koszul cochain complex over
 `U` is the exterior algebra of its own degree-one piece, then so is the descent of the
-composition-product algebra of the restriction to `U` of a resolution chosen on all of `X`.
-
-`DCAG.AlgebraicGeometry.RegularIdealSheaf.restrictedModelComparisonUnitalOfGenerated` is the
-comparison, an isomorphism in every degree, and
-`SheafOfModules.GradedAlgebra.isExteriorAlgebra_id_descend_of_degreewiseIso` descends the
-transport of the universal property along it. -/
+composition-product algebra of the restriction to `U` of a resolution chosen on all of `X`. -/
 theorem isExteriorAlgebra_id_descend_openSubspaceRestrictComplex
     (h : IsExteriorAlgebra
       (descend (koszulOpenSubspaceQuotient U f)
@@ -317,13 +189,13 @@ theorem isExteriorAlgebra_id_descend_openSubspaceRestrictComplex
         (smul_openSubspaceRestrictComplex_piece_eq_zero U f K Φ hgen I hI e)).piece 1)) :=
   isExteriorAlgebra_id_descend_of_degreewiseIso (koszulOpenSubspaceQuotient U f) _ _
     (restrictedModelComparisonUnitalOfGenerated U f K Φ hgen I hI e)
-    (fun n => isIso_restrictedModelComparisonUnitalOfGenerated_app U f K Φ hgen I hI e n) h
+    (fun n ↦ isIso_restrictedModelComparisonUnitalOfGenerated_app U f K Φ hgen I hI e n) h
 
 omit [HasWeakSheafify ((Opens.grothendieckTopology X.carrier).over U) CommRingCat.{u}] in
 include K hgen hI e in
-/-- **The open-subspace reading of the restriction of the global composition-product algebra is
-annihilated by the sheaf of ideals.** The first link of the chain identifies its pieces with
-those of the composition-product algebra of the restricted resolution, where the annihilation is
+/-- The open-subspace reading of the restriction of the global composition-product algebra is
+annihilated by the sheaf of ideals. Its pieces are those of the composition-product
+algebra of the restricted resolution, where the annihilation is
 `DCAG.AlgebraicGeometry.RegularIdealSheaf.smul_openSubspaceRestrictComplex_piece_eq_zero`. -/
 theorem smul_openSubspaceGradedAlgebra_piece_eq_zero (n : ℤ) (V : (Opens ↥U)ᵒᵖ)
     (b : (openSubspaceRing U).obj.obj V)
@@ -336,16 +208,11 @@ theorem smul_openSubspaceGradedAlgebra_piece_eq_zero (n : ℤ) (V : (Opens ↥U)
 
 omit [HasWeakSheafify ((Opens.grothendieckTopology X.carrier).over U) CommRingCat.{u}] in
 include K hgen hI e in
-/-- **The descended first link: the open subspace against the restriction to the slice site.**
+/-- The open subspace against the restriction to the slice site.
 If the descent of the composition-product algebra of the restriction to `U` of a resolution
 chosen on all of `X` is the exterior algebra of its own degree-one piece, then so is the descent
 of the open-subspace reading of the restriction to the slice site over `U` of the
-composition-product algebra of that resolution.
-
-`DCAG.SheafOfModules.openSubspaceHomologyGradedAlgebraOfSpaceHom` is the comparison, an
-isomorphism in every degree, and
-`SheafOfModules.GradedAlgebra.isExteriorAlgebra_id_descend_of_degreewiseIso` descends the
-transport of the universal property along it. -/
+composition-product algebra of that resolution. -/
 theorem isExteriorAlgebra_id_descend_openSubspaceGradedAlgebra
     (h : IsExteriorAlgebra
       (descend (koszulOpenSubspaceQuotient U f)
@@ -365,15 +232,12 @@ theorem isExteriorAlgebra_id_descend_openSubspaceGradedAlgebra
         (smul_openSubspaceGradedAlgebra_piece_eq_zero U f K Φ hgen I hI e)).piece 1)) :=
   isExteriorAlgebra_id_descend_of_degreewiseIso (koszulOpenSubspaceQuotient U f) _ _
     (openSubspaceHomologyGradedAlgebraOfSpaceHom U I)
-    (fun n => isIso_openSubspaceHomologyGradedAlgebraOfSpaceHom_app U I n) h
+    (fun n ↦ isIso_openSubspaceHomologyGradedAlgebraOfSpaceHom_app U I n) h
 
 section Chain
 
-/-- **The composition-product algebra of a complex of `O_X`-modules, at the
-`AlgebraicGeometry.structureSheafRing` spelling of its sheaf of rings.** The
-ascription pins the spelling at which the scalar action on a homogeneous piece is found by
-instance search; the sheaf of rings is the same one
-`AlgebraicGeometry.RingedSite.homologyGradedAlgebra` produces its algebra over. -/
+/-- The composition-product algebra of a complex of `O_X`-modules, as a sheaf of graded algebras
+over `AlgebraicGeometry.structureSheafRing`. -/
 abbrev globalHomologyGradedAlgebra
     (Q : CochainComplex (_root_.SheafOfModules.{u}
       (structureSheafRing X)) ℤ) :
@@ -393,27 +257,11 @@ variable {R' : Sheaf (Opens.grothendieckTopology X.carrier) RingCat.{u}}
   (hθ : quotientRingHom (sliceIdealOfSections U f) ≫ θ = overRingHom α U)
 
 include K hgen hI e hθ in
-/-- **The hypothesis `hBV` of the gluing, at one member of the cover.** Let `α : O_X ↠ O_X/𝓘` be
-a locally surjective quotient of the structure sheaf of `X`, let `I` be a K-injective complex of
-`O_X`-modules presenting the quotient, and let `f₁, …, f_r` be sections over `U` whose Koszul
-complex over `U` carries the chain datum `K`. Suppose that over the objects of `Opens X / U` the
-sections `f₁, …, f_r` generate the sheaf of ideals `𝓘` — the tag's own local hypothesis, in the
-two forms the comparison of the models and the comparison of the quotients consume. Then the
-restriction to the slice site at `U` of the globally descended composition-product algebra of
-`I` is the exterior algebra of its own degree-one piece as soon as the descended
-composition-product algebra of the Koszul complex over `U` is.
-
-This is the whole chain of presentations: the descended third link
-(`isExteriorAlgebra_id_descend_openSubspaceRestrictComplex`), the descended first link
-(`isExteriorAlgebra_id_descend_openSubspaceGradedAlgebra`), the second link
-(`isExteriorAlgebra_id_descend_koszulOpenSubspace`), the identification of the slice quotient by
-`f₁, …, f_r` with the restriction of the global quotient
-(`SheafOfModules.GradedAlgebra.isExteriorAlgebra_id_descend_of_ringIso`), and the three links of
-the descent presentation that separate the open subspace from the slice site
-(`DCAG.SheafOfModules.isExteriorAlgebra_id_over_descend_of_openSubspace`).
-
-The conclusion is exactly the hypothesis `hBV` of
-`SheafOfModules.GradedAlgebra.IsExteriorAlgebra.isIso_desc_app_of_coversTop`, read at `V = U`. -/
+/-- Let `α : O_X ↠ O_X/𝓘` be a locally surjective quotient of the structure sheaf of `X`, `I` a
+K-injective complex of `O_X`-modules presenting it, and `f₁, …, f_r` sections over `U` generating
+`𝓘` over the objects of `Opens X / U`, with a Koszul chain datum `K`. If the composition-product
+algebra of `K` over the quotient is the exterior algebra of its degree-one piece, then so is the
+restriction to the slice site of the composition-product algebra of `I`. -/
 theorem isExteriorAlgebra_id_over_descend_koszulChain
     (h : IsExteriorAlgebra
       (descend (koszulOpenSubspaceQuotient U f)
@@ -429,7 +277,7 @@ theorem isExteriorAlgebra_id_over_descend_koszulChain
       (g : R₁ ⟶ R₂), Presheaf.IsLocallySurjective
         ((Opens.grothendieckTopology X.carrier).over U) g.hom →
       Presheaf.IsLocallySurjective (Opens.grothendieckTopology ↥U)
-        ((openSubspaceRingPushforward U).map g).hom := fun g hg =>
+        ((openSubspaceRingPushforward U).map g).hom := fun g hg ↦
     Presheaf.isLocallySurjective_whisker (Opens.grothendieckTopology ↥U)
       ((Opens.grothendieckTopology X.carrier).over U) (openSubspaceSiteFunctor U) g.hom
   have hlink2 := isExteriorAlgebra_id_descend_koszulOpenSubspace U f
@@ -454,16 +302,9 @@ theorem isExteriorAlgebra_id_over_descend_koszulChain
     (h := hlink2)
 
 include K hgen hI e hθ in
-/-- **The hypothesis `hBV` of the gluing of [Stacks, Tag 0BQY], at one member of the cover,
-discharged.** With the local conclusion of the tag over `U` supplied by
-`DCAG.RegularSequence.KoszulChainData.isExteriorAlgebra_extSelfAlgebra`, the restriction to the
-slice site at `U` of the globally descended composition-product algebra of a K-injective
-resolution `I` of the quotient is the exterior algebra of its own degree-one piece.
-
-The hypotheses are the tag's own: `U` is an open over which the sheaf of ideals is generated by
-sections `f₁, …, f_r` whose Koszul complex is acyclic in positive degrees — that acyclicity is
-what the quasi-isomorphism instance on `K.augmentation` records — together with the two
-identifications of the slice quotient that generation supplies. -/
+/-- The restriction to the slice site at `U` of the globally descended composition-product algebra
+of a K-injective resolution `I` of the quotient is the exterior algebra of its own degree-one
+piece. -/
 theorem isExteriorAlgebra_id_over_descend_koszul :
     IsExteriorAlgebra
       ((descend α (globalHomologyGradedAlgebra I) hAglob).over U)
@@ -472,12 +313,9 @@ theorem isExteriorAlgebra_id_over_descend_koszul :
     (KoszulChainData.isExteriorAlgebra_extSelfAlgebra (openSubspace U).sheaf K)
 
 include K hgen hI e hθ in
-/-- **The hypothesis `hBV` of the gluing of [Stacks, Tag 0BQY], at one member of the cover, in
-the shape the gluing primitive consumes.**
-`SheafOfModules.GradedAlgebra.IsExteriorAlgebra.isIso_desc_app_of_coversTop` asks for the
-universal property of the restriction of the target algebra at the restriction of the degree-one
-generator; the chain delivers it at the identity generator of the restriction, and the two differ
-by an invertible morphism. -/
+/-- The restriction to the slice site at `U` of the globally descended composition-product algebra
+of a K-injective resolution `I` of the quotient is an exterior algebra on the restriction of the
+degree-one generator. -/
 theorem isExteriorAlgebra_genOver_descend_koszul :
     IsExteriorAlgebra
       ((descend α (globalHomologyGradedAlgebra I) hAglob).over U)
@@ -490,5 +328,3 @@ end Chain
 end Links
 
 end DCAG.AlgebraicGeometry.RegularIdealSheaf
-
-end

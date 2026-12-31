@@ -62,7 +62,8 @@ theorem nonempty_iso_restrictScalars_page_two_localToGlobal (p : ℕ) (q : ℤ) 
   obtain ⟨e⟩ := nonempty_iso_page_two_localToGlobal E F p q
   let T := (hypercohomologySpectralSequence X.toRingedSpace
       (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F)).truncation
-  exact ⟨(ModuleCat.restrictScalars.{u} (Scheme.baseFieldToGlobalFunctions k f)).mapIso
+  rw [Scheme.baseFieldToGlobalFunctions_eq]
+  exact ⟨(ModuleCat.restrictScalars.{u} _).mapIso
     (e ≪≫ homologyRightDerivedGlobalSectionsSingleIso X T.RΓ T.α T.isRightDerived p _) ≪≫
       restrictScalarsIsoCohomologyOverField k f _ p⟩
 

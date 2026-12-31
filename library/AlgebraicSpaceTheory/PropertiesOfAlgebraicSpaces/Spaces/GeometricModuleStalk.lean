@@ -2,68 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GeometricModuleStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.Ulift
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSitePoint
-public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
+public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
+public import Preliminaries.Topology.Sober.Defs
+public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
 
 /-!
-# The stalk of a module at a geometric point of an algebraic space
-
-Let `X` be an algebraic space and `x̄` a geometric point of it. The small étale site of `X`
-has a point `Φ_x̄` whose fibre functor sends an étale chart to the lifts of `x̄` into it, and
-the stalk of the structure sheaf at `Φ_x̄` is therefore the étale local ring `𝒪_{X, x̄}` of
-Stacks 04KG, up to the universe lift separating the two models of that colimit. This file
-supplies that comparison and uses it to present the stalk of an `𝒪_X`-module `F` at `Φ_x̄` as
-a module over `𝒪_{X, x̄}` itself.
+# The stalk of a module at a geometric point
 
 ## Main definitions
 
-* `DCAG.moduleStalkLarge` is the stalk of a sheaf of modules at a point of a site, with the
-  universe of the module sections independent of the universe of the sheaf of rings.
-* `AlgebraicGeometry.Space.pointStalkRingEquiv` is the isomorphism between the stalk of the
-  structure sheaf at the point of the small étale site and the étale local ring.
-* `AlgebraicGeometry.Space.geometricModuleStalk` is the stalk of an `𝒪_X`-module at a
-  geometric point, as a module over the étale local ring.
+* `DCAG.moduleStalkLarge`: the stalk of a sheaf of modules at a point of a site, with the universe
+  of its elements raised.
+* `AlgebraicGeometry.Space.pointStalkRingEquivData`: the isomorphism of the stalk of the structure
+  sheaf at a geometric point with the étale local ring, with its values on germs.
+* `AlgebraicGeometry.Space.pointStalkRingEquiv`: the stalk of the structure sheaf at a geometric
+  point is the étale local ring.
+* `AlgebraicGeometry.Space.geometricModuleStalk`: the stalk of an `𝒪_X`-module at a geometric point,
+  as a module over the étale local ring.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.pointStalkRingEquiv_germ` and
-  `AlgebraicGeometry.Space.pointStalkRingEquiv_germ_neighborhood`: the comparison sends the
-  germ of a regular function to the germ of the same function, so it is the identity in
-  germs.
-
-## Implementation notes
-
-The two models of the stalk of the structure sheaf differ only in the indexing category of
-the colimit — the elements of the geometric fibre functor on one side, the small étale
-neighbourhoods on the other — and in a universe lift, since the étale local ring is formed in
-`CommRingCat.{u + 1}` while the fibre of a point of the site is formed in `CommRingCat.{u}`.
-The comparison is produced as a bijective ring map out of the neighbourhood colimit, and it is
-packaged together with its normalisation on germs, since nothing about the colimit presentation
-is needed downstream beyond that normalisation.
-
-The module stalk is the stalk at the point of the site, carried along the comparison by
-extension of scalars, which is the categorical form of the tensor product.
-
-`DCAG.moduleStalk` pins the universe of the module sections to the universe of the sheaf of
-rings, whereas an `𝒪_X`-module in the sense of `AlgebraicGeometry.Space.Modules` has its
-sections in an independent universe `m`. `DCAG.moduleStalkLarge` is therefore formed here
-directly: the colimit of the module sections over a small final model of the category of
-neighbourhoods of the point, raised to `max w m` by `AddCommGrpCat.uliftFunctor`, with its
-scalars restricted along the comparison of the ring colimit with the `CommRingCat`-valued
-stalk of the sheaf of rings.
+* `AlgebraicGeometry.Space.pointStalkRingEquiv_germ_neighborhood`: the isomorphism
+  `pointStalkRingEquiv` is compatible with the germs of an étale neighbourhood.
+* `AlgebraicGeometry.Space.pointStalkRingEquiv_germ`: the isomorphism `pointStalkRingEquiv` is
+  compatible with the germs of a chart and a lift of the point.
 
 ## References
 
-* [Stacks Project, Tag 05VQ](https://stacks.math.columbia.edu/tag/05VQ)
 * [Stacks Project, Tag 04KG](https://stacks.math.columbia.edu/tag/04KG)
+* [Stacks Project, Tag 05VQ](https://stacks.math.columbia.edu/tag/05VQ)
 -/
 
 @[expose] public section
@@ -80,50 +56,76 @@ variable {C : Type t} [Category.{v} C] [LocallySmall.{w} C]
   {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
-/-- The stalk at a point `p` of a site of a sheaf of modules over the ring sheaf of a sheaf of
-commutative rings `O`, as a module over the `CommRingCat`-valued stalk of `O`, with the
-universe `m` of the module sections independent of the universe `w` of `O`.
+/-- The presheaf of abelian groups of `F`, in the universe of `moduleStalkLarge`. -/
+noncomputable abbrev liftedSectionPresheaf (O : Sheaf J CommRingCat.{w})
+    (F : SheafOfModules.{m} (commRingSheafToRingSheaf O)) : Cᵒᵖ ⥤ AddCommGrpCat.{max w m} :=
+  F.val.presheaf ⋙ AddCommGrpCat.uliftFunctor.{w}
 
-It is the filtered colimit of the module sections over a small final model of the category of
-neighbourhoods of `p`, with the sections raised to `max w m`, and with its scalars restricted
-along the comparison of the colimit of the section rings with the stalk of `O`.
-`DCAG.moduleStalk` is the same colimit at `m = w`, where the universe lift is vacuous. -/
+/-- The sections of `liftedSectionPresheaf` over `U` are a module over the ring of `U`. -/
+@[implicit_reducible]
+noncomputable def liftedSectionModule (O : Sheaf J CommRingCat.{w})
+    (F : SheafOfModules.{m} (commRingSheafToRingSheaf O)) (U : Cᵒᵖ) :
+    Module ((commRingSheafToRingSheaf O).obj.obj U) ((liftedSectionPresheaf.{m} O F).obj U) :=
+  letI : Module ((commRingSheafToRingSheaf O).obj.obj U) (F.val.obj U) := (F.val.obj U).isModule
+  inferInstanceAs (Module _ (ULift (F.val.obj U)))
+
+omit [LocallySmall.{w} C] in
+/-- The restriction maps of `liftedSectionPresheaf` are semilinear. -/
+theorem liftedSectionPresheaf_map_smul (O : Sheaf J CommRingCat.{w})
+    (F : SheafOfModules.{m} (commRingSheafToRingSheaf O)) {U V : Cᵒᵖ} (f : U ⟶ V)
+    (r : (commRingSheafToRingSheaf O).obj.obj U) (s : (liftedSectionPresheaf.{m} O F).obj U) :
+    letI := liftedSectionModule O F U
+    letI := liftedSectionModule O F V
+    (liftedSectionPresheaf.{m} O F).map f (r • s) =
+      (commRingSheafToRingSheaf O).obj.map f r • (liftedSectionPresheaf.{m} O F).map f s :=
+  congrArg ULift.up (F.val.map_smul f r s.down)
+
+/-- The functor from the small category that computes the stalks at `p` to the neighbourhoods of
+`p`. -/
+noncomputable abbrev stalkIndexFunctor (p : J.Point.{w}) :
+    FinallySmall.FilteredFinalModel.{w} (p.fiber.Elementsᵒᵖ) ⥤ p.fiber.Elementsᵒᵖ :=
+  FinallySmall.fromFilteredFinalModel _
+
+/-- The stalk of the structure sheaf at `p` as a small filtered colimit of rings. -/
+noncomputable def stalkRingColimitIso (p : J.Point.{w}) (O : Sheaf J CommRingCat.{w}) :
+    (colimit (stalkIndexFunctor p ⋙ (Functor.Elements.π p.fiber).op ⋙
+      (commRingSheafToRingSheaf O).obj) : RingCat.{w}) ≅
+      (forget₂ CommRingCat RingCat).obj ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj) :=
+  Functor.Final.colimitIso (stalkIndexFunctor p) _ ≪≫
+    (preservesColimitIso (forget₂ CommRingCat RingCat)
+      ((Functor.Elements.π p.fiber).op ⋙ O.obj)).symm
+
+/-- The germs in the stalk of the structure sheaf are the maps to the colimit. -/
+theorem stalkRingColimitIso_inv_toPresheafFiber (p : J.Point.{w}) (O : Sheaf J CommRingCat.{w})
+    (j : FinallySmall.FilteredFinalModel.{w} (p.fiber.Elementsᵒᵖ))
+    (a : (commRingSheafToRingSheaf O).obj.obj (Opposite.op ((stalkIndexFunctor p).obj j).unop.1)) :
+    (stalkRingColimitIso p O).inv (p.toPresheafFiber ((stalkIndexFunctor p).obj j).unop.1
+        ((stalkIndexFunctor p).obj j).unop.2 O.obj a) =
+      colimit.ι (stalkIndexFunctor p ⋙ (Functor.Elements.π p.fiber).op ⋙
+        (commRingSheafToRingSheaf O).obj) j a := by
+  apply (ConcreteCategory.bijective_of_isIso (stalkRingColimitIso p O).hom).1
+  simp only [← ConcreteCategory.comp_apply, Iso.inv_hom_id, ConcreteCategory.id_apply]
+  symm
+  change _ = ((forget₂ CommRingCat RingCat).map
+    (colimit.ι ((Functor.Elements.π p.fiber).op ⋙ O.obj) ((stalkIndexFunctor p).obj j))) a
+  exact ConcreteCategory.congr_hom
+    ((Functor.Final.ι_colimitIso_hom_assoc (stalkIndexFunctor p) _ j _).trans
+      (ι_preservesColimitIso_inv (forget₂ CommRingCat RingCat)
+        ((Functor.Elements.π p.fiber).op ⋙ O.obj) ((stalkIndexFunctor p).obj j))) a
+
+/-- The stalk of a sheaf of modules at a point of a site, with the universe of its elements raised.
+-/
 noncomputable def moduleStalkLarge (p : J.Point.{w}) (O : Sheaf J CommRingCat.{w})
     (F : SheafOfModules.{m} (commRingSheafToRingSheaf O)) :
     ModuleCat.{max w m} ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj) :=
-  let D := FinallySmall.FilteredFinalModel.{w} (p.fiber.Elementsᵒᵖ)
-  let G : D ⥤ p.fiber.Elementsᵒᵖ := FinallySmall.fromFilteredFinalModel _
-  let R := G ⋙ (Functor.Elements.π p.fiber).op ⋙ (commRingSheafToRingSheaf O).obj
-  let M := G ⋙ (Functor.Elements.π p.fiber).op ⋙
-    F.val.presheaf ⋙ AddCommGrpCat.uliftFunctor.{w}
-  let cR := colimit.cocone R
-  let hR : IsColimit cR := colimit.isColimit R
-  let cM := colimit.cocone M
-  let hM : IsColimit cM := colimit.isColimit M
-  letI (i : D) : Module (R.obj i) (M.obj i) := by
-    change Module _ (ULift (F.val.obj _))
-    letI : Module ((commRingSheafToRingSheaf O).obj.obj
-        ((Functor.Elements.π p.fiber).op.obj (G.obj i)))
-        (F.val.obj ((Functor.Elements.π p.fiber).op.obj (G.obj i))) :=
-      (F.val.obj _).isModule
-    infer_instance
-  letI : Module cR.pt cM.pt :=
-    IsColimit.module R M (fun {i j} f r x => by
-      let : Module (R.obj i)
-          (F.val.presheaf.obj ((Functor.Elements.π p.fiber).op.obj (G.obj i))) :=
-        (F.val.obj _).isModule
-      let : Module (R.obj j)
-          (F.val.presheaf.obj ((Functor.Elements.π p.fiber).op.obj (G.obj j))) :=
-        (F.val.obj _).isModule
-      change ULift.up (F.val.map _ (r • x.down)) = ULift.up (_ • F.val.map _ x.down)
-      congr 1
-      exact F.val.map_smul _ _ _) hR hM
-  let e : cR.pt ≅ (forget₂ CommRingCat RingCat).obj
-      ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj) :=
-    Functor.Final.colimitIso G _ ≪≫
-      (preservesColimitIso (forget₂ CommRingCat RingCat)
-        ((Functor.Elements.π p.fiber).op ⋙ O.obj)).symm
-  (ModuleCat.restrictScalars e.inv.hom).obj (ModuleCat.of cR.pt cM.pt)
+  let R := stalkIndexFunctor p ⋙ (Functor.Elements.π p.fiber).op ⋙ (commRingSheafToRingSheaf O).obj
+  let M := stalkIndexFunctor p ⋙ (Functor.Elements.π p.fiber).op ⋙ liftedSectionPresheaf.{m} O F
+  letI (i : _) : Module (R.obj i) (M.obj i) := liftedSectionModule O F _
+  letI : Module (colimit.cocone R).pt (colimit.cocone M).pt :=
+    IsColimit.module R M (fun _ r x ↦ liftedSectionPresheaf_map_smul O F _ r x)
+      (colimit.isColimit R) (colimit.isColimit M)
+  (ModuleCat.restrictScalars (stalkRingColimitIso p O).inv.hom).obj
+    (ModuleCat.of (colimit.cocone R).pt (colimit.cocone M).pt)
 
 end DCAG
 
@@ -131,9 +133,66 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The comparison of the stalk of the structure sheaf at the point of the small étale site
-with the étale local ring, together with its normalisation on every germ of a regular
-function on a small étale neighbourhood. -/
+/-- The germs at a geometric point, as a cocone on the regular functions on its étale
+neighbourhoods. -/
+noncomputable def pointStalkCocone (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1) :
+    Cocone (SmallEtaleNeighborhood.sections (x := x) (liftedStructurePresheaf B S hS X.1)) :=
+  let p := etaleSitePoint B S hS X.1 x X.2
+  let O := (smallEtaleRingedTopos B S hS X).O.obj
+  { pt := CommRingCat.of (ULift.{u + 1} ((p.presheafFiber (A := CommRingCat.{u})).obj O))
+    ι :=
+      { app := fun U ↦ CommRingCat.ofHom
+          (p.toPresheafFiber U.unop.chart ⟨U.unop.point, U.unop.point_comp⟩ O).hom.ulift
+        naturality := by
+          intro U V f
+          ext a
+          have hp : p.fiber.map f.unop.hom ⟨V.unop.point, V.unop.point_comp⟩ =
+              ⟨U.unop.point, U.unop.point_comp⟩ := Subtype.ext f.unop.point_comp
+          refine congrArg ULift.up ?_
+          have h := p.toPresheafFiber_w_apply f.unop.hom ⟨V.unop.point, V.unop.point_comp⟩ O a.down
+          rw [hp] at h
+          exact h } }
+
+/-- The map from the étale local ring to the stalk carries a germ to the germ. -/
+theorem desc_pointStalkCocone_ι (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
+    (U : (SmallEtaleNeighborhood x)ᵒᵖ)
+    (a : (SmallEtaleNeighborhood.sections (x := x) (liftedStructurePresheaf B S hS X.1)).obj U) :
+    (colimit.desc _ (pointStalkCocone B S hS X x)).hom
+        (colimit.ι (SmallEtaleNeighborhood.sections (x := x)
+          (liftedStructurePresheaf B S hS X.1)) U a) =
+      ULift.up ((etaleSitePoint B S hS X.1 x X.2).toPresheafFiber U.unop.chart
+        ⟨U.unop.point, U.unop.point_comp⟩ (smallEtaleRingedTopos B S hS X).O.obj a.down) :=
+  ConcreteCategory.congr_hom (colimit.ι_desc (pointStalkCocone B S hS X x) U) a
+
+/-- The map from the étale local ring to the stalk of the structure sheaf is bijective. -/
+theorem bijective_desc_pointStalkCocone (X : AlgebraicSpaces B S hS)
+    (x : GeometricPoint B S hS X.1) :
+    Function.Bijective (colimit.desc _ (pointStalkCocone B S hS X x)).hom := by
+  let p := etaleSitePoint B S hS X.1 x X.2
+  let D := SmallEtaleNeighborhood.sections (x := x) (liftedStructurePresheaf B S hS X.1)
+  have : IsCofiltered (SmallEtaleNeighborhood x) :=
+    isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
+  have : PreservesColimitsOfShape (SmallEtaleNeighborhood x)ᵒᵖ (forget CommRingCat.{u + 1}) :=
+    preservesColimitsOfShape_of_equiv
+      (AsSmall.equiv.{u, u + 1, u + 1} (C := (SmallEtaleNeighborhood x)ᵒᵖ)).symm _
+  refine ⟨fun a b hab ↦ ?_, fun a ↦ ?_⟩
+  · obtain ⟨U, a, b, rfl, rfl⟩ := Types.FilteredColimit.jointly_surjective_of_isColimit₂
+      (isColimitOfPreserves (forget CommRingCat.{u + 1}) (colimit.isColimit D)) a b
+    have hab' := congrArg ULift.down (((desc_pointStalkCocone_ι B S hS X x U a).symm.trans
+      hab).trans (desc_pointStalkCocone_ι B S hS X x U b))
+    obtain ⟨V, f, v, hv, hab''⟩ := (p.toPresheafFiber_eq_iff' U.unop.chart
+      ⟨U.unop.point, U.unop.point_comp⟩ a.down b.down).mp hab'
+    let g : (⟨V, v.1, v.2⟩ : SmallEtaleNeighborhood x) ⟶ U.unop := ⟨f, congrArg Subtype.val hv⟩
+    exact (ConcreteCategory.congr_hom (colimit.w D g.op) a).symm.trans
+      ((congrArg (colimit.ι D _)
+        (show D.map g.op a = D.map g.op b from congrArg ULift.up hab'')).trans
+        (ConcreteCategory.congr_hom (colimit.w D g.op) b))
+  · obtain ⟨U, v, s, hs⟩ := p.toPresheafFiber_jointly_surjective a.down
+    exact ⟨colimit.ι D (Opposite.op ⟨U, v.1, v.2⟩) (ULift.up s),
+      (desc_pointStalkCocone_ι B S hS X x _ _).trans (congrArg ULift.up hs)⟩
+
+/-- The isomorphism of the stalk of the structure sheaf at a geometric point with the étale local
+ring, with its values on germs. -/
 noncomputable def pointStalkRingEquivData (X : AlgebraicSpaces B S hS)
     (x : GeometricPoint B S hS X.1) :
     { e : ((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
@@ -143,84 +202,20 @@ noncomputable def pointStalkRingEquivData (X : AlgebraicSpaces B S hS)
         e ((etaleSitePoint B S hS X.1 x X.2).toPresheafFiber U.chart ⟨U.point, U.point_comp⟩
             (smallEtaleRingedTopos B S hS X).O.obj a) =
           etaleLocalRingGerm B S hS X.1 x (Opposite.op U) a } := by
-  let p := etaleSitePoint B S hS X.1 x X.2
-  let O := (smallEtaleRingedTopos B S hS X).O.obj
-  let D := SmallEtaleNeighborhood.sections (x := x) (liftedStructurePresheaf B S hS X.1)
-  letI : IsCofiltered (SmallEtaleNeighborhood x) :=
-    isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
-  letI : PreservesColimitsOfShape (SmallEtaleNeighborhood x)ᵒᵖ
-      (forget CommRingCat.{u + 1}) :=
-    preservesColimitsOfShape_of_equiv
-      (AsSmall.equiv.{u, u + 1, u + 1}
-        (C := (SmallEtaleNeighborhood x)ᵒᵖ)).symm _
-  let c : Cocone D :=
-    { pt := CommRingCat.of
-        (ULift.{u + 1} ((p.presheafFiber (A := CommRingCat.{u})).obj O))
-      ι :=
-        { app := fun U => CommRingCat.ofHom
-            (p.toPresheafFiber U.unop.chart
-              ⟨U.unop.point, U.unop.point_comp⟩ O).hom.ulift
-          naturality := by
-            intro U V f
-            ext a
-            change ULift.up (p.toPresheafFiber V.unop.chart
-                ⟨V.unop.point, V.unop.point_comp⟩ O
-                (O.map f.unop.hom.op a.down)) =
-              ULift.up (p.toPresheafFiber U.unop.chart
-                ⟨U.unop.point, U.unop.point_comp⟩ O a.down)
-            congr 1
-            have hp : p.fiber.map f.unop.hom
-                ⟨V.unop.point, V.unop.point_comp⟩ =
-                ⟨U.unop.point, U.unop.point_comp⟩ :=
-              Subtype.ext f.unop.point_comp
-            simpa only [hp] using p.toPresheafFiber_w_apply f.unop.hom
-              ⟨V.unop.point, V.unop.point_comp⟩ O a.down } }
-  let q := (colimit.desc D c).hom
-  have hq (U : (SmallEtaleNeighborhood x)ᵒᵖ) (a : D.obj U) :
-      q (colimit.ι D U a) =
-        ULift.up (p.toPresheafFiber U.unop.chart
-          ⟨U.unop.point, U.unop.point_comp⟩ O a.down) :=
-    ConcreteCategory.congr_hom (colimit.ι_desc c U) a
-  have hbij : Function.Bijective q := by
-    refine ⟨fun a b hab => ?_, fun a => ?_⟩
-    · obtain ⟨U, a, b, rfl, rfl⟩ :=
-        Types.FilteredColimit.jointly_surjective_of_isColimit₂
-          (isColimitOfPreserves (forget CommRingCat.{u + 1}) (colimit.isColimit D)) a b
-      have hab' := congrArg ULift.down hab
-      change (q (colimit.ι D U a)).down = (q (colimit.ι D U b)).down at hab'
-      rw [hq, hq] at hab'
-      obtain ⟨V, f, v, hv, hab''⟩ :=
-        (p.toPresheafFiber_eq_iff' U.unop.chart
-          ⟨U.unop.point, U.unop.point_comp⟩ a.down b.down).mp hab'
-      let W : SmallEtaleNeighborhood x := ⟨V, v.1, v.2⟩
-      let g : W ⟶ U.unop := ⟨f, congrArg Subtype.val hv⟩
-      exact (ConcreteCategory.congr_hom (colimit.w D g.op) a).symm.trans
-        ((congrArg (colimit.ι D (Opposite.op W))
-          (show D.map g.op a = D.map g.op b from congrArg ULift.up hab'')).trans
-          (ConcreteCategory.congr_hom (colimit.w D g.op) b))
-    · obtain ⟨U, v, s, hs⟩ := p.toPresheafFiber_jointly_surjective a.down
-      refine ⟨colimit.ι D (Opposite.op ⟨U, v.1, v.2⟩) (ULift.up s), ?_⟩
-      rw [hq]
-      change ULift.up (p.toPresheafFiber U v O s) = a
-      exact congrArg ULift.up hs
-  let e := RingEquiv.ofBijective q hbij
-  refine ⟨ULift.ringEquiv.symm.trans e.symm, fun U a => e.injective ?_⟩
-  change e (e.symm (ULift.up (p.toPresheafFiber U.chart
-      ⟨U.point, U.point_comp⟩ O a))) =
-    q (colimit.ι D (Opposite.op U) (ULift.up a))
-  rw [e.apply_symm_apply, hq]
+  let e := RingEquiv.ofBijective (colimit.desc _ (pointStalkCocone B S hS X x)).hom
+    (bijective_desc_pointStalkCocone B S hS X x)
+  refine ⟨ULift.ringEquiv.symm.trans e.symm, fun U a ↦ e.injective ?_⟩
+  exact (e.apply_symm_apply _).trans
+    (desc_pointStalkCocone_ι B S hS X x (Opposite.op U) (ULift.up a)).symm
 
-/-- The stalk of the structure sheaf at the point of the small étale site determined by a
-geometric point is the étale local ring at that geometric point. -/
+/-- The stalk of the structure sheaf at a geometric point is the étale local ring. -/
 noncomputable def pointStalkRingEquiv (X : AlgebraicSpaces B S hS)
     (x : GeometricPoint B S hS X.1) :
     ((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
       (smallEtaleRingedTopos B S hS X).O.obj ≃+* etaleLocalRing B S hS X.1 x :=
   (pointStalkRingEquivData B S hS X x).1
 
-/-- The comparison with the étale local ring sends the germ at a lift of the geometric point
-of a regular function on an étale chart to the germ of that function on the corresponding
-small étale neighbourhood. -/
+/-- The isomorphism `pointStalkRingEquiv` is compatible with the germs of an étale neighbourhood. -/
 theorem pointStalkRingEquiv_germ_neighborhood (X : AlgebraicSpaces B S hS)
     (x : GeometricPoint B S hS X.1) (U : SmallEtaleNeighborhood x)
     (a : (structurePresheaf B S hS X.1).obj (Opposite.op U.chart)) :
@@ -230,8 +225,8 @@ theorem pointStalkRingEquiv_germ_neighborhood (X : AlgebraicSpaces B S hS)
       etaleLocalRingGerm B S hS X.1 x (Opposite.op U) a :=
   (pointStalkRingEquivData B S hS X x).2 U a
 
-/-- The comparison with the étale local ring read off a lift of the geometric point into an
-étale chart rather than a small étale neighbourhood. -/
+/-- The isomorphism `pointStalkRingEquiv` is compatible with the germs of a chart and a lift of the
+point. -/
 theorem pointStalkRingEquiv_germ (X : AlgebraicSpaces B S hS)
     (x : GeometricPoint B S hS X.1) (U : SmallEtale B S hS X.1)
     (p : GeometricFiber B S hS X.1 x U)
@@ -242,10 +237,7 @@ theorem pointStalkRingEquiv_germ (X : AlgebraicSpaces B S hS)
       etaleLocalRingGerm B S hS X.1 x (Opposite.op ⟨U, p.1, p.2⟩) a :=
   pointStalkRingEquiv_germ_neighborhood B S hS X x ⟨U, p.1, p.2⟩ a
 
-/-- **Stacks 05VQ.** The stalk of an `𝒪_X`-module at a geometric point `x̄` of an algebraic
-space, as a module over the étale local ring `𝒪_{X, x̄}`: the stalk at the point of the small
-étale site determined by `x̄`, with its scalars extended along
-`AlgebraicGeometry.Space.pointStalkRingEquiv`. -/
+/-- The stalk of an `𝒪_X`-module at a geometric point, as a module over the étale local ring. -/
 @[stacks 05VQ "the module stalk at a geometric point"]
 noncomputable def geometricModuleStalk (X : AlgebraicSpaces B S hS)
     (x : GeometricPoint B S hS X.1) (F : Modules.{u, m} B S hS X.1 X.2) :

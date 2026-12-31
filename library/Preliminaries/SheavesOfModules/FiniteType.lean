@@ -2,10 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/FiniteType.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationComparison
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Mathlib.CategoryTheory.Adjunction.Limits
@@ -20,43 +26,32 @@ public import Preliminaries.CohomologyOfSheaves.CechAndResolutions.KInjectiveRes
 /-!
 # Pullback of a finite type module
 
-A sheaf of modules on a ringed space is of finite type when it is generated, locally on an
-open cover, by finitely many sections. This property is stable under pullback along a
-morphism of ringed spaces.
-
 ## Main definitions
 
-* `DCAG.Cohomology.openInclusionSiteRestriction`, `siteRestrictAdjunction`,
-  `overFunctorIsoSiteRestrict`, `overFunctorIsoPullback`: restriction of a sheaf of modules to
-  an open subspace, and its identification with pullback along the open immersion.
-* `DCAG.SheafOfModules.modulePullbackGeneratingSections`: pullback of global generating
-  sections.
-* `DCAG.SheafOfModules.OpenPreimageFactorization`,
-  `DCAG.SheafOfModules.openPreimageFactorization`: the factorization of `f` through the
-  restrictions to an open set of the target and to its preimage.
-* `DCAG.SheafOfModules.modulePullbackOpenPreimageIso`: pullback commutes with restriction to
-  an open set and its preimage.
+* `AlgebraicGeometry.SheafOfModules.siteRestrictAdjunction`: restriction to an open subspace is left
+  adjoint to pushforward along the open immersion.
+* `AlgebraicGeometry.SheafOfModules.overFunctorIsoSiteRestrict`: Passing to the slice site over an
+  open set and then transporting to the restricted space is the same as restricting to that open
+  subspace.
+* `AlgebraicGeometry.SheafOfModules.overFunctorIsoPullback`: the restriction of a sheaf of modules
+  to an open subspace, transported to the restricted space, is the pullback along the open
+  immersion.
+* `DCAG.SheafOfModules.modulePullbackGeneratingSections`: Generating sections of a sheaf of modules
+  on a ringed space pull back to generating sections of its pullback: the pullback functor is a left
+  adjoint, and it takes the unit module to the unit module.
+* `DCAG.SheafOfModules.OpenPreimageFactorization`: a factorization of a morphism of ringed spaces
+  through the restrictions to an open set of the target and to its preimage.
+* `DCAG.SheafOfModules.openPreimageFactorization`: a morphism of ringed spaces restricts to a
+  morphism from the preimage of an open set of the target to that open set, because the image of the
+  preimage lies in it.
+* `DCAG.SheafOfModules.modulePullbackOpenPreimageIso`: Pullback commutes with restriction: the
+  pullback of a sheaf of modules, restricted to the preimage of an open set `V`, is the pullback of
+  its restriction to `V` along the restricted morphism.
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.pullback_isFiniteType`: the pullback of a finite type
-  module along a morphism of ringed spaces is again of finite type.
-
-## Implementation notes
-
-A sheaf of modules on a ringed space is `Modules`, its pullback is `pullback`, and finite
-type is Mathlib's `SheafOfModules.IsFiniteType`, that is, local finite generation.
-
-The generating sections of the pullback are produced one open set of the cover at a time. A
-cover of the target by opens `V` pulls back to a cover of the source by the preimages
-`f⁻¹ V`, and the restriction of `f` factors through a morphism of ringed spaces
-`f⁻¹ V ⟶ V` of the restricted spaces. Pullback along that morphism carries generating
-sections of `G|_V` to generating sections of `(f^* G)|_{f⁻¹ V}`, which is what the
-local-generators datum of the pullback needs. Transporting between the restricted space and
-the slice site is Mathlib's `sheafOfModulesEquivOver`.
-
-The conclusion is an instance, so that later constructions obtain preservation of finite type
-by typeclass inference.
+* `AlgebraicGeometry.SheafOfModules.pullback_isFiniteType`: the pullback of a finite type module
+  along a morphism of ringed spaces is of finite type.
 
 ## References
 
@@ -72,11 +67,10 @@ open RingedSpaceModuleAdjunction
 
 namespace AlgebraicGeometry.SheafOfModules
 
-/-- Restriction to an open subspace is left adjoint to pushforward along the open
-immersion. -/
+/-- Restriction to an open subspace is left adjoint to pushforward along the open immersion. -/
 noncomputable def siteRestrictAdjunction (X : RingedSpace.{u, u})
     (U : Opens (X : TopCat)) :
-    DCAG.Cohomology.openInclusionSiteRestriction X U ⊣ modulePushforward
+    DCAG.Cohomology.HigherDirectImage.moduleRestriction X U ⊣ modulePushforward
         (X.ofRestrict U.isOpenEmbedding) := by
   let j := X.ofRestrict U.isOpenEmbedding
   let h : Topology.IsOpenEmbedding j.hom.base :=
@@ -89,16 +83,13 @@ noncomputable def siteRestrictAdjunction (X : RingedSpace.{u, u})
       (Opens.grothendieckTopology (X : TopCat)) := h.functor_isContinuous
   letI : G.IsContinuous
       (Opens.grothendieckTopology (X : TopCat))
-      (Opens.grothendieckTopology (X.restrict U.isOpenEmbedding : TopCat)) := by
-    infer_instance
+      (Opens.grothendieckTopology (X.restrict U.isOpenEmbedding : TopCat)) := inferInstance
   let R := structureSheafRing X
   let S := structureSheafRing (X.restrict U.isOpenEmbedding)
   let φ : S ⟶ (F.sheafPushforwardContinuous RingCat _ _).obj R := 𝟙 _
   let ψ : R ⟶ (G.sheafPushforwardContinuous RingCat _ _).obj S := structureSheafHom j
   have h1 : Functor.whiskerRight (NatTrans.op adj.counit) R.obj =
-      ψ.hom ≫ G.op.whiskerLeft φ.hom := by
-    ext V x
-    rfl
+      ψ.hom ≫ G.op.whiskerLeft φ.hom := rfl
   have h2 : φ.hom ≫ F.op.whiskerLeft ψ.hom ≫
       Functor.whiskerRight (NatTrans.op adj.unit) S.obj = 𝟙 S.obj := by
     ext V x
@@ -111,13 +102,13 @@ noncomputable def siteRestrictAdjunction (X : RingedSpace.{u, u})
   change _root_.SheafOfModules.pushforward φ ⊣ _root_.SheafOfModules.pushforward ψ
   exact _root_.SheafOfModules.pushforwardPushforwardAdj adj φ ψ h1 h2
 
-/-- Passing to the slice site over an open set and then transporting to the restricted space
-is the same as restricting to that open subspace. -/
+/-- Passing to the slice site over an open set and then transporting to the restricted space is the
+same as restricting to that open subspace. -/
 noncomputable def overFunctorIsoSiteRestrict
     (X : RingedSpace.{u, u}) (U : Opens (X : TopCat)) :
     _root_.SheafOfModules.overFunctor (structureSheafRing X) U ⋙
       (U.sheafOfModulesEquivOver (structureSheafRing X)).functor ≅
-          DCAG.Cohomology.openInclusionSiteRestriction X U := by
+          DCAG.Cohomology.HigherDirectImage.moduleRestriction X U := by
   haveI : ((Opens.overEquivalence U).symm.functor).IsContinuous
       (Opens.grothendieckTopology U)
       ((Opens.grothendieckTopology X).over U) := inferInstance
@@ -133,8 +124,8 @@ noncomputable def overFunctorIsoSiteRestrict
   ext W x
   rfl
 
-/-- The restriction of a sheaf of modules to an open subspace, transported to the restricted
-space, is the pullback along the open immersion. -/
+/-- The restriction of a sheaf of modules to an open subspace, transported to the restricted space,
+is the pullback along the open immersion. -/
 noncomputable def overFunctorIsoPullback
     (X : RingedSpace.{u, u}) (U : Opens (X : TopCat))
     (M : _root_.SheafOfModules (structureSheafRing X)) :
@@ -148,9 +139,9 @@ end AlgebraicGeometry.SheafOfModules
 
 namespace DCAG.SheafOfModules
 
-/-- Generating sections of a sheaf of modules on a ringed space pull back to generating
-sections of its pullback: the pullback functor is a left adjoint, and it takes the unit
-module to the unit module. -/
+/-- Generating sections of a sheaf of modules on a ringed space pull back to generating sections of
+its pullback: the pullback functor is a left adjoint, and it takes the unit module to the unit
+module. -/
 noncomputable def modulePullbackGeneratingSections
     {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (G : _root_.SheafOfModules.{u} (structureSheafRing Y)) (σ : G.GeneratingSections) :
@@ -165,8 +156,8 @@ noncomputable def modulePullbackGeneratingSections
   exact σ.map (modulePullback f)
     (asIso (_root_.SheafOfModules.pullbackObjUnitToUnit (structureSheafHom f))).symm
 
-/-- A factorization of a morphism of ringed spaces through the restrictions to an open set of
-the target and to its preimage. -/
+/-- A factorization of a morphism of ringed spaces through the restrictions to an open set of the
+target and to its preimage. -/
 structure OpenPreimageFactorization
     {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) (V : Opens (Y : TopCat)) where
   /-- The induced morphism between the restricted ringed spaces. -/
@@ -176,8 +167,8 @@ structure OpenPreimageFactorization
   fac : X.ofRestrict ((Opens.map f.hom.base).obj V).isOpenEmbedding ≫ f =
     map ≫ Y.ofRestrict V.isOpenEmbedding
 
-/-- A morphism of ringed spaces restricts to a morphism from the preimage of an open set of
-the target to that open set, because the image of the preimage lies in it. -/
+/-- A morphism of ringed spaces restricts to a morphism from the preimage of an open set of the
+target to that open set, because the image of the preimage lies in it. -/
 noncomputable def openPreimageFactorization
     {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) (V : Opens (Y : TopCat)) :
     OpenPreimageFactorization f V := by
@@ -236,11 +227,8 @@ namespace AlgebraicGeometry.SheafOfModules
 open DCAG.SheafOfModules (modulePullbackGeneratingSections openPreimageFactorization
   modulePullbackOpenPreimageIso)
 
-/-- Finitely many sections generating a sheaf of modules over an open set `V` of the target
-pull back to finitely many sections generating the pullback over the preimage of `V`. The
-transport runs through the restricted ringed spaces: the sections are carried to the
-restriction of the target over `V`, pulled back along the restricted morphism
-`f⁻¹ V ⟶ V`, and carried back to the slice site over `f⁻¹ V`. -/
+/-- Finitely many sections generating a sheaf of modules over an open set `V` of the target pull
+back to finitely many sections generating the pullback over the preimage of `V`. -/
 private noncomputable def pullbackGeneratorsOver
     {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (G : _root_.SheafOfModules.{u} (structureSheafRing Y)) (V : Opens (Y : TopCat))
@@ -267,34 +255,32 @@ private noncomputable def pullbackGeneratorsOver
     (eX.unitIso.app (((modulePullback f).obj G).over U)).symm
   exact ⟨result, ⟨inferInstanceAs (Finite σ.I)⟩⟩
 
-/-- Finite type is preserved by pullback of sheaves of modules along a morphism of ringed
-spaces, stated for `modulePullback`. The cover witnessing finite generation of `G` is pulled
-back open set by open set. -/
+/-- Finite type is preserved by pullback of sheaves of modules along a morphism of ringed spaces,
+stated for `modulePullback`. -/
 private theorem isFiniteType_modulePullback {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (G : _root_.SheafOfModules.{u} (structureSheafRing Y)) [G.IsFiniteType] :
     ((modulePullback f).obj G).IsFiniteType := by
   classical
   obtain ⟨p, hp⟩ := (inferInstance : G.IsFiniteType).exists_localGeneratorsData
   let q := p.shrink
-  have hq : ∀ i : q.I, (q.generators i).IsFiniteType := fun i => by
+  have hq : ∀ i : q.I, (q.generators i).IsFiniteType := fun i ↦ by
     dsimp [q]
     exact hp.isFiniteType i.2.choose
-  let gen := fun i : ULift q.I =>
+  let gen := fun i : ULift q.I ↦
     @pullbackGeneratorsOver _ _ f G (q.X i.down) (q.generators i.down) (hq i.down)
   let data : _root_.SheafOfModules.LocalGeneratorsData.{u, u, u, u}
       ((modulePullback f).obj G) :=
     { I := ULift q.I
-      X := fun i => (Opens.map f.hom.base).obj (q.X i.down)
+      X := fun i ↦ (Opens.map f.hom.base).obj (q.X i.down)
       coversTop := coversTop_preimage f q.X q.coversTop
-      generators := fun i => (gen i).1 }
+      generators := fun i ↦ (gen i).1 }
   have hdata : data.IsFiniteType := by
     constructor
     intro i
     exact (gen i).2
   exact _root_.SheafOfModules.IsFiniteType.mk.{u, u, u} ⟨data, hdata⟩
 
-/-- **Stacks Project, Tag 01B6.** The pullback of a finite type module along a morphism of
-ringed spaces is of finite type. -/
+/-- The pullback of a finite type module along a morphism of ringed spaces is of finite type. -/
 @[stacks 01B6]
 noncomputable instance pullback_isFiniteType {X Y : RingedSpace.{u}} (f : X ⟶ Y)
     (G : _root_.Modules Y) [G.IsFiniteType] :

@@ -2,12 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/DerivedTensorIsoNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedMonoidalStructure
-public import Preliminaries.CohomologyOnSites.Monoidal.DerivedCategory
+public import Preliminaries.CohomologyOfSheaves.InternalHom.MonoidalStructure
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+
+/-!
+# Naturality of the derived tensor product of K-flat complexes
+
+For K-flat complexes `K` and `L` the class of `K ⊗ L` is the derived tensor product of the classes,
+by `CochainComplex.KFlatMonoidal.derivedTensorIso`. This isomorphism is natural in `K`. If `K` is
+not K-flat and `L` is, the two objects are still isomorphic, compatibly with a map from `K` to a
+K-flat complex.
+
+## Main results
+
+* `CochainComplex.KFlatMonoidal.derivedTensorIso_hom_natural_left`: the first statement.
+* `CochainComplex.KFlatMonoidal.exists_iso_whiskerRight_comp`: the second statement.
+* `DCAG.SheafOfModules.DerivedMonoidal.exists_iso_whiskerRight_comp`: the second statement for
+  sheaves of modules on a ringed site.
+
+## References
+
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
+-/
 
 @[expose] public noncomputable section
 
@@ -29,10 +50,7 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   (hres : ∀ G : CochainComplex A ℤ, ∃ (P : CochainComplex A ℤ) (f : P ⟶ G),
     _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) P ∧ QuasiIso f)
 
-/-- For a morphism `g : K₁ ⟶ K₂` of K-flat cochain complexes and a K-flat complex `L`, the
-comparison isomorphisms `Q(K) ⊗ Q(L) ≅ Q(K ⊗ L)` given by `derivedTensorIso` are natural in the
-left variable: `Q(g) ▷ Q(L)` followed by the comparison at `K₂` equals the comparison at `K₁`
-followed by `Q(g ▷ L)`. -/
+/-- The isomorphism `derivedTensorIso` is natural in the first of the two K-flat complexes. -/
 theorem derivedTensorIso_hom_natural_left {K₁ K₂ L : CochainComplex A ℤ} (g : K₁ ⟶ K₂)
     (h₁ : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K₁)
     (h₂ : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K₂)
@@ -48,10 +66,8 @@ theorem derivedTensorIso_hom_natural_left {K₁ K₂ L : CochainComplex A ℤ} (
       (⟨K₁, h₁⟩ : (_root_.CochainComplex.KFlatBifunctor.kFlatComplexes
         (curriedTensor A)).FullSubcategory) ⟶ ⟨K₂, h₂⟩) ⟨L, hL⟩
 
-/-- For a morphism `j : K ⟶ K'` of cochain complexes with `K'` and `L` K-flat, there is an
-isomorphism `Θ : Q(K ⊗ L) ≅ Q(K) ⊗ Q(L)` such that `Θ` followed by `Q(j) ▷ Q(L)` equals
-`Q(j ▷ L)` followed by the inverse of the comparison isomorphism `derivedTensorIso` at `K'`
-and `L`. -/
+/-- Let `j : K ⟶ K'` be a morphism of complexes, and let `K'` and `L` be K-flat. There is an
+isomorphism `Q(K ⊗ L) ≅ Q(K) ⊗ Q(L)` that is compatible with `derivedTensorIso` for `K'` and `L`. -/
 theorem exists_iso_whiskerRight_comp {K K' L : CochainComplex A ℤ} (j : K ⟶ K')
     (hK' : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K')
     (hL : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) L) :
@@ -90,10 +106,9 @@ variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
   [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasDerivedCategory.{w} (Mod R)]
 
-/-- **A one-sided comparison for the derived tensor product on a ringed site.** For a morphism
-`j : K ⟶ K'` of complexes of `O`-modules with `K'` and `L` K-flat, there is an isomorphism
-`Q(K ⊗ L) ≅ Q(K) ⊗^L Q(L)` carrying `Q(j ▷ L)`, followed by the comparison of Stacks 0FPT at
-`K'` and `L`, to `Q(j) ▷ Q(L)`. -/
+/-- Let `j : K ⟶ K'` be a morphism of complexes of modules on a ringed site, and let `K'` and `L` be
+K-flat. There is an isomorphism `Q(K ⊗ L) ≅ Q(K) ⊗ Q(L)` that is compatible with that for `K'` and
+`L`. -/
 theorem exists_iso_whiskerRight_comp {K K' L : Complexes R} (j : K ⟶ K') (hK' : KFlat R K')
     (hL : KFlat R L) :
     letI := derivedMonoidal R

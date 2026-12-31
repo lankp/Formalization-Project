@@ -2,57 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PointTopologyEtaleOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Étale morphisms are open on the points of an algebraic space
-
-Tag 03BX characterizes the topology on the point sets of the algebraic spaces over a scheme
-`S` by three properties: it restricts on a scheme to the usual topology, every morphism of
-algebraic spaces is continuous on points, and an étale morphism from a scheme is open on
-points. The topology itself is constructed in
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/PointsTopology.lean` as
-`AlgebraicGeometry.Space.pointTopology`, where the first two properties are proved. This
-file proves the third.
+# Étale morphisms are open on points
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpenMap_pointsMap_of_presheafEtale` is clause (3) of Tag 03BX:
-  a morphism of presheaves each of whose represented base changes is étale is open on
-  points.
-* `AlgebraicGeometry.Space.isQuotientMap_pointsMap_of_presheafEtale` and
-  `AlgebraicGeometry.Space.pointTopology_eq_coinduced_of_presheafEtale`: such a morphism
-  which is in addition surjective on points is a quotient map on points, so the point
-  topology of the target is the quotient topology of an étale atlas.
-
-## Implementation notes
-
-The hypothesis is stated for an arbitrary morphism of presheaves, not only for one out of a
-represented presheaf as in the source: representability of the *source* is never used, only
-relative representability of the morphism, which is part of
-`CategoryTheory.MorphismProperty.presheaf`. Clause (3) of Tag 03BX is the instance of
-`AlgebraicGeometry.Space.isOpenMap_pointsMap_of_presheafEtale` at a representable source,
-and the algebraicity hypothesis on the target that the source carries is not needed either,
-because `AlgebraicGeometry.Space.pointTopology` is defined for every presheaf.
-
-No declaration here carries `@[stacks 03BX]`, for the reason given in
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/PointsTopology.lean`: the content
-of that tag is the
-existence *and uniqueness* of the family of topologies, and a single clause of the
-characterization is not that statement. What this file adds is that the three clauses are
-now all available for `AlgebraicGeometry.Space.pointTopology`, so that construction is a
-family of the kind Tag 03BX asserts to exist. The quotient-topology description that follows
-is the uniqueness argument's one geometric step: an étale atlas is open and continuous on
-points, hence a quotient map as soon as it is surjective on points, which for an atlas of an
-algebraic space is Tag 03H5
-(`AlgebraicGeometry.Space.presheafSurjective_iff_isSurjective_yoneda`). Any family of
-topologies satisfying the three clauses therefore agrees with `pointTopology` on every
-algebraic space, since both are the quotient topology of one and the same atlas.
+* `AlgebraicGeometry.Space.isOpenMap_pointsMap_of_presheafEtale`: an étale morphism of presheaves on
+  the big fppf site of `S` is open on points.
+* `AlgebraicGeometry.Space.isQuotientMap_pointsMap_of_presheafEtale`: if it is surjective on points,
+  it is a quotient map on points.
 
 ## References
 
@@ -70,10 +35,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- A morphism of presheaves on the big fppf site of `S` each of whose represented base
-changes is étale has all of its represented base changes open, because an étale morphism of
-schemes is flat and locally of finite presentation, hence universally open. -/
-@[sga "3 X 4.7" "more general"]
+/-- The base changes along schemes of an étale morphism of presheaves are open maps. -/
 theorem presheafIsOpenMap_of_presheafEtale (f : F ⟶ G)
     (hf : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f) :
@@ -83,12 +45,7 @@ theorem presheafIsOpenMap_of_presheafEtale (f : F ⟶ G)
     have : Etale ((BigFppfOver.toScheme B S hS).map snd) := hf.property g fst snd sq
     exact Scheme.Hom.isOpenMap ((BigFppfOver.toScheme B S hS).map snd)⟩
 
-/-- **Stacks 03BX, clause (3).** A morphism of presheaves on the big fppf site of `S` each of
-whose represented base changes is an étale morphism of schemes is open on the point sets of
-Tag 03BU.
-
-Clause (3) of Tag 03BX is the case of a representable source and an algebraic space as
-target; neither hypothesis is used. -/
+/-- An étale morphism of presheaves on the big fppf site of `S` is open on points. -/
 theorem isOpenMap_pointsMap_of_presheafEtale (f : F ⟶ G)
     (hf : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f) :
@@ -97,10 +54,7 @@ theorem isOpenMap_pointsMap_of_presheafEtale (f : F ⟶ G)
   isOpenMap_pointsMap_of_presheafIsOpenMap B S hS f
     (presheafIsOpenMap_of_presheafEtale B S hS f hf)
 
-/-- An étale morphism of presheaves which is surjective on points is a quotient map on
-points: it is open and continuous, so the point topology of the target is the quotient
-topology. -/
-@[sga "1 IX 2.2" "special case"]
+/-- An étale morphism of presheaves which is surjective on points is a quotient map on points. -/
 theorem isQuotientMap_pointsMap_of_presheafEtale (f : F ⟶ G)
     (hf : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f)

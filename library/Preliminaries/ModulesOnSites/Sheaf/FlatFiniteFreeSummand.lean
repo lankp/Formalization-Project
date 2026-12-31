@@ -2,83 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FlatFiniteFreeSummand.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.CategoryTheory.Abelian.Pseudoelements
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Sites.EpiMono
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Preliminaries.ModulesOnSites.Colimits
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
 public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
 public import Preliminaries.ModulesOnSites.Sheaf.FlatEquivalence
 public import Preliminaries.ModulesOnSites.Sheaf.FreeProjection
 public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
-public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
-public import Preliminaries.ModulesOnSites.Colimits
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Flat
 
 /-!
-# A flat, finitely presented sheaf of modules is locally a finite free summand
-
-Let `(C, O)` be a ringed site and let `F` be a sheaf of `O`-modules which is flat and locally
-of finite presentation. Then every object `U` of `C` carries a covering sieve on each member of
-which `F` becomes a direct summand of a *finite free* sheaf of modules.
-
-## Main results
-
-* `DCAG.SheafOfModules.exists_coveringSieve_retract_free_of_presentation`: the form of the
-  statement which starts from a finite presentation of `F` over a single object together with
-  the finite-matrix equational criterion of Stacks 08FC.
-* `DCAG.SheafOfModules.exists_coveringSieve_retract_free`: a flat sheaf of modules locally of
-  finite presentation is locally a direct summand of a finite free sheaf of modules.
-
-## Implementation notes
-
-The argument is: shrink `U` so that `F|_U` has a finite presentation
-`O_U^{⊕ r} → O_U^{⊕ n} → F|_U → 0`; by the equational criterion for flatness (Stacks 08FC,
-`DCAG.SheafOfModules.hasLocalSingleRelationFactorizations_of_isFlat` together with
-`DCAG.SheafOfModules.hasLocalSingleRelationFactorizations_iff_finite`) shrink further so that
-the `n` generating sections factor as `O_U^{⊕ n} → O_U^{⊕ n₁} → F|_U` by a matrix annihilating
-all `r` relations; then the surjection `O_U^{⊕ n₁} → F|_U` has a section, so `F|_U` is a direct
-summand of `O_U^{⊕ n₁}`.
-
-The last step is `exists_section_of_isColimit_cokernelCofork`, pure additive category theory.
-The dictionary between a morphism of finite free sheaves of modules and its matrix of sections
-of the sheaf of rings is `freeMatrix`, whose basic properties (`ιFree_comp_freeMatrix`,
-`freeMatrix_comp_eq_zero`, `map_freeMatrix`) are what let the equational data coming out of
-Stacks 08FC be fed to that splitting criterion.
-
-Sections of a sheaf of modules over an object `T` and morphisms out of the unit sheaf on the
-slice site over `T` are interchangeable, because `Over.mk (𝟙 T)` is a terminal object of
-`Over T`; that dictionary is `moduleHomOfSection`, `scalarHomOfSection` and their evaluation
-lemmas. It converts the elementwise equations of Stacks 08FC into the equations between
-morphisms that the splitting criterion consumes.
-
-Of the restriction functor `SheafOfModules.overMap` only three things are used: it is additive
-(`SheafOfModules.instAdditiveOverMap`), it preserves finite colimits
-(`DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteColimits`), and it carries the
-unit sheaf to the unit sheaf (`SheafOfModules.overMapUnitIso`). Additivity alone already gives
-preservation of coproducts indexed by a finite type in *any* universe, which is what the free
-sheaves appearing here need. Preservation of finite colimits is used twice: to transport the
-presentation, and to see that a retraction obtained over one object survives further
-restriction — the latter is what makes the set of objects where `F` is a finite free summand a
-sieve.
-
-The universe of the sections of the final statement is `max v w` rather than a free `w`. This
-is forced by the equational criterion for flatness and is mathematics, not an artifact: that
-criterion is proved by testing the tensor functor against the free module on a representable,
-whose sections live in `Type (max v w)` (see `DCAG.SheafOfModules.uliftYoneda` in
-`library/Preliminaries/ModulesOnSites/Sheaf/FlatEquivalence.lean`).
-
-A ringed site is written out as a site `(C, J)` together with a sheaf of commutative rings `O`,
-rather than as a bundled `AlgebraicGeometry.RingedSite`, to match Stacks 08FC: the bundled form
-presents the sheaf of rings as `AlgebraicGeometry.RingedSite.ringSheaf`, which carries its own
-proof of `GrothendieckTopology.HasSheafCompose` and so is not syntactically the
-`DCAG.commRingSheafToRingSheaf` that Stacks 08FC is stated with.
+# Flat sheaves of modules of finite presentation are locally summands of finite free ones
 
 ## References
 
-* [Stacks Project, Tag 08FD](https://stacks.math.columbia.edu/tag/08FD)
 * [Stacks Project, Tag 08FC](https://stacks.math.columbia.edu/tag/08FC)
+* [Stacks Project, Tag 08FD](https://stacks.math.columbia.edu/tag/08FD)
 -/
 
 @[expose] public section
@@ -93,9 +50,8 @@ attribute [local instance] AlgebraicGeometry.SheafOfModules.hasSheafify_of_local
 
 /-! ### Splitting a cokernel -/
 
-/-- If `p : X ⟶ M` exhibits `M` as the cokernel of `d : W ⟶ X`, and `g : X ⟶ N` also kills `d`
-and factors `p` as `g ≫ q`, then `q : N ⟶ M` has a section. So a presentation whose generators
-factor through a finite free module by a matrix annihilating the relations is split. -/
+/-- Let `p : X ⟶ M` be the cokernel of `d`. If `p = g ≫ q` with `d ≫ g = 0`, then `q` has a section.
+-/
 private lemma exists_section_of_isColimit_cokernelCofork
     {A : Type u} [Category.{v} A] [Preadditive A] {W X M N : A}
     (d : W ⟶ X) (p : X ⟶ M) (hp : d ≫ p = 0)
@@ -113,8 +69,7 @@ section FreeMatrix
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- The morphism `free I ⟶ free L` of free sheaves of modules given by a matrix of
-endomorphisms of the unit sheaf, that is, by a matrix of sections of the sheaf of rings. -/
+/-- The morphism of free sheaves of modules of a matrix. -/
 private noncomputable def freeMatrix {I L : Type w} [Fintype I] [Fintype L]
     (A : I → L → (_root_.SheafOfModules.unit R ⟶ _root_.SheafOfModules.unit R)) :
     _root_.SheafOfModules.free (R := R) I ⟶ _root_.SheafOfModules.free (R := R) L :=
@@ -122,7 +77,7 @@ private noncomputable def freeMatrix {I L : Type w} [Fintype I] [Fintype L]
     (_root_.SheafOfModules.free (R := R) L).unitHomEquiv
       (∑ l, A i l ≫ _root_.SheafOfModules.ιFree (R := R) l)
 
-/-- The `i`-th row of `freeMatrix A` is the `i`-th row of `A`. -/
+/-- The rows of `freeMatrix A` are those of `A`. -/
 private lemma ιFree_comp_freeMatrix {I L : Type w} [Fintype I] [Fintype L]
     (A : I → L → (_root_.SheafOfModules.unit R ⟶ _root_.SheafOfModules.unit R)) (i : I) :
     _root_.SheafOfModules.ιFree (R := R) i ≫ freeMatrix A =
@@ -135,7 +90,7 @@ private lemma ιFree_comp_freeMatrix {I L : Type w} [Fintype I] [Fintype L]
       (∑ l, A i l ≫ _root_.SheafOfModules.ιFree (R := R) l)
   simp [freeMatrix]
 
-/-- Two morphisms out of a finite free sheaf of modules are equal if they agree on each `ιFree`. -/
+/-- Two morphisms from a free sheaf of modules that agree on the generators are equal. -/
 private lemma free_hom_ext {I : Type w} {M : _root_.SheafOfModules.{w} R}
     {f g : _root_.SheafOfModules.free (R := R) I ⟶ M}
     (h : ∀ i, _root_.SheafOfModules.ιFree (R := R) i ≫ f =
@@ -144,8 +99,7 @@ private lemma free_hom_ext {I : Type w} {M : _root_.SheafOfModules.{w} R}
   funext i
   exact congrArg (_root_.SheafOfModules.unitHomEquiv _) (h i)
 
-/-- Two matrices whose product vanishes give composable morphisms of free sheaves of modules
-whose composite vanishes. -/
+/-- Two matrices with product zero give morphisms with composition zero. -/
 private lemma freeMatrix_comp_eq_zero {I L P : Type w} [Fintype I] [Fintype L] [Fintype P]
     (A : I → L → (_root_.SheafOfModules.unit R ⟶ _root_.SheafOfModules.unit R))
     (B : L → P → (_root_.SheafOfModules.unit R ⟶ _root_.SheafOfModules.unit R))
@@ -165,8 +119,7 @@ section Terminal
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
 
-/-- A section of a sheaf of modules over a *terminal* object of the site is a global section:
-restrict it along the unique arrow to the terminal object. -/
+/-- A section over a terminal object as a global section. -/
 private noncomputable def sectionsOfIsTerminal {M : _root_.SheafOfModules.{w} R}
     (T : C) (hT : IsTerminal T) (s : M.val.obj (op T)) : M.sections := by
   refine ⟨fun U ↦ (M.val.presheaf ⋙ forget AddCommGrpCat.{w}).map (hT.from U.unop).op
@@ -180,7 +133,7 @@ private noncomputable def sectionsOfIsTerminal {M : _root_.SheafOfModules.{w} R}
   exact ConcreteCategory.congr_hom h
     (show (M.val.presheaf ⋙ forget AddCommGrpCat.{w}).obj (op T) from s)
 
-/-- The global section built from a section over a terminal object restricts to it. -/
+/-- `sectionsOfIsTerminal T hT s` is `s` over `T`. -/
 private lemma sectionsOfIsTerminal_val {M : _root_.SheafOfModules.{w} R}
     (T : C) (hT : IsTerminal T) (s : M.val.obj (op T)) :
     (sectionsOfIsTerminal T hT s).val (op T) = s := by
@@ -189,7 +142,7 @@ private lemma sectionsOfIsTerminal_val {M : _root_.SheafOfModules.{w} R}
   rw [hT.from_self, op_id, CategoryTheory.Functor.map_id]
   rfl
 
-/-- A global section is determined by its value at a terminal object. -/
+/-- Two morphisms from the unit sheaf that agree over a terminal object are equal. -/
 private lemma unitHom_ext_isTerminal {M : _root_.SheafOfModules.{w} R}
     (T : C) (hT : IsTerminal T) {f g : _root_.SheafOfModules.unit R ⟶ M}
     (h : (M.unitHomEquiv f).val (op T) = (M.unitHomEquiv g).val (op T)) : f = g := by
@@ -204,8 +157,7 @@ private lemma unitHom_ext_isTerminal {M : _root_.SheafOfModules.{w} R}
     _ = _ := congrArg _ h
     _ = _ := (M.unitHomEquiv g).property (hT.from V.unop).op
 
-/-- Composing with an endomorphism of the unit sheaf acts on global sections by the scalar that
-endomorphism represents. -/
+/-- An endomorphism of the unit sheaf acts on sections by a scalar. -/
 private lemma unitHomEquiv_comp_val_smul {M : _root_.SheafOfModules.{w} R}
     (a : _root_.SheafOfModules.unit R ⟶ _root_.SheafOfModules.unit R)
     (g : _root_.SheafOfModules.unit R ⟶ M) (T : Cᵒᵖ)
@@ -233,7 +185,7 @@ private lemma unitHomEquiv_comp_val_smul {M : _root_.SheafOfModules.{w} R}
       (g.val.app T).hom.map_smul r _
     _ = r • m := by rw [hg]
 
-/-- Global sections depend additively on the morphism they come from, for a finite sum. -/
+/-- The section of a sum of morphisms from the unit sheaf is the sum of the sections. -/
 private lemma unitHomEquiv_sum_val {M : _root_.SheafOfModules.{w} R} {I : Type*} [Fintype I]
     (f : I → (_root_.SheafOfModules.unit R ⟶ M)) (T : Cᵒᵖ) :
     (M.unitHomEquiv (∑ i, f i)).val T = ∑ i, (M.unitHomEquiv (f i)).val T := by
@@ -259,8 +211,7 @@ private lemma unitHomEquiv_sum_val {M : _root_.SheafOfModules.{w} R} {I : Type*}
     _ = ∑ i, (ConcreteCategory.hom ((f i).val.app T)) (1 : R.obj.obj T) :=
       Finset.sum_congr rfl fun i _ ↦ rfl
 
-/-- The morphism out of the unit sheaf on the slice site over `T` corresponding to a section of
-a sheaf of modules over `T`. -/
+/-- The morphism `O|_T ⟶ M|_T` of a section over `T`. -/
 private noncomputable def moduleHomOfSection {M : _root_.SheafOfModules.{w} R}
     (T : C) (s : M.val.obj (op T)) :
     _root_.SheafOfModules.unit (R.over T) ⟶ M.over T :=
@@ -268,8 +219,7 @@ private noncomputable def moduleHomOfSection {M : _root_.SheafOfModules.{w} R}
     (sectionsOfIsTerminal (Over.mk (𝟙 T)) Over.mkIdTerminal
       (show (M.over T).val.obj (op (Over.mk (𝟙 T))) from s))
 
-/-- The endomorphism of the unit sheaf on the slice site over `T` corresponding to a section of
-the sheaf of rings over `T`. -/
+/-- The endomorphism of `O|_T` of a section of `O` over `T`. -/
 private noncomputable def scalarHomOfSection (R : Sheaf J RingCat.{w}) (T : C)
     (r : R.obj.obj (op T)) :
     _root_.SheafOfModules.unit (R.over T) ⟶ _root_.SheafOfModules.unit (R.over T) :=
@@ -277,7 +227,7 @@ private noncomputable def scalarHomOfSection (R : Sheaf J RingCat.{w}) (T : C)
     (sectionsOfIsTerminal (Over.mk (𝟙 T)) Over.mkIdTerminal
       (show (_root_.SheafOfModules.unit (R.over T)).val.obj (op (Over.mk (𝟙 T))) from r))
 
-/-- `moduleHomOfSection` recovers the section it was built from. -/
+/-- The section of `moduleHomOfSection T s` is `s`. -/
 private lemma moduleHomOfSection_val {M : _root_.SheafOfModules.{w} R}
     (T : C) (s : M.val.obj (op T)) :
     ((M.over T).unitHomEquiv (moduleHomOfSection T s)).val (op (Over.mk (𝟙 T))) = s := by
@@ -285,7 +235,7 @@ private lemma moduleHomOfSection_val {M : _root_.SheafOfModules.{w} R}
     sectionsOfIsTerminal_val (Over.mk (𝟙 T)) Over.mkIdTerminal
       (show (M.over T).val.obj (op (Over.mk (𝟙 T))) from s)
 
-/-- `scalarHomOfSection` recovers the section it was built from. -/
+/-- The section of `scalarHomOfSection R T r` is `r`. -/
 private lemma scalarHomOfSection_val (R : Sheaf J RingCat.{w}) (T : C)
     (r : R.obj.obj (op T)) :
     ((_root_.SheafOfModules.unit (R.over T)).unitHomEquiv
@@ -294,8 +244,7 @@ private lemma scalarHomOfSection_val (R : Sheaf J RingCat.{w}) (T : C)
     sectionsOfIsTerminal_val (Over.mk (𝟙 T)) Over.mkIdTerminal
       (show (_root_.SheafOfModules.unit (R.over T)).val.obj (op (Over.mk (𝟙 T))) from r)
 
-/-- The dictionary carries the module action to composition: a scalar composed with a section
-is the scaled section. -/
+/-- The section of the composition for `r` and `m` is `r • m`. -/
 private lemma scalarHomOfSection_comp_moduleHomOfSection_val
     {M : _root_.SheafOfModules.{w} R} (T : C) (r : R.obj.obj (op T)) (m : M.val.obj (op T)) :
     ((M.over T).unitHomEquiv
@@ -306,7 +255,7 @@ private lemma scalarHomOfSection_comp_moduleHomOfSection_val
     (show (M.over T).val.obj (op (Over.mk (𝟙 T))) from m)
     (scalarHomOfSection_val R T r).symm (moduleHomOfSection_val T m).symm
 
-/-- The dictionary carries the ring multiplication to composition. -/
+/-- The section of the composition for `r` and `s` is their product. -/
 private lemma scalarHomOfSection_comp_val (R : Sheaf J RingCat.{w}) (T : C)
     (r s : R.obj.obj (op T)) :
     ((_root_.SheafOfModules.unit (R.over T)).unitHomEquiv
@@ -319,8 +268,7 @@ private lemma scalarHomOfSection_comp_val (R : Sheaf J RingCat.{w}) (T : C)
   change r • s = r * s
   exact smul_eq_mul _ _
 
-/-- Restricting the endomorphism of the unit sheaf given by a section of the sheaf of rings
-over `W` along `f : V ⟶ W` gives the endomorphism given by the restricted section. -/
+/-- The restriction of the endomorphism of `r` is that of the restriction of `r`. -/
 private lemma scalarHomOfSection_restrict (R : Sheaf J RingCat.{w}) {V W : C} (f : V ⟶ W)
     (a : _root_.SheafOfModules.unit (R.over W) ⟶ _root_.SheafOfModules.unit (R.over W)) :
     (_root_.SheafOfModules.overMapUnitIso (R := R) f).inv ≫
@@ -338,8 +286,8 @@ private lemma scalarHomOfSection_restrict (R : Sheaf J RingCat.{w}) {V W : C} (f
   rw [Category.id_comp]
   exact h.symm
 
-/-- Restricting a morphism out of the unit sheaf along `f : V ⟶ W` restricts the section it
-represents. -/
+/-- The section of the restriction of a morphism from the unit sheaf is the restriction of its
+section. -/
 private lemma moduleHom_restrict_val (F : _root_.SheafOfModules.{w} R) {V W : C} (f : V ⟶ W)
     (g : _root_.SheafOfModules.unit (R.over W) ⟶ F.over W) :
     (((_root_.SheafOfModules.overMap R f).obj (F.over W)).unitHomEquiv
@@ -363,8 +311,7 @@ section Presentation
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- The matrix of a finite presentation: the `j`-th relation, read in the coordinates of the
-free sheaf of modules on the generators. -/
+/-- The matrix of a finite presentation. -/
 private noncomputable def presentationMatrix {M : _root_.SheafOfModules.{w} R}
     (P : M.Presentation) [Fintype P.generators.I] [Fintype P.relations.I] :
     P.relations.I → P.generators.I →
@@ -372,7 +319,7 @@ private noncomputable def presentationMatrix {M : _root_.SheafOfModules.{w} R}
   fun j i ↦ ((kernel P.generators.π).unitHomEquiv.symm (P.relations.s j) ≫
     kernel.ι P.generators.π) ≫ _root_.SheafOfModules.freeProjection (R := R) i
 
-/-- The relation map of a finite presentation is the morphism given by its matrix. -/
+/-- The relations of a finite presentation are the morphism of its matrix. -/
 private lemma presentation_relations_eq_freeMatrix {M : _root_.SheafOfModules.{w} R}
     (P : M.Presentation) [Fintype P.generators.I] [Fintype P.relations.I] :
     P.relations.π ≫ kernel.ι P.generators.π = freeMatrix (presentationMatrix P) := by
@@ -389,7 +336,23 @@ private lemma presentation_relations_eq_freeMatrix {M : _root_.SheafOfModules.{w
           ((_root_.SheafOfModules.unitHomEquiv (kernel P.generators.π)).symm
             (P.relations.s j) ≫ kernel.ι P.generators.π)
 
-/-- The relation matrix of a finite presentation annihilates the generating sections. -/
+/-- The matrix of a presentation annihilates the morphisms of the generators. -/
+private lemma sum_presentationMatrix_comp_eq_zero {M : _root_.SheafOfModules.{w} R}
+    (P : M.Presentation) [Fintype P.generators.I] [Fintype P.relations.I] (j : P.relations.I) :
+    ∑ i, presentationMatrix P j i ≫
+      _root_.SheafOfModules.ιFree (R := R) i ≫ P.generators.π = 0 := by
+  classical
+  calc
+    _ = (∑ i, presentationMatrix P j i ≫
+          _root_.SheafOfModules.ιFree (R := R) i) ≫ P.generators.π := by
+      rw [Preadditive.sum_comp]; simp only [Category.assoc]
+    _ = _root_.SheafOfModules.ιFree (R := R) j ≫
+          (P.relations.π ≫ kernel.ι P.generators.π) ≫ P.generators.π := by
+      rw [← Category.assoc, presentation_relations_eq_freeMatrix,
+        ιFree_comp_freeMatrix (R := R) (presentationMatrix P) j]
+    _ = 0 := by simp
+
+/-- The matrix of a finite presentation annihilates the generators. -/
 private lemma presentationMatrix_smul_sum_eq_zero {M : _root_.SheafOfModules.{w} R}
     (P : M.Presentation) [Fintype P.generators.I] [Fintype P.relations.I]
     (j : P.relations.I) (T : Cᵒᵖ) :
@@ -398,18 +361,8 @@ private lemma presentationMatrix_smul_sum_eq_zero {M : _root_.SheafOfModules.{w}
       (show M.val.obj T from (M.unitHomEquiv
         (_root_.SheafOfModules.ιFree (R := R) i ≫ P.generators.π)).val T) = 0 := by
   classical
-  have hsum : (∑ i, presentationMatrix P j i ≫
-      _root_.SheafOfModules.ιFree (R := R) i ≫ P.generators.π) = 0 := by
-    calc
-      _ = (∑ i, presentationMatrix P j i ≫
-            _root_.SheafOfModules.ιFree (R := R) i) ≫ P.generators.π := by
-        rw [Preadditive.sum_comp]; simp only [Category.assoc]
-      _ = _root_.SheafOfModules.ιFree (R := R) j ≫
-            (P.relations.π ≫ kernel.ι P.generators.π) ≫ P.generators.π := by
-        rw [← Category.assoc, presentation_relations_eq_freeMatrix,
-          ιFree_comp_freeMatrix (R := R) (presentationMatrix P) j]
-      _ = 0 := by simp
-  have hval := congrArg (fun q ↦ (M.unitHomEquiv q).val T) hsum
+  have hval := congrArg (fun q ↦ (M.unitHomEquiv q).val T)
+    (sum_presentationMatrix_comp_eq_zero P j)
   rw [unitHomEquiv_sum_val] at hval
   have hzero : (M.unitHomEquiv (0 : _root_.SheafOfModules.unit R ⟶ M)).val T = 0 := by
     rw [_root_.SheafOfModules.unitHomEquiv_apply_coe]; rfl
@@ -436,8 +389,7 @@ private lemma presentationMatrix_smul_sum_eq_zero {M : _root_.SheafOfModules.{w}
       P.generators.π)).val T) = 0 at hval'
   simpa only [hterm] using hval'
 
-/-- `presentationMatrix_smul_sum_eq_zero`, reindexed over `Fin` so that it matches the shape of
-the equational criterion of Stacks 08FC. -/
+/-- The matrix of a finite presentation annihilates the generators, with indices in `Fin`. -/
 private lemma presentationMatrix_smul_sum_eq_zero_fin {M : _root_.SheafOfModules.{w} R}
     (P : M.Presentation) [Fintype P.generators.I] [Fintype P.relations.I]
     (j : Fin (Fintype.card P.relations.I)) (T : Cᵒᵖ) :
@@ -468,9 +420,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify K AddCommGrpCat.{w}] [K.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- An additive functor between categories of sheaves of modules which carries the unit sheaf
-to the unit sheaf carries the morphism of finite free sheaves given by a matrix to the morphism
-given by the transported matrix. -/
+/-- An additive functor that preserves the unit sheaf takes the morphism of a matrix to that of its
+image. -/
 private lemma map_freeMatrix
     (G : _root_.SheafOfModules.{w} R ⥤ _root_.SheafOfModules.{w} S) [G.Additive]
     (η : _root_.SheafOfModules.unit S ≅ G.obj (_root_.SheafOfModules.unit R))
@@ -491,11 +442,9 @@ private lemma map_freeMatrix
       simp only [G.map_sum, G.map_comp, Preadditive.comp_sum, Preadditive.sum_comp,
         Category.assoc, _root_.SheafOfModules.map_ιFree_mapFreeIso_inv]
 
-/-- The splitting criterion in categorical form. Let `G` be an additive functor preserving
-finite colimits and carrying the unit sheaf to the unit sheaf, let `P` be a finite presentation
-of `M`, and suppose the images under `G` of the generating sections of `P` factor through a
-finite free sheaf by a matrix `B` which annihilates the transported relation matrix of `P`.
-Then `G.obj M` is a direct summand of that finite free sheaf. -/
+/-- Let `G` be an additive functor that preserves finite colimits and the unit sheaf. If the images
+of the generators of `M` factor through a finite free sheaf, compatibly with the relations, then
+`G(M)` is a direct summand of that sheaf. -/
 private lemma exists_retract_free_of_factorization
     (G : _root_.SheafOfModules.{w} R ⥤ _root_.SheafOfModules.{w} S) [G.Additive]
     [PreservesFiniteColimits G]
@@ -552,14 +501,12 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [∀ T : C, (J.over T).WEqualsLocallyBijective AddCommGrpCat.{w}]
   {R : Sheaf J RingCat.{w}}
 
-/-- Restriction of sheaves of modules along a morphism of the site preserves finite
-colimits. -/
+/-- Restriction along a morphism of the site preserves finite colimits. -/
 private lemma overMap_preservesFiniteColimits {V W : C} (f : V ⟶ W) :
     PreservesFiniteColimits (_root_.SheafOfModules.overMap.{w} R f) :=
   LocalCokernel.overMap_preservesFiniteColimits f
 
-/-- Being a direct summand of a finite free sheaf of modules is inherited by every further
-restriction. This is what makes the objects over which `F` is a finite free summand a sieve. -/
+/-- The restriction of a summand of a finite free sheaf is one. -/
 private lemma exists_retract_free_over {F : _root_.SheafOfModules.{w} R} {V W : C} (f : V ⟶ W)
     {L : Type w} [Finite L]
     (i : F.over W ⟶ _root_.SheafOfModules.free (R := R.over W) L)
@@ -578,8 +525,6 @@ private lemma exists_retract_free_over {F : _root_.SheafOfModules.{w} R} {V W : 
 
 end Restrict
 
-/-! ### Stacks 08FD -/
-
 section Local
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
@@ -587,10 +532,50 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [∀ T : C, HasWeakSheafify (J.over T) AddCommGrpCat.{w}]
   [∀ T : C, (J.over T).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- Given a finite presentation of `F` over an object `W` of the site, together with the
-finite-matrix form of the equational criterion for flatness (Stacks 08FC), there is a covering
-sieve of `W` on each member of which `F` is a direct summand of a finite free sheaf of
-modules. -/
+omit [∀ T : C, HasWeakSheafify (J.over T) AddCommGrpCat.{w}]
+  [∀ T : C, (J.over T).WEqualsLocallyBijective AddCommGrpCat.{w}] in
+/-- If `s` restricts to `∑ k, B k • t k`, then the morphism of `s` restricts to the corresponding
+sum of morphisms. -/
+private lemma overMap_map_eq_sum_scalarHom_comp (O : Sheaf J CommRingCat.{w})
+    {F : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O)} {V W : C} (f : V ⟶ W)
+    (φ : _root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over W) ⟶ F.over W)
+    {L : Type w} [Fintype L] (B : L → (commRingSheafToRingSheaf O).obj.obj (op V))
+    (t : L → F.val.obj (op V))
+    (h : F.val.map f.op (((F.over W).unitHomEquiv φ).val (op (Over.mk (𝟙 W)))) = ∑ k, B k • t k) :
+    (_root_.SheafOfModules.overMapUnitIso (R := commRingSheafToRingSheaf O) f).inv ≫
+        (_root_.SheafOfModules.overMap.{w} (commRingSheafToRingSheaf O) f).map φ =
+      ∑ k, scalarHomOfSection (commRingSheafToRingSheaf O) V (B k) ≫ moduleHomOfSection V (t k) ≫
+        ((_root_.SheafOfModules.overFunctorMap (commRingSheafToRingSheaf O) f).app F).inv := by
+  apply unitHom_ext_isTerminal (Over.mk (𝟙 V)) Over.mkIdTerminal
+  rw [moduleHom_restrict_val, unitHomEquiv_sum_val]
+  refine h.trans (Finset.sum_congr rfl fun k _ ↦ ?_)
+  change _ = ((F.over V).unitHomEquiv
+    (scalarHomOfSection (commRingSheafToRingSheaf O) V (B k) ≫
+      moduleHomOfSection V (t k))).val (op (Over.mk (𝟙 V)))
+  exact (scalarHomOfSection_comp_moduleHomOfSection_val V _ _).symm
+
+/-- If `∑ i, B i * a i` vanishes for the restrictions `a i` of the entries of a row of the matrix of
+a presentation, then so does the corresponding sum of morphisms. -/
+private lemma sum_presentationMatrix_comp_scalarHom_eq_zero (O : Sheaf J CommRingCat.{w})
+    {F : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O)} {V W : C} (f : V ⟶ W)
+    (P : (F.over W).Presentation) [Fintype P.generators.I] [Fintype P.relations.I]
+    (j : P.relations.I) (B : P.generators.I → (commRingSheafToRingSheaf O).obj.obj (op V))
+    (h : ∑ i, B i * ((commRingSheafToRingSheaf O).obj.map f.op).hom
+      (((_root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over W)).unitHomEquiv
+        (presentationMatrix P j i)).val (op (Over.mk (𝟙 W)))) = 0) :
+    ∑ i, ((_root_.SheafOfModules.overMapUnitIso (R := commRingSheafToRingSheaf O) f).inv ≫
+        (_root_.SheafOfModules.overMap.{w} (commRingSheafToRingSheaf O) f).map
+          (presentationMatrix P j i) ≫
+        (_root_.SheafOfModules.overMapUnitIso (R := commRingSheafToRingSheaf O) f).hom) ≫
+      scalarHomOfSection (commRingSheafToRingSheaf O) V (B i) = 0 := by
+  apply unitHom_ext_isTerminal (Over.mk (𝟙 V)) Over.mkIdTerminal
+  rw [unitHomEquiv_sum_val]
+  refine (Finset.sum_congr rfl fun i _ ↦ ?_).trans h
+  rw [scalarHomOfSection_restrict, scalarHomOfSection_comp_val]
+  exact ringSheaf_mul_comm O _ (B i)
+
+/-- A finitely presented sheaf of modules whose relations factor locally through finite free ones is
+locally a direct summand of a finite free sheaf. -/
 theorem exists_coveringSieve_retract_free_of_presentation
     (O : Sheaf J CommRingCat.{w})
     (F : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O))
@@ -635,48 +620,16 @@ theorem exists_coveringSieve_retract_free_of_presentation
   have hfac (i : P.generators.I) :
       η.hom ≫ G.map (_root_.SheafOfModules.ιFree i ≫ P.generators.π) =
         ∑ k, b k i ≫ t' k := by
-    apply unitHom_ext_isTerminal (Over.mk (𝟙 V)) Over.mkIdTerminal
-    dsimp only [η, Iso.symm_hom, G]
-    rw [moduleHom_restrict_val, unitHomEquiv_sum_val]
-    have hterm (k : L) :
-        ((G.obj (F.over W)).unitHomEquiv (b k i ≫ t' k)).val
-          (op (Over.mk (𝟙 V))) = B k.down (eI i) • t k.down := by
-      change ((F.over V).unitHomEquiv
-        (scalarHomOfSection (commRingSheafToRingSheaf O) V (B k.down (eI i)) ≫
-          moduleHomOfSection V (t k.down))).val (op (Over.mk (𝟙 V))) = _
-      exact scalarHomOfSection_comp_moduleHomOfSection_val V _ _
-    have hs : s (eI i) = ((F.over W).unitHomEquiv
-        (_root_.SheafOfModules.ιFree i ≫ P.generators.π)).val (op (Over.mk (𝟙 W))) :=
-      congrArg (fun j ↦ ((F.over W).unitHomEquiv
-        (_root_.SheafOfModules.ιFree j ≫ P.generators.π)).val (op (Over.mk (𝟙 W))))
-        (eI.symm_apply_apply i)
-    have h := ht (eI i)
-    rw [hs] at h
-    refine Eq.trans ?_ (Finset.sum_congr rfl fun k _ ↦ (hterm k).symm)
-    refine Eq.trans ?_ (Equiv.sum_comp (Equiv.ulift : L ≃ Fin l)
-      (fun k ↦ B k (eI i) • t k)).symm
-    exact h
+    refine overMap_map_eq_sum_scalarHom_comp O f _ (fun k : L ↦ B k.down (eI i))
+      (fun k ↦ t k.down) (Eq.trans ?_ ((ht (eI i)).trans (Equiv.sum_comp (Equiv.ulift : L ≃ Fin l)
+        (fun k ↦ B k (eI i) • t k)).symm))
+    simp only [s, Equiv.symm_apply_apply]
   have hmat (k : L) (j : P.relations.I) :
       ∑ i, (η.hom ≫ G.map (presentationMatrix P j i) ≫ η.inv) ≫ b k i = 0 := by
-    apply unitHom_ext_isTerminal (Over.mk (𝟙 V)) Over.mkIdTerminal
-    rw [unitHomEquiv_sum_val]
-    have hterm (i : P.generators.I) :
-        ((_root_.SheafOfModules.unit ((commRingSheafToRingSheaf O).over V)).unitHomEquiv
-          ((η.hom ≫ G.map (presentationMatrix P j i) ≫ η.inv) ≫ b k i)).val
-            (op (Over.mk (𝟙 V))) =
-          B k.down (eI i) *
-            ((commRingSheafToRingSheaf O).obj.map f.op).hom (A (eI i) (eJ j)) := by
-      dsimp only [η, G, Iso.symm_hom, Iso.symm_inv]
-      rw [scalarHomOfSection_restrict, scalarHomOfSection_comp_val]
-      simp only [A, Equiv.symm_apply_apply]
-      exact ringSheaf_mul_comm O _ (B k.down (eI i))
-    simp_rw [hterm]
-    change (∑ i, B k.down (eI i) *
-      ((commRingSheafToRingSheaf O).obj.map f.op).hom (A (eI i) (eJ j)) :
-        (commRingSheafToRingSheaf O).obj.obj (op V)) = 0
-    exact (Equiv.sum_comp eI (fun i ↦ B k.down i *
-      ((commRingSheafToRingSheaf O).obj.map f.op).hom (A i (eJ j)))).trans
-      (hB k.down (eJ j))
+    refine sum_presentationMatrix_comp_scalarHom_eq_zero O f P j
+      (fun i ↦ B k.down (eI i)) (Eq.trans ?_ ((Equiv.sum_comp eI (fun i ↦ B k.down i *
+        ((commRingSheafToRingSheaf O).obj.map f.op).hom (A i (eJ j)))).trans (hB k.down (eJ j))))
+    simp only [A, Equiv.symm_apply_apply]
   obtain ⟨i, r, hir⟩ := exists_retract_free_of_factorization G η P b t' hfac hmat
   exact ⟨L, inferInstance, ε.inv ≫ i, r ≫ ε.hom, by
     simp only [Category.assoc, ← Category.assoc i r, hir, Category.id_comp, Iso.inv_hom_id]⟩
@@ -685,10 +638,8 @@ end Local
 
 section Main
 
-/-- On a ringed site, a sheaf of modules which is flat and locally of finite presentation is,
-locally on the site, a direct summand of a finite free sheaf of modules: every object `U`
-carries a covering sieve on each member `f : V ⟶ U` of which `F|_V` is a retract of
-`O_V^{⊕ I}` for some finite `I`. -/
+/-- A flat sheaf of modules of finite presentation is locally a direct summand of a finite free one.
+-/
 @[stacks 08FD]
 theorem exists_coveringSieve_retract_free
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
@@ -737,5 +688,3 @@ theorem exists_coveringSieve_retract_free
 end Main
 
 end DCAG.SheafOfModules
-
-end

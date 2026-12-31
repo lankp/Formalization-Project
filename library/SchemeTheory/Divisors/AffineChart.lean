@@ -2,86 +2,82 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/AffineChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
-public import SchemeTheory.Divisors.ReesSheafData
-public import SchemeTheory.Divisors.Existence
-public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
-public import Preliminaries.CommutativeAlgebra.Blowup.Basic
 public import Preliminaries.CommutativeAlgebra.Blowup.Defs
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Logic.Equiv.PartialEquiv
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Extension.Generators
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.CommutativeAlgebra.Blowup.Basic
+public import SchemeTheory.Divisors.Existence
+public import SchemeTheory.Divisors.ReesSheafData
 
 /-!
 # The affine charts of a blowup are spectra of affine blowup algebras
 
-Let `R` be a commutative ring and `I ⊆ R` an ideal. For `a ∈ I` write `a⁽¹⁾` for `a` seen as an
-element of degree one of the Rees algebra `R[It] = ⨁_{n ≥ 0} Iⁿ`, whose grading is
-`DCAG.Blowup.reesGrading`. This file identifies the standard affine chart `D₊(a⁽¹⁾)` of
-`Proj (R[It])` with the spectrum of the affine blowup algebra `R[I/a]`, and deduces that the
-preimage of an affine open `U` under a blowup morphism is covered by the spectra of the affine
-blowup algebras `Γ(S, U)[ℐ(U)/a]`.
-
-Together with `DCAG.Blowup.isPullback_blowUpChart`, which identifies `b⁻¹(U)` with
-`Proj (Γ(S, U)[ℐ(U)t])`, this is Stacks tag 0804: the first assertion is the identification with
-`Proj`, the second is the affine covering supplied here.
+Let `R` be a commutative ring and `I ⊆ R` an ideal. For `a ∈ I` write `a⁽¹⁾` for `a` as an element
+of degree one of the Rees algebra `R[It] = ⨁_{n ≥ 0} Iⁿ`. The standard open `D₊(a⁽¹⁾)` of `Proj
+(R[It])` is the spectrum of the affine blowup algebra `R[I/a]`. Hence the preimage of an affine open
+`U` under a blowup morphism is covered by the spectra of the affine blowup algebras `Γ(S,
+U)[ℐ(U)/a]` ([Stacks, Tag 0804]).
 
 ## Main definitions
 
-* `DCAG.Blowup.reesToAway` is the evaluation `R[It] → R_a`, `monomial n r ↦ r / aⁿ`.
-* `DCAG.Blowup.reesAwayMk` is the fraction `r / aⁿ`, `r ∈ Iⁿ`, in the chart.
-* `DCAG.Blowup.reesAwayToAway` is the chart map `(R[It])_{(a⁽¹⁾)} → R_a`.
-* `DCAG.Blowup.specAffineBlowupι` is the open immersion `Spec R[I/a] ⟶ Proj (R[It])`.
-* `DCAG.Blowup.blowUpAffineChart` is the affine chart `Spec Γ(S, U)[ℐ(U)/a] ⟶ X'` of a blowup.
+* `DCAG.Blowup.reesToAway`: the evaluation `R[It] → R_a` of the Rees algebra at `1/a`: it sends the
+  degree-`n` monomial `monomial n r` to the fraction `r / aⁿ`
+* `DCAG.Blowup.reesAwayMk`: the fraction `r / aⁿ`, for `r ∈ Iⁿ`, as an element of the chart
+  `(R[It])_{(a⁽¹⁾)}`
+* `DCAG.Blowup.reesAwayToAway`: the homomorphism `(R[It])_{(a⁽¹⁾)} → R_a` given by the evaluation at
+  `1/a`
+* `DCAG.Blowup.specAffineBlowupι`: the open immersion `Spec R[I/a] ⟶ Proj` of the Rees algebra with
+  image `D₊(a⁽¹⁾)`, for `a ∈ I`
+* `DCAG.Blowup.blowUpAffineChart`
 
 ## Main results
 
-* `DCAG.Blowup.reesAwayEquivAffineBlowup`: the degree-zero part of the localization of the Rees
-  algebra at `a⁽¹⁾` is the affine blowup algebra `R[I/a]`. This is the chart half of Stacks tag
-  0804.
-* `DCAG.Blowup.iSup_opensRange_specAffineBlowupι`: the charts `Spec R[I/a]`, for `a ∈ I`, cover
-  `Proj (R[It])`.
-* `DCAG.Blowup.iSup_opensRange_blowUpAffineChart`: the preimage of an affine open `U` under the
-  blowup morphism is covered by the images of the `Spec Γ(S, U)[ℐ(U)/a]`. This is the second
-  assertion of Stacks tag 0804.
-* `DCAG.Blowup.reesAwayEquivAffineBlowup_fromZeroRingHom`: the chart identification is
-  compatible with the structure maps over the base.
-* `DCAG.Blowup.algebraMap_affineBlowup_mem_nonZeroDivisors` and
-  `DCAG.Blowup.affineBlowup_idealMap_eq_span`: on the chart `Spec R[I/a]` the inverse image of
-  the centre of the blowup is generated by the image of `a`, which is a nonzerodivisor. These are
-  the two statements of Stacks tag 07Z3 that the proof of Stacks tag 02OS consumes, for the
-  `affineBlowup` realization of `R[I/a]`.
-
-## Implementation notes
-
-The target of the chart identification is `affineBlowup I a`, the affine blowup algebra as the
-`R`-subalgebra of `Localization.Away a` generated by the fractions `x / a` with `x ∈ I`
-(`library/Preliminaries/CommutativeAlgebra/Blowup/Basic.lean`); that it is the subalgebra carrying
-the
-`@[stacks 052Q]` attribute is `affineBlowup_eq_affineBlowupAlgebra` in
-`library/Preliminaries/CommutativeAlgebra/AffineBlowup/ModelComparison.lean`, which identifies all
-five
-realizations of `R[I/a]` in this development.
-
-The identification is recorded as a `RingEquiv`, not an `AlgEquiv`: an `R`-algebra structure on
-`HomogeneousLocalization.Away (reesGrading I) a⁽¹⁾` is not found by instance search, because the
-base ring has to be routed through `DCAG.Blowup.reesGradingZeroEquiv`. The `R`-algebra
-structure that does exist is the one installed in
-`library/SchemeTheory/Divisors/AwayBaseChange.lean`; nothing here needs it.
-
-The map out of the chart is built from the evaluation `reesToAway`, which sends the degree-one
-element `a⁽¹⁾` to `1`; the universal property of `Localization.Away` then factors it through the
-localization at `a⁽¹⁾`, and the homogeneous localization sits inside that localization by
-`HomogeneousLocalization.val_injective`. Both halves of bijectivity are read off the single
-presentation `reesAwayMk`: surjectivity from `affineBlowup_mem_iff` and injectivity from
-`reesAwayMk_eq_iff`, whose right-hand side is literally the one of `affineBlowup_repr_eq_iff`.
-
-For the covering statement, `Proj.iSup_basicOpen_eq_top'` asks for generation in degree one over
-the degree-zero part `reesGrading I 0`, while `adjoin_reesGrading_one_eq_top` provides it over
-`R`. There is no `IsScalarTower R (reesGrading I 0) (reesAlgebra I)` instance, so the transfer is
-done by `Algebra.adjoin_induction` in `adjoin_reesGradingZero_reesGrading_one_eq_top` rather than
-through `Subalgebra.restrictScalars`.
+* `DCAG.Blowup.reesAwayEquivAffineBlowup`
+* `DCAG.Blowup.iSup_opensRange_specAffineBlowupι`: the spectra of the affine blowup algebras
+  `R[I/a]`, `a ∈ I`, cover `Proj` of the Rees algebra
+* `DCAG.Blowup.iSup_opensRange_blowUpAffineChart`
+* `DCAG.Blowup.reesAwayEquivAffineBlowup_fromZeroRingHom`
+* `DCAG.Blowup.algebraMap_affineBlowup_mem_nonZeroDivisors`: the image of `a` in `R[I/a]` is a
+  nonzerodivisor: it is already a unit in the ambient localization `R_a`
+* `DCAG.Blowup.affineBlowup_idealMap_eq_span`: the ideal of `R[I/a]` generated by the image of `I`
+  is generated by the image of `a`
 
 ## References
 
@@ -127,17 +123,13 @@ theorem reesToAway_reesMonomial (n : ℕ) (r : (I ^ n : Ideal R)) :
 theorem reesToAway_reesDegOne (ha : a ∈ I) : reesToAway I a (reesDegOne I ha) = 1 := by
   simp [reesToAway, coe_reesDegOne, Polynomial.aeval_monomial, IsLocalization.Away.mul_invSelf]
 
-/-- The image of `a⁽¹⁾` under the evaluation is a unit, so the evaluation factors through the
-localization of the Rees algebra at `a⁽¹⁾`. -/
+/-- The image of `a⁽¹⁾` under the evaluation at `1/a` is a unit. -/
 theorem isUnit_reesToAway_reesDegOne (ha : a ∈ I) :
     IsUnit ((reesToAway I a).toRingHom (reesDegOne I ha)) := by
   rw [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, reesToAway_reesDegOne]
   exact isUnit_one
 
-/-- The chart map `(R[It])_{(a⁽¹⁾)} → R_a`: the degree-zero part of the localization of the Rees
-algebra at `a⁽¹⁾` sits inside that localization, which maps to `R_a` by the evaluation at `1/a`.
-It is injective with image the affine blowup algebra `R[I/a]`; see
-`DCAG.Blowup.reesAwayEquivAffineBlowup`. -/
+/-- The homomorphism `(R[It])_{(a⁽¹⁾)} → R_a` given by the evaluation at `1/a`. -/
 def reesAwayToAway (ha : a ∈ I) :
     Away (reesGrading I) (reesDegOne I ha) →+* Localization.Away a :=
   (IsLocalization.Away.lift (S := Localization.Away (reesDegOne I ha))
@@ -145,8 +137,8 @@ def reesAwayToAway (ha : a ∈ I) :
     (algebraMap (Away (reesGrading I) (reesDegOne I ha))
       (Localization (Submonoid.powers (reesDegOne I ha))))
 
-/-- The chart map on a fraction with homogeneous numerator: since `a⁽¹⁾` is sent to `1`, the
-denominator disappears. -/
+/-- The homomorphism `(R[It])_{(a⁽¹⁾)} → R_a` sends a fraction with homogeneous numerator `x` to the
+evaluation of `x` at `1/a`. -/
 theorem reesAwayToAway_mk (ha : a ∈ I) (n : ℕ) (x : reesAlgebra I)
     (hx : x ∈ reesGrading I (n • 1)) :
     reesAwayToAway I a ha (Away.mk (reesGrading I) (reesDegOne_mem_reesGrading I ha) n x hx)
@@ -187,9 +179,8 @@ theorem coe_reesDegOne_pow_mul (ha : a ∈ I) (k j : ℕ) (x : reesAlgebra I) (p
   rw [Subalgebra.coe_mul, Subalgebra.coe_pow, coe_reesDegOne, hp, Polynomial.monomial_pow,
     Polynomial.monomial_mul_monomial, one_mul]
 
-/-- Two fractions `r / aⁿ` and `s / aᵐ` agree in the chart `(R[It])_{(a⁽¹⁾)}` exactly when
-`aᵏ (aᵐ r - aⁿ s) = 0` in `R` for some `k`, which is the equality criterion of the affine blowup
-algebra recorded in `affineBlowup_repr_eq_iff`. -/
+/-- Two fractions `r / aⁿ` and `s / aᵐ` agree in `(R[It])_{(a⁽¹⁾)}` exactly when `aᵏ (aᵐ r - aⁿ s) =
+0` in `R` for some `k`. -/
 theorem reesAwayMk_eq_iff (ha : a ∈ I) {n m : ℕ} (r : (I ^ n : Ideal R)) (s : (I ^ m : Ideal R)) :
     reesAwayMk I a ha n r = reesAwayMk I a ha m s ↔
       ∃ k : ℕ, a ^ k * (a ^ m * r - a ^ n * s) = 0 := by
@@ -227,12 +218,8 @@ theorem reesAwayToAway_injective (ha : a ∈ I) : Function.Injective (reesAwayTo
   rw [reesAwayToAway_reesAwayMk, reesAwayToAway_reesAwayMk, affineBlowup_repr_eq_iff] at h
   exact (reesAwayMk_eq_iff I a ha r s).mpr h
 
-/-- **Stacks Project, Tag 0804.** For `a ∈ I` the standard affine chart of `Proj` of the Rees
-algebra at the degree-one element `a⁽¹⁾` is the affine blowup algebra `R[I/a]`: the degree-zero
-part of the localization of `R[It]` at `a⁽¹⁾` is `R[I/a]`.
-
-This is the chart computation behind the second assertion of tag 0804; the covering statement
-itself is `DCAG.Blowup.iSup_opensRange_blowUpAffineChart`. -/
+/-- For `a ∈ I` the degree-zero part of the localization of the Rees algebra `R[It]` at the
+degree-one element `a⁽¹⁾` is the affine blowup algebra `R[I/a]` ([Stacks, Tag 0804]). -/
 @[stacks 0804 "the chart D₊(a⁽¹⁾) is Spec of the affine blowup algebra"]
 def reesAwayEquivAffineBlowup (ha : a ∈ I) :
     Away (reesGrading I) (reesDegOne I ha) ≃+* affineBlowup I a :=
@@ -278,13 +265,9 @@ theorem fromZeroRingHom_eq_reesAwayMk (ha : a ∈ I) (z : reesGrading I 0) :
   rw [coe_reesMonomial]
   simpa [Polynomial.monomial_zero_left] using coe_eq_monomial I z.2
 
-/-- **The chart identification is compatible with the structure maps over the base.** The
-structure map of the chart `(R[It])_{(a⁽¹⁾)}` over the degree-zero part `reesGrading I 0 ≅ R` of
-the Rees algebra corresponds to the structure map `R → R[I/a]` of the affine blowup algebra.
-
-Together with `AlgebraicGeometry.Proj.awayι_toSpecZero` this is what identifies the morphism
-`Spec R[I/a] ⟶ Proj (R[It]) ⟶ Spec R` with `Spec` of the structure map, which is the remaining
-input of Stacks tag 02OS. -/
+/-- The structure map of the chart `(R[It])_{(a⁽¹⁾)}` over the degree-zero part `reesGrading I 0 ≅
+R` of the Rees algebra corresponds to the structure map `R → R[I/a]` of the affine blowup algebra.
+-/
 theorem reesAwayEquivAffineBlowup_fromZeroRingHom (ha : a ∈ I) (z : reesGrading I 0) :
     reesAwayEquivAffineBlowup I a ha
         (fromZeroRingHom (reesGrading I) (Submonoid.powers (reesDegOne I ha)) z)
@@ -300,9 +283,7 @@ theorem reesAwayEquivAffineBlowup_fromZeroRingHom (ha : a ∈ I) (z : reesGradin
 /-! ### The ideal of the exceptional divisor on a chart -/
 
 /-- The image of `a` in `R[I/a]` is a nonzerodivisor: it is already a unit in the ambient
-localization `R_a`. This is Stacks tag 07Z3 (1) for `affineBlowup`; the tagged statement
-`blowup_image_a_mem_nonZeroDivisors` is the same fact for the quotient realization `Blowup I a`
-of `R[I/a]`. -/
+localization `R_a`. -/
 theorem algebraMap_affineBlowup_mem_nonZeroDivisors :
     algebraMap R (affineBlowup I a) a ∈ nonZeroDivisors (affineBlowup I a) := by
   rw [mem_nonZeroDivisors_iff_right]
@@ -314,10 +295,8 @@ theorem algebraMap_affineBlowup_mem_nonZeroDivisors :
   rw [← hu] at hcoe
   simpa using (Units.mul_left_eq_zero u).mp hcoe
 
-/-- The ideal of `R[I/a]` generated by the image of `I` is generated by the image of `a`, so the
-inverse image of the centre of the blowup is principal on the chart `Spec R[I/a]`. This is Stacks
-tag 07Z3 (2) for `affineBlowup`; the tagged statement `blowup_idealMap_eq_span` is the same fact
-for the quotient realization `Blowup I a` of `R[I/a]`. -/
+/-- The ideal of `R[I/a]` generated by the image of `I` is generated by the image of `a` ([Stacks,
+Tag 07Z3 (2)]). -/
 theorem affineBlowup_idealMap_eq_span (ha : a ∈ I) :
     Ideal.map (algebraMap R (affineBlowup I a)) I
       = Ideal.span {algebraMap R (affineBlowup I a) a} := by
@@ -349,17 +328,14 @@ theorem range_reesDegOne :
   · exact ⟨⟨(f : R[X]).coeff 1, by simpa using f.2 1⟩,
       Subtype.ext (coe_eq_monomial I hf).symm⟩
 
-/-- **The standard affine opens `D₊(a⁽¹⁾)`, `a ∈ I`, cover `Proj` of the Rees algebra.** This is
-the first step of the proof of the second assertion of Stacks tag 0804: the Rees algebra is
-generated by its degree-one part, a copy of `I`. -/
+/-- The standard affine opens `D₊(a⁽¹⁾)`, `a ∈ I`, cover `Proj` of the Rees algebra. -/
 theorem iSup_basicOpen_reesDegOne_eq_top :
     ⨆ r : I, Proj.basicOpen (reesGrading I) (reesDegOne I r.2) = ⊤ :=
   Proj.iSup_basicOpen_eq_top' _ _ (fun r => ⟨1, reesDegOne_mem_reesGrading I r.2⟩)
     (by rw [range_reesDegOne]; exact adjoin_reesGradingZero_reesGrading_one_eq_top I)
 
-/-- The standard affine chart of `Proj` of the Rees algebra attached to `a ∈ I`, as a morphism
-out of the spectrum of the affine blowup algebra `R[I/a]`. It is an open immersion with image
-`D₊(a⁽¹⁾)`. -/
+/-- The open immersion `Spec R[I/a] ⟶ Proj` of the Rees algebra with image `D₊(a⁽¹⁾)`, for `a ∈ I`.
+-/
 def specAffineBlowupι (ha : a ∈ I) :
     Spec (CommRingCat.of (affineBlowup I a)) ⟶ Proj (reesGrading I) :=
   Spec.map (reesAwayEquivAffineBlowup I a ha).toCommRingCatIso.hom ≫
@@ -377,8 +353,8 @@ theorem opensRange_specAffineBlowupι (ha : a ∈ I) :
   (Scheme.Hom.opensRange_comp_of_isIso _ _).trans
     (Proj.opensRange_awayι (reesGrading I) _ (reesDegOne_mem_reesGrading I ha) Nat.one_pos)
 
-/-- **The spectra of the affine blowup algebras `R[I/a]`, `a ∈ I`, cover `Proj` of the Rees
-algebra.** This is the local form of the second assertion of Stacks tag 0804. -/
+/-- The spectra of the affine blowup algebras `R[I/a]`, `a ∈ I`, cover `Proj` of the Rees algebra.
+-/
 theorem iSup_opensRange_specAffineBlowupι :
     ⨆ r : I, (specAffineBlowupι I (r : R) r.2).opensRange = ⊤ := by
   simpa only [opensRange_specAffineBlowupι] using iSup_basicOpen_reesDegOne_eq_top I
@@ -405,14 +381,9 @@ instance (U : S.affineOpens) {a : Γ(S, U.1)} (ha : a ∈ ℐ.ideal U) :
     IsOpenImmersion (blowUpAffineChart ℐ U ha) :=
   IsOpenImmersion.comp _ _
 
-/-- **Stacks Project, Tag 0804, second assertion.** Let `b : X' ⟶ S` be the blowup of a scheme
-`S` in a quasi-coherent sheaf of ideals `ℐ`, and let `U` be an affine open of `S`. Then `b⁻¹(U)`
-is covered by the spectra of the affine blowup algebras `Γ(S, U)[ℐ(U)/a]` for `a ∈ ℐ(U)`: the
-morphisms `DCAG.Blowup.blowUpAffineChart` are open immersions whose images have supremum
-`b⁻¹(U)`.
-
-Together with the first assertion, `DCAG.Blowup.isPullback_blowUpChart`, this completes tag
-0804. -/
+/-- Let `b : X' ⟶ S` be the blowup of a scheme `S` in a quasi-coherent sheaf of ideals `ℐ`, and let
+`U` be an affine open of `S`. Then `b⁻¹(U)` is covered by the spectra of the affine blowup algebras
+`Γ(S, U)[ℐ(U)/a]` for `a ∈ ℐ(U)` ([Stacks, Tag 0804]). -/
 @[stacks 0804 "b⁻¹(U) is covered by the spectra of the affine blowup algebras"]
 theorem iSup_opensRange_blowUpAffineChart (U : S.affineOpens) :
     ⨆ r : ℐ.ideal U, (blowUpAffineChart ℐ U r.2).opensRange

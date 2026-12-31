@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NagataNormalization/FiniteType.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,38 +12,21 @@ public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.Data.List.TFAE
 public import SchemeTheory.ConstructionsOfSchemes.Nagata
 public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.EssFiniteType
+public import Preliminaries.CommutativeAlgebra.Nagata.Finiteness
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.Localization
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.N1Criterion
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.NagataScheme
 public import SchemeTheory.PropertiesOfSchemes.NagataNormalization.LocalProperty
 public import Preliminaries.CommutativeAlgebra.Nagata.Examples
 
 /-!
-# Nagata schemes under locally finite type morphisms
-
-The source of a locally finite type morphism to a Nagata scheme is Nagata. In particular a
-scheme locally of finite type over a field is Nagata, the spectrum of a field being Nagata
-because a field is a Nagata ring.
+# Nagata schemes and morphisms locally of finite type
 
 ## Main results
 
-* `AlgebraicGeometry.isNagataScheme_of_locallyOfFiniteType`: the source of a locally finite type
-  morphism to a Nagata scheme is Nagata.
-* `AlgebraicGeometry.isNagataScheme_spec_of_field`: the spectrum of a field is Nagata.
-* `AlgebraicGeometry.isNagataScheme_of_locallyOfFiniteType_over_field`: a scheme locally of
-  finite type over a field is Nagata.
-
-## Implementation notes
-
-Being Nagata is a pointwise condition on affine open neighbourhoods, so it suffices to produce,
-for each point `x` of the source, an affine open neighbourhood contained in the preimage of a
-Nagata affine open of the target. Over such a pair the ring map on sections is of finite type
-(`AlgebraicGeometry.LocallyOfFiniteType.finiteType_appLE`), and a finite-type algebra over a
-Nagata ring is Nagata — this is the second item of Nagata's theorem `isNagataRing_tfae`.
-
-A scheme over `k` is represented by an explicit structure morphism to `Spec k`; the local
-finite-type condition is Mathlib's `AlgebraicGeometry.LocallyOfFiniteType`.
+* `AlgebraicGeometry.isNagataScheme_of_locallyOfFiniteType`: a scheme locally of finite type over a
+  Nagata scheme is Nagata.
+* `AlgebraicGeometry.isNagataScheme_of_locallyOfFiniteType_over_field`: a scheme locally of finite
+  type over a field is Nagata.
 
 ## References
 
@@ -59,8 +42,7 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-- **Stacks Project, Tag 035A (Nagata case).** The source of a locally finite type morphism to a
-Nagata scheme is Nagata. -/
+/-- A scheme locally of finite type over a Nagata scheme is Nagata ([Stacks, Tag 035A]). -/
 @[stacks 035A "nagata", ega "IV 7.7.2" "finite type stability"]
 theorem isNagataScheme_of_locallyOfFiniteType {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (hS : IsNagataScheme S) : IsNagataScheme X := by
@@ -77,20 +59,17 @@ theorem isNagataScheme_of_locallyOfFiniteType {X S : Scheme.{u}} (f : X ⟶ S)
     ((isNagataRing_tfae (R := Γ(S, U.1))).out 1 2).mp hU
   exact h Γ(X, V)
 
-/-- The spectrum of a field is a Nagata scheme, a field being a Nagata ring (Tag 0335). -/
+/-- The spectrum of a field is a Nagata scheme. -/
 theorem isNagataScheme_spec_of_field (k : Type u) [Field k] :
-    IsNagataScheme (Spec (.of k)) := fun _ =>
+    IsNagataScheme (Spec (.of k)) := fun _ ↦
   ⟨⟨⊤, isAffineOpen_top _⟩, Set.mem_univ _,
     CommRing.isNagataRing_propertyIsLocal.of_ringEquiv
       (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv IsNagataRing.of_field⟩
 
-/-- **Stacks Project, Tag 035B (field case).** A scheme locally of finite type over a field is
-Nagata. -/
+/-- A scheme locally of finite type over a field is Nagata ([Stacks, Tag 035B]). -/
 @[stacks 035B "field"]
 theorem isNagataScheme_of_locallyOfFiniteType_over_field (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] : IsNagataScheme X :=
   isNagataScheme_of_locallyOfFiniteType f (isNagataScheme_spec_of_field k)
 
 end AlgebraicGeometry
-
-end

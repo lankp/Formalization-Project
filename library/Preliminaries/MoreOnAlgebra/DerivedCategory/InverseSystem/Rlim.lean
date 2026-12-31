@@ -2,98 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/InverseSystem/Rlim.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.Abelian
-public import Mathlib.Algebra.Category.Grp.Limits
 public import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
-public import Mathlib.Algebra.Homology.ExactSequence
 public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
-public import Mathlib.CategoryTheory.Abelian.FunctorCategory
-public import Mathlib.CategoryTheory.CofilteredSystem
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Int
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.LinearAlgebra.Matrix.Nonsingular
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedBoundedCohomologicalDimension
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
 public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
-public import Preliminaries.DerivedCategories.Computing
+public import Preliminaries.HomologicalAlgebra.Homology.ShortComplex.InverseLimit
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.DoubleResolution
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.RlimBasic
-import Mathlib.Algebra.Category.Grp.EpiMono
 import Mathlib.Algebra.Category.Grp.Zero
-import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-import Mathlib.Algebra.Homology.Double
-import Mathlib.Algebra.Homology.ShortComplex.Ab
-import Mathlib.Algebra.Homology.SingleHomology
-import Mathlib.CategoryTheory.Functor.Derived.RightDerivedCommShift
 import Mathlib.CategoryTheory.Functor.Derived.RightDerivedTriangulated
-import Mathlib.CategoryTheory.Functor.OfSequence
 
 /-!
 # The derived inverse limit of inverse systems of abelian groups
 
-The inverse-limit functor on inverse systems of abelian groups indexed by the natural numbers has
-a right derived functor on the unbounded derived category. Its value on a system is represented by
-the two-term product complex with differential `Rlim.delta`, so the higher derived limits vanish
-above degree one, the ordinary limit is the kernel of that differential and the first derived
-limit is its cokernel. Mittag--Leffler systems are right acyclic, every complex has a
-right-acyclic replacement, and on a termwise right-acyclic complex the derived limit is computed
-by taking inverse limits termwise. The chosen derived functor carries the canonical shift
-compatibility, preserves distinguished triangles, and has a natural `R⁰lim ≅ lim` comparison.
-
-The two immediate consequences of that package are also here: a short exact sequence of systems
-gives the six-term exact sequence of `lim` and `R¹lim`, and for an inverse system of four-term
-complexes whose two negative-degree terms and whose degree `-1` cohomology system have vanishing
-`R¹lim`, degree-zero cohomology commutes with the inverse limit.
-
 ## Main definitions
 
-There are no new definitions; the two-term product presentation is
-`Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.RlimBasic`.
+* `Rlim.prefixProductTower`: the inverse system of the products of the first terms of a family of
+  abelian groups
 
 ## Main results
 
-* `Rlim.lim_hasRightDerivedFunctor_and_computations`: existence and computation of the derived
-  inverse-limit functor (Tag 07KW), with `Rlim.lim_hasRightDerivedFunctor` its bare existence
-  statement (Tag 08U4) and `Rlim.firstDerivedLimit_iso_cokernel_of_isRightDerivedFunctor` the
-  cokernel description of `R¹lim` for an arbitrary right-derived inverse-limit functor.
+* `Rlim.lim_hasRightDerivedFunctor_and_computations`: the inverse limit functor on inverse systems
+  of abelian groups has a right derived functor on the unbounded derived category, which is computed
+  by the complex `A ↦ (∏ A_n → ∏ A_n)`
+* `Rlim.firstDerivedLimit_iso_cokernel_of_isRightDerivedFunctor`: the first cohomology of each right
+  derived functor of the limit is the cokernel of `1 - shift`
+* `Rlim.exists_mono_mittagLeffler`: an inverse system is contained in one with the Mittag-Leffler
+  condition
 
 ## Implementation notes
 
-An inverse system is a functor `ℕᵒᵖ ⥤ Ab`. Saying that a derived object is represented by a
-complex is expressed by an isomorphism with its image under the localization functor to the
-derived category. Existence on the bounded below derived category comes from the adapted class of
-Mittag--Leffler systems (Stacks 05T8); the passage to the unbounded derived category is Stacks
-07K7, whose hypothesis of vanishing in some degree is supplied by the two-term product model in
-degree two. The six displayed objects of the six-term sequence are encoded by a
-`ComposableArrows` of length five, whose `Exact` predicate gives exactness at the four interior
-objects, monicity of the first map and epicity of the last map expressing the two endpoint zeroes.
-Vanishing of `R¹lim` is always stated relative to an arbitrary right-derived inverse-limit
-functor, so that no statement depends on a chosen construction.
+An inverse system is a functor `ℕᵒᵖ ⥤ Ab`.  That an object of the derived category is given by a
+complex is stated by an isomorphism with the image of the complex.  The vanishing of the first
+derived limit is stated for a right derived functor, not for a chosen one.
 
 ## References
 
 * [Stacks Project, Tag 07KW](https://stacks.math.columbia.edu/tag/07KW)
-* [Stacks Project, Tag 08U4](https://stacks.math.columbia.edu/tag/08U4)
-* [Stacks Project, Tag 0H31](https://stacks.math.columbia.edu/tag/0H31)
-* [Stacks Project, Tag 0918](https://stacks.math.columbia.edu/tag/0918)
 -/
 
-section
-
-set_option maxRecDepth 4096
-
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory Limits DerivedCategory Opposite
 
@@ -101,583 +61,179 @@ namespace Rlim
 
 universe u
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
-
-/-- A nonempty Mittag--Leffler tower of sets has a compatible family. Restricting to
-eventual ranges turns the transition maps into surjections, so recursive choice applies. -/
-private theorem nonempty_sections_of_mittagLeffler_tower
-    (F : ℕᵒᵖ ⥤ Type u) [∀ n : ℕᵒᵖ, Nonempty (F.obj n)]
-    (hF : F.IsMittagLeffler) : F.sections.Nonempty := by
-  let E := F.toEventualRanges
-  let : ∀ n : ℕᵒᵖ, Nonempty (E.obj n) :=
-    fun n => F.toEventualRanges_nonempty hF n
-  have hsurj (n : ℕ) :
-      Function.Surjective (E.map (homOfLE (Nat.le_succ n)).op) :=
-    F.surjective_toEventualRanges hF _
-  let x : ∀ n : ℕ, E.obj (op n) := Nat.rec
-    (Classical.choice (inferInstance : Nonempty (E.obj (op 0))))
-    (fun n a => Classical.choose (hsurj n a))
-  have hx (n : ℕ) :
-      E.map (homOfLE (Nat.le_succ n)).op (x (n + 1)) = x n :=
-    Classical.choose_spec (hsurj n (x n))
-  have hcompat (m n : ℕ) (hmn : m ≤ n) :
-      E.map (homOfLE hmn).op (x n) = x m := by
-    induction n, hmn using Nat.le_induction with
-    | base => simp
-    | succ n hmn ih =>
-      have hsplit : (homOfLE (Nat.le_succ_of_le hmn)).op =
-          (homOfLE (Nat.le_succ n)).op ≫ (homOfLE hmn).op := by
-        apply Subsingleton.elim
-      rw [hsplit, Functor.map_comp, ConcreteCategory.comp_apply, hx, ih]
-  let s : E.sections := ⟨fun n => x n.unop, by
-    intro i j f
-    have hij : j.unop ≤ i.unop := leOfHom f.unop
-    have hf : f = (homOfLE hij).op := Subsingleton.elim _ _
-    rw [hf]
-    exact hcompat j.unop i.unop hij⟩
-  exact ⟨(F.toEventualRangesSectionsEquiv s).val,
-    (F.toEventualRangesSectionsEquiv s).property⟩
-
-noncomputable local instance : HasDerivedCategory Ab.{u} := HasDerivedCategory.standard _
-
-noncomputable local instance : HasDerivedCategory Rlim.InvSystemAb.{u} :=
+/-- The standard derived category of abelian groups. -/
+local instance instHasDerivedCategoryAb : HasDerivedCategory Ab.{u} :=
   HasDerivedCategory.standard _
 
-noncomputable local instance : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).Additive :=
+/-- The standard derived category of inverse systems of abelian groups. -/
+local instance instHasDerivedCategoryInvSystemAb : HasDerivedCategory InvSystemAb.{u} :=
+  HasDerivedCategory.standard _
+
+local instance instAdditiveLim : (lim : InvSystemAb.{u} ⥤ Ab.{u}).Additive :=
   Functor.additive_of_preserves_binary_products _
 
-/-- The two-term complex of products associated to a tower. -/
-private noncomputable abbrev deltaComplex (A : Rlim.InvSystemAb.{u}) : CochainComplex Ab.{u} ℤ :=
-  HomologicalComplex.double (Rlim.delta A)
+/-! ### The complex `∏ A_n → ∏ A_n` -/
+
+/-- The complex `∏ A_n → ∏ A_n` in degrees `0` and `1`, with differential `1 - shift`.  Its terms
+reduce to the products. -/
+private abbrev deltaComplex (A : InvSystemAb.{u}) : CochainComplex Ab.{u} ℤ :=
+  HomologicalComplex.double (delta A)
     (show (ComplexShape.up ℤ).Rel 0 1 by rfl)
 
-/-- The explicit two-term complex supplies the product model data required by 07KW. -/
-private theorem deltaComplex_model_data (A : Rlim.InvSystemAb.{u}) :
-    ∃ (e₀ : (deltaComplex A).X 0 ≅ Rlim.product A)
-      (e₁ : (deltaComplex A).X 1 ≅ Rlim.product A),
+/-- The terms and the differential of `deltaComplex A`. -/
+private theorem deltaComplex_model_data (A : InvSystemAb.{u}) :
+    ∃ (e₀ : (deltaComplex A).X 0 ≅ product A)
+      (e₁ : (deltaComplex A).X 1 ≅ product A),
       (∀ i : ℤ, i ≠ 0 → i ≠ 1 → IsZero ((deltaComplex A).X i)) ∧
-      e₀.inv ≫ (deltaComplex A).d 0 1 ≫ e₁.hom = Rlim.delta A := by
+      e₀.inv ≫ (deltaComplex A).d 0 1 ≫ e₁.hom = delta A := by
   let h : (ComplexShape.up ℤ).Rel 0 1 := by rfl
-  refine ⟨HomologicalComplex.doubleXIso₀ (Rlim.delta A) h,
-    HomologicalComplex.doubleXIso₁ (Rlim.delta A) h (by norm_num), ?_, ?_⟩
+  refine ⟨HomologicalComplex.doubleXIso₀ (delta A) h,
+    HomologicalComplex.doubleXIso₁ (delta A) h (by norm_num), ?_, ?_⟩
   · intro i h₀ h₁
-    exact HomologicalComplex.isZero_double_X (Rlim.delta A) h i h₀ h₁
-  · unfold deltaComplex
-    rw [HomologicalComplex.double_d (Rlim.delta A) h (by norm_num)]
+    exact HomologicalComplex.isZero_double_X (delta A) h i h₀ h₁
+  · rw [HomologicalComplex.double_d (delta A) h (by norm_num)]
     simp
 
-/-- The explicit product complex has no cohomology above degree one. -/
-private theorem deltaComplex_higher_vanishes (A : Rlim.InvSystemAb.{u}) (p : ℤ) (hp : 1 < p) :
+/-- The complex `deltaComplex A` has no cohomology in degrees above `1`. -/
+private theorem deltaComplex_higher_vanishes (A : InvSystemAb.{u}) (p : ℤ) (hp : 1 < p) :
     IsZero ((deltaComplex A).homology p) := by
   obtain ⟨_, _, hvan, _⟩ := deltaComplex_model_data A
-  have hX : IsZero ((deltaComplex A).X p) := hvan p (by omega) (by omega)
+  have hX : IsZero ((deltaComplex A).X p) := hvan p (by lia) (by lia)
   exact (deltaComplex A).sc p |>.isZero_homology_of_isZero_X₂ hX
 
-/-- The `n`th coordinate of a product object. -/
-private noncomputable def prodCoord (A : Rlim.InvSystemAb.{u}) (x : Rlim.product A) (n : ℕ) :
-    A.obj (op n) :=
-  Pi.π (fun n : ℕ ↦ A.obj (op n)) n x
+/-- The first cohomology of `deltaComplex A` is the cokernel of `1 - shift`. -/
+private def deltaComplexHomologyOneIso (A : InvSystemAb.{u}) :
+    (deltaComplex A).homology 1 ≅ cokernel (delta A) :=
+  have h : (ComplexShape.up ℤ).Rel 0 1 := by rfl
+  have h₂ : IsZero ((deltaComplex A).X 2) :=
+    HomologicalComplex.isZero_double_X (delta A) h 2 (by norm_num) (by norm_num)
+  (deltaComplex A).homologyIsoSc' 0 1 2 (by simp) (by simp) ≪≫
+    (ShortComplex.LeftHomologyData.ofHasCokernel ((deltaComplex A).sc' 0 1 2)
+      (h₂.eq_of_tgt _ _)).homologyIso ≪≫
+    cokernel.mapIso ((deltaComplex A).d 0 1) (delta A) (HomologicalComplex.doubleXIso₀ (delta A) h)
+      (HomologicalComplex.doubleXIso₁ (delta A) h (by norm_num)) (by
+        rw [HomologicalComplex.double_d (delta A) h (by norm_num)]
+        simp)
 
-/-- The coordinates of the difference map. -/
-private lemma prodCoord_delta (A : Rlim.InvSystemAb.{u}) (x : Rlim.product A) (n : ℕ) :
-    prodCoord A (Rlim.delta A x) n = prodCoord A x n -
-      A.map (homOfLE (Nat.le_succ n)).op (prodCoord A x (n + 1)) := by
-  have h : Rlim.delta A ≫ Pi.π (fun n : ℕ => A.obj (op n)) n =
-      Pi.π (fun n : ℕ => A.obj (op n)) n -
-        Pi.π (fun n : ℕ => A.obj (op n)) (n + 1) ≫
-          A.map (homOfLE (Nat.le_succ n)).op := by
-    simp [Rlim.delta, Rlim.shift]
-  exact ConcreteCategory.congr_hom h x
+/-- The cokernel of `1 - shift` is zero if and only if `1 - shift` is surjective. -/
+private theorem isZero_cokernel_delta_iff (A : InvSystemAb.{u}) :
+    IsZero (cokernel (delta A)) ↔ Function.Surjective (delta A) :=
+  (Preadditive.epi_iff_isZero_cokernel _).symm.trans (AddCommGrpCat.epi_iff_surjective _)
 
-/-- The affine tower whose compatible families solve `(1 - Rlim.shift)x = y`. -/
-private noncomputable abbrev affineTower (A : Rlim.InvSystemAb.{u}) (y : Rlim.product A) :
-    ℕᵒᵖ ⥤ Type u :=
-  Functor.ofOpSequence (X := fun n : ℕ => (A.obj (op n) : Type u)) (fun n =>
-    TypeCat.ofHom (fun x : A.obj (op (n + 1)) =>
-      A.map (homOfLE (Nat.le_succ n)).op x + prodCoord A y n))
+/-- If `1 - shift` is surjective, then `0 → lim A → ∏ A_n → ∏ A_n → 0` is exact. -/
+private theorem shortExact_limitToProduct_delta (A : InvSystemAb.{u})
+    (hδ : Function.Surjective (delta A)) :
+    (ShortComplex.mk (limitToProduct A) (delta A) (limitToProduct_comp_delta A)).ShortExact := by
+  obtain ⟨e, he⟩ := exists_limit_iso_kernel_delta A
+  exact
+    { exact := ShortComplex.exact_of_f_is_kernel _ (kernel.isoKernel (delta A) _ e he)
+      mono_f := limitToProduct_mono A
+      epi_g := (AddCommGrpCat.epi_iff_surjective _).2 hδ }
 
-private lemma affineTower_map_succ (A : Rlim.InvSystemAb.{u}) (y : Rlim.product A)
-    (n : ℕ) (x : A.obj (op (n + 1))) :
-    (affineTower A y).map (homOfLE (Nat.le_succ n)).op x =
-      A.map (homOfLE (Nat.le_succ n)).op x + prodCoord A y n := by
-  change (Functor.ofOpSequence (X := fun n : ℕ => (A.obj (op n) : Type u))
-    (fun n => TypeCat.ofHom (fun x : A.obj (op (n + 1)) =>
-      A.map (homOfLE (Nat.le_succ n)).op x + prodCoord A y n))).map
-      (homOfLE (Nat.le_succ n)).op x = _
-  rw [Functor.ofOpSequence_map_homOfLE_succ]
-  exact TypeCat.ofHom_apply _ x
+/-! ### The resolution by the products of the first terms -/
 
-private lemma affineTower_map_eq_add (A : Rlim.InvSystemAb.{u}) (y : Rlim.product A)
-    (m n : ℕ) (hmn : m ≤ n) :
-    ∃ c : A.obj (op m), ∀ x : A.obj (op n),
-      (affineTower A y).map (homOfLE hmn).op x =
-        A.map (homOfLE hmn).op x + c := by
-  induction n, hmn using Nat.le_induction with
-  | base =>
-    refine ⟨0, ?_⟩
-    intro x
-    have hId : (homOfLE (Nat.le_refl m)).op = 𝟙 (op m) := Subsingleton.elim _ _
-    rw [hId, CategoryTheory.Functor.map_id (affineTower A y) (op m),
-      CategoryTheory.Functor.map_id A (op m)]
-    simpa only [add_zero] using
-      (CategoryTheory.types_id_apply ((affineTower A y).obj (op m)) x).trans
-        (CategoryTheory.id_apply x).symm
-  | succ n hmn ih =>
-    obtain ⟨c, hc⟩ := ih
-    refine ⟨A.map (homOfLE hmn).op (prodCoord A y n) + c, ?_⟩
-    intro x
-    have hsplit : (homOfLE (Nat.le_succ_of_le hmn)).op =
-        (homOfLE (Nat.le_succ n)).op ≫ (homOfLE hmn).op :=
-      Subsingleton.elim _ _
-    rw [hsplit, Functor.map_comp, Functor.map_comp]
-    change (affineTower A y).map (homOfLE hmn).op
-        ((affineTower A y).map (homOfLE (Nat.le_succ n)).op x) = _
-    rw [affineTower_map_succ, hc, map_add]
-    simp only [CategoryTheory.comp_apply]
-    abel
-
-private lemma affineTower_map_eq_add_hom (A : Rlim.InvSystemAb.{u}) (y : Rlim.product A)
-    {i j : ℕᵒᵖ} (f : i ⟶ j) :
-    ∃ c : A.obj j, ∀ x : A.obj i,
-      (affineTower A y).map f x = A.map f x + c := by
-  have hij : j.unop ≤ i.unop := leOfHom f.unop
-  obtain ⟨c, hc⟩ := affineTower_map_eq_add A y j.unop i.unop hij
-  refine ⟨c, ?_⟩
-  intro x
-  have hf : f = (homOfLE hij).op := Subsingleton.elim _ _
-  simpa only [hf] using hc x
-
-private lemma affineTower_isMittagLeffler (A : Rlim.InvSystemAb.{u}) (y : Rlim.product A)
-    (hA : (A ⋙ forget Ab.{u}).IsMittagLeffler) :
-    (affineTower A y).IsMittagLeffler := by
-  apply ((affineTower A y).isMittagLeffler_iff_subset_range_comp).2
-  intro j
-  obtain ⟨i, f, hf⟩ :=
-    ((A ⋙ forget Ab.{u}).isMittagLeffler_iff_subset_range_comp).1 hA j
-  refine ⟨i, f, ?_⟩
-  intro k g z hz
-  obtain ⟨x, rfl⟩ := hz
-  let xa : A.obj i := x
-  obtain ⟨cf, hcf⟩ := affineTower_map_eq_add_hom A y f
-  obtain ⟨cg, hcg⟩ := affineTower_map_eq_add_hom A y g
-  obtain ⟨t, ht⟩ := hf g ⟨xa - cg, rfl⟩
-  change A.map (g ≫ f) t = A.map f (xa - cg) at ht
-  refine ⟨t, ?_⟩
-  rw [Functor.map_comp]
-  change (affineTower A y).map f ((affineTower A y).map g t) = _
-  have hm : A.map f (A.map g t) = A.map f (xa - cg) := by
-    rw [← CategoryTheory.comp_apply, ← A.map_comp]
-    exact ht
-  conv_rhs => rw [hcf x]
-  rw [hcg, hcf, map_add, hm, map_sub]
-  abel
-
-/-- A tuple annihilated by `1 - Rlim.shift` is a cone over the tower. -/
-private lemma coordinates_compatible_of_delta_eq_zero (A : Rlim.InvSystemAb.{u})
-    (x : Rlim.product A) (hx : Rlim.delta A x = 0) {i j : ℕᵒᵖ} (f : i ⟶ j) :
-    A.map f (prodCoord A x i.unop) = prodCoord A x j.unop := by
-  let F : ℕ → Ab.{u} := fun n ↦ A.obj (op n)
-  have hsucc (n : ℕ) :
-      A.map (homOfLE (Nat.le_succ n)).op (prodCoord A x (n + 1)) = prodCoord A x n := by
-    have hn : prodCoord A (Rlim.delta A x) n = 0 := by
-      rw [hx]
-      exact map_zero _
-    rw [prodCoord_delta] at hn
-    exact (sub_eq_zero.mp hn).symm
-  have hle (m n : ℕ) (h : m ≤ n) :
-      A.map (homOfLE h).op (prodCoord A x n) = prodCoord A x m := by
-    induction n, h using Nat.le_induction with
-    | base => simp
-    | succ n hn ih =>
-      have hsplit : (homOfLE (Nat.le_succ_of_le hn)).op =
-          (homOfLE (Nat.le_succ n)).op ≫ (homOfLE hn).op := by
-        apply Subsingleton.elim
-      rw [hsplit, Functor.map_comp, ConcreteCategory.comp_apply, hsucc, ih]
-  have hij : j.unop ≤ i.unop := leOfHom f.unop
-  have hf : f = (homOfLE hij).op := by
-    apply Subsingleton.elim
-  rw [hf]
-  exact hle j.unop i.unop hij
-
-/-- The homomorphism from `ℤ` which sends `1` to a chosen element. -/
-private lemma uliftInt_hom_ext {B : Ab.{u}}
-    {f g : AddCommGrpCat.of (ULift.{u} ℤ) ⟶ B} (h : f 1 = g 1) : f = g := by
-  apply AddCommGrpCat.hom_ext
-  apply AddMonoidHom.ext
-  intro x
-  have hx : x = x.down • (1 : ULift.{u} ℤ) := by
-    apply ULift.ext
-    simp
-  change f x = g x
-  rw [hx, map_zsmul, map_zsmul, h]
-
-private noncomputable def scalarMap (B : Ab.{u}) (b : B) : AddCommGrpCat.of (ULift.{u} ℤ) ⟶ B :=
-  AddCommGrpCat.ofHom
-    (zmultiplesHom B b |>.comp AddEquiv.ulift.toAddMonoidHom)
-
-private lemma scalarMap_apply (B : Ab.{u}) (b : B) (z : ULift.{u} ℤ) :
-    scalarMap B b z = z.down • b := rfl
-
-private lemma scalarMap_one (B : Ab.{u}) (b : B) : scalarMap B b 1 = b := by
-  rw [scalarMap_apply]
-  exact one_zsmul b
-
-attribute [local simp] scalarMap_one
-
-/-- A sequence with `xs n - xs (n + 1)|ₙ = y n` gives a preimage of `y` under `1 - Rlim.shift`. -/
-private theorem exists_delta_preimage_of_coords (A : Rlim.InvSystemAb.{u}) (y : Rlim.product A)
-    (xs : ∀ n : ℕ, A.obj (op n))
-    (h : ∀ n : ℕ, xs n - A.map (homOfLE (Nat.le_succ n)).op (xs (n + 1)) = prodCoord A y n) :
-    ∃ x, Rlim.delta A x = y := by
-  let g : AddCommGrpCat.of (ULift.{u} ℤ) ⟶ Rlim.product A :=
-    Pi.lift (fun n => scalarMap (A.obj (op n)) (xs n))
-  have hg (n : ℕ) : prodCoord A (g 1) n = xs n := by
-    have hn := congrArg (fun f : AddCommGrpCat.of (ULift.{u} ℤ) ⟶ A.obj (op n) => f 1)
-      (Pi.lift_comp_π (fun n => scalarMap (A.obj (op n)) (xs n)) n)
-    change prodCoord A (g 1) n = scalarMap _ (xs n) 1 at hn
-    exact hn.trans (scalarMap_one _ _)
-  refine ⟨g 1, ?_⟩
-  have hδ (n : ℕ) : prodCoord A (Rlim.delta A (g 1)) n = prodCoord A y n := by
-    rw [prodCoord_delta, hg n, hg (n + 1)]
-    exact h n
-  have hmap : g ≫ Rlim.delta A = scalarMap (Rlim.product A) y := by
-    apply Pi.hom_ext
-    intro n
-    apply uliftInt_hom_ext
-    change prodCoord A (Rlim.delta A (g 1)) n = prodCoord A (scalarMap _ y 1) n
-    rw [scalarMap_one]
-    exact hδ n
-  have hval := congrArg (fun k : AddCommGrpCat.of (ULift.{u} ℤ) ⟶ Rlim.product A => k 1) hmap
-  simpa [ConcreteCategory.comp_apply, scalarMap, AddEquiv.ulift] using hval
-
-/-- A Mittag--Leffler tower has a surjective product difference map. -/
-private theorem deltaMap_surjective_of_mittagLeffler (A : Rlim.InvSystemAb.{u})
-    (hA : (A ⋙ forget Ab.{u}).IsMittagLeffler) :
-    Function.Surjective (Rlim.delta A) := by
-  intro y
-  let F := affineTower A y
-  have hne (i : ℕᵒᵖ) : Nonempty (F.obj i) := by
-    change Nonempty (A.obj i)
-    exact ⟨0⟩
-  let : ∀ i : ℕᵒᵖ, Nonempty (F.obj i) := hne
-  obtain ⟨s, hs⟩ := nonempty_sections_of_mittagLeffler_tower F
-    (affineTower_isMittagLeffler A y hA)
-  let xs : ∀ n : ℕ, A.obj (op n) := fun n => s (op n)
-  refine exists_delta_preimage_of_coords A y xs fun n => ?_
-  have h := hs (homOfLE (Nat.le_succ n)).op
-  change (affineTower A y).map (homOfLE (Nat.le_succ n)).op (xs (n + 1)) = xs n at h
-  rw [affineTower_map_succ] at h
-  rw [← h]
-  abel
-
-/-- An element of the product killed by `1 - Rlim.shift` determines a cone on the tower. -/
-private noncomputable def deltaKernelCone (A : Rlim.InvSystemAb.{u}) (x : Rlim.product A)
-    (hx : Rlim.delta A x = 0) : Cone A where
-  pt := AddCommGrpCat.of (ULift.{u} ℤ)
-  π :=
-    { app := fun i => scalarMap (A.obj i) (prodCoord A x i.unop)
-      naturality := by
-        intro i j f
-        change (𝟙 (AddCommGrpCat.of (ULift.{u} ℤ))) ≫ scalarMap (A.obj j)
-            (prodCoord A x j.unop) =
-          scalarMap (A.obj i) (prodCoord A x i.unop) ≫ A.map f
-        apply uliftInt_hom_ext
-        simp [scalarMap, coordinates_compatible_of_delta_eq_zero A x hx f] }
-
-/-- Every element of the kernel of the difference map comes from the inverse limit. -/
-private lemma delta_kernel_lifts (A : Rlim.InvSystemAb.{u}) (x : Rlim.product A)
-    (hx : Rlim.delta A x = 0) : ∃ y : ↑(limit A), Rlim.limitToProduct A y = x := by
-  let c : Cone A := deltaKernelCone A x hx
-  let g : AddCommGrpCat.of (ULift.{u} ℤ) ⟶ limit A := limit.lift A c
-  have hprod : g ≫ Rlim.limitToProduct A = scalarMap (Rlim.product A) x := by
-    apply Pi.hom_ext
-    intro n
-    change (g ≫ Rlim.limitToProduct A) ≫ Pi.π (fun n : ℕ ↦ A.obj (op n)) n =
-      scalarMap (Rlim.product A) x ≫ Pi.π (fun n : ℕ ↦ A.obj (op n)) n
-    rw [Category.assoc, Rlim.limitToProduct_comp_π]
-    change (limit.lift A c ≫ limit.π A (op n)) =
-      scalarMap (Rlim.product A) x ≫ Pi.π (fun n : ℕ ↦ A.obj (op n)) n
-    rw [limit.lift_π]
-    apply uliftInt_hom_ext
-    change scalarMap _ (prodCoord A x n) 1 = prodCoord A (scalarMap _ x 1) n
-    rw [scalarMap_one, scalarMap_one]
-  refine ⟨g 1, ?_⟩
-  have hval := congrArg (fun k : AddCommGrpCat.of (ULift.{u} ℤ) ⟶ Rlim.product A => k 1) hprod
-  simpa [ConcreteCategory.comp_apply, scalarMap, AddEquiv.ulift, prodCoord] using hval
-
-/-- The canonical limit-product-difference short complex. -/
-private noncomputable def deltaShortComplex (A : Rlim.InvSystemAb.{u}) : ShortComplex Ab.{u} :=
-  ShortComplex.mk (Rlim.limitToProduct A) (Rlim.delta A) (Rlim.limitToProduct_comp_delta A)
-
-/-- The canonical limit map identifies the kernel of `1 - Rlim.shift`. -/
-private theorem deltaShortComplex_exact (A : Rlim.InvSystemAb.{u}) :
-    (deltaShortComplex A).Exact := by
-  rw [(deltaShortComplex A).ab_exact_iff_function_exact]
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨y, rfl⟩ := delta_kernel_lifts A x hx
-    exact ⟨y, rfl⟩
-  · rintro ⟨y, rfl⟩
-    have h := congrArg (fun f : limit A ⟶ Rlim.product A => f y) (Rlim.limitToProduct_comp_delta A)
-    simp at h ⊢
-
-/-- If the difference map is epi, the limit-product-difference sequence is short exact. -/
-private theorem deltaShortComplex_shortExact_of_surjective (A : Rlim.InvSystemAb.{u})
-    (hδ : Function.Surjective (Rlim.delta A)) : (deltaShortComplex A).ShortExact := by
-  let : Mono (deltaShortComplex A).f := Rlim.limitToProduct_mono A
-  let : Epi (deltaShortComplex A).g :=
-    (AddCommGrpCat.epi_iff_surjective _).2 hδ
-  exact ⟨deltaShortComplex_exact A⟩
-
-/-- Degree-one cohomology of a two-term presentation of `Rlim.delta` vanishes iff it is onto. -/
-private theorem isZero_homology_one_iff_surjective_delta (A : Rlim.InvSystemAb.{u})
-    (K : CochainComplex Ab.{u} ℤ) (e₀ : K.X 0 ≅ Rlim.product A) (e₁ : K.X 1 ≅ Rlim.product A)
-    (hvan : ∀ i : ℤ, i ≠ 0 → i ≠ 1 → IsZero (K.X i))
-    (hδ : e₀.inv ≫ K.d 0 1 ≫ e₁.hom = Rlim.delta A) :
-    IsZero (K.homology 1) ↔ Function.Surjective (Rlim.delta A) := by
-  have hprev : (ComplexShape.up ℤ).prev 1 = 0 := by simp
-  have hnext : (ComplexShape.up ℤ).next 1 = 2 := by simp
-  have hSg : (K.sc' 0 1 2).g = 0 := (hvan 2 (by norm_num) (by norm_num)).eq_of_tgt _ _
-  have hf : Epi (K.d 0 1) ↔ Epi (K.sc' 0 1 2).f := by
-    constructor <;> intro h <;> convert h using 1 <;> simp [HomologicalComplex.sc']
-  have hδepi : Epi (Rlim.delta A) ↔ Epi (K.d 0 1) := by
-    rw [← hδ]
-    exact ⟨fun h => (epi_comp_iff_of_isIso _ e₁.hom).1 (epi_of_epi e₀.inv _),
-      fun _ => inferInstance⟩
-  rw [← K.exactAt_iff_isZero_homology 1, K.exactAt_iff' 0 1 2 hprev hnext,
-    (K.sc' 0 1 2).exact_iff_epi hSg, ← hf, ← hδepi, AddCommGrpCat.epi_iff_surjective]
-
-/-- Degree-one cohomology of the two-term model vanishes precisely when `1 - Rlim.shift` is onto.
+/-- For a family `G` of abelian groups the inverse system of the products `∏ G_i` over `i < n + k`.
 -/
-private theorem deltaComplex_h1_zero_iff_surjective (A : Rlim.InvSystemAb.{u}) :
-    IsZero ((deltaComplex A).homology 1) ↔ Function.Surjective (Rlim.delta A) := by
-  obtain ⟨e₀, e₁, hvan, hd⟩ := deltaComplex_model_data A
-  exact isZero_homology_one_iff_surjective_delta A _ e₀ e₁ hvan hd
-
-/-- Vanishing of the cohomology of a model complex transfers to the derived object. -/
-private theorem isZero_derived_homology_of_model
-    (RF : DerivedCategory Rlim.InvSystemAb.{u} ⥤ DerivedCategory Ab.{u}) (A : Rlim.InvSystemAb.{u})
-    (K : CochainComplex Ab.{u} ℤ)
-    (eRF : RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A) ≅
-      DerivedCategory.Q.obj K) (p : ℤ) (h : IsZero (K.homology p)) :
-    IsZero ((DerivedCategory.homologyFunctor Ab.{u} p).obj
-      (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) :=
-  ((Iso.isZero_iff ((DerivedCategory.homologyFunctorFactors Ab.{u} p).app K)).2 h).of_iso
-    ((DerivedCategory.homologyFunctor Ab.{u} p).mapIso eRF)
-
-/-- A derived object represented by the product complex has no cohomology above degree one. -/
-private theorem derived_higher_vanishes_of_deltaComplex_model
-    (RF : DerivedCategory Rlim.InvSystemAb.{u} ⥤ DerivedCategory Ab.{u}) (A : Rlim.InvSystemAb.{u})
-    (eRF : RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A) ≅
-      DerivedCategory.Q.obj (deltaComplex A)) (p : ℤ) (hp : 1 < p) :
-    IsZero ((DerivedCategory.homologyFunctor Ab.{u} p).obj
-      (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) :=
-  isZero_derived_homology_of_model RF A _ eRF p (deltaComplex_higher_vanishes A p hp)
-
-/-- An invertible derived-functor unit gives the stated termwise limit model. -/
-private theorem termwise_limit_model_of_isIso_unit
-    (RF : DerivedCategory Rlim.InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
-    (α : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-        DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
-    (K : CochainComplex Rlim.InvSystemAb.{u} ℤ)
-    [IsIso (α.app ((HomotopyCategory.quotient Rlim.InvSystemAb.{u}
-      (ComplexShape.up ℤ)).obj K))] :
-    Nonempty (RF.obj (DerivedCategory.Q.obj K) ≅
-      DerivedCategory.Q.obj
-        (((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj K)) := by
-  let qIn : DerivedCategory.Qh.obj
-      ((HomotopyCategory.quotient Rlim.InvSystemAb.{u} (ComplexShape.up ℤ)).obj K) ≅
-      DerivedCategory.Q.obj K :=
-    (DerivedCategory.quotientCompQhIso Rlim.InvSystemAb.{u}).app K
-  let qOut₀ : ((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory
-      (ComplexShape.up ℤ)).obj
-        ((HomotopyCategory.quotient Rlim.InvSystemAb.{u} (ComplexShape.up ℤ)).obj K) ≅
-      (HomotopyCategory.quotient Ab.{u} (ComplexShape.up ℤ)).obj
-        (((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj K) :=
-    (Functor.mapHomotopyCategoryFactors (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u})
-      (ComplexShape.up ℤ)).app K
-  let qOut : DerivedCategory.Qh.obj
-      (((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory
-        (ComplexShape.up ℤ)).obj
-          ((HomotopyCategory.quotient Rlim.InvSystemAb.{u} (ComplexShape.up ℤ)).obj K)) ≅
-      DerivedCategory.Q.obj
-        (((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj K) :=
-    DerivedCategory.Qh.mapIso qOut₀ ≪≫
-      (DerivedCategory.quotientCompQhIso Ab.{u}).app _
-  exact ⟨(RF.mapIso qIn).symm ≪≫
-    (asIso (α.app ((HomotopyCategory.quotient Rlim.InvSystemAb.{u}
-      (ComplexShape.up ℤ)).obj K))).symm ≪≫ qOut⟩
-
-/-- If the outgoing differential vanishes, homology is the incoming cokernel. -/
-private noncomputable def homologyIsoCokernelOfDNextEqZero
-    {C : Type*} [Category* C] [Abelian C] {ι : Type*} {c : ComplexShape ι}
-    (K : HomologicalComplex C c) (i j k : ι) (hi : c.prev j = i)
-    (hk : c.next j = k) (h : K.d j k = 0) : K.homology j ≅ cokernel (K.d i j) :=
-  K.homologyIsoSc' i j k hi hk ≪≫
-    (ShortComplex.LeftHomologyData.ofHasCokernel (K.sc' i j k) h).homologyIso
-
-/-- The degree-one homology of a two-term presentation is its specified cokernel. -/
-private noncomputable def homologyOneIsoCokernelOfModel
-    {C : Type*} [Category* C] [Abelian C]
-    (K : CochainComplex C ℤ) {X Y : C} (f : X ⟶ Y)
-    (e₀ : K.X 0 ≅ X) (e₁ : K.X 1 ≅ Y) (h₂ : IsZero (K.X 2))
-    (hd : e₀.inv ≫ K.d 0 1 ≫ e₁.hom = f) : K.homology 1 ≅ cokernel f :=
-  homologyIsoCokernelOfDNextEqZero K 0 1 2 (by simp) (by simp)
-      (h₂.eq_of_tgt _ _) ≪≫
-    cokernel.mapIso (K.d 0 1) f e₀ e₁ (by
-      rw [← hd]
-      simp)
-
-/-- Any derived object with the product model has the prescribed first cohomology. -/
-private theorem derived_h1_iso_cokernel_of_model
-    (RF : DerivedCategory Rlim.InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
-    (A : Rlim.InvSystemAb.{u}) (K : CochainComplex Ab.{u} ℤ)
-    (e₀ : K.X 0 ≅ Rlim.product A) (e₁ : K.X 1 ≅ Rlim.product A)
-    (hvan : ∀ i : ℤ, i ≠ 0 → i ≠ 1 → IsZero (K.X i))
-    (hd : e₀.inv ≫ K.d 0 1 ≫ e₁.hom = Rlim.delta A)
-    (hmodel : Nonempty (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A) ≅
-      DerivedCategory.Q.obj K)) :
-    Nonempty (((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-      (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) ≅
-        cokernel (Rlim.delta A)) := by
-  obtain ⟨e⟩ := hmodel
-  exact ⟨(DerivedCategory.homologyFunctor Ab.{u} 1).mapIso e ≪≫
-    (DerivedCategory.homologyFunctorFactors Ab.{u} 1).app K ≪≫
-    homologyOneIsoCokernelOfModel K (Rlim.delta A) e₀ e₁
-      (hvan 2 (by norm_num) (by norm_num)) hd⟩
-
-/-- Uniqueness of right derived functors transports the cokernel computation. -/
-private theorem derived_h1_iso_cokernel_of_rightDerivedUnique
-    (RF RF' : DerivedCategory Rlim.InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
-    (α : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
-    (α' : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF')
-    [RF.IsRightDerivedFunctor α (HomotopyCategory.quasiIso Rlim.InvSystemAb.{u} (ComplexShape.up
-      ℤ))]
-    [RF'.IsRightDerivedFunctor α' (HomotopyCategory.quasiIso Rlim.InvSystemAb.{u} (ComplexShape.up
-      ℤ))]
-    (A : Rlim.InvSystemAb.{u})
-    (h : Nonempty (((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-      (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) ≅
-        cokernel (Rlim.delta A))) :
-    Nonempty (((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-      (RF'.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) ≅
-        cokernel (Rlim.delta A)) := by
-  obtain ⟨e⟩ := h
-  exact ⟨(DerivedCategory.homologyFunctor Ab.{u} 1).mapIso
-    ((Functor.rightDerivedUnique RF' RF α' α
-      (HomotopyCategory.quasiIso Rlim.InvSystemAb.{u} (ComplexShape.up ℤ))).app
-        ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A)) ≪≫ e⟩
-
-/-- The tower of initial products of a family of abelian groups. -/
-def prefixProductTower (G : ℕ → Ab.{u}) (k : ℕ) : Rlim.InvSystemAb.{u} where
+def prefixProductTower (G : ℕ → Ab.{u}) (k : ℕ) : InvSystemAb.{u} where
   obj n := AddCommGrpCat.of (∀ i : {i : ℕ // i < n.unop + k}, G i.val)
   map {m n} f := AddCommGrpCat.ofHom
-    (AddMonoidHom.pi fun i : {i : ℕ // i < n.unop + k} =>
-      Pi.evalAddMonoidHom (fun j : {j : ℕ // j < m.unop + k} => G j.val)
+    (AddMonoidHom.pi fun i : {i : ℕ // i < n.unop + k} ↦
+      Pi.evalAddMonoidHom (fun j : {j : ℕ // j < m.unop + k} ↦ G j.val)
         ⟨i.val, lt_of_lt_of_le i.property (Nat.add_le_add_right (leOfHom f.unop) k)⟩)
 
-/-- A transition map restricts a tuple to a shorter initial interval. -/
-lemma prefixProductTower_map_apply (G : ℕ → Ab.{u}) (k : ℕ)
-    {m n : ℕᵒᵖ} (f : m ⟶ n) (x : (prefixProductTower G k).obj m)
-    (i : {i : ℕ // i < n.unop + k}) :
+/-- The transition maps of `prefixProductTower G k` are the projections. -/
+lemma prefixProductTower_map_apply (G : ℕ → Ab.{u}) (k : ℕ) {m n : ℕᵒᵖ} (f : m ⟶ n)
+    (x : (prefixProductTower G k).obj m) (i : {i : ℕ // i < n.unop + k}) :
     (prefixProductTower G k).map f x i =
       x ⟨i.val, lt_of_lt_of_le i.property (Nat.add_le_add_right (leOfHom f.unop) k)⟩ := rfl
 
-/-- A tuple on a shorter interval extends by zero, so the projection is surjective. -/
-theorem prefixProductTower_map_surjective (G : ℕ → Ab.{u}) (k : ℕ)
-    {m n : ℕᵒᵖ} (f : m ⟶ n) : Function.Surjective ((prefixProductTower G k).map f) := by
+/-- The transition maps of `prefixProductTower G k` are surjective. -/
+theorem prefixProductTower_map_surjective (G : ℕ → Ab.{u}) (k : ℕ) {m n : ℕᵒᵖ} (f : m ⟶ n) :
+    Function.Surjective ((prefixProductTower G k).map f) := by
   intro x
-  refine ⟨fun i => if hi : i.val < n.unop + k then x ⟨i.val, hi⟩ else 0, ?_⟩
+  refine ⟨fun i ↦ if hi : i.val < n.unop + k then x ⟨i.val, hi⟩ else 0, ?_⟩
   funext i
-  simp only [prefixProductTower_map_apply, dite_eq_left i.property]
+  exact (prefixProductTower_map_apply G k f _ i).trans (dite_eq_left i.property)
 
-/-- The initial-product tower is Mittag--Leffler. -/
+/-- The inverse system `prefixProductTower G k` satisfies the Mittag-Leffler condition. -/
 theorem prefixProductTower_isMittagLeffler (G : ℕ → Ab.{u}) (k : ℕ) :
     (prefixProductTower G k ⋙ forget Ab.{u}).IsMittagLeffler :=
   (prefixProductTower G k ⋙ forget Ab.{u}).isMittagLeffler_of_surjective
-    (fun {_ _} f => prefixProductTower_map_surjective G k f)
+    (fun {_ _} f ↦ prefixProductTower_map_surjective G k f)
 
-/-- The diagonal transition maps embed a tower in its initial-product tower. -/
-def toPrefixProductTower (A : Rlim.InvSystemAb.{u}) :
-    A ⟶ prefixProductTower (fun n => A.obj (op n)) 1 where
+/-- The morphism from `A` to the inverse system of the products of its first terms, given by the
+transition maps. -/
+def toPrefixProductTower (A : InvSystemAb.{u}) :
+    A ⟶ prefixProductTower (fun n ↦ A.obj (op n)) 1 where
   app n := AddCommGrpCat.ofHom
-    (AddMonoidHom.pi fun i : {i : ℕ // i < n.unop + 1} =>
+    (AddMonoidHom.pi fun i : {i : ℕ // i < n.unop + 1} ↦
       (A.map (homOfLE (Nat.le_of_lt_succ i.property)).op).hom)
   naturality {m n} f := by
-    apply AddCommGrpCat.hom_ext
-    apply AddMonoidHom.ext
-    intro x
+    ext x
     funext i
     change (A.map (homOfLE (Nat.le_of_lt_succ i.property)).op) (A.map f x) =
       A.map (homOfLE (Nat.le_of_lt_succ
         (lt_of_lt_of_le i.property (Nat.add_le_add_right (leOfHom f.unop) 1)))).op x
-    rw [← ConcreteCategory.comp_apply, ← A.map_comp]
-    rfl
+    exact (ConcreteCategory.congr_hom (A.map_comp f (homOfLE _).op) x).symm
 
-lemma toPrefixProductTower_app_apply (A : Rlim.InvSystemAb.{u}) (n : ℕᵒᵖ)
-    (x : A.obj n) (i : {i : ℕ // i < n.unop + 1}) :
+/-- The components of `toPrefixProductTower A` are the transition maps. -/
+lemma toPrefixProductTower_app_apply (A : InvSystemAb.{u}) (n : ℕᵒᵖ) (x : A.obj n)
+    (i : {i : ℕ // i < n.unop + 1}) :
     (toPrefixProductTower A).app n x i =
       A.map (homOfLE (Nat.le_of_lt_succ i.property)).op x := rfl
 
-/-- The last coordinate of the diagonal embedding is the original element. -/
-lemma toPrefixProductTower_app_last (A : Rlim.InvSystemAb.{u}) (n : ℕᵒᵖ)
-    (x : A.obj n) :
+/-- The last component of `toPrefixProductTower A` is the identity. -/
+lemma toPrefixProductTower_app_last (A : InvSystemAb.{u}) (n : ℕᵒᵖ) (x : A.obj n) :
     (toPrefixProductTower A).app n x ⟨n.unop, Nat.lt_succ_self _⟩ = x := by
   rw [toPrefixProductTower_app_apply]
   have h : (homOfLE (Nat.le_of_lt_succ (Nat.lt_succ_self n.unop))).op = 𝟙 n :=
     Subsingleton.elim _ _
-  rw [h, A.map_id]
-  rfl
+  exact (congrArg (fun g ↦ A.map g x) h).trans (ConcreteCategory.congr_hom (A.map_id n) x)
 
-/-- The diagonal embedding is injective at each stage. -/
-private theorem toPrefixProductTower_app_mono (A : Rlim.InvSystemAb.{u}) (n : ℕᵒᵖ) :
+/-- The morphism `toPrefixProductTower A` is injective in each degree. -/
+private theorem toPrefixProductTower_app_mono (A : InvSystemAb.{u}) (n : ℕᵒᵖ) :
     Mono ((toPrefixProductTower A).app n) := by
   apply (AddCommGrpCat.mono_iff_injective _).mpr
   intro x y h
   have hlast := congrFun h ⟨n.unop, Nat.lt_succ_self _⟩
   simpa only [toPrefixProductTower_app_last] using hlast
 
-/-- The source construction gives a monomorphism into a Mittag--Leffler tower. -/
-theorem exists_mono_mittagLeffler (A : Rlim.InvSystemAb.{u}) :
-    ∃ (B : Rlim.InvSystemAb.{u}) (i : A ⟶ B) (_ : Mono i),
+/-- An inverse system of abelian groups is contained in one which satisfies the Mittag-Leffler
+condition. -/
+theorem exists_mono_mittagLeffler (A : InvSystemAb.{u}) :
+    ∃ (B : InvSystemAb.{u}) (i : A ⟶ B) (_ : Mono i),
       (B ⋙ forget Ab.{u}).IsMittagLeffler := by
-  refine ⟨prefixProductTower (fun n => A.obj (op n)) 1, toPrefixProductTower A, ?_,
+  refine ⟨prefixProductTower (fun n ↦ A.obj (op n)) 1, toPrefixProductTower A, ?_,
     prefixProductTower_isMittagLeffler _ _⟩
   have := toPrefixProductTower_app_mono A
   exact NatTrans.mono_of_mono_app _
 
-/-- The finite difference map in the two-step Mittag--Leffler resolution. -/
-private def prefixDifference (A : Rlim.InvSystemAb.{u}) :
-    prefixProductTower (fun n => A.obj (op n)) 1 ⟶
-      prefixProductTower (fun n => A.obj (op n)) 0 where
+/-- The morphism `(x_i) ↦ (x_i - f_i(x_{i+1}))` from the products over `i < n + 1` to those over `i
+< n`. -/
+private def prefixDifference (A : InvSystemAb.{u}) :
+    prefixProductTower (fun n ↦ A.obj (op n)) 1 ⟶
+      prefixProductTower (fun n ↦ A.obj (op n)) 0 where
   app n := AddCommGrpCat.ofHom (AddMonoidHom.pi
-    fun i : {i : ℕ // i < n.unop + 0} =>
-      Pi.evalAddMonoidHom (fun j : {j : ℕ // j < n.unop + 1} => A.obj (op j.val))
-          ⟨i.val, by omega⟩ -
+    fun i : {i : ℕ // i < n.unop + 0} ↦
+      Pi.evalAddMonoidHom (fun j : {j : ℕ // j < n.unop + 1} ↦ A.obj (op j.val))
+          ⟨i.val, by lia⟩ -
         (A.map (homOfLE (Nat.le_succ i.val)).op).hom.comp
-          (Pi.evalAddMonoidHom (fun j : {j : ℕ // j < n.unop + 1} => A.obj (op j.val))
-            ⟨i.val + 1, by omega⟩))
+          (Pi.evalAddMonoidHom (fun j : {j : ℕ // j < n.unop + 1} ↦ A.obj (op j.val))
+            ⟨i.val + 1, by lia⟩))
   naturality {m n} f := by
     apply AddCommGrpCat.hom_ext
     apply AddMonoidHom.ext
     intro x
     rfl
 
-private lemma prefixDifference_app_apply (A : Rlim.InvSystemAb.{u}) (n : ℕᵒᵖ)
-    (x : (prefixProductTower (fun n => A.obj (op n)) 1).obj n)
-    (i : {i : ℕ // i < n.unop + 0}) :
-    (prefixDifference A).app n x i = x ⟨i.val, by omega⟩ -
-      A.map (homOfLE (Nat.le_succ i.val)).op (x ⟨i.val + 1, by omega⟩) := rfl
+/-- The components of `prefixDifference A`. -/
+private theorem prefixDifference_app_apply (A : InvSystemAb.{u}) (n : ℕᵒᵖ)
+    (x : (prefixProductTower (fun n ↦ A.obj (op n)) 1).obj n) (i : {i : ℕ // i < n.unop + 0}) :
+    (prefixDifference A).app n x i = x ⟨i.val, by lia⟩ -
+      A.map (homOfLE (Nat.le_succ i.val)).op (x ⟨i.val + 1, by lia⟩) := rfl
 
-/-- The composite of the diagonal transition map and the finite difference map is zero. -/
-private theorem toPrefixProductTower_comp_prefixDifference (A : Rlim.InvSystemAb.{u}) :
+/-- The composite of `toPrefixProductTower A` and `prefixDifference A` is zero. -/
+private theorem toPrefixProductTower_comp_prefixDifference (A : InvSystemAb.{u}) :
     toPrefixProductTower A ≫ prefixDifference A = 0 := by
   apply NatTrans.ext
   funext n
@@ -688,24 +244,23 @@ private theorem toPrefixProductTower_comp_prefixDifference (A : Rlim.InvSystemAb
   change (prefixDifference A).app n ((toPrefixProductTower A).app n x) i = 0
   rw [prefixDifference_app_apply, toPrefixProductTower_app_apply,
     toPrefixProductTower_app_apply, sub_eq_zero]
-  rw [← ConcreteCategory.comp_apply, ← A.map_comp]
-  rfl
+  exact ConcreteCategory.congr_hom (A.map_comp (homOfLE _).op (homOfLE _).op) x
 
-/-- Finite backward recursion solves the difference equations with final value zero. -/
-private theorem prefixDifference_app_surjective (A : Rlim.InvSystemAb.{u}) (n : ℕᵒᵖ) :
+/-- The morphism `prefixDifference A` is surjective in each degree. -/
+private theorem prefixDifference_app_surjective (A : InvSystemAb.{u}) (n : ℕᵒᵖ) :
     Function.Surjective ((prefixDifference A).app n) := by
   intro y
   let x : ∀ i : Fin (n.unop + 1), A.obj (op i.val) :=
-    Fin.reverseInduction (motive := fun i : Fin (n.unop + 1) => A.obj (op i.val))
-      0 (fun i z => y ⟨i.val, i.isLt⟩ + A.map (homOfLE (Nat.le_succ i.val)).op z)
-  refine ⟨fun i => x ⟨i.val, i.property⟩, ?_⟩
+    Fin.reverseInduction (motive := fun i : Fin (n.unop + 1) ↦ A.obj (op i.val))
+      0 (fun i z ↦ y ⟨i.val, i.isLt⟩ + A.map (homOfLE (Nat.le_succ i.val)).op z)
+  refine ⟨fun i ↦ x ⟨i.val, i.property⟩, ?_⟩
   funext i
-  rw [prefixDifference_app_apply, sub_eq_iff_eq_add]
-  exact Fin.reverseInduction_castSucc ⟨i.val, by simpa using i.property⟩
+  exact (prefixDifference_app_apply A n _ i).trans (sub_eq_iff_eq_add.2
+    (Fin.reverseInduction_castSucc ⟨i.val, by simpa using i.property⟩))
 
-/-- A tuple in the kernel is determined by its final coordinate. -/
-private theorem prefixDifference_kernel_lifts (A : Rlim.InvSystemAb.{u}) (n : ℕᵒᵖ)
-    (x : (prefixProductTower (fun n => A.obj (op n)) 1).obj n)
+/-- An element of the kernel of `prefixDifference A` is the image of its last component. -/
+private theorem prefixDifference_kernel_lifts (A : InvSystemAb.{u}) (n : ℕᵒᵖ)
+    (x : (prefixProductTower (fun n ↦ A.obj (op n)) 1).obj n)
     (hx : (prefixDifference A).app n x = 0) :
     ∃ a : A.obj n, (toPrefixProductTower A).app n a = x := by
   let a : A.obj n := x ⟨n.unop, Nat.lt_succ_self _⟩
@@ -715,8 +270,7 @@ private theorem prefixDifference_kernel_lifts (A : Rlim.InvSystemAb.{u}) (n : �
     refine Fin.reverseInduction ?_ ?_ j
     · have h : (homOfLE (Nat.le_of_lt_succ (Fin.last n.unop).isLt)).op = 𝟙 n :=
         Subsingleton.elim _ _
-      rw [h, A.map_id]
-      rfl
+      exact (congrArg (fun g ↦ A.map g a) h).trans (ConcreteCategory.congr_hom (A.map_id n) a)
     · intro i ih
       have hc := congrFun hx ⟨i.val, i.isLt⟩
       change x ⟨i.val, _⟩ -
@@ -731,11 +285,10 @@ private theorem prefixDifference_kernel_lifts (A : Rlim.InvSystemAb.{u}) (n : �
   rw [toPrefixProductTower_app_apply]
   exact hall ⟨i.val, i.property⟩
 
-/-- Exactness in a functor category is detected by evaluations. -/
-private theorem shortComplex_exact_of_evaluation
-    {J C : Type*} [Category* J] [Category* C] [Abelian C]
-    (S : ShortComplex (J ⥤ C))
-    (h : ∀ j : J, (S.map ((evaluation J C).obj j)).Exact) : S.Exact := by
+/-- A short complex of functors is exact if its values are. -/
+private theorem shortComplex_exact_of_evaluation {J C : Type*} [Category* J] [Category* C]
+    [Abelian C] (S : ShortComplex (J ⥤ C)) (h : ∀ j : J, (S.map ((evaluation J C).obj j)).Exact) :
+    S.Exact := by
   apply S.exact_iff_isZero_homology.mpr
   apply (IsZero.iff_id_eq_zero _).mpr
   apply NatTrans.ext
@@ -745,8 +298,8 @@ private theorem shortComplex_exact_of_evaluation
       (S.mapHomologyIso ((evaluation J C).obj j)).symm
   exact hz.eq_of_src _ _
 
-/-- The finite-product construction is a short exact resolution by Mittag--Leffler towers. -/
-private theorem prefixProductTower_shortExact (A : Rlim.InvSystemAb.{u}) :
+/-- The sequence `0 → A → prefixProductTower A 1 → prefixProductTower A 0 → 0` is exact. -/
+private theorem prefixProductTower_shortExact (A : InvSystemAb.{u}) :
     (ShortComplex.mk (toPrefixProductTower A) (prefixDifference A)
       (toPrefixProductTower_comp_prefixDifference A)).ShortExact := by
   let S := ShortComplex.mk (toPrefixProductTower A) (prefixDifference A)
@@ -762,19 +315,18 @@ private theorem prefixProductTower_shortExact (A : Rlim.InvSystemAb.{u}) :
   apply (S.map ((evaluation ℕᵒᵖ Ab.{u}).obj n)).ab_exact_iff.mpr
   exact prefixDifference_kernel_lifts A n
 
-/-- Evaluation at a coordinate of an initial product. -/
-private def prefixEvaluation (G : ℕ → Ab.{u}) (k : ℕ) (n : ℕᵒᵖ)
-    (i : {i : ℕ // i < n.unop + k}) :
+/-- The projection from `prefixProductTower G k` to `G i`. -/
+private def prefixEvaluation (G : ℕ → Ab.{u}) (k : ℕ) (n : ℕᵒᵖ) (i : {i : ℕ // i < n.unop + k}) :
     (prefixProductTower G k).obj n ⟶ G i.val :=
-  AddCommGrpCat.ofHom (Pi.evalAddMonoidHom (fun j : {j : ℕ // j < n.unop + k} => G j.val) i)
+  AddCommGrpCat.ofHom (Pi.evalAddMonoidHom (fun j : {j : ℕ // j < n.unop + k} ↦ G j.val) i)
 
-/-- Restriction of the full product to the initial products. -/
-private noncomputable def prefixProductCone (G : ℕ → Ab.{u}) (k : ℕ) :
+/-- The projections from the product of `G` to the products of its first terms. -/
+private def prefixProductCone (G : ℕ → Ab.{u}) (k : ℕ) :
     Cone (prefixProductTower G k) where
   pt := ∏ᶜ G
   π :=
-    { app := fun n => AddCommGrpCat.ofHom
-        (AddMonoidHom.pi fun i : {i : ℕ // i < n.unop + k} => (Pi.π G i.val).hom)
+    { app := fun n ↦ AddCommGrpCat.ofHom
+        (AddMonoidHom.pi fun i : {i : ℕ // i < n.unop + k} ↦ (Pi.π G i.val).hom)
       naturality := by
         intro m n f
         apply AddCommGrpCat.hom_ext
@@ -782,33 +334,34 @@ private noncomputable def prefixProductCone (G : ℕ → Ab.{u}) (k : ℕ) :
         intro x
         rfl }
 
-private lemma prefixProductCone_π_eval (G : ℕ → Ab.{u}) (k : ℕ) (n : ℕᵒᵖ)
+/-- The composite of the projections to the first terms and to `G i` is the projection to `G i`. -/
+private theorem prefixProductCone_π_eval (G : ℕ → Ab.{u}) (k : ℕ) (n : ℕᵒᵖ)
     (i : {i : ℕ // i < n.unop + k}) :
     (prefixProductCone G k).π.app n ≫ prefixEvaluation G k n i = Pi.π G i.val := by
   apply AddCommGrpCat.hom_ext
   rfl
 
-/-- A coordinate of a cone is unchanged by passing to a later stage. -/
-private lemma prefixProductCone_coordinate (G : ℕ → Ab.{u}) (k : ℕ)
-    (s : Cone (prefixProductTower G k)) {m n : ℕᵒᵖ} (f : m ⟶ n)
-    (x : s.pt) (i : {i : ℕ // i < n.unop + k}) :
+/-- The components of a cone over `prefixProductTower G k` are compatible. -/
+private theorem prefixProductCone_coordinate (G : ℕ → Ab.{u}) (k : ℕ)
+    (s : Cone (prefixProductTower G k)) {m n : ℕᵒᵖ} (f : m ⟶ n) (x : s.pt)
+    (i : {i : ℕ // i < n.unop + k}) :
     s.π.app n x i = s.π.app m x
       ⟨i.val, lt_of_lt_of_le i.property (Nat.add_le_add_right (leOfHom f.unop) k)⟩ := by
   have h := ConcreteCategory.congr_hom (s.w f) x
   exact (congrFun h i).symm
 
-/-- The limit of the tower of initial products is the full product. -/
-private noncomputable def prefixProductConeIsLimit (G : ℕ → Ab.{u}) (k : ℕ) :
+/-- The product of `G` is the limit of the products of its first terms. -/
+private def prefixProductConeIsLimit (G : ℕ → Ab.{u}) (k : ℕ) :
     IsLimit (prefixProductCone G k) where
-  lift s := Pi.lift (fun i => s.π.app (op (i + 1)) ≫
-    prefixEvaluation G k (op (i + 1)) ⟨i, by dsimp; omega⟩)
+  lift s := Pi.lift (fun i ↦ s.π.app (op (i + 1)) ≫
+    prefixEvaluation G k (op (i + 1)) ⟨i, by dsimp; lia⟩)
   fac s n := by
     apply AddCommGrpCat.hom_ext
     apply AddMonoidHom.ext
     intro x
     funext i
-    change Pi.π G i.val ((Pi.lift (fun j => s.π.app (op (j + 1)) ≫
-      prefixEvaluation G k (op (j + 1)) ⟨j, by dsimp; omega⟩)) x) = s.π.app n x i
+    change Pi.π G i.val ((Pi.lift (fun j ↦ s.π.app (op (j + 1)) ≫
+      prefixEvaluation G k (op (j + 1)) ⟨j, by dsimp; lia⟩)) x) = s.π.app n x i
     rw [← ConcreteCategory.comp_apply, Pi.lift_comp_π]
     change s.π.app (op (i.val + 1)) x ⟨i.val, _⟩ = s.π.app n x i
     let m := max (i.val + 1) n.unop
@@ -819,80 +372,166 @@ private noncomputable def prefixProductConeIsLimit (G : ℕ → Ab.{u}) (k : ℕ
   uniq s f hf := by
     apply Pi.hom_ext
     intro i
-    have h := congrArg (fun t => t ≫
-      prefixEvaluation G k (op (i + 1)) ⟨i, by dsimp; omega⟩) (hf (op (i + 1)))
+    have h := congrArg (fun t ↦ t ≫
+      prefixEvaluation G k (op (i + 1)) ⟨i, by dsimp; lia⟩) (hf (op (i + 1)))
     rw [Pi.lift_comp_π]
     rw [Category.assoc, prefixProductCone_π_eval] at h
     exact h
 
-/-- Canonical identification of the limit of initial products with the full product. -/
-private noncomputable def prefixProductLimitIso (G : ℕ → Ab.{u}) (k : ℕ) :
+/-- The limit of `prefixProductTower G k` is the product of `G`. -/
+private def prefixProductLimitIso (G : ℕ → Ab.{u}) (k : ℕ) :
     limit (prefixProductTower G k) ≅ ∏ᶜ G :=
   limit.isoLimitCone ⟨prefixProductCone G k, prefixProductConeIsLimit G k⟩
 
-private lemma prefixProductLimitIso_inv_π (G : ℕ → Ab.{u}) (k : ℕ) (n : ℕᵒᵖ) :
+/-- The inverse of `prefixProductLimitIso G k`, composed with the projections of the limit. -/
+private theorem prefixProductLimitIso_inv_π (G : ℕ → Ab.{u}) (k : ℕ) (n : ℕᵒᵖ) :
     (prefixProductLimitIso G k).inv ≫ limit.π (prefixProductTower G k) n =
       (prefixProductCone G k).π.app n :=
   limit.isoLimitCone_inv_π _ _
 
-private lemma prefixProductLimitIso_hom_π (G : ℕ → Ab.{u}) (k : ℕ) (i : ℕ) :
+/-- The morphism `prefixProductLimitIso G k`, composed with the projections of the product. -/
+private theorem prefixProductLimitIso_hom_π (G : ℕ → Ab.{u}) (k : ℕ) (i : ℕ) :
     (prefixProductLimitIso G k).hom ≫ Pi.π G i =
       limit.π (prefixProductTower G k) (op (i + 1)) ≫
-        prefixEvaluation G k (op (i + 1)) ⟨i, by dsimp; omega⟩ := by
+        prefixEvaluation G k (op (i + 1)) ⟨i, by dsimp; lia⟩ := by
   rw [← cancel_epi (prefixProductLimitIso G k).inv]
-  rw [Iso.inv_hom_id_assoc, ← Category.assoc, prefixProductLimitIso_inv_π,
-    prefixProductCone_π_eval]
+  rw [Iso.inv_hom_id_assoc, ← Category.assoc, prefixProductLimitIso_inv_π]
+  exact (prefixProductCone_π_eval G k (op (i + 1)) ⟨i, by dsimp; lia⟩).symm
 
-/-- Taking inverse limits of the finite difference resolution gives `1 - Rlim.shift`. -/
-private theorem prefixDifference_limit_eq_delta (A : Rlim.InvSystemAb.{u}) :
-    (prefixProductLimitIso (fun n => A.obj (op n)) 1).inv ≫
+/-- The limit of `prefixDifference A` is `1 - shift`. -/
+private theorem prefixDifference_limit_eq_delta (A : InvSystemAb.{u}) :
+    (prefixProductLimitIso (fun n ↦ A.obj (op n)) 1).inv ≫
       lim.map (prefixDifference A) ≫
-        (prefixProductLimitIso (fun n => A.obj (op n)) 0).hom = Rlim.delta A := by
+        (prefixProductLimitIso (fun n ↦ A.obj (op n)) 0).hom = delta A := by
   apply Pi.hom_ext
   intro i
   have hL : lim.map (prefixDifference A) ≫
-        limit.π (prefixProductTower (fun n => A.obj (op n)) 0) (op (i + 1)) =
-      limit.π (prefixProductTower (fun n => A.obj (op n)) 1) (op (i + 1)) ≫
+        limit.π (prefixProductTower (fun n ↦ A.obj (op n)) 0) (op (i + 1)) =
+      limit.π (prefixProductTower (fun n ↦ A.obj (op n)) 1) (op (i + 1)) ≫
         (prefixDifference A).app (op (i + 1)) := by
     rw [← limMap_eq, limMap_π]
   simp only [Category.assoc, prefixProductLimitIso_hom_π, reassoc_of% hL,
-    reassoc_of% (prefixProductLimitIso_inv_π (fun n => A.obj (op n)) 1 (op (i + 1)))]
-  apply AddCommGrpCat.hom_ext
-  apply AddMonoidHom.ext
-  intro x
-  change prodCoord A x i -
-      A.map (homOfLE (Nat.le_succ i)).op (prodCoord A x (i + 1)) =
-    prodCoord A (Rlim.delta A x) i
-  exact (prodCoord_delta A x i).symm
+    reassoc_of% (prefixProductLimitIso_inv_π (fun n ↦ A.obj (op n)) 1 (op (i + 1)))]
+  exact (delta_comp_π A i).symm
 
-/-- Mittag--Leffler towers satisfy the exactness hypothesis for an adapted class. -/
-theorem mittagLeffler_shortExact_map_lim
-    (S : ShortComplex Rlim.InvSystemAb.{u}) (hS : S.ShortExact)
-    (h₁ : (S.X₁ ⋙ forget Ab).IsMittagLeffler)
-    (h₂ : (S.X₂ ⋙ forget Ab).IsMittagLeffler) :
+/-- If `A` satisfies the Mittag-Leffler condition, then `1 - shift` is surjective. -/
+private theorem surjective_delta_of_isMittagLeffler (A : InvSystemAb.{u})
+    (hA : (A ⋙ forget Ab.{u}).IsMittagLeffler) : Function.Surjective (delta A) := by
+  have : Epi (lim.map (prefixDifference A)) :=
+    (Ab.shortExact_lim_of_isMittagLeffler _ (prefixProductTower_shortExact A) hA).epi_g
+  rw [← AddCommGrpCat.epi_iff_surjective, ← prefixDifference_limit_eq_delta]
+  infer_instance
+
+/-- If `1 - shift` is surjective, then the limit of the exact sequence
+`0 → A → prefixProductTower A 1 → prefixProductTower A 0 → 0` is exact. -/
+private theorem prefixProductTower_map_lim_shortExact (A : InvSystemAb.{u})
+    (hδ : Function.Surjective (delta A)) :
+    ((ShortComplex.mk (toPrefixProductTower A) (prefixDifference A)
+      (toPrefixProductTower_comp_prefixDifference A)).map
+        (lim : InvSystemAb.{u} ⥤ Ab.{u})).ShortExact := by
+  let S := ShortComplex.mk (toPrefixProductTower A) (prefixDifference A)
+    (toPrefixProductTower_comp_prefixDifference A)
+  have hS := prefixProductTower_shortExact A
+  have : Mono S.f := hS.mono_f
+  have hδ' : Epi (delta A) := (AddCommGrpCat.epi_iff_surjective _).2 hδ
+  have hcomp : Epi ((prefixProductLimitIso (fun n ↦ A.obj (op n)) 1).inv ≫
+      lim.map (prefixDifference A) ≫ (prefixProductLimitIso (fun n ↦ A.obj (op n)) 0).hom) := by
+    rw [prefixDifference_limit_eq_delta]
+    exact hδ'
+  have : Epi (lim.map S.g) := by
+    exact (epi_comp_iff_of_isIso _
+      (prefixProductLimitIso (fun n ↦ A.obj (op n)) 0).hom).1
+        (epi_of_epi (prefixProductLimitIso (fun n ↦ A.obj (op n)) 1).inv _)
+  exact {
+    exact := hS.exact.map_of_mono_of_preservesKernel _ inferInstance inferInstance
+    mono_f := by change Mono (lim.map S.f); infer_instance
+    epi_g := by change Epi (lim.map S.g); infer_instance }
+
+/-- The complex `prefixProductTower A 1 → prefixProductTower A 0` in degrees `0` and `1`.  It
+reduces to a two-term complex of Mathlib. -/
+private abbrev prefixResolution (A : InvSystemAb.{u}) :
+    CochainComplex InvSystemAb.{u} ℤ :=
+  HomologicalComplex.double (prefixDifference A)
+    (show (ComplexShape.up ℤ).Rel 0 1 by rfl)
+
+/-- The morphism from `A` to `prefixResolution A`.  It reduces to that of a short exact sequence. -/
+private abbrev prefixResolutionUnit (A : InvSystemAb.{u}) :
+    (CochainComplex.singleFunctor InvSystemAb.{u} 0).obj A ⟶ prefixResolution A :=
+  DCAG.DoubleResolution.shortExactResolutionUnit
+    (ShortComplex.mk (toPrefixProductTower A) (prefixDifference A)
+      (toPrefixProductTower_comp_prefixDifference A))
+
+/-- The morphism from `A` to `prefixResolution A` is a quasi-isomorphism. -/
+private theorem prefixResolutionUnit_quasiIso (A : InvSystemAb.{u}) :
+    QuasiIso (prefixResolutionUnit A) :=
+  DCAG.DoubleResolution.shortExactResolutionUnit_quasiIso _ (prefixProductTower_shortExact A)
+
+/-- The limit of `prefixResolution A` is `deltaComplex A`. -/
+private def prefixResolutionLimitIso (A : InvSystemAb.{u}) :
+    (((lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj (prefixResolution A)) ≅ deltaComplex A := by
+  let F : InvSystemAb.{u} ⥤ Ab.{u} := lim
+  refine DCAG.DoubleResolution.isoDoubleOfSupport _ (delta A)
+    (F.mapIso (HomologicalComplex.doubleXIso₀ (prefixDifference A) (by rfl)) ≪≫
+      prefixProductLimitIso (fun n ↦ A.obj (op n)) 1)
+    (F.mapIso (HomologicalComplex.doubleXIso₁ (prefixDifference A) (by rfl) (by norm_num)) ≪≫
+      prefixProductLimitIso (fun n ↦ A.obj (op n)) 0) ?_ ?_
+  · intro i h₀ h₁
+    exact F.map_isZero (HomologicalComplex.isZero_double_X _ _ i h₀ h₁)
+  · change (prefixProductLimitIso _ 1).inv ≫ F.map _ ≫ F.map _ ≫
+        (F.map _ ≫ (prefixProductLimitIso _ 0).hom) = _
+    simp only [← Functor.map_comp_assoc]
+    rw [HomologicalComplex.double_d _ _ (by norm_num)]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+    exact prefixDifference_limit_eq_delta A
+
+/-- A zero inverse system satisfies the Mittag-Leffler condition. -/
+private theorem isMittagLeffler_of_isZero (A : InvSystemAb.{u}) (hA : IsZero A) :
+    (A ⋙ forget Ab).IsMittagLeffler := by
+  apply Functor.isMittagLeffler_of_surjective
+  intro i j f
+  have hsub : Subsingleton (A.obj j) := AddCommGrpCat.subsingleton_of_isZero
+    (((evaluation ℕᵒᵖ Ab.{u}).obj j).map_isZero hA)
+  change Function.Surjective (A.map f)
+  exact fun y ↦ ⟨0, hsub.elim _ _⟩
+
+/-- The terms of `prefixResolution A` satisfy the Mittag-Leffler condition. -/
+private theorem prefixResolution_terms_mittagLeffler (A : InvSystemAb.{u}) (i : ℤ) :
+    ((prefixResolution A).X i ⋙ forget Ab).IsMittagLeffler := by
+  classical
+  by_cases h₀ : i = 0
+  · subst i
+    simpa [prefixResolution, HomologicalComplex.double] using
+      prefixProductTower_isMittagLeffler (fun n ↦ A.obj (op n)) 1
+  · by_cases h₁ : i = 1
+    · subst i
+      simpa [prefixResolution, HomologicalComplex.double] using
+        prefixProductTower_isMittagLeffler (fun n ↦ A.obj (op n)) 0
+    · exact isMittagLeffler_of_isZero _
+        (HomologicalComplex.isZero_double_X (prefixDifference A)
+          (show (ComplexShape.up ℤ).Rel 0 1 by rfl) i h₀ h₁)
+
+/-- The complex `prefixResolution A` is zero in negative degrees. -/
+private theorem prefixResolution_isStrictlyGE (A : InvSystemAb.{u}) :
+    (prefixResolution A).IsStrictlyGE 0 := by
+  rw [CochainComplex.isStrictlyGE_iff]
+  intro i hi
+  exact HomologicalComplex.isZero_double_X _ _ i (by lia) (by lia)
+
+/-! ### The bounded below derived limit -/
+
+/-- Let the first two terms of a short exact sequence of inverse systems satisfy the Mittag-Leffler
+condition.  Then so does the third, and the sequence of the limits is exact. -/
+theorem mittagLeffler_shortExact_map_lim (S : ShortComplex InvSystemAb.{u}) (hS : S.ShortExact)
+    (h₁ : (S.X₁ ⋙ forget Ab).IsMittagLeffler) (h₂ : (S.X₂ ⋙ forget Ab).IsMittagLeffler) :
     (S.X₃ ⋙ forget Ab).IsMittagLeffler ∧
-      (S.map (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u})).ShortExact := by
-  exact ⟨Ab.isMittagLeffler_X₃_of_shortExact S hS h₂,
+      (S.map (lim : InvSystemAb.{u} ⥤ Ab.{u})).ShortExact :=
+  ⟨Ab.isMittagLeffler_X₃_of_shortExact S hS h₂,
     Ab.shortExact_lim_of_isMittagLeffler S hS h₁⟩
 
-/-- The adapted class of Mittag--Leffler towers gives pointwise derived limits on the
-bounded below category, with invertible comparison on that class. -/
-private theorem lim_hasPointwiseRightDerivedFunctor_and_mittagLeffler_acyclic :
-    let F : Rlim.InvSystemAb.{u} ⥤ Ab.{u} := lim
-    ∃ h : (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).HasPointwiseRightDerivedFunctor
-        (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u}),
-      letI := h
-      ∀ A : Rlim.InvSystemAb.{u}, (A ⋙ forget Ab).IsMittagLeffler → F.rightAcyclic A := by
-  let F : Rlim.InvSystemAb.{u} ⥤ Ab.{u} := lim
-  let I : ObjectProperty Rlim.InvSystemAb.{u} := fun A => (A ⋙ forget Ab).IsMittagLeffler
-  exact F.hasPointwiseRightDerivedFunctor_and_le_rightAcyclic I
-    (fun A => by
-      obtain ⟨B, i, hi, hB⟩ := exists_mono_mittagLeffler A
-      exact ⟨B, hB, i, hi⟩)
-    mittagLeffler_shortExact_map_lim
-
-private theorem plus_quasiIso_isSaturatedMultiplicative
-    (C : Type*) [Category* C] [Abelian C] :
+/-- The quasi-isomorphisms of the bounded below homotopy category satisfy the two-out-of-six
+property. -/
+private theorem plus_quasiIso_isSaturatedMultiplicative (C : Type*) [Category* C] [Abelian C] :
     (HomotopyCategory.Plus.quasiIso C).IsSaturatedMultiplicative := by
   refine { toIsMultiplicative := inferInstance, mem_of_comp_mem_comp := ?_ }
   intro X Y Z T f g h hfg hgh n
@@ -907,7 +546,8 @@ private theorem plus_quasiIso_isSaturatedMultiplicative
   have : Epi (H.map g) := epi_of_epi (H.map f) _
   exact isIso_of_mono_of_epi (H.map g)
 
-/-- A genuine resolving subcategory supplies essential constancy, not just a Kan colimit. -/
+/-- An object of a subcategory `P` which gives a right derivability structure that derives `G`
+computes the right derived functor of `G`. -/
 private theorem computesRightDerived_of_derivability
     {C : Type*} {H : Type*} [Category* C] [Category* H]
     (G : C ⥤ H) (W : MorphismProperty C) [W.HasLeftCalculusOfFractions]
@@ -919,8 +559,6 @@ private theorem computesRightDerived_of_derivability
     (X : C) (hX : P X) : Functor.ComputesRightDerived G W X := by
   let Φ := LocalizerMorphism.ofEq (F := P.ι) (W₁ := W.inverseImage P.ι) rfl
   let : Φ.IsRightDerivabilityStructure := hΦ
-  let (Y : C) : IsFiltered (DCAG.DerivedShift.RightFractionCat W Y) :=
-    DCAG.DerivedFunctor.Computing.isFiltered_rightCat W Y
   apply (DCAG.DerivedFunctor.Computing.rightDerived_everywhereDefined_and_computes G W hW
     {Y | P Y} ?_ ?_).2 X hX
   · intro Y
@@ -929,417 +567,239 @@ private theorem computesRightDerived_of_derivability
   · intro Y Z f hf hY hZ
     exact hG (ObjectProperty.homMk f : (⟨Y, hY⟩ : P.FullSubcategory) ⟶ ⟨Z, hZ⟩) hf
 
-private theorem isMittagLeffler_of_isZero (A : Rlim.InvSystemAb.{u}) (hA : IsZero A) :
-    (A ⋙ forget Ab).IsMittagLeffler := by
-  apply Functor.isMittagLeffler_of_surjective
-  intro i j f
-  have hsub : Subsingleton (A.obj j) := AddCommGrpCat.subsingleton_of_isZero
-    (((evaluation ℕᵒᵖ Ab.{u}).obj j).map_isZero hA)
-  change Function.Surjective (A.map f)
-  exact fun y => ⟨0, hsub.elim _ _⟩
-
-/-- Mittag--Leffler towers compute the source derived limit: the resolving subcategory
-makes the resolution ind-object essentially constant, including all covariant Hom tests. -/
-private theorem lim_computesRightDerived_of_mittagLeffler
-    (A : Rlim.InvSystemAb.{u}) (hA : (A ⋙ forget Ab).IsMittagLeffler) :
+/-- An inverse system which satisfies the Mittag-Leffler condition computes the derived limit. -/
+private theorem lim_computesRightDerived_of_mittagLeffler (A : InvSystemAb.{u})
+    (hA : (A ⋙ forget Ab).IsMittagLeffler) :
     Functor.ComputesRightDerived
-      ((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh)
-      (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u})
-      ((HomotopyCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0).obj A) := by
-  let F : Rlim.InvSystemAb.{u} ⥤ Ab.{u} := lim
-  let I : ObjectProperty Rlim.InvSystemAb.{u} := fun A => (A ⋙ forget Ab).IsMittagLeffler
-  let P : ObjectProperty (HomotopyCategory.Plus Rlim.InvSystemAb.{u}) :=
-    fun X => ∀ n, I (X.obj.as.X n)
-  let W := HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u}
+      ((lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh)
+      (HomotopyCategory.Plus.quasiIso InvSystemAb.{u})
+      ((HomotopyCategory.Plus.singleFunctor InvSystemAb.{u} 0).obj A) := by
+  let F : InvSystemAb.{u} ⥤ Ab.{u} := lim
+  let I : ObjectProperty InvSystemAb.{u} := fun A ↦ (A ⋙ forget Ab).IsMittagLeffler
+  let P : ObjectProperty (HomotopyCategory.Plus InvSystemAb.{u}) :=
+    fun X ↦ ∀ n, I (X.obj.as.X n)
+  let W := HomotopyCategory.Plus.quasiIso InvSystemAb.{u}
   have : W.HasLeftCalculusOfFractions := by
     dsimp [W]
     rw [HomotopyCategory.Plus.quasiIso_eq_subcategoryAcyclic_trW]
     infer_instance
   obtain ⟨hΦ, hderive⟩ := F.isRightDerivabilityStructure_and_derives_of_adapted I
-    (fun A => by
+    (fun A ↦ by
       obtain ⟨B, i, hi, hB⟩ := exists_mono_mittagLeffler A
       exact ⟨B, hB, i, hi⟩)
     mittagLeffler_shortExact_map_lim
   apply computesRightDerived_of_derivability _ W
-    (plus_quasiIso_isSaturatedMultiplicative Rlim.InvSystemAb.{u}) P hΦ hderive
+    (plus_quasiIso_isSaturatedMultiplicative InvSystemAb.{u}) P hΦ hderive
   intro n
-  change I (((HomologicalComplex.single Rlim.InvSystemAb.{u} (ComplexShape.up ℤ) 0).obj A).X n)
+  change I (((HomologicalComplex.single InvSystemAb.{u} (ComplexShape.up ℤ) 0).obj A).X n)
   by_cases hn : n = 0
   · subst n
     simpa only [HomologicalComplex.single_obj_X_self] using hA
   · exact isMittagLeffler_of_isZero _
       (HomologicalComplex.isZero_single_obj_X _ _ _ _ hn)
 
-/-- Bounded below derived limits are exact and computed on complexes of right acyclic
-towers; Mittag--Leffler towers belong to this class. -/
+/-- The limit on the bounded below homotopy category, with values in the derived category.  It
+reduces to a composite. -/
+private abbrev limPlus : HomotopyCategory.Plus InvSystemAb.{u} ⥤ DerivedCategory.Plus Ab.{u} :=
+  (lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh
+
+/-- The right derived functor of `limPlus`.  It reduces to Mathlib's total right derived functor. -/
+private abbrev rlimPlus
+    [limPlus.{u}.HasPointwiseRightDerivedFunctor (HomotopyCategory.Plus.quasiIso InvSystemAb.{u})] :
+    DerivedCategory.Plus InvSystemAb.{u} ⥤ DerivedCategory.Plus Ab.{u} :=
+  limPlus.totalRightDerived DerivedCategory.Plus.Qh
+    (HomotopyCategory.Plus.quasiIso InvSystemAb.{u})
+
+/-- The natural transformation from `limPlus` to its derived functor.  It reduces to that of
+Mathlib. -/
+private abbrev rlimPlusUnit
+    [limPlus.{u}.HasPointwiseRightDerivedFunctor (HomotopyCategory.Plus.quasiIso InvSystemAb.{u})] :
+    limPlus.{u} ⟶ DerivedCategory.Plus.Qh ⋙ rlimPlus :=
+  limPlus.totalRightDerivedUnit DerivedCategory.Plus.Qh
+    (HomotopyCategory.Plus.quasiIso InvSystemAb.{u})
+
+/-- The bounded below derived limit exists and is exact.  It is computed by complexes with right
+acyclic terms, and the inverse systems which satisfy the Mittag-Leffler condition are right acyclic.
+-/
 private theorem lim_hasPointwiseRightDerivedFunctor_and_computations :
-    let F : Rlim.InvSystemAb.{u} ⥤ Ab.{u} := lim
-    ∃ h : (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).HasPointwiseRightDerivedFunctor
-        (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u}),
-      letI := h
-      (∀ A : Rlim.InvSystemAb.{u}, (A ⋙ forget Ab).IsMittagLeffler → F.rightAcyclic A) ∧
-      ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerived
-        DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso
-          Rlim.InvSystemAb.{u})).IsTriangulated ∧
-      ∀ X : HomotopyCategory.Plus Rlim.InvSystemAb.{u},
-        (∀ n : ℤ, F.rightAcyclic (X.obj.as.X n)) →
-        IsIso (((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-          DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u})).app X) :=
-            by
-  let F : Rlim.InvSystemAb.{u} ⥤ Ab.{u} := lim
-  obtain ⟨hRF, hML⟩ := lim_hasPointwiseRightDerivedFunctor_and_mittagLeffler_acyclic.{u}
-  let := hRF
-  let : HasDerivedCategory Ab.{u}ᵒᵖ := HasDerivedCategory.standard _
-  let : HasDerivedCategory Rlim.InvSystemAb.{u}ᵒᵖ := HasDerivedCategory.standard _
-  obtain ⟨h, htri, hcomp⟩ :=
-    (Functor.hasDerivedFunctors_of_enough_acyclic_objects F).1 (fun A => by
+    ∃ _ : limPlus.{u}.HasPointwiseRightDerivedFunctor
+        (HomotopyCategory.Plus.quasiIso InvSystemAb.{u}),
+      (∀ A : InvSystemAb.{u}, (A ⋙ forget Ab).IsMittagLeffler →
+        (lim : InvSystemAb.{u} ⥤ Ab.{u}).rightAcyclic A) ∧
+      rlimPlus.{u}.IsTriangulated ∧
+      ∀ X : HomotopyCategory.Plus InvSystemAb.{u},
+        (∀ n : ℤ, (lim : InvSystemAb.{u} ⥤ Ab.{u}).rightAcyclic (X.obj.as.X n)) →
+        IsIso (rlimPlusUnit.app X) := by
+  let F : InvSystemAb.{u} ⥤ Ab.{u} := lim
+  obtain ⟨_, hML⟩ := F.hasPointwiseRightDerivedFunctor_and_le_rightAcyclic
+    (fun A ↦ (A ⋙ forget Ab).IsMittagLeffler) (fun A ↦ by
       obtain ⟨B, i, hi, hB⟩ := exists_mono_mittagLeffler A
-      refine ⟨B, i, hi, ?_⟩
-      exact lim_computesRightDerived_of_mittagLeffler B hB)
+      exact ⟨B, hB, i, hi⟩) mittagLeffler_shortExact_map_lim
+  let : HasDerivedCategory Ab.{u}ᵒᵖ := HasDerivedCategory.standard _
+  let : HasDerivedCategory InvSystemAb.{u}ᵒᵖ := HasDerivedCategory.standard _
+  obtain ⟨h, htri, hcomp⟩ :=
+    (Functor.hasDerivedFunctors_of_enough_acyclic_objects F).1 fun A ↦ by
+      obtain ⟨B, i, hi, hB⟩ := exists_mono_mittagLeffler A
+      exact ⟨B, i, hi, lim_computesRightDerived_of_mittagLeffler B hB⟩
   exact ⟨h, hML, htri, hcomp⟩
 
-/-- The finite-product resolution of a tower. -/
-private noncomputable abbrev prefixResolution (A : Rlim.InvSystemAb.{u}) :
-    CochainComplex Rlim.InvSystemAb.{u} ℤ :=
-  HomologicalComplex.double (prefixDifference A)
-    (show (ComplexShape.up ℤ).Rel 0 1 by rfl)
+/-- For an additive functor `F` the functor on the homotopy category, with values in the derived
+category, is on complexes the termwise application of `F`. -/
+private def quotientCompMapHomotopyCategoryQhIso {C D : Type*} [Category* C] [Category* D]
+    [Abelian C] [Abelian D] [HasDerivedCategory D] (F : C ⥤ D) [F.Additive] :
+    HomotopyCategory.quotient C (ComplexShape.up ℤ) ⋙
+        F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ≅
+      F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=
+  Functor.isoWhiskerRight (Functor.mapHomotopyCategoryFactors F (ComplexShape.up ℤ))
+      DerivedCategory.Qh ≪≫
+    Functor.isoWhiskerLeft (F.mapHomologicalComplex (ComplexShape.up ℤ))
+      (DerivedCategory.quotientCompQhIso D)
 
-/-- The augmentation of the finite-product resolution. -/
-private noncomputable abbrev prefixResolutionUnit (A : Rlim.InvSystemAb.{u}) :
-    (CochainComplex.singleFunctor Rlim.InvSystemAb.{u} 0).obj A ⟶ prefixResolution A :=
-  DCAG.DoubleResolution.shortExactResolutionUnit
-    (ShortComplex.mk (toPrefixProductTower A) (prefixDifference A)
-      (toPrefixProductTower_comp_prefixDifference A))
-
-private theorem prefixResolutionUnit_quasiIso (A : Rlim.InvSystemAb.{u}) :
-    QuasiIso (prefixResolutionUnit A) :=
-  DCAG.DoubleResolution.shortExactResolutionUnit_quasiIso _ (prefixProductTower_shortExact A)
-
-/-- Taking limits of the finite-product resolution gives the product difference complex.
--/
-private noncomputable def prefixResolutionLimitIso (A : Rlim.InvSystemAb.{u}) :
-    (((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj (prefixResolution A)) ≅ deltaComplex A := by
-  let F : Rlim.InvSystemAb.{u} ⥤ Ab.{u} := lim
-  refine DCAG.DoubleResolution.isoDoubleOfSupport _ (Rlim.delta A)
-    (F.mapIso (HomologicalComplex.doubleXIso₀ (prefixDifference A) (by rfl)) ≪≫
-      prefixProductLimitIso (fun n => A.obj (op n)) 1)
-    (F.mapIso (HomologicalComplex.doubleXIso₁ (prefixDifference A) (by rfl) (by norm_num)) ≪≫
-      prefixProductLimitIso (fun n => A.obj (op n)) 0) ?_ ?_
-  · intro i h₀ h₁
-    exact F.map_isZero (HomologicalComplex.isZero_double_X _ _ i h₀ h₁)
-  · change (prefixProductLimitIso _ 1).inv ≫ F.map _ ≫ F.map _ ≫
-        (F.map _ ≫ (prefixProductLimitIso _ 0).hom) = _
-    simp only [← Functor.map_comp_assoc]
-    rw [HomologicalComplex.double_d _ _ (by norm_num)]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-    exact prefixDifference_limit_eq_delta A
-
-private theorem prefixResolution_terms_mittagLeffler (A : Rlim.InvSystemAb.{u}) (i : ℤ) :
-    ((prefixResolution A).X i ⋙ forget Ab).IsMittagLeffler := by
-  classical
-  by_cases h₀ : i = 0
-  · subst i
-    simpa [prefixResolution, HomologicalComplex.double] using
-      prefixProductTower_isMittagLeffler (fun n => A.obj (op n)) 1
-  · by_cases h₁ : i = 1
-    · subst i
-      simpa [prefixResolution, HomologicalComplex.double] using
-        prefixProductTower_isMittagLeffler (fun n => A.obj (op n)) 0
-    · exact isMittagLeffler_of_isZero _
-        (HomologicalComplex.isZero_double_X (prefixDifference A)
-          (show (ComplexShape.up ℤ).Rel 0 1 by rfl) i h₀ h₁)
-
-private theorem prefixResolution_isStrictlyGE (A : Rlim.InvSystemAb.{u}) :
-    (prefixResolution A).IsStrictlyGE 0 := by
-  rw [CochainComplex.isStrictlyGE_iff]
-  intro i hi
-  exact HomologicalComplex.isZero_double_X _ _ i (by omega) (by omega)
-
-/-- Bounded below derived limits have the two-term product model. -/
-private theorem derivedPlus_deltaComplex_model
-    (RF : DerivedCategory.Plus Rlim.InvSystemAb.{u} ⥤ DerivedCategory.Plus Ab.{u})
-    (α : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ⟶
-      DerivedCategory.Plus.Qh ⋙ RF)
-    (hcompute : ∀ X : HomotopyCategory.Plus Rlim.InvSystemAb.{u},
-      (∀ i : ℤ, (X.obj.as.X i ⋙ forget Ab).IsMittagLeffler) → IsIso (α.app X))
-    (A : Rlim.InvSystemAb.{u}) :
-    Nonempty (DerivedCategory.Plus.ι.obj
-        (RF.obj ((DerivedCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0).obj A)) ≅
-      DerivedCategory.Q.obj (deltaComplex A)) := by
-  let K : HomotopyCategory.Plus Rlim.InvSystemAb.{u} :=
-    ⟨(HomotopyCategory.quotient _ _).obj (prefixResolution A),
-      (HomotopyCategory.plus_quotient_obj_iff _).2 ⟨0, prefixResolution_isStrictlyGE A⟩⟩
-  let a : (HomotopyCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0).obj A ⟶ K :=
-    ObjectProperty.homMk ((HomotopyCategory.quotient _ _).map (prefixResolutionUnit A))
-  have : QuasiIso (prefixResolutionUnit A) := prefixResolutionUnit_quasiIso A
-  have ha : IsIso (DerivedCategory.Plus.Qh.map a) := by
-    suffices IsIso (DerivedCategory.Plus.ι.map (DerivedCategory.Plus.Qh.map a)) from
-      isIso_of_reflects_iso _ DerivedCategory.Plus.ι
-    change IsIso (DerivedCategory.Qh.map
-      ((HomotopyCategory.quotient _ _).map (prefixResolutionUnit A)))
-    exact (NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso Rlim.InvSystemAb.{u})
-      (prefixResolutionUnit A)).2 inferInstance
-  have : IsIso (α.app K) := hcompute K (prefixResolution_terms_mittagLeffler A)
-  let eIn : DerivedCategory.Plus.Qh.obj
-        ((HomotopyCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0).obj A) ≅
-      (DerivedCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0).obj A :=
-    DerivedCategory.Plus.ι.preimageIso
-      ((DerivedCategory.singleFunctorIsoCompQh Rlim.InvSystemAb.{u} 0).app A).symm
-  let eOut : DerivedCategory.Plus.ι.obj
-        (((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategoryPlus ⋙
-          DerivedCategory.Plus.Qh).obj K) ≅
-      DerivedCategory.Q.obj (((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj (prefixResolution A)) :=
-    DerivedCategory.Qh.mapIso
-      ((Functor.mapHomotopyCategoryFactors (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u})
-        (ComplexShape.up ℤ)).app (prefixResolution A)) ≪≫
-      (DerivedCategory.quotientCompQhIso Ab.{u}).app _
-  exact ⟨DerivedCategory.Plus.ι.mapIso
-      (RF.mapIso (eIn.symm ≪≫ asIso (DerivedCategory.Plus.Qh.map a))) ≪≫
-    (DerivedCategory.Plus.ι.mapIso (asIso (α.app K))).symm ≪≫ eOut ≪≫
-      DerivedCategory.Q.mapIso (prefixResolutionLimitIso A)⟩
-
-/-- The unbounded derived functor has the same two-term computation whenever its comparison
-is invertible on complexes of Mittag--Leffler towers. -/
-private theorem derived_deltaComplex_model
-    (RF : DerivedCategory Rlim.InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
-    (α : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
-    (hcompute : ∀ K : CochainComplex Rlim.InvSystemAb.{u} ℤ,
-      (∀ i : ℤ, (K.X i ⋙ forget Ab).IsMittagLeffler) →
-        IsIso (α.app ((HomotopyCategory.quotient _ _).obj K)))
-    (A : Rlim.InvSystemAb.{u}) :
-    Nonempty (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A) ≅
-      DerivedCategory.Q.obj (deltaComplex A)) := by
-  have : QuasiIso (prefixResolutionUnit A) := prefixResolutionUnit_quasiIso A
-  have : IsIso (α.app ((HomotopyCategory.quotient _ _).obj (prefixResolution A))) :=
-    hcompute _ (prefixResolution_terms_mittagLeffler A)
-  obtain ⟨e⟩ := termwise_limit_model_of_isIso_unit RF α (prefixResolution A)
-  exact ⟨RF.mapIso (asIso (DerivedCategory.Q.map (prefixResolutionUnit A))) ≪≫
-    e ≪≫ DerivedCategory.Q.mapIso (prefixResolutionLimitIso A)⟩
-
-/-- Surjectivity of the product difference makes the finite-product resolution remain
-  exact
-after taking inverse limits. -/
-private theorem prefixProductTower_map_lim_shortExact (A : Rlim.InvSystemAb.{u})
-    (hδ : Function.Surjective (Rlim.delta A)) :
-    ((ShortComplex.mk (toPrefixProductTower A) (prefixDifference A)
-      (toPrefixProductTower_comp_prefixDifference A)).map
-        (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u})).ShortExact := by
-  let S := ShortComplex.mk (toPrefixProductTower A) (prefixDifference A)
-    (toPrefixProductTower_comp_prefixDifference A)
-  have hS := prefixProductTower_shortExact A
-  have : Mono S.f := hS.mono_f
-  have hδ' : Epi (Rlim.delta A) := (AddCommGrpCat.epi_iff_surjective _).2 hδ
-  have hcomp : Epi ((prefixProductLimitIso (fun n => A.obj (op n)) 1).inv ≫
-      lim.map (prefixDifference A) ≫ (prefixProductLimitIso (fun n => A.obj (op n)) 0).hom) := by
-    rw [prefixDifference_limit_eq_delta]
-    exact hδ'
-  have : Epi (lim.map S.g) := by
-    exact (epi_comp_iff_of_isIso _
-      (prefixProductLimitIso (fun n => A.obj (op n)) 0).hom).1
-        (epi_of_epi (prefixProductLimitIso (fun n => A.obj (op n)) 1).inv _)
-  exact {
-    exact := hS.exact.map_of_mono_of_preservesKernel _ inferInstance inferInstance
-    mono_f := by change Mono (lim.map S.f); infer_instance
-    epi_g := by change Epi (lim.map S.g); infer_instance }
-
-/-- The bounded below comparison is invertible on every tower with surjective difference map. -/
-private theorem rightAcyclic_of_delta_surjective
-    [((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategoryPlus ⋙
-      DerivedCategory.Plus.Qh).HasPointwiseRightDerivedFunctor
-        (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u})]
-    (hcompute : ∀ X : HomotopyCategory.Plus Rlim.InvSystemAb.{u},
-      (∀ i : ℤ, (X.obj.as.X i ⋙ forget Ab).IsMittagLeffler) →
-        IsIso ((((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategoryPlus ⋙
-          DerivedCategory.Plus.Qh).totalRightDerivedUnit DerivedCategory.Plus.Qh
-            (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u})).app X))
-    (A : Rlim.InvSystemAb.{u}) (hδ : Function.Surjective (Rlim.delta A)) :
-    (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).rightAcyclic A := by
-  let F : Rlim.InvSystemAb.{u} ⥤ Ab.{u} := lim
-  let G := F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh
-  let RF := G.totalRightDerived DerivedCategory.Plus.Qh
-    (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u})
-  let α := G.totalRightDerivedUnit DerivedCategory.Plus.Qh
-    (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u})
-  let K : HomotopyCategory.Plus Rlim.InvSystemAb.{u} :=
-    ⟨(HomotopyCategory.quotient _ _).obj (prefixResolution A),
-      (HomotopyCategory.plus_quotient_obj_iff _).2 ⟨0, prefixResolution_isStrictlyGE A⟩⟩
-  let a : (HomotopyCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0).obj A ⟶ K :=
-    ObjectProperty.homMk ((HomotopyCategory.quotient _ _).map (prefixResolutionUnit A))
-  have : QuasiIso (prefixResolutionUnit A) := prefixResolutionUnit_quasiIso A
-  have : QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map
-      (prefixResolutionUnit A)) :=
-    DCAG.DoubleResolution.map_shortExactResolutionUnit_quasiIso F _
-      (prefixProductTower_map_lim_shortExact A hδ)
-  have : IsIso (G.map a) := by
-    suffices IsIso (DerivedCategory.Plus.ι.map (G.map a)) from
-      isIso_of_reflects_iso _ DerivedCategory.Plus.ι
-    change IsIso (DerivedCategory.Qh.map
-      ((F.mapHomotopyCategory (ComplexShape.up ℤ)).map
-        ((HomotopyCategory.quotient _ _).map (prefixResolutionUnit A))))
-    exact (NatIso.isIso_map_iff
-      (Functor.isoWhiskerRight (Functor.mapHomotopyCategoryFactors F (ComplexShape.up ℤ))
-          DerivedCategory.Qh ≪≫
-        Functor.isoWhiskerLeft (F.mapHomologicalComplex (ComplexShape.up ℤ))
-          (DerivedCategory.quotientCompQhIso Ab.{u})) (prefixResolutionUnit A)).2
-      (show IsIso (DerivedCategory.Q.map
-        ((F.mapHomologicalComplex _).map (prefixResolutionUnit A))) from inferInstance)
-  have : IsIso (α.app K) := hcompute K (prefixResolution_terms_mittagLeffler A)
-  have : IsIso (α.app ((HomotopyCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0).obj A) ≫
-      (DerivedCategory.Plus.Qh ⋙ RF).map a) := by
-    rw [← α.naturality a]
-    infer_instance
-  have : IsIso (DerivedCategory.Plus.Qh.map a) := by
-    suffices IsIso (DerivedCategory.Plus.ι.map (DerivedCategory.Plus.Qh.map a)) from
-      isIso_of_reflects_iso _ DerivedCategory.Plus.ι
-    change IsIso (DerivedCategory.Qh.map
-      ((HomotopyCategory.quotient _ _).map (prefixResolutionUnit A)))
-    exact (NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso Rlim.InvSystemAb.{u})
-      (prefixResolutionUnit A)).2 inferInstance
-  have : IsIso ((DerivedCategory.Plus.Qh ⋙ RF).map a) := by
-    change IsIso (RF.map (DerivedCategory.Plus.Qh.map a))
-    infer_instance
-  exact IsIso.of_isIso_comp_right _ ((DerivedCategory.Plus.Qh ⋙ RF).map a)
-
-/-- Applying an additive functor to a one-term complex commutes with localization. -/
-private noncomputable def mapHomotopySingleIso
-    {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
-    [HasDerivedCategory C] [HasDerivedCategory D] (F : C ⥤ D) [F.Additive] (n : ℤ) :
+/-- An additive functor `F` on objects placed in degree `n`, with values in the derived category. -/
+private def mapHomotopySingleIso {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
+    [HasDerivedCategory D] (F : C ⥤ D) [F.Additive] (n : ℤ) :
     HomotopyCategory.singleFunctor C n ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ≅ F ⋙ DerivedCategory.singleFunctor D n :=
   Functor.isoWhiskerLeft (CochainComplex.singleFunctor C n)
-    (Functor.isoWhiskerRight (Functor.mapHomotopyCategoryFactors F (ComplexShape.up ℤ))
-        DerivedCategory.Qh ≪≫
-      Functor.isoWhiskerLeft (F.mapHomologicalComplex (ComplexShape.up ℤ))
-        (DerivedCategory.quotientCompQhIso D)) ≪≫
+      (quotientCompMapHomotopyCategoryQhIso F) ≪≫
     Functor.isoWhiskerRight (HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) n)
       DerivedCategory.Q
 
-/-- A right acyclic tower has zero first cohomology in the product complex. -/
+/-- An inverse system in degree `0`, in the bounded below derived category. -/
+private def plusQhSingleIso (A : InvSystemAb.{u}) :
+    DerivedCategory.Plus.Qh.obj
+        ((HomotopyCategory.Plus.singleFunctor InvSystemAb.{u} 0).obj A) ≅
+      (DerivedCategory.Plus.singleFunctor InvSystemAb.{u} 0).obj A :=
+  DerivedCategory.Plus.ι.preimageIso
+    ((DerivedCategory.singleFunctorIsoCompQh InvSystemAb.{u} 0).app A).symm
+
+/-- The complex `prefixResolution A` in the bounded below homotopy category. -/
+private def prefixResolutionPlus (A : InvSystemAb.{u}) : HomotopyCategory.Plus InvSystemAb.{u} :=
+  ⟨(HomotopyCategory.quotient _ _).obj (prefixResolution A),
+    (HomotopyCategory.plus_quotient_obj_iff _).2 ⟨0, prefixResolution_isStrictlyGE A⟩⟩
+
+/-- The morphism from `A` to `prefixResolution A` in the bounded below homotopy category. -/
+private def prefixResolutionPlusUnit (A : InvSystemAb.{u}) :
+    (HomotopyCategory.Plus.singleFunctor InvSystemAb.{u} 0).obj A ⟶ prefixResolutionPlus A :=
+  ObjectProperty.homMk ((HomotopyCategory.quotient _ _).map (prefixResolutionUnit A))
+
+/-- The morphism from `A` to `prefixResolution A` is an isomorphism in the bounded below derived
+category. -/
+private theorem isIso_Qh_map_prefixResolutionPlusUnit (A : InvSystemAb.{u}) :
+    IsIso (DerivedCategory.Plus.Qh.map (prefixResolutionPlusUnit A)) := by
+  have : QuasiIso (prefixResolutionUnit A) := prefixResolutionUnit_quasiIso A
+  suffices IsIso (DerivedCategory.Plus.ι.map
+      (DerivedCategory.Plus.Qh.map (prefixResolutionPlusUnit A))) from
+    isIso_of_reflects_iso _ DerivedCategory.Plus.ι
+  exact (NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso InvSystemAb.{u})
+    (prefixResolutionUnit A)).2 inferInstance
+
+/-- If `1 - shift` is surjective, then the limit of the morphism from `A` to `prefixResolution A` is
+an isomorphism in the bounded below derived category. -/
+private theorem isIso_limPlus_map_prefixResolutionPlusUnit (A : InvSystemAb.{u})
+    (hδ : Function.Surjective (delta A)) :
+    IsIso (limPlus.map (prefixResolutionPlusUnit A)) := by
+  let F : InvSystemAb.{u} ⥤ Ab.{u} := lim
+  have : QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map (prefixResolutionUnit A)) :=
+    DCAG.DoubleResolution.map_shortExactResolutionUnit_quasiIso F _
+      (prefixProductTower_map_lim_shortExact A hδ)
+  suffices IsIso (DerivedCategory.Plus.ι.map (limPlus.map (prefixResolutionPlusUnit A))) from
+    isIso_of_reflects_iso _ DerivedCategory.Plus.ι
+  exact (NatIso.isIso_map_iff (quotientCompMapHomotopyCategoryQhIso F) (prefixResolutionUnit A)).2
+    (inferInstanceAs (IsIso (DerivedCategory.Q.map
+      ((F.mapHomologicalComplex _).map (prefixResolutionUnit A)))))
+
+/-- The bounded below derived limit of `A` is `deltaComplex A`. -/
+private theorem derivedPlus_deltaComplex_model
+    (RF : DerivedCategory.Plus InvSystemAb.{u} ⥤ DerivedCategory.Plus Ab.{u})
+    (α : limPlus.{u} ⟶ DerivedCategory.Plus.Qh ⋙ RF)
+    (hcompute : ∀ X : HomotopyCategory.Plus InvSystemAb.{u},
+      (∀ i : ℤ, (X.obj.as.X i ⋙ forget Ab).IsMittagLeffler) → IsIso (α.app X))
+    (A : InvSystemAb.{u}) :
+    Nonempty (DerivedCategory.Plus.ι.obj
+        (RF.obj ((DerivedCategory.Plus.singleFunctor InvSystemAb.{u} 0).obj A)) ≅
+      DerivedCategory.Q.obj (deltaComplex A)) := by
+  have := isIso_Qh_map_prefixResolutionPlusUnit A
+  have : IsIso (α.app (prefixResolutionPlus A)) :=
+    hcompute _ (prefixResolution_terms_mittagLeffler A)
+  let e : DerivedCategory.Plus.ι.obj (limPlus.obj (prefixResolutionPlus A)) ≅
+      DerivedCategory.Q.obj (((lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj (prefixResolution A)) :=
+    (quotientCompMapHomotopyCategoryQhIso (lim : InvSystemAb.{u} ⥤ Ab.{u})).app
+      (prefixResolution A)
+  exact ⟨DerivedCategory.Plus.ι.mapIso (RF.mapIso ((plusQhSingleIso A).symm ≪≫
+      asIso (DerivedCategory.Plus.Qh.map (prefixResolutionPlusUnit A)))) ≪≫
+    (DerivedCategory.Plus.ι.mapIso (asIso (α.app (prefixResolutionPlus A)))).symm ≪≫ e ≪≫
+      DerivedCategory.Q.mapIso (prefixResolutionLimitIso A)⟩
+
+/-- If `1 - shift` is surjective, then `A` is right acyclic for the limit. -/
+private theorem rightAcyclic_of_delta_surjective
+    [limPlus.{u}.HasPointwiseRightDerivedFunctor
+      (HomotopyCategory.Plus.quasiIso InvSystemAb.{u})]
+    (hcompute : ∀ X : HomotopyCategory.Plus InvSystemAb.{u},
+      (∀ i : ℤ, (X.obj.as.X i ⋙ forget Ab).IsMittagLeffler) → IsIso (rlimPlusUnit.app X))
+    (A : InvSystemAb.{u}) (hδ : Function.Surjective (delta A)) :
+    (lim : InvSystemAb.{u} ⥤ Ab.{u}).rightAcyclic A := by
+  have := isIso_limPlus_map_prefixResolutionPlusUnit A hδ
+  have := isIso_Qh_map_prefixResolutionPlusUnit A
+  have : IsIso (rlimPlusUnit.app (prefixResolutionPlus A)) :=
+    hcompute _ (prefixResolution_terms_mittagLeffler A)
+  have : IsIso ((DerivedCategory.Plus.Qh ⋙ rlimPlus).map (prefixResolutionPlusUnit A)) :=
+    inferInstanceAs (IsIso (rlimPlus.map
+      (DerivedCategory.Plus.Qh.map (prefixResolutionPlusUnit A))))
+  have : IsIso (rlimPlusUnit.app
+      ((HomotopyCategory.Plus.singleFunctor InvSystemAb.{u} 0).obj A) ≫
+        (DerivedCategory.Plus.Qh ⋙ rlimPlus).map (prefixResolutionPlusUnit A)) := by
+    rw [← rlimPlusUnit.naturality]
+    infer_instance
+  exact IsIso.of_isIso_comp_right _
+    ((DerivedCategory.Plus.Qh ⋙ rlimPlus).map (prefixResolutionPlusUnit A))
+
+/-- If `A` is right acyclic for the limit, then `1 - shift` is surjective. -/
 private theorem delta_surjective_of_rightAcyclic
-    [((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategoryPlus ⋙
-      DerivedCategory.Plus.Qh).HasPointwiseRightDerivedFunctor
-        (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u})]
-    (hcompute : ∀ X : HomotopyCategory.Plus Rlim.InvSystemAb.{u},
-      (∀ i : ℤ, (X.obj.as.X i ⋙ forget Ab).IsMittagLeffler) →
-        IsIso ((((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategoryPlus ⋙
-          DerivedCategory.Plus.Qh).totalRightDerivedUnit DerivedCategory.Plus.Qh
-            (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u})).app X))
-    (A : Rlim.InvSystemAb.{u}) (hA : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).rightAcyclic A) :
-    Function.Surjective (Rlim.delta A) := by
-  let F : Rlim.InvSystemAb.{u} ⥤ Ab.{u} := lim
-  let G := F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh
-  let RF := G.totalRightDerived DerivedCategory.Plus.Qh
-    (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u})
-  let α := G.totalRightDerivedUnit DerivedCategory.Plus.Qh
-    (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u})
-  have : IsIso (α.app ((HomotopyCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0).obj A)) := hA
-  obtain ⟨e⟩ := derivedPlus_deltaComplex_model RF α hcompute A
-  let eIn : DerivedCategory.Plus.Qh.obj
-        ((HomotopyCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0).obj A) ≅
-      (DerivedCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0).obj A :=
-    DerivedCategory.Plus.ι.preimageIso
-      ((DerivedCategory.singleFunctorIsoCompQh Rlim.InvSystemAb.{u} 0).app A).symm
+    [limPlus.{u}.HasPointwiseRightDerivedFunctor
+      (HomotopyCategory.Plus.quasiIso InvSystemAb.{u})]
+    (hcompute : ∀ X : HomotopyCategory.Plus InvSystemAb.{u},
+      (∀ i : ℤ, (X.obj.as.X i ⋙ forget Ab).IsMittagLeffler) → IsIso (rlimPlusUnit.app X))
+    (A : InvSystemAb.{u}) (hA : (lim : InvSystemAb.{u} ⥤ Ab.{u}).rightAcyclic A) :
+    Function.Surjective (delta A) := by
+  let F : InvSystemAb.{u} ⥤ Ab.{u} := lim
+  have : IsIso (rlimPlusUnit.app
+    ((HomotopyCategory.Plus.singleFunctor InvSystemAb.{u} 0).obj A)) := hA
+  obtain ⟨e⟩ := derivedPlus_deltaComplex_model rlimPlus rlimPlusUnit hcompute A
   let e' : DerivedCategory.Q.obj (deltaComplex A) ≅
       (DerivedCategory.singleFunctor Ab.{u} 0).obj (F.obj A) :=
-    e.symm ≪≫ DerivedCategory.Plus.ι.mapIso (RF.mapIso eIn.symm) ≪≫
-      (DerivedCategory.Plus.ι.mapIso (asIso (α.app _))).symm ≪≫
+    e.symm ≪≫ DerivedCategory.Plus.ι.mapIso (rlimPlus.mapIso (plusQhSingleIso A).symm) ≪≫
+      (DerivedCategory.Plus.ι.mapIso (asIso (rlimPlusUnit.app _))).symm ≪≫
         (mapHomotopySingleIso F 0).app A
-  apply (deltaComplex_h1_zero_iff_surjective A).1
-  exact (HomologicalComplex.isZero_single_obj_homology (ComplexShape.up ℤ) 0
-    (F.obj A) 1 (by norm_num)).of_iso
-      (((DerivedCategory.homologyFunctorFactors Ab.{u} 1).app (deltaComplex A)).symm ≪≫
-        (DerivedCategory.homologyFunctor Ab.{u} 1).mapIso e' ≪≫
-        (DerivedCategory.homologyFunctorFactors Ab.{u} 1).app _)
+  refine (isZero_cokernel_delta_iff A).1
+    ((HomologicalComplex.isZero_single_obj_homology (ComplexShape.up ℤ) 0
+      (F.obj A) 1 (by norm_num)).of_iso ?_)
+  exact (deltaComplexHomologyOneIso A).symm ≪≫
+    ((DerivedCategory.homologyFunctorFactors Ab.{u} 1).app (deltaComplex A)).symm ≪≫
+      (DerivedCategory.homologyFunctor Ab.{u} 1).mapIso e' ≪≫
+        (DerivedCategory.homologyFunctorFactors Ab.{u} 1).app _
 
-/-- The degree-zero unit of derived inverse limit is an isomorphism, since inverse limit
-preserves the kernel in the finite-product resolution. -/
-private theorem isIso_homology_zero_unit
-    (RF : DerivedCategory Rlim.InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
-    (α : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
-    (hcompute : ∀ K : CochainComplex Rlim.InvSystemAb.{u} ℤ,
-      (∀ i : ℤ, (K.X i ⋙ forget Ab).IsMittagLeffler) →
-        IsIso (α.app ((HomotopyCategory.quotient _ _).obj K)))
-    (A : Rlim.InvSystemAb.{u}) :
-    IsIso ((DerivedCategory.homologyFunctor Ab.{u} 0).map
-      (α.app ((HomotopyCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) := by
-  let F : Rlim.InvSystemAb.{u} ⥤ Ab.{u} := lim
-  let H := DerivedCategory.homologyFunctor Ab.{u} 0
-  let a := (HomotopyCategory.quotient _ _).map (prefixResolutionUnit A)
-  let S := ShortComplex.mk (toPrefixProductTower A) (prefixDifference A)
-    (toPrefixProductTower_comp_prefixDifference A)
-  have hS := prefixProductTower_shortExact A
-  have : Mono S.f := hS.mono_f
-  have : QuasiIsoAt ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map
-      (prefixResolutionUnit A)) 0 :=
-    DCAG.DoubleResolution.map_shortExactResolutionUnit_quasiIsoAt_zero F S
-      (hS.exact.map_of_mono_of_preservesKernel F inferInstance inferInstance)
-  have : IsIso (((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ⋙ H).map a) := by
-    exact (NatIso.isIso_map_iff
-      (Functor.isoWhiskerRight
-        (Functor.isoWhiskerRight (Functor.mapHomotopyCategoryFactors F (ComplexShape.up ℤ))
-            DerivedCategory.Qh ≪≫
-          Functor.isoWhiskerLeft (F.mapHomologicalComplex (ComplexShape.up ℤ))
-            (DerivedCategory.quotientCompQhIso Ab.{u})) H ≪≫
-        Functor.isoWhiskerLeft (F.mapHomologicalComplex (ComplexShape.up ℤ))
-          (DerivedCategory.homologyFunctorFactors Ab.{u} 0)) (prefixResolutionUnit A)).2
-      ((quasiIsoAt_iff_isIso_homologyMap _ 0).1 inferInstance)
-  have : IsIso (H.map (DerivedCategory.Qh.map
-      ((F.mapHomotopyCategory (ComplexShape.up ℤ)).map a))) :=
-    inferInstanceAs (IsIso (((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ⋙
-      H).map a))
-  have : IsIso (α.app ((HomotopyCategory.quotient _ _).obj (prefixResolution A))) :=
-    hcompute _ (prefixResolution_terms_mittagLeffler A)
-  have : QuasiIso (prefixResolutionUnit A) := prefixResolutionUnit_quasiIso A
-  have : IsIso (DerivedCategory.Qh.map a) :=
-    (NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso Rlim.InvSystemAb.{u})
-      (prefixResolutionUnit A)).2 inferInstance
-  have : IsIso (H.map (α.app ((HomotopyCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A)) ≫
-      H.map (RF.map (DerivedCategory.Qh.map a))) := by
-    have hw := congrArg H.map (α.naturality a)
-    simp only [Functor.comp_map, Functor.map_comp,
-      HomotopyCategory.quotient_obj_singleFunctors_obj] at hw
-    rw [← hw]
-    infer_instance
-  exact IsIso.of_isIso_comp_right _ (H.map (RF.map (DerivedCategory.Qh.map a)))
+/-- The second cohomology of the bounded below derived limit of an inverse system is zero. -/
+private theorem isZero_homology_two_rlimPlus
+    [limPlus.{u}.HasPointwiseRightDerivedFunctor
+      (HomotopyCategory.Plus.quasiIso InvSystemAb.{u})]
+    (hcompute : ∀ X : HomotopyCategory.Plus InvSystemAb.{u},
+      (∀ i : ℤ, (X.obj.as.X i ⋙ forget Ab).IsMittagLeffler) → IsIso (rlimPlusUnit.app X))
+    (A : InvSystemAb.{u}) :
+    IsZero ((DerivedCategory.Plus.homologyFunctor Ab.{u} (2 : ℕ)).obj
+      (rlimPlus.obj ((DerivedCategory.Plus.singleFunctor InvSystemAb.{u} 0).obj A))) := by
+  obtain ⟨e⟩ := derivedPlus_deltaComplex_model rlimPlus rlimPlusUnit hcompute A
+  exact (deltaComplex_higher_vanishes A 2 (by norm_num)).of_iso
+    ((DerivedCategory.homologyFunctor Ab.{u} 2).mapIso e ≪≫
+      (DerivedCategory.homologyFunctorFactors Ab.{u} 2).app (deltaComplex A))
 
-private theorem lim_iso_derived_homology_zero
-    (RF : DerivedCategory Rlim.InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
-    (α : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
-    (hcompute : ∀ K : CochainComplex Rlim.InvSystemAb.{u} ℤ,
-      (∀ i : ℤ, (K.X i ⋙ forget Ab).IsMittagLeffler) →
-        IsIso (α.app ((HomotopyCategory.quotient _ _).obj K))) :
-    Nonempty ((lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}) ≅
-      DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0 ⋙ RF ⋙
-        DerivedCategory.homologyFunctor Ab.{u} 0) := by
-  let F : Rlim.InvSystemAb.{u} ⥤ Ab.{u} := lim
-  let H := DerivedCategory.homologyFunctor Ab.{u} 0
-  let β := Functor.whiskerRight
-    (Functor.whiskerLeft (HomotopyCategory.singleFunctor Rlim.InvSystemAb.{u} 0) α) H
-  have hβ (A : Rlim.InvSystemAb.{u}) : IsIso (β.app A) :=
-    isIso_homology_zero_unit RF α hcompute A
-  let eβ := NatIso.ofComponents (fun A => @asIso _ _ _ _ (β.app A) (hβ A))
-    (fun f => β.naturality f)
-  let e : HomotopyCategory.singleFunctor Rlim.InvSystemAb.{u} 0 ⋙
-      F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⋙ H ≅ F :=
-    Functor.isoWhiskerRight (mapHomotopySingleIso F 0) H ≪≫
-      Functor.isoWhiskerLeft F (DerivedCategory.singleFunctorCompHomologyFunctorIso Ab.{u} 0) ≪≫
-        F.rightUnitor
-  exact ⟨e.symm ≪≫ eβ ≪≫
-    Functor.isoWhiskerRight (DerivedCategory.singleFunctorIsoCompQh Rlim.InvSystemAb.{u} 0).symm (RF
-      ⋙ H)⟩
-
-/-- An additive natural transformation invertible on two objects is invertible on their
-biproduct. -/
-private theorem isIso_app_biprod
-    {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive D]
-    [HasBinaryBiproducts C] [HasBinaryBiproducts D]
-    {F G : C ⥤ D} [F.Additive] [G.Additive] (α : F ⟶ G) (X Y : C)
-    [IsIso (α.app X)] [IsIso (α.app Y)] : IsIso (α.app (X ⊞ Y)) := by
+/-- An additive natural transformation which is an isomorphism on `X` and on `Y` is one on `X ⊞ Y`.
+-/
+private theorem isIso_app_biprod {C D : Type*} [Category* C] [Category* D] [Preadditive C]
+    [Preadditive D] [HasBinaryBiproducts C] {F G : C ⥤ D} [F.Additive] [G.Additive] (α : F ⟶ G)
+    (X Y : C) [IsIso (α.app X)] [IsIso (α.app Y)] :
+    IsIso (α.app (X ⊞ Y)) := by
   have : PreservesBinaryBiproducts F := preservesBinaryBiproducts_of_preservesBiproducts F
   have : PreservesBinaryBiproducts G := preservesBinaryBiproducts_of_preservesBiproducts G
   have h : α.app (X ⊞ Y) = (F.mapBiprod X Y).hom ≫
@@ -1357,272 +817,304 @@ private theorem isIso_app_biprod
   exact ((F.mapBiprod X Y) ≪≫ biprod.mapIso (asIso (α.app X)) (asIso (α.app Y)) ≪≫
     (G.mapBiprod X Y).symm).isIso_hom
 
-/-- **Stacks 07KW.** The inverse-limit functor on inverse systems of abelian groups has a right
-derived functor on the unbounded derived category. Higher derived limits vanish above degree one;
-the derived limit of a system is represented by the two-term product complex with differential
-`(x_n) ↦ (x_n - f_{n+1}(x_{n+1}))`; Mittag--Leffler systems have vanishing first derived limit;
-every complex has a quasi-isomorphic complex of right-acyclic terms; and on such a complex the
-derived limit is represented by the termwise inverse-limit complex. Its shift structure and
-natural degree-zero comparison give an exact functor on the derived categories. The ordinary
-limit is the kernel of the product differential, its first derived limit is the cokernel, and
-the latter identification holds for any right-derived functor. -/
+/-- The direct sum of two inverse systems which are right acyclic for the limit is right acyclic. -/
+private theorem rightAcyclic_biprod
+    [limPlus.{u}.HasPointwiseRightDerivedFunctor (HomotopyCategory.Plus.quasiIso InvSystemAb.{u})]
+    (X Y : InvSystemAb.{u}) (hX : (lim : InvSystemAb.{u} ⥤ Ab.{u}).rightAcyclic X)
+    (hY : (lim : InvSystemAb.{u} ⥤ Ab.{u}).rightAcyclic Y) [rlimPlus.{u}.IsTriangulated] :
+    (lim : InvSystemAb.{u} ⥤ Ab.{u}).rightAcyclic (X ⊞ Y) := by
+  let β := Functor.whiskerLeft (HomotopyCategory.Plus.singleFunctor InvSystemAb.{u} 0)
+    rlimPlusUnit
+  have : IsIso (β.app X) := hX
+  have : IsIso (β.app Y) := hY
+  exact isIso_app_biprod β X Y
+
+/-! ### The unbounded derived limit -/
+
+/-- Let `RF` with the transformation `α` be the derived functor of the limit.  If `α` is an
+isomorphism on `K`, then `RF K` is the termwise limit of `K`. -/
+private theorem termwise_limit_model_of_isIso_unit
+    (RF : DerivedCategory InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
+    (α : (lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
+    (K : CochainComplex InvSystemAb.{u} ℤ)
+    [IsIso (α.app ((HomotopyCategory.quotient InvSystemAb.{u} (ComplexShape.up ℤ)).obj K))] :
+    Nonempty (RF.obj (DerivedCategory.Q.obj K) ≅
+      DerivedCategory.Q.obj (((lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj K)) :=
+  ⟨(RF.mapIso ((DerivedCategory.quotientCompQhIso InvSystemAb.{u}).app K)).symm ≪≫
+    (asIso (α.app ((HomotopyCategory.quotient InvSystemAb.{u}
+      (ComplexShape.up ℤ)).obj K))).symm ≪≫
+    (quotientCompMapHomotopyCategoryQhIso (lim : InvSystemAb.{u} ⥤ Ab.{u})).app K⟩
+
+/-- The derived limit of `A` is `deltaComplex A`. -/
+private theorem derived_deltaComplex_model
+    (RF : DerivedCategory InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
+    (α : (lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
+    (hcompute : ∀ K : CochainComplex InvSystemAb.{u} ℤ,
+      (∀ i : ℤ, (K.X i ⋙ forget Ab).IsMittagLeffler) →
+        IsIso (α.app ((HomotopyCategory.quotient _ _).obj K)))
+    (A : InvSystemAb.{u}) :
+    Nonempty (RF.obj ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj A) ≅
+      DerivedCategory.Q.obj (deltaComplex A)) := by
+  have : QuasiIso (prefixResolutionUnit A) := prefixResolutionUnit_quasiIso A
+  have : IsIso (α.app ((HomotopyCategory.quotient _ _).obj (prefixResolution A))) :=
+    hcompute _ (prefixResolution_terms_mittagLeffler A)
+  obtain ⟨e⟩ := termwise_limit_model_of_isIso_unit RF α (prefixResolution A)
+  exact ⟨RF.mapIso (asIso (DerivedCategory.Q.map (prefixResolutionUnit A))) ≪≫
+    e ≪≫ DerivedCategory.Q.mapIso (prefixResolutionLimitIso A)⟩
+
+/-- In each degree the cohomology of the derived limit of `A` is that of `deltaComplex A`. -/
+private def derivedHomologyIso {RF : DerivedCategory InvSystemAb.{u} ⥤ DerivedCategory Ab.{u}}
+    {A : InvSystemAb.{u}}
+    (e : RF.obj ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj A) ≅
+      DerivedCategory.Q.obj (deltaComplex A)) (p : ℤ) :
+    (DerivedCategory.homologyFunctor Ab.{u} p).obj
+        (RF.obj ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj A)) ≅
+      (deltaComplex A).homology p :=
+  (DerivedCategory.homologyFunctor Ab.{u} p).mapIso e ≪≫
+    (DerivedCategory.homologyFunctorFactors Ab.{u} p).app (deltaComplex A)
+
+/-- The derived limit of the morphism from `A` to `prefixResolution A` is an isomorphism on
+cohomology in degree `0`, before the limit is derived. -/
+private theorem isIso_homology_zero_map_prefixResolutionUnit (A : InvSystemAb.{u}) :
+    IsIso ((DerivedCategory.homologyFunctor Ab.{u} 0).map (DerivedCategory.Qh.map
+      (((lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ)).map
+        ((HomotopyCategory.quotient _ _).map (prefixResolutionUnit A))))) := by
+  let F : InvSystemAb.{u} ⥤ Ab.{u} := lim
+  have hS := prefixProductTower_shortExact A
+  have : Mono (toPrefixProductTower A) := hS.mono_f
+  have : QuasiIsoAt ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map
+      (prefixResolutionUnit A)) 0 :=
+    DCAG.DoubleResolution.map_shortExactResolutionUnit_quasiIsoAt_zero F _
+      (hS.exact.map_of_mono_of_preservesKernel F inferInstance inferInstance)
+  exact (NatIso.isIso_map_iff
+    (Functor.isoWhiskerRight (quotientCompMapHomotopyCategoryQhIso F)
+        (DerivedCategory.homologyFunctor Ab.{u} 0) ≪≫
+      Functor.isoWhiskerLeft (F.mapHomologicalComplex (ComplexShape.up ℤ))
+        (DerivedCategory.homologyFunctorFactors Ab.{u} 0)) (prefixResolutionUnit A)).2
+    ((quasiIsoAt_iff_isIso_homologyMap _ 0).1 inferInstance)
+
+/-- The transformation from the limit to its derived functor is an isomorphism on cohomology in
+degree `0`. -/
+private theorem isIso_homology_zero_unit
+    (RF : DerivedCategory InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
+    (α : (lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
+    (hcompute : ∀ K : CochainComplex InvSystemAb.{u} ℤ,
+      (∀ i : ℤ, (K.X i ⋙ forget Ab).IsMittagLeffler) →
+        IsIso (α.app ((HomotopyCategory.quotient _ _).obj K)))
+    (A : InvSystemAb.{u}) :
+    IsIso ((DerivedCategory.homologyFunctor Ab.{u} 0).map
+      (α.app ((HomotopyCategory.singleFunctor InvSystemAb.{u} 0).obj A))) := by
+  let H := DerivedCategory.homologyFunctor Ab.{u} 0
+  let a : (HomotopyCategory.singleFunctor InvSystemAb.{u} 0).obj A ⟶
+      (HomotopyCategory.quotient _ _).obj (prefixResolution A) :=
+    (HomotopyCategory.quotient _ _).map (prefixResolutionUnit A)
+  have : IsIso (H.map (DerivedCategory.Qh.map
+      (((lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ)).map a))) :=
+    isIso_homology_zero_map_prefixResolutionUnit A
+  have : IsIso (α.app ((HomotopyCategory.quotient _ _).obj (prefixResolution A))) :=
+    hcompute _ (prefixResolution_terms_mittagLeffler A)
+  have : QuasiIso (prefixResolutionUnit A) := prefixResolutionUnit_quasiIso A
+  have : IsIso (DerivedCategory.Qh.map a) :=
+    (NatIso.isIso_map_iff (DerivedCategory.quotientCompQhIso InvSystemAb.{u})
+      (prefixResolutionUnit A)).2 inferInstance
+  have : IsIso (H.map (α.app ((HomotopyCategory.singleFunctor InvSystemAb.{u} 0).obj A)) ≫
+      H.map (RF.map (DerivedCategory.Qh.map a))) := by
+    have hw : H.map (DerivedCategory.Qh.map
+        (((lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ)).map a)) ≫
+          H.map (α.app ((HomotopyCategory.quotient _ _).obj (prefixResolution A))) =
+        H.map (α.app ((HomotopyCategory.singleFunctor InvSystemAb.{u} 0).obj A)) ≫
+          H.map (RF.map (DerivedCategory.Qh.map a)) :=
+      (H.map_comp _ _).symm.trans ((congrArg H.map (α.naturality a)).trans (H.map_comp _ _))
+    rw [← hw]
+    infer_instance
+  exact IsIso.of_isIso_comp_right _ (H.map (RF.map (DerivedCategory.Qh.map a)))
+
+/-- The limit is the cohomology of its derived functor in degree `0`. -/
+private theorem lim_iso_derived_homology_zero
+    (RF : DerivedCategory InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
+    (α : (lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
+    (hcompute : ∀ K : CochainComplex InvSystemAb.{u} ℤ,
+      (∀ i : ℤ, (K.X i ⋙ forget Ab).IsMittagLeffler) →
+        IsIso (α.app ((HomotopyCategory.quotient _ _).obj K))) :
+    Nonempty ((lim : InvSystemAb.{u} ⥤ Ab.{u}) ≅
+      DerivedCategory.singleFunctor InvSystemAb.{u} 0 ⋙ RF ⋙
+        DerivedCategory.homologyFunctor Ab.{u} 0) := by
+  let F : InvSystemAb.{u} ⥤ Ab.{u} := lim
+  let H := DerivedCategory.homologyFunctor Ab.{u} 0
+  let β := Functor.whiskerRight
+    (Functor.whiskerLeft (HomotopyCategory.singleFunctor InvSystemAb.{u} 0) α) H
+  have (A : InvSystemAb.{u}) : IsIso (β.app A) := isIso_homology_zero_unit RF α hcompute A
+  have : IsIso β := NatIso.isIso_of_isIso_app β
+  let e : HomotopyCategory.singleFunctor InvSystemAb.{u} 0 ⋙
+      F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⋙ H ≅ F :=
+    Functor.isoWhiskerRight (mapHomotopySingleIso F 0) H ≪≫
+      Functor.isoWhiskerLeft F (DerivedCategory.singleFunctorCompHomologyFunctorIso Ab.{u} 0) ≪≫
+        F.rightUnitor
+  exact ⟨e.symm ≪≫ asIso β ≪≫
+    Functor.isoWhiskerRight (DerivedCategory.singleFunctorIsoCompQh InvSystemAb.{u} 0).symm
+      (RF ⋙ H)⟩
+
+/-- The limit has a right derived functor on the unbounded derived category, which is exact.  It is
+computed by the complexes on whose terms `1 - shift` is surjective, and each complex is
+quasi-isomorphic to one of these. -/
+private theorem exists_isRightDerivedFunctor_lim :
+    ∃ (RF : DerivedCategory InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
+      (α : (lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+        DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF),
+      RF.IsRightDerivedFunctor α
+        (HomotopyCategory.quasiIso InvSystemAb.{u} (ComplexShape.up ℤ)) ∧
+      (∀ K : CochainComplex InvSystemAb.{u} ℤ, (∀ i, Function.Surjective (delta (K.X i))) →
+        IsIso (α.app ((HomotopyCategory.quotient _ _).obj K))) ∧
+      (∀ K : CochainComplex InvSystemAb.{u} ℤ,
+        ∃ (L : CochainComplex InvSystemAb.{u} ℤ) (f : K ⟶ L) (_ : QuasiIso f),
+          ∀ i, Function.Surjective (delta (L.X i))) ∧
+      ∃ (commShift : RF.CommShift ℤ),
+        letI : RF.CommShift ℤ := commShift
+        NatTrans.CommShift α ℤ ∧ RF.IsTriangulated := by
+  obtain ⟨_, hML, _, hcompPlus⟩ := lim_hasPointwiseRightDerivedFunctor_and_computations.{u}
+  let F : InvSystemAb.{u} ⥤ Ab.{u} := lim
+  have hML' (X : HomotopyCategory.Plus InvSystemAb.{u})
+      (hX : ∀ i : ℤ, (X.obj.as.X i ⋙ forget Ab).IsMittagLeffler) : IsIso (rlimPlusUnit.app X) :=
+    hcompPlus X fun i ↦ hML _ (hX i)
+  have hac (A : InvSystemAb.{u}) : F.rightAcyclic A ↔ Function.Surjective (delta A) :=
+    ⟨delta_surjective_of_rightAcyclic hML' A, rightAcyclic_of_delta_surjective hML' A⟩
+  obtain ⟨_, hreplace, hcompute⟩ :=
+    Functor.hasRightDerivedFunctor_of_isZero_rightDerived F rlimPlus rlimPlusUnit F.rightAcyclic
+      (fun A ↦ (Functor.computesRightDerived_iff_isIso_unit_of_enough_source_acyclic_objects
+        F (fun A ↦ by
+          obtain ⟨B, i, hi, hB⟩ := exists_mono_mittagLeffler A
+          exact ⟨B, i, hi, lim_computesRightDerived_of_mittagLeffler B hB⟩)
+        rlimPlus rlimPlusUnit ((HomotopyCategory.Plus.singleFunctor _ 0).obj A)).symm)
+      (fun A ↦ by
+        obtain ⟨B, i, hi, hB⟩ := exists_mono_mittagLeffler A
+        exact ⟨B, i, hi, hML B hB⟩) 2 (isZero_homology_two_rlimPlus hML')
+  let W := HomotopyCategory.quasiIso InvSystemAb.{u} (ComplexShape.up ℤ)
+  let G := F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
+  let RF := G.totalRightDerived DerivedCategory.Qh W
+  let α := G.totalRightDerivedUnit DerivedCategory.Qh W
+  let : RF.CommShift ℤ := Functor.IsRightDerivedFunctor.commShift RF α W ℤ
+  refine ⟨RF, α, inferInstance, fun K hK ↦ (hcompute RF α).1 K fun i ↦ (hac _).2 (hK i),
+    fun K ↦ ?_, inferInstance, inferInstance, ?_⟩
+  · obtain ⟨L, f, hf, hL⟩ := hreplace K
+    exact ⟨L, f, hf, fun i ↦ (hac _).1 (hL i)⟩
+  · exact DCAG.RightDerivedBoundedDimension.isTriangulated_of_acyclic_replacements F RF α
+      F.rightAcyclic (fun e ↦ (NatTrans.isIso_app_iff_of_iso rlimPlusUnit
+        ((HomotopyCategory.Plus.singleFunctor InvSystemAb.{u} 0).mapIso e)).1)
+      (fun X Y hX hY ↦ rightAcyclic_biprod X Y hX hY) hreplace (hcompute RF α).1
+
+/-- The limit of inverse systems of abelian groups has a right derived functor `RF` on the unbounded
+derived category, which is exact.  For an inverse system `A` the complex `∏ A_n → ∏ A_n` with
+differential `(x_n) ↦ (x_n - f_n(x_{n+1}))` represents `RF A`.  Its cohomology in degree `0` is the
+limit, in degree `1` the cokernel of this differential, and zero above; it is zero in degree `1` if
+`A` satisfies the Mittag-Leffler condition.  Each complex is quasi-isomorphic to one with terms
+whose first derived limit is zero, and on such a complex `RF` is the termwise limit.  The cokernel
+is the first cohomology of each right derived functor of the limit. -/
 @[stacks 07KW]
-public theorem lim_hasRightDerivedFunctor_and_computations :
-    let F : Rlim.InvSystemAb.{u} ⥤ Ab.{u} := lim
-    let P := Rlim.product.{u}
-    let δ := Rlim.delta.{u}
-    ∃ (RF : DerivedCategory Rlim.InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
+theorem lim_hasRightDerivedFunctor_and_computations :
+    let F : InvSystemAb.{u} ⥤ Ab.{u} := lim
+    let P := product.{u}
+    let δ := delta.{u}
+    ∃ (RF : DerivedCategory InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
       (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
         DerivedCategory.Qh ⋙ RF),
-      RF.IsRightDerivedFunctor α (HomotopyCategory.quasiIso Rlim.InvSystemAb.{u} (ComplexShape.up
+      RF.IsRightDerivedFunctor α (HomotopyCategory.quasiIso InvSystemAb.{u} (ComplexShape.up
         ℤ)) ∧
-      (∀ (A : Rlim.InvSystemAb.{u}) (p : ℤ), 1 < p →
+      (∀ (A : InvSystemAb.{u}) (p : ℤ), 1 < p →
         IsZero ((DerivedCategory.homologyFunctor Ab.{u} p).obj
-          (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A)))) ∧
-      (∀ A : Rlim.InvSystemAb.{u}, ∃ (K : CochainComplex Ab.{u} ℤ)
+          (RF.obj ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj A)))) ∧
+      (∀ A : InvSystemAb.{u}, ∃ (K : CochainComplex Ab.{u} ℤ)
           (e₀ : K.X 0 ≅ P A) (e₁ : K.X 1 ≅ P A),
         (∀ i : ℤ, i ≠ 0 → i ≠ 1 → IsZero (K.X i)) ∧
         e₀.inv ≫ K.d 0 1 ≫ e₁.hom = δ A ∧
-        Nonempty (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A) ≅
+        Nonempty (RF.obj ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj A) ≅
           DerivedCategory.Q.obj K)) ∧
-      (∀ A : Rlim.InvSystemAb.{u}, (A ⋙ forget Ab).IsMittagLeffler →
+      (∀ A : InvSystemAb.{u}, (A ⋙ forget Ab).IsMittagLeffler →
         IsZero ((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-          (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A)))) ∧
-      (∀ K : CochainComplex Rlim.InvSystemAb.{u} ℤ,
-        ∃ (L : CochainComplex Rlim.InvSystemAb.{u} ℤ) (f : K ⟶ L) (_ : QuasiIso f),
+          (RF.obj ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj A)))) ∧
+      (∀ K : CochainComplex InvSystemAb.{u} ℤ,
+        ∃ (L : CochainComplex InvSystemAb.{u} ℤ) (f : K ⟶ L) (_ : QuasiIso f),
           ∀ p : ℤ, IsZero ((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-            (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj (L.X p))))) ∧
-      (∀ K : CochainComplex Rlim.InvSystemAb.{u} ℤ,
+            (RF.obj ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj (L.X p))))) ∧
+      (∀ K : CochainComplex InvSystemAb.{u} ℤ,
         (∀ p : ℤ, IsZero ((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-          (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj (K.X p))))) →
+          (RF.obj ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj (K.X p))))) →
         Nonempty (RF.obj (DerivedCategory.Q.obj K) ≅
           DerivedCategory.Q.obj ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K))) ∧
-      (∀ A : Rlim.InvSystemAb.{u},
+      (∀ A : InvSystemAb.{u},
         ∃ e : limit A ≅ kernel (δ A),
           ∀ n : ℕ, e.hom ≫ kernel.ι (δ A) ≫
             Pi.π (fun n : ℕ ↦ A.obj (Opposite.op n)) n =
               limit.π A (Opposite.op n)) ∧
-      (∀ A : Rlim.InvSystemAb.{u},
+      (∀ A : InvSystemAb.{u},
         Nonempty (((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-          (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) ≅
+          (RF.obj ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj A))) ≅
             cokernel (δ A))) ∧
-      (∀ A : Rlim.InvSystemAb.{u},
+      (∀ A : InvSystemAb.{u},
         IsZero ((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-          (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) →
-        ∃ w : Rlim.limitToProduct A ≫ δ A = 0,
-          (ShortComplex.mk (Rlim.limitToProduct A) (δ A) w).ShortExact) ∧
-      (∀ (RF' : DerivedCategory Rlim.InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
+          (RF.obj ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj A))) →
+        ∃ w : limitToProduct A ≫ δ A = 0,
+          (ShortComplex.mk (limitToProduct A) (δ A) w).ShortExact) ∧
+      (∀ (RF' : DerivedCategory InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
         (α' : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
           DerivedCategory.Qh ⋙ RF'),
         RF'.IsRightDerivedFunctor α'
-          (HomotopyCategory.quasiIso Rlim.InvSystemAb.{u} (ComplexShape.up ℤ)) →
-        ∀ A : Rlim.InvSystemAb.{u},
+          (HomotopyCategory.quasiIso InvSystemAb.{u} (ComplexShape.up ℤ)) →
+        ∀ A : InvSystemAb.{u},
           Nonempty (((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-            (RF'.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) ≅
+            (RF'.obj ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj A))) ≅
               cokernel (δ A))) ∧
       ∃ (commShift : RF.CommShift ℤ),
         letI : RF.CommShift ℤ := commShift
         NatTrans.CommShift α ℤ ∧ RF.IsTriangulated ∧
-          Nonempty (F ≅ DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0 ⋙ RF ⋙
+          Nonempty (F ≅ DerivedCategory.singleFunctor InvSystemAb.{u} 0 ⋙ RF ⋙
             DerivedCategory.homologyFunctor Ab.{u} 0) := by
-  classical
-  dsimp only
-  obtain ⟨hRFplus, hML, htriPlus, hcomputePlus⟩ :=
-    lim_hasPointwiseRightDerivedFunctor_and_computations.{u}
-  let := hRFplus
-  have hmono (A : Rlim.InvSystemAb.{u}) :
-      ∃ (B : Rlim.InvSystemAb.{u}) (i : A ⟶ B) (_ : Mono i),
-        (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).rightAcyclic B := by
-    obtain ⟨B, i, hi, hB⟩ := exists_mono_mittagLeffler A
-    exact ⟨B, i, hi, hML B hB⟩
-  let F : Rlim.InvSystemAb.{u} ⥤ Ab.{u} := lim
-  let RFplus := (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerived
-    DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u})
-  let αplus := (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-    DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso Rlim.InvSystemAb.{u})
-  have hmodelPlus := derivedPlus_deltaComplex_model RFplus αplus
-    (fun X hX => hcomputePlus X (fun i => hML _ (hX i)))
-  have htwo (A : Rlim.InvSystemAb.{u}) :
-      IsZero ((DerivedCategory.Plus.homologyFunctor Ab.{u} (2 : ℕ)).obj
-        (RFplus.obj ((DerivedCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) := by
-    obtain ⟨e⟩ := hmodelPlus A
-    exact (deltaComplex_higher_vanishes A 2 (by norm_num)).of_iso
-      ((DerivedCategory.homologyFunctor Ab.{u} 2).mapIso e ≪≫
-        (DerivedCategory.homologyFunctorFactors Ab.{u} 2).app (deltaComplex A))
-  obtain ⟨hRF, hreplace, hcompute⟩ :=
-    Functor.hasRightDerivedFunctor_of_isZero_rightDerived F RFplus αplus F.rightAcyclic
-      (fun A => (Functor.computesRightDerived_iff_isIso_unit_of_enough_source_acyclic_objects
-        F (fun A => by
-          obtain ⟨B, i, hi, hB⟩ := exists_mono_mittagLeffler A
-          exact ⟨B, i, hi, lim_computesRightDerived_of_mittagLeffler B hB⟩)
-        RFplus αplus ((HomotopyCategory.Plus.singleFunctor _ 0).obj A)).symm) hmono 2 htwo
-  let := hRF
-  let RF := (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived
-    DerivedCategory.Qh (HomotopyCategory.quasiIso Rlim.InvSystemAb.{u} (ComplexShape.up ℤ))
-  let α := (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit
-    DerivedCategory.Qh (HomotopyCategory.quasiIso Rlim.InvSystemAb.{u} (ComplexShape.up ℤ))
-  have hcomp := (hcompute RF α).1
-  have hmodel := derived_deltaComplex_model RF α
-    (fun K hK => hcomp K (fun i => hML _ (hK i)))
-  have hcomputeML (K : CochainComplex Rlim.InvSystemAb.{u} ℤ)
+  obtain ⟨RF, α, hRF, hcomp, hreplace, hshift, hα, htri⟩ := exists_isRightDerivedFunctor_lim.{u}
+  have hcompML (K : CochainComplex InvSystemAb.{u} ℤ)
       (hK : ∀ i : ℤ, (K.X i ⋙ forget Ab).IsMittagLeffler) :
       IsIso (α.app ((HomotopyCategory.quotient _ _).obj K)) :=
-    hcomp K (fun i => hML _ (hK i))
-  have hcomputePlusML (X : HomotopyCategory.Plus Rlim.InvSystemAb.{u})
-      (hX : ∀ i : ℤ, (X.obj.as.X i ⋙ forget Ab).IsMittagLeffler) :
-      IsIso (αplus.app X) := hcomputePlus X (fun i => hML _ (hX i))
-  have h₁iff (A : Rlim.InvSystemAb.{u}) :
-      IsZero ((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-        (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) ↔
-      Function.Surjective (Rlim.delta A) := by
-    obtain ⟨e⟩ := hmodel A
-    exact (Iso.isZero_iff ((DerivedCategory.homologyFunctor Ab.{u} 1).mapIso e ≪≫
-      (DerivedCategory.homologyFunctorFactors Ab.{u} 1).app (deltaComplex A))).trans
-        (deltaComplex_h1_zero_iff_surjective A)
-  have hac (A : Rlim.InvSystemAb.{u}) :
-      IsZero ((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-        (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) ↔ F.rightAcyclic A
-          :=
-    (h₁iff A).trans ⟨rightAcyclic_of_delta_surjective hcomputePlusML A,
-      delta_surjective_of_rightAcyclic hcomputePlusML A⟩
-  have hcoker (A : Rlim.InvSystemAb.{u}) :
-      Nonempty (((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-        (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) ≅ cokernel
-          (Rlim.delta A)) := by
-    obtain ⟨e₀, e₁, hz, hd⟩ := deltaComplex_model_data A
-    exact derived_h1_iso_cokernel_of_model RF A _ e₀ e₁ hz hd (hmodel A)
-  let commShift := Functor.IsRightDerivedFunctor.commShift RF α
-    (HomotopyCategory.quasiIso Rlim.InvSystemAb.{u} (ComplexShape.up ℤ)) ℤ
-  let : RF.CommShift ℤ := commShift
-  have hαshift : NatTrans.CommShift α ℤ := inferInstance
-  have htri : RF.IsTriangulated := by
-    have : RFplus.IsTriangulated := htriPlus
-    apply DCAG.RightDerivedBoundedDimension.isTriangulated_of_acyclic_replacements
-      F RF α F.rightAcyclic ?_ ?_ hreplace hcomp
-    · intro X Y e hX
-      exact (NatTrans.isIso_app_iff_of_iso αplus
-        ((HomotopyCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0).mapIso e)).1 hX
-    · intro X Y hX hY
-      let β := Functor.whiskerLeft (HomotopyCategory.Plus.singleFunctor Rlim.InvSystemAb.{u} 0)
-        αplus
-      have : IsIso (β.app X) := hX
-      have : IsIso (β.app Y) := hY
-      exact isIso_app_biprod β X Y
-  refine ⟨RF, α, inferInstance, ?_, ?_, ?_, ?_, ?_,
-    Rlim.limit_kernel_iso, hcoker, ?_, ?_, ?_⟩
-  · intro A p hp
-    exact derived_higher_vanishes_of_deltaComplex_model RF A (hmodel A).some p hp
-  · intro A
-    obtain ⟨e₀, e₁, hz, hd⟩ := deltaComplex_model_data A
+    hcomp K fun i ↦ surjective_delta_of_isMittagLeffler _ (hK i)
+  have hmodel := derived_deltaComplex_model RF α hcompML
+  let e (A : InvSystemAb.{u}) :=
+    derivedHomologyIso (hmodel A).some 1 ≪≫ deltaComplexHomologyOneIso A
+  have h₁ (A : InvSystemAb.{u}) := (e A).isZero_iff.trans (isZero_cokernel_delta_iff A)
+  refine ⟨RF, α, hRF, fun A p hp ↦ (deltaComplex_higher_vanishes A p hp).of_iso
+      (derivedHomologyIso (hmodel A).some p), fun A ↦ ?_,
+    fun A hA ↦ (h₁ A).2 (surjective_delta_of_isMittagLeffler A hA), fun K ↦ ?_, fun K hK ↦ ?_,
+    limit_kernel_iso, fun A ↦ ⟨e A⟩, fun A hA ↦ ⟨limitToProduct_comp_delta A,
+      shortExact_limitToProduct_delta A ((h₁ A).1 hA)⟩, fun RF' α' _ A ↦ ?_,
+    hshift, hα, htri, lim_iso_derived_homology_zero RF α hcompML⟩
+  · obtain ⟨e₀, e₁, hz, hd⟩ := deltaComplex_model_data A
     exact ⟨deltaComplex A, e₀, e₁, hz, hd, hmodel A⟩
-  · intro A hA
-    exact (h₁iff A).2 (deltaMap_surjective_of_mittagLeffler A hA)
-  · intro K
-    obtain ⟨L, f, hf, hL⟩ := hreplace K
-    exact ⟨L, f, hf, fun i => (hac (L.X i)).2 (hL i)⟩
-  · intro K hK
-    have := hcomp K (fun i => (hac (K.X i)).1 (hK i))
+  · obtain ⟨L, f, hf, hL⟩ := hreplace K
+    exact ⟨L, f, hf, fun i ↦ (h₁ _).2 (hL i)⟩
+  · have := hcomp K fun i ↦ (h₁ _).1 (hK i)
     exact termwise_limit_model_of_isIso_unit RF α K
-  · intro A hA
-    exact ⟨Rlim.limitToProduct_comp_delta A,
-      deltaShortComplex_shortExact_of_surjective A ((h₁iff A).1 hA)⟩
-  · intro RF' α' hRF' A
-    let := hRF'
-    exact derived_h1_iso_cokernel_of_rightDerivedUnique RF RF' α α' A (hcoker A)
-  · exact ⟨commShift, hαshift, htri, lim_iso_derived_homology_zero RF α hcomputeML⟩
+  · exact ⟨(DerivedCategory.homologyFunctor Ab.{u} 1).mapIso
+      ((Functor.rightDerivedUnique RF' RF α' α
+        (HomotopyCategory.quasiIso InvSystemAb.{u} (ComplexShape.up ℤ))).app
+          ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj A)) ≪≫ e A⟩
 
-end Rlim
-
-end
-
-end
-
-section
-
-set_option maxRecDepth 4096
-
-@[expose] public noncomputable section
-
-open CategoryTheory Limits DerivedCategory
-
-namespace Rlim
-
-universe u
-
-noncomputable local instance : HasDerivedCategory Ab.{u} := HasDerivedCategory.standard _
-
-noncomputable local instance : HasDerivedCategory Rlim.InvSystemAb.{u} :=
-  HasDerivedCategory.standard _
-
-noncomputable local instance : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).Additive :=
-  Functor.additive_of_preserves_binary_products _
-
-/-- Every right-derived inverse-limit functor has the same first cohomology, namely the
-cokernel of `1 - Rlim.shift`. -/
-public theorem firstDerivedLimit_iso_cokernel_of_isRightDerivedFunctor
-    (RF : DerivedCategory Rlim.InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
-    (α : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory
+/-- The first cohomology of each right derived functor of the limit is the cokernel of `1 - shift`.
+-/
+theorem firstDerivedLimit_iso_cokernel_of_isRightDerivedFunctor
+    (RF : DerivedCategory InvSystemAb.{u} ⥤ DerivedCategory Ab.{u})
+    (α : (lim : InvSystemAb.{u} ⥤ Ab.{u}).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
     (hRF : RF.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso Rlim.InvSystemAb.{u} (ComplexShape.up ℤ)))
-    (A : Rlim.InvSystemAb.{u}) :
+      (HomotopyCategory.quasiIso InvSystemAb.{u} (ComplexShape.up ℤ)))
+    (A : InvSystemAb.{u}) :
     Nonempty (((DerivedCategory.homologyFunctor Ab.{u} 1).obj
-      (RF.obj ((DerivedCategory.singleFunctor Rlim.InvSystemAb.{u} 0).obj A))) ≅
-        Rlim.firstDerivedLimit A) := by
+      (RF.obj ((DerivedCategory.singleFunctor InvSystemAb.{u} 0).obj A))) ≅
+        firstDerivedLimit A) := by
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, hAny, _⟩ :=
     lim_hasRightDerivedFunctor_and_computations.{u}
   exact hAny RF α hRF A
 
 end Rlim
-
-end
-
-end
-
-section
-
-@[expose] public noncomputable section
-
-open CategoryTheory Limits DerivedCategory
-
-namespace Rlim
-
-universe u
-
-noncomputable local instance : HasDerivedCategory Ab.{u} := HasDerivedCategory.standard _
-
-noncomputable local instance : HasDerivedCategory Rlim.InvSystemAb.{u} :=
-  HasDerivedCategory.standard _
-
-noncomputable local instance : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).Additive :=
-  Functor.additive_of_preserves_binary_products _
-
-end Rlim
-
-end
-
-end
-
-section
-
-@[expose] public noncomputable section
-
-open CategoryTheory Limits DerivedCategory
-
-namespace Rlim
-
-set_option backward.isDefEq.respectTransparency.types false
-
-noncomputable local instance : HasDerivedCategory Ab.{0} := HasDerivedCategory.standard _
-
-noncomputable local instance : HasDerivedCategory Rlim.InvSystemAb :=
-  HasDerivedCategory.standard _
-
-noncomputable local instance : (lim : Rlim.InvSystemAb ⥤ Ab.{0}).Additive :=
-  Functor.additive_of_preserves_binary_products _
-
-end Rlim
-
-end
 
 end

@@ -2,45 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedSheafHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: split in two; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; split in two; names of modules,
+docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisPushforward
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardOfSupportedPerfect
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleModelDerivedEquivalence
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedSheafHom
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedOnComplement
+public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 public import Preliminaries.Categories.Functor.FlipObjOfUncurryIso
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BraidingNatIso
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryTargetNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomTriangulated
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorHomAdjunction
+public import Preliminaries.CohomologyOnSites.InternalHom.IntoAKInjectiveComplexGlobalNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.StrictlyPerfectInduction
 public import Preliminaries.CohomologyOnSites.Perfect.DualTensorSheafHom
+public import Preliminaries.CohomologyOnSites.Perfect.DualityPairing
 public import Preliminaries.CohomologyOnSites.Perfect.Duals
-public import Preliminaries.CohomologyOnSites.InternalHom.EvaluationPerfect
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedSheafHom
+public import Preliminaries.DerivedCategories.ComponentIso
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.HomotopyColimitCoprojections
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
+public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
 
 /-!
 # The derived internal Hom on an algebraic space
 
-Let `X` be an algebraic space. This file defines the derived internal Hom
-
-`R𝓗om(-, -) : D(𝒪_X)ᵒᵖ ⥤ D(𝒪_X) ⥤ D(𝒪_X)`
-
-on the derived category of `𝒪_X`-modules, and proves the tensor–Hom adjunction and, for a
-perfect source `E`, the identification `R𝓗om(E, G) ≅ E^∨ ⊗^L G`, together with the perfectness
-of `E^∨` and the isomorphism `(E^∨)^∨ ≅ E`.
+Let `X` be an algebraic space.  For `P` in `D(𝒪_X)` the functor `- ⊗^L P` is left adjoint to
+`R𝓗om(P, -)`.  For a perfect object `E` with dual `E^∨ = R𝓗om(E, 𝒪_X)`, the dual is perfect,
+`R𝓗om(E, G) ≅ E^∨ ⊗^L G`, and `(E^∨)^∨ ≅ E`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedSheafHom`: `R𝓗om(-, -)` on `D(𝒪_X)`.
-* `AlgebraicGeometry.Space.smallEtaleDerivedTensorSheafHomAdjunction`: the adjunction
-  `- ⊗^L P ⊣ R𝓗om(P, -)`.
-* `AlgebraicGeometry.Space.smallEtaleDerivedDual`: the dual `E^∨ = R𝓗om(E, 𝒪_X)`.
-* `AlgebraicGeometry.Space.smallEtaleDerivedSheafHomIsoTensorDual`:
-  `R𝓗om(E, G) ≅ E^∨ ⊗^L G` for `E` perfect.
-* `AlgebraicGeometry.Space.smallEtaleDerivedBidualIso`: `(E^∨)^∨ ≅ E` for `E` perfect.
+* `AlgebraicGeometry.Space.smallEtaleDerivedTensorSheafHomAdjunction`: `- ⊗^L P ⊣ R𝓗om(P, -)`
+* `AlgebraicGeometry.Space.smallEtaleDerivedDual`: `E^∨ = R𝓗om(E, 𝒪_X)`
+* `AlgebraicGeometry.Space.smallEtaleDerivedSheafHomIsoTensorDual`: `R𝓗om(E, G) ≅ E^∨ ⊗^L G`
+* `AlgebraicGeometry.Space.smallEtaleDerivedBidualIso`: `(E^∨)^∨ ≅ E`
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedDual`: the dual of a perfect object is
-  perfect.
+* `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedDual`
 
 ## References
 
@@ -62,8 +69,8 @@ attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
-/-- `R𝓗om(P, G)` is the derived internal Hom of the model at the images of `P` and `G`, brought
-back along the derived equivalence. -/
+/-- The object `R𝓗om(P, G)` corresponds to the derived internal Hom of the images of `P` and `G` on
+the model site. -/
 theorem smallEtaleDerivedSheafHom_obj_obj
     (P G : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     ((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj G =
@@ -72,8 +79,8 @@ theorem smallEtaleDerivedSheafHom_obj_obj
           (op ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj P))).obj
             ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj G)) := rfl
 
-/-- Tensoring with `P` on `X` is tensoring with the image of `P` on the model, read through the
-derived equivalence. -/
+/-- The functor `- ⊗^L P` corresponds to the derived tensor product with the image of `P` on the
+model site. -/
 def smallEtaleDerivedTensorRightIso
     (P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (smallEtaleDerivedTensor B S hS X).flip.obj P ≅
@@ -89,8 +96,7 @@ def smallEtaleDerivedTensorRightIso
       (Functor.flipObjIsoOfUncurryIso (smallEtaleModelDerivedTensorIso B S hS X) P) _ ≪≫
     Functor.associator _ _ _
 
-/-- For `P` in `D(𝒪_X)`, tensoring with `P` is left adjoint to `R𝓗om(P, -)`:
-`Hom(K ⊗^L P, G) ≃ Hom(K, R𝓗om(P, G))`, naturally in `K` and `G`. -/
+/-- For `P` in `D(𝒪_X)`, the functor `- ⊗^L P` is left adjoint to `R𝓗om(P, -)`. -/
 def smallEtaleDerivedTensorSheafHomAdjunction
     (P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (smallEtaleDerivedTensor B S hS X).flip.obj P ⊣
@@ -101,7 +107,7 @@ def smallEtaleDerivedTensorSheafHomAdjunction
         (smallEtaleModelDerivedEquivalence B S hS X).symm.toAdjunction).ofNatIsoLeft
     (smallEtaleDerivedTensorRightIso B S hS X P).symm
 
-/-- The module equivalence with the model carries `𝒪_X` to the structure sheaf of the model. -/
+/-- The equivalence with modules on the model site takes `𝒪_X` to the structure sheaf. -/
 def smallEtaleModelModulesUnitIso :
     (smallEtaleModelModulesEquivalence B S hS X).functor.obj
         (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)) ≅
@@ -109,8 +115,8 @@ def smallEtaleModelModulesUnitIso :
         (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O) :=
   Iso.refl _
 
-/-- The derived equivalence with the model carries `𝒪_X` in degree zero to the structure sheaf
-of the model in degree zero. -/
+/-- The derived equivalence with the model site takes `𝒪_X` in degree `0` to the structure sheaf in
+degree `0`. -/
 def smallEtaleModelDerivedStructureSheafIso :
     (smallEtaleModelDerivedEquivalence B S hS X).functor.obj
         ((DerivedCategory.singleFunctor _ 0).obj
@@ -120,7 +126,7 @@ def smallEtaleModelDerivedStructureSheafIso :
       (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)) ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso (smallEtaleModelModulesUnitIso B S hS X)
 
-/-- **The derived dual** `E^∨ = R𝓗om(E, 𝒪_X)` of an object of `D(𝒪_X)`. -/
+/-- The derived dual `E^∨ = R𝓗om(E, 𝒪_X)` of an object `E` of `D(𝒪_X)`. -/
 abbrev smallEtaleDerivedDual
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
@@ -128,7 +134,7 @@ abbrev smallEtaleDerivedDual
     ((DerivedCategory.singleFunctor _ 0).obj
           (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)))
 
-/-- The derived dual on `X` read on the model is the derived dual of the model. -/
+/-- The derived equivalence with the model site commutes with derived duals. -/
 def smallEtaleModelDerivedDualIso
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (smallEtaleModelDerivedEquivalence B S hS X).functor.obj (smallEtaleDerivedDual B S hS X E) ≅
@@ -154,8 +160,7 @@ theorem isPerfect_smallEtaleDerivedDual
         (Opposite.op ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E))).mapIso
           (smallEtaleModelDerivedStructureSheafIso B S hS X)).symm)
 
-/-- For `E` perfect and any `G` in `D(𝒪_X)`, the derived internal Hom out of `E` is tensoring
-with its dual: `R𝓗om(E, G) ≅ E^∨ ⊗^L G`. -/
+/-- For a perfect object `E` and an object `G` of `D(𝒪_X)`, `R𝓗om(E, G) ≅ E^∨ ⊗^L G`. -/
 def smallEtaleDerivedSheafHomIsoTensorDual
     (E G : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
@@ -177,7 +182,7 @@ def smallEtaleDerivedSheafHomIsoTensorDual
           (smallEtaleDerivedDual B S hS X E, G)).symm) ≪≫
     ((smallEtaleModelDerivedEquivalence B S hS X).unitIso.app _).symm
 
-/-- A perfect object `E` of `D(𝒪_X)` is isomorphic to its double dual: `(E^∨)^∨ ≅ E`. -/
+/-- For a perfect object `E` of `D(𝒪_X)`, `(E^∨)^∨ ≅ E`. -/
 def smallEtaleDerivedBidualIso
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
@@ -196,5 +201,3 @@ def smallEtaleDerivedBidualIso
         (e.functor.obj E))).symm)
 
 end AlgebraicGeometry.Space
-
-end

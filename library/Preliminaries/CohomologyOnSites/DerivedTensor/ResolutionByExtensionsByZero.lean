@@ -2,10 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ResolutionByExtensionsByZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactness
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
+public import Mathlib.Algebra.Category.ModuleCat.Products
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
 public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ShortComplexDiagramHomology
 public import Preliminaries.ModulesOnSites.ExtensionByZeroUnitSections
@@ -23,7 +35,8 @@ public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
 public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Mathlib.CategoryTheory.Sites.EpiMono
 import Preliminaries.Tags.StacksAttribute
-import Preliminaries.CohomologyOnSites.LowerShriek.DerivedExistence
+import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
+import Mathlib.CategoryTheory.Limits.Shapes.CombinedProducts
 
 /-!
 # Resolutions by sums of extensions by zero on a ringed site
@@ -382,8 +395,11 @@ theorem exists_resolutionByDirectSumsExtensionsByZero
       f' n ≫ G.ιTruncLE ((n : ℤ) + 1) := fun n => by
     simpa only [Q', g', f', Category.assoc, Int.natCast_add, Int.natCast_one, add_assoc] using
       shifted_truncation_ladder hladder n
-  have := DCAG.Cohomology.DerivedLowerShriek.hasExactColimitsOfShape_nat
-    (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
+  have : AB5OfSize.{0, 0} A :=
+    have := AlgebraicGeometry.SheafOfModules.instAB5SheafOfModules
+      (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
+    AB5OfSize_shrink _
+  have : HasExactColimitsOfShape ℕ A := AB5OfSize.ofShape ℕ
   obtain ⟨α, hα, hαq⟩ := exists_colimit_desc_quasiIso f' (fun n => hq (n + 1)) hladder'
   refine ⟨{
     system := Functor.ofSequence g'

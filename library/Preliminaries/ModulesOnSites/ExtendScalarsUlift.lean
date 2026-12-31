@@ -2,41 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/ExtendScalarsUlift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.Algebra.Module.ULift
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
-public import Mathlib.RingTheory.TensorProduct.Basic
 
 /-!
-# Extension of scalars, universe lifts, and the honest tensor product
+# Extension of scalars and the tensor product of an algebra
 
-Let `R → S` be a map of commutative rings given by an algebra structure. Extension of scalars
-`ModuleCat.extendScalars (algebraMap R S)` sends a module `M` to `S ⊗_R M`, but the `R`-module
-structure it puts on `S` is `Module.compHom S (algebraMap R S)` rather than `Algebra.toModule`;
-the two agree by `Algebra.smul_def`, yet not syntactically, so a statement about
-`(ModuleCat.extendScalars (algebraMap R S)).obj M` and a statement about `S ⊗[R] M` are not
-interchangeable. This file crosses that boundary, and crosses a universe lift at the same time:
-a module in a small universe is lifted into the category extension of scalars acts on, and
-extension of scalars then has to be commuted past the lift.
+Extension of scalars along `algebraMap R S` uses the `R`-module structure `Module.compHom S
+(algebraMap R S)` on `S`, which is not `Algebra.toModule` by definition.
 
 ## Main definitions
 
-* `ModuleCat.extendScalarsAlgebraEquiv`: `(extendScalars (algebraMap R S)).obj M ≃ₗ[S] S ⊗[R] M`,
-  with the module universe independent of the two ring universes.
-
-## Implementation notes
-
-`PseudoCoherence.extendScalarsAlgebraMapObjIso` is the first identification for a module whose
-universe is that of both rings; the version here repeats its construction with the three
-universes independent, which is what a module category accommodating a universe lift needs.
-
-The naturality statement is phrased with `LinearMap.baseChange`, the honest base change of an
-`R`-linear map, on the right-hand side.
+* `ModuleCat.extendScalarsAlgebraEquiv`: the `S`-linear equivalence from extension of scalars to `S
+  ⊗[R] M`, for independent universes.
 -/
 
 @[expose] public noncomputable section
@@ -50,9 +32,8 @@ namespace ModuleCat
 
 variable {R : Type u₁} {S : Type u₂} [CommRing R] [CommRing S] [Algebra R S]
 
-/-- **Extension of scalars along `algebraMap R S` is the tensor product `S ⊗[R] -`.** The
-identification is the identity on elements, between the tensor product formed with the `R`-module
-structure `Module.compHom S (algebraMap R S)` on `S` and the one formed with `Algebra.toModule`. -/
+/-- Extension of scalars of `M` along `algebraMap R S` is `S ⊗[R] M`; the map is the identity on
+elements. -/
 def extendScalarsAlgebraEquiv (M : ModuleCat.{w} R) :
     ((ModuleCat.extendScalars (algebraMap R S)).obj M) ≃ₗ[S] S ⊗[R] M := by
   have hcomm : SMulCommClass R S ((ModuleCat.restrictScalars (algebraMap R S)).obj
@@ -76,7 +57,7 @@ def extendScalarsAlgebraEquiv (M : ModuleCat.{w} R) :
         _ = s • (e' z + e' z') := (smul_add s _ _).symm
         _ = s • e' (z + z') := congrArg (fun x ↦ s • x) (e'.map_add z z').symm
 
-/-- `ModuleCat.extendScalarsAlgebraEquiv` sends `s ⊗ m` to `s ⊗ m`. -/
+/-- The equivalence `extendScalarsAlgebraEquiv` sends `s ⊗ m` to `s ⊗ m`. -/
 @[simp]
 lemma extendScalarsAlgebraEquiv_apply_tmul (M : ModuleCat.{w} R) (s : S) (m : M) :
     extendScalarsAlgebraEquiv (S := S) M (s ⊗ₜ[R, algebraMap R S] m) = s ⊗ₜ[R] m := rfl

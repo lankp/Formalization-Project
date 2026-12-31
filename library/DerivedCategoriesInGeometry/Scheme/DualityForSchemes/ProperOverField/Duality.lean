@@ -2,74 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProperOverField/Duality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStructureSheaf
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCompactGeneration
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverField.LerayOverField
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingModule
-public import Mathlib.RingTheory.SimpleModule.InjectiveProjective
-public import Mathlib.RingTheory.SimpleModule.WedderburnArtin
 public import Preliminaries.Categories.Shift.ShiftSequenceShiftedHom
-public import Preliminaries.DerivedCategories.DerivedCategory.HomToSingleInjective
-public import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.DerivedCategories.DerivedCategory.InjectiveRepresents
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
 public import SchemeTheory.ConstructionsOfSchemes.DerivedGlobalSectionsLinear
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.MorphismsOfSchemes.AffineSpaceImmersion.Projective
 
 /-!
 # Duality for proper schemes over a field
 
-Let `X` be a proper scheme over a field `k`, with structure morphism `f : X ⟶ Spec k`, and let
-`ω_X^• = a(𝒪_{Spec k})` be its relative dualizing complex, the value at `𝒪_{Spec k}` of the right
-adjoint `a` of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_{Spec k})`. Part (5) of [Stacks, Tag 0FVV] asserts
-that for `K` in `D_QCoh(𝒪_X)` there are functorial isomorphisms
-`Ext^i_X(K, ω_X^•) = Hom_k(H^{-i}(X, K), k)`, compatible with shifts and distinguished triangles.
-
-The isomorphism is `α ↦ t ∘ H^{-i}(X, α)`, where `H^n(X, -) = H^n ∘ RΓ(X, -)` is `k`-linear
-hypercohomology and `t : H⁰(X, ω_X^•) ⟶ k` is the trace, the degree-zero cohomology of the counit
-`Rf_* ω_X^• ⟶ 𝒪_{Spec k}` read through `RΓ(X, -) = RΓ(Spec k, Rf_* -)` and `Γ(Spec k, 𝒪) = k`.
-Functoriality and the compatibility with shifts and triangles are then formal. Bijectivity is the
-source's argument: in degree zero, `Hom(K, ω_X^•) = Hom(Rf_* K, 𝒪_{Spec k})` by adjunction, this is
-`Hom_{D(k)}(RΓ(X, K), k)` because `RΓ(Spec k, -)` is fully faithful on `D_QCoh(𝒪_{Spec k})`
-([Stacks, Tag 06Z0]) and the Leray isomorphism, and that is `Hom_k(H⁰(X, K), k)` since `k` is an
-injective `k`-module; the other degrees follow by shifting.
+Let `f : X ⟶ Spec k` be proper, `k` a field, and let `ω_X^• = a(𝒪_{Spec k})` be the value of the
+right adjoint `a` of `Rf_*` on `D_QCoh`. Write `H^n(X, -) = H^n(RΓ(X, -))` for the `k`-linear
+hypercohomology and `t : H⁰(X, ω_X^•) ⟶ k` for the trace, the map that the counit `Rf_* ω_X^• ⟶
+𝒪_{Spec k}` induces. For `K` in `D_QCoh(𝒪_X)` the map `α ↦ t ∘ H^{-i}(X, α)` is an isomorphism
+`Ext^i_X(K, ω_X^•) ≅ Hom_k(H^{-i}(X, K), k)`.
 
 ## Main definitions
 
-* `DCAG.Duality.traceOverField` — the trace `t : H⁰(X, ω_X^•) ⟶ k`.
-* `DCAG.Duality.dualityPairing` — `α ↦ t ∘ H^{-i}(X, α)`.
-* `DCAG.Duality.dualityLinearMap` — the same as a `k`-linear map.
-* `DCAG.Duality.dualityEquiv` — **part (5) of [Stacks, Tag 0FVV]**, the `k`-linear isomorphism
-  `Ext^i_X(K, ω_X^•) ≃ Hom_k(H^{-i}(X, K), k)` for `K` in `D_QCoh(𝒪_X)`.
+* `DCAG.Duality.traceOverField`: the trace.
+* `DCAG.Duality.dualityPairing`: the map `α ↦ t ∘ H^{-i}(X, α)`.
+* `DCAG.Duality.dualityEquiv`: the `k`-linear isomorphism.
 
 ## Main results
 
-* `DCAG.Duality.bijective_dualityPairing` — the pairing is bijective in every degree.
-
-## Implementation notes
-
-The derived categories are the locally small models, at which `AlgebraicGeometry.derivedTilde` is
-an equivalence and the right adjoint of [Stacks, Tag 0A9E] exists. `k` acts on `Ext` through the
-`k`-linear structure `AlgebraicGeometry.Scheme.linearOver f` on `𝒪_X`-modules.
+* `DCAG.Duality.bijective_dualityPairing`: the pairing is bijective in every degree.
 
 ## References
 
 * [Stacks Project, Tag 0FVV](https://stacks.math.columbia.edu/tag/0FVV)
 * [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
-* [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
-* [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
+-- The locally small models of the derived categories.
 attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
@@ -78,8 +60,7 @@ universe u
 namespace DCAG.Duality
 
 /-- For a quasi-compact quasi-separated morphism to a quasi-compact quasi-separated scheme, the
-restriction of `Rf_*` to `D_QCoh` has a right adjoint ([Stacks, Tag 0A9E]); the source is
-quasi-compact and quasi-separated because the morphism and the target are. -/
+restriction of `Rf_*` to `D_QCoh` has a right adjoint ([Stacks, Tag 0A9E]). -/
 instance isLeftAdjoint_quasiCoherentDerivedPushforward_of_quasiCompact {X Y : Scheme.{u}}
     (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f] [CompactSpace Y] [QuasiSeparatedSpace Y]
     (hpush : ∀ (K : quasiCoherentDerivedCategory X) (i : ℤ),
@@ -108,9 +89,8 @@ def specFieldUnitHomologyIso :
   (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} k) 0).app _ ≪≫
     (globalSectionsOverSpecFieldUnitEquiv k).toModuleIso
 
-/-- **The trace map** `t : H⁰(X, ω_X^•) ⟶ k`: degree-zero cohomology of the counit
-`Rf_* ω_X^• ⟶ 𝒪_{Spec k}` of `Rf_* ⊣ a`, read through `RΓ(X, -) ≅ RΓ(Spec k, Rf_* -)` and
-`Γ(Spec k, 𝒪) = k`. -/
+/-- The trace `t : H⁰(X, ω_X^•) ⟶ k`: degree-zero cohomology of the counit `Rf_* ω_X^• ⟶ 𝒪_{Spec
+k}`, by `RΓ(X, -) ≅ RΓ(Spec k, Rf_* -)` and `Γ(Spec k, 𝒪) = k`. -/
 def traceOverField :
     (H⁰).obj ((derivedGlobalSectionsOver f).obj (ωX).obj) ⟶ ModuleCat.of k k :=
   (H⁰).map ((derivedGlobalSectionsOverLerayIso f).hom.app (ωX).obj ≫
@@ -120,9 +100,8 @@ def traceOverField :
       (derivedGlobalSectionsOverSpecFieldSingleIso k _).hom) ≫
     (specFieldUnitHomologyIso (k := k)).hom
 
-/-- The adjunction `Rf_* ⊣ a` on Hom-sets of `D(𝒪_X)`: a map `L ⟶ ω_X^•` corresponds to the map
-`Rf_* L ⟶ 𝒪_{Spec k}` obtained by composing its direct image with the trace. -/
-@[sga "5 III 6.1" "(6.1.1), special case"]
+/-- Maps `L ⟶ ω_X^•` correspond to maps `Rf_* L ⟶ 𝒪_{Spec k}` by direct image followed by the trace.
+See also [SGA, 5 III 6.1]. -/
 private theorem bijective_derivedPushforward_map_comp_trace (L : quasiCoherentDerivedCategory X) :
     Function.Bijective (fun g : L.obj ⟶ (ωX).obj ↦ (derivedPushforward f).map g ≫
       (relativeDualizingComplexTrace f (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
@@ -133,8 +112,9 @@ private theorem bijective_derivedPushforward_map_comp_trace (L : quasiCoherentDe
         (ObjectProperty.fullyFaithfulι _).homEquiv))
   convert e.bijective using 1
   funext g
-  simp [e, relativeDualizingComplexHomEquiv_apply]
-  rfl
+  exact (congrArg (fun z ↦ z.hom) (relativeDualizingComplexHomEquiv_apply f
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
+    (DerivedPushforward.derivedStructureSheaf (Spec (CommRingCat.of k))) L _)).symm
 
 /-- Postcomposition with an isomorphism is bijective. -/
 private theorem bijective_comp_iso {C : Type*} [Category C] {A B B' : C} (e : B ⟶ B') [IsIso e] :
@@ -156,8 +136,34 @@ private theorem comp_map_comp_eq {C D E : Type*} [Category C] [Category D] [Cate
   rw [← Category.assoc, ← H.map_comp, ← Category.assoc a, h]
   simp
 
-/-- **Degree-zero duality.** For `L` in `D_QCoh(𝒪_X)`, a map `L ⟶ ω_X^•` is determined by the
-linear form `H⁰(X, L) ⟶ H⁰(X, ω_X^•) ⟶ k` it induces, and every linear form arises. -/
+/-- Derived global sections on `Spec k` are fully faithful on `D_QCoh` ([Stacks, Tag 06Z0]). -/
+private theorem bijective_derivedGlobalSections_map
+    (M N : quasiCoherentDerivedCategory (Spec (CommRingCat.of k))) :
+    Function.Bijective (fun β : M.obj ⟶ N.obj ↦
+      (derivedGlobalSectionsOver (𝟙 (Spec (CommRingCat.of k)))).map β) := by
+  have := derivedGlobalSectionsQuasicoherent_isEquivalence (CommRingCat.of k)
+  exact ((Functor.FullyFaithful.ofFullyFaithful
+    (derivedGlobalSectionsQuasicoherent (CommRingCat.of k))).map_bijective M N).comp
+      (ObjectProperty.fullyFaithfulι _).homEquiv.symm.bijective
+
+/-- A map from an object of `D(k)` to `Γ(Spec k, 𝒪)` in degree zero is a linear form on its
+cohomology in degree zero. -/
+private theorem bijective_homologyFunctor_map_comp_specFieldUnit
+    (A : DerivedCategory (ModuleCat k)) :
+    Function.Bijective (fun m : A ⟶ (DerivedCategory.singleFunctor (ModuleCat.{u} k) 0).obj
+        ((globalSectionsOver (𝟙 (Spec (.of k)))).obj
+          (SheafOfModules.unit (Spec (CommRingCat.of k)).ringCatSheaf)) ↦
+      (H⁰).map m ≫ (specFieldUnitHomologyIso (k := k)).hom) :=
+  have : Injective ((globalSectionsOver (𝟙 (Spec (.of k)))).obj
+      (SheafOfModules.unit (Spec (CommRingCat.of k)).ringCatSheaf)) :=
+    Module.injective_object_of_injective_module k ((globalSectionsOver (𝟙 (Spec (.of k)))).obj
+      (SheafOfModules.unit (Spec (CommRingCat.of k)).ringCatSheaf))
+      (inj := Module.injective_of_isSemisimpleRing k _)
+  (bijective_comp_iso _).comp
+    (DerivedCategory.bijective_homologyFunctor_map_singleFunctor_of_injective _ _ 0)
+
+/-- For `L` in `D_QCoh(𝒪_X)`, maps `L ⟶ ω_X^•` correspond to linear forms on `H⁰(X, L)` by
+hypercohomology followed by the trace. -/
 theorem bijective_homologyFunctor_map_comp_traceOverField (L : quasiCoherentDerivedCategory X) :
     Function.Bijective (fun g : L.obj ⟶ (ωX).obj ↦
       (H⁰).map ((derivedGlobalSectionsOver f).map g) ≫ traceOverField f) := by
@@ -167,30 +173,14 @@ theorem bijective_homologyFunctor_map_comp_traceOverField (L : quasiCoherentDeri
   let sI := derivedGlobalSectionsOverSpecFieldSingleIso k
     (SheafOfModules.unit (Spec (CommRingCat.of k)).ringCatSheaf)
   let c := (specFieldUnitHomologyIso (k := k)).hom
-  -- the four bijective steps
   have h₁ := bijective_derivedPushforward_map_comp_trace f L
-  have h₂ : Function.Bijective (fun β : (derivedPushforward f).obj L.obj ⟶
-      (DerivedPushforward.derivedStructureSheaf (Spec (CommRingCat.of k))).obj ↦ G.map β) := by
-    have := derivedGlobalSectionsQuasicoherent_isEquivalence (CommRingCat.of k)
-    have hF := (Functor.FullyFaithful.ofFullyFaithful
-      (derivedGlobalSectionsQuasicoherent (CommRingCat.of k))).map_bijective
-      ((quasiCoherentDerivedPushforward f
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs f)).obj L)
-      (DerivedPushforward.derivedStructureSheaf (Spec (CommRingCat.of k)))
-    have := hF.comp (ObjectProperty.fullyFaithfulι _).homEquiv.symm.bijective
-    exact this
+  have h₂ := bijective_derivedGlobalSections_map
+    ((quasiCoherentDerivedPushforward f
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs f)).obj L)
+    (DerivedPushforward.derivedStructureSheaf (Spec (CommRingCat.of k)))
   have h₃ := bijective_comp_iso (A := G.obj ((derivedPushforward f).obj L.obj)) sI.hom
-  have : Injective ((globalSectionsOver (𝟙 (Spec (.of k)))).obj
-      (SheafOfModules.unit (Spec (CommRingCat.of k)).ringCatSheaf)) :=
-    Module.injective_object_of_injective_module k ((globalSectionsOver (𝟙 (Spec (.of k)))).obj
-      (SheafOfModules.unit (Spec (CommRingCat.of k)).ringCatSheaf))
-      (inj := Module.injective_of_isSemisimpleRing k _)
-  have h₄ : Function.Bijective (fun m : G.obj ((derivedPushforward f).obj L.obj) ⟶
-      (DerivedCategory.singleFunctor (ModuleCat.{u} k) 0).obj
-        ((globalSectionsOver (𝟙 (Spec (.of k)))).obj
-          (SheafOfModules.unit (Spec (CommRingCat.of k)).ringCatSheaf)) ↦ (H⁰).map m ≫ c) :=
-    (bijective_comp_iso c).comp
-      (DerivedCategory.bijective_homologyFunctor_map_singleFunctor_of_injective _ _)
+  have h₄ := bijective_homologyFunctor_map_comp_specFieldUnit
+    (G.obj ((derivedPushforward f).obj L.obj))
   have h₅ := bijective_iso_comp (B := ModuleCat.of k k)
     ((H⁰).map ((derivedGlobalSectionsOverLerayIso f).hom.app L.obj))
   convert h₅.comp (h₄.comp (h₃.comp (h₂.comp h₁))) using 1
@@ -204,35 +194,32 @@ theorem bijective_homologyFunctor_map_comp_traceOverField (L : quasiCoherentDeri
     ((derivedGlobalSectionsOverLerayIso f).hom.app (ωX).obj) ((derivedPushforward f).map g)
     ε.hom sI.hom c ((derivedGlobalSectionsOverLerayIso f).hom.naturality g)
 
-/-! ### The duality pairing in every degree -/
+/-! ### The pairing in every degree -/
 
 /-- `H⁰(X, -) = H⁰ ∘ RΓ(X, -)` on `D(𝒪_X)`, with values in `k`-vector spaces; its shift sequence
 is `H^n(X, -) = H^n ∘ RΓ(X, -)`. -/
 local notation "HX" => derivedGlobalSectionsOver f ⋙ DerivedCategory.homologyFunctor (ModuleCat k) 0
 
-/-- **The duality pairing.** For `α ∈ Ext^i_X(K, ω_X^•)` the linear form
-`H^{-i}(X, K) ⟶ H⁰(X, ω_X^•) ⟶ k` given by the map `α` induces on hypercohomology followed by
+/-- For `α ∈ Ext^i_X(K, ω_X^•)`, the linear form `H^{-i}(X, K) ⟶ H⁰(X, ω_X^•) ⟶ k` given by `α` and
 the trace. -/
 def dualityPairing (K : DerivedCategory X.Modules) (i : ℤ)
     (α : DerivedCategory.Ext K (ωX).obj i) :
     (DerivedCategory.homologyFunctor (ModuleCat k) (-i)).obj
       ((derivedGlobalSectionsOver f).obj K) ⟶ ModuleCat.of k k :=
-  (HX).shiftMap α (-i) 0 (by omega) ≫ traceOverField f
+  (HX).shiftMap α (-i) 0 (by lia) ≫ traceOverField f
 
-/-- **The duality pairing is compatible with composition by shifted morphisms.** For
-`β ∈ Ext^j_X(L, K)` and `α ∈ Ext^i_X(K, ω_X^•)`, the pairing of the Yoneda product
-`β.comp α ∈ Ext^{i+j}_X(L, ω_X^•)` is the pairing of `α` precomposed with the map
-`H^{-(i+j)}(X, L) ⟶ H^{-i}(X, K)` that `β` induces on hypercohomology. -/
+/-- For `β ∈ Ext^j_X(L, K)` and `α ∈ Ext^i_X(K, ω_X^•)`, the linear form of the Yoneda product of
+`β` and `α` is that of `α` composed with the map `H^{-(i+j)}(X, L) ⟶ H^{-i}(X, K)` that `β` induces.
+-/
 theorem dualityPairing_shiftedHomComp {L K : DerivedCategory X.Modules} {i j c : ℤ}
     (β : DerivedCategory.Ext L K j) (α : DerivedCategory.Ext K (ωX).obj i) (h : i + j = c) :
     dualityPairing f L c (β.comp α h) =
-      (HX).shiftMap β (-c) (-i) (by omega) ≫ dualityPairing f K i α := by
+      (HX).shiftMap β (-c) (-i) (by lia) ≫ dualityPairing f K i α := by
   exact (congrArg (· ≫ traceOverField f)
-    (Functor.shiftMap_shiftedHomComp (HX) β α h (-c) (-i) 0 (by omega) (by omega))).trans
+    (Functor.shiftMap_shiftedHomComp (HX) β α h (-c) (-i) 0 (by lia) (by lia))).trans
       (Category.assoc _ _ _)
 
-/-- On a morphism `g : K ⟶ ω_X^•` of degree zero the pairing is `H⁰(X, g)` followed by the
-trace. -/
+/-- For a morphism `g : K ⟶ ω_X^•`, the linear form is `H⁰(X, g)` followed by the trace. -/
 theorem dualityPairing_mk₀ {K : DerivedCategory X.Modules} (g : K ⟶ (ωX).obj) :
     dualityPairing f K 0 (ShiftedHom.mk₀ (0 : ℤ) rfl g) =
       (DerivedCategory.homologyFunctor (ModuleCat k) 0).map
@@ -241,7 +228,7 @@ theorem dualityPairing_mk₀ {K : DerivedCategory X.Modules} (g : K ⟶ (ωX).ob
   have := Functor.shiftMap_mk₀ (HX) g (0 : ℤ)
   exact congrArg (· ≫ traceOverField f) this
 
-/-- **Duality in degree zero, for the pairing.** -/
+/-- The pairing is bijective in degree zero. -/
 theorem bijective_dualityPairing_zero (L : quasiCoherentDerivedCategory X) :
     Function.Bijective (dualityPairing f L.obj 0) := by
   have h := (bijective_homologyFunctor_map_comp_traceOverField f L).comp
@@ -257,9 +244,8 @@ theorem bijective_dualityPairing_zero (L : quasiCoherentDerivedCategory X) :
   rw [show dualityPairing f L.obj 0 = _ from funext key]
   exact h
 
-/-- **Duality in every degree, for the pairing.** For `K` in `D_QCoh(𝒪_X)` and every `i`, the
-pairing `Ext^i_X(K, ω_X^•) ⟶ Hom_k(H^{-i}(X, K), k)` is bijective. It is reduced to degree zero
-by pairing against the identity of `K⟦-i⟧`, regarded as an element of `Ext^{-i}_X(K⟦-i⟧, K)`. -/
+/-- For `K` in `D_QCoh(𝒪_X)` and every `i`, the pairing `Ext^i_X(K, ω_X^•) ⟶ Hom_k(H^{-i}(X, K), k)`
+is bijective. -/
 theorem bijective_dualityPairing (K : quasiCoherentDerivedCategory X) (i : ℤ) :
     Function.Bijective (dualityPairing f K.obj i) := by
   have hs := DerivedCategoryB.derivedCategoryB_isStableUnderShift (A := X.Modules) _
@@ -276,11 +262,11 @@ theorem bijective_dualityPairing (K : quasiCoherentDerivedCategory X) (i : ℤ) 
         (ωX).obj)
     have e₃ := bijective_iso_comp (B := (ωX).obj⟦(0 : ℤ)⟧) (𝟙 (K.obj⟦-i⟧))
     exact e₃.comp (e₂.comp e₁)
-  have hshift : IsIso ((HX).shiftMap β (-0) (-i) (by omega)) := by
+  have hshift : IsIso ((HX).shiftMap β (-0) (-i) (by lia)) := by
     dsimp only [Functor.shiftMap, β]
     infer_instance
   have key : (fun α ↦ dualityPairing f K'.obj 0 (β.comp α (add_neg_cancel i))) =
-      (fun φ ↦ (HX).shiftMap β (-0) (-i) (by omega) ≫ φ) ∘ dualityPairing f K.obj i := by
+      (fun φ ↦ (HX).shiftMap β (-0) (-i) (by lia) ≫ φ) ∘ dualityPairing f K.obj i := by
     funext α
     exact dualityPairing_shiftedHomComp f β α (add_neg_cancel i)
   have h := (bijective_dualityPairing_zero f K').comp hcomp
@@ -289,7 +275,7 @@ theorem bijective_dualityPairing (K : quasiCoherentDerivedCategory X) (i : ℤ) 
   have hc : Function.Bijective
       (fun φ : (DerivedCategory.homologyFunctor (ModuleCat k) (-i)).obj
           ((derivedGlobalSectionsOver f).obj K.obj) ⟶ ModuleCat.of k k ↦
-        (HX).shiftMap β (-0) (-i) (by omega) ≫ φ) :=
+        (HX).shiftMap β (-0) (-i) (by lia) ≫ φ) :=
     @bijective_iso_comp _ _ _ _ _ _ hshift
   exact (Function.Bijective.of_comp_iff' hc _).1 h
 
@@ -306,30 +292,30 @@ theorem linear_shift_derivedGlobalSectionsOver_comp_homologyFunctor (n : ℤ) :
     (derivedGlobalSectionsOver f ⋙ DerivedCategory.homologyFunctor (ModuleCat k) n))
 
 omit [IsProper f] in
-/-- Additivity of the pairing in the shifted morphism, for any target `Z` and linear form `t`. -/
+/-- The pairing with a linear form `t` on `H⁰(X, Z)` is additive in the shifted morphism. -/
 theorem shiftMap_comp_hom_add {K Z : DerivedCategory X.Modules} {i : ℤ}
     (t : ((HX).shift (0 : ℤ)).obj Z ⟶ ModuleCat.of k k)
     (α₁ α₂ : DerivedCategory.Ext K Z i) :
-    ((HX).shiftMap (α₁ + α₂) (-i) 0 (by omega) ≫ t).hom =
-      ((HX).shiftMap α₁ (-i) 0 (by omega) ≫ t).hom +
-        ((HX).shiftMap α₂ (-i) 0 (by omega) ≫ t).hom := by
+    ((HX).shiftMap (α₁ + α₂) (-i) 0 (by lia) ≫ t).hom =
+      ((HX).shiftMap α₁ (-i) 0 (by lia) ≫ t).hom +
+        ((HX).shiftMap α₂ (-i) 0 (by lia) ≫ t).hom := by
   simp only [Functor.shiftMap, Functor.map_add]
   rw [Preadditive.add_comp, Preadditive.add_comp, ModuleCat.hom_add]
 
 omit [IsProper f] in
-/-- Linearity of the pairing in the shifted morphism, for any target `Z` and linear form `t`. -/
+/-- The pairing with a linear form `t` on `H⁰(X, Z)` is `k`-linear in the shifted morphism. -/
 theorem shiftMap_comp_hom_smul {K Z : DerivedCategory X.Modules} {i : ℤ}
     (t : ((HX).shift (0 : ℤ)).obj Z ⟶ ModuleCat.of k k) (c : k)
     (α : letI := Scheme.linearOver f; DerivedCategory.Ext K Z i) :
     letI := Scheme.linearOver f
-    ((HX).shiftMap (c • α) (-i) 0 (by omega) ≫ t).hom =
-      c • ((HX).shiftMap α (-i) 0 (by omega) ≫ t).hom := by
+    ((HX).shiftMap (c • α) (-i) 0 (by lia) ≫ t).hom =
+      c • ((HX).shiftMap α (-i) 0 (by lia) ≫ t).hom := by
   let := Scheme.linearOver f
   have := linear_shift_derivedGlobalSectionsOver_comp_homologyFunctor f (-i)
   simp only [Functor.shiftMap, Functor.map_smul]
   rw [Linear.smul_comp, Linear.smul_comp, ModuleCat.hom_smul]
 
-/-- **The duality map** `Ext^i_X(K, ω_X^•) ⟶ Hom_k(H^{-i}(X, K), k)`, `α ↦ t ∘ H^{-i}(X, α)`, as a
+/-- The pairing `Ext^i_X(K, ω_X^•) ⟶ Hom_k(H^{-i}(X, K), k)`, `α ↦ t ∘ H^{-i}(X, α)`, as a
 `k`-linear map. -/
 def dualityLinearMap (K : DerivedCategory X.Modules) (i : ℤ) :
     letI := Scheme.linearOver f
@@ -341,13 +327,9 @@ def dualityLinearMap (K : DerivedCategory X.Modules) (i : ℤ) :
     map_add' α₁ α₂ := shiftMap_comp_hom_add f (traceOverField f) α₁ α₂
     map_smul' c α := shiftMap_comp_hom_smul f (traceOverField f) c α }
 
-/-- **The duality isomorphisms.** Let `X` be a proper scheme over a field `k` and
-`ω_X^• = a(𝒪_{Spec k})` its relative dualizing complex. For `K` in `D_QCoh(𝒪_X)` and every `i`
-there is a `k`-linear isomorphism `Ext^i_X(K, ω_X^•) ≅ Hom_k(H^{-i}(X, K), k)`, sending `α` to
-`t ∘ H^{-i}(X, α)` with `t : H⁰(X, ω_X^•) ⟶ k` the trace (`DCAG.Duality.traceOverField`); it is
-natural in `K` (`DCAG.Duality.dualityEquiv_comp`) and compatible with shifts and distinguished
-triangles (`DCAG.Duality.dualityEquiv_shiftedHomComp`,
-`DCAG.Duality.dualityEquiv_triangle`). -/
+/-- **[Stacks, Tag 0FVV], part (5).** Let `X` be a proper scheme over a field `k` and `ω_X^• =
+a(𝒪_{Spec k})`. For `K` in `D_QCoh(𝒪_X)` and every `i` there is a `k`-linear isomorphism `Ext^i_X(K,
+ω_X^•) ≅ Hom_k(H^{-i}(X, K), k)`, sending `α` to `t ∘ H^{-i}(X, α)` with `t` the trace. -/
 @[stacks 0FVV "part (5): the isomorphisms Ext^i_X(K, ω_X) = Hom_k(H^{-i}(X, K), k)"]
 def dualityEquiv (K : quasiCoherentDerivedCategory X) (i : ℤ) :
     letI := Scheme.linearOver f

@@ -2,51 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorRaisedUnitor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 public import Preliminaries.ModulesOnSites.Sheaf.UliftTensorSheaf
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
 
 /-!
-# The left unitor of the tensor product at a raised module universe
+# The left unitor of the tensor product in a larger universe
 
-`SheafOfModules.HasGlobalPresentation` presents a sheaf of modules as a cokernel of a map between
-coproducts of copies of `SheafOfModules.uliftForPresentation (SheafOfModules.unit R)`, the
-structure sheaf with the universe of its sections raised to one containing the site.  Presenting a
-tensor product that way needs, at exactly one point, that tensoring with that object changes
-nothing — the monoidal unit.  This file provides it.
-
-Mathlib's monoidal structure on modules requires the module universe to contain the universe of
-the ring, and `Mathlib/Algebra/Category/ModuleCat/Monoidal/Basic.lean` states that the reason is
-the monoidal unit.  Here the unit is the lifted structure sheaf rather than the structure sheaf,
-the lift goes *up*, and the comparison is the composite of `ULift.moduleEquiv` on the scalar
-factor with `TensorProduct.lid`: a lifted scalar acting on a section.  So no relation between the
-module universe and the ring universe is needed, and none is assumed.
+The universe of the modules contains that of the rings.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.TensorRaised.liftedUnit`: the universe-lifted structure sheaf.
-
-## Main results
-
-* `DCAG.SheafOfModules.TensorRaised.presheafUnitorIso`: the objectwise unitor.
-* `DCAG.SheafOfModules.TensorRaised.unitorIso`: **the left unitor** — tensoring with the lifted
-  structure sheaf is the identity up to isomorphism.
-
-## Implementation notes
-
-The sheaf-level unitor is read off from the objectwise one through
-`DCAG.SheafOfModules.UliftTensor.isoOfLocallyBijective`: the tensor product receives its own
-sheafification unit (the unit of the sealed
-`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`), the target receives its
-identity, and both are locally bijective, so an isomorphism of the two sources gives one of the
-two sheaves.  No sheafification of the target is formed.
-
-Naturality of the objectwise unitor is the semilinearity of the restriction maps of a presheaf
-of modules, `PresheafOfModules.map_smul`, and nothing else.
+* `DCAG.SheafOfModules.TensorRaised.unitorIso`: the tensor product of the lifted structure sheaf
+  with a sheaf of modules is the sheaf.
 
 ## References
 
@@ -69,15 +39,13 @@ open DCAG.SheafOfModules.UliftTensor
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
-/-- The universe-lifted structure sheaf, the object a global presentation is a presentation
-by. -/
+/-- The structure sheaf, lifted to the universe of the modules. -/
 noncomputable abbrev liftedUnit (R : Sheaf J CommRingCat.{w}) :
     SheafOfModules.{max t w} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) R) :=
   SheafOfModules.uliftForPresentation.{u, v, w, w, t}
     (SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) R))
 
-/-- Tensoring with the universe-lifted structure sheaf changes nothing, objectwise: a lifted
-scalar acts on a section. -/
+/-- The tensor product of the lifted structure sheaf with a presheaf of modules is the presheaf. -/
 noncomputable def presheafUnitorIso (R : Sheaf J CommRingCat.{w})
     (N : PresheafOfModules.{max t w} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) R).obj) :
     PresheafOfModules.tensorObj (liftedUnit.{u, v, w, t} R).val N ≅ N :=
@@ -89,8 +57,7 @@ noncomputable def presheafUnitorIso (R : Sheaf J CommRingCat.{w})
       refine ModuleCat.tensor_ext fun x y ↦ ?_
       exact (N.map_smul f x.down y).symm)
 
-/-- **The left unitor at the raised universe.**  The tensor product of the universe-lifted
-structure sheaf with a sheaf of modules is that sheaf. -/
+/-- The tensor product of the lifted structure sheaf with a sheaf of modules is the sheaf. -/
 noncomputable def unitorIso [HasWeakSheafify J AddCommGrpCat.{max t w}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{max t w}] (R : Sheaf J CommRingCat.{w})
     (N : SheafOfModules.{max t w} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) R)) :

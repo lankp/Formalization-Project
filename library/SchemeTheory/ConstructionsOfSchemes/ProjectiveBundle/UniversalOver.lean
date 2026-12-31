@@ -244,9 +244,7 @@ def overQuotient (D : TautologicalDatum X F) (h : T ⟶ projectiveBundle X F)
     (hh : h ≫ projectiveBundleToBase X F = f) : InvertibleQuotient T F' where
   L := (Scheme.Modules.pullback h).obj D.twist
   invertible :=
-    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
-      (@DCAG.Modules.isInvertible_pullback _ _ h D.twist
-        ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr D.invertible))
+    @DCAG.Modules.isInvertible_pullback _ _ h D.twist D.invertible
   q := hF.hom ≫ D.overQuotientMap h hh
   epi := inferInstance
 

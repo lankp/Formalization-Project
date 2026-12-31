@@ -2,32 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatModulePointChartIndependence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.FlatFiniteTypeModuleFibre
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Different.Support.EtaleDiscreteFibres
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericPointsFiniteComponents
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Specializations
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalProperties
+public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.FlatnessOnChartDiagrams
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.Dimension
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedCriteria
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae03KM
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyClosed
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseSchematicLocusEquivalence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiRestriction
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.FlatTensorProduct
+public import SchemeTheory.MoreOnFlatness.Etale.FlatFiniteTypeNeighborhood
+public import SchemeTheory.MoreOnFlatness.EtaleLocalization.EtalePullback
 
 /-!
-# Flatness over the target at a point may be read on any chart diagram
+# Flatness at a point and squares of étale charts
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` of a big fppf site and let
-`F` be a quasi-coherent `𝒪_X`-module. `AlgebraicGeometry.Space.IsFlatOverAtPoint`, flatness of
-`F` over `Y` at a point, is stated by existentially quantifying over commuting squares of étale
-scheme charts. The condition does not depend on the square: at the point cut out by a point `u`
-of the source chart of one square it holds exactly when the restriction of `F` to that square's
-source chart is flat over its target chart at `u`.
-
-For a morphism `α : W ⟶ V` of the big fppf site, the condition at a point of the algebraic space
-`h_W` is flatness, in the ringed-space sense, of the comparison
-`AlgebraicGeometry.Space.representedZariskiRestriction` of the module over the morphism of
-representing schemes at the corresponding point of the scheme `W`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isFlatOverAtPoint_iff_isFlatOverAtOnChartDiagram`: the condition at a
-  point of the source chart of an arbitrary chart diagram.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces and `F` a quasi-coherent `𝒪_X`-module. Flatness of
+`F` over `Y` at a point of `X` can be tested on every square of étale charts with a point above it.
 
 ## References
 
@@ -47,12 +47,9 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Reading the condition on one chart diagram -/
-
-/-- For a quasi-coherent `𝒪_X`-module `F`, a commuting square `d` of étale scheme charts of `f`
-and a point `u` of its source chart, the module is flat over `Y` at the point of `|X|` cut out by
-`u` exactly when the restriction of `F` to the source chart is flat over the target chart at
-`u`. -/
+/-- Let `U ⟶ V` be a square of étale charts of `f` and `u` a point of `U`. A quasi-coherent
+`𝒪_X`-module `F` is flat over `Y` at the image of `u` if and only if `F|_U` is flat over `V` at `u`.
+-/
 theorem isFlatOverAtPoint_iff_isFlatOverAtOnChartDiagram {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
     (d : ChartDiagram B S hS X.1 Y.1 f.hom) (u : etaleChartScheme B S hS d.U) :

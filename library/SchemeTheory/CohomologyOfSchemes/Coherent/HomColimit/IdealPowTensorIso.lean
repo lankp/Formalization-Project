@@ -2,99 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Coherent/HomColimit/IdealPowTensorIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.SheavesOfModules.Coherent.HomColimit.SubmoduleKernel
-public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
 public import Preliminaries.SheavesOfModules.TensorCoherence.Basic
-public import SchemeTheory.CohomologyOfSchemes.Coherent.HomColimit.GlobalSections
 public import SchemeTheory.CohomologyOfSchemes.Coherent.HomColimit.IdealPowTensorSmul
-public import SchemeTheory.CohomologyOfSchemes.Coherent.HomColimit.IdealPowerBridge
-public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.IdealSheafResolution
-public import SchemeTheory.Schemes.ResolutionsAndBounds.SubmoduleFactorAffine
 
 /-!
-# `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` is an isomorphism for large `m`
+# The isomorphism `Iᵐ(Iⁿ ⊗ G) ≅ Iⁿ⁺ᵐ G`
 
-Let `X` be a Noetherian scheme, let `I` be a quasi-coherent sheaf of ideals on `X` and let `G` be
-a coherent `𝒪_X`-module.  Multiplication of sections is an epimorphism
-`Iⁿ ⊗_{𝒪_X} G ⟶ Iⁿ G` whose kernel `𝒦` is annihilated by `Iⁿ`.  Restricting it to the subsheaf
-`Iᵐ(Iⁿ ⊗_{𝒪_X} G)` gives a morphism
-
-`Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G`
-
-which is an epimorphism for every `m` and, for all large `m`, also a monomorphism: by Artin-Rees
-the intersection of `Iᵐ(Iⁿ ⊗_{𝒪_X} G)` with `𝒦` is contained in `Iⁿ 𝒦 = 0` once `m` exceeds the
-Artin-Rees constant by `n`.  So the morphism is an isomorphism for all large `m`.
+Let `X` be a Noetherian scheme, `I` a quasi-coherent sheaf of ideals and `G` a coherent module.  The
+multiplication `Iⁿ ⊗ G ⟶ G` maps `Iᵐ(Iⁿ ⊗ G)` onto `Iⁿ⁺ᵐ G`, and its kernel is killed by `Iⁿ`.  By
+the Artin-Rees lemma the kernel meets `Iᵐ(Iⁿ ⊗ G)` in zero for large `m`.
 
 ## Main definitions
 
-* `tensorMultipleToModule`: the composite `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ Iⁿ ⊗_{𝒪_X} G ⟶ G`, multiplication
-  of sections restricted to the subsheaf.
-* `idealPowSmulTensorToSmul`: **the morphism `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G`**, the factorization
-  of that composite through the subsheaf `I^{n+m} G` of `G`.
-* `tensorKer`: the kernel of `Iⁿ ⊗_{𝒪_X} G ⟶ Iⁿ G`, as a subsheaf of `Iⁿ ⊗_{𝒪_X} G`.
+* `idealPowSmulTensorToSmul`: the homomorphism `Iᵐ(Iⁿ ⊗ G) ⟶ Iⁿ⁺ᵐ G`.
 
 ## Main results
 
-* `isQuasicoherent_tensorModules`: a tensor product of quasi-coherent `𝒪_X`-modules is
-  quasi-coherent, in the spelling of `DCAG.AlgebraicGeometry.IdealProduct.tensorModules`.
-* `isCoherent_tensorModules_idealPow`: **`Iⁿ ⊗_{𝒪_X} G` is coherent** for `G` coherent on a
-  locally Noetherian scheme.
-* `exists_preimage_idealPowSmulTensorToSmul`: every section of `I^{n+m} G` over an affine open is
-  the image of a section of `Iᵐ(Iⁿ ⊗_{𝒪_X} G)` over that same open.
-* `epi_idealPowSmulTensorToSmul`: **`Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` is an epimorphism**, for
-  every `m`.
-* `eq_zero_of_mem_idealPow_smul_tensorKer`: `Iⁿ 𝒦 = 0` read on an affine open, where `𝒦` is the
-  kernel of `Iⁿ ⊗_{𝒪_X} G ⟶ Iⁿ G`.
-* `exists_mono_idealPowSmulTensorToSmul`: **`Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` is a monomorphism**
-  for all large `m`.
-* `exists_isIso_idealPowSmulTensorToSmul`: **`Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` is an isomorphism**
-  for all large `m`.  This is the step of the proof of the first display of [Stacks, Tag 01YB]
-  that replaces the tensor product by the product of subsheaves.
-
-## Implementation notes
-
-**Coherence of `Iⁿ ⊗_{𝒪_X} G` is Tag 01CE (6).**  No invertibility of either factor is needed:
-`AlgebraicGeometry.SheafOfModules.tensorSheaf_isCoherent` tensors two coherent sheaves of
-modules, and `AlgebraicGeometry.isCoherent_idealPow` makes `Iⁿ` coherent.  Both hypotheses have
-to be passed as terms rather than found by instance search, because the sheaf of rings is spelled
-`structureSheafRing X.toRingedSpace` there and
-`X.ringCatSheaf` here; the two are
-equal by `rfl` but not at the transparency of instance resolution.
-
-**Sections of the tensor product carry a module structure only at one spelling.**  The instance
-`Module Γ(X, U) Γ(M, U)` of `AlgebraicGeometry.Scheme.Modules` is keyed on
-`(Scheme.Modules.presheaf M).obj (op U)`, so a section whose type has been elaborated as
-`M.val.obj (op U)` instead — which is what `set` produces for a value built by
-`DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection`, and what the carrier of a
-`PresheafOfModules.Submodule.obj`
-is — is not a module and cannot be multiplied by a scalar.  Every section of
-`Iⁿ ⊗_{𝒪_X} G` below is therefore introduced by `obtain` at the spelling
-`Γ(tensorModules (idealPow I n) G, V)`, and every submodule of such sections that is produced by
-`toSubmodule.obj` is pinned with `show _ from _` before a scalar multiple or an infimum is formed
-from it, exactly as in `AlgebraicGeometry.exists_ideal_pow_smul_inf_eq`.
-
-**Epimorphy and monomorphy are proved in `SheafOfModules` and transported.**
-`AlgebraicGeometry.Scheme.Modules` carries its own `Category` instance, so `Epi` and `Mono` there
-are not the propositions the general criteria prove; each is obtained by applying the criterion
-with its category argument supplied positionally and then re-deriving the cancellation property.
-Monomorphy goes through injectivity on sections over every open, which follows from injectivity
-over the affine opens because a section vanishing on an affine neighbourhood of each point
-vanishes.
-
-**The quantifier shape.**  Epimorphy holds for every `m`; monomorphy only for `m` beyond the
-Artin-Rees constant `c` of `exists_ideal_pow_smul_inf_eq_ideal` shifted by `n`.  The statements
-below therefore produce a single constant and assert the conclusion for every `m` above it, which
-is what the colimit argument of Tag 01YB needs: it has to choose one `m` after `n` is given.
+* `epi_idealPowSmulTensorToSmul`: it is an epimorphism.
+* `exists_isIso_idealPowSmulTensorToSmul`: it is an isomorphism for large `m`.
 
 ## References
 
-* [Stacks Project, Tag 01YB](https://stacks.math.columbia.edu/tag/01YB)
-* [Stacks Project, Tag 01YA](https://stacks.math.columbia.edu/tag/01YA)
-* [Stacks Project, Tag 01CE](https://stacks.math.columbia.edu/tag/01CE)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01YA, 01YB
 -/
 
 @[expose] public section
@@ -113,15 +47,13 @@ variable {X : Scheme.{u}}
 
 /-! ### Quasi-coherence and coherence of `Iⁿ ⊗_{𝒪_X} G` -/
 
-/-- **A tensor product of quasi-coherent `𝒪_X`-modules is quasi-coherent**, in the spelling of
-the tensor product that takes its arguments in `X.Modules`. -/
-public instance isQuasicoherent_tensorModules (A B : X.Modules) [A.IsQuasicoherent]
+/-- The tensor product of two quasi-coherent modules is quasi-coherent. -/
+instance isQuasicoherent_tensorModules (A B : X.Modules) [A.IsQuasicoherent]
     [B.IsQuasicoherent] : (tensorModules A B).IsQuasicoherent :=
   @AlgebraicGeometry.tensorSheaf_isQuasicoherent X.toRingedSpace A B ‹_› ‹_›
 
-/-- **`Iⁿ ⊗_{𝒪_X} G` is coherent** for a coherent `G` on a locally Noetherian scheme: both
-factors are coherent, so [Stacks, Tag 01CE] (6) applies. -/
-public theorem isCoherent_tensorModules_idealPow [IsLocallyNoetherian X] (I : X.IdealSheafData)
+/-- On a locally Noetherian scheme `Iⁿ ⊗ G` is coherent for a coherent module `G`. -/
+theorem isCoherent_tensorModules_idealPow [IsLocallyNoetherian X] (I : X.IdealSheafData)
     (n : ℕ) (G : X.Modules) (hG : G.IsCoherent) :
     (tensorModules (idealPow I n) G).IsCoherent :=
   @AlgebraicGeometry.SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace (idealPow I n) G
@@ -129,18 +61,14 @@ public theorem isCoherent_tensorModules_idealPow [IsLocallyNoetherian X] (I : X.
 
 /-! ### The morphism `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` -/
 
-/-- Multiplication of sections restricted to `Iᵐ(Iⁿ ⊗_{𝒪_X} G)`, as a morphism
-`Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ G`. -/
-public noncomputable abbrev tensorMultipleToModule (I : X.IdealSheafData) (n m : ℕ)
+/-- The multiplication `Iᵐ(Iⁿ ⊗ G) ⟶ G`. -/
+noncomputable abbrev tensorMultipleToModule (I : X.IdealSheafData) (n m : ℕ)
     (G : X.Modules) : idealPowSmul I m (tensorModules (idealPow I n) G) ⟶ G :=
   submoduleι (idealPowerMultiple I m (tensorModules (idealPow I n) G)) ≫
     idealPowTensorToModule I n G
 
-/-- **Multiplication of sections on `Iᵐ(Iⁿ ⊗_{𝒪_X} G)` takes values in `I^{n+m} G`.**  Over an
-affine open a section of `Iᵐ(Iⁿ ⊗_{𝒪_X} G)` is a finite sum `∑ aⱼ tⱼ` with `aⱼ ∈ I(V)ᵐ`, and the
-product of a section of `Iⁿ ⊗_{𝒪_X} G` lies in `Iⁿ G`, so each summand lies in
-`I(V)ᵐ I(V)ⁿ Γ(G, V)`. -/
-public theorem mem_tensorMultipleToModule (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
+/-- The multiplication maps `Iᵐ(Iⁿ ⊗ G)` into `Iⁿ⁺ᵐ G`. -/
+theorem mem_tensorMultipleToModule (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
     [G.IsQuasicoherent] (V : X.affineOpens)
     (x : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V.1)) :
     (tensorMultipleToModule I n m G).app V.1 x ∈
@@ -168,17 +96,15 @@ public theorem mem_tensorMultipleToModule (I : X.IdealSheafData) (n m : ℕ) (G 
     Submodule.smul_mem_smul (ha j) (hmem j)
   rwa [← Submodule.smul_assoc, Ideal.smul_eq_mul, ← pow_add, Nat.add_comm m n] at hterm
 
-/-- **The morphism `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G`**, the factorization of multiplication of
-sections through the subsheaf `I^{n+m} G` of `G`. -/
-public noncomputable def idealPowSmulTensorToSmul (I : X.IdealSheafData) (n m : ℕ)
+/-- The homomorphism `Iᵐ(Iⁿ ⊗ G) ⟶ Iⁿ⁺ᵐ G` given by multiplication. -/
+noncomputable def idealPowSmulTensorToSmul (I : X.IdealSheafData) (n m : ℕ)
     (G : X.Modules) [G.IsQuasicoherent] :
     idealPowSmul I m (tensorModules (idealPow I n) G) ⟶ idealPowSmul I (n + m) G :=
   factorThruOfForallAffineOpens (idealPowerMultiple I (n + m) G)
     (tensorMultipleToModule I n m G) (mem_tensorMultipleToModule I n m G)
 
-/-- The morphism `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` does not change the value of a section: as a
-section of `G` it is the product of the factors. -/
-public theorem val_idealPowSmulTensorToSmul_app (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
+/-- The values of `Iᵐ(Iⁿ ⊗ G) ⟶ Iⁿ⁺ᵐ G` as sections of `G` are those of the multiplication. -/
+theorem val_idealPowSmulTensorToSmul_app (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
     [G.IsQuasicoherent] (V : X.Opens)
     (z : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V)) :
     (((idealPowSmulTensorToSmul I n m G).app V z).1 : Γ(G, V)) =
@@ -186,17 +112,16 @@ public theorem val_idealPowSmulTensorToSmul_app (I : X.IdealSheafData) (n m : �
 
 /-! ### The morphism is an epimorphism -/
 
-/-- Every point of an open `W` has an affine open neighbourhood contained in `W`. -/
+/-- Every point of an open `W` has an affine open neighbourhood in `W`. -/
 private theorem exists_affineOpen_mem_le (W : X.Opens) {p : X} (hp : p ∈ W) :
     ∃ V : X.affineOpens, p ∈ V.1 ∧ V.1 ≤ W := by
   obtain ⟨-, ⟨V, hVaff, rfl⟩, hpV, hVW⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (show p ∈ (W : Set X) from hp) W.isOpen
   exact ⟨⟨V, hVaff⟩, hpV, hVW⟩
 
-/-- **A multiple `(b c) g` with `b ∈ I(V)ⁿ` and `c ∈ I(V)ᵐ` is a value of multiplication of
-sections on `Iᵐ(Iⁿ ⊗_{𝒪_X} G)`**, over an affine open: the section `c (b ⊗ g)` of the tensor
-product lies in `Iᵐ(Iⁿ ⊗_{𝒪_X} G)` and multiplies out to `(b c) g`. -/
-public theorem exists_preimage_mul_smul (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
+/-- For `b ∈ I(V)ⁿ` and `c ∈ I(V)ᵐ`, the section `(b c) y` of `G` is the image of a section of
+`Iᵐ(Iⁿ ⊗ G)`. -/
+theorem exists_preimage_mul_smul (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
     [G.IsQuasicoherent] (V : X.affineOpens) {b c : Γ(X, V.1)} (hb : b ∈ I.ideal V ^ n)
     (hc : c ∈ I.ideal V ^ m) (y : Γ(G, V.1)) :
     ∃ z : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V.1),
@@ -219,11 +144,8 @@ public theorem exists_preimage_mul_smul (I : X.IdealSheafData) (n m : ℕ) (G : 
   refine Eq.trans (congrArg (fun w : Γ(G, V.1) ↦ c • w) hval) ?_
   exact (smul_smul c b y).trans (congrArg (fun r : Γ(X, V.1) ↦ r • y) (mul_comm c b))
 
-/-- **Every section of `I^{n+m} G` over an affine open is the image of a section of
-`Iᵐ(Iⁿ ⊗_{𝒪_X} G)` over the same open.**  The sections of `I^{n+m} G` over an affine open `V`
-are `I(V)^{n+m} Γ(G, V)`, and `I(V)^{n+m}` is `I(V)ⁿ I(V)ᵐ`, so each generator is covered by
-`exists_preimage_mul_smul`. -/
-public theorem exists_preimage_idealPowSmulTensorToSmul (I : X.IdealSheafData) (n m : ℕ)
+/-- On an affine open `Iᵐ(Iⁿ ⊗ G) ⟶ Iⁿ⁺ᵐ G` is surjective on sections. -/
+theorem exists_preimage_idealPowSmulTensorToSmul (I : X.IdealSheafData) (n m : ℕ)
     (G : X.Modules) [G.IsQuasicoherent] (V : X.affineOpens)
     (y : Γ(idealPowSmul I (n + m) G, V.1)) :
     ∃ z, (idealPowSmulTensorToSmul I n m G).app V.1 z = y := by
@@ -239,9 +161,8 @@ public theorem exists_preimage_idealPowSmulTensorToSmul (I : X.IdealSheafData) (
   obtain ⟨z, hz⟩ := hle ((idealPowerMultiple_obj_affineOpen I (n + m) G V).le y.2)
   exact ⟨z, Subtype.ext ((val_idealPowSmulTensorToSmul_app I n m G V.1 z).trans hz)⟩
 
-/-- **The morphism `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` is an epimorphism**, for every `m` and every
-quasi-coherent `G`. -/
-public theorem epi_idealPowSmulTensorToSmul (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
+/-- For a quasi-coherent module `G` the homomorphism `Iᵐ(Iⁿ ⊗ G) ⟶ Iⁿ⁺ᵐ G` is an epimorphism. -/
+theorem epi_idealPowSmulTensorToSmul (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
     [G.IsQuasicoherent] : Epi (idealPowSmulTensorToSmul I n m G) := by
   have hepi : @Epi (SheafOfModules.{u} X.ringCatSheaf) _ _ _
       (idealPowSmulTensorToSmul I n m G) := by
@@ -254,15 +175,13 @@ public theorem epi_idealPowSmulTensorToSmul (I : X.IdealSheafData) (n m : ℕ) (
 
 /-! ### The kernel of multiplication of sections -/
 
-/-- The kernel `𝒦` of `Iⁿ ⊗_{𝒪_X} G ⟶ Iⁿ G`, as a subsheaf of `Iⁿ ⊗_{𝒪_X} G`. -/
-public noncomputable abbrev tensorKer (I : X.IdealSheafData) (n : ℕ) (G : X.Modules) :
+/-- The kernel of `Iⁿ ⊗ G ⟶ Iⁿ G`. -/
+noncomputable abbrev tensorKer (I : X.IdealSheafData) (n : ℕ) (G : X.Modules) :
     (tensorModules (idealPow I n) G).Submodule :=
   SheafOfModules.Submodule.ker (idealPowTensorToSmul I n G)
 
-/-- **`Iⁿ 𝒦 = 0` read on an affine open**: a section of `Iⁿ ⊗_{𝒪_X} G` lying in
-`I(V)ⁿ 𝒦(V)` vanishes, each generator `a k` of that submodule doing so by
-`smul_eq_zero_of_idealPowTensorToSmul_eq_zero`. -/
-public theorem eq_zero_of_mem_idealPow_smul_tensorKer (I : X.IdealSheafData) (n : ℕ)
+/-- On an affine open `V` the ideal `I(V)ⁿ` kills the sections of the kernel of `Iⁿ ⊗ G ⟶ Iⁿ G`. -/
+theorem eq_zero_of_mem_idealPow_smul_tensorKer (I : X.IdealSheafData) (n : ℕ)
     (G : X.Modules) (V : X.affineOpens) {x : Γ(tensorModules (idealPow I n) G, V.1)}
     (hx : x ∈ I.ideal V ^ n •
       (show Submodule Γ(X, V.1) Γ(tensorModules (idealPow I n) G, V.1) from
@@ -272,10 +191,8 @@ public theorem eq_zero_of_mem_idealPow_smul_tensorKer (I : X.IdealSheafData) (n 
       ((obj_idealPow_affineOpen I n V).ge ha) hk
   · rw [hu, hv, add_zero]
 
-/-- A section of `Iᵐ(Iⁿ ⊗_{𝒪_X} G)` killed by `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` lies in the
-kernel `𝒦` of `Iⁿ ⊗_{𝒪_X} G ⟶ Iⁿ G`: the two morphisms have the same value on it as sections
-of `G`. -/
-public theorem mem_tensorKer_of_app_eq_zero (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
+/-- A section of `Iᵐ(Iⁿ ⊗ G)` with image zero in `Iⁿ⁺ᵐ G` lies in the kernel of `Iⁿ ⊗ G ⟶ Iⁿ G`. -/
+theorem mem_tensorKer_of_app_eq_zero (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules)
     [G.IsQuasicoherent] (V : X.Opens)
     (z : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V))
     (hz : (idealPowSmulTensorToSmul I n m G).app V z = 0) :
@@ -286,11 +203,9 @@ public theorem mem_tensorKer_of_app_eq_zero (I : X.IdealSheafData) (n m : ℕ) (
 
 /-! ### The morphism is a monomorphism for large `m` -/
 
-/-- **For all large `m` the morphism `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` is injective on sections
-over the affine opens.**  A section killed by it lies in `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ∩ 𝒦`, which
-Artin-Rees identifies with `I^{m-c}(Iᶜ(Iⁿ ⊗_{𝒪_X} G) ∩ 𝒦)`; for `m ≥ c + n` that is contained
-in `Iⁿ 𝒦`, which is zero. -/
-public theorem exists_eq_zero_of_app_eq_zero_affine [IsNoetherian X] (I : X.IdealSheafData)
+/-- For large `m` the homomorphism `Iᵐ(Iⁿ ⊗ G) ⟶ Iⁿ⁺ᵐ G` is injective on the sections over affine
+opens. -/
+theorem exists_eq_zero_of_app_eq_zero_affine [IsNoetherian X] (I : X.IdealSheafData)
     (n : ℕ) (G : X.Modules) [G.IsQuasicoherent] (hG : G.IsCoherent) :
     ∃ c : ℕ, ∀ m : ℕ, c ≤ m → ∀ (V : X.affineOpens)
       (z : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), V.1)),
@@ -300,8 +215,8 @@ public theorem exists_eq_zero_of_app_eq_zero_affine [IsNoetherian X] (I : X.Idea
   obtain ⟨c, hc⟩ := exists_ideal_pow_smul_inf_eq_ideal (tensorModules (idealPow I n) G)
     (tensorKer I n G) I
   refine ⟨c + n, fun m hm V z hz ↦ ?_⟩
-  have hcm : c ≤ m := by omega
-  have hnm : n ≤ m - c := by omega
+  have hcm : c ≤ m := by lia
+  have hnm : n ≤ m - c := by lia
   have hzm : (z.1 : Γ(tensorModules (idealPow I n) G, V.1)) ∈
       I.ideal V ^ m • (⊤ : Submodule Γ(X, V.1) Γ(tensorModules (idealPow I n) G, V.1)) :=
     (idealPowerMultiple_obj_affineOpen I m (tensorModules (idealPow I n) G) V).le z.2
@@ -309,10 +224,8 @@ public theorem exists_eq_zero_of_app_eq_zero_affine [IsNoetherian X] (I : X.Idea
     (Submodule.smul_mono (Ideal.pow_le_pow_right hnm) inf_le_right
       ((hc m hcm V).ge ⟨hzm, mem_tensorKer_of_app_eq_zero I n m G V.1 z hz⟩)))
 
-/-- **For all large `m` the morphism `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` is injective on sections
-over every open.**  A section killed by it is killed on an affine neighbourhood of each point of
-its domain, hence vanishes. -/
-public theorem exists_eq_zero_of_app_eq_zero [IsNoetherian X] (I : X.IdealSheafData) (n : ℕ)
+/-- For large `m` the homomorphism `Iᵐ(Iⁿ ⊗ G) ⟶ Iⁿ⁺ᵐ G` is injective on sections. -/
+theorem exists_eq_zero_of_app_eq_zero [IsNoetherian X] (I : X.IdealSheafData) (n : ℕ)
     (G : X.Modules) [G.IsQuasicoherent] (hG : G.IsCoherent) :
     ∃ c : ℕ, ∀ m : ℕ, c ≤ m → ∀ (W : X.Opens)
       (z : Γ(idealPowSmul I m (tensorModules (idealPow I n) G), W)),
@@ -325,8 +238,8 @@ public theorem exists_eq_zero_of_app_eq_zero [IsNoetherian X] (I : X.IdealSheafD
   rw [hz]
   exact map_zero _
 
-/-- **For all large `m` the morphism `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` is a monomorphism.** -/
-public theorem exists_mono_idealPowSmulTensorToSmul [IsNoetherian X] (I : X.IdealSheafData)
+/-- For large `m` the homomorphism `Iᵐ(Iⁿ ⊗ G) ⟶ Iⁿ⁺ᵐ G` is a monomorphism. -/
+theorem exists_mono_idealPowSmulTensorToSmul [IsNoetherian X] (I : X.IdealSheafData)
     (n : ℕ) (G : X.Modules) [G.IsQuasicoherent] (hG : G.IsCoherent) :
     ∃ c : ℕ, ∀ m : ℕ, c ≤ m → Mono (idealPowSmulTensorToSmul I n m G) := by
   obtain ⟨c, hc⟩ := exists_eq_zero_of_app_eq_zero I n G hG
@@ -347,13 +260,9 @@ public theorem exists_mono_idealPowSmulTensorToSmul [IsNoetherian X] (I : X.Idea
 
 /-! ### The isomorphism -/
 
-/-- **For all large `m` the morphism `Iᵐ(Iⁿ ⊗_{𝒪_X} G) ⟶ I^{n+m} G` is an isomorphism**, for a
-coherent `G` on a Noetherian scheme: it is always an epimorphism, it is a monomorphism beyond the
-Artin-Rees constant, and `X.Modules` is balanced.
-
-This is the step of the proof of the first display of [Stacks, Tag 01YB] that replaces the tensor
-product `Iⁿ ⊗_{𝒪_X} G` by the subsheaf `Iⁿ G` of `G`. -/
-public theorem exists_isIso_idealPowSmulTensorToSmul [IsNoetherian X] (I : X.IdealSheafData)
+/-- For a coherent module `G` on a Noetherian scheme, `Iᵐ(Iⁿ ⊗ G) ⟶ Iⁿ⁺ᵐ G` is an isomorphism for
+large `m`. -/
+theorem exists_isIso_idealPowSmulTensorToSmul [IsNoetherian X] (I : X.IdealSheafData)
     (n : ℕ) (G : X.Modules) [G.IsQuasicoherent] (hG : G.IsCoherent) :
     ∃ c : ℕ, ∀ m : ℕ, c ≤ m → IsIso (idealPowSmulTensorToSmul I n m G) := by
   obtain ⟨c, hc⟩ := exists_mono_idealPowSmulTensorToSmul I n G hG
@@ -363,7 +272,5 @@ public theorem exists_isIso_idealPowSmulTensorToSmul [IsNoetherian X] (I : X.Ide
   exact isIso_of_mono_of_epi _
 
 end DCAG.AlgebraicGeometry.IdealPowerColimit
-
-end
 
 end

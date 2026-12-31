@@ -1,34 +1,33 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpace/AffineChartPullbackComparison.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullbackMonoidal
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullbackTensorIso
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpace.AffineChart
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.ProjectionFormulaQuasiCoherent
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonAffine
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Composition
-public import SchemeTheory.CohomologyOfSchemes.ProjNoetherian.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Smooth
 
 /-!
 # The twisted inverse image of `Pⁿ_R → Spec R` on the chart `𝔸ⁿ_R`, for every `K`
 
 Let `π : Pⁿ_R ⟶ Spec R` be the structure morphism, `a` the twisted inverse image along `π`,
-`j : D₊(T₀) ⟶ Pⁿ_R` the standard chart and `D₊(T₀) ≅ 𝔸ⁿ_R`. Wherever the map
-`Lπ^*K ⊗ᴸ a(𝒪) ⟶ a(K)` of [Stacks, Tag 0A9S] is an isomorphism, `Lj^*a(K) ≅ Lp^*K[n]` on `𝔸ⁿ_R`,
-where `p : 𝔸ⁿ_R ⟶ Spec R` is the projection: `Lj^*` is monoidal and `Lj^*a(𝒪) ≅ 𝒪[n]`.
+`j : D₊(T₀) ⟶ Pⁿ_R` the standard chart and `D₊(T₀) ≅ 𝔸ⁿ_R`. Wherever the map `Lπ^*K ⊗ᴸ a(𝒪) ⟶ a(K)`
+of [Stacks, Tag 0A9S] is an isomorphism, `Lj^*a(K) ≅ Lp^*K[n]` on `𝔸ⁿ_R`, where `p : 𝔸ⁿ_R ⟶ Spec R`
+is the projection: `Lj^*` is monoidal and `Lj^*a(𝒪) ≅ 𝒪[n]`.
+
+## References
+
+* [Stacks Project, Tag 0A9S](https://stacks.math.columbia.edu/tag/0A9S)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory
 open DCAG.AlgebraicGeometry.ProjPolyChart
@@ -45,10 +44,9 @@ theorem chartIsoAffineSpace_inv_comp (R : CommRingCat.{u}) (n : ℕ) :
       Spec.map (CommRingCat.ofHom (MvPolynomial.C : R →+* MvPolynomial (Fin n) R)) := by
   rw [← chartIsoAffineSpace_hom_comp, Iso.inv_hom_id_assoc]
 
-/-- **`a_π(K)` on the chart `D₊(T₀) ≅ 𝔸ⁿ_R` is `Lp^*K[n]`**, for `π : Pⁿ_R ⟶ Spec R` and
-`p : 𝔸ⁿ_R ⟶ Spec R`, wherever the comparison map `Lπ^*K ⊗ᴸ a_π(𝒪) ⟶ a_π(K)` of
-[Stacks, Tag 0A9S] is invertible (built from the monoidal structure of `Lπ^*` and the right
-unitor). -/
+/-- `a_π(K)` on the chart `D₊(T₀) ≅ 𝔸ⁿ_R` is `Lp^*K[n]`, for `π : Pⁿ_R ⟶ Spec R` and
+`p : 𝔸ⁿ_R ⟶ Spec R`, wherever the comparison map `Lπ^*K ⊗ᴸ a_π(𝒪) ⟶ a_π(K)` of [Stacks, Tag 0A9S] is
+invertible (built from the monoidal structure of `Lπ^*` and the right unitor). -/
 theorem nonempty_chart_twistedInverseImage_iso_of_isIso (R : CommRingCat.{u}) (n : ℕ)
     (K : quasiCoherentDerivedCategory (Spec R))
     (hK : IsIso (twistedInverseImageCompareWithPullback (projToSpecCoeff R n)
@@ -86,11 +84,11 @@ theorem nonempty_chart_twistedInverseImage_iso_of_isIso (R : CommRingCat.{u}) (n
     (shiftFunctor _ (n : ℤ)).mapIso
       ((restrictedDerivedRestrictIsoQuasiCoherentDerivedPullback eA.inv).app _ ≪≫
         (quasiCoherentDerivedPullbackCompIso eA.inv (a ≫ π)).app K ≪≫
-        eqToIso (congrArg (fun g => (quasiCoherentDerivedPullback' g).obj K)
+        eqToIso (congrArg (fun g ↦ (quasiCoherentDerivedPullback' g).obj K)
           (chartIsoAffineSpace_inv_comp R n)))⟩
 
-/-- **`a_π(K)` on the chart `D₊(T₀) ≅ 𝔸ⁿ_R` is `Lp^*K[n]`** for a Noetherian ring `R`: the map
-of [Stacks, Tag 0A9S] for `π : Pⁿ_R ⟶ Spec R` is invertible over the affine base `Spec R`. -/
+/-- `a_π(K)` on the chart `D₊(T₀) ≅ 𝔸ⁿ_R` is `Lp^*K[n]` for a Noetherian ring `R`: the map of
+[Stacks, Tag 0A9S] for `π : Pⁿ_R ⟶ Spec R` is invertible over the affine base `Spec R`. -/
 theorem nonempty_chart_twistedInverseImage_iso (R : CommRingCat.{u}) [IsNoetherianRing R]
     (n : ℕ)
     (K : quasiCoherentDerivedCategory (Spec R)) :
@@ -105,8 +103,6 @@ theorem nonempty_chart_twistedInverseImage_iso (R : CommRingCat.{u}) [IsNoetheri
   have : AlgebraicGeometry.Smooth (projToSpecCoeff R n) := smooth_projToSpecCoeff R n
   exact nonempty_chart_twistedInverseImage_iso_of_isIso R n K
     (isIso_twistedInverseImageCompareWithPullback_of_specTarget (projToSpecCoeff R n) _ _
-      (quasiCoherentDerivedTensorRightUnitor _) (fun _ _ => rfl) K)
+      (quasiCoherentDerivedTensorRightUnitor _) (fun _ _ ↦ rfl) K)
 
 end DCAG.Duality.ProjectiveSpace
-
-end

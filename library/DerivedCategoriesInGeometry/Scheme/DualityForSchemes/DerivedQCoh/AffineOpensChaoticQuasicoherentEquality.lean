@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/AffineOpensChaoticQuasicoherentEquality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -11,103 +11,36 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Affi
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Item (4) of [Stacks, Tag 0GZZ] as the quasi-coherent modules for the chaotic topology
+# The right adjoint of `Rf_*` for a quasi-compact quasi-separated morphism
 
-`Scheme/DerivedCategoriesOfSchemes/AffineOpensChaoticPresheafBridge.lean` leaves one
-statement between this development and [Stacks, Tag 0A9E]: the equality of object properties on
-`SheafOfModules.{u} 𝒪_⊥` for `𝒪` the structure sheaf of the affine Zariski site of a scheme `X`,
-
-```
-DCAG.Cohomology.CompareTopologies.imageOfLE bot_le 𝒪 (quasi-coherent modules on X_{affine,Zar})
-  = SheafOfModules.isQuasicoherentOnSite 𝒪_⊥
-```
-
-between the class in which the second conclusion of [Stacks, Tag 07A8] delivers item (4) of
-[Stacks, Tag 0GZZ] — the image of the quasi-coherent modules under `ε_*` — and the class of
-modules which are quasi-coherent for the chaotic topology. This file proves it, and draws the
-consequences.
-
-## Main results
-
-* `AlgebraicGeometry.Scheme.isQuasicoherentOnSite_le_imageOfLE_affineChaotic` — the inclusion
-  that was missing: **a quasi-coherent module for the chaotic topology on the affine opens of a
-  scheme is the coarsening of a quasi-coherent module for the Zariski topology.**
-* `AlgebraicGeometry.Scheme.imageOfLE_eq_isQuasicoherentOnSite_affineChaotic` — **the equality**,
-  together with `…imageOfLE_le_isQuasicoherentOnSite_affineChaotic`.
-* `AlgebraicGeometry.exists_generating_family_quasiCoherentDerivedCategory` — **a generating
-  family in the sense of [Stacks, Tag 0GYG] for `D_QCoh(𝒪_X)`, indexed by a `Type u`, for an
-  arbitrary scheme and with no hypothesis.**
-* `AlgebraicGeometry.isLeftAdjoint_qcqsQuasiCoherentDerivedPushforward` — **[Stacks, Tag 0A9E]**:
-  for a quasi-compact quasi-separated morphism of schemes with quasi-compact target,
-  `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` has a right adjoint. No hypothesis is carried.
+Let `X` be a scheme.  The quasi-coherent modules on its affine opens for the chaotic topology are
+the images of those for the Zariski topology.  So `D_QCoh(𝒪_X)` is equivalent to the derived
+category of modules on the affine opens with quasi-coherent cohomology, for the chaotic topology,
+and has a generating family.  This gives the right adjoint of `Rf_*`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.imageOfLEQcohCohomologyEquivalence` and
-  `AlgebraicGeometry.Scheme.quasicoherentDerivedQcohCohomologyEquivalence` — the chain
-  (1) ≃ (2) ≃ (3) ≃ (4) of [Stacks, Tag 0GZZ] with item (4) read as
-  `DCAG.ModulesOnACategory.QuasiCoherentCohomology.qcohCohomologyProperty`, the spelling in
-  which the generating family of [Stacks, Tag 0GYG] is produced.
+* `AlgebraicGeometry.Scheme.quasicoherentDerivedQcohCohomologyEquivalence`: the equivalence of
+  `D_QCoh(𝒪_X)` with that derived category.
 
-## The missing inclusion
+## Main results
 
-Unwound through [Stacks, Tag 0GZN],
-`DCAG.SheafOfModules.isQuasicoherent_iff_canonicalMap_isIso`, a quasi-coherent module `N` for
-the chaotic topology is exactly a *cartesian* presheaf of modules on the affine opens: all its
-base-change comparisons `N(U) ⊗_{Γ(X, U)} Γ(X, V) ⟶ N(V)` are isomorphisms. Two things then have
-to be said, and both are about the Zariski topology.
-
-* `N` is a **Zariski sheaf**, so that it is the coarsening of a sheaf of modules on
-  `(X_{affine, Zar}, 𝒪)` at all. This is Zariski descent for modules,
-  `AlgebraicGeometry.Scheme.isSheaf_affineOpensTopology_of_cartesian`.
-* That sheaf is **quasi-coherent for the Zariski topology**. This is
-  `DCAG.SheafOfModules.isQuasicoherentOnSite_of_canonicalMap_isIso`, which produces a global
-  presentation over the chaotic covering of each object and transports it to the finer topology
-  by `SheafOfModules.IsQuasicoherentOnSite.of_coarser`; the cartesian condition is the same one.
-
-Coarsening changes neither the underlying presheaf of modules nor the morphisms,
-`SheafOfModules.ofLE_obj_val`, and the sheaf condition is a proposition, so the witnessing
-isomorphism `ε_*M ≅ N` is the identity.
-
-## From the equality to [Stacks, Tag 0A9E]
-
-The equality turns the chain
-`AlgebraicGeometry.Scheme.quasicoherentDerivedAffineChaoticEquivalenceLocallySmall`, whose target
-is the derived subcategory of the image class, into one whose target is the derived subcategory of
-the quasi-coherent modules for the chaotic topology; composed with
-`AlgebraicGeometry.Scheme.affineChaoticQcohCohomologyEquivalence`'s passage from sheaves to
-presheaves this is an equivalence
-
-`D_QCoh(𝒪_X) ≌ D_QCoh(X_affine, 𝒪)`
-
-onto the subcategory cut out by
-`DCAG.ModulesOnACategory.QuasiCoherentCohomology.qcohCohomologyProperty`. That is the category
-on which `AlgebraicGeometry.exists_generating_family_qcohCohomology_affineChaotic` produces a
-generating family indexed by a `Type u` with no hypothesis, so
-`CategoryTheory.exists_generating_family_of_equivalence` carries the family to `D_QCoh(𝒪_X)`, and
-`DCAG.Duality.DerivedPushforward.isLeftAdjoint_qcqsQuasiCoherentDerivedPushforward_of_generating`
-— which has [Stacks, Tag 08DZ] and part (1) of [Stacks, Tag 08D5] already discharged — turns it
-into the right adjoint of `Rf_*`.
-
-Tag 0A9E assumes `X` and `Y` quasi-compact and quasi-separated; the statement below assumes `f`
-quasi-compact and quasi-separated and `Y` quasi-compact, which those hypotheses imply, so it is
-the tag and a little more.
+* `AlgebraicGeometry.Scheme.imageOfLE_eq_isQuasicoherentOnSite_affineChaotic`: the equality of the
+  two classes of modules.
+* `AlgebraicGeometry.exists_generating_family_quasiCoherentDerivedCategory`: a generating family of
+  `D_QCoh(𝒪_X)` in the sense of [Stacks, Tag 0GYG].
+* `AlgebraicGeometry.isLeftAdjoint_qcqsQuasiCoherentDerivedPushforward`: [Stacks, Tag 0A9E], for `f`
+  quasi-compact and quasi-separated with quasi-compact target.
 
 ## References
 
 * [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
 * [Stacks Project, Tag 0GZZ](https://stacks.math.columbia.edu/tag/0GZZ)
-* [Stacks Project, Tag 0GZX](https://stacks.math.columbia.edu/tag/0GZX)
-* [Stacks Project, Tag 0GZN](https://stacks.math.columbia.edu/tag/0GZN)
-* [Stacks Project, Tag 07A8](https://stacks.math.columbia.edu/tag/07A8)
 * [Stacks Project, Tag 0GYG](https://stacks.math.columbia.edu/tag/0GYG)
-* [Stacks Project, Tag 08DZ](https://stacks.math.columbia.edu/tag/08DZ)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- `D(R)` for sheaves of modules on a small site and `D(𝒪_X)`, in the locally small models, which
+-- are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -122,18 +55,10 @@ namespace AlgebraicGeometry
 
 variable (X : Scheme.{u})
 
-/-! ### The missing inclusion, and the equality -/
+/-! ### Quasi-coherent modules for the two topologies -/
 
-/-- **A quasi-coherent module for the chaotic topology on the affine opens of a scheme lies in
-the image of `ε_*`.** This is the inclusion of object properties on `SheafOfModules.{u} 𝒪_⊥`
-converse to `AlgebraicGeometry.Scheme.imageOfLE_le_isQuasicoherentOnSite_affineChaotic`.
-
-By [Stacks, Tag 0GZN] the hypothesis says that `N` is cartesian; it is then a Zariski sheaf by
-`AlgebraicGeometry.Scheme.isSheaf_affineOpensTopology_of_cartesian`, hence the coarsening of a
-sheaf of modules `M` on `(X_{affine, Zar}, 𝒪)` with the same underlying presheaf, and `M` is
-quasi-coherent for the Zariski topology by
-`DCAG.SheafOfModules.isQuasicoherentOnSite_of_canonicalMap_isIso` applied to the same cartesian
-condition. -/
+/-- **A quasi-coherent module on the affine opens of a scheme for the chaotic topology is the image
+of one for the Zariski topology.** -/
 theorem Scheme.isQuasicoherentOnSite_le_imageOfLE_affineChaotic :
     SheafOfModules.isQuasicoherentOnSite.{u, u, u, u}
         (DCAG.SheafOfModules.Tensor.ringSheaf X.affineChaoticRingedSite.O) ≤
@@ -154,19 +79,8 @@ theorem Scheme.isQuasicoherentOnSite_le_imageOfLE_affineChaotic :
   exact DCAG.SheafOfModules.isQuasicoherentOnSite_of_canonicalMap_isIso
     X.affineZariskiRingedSite _ (fun {_ _} f ↦ hcan f)
 
-/-- **Item (4) of [Stacks, Tag 0GZZ] in its two spellings on modules.** The image under `ε_*` of
-the quasi-coherent modules on the affine Zariski site of a scheme is exactly the class of
-quasi-coherent modules for the chaotic topology.
-
-The two inclusions are
-`AlgebraicGeometry.Scheme.imageOfLE_le_isQuasicoherentOnSite_affineChaotic`, which is the
-cartesian property of a quasi-coherent module, and
-`AlgebraicGeometry.Scheme.isQuasicoherentOnSite_le_imageOfLE_affineChaotic`, which is Zariski
-descent.
-
-[Stacks, Tag 0GZZ] (not registered here: this is not the whole statement of the tag): item (4) as
-the image class of Tag 07A8 is item (4) as quasi-coherence
--/
+/-- **The images of the quasi-coherent modules on the affine opens of a scheme for the Zariski
+topology are the quasi-coherent modules for the chaotic topology.**  See also [Stacks, Tag 0GZZ]. -/
 theorem Scheme.imageOfLE_eq_isQuasicoherentOnSite_affineChaotic :
     DCAG.Cohomology.CompareTopologies.imageOfLE
         (bot_le : (⊥ : GrothendieckTopology X.affineZariskiRingedSite.C) ≤
@@ -179,12 +93,10 @@ theorem Scheme.imageOfLE_eq_isQuasicoherentOnSite_affineChaotic :
   le_antisymm X.imageOfLE_le_isQuasicoherentOnSite_affineChaotic
     X.isQuasicoherentOnSite_le_imageOfLE_affineChaotic
 
-/-! ### Item (4) in the spelling of the generating family -/
+/-! ### The equivalence with the modules for the chaotic topology -/
 
-/-- **The derived subcategory of the image class of [Stacks, Tag 07A8] is item (4) of
-[Stacks, Tag 0GZZ] as `qcohCohomologyProperty`.** This is
-`AlgebraicGeometry.Scheme.affineChaoticQcohCohomologyEquivalence` with its source rewritten
-along `AlgebraicGeometry.Scheme.imageOfLE_eq_isQuasicoherentOnSite_affineChaotic`. -/
+/-- The derived category cut out by the images of the quasi-coherent modules for the Zariski
+topology is the derived category of presheaves of modules with quasi-coherent cohomology. -/
 def Scheme.imageOfLEQcohCohomologyEquivalence :
     (DerivedCategoryB.derivedCategoryB
         (DCAG.Cohomology.CompareTopologies.imageOfLE
@@ -197,32 +109,19 @@ def Scheme.imageOfLEQcohCohomologyEquivalence :
       (qcohCohomologyProperty.{u} X.affineChaoticRingedSite).FullSubcategory :=
   X.imageOfLE_eq_isQuasicoherentOnSite_affineChaotic ▸ X.affineChaoticQcohCohomologyEquivalence
 
-/-- **The chain (1) ≃ (2) ≃ (3) ≃ (4) of [Stacks, Tag 0GZZ] at the locally small model, with item
-(4) read as `qcohCohomologyProperty`.** The derived category of `𝒪_X`-modules with quasi-coherent
-cohomology, in the spelling `DCAG.Duality.quasiCoherentDerivedCategory X` the duality
-development uses, is equivalent to `D_QCoh(X_affine, 𝒪)` in the spelling in which the generating
-family of [Stacks, Tag 0GYG] is produced. No hypothesis is carried.
-
-[Stacks, Tag 0GZZ] (not registered here: this is not the whole statement of the tag): the chain
-(1) = (2) = (3) = (4), locally small model, (4) on presheaves
--/
+/-- **The equivalence of `D_QCoh(𝒪_X)` with the derived category of presheaves of modules on the
+affine opens with quasi-coherent cohomology**: the categories (1) and (4) of [Stacks, Tag 0GZZ]. -/
 def Scheme.quasicoherentDerivedQcohCohomologyEquivalence :
     DCAG.Duality.quasiCoherentDerivedCategory X ≌
       (qcohCohomologyProperty.{u} X.affineChaoticRingedSite).FullSubcategory :=
   X.quasicoherentDerivedAffineChaoticEquivalenceLocallySmall.trans
     X.imageOfLEQcohCohomologyEquivalence
 
-/-! ### [Stacks, Tag 0A9E] -/
+/-! ### The right adjoint of the derived pushforward -/
 
-/-- **A generating family in the sense of [Stacks, Tag 0GYG] for `D_QCoh(𝒪_X)`, indexed by a
-`Type u`.** For an arbitrary scheme `X : Scheme.{u}`, with no hypothesis, there is a family
-`E : ι → D_QCoh(𝒪_X)` with `ι : Type u` which detects nonzero objects and through which every
-morphism into a countable direct sum factors.
-
-This is `AlgebraicGeometry.exists_generating_family_qcohCohomology_affineChaotic`, which produces
-such a family on the affine site, transported along
-`AlgebraicGeometry.Scheme.quasicoherentDerivedQcohCohomologyEquivalence` by
-`CategoryTheory.exists_generating_family_of_equivalence`. -/
+/-- **A generating family of `D_QCoh(𝒪_X)`**, for an arbitrary scheme `X` and in the sense of
+[Stacks, Tag 0GYG]: a small family `E` that detects nonzero objects and through which each morphism
+from an `E i` to a countable direct sum factors. -/
 theorem exists_generating_family_quasiCoherentDerivedCategory :
     ∃ (ι : Type u) (E : ι → DCAG.Duality.quasiCoherentDerivedCategory X),
       (∀ K : DCAG.Duality.quasiCoherentDerivedCategory X, ¬ IsZero K →
@@ -236,21 +135,10 @@ theorem exists_generating_family_quasiCoherentDerivedCategory :
   exact ⟨ι, _, h1, h2⟩
 
 open DCAG.Duality.DerivedPushforward in
-/-- **[Stacks, Tag 0A9E].** Let `f : X ⟶ Y` be a quasi-compact quasi-separated morphism of
-schemes with `Y` quasi-compact. Then `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` has a right adjoint, the
-twisted inverse image `f^×`.
-
-The source assumes `X` and `Y` quasi-compact and quasi-separated, which gives these hypotheses:
-`Y` is quasi-compact; `f` is quasi-compact because `X` is and `Y` is quasi-separated; and `f` is
-quasi-separated because `X` is.
-
-The generating family of [Stacks, Tag 0GYG] is
-`AlgebraicGeometry.exists_generating_family_quasiCoherentDerivedCategory`, and
-`DCAG.Duality.DerivedPushforward.isLeftAdjoint_qcqsQuasiCoherentDerivedPushforward_of_generating`
-supplies the rest of the source's argument: part (1) of [Stacks, Tag 08D5], that `Rf_*` preserves
-quasi-coherence of cohomology, and [Stacks, Tag 08DZ], that the restricted functor commutes with
-direct sums. -/
-@[stacks 0A9E "for a quasi-compact quasi-separated morphism with quasi-compact target"]
+/-- **[Stacks, Tag 0A9E].**  Let `f : X ⟶ Y` be a quasi-compact quasi-separated morphism of schemes
+with `Y` quasi-compact.  Then `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` has a right adjoint.  The source
+takes `X` and `Y` quasi-compact and quasi-separated, which implies these hypotheses. -/
+@[stacks 0A9E]
 theorem isLeftAdjoint_qcqsQuasiCoherentDerivedPushforward {X Y : Scheme.{u}} (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f] [CompactSpace Y] :
     (DCAG.Duality.quasiCoherentDerivedPushforward f

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -17,10 +17,6 @@ import Preliminaries.Tags.EgaSgaAttribute
 Let `A → B` be a map of commutative rings. Derived extension of scalars along it preserves a
 Tor-amplitude bound: if `K` is an object of `D(A)` with Tor amplitude in `[a, b]`, then
 `K ⊗_A^L B` has Tor amplitude in `[a, b]` as an object of `D(B)`. This is Stacks 066L.
-
-The derived tensor products on `D(A)` and `D(B)` and the derived extension of scalars
-`D(A) ⥤ D(B)` are universally quantified certified data, as in
-`Preliminaries.MoreOnAlgebra.TorAmplitude.Defs` (Stacks 0652).
 
 ## Main results
 
@@ -37,9 +33,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
 namespace DCAG.TorAmplitude
 
 attribute [local instance] HasDerivedCategory.standard
-
-set_option maxRecDepth 4096
-set_option backward.isDefEq.respectTransparency false
 
 /-! ### Generic left derived functors of termwise functors -/
 
@@ -93,6 +86,7 @@ private noncomputable def mapDerivedCounitHomotopy :
   (mapHomotopyDerived F).totalLeftDerivedCounit DerivedCategory.Qh
     (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
 
+/-- The functor on the derived category is the left derived functor on the homotopy category. -/
 private instance isLeftDerivedFunctor_mapDerivedCounitHomotopy :
     (mapDerived F).IsLeftDerivedFunctor (mapDerivedCounitHomotopy F)
       (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)) := by
@@ -117,6 +111,7 @@ private noncomputable def mapDerivedCounit :
     whiskerLeft (HomotopyCategory.quotient C (ComplexShape.up ℤ))
       (mapDerivedCounitHomotopy F) ≫ (quotientCompMapHomotopyDerivedIso F).hom
 
+/-- The functor on the derived category is the left derived functor on complexes. -/
 private instance isLeftDerivedFunctor_mapDerivedCounit :
     (mapDerived F).IsLeftDerivedFunctor (mapDerivedCounit F)
       (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)) :=
@@ -150,7 +145,7 @@ private lemma isIso_mapDerivedCounit_app (P : CochainComplex C ℤ) [P.IsKProjec
   dsimp only [mapDerivedCounit, NatTrans.comp_app, whiskerRight_app, whiskerLeft_app]
   infer_instance
 
-/-- **The K-projective comparison.** For an additive functor `F` whose left derived functor
+/-- The K-projective comparison. For an additive functor `F` whose left derived functor
 along `Qh` exists pointwise, the counit of *any* total left derived functor of `F` applied
 termwise is invertible at a K-projective complex. -/
 private lemma isIso_counit_app_of_isKProjective
@@ -282,9 +277,7 @@ private instance extendScalars_isLeftAdjoint (f : A →+* B) :
     (ModuleCat.extendScalars.{u, u, u} f).IsLeftAdjoint :=
   (ModuleCat.extendRestrictScalarsAdj.{u, u, u} f).isLeftAdjoint
 
-set_option maxHeartbeats 2000000 in
 -- Instance search for `Projective (X ⊞ Y)` unfolds the `ModuleCat` biproduct, which is slow.
-
 /-- Stacks 0794 applies to extension of scalars: its left derived functor along
 `Qh : K(A) ⥤ D(A)` is defined at every object. -/
 private instance hasPointwiseLeftDerivedFunctor_extendScalars (f : A →+* B) :
@@ -292,7 +285,7 @@ private instance hasPointwiseLeftDerivedFunctor_extendScalars (f : A →+* B) :
       (HomotopyCategory.quasiIso (ModuleCat.{u} A) (ComplexShape.up ℤ)) :=
   CategoryTheory.Functor.hasPointwiseLeftDerivedFunctor_of_acyclic_mapHomologicalComplex
     _ (projectiveObjects A) projectiveObjects_biprod projectiveObjects_cover
-    (fun a L hLE hP hac =>
+    (fun a L hLE hP hac ↦
       acyclic_mapHomologicalComplex_of_projective (ModuleCat.extendScalars.{u, u, u} f) a L
         hLE hP hac)
 
@@ -318,7 +311,7 @@ private noncomputable def tensorModuleRightSingleIso {S : Type u} [CommRing S]
       (ComplexShape.up ℤ)).symm.app Z ≪≫
     (DCAG.TorAmplitude.FaithfullyFlat.singleTensorLeftMapHomologicalComplexIso N Z).symm
 
-/-- **The projection formula.** The termwise tensor product over `B` of the base change of `P`
+/-- The projection formula. The termwise tensor product over `B` of the base change of `P`
 with a `B`-module `M`, restricted to `A`, is the termwise tensor product over `A` of `P` with
 `M`. -/
 private noncomputable def restrictTensorExtendIso (M : ModuleCat.{u} B)
@@ -364,14 +357,69 @@ private lemma isZero_homology_tensor_extendScalars (M : ModuleCat.{u} B)
 
 /-! ### Stacks 066L -/
 
-/-- **Stacks 066L.** Let `A → B` be a map of commutative rings and let `K` be an object of
-`D(A)` with Tor amplitude in `[a, b]`. Then `K ⊗_A^L B` has Tor amplitude in `[a, b]` as an
-object of `D(B)`.
+/-- The base change has the same Tor amplitude, computed on a representative. -/
+private theorem hasTorAmplitude_extendDerived_of_kFlat {A B : Type u} [CommRing A] [CommRing B]
+    [Algebra A B]
+    {extendDerived : DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory (ModuleCat.{u} B)}
+    {extendComparison : DerivedCategory.Q ⋙ extendDerived ⟶ (ModuleCat.extendScalars (algebraMap A
+      B)).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q}
+    (extendIsLeftDerived : extendDerived.IsLeftDerivedFunctor extendComparison
+      (HomologicalComplex.quasiIso (ModuleCat.{u} A) (ComplexShape.up ℤ)))
+    {derivedTensorA : DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory (ModuleCat.{u} A) ⥤
+      DerivedCategory (ModuleCat.{u} A)}
+    {comparisonA : ∀ M : ModuleCat.{u} A, DerivedCategory.Q ⋙ derivedTensorA.flip.obj
+      ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj M) ⟶ (tensorModuleRight
+      M).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q}
+    (isLeftDerivedA : ∀ M : ModuleCat.{u} A, (derivedTensorA.flip.obj
+      ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj M)).IsLeftDerivedFunctor (comparisonA
+      M) (HomologicalComplex.quasiIso (ModuleCat.{u} A) (ComplexShape.up ℤ)))
+    {derivedTensorB : DerivedCategory (ModuleCat.{u} B) ⥤ DerivedCategory (ModuleCat.{u} B) ⥤
+      DerivedCategory (ModuleCat.{u} B)}
+    {comparisonB : ∀ M : ModuleCat.{u} B, DerivedCategory.Q ⋙ derivedTensorB.flip.obj
+      ((DerivedCategory.singleFunctor (ModuleCat.{u} B) 0).obj M) ⟶ (tensorModuleRight
+      M).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q}
+    (isLeftDerivedB : ∀ M : ModuleCat.{u} B, (derivedTensorB.flip.obj
+      ((DerivedCategory.singleFunctor (ModuleCat.{u} B) 0).obj M)).IsLeftDerivedFunctor (comparisonB
+      M) (HomologicalComplex.quasiIso (ModuleCat.{u} B) (ComplexShape.up ℤ)))
+    {K : DerivedCategory (ModuleCat.{u} A)} {a b : ℤ}
+    (hK : HasTorAmplitude derivedTensorA comparisonA isLeftDerivedA K a b)
+    {P : CochainComplex (ModuleCat A) ℤ} (m : ℤ) (eP : DerivedCategory.Q.obj P ≅ K)
+    [P.IsStrictlyLE m] [P.IsKProjective] (hflatA : ∀ i : ℤ, Module.Flat A (P.X i))
+    (hboundedA : ∃ n : ℤ, ∀ i : ℤ, n < i → IsZero (P.X i)) :
+    HasTorAmplitude derivedTensorB comparisonB isLeftDerivedB (extendDerived.obj K) a b := by
+  set extP := ((ModuleCat.extendScalars (algebraMap A B)).mapHomologicalComplex
+    (ComplexShape.up ℤ)).obj P with hextP
+  have hflatB : ∀ i : ℤ, Module.Flat B (extP.X i) :=
+    fun i ↦ flat_extendScalars (P.X i) (hflatA i)
+  have hboundedB : ∃ n : ℤ, ∀ i : ℤ, n < i → IsZero (extP.X i) :=
+    ⟨m, fun i hi ↦ Functor.map_isZero (ModuleCat.extendScalars (algebraMap A B))
+      (P.isZero_of_isStrictlyLE m i hi)⟩
+  have := extendIsLeftDerived
+  have hIso : IsIso (extendComparison.app P) :=
+    isIso_counit_app_of_isKProjective (ModuleCat.extendScalars (algebraMap A B))
+      extendDerived extendComparison P
+  have eL : extendDerived.obj K ≅ DerivedCategory.Q.obj extP :=
+    extendDerived.mapIso eP.symm ≪≫ asIso (extendComparison.app P)
+  intro M i hi
+  have hA : IsZero ((((tensorModuleRight
+      ((ModuleCat.restrictScalars (algebraMap A B)).obj M)).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj P).homology i) := by
+    exact (hK ((ModuleCat.restrictScalars (algebraMap A B)).obj M) i hi).of_iso
+      ((certifiedTensorHomologyIsoOfFlat comparisonA isLeftDerivedA P hboundedA hflatA
+          ((ModuleCat.restrictScalars (algebraMap A B)).obj M) i).symm ≪≫
+        (DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).mapIso
+          ((derivedTensorA.mapIso eP).app _))
+  have hB : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} B) i).obj
+      ((derivedTensorB.obj (DerivedCategory.Q.obj extP)).obj
+        ((DerivedCategory.singleFunctor (ModuleCat.{u} B) 0).obj M))) :=
+    (isZero_homology_tensor_extendScalars M P i hA).of_iso
+      (certifiedTensorHomologyIsoOfFlat comparisonB isLeftDerivedB extP hboundedB hflatB M i)
+  exact hB.of_iso ((DerivedCategory.homologyFunctor (ModuleCat.{u} B) i).mapIso
+    ((derivedTensorB.mapIso eL).app _))
 
-The derived tensor products over `A` and over `B` are certified as in Stacks 0652, and derived
-extension of scalars is certified in the same style: `extendDerived` is equipped with a
-comparison map `extendComparison` to termwise extension of scalars making it the total left
-derived functor of the latter. -/
+/-- Stacks 066L. Let `A → B` be a map of commutative rings and let `K` be an object of
+`D(A)` with Tor amplitude in `[a, b]`. Then `K ⊗_A^L B` has Tor amplitude in `[a, b]` as an
+object of `D(B)`. -/
 @[stacks 066L]
 public theorem hasTorAmplitude_derivedExtendScalars {A B : Type u} [CommRing A] [CommRing B]
     [Algebra A B]
@@ -406,7 +454,7 @@ public theorem hasTorAmplitude_derivedExtendScalars {A B : Type u} [CommRing A] 
     (K : DerivedCategory (ModuleCat.{u} A)) (a b : ℤ)
     (hK : HasTorAmplitude derivedTensorA comparisonA isLeftDerivedA K a b) :
     HasTorAmplitude derivedTensorB comparisonB isLeftDerivedB (extendDerived.obj K) a b := by
-  obtain ⟨P, m, hPLE, hPproj, ⟨eP⟩⟩ := exists_projective_representative K b (fun i hi =>
+  obtain ⟨P, m, hPLE, hPproj, ⟨eP⟩⟩ := exists_projective_representative K b (fun i hi ↦
     isZero_homology_of_hasTorAmplitude isLeftDerivedA K a b hK i (by
       simp only [Set.mem_Icc, not_and_or, not_le]
       exact Or.inr hi))
@@ -414,40 +462,13 @@ public theorem hasTorAmplitude_derivedExtendScalars {A B : Type u} [CommRing A] 
   have hproj : ∀ i : ℤ, Projective (P.X i) := hPproj
   have := hproj
   have : P.IsKProjective := CochainComplex.isKProjective_of_projective P m
-  have hflatA : ∀ i : ℤ, Module.Flat A (P.X i) := fun i => by
+  have hflatA : ∀ i : ℤ, Module.Flat A (P.X i) := fun i ↦ by
     have := hPproj i
     infer_instance
   have hboundedA : ∃ n : ℤ, ∀ i : ℤ, n < i → IsZero (P.X i) :=
-    ⟨m, fun i hi => P.isZero_of_isStrictlyLE m i hi⟩
-  set extP := ((ModuleCat.extendScalars (algebraMap A B)).mapHomologicalComplex
-    (ComplexShape.up ℤ)).obj P with hextP
-  have hflatB : ∀ i : ℤ, Module.Flat B (extP.X i) :=
-    fun i => flat_extendScalars (P.X i) (hflatA i)
-  have hboundedB : ∃ n : ℤ, ∀ i : ℤ, n < i → IsZero (extP.X i) :=
-    ⟨m, fun i hi => Functor.map_isZero (ModuleCat.extendScalars (algebraMap A B))
-      (P.isZero_of_isStrictlyLE m i hi)⟩
-  have := extendIsLeftDerived
-  have hIso : IsIso (extendComparison.app P) :=
-    isIso_counit_app_of_isKProjective (ModuleCat.extendScalars (algebraMap A B))
-      extendDerived extendComparison P
-  have eL : extendDerived.obj K ≅ DerivedCategory.Q.obj extP :=
-    extendDerived.mapIso eP.symm ≪≫ asIso (extendComparison.app P)
-  intro M i hi
-  have hA : IsZero ((((tensorModuleRight
-      ((ModuleCat.restrictScalars (algebraMap A B)).obj M)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj P).homology i) :=
-    (hK ((ModuleCat.restrictScalars (algebraMap A B)).obj M) i hi).of_iso
-      ((certifiedTensorHomologyIsoOfFlat comparisonA isLeftDerivedA P hboundedA hflatA
-          ((ModuleCat.restrictScalars (algebraMap A B)).obj M) i).symm ≪≫
-        (DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).mapIso
-          ((derivedTensorA.mapIso eP).app _))
-  have hB : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} B) i).obj
-      ((derivedTensorB.obj (DerivedCategory.Q.obj extP)).obj
-        ((DerivedCategory.singleFunctor (ModuleCat.{u} B) 0).obj M))) :=
-    (isZero_homology_tensor_extendScalars M P i hA).of_iso
-      (certifiedTensorHomologyIsoOfFlat comparisonB isLeftDerivedB extP hboundedB hflatB M i)
-  exact hB.of_iso ((DerivedCategory.homologyFunctor (ModuleCat.{u} B) i).mapIso
-    ((derivedTensorB.mapIso eL).app _))
+    ⟨m, fun i hi ↦ P.isZero_of_isStrictlyLE m i hi⟩
+  exact hasTorAmplitude_extendDerived_of_kFlat extendIsLeftDerived isLeftDerivedA isLeftDerivedB hK
+    m eP hflatA hboundedA
 
 end ExtendScalars
 

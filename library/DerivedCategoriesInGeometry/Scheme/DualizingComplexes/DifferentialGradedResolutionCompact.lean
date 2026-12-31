@@ -2,82 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DifferentialGradedResolutionCompact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorUnit
-public import Preliminaries.DifferentialGradedAlgebra.Module.DegreeZeroDerivedStructure
-public import Preliminaries.DerivedCategories.CompactObjects.ThickSubcategory
-public import Preliminaries.DerivedCategories.CompactObjects.CellStructure
-public import Preliminaries.DerivedCategories.CompactObjects.CompactGenerators
-public import Preliminaries.MoreOnAlgebra.Perfect.Characterizing
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DifferentialGradedResolution
+public import Preliminaries.DifferentialGradedAlgebra.Module.DegreeZeroDerivedStructure
 
 /-!
-# The resolving bimodule of a differential graded resolution is compact
+# Compactness of a differential graded resolution
 
-In Situation 0BZB — a differential graded `R`-algebra `(E, d)` together with a
-quasi-isomorphism to a commutative `R`-algebra `A` placed in degree zero — the complex `E^•`
-of `R`-modules underlying `E` is quasi-isomorphic to `A`. So if `A` is a perfect `R`-module,
-then `E^•` is a perfect object of `D(R)`, hence a compact one by Tag 07LT. This is hypothesis
-(1) of Tag 0BZD for the resolving bimodule, `Dualizing.IsCompactBimodule`.
-
-The derived category of `R` that Tag 0BZD works in is the derived category of `R` viewed as a
-differential graded algebra concentrated in degree zero; the identification with the derived
-category of `R`-modules is `DifferentialGradedModule.degreeZeroDerivedEquivalence`, and
-compactness is transported along it.
+Let `E` be a differential graded resolution of a commutative `R`-algebra `A`. Then `E` is isomorphic
+to `A` in `D(R)`. If `A` is a perfect `R`-module, then `E` is compact in `D(R)`.
 
 ## Main definitions
 
-* `DifferentialGradedModule.degreeZeroComponentForgetIso`: over the base ring itself, the
-  complex of homogeneous components of a differential graded module is its underlying complex
-  of `R`-modules.
-* `DifferentialGradedModule.degreeZeroRegularSingleIso`: the complex of `R`-modules underlying
-  the regular module of `A` placed in degree zero is `A` placed in degree zero.
-* `Dualizing.DGAResolution.regularRestrictIso`: in `D(E, d)` the class of the regular
-  `E`-module is the class of `A`, read over `E`.
-* `Dualizing.DGAResolution.resolvingSingleIso`: consequently the class of `E^•` in `D(R)` is
-  the class of `A`.
+* `DifferentialGradedModule.degreeZeroRegularSingleIso`: the complex underlying `A` in degree zero
+  is `A` in degree zero.
+* `Dualizing.DGAResolution.resolvingSingleIso`: the isomorphism of `E` with `A` in `D(R)`.
 
 ## Main results
 
-* `Dualizing.DGAResolution.isCompactBimodule_resolvingBimodule`: **hypothesis (1) of Tag 0BZD
-  for the resolving bimodule**, from perfectness of `A` as an `R`-module.
-
-The comparison `DifferentialGradedModule.degreeZeroDerivedComponentIso` through which the
-transport runs, and the additivity of the equivalence that makes the transport possible, are
-`library/Preliminaries/DifferentialGradedAlgebra/Module/DegreeZeroDerivedStructure.lean`, where they
-are
-stated at an arbitrary chosen derived category of `A`-modules rather than only at the standard
-one.
-
-## Implementation notes
-
-*Why the class of `E^•` is the class of `A`.* The quasi-isomorphism `E → A` makes extension of
-scalars an equivalence `D(E, d) ≌ D(A)` (Tag 09S6); its quasi-inverse is restriction of
-scalars, and the regular `E`-module goes to the regular `A`-module under the first and comes
-back as `A` read over `E`. Forgetting the `E`-action then gives the comparison in `D(R)`
-directly, with no use of the second diagram of Situation 0BZB.
-
-*The two readings of the underlying complex.* A differential graded module over `R` placed in
-degree zero has two `R`-module structures on each homogeneous component: the right action of
-the algebra and the base-ring action recorded in the scalar tower. They agree, and
-`DifferentialGradedModule.degreeZeroComponentForgetIso` is the resulting identification of the
-two complexes; it is the case `A = R` of
-`DifferentialGradedModule.degreeZeroForgetIso`, where restriction of scalars along the
-identity no longer intervenes.
+* `Dualizing.DGAResolution.isCompactBimodule_resolvingBimodule`: `E` is compact in `D(R)` if `A` is
+  perfect.
 
 ## References
 
-* [Stacks Project, Tag 0BZB](https://stacks.math.columbia.edu/tag/0BZB), the situation.
-* [Stacks Project, Tag 0BZD](https://stacks.math.columbia.edu/tag/0BZD), whose hypothesis (1)
-  this discharges, and [Tag 0BZE](https://stacks.math.columbia.edu/tag/0BZE), where the
-  discharge is carried out in prose.
-* [Stacks Project, Tag 07LT](https://stacks.math.columbia.edu/tag/07LT), that a perfect object
-  of `D(R)` is a compact one.
-* [Stacks Project, Tag 09S6](https://stacks.math.columbia.edu/tag/09S6), the equivalence
-  attached to a quasi-isomorphism of differential graded algebras.
+* [Stacks Project, Tag 0BZB](https://stacks.math.columbia.edu/tag/0BZB)
+* [Stacks Project, Tag 0BZD](https://stacks.math.columbia.edu/tag/0BZD)
+* [Stacks Project, Tag 07LT](https://stacks.math.columbia.edu/tag/07LT)
 -/
 
 @[expose] public noncomputable section
@@ -88,7 +41,6 @@ open DifferentialGraded DifferentialGradedAlgebra DifferentialGradedModule
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 10000] DifferentialGradedModule.instPretriangulatedHomotopyCategory'
 
 namespace DifferentialGradedModule
 
@@ -96,9 +48,8 @@ section Forget
 
 variable {R : Type u} [CommRing R]
 
-/-- The two `R`-module structures on a homogeneous component of a differential graded module
-over `R` placed in degree zero — the right action of the algebra and the base-ring action —
-agree. -/
+/-- The two `R`-module structures on a homogeneous component of a differential graded module over
+`R` in degree zero agree. -/
 def degreeZeroComponentForgetLinearEquiv (M : DifferentialGradedModule (degreeZero R R))
     (n : ℤ) :
     ((degreeZeroComponentFunctor R R).obj M).X n ≃ₗ[R]
@@ -116,13 +67,12 @@ def degreeZeroComponentForgetLinearEquiv (M : DifferentialGradedModule (degreeZe
         IsScalarTower.algebraMap_smul B.Aᵐᵒᵖ s y]
     exact key (degreeZero R R) M r x.1)
 
-/-- **Over the base ring the two underlying complexes agree.** The complex of homogeneous
-components of a differential graded module over `R` placed in degree zero is its underlying
-complex of `R`-modules. -/
+/-- The complex of homogeneous components of a differential graded module over `R` in degree zero is
+its underlying complex. -/
 def degreeZeroComponentForgetIso (M : DifferentialGradedModule (degreeZero R R)) :
     (degreeZeroComponentFunctor R R).obj M ≅ (forgetToCochainComplex (degreeZero R R)).obj M :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun n => (degreeZeroComponentForgetLinearEquiv M n).toModuleIso)
+    (fun n ↦ (degreeZeroComponentForgetLinearEquiv M n).toModuleIso)
     (by
       intro i j hij
       obtain rfl : j = i + 1 := hij.symm
@@ -130,24 +80,14 @@ def degreeZeroComponentForgetIso (M : DifferentialGradedModule (degreeZero R R))
         toCochainComplex, CochainComplex.of_d]
       rfl)
 
-/-- The forgetful functor on derived categories, read through the localization: the class of a
-differential graded module goes to the class of its underlying complex of `R`-modules. -/
-def derivedForgetCompIso (B : DifferentialGradedAlgebra.{u, u} R) :
-    (toHomotopyCategory B ⋙ (quasiIsomorphisms' B).Q) ⋙ derivedForget B ≅
-      forgetToCochainComplex B ⋙ DerivedCategory.Q :=
-  Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft (toHomotopyCategory B) (derivedForgetFactorization B) ≪≫
-    forgetHomotopyToDerivedCategoryIso B
-
 end Forget
 
 section Single
 
 variable (R : Type u) [CommRing R] (A : Type u) [CommRing A] [Algebra R A]
 
-/-- The degree-`n` homogeneous component of `A` placed in degree zero, read over `R`: it is `A`
-for `n = 0` and zero otherwise, which is the degree-`n` term of `A` placed in degree zero as a
-complex of `R`-modules. -/
+/-- The component of degree `n` of `A` in degree zero as a differential graded algebra is the term
+of degree `n` of the complex `A` in degree zero. -/
 def degreeZeroGradingSingleIso (n : ℤ) :
     ((forgetToCochainComplex (degreeZero R A)).obj (regularModule (degreeZero R A))).X n ≅
       ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R A)).X n := by
@@ -162,8 +102,7 @@ def degreeZeroGradingSingleIso (n : ℤ) :
     exact (ModuleCat.isZero_of_subsingleton (ModuleCat.of R (degreeZeroGrading R A n))).iso
       (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 (ModuleCat.of R A) n hn)
 
-/-- **The complex of `R`-modules underlying `A` in degree zero is `A` in degree zero.** Both
-complexes have zero differential, so only the terms have to be matched. -/
+/-- The complex of `R`-modules underlying `A` in degree zero is `A` in degree zero. -/
 def degreeZeroRegularSingleIso :
     (forgetToCochainComplex (degreeZero R A)).obj (regularModule (degreeZero R A)) ≅
       (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R A) :=
@@ -187,31 +126,21 @@ namespace Dualizing.DGAResolution
 variable {R : Type u} [CommRing R] {A : Type u} [CommRing A] [Algebra R A]
 variable (S : Dualizing.DGAResolution R A)
 
-/-- **In `D(E, d)` the regular `E`-module is `A`.** Extension of scalars along the
-quasi-isomorphism `E → A` is an equivalence carrying the regular `E`-module to the regular
-`A`-module, and its quasi-inverse is restriction of scalars, which carries the latter back to
-`A` read as a differential graded `E`-module. -/
+/-- The regular `E`-module is isomorphic to `A` in `D(E, d)`. -/
 def regularRestrictIso :
-    (toHomotopyCategory S.E ⋙ (quasiIsomorphisms' S.E).Q).obj (regularModule S.E) ≅
-      (toHomotopyCategory S.E ⋙ (quasiIsomorphisms' S.E).Q).obj
+    (toHomotopyCategory S.E ⋙ (quasiIsomorphisms S.E).Q).obj (regularModule S.E) ≅
+      (toHomotopyCategory S.E ⋙ (quasiIsomorphisms S.E).Q).obj
         (restrictScalars S.toTarget (regularModule (degreeZero R A))) :=
   (Bimodule.derivedExtensionEquivalence S.toTarget S.quasiIso).unitIso.app _ ≪≫
     (derivedRestriction S.toTarget).mapIso
       (Bimodule.derivedTensorRegularIso (Bimodule.regular S.toTarget)) ≪≫
-    (Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft (toHomotopyCategory (degreeZero R A))
-        (derivedRestrictionFactorization S.toTarget) ≪≫
-      (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight (restrictScalarsHomotopyFunctorIso S.toTarget) _ ≪≫
-      Functor.associator _ _ _).app (regularModule (degreeZero R A))
+    (derivedRestrictionCompIso S.toTarget).app (regularModule (degreeZero R A))
 
-/-- **In `D(R)` the complex `E^•` is `A`.** The class of the right module underlying the
-resolving bimodule, carried to the derived category of `R`-modules, is the class of `A` placed
-in degree zero. -/
+/-- The complex underlying `E` is isomorphic to `A` in `D(R)`. -/
 def resolvingSingleIso :
     (degreeZeroDerivedEquivalence (R := R) (A := R)).functor.obj
         ((toHomotopyCategory (Dualizing.baseAlgebra R) ⋙
-          (quasiIsomorphisms' (Dualizing.baseAlgebra R)).Q).obj
+          (quasiIsomorphisms (Dualizing.baseAlgebra R)).Q).obj
             (Dualizing.resolvingBimodule S.E).rightModule) ≅
       (DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R A) :=
   degreeZeroDerivedComponentIso.app (Dualizing.resolvingBimodule S.E).rightModule ≪≫
@@ -222,13 +151,7 @@ def resolvingSingleIso :
     (derivedForgetCompIso S.E).app (restrictScalars S.toTarget (regularModule (degreeZero R A))) ≪≫
     DerivedCategory.Q.mapIso (degreeZeroRegularSingleIso R A)
 
-/-- **Hypothesis (1) of Tag 0BZD for the resolving bimodule.** In Situation 0BZB, if `A` is a
-perfect `R`-module then the complex `E^•` of `R`-modules underlying `E` is a compact object of
-`D(R)`.
-
-The quasi-isomorphism `E → A` identifies `E^•` with `A` in `D(R)`
-(`Dualizing.DGAResolution.resolvingSingleIso`), perfectness is invariant under isomorphism, and
-a perfect object of `D(R)` is a compact one by Tag 07LT. -/
+/-- If `A` is a perfect `R`-module, then `E` is compact in `D(R)`. -/
 theorem isCompactBimodule_resolvingBimodule
     (hperf : DCAG.Perfect.IsPerfectModule.{u, u, u + 1} (R := R) A) :
     Dualizing.IsCompactBimodule (Dualizing.resolvingBimodule S.E) := by

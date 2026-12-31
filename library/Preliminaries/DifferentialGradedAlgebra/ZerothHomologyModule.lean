@@ -6,47 +6,35 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.DifferentialGradedAlgebra.CohomologicalRegrading
-public import Preliminaries.DifferentialGradedAlgebra.Module.EvaluationAtOne
-public import Preliminaries.DifferentialGradedAlgebra.Module.PropertyPGeneral
+public import Preliminaries.DifferentialGradedAlgebra.Module.RegularModule
+public import Preliminaries.DifferentialGradedAlgebra.Module.IsQuasiIsomorphism
 
 /-!
-# The zeroth homology of a differential graded algebra as a DG module
+# The zeroth homology as a differential graded module
 
-Let `A` be an algebra graded by `ℕ` with a differential `∂` lowering degrees by one (AxiomMath's
-`DividedPowers.TateResolution.IsDifferentialGradedAlgebra`), read as a differential graded
-algebra by `DividedPowers.TateResolution.regradedDifferentialGradedAlgebra`. This file
-constructs its zeroth homology $H_0(A)=A_0/\partial(A_1)$ as a DG module over `A`, concentrated
-in degree zero, and the augmentation $A\to H_0(A)$, which is a quasi-isomorphism when `A` is
-acyclic in positive degrees. For a resolution $A\langle X\rangle$ of `S` this is the DG module
-`S` and the quasi-isomorphism $A\langle X\rangle\to S$ of [Avr98, §6.2].
+Let `A` be an algebra graded by `ℕ` with a differential `∂` that lowers degrees by one. Its zeroth
+homology $H_0(A)=A_0/\partial(A_1)$ is a differential graded module over `A` in degree zero. The
+augmentation $A\to H_0(A)$ is a quasi-isomorphism if `A` is acyclic in positive degrees. For a
+resolution $A\langle X\rangle$ of `S` it is the quasi-isomorphism $A\langle X\rangle\to S$ of
+[Avr98, §6.2].
 
 ## Main definitions
 
-* `DividedPowers.TateResolution.zerothHomologyKernel`: the right ideal of the elements whose
-  component of degree zero is a boundary.
-* `DividedPowers.TateResolution.zerothHomologyModule`: the DG module $H_0(A)$.
-* `DividedPowers.TateResolution.zerothHomologyMk`: the quotient map $A\to H_0(A)$, linear over
-  the ground ring.
-* `DividedPowers.TateResolution.zerothHomologyAugmentation`: the same map as a homomorphism of
-  DG modules from `A` acting on itself.
+* `DividedPowers.TateResolution.zerothHomologyModule`: the module $H_0(A)$
+* `DividedPowers.TateResolution.zerothHomologyAugmentation`: the augmentation
 
 ## Main results
 
-* `DividedPowers.TateResolution.zerothHomologyMk_eq_zero_iff_of_mem`: the kernel of the
-  augmentation in degree zero is $\partial(A_1)$.
-* `DividedPowers.TateResolution.op_smul_eq_zero_of_mem`,
-  `DividedPowers.TateResolution.op_d_smul_eq_zero`: the elements of positive degree and the
-  boundaries act by zero on $H_0(A)$.
-* `DividedPowers.TateResolution.zerothHomologyAugmentation_surjective`,
-  `DividedPowers.TateResolution.quasiIso_zerothHomologyAugmentation`: the augmentation is
-  surjective, and a quasi-isomorphism when every cycle of positive degree is a boundary.
+* `DividedPowers.TateResolution.op_smul_eq_zero_of_mem`: elements of positive degree act by zero on
+  $H_0(A)$
+* `DividedPowers.TateResolution.quasiIso_zerothHomologyAugmentation`: the augmentation is a
+  quasi-isomorphism if `A` is acyclic in positive degrees
 
 ## Implementation notes
 
-The underlying module is the quotient `A ⧸ zerothHomologyKernel 𝒜 d` of `A` by a right ideal,
-so that the right action of `A` is the one of the quotient; the kernel is also a left ideal.
-The grading is cohomological, as for every `DifferentialGradedModule`: the homological degree
-`m` is the degree `-m`.
+The module is the quotient of `A` by the right ideal `zerothHomologyKernel` of the elements whose
+component of degree zero is a boundary. The grading is cohomological: homological degree `m` is
+degree `-m`.
 
 ## References
 
@@ -67,8 +55,6 @@ namespace DividedPowers.TateResolution
 
 variable {R : Type u} {A : Type w} [CommRing R] [Ring A] [Algebra R A]
   (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] (d : A →ₗ[R] A) [IsDifferentialGradedAlgebra 𝒜 d]
-
-/-! ### The boundaries of degree zero -/
 
 /-- The product of a boundary of degree zero with an element of degree zero is a boundary:
 $\partial(b)\,a=\partial(ba)$. -/
@@ -140,7 +126,7 @@ theorem mem_zerothHomologyKernel_of_mem {m : ℕ} (hm : 0 < m) {a : A} (ha : a �
   mem_zerothHomologyKernel.2 ⟨0, zero_mem _, by
     rw [map_zero, decompose_of_mem_ne 𝒜 ha hm.ne']⟩
 
-/-- An element of degree zero lies in the kernel of the augmentation exactly when it is a
+/-- An element of degree zero lies in the kernel of the augmentation if and only if it is a
 boundary. -/
 theorem mem_zerothHomologyKernel_iff_of_mem {a : A} (ha : a ∈ 𝒜 0) :
     a ∈ zerothHomologyKernel 𝒜 d ↔ ∃ b ∈ 𝒜 1, d b = a := by
@@ -178,8 +164,6 @@ theorem mem_zerothHomologyKernel_of_mem_cohomologicalGrade {n : ℤ} (hn : n ≠
     exact mem_zerothHomologyKernel_of_mem (by lia) ha
   · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by lia) ha]
     exact zero_mem _
-
-/-! ### The module `H_0(A)` -/
 
 /-- The elements of nonzero cohomological degree act by zero on $H_0(A)$. -/
 theorem op_smul_eq_zero_of_mem_cohomologicalGrade {n : ℤ} (hn : n ≠ 0) {a : A}
@@ -238,10 +222,8 @@ noncomputable instance instDecompositionZerothHomologyGrade :
       · obtain rfl : v = 0 := Subtype.ext (eq_zero_of_mem_zerothHomologyGrade hk v.2)
         rw [map_zero, map_zero, map_zero])
 
-/-- **The zeroth homology of a differential graded algebra `A` graded by `ℕ`, as a DG module over
-`A`**: the quotient $H_0(A)=A_0/\partial(A_1)$ of `A` by the elements whose component of degree
-zero is a boundary, concentrated in degree zero, with zero differential and the right action
-induced by the multiplication of `A`. -/
+/-- The zeroth homology $H_0(A)=A_0/\partial(A_1)$ of `A` as a differential graded module over `A`,
+in degree zero. -/
 noncomputable def zerothHomologyModule :
     DifferentialGradedModule.{u, w, w} (regradedDifferentialGradedAlgebra 𝒜 d) where
   M := A ⧸ zerothHomologyKernel 𝒜 d
@@ -279,8 +261,6 @@ theorem zerothHomologyModule_grading :
     (zerothHomologyModule 𝒜 d).grading = zerothHomologyGrade 𝒜 d :=
   rfl
 
-/-! ### The augmentation -/
-
 /-- The quotient map $A\to H_0(A)$, as a linear map over the ground ring. -/
 noncomputable def zerothHomologyMk : A →ₗ[R] A ⧸ zerothHomologyKernel 𝒜 d :=
   (zerothHomologyKernel 𝒜 d).mkQ.restrictScalars R
@@ -300,8 +280,8 @@ theorem zerothHomologyMk_mul (x a : A) :
 theorem zerothHomologyMk_surjective : Function.Surjective (zerothHomologyMk 𝒜 d) :=
   Submodule.Quotient.mk_surjective _
 
-/-- The quotient map $A\to H_0(A)$ vanishes exactly on the elements whose component of degree
-zero is a boundary. -/
+/-- An element of `A` goes to zero in $H_0(A)$ if and only if its component of degree zero is a
+boundary. -/
 theorem zerothHomologyMk_eq_zero_iff {a : A} :
     zerothHomologyMk 𝒜 d a = 0 ↔ a ∈ zerothHomologyKernel 𝒜 d :=
   Submodule.Quotient.mk_eq_zero _
@@ -348,8 +328,7 @@ theorem exists_d_eq_of_zerothHomologyMk_eq_zero
 
 variable (𝒜 d)
 
-/-- **The augmentation** $A\to H_0(A)$ of a differential graded algebra graded by `ℕ`, a
-homomorphism of DG modules from `A` acting on itself on the right. -/
+/-- The augmentation $A\to H_0(A)$, a homomorphism of right differential graded `A`-modules. -/
 noncomputable def zerothHomologyAugmentation :
     DifferentialGradedModule.regularModule (regradedDifferentialGradedAlgebra 𝒜 d) ⟶
       zerothHomologyModule 𝒜 d where
@@ -378,13 +357,13 @@ theorem zerothHomologyAugmentation_surjective :
 
 variable {𝒜 d}
 
-/-- **The augmentation $A\to H_0(A)$ is a quasi-isomorphism** when `A` is acyclic in positive
-degrees: every cycle of positive degree is a boundary. -/
+/-- If every cycle of positive degree is a boundary, the augmentation $A\to H_0(A)$ is a
+quasi-isomorphism. -/
 theorem quasiIso_zerothHomologyAugmentation
     (hexact : ∀ (m : ℕ) (a : A), 0 < m → a ∈ 𝒜 m → d a = 0 → ∃ b ∈ 𝒜 (m + 1), d b = a) :
     QuasiIso ((DifferentialGradedModule.forgetToCochainComplex _).map
       (zerothHomologyAugmentation 𝒜 d)) :=
-  DifferentialGradedModule.General.quasiIso_of_isQuasiIsomorphism _ fun _ ↦
+  DifferentialGradedModule.quasiIso_of_isQuasiIsomorphism _ fun _ ↦
     ⟨fun _ hy _ ↦
       let ⟨x, hx, hdx, hxy⟩ := exists_zerothHomologyMk_eq (𝒜 := 𝒜) (d := d) hy
       ⟨x, hx, hdx, 0, zero_mem _, (sub_eq_zero.2 hxy.symm).symm⟩,

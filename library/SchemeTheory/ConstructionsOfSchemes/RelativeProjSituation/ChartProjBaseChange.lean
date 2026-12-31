@@ -2,43 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjSituation/ChartProjBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Charts.Basic
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjSituation.ChartHypothesisBaseChange
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Charts.Descent
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The chart square of a relative-`Proj` base change along a morphism of base schemes
+# Base change of `Proj` over affine opens of the base
 
-For a morphism `g : S' ⟶ S` of base schemes, an identification `Φ` of the graded algebra of `s'`
-with the pullback of that of `s`, and a pair of affine opens `W' ⊆ g⁻¹W`, the square
-
-```
-Proj 𝒜'(W')  ⟶  W'
-    |             |
-    v             v
-Proj 𝒜(W)   ⟶   W
-```
-
-is cartesian: the chart of `relativeProj s'` over `W'` is the base change of the chart of
-`relativeProj s` over `W` along the restriction `W' ⟶ W` of `g`.
-
-It is pasted from three cartesian squares: the `Proj` square over the degree-zero spectra, the
-degree-zero square, and the square of affine identifications.
+Let `𝒜` and `𝒜'` be quasi-coherent graded algebras on `S` and `S'`, and let `Φ : g^* 𝒜 ⟶ 𝒜'` be a
+homomorphism for a morphism `g : S' ⟶ S` which is an isomorphism in each degree `n ≥ 0`. For affine
+opens `W` and `W' ≤ g⁻¹ W`, `Proj 𝒜'(W')` is the pullback of `Proj 𝒜(W)` along `W' ⟶ W`.
 
 ## Main results
 
-* `DCAG.RelativeProj.isoSpec_inv_resLE`: for affine opens `W' ⊆ g⁻¹W`, the restriction
-  `W' ⟶ W` of `g` is `Spec` of `AlgebraicGeometry.Scheme.Hom.appLE` read through the affine
-  identifications.
-* `DCAG.RelativeProj.Situation.isPullback_toSpecZero_gradedBaseChange`: `Proj 𝒜'(W')` is the
-  base change of `Proj 𝒜(W)` along `Spec 𝒜'₀(W') ⟶ Spec 𝒜₀(W)`, [Stacks, Tag 01N2] for the base
-  change of graded section rings along a morphism of base schemes.
-* `DCAG.RelativeProj.Situation.isPullback_projInclusionToOpen_gradedBaseChange`: the chart
-  square: `Proj 𝒜'(W')` is the base change of `Proj 𝒜(W)` along `W' ⟶ W`.
+* `isoSpec_inv_resLE`: for affine opens `W' ≤ g⁻¹W`, the restriction `W' ⟶ W` of `g` is `Spec` of
+  `Γ(X, W) ⟶ Γ(Y, W')`.
+* `isPullback_toSpecZero_gradedBaseChange`: `Proj 𝒜'(W')` is the pullback of `Proj 𝒜(W)` along `Spec
+  𝒜'₀(W') ⟶ Spec 𝒜₀(W)`.
+* `isPullback_projInclusionToOpen_gradedBaseChange`: for affine opens `W` of `S` and `W' ≤ g⁻¹W` of
+  `S'`, `Proj 𝒜'(W') ⟶ W'` is the base change of `Proj 𝒜(W) ⟶ W` along `W' ⟶ W`.
 
 ## References
 
@@ -55,10 +41,9 @@ universe u
 
 namespace DCAG.RelativeProj
 
-/-- **The restriction of a morphism to affine opens is `Spec` of `appLE`.** For affine opens
-`W' ⊆ g⁻¹W`, the morphism `g.resLE W W' : W' ⟶ W` agrees with
-`Spec (g.appLE W W') : Spec Γ(S', W') ⟶ Spec Γ(S, W)` under the affine identifications. -/
-public theorem isoSpec_inv_resLE {X Y : Scheme.{u}} (g : Y ⟶ X) {W : X.Opens} {W' : Y.Opens}
+/-- For affine opens `W' ≤ g⁻¹W`, the restriction `W' ⟶ W` of `g` is `Spec` of `Γ(X, W) ⟶ Γ(Y, W')`.
+-/
+theorem isoSpec_inv_resLE {X Y : Scheme.{u}} (g : Y ⟶ X) {W : X.Opens} {W' : Y.Opens}
     (hW : IsAffineOpen W) (hW' : IsAffineOpen W') (h : W' ≤ g ⁻¹ᵁ W) :
     hW'.isoSpec.inv ≫ g.resLE W W' h = Spec.map (g.appLE W W' h) ≫ hW.isoSpec.inv := by
   rw [← cancel_mono W.ι, Category.assoc, Category.assoc, Scheme.Hom.resLE_comp_ι,
@@ -71,10 +56,9 @@ variable {s s' : Situation.{u}} (g : s'.base ⟶ s.base)
   (Φ : SheafOfModules.GradedAlgebra.UnitalHom
     (DCAG.Conormal.gradedPullback g s.algebra) s'.algebra)
 
-/-- **`Proj 𝒜'(W')` is the base change of `Proj 𝒜(W)` along `Spec 𝒜'₀(W') ⟶ Spec 𝒜₀(W)`.** This
-is [Stacks, Tag 01N2] for the graded base change
-`DCAG.RelativeProj.Situation.gradedBaseChange`. -/
-public theorem isPullback_toSpecZero_gradedBaseChange (W : s.base.affineOpens)
+/-- `Proj 𝒜'(W')` is the pullback of `Proj 𝒜(W)` along `Spec 𝒜'₀(W') ⟶ Spec 𝒜₀(W)` [Stacks, Tag
+01N2]. -/
+theorem isPullback_toSpecZero_gradedBaseChange (W : s.base.affineOpens)
     (W' : s'.base.affineOpens) (h : W'.1 ≤ g ⁻¹ᵁ W.1)
     (hΦ : ∀ m : ℕ, IsIso (Φ.app (m : ℤ))) :
     IsPullback (AlgebraicGeometry.Proj.toSpecZero (s'.chartGrading W'))
@@ -86,11 +70,10 @@ public theorem isPullback_toSpecZero_gradedBaseChange (W : s.base.affineOpens)
     (irrelevant_le_gradedBaseChange g Φ W W' h hΦ)
     (isBaseChangeOnCharts_gradedBaseChange g Φ (isAffineOpen W) (isAffineOpen W') h hΦ)
 
-/-- **The chart square of a relative-`Proj` base change.** For affine opens `W ⊆ S` and
-`W' ⊆ g⁻¹W ⊆ S'`, the chart `Proj 𝒜'(W') ⟶ W'` is the base change of the chart
-`Proj 𝒜(W) ⟶ W` along the restriction `W' ⟶ W` of `g`. -/
+/-- For affine opens `W` of `S` and `W' ≤ g⁻¹W` of `S'`, `Proj 𝒜'(W') ⟶ W'` is the base change of
+`Proj 𝒜(W) ⟶ W` along `W' ⟶ W`. -/
 @[ega "II 3.1.1" "more general"]
-public theorem isPullback_projInclusionToOpen_gradedBaseChange (W : s.base.affineOpens)
+theorem isPullback_projInclusionToOpen_gradedBaseChange (W : s.base.affineOpens)
     (W' : s'.base.affineOpens) (h : W'.1 ≤ g ⁻¹ᵁ W.1)
     (hΦ : ∀ m : ℕ, IsIso (Φ.app (m : ℤ))) :
     IsPullback

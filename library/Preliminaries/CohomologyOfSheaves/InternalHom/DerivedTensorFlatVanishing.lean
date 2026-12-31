@@ -2,57 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedTensorFlatVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedMonoidalStructure
-public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
+public import Preliminaries.CohomologyOnSites.DerivedTensor.OnARingedSite
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import Preliminaries.CohomologyOnSites.Monoidal.DerivedCategory
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorSingleSecondFactor
 
 /-!
-# The derived tensor product of two flat modules with vanishing tensor product
+# The derived tensor product of flat modules with zero tensor product
 
-Let `(C, O)` be a ringed site, or `(X, O_X)` a ringed space, and let `M` and `N` be flat
-`O`-modules with `M ⊗_O N = 0`. Then `M` and `N`, placed in degree zero, have vanishing derived
-tensor product in `D(O)`.
-
-The three steps are: a flat module placed in a single degree is a K-flat complex, so the
-comparison isomorphism of the derived monoidal structure identifies `M[0] ⊗^L N[0]` with the
-image under `Q` of the total tensor product `M[0] ⊗ N[0]` of complexes; that total tensor
-product is the termwise complex `p ↦ M[0]^p ⊗_O N`, which vanishes in every degree, in degree
-zero because `M ⊗_O N` does and elsewhere because `M[0]^p` does; and `Q` carries a zero object
-to a zero object.
-
-## Main results
-
-* `DCAG.SheafOfModules.DerivedMonoidal.isZero_tensorObj_single_of_isZero`: the total tensor
-  product of two modules placed in degree zero is a zero complex as soon as their tensor
-  product is a zero module. No flatness is used here.
-
-## Implementation notes
-
-The monoidal structure on `D(O)` is passed as an explicit argument, together with its
-comparison, rather than taken from an instance: the ringed-space structure
-`DCAG.Cohomology.MonoidalDerived.derivedCategoryMonoidalCategory` is *by definition* the
-`monoidal` field of `DCAG.Cohomology.MonoidalDerived.symmetricMonoidalDerivedCategory`, so
-passing that field makes the two statements match with no transport.
-
-The monoidal structure on `Mod(O)` is `SheafOfModules.monoidalCategorySheafTensor`, the
-re-seated one, for which `F ⊗ G` *is* the tensor product sheaf of Tag 01CA and
-`curriedTensor (Mod O)` *is* `DCAG.SheafOfModules.Tensor.sheafTensor`. It is not
-interchangeable with `DCAG.SheafOfModules.monoidalCategory`, and only at the re-seated one is
-`totalSingleIso` applicable to `K ⊗ L` without transport. Its universes do not solve against the
-diagonal universes of a `RingedSpace.{u, u}` while they are metavariables, so on the ringed space
-it is named by `letI` rather than left to `attribute [local instance]`.
+Let `M` and `N` be modules on a ringed site with `M` flat and `M ⊗ N = 0`. Then the derived tensor
+product of `M` and `N` in degree zero vanishes.
 
 ## References
 
-* [Stacks Project, Tag 0FPG](https://stacks.math.columbia.edu/tag/0FPG) — the implication
-  `(2) ⟹ (1)`, whose proof needs the derived form of the orthogonality of the factors.
-* [Stacks Project, Tag 06YN](https://stacks.math.columbia.edu/tag/06YN) — K-flat complexes.
-* [Stacks Project, Tag 0FPB](https://stacks.math.columbia.edu/tag/0FPB) — the derived tensor
-  product on `D(O_X)`.
+* [Stacks Project, Tag 0FPG](https://stacks.math.columbia.edu/tag/0FPG)
+* [Stacks Project, Tag 06YN](https://stacks.math.columbia.edu/tag/06YN)
+* [Stacks Project, Tag 0FPB](https://stacks.math.columbia.edu/tag/0FPB)
 -/
 
 @[expose] public noncomputable section
@@ -64,13 +38,7 @@ universe u d
 
 namespace DCAG.SheafOfModules.DerivedMonoidal
 
-/-- A homological complex all of whose terms are zero objects is a zero object.
-
-The same statement appears, each time locally, as
-`DCAG.Cohomology.CechSpectralSequence.isZero_of_forall_isZero_X`, as a private lemma of
-`Preliminaries.MoreOnAlgebra.TorAmplitude.Composition` and as one of
-`StacksFrontier.AlgebraicGeometry.Perfect.VectorBundleComparisonSurjective`; it belongs in a
-low-level homology file, which none of those four is. -/
+/-- A complex whose terms are zero is zero. -/
 private theorem isZero_of_forall_isZero_X {D : Type*} [Category* D] [Preadditive D] {ι : Type*}
     {c : ComplexShape ι} (K : HomologicalComplex D c) (h : ∀ i, IsZero (K.X i)) : IsZero K := by
   rw [IsZero.iff_id_eq_zero]
@@ -102,10 +70,8 @@ private theorem isZero_rowComplex_single_X (M N : Mod R)
   · exact CochainComplex.KFlatBifunctor.isZero_obj_obj_of_isZero (curriedTensor (Mod R))
       (HomologicalComplex.isZero_single_obj_X _ 0 M p hp) N
 
-/-- **The total tensor product of two modules placed in degree zero vanishes with their tensor
-product.** The double complex is concentrated in the row zero, so the total complex is the
-termwise complex `p ↦ M[0]^p ⊗_O N` of `CochainComplex.KFlatBifunctor.totalSingleIso`, and that
-complex is zero in every degree. No flatness is used. -/
+/-- If the tensor product of two modules is zero, then so is the total tensor product of the modules
+in degree zero. -/
 public theorem isZero_tensorObj_single_of_isZero (M N : Mod R)
     (h : IsZero (MonoidalCategory.tensorObj (C := Mod R) M N)) :
     IsZero (MonoidalCategory.tensorObj (C := Complexes R)

@@ -2,87 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/NoetherianExtension/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Noetherian
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Coherator.QuasiCoherentPushforward
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Cohomology.InjectiveQcoh.SectionExtension
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Pushforward
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Coherator.QuasiCoherentPushforward
-public import SchemeTheory.PropertiesOfSchemes.QuasiCoherent.Coherator.Grothendieck
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherent.WeakSerre.DerivedComparison
-public import Preliminaries.Injectives.KInjective.FunctorialResolution
-public import Preliminaries.Injectives.Spaltenstein.RightDerivedFunctor
 public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasquePushforwardVanishing
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.ToRingedSite
+public import Preliminaries.Injectives.Spaltenstein.RightDerivedFunctor
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.AdicQuotientSystem
+public import SchemeTheory.CohomologyOfSchemes.CoherentDevissage.Ideals
+public import SchemeTheory.Divisors.TorsionQuasicoherent.Basic
+public import SchemeTheory.LocalCohomology.LowDegree
+public import SchemeTheory.LocalCohomology.UniformCohomologyBound
+public import SchemeTheory.PropertiesOfSchemes.IdealPowerAnnihilator
+public import SchemeTheory.PropertiesOfSchemes.LocalCohomology.CanonicalSectionsMap
 
 /-!
-# The right derived extension of direct image on quasi-coherent modules
+# The right derived functor of direct image on quasi-coherent modules
 
-Let `f : X ⟶ Y` be a morphism of Noetherian schemes. Direct image preserves quasi-coherence, so
-it restricts to a functor `f_* : QCoh(𝒪_X) ⥤ QCoh(𝒪_Y)`. The category `QCoh(𝒪_X)` is
-Grothendieck abelian, so every complex of quasi-coherent modules admits a K-injective
-resolution and `f_*` has a total right derived functor
-`Φ : D(QCoh(𝒪_X)) ⥤ D(QCoh(𝒪_Y))`.
-
-[Stacks, Tag 09T3] asserts in addition that `Φ` is compatible with the derived direct image of
-all modules: the square whose horizontal arrows are `Φ` and `Rf_*`, and whose vertical arrows
-are the comparison functors `D(QCoh(𝒪_•)) ⥤ D_QCoh(𝒪_•)` of [Stacks, Tag 06VT], commutes.
-
-Commutativity is the canonical identification of two right derived functors of one functor.
-Both composites of the square derive `K(QCoh(𝒪_X)) ⥤ D(𝒪_Y)`, termwise direct image followed
-by forgetting quasi-coherence: the composite through `Rf_*` because its derivation unit is
-invertible on complexes of injective quasi-coherent modules — those are flasque by
-[Stacks, Tag 09T2], hence acyclic for `f_*` by [Stacks, Tag 09T0], so [Stacks, Tag 0G9N]
-applies — and the composite through `Φ` because the derivation unit of `Φ` is invertible on
-K-injective complexes. A natural transformation on `D(QCoh(𝒪_X))` which is invertible at the
-complexes with injective terms is invertible at every K-injective complex, since a
-quasi-isomorphism between K-injective complexes is a homotopy equivalence. The two right
-derived functors are then identified by `CategoryTheory.Functor.rightDerivedUnique`.
+Let `f : X ⟶ Y` be a morphism of Noetherian schemes.  Since `QCoh(𝒪_X)` is a Grothendieck abelian
+category, the direct image `f_* : QCoh(𝒪_X) ⥤ QCoh(𝒪_Y)` has a total right derived functor
+`Φ : D(QCoh(𝒪_X)) ⥤ D(QCoh(𝒪_Y))`.  By [Stacks, Tag 09T3] it is compatible with `Rf_*` under the
+comparison functors `D(QCoh) ⥤ D_QCoh` of [Stacks, Tag 06VT].  Both composites of the square are
+right derived functors of `K(QCoh(𝒪_X)) ⥤ D(𝒪_Y)`, because injective quasi-coherent modules on a
+Noetherian scheme are flasque, hence acyclic for `f_*`.  The derived categories are the standard
+models.
 
 ## Main definitions
 
-* `AlgebraicGeometry.noetherianPushforwardExtension`: the right derived extension `Φ`.
-* `AlgebraicGeometry.noetherianPushforwardExtensionUnit`: its derivation unit.
-* `AlgebraicGeometry.noetherianPushforwardExtensionComparison`: the commuting square, as a
-  natural isomorphism.
+* `AlgebraicGeometry.noetherianPushforwardExtension`: the functor `Φ`.
+* `AlgebraicGeometry.noetherianPushforwardExtensionUnit`: its unit.
+* `AlgebraicGeometry.noetherianPushforwardExtensionComparison`: the commuting square, after the
+  inclusion `D_QCoh(𝒪_Y) ⥤ D(𝒪_Y)`.
 
 ## Main results
 
-* `AlgebraicGeometry.noetherianPushforwardExtension_isRightDerivedFunctor`: `Φ` is a total
-  right derived functor of direct image on quasi-coherent modules.
-* `AlgebraicGeometry.rightAcyclic_pushforward_of_isFlasque`: a flasque sheaf of modules is
-  right acyclic for direct image, along any morphism of schemes.
+* `AlgebraicGeometry.noetherianPushforwardExtension_isRightDerivedFunctor`: `Φ` is a total right
+  derived functor of direct image on quasi-coherent modules.
+* `AlgebraicGeometry.rightAcyclic_pushforward_of_isFlasque`: a flasque sheaf of modules is right
+  acyclic for direct image.
 * `AlgebraicGeometry.rightAcyclic_pushforward_of_injective_quasicoherent`: an injective
   quasi-coherent module on a Noetherian scheme is right acyclic for direct image.
-
-## Implementation notes
-
-The square is stated after the fully faithful inclusion `D_QCoh(𝒪_Y) ⥤ D(𝒪_Y)`, so that the
-derived direct image may be an arbitrary right derived functor of direct image on *all*
-modules rather than one already known to restrict to the complexes with quasi-coherent
-cohomology. That inclusion being fully faithful, this is the same assertion as the
-commutativity of the square drawn in the source.
-
-The square is a natural isomorphism as data, built as the canonical comparison of two right
-derived functors; its existence is not merely asserted. It cannot be an equality: the derived
-direct image enters as an arbitrary model, and the two composites are built out of it by
-different routes.
-
-`CategoryTheory.HasDerivedCategory.standard` is installed with a raised priority for the reason
-recorded in
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/Pushforward.lean`: the import
-closure
-carries the locally small model `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` as a
-global instance, and with the two in play at equal priority instance search no longer resolves
-`HasDerivedCategory.{u + 1} X.Modules`. [Stacks, Tag 0G9N] is stated in the standard model, so
-that is the model here.
-
-The category of `𝒪_X`-modules has two definitionally equal but syntactically distinct
-spellings, `AlgebraicGeometry.Scheme.Modules X` and `SheafOfModules X.ringCatSheaf`. Instance
-search does not cross the two, so the construction of the square names the inclusion of
-quasi-coherent modules at the first spelling, with its exactness and additivity supplied there.
 
 ## References
 
@@ -91,8 +56,6 @@ quasi-coherent modules at the first spelling, with its exactness and additivity 
 * [Stacks Project, Tag 09T0](https://stacks.math.columbia.edu/tag/09T0)
 * [Stacks Project, Tag 0G9N](https://stacks.math.columbia.edu/tag/0G9N)
 * [Stacks Project, Tag 06VT](https://stacks.math.columbia.edu/tag/06VT)
-* [Stacks Project, Tag 077P](https://stacks.math.columbia.edu/tag/077P)
-* [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
 -/
 
 @[expose] public noncomputable section
@@ -124,8 +87,7 @@ abbrev quasicoherentPushforwardToDerivedCategory {X Y : Scheme.{u}} (f : X ⟶ Y
       DerivedCategory (Scheme.QuasicoherentModules Y) :=
   (quasicoherentPushforward f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- Termwise direct image of quasi-coherent modules has a pointwise right derived functor:
-`QCoh(𝒪_X)` is Grothendieck abelian, so every complex has a K-injective resolution. -/
+/-- Termwise direct image of quasi-coherent modules has a pointwise right derived functor. -/
 instance quasicoherentPushforwardToDerivedCategory_hasPointwiseRightDerivedFunctor
     {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f] :
     (quasicoherentPushforwardToDerivedCategory f).HasPointwiseRightDerivedFunctor
@@ -135,13 +97,8 @@ instance quasicoherentPushforwardToDerivedCategory_hasPointwiseRightDerivedFunct
     (quasicoherentPushforwardToDerivedCategory f)
     (exists_quasiIso_isKInjective_quasicoherentModules X)).1
 
-/-- The right derived extension `Φ : D(QCoh(𝒪_X)) ⥤ D(QCoh(𝒪_Y))` of direct image on
-quasi-coherent modules, for a morphism of Noetherian schemes: the total right derived functor
-of termwise direct image.
-
-This is the functor of [Stacks, Tag 09T3]; the compatibility with derived direct image that
-the source asserts of it is
-`AlgebraicGeometry.noetherianPushforwardExtensionComparison`. -/
+/-- **The right derived functor `Φ : D(QCoh(𝒪_X)) ⥤ D(QCoh(𝒪_Y))`** of direct image on
+quasi-coherent modules, for a morphism of Noetherian schemes ([Stacks, Tag 09T3]). -/
 @[stacks 09T3]
 def noetherianPushforwardExtension {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsNoetherian X] [IsNoetherian Y] :
@@ -150,9 +107,8 @@ def noetherianPushforwardExtension {X Y : Scheme.{u}} (f : X ⟶ Y)
   (quasicoherentPushforwardToDerivedCategory f).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (Scheme.QuasicoherentModules X) (ComplexShape.up ℤ))
 
-/-- The derivation unit of `AlgebraicGeometry.noetherianPushforwardExtension`: the canonical
-comparison from termwise direct image of complexes of quasi-coherent modules to the right
-derived extension. -/
+/-- The unit of `noetherianPushforwardExtension`: the natural transformation from termwise direct
+image to `Φ`. -/
 def noetherianPushforwardExtensionUnit {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsNoetherian X] [IsNoetherian Y] :
     quasicoherentPushforwardToDerivedCategory f ⟶
@@ -160,9 +116,7 @@ def noetherianPushforwardExtensionUnit {X Y : Scheme.{u}} (f : X ⟶ Y)
   (quasicoherentPushforwardToDerivedCategory f).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (Scheme.QuasicoherentModules X) (ComplexShape.up ℤ))
 
-/-- `AlgebraicGeometry.noetherianPushforwardExtension` is a total right derived functor of
-direct image on quasi-coherent modules, with
-`AlgebraicGeometry.noetherianPushforwardExtensionUnit` as its derivation unit. -/
+/-- **`Φ` is a total right derived functor of direct image on quasi-coherent modules.** -/
 @[stacks 09T3]
 instance noetherianPushforwardExtension_isRightDerivedFunctor {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsNoetherian X] [IsNoetherian Y] :
@@ -174,18 +128,14 @@ instance noetherianPushforwardExtension_isRightDerivedFunctor {X Y : Scheme.{u}}
     ((quasicoherentPushforwardToDerivedCategory f).totalRightDerivedUnit
       DerivedCategory.Qh _) _)
 
-/-- **A flasque sheaf of modules on a scheme is right acyclic for direct image.** Direct image
-is left exact, and the positive higher direct images of a flasque sheaf of modules vanish by
-[Stacks, Tag 09T0], so the acyclicity criterion [Stacks, Tag 015C] applies.
-
-[Stacks, Tag 09T0] is stated for a morphism of ringed spaces; this is the same statement read
-for the underlying morphism of the ringed spaces of two schemes. -/
+/-- **A flasque sheaf of modules on a scheme is right acyclic for direct image.**  See also
+[Stacks, Tag 09T0]. -/
 theorem rightAcyclic_pushforward_of_isFlasque {X Y : Scheme.{u}} (f : X ⟶ Y) (M : X.Modules)
     [TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf X.ringCatSheaf).obj M)] :
     (Scheme.Modules.pushforward f).rightAcyclic M := by
   have hfin : PreservesFiniteLimits (Scheme.Modules.pushforward f) := inferInstance
   refine (((Scheme.Modules.pushforward f).rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus
-    M).2 hfin).mpr fun i hi => ?_
+    M).2 hfin).mpr fun i hi ↦ ?_
   let : TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf
       (structureSheafRing X.toLocallyRingedSpace.toRingedSpace)).obj M) :=
     inferInstanceAs (TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf X.ringCatSheaf).obj M))
@@ -195,19 +145,18 @@ theorem rightAcyclic_pushforward_of_isFlasque {X Y : Scheme.{u}} (f : X ⟶ Y) (
   exact DCAG.Cohomology.FlasquePushforward.isZero_rightDerivedPlus_modulePushforward_of_isFlasque
     f.toLRSHom.toShHom M i hi
 
-/-- An injective object of the category of quasi-coherent modules on a Noetherian scheme is
-right acyclic for direct image along any morphism of schemes: such an object is flasque by
-[Stacks, Tag 09T2], and a flasque sheaf of modules is right acyclic for direct image. -/
+/-- **An injective quasi-coherent module on a Noetherian scheme is right acyclic for direct image.**
+Such a module is flasque by [Stacks, Tag 09T2]. -/
 theorem rightAcyclic_pushforward_of_injective_quasicoherent {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsNoetherian X] (J : Scheme.QuasicoherentModules X) [Injective J] :
     (Scheme.Modules.pushforward f).rightAcyclic J.obj :=
   have := isFlasque_of_injective_quasicoherent X J
   rightAcyclic_pushforward_of_isFlasque f J.obj
 
-/-- A natural transformation of functors on the homotopy category of complexes of
-quasi-coherent modules is invertible at every K-injective complex as soon as it is invertible
-at the complexes with injective terms. -/
-theorem isIso_app_quotient_of_isKInjective_of_termwise_injective {X : Scheme.{u}}
+/-- A natural transformation of functors on the homotopy category of complexes of quasi-coherent
+modules is invertible at every K-injective complex if it is so at the complexes with injective
+terms. -/
+private theorem isIso_app_quotient_of_isKInjective_of_termwise_injective {X : Scheme.{u}}
     {H : Type*} [Category* H]
     {F₁ F₂ : HomotopyCategory (Scheme.QuasicoherentModules X) (ComplexShape.up ℤ) ⥤ H}
     (τ : F₁ ⟶ F₂)
@@ -222,7 +171,7 @@ theorem isIso_app_quotient_of_isKInjective_of_termwise_injective {X : Scheme.{u}
     HomotopyCategory.quotient_inverts_homotopyEquivalences _ _ _
       ((CochainComplex.IsKInjective.quasiIso_iff ι).1 inferInstance)
   exact (τ.isIso_app_iff_of_iso (asIso ((HomotopyCategory.quotient _ _).map ι))).2
-    (hτ _ fun _ => inferInstance)
+    (hτ _ fun _ ↦ inferInstance)
 
 section Comparison
 
@@ -233,112 +182,150 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) [IsNoetherian X] [IsNoetherian Y]
   [RF.IsRightDerivedFunctor α (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ))]
 
 omit [IsNoetherian Y] in
-/-- The derivation unit of a right derived direct image is invertible at a complex of
-quasi-coherent modules with injective terms: such a complex is termwise quasi-coherent and
-termwise right acyclic for direct image, so [Stacks, Tag 0G9N] applies. -/
-theorem isIso_rightDerivedUnit_app_of_termwise_injective_quasicoherent
+/-- The unit of a right derived direct image is invertible at a complex of injective quasi-coherent
+modules.  See also [Stacks, Tag 0G9N]. -/
+private theorem isIso_rightDerivedUnit_app_of_termwise_injective_quasicoherent
     (K : CochainComplex (Scheme.QuasicoherentModules X) ℤ) (hK : ∀ n, Injective (K.X n)) :
     IsIso (α.app ((HomotopyCategory.quotient X.Modules (ComplexShape.up ℤ)).obj
       (((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj K))) :=
-  isIso_to_rightDerived_of_termwise_acyclic f _ (fun n => (K.X n).2)
-    (fun n => have := hK n
+  isIso_to_rightDerived_of_termwise_acyclic f _ (fun n ↦ (K.X n).2)
+    (fun n ↦ have := hK n
       rightAcyclic_pushforward_of_injective_quasicoherent f (K.X n)) RF α
 
-/-- **The commuting square of [Stacks, Tag 09T3].** For a morphism of Noetherian schemes the
-derived extension of direct image on quasi-coherent modules agrees, under the comparison
-functors `D(QCoh(𝒪_•)) ⥤ D_QCoh(𝒪_•)`, with any right derived direct image of all modules.
+/-- The inclusion `QCoh(𝒪_X) ⥤ Mod(𝒪_X)`. -/
+private abbrev quasicoherentModulesInclusion (X : Scheme.{u}) :
+    Scheme.QuasicoherentModules X ⥤ X.Modules :=
+  (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι
 
-The isomorphism is the canonical one: both composites are right derived functors of the single
-functor `K(QCoh(𝒪_X)) ⥤ D(𝒪_Y)` given by termwise direct image followed by forgetting
-quasi-coherence, so they are identified by the uniqueness of right derived functors. -/
-@[stacks 09T3]
+/-- The inclusion of the quasi-coherent modules is additive. -/
+private instance additive_quasicoherentModulesInclusion (X : Scheme.{u}) :
+    (quasicoherentModulesInclusion X).Additive :=
+  CategoryTheory.Functor.fullSubcategoryInclusion_additive _
+
+/-- The inclusion of the quasi-coherent modules is left exact. -/
+private instance preservesFiniteLimits_quasicoherentModulesInclusion (X : Scheme.{u}) :
+    PreservesFiniteLimits (quasicoherentModulesInclusion X) :=
+  DCAG.AlgebraicGeometry.QuasicoherentDerived.isQuasicoherent_ι_preservesFiniteLimits X
+
+/-- The inclusion of the quasi-coherent modules is right exact. -/
+private instance preservesFiniteColimits_quasicoherentModulesInclusion (X : Scheme.{u}) :
+    PreservesFiniteColimits (quasicoherentModulesInclusion X) :=
+  DCAG.AlgebraicGeometry.QuasicoherentDerived.isQuasicoherent_ι_preservesFiniteColimits X
+
+/-- On homotopy categories the direct image of quasi-coherent modules followed by the inclusion is
+the inclusion followed by the direct image of modules. -/
+private def mapHomotopyCategoryInclusionPushforwardIso :
+    (quasicoherentPushforward f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+        (quasicoherentModulesInclusion Y).mapHomotopyCategory (ComplexShape.up ℤ) ≅
+      (quasicoherentModulesInclusion X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+        (Scheme.Modules.pushforward f).mapHomotopyCategory (ComplexShape.up ℤ) :=
+  Functor.mapHomotopyCategoryCompIso
+      (Iso.refl (quasicoherentPushforward f ⋙ quasicoherentModulesInclusion Y)) (ComplexShape.up ℤ)
+        ≪≫
+    (Functor.mapHomotopyCategoryCompIso
+      (Iso.refl (quasicoherentModulesInclusion X ⋙ Scheme.Modules.pushforward f))
+      (ComplexShape.up ℤ)).symm
+
+/-- The natural transformation from termwise direct image `K(QCoh(𝒪_X)) ⥤ D(𝒪_Y)` to the derived
+inclusion followed by `Rf_*`. -/
+private def derivedInclusionPushforwardUnit :
+    ((quasicoherentPushforward f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+        (quasicoherentModulesInclusion Y).mapHomotopyCategory (ComplexShape.up ℤ)) ⋙
+        DerivedCategory.Qh ⟶
+      DerivedCategory.Qh ⋙ (quasicoherentModulesInclusion X).mapDerivedCategory ⋙ RF :=
+  (Functor.isoWhiskerRight (mapHomotopyCategoryInclusionPushforwardIso f)
+      DerivedCategory.Qh).hom ≫
+    (Functor.associator _ _ _).hom ≫
+    Functor.whiskerLeft ((quasicoherentModulesInclusion X).mapHomotopyCategory (ComplexShape.up ℤ))
+      α ≫
+    (Functor.associator _ _ _).inv ≫
+    Functor.whiskerRight (quasicoherentModulesInclusion X).mapDerivedCategoryFactorsh.inv RF ≫
+    (Functor.associator _ _ _).hom
+
+omit [IsNoetherian Y] in
+/-- `derivedInclusionPushforwardUnit` is invertible at every K-injective complex. -/
+private theorem isIso_derivedInclusionPushforwardUnit_app
+    (K : CochainComplex (Scheme.QuasicoherentModules X) ℤ) (hK : K.IsKInjective) :
+    IsIso ((derivedInclusionPushforwardUnit f RF α).app
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K)) := by
+  refine isIso_app_quotient_of_isKInjective_of_termwise_injective _ (fun K hK ↦ ?_) K hK
+  have : IsIso (α.app (((quasicoherentModulesInclusion X).mapHomotopyCategory
+    (ComplexShape.up ℤ)).obj
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K))) :=
+    (α.isIso_app_iff_of_iso ((Functor.mapHomotopyCategoryFactors (quasicoherentModulesInclusion X)
+      (ComplexShape.up ℤ)).app K)).2
+      (isIso_rightDerivedUnit_app_of_termwise_injective_quasicoherent f RF α K hK)
+  dsimp only [derivedInclusionPushforwardUnit, NatTrans.comp_app, Functor.isoWhiskerRight_hom,
+    Functor.whiskerRight_app, Functor.whiskerLeft_app, Functor.associator_hom_app,
+    Functor.associator_inv_app]
+  infer_instance
+
+/-- The natural transformation from termwise direct image `K(QCoh(𝒪_X)) ⥤ D(𝒪_Y)` to `Φ` followed by
+the derived inclusion. -/
+private def extensionInclusionUnit :
+    ((quasicoherentPushforward f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+        (quasicoherentModulesInclusion Y).mapHomotopyCategory (ComplexShape.up ℤ)) ⋙
+        DerivedCategory.Qh ⟶
+      DerivedCategory.Qh ⋙ noetherianPushforwardExtension f ⋙
+        (quasicoherentModulesInclusion Y).mapDerivedCategory :=
+  (Functor.associator _ _ _).hom ≫
+    Functor.whiskerLeft ((quasicoherentPushforward f).mapHomotopyCategory (ComplexShape.up ℤ))
+      (quasicoherentModulesInclusion Y).mapDerivedCategoryFactorsh.inv ≫
+    (Functor.associator _ _ _).inv ≫
+    Functor.whiskerRight (noetherianPushforwardExtensionUnit f)
+      (quasicoherentModulesInclusion Y).mapDerivedCategory ≫
+    (Functor.associator _ _ _).hom
+
+/-- `extensionInclusionUnit` is invertible at every K-injective complex. -/
+private theorem isIso_extensionInclusionUnit_app
+    (K : CochainComplex (Scheme.QuasicoherentModules X) ℤ) (hK : K.IsKInjective) :
+    IsIso ((extensionInclusionUnit f).app
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K)) := by
+  have : IsIso ((noetherianPushforwardExtensionUnit f).app
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K)) :=
+    (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{
+        u, u + 1, u + 1, u + 1, u + 1, u + 1}
+      (quasicoherentPushforwardToDerivedCategory f)
+      (exists_quasiIso_isKInjective_quasicoherentModules X)).2
+        DerivedCategory.Qh (noetherianPushforwardExtension f)
+        (noetherianPushforwardExtensionUnit f) K hK
+  dsimp only [extensionInclusionUnit, NatTrans.comp_app, Functor.whiskerRight_app,
+    Functor.whiskerLeft_app, Functor.associator_hom_app, Functor.associator_inv_app]
+  infer_instance
+
+/-- **The commuting square of [Stacks, Tag 09T3].** For a morphism of Noetherian schemes the right
+derived functor `Φ` of direct image on quasi-coherent modules agrees, under the comparison functors
+`D(QCoh) ⥤ D_QCoh`, with every right derived functor of direct image of all modules. -/
+@[stacks 09T3, no_expose]
 def noetherianPushforwardExtensionComparison :
     derivedQuasicoherentComparison X ⋙
         (DerivedCategoryB.derivedCategoryB
           (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι ⋙ RF ≅
       noetherianPushforwardExtension f ⋙ derivedQuasicoherentComparison Y ⋙
         (DerivedCategoryB.derivedCategoryB
-          (SheafOfModules.isQuasicoherent Y.ringCatSheaf)).ι := by
-  let P := SheafOfModules.isQuasicoherent X.ringCatSheaf
-  let Q := SheafOfModules.isQuasicoherent Y.ringCatSheaf
-  let C := Scheme.QuasicoherentModules X
-  let D := Scheme.QuasicoherentModules Y
-  let I : C ⥤ X.Modules := P.ι
-  let J : D ⥤ Y.Modules := Q.ι
-  let F : C ⥤ D := quasicoherentPushforward f
-  let G : X.Modules ⥤ Y.Modules := Scheme.Modules.pushforward f
-  let : I.Additive := CategoryTheory.Functor.fullSubcategoryInclusion_additive _
-  let : J.Additive := CategoryTheory.Functor.fullSubcategoryInclusion_additive _
-  let : PreservesFiniteLimits I :=
-    DCAG.AlgebraicGeometry.QuasicoherentDerived.isQuasicoherent_ι_preservesFiniteLimits X
-  let : PreservesFiniteColimits I :=
-    DCAG.AlgebraicGeometry.QuasicoherentDerived.isQuasicoherent_ι_preservesFiniteColimits X
-  let : PreservesFiniteLimits J :=
-    DCAG.AlgebraicGeometry.QuasicoherentDerived.isQuasicoherent_ι_preservesFiniteLimits Y
-  let : PreservesFiniteColimits J :=
-    DCAG.AlgebraicGeometry.QuasicoherentDerived.isQuasicoherent_ι_preservesFiniteColimits Y
-  let : F.Additive := quasicoherentPushforward_additive f
-  let c := ComplexShape.up ℤ
-  let W := HomotopyCategory.quasiIso C c
-  let QC := DerivedCategory.Qh (C := C)
-  let QD := DerivedCategory.Qh (C := D)
-  let QX := DerivedCategory.Qh (C := X.Modules)
-  let QY := DerivedCategory.Qh (C := Y.Modules)
-  let FH := F.mapHomotopyCategory c
-  let JH := J.mapHomotopyCategory c
-  let IH := I.mapHomotopyCategory c
-  let GH := G.mapHomotopyCategory c
-  let Φ := noetherianPushforwardExtension f
-  let η := noetherianPushforwardExtensionUnit f
-  let L : DerivedCategory C ⥤ DerivedCategory Y.Modules := I.mapDerivedCategory ⋙ RF
-  let R : DerivedCategory C ⥤ DerivedCategory Y.Modules := Φ ⋙ J.mapDerivedCategory
-  let eSourceHC : FH ⋙ JH ≅ IH ⋙ GH :=
-    Functor.mapHomotopyCategoryCompIso (Iso.refl (F ⋙ J)) c ≪≫
-      (Functor.mapHomotopyCategoryCompIso (Iso.refl (I ⋙ G)) c).symm
-  let αL : (FH ⋙ JH) ⋙ QY ⟶ QC ⋙ L :=
-    (Functor.isoWhiskerRight eSourceHC QY).hom ≫
-      (Functor.associator IH GH QY).hom ≫
-      Functor.whiskerLeft IH α ≫
-      (Functor.associator IH QX RF).inv ≫
-      Functor.whiskerRight I.mapDerivedCategoryFactorsh.inv RF ≫
-      (Functor.associator QC I.mapDerivedCategory RF).hom
-  let αR : (FH ⋙ JH) ⋙ QY ⟶ QC ⋙ R :=
-    (Functor.associator FH JH QY).hom ≫
-      Functor.whiskerLeft FH J.mapDerivedCategoryFactorsh.inv ≫
-      (Functor.associator FH QD J.mapDerivedCategory).inv ≫
-      Functor.whiskerRight η J.mapDerivedCategory ≫
-      (Functor.associator QC Φ J.mapDerivedCategory).hom
-  have hαL : ∀ K : CochainComplex C ℤ, K.IsKInjective →
-      IsIso (αL.app ((HomotopyCategory.quotient C c).obj K)) := by
-    intro K₀ hK₀
-    refine isIso_app_quotient_of_isKInjective_of_termwise_injective αL ?_ K₀ hK₀
-    intro K hK
-    have : IsIso (α.app (IH.obj ((HomotopyCategory.quotient C c).obj K))) :=
-      (α.isIso_app_iff_of_iso ((Functor.mapHomotopyCategoryFactors I c).app K)).2
-        (isIso_rightDerivedUnit_app_of_termwise_injective_quasicoherent f RF α K hK)
-    dsimp [αL]
-    infer_instance
-  have hαR : ∀ K : CochainComplex C ℤ, K.IsKInjective →
-      IsIso (αR.app ((HomotopyCategory.quotient C c).obj K)) := by
-    intro K hK
-    have : IsIso (η.app ((HomotopyCategory.quotient C c).obj K)) :=
-      (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{
-          u, u + 1, u + 1, u + 1, u + 1, u + 1}
-        (quasicoherentPushforwardToDerivedCategory f)
-        (exists_quasiIso_isKInjective_quasicoherentModules X)).2
-          DerivedCategory.Qh Φ η K hK
-    dsimp [αR]
-    infer_instance
-  let : L.IsRightDerivedFunctor αL W :=
+          (SheafOfModules.isQuasicoherent Y.ringCatSheaf)).ι :=
+  letI : ((quasicoherentModulesInclusion X).mapDerivedCategory ⋙ RF).IsRightDerivedFunctor
+      (derivedInclusionPushforwardUnit f RF α)
+      (HomotopyCategory.quasiIso (Scheme.QuasicoherentModules X) (ComplexShape.up ℤ)) :=
     DCAG.Injectives.KInjectiveResolution.isRightDerivedFunctor_of_isIso_app_quotient_isKInjective
-      (exists_quasiIso_isKInjective_quasicoherentModules X) _ L αL hαL
-  let : R.IsRightDerivedFunctor αR W :=
+      (exists_quasiIso_isKInjective_quasicoherentModules X) _ _ _
+      (isIso_derivedInclusionPushforwardUnit_app f RF α)
+  letI : (noetherianPushforwardExtension f ⋙
+      (quasicoherentModulesInclusion Y).mapDerivedCategory).IsRightDerivedFunctor
+      (extensionInclusionUnit f)
+      (HomotopyCategory.quasiIso (Scheme.QuasicoherentModules X) (ComplexShape.up ℤ)) :=
     DCAG.Injectives.KInjectiveResolution.isRightDerivedFunctor_of_isIso_app_quotient_isKInjective
-      (exists_quasiIso_isKInjective_quasicoherentModules X) _ R αR hαR
-  exact Functor.isoWhiskerRight (derivedQuasicoherentComparisonCompι X) RF ≪≫
-    Functor.rightDerivedUnique L R αL αR W ≪≫
-    (Functor.isoWhiskerLeft Φ (derivedQuasicoherentComparisonCompι Y)).symm
+      (exists_quasiIso_isKInjective_quasicoherentModules X) _ _ _
+      (isIso_extensionInclusionUnit_app f)
+  Functor.isoWhiskerRight (derivedQuasicoherentComparisonCompι X) RF ≪≫
+    Functor.rightDerivedUnique ((quasicoherentModulesInclusion X).mapDerivedCategory ⋙ RF)
+      (noetherianPushforwardExtension f ⋙ (quasicoherentModulesInclusion Y).mapDerivedCategory)
+      (derivedInclusionPushforwardUnit f RF α)
+      (extensionInclusionUnit f)
+      (HomotopyCategory.quasiIso (Scheme.QuasicoherentModules X) (ComplexShape.up ℤ)) ≪≫
+    (Functor.isoWhiskerLeft (noetherianPushforwardExtension f)
+      (derivedQuasicoherentComparisonCompι Y)).symm
 
 end Comparison
 

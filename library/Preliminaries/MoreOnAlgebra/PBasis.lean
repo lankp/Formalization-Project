@@ -2,13 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/FieldTheory/PBasis.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import Mathlib.Algebra.CharP.Algebra
 public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.FieldTheory.KummerPolynomial
+public import Mathlib.LinearAlgebra.Matrix.Nonsingular
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.Adjoin.PowerBasis
 public import Mathlib.RingTheory.Flat.TorsionFree
@@ -16,7 +18,6 @@ public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.Kaehler.Basic
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
-public import Preliminaries.CommutativeAlgebra.Matrix.CommSemiring
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -52,12 +53,11 @@ that `K` has a `p`-basis over `k`, and that `{x_i}` is a `p`-basis if and only i
 
 ## References
 
-* [Stacks: Tag 07P2](https://stacks.math.columbia.edu/tag/07P2)
+* [Stacks Project, Tag 07P1](https://stacks.math.columbia.edu/tag/07P1)
+* [Stacks Project, Tag 07P2](https://stacks.math.columbia.edu/tag/07P2)
 -/
 
 @[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
 
 /-- The exponent functions for monomials: finitely supported `E : I → ℕ` with all values
 `< p`, modelling functions `I → {0, …, p-1}` of finite support. -/
@@ -65,21 +65,21 @@ def BoundedExp (I : Type*) (p : ℕ) : Type _ := {E : I →₀ ℕ // ∀ i, E i
 
 /-- The zero exponent function, bounded by any `p > 0`. -/
 def BoundedExp.zero {I : Type*} {p : ℕ} (hp : 0 < p) : BoundedExp I p :=
-  ⟨0, fun _ => by simpa using hp⟩
+  ⟨0, fun _ ↦ by simpa using hp⟩
 
 /-- The exponent function `1` in the slot `i`, bounded by any `p > 1`. -/
 noncomputable def BoundedExp.single {I : Type*} {p : ℕ} (hp : 1 < p) (i : I) : BoundedExp I p :=
-  ⟨Finsupp.single i 1, fun a => by
+  ⟨Finsupp.single i 1, fun a ↦ by
     rcases eq_or_ne i a with rfl | h
     · rw [Finsupp.single_eq_same]; exact hp
-    · rw [Finsupp.single_eq_of_ne h.symm]; omega⟩
+    · rw [Finsupp.single_eq_of_ne h.symm]; lia⟩
 
 /-- Reindexing `BoundedExp` along an equivalence of index types. -/
 noncomputable def boundedExpCongr {I J : Type*} (p : ℕ) (e : I ≃ J) :
     BoundedExp I p ≃ BoundedExp J p :=
-  Equiv.subtypeEquiv (Finsupp.equivCongrLeft e) fun _ =>
-    ⟨fun h j => by simpa [Finsupp.equivMapDomain_apply] using h (e.symm j),
-      fun h i => by simpa [Finsupp.equivMapDomain_apply] using h (e i)⟩
+  Equiv.subtypeEquiv (Finsupp.equivCongrLeft e) fun _ ↦
+    ⟨fun h j ↦ by simpa [Finsupp.equivMapDomain_apply] using h (e.symm j),
+      fun h i ↦ by simpa [Finsupp.equivMapDomain_apply] using h (e i)⟩
 
 section CommMonoid
 
@@ -88,14 +88,14 @@ variable {M : Type*} [CommMonoid M]
 /-- The monomial `x^E = ∏_i (x i) ^ (E i)`, a finite product since `E` is finitely supported. -/
 @[ega "IV 16.11.1"]
 def monomialPow {I : Type*} (x : I → M) (E : I →₀ ℕ) : M :=
-  E.prod (fun i e => (x i) ^ e)
+  E.prod (fun i e ↦ (x i) ^ e)
 
 /-- The family of all monomials `x^E`, indexed by bounded exponent functions, viewed as a
-family of elements of `M`. -/
-@[sga "3 VIIB 4.3" "partial"]
+family of elements of `M`. See also [SGA, 3 VIIB 4.3]. -/
 def monomialFamily {I : Type*} (x : I → M) (p : ℕ) :
-    BoundedExp I p → M := fun E => monomialPow x E.1
+    BoundedExp I p → M := fun E ↦ monomialPow x E.1
 
+/-- The member of the family of monomials with index `E` is `x^E`. -/
 @[simp]
 theorem monomialFamily_apply {I : Type*} (x : I → M) (p : ℕ) (E : BoundedExp I p) :
     monomialFamily x p E = monomialPow x E.1 := rfl
@@ -103,10 +103,7 @@ theorem monomialFamily_apply {I : Type*} (x : I → M) (p : ℕ) (E : BoundedExp
 /-- `monomialPow` is additive-to-multiplicative in the exponent. -/
 theorem monomialPow_add {I : Type*} (x : I → M) (A B : I →₀ ℕ) :
     monomialPow x (A + B) = monomialPow x A * monomialPow x B := by
-  unfold monomialPow
-  rw [Finsupp.prod_add_index'] <;> intros
-  · rw [pow_zero]
-  · rw [pow_add]
+  exact Finsupp.prod_add_index' (fun _ ↦ pow_zero _) fun _ _ _ ↦ pow_add _ _ _
 
 /-- The monomial of `n • A` is the `n`-th power of the monomial of `A`. -/
 theorem monomialPow_nsmul {I : Type*} (x : I → M) (n : ℕ) (A : I →₀ ℕ) :
@@ -156,15 +153,15 @@ theorem monomialPow_pow_mem_compositum {I : Type*} (x : I → K) (p : ℕ)
   Subfield.subset_closure (Or.inr ⟨monomialPow x E, rfl⟩)
 
 /-- The family `{x_i}` is `p`-independent over `k` if the family of monomials `{x^E}_E` is
-linearly independent over the subfield `kK^p`. -/
-@[ega "0 21.1.9" "special case"]
+linearly independent over the subfield `kK^p`. See also [EGA, 0 21.1.9]. -/
+@[stacks 07P1 "p-independent families"]
 def PIndependent {I : Type*} (k : Type*) [Field k] [Algebra k K] (x : I → K) (p : ℕ) : Prop :=
   LinearIndependent (compositumFrobenius k K p) (monomialFamily x p)
 
 /-- The family `{x_i}` is a `p`-basis of `K` over `k` if the family of monomials `{x^E}_E` is a
 basis of `K` as a `kK^p`-vector space, i.e. it is linearly independent and its span is all of
-`K`. -/
-@[ega "0 21.1.9" "special case"]
+`K`. See also [EGA, 0 21.1.9]. -/
+@[stacks 07P1 "p-bases"]
 def PBasis {I : Type*} (k : Type*) [Field k] [Algebra k K] (x : I → K) (p : ℕ) : Prop :=
   PIndependent k x p ∧
     ⊤ ≤ Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p))
@@ -175,6 +172,7 @@ noncomputable def PBasis.basis {I : Type*} {k : Type*} [Field k] [Algebra k K] {
     Module.Basis (BoundedExp I p) (compositumFrobenius k K p) K :=
   Module.Basis.mk hx.1 hx.2
 
+/-- The basis attached to a `p`-basis consists of the monomials. -/
 @[simp]
 theorem PBasis.basis_apply {I : Type*} {k : Type*} [Field k] [Algebra k K] {x : I → K} {p : ℕ}
     (hx : PBasis k x p) (E : BoundedExp I p) : hx.basis E = monomialFamily x p E :=
@@ -190,53 +188,16 @@ theorem derivation_eq_zero_of_mem_compositumFrobenius
     (p : ℕ) [Fact (Nat.Prime p)] [CharP K p]
     {a : K} (ha : a ∈ compositumFrobenius k K p) :
     D a = 0 := by
-  have hinv : ∀ x : K, D x = 0 → D x⁻¹ = 0 := by
-    intro x hx
-    by_cases hx0 : x = 0
-    · subst hx0; simp
-    · have h1 : D (x * x⁻¹) = 0 := by
-        rw [mul_inv_cancel₀ hx0]; simp
-      rw [Derivation.leibniz, hx] at h1
-      simp only [smul_zero, add_zero] at h1
-      have := mul_inv_cancel₀ hx0
-      have h2 : x • D x⁻¹ = 0 := h1
-      have : x⁻¹ • (x • D x⁻¹) = 0 := by rw [h2, smul_zero]
-      rwa [smul_smul, inv_mul_cancel₀ hx0, one_smul] at this
-  let S : Subfield K :=
-    { carrier := {x : K | D x = 0}
-      mul_mem' := by
-        intro x y hx hy
-        simp only [Set.mem_ofPred_eq] at *
-        rw [Derivation.leibniz, hx, hy, smul_zero, smul_zero, add_zero]
-      one_mem' := by simp
-      add_mem' := by
-        intro x y hx hy
-        simp only [Set.mem_ofPred_eq] at *
-        rw [map_add, hx, hy, add_zero]
-      zero_mem' := by simp
-      neg_mem' := by
-        intro x hx
-        simp only [Set.mem_ofPred_eq] at *
-        rw [map_neg, hx, neg_zero]
-      inv_mem' := by
-        intro x hx
-        simp only [Set.mem_ofPred_eq] at *
-        exact hinv x hx }
-  have hle : compositumFrobenius k K p ≤ S := by
-    apply Subfield.closure_le.mpr
-    intro x hx
-    simp only [Set.mem_union] at hx
-    rcases hx with hx | hx
-    · obtain ⟨r, rfl⟩ := hx
-      change D (algebraMap k K r) = 0
-      rw [Derivation.map_algebraMap]
-    · obtain ⟨b, rfl⟩ := hx
-      change D (b ^ p) = 0
-      rw [Derivation.leibniz_pow]
-      have : (p : ℕ) • (b ^ (p - 1) • D b) = ((p : K)) • (b ^ (p - 1) • D b) := by
-        rw [Nat.cast_smul_eq_nsmul]
-      rw [this, CharP.cast_eq_zero K p, zero_smul]
-  exact hle ha
+  induction ha using Subfield.closure_induction with
+  | mem a ha =>
+    obtain ⟨r, rfl⟩ | ⟨b, rfl⟩ := ha
+    · exact D.map_algebraMap r
+    · rw [Derivation.leibniz_pow, ← Nat.cast_smul_eq_nsmul K, CharP.cast_eq_zero, zero_smul]
+  | one => exact D.map_one_eq_zero
+  | add a b _ _ ha hb => rw [map_add, ha, hb, add_zero]
+  | neg a _ ha => rw [map_neg, ha, neg_zero]
+  | inv a _ ha => rw [Derivation.leibniz_inv, ha, smul_zero]
+  | mul a b _ _ ha hb => rw [Derivation.leibniz, ha, hb, smul_zero, smul_zero, add_zero]
 
 /-- The universal derivation `d : K → Ω_{K/k}` vanishes on `kK^p`. -/
 theorem KaehlerDifferential.D_eq_zero_of_mem_compositumFrobenius
@@ -245,311 +206,98 @@ theorem KaehlerDifferential.D_eq_zero_of_mem_compositumFrobenius
     (KaehlerDifferential.D k K) a = 0 :=
   derivation_eq_zero_of_mem_compositumFrobenius (KaehlerDifferential.D k K) p ha
 
-/-- If the differentials `{d x_i}` are `K`-linearly independent in `Ω_{K/k}`, then `{x_i}` is
-`p`-independent over `k`. -/
-@[ega "0 21.4.5" "partial", ega "0 21.4.6" "(b) ⇒ (c)"]
-theorem pIndependent_of_linearIndependent_differentials
-    {I : Type*} (x : I → K) (p : ℕ) [Fact (Nat.Prime p)] [CharP K p]
-    (hd : LinearIndependent K (fun i => (KaehlerDifferential.D k K) (x i))) :
+/-- A derivation with `x_i ↦ x_i` and `x_j ↦ 0` for `j ≠ i` multiplies `x^E` by `E(i)`. -/
+private theorem derivation_monomialPow {I : Type*} [DecidableEq I] {x : I → K} {i : I}
+    {ε : Derivation k K K} (hε : ∀ j, ε (x j) = if j = i then x i else 0) (E : I →₀ ℕ) :
+    ε (monomialPow x E) = (E i : K) * monomialPow x E := by
+  induction E using Finsupp.induction_linear with
+  | zero => simp
+  | add E F hE hF =>
+    rw [monomialPow_add, Derivation.leibniz, hE, hF, Finsupp.add_apply]
+    push_cast
+    simp only [smul_eq_mul]
+    ring
+  | single j n =>
+    rw [monomialPow_single, Derivation.leibniz_pow, hε]
+    obtain rfl | hj := eq_or_ne j i
+    · cases n with
+      | zero => simp
+      | succ n => simp [pow_succ]
+    · simp [hj]
+
+/-- A derivation with `x_i ↦ x_i` and `x_j ↦ 0` for `j ≠ i` turns a relation between monomials into
+a relation without the monomial `x^A`. -/
+private theorem sum_sub_mul_smul_monomialFamily_eq_zero {I : Type*} [DecidableEq I]
+    {p : ℕ} [DecidableEq (BoundedExp I p)] {x : I → K} [Fact (Nat.Prime p)] [CharP K p] {i : I}
+    {ε : Derivation k K K} (hε : ∀ j, ε (x j) = if j = i then x i else 0)
+    {s : Finset (BoundedExp I p)} {A : BoundedExp I p} (hA : A ∉ s)
+    {g : BoundedExp I p → compositumFrobenius k K p}
+    (hg : ∑ E ∈ insert A s, g E • monomialFamily x p E = 0) :
+    ∑ E ∈ s, (((E.1 i : compositumFrobenius k K p) - A.1 i) * g E) • monomialFamily x p E = 0 := by
+  have h := congrArg ε hg
+  rw [map_sum, map_zero] at h
+  have hE (E : BoundedExp I p) : ((((E.1 i : compositumFrobenius k K p) - A.1 i) * g E) •
+      monomialFamily x p E : K) =
+        ε (g E • monomialFamily x p E) - A.1 i * (g E • monomialFamily x p E) := by
+    simp only [Subfield.smul_def, smul_eq_mul, monomialFamily_apply, Derivation.leibniz,
+      derivation_monomialPow hε, derivation_eq_zero_of_mem_compositumFrobenius ε p (g E).2]
+    push_cast
+    ring
+  calc
+    _ = ∑ E ∈ insert A s, (((E.1 i : compositumFrobenius k K p) - A.1 i) * g E) •
+        monomialFamily x p E := by simp [Finset.sum_insert hA]
+    _ = 0 := by
+      simp_rw [hE, Finset.sum_sub_distrib, h, ← Finset.mul_sum, hg, mul_zero, sub_zero]
+
+/-- If for every `i` there is a derivation with `x_i ↦ x_i` and `x_j ↦ 0` for `j ≠ i`, and no `x_i`
+is zero, then `{x_i}` is `p`-independent: the monomials are eigenvectors of these derivations, with
+distinct eigenvalues. -/
+private theorem pIndependent_of_exists_derivation {I : Type*} [DecidableEq I] {x : I → K} {p : ℕ}
+    [Fact (Nat.Prime p)] [CharP K p] (hx : ∀ i, x i ≠ 0)
+    (hε : ∀ i, ∃ ε : Derivation k K K, ∀ j, ε (x j) = if j = i then x i else 0) :
     PIndependent k x p := by
   classical
-  have leibniz_finset_prod : ∀ (D : Derivation k K K) (s : Finset I) (f : I → K),
-      D (∏ i ∈ s, f i) = ∑ i ∈ s, (∏ j ∈ s.erase i, f j) • D (f i) := by
-    intro D s f
-    classical
-    induction s using Finset.induction with
-    | empty => simp
-    | insert a s ha ih =>
-      rw [Finset.prod_insert ha, Derivation.leibniz, ih, Finset.sum_insert ha,
-        Finset.erase_insert ha, Finset.smul_sum, add_comm]
-      congr 1
-      apply Finset.sum_congr rfl
-      intro y hy
-      have hya : y ≠ a := fun h => ha (h ▸ hy)
-      rw [Finset.erase_insert_of_ne (Ne.symm hya),
-        Finset.prod_insert (by simp only [Finset.mem_erase, not_and]; exact fun _ => ha),
-        smul_smul, mul_comm, mul_smul]
-  have monomialPow_split : ∀ (E : I →₀ ℕ) (i : I),
-      monomialPow x E = x i ^ (E i) * monomialPow x (E.update i 0) := by
-    intro E i
-    classical
-    have hupd : E.update i 0 = Finsupp.erase i E := by
-      ext j; rw [Finsupp.update_apply]; by_cases h : j = i <;> simp [h, Finsupp.erase]
-    by_cases hi : i ∈ E.support
-    · rw [monomialPow, monomialPow, hupd, ← Finsupp.mul_prod_erase E i (fun i e => (x i) ^ e) hi]
-    · simp only [Finsupp.mem_support_iff, not_not] at hi
-      rw [hi, pow_zero, one_mul]
-      congr 1
-      ext j
-      rw [Finsupp.update_apply]
-      by_cases h : j = i <;> simp [h, hi]
-  have deriv_monomial_zero : ∀ (θ : Derivation k K K) (i : I)
-      (hθ : ∀ j, θ (x j) = if j = i then 1 else 0) (F : I →₀ ℕ), F i = 0 →
-      θ (monomialPow x F) = 0 := by
-    intro θ i hθ F hF
-    classical
-    rw [monomialPow, Finsupp.prod, leibniz_finset_prod θ F.support (fun a => x a ^ F a)]
-    apply Finset.sum_eq_zero
-    intro j hj
-    have hji : j ≠ i := by
-      rintro rfl
-      rw [Finsupp.mem_support_iff] at hj; exact hj hF
-    rw [Derivation.leibniz_pow, hθ j, ite_eq_right hji, smul_zero, smul_zero, smul_zero]
-  have deriv_monomial : ∀ (θ : Derivation k K K) (i : I)
-      (hθ : ∀ j, θ (x j) = if j = i then 1 else 0) (E : I →₀ ℕ),
-      θ (monomialPow x E) = (E i : K) • monomialPow x (E.update i (E i - 1)) := by
-    intro θ i hθ E
-    classical
-    have hM0 : θ (monomialPow x (E.update i 0)) = 0 :=
-      deriv_monomial_zero θ i hθ _ (by simp [Finsupp.update_apply])
-    rw [monomialPow_split E i, Derivation.leibniz, hM0, smul_zero, zero_add,
-      Derivation.leibniz_pow, hθ i, ite_eq_left rfl]
-    rw [monomialPow_split (E.update i (E i - 1)) i]
-    have h1 : (E.update i (E i - 1)) i = E i - 1 := by simp [Finsupp.update_apply]
-    have h2 : (E.update i (E i - 1)).update i 0 = E.update i 0 := by
-      ext j; simp only [Finsupp.update_apply]; by_cases h : j = i <;> simp [h]
-    rw [h1, h2]
-    simp only [nsmul_eq_mul, smul_eq_mul, mul_one]
-    ring
-  let shiftExp : I → BoundedExp I p → BoundedExp I p := fun i E =>
-    ⟨E.1.update i (E.1 i - 1), by
-      intro j
-      rw [Finsupp.update_apply]
-      by_cases h : j = i
-      · simp only [ite_eq_left h]; exact lt_of_le_of_lt (Nat.sub_le _ _) (E.2 i)
-      · simp only [ite_eq_right h]; exact E.2 j⟩
-  have hshiftExp : ∀ i E, (shiftExp i E).1 = (E : BoundedExp I p).1.update i (E.1 i - 1) :=
-    fun i E => rfl
-  let scaleRel : I → (BoundedExp I p →₀ (compositumFrobenius k K p)) →
-      (BoundedExp I p →₀ (compositumFrobenius k K p)) := fun i l =>
-    l.sum (fun E r => Finsupp.single E ((E.1 i : compositumFrobenius k K p) * r))
-  have hscaleRel : ∀ i l, scaleRel i l =
-      l.sum (fun E r => Finsupp.single E ((E.1 i : compositumFrobenius k K p) * r)) :=
-    fun i l => rfl
-  let Drel : I → (BoundedExp I p →₀ (compositumFrobenius k K p)) →
-      (BoundedExp I p →₀ (compositumFrobenius k K p)) := fun i l =>
-    Finsupp.mapDomain (shiftExp i) (scaleRel i l)
-  have hDrel : ∀ i l, Drel i l = Finsupp.mapDomain (shiftExp i) (scaleRel i l) := fun i l => rfl
-  let td : (I →₀ ℕ) → ℕ := fun E => E.sum (fun _ e => e)
-  have htd : ∀ E, td E = E.sum (fun _ e => e) := fun E => rfl
-  have Drel_linearCombination : ∀ (θ : Derivation k K K) (i : I)
-      (hθ : ∀ j, θ (x j) = if j = i then 1 else 0)
-      (l : BoundedExp I p →₀ (compositumFrobenius k K p)),
-      Finsupp.linearCombination (compositumFrobenius k K p) (monomialFamily x p) (Drel i l)
-        = θ (Finsupp.linearCombination (compositumFrobenius k K p) (monomialFamily x p) l) := by
-    intro θ i hθ l
-    classical
-    have hRHS : θ (Finsupp.linearCombination (compositumFrobenius k K p) (monomialFamily x p) l)
-        = l.sum fun E r => ((E.1 i : K) * (r : K)) • (monomialFamily x p) (shiftExp i E) := by
-      rw [Finsupp.linearCombination_apply, map_finsuppSum]
-      apply Finsupp.sum_congr
-      intro E _
-      have hr : θ ((l E : K)) = 0 := derivation_eq_zero_of_mem_compositumFrobenius θ p (l E).2
-      have hsm : (l E) • (monomialFamily x p) E = (l E : K) * (monomialFamily x p) E :=
-        smul_eq_mul ((l E):K) ((monomialFamily x p) E)
-      rw [hsm, Derivation.leibniz, hr, smul_zero, add_zero]
-      change ((l E):K) • θ (monomialPow x E.1) = _
-      rw [deriv_monomial θ i hθ E.1, smul_smul, mul_comm]
-      rfl
-    rw [hRHS]
-    rw [hDrel, Finsupp.linearCombination_mapDomain, Finsupp.linearCombination_apply]
-    rw [hscaleRel, Finsupp.sum_sum_index]
-    · apply Finsupp.sum_congr
-      intro E _
-      rw [Finsupp.sum_single_index]
-      · change ((E.1 i : (compositumFrobenius k K p)) * l E) • (monomialFamily x p) (shiftExp i E)
-          = _
-        rw [show ((E.1 i : (compositumFrobenius k K p)) * l E) • (monomialFamily x p) (shiftExp i E)
-              = (((E.1 i : (compositumFrobenius k K p)) * l E : (compositumFrobenius k K p)) : K)
-                * (monomialFamily x p) (shiftExp i E) from smul_eq_mul _ _]
-        push_cast
-        ring
-      · simp
-    · intro a; simp
-    · intro a b1 b2; rw [add_smul]
-  have scaleRel_apply : ∀ (i : I) (l : BoundedExp I p →₀ (compositumFrobenius k K p))
-      (E : BoundedExp I p),
-      (scaleRel i l) E = (E.1 i : (compositumFrobenius k K p)) * l E := by
-    intro i l E
-    classical
-    rw [hscaleRel, Finsupp.sum, Finsupp.finsetSum_apply]
-    by_cases hE : E ∈ l.support
-    · rw [Finset.sum_eq_single E]
-      · rw [Finsupp.single_apply, ite_eq_left rfl]
-      · intro b _ hbE
-        rw [Finsupp.single_apply, ite_eq_right hbE]
-      · exact fun h => absurd hE h
-    · have hlE0 : l E = 0 := by simpa [Finsupp.mem_support_iff] using hE
-      rw [hlE0, mul_zero]
-      refine Finset.sum_eq_zero fun b hb => ?_
-      rw [Finsupp.single_apply, ite_eq_right]
-      rintro rfl
-      exact absurd hb hE
-  have shiftExp_injOn : ∀ (i : I),
-      Set.InjOn (shiftExp i) {E : BoundedExp I p | 1 ≤ E.1 i} := by
-    intro i E hE E' hE' heq
-    simp only [Set.mem_ofPred_eq] at hE hE'
-    have heq2 : E.1.update i (E.1 i - 1) = E'.1.update i (E'.1 i - 1) := by
-      rw [← hshiftExp i E, ← hshiftExp i E', heq]
-    apply Subtype.ext
-    ext j
-    by_cases h : j = i
-    · subst h
-      have h1 : (E.1.update j (E.1 j - 1)) j = (E'.1.update j (E'.1 j - 1)) j := by rw [heq2]
-      rw [Finsupp.update_apply, Finsupp.update_apply, ite_eq_left rfl, ite_eq_left rfl] at h1
-      omega
-    · have h1 : (E.1.update i (E.1 i - 1)) j = (E'.1.update i (E'.1 i - 1)) j := by rw [heq2]
-      rwa [Finsupp.update_apply, Finsupp.update_apply, ite_eq_right h, ite_eq_right h] at h1
-  have td_shift : ∀ (i : I) (E : BoundedExp I p), 1 ≤ E.1 i →
-      td (shiftExp i E).1 + 1 = td E.1 := by
-    intro i E hE
-    have key := Finsupp.sum_update_add E.1 i (E.1 i - 1) (fun _ e => e) (fun _ => rfl)
-      (fun _ _ _ => rfl)
-    rw [hshiftExp, htd, htd]
-    omega
-  have Drel_apply_shift : ∀ (i : I) (l : BoundedExp I p →₀ (compositumFrobenius k K p))
-      (E : BoundedExp I p), 1 ≤ E.1 i →
-      (Drel i l) (shiftExp i E) = (E.1 i : (compositumFrobenius k K p)) * l E := by
-    intro i l E hE
-    classical
-    have hsupp : ↑(scaleRel i l).support ⊆ {F : BoundedExp I p | 1 ≤ F.1 i} := by
-      intro F hF
-      simp only [Finset.mem_coe, Finsupp.mem_support_iff] at hF
-      simp only [Set.mem_ofPred_eq]
-      rw [scaleRel_apply] at hF
-      by_contra h
-      rw [not_le, Nat.lt_one_iff] at h
-      rw [h] at hF
-      simp at hF
-    rw [hDrel, Finsupp.mapDomain_apply' _ _ hsupp (shiftExp_injOn i) hE,
-      scaleRel_apply]
-  have exists_dual_deriv : ∀ (i : I),
-      ∃ θ : Derivation k K K, ∀ j, θ (x j) = if j = i then 1 else 0 := by
-    intro i
-    classical
-    set v : I → KaehlerDifferential k K := fun i => (KaehlerDifferential.D k K) (x i) with hv
-    let g0 : (Submodule.span K (Set.range v)) →ₗ[K] K :=
-      (Finsupp.lapply i : (I →₀ K) →ₗ[K] K) ∘ₗ hd.repr
-    obtain ⟨g, hg⟩ := LinearMap.exists_extend g0
-    refine ⟨(KaehlerDifferential.linearMapEquivDerivation k K) g, ?_⟩
-    intro j
-    change g (v j) = _
-    have hmem : v j ∈ Submodule.span K (Set.range v) := Submodule.subset_span ⟨j, rfl⟩
-    have heq : g (v j) = g0 ⟨v j, hmem⟩ := LinearMap.congr_fun hg ⟨v j, hmem⟩
-    rw [heq]
-    have hval : g0 ⟨v j, hmem⟩ = (hd.repr ⟨v j, hmem⟩) i := rfl
-    rw [hval, hd.repr_eq_single j ⟨v j, hmem⟩ rfl]
-    simp [Finsupp.single_apply, eq_comm]
-  have deg_zero_rel_zero : ∀ (l : BoundedExp I p →₀ (compositumFrobenius k K p)),
-      (∀ F ∈ l.support, td F.1 = 0) →
-      Finsupp.linearCombination (compositumFrobenius k K p) (monomialFamily x p) l = 0 →
-      l = 0 := by
-    intro l hsupp hlc
-    classical
-    have hzero : ∀ F ∈ l.support, F.1 = 0 := by
-      intro F hF
-      have hF0 := hsupp F hF
-      ext j
-      simp only [Finsupp.coe_zero, Pi.zero_apply]
-      by_contra hj
-      have hle : F.1 j ≤ td F.1 := Finset.single_le_sum (by intros; exact Nat.zero_le _)
-        (Finsupp.mem_support_iff.mpr hj)
-      rw [htd] at hF0
-      rw [htd] at hle
-      omega
-    have hmf1 : ∀ F ∈ l.support, (monomialFamily x p) F = 1 := by
-      intro F hF
-      rw [monomialFamily, hzero F hF]
-      simp [monomialPow]
-    rw [Finsupp.linearCombination_apply, Finsupp.sum] at hlc
-    have hlc2 : ∑ F ∈ l.support, ((l F : K)) = 0 := by
-      rw [← hlc]
-      apply Finset.sum_congr rfl
-      intro F hF
-      rw [hmf1 F hF, show l F • (1:K) = ((l F : K)) * 1 from smul_eq_mul _ _, mul_one]
-    ext F
-    simp only [Finsupp.coe_zero, Pi.zero_apply]
-    by_cases hF : F ∈ l.support
-    · exfalso
-      have hsupeq : l.support = {F} := by
-        apply Finset.Subset.antisymm
-        · intro G hG
-          simp only [Finset.mem_singleton]
-          apply Subtype.ext
-          rw [hzero G hG, hzero F hF]
-        · simpa using hF
-      rw [hsupeq, Finset.sum_singleton] at hlc2
-      have hlF : l F = 0 := by exact_mod_cast hlc2
-      exact (Finsupp.mem_support_iff.mp hF) hlF
-    · simpa [Finsupp.mem_support_iff] using hF
-  have pind_core : ∀ (n : ℕ) (l : BoundedExp I p →₀ (compositumFrobenius k K p)),
-      (∀ F ∈ l.support, td F.1 ≤ n) →
-      Finsupp.linearCombination (compositumFrobenius k K p) (monomialFamily x p) l = 0 →
-      l = 0 := by
-    intro n
-    classical
-    induction n with
-    | zero =>
-      intro l hdeg hlc
-      exact deg_zero_rel_zero l (fun F hF => Nat.le_zero.mp (hdeg F hF)) hlc
-    | succ n ih =>
-      intro l hdeg hlc
-      have hD0 : ∀ i : I, Drel i l = 0 := by
-        intro i
-        obtain ⟨θ, hθ⟩ := exists_dual_deriv i
-        apply ih (Drel i l)
-        · intro F hF
-          have hms := Finsupp.mapDomain_support (f := shiftExp i) (s := scaleRel i l)
-          rw [hDrel] at hF
-          have hF2 := hms hF
-          rw [Finset.mem_image] at hF2
-          obtain ⟨E, hE, hEF⟩ := hF2
-          have hEpos : 1 ≤ E.1 i := by
-            rw [Finsupp.mem_support_iff, scaleRel_apply] at hE
-            by_contra hc
-            rw [not_le, Nat.lt_one_iff] at hc
-            rw [hc] at hE; simp at hE
-          have hEl : E ∈ l.support := by
-            rw [Finsupp.mem_support_iff, scaleRel_apply] at hE
-            rw [Finsupp.mem_support_iff]
-            intro hlE; rw [hlE, mul_zero] at hE; exact hE rfl
-          have htds := td_shift i E hEpos
-          have hdE := hdeg E hEl
-          rw [← hEF]
-          omega
-        · rw [Drel_linearCombination θ i hθ, hlc, map_zero]
-      have hpos : ∀ E, td E.1 ≠ 0 → l E = 0 := by
-        intro E hEd
-        have hex : ∃ i, 1 ≤ E.1 i := by
-          by_contra hc
-          push Not at hc
-          apply hEd
-          rw [htd]
-          apply Finset.sum_eq_zero
-          intro j _; have := hc j; change E.1 j = 0; omega
-        obtain ⟨i, hi⟩ := hex
-        have hval := Drel_apply_shift i l E hi
-        rw [hD0 i] at hval
-        simp only [Finsupp.coe_zero, Pi.zero_apply] at hval
-        have hne : (E.1 i : (compositumFrobenius k K p)) ≠ 0 := by
-          have hcp : CharP (compositumFrobenius k K p) p := inferInstance
-          rw [Ne, CharP.cast_eq_zero_iff (compositumFrobenius k K p) p (E.1 i)]
-          intro hdvd
-          have hle := Nat.le_of_dvd (by omega) hdvd
-          have := E.2 i
-          omega
-        exact (mul_eq_zero.mp hval.symm).resolve_left hne
-      have hsupp0 : ∀ F ∈ l.support, td F.1 = 0 := by
-        intro F hF
-        by_contra hFd
-        exact (Finsupp.mem_support_iff.mp hF) (hpos F hFd)
-      exact deg_zero_rel_zero l hsupp0 hlc
-  rw [PIndependent, linearIndependent_iff]
-  intro l hlc
-  exact pind_core (l.support.sup (fun F => td F.1)) l
-    (fun F hF => Finset.le_sup (f := fun F => td F.1) hF) hlc
+  refine linearIndependent_iff'.mpr fun s ↦ ?_
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert A s hA ih =>
+    intro g hg
+    have hs : ∀ B ∈ s, g B = 0 := fun B hB ↦ by
+      obtain ⟨i, hi⟩ : ∃ i, B.1 i ≠ A.1 i := by
+        by_contra h
+        push Not at h
+        exact hA (Subtype.ext (Finsupp.ext h) ▸ hB)
+      obtain ⟨ε, hε⟩ := hε i
+      have hsum : ∑ E ∈ s, (((E.1 i : compositumFrobenius k K p) - A.1 i) * g E) •
+          monomialFamily x p E = 0 :=
+        sum_sub_mul_smul_monomialFamily_eq_zero hε hA hg
+      have hne : (B.1 i : compositumFrobenius k K p) - A.1 i ≠ 0 := sub_ne_zero.mpr fun h ↦
+        hi (CharP.natCast_injOn_Iio (compositumFrobenius k K p) p (B.2 i) (A.2 i) h)
+      exact (mul_eq_zero.mp (ih _ hsum B hB)).resolve_left hne
+    refine Finset.forall_mem_insert _ _ _ |>.mpr ⟨?_, hs⟩
+    rw [Finset.sum_insert hA, Finset.sum_eq_zero fun B hB ↦ by rw [hs B hB, zero_smul], add_zero,
+      smul_eq_zero] at hg
+    exact hg.resolve_right (Finset.prod_ne_zero_iff.mpr fun i _ ↦ pow_ne_zero _ (hx i))
 
-/-! ### Partial derivatives along a `p`-basis -/
+/-- If the differentials `{d x_i}` are `K`-linearly independent in `Ω_{K/k}`, then `{x_i}` is
+`p`-independent over `k`. See also [EGA, 0 21.4.5]. -/
+@[ega "0 21.4.6" "(b) ⇒ (c)"]
+theorem pIndependent_of_linearIndependent_differentials
+    {I : Type*} (x : I → K) (p : ℕ) [Fact (Nat.Prime p)] [CharP K p]
+    (hd : LinearIndependent K (fun i ↦ (KaehlerDifferential.D k K) (x i))) :
+    PIndependent k x p := by
+  classical
+  refine pIndependent_of_exists_derivation (fun i hi ↦ hd.ne_zero i (by simp [hi])) fun i ↦ ?_
+  obtain ⟨g, hg⟩ := LinearMap.exists_extend ((Finsupp.lapply i : (I →₀ K) →ₗ[K] K) ∘ₗ hd.repr)
+  refine ⟨x i • KaehlerDifferential.linearMapEquivDerivation k K g, fun j ↦ ?_⟩
+  have h : g (KaehlerDifferential.D k K (x j)) = if j = i then 1 else 0 := by
+    have hj := LinearMap.congr_fun hg ⟨_, Submodule.subset_span ⟨j, rfl⟩⟩
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, hd.repr_eq_single j _ rfl] at hj
+    exact hj.trans (Finsupp.single_apply)
+  change x i * g (KaehlerDifferential.D k K (x j)) = _
+  rw [h, mul_ite, mul_one, mul_zero]
+
+/-! ### The differentials of a `p`-basis -/
 
 /-- Division with remainder on exponents: `x^F = (x^q)^p · x^r` with `r` bounded by `p`. -/
 private theorem exists_monomialPow_eq_smul {I : Type*} (x : I → K) (p : ℕ) (hp : 0 < p)
@@ -557,257 +305,102 @@ private theorem exists_monomialPow_eq_smul {I : Type*} (x : I → K) (p : ℕ) (
       monomialPow x F = (⟨(monomialPow x q) ^ p, monomialPow_pow_mem_compositum x p q⟩ :
         compositumFrobenius k K p) • monomialFamily x p r := by
   obtain ⟨q, r, hr, hF⟩ : ∃ q r : I →₀ ℕ, (∀ i, r i < p) ∧ F = p • q + r :=
-    ⟨F.mapRange (· / p) (by simp), F.mapRange (· % p) (by simp),
-      fun i => by simpa using Nat.mod_lt _ hp, by ext i; simp [Nat.div_add_mod]⟩
+    ⟨F.mapRange (· / p) (Nat.zero_div p), F.mapRange (· % p) (Nat.zero_mod p),
+      fun i ↦ (Finsupp.mapRange_apply ..).trans_lt (Nat.mod_lt _ hp),
+      by ext i; simp [Finsupp.mapRange_apply, Nat.div_add_mod]⟩
   exact ⟨q, ⟨r, hr⟩, hF, by rw [hF, monomialPow_add, monomialPow_nsmul]; rfl⟩
 
-/-- Exponent arithmetic: `x^E · x^{F - 1_{i₀}} = x^{(E + F) - 1_{i₀}}` when `F(i₀) ≥ 1`. -/
-private theorem monomialPow_mul_sub_single {I : Type*} (x : I → K) (E F : I →₀ ℕ)
-    (i₀ : I) (hF : 1 ≤ F i₀) :
-    monomialPow x E * monomialPow x (F - Finsupp.single i₀ 1)
-      = monomialPow x ((E + F) - Finsupp.single i₀ 1) := by
-  classical
-  rw [← monomialPow_add]; congr 1; ext j
-  rcases eq_or_ne j i₀ with hj | hj
-  · subst hj
-    have hs : (Finsupp.single j 1) j = 1 := Finsupp.single_eq_same
-    simp only [Finsupp.add_apply, Finsupp.tsub_apply, hs]; omega
-  · have hs : (Finsupp.single i₀ 1) j = 0 := Finsupp.single_eq_of_ne hj
-    simp only [Finsupp.add_apply, Finsupp.tsub_apply, hs]; omega
+/-- For a `p`-basis `{x_i}` and an index `i` there is a derivation with `x_i ↦ x_i` and `x_j ↦ 0`
+for `j ≠ i`. -/
+private theorem PBasis.exists_derivation {I : Type*} [DecidableEq I] {x : I → K} {p : ℕ}
+    [hp : Fact (Nat.Prime p)] [CharP K p] (hx : PBasis k x p) (i : I) :
+    ∃ ε : Derivation k K K, ∀ j, ε (x j) = if j = i then x i else 0 := by
+  let R := compositumFrobenius k K p
+  let θ : K →ₗ[R] K := hx.basis.constr R fun E ↦ (E.1 i : K) * monomialPow x E.1
+  have hθ (G : I →₀ ℕ) : θ (monomialPow x G) = (G i : K) * monomialPow x G := by
+    obtain ⟨q, r, rfl, hG⟩ := exists_monomialPow_eq_smul (k := k) x p hp.out.pos G
+    have hr : θ (monomialFamily x p r) = (r.1 i : K) * monomialPow x r.1 := by
+      rw [← hx.basis_apply, Module.Basis.constr_basis]
+    rw [hG, map_smul, hr, mul_smul_comm]
+    simp
+  have hmul : (LinearMap.mul R K).compr₂ θ =
+      (LinearMap.mul R K).compl₂ θ + (LinearMap.mul R K).comp θ :=
+    hx.basis.ext fun A ↦ hx.basis.ext fun B ↦ by
+      have h := hθ (A.1 + B.1)
+      rw [monomialPow_add] at h
+      simp only [PBasis.basis_apply, monomialFamily_apply, LinearMap.compr₂_apply,
+        LinearMap.mul_apply', LinearMap.add_apply, LinearMap.compl₂_apply, LinearMap.comp_apply,
+        h, hθ, Finsupp.add_apply]
+      push_cast
+      ring
+  have hk (c : k) (v : K) : θ (c • v) = c • θ v := by
+    rw [Algebra.smul_def, Algebra.smul_def]
+    exact θ.map_smul (⟨algebraMap k K c, Subfield.subset_closure (Or.inl ⟨c, rfl⟩)⟩ : R) v
+  refine ⟨Derivation.mk' { toFun := θ, map_add' := θ.map_add, map_smul' := hk } fun a b ↦ ?_,
+    fun j ↦ ?_⟩
+  · exact (LinearMap.congr_fun₂ hmul a b).trans (congrArg (a * θ b + ·) (mul_comm _ _))
+  · have h := hθ (Finsupp.single j 1)
+    rw [monomialPow_single, pow_one] at h
+    refine h.trans ?_
+    obtain rfl | hj := eq_or_ne j i
+    · simp
+    · simp [hj]
 
-/-- Exponent arithmetic: `(x^q)^p · x^{r - 1_{i₀}} = x^{(p•q + r) - 1_{i₀}}` when `r(i₀) ≥ 1`. -/
-private theorem monomialPow_pow_mul_sub_single {I : Type*} (x : I → K) (p : ℕ) (q r : I →₀ ℕ)
-    (i₀ : I) (hri : 1 ≤ r i₀) :
-    (monomialPow x q) ^ p * monomialPow x (r - Finsupp.single i₀ 1)
-      = monomialPow x ((p • q + r) - Finsupp.single i₀ 1) := by
-  rw [← monomialPow_nsmul]; exact monomialPow_mul_sub_single x (p • q) r i₀ hri
-
-set_option backward.isDefEq.respectTransparency true in
-/-- For a `p`-basis `{x_i}` and an index `i₀`, the `kK^p`-linear map sending each basis monomial
-`x^E` to `E(i₀) · x^{E - 1_{i₀}}` sends every monomial `x^G` to `G(i₀) · x^{G - 1_{i₀}}`. -/
-private theorem constr_apply_monomialPow {I : Type*} (x : I → K) (p : ℕ)
-    [hp : Fact (Nat.Prime p)] [CharP K p] (hx : PBasis k x p) (i₀ : I) (G : I →₀ ℕ) :
-    (hx.basis.constr (compositumFrobenius k K p)
-        (fun E : BoundedExp I p => ((E.1 i₀ : K)) * monomialPow x (E.1 - Finsupp.single i₀ 1)))
-      (monomialPow x G)
-      = (G i₀ : K) * monomialPow x (G - Finsupp.single i₀ 1) := by
-  classical
-  set R := compositumFrobenius k K p with hR
-  set bval : BoundedExp I p → K :=
-    fun E => ((E.1 i₀ : K)) * monomialPow x (E.1 - Finsupp.single i₀ 1) with hbval
-  set θ : K →ₗ[R] K := hx.basis.constr R bval with hθ
-  have hbasis : ∀ E : BoundedExp I p, θ (monomialFamily x p E) = bval E := fun E => by
-    rw [hθ, ← hx.basis_apply E, Module.Basis.constr_basis]
-  change θ (monomialPow x G) = (G i₀ : K) * monomialPow x (G - Finsupp.single i₀ 1)
-  obtain ⟨q, ⟨r, hrbound⟩, hdecomp, hGsmul⟩ :=
-    exists_monomialPow_eq_smul (k := k) x p hp.out.pos G
-  rw [hGsmul, map_smul, hbasis ⟨r, hrbound⟩]
-  have hGi : G i₀ = p * q i₀ + r i₀ := by
-    simpa [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul] using
-      congrArg (fun (f : I →₀ ℕ) => f i₀) hdecomp
-  have hcast : (G i₀ : K) = (r i₀ : K) := by
-    rw [hGi]; push_cast; rw [CharP.cast_eq_zero K p]; ring
-  change (monomialPow x q) ^ p • bval ⟨r, hrbound⟩ = _
-  rw [hcast]
-  change (monomialPow x q) ^ p • ((r i₀ : K) * monomialPow x (r - Finsupp.single i₀ 1))
-      = (r i₀ : K) * monomialPow x (G - Finsupp.single i₀ 1)
-  rcases Nat.eq_zero_or_pos (r i₀) with h0 | hpos
-  · rw [h0]; simp
-  · rw [smul_eq_mul]
-    rw [show (monomialPow x q) ^ p * ((r i₀ : K) * monomialPow x (r - Finsupp.single i₀ 1))
-          = (r i₀ : K) * ((monomialPow x q) ^ p * monomialPow x (r - Finsupp.single i₀ 1)) by ring]
-    rw [monomialPow_pow_mul_sub_single x p q r i₀ hpos, ← hdecomp]
-
-set_option backward.isDefEq.respectTransparency true in
 /-- If `{x_i}` is a `p`-basis of `K` over `k`, then the differentials `{d x_i}` are `K`-linearly
 independent. -/
 private theorem linearIndependent_differentials_of_pBasis {I : Type*} (x : I → K) (p : ℕ)
-    [Fact (Nat.Prime p)] [CharP K p] (hx : PBasis k x p) :
-    LinearIndependent K (fun i => (KaehlerDifferential.D k K) (x i)) := by
+    [hp : Fact (Nat.Prime p)] [CharP K p] (hx : PBasis k x p) :
+    LinearIndependent K (fun i ↦ (KaehlerDifferential.D k K) (x i)) := by
   classical
-  set R := compositumFrobenius k K p with hR
-  have hdual : ∀ i₀ : I, ∃ Θ : Derivation k K K,
-      ∀ j, Θ (x j) = if j = i₀ then 1 else 0 := by
-    intro i₀
-    set bval : BoundedExp I p → K :=
-      fun E => ((E.1 i₀ : K)) * monomialPow x (E.1 - Finsupp.single i₀ 1) with hbval
-    set θ : K →ₗ[R] K := hx.basis.constr R bval with hθ
-    have hGf : ∀ G : I →₀ ℕ,
-        θ (monomialPow x G) = (G i₀ : K) * monomialPow x (G - Finsupp.single i₀ 1) :=
-      constr_apply_monomialPow x p hx i₀
-    have hLeibMon : ∀ E F : I →₀ ℕ,
-        θ (monomialPow x E * monomialPow x F)
-          = monomialPow x E • θ (monomialPow x F) + monomialPow x F • θ (monomialPow x E) := by
-      intro E F
-      rw [← monomialPow_add, hGf (E + F), hGf E, hGf F]
-      simp only [smul_eq_mul]
-      have hEF : ((E + F) i₀ : K) = (E i₀ : K) + (F i₀ : K) := by
-        rw [Finsupp.add_apply]; push_cast; ring
-      rw [hEF]
-      have hF0 : (F i₀ : K) * (monomialPow x E * monomialPow x (F - Finsupp.single i₀ 1))
-          = (F i₀ : K) * monomialPow x ((E + F) - Finsupp.single i₀ 1) := by
-        rcases eq_or_ne (F i₀) 0 with h | h
-        · rw [h]; simp
-        · rw [monomialPow_mul_sub_single x E F i₀ (Nat.one_le_iff_ne_zero.mpr h)]
-      have hE0 : (E i₀ : K) * (monomialPow x F * monomialPow x (E - Finsupp.single i₀ 1))
-          = (E i₀ : K) * monomialPow x ((E + F) - Finsupp.single i₀ 1) := by
-        rcases eq_or_ne (E i₀) 0 with h | h
-        · rw [h]; simp
-        · rw [monomialPow_mul_sub_single x F E i₀ (Nat.one_le_iff_ne_zero.mpr h), add_comm F E]
-      rw [show monomialPow x E * ((F i₀ : K) * monomialPow x (F - Finsupp.single i₀ 1))
-            = (F i₀ : K) * (monomialPow x E * monomialPow x (F - Finsupp.single i₀ 1)) by ring,
-          show monomialPow x F * ((E i₀ : K) * monomialPow x (E - Finsupp.single i₀ 1))
-            = (E i₀ : K) * (monomialPow x F * monomialPow x (E - Finsupp.single i₀ 1)) by ring,
-          hF0, hE0]
-      ring
-    have hLeib : ∀ u v : K, θ (u * v) = u • θ v + v • θ u := by
-      have hRlin : ∀ (c : R) (w : K), θ ((c : K) * w) = (c : K) * θ w := by
-        intro c w
-        have h := map_smul θ c w
-        have e1 : (c • w : K) = (c : K) * w := rfl
-        have e2 : (c • θ w : K) = (c : K) * θ w := rfl
-        rw [e1, e2] at h; exact h
-      have hsmulK : ∀ (a w : K), a • w = a * w := fun _ _ => smul_eq_mul ..
-      have hgen : ∀ (A : BoundedExp I p) (v : K),
-          θ (monomialFamily x p A * v)
-            = monomialFamily x p A * θ v + v * θ (monomialFamily x p A) := by
-        intro A v
-        have hv : v ∈ Submodule.span R (Set.range (monomialFamily x p)) := hx.2 Submodule.mem_top
-        induction hv using Submodule.span_induction with
-        | mem c hc =>
-            obtain ⟨B, rfl⟩ := hc
-            have := hLeibMon A.1 B.1
-            simpa only [hsmulK, monomialFamily] using this
-        | zero => simp
-        | add u w hu hw ihu ihw =>
-            rw [mul_add, map_add, ihu, ihw, map_add]; ring
-        | smul c u hu ihu =>
-            rw [show (c • u : K) = (c:K) * u from rfl,
-              ← mul_assoc, mul_comm (monomialFamily x p A) (c:K), mul_assoc,
-              hRlin, hRlin, ihu]
-            ring
-      intro u v
-      have hu : u ∈ Submodule.span R (Set.range (monomialFamily x p)) := hx.2 Submodule.mem_top
-      rw [hsmulK, hsmulK]
-      induction hu using Submodule.span_induction with
-      | mem c hc =>
-          obtain ⟨A, rfl⟩ := hc
-          exact hgen A v
-      | zero => simp
-      | add a b' ha hb iha ihb =>
-          rw [add_mul, map_add, iha, ihb, map_add]; ring
-      | smul c a ha iha =>
-          rw [show (c • a : K) = (c:K) * a from rfl, mul_assoc, hRlin, hRlin, iha]
-          ring
-    set θk : K →ₗ[k] K := by
-      refine { toFun := θ, map_add' := θ.map_add, map_smul' := ?_ }
-      intro c v
-      have hc : (algebraMap k K) c ∈ R := by
-        apply Subfield.subset_closure; left; exact ⟨c, rfl⟩
-      have h1 : c • v = (⟨(algebraMap k K) c, hc⟩ : R) • v := by rw [Algebra.smul_def]; rfl
-      rw [h1, map_smul]
-      change (⟨(algebraMap k K) c, hc⟩ : R) • θ v = c • θ v
-      have h2 : (⟨(algebraMap k K) c, hc⟩ : R) • θ v = (algebraMap k K c) * θ v := rfl
-      rw [h2, Algebra.smul_def]
-    with hθk
-    have hθkapp : ∀ v, θk v = θ v := fun v => rfl
-    refine ⟨Derivation.mk' θk ?_, ?_⟩
-    · intro a b'
-      rw [hθkapp, hθkapp, hθkapp]
-      change θ (a * b') = a • θ b' + b' • θ a
-      rw [hLeib]
-    · intro j
-      change θk (x j) = if j = i₀ then 1 else 0
-      rw [hθkapp]
-      have hxj : x j = monomialPow x (Finsupp.single j 1) := by
-        rw [monomialPow_single, pow_one]
-      rw [hxj, hGf (Finsupp.single j 1)]
-      by_cases hj : j = i₀
-      · subst hj
-        rw [Finsupp.single_eq_same, ite_eq_left rfl, Nat.cast_one, one_mul]
-        rw [show Finsupp.single j 1 - Finsupp.single j 1 = (0 : I →₀ ℕ) by simp,
-          monomialPow_zero]
-      · rw [Finsupp.single_eq_of_ne (Ne.symm hj), ite_eq_right hj, Nat.cast_zero, zero_mul]
-  choose Θ hΘ using hdual
-  set φ : I → (KaehlerDifferential k K →ₗ[K] K) :=
-    fun i₀ => (KaehlerDifferential.linearMapEquivDerivation k K).symm (Θ i₀) with hφ
-  have hφapp : ∀ i₀ j, φ i₀ ((KaehlerDifferential.D k K) (x j)) = if j = i₀ then 1 else 0 := by
-    intro i₀ j
-    have : (KaehlerDifferential.linearMapEquivDerivation k K) (φ i₀) = Θ i₀ := by
-      rw [hφ]
-      exact (KaehlerDifferential.linearMapEquivDerivation k K).apply_symm_apply (Θ i₀)
-    have h2 : (KaehlerDifferential.linearMapEquivDerivation k K) (φ i₀) (x j) = Θ i₀ (x j) := by
-      rw [this]
-    have h3 : (KaehlerDifferential.linearMapEquivDerivation k K) (φ i₀) (x j)
-        = (φ i₀) ((KaehlerDifferential.D k K) (x j)) := by
-      rfl
-    rw [← h3, h2, hΘ i₀ j]
-  rw [linearIndependent_iff]
-  intro l hl
-  ext i₀
-  have := congrArg (φ i₀) hl
-  rw [map_zero, Finsupp.linearCombination_apply, map_finsuppSum] at this
-  simp only [map_smul, smul_eq_mul] at this
-  rw [Finsupp.sum] at this
-  rw [Finset.sum_eq_single i₀] at this
-  · rw [hφapp i₀ i₀, ite_eq_left rfl, mul_one] at this
-    simpa using this
-  · intro c _ hc
-    rw [hφapp i₀ c, ite_eq_right hc, mul_zero]
-  · intro hi₀
-    simp only [Finsupp.mem_support_iff, not_not] at hi₀
-    rw [hi₀]; simp
+  refine linearIndependent_iff'.mpr fun s g hg i hi ↦ ?_
+  obtain ⟨ε, hε⟩ := hx.exists_derivation i
+  have h := congrArg ε.liftKaehlerDifferential hg
+  simp only [map_sum, map_smul, Derivation.liftKaehlerDifferential_comp_D, hε, map_zero,
+    smul_eq_mul, mul_ite, mul_zero, Finset.sum_ite_eq', hi, ite_true] at h
+  have hxi : x i ≠ 0 := by
+    rw [← monomialFamily_single x hp.out.one_lt i]
+    exact hx.1.ne_zero _
+  exact (mul_eq_zero.mp h).resolve_right hxi
+
+/-- The differential of a monomial `x^E` is in the span of the differentials `d x_i`. -/
+private theorem D_monomialPow_mem_span {I : Type*} (x : I → K) (E : I →₀ ℕ) :
+    KaehlerDifferential.D k K (monomialPow x E) ∈
+      Submodule.span K (Set.range fun i ↦ KaehlerDifferential.D k K (x i)) := by
+  induction E using Finsupp.induction_linear with
+  | zero => simp
+  | add E F hE hF =>
+    rw [monomialPow_add, Derivation.leibniz]
+    exact add_mem (Submodule.smul_mem _ _ hF) (Submodule.smul_mem _ _ hE)
+  | single i n =>
+    rw [monomialPow_single, Derivation.leibniz_pow]
+    exact Submodule.smul_of_tower_mem _ n
+      (Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))
 
 /-- If `{x_i}` is a `p`-basis of `K` over `k`, then the differentials `{d x_i}` are `K`-linearly
-independent and span `Ω_{K/k}`. -/
-@[ega "0 21.1.7" "a)⇒c), special case",
-  ega "0 21.2.4" "special case",
-  ega "0 21.2.5" "special case",
-  ega "0 21.4.4" "partial",
-  ega "0 21.4.5" "partial"]
+independent and span `Ω_{K/k}`. See also [EGA, 0 21.1.7], [EGA, 0 21.2.4], [EGA, 0 21.2.5],
+[EGA, 0 21.4.4], [EGA, 0 21.4.5]. -/
 theorem pBasis_differentials_basis
     {I : Type*} (x : I → K) (p : ℕ) [Fact (Nat.Prime p)] [CharP K p]
     (hx : PBasis k x p) :
-    LinearIndependent K (fun i => (KaehlerDifferential.D k K) (x i)) ∧
+    LinearIndependent K (fun i ↦ (KaehlerDifferential.D k K) (x i)) ∧
       ⊤ ≤ Submodule.span K
-        (Set.range (fun i => (KaehlerDifferential.D k K) (x i))) := by
-  classical
+        (Set.range (fun i ↦ (KaehlerDifferential.D k K) (x i))) := by
   refine ⟨linearIndependent_differentials_of_pBasis x p hx, ?_⟩
-  set D := (KaehlerDifferential.D k K)
-  set T := Submodule.span K (Set.range (fun i => D (x i))) with hT
-  have hmon : ∀ E : BoundedExp I p, D (monomialFamily x p E) ∈ T := by
-    intro E
-    change D (monomialPow x E.1) ∈ T
-    rw [monomialPow, Finsupp.prod]
-    induction E.1.support using Finset.induction with
-    | empty => simp
-    | insert a s ha ih =>
-      rw [Finset.prod_insert ha, Derivation.leibniz]
-      apply T.add_mem
-      · exact T.smul_mem _ ih
-      · apply T.smul_mem
-        rw [Derivation.leibniz_pow]
-        exact T.nsmul_mem (T.smul_mem _ (Submodule.subset_span ⟨a, rfl⟩)) _
-  have hall : ∀ a : K, D a ∈ T := by
-    intro a
-    have ha : a ∈ Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p)) :=
-      hx.2 Submodule.mem_top
-    induction ha using Submodule.span_induction with
-    | mem c hc =>
-        obtain ⟨E, rfl⟩ := hc
-        exact hmon E
-    | zero => simp
-    | add u v hu hv ihu ihv => rw [map_add]; exact T.add_mem ihu ihv
-    | smul c u hu ihu =>
-        have hcu : c • u = (c : K) * u := rfl
-        rw [hcu, Derivation.leibniz]
-        apply T.add_mem
-        · exact T.smul_mem _ ihu
-        · rw [KaehlerDifferential.D_eq_zero_of_mem_compositumFrobenius p c.2, smul_zero]
-          exact T.zero_mem
-  rw [hT, ← KaehlerDifferential.span_range_derivation k K, Submodule.span_le]
+  rw [← KaehlerDifferential.span_range_derivation k K, Submodule.span_le]
   rintro _ ⟨a, rfl⟩
-  exact hall a
+  induction (hx.2 Submodule.mem_top : a ∈ Submodule.span (compositumFrobenius k K p)
+    (Set.range (monomialFamily x p))) using Submodule.span_induction with
+  | mem a ha =>
+    obtain ⟨E, rfl⟩ := ha
+    exact D_monomialPow_mem_span x E.1
+  | zero => simp
+  | add a b _ _ ha hb =>
+    rw [map_add]
+    exact add_mem ha hb
+  | smul c a _ ha =>
+    rw [Subfield.smul_def, smul_eq_mul, Derivation.leibniz,
+      KaehlerDifferential.D_eq_zero_of_mem_compositumFrobenius p c.2, smul_zero, add_zero]
+    exact Submodule.smul_mem _ _ ha
 
 /-! ### Maximal `p`-independent families -/
 
@@ -819,21 +412,19 @@ theorem span_monomials_pow_mem_compositum {I : Type*} (x : I → K) (p : ℕ)
             (Set.range (monomialFamily x p))) :
     m ^ p ∈ compositumFrobenius k K p := by
   have : ExpChar K p := ExpChar.prime hp.out
-  set R := compositumFrobenius k K p with hR
   induction hm using Submodule.span_induction with
-  | mem c hc =>
-      obtain ⟨E, rfl⟩ := hc
-      exact monomialPow_pow_mem_compositum x p E.1
+  | mem a ha =>
+    obtain ⟨E, rfl⟩ := ha
+    exact monomialPow_pow_mem_compositum x p E.1
   | zero =>
-      rw [zero_pow hp.out.ne_zero]
-      exact zero_mem R
-  | add u v hu hv ihu ihv =>
-      rw [add_pow_expChar]
-      exact add_mem ihu ihv
-  | smul c u hu ihu =>
-      have hsmul : c • u = (c : K) * u := rfl
-      rw [hsmul, mul_pow]
-      exact mul_mem (pow_mem c.2 p) ihu
+    rw [zero_pow hp.out.ne_zero]
+    exact zero_mem _
+  | add a b _ _ ha hb =>
+    rw [add_pow_expChar]
+    exact add_mem ha hb
+  | smul c a _ ha =>
+    rw [Subfield.smul_def, smul_eq_mul, mul_pow]
+    exact mul_mem (pow_mem c.2 p) ha
 
 /-- The `kK^p`-span of the monomials `x^E` is closed under multiplication. -/
 theorem span_monomials_mul_mem {I : Type*} (x : I → K) (p : ℕ)
@@ -842,87 +433,33 @@ theorem span_monomials_mul_mem {I : Type*} (x : I → K) (p : ℕ)
     (ha : a ∈ Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p)))
     (hb : b ∈ Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p))) :
     a * b ∈ Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p)) := by
-  have hppos : 0 < p := hp.out.pos
-  set S := Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p)) with hS
-  have hgen2 : ∀ (A B : BoundedExp I p),
-      monomialFamily x p A * monomialFamily x p B ∈ S := by
-    intro A B
-    obtain ⟨q, r, -, hprod⟩ := exists_monomialPow_eq_smul (k := k) x p hppos (A.1 + B.1)
-    change monomialPow x A.1 * monomialPow x B.1 ∈ S
-    rw [← monomialPow_add, hprod]
-    exact S.smul_mem _ (Submodule.subset_span ⟨r, rfl⟩)
-  have hgenR : ∀ (B : BoundedExp I p) {a' : K}, a' ∈ S → a' * monomialFamily x p B ∈ S := by
-    intro B a' ha'
-    induction ha' using Submodule.span_induction with
-    | mem c hc =>
-        obtain ⟨A, rfl⟩ := hc
-        exact hgen2 A B
-    | zero => simp
-    | add u v hu hv ihu ihv =>
-        rw [add_mul]; exact S.add_mem ihu ihv
-    | smul c u hu ihu =>
-        rw [smul_mul_assoc]; exact S.smul_mem c ihu
-  induction hb using Submodule.span_induction with
-  | mem c hc =>
-      obtain ⟨B, rfl⟩ := hc
-      exact hgenR B ha
-  | zero => simp
-  | add u v hu hv ihu ihv =>
-      rw [mul_add]; exact S.add_mem ihu ihv
-  | smul c u hu ihu =>
-      rw [mul_smul_comm]; exact S.smul_mem c ihu
+  refine Submodule.span_induction₂ (p := fun a b _ _ ↦ a * b ∈ Submodule.span
+    (compositumFrobenius k K p) (Set.range (monomialFamily x p))) ?_ (by simp) (by simp)
+    (fun _ _ _ _ _ _ h h' ↦ by simpa only [add_mul] using add_mem h h')
+    (fun _ _ _ _ _ _ h h' ↦ by simpa only [mul_add] using add_mem h h')
+    (fun c _ _ _ _ h ↦ by simpa only [smul_mul_assoc] using Submodule.smul_mem _ c h)
+    (fun c _ _ _ _ h ↦ by simpa only [mul_smul_comm] using Submodule.smul_mem _ c h) ha hb
+  rintro _ _ ⟨A, rfl⟩ ⟨B, rfl⟩
+  obtain ⟨q, r, -, h⟩ := exists_monomialPow_eq_smul (k := k) x p hp.out.pos (A.1 + B.1)
+  rw [monomialFamily_apply, monomialFamily_apply, ← monomialPow_add, h]
+  exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨r, rfl⟩)
 
 /-- If `Mf` is a subfield of `K` and `y ∉ Mf` satisfies `yᵖ ∈ Mf`, then `1, y, …, y^{p-1}` are
 `Mf`-linearly independent. -/
 theorem linearIndependent_pow_of_pow_mem_of_notMem (p : ℕ) [hp : Fact (Nat.Prime p)] [CharP K p]
     (Mf : Subfield K) {y : K} (hyp : y ^ p ∈ Mf) (hy : y ∉ Mf) :
-    LinearIndependent Mf (fun e : Fin p => y ^ (e : ℕ)) := by
-  set a : Mf := ⟨y ^ p, hyp⟩ with ha
-  have hnp : ∀ b : Mf, b ^ p ≠ a := by
-    intro b hb
-    apply hy
-    have hbk : (b : K) ^ p = y ^ p := by
-      have := congrArg (Subfield.subtype Mf) hb
-      simpa [ha] using this
-    have hbe : (b : K) = y := by
-      have hsub : ((b : K) - y) ^ p = 0 := by
-        rw [sub_pow_char]; rw [hbk]; ring
-      have : (b : K) - y = 0 :=
-        pow_eq_zero_iff (Nat.pos_of_ne_zero (by have := hp.out.pos; omega)).ne' |>.mp hsub
-      exact sub_eq_zero.mp this
-    rw [← hbe]; exact b.2
-  have hirr : Irreducible ((Polynomial.X : Polynomial ↥Mf) ^ p - Polynomial.C a) :=
-    X_pow_sub_C_irreducible_of_prime hp.out hnp
-  have hmonic : ((Polynomial.X : Polynomial ↥Mf) ^ p - Polynomial.C a).Monic :=
-    Polynomial.monic_X_pow_sub_C a hp.out.ne_zero
-  have hroot : (Polynomial.aeval y) ((Polynomial.X : Polynomial ↥Mf) ^ p - Polynomial.C a) = 0 := by
-    simp only [map_sub, map_pow, Polynomial.aeval_X, Polynomial.aeval_C, ha]
-    change y ^ p - y ^ p = 0
-    ring
-  have hmin : minpoly Mf y = (Polynomial.X : Polynomial ↥Mf) ^ p - Polynomial.C a :=
-    (minpoly.eq_of_irreducible_of_monic hirr hroot hmonic).symm
-  have hint : IsIntegral Mf y := ⟨_, hmonic, hroot⟩
+    LinearIndependent Mf (fun e : Fin p ↦ y ^ (e : ℕ)) := by
+  have hirr : Irreducible ((Polynomial.X : Polynomial Mf) ^ p - Polynomial.C ⟨y ^ p, hyp⟩) :=
+    X_pow_sub_C_irreducible_of_prime hp.out fun b hb ↦ hy <| by
+      have h : (b : K) = y := frobenius_inj K p (congrArg Subtype.val hb)
+      exact h ▸ b.2
+  have hmin := minpoly.eq_of_irreducible_of_monic hirr
+    (show Polynomial.aeval y _ = 0 by simp [Subfield.algebraMap_ofSubfield])
+    (Polynomial.monic_X_pow_sub_C _ hp.out.ne_zero)
   have hdeg : (minpoly Mf y).natDegree = p := by
-    rw [hmin, Polynomial.natDegree_X_pow_sub_C]
-  set pb := Algebra.adjoin.powerBasis hint with hpb
-  have hpbdim : pb.dim = p := by rw [hpb, Algebra.adjoin.powerBasis_dim, hdeg]
-  have hli : LinearIndependent Mf (fun i : Fin pb.dim => pb.gen ^ (i : ℕ)) := by
-    have h := pb.basis.linearIndependent
-    simpa [pb.basis_eq_pow] using h
-  set incl : (Algebra.adjoin Mf {y}) →ₗ[Mf] K :=
-    (Algebra.adjoin Mf {y}).val.toLinearMap with hincl
-  have hker : incl.ker = ⊥ := by
-    rw [LinearMap.ker_eq_bot, hincl]
-    exact Subtype.val_injective
-  have hmap := hli.map' incl hker
-  have hcomp : (⇑incl ∘ fun i : Fin pb.dim => pb.gen ^ (i : ℕ))
-      = fun i : Fin pb.dim => y ^ (i : ℕ) := by
-    funext i
-    simp only [Function.comp_apply, hincl, map_pow, hpb, Algebra.adjoin.powerBasis_gen,
-      AlgHom.toLinearMap_apply, Subalgebra.coe_val]
-  rw [hcomp] at hmap
-  subst hpbdim
-  exact hmap
+    rw [← hmin, Polynomial.natDegree_X_pow_sub_C]
+  have h := linearIndependent_pow (K := Mf) y
+  rwa [hdeg] at h
 
 /-- `kK^p` is contained in the `kK^p`-span of the monomials `x^E`. -/
 private theorem mem_span_monomialFamily_of_mem_compositum {I : Type*} (x : I → K) (p : ℕ)
@@ -944,65 +481,59 @@ private theorem mem_span_monomialFamily_of_mem {S : Set K} (p : ℕ) (hp1 : 1 < 
   rw [← hmon]
   exact Submodule.subset_span ⟨_, rfl⟩
 
+/-- The `kK^p`-span of the monomials `x^E` is closed under powers. -/
+private theorem span_monomials_pow_mem {I : Type*} (x : I → K) (p : ℕ) [hp : Fact (Nat.Prime p)]
+    [CharP K p] {a : K} (n : ℕ)
+    (ha : a ∈ Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p))) :
+    a ^ n ∈ Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p)) := by
+  induction n with
+  | zero =>
+    rw [pow_zero]
+    exact mem_span_monomialFamily_of_mem_compositum x p hp.out.pos (one_mem _)
+  | succ n ih =>
+    rw [pow_succ]
+    exact span_monomials_mul_mem x p ih ha
+
 /-- The `kK^p`-span of the monomials `x^E` is the carrier of a subfield of `K`. -/
 theorem exists_subfield_eq_span_monomials {I : Type*} (x : I → K) (p : ℕ)
     [hp : Fact (Nat.Prime p)] [CharP K p] :
     ∃ Mf : Subfield K, ∀ z : K,
       z ∈ Mf ↔ z ∈ Submodule.span (compositumFrobenius k K p)
         (Set.range (monomialFamily x p)) := by
-  classical
-  set R := compositumFrobenius k K p with hR
-  set M := Submodule.span R (Set.range (monomialFamily x p)) with hM
-  have hp0 : 0 < p := hp.out.pos
-  have h1M : (1 : K) ∈ M := mem_span_monomialFamily_of_mem_compositum x p hp0 (one_mem R)
-  have hpowM : ∀ (a : K), a ∈ M → ∀ n : ℕ, a ^ n ∈ M := by
-    intro a ha n
-    induction n with
-    | zero => simpa using h1M
-    | succ m ih => rw [pow_succ]; exact span_monomials_mul_mem x p ih ha
+  let M := Submodule.span (compositumFrobenius k K p) (Set.range (monomialFamily x p))
   refine ⟨{
-    carrier := (M : Set K)
-    mul_mem' := by intro a b ha hb; exact span_monomials_mul_mem x p ha hb
-    one_mem' := h1M
-    add_mem' := by intro a b ha hb; exact M.add_mem ha hb
+    carrier := M
+    mul_mem' := span_monomials_mul_mem x p
+    one_mem' := mem_span_monomialFamily_of_mem_compositum x p hp.out.pos (one_mem _)
+    add_mem' := M.add_mem
     zero_mem' := M.zero_mem
-    neg_mem' := by intro a ha; exact M.neg_mem ha
-    inv_mem' := by
-      intro a ha
-      by_cases ha0 : a = 0
-      · simp [ha0]
-      · have hap : a ^ p ∈ R := span_monomials_pow_mem_compositum x p ha
-        have hapM : (a ^ p)⁻¹ ∈ M :=
-          mem_span_monomialFamily_of_mem_compositum x p hp0 (R.inv_mem hap)
-        have hpow : a ^ (p - 1) ∈ M := hpowM a ha (p - 1)
-        have key : a⁻¹ = a ^ (p - 1) * (a ^ p)⁻¹ := by
-          have hpne : a ^ p ≠ 0 := pow_ne_zero _ ha0
-          field_simp
-          rw [← pow_succ']
-          congr 1
-          omega
-        rw [key]
-        exact span_monomials_mul_mem x p hpow hapM
-  }, ?_⟩
-  intro z
-  rfl
+    neg_mem' := M.neg_mem
+    inv_mem' := fun a ha ↦ ?_ }, fun _ ↦ Iff.rfl⟩
+  have h : a⁻¹ = a ^ (p - 1) * (a ^ p)⁻¹ := by
+    obtain rfl | ha0 := eq_or_ne a 0
+    · simp [hp.out.ne_zero]
+    · rw [eq_mul_inv_iff_mul_eq₀ (pow_ne_zero _ ha0), inv_mul_eq_iff_eq_mul₀ ha0,
+        mul_pow_sub_one hp.out.ne_zero]
+  rw [h]
+  exact span_monomials_mul_mem x p (span_monomials_pow_mem x p _ ha)
+    (mem_span_monomialFamily_of_mem_compositum x p hp.out.pos
+      (inv_mem (span_monomials_pow_mem_compositum x p ha)))
 
-set_option backward.isDefEq.respectTransparency true in
 /-- For subfields `R ≤ Mf` of `K`, if `b` is an `R`-linearly independent family in `Mf` and `c` is
 an `Mf`-linearly independent family in `K`, then the products `b i * c j` are `R`-linearly
 independent. -/
 private lemma linearIndependent_mul_of_subfield_le {K : Type*} [Field K]
     (R Mf : Subfield K) (hRle : R ≤ Mf)
-    {ιb ιc : Type*} (b : ιb → Mf) (hb : LinearIndependent R (fun g => (b g : K)))
+    {ιb ιc : Type*} (b : ιb → Mf) (hb : LinearIndependent R (fun g ↦ (b g : K)))
     (c : ιc → K) (hc : LinearIndependent Mf c) :
-    LinearIndependent R (fun q : ιb × ιc => (b q.1 : K) * c q.2) := by
+    LinearIndependent R (fun q : ιb × ιc ↦ (b q.1 : K) * c q.2) := by
   let algRMf : Algebra R Mf := (Subfield.inclusion hRle).toAlgebra
-  have towerRMfK : IsScalarTower R Mf K := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+  have towerRMfK : IsScalarTower R Mf K := IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
   have hb' : LinearIndependent R b :=
     LinearIndependent.of_comp ((Algebra.linearMap Mf K).restrictScalars R) hb
-  have hsmul : LinearIndependent R (fun q : ιb × ιc => b q.1 • c q.2) :=
+  have hsmul : LinearIndependent R (fun q : ιb × ιc ↦ b q.1 • c q.2) :=
     linearIndependent_smul hb' hc
-  have heq : (fun q : ιb × ιc => b q.1 • c q.2) = (fun q : ιb × ιc => (b q.1 : K) * c q.2) := by
+  have heq : (fun q : ιb × ιc ↦ b q.1 • c q.2) = (fun q : ιb × ιc ↦ (b q.1 : K) * c q.2) := by
     funext q
     change (b q.1 : K) • c q.2 = _
     rw [smul_eq_mul]
@@ -1012,116 +543,41 @@ private lemma linearIndependent_mul_of_subfield_le {K : Type*} [Field K]
 and a bounded exponent function on `S`. -/
 noncomputable def boundedExpOptionEquiv {S : Type*} (p : ℕ) :
     BoundedExp (Option S) p ≃ Fin p × BoundedExp S p where
-  toFun := fun E =>
-    (⟨E.1 none, E.2 none⟩,
-      ⟨Finsupp.some E.1, fun s => by rw [Finsupp.some_apply]; exact E.2 (some s)⟩)
-  invFun := fun P =>
-    ⟨Finsupp.optionEquiv.symm ((P.1 : ℕ), P.2.1), by
-      intro o
-      have h1 : Finsupp.optionEquiv (Finsupp.optionEquiv.symm ((P.1 : ℕ), P.2.1)) = ((P.1:ℕ),
-          P.2.1) :=
-        Finsupp.optionEquiv.apply_symm_apply _
-      cases o with
-      | none =>
-        have : (Finsupp.optionEquiv.symm ((P.1:ℕ), P.2.1)) none = (P.1:ℕ) := by
-          have := congrArg Prod.fst h1; simpa [Finsupp.optionEquiv] using this
-        rw [this]
-        exact P.1.2
-      | some s =>
-        have : (Finsupp.optionEquiv.symm ((P.1:ℕ), P.2.1)) (some s) = P.2.1 s := by
-          rw [← Finsupp.some_apply]
-          simp [Finsupp.optionEquiv]
-        rw [this]
-        exact P.2.2 s⟩
-  left_inv := by
-    intro E
-    apply Subtype.ext
-    change Finsupp.optionEquiv.symm (E.1 none, Finsupp.some E.1) = E.1
-    have : (E.1 none, Finsupp.some E.1) = Finsupp.optionEquiv E.1 := by
-      simp [Finsupp.optionEquiv]
-    rw [this, Finsupp.optionEquiv.symm_apply_apply]
-  right_inv := by
-    intro P
-    have h1 : Finsupp.optionEquiv (Finsupp.optionEquiv.symm ((P.1:ℕ), P.2.1)) = ((P.1:ℕ), P.2.1) :=
-      Finsupp.optionEquiv.apply_symm_apply _
-    apply Prod.ext
-    · apply Fin.ext
-      change (Finsupp.optionEquiv.symm ((P.1:ℕ), P.2.1)) none = (P.1:ℕ)
-      have := congrArg Prod.fst h1; simpa [Finsupp.optionEquiv] using this
-    · apply Subtype.ext
-      change Finsupp.some (Finsupp.optionEquiv.symm ((P.1:ℕ), P.2.1)) = P.2.1
-      simp [Finsupp.optionEquiv]
+  toFun E := (⟨E.1 none, E.2 none⟩, ⟨E.1.some, fun s ↦ E.2 (some s)⟩)
+  invFun P := ⟨P.2.1.optionElim P.1, fun o ↦ by
+    cases o with
+    | none => simp
+    | some s => simpa using P.2.2 s⟩
+  left_inv E := Subtype.ext E.1.optionElim_some
+  right_inv P := Prod.ext (Fin.ext (by simp)) (Subtype.ext (P.2.1.some_optionElim _))
 
-/-- Let `S` be `p`-independent, `y ∉ S`, and `Mf` a subfield of `K` whose elements are those of the
-`kK^p`-span of the monomials of `S`. If `1, y, …, y^{p-1}` are `Mf`-linearly independent, then
-`insert y S` is `p`-independent. -/
-@[ega "0 21.1.10" "(ii)"]
-theorem insert_pIndependent_reindex (p : ℕ) [hp : Fact (Nat.Prime p)] [CharP K p]
-    (S : Set K) (hSi : PIndependent k (Subtype.val : S → K) p)
-    {y : K} (hyS : y ∉ S)
-    (Mf : Subfield K)
+/-- `p`-independence does not depend on the index type. -/
+theorem pIndependent_comp_equiv {I J : Type*} (e : I ≃ J) (x : J → K) (p : ℕ) :
+    PIndependent k (x ∘ e) p ↔ PIndependent k x p := by
+  have h : monomialFamily (x ∘ e) p = monomialFamily x p ∘ boundedExpCongr p e :=
+    funext fun E ↦ (Finsupp.prod_equivMapDomain e E.1 fun j n ↦ x j ^ n).symm
+  rw [PIndependent, h]
+  exact linearIndependent_equiv (boundedExpCongr p e)
+
+/-- Let `{x_i}` be `p`-independent and `Mf` the subfield of `K` spanned over `kK^p` by its
+monomials. If `1, y, …, y^{p-1}` are `Mf`-linearly independent, then `{x_i}` together with `y` is
+`p`-independent. -/
+private theorem PIndependent.option_elim {I : Type*} {x : I → K} {p : ℕ} (hp : 0 < p)
+    (hx : PIndependent k x p) {y : K} (Mf : Subfield K)
     (hMf : ∀ z : K, z ∈ Mf ↔ z ∈ Submodule.span (compositumFrobenius k K p)
-        (Set.range (monomialFamily (Subtype.val : S → K) p)))
-    (hpow : LinearIndependent Mf (fun e : Fin p => y ^ (e : ℕ))) :
-    PIndependent k (Subtype.val : ↥(insert y S) → K) p := by
-  classical
-  set R := compositumFrobenius k K p with hR
-  set M := Submodule.span R (Set.range (monomialFamily (Subtype.val : S → K) p)) with hM
-  have hp0 : 0 < p := hp.out.pos
-  have hRle : R ≤ Mf := fun r hr =>
-    (hMf r).2 (mem_span_monomialFamily_of_mem_compositum _ p hp0 hr)
-  have hmonMf : ∀ G : BoundedExp S p, monomialFamily (Subtype.val : S → K) p G ∈ Mf := by
-    intro G
-    rw [hMf _, hM]
-    exact Submodule.subset_span ⟨G, rfl⟩
-  let b : BoundedExp S p → Mf := fun G => ⟨monomialFamily (Subtype.val : S → K) p G, hmonMf G⟩
-  have hbK : LinearIndependent R (fun G => (b G : K)) := hSi
-  have hmul : LinearIndependent R
-      (fun q : BoundedExp S p × Fin p => (b q.1 : K) * (fun e : Fin p => y ^ (e:ℕ)) q.2) :=
-    linearIndependent_mul_of_subfield_le R Mf hRle b hbK (fun e : Fin p => y ^ (e:ℕ)) hpow
-  set J := (insert y S : Set K)
-  let ej : ↥J ≃ Option ↥S := Set.subtypeInsertEquivOption hyS
-  let be' : BoundedExp ↥J p ≃ BoundedExp ↥S p × Fin p :=
-    ((boundedExpCongr p ej).trans (boundedExpOptionEquiv p)).trans (Equiv.prodComm _ _)
-  have hfam : monomialFamily (Subtype.val : ↥J → K) p
-      = (fun q : BoundedExp ↥S p × Fin p => (b q.1 : K) * (fun e : Fin p => y ^ (e:ℕ)) q.2) ∘ be'
-        := by
-    funext E
-    change monomialPow (Subtype.val : ↥J → K) E.1 = _
-    set F : Option ↥S →₀ ℕ := Finsupp.equivMapDomain ej E.1 with hF
-    have hreindex : monomialPow (Subtype.val : ↥J → K) E.1
-        = F.prod (fun o e => ((ej.symm o : ↥J) : K) ^ e) := by
-      rw [hF]
-      rw [Finsupp.prod_equivMapDomain ej E.1 (fun o e => ((ej.symm o : ↥J) : K) ^ e)]
-      apply Finsupp.prod_congr
-      intro j _
-      simp
-    rw [hreindex]
-    rw [Finsupp.prod_option_index F (fun o e => ((ej.symm o : ↥J) : K) ^ e)
-        (by intro o; rw [pow_zero]) (by intro o a c; rw [pow_add])]
-    have hsval : ∀ s : ↥S, ((ej.symm (some s) : ↥J) : K) = (s : K) := by
-      intro s; simp [ej, Set.subtypeInsertEquivOption]
-    have hnval : ((ej.symm none : ↥J) : K) = y := by
-      simp [ej, Set.subtypeInsertEquivOption]
-    rw [hnval]
-    have hsecond : (Finsupp.some F).prod (fun s e => ((ej.symm (some s) : ↥J) : K) ^ e)
-        = monomialPow (Subtype.val : ↥S → K) (Finsupp.some F) := by
-      rw [monomialPow]
-      apply Finsupp.prod_congr
-      intro s _
-      rw [hsval s]
-    rw [hsecond]
-    change _ = (b (be' E).1 : K) * (fun e : Fin p => y ^ (e:ℕ)) (be' E).2
-    have hG : (be' E).1 = (⟨Finsupp.some F, by
-        intro s; rw [Finsupp.some_apply]; exact E.2 (ej.symm (some s))⟩ : BoundedExp ↥S p) := rfl
-    have he : ((be' E).2 : ℕ) = F none := rfl
-    rw [hG]
-    change y ^ F none * monomialPow (Subtype.val : ↥S → K) (Finsupp.some F)
-      = monomialPow (Subtype.val : ↥S → K) (Finsupp.some F) * y ^ ((be' E).2 : ℕ)
-    rw [he, mul_comm]
-  change LinearIndependent R (monomialFamily (Subtype.val : ↥J → K) p)
-  rw [hfam]
-  exact (linearIndependent_equiv be').mpr hmul
+      (Set.range (monomialFamily x p)))
+    (hy : LinearIndependent Mf (fun e : Fin p ↦ y ^ (e : ℕ))) :
+    PIndependent k (fun o : Option I ↦ o.elim y x) p := by
+  have hmul := linearIndependent_mul_of_subfield_le (compositumFrobenius k K p) Mf
+    (fun r hr ↦ (hMf r).mpr (mem_span_monomialFamily_of_mem_compositum _ p hp hr))
+    (fun G ↦ ⟨monomialFamily x p G, (hMf _).mpr (Submodule.subset_span ⟨G, rfl⟩)⟩) hx _ hy
+  have h : monomialFamily (fun o : Option I ↦ o.elim y x) p =
+      (fun q : BoundedExp I p × Fin p ↦ monomialFamily x p q.1 * y ^ (q.2 : ℕ)) ∘
+        (boundedExpOptionEquiv p).trans (Equiv.prodComm _ _) :=
+    funext fun E ↦ (Finsupp.prod_option_index E.1 (fun o e ↦ o.elim y x ^ e)
+      (fun _ ↦ pow_zero _) (fun _ _ _ ↦ pow_add _ _ _)).trans (mul_comm _ _)
+  rw [PIndependent, h]
+  exact (linearIndependent_equiv _).mpr hmul
 
 /-- If `S` is `p`-independent and `y` is not in the `kK^p`-span of the monomials of `S`, then
 `insert y S` is `p`-independent. -/
@@ -1133,21 +589,18 @@ theorem insert_pIndependent_of_not_mem_span (p : ℕ) [hp : Fact (Nat.Prime p)] 
             (Set.range (monomialFamily (Subtype.val : S → K) p))) :
     PIndependent k (Subtype.val : ↥(insert y S) → K) p := by
   classical
-  set R := compositumFrobenius k K p with hR
-  set M := Submodule.span R (Set.range (monomialFamily (Subtype.val : S → K) p)) with hM
   obtain ⟨Mf, hMf⟩ := exists_subfield_eq_span_monomials (k := k) (Subtype.val : S → K) p
-  have hyMf : y ∉ Mf := by rw [hMf y]; exact hy
-  have hp0 : 0 < p := hp.out.pos
-  have hyS : y ∉ S := by
-    intro hyS
-    exact hy (mem_span_monomialFamily_of_mem p hp.out.one_lt hyS)
-  have hyp : y ^ p ∈ Mf := by
-    rw [hMf (y ^ p)]
-    have hyR : y ^ p ∈ R := Subfield.subset_closure (Set.mem_union_right _ ⟨y, rfl⟩)
-    exact mem_span_monomialFamily_of_mem_compositum _ p hp0 hyR
-  have hpow : LinearIndependent Mf (fun e : Fin p => y ^ (e : ℕ)) :=
-    linearIndependent_pow_of_pow_mem_of_notMem p Mf hyp hyMf
-  exact insert_pIndependent_reindex p S hSi hyS Mf hMf hpow
+  have hyS : y ∉ S := fun h ↦ hy (mem_span_monomialFamily_of_mem p hp.out.one_lt h)
+  have hyp : y ^ p ∈ Mf := (hMf _).mpr (mem_span_monomialFamily_of_mem_compositum _ p hp.out.pos
+    (Subfield.subset_closure (Or.inr ⟨y, rfl⟩)))
+  have h := hSi.option_elim hp.out.pos Mf hMf
+    (linearIndependent_pow_of_pow_mem_of_notMem p Mf hyp fun h ↦ hy ((hMf y).mp h))
+  have he : (Subtype.val : ↥(insert y S) → K) =
+      (fun o : Option S ↦ o.elim y Subtype.val) ∘ Set.subtypeInsertEquivOption hyS := by
+    refine (((Set.subtypeInsertEquivOption hyS).eq_comp_symm _ _).mp (funext fun o ↦ ?_)).symm
+    cases o <;> simp [Set.subtypeInsertEquivOption]
+  rw [he]
+  exact (pIndependent_comp_equiv _ _ p).mpr h
 
 /-- A `p`-independent subset `S ⊆ K` that is maximal among `p`-independent subsets is a `p`-basis
 of `K` over `k`. -/
@@ -1156,18 +609,11 @@ theorem pBasis_of_maximal_pIndependent
     (S : Set K) (hSi : PIndependent k (Subtype.val : S → K) p)
     (hmax : ∀ T : Set K, S ⊆ T → PIndependent k (Subtype.val : T → K) p → T = S) :
     PBasis k (Subtype.val : S → K) p := by
-  refine ⟨hSi, ?_⟩
-  set R := compositumFrobenius k K p with hR
-  set M := Submodule.span R (Set.range (monomialFamily (Subtype.val : S → K) p)) with hM
-  rw [top_le_iff, eq_top_iff]
-  intro y _
-  by_contra hyM
-  have hins : PIndependent k (Subtype.val : ↥(insert y S) → K) p :=
-    insert_pIndependent_of_not_mem_span p S hSi hyM
-  have hsub : S ⊆ insert y S := Set.subset_insert y S
-  have heq : (insert y S : Set K) = S := hmax (insert y S) hsub hins
-  have hyS : y ∈ S := heq ▸ Set.mem_insert y S
-  exact hyM (mem_span_monomialFamily_of_mem p hp.out.one_lt hyS)
+  refine ⟨hSi, fun y _ ↦ ?_⟩
+  by_contra hy
+  have hyS : y ∈ S := hmax _ (Set.subset_insert y S)
+    (insert_pIndependent_of_not_mem_span p S hSi hy) ▸ Set.mem_insert y S
+  exact hy (mem_span_monomialFamily_of_mem p hp.out.one_lt hyS)
 
 /-- Exponent functions bounded by `p` and supported in a subset `T`. -/
 def boundedExpOn (T : Set K) (p : ℕ) : Set (K →₀ ℕ) := {E | (∀ a, E a < p) ∧ ↑E.support ⊆ T}
@@ -1175,114 +621,67 @@ def boundedExpOn (T : Set K) (p : ℕ) : Set (K →₀ ℕ) := {E | (∀ a, E a 
 /-- Bounded exponent functions on `↥T` are equivalent to bounded exponent functions on `K`
 supported in `T`. -/
 noncomputable def boundedExpEquivBoundedExpOn (T : Set K) (p : ℕ) (hp0 : 0 < p) :
-    BoundedExp (↥T) p ≃ ↥(boundedExpOn T p) where
-  toFun := fun E => ⟨Finsupp.embDomain (Function.Embedding.subtype (· ∈ T)) E.1, by
-    refine ⟨?_, ?_⟩
-    · intro a
+    BoundedExp (↥T) p ≃ ↥(boundedExpOn T p) :=
+  Equiv.ofBijective (fun E ↦ ⟨E.1.embDomain (Function.Embedding.subtype (· ∈ T)), fun a ↦ by
       rw [Finsupp.embDomain_apply]
       split
-      · next h => exact E.2 _
-      · exact hp0
-    · intro a ha
-      rw [Finset.mem_coe, Finsupp.support_embDomain, Finset.mem_map] at ha
-      obtain ⟨i, _, rfl⟩ := ha
-      exact (i).2 ⟩
-  invFun := fun F => ⟨Finsupp.comapDomain Subtype.val F.1
-      (Subtype.val_injective.injOn), by
-    intro i
-    rw [Finsupp.comapDomain_apply]
-    exact F.2.1 _⟩
-  left_inv := by
-    intro E
-    apply Subtype.ext
-    ext i
-    rw [Finsupp.comapDomain_apply, Finsupp.embDomain_apply, dite_eq_left ⟨i, rfl⟩]
-    congr 1
-    exact Subtype.val_injective
-      (⟨i, rfl⟩ : ∃ a : ↥T, Function.Embedding.subtype (· ∈ T) a = (i : K)).choose_spec
-  right_inv := by
-    intro F
-    apply Subtype.ext
-    change Finsupp.embDomain (Function.Embedding.subtype (· ∈ T))
-        (Finsupp.comapDomain Subtype.val F.1 (Subtype.val_injective.injOn)) = F.1
-    rw [Finsupp.embDomain_eq_mapDomain]
-    exact Finsupp.mapDomain_comapDomain _ Subtype.val_injective _ fun a ha => ⟨⟨a, F.2.2 ha⟩, rfl⟩
+      · exact E.2 _
+      · exact hp0,
+    fun a ha ↦ by
+      obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp (Finsupp.support_embDomain _ E.1 ▸ ha)
+      exact i.2⟩)
+    ⟨fun _ _ h ↦ Subtype.ext (Finsupp.embDomain_injective _ (congrArg Subtype.val h)), fun F ↦
+      ⟨⟨F.1.comapDomain Subtype.val Subtype.val_injective.injOn, fun i ↦ F.2.1 i⟩, Subtype.ext <|
+        (Finsupp.embDomain_eq_mapDomain _ _).trans (Finsupp.mapDomain_comapDomain _
+          Subtype.val_injective _ fun a ha ↦ ⟨⟨a, F.2.2 ha⟩, rfl⟩)⟩⟩
 
 /-- The monomial family of `↥T` is the monomial family of `K` itself, composed with
 `boundedExpEquivBoundedExpOn`. -/
 theorem monomialFamily_eq_monomialPow_comp (T : Set K) (p : ℕ) (hp0 : 0 < p) :
     monomialFamily (Subtype.val : ↥T → K) p
-      = (fun F : ↥(boundedExpOn T p) => monomialPow (id : K → K) (F : K →₀ ℕ)) ∘
+      = (fun F : ↥(boundedExpOn T p) ↦ monomialPow (id : K → K) (F : K →₀ ℕ)) ∘
         (boundedExpEquivBoundedExpOn T p hp0) := by
   funext E
   change monomialPow (Subtype.val : ↥T → K) E.1
       = monomialPow (id : K → K) (Finsupp.embDomain (Function.Embedding.subtype (· ∈ T)) E.1)
-  unfold monomialPow
-  rw [Finsupp.prod_embDomain]
-  rfl
+  rw [monomialPow, monomialPow]
+  exact (Finsupp.prod_embDomain (f := Function.Embedding.subtype (· ∈ T)) (v := E.1)).symm
 
 /-- `p`-independence of `↥T` is equivalent to linear independence of the monomials of `K`
 indexed by `boundedExpOn T p`. -/
 theorem pIndependent_iff_linearIndependent_monomialPow (T : Set K) (p : ℕ) (hp0 : 0 < p) :
     PIndependent k (Subtype.val : ↥T → K) p ↔
       LinearIndependent (compositumFrobenius k K p)
-        (fun F : ↥(boundedExpOn T p) => monomialPow (id : K → K) (F : K →₀ ℕ)) := by
-  unfold PIndependent
-  rw [monomialFamily_eq_monomialPow_comp T p hp0]
+        (fun F : ↥(boundedExpOn T p) ↦ monomialPow (id : K → K) (F : K →₀ ℕ)) := by
+  rw [PIndependent, monomialFamily_eq_monomialPow_comp T p hp0]
   exact linearIndependent_equiv (boundedExpEquivBoundedExpOn T p hp0)
 
 /-- A `p`-independent family `x : I → K` is injective. -/
 theorem PIndependent.injective {I : Type*} {x : I → K} {p : ℕ}
     (hx : PIndependent k x p) (hp1 : 1 < p) : Function.Injective x := by
-  classical
-  have hmono : Function.Injective (monomialFamily x p) :=
-    LinearIndependent.injective
-      (hx : LinearIndependent (compositumFrobenius k K p) (monomialFamily x p))
   intro i j hij
-  by_contra hne
-  have hmeq : monomialFamily x p (BoundedExp.single hp1 i)
-      = monomialFamily x p (BoundedExp.single hp1 j) := by
+  have h : BoundedExp.single hp1 i = BoundedExp.single hp1 j := LinearIndependent.injective hx <| by
     rw [monomialFamily_single, monomialFamily_single, hij]
-  have heq := hmono hmeq
-  have hsingle : (Finsupp.single i 1 : I →₀ ℕ) = Finsupp.single j 1 := congrArg Subtype.val heq
-  have hval := congrArg (fun (f : I →₀ ℕ) => f i) hsingle
-  simp only [Finsupp.single_eq_same, Finsupp.single_apply, ite_eq_right (Ne.symm hne)] at hval
-  exact one_ne_zero hval
-
-/-- The monomial family of an injective family `x` is the monomial family of `Set.range x`,
-reindexed along `Equiv.ofInjective`. -/
-theorem monomialFamily_eq_comp_ofInjective {I : Type*} {x : I → K} (p : ℕ)
-    (hinj : Function.Injective x) :
-    monomialFamily x p = (monomialFamily (Subtype.val : ↥(Set.range x) → K) p) ∘
-      (boundedExpCongr p (Equiv.ofInjective x hinj)) := by
-  let e : I ≃ ↥(Set.range x) := Equiv.ofInjective x hinj
-  funext E
-  change monomialPow x E.1
-    = monomialPow (Subtype.val : ↥(Set.range x) → K) (Finsupp.equivMapDomain e E.1)
-  rw [monomialPow, monomialPow, Finsupp.prod_equivMapDomain e E.1 (fun j n => ((j : K)) ^ n)]
-  exact Finsupp.prod_congr fun i _ => by rw [Equiv.ofInjective_apply x hinj i]
+  exact Finsupp.single_left_injective one_ne_zero (congrArg Subtype.val h)
 
 /-- The range of a `p`-independent family, as a subset of `K`, is `p`-independent. -/
 theorem PIndependent.range {I : Type*} {x : I → K} {p : ℕ}
     (hx : PIndependent k x p) (hp1 : 1 < p) :
     PIndependent k (Subtype.val : ↥(Set.range x) → K) p := by
-  have hinj := hx.injective hp1
-  have hx' : LinearIndependent (compositumFrobenius k K p) (monomialFamily x p) := hx
-  rw [monomialFamily_eq_comp_ofInjective p hinj] at hx'
-  exact (linearIndependent_equiv (boundedExpCongr p (Equiv.ofInjective x hinj))).mp hx'
+  exact (pIndependent_comp_equiv (Equiv.ofInjective x (hx.injective hp1)) _ p).mp hx
 
 omit [Field K] in
 /-- `boundedExpOn T p` is monotone in `T`. -/
 theorem boundedExpOn_mono {T₁ T₂ : Set K} (h : T₁ ⊆ T₂) (p : ℕ) :
     boundedExpOn T₁ p ⊆ boundedExpOn T₂ p :=
-  fun _ hE => ⟨hE.1, hE.2.trans h⟩
+  fun _ hE ↦ ⟨hE.1, hE.2.trans h⟩
 
 omit [Field K] in
 /-- For a nonempty chain `c` of subsets of `K`, the bounded exponent functions supported in `⋃₀ c`
 are the union of those supported in the members of `c`. -/
 theorem boundedExpOn_sUnion_of_chain {c : Set (Set K)} (hchain : IsChain (· ⊆ ·) c)
     (hne : c.Nonempty) (p : ℕ) :
-    boundedExpOn (⋃₀ c) p = ⋃₀ ((fun T => boundedExpOn T p) '' c) := by
+    boundedExpOn (⋃₀ c) p = ⋃₀ ((fun T ↦ boundedExpOn T p) '' c) := by
   ext E
   constructor
   · rintro ⟨hb, hsupp⟩
@@ -1291,7 +690,7 @@ theorem boundedExpOn_sUnion_of_chain {c : Set (Set K)} (hchain : IsChain (· ⊆
       obtain ⟨s, hsc, has⟩ := Set.mem_sUnion.mp (hsupp ha)
       exact Set.mem_biUnion hsc has
     obtain ⟨T, hTc, hTsub⟩ :=
-      (hchain.directedOn : DirectedOn (fun a b => id a ⊆ id b)
+      (hchain.directedOn : DirectedOn (fun a b ↦ id a ⊆ id b)
         c).exists_mem_subset_of_finset_subset_biUnion hne hsub
     exact ⟨boundedExpOn T p, ⟨T, hTc, rfl⟩, hb, hTsub⟩
   · rintro ⟨W, ⟨T, hTc, rfl⟩, hb, hsupp⟩
@@ -1303,28 +702,27 @@ theorem pIndependent_sUnion_of_chain {c : Set (Set K)} (hchain : IsChain (· ⊆
     (h : ∀ T ∈ c, PIndependent k (Subtype.val : ↥T → K) p) :
     PIndependent k (Subtype.val : ↥(⋃₀ c) → K) p := by
   rw [pIndependent_iff_linearIndependent_monomialPow _ p hp0]
-  set S : Set (Set (K →₀ ℕ)) := (fun T => boundedExpOn T p) '' c with hS
+  set S : Set (Set (K →₀ ℕ)) := (fun T ↦ boundedExpOn T p) '' c with hS
   have hSdir : DirectedOn (· ⊆ ·) S := by
     rintro A ⟨T₁, hT₁, rfl⟩ B ⟨T₂, hT₂, rfl⟩
     rcases hchain.total hT₁ hT₂ with hle | hle
     · exact ⟨boundedExpOn T₂ p, ⟨T₂, hT₂, rfl⟩, boundedExpOn_mono hle p, le_refl _⟩
     · exact ⟨boundedExpOn T₁ p, ⟨T₁, hT₁, rfl⟩, le_refl _, boundedExpOn_mono hle p⟩
   have hSind : ∀ s ∈ S, LinearIndependent (compositumFrobenius k K p)
-      (fun i : (s : Set (K →₀ ℕ)) => monomialPow (id : K → K) (i : K →₀ ℕ)) := by
+      (fun i : (s : Set (K →₀ ℕ)) ↦ monomialPow (id : K → K) (i : K →₀ ℕ)) := by
     rintro s ⟨T, hTc, rfl⟩
     exact (pIndependent_iff_linearIndependent_monomialPow T p hp0).mp (h T hTc)
   rw [boundedExpOn_sUnion_of_chain hchain hne p]
   exact linearIndepOn_sUnion_of_directed hSdir hSind
 
-/-- **Stacks 07P2** (extension to p-basis).
-Every `p`-independent family `{x_i}` over `k` extends to a `p`-basis: there is a subset `S ⊆ K`
-containing the range of `x` whose inclusion `S → K` is a `p`-basis of `K` over `k`. -/
-@[stacks 07P2 "extension to p-basis", ega "0 21.4.2" "more general"]
+/-- Every `p`-independent family `{x_i}` over `k` extends to a `p`-basis: there is a subset `S ⊆ K`
+containing the range of `x` whose inclusion `S → K` is a `p`-basis of `K` over `k`. See also
+[EGA, 0 21.4.2]. -/
+@[stacks 07P2 "extension to p-basis"]
 theorem exists_pBasis_extending
     {I : Type*} (x : I → K) (p : ℕ) [hp : Fact (Nat.Prime p)] [CharP K p]
     (hx : PIndependent k x p) :
     ∃ S : Set K, Set.range x ⊆ S ∧ PBasis k (Subtype.val : S → K) p := by
-  classical
   set 𝒮 : Set (Set K) :=
     {T : Set K | Set.range x ⊆ T ∧ PIndependent k (Subtype.val : ↥T → K) p} with h𝒮
   have hbase : Set.range x ∈ 𝒮 := ⟨le_refl _, hx.range hp.out.one_lt⟩
@@ -1333,48 +731,36 @@ theorem exists_pBasis_extending
     intro c hc hchain hne
     obtain ⟨T, hTc⟩ := hne
     exact ⟨⋃₀ c, ⟨(hc hTc).1.trans (Set.subset_sUnion_of_mem hTc),
-      pIndependent_sUnion_of_chain hchain ⟨T, hTc⟩ p hp.out.pos fun T hTc => (hc hTc).2⟩,
-      fun _ => Set.subset_sUnion_of_mem⟩
+      pIndependent_sUnion_of_chain hchain ⟨T, hTc⟩ p hp.out.pos fun T hTc ↦ (hc hTc).2⟩,
+      fun _ ↦ Set.subset_sUnion_of_mem⟩
   obtain ⟨S, hbaseS, hmaxS⟩ := zorn_subset_nonempty 𝒮 hchaincond (Set.range x) hbase
-  exact ⟨S, hbaseS, pBasis_of_maximal_pIndependent p S hmaxS.1.2 fun T hST hTi =>
+  exact ⟨S, hbaseS, pBasis_of_maximal_pIndependent p S hmaxS.1.2 fun T hST hTi ↦
     hmaxS.eq_of_ge ⟨hbaseS.trans hST, hTi⟩ hST⟩
 
-/-- **Stacks 07P2** (existence of p-basis).
-There is a subset of `K` that is a `p`-basis of `K` over `k`. -/
+/-- There is a subset of `K` that is a `p`-basis of `K` over `k`. -/
 @[stacks 07P2 "existence of p-basis", ega "0 21.4.2"]
 theorem exists_pBasis (p : ℕ) [hp : Fact (Nat.Prime p)] [CharP K p] :
     ∃ S : Set K, PBasis k (Subtype.val : S → K) p := by
-  have hpind : PIndependent k (fun _ : Empty => (0 : K)) p := by
-    unfold PIndependent monomialFamily monomialPow
-    have hsing : (fun (E : BoundedExp Empty p) => (E.1).prod (fun i e => (fun _ => (0:K)) i ^ e))
-        = fun _ => (1 : K) := by
-      funext E
-      have : E.1 = 0 := by
-        ext i; exact i.elim
-      rw [this]; simp
-    rw [hsing]
-    have : Unique (BoundedExp Empty p) :=
-      { default := ⟨0, fun i => i.elim⟩
-        uniq := fun E => by apply Subtype.ext; ext i; exact i.elim }
-    rw [linearIndependent_unique_iff]
-    simp
-  obtain ⟨S, _, hS⟩ := exists_pBasis_extending (k := k) (fun _ : Empty => (0 : K)) p hpind
+  have h : PIndependent k (Empty.elim : Empty → K) p := by
+    have (E : BoundedExp Empty p) : E = BoundedExp.zero hp.out.pos :=
+      Subtype.ext (Finsupp.ext fun i ↦ i.elim)
+    have : Subsingleton (BoundedExp Empty p) := ⟨fun E F ↦ (this E).trans (this F).symm⟩
+    exact LinearIndependent.of_subsingleton (BoundedExp.zero hp.out.pos) (by
+      rw [monomialFamily_zero]
+      exact one_ne_zero)
+  obtain ⟨S, _, hS⟩ := exists_pBasis_extending _ p h
   exact ⟨S, hS⟩
 
-/-- **Stacks 07P2** ((1)<=>(2)).
-For a family `x : I → K`, the elements `{x_i}` are `p`-independent over `k` if and only if the
-differentials `{d x_i}` are `K`-linearly independent in `Ω_{K/k}`. -/
-@[stacks 07P2 "(1)<=>(2)",
-  ega "0 21.2.4" "partial",
-  ega "0 21.2.5" "partial",
-  ega "0 21.4.5",
-  ega "0 21.4.6" "(b) ⇔ (c)"]
+/-- For a family `x : I → K`, the elements `{x_i}` are `p`-independent over `k` if and only if the
+differentials `{d x_i}` are `K`-linearly independent in `Ω_{K/k}`. See also [EGA, 0 21.2.4],
+[EGA, 0 21.2.5]. -/
+@[stacks 07P2 "(1)<=>(2)", ega "0 21.4.5", ega "0 21.4.6" "(b) ⇔ (c)"]
 theorem pIndependent_iff_linearIndependent_differentials
     {I : Type*} (x : I → K) (p : ℕ) [hp : Fact (Nat.Prime p)] [CharP K p] :
     PIndependent k x p ↔
-      LinearIndependent K (fun i => (KaehlerDifferential.D k K) (x i)) := by
-  refine ⟨fun hx => ?_, pIndependent_of_linearIndependent_differentials x p⟩
+      LinearIndependent K (fun i ↦ (KaehlerDifferential.D k K) (x i)) := by
+  refine ⟨fun hx ↦ ?_, pIndependent_of_linearIndependent_differentials x p⟩
   obtain ⟨S, hrange, hPB⟩ := exists_pBasis_extending (k := k) x p hx
   exact (pBasis_differentials_basis (Subtype.val : ↥S → K) p hPB).1.comp
-    (fun i => ⟨x i, hrange ⟨i, rfl⟩⟩) fun _ _ hij =>
+    (fun i ↦ ⟨x i, hrange ⟨i, rfl⟩⟩) fun _ _ hij ↦
       hx.injective hp.out.one_lt (congrArg Subtype.val hij)

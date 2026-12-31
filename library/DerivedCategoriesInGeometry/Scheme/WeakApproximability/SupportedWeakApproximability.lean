@@ -71,13 +71,13 @@ a non-principal closed subset. -/
 /-- `Z = V(2) ⊆ Spec ℤ`. -/
 example : IsWeaklyApproximable.{1} (PowerTorsionDerivedCategory.{0, 0} ℤ (Ideal.span {2})
     (Ideal.fg_span_singleton 2)) :=
-  ⟨(exists_weakApproximationData_of_fg _ _ _).choose⟩
+  (isWeaklyApproximable_iff _).mpr ⟨(exists_weakApproximationData_of_fg _ _ _).choose⟩
 
 /-- `Z = V(x, y) ⊆ Spec ℤ[x, y]` (the ideal `(x, y)` is not principal). -/
 example : IsWeaklyApproximable.{1} (PowerTorsionDerivedCategory.{0, 0} (MvPolynomial (Fin 2) ℤ)
     (Ideal.span {MvPolynomial.X 0, MvPolynomial.X 1})
     (show (Ideal.span {MvPolynomial.X 0, MvPolynomial.X 1}).FG from
       Submodule.fg_span (Set.toFinite _))) :=
-  ⟨(exists_weakApproximationData_of_fg _ _ _).choose⟩
+  (isWeaklyApproximable_iff _).mpr ⟨(exists_weakApproximationData_of_fg _ _ _).choose⟩
 
 end DCAG.WeakApproximability.Affine

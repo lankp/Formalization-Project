@@ -70,8 +70,9 @@ lemma tensoringLeft_map_comp_extendScalarsTensorLeftIso (r : R)
     (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R) (extensionTensorLeft P)
     (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R) (extensionTensorRight P)
     (extensionTensorLeft_comp_extensionTensorRight P)
-    (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
-    Algebra.TensorProduct.algebraMap_def (extendScalarsTensorLeftIso P) rfl r rfl X
+    (isPushout_extensionTensorLeft P)
+    Algebra.TensorProduct.algebraMap_def (extendScalarsTensorLeftIso P)
+    (extendScalarsTensorLeftIso_eq P) r rfl X
 
 /-- Under `extendScalarsTensorLeftIso`, multiplication by `1 ⊗ r` on the second factor of
 `R ⊗[A] ((A ⊗[k] R) ⊗[A ⊗[k] A] X)` is multiplication by `1 ⊗ r`. -/
@@ -89,8 +90,9 @@ lemma tensoringLeft_obj_map_comp_extendScalarsTensorLeftIso (r : R)
     (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R) (extensionTensorLeft P)
     (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R) (extensionTensorRight P)
     (extensionTensorLeft_comp_extensionTensorRight P)
-    (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
-    Algebra.TensorProduct.algebraMap_def (extendScalarsTensorLeftIso P) rfl _
+    (isPushout_extensionTensorLeft P)
+    Algebra.TensorProduct.algebraMap_def (extendScalarsTensorLeftIso P)
+    (extendScalarsTensorLeftIso_eq P) _
     ((extensionTensorLeft_tmul P 1 r).trans (congrArg (· ⊗ₜ[k] r) (map_one _))) X
 
 /-! ### The two actions on the tensored bar complex -/
@@ -148,9 +150,10 @@ lemma map_smul_comp_extensionModuleRestrictIso (r : R) :
           (extensionModuleRestrictIso P).hom =
       (extensionModuleRestrictIso P).hom ≫ mulLeftHom P.Ring r := by
   refine ModuleCat.hom_ext (LinearMap.ext fun m ↦ ?_)
-  refine (extensionModuleEquiv_smul P ((1 : P.Ring) ⊗ₜ[k] r) m).trans ?_
+  refine (extensionModuleRestrictIso_hom_apply P _).trans
+    ((extensionModuleEquiv_smul P ((1 : P.Ring) ⊗ₜ[k] r) m).trans ?_)
   rw [extensionTensorLeft_tmul, map_one, Algebra.TensorProduct.lmul'_apply_tmul, one_mul]
-  rfl
+  exact congrArg (r * ·) (extensionModuleRestrictIso_hom_apply P m).symm
 
 end Complex
 
@@ -188,8 +191,9 @@ lemma map_smul_comp_diagonalBaseChangeHomologyIsoTor_left (r : R) :
         𝟙 ((DerivedCategory.homologyFunctor _ (-(n : ℤ))).obj (diagonalBaseChange P))) ≫
           (diagonalBaseChangeHomologyIsoTor P n).hom =
       (diagonalBaseChangeHomologyIsoTor P n).hom ≫
-        ((Tor (ModuleCat.{u} P.Ring) n).map (mulLeftHom P.Ring r)).app (ModuleCat.of P.Ring R) :=
-  map_comp_comp_comp_eq _
+        ((Tor (ModuleCat.{u} P.Ring) n).map (mulLeftHom P.Ring r)).app (ModuleCat.of P.Ring R) := by
+  rw [diagonalBaseChangeHomologyIsoTor_hom]
+  exact map_comp_comp_comp_eq _
     (smul_id_comp_diagonalBaseChangeHomologyIsoBarComplex P n (r ⊗ₜ[k] (1 : R)))
     ((extensionBarResolutionRestrict P).map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_hom _
       (mapHomologicalComplex_mulLeftHom_comp_tensorBarComplexIso P r) n)
@@ -203,8 +207,9 @@ lemma map_smul_comp_diagonalBaseChangeHomologyIsoTor_right (r : R) :
         𝟙 ((DerivedCategory.homologyFunctor _ (-(n : ℤ))).obj (diagonalBaseChange P))) ≫
           (diagonalBaseChangeHomologyIsoTor P n).hom =
       (diagonalBaseChangeHomologyIsoTor P n).hom ≫
-        ((Tor (ModuleCat.{u} P.Ring) n).obj (ModuleCat.of P.Ring R)).map (mulLeftHom P.Ring r) :=
-  map_comp_comp_comp_eq _
+        ((Tor (ModuleCat.{u} P.Ring) n).obj (ModuleCat.of P.Ring R)).map (mulLeftHom P.Ring r) := by
+  rw [diagonalBaseChangeHomologyIsoTor_hom]
+  exact map_comp_comp_comp_eq _
     (smul_id_comp_diagonalBaseChangeHomologyIsoBarComplex P n ((1 : R) ⊗ₜ[k] r))
     ((extensionBarResolutionRestrict P).map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_of_lift
       _ (extensionBarMul P r) (extensionBarMul_f_zero_comp_π P r)

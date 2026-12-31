@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedCohomologyAlongRingMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 /-
 Copyright (c) 2026 Stacks Project Lean contributors. All rights reserved.
@@ -10,35 +11,25 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineSpaceModuleCohomologyVanishing
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.RepresentedQuasicoherentCohomologyComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionCoherent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiCohomology
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStalkAsPullback
+public import Preliminaries.CohomologyOnSites.Acyclicity.TotallyAcyclicSheaves
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedExactFunctor
+public import SchemeTheory.CohomologyOfSchemes.ProperCoherenceWitness.ChowStalk
 
 /-!
-# Cohomology of the associated module on a represented space, over any base and any ring
+# Cohomology on a scheme and on its algebraic space
 
-`AlgebraicGeometry.Space.representedCohomologyAssociatedModuleIso` identifies, for an object `U`
-of the big fppf site over `Spec A` with underlying scheme `T` and a quasi-coherent `𝒪_T`-module
-`𝓕`, the étale cohomology `Hⁿ(yoneda.obj U, 𝓕ᵃ)` with the Zariski cohomology `Hⁿ(T, 𝓕)` as
-`A`-modules, the scalars coming from the base `Spec A` of the site.  The comparison itself does
-not involve the base: this file states it over an arbitrary base scheme `S`, for any ring `A`
-with ring maps `ψ : A ⟶ Γ(yoneda.obj U, 𝒪)` and `ρ : A ⟶ Γ(T, 𝒪_T)` which agree on the open `⊤`
-(the hypothesis `hψρ`).  This is what is needed to compute the cohomology of a module on the
-algebraic space of `ℙⁿ_k`, `k` a field, on the big fppf site over `Spec ℤ` (Stacks 0DPB).
-
-The proofs are those of `AlgebraicGeometry.Space.representedCohomologyAssociatedModuleIso` with
-the base and the scalars made arbitrary.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.representedGlobalSectionsIsoAlong`: the global sections on the small
-  étale site of `yoneda.obj U` are the Zariski global sections on `T`, `A`-linearly.
-* `AlgebraicGeometry.Space.representedCohomologyAssociatedModuleIsoAlong`: **`Hⁿ(yoneda.obj U, 𝓕ᵃ)
-  ≅ Hⁿ(T, 𝓕)` as `A`-modules**, in every degree.
+Let `T` be a scheme of the site and `𝓕` a quasi-coherent module on `T`. The cohomology of the module
+that `𝓕` defines on the algebraic space of `T` is the cohomology of `𝓕` on `T`, linearly over a ring
+`A` with compatible homomorphisms to the global functions.
 
 ## References
 
 * [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
 @[expose] public noncomputable section
@@ -51,8 +42,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
 
-/-- The modules on the small étale site of a represented algebraic space form an abelian
-category, over any base; stated with the universes pinned. -/
+/-- The modules on the algebraic space of a scheme form an abelian category. -/
 abbrev abelianRepresentedStructureRingSheafAlong :
     Abelian (SheafOfModules.{u} (representedStructureRingSheaf B S hS U)) :=
   SheafOfModules.instAbelian _
@@ -61,21 +51,19 @@ attribute [local instance] abelianRepresentedStructureRingSheafAlong
 
 attribute [local instance] enoughInjectives_representedModules
 
-/-- The image of the identity chart of `yoneda.obj U` in the small étale site of the scheme
-underlying `U` is terminal. -/
-def isTerminal_representedSmallEtaleEquivalence_functor_obj_idChartAlong :
+/-- The identity chart of the algebraic space of `T` is terminal in the small étale site of `T`. -/
+def isTerminalFunctorObjIdChart :
     IsTerminal ((representedSmallEtaleEquivalence B S hS U).functor.obj
       (idChart B S hS U)) :=
-  (isTerminal_idChart B S hS U).isTerminalObj _
+  (idChartIsTerminal B S hS U).isTerminalObj _
 
-/-- The open `⊤` of the scheme underlying `U`, as an object of its small étale site, maps to the
-image of the identity chart: both are terminal. -/
+/-- The morphism from the open subscheme `⊤` of `T` to the identity chart. -/
 def representedTopToIdChartAlong :
     _root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj U) U.left.property ⊤ ⟶
       (representedSmallEtaleEquivalence B S hS U).functor.obj
         (idChart B S hS U) :=
-  (isTerminal_representedSmallEtaleEquivalence_functor_obj_idChartAlong B S hS U).from _
+  (isTerminalFunctorObjIdChart B S hS U).from _
 
 variable (A : Type u) [CommRing A]
   (ψ : A →+* DCAG.Cohomology.SiteModules.GlobalSectionRing
@@ -83,8 +71,7 @@ variable (A : Type u) [CommRing A]
       (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U)).O)))
   (ρ : A →+* ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf.obj.obj (op ⊤))
 
-/-- The map back from the image of the identity chart to the open `⊤`: `⊤` is terminal in the
-small étale site of `T`. -/
+/-- The morphism from the identity chart to the open subscheme `⊤` of `T`. -/
 def representedIdChartToTopAlong :
     (representedSmallEtaleEquivalence B S hS U).functor.obj
         (idChart B S hS U) ⟶
@@ -93,7 +80,7 @@ def representedIdChartToTopAlong :
   (_root_.AlgebraicGeometry.SmallEtale.isTerminalOpensObjTop (associatedBigEtaleSite B)
     ((BigFppfOver.toScheme B S hS).obj U) U.left.property).from _
 
-/-- Restricting along `f` and then `g` is the identity at a terminal object. -/
+/-- The restriction along two morphisms `X ⟶ Y ⟶ X` is the identity if `X` is terminal. -/
 private theorem map_op_map_op_of_isTerminal {C : Type*} [Category C]
     (P : Cᵒᵖ ⥤ AddCommGrpCat) {X Y : C} (hX : IsTerminal X) (f : Y ⟶ X) (g : X ⟶ Y)
     (x : P.obj (op X)) : P.map g.op (P.map f.op x) = x := by
@@ -101,7 +88,7 @@ private theorem map_op_map_op_of_isTerminal {C : Type*} [Category C]
     op_id, CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
 
 variable {B S hS U} in
-/-- Restriction from the image of the identity chart to the open `⊤` and back is the identity. -/
+/-- The restriction of sections from the identity chart to `⊤` and back is the identity. -/
 theorem map_representedIdChartToTopAlong_map_representedTopToIdChartAlong
     (M : SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U))
     (x : M.val.presheaf.obj (op ((representedSmallEtaleEquivalence B S hS U).functor.obj
@@ -109,10 +96,10 @@ theorem map_representedIdChartToTopAlong_map_representedTopToIdChartAlong
     M.val.presheaf.map (representedIdChartToTopAlong B S hS U).op
       (M.val.presheaf.map (representedTopToIdChartAlong B S hS U).op x) = x := by
   exact map_op_map_op_of_isTerminal _
-    (isTerminal_representedSmallEtaleEquivalence_functor_obj_idChartAlong B S hS U) _ _ x
+    (isTerminalFunctorObjIdChart B S hS U) _ _ x
 
 variable {B S hS U} in
-/-- Restriction from the open `⊤` to the image of the identity chart and back is the identity. -/
+/-- The restriction of sections from `⊤` to the identity chart and back is the identity. -/
 theorem map_representedTopToIdChartAlong_map_representedIdChartToTopAlong
     (M : SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U))
     (x : M.val.presheaf.obj (op (_root_.AlgebraicGeometry.SmallEtale.opensObj
@@ -124,9 +111,7 @@ theorem map_representedTopToIdChartAlong_map_representedIdChartToTopAlong
     (_root_.AlgebraicGeometry.SmallEtale.isTerminalOpensObjTop (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj U) U.left.property) _ _ x
 
-/-- The `A`-linear map from the global sections of a module on the small étale site of
-`yoneda.obj U` to the Zariski global sections of its restriction to `T`: evaluate at the
-identity chart, then restrict to the open `⊤`. -/
+/-- The `A`-linear map from the global sections on the algebraic space of `T` to those on `T`. -/
 def representedGlobalSectionsLinearMapAlong
     (hψρ : ∀ a : A, (representedSchemeStructureSheaf B S hS U).obj.map
       (representedTopToIdChartAlong B S hS U).op
@@ -153,9 +138,7 @@ def representedGlobalSectionsLinearMapAlong
     ((PresheafOfModules.map_smul _ _ _ _).trans
       (congrArg (· • _) (hψρ a)))
 
-/-- The comparison of global sections is bijective: evaluation at the terminal identity chart is
-bijective on compatible families, and restriction between the two terminal objects of the small
-étale site of `T` is invertible. -/
+/-- The map from the global sections on the algebraic space of `T` to those on `T` is bijective. -/
 theorem bijective_representedGlobalSectionsLinearMapAlong
     (hψρ : ∀ a : A, (representedSchemeStructureSheaf B S hS U).obj.map
       (representedTopToIdChartAlong B S hS U).op
@@ -166,16 +149,16 @@ theorem bijective_representedGlobalSectionsLinearMapAlong
     (M : SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U)) :
     Function.Bijective (representedGlobalSectionsLinearMapAlong B S hS U A ψ ρ hψρ M) := by
   have hev := DCAG.Cohomology.SiteModules.bijective_globalSectionsEval
-    (representedStructureRingSheaf B S hS U) (isTerminal_idChart B S hS U)
+    (representedStructureRingSheaf B S hS U) (idChartIsTerminal B S hS U)
     ((representedSmallEtaleModuleEquivalence B S hS U).functor.obj M)
-  refine ⟨fun s t h => hev.1 (ULift.ext ?_), fun y => ?_⟩
+  refine ⟨fun s t h ↦ hev.1 (ULift.ext ?_), fun y ↦ ?_⟩
   · have h' : M.val.presheaf.map (representedIdChartToTopAlong B S hS U).op
           (M.val.presheaf.map (representedTopToIdChartAlong B S hS U).op
             (s.eval (op (idChart B S hS U)))) =
         M.val.presheaf.map (representedIdChartToTopAlong B S hS U).op
           (M.val.presheaf.map (representedTopToIdChartAlong B S hS U).op
             (t.eval (op (idChart B S hS U)))) :=
-      congrArg (fun z => M.val.presheaf.map (representedIdChartToTopAlong B S hS U).op
+      congrArg (fun z ↦ M.val.presheaf.map (representedIdChartToTopAlong B S hS U).op
         (ULift.down z)) h
     exact (map_representedIdChartToTopAlong_map_representedTopToIdChartAlong M _).symm.trans
       (h'.trans (map_representedIdChartToTopAlong_map_representedTopToIdChartAlong M _))
@@ -188,8 +171,8 @@ theorem bijective_representedGlobalSectionsLinearMapAlong
     exact (congrArg (M.val.presheaf.map (representedTopToIdChartAlong B S hS U).op) hs').trans
       (map_representedTopToIdChartAlong_map_representedIdChartToTopAlong M (ULift.down y))
 
-/-- **The global sections on the small étale site of `yoneda.obj U` are the Zariski global
-sections on `T`**, naturally in the module on the small étale site of `T` and linearly over `A`. -/
+/-- The global sections on the algebraic space of `T` are those on `T`, as `A`-modules and naturally
+in the module. -/
 def representedGlobalSectionsIsoAlong
     (hψρ : ∀ a : A, (representedSchemeStructureSheaf B S hS U).obj.map
       (representedTopToIdChartAlong B S hS U).op
@@ -207,19 +190,15 @@ def representedGlobalSectionsIsoAlong
           (ρ) ⋙
         ModuleCat.uliftFunctor.{u + 1} A :=
   NatIso.ofComponents
-    (fun M => (LinearEquiv.ofBijective _
+    (fun M ↦ (LinearEquiv.ofBijective _
       (bijective_representedGlobalSectionsLinearMapAlong B S hS U A ψ ρ hψρ M)).toModuleIso)
-    (fun {_ _} φ => by
+    (fun {_ _} φ ↦ by
       ext s
       exact ULift.ext (PresheafOfModules.naturality_apply φ.val
         (representedTopToIdChartAlong B S hS U).op (s.eval (op (idChart B S hS U)))).symm)
 
-/-- **The cohomology of the module associated with a quasi-coherent module, on the small étale
-site of a represented algebraic space, is the Zariski cohomology of the module.**  Let `U` be an
-object of the big fppf site over `Spec A`, with underlying scheme `T`, and let `𝓕` be a
-quasi-coherent `𝒪_T`-module.  Then in every degree `n` the cohomology `Hⁿ(yoneda.obj U, 𝓕ᵃ)` of
-the associated module on the small étale site of `yoneda.obj U` is, as an `A`-module, the Zariski
-cohomology `Hⁿ(T, 𝓕)`, the latter with its universe raised to that of the former. -/
+/-- For a quasi-coherent `𝓕` on `T`, the isomorphism of `A`-modules of `Hⁿ(T, 𝓕)` with the
+cohomology of the module of `𝓕` on the algebraic space of `T`. -/
 def representedCohomologyAssociatedModuleIsoAlong
     (hψρ : ∀ a : A, (representedSchemeStructureSheaf B S hS U).obj.map
       (representedTopToIdChartAlong B S hS U).op
@@ -248,7 +227,7 @@ def representedCohomologyAssociatedModuleIsoAlong
       (associatedBigEtaleSite B) _ U.left.property
   have : HasInjectiveResolutions
       (SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U)) :=
-    ⟨fun _ => inferInstance⟩
+    ⟨fun _ ↦ inferInstance⟩
   let E := representedSmallEtaleModuleEquivalence B S hS U
   have : (ModuleCat.restrictScalars.{u + 1} ψ).PreservesHomology :=
     Functor.preservesHomologyOfExact _
@@ -277,13 +256,13 @@ def representedCohomologyAssociatedModuleIsoAlong
   have hA' : ∀ p, 0 < p → IsZero ((E.functor.rightDerived p).obj
       ((_root_.AlgebraicGeometry.SmallEtale.associatedModuleOfSheaf (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj U) U.left.property).obj F)) :=
-    fun p hp => Functor.isZero_rightDerived_of_exact E.functor _ p hp
+    fun p hp ↦ Functor.isZero_rightDerived_of_exact E.functor _ p hp
   have hGT : ∀ Y : SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U),
       Injective Y → DCAG.RightDerivedComp.acyclic
           ((DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
               (representedStructureRingSheaf B S hS U)) ⋙
                   (ModuleCat.restrictScalars.{u + 1} (ψ)))
-                          (E.functor.obj Y) := fun Y _ =>
+                          (E.functor.obj Y) := fun Y _ ↦
     have := Injective.injective_of_adjoint E.symm.toAdjunction Y
     DCAG.RightDerivedComp.acyclic_of_injective _ _
   exact ((@DCAG.Cohomology.ModuleComparison.rightDerivedCompIso _ _ _ _ _ _ _ _ _ _
@@ -302,7 +281,8 @@ def representedCohomologyAssociatedModuleIsoAlong
         ((DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
             (representedStructureRingSheaf B S hS U)) ⋙
                 (ModuleCat.restrictScalars.{u + 1} (ψ))) hA' hGT n).symm ≪≫
-    (rightDerivedIsoOfIso (representedGlobalSectionsIsoAlong B S hS U A ψ ρ hψρ) n).app _ ≪≫
+    (Functor.rightDerivedIsoOfNatIso
+      (representedGlobalSectionsIsoAlong B S hS U A ψ ρ hψρ) n).app _ ≪≫
     ((DCAG.Cohomology.ModuleComparison.rightDerivedCompIso
         ((_root_.AlgebraicGeometry.SmallEtale.restrictModuleOfSheaf (associatedBigEtaleSite B)
             ((BigFppfOver.toScheme B S hS).obj U) U.left.property) ⋙
@@ -318,5 +298,3 @@ def representedCohomologyAssociatedModuleIsoAlong
       (associatedBigEtaleSite B) _ U.left.property (ρ) F hF n)
 
 end AlgebraicGeometry.Space
-
-end

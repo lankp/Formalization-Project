@@ -2,52 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CoproductFiniteType.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductCountable
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CoproductClopenSubspaces
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.CoproductSummands
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FiniteType
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ZariskiCoveringPoints
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.ModulesOnSites.Sheaf.EpiImageSubsheaf
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Divisors.QuasicoherentExtension.Basic
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.AffineSpaceImmersion
+public import SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.Schemes.FactorizationCriterion
 
 /-!
-# Local finite type of a morphism out of a coproduct
+# Morphisms from a coproduct that are locally of finite type
 
-Being locally of finite type is local on the source of a morphism of algebraic spaces over a
-scheme `S`: if the source is covered by open subspaces on which the morphism is locally of
-finite type, then so is the morphism. Applied to the pieces of a coproduct — which are open
-subspaces jointly covering it — this says that a morphism out of a coproduct is locally of
-finite type as soon as its restriction to each summand is.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isLocallyOfFiniteType_of_isZariskiCover`: local finite type is
-  Zariski local on the source.
-* `AlgebraicGeometry.Space.isLocallyOfFiniteType_of_isColimit_cofan`: a morphism out of a
-  coproduct of sheaves which are algebraic spaces over `S`.
-
-## Implementation notes
-
-Locality on the source is read off the pointwise criterion
-`AlgebraicGeometry.Space.IsFiniteTypeAt`: a Zariski covering of the source by open subspaces
-covers its points by `AlgebraicGeometry.Space.isZariskiCover_iff_iUnion_points`, and a member
-containing a given point is exactly the open neighbourhood that the pointwise criterion asks
-for. No locality statement for the fppf or étale topology is needed.
-
-For a coproduct the covering is the family of ranges of the legs, which are open subspaces by
-`AlgebraicGeometry.Space.isOpenSubspace_range_cofan_inj` and jointly locally surjective by
-`CategoryTheory.Sheaf.isLocallySurjective_sigmaDesc_of_range_le`. A leg is a monomorphism, so
-it is an isomorphism onto its range, and that isomorphism — which is étale by
-`AlgebraicGeometry.Space.isEtale_of_isIso`, hence locally of finite type — is what transfers
-the hypothesis on the leg to the inclusion of the range.
-
-In the slice over an algebraic space the coproduct is computed on underlying sheaves — the
-inclusion of the algebraic spaces into the sheaves and the forgetful functor of the slice both
-create countable coproducts — so the slice statement follows from the sheaf statement by
-transporting the colimit cofan along their composite.
+A morphism of algebraic spaces is locally of finite type if it is so on the members of a Zariski
+covering of its source. In particular a morphism from a coproduct is locally of finite type if its
+restrictions to the summands are.
 
 ## References
 
@@ -65,31 +48,23 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Being locally of finite type is Zariski local on the source.** If the source of a
-morphism of algebraic spaces over `S` carries a Zariski covering by open subspaces on each of
-which the morphism restricts to one which is locally of finite type, then the morphism is
-locally of finite type.
-
-This is conditions (9) and (2) of Stacks 040Y in the special case of a one-member covering of
-the target: a point of the source lies in some member of the covering, which is then the open
-neighbourhood required by `AlgebraicGeometry.Space.IsFiniteTypeAt`. -/
+/-- A morphism of algebraic spaces is locally of finite type if its restrictions to the members of a
+Zariski covering of its source are. -/
 theorem isLocallyOfFiniteType_of_isZariskiCover
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y)
+    (hX : IsAlgebraicSpace B S hS X) (f : X ⟶ Y)
     {I : Type u} {W : I → Subfunctor X} (hW : IsZariskiCover B S hS I W)
     (hf : ∀ i, IsLocallyOfFiniteType B S hS ((W i).ι ≫ f)) :
     IsLocallyOfFiniteType B S hS f := by
-  refine isLocallyOfFiniteType_of_isFiniteTypeAt B S hS hX hY f fun x ↦ ?_
+  refine isLocallyOfFiniteType_of_isFiniteTypeAt B S hS hX f fun x ↦ ?_
   have hx : x ∈ ⋃ i, Set.range (pointsMap B S hS (W i).toFunctor (W i).ι) := by
     rw [(isZariskiCover_iff_iUnion_points B S hS X hX I W hW.1).mp hW]
     exact Set.mem_univ x
   obtain ⟨i, x', hx'⟩ := Set.mem_iUnion.mp hx
   exact ⟨W i, hW.1 i, x', hx', hf i⟩
 
-/-- **A morphism out of a coproduct is locally of finite type as soon as its restrictions
-are.** Let a sheaf `P` on the big fppf site over `S` be the coproduct of a family of algebraic
-spaces over `S` with legs `ι i`, and let `f` be a morphism from `P` to an algebraic space over
-`S`. If each `ι i ≫ f` is locally of finite type then so is `f`. -/
+/-- Let `P` be a coproduct of algebraic spaces. A morphism from `P` to an algebraic space is locally
+of finite type if its restrictions to the summands are. -/
 theorem isLocallyOfFiniteType_of_isColimit_cofan {I : Type v} [Small.{u} I]
     {F : I → Sheaf (BigFppfOver.topology B S hS) (Type u)}
     {P : Sheaf (BigFppfOver.topology B S hS) (Type u)}
@@ -99,19 +74,16 @@ theorem isLocallyOfFiniteType_of_isColimit_cofan {I : Type v} [Small.{u} I]
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y) (f : P.obj ⟶ Y)
     (hf : ∀ i, IsLocallyOfFiniteType B S hS ((ι i).hom ≫ f)) :
     IsLocallyOfFiniteType B S hS f := by
-  classical
-  -- Reindex by a type of the working universe, which is where Zariski coverings are indexed.
   let e : Shrink.{u} I ≃ I := (equivShrink I).symm
   let ι' : ∀ j : Shrink.{u} I, F (e j) ⟶ P := fun j ↦ ι (e j)
-  have hP' : IsColimit (Cofan.mk P ι') :=
-    (Cofan.isColimitEquivOfEquiv e (Cofan.mk P ι)) hP
+  have hP' : IsColimit (Cofan.mk P ι') := (Cofan.isColimitEquivOfEquiv e (Cofan.mk P ι)) hP
   let W : Shrink.{u} I → Subfunctor P.obj := fun j ↦ Subfunctor.range (ι' j).hom
   have hWopen (j) : IsOpenSubspace B S hS (W j) :=
     isOpenSubspace_range_cofan_inj ι' hP' j (hF (e j))
-  refine isLocallyOfFiniteType_of_isZariskiCover B S hS hPalg hY f
+  refine isLocallyOfFiniteType_of_isZariskiCover B S hS hPalg f
     (W := W) ⟨hWopen, CategoryTheory.Sheaf.isLocallySurjective_sigmaDesc_of_range_le _ ι' hP'
       (fun j ↦ (W j).ι) fun j ↦ by rw [Subfunctor.range_ι]⟩ fun j ↦ ?_
-  -- A leg is a monomorphism, hence an isomorphism onto its range.
+  -- an inclusion is a monomorphism, hence an isomorphism to its range
   have hmono : Mono (ι' j).hom := AlgebraicGeometry.Sheaf.mono_hom_cofan_inj ι' hP' j
   let d : (F (e j)).obj ⟶ (W j).toFunctor := Subfunctor.toRange (ι' j).hom
   have hinv : CategoryTheory.inv d ≫ (ι' j).hom = (W j).ι :=

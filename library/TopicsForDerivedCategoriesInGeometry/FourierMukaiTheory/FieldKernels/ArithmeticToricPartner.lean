@@ -209,7 +209,7 @@ theorem exists_iso_of_isArithmeticToric (hE : IsPartnerKernel f₁ f₂ E)
     ∃ (φ : overOpen (Z := Over.mk f₁) hE.pointLocusFst ≅
         overOpen (Z := Over.mk f₂) hE.pointLocusSnd)
       (L : hE.pointLocusFst.toScheme.Modules)
-      (_ : AlgebraicGeometry.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
+      (_ : DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L) (m : ℤ),
       Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
         (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)

@@ -2,63 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackModulesOfIsoStructureMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackContinuousUnivLE
 public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback
 public import Preliminaries.ModulesOnSites.Sheaf.ToposCommRingForget
 public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleRestriction
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Pullback of sheaves of modules along a morphism of ringed topoi with invertible structure map
+# The pullback along a morphism of ringed topoi with invertible structure map
 
-Let `f : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi whose structure map in
-inverse-image form `f♯ : f⁻¹O_D ⟶ O_C` is an *isomorphism* — the situation of Stacks 08PA, where
-`O_C` is by construction an inverse image of the structure sheaf of a common base. The pullback
-of sheaves of modules `f^*G = O_C ⊗_{f⁻¹O_D} f⁻¹G` of Stacks 03D6 then performs no genuine
-extension of scalars: its second factor is an equivalence. In particular extension of scalars
-along `f♯` *has a left adjoint*.
-
-Extension of scalars is always a left adjoint, of restriction of scalars along the same map; when
-`f♯` is invertible it is a right adjoint as well, so the pullback of modules has a left adjoint as
-soon as its geometric factor does.
+Let `f` be a morphism of ringed topoi such that `f⁻¹O_D ⟶ O_C` is an isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedToposHom.forgetCommRingSheaf_map_fSharpInverseImage`: the two
-  inverse-image forms of the structure map agree — the one taken through the adjunction for
-  sheaves of *commutative* rings, and the one taken through the adjunction for sheaves of rings
-  along which scalars are actually extended.
-* `AlgebraicGeometry.RingedToposHom`'s
-  `isIso_fSharpInverseImageRing_of_hasSheafCompose_forgetCommRingCat`: consequently, if the
-  commutative-ring form is an isomorphism then so is the ring form.
-* `DCAG.Sheaves.RingedToposModules.RingedToposHom.extendScalarsFSharpIsoRestrictScalarsOfIsIso`:
-  extension of scalars along an invertible structure map is restriction of scalars along its
-  inverse.
-* `DCAG.Sheaves.RingedToposModules.RingedToposHom.extendScalarsFSharp_isRightAdjoint`:
-  extension of scalars along an invertible structure map has a left adjoint.
-
-## Implementation notes
-
-A `AlgebraicGeometry.RingedToposHom` carries only the direct-image form `f♯ : O_D ⟶ f_*O_C` of
-the structure map, and the inverse-image form is *derived* from it — twice over, through two
-different adjunctions. `AlgebraicGeometry.RingedToposHom.fSharpInverseImage` is the adjunct for
-sheaves of commutative rings, which is the form in which Stacks 08PA's identification
-`g⁻¹O_C ≅ O_{C'}` is available and is invertible, and
-`AlgebraicGeometry.RingedToposHom.fSharpInverseImageRing` is the adjunct for sheaves of rings,
-which is the form the change-of-rings adjunction of Stacks 03CZ uses.
-`forgetCommRingSheaf_map_fSharpInverseImage` identifies the two.
-
-The identification is proved on underlying sheaves of **sets**, where both forms are the adjunct
-of one and the same map under `f⁻¹ ⊣ f_*` for sheaves of sets
-(`DCAG.Sheaves.ToposPushforward.forget_map_commRingImageAdjunction_homEquiv` and
-`AlgebraicGeometry.RingedToposHom.fSharpInverseImageRing_adjunct`), and then transported back
-along the faithfulness of `sheafCompose _ (forget RingCat)`.
+* `AlgebraicGeometry.RingedToposHom.pullbackModules_isRightAdjoint`: the pullback of sheaves of
+  modules has a left adjoint if the inverse image has one.
 
 ## References
 
@@ -84,10 +47,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget CommRingCat.{w})]
   [Y.J.HasSheafCompose (forget CommRingCat.{w'})]
 
-/-- The inverse-image form of the structure map of a morphism of ringed topoi taken through the
-adjunction for sheaves of *commutative* rings has, as its underlying morphism of sheaves of
-rings, the inverse-image form taken through the adjunction for sheaves of rings. Both are the
-adjunct of the same morphism of sheaves of sets under `f⁻¹ ⊣ f_*`. -/
+/-- The morphism of sheaves of rings underlying the form `f⁻¹O_D ⟶ O_C` of the structure map is the
+one formed with the adjunction for sheaves of rings. -/
 theorem forgetCommRingSheaf_map_fSharpInverseImage (f : RingedToposHom X Y) :
     (DCAG.forgetCommRingSheaf X.J).map f.fSharpInverseImage = f.fSharpInverseImageRing := by
   refine (sheafCompose X.J (forget RingCat.{w})).map_injective
@@ -99,9 +60,8 @@ theorem forgetCommRingSheaf_map_fSharpInverseImage (f : RingedToposHom X Y) :
   exact congrArg (sheafCompose Y.J (forget CommRingCat.{w'})).map
     (((commRingImageAdjunction f.toToposHom).homEquiv Y.O X.O).apply_symm_apply f.fSharp).symm
 
-/-- If the structure map of a morphism of ringed topoi is an isomorphism of sheaves of
-commutative rings, then the morphism of sheaves of *rings* along which scalars are extended to
-form the pullback of modules is an isomorphism too. -/
+/-- If the structure map is an isomorphism of sheaves of commutative rings, then it is an
+isomorphism of sheaves of rings. -/
 instance isIso_fSharpInverseImageRing_of_hasSheafCompose_forgetCommRingCat
     (f : RingedToposHom X Y) [IsIso f.fSharpInverseImage] :
     IsIso f.fSharpInverseImageRing :=
@@ -125,10 +85,8 @@ variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (f : RingedToposHom X Y) [IsIso f.fSharpInverseImage]
 
-/-- **Extension of scalars along an invertible structure map is restriction of scalars along its
-inverse.** Both are left adjoint to restriction of scalars along the structure map itself — the
-first by the change-of-rings adjunction of Stacks 03CZ, the second because restriction of scalars
-along an isomorphism is an equivalence — so they agree by uniqueness of left adjoints. -/
+/-- Extension of scalars along an invertible structure map is restriction of scalars along its
+inverse. -/
 def extendScalarsFSharpIsoRestrictScalarsOfIsIso : extendScalarsFSharp f ≅
     SheafOfModules.restrictScalars (asIso f.fSharpInverseImage).inv := by
   have adj : SheafOfModules.restrictScalars (asIso f.fSharpInverseImage).inv ⊣
@@ -142,8 +100,8 @@ def extendScalarsFSharpIsoRestrictScalarsOfIsIso : extendScalarsFSharp f ≅
     (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).property
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O).property).leftAdjointUniq adj
 
-/-- **Extension of scalars along an invertible structure map has a left adjoint**, being
-restriction of scalars along the inverse, which is an equivalence. -/
+/-- Extension of scalars along an invertible structure map has a left adjoint, being restriction of
+scalars along the inverse, which is an equivalence. -/
 instance extendScalarsFSharp_isRightAdjoint : (extendScalarsFSharp f).IsRightAdjoint :=
   have : (SheafOfModules.restrictScalars (asIso f.fSharpInverseImage).inv).IsRightAdjoint :=
     (DCAG.Sheaves.RingedPoint.restrictScalarsEquivalenceOfIso
@@ -154,7 +112,7 @@ instance extendScalarsFSharp_isRightAdjoint : (extendScalarsFSharp f).IsRightAdj
 
 end DCAG.Sheaves.RingedToposModules.RingedToposHom
 
-/-! ## The inverse image of modules along a continuous functor of sites has a left adjoint -/
+/-! ## A left adjoint of the inverse image -/
 
 namespace DCAG.Sheaves.ToposPullback
 
@@ -176,20 +134,15 @@ instance restrictScalars_restrictionRingIso_isRightAdjoint :
   (DCAG.Sheaves.RingedPoint.restrictScalarsEquivalenceOfIso
     (restrictionRingIso J K G O)).isRightAdjoint_inverse
 
-/-- **The inverse image of sheaves of modules along the restriction functor induced by a
-continuous functor of sites has a left adjoint.** It is restriction of sheaves of modules along
-`G` followed by restriction of scalars along an isomorphism
-(`DCAG.Sheaves.ToposPullback.restrictionModuleIso`), the first of which has the left adjoint
-`SheafOfModules.pullback` of Stacks 03D7 and the second of which is an equivalence. The two
-sites, their morphisms and the module sections live in independent universes, the sections
-being required only to dominate the two sites' object and morphism universes. -/
+/-- The inverse image of sheaves of modules along the restriction functor induced by a continuous
+functor of sites has a left adjoint. -/
 instance pullbackModuleFunctor_restriction_isRightAdjoint :
     (pullbackModuleFunctor J (G.sheafPushforwardContinuous (Type ww) J K) O).IsRightAdjoint :=
   Functor.isRightAdjoint_of_iso (restrictionModuleIso J K G O).symm
 
 end DCAG.Sheaves.ToposPullback
 
-/-! ## The pullback of modules along a morphism of ringed topoi with invertible structure map -/
+/-! ## Pullbacks along morphisms with invertible structure map -/
 
 namespace AlgebraicGeometry.RingedToposHom
 
@@ -208,17 +161,13 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (f : RingedToposHom X Y) [IsIso f.fSharpInverseImage]
 
-/-- The structure map along which the pullback of modules extends scalars is an isomorphism,
-stated for the morphism `AlgebraicGeometry.RingedToposHom.toModulesHom` of ringed topoi of the
-modules development. -/
+/-- The structure map of `RingedToposHom.toModulesHom` is an isomorphism. -/
 instance isIso_toModulesHom_fSharpInverseImage :
     IsIso f.toModulesHom.fSharpInverseImage :=
   inferInstanceAs (IsIso f.fSharpInverseImageRing)
 
-/-- **The pullback of sheaves of modules along a morphism of ringed topoi whose structure map is
-invertible has a left adjoint as soon as its geometric factor does.** The pullback is the inverse
-image of Stacks 03D2 followed by extension of scalars along the structure map, and an invertible
-structure map makes the second factor an equivalence. -/
+/-- The pullback of sheaves of modules along a morphism of ringed topoi with invertible structure
+map has a left adjoint if the inverse image has one. -/
 instance pullbackModules_isRightAdjoint
     [(DCAG.Sheaves.RingedToposModules.inverseImageModules f.toToposHom
       (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).IsRightAdjoint] :

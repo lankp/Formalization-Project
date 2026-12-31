@@ -2,32 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFreeRank/FieldSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.Field
 
 /-!
-# The sections of a finite locally free morphism to the spectrum of a field
-
-A morphism `f : Z ⟶ Spec K` to the spectrum of a field which is finite locally free of rank
-`r` has at most `r` sections. Consequently `r` pairwise distinct sections already exhaust the
-sections, so any further section is one of them.
+# Sections of a finite locally free scheme over a field
 
 ## Main results
 
-* `DCAG.Morphisms.finite_and_card_sections_le_of_isFiniteLocallyFreeOfRank`: the sections of
-  a finite locally free morphism of rank `r` to the spectrum of a field form a finite set of
-  cardinality at most `r`.
-* `DCAG.Morphisms.exists_eq_of_isFiniteLocallyFreeOfRank`: **as many distinct sections as the
-  rank allows are all the sections.** Any section of such a morphism equals one of a given
-  injectively indexed family of `n ≥ r` sections.
+* `DCAG.Morphisms.finite_and_card_sections_le_of_isFiniteLocallyFreeOfRank`: a finite locally free
+  scheme of rank `r` over a field has at most `r` rational points.
+* `DCAG.Morphisms.exists_eq_of_isFiniteLocallyFreeOfRank`: any `r` distinct rational points are all
+  of them.
 
 ## References
 
 * [Stacks Project, Tag 02KA](https://stacks.math.columbia.edu/tag/02KA)
-* [Stacks Project, Tag 09HS](https://stacks.math.columbia.edu/tag/09HS)
 -/
 
 @[expose] public section
@@ -38,8 +33,8 @@ universe u
 
 namespace DCAG.Morphisms
 
-/-- **A finite locally free morphism of rank `r` to the spectrum of a field has at most `r`
-sections.** -/
+/-- A morphism `Z ⟶ Spec K` for a field `K` that is finite locally free of rank `r` has at most `r`
+sections. -/
 theorem finite_and_card_sections_le_of_isFiniteLocallyFreeOfRank {K : Type u} [Field K]
     {Z : Scheme.{u}} (f : Z ⟶ Spec (CommRingCat.of K)) (r : ℕ)
     (hf : IsFiniteLocallyFreeOfRank f r) :
@@ -57,14 +52,7 @@ theorem finite_and_card_sections_le_of_isFiniteLocallyFreeOfRank {K : Type u} [F
       Category.id_comp, Iso.inv_hom_id]
   let Ψ : {σ : Spec (CommRingCat.of K) ⟶ Z // σ ≫ f = 𝟙 _} → (↑Γ(Z, ⊤) →ₐ[K] K) := fun σ ↦
     { (σ.1.appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of K)).hom).hom with
-      commutes' := fun x ↦ by
-        have hx : algebraMap K ↑Γ(Z, ⊤) x =
-            (Scheme.Hom.appTop f).hom
-              ((Scheme.ΓSpecIso (CommRingCat.of K)).inv.hom x) := rfl
-        have h := congrArg (fun φ : CommRingCat.of K ⟶ CommRingCat.of K ↦
-          (ConcreteCategory.hom φ) x) (halg σ.1 σ.2)
-        rw [hx]
-        simpa using h }
+      commutes' := RingHom.congr_fun (congrArg CommRingCat.Hom.hom (halg σ.1 σ.2)) }
   have hinj : Function.Injective Ψ := by
     intro σ τ h
     refine Subtype.ext (ext_of_isAffine ?_)
@@ -79,9 +67,8 @@ theorem finite_and_card_sections_le_of_isFiniteLocallyFreeOfRank {K : Type u} [F
     _ ≤ Module.finrank K ↑Γ(Z, ⊤) := card_algHom_le_finrank K _ K
     _ = r := hrank
 
-/-- **As many distinct sections as the rank allows are all the sections.** If a morphism to the
-spectrum of a field is finite locally free of rank `r` and `n ≥ r` of its sections are pairwise
-distinct, then every section is one of those `n`. -/
+/-- Let `Z ⟶ Spec K` for a field `K` be finite locally free of rank `r`. If `n ≥ r` sections are
+pairwise distinct, every section is one of them. -/
 theorem exists_eq_of_isFiniteLocallyFreeOfRank {K : Type u} [Field K] {Z : Scheme.{u}}
     (f : Z ⟶ Spec (CommRingCat.of K)) (r n : ℕ) (hf : IsFiniteLocallyFreeOfRank f r)
     (hrn : r ≤ n) (σ : Fin n → (Spec (CommRingCat.of K) ⟶ Z)) (hσ : ∀ k, σ k ≫ f = 𝟙 _)

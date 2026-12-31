@@ -6,9 +6,11 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.CohomologyBaseChangeChartReduction
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.FlatBaseChange
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.PseudoCoherentMorphism
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectProperPushforward
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedModulePushforwardTotalRightDerived
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CohomologyAndBaseChangeVanishing
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtensionZeroCoherent.BoundedCoherentTriangulated
 public import TopicsForDerivedCategoriesInGeometry.Duality.FiniteTorDimension
 public import TopicsForDerivedCategoriesInGeometry.Duality.FlatBaseChangeOfPerfPull
 public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.TorAmplitudeAffine
@@ -48,7 +50,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -76,11 +77,11 @@ theorem isPerfect_push_of_isPseudoCoherent_of_isAffine (U : BigFppfOver B S hS)
     (hgC : AlgebraicSpace.IsPseudoCoherent _ ((push g).obj C)) :
     AlgebraicSpace.Perf _ ((push g).obj C) := by
   have hg' := isQcqsHom_of_qcqs g hXqc hXqs
-    (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal U inferInstance)
+    (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS U inferInstance)
   have hgq : AlgebraicSpace.Dqc _ ((push g).obj C) :=
     ((pushQc g hg'.qc hg'.qs).obj ⟨C, qcohDerived_of_isPerfect B S hS X C hC⟩).property
   have hTor := hasFiniteTorDimensionCanonical_representedAffineDerivedSections_of_isPerfect B S hS
-    B.contains_terminal U g hg hXqc hXqs C hC
+    U g hg hXqc hXqs C hC
   rw [totalRightDerived_modulePushforward_eq] at hTor
   have hpc := Perfectness.isPseudoCoherent_sections B S hS (U := U) (E := (push g).obj C) hgq hgC
   have := isIso_representedAffineDerivedAdjunction_counit_app B S hS U _ hgq
@@ -104,7 +105,7 @@ theorem isPerfect_push_of_isPseudoCoherent_of_isPerfect {X Z : AlgebraicSpaces B
   have hVqc : IsQuasiCompactSpace B S hS (chartSpace B S hS Z V).1 :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hV
   have hVqs : IsQuasiSeparatedSpace (chartSpace B S hS Z V) :=
-    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal _ hV
+    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS _ hV
   have hg' := isQcqsHom_of_isPullback sq hg hVqc hVqs
   have := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS g t _ _ sq hg.qc hg.qs
     (torIndependent_of_isFlat g htf) C hCq
@@ -112,7 +113,7 @@ theorem isPerfect_push_of_isPseudoCoherent_of_isPerfect {X Z : AlgebraicSpaces B
   have hC' := isPerfect_smallEtaleDerivedModulePullback (pullback.fst g t) C hC
   refine RingedSite.IsPerfect.of_iso _ (isPerfect_push_of_isPseudoCoherent_of_isAffine
     ((SmallEtale.toOver B S hS Z.1).obj V) (pullback.snd g t)
-    (isPerfect_of_isPullback_of_isFlat B S hS inferInstance sq htf hgp) hg'.srcQc hg'.srcQs _ hC'
+    (isPerfect_of_isPullback_of_isFlat B S hS sq htf hgp) hg'.srcQc hg'.srcQs _ hC'
       ?_) e.symm
   exact (RingedSite.isPseudoCoherentObject _).prop_of_iso e
     (isPseudoCoherent_smallEtaleDerivedModulePullback t _ hgC)
@@ -180,8 +181,9 @@ theorem isIso_upperTimesBaseChange_app_of_isPseudoCoherent {W X Y Z : AlgebraicS
     (torIndependent_of_isFlat g hvf) C.obj C.property
   let e := asIso (smallEtaleDerivedModuleBaseChangeMap B S hS g v _ _ sq.w C.obj)
   refine RingedSite.IsPerfect.of_iso _ (isPerfect_push_of_isPseudoCoherent f
-    (isQcqsHom_of_isPullback sq hg hYqc hYqs) (isPseudoCoherent_baseChange_of_isFlat B S hS sq hvf
-      hgpc) hf _ (isPerfect_smallEtaleDerivedModulePullback u C.obj (hC C h)) ?_) e.symm
+    (isQcqsHom_of_isPullback sq hg hYqc hYqs)
+    (isPseudoCoherent_of_isPullback_of_isFlat B S hS sq hvf hgpc) hf _
+    (isPerfect_smallEtaleDerivedModulePullback u C.obj (hC C h)) ?_) e.symm
   exact (RingedSite.isPseudoCoherentObject _).prop_of_iso e
     (isPseudoCoherent_smallEtaleDerivedModulePullback v _ (hgq _ (hC C h)))
 

@@ -2,10 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/KrullDimension/GoingUpGoingDown.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
 public import Preliminaries.CommutativeAlgebra.Ideal.GoingUpGoingDown.Defs
 import Preliminaries.Tags.EgaSgaAttribute
 
@@ -16,8 +48,8 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 * `ringKrullDim_le_of_goingDown`: `dim R ≤ dim S` if `R → S` satisfies going down and
   `Spec S → Spec R` is surjective.
-* `integral_dim_up`: if `S` is integral over `R`, then `dim S ≤ dim R` and closed points of `Spec S`
-  map to closed points.
+* `RingHom.IsIntegral.ringKrullDim_le_and_isClosed_comap`: if `S` is integral over `R`, then
+  `dim S ≤ dim R` and closed points of `Spec S` map to closed points.
 
 ## References
 
@@ -31,16 +63,13 @@ variable {R S : Type*} [CommRing R] [CommRing S]
 
 open Order
 
-/-- **Reduction helper.** To prove `krullDim α ≤ krullDim β` it suffices to show that
-every chain (`LTSeries`) in `α` can be matched by a chain in `β` of at least the same
-length. This is exactly the supremum-over-chains characterization of `krullDim`
-(`Order.krullDim α = ⨆ p : LTSeries α, ↑p.length`): the left supremum is bounded by the
-right one termwise. -/
+/-- If for every chain in `α` there is a chain in `β` of at least the same length, then
+`krullDim α ≤ krullDim β`. -/
 theorem krullDim_le_of_chain_lift {α β : Type*} [Preorder α] [Preorder β]
     (H : ∀ l : LTSeries α, ∃ m : LTSeries β, l.length ≤ m.length) :
     krullDim α ≤ krullDim β := by
   rw [Order.krullDim, Order.krullDim]
-  refine iSup_le fun l => ?_
+  refine iSup_le fun l ↦ ?_
   obtain ⟨m, hm⟩ := H l
   exact le_iSup_of_le m (by exact_mod_cast hm)
 
@@ -48,28 +77,18 @@ theorem krullDim_le_of_chain_lift {α β : Type*} [Preorder α] [Preorder β]
 then `Q < Q'`. -/
 private theorem lt_of_le_of_comap_ne (φ : R →+* S) {Q Q' : PrimeSpectrum S} (h : Q ≤ Q')
     (h' : PrimeSpectrum.comap φ Q ≠ PrimeSpectrum.comap φ Q') : Q < Q' :=
-  lt_of_le_of_ne h fun e => h' (congrArg _ e)
+  lt_of_le_of_ne h fun e ↦ h' (congrArg _ e)
 
-/-- **Chain-lifting lemma, going-down version.**
-Under going down and surjectivity of `Spec(S) → Spec(R)`, every chain of primes in `R`
-lifts to a chain in `S` of the same length.
-
-Dual to `chain_lift_goingUp`: for a chain `p₀ < p₁ < ⋯ < p_e` in `Spec(R)` with
-`e = l.length`, the lifted chain is built from the top downward. Surjectivity supplies a
-prime over `p_e`, and given a prime over `p_{i+1}`, going down yields a prime of `S`
-below it lying over `p_i`.
-
-Strictness is as in the going-up case: consecutive contractions `l i` and `l (i+1)`
-differ, so monotonicity of `comap φ` forces the inclusion to be strict. The result
-packages into an `LTSeries` of length `e`. -/
-theorem chain_lift_goingDown (φ : R →+* S) (hdown : GoingDown_00oh φ)
+/-- Under going down and surjectivity of `Spec(S) → Spec(R)`, every chain of primes in `R` lifts to
+a chain in `S` of the same length. -/
+theorem chain_lift_goingDown (φ : R →+* S) (hdown : RingHom.GoingDown φ)
     (hsurj : Function.Surjective (PrimeSpectrum.comap φ))
     (l : LTSeries (PrimeSpectrum R)) :
     ∃ m : LTSeries (PrimeSpectrum S), l.length ≤ m.length := by
   classical
   set e := l.length with he
   -- motive: an LTSeries suffix of length e - i whose head lies over l i
-  let motive : Fin (e + 1) → Prop := fun i =>
+  let motive : Fin (e + 1) → Prop := fun i ↦
     ∃ m : LTSeries (PrimeSpectrum S), m.length = e - (i : ℕ) ∧ PrimeSpectrum.comap φ m.head = l i
   have base : motive (Fin.last e) := by
     obtain ⟨q, hq⟩ := hsurj (l (Fin.last e))
@@ -80,7 +99,7 @@ theorem chain_lift_goingDown (φ : R →+* S) (hdown : GoingDown_00oh φ)
     obtain ⟨q', hq'prime, hq'le, hq'lies⟩ := hdown (l i.castSucc).asIdeal (l i.succ).asIdeal
       (l i.castSucc).isPrime (l i.succ).isPrime
       ((PrimeSpectrum.asIdeal_le_asIdeal _ _).mpr hlt.le) m.head.asIdeal m.head.isPrime
-      (by rw [LiesOver_00oh, ← PrimeSpectrum.comap_asIdeal, hmhead])
+      (by rw [RingHom.LiesOver, ← PrimeSpectrum.comap_asIdeal, hmhead])
     have hQcomap : PrimeSpectrum.comap φ ⟨q', hq'prime⟩ = l i.castSucc :=
       PrimeSpectrum.ext hq'lies
     refine ⟨m.cons ⟨q', hq'prime⟩ (lt_of_le_of_comap_ne φ
@@ -88,31 +107,24 @@ theorem chain_lift_goingDown (φ : R →+* S) (hdown : GoingDown_00oh φ)
     · rw [hmhead, hQcomap]; exact hlt.ne
     · simp only [RelSeries.cons_length, hmlen]
       have : (i.castSucc : ℕ) + 1 = (i.succ : ℕ) := by simp
-      omega
+      lia
     · rw [RelSeries.head_cons]; exact hQcomap
   obtain ⟨m, hm, -⟩ := Fin.reverseInduction (motive := motive) base step 0
   exact ⟨m, by simpa using hm.ge⟩
 
-/-- **Going-down version.**
-If `φ : R → S` satisfies going down and the induced map `Spec(S) → Spec(R)` is
-surjective, then `dim(R) ≤ dim(S)`.
-
-This follows from `chain_lift_goingDown` through `krullDim_le_of_chain_lift`. -/
+/-- If `φ : R → S` satisfies going down and the induced map `Spec(S) → Spec(R)` is surjective, then
+`dim(R) ≤ dim(S)`. -/
 @[stacks 00OH, ega "IV 5.4.1" "(ii), special case"]
-theorem ringKrullDim_le_of_goingDown (φ : R →+* S) (hdown : GoingDown_00oh φ)
+theorem ringKrullDim_le_of_goingDown (φ : R →+* S) (hdown : RingHom.GoingDown φ)
     (hsurj : Function.Surjective (PrimeSpectrum.comap φ)) :
     ringKrullDim R ≤ ringKrullDim S :=
   krullDim_le_of_chain_lift (chain_lift_goingDown φ hdown hsurj)
 
 -- ===== merged from Sec112/Tag00OI =====
 
-@[expose] public section
-
 variable {R S : Type*} [CommRing R] [CommRing S]
 
 -- ===== merged from Sec112/Tag00OJ =====
-
-@[expose] public section
 
 /-- **Stacks Tag 00OJ.** If `f : R → S` is a ring map making `S` integral over `R`,
 then `ringKrullDim S ≤ ringKrullDim R` and every closed point of `Spec(S)` contracts
@@ -125,7 +137,7 @@ to a closed point of `Spec(R)`. -/
   ega "IV 5.5.1" "special case",
   ega "IV 5.5.2" "special case",
   ega "IV 5.6.6" "special case"]
-theorem integral_dim_up
+theorem RingHom.IsIntegral.ringKrullDim_le_and_isClosed_comap
     {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (hf : f.IsIntegral) :
     ringKrullDim S ≤ ringKrullDim R ∧

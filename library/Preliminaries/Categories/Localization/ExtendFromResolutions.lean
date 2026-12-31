@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Localization/ExtendFromResolutions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,22 +12,10 @@ public import Mathlib.CategoryTheory.Localization.Predicate
 /-!
 # Extending an isomorphism of localized functors from a class of resolutions
 
-Let `Q : C ⥤ D` be a localization of `C` at a class `W` of morphisms, and let `R : C ⥤ C` be a
-functorial resolution: a functor together with `η : 𝟭 C ⟶ R` whose components become invertible
-in `D`, and whose values all satisfy a property `P`. Two functors `F, G : D ⥤ E` are then
-isomorphic as soon as they are isomorphic at the image of every object satisfying `P`,
-naturally in the morphisms between such objects, and the isomorphism is uniquely determined by
-its components there.
-
-This is the mechanism by which an identification of two constructions on resolutions — in
-practice, on K-injective complexes — becomes an isomorphism of functors on the whole localized
-category, and the uniqueness clause is what makes such an isomorphism canonical rather than
-chosen.
-
-## Main results
-
-* `CategoryTheory.exists_natIso_of_isoOnResolutions`: the isomorphism of functors, together
-  with the formula for its components at objects satisfying `P`.
+Let `Q : C ⥤ D` be a localization and `R : C ⥤ C` a functorial resolution: a functor with
+`η : 𝟭 C ⟶ R` whose components become invertible in `D` and whose values have a property `P`. An
+isomorphism between functors `F, G : D ⥤ E` at the images of the objects with property `P`, natural
+for all morphisms between them, extends uniquely to `D`. An example are the K-injective complexes.
 -/
 
 @[expose] public section
@@ -40,9 +29,8 @@ universe v₁ v₂ v₃ u₁ u₂ u₃
 variable {C : Type u₁} {D : Type u₂} {E : Type u₃}
   [Category.{v₁} C] [Category.{v₂} D] [Category.{v₃} E]
 
-/-- An isomorphism between two functors out of a localized category, extended from an
-isomorphism at the image of every object satisfying `P`. The components at such objects are the
-given ones, which determines the isomorphism. -/
+/-- An isomorphism between two functors on a localized category at the images of the objects with
+property `P`, natural for all morphisms between them, extends to an isomorphism of functors. -/
 theorem exists_natIso_of_isoOnResolutions
     (Q : C ⥤ D) (W : MorphismProperty C) [Q.IsLocalization W]
     (R : C ⥤ C) (η : 𝟭 C ⟶ R) [∀ c, IsIso (Q.map (η.app c))]
@@ -52,16 +40,16 @@ theorem exists_natIso_of_isoOnResolutions
       F.map (Q.map f) ≫ (e c' hc').hom = (e c hc).hom ≫ G.map (Q.map f)) :
     ∃ e' : F ≅ G, ∀ c (hc : P c), e'.hom.app (Q.obj c) = (e c hc).hom := by
   let t : Q ⋙ F ≅ Q ⋙ G := NatIso.ofComponents
-    (fun c => F.mapIso (asIso (Q.map (η.app c))) ≪≫ e (R.obj c) (hR c) ≪≫
+    (fun c ↦ F.mapIso (asIso (Q.map (η.app c))) ≪≫ e (R.obj c) (hR c) ≪≫
       (G.mapIso (asIso (Q.map (η.app c)))).symm)
     (by
       intro c c' f
       dsimp
-      have hn := congrArg (fun k => Q.map k) (η.naturality f)
+      have hn := congrArg (fun k ↦ Q.map k) (η.naturality f)
       dsimp at hn
       simp only [Functor.map_comp] at hn
-      have hF := congrArg (fun k => F.map k) hn
-      have hG := congrArg (fun k => G.map k) hn
+      have hF := congrArg (fun k ↦ F.map k) hn
+      have hG := congrArg (fun k ↦ G.map k) hn
       simp only [Functor.map_comp] at hF hG
       simp only [Category.assoc]
       rw [reassoc_of% hF, reassoc_of% (he (hR c) (hR c') (R.map f))]
@@ -73,7 +61,7 @@ theorem exists_natIso_of_isoOnResolutions
   let ff := Localization.fullyFaithfulWhiskeringLeft Q W E
   refine ⟨ff.preimageIso t, ?_⟩
   intro c hc
-  have ht := congrArg (fun k => k.app c) (ff.map_preimage t.hom)
+  have ht := congrArg (fun k ↦ k.app c) (ff.map_preimage t.hom)
   change (ff.preimageIso t).hom.app (Q.obj c) = _ at ht
   rw [ht]
   dsimp [t]

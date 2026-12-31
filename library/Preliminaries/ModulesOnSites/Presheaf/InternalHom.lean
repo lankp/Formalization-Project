@@ -2,65 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/InternalHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pushforward
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
 public import Mathlib.CategoryTheory.Sites.SheafHom
 import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
-@[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
-
 /-!
-# The internal hom of presheaves of modules
+# The internal Hom of presheaves of modules
 
-Let `C` be a site with Grothendieck topology `J` and let `O` be a presheaf of commutative rings
-on `C`. For presheaves of `O`-modules `F` and `G`, the internal hom `𝓗om_O(F, G)` is the
-presheaf of `O`-modules whose value at `U` is the `O(U)`-module `Hom_{O|_U}(F|_U, G|_U)` of
-morphisms of modules over the localized ring `O|_U` on the slice category `C/U`, with
-restriction maps given by relocalization along `Over.map f` and with `O(U)` acting by
-multiplication by the restrictions of a section. If `G` is a sheaf, then so is `𝓗om_O(F, G)`.
+Let `O` be a presheaf of commutative rings on a site and `F`, `G` presheaves of `O`-modules. The
+internal Hom of `F` and `G` is the presheaf of `O`-modules whose sections over `U` are the morphisms
+`F|_U ⟶ G|_U` of presheaves of modules on the slice over `U`.
 
 ## Main definitions
 
-* `ORestr`: the localized ring `O|_U` on the slice category `C/U`.
-* `restrFun`: the restriction functor `F ↦ F|_U` from `O`-modules to `O|_U`-modules.
-* `homRestr`: the restriction `F|_V ⟶ G|_V` of a morphism `F|_U ⟶ G|_U` along `V ⟶ U`.
-* `homModule`: the `O(U)`-module structure on `Hom_{O|_U}(F|_U, G|_U)`.
-* `internalHom`: the internal hom presheaf `𝓗om_O(F, G)`.
-* `IsCompatibleFamily`: compatibility of a family of local morphisms indexed by a cover.
-* `restrictToCover`: the family of restrictions of a morphism to the members of a cover.
+* `restrFun`: restriction of presheaves of modules to a slice.
+* `internalHom`: the internal Hom.
+* `gluedHom`: the morphism `F|_U ⟶ G|_U` of a compatible family of morphisms on a cover of `U`.
 
 ## Main results
 
-* `internalHom_glue`: for every cover `S` of `U`, `restrictToCover` is a bijection from
-  morphisms `F|_U ⟶ G|_U` onto compatible families of local morphisms, provided `G` is a sheaf.
-* `internalHom_isSheaf`: if `G` is a sheaf, then `internalHom O F G` is a sheaf.
-
-## Implementation notes
-
-The ring `O` is valued in commutative rings, which is needed for multiplication by a section
-to be `O|_U`-linear. The presheaf of rings underlying the modules is
-`DCAG.ringPresheaf O = O ⋙ forget₂ CommRingCat RingCat`. The ring `O` itself need not be a sheaf.
-
-The four universes, of the objects and morphisms of `C`, of the ring `O` and of the modules `F`
-and `G`, are independent: `presheafHom` places no constraint between the universes of `C` and of
-the target category, and the gluing argument only uses the sheaf condition for `G` on the slice
-site. In particular the module universe is not tied to `max u v`.
-
-The gluing is done on underlying abelian presheaves: the presheaf of morphisms `F|_W ⟶ G|_W`
-glues over the slice site because `G|_U` is a sheaf, and the glued morphism is then upgraded to
-an `O|_U`-linear morphism via `PresheafOfModules.homMk`.
+* `internalHom_isSheaf`: if `G` is a sheaf, then so is the internal Hom.
 
 ## References
 
 * [Stacks: Modules on Sites, Section 18.27](https://stacks.math.columbia.edu/tag/04TT)
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite
 open DCAG (ringPresheaf)
@@ -120,6 +93,20 @@ noncomputable def fRestr (U : C) (f : (ringPresheaf O).obj (op U)) (V : (Over U)
     (ORestr O U).obj V :=
   ((ringPresheaf O).map (V.unop.hom).op).hom f
 
+private theorem fRestr_one (U : C) (V : (Over U)ᵒᵖ) : fRestr O U 1 V = 1 :=
+  map_one ((ringPresheaf O).map V.unop.hom.op).hom
+
+private theorem fRestr_zero (U : C) (V : (Over U)ᵒᵖ) : fRestr O U 0 V = 0 :=
+  map_zero ((ringPresheaf O).map V.unop.hom.op).hom
+
+private theorem fRestr_mul (U : C) (f g : (ringPresheaf O).obj (op U)) (V : (Over U)ᵒᵖ) :
+    fRestr O U (f * g) V = fRestr O U f V * fRestr O U g V :=
+  map_mul ((ringPresheaf O).map V.unop.hom.op).hom f g
+
+private theorem fRestr_add (U : C) (f g : (ringPresheaf O).obj (op U)) (V : (Over U)ᵒᵖ) :
+    fRestr O U (f + g) V = fRestr O U f V + fRestr O U g V :=
+  map_add ((ringPresheaf O).map V.unop.hom.op).hom f g
+
 /-- Multiplication by the restriction of a section `f ∈ O(U)` commutes with the action of
 `O|_U(V)` on `G|_U(V)`. -/
 theorem multEndo_smul_comm (U : C) (f : (ringPresheaf O).obj (op U)) (V : (Over U)ᵒᵖ)
@@ -130,9 +117,8 @@ theorem multEndo_smul_comm (U : C) (f : (ringPresheaf O).obj (op U)) (V : (Over 
     mul_comm (G := O.obj (op V.unop.left)) _ _
   rw [hcomm]
 
-/-- Multiplication by the restriction of a section `f ∈ O(U)` on `G|_U(V)`, as an
-endomorphism of `O|_U(V)`-modules. Used to define the `O(U)`-module structure on the internal
-hom. -/
+/-- Multiplication by the restriction of a section `f ∈ O(U)` on `G|_U(V)`, as an endomorphism of
+`O|_U(V)`-modules. -/
 noncomputable def multEndo (U : C) (f : (ringPresheaf O).obj (op U)) (V : (Over U)ᵒᵖ) :
     ((restrFun O U).obj G).obj V ⟶ ((restrFun O U).obj G).obj V :=
   ModuleCat.homAddEquiv.symm
@@ -160,9 +146,8 @@ theorem multEndoHom_naturality (U : C) (f : (ringPresheaf O).obj (op U))
   change ((ringPresheaf O).map Y.unop.hom.op).hom f
       = ((ringPresheaf O).map ((Over.forget U).map g.unop).op).hom
           (((ringPresheaf O).map X.unop.hom.op).hom f)
-  have hcomp : ((Over.forget U).map g.unop) ≫ X.unop.hom = Y.unop.hom := Over.w g.unop
-  rw [← hcomp, op_comp, Functor.map_comp]
-  rfl
+  rw [← RingCat.comp_apply, ← Functor.map_comp, ← op_comp]
+  exact congrArg (fun h ↦ ((ringPresheaf O).map h.op).hom f) (Over.w g.unop).symm
 
 /-- Multiplication by a section `f ∈ O(U)` on `G|_U`, as an endomorphism of the
 `O|_U`-module `G|_U`. -/
@@ -191,7 +176,7 @@ theorem homModule_one_smul (U : C) (α : (restrFun O U).obj F ⟶ (restrFun O U)
   have key : multEndoHom O G U 1 = 𝟙 _ := by
     refine presheafOfModules_hom_ext_apply fun V x => ?_
     change (fRestr O U 1 V) • x = x
-    rw [fRestr, map_one, one_smul]
+    rw [fRestr_one, one_smul]
   rw [smulHom, key, Category.comp_id]
 
 /-- Scaling a morphism `F|_U ⟶ G|_U` by `f * g` is scaling by `g` and then by `f`. -/
@@ -203,7 +188,7 @@ theorem homModule_mul_smul (U : C) (f g : (ringPresheaf O).obj (op U))
     refine presheafOfModules_hom_ext_apply fun V x => ?_
     change (fRestr O U (f * g) V) • x
         = (fRestr O U f V) • ((fRestr O U g V) • x)
-    rw [fRestr, fRestr, fRestr, map_mul, mul_smul]
+    rw [fRestr_mul, mul_smul]
   rw [smulHom, smulHom, smulHom, Category.assoc, keyMult]
 
 /-- Any scalar multiple of the zero morphism `F|_U ⟶ G|_U` is zero. -/
@@ -226,7 +211,7 @@ theorem homModule_add_smul (U : C) (f g : (ringPresheaf O).obj (op U))
     refine presheafOfModules_hom_ext_apply fun V x => ?_
     change (fRestr O U (f + g) V) • x
         = (fRestr O U f V) • x + (fRestr O U g V) • x
-    rw [fRestr, fRestr, fRestr, map_add, add_smul]
+    rw [fRestr_add, add_smul]
   rw [smulHom, smulHom, smulHom, keyAdd, Preadditive.comp_add]
 
 /-- Scaling a morphism `F|_U ⟶ G|_U` by `0` gives the zero morphism. -/
@@ -235,7 +220,7 @@ theorem homModule_zero_smul (U : C) (α : (restrFun O U).obj F ⟶ (restrFun O U
   have keyZero : multEndoHom O G U 0 = 0 := by
     refine presheafOfModules_hom_ext_apply fun V x => ?_
     change (fRestr O U 0 V) • x = 0
-    rw [fRestr, map_zero, zero_smul]
+    rw [fRestr_zero, zero_smul]
   rw [smulHom, keyZero, Limits.comp_zero]
 
 /-- The `O(U)`-module structure on `Hom_{O|_U}(F|_U, G|_U)`, given by pointwise addition of
@@ -263,15 +248,8 @@ noncomputable def internalHomObj (U : C) : ModuleCat ((ringPresheaf O).obj (op U
 /-- The restriction map of the internal hom is additive. -/
 theorem internalHomMap_map_add {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (α β : internalHomObj O F G X.unop) :
-    homRestr O F G f.unop (α + β) = homRestr O F G f.unop α + homRestr O F G f.unop β := by
-  have : (relocRestr O f.unop).Additive := by
-    constructor
-    intro M N a b
-    apply PresheafOfModules.hom_ext
-    intro Z
-    rfl
-  rw [homRestr, homRestr, homRestr, Functor.map_add, Preadditive.add_comp,
-    Preadditive.comp_add]
+    homRestr O F G f.unop (α + β) = homRestr O F G f.unop α + homRestr O F G f.unop β :=
+  presheafOfModules_hom_ext_apply fun _ _ => rfl
 
 /-- The restriction map of the internal hom is semilinear: restricting `smulHom r α` along
 `f` is scaling the restriction of `α` by the restriction of `r`. -/
@@ -282,27 +260,16 @@ theorem internalHomMap_map_smul {X Y : Cᵒᵖ} (f : X ⟶ Y)
   have hsplit : ∀ (β : (restrFun O X.unop).obj F ⟶ (restrFun O X.unop).obj G)
       (γ : (restrFun O X.unop).obj G ⟶ (restrFun O X.unop).obj G),
       homRestr O F G f.unop (β ≫ γ)
-        = homRestr O F G f.unop β ≫ homRestr O G G f.unop γ := by
-    intro β γ
-    rw [homRestr, homRestr, homRestr, Functor.map_comp]
-    simp only [Category.assoc, eqToHom_refl, Category.id_comp]
+        = homRestr O F G f.unop β ≫ homRestr O G G f.unop γ := fun _ _ =>
+    presheafOfModules_hom_ext_apply fun _ _ => rfl
   have keyScalar : ∀ (W : (Over Y.unop)ᵒᵖ),
       fRestr O Y.unop (((ringPresheaf O).map f).hom r) W
-        = fRestr O X.unop r ((Over.map f.unop).op.obj W) := by
-    intro W
-    rw [fRestr, fRestr]
-    change ((ringPresheaf O).map W.unop.hom.op).hom (((ringPresheaf O).map f).hom r)
-        = ((ringPresheaf O).map ((Over.map f.unop).obj W.unop).hom.op).hom r
-    have hcomp : ((Over.map f.unop).obj W.unop).hom = W.unop.hom ≫ f.unop := rfl
-    rw [hcomp, op_comp, Functor.map_comp]
-    rfl
+        = fRestr O X.unop r ((Over.map f.unop).op.obj W) := fun W =>
+    (ConcreteCategory.congr_hom ((ringPresheaf O).map_comp f W.unop.hom.op) r).symm
   have keyMult : homRestr O G G f.unop (multEndoHom O G X.unop r)
       = multEndoHom O G Y.unop (((ringPresheaf O).map f).hom r) := by
     refine presheafOfModules_hom_ext_apply fun W x => ?_
-    rw [homRestr]
-    change (fRestr O X.unop r ((Over.map f.unop).op.obj W)) • x
-        = (fRestr O Y.unop (((ringPresheaf O).map f).hom r) W) • x
-    rw [keyScalar]
+    exact congrArg (fun a : (ORestr O Y.unop).obj W ↦ a • x) (keyScalar W).symm
   rw [smulHom, smulHom, hsplit, keyMult]
 
 /-- The restriction map of the internal hom presheaf for a morphism `f : X ⟶ Y` of `Cᵒᵖ`:
@@ -321,7 +288,8 @@ theorem internalHom_map_id (X : Cᵒᵖ) :
     internalHomMap O F G (𝟙 X) =
       𝟙 (internalHomObj O F G X.unop) ≫
         (ModuleCat.restrictScalarsId' ((ringPresheaf O).map (𝟙 X)).hom
-          (by rw [(ringPresheaf O).map_id]; rfl)).inv.app (internalHomObj O F G X.unop) := by
+          (congrArg RingCat.Hom.hom ((ringPresheaf O).map_id X))).inv.app
+            (internalHomObj O F G X.unop) := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro α
@@ -331,12 +299,9 @@ theorem internalHom_map_id (X : Cᵒᵖ) :
   change (presheafHom F.presheaf G.presheaf).map (𝟙 X.unop).op
         ((PresheafOfModules.toPresheaf (ORestr O X.unop)).map α)
       = (PresheafOfModules.toPresheaf (ORestr O X.unop)).map α
-  rw [op_id]
-  simp
+  exact ConcreteCategory.congr_hom ((presheafHom F.presheaf G.presheaf).map_id X) _
 
-/-- Restriction along `g ≫ f` is restriction along `f` followed by restriction along `g`.
-Proved by passing to the underlying abelian hom-presheaf `presheafHom`, where it is plain
-functoriality. -/
+/-- Restriction along `g ≫ f` is restriction along `f` followed by restriction along `g`. -/
 theorem homRestr_comp {W V U : C} (g : W ⟶ V) (f : V ⟶ U)
     (α : (restrFun O U).obj F ⟶ (restrFun O U).obj G) :
     homRestr O F G (g ≫ f) α = homRestr O F G g (homRestr O F G f α) := by
@@ -346,7 +311,7 @@ theorem homRestr_comp {W V U : C} (g : W ⟶ V) (f : V ⟶ U)
       = (presheafHom F.presheaf G.presheaf).map g.op
           ((presheafHom F.presheaf G.presheaf).map f.op
             ((PresheafOfModules.toPresheaf (ORestr O U)).map α))
-  rw [op_comp, Functor.map_comp_apply]
+  exact ConcreteCategory.congr_hom ((presheafHom F.presheaf G.presheaf).map_comp f.op g.op) _
 
 /-- The restriction maps of the internal hom are compatible with composition. -/
 theorem internalHom_map_comp {X Y Z : Cᵒᵖ} (f : X ⟶ Y) (g : Y ⟶ Z) :
@@ -354,8 +319,9 @@ theorem internalHom_map_comp {X Y Z : Cᵒᵖ} (f : X ⟶ Y) (g : Y ⟶ Z) :
       internalHomMap O F G f ≫
         (ModuleCat.restrictScalars ((ringPresheaf O).map f).hom).map (internalHomMap O F G g) ≫
           (ModuleCat.restrictScalarsComp' ((ringPresheaf O).map f).hom ((ringPresheaf O).map g).hom
-            ((ringPresheaf O).map (f ≫ g)).hom (by rw [(ringPresheaf O).map_comp]; rfl)).inv.app
-              (internalHomObj O F G Z.unop) := by
+            ((ringPresheaf O).map (f ≫ g)).hom
+              (congrArg RingCat.Hom.hom ((ringPresheaf O).map_comp f g))).inv.app
+                (internalHomObj O F G Z.unop) := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro α
@@ -382,9 +348,8 @@ variable {J : GrothendieckTopology C}
 
 variable {U : C} (S : J.Cover U)
 
-/-- A family of local morphisms `φ I : F|_{I.Y} ⟶ G|_{I.Y}`, indexed by the arrows
-`I.f : I.Y ⟶ U` of a cover `S` of `U`, is *compatible* when its members agree after
-being restricted to the overlaps `I₁.Y ×_U I₂.Y` (the relations of the cover). -/
+/-- A family of morphisms `F|_{I.Y} ⟶ G|_{I.Y}`, indexed by the arrows `I` of a cover, is compatible
+if its members agree on the overlaps. -/
 @[ega "0 3.3.2" "special case"]
 def IsCompatibleFamily
     (φ : ∀ I : S.Arrow, (restrFun O I.Y).obj F ⟶ (restrFun O I.Y).obj G) : Prop :=
@@ -469,9 +434,8 @@ theorem mem_of_overEquiv (Sx : J.Cover U) (W₀ : Over U) {Z : Over U} (g : Z �
   rw [Sieve.overEquiv_symm_iff, Sieve.pullback_apply] at hg
   rwa [Over.w g] at hg
 
-/-- The `O|_U`-linear morphism `F|_U ⟶ G|_U` glued from a compatible family `φ`, whose
-underlying abelian section is `gluedUnder`. Its `O|_U`-linearity is checked via the separation
-half of the sheaf condition on `G|_U` and the linearity of the members of the family. -/
+/-- The morphism `F|_U ⟶ G|_U` of a compatible family of morphisms on a cover of `U`, if `G` is a
+sheaf. -/
 @[ega "0 3.3.2"]
 noncomputable def gluedHom
     (hG : Presheaf.IsSheaf J G.presheaf)
@@ -491,22 +455,21 @@ noncomputable def gluedHom
     refine hGslice.isSeparated W₀ T.1 T.2 _ _ ?_
     intro Z g hg
     have hZmem : (S : Sieve U).arrows Z.hom := mem_of_overEquiv S W₀ g hg
-    erw [PresheafOfModules.map_smul ((restrFun O U).obj G) g.op r
-          (ConcreteCategory.hom (ᾱ.app (op W₀)) m),
-        ← NatTrans.naturality_apply ᾱ g.op (r • m),
-        ← NatTrans.naturality_apply ᾱ g.op m,
-        PresheafOfModules.map_smul ((restrFun O U).obj F) g.op r m]
-    set I : S.Arrow := ⟨Z.left, Z.hom, hZmem⟩ with hI
-    have hrestr := gluedUnder_restr O F G S hG φ hφ I
-    have hmapapp := presheafHom_map_app (F := F.presheaf) (G := G.presheaf)
-      (𝟙 Z.left) I.f Z.hom (Category.id_comp Z.hom) ᾱ
-    have key : ᾱ.app (op (Over.mk Z.hom))
-        = (toUnderlying O F G (φ I)).app (op (Over.mk (𝟙 Z.left))) := by
-      rw [← hmapapp, hrestr]
-    have keyZ : ᾱ.app (op Z)
-        = (toUnderlying O F G (φ I)).app (op (Over.mk (𝟙 Z.left))) := key
-    rw [keyZ]
-    exact ((φ I).app (op (Over.mk (𝟙 Z.left)))).hom.map_smul _ _)
+    set I : S.Arrow := ⟨Z.left, Z.hom, hZmem⟩
+    have key : ᾱ.app (op Z) = (toUnderlying O F G (φ I)).app (op (Over.mk (𝟙 Z.left))) := by
+      rw [← gluedUnder_restr O F G S hG φ hφ I]
+      exact (presheafHom_map_app (F := F.presheaf) (G := G.presheaf)
+        (𝟙 Z.left) I.f Z.hom (Category.id_comp Z.hom) ᾱ).symm
+    have hsmul (a : (ORestr O U).obj (op Z)) (x : ((restrFun O U).obj F).obj (op Z)) :
+        ᾱ.app (op Z) (a • x) = a • (show ((restrFun O U).obj G).obj (op Z) from
+          ᾱ.app (op Z) x) := by
+      rw [key]
+      exact ((φ I).app (op (Over.mk (𝟙 Z.left)))).hom.map_smul a x
+    refine (NatTrans.naturality_apply ᾱ g.op (r • m)).symm.trans ?_
+    refine (congrArg (ᾱ.app (op Z)) (((restrFun O U).obj F).map_smul g.op r m)).trans ?_
+    refine (hsmul _ _).trans (Eq.symm ((((restrFun O U).obj G).map_smul g.op r _).trans ?_))
+    exact congrArg (fun y : ((restrFun O U).obj G).obj (op Z) ↦
+      ((ORestr O U).map g.op).hom r • y) (NatTrans.naturality_apply ᾱ g.op m).symm)
 
 /-- The glued morphism `gluedHom` restricts to `φ I` on every member `I` of the cover. -/
 @[ega "0 3.3.2" "partial"]
@@ -521,80 +484,20 @@ theorem homRestr_gluedHom
   rw [← toUnderlying_restr]
   exact gluedUnder_restr O F G S hG φ hφ I
 
-/-- If `G` is a sheaf, a morphism `F|_U ⟶ G|_U` of `O|_U`-modules is determined by its
-restrictions to the members of a cover `S` of `U`.
-
-This is the separation half of the sheaf condition on `G|_U`: the sheaf `G` relocalizes to a
-sheaf `(Over.forget U).op ⋙ G.presheaf` for the slice topology `J.over U`, two morphisms agreeing
-on the members of `S` agree at every slice object whose structure map lies in `S`, and the cover
-`S` pulled back along the structure map of an object `W` of `Over U` is a cover of `W` for
-`J.over U`, on which `Presheaf.IsSheaf.hom_ext` applies. -/
+/-- If `G` is a sheaf, a morphism `F|_U ⟶ G|_U` of `O|_U`-modules is determined by its restrictions
+to the members of a cover `S` of `U`. -/
 theorem internalHom_glue_injective
     (hG : Presheaf.IsSheaf J G.presheaf) :
     Function.Injective (restrictToCover O F G S) := by
   intro a a' haa
-  rw [restrictToCover, restrictToCover, Subtype.mk_eq_mk, funext_iff] at haa
-  have hGslice : Presheaf.IsSheaf (J.over U) ((Over.forget U).op ⋙ G.presheaf) :=
-    (Over.forget U).op_comp_isSheaf_of_isSheaf (J.over U) J G.presheaf hG
-  have homRestr_app :
-      ∀ {V : C} (g : V ⟶ U)
-        (hgg : homRestr O F G g a = homRestr O F G g a') (W : (Over V)ᵒᵖ),
-        a.app ((Over.map g).op.obj W) = a'.app ((Over.map g).op.obj W) := by
-    intro V g hgg W
-    have h3 : (relocRestr O g).map a = (relocRestr O g).map a' := by
-      have key : ∀ b : (restrFun O U).obj F ⟶ (restrFun O U).obj G,
-          (relocRestr O g).map b
-            = eqToHom (reloc_restr_obj O F g) ≫ homRestr O F G g b
-                ≫ eqToHom (reloc_restr_obj O G g).symm := by
-        intro b
-        rw [homRestr, ← Category.assoc, ← Category.assoc, eqToHom_trans, eqToHom_refl,
-          Category.id_comp, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-      rw [key a, key a', hgg]
-    exact congrArg (fun m => PresheafOfModules.Hom.app m W) h3
-  have keyApp : ∀ (P : Over U), (S : Sieve U).arrows P.hom →
-      a.app (op P) = a'.app (op P) := by
-    intro P hP
-    have happ := homRestr_app P.hom (haa ⟨P.left, P.hom, hP⟩) (op (Over.mk (𝟙 P.left)))
-    have hPeq : Over.mk (𝟙 P.left ≫ P.hom) = P := by
-      rw [Category.id_comp]
-      rfl
-    rw [← hPeq]
-    exact happ
-  apply PresheafOfModules.hom_ext
-  intro W
-  apply (forget₂ (ModuleCat ((ORestr O U).obj W)) Ab).map_injective
-  set e₁ := (PresheafOfModules.toPresheaf (ORestr O U)).map a with he₁
-  set e₂ := (PresheafOfModules.toPresheaf (ORestr O U)).map a' with he₂
-  change e₁.app W = e₂.app W
-  have keyApp' : ∀ (P : Over U), (S : Sieve U).arrows P.hom →
-      e₁.app (op P) = e₂.app (op P) := by
-    intro P hP
-    exact congrArg (forget₂ (ModuleCat ((ORestr O U).obj (op P))) Ab).map (keyApp P hP)
-  have hT : (Sieve.overEquiv W.unop).symm ((S.pullback W.unop.hom) : Sieve W.unop.left)
-      ∈ (J.over U) W.unop := by
-    rw [J.mem_over_iff, OrderIso.apply_symm_apply]
-    exact (S.pullback W.unop.hom).2
-  set T : (J.over U).Cover W.unop :=
-    ⟨(Sieve.overEquiv W.unop).symm ((S.pullback W.unop.hom) : Sieve W.unop.left), hT⟩ with hTdef
-  have hfin := hGslice.hom_ext T (e₁.app W) (e₂.app W) ?_
-  · convert hfin
-  · intro I'
-    have hmem : (S : Sieve U).arrows I'.Y.hom := mem_of_overEquiv S W.unop I'.f I'.hf
-    have hnat₁ := e₁.naturality I'.f.op
-    have hnat₂ := e₂.naturality I'.f.op
-    change e₁.app W ≫ ((PresheafOfModules.toPresheaf (ORestr O U)).obj
-        ((restrFun O U).obj G)).map I'.f.op
-      = e₂.app W ≫ ((PresheafOfModules.toPresheaf (ORestr O U)).obj
-        ((restrFun O U).obj G)).map I'.f.op
-    rw [← hnat₁, ← hnat₂, keyApp' I'.Y hmem]
+  apply (PresheafOfModules.toPresheaf (ORestr O U)).map_injective
+  refine ((Presheaf.IsSheaf.hom F.presheaf G.presheaf hG).isSheafFor _ S.2).isSeparatedFor.ext
+    (t₁ := toUnderlying O F G a) (t₂ := toUnderlying O F G a') fun Y f hf ↦ ?_
+  rw [toUnderlying_restr, toUnderlying_restr]
+  exact congrArg (toUnderlying O F G) (congrFun (congrArg Subtype.val haa) ⟨Y, f, hf⟩)
 
-/-- If `G` is a sheaf, every compatible family `(φ I)_I` of morphisms `F|_{I.Y} ⟶ G|_{I.Y}`
-over the members of a cover `S` of `U` is the family of restrictions of a morphism
-`F|_U ⟶ G|_U`.
-
-This is the gluing half of the sheaf condition: the underlying sections of the family glue in
-the sheaf of homs `presheafHom F.presheaf G.presheaf` to `gluedUnder`, which is upgraded to an
-`O|_U`-linear morphism `gluedHom` restricting to each member of the family. -/
+/-- If `G` is a sheaf, every compatible family `(φ I)_I` of morphisms `F|_{I.Y} ⟶ G|_{I.Y}` over the
+members of a cover `S` of `U` is the family of restrictions of a morphism `F|_U ⟶ G|_U`. -/
 theorem internalHom_glue_surjective
     (hG : Presheaf.IsSheaf J G.presheaf) :
     Function.Surjective (restrictToCover O F G S) := by
@@ -604,21 +507,45 @@ theorem internalHom_glue_surjective
   funext I
   exact homRestr_gluedHom O F G S hG φ hφ I
 
-/-- If `G` is a sheaf, then for every cover `S` of `U`, restricting a morphism
-`F|_U ⟶ G|_U` to the members of `S` is a bijection onto the set of compatible families of
-local morphisms. It is assembled from the uniqueness half `internalHom_glue_injective` and the
-existence half `internalHom_glue_surjective`. -/
+/-- If `G` is a sheaf, then the morphisms `F|_U ⟶ G|_U` are the compatible families of morphisms on
+a cover of `U`. -/
 theorem internalHom_glue
     (hG : Presheaf.IsSheaf J G.presheaf) :
     Function.Bijective (restrictToCover O F G S) :=
   ⟨internalHom_glue_injective O F G S hG, internalHom_glue_surjective O F G S hG⟩
 
-set_option maxHeartbeats 2000000 in
--- this proof's elaboration needs more than the default heartbeat budget
-/-- Let `O` be a presheaf of commutative rings on a site `C`, let `F` be a presheaf of
-`O`-modules and let `G` be a sheaf of `O`-modules. Then the internal hom presheaf
-`𝓗om_O(F, G) = internalHom O F G` is a sheaf of `O`-modules, i.e. its underlying abelian
-presheaf is a sheaf. -/
+/-- A morphism `F|_U ⟶ G|_U` is determined by its restrictions to the members of a cover of `U`, if
+`G` is a sheaf. -/
+private theorem hom_ext_of_cover (hG : Presheaf.IsSheaf J G.presheaf)
+    (φ : ∀ I : S.Arrow, (restrFun O I.Y).obj F ⟶ (restrFun O I.Y).obj G)
+    (a b : (restrFun O U).obj F ⟶ (restrFun O U).obj G)
+    (ha : ∀ I : S.Arrow, homRestr O F G I.f a = φ I)
+    (hb : ∀ I : S.Arrow, homRestr O F G I.f b = φ I) : a = b :=
+  internalHom_glue_injective O F G S hG (Subtype.ext (funext fun I ↦ (ha I).trans (hb I).symm))
+
+/-- The presheaf of sets of the internal Hom. -/
+private noncomputable abbrev internalHomType : Cᵒᵖ ⥤ Type (max (max t u) v) :=
+  (internalHom O F G).presheaf ⋙ CategoryTheory.forget AddCommGrpCat
+
+/-- A compatible family of sections of the internal Hom over a cover is a compatible family of
+morphisms. -/
+private theorem isCompatibleFamily_of_compatible
+    (x : Presieve.FamilyOfElements (internalHomType O F G) (S : Sieve U).arrows)
+    (hx : x.Compatible) : IsCompatibleFamily O F G S fun I ↦ x I.f I.hf := by
+  have h {X Y : C} (g : Y ⟶ X) (α : (restrFun O X).obj F ⟶ (restrFun O X).obj G) :
+      (internalHomType O F G).map g.op α = homRestr O F G g α := rfl
+  exact fun I₁ I₂ r ↦ (h r.g₁ _).symm.trans ((hx r.g₁ r.g₂ I₁.hf I₂.hf r.w).trans (h r.g₂ _))
+
+/-- The presheaf of sets of the internal Hom of `F` and a sheaf `G` is a sheaf. -/
+private theorem isSheaf_internalHomType (hG : Presheaf.IsSheaf J G.presheaf) :
+    Presieve.IsSheaf J (internalHomType O F G) := by
+  intro X S hS x hx
+  have hφ := isCompatibleFamily_of_compatible O F G (⟨S, hS⟩ : J.Cover X) x hx
+  have h := homRestr_gluedHom O F G _ hG _ hφ
+  exact ⟨gluedHom O F G _ hG _ hφ, fun Y f hf ↦ h ⟨Y, f, hf⟩,
+    fun a ha ↦ hom_ext_of_cover O F G _ hG _ _ _ (fun I ↦ ha I.f I.hf) h⟩
+
+/-- The internal Hom of a presheaf of `O`-modules `F` and a sheaf of `O`-modules `G` is a sheaf. -/
 @[stacks 03EM,
   sga "4 IV 12.4" "sheaf property",
   ega "0 4.1.5" "partial",
@@ -628,74 +555,6 @@ presheaf is a sheaf. -/
   sga "4 IV 12.5" "more general"]
 theorem internalHom_isSheaf
     (hG : Presheaf.IsSheaf J G.presheaf) :
-    Presheaf.IsSheaf J (internalHom O F G).presheaf := by
-  rw [Presheaf.isSheaf_iff_multifork]
-  intro X S
-  have hbij := internalHom_glue O F G S hG
-  have hι : ∀ (I : S.Arrow), (S.multifork (internalHom O F G).presheaf).ι I
-      = (internalHom O F G).presheaf.map I.f.op := fun I => by
-    simp [GrothendieckTopology.Cover.multifork]
-  set glueEquiv := Equiv.ofBijective (restrictToCover O F G S) hbij with hge
-  have hsymm : ∀ (φ : ∀ I : S.Arrow, (restrFun O I.Y).obj F ⟶ (restrFun O I.Y).obj G)
-      (h : IsCompatibleFamily O F G S φ) (I : S.Arrow),
-      homRestr O F G I.f (glueEquiv.symm ⟨φ, h⟩) = φ I := by
-    intro φ h I
-    have heq := glueEquiv.apply_symm_apply ⟨φ, h⟩
-    rw [hge, Equiv.ofBijective_apply, restrictToCover] at heq
-    exact congrFun (congrArg Subtype.val heq) I
-  have hcompat : ∀ (E : Limits.Multifork (S.index (internalHom O F G).presheaf))
-      (e : E.pt),
-      IsCompatibleFamily O F G S
-        (fun I => (ConcreteCategory.hom (E.ι I)) e) := by
-    intro E e I₁ I₂ r
-    have hc := congrArg (fun (m : E.pt ⟶ _) => (ConcreteCategory.hom m) e)
-      (E.condition (GrothendieckTopology.Cover.Relation.mk (S := S) r))
-    simp only [GrothendieckTopology.Cover.index_fst, GrothendieckTopology.Cover.index_snd,
-      ConcreteCategory.comp_apply] at hc
-    exact hc
-  set L : ∀ (E : Limits.Multifork (S.index (internalHom O F G).presheaf)),
-      E.pt → ((internalHom O F G).presheaf.obj (op X)) :=
-    fun E e => glueEquiv.symm ⟨fun I => (ConcreteCategory.hom (E.ι I)) e, hcompat E e⟩ with hL
-  have hLrestr : ∀ (E : Limits.Multifork (S.index (internalHom O F G).presheaf))
-      (e : E.pt) (I : S.Arrow),
-      homRestr O F G I.f (L E e) = (ConcreteCategory.hom (E.ι I)) e := fun E e I =>
-    hsymm _ (hcompat E e) I
-  have hadd : ∀ (I : S.Arrow) (x y : (internalHom O F G).presheaf.obj (op X)),
-      homRestr O F G I.f (x + y) = homRestr O F G I.f x + homRestr O F G I.f y :=
-    fun I x y => internalHomMap_map_add O F G I.f.op x y
-  have hz : ∀ (I : S.Arrow),
-      homRestr O F G I.f (0 : (internalHom O F G).presheaf.obj (op X)) = 0 := by
-    intro I
-    have h := hadd I 0 0
-    rw [add_zero] at h
-    exact left_eq_add.mp h
-  have hext : ∀ x y : (internalHom O F G).presheaf.obj (op X),
-      (∀ I : S.Arrow, homRestr O F G I.f x = homRestr O F G I.f y) → x = y :=
-    fun x y h => hbij.injective (Subtype.ext (funext h))
-  refine ⟨Limits.Multifork.IsLimit.mk _ (fun E => ?_) (fun E i => ?_) (fun E m hm => ?_)⟩
-  · refine AddCommGrpCat.ofHom
-      { toFun := L E
-        map_zero' := ?_
-        map_add' := ?_ }
-    · refine hext _ _ fun I => ?_
-      rw [hLrestr, map_zero, hz I]
-    · intro a b
-      refine hext _ _ fun I => ?_
-      rw [hLrestr, map_add, ← hLrestr E a I, ← hLrestr E b I, hadd I (L E a) (L E b)]
-  · apply AddCommGrpCat.hom_ext
-    apply AddMonoidHom.ext
-    intro e
-    change (ConcreteCategory.hom ((S.multifork (internalHom O F G).presheaf).ι i))
-        (L E e) = (ConcreteCategory.hom (E.ι i)) e
-    rw [hι i]
-    exact hLrestr E e i
-  · apply AddCommGrpCat.hom_ext
-    apply AddMonoidHom.ext
-    intro e
-    change (ConcreteCategory.hom m) e = L E e
-    refine hext _ _ fun I => ?_
-    rw [hLrestr]
-    have h2 := congrArg (fun (k : E.pt ⟶ _) => (ConcreteCategory.hom k) e) (hm I)
-    simp only [ConcreteCategory.comp_apply] at h2
-    rw [hι I] at h2
-    exact h2
+    Presheaf.IsSheaf J (internalHom O F G).presheaf :=
+  Presheaf.isSheaf_of_isSheaf_comp _ _ (CategoryTheory.forget AddCommGrpCat)
+    ((isSheaf_iff_isSheaf_of_type _ _).2 (isSheaf_internalHomType O F G hG))

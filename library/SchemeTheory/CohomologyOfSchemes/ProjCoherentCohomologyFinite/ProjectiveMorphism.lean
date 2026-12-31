@@ -2,11 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjCoherentCohomologyFinite/ProjectiveMorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.AffineHigherDirectImage.Vanishing
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
 public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionRelativeLeray.Basic
 public import SchemeTheory.CohomologyOfSchemes.ClosedPushforward.Coherent
 public import SchemeTheory.CohomologyOfSchemes.ProjCoherentCohomologyFinite.Basic
@@ -16,43 +16,24 @@ public import SchemeTheory.ConstructionsOfSchemes.ProjBaseChange.IsIso
 public import SchemeTheory.MorphismsOfSchemes.Proper.Projective
 
 /-!
-# Higher direct images along a projective morphism to an affine Noetherian base are coherent
+# Higher direct images along projective morphisms to an affine scheme
 
-Let `R` be a Noetherian ring and let `g : Y ⟶ Spec R` be H-projective, that is, let there be a
-closed immersion `i : Y ⟶ ℙⁿ_{Spec R}` over `Spec R` ([Stacks, Tag 01W8]). Then `R^q g_* 𝒢` is
-coherent for every coherent `𝒢` and every `q`. This is the affine-base projective case of
-[Stacks, Tag 02O4].
+Let `R` be a ring.
 
 ## Main results
 
-* `DCAG.ProjCoherentCohomologyFinite.projCompare_inv_comp_projToSpecCoeff`: the comparison of
-  the two models of `ℙⁿ_R` carries the `Proj`-model structure morphism to the base-change-model
-  one.
-* `DCAG.ProjCoherentCohomologyFinite.isIso_projToSpecCoeff_zero`: **`ℙ⁰_R ⟶ Spec R` is an
-  isomorphism**, so `ℙ⁰_R` is affine.
-* `DCAG.ProjCoherentCohomologyFinite.isCoherent_rightDerived_of_isProjectiveMorphism`:
-  **the affine-base projective case of [Stacks, Tag 02O4]**, for every `n ≥ 0`.
-
-## Implementation notes
-
-The closed immersion into the base-change model of `ℙⁿ_R` is transported to the `Proj` model
-along `DCAG.AlgebraicGeometry.ProjBaseChange.isIso_projCompare`, and the relative Leray step
-`DCAG.AlgebraicGeometry.ClosedImmersionRelativeLeray.isCoherent_rightDerived_pushforward_iff`
-replaces `R^q (i ≫ f)_* 𝒢` by `R^q f_* (i_* 𝒢)`, with `i_* 𝒢` coherent by [Stacks, Tag 087T].
-For `n = 0` the structure morphism `ℙ⁰_R ⟶ Spec R` is an isomorphism ([Stacks, Tag 01MI]), so the
-higher direct images vanish ([Stacks, Tag 01XC]).
-
-`projCompare_inv_comp_projToSpecCoeff` is proved in term mode: the comparison occurs under
-`CategoryTheory.asIso`, whose `IsIso` argument depends on it, so `rw` with
-`DCAG.AlgebraicGeometry.ProjPolyChart.projCompare_fst` fails the motive check.
+* `DCAG.ProjCoherentCohomologyFinite.projCompare_inv_comp_projToSpecCoeff`: the isomorphism of the
+  two forms of `ℙⁿ_R` is over `Spec R`.
+* `DCAG.ProjCoherentCohomologyFinite.isIso_projToSpecCoeff_zero`: the morphism `ℙ⁰_R ⟶ Spec R` is an
+  isomorphism.
+* `DCAG.ProjCoherentCohomologyFinite.isCoherent_rightDerived_of_isProjectiveMorphism`: the higher
+  direct images of a coherent module along an H-projective morphism to a Noetherian affine scheme
+  are coherent.
 
 ## References
 
 * [Stacks Project, Tag 02O4](https://stacks.math.columbia.edu/tag/02O4)
 * [Stacks Project, Tag 01W8](https://stacks.math.columbia.edu/tag/01W8)
-* [Stacks Project, Tag 087T](https://stacks.math.columbia.edu/tag/087T)
-* [Stacks Project, Tag 01MI](https://stacks.math.columbia.edu/tag/01MI)
-* [Stacks Project, Tag 01XC](https://stacks.math.columbia.edu/tag/01XC)
 -/
 
 @[expose] public noncomputable section
@@ -72,9 +53,7 @@ variable (R : Type u) [CommRing R]
 
 /-! ### The two models, and the degenerate degree -/
 
-/-- **The comparison of the two models of `ℙⁿ_R` is over `Spec R`.** Read backwards: the inverse
-of `DCAG.AlgebraicGeometry.ProjPolyChart.projCompare` carries the structure morphism of the
-`Proj` model to that of the base-change model. -/
+/-- The isomorphism of `Proj R[T₀, …, Tₙ]` with `ℙⁿ_R` is over `Spec R`. -/
 theorem projCompare_inv_comp_projToSpecCoeff (n : ℕ) :
     (asIso (projCompare R n)).inv ≫ projToSpecCoeff R n
       = projectiveSpaceOver n (Spec (CommRingCat.of R)) ↘ Spec (CommRingCat.of R) :=
@@ -82,7 +61,7 @@ theorem projCompare_inv_comp_projToSpecCoeff (n : ℕ) :
     (congrArg (fun m => (asIso (projCompare R n)).inv ≫ m) (projCompare_fst R n).symm)
     ((asIso (projCompare R n)).inv_hom_id_assoc _)
 
-/-- **`ℙ⁰_R ⟶ Spec R` is an isomorphism**, so projective `0`-space over `R` is affine. -/
+/-- The morphism `ℙ⁰_R ⟶ Spec R` is an isomorphism. -/
 theorem isIso_projToSpecCoeff_zero : IsIso (projToSpecCoeff R 0) := by
   have hhom : CommRingCat.ofHom ((GradedRing.projZeroRingHom'
         (MvPolynomial.homogeneousSubmodule (Fin (0 + 1)) R)).comp
@@ -104,9 +83,8 @@ theorem isIso_projToSpecCoeff_zero : IsIso (projToSpecCoeff R 0) := by
 
 /-! ### The affine-base projective case of [Stacks, Tag 02O4] -/
 
-/-- **Higher direct images along a projective morphism to an affine Noetherian base are
-coherent.** For `R` Noetherian and `g : Y ⟶ Spec R` H-projective, `R^q g_* 𝒢` is coherent for
-every coherent `𝒢` and every `q`. -/
+/-- For Noetherian `R` and an H-projective morphism `g : Y ⟶ Spec R`, the higher direct images `R^q
+g_* 𝒢` of a coherent module `𝒢` are coherent. -/
 theorem isCoherent_rightDerived_of_isProjectiveMorphism [IsNoetherianRing R] {Y : Scheme.{u}}
     (g : Y ⟶ Spec (CommRingCat.of R)) (hg : IsProjectiveMorphism g)
     (G : Y.Modules) (hG : G.IsCoherent) (q : ℕ) :
@@ -137,9 +115,9 @@ theorem isCoherent_rightDerived_of_isProjectiveMorphism [IsNoetherianRing R] {Y 
           (projToSpecCoeff R 0) _)
     · have hqc : ((Scheme.Modules.pushforward
           (i ≫ (asIso (projCompare R 0)).inv)).obj G).IsQuasicoherent :=
-        isQuasicoherent_of_isCoherent _
+        SheafOfModules.isQuasicoherent_of_isCoherent _
       exact DCAG.AlgebraicGeometry.CoherentDevissage.isCoherent_of_isZero
-        (DCAG.AffineHigherDirectImage.isZero_rightDerived_pushforward
+        (DCAG.Cohomology.Affine.HigherDirectImage.isZero_rightDerivedNat_pushforward_of_isAffineHom
           (projToSpecCoeff R 0) _ q hq)
 
 end DCAG.ProjCoherentCohomologyFinite

@@ -196,8 +196,7 @@ theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh
   have hMpc : AlgebraicSpace.IsPseudoCoherent _ M :=
     RelativelyQuasiPerfect.isPseudoCoherent_tensorObj hEpc
       (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ A hA.2)
-  obtain ⟨b, hb⟩ := (((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) _ _
-    B.contains_terminal
+  obtain ⟨b, hb⟩ := ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS _ _
     hP M hMq).1 hMpc).1
   obtain ⟨a, ha⟩ := exists_isGE_tensorObj_pull_of_transformOver f₁ f₂ hS' hY₁ hY₂ hP h2 hA hMq
   exact ⟨(Perfectness.dbqc_iff _).2 ⟨⟨a, b, ha, (DerivedCategory.isLE_iff M b).2 hb⟩, hMq⟩, hMpc⟩

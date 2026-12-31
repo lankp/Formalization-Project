@@ -77,7 +77,7 @@ theorem isPerfect_of_comp_of_isSmooth {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     (hZ : IsAlgebraicSpace B S hS Z) (f : X ⟶ Y) (g : Y ⟶ Z) (hg : IsSmooth B S hS g)
     (hfg : Space.IsPerfect B S hS (f ≫ g)) : Space.IsPerfect B S hS f := by
   have hP : IsEtaleLocalOnSourceAndTarget (@AlgebraicGeometry.Perfect.{u}) :=
-    perfect_isEtaleLocalOnSourceAndTarget inferInstance
+    Perfect.isEtaleLocalOnSourceAndTarget
   let T := BigFppfOver.toScheme B S hS
   let QSurjective : MorphismProperty (BigFppfOver B S hS) :=
     MorphismProperty.inverseImage
@@ -105,7 +105,8 @@ theorem isPerfect_of_comp_of_isSmooth {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   have hAEtale := etale_comp_of_scheme B S hS q a hqEtale haEtale
   have hASurj : R A :=
     MorphismProperty.comp_mem R _ _
-      ((presheaf_yoneda_map_iff B S hS inferInstance q).2 hqSurj) haSurj
+      ((AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ q).2 hqSurj)
+      haSurj
   have hAf : yoneda.map p ≫ d = A ≫ f := by
     rw [hpb]
     simp only [A, aY, ← hα, Category.assoc]

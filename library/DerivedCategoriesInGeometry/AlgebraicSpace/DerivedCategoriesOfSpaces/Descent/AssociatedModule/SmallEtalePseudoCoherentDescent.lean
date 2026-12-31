@@ -2,77 +2,66 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtalePseudoCoherentDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Descent.AssociatedModule.SmallEtalePseudoCoherentForward
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleSliceFiniteType
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Descent.AssociatedModule.SmallEtaleSliceBoundedAbove
-public import Preliminaries.CohomologyOnSites.SliceApproximationBridge
-public import Preliminaries.CohomologyOnSites.TopCohomologyFinitenessGeneral
-public import Preliminaries.CohomologyOnSites.CyclesLiftGeneral
-public import Preliminaries.CohomologyOfSheaves.ApproximationTriangle
-public import Preliminaries.CohomologyOfSheaves.BoundedComplex
-public import Preliminaries.ModulesOnSites.Sheaf.ModuleTypesUnderEquivalence
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.BoundedComplexes
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Locality
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Triangle
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictPushforward
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedAboveApproximations
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.DistinguishedTriangles
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.Summands
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.TriangulatedSubcategory
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.ModuleTypesUnderEquivalence
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposEquivalencePullback
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackModulesComp
+public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionFinite
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackPresentationAssembly
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
+public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
+public import Preliminaries.SheavesOfModules.Divisors.IdealSheafSections.DualBasisOne
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleSliceFiniteType
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
 
 /-!
-# Pseudo-coherence along the comparison of the small étale and Zariski sites
+# Pseudo-coherence on the small étale and small Zariski sites of a scheme
 
-Let `S` be a scheme, let `E` be an object of `D(𝒪_S)` and let `ε : (S_étale, 𝒪) ⟶ (S_Zar, 𝒪_S)`
-be the comparison of ringed sites. Then `E` is `m`-pseudo-coherent on the small Zariski site of
-`S` if and only if `ε^*E` is `m`-pseudo-coherent on the small étale site of `S`. This module proves
-the implication from the étale side to the Zariski side and assembles the equivalence.
+Let `ε` be the morphism from the small étale site of a scheme `S` to its small Zariski site.  An
+object `E` of `D(𝒪_S)` is `m`-pseudo-coherent if and only if `ε^*E` is.
 
 ## Main definitions
 
-* `AlgebraicGeometry.SmallEtale.sliceAssociatedModule`: `ε_V^*`, the associated-module functor
-  of the small étale site of an open `V` of `S`.
-* `AlgebraicGeometry.SmallEtale.sliceAssociatedModuleUnitIso`: `ε_V^*` carries the structure
-  sheaf to the structure sheaf.
-* `AlgebraicGeometry.SmallEtale.associatedModuleOverComplexIso`: restricting a complex to the slice
-  over `V` and applying `ε_V^*` is applying `ε^*` and restricting to the slice over `ε(V)`.
-* `AlgebraicGeometry.SmallEtale.opensExtendComplex`: the extension of a complex of
-  `𝒪_S|_V`-modules to a complex of `𝒪_S`-modules, and `opensExtendComplexIso`: it restricts back
-  to the original complex.
-* `AlgebraicGeometry.SmallEtale.restrictComplexHomologyIso`: the cohomology of a restriction is
-  the restriction of the cohomology.
-* `AlgebraicGeometry.SmallEtale.SliceEtaleClause`: `ε_V^*K` is `m`-pseudo-coherent on the small
-  étale site of an open `V` of `S`.
+* `AlgebraicGeometry.SmallEtale.sliceAssociatedModule`: the functor `ε_V^*` for an open `V` of `S`
+* `AlgebraicGeometry.SmallEtale.associatedModuleOverComplexIso`: `ε_V^*(K|_V) ≅ (ε^*K)|_V`
+* `AlgebraicGeometry.SmallEtale.opensExtendComplex`: a complex of `𝒪_S`-modules that restricts to a
+  given complex on `V`
+* `AlgebraicGeometry.SmallEtale.SliceEtaleClause`: `ε_V^*K` is `m`-pseudo-coherent
 
 ## Main results
 
-* `AlgebraicGeometry.SmallEtale.isStrictlyPerfect_sliceAssociatedModule`: `ε_V^*` carries a
-  strictly perfect complex to a strictly perfect complex.
-* `AlgebraicGeometry.SmallEtale.isFiniteType_homology_over_of_sliceEtaleClause`: finite type of
-  the top cohomology sheaf descends along `ε` on a Zariski slice.
-* `AlgebraicGeometry.SmallEtale.isPseudoCoherentFrom_over_of_gap`: if `ε_W^*(𝒦|_W)` is
-  `m`-pseudo-coherent for every open `W ≤ V` and the cohomology of `𝒦` vanishes on `V` above
-  `m + k`, then `𝒦|_V` is `m`-pseudo-coherent.
-* `AlgebraicGeometry.SmallEtale.sliceEtaleClause_of_isPseudoCoherentFromSmallEtale`: if `ε^*E` is
-  `m`-pseudo-coherent, then so is `ε_W^*(𝒦|_W)` for every open `W` and every complex `𝒦`
-  representing `E`.
-* `AlgebraicGeometry.SmallEtale.associatedModuleToPseudoCoherent_of_slices`: if `ε^*E` is
-  `m`-pseudo-coherent then so is `E`, for any derived-category models of the slices of the two
-  sites.
-* `AlgebraicGeometry.SmallEtale.associatedModuleToPseudoCoherent`: if `ε^*E` is
-  `m`-pseudo-coherent then so is `E`.
-* `AlgebraicGeometry.SmallEtale.pseudoCoherentIffAssociatedModule`: `E` is `m`-pseudo-coherent if
-  and only if `ε^*E` is.
+* `AlgebraicGeometry.SmallEtale.isStrictlyPerfect_sliceAssociatedModule`
+* `AlgebraicGeometry.SmallEtale.isFiniteType_homology_over_of_sliceEtaleClause`
+* `AlgebraicGeometry.SmallEtale.isPseudoCoherentFrom_over_of_gap`
+* `AlgebraicGeometry.SmallEtale.isPseudoCoherentFromZariski_of_isPseudoCoherentFromSmallEtale`
+* `AlgebraicGeometry.SmallEtale.isPseudoCoherentFromZariski_iff`
 
 ## References
 
+* [Stacks Project, Tag 08HE](https://stacks.math.columbia.edu/tag/08HE)
 * [Stacks Project, Tag 08FT](https://stacks.math.columbia.edu/tag/08FT)
 * [Stacks Project, Tag 08FV](https://stacks.math.columbia.edu/tag/08FV)
 * [Stacks Project, Tag 08FX](https://stacks.math.columbia.edu/tag/08FX)
-* [Stacks Project, Tag 08H7](https://stacks.math.columbia.edu/tag/08H7)
-* [Stacks Project, Tag 08H8](https://stacks.math.columbia.edu/tag/08H8)
 * [Stacks Project, Tag 08HD](https://stacks.math.columbia.edu/tag/08HD)
-* [Stacks Project, Tag 08HE](https://stacks.math.columbia.edu/tag/08HE)
-* [Stacks Project, Tag 09VA](https://stacks.math.columbia.edu/tag/09VA)
 -/
 
 -- This file uses the locally small derived-category models below, which are not
@@ -96,66 +85,63 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Sheafification on the slices of the small étale ringed site -/
 
-/-- Abelian presheaves on a localization of the small étale ringed site have a left exact
-sheafification. -/
+/-- Abelian presheaves on a slice of the small étale site have a sheafification. -/
 public instance hasSheafify_smallEtaleRingedSiteOver (T : SmallEtale B S hS) :
     HasSheafify ((smallEtaleRingedSite B S hS).over T).J AddCommGrpCat.{u} :=
   hasSheafify_smallEtaleOver B S hS T
 
-/-- Weak equivalences of abelian presheaves on a localization of the small étale ringed site are
-the locally bijective maps. -/
+/-- On a slice of the small étale site, the maps of abelian presheaves that become isomorphisms of
+sheaves are the locally bijective ones. -/
 public instance wEqualsLocallyBijective_smallEtaleRingedSiteOver (T : SmallEtale B S hS) :
     ((smallEtaleRingedSite B S hS).over T).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   inferInstanceAs (((topology B S hS).over T).WEqualsLocallyBijective AddCommGrpCat.{u})
 
-/-- Abelian presheaves on a slice of a localization of the small étale ringed site have a left
-exact sheafification. -/
+/-- Abelian presheaves on an iterated slice of the small étale site have a sheafification. -/
 public instance hasSheafify_smallEtaleRingedSiteOverOver (T : SmallEtale B S hS) :
     ∀ U : ((smallEtaleRingedSite B S hS).over T).C,
       HasSheafify (((smallEtaleRingedSite B S hS).over T).J.over U) AddCommGrpCat.{u} :=
-  fun U => hasSheafify_smallEtaleOverOver B S hS T U
+  fun U ↦ hasSheafify_smallEtaleOverOver B S hS T U
 
-/-- Weak equivalences of abelian presheaves on a slice of a localization of the small étale
-ringed site are the locally bijective maps. -/
+/-- On an iterated slice of the small étale site, the maps of abelian presheaves that become
+isomorphisms of sheaves are the locally bijective ones. -/
 public instance wEqualsLocallyBijective_smallEtaleRingedSiteOverOver (T : SmallEtale B S hS) :
     ∀ U : ((smallEtaleRingedSite B S hS).over T).C,
       (((smallEtaleRingedSite B S hS).over T).J.over U).WEqualsLocallyBijective
         AddCommGrpCat.{u} :=
-  fun U => wEqualsLocallyBijective_smallEtaleOverOver B S hS T U
+  fun U ↦ wEqualsLocallyBijective_smallEtaleOverOver B S hS T U
 
 /-! ### The associated-module functor of the small étale site of an open -/
 
-/-- `ε_V^*`, the associated-module functor of the small étale site of an open `V` of `S`: the
-pullback along the localized comparison `AlgebraicGeometry.SmallEtale.sliceStructureMap`. -/
+/-- The functor `ε_V^*` from modules on the small Zariski site of an open `V` of `S` to modules on
+its small étale site. -/
 public noncomputable abbrev sliceAssociatedModule (V : S.Opens) :
     SheafOfModules.{u} (S.ringCatSheaf.over V) ⥤
       SheafOfModules.{u} ((structureSheaf B S hS).over ((opensToSmallEtale B S hS).obj V)) :=
   SheafOfModules.pullback.{u} (sliceStructureMap B S hS V)
 
-/-- `ε_V^*` is additive, being a left adjoint. -/
+/-- The functor `ε_V^*` is additive. -/
 public instance additive_sliceAssociatedModule (V : S.Opens) :
     (sliceAssociatedModule B S hS V).Additive :=
   SheafOfModules.pullback_additive (sliceStructureMap B S hS V)
 
-/-- `ε_V^*` is left exact. -/
+/-- The functor `ε_V^*` is left exact. -/
 public instance preservesFiniteLimits_sliceAssociatedModule (V : S.Opens) :
     PreservesFiniteLimits (sliceAssociatedModule B S hS V) :=
   preservesFiniteLimits_pullback_sliceStructureMap B S hS V
 
-/-- `ε_V^*` is right exact, being a left adjoint. -/
+/-- The functor `ε_V^*` is right exact. -/
 public instance preservesFiniteColimits_sliceAssociatedModule (V : S.Opens) :
     PreservesFiniteColimits (sliceAssociatedModule B S hS V) :=
   PreservesColimitsOfSize.preservesFiniteColimits.{0, 0}
     (F := sliceAssociatedModule B S hS V)
 
-/-- `ε_V^*` carries the structure sheaf of the Zariski slice to the structure sheaf of the étale
-slice. -/
+/-- The functor `ε_V^*` takes the structure sheaf to the structure sheaf. -/
 public noncomputable def sliceAssociatedModuleUnitIso (V : S.Opens) :
     (sliceAssociatedModule B S hS V).obj (SheafOfModules.unit (S.ringCatSheaf.over V)) ≅
       SheafOfModules.unit ((structureSheaf B S hS).over ((opensToSmallEtale B S hS).obj V)) :=
   asIso (SheafOfModules.pullbackObjUnitToUnit.{u} (sliceStructureMap B S hS V))
 
-/-- `ε_V^*` carries a strictly perfect complex to a strictly perfect complex. -/
+/-- The functor `ε_V^*` takes strictly perfect complexes to strictly perfect complexes. -/
 public theorem isStrictlyPerfect_sliceAssociatedModule (V : S.Opens)
     {P : CochainComplex (SheafOfModules.{u} (S.ringCatSheaf.over V)) ℤ}
     (hP : IsStrictlyPerfect (S.ringCatSheaf.over V) P) :
@@ -164,13 +150,12 @@ public theorem isStrictlyPerfect_sliceAssociatedModule (V : S.Opens)
   SheafOfModules.isStrictlyPerfect_map (sliceAssociatedModule B S hS V)
     (sliceAssociatedModuleUnitIso B S hS V) hP
 
-/-- `ε^*`, as the pullback `SheafOfModules.pullback (structureMap B S hS)`, is additive. -/
+/-- The functor `ε^*` is additive. -/
 public instance additive_pullback_structureMap :
     (SheafOfModules.pullback.{u} (structureMap B S hS)).Additive :=
   SheafOfModules.pullback_additive (structureMap B S hS)
 
-/-- On cochain complexes, restricting a complex of `𝒪_S`-modules to the slice over an open `V`
-and then applying `ε_V^*` is applying `ε^*` and restricting to the slice over `ε(V)`. -/
+/-- For a complex `K` of `𝒪_S`-modules, `ε_V^*(K|_V) ≅ (ε^*K)|_V`. -/
 public noncomputable def associatedModuleOverComplexIso (V : S.Opens) :
     (SheafOfModules.overFunctor.{u} S.ringCatSheaf V).mapHomologicalComplex
           (ComplexShape.up ℤ) ⋙
@@ -190,22 +175,18 @@ public noncomputable def associatedModuleOverComplexIso (V : S.Opens) :
 
 /-! ### Extending a complex from a Zariski slice to the whole of `S` -/
 
-/-- The section `AlgebraicGeometry.SmallEtale.opensRestrictionSection` of restriction of
-`𝒪_S`-modules to the slice over an open `V` is additive. -/
+/-- The direct image along an open immersion `V ↪ S` is additive. -/
 public instance additive_opensRestrictionSection (V : S.Opens) :
     (opensRestrictionSection S V).Additive :=
   Functor.additive_of_preserves_binary_products _
 
-/-- The extension of a complex of `𝒪_S|_V`-modules to a complex of `𝒪_S`-modules: the
-degreewise image under the section
-`AlgebraicGeometry.SmallEtale.opensRestrictionSection` of restriction to the slice over `V`. -/
+/-- The direct image of a complex along an open immersion `V ↪ S`. -/
 public noncomputable def opensExtendComplex (V : S.Opens)
     (K : CochainComplex (SheafOfModules.{u} (S.ringCatSheaf.over V)) ℤ) :
     CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ :=
   ((opensRestrictionSection S V).mapHomologicalComplex (ComplexShape.up ℤ)).obj K
 
-/-- The extension `opensExtendComplex S V K` of a complex `K` of `𝒪_S|_V`-modules restricts back
-to `K`. -/
+/-- The complex `opensExtendComplex S V K` restricts to `K` on `V`. -/
 public noncomputable def opensExtendComplexIso (V : S.Opens)
     (K : CochainComplex (SheafOfModules.{u} (S.ringCatSheaf.over V)) ℤ) :
     S.zariskiRingedSite.restrictComplex (opensExtendComplex S V K) V ≅ K :=
@@ -215,8 +196,7 @@ public noncomputable def opensExtendComplexIso (V : S.Opens)
 
 /-! ### Cohomology of a restriction -/
 
-/-- The cohomology of the restriction of a complex to the slice over `V` is the restriction of
-its cohomology. -/
+/-- The cohomology of `𝒦|_V` is the restriction to `V` of the cohomology of `𝒦`. -/
 public noncomputable def restrictComplexHomologyIso (V : S.Opens)
     (𝒦 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ) (j : ℤ) :
     (S.zariskiRingedSite.restrictComplex 𝒦 V).homology j ≅ (𝒦.homology j).over V :=
@@ -228,10 +208,10 @@ public noncomputable def restrictComplexHomologyIso (V : S.Opens)
     Functor.preservesHomologyOfExact _
   ShortComplex.mapHomologyIso (𝒦.sc j) (SheafOfModules.overFunctor.{u} S.ringCatSheaf V)
 
-/-- A functor `F` that is exact between abelian categories carries an isomorphism `Q K ≅ E` in the
-derived category to an isomorphism `Q (F K) ≅ F E`. -/
-private noncomputable def mapDerivedCategoryIso {C₁ : Type*} [Category C₁] [Abelian C₁]
-    [HasDerivedCategory C₁] {C₂ : Type*} [Category C₂] [Abelian C₂] [HasDerivedCategory C₂]
+/-- For an exact functor `F` and an isomorphism `K ≅ E` in the derived category, for a complex `K`,
+the isomorphism `F(K) ≅ F(E)`. -/
+private noncomputable def mapDerivedCategoryIso {C₁ C₂ : Type*} [Category* C₁] [Abelian C₁]
+    [HasDerivedCategory C₁] [Category* C₂] [Abelian C₂] [HasDerivedCategory C₂]
     (F : C₁ ⥤ C₂) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     {K : CochainComplex C₁ ℤ} {E : DerivedCategory C₁} (e : DerivedCategory.Q.obj K ≅ E) :
     DerivedCategory.Q.obj ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≅
@@ -248,40 +228,37 @@ variable [HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf)]
   [hEt : ∀ T : SmallEtale B S hS,
     HasDerivedCategory.{de} (SheafOfModules.{u} ((structureSheaf B S hS).over T))]
 
-/-- The derived-category model of a Zariski slice, at the
-`AlgebraicGeometry.RingedSite.ringSheaf` spelling of the localized ringed site. -/
+/-- A derived category of modules on the slice of the small Zariski site over an open `W`. -/
 local instance zariskiOverHasDerivedCategory (W : S.Opens) :
     HasDerivedCategory.{dz} (SheafOfModules.{u}
       (DCAG.SheafOfModules.Tensor.ringSheaf (S.zariskiRingedSite.over W).O)) :=
   hZar W
 
-/-- The derived-category model of an étale slice, at the
-`AlgebraicGeometry.RingedSite.ringSheaf` spelling of the localized ringed site. -/
+/-- A derived category of modules on the slice of the small étale site over an object `T`. -/
 local instance smallEtaleOverHasDerivedCategory (T : SmallEtale B S hS) :
     HasDerivedCategory.{de}
       (SheafOfModules.{u}
         (DCAG.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS).over T).O)) :=
   hEt T
 
-/-- The derived-category models of the slices of the small étale ringed site, at the
-`AlgebraicGeometry.RingedSite.ringSheaf` spelling of its structure sheaf. -/
+/-- Derived categories of modules over the restrictions of the structure sheaf of the small étale
+site. -/
 local instance smallEtaleRingSheafOverHasDerivedCategory :
     ∀ T : (smallEtaleRingedSite B S hS).C, HasDerivedCategory.{de}
       (SheafOfModules.{u}
         ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).over T)) :=
-  fun T => hEt T
+  fun T ↦ hEt T
 
-/-- The derived-category models of the slices of the small Zariski ringed site, at the
-`AlgebraicGeometry.RingedSite.ringSheaf` spelling of its structure sheaf. -/
+/-- Derived categories of modules over the restrictions of the structure sheaf of the small Zariski
+site. -/
 local instance zariskiRingSheafOverHasDerivedCategory :
     ∀ V : S.zariskiRingedSite.C, HasDerivedCategory.{dz}
       (SheafOfModules.{u}
         ((DCAG.SheafOfModules.Tensor.ringSheaf S.zariskiRingedSite.O).over V)) :=
-  fun V => hZar V
+  fun V ↦ hZar V
 
-/-- The complex `ε_V^*K` of
-`𝒪_{V,étale}`-modules is `m`-pseudo-coherent on the small étale site of `V`, that is on the
-localization of the small étale ringed site of `S` at `ε(V)`. -/
+/-- For a complex `K` of modules on an open `V` of `S`, the complex `ε_V^*K` is `m`-pseudo-coherent
+on the small étale site of `V`. -/
 public abbrev SliceEtaleClause (V : S.Opens)
     (K : CochainComplex (SheafOfModules.{u} (S.ringCatSheaf.over V)) ℤ) (m : ℤ) : Prop :=
   ((smallEtaleRingedSite B S hS).over ((opensToSmallEtale B S hS).obj V)).IsPseudoCoherentFrom
@@ -289,44 +266,52 @@ public abbrev SliceEtaleClause (V : S.Opens)
       (((sliceAssociatedModule B S hS V).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) m
 
 omit [HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf)]
+  [HasDerivedCategory.{d'} (SheafOfModules.{u} (structureSheaf B S hS))] hZar hEt in
+/-- For a complex `𝒦` of `𝒪_S`-modules, `H^j(ε_V^*(𝒦|_V)) ≅ ε_V^*(H^j(𝒦)|_V)`. -/
+private noncomputable def homologySliceAssociatedModuleIso (V : S.Opens)
+    (𝒦 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ) (j : ℤ) :
+    (((sliceAssociatedModule B S hS V).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+      (S.zariskiRingedSite.restrictComplex 𝒦 V)).homology j ≅
+        (sliceAssociatedModule B S hS V).obj ((𝒦.homology j).over V) :=
+  let F := sliceAssociatedModule B S hS V
+  have : F.PreservesHomology := Functor.preservesHomologyOfExact F
+  @ShortComplex.mapHomologyIso _ _ _ _ _ _
+      ((S.zariskiRingedSite.restrictComplex 𝒦 V :
+        CochainComplex (SheafOfModules.{u} (S.ringCatSheaf.over V)) ℤ).sc j) F
+      (Functor.preservesZeroMorphisms_of_additive F) inferInstance inferInstance
+      (@Functor.PreservesHomology.preservesLeftHomologyOf _ _ _ _ _ _ F
+        (Functor.preservesZeroMorphisms_of_additive F)
+        ((S.zariskiRingedSite.restrictComplex 𝒦 V :
+          CochainComplex (SheafOfModules.{u} (S.ringCatSheaf.over V)) ℤ).sc j) this) ≪≫
+    F.mapIso (restrictComplexHomologyIso S V 𝒦 j)
+
+omit [HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf)]
   [HasDerivedCategory.{d'} (SheafOfModules.{u} (structureSheaf B S hS))] hZar in
-/-- Let `𝒦` be a complex of `𝒪_S`-modules, let `V` be an open of `S` and let `m ≤ b`. If
-`ε_V^*(𝒦|_V)` is `m`-pseudo-coherent on the small étale site of `V` and the cohomology of `𝒦`
-vanishes on `V` above `b`, then `H^b(𝒦)|_V` is of finite type. -/
+/-- Let `𝒦` be a complex of `𝒪_S`-modules and `V` an open of `S` with `ε_V^*(𝒦|_V)`
+`m`-pseudo-coherent. If `m ≤ b` and `H^j(𝒦)|_V = 0` for `j > b`, then `H^b(𝒦)|_V` is of finite type.
+-/
 public theorem isFiniteType_homology_over_of_sliceEtaleClause (V : S.Opens)
     (𝒦 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ) (m b : ℤ) (hmb : m ≤ b)
     (hét : SliceEtaleClause B S hS V (S.zariskiRingedSite.restrictComplex 𝒦 V) m)
     (hvanish : ∀ j : ℤ, b < j → IsZero ((𝒦.homology j).over V)) :
     SheafOfModules.IsFiniteType ((𝒦.homology b).over V) := by
-  set F := sliceAssociatedModule B S hS V
-  set L := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj
+  set L := ((sliceAssociatedModule B S hS V).mapHomologicalComplex (ComplexShape.up ℤ)).obj
     (S.zariskiRingedSite.restrictComplex 𝒦 V)
-  have : F.PreservesHomology := Functor.preservesHomologyOfExact F
-  have hLhom : ∀ j : ℤ, L.homology j ≅ F.obj ((𝒦.homology j).over V) := fun j =>
-    @ShortComplex.mapHomologyIso _ _ _ _ _ _
-      ((S.zariskiRingedSite.restrictComplex 𝒦 V :
-        CochainComplex (SheafOfModules.{u} (S.ringCatSheaf.over V)) ℤ).sc j) F
-      (Functor.preservesZeroMorphisms_of_additive F)
-      inferInstance inferInstance
-      (@Functor.PreservesHomology.preservesLeftHomologyOf _ _ _ _ _ _ F
-        (Functor.preservesZeroMorphisms_of_additive F)
-        ((S.zariskiRingedSite.restrictComplex 𝒦 V :
-          CochainComplex (SheafOfModules.{u} (S.ringCatSheaf.over V)) ℤ).sc j)
-        ‹F.PreservesHomology›) ≪≫
-      F.mapIso (restrictComplexHomologyIso S V 𝒦 j)
+  have hLhom (j : ℤ) := homologySliceAssociatedModuleIso B S hS V 𝒦 j
   have hLb : ((smallEtaleRingedSite B S hS).over
       ((opensToSmallEtale B S hS).obj V)).IsPseudoCoherentFrom (DerivedCategory.Q.obj L) b :=
-    RingedSite.isPseudoCoherentFrom_mono_general _ _ hét hmb
+    RingedSite.isPseudoCoherentFrom_mono _ _ hét hmb
   have hvan : ∀ i : ℤ, b < i →
       IsZero ((DerivedCategory.homologyFunctor
         (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
           ((smallEtaleRingedSite B S hS).over ((opensToSmallEtale B S hS).obj V)).O)) i).obj
             (DerivedCategory.Q.obj L)) := by
     intro i hi
-    refine IsZero.of_iso (IsZero.of_iso (F.map_isZero (hvanish i hi)) (hLhom i)) ?_
+    refine IsZero.of_iso (IsZero.of_iso ((sliceAssociatedModule B S hS V).map_isZero (hvanish i hi))
+      (hLhom i)) ?_
     exact (DerivedCategory.homologyFunctorFactors _ i).app L
-  have hftL := RingedSite.isFiniteType_homology_general
-    ((smallEtaleRingedSite B S hS).over ((opensToSmallEtale B S hS).obj V))
+  have hftL := RingedSite.isFiniteType_homology
+    (X := (smallEtaleRingedSite B S hS).over ((opensToSmallEtale B S hS).obj V))
     (DerivedCategory.Q.obj L) b hLb hvan
   refine isFiniteType_over_of_isFiniteType_over_associatedModule B S hS V (𝒦.homology b) ?_
   refine DCAG.SheafOfModules.Intrinsic.isFiniteType_of_iso ?_ hftL
@@ -334,11 +319,80 @@ public theorem isFiniteType_homology_over_of_sliceEtaleClause (V : S.Opens)
     (associatedModuleOverIso B S hS V).app (𝒦.homology b)
 
 omit [HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf)]
+  [HasDerivedCategory.{d'} (SheafOfModules.{u} (structureSheaf B S hS))] hZar in
+/-- Let `𝒦` be a complex of `𝒪_S`-modules and `V` an open of `S` with `ε_V^*(𝒦|_V)`
+`m`-pseudo-coherent.  If `m ≤ b` and `H^j(𝒦)|_V = 0` for `j > b`, then `𝒦|_V` is
+`b`-pseudo-coherent. -/
+private theorem isPseudoCoherentComplexFrom_over_of_sliceEtaleClause (V : S.Opens)
+    (𝒦 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ) (m b : ℤ) (hmb : m ≤ b)
+    (hét : SliceEtaleClause B S hS V (S.zariskiRingedSite.restrictComplex 𝒦 V) m)
+    (hvanish : ∀ j : ℤ, b < j → IsZero ((𝒦.homology j).over V)) :
+    (S.zariskiRingedSite.over V).IsPseudoCoherentComplexFrom
+      (S.zariskiRingedSite.restrictComplex 𝒦 V) b :=
+  RingedSite.isPseudoCoherentComplexFrom_of_isFiniteType_homology
+    (X := S.zariskiRingedSite.over V) (K := S.zariskiRingedSite.restrictComplex 𝒦 V) b
+    (fun j hj ↦ IsZero.of_iso (hvanish j hj) (restrictComplexHomologyIso S V 𝒦 j))
+    (DCAG.SheafOfModules.Intrinsic.isFiniteType_of_iso (restrictComplexHomologyIso S V 𝒦 b).symm
+      (isFiniteType_homology_over_of_sliceEtaleClause B S hS V 𝒦 m b hmb hét hvanish))
+
+omit [HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf)]
   [HasDerivedCategory.{d'} (SheafOfModules.{u} (structureSheaf B S hS))] in
-/-- Let `𝒦` be a complex of `𝒪_S`-modules, let `V` be an open of `S` and let `m : ℤ`. Suppose
-that for every open `W ≤ V` the complex `ε_W^*(𝒦|_W)` is `m`-pseudo-coherent on the small étale
-site of `W`, and that the cohomology of `𝒦` vanishes on `V` above `m + k`. Then `𝒦|_V` is
-`m`-pseudo-coherent on the localized small Zariski ringed site over `V`. -/
+/-- Let `P ⟶ 𝒦|_W ⟶ 𝒞|_W` be part of a distinguished triangle with `P` strictly perfect, and let
+`W'` be an open of `W`.  If `ε_{W'}^*(𝒦|_{W'})` is `m`-pseudo-coherent, then so is
+`ε_{W'}^*(𝒞|_{W'})`. -/
+private theorem sliceEtaleClause_of_distinguished {W W' : S.Opens} (h : W' ⟶ W)
+    (𝒦 𝒞 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ) (m : ℤ)
+    {P : CochainComplex (SheafOfModules.{u} (S.ringCatSheaf.over W)) ℤ}
+    (hP : IsStrictlyPerfect (S.ringCatSheaf.over W) P)
+    {C : DerivedCategory (SheafOfModules.{u} (S.ringCatSheaf.over W))}
+    {α : DerivedCategory.Q.obj P ⟶
+      DerivedCategory.Q.obj (S.zariskiRingedSite.restrictComplex 𝒦 W)}
+    {β : DerivedCategory.Q.obj (S.zariskiRingedSite.restrictComplex 𝒦 W) ⟶ C}
+    {γ : C ⟶ (DerivedCategory.Q.obj P)⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk α β γ ∈ distinguishedTriangles)
+    (eC : DerivedCategory.Q.obj (S.zariskiRingedSite.restrictComplex 𝒞 W) ≅ C)
+    (hét : SliceEtaleClause B S hS W' (S.zariskiRingedSite.restrictComplex 𝒦 W') m) :
+    SliceEtaleClause B S hS W' (S.zariskiRingedSite.restrictComplex 𝒞 W') m := by
+  set R := SheafOfModules.overMap.{u} S.ringCatSheaf h
+  set G := sliceAssociatedModule B S hS W'
+  have : PreservesFiniteLimits R :=
+    DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteLimits h
+  have : PreservesFiniteColimits R :=
+    DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteColimits h
+  have : R.Additive := Functor.additive_of_preserves_binary_products R
+  have e (𝒦 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ) :=
+    DerivedCategory.Q.mapIso ((G.mapHomologicalComplex (ComplexShape.up ℤ)).mapIso
+      ((DCAG.SheafOfModules.overFunctorMapComplexIso.{u} S.ringCatSheaf h).app 𝒦))
+  refine RingedSite.isPseudoCoherentFrom_of_iso _ m
+    (RingedSite.isPseudoCoherentFrom_of_distinguished_one _ m _
+      (G.mapDerivedCategory.map_distinguished _ (R.mapDerivedCategory.map_distinguished _ hT))
+        (RingedSite.isPseudoCoherentFrom_of_iso _ (m + 1)
+          (RingedSite.isPseudoCoherentFrom_Q_of_isStrictlyPerfect
+            ((smallEtaleRingedSite B S hS).over ((opensToSmallEtale B S hS).obj W')) _
+            (isStrictlyPerfect_sliceAssociatedModule B S hS W'
+              (SheafOfModules.isStrictlyPerfect_overMap S.ringCatSheaf h hP)) (m + 1))
+          (mapDerivedCategoryIso G (mapDerivedCategoryIso R (Iso.refl _))).symm)
+        (RingedSite.isPseudoCoherentFrom_of_iso _ m hét
+          ((mapDerivedCategoryIso G (mapDerivedCategoryIso R (Iso.refl _))).symm ≪≫
+            e 𝒦))) ?_
+  exact (e 𝒞).symm ≪≫ mapDerivedCategoryIso G (mapDerivedCategoryIso R eC)
+
+omit [HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf)] in
+/-- Every object of the derived category of modules on an open `W` is represented by the restriction
+of a complex of `𝒪_S`-modules. -/
+private theorem exists_restrictComplex_iso (W : S.Opens)
+    (C : DerivedCategory (SheafOfModules.{u} (S.ringCatSheaf.over W))) :
+    ∃ 𝒞 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ,
+      Nonempty (DerivedCategory.Q.obj (S.zariskiRingedSite.restrictComplex 𝒞 W) ≅ C) :=
+  ⟨opensExtendComplex S W (DerivedCategory.Q.objPreimage C),
+    ⟨DerivedCategory.Q.mapIso (opensExtendComplexIso S W _) ≪≫
+      DerivedCategory.Q.objObjPreimageIso C⟩⟩
+
+omit [HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf)]
+  [HasDerivedCategory.{d'} (SheafOfModules.{u} (structureSheaf B S hS))] in
+/-- Let `𝒦` be a complex of `𝒪_S`-modules and `V` an open of `S` with `ε_W^*(𝒦|_W)`
+`m`-pseudo-coherent for all opens `W ≤ V`.  If `H^j(𝒦)|_V = 0` for `j > m + k`, then `𝒦|_V` is
+`m`-pseudo-coherent. -/
 public theorem isPseudoCoherentFrom_over_of_gap (k : ℕ) :
     ∀ (m : ℤ) (V : S.Opens) (𝒦 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ),
       (∀ W : S.Opens, W ≤ V →
@@ -346,113 +400,44 @@ public theorem isPseudoCoherentFrom_over_of_gap (k : ℕ) :
       (∀ j : ℤ, m + (k : ℤ) < j → IsZero ((𝒦.homology j).over V)) →
       (S.zariskiRingedSite.over V).IsPseudoCoherentFrom
         (DerivedCategory.Q.obj (S.zariskiRingedSite.restrictComplex 𝒦 V)) m := by
-  have hpc : ∀ (V : S.Opens) (𝒦 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ) (m b : ℤ),
-      m ≤ b → SliceEtaleClause B S hS V (S.zariskiRingedSite.restrictComplex 𝒦 V) m →
-      (∀ j : ℤ, b < j → IsZero ((𝒦.homology j).over V)) →
-      (S.zariskiRingedSite.over V).IsPseudoCoherentComplexFrom
-        (S.zariskiRingedSite.restrictComplex 𝒦 V) b := fun V 𝒦 m b hmb hét hv =>
-    RingedSite.isPseudoCoherentComplexFrom_of_isFiniteType_homology_general
-      (S.zariskiRingedSite.over V) (S.zariskiRingedSite.restrictComplex 𝒦 V) b
-      (fun j hj => IsZero.of_iso (hv j hj) (restrictComplexHomologyIso S V 𝒦 j))
-      (DCAG.SheafOfModules.Intrinsic.isFiniteType_of_iso
-        (restrictComplexHomologyIso S V 𝒦 b).symm
-        (isFiniteType_homology_over_of_sliceEtaleClause B S hS V 𝒦 m b hmb hét hv))
   induction k with
   | zero =>
     intro m V 𝒦 hét hvan
-    exact ⟨_, hpc V 𝒦 m m le_rfl (hét V le_rfl) fun j hj => hvan j (by push_cast; omega),
-      ⟨Iso.refl _⟩⟩
+    exact ⟨_, isPseudoCoherentComplexFrom_over_of_sliceEtaleClause B S hS V 𝒦 m m le_rfl
+      (hét V le_rfl) fun j hj ↦ hvan j (by push_cast; lia), ⟨Iso.refl _⟩⟩
   | succ k ih =>
     intro m V 𝒦 hét hvan
-    have hpcb := hpc V 𝒦 m (m + (k : ℤ) + 1) (by omega) (hét V le_rfl)
-      fun j hj => hvan j (by push_cast; omega)
-    have hsieve :=
-      RingedSite.approximationSieve_mem_of_isPseudoCoherentComplexFrom_over
-        S.zariskiRingedSite 𝒦 (m + (k : ℤ) + 1) V hpcb
     refine RingedSite.isPseudoCoherentFrom_over_restrictComplex_of_locally
-      S.zariskiRingedSite 𝒦 m V _ hsieve ?_
-    intro W g hW
-    obtain ⟨P, hP, α, hαiso, hαepi⟩ := hW
-    obtain ⟨Cn, β, γ, hT⟩ := distinguished_cocone_triangle (DerivedCategory.Q.map α)
-    have hCvan : ∀ j : ℤ, m + (k : ℤ) + 1 ≤ j →
-        IsZero ((DerivedCategory.homologyFunctor
-          (SheafOfModules.{u}
-            (DCAG.SheafOfModules.Tensor.ringSheaf (S.zariskiRingedSite.over W).O)) j).obj Cn) :=
-      isZero_homology_obj₃_of_distinguished (m + (k : ℤ) + 1) _ hT
-        (fun j hj => isIso_homologyFunctor_map_Q_map α j (hαiso j hj))
-        (epi_homologyFunctor_map_Q_map α (m + (k : ℤ) + 1) hαepi)
-    set Ccpx := DerivedCategory.Q.objPreimage Cn
-    have eC : DerivedCategory.Q.obj Ccpx ≅ Cn := DerivedCategory.Q.objObjPreimageIso Cn
-    set 𝒞 := opensExtendComplex S W Ccpx
-    have e𝒞 : S.zariskiRingedSite.restrictComplex 𝒞 W ≅ Ccpx := opensExtendComplexIso S W Ccpx
-    have hvanC : ∀ j : ℤ, m + (k : ℤ) < j → IsZero ((𝒞.homology j).over W) := by
-      intro j hj
-      refine IsZero.of_iso (hCvan j (by omega)) ?_
-      refine (restrictComplexHomologyIso S W 𝒞 j).symm ≪≫ ?_
-      refine (HomologicalComplex.homologyFunctor
-        (SheafOfModules.{u} (S.ringCatSheaf.over W)) (ComplexShape.up ℤ) j).mapIso e𝒞 ≪≫ ?_
-      exact ((DerivedCategory.homologyFunctorFactors
-        (SheafOfModules.{u} (S.ringCatSheaf.over W)) j).app Ccpx).symm ≪≫
-          (DerivedCategory.homologyFunctor (SheafOfModules.{u} (S.ringCatSheaf.over W)) j).mapIso eC
-    have hétC : ∀ W' : S.Opens, W' ≤ W →
-        SliceEtaleClause B S hS W' (S.zariskiRingedSite.restrictComplex 𝒞 W') m := by
-      intro W' hW'
-      set h : W' ⟶ W := homOfLE hW'
-      set R := SheafOfModules.overMap.{u} S.ringCatSheaf h
-      set G := sliceAssociatedModule B S hS W'
-      have : PreservesFiniteLimits R :=
-        DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteLimits h
-      have : PreservesFiniteColimits R :=
-        DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteColimits h
-      have : R.Additive := Functor.additive_of_preserves_binary_products R
-      have hT₂ : (G.mapDerivedCategory.mapTriangle.obj
-          (R.mapDerivedCategory.mapTriangle.obj (Triangle.mk (DerivedCategory.Q.map α) β γ))) ∈
-          distinguishedTriangles :=
-        G.mapDerivedCategory.map_distinguished _ (R.mapDerivedCategory.map_distinguished _ hT)
-      have h₁ : ((smallEtaleRingedSite B S hS).over
-          ((opensToSmallEtale B S hS).obj W')).IsPseudoCoherentFrom
-          (G.mapDerivedCategory.obj (R.mapDerivedCategory.obj (DerivedCategory.Q.obj P)))
-          (m + 1) := by
-        refine RingedSite.isPseudoCoherentFrom_of_iso _ (m + 1) ?_
-          (mapDerivedCategoryIso G (mapDerivedCategoryIso R (Iso.refl _))).symm
-        refine RingedSite.isPseudoCoherentFrom_Q_of_isStrictlyPerfect_general
-          ((smallEtaleRingedSite B S hS).over ((opensToSmallEtale B S hS).obj W')) _ ?_ (m + 1)
-        exact isStrictlyPerfect_sliceAssociatedModule B S hS W'
-          (RingedSite.isStrictlyPerfect_overMap S.ringCatSheaf h hP)
-      have h₂ : ((smallEtaleRingedSite B S hS).over
-          ((opensToSmallEtale B S hS).obj W')).IsPseudoCoherentFrom
-          (G.mapDerivedCategory.obj (R.mapDerivedCategory.obj
-            (DerivedCategory.Q.obj (S.zariskiRingedSite.restrictComplex 𝒦 W)))) m := by
-        refine RingedSite.isPseudoCoherentFrom_of_iso _ m
-          (hét W' (hW'.trans (leOfHom g))) ?_
-        refine (mapDerivedCategoryIso G (mapDerivedCategoryIso R (Iso.refl _))).symm ≪≫ ?_
-        exact DerivedCategory.Q.mapIso ((G.mapHomologicalComplex (ComplexShape.up ℤ)).mapIso
-          ((DCAG.SheafOfModules.overFunctorMapComplexIso.{u} S.ringCatSheaf h).app 𝒦))
-      refine RingedSite.isPseudoCoherentFrom_of_iso _ m
-        (RingedSite.isPseudoCoherentFrom_of_distinguished_one_general
-          _ m _ hT₂ h₁ h₂) ?_
-      exact DerivedCategory.Q.mapIso ((G.mapHomologicalComplex (ComplexShape.up ℤ)).mapIso
-          (((DCAG.SheafOfModules.overFunctorMapComplexIso.{u} S.ringCatSheaf h).app 𝒞).symm ≪≫
-            (R.mapHomologicalComplex (ComplexShape.up ℤ)).mapIso e𝒞)) ≪≫
-        mapDerivedCategoryIso G (mapDerivedCategoryIso R eC)
-    have hCm : (S.zariskiRingedSite.over W).IsPseudoCoherentFrom
-        (DerivedCategory.Q.obj (S.zariskiRingedSite.restrictComplex 𝒞 W)) m :=
-      ih m W 𝒞 hétC hvanC
-    refine RingedSite.isPseudoCoherentFrom_of_distinguished_two_general
+      S.zariskiRingedSite 𝒦 m V _
+      ((RingedSite.isPseudoCoherentComplexFrom_over_iff
+        S.zariskiRingedSite 𝒦 (m + (k : ℤ) + 1) V).1
+        (isPseudoCoherentComplexFrom_over_of_sliceEtaleClause B S hS V 𝒦 m (m + (k : ℤ) + 1)
+          (by lia) (hét V le_rfl) fun j hj ↦ hvan j (by push_cast; lia))) ?_
+    rintro W g ⟨P, hP, α, hαiso, hαepi⟩
+    obtain ⟨C, β, γ, hT⟩ := distinguished_cocone_triangle (DerivedCategory.Q.map α)
+    obtain ⟨𝒞, ⟨eC⟩⟩ := exists_restrictComplex_iso S W C
+    refine RingedSite.isPseudoCoherentFrom_of_distinguished_two
       (S.zariskiRingedSite.over W) m _ hT
-      (RingedSite.isPseudoCoherentFrom_Q_of_isStrictlyPerfect_general
-        (S.zariskiRingedSite.over W) P hP m)
-      ?_
-    exact RingedSite.isPseudoCoherentFrom_of_iso _ m hCm
-      (eC.symm ≪≫ DerivedCategory.Q.mapIso e𝒞.symm)
+      (RingedSite.isPseudoCoherentFrom_Q_of_isStrictlyPerfect
+        (S.zariskiRingedSite.over W) P hP m) ?_
+    refine RingedSite.isPseudoCoherentFrom_of_iso _ m (ih m W 𝒞 (fun W' hW' ↦
+      sliceEtaleClause_of_distinguished B S hS (homOfLE hW') 𝒦 𝒞 m hP hT eC
+        (hét W' (hW'.trans (leOfHom g)))) fun j hj ↦ ?_) eC.symm
+    refine ((DerivedCategory.isLE_iff _ _).1
+      (DerivedCategory.triangle_obj₃_isLE_of_approximation _ hT
+      (m + (k : ℤ) + 1)
+      (fun j hj ↦ (DerivedCategory.isIso_homologyFunctor_map_Q_map_iff α j).2 (hαiso j hj))
+      ((DerivedCategory.epi_homologyFunctor_map_Q_map_iff α (m + (k : ℤ) + 1)).2 hαepi))
+      j (by lia)).of_iso ?_
+    exact (restrictComplexHomologyIso S W 𝒞 j).symm ≪≫ ((DerivedCategory.homologyFunctorFactors
+      (SheafOfModules.{u} (S.ringCatSheaf.over W)) j).app _).symm ≪≫
+        (DerivedCategory.homologyFunctor (SheafOfModules.{u} (S.ringCatSheaf.over W)) j).mapIso eC
 
 /-! ### Eliminating the induction variable -/
 
 omit hZar in
-/-- If `ε^*E` is
-`m`-pseudo-coherent on the small étale site of `S`, then for every open `W` of `S` and every
-complex `𝒦` representing `E` the complex `ε_W^*(𝒦|_W)` is `m`-pseudo-coherent on the small étale
-site of `W`. -/
+/-- Let `𝒦` be a complex that represents an object `E` of `D(𝒪_S)`.  If `ε^*E` is
+`m`-pseudo-coherent, then so is `ε_W^*(𝒦|_W)` for every open `W` of `S`. -/
 public theorem sliceEtaleClause_of_isPseudoCoherentFromSmallEtale
     (E : DerivedCategory (SheafOfModules.{u} S.ringCatSheaf)) (m : ℤ)
     (hE : (smallEtaleRingedSite B S hS).IsPseudoCoherentFrom
@@ -467,7 +452,7 @@ public theorem sliceEtaleClause_of_isPseudoCoherentFromSmallEtale
       ((opensToSmallEtale B S hS).obj W)) :=
     DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits _
   refine RingedSite.isPseudoCoherentFrom_of_iso _ m
-    (RingedSite.isPseudoCoherentFrom_derivedRestriction_general
+    (RingedSite.isPseudoCoherentFrom_derivedRestriction
       (smallEtaleRingedSite B S hS)
       ((associatedModuleOfSheaf B S hS).mapDerivedCategory.obj E) m hE
       ((opensToSmallEtale B S hS).obj W)) ?_
@@ -477,10 +462,30 @@ public theorem sliceEtaleClause_of_isPseudoCoherentFromSmallEtale
       ((opensToSmallEtale B S hS).obj W))
     (mapDerivedCategoryIso (associatedModuleOfSheaf B S hS) eK)
 
-/-- Given derived-category models of the slices of the small Zariski and small étale sites of
-`S`: if `ε^*E` is `m`-pseudo-coherent on the small étale site of `S`, then `E` is
-`m`-pseudo-coherent on the small Zariski site. -/
-public theorem associatedModuleToPseudoCoherent_of_slices
+/-- Let `𝒦` be a complex that represents an object `E` of `D(𝒪_S)` with `ε^*E` `m`-pseudo-coherent.
+If the cohomology of `E` vanishes on an open `V` in degrees above `b`, then `𝒦|_V` is
+`m`-pseudo-coherent. -/
+private theorem isPseudoCoherentFrom_over_of_isZero_homology
+    (E : DerivedCategory (SheafOfModules.{u} S.ringCatSheaf)) (m : ℤ)
+    (hE : (smallEtaleRingedSite B S hS).IsPseudoCoherentFrom
+      ((associatedModuleOfSheaf B S hS).mapDerivedCategory.obj E) m)
+    (𝒦 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ)
+    (eK : DerivedCategory.Q.obj 𝒦 ≅ E) (V : S.Opens) (b : ℤ)
+    (hb : ∀ j : ℤ, b < j → IsZero ((((DerivedCategory.homologyFunctor
+      (SheafOfModules.{u} S.ringCatSheaf) j).obj E)).over V)) :
+    (S.zariskiRingedSite.over V).IsPseudoCoherentFrom
+      (DerivedCategory.Q.obj (S.zariskiRingedSite.restrictComplex 𝒦 V)) m := by
+  refine isPseudoCoherentFrom_over_of_gap B S hS (b - m).toNat m V 𝒦 (fun W _ ↦
+    sliceEtaleClause_of_isPseudoCoherentFromSmallEtale B S hS E m hE 𝒦 eK W) fun j hj ↦ ?_
+  have := Int.self_le_toNat (b - m)
+  exact (hb j (by lia)).of_iso ((SheafOfModules.overFunctor.{u} S.ringCatSheaf V).mapIso
+    (((DerivedCategory.homologyFunctorFactors
+      (SheafOfModules.{u} S.ringCatSheaf) j).app 𝒦).symm ≪≫
+        (DerivedCategory.homologyFunctor (SheafOfModules.{u} S.ringCatSheaf) j).mapIso eK))
+
+/-- If `ε^*E` is `m`-pseudo-coherent, then so is `E`, for any derived categories of modules on the
+slices of the two sites. -/
+public theorem isPseudoCoherentFromZariski_of_slices
     (E : DerivedCategory (SheafOfModules.{u} S.ringCatSheaf)) (m : ℤ)
     (hE : (smallEtaleRingedSite B S hS).IsPseudoCoherentFrom
       ((associatedModuleOfSheaf B S hS).mapDerivedCategory.obj E) m) :
@@ -491,30 +496,10 @@ public theorem associatedModuleToPseudoCoherent_of_slices
   obtain ⟨𝒦, eK⟩ : Σ' 𝒦 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ,
       DerivedCategory.Q.obj 𝒦 ≅ E :=
     ⟨DerivedCategory.Q.objPreimage E, DerivedCategory.Q.objObjPreimageIso E⟩
-  have hétAll : ∀ W : S.Opens,
-      SliceEtaleClause B S hS W (S.zariskiRingedSite.restrictComplex 𝒦 W) m := fun W =>
-    sliceEtaleClause_of_isPseudoCoherentFromSmallEtale B S hS E m hE 𝒦 eK W
-  have hhom : ∀ (j : ℤ) (V : S.Opens), ((𝒦.homology j).over V) ≅
-      (((DerivedCategory.homologyFunctor (SheafOfModules.{u} S.ringCatSheaf) j).obj E).over V) :=
-    fun j V => (SheafOfModules.overFunctor.{u} S.ringCatSheaf V).mapIso
-      (((DerivedCategory.homologyFunctorFactors
-        (SheafOfModules.{u} S.ringCatSheaf) j).app 𝒦).symm ≪≫
-          (DerivedCategory.homologyFunctor (SheafOfModules.{u} S.ringCatSheaf) j).mapIso eK)
-  have key : ∀ (V : S.Opens) (b : ℤ), (∀ j : ℤ, b < j →
-        IsZero ((((DerivedCategory.homologyFunctor
-          (SheafOfModules.{u} S.ringCatSheaf) j).obj E)).over V)) →
-      (S.zariskiRingedSite.over V).IsPseudoCoherentFrom
-        (DerivedCategory.Q.obj (S.zariskiRingedSite.restrictComplex 𝒦 V)) m := by
-    intro V b hb
-    refine isPseudoCoherentFrom_over_of_gap B S hS (b - m).toNat m V 𝒦
-      (fun W _ => hétAll W) fun j hj => ?_
-    refine IsZero.of_iso (hb j ?_) (hhom j V)
-    have := Int.self_le_toNat (b - m)
-    omega
-  refine @RingedSite.isPseudoCoherentFrom_of_locally_general.{_, _, _, d, dz}
-    S.zariskiRingedSite inferInstance inferInstance inferInstance inferInstance
-    (inferInstance : HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf))
-    (fun openSet => hZar openSet) E m fun U => ?_
+  refine @RingedSite.isPseudoCoherentFrom_of_locally.{_, _, _, d, dz}
+    S.zariskiRingedSite inferInstance inferInstance (fun openSet ↦ hZar openSet) inferInstance
+    inferInstance (inferInstance : HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf))
+    E m fun U ↦ ?_
   refine ⟨(Sieve.ofObjects
     (Subtype.val : {V : S.Opens // ∃ b : ℤ, ∀ j : ℤ, b < j →
       IsZero ((((DerivedCategory.homologyFunctor
@@ -524,7 +509,8 @@ public theorem associatedModuleToPseudoCoherent_of_slices
   · intro V f hf
     obtain ⟨⟨V', b, hb⟩, ⟨c⟩⟩ := (Sieve.mem_ofObjects_iff _ f).mp hf
     refine RingedSite.isPseudoCoherentFrom_of_iso _ m
-      (key V b fun j hj => DCAG.SheafOfModules.isZero_over_of_hom _ c (hb j hj)) ?_
+      (isPseudoCoherentFrom_over_of_isZero_homology B S hS E m hE 𝒦 eK V b fun j hj ↦
+        DCAG.SheafOfModules.isZero_over_of_hom _ c (hb j hj)) ?_
     exact (mapDerivedCategoryIso (SheafOfModules.overFunctor.{u} S.ringCatSheaf V) eK).symm
 
 end Descent
@@ -536,45 +522,36 @@ section Main
 variable [HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf)]
   [HasDerivedCategory.{d'} (SheafOfModules.{u} (structureSheaf B S hS))]
 
-/-- A model of `D(𝒪_S)` at the `AlgebraicGeometry.RingedSite.ringSheaf` spelling in which the
-pseudo-coherence predicate asks for one. -/
+/-- A derived category of `𝒪_S`-modules, as one of modules on the small Zariski ringed site of `S`.
+-/
 local instance hasDerivedCategory_zariskiRingedSite :
     HasDerivedCategory.{d}
       (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.zariskiRingedSite.O)) :=
   inferInstanceAs (HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf))
 
-/-- If `ε^*E` is `m`-pseudo-coherent on the small étale site of `S` then `E` is
-`m`-pseudo-coherent on the small Zariski site of `S`, `ε` being the comparison of ringed sites and
-the derived functor being `CategoryTheory.Functor.mapDerivedCategory` of the associated-module
-functor. -/
-@[stacks 08HE "clause (2) ⇒ (1): if `ε^*E` is `m`-pseudo-coherent on the small étale site of
-  `S` then `E` is `m`-pseudo-coherent on the small Zariski site of `S`, `ε` being the
-  comparison of ringed sites of Stacks 08H7."]
-public theorem associatedModuleToPseudoCoherent
+/-- Let `E` be an object of `D(𝒪_S)`.  If `ε^*E` is `m`-pseudo-coherent on the small étale site of
+`S`, then `E` is `m`-pseudo-coherent. -/
+@[stacks 08HE "(2) ⇒ (1)"]
+public theorem isPseudoCoherentFromZariski_of_isPseudoCoherentFromSmallEtale
     (E : DerivedCategory (SheafOfModules.{u} S.ringCatSheaf)) (m : ℤ) :
-    AssociatedModuleToPseudoCoherent B S hS E m := by
+    IsPseudoCoherentFromSmallEtale B S hS E m → IsPseudoCoherentFromZariski S E m := by
   intro hE
   have hZar : ∀ W : S.Opens, HasDerivedCategory (SheafOfModules.{u} (S.ringCatSheaf.over W)) :=
-    fun _ => HasDerivedCategory.standard _
+    fun _ ↦ HasDerivedCategory.standard _
   have hEt : ∀ T : SmallEtale B S hS,
       HasDerivedCategory (SheafOfModules.{u} ((structureSheaf B S hS).over T)) :=
-    fun _ => HasDerivedCategory.standard _
-  exact associatedModuleToPseudoCoherent_of_slices B S hS E m hE
+    fun _ ↦ HasDerivedCategory.standard _
+  exact isPseudoCoherentFromZariski_of_slices B S hS E m hE
 
-/-- Let `S` be a scheme, let `E` be an object of `D(𝒪_S)` and let `m` be an integer. Then `E` is
-`m`-pseudo-coherent on the small Zariski site of `S` if and only if `ε^*E` is `m`-pseudo-coherent
-on the small étale site of `S`, where `ε : (S_étale, 𝒪) ⟶ (S_Zar, 𝒪_S)` is the comparison of
-ringed sites. -/
+/-- An object `E` of `D(𝒪_S)` is `m`-pseudo-coherent if and only if `ε^*E` is `m`-pseudo-coherent on
+the small étale site of `S`. -/
 @[stacks 08HE]
-public theorem pseudoCoherentIffAssociatedModule
+public theorem isPseudoCoherentFromZariski_iff
     (E : DerivedCategory (SheafOfModules.{u} S.ringCatSheaf)) (m : ℤ) :
-    PseudoCoherentIffAssociatedModule B S hS E m :=
-  pseudoCoherentIff_of_imp B S hS E m
-    (pseudoCoherentToAssociatedModule_of_slice_exact B S hS E m)
-    (associatedModuleToPseudoCoherent B S hS E m)
+    IsPseudoCoherentFromZariski S E m ↔ IsPseudoCoherentFromSmallEtale B S hS E m :=
+  ⟨isPseudoCoherentFromSmallEtale_of_isPseudoCoherentFromZariski B S hS E m,
+    isPseudoCoherentFromZariski_of_isPseudoCoherentFromSmallEtale B S hS E m⟩
 
 end Main
 
 end AlgebraicGeometry.SmallEtale
-
-end

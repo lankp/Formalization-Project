@@ -9,7 +9,8 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Morphisms.Support.ZeroDimensionalTestModules
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.IdealSheafStalk
 public import Preliminaries.CohomologyOfSheaves.StalkAdicHomologyBridge
-public import SchemeTheory.ConstructionsOfSchemes.F6Rank89.IdealSheafStalk
+public import SchemeTheory.ConstructionsOfSchemes.IdealSheafStalk
+public import SchemeTheory.Varieties.CurveLocalRing.EffectiveCartier
 
 /-!
 # The stalk of the ideal-power test module, and its pullback

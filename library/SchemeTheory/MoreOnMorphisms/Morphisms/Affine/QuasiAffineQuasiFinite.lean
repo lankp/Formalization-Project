@@ -2,79 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Affine/QuasiAffineQuasiFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 public import SchemeTheory.MorphismsOfSchemes.Affine.QuasiAffineStability
 public import SchemeTheory.PropertiesOfSchemes.AmpleCluster.QuasiAffineAndImmersion
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # A separated quasi-finite morphism of schemes is quasi-affine
 
-Stacks 02LR is the quasi-affineness half of Zariski's main theorem. Let `f : X ⟶ S` be a
-quasi-finite separated morphism of schemes and let `ν : S' ⟶ S` be the normalization of `S` in
-`X`, so that `f` factors as `f' : X ⟶ S'` followed by `ν`. Then `f'` is a quasi-compact open
-immersion and `ν` is integral; in particular `f` is quasi-affine.
-
-The factorization and both of its properties are Mathlib's: `ν` is
-`AlgebraicGeometry.Scheme.Hom.fromNormalization`, which is integral for any quasi-compact
-quasi-separated `f`, and `f'` is `AlgebraicGeometry.Scheme.Hom.toNormalization`, which is
-quasi-compact always and an open immersion exactly under the hypotheses of Stacks 02LR, by
-`AlgebraicGeometry.Scheme.Hom.exists_isIso_morphismRestrict_toNormalization` — Mathlib's form of
-Stacks 03GW, the lemma the source cites.
-
-What this file adds is the "in particular": quasi-affineness is read off the factorization
-through Stacks 01SN, stability of quasi-affine morphisms under composition, once each factor is
-known to be quasi-affine. A quasi-compact immersion is quasi-affine because the inverse image of
-an affine open of the target is a quasi-compact locally closed subscheme of an affine scheme,
-which is quasi-affine by Stacks 0BCK; and an affine morphism is quasi-affine because the inverse
-image of an affine open is affine.
-
-"Quasi-finite" is Stacks 02NG, that is, locally quasi-finite and of finite type, so in Mathlib's
-vocabulary `AlgebraicGeometry.LocallyQuasiFinite`, `AlgebraicGeometry.LocallyOfFiniteType` and
-`AlgebraicGeometry.QuasiCompact` together. The local-of-finite-type conjunct is not redundant:
-Mathlib's `AlgebraicGeometry.LocallyQuasiFinite` omits the finite-type condition of Stacks 00PL,
-and Stacks 02LR is false without it — `Spec ℚ ⟶ Spec ℤ` is a separated, quasi-compact morphism
-which is locally quasi-finite in Mathlib's sense and is not quasi-affine, `ℚ` not being a
-finitely generated `ℤ`-algebra. See the implementation notes of
-`AlgebraicSpaceTheory.AlgebraicSpaces.Descent.SeparatedQuasiFiniteEtaleDescent`.
+A separated, quasi-compact, locally quasi-finite morphism `X ⟶ S` locally of finite type factors as
+a quasi-compact open immersion into the normalization of `S` in `X` followed by an integral
+morphism. Both are quasi-affine, hence so is the composition. The condition of finite type is not
+part of Mathlib's `AlgebraicGeometry.LocallyQuasiFinite`; `Spec ℚ ⟶ Spec ℤ` is not quasi-affine.
 
 ## Main results
 
-* `AlgebraicGeometry.isQuasiAffineHom_of_isAffineHom`: an affine morphism of schemes is
-  quasi-affine.
-* `AlgebraicGeometry.isQuasiAffineHom_of_isImmersion`: a quasi-compact immersion of schemes is
-  quasi-affine.
-* `AlgebraicGeometry.isQuasiAffineHom_of_locallyQuasiFinite` is the "in particular" clause of
-  Stacks 02LR: a separated quasi-finite morphism of schemes is quasi-affine.
-* `AlgebraicGeometry.isSeparated_inf_quasiFinite_le_isQuasiAffineHom` is the same statement as a
-  containment of morphism properties, which is the shape in which
-  `AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isSeparated_inf_quasiFinite`
-  consumes Stacks 02LR.
-* `AlgebraicGeometry.exists_isAffineOpen_containing_finite_of_locallyQuasiFinite` is Stacks 07S0:
-  over an affine base, every finite set of points of the source of a separated quasi-finite
-  morphism lies in a single affine open.
-
-## Implementation notes
-
-The two helper lemmas are stated as lemmas rather than registered as instances. They would both
-fire on every search for `AlgebraicGeometry.IsQuasiAffineHom`, and the second would do so from
-the pair of unrelated hypotheses `AlgebraicGeometry.IsImmersion` and
-`AlgebraicGeometry.QuasiCompact`; the composition below names them explicitly instead.
+* `AlgebraicGeometry.isQuasiAffineHom_of_isAffineHom`: affine morphisms are quasi-affine.
+* `AlgebraicGeometry.isQuasiAffineHom_of_isImmersion`: quasi-compact immersions are quasi-affine.
+* `AlgebraicGeometry.isQuasiAffineHom_of_locallyQuasiFinite`: separated quasi-finite morphisms are
+  quasi-affine (Tag 02LR).
+* `AlgebraicGeometry.isSeparated_inf_quasiFinite_le_isQuasiAffineHom`: the same as an inclusion of
+  properties of morphisms.
+* `AlgebraicGeometry.exists_isAffineOpen_containing_finite_of_locallyQuasiFinite`: finitely many
+  points of a separated quasi-finite scheme over an affine base lie in one affine open (Tag 07S0).
 
 ## References
 
-* [Stacks Project, Tag 02LR](https://stacks.math.columbia.edu/tag/02LR)
-* [Stacks Project, Tag 07S0](https://stacks.math.columbia.edu/tag/07S0)
-* [Stacks Project, Tag 01ZY](https://stacks.math.columbia.edu/tag/01ZY)
-* [Stacks Project, Tag 03GW](https://stacks.math.columbia.edu/tag/03GW)
-* [Stacks Project, Tag 01SM](https://stacks.math.columbia.edu/tag/01SM)
-* [Stacks Project, Tag 01SN](https://stacks.math.columbia.edu/tag/01SN)
-* [Stacks Project, Tag 0BCK](https://stacks.math.columbia.edu/tag/0BCK)
-* [Stacks Project, Tag 02NG](https://stacks.math.columbia.edu/tag/02NG)
+* [Stacks Project, Lemma 37.43.2 (Tag 02LR)](https://stacks.math.columbia.edu/tag/02LR)
+* [Stacks Project, Lemma 37.45.1 (Tag 07S0)](https://stacks.math.columbia.edu/tag/07S0)
+* [Stacks Project, Lemma 28.30.5 (Tag 01ZY)](https://stacks.math.columbia.edu/tag/01ZY)
+* [Stacks Project, Lemma 37.43.1 (Tag 03GW)](https://stacks.math.columbia.edu/tag/03GW)
+* [Stacks Project, Lemma 29.13.3 (Tag 01SM)](https://stacks.math.columbia.edu/tag/01SM)
+* [Stacks Project, Lemma 29.13.4 (Tag 01SN)](https://stacks.math.columbia.edu/tag/01SN)
+* [Stacks Project, Lemma 28.28.2 (Tag 0BCK)](https://stacks.math.columbia.edu/tag/0BCK)
+* [Stacks Project, Lemma 29.21.7 (Tag 02NG)](https://stacks.math.columbia.edu/tag/02NG)
 -/
 
 @[expose] public section
@@ -87,16 +52,15 @@ namespace AlgebraicGeometry
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- An affine morphism of schemes is quasi-affine: the inverse image of an affine open of the
-target is affine, hence quasi-affine. -/
+/-- An affine morphism of schemes is quasi-affine: the inverse image of an affine open of the target
+is affine, hence quasi-affine. -/
 lemma isQuasiAffineHom_of_isAffineHom [IsAffineHom f] : IsQuasiAffineHom f := by
   refine ⟨fun U hU ↦ ?_⟩
   have : IsAffine (f ⁻¹ᵁ U).toScheme := hU.preimage f
   infer_instance
 
-/-- **Stacks Project, Tag 0BCK, relative form.** A quasi-compact immersion of schemes is
-quasi-affine: the inverse image of an affine open `U` of the target is a quasi-compact locally
-closed subscheme of the affine scheme `U`. -/
+/-- A quasi-compact immersion of schemes is quasi-affine: the inverse image of an affine open `U` of
+the target is a quasi-compact locally closed subscheme of the affine scheme `U`. -/
 @[ega "II 5.1.10" "(i), special case"]
 lemma isQuasiAffineHom_of_isImmersion [IsImmersion f] [QuasiCompact f] :
     IsQuasiAffineHom f := by
@@ -106,14 +70,8 @@ lemma isQuasiAffineHom_of_isImmersion [IsImmersion f] [QuasiCompact f] :
   have : IsAffine U.toScheme := hU
   exact Scheme.IsQuasiAffine.of_isImmersion (f ∣_ U)
 
-/-- **Stacks Project, Tag 02LR, quasi-affineness.** A separated quasi-finite morphism of schemes
-is quasi-affine.
-
-It factors as the morphism to the normalization of the target in the source, which is a
-quasi-compact open immersion and hence quasi-affine, followed by the normalization, which is
-integral and hence affine and hence quasi-affine; quasi-affine morphisms are stable under
-composition by Stacks 01SN. -/
-@[stacks 02LR "quasi-affineness",
+/-- A separated quasi-finite morphism of schemes is quasi-affine. -/
+@[stacks 02LR,
   ega "IV 18.12.12",
   ega "II 6.2.7" "more general",
   ega "III 4.4.12" "(i) quasi-affine",
@@ -126,14 +84,9 @@ theorem isQuasiAffineHom_of_locallyQuasiFinite [IsSeparated f] [LocallyQuasiFini
     (isQuasiAffineHom_of_isImmersion f.toNormalization)
     (isQuasiAffineHom_of_isAffineHom f.fromNormalization)
 
-/-- **Stacks Project, Tag 02LR** as a containment of morphism properties: the separated
-quasi-finite morphisms of schemes — separated, locally quasi-finite, locally of finite type and
-quasi-compact — are quasi-affine.
-
-This is the shape in which
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isSeparated_inf_quasiFinite`
-takes Stacks 02LR as a hypothesis. -/
-@[stacks 02LR "containment of properties",
+/-- As a containment of morphism properties: the separated quasi-finite morphisms of schemes —
+separated, locally quasi-finite, locally of finite type and quasi-compact — are quasi-affine. -/
+@[stacks 02LR,
   ega "IV 18.12.12",
   ega "II 6.2.7",
   ega "III 4.4.12" "(i) quasi-affine",
@@ -143,17 +96,11 @@ takes Stacks 02LR as a hypothesis. -/
 theorem isSeparated_inf_quasiFinite_le_isQuasiAffineHom :
     (@IsSeparated.{u} ⊓ @LocallyQuasiFinite ⊓ @LocallyOfFiniteType ⊓ @QuasiCompact :
         MorphismProperty Scheme.{u}) ≤ @IsQuasiAffineHom := by
-  rintro X S g ⟨⟨⟨hsep, hqf⟩, hft⟩, hqc⟩
-  exact @isQuasiAffineHom_of_locallyQuasiFinite _ _ g hsep hqf hft hqc
+  rintro X S g ⟨⟨⟨_, _⟩, _⟩, _⟩
+  exact isQuasiAffineHom_of_locallyQuasiFinite g
 
-/-- **Stacks Project, Tag 07S0.** Let `f : X ⟶ S` be a separated quasi-finite morphism of
-schemes with affine target. Then every finite set of points of `X` is contained in a single
-affine open of `X`.
-
-Cover the finite set by finitely many affine opens and let `U` be their union. Then `U` is
-quasi-compact, so `U.ι ≫ f` is quasi-compact, and it is still separated and quasi-finite; hence
-it is quasi-affine by Stacks 02LR. Taking the affine open `⊤` of `S` shows that `U` itself is a
-quasi-affine scheme, and Stacks 01ZY part (1) puts the finite set into an affine open of `U`. -/
+/-- Let `f : X ⟶ S` be a separated quasi-finite morphism of schemes with affine target. Then every
+finite set of points of `X` is contained in a single affine open of `X`. -/
 @[stacks 07S0]
 theorem exists_isAffineOpen_containing_finite_of_locallyQuasiFinite [IsSeparated f]
     [LocallyQuasiFinite f] [LocallyOfFiniteType f] [IsAffine S] {E : Set X} (hE : E.Finite) :
@@ -177,5 +124,3 @@ theorem exists_isAffineOpen_containing_finite_of_locallyQuasiFinite [IsSeparated
       hEW (show U.ι (⟨x, hEU hx⟩ : U.toScheme) ∈ E by simpa using hx)⟩, rfl⟩⟩
 
 end AlgebraicGeometry
-
-end

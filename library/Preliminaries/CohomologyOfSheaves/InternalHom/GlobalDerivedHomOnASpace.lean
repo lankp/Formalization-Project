@@ -2,28 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/GlobalDerivedHomOnASpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplexQuasiIso
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplex
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
 public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHom
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.DerivedCategories.ComponentIso
+public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
+public import Preliminaries.HomologicalAlgebra.Homology.QuasiIso
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
 
 /-!
-# The global derived hom on a ringed space
-
-Let `(X, O_X)` be a ringed space and let `K`, `L` be objects of the derived category `D(O_X)`.
-Taking derived global sections of the derived internal Hom gives the *global derived hom*
-
-`RHom_X(K, L) = RΓ(X, RSheafHom(K, L))`,
-
-an object of the derived category `D(Γ(X, O_X))` of modules over the ring of global sections of the
-structure sheaf, whose degree-zero cohomology is the group of morphisms `K ⟶ L` in `D(O_X)`.
+# The global derived Hom on a ringed space
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.globalDerivedHom`: the bifunctor `RHom_X(-, -)` valued in `D(Γ(X, O_X))`.
+* `DCAG.SheafOfModules.globalDerivedHom`: the bifunctor `RHom_X(K, L) = RΓ(X, RSheafHom(K, L))` on
+  the derived category of a ringed space `(X, O_X)` with values in the derived category of
+  `Γ(X, O_X)`-modules.
 
 ## References
 
@@ -45,11 +48,9 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 
-/-- The global derived hom `RHom_X(K, L) = RΓ(X, RSheafHom(K, L))` of a ringed space: the derived
-internal Hom of two objects of `D(O_X)`, followed by derived global sections valued in modules over
-the ring `Γ(X, O_X)` of global sections of the structure sheaf. -/
-@[stacks 0B6A "the global derived hom RHom_X(K, L) = RΓ(X, RSheafHom(K, L)) in D(Γ(X, O_X)) \
-of a ringed space"]
+/-- The global derived Hom `RHom_X(K, L) = RΓ(X, RSheafHom(K, L))` of a ringed space, with values in
+the derived category of modules over `Γ(X, O_X)`. -/
+@[stacks 0B6A "the definition"]
 def globalDerivedHom :
     (DerivedCategory (StructureSheafModules Rc))ᵒᵖ ⥤
       DerivedCategory (StructureSheafModules Rc) ⥤

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechOfSheavesOfModules/ModuleValuedAlternatingComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -36,7 +36,7 @@ the alternating and, for a linearly ordered index type, the ordered one — toge
   complexes of `R(V)`-modules.
 * `DCAG.Cohomology.CechSheaf.alternatingModuleInclusion`: the `R(V)`-linear inclusion of the
   alternating Čech complex into the usual one.
-* `DCAG.Cohomology.CechSheaf.piLinear` and `DCAG.Cohomology.CechSheaf.cLinearEquiv`:
+* `DCAG.Cohomology.CechSheaf.toOrdLinear` and `DCAG.Cohomology.CechSheaf.alternatingLinearEquivOrd`:
   restriction of an alternating cochain to the strictly increasing tuples, as an `R(V)`-linear
   map and as an `R(V)`-linear isomorphism.
 
@@ -48,40 +48,10 @@ the alternating and, for a linearly ordered index type, the ordered one — toge
 * `DCAG.Cohomology.CechSheaf.res_smul`: restriction of sections between opens contained in `V`
   is `R(V)`-linear; `DCAG.Cohomology.CechSheaf.cechD_smul` and
   `DCAG.Cohomology.CechSheaf.ordD_smul` are the two Čech differentials.
-* `CechCochains.pi_cechD_of_isAlternating`: on an alternating cochain, restricting the Čech
-  differential to the strictly increasing tuples is the ordered Čech differential.
 * `DCAG.Cohomology.CechSheaf.alternatingIsoOrderedModuleComplex` and
   `DCAG.Cohomology.CechSheaf.orderedIsoAlternatingModuleComplex`: **Tag 01FJ,
   `R(V)`-linearly.** The alternating and the ordered Čech complex of `R(V)`-modules are
   isomorphic as cochain complexes.
-
-## Implementation notes
-
-**The cochains are the ones of Tag 01FH, carrying extra structure.** The degree-`p` term is
-`ModuleCat.of _ (CechCochains.Cochain U (abSections I) p)` and the alternating term is
-`ModuleCat.of _ (alternatingSubmodule V U hU I p)`, whose carrier is *the same type* as
-`CechCochains.alternatingSubgroup U (abSections I) p` — `alternatingSubmodule` adds `smul_mem'`
-to that subgroup. So the abelian-group-level theory of Tags 01FH, 01FI and 01FJ applies to these
-cochains verbatim, and only the linearity of each map has to be supplied.
-
-**Where the module structure comes from.** `sectionsModuleOfLE` takes the module structure that
-`sectionsPresheaf V I`, the presheaf of `R(V)`-modules on the slice over `V`, already carries at
-the object `Over.mk (homOfLE h)`. Choosing it rather than building a fresh restriction of scalars
-is what makes `res_smul` one application of `map_smul`, and it is also the structure the
-module-valued Čech complex `DCAG.Cohomology.CechSheaf.cechComplex` of the slice site carries,
-so no comparison of scalar actions is needed when the two models are identified.
-
-**The module structures are `def`s, not instances.** They depend on the covering equation `hU`
-and on a proof that an open is contained in `V`, neither of which instance search can supply, so
-they are introduced by `letI` where they are used and every statement about the scalar action
-names them.
-
-**The index family.** Nothing beyond the covering equation is used about `U`; a client needing
-affineness or finiteness supplies it where it uses it.
-
-**No `@[stacks]` attribute.** Tags 01FH, 01FI and 01FJ already have their carriers in
-`DCAG.Topology.Sheaves.Cohomology.Cech`; the declarations here state the same things with
-an `R(V)`-module structure added, which is a refinement rather than a different clause.
 
 ## References
 
@@ -99,21 +69,6 @@ universe uX uR uM
 
 attribute [local implicit_reducible] CechCochains.Cochain
 attribute [local implicit_reducible] CechCochains.OrdCochain
-
-namespace CechCochains
-
-/-- On an alternating cochain the Čech differential agrees with the ordered Čech differential:
-restricting `d s` to the strictly increasing tuples is the ordered differential of the
-restriction of `s`. -/
-theorem pi_cechD_of_isAlternating {Y : TopCat} {κ : Type*} [LinearOrder κ] (W : κ → Opens Y)
-    (G : TopCat.Presheaf AddCommGrpCat Y) (p : ℕ)
-    (t : Cochain W G p) (ht : IsAlternating W G t) :
-    pi W G (p + 1) (cechD W G p t) = ordD W G p (pi W G p t) := by
-  have h : cechD W G p t = c W G (p + 1) (ordD W G p (pi W G p t)) := by
-    rw [c_chainMap W G p (pi W G p t), c_pi_of_isAlternating W G p t ht]
-  rw [h, pi_c]
-
-end CechCochains
 
 namespace DCAG.Cohomology.CechSheaf
 
@@ -170,7 +125,7 @@ include hU in
 /-- The intersection selected by a nonempty tuple of indices is contained in the covered open. -/
 theorem cechInter_le_covered {m : ℕ} (x : Fin (m + 1) → ι) :
     CechCochains.inter (X := TopCat.of X) U x ≤ V :=
-  (iInf_le (fun k => U (x k)) 0).trans (by rw [hU]; exact le_iSup U (x 0))
+  (iInf_le (fun k ↦ U (x k)) 0).trans (by rw [hU]; exact le_iSup U (x 0))
 
 /-! ### The Čech cochains as modules -/
 
@@ -180,7 +135,7 @@ def cochainModule (p : ℕ) :
     Module (SectionRing R V) (CechCochains.Cochain (X := TopCat.of X) U (abSections I) p) :=
   letI : ∀ i : Fin (p + 1) → ι, Module (SectionRing R V)
       (ToType ((abSections I).obj (op (CechCochains.inter (X := TopCat.of X) U i)))) :=
-    fun i => sectionsModuleOfLE V I (cechInter_le_covered V U hU i)
+    fun i ↦ sectionsModuleOfLE V I (cechInter_le_covered V U hU i)
   inferInstanceAs (Module _ (∀ i : Fin (p + 1) → ι,
     ToType ((abSections I).obj (op (CechCochains.inter (X := TopCat.of X) U i)))))
 
@@ -218,7 +173,7 @@ private theorem signed_sum_restr_smul {p : ℕ} (a : SectionRing R V) (i : Fin (
           (t j) := by
   let := sectionsModuleOfLE V I (cechInter_le_covered V U hU i)
   rw [Finset.smul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   let := sectionsModuleOfLE V I (cechInter_le_covered V U hU (i ∘ j.succAbove))
   rw [restr_smul V I (cechInter_le_covered V U hU i)
       (cechInter_le_covered V U hU (i ∘ j.succAbove))
@@ -237,19 +192,16 @@ theorem cechD_smul (p : ℕ) (a : SectionRing R V)
   funext i
   let := sectionsModuleOfLE V I (cechInter_le_covered V U hU i)
   rw [cochain_smul_apply V U hU I (p + 1) a _ i]
-  exact signed_sum_restr_smul V U hU I a i fun j => s (i ∘ j.succAbove)
+  exact signed_sum_restr_smul V U hU I a i fun j ↦ s (i ∘ j.succAbove)
 
-/-- The alternating Čech cochains of Tag 01FH form an `R(V)`-submodule of all cochains.
-
-Its carrier is the carrier of `CechCochains.alternatingSubgroup`, so the two coercions to types
-agree. -/
+/-- The alternating Čech cochains of Tag 01FH form an `R(V)`-submodule of all cochains. -/
 def alternatingSubmodule (p : ℕ) :
     letI := cochainModule V U hU I p
     Submodule (SectionRing R V) (CechCochains.Cochain (X := TopCat.of X) U (abSections I) p) :=
   letI := cochainModule V U hU I p
   { CechCochains.alternatingSubgroup (X := TopCat.of X) U (abSections I) p with
-    smul_mem' := fun a s hs => by
-      refine ⟨fun i hi => ?_, fun i b b' hbb' => ?_⟩
+    smul_mem' := fun a s hs ↦ by
+      refine ⟨fun i hi ↦ ?_, fun i b b' hbb' ↦ ?_⟩
       · let := sectionsModuleOfLE V I (cechInter_le_covered V U hU i)
         rw [cochain_smul_apply V U hU I p a s i, hs.1 i hi, smul_zero]
       · let := sectionsModuleOfLE V I (cechInter_le_covered V U hU i)
@@ -291,7 +243,7 @@ def alternatingDLinear (p : ℕ) :
   letI := cochainModule V U hU I p
   letI := cochainModule V U hU I (p + 1)
   (cechDLinear V U hU I p).restrict
-    (fun s hs => CechCochains.cechD_mem_alternating (X := TopCat.of X) U (abSections I) p s hs)
+    (fun s hs ↦ CechCochains.isAlternating_cechD (X := TopCat.of X) U (abSections I) p s hs)
 
 /-- The Čech differential, as a morphism of `R(V)`-modules. -/
 @[implicit_reducible]
@@ -369,10 +321,9 @@ theorem alternatingModuleComplex_d (p : ℕ) :
 cochains. -/
 def alternatingModuleInclusion :
     alternatingModuleComplex V U hU I ⟶ cechModuleComplex V U hU I :=
-  CochainComplex.ofHom (fun p => alternatingModuleSubtype V U hU I p) (fun p => by
+  CochainComplex.ofHom (fun p ↦ alternatingModuleSubtype V U hU I p) (fun p ↦ by
     rw [cechModuleComplex_d, alternatingModuleComplex_d]
-    ext s
-    rfl)
+    exact ModuleCat.hom_ext (LinearMap.ext fun _ ↦ rfl))
 
 /-- In every degree the `R(V)`-linear inclusion is the inclusion of the submodule of alternating
 cochains. -/
@@ -393,7 +344,7 @@ def ordCochainModule (p : ℕ) :
     Module (SectionRing R V) (CechCochains.OrdCochain (X := TopCat.of X) U (abSections I) p) :=
   letI : ∀ i : CechCochains.OrdIndex (I := ι) p, Module (SectionRing R V)
       (ToType ((abSections I).obj (op (CechCochains.inter (X := TopCat.of X) U i.1)))) :=
-    fun i => sectionsModuleOfLE V I (cechInter_le_covered V U hU i.1)
+    fun i ↦ sectionsModuleOfLE V I (cechInter_le_covered V U hU i.1)
   inferInstanceAs (Module _ (∀ i : CechCochains.OrdIndex (I := ι) p,
     ToType ((abSections I).obj (op (CechCochains.inter (X := TopCat.of X) U i.1)))))
 
@@ -419,7 +370,7 @@ theorem ordD_smul (p : ℕ) (a : SectionRing R V)
   let := sectionsModuleOfLE V I (cechInter_le_covered V U hU i.1)
   rw [ordCochain_smul_apply V U hU I (p + 1) a _ i]
   exact signed_sum_restr_smul V U hU I a i.1
-    fun j => s ⟨i.1 ∘ j.succAbove, CechCochains.strictMono_omit i.2 j⟩
+    fun j ↦ s ⟨i.1 ∘ j.succAbove, CechCochains.strictMono_omit i.2 j⟩
 
 /-- The ordered Čech differential as an `R(V)`-linear map. -/
 def ordDLinear (p : ℕ) :
@@ -473,32 +424,31 @@ theorem orderedModuleComplex_d (p : ℕ) :
 
 /-- Restriction of an alternating cochain to the strictly increasing tuples, as an `R(V)`-linear
 map. -/
-def piLinear (p : ℕ) :
+def toOrdLinear (p : ℕ) :
     letI := cochainModule V U hU I p
     letI := ordCochainModule V U hU I p
     alternatingSubmodule V U hU I p →ₗ[SectionRing R V]
       CechCochains.OrdCochain (X := TopCat.of X) U (abSections I) p :=
   letI := cochainModule V U hU I p
   letI := ordCochainModule V U hU I p
-  { toFun := fun s => CechCochains.pi (X := TopCat.of X) U (abSections I) p s.1
-    map_add' := fun _ _ => rfl
-    map_smul' := fun _ _ => rfl }
+  { toFun := fun s ↦ CechCochains.toOrd (X := TopCat.of X) U (abSections I) p s.1
+    map_add' := fun _ _ ↦ rfl
+    map_smul' := fun _ _ ↦ rfl }
 
-/-- `DCAG.Cohomology.CechSheaf.piLinear` is bijective: this is Tag 01FJ, whose inverse is
-signed sorting of the index tuples. -/
-theorem piLinear_bijective (p : ℕ) : Function.Bijective (piLinear V U hU I p) :=
-  (CechCochains.cAddEquiv (X := TopCat.of X) U (abSections I) p).symm.bijective
+/-- `DCAG.Cohomology.CechSheaf.toOrdLinear` is bijective, by [Stacks, Tag 01FJ]. -/
+theorem toOrdLinear_bijective (p : ℕ) : Function.Bijective (toOrdLinear V U hU I p) :=
+  (CechCochains.ordAddEquivAlternating (X := TopCat.of X) U (abSections I) p).symm.bijective
 
 /-- **Tag 01FJ, `R(V)`-linearly, degreewise.** The alternating Čech cochains are the ordered Čech
 cochains, as `R(V)`-modules. -/
-def cLinearEquiv (p : ℕ) :
+def alternatingLinearEquivOrd (p : ℕ) :
     letI := cochainModule V U hU I p
     letI := ordCochainModule V U hU I p
     alternatingSubmodule V U hU I p ≃ₗ[SectionRing R V]
       CechCochains.OrdCochain (X := TopCat.of X) U (abSections I) p :=
   letI := cochainModule V U hU I p
   letI := ordCochainModule V U hU I p
-  LinearEquiv.ofBijective (piLinear V U hU I p) (piLinear_bijective V U hU I p)
+  LinearEquiv.ofBijective (toOrdLinear V U hU I p) (toOrdLinear_bijective V U hU I p)
 
 /-- **Tag 01FJ, `R(V)`-linearly.** The alternating Čech complex of `R(V)`-modules is the ordered
 Čech complex of `R(V)`-modules; in each degree the isomorphism restricts a cochain to the
@@ -506,12 +456,11 @@ strictly increasing tuples. -/
 def alternatingIsoOrderedModuleComplex :
     alternatingModuleComplex V U hU I ≅ orderedModuleComplex V U hU I :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun p => (cLinearEquiv V U hU I p).toModuleIso) (fun {i j} hij => by
+    (fun p ↦ (alternatingLinearEquivOrd V U hU I p).toModuleIso) (fun {i j} hij ↦ by
       obtain rfl : i + 1 = j := hij
       rw [orderedModuleComplex_d, alternatingModuleComplex_d]
-      exact ModuleCat.hom_ext <| LinearMap.ext fun s =>
-        (CechCochains.pi_cechD_of_isAlternating (Y := TopCat.of X) U (abSections I) i
-          s.1 s.2).symm)
+      exact ModuleCat.hom_ext <| LinearMap.ext fun s ↦
+        (CechCochains.toOrd_cechD (X := TopCat.of X) U (abSections I) s.1).symm)
 
 /-- **Tag 01FJ, `R(V)`-linearly.** The ordered Čech complex of `R(V)`-modules is the alternating
 Čech complex of `R(V)`-modules. -/

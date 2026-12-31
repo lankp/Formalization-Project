@@ -1,41 +1,42 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/CoproductDecomposition.lean
+StacksFrontier/AlgebraicGeometry/Spaces/CoproductDecomposition.lean,
+StacksFrontier/AlgebraicGeometry/Spaces/CoproductInclusion.lean and
+StacksFrontier/AlgebraicGeometry/Spaces/CoproductSummand.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representability
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SheafCoproduct
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Coproducts of sheaves on a big fppf site are universal
+# Coproducts of sheaves on a big fppf site decompose schemes
 
-Let `P` be a coproduct of a family of sheaves of sets `F i` on the big fppf site over a scheme
-`S`, presented by a colimit cofan with legs `ι i`. This file proves that the coproduct is
-*universal* on representable test objects: a section `x` of `P` over an object `W` of the site
-decomposes `W` into a family of pairwise disjoint open subobjects `W' i` which cover `W`, such
-that the restriction of `x` to `W' i` comes from `F i`, and such that each `W' i` is universal
-with that property. It also glues a family of charts of the members into a single chart of the
-coproduct.
+Let `P` be the coproduct of a family of sheaves of sets `F i` on the big fppf site of a scheme `S`.
+Each `F i ⟶ P` is representable by open and closed immersions.  Hence a section of `P` over an
+object `W` of the site decomposes `W` into disjoint open subschemes `W i` over which it comes from
+`F i`.
 
 ## Main results
 
-* `CategoryTheory.Sheaf.injective_app_of_mono`: a monomorphism of sheaves of sets on a
-  subcanonical site is injective on sections.
-* `AlgebraicGeometry.BigFppfSite.exists_mem_arrows_mem_range` and
-  `AlgebraicGeometry.BigFppfOver.exists_mem_arrows_mem_range`: every covering sieve of a big
-  fppf site, and of the big fppf site over `S`, is jointly surjective on points.
-* `AlgebraicGeometry.Sheaf.exists_isOpenImmersion_piece_of_isColimit_cofan`: the open
-  subobject of `W` on which a section of the coproduct comes from the `i₀`-th member, together
-  with its universal property.
-* `AlgebraicGeometry.Sheaf.exists_clopen_decomposition_of_isColimit_cofan`: the resulting
-  decomposition of `W` into pairwise disjoint open subobjects covering `W`.
-* `AlgebraicGeometry.exists_hom_yoneda_of_isColimit_cofan`: charts `yoneda.obj (U i) ⟶ F i` of
-  the members glue to a chart `yoneda.obj V ⟶ P` of the coproduct, as soon as `V` is the
-  coproduct of the `U i` inside the site.
+* `AlgebraicGeometry.BigFppfSite.exists_mem_arrows_mem_range`,
+  `AlgebraicGeometry.BigFppfOver.exists_mem_arrows_mem_range`: covering sieves are jointly
+  surjective on points.
+* `AlgebraicGeometry.Sheaf.exists_isPullback_of_isColimit_cofan`: the fibre product of `F i ⟶ P`
+  and `h_W ⟶ P` is represented by an open and closed subscheme of `W`.
+* `AlgebraicGeometry.coproductIncl_isOpenImmersion`,
+  `AlgebraicGeometry.coproductIncl_isClosedImmersion`: `F i ⟶ P` is representable by open and by
+  closed immersions; `AlgebraicGeometry.coproductInl_isOpenImmersion` and
+  `AlgebraicGeometry.coproductInl_isClosedImmersion` are the case of two sheaves.
+* `AlgebraicGeometry.Sheaf.exists_clopen_decomposition_of_isColimit_cofan`: the decomposition of
+  `W`.
+* `AlgebraicGeometry.BigFppfOver.exists_section_of_disjoint_openCover`: sections of a sheaf over
+  the members of a covering by disjoint open subschemes glue.
+* `AlgebraicGeometry.exists_hom_yoneda_of_isColimit_cofan`: morphisms `h_{U i} ⟶ F i` glue to a
+  morphism from `h_V`, if `V` is the coproduct of the `U i` in the site.
 
 ## References
 
@@ -49,38 +50,28 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe w v₁ u₁ u
 
-namespace CategoryTheory
-
-/-! ### Monomorphisms of sheaves of sets on a subcanonical site are injective -/
-
 /-- A monomorphism of sheaves of sets on a subcanonical site is injective on sections. -/
-lemma Sheaf.injective_app_of_mono {C : Type u₁} [Category.{v₁} C]
+lemma CategoryTheory.Sheaf.injective_app_of_mono {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C} [J.Subcanonical] {F G : Sheaf J (Type v₁)} (f : F ⟶ G)
     [Mono f] (W : C) : Function.Injective (f.hom.app (Opposite.op W)) := by
   intro s t hst
-  let Y : Sheaf J (Type v₁) := ⟨yoneda.obj W,
-    (isSheaf_iff_isSheaf_of_type J _).2
-      (GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _)⟩
-  have h1 : (ObjectProperty.homMk (yonedaEquiv.symm s) : Y ⟶ F) ≫ f
-      = (ObjectProperty.homMk (yonedaEquiv.symm t) : Y ⟶ F) ≫ f := by
-    refine Sheaf.hom_ext (?_ : yonedaEquiv.symm s ≫ f.hom = yonedaEquiv.symm t ≫ f.hom)
-    refine yonedaEquiv.injective ?_
-    rwa [yonedaEquiv_comp, yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  exact yonedaEquiv.symm.injective (Sheaf.hom_ext_iff.1 ((cancel_mono f).1 h1))
-
-end CategoryTheory
+  let Y : Sheaf J (Type v₁) := ⟨yoneda.obj W, (isSheaf_iff_isSheaf_of_type J _).2
+    (GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _)⟩
+  have h : (⟨yonedaEquiv.symm s⟩ : Y ⟶ F) ≫ f = (⟨yonedaEquiv.symm t⟩ : Y ⟶ F) ≫ f :=
+    Sheaf.hom_ext (yonedaEquiv.injective (by
+      simpa only [ObjectProperty.FullSubcategory.comp_hom, yonedaEquiv_comp,
+        Equiv.apply_symm_apply] using hst))
+  exact yonedaEquiv.symm.injective (Sheaf.hom_ext_iff.1 ((cancel_mono f).1 h))
 
 namespace AlgebraicGeometry
 
-/-! ### Covering sieves of a big fppf site are jointly surjective on points -/
-
-/-- The chosen covering families of a big fppf site are jointly surjective on points. -/
+/-- The chosen coverings of a big fppf site are jointly surjective on points. -/
 lemma BigFppfSite.exists_mem_range_of_mem_precoverage (B : BigFppfSite.{u}) {X : B.Schemes}
     {R : Presieve X} (hR : R ∈ B.precoverage X) (x : B.inclusion.obj X) :
     ∃ (Y : B.Schemes) (f : Y ⟶ X), R f ∧ x ∈ Set.range (B.inclusion.map f) := by
   obtain ⟨E, rfl, hE⟩ := hR
-  have h1 : Presieve.ofArrows (fun i => B.inclusion.obj (E.X i))
-      (fun i => B.inclusion.map (E.f i)) ∈
+  have h1 : Presieve.ofArrows (fun i ↦ B.inclusion.obj (E.X i))
+      (fun i ↦ B.inclusion.map (E.f i)) ∈
       Scheme.fppfPrecoverage (B.inclusion.obj X) := by
     have h2 := B.isFppfCovering_of_isCovering hE
     rw [IsFppfCovering, Precoverage.mem_comap_iff] at h2
@@ -89,8 +80,7 @@ lemma BigFppfSite.exists_mem_range_of_mem_precoverage (B : BigFppfSite.{u}) {X :
   obtain ⟨i, hi⟩ := h1.1 x
   exact ⟨E.X i, E.f i, ⟨i⟩, hi⟩
 
-/-- Every covering sieve of a big fppf site is jointly surjective on points: each point of the
-target is in the image of one of the members of the sieve. -/
+/-- Every covering sieve of a big fppf site is jointly surjective on points. -/
 theorem BigFppfSite.exists_mem_arrows_mem_range (B : BigFppfSite.{u}) {X : B.Schemes}
     {R : Sieve X} (hR : R ∈ B.topology X) :
     ∀ x : B.inclusion.obj X,
@@ -101,7 +91,7 @@ theorem BigFppfSite.exists_mem_arrows_mem_range (B : BigFppfSite.{u}) {X : B.Sch
       intro x
       obtain ⟨Y, f, hf, hx⟩ := B.exists_mem_range_of_mem_precoverage hR x
       exact ⟨Y, f, ⟨Y, 𝟙 Y, f, hf, by simp⟩, hx⟩
-  | top X => exact fun x => ⟨X, 𝟙 X, trivial, by simp⟩
+  | top X => exact fun x ↦ ⟨X, 𝟙 X, trivial, by simp⟩
   | pullback X S _ Y f ih =>
       intro y
       obtain ⟨Z, g, hg, z, hz⟩ := ih (B.inclusion.map f y)
@@ -117,7 +107,7 @@ theorem BigFppfSite.exists_mem_arrows_mem_range (B : BigFppfSite.{u}) {X : B.Sch
       refine ⟨W, h ≫ g, hh, w, ?_⟩
       rw [B.inclusion.map_comp, Scheme.Hom.comp_apply, hw, hz]
 
-/-- Every covering sieve of the big fppf site over `S` is jointly surjective on points. -/
+/-- Every covering sieve of the big fppf site of `S` is jointly surjective on points. -/
 theorem BigFppfOver.exists_mem_arrows_mem_range (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {X : BigFppfOver B S hS} {R : Sieve X}
     (hR : R ∈ BigFppfOver.topology B S hS X) (x : (BigFppfOver.toScheme B S hS).obj X) :
@@ -127,134 +117,216 @@ theorem BigFppfOver.exists_mem_arrows_mem_range (B : BigFppfSite.{u}) (S : Schem
   obtain ⟨Y, f, hf, hx⟩ := B.exists_mem_arrows_mem_range hR x
   exact ⟨Over.mk (f ≫ X.hom), Over.homMk f, (Sieve.overEquiv_iff R f).1 hf, hx⟩
 
-/-! ### A section of a coproduct of sheaves lives on a clopen decomposition -/
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {I : Type w}
+  {F : I → Sheaf (BigFppfOver.topology B S hS) (Type u)}
+  {P : Sheaf (BigFppfOver.topology B S hS) (Type u)}
 
-section Decomposition
-
-variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- Let `P` be a coproduct of sheaves `F i` on the big fppf site over `S`, with legs `ι i`, and
-let `x` be a section of `P` over `W`. For every index `i₀` there is an open subobject `W₀ ⟶ W`
-over which `x` is in the image of `ι i₀`, through which every `T ⟶ W` with that property
-factors. -/
-theorem Sheaf.exists_isOpenImmersion_piece_of_isColimit_cofan {I : Type w}
-    {F : I → Sheaf (BigFppfOver.topology B S hS) (Type u)}
-    {P : Sheaf (BigFppfOver.topology B S hS) (Type u)} (ι : ∀ i, F i ⟶ P)
-    (hP : IsColimit (Cofan.mk P ι)) (W : BigFppfOver B S hS) (x : P.obj.obj (op W)) (i₀ : I) :
-    ∃ (W₀ : BigFppfOver B S hS) (p : W₀ ⟶ W),
-      IsOpenImmersion ((BigFppfOver.toScheme B S hS).map p) ∧
-      (∃ z : (F i₀).obj.obj (op W₀), (ι i₀).hom.app (op W₀) z = P.obj.map p.op x) ∧
-      ∀ (T : BigFppfOver B S hS) (t : T ⟶ W),
-        (∃ z : (F i₀).obj.obj (op T), (ι i₀).hom.app (op T) z = P.obj.map t.op x) →
-        ∃ t' : T ⟶ W₀, t' ≫ p = t := by
+/-- There is a morphism from the coproduct of sheaves `F i` to the sheaf represented by `⊤ ⨿ ⊤`
+that sends `F i₀` to the left summand and every other `F i` to the right one. -/
+private theorem Sheaf.exists_desc_coprod_terminal (ι : ∀ i, F i ⟶ P)
+    (hP : IsColimit (Cofan.mk P ι)) (i₀ : I) :
+    ∃ χ : P.obj ⟶ yoneda.obj ((⊤_ (BigFppfOver B S hS)) ⨿ (⊤_ (BigFppfOver B S hS))),
+      (∀ T z, χ.app (op T) ((ι i₀).hom.app (op T) z) = terminal.from T ≫ coprod.inl) ∧
+      ∀ i ≠ i₀, ∀ T z, χ.app (op T) ((ι i).hom.app (op T) z) = terminal.from T ≫ coprod.inr := by
   classical
-  have hΩ : Presheaf.IsSheaf (BigFppfOver.topology B S hS)
-      (yoneda.obj ((⊤_ (BigFppfOver B S hS)) ⨿ (⊤_ (BigFppfOver B S hS)))) :=
-    BigFppfOver.isSheaf_yoneda_obj B S hS _
-  set Y : Sheaf (BigFppfOver.topology B S hS) (Type u) := ⟨_, hΩ⟩
-  set κ : ∀ i, F i ⟶ Y := fun i => ObjectProperty.homMk
-    (Presheaf.constToYoneda (F i).obj
-      (if i = i₀ then (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _) else coprod.inr))
-  set χ := Cofan.IsColimit.desc hP κ
-  have key : ∀ (i : I) (T : BigFppfOver B S hS) (z : (F i).obj.obj (op T)),
-      χ.hom.app (op T) ((ι i).hom.app (op T) z)
-        = terminal.from T ≫
-          (if i = i₀ then (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _) else coprod.inr) :=
-    fun i T z => congrArg (fun m : F i ⟶ Y => m.hom.app (op T) z)
-      (Limits.comp_cofan_isColimit_desc hP κ i)
-  have hnat : ∀ (T T' : BigFppfOver B S hS) (t : T ⟶ T') (y : P.obj.obj (op T')),
-      χ.hom.app (op T) (P.obj.map t.op y) = t ≫ χ.hom.app (op T') y :=
-    fun T T' t y => NatTrans.naturality_apply χ.hom t.op y
-  have hinl : IsOpenImmersion ((BigFppfOver.toScheme B S hS).map
-      (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _)) :=
-    isOpenImmersion_left_of_isColimit_binaryCofan
-      (isColimitBinaryCofanToSchemeMap (B := B) (hS := hS) (⊤_ _) (⊤_ _))
-  set c := χ.hom.app (op W) x
-  set W₀ := Limits.pullback c (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _)
-  set p : W₀ ⟶ W := Limits.pullback.fst c (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _) with hpdef
-  refine ⟨W₀, p, ?_, ?_, ?_⟩
-  · rw [hpdef, ← PreservesPullback.iso_hom_fst (BigFppfOver.toScheme B S hS) c
-      (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _)]
-    exact IsOpenImmersion.comp _ _
-  · have hFsheaf : Presieve.IsSheaf (BigFppfOver.topology B S hS) (F i₀).obj :=
-      (isSheaf_iff_isSheaf_of_type _ _).1 (F i₀).property
-    have hPsheaf : Presieve.IsSheaf (BigFppfOver.topology B S hS) P.obj :=
-      (isSheaf_iff_isSheaf_of_type _ _).1 P.property
-    have hmono : Mono (ι i₀) := Sheaf.mono_cofan_inj_bigFppfOver ι hP i₀
-    have hinj : ∀ T : BigFppfOver B S hS, Function.Injective ((ι i₀).hom.app (op T)) :=
-      fun T => CategoryTheory.Sheaf.injective_app_of_mono (ι i₀) T
-    have hχx₀ : χ.hom.app (op W₀) (P.obj.map p.op x)
-        = Limits.pullback.snd c (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _) ≫ coprod.inl := by
-      rw [hnat W₀ W p x]
-      exact Limits.pullback.condition
-    set R : Sieve W₀ :=
-      { arrows := fun T t => ∃ z : (F i₀).obj.obj (op T),
-          (ι i₀).hom.app (op T) z = P.obj.map t.op (P.obj.map p.op x)
-        downward_closed := by
-          rintro T T' t ⟨z, hz⟩ u
-          refine ⟨(F i₀).obj.map u.op z, ?_⟩
-          rw [NatTrans.naturality_apply (ι i₀).hom u.op z, hz, ← Functor.map_comp_apply,
-            ← op_comp] }
-    have hRmem : R ∈ BigFppfOver.topology B S hS W₀ := by
-      refine (BigFppfOver.topology B S hS).superset_covering ?_
-        (CategoryTheory.Sheaf.sieveOfSection_iSup_range_mem (BigFppfOver.topology B S hS) ι hP
-          (op W₀) (P.obj.map p.op x))
-      intro T t ht
-      have ht' : P.obj.map t.op (P.obj.map p.op x) ∈
-          (⨆ i, Subfunctor.range (ι i).hom).obj (op T) := ht
-      rw [Subfunctor.iSup_obj, Set.mem_iUnion] at ht'
-      obtain ⟨i, z, hz⟩ := ht'
-      by_cases hi : i = i₀
-      · subst hi
-        exact ⟨z, hz⟩
-      · have hempty : IsEmpty ((BigFppfOver.toScheme B S hS).obj T) := by
-          refine ⟨fun y => ?_⟩
-          have h1 : χ.hom.app (op T) (P.obj.map t.op (P.obj.map p.op x))
-              = terminal.from T ≫ (coprod.inr : ⊤_ (BigFppfOver B S hS) ⟶ _) := by
-            rw [← hz, key i T z, ite_eq_right hi]
-          have h2 : χ.hom.app (op T) (P.obj.map t.op (P.obj.map p.op x))
-              = (t ≫ Limits.pullback.snd c (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _)) ≫
-                coprod.inl := by
-            rw [hnat T W₀ t (P.obj.map p.op x), hχx₀]
-            simp
-          have h3 := congrArg
-            (fun m : (BigFppfOver.toScheme B S hS).obj T ⟶
-              (BigFppfOver.toScheme B S hS).obj _ => m y)
-            (congrArg (BigFppfOver.toScheme B S hS).map (h1.symm.trans h2))
-          simp only [Functor.map_comp, Scheme.Hom.comp_apply] at h3
-          exact ne_of_isColimit_binaryCofan
-            (isColimitBinaryCofanToSchemeMap (B := B) (hS := hS) (⊤_ _) (⊤_ _)) _ _ h3.symm
-        have hbot : (⊥ : Sieve T) ∈ BigFppfOver.topology B S hS T :=
-          BigFppfOver.bot_mem_topology T hempty
-        obtain ⟨z'⟩ := hFsheaf.nonempty_obj_of_bot_mem _ hbot
-        exact ⟨z', (hPsheaf.subsingleton_obj_of_bot_mem _ hbot).elim _ _⟩
-    have hchoice : ∀ (T : BigFppfOver B S hS) (t : T ⟶ W₀), R.arrows t →
-        ∃ z : (F i₀).obj.obj (op T),
-          (ι i₀).hom.app (op T) z = P.obj.map t.op (P.obj.map p.op x) := fun _ _ h => h
-    choose zz hzz using hchoice
-    set fam : Presieve.FamilyOfElements (F i₀).obj R.arrows :=
-      fun T t ht => zz T t ht
-    have hcompat : fam.Compatible := by
-      rw [Presieve.compatible_iff_sieveCompatible]
-      intro T T' t u ht
-      refine hinj T' ?_
-      rw [NatTrans.naturality_apply (ι i₀).hom u.op (zz T t ht), hzz T t ht,
-        hzz T' (u ≫ t) (R.downward_closed ht u)]
-      simp only [← Functor.map_comp_apply, ← op_comp, Category.assoc]
-    obtain ⟨z, hz, -⟩ := hFsheaf R hRmem _ hcompat
-    refine ⟨z, ((hPsheaf R hRmem).isSeparatedFor).ext fun {T} t ht => ?_⟩
-    rw [← NatTrans.naturality_apply (ι i₀).hom t.op z, hz t ht]
-    exact hzz T t ht
-  · rintro T t ⟨z, hz⟩
-    refine ⟨Limits.pullback.lift t (terminal.from T) ?_, Limits.pullback.lift_fst _ _ _⟩
-    rw [← hnat T W t x, ← hz, key i₀ T z, ite_eq_left rfl]
+  let Y : Sheaf (BigFppfOver.topology B S hS) (Type u) :=
+    ⟨_, BigFppfOver.isSheaf_yoneda_obj B S hS
+      ((⊤_ (BigFppfOver B S hS)) ⨿ (⊤_ (BigFppfOver B S hS)))⟩
+  let κ : ∀ i, F i ⟶ Y := fun i ↦
+    ⟨Presheaf.constToYoneda (F i).obj (if i = i₀ then coprod.inl else coprod.inr)⟩
+  have key : ∀ i T (z : (F i).obj.obj (op T)),
+      (Cofan.IsColimit.desc hP κ).hom.app (op T) ((ι i).hom.app (op T) z) =
+        terminal.from T ≫ (if i = i₀ then coprod.inl else coprod.inr) := fun i T z ↦
+    congrArg (fun m : F i ⟶ Y ↦ m.hom.app (op T) z) (Limits.comp_cofan_isColimit_desc hP κ i)
+  exact ⟨(Cofan.IsColimit.desc hP κ).hom, fun T z ↦ by rw [key, ite_eq_left rfl],
+    fun i hi T z ↦ by rw [key, ite_eq_right hi]⟩
 
-/-- A section `x` of a coproduct `P = ∐ F i` of sheaves over an object `W` of the big fppf site
-over `S` decomposes `W` into pairwise disjoint open subobjects `W' i` covering `W`, such that
-`x` restricted to `W' i` comes from `F i`, each `W' i` being universal with that property. -/
-theorem Sheaf.exists_clopen_decomposition_of_isColimit_cofan {I : Type w}
-    {F : I → Sheaf (BigFppfOver.topology B S hS) (Type u)}
-    {P : Sheaf (BigFppfOver.topology B S hS) (Type u)} (ι : ∀ i, F i ⟶ P)
+/-- A section of the coproduct of sheaves `F i` comes from `F i₀` if its image under the morphism of
+`Sheaf.exists_desc_coprod_terminal` lies in the left summand. -/
+private theorem Sheaf.exists_app_eq_of_desc_eq_inl (ι : ∀ i, F i ⟶ P)
+    (hP : IsColimit (Cofan.mk P ι)) (i₀ : I)
+    {χ : P.obj ⟶ yoneda.obj ((⊤_ (BigFppfOver B S hS)) ⨿ (⊤_ (BigFppfOver B S hS)))}
+    (hχ : ∀ i ≠ i₀, ∀ T z,
+      χ.app (op T) ((ι i).hom.app (op T) z) = terminal.from T ≫ coprod.inr)
+    {T : BigFppfOver B S hS} (y : P.obj.obj (op T))
+    (hy : χ.app (op T) y = terminal.from T ≫ coprod.inl) :
+    ∃ z, (ι i₀).hom.app (op T) z = y := by
+  have := Sheaf.mono_cofan_inj_bigFppfOver ι hP i₀
+  have : Mono (ι i₀).hom := (sheafToPresheaf _ _).map_mono (ι i₀)
+  have hP' := (isSheaf_iff_isSheaf_of_type _ _).1 P.property
+  have hF := (isSheaf_iff_isSheaf_of_type _ _).1 (F i₀).property
+  have hr : Presieve.IsSheaf (BigFppfOver.topology B S hS)
+      (Subfunctor.range (ι i₀).hom).toFunctor :=
+    Presieve.isSheaf_iso _ (asIso (Subfunctor.toRange (ι i₀).hom)) hF
+  refine ((Subfunctor.range (ι i₀).hom).isSheaf_iff hP').1 hr _ y
+    (GrothendieckTopology.superset_covering _ (fun T' t ht ↦ ?_)
+      (CategoryTheory.Sheaf.sieveOfSection_iSup_range_mem _ ι hP (op T) y))
+  rw [Subfunctor.sieveOfSection_apply, Subfunctor.iSup_obj, Set.mem_iUnion] at ht
+  obtain ⟨i, z, hz⟩ := ht
+  obtain rfl | hi := eq_or_ne i i₀
+  · exact ⟨z, hz⟩
+  have hbot := BigFppfOver.bot_mem_topology T' <| isEmpty_toScheme_of_comp_inl_eq_comp_inr
+    (t ≫ terminal.from T) (terminal.from T') <| by
+      rw [Category.assoc, ← hy, ← hχ i hi T' z, hz]
+      exact (NatTrans.naturality_apply χ t.op y).symm
+  obtain ⟨z'⟩ := hF.nonempty_obj_of_bot_mem _ hbot
+  exact ⟨z', (hP'.subsingleton_obj_of_bot_mem _ hbot).elim _ _⟩
+
+/-- The morphism of `Sheaf.exists_desc_coprod_terminal` makes `F i₀` the preimage of the left
+summand. -/
+private theorem Sheaf.exists_isPullback_coprod_terminal (ι : ∀ i, F i ⟶ P)
+    (hP : IsColimit (Cofan.mk P ι)) (i₀ : I) :
+    ∃ (χ : P.obj ⟶ yoneda.obj ((⊤_ (BigFppfOver B S hS)) ⨿ (⊤_ (BigFppfOver B S hS))))
+      (τ : (F i₀).obj ⟶ yoneda.obj (⊤_ (BigFppfOver B S hS))),
+      IsPullback (ι i₀).hom τ χ (yoneda.map coprod.inl) := by
+  have := Sheaf.mono_cofan_inj_bigFppfOver ι hP i₀
+  obtain ⟨χ, hl, hr⟩ := Sheaf.exists_desc_coprod_terminal ι hP i₀
+  refine ⟨χ, Presheaf.constToYoneda _ (𝟙 _), IsPullback.of_forall_isPullback_app fun ⟨T⟩ ↦
+    (Types.isPullback_iff _ _ _ _).2 ⟨?_, fun x y h ↦ ?_, fun y t hyt ↦ ?_⟩⟩
+  · ext z
+    exact (hl T z).trans (congrArg (· ≫ coprod.inl) (terminal.hom_ext _ _))
+  · exact CategoryTheory.Sheaf.injective_app_of_mono (ι i₀) T h.1
+  · obtain rfl : t = terminal.from T := terminal.hom_ext _ _
+    obtain ⟨z, hz⟩ := Sheaf.exists_app_eq_of_desc_eq_inl ι hP i₀ hr y hyt
+    exact ⟨z, hz, terminal.hom_ext _ _⟩
+
+/-- The left injection of a binary coproduct of schemes is a closed immersion. -/
+private theorem isClosedImmersion_left_of_isColimit_binaryCofan {X Y Z : Scheme.{u}} {f : X ⟶ Z}
+    {g : Y ⟶ Z} (hc : IsColimit (BinaryCofan.mk f g)) : IsClosedImmersion f := by
+  obtain ⟨e, rfl, -⟩ := exists_iso_of_isColimit_binaryCofan hc
+  have : IsClosedImmersion (coprod.inl : X ⟶ X ⨿ Y) := by
+    refine .of_isPreimmersion _ ?_
+    rw [(isCompl_range_inl_inr X Y).eq_compl]
+    exact (coprod.inr : Y ⟶ X ⨿ Y).isOpenEmbedding.isOpen_range.isClosed_compl
+  infer_instance
+
+/-- Let `P` be the coproduct of sheaves of sets `F i` on the big fppf site of `S`, with legs `ι i`.
+The fibre product of `ι i₀` with a morphism `h_W ⟶ P` is represented by an open and closed
+subscheme of `W`. -/
+theorem Sheaf.exists_isPullback_of_isColimit_cofan (ι : ∀ i, F i ⟶ P)
+    (hP : IsColimit (Cofan.mk P ι)) {W : BigFppfOver B S hS} (g : yoneda.obj W ⟶ P.obj) (i₀ : I) :
+    ∃ (W₀ : BigFppfOver B S hS) (p : W₀ ⟶ W) (z : yoneda.obj W₀ ⟶ (F i₀).obj),
+      IsPullback z (yoneda.map p) (ι i₀).hom g ∧
+        IsOpenImmersion ((BigFppfOver.toScheme B S hS).map p) ∧
+        IsClosedImmersion ((BigFppfOver.toScheme B S hS).map p) := by
+  obtain ⟨χ, τ, h⟩ := Sheaf.exists_isPullback_coprod_terminal ι hP i₀
+  obtain ⟨d, hd⟩ := yoneda.map_surjective (g ≫ χ)
+  have h' := (IsPullback.of_hasPullback d coprod.inl).map yoneda
+  rw [hd] at h'
+  have w := (Category.assoc _ _ _).trans h'.w
+  have hT := ((IsPullback.of_hasPullback d coprod.inl).map (BigFppfOver.toScheme B S hS)).flip
+  have hc := isColimitBinaryCofanToSchemeMap (B := B) (hS := hS) (⊤_ _) (⊤_ _)
+  exact ⟨_, pullback.fst d coprod.inl, h.lift _ _ w,
+    .of_right (by rw [h.lift_snd]; exact h'.flip) (h.lift_fst _ _ w) h.flip,
+    MorphismProperty.IsStableUnderBaseChange.of_isPullback hT
+      (isOpenImmersion_left_of_isColimit_binaryCofan hc),
+    MorphismProperty.IsStableUnderBaseChange.of_isPullback hT
+      (isClosedImmersion_left_of_isColimit_binaryCofan hc)⟩
+
+section Immersions
+
+variable (B S hS) (F P)
+
+/-- The legs of a coproduct of sheaves of sets on the big fppf site of `S` are representable by open
+immersions. -/
+theorem coproductIncl_isOpenImmersion (ι : ∀ i, F i ⟶ P) (hc : IsColimit (Cofan.mk P ι)) (i : I) :
+    (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS))) (ι i).hom :=
+  have := MorphismProperty.RespectsIso.inverseImage
+    (@IsOpenImmersion.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)
+  MorphismProperty.relative.of_exists fun _ g ↦
+    let ⟨W, p, z, h, hp, _⟩ := Sheaf.exists_isPullback_of_isColimit_cofan ι hc g i
+    ⟨W, z, p, h, hp⟩
+
+/-- The legs of a coproduct of sheaves of sets on the big fppf site of `S` are representable by
+closed immersions. -/
+theorem coproductIncl_isClosedImmersion (ι : ∀ i, F i ⟶ P) (hc : IsColimit (Cofan.mk P ι))
+    (i : I) :
+    (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS))) (ι i).hom :=
+  have := MorphismProperty.RespectsIso.inverseImage
+    (@IsClosedImmersion.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)
+  MorphismProperty.relative.of_exists fun _ g ↦
+    let ⟨W, p, z, h, _, hp⟩ := Sheaf.exists_isPullback_of_isColimit_cofan ι hc g i
+    ⟨W, z, p, h, hp⟩
+
+variable (F G H : Sheaf (BigFppfOver.topology B S hS) (Type u)) (iF : F ⟶ H) (iG : G ⟶ H)
+
+/-- A colimit binary cofan, as a colimit cofan over `WalkingPair`. -/
+private noncomputable def isColimitCofanOfBinaryCofan {C : Type*} [Category C] {X Y Z : C}
+    {f : X ⟶ Z} {g : Y ⟶ Z} (hc : IsColimit (BinaryCofan.mk f g)) :
+    IsColimit (Cofan.mk (f := fun j ↦ WalkingPair.casesOn j X Y) Z
+      fun j ↦ WalkingPair.casesOn j f g) :=
+  Cofan.IsColimit.mk _
+    (fun s ↦ BinaryCofan.IsColimit.desc (s := .mk f g) hc (s.inj .left) (s.inj .right))
+    (by rintro s (_ | _)
+        exacts [BinaryCofan.IsColimit.inl_desc hc _ _, BinaryCofan.IsColimit.inr_desc hc _ _])
+    fun s m hm ↦ BinaryCofan.IsColimit.hom_ext hc
+      ((hm .left).trans (BinaryCofan.IsColimit.inl_desc hc _ _).symm)
+      ((hm .right).trans (BinaryCofan.IsColimit.inr_desc hc _ _).symm)
+
+/-- Let `H` be the coproduct of the sheaves of sets `F` and `G` on the big fppf site of `S`.  Then
+`F ⟶ H` is representable by open immersions. -/
+@[stacks 0F15 "open immersion"]
+theorem coproductInl_isOpenImmersion (hc : IsColimit (BinaryCofan.mk iF iG)) :
+    (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS))) iF.hom :=
+  coproductIncl_isOpenImmersion B S hS _ _ _ (isColimitCofanOfBinaryCofan hc) .left
+
+/-- Let `H` be the coproduct of the sheaves of sets `F` and `G` on the big fppf site of `S`.  Then
+`F ⟶ H` is representable by closed immersions. -/
+@[stacks 0F15 "closed immersion"]
+theorem coproductInl_isClosedImmersion (hc : IsColimit (BinaryCofan.mk iF iG)) :
+    (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS))) iF.hom :=
+  coproductIncl_isClosedImmersion B S hS _ _ _ (isColimitCofanOfBinaryCofan hc) .left
+
+end Immersions
+
+/-- Let `P` be the coproduct of sheaves of sets `F i` on the big fppf site of `S`, with legs `ι i`,
+and `g : h_W ⟶ P`.  There are open immersions `p i : W' i ⟶ W` with disjoint images that cover `W`,
+such that `W' i` represents the fibre product of `ι i` and `g`. -/
+theorem Sheaf.exists_isPullback_decomposition_of_isColimit_cofan (ι : ∀ i, F i ⟶ P)
+    (hP : IsColimit (Cofan.mk P ι)) {W : BigFppfOver B S hS} (g : yoneda.obj W ⟶ P.obj) :
+    ∃ (W' : I → BigFppfOver B S hS) (p : ∀ i, W' i ⟶ W) (z : ∀ i, yoneda.obj (W' i) ⟶ (F i).obj),
+      (∀ i, IsPullback (z i) (yoneda.map (p i)) (ι i).hom g) ∧
+      (∀ i, IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (p i))) ∧
+      (∀ i i', i ≠ i' → ∀ (y : (BigFppfOver.toScheme B S hS).obj (W' i))
+        (y' : (BigFppfOver.toScheme B S hS).obj (W' i')),
+        (BigFppfOver.toScheme B S hS).map (p i) y ≠
+          (BigFppfOver.toScheme B S hS).map (p i') y') ∧
+      ∀ w : (BigFppfOver.toScheme B S hS).obj W,
+        ∃ i, w ∈ Set.range ((BigFppfOver.toScheme B S hS).map (p i)) := by
+  choose W' p z hz hp _ using fun i ↦ Sheaf.exists_isPullback_of_isColimit_cofan ι hP g i
+  refine ⟨W', p, z, hz, hp, fun i i' hii' y y' hyy' ↦ ?_, fun w ↦ ?_⟩
+  · obtain ⟨q, -, -⟩ := Scheme.exists_preimage_of_isPullback
+      ((IsPullback.of_hasPullback (p i) (p i')).map (BigFppfOver.toScheme B S hS)) y y' hyy'
+    refine (Sheaf.isEmpty_toScheme_of_eq_of_ne ι hP hii'
+      (yonedaEquiv (yoneda.map (pullback.fst (p i) (p i')) ≫ z i))
+      (yonedaEquiv (yoneda.map (pullback.snd (p i) (p i')) ≫ z i')) ?_).false q
+    rw [← yonedaEquiv_comp, ← yonedaEquiv_comp, Category.assoc, Category.assoc, (hz i).w,
+      (hz i').w, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc, pullback.condition]
+  · obtain ⟨T, t, ht, y, rfl⟩ := BigFppfOver.exists_mem_arrows_mem_range B S hS
+      (CategoryTheory.Sheaf.sieveOfSection_iSup_range_mem _ ι hP (op W) (yonedaEquiv g)) w
+    rw [Subfunctor.sieveOfSection_apply, Subfunctor.iSup_obj, Set.mem_iUnion] at ht
+    obtain ⟨i, x, hx⟩ := ht
+    obtain ⟨l, -, hl⟩ := (hz i).exists_lift (yonedaEquiv.symm x) (yoneda.map t)
+      (yonedaEquiv.injective (by
+        rw [yonedaEquiv_comp, Equiv.apply_symm_apply, hx, yonedaEquiv_naturality]))
+    obtain ⟨l, rfl⟩ := yoneda.map_surjective l
+    refine ⟨i, (BigFppfOver.toScheme B S hS).map l y, ?_⟩
+    rw [← Scheme.Hom.comp_apply, ← Functor.map_comp,
+      yoneda.map_injective ((Functor.map_comp _ _ _).trans hl)]
+
+/-- Let `P` be the coproduct of sheaves of sets `F i` on the big fppf site of `S`, with legs `ι i`,
+and `x` a section of `P` over `W`.  There are open immersions `p i : W' i ⟶ W` with disjoint images
+that cover `W`, such that `x` comes from `F i` over `W' i`, and every `T ⟶ W` over which `x` comes
+from `F i` factors through `p i`. -/
+theorem Sheaf.exists_clopen_decomposition_of_isColimit_cofan (ι : ∀ i, F i ⟶ P)
     (hP : IsColimit (Cofan.mk P ι)) (W : BigFppfOver B S hS) (x : P.obj.obj (op W)) :
     ∃ (W' : I → BigFppfOver B S hS) (p : ∀ i, W' i ⟶ W),
       (∀ i, IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (p i))) ∧
@@ -269,107 +341,57 @@ theorem Sheaf.exists_clopen_decomposition_of_isColimit_cofan {I : Type w}
       (∀ (i : I) (T : BigFppfOver B S hS) (t : T ⟶ W),
         (∃ z : (F i).obj.obj (op T), (ι i).hom.app (op T) z = P.obj.map t.op x) →
         ∃ t' : T ⟶ W' i, t' ≫ p i = t) := by
-  choose W' p hoi hsec huniv using fun i =>
-    Sheaf.exists_isOpenImmersion_piece_of_isColimit_cofan ι hP W x i
-  refine ⟨W', p, hoi, hsec, ?_, ?_, huniv⟩
-  · intro i i' hii' y y' hyy'
-    obtain ⟨z, hz⟩ := hsec i
-    obtain ⟨z', hz'⟩ := hsec i'
-    have hx : (ι i).hom.app (op (Limits.pullback (p i) (p i')))
-          ((F i).obj.map (Limits.pullback.fst (p i) (p i')).op z)
-        = (ι i').hom.app (op (Limits.pullback (p i) (p i')))
-          ((F i').obj.map (Limits.pullback.snd (p i) (p i')).op z') := by
-      rw [NatTrans.naturality_apply (ι i).hom (Limits.pullback.fst (p i) (p i')).op z,
-        NatTrans.naturality_apply (ι i').hom (Limits.pullback.snd (p i) (p i')).op z', hz, hz']
-      simp only [← Functor.map_comp_apply, ← op_comp, Limits.pullback.condition]
-    have hempty := Sheaf.isEmpty_toScheme_of_eq_of_ne ι hP hii' _ _ hx
-    obtain ⟨q, -, -⟩ := Scheme.exists_preimage_of_isPullback
-      ((IsPullback.of_hasPullback (p i) (p i')).map (BigFppfOver.toScheme B S hS)) y y' hyy'
-    exact hempty.false q
-  · intro w
-    obtain ⟨T, t, ht, y, hy⟩ := BigFppfOver.exists_mem_arrows_mem_range B S hS
-      (CategoryTheory.Sheaf.sieveOfSection_iSup_range_mem
-        (BigFppfOver.topology B S hS) ι hP (op W) x) w
-    have ht' : P.obj.map t.op x ∈ (⨆ i, Subfunctor.range (ι i).hom).obj (op T) := ht
-    rw [Subfunctor.iSup_obj, Set.mem_iUnion] at ht'
-    obtain ⟨i, z, hz⟩ := ht'
-    obtain ⟨t', ht'⟩ := huniv i T t ⟨z, hz⟩
-    refine ⟨i, (BigFppfOver.toScheme B S hS).map t' y, ?_⟩
-    rw [← Scheme.Hom.comp_apply, ← Functor.map_comp, ht', hy]
+  obtain ⟨W', p, z, hz, hp, hdisj, hcov⟩ :=
+    Sheaf.exists_isPullback_decomposition_of_isColimit_cofan ι hP (yonedaEquiv.symm x)
+  refine ⟨W', p, hp, fun i ↦ ⟨yonedaEquiv (z i), ?_⟩, hdisj, hcov, fun i T t ⟨y, hy⟩ ↦ ?_⟩
+  · rw [← yonedaEquiv_comp, (hz i).w, ← yonedaEquiv_naturality, Equiv.apply_symm_apply]
+  · obtain ⟨l, -, hl⟩ := (hz i).exists_lift (yonedaEquiv.symm y) (yoneda.map t)
+      (yonedaEquiv.injective (by
+        rw [yonedaEquiv_comp, Equiv.apply_symm_apply, hy, ← yonedaEquiv_naturality,
+          Equiv.apply_symm_apply]))
+    obtain ⟨l, rfl⟩ := yoneda.map_surjective l
+    exact ⟨l, yoneda.map_injective ((Functor.map_comp _ _ _).trans hl)⟩
 
-/-! ### The atlas morphism of a coproduct of algebraic spaces -/
+/-- Let `p k : W k ⟶ T` be open immersions of the big fppf site of `S` with disjoint images that
+cover `T`. Sections `σ k` of a sheaf over the `W k` glue to a section over `T`. -/
+theorem BigFppfOver.exists_section_of_disjoint_openCover
+    {H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hH : Presieve.IsSheaf (BigFppfOver.topology B S hS) H)
+    {K : Type w} {T : BigFppfOver B S hS} {W : K → BigFppfOver B S hS} (p : ∀ k, W k ⟶ T)
+    (hoi : ∀ k, IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (p k)))
+    (hdisj : ∀ k k', k ≠ k' → ∀ (y : (BigFppfOver.toScheme B S hS).obj (W k))
+      (y' : (BigFppfOver.toScheme B S hS).obj (W k')),
+      (BigFppfOver.toScheme B S hS).map (p k) y ≠
+        (BigFppfOver.toScheme B S hS).map (p k') y')
+    (hcov : ∀ t : (BigFppfOver.toScheme B S hS).obj T,
+      ∃ k, t ∈ Set.range ((BigFppfOver.toScheme B S hS).map (p k)))
+    (σ : ∀ k, H.obj (op (W k))) :
+    ∃ τ : H.obj (op T), ∀ k, H.map (p k).op τ = σ k := by
+  have h := (Presieve.isSheafFor_arrows_iff _ _).1 ((Presieve.isSheafFor_iff_generate _).2
+    (hH _ (BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion B S hS p hoi hcov)))
+  refine (h σ fun k k' T' l l' hl ↦ ?_).exists
+  obtain rfl | hk := eq_or_ne k k'
+  · have := hoi k
+    have : Mono (p k) := (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
+    rw [(cancel_mono (p k)).1 hl]
+  refine (hH.subsingleton_obj_of_bot_mem _ (BigFppfOver.bot_mem_topology T' ⟨fun y ↦ ?_⟩)).elim _ _
+  refine hdisj k k' hk ((BigFppfOver.toScheme B S hS).map l y)
+    ((BigFppfOver.toScheme B S hS).map l' y) ?_
+  rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, ← Functor.map_comp, ← Functor.map_comp, hl]
 
-/-- Let `P` be a coproduct of sheaves `F i` with legs `ι i`, and `V` a coproduct of objects
-`U i` of the big fppf site over `S` with legs `j i`. Then morphisms `f i : yoneda.obj (U i) ⟶ F i`
-glue to a morphism `v : yoneda.obj V ⟶ P` with `yoneda.map (j i) ≫ v = f i ≫ ι i`. -/
-theorem exists_hom_yoneda_of_isColimit_cofan {I : Type w}
-    {F : I → Sheaf (BigFppfOver.topology B S hS) (Type u)}
-    {P : Sheaf (BigFppfOver.topology B S hS) (Type u)} (ι : ∀ i, F i ⟶ P)
+/-- Let `P` be the coproduct of sheaves of sets `F i` on the big fppf site of `S`, with legs `ι i`,
+and `V` the coproduct of objects `U i` of the site, with legs `j i`.  Morphisms
+`f i : h_{U i} ⟶ F i` glue to a morphism `h_V ⟶ P`. -/
+theorem exists_hom_yoneda_of_isColimit_cofan (ι : ∀ i, F i ⟶ P)
     {U : I → BigFppfOver B S hS} (f : ∀ i, yoneda.obj (U i) ⟶ (F i).obj)
     {V : BigFppfOver B S hS} {j : ∀ i, U i ⟶ V} (hV : IsColimit (Cofan.mk V j)) :
     ∃ v : yoneda.obj V ⟶ P.obj, ∀ i, yoneda.map (j i) ≫ v = f i ≫ (ι i).hom := by
-  classical
-  have hPsheaf : Presieve.IsSheaf (BigFppfOver.topology B S hS) P.obj :=
-    (isSheaf_iff_isSheaf_of_type _ _).1 P.property
-  have hoi : ∀ i, IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (j i)) := fun i =>
-    isOpenImmersion_toScheme_map_cofan hV i
-  have hjmono : ∀ i, Mono (j i) := fun i =>
-    have := hoi i
-    (BigFppfOver.toScheme B S hS).mono_of_mono_map (IsOpenImmersion.mono _)
-  have hindep : ∀ (T : BigFppfOver B S hS) (i i' : I) (h : T ⟶ U i) (h' : T ⟶ U i'),
-      h ≫ j i = h' ≫ j i' →
-      (ι i).hom.app (op T) ((f i).app (op T) h)
-        = (ι i').hom.app (op T) ((f i').app (op T) h') := by
-    intro T i i' h h' hcomp
-    by_cases hii' : i = i'
-    · subst hii'
-      have := hjmono i
-      rw [(cancel_mono (j i)).1 hcomp]
-    · have hempty : IsEmpty ((BigFppfOver.toScheme B S hS).obj T) := by
-        refine ⟨fun y => ?_⟩
-        have h1 := congrArg
-          (fun m : (BigFppfOver.toScheme B S hS).obj T ⟶
-            (BigFppfOver.toScheme B S hS).obj V => m y)
-          (congrArg (BigFppfOver.toScheme B S hS).map hcomp)
-        simp only [Functor.map_comp, Scheme.Hom.comp_apply] at h1
-        exact ne_toScheme_map_cofan hV hii' _ _ h1
-      have hbot : (⊥ : Sieve T) ∈ BigFppfOver.topology B S hS T :=
-        BigFppfOver.bot_mem_topology T hempty
-      exact (hPsheaf.subsingleton_obj_of_bot_mem _ hbot).elim _ _
-  have hcov : Sieve.ofArrows U j ∈ BigFppfOver.topology B S hS V :=
-    BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion B S hS j hoi fun w =>
-      Set.mem_iUnion.1 ((iUnion_range_toScheme_map_cofan hV).symm ▸ Set.mem_univ w)
-  have hchoice : ∀ (T : BigFppfOver B S hS) (g : T ⟶ V), (Sieve.ofArrows U j).arrows g →
-      ∃ y : P.obj.obj (op T), ∀ (i : I) (h : T ⟶ U i), h ≫ j i = g →
-        y = (ι i).hom.app (op T) ((f i).app (op T) h) := by
-    rintro T g ⟨Z, h, e, ⟨i⟩, hcomp⟩
-    exact ⟨(ι i).hom.app (op T) ((f i).app (op T) h),
-      fun i' h' hh' => hindep T i i' h h' (hcomp.trans hh'.symm)⟩
-  choose yy hyy using hchoice
-  set fam : Presieve.FamilyOfElements P.obj (Sieve.ofArrows U j).arrows :=
-    fun T g hg => yy T g hg with hfamdef
-  have hcompat : fam.Compatible := by
-    rw [Presieve.compatible_iff_sieveCompatible]
-    intro T T' g u hg
-    obtain ⟨Z, h, e, ⟨i⟩, hcomp⟩ := id hg
-    simp only [hfamdef]
-    rw [hyy T g hg i h hcomp,
-      hyy T' (u ≫ g) ((Sieve.ofArrows U j).downward_closed hg u) i (u ≫ h)
-        (by rw [Category.assoc, hcomp]),
-      ← NatTrans.naturality_apply (ι i).hom u.op ((f i).app (op T) h)]
-    exact congrArg ((ι i).hom.app (op T')) (NatTrans.naturality_apply (f i) u.op h)
-  obtain ⟨γ, hγ, -⟩ := hPsheaf _ hcov fam hcompat
-  refine ⟨yonedaEquiv.symm γ, fun i => yonedaEquiv.injective ?_⟩
-  rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map, yonedaEquiv_apply]
-  have h1 : (yonedaEquiv.symm γ).app (op (U i)) (j i) = P.obj.map (j i).op γ :=
-    yonedaEquiv_symm_app_apply γ (op (U i)) (j i)
-  rw [h1, hγ (j i) ⟨U i, 𝟙 (U i), j i, ⟨i⟩, Category.id_comp _⟩]
-  simp only [hfamdef]
-  exact hyy (U i) (j i) _ i (𝟙 (U i)) (Category.id_comp _)
-
-end Decomposition
+  obtain ⟨x, hx⟩ := BigFppfOver.exists_section_of_disjoint_openCover
+    ((isSheaf_iff_isSheaf_of_type _ _).1 P.property) j (isOpenImmersion_toScheme_map_cofan hV)
+    (fun _ _ ↦ ne_toScheme_map_cofan hV)
+    (fun w ↦ Set.mem_iUnion.1 ((iUnion_range_toScheme_map_cofan hV).symm ▸ Set.mem_univ w))
+    fun i ↦ yonedaEquiv (f i ≫ (ι i).hom)
+  exact ⟨yonedaEquiv.symm x, fun i ↦ yonedaEquiv.injective (by
+    rw [← yonedaEquiv_naturality, Equiv.apply_symm_apply, hx])⟩
 
 end AlgebraicGeometry
-
-end
-

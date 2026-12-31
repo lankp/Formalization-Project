@@ -2,78 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposCommRingImageAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.ToposRingImageAdjunction
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The inverse image and direct image of sheaves of commutative rings
+# The inverse and direct image of sheaves of commutative rings
 
-`library/Preliminaries/ModulesOnSites/Sheaf/ToposRingImageAdjunction.lean` builds the
-adjunction `f⁻¹ ⊣ f_*` for sheaves of **rings** along a morphism of topoi. This file carries
-it over to sheaves of **commutative** rings, which is the form the ringed-site vocabulary of
-this development uses: `AlgebraicGeometry.RingedSite` and
-  `DCAG.Sheaves.LocallyRingedTopos.RingedTopos` both carry
-a structure sheaf valued in `CommRingCat`.
-
-Two facts do all the work.
-
-First, the inverse image of a sheaf of commutative rings along a finite-product-preserving
-functor of sheaves of sets is already available as a *presheaf* of commutative rings,
-`DCAG.Sheaves.RingedToposModules.inverseImageCommRingPresheaf`, whose underlying presheaf of
-rings is the inverse-image presheaf of rings of Stacks 03D2 on the nose. It is a sheaf because
-`forget₂ CommRingCat RingCat` is fully faithful, hence reflects limits of every size, so
-`CategoryTheory.Presheaf.isSheaf_of_isSheaf_comp` turns the sheaf condition for the
-ring-valued presheaf into the sheaf condition for the commutative-ring-valued one. No size
-hypothesis relating the universes of the site to the universe of sections is needed, matching
-`CategoryTheory.Presheaf.isSheaf_ringCat_of_isSheaf_forget`.
-
-Second, `sheafCompose J (forget₂ CommRingCat RingCat)` is itself fully faithful, so a morphism
-of the underlying sheaves of rings *is* a morphism of sheaves of commutative rings. That gives
-the action on morphisms, the functor, and — through
-`CategoryTheory.Adjunction.restrictFullyFaithful` applied to
-`DCAG.Sheaves.ToposPushforward.ringImageAdjunction` — the adjunction, with no further
-computation.
-
-The comparison with restriction along a continuous functor of sites is built directly rather
-than lifted, so that it stays the identity on sections by definition: the transported ring
-operations on `π⁻¹O` over `X` are the operations of `O` over `G X`, by
-`CategoryTheory.Sheaf.sectionsFunctor_map_ringAddHom` and its siblings, exactly as in the
-ring-valued case.
+Let `f` be a morphism of topoi.
 
 ## Main definitions
 
-* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheaf`: the inverse image of a sheaf of
-  commutative rings along a finite-product-preserving functor of sheaves of sets.
-* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafMap` and `.pullbackCommRingSheafFunctor`:
-  its action on morphisms, and the functor.
-* `DCAG.Sheaves.ToposPullback.restrictionCommRingIso`: for a continuous functor of sites, the
-  identification of that inverse image with restriction.
-* `DCAG.Sheaves.ToposPushforward.inverseImageCommRingFunctor` and
-  `.pushforwardCommRingFunctor`: the inverse image and direct image of sheaves of commutative
-  rings along a morphism of topoi.
-* `DCAG.Sheaves.ToposPushforward.commRingImageAdjunction`: the adjunction between them.
-
-## Main results
-
-* `DCAG.Sheaves.ToposPullback.restrictionCommRingIso_hom_forget`: the comparison with
-  restriction is the identity on underlying sheaves of sets.
-
-## Implementation notes
-
-`HasSheafCompose` for `forget RingCat`, for `forget₂ CommRingCat RingCat` and — only where the
-underlying sheaf of sets is mentioned — for `forget CommRingCat` is assumed rather than derived,
-exactly as in the ring-valued file and in
-`library/Preliminaries/ModulesOnSites/Sheaf/ToposPushforward.lean`. For a ringed site the
-`forget₂` instance is a theorem, `AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat`.
-
-The commutativity hypothesis that `inverseImageCommRingPresheaf` takes is discharged by
-`commRingSheaf_mul_comm`: the sections of the underlying sheaf of rings of a sheaf of
-commutative rings are, by definition, the sections of a commutative ring.
+* `DCAG.Sheaves.ToposPullback.pullbackCommRingSheafFunctor`: the action on sheaves of commutative
+  rings of a functor of sheaves of sets that preserves finite products.
+* `DCAG.Sheaves.ToposPushforward.commRingImageAdjunction`: the adjunction of `f⁻¹` and `f_*` on
+  sheaves of commutative rings.
 
 ## References
 
@@ -97,8 +43,7 @@ variable {C : Type uu} [Category.{vv} C] (J : GrothendieckTopology C)
   [J.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
 
 /-- Forgetting commutativity is fully faithful on sheaves, because it is fully faithful on
-commutative rings. A morphism of the underlying sheaves of rings of two sheaves of commutative
-rings therefore *is* a morphism of sheaves of commutative rings. -/
+commutative rings. -/
 noncomputable def fullyFaithfulForgetCommRingSheaf :
     (sheafCompose J (forget₂ CommRingCat.{ww} RingCat.{ww})).FullyFaithful :=
   fullyFaithfulSheafCompose J (Functor.FullyFaithful.ofFullyFaithful _)
@@ -122,10 +67,8 @@ lemma commRingSheaf_mul_comm (O : Sheaf K CommRingCat.{ww'}) (X : Dᵒᵖ)
     a * b = b * a :=
   mul_comm (G := ToType (O.obj.obj X)) a b
 
-/-- The inverse image of a sheaf of commutative rings along a finite-product-preserving functor
-of sheaves of sets. Its underlying presheaf is
-`DCAG.Sheaves.RingedToposModules.inverseImageCommRingPresheaf`, and it is a sheaf because
-`forget₂ CommRingCat RingCat` reflects limits. -/
+/-- The inverse image of a sheaf of commutative rings along a finite-product-preserving functor of
+sheaves of sets. -/
 noncomputable def pullbackCommRingSheaf (O : Sheaf K CommRingCat.{ww'}) :
     Sheaf J CommRingCat.{ww} :=
   ⟨inverseImageCommRingPresheaf J Φ (SheafOfModules.Tensor.ringSheaf O) (commRingSheaf_mul_comm O),
@@ -157,16 +100,18 @@ noncomputable def pullbackCommRingSheafFunctor :
   map a := pullbackCommRingSheafMap J Φ a
   map_id O := by
     refine (fullyFaithfulForgetCommRingSheaf J).map_injective ?_
-    rw [forgetCommRingSheaf_map_pullbackCommRingSheafMap, CategoryTheory.Functor.map_id,
-      pullbackRingSheafMap_id, CategoryTheory.Functor.map_id]
-    rfl
+    exact (forgetCommRingSheaf_map_pullbackCommRingSheafMap ..).trans
+      ((congrArg (pullbackRingSheafMap J Φ) ((forgetCommRingSheaf K).map_id O)).trans
+        ((pullbackRingSheafMap_id ..).trans
+          ((forgetCommRingSheaf J).map_id (pullbackCommRingSheaf J Φ O)).symm))
   map_comp a b := by
     refine (fullyFaithfulForgetCommRingSheaf J).map_injective ?_
-    rw [forgetCommRingSheaf_map_pullbackCommRingSheafMap, CategoryTheory.Functor.map_comp,
-      pullbackRingSheafMap_comp, CategoryTheory.Functor.map_comp,
-      forgetCommRingSheaf_map_pullbackCommRingSheafMap,
-      forgetCommRingSheaf_map_pullbackCommRingSheafMap]
-    rfl
+    refine (forgetCommRingSheaf_map_pullbackCommRingSheafMap ..).trans
+      ((congrArg (pullbackRingSheafMap J Φ) ((forgetCommRingSheaf K).map_comp a b)).trans
+        ((pullbackRingSheafMap_comp ..).trans ?_))
+    exact (((forgetCommRingSheaf J).map_comp _ _).trans
+      (congrArg₂ (· ≫ ·) (forgetCommRingSheaf_map_pullbackCommRingSheafMap ..)
+        (forgetCommRingSheaf_map_pullbackCommRingSheafMap ..))).symm
 
 /-- On objects, `pullbackCommRingSheafFunctor` is `pullbackCommRingSheaf`. -/
 @[simp]
@@ -202,9 +147,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   [K.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
   (G : C ⥤ D) [G.IsContinuous J K] (O : Sheaf K CommRingCat.{ww})
 
-/-- Over an object of the source site, the transported commutative ring structure on the
-inverse image of `O` along restriction is the commutative ring structure of `O` over the image
-object: the identity is a ring homomorphism from the former to the latter. -/
+/-- The ring structure on the sections over `X` of the inverse image along restriction is that on
+the sections of `O` over the image of `X`. -/
 noncomputable def restrictionCommRingHom (X : Cᵒᵖ) :
     (pullbackCommRingSheaf J (G.sheafPushforwardContinuous (Type ww) J K) O).obj.obj X ⟶
       ((G.sheafPushforwardContinuous CommRingCat.{ww} J K).obj O).obj.obj X :=
@@ -244,9 +188,8 @@ noncomputable def restrictionCommRingHomInv (X : Cᵒᵖ) :
         (Sheaf.sectionsFunctor_map_ringOneHom (SheafOfModules.Tensor.ringSheaf O) (G.op.obj X)
           default).symm }
 
-/-- For a continuous functor of sites `G`, the inverse image of a sheaf of commutative rings
-along the induced restriction functor on sheaves of sets *is* the restriction of that sheaf of
-commutative rings. The comparison is the identity on underlying sheaves of sets. -/
+/-- The inverse image of a sheaf of commutative rings along the restriction functor of `G` is its
+restriction along `G`. -/
 noncomputable def restrictionCommRingIso :
     pullbackCommRingSheaf J (G.sheafPushforwardContinuous (Type ww) J K) O ≅
       (G.sheafPushforwardContinuous CommRingCat.{ww} J K).obj O where
@@ -320,10 +263,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   [K.HasSheafCompose (forget₂ CommRingCat.{ww'} RingCat.{ww'})]
   (Φ : Sheaf K (Type ww') ⥤ Sheaf J (Type ww)) [PreservesFiniteProducts Φ]
 
-/-- On underlying sheaves of *sets*, the inverse image of a morphism of sheaves of commutative
-rings is `Φ` of its underlying morphism of sheaves of sets. This is
-`DCAG.Sheaves.ToposPullback.forgetCommRingSheaf_map_pullbackCommRingSheafMap` carried one
-step further, past forgetting the ring operations. -/
+/-- On underlying sheaves of *sets*, the inverse image of a morphism of sheaves of commutative rings
+is `Φ` of its underlying morphism of sheaves of sets. -/
 @[simp]
 lemma underlyingRingSheaf_map_pullbackCommRingSheafMap {O O' : Sheaf K CommRingCat.{ww'}}
     (a : O ⟶ O') :
@@ -362,10 +303,8 @@ noncomputable abbrev pushforwardCommRingFunctor :
     Sheaf J CommRingCat.{ww} ⥤ Sheaf K CommRingCat.{ww'} :=
   pullbackCommRingSheafFunctor K f.pushforward
 
-/-- The inverse image of sheaves of commutative rings along a morphism of topoi is left adjoint
-to the direct image. This is the ring-level adjunction of Stacks 00YV for commutative rings; it
-is the adjunction `DCAG.Sheaves.ToposPushforward.ringImageAdjunction` of sheaves of rings,
-restricted along the fully faithful inclusion of sheaves of commutative rings. -/
+/-- The inverse image of sheaves of commutative rings along a morphism of topoi is left adjoint to
+the direct image. -/
 noncomputable def commRingImageAdjunction :
     inverseImageCommRingFunctor f ⊣ pushforwardCommRingFunctor f :=
   Adjunction.restrictFullyFaithful (ringImageAdjunction f)

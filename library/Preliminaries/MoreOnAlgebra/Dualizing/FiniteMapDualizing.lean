@@ -2,69 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/FiniteMapDualizing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Dualizing.CoextendRestrictComparison.A72
+public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Basic
+public import Preliminaries.CommutativeAlgebra.Ext.DerivedHomFiniteness
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
+public import Preliminaries.MoreOnAlgebra.Dualizing.CoextendRestrictComparison.BoundedBelowCoherent
+public import Preliminaries.MoreOnAlgebra.Dualizing.CoextendRestrictComparison.HomologyExt
 public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomFinite
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Dualizing complexes under a finite ring map
+# Derived coextension of a dualizing complex along a finite homomorphism
 
-Let `f : A → B` be a finite homomorphism of Noetherian rings and let `ω` be a dualizing
-complex over `A`. Tag 0AX0 asserts that `RHom_A(B, ω)` is a dualizing complex over `B`. Being
-dualizing is the conjunction of three conditions (Tag 0A7B), and the source proves them
-separately: finite injective dimension, because a bounded complex of injective `A`-modules
-representing `ω` is carried by `Hom_A(B, -)` to a bounded complex of injective `B`-modules in
-the same degrees (Tag 08XR); finiteness of the cohomology modules, which is Tag 0A72; and the
-homothety condition, which is the computation
-`Hom_{D(B)}(RHom_A(B, ω), RHom_A(B, ω)[n]) = Hom_{D(A)}(RHom_A(B, ω), ω[n])`, equal to `B` for
-`n = 0` and to `0` otherwise.
-
-This file supplies the first two conditions for the canonical derived functor
-`Dualizing.derivedHom` of Tag 0A70, and reduces the third one to a statement about derived
-endomorphisms of a single object, with no reference to a choice of model. The predicate
-`Dualizing.IsDerivedHomothetyQuasiIso` quantifies over every bounded injective representative
-of its argument, which makes it awkward to verify directly;
-`Dualizing.isDerivedHomothetyQuasiIso_of_end` replaces that quantifier by the two
-hypotheses the source's computation produces, namely a `B`-linear identification
-`End_{D(B)}(L) ≃ₗ[B] B` and the vanishing of `Hom_{D(B)}(L, L[n])` for `n ≠ 0`. Combining the
-three gives `Dualizing.isDualizingComplex_derivedHom_of_finite_of_end`, which is Tag 0AX0 with
-exactly the source's remaining Hom computation as its hypothesis.
+Let `f : A → B` be a finite homomorphism of Noetherian rings and `ω` a dualizing complex over `A`.
+Then `RHom_A(B, ω)` has finite injective dimension and finite cohomology. If its endomorphisms are
+`B` and its other self-extensions vanish, it is a dualizing complex.
 
 ## Main results
 
-* `Dualizing.endLinearEquivOfIso` — conjugation by an isomorphism of a derived category of
-  modules is a linear equivalence of endomorphism modules.
-* `Dualizing.isZero_homology_homComplexR_of_subsingleton` — for a bounded-below complex of
-  injectives, the degree-`n` cohomology of its Hom complex vanishes as soon as
-  `Hom_{D(B)}(QJ, QJ[n])` does.
-* `Dualizing.isDerivedHomothetyQuasiIso_of_end` — the model-free criterion for the homothety
-  condition of Tag 0A7B.
-* `Dualizing.finiteCohomology_derivedHom_obj` — the cohomology modules of `RHom_A(B, ω)` are
-  finite over `B`; this is the second condition of Tag 0AX0, obtained from Tag 0A72.
-* `Dualizing.isDualizingComplex_derivedHom_of_finite_of_homothetyQuasiIso` and
-  `Dualizing.isDualizingComplex_derivedHom_of_finite_of_end` — Tag 0AX0 modulo its third
-  condition, respectively in the form of Tag 0A7B and in the Hom-computation form.
-
-## Implementation notes
-
-The reduction of the homothety condition runs through
-`Dualizing.homothety_quasiIso_of_rankOne`, which asks for the degree-zero cohomology of the
-`B`-valued Hom complex `CochainComplex.HomComplexR B J J` of a K-injective representative `J`
-and for the vanishing of the other degrees. Degree zero is `Dualizing.homologyEndLinearEquiv`
-followed by conjugation along the chosen isomorphism `QJ ≅ L`. The other degrees go through
-`Dualizing.homComplex_represents_derivedHom`, which identifies the degree-`n` cohomology
-classes of the Hom complex of a bounded-below complex of injectives with morphisms in the
-derived category; that identification is stated for the `AddCommGrpCat`-valued Hom complex, so
-the comparison `ShortComplex.mapHomologyIso` along `forget₂ (ModuleCat B) AddCommGrpCat`
-transports the resulting vanishing back to `CochainComplex.HomComplexR`.
-
-Nothing here is tagged `0AX0`: the third condition of that tag is not proved. It needs the
-biduality half of Tag 0A7C, which the library currently has only as the criterion
-`Dualizing.isIso_dualizingBidualityMor`.
+* `Dualizing.isDerivedHomothetyQuasiIso_of_end`: the condition on the homothety of an object, from
+  its endomorphisms and self-extensions.
+* `Dualizing.finiteCohomology_derivedHom_obj`: the cohomology of `RHom_A(B, ω)` is finite.
+* `Dualizing.isDualizingComplex_derivedHom_of_finite_of_end`: the last statement.
 
 ## References
 
@@ -83,14 +44,12 @@ universe u v
 
 namespace Dualizing
 
-/-! ### Endomorphism modules along an isomorphism -/
-
 section Endomorphisms
 
 variable {B : Type u} [CommRing B]
 
-/-- Conjugation by an isomorphism `X ≅ Y` of the derived category of `B`-modules is a
-`B`-linear equivalence `End X ≃ₗ[B] End Y`. -/
+/-- An isomorphism of two objects of the derived category of `B` gives a linear isomorphism of their
+endomorphisms. -/
 noncomputable def endLinearEquivOfIso {X Y : DerivedCategory (ModuleCat.{max v u} B)}
     (e : X ≅ Y) : End X ≃ₗ[B] End Y :=
   End.linearEquiv ≪≫ₗ (LinearEquiv.ofLinearMap (M := X ⟶ X) (M₂ := Y ⟶ Y)
@@ -109,15 +68,12 @@ noncomputable def endLinearEquivOfIso {X Y : DerivedCategory (ModuleCat.{max v u
 
 end Endomorphisms
 
-/-! ### The homothety condition from derived endomorphisms -/
-
 section Homothety
 
 variable {B : Type u} [CommRing B]
 
-/-- For a bounded-below complex of injective `B`-modules, the degree-`n` cohomology of its
-`B`-valued Hom complex vanishes as soon as there is no nonzero morphism `QJ ⟶ QJ[n]` in the
-derived category. -/
+/-- Let `J` be a bounded below complex of injectives. If there is no nonzero morphism from `J` to
+`J⟦n⟧` in the derived category, then `Hⁿ` of the Hom complex of `J` vanishes. -/
 theorem isZero_homology_homComplexR_of_subsingleton
     (J : CochainComplex (ModuleCat.{max v u} B) ℤ) (a n : ℤ) [J.IsStrictlyGE a]
     [∀ i, Injective (J.X i)]
@@ -142,7 +98,7 @@ theorem isZero_homology_homComplexR_of_subsingleton
           ((HomotopyCategory.quotient (ModuleCat.{max v u} B) (.up ℤ)).obj (J⟦n⟧))) :=
     Equiv.subsingleton (Iso.homCongr eSrc eTgt)
   have hcc : Subsingleton (CochainComplex.HomComplex.CohomologyClass J J n) :=
-    ⟨fun x y => (homComplex_represents_derivedHom J a n).1 (Subsingleton.elim _ _)⟩
+    ⟨fun x y ↦ (homComplex_represents_derivedHom J a n).1 (Subsingleton.elim _ _)⟩
   have hadd : Subsingleton ((CochainComplex.HomComplex J J).homology n : Type _) :=
     (CochainComplex.HomComplex.homologyAddEquiv J J n).toEquiv.subsingleton
   let V := forget₂ (ModuleCat.{max v u} B) AddCommGrpCat
@@ -154,12 +110,8 @@ theorem isZero_homology_homComplexR_of_subsingleton
     @Function.Surjective.subsingleton _ _ _ hadd hsurj
   exact ModuleCat.isZero_of_subsingleton _
 
-/-- **The homothety condition of Tag 0A7B, read off from derived endomorphisms.** The predicate
-`Dualizing.IsDerivedHomothetyQuasiIso L` quantifies over all bounded injective representatives
-of `L`; it holds as soon as `End_{D(B)}(L)` is free of rank one on the identity, in the sense
-that it is `B`-linearly isomorphic to `B`, and there is no nonzero morphism `L ⟶ L[n]` for
-`n ≠ 0`. These are exactly the two statements produced by the Hom computation in the proof of
-Tag 0AX0. -/
+/-- If the endomorphisms of `L` are `B`, as a `B`-module, and there is no nonzero morphism from `L`
+to `L⟦n⟧` for `n ≠ 0`, then the homothety `B ⟶ RHom_B(L, L)` is a quasi-isomorphism. -/
 theorem isDerivedHomothetyQuasiIso_of_end {L : DerivedCategory (ModuleCat.{max v u} B)}
     (e₀ : End L ≃ₗ[B] B)
     (hvanish : ∀ n : ℤ, n ≠ 0 → Subsingleton
@@ -171,7 +123,7 @@ theorem isDerivedHomothetyQuasiIso_of_end {L : DerivedCategory (ModuleCat.{max v
   have := hLE
   have : J.IsKInjective := CochainComplex.isKInjective_of_injective J a
   refine quasiIso_homothety_of_rankOne J
-    ((homologyZeroEndLinearEquiv J).trans ((endLinearEquivOfIso e).trans e₀)) fun n hn => ?_
+    ((homologyZeroEndLinearEquiv J).trans ((endLinearEquivOfIso e).trans e₀)) fun n hn ↦ ?_
   refine isZero_homology_homComplexR_of_subsingleton J a n ?_
   have := hvanish n hn
   exact Equiv.subsingleton
@@ -179,29 +131,22 @@ theorem isDerivedHomothetyQuasiIso_of_end {L : DerivedCategory (ModuleCat.{max v
 
 end Homothety
 
-/-! ### The three conditions for derived Hom along a finite map -/
-
 section FiniteMap
 
 variable {A B : Type u} [CommRing A] [CommRing B] [IsNoetherianRing A] [IsNoetherianRing B]
 
-/-- **Tag 0AX0, second condition.** For a finite homomorphism of Noetherian rings and a
-dualizing complex `ω` over the source, every cohomology module of `RHom_A(B, ω)` is finite
-over `B`. A dualizing complex lies in `D⁺_Coh(A)`, and Tag 0A72 says derived coextension of
-scalars along a finite map carries `D⁺_Coh(A)` into `D⁺_Coh(B)`. -/
+/-- The cohomology of `RHom_A(B, ω)` is finite over `B`. -/
 theorem finiteCohomology_derivedHom_obj (f : A →+* B) (hf : f.Finite)
     {K : DerivedCategory (ModuleCat.{max v u} A)} (hK : IsDualizingComplex K) (i : ℤ) :
     Module.Finite B ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} B) i).obj
       ((derivedHom.{u, v, u} f).obj K)) :=
   (isBoundedBelowCoherent_obj_rightDerivedCoextendScalars f hf (derivedHom.{u, v, u} f)
-    ((coextendScalarsToDerivedCategory f).totalRightDerivedUnit DerivedCategory.Qh
+    ((coextendScalarsToDerivedCategory.{u, v} f).totalRightDerivedUnit DerivedCategory.Qh
       (HomotopyCategory.quasiIso (ModuleCat.{max v u} A) (.up ℤ)))
     (derivedCategoryBPlus_of_isDualizingComplex hK)).2 i
 
-/-- **Tag 0AX0 modulo its third condition.** For a finite homomorphism of Noetherian rings and
-a dualizing complex `ω` over the source, `RHom_A(B, ω)` has finite injective dimension and
-finite cohomology modules; so it is a dualizing complex as soon as its homothety map is a
-quasi-isomorphism. -/
+/-- If the homothety of `RHom_A(B, ω)` is a quasi-isomorphism, then `RHom_A(B, ω)` is a dualizing
+complex. -/
 theorem isDualizingComplex_derivedHom_of_finite_of_homothetyQuasiIso (f : A →+* B) (hf : f.Finite)
     (K : DerivedCategory (ModuleCat.{max v u} A)) (hK : IsDualizingComplex K)
     (hhom : IsDerivedHomothetyQuasiIso ((derivedHom.{u, v, u} f).obj K)) :
@@ -211,11 +156,8 @@ theorem isDualizingComplex_derivedHom_of_finite_of_homothetyQuasiIso (f : A →+
   finiteCohomology := finiteCohomology_derivedHom_obj f hf hK
   homothetyQuasiIso := hhom
 
-/-- **Tag 0AX0 modulo the source's Hom computation.** For a finite homomorphism of Noetherian
-rings and a dualizing complex `ω` over the source, `RHom_A(B, ω)` is a dualizing complex over
-`B` as soon as its derived endomorphism module is `B` and its higher derived self-extensions
-vanish. The source deduces those two statements from Tag 0A70 and the biduality half of
-Tag 0A7C; everything else in Tag 0AX0 is proved here. -/
+/-- If the endomorphisms of `RHom_A(B, ω)` are `B`, as a `B`-module, and there is no nonzero
+morphism from it to its shift by `n ≠ 0`, then `RHom_A(B, ω)` is a dualizing complex. -/
 theorem isDualizingComplex_derivedHom_of_finite_of_end (f : A →+* B) (hf : f.Finite)
     (K : DerivedCategory (ModuleCat.{max v u} A)) (hK : IsDualizingComplex K)
     (e₀ : End ((derivedHom.{u, v, u} f).obj K) ≃ₗ[B] B)
@@ -229,5 +171,3 @@ theorem isDualizingComplex_derivedHom_of_finite_of_end (f : A →+* B) (hf : f.F
 end FiniteMap
 
 end Dualizing
-
-end

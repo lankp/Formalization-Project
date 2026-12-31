@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.CompactGeneration
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.LocallySmall
@@ -40,7 +41,6 @@ namespace DCAG.Duality
 open DCAG.WeakApproximability
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -61,7 +61,7 @@ theorem isIso_of_isIso_app_of_isCompactObject {Z W : AlgebraicSpaces B S hS}
     Z.2
   have := locallySmall_qcohDerived Z
   obtain ⟨M, hMc, hMgen⟩ :=
-    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS B.contains_terminal Z hZqc
+    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS Z hZqc
       hZqs
   have heq : ObjectProperty.ofObj (fun _ : PUnit.{u + 1} ↦ M) = ObjectProperty.singleton M := by
     ext K

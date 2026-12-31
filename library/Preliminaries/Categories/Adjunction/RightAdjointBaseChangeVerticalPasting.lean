@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/RightAdjointBaseChangeVerticalPasting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Categories.Adjunction.CounitCompatibleCoherence
 public import Preliminaries.Categories.Adjunction.RightAdjointBaseChangePasting
 
@@ -40,9 +41,9 @@ composition of the proper morphisms, used in the proofs of [Stacks, Tag 0ATX] an
 
 ## Main results
 
-* `DCAG.CategoryTheory.BaseChange.map_eq_of_pullbackComparison_vpaste` — vertical pasting of
+* `DCAG.CategoryTheory.BaseChange.map_eq_of_pullbackComparison_vpaste`: vertical pasting of
   the base change maps of pushforward along pullback.
-* `DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange_app_eq_of_vpaste` — vertical pasting
+* `DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange_app_eq_of_vpaste`: vertical pasting
   of the base change maps of the right adjoints.
 -/
 
@@ -106,7 +107,15 @@ theorem map_map_comp_map_comp_counit {X : S} {N : T} {Y : T'} (f : X ⟶ Rf.obj 
   simp only [Functor.map_comp, Category.assoc, NatTrans.comp_app]
   rw [n₂, reassoc_of% h₁, reassoc_of% n₄]
 
-/-- **Vertical pasting of the base change maps of pushforward along pullback.** -/
+/-- The counit of the composite adjunction through those of the two factors. -/
+private theorem hom_app_comp_counit
+    (hR : CounitCompatible adjf adjh adjo cL cR) (M : U) :
+    cL.hom.app (Ro.obj M) ≫ adjo.counit.app M =
+      Lh.map (Lf.map (cR.inv.app M) ≫ adjf.counit.app (Rh.obj M)) ≫ adjh.counit.app M := by
+  rw [counit_app_eq_of_counitCompatible adjf adjh adjo cL cR hR M, ← cL.hom.naturality_assoc]
+  simp
+
+/-- Vertical pasting of the base change maps of pushforward along pullback. -/
 theorem map_eq_of_pullbackComparison_vpaste
     (hpc : PullbackComparisonVPaste eg ef eh ek ego efo cL cL')
     (hR : CounitCompatible adjf adjh adjo cL cR) (hR' : CounitCompatible adjf' adjh' adjo' cL' cR')
@@ -120,11 +129,6 @@ theorem map_eq_of_pullbackComparison_vpaste
   have hR'M := counitCompatible_app adjf' adjh' adjo' cL' cR' hR' (Lk.obj M)
   have hp := hpc (Ro.obj M)
   simp only [NatTrans.comp_app] at hp
-  -- the adjunct of `Lh(Lf cR⁻¹) ≫ Lh(ε_f) ≫ ε_h` is `Lk` of `cL ≫ ε_o`
-  have k₂ : cL.hom.app (Ro.obj M) ≫ adjo.counit.app M =
-      Lh.map (Lf.map (cR.inv.app M) ≫ adjf.counit.app (Rh.obj M)) ≫ adjh.counit.app M := by
-    rw [counit_app_eq_of_counitCompatible adjf adjh adjo cL cR hR M, ← cL.hom.naturality_assoc]
-    simp
   have n₃ := (eh.hom ≫ ek.inv).naturality
     (Lf.map (cR.inv.app M) ≫ adjf.counit.app (Rh.obj M))
   simp only [Functor.comp_map] at n₃
@@ -137,7 +141,7 @@ theorem map_eq_of_pullbackComparison_vpaste
     _ = cL'.inv.app (Lg.obj (Ro.obj M)) ≫ Lh'.map ((eg.hom ≫ ef.inv).app (Ro.obj M)) ≫
           Lh'.map (Lg'.map (Lf.map (cR.inv.app M) ≫ adjf.counit.app (Rh.obj M))) ≫
             (eh.hom ≫ ek.inv).app (Rh.obj M) ≫ Lk.map (adjh.counit.app M) := by
-        rw [k₂, Lk.map_comp, ← reassoc_of% n₃]
+        rw [hom_app_comp_counit adjf adjh adjo cL cR hR M, Lk.map_comp, ← reassoc_of% n₃]
     _ = cL'.inv.app (Lg.obj (Ro.obj M)) ≫
           Lh'.map (Lf'.map (Lg.map (cR.inv.app M) ≫ map adjf adjf' eg ef (Rh.obj M) ≫
             Rf'.map (map adjh adjh' eh ek M)) ≫ adjf'.counit.app _) ≫
@@ -150,7 +154,7 @@ theorem map_eq_of_pullbackComparison_vpaste
         rw [hR'M]
         simp only [NatTrans.naturality_assoc, Functor.comp_map]
 
-/-- **Vertical pasting of the inverse base change maps of pushforward along pullback.** -/
+/-- Vertical pasting of the inverse base change maps of pushforward along pullback. -/
 theorem inv_twoSquare_app_eq_of_vpaste
     (hpc : PullbackComparisonVPaste eg ef eh ek ego efo cL cL')
     (hR : CounitCompatible adjf adjh adjo cL cR) (hR' : CounitCompatible adjf' adjh' adjo' cL' cR')
@@ -197,7 +201,7 @@ theorem inv_twoSquare_app_comp_map_counit_of_vpaste
   rw [← reassoc_of% nbc, reassoc_of% hv, ← Lg.map_comp_assoc (cR.hom.app _) (cR.inv.app _),
     Iso.hom_inv_id_app, Lg.map_id, Category.id_comp]
 
-/-- **Vertical pasting of the base change maps of the right adjoints.** If the comparison of the
+/-- If the comparison of the
 composite pullbacks around the outer square is the vertical pasting of the two inner ones, the
 base change map `c ⋙ Lk ⟶ Lg ⋙ c'` of the outer square at `K` is that of the upper square at
 `a K` followed by `b'` of that of the lower square, conjugated by `cA` and `cA'`. -/
@@ -222,34 +226,20 @@ theorem rightAdjointBaseChange_app_eq_of_vpaste
     map_rightAdjointBaseChange_comp_counit]
   set β₁ := (rightAdjointBaseChange adjf adjf' adjg adjg' eg ef adja adja')
   set β₂ := (rightAdjointBaseChange adjh adjh' adjg' adjk eh ek adjb adjb')
-  have hβ₁ : Rf'.map (β₁.app K) ≫ adja'.counit.app (Lg.obj K) =
-      (inv (twoSquare adjf adjf' eg ef)).app (a.obj K) ≫ Lg.map (adja.counit.app K) :=
-    map_rightAdjointBaseChange_comp_counit adjf adjf' adjg adjg' eg ef adja adja' K
-  have hβ₂ : Rh'.map (β₂.app (a.obj K)) ≫ adjb'.counit.app (Lg'.obj (a.obj K)) =
-      (inv (twoSquare adjh adjh' eh ek)).app (b.obj (a.obj K)) ≫
-        Lg'.map (adjb.counit.app (a.obj K)) :=
-    map_rightAdjointBaseChange_comp_counit adjh adjh' adjg' adjk eh ek adjb adjb' (a.obj K)
+  have hβ₁ := map_rightAdjointBaseChange_comp_counit adjf adjf' adjg adjg' eg ef adja adja' K
+  have hβ₂ := map_rightAdjointBaseChange_comp_counit adjh adjh' adjg' adjk eh ek adjb adjb'
+    (a.obj K)
   have hA'K := counitCompatible_app adjb' adja' adjc' cR' cA' hA' (Lg.obj K)
   have nbc₁ := (inv (twoSquare adjf adjf' eg ef)).naturality (adjb.counit.app (a.obj K))
   have nε := adjb'.counit.naturality (β₁.app K)
   have ncR := cR'.inv.naturality (β₂.app (a.obj K) ≫ b'.map (β₁.app K))
   simp only [Functor.comp_map, Functor.id_map, Functor.comp_obj] at nbc₁ nε ncR
-  calc (inv (twoSquare adjo adjo' ego efo)).app (c.obj K) ≫
-        Lg.map (adjc.counit.app K)
-      = Ro'.map (Lk.map (cA.inv.app K)) ≫ cR'.inv.app (Lk.obj (b.obj (a.obj K))) ≫
-          Rf'.map ((inv (twoSquare adjh adjh' eh ek)).app (b.obj (a.obj K))) ≫
-          (inv (twoSquare adjf adjf' eg ef)).app (Rh.obj (b.obj (a.obj K))) ≫
-          Lg.map (Rf.map (adjb.counit.app (a.obj K))) ≫ Lg.map (adja.counit.app K) :=
-        inv_twoSquare_app_comp_map_counit_of_vpaste adjf adjh adjo adjf' adjh' adjo' eg ef eh ek
-          ego efo cL cL' cR cR' adja adjb adjc cA hpc hR hR' hA K
-    _ = Ro'.map (Lk.map (cA.inv.app K)) ≫ cR'.inv.app (Lk.obj (b.obj (a.obj K))) ≫
-          Rf'.map (Rh'.map (β₂.app (a.obj K)) ≫ adjb'.counit.app (Lg'.obj (a.obj K))) ≫
-          Rf'.map (β₁.app K) ≫ adja'.counit.app (Lg.obj K) := by
-        rw [hβ₁, hβ₂, Rf'.map_comp_assoc, reassoc_of% nbc₁]
-    _ = _ := by
-        rw [← Rf'.map_comp_assoc, Category.assoc, ← nε, ← Rh'.map_comp_assoc,
-          Rf'.map_comp_assoc, ← reassoc_of% ncR]
-        simp [hA'K]
+  rw [inv_twoSquare_app_comp_map_counit_of_vpaste adjf adjh adjo adjf' adjh' adjo' eg ef eh ek
+    ego efo cL cL' cR cR' adja adjb adjc cA hpc hR hR' hA K, ← reassoc_of% nbc₁, ← hβ₁,
+    ← Rf'.map_comp_assoc, ← hβ₂]
+  rw [← Rf'.map_comp_assoc, Category.assoc, ← nε, ← Rh'.map_comp_assoc, Rf'.map_comp_assoc,
+    ← reassoc_of% ncR]
+  simp [hA'K]
 
 end RightAdjoint
 

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FibreDimension/RelativeDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -15,31 +16,15 @@ public import Preliminaries.Topology.Dimension.Krull
 /-!
 # Relative dimension of a morphism of schemes
 
-For a morphism of schemes locally of finite type, the relative dimension at a point of the
-source is the local Krull dimension of the scheme-theoretic fibre through that point. Bounding
-it pointwise, and then at every point, gives the two notions of relative dimension at most `d`.
-A morphism is said to have relative dimension `d` when the stronger, uniform condition holds:
-every nonempty fibre is equidimensional of dimension `d`.
+A morphism locally of finite type has relative dimension at most `d` at a point if the fibre through
+the point has local dimension at most `d` there. It has relative dimension `d` if every nonempty
+fibre is equidimensional of dimension `d`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RelativeDimensionLEAt` is relative dimension at most `d` at a point.
-* `AlgebraicGeometry.RelativeDimensionLE` is relative dimension at most `d` at every point.
-* `AlgebraicGeometry.RelativeDimension` says that every nonempty fibre is equidimensional of
-  dimension `d`.
-
-## Main results
-
-The `*_iff` lemmas expose the defining pointwise and fibrewise conditions, and
-`AlgebraicGeometry.RelativeDimensionLE.at` specializes a global bound to a point.
-
-## Implementation notes
-
-The point of the fibre corresponding to `x : X` is `f.asFiber x`. The dimension of a nonempty
-fibre is represented by its topological Krull dimension; together with
-`TopologicalSpace.Equidimensional`, this says precisely that the fibre is equidimensional of the
-specified dimension. The local finite-type assumption is carried as a typeclass argument, in
-accordance with Mathlib's convention for properties of scheme morphisms.
+* `AlgebraicGeometry.RelativeDimensionLEAt`: relative dimension at most `d` at a point.
+* `AlgebraicGeometry.RelativeDimensionLE`: relative dimension at most `d` at every point.
+* `AlgebraicGeometry.RelativeDimension`: relative dimension `d`.
 
 ## References
 
@@ -78,7 +63,7 @@ public def RelativeDimension {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteTy
     (TopologicalSpace.Equidimensional (f.fiber s) ∧
       topologicalKrullDim (f.fiber s) = (d : WithBot ℕ∞))
 
-/-- The defining local-dimension inequality for relative dimension at most `d` at a point. -/
+/-- The definition of relative dimension at most `d` at a point. -/
 @[simp]
 public theorem relativeDimensionLEAt_iff {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (d : ℕ) (x : X) :
@@ -86,7 +71,7 @@ public theorem relativeDimensionLEAt_iff {X S : Scheme.{u}} (f : X ⟶ S)
       topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) ≤ (d : WithBot ℕ∞) :=
   Iff.rfl
 
-/-- The fibrewise characterization of a morphism of relative dimension `d`. -/
+/-- The definition of relative dimension `d`. -/
 @[simp]
 public theorem relativeDimension_iff {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (d : ℕ) :

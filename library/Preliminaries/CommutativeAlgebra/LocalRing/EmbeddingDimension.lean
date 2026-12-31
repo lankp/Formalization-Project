@@ -2,58 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/LocalRing/EmbeddingDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.Algebra.Module.SpanRankOperations
 public import Mathlib.Algebra.Category.ModuleCat.ProjectiveDimension
-public import Mathlib.Algebra.Module.StablyFree.Basic
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Henselian
-public import Mathlib.RingTheory.PicardGroup
-public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
 public import Mathlib.RingTheory.Regular.Free
-public import Mathlib.RingTheory.Regular.IsSMulRegular
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.RingTheory.SimpleRing.Principal
-public import Mathlib.RingTheory.TotallySplit
-public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.Topology.Sheaves.Init
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CommutativeAlgebra.LocalRing.MinimalGenerators
 
 /-!
 # The embedding dimension and the projective dimension of the residue field
@@ -78,7 +36,7 @@ namespace DCAG.LocalRing.EmbeddingDimension
 
 open CategoryTheory IsLocalRing Pointwise
 
-/-- A module has projective dimension at most `0` iff it is projective. -/
+/-- A module has projective dimension at most `0` if and only if it is projective. -/
 private theorem hasProjectiveDimensionLE_zero_iff_projective {R : Type u} [Ring R] {M : Type u}
     [AddCommGroup M] [Module R M] :
     HasProjectiveDimensionLE (ModuleCat.of R M) 0 ↔ Module.Projective R M := by
@@ -102,45 +60,6 @@ private theorem hasProjectiveDimensionLE_ker_of_projective {R : Type u} [Ring R]
   (LinearMap.shortExact_shortComplexKer hf).hasProjectiveDimensionLT_X₁ (n + 1)
     (hasProjectiveDimensionLE_of_projective n) h
 
-/-- A free ideal of a commutative ring is principal: two distinct members of a basis `b` would
-satisfy the relation `b j • b i - b i • b j = 0`, whose coefficients are not both zero. (Over the
-zero ring the only ideal is `0`, and the argument is vacuous.) -/
-private theorem isPrincipal_of_free {R : Type*} [CommRing R] (I : Ideal R)
-    [Module.Free R I] : I.IsPrincipal := by
-  rcases subsingleton_or_nontrivial R with hR | hR
-  · have := hR
-    exact ⟨0, by
-      rw [Submodule.span_zero_singleton, ← le_bot_iff]
-      exact fun x _ => (Submodule.mem_bot R).mpr (Subsingleton.elim x 0)⟩
-  have := hR
-  set ι := Module.Free.ChooseBasisIndex R I
-  set b := Module.Free.chooseBasis R I
-  have hsub : ∀ i j : ι, i = j := by
-    intro i j
-    by_contra hij
-    have key : ((b j : R)) • b i - ((b i : R)) • b j = 0 := by
-      apply Subtype.ext
-      push_cast
-      ring
-    exact b.ne_zero j (by simpa [hij] using congrArg (fun x => b.repr x i) key)
-  rcases isEmpty_or_nonempty ι with he | hne
-  · refine ⟨0, ?_⟩
-    rw [Submodule.span_zero_singleton, ← le_bot_iff]
-    intro x hx
-    have hz : (⟨x, hx⟩ : I) = 0 := b.ext_elem isEmptyElim
-    simpa [Submodule.mem_bot] using congrArg Subtype.val hz
-  · obtain ⟨i⟩ := hne
-    have : Subsingleton ι := ⟨hsub⟩
-    have : Unique ι := uniqueOfSubsingleton i
-    refine ⟨(b i : R), le_antisymm ?_ ?_⟩
-    · intro x hx
-      refine Submodule.mem_span_singleton.mpr ⟨b.repr ⟨x, hx⟩ i, ?_⟩
-      have hsum := congrArg Subtype.val (b.sum_repr ⟨x, hx⟩)
-      rw [Fintype.sum_unique, hsub default i] at hsum
-      simpa using hsum
-    · rw [Submodule.span_le, Set.singleton_subset_iff]
-      exact (b i).2
-
 variable {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
 
 omit [IsNoetherianRing R] in
@@ -160,33 +79,38 @@ private theorem isField_of_projective_residueField
   obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective (I := maximalIdeal R) m
   exact (Submodule.Quotient.mk_eq_zero _).mpr (Ideal.mul_mem_right _ _ hx)
 
-/-- If the residue field of a Noetherian local ring `R` has projective dimension at most `1`, then
-the maximal ideal of `R` is principal: the exact sequence `0 → 𝔪 → R → κ → 0` makes `𝔪`
-projective, hence finite free, hence principal. -/
-private theorem isPrincipal_maximalIdeal_of_hasProjectiveDimensionLE_one
-    (h : HasProjectiveDimensionLE (ModuleCat.of R (ResidueField R)) 1) :
-    (maximalIdeal R).IsPrincipal := by
-  have hker : Module.Projective R (LinearMap.ker (Submodule.mkQ (maximalIdeal R))) :=
-    hasProjectiveDimensionLE_zero_iff_projective.mp
-      (hasProjectiveDimensionLE_ker_of_projective (Submodule.mkQ_surjective _) 0 h)
-  have : Module.Projective R (maximalIdeal R) :=
-    hker.of_equiv (LinearEquiv.ofEq _ _ (Submodule.ker_mkQ _))
-  have : Module.Free R (maximalIdeal R) := Module.free_of_flat_of_isLocalRing
-  exact isPrincipal_of_free _
+omit [IsNoetherianRing R] in
+/-- If the residue field has projective dimension at most `n + 1`, then the maximal ideal has
+projective dimension at most `n`. -/
+private theorem hasProjectiveDimensionLE_maximalIdeal {n : ℕ}
+    (h : HasProjectiveDimensionLE (ModuleCat.of R (ResidueField R)) (n + 1)) :
+    HasProjectiveDimensionLE (ModuleCat.of R (maximalIdeal R)) n :=
+  have := hasProjectiveDimensionLE_ker_of_projective (maximalIdeal R).mkQ_surjective n h
+  ModuleCat.hasProjectiveDimensionLE_of_linearEquiv
+    (M := ModuleCat.of R (LinearMap.ker (maximalIdeal R).mkQ))
+    (LinearEquiv.ofEq _ _ (maximalIdeal R).ker_mkQ) n
 
-/-- **Change of rings along `R → R/xR`.** Let `x` be a nonzerodivisor of `R` which is also a
-nonzerodivisor on a finite `R`-module `M`. Then the projective dimension of `M/xM` over `R/xR` is
-at most the projective dimension of `M` over `R`.
+omit [IsLocalRing R]
+  [IsNoetherianRing R] in
+/-- If `x` is a nonzerodivisor on `M`, then `ker π / x ker π → F / x F` is injective for a map
+`π : F → M`. -/
+private lemma injective_quotSMulTop_map_ker {F M : Type*} [AddCommGroup F] [Module R F]
+    [AddCommGroup M] [Module R M] (π : F →ₗ[R] M) {x : R} (hx : IsSMulRegular M x) :
+    Function.Injective (QuotSMulTop.map x (LinearMap.ker π).subtype) := by
+  have h₀ : Function.Exact (0 : LinearMap.ker π →ₗ[R] LinearMap.ker π) (LinearMap.ker π).subtype :=
+    (LinearMap.exact_zero_iff_injective _ _).mpr (LinearMap.ker π).injective_subtype
+  have := QuotSMulTop.map_first_exact_on_four_term_exact_of_isSMulRegular_last h₀
+    (LinearMap.exact_subtype_ker_map π) hx
+  rw [map_zero] at this
+  exact (LinearMap.exact_zero_iff_injective _ _).mp this
 
-The induction is on the projective dimension: a finite free cover `0 → N → F → M → 0` has
-`N ∩ xF = xN`, because `xf ∈ N` gives `x · (f mod N) = 0` in `M` and so `f ∈ N`; hence
-`0 → N/xN → F/xF → M/xM → 0` is exact over `R/xR` with `F/xF` finite free. -/
+/-- If `x` is a nonzerodivisor on `R` and on a finite module `M`, then
+`pd_{R/xR}(M/xM) ≤ pd_R(M)`. -/
 private theorem hasProjectiveDimensionLE_quotSMulTop {x : R} (hx : IsSMulRegular R x) :
     ∀ (n : ℕ) (M : Type u) (_ : AddCommGroup M) (_ : Module R M) (_ : Module.Finite R M),
       IsSMulRegular M x → HasProjectiveDimensionLE (ModuleCat.of R M) n →
         HasProjectiveDimensionLE
           (ModuleCat.of (R ⧸ Ideal.span ({x} : Set R)) (QuotSMulTop x M)) n := by
-  have hxreg : IsRegular x := isLeftRegular_iff_isRegular.mp hx
   intro n
   induction n with
   | zero =>
@@ -197,104 +121,55 @@ private theorem hasProjectiveDimensionLE_quotSMulTop {x : R} (hx : IsSMulRegular
   | succ n ih =>
     intro M _ _ _ hxM h
     obtain ⟨F, _, _, _, _, π, hπ⟩ := Module.exists_finite_presentation R M
-    have hxF : IsSMulRegular F x := Module.Flat.isSMulRegular_of_isRegular hxreg
-    have hxN : IsSMulRegular ↥(LinearMap.ker π) x := IsSMulRegular.submodule _ x hxF
-    have hN := hasProjectiveDimensionLE_ker_of_projective hπ n h
-    have hNq := ih ↥(LinearMap.ker π) inferInstance inferInstance inferInstance hxN hN
+    have hxF : IsSMulRegular F x :=
+      Module.Flat.isSMulRegular_of_isRegular (isLeftRegular_iff_isRegular.mp hx)
+    let K := LinearMap.ker π
     have hsurj : Function.Surjective (algebraMap R (R ⧸ Ideal.span ({x} : Set R))) :=
       Ideal.Quotient.mk_surjective
-    let f' : QuotSMulTop x ↥(LinearMap.ker π) →ₗ[R ⧸ Ideal.span ({x} : Set R)] QuotSMulTop x F :=
-      (QuotSMulTop.map x (LinearMap.ker π).subtype).extendScalarsOfSurjective hsurj
-    let g' : QuotSMulTop x F →ₗ[R ⧸ Ideal.span ({x} : Set R)] QuotSMulTop x M :=
-      (QuotSMulTop.map x π).extendScalarsOfSurjective hsurj
-    have hex : Function.Exact f' g' :=
-      QuotSMulTop.map_exact x (LinearMap.exact_subtype_ker_map π) hπ
-    have heq0 : g'.comp f' = 0 := LinearMap.ext fun a => hex.apply_apply_eq_zero a
-    have hinj : Function.Injective f' := by
-      change Function.Injective (QuotSMulTop.map x (LinearMap.ker π).subtype)
-      rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-      intro a ha
-      obtain ⟨a', rfl⟩ := Submodule.Quotient.mk_surjective _ a
-      rw [QuotSMulTop.map_apply_mk] at ha
-      rw [Submodule.Quotient.mk_eq_zero] at ha ⊢
-      obtain ⟨f, -, hf⟩ := (Submodule.mem_smul_pointwise_iff_exists _ x _).mp ha
-      have h0 : x • π f = x • (0 : M) := by
-        rw [smul_zero, ← map_smul, hf]; exact a'.2
-      exact (Submodule.mem_smul_pointwise_iff_exists _ x _).mpr
-        ⟨⟨f, hxM h0⟩, trivial, Subtype.ext hf⟩
-    have hsur : Function.Surjective g' := QuotSMulTop.map_surjective x hπ
-    have hS' : (ModuleCat.shortComplexOfCompEqZero f' g' heq0).ShortExact :=
+    let f := (QuotSMulTop.map x K.subtype).extendScalarsOfSurjective hsurj
+    let g := (QuotSMulTop.map x π).extendScalarsOfSurjective hsurj
+    have hex : Function.Exact f g := QuotSMulTop.map_exact x (LinearMap.exact_subtype_ker_map π) hπ
+    have hS : (ModuleCat.shortComplexOfCompEqZero f g hex.linearMap_comp_eq_zero).ShortExact :=
       { exact := ModuleCat.shortComplex_exact _ hex
-        mono_f := (ModuleCat.mono_iff_injective _).mpr hinj
-        epi_g := (ModuleCat.epi_iff_surjective _).mpr hsur }
-    have : Module.Projective (R ⧸ Ideal.span ({x} : Set R)) (QuotSMulTop x F) :=
-      Module.Projective.of_free
-    exact hS'.hasProjectiveDimensionLT_X₃ (n + 1) hNq (hasProjectiveDimensionLE_of_projective _)
+        mono_f := (ModuleCat.mono_iff_injective _).mpr (injective_quotSMulTop_map_ker π hxM)
+        epi_g := (ModuleCat.epi_iff_surjective _).mpr (QuotSMulTop.map_surjective x hπ) }
+    have : Module.Projective (R ⧸ Ideal.span ({x} : Set R)) (QuotSMulTop x F) := .of_free
+    exact hS.hasProjectiveDimensionLT_X₃ (n + 1)
+      (ih K inferInstance inferInstance inferInstance (hxF.submodule _ x)
+        (hasProjectiveDimensionLE_ker_of_projective hπ n h))
+      (hasProjectiveDimensionLE_of_projective _)
 
 omit [IsNoetherianRing R] in
-/-- **A minimal free cover.** Every finite module over a local ring is the image of a finite free
-module `Rⁿ` under a map every element of whose kernel has all coordinates in the maximal ideal;
-equivalently, `n` is the minimal number of generators of `M`.
-
-The induction is on the size of a generating family: if some element `a` of the kernel of the map
-`Rᴺ⁺¹ → M` attached to a family `g` has a unit coordinate `a i`, then `g i` lies in the span of
-the remaining `g j`, so the family with `g i` deleted still generates. -/
-@[sga "6 I 1.3" "partial"]
+/-- A finite module over a local ring has a surjection from a finite free module `F` whose kernel
+lies in `𝔪F`. See also [SGA, 6 I 1.3]. -/
 private theorem exists_surjective_forall_mem_maximalIdeal_of_mem_ker
     (M : Type u) [AddCommGroup M] [Module R M] [Module.Finite R M] :
-    ∃ (n : ℕ) (f : (Fin n → R) →ₗ[R] M), Function.Surjective f ∧
+    ∃ (s : Set M) (_ : Finite s) (f : (s →₀ R) →ₗ[R] M), Function.Surjective f ∧
       ∀ a ∈ LinearMap.ker f, ∀ i, a i ∈ maximalIdeal R := by
-  suffices H : ∀ (N : ℕ) (g : Fin N → M), Submodule.span R (Set.range g) = ⊤ →
-      ∃ (n : ℕ) (f : (Fin n → R) →ₗ[R] M), Function.Surjective f ∧
-        ∀ a ∈ LinearMap.ker f, ∀ i, a i ∈ maximalIdeal R by
-    obtain ⟨N, g, hg⟩ := Module.Finite.exists_fin (R := R) (M := M)
-    exact H N g hg
-  intro N
-  induction N with
-  | zero =>
-    intro g hg
-    refine ⟨0, Fintype.linearCombination R g, ?_, fun a _ i => absurd i.2 (by omega)⟩
-    rw [← LinearMap.range_eq_top, Fintype.range_linearCombination, hg]
-  | succ N ih =>
-    intro g hg
-    by_cases hker : ∀ a ∈ LinearMap.ker (Fintype.linearCombination R g), ∀ i, a i ∈ maximalIdeal R
-    · refine ⟨N + 1, Fintype.linearCombination R g, ?_, hker⟩
-      rw [← LinearMap.range_eq_top, Fintype.range_linearCombination, hg]
-    · rw [not_forall] at hker
-      obtain ⟨a, hker⟩ := hker
-      rw [not_imp, not_forall] at hker
-      obtain ⟨ha, i, hai⟩ := hker
-      have hu : IsUnit (a i) := by
-        by_contra hcon
-        exact hai ((mem_maximalIdeal _).mpr (mem_nonunits_iff.mpr hcon))
-      obtain ⟨v, hv⟩ := isUnit_iff_exists_inv'.mp hu
-      refine ih (g ∘ i.succAbove) (top_le_iff.mp ?_)
-      rw [← hg, Submodule.span_le, Set.range_subset_iff]
-      intro j
-      change g j ∈ Submodule.span R (Set.range (g ∘ i.succAbove))
-      by_cases hj : j = i
-      · subst hj
-        have hsum : a j • g j + ∑ k : Fin N, a (j.succAbove k) • g (j.succAbove k) = 0 := by
-          have h2 := LinearMap.mem_ker.mp ha
-          rw [Fintype.linearCombination_apply, Fin.sum_univ_succAbove _ j] at h2
-          exact h2
-        have hmem : a j • g j ∈ Submodule.span R (Set.range (g ∘ j.succAbove)) := by
-          rw [eq_neg_of_add_eq_zero_left hsum]
-          exact neg_mem (Submodule.sum_mem _ fun k _ =>
-            Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, rfl⟩))
-        have hgj : g j = v • (a j • g j) := by rw [← mul_smul, hv, one_smul]
-        rw [hgj]
-        exact Submodule.smul_mem _ _ hmem
-      · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hj
-        exact Submodule.subset_span ⟨k, rfl⟩
+  obtain ⟨s, hs, hspan⟩ :=
+    (Module.Finite.fg_top (R := R) (M := M)).exists_span_set_encard_eq_spanFinrank
+  classical
+  have hfin : s.Finite := Set.finite_of_encard_eq_coe hs
+  refine ⟨s, hfin, Finsupp.linearCombination R (↑), ?_, fun a ha i ↦ ?_⟩
+  · rw [← LinearMap.range_eq_top, Finsupp.range_linearCombination, Subtype.range_coe, hspan]
+  by_contra hai
+  obtain ⟨u, hu⟩ := not_not.mp ((mem_maximalIdeal _).not.mp hai)
+  -- `i` lies in the span of the other generators
+  have hi : (i : M) ∈ Submodule.span R (s \ {(i : M)}) := by
+    rw [← Submodule.smul_mem_iff' _ u, Units.smul_def, hu]
+    have h := LinearMap.mem_ker.mp ha
+    rw [← Finsupp.single_add_erase i a, map_add, Finsupp.linearCombination_single] at h
+    rw [eq_neg_of_add_eq_zero_left h]
+    refine neg_mem (Submodule.sum_mem _ fun j hj ↦ Submodule.smul_mem _ _ (Submodule.subset_span
+      ⟨j.2, fun hji ↦ ?_⟩))
+    rw [Finsupp.support_erase] at hj
+    exact Finset.ne_of_mem_erase hj (Subtype.ext hji)
+  have hle := Submodule.spanFinrank_span_le_encard (R := R) (s \ {(i : M)})
+  rw [← Submodule.span_insert_eq_span hi, Set.insert_sdiff_self_of_mem i.2, hspan, ← hs] at hle
+  exact absurd hle (not_le.mpr (hfin.sdiff.encard_lt_encard (Set.sdiff_singleton_ssubset.mpr i.2)))
 
-/-- **A finite module of finite projective dimension over a local ring of depth zero is free.**
-Here "depth zero" is spelled by hand: `y ≠ 0` is annihilated by the maximal ideal.
-
-The induction is on the projective dimension. A minimal free cover `0 → N → Rᵐ → M → 0` gives
-`pd N < pd M`, so `N` is free by induction, and every element of `N` has all coordinates in `𝔪`
-and is therefore killed by `y`; a nonzero free module has a basis vector, which `y` does not kill.
-So `N = 0` and `M ≅ Rᵐ`. -/
+/-- If the maximal ideal annihilates some `y ≠ 0`, then finite modules of finite projective
+dimension are free. -/
 private theorem free_of_hasProjectiveDimensionLE_of_mul_eq_zero
     {y : R} (hy : y ≠ 0) (hann : ∀ c ∈ maximalIdeal R, c * y = 0) :
     ∀ (n : ℕ) (M : Type u) (_ : AddCommGroup M) (_ : Module R M) (_ : Module.Finite R M),
@@ -307,309 +182,166 @@ private theorem free_of_hasProjectiveDimensionLE_of_mul_eq_zero
     exact Module.free_of_flat_of_isLocalRing
   | succ n ih =>
     intro M _ _ _ h
-    obtain ⟨m, f, hf, hker⟩ := exists_surjective_forall_mem_maximalIdeal_of_mem_ker (R := R) M
-    have hNfree : Module.Free R ↥(LinearMap.ker f) :=
-      ih ↥(LinearMap.ker f) inferInstance inferInstance inferInstance
-        (hasProjectiveDimensionLE_ker_of_projective hf n h)
-    have hbot : LinearMap.ker f = ⊥ := by
-      by_contra hne
-      have hnt : Nontrivial ↥(LinearMap.ker f) := Submodule.nontrivial_iff_ne_bot.mpr hne
-      set b := Module.Free.chooseBasis R ↥(LinearMap.ker f) with hb
-      obtain ⟨i⟩ := b.index_nonempty
-      have hz : y • b i = 0 := by
-        refine Subtype.ext (funext fun j => ?_)
-        have hmj : ((b i : Fin m → R)) j ∈ maximalIdeal R := hker _ (b i).2 j
-        change y * ((b i : Fin m → R)) j = 0
-        rw [mul_comm]
-        exact hann _ hmj
-      refine hy ?_
-      have h2 := congrArg (fun z => b.repr z i) hz
-      simpa using h2
+    obtain ⟨s, _, f, hf, hker⟩ := exists_surjective_forall_mem_maximalIdeal_of_mem_ker (R := R) M
+    have : Module.Free R (LinearMap.ker f) := ih _ inferInstance inferInstance inferInstance
+      (hasProjectiveDimensionLE_ker_of_projective hf n h)
+    let b := Module.Free.chooseBasis R (LinearMap.ker f)
+    have hempty : IsEmpty (Module.Free.ChooseBasisIndex R (LinearMap.ker f)) := by
+      refine ⟨fun i ↦ hy ?_⟩
+      have hz : y • b i = 0 := Subtype.ext <| Finsupp.ext fun j ↦ by
+        simpa [mul_comm] using hann _ (hker _ (b i).2 j)
+      simpa using congr(b.repr $hz i)
+    have hbot : LinearMap.ker f = ⊥ :=
+      (Submodule.subsingleton_iff_eq_bot).mp b.repr.toEquiv.subsingleton
     exact Module.Free.of_equiv (LinearEquiv.ofBijective f ⟨LinearMap.ker_eq_bot.mp hbot, hf⟩)
 
-/-- A Noetherian local ring which is not a field and whose residue field has finite projective
-dimension has a nonzerodivisor in `𝔪 ∖ 𝔪²`.
+/-- If the residue field has finite projective dimension and `𝔪` is an associated prime of `R`,
+then `𝔪 = 0`. -/
+private theorem maximalIdeal_eq_bot_of_mem_associatedPrimes {n : ℕ}
+    (h : HasProjectiveDimensionLE (ModuleCat.of R (ResidueField R)) n)
+    (hass : maximalIdeal R ∈ associatedPrimes R R) : maximalIdeal R = ⊥ := by
+  obtain ⟨-, y, hy⟩ := isAssociatedPrime_iff.mp hass
+  have hy0 : y ≠ 0 := by
+    rintro rfl
+    exact (maximalIdeal.isMaximal R).ne_top ((Ideal.eq_top_iff_one _).mpr
+      (hy ▸ Submodule.mem_colon_singleton.mpr (by simp)))
+  have hann : ∀ c ∈ maximalIdeal R, c * y = 0 := by
+    intro c hc
+    rw [hy, Submodule.mem_colon_singleton] at hc
+    simpa using hc
+  have := free_of_hasProjectiveDimensionLE_of_mul_eq_zero hy0 hann n (ResidueField R)
+    inferInstance inferInstance inferInstance h
+  exact isField_iff_maximalIdeal_eq.mp
+    (isField_of_projective_residueField Module.Projective.of_free)
 
-Prime avoidance
-(`Ideal.subset_iUnion_iff_mem_of_isMaximal_of_finite`, which tolerates one non-prime member `𝔪²`
-of the covering family) produces it: were `𝔪` covered by `𝔪²` together with the finitely many
-associated primes of `R`, it would be contained in one of them; but `𝔪 = 𝔪²` gives `𝔪 = ⊥` by
-Nakayama, while `𝔪 ∈ Ass R` supplies a nonzero `y` with `𝔪 y = 0`, hence by
-`free_of_hasProjectiveDimensionLE_of_mul_eq_zero` a free residue field, so that `R` is a field
-and `𝔪 = ⊥` again. -/
-private theorem exists_isSMulRegular_notMem_sq (n : ℕ) (hm : maximalIdeal R ≠ ⊥)
+/-- If the residue field has finite projective dimension and `𝔪 ≠ 0`, then `𝔪 ∖ 𝔪²` contains a
+nonzerodivisor. -/
+private theorem exists_isSMulRegular_notMem_sq {n : ℕ} (hm : maximalIdeal R ≠ ⊥)
     (h : HasProjectiveDimensionLE (ModuleCat.of R (ResidueField R)) n) :
     ∃ x ∈ maximalIdeal R, x ∉ maximalIdeal R ^ 2 ∧ IsSMulRegular R x := by
-  classical
-  set S : Set (Ideal R) := insert (maximalIdeal R ^ 2) (associatedPrimes R R)
-  have hsqle : maximalIdeal R ^ 2 ≤ maximalIdeal R := Ideal.pow_le_self (by norm_num)
-  have hsqtop : maximalIdeal R ^ 2 ≠ ⊤ := fun hh =>
-    (maximalIdeal.isMaximal R).ne_top (top_le_iff.mp (hh ▸ hsqle))
-  have hprime : ∀ I ∈ S, I ≠ maximalIdeal R ^ 2 → I ≠ maximalIdeal R ^ 2 → I.IsPrime := by
-    rintro I (rfl | hI) hne _
-    · exact absurd rfl hne
-    · exact hI.isPrime
-  have hnotmem : maximalIdeal R ∉ S := by
+  have hsqtop : maximalIdeal R ^ 2 ≠ ⊤ :=
+    ((Ideal.pow_le_self two_ne_zero).trans_lt (maximalIdeal.isMaximal R).lt_top).ne
+  have hnot : maximalIdeal R ∉ insert (maximalIdeal R ^ 2) (associatedPrimes R R) := by
     rintro (heq | hass)
     · exact hm (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) _
         (IsNoetherian.noetherian _) (by rw [smul_eq_mul, ← pow_two]; exact heq.le)
-        (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]))
-    · obtain ⟨-, y, hy⟩ := isAssociatedPrime_iff.mp hass
-      have hy0 : y ≠ 0 := by
-        rintro rfl
-        exact (maximalIdeal.isMaximal R).ne_top ((Ideal.eq_top_iff_one _).mpr
-          (hy ▸ Submodule.mem_colon_singleton.mpr (by simp)))
-      have hann : ∀ c ∈ maximalIdeal R, c * y = 0 := by
-        intro c hc
-        rw [hy, Submodule.mem_colon_singleton] at hc
-        simpa [Submodule.mem_bot, smul_eq_mul] using hc
-      have : Module.Free R (ResidueField R) :=
-        free_of_hasProjectiveDimensionLE_of_mul_eq_zero hy0 hann n (ResidueField R)
-          inferInstance inferInstance inferInstance h
-      exact hm (isField_iff_maximalIdeal_eq.mp
-        (isField_of_projective_residueField Module.Projective.of_free))
-  have hnot := (Ideal.subset_iUnion_iff_mem_of_isMaximal_of_finite (M := maximalIdeal R)
-    ((associatedPrimes.finite R R).insert _) (maximalIdeal R ^ 2) (maximalIdeal R ^ 2)
-    hprime hsqtop hsqtop).not.mpr hnotmem
-  rw [Set.not_subset] at hnot
+        (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge)
+    · exact hm (maximalIdeal_eq_bot_of_mem_associatedPrimes h hass)
+  rw [← Ideal.subset_iUnion_iff_mem_of_isMaximal_of_finite ((associatedPrimes.finite R R).insert _)
+    (maximalIdeal R ^ 2) (maximalIdeal R ^ 2) (fun I hI hne _ ↦ (hI.resolve_left hne).isPrime)
+    hsqtop hsqtop, Set.not_subset] at hnot
   obtain ⟨x, hxm, hx⟩ := hnot
   simp only [Set.mem_iUnion, exists_prop, not_exists, not_and, Set.mem_insert_iff] at hx
-  refine ⟨x, hxm, fun hc => hx _ (Or.inl rfl) hc, isSMulRegular_iff_right_eq_zero_of_smul.mpr ?_⟩
-  intro y hy
+  refine ⟨x, hxm, hx _ (.inl rfl), isSMulRegular_iff_right_eq_zero_of_smul.mpr fun y hy ↦ ?_⟩
   by_contra hy0
-  have hmemU : x ∈ ⋃ p ∈ associatedPrimes R R, (p : Set R) := by
-    rw [biUnion_associatedPrimes_eq_zero_divisors]; exact ⟨y, hy0, hy⟩
-  simp only [Set.mem_iUnion, exists_prop] at hmemU
-  obtain ⟨p, hp, hxp⟩ := hmemU
-  exact hx p (Or.inr hp) hxp
+  have : x ∈ ⋃ p ∈ associatedPrimes R R, (p : Set R) := by
+    rw [biUnion_associatedPrimes_eq_zero_divisors]
+    exact ⟨y, hy0, hy⟩
+  obtain ⟨p, hp, hxp⟩ := Set.mem_iUnion₂.mp this
+  exact hx p (.inr hp) hxp
 
 omit [IsNoetherianRing R] in
-/-- For `x ∈ 𝔪 ∖ 𝔪²`, the residue field of `R/xR` is a direct summand of `𝔪/x𝔪` as an
-`R/xR`-module, so its projective dimension over `R/xR` is at most that of `𝔪/x𝔪`.
+/-- If the maximal ideal annihilates `y ∈ M ∖ 𝔪M`, then the residue field is a direct summand of
+`M`. -/
+private theorem nonempty_retract_residueField {M : Type u} [AddCommGroup M] [Module R M] {y : M}
+    (hy : ∀ c ∈ maximalIdeal R, c • y = 0) (hym : y ∉ maximalIdeal R • (⊤ : Submodule R M)) :
+    Nonempty (Retract (ModuleCat.of R (ResidueField R)) (ModuleCat.of R M)) := by
+  let q := (maximalIdeal R • (⊤ : Submodule R M)).mkQ
+  have : IsScalarTower R (R ⧸ maximalIdeal R) (M ⧸ maximalIdeal R • (⊤ : Submodule R M)) :=
+    inferInstance
+  let : Field (R ⧸ maximalIdeal R) := Ideal.Quotient.field _
+  obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_eq_one (R ⧸ maximalIdeal R) (x := q y)
+    (by simpa [q] using hym)
+  let i : ResidueField R →ₗ[R] M := (maximalIdeal R).liftQ (LinearMap.toSpanSingleton R M y) hy
+  let r : M →ₗ[R] ResidueField R := φ.restrictScalars R ∘ₗ q
+  refine ⟨⟨ModuleCat.ofHom i, ModuleCat.ofHom r, ?_⟩⟩
+  rw [← ModuleCat.ofHom_comp]
+  refine congrArg ModuleCat.ofHom (Submodule.linearMap_qext _ (LinearMap.ext_ring ?_))
+  exact (congrArg (φ <| q ·) (one_smul R y)).trans hφ
 
-The splitting is by hand: `xR/x𝔪` is a copy of `κ` inside `𝔪/x𝔪`, and any `R`-linear
-`φ : 𝔪 → κ(R/xR)` kills `x𝔪` automatically, so a `φ` with `φ x = 1` retracts `𝔪/x𝔪` onto it.
-Such a `φ` exists because `x ∉ 𝔪²` makes the image of `x` in the cotangent space nonzero, and a
-nonzero vector of a vector space is carried to `1` by some functional. -/
+omit [IsNoetherianRing R] in
+/-- For `x ∈ 𝔪 ∖ 𝔪²` the projective dimension of the residue field over `R/xR` is at most that of
+`𝔪/x𝔪`. -/
 private theorem hasProjectiveDimensionLE_residueField_quotient {x : R} (hxm : x ∈ maximalIdeal R)
     (hx2 : x ∉ maximalIdeal R ^ 2)
     [IsLocalRing (R ⧸ Ideal.span ({x} : Set R))] (n : ℕ)
     (h : HasProjectiveDimensionLE (ModuleCat.of (R ⧸ Ideal.span ({x} : Set R))
-      (QuotSMulTop x ↥(maximalIdeal R))) n) :
+      (QuotSMulTop x (maximalIdeal R))) n) :
     HasProjectiveDimensionLE (ModuleCat.of (R ⧸ Ideal.span ({x} : Set R))
       (ResidueField (R ⧸ Ideal.span ({x} : Set R)))) n := by
-  have hv : (maximalIdeal R).toCotangent ⟨x, hxm⟩ ≠ 0 := by
-    rw [Ne, Ideal.toCotangent_eq_zero]; exact hx2
-  obtain ⟨ψ, hψ⟩ : ∃ ψ : CotangentSpace R →ₗ[ResidueField R] ResidueField R,
-      ψ ((maximalIdeal R).toCotangent ⟨x, hxm⟩) = 1 := by
-    obtain ⟨g, hg⟩ := (LinearMap.toSpanSingleton (ResidueField R) (CotangentSpace R)
-      ((maximalIdeal R).toCotangent ⟨x, hxm⟩)).exists_leftInverse_of_injective
-        (LinearMap.ker_toSpanSingleton _ hv)
-    exact ⟨g, by simpa [LinearMap.toSpanSingleton_apply] using LinearMap.congr_fun hg 1⟩
-  have := IsLocalRing.maximalIdeal.isMaximal (R ⧸ Ideal.span ({x} : Set R))
-  have hcomap : Ideal.comap (Ideal.Quotient.mk (Ideal.span ({x} : Set R)))
-      (maximalIdeal (R ⧸ Ideal.span ({x} : Set R))) = maximalIdeal R :=
-    IsLocalRing.eq_maximalIdeal
-      (Ideal.comap_isMaximal_of_surjective _ Ideal.Quotient.mk_surjective)
-  have hax : (algebraMap R (ResidueField (R ⧸ Ideal.span ({x} : Set R)))) x = 0 := by
-    rw [IsScalarTower.algebraMap_apply R (R ⧸ Ideal.span ({x} : Set R))]
-    have hz : (algebraMap R (R ⧸ Ideal.span ({x} : Set R))) x = 0 := by
-      rw [Ideal.Quotient.algebraMap_eq, Ideal.Quotient.eq_zero_iff_mem]
-      exact Ideal.mem_span_singleton_self x
-    rw [hz, map_zero]
-  have hmem : ∀ a ∈ maximalIdeal R,
-      (algebraMap R (ResidueField (R ⧸ Ideal.span ({x} : Set R)))) a = 0 := by
-    intro a ha
-    rw [IsScalarTower.algebraMap_apply R (R ⧸ Ideal.span ({x} : Set R)),
-      Ideal.Quotient.algebraMap_eq]
-    exact (residue_eq_zero_iff _).mpr (Ideal.mem_comap.mp (hcomap ▸ ha))
-  set e : ResidueField R →ₗ[R] ResidueField (R ⧸ Ideal.span ({x} : Set R)) :=
-    Submodule.liftQ (maximalIdeal R) (Algebra.linearMap R _)
-      (fun a ha => by simpa using hmem a ha) with he
-  have he1 : e (1 : ResidueField R) = 1 := by
-    rw [he]
-    change (Algebra.linearMap R (ResidueField (R ⧸ Ideal.span ({x} : Set R)))) (1 : R) = 1
-    simp
-  set φ : ↥(maximalIdeal R) →ₗ[R] ResidueField (R ⧸ Ideal.span ({x} : Set R)) :=
-    e ∘ₗ ψ.restrictScalars R ∘ₗ (maximalIdeal R).toCotangent
-  have hφx : φ ⟨x, hxm⟩ = 1 := by
-    have hc : φ ⟨x, hxm⟩ = e (ψ ((maximalIdeal R).toCotangent ⟨x, hxm⟩)) := rfl
-    rw [hc, hψ, he1]
-  have hφker : (x • ⊤ : Submodule R ↥(maximalIdeal R)) ≤ LinearMap.ker φ := by
-    intro m hm
-    obtain ⟨m', -, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ x _).mp hm
-    simp only [LinearMap.mem_ker, map_smul, Algebra.smul_def, hax, zero_mul]
-  set r : QuotSMulTop x ↥(maximalIdeal R) →ₗ[R]
-      ResidueField (R ⧸ Ideal.span ({x} : Set R)) := Submodule.liftQ _ φ hφker
-  set r' := r.extendScalarsOfSurjective (Ideal.Quotient.mk_surjective :
-    Function.Surjective (algebraMap R (R ⧸ Ideal.span ({x} : Set R))))
-  set abar : QuotSMulTop x ↥(maximalIdeal R) := Submodule.Quotient.mk ⟨x, hxm⟩ with habar
-  set i : ResidueField (R ⧸ Ideal.span ({x} : Set R)) →ₗ[R ⧸ Ideal.span ({x} : Set R)]
-      QuotSMulTop x ↥(maximalIdeal R) :=
-    Submodule.liftQ _ (LinearMap.toSpanSingleton _ _ abar) (by
-      intro c hc
-      obtain ⟨c', rfl⟩ := Ideal.Quotient.mk_surjective c
-      have hc' : c' ∈ maximalIdeal R := by rw [← hcomap]; exact Ideal.mem_comap.mpr hc
-      simp only [LinearMap.mem_ker, LinearMap.toSpanSingleton_apply]
-      rw [show (Ideal.Quotient.mk (Ideal.span ({x} : Set R)) c')
-          = algebraMap R (R ⧸ Ideal.span ({x} : Set R)) c' from rfl, algebraMap_smul, habar,
-        ← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
-      exact (Submodule.mem_smul_pointwise_iff_exists _ x _).mpr
-        ⟨⟨c', hc'⟩, trivial, Subtype.ext (mul_comm x c')⟩)
-  have hr'abar : r' abar = 1 := hφx
-  have hri : ∀ z, r' (i z) = z := by
-    intro z
-    obtain ⟨c, rfl⟩ := Ideal.Quotient.mk_surjective
-      (I := maximalIdeal (R ⧸ Ideal.span ({x} : Set R))) z
-    have h1 : i (Ideal.Quotient.mk (maximalIdeal (R ⧸ Ideal.span ({x} : Set R))) c)
-        = c • abar := rfl
-    rw [h1, map_smul, hr'abar, Algebra.smul_def, mul_one]
-    rfl
-  have hRY : HasProjectiveDimensionLT (ModuleCat.of (R ⧸ Ideal.span ({x} : Set R))
-      (QuotSMulTop x ↥(maximalIdeal R))) (n + 1) := h
-  have hret : Retract (ModuleCat.of (R ⧸ Ideal.span ({x} : Set R))
-      (ResidueField (R ⧸ Ideal.span ({x} : Set R))))
-      (ModuleCat.of (R ⧸ Ideal.span ({x} : Set R)) (QuotSMulTop x ↥(maximalIdeal R))) :=
-    { i := ModuleCat.ofHom i
-      r := ModuleCat.ofHom r'
-      retract := by
-        rw [← ModuleCat.ofHom_comp, show r'.comp i = LinearMap.id from LinearMap.ext hri]
-        rfl }
-  exact hret.hasProjectiveDimensionLT (n + 1)
+  have hmax : maximalIdeal (R ⧸ Ideal.span ({x} : Set R)) = (maximalIdeal R).map (algebraMap R _) :=
+    (IsLocalRing.map_maximalIdeal_of_surjective _ Ideal.Quotient.mk_surjective).symm
+  let y : QuotSMulTop x (maximalIdeal R) := Submodule.Quotient.mk ⟨x, hxm⟩
+  have hy : ∀ c ∈ maximalIdeal (R ⧸ Ideal.span ({x} : Set R)), c • y = 0 := by
+    rw [hmax]
+    intro d hd
+    obtain ⟨c, hc, rfl⟩ := (Ideal.mem_map_iff_of_surjective (algebraMap R _)
+      Ideal.Quotient.mk_surjective).mp hd
+    rw [algebraMap_smul, ← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
+    exact (Submodule.mem_smul_pointwise_iff_exists _ x _).mpr
+      ⟨⟨c, hc⟩, trivial, Subtype.ext (mul_comm x c)⟩
+  have hym : y ∉ maximalIdeal (R ⧸ Ideal.span ({x} : Set R)) •
+      (⊤ : Submodule (R ⧸ Ideal.span ({x} : Set R)) (QuotSMulTop x (maximalIdeal R))) := by
+    rw [hmax, ← Submodule.restrictScalars_mem R, Ideal.smul_restrictScalars,
+      Submodule.restrictScalars_top, ← Submodule.range_mkQ, LinearMap.range_eq_map,
+      ← Submodule.map_smul'']
+    intro hmem
+    have hmem := Submodule.mem_comap (f := (x • (⊤ : Submodule R (maximalIdeal R))).mkQ)
+      (x := ⟨x, hxm⟩) |>.mpr hmem
+    rw [Submodule.comap_map_mkQ, ← Submodule.ideal_span_singleton_smul, sup_eq_right.mpr
+      (Submodule.smul_mono_left ((Ideal.span_singleton_le_iff_mem _).mpr hxm))] at hmem
+    have := Submodule.mem_map_of_mem (f := (maximalIdeal R).subtype) hmem
+    rw [Submodule.map_smul'', Submodule.map_subtype_top, smul_eq_mul, ← pow_two] at this
+    exact hx2 this
+  exact (nonempty_retract_residueField hy hym).some.hasProjectiveDimensionLT (n + 1)
 
-/-- **Stacks 00OA in the form the induction takes.** If the residue field of a Noetherian local
-ring has projective dimension at most `d`, then its maximal ideal is generated by `d` elements.
-
-The induction is on `d`; the inductive step passes from `R` to `R/xR` for a nonzerodivisor
-`x ∈ 𝔪 ∖ 𝔪²`, whose residue field has projective dimension at most `d - 1`. -/
-private theorem exists_finset_card_le_span_eq_maximalIdeal :
+/-- If the residue field of a Noetherian local ring has projective dimension at most `d`, then the
+maximal ideal is generated by `d` elements. -/
+private theorem spanFinrank_maximalIdeal_le_of_hasProjectiveDimensionLE :
     ∀ (d : ℕ) (S : Type u) [CommRing S] [IsLocalRing S] [IsNoetherianRing S],
       HasProjectiveDimensionLE (ModuleCat.of S (ResidueField S)) d →
-        ∃ t : Finset S, t.card ≤ d ∧ Ideal.span (t : Set S) = maximalIdeal S := by
-  classical
+        (maximalIdeal S).spanFinrank ≤ d := by
   intro d
   induction d with
   | zero =>
     intro S _ _ _ h
-    refine ⟨∅, by simp, ?_⟩
-    rw [Finset.coe_empty, Ideal.span_empty]
-    exact (isField_iff_maximalIdeal_eq.mp
-      (isField_of_projective_residueField (hasProjectiveDimensionLE_zero_iff_projective.mp h))).symm
+    rw [isField_iff_maximalIdeal_eq.mp (isField_of_projective_residueField
+      (hasProjectiveDimensionLE_zero_iff_projective.mp h)), Submodule.spanFinrank_bot]
   | succ d ih =>
     intro S _ _ _ h
     by_cases hm : maximalIdeal S = ⊥
-    · exact ⟨∅, by simp, by rw [Finset.coe_empty, Ideal.span_empty, hm]⟩
-    obtain ⟨x, hxm, hx2, hx⟩ := exists_isSMulRegular_notMem_sq (R := S) (d + 1) hm h
+    · simp [hm]
+    obtain ⟨x, hxm, hx2, hx⟩ := exists_isSMulRegular_notMem_sq hm h
     have hxle : Ideal.span ({x} : Set S) ≤ maximalIdeal S :=
-      Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hxm)
-    have hne : Ideal.span ({x} : Set S) ≠ ⊤ := fun hh =>
-      (maximalIdeal.isMaximal S).ne_top (top_le_iff.mp (hh ▸ hxle))
-    have : Nontrivial (S ⧸ Ideal.span ({x} : Set S)) := by
-      refine ⟨⟨1, 0, fun hh => hne ((Ideal.eq_top_iff_one _).mpr ?_)⟩⟩
-      rw [← Ideal.Quotient.eq_zero_iff_mem, map_one]
-      exact hh
+      (Ideal.span_singleton_le_iff_mem _).mpr hxm
+    have : Nontrivial (S ⧸ Ideal.span ({x} : Set S)) := Ideal.Quotient.nontrivial_iff.mpr
+      (hxle.trans_lt (maximalIdeal.isMaximal S).lt_top).ne
     have : IsLocalRing (S ⧸ Ideal.span ({x} : Set S)) :=
-      IsLocalRing.of_surjective' _ Ideal.Quotient.mk_surjective
-    -- `pd_S 𝔪 ≤ d`, from `0 → 𝔪 → S → κ → 0`
-    have : HasProjectiveDimensionLE
-        (ModuleCat.of S ↥(LinearMap.ker (Submodule.mkQ (maximalIdeal S)))) d :=
-      hasProjectiveDimensionLE_ker_of_projective (Submodule.mkQ_surjective (maximalIdeal S)) d h
-    have hmpd : HasProjectiveDimensionLE (ModuleCat.of S ↥(maximalIdeal S)) d :=
-      ModuleCat.hasProjectiveDimensionLE_of_linearEquiv
-        (M := ModuleCat.of S ↥(LinearMap.ker (Submodule.mkQ (maximalIdeal S))))
-        (LinearEquiv.ofEq _ _ (Submodule.ker_mkQ (maximalIdeal S))) d
-    have hxmreg : IsSMulRegular ↥(maximalIdeal S) x := fun a b hab =>
-      Subtype.ext (hx (by simpa using congrArg Subtype.val hab))
-    have h1 := hasProjectiveDimensionLE_quotSMulTop (R := S) hx d ↥(maximalIdeal S)
-      inferInstance inferInstance inferInstance hxmreg hmpd
-    have h2 := hasProjectiveDimensionLE_residueField_quotient (R := S) hxm hx2 d h1
-    obtain ⟨s, hcard, hspan⟩ := ih (S ⧸ Ideal.span ({x} : Set S)) h2
-    -- lift the generators of `𝔪/xS` along `S → S/xS` and adjoin `x`
-    have hsurj : Function.Surjective (Ideal.Quotient.mk (Ideal.span ({x} : Set S))) :=
-      Ideal.Quotient.mk_surjective
-    refine ⟨insert x (s.image (Function.surjInv hsurj)), ?_, ?_⟩
-    · exact (Finset.card_insert_le _ _).trans
-        (Nat.add_le_add_right (Finset.card_image_le.trans hcard) 1)
-    · have himg : (Ideal.Quotient.mk (Ideal.span ({x} : Set S))) ''
-          ((s.image (Function.surjInv hsurj) : Finset S) : Set S) =
-          (s : Set (S ⧸ Ideal.span ({x} : Set S))) := by
-        rw [Finset.coe_image, Set.image_image]
-        simp [Function.surjInv_eq hsurj]
-      have := IsLocalRing.maximalIdeal.isMaximal (S ⧸ Ideal.span ({x} : Set S))
-      calc Ideal.span ((insert x (s.image (Function.surjInv hsurj)) : Finset S) : Set S)
-          = Ideal.span ({x} : Set S) ⊔
-              Ideal.span ((s.image (Function.surjInv hsurj) : Finset S) : Set S) := by
-            rw [Finset.coe_insert, Ideal.span_insert]
-        _ = Ideal.comap (Ideal.Quotient.mk (Ideal.span ({x} : Set S)))
-              (Ideal.map (Ideal.Quotient.mk (Ideal.span ({x} : Set S)))
-                (Ideal.span ((s.image (Function.surjInv hsurj) : Finset S) : Set S))) :=
-            (Ideal.comap_map_quotientMk _ _).symm
-        _ = maximalIdeal S := by
-            rw [Ideal.map_span, himg, hspan]
-            exact IsLocalRing.eq_maximalIdeal (Ideal.comap_isMaximal_of_surjective _ hsurj)
+      .of_surjective' _ Ideal.Quotient.mk_surjective
+    have h' := ih _ (hasProjectiveDimensionLE_residueField_quotient hxm hx2 d
+      (hasProjectiveDimensionLE_quotSMulTop hx d (maximalIdeal S) inferInstance inferInstance
+        inferInstance (hx.submodule _ x) (hasProjectiveDimensionLE_maximalIdeal h)))
+    rw [← IsLocalRing.map_maximalIdeal_of_surjective _ Ideal.Quotient.mk_surjective] at h'
+    have hone := Submodule.spanFinrank_span_le_ncard_of_finite (R := S) (Set.finite_singleton x)
+    rw [Set.ncard_singleton] at hone
+    exact (Ideal.spanFinrank_le_add_spanFinrank_map_quotientMk hxle).trans (by lia)
 
-/-- **The bound of Stacks 00OA for a resolution of length at least two.** If the residue field of
-a Noetherian local ring `R` has a projective resolution of length `d + 2`, then `𝔪/𝔪²` has
-dimension at most `d + 2` over the residue field: `𝔪` is generated by `d + 2` elements. -/
-private theorem finrank_cotangentSpace_le_of_hasProjectiveDimensionLE_add_two (d : ℕ)
-    (h : HasProjectiveDimensionLE (ModuleCat.of R (ResidueField R)) (d + 2)) :
-    Module.finrank (ResidueField R) (CotangentSpace R) ≤ d + 2 := by
-  obtain ⟨t, hcard, hspan⟩ := exists_finset_card_le_span_eq_maximalIdeal (d + 2) R h
-  rw [← spanFinrank_maximalIdeal_eq_finrank_cotangentSpace, ← hspan]
-  calc (Ideal.span (t : Set R)).spanFinrank ≤ (t : Set R).ncard :=
-        Submodule.spanFinrank_span_le_ncard_of_finite (Set.toFinite _)
-    _ = t.card := by simp
-    _ ≤ d + 2 := hcard
-
-/-- If the residue field of a Noetherian local ring `R` has projective dimension at most `d`,
-then `dim_κ 𝔪/𝔪² ≤ d`. -/
-private theorem finrank_cotangentSpace_le_of_hasProjectiveDimensionLE (d : ℕ)
-    (h : HasProjectiveDimensionLE (ModuleCat.of R (ResidueField R)) d) :
-    Module.finrank (ResidueField R) (CotangentSpace R) ≤ d := by
-  match d with
-  | 0 =>
-    exact le_of_eq (IsLocalRing.finrank_cotangentSpace_eq_zero_iff.mpr
-      (isField_of_projective_residueField (hasProjectiveDimensionLE_zero_iff_projective.mp h)))
-  | 1 =>
-    exact IsLocalRing.finrank_cotangentSpace_le_one_iff.mpr
-      (isPrincipal_maximalIdeal_of_hasProjectiveDimensionLE_one h)
-  | d + 2 => exact finrank_cotangentSpace_le_of_hasProjectiveDimensionLE_add_two d h
-
-/-- **The projective dimension of the residue field bounds the embedding dimension.** For a
-Noetherian local ring `(R, 𝔪, κ)`, the projective dimension of `κ` as an `R`-module is at least
-`dim_κ 𝔪/𝔪²`, the dimension of the cotangent space of `R`. -/
-@[stacks 00OA "`dim_κ 𝔪/𝔪²` is the `finrank` of `IsLocalRing.CotangentSpace R` over
-`IsLocalRing.ResidueField R`, and `pd_R κ` is `CategoryTheory.projectiveDimension` of `κ` in
-`ModuleCat R`, valued in `WithBot ℕ∞`."]
-public theorem _root_.IsLocalRing.finrank_cotangentSpace_le_projectiveDimension_residueField
+/-- For a Noetherian local ring `(R, 𝔪, κ)`, the projective dimension of `κ` as an `R`-module is at
+least `dim_κ 𝔪/𝔪²`, the dimension of the cotangent space of `R`. -/
+@[stacks 00OA]
+theorem _root_.IsLocalRing.finrank_cotangentSpace_le_projectiveDimension_residueField
     {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R] :
     (Module.finrank (ResidueField R) (CotangentSpace R) : WithBot ℕ∞) ≤
       projectiveDimension (ModuleCat.of R (ResidueField R)) := by
   rw [projectiveDimension_ge_iff]
-  have key : ∀ n : ℕ, Module.finrank (ResidueField R) (CotangentSpace R) = n →
-      ¬ HasProjectiveDimensionLT (ModuleCat.of R (ResidueField R)) n := by
-    intro n hn hlt
-    match n with
-    | 0 =>
-      have h0 := (hasProjectiveDimensionLT_zero_iff_isZero
-        (ModuleCat.of R (ResidueField R))).mp hlt
-      rw [ModuleCat.isZero_iff_subsingleton] at h0
-      exact (not_subsingleton (ResidueField R)) h0
-    | d + 1 =>
-      have := finrank_cotangentSpace_le_of_hasProjectiveDimensionLE (R := R) d hlt
-      omega
-  exact key _ rfl
+  rw [← spanFinrank_maximalIdeal_eq_finrank_cotangentSpace]
+  rcases hn : (maximalIdeal R).spanFinrank with _ | d
+  · rw [hasProjectiveDimensionLT_zero_iff_isZero, ModuleCat.isZero_iff_subsingleton]
+    exact not_subsingleton (ResidueField R)
+  · intro h
+    have := spanFinrank_maximalIdeal_le_of_hasProjectiveDimensionLE d R h
+    lia
 
 end DCAG.LocalRing.EmbeddingDimension
-
-end
-
-@[expose] public section
-
-open CategoryTheory
-
-namespace IsLocalRing
-
-end IsLocalRing
 
 end

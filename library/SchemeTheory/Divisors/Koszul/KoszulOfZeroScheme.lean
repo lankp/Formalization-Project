@@ -5,7 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.ZeroSectionKoszul.ZeroSection
+public import SchemeTheory.PropertiesOfSchemes.AmpleWire.Basic
+public import SchemeTheory.PropertiesOfSchemes.DualPairing
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleFinitePresentation
+public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.TensorPower
+public import SchemeTheory.ChowHomologyAndChernClasses.ZeroSectionKoszul.LocalGenerators
 
 /-!
 # The Koszul resolution of the zero scheme of a map to an invertible module

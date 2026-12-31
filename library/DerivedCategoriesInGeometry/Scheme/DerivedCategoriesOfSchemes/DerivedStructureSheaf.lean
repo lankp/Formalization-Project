@@ -2,50 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedPushforward/DerivedStructureSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePushforwardAnyModel
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DirectSums
-public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-public import Mathlib.Algebra.Homology.DerivedCategory.Plus
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.QuasiCoherentAdjoint
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.DerivedCategories.Duality.QuasiCoherentPushforwardAdjoint
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.QuasicoherentWeakSerre
+public import SchemeTheory.Descent.QuasiCoherent.Effective
 
 /-!
-# A quasi-coherent module in degree zero as an object of `D_QCoh`
+# A quasi-coherent module in degree zero
 
-Let `X` be a scheme and `M` a quasi-coherent `𝒪_X`-module. The complex with `M` in degree zero
-and `0` elsewhere lies in `D_QCoh(𝒪_X)`: its zeroth cohomology sheaf is `M` and all the others
-vanish, and a zero module is quasi-coherent because the quasi-coherent modules form a weak Serre
-subcategory. In particular the structure sheaf `𝒪_X` gives a distinguished object of
-`D_QCoh(𝒪_X)`, which is the object the relative dualizing complex of [Stacks, Tag 0B6S] is the
-value of the twisted inverse image on.
+A quasi-coherent module in degree zero is an object of `D_QCoh(𝒪_X)`.
 
 ## Main definitions
 
-* `DCAG.Duality.DerivedPushforward.derivedStructureSheaf` — `𝒪_X` in degree zero, as an object
-  of `D_QCoh(𝒪_X)`.
+* `DCAG.Duality.DerivedPushforward.derivedStructureSheaf`: the structure sheaf in degree zero.
 
 ## Main results
 
-* `DCAG.Duality.DerivedPushforward.derivedCategoryB_singleFunctor_obj` — a quasi-coherent
-  module placed in degree zero lies in `D_QCoh(𝒪_X)`.
+* `DCAG.Duality.DerivedPushforward.derivedCategoryB_singleFunctor_obj`: the statement above.
 
 ## Implementation notes
 
-The vanishing of the cohomology sheaves away from degree zero is read off the t-structure: a
-single complex in degree `n` is both `IsGE n` and `IsLE n`, so
-`DerivedCategory.isZero_of_isGE` and `DerivedCategory.isZero_of_isLE` apply, and the degree-zero
-cohomology is identified with `M` by `DerivedCategory.singleFunctorCompHomologyFunctorIso`.
-
-This is deliberately *not* built from the comparison functor `D(QCoh(𝒪_X)) ⟶ D_QCoh(𝒪_X)` of
-[Stacks, Tag 06VT], which is not available here — it would need `QCoh(𝒪_X)` to be abelian
-([Stacks, Tag 077P]). The object is produced directly as a member of the full subcategory, in the
-same way `AlgebraicGeometry.derivedTilde` is produced as an `ObjectProperty.lift` rather than
-through that comparison.
-
-No `@[stacks]` attribute is attached: [Stacks, Tag 0BQT] is the statement that `𝒪_X` *generates*
-`D_QCoh(𝒪_X)` for a quasi-affine scheme, which is not proved here, and this object alone is no
-part of a complete covering set for any tag.
+The derived categories are the locally small ones of
+`Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`.
 
 ## References
 
@@ -53,9 +40,7 @@ part of a complete covering set for any tag.
 * [Stacks Project, Tag 0B6S](https://stacks.math.columbia.edu/tag/0B6S)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- The locally small derived categories of `𝒪_X`-modules.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -70,28 +55,16 @@ open DCAG.AlgebraicGeometry.QuasicoherentWeakSerre
 
 variable {X : Scheme.{u}}
 
-/-- **A quasi-coherent module in degree zero lies in `D_QCoh(𝒪_X)`.** Its zeroth cohomology sheaf
-is the module itself and the others vanish, and a zero module is quasi-coherent. The model of the
-derived category is arbitrary. -/
+/-- A quasi-coherent module in degree zero has quasi-coherent cohomology. -/
 theorem derivedCategoryB_singleFunctor_obj [HasDerivedCategory.{w} X.Modules] (M : X.Modules)
     (hM : M.IsQuasicoherent) :
     DerivedCategoryB.derivedCategoryB (A := X.Modules)
       (SheafOfModules.isQuasicoherent X.ringCatSheaf)
       ((DerivedCategory.singleFunctor X.Modules 0).obj M) := by
-  intro i
-  rcases lt_trichotomy i 0 with h | rfl | h
-  · exact DerivedCategoryB.zero_mem_of_isWeakSerre _ (isQuasicoherent_isWeakSerre X) _
-      (DerivedCategory.isZero_of_isGE (C := X.Modules)
-        ((DerivedCategory.singleFunctor X.Modules 0).obj M) 0 i h)
-  · exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
-      ((DerivedCategory.singleFunctorCompHomologyFunctorIso X.Modules 0).app M).symm hM
-  · exact DerivedCategoryB.zero_mem_of_isWeakSerre _ (isQuasicoherent_isWeakSerre X) _
-      (DerivedCategory.isZero_of_isLE (C := X.Modules)
-        ((DerivedCategory.singleFunctor X.Modules 0).obj M) 0 i h)
+  refine DerivedCategoryB.derivedCategoryB_singleFunctor_obj (A := X.Modules) _ ?_ 0 hM
+  exact isQuasicoherent_isWeakSerre X
 
-/-- **The structure sheaf in degree zero, as an object of `D_QCoh(𝒪_X)`.** This is the object
-whose image under the twisted inverse image of a morphism `f : X ⟶ Y` is the relative dualizing
-complex of [Stacks, Tag 0B6S]. -/
+/-- The structure sheaf in degree zero as an object of `D_QCoh(𝒪_X)`. -/
 def derivedStructureSheaf (X : Scheme.{u}) : DCAG.Duality.quasiCoherentDerivedCategory X :=
   ⟨(DerivedCategory.singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf),
     derivedCategoryB_singleFunctor_obj _

@@ -5,6 +5,17 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.HomComplex.TargetShift
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatExactPairing
+public import Preliminaries.ModulesOnSites.Sheaf.InternalHomSiteEquivalence
+public import Preliminaries.ModulesOnSites.Sheaf.EvaluationOfSubsingleton
+public import Preliminaries.CohomologyOnSites.KFlat.ChosenResolution
+public import Preliminaries.CohomologyOnSites.InternalHom.StrictlyPerfectInduction
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomShift
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomLocalization
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ExtensionByZeroDerivedAdjunction
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorDualGlobalFunctoriality
+public import Preliminaries.Categories.Adjunction.MateOfInvertibleCounit
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.OpenOfClosedSubspace
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactOpenSubspace
@@ -53,7 +64,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -86,7 +96,7 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app_of_paste_vert (sqt : IsPullbac
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsIso ((pullQc r).map
       ((upperTimesBaseChange (sqt.paste_vert sqb) hjq hYqc hYqs hvf).app E)) := by
-  have h := quasicoherentDerivedRightAdjointBaseChangeMap_vertical B.contains_terminal sqt sqb
+  have h := quasicoherentDerivedRightAdjointBaseChangeMap_vertical sqt sqb
     hj.srcQc hj.srcQs
     hq.srcQc hq.srcQs hq.tgtQs hQqc hQqs hYqc hYqs (torIndependent_of_isFlat j hwf)
     (torIndependent_of_isFlat q hvf) E
@@ -106,9 +116,9 @@ variable {U V W X Y Z P Q : AlgebraicSpaces B S hS} {u : W ⟶ X} {i : W ⟶ Q} 
   (sqt : IsPullback u i j w) (sqb : IsPullback w p q v) (sql : IsPullback r i' i s)
   (hjq : IsQcqsHom (j ≫ q)) (hjp : IsProper B S hS j.hom) (hqp : IsProper B S hS q.hom)
   (hqs : Space.IsPerfect B S hS p.hom)
-  (hZN : IsNoetherian B S hS B.contains_terminal Z.1) (hYN :
-    IsNoetherian B S hS B.contains_terminal Y.1)
-  (hVN : IsNoetherian B S hS B.contains_terminal V.1) (hvf : IsFlat B S hS v.hom)
+  (hZN : IsNoetherian B S hS Z.1) (hYN :
+    IsNoetherian B S hS Y.1)
+  (hVN : IsNoetherian B S hS V.1) (hvf : IsFlat B S hS v.hom)
   (hsf : IsFlat B S hS s.hom)
   (hi' : Space.IsPerfect B S hS i'.hom)
 
@@ -152,8 +162,8 @@ theorem preservesCoproducts_pullQc_comp_upperTimes_comp_pullQc_of_factorization 
     (isQcqsHom_of_isPullback (sqt.paste_vert sqb) hjq hYN.1 hYN.2.1) hip hpp hWN hQN hVN hYN hsf
     hqs hi' J
   have := preservesCoproducts_pullQc v
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Z.2 hZN.2.1 hYN.1 v.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2 hYN.2.1
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS Z.2 hZN.2.1 hYN.1 v.hom)
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2 hYN.2.1
       v.hom) J
   exact preservesColimitsOfShape_of_natIso (Functor.associator _ _ _).symm
 
@@ -166,7 +176,7 @@ theorem isPerfect_of_isSmooth_of_isPullback {Q P Y Z : AlgebraicSpaces B S hS} {
     {p : Q ⟶ Y} {q : P ⟶ Z} {v : Y ⟶ Z} (sq : IsPullback w p q v) (hq : IsSmooth B S hS q.hom) :
     Space.IsPerfect B S hS p.hom :=
   have hp : IsSmooth B S hS p.hom :=
-    (isSmooth_isStableUnderBaseChange_of_isLocalAtSource B S hS inferInstance).of_isPullback sq hq
+    (isSmooth_isStableUnderBaseChange B S hS).of_isPullback sq hq
   isPerfect_of_isFlat_of_isLocallyOfFinitePresentation p (isFlat_of_isSmooth B S hS _ hp)
     (isLocallyOfFinitePresentation_of_isSmooth B S hS hp)
 
@@ -175,8 +185,8 @@ variable {U W X Y Z P Q : AlgebraicSpaces B S hS} {u : W ⟶ X} {i : W ⟶ Q} {j
   (sqt : IsPullback u i j w) (sqb : IsPullback w p q v)
   (hjq : IsQcqsHom (j ≫ q)) (hj : IsClosedImmersion B S hS j.hom)
   (hqp : IsProper B S hS q.hom) (hqs : IsSmooth B S hS q.hom)
-  (hZN : IsNoetherian B S hS B.contains_terminal Z.1) (hYN :
-    IsNoetherian B S hS B.contains_terminal Y.1)
+  (hZN : IsNoetherian B S hS Z.1) (hYN :
+    IsNoetherian B S hS Y.1)
   (hvf : IsFlat B S hS v.hom)
   (hr : IsOpenImmersion B S hS r.hom) (hrf : Space.IsPerfect B S hS (r ≫ i ≫ p).hom)
 
@@ -187,7 +197,7 @@ include sqt sqb hj hqp hqs hYN hr hrf in
 for a quasi-compact open subspace `V` of `Q`, and `U ⟶ V` is perfect. -/
 theorem exists_isPullback_isPerfect_of_isOpenImmersion :
     ∃ (V : AlgebraicSpaces B S hS) (i' : U ⟶ V) (s : V ⟶ Q), IsPullback r i' i s ∧
-      IsOpenImmersion B S hS s.hom ∧ IsNoetherian B S hS B.contains_terminal V.1 ∧
+      IsOpenImmersion B S hS s.hom ∧ IsNoetherian B S hS V.1 ∧
         Space.IsPerfect B S hS i'.hom := by
   have hi : IsClosedImmersion B S hS i.hom :=
     (isClosedImmersion_isStableUnderBaseChange B S hS).of_isPullback
@@ -195,18 +205,18 @@ theorem exists_isPullback_isPerfect_of_isOpenImmersion :
   have hpp : IsProper B S hS p.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sqb hqp
   have hps : IsSmooth B S hS p.hom :=
-    (isSmooth_isStableUnderBaseChange_of_isLocalAtSource B S hS inferInstance).of_isPullback sqb hqs
+    (isSmooth_isStableUnderBaseChange B S hS).of_isPullback sqb hqs
   have hQN := BaseChange.isNoetherianSpace_of_isProperHom p hYN hpp
   have hWN := BaseChange.isNoetherianSpace_of_isProperHom i hQN
     (isProper_of_isClosedImmersion B S hS W.2 Q.2 _ hi)
   obtain ⟨V, i', s, sq, hs, hV⟩ :=
     exists_isPullback_isOpenImmersion_of_isClosedImmersion hr hi
-      (isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS B.contains_terminal W.2 U.2 hWN
+      (isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS W.2 U.2 hWN
         r.hom
         (isImmersion_of_isOpenImmersion B S hS hr))
   have hsét := isEtale_of_isOpenImmersion B S hS hs
-  have hVN : IsNoetherian B S hS B.contains_terminal V.1 :=
-    isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS B.contains_terminal V.2 Q.2 s.hom
+  have hVN : IsNoetherian B S hS V.1 :=
+    isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS V.2 Q.2 s.hom
       hs hV hQN
   refine ⟨V, i', s, sq, hs, hVN, isPerfect_of_comp_of_isSmooth U.2 V.2 Y.2 i'.hom (s ≫ p).hom
     (isSmooth_comp B S hS V.2 Q.2 Y.2 s.hom p.hom (isSmooth_of_isEtale B S hS Q.2 hsét) hps) ?_⟩

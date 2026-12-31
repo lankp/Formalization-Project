@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Smooth/DifferentialsLocallyFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -19,27 +19,19 @@ public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSheafQuasicoherent
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The differentials of a smooth morphism are finite locally free
-
-For a smooth morphism of schemes `f : X ⟶ S` the sheaf of relative differentials `Ω_{X/S}` is
-finite locally free: every point of `X` has an open neighbourhood on which `Ω_{X/S}` is
-isomorphic to a free sheaf of modules on a finite index type.
+# The relative differentials of a smooth morphism
 
 ## Main results
 
-* `AlgebraicGeometry.exists_restrict_relativeDifferentials_iso_free`:
-  over an affine chart on which the map of coordinate rings is standard smooth of relative
-  dimension `n`, the sheaf of relative differentials is free on an index type with `n` elements.
-* `AlgebraicGeometry.Scheme.Hom.isFiniteLocallyFree_relativeDifferentials`: the sheaf of
-  relative differentials of a smooth morphism is finite locally free.
+* `AlgebraicGeometry.Scheme.Hom.isFiniteLocallyFree_relativeDifferentials`: for a smooth morphism `X
+  ⟶ S`, the module `Ω_{X/S}` is finite locally free.
+* `AlgebraicGeometry.exists_restrict_relativeDifferentials_iso_free`: over affine opens with
+  standard smooth ring map of relative dimension `n` it is free of rank `n`.
 
 ## References
 
-* [Stacks Project, Tag 01C6](https://stacks.math.columbia.edu/tag/01C6)
-* [Stacks Project, Tag 01UM](https://stacks.math.columbia.edu/tag/01UM)
-* [Stacks Project, Tag 01UT](https://stacks.math.columbia.edu/tag/01UT)
 * [Stacks Project, Tag 02G1](https://stacks.math.columbia.edu/tag/02G1)
-* [Stacks Project, Tag 05JM](https://stacks.math.columbia.edu/tag/05JM)
+* [Stacks Project, Tag 01UT](https://stacks.math.columbia.edu/tag/01UT)
 -/
 
 @[expose] public section
@@ -52,10 +44,9 @@ namespace AlgebraicGeometry
 
 variable {X S : Scheme.{u}}
 
-/-- If `f` maps the affine open `U` into the affine open `V` and the induced map
-`Γ(S, V) → Γ(X, U)` is standard smooth of relative dimension `n`, then the restriction of the sheaf
-of relative differentials of `f` to `U` is isomorphic to a free sheaf of modules on a finite index
-type with `n` elements. -/
+/-- Let `U` and `V` be affine opens of `X` and `S` with `f(U) ⊆ V`. If the ring map `Γ(S, V) → Γ(X,
+U)` is standard smooth of relative dimension `n`, the restriction of `Ω_{X/S}` to `U` is free of
+rank `n`. -/
 theorem exists_restrict_relativeDifferentials_iso_free
     (f : X ⟶ S) {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens} (hV : IsAffineOpen V)
     (hUV : U ≤ f ⁻¹ᵁ V) {n : ℕ}
@@ -76,9 +67,8 @@ theorem exists_restrict_relativeDifferentials_iso_free
   refine ⟨ρ, inferInstance, ?_, ?_⟩
   · have hsum := Nat.card_congr (Equiv.Set.sumCompl (Set.range P.map))
     rw [Nat.card_sum, Nat.card_range_of_injective P.map_inj] at hsum
-    have hdim : P.dimension = Nat.card ι - Nat.card σ := rfl
-    rw [Nat.card_ulift, ← hP, hdim]
-    omega
+    rw [Nat.card_ulift, ← hP, show P.dimension = Nat.card ι - Nat.card σ from rfl]
+    lia
   let eAff := (DCAG.AlgebraicGeometry.AffineDifferentialsIso.existsUnique_affineDifferentialsIso
     f hU hUV hV).choose
   let eSections : ModuleCat.of Γ(X, U) Γ(Scheme.Hom.relativeDifferentials f, U) ≅
@@ -95,8 +85,8 @@ theorem exists_restrict_relativeDifferentials_iso_free
     (Scheme.Modules.restrictFunctor hU.isoSpec.hom).mapIso eFree ≪≫
     (DCAG.Modules.freeRestrictIso hU.isoSpec.hom ρ).symm⟩
 
-/-- The sheaf of relative differentials of a smooth morphism of
-schemes is finite locally free. -/
+/-- **Stacks 02G1.** The module of relative differentials of a smooth morphism is finite locally
+free. -/
 @[stacks 02G1 "differentials_finite_locally_free",
   ega "IV 17.15.15" "necessity: Ω loc free",
   ega "IV 17.10.2" "locally free",

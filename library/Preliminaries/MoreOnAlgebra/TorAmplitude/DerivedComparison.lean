@@ -2,35 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/DerivedComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.RingTheory.Flat.Stability
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Defs
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Termwise
 
 /-!
 # Derived versus termwise Tor amplitude
 
-Let `R` be a commutative ring, `K` a cochain complex of `R`-modules and `M` an `R`-module.
-Ordinary termwise tensoring `K ⊗ M` is `((tensorModuleRight M).mapHomologicalComplex _).obj K`,
-and derived Tor amplitude of `K` as an object of `D(R)` is
-`DCAG.TorAmplitude.HasTorAmplitude` (Stacks 0652). This file connects the two, and
-derives from that connection the flatness of `Coker(d_K^{a-1})` — the content of Stacks 0653.
-
-Everything here keeps the ring universe `u` and the module universe independent: the ring is
-`R : Type u` and the complexes live in `ModuleCat.{max u v} R`. That is what Stacks 0653 needs,
-and it is why the file also carries the coefficient-ring bridge described below.
+Let `R` be a commutative ring and `K` a bounded above complex of flat `R`-modules.  The Tor
+amplitude of `K` in `D(R)` is computed by the termwise tensor products `K ⊗ M`; if it is in
+`[a, b]`, then `Coker(d_K^{a-1})` is flat ([stacks 0653]).
 
 ## Main definitions
 
-* `DCAG.TorAmplitude.BoundedAbove`: a cochain complex vanishes in all large degrees.
 * `DCAG.TorAmplitude.scalarLift`: change of coefficient ring along `ULift.ringEquiv`.
 
 ## Main results
@@ -44,51 +31,13 @@ and it is why the file also carries the coefficient-ring bridge described below.
 * `DCAG.TorAmplitude.scalarLift_map_isZero_homology_iff`: changing coefficients along
   `ULift.ringEquiv` preserves and reflects vanishing of derived cohomology.
 
-## Implementation notes
-
-**The coefficient-ring bridge.** `CochainComplex.KFlat` (Stacks 06XZ) and Mathlib's monoidal
-structure on `ModuleCat.{w} S` are available only when the module universe agrees with the
-universe of the ring. A complex in `ModuleCat.{max u v} R` with `R : Type u` therefore cannot be
-fed to them directly. The way round is *not* to enlarge universes but to change the coefficient
-ring by an equivalence: `scalarLift` restricts scalars along `ULift.ringEquiv`, carrying
-`ModuleCat.{max u v} R` to `ModuleCat.{max u v} (ULift.{v} R)`. The module universe is unchanged
-on both sides, and the target ring `ULift.{v} R` lives in `Type (max u v)`, the same universe as
-its own modules. So the shared-universe K-flat theory applies on the target, instantiated at
-`ULift.{v} R`, and results transport back along the equivalence. The instances here make
-`scalarLift` an equivalence on modules, on cochain complexes, and on derived categories, and
-`scalarLift_map_isZero_homology_iff` transports the vanishing of derived cohomology in both
-directions.
-
-**What the derived-to-termwise step needs, and what it does not.** Only a *split epimorphism* is
-needed, not an isomorphism. The universal property of a total left derived functor produces one
-for free: given any functor `V` on `D(R)` and any `β : Q ⋙ V ⟶ (K ↦ K ⊗ M) ⋙ Q` whose component
-at `K` is invertible, `Functor.leftDerivedLift` factors `β` through the comparison map, which
-therefore admits a section at `K` (`isSplitEpi_comparison_app`). Cohomology is additive, so it
-carries that split epimorphism to a split epimorphism whose source vanishes by hypothesis, and a
-split epimorphism out of a zero object forces its target to vanish. In particular this argument
-needs neither a K-flat derivability structure nor the existence of K-flat resolutions
-(Stacks 06Y4): the comparison map is *not* shown to be invertible at `K`, only split.
-
-**The witness.** The datum `(V, β)` is taken over the lifted coefficient ring: `V` is the total
-left derived functor of termwise tensoring by `scalarLift.obj M`, and `β` its counit, both from
-`Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison`, read through `scalarLift` by `liftBeta`. Its
-component at `K` is invertible by `isIso_termwiseDerivedCounit_app_of_flat`, which is where the
-hypotheses on `K` are spent: bounded above and termwise flat, transported to `ULift.{v} R` by
-`Functor.map_isZero` and `Module.Flat.ulift_left_iff`.
-
-**Dependencies owned by other clusters.** Nothing is duplicated here. The K-flat input is Stacks
-064K, `CochainComplex.KFlat.kFlat_of_flat` of `Preliminaries.MoreOnAlgebra.KFlat.Flat`, used through
-`CochainComplex.KFlat` at the lifted coefficient ring; Stacks 06Y0 enters through
-`DCAG.TorAmplitude.quasiIso_tensorRight_map` of
-`Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison`, and the derived-functor input is that same
-module, which stands in for Stacks 0BYI. No `@[stacks]` attribute other than 0653 is attached in
-this file.
-
 ## References
 
 * [Stacks Project, Tag 0652](https://stacks.math.columbia.edu/tag/0652)
 * [Stacks Project, Tag 0653](https://stacks.math.columbia.edu/tag/0653)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -98,7 +47,7 @@ universe u v w
 
 attribute [local instance] HasDerivedCategory.standard
 
-@[expose] public section
+section
 
 variable {R : Type u} [CommRing R]
 
@@ -108,25 +57,25 @@ variable {R : Type u} [CommRing R]
 categories have the same fixed universe `max u v`; this is an equivalence of coefficient rings,
 not an enlargement of the module universe. Its point is that the target ring `ULift.{v} R` lives
 in the universe of its own modules, so the shared-universe K-flat theory applies there. -/
-public noncomputable abbrev scalarLift :
+noncomputable abbrev scalarLift :
     ModuleCat.{max u v} R ⥤ ModuleCat.{max u v} (ULift.{v} R) :=
   ModuleCat.restrictScalars ULift.ringEquiv.toRingHom
 
 /-- Restricting scalars along the ring equivalence `ULift.ringEquiv` is an equivalence of module
 categories. -/
-public instance scalarLift_isEquivalence : (scalarLift.{u, v} (R := R)).IsEquivalence :=
+instance scalarLift_isEquivalence : (scalarLift.{u, v} (R := R)).IsEquivalence :=
   (ModuleCat.restrictScalarsEquivalenceOfRingEquiv
     (ULift.ringEquiv : ULift.{v} R ≃+* R)).isEquivalence_functor
 
 /-- An equivalence of module categories induces an equivalence on cochain complexes. -/
-public instance scalarLift_mapHomologicalComplex_isEquivalence :
+instance scalarLift_mapHomologicalComplex_isEquivalence :
     ((scalarLift.{u, v} (R := R)).mapHomologicalComplex (ComplexShape.up ℤ)).IsEquivalence :=
   ((scalarLift.{u, v} (R := R)).asEquivalence.mapHomologicalComplex
     (ComplexShape.up ℤ)).isEquivalence_functor
 
 /-- The localizer morphism of the coefficient change, between the quasi-isomorphism localizers
 on cochain complexes, has an underlying functor that is an equivalence. -/
-public instance scalarLift_localizerMorphism_functor_isEquivalence :
+instance scalarLift_localizerMorphism_functor_isEquivalence :
     ((scalarLift.{u, v} (R := R)).mapHomologicalComplexUpToQuasiIsoLocalizerMorphism
       (ComplexShape.up ℤ)).functor.IsEquivalence :=
   inferInstanceAs
@@ -135,7 +84,7 @@ public instance scalarLift_localizerMorphism_functor_isEquivalence :
 /-- The localizer morphism of the coefficient change is induced: a map of cochain complexes over
 `R` is a quasi-isomorphism exactly when its image over `ULift.{v} R` is, because the coefficient
 change preserves homology. -/
-public instance scalarLift_localizerMorphism_isInduced :
+instance scalarLift_localizerMorphism_isInduced :
     ((scalarLift.{u, v} (R := R)).mapHomologicalComplexUpToQuasiIsoLocalizerMorphism
       (ComplexShape.up ℤ)).IsInduced where
   inverseImage_eq := by
@@ -147,14 +96,14 @@ public instance scalarLift_localizerMorphism_isInduced :
 localizer morphism whose functor is an equivalence is one. This is what makes
 `CategoryTheory.LocalizerMorphism.isLeftDerivedFunctor_iff_precomp` applicable to the coefficient
 change, and hence what lets a total left derived functor be transported across it. -/
-public instance scalarLift_localizerMorphism_isLocalizedEquivalence :
+instance scalarLift_localizerMorphism_isLocalizedEquivalence :
     ((scalarLift.{u, v} (R := R)).mapHomologicalComplexUpToQuasiIsoLocalizerMorphism
       (ComplexShape.up ℤ)).IsLocalizedEquivalence :=
   LocalizerMorphism.isLocalizedEquivalence_of_isInduced _
 
 /-- Changing coefficients along `ULift.ringEquiv` induces an equivalence of derived
 categories. -/
-public instance scalarLift_mapDerivedCategory_isEquivalence :
+instance scalarLift_mapDerivedCategory_isEquivalence :
     (scalarLift.{u, v} (R := R)).mapDerivedCategory.IsEquivalence := by
   let G := scalarLift.{u, v} (R := R)
   let : CatCommSq (G.mapHomologicalComplexUpToQuasiIsoLocalizerMorphism
@@ -165,14 +114,14 @@ public instance scalarLift_mapDerivedCategory_isEquivalence :
 
 /-- Ordinary tensoring commutes with the change of coefficient ring: tensoring over `R` and then
 restricting scalars agrees with restricting scalars and then tensoring over `ULift.{v} R`. -/
-public noncomputable def tensorScalarLiftIso (M : ModuleCat.{max u v} R) :
+noncomputable def tensorScalarLiftIso (M : ModuleCat.{max u v} R) :
     tensorModuleRight M ⋙ scalarLift ≅
       scalarLift ⋙ tensorModuleRight (scalarLift.obj M) := by
   refine NatIso.ofComponents
-    (fun N => (TensorProduct.equivOfCompatibleSMul (ULift.{v} R) R (ULift.{v} R)
+    (fun N ↦ (TensorProduct.equivOfCompatibleSMul (ULift.{v} R) R (ULift.{v} R)
       (N : Type (max u v)) (M : Type (max u v))).toModuleIso) ?_
   intro N N' f
-  refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
+  refine ModuleCat.hom_ext (LinearMap.ext fun z ↦ ?_)
   induction z using TensorProduct.inductionOn with
   | tmul x y => rfl
   | add x y hx hy => exact (map_add _ x y).trans ((congrArg₂ (· + ·) hx hy).trans
@@ -180,7 +129,7 @@ public noncomputable def tensorScalarLiftIso (M : ModuleCat.{max u v} R) :
 
 /-- Vanishing of derived cohomology is invariant under the change of coefficient ring: it is exact
 and full and faithful, and does not change the underlying abelian groups. -/
-private theorem isZero_homology_scalarLift_iff (X : DerivedCategory (ModuleCat.{max u v} R))
+theorem scalarLift_map_isZero_homology_iff (X : DerivedCategory (ModuleCat.{max u v} R))
     (i : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (ULift.{v} R)) i).obj
       ((scalarLift.{u, v} (R := R)).mapDerivedCategory.obj X)) ↔
@@ -193,34 +142,25 @@ private theorem isZero_homology_scalarLift_iff (X : DerivedCategory (ModuleCat.{
     (((DerivedCategory.homologyFunctor _ i).mapIso
       ((G.mapDerivedCategory.mapIso e).symm ≪≫ G.mapDerivedCategoryFactors.app K)).isZero_iff.trans
       ((DerivedCategory.homologyFunctorFactors _ i).app _).isZero_iff)]
-  exact ⟨fun hz => IsZero.of_full_of_faithful_of_isZero G _
+  exact ⟨fun hz ↦ IsZero.of_full_of_faithful_of_isZero G _
     (hz.of_iso ((K.sc i).mapHomologyIso G).symm),
-    fun hz => (G.map_isZero hz).of_iso ((K.sc i).mapHomologyIso G)⟩
+    fun hz ↦ (G.map_isZero hz).of_iso ((K.sc i).mapHomologyIso G)⟩
 
 /-- The change of coefficient ring preserves vanishing of derived cohomology. -/
-public theorem scalarLift_map_isZero_homology (X : DerivedCategory (ModuleCat.{max u v} R))
+theorem scalarLift_map_isZero_homology (X : DerivedCategory (ModuleCat.{max u v} R))
     (i : ℤ) (h : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).obj X)) :
     IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (ULift.{v} R)) i).obj
       ((scalarLift.{u, v} (R := R)).mapDerivedCategory.obj X)) :=
-  (isZero_homology_scalarLift_iff X i).2 h
+  (scalarLift_map_isZero_homology_iff X i).2 h
 
 /-- The change of coefficient ring reflects vanishing of derived cohomology. -/
-public theorem scalarLift_reflects_isZero_homology
+theorem scalarLift_reflects_isZero_homology
     (X : DerivedCategory (ModuleCat.{max u v} R)) (i : ℤ)
     (h : IsZero ((DerivedCategory.homologyFunctor
       (ModuleCat.{max u v} (ULift.{v} R)) i).obj
         ((scalarLift.{u, v} (R := R)).mapDerivedCategory.obj X))) :
     IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).obj X) :=
-  (isZero_homology_scalarLift_iff X i).1 h
-
-/-- Changing coefficients along `ULift.ringEquiv` preserves and reflects vanishing of derived
-cohomology. -/
-public theorem scalarLift_map_isZero_homology_iff
-    (X : DerivedCategory (ModuleCat.{max u v} R)) (i : ℤ) :
-    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (ULift.{v} R)) i).obj
-      ((scalarLift.{u, v} (R := R)).mapDerivedCategory.obj X)) ↔
-    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).obj X) :=
-  isZero_homology_scalarLift_iff X i
+  (scalarLift_map_isZero_homology_iff X i).1 h
 
 /-! ### From derived Tor amplitude to termwise vanishing -/
 
@@ -238,7 +178,7 @@ variable
           (HomologicalComplex.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ))}
 
 /-- The split epimorphism argument, after applying a functor `T` with a left adjoint. -/
-private theorem isSplitEpi_map_comparison_app_aux
+theorem isSplitEpi_map_comparison_app
     (isLeftDerived : ∀ M : ModuleCat.{max u v} R,
       (derivedTensor.flip.obj
         ((DerivedCategory.singleFunctor (ModuleCat.{max u v} R) 0).obj M)).IsLeftDerivedFunctor
@@ -268,44 +208,12 @@ private theorem isSplitEpi_map_comparison_app_aux
       V β).app (DerivedCategory.Q.obj K), ?_⟩⟩
   rw [← happ, Category.assoc, hfac, IsIso.inv_hom_id]
 
-/-- The same statement after applying a functor `T` with a left adjoint — in practice the
-equivalence of derived categories induced by `scalarLift`, which is what allows `V` and `β` to be
-built over the lifted coefficient ring `ULift.{v} R`, where the module universe agrees with the
-ring's.
-
-`L ⋙ T` is again a total left derived functor, of `(- ⊗ M) ⋙ T`, so the argument of
-`isSplitEpi_comparison_app` applies verbatim to it. -/
-public theorem isSplitEpi_map_comparison_app
-    (isLeftDerived : ∀ M : ModuleCat.{max u v} R,
-      (derivedTensor.flip.obj
-        ((DerivedCategory.singleFunctor (ModuleCat.{max u v} R) 0).obj M)).IsLeftDerivedFunctor
-          (comparison M)
-          (HomologicalComplex.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ)))
-    (M : ModuleCat.{max u v} R) (K : CochainComplex (ModuleCat.{max u v} R) ℤ)
-    {H : Type*} [Category H] (T : DerivedCategory (ModuleCat.{max u v} R) ⥤ H)
-    [T.IsRightAdjoint]
-    (V : DerivedCategory (ModuleCat.{max u v} R) ⥤ H)
-    (β : DerivedCategory.Q ⋙ V ⟶
-      ((tensorModuleRight M).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        DerivedCategory.Q) ⋙ T)
-    (hβ : IsIso (β.app K)) : IsSplitEpi (T.map ((comparison M).app K)) :=
-  isSplitEpi_map_comparison_app_aux isLeftDerived M K T V β hβ
-
 /-! ### The flat-cokernel argument at independent universes -/
 
 /-- The flat-cokernel argument with the ring universe and the module universe independent: a
 cochain complex `K` of flat `R`-modules in `ModuleCat.{max u v} R` whose termwise tensor products
-have vanishing cohomology outside `[a, b]` has flat `Coker(d_K^{a-1})`.
-
-Only the lower bound `a` is used, and only the test modules in `Type (max u v)` — which is
-exactly the universe the flatness criterion needs. The two substantive steps are
-`DCAG.TorAmplitude.Termwise.rTensor_range_subtype_injective_of_exact` and
-`DCAG.TorAmplitude.Termwise.flat_quotient_of_rTensor_subtype_injective`; what is restated
-  here is the
-categorical unfolding of the hypothesis, which the shared-universe
-`DCAG.TorAmplitude.Termwise.cokernel_flat_of_termwise_torAmplitude` performs for the
-  monoidal tensor product. -/
-public theorem cokernel_flat_of_termwise_isZero_homology
+have vanishing cohomology outside `[a, b]` has flat `Coker(d_K^{a-1})`. -/
+theorem cokernel_flat_of_termwise_isZero_homology
     (K : CochainComplex (ModuleCat.{max u v} R) ℤ) (a b : ℤ)
     (hflat : ∀ n : ℤ, Module.Flat R (K.X n))
     (htor : ∀ (M : ModuleCat.{max u v} R) (i : ℤ), (i < a ∨ b < i) →
@@ -320,7 +228,7 @@ public theorem cokernel_flat_of_termwise_isZero_homology
     have hexactAt : (((tensorModuleRight (ModuleCat.of R M)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj K).ExactAt (a - 1) :=
       (HomologicalComplex.exactAt_iff_isZero_homology _ _).mpr
-        (htor (ModuleCat.of R M) (a - 1) (Or.inl (by omega)))
+        (htor (ModuleCat.of R M) (a - 1) (Or.inl (by lia)))
     rw [HomologicalComplex.exactAt_iff,
       ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hexactAt
     have key : Function.Exact
@@ -338,17 +246,13 @@ public theorem cokernel_flat_of_termwise_isZero_homology
 
 /-! ### Invertibility of the termwise counit at a bounded above complex of flats -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The counit of the total left derived functor of termwise tensoring is invertible at a bounded
 above complex of flat modules. This is the companion, for a bounded above complex of flats, of
 `isIso_termwiseDerivedCounit_app`, which covers a K-projective complex: a bounded above complex
 admits a bounded above projective resolution `π`, the counit is invertible at that resolution
 since it is K-projective, and termwise tensoring carries `π` to a quasi-isomorphism because both
-complexes are K-flat.
-
-Stated for a ring and its modules in one shared universe `w`, which is what the K-flat theory
-needs; the consumer reaches the independent-universe case through `scalarLift`. -/
-public theorem isIso_termwiseDerivedCounit_app_of_flat {S : Type w} [CommRing S]
+complexes are K-flat. -/
+theorem isIso_termwiseDerivedCounit_app_of_flat {S : Type w} [CommRing S]
     (N : ModuleCat.{w} S) (P : CochainComplex (ModuleCat.{w} S) ℤ)
     (hbounded : ∃ n : ℤ, ∀ i : ℤ, n < i → IsZero (P.X i))
     (hflat : ∀ i : ℤ, Module.Flat S (P.X i)) :
@@ -384,7 +288,7 @@ private noncomputable abbrev liftCx : CochainComplex (ModuleCat.{max u v} R) ℤ
 
 /-- The change of coefficient ring `DCAG.TorAmplitude.scalarLift`, read on derived
 categories.  It is an equivalence, by `scalarLift_mapDerivedCategory_isEquivalence`. -/
-public noncomputable abbrev scalarLiftDerived : DerivedCategory (ModuleCat.{max u v} R) ⥤
+noncomputable abbrev scalarLiftDerived : DerivedCategory (ModuleCat.{max u v} R) ⥤
     DerivedCategory (ModuleCat.{max u v} (ULift.{v} R)) :=
   (scalarLift.{u, v} (R := R)).mapDerivedCategory
 
@@ -398,6 +302,7 @@ private noncomputable def liftCxTensorIso (M : ModuleCat.{max u v} R) :
       (ComplexShape.up ℤ) ≪≫
     (Functor.mapHomologicalComplexCompIso (tensorScalarLiftIso M) (ComplexShape.up ℤ)).symm
 
+/-- The derived tensor product after the universe lift, computed on complexes. -/
 private noncomputable def liftBetaIsoSrc (M : ModuleCat.{max u v} R) :
     DerivedCategory.Q ⋙ (scalarLiftDerived.{u, v} (R := R) ⋙ termwiseDerived (scalarLift.obj M)) ≅
       liftCx.{u, v} (R := R) ⋙ (DerivedCategory.Q ⋙ termwiseDerived (scalarLift.obj M)) :=
@@ -405,6 +310,7 @@ private noncomputable def liftBetaIsoSrc (M : ModuleCat.{max u v} R) :
     Functor.isoWhiskerRight (scalarLift.{u, v} (R := R)).mapDerivedCategoryFactors _ ≪≫
     Functor.associator _ _ _
 
+/-- The universe lift after the tensor product, computed on complexes. -/
 private noncomputable def liftBetaIsoTgt (M : ModuleCat.{max u v} R) :
     liftCx.{u, v} (R := R) ⋙
         ((tensorModuleRight (scalarLift.obj M)).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
@@ -437,23 +343,19 @@ private theorem isIso_liftBeta_app (M : ModuleCat.{max u v} R)
 
 /-! ### Stacks 0653 -/
 
-/-- **Stacks Tag 0653.** Let `R` be a ring, `a b : ℤ`, and `K` a bounded above cochain complex of
+/-- The terms of the lifted complex are flat. -/
+private theorem flat_liftCx_X {K : CochainComplex (ModuleCat.{max u v} R) ℤ}
+    (hflat : ∀ n : ℤ, Module.Flat R (K.X n)) (j : ℤ) :
+    Module.Flat (ULift.{v} R) (((liftCx.{u, v} (R := R)).obj K).X j) := by
+  change Module.Flat (ULift.{v} R) (K.X j)
+  rw [Module.Flat.ulift_left_iff]
+  exact hflat j
+
+/-- Let `R` be a ring, `a b : ℤ`, and `K` a bounded above cochain complex of
 flat `R`-modules which, as an object of `D(R)`, has Tor amplitude in `[a, b]` for some certified
-derived tensor product. Then `Coker(d_K^{a-1}) = K^a / Im(d_K^{a-1})` is a flat `R`-module.
-
-The ring universe `u` and the module universe are independent: `R : Type u` and the complex lives
-in `ModuleCat.{max u v} R`. Flatness of the terms is spelled out rather than written as
-`DCAG.TorAmplitude.Termwise.IsComplexOfFlats`, which is available only when the two
-  universes agree.
-
-The derived tensor product is an arbitrary certified one, so the statement does not depend on a
-construction of it. Boundedness enters through the comparison: the counit of the total left
-derived functor of termwise tensoring is invertible at a bounded above complex of flat modules
-(`isIso_termwiseDerivedCounit_app_of_flat`), which makes the given comparison map a split
-epimorphism there, and cohomology carries that split epimorphism from a vanishing source to a
-vanishing target. -/
+derived tensor product. Then `Coker(d_K^{a-1}) = K^a / Im(d_K^{a-1})` is a flat `R`-module. -/
 @[stacks 0653]
-public theorem cokernel_flat_of_torAmplitude
+theorem cokernel_flat_of_torAmplitude
     (K : CochainComplex (ModuleCat.{max u v} R) ℤ) (a b : ℤ)
     (hbounded : BoundedAbove K) (hflat : ∀ n : ℤ, Module.Flat R (K.X n))
     (hamp : HasTorAmplitude derivedTensor comparison isLeftDerived
@@ -465,12 +367,9 @@ public theorem cokernel_flat_of_torAmplitude
   -- complex is in range of the K-flat theory.
   have hb' : ∃ n : ℤ, ∀ j : ℤ, n < j → IsZero (((liftCx.{u, v} (R := R)).obj K).X j) := by
     obtain ⟨N, hN⟩ := hbounded
-    exact ⟨N, fun j hj => (scalarLift.{u, v} (R := R)).map_isZero (hN j hj)⟩
-  have hf' : ∀ j : ℤ, Module.Flat (ULift.{v} R) (((liftCx.{u, v} (R := R)).obj K).X j) := by
-    intro j
-    change Module.Flat (ULift.{v} R) (K.X j)
-    rw [Module.Flat.ulift_left_iff]
-    exact hflat j
+    exact ⟨N, fun j hj ↦ (scalarLift.{u, v} (R := R)).map_isZero (hN j hj)⟩
+  have hf' : ∀ j : ℤ, Module.Flat (ULift.{v} R) (((liftCx.{u, v} (R := R)).obj K).X j) :=
+    flat_liftCx_X hflat
   have hsplit : IsSplitEpi ((scalarLiftDerived.{u, v} (R := R)).map ((comparison M).app K)) :=
     isSplitEpi_map_comparison_app isLeftDerived M K (scalarLiftDerived.{u, v} (R := R))
       (scalarLiftDerived.{u, v} (R := R) ⋙ termwiseDerived (scalarLift.obj M)) (liftBeta M)
@@ -484,8 +383,8 @@ public theorem cokernel_flat_of_torAmplitude
       (ModuleCat.{max u v} (ULift.{v} R)) i).obj
         ((scalarLiftDerived.{u, v} (R := R)).obj
           (((tensorModuleRight M).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-            DerivedCategory.Q).obj K))) :=
-    h1.of_epi ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (ULift.{v} R)) i).map
+            DerivedCategory.Q).obj K))) := by
+    exact h1.of_epi ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (ULift.{v} R)) i).map
       ((scalarLiftDerived.{u, v} (R := R)).map ((comparison M).app K)))
   exact (scalarLift_reflects_isZero_homology
     (DerivedCategory.Q.obj (((tensorModuleRight M).mapHomologicalComplex

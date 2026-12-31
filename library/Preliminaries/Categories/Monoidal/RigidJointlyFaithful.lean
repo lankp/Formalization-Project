@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/RigidJointlyFaithful.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -33,24 +34,6 @@ restrictions to the members of the covering: those are monoidal by
 `DCAG.SheafOfModules.SliceRestriction.overFunctor_map_injective`, both of
 `Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionMonoidal`, whose notes name this
 lemma as what consumes them.
-
-## Implementation notes
-
-The two hypotheses `map_coevaluation` and `map_evaluation` are stated exactly as Mathlib's
-`CategoryTheory.ExactPairing.ofFaithful` states them for one functor: the image of the candidate
-datum is the coevaluation, respectively the evaluation, of the given pairing on the images,
-conjugated by the unit and tensor structure maps of the functor. They are *not* automatic — they
-are the identification of the given pairing on `Fᵢ X, Fᵢ Y` with the image of the candidate
-data, and a consumer that constructs the pairings on the images by some other route (a local
-dual basis, a retract) owes exactly that identification.
-
-The proof is Mathlib's proof of `ExactPairing.ofFaithful`, with joint faithfulness in place of
-faithfulness: each triangle identity is checked after applying a single `Fᵢ`, where it follows
-from the corresponding identity of the pairing on the images and the monoidal coherence of `Fᵢ`.
-
-Nothing here is a Stacks Project statement, so no tag is attached; it is Mathlib coverage for
-Categories, Section 43 (Tag 0FFP), in the same place as
-`Preliminaries.Categories.Monoidal.Rigid`.
 -/
 
 @[expose] public section
@@ -78,15 +61,9 @@ private theorem evaluation_coevaluation_monoidalComp :
     coev ▷ X ⊗≫ X ◁ ev = ⊗𝟙.hom := by
   convert! h <;> simp [monoidalComp]
 
-/-- **Transposing across candidate duality data and back is the identity, from one triangle
-identity alone.** Given `η : 𝟙 ⟶ X ⊗ Y` and `ε : Y ⊗ X ⟶ 𝟙` satisfying only the triangle
+/-- Given `η : 𝟙 ⟶ X ⊗ Y` and `ε : Y ⊗ X ⟶ 𝟙` satisfying only the triangle
 identity `(η ▷ X) ≫ α ≫ (X ◁ ε) = λ ≫ ρ⁻¹`, a morphism `f : W ⊗ X ⟶ T` is recovered from its
-transpose `W ⟶ T ⊗ Y`.
-
-This is the `left_inv` field of Mathlib's `CategoryTheory.tensorRightHomEquiv`, which is where
-the observation that it uses only one of the two triangle identities comes from, restated for
-candidate data: the inverse field of that equivalence uses the *other* identity, and is the half
-that is unavailable here. -/
+transpose `W ⟶ T ⊗ Y`. -/
 theorem whiskerRight_transpose_comp_evaluation {W T : C} (f : W ⊗ X ⟶ T) :
     ((ρ_ W).inv ≫ W ◁ coev ≫ (α_ W X Y).inv ≫ f ▷ Y) ▷ X ≫
         (α_ T Y X).hom ≫ T ◁ ev ≫ (ρ_ T).hom = f := by
@@ -95,11 +72,9 @@ theorem whiskerRight_transpose_comp_evaluation {W T : C} (f : W ⊗ X ⟶ T) :
     _ = 𝟙 _ ⊗≫ W ◁ (coev ▷ X ⊗≫ X ◁ ev) ⊗≫ f := by rw [← whisker_exchange]; monoidal
     _ = f := by rw [evaluation_coevaluation_monoidalComp coev ev h]; monoidal
 
-/-- **The second triangle identity, from the first one and a detection hypothesis.** The snake
-composite `Y ⟶ Y` which the second triangle identity asserts to be the identity becomes the
-identity after being whiskered with `X` and evaluated, *as a consequence of the first identity
-alone*. So if the evaluation detects endomorphisms of `Y` — if `c ▷ X ≫ ε = ε` forces
-`c = 𝟙 Y` — the second identity follows from the first. -/
+/-- If the first triangle identity holds, then the composite `Y ⟶ Y` of the second one becomes the
+identity after whiskering with `X` and evaluating. So the second identity follows from the first if
+`c ▷ X ≫ ε = ε` implies `c = 𝟙 Y`. -/
 theorem whiskerRight_snake_comp_evaluation :
     ((ρ_ Y).inv ≫ Y ◁ coev ≫ (α_ Y X Y).inv ≫ ev ▷ Y ≫ (λ_ Y).hom) ▷ X ≫ ev = ev := by
   calc
@@ -112,22 +87,9 @@ theorem whiskerRight_snake_comp_evaluation :
         leftUnitor_naturality]
     _ = ev := whiskerRight_transpose_comp_evaluation coev ev h (W := Y) (T := 𝟙_ C) ev
 
-/-- **An exact pairing from one triangle identity and a detection hypothesis.** Let `C` be a
-monoidal category, let `X, Y` be objects and let
-
-`η : 𝟙 ⟶ X ⊗ Y`,  `ε : Y ⊗ X ⟶ 𝟙`
-
-satisfy the single triangle identity `(η ▷ X) ≫ α ≫ (X ◁ ε) = λ ≫ ρ⁻¹`. If moreover `ε`
-detects endomorphisms of `Y`, in the sense that `c ▷ X ≫ ε = ε` holds only for `c = 𝟙 Y`, then
-the *second* triangle identity holds as well, so `(η, ε)` is an exact pairing and `Y` is a left
-dual of `X`.
-
-The detection hypothesis is what a closed structure supplies: if `c ↦ c ▷ X ≫ ε` is the
-bijection `Hom(Y, Hom(X, 𝟙)) ≃ Hom(Y ⊗ X, 𝟙)` of an internal Hom at `Y = Hom(X, 𝟙)` and `ε` is
-the image of the identity, then it is injective, and this hypothesis holds. So in a closed
-monoidal category *one* triangle identity suffices for the dual object `Hom(X, 𝟙)` — which is
-the reason the second identity need not be checked separately on `D(O_X)`; see
-`Preliminaries.CohomologyOfSheaves.InternalHom.PerfectCoevaluation`. -/
+/-- Let `η : 𝟙 ⟶ X ⊗ Y` and `ε : Y ⊗ X ⟶ 𝟙` satisfy the triangle identity for `X`, and suppose that
+`c ▷ X ≫ ε = ε` implies `c = 𝟙 Y` for the endomorphisms `c` of `Y`. Then the triangle identity for
+`Y` holds as well, so that `Y` is a left dual of `X`. -/
 @[instance_reducible]
 def ExactPairing.ofEvaluationCoevaluation
     (hdetect : ∀ c : Y ⟶ Y, c ▷ X ≫ ev = ev → c = 𝟙 Y) :

@@ -166,8 +166,7 @@ theorem isFlat_twistSumModule :
 
 /-- Each twist is quasi-coherent. -/
 instance isQuasicoherent_twistModule (d : ℤ) : (twistModule A n d).IsQuasicoherent :=
-  inferInstanceAs (SheafOfModules.IsQuasicoherent (R := projRingSheaf (polyGrading A n))
-    (twistingSheaf (polyGrading A n) d))
+  DCAG.ProjectiveCohomology.isQuasicoherent_twistingSheaf A n d
 
 /-- Each member of the displayed family is quasi-coherent. -/
 instance isQuasicoherent_twistFamily (j : Fin (n + 1)) :
@@ -261,7 +260,7 @@ theorem exists_epi_coproduct_twist_nonpos
     HasColimit.isoOfNatIso (Discrete.natIso fun j =>
       DCAG.AlgebraicGeometry.ProjTwistPowers.tensorPowModuleIsoTwistingSheaf
         (polyGrading A n)
-        (DCAG.ProjectiveSpace.SerreVanishing.adjoin_one_polyGrading A n) (-(d j.as)))
+        (MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top (Fin (n + 1)) A) (-(d j.as)))
   obtain ⟨ι⟩ : Nonempty ((∐ fun j : Fin r => twistModule A n (-(d j))) ≅ T.X₂) :=
     ⟨hre.symm.trans (hbc.symm.trans e.symm)⟩
   have hιepi : Epi ι.hom := IsIso.epi_of_iso ι.hom

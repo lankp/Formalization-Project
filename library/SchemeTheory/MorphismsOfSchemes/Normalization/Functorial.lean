@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Normalization/Functorial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,29 +12,18 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Functoriality of relative normalization
 
-A commutative square of quasi-compact and quasi-separated morphisms of schemes induces a
-canonical morphism between their relative normalizations. This morphism makes both resulting
-squares commute, and it is the unique morphism that does so.
+A commutative square of quasi-compact and quasi-separated morphisms of schemes induces a morphism of
+the relative normalizations. It is the only one that makes the two resulting squares commute.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Hom.normalizationMap` is the canonical morphism between the
-  relative normalizations.
+* `AlgebraicGeometry.Scheme.Hom.normalizationMap`: the morphism of relative normalizations.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.toNormalization_normalizationMap` gives commutativity with the
-  morphisms from the source schemes.
-* `AlgebraicGeometry.Scheme.Hom.normalizationMap_fromNormalization` gives commutativity with
-  the morphisms to the target schemes.
-* `AlgebraicGeometry.Scheme.Hom.normalizationMap_unique` characterizes the canonical morphism
-  uniquely by these two commutative squares.
-
-## Implementation notes
-
-The canonical morphism is constructed by first mapping into the pullback of the first
-normalization along the map of target schemes, applying the universal property of the second
-normalization, and then projecting to the first normalization.
+* `AlgebraicGeometry.Scheme.Hom.toNormalization_normalizationMap`,
+  `AlgebraicGeometry.Scheme.Hom.normalizationMap_fromNormalization`: the two commutative squares.
+* `AlgebraicGeometry.Scheme.Hom.normalizationMap_unique`: uniqueness.
 
 ## References
 
@@ -56,7 +45,7 @@ variable {Y₁ Y₂ X₁ X₂ : Scheme.{u}}
   [QuasiCompact f₂] [QuasiSeparated f₂]
   (sq : gY ≫ f₁ = f₂ ≫ gX)
 
-/-- The canonical morphism between relative normalizations induced by a commutative square. -/
+/-- **Stacks 035J.** The morphism of relative normalizations induced by a commutative square. -/
 @[stacks 035J "canonical morphism"]
 noncomputable def normalizationMap : f₂.normalization ⟶ f₁.normalization :=
   f₂.normalizationDesc
@@ -65,8 +54,7 @@ noncomputable def normalizationMap : f₂.normalization ⟶ f₁.normalization :
       (pullback.fst gX f₁.fromNormalization) (by rw [pullback.lift_fst]) ≫
     pullback.snd gX f₁.fromNormalization
 
-/-- The canonical morphism between normalizations commutes with the maps from the source
-schemes. -/
+/-- The morphism of relative normalizations is compatible with the morphisms from the sources. -/
 @[stacks 035J "upper square"]
 lemma toNormalization_normalizationMap :
     f₂.toNormalization ≫ normalizationMap f₁ f₂ gY gX sq =
@@ -74,8 +62,7 @@ lemma toNormalization_normalizationMap :
   unfold normalizationMap
   rw [← Category.assoc, f₂.toNormalization_normalizationDesc, pullback.lift_snd]
 
-/-- The canonical morphism between normalizations commutes with the maps to the target
-schemes. -/
+/-- The morphism of relative normalizations is compatible with the morphisms to the targets. -/
 @[stacks 035J "lower square"]
 lemma normalizationMap_fromNormalization :
     normalizationMap f₁ f₂ gY gX sq ≫ f₁.fromNormalization =
@@ -84,8 +71,8 @@ lemma normalizationMap_fromNormalization :
   rw [Category.assoc, ← pullback.condition, ← Category.assoc,
     f₂.normalizationDesc_comp]
 
-/-- A morphism between the relative normalizations that makes both squares commute is the
-canonical morphism. -/
+/-- A morphism of relative normalizations compatible with the morphisms from the sources and to the
+targets is `normalizationMap`. -/
 @[stacks 035J "uniqueness"]
 lemma normalizationMap_unique (h : f₂.normalization ⟶ f₁.normalization)
     (h_source : f₂.toNormalization ≫ h = gY ≫ f₁.toNormalization)

@@ -2,75 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SectionExtension/Multiplication.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.Varieties.AmpleFromAffineNonvanishing.Basic
-public import Mathlib.Algebra.DirectSum.Ring
 public import Preliminaries.SheavesOfModules.GradedSectionRing.Basic
-public import Preliminaries.SheavesOfModules.GradedSectionRing.Preadditive
+public import SchemeTheory.PropertiesOfSchemes.QuasiAffineNonvanishing.Basic
+public import SchemeTheory.Varieties.AmpleFromAffineNonvanishing.Basic
 
 /-!
-# Multiplying global sections of the tensor powers of an invertible sheaf, over an open
+# Products of sections of the powers of an invertible module over an open
 
-Let `X` be a ringed space whose stalks are local rings and let `L` be an invertible sheaf of
-`𝒪_X`-modules. [Stacks, Tag 01CV](https://stacks.math.columbia.edu/tag/01CV) multiplies a
-global section of `L^{⊗ a}` by a global section of `L^{⊗ b}` to give a global section of
-`L^{⊗ (a + b)}`. This file carries out the same multiplication **sectionwise**, over an
-arbitrary open, and draws the two consequences that the global construction cannot state:
-the multiplication is `𝒪_X(U)`-bilinear on sections over `U`, and the nonvanishing locus of a
-product is the intersection of the two nonvanishing loci.
+Let `L` be an invertible module on a ringed space `X` with local stalks. Sections of `L^{⊗ a}` and
+`L^{⊗ b}` over an open `U` have a product in `L^{⊗ (a + b)}` ([Stacks, Tag 01CV]).
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.Invertible.tensorPowerModule'`: the tensor power of Tag 01CU ascribed
-  at `SheafOfModules (structureSheafRing X)`.
-* `DCAG.SheafOfModules.Invertible.tensorSheafPowerMulIso'`: the multiplication isomorphism
-  `L^{⊗ a} ⊗ L^{⊗ b} ≅ L^{⊗ (a + b)}` of Tag 01CU, at that spelling.
-* `DCAG.SheafOfModules.Invertible.sectionMulOver`: the product of a section of `L^{⊗ a}` and
-  a section of `L^{⊗ b}` **over an open**.
-* `DCAG.SheafOfModules.Invertible.sectionMul'` and `sectionPow'`: the product of two global
-  sections and the power of one, through `sectionMulOver`.
+* `DCAG.SheafOfModules.Invertible.sectionMulOver`: the product over an open.
+* `DCAG.SheafOfModules.Invertible.sectionMul'` and `DCAG.SheafOfModules.Invertible.sectionPow'`: the
+  product of two global sections and the powers of one.
+* `DCAG.SheafOfModules.Invertible.tensorPowerModule'` and
+  `DCAG.SheafOfModules.Invertible.tensorSheafPowerMulIso'`: the powers of `L` and the isomorphism
+  `L^{⊗ a} ⊗ L^{⊗ b} ≅ L^{⊗ (a + b)}`, over the sheaf of rings `structureSheafRing X`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.Invertible.sectionMulOver_smul_left` and `sectionMulOver_smul_right`:
-  the product over an open is `𝒪_X(U)`-bilinear.
-* `DCAG.SheafOfModules.Invertible.nonvanishingLocus_sectionMul'`: **`X_{s t} = X_s ∩ X_t`**,
-  and `nonvanishingLocus_sectionPow'`: `X_{s^k} = X_s` for `k ≥ 1`.
-* `DCAG.SheafOfModules.Invertible.sectionPow'_eval_eq_of_smul_eq`: if `h • q = p` over an
-  open `V`, then `h ^ k • q ^ k = p ^ k` over `V`.
-
-## Implementation notes
-
-**This is a second realization of the multiplication of Tag 01CV, and the identification with the
-first is not proved here.** `DCAG.SheafOfModules.Invertible.sectionMul` of
-`library/Preliminaries/SheavesOfModules/GradedSectionRing/Basic.lean` builds the same product out of
-the
-monoidal structure on sheaves of modules, which is a `LocalizedMonoidal` category; nothing in the
-development evaluates a monoidal section product over an open, and without such a rule neither the
-bilinearity nor the multiplicativity of nonvanishing loci is reachable --
-`library/Preliminaries/SheavesOfModules/GradedSectionRing/Basic.lean` records the second of those as
-deliberately absent, saying it "needs the local description of the tensor product of invertible
-sheaves". That local description is exactly `DCAG.SheafOfModules.tensorSections`, whose value over
-every open is the image of an elementary tensor, so both facts are immediate at this spelling.
-
-The identification `sectionMul' = sectionMul` reduces to the single computation
-
-  `SheafOfModules.unitHomEquiv ((λ_ 𝟙).inv ≫ (s ⊗ₘ t) ≫ (tensorObjIso _ _ _ _).hom)
-    = tensorSections _ _ s t`,
-
-i.e. that the monoidal tensor of two global sections is the elementary tensor. It is not true by
-`rfl` and is not proved here; no statement outside this file mentions either product.
-
-**Why the ascription `tensorPowerModule'`.** `tensorPower X.presheaf _ L n` is only
-definitionally an object of `SheafOfModules (structureSheafRing X)`, so the `Γ(X, U)`-module
-structure on its sections is not found by instance search; at the ascribed spelling it is. This
-is the same device as `DCAG.SheafOfModules.Invertible.tensorPowerModule` of
-`library/SchemeTheory/Varieties/PicardBaseChange/InversePairingLinear.lean`, which ascribes
-at `X.Modules` for a scheme -- that spelling gives the `RingCat` carrier and does **not** serve
-the `Γ(X, U)`-action the Tag 01CY trivialization API uses, so it cannot be reused here.
+* `DCAG.SheafOfModules.Invertible.sectionMulOver_smul_left` and
+  `DCAG.SheafOfModules.Invertible.sectionMulOver_smul_right`: the product is bilinear.
+* `DCAG.SheafOfModules.Invertible.nonvanishingLocus_sectionMul'` and
+  `DCAG.SheafOfModules.Invertible.nonvanishingLocus_sectionPow'`: `X_{s t} = X_s ∩ X_t`, and
+  `X_{s^k} = X_s` for `k ≥ 1`.
+* `DCAG.SheafOfModules.Invertible.sectionPow'_eval_eq_of_smul_eq`: if `p = h • q` over an open, then
+  `p^k = h^k • q^k` there.
 
 ## References
 
@@ -96,12 +60,7 @@ section Helpers
 
 variable {X : RingedSpace.{u, u}}
 
-/-- `toTensorSheafSection` is `Γ(X, U)`-linear: it is the application of a morphism of
-presheaves of modules. The scalar acting on the right is ascribed at
-`(DCAG.SheafOfModules.Tensor.ringSheaf ⟨X.presheaf, X.IsSheaf⟩).obj.obj U`, which is
-`X.presheaf.obj U` by one iota step; the module structure on the sections of a `sheafTensor`
-object is the one carried by that spelling, and instance search does not cross the
-difference. -/
+/-- The map from the tensor product of sections to the sections of the tensor product is linear. -/
 theorem toTensorSheafSection_smul (F G : SheafOfModules.{u} (structureSheafRing X))
     (U : (Opens X.carrier)ᵒᵖ) (c : X.presheaf.obj U)
     (z : TensorProduct (X.presheaf.obj U) (F.val.obj U) (G.val.obj U)) :
@@ -115,48 +74,45 @@ theorem toTensorSheafSection_smul (F G : SheafOfModules.{u} (structureSheafRing 
       Sheaf (Opens.grothendieckTopology X.carrier) CommRingCat.{u})).unit.app
       (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)).app U).hom.map_smul c z
 
-/-- A morphism of sheaves of modules acts linearly on sections over an open. -/
+/-- A morphism of sheaves of modules is linear on sections. -/
 theorem hom_app_smul {F H : SheafOfModules.{u} (structureSheafRing X)} (φ : F ⟶ H)
     (U : (Opens X.carrier)ᵒᵖ) (c : X.presheaf.obj U) (z : F.val.obj U) :
     (φ.val.app U).hom (c • z) = c • (φ.val.app U).hom z :=
   map_smul (φ.val.app U).hom c z
 
-/-- A global section is determined by its value over `⊤`. -/
+/-- A global section is determined by its value on the whole space. -/
 theorem sectionsOfTop_eval_top_self (M : SheafOfModules.{u} (structureSheafRing X))
     (s : M.sections) : DCAG.SheafOfModules.sectionsOfTop M (s.eval (op ⊤)) = s := by
-  refine PresheafOfModules.sections_ext _ _ fun W => ?_
+  refine PresheafOfModules.sections_ext _ _ fun W ↦ ?_
   exact PresheafOfModules.sections_property s (homOfLE (le_top (a := W.unop))).op
 
 end Helpers
 
-/-- The `n`-th integer tensor power of an invertible module sheaf on a ringed space, ascribed
-at `SheafOfModules (structureSheafRing X)`. -/
+/-- The `n`-th power of an invertible module on a ringed space `X`, as a module over
+`structureSheafRing X`. -/
 noncomputable abbrev tensorPowerModule' {X : RingedSpace.{u, u}}
     (L : SheafOfModules.{u} (structureSheafRing X))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
+    [DCAG.SheafOfModules.IsInvertible X.presheaf
       (structureSheafRing X).property L] (n : ℤ) :
     SheafOfModules.{u} (structureSheafRing X) :=
-  tensorPower X.presheaf (structureSheafRing X).property L n
+  DCAG.SheafOfModules.TensorPower.tensorPower X.presheaf (structureSheafRing X).property L n
 
 variable {X : RingedSpace.{u, u}}
   (L : SheafOfModules.{u} (structureSheafRing X))
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
+  [DCAG.SheafOfModules.IsInvertible X.presheaf
     (structureSheafRing X).property L]
 
 local notation "Lpow[" n "]" => tensorPowerModule' L ((n : ℕ) : ℤ)
 
-/-- Every tensor power of an invertible module sheaf is invertible, in the class
-`DCAG.SheafOfModules.IsInvertible` that `nonvanishingOpen` keys on and at the ascribed
-spelling `tensorPowerModule'`. -/
+/-- The powers of an invertible module are invertible. -/
 instance isInvertible_tensorPowerModule' (n : ℤ) :
     DCAG.SheafOfModules.IsInvertible X.presheaf (structureSheafRing X).property
       (tensorPowerModule' L n) := by
-  obtain ⟨F, hF, ⟨u⟩⟩ := (tensorPower_isInvertible X.presheaf
+  obtain ⟨F, hF, ⟨u⟩⟩ := (DCAG.SheafOfModules.TensorPower.isInvertible_tensorPower X.presheaf
     (structureSheafRing X).property L n).exists_tensorFunctor
   exact ⟨F, hF, ⟨{ ι := u.ι, bijective := u.bijective }⟩⟩
 
-/-- The multiplication isomorphism `L^{⊗ a} ⊗ L^{⊗ b} ≅ L^{⊗ (a + b)}` of Tag 01CU, ascribed
-at `SheafOfModules (structureSheafRing X)`. -/
+/-- The isomorphism `L^{⊗ a} ⊗ L^{⊗ b} ≅ L^{⊗ (a + b)}`, of modules over `structureSheafRing X`. -/
 noncomputable def tensorSheafPowerMulIso' (a b : ℕ) :
     (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
@@ -164,27 +120,26 @@ noncomputable def tensorSheafPowerMulIso' (a b : ℕ) :
       (Lpow[a])).obj (Lpow[b])) ≅ Lpow[a + b] :=
   tensorSheafPowerMulIso X.presheaf (structureSheafRing X).property L a b
 
-/-- The sectionwise product of a section of `L^{⊗ a}` and a section of `L^{⊗ b}`. -/
+/-- The product of a section of `L^{⊗ a}` and a section of `L^{⊗ b}` over an open. -/
 noncomputable def sectionMulOver (a b : ℕ) (U : (Opens X.carrier)ᵒᵖ)
     (x : Lpow[a].val.obj U) (y : Lpow[b].val.obj U) : Lpow[a + b].val.obj U :=
   (((tensorSheafPowerMulIso' L a b).hom.val.app U)).hom
     (DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X Lpow[a] Lpow[b] U (x
       ⊗ₜ[X.presheaf.obj U] y))
 
-/-- The product of two global sections of tensor powers. -/
+/-- The product of a global section of `L^{⊗ a}` and a global section of `L^{⊗ b}`. -/
 noncomputable def sectionMul' {a b : ℕ} (s : Lpow[a].sections) (t : Lpow[b].sections) :
     Lpow[a + b].sections :=
   SheafOfModules.sectionsMap (tensorSheafPowerMulIso' L a b).hom
     (DCAG.SheafOfModules.tensorSections Lpow[a] Lpow[b] s t)
 
-/-- The product of two global sections, evaluated over `U`, is the product over `U` of their
-values. -/
+/-- The restriction to `U` of the product of two global sections is the product of the restrictions.
+-/
 theorem sectionMul'_eval {a b : ℕ} (s : Lpow[a].sections) (t : Lpow[b].sections)
     (U : (Opens X.carrier)ᵒᵖ) :
     (sectionMul' L s t).eval U = sectionMulOver L a b U (s.eval U) (t.eval U) := rfl
 
-/-- The multiplication map of `L^{⊗ a} ⊗ L^{⊗ b}` after `toTensorSheafSection` is
-`𝒪_X(U)`-linear. -/
+/-- The product is linear on the tensor product of sections. -/
 private theorem mulIso'_toTensorSheafSection_smul (a b : ℕ) (U : (Opens X.carrier)ᵒᵖ)
     (c : X.presheaf.obj U)
     (z : TensorProduct (X.presheaf.obj U) (Lpow[a].val.obj U) (Lpow[b].val.obj U)) :
@@ -197,14 +152,14 @@ private theorem mulIso'_toTensorSheafSection_smul (a b : ℕ) (U : (Opens X.carr
   (congrArg _ (toTensorSheafSection_smul Lpow[a] Lpow[b] U c z)).trans
     (hom_app_smul (tensorSheafPowerMulIso' L a b).hom U c _)
 
-/-- The product over `U` is `𝒪_X(U)`-linear in its first argument. -/
+/-- The product of sections over `U` is linear in the first argument. -/
 theorem sectionMulOver_smul_left (a b : ℕ) (U : (Opens X.carrier)ᵒᵖ) (c : X.presheaf.obj U)
     (x : Lpow[a].val.obj U) (y : Lpow[b].val.obj U) :
     sectionMulOver L a b U (c • x) y = c • sectionMulOver L a b U x y := by
   unfold sectionMulOver
   rw [← mulIso'_toTensorSheafSection_smul, TensorProduct.smul_tmul']
 
-/-- The product over `U` is `𝒪_X(U)`-linear in its second argument. -/
+/-- The product of sections over `U` is linear in the second argument. -/
 theorem sectionMulOver_smul_right (a b : ℕ) (U : (Opens X.carrier)ᵒᵖ) (c : X.presheaf.obj U)
     (x : Lpow[a].val.obj U) (y : Lpow[b].val.obj U) :
     sectionMulOver L a b U x (c • y) = c • sectionMulOver L a b U x y := by
@@ -218,11 +173,11 @@ noncomputable def sectionPow' {n : ℕ} (s : Lpow[n].sections) : (k : ℕ) → L
   | 0 => sectionOne X.presheaf (structureSheafRing X).property L
   | k + 1 => sectionMul' L (sectionPow' s k) s
 
-/-- The `(k + 1)`-th power of `s` is the product of its `k`-th power with `s`. -/
+/-- The power of exponent `k + 1` of `s` is its `k`-th power times `s`. -/
 theorem sectionPow'_succ {n : ℕ} (s : Lpow[n].sections) (k : ℕ) :
     sectionPow' L s (k + 1) = sectionMul' L (sectionPow' L s k) s := rfl
 
-/-- If `h • q = p` over `V`, then `h ^ k • q ^ k = p ^ k` over `V`. -/
+/-- If `p = h • q` over an open `V`, then `p^k = h^k • q^k` over `V`. -/
 theorem sectionPow'_eval_eq_of_smul_eq {n : ℕ} (p q : Lpow[n].sections)
     (V : Opens X.carrier) (h : X.presheaf.obj (op V))
     (hh : h • q.eval (op V) = p.eval (op V)) (k : ℕ) :
@@ -237,8 +192,7 @@ theorem sectionPow'_eval_eq_of_smul_eq {n : ℕ} (p q : Lpow[n].sections)
 
 variable [∀ x : X.carrier, IsLocalRing (ringStalk X x)]
 
-/-- The nonvanishing locus of a product of global sections is the intersection of their
-nonvanishing loci: `X_{s t} = X_s ∩ X_t`. -/
+/-- The nonvanishing locus of a product is the intersection of the nonvanishing loci. -/
 theorem nonvanishingLocus_sectionMul' {a b : ℕ} (s : Lpow[a].sections) (t : Lpow[b].sections) :
     DCAG.SheafOfModules.nonvanishingLocus _ (sectionMul' L s t)
       = DCAG.SheafOfModules.nonvanishingLocus _ s
@@ -252,7 +206,7 @@ theorem nonvanishingLocus_sectionPow'_zero {n : ℕ} (s : Lpow[n].sections) :
     DCAG.SheafOfModules.nonvanishingLocus Lpow[n * 0] (sectionPow' L s 0) = Set.univ :=
   DCAG.SheafOfModules.nonvanishingLocus_unitSections X
 
-/-- For `k ≥ 1`, the nonvanishing locus of `s ^ k` is that of `s`: `X_{s^k} = X_s`. -/
+/-- For `k ≥ 1`, the `k`-th power of a global section has the nonvanishing locus of the section. -/
 theorem nonvanishingLocus_sectionPow' {n : ℕ} (s : Lpow[n].sections) (k : ℕ) (hk : 1 ≤ k) :
     DCAG.SheafOfModules.nonvanishingLocus _ (sectionPow' L s k)
       = DCAG.SheafOfModules.nonvanishingLocus _ s := by
@@ -267,5 +221,3 @@ theorem nonvanishingLocus_sectionPow' {n : ℕ} (s : Lpow[n].sections) (k : ℕ)
       · rw [ih hk0, Set.inter_self]
 
 end DCAG.SheafOfModules.Invertible
-
-end

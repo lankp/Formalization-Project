@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BoundedCoherentScheme
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Induced
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Linear
@@ -39,8 +42,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -52,11 +53,11 @@ theorem isEquivalenceOn_transformOver_of_iso {X₁ X₂ Y₁ Y₂ Z : AlgebraicS
     IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver (e₁.hom ≫ g₁) (e₂.hom ≫ g₂)
       ((pull (pullback.map (e₁.hom ≫ g₁) (e₂.hom ≫ g₂) g₁ g₂ e₁.hom e₂.hom (𝟙 Z)
         (Category.comp_id _) (Category.comp_id _))).obj K)) :=
-  fFOrEquivOn_spanTransform_of_iso true (fun X ↦ DbCoh X) (fun _ ↦ inferInstance)
-    (fun i _ hE ↦ dbCoh_pull_iso i hE) (pullback.fst g₁ g₂) (pullback.snd g₁ g₂) K _ _ _ e₁ e₂
-    (asIso (pullback.map (e₁.hom ≫ g₁) (e₂.hom ≫ g₂) g₁ g₂ e₁.hom e₂.hom (𝟙 Z)
-      (Category.comp_id _) (Category.comp_id _)))
-    (by simp) (by simp) (Iso.refl _) hK
+  (fFOrEquivOn_true _ _ _).mp <| fFOrEquivOn_spanTransform_of_iso true (fun X ↦ DbCoh X)
+    (fun _ ↦ inferInstance) (fun i _ hE ↦ dbCoh_pull_iso i hE) (pullback.fst g₁ g₂)
+    (pullback.snd g₁ g₂) K _ _ _ e₁ e₂ (asIso (pullback.map (e₁.hom ≫ g₁)
+      (e₂.hom ≫ g₂) g₁ g₂ e₁.hom e₂.hom (𝟙 Z) (Category.comp_id _) (Category.comp_id _)))
+    (by simp) (by simp) (Iso.refl _) ((fFOrEquivOn_true _ _ _).mpr hK)
 
 /-- **An integral transform that is an equivalence on `D^b_coh` gives a `k`-linear equivalence of
 triangulated categories between `D^b_coh` of schemes.** Here `k` is a commutative ring, `X₁`, `X₂`

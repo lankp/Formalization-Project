@@ -2,35 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/AlgebraIsoComputation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.Dualizing.BaseChangeComparison
-public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeIndependence.ComparisonEquations
+public import Preliminaries.MoreOnAlgebra.MateReduction
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
 
 /-!
 # The derived base change of the algebra, computed
 
-`Dualizing.derivedBaseChangeAlgebraIso` is the identification `A' = A ⊗ᴸ_R R'` used in the proof
-of Stacks 0E2A: derived base change along `R → R'` carries the algebra `A`, viewed as a
-degree-zero complex of `R`-modules, to `A ⊗_R R'` viewed as a degree-zero complex of
-`R'`-modules.  Only its *existence* was recorded.  The isomorphism is produced by a tactic block,
-and nothing said what its underlying morphism is, so every compatibility that has to be checked
-against it is opaque to a diagram chase — and since the isomorphism does not depend on the object
-of `D(A)`, pinning that object down does not help.
-
-This file computes it.  The isomorphism is built from the same call to
-`RingTheory.TorIndependence.derivedBaseChangeComparison` — the comparison of Stacks 0661 — that
-`Dualizing.restrictionBaseChangeIsoGeneral` is built from, evaluated at the degree-zero complex on
-`ULift A` and conjugated by canonical isomorphisms.  The equations of
-`Preliminaries.MoreOnAlgebra.Tor.BaseChangeIndependence.ComparisonEquations` compute that comparison
-wherever the counit of derived extension of scalars along `A → A ⊗_R R'` is invertible, which it
-is at a degree-zero complex on a flat module.  Carrying that through leaves an expression in which
-the opaque derived comparison does not occur: only the *underived* comparison, which
-`RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_tmul` evaluates on pure tensors,
-the counit `comparisonR`, and the canonical isomorphisms of `CategoryTheory.Functor` and
-`DerivedCategory`.
+For Tor-independent `R → A` and `R → R'` the isomorphism `A ⊗ᴸ_R R' ≅ A ⊗_R R'` in `D(R')`, used in
+[stacks 0E2A], is expressed by the counits of derived extension of scalars.
 
 ## Main results
 
@@ -41,37 +25,12 @@ the counit `comparisonR`, and the canonical isomorphisms of `CategoryTheory.Func
 * `Dualizing.derivedBaseChangeAlgebraIso_hom_eq_comparison` — the isomorphism *is* the comparison
   of Stacks 0661 at the image under `DerivedCategory.Q` of the degree-zero complex on `ULift A`,
   pre- and post-composed with canonical isomorphisms.
-* `Dualizing.derivedBaseChangeAlgebraIso_hom_eq` — **the computation**: the derived comparison is
+* `Dualizing.derivedBaseChangeAlgebraIso_hom_eq` — the computation: the derived comparison is
   eliminated in favour of the underived one.
 * `Dualizing.derivedBaseChangeAlgebraIso_hom_eq_single` — the same, with `comparisonR` evaluated
   at the degree-zero complex on `A` viewed as an `R`-module rather than at the restriction of
   scalars of a complex, so that the only remaining derived input over `R` is the counit at a
   single complex.
-
-## Implementation notes
-
-The one step that looked like an obstruction is free.  Crossing between
-`DerivedCategory.singleFunctor C n` and `CochainComplex.singleFunctor C n ⋙ DerivedCategory.Q` is
-Mathlib's `CategoryTheory.DerivedCategory.singleFunctorIsoCompQ`, which is `Iso.refl` — the
-derived single functors are *defined* as the postcomposition of the cochain-complex ones with
-`DerivedCategory.Q` — so `rfl` moves between the two spellings, and
-`Dualizing.derivedBaseChangeAlgebraIso_hom_eq_comparison` is a single `rfl`.  The statements here
-spell the single complex as `HomologicalComplex.single _ (ComplexShape.up ℤ) 0` rather than as
-`CochainComplex.singleFunctor _ 0`, because that is the spelling in which Mathlib's
-`CategoryTheory.Functor.mapDerivedCategorySingleFunctor_inv_app_mapDerivedCategoryFactors_hom_app`
-— the lemma that fuses the two leading factors into one `DerivedCategory.Q.map` — states its
-left-hand side.
-
-The two `IsLeftDerivedFunctor` arguments are instance binders, as in
-`Preliminaries.MoreOnAlgebra.Tor.BaseChangeIndependence.ComparisonEquations` and for the same
-reason:
-the statements name `RingTheory.TorIndependence.derivedBaseChangeComparison`, whose signature takes
-them as instances.  The two `Functor.IsLeftAdjoint` side conditions of that signature are
-discharged by `ModuleCat.extendRestrictScalarsAdj`; they have to be supplied with their module
-universe written out, since universe unification does not solve `max uRp ?u =?= max v uR uA uRp`.
-
-No `@[stacks]` attribute is placed here: this is computational infrastructure for the proof of
-Stacks 0E2A, not a statement of it.
 
 ## References
 
@@ -128,9 +87,8 @@ variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [
   [isLeftDerivedA : baseChangeA.IsLeftDerivedFunctor comparisonA
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} A) (ComplexShape.up ℤ))]
 
-/-- The counit of derived extension of scalars along `A → A ⊗_R R'` is invertible at the
-degree-zero complex on `ULift A`: that complex is flat over `A` in every degree, hence K-flat.
-This is the side condition that `Dualizing.derivedBaseChangeAlgebraIso` discharges internally. -/
+/-- The counit of derived extension of scalars along `A → A ⊗_R R'` is invertible at `A` in degree
+`0`, lifted to a larger universe. -/
 theorem isIso_comparison_app_single_algebra :
     IsIso (comparisonA.app
       ((HomologicalComplex.single (ModuleCat.{max v uR uA uRp} A) (ComplexShape.up ℤ) 0).obj
@@ -150,11 +108,8 @@ theorem isIso_comparison_app_single_algebra :
       max uA uRp, max v uR} A (TensorProduct R A R') _ _ (algebraMap A (TensorProduct R A R')) _ _
       baseChangeA comparisonA isLeftDerivedA X (CochainComplex.KFlat.kFlat_of_flat X 0)
 
-/-- `Dualizing.derivedBaseChangeAlgebraIso` is the comparison of Stacks 0661 at the image under
-`DerivedCategory.Q` of the degree-zero complex on `ULift A`, pre- and post-composed with canonical
-isomorphisms.  The passage from `DerivedCategory.singleFunctor`, in which the isomorphism is
-stated, to `DerivedCategory.Q` of a single cochain complex, in which the equations of the
-comparison are stated, is definitional. -/
+/-- `Dualizing.derivedBaseChangeAlgebraIso` is the comparison of [stacks 0661] at `A` in degree `0`,
+composed with canonical isomorphisms. -/
 theorem derivedBaseChangeAlgebraIso_hom_eq_comparison :
     (derivedBaseChangeAlgebraIso.{uR, uA, uRp, v} hTor baseChangeR comparisonR isLeftDerivedR
         baseChangeA comparisonA isLeftDerivedA).hom =
@@ -191,7 +146,7 @@ theorem derivedBaseChangeAlgebraIso_hom_eq_comparison :
             (ULift.{max v uR uA uRp} (TensorProduct R A R'))) :=
   rfl
 
-/-- **The derived base change of the algebra, computed.** The opaque derived comparison of
+/-- The derived base change of the algebra, computed. The opaque derived comparison of
 Stacks 0661 is eliminated: what is left is the counit `comparisonR` of derived base change along
 `R → R'`, the *underived* comparison — evaluated on pure tensors by
 `RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_tmul` — and canonical
@@ -343,5 +298,3 @@ theorem derivedBaseChangeAlgebraIso_hom_eq_single :
     Functor.comp_map, ← Functor.map_comp_assoc]
 
 end Dualizing
-
-end

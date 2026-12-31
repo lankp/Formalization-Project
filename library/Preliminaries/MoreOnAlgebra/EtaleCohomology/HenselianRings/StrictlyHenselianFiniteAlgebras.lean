@@ -2,36 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/HenselianRings/StrictlyHenselianFiniteAlgebras.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.FieldTheory.PurelyInseparable.Basic
-public import Mathlib.RingTheory.Ideal.GoingUp
-public import Mathlib.RingTheory.Spectrum.Prime.RingHom
-public import Mathlib.RingTheory.Henselian
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CommutativeAlgebra.Henselian.QuasiFinite
-public import Preliminaries.MoreOnAlgebra.Variety.CompleteLocal.StrictlyHenselian
 public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.QuasiFinite
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.MoreOnAlgebra.Variety.CompleteLocal.StrictlyHenselian
 
 /-!
-# Finite algebras over a strictly henselian local ring
-
-A module-finite algebra over a strictly henselian local ring splits as a finite product of
-strictly henselian local rings: the henselian decomposition of such an algebra already has
-local factors, and each factor is again strictly henselian because its residue field is
-algebraic over the separably closed residue field of the base.
-
-The homomorphisms from such an algebra to an algebraically closed field over a fixed local
-homomorphism from the base are in bijection with the index set of the decomposition: each local
-factor admits exactly one.
+# Henselian local rings and ring isomorphisms
 
 ## Main results
 
-* `DCAG.Henselian.henselianLocalRing_of_ringEquiv`: henselianness of a local ring transfers
-  along a ring isomorphism.
+* `DCAG.Henselian.henselianLocalRing_of_ringEquiv`: a ring isomorphic to a henselian local ring is
+  henselian.
+* `strictlyHenselianLocalRing_of_ringEquiv`: the same for strictly henselian local rings.
 -/
 
 @[expose] public noncomputable section
@@ -77,5 +63,3 @@ theorem strictlyHenselianLocalRing_of_ringEquiv {R S : Type*} [CommRing R] [Comm
   let : IsSepClosed (ResidueField S) :=
     IsSepClosed.of_ringEquiv (ResidueField.mapEquiv e.symm)
   exact ⟨⟩
-
-end

@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Smooth/EtaleAffineSpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
 public import Mathlib.AlgebraicGeometry.AffineSpace
 public import Mathlib.RingTheory.RingHom.StandardSmooth
 public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
@@ -13,43 +14,20 @@ public import SchemeTheory.MorphismsOfSchemes.Smooth.AtPoint
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Smooth morphisms are étale-locally affine spaces
-
-At a point where a morphism of schemes is smooth, every affine open neighbourhood of the image
-point contains the image of a smaller affine open neighbourhood of the point admitting an étale
-morphism to a finite-dimensional affine space over the prescribed neighbourhood.
+# Smooth morphisms are étale over affine space, locally on the source
 
 ## Main results
 
-* `AlgebraicGeometry.exists_etale_affineSpace_of_isStandardSmooth`: a morphism of affine
-  schemes whose map on global sections is standard smooth factors through an étale morphism to
-  an affine space over the target.
-* `AlgebraicGeometry.exists_affine_open_etale_affineSpace`: a morphism smooth at a point admits
-  an affine-local factorization through an étale morphism to an affine space over any prescribed
-  affine open neighbourhood of the image point.
-
-## Implementation notes
-
-The dimension of the affine space is indexed by `ULift.{u} (Fin d)` so that the affine space
-lies in the same universe as the schemes. The diagram commutes over the selected affine open
-`V`; composing with the canonical immersion of `V` into the base gives the diagram of the
-source.
-
-Smoothness at the point produces an affine chart on which the map of coordinate rings is
-standard smooth, and a standard smooth ring map factors through a polynomial ring by an étale
-map. Taking spectra and transporting along the canonical isomorphisms of affine schemes with
-the spectra of their rings of global sections turns that factorization into the geometric one;
-that is the content of the first statement, and the second is its chart-wise application.
-
-The polynomial ring produced by `RingHom.IsStandardSmooth.exists_etale_mvPolynomial` is indexed
-by `Fin d`, and `MvPolynomial.renameEquiv` identifies it with the `ULift.{u} (Fin d)`-indexed
-one. The commuting triangle reduces to the naturality of `AlgebraicGeometry.Scheme.toSpecΓ`
-together with `AlgebraicGeometry.AffineSpace.isoOfIsAffine_inv_over`.
+* `AlgebraicGeometry.exists_affine_open_etale_affineSpace`: locally at a point where it is smooth, a
+  morphism is an étale morphism to an affine space over the base.
+* `AlgebraicGeometry.exists_etale_affineSpace_of_isStandardSmooth`: the case of a morphism of affine
+  schemes with standard smooth ring map.
 
 ## References
 
 * [Stacks Project, Tag 054L](https://stacks.math.columbia.edu/tag/054L)
-* [Stacks Project, Tag 01V7](https://stacks.math.columbia.edu/tag/01V7)
+* [Stacks Project, Tag 039Q](https://stacks.math.columbia.edu/tag/039Q)
+* [EGA IV, Corollaire 17.11.4]
 -/
 
 @[expose] public section
@@ -60,8 +38,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism of affine schemes whose map on global sections is standard smooth factors as an
-étale morphism to an affine space over the target followed by the projection. -/
+/-- A morphism of affine schemes with standard smooth ring map is an étale morphism to an affine
+space over the target followed by the projection. -/
 theorem exists_etale_affineSpace_of_isStandardSmooth
     {X S : Scheme.{u}} [IsAffine X] [IsAffine S] (f : X ⟶ S)
     (hf : f.appTop.hom.IsStandardSmooth) :
@@ -96,10 +74,9 @@ theorem exists_etale_affineSpace_of_isStandardSmooth
           rw [← Category.assoc, Scheme.isoSpec_hom, ← Scheme.toSpecΓ_naturality]
           simp [Scheme.isoSpec]
 
-/-- A morphism of schemes which is smooth at a point is, over any affine open neighbourhood `V`
-of the image of that point, étale-locally an affine space over `V`: there is an affine open
-neighbourhood `U` of the point mapping into `V` and an étale morphism from `U` to an affine
-space over `V` commuting with the morphism. -/
+/-- **Stacks 054L.** Let `f : X ⟶ Y` be smooth at `x`, and `V` an affine open neighbourhood of `f
+x`. There is an affine open neighbourhood `U` of `x` over `V` such that `U ⟶ V` is an étale morphism
+to an affine space over `V` followed by the projection. -/
 @[stacks 054L,
   stacks 039Q "smooth at a point is étale-locally an affine space",
   ega "IV 17.11.4" "smooth ⇒ étale/A^d"]

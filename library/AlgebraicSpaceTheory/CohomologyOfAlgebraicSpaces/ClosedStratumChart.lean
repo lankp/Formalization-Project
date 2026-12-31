@@ -2,40 +2,60 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/ClosedStratumChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.MinimalDegreeFibreBound
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.BoundedChartTopStratum
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocus
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Support.CompatibleEtaleCharts
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import Preliminaries.ModulesOnSites.Sheaf.EpiImageSubsheaf
+public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Divisors.AlgebraicGeometry.MoreMorphisms.RegularImmersion.Composition
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Divisors.IdealEquality
+public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.FlatBaseChange
+public import SchemeTheory.Divisors.QuasicoherentExtension.Basic
+public import SchemeTheory.Divisors.SequenceSpreadingOut
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.AffineSpaceImmersion
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.BaseChange
+public import SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.Schemes.FactorizationCriterion
+public import SchemeTheory.Schemes.IdealSheafAffine
 
 /-!
-# The chart a closed subspace inherits, and the drop of its fibre degree
-
-Let `X` be an algebraic space with an affine surjective étale chart `c : h_W ⟶ X`, and let `G` be
-a closed subspace of `X`. The base change `G ×_X W ⟶ G` of `c` is an affine surjective étale chart
-of `G`, and if the points of `G` lie off the open on which the fibre degree of `c` is `d`, then
-every fibre of this chart at a field-valued point of `G` has degree strictly less than `d`.
+# The chart of a closed subspace and the degrees of its fibres
 
 ## Main results
 
-* `AlgebraicGeometry.Space.presheaf_isFiniteLocallyFreeOfRank_yoneda_map`: a morphism of the site
-  whose underlying morphism of schemes is finite locally free of rank `r` is relatively finite
-  locally free of rank `r` as a morphism of presheaves.
-* `AlgebraicGeometry.Space.exists_chart_of_isClosedSubspace`: a closed subspace inherits an
-  affine surjective étale chart, presented as a base change of the given chart.
-* `AlgebraicGeometry.Space.exists_lt_of_chart_of_isClosedSubspace`: if the point set of the
-  closed subspace misses the minimal-degree open, every representable presentation of a fibre of
-  the inherited chart at a field-valued point is finite locally free of degree strictly less
-  than `d`.
+* `AlgebraicGeometry.Space.exists_chart_of_isClosedSubspace`: an affine étale atlas of `X` restricts
+  to one of a closed subspace.
+* `AlgebraicGeometry.Space.exists_lt_of_chart_of_isClosedSubspace`: over a closed subspace off the
+  locus of largest degree, the fibres have smaller degree.
 
 ## References
 
-* [Stacks Project, Tag 03FU](https://stacks.math.columbia.edu/tag/03FU)
-* [Stacks Project, Tag 03MH](https://stacks.math.columbia.edu/tag/03MH)
-* [Stacks Project, Tag 07S8](https://stacks.math.columbia.edu/tag/07S8)
 * [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 -/
 
@@ -52,10 +72,8 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The relative form of a fibre degree -/
-
-/-- A morphism of the site which is finite locally free of rank `r` on underlying schemes is
-relatively finite locally free of rank `r` as a morphism of presheaves. -/
+/-- A finite locally free morphism of rank `r` between schemes of the site is one relatively, as a
+morphism of presheaves. -/
 theorem presheaf_isFiniteLocallyFreeOfRank_yoneda_map {A T : BigFppfOver B S hS} (q : A ⟶ T)
     {r : ℕ} (hq : IsFiniteLocallyFreeOfRank ((BigFppfOver.toScheme B S hS).map q) r) :
     (MorphismProperty.inverseImage (IsFiniteLocallyFreeOfRank.property.{u} r)
@@ -64,12 +82,10 @@ theorem presheaf_isFiniteLocallyFreeOfRank_yoneda_map {A T : BigFppfOver B S hS}
     (inferInstance : (IsFiniteLocallyFreeOfRank.property.{u} r).IsStableUnderBaseChange)
   MorphismProperty.relative_map hq
 
-/-! ### The chart inherited by a closed subspace -/
+/-! ### The chart of a closed subspace -/
 
-/-- A closed subspace `G` of an algebraic space `X` inherits an affine surjective étale chart from
-an affine surjective étale chart `c : h_W ⟶ X`: there is an affine surjective étale chart
-`cT : h_{W_T} ⟶ G` and a morphism `W_T ⟶ W` making `cT` the base change of `c` along the
-inclusion of `G`. -/
+/-- Let `c : W ⟶ X` be a surjective étale chart by an affine scheme and `G` a closed subspace of
+`X`. The base change of `c` to `G` is a surjective étale chart by an affine scheme. -/
 theorem exists_chart_of_isClosedSubspace
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (G : Subfunctor X) (hGι : IsClosedImmersion B S hS G.ι)
@@ -99,12 +115,11 @@ theorem exists_chart_of_isClosedSubspace
       (MorphismProperty.IsStableUnderBaseChange.of_isPullback hsq.flip
         ((presheafSurjective_iff_isSurjective_yoneda B S hS X hX Wch c).2 hcs))
 
-/-! ### The drop of the fibre degree on a closed subspace off the minimal-degree open -/
+/-! ### The degrees of its fibres -/
 
-/-- Let `G` be a closed subspace of `X` whose point set lies outside the open `U` on which the
-fibre degree of the chart `c` of `X` is `d`, and let `c_T : h_{W_T} ⟶ G` be a base change of `c`
-along the inclusion. Then every representable presentation of the fibre of `c_T` at a
-field-valued point of `G` is finite locally free of degree strictly less than `d`. -/
+/-- Let the fibres of the chart `c` of `X` have degree at most `d`, and less than `d` outside `U`.
+If the points of the closed subspace `G` lie outside `U`, then the fibres of the chart of `G` over
+field-valued points have degree less than `d`. -/
 theorem exists_lt_of_chart_of_isClosedSubspace
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (G : Subfunctor X)
     (Wch : BigFppfOver B S hS) (c : yoneda.obj Wch ⟶ X)

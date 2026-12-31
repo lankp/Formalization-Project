@@ -5,24 +5,13 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BaseChangeUnitSingle
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorIndependentBaseChangeIso
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedCoherent
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.FiniteSupportPushforward
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.LocallyConstantShift
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.OneDimensionalFibre
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardTExactness
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.IntegralTransformQcoh.Convolution
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CompactlySupportedCohomology.ProperPushforwardCoherent
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtensionZeroCoherent.DeligneSystemTriangleExtensionCoherent
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
-public import Preliminaries.Tags.Attribute
-public import SchemeTheory.ChowHomologyAndChernClasses.CoherentCycle.ClosedSubscheme
-public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Local
-public import SchemeTheory.Divisors.InvertibleLocal.Basic
-public import SchemeTheory.Divisors.TwistedSheaf.PushforwardTwist
-public import SchemeTheory.EtaleMorphismsOfSchemes.FrobeniusBaseChange
-public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.Flat
-public import SchemeTheory.PropertiesOfSchemes.InvertiblePushforwardSection
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.TransformOfPoint
 import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SkyscraperIso
 
@@ -159,7 +148,7 @@ theorem isFinite_annihilatorIdeal_cohomologySum (c d : ℤ) :
       (Scheme.Modules.cohomologySum E c d)).subschemeι ≫ pullback.fst a b) := by
   have := LocallyOfFiniteType.jacobsonSpace a
   have hF := Scheme.Modules.isCoherent_cohomologySum c d hE.2
-  have := isQuasicoherent_of_isCoherent (Scheme.Modules.cohomologySum E c d)
+  have := SheafOfModules.isQuasicoherent_of_isCoherent (Scheme.Modules.cohomologySum E c d)
   have := hF.isFiniteType
   refine Scheme.Modules.isFinite_annihilatorIdeal_subschemeι_comp _ _ fun z hz ↦ ?_
   refine (Set.finite_singleton (fibreInclusion a b hz (y ⟨z, hz⟩))).subset ?_
@@ -212,7 +201,7 @@ $g \colon Z \to Y$, and $F \cong R(\operatorname{id}_Z, g)_*(p_1)_*F$ ([Stacks, 
 theorem exists_single_iso_pushforward_graph [IsProper b] (F : (pullback a b).Modules)
     [F.IsQuasicoherent] [F.IsFiniteType]
     [IsFinite ((Scheme.Modules.annihilatorIdeal F).subschemeι ≫ pullback.fst a b)]
-    [hL : AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
+    [hL : DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
       ((Scheme.Modules.pushforward (pullback.fst a b)).obj F)] :
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a),
       SheafOfModules.supp F ⊆ Set.range (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w])) ∧
@@ -244,7 +233,7 @@ theorem isZero_homology_and_isInvertible_pushforward_of_const [QuasiCompact a] [
     (y : {z : Z // IsClosed ({z} : Set Z)} → Y) (hy : ∀ z, IsClosed ({y z} : Set Y)) (m : ℤ)
     (h : ∀ z, Nonempty ((dpull (fibreInclusion a b z.2)).obj E ≅ (skyscraperObj Y (y z))⟦m⟧)) :
     (∀ i : ℤ, i ≠ -m → IsZero ((DerivedCategory.homologyFunctor _ i).obj E)) ∧
-      AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
+      DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
         ((Scheme.Modules.pushforward (pullback.fst a b)).obj
           ((DerivedCategory.homologyFunctor _ (-m)).obj E)) := by
   have := LocallyOfFiniteType.jacobsonSpace a
@@ -295,7 +284,7 @@ theorem exists_iso_pushforward_graph_of_const [QuasiCompact a] [IsProper b]
     (y : {z : Z // IsClosed ({z} : Set Z)} → Y) (hy : ∀ z, IsClosed ({y z} : Set Y)) (m : ℤ)
     (h : ∀ z, Nonempty ((dpull (fibreInclusion a b z.2)).obj E ≅ (skyscraperObj Y (y z))⟦m⟧)) :
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a) (L : Z.Modules),
-      AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
       (∀ z, g z.1 = y z) ∧
       Nonempty (E ≅ (dpush (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj
         (((DerivedCategory.singleFunctor Z.Modules 0).obj L)⟦m⟧)) := by
@@ -305,10 +294,10 @@ theorem exists_iso_pushforward_graph_of_const [QuasiCompact a] [IsProper b]
   obtain ⟨v⟩ := Scheme.Modules.nonempty_cohomologySum_iso (-m) (-m) (Set.left_mem_Icc.2 le_rfl)
     hzero
   have hF : F.IsCoherent := Scheme.Modules.isCoherent_cohomologySum (-m) (-m) hE.2
-  have : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
+  have : F.IsQuasicoherent := SheafOfModules.isQuasicoherent_of_isCoherent F
   have := hF.isFiniteType
   have := isFinite_annihilatorIdeal_cohomologySum a b hE y hy (fun _ ↦ m) h (-m) (-m)
-  have hL' := DCAG.SheafOfModules.Invertible.isInvertible_of_iso Z.presheaf Z.ringCatSheaf.property
+  have hL' := DCAG.SheafOfModules.isInvertible_of_iso Z.presheaf Z.ringCatSheaf.property
     ((Scheme.Modules.pushforward (pullback.fst a b)).mapIso v).symm
   obtain ⟨g, w, hsupp, ⟨u⟩⟩ := exists_single_iso_pushforward_graph a b F
   refine ⟨g, w, _, hL', fun z ↦ ?_, nonempty_iso_derivedPushforward_shift _ hzero
@@ -413,7 +402,7 @@ theorem exists_iso_pushforward_graph_of_isOpenImmersion [QuasiCompact a] [IsProp
     (h : ∀ z, Nonempty ((dpull (fibreInclusion a b z.2)).obj E ≅ (skyscraperObj Y (y z))⟦m z⟧))
     (i : ℤ) (hm : ∀ z, z.1 ∈ Set.range j → m z = i) :
     ∃ (g : U ⟶ Y) (w : g ≫ b = j ≫ a) (L : U.Modules),
-      AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L ∧
       (∀ (z : U) (hz : IsClosed ({j z} : Set Z)), g z = y ⟨j z, hz⟩) ∧
       Nonempty ((dpull (baseChangeInclusion a b j)).obj E ≅
         (dpush (pullback.lift (f := j ≫ a) (g := b) (𝟙 U) g (by simp [w]))).obj
@@ -461,7 +450,7 @@ theorem exists_iso_pushforward_graph [QuasiCompact a] [IsProper b]
     (m : {z : Z // IsClosed ({z} : Set Z)} → ℤ)
     (h : ∀ z, Nonempty ((dpull (fibreInclusion a b z.2)).obj E ≅ (skyscraperObj Y (y z))⟦m z⟧)) :
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a) (L : Z.Modules) (s : LocallyConstant Z ℤ),
-      AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
       (∀ z, g z.1 = y z ∧ s z.1 = m z) ∧
       Nonempty (E ≅ (dpush (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj
         (Scheme.Modules.locallyConstantShift L s)) := by

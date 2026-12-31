@@ -2,29 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GlobalSectionsPullbackChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import Preliminaries.CohomologyOnSites.Cech.ComplexOverTheTerminalSlice
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSiteLimits
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SmallEtaleCoveringSieves
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.RlimBasic
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackExistence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Size.BigFppfSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GlobalSectionsSquareComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSectionChartValue
 
 /-!
 # The pullback of a global section, on a chart
 
-For a morphism `g : Y' ⟶ Y` of algebraic spaces and an `𝒪_Y`-module `M`, a global section `s` of
-`M` pulls back to a global section of `g^*M`: the global section of `g_*g^*M` that is the unit of
-the adjunction of **Stacks 03LU** applied to `s`, read on `Y'` through the comparison of global
-sections of **Stacks 0732**.  This file computes its value on an étale chart of `Y'`: over a
-commutative diagram of étale scheme charts `V' ⟶ V` above `g`, it is the chart section
-`AlgebraicGeometry.Space.modulePullbackChartSection` of the value of `s` on `V`.
+For a morphism `g : Y' ⟶ Y` of algebraic spaces and an `𝒪_Y`-module `M`, a global section `s` of `M`
+pulls back to a global section of `g^*M`: the image of `s` under the unit `M ⟶ g_*g^*M` (Stacks
+03LU)
+and the identification of the global sections of `g_*g^*M` with those of `g^*M` (Stacks 0732).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.pushforwardTerminalHomEquiv_hom_app_chart`: the geometric comparison of
-  global sections of a direct image, on a chart, is the chart projection of the direct image.
-* `AlgebraicGeometry.Space.modulePullbackGlobalSection_val_chartDiagram`: **the pullback of a
-  global section, on a chart diagram, is the chart section of its value.**
+* `AlgebraicGeometry.Space.pushforwardTerminalHomEquiv_hom_app_chart`: the comparison of the global
+  sections of a direct image is, on a chart, the chart projection of the direct image.
+* `AlgebraicGeometry.Space.modulePullbackGlobalSection_val_chartDiagram`: the pullback of a global
+  section is, on a chart diagram, the chart section of its value.
 
 ## References
 
@@ -46,9 +53,9 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {X Y : AlgebraicSpaces B S hS}
 
-/-- **The geometric comparison of global sections of a direct image, on a chart.**  For a global
-section `t` of `f_*E`, the global section of `E` it corresponds to takes, on a chart of `X` above
-the base change of a chart `V` of `Y`, the value of the chart projection of `t` on `V`. -/
+/-- The geometric comparison of global sections of a direct image, on a chart. For a global section
+`t` of `f_*E`, the global section of `E` it corresponds to takes, on a chart of `X` above the base
+change of a chart `V` of `Y`, the value of the chart projection of `t` on `V`. -/
 theorem pushforwardTerminalHomEquiv_hom_app_chart (f : X ⟶ Y)
     (E : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (t : ⊤_ (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) ⟶
@@ -72,9 +79,7 @@ theorem pushforwardTerminalHomEquiv_hom_app_chart (f : X ⟶ Y)
   refine Eq.trans ?_ (NatTrans.naturality_apply (moduleChartProjection B S hS f V j) k _).symm
   exact congrArg (k.hom.app j.right) (eq_terminalSheafSection _).symm
 
-/-- The unit of the adjunction of **Stacks 03LU** is, on sections, the unit of the adjunction of
-**Stacks 03D7** for the small étale ringed topoi: the two differ by the comparison of the two
-spellings of the direct image, which is the identity on sections. -/
+/-- The units of the adjunctions of Stacks 03LU and Stacks 03D7 agree on sections. -/
 theorem modulePullbackAdjunction_unit_app_val_app (g : X ⟶ Y)
     (M : Modules.{u, u} B S hS Y.1 Y.2) (V : (SmallEtale B S hS Y.1)ᵒᵖ) (x : M.val.obj V) :
     ((modulePullbackAdjunction B S hS g).unit.app M).val.app V x =
@@ -92,14 +97,12 @@ theorem modulePullbackAdjunction_unit_app_val_app (g : X ⟶ Y)
     exact h₁.symm.trans (h₂.trans (congrArg (· ≫ _) h₃))
   exact (congrArg (fun φ : M ⟶ (modulePushforward B S hS g).obj ((modulePullback B S hS g).obj M) ↦
       φ.val.app V x) h).trans
-    ((comp_val_app_apply B S hS _ _ V x).trans
+    ((SheafOfModules.comp_val_app_apply _ _ V x).trans
       (modulePushforwardIso_hom_app_val_app B S hS g _ V _))
 
-/-- **The pullback of a global section, on a chart diagram, is the chart section of its value.**
-For a morphism `g : X ⟶ Y` of algebraic spaces, an `𝒪_Y`-module `M` and a global section `s` of
-`M`, the global section of `g^*M` obtained from the unit of **Stacks 03LU** and the comparison of
-global sections of **Stacks 0732** takes, on the chart `d.U` of a chart diagram `d` above `g`, the
-value `AlgebraicGeometry.Space.modulePullbackChartSection` of the value of `s` on `d.V`. -/
+/-- Let `g : X ⟶ Y` be a morphism of algebraic spaces, `M` an `𝒪_Y`-module and `s` a global section
+of `M`. On the chart `d.U` of a chart diagram `d` over `g`, the pullback of `s` to `g^*M` is the
+section `AlgebraicGeometry.Space.modulePullbackChartSection` of the value of `s` on `d.V`. -/
 theorem modulePullbackGlobalSection_val_chartDiagram (g : X ⟶ Y)
     (M : Modules.{u, u} B S hS Y.1 Y.2)
     (s : (globalSectionsFunctor.{u + 1, u, u, u}
@@ -121,5 +124,3 @@ theorem modulePullbackGlobalSection_val_chartDiagram (g : X ⟶ Y)
     (modulePullbackAdjunction_unit_app_val_app g M (op d.V) (s.val (op d.V)))
 
 end AlgebraicGeometry.Space
-
-end

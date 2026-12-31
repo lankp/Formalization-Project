@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Support
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Preliminaries.CommutativeAlgebra.KummerAlgebra.Basic
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.FlatLocalHom

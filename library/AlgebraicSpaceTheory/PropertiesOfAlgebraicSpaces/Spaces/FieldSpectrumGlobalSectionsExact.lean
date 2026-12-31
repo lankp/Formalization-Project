@@ -2,99 +2,68 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FieldSpectrumGlobalSectionsExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FieldPointGaloisDescent
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageSectionsOverChart
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleTopos
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSpacePresentedSections
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesGlobalSections
-public import Mathlib.FieldTheory.Galois.Basic
-public import Mathlib.RingTheory.Trace.Basic
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SmallEtaleCoveringSieves
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Thickening
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionChartBaseChangeDense
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleStructureMorphism
+public import Preliminaries.CohomologyOnSites.Sites.LeftKanExtensionOfFlatFunctors
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedExactFunctor
-public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsEssentialImage
-public import Preliminaries.SetTheory.Cutoff
-public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 
 /-!
 # Global sections on the small étale site of the spectrum of a field are exact
 
-Let `k` be a field and let `Y` be the algebraic space represented by `Spec k`.  Every module
-over the structure sheaf of the small étale site of `Y` has vanishing higher cohomology:
-the functor of global sections, which is the functor of sections over the identity chart
-`Spec k ⟶ Spec k`, is exact.  This is additive Galois descent, the étale-site form of the
-vanishing of `H^i(Gal(k^{sep}/k), V)` for a semilinear representation `V`.
-
-The proof is the one by a trace-one element.  Let `𝓜 ⟶ 𝓝` be an epimorphism of
-`𝒪_Y`-modules and `s` a global section of `𝓝`.  The section `s` lifts locally, and a covering
-of `Spec k` in the small étale site contains a chart `Spec L ⟶ Spec k` with `L / k` a finite
-Galois extension: an étale `k`-scheme is a disjoint union of spectra of finite separable
-extensions (Stacks 03PC), and a finite separable extension embeds in a finite Galois one.  So
-`s|_{Spec L}` is the image of a section `t` of `𝓜` over `Spec L`.  Choose `λ ∈ L` with
-`Tr_{L/k}(λ) = 1`; then
-
-`t' = ∑_{σ ∈ Gal(L/k)} σ^*(λ t)`
-
-is invariant under the Galois group, and its image is `Tr_{L/k}(λ) · s|_{Spec L} = s|_{Spec L}`.
-A Galois-invariant section over `Spec L` descends to `Spec k`: two morphisms `Z ⟶ Spec L` of
-étale `k`-schemes differ, on each spectrum of a field in the decomposition of `Z`, by an element
-of the Galois group, because two `k`-embeddings of a normal extension differ by an automorphism.
-The descended section maps to `s`.
+Let `k` be a field and let `Y` be the algebraic space represented by `Spec k`. Every module over the
+structure sheaf of the small étale site of `Y` has vanishing higher cohomology: the functor of
+global sections, which is the functor of sections over the identity chart `Spec k ⟶ Spec k`, is
+exact.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.separableChart`: the chart `Spec L ⟶ Spec k` of the small étale site
-  of the spectrum of a field, for a finite separable extension `L / k`, with the action
+* `AlgebraicGeometry.Space.separableChart`: the chart `Spec L ⟶ Spec k` of the small étale site of
+  the spectrum of a field, for a finite separable extension `L / k`, with the action
   `AlgebraicGeometry.Space.separableChartAut` of the automorphisms of `L / k`.
-* `AlgebraicGeometry.Space.separableChartHomOfScheme`: a morphism from a separable chart to an
-  étale chart, from a morphism of schemes over `Spec k`.
+* `AlgebraicGeometry.Space.separableChartHomOfScheme`: a morphism from a separable chart to an étale
+  chart, from a morphism of schemes over `Spec k`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_separableChart_hom_mem_range`: the separable charts cover
-  every étale chart of `Spec k` (Stacks 03PC).
-* `AlgebraicGeometry.Space.exists_separableChartAut_of_isGalois`: two morphisms into a Galois
-  chart differ by the Galois group.
-* `AlgebraicGeometry.Space.exists_map_separableChartToId_eq`: Galois descent of sections of a
-  sheaf of sets.
+* `AlgebraicGeometry.Space.exists_separableChart_hom_mem_range`: the separable charts cover every
+  étale chart of `Spec k` (Stacks 03PC).
+* `AlgebraicGeometry.Space.exists_separableChartAut_of_isGalois`: two morphisms into a Galois chart
+  differ by the Galois group.
+* `AlgebraicGeometry.Space.exists_map_separableChartToId_eq`: Galois descent of sections of a sheaf
+  of sets.
 * `AlgebraicGeometry.Space.surjective_app_idEtaleChart_of_epi`: sections over `Spec k` take
-  epimorphisms of sheaves of modules to surjections, for a sheaf of rings with trace-one
-  elements on the Galois charts.
+  epimorphisms of sheaves of modules to surjections, for a sheaf of rings with trace-one elements on
+  the Galois charts.
 * `AlgebraicGeometry.Space.surjective_globalSectionsFunctor_map_of_epi`: global sections of
   `𝒪_{Spec k}`-modules on the small étale site take epimorphisms to surjections.
 * `AlgebraicGeometry.Space.isZero_rightDerived_globalSectionsFunctor_of_field`: the higher
   cohomology of every `𝒪_{Spec k}`-module on the small étale site vanishes.
-* `AlgebraicGeometry.Space.acyclicHigherDirectImages_of_field`: for every morphism of
-  algebraic spaces `f : X ⟶ Spec k` and every `𝒪_X`-module, the higher direct images are
-  acyclic for global sections, the hypothesis `AlgebraicGeometry.Space.AcyclicHigherDirectImages`.
-
-## Implementation notes
-
-The spectrum of the field is an object `V` of the big fppf site over `S` together with an
-isomorphism of its underlying scheme with `Spec k`; nothing else about `V` is used.
-
-The statement is for every `𝒪_{Spec k}`-module on the small étale site, not only for the
-quasi-coherent ones.  In the source the two agree: every `𝒪`-module on the small étale site of
-the spectrum of a field is quasi-coherent (Stacks 0D1W), and quasi-coherent modules on an affine
-scheme have no higher étale cohomology (Stacks 03P2).  The proof here goes through neither: the
-trace-one argument applies to an arbitrary module directly.
-
-The covering of an étale `k`-scheme by spectra of finite separable extensions is taken from
-`AlgebraicGeometry.etale_iff_iso_coproduct_spectra_finite_separable`.  Each such spectrum is
-itself an étale chart of `Spec k`, with structure morphism `Spec L ⟶ Spec k`, so the morphisms
-of charts needed in the argument are just morphisms of schemes over `Spec k`.
-
-## References
-
-* [Stacks Project, Tag 03PC](https://stacks.math.columbia.edu/tag/03PC)
-* [Stacks Project, Tag 0D1W](https://stacks.math.columbia.edu/tag/0D1W)
-* [Stacks Project, Tag 03P2](https://stacks.math.columbia.edu/tag/03P2)
-* [Stacks Project, Tag 03QV](https://stacks.math.columbia.edu/tag/03QV)
+* `AlgebraicGeometry.Space.acyclicHigherDirectImages_of_field`: for every morphism of algebraic
+  spaces `f : X ⟶ Spec k` and every `𝒪_X`-module, the higher direct images are acyclic for global
+  sections (`AlgebraicGeometry.Space.AcyclicHigherDirectImages`).
 -/
 
 @[expose] public noncomputable section
@@ -105,14 +74,12 @@ universe u
 
 /-! ### An element of trace one -/
 
-/-- **A finite Galois extension has an element whose conjugates sum to one**: an element of
-trace one, the trace being nonzero for a separable extension. -/
+/-- A finite Galois extension has an element whose conjugates sum to one. -/
 theorem IsGalois.exists_sum_algEquiv_apply_eq_one (K L : Type*) [Field K] [Field L]
     [Algebra K L] [FiniteDimensional K L] [IsGalois K L] :
     ∃ x : L, ∑ σ : L ≃ₐ[K] L, σ x = 1 := by
-  obtain ⟨y, hy⟩ : ∃ y : L, Algebra.trace K L y ≠ 0 := by
-    by_contra! h
-    exact Algebra.trace_ne_zero K L (LinearMap.ext h)
+  obtain ⟨y, hy⟩ := DFunLike.ne_iff.1 (Algebra.trace_ne_zero K L)
+  rw [LinearMap.zero_apply] at hy
   refine ⟨(Algebra.trace K L y)⁻¹ • y, ?_⟩
   rw [← trace_eq_sum_automorphisms, map_smul, smul_eq_mul, inv_mul_cancel₀ hy, map_one]
 
@@ -162,8 +129,8 @@ theorem toScheme_map_separableSpecMap :
     (BigFppfOver.toScheme B S hS).map (separableSpecMap B S hS K V e L) =
       separableSpecHom B S hS K V e L := rfl
 
-/-- **The separable chart** `Spec L ⟶ Spec k` of the small étale site of the spectrum of a field,
-for a finite separable extension `L / k`. -/
+/-- The separable chart `Spec L ⟶ Spec k` of the small étale site of the spectrum of a field, for a
+finite separable extension `L / k`. -/
 abbrev separableChart : SmallEtale B S hS (yoneda.obj V) :=
   ⟨CostructuredArrow.mk (yoneda.map (separableSpecMap B S hS K V e L)),
     (presheaf_yoneda_map_etale_iff B S hS _).2 (etale_separableSpecHom B S hS K V e L)⟩
@@ -197,25 +164,22 @@ theorem separableSpecAut_comp_separableSpecMap (σ : L ≃ₐ[K] L) :
   ext x
   exact σ.commutes x
 
-/-- **The action of the automorphisms of `L / k` on the separable chart**: the automorphism `σ`
-of `L / k` acts on the chart
-`Spec L ⟶ Spec k` through `Spec σ`. -/
+/-- The action of the automorphisms of `L / k` on the separable chart: the automorphism `σ` of
+`L / k` acts on the chart `Spec L ⟶ Spec k` through `Spec σ`. -/
 def separableChartAut (σ : L ≃ₐ[K] L) :
     separableChart B S hS K V e L ⟶ separableChart B S hS K V e L :=
   ObjectProperty.homMk (CostructuredArrow.homMk (separableSpecAut B S hS K V e L σ) (by
     change yoneda.map _ ≫ yoneda.map _ = yoneda.map _
     rw [← Functor.map_comp, separableSpecAut_comp_separableSpecMap]))
 
-/-- The underlying morphism of schemes of the action of `σ` on the separable chart is
-`Spec σ`. -/
+/-- The underlying morphism of schemes of the action of `σ` on the separable chart is `Spec σ`. -/
 @[simp]
 theorem toScheme_map_toOver_map_separableChartAut (σ : L ≃ₐ[K] L) :
     (BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS (yoneda.obj V)).map (separableChartAut B S hS K V e L σ)) =
       Spec.map (CommRingCat.ofHom σ.toRingHom) := rfl
 
-/-- The action of `σ * τ` on the separable chart is the action of `σ` followed by that of
-`τ`. -/
+/-- The action of `σ * τ` on the separable chart is the action of `σ` followed by that of `τ`. -/
 theorem separableChartAut_mul (σ τ : L ≃ₐ[K] L) :
     separableChartAut B S hS K V e L (σ * τ) =
       separableChartAut B S hS K V e L σ ≫ separableChartAut B S hS K V e L τ := by
@@ -224,8 +188,7 @@ theorem separableChartAut_mul (σ τ : L ≃ₐ[K] L) :
   ext
   change Spec.map (CommRingCat.ofHom (σ * τ).toRingHom) =
     Spec.map (CommRingCat.ofHom σ.toRingHom) ≫ Spec.map (CommRingCat.ofHom τ.toRingHom)
-  rw [← Spec.map_comp]
-  rfl
+  exact Spec.map_comp (CommRingCat.ofHom τ.toRingHom) (CommRingCat.ofHom σ.toRingHom)
 
 end SeparableChart
 
@@ -233,8 +196,8 @@ end SeparableChart
 
 section Charts
 
-/-- The structure morphism over `V` of an étale chart `W` of the algebraic space represented by
-`V`, as a morphism of the big fppf site: the Yoneda preimage of the chart. -/
+/-- The structure morphism over `V` of an étale chart `W` of the algebraic space represented by `V`,
+as a morphism of the big fppf site: the Yoneda preimage of the chart. -/
 def representableChartOverHom (W : SmallEtale B S hS (yoneda.obj V)) :
     (SmallEtale.toOver B S hS (yoneda.obj V)).obj W ⟶ V :=
   Yoneda.fullyFaithful.preimage W.obj.hom
@@ -264,8 +227,8 @@ theorem toOver_map_comp_representableChartOverHom {W W' : SmallEtale B S hS (yon
   rw [Functor.map_comp, yoneda_map_representableChartOverHom, yoneda_map_representableChartOverHom]
   exact CostructuredArrow.w φ.hom
 
-/-- A morphism of étale charts of `V` commutes with their structure morphisms of schemes
-over `V`. -/
+/-- A morphism of étale charts of `V` commutes with their structure morphisms of schemes over
+`V`. -/
 theorem representableChartHom_naturality {W W' : SmallEtale B S hS (yoneda.obj V)} (φ : W ⟶ W') :
     (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS (yoneda.obj V)).map φ) ≫
       representableChartHom B S hS V W' = representableChartHom B S hS V W := by
@@ -283,14 +246,15 @@ theorem representableChartOverHom_separableChart (L : Type u) [Field L] [Algebra
 theorem representableChartHom_separableChart (L : Type u) [Field L] [Algebra K L]
     [FiniteDimensional K L] [Algebra.IsSeparable K L] :
     representableChartHom B S hS V (separableChart B S hS K V e L) =
-      separableSpecHom B S hS K V e L := by
-  rw [representableChartHom, representableChartOverHom_separableChart]
-  rfl
+      separableSpecHom B S hS K V e L :=
+  (congrArg (BigFppfOver.toScheme B S hS).map
+    (representableChartOverHom_separableChart B S hS K V e L)).trans
+    (toScheme_map_separableSpecMap B S hS K V e L)
 
 variable {B S hS K V e}
 
-/-- The morphism `Spec L ⟶ W` of the big fppf site over `S`, for a morphism of schemes over
-`V` from `Spec L` to the scheme of an étale chart `W`. -/
+/-- The morphism `Spec L ⟶ W` of the big fppf site over `S`, for a morphism of schemes over `V` from
+`Spec L` to the scheme of an étale chart `W`. -/
 def separableSpecOverHom (L : Type u) [Field L] [Algebra K L] [FiniteDimensional K L]
     [Algebra.IsSeparable K L] (W : SmallEtale B S hS (yoneda.obj V))
     (h : Spec (.of L) ⟶ chartScheme W)
@@ -305,8 +269,8 @@ def separableSpecOverHom (L : Type u) [Field L] [Algebra K L] [FiniteDimensional
     change (h ≫ representableChartHom B S hS V W) ≫ V.hom.hom = _
     rw [hh])
 
-/-- The morphism `separableSpecOverHom L W h hh` followed by the structure morphism of `W`
-over `V` is `separableSpecMap`. -/
+/-- The morphism `separableSpecOverHom L W h hh` followed by the structure morphism of `W` over `V`
+is `separableSpecMap`. -/
 theorem separableSpecOverHom_comp (L : Type u) [Field L] [Algebra K L] [FiniteDimensional K L]
     [Algebra.IsSeparable K L] (W : SmallEtale B S hS (yoneda.obj V))
     (h : Spec (.of L) ⟶ chartScheme W)
@@ -345,8 +309,7 @@ theorem SmallEtale.hom_ext_of_toScheme {W W' : SmallEtale B S hS (yoneda.obj V)}
   ext
   exact h
 
-/-- The morphism of schemes underlying a morphism from a separable chart to another is over
-`V`. -/
+/-- The morphism of schemes underlying a morphism from a separable chart to another is over `V`. -/
 theorem toScheme_map_comp_representableChartHom {L : Type u} [Field L] [Algebra K L]
     [FiniteDimensional K L] [Algebra.IsSeparable K L] {W : SmallEtale B S hS (yoneda.obj V)}
     (φ : separableChart B S hS K V e L ⟶ W) :
@@ -354,8 +317,8 @@ theorem toScheme_map_comp_representableChartHom {L : Type u} [Field L] [Algebra 
       representableChartHom B S hS V W = separableSpecHom B S hS K V e L := by
   rw [representableChartHom_naturality, representableChartHom_separableChart]
 
-/-- **Morphisms between separable charts are spectra of embeddings.**  Every morphism from the
-separable chart of `L'` to that of `L` is `Spec ρ` for a `k`-algebra map `ρ : L ⟶ L'`. -/
+/-- Morphisms between separable charts are spectra of embeddings. Every morphism from the separable
+chart of `L'` to that of `L` is `Spec ρ` for a `k`-algebra map `ρ : L ⟶ L'`. -/
 theorem exists_algHom_of_separableChart_hom {L L' : Type u} [Field L] [Algebra K L]
     [FiniteDimensional K L] [Algebra.IsSeparable K L] [Field L'] [Algebra K L']
     [FiniteDimensional K L'] [Algebra.IsSeparable K L']
@@ -371,7 +334,7 @@ theorem exists_algHom_of_separableChart_hom {L L' : Type u} [Field L] [Algebra K
     apply Spec.map_injective
     rw [Spec.map_comp, hρ0]
     exact (cancel_mono e.inv).1 h1
-  exact ⟨{ ρ0.hom with commutes' := fun x => congrArg (fun f => f.hom x) hcomm }, hρ0.symm⟩
+  exact ⟨{ ρ0.hom with commutes' := fun x ↦ congrArg (fun f ↦ f.hom x) hcomm }, hρ0.symm⟩
 
 /-- The morphism of separable charts given by a `k`-algebra map `ι : L ⟶ L'`: the morphism
 `Spec ι : Spec L' ⟶ Spec L`. -/
@@ -387,9 +350,8 @@ def separableChartHomOfAlgHom {L L' : Type u} [Field L] [Algebra K L]
       ext x
       exact ι.commutes x)
 
-/-- **Two morphisms into a Galois chart differ by the Galois action.**  If `L / k` is finite
-Galois, any two morphisms from a separable chart to the chart of `L` differ by an element of
-`Gal(L/k)`. -/
+/-- Two morphisms into a Galois chart differ by the Galois action. If `L / k` is finite Galois, any
+two morphisms from a separable chart to the chart of `L` differ by an element of `Gal(L/k)`. -/
 theorem exists_separableChartAut_of_isGalois {L L' : Type u} [Field L] [Algebra K L]
     [FiniteDimensional K L] [IsGalois K L] [Field L'] [Algebra K L']
     [FiniteDimensional K L'] [Algebra.IsSeparable K L']
@@ -399,13 +361,11 @@ theorem exists_separableChartAut_of_isGalois {L L' : Type u} [Field L] [Algebra 
   obtain ⟨ρ₂, h₂⟩ := exists_algHom_of_separableChart_hom φ₂
   obtain ⟨σ, hσ⟩ := AlgHom.exists_algEquiv_comp_eq_of_normal K L L' ρ₂ ρ₁
   refine ⟨σ, SmallEtale.hom_ext_of_toScheme ?_⟩
-  rw [Functor.map_comp, Functor.map_comp, h₂, h₁, toScheme_map_toOver_map_separableChartAut,
-    ← Spec.map_comp, ← hσ]
-  rfl
+  rw [Functor.map_comp, Functor.map_comp, h₂, h₁, toScheme_map_toOver_map_separableChartAut, ← hσ]
+  exact Spec.map_comp (CommRingCat.ofHom σ.toRingHom) (CommRingCat.ofHom ρ₁.toRingHom)
 
-/-- **The scheme of an étale chart of `Spec k` is covered by separable charts**: every point
-lies in the image of a morphism from the chart of a finite separable extension.  This is the
-decomposition of an étale `k`-scheme into spectra of finite separable extensions (Stacks 03PC). -/
+/-- An étale `k`-scheme is covered by spectra of finite separable extensions of `k` (Stacks
+03PC). -/
 theorem exists_separableChart_hom_mem_range (W : SmallEtale B S hS (yoneda.obj V))
     (x : chartScheme W) :
     ∃ (L : Type u) (_ : Field L) (_ : Algebra K L) (_ : FiniteDimensional K L)
@@ -426,8 +386,7 @@ theorem exists_separableChart_hom_mem_range (W : SmallEtale B S hS (yoneda.obj V
     separableChartHomOfScheme (Kf i) W _ hh, y, ?_⟩
   rw [toScheme_map_separableChartHomOfScheme]
   change e'.inv (Sigma.ι (fun i ↦ Spec (.of (Kf i))) i y) = x
-  rw [hy, ← Scheme.Hom.comp_apply, e'.hom_inv_id]
-  rfl
+  rw [hy, Scheme.hom_inv_apply]
 
 end Charts
 
@@ -437,8 +396,8 @@ section Descent
 
 variable {B S hS K V e}
 
-/-- A sieve of an étale chart of `Spec k` is covering as soon as it contains every morphism from
-a separable chart: the separable charts cover every étale chart. -/
+/-- A sieve of an étale chart of `Spec k` is covering as soon as it contains every morphism from a
+separable chart: the separable charts cover every étale chart. -/
 theorem mem_topology_of_forall_separableChart {W : SmallEtale B S hS (yoneda.obj V)} (T : Sieve W)
     (hT : ∀ (L : Type u) [Field L] [Algebra K L] [FiniteDimensional K L]
       [Algebra.IsSeparable K L] (m : separableChart B S hS K V e L ⟶ W), T.arrows m) :
@@ -459,15 +418,13 @@ theorem generate_separableChartToId_mem_topology (L : Type u) [Field L] [Algebra
       (Spec.map (CommRingCat.ofHom (algebraMap K L)) ≫ e.inv)
         (Classical.arbitrary (Spec (.of L))) = y := by
     intro y
-    rw [Scheme.Hom.comp_apply, Subsingleton.elim (Spec.map _ _) (e.hom y),
-      ← Scheme.Hom.comp_apply, e.hom_inv_id]
-    rfl
+    rw [Scheme.Hom.comp_apply, Subsingleton.elim (Spec.map _ _) (e.hom y), Scheme.hom_inv_apply]
   exact ⟨_, separableChartToId B S hS K V e L,
     ⟨_, 𝟙 _, _, Presieve.singleton.mk, Category.id_comp _⟩, _, key x⟩
 
-/-- **Galois descent of sections.**  Let `L / k` be a finite Galois extension.  A section of a
-sheaf of sets on the small étale site of `Spec k` over the chart `Spec L` which is invariant
-under `Gal(L/k)` is the restriction of a section over `Spec k`. -/
+/-- Galois descent of sections. Let `L / k` be a finite Galois extension. A section of a sheaf of
+sets on the small étale site of `Spec k` over the chart `Spec L` which is invariant under `Gal(L/k)`
+is the restriction of a section over `Spec k`. -/
 theorem exists_map_separableChartToId_eq {P : (SmallEtale B S hS (yoneda.obj V))ᵒᵖ ⥤ Type*}
     (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (yoneda.obj V)) P)
     (L : Type u) [Field L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
@@ -477,14 +434,14 @@ theorem exists_map_separableChartToId_eq {P : (SmallEtale B S hS (yoneda.obj V))
       P.map (separableChartToId B S hS K V e L).op t₀ = t := by
   have hfor := hP _ (generate_separableChartToId_mem_topology (e := e) L)
   rw [← Presieve.isSheafFor_iff_generate] at hfor
-  obtain ⟨t₀, ht₀, -⟩ := Presieve.isSheafFor_singleton.1 hfor t (fun {Z} p₁ p₂ _ => by
+  obtain ⟨t₀, ht₀, -⟩ := Presieve.isSheafFor_singleton.1 hfor t (fun {Z} p₁ p₂ _ ↦ by
     let T : Sieve Z :=
-      { arrows := fun Y g => P.map g.op (P.map p₁.op t) = P.map g.op (P.map p₂.op t)
-        downward_closed := fun {Y Y'} g hg f => by
+      { arrows := fun Y g ↦ P.map g.op (P.map p₁.op t) = P.map g.op (P.map p₂.op t)
+        downward_closed := fun {Y Y'} g hg f ↦ by
           rw [op_comp, Functor.map_comp_apply, Functor.map_comp_apply]
           exact congrArg _ hg }
-    refine (hP T (mem_topology_of_forall_separableChart (e := e) T fun L' _ _ _ _ m => ?_)
-      ).isSeparatedFor.ext fun Y g hg => hg
+    refine (hP T (mem_topology_of_forall_separableChart (e := e) T fun L' _ _ _ _ m ↦ ?_)
+      ).isSeparatedFor.ext fun Y g hg ↦ hg
     obtain ⟨σ, hσ⟩ := exists_separableChartAut_of_isGalois (m ≫ p₁) (m ≫ p₂)
     change P.map m.op (P.map p₁.op t) = P.map m.op (P.map p₂.op t)
     rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp,
@@ -500,72 +457,90 @@ end Descent
 section Exact
 
 variable {B S hS K V e}
-variable (R : Sheaf (SmallEtale.topology B S hS (yoneda.obj V)) RingCat.{u})
+variable {R : Sheaf (SmallEtale.topology B S hS (yoneda.obj V)) RingCat.{u}}
+  {M N : SheafOfModules.{u} R} (p : M ⟶ N)
 
 open DCAG.SheafOfModules.ChangeOfRings in
-/-- **Sections over `Spec k` take epimorphisms of sheaves of modules to surjections**, for a
-sheaf of rings `R` on the small étale site of `Spec k` which has, over every finite Galois
-chart `Spec L`, an element whose `Gal(L/k)`-conjugates sum to one. -/
-theorem surjective_app_idEtaleChart_of_epi
-    (hR : ∀ (L : Type u) [Field L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L],
-      ∃ c : R.obj.obj (op (separableChart B S hS K V e L)),
-        ∑ σ : L ≃ₐ[K] L, R.obj.map (separableChartAut B S hS K V e L σ).op c = 1)
-    {M N : SheafOfModules.{u} R} (p : M ⟶ N) [Epi p] :
-    Function.Surjective (p.val.app (op (idEtaleChart B S hS V))) := by
-  have nat : ∀ {X : (SmallEtale B S hS (yoneda.obj V))ᵒᵖ} (m : M.val.obj X) {Y} (g : Y ⟶ X.unop),
-      p.val.app (op Y) (sectionRestrict M m g) = sectionRestrict N (p.val.app X m) g :=
-    fun m _ g => PresheafOfModules.naturality_apply p.val g.op m
-  have rsum : ∀ {X : (SmallEtale B S hS (yoneda.obj V))ᵒᵖ} {ι : Type u} (A : Finset ι)
-      (m : ι → M.val.obj X) {Y} (g : Y ⟶ X.unop),
-      sectionRestrict M (∑ i ∈ A, m i) g = ∑ i ∈ A, sectionRestrict M (m i) g :=
-    fun A m _ g => map_sum (M.val.map g.op).hom m A
-  intro s
-  have hls := DCAG.SheafOfModules.EpiMono.isLocallySurjective_of_epi p
+/-- A section over `Spec k` of the target of an epimorphism of sheaves of modules lifts to the
+source over the chart of some finite Galois extension of `k`. -/
+theorem exists_isGalois_app_eq_sectionRestrict_of_epi [Epi p]
+    (s : N.val.obj (op (idEtaleChart B S hS V))) :
+    ∃ (L : Type u) (_ : Field L) (_ : Algebra K L) (_ : FiniteDimensional K L) (_ : IsGalois K L)
+      (t : M.val.obj (op (separableChart B S hS K V e L))),
+      p.val.app _ t = sectionRestrict N s (separableChartToId B S hS K V e L) := by
+  have := DCAG.SheafOfModules.EpiMono.isLocallySurjective_of_epi p
   have hmem := Presheaf.imageSieve_mem (SmallEtale.topology B S hS (yoneda.obj V))
     ((PresheafOfModules.toPresheaf R.obj).map p.val) s
   obtain ⟨W, g, ⟨t, ht⟩, x, -⟩ :=
     (SmallEtale.mem_topology_iff_exists_mem_range B S hS (yoneda.obj V) _).1 hmem
       (e.inv (Classical.arbitrary (Spec (.of K))))
-  obtain ⟨t, ht'⟩ : ∃ t' : M.val.obj (op W), p.val.app (op W) t' = sectionRestrict N s g :=
-    ⟨t, ht⟩
   obtain ⟨K', _, _, _, _, m, -⟩ := exists_separableChart_hom_mem_range (e := e) W x
   obtain ⟨L, _, _, _, _, ⟨ι⟩⟩ := exists_isGalois_of_finiteDimensional_of_isSeparable K K'
-  set c := separableChartToId B S hS K V e L
-  set n : separableChart B S hS K V e L ⟶ W := separableChartHomOfAlgHom ι ≫ m
-  have hc : n ≫ g = c := (isTerminalIdEtaleChart B S hS V).hom_ext _ _
-  have hcσ : ∀ σ : L ≃ₐ[K] L, separableChartAut B S hS K V e L σ ≫ c = c := fun σ =>
+  let n : separableChart B S hS K V e L ⟶ W := separableChartHomOfAlgHom ι ≫ m
+  have hc : n ≫ g = separableChartToId B S hS K V e L :=
     (isTerminalIdEtaleChart B S hS V).hom_ext _ _
-  set aut := separableChartAut B S hS K V e L
-  have ht₁ : p.val.app _ (sectionRestrict M t n) = sectionRestrict N s c := by
-    rw [nat, ht', sectionRestrict_sectionRestrict, hc]
-  obtain ⟨l, hl⟩ := hR L
-  obtain ⟨t₂, ht₂⟩ : ∃ t₂ : M.val.obj (op (separableChart B S hS K V e L)),
-      t₂ = ∑ σ : L ≃ₐ[K] L, sectionRestrict M (l • sectionRestrict M t n) (aut σ) := ⟨_, rfl⟩
-  have hinv : ∀ τ : L ≃ₐ[K] L, sectionRestrict M t₂ (aut τ) = t₂ := fun τ => by
-    rw [ht₂, rsum]
-    refine Fintype.sum_bijective (τ * ·) (Group.mulLeft_bijective τ) _ _ fun σ => ?_
-    rw [sectionRestrict_sectionRestrict]
-    exact congrArg _ (separableChartAut_mul B S hS K V e L τ σ).symm
-  obtain ⟨t₀, ht₀'⟩ : ∃ t₀ : M.val.obj (op (idEtaleChart B S hS V)),
-      sectionRestrict M t₀ c = t₂ := exists_map_separableChartToId_eq (e := e)
-        (isSheafOfTypes_of_isSheaf M.val.presheaf M.isSheaf) L t₂ hinv
-  have hterm : ∀ σ : L ≃ₐ[K] L,
-      p.val.app _ (sectionRestrict M (l • sectionRestrict M t n) (aut σ)) =
-        R.obj.map (aut σ).op l • sectionRestrict N s c := fun σ => by
-    rw [nat, map_smul, sectionRestrict_smul, ht₁, sectionRestrict_sectionRestrict, hcσ]
+  exact ⟨L, _, _, inferInstance, inferInstance, sectionRestrict M t n,
+    (PresheafOfModules.naturality_apply p.val n.op t).trans
+    ((congrArg (sectionRestrict N · n) ht).trans ((sectionRestrict_sectionRestrict N s g n).trans
+      (congrArg (sectionRestrict N s) hc)))⟩
+
+open DCAG.SheafOfModules.ChangeOfRings in
+/-- Let `L / k` be a finite Galois extension and `l` a section of the sheaf of rings over `Spec L`
+whose conjugates sum to one. A section over `Spec k` of the target of a morphism of sheaves of
+modules lifts to the source if its restriction to `Spec L` does. -/
+theorem exists_app_idEtaleChart_eq_of_sum_eq_one (L : Type u) [Field L] [Algebra K L]
+    [FiniteDimensional K L] [IsGalois K L]
+    (l : R.obj.obj (op (separableChart B S hS K V e L)))
+    (hl : ∑ σ : L ≃ₐ[K] L, R.obj.map (separableChartAut B S hS K V e L σ).op l = 1)
+    (s : N.val.obj (op (idEtaleChart B S hS V)))
+    (t : M.val.obj (op (separableChart B S hS K V e L)))
+    (ht : p.val.app _ t = sectionRestrict N s (separableChartToId B S hS K V e L)) :
+    ∃ t₀, p.val.app (op (idEtaleChart B S hS V)) t₀ = s := by
+  let c := separableChartToId B S hS K V e L
+  let aut := separableChartAut B S hS K V e L
+  have hinv (τ : L ≃ₐ[K] L) : sectionRestrict M (∑ σ, sectionRestrict M (l • t) (aut σ)) (aut τ) =
+      ∑ σ, sectionRestrict M (l • t) (aut σ) := by
+    refine (map_sum (M.val.map (aut τ).op).hom _ _).trans
+      (Fintype.sum_bijective (τ * ·) (Group.mulLeft_bijective τ) _ _ fun σ ↦ ?_)
+    exact (sectionRestrict_sectionRestrict M _ _ _).trans
+      (congrArg _ (separableChartAut_mul B S hS K V e L τ σ).symm)
+  obtain ⟨t₀, ht₀⟩ : ∃ t₀ : M.val.obj (op (idEtaleChart B S hS V)),
+      sectionRestrict M t₀ c = ∑ σ, sectionRestrict M (l • t) (aut σ) :=
+    exists_map_separableChartToId_eq (e := e)
+      (isSheafOfTypes_of_isSheaf M.val.presheaf M.isSheaf) L _ hinv
+  have hterm (σ : L ≃ₐ[K] L) : p.val.app _ (sectionRestrict M (l • t) (aut σ)) =
+      R.obj.map (aut σ).op l • sectionRestrict N s c := by
+    refine (PresheafOfModules.naturality_apply p.val (aut σ).op (l • t)).trans ?_
+    change sectionRestrict N (p.val.app _ (l • t)) (aut σ) = _
+    rw [map_smul, sectionRestrict_smul, ht, sectionRestrict_sectionRestrict]
+    exact congrArg (_ • sectionRestrict N s ·) ((isTerminalIdEtaleChart B S hS V).hom_ext _ _)
   have key : sectionRestrict N (p.val.app _ t₀) c = sectionRestrict N s c := by
-    rw [← nat, ht₀', ht₂, map_sum, Finset.sum_congr rfl fun σ _ => hterm σ, ← Finset.sum_smul,
-      hl, one_smul]
+    refine (PresheafOfModules.naturality_apply p.val c.op t₀).symm.trans ?_
+    change p.val.app _ (sectionRestrict M t₀ c) = _
+    rw [ht₀, map_sum, Finset.sum_congr rfl fun σ _ ↦ hterm σ, ← Finset.sum_smul, hl, one_smul]
   refine ⟨t₀, sections_ext N (generate_separableChartToId_mem_topology (e := e) L) ?_⟩
   rintro Y _ ⟨_, h, _, ⟨⟩, rfl⟩
-  have := congrArg (fun z => sectionRestrict N z h) key
+  have := congrArg (fun z ↦ sectionRestrict N z h) key
   rwa [sectionRestrict_sectionRestrict, sectionRestrict_sectionRestrict] at this
+
+/-- Sections over `Spec k` take epimorphisms of sheaves of modules to surjections, for a sheaf of
+rings `R` on the small étale site of `Spec k` which has, over every finite Galois chart `Spec L`, an
+element whose `Gal(L/k)`-conjugates sum to one. -/
+theorem surjective_app_idEtaleChart_of_epi
+    (hR : ∀ (L : Type u) [Field L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L],
+      ∃ c : R.obj.obj (op (separableChart B S hS K V e L)),
+        ∑ σ : L ≃ₐ[K] L, R.obj.map (separableChartAut B S hS K V e L σ).op c = 1)
+    (hp : Epi p) :
+    Function.Surjective (p.val.app (op (idEtaleChart B S hS V))) := fun s ↦
+  have ⟨L, _, _, _, _, t, ht⟩ := exists_isGalois_app_eq_sectionRestrict_of_epi (e := e) p s
+  have ⟨l, hl⟩ := hR L
+  exists_app_idEtaleChart_eq_of_sum_eq_one p L l hl s t ht
 
 variable (hV : IsAlgebraicSpace B S hS (yoneda.obj V))
 
-/-- The structure sheaf of the small étale site of `Spec k` has, over the chart of a finite
-Galois extension `L / k`, an element whose Galois conjugates sum to one: an element of `L` of
-trace one, read as a regular function on `Spec L`. -/
+/-- The structure sheaf of the small étale site of `Spec k` has, over the chart of a finite Galois
+extension `L / k`, an element whose Galois conjugates sum to one: an element of `L` of trace one, as
+a regular function on `Spec L`. -/
 theorem exists_sum_structureSheaf_map_separableChartAut_eq_one (L : Type u) [Field L]
     [Algebra K L] [FiniteDimensional K L] [IsGalois K L] :
     ∃ c : (DCAG.SheafOfModules.Tensor.ringSheaf
@@ -579,27 +554,25 @@ theorem exists_sum_structureSheaf_map_separableChartAut_eq_one (L : Type u) [Fie
   have hσ : ∀ σ : L ≃ₐ[K] L, (DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS (yoneda.obj V) hV).O).obj.map
         (separableChartAut B S hS K V e L σ).op ((Scheme.ΓSpecIso (.of L)).inv.hom x) =
-      (Scheme.ΓSpecIso (.of L)).inv.hom (σ x) := fun σ =>
-    (congrArg (fun f => f.hom x)
+      (Scheme.ΓSpecIso (.of L)).inv.hom (σ x) := fun σ ↦
+    (congrArg (fun f ↦ f.hom x)
       (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom σ.toRingHom))).symm
-  refine (Finset.sum_congr rfl fun σ _ => hσ σ).trans ?_
-  exact (map_sum (Scheme.ΓSpecIso (.of L)).inv.hom (fun σ : L ≃ₐ[K] L => σ x)
-    Finset.univ).symm.trans (by rw [hx, map_one]; rfl)
+  refine (Finset.sum_congr rfl fun σ _ ↦ hσ σ).trans ?_
+  exact (map_sum (Scheme.ΓSpecIso (.of L)).inv.hom (fun σ : L ≃ₐ[K] L ↦ σ x)
+    Finset.univ).symm.trans ((congrArg _ hx).trans (map_one _))
 
 include e in
-/-- **Sections over `Spec k` of `𝒪_{Spec k}`-modules on the small étale site take
-epimorphisms to surjections.** -/
+/-- Sections over `Spec k` of `𝒪_{Spec k}`-modules on the small étale site take epimorphisms to
+surjections. -/
 theorem surjective_app_idEtaleChart_of_epi_structureSheaf
     {M N : Modules.{u, u} B S hS (yoneda.obj V) hV} (p : M ⟶ N) [Epi p] :
     Function.Surjective (p.val.app (op (idEtaleChart B S hS V))) :=
-  @surjective_app_idEtaleChart_of_epi B S hS K _ V e _
-    (fun L _ _ _ _ => exists_sum_structureSheaf_map_separableChartAut_eq_one (e := e) hV L) M N p
-    ‹_›
+  surjective_app_idEtaleChart_of_epi (e := e) p
+    (fun L _ _ _ _ ↦ exists_sum_structureSheaf_map_separableChartAut_eq_one (e := e) hV L) ‹_›
 
 include e in
-/-- **Global sections of `𝒪_{Spec k}`-modules on the small étale site take epimorphisms to
-surjections**: the global sections are the sections over the identity chart, a terminal
-object. -/
+/-- Global sections of `𝒪_{Spec k}`-modules on the small étale site take epimorphisms to
+surjections. -/
 theorem surjective_globalSectionsFunctor_map_of_epi
     {M N : Modules.{u, u} B S hS (yoneda.obj V) hV} (p : M ⟶ N) [Epi p] :
     Function.Surjective ((DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
@@ -625,7 +598,7 @@ variable {B S hS K V}
 variable (hV : IsAlgebraicSpace B S hS (yoneda.obj V))
 
 include e in
-/-- **Global sections of `𝒪_{Spec k}`-modules on the small étale site are exact.** -/
+/-- Global sections of `𝒪_{Spec k}`-modules on the small étale site are exact. -/
 theorem preservesFiniteColimits_globalSectionsFunctor_of_field :
     PreservesFiniteColimits (DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
       (DCAG.SheafOfModules.Tensor.ringSheaf
@@ -634,7 +607,7 @@ theorem preservesFiniteColimits_globalSectionsFunctor_of_field :
   have : (DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
       (DCAG.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite B S hS (yoneda.obj V) hV).O)).PreservesEpimorphisms :=
-    ⟨fun p _ => (ModuleCat.epi_iff_surjective _).2
+    ⟨fun p _ ↦ (ModuleCat.epi_iff_surjective _).2
       (surjective_globalSectionsFunctor_map_of_epi (e := e) hV p)⟩
   have := Functor.preservesHomology_of_preservesEpis_and_kernels
     (DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
@@ -647,7 +620,7 @@ theorem preservesFiniteColimits_globalSectionsFunctor_of_field :
   exact Functor.preservesFiniteColimits_of_preservesHomology _
 
 include e in
-/-- **The higher cohomology of every `𝒪_{Spec k}`-module on the small étale site vanishes**:
+/-- The higher cohomology of every `𝒪_{Spec k}`-module on the small étale site vanishes:
 `H^n(Spec k, 𝓝) = 0` for `n > 0`. -/
 theorem isZero_rightDerived_globalSectionsFunctor_of_field
     (N : Modules.{u, u} B S hS (yoneda.obj V) hV) (n : ℕ) (hn : 0 < n) :
@@ -661,13 +634,13 @@ theorem isZero_rightDerived_globalSectionsFunctor_of_field
   exact Functor.isZero_rightDerived_of_exact _ N n hn
 
 include e in
-/-- **The higher direct images along a morphism to `Spec k` are acyclic for global sections.**
-For every morphism of algebraic spaces `f : X ⟶ Spec k` and every `𝒪_X`-module `𝓕`, the
-hypothesis `AlgebraicGeometry.Space.AcyclicHigherDirectImages` holds: every `𝒪_{Spec k}`-module
-has vanishing higher cohomology. -/
+/-- The higher direct images along a morphism to `Spec k` are acyclic for global sections. For every
+morphism of algebraic spaces `f : X ⟶ Spec k` and every `𝒪_X`-module `𝓕`, the hypothesis
+`AlgebraicGeometry.Space.AcyclicHigherDirectImages` holds: every `𝒪_{Spec k}`-module has vanishing
+higher cohomology. -/
 theorem acyclicHigherDirectImages_of_field {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V)
     (F : Modules.{u, u} B S hS X.1 X.2) : AcyclicHigherDirectImages B S hS f F :=
-  fun _ n hn => isZero_rightDerived_globalSectionsFunctor_of_field e (schemeSpace V).2 _ n hn
+  fun _ n hn ↦ isZero_rightDerived_globalSectionsFunctor_of_field e (schemeSpace V).2 _ n hn
 
 end Vanishing
 

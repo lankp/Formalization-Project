@@ -2,12 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/ChangeBigSiteGroupoid.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSiteAtlas
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSiteUnconditional
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSiteEssentialImage
 public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.GroupoidInSpacesOfComposable
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 public import Preliminaries.Categories.GroupoidInFunctors.Basic
@@ -41,8 +42,8 @@ squares. The inverse image does, being left exact.
 
 Nothing here is hypothetical: the functor used throughout is
 `AlgebraicGeometry.changeBigSite`, the inverse image *as a functor on algebraic spaces*, which
-carries no hypothesis — the descent predicate the quotient theorem consumes is discharged once
-and for all by `AlgebraicGeometry.descentForQuotients`. So the earlier reason for withholding an
+carries no hypothesis — quotients of étale equivalence relations are algebraic spaces by
+`AlgebraicGeometry.Space.isAlgebraicSpace_quotient`. So the earlier reason for withholding an
 attribute, that every declaration stood on a hypothesis the source does not have, no longer
 applies.
 

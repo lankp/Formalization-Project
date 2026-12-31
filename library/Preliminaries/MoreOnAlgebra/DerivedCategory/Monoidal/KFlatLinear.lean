@@ -2,43 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/KFlatLinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.Linear
 public import Preliminaries.Categories.Monoidal.ScalarUnitor
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedMonoidalStructure
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatLocalization
+public import Preliminaries.CohomologyOfSheaves.InternalHom.MonoidalStructure
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
 
 /-!
 # Linearity of the derived tensor product
 
-Let `A` be an `R`-linear abelian monoidal category in which scalars act on a tensor product
-through its left factor, `(a • 𝟙 X) ▷ Y = a • 𝟙 (X ⊗ Y)`. Then the same holds for the total
-tensor product of complexes, and, since scalars then act on every object through the monoidal
-unit, it passes along the two monoidal localizations `Comp(A) ⥤ K(A)` and
-`K(A)_{K-flat} ⥤ D(A)` which define the derived tensor product of
-`CochainComplex.KFlatMonoidal.derivedMonoidal`. Hence the derived tensor product is `R`-linear
-in each variable.
+Let `A` be an `R`-linear abelian category with a tensor product that is linear in the first
+variable. Then the tensor product of complexes is linear in the first variable, and the tensor
+product of the derived category is linear in both variables.
 
 ## Main results
 
-* `CochainComplex.KFlatMonoidal.smul_id_whiskerRight_cochainComplex`: linearity of the total
-  tensor product of complexes in its left variable.
-* `CochainComplex.KFlatMonoidal.smul_id_eq_leftUnitor_derived`: scalars act on every object of
-  `D(A)` through the unit object.
-* `CochainComplex.KFlatMonoidal.derived_smul_id_whiskerRight` and
-  `CochainComplex.KFlatMonoidal.derived_whiskerLeft_smul_id`: the derived tensor product is
-  `R`-linear in each variable.
-
-## Implementation notes
-
-No representative of an object of `D(A)` is chosen: the identity
-`a • 𝟙 X = λ_X⁻¹ ≫ ((a • 𝟙 𝟙) ▷ X) ≫ λ_X` is checked on the image of the localization functor
-and transported along an isomorphism, by
-`CategoryTheory.MonoidalCategory.smul_id_eq_leftUnitor_map` and
-`CategoryTheory.MonoidalCategory.smul_id_eq_leftUnitor_of_iso`.
+* `CochainComplex.KFlatMonoidal.smul_id_whiskerRight_cochainComplex`: the statement for complexes.
+* `CochainComplex.KFlatMonoidal.smul_id_eq_leftUnitor_derived`: the scalars act on an object of
+  `D(A)` through the unit.
+* `CochainComplex.KFlatMonoidal.derived_smul_id_whiskerRight`,
+  `CochainComplex.KFlatMonoidal.derived_whiskerLeft_smul_id`: the statement for the derived
+  category.
 -/
 
 @[expose] public noncomputable section
@@ -62,8 +50,7 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   (R : Type*) [CommRing R] [Linear R A]
 
 omit [∀ X₁ X₂ X₃ X₄ : GradedObject ℤ A, GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
-/-- **The total tensor product of complexes is linear in its left variable** when the tensor
-product of `A` is. -/
+/-- The tensor product of complexes is linear in the first variable if that of `A` is. -/
 theorem smul_id_whiskerRight_cochainComplex
     (hA : ∀ (a : R) (X Y : A), (a • 𝟙 X) ▷ Y = a • 𝟙 (X ⊗ Y))
     (a : R) (X Y : CochainComplex A ℤ) : (a • 𝟙 X) ▷ Y = a • 𝟙 (X ⊗ Y) := by
@@ -81,7 +68,7 @@ attribute [local instance] homotopyMonoidal
 variable [SymmetricCategory (CochainComplex A ℤ)]
 
 omit [SymmetricCategory (CochainComplex A ℤ)] in
-/-- Scalars act on every object of `K(A)` through the unit object. -/
+/-- The scalars act on an object of the homotopy category through the unit. -/
 theorem smul_id_eq_leftUnitor_homotopy
     (hA : ∀ (a : R) (X Y : A), (a • 𝟙 X) ▷ Y = a • 𝟙 (X ⊗ Y))
     (a : R) (X : HomotopyCategory A (ComplexShape.up ℤ)) :
@@ -90,7 +77,7 @@ theorem smul_id_eq_leftUnitor_homotopy
     X.as (by rw [smul_id_whiskerRight_cochainComplex A R hA]; simp)
 
 omit [SymmetricCategory (CochainComplex A ℤ)] in
-/-- Scalars act on every K-flat object of `K(A)` through the unit object. -/
+/-- The scalars act on a K-flat object of the homotopy category through the unit. -/
 theorem smul_id_eq_leftUnitor_kFlat
     (hA : ∀ (a : R) (X Y : A), (a • 𝟙 X) ▷ Y = a • 𝟙 (X ⊗ Y))
     (a : R) (X : (kFlatObjects (curriedTensor A)).FullSubcategory) :
@@ -107,8 +94,7 @@ variable [HasDerivedCategory.{w} A]
   (hres : ∀ G : CochainComplex A ℤ, ∃ (P : CochainComplex A ℤ) (f : P ⟶ G),
     CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) P ∧ QuasiIso f)
 
-/-- **Scalars act on every object of `D(A)` through the unit object** of the derived tensor
-product. -/
+/-- The scalars act on an object of `D(A)` through the unit. -/
 theorem smul_id_eq_leftUnitor_derived
     (hA : ∀ (a : R) (X Y : A), (a • 𝟙 X) ▷ Y = a • 𝟙 (X ⊗ Y))
     (a : R) (X : DerivedCategory A) :
@@ -123,7 +109,7 @@ theorem smul_id_eq_leftUnitor_derived
     ((kFlatQ (curriedTensor A)).objObjPreimageIso X) a
     (MonoidalCategory.smul_id_eq_leftUnitor_map _ a _ (smul_id_eq_leftUnitor_kFlat A R hA a _))
 
-/-- **The derived tensor product is linear in its left variable.** -/
+/-- The derived tensor product is linear in the first variable. -/
 theorem derived_smul_id_whiskerRight
     (hA : ∀ (a : R) (X Y : A), (a • 𝟙 X) ▷ Y = a • 𝟙 (X ⊗ Y))
     (a : R) (X Y : DerivedCategory A) :
@@ -133,7 +119,7 @@ theorem derived_smul_id_whiskerRight
   MonoidalCategory.smul_id_whiskerRight_of_forall R (smul_id_eq_leftUnitor_derived A R hres hA)
     a X Y
 
-/-- **The derived tensor product is linear in its right variable.** -/
+/-- The derived tensor product is linear in the second variable. -/
 theorem derived_whiskerLeft_smul_id
     (hA : ∀ (a : R) (X Y : A), (a • 𝟙 X) ▷ Y = a • 𝟙 (X ⊗ Y))
     (a : R) (X Y : DerivedCategory A) :

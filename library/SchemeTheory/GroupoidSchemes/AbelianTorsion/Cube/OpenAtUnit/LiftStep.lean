@@ -2,12 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianTorsion/Cube/OpenAtUnit/LiftStep.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforwardRelative
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
 public import SchemeTheory.GroupoidSchemes.AbelianTorsion.Cube.OpenAtUnit.GradedPiece
+public import SchemeTheory.GroupoidSchemes.AbelianTorsion.Cube.OpenAtUnit.LiftingCriterion
 
 /-!
 # One step of the thickening induction
@@ -19,9 +23,8 @@ and `u` is the adjunction unit).
 
 If `Γ(F, ℱ' / Iⁿ⁺²ℱ') → Γ(F, ℱ' / Iⁿ⁺¹ℱ')` is surjective for every face and the maps
 `H¹(X, ℱ / Iℱ) → H¹(X, j_* (ℱ' / Iℱ'))` are jointly injective, then
-`Γ(X, ℱ / Iⁿ⁺²ℱ) → Γ(X, ℱ / Iⁿ⁺¹ℱ)` is surjective. This is step 1(a) of the cube proof
-in abstract form: the obstruction to lifting a section lies in
-`H¹(X, Iⁿ⁺¹ℱ / Iⁿ⁺²ℱ) = H¹(X, ℱ / Iℱ)ᵈ`, and it restricts on each face to the obstruction there.
+`Γ(X, ℱ / Iⁿ⁺²ℱ) → Γ(X, ℱ / Iⁿ⁺¹ℱ)` is surjective: the obstruction to lifting a section lies in
+`H¹(X, Iⁿ⁺¹ℱ / Iⁿ⁺²ℱ) = H¹(X, ℱ / Iℱ)ᵈ`, and restricts on each face to the obstruction there.
 
 ## Main definitions
 
@@ -41,14 +44,11 @@ open DCAG.Cohomology.FormalFunctions (baseIdealSheaf)
 open DCAG.Coherent (baseSectionHom baseIdealSheaf_ideal_eq_map)
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
+  CategoryTheory.Abelian.hasFiniteBiproducts
 
 universe u
 
 namespace DCAG.CubeOpenAtUnit
-
-/-- The category of `𝒪_X`-modules has finite biproducts. -/
-local instance hasFiniteBiproducts_modules' (X : Scheme.{u}) : HasFiniteBiproducts X.Modules :=
-  HasFiniteBiproducts.of_hasFiniteProducts
 
 variable {R : Type u} [CommRing R] {X : Scheme.{u}} (g : X ⟶ Spec (.of R)) (I : Ideal R)
 
@@ -61,11 +61,11 @@ theorem baseSectionHom_comp {F : Scheme.{u}} (j : F ⟶ X) (U : X.Opens) :
         F.presheaf.map (homOfLE (le_top : j ⁻¹ᵁ U ≤ ⊤)).op =
       (((Scheme.ΓSpecIso (.of R)).inv ≫ g.appTop) ≫
         X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op) ≫ j.app U := by
-    rw [Scheme.Hom.comp_appTop, Category.assoc, Category.assoc, Category.assoc, Category.assoc,
-      Scheme.Hom.naturality]
-    rfl
+    simp only [Scheme.Hom.comp_appTop, Category.assoc]
+    exact congrArg (fun φ ↦ (Scheme.ΓSpecIso (.of R)).inv ≫ g.appTop ≫ φ)
+      (j.naturality (homOfLE (le_top : U ≤ ⊤)).op).symm
   ext a
-  exact congrArg (fun φ => φ.hom a) h
+  exact congrArg (fun φ ↦ φ.hom a) h
 
 /-- Pushing forward multiplication by a function from the base is multiplication by it. -/
 theorem pushforward_map_globalSmul {F : Scheme.{u}} (j : F ⟶ X) (M : F.Modules) (a : R) :
@@ -74,8 +74,7 @@ theorem pushforward_map_globalSmul {F : Scheme.{u}} (j : F ⟶ X) (M : F.Modules
   ext U x
   have e : AlgebraicGeometry.restrictTop (baseTop (j ≫ g) a) (j ⁻¹ᵁ U) =
       (j.app U).hom (AlgebraicGeometry.restrictTop (baseTop g a) U) := by
-    rw [restrictTop_baseTop, restrictTop_baseTop, baseSectionHom_comp]
-    rfl
+    rw [restrictTop_baseTop, restrictTop_baseTop, baseSectionHom_comp, RingHom.comp_apply]
   have h1 := AlgebraicGeometry.globalSmul_app (baseTop (j ≫ g) a) M (j ⁻¹ᵁ U) x
   have h2 := AlgebraicGeometry.globalSmul_app (baseTop g a) ((Scheme.Modules.pushforward j).obj M)
     U x
@@ -112,7 +111,7 @@ def quoMap (m : ℕ) : quo g I G m ⟶
   cokernel.desc (C := X.Modules) (idealPowerMultiple (baseIdealSheaf R I g) m G).ι
     (φ.u ≫ (Scheme.Modules.pushforward φ.j).map (quoπ (φ.j ≫ g) I φ.G' m)) (by
       refine DCAG.Coherent.idealPowerMultiple_ι_comp_eq_zero_of_app_smul _ _ _
-        fun U b hb y => ?_
+        fun U b hb y ↦ ?_
       change (quoπ (φ.j ≫ g) I φ.G' m).app (φ.j ⁻¹ᵁ U.1) (φ.u.app U.1 (b • y)) = 0
       rw [Scheme.Modules.Hom.app_smul]
       let V : (φ.F).affineOpens := ⟨φ.j ⁻¹ᵁ U.1, U.2.preimage φ.j⟩
@@ -166,27 +165,27 @@ theorem gradedSC_shortExact
 /-- On the `k`-th summand, the map `(ℱ / Iℱ)ᵈ ⟶ ℱ / Iⁿ⁺²ℱ` is multiplication by `rₖ`. -/
 @[reassoc]
 theorem ι_gradedDesc_kernelι (k : Fin d) :
-    biproduct.ι (fun _ : Fin d => quo g I G 1) k ≫ gradedDesc g I G r hr ≫
+    biproduct.ι (fun _ : Fin d ↦ quo g I G 1) k ≫ gradedDesc g I G r hr ≫
         kernel.ι (C := X.Modules) (quoDrop g I G (n + 1)) = mulMap g I G (hr k) := by
   rw [gradedDesc, biproduct.ι_desc_assoc, mulKer_ι]
 
 variable {g I G}
 
 /-- The first component of `DCAG.CubeOpenAtUnit.Face.gradedSCMap`. -/
-def Face.gradedτ₁ (φ : Face G) : (⨁ fun _ : Fin d => quo g I G 1) ⟶
-    (Scheme.Modules.pushforward φ.j).obj (⨁ fun _ : Fin d => quo (φ.j ≫ g) I φ.G' 1) :=
-  biproduct.desc fun k =>
+def Face.gradedτ₁ (φ : Face G) : (⨁ fun _ : Fin d ↦ quo g I G 1) ⟶
+    (Scheme.Modules.pushforward φ.j).obj (⨁ fun _ : Fin d ↦ quo (φ.j ≫ g) I φ.G' 1) :=
+  biproduct.desc fun k ↦
     φ.quoMap 1 ≫ (Scheme.Modules.pushforward φ.j).map
-      (biproduct.ι (fun _ : Fin d => quo (φ.j ≫ g) I φ.G' 1) k)
+      (biproduct.ι (fun _ : Fin d ↦ quo (φ.j ≫ g) I φ.G' 1) k)
 
 omit [SheafOfModules.IsQuasicoherent G] in
 /-- On the `k`-th summand, `DCAG.CubeOpenAtUnit.Face.gradedτ₁` is `quoMap 1` followed by the
 pushforward of the `k`-th inclusion. -/
 @[reassoc]
 theorem Face.ι_gradedτ₁ (φ : Face G) (k : Fin d) :
-    biproduct.ι (fun _ : Fin d => quo g I G 1) k ≫ φ.gradedτ₁ =
+    biproduct.ι (fun _ : Fin d ↦ quo g I G 1) k ≫ φ.gradedτ₁ =
       φ.quoMap 1 ≫ (Scheme.Modules.pushforward φ.j).map
-        (biproduct.ι (fun _ : Fin d => quo (φ.j ≫ g) I φ.G' 1) k) :=
+        (biproduct.ι (fun _ : Fin d ↦ quo (φ.j ≫ g) I φ.G' 1) k) :=
   biproduct.ι_desc _ _
 
 omit [SheafOfModules.IsQuasicoherent G] in
@@ -194,9 +193,9 @@ omit [SheafOfModules.IsQuasicoherent G] in
 the `j`-th projection followed by `quoMap 1`. -/
 theorem Face.gradedτ₁_π (φ : Face G) (j : Fin d) :
     φ.gradedτ₁ ≫ (Scheme.Modules.pushforward φ.j).map
-        (biproduct.π (fun _ : Fin d => quo (φ.j ≫ g) I φ.G' 1) j) =
-      biproduct.π (fun _ : Fin d => quo g I G 1) j ≫ φ.quoMap 1 := by
-  refine biproduct.hom_ext' _ _ fun k => ?_
+        (biproduct.π (fun _ : Fin d ↦ quo (φ.j ≫ g) I φ.G' 1) j) =
+      biproduct.π (fun _ : Fin d ↦ quo g I G 1) j ≫ φ.quoMap 1 := by
+  refine biproduct.hom_ext' _ _ fun k ↦ ?_
   rw [φ.ι_gradedτ₁_assoc, ← Functor.map_comp]
   by_cases hkj : k = j
   · subst hkj
@@ -214,7 +213,7 @@ def Face.gradedSCMap (φ : Face G) :
   τ₂ := φ.quoMap (n + 2)
   τ₃ := φ.quoMap (n + 1)
   comm₁₂ := by
-    refine biproduct.hom_ext' _ _ fun k => ?_
+    refine biproduct.hom_ext' _ _ fun k ↦ ?_
     change biproduct.ι _ k ≫ φ.gradedτ₁ ≫
         (Scheme.Modules.pushforward φ.j).map (gradedDesc (φ.j ≫ g) I φ.G' r hr ≫
           kernel.ι (C := φ.F.Modules) (quoDrop (φ.j ≫ g) I φ.G' (n + 1))) =
@@ -235,7 +234,7 @@ def Face.gradedSCMap (φ : Face G) :
       φ.quoπ_quoMap]
 
 include hr in
-/-- **The lifting step.** Let `ℱ` and the modules `ℱ'` of a family of faces have `R`-flat
+/-- The lifting step. Let `ℱ` and the modules `ℱ'` of a family of faces have `R`-flat
 sections over affine opens, and let the `rₖ ∈ Iⁿ⁺¹` form a basis of `Iⁿ⁺¹ / Iⁿ⁺²` over `R / I`.
 If `Γ(F, ℱ' / Iⁿ⁺²ℱ') → Γ(F, ℱ' / Iⁿ⁺¹ℱ')` is surjective on every face and the maps
 `H¹(X, ℱ / Iℱ) → H¹(X, j_* (ℱ' / Iℱ'))` induced by the faces are jointly injective, then
@@ -254,18 +253,18 @@ theorem surjective_quoDrop_app_top
     Function.Surjective ((quoDrop g I G (n + 1)).app ⊤) := by
   refine (surjective_H0_map_iff _).1 ?_
   refine surjective_H0_of_faces (gradedSC_shortExact g I G r hr hflat hspan hind)
-    (T := fun i => (gradedSC ((φ i).j ≫ g) I (φ i).G' r hr).map
+    (T := fun i ↦ (gradedSC ((φ i).j ≫ g) I (φ i).G' r hr).map
       (Scheme.Modules.pushforward (φ i).j))
-    (fun i => (gradedSC_shortExact _ I _ r hr (hflatF i) hspan hind).map_of_exact _)
-    (fun i => (φ i).gradedSCMap r hr) (fun i => (surjective_H0_map_iff _).2 (hsurj i)) ?_
+    (fun i ↦ (gradedSC_shortExact _ I _ r hr (hflatF i) hspan hind).map_of_exact _)
+    (fun i ↦ (φ i).gradedSCMap r hr) (fun i ↦ (surjective_H0_map_iff _).2 (hsurj i)) ?_
   intro c hc
   exact jointlyInjective_H1_of_decomposition
-    (fun j => biproduct.π (fun _ : Fin d => quo g I G 1) j)
-    (fun j => biproduct.ι (fun _ : Fin d => quo g I G 1) j) biproduct.total
-    (fun i => ((φ i).gradedSCMap r hr).τ₁) (fun i => (φ i).quoMap 1)
-    (fun i j => (Scheme.Modules.pushforward (φ i).j).map
-      (biproduct.π (fun _ : Fin d => quo ((φ i).j ≫ g) I (φ i).G' 1) j))
-    (fun i j => (φ i).gradedτ₁_π j) hinj c hc
+    (fun j ↦ biproduct.π (fun _ : Fin d ↦ quo g I G 1) j)
+    (fun j ↦ biproduct.ι (fun _ : Fin d ↦ quo g I G 1) j) biproduct.total
+    (fun i ↦ ((φ i).gradedSCMap r hr).τ₁) (fun i ↦ (φ i).quoMap 1)
+    (fun i j ↦ (Scheme.Modules.pushforward (φ i).j).map
+      (biproduct.π (fun _ : Fin d ↦ quo ((φ i).j ≫ g) I (φ i).G' 1) j))
+    (fun i j ↦ (φ i).gradedτ₁_π j) hinj c hc
 
 end DCAG.CubeOpenAtUnit
 

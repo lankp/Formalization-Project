@@ -2,51 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SliceExteriorAlgebraPresheafComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.HomogeneousProdLeft
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafificationRecognition
 public import Preliminaries.ModulesOnSites.Sheaf.GradedSliceRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraInhabitant
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SlicePowerRestriction
 
 /-!
-# The sectionwise exterior algebra and restriction to a slice site: the presheaf-level comparison
-
-Let `C` be a category, `O` a presheaf of commutative rings on it, `F` a presheaf of modules over
-the underlying presheaf of rings and `U : C`. `DCAG.GradedAlgebra.extend` of
-`PresheafOfModules.extPowGradedAlgebra` is the `ℤ`-graded algebra of presheaves of modules whose
-degree-`n` piece is the presheaf `V ↦ ⋀ⁿ_{O(V)}(F(V))` for `n ≥ 0` and the zero presheaf below
-zero; `SheafOfModules.sectionwiseExteriorAlgebra` is its degreewise sheafification.
-
-We compare that graded algebra for the restriction of `F` to the slice site over `U` with the
-restriction of the graded algebra of `F` to the slice site: the comparison is an isomorphism in
-every integer degree, is multiplicative on homogeneous local sections, and carries the degree-zero
-unit to the degree-zero unit.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.SliceExterior.sliceBilinear`: a bilinear map of presheaves of modules,
-  restricted to the slice site at `U`.
-* `DCAG.SheafOfModules.SliceExterior.extendExtPowOver`: the comparison in every integer
-  degree — `PresheafOfModules.extPowOverIso` in a nonnegative degree and the zero morphism in a
-  negative degree, where both sides are the zero presheaf.
-* `DCAG.SheafOfModules.SliceExterior.extendExtPowOverIso`: the same, as an isomorphism.
-
-## Main results
-
-* `DCAG.SheafOfModules.SliceExterior.extendExtPowOver_mul` and `extendExtPowOver_one`: the
-  comparison is multiplicative and unital.
-* `DCAG.SheafOfModules.SliceExterior.isIso_extendExtPowOver` and
-  `isIso_toPresheaf_map_extendExtPowOver`: the comparison is invertible in every integer degree,
-  as a morphism of presheaves of modules and on the underlying presheaves of abelian groups.
+# Exterior powers of a presheaf of modules and restriction to an object
 
 ## References
 
 * [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
-* [Stacks Project, Tag 0BQY](https://stacks.math.columbia.edu/tag/0BQY)
 -/
 
 @[expose] public noncomputable section
@@ -63,29 +35,23 @@ section Comparison
 variable {C : Type u} [Category.{v} C] (U : C) {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   (F : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w}))
 
-/-- The family of sectionwise exterior powers of the restriction of `F` to the slice site at
-`U`, extended by zero into the negative degrees. -/
+/-- The exterior powers of `F|_U`, zero in negative degrees. -/
 abbrev sliceExtPowFamily : ℤ → PresheafOfModules.{w} ((Over.forget U).op ⋙ O ⋙
     forget₂ CommRingCat.{w} RingCat.{w}) :=
   DCAG.GradedAlgebra.extendFamily
-    (fun k => extPow (O := (Over.forget U).op ⋙ O) k ((sliceRestrict U (O := O)).obj F))
+    (fun k ↦ extPow (O := (Over.forget U).op ⋙ O) k ((sliceRestrict U (O := O)).obj F))
 
-/-- The comparison from the sectionwise exterior powers of the restriction of `F` to the
-restriction of the sectionwise exterior powers of `F`, in every integer degree. In a
-nonnegative degree it is `PresheafOfModules.extPowOverIso`, the identity on sections; in a
-negative degree both sides are the zero presheaf and it is the zero morphism. -/
+/-- The morphism from the exterior powers of `F|_U` to the restrictions of those of `F`. -/
 def extendExtPowOver : (n : ℤ) → sliceExtPowFamily U F n ⟶
     (sliceRestrict U (O := O)).obj
-      (DCAG.GradedAlgebra.extendFamily (fun k => extPow k F) n)
+      (DCAG.GradedAlgebra.extendFamily (fun k ↦ extPow k F) n)
   | Int.ofNat k => (extPowOverIso U k F).inv
   | Int.negSucc _ => 0
 
-/-- The comparison `extendExtPowOver`, in every integer degree, as an isomorphism. In a
-nonnegative degree it is `PresheafOfModules.extPowOverIso`; in a negative degree both sides are the
-zero presheaf and it is the zero morphism. -/
+/-- The exterior powers of `F|_U` are the restrictions of those of `F`. -/
 def extendExtPowOverIso : (n : ℤ) → (sliceExtPowFamily U F n ≅
     (sliceRestrict U (O := O)).obj
-      (DCAG.GradedAlgebra.extendFamily (fun k => extPow k F) n))
+      (DCAG.GradedAlgebra.extendFamily (fun k ↦ extPow k F) n))
   | Int.ofNat k => (extPowOverIso U k F).symm
   | Int.negSucc _ =>
     { hom := 0
@@ -93,27 +59,24 @@ def extendExtPowOverIso : (n : ℤ) → (sliceExtPowFamily U F n ≅
       hom_inv_id := by ext X x; exact Subsingleton.elim (α := PUnit.{w + 1}) _ _
       inv_hom_id := by ext X x; exact Subsingleton.elim (α := PUnit.{w + 1}) _ _ }
 
-/-- The forward morphism of `extendExtPowOverIso` is the comparison `extendExtPowOver`. -/
+/-- `extendExtPowOverIso` is `extendExtPowOver`. -/
 theorem extendExtPowOverIso_hom :
     (n : ℤ) → (extendExtPowOverIso U F n).hom = extendExtPowOver U F n
   | Int.ofNat _ => rfl
   | Int.negSucc _ => rfl
 
-/-- The comparison `extendExtPowOver` is an isomorphism in every integer degree. -/
+/-- `extendExtPowOver` is an isomorphism. -/
 instance isIso_extendExtPowOver (n : ℤ) : IsIso (extendExtPowOver U F n) :=
   extendExtPowOverIso_hom U F n ▸ (extendExtPowOverIso U F n).isIso_hom
 
-/-- The comparison `extendExtPowOver` is invertible on the underlying presheaves of abelian
-groups. -/
+/-- `extendExtPowOver` is an isomorphism of presheaves of abelian groups. -/
 instance isIso_toPresheaf_map_extendExtPowOver (n : ℤ) :
     IsIso ((PresheafOfModules.toPresheaf ((Over.forget U).op ⋙ O ⋙
       forget₂ CommRingCat.{w} RingCat.{w})).map (extendExtPowOver U F n)) :=
   (PresheafOfModules.toPresheaf ((Over.forget U).op ⋙ O ⋙
     forget₂ CommRingCat.{w} RingCat.{w})).map_isIso _
 
-/-- A bilinear map of presheaves of modules, restricted to the slice site at `U`: its value on
-the sections over an object of the slice site is the value of the original on the sections over
-the underlying object. -/
+/-- The restriction of a bilinear map of presheaves of modules to an object. -/
 def sliceBilinear {M N Q : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})}
     (b : DCAG.BilinearMap M N Q) :
     DCAG.BilinearMap ((sliceRestrict U (O := O)).obj M) ((sliceRestrict U (O := O)).obj N)
@@ -123,15 +86,14 @@ def sliceBilinear {M N Q : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w
   map_smul_right V r x y := b.map_smul_right (op V.unop.left) r x y
   naturality f x y := b.naturality f.unop.left.op x y
 
-/-- The value of `sliceBilinear U b` on the sections over an object `V` of the slice site is
-the value of `b` on the sections over the underlying object `V.unop.left`. -/
+/-- `sliceBilinear U b` over `V ⟶ U` is `b` over `V`. -/
 @[simp]
 theorem sliceBilinear_app
     {M N Q : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})}
     (b : DCAG.BilinearMap M N Q) (V : (Over U)ᵒᵖ) :
     (sliceBilinear U b).app V = b.app (op V.unop.left) := rfl
 
-/-- The comparison `extendExtPowOver` is multiplicative on homogeneous local sections. -/
+/-- `extendExtPowOver` is multiplicative. -/
 theorem extendExtPowOver_mul (i j : ℤ) (V : (Over U)ᵒᵖ)
     (x : (sliceExtPowFamily U F i).obj V) (y : (sliceExtPowFamily U F j).obj V) :
     PresheafOfModules.Hom.app (extendExtPowOver U F (i + j)) V
@@ -160,7 +122,7 @@ theorem extendExtPowOver_mul (i j : ℤ) (V : (Over U)ᵒᵖ)
   obtain ⟨b, rfl⟩ := Int.eq_ofNat_of_zero_le hj
   rfl
 
-/-- The comparison `extendExtPowOver` carries the degree-zero unit to the degree-zero unit. -/
+/-- `extendExtPowOver` respects the units. -/
 theorem extendExtPowOver_one (V : (Over U)ᵒᵖ) :
     PresheafOfModules.Hom.app (extendExtPowOver U F 0) V
         ((PresheafOfModules.extPowGradedAlgebra (O := (Over.forget U).op ⋙ O)
@@ -170,5 +132,3 @@ theorem extendExtPowOver_one (V : (Over U)ᵒᵖ) :
 end Comparison
 
 end DCAG.SheafOfModules.SliceExterior
-
-end

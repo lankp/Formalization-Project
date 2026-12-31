@@ -2,76 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartSchemeModuleSemilinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeModuleSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentChartSchemeRestriction
 
 /-!
-# The scalars on the sections of the chart restriction of a module on an algebraic space
+# Scalars on the sections of the restriction of a module to an étale chart
 
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B`, let `M` be a
-quasi-coherent `𝒪_X`-module and let `A` be an étale scheme chart of `X`. The sections of the chart
-restriction of `M` over a Zariski open `W` of the chart's scheme are, as a module over the
-functions on `W`, the sections of `M` over the étale chart which `W` cuts out, with scalars
-restricted along a ring map `chartSectionsRingHom` from the functions on `W` to the sections of
-`𝒪_X` over that étale chart.
+Let $M$ be a quasi-coherent $𝒪_X$-module and $A$ an étale chart of $X$ with scheme $T$. The sections
+over an open $W$ of $T$ of the restriction of $M$ are the sections of $M$ over the étale chart $W$,
+with scalars restricted along a surjective ring map from the functions on $W$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartSectionsRingHom`: the ring map along which the sections of the
-  chart restriction are semilinear, the comparison of structure sheaves of the small étale site of
-  the chart's scheme followed by the structure map of the inverse of the comparison of the two
-  small étale sites.
-* `AlgebraicGeometry.Space.chartSectionsLinearEquiv`: the chart sections identification, as a
-  linear equivalence over the functions on the Zariski open.
+* `AlgebraicGeometry.Space.chartSectionsRingHom`: the ring map from the functions on $W$ to the
+  sections of $𝒪_X$ over the étale chart $W$.
+* `AlgebraicGeometry.Space.chartSectionsLinearEquiv`: the isomorphism of sections, linear over the
+  functions on $W$.
 
 ## Main results
 
-* `DCAG.SheafOfModules.pushforward_obj_val_obj` and
-  `DCAG.SheafOfModules.smul_pushforward_obj_val_obj`: the sections of a pushforward of sheaves
-  of modules are, as a module, the sections of the target with scalars restricted along the
-  structure map; equivalently, the identification of the underlying types is semilinear along
-  that map.
-* `DCAG.SheafOfModules.pushforward_pushforward_obj_val_obj` and
-  `DCAG.SheafOfModules.smul_pushforward_pushforward_obj_val_obj`: the same for two pushforwards
-  at once, with the two structure maps composed.
-* `DCAG.SheafOfModules.pushforward_pushforward_obj`: two pushforwards are the pushforward along
-  the composite functor, with the two structure maps composed.
-* `AlgebraicGeometry.Space.surjective_chartSectionsRingHom`: the composite scalar map is
-  surjective.
-* `AlgebraicGeometry.Space.chartSchemeEtaleModule_eq_pushforward` and
-  `AlgebraicGeometry.Space.chartSmallEtaleRestriction_obj_moduleCat`: the two steps of the chain
-  which carry the identity as their structure map, read off at an object.
-* `AlgebraicGeometry.Space.restrictModule_chartSchemeEtaleModule_obj_moduleCat` and
-  `AlgebraicGeometry.Space.chartSectionsLinearEquiv_smul`: the sections of the chart restriction
-  over a Zariski open `W` are the sections of `M` over the étale chart which `W` cuts out, with
-  scalars restricted along `AlgebraicGeometry.Space.chartSectionsRingHom`.
-
-## Implementation notes
-
-Writing a semilinearity statement as
-
-```
-(r • x : Γ((restrictModule B T hT).obj N, V)) = ((structureMap B T hT).hom.app (op V)).hom r • x
-```
-
-fails with `failed to synthesize HSMul …`, since a type ascription on a term is ignored by
-instance search. The statements below instead ascribe the operand, with `show … from`, as in
-`CategoryTheory.ModuleCat.restrictScalars.smul_def'`.
-
-At the chart, collapsing the four restrictions of scalars in one `rfl` exhausts the heartbeat
-budget inside `whnf`, and so does stating the chart-level semilinearity with a `show … from` across
-the whole chain. The collapse is done in two steps, by
-`DCAG.SheafOfModules.pushforward_pushforward_obj_val_obj` and
-`AlgebraicGeometry.Space.chartSmallEtaleRestriction_obj_moduleCat`, and the semilinearity is
-stated through `AlgebraicGeometry.Space.chartSectionsLinearEquiv`.
-
-The chart is spelled `AlgebraicGeometry.Space.openChartOfComparison`, not
-`AlgebraicGeometry.Space.openChart`: the two are equal, by
-`AlgebraicGeometry.Space.openChart_eq_chartLocalization_opensObj`, but not by `rfl`, and at the
-module level rewriting along that equality would also move the codomain of the scalar map.
+* `DCAG.SheafOfModules.pushforward_obj_val_obj`,
+  `DCAG.SheafOfModules.pushforward_pushforward_obj_val_obj`: the sections of a direct image of a
+  sheaf of modules, and of two direct images in a row.
+* `DCAG.SheafOfModules.pushforward_pushforward_obj`: two direct images in a row are the direct image
+  along the composite.
+* `AlgebraicGeometry.Space.surjective_chartSectionsRingHom`: the ring map is surjective.
+* `AlgebraicGeometry.Space.restrictModule_chartSchemeEtaleModule_obj_moduleCat`: the sections of the
+  restriction of $M$.
 
 ## References
 
@@ -97,9 +60,8 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   (φ : S ⟶ (F.sheafPushforwardContinuous RingCat.{w} J K).obj R)
   (N : _root_.SheafOfModules.{m} R) (A : C)
 
-/-- The sections over `A` of the direct image of `N` along a continuous functor `F` and a
-morphism of sheaves of rings `φ` are, as a module, the sections of `N` over `F.obj A` with scalars
-restricted along the component of `φ` at `A`. -/
+/-- The sections over `A` of the direct image of `N` along `F` and `φ` are the sections of `N` over
+`F.obj A`, with scalars restricted along the component of `φ` at `A`. -/
 theorem pushforward_obj_val_obj :
     ((_root_.SheafOfModules.pushforward.{m} φ).obj N).val.obj (op A) =
       (ModuleCat.restrictScalars (φ.hom.app (op A)).hom).obj (N.val.obj (op (F.obj A))) := rfl
@@ -112,9 +74,9 @@ variable {E : Type u₃} [Category.{v₃} E] {L : GrothendieckTopology E} {G : D
   [G.IsContinuous K L] {Q : CategoryTheory.Sheaf L RingCat.{w}}
   (ψ : R ⟶ (G.sheafPushforwardContinuous RingCat.{w} K L).obj Q)
 
-/-- The sections over `A` of the direct image along `F` of the direct image along `G` of `N` are
-the sections of `N` over `G.obj (F.obj A)` with scalars restricted along the composite of the two
-structure maps. -/
+/-- The sections over `A` of the direct image along `F` of the direct image of `N` along `G` are the
+sections of `N` over `G.obj (F.obj A)`, with scalars restricted along the composite of the two ring
+maps. -/
 theorem pushforward_pushforward_obj_val_obj (N : _root_.SheafOfModules.{m} Q) (A : C) :
     ((_root_.SheafOfModules.pushforward.{m} φ).obj
         ((_root_.SheafOfModules.pushforward.{m} ψ).obj N)).val.obj (op A) =
@@ -124,8 +86,8 @@ theorem pushforward_pushforward_obj_val_obj (N : _root_.SheafOfModules.{m} Q) (A
 
 -- Implementation note: stated for a bare pair of morphisms of sheaves of rings, since checking
 -- the same equality after the functors are spelled out exhausts the heartbeat budget in `whnf`.
-/-- Two pushforwards of sheaves of modules are the pushforward along the composite functor, with
-the composite of the two structure maps. -/
+/-- The direct image along `F` of the direct image of `N` along `G` is the direct image along `F ⋙
+G`, with the composite of the two maps of sheaves of rings. -/
 theorem pushforward_pushforward_obj (N : _root_.SheafOfModules.{m} Q) :
     haveI : (F ⋙ G).IsContinuous J L := Functor.isContinuous_comp _ _ _ K _
     (_root_.SheafOfModules.pushforward.{m} φ).obj
@@ -143,13 +105,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
 
-/-! ### The composite scalar map of the chart -/
+/-! ### The ring map -/
 
-/-- The ring map along which the sections of the chart restriction are semilinear: over a
-Zariski open `W` of the chart's scheme, the comparison of structure sheaves of the small étale
-site of that scheme, `AlgebraicGeometry.SmallEtale.structureMap`, followed by the structure map of
-the inverse of the comparison of the two small étale sites,
-`DCAG.SheafOfModules.reindexBackSharp`. -/
+/-- The ring map from the functions on an open `W` of the scheme of an étale chart to the sections
+of $𝒪_X$ over the étale chart `W`. -/
 noncomputable def chartSectionsRingHom (A : SmallEtale B S hS X.1)
     (W : (chartScheme A).Opens) :
     (chartScheme A).ringCatSheaf.obj.obj (op W) →+*
@@ -164,7 +123,7 @@ noncomputable def chartSectionsRingHom (A : SmallEtale B S hS X.1)
     ((_root_.AlgebraicGeometry.SmallEtale.structureMap (associatedBigEtaleSite B)
       (chartScheme A) (chartFppfObject B S hS X A).left.property).hom.app (op W)).hom
 
-/-- The composite scalar map `chartSectionsRingHom` of the chart is surjective. -/
+/-- The ring map `AlgebraicGeometry.Space.chartSectionsRingHom` is surjective. -/
 theorem surjective_chartSectionsRingHom (A : SmallEtale B S hS X.1)
     (W : (chartScheme A).Opens) :
     Function.Surjective (chartSectionsRingHom B S hS X A W) := by
@@ -180,11 +139,10 @@ theorem surjective_chartSectionsRingHom (A : SmallEtale B S hS X.1)
       (chartFppfObject B S hS X A).left.property W)
   exact h
 
-/-! ### The module-level chart sections identification -/
+/-! ### The sections of the restriction -/
 
-/-- The restriction of `M` to the small étale site of the chart's scheme is the direct image,
-along the inverse of the comparison of the two small étale sites, of the restriction of `M` to
-the small étale site of the chart. -/
+/-- The restriction of `M` to the small étale site of the scheme of an étale chart is the direct
+image of the restriction to the small étale site of the chart. -/
 theorem chartSchemeEtaleModule_eq_pushforward (hM : M.IsQuasicoherentOnSite)
     (A : SmallEtale B S hS X.1) :
     chartSchemeEtaleModule B S hS X M hM A =
@@ -194,17 +152,17 @@ theorem chartSchemeEtaleModule_eq_pushforward (hM : M.IsQuasicoherentOnSite)
           (representedSchemeStructureSheaf B S hS (chartFppfObject B S hS X A)))).obj
         (chartSmallEtaleRestriction B S hS X M A) := rfl
 
-/-- The sections of the restriction of `M` to the small étale site of a chart, over an object of
-that site, are, as a module, the sections of `M` over the étale chart of `X` it becomes. -/
+/-- The sections of the restriction of `M` to the small étale site of a chart over an object are the
+sections of `M` over the corresponding étale chart of $X$. -/
 theorem chartSmallEtaleRestriction_obj_moduleCat (A : SmallEtale B S hS X.1)
     (P : SmallEtale B S hS (chartSpace B S hS X A).1) :
     (chartSmallEtaleRestriction B S hS X M A).val.obj (op P) =
       M.val.obj (op ((SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor.obj P).left) :=
   rfl
 
-/-- The sections of the chart restriction of `M` over a Zariski open `W` of the chart's scheme
-are, as a module, the sections of `M` over the étale chart which `W` cuts out, with scalars
-restricted along `AlgebraicGeometry.Space.chartSectionsRingHom`. -/
+/-- The sections of the restriction of `M` over an open `W` of the scheme of an étale chart are the
+sections of `M` over the étale chart `W`, with scalars restricted along
+`AlgebraicGeometry.Space.chartSectionsRingHom`. -/
 theorem restrictModule_chartSchemeEtaleModule_obj_moduleCat
     (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
     ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -212,7 +170,7 @@ theorem restrictModule_chartSchemeEtaleModule_obj_moduleCat
           (chartSchemeEtaleModule B S hS X M hM A)).val.obj (op W) =
       (ModuleCat.restrictScalars (chartSectionsRingHom B S hS X A W)).obj
         (M.val.obj (op (openChartOfComparison B S hS X A W))) :=
-  ((congrArg (fun Z => ((_root_.AlgebraicGeometry.SmallEtale.restrictModule
+  ((congrArg (fun Z ↦ ((_root_.AlgebraicGeometry.SmallEtale.restrictModule
             (associatedBigEtaleSite B) (chartScheme A)
             (chartFppfObject B S hS X A).left.property).obj Z).val.obj (op W))
         (chartSchemeEtaleModule_eq_pushforward B S hS X M hM A)).trans
@@ -224,12 +182,12 @@ theorem restrictModule_chartSchemeEtaleModule_obj_moduleCat
           (representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X A))
           (representedSchemeStructureSheaf B S hS (chartFppfObject B S hS X A)))
         (chartSmallEtaleRestriction B S hS X M A) W)).trans
-    (congrArg (fun Z => (ModuleCat.restrictScalars (chartSectionsRingHom B S hS X A W)).obj Z)
+    (congrArg (fun Z ↦ (ModuleCat.restrictScalars (chartSectionsRingHom B S hS X A W)).obj Z)
       (chartSmallEtaleRestriction_obj_moduleCat B S hS X M A _))
 
-/-- Over a Zariski open `W` of the chart's scheme, the sections of the chart restriction of `M`
-are linearly isomorphic, over the functions on `W`, to the sections of `M` over the étale chart
-which `W` cuts out with scalars restricted along `AlgebraicGeometry.Space.chartSectionsRingHom`. -/
+/-- The isomorphism between the sections of the restriction of `M` over an open `W` of the scheme of
+an étale chart and the sections of `M` over the étale chart `W`, linear over the functions on `W`.
+-/
 noncomputable def chartSectionsLinearEquiv (hM : M.IsQuasicoherentOnSite)
     (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
     ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)

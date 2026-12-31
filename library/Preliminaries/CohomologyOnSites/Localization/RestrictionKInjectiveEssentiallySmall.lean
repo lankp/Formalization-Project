@@ -2,33 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Localization/RestrictionKInjectiveEssentiallySmall.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
 public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
 public import Preliminaries.CohomologyOnSites.Localization.RestrictionPreservesInjectivesEssentiallySmall
 
-/-! # K-injectivity descends to a slice site, over a site with large objects
+/-!
+# Restriction of K-injective complexes to a slice, for essentially small sites
 
-Let `(C, J)` be a site whose objects form a type in an arbitrary universe `c` while its
-morphisms, its sheaf of rings `R` and its modules all live in one universe `u`, and suppose that
-`C` is essentially `u`-small. For an object `U` of `C`, extension by zero along `C/U ⥤ C` is
-exact, and restriction to `C/U` carries a K-injective complex of sheaves of `R`-modules to a
-K-injective complex.
+Let `(C, J)` be an essentially small site whose objects may lie in a larger universe than its
+morphisms, `R` a sheaf of rings on it and `U` an object of `C`. The extension by zero of sheaves of
+modules from `C/U` is exact, and the restriction to `C/U` preserves K-injective complexes.
 
 ## Main results
 
-* `DCAG.Sites.ExtensionByZero.OfEssentiallySmall.extensionByZero_exact`: extension by zero of
-  sheaves of modules along `C/U ⥤ C` is exact.
-* `DCAG.Cohomology.Localization.isKInjective_over_of_essentiallySmall`: restriction to `C/U`
-  preserves K-injective complexes of sheaves of modules.
+* `DCAG.Sites.ExtensionByZero.OfEssentiallySmall.extensionByZero_exact`: the extension by zero is
+  exact.
+* `DCAG.Cohomology.Localization.isKInjective_over_of_essentiallySmall`: restriction preserves
+  K-injective complexes.
 
 ## References
 
 * [Stacks Project, Tag 08FI](https://stacks.math.columbia.edu/tag/08FI)
 * [Stacks Project, Tag 03DJ](https://stacks.math.columbia.edu/tag/03DJ)
-* [Stacks Project, Tag 08BJ](https://stacks.math.columbia.edu/tag/08BJ)
 -/
 
 @[expose] public noncomputable section
@@ -46,8 +45,8 @@ variable {C : Type c} [Category.{u} C] [EssentiallySmall.{u} C]
   [HasWeakSheafify (J.over U) AddCommGrpCat.{u}]
   [(J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- Extension by zero of sheaves of modules along the localization `C/U ⥤ C` is exact, for an
-essentially small site whose objects need not lie in the universe of its morphisms. -/
+/-- The extension by zero of sheaves of modules from `C/U` to an essentially small site `C` is
+exact. See [Stacks, Tag 03DJ]. -/
 theorem extensionByZero_exact :
     exactFunctor _ _ (SheafOfModules.pullback.{u}
       (F := Over.forget U) (𝟙 (R.over U) : (R.over U) ⟶ (R.over U))) := by
@@ -83,16 +82,14 @@ variable {C : Type c} [Category.{u} C] [EssentiallySmall.{u} C]
   [HasWeakSheafify (J.over U) AddCommGrpCat.{u}]
   [(J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- Restriction of sheaves of modules to a slice site is additive, over an essentially small
-site whose objects need not lie in the universe of its morphisms. -/
+/-- The restriction of sheaves of modules to a slice of an essentially small site is additive. -/
 instance additive_overFunctor_of_essentiallySmall :
     (SheafOfModules.overFunctor.{u} R U).Additive :=
   inferInstanceAs (SheafOfModules.pushforward.{u}
     (𝟙 (R.over U) : (R.over U) ⟶ (R.over U))).Additive
 
-/-- Restriction to the slice site over an object preserves K-injective complexes of sheaves of
-modules, for an essentially small site whose objects need not lie in the universe of its
-morphisms. -/
+/-- The restriction of sheaves of modules on an essentially small site to `C/U` preserves
+K-injective complexes. See [Stacks, Tag 08FI]. -/
 theorem isKInjective_over_of_essentiallySmall
     (I : CochainComplex (SheafOfModules.{u} R) ℤ) [I.IsKInjective] :
     CochainComplex.IsKInjective

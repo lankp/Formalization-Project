@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CurveLocalRing/Smooth.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import SchemeTheory.Varieties.CurveLocalRing.EffectiveCartier
 public import SchemeTheory.MorphismsOfSchemes.Smooth.FibreRegularity
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
@@ -26,21 +30,17 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Smoothness at a closed point of a curve
 
-Let `k` be a field, let `X` be a curve over `k` and let `x` be a closed point of `X`, regarded as a
-reduced closed subscheme with sheaf of ideals `ℐ`. When `k` is perfect, or when `κ(x)` is separable
-over `k`, the morphism `X → Spec k` is smooth at `x` if and only if `𝒪_{X,x}` is regular,
-equivalently normal, equivalently a discrete valuation ring, equivalently `ℐ` is invertible,
-equivalently `x` is an effective Cartier divisor on `X`.
+Let `x` be a closed point of a curve `X` over a field `k` whose residue field is separable over `k`.
+The curve is smooth at `x` if and only if the local ring `𝒪_{X,x}` is regular, or normal, or a
+discrete valuation ring, and if and only if `x` is an effective Cartier divisor.
 
 ## Main results
 
-* `AlgebraicGeometry.smoothAt_closedPoint_tfae_of_isCurve_of_isSeparable`: the equivalence, for
-  `κ(x)` separable over `k`.
+* `AlgebraicGeometry.smoothAt_closedPoint_tfae_of_isCurve_of_isSeparable`: the equivalence.
 
 ## References
 
 * [Stacks Project, Tag 0B8Y](https://stacks.math.columbia.edu/tag/0B8Y)
-* [Stacks Project, Tag 0B8X](https://stacks.math.columbia.edu/tag/0B8X)
 * [Stacks Project, Tag 00TV](https://stacks.math.columbia.edu/tag/00TV)
 -/
 
@@ -62,7 +62,7 @@ invertible `𝒪_X`-module, which is to say that `x` is an effective Cartier div
 `X → Spec k` is smooth at `x`. -/
 @[stacks 0B8Y "(1), (2), (3), (4), (5) and (6), for κ(x) separable over k",
   ega "IV 17.15.1" "the smoothness item", sga "1 II 5.4" "κ(x)/k separable"]
-public theorem smoothAt_closedPoint_tfae_of_isCurve_of_isSeparable [IsCurve k f] {x : X}
+theorem smoothAt_closedPoint_tfae_of_isCurve_of_isSeparable [IsCurve k f] {x : X}
     (hx : IsClosed ({x} : Set X))
     (hsep : letI : Algebra k (X.residueField x) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x).hom.toAlgebra

@@ -2,37 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Sign.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Ring.NegOnePow
 
 /-!
-# The Koszul sign as a scalar
+# The sign `(-1)^n` in a ring, for an integer `n`
 
-Graded constructions over a commutative ring repeatedly need the sign `(-1)^n` for an *integer*
-exponent `n`, viewed as an element of the ring rather than as a unit of `ℤ`. Mathlib's
-`Int.negOnePow` provides `(-1)^n : ℤˣ`; this file records its image in a ring and the three
-identities (value at zero, additivity, and the successor rule) that the graded Leibniz
-computations use.
-
-## Main definitions
-
-* `DifferentialGraded.gradedSign`: the sign `(-1)^n` for `n : ℤ`, as an element of a ring.
-
-## Main results
-
-* `DifferentialGraded.gradedSign_zero`, `DifferentialGraded.gradedSign_add` and
-  `DifferentialGraded.gradedSign_succ`: the sign is multiplicative in the degree.
-* `DifferentialGraded.intCast_negOnePow`: the sign is the image of `Int.negOnePow`, which is how
-  it meets the statements phrased with `Int.negOnePow`.
-
-## Implementation notes
-
-The definition is `(-1) ^ n.natAbs`, matching the form in which the sign appears in the
-differential of a Hom complex, rather than the cast of `Int.negOnePow`; the two agree by
-`intCast_negOnePow`, which is proved from Mathlib's `Int.coe_negOnePow`.
+This is the image in a ring of Mathlib's `Int.negOnePow n : ℤˣ`.
 -/
 
 @[expose] public section

@@ -2,66 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NormalizationAtlasRelation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Quotients.AlgebraicQuotient
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NormalizationChartFunctor
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NormalizationBaseChange
 
 /-!
-# The chart normalizations along an étale presentation form an étale equivalence relation
+# The normalizations of the charts are an étale equivalence relation
 
-Let `f : X ⟶ Y` be a relatively representable morphism of presheaves on the big fppf site of a
-scheme `S`, let `w : h_U ⟶ Y` be a chart of `Y` and let `pr₁, pr₂ : R ⟶ U` exhibit `R` as the
-self-fibre-product `U ×_Y U`. Over each of `U`, `R` and the triple fibre product `R ×_U R` the
-morphism `f` has a chart, and the chart normalizations `AlgebraicGeometry.Space.chartNorm` are
-related by the morphisms induced by the projections.
-
-This file proves that the two morphisms `N(R) ⇉ N(U)` so obtained are an *equivalence relation*
-of presheaves: jointly monic, with the reflexivity, symmetry and transitivity morphisms induced
-by the diagonal, the swap and the composition of `R ×_U R`. For an étale `w` the two morphisms
-are étale, so the relation is an étale equivalence relation of schemes over `S` in the sense of
-Tag 02WS, and Tag 02WW applies to its quotient sheaf.
+Let `f : X ⟶ Y` be a representable morphism, `w : h_U ⟶ Y` a chart and `R = U ×[Y] U` with
+projections `pr₁, pr₂`.  Let `N(U)` and `N(R)` be the normalizations of `U` and `R` in the charts of
+`f` (`Space.chartNorm`).  If `w` is étale, then the induced morphisms `N(R) ⇉ N(U)` are an étale
+equivalence relation over `S`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.NormalizationGluing.relDiag`,
-  `AlgebraicGeometry.Space.NormalizationGluing.relSwap` and
-  `AlgebraicGeometry.Space.NormalizationGluing.rel₂Outer` are the diagonal, the swap and the
-  composition of the relation `R = U ×_Y U`.
-* `AlgebraicGeometry.Space.NormalizationGluing.normRelFst` and
-  `AlgebraicGeometry.Space.NormalizationGluing.normRelSnd` are the two morphisms `N(R) ⇉ N(U)` of
-  chart normalizations which the relation induces.
+* `Space.NormalizationGluing.relDiag`, `Space.NormalizationGluing.relSwap`,
+  `Space.NormalizationGluing.rel₂Outer`: the diagonal, the swap and the composition of `R`.
+* `Space.NormalizationGluing.normRelFst`, `Space.NormalizationGluing.normRelSnd`: the morphisms
+  `N(R) ⇉ N(U)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.NormalizationGluing.jointlyMono₂_normRel`: the two induced morphisms
-  are jointly monic.
-* `AlgebraicGeometry.Space.NormalizationGluing.isPullback_normRel₂`: the chart normalization of
-  `R ×_U R` is the fibre product of two copies of that of `R` over that of `U`, which is the
-  limiting cone transitivity needs.
-* `AlgebraicGeometry.Space.NormalizationGluing.equivalenceRelation_normRel`: the two induced
-  morphisms form an internal equivalence relation of presheaves.
-* `AlgebraicGeometry.Space.NormalizationGluing.isEtaleEquivalenceRelation_normRel`: for an étale
-  chart of `Y` the relation is an étale equivalence relation over `S`, in the sense of Tag 02WS.
-
-## Implementation notes
-
-The diagonal, the swap and the composition of the relation are built from the universal
-property of the cartesian square `R = U ×_Y U`, not from a choice of fibre product in the site;
-the triple fibre product is the site's own `R ×_U R`, which exists because the big fppf category
-over `S` has fibre products.
-
-All three transitivity identities, and both reflexivity and both symmetry identities, are
-instances of the functoriality `AlgebraicGeometry.Space.NormalizationGluing.normChartMap_comp`
-of Tag 035J together with an identity between the corresponding morphisms of the bases: no new
-computation with normalizations is involved.
+* `Space.NormalizationGluing.isPullback_normRel₂`: `N(R ×[U] R)` is the fibre product of `N(R)` and
+  `N(R)` over `N(U)`.
+* `Space.NormalizationGluing.isEtaleEquivalenceRelation_normRel`
 
 ## References
 
 * [Stacks Project, Tag 02WS](https://stacks.math.columbia.edu/tag/02WS)
-* [Stacks Project, Tag 02WW](https://stacks.math.columbia.edu/tag/02WW)
 * [Stacks Project, Tag 035J](https://stacks.math.columbia.edu/tag/035J)
 * [Stacks Project, Tag 03GV](https://stacks.math.columbia.edu/tag/03GV)
 -/
@@ -79,133 +50,115 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (hrep : yoneda.relativelyRepresentable f)
   {U R : BigFppfOver B S hS} (w : yoneda.obj U ⟶ Y) (pr₁ pr₂ : R ⟶ U)
 
-/-! ### The structural morphisms of the relation `R = U ×_Y U` -/
-
-/-- The structure morphism of `R = U ×_Y U` to `Y`, read through the first projection. -/
+/-- The morphism `h_R ⟶ Y`. -/
 def relBase : yoneda.obj R ⟶ Y := yoneda.map pr₁ ≫ w
 
-/-- The structure morphism of the triple fibre product `R ×_U R` to `Y`. -/
+/-- The morphism `h_(R ×[U] R) ⟶ Y`. -/
 def rel₂Base : yoneda.obj (Limits.pullback pr₂ pr₁) ⟶ Y :=
   yoneda.map (Limits.pullback.fst pr₂ pr₁) ≫ relBase B S hS w pr₁
 
 variable (hsq : IsPullback (yoneda.map pr₁) (yoneda.map pr₂) w w)
 
-/-- The first projection of `R` followed by the chart is the structure morphism of `R`. -/
+/-- The first projection of `R` is a morphism over `Y`. -/
 lemma yoneda_map_pr₁_comp : yoneda.map pr₁ ≫ w = relBase B S hS w pr₁ := rfl
 
 include hsq in
-/-- The second projection of `R` followed by the chart is the structure morphism of `R`. -/
+/-- The second projection of `R` is a morphism over `Y`. -/
 lemma yoneda_map_pr₂_comp : yoneda.map pr₂ ≫ w = relBase B S hS w pr₁ := hsq.w.symm
 
-/-- The diagonal `U ⟶ R` of the relation. -/
+/-- The diagonal `U ⟶ R`. -/
 def relDiag : U ⟶ R :=
   yoneda.preimage (hsq.lift (𝟙 (yoneda.obj U)) (𝟙 (yoneda.obj U)) rfl)
 
-/-- The diagonal followed by the first projection is the identity. -/
+/-- The first component of the diagonal is the identity. -/
 @[reassoc]
 lemma relDiag_comp_pr₁ : relDiag B S hS w pr₁ pr₂ hsq ≫ pr₁ = 𝟙 U :=
   yoneda.map_injective (by simp [relDiag])
 
-/-- The diagonal followed by the second projection is the identity. -/
+/-- The second component of the diagonal is the identity. -/
 @[reassoc]
 lemma relDiag_comp_pr₂ : relDiag B S hS w pr₁ pr₂ hsq ≫ pr₂ = 𝟙 U :=
   yoneda.map_injective (by simp [relDiag])
 
-/-- The swap `R ⟶ R` of the relation, interchanging the two projections. -/
+/-- The swap `R ⟶ R`. -/
 def relSwap : R ⟶ R :=
   yoneda.preimage (hsq.lift (yoneda.map pr₂) (yoneda.map pr₁) hsq.w.symm)
 
-/-- The swap followed by the first projection is the second projection. -/
+/-- The first component of the swap is `pr₂`. -/
 @[reassoc]
 lemma relSwap_comp_pr₁ : relSwap B S hS w pr₁ pr₂ hsq ≫ pr₁ = pr₂ :=
   yoneda.map_injective (by simp [relSwap])
 
-/-- The swap followed by the second projection is the first projection. -/
+/-- The second component of the swap is `pr₁`. -/
 @[reassoc]
 lemma relSwap_comp_pr₂ : relSwap B S hS w pr₁ pr₂ hsq ≫ pr₂ = pr₁ :=
   yoneda.map_injective (by simp [relSwap])
 
 include hsq in
-/-- The two projections of the triple fibre product agree on the middle factor, read over
-`Y`. -/
+/-- The first and the last point of `R ×[U] R` agree in `Y`. -/
 lemma rel₂_middle_comp :
     yoneda.map (Limits.pullback.fst pr₂ pr₁ ≫ pr₁) ≫ w =
       yoneda.map (Limits.pullback.snd pr₂ pr₁ ≫ pr₂) ≫ w := by
-  calc yoneda.map (Limits.pullback.fst pr₂ pr₁ ≫ pr₁) ≫ w
-      = yoneda.map (Limits.pullback.fst pr₂ pr₁) ≫ yoneda.map pr₁ ≫ w := by
-        rw [CategoryTheory.Functor.map_comp, Category.assoc]
-    _ = yoneda.map (Limits.pullback.fst pr₂ pr₁) ≫ yoneda.map pr₂ ≫ w := by rw [hsq.w]
-    _ = yoneda.map (Limits.pullback.fst pr₂ pr₁ ≫ pr₂) ≫ w := by
-        rw [CategoryTheory.Functor.map_comp, Category.assoc]
-    _ = yoneda.map (Limits.pullback.snd pr₂ pr₁ ≫ pr₁) ≫ w := by rw [Limits.pullback.condition]
-    _ = yoneda.map (Limits.pullback.snd pr₂ pr₁) ≫ yoneda.map pr₁ ≫ w := by
-        rw [CategoryTheory.Functor.map_comp, Category.assoc]
-    _ = yoneda.map (Limits.pullback.snd pr₂ pr₁) ≫ yoneda.map pr₂ ≫ w := by rw [hsq.w]
-    _ = yoneda.map (Limits.pullback.snd pr₂ pr₁ ≫ pr₂) ≫ w := by
-        rw [CategoryTheory.Functor.map_comp, Category.assoc]
+  rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, hsq.w,
+    ← hsq.w, ← Category.assoc, ← Category.assoc, ← Functor.map_comp, ← Functor.map_comp,
+    ← Limits.pullback.condition, Functor.map_comp, Category.assoc, hsq.w, ← Category.assoc,
+    ← Functor.map_comp]
 
-/-- The composition `R ×_U R ⟶ R` of the relation: the outer pair of the three points. -/
+/-- The composition `R ×[U] R ⟶ R`: the first and the last point. -/
 def rel₂Outer : Limits.pullback pr₂ pr₁ ⟶ R :=
   yoneda.preimage (hsq.lift (yoneda.map (Limits.pullback.fst pr₂ pr₁ ≫ pr₁))
     (yoneda.map (Limits.pullback.snd pr₂ pr₁ ≫ pr₂)) (rel₂_middle_comp B S hS w pr₁ pr₂ hsq))
 
-/-- The composition followed by the first projection is the first projection of the first
-factor. -/
+/-- The first component of the composition. -/
 @[reassoc]
 lemma rel₂Outer_comp_pr₁ :
     rel₂Outer B S hS w pr₁ pr₂ hsq ≫ pr₁ = Limits.pullback.fst pr₂ pr₁ ≫ pr₁ :=
   yoneda.map_injective (by simp [rel₂Outer])
 
-/-- The composition followed by the second projection is the second projection of the second
-factor. -/
+/-- The second component of the composition. -/
 @[reassoc]
 lemma rel₂Outer_comp_pr₂ :
     rel₂Outer B S hS w pr₁ pr₂ hsq ≫ pr₂ = Limits.pullback.snd pr₂ pr₁ ≫ pr₂ :=
   yoneda.map_injective (by simp [rel₂Outer])
 
-/-! ### The base morphisms of the three charts -/
-
-/-- The diagonal is a morphism over `Y` from the chart to the relation. -/
+/-- The diagonal is a morphism over `Y`. -/
 lemma yoneda_map_relDiag_comp :
     yoneda.map (relDiag B S hS w pr₁ pr₂ hsq) ≫ relBase B S hS w pr₁ = w := by
-  rw [relBase, ← Category.assoc, ← CategoryTheory.Functor.map_comp, relDiag_comp_pr₁,
+  rw [relBase, ← Category.assoc, ← Functor.map_comp, relDiag_comp_pr₁,
     CategoryTheory.Functor.map_id, Category.id_comp]
 
 /-- The swap is a morphism over `Y`. -/
 lemma yoneda_map_relSwap_comp :
     yoneda.map (relSwap B S hS w pr₁ pr₂ hsq) ≫ relBase B S hS w pr₁ =
       relBase B S hS w pr₁ := by
-  rw [relBase, ← Category.assoc, ← CategoryTheory.Functor.map_comp, relSwap_comp_pr₁]
+  rw [relBase, ← Category.assoc, ← Functor.map_comp, relSwap_comp_pr₁]
   exact yoneda_map_pr₂_comp B S hS w pr₁ pr₂ hsq
 
-/-- The first projection of `R ×_U R` is a morphism over `Y`. -/
+/-- The first projection of `R ×[U] R` is a morphism over `Y`. -/
 lemma yoneda_map_rel₂Fst_comp :
     yoneda.map (Limits.pullback.fst pr₂ pr₁) ≫ relBase B S hS w pr₁ =
       rel₂Base B S hS w pr₁ pr₂ := rfl
 
 include hsq in
-/-- The second projection of `R ×_U R` is a morphism over `Y`. -/
+/-- The second projection of `R ×[U] R` is a morphism over `Y`. -/
 lemma yoneda_map_rel₂Snd_comp :
     yoneda.map (Limits.pullback.snd pr₂ pr₁) ≫ relBase B S hS w pr₁ =
       rel₂Base B S hS w pr₁ pr₂ := by
   calc yoneda.map (Limits.pullback.snd pr₂ pr₁) ≫ relBase B S hS w pr₁
       = yoneda.map (Limits.pullback.snd pr₂ pr₁ ≫ pr₁) ≫ w := by
-        rw [relBase, ← Category.assoc, ← CategoryTheory.Functor.map_comp]
+        rw [relBase, ← Category.assoc, ← Functor.map_comp]
     _ = yoneda.map (Limits.pullback.fst pr₂ pr₁ ≫ pr₂) ≫ w := by rw [Limits.pullback.condition]
     _ = yoneda.map (Limits.pullback.fst pr₂ pr₁) ≫ yoneda.map pr₂ ≫ w := by
-        rw [CategoryTheory.Functor.map_comp, Category.assoc]
+        rw [Functor.map_comp, Category.assoc]
     _ = rel₂Base B S hS w pr₁ pr₂ := by
         rw [yoneda_map_pr₂_comp B S hS w pr₁ pr₂ hsq, rel₂Base]
 
-/-- The composition `R ×_U R ⟶ R` is a morphism over `Y`. -/
+/-- The composition is a morphism over `Y`. -/
 lemma yoneda_map_rel₂Outer_comp :
     yoneda.map (rel₂Outer B S hS w pr₁ pr₂ hsq) ≫ relBase B S hS w pr₁ =
       rel₂Base B S hS w pr₁ pr₂ := by
-  rw [rel₂Base, relBase, ← Category.assoc, ← CategoryTheory.Functor.map_comp,
-    rel₂Outer_comp_pr₁, CategoryTheory.Functor.map_comp, Category.assoc]
-
-
-/-! ### The chart normalizations and the induced relation -/
+  rw [rel₂Base, relBase, ← Category.assoc, ← Functor.map_comp,
+    rel₂Outer_comp_pr₁, Functor.map_comp, Category.assoc]
 
 variable [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd w))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd w))]
@@ -214,50 +167,47 @@ variable [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd w))]
   [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))]
 
-/-- The morphism of chart normalizations induced by the first projection of `R = U ×_Y U`. -/
+/-- The morphism `N(R) ⟶ N(U)` over `pr₁`. -/
 def normRelFst : chartNorm B S hS (hrep.snd (relBase B S hS w pr₁)) ⟶
     chartNorm B S hS (hrep.snd w) :=
   normChartMap B S hS hrep pr₁ (yoneda_map_pr₁_comp B S hS w pr₁)
 
-/-- The morphism of chart normalizations induced by the second projection of `R = U ×_Y U`. -/
+/-- The morphism `N(R) ⟶ N(U)` over `pr₂`. -/
 def normRelSnd : chartNorm B S hS (hrep.snd (relBase B S hS w pr₁)) ⟶
     chartNorm B S hS (hrep.snd w) :=
   normChartMap B S hS hrep pr₂ (yoneda_map_pr₂_comp B S hS w pr₁ pr₂ hsq)
 
-/-- The morphism of chart normalizations induced by the diagonal of `R = U ×_Y U`. -/
+/-- The morphism `N(U) ⟶ N(R)` over the diagonal. -/
 def normRelDiag : chartNorm B S hS (hrep.snd w) ⟶
     chartNorm B S hS (hrep.snd (relBase B S hS w pr₁)) :=
   normChartMap B S hS hrep (relDiag B S hS w pr₁ pr₂ hsq)
     (yoneda_map_relDiag_comp B S hS w pr₁ pr₂ hsq)
 
-/-- The morphism of chart normalizations induced by the swap of `R = U ×_Y U`. -/
+/-- The morphism `N(R) ⟶ N(R)` over the swap. -/
 def normRelSwap : chartNorm B S hS (hrep.snd (relBase B S hS w pr₁)) ⟶
     chartNorm B S hS (hrep.snd (relBase B S hS w pr₁)) :=
   normChartMap B S hS hrep (relSwap B S hS w pr₁ pr₂ hsq)
     (yoneda_map_relSwap_comp B S hS w pr₁ pr₂ hsq)
 
-/-- The morphism of chart normalizations induced by the first projection of `R ×_U R`. -/
+/-- The morphism `N(R ×[U] R) ⟶ N(R)` over the first projection. -/
 def normRel₂Fst : chartNorm B S hS (hrep.snd (rel₂Base B S hS w pr₁ pr₂)) ⟶
     chartNorm B S hS (hrep.snd (relBase B S hS w pr₁)) :=
   normChartMap B S hS hrep (Limits.pullback.fst pr₂ pr₁)
     (yoneda_map_rel₂Fst_comp B S hS w pr₁ pr₂)
 
-/-- The morphism of chart normalizations induced by the second projection of `R ×_U R`. -/
+/-- The morphism `N(R ×[U] R) ⟶ N(R)` over the second projection. -/
 def normRel₂Snd : chartNorm B S hS (hrep.snd (rel₂Base B S hS w pr₁ pr₂)) ⟶
     chartNorm B S hS (hrep.snd (relBase B S hS w pr₁)) :=
   normChartMap B S hS hrep (Limits.pullback.snd pr₂ pr₁)
     (yoneda_map_rel₂Snd_comp B S hS w pr₁ pr₂ hsq)
 
-/-- The morphism of chart normalizations induced by the composition of `R ×_U R`. -/
+/-- The morphism `N(R ×[U] R) ⟶ N(R)` over the composition. -/
 def normRel₂Outer : chartNorm B S hS (hrep.snd (rel₂Base B S hS w pr₁ pr₂)) ⟶
     chartNorm B S hS (hrep.snd (relBase B S hS w pr₁)) :=
   normChartMap B S hS hrep (rel₂Outer B S hS w pr₁ pr₂ hsq)
     (yoneda_map_rel₂Outer_comp B S hS w pr₁ pr₂ hsq)
 
-/-! ### Reflexivity, symmetry and the cocycle identities -/
-
-/-- The composite of two induced morphisms of chart normalizations is the one induced by any
-morphism of the bases equal to the composite. -/
+/-- A composite of morphisms of chart normalizations is the one over the composite. -/
 private lemma normChartMap_comp_eq {W₁ W₂ W₃ : BigFppfOver B S hS}
     {w₁ : yoneda.obj W₁ ⟶ Y} {w₂ : yoneda.obj W₂ ⟶ Y} {w₃ : yoneda.obj W₃ ⟶ Y}
     [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd w₁))]
@@ -274,69 +224,64 @@ private lemma normChartMap_comp_eq {W₁ W₂ W₃ : BigFppfOver B S hS}
 
 omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))] in
-/-- Reflexivity of the induced relation, for the first projection. -/
+/-- Reflexivity, for the first morphism. -/
 lemma normRelDiag_comp_normRelFst :
     normRelDiag B S hS hrep w pr₁ pr₂ hsq ≫ normRelFst B S hS hrep w pr₁ =
-      𝟙 (chartNorm B S hS (hrep.snd w)) := by
-  exact (normChartMap_comp_eq B S hS hrep _ _ _ _ _ (by simp)
+      𝟙 (chartNorm B S hS (hrep.snd w)) :=
+  (normChartMap_comp_eq B S hS hrep _ _ _ _ _ (by simp)
     (relDiag_comp_pr₁ B S hS w pr₁ pr₂ hsq)).trans (normChartMap_id B S hS hrep)
 
 omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))] in
-/-- Reflexivity of the induced relation, for the second projection. -/
+/-- Reflexivity, for the second morphism. -/
 lemma normRelDiag_comp_normRelSnd :
     normRelDiag B S hS hrep w pr₁ pr₂ hsq ≫ normRelSnd B S hS hrep w pr₁ pr₂ hsq =
-      𝟙 (chartNorm B S hS (hrep.snd w)) := by
-  exact (normChartMap_comp_eq B S hS hrep _ _ _ _ _ (by simp)
+      𝟙 (chartNorm B S hS (hrep.snd w)) :=
+  (normChartMap_comp_eq B S hS hrep _ _ _ _ _ (by simp)
     (relDiag_comp_pr₂ B S hS w pr₁ pr₂ hsq)).trans (normChartMap_id B S hS hrep)
 
 omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))] in
-/-- Symmetry of the induced relation: the swap followed by the first projection is the second
-projection. -/
+/-- Symmetry, for the first morphism. -/
 lemma normRelSwap_comp_normRelFst :
     normRelSwap B S hS hrep w pr₁ pr₂ hsq ≫ normRelFst B S hS hrep w pr₁ =
-      normRelSnd B S hS hrep w pr₁ pr₂ hsq := by
-  exact normChartMap_comp_eq B S hS hrep _ _ _ _ _ _ (relSwap_comp_pr₁ B S hS w pr₁ pr₂ hsq)
+      normRelSnd B S hS hrep w pr₁ pr₂ hsq :=
+  normChartMap_comp_eq B S hS hrep _ _ _ _ _ _ (relSwap_comp_pr₁ B S hS w pr₁ pr₂ hsq)
 
 omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))] in
-/-- Symmetry of the induced relation: the swap followed by the second projection is the first
-projection. -/
+/-- Symmetry, for the second morphism. -/
 lemma normRelSwap_comp_normRelSnd :
     normRelSwap B S hS hrep w pr₁ pr₂ hsq ≫ normRelSnd B S hS hrep w pr₁ pr₂ hsq =
-      normRelFst B S hS hrep w pr₁ := by
-  exact normChartMap_comp_eq B S hS hrep _ _ _ _ _ _ (relSwap_comp_pr₂ B S hS w pr₁ pr₂ hsq)
+      normRelFst B S hS hrep w pr₁ :=
+  normChartMap_comp_eq B S hS hrep _ _ _ _ _ _ (relSwap_comp_pr₂ B S hS w pr₁ pr₂ hsq)
 
-/-- The two projections of the triple chart normalization agree on the middle factor. -/
+/-- The two morphisms `N(R ×[U] R) ⟶ N(R)` agree at the middle point. -/
 lemma normRel₂Snd_comp_normRelFst :
     normRel₂Snd B S hS hrep w pr₁ pr₂ hsq ≫ normRelFst B S hS hrep w pr₁ =
       normRel₂Fst B S hS hrep w pr₁ pr₂ ≫ normRelSnd B S hS hrep w pr₁ pr₂ hsq := by
   rw [normRel₂Snd, normRelFst, normChartMap_comp, normRel₂Fst, normRelSnd, normChartMap_comp]
   exact normChartMap_congr B S hS hrep _ _ _ _ Limits.pullback.condition.symm
 
-/-- Transitivity of the induced relation, for the second projection. -/
+/-- Transitivity, for the second morphism. -/
 lemma normRel₂Outer_comp_normRelSnd :
     normRel₂Outer B S hS hrep w pr₁ pr₂ hsq ≫ normRelSnd B S hS hrep w pr₁ pr₂ hsq =
       normRel₂Snd B S hS hrep w pr₁ pr₂ hsq ≫ normRelSnd B S hS hrep w pr₁ pr₂ hsq := by
   rw [normRel₂Outer, normRelSnd, normChartMap_comp, normRel₂Snd, normChartMap_comp]
   exact normChartMap_congr B S hS hrep _ _ _ _ (rel₂Outer_comp_pr₂ B S hS w pr₁ pr₂ hsq)
 
-/-- Transitivity of the induced relation, for the first projection. -/
+/-- Transitivity, for the first morphism. -/
 lemma normRel₂Outer_comp_normRelFst :
     normRel₂Outer B S hS hrep w pr₁ pr₂ hsq ≫ normRelFst B S hS hrep w pr₁ =
       normRel₂Fst B S hS hrep w pr₁ pr₂ ≫ normRelFst B S hS hrep w pr₁ := by
   rw [normRel₂Outer, normRelFst, normChartMap_comp, normRel₂Fst, normChartMap_comp]
   exact normChartMap_congr B S hS hrep _ _ _ _ (rel₂Outer_comp_pr₁ B S hS w pr₁ pr₂ hsq)
 
-
-/-! ### Étaleness of the projections -/
-
 variable (hwet : (MorphismProperty.inverseImage
   (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
   (BigFppfOver.toScheme B S hS)).presheaf w)
 
-/-- The base change of an étale morphism of the big fppf site is étale on underlying schemes. -/
+/-- A base change in the site of an étale morphism is étale. -/
 private lemma etale_toScheme_map_of_isPullback {A C D E : BigFppfOver B S hS} {a : E ⟶ C}
     {b : E ⟶ A} {c : C ⟶ D} {d : A ⟶ D} (sq : IsPullback a b c d)
     (h : Etale ((BigFppfOver.toScheme B S hS).map c)) :
@@ -346,38 +291,33 @@ private lemma etale_toScheme_map_of_isPullback {A C D E : BigFppfOver B S hS} {a
     (sq.map (BigFppfOver.toScheme B S hS)) h
 
 include hsq hwet in
-/-- The second projection of `R = U ×_Y U` is étale, being a base change of the chart. -/
+/-- If `w` is étale, then so is `pr₂`. -/
 lemma etale_toScheme_map_pr₂ : Etale ((BigFppfOver.toScheme B S hS).map pr₂) :=
   hwet.property w (yoneda.map pr₁) pr₂ hsq
 
 include hsq hwet in
-/-- The first projection of `R = U ×_Y U` is étale, being a base change of the chart. -/
+/-- If `w` is étale, then so is `pr₁`. -/
 lemma etale_toScheme_map_pr₁ : Etale ((BigFppfOver.toScheme B S hS).map pr₁) :=
   hwet.property w (yoneda.map pr₂) pr₁ hsq.flip
 
 include hsq hwet in
-/-- The first projection of `R ×_U R` is étale, being a base change of the first projection
-of `R`. -/
+/-- If `w` is étale, then so is the first projection of `R ×[U] R`. -/
 lemma etale_toScheme_map_rel₂Fst :
-    Etale ((BigFppfOver.toScheme B S hS).map (Limits.pullback.fst pr₂ pr₁)) := by
-  exact etale_toScheme_map_of_isPullback B S hS (IsPullback.of_hasPullback pr₂ pr₁).flip
+    Etale ((BigFppfOver.toScheme B S hS).map (Limits.pullback.fst pr₂ pr₁)) :=
+  etale_toScheme_map_of_isPullback B S hS (IsPullback.of_hasPullback pr₂ pr₁).flip
     (etale_toScheme_map_pr₁ B S hS w pr₁ pr₂ hsq hwet)
 
 include hsq hwet in
-/-- The second projection of `R ×_U R` is étale, being a base change of the second projection
-of `R`. -/
+/-- If `w` is étale, then so is the second projection of `R ×[U] R`. -/
 lemma etale_toScheme_map_rel₂Snd :
-    Etale ((BigFppfOver.toScheme B S hS).map (Limits.pullback.snd pr₂ pr₁)) := by
-  exact etale_toScheme_map_of_isPullback B S hS (IsPullback.of_hasPullback pr₂ pr₁)
+    Etale ((BigFppfOver.toScheme B S hS).map (Limits.pullback.snd pr₂ pr₁)) :=
+  etale_toScheme_map_of_isPullback B S hS (IsPullback.of_hasPullback pr₂ pr₁)
     (etale_toScheme_map_pr₂ B S hS w pr₁ pr₂ hsq hwet)
-
-/-! ### The cartesian squares of the chart normalizations -/
 
 include hsq hwet in
 omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))] in
-/-- The square of the first projection of the relation and the two normalization morphisms is
-cartesian. -/
+/-- `N(R)` is the base change of `N(U)` along `pr₁`. -/
 lemma isPullback_normRelFst :
     IsPullback (normRelFst B S hS hrep w pr₁)
       (chartNormProj B S hS (hrep.snd (relBase B S hS w pr₁)))
@@ -389,8 +329,7 @@ lemma isPullback_normRelFst :
 include hsq hwet in
 omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))] in
-/-- The square of the second projection of the relation and the two normalization morphisms is
-cartesian. -/
+/-- `N(R)` is the base change of `N(U)` along `pr₂`. -/
 lemma isPullback_normRelSnd :
     IsPullback (normRelSnd B S hS hrep w pr₁ pr₂ hsq)
       (chartNormProj B S hS (hrep.snd (relBase B S hS w pr₁)))
@@ -402,8 +341,7 @@ lemma isPullback_normRelSnd :
 include hsq hwet in
 omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd w))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd w))] in
-/-- The square of the first projection of `R ×_U R` and the two normalization morphisms is
-cartesian. -/
+/-- `N(R ×[U] R)` is the base change of `N(R)` along the first projection. -/
 lemma isPullback_normRel₂Fst :
     IsPullback (normRel₂Fst B S hS hrep w pr₁ pr₂)
       (chartNormProj B S hS (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))
@@ -416,8 +354,7 @@ lemma isPullback_normRel₂Fst :
 include hsq hwet in
 omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd w))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd w))] in
-/-- The square of the second projection of `R ×_U R` and the two normalization morphisms is
-cartesian. -/
+/-- `N(R ×[U] R)` is the base change of `N(R)` along the second projection. -/
 lemma isPullback_normRel₂Snd :
     IsPullback (normRel₂Snd B S hS hrep w pr₁ pr₂ hsq)
       (chartNormProj B S hS (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))
@@ -428,8 +365,7 @@ lemma isPullback_normRel₂Snd :
     (yoneda_map_rel₂Snd_comp B S hS w pr₁ pr₂ hsq)
 
 include hsq hwet in
-/-- **The triple chart normalization is the fibre product of two copies of the relation's.**
-This is the limiting cone which the transitivity of the relation needs. -/
+/-- `N(R ×[U] R)` is the fibre product of `N(R)` and `N(R)` over `N(U)`. -/
 lemma isPullback_normRel₂ :
     IsPullback (normRel₂Snd B S hS hrep w pr₁ pr₂ hsq) (normRel₂Fst B S hS hrep w pr₁ pr₂)
       (normRelFst B S hS hrep w pr₁) (normRelSnd B S hS hrep w pr₁ pr₂ hsq) := by
@@ -440,65 +376,45 @@ lemma isPullback_normRel₂ :
   exact houter.of_bot (normRel₂Snd_comp_normRelFst B S hS hrep w pr₁ pr₂ hsq)
     (isPullback_normRelSnd B S hS hrep w pr₁ pr₂ hsq hwet)
 
-/-! ### The equivalence relation -/
-
 include hsq hwet in
 omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd (rel₂Base B S hS w pr₁ pr₂)))] in
-/-- **The two induced morphisms of chart normalizations are jointly monic.** A morphism into
-the chart normalization of the relation is determined by its composites with the two
-projections: the first because the square over the first projection is cartesian, and the
-component in the relation because `R = U ×_Y U`. -/
+/-- The two morphisms `N(R) ⟶ N(U)` are jointly monic. -/
 lemma jointlyMono₂_normRel :
     JointlyMono₂ (yoneda.map (normRelSnd B S hS hrep w pr₁ pr₂ hsq))
       (yoneda.map (normRelFst B S hS hrep w pr₁)) := by
   have hA := (isPullback_normRelFst B S hS hrep w pr₁ pr₂ hsq hwet).map yoneda
   have hB := (isPullback_normRelSnd B S hS hrep w pr₁ pr₂ hsq hwet).map yoneda
-  refine ⟨fun Z a b h₁ h₂ => hA.hom_ext h₂ (hsq.hom_ext ?_ ?_)⟩
+  refine ⟨fun Z a b h₁ h₂ ↦ hA.hom_ext h₂ (hsq.hom_ext ?_ ?_)⟩
   · rw [Category.assoc, Category.assoc, ← hA.w, ← Category.assoc, ← Category.assoc, h₂]
   · rw [Category.assoc, Category.assoc, ← hB.w, ← Category.assoc, ← Category.assoc, h₁]
 
 include hsq hwet in
-/-- **The chart normalizations along the presentation form an internal equivalence relation of
-presheaves.** -/
-def equivalenceRelation_normRel :
+/-- The equivalence relation `N(R) ⇉ N(U)` of presheaves. -/
+def normRelEquivalenceRelation :
     EquivalenceRelation (yoneda.map (normRelSnd B S hS hrep w pr₁ pr₂ hsq))
       (yoneda.map (normRelFst B S hS hrep w pr₁)) where
   __ := jointlyMono₂_normRel B S hS hrep w pr₁ pr₂ hsq hwet
   r := yoneda.map (normRelDiag B S hS hrep w pr₁ pr₂ hsq)
   reflexivity₁ := by
-    rw [← CategoryTheory.Functor.map_comp, normRelDiag_comp_normRelSnd,
-      CategoryTheory.Functor.map_id]
+    rw [← Functor.map_comp, normRelDiag_comp_normRelSnd, CategoryTheory.Functor.map_id]
   reflexivity₂ := by
-    rw [← CategoryTheory.Functor.map_comp, normRelDiag_comp_normRelFst,
-      CategoryTheory.Functor.map_id]
+    rw [← Functor.map_comp, normRelDiag_comp_normRelFst, CategoryTheory.Functor.map_id]
   s := yoneda.map (normRelSwap B S hS hrep w pr₁ pr₂ hsq)
-  symmetry₁ := by
-    rw [← CategoryTheory.Functor.map_comp, normRelSwap_comp_normRelSnd]
-  symmetry₂ := by
-    rw [← CategoryTheory.Functor.map_comp, normRelSwap_comp_normRelFst]
+  symmetry₁ := by rw [← Functor.map_comp, normRelSwap_comp_normRelSnd]
+  symmetry₂ := by rw [← Functor.map_comp, normRelSwap_comp_normRelFst]
   c := ((isPullback_normRel₂ B S hS hrep w pr₁ pr₂ hsq hwet).map yoneda).cone
   isLimit := ((isPullback_normRel₂ B S hS hrep w pr₁ pr₂ hsq hwet).map yoneda).isLimit
   t := yoneda.map (normRel₂Outer B S hS hrep w pr₁ pr₂ hsq)
-  transitivity₁ := by
-    change yoneda.map (normRel₂Outer B S hS hrep w pr₁ pr₂ hsq) ≫
-        yoneda.map (normRelSnd B S hS hrep w pr₁ pr₂ hsq) =
-      yoneda.map (normRel₂Snd B S hS hrep w pr₁ pr₂ hsq) ≫
-        yoneda.map (normRelSnd B S hS hrep w pr₁ pr₂ hsq)
-    rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp,
-      normRel₂Outer_comp_normRelSnd]
-  transitivity₂ := by
-    change yoneda.map (normRel₂Outer B S hS hrep w pr₁ pr₂ hsq) ≫
-        yoneda.map (normRelFst B S hS hrep w pr₁) =
-      yoneda.map (normRel₂Fst B S hS hrep w pr₁ pr₂) ≫
-        yoneda.map (normRelFst B S hS hrep w pr₁)
-    rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp,
-      normRel₂Outer_comp_normRelFst]
-
+  transitivity₁ := (yoneda.map_comp _ _).symm.trans
+    ((congrArg yoneda.map (normRel₂Outer_comp_normRelSnd B S hS hrep w pr₁ pr₂ hsq)).trans
+      (yoneda.map_comp _ _))
+  transitivity₂ := (yoneda.map_comp _ _).symm.trans
+    ((congrArg yoneda.map (normRel₂Outer_comp_normRelFst B S hS hrep w pr₁ pr₂ hsq)).trans
+      (yoneda.map_comp _ _))
 
 include hsq hwet in
-/-- **The chart normalizations along an étale presentation of `Y` form an étale equivalence
-relation over `S`**, in the sense of Tag 02WS. -/
+/-- If `w` is étale, then `N(R) ⇉ N(U)` is an étale equivalence relation over `S`. -/
 theorem isEtaleEquivalenceRelation_normRel :
     DCAG.Groupoids.IsEtaleEquivalenceRelation
       (relation B S hS (normRelFst B S hS hrep w pr₁)
@@ -511,8 +427,6 @@ theorem isEtaleEquivalenceRelation_normRel :
     (etale_toScheme_map_normChartMap B S hS hrep pr₂ (yoneda_map_pr₂_comp B S hS w pr₁ pr₂ hsq))
     (etale_toScheme_map_normChartMap B S hS hrep pr₁ (yoneda_map_pr₁_comp B S hS w pr₁))
   simp only [Iso.refl_hom, Category.id_comp]
-  exact (equivalenceRelation_normRel B S hS hrep w pr₁ pr₂ hsq hwet).isEquivalenceRelation
+  exact (normRelEquivalenceRelation B S hS hrep w pr₁ pr₂ hsq hwet).isEquivalenceRelation
 
 end AlgebraicGeometry.Space.NormalizationGluing
-
-end

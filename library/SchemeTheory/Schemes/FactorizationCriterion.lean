@@ -1,89 +1,50 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedImmersion/FactorizationCriterion.lean
+StacksFrontier/AlgebraicGeometry/Schemes/ClosedImmersions/FactorizationExistence.lean
+StacksFrontier/AlgebraicGeometry/ClosedImmersion/IdealSheafUniqueness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Topology.Sheaves.LocallySurjective
+public import Preliminaries.ModulesOnSites.QuotientRingSheafRecognition
+public import Preliminaries.ModulesOnSites.Sheaf.SubmoduleKer
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.Pushforward
 public import SchemeTheory.Schemes.ClosedSubspace
 
 /-!
-# The vanishing criterion for factoring through a closed subspace
+# Factorization through a closed immersion
 
-Let `X` be a locally ringed space, let `j : J ⟶ 𝒪_X` be a monomorphism of sheaves of modules
-exhibiting `J` as a sheaf of ideals, and let `D` realize the associated closed subspace. A
-morphism `f : Y ⟶ X` factors through `D` exactly when the canonical map `f^* J ⟶ 𝒪_Y` vanishes.
-This file proves the "only if" half of that criterion together with the pieces of the converse
-that are independent of the construction of the factorization.
+A morphism `f : Y ⟶ X` of locally ringed spaces factors through a closed immersion `i : Z ⟶ X` if
+and only if the ideal sheaf of `i` maps to zero in `𝒪_Y`.
 
 ## Main definitions
 
-* `pullbackIdealMap f J j` is the canonical map `f^* J ⟶ 𝒪_Y`, the map whose vanishing is the
-  criterion. It is a reducible spelling, retained because the inverse-image ideal of Tag 01HQ is
-  its image.
-* `quotientStructureSheafMap` is the map `i_* 𝒪_D ⟶ f_* 𝒪_Y` of sheaves of `𝒪_X`-modules obtained
-  from the vanishing, `i` being the inclusion of the closed subspace.
+* `DCAG.ClosedImmersion.pullbackIdealMap`: the map `f^* J ⟶ 𝒪_Y` for a morphism `J ⟶ 𝒪_X`.
+* `DCAG.ClosedImmersion.idealSheafIso`: the isomorphism of the ideal sheaves of two morphisms that
+  factor through each other.
 
 ## Main results
 
-* `pullbackIdealMap_eq_zero_iff` transposes the criterion across the adjunction `f^* ⊣ f_*`: the
-  pulled-back map vanishes exactly when `j` composed into `f_* 𝒪_Y` vanishes.
-* `pullbackIdealMap_eq_zero_of_factorsThrough` is the "only if" half of Tag 01HP: a morphism that
-  factors through the closed subspace has vanishing pulled-back ideal map.
-* `range_base_subset_quotientSupport` is the first half of the converse: the vanishing forces the
-  image of `f` into the support of `𝒪_X / J`.
-* `exists_base_factorization_of_pullbackIdealMap_eq_zero` upgrades that to a factorization of the
-  underlying continuous map through the closed subspace.
-* `unitToPushforwardObjUnit_comp_quotientStructureSheafMap` is the second half of the converse:
-  the map on structure sheaves of a factorization, obtained by descending `𝒪_X ⟶ f_* 𝒪_Y` through
-  the quotient `𝒪_X / J`.
-
-## Implementation notes
-
-The criterion is stated through the adjunction, and the first step of every proof here is to
-transpose it. `pullbackIdealMap_eq_zero_iff` does that once and for all: the adjoint transpose of
-`f^* J ⟶ 𝒪_Y` is `j ≫ (𝒪_X ⟶ f_* 𝒪_Y)` by `Adjunction.homEquiv_naturality_left` together with
-`SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit`, and a morphism
-vanishes exactly when its transpose does because `f_*` is additive, hence preserves the zero
-morphism, so `homEquiv` carries `0` to `0`. Additivity of `f_*` is not an instance in Mathlib but
-holds by construction, the pushforward of sheaves of modules being the pushforward of the
-underlying presheaves; it is established inline.
-
-Both the vanishing for a composite, `comp_unitToPushforwardObjUnit_comp_eq_zero`, and the
-compatibilities used by `range_base_subset_quotientSupport` are proved section by section rather
-than by transporting the composition isomorphism `SheafOfModules.pushforwardComp`. The reason is
-that the pushforward functor is indexed by the functor between the sites, so a statement about
-`f_*` for `f = g ≫ i` and one about `i_* g_*` are statements about different, merely isomorphic,
-functors. Section by section no such transport is needed:
-`SheafOfModules.unitToPushforwardObjUnit_val_app_apply` makes the map on sections of
-`𝒪_X ⟶ f_* 𝒪_Y` literally the map on sections of `f`'s structure-sheaf component, and
-`AlgebraicGeometry.PresheafedSpace.comp_c_app` makes the latter for a composite literally a
-composite, both by `rfl`.
-
-`range_base_subset_quotientSupport` is the one place where locality of the rings is used. A
-section of `J` is carried to `0` in `𝒪_Y`, so its germ is carried to `0` by the stalk map; a ring
-homomorphism carries units to units, and `0` is not a unit in the stalk of a locally ringed space,
-which is a nontrivial ring.
-
-What is not proved here is the construction of the factorization itself from
-`exists_base_factorization_of_pullbackIdealMap_eq_zero` and
-`quotientStructureSheafMap`. Two steps are missing. First, `quotientStructureSheafMap` is a map of
-sheaves of `𝒪_X`-modules, and turning it into a morphism of sheaves of rings
-`𝒪_D ⟶ b_* 𝒪_Y` requires descending it along `i_*` — every open of the closed subspace is the
-preimage of an open of `X`, so `i_*` is full on presheaves — and checking multiplicativity, which
-follows from `𝒪_X ⟶ i_* 𝒪_D` being locally surjective and `f_* 𝒪_Y` being a separated presheaf.
-Second, the resulting morphism of presheafed spaces has to be checked to be a morphism of locally
-ringed spaces, that is, local on stalks. Consequently the full criterion, Tag 01HP, is not stated
-here; its uniqueness half is
-`DCAG.ClosedImmersion.subsingleton_factorizations_closedSubspace`.
+* `DCAG.ClosedImmersion.existsUnique_factorization`: the criterion.
+* `DCAG.ClosedImmersion.factorsThrough_closedSubspace_iff`: the criterion for the closed subspace of
+  an ideal sheaf `J`, with `f^* J ⟶ 𝒪_Y`.
+* `DCAG.ClosedImmersion.existsUnique_iso_of_idealSheaf_iso`: closed immersions with the same ideal
+  sheaf are isomorphic.
 
 ## References
 
 * [Stacks Project, Tag 01HP](https://stacks.math.columbia.edu/tag/01HP)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open RingedSpaceModuleAdjunction
@@ -92,12 +53,175 @@ universe u
 
 namespace DCAG.ClosedImmersion
 
-/-- The canonical map `f^* J ⟶ 𝒪_Y` attached to a map `j : J ⟶ 𝒪_X` of sheaves of modules and a
-morphism `f : Y ⟶ X` of locally ringed spaces: the pullback of `j` followed by the canonical
-identification of the pulled-back structure sheaf with `𝒪_Y`. Its vanishing is the criterion for
-`f` to factor through the closed subspace cut out by `j`, and its image is the inverse-image ideal
-of Tag 01HQ. -/
-noncomputable abbrev pullbackIdealMap {X Y : LocallyRingedSpace.{u}} (f : Y ⟶ X)
+variable {X Y Z : LocallyRingedSpace.{u}}
+
+/-! ### Factorization of sections -/
+
+/-- A morphism `β` of sheaves of rings that kills the kernel of a locally surjective morphism `α`
+factors through `α`. -/
+private theorem exists_comp_eq_of_ker_le {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
+    [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] [HasWeakSheafify J CommRingCat.{u}]
+    {O R R' : Sheaf J CommRingCat.{u}} (α : O ⟶ R) (β : O ⟶ R')
+    (hα : Presheaf.IsLocallySurjective J α.hom)
+    (h : ∀ U (s : O.obj.obj U), α.hom.app U s = 0 → β.hom.app U s = 0) :
+    ∃ φ, α ≫ φ = β := by
+  let α' := (sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).map α
+  let I : Sites.IdealSubsheaf O := SheafOfModules.kerIdeal α'
+  have hI (V) : RingHom.ker (α.hom.app V).hom = Sites.sectionIdeal I V :=
+    Ideal.ext fun a ↦ (SheafOfModules.mem_kerIdeal α' V a).symm
+  have hβ (V) : Sites.sectionIdeal I V ≤ RingHom.ker (β.hom.app V).hom :=
+    fun a ha ↦ h V a ((hI V).ge ha)
+  refine ⟨(Sites.quotientRingSheafIso α I hI).inv ≫ Sites.quotientRingSheafDesc β I hβ, ?_⟩
+  rw [← Category.assoc, (Iso.comp_inv_eq _).2
+    (Sites.toQuotientRingSheaf_comp_quotientRingSheafIso_hom α I hI).symm,
+    Sites.toQuotientRingSheaf_comp_quotientRingSheafDesc]
+
+section Sections
+
+variable (i : Z ⟶ X) [IsClosedImmersion i.toShHom] (f : Y ⟶ X)
+
+/-- If `f` kills the sections of `𝒪_X` that `i` kills, then `𝒪_X ⟶ f_* 𝒪_Y` factors through
+`𝒪_X ⟶ i_* 𝒪_Z`. -/
+private theorem exists_c_comp_eq
+    (h : ∀ U (s : X.presheaf.obj U), i.c.app U s = 0 → f.c.app U s = 0) :
+    ∃ φ, i.c ≫ φ = f.c := by
+  have : Presheaf.IsLocallySurjective _ i.c := isLocallySurjective_c i.toShHom
+  obtain ⟨φ, hφ⟩ := exists_comp_eq_of_ker_le (O := X.sheaf)
+    (R := (TopCat.Sheaf.pushforward CommRingCat i.base).obj Z.sheaf)
+    (R' := (TopCat.Sheaf.pushforward CommRingCat f.base).obj Y.sheaf) ⟨i.c⟩ ⟨f.c⟩ this h
+  exact ⟨φ.hom, congrArg (·.hom) hφ⟩
+
+/-- If `f` kills the sections of `𝒪_X` that `i` kills, then its image lies in that of `i`. -/
+private theorem range_base_subset
+    (h : ∀ U (s : X.presheaf.obj U), i.c.app U s = 0 → f.c.app U s = 0) :
+    Set.range f.base ⊆ Set.range i.base := by
+  have hi := IsClosedImmersion.isClosedEmbedding (i := i.toShHom)
+  rintro _ ⟨y, rfl⟩
+  by_contra hy
+  let U : Opens X := ⟨(Set.range i.base)ᶜ, hi.isClosed_range.isOpen_compl⟩
+  have : Subsingleton (((TopCat.Presheaf.pushforward CommRingCat i.base).obj Z.presheaf).obj
+      (op U)) :=
+    CommRingCat.subsingleton_of_isTerminal (Z.sheaf.isTerminalOfEqEmpty
+      (eq_bot_iff.2 fun z hz ↦ hz ⟨z, rfl⟩))
+  have h1 : f.c.app (op U) 1 = 0 := h (op U) 1 (Subsingleton.elim _ _)
+  rw [map_one] at h1
+  have h2 := congrArg (Y.presheaf.germ ((Opens.map f.base).obj U) y hy) h1
+  exact one_ne_zero (((map_one _).symm.trans h2).trans (map_zero _))
+
+omit [IsClosedImmersion i.toShHom] in
+/-- A factorization of the continuous map and one of the map of structure sheaves give one of the
+morphism of presheafed spaces. -/
+private theorem exists_presheafedSpace_factorization (hi : Topology.IsInducing i.base)
+    (b : Y.toTopCat ⟶ Z.toTopCat) (t : Y.toTopCat ⟶ X.toTopCat) (hb : b ≫ i.base = t)
+    (φ : (TopCat.Presheaf.pushforward CommRingCat i.base).obj Z.presheaf ⟶
+      (TopCat.Presheaf.pushforward CommRingCat t).obj Y.presheaf) :
+    ∃ g : Y.toPresheafedSpace ⟶ Z.toPresheafedSpace,
+      g ≫ i.toHom = { base := t, c := i.c ≫ φ } := by
+  subst hb
+  have := (ClosedImmersionSheaves.presheafPushforwardFullyFaithful (C := CommRingCat) hi).full
+  obtain ⟨c, hc⟩ := (TopCat.Presheaf.pushforward CommRingCat i.base).map_surjective
+    (Y := (TopCat.Presheaf.pushforward CommRingCat b).obj Y.presheaf) φ
+  refine ⟨{ base := b, c := c }, PresheafedSpace.Hom.ext _ _ rfl (NatTrans.ext (funext fun U ↦ ?_))⟩
+  refine Eq.trans ?_ (congrArg (fun t ↦ i.c.app U ≫ t.app U) hc)
+  exact (congrArg ((i.c.app U ≫ c.app _) ≫ ·) (Y.presheaf.map_id _)).trans (Category.comp_id _)
+
+/-- The stalk maps of a closed immersion of locally ringed spaces are surjective. -/
+theorem stalkMap_surjective_of_isClosedImmersion (z : Z) :
+    Function.Surjective (ConcreteCategory.hom (i.toHom.stalkMap z)) := by
+  have := TopCat.Presheaf.stalkPushforward.stalkPushforward_iso_of_isInducing (C := CommRingCat)
+    (IsClosedImmersion.isClosedEmbedding (i := i.toShHom)).isInducing Z.presheaf z
+  exact ((ConcreteCategory.isIso_iff_bijective
+    (Z.presheaf.stalkPushforward CommRingCat i.base z)).1 this).2.comp
+    ((TopCat.Presheaf.locally_surjective_iff_surjective_on_stalks i.toHom.c).1
+      (isLocallySurjective_c i.toShHom) _)
+
+/-- If `f` kills the sections of `𝒪_X` that `i` kills, then it factors through `i`. -/
+private theorem exists_factorization
+    (h : ∀ U (s : X.presheaf.obj U), i.c.app U s = 0 → f.c.app U s = 0) :
+    ∃ g : Y ⟶ Z, g ≫ i = f := by
+  have hi := (IsClosedImmersion.isClosedEmbedding (i := i.toShHom)).isEmbedding
+  choose b hb using fun y ↦ range_base_subset i f h ⟨y, rfl⟩
+  have hc : Continuous b := hi.isInducing.continuous_iff.2
+    (f.base.hom.continuous.congr fun y ↦ (hb y).symm)
+  obtain ⟨φ, hφ⟩ := exists_c_comp_eq i f h
+  obtain ⟨g, hg⟩ := exists_presheafedSpace_factorization i hi.isInducing (TopCat.ofHom ⟨b, hc⟩)
+    f.base (TopCat.hom_ext (ContinuousMap.ext hb)) φ
+  replace hg : g ≫ i.toHom = f.toHom := hg.trans (by rw [hφ])
+  have hl (y : Y) : IsLocalHom ((g ≫ i.toHom).stalkMap y).hom := hg ▸ f.prop y
+  refine ⟨⟨g, fun y ↦ ⟨fun a ha ↦ ?_⟩⟩, LocallyRingedSpace.Hom.ext' hg⟩
+  obtain ⟨c, rfl⟩ := stalkMap_surjective_of_isClosedImmersion i (g.base y) a
+  refine IsUnit.map _ ((hl y).map_nonunit c ?_)
+  rwa [PresheafedSpace.stalkMap.comp]
+
+end Sections
+
+/-! ### The criterion -/
+
+/-- If a map `k : K ⟶ 𝒪_X` is zero in `i_* 𝒪_Z`, then it is zero in `(g ≫ i)_* 𝒪_Y`. -/
+theorem comp_unitToPushforwardObjUnit_comp_eq_zero (g : Y ⟶ Z) (i : Z ⟶ X)
+    {K : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)}
+    (k : K ⟶ SheafOfModules.unit (structureSheafRing X.toRingedSpace))
+    (h : k ≫ SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i.toShHom) = 0) :
+    k ≫ SheafOfModules.unitToPushforwardObjUnit (structureSheafHom (g ≫ i).toShHom) = 0 := by
+  ext U s
+  have hs : i.c.app U (k.val.app U s) = 0 := congrArg (fun t ↦ t.val.app U s) h
+  exact (congrArg (g.c.app _) hs).trans (map_zero _)
+
+/-- A morphism `f : Y ⟶ X` factors through a closed immersion `i : Z ⟶ X`, uniquely, if the ideal
+sheaf of `i` maps to zero in the structure sheaf of `Y`. -/
+theorem existsUnique_factorization (i : Z ⟶ X) [IsClosedImmersion i.toShHom] (f : Y ⟶ X)
+    (h : kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i.toShHom)) ≫
+      SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toShHom) = 0) :
+    ∃! g : Y ⟶ Z, g ≫ i = f := by
+  let q := SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i.toShHom)
+  have hq : (SheafOfModules.Submodule.ker q).ι ≫
+      SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toShHom) = 0 := by
+    rw [← kernel.lift_ι q _ (SheafOfModules.Submodule.ker_ι_comp q), Category.assoc, h, comp_zero]
+  obtain ⟨g, hg⟩ := exists_factorization i f fun U s hs ↦
+    congrArg (fun t ↦ t.val.app U ⟨s, hs⟩) hq
+  exact ⟨g, hg, fun g' hg' ↦ (cancel_mono i).1 (hg'.trans hg.symm)⟩
+
+/-- If the ideal sheaves of two closed immersions `f : Y ⟶ X` and `i : Z ⟶ X` are isomorphic
+compatibly with their inclusions into `𝒪_X`, then `Y` and `Z` are uniquely isomorphic over `X`. -/
+theorem existsUnique_iso_of_idealSheaf_iso (f : Y ⟶ X) (i : Z ⟶ X)
+    [IsClosedImmersion f.toShHom] [IsClosedImmersion i.toShHom]
+    (e : idealSheaf f.toShHom ≅ idealSheaf i.toShHom)
+    (he : e.hom ≫ kernel.ι (SheafOfModules.unitToPushforwardObjUnit
+        (structureSheafHom i.toShHom)) =
+      kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toShHom))) :
+    ∃! t : Y ≅ Z, t.hom ≫ i = f := by
+  obtain ⟨u, hu, hu'⟩ := existsUnique_factorization i f (by
+    rw [(Iso.eq_inv_comp e).2 he, Category.assoc, kernel.condition, comp_zero])
+  obtain ⟨v, hv, -⟩ := existsUnique_factorization f i (by
+    rw [← he, Category.assoc, kernel.condition, comp_zero])
+  refine ⟨⟨u, v, (cancel_mono f).1 (by rw [Category.assoc, hv, hu, Category.id_comp]),
+    (cancel_mono i).1 (by rw [Category.assoc, hu, hv, Category.id_comp])⟩, hu,
+    fun t ht ↦ Iso.ext (hu' _ ht)⟩
+
+/-- Two morphisms to `X` that factor through each other have the same ideal sheaf. -/
+def idealSheafIso {f : Y ⟶ X} {i : Z ⟶ X} (g : Y ⟶ Z) (hg : g ≫ i = f) (h : Z ⟶ Y)
+    (hh : h ≫ f = i) : idealSheaf f.toShHom ≅ idealSheaf i.toShHom where
+  hom := kernel.lift _ (kernel.ι _) (by
+    subst hh; exact comp_unitToPushforwardObjUnit_comp_eq_zero h f _ (kernel.condition _))
+  inv := kernel.lift _ (kernel.ι _) (by
+    subst hg; exact comp_unitToPushforwardObjUnit_comp_eq_zero g i _ (kernel.condition _))
+  hom_inv_id := (cancel_mono (kernel.ι _)).1 (by simp)
+  inv_hom_id := (cancel_mono (kernel.ι _)).1 (by simp)
+
+/-- `idealSheafIso` is compatible with the inclusions into `𝒪_X`. -/
+@[reassoc (attr := simp)]
+theorem idealSheafIso_hom_kernel_ι {f : Y ⟶ X} {i : Z ⟶ X} (g : Y ⟶ Z) (hg : g ≫ i = f)
+    (h : Z ⟶ Y) (hh : h ≫ f = i) :
+    (idealSheafIso g hg h hh).hom ≫
+        kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i.toShHom)) =
+      kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toShHom)) :=
+  kernel.lift_ι _ _ _
+
+/-! ### The closed subspace of an ideal sheaf -/
+
+/-- The map `f^* J ⟶ 𝒪_Y` that a map `j : J ⟶ 𝒪_X` induces: the pullback of `j` followed by
+`f^* 𝒪_X ⟶ 𝒪_Y`.  It is reducible, as the inverse image ideal is its image. -/
+abbrev pullbackIdealMap (f : Y ⟶ X)
     (J : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (j : J ⟶ SheafOfModules.unit (structureSheafRing X.toRingedSpace)) :
     (modulePullback f.toShHom).obj J ⟶ SheafOfModules.unit (structureSheafRing Y.toRingedSpace) :=
@@ -106,144 +230,44 @@ noncomputable abbrev pullbackIdealMap {X Y : LocallyRingedSpace.{u}} (f : Y ⟶ 
   (modulePullback f.toShHom).map j ≫
     SheafOfModules.pullbackObjUnitToUnit (structureSheafHom f.toShHom)
 
-/-- The criterion, transposed across the adjunction `f^* ⊣ f_*`: the canonical map `f^* J ⟶ 𝒪_Y`
-vanishes exactly when `j` followed by the structure-sheaf map `𝒪_X ⟶ f_* 𝒪_Y` vanishes. -/
-theorem pullbackIdealMap_eq_zero_iff {X Y : LocallyRingedSpace.{u}} (f : Y ⟶ X)
+/-- The adjoint of `f^* J ⟶ 𝒪_Y` is `J ⟶ 𝒪_X ⟶ f_* 𝒪_Y`. -/
+theorem homEquiv_pullbackIdealMap (f : Y ⟶ X)
+    (J : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
+    (j : J ⟶ SheafOfModules.unit (structureSheafRing X.toRingedSpace)) :
+    (modulePullbackPushforwardAdjunction f.toShHom).homEquiv _ _ (pullbackIdealMap f J j) =
+      j ≫ SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toShHom) := by
+  have : (SheafOfModules.pushforward (structureSheafHom f.toShHom)).IsRightAdjoint :=
+    modulePushforward_isRightAdjoint f.toShHom
+  exact (Adjunction.homEquiv_naturality_left _ _ _).trans (congrArg (j ≫ ·)
+    (SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit _))
+
+/-- The map `f^* J ⟶ 𝒪_Y` is zero if and only if `J ⟶ 𝒪_X ⟶ f_* 𝒪_Y` is zero. -/
+theorem pullbackIdealMap_eq_zero_iff (f : Y ⟶ X)
     (J : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (j : J ⟶ SheafOfModules.unit (structureSheafRing X.toRingedSpace)) :
     pullbackIdealMap f J j = 0 ↔
       j ≫ SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toShHom) = 0 := by
-  have : (SheafOfModules.pushforward (structureSheafHom f.toShHom)).IsRightAdjoint :=
-    modulePushforward_isRightAdjoint f.toShHom
-  have : (SheafOfModules.pushforward (structureSheafHom f.toShHom)).Additive :=
-    ⟨fun {_ _ _ _} => by ext1; rfl⟩
-  have key : (SheafOfModules.pullbackPushforwardAdjunction
-        (structureSheafHom f.toShHom)).homEquiv J
-        (SheafOfModules.unit (structureSheafRing Y.toRingedSpace))
-      ((SheafOfModules.pullback (structureSheafHom f.toShHom)).map j ≫
-        SheafOfModules.pullbackObjUnitToUnit (structureSheafHom f.toShHom)) =
-      j ≫ SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toShHom) := by
-    rw [Adjunction.homEquiv_naturality_left,
-      SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit]
-  have hzero : (SheafOfModules.pullbackPushforwardAdjunction
-      (structureSheafHom f.toShHom)).homEquiv J
-      (SheafOfModules.unit (structureSheafRing Y.toRingedSpace)) 0 = 0 := by
-    rw [Adjunction.homEquiv_unit, Functor.map_zero, comp_zero]
-  rw [← key, ← hzero, Equiv.apply_eq_iff_eq]
+  have : (modulePushforward f.toShHom).PreservesZeroMorphisms := ⟨fun _ _ ↦ by ext1; rfl⟩
+  rw [← homEquiv_pullbackIdealMap,
+    ← ((modulePullbackPushforwardAdjunction f.toShHom).homEquiv _ _).apply_eq_iff_eq,
+    Adjunction.homEquiv_unit (f := 0), Functor.map_zero, comp_zero]
   exact Iff.rfl
 
-/-- If `k ≫ (𝒪_X ⟶ f_* 𝒪_Y) = 0`, then the structure-sheaf map of `f` kills every section of `k`. -/
-private theorem structureSheafHom_app_map_eq_zero {X Y : LocallyRingedSpace.{u}} (f : Y ⟶ X)
-    {K : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)}
-    (k : K ⟶ SheafOfModules.unit (structureSheafRing X.toRingedSpace))
-    (h : k ≫ SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toShHom) = 0)
-    (U) (s) : (structureSheafHom f.toShHom).hom.app U (k.val.app U s) = 0 :=
-  congrArg (fun t => (ModuleCat.Hom.hom (SheafOfModules.Hom.val t |>.app U)) s) h
-
-/-- If a map `k : K ⟶ 𝒪_X` of sheaves of modules dies in `i_* 𝒪_Z`, it dies in `(g ≫ i)_* 𝒪_Y`
-for every `g : Y ⟶ Z`. This is the compatibility of the structure-sheaf maps with composition, in
-the only form needed: section by section the map for `g ≫ i` is the map for `i` followed by the
-map for `g`, so a section killed by the first is killed by the composite. -/
-theorem comp_unitToPushforwardObjUnit_comp_eq_zero {X Y Z : LocallyRingedSpace.{u}} (g : Y ⟶ Z)
-    (i : Z ⟶ X) {K : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)}
-    (k : K ⟶ SheafOfModules.unit (structureSheafRing X.toRingedSpace))
-    (h : k ≫ SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i.toShHom) = 0) :
-    k ≫ SheafOfModules.unitToPushforwardObjUnit (structureSheafHom (g ≫ i).toShHom) = 0 := by
-  ext1
-  ext U s
-  change (structureSheafHom g.toShHom).hom.app
-      (op ((Opens.map i.toShHom.hom.base).obj U.unop))
-      ((structureSheafHom i.toShHom).hom.app U (k.val.app U s)) = 0
-  exact (congrArg (fun t => (structureSheafHom g.toShHom).hom.app
-      (op ((Opens.map i.toShHom.hom.base).obj U.unop)) t)
-    (structureSheafHom_app_map_eq_zero i k h U s)).trans (map_zero _)
-
-variable {X Y : LocallyRingedSpace.{u}}
-  {J : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)}
-  {j : J ⟶ SheafOfModules.unit (structureSheafRing X.toRingedSpace)}
-
-/-- The ideal sheaf dies in the structure sheaf of the closed subspace it cuts out: `j` is the
-inclusion of the kernel of `𝒪_X ⟶ i_* 𝒪_D`, read through the identification `D.idealIso`. -/
-theorem comp_unitToPushforwardObjUnit_inclusion_eq_zero [Mono j] (D : ClosedSubspaceData X J j) :
-    j ≫ SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.inclusion.toShHom) = 0 :=
-  calc j ≫ SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.inclusion.toShHom)
-      = D.idealIso.hom ≫ kernel.ι (SheafOfModules.unitToPushforwardObjUnit
-          (structureSheafHom D.inclusion.toShHom)) ≫
-        SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.inclusion.toShHom) := by
-        rw [← Category.assoc, D.idealIso_compat]
-    _ = 0 := by rw [kernel.condition, comp_zero]
-
-/-- **Stacks Project, Tag 01HP, the "only if" half.** A morphism of locally ringed spaces that
-factors through the closed subspace cut out by `j` has vanishing canonical map `f^* J ⟶ 𝒪_Y`. -/
-theorem pullbackIdealMap_eq_zero_of_factorsThrough [Mono j] (D : ClosedSubspaceData X J j)
-    (f : Y ⟶ X) (g : Y ⟶ D.space) (hg : g ≫ D.inclusion = f) :
-    pullbackIdealMap f J j = 0 := by
-  subst hg
-  rw [pullbackIdealMap_eq_zero_iff]
-  exact comp_unitToPushforwardObjUnit_comp_eq_zero g D.inclusion j
-    (comp_unitToPushforwardObjUnit_inclusion_eq_zero D)
-
-/-- The first half of the converse: if the canonical map `f^* J ⟶ 𝒪_Y` vanishes then the image of
-`f` lies in the support of `𝒪_X / J`. Indeed a section of `J` is carried to `0` in `𝒪_Y`, hence
-its germ is carried to `0` by the stalk map of `f`; since a ring homomorphism carries units to
-units and `0` is not a unit in the stalk of a locally ringed space, that germ is not a unit. -/
-theorem range_base_subset_quotientSupport (f : Y ⟶ X) (hf : pullbackIdealMap f J j = 0) :
-    Set.range f.base ⊆ quotientSupport X J j := by
-  rw [pullbackIdealMap_eq_zero_iff] at hf
-  rintro _ ⟨y, rfl⟩ U hx s hu
-  have hs : f.c.app (op U) (j.val.app (op U) s) = 0 :=
-    structureSheafHom_app_map_eq_zero f j hf (op U) s
-  have h2 : f.stalkMap y (X.presheaf.germ U (f.base y) hx (j.val.app (op U) s)) = 0 :=
-    (LocallyRingedSpace.stalkMap_germ_apply f U y hx _).trans
-      ((congrArg (fun t => Y.presheaf.germ ((Opens.map f.base).obj U) y hx t) hs).trans
-        (map_zero _))
-  have h3 := (f.stalkMap y).hom.isUnit_map hu
-  rw [h2] at h3
-  exact zero_ne_one (isUnit_zero_iff.mp h3)
-
-/-- A continuous map whose image lies in the image of an embedding factors continuously through
-it. This is the topological content of the converse criterion. -/
-theorem exists_base_factorization {Z : LocallyRingedSpace.{u}} (i : Z ⟶ X) (f : Y ⟶ X)
-    (hi : Topology.IsEmbedding i.base) (hr : Set.range f.base ⊆ Set.range i.base) :
-    ∃ b : Y.toTopCat ⟶ Z.toTopCat, b ≫ i.base = f.base := by
-  choose b hb using fun y : Y => hr (Set.mem_range_self y)
-  have hcont : Continuous b := by
-    rw [hi.isInducing.continuous_iff]
-    exact (show Continuous f.base from f.base.hom.continuous).congr fun y => (hb y).symm
-  exact ⟨TopCat.ofHom ⟨b, hcont⟩, TopCat.hom_ext (ContinuousMap.ext hb)⟩
-
-/-- The first half of the converse, in its usable form: if the canonical map `f^* J ⟶ 𝒪_Y`
-vanishes then the underlying continuous map of `f` factors through the closed subspace cut out by
-`j`. -/
-theorem exists_base_factorization_of_pullbackIdealMap_eq_zero [Mono j]
-    (D : ClosedSubspaceData X J j) (f : Y ⟶ X) (hf : pullbackIdealMap f J j = 0) :
-    ∃ b : Y.toTopCat ⟶ D.space.toTopCat, b ≫ D.inclusion.base = f.base :=
-  exists_base_factorization D.inclusion f
-    (IsClosedImmersion.isClosedEmbedding (i := D.inclusion.toShHom)).isEmbedding
-    (D.range_eq_support ▸ range_base_subset_quotientSupport f hf)
-
-/-- The map `i_* 𝒪_D ⟶ f_* 𝒪_Y` of sheaves of `𝒪_X`-modules obtained from the vanishing of the
-canonical map `f^* J ⟶ 𝒪_Y`: the structure-sheaf map `𝒪_X ⟶ f_* 𝒪_Y` kills `j`, hence descends to
-the quotient `𝒪_X / J`, which `D.quotientIso` identifies with `i_* 𝒪_D`. -/
-noncomputable def quotientStructureSheafMap [Mono j] (D : ClosedSubspaceData X J j) {f : Y ⟶ X}
-    (hf : pullbackIdealMap f J j = 0) :
-    (SheafOfModules.pushforward (structureSheafHom D.inclusion.toShHom)).obj
-        (SheafOfModules.unit (structureSheafRing D.space.toRingedSpace)) ⟶
-      (SheafOfModules.pushforward (structureSheafHom f.toShHom)).obj
-        (SheafOfModules.unit (structureSheafRing Y.toRingedSpace)) :=
-  D.quotientIso.inv ≫ cokernel.desc j _ ((pullbackIdealMap_eq_zero_iff f J j).1 hf)
-
-/-- The second half of the converse: the descended map `i_* 𝒪_D ⟶ f_* 𝒪_Y` is compatible with the
-structure-sheaf maps, which is what makes it the map on structure sheaves of a factorization of
-`f` through the closed subspace. -/
-theorem unitToPushforwardObjUnit_comp_quotientStructureSheafMap [Mono j]
-    (D : ClosedSubspaceData X J j) {f : Y ⟶ X} (hf : pullbackIdealMap f J j = 0) :
-    SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.inclusion.toShHom) ≫
-        quotientStructureSheafMap D hf =
-      SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toShHom) := by
-  rw [quotientStructureSheafMap, ← D.quotientIso_compat, Category.assoc, Iso.hom_inv_id_assoc,
-    cokernel.π_desc]
+/-- A morphism `f : Y ⟶ X` factors through the closed subspace of the ideal sheaf `J` if and only
+if `f^* J ⟶ 𝒪_Y` is zero. -/
+@[stacks 01HP "factorization criterion"]
+theorem factorsThrough_closedSubspace_iff
+    {J : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)}
+    {j : J ⟶ SheafOfModules.unit (structureSheafRing X.toRingedSpace)} [Mono j]
+    (D : ClosedSubspaceData X J j) (f : Y ⟶ X) :
+    (∃ g : Y ⟶ D.space, g ≫ D.inclusion = f) ↔ pullbackIdealMap f J j = 0 := by
+  have hj : j ≫ SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toShHom) =
+      D.idealIso.hom ≫ kernel.ι _ ≫
+        SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toShHom) := by
+    rw [← Category.assoc, D.idealIso_compat]
+  rw [pullbackIdealMap_eq_zero_iff, hj]
+  refine ⟨fun ⟨g, hg⟩ ↦ ?_, fun h ↦ (existsUnique_factorization D.inclusion f ?_).exists⟩
+  · rw [← hg, comp_unitToPushforwardObjUnit_comp_eq_zero g _ _ (kernel.condition _), comp_zero]
+  · exact (cancel_epi D.idealIso.hom).1 (h.trans comp_zero.symm)
 
 end DCAG.ClosedImmersion
-
-end

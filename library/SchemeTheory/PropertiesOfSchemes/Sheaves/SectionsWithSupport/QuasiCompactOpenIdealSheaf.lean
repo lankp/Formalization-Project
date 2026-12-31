@@ -2,29 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Sheaves/SectionsWithSupport/QuasiCompactOpenIdealSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import Preliminaries.MoreOnAlgebra.Fitting.Basic
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
 public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
+public import SchemeTheory.GroupoidSchemes.IdealSheafComap
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleSectionsBaseChange
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
 /-!
 # Quasi-compact opens and ideal sheaves of finite type
 
-On a quasi-compact scheme, the complement of the support of a quasi-coherent ideal sheaf of
-finite type is a quasi-compact open.
-
 ## Main results
 
-* `AlgebraicGeometry.isCompact_compl_zeroLocus_inter_of_fg`: inside an affine open, the
-  complement of the zero locus of a finitely generated ideal is quasi-compact.
-* `AlgebraicGeometry.isCompact_of_forall_isCompact_inter_affineOpens`: on a quasi-compact
-  scheme, an open is quasi-compact as soon as its intersection with every affine open is.
-* `AlgebraicGeometry.isCompact_of_isFiniteType_of_support_eq_compl`: the complement of the
-  support of a finite type ideal sheaf on a quasi-compact scheme is quasi-compact.
+* `AlgebraicGeometry.isCompact_of_isFiniteType_of_support_eq_compl`: on a quasi-compact scheme, the
+  complement of the support of an ideal sheaf of finite type is quasi-compact.
 
 ## References
 
@@ -47,8 +47,8 @@ add_to_ega "I 1.1.10" "more general"
   AlgebraicGeometry.isCompact_iff_finite_and_eq_biUnion_affineOpens
 add_to_ega "IV 1.8.1" AlgebraicGeometry.isCompact_iff_finite_and_eq_biUnion_affineOpens
 
-/-- Inside an affine open `U`, the complement of the zero locus of a finitely generated ideal
-of `Γ(X, U)` is quasi-compact. -/
+/-- In an affine open `U`, the complement of the zero locus of a finitely generated ideal of
+`Γ(X, U)` is quasi-compact. -/
 theorem isCompact_compl_zeroLocus_inter_of_fg {X : Scheme.{u}} {U : X.Opens}
     (hU : IsAffineOpen U) (K : Ideal Γ(X, U)) (hK : K.FG) :
     IsCompact ((X.zeroLocus (U := U) (K : Set Γ(X, U)))ᶜ ∩ U) := by
@@ -63,8 +63,8 @@ theorem isCompact_compl_zeroLocus_inter_of_fg {X : Scheme.{u}} {U : X.Opens}
   obtain ⟨f, -, hx⟩ := h
   exact X.basicOpen_le f hx
 
-/-- On a quasi-compact scheme an open subset is quasi-compact as soon as its intersection with
-every affine open is. -/
+/-- An open of a quasi-compact scheme is quasi-compact if its intersection with every affine open
+is. -/
 theorem isCompact_of_forall_isCompact_inter_affineOpens {X : Scheme.{u}} [CompactSpace X]
     (U : X.Opens) (hU : ∀ V : X.affineOpens, IsCompact ((U : Set X) ∩ (V : Set X))) :
     IsCompact (U : Set X) := by
@@ -83,8 +83,8 @@ theorem isCompact_of_forall_isCompact_inter_affineOpens {X : Scheme.{u}} [Compac
   rw [hUcover]
   exact hs.isCompact_biUnion fun V _ ↦ hU V
 
-/-- On a quasi-compact scheme, the complement of the support of a quasi-coherent ideal sheaf of
-finite type is a quasi-compact open. -/
+/-- An open of a quasi-compact scheme is quasi-compact if its complement is the support of an ideal
+sheaf of finite type. -/
 theorem isCompact_of_isFiniteType_of_support_eq_compl {X : Scheme.{u}} [CompactSpace X]
     (U : X.Opens) (I : X.IdealSheafData) (hI : Scheme.IdealSheafData.IsFiniteType I)
     (hIU : (I.support : Set X) = (U : Set X)ᶜ) : IsCompact (U : Set X) := by
@@ -106,5 +106,3 @@ theorem isCompact_of_isFiniteType_of_support_eq_compl {X : Scheme.{u}} [CompactS
   exact isCompact_compl_zeroLocus_inter_of_fg V.2 (I.ideal V) (hI V)
 
 end AlgebraicGeometry
-
-end

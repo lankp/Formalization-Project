@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/CochainComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,34 +11,23 @@ public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.DifferentialGradedAlgebra.Abelian.Basic
-public import Preliminaries.DifferentialGradedAlgebra.Abelian.ProductCoproduct
-public import Preliminaries.DifferentialGradedAlgebra.Abelian.AbelianComplete
 
 /-!
-# The cochain complex underlying a differential graded module
+# The underlying complex of a differential graded module
 
-A right differential graded module `M` over a differential graded algebra `(A, d)` over a
-commutative ring `R` is in particular a cochain complex of `R`-modules: its degree-`n` term is
-the homogeneous component `M^n` and its differential is the restriction of `d`. This file
-constructs that cochain complex, the cochain map underlying a homomorphism of differential
-graded modules, and the resulting additive forgetful functor
-`Mod_{(A,d)} ⥤ CochainComplex (ModuleCat R) ℤ`.
+A right differential graded `A`-module `M` is a cochain complex of `R`-modules with terms `M^n`.
+This is an additive functor to `CochainComplex (ModuleCat R) ℤ`.
 
 ## Main definitions
 
-* `DifferentialGradedModule.gradedDifferential`: the differential restricted to a homogeneous
-  component, as a map `M^n →ₗ[R] M^{n+1}`.
-* `DifferentialGradedModule.toCochainComplex`: the underlying cochain complex of `R`-modules.
-* `DifferentialGradedModule.Hom.gradedMap`: a homomorphism restricted to a homogeneous
-  component.
-* `DifferentialGradedModule.Hom.toCochainMap`: the underlying cochain map of a homomorphism.
-* `DifferentialGradedModule.forgetToCochainComplex`: the additive functor forgetting the right
-  action.
+* `DifferentialGradedModule.toCochainComplex`: the underlying complex
+* `DifferentialGradedModule.Hom.gradedMap`: a homomorphism in degree `n`
+* `DifferentialGradedModule.Hom.toCochainMap`: the map of complexes of a homomorphism
+* `DifferentialGradedModule.forgetToCochainComplex`: the forgetful functor
 
 ## Main results
 
-* `DifferentialGradedModule.leibniz_apply`: the Leibniz rule holds for an arbitrary, not
-  necessarily homogeneous, element of the algebra.
+* `DifferentialGradedModule.leibniz_apply`: the Leibniz rule for all elements of `A`
 
 ## References
 
@@ -95,6 +84,14 @@ def toCochainComplex (M : DifferentialGradedModule.{u, v, w} A) :
     M.toCochainComplex.d n (n + 1) = ModuleCat.ofHom (M.gradedDifferential n) := by
   simp [toCochainComplex]
 
+/-- The differential of `toCochainComplex` from degree `n` to degree `m = n + 1` is the differential
+of `M` on elements. -/
+theorem toCochainComplex_d_apply (M : DifferentialGradedModule.{u, v, w} A) {n m : ℤ}
+    (hm : n + 1 = m)
+    (x : M.grading n) : (M.toCochainComplex.d n m x : M.grading m).val = M.d x := by
+  subst m
+  exact congrArg (fun g ↦ (g.hom x).1) (toCochainComplex_d ..)
+
 /-- A homomorphism of differential graded modules restricted to a homogeneous component. -/
 def Hom.gradedMap {M : DifferentialGradedModule.{u, v, w} A}
     {N : DifferentialGradedModule.{u, v, w'} A} (f : Hom M N) (n : ℤ) :
@@ -103,7 +100,7 @@ def Hom.gradedMap {M : DifferentialGradedModule.{u, v, w} A}
   map_add' x y := Subtype.ext (f.toFun.map_add (x : M.M) (y : M.M))
   map_smul' r x := Subtype.ext (f.toFun.map_smul r (x : M.M))
 
-/-- `Hom.gradedMap` is the homomorphism on underlying elements. -/
+/-- On elements, `Hom.gradedMap` is the homomorphism. -/
 @[simp] theorem Hom.gradedMap_apply {M : DifferentialGradedModule.{u, v, w} A}
     {N : DifferentialGradedModule.{u, v, w'} A}
     (f : Hom M N) (n : ℤ) (x : M.grading n) :
@@ -117,7 +114,7 @@ def Hom.toCochainMap {M N : DifferentialGradedModule.{u, v, w} A} (f : Hom M N) 
     ext x; apply Subtype.ext
     exact (LinearMap.congr_fun f.map_d (x : M.grading n).val).symm)
 
-/-- The degree-`n` component of `Hom.toCochainMap` is `Hom.gradedMap`. -/
+/-- In degree `n`, `Hom.toCochainMap` is `Hom.gradedMap`. -/
 @[simp] theorem Hom.toCochainMap_f {M N : DifferentialGradedModule.{u, v, w} A}
     (f : Hom M N) (n : ℤ) :
     f.toCochainMap.f n = ModuleCat.ofHom (f.gradedMap n) := rfl

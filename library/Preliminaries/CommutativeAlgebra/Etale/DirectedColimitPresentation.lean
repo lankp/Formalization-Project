@@ -2,65 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Etale/DirectedColimitPresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Etale.Basic
-public import Mathlib.RingTheory.Extension.Presentation.Submersive
-public import Mathlib.RingTheory.Smooth.StandardSmoothOfFree
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.DirectedColimit
+public import Mathlib.RingTheory.Smooth.StandardSmoothCotangent
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.DirectedColimit
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Standard étale presentations over a directed colimit of rings
+# Étale presentations over a directed colimit of rings
 
-Let `(G i)` be a directed system of commutative rings with colimit `A`, and let `B` be presented as
-`A[x_k : k ∈ κ] ⧸ (g_k : k ∈ κ)` with `κ` finite and Jacobian determinant
-`Δ = det (∂g_l/∂x_k)` invertible in `B`, so that `A → B` is étale by the standard-étale criterion.
-This file shows that the whole picture descends to a stage: there are an index `j`, polynomials
-`g_{k,j}` over `G j` lifting the `g_k`, and the Jacobian determinant of the lifted family is again
-invertible, so that `G j → G j[x] ⧸ (g_{·,j})` is étale; moreover the quotient over `A` is the base
-change of the quotient over `G j` along `G j → A`.
+Let `A` be the colimit of a directed system `(G i)` of rings.
+
+## Main definitions
+
+* `Algebra.tensorQuotientSpanEquiv`: the isomorphism `T ⊗[R] (R[x] ⧸ (g)) ≃ T[x] ⧸ (g)`.
 
 ## Main results
 
-* `Algebra.etale_mvPolynomialQuotient_of_isUnit_det`: the standard-étale criterion in the form it
-  is used here — a square family of polynomials whose Jacobian determinant is invertible in the
-  quotient presents an étale algebra.  This is the special case of Stacks 00U9 /
-  `Algebra.Etale.iff_isStandardSmoothOfRelativeDimension_zero` that the source invokes.
-* `MvPolynomial.exists_ge_isUnit_detJacobian_of_directed`: invertibility of the Jacobian
-  determinant descends to a stage.
-* `MvPolynomial.exists_ge_etale_quotient_of_directed`: hence the presentation at that stage is
-  étale over that stage.
-* `Algebra.tensorQuotientSpanEquiv`: `T ⊗[R] (R[x] ⧸ (g)) ≃ₐ[T] T[x] ⧸ (g)`, the base change of a
-  finitely presented quotient of a polynomial ring.
-* `MvPolynomial.nonempty_quotientSpanEquiv_tensor_of_le` and
-  `MvPolynomial.nonempty_quotientSpanEquiv_tensor_of_directed`: the two instances of that
-  equivalence used in Stacks 07SQ, namely `B_j ≅ B_i ⊗_{A_i} A_j` for `j ≥ i` and
-  `B ≅ B_i ⊗_{A_i} A`.
-* `MvPolynomial.exists_ge_surjective_comap_quotient_of_directed`: if `Spec B → Spec A` is
-  surjective then `Spec B_j → Spec (G j)` is surjective for some `j ≥ i`, with `B_j` the
-  presentation at the stage `j`.
-
-## Implementation notes
-
-The lifting of the polynomials themselves is
-`MvPolynomial.exists_ge_forall_map_eq_of_directed`, and the descent of invertibility is
-`MvPolynomial.exists_ge_isUnit_quotientMk_of_directed`; both live in
-`Preliminaries.CommutativeAlgebra.MvPolynomial.DirectedColimit`.  What is added here is the
-identification
-of the Jacobian determinant of a base-changed family with the base change of the Jacobian
-determinant, `MvPolynomial.map_detJacobian`, which turns the descent of invertibility of `Δ` into
-the descent of invertibility of `Δ_j`, and the packaging through Mathlib's
-`Algebra.PreSubmersivePresentation.naive`.
-
-The base change `Algebra.tensorQuotientSpanEquiv` is Mathlib's
-`Algebra.Presentation.baseChange` of the naive presentation, read through
-`Algebra.Presentation.quotientEquiv`; nothing else is needed, so no tensor-product computation
-appears.  The two corollaries are stated with `letI := _.toAlgebra` because a transition map of a
-directed system of rings is a bare ring map, not an `Algebra` instance.
+* `Algebra.etale_mvPolynomialQuotient_of_isUnit_det`: `n` polynomials in `n` variables whose
+  Jacobian determinant is invertible in the quotient present an étale algebra.
+* `MvPolynomial.exists_ge_isUnit_detJacobian_of_directed`,
+  `MvPolynomial.exists_ge_etale_quotient_of_directed`: if the Jacobian determinant is invertible
+  over `A`, then it is invertible over some `G j`, and the presentation over `G j` is étale.
+* `MvPolynomial.exists_ge_surjective_comap_quotient_of_directed`: if the algebra over `A` is
+  surjective on spectra, then so is its model over some `G j`.
 
 ## References
 
@@ -101,11 +69,8 @@ end MvPolynomial
 
 namespace Algebra
 
-/-- **A square family of polynomials with invertible Jacobian determinant presents an étale
-algebra.**  If `g : κ → R[x_k : k ∈ κ]` is a family of polynomials indexed by the variables, with
-`κ` finite, whose Jacobian determinant is invertible in `R[x] ⧸ (g)`, then `R[x] ⧸ (g)` is étale
-over `R`.  This is the direction of Stacks 00U9 used to recognise a standard-étale presentation,
-via `Algebra.Etale.iff_isStandardSmoothOfRelativeDimension_zero`. -/
+/-- A family of polynomials over `R`, indexed by the finitely many variables, whose Jacobian
+determinant is invertible in `R[x] ⧸ (g)` presents an étale `R`-algebra. -/
 @[sga "1 I 7.4" "(F)"]
 theorem etale_mvPolynomialQuotient_of_isUnit_det {R : Type u} [CommRing R] {κ : Type*} [Fintype κ]
     [DecidableEq κ] (g : κ → MvPolynomial κ R)
@@ -118,8 +83,8 @@ theorem etale_mvPolynomialQuotient_of_isUnit_det {R : Type u} [CommRing R] {κ :
   have hjac : (PreSubmersivePresentation.naive (v := g) (R := R) _root_.id
       Function.injective_id).jacobian
       = Ideal.Quotient.mk (Ideal.span (Set.range g)) (detJacobian g) := by
-    rw [PreSubmersivePresentation.jacobian_eq_jacobiMatrix_det, hmat, detJacobian]
-    rfl
+    rw [PreSubmersivePresentation.jacobian_eq_jacobiMatrix_det]
+    exact congrArg (fun M ↦ algebraMap _ _ (Matrix.det M)) hmat
   have : IsStandardSmoothOfRelativeDimension 0 R (MvPolynomial κ R ⧸ Ideal.span (Set.range g)) :=
     SubmersivePresentation.isStandardSmoothOfRelativeDimension
       { __ := PreSubmersivePresentation.naive (v := g) _root_.id Function.injective_id
@@ -135,11 +100,9 @@ namespace MvPolynomial
 variable {ι : Type u} [Preorder ι] {G : ι → Type v} [∀ i, CommRing (G i)]
   {f : ∀ i j, i ≤ j → G i →+* G j} {A : Type w} [CommRing A] {φ : ∀ i, G i →+* A}
 
-/-- **Invertibility of the Jacobian determinant descends to a stage.**  Let `g` be a square family
-of polynomials over a stage `G i` of a directed system with colimit `A`.  If the Jacobian
-determinant of the image family over `A` is invertible in `A[x] ⧸ (g)`, then at some later stage
-`j` the Jacobian determinant of the image family over `G j` is already invertible in
-`G j[x] ⧸ (g)`. -/
+/-- Let `g` be a family of polynomials over `G i`, indexed by the variables. If its Jacobian
+determinant is invertible in `A[x] ⧸ (g)`, then it is invertible in `G j[x] ⧸ (g)` for some
+`j ≥ i`. -/
 theorem exists_ge_isUnit_detJacobian_of_directed [IsDirectedOrder ι]
     [DirectedSystem G fun i j h ↦ f i j h]
     (hφ : ∀ i j (h : i ≤ j) (x : G i), φ j (f i j h x) = φ i x)
@@ -156,12 +119,9 @@ theorem exists_ge_isUnit_detJacobian_of_directed [IsDirectedOrder ι]
     exists_ge_isUnit_quotientMk_of_directed hφ hsurj hzero g (detJacobian g) hg
   exact ⟨j, hij, by rwa [map_detJacobian] at hj⟩
 
-/-- **A standard-étale presentation over a directed colimit of rings descends to a stage.**  Let
-`(G i)` be a directed system of rings with colimit `A` and let `B = A[x_k : k ∈ κ] ⧸ (g_k)` be a
-standard-étale presentation, with `κ` finite and the Jacobian determinant invertible in `B`, whose
-relations are the images of polynomials `g` over a stage `G i`.  Then at some later stage `j` the
-family of images of `g` over `G j` again has invertible Jacobian determinant, and so presents an
-étale `G j`-algebra. -/
+/-- Let `g` be a family of polynomials over `G i`, indexed by the variables. If its Jacobian
+determinant is invertible in `A[x] ⧸ (g)`, then `G j[x] ⧸ (g)` is étale over `G j` for some
+`j ≥ i`. -/
 theorem exists_ge_etale_quotient_of_directed [IsDirectedOrder ι]
     [DirectedSystem G fun i j h ↦ f i j h]
     (hφ : ∀ i j (h : i ≤ j) (x : G i), φ j (f i j h x) = φ i x)
@@ -176,10 +136,8 @@ theorem exists_ge_etale_quotient_of_directed [IsDirectedOrder ι]
     exists_ge_isUnit_detJacobian_of_directed hφ hsurj hzero g hg
   exact ⟨j, hij, Algebra.etale_mvPolynomialQuotient_of_isUnit_det _ hj⟩
 
-/-- **Every polynomial relation over a directed colimit comes from a stage.**  Restated for a
-square family, this is the first step of the descent: the `κ` polynomials `g_k` cutting out `B`
-are the images of `κ` polynomials over a single stage, which may be taken above any prescribed
-stage. -/
+/-- Finitely many polynomials over the colimit `A` are the images of polynomials over some `G j`,
+where `j` may be taken above any given index. -/
 theorem exists_ge_forall_map_eq_square_of_directed [IsDirectedOrder ι] [Nonempty ι]
     [DirectedSystem G fun i j h ↦ f i j h]
     (hφ : ∀ i j (h : i ≤ j) (x : G i), φ j (f i j h x) = φ i x)
@@ -194,10 +152,7 @@ end MvPolynomial
 
 namespace Algebra
 
-/-- **Base change of a quotient of a polynomial ring.**  For a commutative ring `R`, an `R`-algebra
-`T` and a family `v` of polynomials over `R`, the base change to `T` of `R[x] ⧸ (v)` is
-`T[x] ⧸ (v)`, where the relations are read as polynomials over `T`.  This is Mathlib's base change
-of the naive presentation. -/
+/-- The base change to `T` of `R[x] ⧸ (v)` is `T[x] ⧸ (v)`. -/
 noncomputable def tensorQuotientSpanEquiv (R : Type u) [CommRing R] (T : Type v) [CommRing T]
     [Algebra R T] {ιp : Type*} {σ : Type*} (v : ιp → MvPolynomial σ R) :
     T ⊗[R] (MvPolynomial σ R ⧸ Ideal.span (Set.range v))
@@ -215,9 +170,9 @@ namespace MvPolynomial
 variable {ι : Type u} [Preorder ι] {G : ι → Type v} [∀ i, CommRing (G i)]
   {f : ∀ i j, i ≤ j → G i →+* G j} {A : Type w} [CommRing A] {φ : ∀ i, G i →+* A}
 
-/-- **The presentation at a later stage is the base change of the presentation at an earlier one.**
-For `i ≤ j` in a directed system of rings and a family `g` of polynomials over `G i`, the quotient
-`G j[x] ⧸ (g)` is the base change of `G i[x] ⧸ (g)` along the transition map `G i → G j`. -/
+/-- For `i ≤ j` in a directed system of rings and a family `g` of polynomials over `G i`, the
+quotient `G j[x] ⧸ (g)` is the base change of `G i[x] ⧸ (g)` along the transition map
+`G i → G j`. -/
 theorem nonempty_quotientSpanEquiv_tensor_of_le {κ : Type*} {σ : Type*} {i j : ι} (h : i ≤ j)
     (g : κ → MvPolynomial σ (G i)) :
     letI := (f i j h).toAlgebra
@@ -226,18 +181,9 @@ theorem nonempty_quotientSpanEquiv_tensor_of_le {κ : Type*} {σ : Type*} {i j :
   letI := (f i j h).toAlgebra
   ⟨Algebra.tensorQuotientSpanEquiv (G i) (G j) g⟩
 
-/-- **Surjectivity on spectra descends to a stage, for the presentation at that stage.**  Let
-`(G i)` be a directed system of rings with colimit `A`, let `g` be a finite family of polynomials
-over a stage `G i` in finitely many variables, and let `D` be a ring with ring maps `χ : A → D` and
-`θ : G i[x] ⧸ (g) → D` making the square commute.  If `Spec D → Spec A` is surjective, then
-`Spec (G j[x] ⧸ (g)) → Spec (G j)` is surjective for some `j ≥ i`.
-
-This is part (4) of the commutative-algebra core of Stacks 07SQ, in the presented form in which
-the source states it: `D` is the coordinate ring `B` of the étale chart over the limit and
-`G i[x] ⧸ (g)` its model `B_i` at the stage `i`.  It combines
-`PrimeSpectrum.exists_ge_surjective_comap_tensorProduct_of_directed`, which produces the stage,
-with `nonempty_quotientSpanEquiv_tensor_of_le`, which identifies the base change with the
-presentation at that stage. -/
+/-- Let `g` be a finite family of polynomials over `G i`, and let `D` be an `A`-algebra with a
+compatible map `G i[x] ⧸ (g) → D`. If `Spec D → Spec A` is surjective, then
+`Spec (G j[x] ⧸ (g)) → Spec (G j)` is surjective for some `j ≥ i`. -/
 theorem exists_ge_surjective_comap_quotient_of_directed [IsDirectedOrder ι]
     [DirectedSystem G fun i j h ↦ f i j h]
     (hφ : ∀ i j (h : i ≤ j) (x : G i), φ j (f i j h x) = φ i x)
@@ -262,5 +208,3 @@ theorem exists_ge_surjective_comap_quotient_of_directed [IsDirectedOrder ι]
   exact ⟨j, hij, PrimeSpectrum.surjective_comap_algebraMap_of_algEquiv e hs⟩
 
 end MvPolynomial
-
-end

@@ -5,6 +5,30 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
+public import SchemeTheory.Divisors.ZeroSchemeExactSequence
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.HProjective
+public import SchemeTheory.MorphismsOfSchemes.PowerFamilyBridge.Ample
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistMono.Assembly
+public import SchemeTheory.ConstructionsOfSchemes.ProjRepresentsF1.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.Categories.Abelian.InjectiveResolutionLift
 public import SchemeTheory.CohomologyOfSchemes.AmpleTwistAcyclicity.Basic
 public import SchemeTheory.PropertiesOfSchemes.AmplePullback.TensorPowerTensor
 public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.KernelGlue
@@ -82,7 +106,7 @@ attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 theorem _root_.DCAG.Ample.isZero_of_isZero_tensorObj_tensorPowModule {X : Scheme.{u}}
     (F L : X.Modules) [IsInvertibleModule X L] (n : ℤ)
     (h : IsZero (MonoidalCategory.tensorObj F (tensorPowModule X L n))) : IsZero F := by
-  have := DCAG.AmpleGlobalGeneration.isEquivalence_tensorRight L n
+  have := DCAG.AmpleGlobalGeneration.isEquivalence_tensorRight (tensorPowModule X L n)
   let T := MonoidalCategory.tensorRight (tensorPowModule X L n)
   have h' : IsZero (T.obj F) := h
   exact (T.asEquivalence.inverse.map_isZero h').of_iso (T.asEquivalence.unitIso.app F)
@@ -94,7 +118,7 @@ theorem _root_.DCAG.Ample.isZero_tensorModules_tensorPowModule_iff {X : Scheme.{
   let e := DCAG.AmplePullbackPart1.tensorIsoTensorModules X F (tensorPowModule X L n)
   refine ⟨fun h ↦ DCAG.Ample.isZero_of_isZero_tensorObj_tensorPowModule F L n (h.of_iso e),
     fun h ↦ IsZero.of_iso ?_ e.symm⟩
-  have := DCAG.AmpleGlobalGeneration.isEquivalence_tensorRight L n
+  have := DCAG.AmpleGlobalGeneration.isEquivalence_tensorRight (tensorPowModule X L n)
   exact (MonoidalCategory.tensorRight (tensorPowModule X L n)).map_isZero h
 
 /-- Let `q : X ⟶ Y` be a morphism with `Y` quasi-compact, `ℒ` an invertible `𝒪_X`-module ample
@@ -107,7 +131,7 @@ theorem exists_isZero_of_isZero_pushforward {X Y : Scheme.{u}} {q : X ⟶ Y} [Co
       IsZero ((Scheme.Modules.pushforward q).obj
         (tensorModules X F (tensorPowModule X L (l : ℤ)))) → IsZero F := by
   obtain ⟨m, B, hB, hcov⟩ :=
-    DCAG.AlgebraicGeometry.UniformVanishing.exists_fin_affineOpen_cover Y
+    exists_fin_affine_cover_of_isCompact (⊤ : Y.Opens) (by simpa using isCompact_univ)
   have key (j : Fin m) : ∃ N : ℕ, ∀ l : ℕ, N ≤ l →
       IsZero ((Scheme.Modules.pushforward q).obj
         (tensorModules X F (tensorPowModule X L (l : ℤ)))) →
@@ -115,7 +139,7 @@ theorem exists_isZero_of_isZero_pushforward {X Y : Scheme.{u}} {q : X ⟶ Y} [Co
     obtain ⟨n₀, hn₀⟩ := DCAG.AmpleLocalGeneration.isEventuallyGloballyGenerated_of_isAmple _
       (hL.isAmple_preimage q L (B j) (hB j))
       ((Scheme.Modules.restrictFunctor (q ⁻¹ᵁ B j).ι).obj F) inferInstance
-      (AlgebraicGeometry.isFiniteType_restrict (q ⁻¹ᵁ B j).ι F)
+      (DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteType_restrict (q ⁻¹ᵁ B j).ι F)
     refine ⟨n₀.toNat, fun l hl hz ↦ ?_⟩
     obtain ⟨σ, -⟩ := hn₀ l (by lia)
     refine DCAG.Ample.isZero_of_isZero_tensorObj_tensorPowModule _

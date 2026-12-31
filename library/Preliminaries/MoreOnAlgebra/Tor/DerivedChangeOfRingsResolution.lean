@@ -2,37 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Tor/DerivedChangeOfRingsResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
 public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
 
 /-!
-# The resolution step for the derived extension-of-scalars adjunction
+# The unit of the derived adjunction of extension of scalars at an arbitrary object
 
-The unit and counit of `CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction`
-(Stacks 0GMT) are known on objects of the form `DerivedCategory.Q.obj X`, and the unit only where
-the model comparison is invertible at `X`, that is — by
-`CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat` — at K-flat `X`. This
-module computes both at an arbitrary object, by transport along an isomorphism to such a model.
+The unit of the adjunction between derived extension and restriction of scalars is the degreewise
+unit at a K-flat complex. Every object of `D(R)` is isomorphic to the image of such a complex, which
+gives the unit at every object.
 
 ## Main results
 
-* `CategoryTheory.Adjunction.unit_app_eq_of_iso` and
-  `CategoryTheory.Adjunction.counit_app_eq_of_iso` — the unit and the counit of an adjunction at an
-  object are conjugate to those at any isomorphic object;
-* `CochainComplex.DerivedExtensionScalars.exists_kFlat_model` — every object of `D(R)` is
-  isomorphic to `DerivedCategory.Q` of a K-flat complex, at the universes of the adjunction;
-* `CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction_unit_app_eq_of_model`
-  and `..._counit_app_eq_of_model` — the unit and the counit at an arbitrary object, presented
-  through a chosen model.
+* `CochainComplex.DerivedExtensionScalars.exists_kFlat_model`: every object has a K-flat model.
+* `CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction_unit_app_eq_of_model`:
+  the unit in terms of a K-flat model.
 
 ## References
 
-* [The Stacks Project, Tag 0GMT](https://stacks.math.columbia.edu/tag/0GMT)
-* [The Stacks Project, Tag 06Y4](https://stacks.math.columbia.edu/tag/06Y4)
+* [Stacks Project, Tag 0GMT](https://stacks.math.columbia.edu/tag/0GMT)
+* [Stacks Project, Tag 06Y4](https://stacks.math.columbia.edu/tag/06Y4)
 -/
 
 @[expose] public noncomputable section
@@ -46,11 +40,9 @@ universe v₁ v₂ u₁ u₂
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R)
 
-/-- **The resolution step for the unit of an adjunction.** The unit at an object `Z` is the unit
-at any isomorphic object `Z'`, conjugated by the isomorphism. -/
+/-- The unit at `Z` is the unit at an isomorphic object `Z'`, conjugated by the isomorphism. -/
 theorem unit_app_eq_of_iso {Z Z' : C} (φ : Z ≅ Z') :
     adj.unit.app Z = φ.hom ≫ adj.unit.app Z' ≫ R.map (L.map φ.inv) := by
-  rw [← Category.assoc, ← adj.unit_naturality, Category.assoc, ← R.map_comp, ← L.map_comp]
   simp
 
 end CategoryTheory.Adjunction
@@ -60,9 +52,7 @@ namespace CochainComplex.DerivedExtensionScalars
 universe uR uA uM wR wA
 
 set_option linter.checkUnivs false in
-/-- **Stacks 06Y4 at the universes of the extension-of-scalars adjunction.** Every object of
-`D(R)` is isomorphic to `DerivedCategory.Q` of a K-flat complex, with the K-flatness spelled as
-`CochainComplex.KFlat.{uR, max uM uA}`. -/
+/-- Every object of `D(R)` is isomorphic to the image of a K-flat complex. -/
 theorem exists_kFlat_model {R : Type uR} [CommRing R]
     [HasDerivedCategory.{wR} (ModuleCat.{max uR uA uM} R)]
     (Z : DerivedCategory (ModuleCat.{max uR uA uM} R)) :
@@ -74,11 +64,9 @@ theorem exists_kFlat_model {R : Type uR} [CommRing R]
   have := hq
   exact ⟨X, hX, ⟨e.symm ≪≫ (asIso (DerivedCategory.Q.map q)).symm⟩⟩
 
-/-- **The unit of Stacks 0GMT at an arbitrary object.** Given an isomorphism `φ` from an object
-`Z` of `D(R)` to `DerivedCategory.Q` of a K-flat complex `X`, the unit at `Z` is the degreewise
-unit of the extension–restriction adjunction on cochain complexes at `X`, read through
-`CategoryTheory.Functor.mapDerivedCategoryFactors` and back along the comparison, and conjugated
-by `φ`. -/
+/-- Let `φ` be an isomorphism from `Z` to the image of a K-flat complex `X`. The unit of the derived
+adjunction at `Z` is the degreewise unit at `X`, followed by the inverse of the comparison and
+conjugated by `φ`. -/
 theorem derivedExtensionScalarsAdjunction_unit_app_eq_of_model
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
     [HasDerivedCategory.{wR} (ModuleCat.{max uR uA uM} R)]
@@ -125,5 +113,3 @@ theorem derivedExtensionScalarsAdjunction_unit_app_eq_of_model
     derivedExtensionScalarsAdjunction_unit_app_eq.{uR, uA, uM} f F comparison X]
 
 end CochainComplex.DerivedExtensionScalars
-
-end

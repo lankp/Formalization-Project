@@ -2,84 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/StalkRestrictOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Geometry.RingedSpace.Stalks
+public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 public import Preliminaries.CohomologyOfSheaves.Homology.StrictlyPerfectRestriction
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Defs
 public import Preliminaries.SheavesOfModules.Colimits
 
 /-!
-# Restricting to an open does not change the stalk of a sheaf of modules
-
-Let `f : Z ⟶ Y` be an open embedding of topological spaces, let `O` be a sheaf of rings on `Y`
-and let `z : Z`. Restricting along `f` sends a sheaf of `O`-modules `M` to a sheaf of modules
-over the restricted sheaf of rings `O|_Z` (`DCAG.SheafOfModules.restrictSheafOfModules`), and
-on underlying presheaves this is precomposition with `V ↦ f '' V`. Since the opens of the form
-`f '' V` with `z ∈ V` are cofinal among the open neighbourhoods of `f z`, the stalk of `M|_Z`
-at `z` is the stalk of `M` at `f z`.
-
-This file proves that, as an isomorphism which is *natural in the module* and *semilinear* over
-the corresponding isomorphism `(O|_Z)_z ≅ O_{f z}` of stalk rings. Both underlying
-identifications are Mathlib's `AlgebraicGeometry.PresheafedSpace.restrictStalkIso`, read on the
-presheafed space `(Y, O)` for the rings and on the presheafed space `(Y, M)` of underlying
-abelian groups for the modules; the content added here is that the second is semilinear over the
-first, and that it is natural in `M`.
+# Stalks of the restriction to an open set
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.restrictStalkRingIso`: the isomorphism `(O|_Z)_z ≅ O_{f z}` of stalk
-  rings.
-* `DCAG.SheafOfModules.restrictStalkAddIso`: the isomorphism `(M|_Z)_z ≅ M_{f z}` of stalks of
-  abelian groups.
-* `DCAG.SheafOfModules.stalkRestrictHom` and `DCAG.SheafOfModules.stalkRestrictIso`: the
-  previous isomorphism read as a map of `(O|_Z)_z`-modules, the target carrying the action
-  obtained by restricting scalars along `restrictStalkRingIso`.
-* `DCAG.SheafOfModules.stalkRestrictNatIso`: **the comparison, as an isomorphism of
-  functors** `restrictSheafOfModules hf O ⋙ stalkFunctor (O|_Z) z ≅ stalkFunctor O (f z) ⋙
-  ModuleCat.restrictScalars restrictStalkRingIso`.
-* `AlgebraicGeometry.RingedSpace.restrictModulesStalkRingIso` and
-  `AlgebraicGeometry.RingedSpace.restrictModulesStalkNatIso`: the same for the restriction of
-  `O_W`-modules to an open `U` of a bare ringed space `W`, at a point `y ∈ U`.
-
-## Main results
-
-* `DCAG.SheafOfModules.restrictStalkAddIso_hom_smul`: **semilinearity.** The identification of
-  stalks of modules carries `r • m` to `(restrictStalkRingIso r) • (identification of m)`.
-* `DCAG.SheafOfModules.restrictStalkAddIso_hom_stalkMap`: the identification is natural in
-  the sheaf of modules.
-
-## Implementation notes
-
-**Why this is not the scheme-level statement.** For modules on a *scheme* there is a
-restriction functor along an open immersion and a stalk comparison for it. The ringed spaces
-this file is about need not be schemes — the motivating case is `(X, f⁻¹O_Y)` for a continuous
-map `f` — so none of that applies, and the comparison has to be built from the bare
-presheafed-space statement.
-
-**Everything is definitional except the scalars.** `restrictSheafOfRings` and
-`restrictSheafOfModules` are precomposition with `V ↦ f '' V` on underlying presheaves, which is
-exactly how `AlgebraicGeometry.PresheafedSpace.restrict` defines the restricted structure
-presheaf. So `((Y, O).restrict hf).presheaf` *is* `(O|_Z).obj` and `((Y, M).restrict hf).presheaf`
-*is* `(M|_Z).val.presheaf`, and Mathlib's `restrictStalkIso` can be used verbatim in `RingCat`
-and in `AddCommGrpCat`. The one genuine statement is the semilinearity, and it is checked on
-germs: there both stalk identifications are
-`AlgebraicGeometry.PresheafedSpace.restrictStalkIso_hom_eq_germ`, which turns the germ of a
-section over `V ⊆ Z` into the germ of the same section over `f '' V`, and the identity to prove
-becomes `PresheafOfModules.germ_ringCat_smul` for `M` over the open `f '' V` of `Y`. The
-reduction of a pair `(r, m)` of stalk elements to germs over a common open uses
-`TopCat.Presheaf.exists_le_germ_eq`, which produces the open for the scalar inside the open for
-the section, so one restriction suffices.
-
-**Naturality** is proved, not assumed: every element of a stalk is the germ of a section
-(`TopCat.Presheaf.exists_germ_eq`), and on the germ over `V` both sides of the square are the
-germ at `f z` of the component of `g` over `f '' V`.
-
-**Universes.** A single universe `u` carries the spaces, the rings and the module sections
-together, as everywhere in the stalk API for sheaves of modules on a space
-(`AlgebraicGeometry.SheafOfModules.stalkFunctor` is stated that way, because the filtered
-colimit computing the stalk is indexed by the opens of the space).
+* `DCAG.SheafOfModules.restrictStalkRingIso`: the stalk of the restriction of a sheaf of rings is
+  that of the sheaf.
+* `DCAG.SheafOfModules.stalkRestrictIso`: the stalk of the restriction of a module is that of the
+  module.
+* `DCAG.SheafOfModules.stalkRestrictNatIso`: the isomorphism `stalkRestrictIso`, natural in the
+  module.
+* `AlgebraicGeometry.RingedSpace.restrictModulesStalkRingIso`: the stalk of the structure sheaf of
+  an open subspace `U` at `y` is that of `W` at `y`.
+* `AlgebraicGeometry.RingedSpace.restrictModulesStalkNatIso`: the stalk of the restriction of a
+  module to an open subspace `U` at `y` is that of the module at `y`.
 
 ## References
 
@@ -101,8 +54,7 @@ section Germ
 variable {X : TopCat.{u}} {R : CategoryTheory.Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
   (x : X)
 
-/-- The stalk at `x` of a morphism of sheaves of modules sends the germ of a section to the germ
-of its image. -/
+/-- On stalks, a morphism of modules sends the germ of a section to that of its image. -/
 theorem stalkFunctor_map_germ_apply {M N : _root_.SheafOfModules.{u} R} (g : M ⟶ N)
     (U : Opens X) (hx : x ∈ U) (m : M.val.obj (op U)) :
     (AlgebraicGeometry.SheafOfModules.stalkFunctor R x).map g
@@ -118,16 +70,13 @@ end Germ
 variable {Y Z : TopCat.{u}} {f : Z ⟶ Y} (hf : IsOpenEmbedding f)
   (O : CategoryTheory.Sheaf (Opens.grothendieckTopology Y) RingCat.{u}) (z : Z)
 
-/-- **The stalk of the restriction of a sheaf of rings to an open is the stalk of the sheaf.**
-This is Mathlib's `AlgebraicGeometry.PresheafedSpace.restrictStalkIso` for the presheafed space
-`(Y, O)` in `RingCat`: the restricted structure presheaf of that presheafed space is
-definitionally `DCAG.SheafOfModules.restrictSheafOfRings hf O`. -/
+/-- The stalk of the restriction of a sheaf of rings is that of the sheaf. -/
 def restrictStalkRingIso :
     TopCat.Presheaf.stalk (C := RingCat.{u}) (restrictSheafOfRings hf O).obj z ≅
       TopCat.Presheaf.stalk (C := RingCat.{u}) O.obj (f z) :=
   PresheafedSpace.restrictStalkIso (⟨Y, O.obj⟩ : PresheafedSpace RingCat.{u}) hf z
 
-/-- `DCAG.SheafOfModules.restrictStalkRingIso_hom_germ` on elements. -/
+/-- The isomorphism `restrictStalkRingIso` sends germs to germs. -/
 theorem restrictStalkRingIso_hom_germ_apply (V : Opens Z) (hz : z ∈ V)
     (r : (restrictSheafOfRings hf O).obj.obj (op V)) :
     (restrictStalkRingIso hf O z).hom
@@ -138,18 +87,14 @@ theorem restrictStalkRingIso_hom_germ_apply (V : Opens Z) (hz : z ∈ V)
 
 variable (M : _root_.SheafOfModules.{u} O)
 
-/-- **The stalk of the restriction of a sheaf of modules to an open is the stalk of the sheaf**,
-as an isomorphism of abelian groups. This is Mathlib's
-`AlgebraicGeometry.PresheafedSpace.restrictStalkIso` for the presheafed space `(Y, M)` in
-`AddCommGrpCat`: the underlying presheaf of abelian groups of the restriction of `M` is
-definitionally the restricted structure presheaf of that presheafed space. -/
+/-- The stalk of the restriction of a module is that of the module, as a group. -/
 def restrictStalkAddIso :
     TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
         ((restrictSheafOfModules.{u} hf O).obj M).val.presheaf z ≅
       TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) M.val.presheaf (f z) :=
   PresheafedSpace.restrictStalkIso (⟨Y, M.val.presheaf⟩ : PresheafedSpace AddCommGrpCat.{u}) hf z
 
-/-- `DCAG.SheafOfModules.restrictStalkAddIso_hom_germ` on elements. -/
+/-- The isomorphism `restrictStalkAddIso` sends germs to germs. -/
 theorem restrictStalkAddIso_hom_germ_apply (V : Opens Z) (hz : z ∈ V)
     (m : ((restrictSheafOfModules.{u} hf O).obj M).val.obj (op V)) :
     (restrictStalkAddIso hf O z M).hom
@@ -160,10 +105,8 @@ theorem restrictStalkAddIso_hom_germ_apply (V : Opens Z) (hz : z ∈ V)
 
 /-! ### Semilinearity -/
 
-/-- Semilinearity on germs: both identifications turn a germ over `V` into the germ of the same
-section over `f '' V`, so the statement becomes the germ-semilinearity of the action of `O` on
-`M` over the open `f '' V` of `Y`. -/
-theorem restrictStalkAddIso_hom_germ_smul (V : Opens Z) (hz : z ∈ V)
+/-- The isomorphism `restrictStalkAddIso` is semilinear on germs. -/
+private theorem restrictStalkAddIso_hom_germ_smul (V : Opens Z) (hz : z ∈ V)
     (r : (restrictSheafOfRings hf O).obj.obj (op V))
     (m : ((restrictSheafOfModules.{u} hf O).obj M).val.obj (op V)) :
     (restrictStalkAddIso hf O z M).hom
@@ -179,12 +122,7 @@ theorem restrictStalkAddIso_hom_germ_smul (V : Opens Z) (hz : z ∈ V)
     restrictStalkRingIso_hom_germ_apply]
   exact PresheafOfModules.germ_ringCat_smul M.val (f z) (hf.functor.obj V) ⟨z, hz, rfl⟩ r m
 
-/-- **The identification of stalks of modules is semilinear** over the identification of stalks
-of rings.
-
-Both stalk elements are germs of sections, and `TopCat.Presheaf.exists_le_germ_eq` produces the
-open for the scalar inside the open for the section, so a single restriction puts both over one
-open `V ∋ z`; there the statement is `DCAG.SheafOfModules.restrictStalkAddIso_hom_germ_smul`. -/
+/-- The isomorphism `restrictStalkAddIso` is semilinear. -/
 theorem restrictStalkAddIso_hom_smul
     (r : TopCat.Presheaf.stalk (C := RingCat.{u}) (restrictSheafOfRings hf O).obj z)
     (m : TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
@@ -204,10 +142,9 @@ theorem restrictStalkAddIso_hom_smul
 
 /-! ### Naturality -/
 
-/-- Naturality on germs: the germ over `V ⊆ Z` of a section of `M|_Z` is carried by both routes
-to the germ at `f z` of the component of `g` over `f '' V`. -/
-theorem restrictStalkAddIso_hom_stalkMap_germ {M N : _root_.SheafOfModules.{u} O} (g : M ⟶ N)
-    (V : Opens Z) (hz : z ∈ V)
+/-- The isomorphism `restrictStalkAddIso` is natural on germs. -/
+private theorem restrictStalkAddIso_hom_stalkMap_germ
+    {M N : _root_.SheafOfModules.{u} O} (g : M ⟶ N) (V : Opens Z) (hz : z ∈ V)
     (m : ((restrictSheafOfModules.{u} hf O).obj M).val.obj (op V)) :
     (restrictStalkAddIso hf O z N).hom
         ((AlgebraicGeometry.SheafOfModules.stalkFunctor (restrictSheafOfRings hf O) z).map
@@ -223,13 +160,10 @@ theorem restrictStalkAddIso_hom_stalkMap_germ {M N : _root_.SheafOfModules.{u} O
     (((restrictSheafOfModules.{u} hf O).map g).val.app (op V) m)
   have h₃ := restrictStalkAddIso_hom_germ_apply hf O z M V hz m
   have h₄ := stalkFunctor_map_germ_apply (f z) g (hf.functor.obj V) ⟨z, hz, rfl⟩ m
-  rw [h₁, h₂, h₃, h₄]
-  rfl
+  rw [h₁, h₂, h₃]
+  exact h₄.symm
 
-/-- **The identification of stalks of modules is natural in the sheaf of modules.**
-
-Every element of the stalk is the germ of a section over some `V ∋ z`, where the statement is
-`DCAG.SheafOfModules.restrictStalkAddIso_hom_stalkMap_germ`. -/
+/-- The isomorphism `restrictStalkAddIso` is natural in the module. -/
 theorem restrictStalkAddIso_hom_stalkMap {M N : _root_.SheafOfModules.{u} O} (g : M ⟶ N)
     (m : TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
       ((restrictSheafOfModules.{u} hf O).obj M).val.presheaf z) :
@@ -244,9 +178,8 @@ theorem restrictStalkAddIso_hom_stalkMap {M N : _root_.SheafOfModules.{u} O} (g 
 
 /-! ### The comparison isomorphism of modules -/
 
-/-- **The comparison map of `(O|_Z)_z`-modules**: the stalk at `z` of the restriction of `M` to
-`Z` maps to the stalk of `M` at `f z` with its scalars restricted along
-`restrictStalkRingIso`. On underlying abelian groups it is `restrictStalkAddIso`. -/
+/-- The homomorphism `restrictStalkAddIso` as one of modules over the stalk of the restriction of
+the rings. -/
 def stalkRestrictHom :
     (AlgebraicGeometry.SheafOfModules.stalkFunctor (restrictSheafOfRings hf O) z).obj
         ((restrictSheafOfModules.{u} hf O).obj M) ⟶
@@ -255,11 +188,11 @@ def stalkRestrictHom :
   ConcreteCategory.ofHom
     (C := ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
       (restrictSheafOfRings hf O).obj z))
-    { toFun := fun m => (restrictStalkAddIso hf O z M).hom m
-      map_add' := fun _ _ => map_add _ _ _
-      map_smul' := fun r m => restrictStalkAddIso_hom_smul hf O z M r m }
+    { toFun := fun m ↦ (restrictStalkAddIso hf O z M).hom m
+      map_add' := fun _ _ ↦ map_add _ _ _
+      map_smul' := fun r m ↦ restrictStalkAddIso_hom_smul hf O z M r m }
 
-/-- On underlying abelian groups the comparison map is `restrictStalkAddIso`. -/
+/-- The homomorphism `stalkRestrictHom` is `restrictStalkAddIso` on groups. -/
 theorem forget₂_map_stalkRestrictHom :
     (forget₂ (ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
           (restrictSheafOfRings hf O).obj z)) AddCommGrpCat.{u}).map
@@ -268,7 +201,7 @@ theorem forget₂_map_stalkRestrictHom :
   ext m
   rfl
 
-/-- The comparison map `stalkRestrictHom` is an isomorphism of `(O|_Z)_z`-modules. -/
+/-- The homomorphism `stalkRestrictHom` is an isomorphism. -/
 instance isIso_stalkRestrictHom : IsIso (stalkRestrictHom hf O z M) := by
   rw [← isIso_iff_of_reflects_iso _
       (forget₂ (ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
@@ -276,9 +209,7 @@ instance isIso_stalkRestrictHom : IsIso (stalkRestrictHom hf O z M) := by
     forget₂_map_stalkRestrictHom]
   exact Iso.isIso_hom _
 
-/-- **The stalk at `z` of the restriction of `M` to an open is the stalk of `M` at `f z`**, as an
-isomorphism of `(O|_Z)_z`-modules, the target carrying the action obtained by restricting
-scalars along `restrictStalkRingIso`. -/
+/-- The stalk of the restriction of a module is that of the module. -/
 @[stacks 00A0 "(3) for sheaves of modules: the stalk of the restriction of a sheaf of modules at
 `z` is its stalk at `f z`, semilinearly over the identification of stalks of rings"]
 def stalkRestrictIso :
@@ -288,17 +219,13 @@ def stalkRestrictIso :
         ((AlgebraicGeometry.SheafOfModules.stalkFunctor O (f z)).obj M) :=
   asIso (stalkRestrictHom hf O z M)
 
-/-- **The stalk comparison across restriction to an open, as an isomorphism of functors.**
-
-Restricting a sheaf of `O`-modules to the open `Z` and taking its stalk at `z` is taking its
-stalk at `f z` and restricting scalars along the isomorphism `(O|_Z)_z ≅ O_{f z}` of stalk
-rings. -/
+/-- The isomorphism `stalkRestrictIso`, natural in the module. -/
 def stalkRestrictNatIso :
     restrictSheafOfModules.{u} hf O ⋙
         AlgebraicGeometry.SheafOfModules.stalkFunctor (restrictSheafOfRings hf O) z ≅
       AlgebraicGeometry.SheafOfModules.stalkFunctor O (f z) ⋙
         ModuleCat.restrictScalars.{u} (restrictStalkRingIso hf O z).hom.hom :=
-  NatIso.ofComponents (stalkRestrictIso hf O z) fun {M N} g => by
+  NatIso.ofComponents (stalkRestrictIso hf O z) fun {M N} g ↦ by
     ext m
     exact restrictStalkAddIso_hom_stalkMap hf O z g m
 
@@ -313,22 +240,15 @@ open DCAG.SheafOfModules StrictlyPerfect
 variable (W : AlgebraicGeometry.RingedSpace.{u, u}) (U : Opens W.carrier)
   {y : W.carrier} (hy : y ∈ U)
 
-/-- **The stalk of the structure sheaf of an open subspace of a ringed space is the stalk of the
-structure sheaf**: `O_{W|U, y} ≅ O_{W, y}` for `y ∈ U`, an isomorphism in `RingCat`, the
-structure sheaf being read as a sheaf of (not necessarily commutative) rings. -/
+/-- The stalk of the structure sheaf of an open subspace `U` at `y` is that of `W` at `y`. -/
 def restrictModulesStalkRingIso :
     TopCat.Presheaf.stalk (C := RingCat.{u})
         (structureSheafOfRings (W.restrict U.isOpenEmbedding)).obj ⟨y, hy⟩ ≅
       TopCat.Presheaf.stalk (C := RingCat.{u}) (structureSheafOfRings W).obj y :=
   restrictStalkRingIso U.isOpenEmbedding (structureSheafOfRings W) ⟨y, hy⟩
 
-/-- **The stalk comparison across restriction of `O_W`-modules to an open `U` of a bare ringed
-space `W`, as an isomorphism of functors.**
-
-For `y ∈ U`, restricting an `O_W`-module to `U` and taking its stalk at `y` is taking its stalk
-at `y` on `W` and restricting scalars along `restrictModulesStalkRingIso`. The ringed space `W`
-is *not* assumed to be a scheme, which is what rules out the scheme-level restriction functors
-and their stalk comparisons. -/
+/-- The stalk of the restriction of a module to an open subspace `U` at `y` is that of the module at
+`y`. -/
 def restrictModulesStalkNatIso :
     restrictModules.{u, u, u} W U ⋙ AlgebraicGeometry.SheafOfModules.stalkFunctor
         (structureSheafOfRings (W.restrict U.isOpenEmbedding)) ⟨y, hy⟩ ≅

@@ -10,6 +10,7 @@ public import Preliminaries.CohomologyOfSheaves.ProjectionFormula.Locality
 public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 public import SchemeTheory.CohomologyOfSchemes.AffineBaseChange.BaseChange
 public import SchemeTheory.CohomologyOfSchemes.ProjectionFormula.FiniteFree
+public import SchemeTheory.Varieties.AffineClosedUnion.TwistedUnit
 
 /-!
 # The projection formula on an open of the target

@@ -2,40 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasiCompactKernelQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRestrictionAdjunction
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealQuasicoherent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineSurjectiveIndexChart
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.KernelViaSurjectiveChart
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismKernelIdeal
 
 /-!
-# The kernel ideal sheaf of a quasi-compact morphism of algebraic spaces
-
-Let `f : X ⟶ Y` be a quasi-compact morphism of algebraic spaces over a scheme `S` contained in a
-big fppf site `B`.  The kernel of the structure map `f♯ : 𝒪_Y ⟶ f_*𝒪_X` of Stacks 03G8 is a
-sheaf of ideals of `𝒪_Y` on the small étale site of `Y`
-(`AlgebraicGeometry.Space.kernelIdealSheaf`); this file proves that for a quasi-compact `f` it is
-quasi-coherent, and hence cuts out a closed subspace of `Y`.
+# The kernel of `𝒪_Y ⟶ f_*𝒪_X` for quasi-compact `f`
 
 ## Main results
 
-* `AlgebraicGeometry.Space.bijective_sectionsBaseChange_kernelIdealSheaf`: for a quasi-compact
-  `f` the base change comparison of the kernel ideal sheaf is bijective over every morphism of
-  affine étale charts of `Y`.
-* `AlgebraicGeometry.Space.isCartesianOnAffineCharts_kernelIdealSheaf`: the kernel ideal sheaf of
-  a quasi-compact morphism is cartesian on affine charts.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_kernelIdealSheaf`: **the kernel of
-  `f♯ : 𝒪_Y ⟶ f_*𝒪_X` is a quasi-coherent sheaf of ideals for a quasi-compact `f`.**
-* `AlgebraicGeometry.Space.exists_definingIdealSheaf_eq_kernelIdealSheaf`: that sheaf of ideals
-  is the defining ideal sheaf of a closed subspace of `Y`.
+* `AlgebraicGeometry.Space.isCartesianOnAffineCharts_kernelIdealSheaf`: the kernel is cartesian on
+  affine charts.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_kernelIdealSheaf`: the kernel is quasi-coherent.
+* `AlgebraicGeometry.Space.exists_definingIdealSheaf_eq_kernelIdealSheaf`: the kernel is the ideal
+  sheaf of a closed subspace of `Y`.
 
 ## References
 
-* [Stacks Project, Tag 082Z](https://stacks.math.columbia.edu/tag/082Z)
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
+* [Stacks Project, Tag 082Z](https://stacks.math.columbia.edu/tag/082Z)
 -/
 
 @[expose] public section
@@ -50,8 +43,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- **The base change comparison of the kernel ideal sheaf of a quasi-compact morphism is
-bijective over a morphism of affine étale charts.** -/
+/-- Let `f` be quasi-compact, `I` the kernel of `𝒪_Y ⟶ f_*𝒪_X` and `V ⟶ U` a morphism of affine
+étale charts of `Y`. The map `𝒪_Y(V) ⊗ I(U) ⟶ I(V)` is bijective. -/
 theorem bijective_sectionsBaseChange_kernelIdealSheaf (f : X ⟶ Y)
     (hf : IsQuasiCompact B S hS f.hom) {U V : SmallEtale B S hS Y.1} (m : V ⟶ U)
     (hU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
@@ -72,20 +65,17 @@ theorem bijective_sectionsBaseChange_kernelIdealSheaf (f : X ⟶ Y)
     ((BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS f V j₁)).appTop.hom
     ((BigFppfOver.toScheme B S hS).map r).appTop.hom ?_ ?_ ?_
     (flat_chartRestrict_of_isAffine m hU hV) hpo
-  · exact RingHom.ext fun x => ConcreteCategory.congr_hom hpo.w.symm x
-  all_goals exact fun a => (Iff.of_eq (congrArg (fun I => a ∈ I)
+  · exact RingHom.ext fun x ↦ ConcreteCategory.congr_hom hpo.w.symm x
+  all_goals exact fun a ↦ (Iff.of_eq (congrArg (fun I ↦ a ∈ I)
     (ker_structureSharp_eq_of_isSurjective B S hS f _ _ (by assumption)))).trans RingHom.mem_ker
 
-/-- **The kernel ideal sheaf of a quasi-compact morphism of algebraic spaces is cartesian on
-affine charts.**  This is the base change criterion of Descent 03DX(2) for the kernel of
-`f♯ : 𝒪_Y ⟶ f_*𝒪_X`. -/
+/-- The kernel of `𝒪_Y ⟶ f_*𝒪_X` is cartesian on affine charts if `f` is quasi-compact. -/
 theorem isCartesianOnAffineCharts_kernelIdealSheaf (f : X ⟶ Y)
     (hf : IsQuasiCompact B S hS f.hom) :
     IsCartesianOnAffineCharts (kernelIdealSheaf B S hS f).toSheafOfModules :=
-  fun _ _ hU hV m => bijective_sectionsBaseChange_kernelIdealSheaf B S hS f hf m hU hV
+  fun _ _ hU hV m ↦ bijective_sectionsBaseChange_kernelIdealSheaf B S hS f hf m hU hV
 
-/-- **The kernel of the structure map of a quasi-compact morphism of algebraic spaces is a
-quasi-coherent sheaf of ideals.** -/
+/-- **Stacks 082Z, (1).** The kernel of `𝒪_Y ⟶ f_*𝒪_X` is quasi-coherent if `f` is quasi-compact. -/
 @[stacks 082Z "part (1): the ideal sheaf of the image is quasi-coherent"]
 theorem isQuasicoherentOnSite_kernelIdealSheaf (f : X ⟶ Y)
     (hf : IsQuasiCompact B S hS f.hom) :
@@ -93,9 +83,8 @@ theorem isQuasicoherentOnSite_kernelIdealSheaf (f : X ⟶ Y)
   isQuasicoherentOnSite_of_isCartesianOnAffineCharts _
     (isCartesianOnAffineCharts_kernelIdealSheaf B S hS f hf)
 
-/-- **The kernel of the structure map of a quasi-compact morphism of algebraic spaces cuts out a
-closed subspace of the target.**  The kernel ideal sheaf is the defining ideal sheaf of that
-closed subspace, which in Stacks 082Z is the scheme-theoretic image of `f`. -/
+/-- The kernel of `𝒪_Y ⟶ f_*𝒪_X` is the ideal sheaf of a closed subspace of `Y` if `f` is
+quasi-compact. -/
 theorem exists_definingIdealSheaf_eq_kernelIdealSheaf (f : X ⟶ Y)
     (hf : IsQuasiCompact B S hS f.hom) :
     ∃ Z : ClosedSubspaces B S hS Y.1,

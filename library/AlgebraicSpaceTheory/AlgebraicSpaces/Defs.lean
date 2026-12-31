@@ -5,6 +5,20 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtalePresentation
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.KernelPairRelation
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ApproximationSteps
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFiniteTfae
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.LocallyNoetherianFiniteType
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedAbsolute
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Square
+public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentExistence
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiAffine
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
@@ -22,7 +36,7 @@ public import SchemeTheory.Descent.LocalProperties.Regular
 /-!
 # The definitions on algebraic spaces that the statements of [GL26] and [GL26b] use
 
-The vocabulary of the results of [GL26] and [GL26b] stated in `Preprints/` from this subject:
+The vocabulary of the results of [GL26] and [GL26b] stated in `preprints/` from this subject:
 the space `|X|` of points of an algebraic space with its topology and the maps `|f|`,
 representatives of points by morphisms from spectra of fields, closed points, the spectrum of a
 field as an algebraic space, flat, smooth, locally finitely presented, proper, finite type and
@@ -129,13 +143,13 @@ variable {X Y : AlgebraicSpaces B S hS}
 (quasi-compact, absolutely quasi-separated, étale-locally Noetherian).  An abbreviation: it writes
 AxiomMath's property for the space `X` instead of its sheaf. -/
 abbrev IsNoetherianSpace (X : AlgebraicSpaces B S hS) : Prop :=
-  Space.IsNoetherian B S hS B.contains_terminal X.1
+  Space.IsNoetherian B S hS X.1
 
 /-- **Quasi-separated algebraic space** (Stacks 03BS (3)): AxiomMath's `IsAbsolutelyQuasiSeparated`,
 quasi-separated over `Spec ℤ`, the terminal scheme, which every big fppf site contains
 (`AlgebraicGeometry.BigFppfSite.contains_terminal`). -/
 abbrev IsQuasiSeparatedSpace (X : AlgebraicSpaces B S hS) : Prop :=
-  Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1
+  Space.IsAbsolutelyQuasiSeparated B S hS X.1
 
 /-- **Proper morphism** of algebraic spaces (Stacks 03ZM): separated, of finite type and
 universally closed; AxiomMath's `IsProper`.  An abbreviation: it writes AxiomMath's property for the

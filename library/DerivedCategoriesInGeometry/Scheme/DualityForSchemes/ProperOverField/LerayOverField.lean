@@ -2,48 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProperOverField/LerayOverField.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.EvaluationOfSubsingleton
-public import Preliminaries.DerivedCategories.AffineVanishingUnbounded
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward
-public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
+public import Preliminaries.CohomologyOfSheaves.DerivedCategory.CohomologyOnAnOpenSubspace
 public import Preliminaries.CohomologyOfSheaves.DerivedGlobalSectionsPushforward
+public import Preliminaries.DerivedCategories.AffineVanishingUnbounded
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.ModulesOnSites.Sheaf.EvaluationOfSubsingleton
+public import SchemeTheory.Schemes.ModuleGlobalSections
 
 /-!
 # Derived global sections over the spectrum of a field
 
-Let `k` be a field. The underlying space of `Spec k` is a point, so taking global sections of a
-sheaf of `𝒪_{Spec k}`-modules is an exact functor, and `k`-linear derived global sections
-`RΓ(Spec k, -) : D(𝒪_{Spec k}) ⥤ D(k)` is computed by global sections on every complex.
-Consequently, for every scheme `X` over `k`, with structure morphism `f : X ⟶ Spec k`, the
-`k`-linear derived global sections of `X` factor through derived direct image:
-`RΓ(X, -) ≅ RΓ(Spec k, -) ∘ Rf_*`. This is the case of [Stacks, Tag 0D5W] over the spectrum
-of a field, at the level of `k`-linear derived global sections.
+Let `k` be a field. The space of `Spec k` is a point, so global sections of `𝒪_{Spec k}`-modules are
+an exact functor, and `RΓ(Spec k, -)` is computed by global sections on every complex. For a scheme
+`f : X ⟶ Spec k` this gives `RΓ(X, -) ≅ RΓ(Spec k, -) ∘ Rf_*`, as functors to `D(k)`.
+
+## Main definitions
+
+* `AlgebraicGeometry.derivedGlobalSectionsOverSpecFieldIso`: derived global sections on `Spec k` are
+  global sections.
+* `AlgebraicGeometry.derivedGlobalSectionsOverLerayIso`: `RΓ(X, -) ≅ RΓ(Spec k, -) ∘ Rf_*`.
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_derivedGlobalSectionsOverUnit_app_specField` — the unit of
-  `RΓ(Spec k, -)` is invertible at every complex.
-* `AlgebraicGeometry.derivedGlobalSectionsOverLerayIso` — the natural isomorphism
-  `RΓ(X, -) ≅ Rf_* ⋙ RΓ(Spec k, -)`, and `AlgebraicGeometry.derivedGlobalSectionsOverLerayIso_fac`
-  its compatibility with the units.
+* `AlgebraicGeometry.isIso_derivedGlobalSectionsOverUnit_app_specField`: the unit of `RΓ(Spec k, -)`
+  is invertible at every complex.
 
 ## References
 
 * [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
+-- The locally small models of the derived categories.
 attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 
@@ -53,15 +51,15 @@ namespace AlgebraicGeometry
 
 variable (k : Type u) [Field k]
 
-/-- Global sections on `Spec k` preserve epimorphisms: the underlying space is a point. -/
+/-- Global sections on `Spec k` preserve epimorphisms. -/
 instance globalSectionsOver_specField_preservesEpimorphisms :
     (globalSectionsOver (𝟙 (Spec (.of k)))).PreservesEpimorphisms := by
   have : (SheafOfModules.evaluation (Spec (.of k)).ringCatSheaf
       (op (⊤ : (Spec (.of k)).Opens))).PreservesEpimorphisms :=
     @DCAG.SheafOfModules.preservesEpimorphisms_evaluation_of_subsingleton _
-      (Spec (.of k)).ringCatSheaf ⊤ ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩
+      (Spec (.of k)).ringCatSheaf ⊤ ⟨fun a b ↦ Subtype.ext (Subsingleton.elim _ _)⟩
       ⟨⟨default, trivial⟩⟩
-  refine ⟨fun {M N} φ hφ => ?_⟩
+  refine ⟨fun {M N} φ hφ ↦ ?_⟩
   rw [ModuleCat.epi_iff_surjective]
   exact (ModuleCat.epi_iff_surjective
     ((SheafOfModules.evaluation (Spec (.of k)).ringCatSheaf (op ⊤)).map φ)).1
@@ -77,9 +75,7 @@ instance globalSectionsOver_specField_preservesFiniteColimits :
     PreservesFiniteColimits (globalSectionsOver (𝟙 (Spec (.of k)))) :=
   Functor.preservesFiniteColimits_of_preservesHomology _
 
-/-- **The unit of `RΓ(Spec k, -)` is invertible at every complex.** It is invertible at a
-K-injective complex, every complex is quasi-isomorphic to one, and global sections on `Spec k`,
-being exact, preserve quasi-isomorphisms. -/
+/-- The unit of `RΓ(Spec k, -)` is invertible at every complex. -/
 theorem isIso_derivedGlobalSectionsOverUnit_app_specField
     (M : HomotopyCategory (Spec (.of k)).Modules (ComplexShape.up ℤ)) :
     IsIso ((derivedGlobalSectionsOverUnit (𝟙 (Spec (.of k)))).app M) := by
@@ -89,41 +85,36 @@ theorem isIso_derivedGlobalSectionsOverUnit_app_specField
     (homotopyGlobalSectionsOver (𝟙 (Spec (.of k))))
     (derivedGlobalSectionsOver (𝟙 (Spec (.of k))))
     (derivedGlobalSectionsOverUnit (𝟙 (Spec (.of k)))) I
-  have hnat := (derivedGlobalSectionsOverUnit (𝟙 (Spec (.of k)))).naturality
-    ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s)
-  have hQs : IsIso (DerivedCategory.Qh.map
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s)) :=
+  let q := (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s
+  have hnat := (derivedGlobalSectionsOverUnit (𝟙 (Spec (.of k)))).naturality q
+  have hQs : IsIso (DerivedCategory.Qh.map q) :=
     Localization.inverts DerivedCategory.Qh (HomotopyCategory.quasiIso _ _) _
       ((HomotopyCategory.quotient_map_mem_quasiIso_iff s).2 hs)
-  have hΓs : IsIso ((homotopyGlobalSectionsOver (𝟙 (Spec (.of k)))).map
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s)) :=
+  have hΓs : IsIso ((homotopyGlobalSectionsOver (𝟙 (Spec (.of k)))).map q) :=
     Localization.inverts DerivedCategory.Qh (HomotopyCategory.quasiIso _ _) _
       ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2
         ((HomologicalComplex.mem_quasiIso_iff _).2
           (HomologicalComplex.quasiIso_map_of_preservesHomology s
             (globalSectionsOver (𝟙 (Spec (.of k)))))))
-  have hGs : IsIso ((DerivedCategory.Qh ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of k)))).map
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s)) :=
+  have hGs : IsIso ((DerivedCategory.Qh ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of k)))).map q) :=
     Functor.map_isIso (derivedGlobalSectionsOver (𝟙 (Spec (.of k)))) _
   have h : IsIso ((derivedGlobalSectionsOverUnit (𝟙 (Spec (.of k)))).app
       ((HomotopyCategory.quotient _ _).obj K) ≫
-        (DerivedCategory.Qh ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of k)))).map
-          ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s)) := by
+        (DerivedCategory.Qh ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of k)))).map q) := by
     rw [← hnat]
     infer_instance
   exact IsIso.of_isIso_comp_right _
-    ((DerivedCategory.Qh ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of k)))).map
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s))
+    ((DerivedCategory.Qh ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of k)))).map q)
 
-/-- The functor induced by the exact functor of global sections on `Spec k` is a right derived
-functor of global sections, its comparison map being invertible. -/
+/-- The functor that the exact functor of global sections on `Spec k` induces on derived categories
+is a right derived functor of it. -/
 instance isRightDerivedFunctor_mapDerivedCategory_globalSectionsOver_specField :
     (globalSectionsOver (𝟙 (Spec (.of k)))).mapDerivedCategory.IsRightDerivedFunctor
       (globalSectionsOver (𝟙 (Spec (.of k)))).mapDerivedCategoryFactorsh.inv
       (HomotopyCategory.quasiIso (Spec (.of k)).Modules (ComplexShape.up ℤ)) :=
-  DCAG.Cohomology.Localization.rightDerived_of_kInjectives _ _ _ (fun _ _ => inferInstance)
+  DCAG.Cohomology.Localization.rightDerived_of_kInjectives _ _ _ (fun _ _ ↦ inferInstance)
 
-/-- **Derived global sections on `Spec k` are global sections.** -/
+/-- Derived global sections on `Spec k` are global sections. -/
 def derivedGlobalSectionsOverSpecFieldIso :
     derivedGlobalSectionsOver (𝟙 (Spec (.of k))) ≅
       (globalSectionsOver (𝟙 (Spec (.of k)))).mapDerivedCategory :=
@@ -161,8 +152,8 @@ def globalSectionsOverSpecFieldUnitEquiv :
 
 variable {k} {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
-/-- The comparison `Γ(X, -) ⟶ Qh ⋙ Rf_* ⋙ RΓ(Spec k, -)` assembled from the units of
-`RΓ(Spec k, -)` and of `Rf_*`. -/
+/-- The transformation `Γ(X, -) ⟶ RΓ(Spec k, Rf_* -)` composed of the units of `RΓ(Spec k, -)` and
+of `Rf_*`. -/
 def derivedGlobalSectionsOverLerayUnit :
     homotopyGlobalSectionsOver f ⟶ DerivedCategory.Qh ⋙
       (DCAG.Duality.derivedPushforward f ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of k)))) :=
@@ -180,7 +171,7 @@ instance isRightDerivedFunctor_derivedPushforward_comp_derivedGlobalSectionsOver
         derivedGlobalSectionsOver (𝟙 (Spec (.of k)))).IsRightDerivedFunctor
       (derivedGlobalSectionsOverLerayUnit f)
       (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)) := by
-  refine DCAG.Cohomology.Localization.rightDerived_of_kInjectives _ _ _ (fun I hI => ?_)
+  refine DCAG.Cohomology.Localization.rightDerived_of_kInjectives _ _ _ (fun I hI ↦ ?_)
   have := DCAG.Cohomology.Localization.derivedUnit_isIsoOnKInjective
     (DCAG.Duality.homotopyPushforward f) (DCAG.Duality.derivedPushforward f)
     (derivedPushforwardUnit f) I
@@ -191,9 +182,8 @@ instance isRightDerivedFunctor_derivedPushforward_comp_derivedGlobalSectionsOver
     Functor.whiskerLeft_app]
   infer_instance
 
-/-- **Leray over the spectrum of a field.** For a scheme `f : X ⟶ Spec k` over a field, `k`-linear
-derived global sections on `X` are derived global sections on `Spec k` of the derived direct image:
-`RΓ(X, -) ≅ RΓ(Spec k, -) ∘ Rf_*`. -/
+/-- For a scheme `f : X ⟶ Spec k` over a field, `RΓ(X, -) ≅ RΓ(Spec k, -) ∘ Rf_*` ([Stacks, Tag
+0D5W] over the spectrum of a field, `k`-linearly). -/
 def derivedGlobalSectionsOverLerayIso :
     derivedGlobalSectionsOver f ≅
       DCAG.Duality.derivedPushforward f ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of k))) :=

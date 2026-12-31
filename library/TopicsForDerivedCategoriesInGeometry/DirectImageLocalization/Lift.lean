@@ -12,8 +12,7 @@ import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Cohe
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.OpenRestriction
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Permanence
 import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.StandardTStructure
-import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategoryCone
-import Preliminaries.DerivedCategories.DerivedCategory.TruncGESuccTriangle
+import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 import Preliminaries.DerivedCategories.DerivedCategory.TruncationLevelHomology
 import Preliminaries.DerivedCategories.FinitelyBuilt
 import Preliminaries.DerivedCategories.TruncationCorrection
@@ -57,8 +56,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   {f : Y ⟶ X}
@@ -117,7 +114,7 @@ lemma exists_hom_truncGE_isIso (f : Y ⟶ X) (P : D B S hS Y) (m : ℤ)
   have h1 := isIso_homologyMap_push_singleAt f m c hc
   have h2 : IsIso ((homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) m).map
       ((push f).map ι)) :=
-    DCAG.TruncationLevel.isIso_homologyMap_mor₁ _ ((push f).map_distinguished _ hι) m
+    DerivedCategory.isIso_homologyMap_mor₁ _ ((push f).map_distinguished _ hι) m
       (isZero_of_isGE ((push f).obj ((TStructure.t.truncGE (m + 1)).obj P)) (m + 1) m (by lia))
       (isZero_of_isGE ((push f).obj ((TStructure.t.truncGE (m + 1)).obj P)) (m + 1) (m - 1)
         (by lia))

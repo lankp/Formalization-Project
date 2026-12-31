@@ -2,48 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjCoherentCohomologyFinite/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: split in two; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; split in two; names of modules.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.MorphismsOfSchemes.HProjective.Basic
 public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessCoproduct.RingBase
-public import SchemeTheory.CohomologyOfSchemes.ProjModelStructureMap.Basic
 public import SchemeTheory.CohomologyOfSchemes.ProjTwistCoherence.Basic
-public import SchemeTheory.CohomologyOfSchemes.ProjTwistPowers.Basic
 public import SchemeTheory.CohomologyOfSchemes.ProjTwistQuotient.Basic
-public import SchemeTheory.CohomologyOfSchemes.SerreFiniteness
-public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Comparison
+public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.RingBase
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyMonomial
 public import SchemeTheory.MorphismsOfSchemes.ProjectiveSpace.AmpleTwistingSheaf
-public import SchemeTheory.PropertiesOfSchemes.AmpleLocalGeneration.FromExtension
 import Preliminaries.Tags.EgaSgaAttribute
 public import SchemeTheory.CohomologyOfSchemes.ProjCoherentCohomologyFinite.ProjToSpec
 
 /-!
-# Finiteness of the cohomology of a coherent module on `Proj` of a ring generated in degree one
+# Cohomology of coherent modules on projective space
 
-Let `𝒜` be a graded ring generated in degree one over `𝒜 0`, let `R` be a Noetherian ring and let
-`Proj 𝒜 ⟶ Spec R` be proper. Then `Hⁿ(Proj 𝒜, ℱ)` is a finite `R`-module for every coherent `ℱ`
-and every `n`. Specialised to `𝒜 = R[T₀, …, Tₙ]` this is the finiteness of the cohomology of a
-coherent module on `ℙⁿ_R`.
+Let `R` be a Noetherian ring and `n = m + 1`.
 
 ## Main results
 
-* `DCAG.ProjCoherentCohomologyFinite.forall_moduleFinite_cohomology_of_twists`: the general
-  statement, for an arbitrary graded ring `𝒜`, assuming that the tensor powers of `𝒪(1)` are the
-  twisting sheaves, that every quasi-coherent module of finite type is a quotient of a finite
-  direct sum of negative twists, and that every twist is coherent with finite cohomology.
-* `DCAG.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff`: the structure morphism
-  `Proj R[T₀, …, Tₙ] ⟶ Spec R` of `DCAG.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff` is
-  proper.
-* `DCAG.ProjCoherentCohomologyFinite.forall_moduleFinite_cohomology_projectiveSpace`:
-  `H^q(ℙⁿ_R, ℱ)` is a finite `R`-module for every coherent `ℱ`, for `R` Noetherian and
-  `n = m + 1 ≥ 1`.
-* `DCAG.ProjCoherentCohomologyFinite.forall_isCoherent_rightDerived_projectiveSpace`: the
-  higher direct images `R^q f_* ℱ` of a coherent `ℱ` along `ℙⁿ_R ⟶ Spec R` are coherent.
+* `DCAG.ProjCoherentCohomologyFinite.isProper_projToSpecCoeff`: the morphism `Proj R[T₀, …, Tₙ] ⟶
+  Spec R` is proper.
+* `DCAG.ProjCoherentCohomologyFinite.forall_moduleFinite_cohomology_projectiveSpace`: the cohomology
+  of a coherent module on `ℙⁿ_R` is finite over `R`.
+* `DCAG.ProjCoherentCohomologyFinite.forall_isCoherent_rightDerived_projectiveSpace`: the higher
+  direct images of a coherent module along `ℙⁿ_R ⟶ Spec R` are coherent.
 
 ## References
 
-* [Stacks Project, Tag 02O6](https://stacks.math.columbia.edu/tag/02O6)
 * [Stacks Project, Tag 02O5](https://stacks.math.columbia.edu/tag/02O5)
 * [Stacks Project, Tag 01YS](https://stacks.math.columbia.edu/tag/01YS)
 * [Stacks Project, Tag 0B5Q](https://stacks.math.columbia.edu/tag/0B5Q)
@@ -59,46 +48,9 @@ open DCAG.AlgebraicGeometry.ProperCohomologyFinite
 universe u v
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] hasFiniteBiproducts_modules
+attribute [local instance] CategoryTheory.Abelian.hasFiniteBiproducts
 
 namespace DCAG.ProjCoherentCohomologyFinite
-
-/-! ### The general statement, with the graded ring abstract -/
-
-section Abstract
-
-variable {S : Type u} [CommRing S] {σ : Type v} [SetLike σ S] [AddSubgroupClass σ S]
-variable (𝒜 : ℕ → σ) [GradedRing 𝒜]
-  [DCAG.Ample.IsInvertibleModule (AlgebraicGeometry.Proj 𝒜) (twistingSheaf 𝒜 1)]
-
-/-- For `Proj 𝒜 ⟶ Spec R` proper with `R` Noetherian, if the tensor powers of `𝒪(1)` are the
-twisting sheaves, if every quasi-coherent module of finite type is a quotient of a finite direct
-sum of negative tensor powers of `𝒪(1)`, and if every twist is coherent with finite cohomology,
-then `H^q(Proj 𝒜, 𝒢)` is a finite `R`-module for every coherent `𝒢` and every `q`. -/
-theorem forall_moduleFinite_cohomology_of_twists
-    (R : Type u) [CommRing R] [IsNoetherianRing R]
-    (f : AlgebraicGeometry.Proj 𝒜 ⟶ Spec (.of R)) [IsProper f]
-    (htw : ∀ n : ℤ,
-      DCAG.Ample.tensorPowModule (AlgebraicGeometry.Proj 𝒜) (twistingSheaf 𝒜 1) n ≅
-        twistingSheaf 𝒜 n)
-    (hamp : DCAG.AmpleGlobalGeneration.IsQuotientOfNegativeTwists
-      (AlgebraicGeometry.Proj 𝒜) (twistingSheaf 𝒜 1))
-    (hTcoh : ∀ d : ℤ, _root_.SheafOfModules.IsCoherent (twistingSheaf 𝒜 d))
-    (hTfin : ∀ (d : ℤ) (q : ℕ), Module.Finite R
-      ((ModuleCat.restrictScalars ((Scheme.ΓSpecIso (.of R)).inv ≫ f.appTop).hom).obj
-        (((moduleGlobalSections (AlgebraicGeometry.Proj 𝒜)).rightDerived q).obj
-          (twistingSheaf 𝒜 d)))) :
-    ∀ G : (AlgebraicGeometry.Proj 𝒜).Modules, _root_.SheafOfModules.IsCoherent G →
-      ∀ q : ℕ, Module.Finite R
-        ((ModuleCat.restrictScalars ((Scheme.ΓSpecIso (.of R)).inv ≫ f.appTop).hom).obj
-          (((moduleGlobalSections (AlgebraicGeometry.Proj 𝒜)).rightDerived q).obj G)) :=
-  AlgebraicGeometry.forall_moduleFinite_cohomology_ringBase_of_epi_coproduct
-    R f (fun d : ℤ => twistingSheaf 𝒜 d) hTcoh hTfin
-    fun G hG =>
-      DCAG.AlgebraicGeometry.ProjTwistQuotient.exists_epi_coproduct_twistingSheaf_of_isCoherent
-        𝒜 htw hamp G hG
-
-end Abstract
 
 /-! ### Projective space over a Noetherian ring -/
 
@@ -110,8 +62,8 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable (R : Type u) [CommRing R]
 
-/-- The cohomology `H^q(ℙⁿ_R, 𝒢)` of a coherent module `𝒢` on `ℙⁿ_R` is a finite `R`-module, for
-`R` Noetherian and `n = m + 1 ≥ 1`. -/
+/-- For Noetherian `R` and `n = m + 1`, the cohomology `H^q(ℙⁿ_R, 𝒢)` of a coherent module `𝒢` is a
+finite `R`-module. -/
 @[ega "III 2.2.2" "clause (i), special case"]
 theorem forall_moduleFinite_cohomology_projectiveSpace [IsNoetherianRing R] (m : ℕ) :
     ∀ G : (AlgebraicGeometry.Proj
@@ -122,23 +74,17 @@ theorem forall_moduleFinite_cohomology_projectiveSpace [IsNoetherianRing R] (m :
           (((moduleGlobalSections (AlgebraicGeometry.Proj
               (MvPolynomial.homogeneousSubmodule (Fin (m + 1 + 1)) R))).rightDerived q).obj G)) :=
   have := isProper_projToSpecCoeff R (m + 1)
-  forall_moduleFinite_cohomology_of_twists
-    (MvPolynomial.homogeneousSubmodule (Fin (m + 1 + 1)) R) R (projToSpecCoeff R (m + 1))
-    (DCAG.AlgebraicGeometry.ProjTwistPowers.htw_of_adjoin _ (by
-      rw [← DCAG.AlgebraicGeometry.ProjTwistMono.range_coe_degree_one
-        (MvPolynomial.homogeneousSubmodule (Fin (m + 1 + 1)) R)]
-      exact DCAG.AlgebraicGeometry.TwistFlatness.adjoin_degree_one_homogeneousSubmodule
-        (Fin (m + 1 + 1)) R))
-    (DCAG.AmpleLocalGeneration.isQuotientOfNegativeTwists_of_isAmple
-      (X := AlgebraicGeometry.Proj
-        (MvPolynomial.homogeneousSubmodule (Fin (m + 1 + 1)) R))
-      (twistingSheaf (MvPolynomial.homogeneousSubmodule (Fin (m + 1 + 1)) R) 1)
-      (DCAG.ProjectiveSpace.isAmple_twistingSheaf_one R (m + 1)))
-    (fun d => isCoherent_twistingSheaf_polyGrading R (m + 1) d)
-    (fun d q => DCAG.ProjectiveSpace.Cohomology.moduleFinite_twistCohomology_succ R m d q)
+  AlgebraicGeometry.forall_moduleFinite_cohomology_ringBase_of_epi_coproduct
+    R (projToSpecCoeff R (m + 1))
+    (twistingSheaf (MvPolynomial.homogeneousSubmodule (Fin (m + 1 + 1)) R))
+    (isCoherent_twistingSheaf_polyGrading R (m + 1))
+    (DCAG.ProjectiveSpace.Cohomology.moduleFinite_twistCohomology R (m + 1)) fun G _ =>
+      DCAG.AlgebraicGeometry.ProjTwistQuotient.exists_epi_coproduct_twistingSheaf_of_isCoherent _
+        (MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top (Fin (m + 1 + 1)) R)
+        (DCAG.ProjectiveSpace.isAmple_twistingSheaf_one R (m + 1)) G
 
-/-- The higher direct images `R^q f_* 𝒢` of a coherent module `𝒢` along the structure morphism
-`f : ℙⁿ_R ⟶ Spec R` are coherent, for `R` Noetherian and `n = m + 1 ≥ 1`. -/
+/-- For Noetherian `R` and `n = m + 1`, the higher direct images of a coherent module along `ℙⁿ_R ⟶
+Spec R` are coherent. -/
 theorem forall_isCoherent_rightDerived_projectiveSpace [IsNoetherianRing R] (m : ℕ) :
     ∀ G : (AlgebraicGeometry.Proj
         (MvPolynomial.homogeneousSubmodule (Fin (m + 1 + 1)) R)).Modules,
@@ -146,7 +92,7 @@ theorem forall_isCoherent_rightDerived_projectiveSpace [IsNoetherianRing R] (m :
         (((Scheme.Modules.pushforward (projToSpecCoeff R (m + 1))).rightDerived q).obj
           G).IsCoherent := by
   intro G hG q
-  have : G.IsQuasicoherent := isQuasicoherent_of_isCoherent G
+  have : G.IsQuasicoherent := SheafOfModules.isQuasicoherent_of_isCoherent G
   exact isCoherent_rightDerived_of_moduleFinite_cohomology_ringBase
     R (projToSpecCoeff R (m + 1)) G q
     (forall_moduleFinite_cohomology_projectiveSpace R m G hG q)

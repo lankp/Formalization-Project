@@ -2,107 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/PropertyIResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.DifferentialGradedAlgebra.Module.DualCover
 public import Preliminaries.DifferentialGradedAlgebra.Module.Product
+public import Preliminaries.DifferentialGradedAlgebra.Module.Shift
 public import Preliminaries.DifferentialGradedAlgebra.Module.Subquotient
 
-/-! # The totalization of a tower, and the resolution tower of Stacks 09KU
+/-!
+# The totalization of a tower of differential graded modules
 
-Let `(A, d)` be a differential graded algebra and let
+Let `(A, d)` be a differential graded algebra, let `J₀ → J₁ → J₂ → ⋯` be a tower of right
+differential graded `A`-modules with maps `gᵢ` such that `g_{i+1} ∘ gᵢ = 0`, and let `o` be an
+integer. The totalization of `J` at offset `o` is the differential graded module with
+`Iⁿ = ∏_{i ≥ 0} Jᵢ^{n - o - i}` and `d(x) = gᵢ(x) + (-1)^{o + i} d_{Jᵢ}(x)` for
+`x ∈ Jᵢ^{n - o - i}`.
 
-`J₀ --g₀--> J₁ --g₁--> J₂ --g₂--> ⋯`
-
-be a tower of right differential graded `A`-modules with `g_{i+1} ∘ gᵢ = 0`. Fix an *offset*
-`o : ℤ`. The *totalization of `J` at offset `o`* is the differential graded `A`-module with
-graded parts
-
-`Iⁿ = ∏_{i ≥ 0} Jᵢ^{n - o - i}`
-
-and differential `d(x) = gᵢ(x) + (-1)^{o + i} d_{Jᵢ}(x)` for `x ∈ Jᵢ^{n - o - i}`.
-
-At offset `0` this is the module denoted `I` in the proof of Stacks 09KU, built there out of the
-resolution `0 → M → I₀ → I₁ → ⋯` whose steps come from Stacks 09KT. The offset is carried along
-because the stages of the filtration exhibiting property (I) are the totalizations of the
-*tail* towers `Jᵢ, J_{i+1}, …` at offset `i` — see the implementation notes.
-
-This file constructs the totalization, the resolution tower, and the augmentation
-`M ⟶ I`; the property-(I) filtration of `I` and the quasi-isomorphy of the augmentation are
-not done here.
+For a differential graded module `M` the lemma of Tag 09KT gives a tower `I₀ → I₁ → ⋯` with a map
+`M → I₀`. Its totalization at offset `0`, with the homomorphism from `M`, is the resolution of `M`
+by a module with property (I) in the proof of Tag 09KU.
 
 ## Main definitions
 
-* `DifferentialGradedModule.twist`: the differential graded module obtained from `P` by adding
-  to its differential a square-zero, degree-`+1`, `A`-linear operator anticommuting with `d_P`.
-* `DifferentialGradedModule.towerFactor`: the `i`-th factor `Jᵢ[-o-i]` of the totalization.
-* `DifferentialGradedModule.towerProduct`: the underlying graded module `∏ᵢ Jᵢ[-o-i]` of the
-  totalization, with its componentwise differential.
-* `DifferentialGradedModule.towerTwist`: the operator `x ↦ gᵢ(x)` which twists that
-  differential.
-* `DifferentialGradedModule.towerTotal`: the totalization itself.
-* `DifferentialGradedModule.towerTotal.lift`: a homomorphism into the totalization, from its
-  components.
-* `DifferentialGradedModule.DualResolutionStep`: the data Stacks 09KT produces for a module.
-* `DifferentialGradedModule.resolutionI`, `DifferentialGradedModule.resolutionMap`: the tower
-  `I₀ → I₁ → ⋯` of the proof of Stacks 09KU.
-* `DifferentialGradedModule.resolutionTotal`: its totalization, the module `I` of Stacks 09KU.
-* `DifferentialGradedModule.resolutionAug`: the augmentation `M ⟶ I`.
-
-## Main results
-
-* `DifferentialGradedModule.towerTotal.mem_grading_iff`: a point of the totalization is
-  homogeneous of degree `n` exactly when its `i`-th component lies in `Jᵢ^{n - o - i}`.
-* `DifferentialGradedModule.towerTotal.exists_mem_grading`: every family of components of
-  matching degrees is realized.
-* `DifferentialGradedModule.towerTotal.π_d_zero` and
-  `DifferentialGradedModule.towerTotal.π_d_succ`: the components of the twisted differential.
-* `DifferentialGradedModule.nonempty_dualResolutionStep`: Stacks 09KT, packaged as a step.
+* `DifferentialGradedModule.twist`: a differential graded module with a changed differential
+* `DifferentialGradedModule.towerTotal`: the totalization of a tower
+* `DifferentialGradedModule.towerTotal.lift`: a homomorphism into the totalization from its
+  components
+* `DifferentialGradedModule.DualResolutionStep`: the output of Tag 09KT for a module
+* `DifferentialGradedModule.resolutionTotal`: the totalization `I` of the tower attached to `M`
+* `DifferentialGradedModule.resolutionAug`: the homomorphism `M ⟶ I`
 
 ## Implementation notes
 
-*The shift carries the sign.* The `i`-th factor is `Jᵢ[-o-i]`, whose degree-`n` part is
-`Jᵢ^{n - o - i}` as required and whose differential is `(-1)^{-o-i} d_{Jᵢ} = (-1)^{o+i} d_{Jᵢ}` —
-exactly the sign appearing in the Stacks formula. So the twisted differential of the totalization
-is the *componentwise* differential of the product `∏ᵢ Jᵢ[-o-i]` plus the unsigned shift-up
-operator `x ↦ gᵢ(x)`, and the anticommutation of the two is precisely the cancellation
-`(-1)^{o+i} + (-1)^{o+i+1} = 0`. Taking the shifts into the factors is what keeps the
-construction a `twist` of a product rather than a differential built from scratch.
-
-*Why the offset.* Stacks 09KU filters `I` by `F_{2i}I = ∏_{j ≥ i} Iⱼ^{n - j}`. Reindexing
-`j = i + m`, that is the totalization of the tail tower `m ↦ I_{i + m}` *at offset `i`* — the
-degrees are `I_{i+m}^{n - i - m}` and the sign on the `m`-th differential is `(-1)^{i+m}`. The
-same object is **not** a shift of the offset-`0` totalization of the tail tower: shifting
-multiplies the whole differential by `(-1)^i`, which fixes the signs on the `d_{Iⱼ}` but wrongly
-introduces a factor `(-1)^i` on the transition maps `fⱼ`. Carrying `o` is therefore cheaper than
-correcting the transitions by a sign afterwards, and it makes the inclusions `F_{p+1} → F_p`
-plain component-matching maps.
-
-*The product is `uliftProduct`.* The tower is indexed by `ℕ`, which is not a `Type u`, while
-`DifferentialGradedModule A` only has `Type u`-indexed products — see the implementation notes
-of `Module/Product.lean`. `DifferentialGradedModule.uliftProduct` is the product over
-`ULift.{u} ℕ` with projections indexed by `ℕ` itself, which is what is used here.
-
-*The projections are not homomorphisms of the totalization.* They are compatible with the
-grading and the action but not with the twisted differential, so they appear as elements of
-`DifferentialGradedModule.GradedHom` and, more often, as bare linear maps
-`DifferentialGradedModule.towerTotal.π`. Their interaction with the differential is the content
-of `towerTotal.π_d_zero` and `towerTotal.π_d_succ`.
-
-*The resolution tower is built by choice.* `DifferentialGradedModule.exists_dual_injection`
-(Stacks 09KT) is an existence statement, so the tower `M = M₀, M₁, …` is defined by recursion on
-a choice function `dualResolutionStep`, obtained from `nonempty_dualResolutionStep` by
-`Nonempty.some`. The data chosen is genuine — an injection together with the admissible short
-exact sequence around its target — not a `Nonempty` placeholder; what choice supplies is only
-*which* of the many such injections is used at each stage.
+The `i`-th factor is the shift `Jᵢ[-o-i]`, whose differential has the sign `(-1)^{o+i}`. So the
+totalization is the product `∏ᵢ Jᵢ[-o-i]` with the operator `x ↦ gᵢ(x)` added to the differential.
+The offset is there for the filtration of `I`: its stages are the totalizations of the towers
+`Jᵢ → J_{i+1} → ⋯` at offset `i`, which are not shifts of totalizations at offset `0`.
 
 ## References
 
-* [Stacks Project, Tag 09KU](https://stacks.math.columbia.edu/tag/09KU), whose proof this
-  construction is the first half of, and
-  [Tag 09KT](https://stacks.math.columbia.edu/tag/09KT), which supplies its steps.
+* [Stacks Project, Tag 09KT](https://stacks.math.columbia.edu/tag/09KT)
+* [Stacks Project, Tag 09KU](https://stacks.math.columbia.edu/tag/09KU)
 -/
 
 @[expose] public noncomputable section
@@ -115,19 +58,13 @@ namespace DifferentialGradedModule
 
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra R}
 
-/-! ### Twisting a differential -/
-
 section Twist
 
 variable (P : DifferentialGradedModule A) (T : P.M →ₗ[R] P.M)
 
-/-- **Twisting the differential of a differential graded module.** If `T` is an `R`-linear
-operator on `P` which commutes with the right `A`-action, raises degrees by one, squares to zero
-and anticommutes with `d_P`, then `d_P + T` is again a differential making the same graded right
-`A`-module a differential graded `A`-module.
-
-Only the Leibniz rule uses more than linearity: the correction term `(-1)^n x · d_A a` comes
-from `d_P` alone, and `T` contributes nothing to it because it is `A`-linear. -/
+/-- Let `T` be an `R`-linear operator of degree one on `P` that commutes with the action of `A`, has
+square zero and anticommutes with `d_P`. This is the graded module `P` with the differential
+`d_P + T`. -/
 @[implicit_reducible]
 def twist
     (hsmul : ∀ (x : P.M) (a : A.A), T (MulOpposite.op a • x) = MulOpposite.op a • T x)
@@ -139,13 +76,13 @@ def twist
   smul_mem := P.smul_mem
   d := P.d + T
   d_comp_d := by
-    refine LinearMap.ext fun x => ?_
+    refine LinearMap.ext fun x ↦ ?_
     have hdd := LinearMap.congr_fun P.d_comp_d x
     simp only [LinearMap.comp_apply, LinearMap.zero_apply] at hdd
     simp only [LinearMap.comp_apply, LinearMap.add_apply, map_add, hdd, hTT, zero_add, add_zero,
       LinearMap.zero_apply]
     exact hanti x
-  d_mem := fun n x hx => Submodule.add_mem _ (P.d_mem n x hx) (hgrading n x hx)
+  d_mem := fun n x hx ↦ Submodule.add_mem _ (P.d_mem n x hx) (hgrading n x hx)
   leibniz := by
     intro n m x a hx ha
     simp only [LinearMap.add_apply]
@@ -157,8 +94,6 @@ def twist
     (twist P T hsmul hgrading hTT hanti).grading = P.grading := rfl
 
 end Twist
-
-/-! ### The factors of the totalization -/
 
 variable (J : ℕ → DifferentialGradedModule A) (o : ℤ)
 
@@ -182,21 +117,21 @@ theorem towerFactor_d (i : ℕ) : (towerFactor J o i).d = (o + i).negOnePow • 
 /-- The underlying graded module `∏ᵢ Jᵢ[-o-i]` of the totalization, carrying the *componentwise*
 differential. The totalization itself is the twist of this by `towerTwist`. -/
 @[implicit_reducible]
-def towerProduct : DifferentialGradedModule A := uliftProduct (towerFactor J o)
+def towerProduct : DifferentialGradedModule A := product (towerFactor J o)
 
 /-- The `i`-th projection of `∏ᵢ Jᵢ[-o-i]`, as a homomorphism of differential graded modules for
 the componentwise differential. -/
 def towerProduct.π (i : ℕ) : towerProduct J o ⟶ towerFactor J o i :=
-  uliftProduct.π (towerFactor J o) i
+  product.π (towerFactor J o) i
 
-/-- A point of `∏ᵢ Jᵢ[-o-i]` is homogeneous of degree `n` exactly when its `i`-th component lies
-in `Jᵢ^{n - o - i}`. -/
+/-- An element of `∏ᵢ Jᵢ[-o-i]` has degree `n` if and only if its `i`-th component lies in
+`Jᵢ^{n - o - i}` for all `i`. -/
 theorem towerProduct.mem_grading_iff {n : ℤ} (x : (towerProduct J o).M) :
     x ∈ (towerProduct J o).grading n ↔
       ∀ i, (towerProduct.π J o i).toFun x ∈ (J i).grading (n - (o + i)) := by
-  rw [show (towerProduct J o).grading n = (uliftProduct (towerFactor J o)).grading n from rfl,
-    uliftProduct.mem_grading_iff]
-  refine forall_congr' fun i => ?_
+  rw [show (towerProduct J o).grading n = (product (towerFactor J o)).grading n from rfl,
+    product.mem_grading_iff]
+  refine forall_congr' fun i ↦ ?_
   rw [towerFactor_grading]
   exact Iff.rfl
 
@@ -209,19 +144,18 @@ theorem towerProduct.π_d (i : ℕ) (y : (towerProduct J o).M) :
   simp only [LinearMap.comp_apply] at h
   rw [h, towerFactor_d, LinearMap.smul_apply, Units.smul_def]
 
-/-- **The lift of a family of graded component maps** to a map of graded modules into
-`∏ᵢ Jᵢ[-o-i]`: the components must be `R`-linear and carry `Tⁿ` into `Jᵢ^{n - o - i}`, and
-nothing is required of the differentials. -/
+/-- The map into `∏ᵢ Jᵢ[-o-i]` with given `R`-linear components `T → Jᵢ` that send `Tⁿ` to
+`Jᵢ^{n - o - i}`. -/
 def towerProduct.liftGraded {T : DifferentialGradedModule A} (c : ∀ i, T.M →ₗ[R] (J i).M)
     (hgrading : ∀ (i : ℕ) (n : ℤ) (x : T.M), x ∈ T.grading n →
       c i x ∈ (J i).grading (n - (o + i))) :
     T.M →ₗ[R] (towerProduct J o).M :=
   LinearMap.codRestrict
-    ((productSubmodule fun j : ULift.{u} ℕ => towerFactor J o j.down).restrictScalars R)
-    (LinearMap.pi fun j : ULift.{u} ℕ => c j.down)
-    fun x => pi_mem_productSubmodule (fun j : ULift.{u} ℕ => towerFactor J o j.down)
-      (fun j => (c j.down).toAddMonoidHom) id
-      (fun j n y hy => by rw [towerFactor_grading]; exact hgrading j.down n y hy) x
+    ((productSubmodule (towerFactor J o)).restrictScalars R)
+    (LinearMap.pi c)
+    fun x ↦ pi_mem_productSubmodule (towerFactor J o)
+      (fun j ↦ (c j).toAddMonoidHom) id
+      (fun j n y hy ↦ by rw [towerFactor_grading]; exact hgrading j n y hy) x
 
 /-- The `i`-th component of a lift is the `i`-th given component map. -/
 @[simp] theorem towerProduct.π_liftGraded {T : DifferentialGradedModule A}
@@ -231,20 +165,18 @@ def towerProduct.liftGraded {T : DifferentialGradedModule A} (c : ∀ i, T.M →
     (i : ℕ) (x : T.M) :
     (towerProduct.π J o i).toFun (towerProduct.liftGraded J o c hgrading x) = c i x := rfl
 
-/-- A point of `∏ᵢ Jᵢ[-o-i]` is determined by its components. -/
+/-- An element of `∏ᵢ Jᵢ[-o-i]` is determined by its components. -/
 theorem towerProduct.eq_of_π_eq {x y : (towerProduct J o).M}
     (h : ∀ i, (towerProduct.π J o i).toFun x = (towerProduct.π J o i).toFun y) : x = y :=
-  uliftProduct.eq_of_π_eq (towerFactor J o) h
+  product.eq_of_π_eq (towerFactor J o) h
 
 /-- Every family of components of matching degrees is the family of components of a point of
 `∏ᵢ Jᵢ[-o-i]` of degree `n`. -/
 theorem towerProduct.exists_mem_grading (n : ℤ) (q : ∀ i, (J i).M)
     (hq : ∀ i, q i ∈ (J i).grading (n - (o + i))) :
     ∃ y ∈ (towerProduct J o).grading n, ∀ i, (towerProduct.π J o i).toFun y = q i :=
-  uliftProduct.exists_mem_grading (towerFactor J o) n q fun i => by
+  product.exists_mem_grading (towerFactor J o) n q fun i ↦ by
     rw [towerFactor_grading]; exact hq i
-
-/-! ### The twisting operator -/
 
 variable (g : ∀ i, J i ⟶ J (i + 1))
 
@@ -273,15 +205,14 @@ theorem towerTwistComp_mem (i : ℕ) (n : ℤ) (x : (towerProduct J o).M)
         show n + 1 - (o + ((i + 1 : ℕ) : ℤ)) = n - (o + (i : ℤ)) from by push_cast; ring]
       exact (g i).map_grading _ _ ((towerProduct.mem_grading_iff J o x).1 hx i)
 
-/-- **The twisting operator of the totalization**, `x ↦ gᵢ(x)`: an `R`-linear endomorphism of
-`∏ᵢ Jᵢ[-o-i]` sending the `i`-th factor into the `(i + 1)`-st by `gᵢ`. -/
+/-- The operator `x ↦ gᵢ(x)` on `∏ᵢ Jᵢ[-o-i]`, which sends the `i`-th factor to the `(i + 1)`-st. -/
 def towerTwist : (towerProduct J o).M →ₗ[R] (towerProduct J o).M :=
   LinearMap.codRestrict
-    ((productSubmodule fun j : ULift.{u} ℕ => towerFactor J o j.down).restrictScalars R)
-    (LinearMap.pi fun j : ULift.{u} ℕ => towerTwistComp J o g j.down)
-    fun x => pi_mem_productSubmodule (fun j : ULift.{u} ℕ => towerFactor J o j.down)
-      (fun j => (towerTwistComp J o g j.down).toAddMonoidHom) (fun n => n + 1)
-      (fun j n y hy => towerTwistComp_mem J o g j.down n y hy) x
+    ((productSubmodule (towerFactor J o)).restrictScalars R)
+    (LinearMap.pi (towerTwistComp J o g))
+    fun x ↦ pi_mem_productSubmodule (towerFactor J o)
+      (fun j ↦ (towerTwistComp J o g j).toAddMonoidHom) (fun n ↦ n + 1)
+      (fun j n y hy ↦ towerTwistComp_mem J o g j n y hy) x
 
 /-- The `i`-th projection reads the `i`-th component of the twisting operator. -/
 @[simp] theorem towerProduct.π_towerTwist (i : ℕ) (x : (towerProduct J o).M) :
@@ -290,7 +221,7 @@ def towerTwist : (towerProduct J o).M →ₗ[R] (towerProduct J o).M :=
 /-- The twisting operator commutes with the right `A`-action. -/
 theorem towerTwist_smul (x : (towerProduct J o).M) (a : A.A) :
     towerTwist J o g (MulOpposite.op a • x) = MulOpposite.op a • towerTwist J o g x := by
-  refine towerProduct.eq_of_π_eq J o fun i => ?_
+  refine towerProduct.eq_of_π_eq J o fun i ↦ ?_
   rw [towerProduct.π_towerTwist, (towerProduct.π J o i).map_smul, towerProduct.π_towerTwist]
   cases i with
   | zero => simp only [towerTwistComp_zero, LinearMap.zero_apply, smul_zero]
@@ -302,16 +233,16 @@ theorem towerTwist_smul (x : (towerProduct J o).M) (a : A.A) :
 theorem towerTwist_grading (n : ℤ) (x : (towerProduct J o).M)
     (hx : x ∈ (towerProduct J o).grading n) :
     towerTwist J o g x ∈ (towerProduct J o).grading (n + 1) :=
-  (towerProduct.mem_grading_iff J o _).2 fun i => by
+  (towerProduct.mem_grading_iff J o _).2 fun i ↦ by
     rw [towerProduct.π_towerTwist]
     have h := towerTwistComp_mem J o g i n x hx
     rwa [towerFactor_grading] at h
 
-/-- The twisting operator squares to zero, because `g_{i+1} ∘ gᵢ = 0`. -/
+/-- The operator `x ↦ gᵢ(x)` has square zero. -/
 theorem towerTwist_towerTwist
     (hg : ∀ (i : ℕ) (x : (J i).M), (g (i + 1)).toFun ((g i).toFun x) = 0)
     (x : (towerProduct J o).M) : towerTwist J o g (towerTwist J o g x) = 0 := by
-  refine towerProduct.eq_of_π_eq J o fun i => ?_
+  refine towerProduct.eq_of_π_eq J o fun i ↦ ?_
   rw [towerProduct.π_towerTwist, map_zero]
   cases i with
   | zero => simp only [towerTwistComp_zero, LinearMap.zero_apply]
@@ -325,7 +256,7 @@ theorem towerTwist_towerTwist
 `(-1)^{o + i}` and `(-1)^{o + i + 1}` of the two factors involved cancel. -/
 theorem towerTwist_anticomm (x : (towerProduct J o).M) :
     towerTwist J o g ((towerProduct J o).d x) + (towerProduct J o).d (towerTwist J o g x) = 0 := by
-  refine towerProduct.eq_of_π_eq J o fun i => ?_
+  refine towerProduct.eq_of_π_eq J o fun i ↦ ?_
   rw [map_add, map_zero, towerProduct.π_towerTwist, towerProduct.π_d]
   cases i with
   | zero =>
@@ -343,36 +274,29 @@ theorem towerTwist_anticomm (x : (towerProduct J o).M) :
             Int.negOnePow_succ]]
       simp only [Units.val_neg, neg_smul, add_neg_cancel]
 
-/-! ### The totalization -/
-
 variable (hg : ∀ (i : ℕ) (x : (J i).M), (g (i + 1)).toFun ((g i).toFun x) = 0)
 
-/-- **The totalization of a tower** `J₀ → J₁ → ⋯` of differential graded `A`-modules with
-`g_{i+1} ∘ gᵢ = 0`, at offset `o`: the differential graded `A`-module with
-
-`Iⁿ = ∏_{i ≥ 0} Jᵢ^{n - o - i}`
-
-and differential `d(x) = gᵢ(x) + (-1)^{o + i} d_{Jᵢ}(x)` for `x ∈ Jᵢ^{n - o - i}`. At offset `0`
-this is the module denoted `I` in the proof of Stacks 09KU. -/
+/-- The totalization at offset `o` of a tower `J₀ → J₁ → ⋯` with `g_{i+1} ∘ gᵢ = 0`: the
+differential graded module with `Iⁿ = ∏_{i ≥ 0} Jᵢ^{n - o - i}` and
+`d(x) = gᵢ(x) + (-1)^{o + i} d_{Jᵢ}(x)` for `x ∈ Jᵢ^{n - o - i}`. -/
 @[implicit_reducible]
 def towerTotal : DifferentialGradedModule A :=
   twist (towerProduct J o) (towerTwist J o g) (towerTwist_smul J o g) (towerTwist_grading J o g)
     (towerTwist_towerTwist J o g hg) (towerTwist_anticomm J o g)
 
-/-- The `i`-th component of a point of the totalization. This is *not* a homomorphism of
-differential graded modules: it is compatible with the grading and the action but not with the
-twisted differential, for which see `towerTotal.π_d_zero` and `towerTotal.π_d_succ`. -/
+/-- The `i`-th component of an element of the totalization. It does not commute with the
+differentials. -/
 def towerTotal.π (i : ℕ) : (towerTotal J o g hg).M →ₗ[R] (J i).M :=
   (towerProduct.π J o i).toFun
 
-/-- A point of the totalization is homogeneous of degree `n` exactly when its `i`-th component
-lies in `Jᵢ^{n - o - i}`. -/
+/-- An element of the totalization has degree `n` if and only if its `i`-th component lies in
+`Jᵢ^{n - o - i}` for all `i`. -/
 theorem towerTotal.mem_grading_iff {n : ℤ} (x : (towerTotal J o g hg).M) :
     x ∈ (towerTotal J o g hg).grading n ↔
       ∀ i, towerTotal.π J o g hg i x ∈ (J i).grading (n - (o + i)) :=
   towerProduct.mem_grading_iff J o x
 
-/-- A point of the totalization is determined by its components. -/
+/-- An element of the totalization is determined by its components. -/
 theorem towerTotal.eq_of_π_eq {x y : (towerTotal J o g hg).M}
     (h : ∀ i, towerTotal.π J o g hg i x = towerTotal.π J o g hg i y) : x = y :=
   towerProduct.eq_of_π_eq J o h
@@ -384,9 +308,8 @@ theorem towerTotal.exists_mem_grading (n : ℤ) (q : ∀ i, (J i).M)
     ∃ y ∈ (towerTotal J o g hg).grading n, ∀ i, towerTotal.π J o g hg i y = q i :=
   towerProduct.exists_mem_grading J o n q hq
 
-/-- **The components of the twisted differential of the totalization**: the `i`-th component of
-`d(x)` is `(-1)^{o + i} d_{Jᵢ}(xᵢ)` corrected by the `i`-th component of the twisting
-operator. -/
+/-- The `i`-th component of `d(x)` is `(-1)^{o + i} d_{Jᵢ}(xᵢ)` plus the `i`-th component of
+`x ↦ gᵢ(x)`. -/
 theorem towerTotal.π_d (i : ℕ) (x : (towerTotal J o g hg).M) :
     towerTotal.π J o g hg i ((towerTotal J o g hg).d x)
       = (((o + i).negOnePow : ℤ)) • (J i).d (towerTotal.π J o g hg i x)
@@ -395,18 +318,17 @@ theorem towerTotal.π_d (i : ℕ) (x : (towerTotal J o g hg).M) :
       = (towerProduct.π J o i).toFun ((towerProduct J o).d x)
         + (towerProduct.π J o i).toFun (towerTwist J o g x) :=
     map_add (towerProduct.π J o i).toFun _ _
-  rw [key, towerProduct.π_d, towerProduct.π_towerTwist]
-  rfl
+  exact key.trans (congrArg₂ _ (towerProduct.π_d ..) (towerProduct.π_towerTwist ..))
 
-/-- **The zeroth component of the twisted differential**: `d(x)₀ = (-1)^o d_{J₀}(x₀)`. -/
+/-- The zeroth component of the differential: `d(x)₀ = (-1)^o d_{J₀}(x₀)`. -/
 theorem towerTotal.π_d_zero (x : (towerTotal J o g hg).M) :
     towerTotal.π J o g hg 0 ((towerTotal J o g hg).d x)
       = ((o.negOnePow : ℤ)) • (J 0).d (towerTotal.π J o g hg 0 x) := by
   rw [towerTotal.π_d]
   simp only [towerTwistComp_zero, LinearMap.zero_apply, add_zero, Nat.cast_zero, add_zero]
 
-/-- **The `(i + 1)`-st component of the twisted differential**:
-`d(x)_{i+1} = gᵢ(xᵢ) + (-1)^{o + i + 1} d_{J_{i+1}}(x_{i+1})`. -/
+/-- The other components of the differential: `d(x)_{i+1} = gᵢ(xᵢ) + (-1)^{o + i + 1}
+d_{J_{i+1}}(x_{i+1})`. -/
 theorem towerTotal.π_d_succ (i : ℕ) (x : (towerTotal J o g hg).M) :
     towerTotal.π J o g hg (i + 1) ((towerTotal J o g hg).d x)
       = (g i).toFun (towerTotal.π J o g hg i x)
@@ -416,11 +338,8 @@ theorem towerTotal.π_d_succ (i : ℕ) (x : (towerTotal J o g hg).M) :
   rw [towerTotal.π_d, h]
   exact add_comm _ _
 
-/-- **The lift of a family of component maps to a homomorphism into the totalization.** A
-homomorphism `T ⟶ I` into the totalization is a family of `R`-linear maps `cᵢ : T → Jᵢ`
-compatible with the right `A`-action, carrying `Tⁿ` into `Jᵢ^{n - o - i}`, and compatible with
-the twisted differential — which, read off component by component, is the pair of conditions
-`hd0` and `hdsucc`. -/
+/-- The homomorphism into the totalization with given `A`-linear components `T → Jᵢ` that send `Tⁿ`
+to `Jᵢ^{n - o - i}` and satisfy the relations for the differentials. -/
 def towerTotal.lift {T : DifferentialGradedModule A} (c : ∀ i, T.M →ₗ[R] (J i).M)
     (hsmul : ∀ (i : ℕ) (x : T.M) (a : A.A),
       c i (MulOpposite.op a • x) = MulOpposite.op a • c i x)
@@ -432,7 +351,7 @@ def towerTotal.lift {T : DifferentialGradedModule A} (c : ∀ i, T.M →ₗ[R] (
         + (g i).toFun (c i x)) :
     T ⟶ towerTotal J o g hg where
   toFun := towerProduct.liftGraded J o c hgrading
-  map_smul := fun x a => towerTotal.eq_of_π_eq J o g hg fun i => by
+  map_smul := fun x a ↦ towerTotal.eq_of_π_eq J o g hg fun i ↦ by
     have h1 : towerTotal.π J o g hg i
         (towerProduct.liftGraded J o c hgrading (MulOpposite.op a • x))
         = c i (MulOpposite.op a • x) := rfl
@@ -440,12 +359,12 @@ def towerTotal.lift {T : DifferentialGradedModule A} (c : ∀ i, T.M →ₗ[R] (
         (MulOpposite.op a • towerProduct.liftGraded J o c hgrading x)
         = MulOpposite.op a • c i x := (towerProduct.π J o i).map_smul _ a
     rw [h1, h2, hsmul i x a]
-  map_grading := fun n x hx => (towerTotal.mem_grading_iff J o g hg _).2 fun i => by
+  map_grading := fun n x hx ↦ (towerTotal.mem_grading_iff J o g hg _).2 fun i ↦ by
     have h : towerTotal.π J o g hg i (towerProduct.liftGraded J o c hgrading x) = c i x := rfl
     rw [h]
     exact hgrading i n x hx
   map_d := by
-    refine LinearMap.ext fun x => towerTotal.eq_of_π_eq J o g hg fun i => ?_
+    refine LinearMap.ext fun x ↦ towerTotal.eq_of_π_eq J o g hg fun i ↦ ?_
     have hl : towerTotal.π J o g hg i
         ((towerProduct.liftGraded J o c hgrading ∘ₗ T.d) x) = c i (T.d x) := rfl
     have hr : towerTotal.π J o g hg i
@@ -468,41 +387,34 @@ def towerTotal.lift {T : DifferentialGradedModule A} (c : ∀ i, T.M →ₗ[R] (
     towerTotal.π J o g hg i
       ((towerTotal.lift J o g hg c hsmul hgrading hd0 hdsucc).toFun x) = c i x := rfl
 
-/-! ### The resolution tower of Stacks 09KT -/
-
-/-- One step of the inductive construction of Stacks 09KU: the data produced by Stacks 09KT for
-a differential graded `A`-module `M`. It is an injection `φ : M → I` into a module `I` sitting in
-an admissible short exact sequence whose two ends are products of shifts of `A^∨`, and such that
-`Coker(d_M) → Coker(d_I)` is injective — the last condition being recorded in the elementwise
-form `exists_eq_d`, as in `DifferentialGradedModule.exists_dual_injection`. -/
+/-- For a differential graded module `M`, an injection `φ : M → I` such that
+`Coker(d_M) → Coker(d_I)` is injective and `I` is the middle term of an admissible short exact
+sequence whose ends are products of shifts of `A^∨`. -/
 structure DualResolutionStep (M : DifferentialGradedModule A) where
   /-- The module `M` is injected into. -/
   I : DifferentialGradedModule A
   /-- The injection. -/
   φ : M ⟶ I
-  /-- Stacks 09KT(1): the injection is injective. -/
+  /-- The map `φ` is injective. -/
   injective : Function.Injective φ.toFun
-  /-- Stacks 09KT(2): `Coker(d_M) → Coker(d_I)` is injective, stated elementwise. -/
+  /-- The map `Coker(d_M) → Coker(d_I)` is injective. -/
   exists_eq_d : ∀ x : M.M, (∃ w : I.M, I.d w = φ.toFun x) → ∃ y : M.M, M.d y = x
   /-- The index set of the two products of shifts of `A^∨`. -/
   ι : Type u
-  /-- Decidable equality of that index set, needed to form the products. -/
-  decEq : DecidableEq ι
   /-- The shifts attached to the factors. -/
   k : ι → ℤ
-  /-- Stacks 09KT(3): the sub-object `I' = ∏ᵢ A^∨[kᵢ]` of `I`. -/
-  sub : @productDualShifts _ _ A _ decEq k ⟶ I
-  /-- Stacks 09KT(3): the quotient `I'' = ∏ᵢ A^∨[kᵢ + 1]` of `I`. -/
-  quot : I ⟶ @productDualShifts _ _ A _ decEq (fun c => k c + 1)
-  /-- Stacks 09KT(3): the sequence `0 → I' → I → I'' → 0` is admissible short exact. -/
+  /-- The inclusion of `I' = ∏ᵢ A^∨[kᵢ]`. -/
+  sub : productDualShifts A k ⟶ I
+  /-- The projection to `I'' = ∏ᵢ A^∨[kᵢ + 1]`. -/
+  quot : I ⟶ productDualShifts A (fun c ↦ k c + 1)
+  /-- The sequence `0 → I' → I → I'' → 0` is admissible short exact. -/
   ses : IsAdmissibleShortExact sub quot
 
-/-- **Stacks 09KT, as a step of the inductive construction.** Every differential graded
-`A`-module admits one. -/
+/-- Every differential graded module has such an injection. -/
 theorem nonempty_dualResolutionStep (M : DifferentialGradedModule A) :
     Nonempty (DualResolutionStep M) := by
-  obtain ⟨ι, dec, k, b, φ, hinj, hd, i, p, hses⟩ := exists_dual_injection A M
-  exact ⟨⟨_, φ, hinj, hd, ι, dec, k, i, p, hses⟩⟩
+  obtain ⟨ι, _, k, b, φ, hinj, hd, i, p, hses⟩ := exists_dual_injection A M
+  exact ⟨⟨_, φ, hinj, hd, ι, k, i, p, hses⟩⟩
 
 /-- A choice of resolution step for each module, from `nonempty_dualResolutionStep`. -/
 def dualResolutionStep (M : DifferentialGradedModule A) : DualResolutionStep M :=
@@ -510,14 +422,12 @@ def dualResolutionStep (M : DifferentialGradedModule A) : DualResolutionStep M :
 
 variable (M : DifferentialGradedModule A)
 
-/-- The tower `M = M₀, M₁, M₂, …` of the proof of Stacks 09KU: `M_{i+1}` is the cokernel of the
-injection `Mᵢ → Iᵢ` of Stacks 09KT. -/
+/-- The modules `M₀ = M` and `M_{i+1} = Coker(Mᵢ → Iᵢ)`. -/
 def resolutionModule : ℕ → DifferentialGradedModule A
   | 0 => M
   | (i + 1) => Hom.cokernelObj (dualResolutionStep (resolutionModule i)).φ
 
-/-- The tower `I₀, I₁, I₂, …` of the proof of Stacks 09KU: `Iᵢ` is the module Stacks 09KT
-injects `Mᵢ` into. -/
+/-- The module `Iᵢ` into which `Mᵢ` is injected. -/
 def resolutionI (i : ℕ) : DifferentialGradedModule A :=
   (dualResolutionStep (resolutionModule M i)).I
 
@@ -536,24 +446,13 @@ private theorem cokernelπ_toFun_toFun {M N : DifferentialGradedModule A} (f : M
   rw [Hom.cokernelπ_toFun_apply, Submodule.Quotient.mk_eq_zero]
   exact ⟨x, rfl⟩
 
-/-- The resolution tower is a complex: `f_{i+1} ∘ fᵢ = 0`, because the composition
-`M_{i+1} → I_{i+1} → M_{i+2}` of an injection with the projection onto its cokernel is zero. -/
+/-- The composite `Iᵢ → I_{i+1} → I_{i+2}` is zero. -/
 theorem resolutionMap_resolutionMap (i : ℕ) (x : (resolutionI M i).M) :
     (resolutionMap M (i + 1)).toFun ((resolutionMap M i).toFun x) = 0 :=
   (congrArg (resolutionφ M (i + 1 + 1)).toFun
     (cokernelπ_toFun_toFun (resolutionφ M (i + 1)) _)).trans (map_zero _)
 
-/-! ### The augmentation
-
-`resolutionModule M 0` is `M`, but only by unfolding at default transparency, and instance
-search runs below that — so `(resolutionφ M 0).toFun` is a linear map out of
-`(resolutionModule M 0).M` and the rewriting tactics will not see it as a linear map out of
-`M.M`. Every fact about the zeroth injection is therefore restated at the honest type of `M` and
-discharged by plain application, which checks definitional equality at default transparency.
-This is the pattern of `DifferentialGradedModule.product` in `Module/Product.lean`; see its
-implementation notes. -/
-
-/-- The injection `M → I₀` of Stacks 09KT, stated at the honest type of `M`. -/
+/-- The injection `M → I₀`, as a linear map on `M`. -/
 def resolutionφ₀ : M.M →ₗ[R] (resolutionI M 0).M := (resolutionφ M 0).toFun
 
 /-- The zeroth injection commutes with the right `A`-action. -/
@@ -571,19 +470,18 @@ theorem resolutionφ₀_d (x : M.M) :
     resolutionφ₀ M (M.d x) = (resolutionI M 0).d (resolutionφ₀ M x) :=
   LinearMap.congr_fun (resolutionφ M 0).map_d x
 
-/-- The zeroth injection is injective, by Stacks 09KT(1). -/
+/-- The map `M → I₀` is injective. -/
 theorem resolutionφ₀_injective : Function.Injective (resolutionφ₀ M) :=
   (dualResolutionStep (resolutionModule M 0)).injective
 
-/-- The composition `M → I₀ → I₁` is zero: the image of `M` in `I₀` is exactly what the
-projection onto `M₁ = Coker(M → I₀)` kills. -/
+/-- The composite `M → I₀ → I₁` is zero. -/
 theorem resolutionMap_resolutionφ₀ (x : M.M) :
     (resolutionMap M 0).toFun (resolutionφ₀ M x) = 0 :=
   (congrArg (resolutionφ M 1).toFun (cokernelπ_toFun_toFun (resolutionφ M 0) x)).trans
     (map_zero _)
 
-/-- **The module `I` of Stacks 09KU**: the totalization at offset `0` of the resolution tower
-`I₀ → I₁ → ⋯`, with graded parts `Iⁿ = ∏_{i ≥ 0} Iᵢ^{n - i}`. -/
+/-- The totalization `I` at offset `0` of the tower `I₀ → I₁ → ⋯`, with `Iⁿ = ∏_{i ≥ 0} Iᵢ^{n - i}`.
+-/
 def resolutionTotal : DifferentialGradedModule A :=
   towerTotal (resolutionI M) 0 (resolutionMap M) (resolutionMap_resolutionMap M)
 
@@ -591,8 +489,7 @@ def resolutionTotal : DifferentialGradedModule A :=
 def resolutionTotal.π (i : ℕ) : (resolutionTotal M).M →ₗ[R] (resolutionI M i).M :=
   towerTotal.π (resolutionI M) 0 (resolutionMap M) (resolutionMap_resolutionMap M) i
 
-/-- The components of the augmentation `M ⟶ I`: the injection `M → I₀` of Stacks 09KT in degree
-`0`, and zero in all higher degrees. -/
+/-- The components of `M ⟶ I`: the injection `M → I₀`, and zero in the other degrees. -/
 def resolutionAugComp : ∀ i : ℕ, M.M →ₗ[R] (resolutionI M i).M
   | 0 => resolutionφ₀ M
   | (_ + 1) => 0
@@ -603,43 +500,32 @@ def resolutionAugComp : ∀ i : ℕ, M.M →ₗ[R] (resolutionI M i).M
 /-- The higher components of the augmentation vanish. -/
 @[simp] theorem resolutionAugComp_succ (i : ℕ) : resolutionAugComp M (i + 1) = 0 := rfl
 
-/-- **The augmentation `M ⟶ I` of Stacks 09KU**: the map whose zeroth component is the injection
-`M → I₀` and whose higher components vanish. It is a homomorphism of differential graded modules
-because the composition `M → I₀ → I₁` is zero. -/
+/-- The homomorphism `M ⟶ I` whose zeroth component is `M → I₀` and whose other components are zero.
+-/
 def resolutionAug : M ⟶ resolutionTotal M :=
   towerTotal.lift (resolutionI M) 0 (resolutionMap M) (resolutionMap_resolutionMap M)
     (resolutionAugComp M)
-    (by
-      intro i x a
-      cases i with
-      | zero => rw [resolutionAugComp_zero]; exact resolutionφ₀_smul M x a
-      | succ i => simp only [resolutionAugComp_succ, LinearMap.zero_apply, smul_zero])
-    (by
-      intro i n x hx
-      cases i with
-      | zero =>
-          rw [resolutionAugComp_zero,
-            show n - (0 + ((0 : ℕ) : ℤ)) = n from by push_cast; ring]
-          exact resolutionφ₀_grading M n x hx
-      | succ i =>
-          simp only [resolutionAugComp_succ, LinearMap.zero_apply]
-          exact Submodule.zero_mem _)
-    (by
-      intro x
+    (fun i x a ↦ match i with
+      | 0 => resolutionφ₀_smul M x a
+      | _ + 1 => (smul_zero _).symm)
+    (fun i n x hx ↦ match i with
+      | 0 => by
+        rw [resolutionAugComp_zero, Nat.cast_zero, add_zero, sub_zero]
+        exact resolutionφ₀_grading M n x hx
+      | _ + 1 => Submodule.zero_mem _)
+    (fun x ↦ by
       rw [resolutionAugComp_zero, Int.negOnePow_zero, Units.val_one, one_smul]
       exact resolutionφ₀_d M x)
-    (by
-      intro i x
+    (fun i x ↦ by
       cases i with
       | zero =>
-          simp only [resolutionAugComp_succ, resolutionAugComp_zero, LinearMap.zero_apply,
-            map_zero, smul_zero, zero_add]
-          exact (resolutionMap_resolutionφ₀ M x).symm
+        simp only [resolutionAugComp_succ, resolutionAugComp_zero, LinearMap.zero_apply, map_zero,
+          smul_zero, zero_add]
+        exact (resolutionMap_resolutionφ₀ M x).symm
       | succ i =>
-          simp only [resolutionAugComp_succ, LinearMap.zero_apply, map_zero, smul_zero,
-            zero_add])
+        simp only [resolutionAugComp_succ, LinearMap.zero_apply, map_zero, smul_zero, zero_add])
 
-/-- The zeroth component of the augmentation is the injection `M → I₀` of Stacks 09KT. -/
+/-- The zeroth component of `M ⟶ I` is `M → I₀`. -/
 theorem resolutionTotal.π_resolutionAug_zero (x : M.M) :
     resolutionTotal.π M 0 ((resolutionAug M).toFun x) = resolutionφ₀ M x := rfl
 

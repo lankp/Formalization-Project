@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Module/Projective/Nakayama.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -20,25 +20,16 @@ an isomorphism as soon as its reduction modulo `I` is one; consequently two fini
 modules with isomorphic reductions are themselves isomorphic. So the lift of a finite stably free
 module produced by `Module.exists_isStablyFree_lift` is unique up to isomorphism.
 
-Surjectivity of the reduction already forces surjectivity by Nakayama's lemma, and a surjection
-of finite projective modules whose reduction is injective splits, which upgrades it to a
-bijection.
-
 ## Main definitions
 
-* `inducedQuot`: the map `P / IP → P' / IP'` induced by a linear map `P → P'`.
+* `LinearMap.inducedQuot`: the map `P / IP → P' / IP'` induced by a linear map `P → P'`.
 
 ## Main results
 
-* `lift_iso_of_quot_iso`: bijectivity descends from the reduction modulo `I`.
-* `quot_iso_lift`: two finite projective modules with isomorphic reductions are isomorphic.
-
-## Implementation notes
-
-The ring is taken commutative, as `OrzechProperty` requires. The submodule `IP` is
-`I • (⊤ : Submodule R P)` and the reduction `P / IP` is `P ⧸ (I • ⊤)`, with the induced map given
-by `Submodule.mapQ`. Isomorphy is expressed as `Function.Bijective` in the first result and as
-nonemptiness of a linear equivalence in the second.
+* `LinearMap.bijective_of_inducedQuot_bijective`: bijectivity descends from the reduction modulo
+  `I`.
+* `Module.nonempty_linearEquiv_of_quotient_smul_top`: two finite projective modules with isomorphic
+  reductions are isomorphic.
 
 ## References
 
@@ -51,7 +42,7 @@ open Submodule
 
 /-- The map on quotients `P / IP → P' / IP'` induced by an `R`-module map
 `φ : P → P'`. Here `IP` and `IP'` are the submodules `I • ⊤`. -/
-noncomputable def inducedQuot {R : Type*} [CommRing R] (I : Ideal R)
+noncomputable def LinearMap.inducedQuot {R : Type*} [CommRing R] (I : Ideal R)
     {P P' : Type*} [AddCommGroup P] [Module R P] [AddCommGroup P'] [Module R P']
     (φ : P →ₗ[R] P') :
     (P ⧸ (I • (⊤ : Submodule R P))) →ₗ[R] (P' ⧸ (I • (⊤ : Submodule R P'))) :=
@@ -63,32 +54,28 @@ noncomputable def inducedQuot {R : Type*} [CommRing R] (I : Ideal R)
 private theorem inducedQuot_mk {R : Type*} [CommRing R] (I : Ideal R)
     {P P' : Type*} [AddCommGroup P] [Module R P] [AddCommGroup P'] [Module R P']
     (φ : P →ₗ[R] P') (p : P) :
-    inducedQuot I φ (Submodule.Quotient.mk p) = Submodule.Quotient.mk (φ p) := rfl
+    LinearMap.inducedQuot I φ (Submodule.Quotient.mk p) = Submodule.Quotient.mk (φ p) := rfl
 
 /-- If every element of `1 + I` is a unit then `I` is contained in the Jacobson
 radical of `R` (i.e. `I ≤ (⊥ : Ideal R).jacobson`). This is
 `Ideal.le_ringJacobson_iff_isUnit_one_add` read through `Ideal.jacobson_bot`. -/
-theorem jacobson_aux {R : Type*} [CommRing R] (I : Ideal R)
+theorem Ideal.le_jacobson_bot_of_isUnit_one_add {R : Type*} [CommRing R] (I : Ideal R)
     (hI : ∀ x ∈ I, IsUnit (1 + x)) : I ≤ (⊥ : Ideal R).jacobson :=
   Ideal.jacobson_bot (R := R) ▸ (Ideal.le_ringJacobson_iff_isUnit_one_add I).mpr hI
 
 /-- Surjectivity lifts from quotients: if the induced map `P/IP → P'/IP'` is
 surjective (and `P'` is finitely generated), then `φ` is surjective. This is
-Nakayama's lemma. -/
-@[ega "0 7.1.14" "sufficiency",
-  ega "IV 2.5.8.8" "partial",
-  sga "3 V 4.1.3" "more general",
-  sga "3 VIIB 0.3.4" "Corollary (i) of 0.3.4",
-  sga "3 VIIB 0.3.7" "Nakayama step",
-  sga "4 XIII 1.5" "special case"]
-theorem surj_aux {R : Type*} [CommRing R] (I : Ideal R)
+Nakayama's lemma. See also [EGA, IV 2.5.8.8], [SGA, 3 V 4.1.3], [SGA, 4 XIII 1.5]. See also
+[EGA, 0 7.1.14], [SGA, 3 VIIB 0.3.7]. -/
+@[sga "3 VIIB 0.3.4" "Corollary (i) of 0.3.4"]
+theorem LinearMap.surjective_of_inducedQuot_surjective {R : Type*} [CommRing R] (I : Ideal R)
     (hI : ∀ x ∈ I, IsUnit (1 + x))
     {P P' : Type*} [AddCommGroup P] [Module R P]
     [AddCommGroup P'] [Module R P'] [Module.Finite R P']
-    (φ : P →ₗ[R] P') (h : Function.Surjective (inducedQuot I φ)) :
+    (φ : P →ₗ[R] P') (h : Function.Surjective (LinearMap.inducedQuot I φ)) :
     Function.Surjective φ := by
   rw [← LinearMap.range_eq_top]
-  have hjac : I ≤ (⊥ : Ideal R).jacobson := jacobson_aux I hI
+  have hjac : I ≤ (⊥ : Ideal R).jacobson := Ideal.le_jacobson_bot_of_isUnit_one_add I hI
   have hfg : (⊤ : Submodule R P').FG := Module.Finite.fg_top
   have hle : (⊤ : Submodule R P') ≤ LinearMap.range φ ⊔ I • ⊤ := by
     intro p' _
@@ -104,38 +91,42 @@ theorem surj_aux {R : Type*} [CommRing R] (I : Ideal R)
   exact top_le_iff.mp (le_of_le_smul_of_le_jacobson_bot hfg hjac hle)
 
 /-- The induced maps are functorial with respect to composition: if `φ ∘ s = id`
-then the induced maps satisfy `inducedQuot φ ∘ inducedQuot s = id`. -/
-theorem comp_aux {R : Type*} [CommRing R] (I : Ideal R)
+then the induced maps satisfy `LinearMap.inducedQuot φ ∘ LinearMap.inducedQuot s = id`. -/
+theorem LinearMap.inducedQuot_comp_eq_id {R : Type*} [CommRing R] (I : Ideal R)
     {P P' : Type*} [AddCommGroup P] [Module R P] [AddCommGroup P'] [Module R P']
     (φ : P →ₗ[R] P') (s : P' →ₗ[R] P) (hs : φ ∘ₗ s = LinearMap.id) :
-    inducedQuot I φ ∘ₗ inducedQuot I s = LinearMap.id := by
-  refine LinearMap.ext fun x => ?_
+    LinearMap.inducedQuot I φ ∘ₗ LinearMap.inducedQuot I s = LinearMap.id := by
+  refine LinearMap.ext fun x ↦ ?_
   obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective _ x
   rw [LinearMap.comp_apply, inducedQuot_mk, inducedQuot_mk]
   simpa using congrArg Submodule.Quotient.mk (LinearMap.congr_fun hs p)
 
-/-- **(Lifting isomorphisms.)** If `φ : P → P'` is an `R`-module map between finite
+/-- (Lifting isomorphisms.) If `φ : P → P'` is an `R`-module map between finite
 projective modules whose induced map `P/IP → P'/IP'` is an isomorphism (bijective),
-then `φ` itself is an isomorphism. -/
-@[stacks 0BC6 "(1)", ega "0 19.1.10" "special case", sga "3 VIIB 0.3.4" "Corollary (ii) of 0.3.4"]
-theorem lift_iso_of_quot_iso
+then `φ` itself is an isomorphism. See also [EGA, 0 19.1.10]. -/
+@[stacks 0BC6 "(1)", sga "3 VIIB 0.3.4" "Corollary (ii) of 0.3.4"]
+theorem LinearMap.bijective_of_inducedQuot_bijective
     {R : Type*} [CommRing R] (I : Ideal R)
     (hI : ∀ x ∈ I, IsUnit (1 + x))
-    {P P' : Type*} [AddCommGroup P] [Module R P] [Module.Finite R P] [Module.Projective R P]
+    {P P' : Type*} [AddCommGroup P] [Module R P] [Module.Finite R P]
     [AddCommGroup P'] [Module R P'] [Module.Finite R P'] [Module.Projective R P']
-    (φ : P →ₗ[R] P') (h : Function.Bijective (inducedQuot I φ)) :
+    (φ : P →ₗ[R] P') (h : Function.Bijective (LinearMap.inducedQuot I φ)) :
     Function.Bijective φ := by
-  have hφsurj : Function.Surjective φ := surj_aux I hI φ h.surjective
+  have hφsurj : Function.Surjective φ :=
+    LinearMap.surjective_of_inducedQuot_surjective I hI φ h.surjective
   obtain ⟨s, hs⟩ := Module.projective_lifting_property φ LinearMap.id hφsurj
-  have hssurj : Function.Surjective (inducedQuot I s) := fun y =>
-    ⟨inducedQuot I φ y, h.injective (LinearMap.congr_fun (comp_aux I φ s hs) (inducedQuot I φ y))⟩
-  have hlinv : Function.LeftInverse φ s := fun x => LinearMap.congr_fun hs x
-  exact ⟨(hlinv.rightInverse_of_surjective (surj_aux I hI s hssurj)).injective, hφsurj⟩
+  have hssurj : Function.Surjective (LinearMap.inducedQuot I s) := fun y ↦
+    ⟨LinearMap.inducedQuot I φ y, h.injective
+      (LinearMap.congr_fun (LinearMap.inducedQuot_comp_eq_id I φ s hs)
+        (LinearMap.inducedQuot I φ y))⟩
+  have hlinv : Function.LeftInverse φ s := fun x ↦ LinearMap.congr_fun hs x
+  exact ⟨(hlinv.rightInverse_of_surjective
+    (LinearMap.surjective_of_inducedQuot_surjective I hI s hssurj)).injective, hφsurj⟩
 
-/-- **(Lifting the isomorphism class.)** If `P/IP ≅ P'/IP'` as `R`-modules, then
-`P ≅ P'` as `R`-modules. -/
-@[stacks 0BC6 "(2)", sga "5 XV 3.Lemma3" "(ii), special case"]
-theorem quot_iso_lift
+/-- (Lifting the isomorphism class.) If `P/IP ≅ P'/IP'` as `R`-modules, then
+`P ≅ P'` as `R`-modules. See also [SGA, 5 XV 3.Lemma3]. -/
+@[stacks 0BC6 "(2)"]
+theorem Module.nonempty_linearEquiv_of_quotient_smul_top
     {R : Type*} [CommRing R] (I : Ideal R)
     (hI : ∀ x ∈ I, IsUnit (1 + x))
     {P P' : Type*} [AddCommGroup P] [Module R P] [Module.Finite R P] [Module.Projective R P]
@@ -147,12 +138,12 @@ theorem quot_iso_lift
     (Submodule.mkQ (I • (⊤ : Submodule R P')))
     ((e : (P ⧸ (I • (⊤ : Submodule R P))) →ₗ[R] _) ∘ₗ Submodule.mkQ (I • (⊤ : Submodule R P)))
     (Submodule.mkQ_surjective _)
-  have hind : Function.Bijective (inducedQuot I φ) := by
-    have heq : inducedQuot I φ = (e : (P ⧸ (I • (⊤ : Submodule R P))) →ₗ[R] _) := by
-      refine LinearMap.ext fun x => ?_
+  have hind : Function.Bijective (LinearMap.inducedQuot I φ) := by
+    have heq : LinearMap.inducedQuot I φ = (e : (P ⧸ (I • (⊤ : Submodule R P))) →ₗ[R] _) := by
+      refine LinearMap.ext fun x ↦ ?_
       obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective _ x
       rw [inducedQuot_mk]
       simpa using LinearMap.congr_fun hφ p
     rw [heq]
     exact e.bijective
-  exact ⟨LinearEquiv.ofBijective φ (lift_iso_of_quot_iso I hI φ hind)⟩
+  exact ⟨LinearEquiv.ofBijective φ (LinearMap.bijective_of_inducedQuot_bijective I hI φ hind)⟩

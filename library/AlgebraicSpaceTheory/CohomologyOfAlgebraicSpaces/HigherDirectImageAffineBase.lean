@@ -6,11 +6,21 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineBaseHigherDirectImageAcyclic
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineBasePushforwardInjectiveAcyclic
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyIso
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageVanishingOnCoveringChart
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.PushforwardInjectiveChartCohomology
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.VanishingAboveTheDimensionInduction
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSectionsKernel
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.CohomologyOnSites.Acyclicity.PushforwardOfAnInjective
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 
 /-!
 # Higher direct images over an affine algebraic space
@@ -58,9 +68,9 @@ theorem isIso_of_bijective_app_of_isTerminal {Y : AlgebraicSpaces B S hS}
   refine SmallEtale.isIso_of_bijective_app_of_isAffineChart B S hS Y.1 Y.2 φ fun Z hZ ↦ ?_
   let f := hV.from Z
   let _ := chartAlgebra (hF := Y.2) f
-  have hcM := SmallEtale.isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 M hM
+  have hcM := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 M hM
     V Z hVa hZ f
-  have hcN := SmallEtale.isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 N hN
+  have hcN := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 N hN
     V Z hVa hZ f
   have ht : Function.Bijective (LinearMap.lTensor (chartRing B S hS Y.1 Y.2 Z)
       (φ.val.app (op V)).hom) :=
@@ -88,7 +98,7 @@ theorem isZero_rightDerived_modulePushforward_of_isZero_globalSectionsAb
   refine isZero_of_isAffineSpace_of_isZero_globalSections B S hS Y hY _
     (isQuasicoherentOnSite_rightDerived_modulePushforward' B S hS f hfqc hfqs F q) ?_
   refine IsZero.of_iso ?_ (globalSectionsRightDerivedIsoOfIsAffineSpace B S hS f hY hfqc hfqs F
-    (acyclicPushforwardOfInjective_of_isAffineSpace B S hS f hY) q).symm
+    q).symm
   let G := modulePushforward B S hS f ⋙
     DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
       (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)

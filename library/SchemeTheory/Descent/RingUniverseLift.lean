@@ -2,57 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/RingUniverseLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.FlatMorphisms.RingedSites
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafIsos
 public import SchemeTheory.Descent.TensorQuasicoherent
 
 /-!
-# Raising universes on a ringed site
+# Universe lifts of the rings of a ringed site
 
-A sheaf of modules over a sheaf of rings with sections in `Type r` can be regarded as a sheaf of
-modules over the universe lift of that sheaf of rings, and conversely: restriction of scalars
-along the ring isomorphism `ULift.ringEquiv` changes neither the underlying presheaf of abelian
-groups nor the morphisms, so the two categories of presheaves of modules are isomorphic, not
-merely equivalent. Having a global presentation and being quasi-coherent are invariant under this
-change of the coefficient universe.
+Modules over a sheaf of rings are the same as modules over its universe lift. This equivalence
+preserves global presentations and quasi-coherence.
 
 ## Main definitions
 
-* `SheafOfModules.uliftForPresentationSelfIso'` and
-  `SheafOfModules.uliftForPresentationCompIso`: comparisons of the universe lifts of the
-  sections of a sheaf of modules at different lifting amounts.
-* `DCAG.Modules.ringULift`: the universe lift of a presheaf of commutative rings on a site,
-  into the universe containing the site and a further parameter.
-* `DCAG.Modules.presheafRingULiftDown` and `DCAG.Modules.presheafRingULiftUp`: the two
-  mutually inverse functors between presheaves of modules over a presheaf of rings and over its
-  universe lift, with `DCAG.Modules.presheafRingULiftEquiv` the resulting equivalence.
-* `DCAG.Modules.structureSheafRingULift`, `DCAG.Modules.sheafRingULiftDown`,
-  `DCAG.Modules.sheafRingULiftUp` and `DCAG.Modules.sheafRingULiftEquiv`: the same for
-  sheaves of modules over the structure sheaf of a ringed site.
+* `DCAG.Modules.ringULift`: the universe lift of a presheaf of commutative rings.
+* `DCAG.Modules.presheafRingULiftDown` and `DCAG.Modules.presheafRingULiftUp`: the mutually inverse
+  functors between presheaves of modules over a presheaf of rings and over its universe lift.
+* `DCAG.Modules.sheafRingULiftEquiv`: the equivalence for sheaves of modules.
 
 ## Main results
 
 * `SheafOfModules.HasGlobalPresentation.of_uliftForPresentation` and
-  `SheafOfModules.IsQuasicoherentOnSite.of_uliftForPresentation`: a global presentation, resp.
-  quasi-coherence, of the universe lift of the sections of a sheaf of modules is one of the
-  sheaf itself.
-* `DCAG.Modules.isSheaf_structureRingPresheaf_ringULift`: the universe lift of a presheaf of
-  commutative rings whose sets of sections form a sheaf is a sheaf of rings.
+  `SheafOfModules.IsQuasicoherentOnSite.of_uliftForPresentation`: descent of global presentations
+  and of quasi-coherence from the universe lift of the sections.
 * `DCAG.Modules.hasGlobalPresentation_sheafRingULiftDown`,
   `DCAG.Modules.hasGlobalPresentation_sheafRingULiftUp`,
   `DCAG.Modules.isQuasicoherentOnSite_sheafRingULiftDown` and
-  `DCAG.Modules.isQuasicoherentOnSite_sheafRingULiftUp`: having a global presentation and
-  being quasi-coherent are invariant under raising the universe of the coefficient rings.
+  `DCAG.Modules.isQuasicoherentOnSite_sheafRingULiftUp`: the equivalence preserves global
+  presentations and quasi-coherence.
 
 ## References
 
-* [Stacks Project, Tag 06WN](https://stacks.math.columbia.edu/tag/06WN)
-* [Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA)
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
+* [Stacks Project, Tag 03DE](https://stacks.math.columbia.edu/tag/03DE)
 -/
 
 @[expose] public section
@@ -69,8 +53,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 universe m s t
 
-/-- The universe lift `SheafOfModules.uliftForPresentation` of a sheaf of modules by an amount
-already contained in the universe of its sections is isomorphic to the sheaf itself. -/
+/-- The universe lift of the sections of a sheaf of modules by an amount contained in their universe
+is isomorphic to the sheaf. -/
 noncomputable def uliftForPresentationSelfIso' (M : SheafOfModules.{max t m} R) :
     uliftForPresentation.{u, v, r, max t m, t} M ≅ M :=
   (SheafOfModules.fullyFaithfulForget R).preimageIso
@@ -78,8 +62,7 @@ noncomputable def uliftForPresentationSelfIso' (M : SheafOfModules.{max t m} R) 
       (fun X ↦ (ULift.moduleEquiv (R := R.obj.obj X) (M := M.val.obj X)).toModuleIso)
       (by intro X Y f; ext x; rfl))
 
-/-- Two successive universe lifts of the sections of a sheaf of modules compose to the lift by
-the larger amount. -/
+/-- Two successive universe lifts of the sections of a sheaf of modules are one universe lift. -/
 noncomputable def uliftForPresentationCompIso (M : SheafOfModules.{m} R) :
     uliftForPresentation.{u, v, r, max s m, t} (uliftForPresentation.{u, v, r, m, s} M) ≅
       uliftForPresentation.{u, v, r, m, max t s} M :=
@@ -91,8 +74,8 @@ noncomputable def uliftForPresentationCompIso (M : SheafOfModules.{m} R) :
             (ULift.moduleEquiv (R := R.obj.obj X) (M := M.val.obj X)).symm) |>.toModuleIso)
       (by intro X Y f; ext x; rfl))
 
-/-- A presentation of a module by generators and relations, whose generator and target are
-isomorphic to the expected ones, is a global presentation. -/
+/-- A module that is, up to isomorphism, the cokernel of a morphism between coproducts of copies of
+the structure sheaf has a global presentation. -/
 private theorem hasGlobalPresentation_of_isos {M : SheafOfModules.{m} R}
     {I K : Type (max u v r m)} {P Q X T : SheafOfModules.{max u v r m} R}
     (γ : uliftForPresentation.{u, v, r, r, max u v m} (unit R) ≅ X)
@@ -101,10 +84,10 @@ private theorem hasGlobalPresentation_of_isos {M : SheafOfModules.{m} R}
     (hQ : IsColimit (Cofan.mk Q κ)) {a : Q ⟶ P} {b : P ⟶ T} (hab : a ≫ b = 0)
     (hb : IsColimit (CokernelCofork.ofπ b hab)) : M.HasGlobalPresentation :=
   ⟨I, K, P, Q, fun i ↦ γ.hom ≫ ι i, fun k ↦ γ.hom ≫ κ k,
-    ⟨isColimit_cofan_comp_iso γ ι hP⟩, ⟨isColimit_cofan_comp_iso γ κ hQ⟩,
+    ⟨isColimitCofanCompIso γ ι hP⟩, ⟨isColimitCofanCompIso γ κ hQ⟩,
     a, b ≫ δ.hom, by rw [← Category.assoc, hab, zero_comp], ⟨hb.ofIsoColimit (Cofork.ext δ rfl)⟩⟩
 
-/-- A global presentation of the universe lift of the sections gives one of the module itself. -/
+/-- A sheaf of modules has a global presentation if the universe lift of its sections has one. -/
 theorem HasGlobalPresentation.of_uliftForPresentation {M : SheafOfModules.{m} R}
     (h : (uliftForPresentation.{u, v, r, m, max u v r} M).HasGlobalPresentation) :
     M.HasGlobalPresentation := by
@@ -115,8 +98,7 @@ theorem HasGlobalPresentation.of_uliftForPresentation {M : SheafOfModules.{m} R}
         uliftForPresentationCompIso.{u, v, r, r, max u v m, max u v r m} (unit R))
     (uliftForPresentationSelfIso'.{u, v, r, m, max u v r} _) hP hQ hab hb
 
-/-- If the universe lift of the sections of a sheaf of modules is quasi-coherent, so is the
-module itself. -/
+/-- A sheaf of modules is quasi-coherent if the universe lift of its sections is. -/
 theorem IsQuasicoherentOnSite.of_uliftForPresentation {M : SheafOfModules.{m} R}
     (h : (uliftForPresentation.{u, v, r, m, max u v r} M).IsQuasicoherentOnSite) :
     M.IsQuasicoherentOnSite where
@@ -138,15 +120,12 @@ section Presheaf
 
 variable (𝒪 : Cᵒᵖ ⥤ CommRingCat.{r})
 
-/-- The universe lift of a presheaf of commutative rings on a site, into the universe
-containing the objects and the morphisms of the site, the original rings, and a further
-parameter.  The algebraic structure is unchanged. -/
+/-- The universe lift of a presheaf of commutative rings on a site. -/
 abbrev ringULift : Cᵒᵖ ⥤ CommRingCat.{max u v r z} :=
   𝒪 ⋙ AlgebraicGeometry.SheafOfModules.commRingCatULift.{r, max u v z}
 
-/-- A presheaf of modules over the universe lift of a presheaf of rings, read as a presheaf of
-modules over the original presheaf of rings by restriction of scalars along
-`ULift.ringEquiv`. -/
+/-- A presheaf of modules over the universe lift of a presheaf of rings, as a presheaf of modules
+over the presheaf of rings. -/
 noncomputable def presheafRingULiftDownObj
     (M : PresheafOfModules.{W}
       (ringPresheaf (ringULift.{u, v, r, z} 𝒪))) :
@@ -159,8 +138,8 @@ noncomputable def presheafRingULiftDownObj
   PresheafOfModules.ofPresheaf M.presheaf fun {_ _} f s x ↦ by
     apply M.map_smul f (ULift.up s) x
 
-/-- A presheaf of modules over a presheaf of rings, read as a presheaf of modules over the
-universe lift of that presheaf of rings by restriction of scalars along `ULift.ringEquiv`. -/
+/-- A presheaf of modules over a presheaf of rings, as a presheaf of modules over its universe
+lift. -/
 noncomputable def presheafRingULiftUpObj
     (N : PresheafOfModules.{W} (ringPresheaf 𝒪)) :
     PresheafOfModules.{W} (ringPresheaf (ringULift.{u, v, r, z} 𝒪)) :=
@@ -173,8 +152,8 @@ noncomputable def presheafRingULiftUpObj
   PresheafOfModules.ofPresheaf N.presheaf fun {_ _} f s x ↦ by
     apply N.map_smul f s.down x
 
-/-- Restriction of scalars along the universe lift of the coefficient rings, as a functor on
-presheaves of modules. -/
+/-- The functor from presheaves of modules over the universe lift of a presheaf of rings to
+presheaves of modules over the presheaf of rings. -/
 noncomputable def presheafRingULiftDown :
     PresheafOfModules.{W} (ringPresheaf (ringULift.{u, v, r, z} 𝒪)) ⥤
       PresheafOfModules.{W} (ringPresheaf 𝒪) where
@@ -184,8 +163,8 @@ noncomputable def presheafRingULiftDown :
       (ringPresheaf (ringULift.{u, v, r, z} 𝒪))).map f)
     fun X s m ↦ by apply (f.app X).hom.map_smul (ULift.up s) m
 
-/-- Extension of scalars along the universe lift of the coefficient rings, as a functor on
-presheaves of modules; it is inverse to `DCAG.Modules.presheafRingULiftDown`. -/
+/-- The functor from presheaves of modules over a presheaf of rings to presheaves of modules over
+its universe lift. -/
 noncomputable def presheafRingULiftUp :
     PresheafOfModules.{W} (ringPresheaf 𝒪) ⥤
       PresheafOfModules.{W}
@@ -195,8 +174,8 @@ noncomputable def presheafRingULiftUp :
     ((PresheafOfModules.toPresheaf (ringPresheaf 𝒪)).map f)
     fun X s m ↦ by apply (f.app X).hom.map_smul s.down m
 
-/-- If the presheaf of sets of sections of a presheaf of commutative rings is a sheaf, then the
-universe lift of the presheaf of rings is a sheaf of rings. -/
+/-- If the presheaf of sets underlying a presheaf of commutative rings is a sheaf, then the universe
+lift is a sheaf of rings. -/
 theorem isSheaf_structureRingPresheaf_ringULift
     (hset : Presheaf.IsSheaf J (ringPresheaf 𝒪 ⋙ forget RingCat.{r})) :
     Presheaf.IsSheaf J (ringPresheaf (ringULift.{u, v, r, z} 𝒪)) := by
@@ -217,13 +196,13 @@ variable {𝒪 : Cᵒᵖ ⥤ CommRingCat.{r}}
   (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   (hset : Presheaf.IsSheaf J (ringPresheaf 𝒪 ⋙ forget RingCat.{r}))
 
-/-- The structure sheaf of a ringed site with the universe of its rings raised. -/
+/-- The universe lift of the structure sheaf of a ringed site. -/
 abbrev structureSheafRingULift : Sheaf J RingCat.{max u v r z} :=
   SheafOfModules.TensorSheafification.structureSheaf (ringULift.{u, v, r, z} 𝒪)
     (isSheaf_structureRingPresheaf_ringULift.{u, v, r, z} 𝒪 hset)
 
-/-- Restriction of scalars along the universe lift of the coefficient rings, as a functor on
-sheaves of modules. -/
+/-- The functor from sheaves of modules over the universe lift of the structure sheaf to sheaves of
+modules over the structure sheaf. -/
 noncomputable def sheafRingULiftDown :
     SheafOfModules.{W} (structureSheafRingULift.{u, v, r, z} hset) ⥤
       SheafOfModules.{W} (SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪) where
@@ -232,8 +211,8 @@ noncomputable def sheafRingULiftDown :
       isSheaf := M.isSheaf }
   map f := ⟨(presheafRingULiftDown.{u, v, r, z, W} 𝒪).map f.val⟩
 
-/-- Extension of scalars along the universe lift of the coefficient rings, as a functor on
-sheaves of modules; it is inverse to `DCAG.Modules.sheafRingULiftDown`. -/
+/-- The functor from sheaves of modules over the structure sheaf to sheaves of modules over its
+universe lift. -/
 noncomputable def sheafRingULiftUp :
     SheafOfModules.{W} (SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪) ⥤
       SheafOfModules.{W} (structureSheafRingULift.{u, v, r, z} hset) where
@@ -242,8 +221,8 @@ noncomputable def sheafRingULiftUp :
       isSheaf := N.isSheaf }
   map f := ⟨(presheafRingULiftUp.{u, v, r, z, W} 𝒪).map f.val⟩
 
-/-- Raising the universe of the coefficient rings is an isomorphism of categories of sheaves of
-modules. -/
+/-- Sheaves of modules over the structure sheaf are equivalent to sheaves of modules over its
+universe lift. -/
 noncomputable def sheafRingULiftEquiv :
     SheafOfModules.{W} (structureSheafRingULift.{u, v, r, z} hset) ≌
       SheafOfModules.{W} (SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪) where
@@ -252,17 +231,17 @@ noncomputable def sheafRingULiftEquiv :
   unitIso := Iso.refl _
   counitIso := Iso.refl _
 
-/-- Lowering the universe of the coefficient rings preserves zero morphisms. -/
+/-- `sheafRingULiftDown` preserves zero morphisms. -/
 instance preservesZeroMorphisms_sheafRingULiftDown :
     (sheafRingULiftDown.{u, v, r, z, W} h𝒪 hset).PreservesZeroMorphisms where
   map_zero _ _ := rfl
 
-/-- Lowering the universe of the coefficient rings is an equivalence of categories. -/
+/-- `sheafRingULiftDown` is an equivalence of categories. -/
 instance isEquivalence_sheafRingULiftDown :
     (sheafRingULiftDown.{u, v, r, z, W} h𝒪 hset).IsEquivalence :=
   (sheafRingULiftEquiv.{u, v, r, z, W} h𝒪 hset).isEquivalence_functor
 
-/-- A global presentation descends along the universe lift of the coefficient rings. -/
+/-- `sheafRingULiftDown` preserves global presentations. -/
 theorem hasGlobalPresentation_sheafRingULiftDown
     (M : SheafOfModules.{max u v r z} (structureSheafRingULift.{u, v, r, z} hset))
     (h : M.HasGlobalPresentation) :
@@ -280,7 +259,7 @@ theorem hasGlobalPresentation_sheafRingULiftDown
     (isColimitCofanMkObjOfIsColimit D _ ι hP) (isColimitCofanMkObjOfIsColimit D _ κ hQ)
     (by rw [← Functor.map_comp, hab, Functor.map_zero]) (isColimitCoforkMapOfIsColimit' D hab hb)
 
-/-- Quasi-coherence descends along the universe lift of the coefficient rings. -/
+/-- `sheafRingULiftDown` preserves quasi-coherence. -/
 theorem isQuasicoherentOnSite_sheafRingULiftDown
     (M : SheafOfModules.{max u v r z} (structureSheafRingULift.{u, v, r, z} hset))
     [M.IsQuasicoherentOnSite] :
@@ -294,17 +273,17 @@ theorem isQuasicoherentOnSite_sheafRingULiftDown
       (Sheaf.over (⟨_, hset⟩ : Sheaf J (Type r)) (V i)).property
       (M.over (V i)) (hpres i)⟩
 
-/-- Raising the universe of the coefficient rings preserves zero morphisms. -/
+/-- `sheafRingULiftUp` preserves zero morphisms. -/
 instance preservesZeroMorphisms_sheafRingULiftUp :
     (sheafRingULiftUp.{u, v, r, z, W} h𝒪 hset).PreservesZeroMorphisms where
   map_zero _ _ := rfl
 
-/-- Raising the universe of the coefficient rings is an equivalence of categories. -/
+/-- `sheafRingULiftUp` is an equivalence of categories. -/
 instance isEquivalence_sheafRingULiftUp :
     (sheafRingULiftUp.{u, v, r, z, W} h𝒪 hset).IsEquivalence :=
   (sheafRingULiftEquiv.{u, v, r, z, W} h𝒪 hset).isEquivalence_inverse
 
-/-- A global presentation ascends along the universe lift of the coefficient rings. -/
+/-- `sheafRingULiftUp` preserves global presentations. -/
 theorem hasGlobalPresentation_sheafRingULiftUp
     (N : SheafOfModules.{max u v r z} (SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
     (h : N.HasGlobalPresentation) :
@@ -322,7 +301,7 @@ theorem hasGlobalPresentation_sheafRingULiftUp
     (isColimitCofanMkObjOfIsColimit U _ ι hP) (isColimitCofanMkObjOfIsColimit U _ κ hQ)
     (by rw [← Functor.map_comp, hab, Functor.map_zero]) (isColimitCoforkMapOfIsColimit' U hab hb)
 
-/-- Quasi-coherence ascends along the universe lift of the coefficient rings. -/
+/-- `sheafRingULiftUp` preserves quasi-coherence. -/
 theorem isQuasicoherentOnSite_sheafRingULiftUp
     (N : SheafOfModules.{max u v r z} (SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
     [N.IsQuasicoherentOnSite] :
@@ -339,5 +318,3 @@ theorem isQuasicoherentOnSite_sheafRingULiftUp
 end Sheaf
 
 end DCAG.Modules
-
-end

@@ -1,194 +1,100 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/TopDegreeBaseChange/TopDegreeComparison.lean,
 StacksFrontier/AlgebraicGeometry/TopDegreeBaseChange/DerivedPullbackTopDegree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
-public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.ResolvingDatumUnconditional
-public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom
-public import SchemeTheory.LimitsOfSchemes.AlgebraicGeometry.TopDegreeBaseChange.Basic
-public import SchemeTheory.LimitsOfSchemes.TopDegreeComparison
-
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
 public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
-public import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BoundedAbove
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedCharacterization
-public import Preliminaries.CohomologyOfSheaves.TriangleLemmas
 public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ClosedSubsetPullbackRightExact
-
-import Preliminaries.CohomologyOfSheaves.Perfect.DerivedStalk.DerivedPullback
-import Preliminaries.Tags.EgaSgaAttribute
-
-open AlgebraicGeometry.RingedSpace.KFlatDerivedPullback
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.FiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
+public import Preliminaries.MoreOnAlgebra.KFlat.Iso
+public import Preliminaries.SheavesOnSpaces.RingedSpace.StalkModulePullback
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnconditional
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom
 
 /-!
-# The top cohomology of a derived pullback is the pullback of the top cohomology
+# The top cohomology of a derived pullback
 
-[Stacks, Tag 0EX3] argues for its conclusion (c) that, `Rf'_* F'` having no cohomology above the
-degree `d`,
+For a morphism `f` of ringed spaces and a complex `P` of modules with zero terms above `d`, the
+comparison `Lf^* P ⟶ f^* P` is an isomorphism on cohomology in degree `d`.
 
-> `H^d(Lh^* Rf'_* F') = h^* R^d f'_* F'`.
+## Main definitions
 
-`DCAG.TopDegreeComparison` isolates the homological half of that step: a *right t-exact*
-triangulated functor of derived categories computes the degree-`d` cohomology of its argument
-from the degree-`d` truncation alone. It carries right t-exactness as an explicit hypothesis,
-because no declaration in this development established it for any functor.
-
-This file supplies it for the derived pullback of sheaves of modules along a morphism of ringed
-spaces, identifies the remaining single-complex term `H^d(Lf^*(M[-d]))` with the ordinary
-pullback `f^* M`, and composes the three into the displayed step.
+* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.truncGEIsoSingleHomology`: `τ^{≥d} K` is `H^d(K)` in
+  degree `d` if `K` has no cohomology above `d`.
+* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.derivedToOrdinaryPullbackSingle`: the comparison for a
+  module in degree `d`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.truncGEIsoSingleHomology`: for `K` with no
-  cohomology above `d`, the truncation `τ^{≥d} K` is `H^d(K)` placed in degree `d`.
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange`'s
-  `isIso_homologyFunctor_map_derivedPullbackComparison_app`: the canonical comparison
-  `Lf^*(Q P) ⟶ Q(f^* P)` is invertible on degree-`d` cohomology for **every** complex `P` with
-  zero terms above `d` — not only for a K-flat one.
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.homologyDerivedPullbackSingleIso`:
-  `H^d(Lf^*(M[-d])) ≅ f^* M` for a single module `M`, **as the canonical map**
-  `homologyDerivedPullbackSingleMap`.
-
-## Implementation notes
-
-*Right t-exactness.* The proof is the one the source's `D^{≤a}` argument uses: an object of
-`D^{≤a}(𝒪_Y)` is represented by a K-flat complex with zero terms above `a`
-(`DCAG.DerivedTensor.RingedSite.exists_kFlat_isStrictlyLE_representative`), a K-flat complex
-computes `Lf^*` (`DCAG.Cohomology.derivedPullbackIsoPullbackOfKFlat`), and degreewise pullback
-is additive, so it keeps the terms zero above `a`.
-
-*Two spellings of the category of `𝒪_Y`-modules.*
-  `AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y` and
-`SheafOfModules.{u} (structureSheafRing Y)` are `rfl`-equal, as
-`DCAG.KFlat.ringSheaf_eq` records, but their typeclass instances are different terms and
-synthesis does not cross between them. `isLE_derivedPullback_obj` is therefore stated at the
-`AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules` spelling, which is the one the K-flat
-  representative comes in, and takes its
-`IsLE` hypothesis as an **explicit argument** rather than as an instance binder: as an instance
-binder it is not synthesizable at the other spelling, which is where
-`DCAG.TopDegreeComparison.topDegreeIso` consumes it.
-
-*`truncGEIsoSingleHomology` belongs upstream.* It is generic homological algebra about the
-canonical t-structure and not about schemes, and it is one step from
-`DerivedCategory.truncGELTIsoHomologyFunctorCompSingleFunctor`: for `K` with no cohomology above
-`d` the inclusion `τ^{<d+1} K ⟶ K` is invertible, so `τ^{≥d} K` is `τ^{≥d} τ^{<d+1} K`. It is
-recorded here because it is this tag that needs it; it should move to
-`library/Preliminaries/DerivedCategories/DerivedCategory/TruncGELTSingle.lean` when that file is
-next
-touched.
-
-*The single-complex term, and why it is the canonical map.* `H^d(Lf^*(M[-d])) ≅ f^* M` is proved
-by the source's own route and not by any general nonsense. The map is
-`homologyDerivedPullbackSingleMap`, built from
-  `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison` exactly
-as Tag 0EX3's own degree-zero `derivedToOrdinaryPullback` is; `derivedToOrdinaryPullbackSingle`
-is that construction in degree `d`. Its invertibility on `H^d` is
-`isIso_homologyFunctor_map_derivedPullbackComparison_app`, whose proof is the source's: choose a
-termwise-surjective quasi-isomorphism `s : F ⟶ P` with `F` K-flat and `F` again zero above `d`
-(`CochainComplex.exists_quasiIso_prop`, Stacks 05T7), where the comparison *is* invertible
-(`DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_kFlat`); the
-naturality square of
-the comparison at `s` then reduces the claim to `H^d(f^* s)`, and that is an isomorphism because
-`f^*` preserves the cokernel of the last differential, being a left adjoint. That last step is
-`isIso_homologyMap_map_of_isStrictlyLE`, the `IsIso` form of `mapTopHomologyIso`, stated for an
-arbitrary additive functor preserving finite colimits; both are generic homological algebra and
-belong upstream beside `truncGEIsoSingleHomology`. Right exactness of `f^*` is **not** re-derived
-here: `RingedSpaceModuleAdjunction.preservesFiniteColimits_modulePullback` already has it
-unconditionally, and three files in the tree still carry it as a hypothesis it need not be.
-
-*The comparison is invertible on `H^d` for every strictly bounded-above complex.* That is
-strictly more than
-`DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_kFlat`, which
-needs `P` K-flat, and it is what makes the single complex — which is not K-flat — reachable at
-all.
-
-*Spelling.* Everything below is stated at the `SheafOfModules.{u} (structureSheafRing _)`
-spelling, which is the one
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison`,
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy` and
-`RingedSpaceModuleAdjunction.modulePullback` are stated at. The K-flat machinery of
-`AlgebraicGeometry.RingedSpace.KFlatDerivedPullback` uses
-`SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf _.sheaf)`, which is `rfl`-equal and
-*not* syntactically equal, and `rw` sees the difference: a goal mixing the two does not match
-`Functor.map_comp`, because the `Category` instance of the composition is a different term from
-the one the functor's `map` expects. `exists_kFlat_isStrictlyLE_resolution` is therefore stated at
-the `AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules` spelling, where its
-`[IsStrictlyLE]` instance binder is synthesizable, and the crossing happens once, in argument
-position.
-
-*No `@[stacks 0EX3]` attribute.* The tag asserts conclusions (a), (b) and (c) about a
-`DCAG.AlgebraicGeometry.TopDegreeBaseChangeSituation`. Conclusion (a) **is** proved, as
-`DCAG.AlgebraicGeometry.TopDegreeBaseChange.isZero_rightDerivedPlus_pushforward_baseChange`
-(`BaseChangeVanishing.lean`), which carries `@[stacks 0EX3 "(a)"]`. Conclusion (b) **is**
-proved as well, over a base carrying no hypothesis and as exactly the statement about a canonical
-map of sheaves on `Y'` that the tag makes: `isIso_higherDirectImageTensorMap` and
-`topDirectImageTensorComparison` in `TensorComparisonBase.lean`, which carry
-`@[stacks 0EX3 "(b)"]`. Conclusion (c) is proved too:
-`…TopDegreeBaseChange.isIso_topDirectImageBaseChangeMap` (`BaseChangeTopDegreeConclusion.lean`),
-which carries `@[stacks 0EX3 "(c)"]`.
-
-**The `IsLE` hypothesis is discharged.** It is
-`DCAG.AlgebraicGeometry.TopDegreeBaseChange.isLE_derivedPushforward_baseChange`
-(`DerivedModelCrossing.lean`), and the statement's `topDirectImagePullbackIso` is
-`topDirectImagePullbackIso` in that same module, unconditional.
-
-Conclusion (a) is a statement about `Functor.rightDerivedPlus` of
-`Scheme.Modules.pushforward`, the homology of the derived functor on the *bounded below* derived
-category `D⁺`, while the `IsLE` hypothesis is about
-  `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward`, the
-*unbounded* total right derived functor computed by K-injective resolutions, so (a) does not
-supply `IsLE` directly and a crossing between the two models is needed.
-
-The **functor-level** natural isomorphism `G.rightDerivedFunctorPlus ⋙ Plus.ι ≅ Plus.ι ⋙ H`
-exists only as `private def rightDerivedPlusCompIso`
-(`library/Preliminaries/MoreOnAlgebra/Tor/DerivedExtensionScalars.lean:1515`), under the
-`backward.isDefEq.respectTransparency false` option, but it is not needed. `IsLE` is
-a *proposition about one object*, so only the two functors' **values at one object** are needed,
-and the object-level comparison is
-`DCAG.Perfect.CechAugmentation.nonempty_obj_iso_rightDerivedFunctorPlus` —
-a **public** theorem, in a file carrying no such option at all, whose single hypothesis is
-exactly
-  `isIso_derivedPushforwardUnit_app_of_isKInjective`. Its `Nonempty` wrapper
-is no obstacle for the same reason the object level suffices: the conclusion transported is a
-`Prop`. So the only input of the first declaration of the statement is one public lemma, in its
-object-level form.
-
-(c) asks in addition for the characterization of the comparison on cycle classes, and **that
-characterization is available**: it is
-`DCAG.AlgebraicGeometry.TopDegreeBaseChange.topDirectImagePullbackIso_cycles`
-(`TopDegreePullbackIdentity.lean`), with the cycle-free form
-`topDirectImagePullbackIso_cycles_iff` (`TopDegreePullbackCycles.lean`). The two declarations
-of the statement of Tag `0BDL` are both present in the library, generalized:
-its comparison on cycles is `DCAG.MapHomologyCycles.mapCycles`
-(`MapHomologyCycles.lean`), the comparison `G(Z^i K) ⟶ Z^i(G K)` that any additive functor
-supplies, and its comparison of homology through a representative is
-`homologyPullbackRepresentativeComparison` (`TopDegreePullbackCycles.lean`), which keeps the
-statement's geometric name and is `DCAG.RepresentativeHomology.comparisonOfRepresentative` at the
-derived-pullback counit. So the cycle-class description costs nothing further here.
-
-(c) itself applies conclusion (b) — the companion statement — in the source's proof, so it is not
-reachable from (a) and this comparison alone.
-
-## References
-
-* [Stacks Project, Tag 0EX3](https://stacks.math.columbia.edu/tag/0EX3)
-* [Stacks Project, Tag 06YJ](https://stacks.math.columbia.edu/tag/06YJ)
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
+* `DCAG.TopDegreeComparison.isIso_homologyMap_map_truncGEπ_app`: a right t-exact functor carries the
+  truncation `K ⟶ τ^{≥d} K` to an isomorphism on cohomology in degree `d`.
 -/
 
 @[expose] public noncomputable section
 
+universe v v' u u' w w'
+
+section
+
+open CategoryTheory Category Limits Pretriangulated Triangulated
+
+namespace DCAG.TopDegreeComparison
+
+open DerivedCategory
+
+variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
+variable {D : Type u'} [Category.{v'} D] [Abelian D] [HasDerivedCategory.{w'} D]
+
+/-- If the first term of a distinguished triangle has no cohomology in degrees `d` and `d + 1`, the
+second map is an isomorphism on cohomology in degree `d`. -/
+theorem isIso_homologyMap_mor₂
+    (T : Triangle (DerivedCategory C)) (hT : T ∈ distTriang _) (d : ℤ)
+    (h₀ : IsZero ((homologyFunctor C d).obj T.obj₁))
+    (h₁ : IsZero ((homologyFunctor C (d + 1)).obj T.obj₁)) :
+    IsIso ((homologyFunctor C d).map T.mor₂) := by
+  have : Mono ((homologyFunctor C d).map T.mor₂) := by
+    rw [HomologySequence.mono_homologyMap_mor₂_iff T hT d]
+    exact h₀.eq_of_src _ _
+  have : Epi ((homologyFunctor C d).map T.mor₂) := by
+    rw [HomologySequence.epi_homologyMap_mor₂_iff T hT d (d + 1) rfl]
+    exact h₁.eq_of_tgt _ _
+  exact isIso_of_mono_of_epi _
+
+/-- If a triangulated functor `L` of derived categories is right t-exact, then `K ⟶ τ^{≥d} K`
+induces an isomorphism on the cohomology in degree `d` of the images under `L`. -/
+theorem isIso_homologyMap_map_truncGEπ_app
+    (L : DerivedCategory C ⥤ DerivedCategory D) [L.CommShift ℤ] [L.IsTriangulated]
+    (hL : ∀ (X : DerivedCategory C) (n : ℤ), X.IsLE n → (L.obj X).IsLE n)
+    (K : DerivedCategory C) (d i : ℤ) (hi : d ≤ i) :
+    IsIso ((homologyFunctor D i).map (L.map ((TStructure.t.truncGEπ d).app K))) := by
+  have hL1 : (L.obj ((TStructure.t.truncLT d).obj K)).IsLE (d - 1) :=
+    hL _ (d - 1) inferInstance
+  exact isIso_homologyMap_mor₂
+    (L.mapTriangle.obj ((TStructure.t.triangleLTGE d).obj K))
+    (L.map_distinguished _ (TStructure.t.triangleLTGE_distinguished d K)) i
+    (isZero_of_isLE (hX := hL1) _ (d - 1) i (by lia))
+    (isZero_of_isLE (hX := hL1) _ (d - 1) (i + 1) (by lia))
+
+end DCAG.TopDegreeComparison
+
+end
+
+section
+
+open AlgebraicGeometry.RingedSpace.KFlatDerivedPullback
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
 open RingedSpaceModuleAdjunction
 
 namespace DCAG.AlgebraicGeometry.TopDegreeBaseChange
-
-universe u
 
 open DerivedCategory
 
@@ -198,10 +104,8 @@ section Truncation
 
 variable {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
 
-/-- **An object with no cohomology above `d` has `H^d` for its `≥ d` truncation.** For such a
-`K` the inclusion `τ^{<d+1} K ⟶ K` is invertible, so `τ^{≥d} K` is `τ^{≥d} τ^{<d+1} K`, which is
-`H^d(K)` placed in degree `d` by
-`DerivedCategory.truncGELTIsoHomologyFunctorCompSingleFunctor`. -/
+/-- For `K` with no cohomology above `d`, the truncation `τ^{≥d} K` is `H^d(K)` placed in degree
+`d`. -/
 @[sga "4 XVIII 2.14.2" "more general"]
 def truncGEIsoSingleHomology (K : DerivedCategory C) (d : ℤ)
     (hK : TStructure.t.IsLE K d) :
@@ -218,10 +122,7 @@ section RightExact
 
 variable {A : Type*} [Category A] [Abelian A] {B : Type*} [Category B] [Abelian B]
 
-/-- **Opcycles commute with a functor preserving finite colimits.** In degree `j` the opcycles are
-the cokernel of the differential into `j`, by `HomologicalComplex.opcyclesIsCokernel`, and a
-functor preserving finite colimits carries that cokernel cofork to a cokernel cofork for the
-image differential. -/
+/-- A functor preserving finite colimits commutes with opcycles. -/
 def mapOpcyclesIso (G : A ⥤ B) [G.Additive] [PreservesFiniteColimits G]
     (K : CochainComplex A ℤ) (i j : ℤ) (hij : (ComplexShape.up ℤ).prev j = i) :
     ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).opcycles j ≅ G.obj (K.opcycles j) :=
@@ -235,7 +136,7 @@ private theorem isStrictlyLE_map_obj (G : A ⥤ B) [G.Additive] (K : CochainComp
     CochainComplex.IsStrictlyLE ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) d := by
   have := hK
   rw [CochainComplex.isStrictlyLE_iff]
-  exact fun i hi => Functor.map_isZero _ (K.isZero_of_isStrictlyLE d i hi)
+  exact fun i hi ↦ Functor.map_isZero _ (K.isZero_of_isStrictlyLE d i hi)
 
 /-- For a complex with zero terms above `d`, `homologyι` in degree `d` is invertible. -/
 private theorem isIso_homologyι_of_isStrictlyLE (K : CochainComplex B ℤ) (d : ℤ)
@@ -246,8 +147,7 @@ private theorem isIso_homologyι_of_isStrictlyLE (K : CochainComplex B ℤ) (d :
 
 variable (G : A ⥤ B) [G.Additive] [PreservesFiniteColimits G]
 
-/-- `mapOpcyclesIso` is the comparison characterized by its composite with the projection to the
-opcycles, which is what makes it canonical and usable. -/
+/-- `mapOpcyclesIso` is compatible with the projections to the opcycles. -/
 theorem pOpcycles_comp_mapOpcyclesIso_hom (K : CochainComplex A ℤ) (i j : ℤ)
     (hij : (ComplexShape.up ℤ).prev j = i) :
     ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).pOpcycles j ≫
@@ -258,8 +158,7 @@ theorem pOpcycles_comp_mapOpcyclesIso_hom (K : CochainComplex A ℤ) (i j : ℤ)
     WalkingParallelPair.one
   simpa [mapOpcyclesIso, Cofork.π] using h
 
-/-- **`mapOpcyclesIso` is natural in the complex.** Both sides are determined by their composite
-with the projection to the opcycles, which is an epimorphism. -/
+/-- `mapOpcyclesIso` is natural in the complex. -/
 theorem mapOpcyclesIso_hom_naturality {K L : CochainComplex A ℤ} (φ : K ⟶ L) (i j : ℤ)
     (hij : (ComplexShape.up ℤ).prev j = i) :
     HomologicalComplex.opcyclesMap ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map φ) j ≫
@@ -271,9 +170,8 @@ theorem mapOpcyclesIso_hom_naturality {K L : CochainComplex A ℤ} (φ : K ⟶ L
     HomologicalComplex.p_opcyclesMap]
   simp
 
-/-- For complexes with zero terms above `d`, a degree-`d` homology isomorphism is the same thing as
-an isomorphism of the opcycles in degree `d`: both sides are the cokernel of the last differential,
-identified by `HomologicalComplex.homologyι`. -/
+/-- For complexes with zero terms above `d`, a morphism is an isomorphism on opcycles in degree `d`
+if it is one on homology in degree `d`. -/
 theorem isIso_opcyclesMap_of_isStrictlyLE {K L : CochainComplex A ℤ} (φ : K ⟶ L) (d : ℤ)
     (hK : K.IsStrictlyLE d) (hL : L.IsStrictlyLE d)
     (h : IsIso (HomologicalComplex.homologyMap φ d)) :
@@ -285,9 +183,8 @@ theorem isIso_opcyclesMap_of_isStrictlyLE {K L : CochainComplex A ℤ} (φ : K �
     infer_instance
   exact IsIso.of_isIso_comp_left (K.homologyι d) _
 
-/-- **A right-exact additive functor carries a degree-`d` homology isomorphism between strictly
-bounded-above complexes to one.** This is the `IsIso` form of `mapTopHomologyIso`, obtained from
-`mapOpcyclesIso_hom_naturality` through `isIso_opcyclesMap_of_isStrictlyLE`. -/
+/-- A right exact additive functor preserves isomorphisms on homology in degree `d` between
+complexes with zero terms above `d`. -/
 theorem isIso_homologyMap_map_of_isStrictlyLE {K L : CochainComplex A ℤ} (φ : K ⟶ L) (d : ℤ)
     (hK : K.IsStrictlyLE d) (hL : L.IsStrictlyLE d)
     (h : IsIso (HomologicalComplex.homologyMap φ d)) :
@@ -324,14 +221,8 @@ section DerivedGeneric
 
 variable {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
 
-/-- A degree-`d` homology isomorphism of complexes becomes one after `Q` and `H^d`, without being
-an isomorphism in the derived category.
-
-Not to be confused with `Stacks08CQ.isIso_homologyFunctor_map_Q_map`, which carries the same
-*name* and a different statement: it
-assumes `QuasiIso` — invertibility in every degree — and concludes in every degree, and its proof
-is that `Q` inverts a quasi-isomorphism outright. Here only degree `d` is assumed, which is all a
-single complex supplies, so that proof does not apply. Hence the suffix. -/
+/-- A morphism of complexes that is an isomorphism on homology in degree `d` is one on `H^d` in the
+derived category. -/
 theorem isIso_homologyFunctor_map_Q_map_of_isIso_homologyMap {K L : CochainComplex C ℤ}
     (ψ : K ⟶ L) (d : ℤ) (h : IsIso (HomologicalComplex.homologyMap ψ d)) :
     IsIso ((homologyFunctor C d).map (Q.map ψ)) := by
@@ -345,8 +236,7 @@ theorem isIso_homologyFunctor_map_Q_map_of_isIso_homologyMap {K L : CochainCompl
     exact (asIso ((homologyFunctorFactors C d).hom.app K) ≪≫ @asIso _ _ _ _ _ h).isIso_hom
   exact IsIso.of_isIso_comp_right _ ((homologyFunctorFactors C d).hom.app L)
 
-/-- The same through the homotopy category, which is the shape
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy` produces. -/
+/-- `isIso_homologyFunctor_map_Q_map_of_isIso_homologyMap` through the homotopy category. -/
 theorem isIso_homologyFunctor_map_Qh_map_quotient_map_of_isIso_homologyMap
     {K L : CochainComplex C ℤ} (ψ : K ⟶ L) (d : ℤ)
     (h : IsIso (HomologicalComplex.homologyMap ψ d)) :
@@ -366,20 +256,13 @@ theorem isIso_homologyFunctor_map_Qh_map_quotient_map_of_isIso_homologyMap
   exact IsIso.of_isIso_comp_right _
     ((homologyFunctor C d).map ((quotientCompQhIso C).hom.app L))
 
-/-- **`Qh` inverts the class of a quasi-isomorphism of complexes**, with `QuasiIso` as an
-**explicit argument**. The content is the root-level instance
-`isIso_Qh_map_quotient_map_of_quasiIso`
-(`library/Preliminaries/MoreOnAlgebra/HomComplex/RHom.lean:233`) and is
-not re-derived here; what this adds is the binder. As an instance binder `QuasiIso` does not fire
-at the `AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules` spelling, which is the one
-  `exists_kFlat_isStrictlyLE_resolution`
-produces its map in, so the crossing has to happen in argument position. -/
+/-- `Qh` inverts the class of a quasi-isomorphism. -/
 theorem isIso_Qh_map_quotient_map {K L : CochainComplex C ℤ} (ψ : K ⟶ L) (h : QuasiIso ψ) :
     IsIso (Qh.map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map ψ)) :=
   have := h
   inferInstance
 
-/-- **`H^d` of a module placed in degree `d` is the module.** -/
+/-- `H^d` of a module placed in degree `d` is the module. -/
 def homologySingleIso (N : C) (d : ℤ) :
     (homologyFunctor C d).obj ((singleFunctor C d).obj N) ≅ N :=
   (homologyFunctorFactors C d).app ((CochainComplex.singleFunctor C d).obj N) ≪≫
@@ -475,13 +358,7 @@ theorem isIso_homologyFunctor_map_derivedPullbackComparison_app
         ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing Y))
           (ComplexShape.up ℤ)).map s))) _
 
-/-- **The canonical map `Lf^*(M[-d]) ⟶ (f^* M)[-d]`.** This is Tag 0EX3's own
-`derivedToOrdinaryPullback`, which the statement writes in degree zero, in degree `d`: the
-derived-pullback
-comparison of `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison` at the
-  single complex on `M`, read through
-the identifications of the single functors with their homotopy-category and derived-category
-forms. -/
+/-- The canonical map `Lf^*(M[-d]) ⟶ (f^* M)[-d]`. -/
 def derivedToOrdinaryPullbackSingle (M : SheafOfModules.{u} (structureSheafRing Y)) (d : ℤ) :
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).obj
         ((singleFunctor (SheafOfModules.{u} (structureSheafRing Y)) d).obj M) ⟶

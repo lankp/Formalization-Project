@@ -6,11 +6,14 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivedCategory.BaseChangeBoundedBelow
+public import Preliminaries.ModulesOnSites.Sheaf.SheafFlatCover
 public import Preliminaries.SheavesOfModules.InjectiveTensor
 public import Preliminaries.SheavesOfModules.ProjectionFormula.HigherDirectImage
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.CohomologyOfSchemes.ProjectionFormula.FiniteLocallyFree
 public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Pullback
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BaseChangeCondition
 public import SchemeTheory.PropertiesOfSchemes.Scheme.QuasiCoherent.LocallyFreeSite
 
 /-!

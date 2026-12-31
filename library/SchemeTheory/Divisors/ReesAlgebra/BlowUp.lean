@@ -2,13 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ReesAlgebra/BlowUp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Charts.Descent
 public import SchemeTheory.Divisors.ReesAlgebra.Basic
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The blowup of a scheme in a quasi-coherent ideal
@@ -19,24 +19,12 @@ subscheme cut out by `I`, as a closed subscheme of the blowup.
 
 ## Main definitions
 
-* `AlgebraicGeometry.reesSituation` is the Rees algebra of `I`, packaged as a relative `Proj`
-  situation.
-* `AlgebraicGeometry.blowUp` is the blowup of `X` in `I` and
-  `AlgebraicGeometry.blowUpToBase` its structure morphism to `X`.
-* `AlgebraicGeometry.exceptionalIdeal` is the inverse-image ideal sheaf of `I` on the blowup,
-  and `AlgebraicGeometry.exceptionalDivisor` the closed subscheme it cuts out.
-
-## Implementation notes
-
-The relative `Proj` of a quasi-coherent nonnegatively graded algebra is
-`DCAG.RelativeProj.Situation.relativeProj`, so the blowup is obtained by exhibiting the Rees
-algebra as such a situation: commutativity, the vanishing of the negative pieces and
-quasi-coherence of each piece are exactly the fields of
-`AlgebraicGeometry.ReesAlgebraData` that the situation asks for. The canonical affine charts of
-the blowup are therefore those of the relative `Proj`,
-`DCAG.RelativeProj.Situation.relativeProjChart`, and the identification of the part of the
-blowup lying over an affine open of the base is
-`DCAG.RelativeProj.Situation.relativeProjChart_isPullback`.
+* `AlgebraicGeometry.reesSituation`: the Rees algebra of a quasi-coherent ideal sheaf, as a relative
+  `Proj` situation: a scheme carrying a commutative, nonnegatively graded, quasi-coherent algebra
+  over its structure sheaf
+* `AlgebraicGeometry.blowUp`: the blowup of `X` in the quasi-coherent ideal `I`: the relative `Proj`
+  of the Rees algebra `⨁ₙ Iⁿ`
+* `AlgebraicGeometry.exceptionalIdeal`: the inverse-image ideal defining the exceptional divisor
 
 ## References
 
@@ -63,14 +51,14 @@ public noncomputable abbrev reesSituation {X : Scheme.{u}} (I : X.IdealSheafData
   negative_isZero := (reesAlgebraData I).negative_isZero
   isQuasicoherent := (reesAlgebraData I).isQuasicoherent
 
-/-- **Stacks Project, Tag 01OG.** The blowup of `X` in the quasi-coherent ideal `I`: the
-relative `Proj` of the Rees algebra `⨁ₙ Iⁿ`. -/
+/-- The blowup of `X` in the quasi-coherent ideal `I`: the relative `Proj` of the Rees algebra `⨁ₙ
+Iⁿ` ([Stacks, Tag 01OG]). -/
 @[stacks 01OG "blowup morphism", ega "II 8.1.3" "qcoh ideal case", ega "IV 19.4.1" "X'=Proj(⊕J^n)"]
 public noncomputable abbrev blowUp {X : Scheme.{u}} (I : X.IdealSheafData) : Scheme.{u} :=
   (reesSituation I).relativeProj
 
-/-- **Stacks Project, Tag 01OG.** The blowup morphism: the structure morphism of the blowup of
-`X` in `I` to `X`. -/
+/-- The blowup morphism: the structure morphism of the blowup of `X` in `I` to `X` ([Stacks, Tag
+01OG]). -/
 @[stacks 01OG "blowup morphism",
   ega "II 8.1.3" "qcoh ideal case",
   ega "IV 19.4.1" "structural morphism f"]

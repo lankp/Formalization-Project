@@ -6,7 +6,9 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
+public import SchemeTheory.CohomologyOfSchemes.ProjectionFormula.Basic
 public import SchemeTheory.Varieties.AffineClosedUnion.TwistedUnit
+public import SchemeTheory.Varieties.AmpleReducedDimensionOne.ExtensionByZero
 
 /-!
 # The projection formula when the module on the target is the structure sheaf

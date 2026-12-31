@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/InvertibleFunctions/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
@@ -18,43 +19,24 @@ public import SchemeTheory.Varieties.NormalizationBaseChange.Basic
 /-!
 # Invertible functions on an open subscheme of a normal scheme
 
-Stacks section 04L3 studies, for a variety `X` over a field `k`, the group `𝒪^*(X)/k^*` of
-invertible functions modulo the constants, and proves it finitely generated when `X` is a normal
-open subscheme of a proper variety over an algebraically closed field.  This file collects the
-three steps of that argument which do not depend on the base field.
-
-The first is group-theoretic and is the last step of the source's proof: a group whose quotient by
-a subgroup embeds in a finitely generated commutative group has that quotient finitely generated.
-The second says the index set of the source's family of valuations is finite: on a Noetherian
-irreducible sober space there are only finitely many points of codimension one outside a given
-nonempty open, because such a point must be a generic point of an irreducible component of the
-complement.  The third is the computation of the kernel of that family: an invertible function on a
-nonempty open `U` of a normal integral locally Noetherian scheme whose order of vanishing is zero
-at every codimension-one point outside `U` is the restriction of an invertible global function.
-This is the source's claim, and it uses the extension result of
-`Preliminaries.CommutativeAlgebra.NormalExtension.Basic`.  The three are then assembled into
-Tag 04L4 for a normal scheme whose invertible global functions are constants.
-
-What is *not* here is the identification of the invertible global functions with `k^*`, which for a
-proper variety over an algebraically closed field is Tag 04L2, and the reduction of a proper
-variety to a normal one, which is Tag 0BXR.  Both are proved elsewhere in the library, and the full
-tag is `AlgebraicGeometry.fg_units_quotient_of_isOpenImmersion_into_properVariety`
-(`library/SchemeTheory/Varieties/InvertibleFunctions/NormalModel.lean`).
+Let `X` be a normal integral Noetherian scheme on which every invertible global function is a
+constant from a field `k`, and let `U` be a nonempty open subset.  The group of invertible functions
+on `U` modulo `k^*` is finitely generated.
 
 ## Main results
 
-* `Group.fg_of_injective`: a commutative group embedding in a finitely generated commutative group
+* `Group.fg_of_injective`: a commutative group that embeds in a finitely generated commutative group
   is finitely generated.
-* `Group.fg_quotient_of_ker_eq`: the quotient by the kernel of a homomorphism into a finitely
+* `Group.fg_quotient_of_ker_eq`: the quotient by the kernel of a homomorphism to a finitely
   generated commutative group is finitely generated.
-* `AlgebraicGeometry.finite_coheight_eq_one_of_notMem`: finiteness of the set of codimension-one
-  points outside a nonempty open.
-* `AlgebraicGeometry.exists_units_germ_top_eq_of_forall_ord_eq_zero`: an invertible function with
-  no zero or pole outside its domain of definition extends to an invertible global function.
-* `AlgebraicGeometry.fg_units_quotient_of_constant_globalUnits`: the three steps assembled.  On a
-  normal integral Noetherian scheme whose invertible global functions are all constants, the
-  invertible functions on a nonempty open modulo the constants form a finitely generated group.
-  This is Tag 04L4 with its two geometric inputs, Tags 0BXR and 04L2, taken as hypotheses.
+* `Group.fg_units_quotient_of_injective`: finite generation of the units modulo constants passes to
+  subrings.
+* `AlgebraicGeometry.finite_coheight_eq_one_of_notMem`: a nonempty open subset of a Noetherian
+  irreducible scheme misses only finitely many points of codimension one.
+* `AlgebraicGeometry.exists_units_germ_top_eq_of_forall_ord_eq_zero`: an invertible function on a
+  nonempty open subset without zeros and poles outside it extends to an invertible global function.
+* `AlgebraicGeometry.fg_units_quotient_of_constant_globalUnits`: finite generation of the invertible
+  functions on a nonempty open subset modulo the constants.
 
 ## References
 
@@ -67,8 +49,8 @@ open CategoryTheory TopologicalSpace Opposite Order
 
 universe u
 
-/-- A commutative group which embeds in a finitely generated commutative group is itself finitely
-generated: a finitely generated commutative group is a Noetherian `ℤ`-module. -/
+/-- A commutative group that embeds in a finitely generated commutative group is finitely
+generated. -/
 theorem Group.fg_of_injective {G A : Type*} [CommGroup G] [CommGroup A] [Group.FG A]
     {ψ : G →* A} (hψ : Function.Injective ψ) : Group.FG G := by
   have hA : Module.Finite ℤ (Additive A) :=
@@ -85,11 +67,26 @@ theorem Group.fg_quotient_of_ker_eq {G A : Type*} [CommGroup G] [CommGroup A] [G
   subst hH
   exact Group.fg_of_injective (ψ := QuotientGroup.kerLift ψ) (QuotientGroup.kerLift_injective ψ)
 
+/-- Let `A → B` be an injective homomorphism of commutative `R`-algebras.  If the group of units of
+`B` modulo the image of `R^*` is finitely generated, then so is the group of units of `A` modulo the
+image of `R^*`. -/
+theorem Group.fg_units_quotient_of_injective {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
+    (φ : R →+* A) (m : A →+* B) (hm : Function.Injective m)
+    [Group.FG (Bˣ ⧸ (Units.map (m.comp φ).toMonoidHom).range)] :
+    Group.FG (Aˣ ⧸ (Units.map φ.toMonoidHom).range) := by
+  let μ : Aˣ →* Bˣ := Units.map m.toMonoidHom
+  refine Group.fg_quotient_of_ker_eq
+    ((QuotientGroup.mk' (Units.map (m.comp φ).toMonoidHom).range).comp μ) ?_
+  have hrange : (Units.map (m.comp φ).toMonoidHom).range =
+      (Units.map φ.toMonoidHom).range.map μ :=
+    (MonoidHom.map_range μ (Units.map φ.toMonoidHom)).symm
+  rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk', hrange]
+  exact Subgroup.comap_map_eq_self_of_injective (Units.map_injective hm) _
+
 namespace AlgebraicGeometry
 
-/-- On a Noetherian irreducible scheme only finitely many points outside a given nonempty open have
-codimension one.  Such a point has no proper generalization inside the complement, since a proper
-one would sit strictly between it and the generic point of the whole space. -/
+/-- A nonempty open subset of an irreducible scheme with Noetherian underlying space misses only
+finitely many points of codimension one. -/
 theorem finite_coheight_eq_one_of_notMem {X : Scheme.{u}} [IrreducibleSpace X]
     [NoetherianSpace X] (U : X.Opens) (hU : (U : Set X).Nonempty) :
     {z : X | z ∉ U ∧ coheight z = 1}.Finite := by
@@ -104,15 +101,15 @@ theorem finite_coheight_eq_one_of_notMem {X : Scheme.{u}} [IrreducibleSpace X]
   refine Set.Finite.subset (hfinZ.image Subtype.val) ?_
   rintro z ⟨hzU, hzc⟩
   refine ⟨⟨z, hzU⟩, ?_, rfl⟩
-  refine (mem_genericPoints_iff_forall_specializes_eq _).2 fun y hy => ?_
+  refine (mem_genericPoints_iff_forall_specializes_eq _).2 fun y hy ↦ ?_
   by_contra hne
   have hspec : (y : X) ⤳ z := hy.map continuous_subtype_val
   have hzy : z < (y : X) := by
-    refine lt_iff_le_not_ge.mpr ⟨Scheme.le_iff_specializes.mpr hspec, fun hge => ?_⟩
+    refine lt_iff_le_not_ge.mpr ⟨Scheme.le_iff_specializes.mpr hspec, fun hge ↦ ?_⟩
     exact hne (Subtype.ext (hspec.antisymm (Scheme.le_iff_specializes.mp hge)).eq)
   have hylt : (y : X) < genericPoint X := by
     refine lt_iff_le_not_ge.mpr
-      ⟨Scheme.le_iff_specializes.mpr (genericPoint_specializes _), fun hge => ?_⟩
+      ⟨Scheme.le_iff_specializes.mpr (genericPoint_specializes _), fun hge ↦ ?_⟩
     exact y.2 (((genericPoint_specializes (y : X)).antisymm
       (Scheme.le_iff_specializes.mp hge)).eq ▸ hgen)
   have h₁ : 1 ≤ coheight (y : X) := le_add_self.trans (Order.coheight_add_one_le hylt)
@@ -120,7 +117,8 @@ theorem finite_coheight_eq_one_of_notMem {X : Scheme.{u}} [IrreducibleSpace X]
   have h₃ : (1 + 1 : ℕ∞) ≤ 1 := le_trans (by gcongr) h₂
   exact absurd h₃ (by decide)
 
-/-- The germ at the generic point of a unit section over a nonempty open is nonzero. -/
+/-- The germ at the generic point of an invertible section over a nonempty open subset is
+nonzero. -/
 private theorem germ_genericPoint_unit_ne_zero {X : Scheme.{u}} [IsIntegral X] {U : X.Opens}
     (hgen : genericPoint X ∈ U) (a : Γ(X, U)ˣ) :
     X.presheaf.germ U (genericPoint X) hgen (a : Γ(X, U)) ≠ 0 := by
@@ -129,13 +127,21 @@ private theorem germ_genericPoint_unit_ne_zero {X : Scheme.{u}} [IsIntegral X] {
 
 variable {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
 
-/-- **The claim of Stacks Tag 04L4.** Let `X` be a normal integral locally Noetherian scheme and
-let `U` be a nonempty open.  An invertible section over `U` whose order of vanishing is zero at
-every point of codimension one outside `U` is the restriction of an invertible global section.
+/-- If two rational functions have product `1` and one has order zero at a point, then so has the
+other. -/
+private theorem ord_eq_zero_of_mul_eq_one {a b : X.functionField} (hab : a * b = 1) {x : X}
+    (ha : X.ord a x = 0) : X.ord b x = 0 := by
+  have hone : X.ord (1 : X.functionField) x = 0 := by
+    by_cases hx : coheight x = 1
+    · simp [Scheme.ord_eq_ordHom_of_coheight_eq_one hx]
+    · exact Scheme.ord_eq_zero_of_coheight_neq_one hx _
+  have hmul := Scheme.ord_mul (x := x) (left_ne_zero_of_mul_eq_one hab)
+    (right_ne_zero_of_mul_eq_one hab)
+  rwa [hab, hone, ha, zero_add, eq_comm] at hmul
 
-Normality is the hypothesis that the ring of sections on every affine open is integrally closed,
-and the nonemptiness of `U` is spelled as containing the generic point, which for an irreducible
-space is the same thing. -/
+/-- Let `X` be a normal integral locally Noetherian scheme and let `U` be a nonempty open subset.
+An invertible section over `U` whose order of vanishing is zero at every point of codimension one
+outside `U` is the restriction of an invertible global section. -/
 theorem exists_units_germ_top_eq_of_forall_ord_eq_zero
     (hnorm : ∀ U : X.affineOpens, IsIntegrallyClosed Γ(X, U.1))
     {U : X.Opens} (hgen : genericPoint X ∈ U) (u : Γ(X, U)ˣ)
@@ -144,53 +150,47 @@ theorem exists_units_germ_top_eq_of_forall_ord_eq_zero
     ∃ s : Γ(X, ⊤)ˣ, X.presheaf.germ ⊤ (genericPoint X) trivial (s : Γ(X, ⊤))
       = X.presheaf.germ U (genericPoint X) hgen (u : Γ(X, U)) := by
   have hne : Nonempty U := ⟨⟨_, hgen⟩⟩
-  set gu : X.functionField := X.presheaf.germ U (genericPoint X) hgen (u : Γ(X, U)) with hgu
-  set gv : X.functionField :=
-    X.presheaf.germ U (genericPoint X) hgen ((u⁻¹ : Γ(X, U)ˣ) : Γ(X, U)) with hgv
-  have hprod : gu * gv = 1 := by rw [hgu, hgv, ← map_mul, u.mul_inv, map_one]
-  have hone : ∀ z : X, X.ord (1 : X.functionField) z = 0 := by
-    intro z
-    by_cases hz : coheight z = 1
-    · rw [Scheme.ord_eq_ordHom_of_coheight_eq_one hz, map_one]
-      simp
-    · exact Scheme.ord_eq_zero_of_coheight_neq_one hz _
-  have hu0 : gu ≠ 0 := germ_genericPoint_unit_ne_zero hgen u
-  have hv0 : gv ≠ 0 := germ_genericPoint_unit_ne_zero hgen u⁻¹
-  have hordu : ∀ z : X, coheight z = 1 → X.ord gu z = 0 := by
-    intro z hz
+  let γ := X.presheaf.germ U (genericPoint X) hgen
+  have hprod : γ u * γ (u⁻¹ : Γ(X, U)ˣ) = 1 := by rw [← map_mul, u.mul_inv, map_one]
+  have hord (z : X) (hz : coheight z = 1) : X.ord (γ u) z = 0 := by
     by_cases hzU : z ∈ U
     · exact Scheme.ord_of_isUnit u.isUnit hzU
     · exact h z hzU hz
-  have hordv : ∀ z : X, coheight z = 1 → X.ord gv z = 0 := by
-    intro z hz
-    have hmul := Scheme.ord_mul (x := z) hu0 hv0
-    rw [hprod, hone z, hordu z hz] at hmul
-    omega
-  obtain ⟨s, hs⟩ := exists_germ_top_eq_of_forall_zero_le_ord hnorm hu0
-    fun z hz => (hordu z hz).ge
-  obtain ⟨t, ht⟩ := exists_germ_top_eq_of_forall_zero_le_ord hnorm hv0
-    fun z hz => (hordv z hz).ge
+  obtain ⟨s, hs⟩ := exists_germ_top_eq_of_forall_zero_le_ord hnorm
+    (germ_genericPoint_unit_ne_zero hgen u) fun z hz ↦ (hord z hz).ge
+  obtain ⟨t, ht⟩ := exists_germ_top_eq_of_forall_zero_le_ord hnorm
+    (germ_genericPoint_unit_ne_zero hgen u⁻¹)
+    fun z hz ↦ (ord_eq_zero_of_mul_eq_one hprod (hord z hz)).ge
   have hst : s * t = 1 := by
     refine germ_injective_of_isIntegral X (U := (⊤ : X.Opens)) (genericPoint X) trivial ?_
-    rw [map_mul, map_one, hs, ht, hprod]
+    rw [map_mul, map_one, hs, ht]
+    exact hprod
   exact ⟨⟨s, t, hst, by rwa [mul_comm]⟩, hs⟩
 
-/-- **Stacks Tag 04L4 for a normal scheme whose global units are constants.**  Let `X` be a normal
-integral locally Noetherian scheme with Noetherian underlying space, let `k` be a field and let
-`φ : k →+* Γ(X, ⊤)` be a ring map under which every invertible global function on `X` is the image
-of a unit of `k`.  Then for every nonempty open `U` of `X` the group of invertible functions on `U`
-modulo the constants is finitely generated.
+/-- The orders of vanishing of the invertible sections over a nonempty open subset `U` at the points
+of codimension one outside `U`. -/
+private noncomputable def unitsOrd {U : X.Opens} (hgen : genericPoint X ∈ U) :
+    Γ(X, U)ˣ →* ({z : X | z ∉ U ∧ coheight z = 1} → Multiplicative ℤ) :=
+  MonoidHom.mk' (fun a z ↦ Multiplicative.ofAdd
+    (X.ord (X.presheaf.germ U (genericPoint X) hgen (a : Γ(X, U))) z.1)) fun a b ↦ by
+      funext z
+      rw [Pi.mul_apply, ← ofAdd_add, Units.val_mul, map_mul,
+        Scheme.ord_mul (germ_genericPoint_unit_ne_zero hgen a)
+          (germ_genericPoint_unit_ne_zero hgen b)]
 
-This is the whole of Tag 04L4 except for its two geometric inputs: that a proper variety may be
-replaced by a normal one (Tag 0BXR), and that the global functions on a proper variety over an
-algebraically closed field are the constants (Tag 04L2).  With `X` the normalized proper variety
-and `U` the given open subscheme, the hypothesis `hφ` is the latter and the conclusion is the
-assertion of the tag.
+/-- An invertible section over `U` is in the kernel of `unitsOrd` if and only if it has order zero
+at every point of codimension one outside `U`. -/
+private theorem unitsOrd_eq_one_iff {U : X.Opens} (hgen : genericPoint X ∈ U) (a : Γ(X, U)ˣ) :
+    unitsOrd hgen a = 1 ↔ ∀ z : X, z ∉ U → coheight z = 1 →
+      X.ord (X.presheaf.germ U (genericPoint X) hgen (a : Γ(X, U))) z = 0 :=
+  ⟨fun h z hzU hz ↦ congrArg Multiplicative.toAdd (congrFun h ⟨z, hzU, hz⟩),
+    fun h ↦ funext fun z ↦ congrArg Multiplicative.ofAdd (h z.1 z.2.1 z.2.2)⟩
 
-The proof is the source's: the finitely many codimension-one points outside `U` carry a family of
-valuations, the resulting homomorphism to a finite product of copies of `ℤ` has kernel exactly the
-constants by `exists_units_germ_top_eq_of_forall_ord_eq_zero`, and a quotient embedding in a
-finitely generated commutative group is finitely generated. -/
+/-- **Stacks Project, Tag 04L4** for a normal scheme whose invertible global functions are constant.
+Let `X` be a normal integral locally Noetherian scheme with Noetherian underlying space, and let
+`k → Γ(X, ⊤)` be a homomorphism from a field such that every invertible global function comes from
+`k`.  For every nonempty open subset `U`, the group of invertible functions on `U` modulo `k^*` is
+finitely generated. -/
 theorem fg_units_quotient_of_constant_globalUnits [NoetherianSpace X]
     (hnorm : ∀ V : X.affineOpens, IsIntegrallyClosed Γ(X, V.1))
     {k : Type u} [Field k] (φ : k →+* Γ(X, ⊤))
@@ -198,55 +198,21 @@ theorem fg_units_quotient_of_constant_globalUnits [NoetherianSpace X]
     {U : X.Opens} (hgen : genericPoint X ∈ U) :
     Group.FG (Γ(X, U)ˣ ⧸ (Units.map
       (((X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op).hom.comp φ)).toMonoidHom).range) := by
-  classical
   have hne : Nonempty U := ⟨⟨_, hgen⟩⟩
-  have hnt : Nonempty (⊤ : X.Opens) := ⟨⟨genericPoint X, trivial⟩⟩
-  set J : Set X := {z : X | z ∉ U ∧ coheight z = 1}
-  have : Finite ↥J := finite_coheight_eq_one_of_notMem U ⟨genericPoint X, hgen⟩
-  set γ : Γ(X, U) →+* X.functionField := (X.presheaf.germ U (genericPoint X) hgen).hom with hγ
-  have hγ0 : ∀ a : Γ(X, U)ˣ, γ (a : Γ(X, U)) ≠ 0 := germ_genericPoint_unit_ne_zero hgen
-  set v : Γ(X, U)ˣ →* (↥J → Multiplicative ℤ) :=
-    MonoidHom.mk' (fun a j => Multiplicative.ofAdd (X.ord (γ (a : Γ(X, U))) j.1)) (by
-      intro a b
-      funext j
-      have : γ ((a * b : Γ(X, U)ˣ) : Γ(X, U)) = γ (a : Γ(X, U)) * γ (b : Γ(X, U)) := by
-        rw [Units.val_mul, map_mul]
-      simp only [this, Pi.mul_apply]
-      rw [Scheme.ord_mul (hγ0 a) (hγ0 b)]
-      rfl) with hv
-  refine Group.fg_quotient_of_ker_eq v ?_
-  ext a
-  simp only [MonoidHom.mem_ker, MonoidHom.mem_range]
+  have : Nonempty (⊤ : X.Opens) := ⟨⟨genericPoint X, trivial⟩⟩
+  have : Finite {z : X | z ∉ U ∧ coheight z = 1} :=
+    finite_coheight_eq_one_of_notMem U ⟨genericPoint X, hgen⟩
+  have hres := X.presheaf.germ_res_apply (homOfLE (le_top : U ≤ ⊤)) (genericPoint X) hgen
+  refine Group.fg_quotient_of_ker_eq (unitsOrd hgen) (Subgroup.ext fun a ↦ ?_)
+  rw [MonoidHom.mem_ker, unitsOrd_eq_one_iff]
   constructor
   · intro ha
-    have hord : ∀ z : X, z ∉ U → coheight z = 1 → X.ord (γ (a : Γ(X, U))) z = 0 := by
-      intro z hzU hzc
-      have hj := congrFun ha ⟨z, hzU, hzc⟩
-      simp only [hv, MonoidHom.mk'_apply, Pi.one_apply] at hj
-      simpa using congrArg Multiplicative.toAdd hj
-    obtain ⟨s, hs⟩ := exists_units_germ_top_eq_of_forall_ord_eq_zero hnorm hgen a hord
-    obtain ⟨c, hc⟩ := hφ s
-    refine ⟨c, Units.ext ?_⟩
-    calc ((Units.map (((X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op).hom.comp φ)).toMonoidHom) c :
-          Γ(X, U))
-        = X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (φ (c : k)) := rfl
-      _ = X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (s : Γ(X, ⊤)) := by
-            rw [show φ (c : k) = (s : Γ(X, ⊤)) from congrArg Units.val hc]
-      _ = (a : Γ(X, U)) := germ_injective_of_isIntegral X (U := U) (genericPoint X) hgen
-            (by rwa [X.presheaf.germ_res_apply (homOfLE (le_top : U ≤ ⊤)) (genericPoint X) hgen])
-  · rintro ⟨c, rfl⟩
-    funext j
-    obtain ⟨hjU, hjc⟩ := j.2
-    have h2 : γ ((Units.map (((X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op).hom.comp φ)
-        ).toMonoidHom) c : Γ(X, U)) = X.presheaf.germ ⊤ (genericPoint X) trivial (φ (c : k)) := by
-      change X.presheaf.germ U (genericPoint X) hgen
-          (X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (φ (c : k))) = _
-      rw [X.presheaf.germ_res_apply (homOfLE (le_top : U ≤ ⊤)) (genericPoint X) hgen]
-    have h3 := Scheme.ord_of_isUnit (U := (⊤ : X.Opens))
-      (⟨Units.map φ.toMonoidHom c, rfl⟩ : IsUnit (φ (c : k))) (x := j.1) trivial
-    simp only [hv, MonoidHom.mk'_apply, h2]
-    rw [show X.presheaf.germ ⊤ (genericPoint X) trivial (φ (c : k))
-        = X.germToFunctionField ⊤ (φ (c : k)) from rfl, h3]
-    rfl
+    obtain ⟨s, hs⟩ := exists_units_germ_top_eq_of_forall_ord_eq_zero hnorm hgen a ha
+    obtain ⟨c, rfl⟩ := hφ s
+    exact ⟨c, Units.ext (germ_injective_of_isIntegral X (genericPoint X) hgen
+      ((hres _).trans hs))⟩
+  · rintro ⟨c, rfl⟩ z - -
+    refine (congrArg (X.ord · z) (hres (φ c))).trans ?_
+    exact Scheme.ord_of_isUnit (U := (⊤ : X.Opens)) ((Units.map φ.toMonoidHom c).isUnit) trivial
 
 end AlgebraicGeometry

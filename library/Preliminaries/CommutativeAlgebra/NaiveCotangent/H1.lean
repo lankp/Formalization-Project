@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/NaiveCotangent/H1.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -19,7 +20,7 @@ conormal module `I/I² = I.Cotangent`.
 
 ## Main definitions
 
-* `h1Cotangent_equiv_cotangent_of_surjective`: the `A`-linear isomorphism
+* `h1CotangentEquivCotangentOfSurjective`: the `A`-linear isomorphism
   `Algebra.H1Cotangent A B ≃ₗ[A] I.Cotangent` for a surjective `algebraMap A B`.
 
 ## Main results
@@ -68,11 +69,10 @@ theorem h1Cotangent_self_equiv_ofSurjective
   have f₂ : P₀.Hom P₁ := by
     refine ⟨(algebraMap A P₁.Ring : P₀.Ring →+* P₁.Ring), fun x ↦ ?_, fun x ↦ ?_⟩
     · rw [Algebra.algebraMap_self]
-      rfl
+      simp [RingHom.algebraMap_toAlgebra]
     · change (algebraMap P₁.Ring B) ((algebraMap A P₁.Ring) x)
         = (algebraMap B B) ((algebraMap A B) x)
-      rw [← IsScalarTower.algebraMap_apply A P₁.Ring B]
-      rfl
+      simp [← IsScalarTower.algebraMap_apply A P₁.Ring B]
   exact ⟨Algebra.Extension.H1Cotangent.equiv f₁ f₂⟩
 
 /-- For a surjective `algebraMap A B`, the first homology of the naive cotangent complex of the
@@ -115,7 +115,7 @@ theorem h1Cotangent_nonempty_equiv_cotangent_of_surjective
 /-- For a surjective ring map `A → B` with kernel `I := RingHom.ker (algebraMap A B)`, the
 `A`-linear isomorphism `Algebra.H1Cotangent A B ≃ₗ[A] I.Cotangent`. -/
 @[stacks 07BP]
-noncomputable def h1Cotangent_equiv_cotangent_of_surjective
+noncomputable def h1CotangentEquivCotangentOfSurjective
     (h : Function.Surjective (algebraMap A B)) :
     Algebra.H1Cotangent A B ≃ₗ[A] (RingHom.ker (algebraMap A B)).Cotangent :=
   (h1Cotangent_nonempty_equiv_cotangent_of_surjective A B h).some

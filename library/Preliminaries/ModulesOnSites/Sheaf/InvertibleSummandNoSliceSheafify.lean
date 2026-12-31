@@ -2,83 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InvertibleSummandNoSliceSheafify.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandSheafify
-public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
 
 /-!
-# Tag 0B8N (b) without any sheafification hypothesis on the slice sites
+# Invertible sheaves of modules are locally direct summands of free ones
 
-`DCAG.SheafOfModules.exists_cover_isDirectSummand_finiteFree` proves Tag 0B8N (b) under two
-hypotheses, `HasWeakSheafify J AddCommGrpCat.{w}` and
-`J.WEqualsLocallyBijective AddCommGrpCat.{w}`, and in particular under none on the slice sites:
-the local-bijectivity hypothesis `∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}`
-is not needed, and neither is the `J`-level use of the second one in the splitting step.
+## Main definitions
 
-What the slice hypothesis was for is a single implication. The pairing `ψ : L ⊗ N ⟶ 𝒪` coming
-out of invertibility is *universal*: every morphism of presheaves of modules out of `L ⊗ N`
-into a sheaf of modules factors uniquely through it. That is literally membership in Mathlib's
-Bousfield class `CategoryTheory.GrothendieckTopology.W`, which is defined with no reference to
-sheafification as `ObjectProperty.isLocal (Presheaf.IsSheaf J)`. The splitting step needs the
-same factorisation property for the *restricted* pairing on a slice site, and what transfers to
-a slice site unconditionally is not membership in `W` but local bijectivity
-(`Presheaf.isLocallySurjective_whisker` and its injective counterpart, since `Over.forget V` is
-cocontinuous). Getting back from local bijectivity to a factorisation is the forward direction
-of `GrothendieckTopology.WEqualsLocallyBijective`, which Mathlib proves only from the existence
-of sheafification — hence the hypothesis, at every slice.
-
-`DCAG.Sites.W_of_isLocallyBijective` below proves that direction outright, with no
-sheafification: a locally bijective morphism of presheaves of abelian groups is `J.W`. The
-proof is the amalgamation argument. For injectivity, two morphisms into a sheaf that agree
-after `f` agree locally on the image sieve of each section, hence agree. For surjectivity,
-`ψ : X ⟶ N` is extended by gluing: over a section `s` of `Y` the family `ψ (local preimage of
-s)` on the image sieve of `s` is compatible — two local preimages of the same section agree
-locally by local *injectivity*, so `ψ` of them agree — and the amalgamation is additive and
-natural because each identity holds locally on a covering sieve and `N` is separated. No object
-of a category of sheaves is constructed anywhere, which is why no size hypothesis appears.
+* `DCAG.Sites.homEquivOfIsLocallyBijective`: a locally bijective morphism of presheaves induces a
+  bijection between the morphisms to a sheaf.
 
 ## Main results
 
-* `DCAG.Sites.W_of_isLocallyBijective`: a locally bijective morphism of presheaves of abelian
-  groups is in `J.W`, with no sheafification instance.
-* `DCAG.Sites.homEquivOfIsLocallyBijective`: consequently
-  `PresheafOfModules.homEquivOfIsLocallyBijective` holds with no sheafification instance.
-* `DCAG.SheafOfModules.isSplitMono_of_dualBasis'`: the algebraic core of Tag 0B8N (b) with
-  `[J.WEqualsLocallyBijective AddCommGrpCat.{w}]` removed.
-* `DCAG.SheafOfModules.exists_isSplitMono_over'`: the slice step with
-  `[(J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]` removed.
-* `DCAG.SheafOfModules.exists_cover_isDirectSummand_finiteFree`: **Tag 0B8N (b)**, carrying
-  the tag. Its two hypotheses are consumed at exactly one place,
-  `DCAG.SheafOfModules.isLocallyInjective_of_universal`, i.e. for the implication
-  `W ⟹ locally injective`, the direction this file does *not* prove.
-
-## Implementation notes
-
-The three primed statements are the unprimed ones with a hypothesis deleted; their proofs are
-the same, with `PresheafOfModules.homEquivOfIsLocallyBijective` replaced by
-`DCAG.Sites.homEquivOfIsLocallyBijective`. They are stated here rather than by editing the
-originals so that no consumer of the originals can break.
-
-**Dedup note.** The same implication for presheaves of *types* is already in this tree, as the
-`private lemma DCAG.Sites.ConnectedColimitRestriction.W_of_isLocallyBijective` of
-`StacksFrontier/CategoryTheory/Sites/Cocontinuous/AlmostCocontinuousFunctors.lean`, with the same
-observation about universes in its docstring. It is private, it is stated for
-`Cᵒᵖ ⥤ Type w`, and what the presheaf-of-modules hom bijection needs is the
-`AddCommGrpCat.{w}`-valued form, which does not follow from the type-valued one by whiskering
-(the bijection is between hom sets of additive presheaves). The two should be unified behind
-one statement over a concrete category whenever either is touched again.
-
-`DCAG.Sites.homEquivOfIsLocallyBijective` is Mathlib's
-`PresheafOfModules.homEquivOfIsLocallyBijective` with one input replaced, but its semilinearity
-proof is rewritten as a chain of `Eq.trans`/`congrArg` steps instead of a `rw` chain. Mathlib's
-version needs the `backward.isDefEq.respectTransparency` option switched off for that `rw`
-chain to match: the `•` in `PresheafOfModules.map_smul` and the `•` produced by the surrounding
-rewriting are definitionally equal but not syntactically equal, so `rw` fails on them under
-normal transparency. Stating each intermediate equality explicitly and composing the terms
-moves the check to elaboration, which does see through it, and needs no option.
+* `DCAG.SheafOfModules.exists_cover_isDirectSummand_finiteFree`: every object has a covering on
+  whose members a given invertible sheaf of modules is a direct summand of a finite free one.
+  Sheafification on the slices is not assumed.
 
 ## References
 
@@ -217,18 +160,41 @@ theorem bijective_comp [Presheaf.IsLocallySurjective J f] :
 
 end Bijective
 
-/-- **A locally bijective morphism of presheaves of abelian groups is in `J.W`, with no
-sheafification hypothesis.** `J.W` is Mathlib's Bousfield class
-`ObjectProperty.isLocal (Presheaf.IsSheaf J)`, so this is the forward direction of
-`GrothendieckTopology.WEqualsLocallyBijective` proved outright. -/
+/-- A locally bijective morphism of presheaves of abelian groups is in `J.W`, with no sheafification
+hypothesis. -/
 theorem W_of_isLocallyBijective {X Y : Cᵒᵖ ⥤ AddCommGrpCat.{w}} (f : X ⟶ Y)
     [Presheaf.IsLocallyInjective J f] [Presheaf.IsLocallySurjective J f] : J.W f :=
   fun _ hN => bijective_comp f hN
 
-/-- `PresheafOfModules.homEquivOfIsLocallyBijective` with no sheafification hypothesis: a
-locally bijective morphism of presheaves of modules induces a bijection on morphisms into a
-sheaf of modules. The proof is Mathlib's, with `GrothendieckTopology.W_of_isLocallyBijective`
-replaced by `DCAG.Sites.W_of_isLocallyBijective`. -/
+/-- A morphism of abelian presheaves to a sheaf that is linear after composition with a locally
+surjective linear morphism is linear. -/
+private lemma map_smul_of_comp_eq {R : Cᵒᵖ ⥤ RingCat.{w}} {M₁ M₂ N : PresheafOfModules.{w} R}
+    (f : M₁ ⟶ M₂) (hN : Presheaf.IsSheaf J N.presheaf) [PresheafOfModules.IsLocallySurjective J f]
+    (ψ : M₁ ⟶ N) (φ : M₂.presheaf ⟶ N.presheaf)
+    (hφ : ∀ (Z : Cᵒᵖ) (x : M₁.obj Z), φ.app Z (f.app Z x) = ψ.app Z x)
+    (Z : Cᵒᵖ) (r : R.obj Z) (y : M₂.obj Z) :
+    (φ.app Z (r • y) : N.obj Z) = r • (φ.app Z y : N.obj Z) := by
+  apply hN.isSeparated _ _
+    (Presheaf.imageSieve_mem J ((PresheafOfModules.toPresheaf R).map f) y)
+  rintro W p ⟨x : M₁.obj _, hx : f.app _ x = M₂.map p.op y⟩
+  have hφ' : ∀ z : M₂.obj Z, φ.app _ (M₂.map p.op z) = N.map p.op (φ.app _ z) :=
+    CategoryTheory.congr_fun (φ.naturality p.op)
+  change N.map p.op (φ.app Z (r • y)) = N.map p.op (r • φ.app Z y)
+  have hR : N.map p.op (r • φ.app Z y) = (R.map p.op r) • φ.app (op W) (M₂.map p.op y) :=
+    (N.map_smul p.op r (φ.app Z y)).trans
+      (congrArg (fun z => (R.map p.op r) • z) (hφ' y).symm)
+  have e : M₂.map p.op (r • y) = f.app (op W) ((R.map p.op r) • x) :=
+    (M₂.map_smul p.op r y).trans ((congrArg (fun z => (R.map p.op r) • z) hx.symm).trans
+      ((f.app (op W)).hom.map_smul _ _).symm)
+  refine (hφ' (r • y)).symm.trans (Eq.trans ?_ hR.symm)
+  refine (congrArg (fun z => φ.app (op W) z) e).trans ((hφ (op W) _).trans ?_)
+  refine ((ψ.app (op W)).hom.map_smul (R.map p.op r) x).trans ?_
+  exact congrArg (fun z => (R.map p.op r) • z)
+    ((hφ (op W) x).symm.trans (congrArg (fun z => φ.app (op W) z) hx))
+
+/-- `PresheafOfModules.homEquivOfIsLocallyBijective` with no sheafification hypothesis: a locally
+bijective morphism of presheaves of modules induces a bijection on morphisms into a sheaf of
+modules. -/
 noncomputable def homEquivOfIsLocallyBijective {R : Cᵒᵖ ⥤ RingCat.{w}}
     {M₁ M₂ N : PresheafOfModules.{w} R} (f : M₁ ⟶ M₂)
     (hN : Presheaf.IsSheaf J N.presheaf)
@@ -242,36 +208,8 @@ noncomputable def homEquivOfIsLocallyBijective {R : Cᵒᵖ ⥤ RingCat.{w}}
           ((PresheafOfModules.toPresheaf R).map f)).homEquiv _ hN).surjective
           ((PresheafOfModules.toPresheaf R).map ψ)
         simp only [← hφ, Equiv.symm_apply_apply]
-        replace hφ : ∀ (Z : Cᵒᵖ) (x : M₁.obj Z), φ.app Z (f.app Z x) = ψ.app Z x :=
-          fun Z x ↦ CategoryTheory.congr_fun (congr_app hφ Z) x
-        intro Z r y
-        apply hN.isSeparated _ _
-          (Presheaf.imageSieve_mem J ((PresheafOfModules.toPresheaf R).map f) y)
-        rintro W p ⟨x : M₁.obj _, hx : f.app _ x = M₂.map p.op y⟩
-        have hφ' : ∀ z : M₂.obj Z, φ.app _ (M₂.map p.op z) =
-            N.map p.op (φ.app _ z) := CategoryTheory.congr_fun (φ.naturality p.op)
-        have hfsmul : ∀ (c : R.obj (op W)) (z : M₁.obj (op W)),
-            f.app (op W) (c • z) = c • f.app (op W) z :=
-          fun c z => (f.app (op W)).hom.map_smul c z
-        have hψsmul : ∀ (c : R.obj (op W)) (z : M₁.obj (op W)),
-            ψ.app (op W) (c • z) = c • ψ.app (op W) z :=
-          fun c z => (ψ.app (op W)).hom.map_smul c z
-        change N.map p.op (φ.app Z (r • y)) = N.map p.op (r • φ.app Z y)
-        have hL : N.map p.op (φ.app Z (r • y)) = φ.app (op W) (M₂.map p.op (r • y)) :=
-          (hφ' (r • y)).symm
-        have hR : N.map p.op (r • φ.app Z y)
-            = (R.map p.op r) • φ.app (op W) (M₂.map p.op y) :=
-          (N.map_smul p.op r (φ.app Z y)).trans
-            (congrArg (fun z => (R.map p.op r) • z) (hφ' y).symm)
-        have e1 : M₂.map p.op (r • y) = (R.map p.op r) • M₂.map p.op y := M₂.map_smul p.op r y
-        have e2 : (R.map p.op r) • M₂.map p.op y = f.app (op W) ((R.map p.op r) • x) :=
-          (congrArg (fun z => (R.map p.op r) • z) hx.symm).trans (hfsmul _ _).symm
-        refine hL.trans (Eq.trans ?_ hR.symm)
-        refine (congrArg (fun z => φ.app (op W) z) (e1.trans e2)).trans ?_
-        refine (hφ (op W) ((R.map p.op r) • x)).trans ?_
-        refine (hψsmul (R.map p.op r) x).trans ?_
-        refine congrArg (fun z => (R.map p.op r) • z) ?_
-        exact ((hφ (op W) x).symm).trans (congrArg (fun z => φ.app (op W) z) hx))
+        exact map_smul_of_comp_eq f hN ψ φ
+          fun Z x ↦ CategoryTheory.congr_fun (congr_app hφ Z) x)
   left_inv φ := (PresheafOfModules.toPresheaf _).map_injective
     (((W_of_isLocallyBijective
       ((PresheafOfModules.toPresheaf R).map f)).homEquiv _ hN).left_inv
@@ -289,10 +227,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   {hO : Presheaf.IsSheaf J (ringPresheaf O)}
 
-/-- **Stacks Project, Tag 0B8N (b), algebraic core, with no sheafification hypothesis.** This
-is `DCAG.SheafOfModules.isSplitMono_of_dualBasis` with
-`[J.WEqualsLocallyBijective AddCommGrpCat.{w}]` deleted: the retraction comes from
-`DCAG.Sites.homEquivOfIsLocallyBijective`. -/
+/-- The morphism from `L` to a finite power of the structure sheaf of finitely many sections of `L`
+and its inverse is a split monomorphism if the sum of their pairings is `1`. -/
 theorem isSplitMono_of_dualBasis'
     {Lp Np : PresheafOfModules.{w} (ringPresheaf
       O)}
@@ -329,15 +265,14 @@ theorem isSplitMono_of_dualBasis'
         rw [Category.assoc, hρ]
       rw [e1]
       exact coev_proj_app Lp Np ψ (x j) (y j) W v (c W j) (hc W j)
-    rw [app_sum Finset.univ (fun j ↦ α j ≫ ρ j) W v,
-      Finset.sum_congr rfl (fun j _ ↦ hj j), ← Finset.sum_smul, hsum W, one_smul]
-    rfl
+    rw [app_sum Finset.univ (fun j ↦ α j ≫ ρ j) W v, Finset.sum_congr rfl (fun j _ ↦ hj j),
+      ← Finset.sum_smul, hsum W]
+    exact (one_smul ..)
   refine ⟨Pi.lift α, ⟨⟨∑ j, Pi.π _ j ≫ ρ j, ?_⟩⟩⟩
   simpa only [Preadditive.comp_sum, ← Category.assoc, Pi.lift_comp_π] using key
 
-/-- **Stacks Project, Tag 0B8N (b), slice step, with no sheafification hypothesis on the slice
-site.** This is `DCAG.SheafOfModules.exists_isSplitMono_over` with
-`[(J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]` deleted. -/
+/-- Let the sum of the pairings of finitely many sections of `L` and its inverse over `V` be `1`.
+Then the restriction of `L` to `V` is a direct summand of a finite free sheaf of modules. -/
 theorem exists_isSplitMono_over' (V : C)
     (hO : Presheaf.IsSheaf J (ringPresheaf O))
     {Lp Np : PresheafOfModules.{w} (ringPresheaf
@@ -379,9 +314,8 @@ theorem exists_isSplitMono_over' (V : C)
 
 variable [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- **Stacks Project, Tag 0B8N (b).** On a cover of any object, an invertible module embeds as a
-direct summand of a finite free module. The two sheafification hypotheses are used only by
-`DCAG.SheafOfModules.isLocallyInjective_of_universal`; none is needed on the slice sites. -/
+/-- Every object has a covering on whose members a given invertible sheaf of modules is a direct
+summand of a finite free one. -/
 @[stacks 0B8N "(b), invertible_local_summand"]
 theorem exists_cover_isDirectSummand_finiteFree
     (hO : Presheaf.IsSheaf J (ringPresheaf O))

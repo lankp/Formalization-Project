@@ -2,114 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Support/ClosedFibreGenericPoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import SchemeTheory.MorphismsOfSchemes.Support.FibreStalkBridges
+public import SchemeTheory.MorphismsOfSchemes.Support.StalkIdeal
 public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
 /-!
-# Generic points of a closed fibre, and the local algebra over the base ring
+# Generic points of a fibre of a closed subscheme
 
-Let `f : X ⟶ S` be a morphism of schemes, `I` an ideal sheaf on `X` and `s : S`, and let `z` be
-a generic point of an irreducible component of the fibre `V(I)_s` of `V(I) ⟶ S` over `s`. This
-file turns the *geometric* hypotheses carried by that situation into the *algebraic* hypotheses
-a statement about the local ring `𝒪_{X,x}` at the image `x` of `z` in `X` can consume.
-
-Three transfers are provided, each one a hypothesis of
-`DCAG.ValuationRingFibre.maximalIdeal_mem_associatedPrimes_quotient` — the valuation-ring core
-of Stacks 0GSI — expressed on the geometric side:
-
-* the **radical hypothesis** `√(q + 𝔪_s·𝒪_{X,x}) = 𝔪_x`, from `z` being a generic point;
-* **essential finiteness** of `𝒪_{X,x}` over a local base ring `A`, from `f` being locally of
-  finite type;
-* **flatness** of a stalk over `A`, from flatness over `S` at the point.
-
-The fourth hypothesis of that theorem, `Module.Finite 𝒪_{X,x} F_x` for a finite-type module `F`,
-needs no transfer: it is `SheafOfModules.finite_stalk X.sheaf F x`
-(`library/SchemeTheory/MorphismsOfSchemes/Support/FiniteType.lean`).
+Let `f : X ⟶ S` be a morphism of schemes, `Z` the closed subscheme of an ideal sheaf `ℐ` and `z` a
+generic point of the fibre `Z_s`. Then `𝔪_x` is the radical of `ℐ_x + 𝔪_s 𝒪_{X,x}`, where `x` is the
+image of `z`.
 
 ## Main definitions
 
-* `DCAG.BaseStalk.baseStalkIso`: the comparison `A ≅ 𝒪_{Spec A, f x}` at a point `x` lying over
-  the closed point of the spectrum of a local ring `A`.
-* `DCAG.BaseStalk.baseStalkHom`: the induced ring map `A ⟶ 𝒪_{X,x}`.
-* `DCAG.BaseStalk.baseStalkModule`: the `A`-module structure on the stalk of an `𝒪_X`-module at
-  such a point.
+* `DCAG.BaseStalk.baseStalkHom`: for a local ring `A` and a point `x` of `X` over the closed point
+  of `Spec A`, the map `A ⟶ 𝒪_{X,x}`.
 
 ## Main results
 
-* `DCAG.ClosedFibreGenericPoint.setOf_specializes_eq_singleton`: a generic point of an
-  irreducible component of a `T0` space has no generalization but itself.
-* `DCAG.ClosedFibreGenericPoint.isPrime_eq_maximalIdeal_of_mem_genericPoints`: at a generic
-  point `x` of an irreducible component of a scheme `Z`, the local ring `𝒪_{Z,x}` has exactly one
-  prime ideal.
-* `DCAG.ClosedFibreGenericPoint.radical_ker_eq_maximalIdeal`: consequently, for any local
-  homomorphism `B ⟶ 𝒪_{Z,x}` from a local ring, the kernel has radical `𝔪_B`.
-* `DCAG.ClosedFibreGenericPoint.ker_stalkMap_fiberι_comp` and
-  `ker_stalkMap_fiberι_comp_subschemeι`: the kernel of the stalk map of the composite
-  `(ι ≫ f).fiber s ⟶ Y ⟶ X` is `ker(𝒪_{X,x} ⟶ 𝒪_{Y,·}) + 𝔪_s·𝒪_{X,x}`, which for `ι` the
-  inclusion of the subscheme cut out by `I` reads `I_x + 𝔪_s·𝒪_{X,x}`.
-* `DCAG.ClosedFibreGenericPoint.radical_stalkIdeal_sup_stalkFibreIdeal`: **the radical
-  hypothesis**, `√(I_x + 𝔪_s·𝒪_{X,x}) = 𝔪_x` whenever `z` is a generic point of an irreducible
-  component of `V(I)_s`.
-* `DCAG.ClosedFibreGenericPoint.radical_sup_stalkFibreIdeal_of_stalkIdeal_le` and
-  `radical_under_sup_stalkFibreIdeal`: the same with `I_x` replaced by any ideal `q` between `I_x`
-  and `𝔪_x`, and then by the canonical prime of a generic point of `V(I)`.
-* `DCAG.ClosedFibreGenericPoint.stalkIdeal_le_comap_maximalIdeal`: `I_x` is carried by the
-  comparison `𝒪_{X,x} ⟶ 𝒪_{X,y}` into `𝔪_y`, for `y ⤳ x` a point of the support of `I`. This is
-  what makes the previous item applicable to that prime.
-* `DCAG.BaseStalk.essFiniteType_baseStalk`: for `f : X ⟶ Spec A` locally of finite type and `x`
-  over the closed point, `𝒪_{X,x}` is essentially of finite type over `A`.
-* `DCAG.BaseStalk.flat_of_isFlatOverAt`: an `𝒪_X`-module flat over `Spec A` at such an `x`
-  (`AlgebraicGeometry.IsFlatOverAt`, Tag 08KT (1)) has `A`-flat stalk there.
-* `DCAG.BaseStalk.map_maximalIdeal_baseStalkHom`: the ideal `𝔪_A·𝒪_{X,x}` of the algebra core
-  and the ideal `AlgebraicGeometry.Scheme.Hom.stalkFibreIdeal` of the geometry agree.
-
-## Implementation notes
-
-**Why the unique-prime route rather than minimal primes.** `z ∈ genericPoints Z` says that
-`closure {z}` is a maximal irreducible closed subset. Since `Set.range (Z.fromSpecStalk z)` is the
-set of generalizations of `z` (Mathlib's `Scheme.range_fromSpecStalk`, Tag 01J7) and
-`Z.fromSpecStalk z` is a preimmersion, hence injective on points, genericity makes `Spec 𝒪_{Z,z}`
-a one-point space; the maximal ideal is then the only prime and `√⊥ = 𝔪`. Phrasing the conclusion
-as `(RingHom.ker π).radical = 𝔪_B` for a local homomorphism `π` avoids ever naming the minimal
-primes of the quotient and makes the geometric statements a single `rw` away.
-
-**The kernel of the composite is computed, not assumed.** `I_x + 𝔪_s·𝒪_{X,x}` is reached from the
-two kernels `Scheme.IdealSheafData.ker_stalkMap_subschemeι` and
-`Scheme.Hom.ker_stalkMap_fiberι` — by `Ideal.comap_map_of_surjective` along the *surjective* stalk
-map of the preimmersion. The general form `ker_stalkMap_fiberι_comp` is stated for an arbitrary
-preimmersion `ι` so that the ideal-sheaf case is an instance; nothing about ideal sheaves enters
-its proof.
-
-**`q` need only contain `I_x`, not equal it.** The algebra core wants the radical of
-`q + 𝔪_A·𝒪_{X,x}` for `q` the prime belonging to the generic point `y` of `V(I)`. Identifying `q`
-with `I_x` would be a theorem about the ideal sheaf of a reduced closure; it is not needed, since
-`I_x ≤ q ≤ 𝔪_x` already sandwiches the radical between two copies of `𝔪_x`. The inclusion
-`I_x ≤ q` is `stalkIdeal_le_comap_maximalIdeal`, which needs only that the germs of sections of
-`I` die in `𝒪_{V(I),·}`.
-
-**The base comparison is an iso of local rings, and that is all it is used for.** Over a local
-ring `A` the stalk of `Spec A` at the closed point is `A` (Mathlib's
-`AlgebraicGeometry.stalkClosedPointIso`), so at a point `x` with `f x = closedPoint A` the
-`𝒪_{Spec A, f x}`-structures appearing in `AlgebraicGeometry.IsFlatOverAt` and in
-`AlgebraicGeometry.LocallyOfFiniteType.stalkMap` are `A`-structures. Flatness crosses by
-`Module.Flat.trans` (the comparison makes `𝒪_{Spec A, f x}` a free `A`-module of rank one) and
-essential finiteness by `Algebra.EssFiniteType.comp`; no new transfer principle is proved. The
-module and algebra structures are supplied in `letI` binders rather than as instances, for the
-reason recorded in
-`library/SchemeTheory/Schemes/Points/ModuleStalkSpecialization.lean`: a global
-instance would put an `A`-module
-structure on the stalk of every module at every point of every scheme over every local ring.
+* `DCAG.ClosedFibreGenericPoint.ker_stalkMap_fiberι_comp`: the kernel of `𝒪_{X,x} ⟶ 𝒪_{Z_s,z}`.
+* `DCAG.ClosedFibreGenericPoint.radical_stalkIdeal_sup_stalkFibreIdeal`,
+  `DCAG.ClosedFibreGenericPoint.radical_under_sup_stalkFibreIdeal`: the radical.
+* `DCAG.BaseStalk.essFiniteType_baseStalk`, `DCAG.BaseStalk.flat_of_isFlatOverAt`: finiteness and
+  flatness of stalks over `A`.
 
 ## References
 
 * [Stacks Project, Tag 0GSI](https://stacks.math.columbia.edu/tag/0GSI)
-* [Stacks Project, Tag 08KT](https://stacks.math.columbia.edu/tag/08KT)
 * [Stacks Project, Tag 01J7](https://stacks.math.columbia.edu/tag/01J7)
 -/
 
@@ -121,11 +45,9 @@ universe u
 
 namespace DCAG.ClosedFibreGenericPoint
 
-/-! ### Generic points and the primes of the local ring there -/
+/-! ### Generic points -/
 
-/-- A generic point of an irreducible component of a `T0` space has no generalization other than
-itself: a generalization has a larger closure, and maximality forces the two closures, hence the
-two points, to agree. -/
+/-- A generic point of an irreducible component has no proper generalization. -/
 theorem setOf_specializes_eq_singleton {Z : Type*} [TopologicalSpace Z] [T0Space Z]
     {x : Z} (hx : x ∈ genericPoints Z) : {z | z ⤳ x} = {x} := by
   refine Set.eq_singleton_iff_unique_mem.mpr ⟨specializes_rfl, fun z (hz : z ⤳ x) ↦ ?_⟩
@@ -134,9 +56,7 @@ theorem setOf_specializes_eq_singleton {Z : Type*} [TopologicalSpace Z] [T0Space
     hx.2 isIrreducible_singleton.closure h1
   exact (hz.antisymm (specializes_iff_closure_subset.mpr h2)).eq
 
-/-- **At a generic point of an irreducible component the local ring has a single prime.** The
-points of `Spec 𝒪_{Z,x}` are the generalizations of `x` (Tag 01J7), of which there is only one,
-and `Z.fromSpecStalk x` is injective because it is a preimmersion. -/
+/-- The local ring at a generic point has only one prime. -/
 theorem isPrime_eq_maximalIdeal_of_mem_genericPoints {Z : Scheme.{u}} {x : Z}
     (hx : x ∈ genericPoints Z) (J : Ideal (Z.presheaf.stalk x)) [J.IsPrime] :
     J = maximalIdeal (Z.presheaf.stalk x) := by
@@ -154,8 +74,7 @@ theorem isPrime_eq_maximalIdeal_of_mem_genericPoints {Z : Scheme.{u}} {x : Z}
     (key (⟨J, inferInstance⟩ : ↥(Spec (Z.presheaf.stalk x)))
       (closedPoint (Z.presheaf.stalk x)))
 
-/-- The nilradical of the local ring at a generic point of an irreducible component is the maximal
-ideal. -/
+/-- The nilradical of the local ring at a generic point is its maximal ideal. -/
 theorem radical_bot_stalk_eq_maximalIdeal {Z : Scheme.{u}} {x : Z} (hx : x ∈ genericPoints Z) :
     (⊥ : Ideal (Z.presheaf.stalk x)).radical = maximalIdeal (Z.presheaf.stalk x) := by
   rw [Ideal.radical_eq_sInf]
@@ -163,8 +82,8 @@ theorem radical_bot_stalk_eq_maximalIdeal {Z : Scheme.{u}} {x : Z} (hx : x ∈ g
   rintro J ⟨-, hJ⟩
   exact le_of_eq (isPrime_eq_maximalIdeal_of_mem_genericPoints hx J).symm
 
-/-- **The radical of a kernel, at a generic point.** For a local homomorphism `π` from a local ring
-`B` to the local ring at a generic point of an irreducible component, `√(ker π) = 𝔪_B`. -/
+/-- For a local homomorphism `π : B ⟶ 𝒪_{Z,x}` at a generic point `x`, the radical of the kernel is
+the maximal ideal of `B`. -/
 theorem radical_ker_eq_maximalIdeal {Z : Scheme.{u}} {x : Z} (hx : x ∈ genericPoints Z)
     {B : Type*} [CommRing B] [IsLocalRing B] (π : B →+* Z.presheaf.stalk x) [IsLocalHom π] :
     (RingHom.ker π).radical = maximalIdeal B := by
@@ -172,12 +91,8 @@ theorem radical_ker_eq_maximalIdeal {Z : Scheme.{u}} {x : Z} (hx : x ∈ generic
   rw [h1, ← Ideal.comap_radical, radical_bot_stalk_eq_maximalIdeal hx,
     IsLocalRing.maximalIdeal_comap π]
 
-/-! ### The kernel of the stalk map of a fibre of a composite -/
-
-/-- **The kernel of the stalk map of a fibre of a composite.** For a preimmersion `ι : Y ⟶ X` and
-`f : X ⟶ S`, the stalk map at `z` of the composite `(ι ≫ f).fiber s ⟶ Y ⟶ X` has kernel the sum
-of the kernel of the stalk map of `ι` and the ideal generated by the maximal ideal of `𝒪_{S,s}`.
--/
+/-- Let `ι : Y ⟶ X` be a preimmersion, `f : X ⟶ S` and `z` a point of the fibre `Y_s` with image `x`
+in `X`. The kernel of `𝒪_{X,x} ⟶ 𝒪_{Y_s,z}` is `Ker (𝒪_{X,x} ⟶ 𝒪_{Y,x}) + 𝔪_s 𝒪_{X,x}`. -/
 theorem ker_stalkMap_fiberι_comp {X S Y : Scheme.{u}} (f : X ⟶ S) (ι : Y ⟶ X)
     [IsPreimmersion ι] (s : S) (z : (ι ≫ f).fiber s) :
     RingHom.ker ((((ι ≫ f).fiberι s) ≫ ι).stalkMap z).hom
@@ -204,11 +119,10 @@ theorem ker_stalkMap_fiberι_comp {X S Y : Scheme.{u}} (f : X ⟶ S) (ι : Y ⟶
         (RingHom.ker (((ι ≫ f).fiberι s).stalkMap z).hom) := rfl
   refine h1.trans ?_
   rw [(ι ≫ f).ker_stalkMap_fiberι s z, hfib,
-    Ideal.comap_map_of_surjective _ hsurj, sup_comm]
-  rfl
+    Ideal.comap_map_of_surjective _ hsurj, sup_comm, ← RingHom.ker_eq_comap_bot]
 
-/-- The same for the inclusion of the closed subscheme cut out by an ideal sheaf: the kernel is
-`I_x + 𝔪_s·𝒪_{X,x}`. -/
+/-- Let `Z` be the closed subscheme of `ℐ` and `z` a point of the fibre `Z_s` with image `x` in `X`.
+The kernel of `𝒪_{X,x} ⟶ 𝒪_{Z_s,z}` is `ℐ_x + 𝔪_s 𝒪_{X,x}`. -/
 theorem ker_stalkMap_fiberι_comp_subschemeι {X S : Scheme.{u}} (f : X ⟶ S)
     (I : X.IdealSheafData) (s : S) (z : (I.subschemeι ≫ f).fiber s) :
     RingHom.ker ((((I.subschemeι ≫ f).fiberι s) ≫ I.subschemeι).stalkMap z).hom
@@ -216,11 +130,8 @@ theorem ker_stalkMap_fiberι_comp_subschemeι {X S : Scheme.{u}} (f : X ⟶ S)
         ⊔ f.stalkFibreIdeal (I.subschemeι ((I.subschemeι ≫ f).fiberι s z)) := by
   rw [ker_stalkMap_fiberι_comp f I.subschemeι s z, I.ker_stalkMap_subschemeι]
 
-/-! ### The radical hypothesis -/
-
-/-- **The radical hypothesis, geometric form.** If `z` is a generic point of an irreducible
-component of the fibre over `s` of `V(I) ⟶ S`, then at the image `x` of `z` in `X` the ideal
-`I_x + 𝔪_s·𝒪_{X,x}` has radical the maximal ideal of `𝒪_{X,x}`. -/
+/-- Let `Z` be the closed subscheme of `ℐ` and `z` a generic point of the fibre `Z_s` with image `x`
+in `X`. The radical of `ℐ_x + 𝔪_s 𝒪_{X,x}` is `𝔪_x`. -/
 theorem radical_stalkIdeal_sup_stalkFibreIdeal {X S : Scheme.{u}} (f : X ⟶ S)
     (I : X.IdealSheafData) (s : S) (z : (I.subschemeι ≫ f).fiber s)
     (hz : z ∈ genericPoints ((I.subschemeι ≫ f).fiber s)) :
@@ -231,8 +142,8 @@ theorem radical_stalkIdeal_sup_stalkFibreIdeal {X S : Scheme.{u}} (f : X ⟶ S)
   exact radical_ker_eq_maximalIdeal hz
     ((((I.subschemeι ≫ f).fiberι s) ≫ I.subschemeι).stalkMap z).hom
 
-/-- **The radical hypothesis for an ideal containing `I_x`.** Any ideal `q` with
-`I_x ≤ q ≤ 𝔪_x` has `√(q + 𝔪_s·𝒪_{X,x}) = 𝔪_x`. -/
+/-- Let `Z` be the closed subscheme of `ℐ` and `z` a generic point of the fibre `Z_s` with image `x`
+in `X`. If `ℐ_x ≤ 𝔮 ≤ 𝔪_x`, then the radical of `𝔮 + 𝔪_s 𝒪_{X,x}` is `𝔪_x`. -/
 theorem radical_sup_stalkFibreIdeal_of_stalkIdeal_le {X S : Scheme.{u}} (f : X ⟶ S)
     (I : X.IdealSheafData) (s : S) (z : (I.subschemeι ≫ f).fiber s)
     (hz : z ∈ genericPoints ((I.subschemeι ≫ f).fiber s))
@@ -248,20 +159,15 @@ theorem radical_sup_stalkFibreIdeal_of_stalkIdeal_le {X S : Scheme.{u}} (f : X �
   · rw [← radical_stalkIdeal_sup_stalkFibreIdeal f I s z hz]
     exact Ideal.radical_mono (sup_le_sup_right hIq _)
 
-/-! ### The stalk ideal at a point of the subscheme -/
-
-/-- At a point of the subscheme cut out by `I`, the stalk `I_x` is a proper ideal, hence contained
-in the maximal ideal. -/
+/-- At a point `x` of the closed subscheme of `ℐ`, the ideal `ℐ_x` is contained in `𝔪_x`. -/
 theorem stalkIdeal_le_maximalIdeal {X : Scheme.{u}} (I : X.IdealSheafData) (z : I.subscheme) :
     I.stalkIdeal (I.subschemeι z) ≤ maximalIdeal (X.presheaf.stalk (I.subschemeι z)) := by
   refine (I.stalkIdeal_le_ker_stalkMap_subschemeι z).trans ?_
   rw [← IsLocalRing.maximalIdeal_comap (I.subschemeι.stalkMap z).hom]
   exact Ideal.comap_mono bot_le
 
-/-- **`I_x` lies in the prime belonging to a point of `V(I)` generalizing `x`.** If `y ⤳ x` and
-`y` lies in the support of `I`, then the comparison `𝒪_{X,x} ⟶ 𝒪_{X,y}` carries the stalk ideal
-`I_x` into the maximal ideal of `𝒪_{X,y}`: the germ at `x` of a section of `I` specializes to its
-germ at `y`, which lies in `I_y`, a proper ideal of the local ring `𝒪_{X,y}`. -/
+/-- Let `y` be a point of the closed subscheme of `ℐ` that specializes to `x`. Then `ℐ_x` is
+contained in the prime of `𝒪_{X,x}` that belongs to `y`. -/
 theorem stalkIdeal_le_comap_maximalIdeal {X : Scheme.{u}} (I : X.IdealSheafData) {x y : X}
     (h : y ⤳ x) (hy : y ∈ I.support) :
     I.stalkIdeal x
@@ -272,9 +178,9 @@ theorem stalkIdeal_le_comap_maximalIdeal {X : Scheme.{u}} (I : X.IdealSheafData)
     DCAG.ModuleStalkSpecialization.ringGerm_stalkSpecializes_apply U.2 h a]
   exact stalkIdeal_le_maximalIdeal I z (I.germ_mem_stalkIdeal U.1 (h.mem_open U.1.1.2 U.2) ha)
 
-/-- **The radical hypothesis at the canonical prime of a generic point of `V(I)`.** For `y` in the
-support of `I` generalizing the image `x` of `z`, the prime of `𝒪_{X,x}` obtained by contracting
-`𝔪_y` along the comparison of local rings satisfies `√(q + 𝔪_s·𝒪_{X,x}) = 𝔪_x`. -/
+/-- Let `Z` be the closed subscheme of `ℐ`, `z` a generic point of the fibre `Z_s` with image `x` in
+`X`, and `y` a point of `Z` that specializes to `x`. For the prime `𝔮` of `𝒪_{X,x}` that belongs to
+`y`, the radical of `𝔮 + 𝔪_s 𝒪_{X,x}` is `𝔪_x`. -/
 theorem radical_under_sup_stalkFibreIdeal {X S : Scheme.{u}} (f : X ⟶ S)
     (I : X.IdealSheafData) (s : S) (z : (I.subschemeι ≫ f).fiber s)
     (hz : z ∈ genericPoints ((I.subschemeι ≫ f).fiber s))
@@ -294,8 +200,6 @@ theorem radical_under_sup_stalkFibreIdeal {X S : Scheme.{u}} (f : X ⟶ S)
   exact radical_sup_stalkFibreIdeal_of_stalkIdeal_le f I s z hz _
     (stalkIdeal_le_comap_maximalIdeal I h hy) (IsLocalRing.le_maximalIdeal hprime.ne_top)
 
-/-! ### The point of `X` underlying a point of the fibre of a composite -/
-
 /-- The image in `X` of a point of the fibre of `ι ≫ f` over `s` lies over `s`. -/
 theorem apply_fiberι_comp {X S Y : Scheme.{u}} (f : X ⟶ S) (ι : Y ⟶ X) (s : S)
     (z : (ι ≫ f).fiber s) : f (ι ((ι ≫ f).fiberι s z)) = s := by
@@ -303,7 +207,7 @@ theorem apply_fiberι_comp {X S Y : Scheme.{u}} (f : X ⟶ S) (ι : Y ⟶ X) (s 
     ((ι ≫ f).range_fiberι s ▸ Set.mem_range_self z : (ι ≫ f).fiberι s z ∈ (ι ≫ f) ⁻¹' {s})
   rwa [Scheme.Hom.comp_apply] at h
 
-/-- A point lies in the support of the vanishing ideal of the closure of its own singleton. -/
+/-- A point `y` lies in the closed subscheme of its closure. -/
 theorem mem_support_vanishingIdeal_closure {X : Scheme.{u}} (y : X) :
     y ∈ (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y} : Set X))).support := by
   change y ∈ ((Scheme.IdealSheafData.vanishingIdeal
@@ -311,8 +215,7 @@ theorem mem_support_vanishingIdeal_closure {X : Scheme.{u}} (y : X) :
   rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]
   exact subset_closure rfl
 
-/-- Every point of the reduced closure of `{y}`, viewed as a closed subscheme, is a
-specialization of `y`. -/
+/-- A point `y` specializes to every point of the closed subscheme of its closure. -/
 theorem specializes_subschemeι_vanishingIdeal_closure {X : Scheme.{u}} (y : X)
     (z : (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y} : Set X))).subscheme) :
     y ⤳ (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y} : Set X))).subschemeι z := by
@@ -330,52 +233,45 @@ end DCAG.ClosedFibreGenericPoint
 
 namespace DCAG.BaseStalk
 
-/-! ### The local ring at a point over the closed point of the base -/
-
 variable {A : Type u} [CommRing A] [IsLocalRing A] {X : Scheme.{u}}
 
-/-- **The comparison `A ≅ 𝒪_{Spec A, f x}`** at a point `x` of `X` lying over the closed point of
-`Spec A`, for `A` a local ring. It is Mathlib's `AlgebraicGeometry.stalkClosedPointIso` followed by
-the transport of the stalk along the equality of points. -/
+/-- For a local ring `A` and a point `x` of `X` over the closed point of `Spec A`, the isomorphism
+of `A` with the local ring of `Spec A` at `f x`. -/
 noncomputable def baseStalkIso (f : X ⟶ Spec (.of A)) (x : X) (hx : f x = closedPoint A) :
     CommRingCat.of A ≅ (Spec (.of A)).presheaf.stalk (f x) :=
   (stalkClosedPointIso (.of A)).symm ≪≫
     (Spec (.of A)).presheaf.stalkCongr (Inseparable.of_eq hx.symm)
 
-/-- The canonical ring map `A ⟶ 𝒪_{X,x}` at a point over the closed point of `Spec A`. -/
+/-- For a point `x` of `X` over the closed point of `Spec A`, the map `A ⟶ 𝒪_{X,x}`. -/
 noncomputable def baseStalkHom (f : X ⟶ Spec (.of A)) (x : X) (hx : f x = closedPoint A) :
     CommRingCat.of A ⟶ X.presheaf.stalk x :=
   (baseStalkIso f x hx).hom ≫ f.stalkMap x
 
-/-- The `A`-module structure on the stalk of an `𝒪_X`-module at a point over the closed point of
-`Spec A`, by restricting scalars along `baseStalkHom`. It is a definition rather than an instance,
-for the reason given in the implementation notes. -/
+/-- For a point `x` of `X` over the closed point of `Spec A`, the stalk of an `𝒪_X`-module at `x` as
+an `A`-module. -/
 @[instance_reducible]
 noncomputable def baseStalkModule (f : X ⟶ Spec (.of A)) (F : X.Modules) (x : X)
     (hx : f x = closedPoint A) : Module A (F.presheaf.stalk x) :=
   letI := DCAG.ModuleStalkSpecialization.stalkModule F x
   Module.compHom _ (baseStalkHom f x hx).hom
 
-/-- The comparison `A ≅ 𝒪_{Spec A, f x}` is bijective on underlying types. -/
+/-- The map `A ⟶ 𝒪_{Spec A, f x}` is bijective. -/
 private theorem bijective_baseStalkIso (f : X ⟶ Spec (.of A)) (x : X) (hx : f x = closedPoint A) :
     Function.Bijective (baseStalkIso f x hx).hom.hom :=
   ConcreteCategory.bijective_of_isIso (baseStalkIso f x hx).hom
 
-/-- The comparison `A ≅ 𝒪_{Spec A, f x}` is a local homomorphism, being surjective out of a local
-ring. -/
+/-- The map `A ⟶ 𝒪_{Spec A, f x}` is local. -/
 theorem isLocalHom_baseStalkIso (f : X ⟶ Spec (.of A)) (x : X) (hx : f x = closedPoint A) :
     IsLocalHom (baseStalkIso f x hx).hom.hom :=
   IsLocalHom.of_surjective _ (bijective_baseStalkIso f x hx).2
 
-/-- The canonical map `A ⟶ 𝒪_{X,x}` is a local homomorphism. -/
+/-- The map `A ⟶ 𝒪_{X,x}` is local. -/
 theorem isLocalHom_baseStalkHom (f : X ⟶ Spec (.of A)) (x : X) (hx : f x = closedPoint A) :
     IsLocalHom (baseStalkHom f x hx).hom := by
   have := isLocalHom_baseStalkIso f x hx
   exact RingHom.isLocalHom_comp (f.stalkMap x).hom (baseStalkIso f x hx).hom.hom
 
-/-- **The two spellings of `𝔪_A·𝒪_{X,x}` agree.** The ideal generated by the image of the maximal
-ideal of `A` under `baseStalkHom` is `AlgebraicGeometry.Scheme.Hom.stalkFibreIdeal`, the ideal
-generated by the image of the maximal ideal of `𝒪_{Spec A, f x}`. -/
+/-- The ideal `𝔪_A 𝒪_{X,x}` is the ideal of the fibre through `x`. -/
 theorem map_maximalIdeal_baseStalkHom (f : X ⟶ Spec (.of A)) (x : X)
     (hx : f x = closedPoint A) :
     Ideal.map (baseStalkHom f x hx).hom (maximalIdeal A) = f.stalkFibreIdeal x := by
@@ -384,12 +280,10 @@ theorem map_maximalIdeal_baseStalkHom (f : X ⟶ Spec (.of A)) (x : X)
       = maximalIdeal ((Spec (.of A)).presheaf.stalk (f x)) := by
     rw [← IsLocalRing.maximalIdeal_comap (baseStalkIso f x hx).hom.hom]
     exact Ideal.map_comap_of_surjective _ (bijective_baseStalkIso f x hx).2 _
-  rw [Scheme.Hom.stalkFibreIdeal, ← hm, Ideal.map_map]
-  rfl
+  rw [Scheme.Hom.stalkFibreIdeal, ← hm, Ideal.map_map, baseStalkHom, CommRingCat.hom_comp]
 
-/-- **Essential finiteness of the local ring over the base ring.** For `f : X ⟶ Spec A` locally of
-finite type, `A` local and `x` a point over the closed point, the stalk `𝒪_{X,x}` is essentially
-of finite type over `A`. -/
+/-- Let `f : X ⟶ Spec A` be locally of finite type and `x` a point over the closed point. Then
+`𝒪_{X,x}` is essentially of finite type over `A`. -/
 theorem essFiniteType_baseStalk (f : X ⟶ Spec (.of A)) [LocallyOfFiniteType f] (x : X)
     (hx : f x = closedPoint A) :
     letI : Algebra A (X.presheaf.stalk x) := (baseStalkHom f x hx).hom.toAlgebra
@@ -408,9 +302,8 @@ theorem essFiniteType_baseStalk (f : X ⟶ Spec (.of A)) [LocallyOfFiniteType f]
     AlgebraicGeometry.LocallyOfFiniteType.stalkMap f x
   exact Algebra.EssFiniteType.comp A ((Spec (.of A)).presheaf.stalk (f x)) _
 
-/-- **Flatness over the base ring.** An `𝒪_X`-module flat over `Spec A` at a point `x` lying over
-the closed point of `Spec A` — that is, satisfying `AlgebraicGeometry.IsFlatOverAt` (Tag 08KT (1))
-— has `A`-flat stalk at `x`. -/
+/-- Let `ℱ` be an `𝒪_X`-module that is flat over `Spec A` at a point `x` over the closed point. Then
+`ℱ_x` is flat over `A`. -/
 theorem flat_of_isFlatOverAt (f : X ⟶ Spec (.of A)) (F : X.Modules) (x : X)
     (hx : f x = closedPoint A)
     (hF : AlgebraicGeometry.IsFlatOverAt f.toLRSHom.toShHom F x) :
@@ -432,5 +325,3 @@ theorem flat_of_isFlatOverAt (f : X ⟶ Spec (.of A)) (F : X.Modules) (x : X)
   exact Module.Flat.trans A ((Spec (.of A)).presheaf.stalk (f x)) (F.presheaf.stalk x)
 
 end DCAG.BaseStalk
-
-end

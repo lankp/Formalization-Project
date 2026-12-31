@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Triangulated/BrownRepresentability.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -30,13 +30,11 @@ Let `D` be a compactly generated triangulated category.
 ## Main results
 
 * `CategoryTheory.Pretriangulated.exists_iso_preadditiveYoneda_of_compactlyGenerated`: a
-  cohomological functor on `D` that takes direct sums to products is representable.
+  cohomological functor on `D` that maps coproducts to products is representable.
 * `CategoryTheory.Pretriangulated.exists_isTriangulated_rightAdjoint_of_compactlyGenerated`: an
-  exact functor on `D` that preserves direct sums has an exact right adjoint.
-* `CategoryTheory.Pretriangulated.exists_isTriangulated_rightAdjoint_of_generating_of_factorsThroughSigma`:
-  the same for a triangulated category with a set of objects `E i` that detect zero objects, such
-  that every map from some `E i` to a countable direct sum `⨁ X n` factors through a direct sum of
-  maps `E (j n) ⟶ X n`.
+  exact functor on `D` that preserves coproducts has an exact right adjoint.
+* `CategoryTheory.Pretriangulated.exists_isTriangulated_rightAdjoint_of_isLeftAdjoint`: an exact
+  functor that is a left adjoint has an exact right adjoint.
 
 ## References
 
@@ -49,11 +47,9 @@ Let `D` be a compactly generated triangulated category.
   representability*, Theorems 3.1 and 4.1][Neeman-Grothendieck]
 -/
 
-section
-
 @[expose] public section
 
-universe w w' v u u'
+universe w w' v v' u u'
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
   CategoryTheory.Pretriangulated.Opposite Opposite
@@ -62,9 +58,8 @@ namespace CategoryTheory.Pretriangulated
 
 /-! ### Compactness as a finite decomposition of morphisms into a direct sum -/
 
-/-- A colimit of abelian groups is exhausted by any subgroup of its vertex which contains the
-images of the legs of the cocone: the quotient by such a subgroup receives the zero map from the
-colimit, since it does from every `F.obj j`. -/
+/-- A subgroup of a colimit of abelian groups that contains the images of all terms is the whole
+group. -/
 lemma mem_of_isColimit {J : Type w} [Category.{u} J] {F : J ⥤ AddCommGrpCat.{v}}
     {c : Cocone F} (hc : IsColimit c) (S : AddSubgroup c.pt)
     (hS : ∀ (j : J) (x : F.obj j), ConcreteCategory.hom (c.ι.app j) x ∈ S) (a : c.pt) : a ∈ S := by
@@ -79,12 +74,7 @@ section
 variable {C : Type u} [Category.{v} C] [Preadditive C] {J : Type w} {K : C} {X : J → C}
   [HasCoproduct X]
 
-/-- A morphism from a compact object into a direct sum is a finite sum of morphisms through the
-summands: the surjectivity half of the bijectivity which defines compactness in
-[Stacks, Tag 07LS]. Indeed the morphisms of that form are the range of the canonical map
-`DirectSum.toAddMonoid fun j ↦ Preadditive.rightComp K (Sigma.ι X j)` of that tag, a subgroup of
-`K ⟶ ∐ X` which contains every `f ≫ Sigma.ι X j`, and `Hom(K, -)` carries the direct sum to a
-colimit of abelian groups, which no proper such subgroup exhausts. -/
+/-- A morphism from a compact object to a coproduct is a finite sum of morphisms to the summands. -/
 private lemma exists_sum_comp_sigmaι (K : C) (X : J → C) [HasCoproduct X]
     [PreservesColimitsOfShape (Discrete J) (preadditiveCoyoneda.obj (op K))] (α : K ⟶ ∐ X) :
     ∃ (S : Finset J) (β : ∀ j, K ⟶ X j), α = ∑ j ∈ S, β j ≫ Sigma.ι X j := by
@@ -106,10 +96,8 @@ section
 variable {C : Type u} {C' : Type u'} [Category.{v} C] [Category.{v} C'] [Preadditive C]
   [Preadditive C'] {J : Type w} [Category.{w'} J]
 
-/-- A left adjoint carries a compact object to a compact object: if `F ⊣ G` with `F` additive and
-`G` preserving colimits of shape `J`, and if `Hom(K, -)` preserves colimits of shape `J`, then so
-does `Hom(F K, -)`, along the isomorphism `Hom(F K, -) ≅ G ⋙ Hom(K, -)` given by the additive
-hom-set bijection of the adjunction. -/
+/-- Let `F ⊣ G` be an adjunction such that `F` is additive and `G` preserves colimits of shape `J`.
+If `Hom(K, -)` preserves colimits of shape `J`, then so does `Hom(F(K), -)`. -/
 private lemma preservesColimitsOfShape_preadditiveCoyoneda_obj_op_of_adjunction
     {F : C ⥤ C'} {G : C' ⥤ C} (adj : F ⊣ G) [F.Additive] (K : C)
     [PreservesColimitsOfShape J (preadditiveCoyoneda.obj (op K))]
@@ -127,7 +115,7 @@ section
 
 variable {D : Type u} [Category.{v} D] [Preadditive D] {A : Type*} [AddGroup A] [HasShift D A]
 
-/-- A shift of a compact object is compact, the shift functors being equivalences. -/
+/-- If `Hom(K, -)` preserves coproducts, then so does `Hom(K⟦n⟧, -)`. -/
 private lemma preservesColimitsOfShape_shift (K : D) (n : A) [(shiftFunctor D n).Additive]
     (J : Type w) [PreservesColimitsOfShape (Discrete J) (preadditiveCoyoneda.obj (op K))] :
     PreservesColimitsOfShape (Discrete J) (preadditiveCoyoneda.obj (op (K⟦n⟧))) :=
@@ -140,8 +128,8 @@ section
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 
-/-- Compactness against the index type `ULift ℕ` in the universe of the morphisms gives
-compactness against `ℕ`, by transport along `Discrete (ULift ℕ) ≌ Discrete ℕ`. -/
+/-- If `Hom(K, -)` preserves coproducts with index set `ULift ℕ`, then it preserves those with index
+set `ℕ`. -/
 private lemma preservesColimitsOfShape_nat (K : C)
     [PreservesColimitsOfShape (Discrete (ULift.{v} ℕ)) (preadditiveCoyoneda.obj (op K))] :
     PreservesColimitsOfShape (Discrete ℕ) (preadditiveCoyoneda.obj (op K)) :=
@@ -157,8 +145,8 @@ section
 variable {C : Type u} [Category.{v} C] [Preadditive C] {A : Type*} [AddGroup A] [HasShift C A]
   {ι : Type w} (E : ι → C)
 
-/-- An object is right orthogonal to the shift closure of a family of objects exactly when every
-morphism to it from every shift of every member of the family vanishes. -/
+/-- An object `Y` is right orthogonal to all shifts of the objects `E i` if and only if every
+morphism `(E i)⟦a⟧ ⟶ Y` is zero. -/
 lemma rightOrthogonal_shiftClosure_ofObj_iff (Y : C) :
     ((ofObj E).shiftClosure A).rightOrthogonal Y ↔
       ∀ (i : ι) (a : A) (f : (E i)⟦a⟧ ⟶ Y), f = 0 := by
@@ -173,8 +161,8 @@ section
 
 variable {D : Type u} [Category.{v} D] [Preadditive D] [HasShift D ℤ] {ι : Type v} (E : ι → D)
 
-/-- The generation hypothesis says that every nonzero object receives a nonzero morphism from some
-shift of some member of the family: condition (1) of [Stacks, Tag 0GYG]. -/
+/-- If only zero objects are right orthogonal to all shifts of the `E i`, then every nonzero object
+has a nonzero morphism from a shift of some `E i`. -/
 private lemma exists_ne_zero_of_not_isZero
     (hE : ∀ Y : D, ((ofObj E).shiftClosure ℤ).rightOrthogonal Y → IsZero Y)
     (X : D) (hX : ¬ IsZero X) :
@@ -191,10 +179,8 @@ section
 variable {D : Type u} [Category.{v} D] [Preadditive D] [HasShift D ℤ]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [HasCoproducts.{v} D] {ι : Type v} (E : ι → D)
 
-/-- A morphism from a shift of a member of the family into a countable direct sum factors through
-a direct sum of shifts of members of the family: condition (2) of [Stacks, Tag 0GYG]. It even
-factors through the direct sum of the constant family, by the sum of the coprojections indexed by
-the finite set carrying the decomposition of the morphism. -/
+/-- A morphism from a shift of a compact object `E i` to a countable coproduct factors through a
+coproduct of morphisms from shifts of the `E i`. -/
 private lemma exists_factorsThroughSigma
     [∀ (i : ι) (α : Type v),
       PreservesColimitsOfShape (Discrete α) (preadditiveCoyoneda.obj (op (E i)))]
@@ -218,14 +204,11 @@ variable {D : Type u} [Category.{v} D] [HasZeroObject D] [Preadditive D] [HasShi
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] [IsTriangulated D]
   [HasCoproducts.{v} D]
 
-/-- **Brown representability**: let `D` be a triangulated category with arbitrary direct sums
-which is compactly generated, i.e. there is a family `E : ι → D` of compact objects (each
-`preadditiveCoyoneda.obj (op (E i))` preserves direct sums) whose direct sum generates `D` (the
-only objects right orthogonal to all shifts of the `E i` are the zero objects). Then every
-contravariant cohomological functor `H : Dᵒᵖ ⥤ AddCommGrpCat` which transforms direct sums into
-products is representable: `H ≅ Hom(-, X)` for some `X : D`. -/
+/-- (Brown representability) Let `D` be a triangulated category with coproducts, and let `E i` be
+compact objects such that only zero objects are right orthogonal to all their shifts. Then every
+cohomological functor `Dᵒᵖ ⥤ Ab` that maps coproducts to products is representable. -/
 @[stacks 0A8F]
-public theorem exists_iso_preadditiveYoneda_of_compactlyGenerated
+theorem exists_iso_preadditiveYoneda_of_compactlyGenerated
     {ι : Type v} (E : ι → D)
     [∀ (i : ι) (α : Type v),
       PreservesColimitsOfShape (Discrete α) (preadditiveCoyoneda.obj (op (E i)))]
@@ -247,17 +230,26 @@ section Yoneda
 
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v} D] [Preadditive D]
 
-/-- If `F : C ⥤ D` transforms direct sums indexed by `α` into direct sums, then the contravariant
-functor `W ↦ Hom_D(F W, Y)` transforms them into products. -/
+/-- The functor `Hom(-, Y)` maps colimits to limits. -/
+@[sga "2 IV 1.2" "Forward implication"]
+private lemma preservesLimitsOfSize_preadditiveYoneda_obj (Y : D) :
+    PreservesLimitsOfSize.{w', w} (preadditiveYoneda.obj Y) where
+  preservesLimitsOfShape {J _} :=
+    have : PreservesLimitsOfShape J (preadditiveYoneda.obj Y ⋙ forget AddCommGrpCat) :=
+      (inferInstance : PreservesLimitsOfShape J (yoneda.obj Y))
+    preservesLimitsOfShape_of_reflects_of_preserves _ (forget AddCommGrpCat)
+
+/-- If `F` preserves coproducts with index set `α`, then `W ↦ Hom(F(W), Y)` maps them to
+products. -/
 private lemma preservesLimitsOfShape_discrete_op_comp_preadditiveYoneda_obj (F : C ⥤ D) (Y : D)
-    (α : Type v) [PreservesColimitsOfShape (Discrete α) F] :
+    (α : Type w') [PreservesColimitsOfShape (Discrete α) F] :
     PreservesLimitsOfShape (Discrete α) (F.op ⋙ preadditiveYoneda.obj Y) :=
   have := preservesLimitsOfShape_op (Discrete α) F
+  have := preservesLimitsOfSize_preadditiveYoneda_obj.{w', w'} Y
   inferInstance
 
-/-- An isomorphism `Hom_C(-, X) ≅ Hom_D(F -, Y)` of `AddCommGrpCat`-valued functors puts `Y` in
-the domain of definition of the partial right adjoint of `F`, which is phrased with the
-`Type`-valued Yoneda embedding: `Hom_C(-, X) ⋙ forget AddCommGrpCat` *is* `yoneda.obj X`. -/
+/-- If the functor `W ↦ Hom(F(W), Y)` is representable, then the right adjoint of `F` is defined at
+`Y`. -/
 private lemma rightAdjointObjIsDefined_of_iso_preadditiveYoneda [Preadditive C]
     {F : C ⥤ D} {Y : D} {X : C}
     (e : preadditiveYoneda.obj X ≅ F.op ⋙ preadditiveYoneda.obj Y) :
@@ -268,6 +260,26 @@ private lemma rightAdjointObjIsDefined_of_iso_preadditiveYoneda [Preadditive C]
 
 end Yoneda
 
+section RightAdjoint
+
+variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
+  [HasZeroObject C] [HasZeroObject D] [Preadditive C] [Preadditive D]
+  [HasShift C ℤ] [HasShift D ℤ]
+  [∀ n : ℤ, (shiftFunctor C n).Additive] [∀ n : ℤ, (shiftFunctor D n).Additive]
+  [Pretriangulated C] [Pretriangulated D]
+
+/-- An exact functor that is a left adjoint has an exact right adjoint. -/
+@[stacks 0A8D, sga "4 XVII 2.2.13.1" "Triangulated case", sga "4½ Etat_0 2.6.7" "more general"]
+theorem exists_isTriangulated_rightAdjoint_of_isLeftAdjoint (F : C ⥤ D) [F.CommShift ℤ]
+    [F.IsTriangulated] [F.IsLeftAdjoint] :
+    ∃ (G : D ⥤ C) (adj : F ⊣ G) (_ : G.CommShift ℤ), adj.IsTriangulated := by
+  let adj : F ⊣ F.rightAdjoint := Adjunction.ofIsLeftAdjoint F
+  let := adj.rightAdjointCommShift ℤ
+  have := adj.commShift_of_leftAdjoint ℤ
+  exact ⟨F.rightAdjoint, adj, inferInstance, Adjunction.IsTriangulated.mk' adj⟩
+
+end RightAdjoint
+
 section Adjoint
 
 variable {D : Type u} {D' : Type u'} [Category.{v} D] [Category.{v} D']
@@ -276,25 +288,10 @@ variable {D : Type u} {D' : Type u'} [Category.{v} D] [Category.{v} D']
   [∀ n : ℤ, (shiftFunctor D n).Additive] [∀ n : ℤ, (shiftFunctor D' n).Additive]
   [Pretriangulated D] [Pretriangulated D']
 
-/-- An exact functor of pretriangulated categories which has a right adjoint has an exact one:
-the right adjoint carries a unique shift structure compatible with the adjunction, and for it
-the adjunction is triangulated. This is [Stacks, Tag 0A8D]. -/
-@[sga "4 XVII 2.2.13.1" "special case", sga "4½ Etat_0 2.6.7" "partial"]
-private lemma exists_isTriangulated_rightAdjoint_of_isLeftAdjoint (F : D ⥤ D') [F.CommShift ℤ]
-    [F.IsTriangulated] [F.IsLeftAdjoint] :
-    ∃ (G : D' ⥤ D) (adj : F ⊣ G) (_ : G.CommShift ℤ), adj.IsTriangulated := by
-  let adj : F ⊣ F.rightAdjoint := Adjunction.ofIsLeftAdjoint F
-  let := adj.rightAdjointCommShift ℤ
-  have := adj.commShift_of_leftAdjoint ℤ
-  exact ⟨F.rightAdjoint, adj, inferInstance, Adjunction.IsTriangulated.mk' adj⟩
-
 variable [IsTriangulated D] [HasCoproducts.{v} D]
 
-/-- Under the hypotheses of [Stacks, Tag 0A8G], the partial right adjoint of `F` is defined at
-every object `Y` of `D'`: the cohomological functor `W ↦ Hom_{D'}(F W, Y)` transforms direct sums
-into products, hence is represented by an object of `D` by Brown representability
-[Stacks, Tag 0A8F], and being represented is exactly what being in the domain of definition of the
-partial right adjoint means. -/
+/-- Let `D` be compactly generated and let the exact functor `F` preserve coproducts. Then the right
+adjoint of `F` is defined at every object. -/
 private lemma rightAdjointObjIsDefined_of_compactlyGenerated
     (F : D ⥤ D') [F.CommShift ℤ] [F.IsTriangulated]
     [∀ α : Type v, PreservesColimitsOfShape (Discrete α) F]
@@ -310,15 +307,11 @@ private lemma rightAdjointObjIsDefined_of_compactlyGenerated
     E hE (F.op ⋙ preadditiveYoneda.obj Y)
   exact rightAdjointObjIsDefined_of_iso_preadditiveYoneda e.symm
 
-/-- Let `D` be a triangulated category with arbitrary direct sums which is compactly generated,
-i.e. there is a family `E : ι → D` of compact objects (each `preadditiveCoyoneda.obj (op (E i))`
-preserves direct sums) whose direct sum generates `D` (the only objects right orthogonal to all
-shifts of the `E i` are the zero objects). Let `F : D ⥤ D'` be an exact functor of triangulated
-categories which transforms direct sums into direct sums. Then `F` has a right adjoint `G`,
-which is again exact: the adjunction `F ⊣ G` is a triangulated adjunction for a (unique)
-`Functor.CommShift ℤ` structure on `G`. -/
+/-- Let `D` be a triangulated category with coproducts, and let `E i` be compact objects such that
+only zero objects are right orthogonal to all their shifts. Then every exact functor `F : D ⥤ D'`
+that preserves coproducts has an exact right adjoint. -/
 @[stacks 0A8G, sga "4 XVII 2.2.13.1" "Triangulated case"]
-public theorem exists_isTriangulated_rightAdjoint_of_compactlyGenerated
+theorem exists_isTriangulated_rightAdjoint_of_compactlyGenerated
     (F : D ⥤ D') [F.CommShift ℤ] [F.IsTriangulated]
     [∀ α : Type v, PreservesColimitsOfShape (Discrete α) F]
     {ι : Type v} (E : ι → D)
@@ -333,67 +326,6 @@ public theorem exists_isTriangulated_rightAdjoint_of_compactlyGenerated
 
 end Adjoint
 
-end CategoryTheory.Pretriangulated
-
-end
-
-end
-
-section
-
-@[expose] public section
-
-universe w w' v u u'
-
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated.Opposite
-
-namespace CategoryTheory.Pretriangulated
-
-section Yoneda
-
-variable {D : Type u} {D' : Type u'} [Category.{v} D] [Category.{v} D']
-
-/-- The functor `Hom(-, Y) : Dᵒᵖ ⥤ AddCommGrpCat` transforms limits of any size into limits: it
-does so after applying the forgetful functor to types, where it is `yoneda.obj Y`, and the
-forgetful functor of `AddCommGrpCat` reflects limits of every shape. -/
-@[sga "2 IV 1.2" "Forward implication"]
-private lemma preservesLimitsOfSize_preadditiveYoneda_obj [Preadditive D] (Y : D) :
-    PreservesLimitsOfSize.{w', w} (preadditiveYoneda.obj Y) where
-  preservesLimitsOfShape {J _} :=
-    have : PreservesLimitsOfShape J (preadditiveYoneda.obj Y ⋙ forget AddCommGrpCat) :=
-      (inferInstance : PreservesLimitsOfShape J (yoneda.obj Y))
-    preservesLimitsOfShape_of_reflects_of_preserves _ (forget AddCommGrpCat)
-
-/-- If `F` transforms `α`-indexed direct sums into direct sums, then the contravariant functor
-`W ↦ Hom_{D'}(F W, Y)` transforms them into products: an `α`-indexed direct sum in `D` is a
-`Discrete α`-indexed product in `Dᵒᵖ`, which `F.op` transforms into a product because `Discrete α`
-is its own opposite, and `Hom_{D'}(-, Y)` transforms products of any size into products. -/
-private lemma preservesLimitsOfShape_discrete_op_comp_preadditiveYoneda_obj' [Preadditive D']
-    (F : D ⥤ D') (Y : D') (α : Type w') [PreservesColimitsOfShape (Discrete α) F] :
-    PreservesLimitsOfShape (Discrete α) (F.op ⋙ preadditiveYoneda.obj Y) :=
-  have := preservesLimitsOfShape_op (Discrete α) F
-  have := preservesLimitsOfSize_preadditiveYoneda_obj.{w', w'} Y
-  inferInstance
-
-end Yoneda
-
-section Adjunction
-
-variable {D : Type u} {D' : Type u'} [Category.{v} D] [Category.{v} D']
-  [HasZeroObject D] [HasZeroObject D'] [Preadditive D] [Preadditive D']
-  [HasShift D ℤ] [HasShift D' ℤ]
-  [∀ n : ℤ, (shiftFunctor D n).Additive] [∀ n : ℤ, (shiftFunctor D' n).Additive]
-  [Pretriangulated D] [Pretriangulated D']
-
-/-- An exact functor of pretriangulated categories which has a right adjoint has an exact one:
-the right adjoint carries a unique shift structure compatible with the adjunction, and for it
-the adjunction is triangulated. This is [Stacks, Tag 0A8D]. -/
-@[sga "4 XVII 2.2.13.1" "special case", sga "4½ Etat_0 2.6.7" "partial"]
-private alias exists_isTriangulated_rightAdjoint_of_isLeftAdjoint' :=
-  exists_isTriangulated_rightAdjoint_of_isLeftAdjoint
-
-end Adjunction
-
 section BrownRepresentability
 
 variable {D : Type u} {D' : Type u'} [Category.{v} D] [Category.{v} D']
@@ -402,11 +334,9 @@ variable {D : Type u} {D' : Type u'} [Category.{v} D] [Category.{v} D']
   [∀ n : ℤ, (shiftFunctor D n).Additive] [∀ n : ℤ, (shiftFunctor D' n).Additive]
   [Pretriangulated D] [Pretriangulated D'] [IsTriangulated D] [HasCoproducts.{max w v} D]
 
-/-- Under the hypotheses of [Stacks, Tag 0GYH], the partial right adjoint of `F` is defined at
-every object `Y` of `D'`: the cohomological functor `W ↦ Hom_{D'}(F W, Y)` transforms direct sums
-into products, hence is represented by an object of `D` by weak Brown representability
-[Stacks, Tag 0GYG], and being represented is exactly what being in the domain of definition of the
-partial right adjoint means. -/
+/-- Under the hypotheses of
+`exists_isTriangulated_rightAdjoint_of_generating_of_factorsThroughSigma` the right adjoint of `F`
+is defined at every object. -/
 private lemma rightAdjointObjIsDefined_of_generating_of_factorsThroughSigma
     (F : D ⥤ D') [F.CommShift ℤ] [F.IsTriangulated]
     [∀ α : Type (max w v), PreservesColimitsOfShape (Discrete α) F]
@@ -417,22 +347,17 @@ private lemma rightAdjointObjIsDefined_of_generating_of_factorsThroughSigma
     F.rightAdjointObjIsDefined Y := by
   have : ∀ J : Type (max w v),
       PreservesLimitsOfShape (Discrete J) (F.op ⋙ preadditiveYoneda.obj Y) := fun J ↦
-    preservesLimitsOfShape_discrete_op_comp_preadditiveYoneda_obj' F Y J
+    preservesLimitsOfShape_discrete_op_comp_preadditiveYoneda_obj F Y J
   obtain ⟨X, ⟨e⟩⟩ := exists_iso_preadditiveYoneda_of_generating_of_factorsThroughSigma
     E hE hE' (F.op ⋙ preadditiveYoneda.obj Y)
   exact rightAdjointObjIsDefined_of_iso_preadditiveYoneda e
 
-/-- Let `D` be a triangulated category with direct sums and let `E : ι → D` be a family of
-objects satisfying conditions (1) and (2) of weak Brown representability
-[Stacks, Tag 0GYG]: every nonzero object of `D` receives a nonzero morphism from some `E i`, and
-every morphism from some `E i` to a countable direct sum `∐ X`, `X : ℕ → D`, factors through a
-direct sum `∐ fun n ↦ E (j n)` of members of the family via a direct sum of morphisms
-`E (j n) ⟶ X n`. Let `F : D ⥤ D'` be an exact functor of triangulated categories which transforms
-direct sums into direct sums. Then `F` has a right adjoint `G`, which is again exact: the
-adjunction `F ⊣ G` is a triangulated adjunction for a (unique) `Functor.CommShift ℤ` structure
-on `G`. -/
+/-- Let `D` be a triangulated category with coproducts, and let `E i` be objects such that every
+nonzero object has a nonzero morphism from some `E i`, and every morphism from some `E i` to a
+countable coproduct `∐ X n` factors through a coproduct of morphisms `E (j n) ⟶ X n`. Then every
+exact functor `F : D ⥤ D'` that preserves coproducts has an exact right adjoint. -/
 @[stacks 0GYH, sga "4 XVII 2.2.13.1" "Triangulated case"]
-public theorem exists_isTriangulated_rightAdjoint_of_generating_of_factorsThroughSigma
+theorem exists_isTriangulated_rightAdjoint_of_generating_of_factorsThroughSigma
     (F : D ⥤ D') [F.CommShift ℤ] [F.IsTriangulated]
     [∀ α : Type (max w v), PreservesColimitsOfShape (Discrete α) F]
     {ι : Type w} (E : ι → D)
@@ -443,12 +368,8 @@ public theorem exists_isTriangulated_rightAdjoint_of_generating_of_factorsThroug
   have : F.IsLeftAdjoint :=
     Functor.isLeftAdjoint_of_rightAdjointObjIsDefined_eq_top (eq_top_iff.2 fun Y _ ↦
       rightAdjointObjIsDefined_of_generating_of_factorsThroughSigma F E hE hE' Y)
-  exists_isTriangulated_rightAdjoint_of_isLeftAdjoint' F
+  exists_isTriangulated_rightAdjoint_of_isLeftAdjoint F
 
 end BrownRepresentability
 
 end CategoryTheory.Pretriangulated
-
-end
-
-end

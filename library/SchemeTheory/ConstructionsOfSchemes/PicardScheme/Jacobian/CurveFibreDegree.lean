@@ -2,25 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Jacobian/CurveFibreDegree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Geometrically.Integral
-public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.JacobianOfPicardZero
+public import SchemeTheory.AlgebraicCurves.GenusCurve.SmoothBaseChange
+public import SchemeTheory.GroupoidSchemes.AbelianVariety
+public import SchemeTheory.MorphismsOfSchemes.Smooth.GeometricallyIrreducible
+public import SchemeTheory.PicardSchemesOfCurves.CurveChowZeroDivisor
+public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.JacobianParametrization
+public import SchemeTheory.Varieties.Geometrically.ProperGlobalSections
 
 /-!
-# Fibres of a base change of a smooth geometrically irreducible curve
+# The fibres of a base change of a smooth geometrically irreducible scheme
 
-Let `f : X ⟶ Spec k` be smooth and geometrically irreducible, let `T` be a `k`-scheme and let
-`π : X_T ⟶ T` be the base change. Every fibre of `π` is integral: it is the base change of `X`
-along `Spec κ(t) ⟶ Spec k`, and `X` is geometrically integral over `k`.
+Let `X` be a smooth and geometrically irreducible scheme over a field `k` and `T` a scheme over `k`.
+The fibres of `X_T ⟶ T` are integral.
 
 ## Main results
 
-* `DCAG.RigidifiedPicard.isPullback_fiber_bcProj`: the fibre of `π` over `t` is the base
-  change of `f` along `Spec κ(t) ⟶ T ⟶ Spec k`.
-* `DCAG.RigidifiedPicard.isIntegral_curveFibre`: the fibre is integral.
+* `DCAG.RigidifiedPicard.isPullback_fiber_bcProj`: the fibre over `t` is the base change of `X` to
+  the residue field of `t`.
+* `DCAG.RigidifiedPicard.isIntegral_curveFibre`: it is integral.
 -/
 
 @[expose] public noncomputable section
@@ -33,16 +38,16 @@ namespace DCAG.RigidifiedPicard
 
 variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
-/-- **The fibre of a base change is a base change.** The fibre of `X_T ⟶ T` over `t` is the
-fibre product of `X` and `Spec κ(t)` over `Spec k`. -/
+/-- The fibre of `X_T ⟶ T` over `t` is the fibre product of `X` and the spectrum of the residue
+field of `t` over `Spec k`. -/
 theorem isPullback_fiber_bcProj (T : Over (Spec (.of k))) (t : T.left) :
     IsPullback ((pullback.snd f T.hom).fiberι t ≫ pullback.fst f T.hom)
       ((pullback.snd f T.hom).fiberToSpecResidueField t) f
       (T.left.fromSpecResidueField t ≫ T.hom) :=
   IsPullback.paste_horiz (IsPullback.of_hasPullback _ _) (IsPullback.of_hasPullback f T.hom)
 
-/-- **The fibres of a base change of a smooth geometrically irreducible scheme over a field are
-integral.** -/
+/-- Let `X` be smooth and geometrically irreducible over `k`. The fibres of `X_T ⟶ T` are
+integral. -/
 theorem isIntegral_curveFibre [Smooth f] [GeometricallyIrreducible f] (T : Over (Spec (.of k)))
     (t : T.left) : IsIntegral ((pullback.snd f T.hom).fiber t) := by
   have := geometricallyIntegral_of_smooth f

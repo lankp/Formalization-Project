@@ -2,34 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwoAffineCech/FibreDims.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.LimitsOfSchemes.CanonicalDescent
+public import SchemeTheory.LimitsOfSchemes.Descend
+public import SchemeTheory.LimitsOfSchemes.PullbackSectionCalculus
+public import SchemeTheory.LimitsOfSchemes.RestrictSections
+public import SchemeTheory.PropertiesOfSchemes.AmpleWire.UnitStalk
 public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.FieldExtension
-public import Mathlib.AlgebraicGeometry.ResidueField
 
 /-!
-# Cohomology of the fibres of a proper family
+# Cohomology of the fibres of a proper morphism
 
-For a proper morphism `f : Y ⟶ T`, a quasi-coherent `𝒪_Y`-module `L` and a point `t` of `T`, the
-*fibre cohomology* of `L` at `t` is the cohomology of the pullback of `L` to the fibre
-`Y_t = Y ×_T Spec κ(t)`, as a `κ(t)`-vector space.
-
-The point of this file is that it can be computed on any field-valued point lying over `t`: if
-`x : Spec K ⟶ T` factors as `Spec K ⟶ Spec κ(t) ⟶ T` and `Z` is *any* fibre product of `f` and
-`x`, then `dim_K Hⁿ(Z, L_Z) = dim_{κ(t)} Hⁿ(Y_t, L_t)` ([Stacks, Tag 02KH] for the field extension
-`κ(t) ⟶ K`). So the fibre cohomology dimensions are a function on the underlying set of `T`
-which is compatible with every base change.
+Let `f : Y ⟶ T` be a proper morphism, `L` a quasi-coherent module on `Y` and `t ∈ T`.  The dimension
+of the cohomology of `L` on the fibre over `t` does not change under an extension of the residue
+field, nor under base change.
 
 ## Main definitions
 
-* `DCAG.FibreCohomology.fibreAt`, `fibreAtProj`, `fibreAtMap`: the canonical fibre.
-* `DCAG.FibreCohomology.fibreCohomology`: `Hⁿ(Y_t, L_t)` over `κ(t)`.
+* `fibreCohomology`: the cohomology of `L` on the fibre over `t`.
 
 ## Main results
 
-* `DCAG.FibreCohomology.finrank_eq_of_isPullback`: computation on any field point over `t`.
+* `finrank_eq_of_isPullback`: extensions of the residue field.
+* `finrank_fibreCohomology_eq_of_isPullback`: base change.
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 02KH
 -/
 
 @[expose] public noncomputable section
@@ -40,7 +45,7 @@ universe u
 
 namespace DCAG.FibreCohomology
 
-/-- An isomorphism of modules induces an isomorphism of their cohomology over a field. -/
+/-- An isomorphism of modules gives an isomorphism of their cohomology over a field. -/
 def cohomologyOverFieldMapIso (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     {F G : X.Modules} (e : F ≅ G) (n : ℕ) :
     cohomologyOverField k f F n ≅ cohomologyOverField k f G n :=
@@ -49,30 +54,30 @@ def cohomologyOverFieldMapIso (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶
 
 variable {Y T : Scheme.{u}} (f : Y ⟶ T) (L : Y.Modules) (t : T)
 
-/-- The fibre `Y_t = Y ×_T Spec κ(t)` of `f` over a point. -/
+/-- The fibre `Y ×_T Spec κ(t)`. -/
 abbrev fibreAt : Scheme.{u} := pullback f (T.fromSpecResidueField t)
 
-/-- The projection of the fibre onto `Y`. -/
+/-- The projection of the fibre to `Y`. -/
 abbrev fibreAtMap : fibreAt f t ⟶ Y := pullback.fst _ _
 
 /-- The structure morphism of the fibre. -/
 abbrev fibreAtProj : fibreAt f t ⟶ Spec (T.residueField t) := pullback.snd _ _
 
-/-- **The fibre cohomology** `Hⁿ(Y_t, L_t)`, a `κ(t)`-vector space. -/
+/-- The cohomology `Hⁿ` of the restriction of `L` to the fibre over `t`, a vector space over `κ(t)`.
+-/
 abbrev fibreCohomology (n : ℕ) : ModuleCat.{u} (T.residueField t) :=
   cohomologyOverField (T.residueField t) (fibreAtProj f t)
     ((Scheme.Modules.pullback (fibreAtMap f t)).obj L) n
 
-/-- The fibre of `f` over `t` is a pullback square. -/
+/-- The fibre over `t` is a fibre product. -/
 private theorem isPullback_fibreAt :
     IsPullback (fibreAtMap f t) (fibreAtProj f t) f (T.fromSpecResidueField t) :=
   IsPullback.of_hasPullback _ _
 
 variable [IsProper f] [L.IsQuasicoherent]
 
-/-- **Fibre cohomology can be computed on any field point over `t`.** Let `φ : κ(t) ⟶ K` be a
-field extension and `Z` a fibre product of `f` with `Spec K ⟶ Spec κ(t) ⟶ T`; let `M` be
-isomorphic to the pullback of `L` to `Z`. Then `dim_K Hⁿ(Z, M) = dim_{κ(t)} Hⁿ(Y_t, L_t)`. -/
+/-- For an extension `K` of `κ(t)` the cohomology of `L` on `Y ×_T Spec K` has the dimension of that
+on the fibre over `t`. -/
 theorem finrank_eq_of_isPullback {K : Type u} [Field K] (φ : T.residueField t ⟶ CommRingCat.of K)
     {Z : Scheme.{u}} (gZ : Z ⟶ Y) (fZ : Z ⟶ Spec (.of K))
     (hZ : IsPullback gZ fZ f (Spec.map φ ≫ T.fromSpecResidueField t)) (M : Z.Modules)
@@ -98,9 +103,8 @@ theorem finrank_eq_of_isPullback {K : Type u} [Field K] (φ : T.residueField t �
   exact eM ≪≫ (Scheme.Modules.pullbackCongr hgZ'.symm).app L ≪≫
     ((Scheme.Modules.pullbackComp gZ' (fibreAtMap f t)).app L).symm
 
-/-- **Fibre cohomology is compatible with base change.** For a cartesian square
-`Y' = Y ×_T S` and `L'` isomorphic to the pullback of `L`, the fibre cohomology of `L'` at a point
-`x` of `S` has the same dimension as the fibre cohomology of `L` at the image of `x`. -/
+/-- For a base change `h : S ⟶ T` the cohomology on the fibre over a point `x` of `S` has the
+dimension of that on the fibre over `h(x)`. -/
 theorem finrank_fibreCohomology_eq_of_isPullback {Y' S : Scheme.{u}} (q : Y' ⟶ Y) (f' : Y' ⟶ S)
     (h : S ⟶ T) (hq : IsPullback q f' f h) (L' : Y'.Modules)
     (eL : L' ≅ (Scheme.Modules.pullback q).obj L) (x : S) (n : ℕ) :

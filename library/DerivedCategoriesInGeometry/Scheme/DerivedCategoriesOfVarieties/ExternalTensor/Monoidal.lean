@@ -2,54 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/ExternalTensor/Monoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Pullbacks
-public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
+public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensor
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationStalk
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.CohomologyOfSchemes.DerivedVarieties.ExternalTensor.Basic
 public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
+public import SchemeTheory.LimitsOfSchemes.AlgebraicGeometry.ModuleLimits.Basic
 public import SchemeTheory.LimitsOfSchemes.Invertible
-public import SchemeTheory.MorphismsOfSchemes.Differentials.ExternalTensorProduct
-public import SchemeTheory.MorphismsOfSchemes.ResolutionsAndBounds.ExternalTensorFunctorial
+public import SchemeTheory.MorphismsOfSchemes.ExternalTensorPullback.Bilinear
 
 /-!
 # The external tensor product is monoidal
 
 Let `X` and `Y` be schemes over `S`. The external tensor product `E ⊠ G` of an `O_X`-module `E`
 and an `O_Y`-module `G` is the tensor product of their pullbacks to `X ×_S Y`. It carries the
-pair of structure sheaves to the structure sheaf and tensor products to tensor products, so that
-`(E ⊠ G) ⊗ (E' ⊠ G') ≅ (E ⊗ E') ⊠ (G ⊗ G')` and, by induction, the `n`-th tensor power of
-`E ⊠ G` is `E^{⊗ n} ⊠ G^{⊗ n}`.
+pair of structure sheaves to the structure sheaf and tensor products to tensor products:
+`(E ⊠ G) ⊗ (E' ⊠ G') ≅ (E ⊗ E') ⊠ (G ⊗ G')`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.tensorSheafUnitLeft`, `AlgebraicGeometry.tensorSheafUnitRight`,
-  `AlgebraicGeometry.tensorSheafAssoc`, `AlgebraicGeometry.tensorSheafInterchange`: the unitors,
-  the associator and the interchange isomorphism of the tensor product of modules on a ringed
-  space.
 * `AlgebraicGeometry.tensorSheafMapIso`: a pair of isomorphisms of modules induces an
   isomorphism of tensor products.
 * `AlgebraicGeometry.externalTensorProductTensorIso`: the external tensor product commutes with
   tensor products in each variable.
-
-## Implementation notes
-
-The tensor product is the native bifunctor `DCAG.SheafOfModules.Tensor.sheafTensor`.
-The native monoidal structure `SheafOfModules.monoidalCategorySheafTensor` has that tensor
-product on objects, so the unitors, associator, and braiding apply directly, without a comparison
-between tensor representations. The monoidal structures are activated only locally.
-
-`AlgebraicGeometry.tensorSheafNPow` is not `DCAG.tensorPower`: the latter is defined by
-iterating the autoequivalence given by tensoring with an *invertible* module, so it exists only
-for invertible modules, while the external tensor product has to be raised to a power for
-arbitrary ones. Its zeroth power is the structure sheaf, which is what lets the induction for
-`externalTensorProductNPowIso` run with no separate base case at `n = 1`.
 
 ## References
 

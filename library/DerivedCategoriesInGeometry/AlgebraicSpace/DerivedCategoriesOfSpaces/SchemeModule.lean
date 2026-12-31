@@ -5,6 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PullPush
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.RepresentedModuleSingle
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SchemeModule.Defs
@@ -51,12 +59,17 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} {W : BigFppfOver B S hS} (c : X ⟶ schemeSpace W)
   {V : Scheme.{u}} (w : (BigFppfOver.toScheme B S hS).obj W ⟶ V)
+
+/-- The inverse image on `X` of a module `M` on `V` is `Lc^*` of the complex associated with
+`w^*M`. -/
+theorem schemeModule_eq (M : SheafOfModules.{u} (structureSheafRing V.toRingedSpace)) :
+    schemeModule c w M =
+      (pull c).obj (representedModuleSingle W ((modulePullback w.toLRSHom.toShHom).obj M)) :=
+  rfl
 
 /-- Isomorphic modules on a scheme have isomorphic associated complexes. -/
 def representedModuleSingleMapIso (T : BigFppfOver B S hS)

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.ClosedImmersionNormalizedStalk
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayRings
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedHomologyRange

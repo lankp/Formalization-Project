@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.BaseChange
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.CanonicalDivisor.Defs
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Pullback
 public import SchemeTheory.MorphismsOfSchemes.Properties.Excellent

@@ -2,84 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/ClosedImmersion/AbelianCohomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.EpiMono
-public import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
 public import Mathlib.Algebra.Category.Grp.Zero
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
-public import Mathlib.CategoryTheory.Localization.Adjunction
-public import Mathlib.CategoryTheory.Sites.EpiMono
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
-public import Mathlib.CategoryTheory.Sites.Sheafification
 public import Mathlib.Topology.Sheaves.Abelian
-public import Mathlib.Topology.Sheaves.Functors
-public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 public import Preliminaries.SitesAndSheaves.LocalImageSheaf
-public import Mathlib.Algebra.Category.Grp.Limits
-public import Mathlib.Topology.Sheaves.Forget
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Cohomology of abelian sheaves along a closed immersion
 
-Let `i : Z ⟶ X` be a closed immersion of topological spaces. For every abelian sheaf `F` on
-`Z` the cohomology `H^p(Z, F)` agrees with `H^p(X, i_* F)` in every degree, by a comparison
-isomorphism that is natural in `F`.
+Let `i : Z ⟶ X` be a closed embedding of topological spaces. The direct image `i_*` of abelian
+sheaves is exact, and `H^p(Z, F) ≅ H^p(X, i_* F)` in every degree, naturally in `F`.
 
 ## Main definitions
 
-* `DCAG.ClosedImmersion.abelianSheafPushforward` is pushforward of abelian sheaves along a
-  continuous map, with the site-sheaf instances made explicit.
-* `DCAG.ClosedImmersion.constantSheafPushforwardHom` is the canonical map from the constant
-  sheaf on the ambient space to the pushforward of the constant sheaf on the subspace.
-* `DCAG.ClosedImmersion.cohomologyPushforwardComparison` is the derived global-sections
-  comparison of an exact pushforward: apply it to an `Ext` class and precompose with the
-  canonical map of constant sheaves.
-* `DCAG.ClosedImmersion.HasCohomologyPushforwardIso` bundles exactness of a pushforward with
-  invertibility of that comparison in every degree.
-* `DCAG.ClosedImmersion.cohomologyPushforwardIso` is the resulting natural isomorphism
-  `H^p(Z, -) ≅ H^p(X, i_* -)`.
+* `DCAG.ClosedImmersion.abelianSheafPushforward`: the direct image of abelian sheaves along a
+  continuous map.
+* `DCAG.ClosedImmersion.constantSheafPushforwardHom`: the map from the constant sheaf on `X` to the
+  direct image of the constant sheaf on `Z`.
+* `DCAG.ClosedImmersion.cohomologyPushforwardComparison`: the comparison `H^p(Z, F) ⟶ H^p(X, i_* F)`
+  for an exact direct image.
+* `DCAG.ClosedImmersion.HasCohomologyPushforwardIso`: the direct image is exact and this comparison
+  is an isomorphism.
+* `DCAG.ClosedImmersion.cohomologyPushforwardIso`: the isomorphism for a closed embedding.
 
 ## Main results
 
-* `DCAG.ClosedImmersion.hasCohomologyPushforwardIso_of_isClosedEmbedding`: a closed embedding
-  has exact pushforward and an invertible cohomology comparison.
-* `DCAG.ClosedImmersion.cohomologyPushforwardIso_hom_apply` identifies the comparison in
-  every degree with the map on `Ext` induced by the exact pushforward.
+* `DCAG.ClosedImmersion.hasCohomologyPushforwardIso_of_isClosedEmbedding`: a closed embedding has
+  these two properties.
 
 ## Implementation notes
 
-Sheaf cohomology is `Ext` out of the constant sheaf of integers, so the derived global-sections
-comparison for the identity `Γ_Z = Γ_X ∘ i_*` is obtained by applying the exact pushforward to
-an `Ext` class and precomposing with the canonical map of constant sheaves, the latter being
-the adjoint of the unit of the constant-sheaf/global-sections adjunction on `Z`. This pins the
-comparison down, signs included, in every degree.
-
-Invertibility comes from an adjunction between exact functors. Pushforward along `i` is left
-exact because on underlying presheaves it is precomposition with `Opens.map i`, and right exact
-because it preserves epimorphisms: an epimorphism of abelian sheaves is locally surjective, and
-a section of `i_* F` over an open `U` of `X` lifts locally — near a point of the image because
-`i` is inducing, and over the complement of the image, which is open, because `i_* F` vanishes
-there. That same support property produces a left adjoint of `i_*`. A sheaf on `X` is first
-replaced by its reflection, obtained by killing the sections over every open contained in the
-complement of the image and resheafifying; the reflection is supported on the image, hence is
-the pushforward of a sheaf on `Z`, namely its restriction along the open-set extension functor
-of the closed embedding. Killing sections preserves limits, checked one open at a time, and
-sheafification is left exact, so the reflection and therefore the left adjoint are left exact.
-
-An adjunction between exact functors lifts to the derived categories, and the degree-zero
-single-object functor is fully faithful; so the bijectivity on morphisms of composition with
-the canonical map of constant sheaves — which is the content of the two constant-sheaf
-adjunctions — upgrades to invertibility of its derived adjunct, and thus to bijectivity on
-`Ext` in every degree.
+Cohomology is `Ext` out of the constant sheaf of integers. The functor `i_*` has a left adjoint,
+which sends a sheaf on `X` to the restriction of its largest quotient supported on `Z`. It is exact,
+so the adjunction extends to the derived categories, and the comparison is an isomorphism in every
+degree since it is one in degree zero.
 
 ## References
 
 * [Stacks Project, Tag 02UV](https://stacks.math.columbia.edu/tag/02UV)
-* [Stacks Project, Tag 01AX](https://stacks.math.columbia.edu/tag/01AX)
 -/
 
 @[expose] public noncomputable section
@@ -90,8 +57,8 @@ universe u w w'
 
 namespace DCAG.ClosedImmersion
 
-/-- The usual pushforward, with the site-sheaf category instances made explicit.
-This is definitionally `TopCat.Sheaf.pushforward AddCommGrpCat i`. -/
+/-- The direct image of abelian sheaves, as a functor of sheaves on the sites of opens. It is
+reducible since it is `TopCat.Sheaf.pushforward AddCommGrpCat i`. -/
 public abbrev abelianSheafPushforward {X Z : TopCat.{u}} (i : Z ⟶ X) :
     CategoryTheory.Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{w} ⥤
       CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{w} :=
@@ -102,8 +69,8 @@ variable {X Z : TopCat.{u}}
     [hSheafZ : HasSheafify (Opens.grothendieckTopology Z) AddCommGrpCat.{w}]
     [hSheafX : HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{w}]
 
-/-- The canonical map of constant sheaves, adjoint to the unit of the
-constant-sheaf/global-sections adjunction on the source. -/
+/-- The map from the constant sheaf on `X` to the direct image of the constant sheaf on `Z`, adjoint
+to the unit of the constant sheaf on `Z`. -/
 public noncomputable def constantSheafPushforwardHom (i : Z ⟶ X) (A : AddCommGrpCat.{w}) :
     (constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{w}).obj A ⟶
       (abelianSheafPushforward.{u, w} i).obj
@@ -113,7 +80,7 @@ public noncomputable def constantSheafPushforwardHom (i : Z ⟶ X) (A : AddCommG
       ((constantSheafAdj (Opens.grothendieckTopology Z) AddCommGrpCat.{w}
         (isTerminalTop : IsTerminal (⊤ : Opens Z))).unit.app A)
 
-/-- Pushforward of abelian sheaves is additive. -/
+/-- The direct image of abelian sheaves is additive. -/
 public instance additive_abelianSheafPushforward (i : Z ⟶ X) :
     (abelianSheafPushforward.{u, w} i).Additive where
   map_add := by
@@ -128,12 +95,10 @@ variable
     [hExtX : HasExt.{w'}
       (CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{w})]
 
--- The naturality square below is stated directly on `Abelian.Ext`; unification has to see
--- `((Sheaf.functorH J p).obj F)` as `Abelian.Ext _ F p` and `(Sheaf.functorH J p).map f` as
--- `Sheaf.H.map f p`, which are definitional but invisible at `implicit` transparency.
+-- `Sheaf.functorH` has to unfold to `Abelian.Ext` in the statement of naturality.
 attribute [local implicit_reducible] CategoryTheory.Sheaf.functorH in
-/-- The derived global-sections comparison for an exact pushforward, expressed
-on Mathlib's `Ext` model of sheaf cohomology. -/
+/-- The comparison `H^p(Z, F) ⟶ H^p(X, i_* F)` for an exact direct image: a class in `Ext` is sent
+to its image under `i_*`, composed with the map of constant sheaves. -/
 public noncomputable def cohomologyPushforwardComparison (i : Z ⟶ X)
     [PreservesFiniteLimits (abelianSheafPushforward.{u, w} i)]
     [PreservesFiniteColimits (abelianSheafPushforward.{u, w} i)] (p : ℕ) :
@@ -159,8 +124,8 @@ public noncomputable def cohomologyPushforwardComparison (i : Z ⟶ X)
     rw [Abelian.Ext.mapExactFunctor_comp, Abelian.Ext.mapExactFunctor_mk₀,
       Abelian.Ext.comp_assoc_of_third_deg_zero]
 
-/-- Exactness of pushforward together with invertibility of its canonical
-cohomology comparison in every degree. -/
+/-- The direct image along `i` is exact and the comparison `H^p(Z, F) ⟶ H^p(X, i_* F)` is an
+isomorphism in every degree. -/
 public structure HasCohomologyPushforwardIso (i : Z ⟶ X) : Prop where
   /-- Pushforward of abelian sheaves along `i` preserves finite limits. -/
   preservesFiniteLimits : PreservesFiniteLimits (abelianSheafPushforward.{u, w} i)
@@ -189,7 +154,7 @@ private lemma closedPushforward_supported {X Z : TopCat.{u}} (i : Z ⟶ X)
     (V : (Opens X)ᵒᵖ) (hV : V.unop ≤ complementOpen i hi) :
     IsZero (((closedPushforward i).obj G).obj.obj V) := by
   apply (TopCat.Sheaf.isTerminalOfEqEmpty G ?_).isZero
-  exact le_antisymm (fun z hz => (hV hz ⟨z, rfl⟩).elim) bot_le
+  exact le_antisymm (fun z hz ↦ (hV hz ⟨z, rfl⟩).elim) bot_le
 
 section LocalImage
 universe v
@@ -199,7 +164,7 @@ private lemma sheafification_isZero [HasSheafify J AddCommGrpCat.{w}]
     (hP : ∀ (V : C) (_ : V ⟶ U), IsZero (P.obj (op V))) :
     IsZero (((presheafToSheaf J AddCommGrpCat.{w}).obj P).obj.obj (op U)) := by
   let G := (presheafToSheaf J AddCommGrpCat.{w}).obj P
-  have := DCAG.Sites.LocalImage.isLocallySurjective_toSheafify J P
+  have := DCAG.Sheafification.isLocallySurjective_toSheafify_addCommGrp J P
   have hG : Presieve.IsSheaf J (G.obj ⋙ forget AddCommGrpCat.{w}) :=
     (isSheaf_iff_isSheaf_of_type _ _).mp
       (Presheaf.isSheaf_comp_of_isSheaf J G.obj (forget AddCommGrpCat.{w}) G.property)
@@ -209,7 +174,7 @@ private lemma sheafification_isZero [HasSheafify J AddCommGrpCat.{w}]
     change G.obj.map g.op s = G.obj.map g.op 0
     have : Subsingleton (P.obj (op V)) := AddCommGrpCat.subsingleton_of_isZero (hP V g)
     rw [← ht, Subsingleton.elim t 0, map_zero, map_zero]
-  exact AddCommGrpCat.isZero_iff_subsingleton.mpr ⟨fun a b => (hz a).trans (hz b).symm⟩
+  exact AddCommGrpCat.isZero_iff_subsingleton.mpr ⟨fun a b ↦ (hz a).trans (hz b).symm⟩
 
 private lemma isLocallySurjective_map_abelianSheafPushforward
     {X Z : TopCat.{u}} (i : Z ⟶ X) (hi : Topology.IsClosedEmbedding i)
@@ -253,7 +218,7 @@ private lemma closedPushforward_preservesEpimorphisms
   have := DCAG.Sites.LocalImage.epi_localSurjective (Opens.grothendieckTopology Z) f
   have := isLocallySurjective_map_abelianSheafPushforward i hi f
   let : (Opens.grothendieckTopology X).HasSheafCompose (forget AddCommGrpCat.{w}) :=
-    ⟨fun F hF => Presheaf.isSheaf_comp_of_isSheaf _ _ _ hF⟩
+    ⟨fun F hF ↦ Presheaf.isSheaf_comp_of_isSheaf _ _ _ hF⟩
   exact Sheaf.epi_of_isLocallySurjective _
 
 private lemma closedPushforward_preservesFiniteColimits
@@ -289,7 +254,7 @@ private lemma killObj_zero (F : X.Presheaf AddCommGrpCat.{w}) (V : (Opens X)ᵒ�
 private def killMap (F : X.Presheaf AddCommGrpCat.{w}) {V W : (Opens X)ᵒᵖ} (g : V ⟶ W) :
     killObj U F V ⟶ killObj U F W :=
   if hW : W.unop ≤ U then 0 else
-    eqToHom (killObj_out U F V (fun hV => hW (g.unop.le.trans hV))) ≫ F.map g ≫
+    eqToHom (killObj_out U F V (fun hV ↦ hW (g.unop.le.trans hV))) ≫ F.map g ≫
       eqToHom (killObj_out U F W hW).symm
 
 private def killPresheaf (F : X.Presheaf AddCommGrpCat.{w}) : X.Presheaf AddCommGrpCat.{w} where
@@ -302,12 +267,10 @@ private def killPresheaf (F : X.Presheaf AddCommGrpCat.{w}) : X.Presheaf AddComm
   map_comp {V W T} f g := by
     by_cases hT : T.unop ≤ U
     · exact (killObj_zero U F T hT).eq_of_tgt _ _
-    · have hW : ¬ W.unop ≤ U := fun h => hT (g.unop.le.trans h)
+    · have hW : ¬ W.unop ≤ U := fun h ↦ hT (g.unop.le.trans h)
       simp [killMap, hT, hW]
 
--- Unification has to see `(killPresheaf U F).obj V` as `killObj U F V` (and likewise for the
--- maps): every `eqToHom (killObj_out …)` below is stated through `killObj`, and without this
--- the goals are ill-typed at `implicit` transparency, so `simp`/`rw` never start matching.
+-- The values of `killPresheaf U F` have to unfold to `killObj U F` in the morphisms `eqToHom`.
 attribute [local implicit_reducible] killPresheaf
 
 private def killπ (F : X.Presheaf AddCommGrpCat.{w}) : F ⟶ killPresheaf U F where
@@ -315,7 +278,7 @@ private def killπ (F : X.Presheaf AddCommGrpCat.{w}) : F ⟶ killPresheaf U F w
   naturality {V W} g := by
     by_cases hW : W.unop ≤ U
     · exact (killObj_zero U F W hW).eq_of_tgt _ _
-    · have hV : ¬ V.unop ≤ U := fun h => hW (g.unop.le.trans h)
+    · have hV : ¬ V.unop ≤ U := fun h ↦ hW (g.unop.le.trans h)
       change F.map g ≫ _ = _ ≫ killMap U F g
       simp [hV, hW, killMap]
 
@@ -335,7 +298,7 @@ private def killMapNat {F G : X.Presheaf AddCommGrpCat.{w}} (f : F ⟶ G) :
   naturality {V W} g := by
     by_cases hW : W.unop ≤ U
     · exact (killObj_zero U G W hW).eq_of_tgt _ _
-    · have hV : ¬ V.unop ≤ U := fun h => hW (g.unop.le.trans h)
+    · have hV : ¬ V.unop ≤ U := fun h ↦ hW (g.unop.le.trans h)
       change killMap U F g ≫ _ = _ ≫ killMap U G g
       simp only [killMap, dite_eq_right hW, dite_eq_right hV, Category.assoc,
         eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
@@ -373,11 +336,11 @@ private lemma killPreservesLimits : PreservesLimitsOfSize.{0,0} (killFunctor.{u,
     constructor
     intro c hc
     exact ⟨{
-      lift := fun s => (killObj_zero U c.pt V hV).from_ _
-      fac := fun s j => (killObj_zero U (D.obj j) V hV).eq_of_tgt _ _
-      uniq := fun s m hm => (killObj_zero U c.pt V hV).eq_of_tgt _ _ }⟩
+      lift := fun s ↦ (killObj_zero U c.pt V hV).from_ _
+      fac := fun s j ↦ (killObj_zero U (D.obj j) V hV).eq_of_tgt _ _
+      uniq := fun s m hm ↦ (killObj_zero U c.pt V hV).eq_of_tgt _ _ }⟩
   · let e : killFunctor U ⋙ (evaluation _ _).obj V ≅ (evaluation _ _).obj V :=
-      NatIso.ofComponents (fun F => eqToIso (killObj_out U F V hV)) (by
+      NatIso.ofComponents (fun F ↦ eqToIso (killObj_out U F V hV)) (by
         intro F G f
         change (killMapNat U f).app V ≫ eqToHom (killObj_out U G V hV) =
           eqToHom (killObj_out U F V hV) ≫ f.app V
@@ -393,7 +356,7 @@ private def killLift {F G : X.Presheaf AddCommGrpCat.{w}}
   naturality {V W} g := by
     by_cases hW : W.unop ≤ U
     · exact (hG W hW).eq_of_tgt _ _
-    · have hV : ¬ V.unop ≤ U := fun h => hW (g.unop.le.trans h)
+    · have hV : ¬ V.unop ≤ U := fun h ↦ hW (g.unop.le.trans h)
       change killMap U F g ≫ _ = _ ≫ G.map g
       simp only [killMap, dite_eq_right hW, dite_eq_right hV, Category.assoc, eqToHom_trans_assoc,
         eqToHom_refl, Category.id_comp]
@@ -419,7 +382,7 @@ private lemma closedExt_inf (U V : Opens Z) :
 private lemma closedExt_mem (U : Opens Z) {x : X} (hx : x ∉ Set.range i) :
     x ∈ hi.isInducing.functor.obj U := by
   have h : complementOpen i hi ≤ hi.isInducing.functorObj U :=
-    hi.isInducing.le_functorObj_iff.mpr fun z hz => (hz ⟨z, rfl⟩).elim
+    hi.isInducing.le_functorObj_iff.mpr fun z hz ↦ (hz ⟨z, rfl⟩).elim
   exact h hx
 
 private lemma closedExt_iSup {ι : Type u} [Nonempty ι] (U : ι → Opens Z) :
@@ -436,6 +399,27 @@ private lemma closedExt_iSup {ι : Type u} [Nonempty ι] (U : ι → Opens Z) :
     obtain ⟨a, ha⟩ := Opens.mem_iSup.mp hx
     exact (hi.isInducing.functor.map (homOfLE (le_iSup U a))).le ha
 
+private lemma isCompatible_functorObj (K : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{w})
+    {ι : Type u} (U : ι → Opens Z)
+    (s : ∀ a, ToType (((hi.isInducing.functor.op ⋙ K.obj) ⋙ forget AddCommGrpCat.{w}).obj
+      (op (U a))))
+    (hs : TopCat.Presheaf.IsCompatible
+      ((hi.isInducing.functor.op ⋙ K.obj) ⋙ forget AddCommGrpCat.{w}) U s) :
+    TopCat.Presheaf.IsCompatible (X := X) (K.obj ⋙ forget AddCommGrpCat.{w})
+      (fun a ↦ hi.isInducing.functor.obj (U a)) s := by
+  intro a b
+  let R := hi.isInducing.functor
+  have e := closedExt_inf i hi (U a) (U b)
+  have h' := congrArg (K.obj.map (eqToHom e.symm).op) (hs a b)
+  change K.obj.map (eqToHom e.symm).op
+      (K.obj.map (R.map (Opens.infLELeft (U a) (U b))).op (s a)) =
+    K.obj.map (eqToHom e.symm).op
+      (K.obj.map (R.map (Opens.infLERight (U a) (U b))).op (s b)) at h'
+  exact (K.obj.map_comp_apply (R.map (Opens.infLELeft (U a) (U b))).op
+    (eqToHom e.symm).op (s a)).trans (h'.trans
+      (K.obj.map_comp_apply (R.map (Opens.infLERight (U a) (U b))).op
+        (eqToHom e.symm).op (s b)).symm)
+
 private lemma realize_isSheaf (K : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{w})
     (hK : IsZero (K.obj.obj (op (hi.isInducing.functor.obj ⊥)))) :
     Presheaf.IsSheaf (Opens.grothendieckTopology Z) (hi.isInducing.functor.op ⋙ K.obj) := by
@@ -448,18 +432,7 @@ private lemma realize_isSheaf (K : Sheaf (Opens.grothendieckTopology X) AddCommG
   by_cases hι : Nonempty ι
   · let W (a : ι) := R.obj (U a)
     have he : R.obj (iSup U) = iSup W := closedExt_iSup i hi U
-    have hc : TopCat.Presheaf.IsCompatible F W s := by
-      intro a b
-      have e := closedExt_inf i hi (U a) (U b)
-      have h' := congrArg (K.obj.map (eqToHom e.symm).op) (hs a b)
-      change K.obj.map (eqToHom e.symm).op
-          (K.obj.map (R.map (Opens.infLELeft (U a) (U b))).op (s a)) =
-        K.obj.map (eqToHom e.symm).op
-          (K.obj.map (R.map (Opens.infLERight (U a) (U b))).op (s b)) at h'
-      exact (K.obj.map_comp_apply (R.map (Opens.infLELeft (U a) (U b))).op
-        (eqToHom e.symm).op (s a)).trans (h'.trans
-          (K.obj.map_comp_apply (R.map (Opens.infLERight (U a) (U b))).op
-            (eqToHom e.symm).op (s b)).symm)
+    have hc : TopCat.Presheaf.IsCompatible F W s := isCompatible_functorObj i hi K U s hs
     obtain ⟨t, ht, huniq⟩ := hF.isSheafUniqueGluing_types s hc
     refine ⟨K.obj.map (eqToHom he).op t, ?_, ?_⟩
     · intro a
@@ -478,7 +451,7 @@ private lemma realize_isSheaf (K : Sheaf (Opens.grothendieckTopology X) AddCommG
   · have : IsEmpty ι := not_nonempty_iff.mp hι
     have : Subsingleton (K.obj.obj (op (R.obj (iSup U)))) :=
       AddCommGrpCat.subsingleton_of_isZero (by simpa only [iSup_of_empty U] using hK)
-    exact ⟨0, isEmptyElim, fun _ _ => @Subsingleton.elim _ this _ _⟩
+    exact ⟨0, isEmptyElim, fun _ _ ↦ @Subsingleton.elim _ this _ _⟩
 
 private lemma closedExt_map (U : Opens X) :
     hi.isInducing.functor.obj ((Opens.map i).obj U) = U ⊔ hi.isInducing.functor.obj ⊥ := by
@@ -526,7 +499,7 @@ private def realizationPushforwardIso
   let f : ((Opens.map i).sheafPushforwardContinuous AddCommGrpCat.{w}
       (Opens.grothendieckTopology X) (Opens.grothendieckTopology Z)).obj
         (realization i hi K hK) ⟶ K :=
-    ⟨{ app := fun U => K.obj.map (hi.isInducing.adjunction.unit.app U.unop).op
+    ⟨{ app := fun U ↦ K.obj.map (hi.isInducing.adjunction.unit.app U.unop).op
        naturality := by
          intro A B g
          change K.obj.map _ ≫ K.obj.map _ = K.obj.map _ ≫ K.obj.map _
@@ -583,7 +556,7 @@ private lemma fullyFaithful_homEquiv_apply {A E : Type*} [Category A] [Category 
 private lemma isIso_of_precomp_fullyFaithful
     {A E : Type*} [Category A] [Category E] (S : A ⥤ E) [S.Full] [S.Faithful]
     {a b : A} {k : E} (d : k ⟶ S.obj a) (e : k ≅ S.obj b)
-    (h : ∀ y : A, Function.Bijective (fun f : a ⟶ y => d ≫ S.map f)) : IsIso d := by
+    (h : ∀ y : A, Function.Bijective (fun f : a ⟶ y ↦ d ≫ S.map f)) : IsIso d := by
   obtain ⟨g, hg⟩ := (h b).surjective e.hom
   change d ≫ S.map g = e.hom at hg
   let r := S.map g ≫ e.inv
@@ -600,7 +573,7 @@ private lemma comparison_derived_adjunct_isIso
     [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     [PreservesFiniteLimits G] [PreservesFiniteColimits G]
     (adj : F ⊣ G) (A : D) (B : C) (c : B ⟶ G.obj A)
-    (hzero : ∀ Y : D, Function.Bijective (fun f : A ⟶ Y => c ≫ G.map f)) :
+    (hzero : ∀ Y : D, Function.Bijective (fun f : A ⟶ Y ↦ c ≫ G.map f)) :
     IsIso (((derivedAdj adj).homEquiv _ _).symm
       ((DerivedCategory.singleFunctor C 0).map c ≫
         (G.mapDerivedCategorySingleFunctor 0).inv.app A)) := by
@@ -625,7 +598,7 @@ private lemma comparison_derived_adjunct_isIso
       G.mapDerivedCategory.map (SD.map f) =
       SC.map c ≫ SC.map (G.map f) ≫ (G.mapDerivedCategorySingleFunctor 0).inv.app Y
     exact congrArg (SC.map c ≫ ·) ((G.mapDerivedCategorySingleFunctor 0).inv.naturality f).symm
-  rw [show (fun f : A ⟶ Y => d ≫ SD.map f) = e ∘ (fun f => c ≫ G.map f) from funext he]
+  rw [show (fun f : A ⟶ Y ↦ d ≫ SD.map f) = e ∘ (fun f ↦ c ≫ G.map f) from funext he]
   exact e.bijective.comp (hzero Y)
 
 attribute [local instance] HasDerivedCategory.standard in
@@ -634,9 +607,9 @@ private lemma extComparison_bijective
     [PreservesFiniteLimits G] [PreservesFiniteColimits G]
     [HasExt.{w} C] [HasExt.{w'} D]
     (adj : F ⊣ G) (A : D) (B : C) (c : B ⟶ G.obj A)
-    (hzero : ∀ Y : D, Function.Bijective (fun f : A ⟶ Y => c ≫ G.map f))
+    (hzero : ∀ Y : D, Function.Bijective (fun f : A ⟶ Y ↦ c ≫ G.map f))
     (Y : D) (p : ℕ) : Function.Bijective
-      (fun x : Abelian.Ext.{w'} A Y p =>
+      (fun x : Abelian.Ext.{w'} A Y p ↦
         ((Abelian.Ext.mk₀ c).comp (x.mapExactFunctor G) (zero_add p) :
           Abelian.Ext.{w} B (G.obj Y) p)) := by
   let SC := DerivedCategory.singleFunctor C 0
@@ -663,8 +636,8 @@ private lemma extComparison_bijective
     rw [Abelian.Ext.comp_hom, Abelian.Ext.mk₀_hom, ShiftedHom.mk₀_comp,
       Abelian.Ext.mapExactFunctor_hom]
     simp [t, SC, SD, ShiftedHom.map, Category.assoc]
-  exact (show (fun x => (Abelian.Ext.mk₀ c).comp (x.mapExactFunctor G) (zero_add p)) = e from
-    funext (fun x => (he x).symm)) ▸ e.bijective
+  exact (show (fun x ↦ (Abelian.Ext.mk₀ c).comp (x.mapExactFunctor G) (zero_add p)) = e from
+    funext (fun x ↦ (he x).symm)) ▸ e.bijective
 
 end ExtOfAnAdjunction
 
@@ -703,9 +676,7 @@ private lemma closedReflectorUnit_epi
   apply ((sheafificationAdjunction (Opens.grothendieckTopology X) AddCommGrpCat.{w}).homEquiv
     _ H).injective
   apply (cancel_epi (killπ (complementOpen i hi) F.obj)).mp
-  -- Both sides are `(killπ ≫ toSheafify) ≫ _`; composition of presheaves of abelian groups is
-  -- associative definitionally, so the hypothesis applies on the nose.
-  exact congrArg (fun k : F ⟶ H => k.hom) h
+  exact congrArg (fun k : F ⟶ H ↦ k.hom) h
 
 omit [HasSheafify (Opens.grothendieckTopology Z) AddCommGrpCat.{w}] in
 private lemma closedReflector_supported
@@ -782,8 +753,8 @@ private def reflectedHomEquiv
     (((reflectedObjectIso i hi F).homCongr (Iso.refl _)).trans
       (((sheafificationAdjunction (Opens.grothendieckTopology X) AddCommGrpCat.{w}).homEquiv
         _ _).trans ((killHomEquiv i hi F.obj G).trans
-          { toFun := fun f => ⟨f⟩, invFun := fun f => f.hom, left_inv := fun _ => rfl,
-            right_inv := fun _ => rfl })))
+          { toFun := fun f ↦ ⟨f⟩, invFun := fun f ↦ f.hom, left_inv := fun _ ↦ rfl,
+            right_inv := fun _ ↦ rfl })))
 
 omit [HasSheafify (Opens.grothendieckTopology Z) AddCommGrpCat.{w}] in
 private lemma reflectedHomEquiv_apply
@@ -807,9 +778,7 @@ private lemma reflectedHomEquiv_naturality
 private def closedPullback := Adjunction.leftAdjointOfEquiv
   (reflectedHomEquiv i hi) (reflectedHomEquiv_naturality i hi)
 
--- `(closedPullback i hi).obj F` is `reflectedObject i hi F` by construction; unification needs
--- to see that when the two are compared as objects of `closedPullback ⋙ closedPushforward`
--- versus `closedPushforward` applied to the reflection.
+-- The values of `closedPullback i hi` have to unfold to `reflectedObject i hi F`.
 attribute [local implicit_reducible] closedPullback
 private def closedAdjunction : closedPullback i hi ⊣ closedPushforward.{u,w} i :=
   Adjunction.adjunctionOfEquivLeft (reflectedHomEquiv i hi) (reflectedHomEquiv_naturality i hi)
@@ -835,7 +804,7 @@ private def closedPullbackPushforwardIso :
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
     have hn := (closedAdjunction i hi).unit.naturality f
     rw [closedAdjunction_unit, closedAdjunction_unit] at hn
-    have hh := congrArg (fun k => k ≫ (reflectedObjectIso i hi H).hom) hn
+    have hh := congrArg (fun k ↦ k ≫ (reflectedObjectIso i hi H).hom) hn
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id] at hh
     rw [← hh]
     exact (closedReflectorUnit i hi).naturality f)
@@ -863,18 +832,17 @@ private lemma preservesFiniteLimits_abelianSheafPushforward (i : Z ⟶ X) :
       (Opens.grothendieckTopology X) (Opens.grothendieckTopology Z)).symm
   exact preservesFiniteLimits_of_reflects_of_preserves T U
 
-/-- Mate of a unit. Let `adjZ : LZ ⊣ P ⋙ RX` and `adjX : LX ⊣ RX` be adjunctions and let `c`
-be a morphism `LX.obj a ⟶ P.obj (LZ.obj a)` whose `adjX`-adjunct is the unit of `adjZ` at `a`.
-Then composing with `c` is a bijection `(LZ.obj a ⟶ F) → (LX.obj a ⟶ P.obj F)` for every `F`,
-being the composite of the two hom-equivalences. -/
+/-- Let `adjZ : LZ ⊣ P ⋙ RX` and `adjX : LX ⊣ RX` be adjunctions and `c : LX a ⟶ P (LZ a)` the
+morphism whose adjunct is the unit of `adjZ` at `a`. Composition with `c` is a bijection from the
+morphisms `LZ a ⟶ F` to the morphisms `LX a ⟶ P F`. -/
 private lemma bijective_comp_map_of_adjunctions
     {E : Type*} [Category E] {A' : Type*} [Category A'] {B' : Type*} [Category B']
     {LZ : E ⥤ A'} {P : A' ⥤ B'} {RX : B' ⥤ E} {LX : E ⥤ B'}
     (adjZ : LZ ⊣ P ⋙ RX) (adjX : LX ⊣ RX) (a : E) (F : A')
     (c : LX.obj a ⟶ P.obj (LZ.obj a))
     (hc : adjX.homEquiv a (P.obj (LZ.obj a)) c = adjZ.unit.app a) :
-    Function.Bijective (fun f : LZ.obj a ⟶ F => c ≫ P.map f) := by
-  have he : (fun f : LZ.obj a ⟶ F => c ≫ P.map f) =
+    Function.Bijective (fun f : LZ.obj a ⟶ F ↦ c ≫ P.map f) := by
+  have he : (fun f : LZ.obj a ⟶ F ↦ c ≫ P.map f) =
       ⇑((adjZ.homEquiv a F).trans (adjX.homEquiv a (P.obj F)).symm) := by
     funext f
     apply (adjX.homEquiv a (P.obj F)).injective
@@ -887,11 +855,8 @@ omit hExtZ hExtX in
 private lemma constantSheafPushforwardHom_comp_bijective (i : Z ⟶ X) (A : AddCommGrpCat.{w})
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{w}) :
     Function.Bijective (fun f : (constantSheaf (Opens.grothendieckTopology Z)
-      AddCommGrpCat.{w}).obj A ⟶ F =>
+      AddCommGrpCat.{w}).obj A ⟶ F ↦
       constantSheafPushforwardHom.{u,w} i A ≫ (abelianSheafPushforward.{u,w} i).map f) := by
-  -- The global-sections functor of `Z` *is* the one of `X` precomposed with the pushforward,
-  -- because `(Opens.map i).obj ⊤ = ⊤`. Naming that once, in the type of `adjZ`, is the only
-  -- place where the identification is used; everything else is formal adjunction yoga.
   exact bijective_comp_map_of_adjunctions
     (show constantSheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{w} ⊣
         abelianSheafPushforward.{u, w} i ⋙
@@ -901,8 +866,8 @@ private lemma constantSheafPushforwardHom_comp_bijective (i : Z ⟶ X) (A : AddC
     (constantSheafAdj (Opens.grothendieckTopology X) AddCommGrpCat.{w}
       (isTerminalTop : IsTerminal (⊤ : Opens X))) A F _ (Equiv.apply_symm_apply _ _)
 
-/-- Closed embeddings have exact pushforward, and the derived global-sections
-comparison is an isomorphism in every degree. -/
+/-- The direct image along a closed embedding is exact, and the comparison
+`H^p(Z, F) ⟶ H^p(X, i_* F)` is an isomorphism in every degree. -/
 @[stacks 02UV "the canonical comparison is invertible"]
 public theorem hasCohomologyPushforwardIso_of_isClosedEmbedding
     (i : Z ⟶ X) (hi : Topology.IsClosedEmbedding i) :
@@ -914,7 +879,7 @@ public theorem hasCohomologyPushforwardIso_of_isClosedEmbedding
   have : PreservesFiniteColimits (closedPullback.{u,w} i hi) := inferInstance
   have : (closedPullback.{u,w} i hi).Additive :=
     CategoryTheory.Functor.additive_of_preserves_binary_products _
-  refine ⟨inferInstance, inferInstance, fun p => ?_⟩
+  refine ⟨inferInstance, inferInstance, fun p ↦ ?_⟩
   have (F : CategoryTheory.Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{w}) :
       IsIso ((cohomologyPushforwardComparison (hExtZ := hExtZ) (hExtX := hExtX) i p).app F) :=
     (ConcreteCategory.isIso_iff_bijective _).mpr <| extComparison_bijective (closedAdjunction i hi)
@@ -922,9 +887,8 @@ public theorem hasCohomologyPushforwardIso_of_isClosedEmbedding
       (constantSheafPushforwardHom_comp_bijective i _) F p
   exact NatIso.isIso_of_isIso_app _
 
-/-- For a closed embedding `i : Z ⟶ X`, cohomology of an abelian sheaf on `Z` is
-canonically isomorphic, naturally in the sheaf, to the cohomology of its pushforward to `X`.
-This is [Stacks Project, Tag 02UV](https://stacks.math.columbia.edu/tag/02UV). -/
+/-- For a closed embedding `i : Z ⟶ X` the cohomology of an abelian sheaf on `Z` is the cohomology
+of its direct image on `X`, naturally in the sheaf ([Stacks, Tag 02UV]). -/
 @[stacks 02UV]
 public noncomputable def cohomologyPushforwardIso
     [hExtZ : HasExt.{w'} (Z.Sheaf AddCommGrpCat.{w})]

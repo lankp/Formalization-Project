@@ -2,79 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DividedPowers/TateResolution/ChainPresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; new proofs.
 -/
 module
 
 public import Preliminaries.DividedPowerAlgebra.TateResolution.ChainColimit
-public import Preliminaries.DividedPowerAlgebra.TateResolution.TowerPresentation.MappingProperty
-public import Preliminaries.DividedPowerAlgebra.TateResolution.TowerPresentation.MixedStage
-public import Preliminaries.DividedPowerAlgebra.TateResolution.TowerPresentation.Presentation
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TowerPresentation.StageUnion
 
-/-! # A chain of set-variable divided power extensions
+/-!
+# Sequences of set-variable extensions
 
-`library/Preliminaries/DividedPowerAlgebra/TateResolution/ChainColimit.lean` builds the colimit of
-an
-`ω`-chain `B : ℕ → GradedDPAlgebra R` of graded divided power algebras from the transition
-morphisms alone. Nothing in that file knows *why* one stage sits inside the next. This file adds
-the one hypothesis that makes the colimit presentable — that each step is a set-variable divided
-power extension of Tag 0F4I, in the sense of
-`DividedPowers.TateResolution.IsSetVariableExtension` — and draws from it the two facts a
-presentation of the colimit needs:
-
-* the finite variable stages of the whole family of adjoined variables cover the colimit, and
-* the colimit is free on its base together with its variables, for a target in **any** universe.
-
-For the particular chain of
-`library/Preliminaries/DividedPowerAlgebra/TateResolution/DividedPowerTower.lean` both are
-`DividedPowers.TateResolution.towerColimit_finite_support` and
-`DividedPowers.TateResolution.towerColimit_exists_gradedDPHom`. They are proved here with the
-chain abstract, because a second chain — the one whose variables in degree `n + 1` are indexed by
-the cycles of degree `n` of the `n`-th stage, which is Tate's construction of Tag 09PN — cannot be
-obtained from `DividedPowers.TateResolution.towerStage`: that definition fixes the index types in
-advance, while Tate's depend on the stage already built.
+Let $B_0 \to B_1 \to \dots$ be a sequence in which every step adjoins a set of variables. The
+colimit is the union of the finite stages of all variables, and homomorphisms out of $B_0$ extend to
+it with prescribed images of the variables.
 
 ## Main results
 
-* `DividedPowers.TateResolution.setVariableChain_finite_support` — the finite variable stages cover
-  any graded divided power algebra exhausted by the stages of such a chain, and
-  `DividedPowers.TateResolution.chainColimit_finite_support` — that statement at the colimit
-  itself.
-* `DividedPowers.TateResolution.chainColimit_exists_gradedDPHom` — the mapping property of the
-  colimit, with the universe of the target free.
-
-## Implementation notes
-
-*Why the target universe of the mapping property must be free.* The universal property of one step
-of `DividedPowers.TateResolution.towerStage` is
-`DividedPowers.TateResolution.towerStep_existsUnique_lift`, and it is available only for targets in
-the single universe that was fixed when the stage was chosen: the target universe is quantified
-*inside* the existential of
-`DividedPowers.TateResolution.exists_setVariableDividedPowerExtension`, hence occurs in the
-universe of the stage. In particular it is never the universe of the colimit, so it cannot be used
-to map the colimit into an algebra built out of the colimit's own carrier, which is exactly what
-freeness needs. `DividedPowers.TateResolution.IsSetVariableExtension.existsUnique_ringHom` removes
-this restriction: the recorded *shape* of the output determines the extension, and from it the
-mapping property is proved with the target universe free. Assembling those steps along the chain by
-`DividedPowers.TateResolution.chainColimit_existsUnique_lift`, whose target universe is free
-already, gives `DividedPowers.TateResolution.chainColimit_exists_gradedDPHom` with the same
-freedom.
-
-*Why the covering statement is proved for an abstract bundle first.* The colimit's carrier is a
-*reducible* abbreviation ending in a `DirectLimit`, so instance search unfolds it and picks up the
-`DirectLimit` instances rather than the bundle's own; every unification of a `Subring` of the
-colimit against a lemma then becomes expensive enough to exhaust the heartbeat budget.
-`DividedPowers.TateResolution.setVariableChain_finite_support` therefore takes the target bundle,
-the family of variables and its index type abstract — the bundle's own fields `grade` and `gamma`
-are supplied where `inferInstance` would be written — and
-`DividedPowers.TateResolution.chainColimit_finite_support` is one cheap instantiation of it.
+* `DividedPowers.TateResolution.chainColimit_finite_support`: every element of the colimit lies in a
+  finite stage.
+* `DividedPowers.TateResolution.chainColimit_exists_gradedDPHom`: the mapping property.
 
 ## References
 
-* [Stacks Project, Tag 0F4I](https://stacks.math.columbia.edu/tag/0F4I)
 * [Stacks Project, Tag 09PN](https://stacks.math.columbia.edu/tag/09PN)
 * [Stacks Project, Tag 09PS](https://stacks.math.columbia.edu/tag/09PS)
+* [Stacks Project, Tag 0F4I](https://stacks.math.columbia.edu/tag/0F4I)
 -/
 
 @[expose] public section
@@ -82,8 +34,6 @@ are supplied where `inferInstance` would be written — and
 namespace DividedPowers.TateResolution
 
 universe u v w y z
-
-section SetVariableChain
 
 attribute [local instance] GradedDPAlgebra.ring GradedDPAlgebra.algebra
   GradedDPAlgebra.graded GradedDPAlgebra.strict
@@ -97,11 +47,9 @@ variable {R : Type u} [CommRing R] (B : ℕ → GradedDPAlgebra.{u, v} R)
     (B (n + 1)).gamma (step n).hom (gen n) (deg n) (hdeg n))
 
 include hext in
-/-- **Every stage of a chain of set-variable extensions maps into the union of the finite variable
-stages.** The base lands there as a coefficient; each successor stage is generated over its
-predecessor by the variables adjoined at that step and their divided powers, each of which is
-accounted for by the family `TT` of all variables of the chain. -/
-public theorem setVariableChain_mem_variableStageUnion (D : GradedDPAlgebra.{u, y} R)
+/-- For homomorphisms from the $B_n$ to $D$ compatible with the sequence, the image of every $B_n$
+lies in the union of the finite stages of the variables. -/
+theorem setVariableChain_mem_variableStageUnion (D : GradedDPAlgebra.{u, y} R)
     (incl : (n : ℕ) → GradedDPHom (B n) D) {K : ℕ → Type z}
     (TT : (Σ n : ℕ, K n) → D.carrier)
     (hTT : ∀ (n : ℕ) (j : Jdx n), ∃ k : Σ m : ℕ, K m,
@@ -119,17 +67,14 @@ public theorem setVariableChain_mem_variableStageUnion (D : GradedDPAlgebra.{u, 
       choose k hk using hTT n
       exact setVariableExtension_map_mem_subring (B (n + 1)).gamma (gen n) (hext n)
         D.grade D.gamma (variableStageUnion D.gamma (incl 0).hom TT) (incl (n + 1)).hom
-        (incl (n + 1)).map_dpow (fun a => by rw [hstep n a]; exact ih a)
-        (fun j => hk j ▸ generator_mem_variableStageUnion D.gamma (incl 0).hom TT (k j))
-        (fun j m => hk j ▸ dpow_generator_mem_variableStageUnion D.gamma (incl 0).hom TT (k j) m)
+        (incl (n + 1)).map_dpow (fun a ↦ by rw [hstep n a]; exact ih a)
+        (fun j ↦ hk j ▸ generator_mem_variableStageUnion D.gamma (incl 0).hom TT (k j))
+        (fun j m ↦ hk j ▸ dpow_generator_mem_variableStageUnion D.gamma (incl 0).hom TT (k j) m)
 
 include hext in
-/-- **The finite variable stages cover a graded divided power algebra exhausted by the stages of a
-chain of set-variable extensions.** Stated for an abstract bundle rather than for the colimit: the
-colimit's carrier is a reducible abbreviation for a `DirectLimit`, so instance search unfolds it
-and every unification against a `Subring` of it becomes expensive. Proved here with the bundle a
-variable, it is cheap to instantiate. -/
-public theorem setVariableChain_finite_support (D : GradedDPAlgebra.{u, y} R)
+/-- If $D$ is the union of the images of the $B_n$, then every element of $D$ lies in a finite stage
+of the variables. -/
+theorem setVariableChain_finite_support (D : GradedDPAlgebra.{u, y} R)
     (incl : (n : ℕ) → GradedDPHom (B n) D) {K : ℕ → Type z}
     (TT : (Σ n : ℕ, K n) → D.carrier)
     (hTT : ∀ (n : ℕ) (j : Jdx n), ∃ k : Σ m : ℕ, K m,
@@ -145,10 +90,8 @@ public theorem setVariableChain_finite_support (D : GradedDPAlgebra.{u, y} R)
     hstep n b
 
 include hext in
-/-- **The finite variable stages cover the colimit of a chain of set-variable extensions.** Every
-element of the colimit comes from a stage of the chain, and each stage is generated over the
-previous one by the variables adjoined at that step together with their divided powers. -/
-public theorem chainColimit_finite_support {K : ℕ → Type z}
+/-- Every element of the colimit lies in a finite stage of the variables. -/
+theorem chainColimit_finite_support {K : ℕ → Type z}
     (TT : (Σ n : ℕ, K n) → (chainColimit B step).carrier)
     (hTT : ∀ (n : ℕ) (j : Jdx n), ∃ k : Σ m : ℕ, K m,
       TT k = (chainColimitInclusion B step (n + 1)).hom (gen n j))
@@ -161,20 +104,29 @@ public theorem chainColimit_finite_support {K : ℕ → Type z}
     (chainColimit_exists_stage B step) x
 
 include hext in
-/-- **The mapping property of the colimit of a chain of set-variable extensions, with the target
-universe free.** A morphism out of the base of the chain together with a homogeneous value of the
-prescribed degree for each adjoined variable extends to a morphism of graded divided power
-algebras out of the colimit, for a target in *any* universe.
+/-- A homomorphism $g : B_0 \to E$ and elements of $E$ of the degrees of the variables give
+compatible homomorphisms $B_n \to E$ that extend $g$ and have the given values at the variables. -/
+theorem exists_gradedDPHom_family (E : GradedDPAlgebra.{u, y} R)
+    (g : GradedDPHom (B 0) E) (t : (n : ℕ) → Jdx n → E.carrier)
+    (ht : ∀ (n : ℕ) (j : Jdx n), t n j ∈ E.grade (deg n)) :
+    ∃ G : (n : ℕ) → GradedDPHom (B n) E, G 0 = g ∧
+      (∀ (n : ℕ) (x : (B n).carrier), (G (n + 1)).hom ((step n).hom x) = (G n).hom x) ∧
+      ∀ (n : ℕ) (j : Jdx n), (G (n + 1)).hom (gen n j) = t n j := by
+  have h (k : ℕ) (G : GradedDPHom (B k) E) : ∃ G' : GradedDPHom (B (k + 1)) E,
+      (∀ x : (B k).carrier, G'.hom ((step k).hom x) = G.hom x) ∧
+        ∀ j : Jdx k, G'.hom (gen k j) = t k j := by
+    obtain ⟨g', hg', -⟩ := (hext k).existsUnique_ringHom E.grade E.gamma G.hom.toRingHom
+      (t k) G.map_grade G.map_dpow (ht k)
+    refine ⟨⟨{ toRingHom := g', commutes' := fun r ↦ ?_ }, hg'.2.2.1, hg'.2.2.2⟩, hg'.1, hg'.2.1⟩
+    exact (congrArg g' ((step k).hom.commutes r)).symm.trans ((hg'.1 _).trans (G.hom.commutes r))
+  choose next hnext hgen using h
+  let G (n : ℕ) : GradedDPHom (B n) E := Nat.rec g (fun k G ↦ next k G) n
+  exact ⟨G, rfl, fun n ↦ hnext n (G n), fun n ↦ hgen n (G n)⟩
 
-`DividedPowers.TateResolution.chainColimit_existsUnique_lift` already has a free target universe,
-but it asks for a compatible family of morphisms out of *every* stage. Producing that family from
-the base and the variables alone is what needs the step-by-step mapping property at a free target
-universe, which is
-`DividedPowers.TateResolution.IsSetVariableExtension.existsUnique_ringHom`. The extra generality
-over a universal property read off a chosen stage is what lets the colimit be mapped into an
-algebra built out of its own carrier, which is how freeness of the colimit over its base is
-established. -/
-public theorem chainColimit_exists_gradedDPHom (E : GradedDPAlgebra.{u, y} R)
+include hext in
+/-- A homomorphism $g : B_0 \to E$ and elements of $E$ of the degrees of the variables give a
+homomorphism from the colimit to $E$ that extends $g$ and has the given values at the variables. -/
+theorem chainColimit_exists_gradedDPHom (E : GradedDPAlgebra.{u, y} R)
     (g : GradedDPHom (B 0) E) (t : (n : ℕ) → Jdx n → E.carrier)
     (ht : ∀ (n : ℕ) (j : Jdx n), t n j ∈ E.grade (deg n)) :
     ∃ F : GradedDPHom (chainColimit B step) E,
@@ -182,28 +134,8 @@ public theorem chainColimit_exists_gradedDPHom (E : GradedDPAlgebra.{u, y} R)
         F.hom ((chainColimitInclusion B step 0).hom a) = g.hom a) ∧
       (∀ (n : ℕ) (j : Jdx n),
         F.hom ((chainColimitInclusion B step (n + 1)).hom (gen n j)) = t n j) := by
-  classical
-  -- One step of the chain, by the mapping property of a set-variable extension.
-  have hone : ∀ (k : ℕ) (Gk : GradedDPHom (B k) E),
-      ∃ Gk1 : GradedDPHom (B (k + 1)) E,
-        (∀ x : (B k).carrier, Gk1.hom ((step k).hom x) = Gk.hom x) ∧
-        (∀ j : Jdx k, Gk1.hom (gen k j) = t k j) := by
-    intro k Gk
-    obtain ⟨g1, hg1, -⟩ := (hext k).existsUnique_ringHom E.grade E.gamma Gk.hom.toRingHom
-      (t k) Gk.map_grade Gk.map_dpow (ht k)
-    have hcomm : ∀ r : R, g1 (algebraMap R (B (k + 1)).carrier r) =
-        algebraMap R E.carrier r := by
-      intro r
-      rw [← (step k).hom.commutes r, hg1.1]
-      exact Gk.hom.commutes r
-    exact ⟨⟨{ toRingHom := g1, commutes' := hcomm }, hg1.2.2.1, hg1.2.2.2⟩, hg1.1, hg1.2.1⟩
-  choose stepHom hstepRestrict hstepGen using hone
-  let G : (n : ℕ) → GradedDPHom (B n) E := fun n => Nat.rec g (fun k Gk => stepHom k Gk) n
-  obtain ⟨F, hF, -⟩ := chainColimit_existsUnique_lift B step E G fun k => hstepRestrict k (G k)
-  exact ⟨F, hF 0, fun n j => (hF (n + 1) _).trans (hstepGen n (G n) j)⟩
-
-end SetVariableChain
+  obtain ⟨G, rfl, hG, hgen⟩ := exists_gradedDPHom_family B step Jdx gen deg hdeg hext E g t ht
+  obtain ⟨F, hF, -⟩ := chainColimit_existsUnique_lift B step E G hG
+  exact ⟨F, hF 0, fun n j ↦ (hF (n + 1) _).trans (hgen n j)⟩
 
 end DividedPowers.TateResolution
-
-end

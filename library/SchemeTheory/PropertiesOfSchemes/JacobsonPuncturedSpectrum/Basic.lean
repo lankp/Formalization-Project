@@ -2,44 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/JacobsonPuncturedSpectrum/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.RingTheory.Jacobson.Ideal
 public import Mathlib.RingTheory.Spectrum.Prime.Jacobson
-public import Mathlib.Topology.Homeomorph.Lemmas
-public import Mathlib.Topology.JacobsonSpace
 public import Preliminaries.MoreOnAlgebra.ZariskiPair
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Jacobson complements in Noetherian spectra
 
-The punctured spectrum of a Noetherian local ring is a Jacobson space. More generally, for a
-Noetherian ring `R` and an ideal `I` contained in the Jacobson radical of `R`, the open
-complement `Spec R \ V(I)` of the vanishing locus of `I` is a Jacobson space.
-
 ## Main results
 
-* `PrimeSpectrum.jacobsonSpace_compl_closedPoint`: the punctured spectrum of a Noetherian local
-  ring is Jacobson. This is part (1) of Tag 02IM.
-* `PrimeSpectrum.jacobsonSpace_compl_zeroLocus_jacobson`: the complement of the vanishing locus of
-  the Jacobson radical of a Noetherian ring is Jacobson. This is part (2).
-
-## Implementation notes
-
-A Jacobson scheme is represented by `JacobsonSpace` on its underlying topological space, so an
-open complement in an affine spectrum is expressed as the subtype of `PrimeSpectrum R` on the
-corresponding complementary set.
-
-The Zariski-pair condition of part (3) is spelled out as `I ≤ Ring.jacobson R`; it is the
-predicate `IsContainedInJacobson` of Tag 0ELY.
+* `PrimeSpectrum.jacobsonSpace_compl_zeroLocus`: for a Noetherian ring `R` and an ideal `I` in the
+  Jacobson radical, `Spec R \ V(I)` is a Jacobson space.
+* `PrimeSpectrum.jacobsonSpace_compl_closedPoint`: the punctured spectrum of a Noetherian local ring
+* `PrimeSpectrum.jacobsonSpace_compl_zeroLocus_jacobson`: the case of the Jacobson radical
 
 ## References
 
 * [Stacks Project, Tag 02IM](https://stacks.math.columbia.edu/tag/02IM)
-* [Stacks Project, Tag 0ELY](https://stacks.math.columbia.edu/tag/0ELY)
 -/
 
 @[expose] public section
@@ -48,10 +31,10 @@ universe u
 
 namespace PrimeSpectrum
 
-/-- For a Noetherian ring `R` and an ideal `I` contained in the Jacobson radical of `R`, the
-complement of the vanishing locus of `I` is a Jacobson space. -/
+/-- For a Noetherian ring `R` and an ideal `I` in the Jacobson radical of `R`, the complement of
+`V(I)` in `Spec R` is a Jacobson space. -/
 @[ega "IV 10.5.8" "more general"]
-private theorem jacobsonSpace_compl_zeroLocus_aux
+theorem jacobsonSpace_compl_zeroLocus
     (R : Type u) [CommRing R] [IsNoetherianRing R]
     (I : Ideal R) (hI : I ≤ Ring.jacobson R) :
     JacobsonSpace ↥((PrimeSpectrum.zeroLocus (I : Set R))ᶜ) := by
@@ -60,18 +43,16 @@ private theorem jacobsonSpace_compl_zeroLocus_aux
   have hr (f : R) : Set.range (PrimeSpectrum.comap (algebraMap R (Localization.Away f))) =
       PrimeSpectrum.basicOpen f := PrimeSpectrum.localization_away_comap_range _ f
   let map (f : I) : PrimeSpectrum (Localization.Away (f : R)) → s :=
-    fun p => ⟨PrimeSpectrum.comap (algebraMap R (Localization.Away (f : R))) p,
-      fun h => (PrimeSpectrum.mem_basicOpen _ _).mp ((hr f).subset ⟨p, rfl⟩) (h f.property)⟩
+    fun p ↦ ⟨PrimeSpectrum.comap (algebraMap R (Localization.Away (f : R))) p,
+      fun h ↦ (PrimeSpectrum.mem_basicOpen _ _).mp ((hr f).subset ⟨p, rfl⟩) (h f.property)⟩
   have he (f : I) : Topology.IsOpenEmbedding (map f) := by
     apply Topology.IsOpenEmbedding.of_comp (map f) hs.isOpenEmbedding_subtypeVal
-    change Topology.IsOpenEmbedding
-      (PrimeSpectrum.comap (algebraMap R (Localization.Away (f : R))))
     exact PrimeSpectrum.localization_away_isOpenEmbedding
       (Localization.Away (f : R)) (f : R)
   let U (f : I) : TopologicalSpace.Opens s :=
     ⟨Set.range (map f), (he f).isOpen_range⟩
   have hcover : TopologicalSpace.IsOpenCover U := by
-    apply TopologicalSpace.IsOpenCover.of_sets (fun f => (U f).2)
+    apply TopologicalSpace.IsOpenCover.of_sets (fun f ↦ (U f).2)
     ext p
     simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
     obtain ⟨f, hfI, hfp⟩ := Set.not_subset.mp p.2
@@ -88,8 +69,7 @@ private theorem jacobsonSpace_compl_zeroLocus_aux
   exact JacobsonSpace.of_isOpenEmbedding
     (he f).toIsEmbedding.toHomeomorph.symm.isOpenEmbedding
 
-/-- **Stacks Project, Tag 02IM, part (1).** The punctured spectrum of a Noetherian local ring is
-a Jacobson space. -/
+/-- The punctured spectrum of a Noetherian local ring is a Jacobson space. -/
 @[stacks 02IM "part (1)",
   instance,
   ega "IV 10.5.9" "Jacobson part",
@@ -102,10 +82,10 @@ theorem jacobsonSpace_compl_closedPoint
     rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
     exact PrimeSpectrum.zeroLocus_eq_singleton _
   rw [← h]
-  exact jacobsonSpace_compl_zeroLocus_aux R (Ring.jacobson R) le_rfl
+  exact jacobsonSpace_compl_zeroLocus R (Ring.jacobson R) le_rfl
 
-/-- **Stacks Project, Tag 02IM, part (2).** The complement of the vanishing locus of the Jacobson
-radical of a Noetherian ring is a Jacobson space. -/
+/-- The complement of the zero locus of the Jacobson radical of a Noetherian ring is a Jacobson
+space. -/
 @[stacks 02IM "part (2)",
   instance,
   ega "IV 10.5.8" "Spec(A)-V(R) Jacobson",
@@ -114,6 +94,6 @@ theorem jacobsonSpace_compl_zeroLocus_jacobson
     (R : Type u) [CommRing R] [IsNoetherianRing R] :
     JacobsonSpace
       ↥((PrimeSpectrum.zeroLocus (Ring.jacobson R : Set R))ᶜ) :=
-  jacobsonSpace_compl_zeroLocus_aux R (Ring.jacobson R) le_rfl
+  jacobsonSpace_compl_zeroLocus R (Ring.jacobson R) le_rfl
 
 end PrimeSpectrum

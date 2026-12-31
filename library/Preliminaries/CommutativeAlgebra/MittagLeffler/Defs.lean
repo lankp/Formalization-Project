@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/MittagLeffler/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.CommutativeAlgebra.Module.Factorization
 
 /-!
 # Mittag-Leffler systems and modules
@@ -58,13 +59,11 @@ public import Mathlib.Topology.Sheaves.Init
 
 @[expose] public section
 
+section
+
 universe u v w w'
 
-
-
 open CategoryTheory
-
-
 
 namespace CategoryTheory.Functor
 
@@ -74,7 +73,7 @@ presentation and if for every `R`-module `N` the inverse system of dual modules
 `(Hom_R(M i, N), Hom_R(f i j, N))`, that is `F.op ⋙ yoneda.obj N`, satisfies the Mittag-Leffler
 condition. -/
 @[stacks 059A]
-public def IsMittagLefflerSystem {R : Type u} [Ring R] {J : Type w} [Category.{w'} J]
+def IsMittagLefflerSystem {R : Type u} [Ring R] {J : Type w} [Category.{w'} J]
     (F : J ⥤ ModuleCat.{v} R) : Prop :=
   (∀ j, Module.FinitePresentation R (F.obj j)) ∧
     ∀ N : ModuleCat.{v} R, (F.op ⋙ yoneda.obj N).IsMittagLeffler
@@ -82,8 +81,6 @@ public def IsMittagLefflerSystem {R : Type u} [Ring R] {J : Type w} [Category.{w
 end CategoryTheory.Functor
 
 end
-
-@[expose] public section
 
 universe uR uP uM uQ uN
 
@@ -134,14 +131,10 @@ theorem isMittagLeffler_def_iff (R : Type uR) [CommRing R]
                   (TensorProduct.map g (LinearMap.id : N →ₗ[R] N))) :=
   Iff.rfl
 
-/-- The Mittag-Leffler condition on `M` in the single-universe spelling that writes mutual
-domination as equality of the kernels of `f.rTensor N` and `g.rTensor N`: for every finitely
-presented `P` and every `f : P →ₗ[R] M` there is a finitely presented `Q` and a `g : P →ₗ[R] Q`
-with `Ker (f ⊗ id_N) = Ker (g ⊗ id_N)` for every `R`-module `N`.
-
-This is `IsMittagLeffler` with every quantified module in the universe of `M`, up to the
-propositional identification `isMittagLeffler_def_iff`. It is an `abbrev` so that it unifies with
-the condition written out, which is how the statements about Mittag-Leffler modules spell it. -/
+/-- **Stacks 059F**, with all modules in the universe of `M`: for every map `f : P → M` from a
+finitely presented module there is a map `g : P → Q` to a finitely presented module with
+`Ker (f ⊗ N) = Ker (g ⊗ N)` for every module `N`. An `abbrev`, so that it unifies with this
+condition written out. -/
 abbrev Module.IsMittagLefflerKerEq (R : Type uR) [CommRing R] (M : Type uM) [AddCommGroup M]
     [Module R M] : Prop :=
   ∀ (P : Type uM) [AddCommGroup P] [Module R P] [Module.FinitePresentation R P]
@@ -151,23 +144,11 @@ abbrev Module.IsMittagLefflerKerEq (R : Type uR) [CommRing R] (M : Type uM) [Add
 
 /-- The Mittag-Leffler condition transports along a linear equivalence: a witness for `e ∘ f` is
 a witness for `f`, the two having the same tensored kernels. -/
-public theorem Module.mittagLeffler_of_linearEquiv {R : Type uR} [CommRing R] {M N : Type uM}
+theorem Module.mittagLeffler_of_linearEquiv {R : Type uR} [CommRing R] {M N : Type uM}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N)
     (h : Module.IsMittagLefflerKerEq R N) : Module.IsMittagLefflerKerEq R M := by
   intro P _ _ _ f
   obtain ⟨Q, hQ₁, hQ₂, hQ₃, g, hg⟩ := h P ((e : M →ₗ[R] N) ∘ₗ f)
-  refine ⟨Q, hQ₁, hQ₂, hQ₃, g, fun T _ _ => Eq.trans ?_ (hg T)⟩
+  refine ⟨Q, hQ₁, hQ₂, hQ₃, g, fun T _ _ ↦ Eq.trans ?_ (hg T)⟩
   rw [LinearMap.rTensor_comp]
   exact (LinearEquiv.ker_comp (e.rTensor T) _).symm
-
-/-- A map whose kernel contains the kernel of a surjection descends along that surjection. -/
-public theorem LinearMap.exists_comp_eq_of_ker_le {R : Type*} [CommRing R] {X P Q : Type*}
-    [AddCommGroup X] [Module R X] [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
-    {π : X →ₗ[R] P} (hπ : Function.Surjective π) {g' : X →ₗ[R] Q}
-    (h : LinearMap.ker π ≤ LinearMap.ker g') :
-    ∃ g : P →ₗ[R] Q, g ∘ₗ π = g' := by
-  refine ⟨(Submodule.liftQ _ g' h) ∘ₗ (π.quotKerEquivOfSurjective hπ).symm.toLinearMap, ?_⟩
-  ext x
-  simp [LinearMap.quotKerEquivOfSurjective_symm_apply]
-
-end

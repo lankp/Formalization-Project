@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
 public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.Defs
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.CubeComponents
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Equivalence.Ascent
@@ -47,8 +48,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (C : FMCube (AlgebraicSpaces B S hS)) (K : (Dqc C.Y₁₂).FullSubcategory)

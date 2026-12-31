@@ -2,13 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/TorIndependenceComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SectionSpaceFinitePart
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorIndependenceSchemeComparison
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorIndependenceSchemeConverse
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorIndependenceComp
 public import Preliminaries.MoreOnAlgebra.TorIndependence
@@ -16,25 +14,17 @@ public import Preliminaries.MoreOnAlgebra.TorIndependence
 /-!
 # Tor independence of algebraic spaces along a composition
 
-Let `U ⟶ V ⟶ W` and `W' ⟶ W` be morphisms of algebraic spaces and let `V' = V ×_W W'`. If `V`
-and `W'` are Tor independent over `W`, and `U` and `V'` are Tor independent over `V`, then `U`
-and `W'` are Tor independent over `W`. This is the statement whose details are omitted in the
-proofs of Stacks 0E5E and 0E5F.
+Let `U ⟶ V ⟶ W` and `W' ⟶ W` be morphisms of algebraic spaces and let `V' = V ×_W W'`. If `V` and
+`W'` are Tor independent over `W`, and `U` and `V'` are Tor independent over `V`, then `U` and `W'`
+are Tor independent over `W` (used in Stacks 0E5E and 0E5F).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.torIndependent_comp_of_isPullback`: Tor independence along a
-  composition, for algebraic spaces.
-* `AlgebraicGeometry.Space.torIndependent_comp_right_of_isPullback`: the same along a
-  horizontal composition of cartesian squares.
+* `AlgebraicGeometry.Space.torIndependent_comp_of_isPullback`: Tor independence along a composition,
+  for algebraic spaces.
+* `AlgebraicGeometry.Space.torIndependent_comp_right_of_isPullback`: the same along a horizontal
+  composition of cartesian squares.
 * `AlgebraicGeometry.Space.TorIndependent.symm`: Tor independence is symmetric.
-
-## Implementation notes
-
-Tor independence of algebraic spaces is checked on a diagram of étale scheme charts (Stacks
-08IQ): a chart `W₀` of `W`, charts `V₀`, `X₀` of `V ×_W W₀` and `W' ×_W W₀`, and a chart `U₀` of
-`U ×_V V₀`. Over the scheme `V₀ ×_{W₀} X₀`, which is étale over `V'`, the statement is the one
-for schemes, `AlgebraicGeometry.TorIndependent.comp_of_isPullback`.
 -/
 
 @[expose] public noncomputable section
@@ -42,6 +32,53 @@ for schemes, `AlgebraicGeometry.TorIndependent.comp_of_isPullback`.
 open CategoryTheory CategoryTheory.Limits
 
 universe u
+
+namespace CategoryTheory.IsPullback
+
+variable {C : Type*} [Category* C] {V W V' W' W₀ V₀ : C} {q : V ⟶ W} {c : W₀ ⟶ W} {bV : V₀ ⟶ V}
+  {vw : V₀ ⟶ W₀}
+
+/-- Let `V' = V ×_W W'`, `P = W' ×_W W₀` and `Q = V' ×_V V₀`, and let `V₀ ⟶ V` and `V₀ ⟶ W₀` agree
+over `W`. For `x : X₀ ⟶ P`, the fibre product `V₀ ×_{W₀} X₀` is the base change of `x` along a
+morphism `Q ⟶ P`. -/
+theorem exists_isPullback_of_charts {s : W' ⟶ W} {π₁ : V' ⟶ V} {π₂ : V' ⟶ W'}
+    (sq : IsPullback π₁ π₂ q s) (hc : vw ≫ c = bV ≫ q) {P : C} {f₁ : P ⟶ W'} {f₂ : P ⟶ W₀}
+    (sqP : IsPullback f₁ f₂ s c) {Q : C} {t₁ : Q ⟶ V'} {t₂ : Q ⟶ V₀} (sqQ : IsPullback t₁ t₂ π₁ bV)
+    {X₀ Y₀ : C} {x : X₀ ⟶ P} {xw : X₀ ⟶ W₀} (hx : x ≫ f₂ = xw) {a : Y₀ ⟶ V₀} {b : Y₀ ⟶ X₀}
+    (sqY : IsPullback a b vw xw) :
+    ∃ (e : Y₀ ⟶ Q) (j : Q ⟶ P), e ≫ t₂ = a ∧ IsPullback e b j x := by
+  have hR := sqQ.paste_horiz sq.flip
+  rw [← hc] at hR
+  have hj : (t₁ ≫ π₂) ≫ s = (t₂ ≫ vw) ≫ c := by rw [hR.w, Category.assoc]
+  have hJ : IsPullback (sqP.lift _ _ hj) t₂ f₂ vw :=
+    IsPullback.of_right (by rw [sqP.lift_fst]; exact hR) (sqP.lift_snd _ _ hj) sqP
+  have he : (b ≫ x) ≫ f₂ = a ≫ vw := by rw [Category.assoc, hx, sqY.w]
+  refine ⟨hJ.lift _ _ he, _, hJ.lift_snd _ _ he,
+    IsPullback.of_right ?_ (hJ.lift_fst _ _ he) hJ.flip⟩
+  rw [hJ.lift_snd, hx]
+  exact sqY
+
+/-- Let `P = V ×_W W₀` and `v : V₀ ⟶ P`. For `p : U ⟶ V`, the fibre product `U ×_V V₀` is the base
+change of `v` along the projection of `U ×_W W₀` to `P`. -/
+theorem exists_isPullback_comp_of_chart {U : C} {p : U ⟶ V} {P P' R : C} {d₁ : P ⟶ V} {d₂ : P ⟶ W₀}
+    (sqP : IsPullback d₁ d₂ q c) {n₁ : P' ⟶ U} {n₂ : P' ⟶ W₀} (sqP' : IsPullback n₁ n₂ (p ≫ q) c)
+    {v : V₀ ⟶ P} (hv₁ : v ≫ d₁ = bV) (hv₂ : v ≫ d₂ = vw) {g₁ : R ⟶ U} {g₂ : R ⟶ V₀}
+    (sqR : IsPullback g₁ g₂ p bV) :
+    ∃ (k : R ⟶ P') (m : P' ⟶ P), k ≫ n₁ = g₁ ∧ k ≫ n₂ = g₂ ≫ vw ∧ IsPullback k g₂ m v := by
+  have hm : (n₁ ≫ p) ≫ q = n₂ ≫ c := by rw [Category.assoc, sqP'.w]
+  have hM : IsPullback (sqP.lift _ _ hm) n₁ d₁ p :=
+    IsPullback.of_right (by rw [sqP.lift_snd]; exact sqP'.flip) (sqP.lift_fst _ _ hm) sqP.flip
+  have hk : g₁ ≫ p ≫ q = (g₂ ≫ vw) ≫ c := by
+    rw [← Category.assoc, sqR.w, ← hv₁, ← hv₂, Category.assoc, Category.assoc, Category.assoc,
+      Category.assoc, sqP.w]
+  refine ⟨sqP'.lift _ _ hk, _, sqP'.lift_fst _ _ hk, sqP'.lift_snd _ _ hk,
+    IsPullback.of_right ?_ (sqP.hom_ext ?_ ?_) hM.flip⟩
+  · rw [sqP'.lift_fst, hv₁]
+    exact sqR
+  · rw [Category.assoc, sqP.lift_fst, ← Category.assoc, sqP'.lift_fst, sqR.w, Category.assoc, hv₁]
+  · rw [Category.assoc, sqP.lift_snd, sqP'.lift_snd, Category.assoc, hv₂]
+
+end CategoryTheory.IsPullback
 
 namespace AlgebraicGeometry.Space
 
@@ -69,7 +106,7 @@ theorem TorIndependent.symm {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   refine ⟨ψ, φ, hψ, hφ, ?_⟩
   let e₁ := eqToHom (congrArg (etaleLocalRing B S hS H) hyx.symm)
   let e₂ := eqToHom (congrArg (etaleLocalRing B S hS H) hyx)
-  have he : ∀ r, e₂.hom (e₁.hom r) = r := fun r => by
+  have he : ∀ r, e₂.hom (e₁.hom r) = r := fun r ↦ by
     change (e₁ ≫ e₂).hom r = r
     simp [e₁, e₂]
   let : Algebra (etaleLocalRing B S hS H (geometricPointMap f x))
@@ -82,7 +119,7 @@ theorem TorIndependent.symm {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
       (etaleLocalRing B S hS F x) := ((e₂ ≫ CommRingCat.ofHom φ).hom).toAlgebra
   exact (torIndependent_congr _ _ _ _ _ _
     (eqToIso (congrArg (etaleLocalRing B S hS H) hyx.symm)).commRingCatIsoToRingEquiv
-    (RingEquiv.refl _) (RingEquiv.refl _) (fun _ => rfl) (fun r => congrArg φ (he r).symm)).mp
+    (RingEquiv.refl _) (RingEquiv.refl _) (fun _ ↦ rfl) (fun r ↦ congrArg φ (he r).symm)).mp
     (RingTheory.TorIndependence.TorIndependent.symm htor)
 
 /-- Every algebraic space has an étale surjective chart by a scheme. -/
@@ -113,6 +150,49 @@ private theorem exists_chart_pullback {A C : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
     isEtale_comp B S hS hvE hfst, yoneda.map_preimage _, ?_⟩
   rw [yoneda.map_preimage, Category.assoc, ← sq.w, Category.assoc]
 
+/-- Tor independence of scheme charts along a composition. In the situation of
+`torIndependent_comp_of_isPullback`, let `W₀ ⟶ W`, `V₀ ⟶ V`, `U₀ ⟶ U` and `X₀ ⟶ W'` be étale charts
+by schemes with morphisms `U₀ ⟶ V₀ ⟶ W₀` and `X₀ ⟶ W₀` over the given ones, and let `X₀` be étale
+over `W' ×_W W₀`. Then `U₀` and `X₀` are Tor independent over `W₀`. -/
+private theorem torIndependent_toScheme_comp_of_charts {U V W W' V' : AlgebraicSpaces B S hS}
+    {p : U ⟶ V} {q : V ⟶ W} {s : W' ⟶ W} {π₁ : V' ⟶ V} {π₂ : V' ⟶ W'}
+    (sq : IsPullback π₁.hom π₂.hom q.hom s.hom)
+    (hqs : TorIndependent V.2 W'.2 W.2 q.hom s.hom) (hp : TorIndependent U.2 V'.2 V.2 p.hom π₁.hom)
+    {W₀ V₀ U₀ X₀ : BigFppfOver B S hS} {c : yoneda.obj W₀ ⟶ W.1} (hcE : IsEtale B S hS c)
+    {bV : yoneda.obj V₀ ⟶ V.1} (hbV : IsEtale B S hS bV) {vw : V₀ ⟶ W₀}
+    (hcV : yoneda.map vw ≫ c = bV ≫ q.hom) {bU : yoneda.obj U₀ ⟶ U.1} (hbU : IsEtale B S hS bU)
+    {uv : U₀ ⟶ V₀} (hcU : yoneda.map uv ≫ bV = bU ≫ p.hom) {bX : yoneda.obj X₀ ⟶ W'.1}
+    (hbX : IsEtale B S hS bX) {xw : X₀ ⟶ W₀} (hcX : yoneda.map xw ≫ c = bX ≫ s.hom)
+    {x : yoneda.obj X₀ ⟶ pullback s.hom c} (hx : IsEtale B S hS x)
+    (hxw : x ≫ pullback.snd s.hom c = yoneda.map xw) :
+    AlgebraicGeometry.TorIndependent
+      ((BigFppfOver.toScheme B S hS).map uv ≫ (BigFppfOver.toScheme B S hS).map vw)
+      ((BigFppfOver.toScheme B S hS).map xw) := by
+  have hy := isAlgebraicSpace_yoneda B S hS
+  have hQ := isAlgebraicSpace_pullback B S hS π₁.hom bV V'.2 (hy V₀) V.2
+  have sqQ : IsPullback (pullback.fst π₁.hom bV) (pullback.snd π₁.hom bV) π₁.hom bV :=
+    IsPullback.of_hasPullback _ _
+  have sqY := IsPullback.of_hasPullback vw xw
+  obtain ⟨e, j, he, sqe⟩ := IsPullback.exists_isPullback_of_charts sq hcV
+    (IsPullback.of_hasPullback s.hom c) sqQ hxw (sqY.map yoneda)
+  have heE : IsEtale B S hS (e ≫ pullback.fst π₁.hom bV) := isEtale_comp B S hS
+    (isEtale_of_isPullback_of_isAlgebraicSpace B S hS sqe (hy _) hQ (hy X₀)
+      (isAlgebraicSpace_pullback B S hS s.hom c W'.2 (hy W₀) W.2) hx)
+    (isEtale_of_isPullback_of_isAlgebraicSpace B S hS sqQ hQ V'.2 (hy V₀) V.2 hbV)
+  have h₁ := (torIndependent_iff_forall_etale_diagram B S hS q s).mp hqs ⟨_, hy V₀⟩ ⟨_, hy X₀⟩
+    ⟨_, hy W₀⟩ (ObjectProperty.homMk bV) (ObjectProperty.homMk bX) (ObjectProperty.homMk c)
+    (ObjectProperty.homMk (yoneda.map vw)) (ObjectProperty.homMk (yoneda.map xw))
+    hbV hbX hcE hcV hcX
+  have h₂ := (torIndependent_iff_forall_etale_diagram B S hS p π₁).mp hp ⟨_, hy U₀⟩
+    ⟨_, hy (pullback vw xw)⟩ ⟨_, hy V₀⟩ (ObjectProperty.homMk bU) (ObjectProperty.homMk (e ≫ _))
+    (ObjectProperty.homMk bV) (ObjectProperty.homMk (yoneda.map uv))
+    (ObjectProperty.homMk (yoneda.map (pullback.fst vw xw))) hbU heE hbV hcU
+    ((Category.assoc _ _ _).trans ((congrArg (e ≫ ·) sqQ.w).trans
+      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ bV) he)))).symm
+  exact AlgebraicGeometry.TorIndependent.comp_of_isPullback (sqY.map (BigFppfOver.toScheme B S hS))
+    (torIndependent_scheme_of_torIndependent_yoneda B S hS vw xw h₁)
+    (torIndependent_scheme_of_torIndependent_yoneda B S hS uv _ h₂)
+
 /-- **Tor independence along a composition.** Let `U ⟶ V ⟶ W` and `W' ⟶ W` be morphisms of
 algebraic spaces and `V' = V ×_W W'`. If `V` and `W'` are Tor independent over `W`, and `U` and
 `V'` are Tor independent over `V`, then `U` and `W'` are Tor independent over `W`. -/
@@ -123,145 +203,32 @@ theorem torIndependent_comp_of_isPullback {U V W W' V' : AlgebraicSpaces B S hS}
     (hp : TorIndependent U.2 V'.2 V.2 p.hom π₁.hom) :
     TorIndependent U.2 W'.2 W.2 (p.hom ≫ q.hom) s.hom := by
   have hy := isAlgebraicSpace_yoneda B S hS
-  -- a chart of the base
+  -- charts of `W`, of `V ×_W W₀`, of `W' ×_W W₀` and of `U ×_V V₀`
   obtain ⟨W₀, c, hcE, hcS⟩ := exists_isEtale_isSurjective_chart B S hS W.2
-  -- a chart of `V ×_W W₀`
-  have sqPV : IsPullback (pullback.fst q.hom c) (pullback.snd q.hom c) q.hom c :=
-    IsPullback.of_hasPullback _ _
-  obtain ⟨hPV, hfstV, V₀, v₁, bV, vw, hbVd, hv₁E, hv₁S, hbV, hvw, hcV⟩ :=
+  obtain ⟨hPV, -, V₀, v₁, bV, vw, hbVd, hv₁E, hv₁S, hbV, hvw, hcV⟩ :=
     exists_chart_pullback B S hS V.2 W.2 q.hom c hcE
-  -- a chart of `W' ×_W W₀`
-  have sqPX : IsPullback (pullback.fst s.hom c) (pullback.snd s.hom c) s.hom c :=
-    IsPullback.of_hasPullback _ _
   obtain ⟨hPX, -, X₀, x₁, bX, xw, hbXd, hx₁E, hx₁S, hbX, hxw, hcX⟩ :=
     exists_chart_pullback B S hS W'.2 W.2 s.hom c hcE
-  -- a chart of `U ×_V V₀`
-  have sqPU : IsPullback (pullback.fst p.hom bV) (pullback.snd p.hom bV) p.hom bV :=
-    IsPullback.of_hasPullback _ _
   obtain ⟨hPU, -, U₀, u₁, bU, uv, hbUd, hu₁E, hu₁S, hbU, huv, hcU⟩ :=
     exists_chart_pullback B S hS U.2 V.2 p.hom bV hbV
-  -- the scheme `Y₀ = V₀ ×_{W₀} X₀`
-  let π₁₀ := pullback.fst vw xw
-  let π₂₀ := pullback.snd vw xw
-  have sqY₀ : IsPullback (yoneda.map π₁₀) (yoneda.map π₂₀) (yoneda.map vw) (yoneda.map xw) :=
-    (IsPullback.of_hasPullback vw xw).map yoneda
-  have sqY₀s : IsPullback ((BigFppfOver.toScheme B S hS).map π₁₀)
-      ((BigFppfOver.toScheme B S hS).map π₂₀) ((BigFppfOver.toScheme B S hS).map vw)
-      ((BigFppfOver.toScheme B S hS).map xw) :=
-    (IsPullback.of_hasPullback vw xw).map (BigFppfOver.toScheme B S hS)
-  -- its map to `V'`
-  have hyw : (yoneda.map π₁₀ ≫ bV) ≫ q.hom = (yoneda.map π₂₀ ≫ bX) ≫ s.hom := by
-    rw [Category.assoc, Category.assoc, ← hcV, ← hcX, ← Category.assoc, ← Category.assoc,
-      sqY₀.w]
-  obtain ⟨y, hy₁, hy₂⟩ : ∃ y : yoneda.obj (pullback vw xw) ⟶ V'.1,
-      y ≫ π₁.hom = yoneda.map π₁₀ ≫ bV ∧ y ≫ π₂.hom = yoneda.map π₂₀ ≫ bX :=
-    ⟨sq.lift _ _ hyw, sq.lift_fst _ _ _, sq.lift_snd _ _ _⟩
-  -- `y` is étale: it is a composite of base changes of `v₁`, `x₁` and `pullback.fst q c`
-  have hT := isAlgebraicSpace_pullback B S hS π₁.hom (pullback.fst q.hom c) V'.2 hPV V.2
-  have sqT : IsPullback (pullback.fst π₁.hom (pullback.fst q.hom c))
-      (pullback.snd π₁.hom (pullback.fst q.hom c)) π₁.hom (pullback.fst q.hom c) :=
-    IsPullback.of_hasPullback _ _
-  set tf := pullback.fst π₁.hom (pullback.fst q.hom c)
-  set ts := pullback.snd π₁.hom (pullback.fst q.hom c)
-  have htf : IsEtale B S hS tf :=
-    isEtale_of_isPullback_of_isAlgebraicSpace B S hS sqT hT V'.2 hPV V.2 hfstV
-  have hjw : (tf ≫ π₂.hom) ≫ s.hom = (ts ≫ pullback.snd q.hom c) ≫ c := by
-    rw [Category.assoc, ← sq.w, ← Category.assoc, sqT.w, Category.assoc, sqPV.w,
-      Category.assoc]
-  obtain ⟨j, hj₁, hj₂⟩ : ∃ j : pullback π₁.hom (pullback.fst q.hom c) ⟶ pullback s.hom c,
-      j ≫ pullback.fst s.hom c = tf ≫ π₂.hom ∧
-        j ≫ pullback.snd s.hom c = ts ≫ pullback.snd q.hom c :=
-    ⟨pullback.lift _ _ hjw, pullback.lift_fst _ _ _, pullback.lift_snd _ _ _⟩
-  have sqTj : IsPullback j ts (pullback.snd s.hom c) (pullback.snd q.hom c) := by
-    refine IsPullback.of_right ?_ hj₂ sqPX
-    rw [hj₁, ← sqPV.w]
-    exact sqT.paste_horiz sq.flip
-  have hQ := isAlgebraicSpace_pullback B S hS ts v₁ hT (hy V₀) hPV
-  have sqQ : IsPullback (pullback.fst ts v₁) (pullback.snd ts v₁) ts v₁ :=
-    IsPullback.of_hasPullback _ _
-  have hqf : IsEtale B S hS (pullback.fst ts v₁) :=
-    isEtale_of_isPullback_of_isAlgebraicSpace B S hS sqQ hQ hT (hy V₀) hPV hv₁E
-  have hew : y ≫ π₁.hom = (yoneda.map π₁₀ ≫ v₁) ≫ pullback.fst q.hom c := by
-    rw [hy₁, hbVd, Category.assoc]
-  obtain ⟨e, he₁, he₂⟩ : ∃ e : yoneda.obj (pullback vw xw) ⟶ pullback π₁.hom
-      (pullback.fst q.hom c), e ≫ tf = y ∧ e ≫ ts = yoneda.map π₁₀ ≫ v₁ :=
-    ⟨pullback.lift _ _ hew, pullback.lift_fst _ _ _, pullback.lift_snd _ _ _⟩
-  obtain ⟨e₁, he₁₁, he₁₂⟩ : ∃ e₁ : yoneda.obj (pullback vw xw) ⟶ pullback ts v₁,
-      e₁ ≫ pullback.fst ts v₁ = e ∧ e₁ ≫ pullback.snd ts v₁ = yoneda.map π₁₀ :=
-    ⟨pullback.lift e (yoneda.map π₁₀) he₂, pullback.lift_fst _ _ _, pullback.lift_snd _ _ _⟩
-  have hej : e ≫ j = yoneda.map π₂₀ ≫ x₁ := by
-    refine pullback.hom_ext ?_ ?_
-    · rw [Category.assoc, hj₁, ← Category.assoc, he₁, hy₂, hbXd, Category.assoc]
-    · rw [Category.assoc, hj₂, ← Category.assoc, he₂, Category.assoc, ← hvw,
-        sqY₀.w, hxw, Category.assoc]
-  have sqe₁ : IsPullback e₁ (yoneda.map π₂₀) (pullback.fst ts v₁ ≫ j) x₁ := by
-    refine IsPullback.of_right ?_ (by rw [← Category.assoc, he₁₁, hej])
-      (sqQ.paste_horiz sqTj).flip
-    rw [he₁₂, ← hvw, ← hxw]
-    exact sqY₀
-  have he₁E : IsEtale B S hS e₁ :=
-    isEtale_of_isPullback_of_isAlgebraicSpace B S hS sqe₁ (hy _) hQ (hy X₀) hPX hx₁E
-  have hyE : IsEtale B S hS y := by
-    rw [← he₁, ← he₁₁, Category.assoc]
-    exact isEtale_comp B S hS he₁E (isEtale_comp B S hS hqf htf)
-  -- Tor independence of the scheme charts
-  let spV : AlgebraicSpaces B S hS := ⟨yoneda.obj V₀, hy V₀⟩
-  let spX : AlgebraicSpaces B S hS := ⟨yoneda.obj X₀, hy X₀⟩
-  let spW : AlgebraicSpaces B S hS := ⟨yoneda.obj W₀, hy W₀⟩
-  let spU : AlgebraicSpaces B S hS := ⟨yoneda.obj U₀, hy U₀⟩
-  let spY : AlgebraicSpaces B S hS := ⟨yoneda.obj (pullback vw xw), hy _⟩
-  have h₁ := (torIndependent_iff_forall_etale_diagram B S hS q s).mp hqs spV spX spW
-    (ObjectProperty.homMk bV) (ObjectProperty.homMk bX) (ObjectProperty.homMk c)
-    (ObjectProperty.homMk (yoneda.map vw)) (ObjectProperty.homMk (yoneda.map xw))
-    hbV hbX hcE hcV hcX
-  have h₂ := (torIndependent_iff_forall_etale_diagram B S hS p π₁).mp hp spU spY spV
-    (ObjectProperty.homMk bU) (ObjectProperty.homMk y) (ObjectProperty.homMk bV)
-    (ObjectProperty.homMk (yoneda.map uv)) (ObjectProperty.homMk (yoneda.map π₁₀))
-    hbU hyE hbV hcU hy₁.symm
-  have hsch := AlgebraicGeometry.TorIndependent.comp_of_isPullback sqY₀s
-    (torIndependent_scheme_of_torIndependent_yoneda B S hS vw xw h₁)
-    (torIndependent_scheme_of_torIndependent_yoneda B S hS uv π₁₀ h₂)
+  have hsch := torIndependent_toScheme_comp_of_charts B S hS sq hqs hp hcE hbV hcV hbU hcU hbX hcX
+    hx₁E hxw.symm
   rw [← Functor.map_comp] at hsch
-  -- the chart of `U ×_W W₀`
   have hPU' := isAlgebraicSpace_pullback B S hS (p.hom ≫ q.hom) c U.2 (hy W₀) W.2
-  have sqPU' : IsPullback (pullback.fst (p.hom ≫ q.hom) c) (pullback.snd (p.hom ≫ q.hom) c)
-      (p.hom ≫ q.hom) c := IsPullback.of_hasPullback _ _
-  have hmw : (pullback.fst (p.hom ≫ q.hom) c ≫ p.hom) ≫ q.hom =
-      pullback.snd (p.hom ≫ q.hom) c ≫ c := by rw [Category.assoc, sqPU'.w]
-  obtain ⟨m, hm₁, hm₂⟩ : ∃ m : pullback (p.hom ≫ q.hom) c ⟶ pullback q.hom c,
-      m ≫ pullback.fst q.hom c = pullback.fst (p.hom ≫ q.hom) c ≫ p.hom ∧
-        m ≫ pullback.snd q.hom c = pullback.snd (p.hom ≫ q.hom) c :=
-    ⟨pullback.lift _ _ hmw, pullback.lift_fst _ _ _, pullback.lift_snd _ _ _⟩
-  have sqm : IsPullback m (pullback.fst (p.hom ≫ q.hom) c) (pullback.fst q.hom c) p.hom := by
-    refine IsPullback.of_right ?_ hm₁ sqPV.flip
-    rw [hm₂]
-    exact sqPU'.flip
-  have hkw : pullback.fst p.hom bV ≫ p.hom ≫ q.hom =
-      (pullback.snd p.hom bV ≫ yoneda.map vw) ≫ c := by
-    rw [← Category.assoc, sqPU.w, Category.assoc, Category.assoc, hcV]
-  obtain ⟨k, hk₁, hk₂⟩ : ∃ k : pullback p.hom bV ⟶ pullback (p.hom ≫ q.hom) c,
-      k ≫ pullback.fst (p.hom ≫ q.hom) c = pullback.fst p.hom bV ∧
-        k ≫ pullback.snd (p.hom ≫ q.hom) c = pullback.snd p.hom bV ≫ yoneda.map vw :=
-    ⟨pullback.lift _ _ hkw, pullback.lift_fst _ _ _, pullback.lift_snd _ _ _⟩
-  have hkm : k ≫ m = pullback.snd p.hom bV ≫ v₁ := by
-    refine pullback.hom_ext ?_ ?_
-    · rw [Category.assoc, hm₁, ← Category.assoc, hk₁, sqPU.w, hbVd, Category.assoc]
-    · rw [Category.assoc, hm₂, hk₂, hvw, Category.assoc]
-  have sqk : IsPullback k (pullback.snd p.hom bV) m v₁ := by
-    refine IsPullback.of_right ?_ hkm sqm.flip
-    rw [hk₁, ← hbVd]
-    exact sqPU
-  have hkE : IsEtale B S hS k :=
-    isEtale_of_isPullback_of_isAlgebraicSpace B S hS sqk hPU hPU' (hy V₀) hPV hv₁E
-  have hkS : IsSurjective B S hS k :=
-    isSurjective_of_isPullback_of_isAlgebraicSpace B S hS hPU (hy V₀) hPU' hPV sqk.flip hv₁S
-  -- condition (4) of Stacks 08IQ for the composite
+  have sqPU' := IsPullback.of_hasPullback (p.hom ≫ q.hom) c
+  obtain ⟨k, m, hk₁, hk₂, sqk⟩ := IsPullback.exists_isPullback_comp_of_chart
+    (IsPullback.of_hasPullback q.hom c) sqPU' hbVd.symm hvw.symm
+    (IsPullback.of_hasPullback p.hom bV)
+  have hkE := isEtale_of_isPullback_of_isAlgebraicSpace B S hS sqk hPU hPU' (hy V₀) hPV hv₁E
+  have hkS := isSurjective_of_isPullback_of_isAlgebraicSpace B S hS hPU (hy V₀) hPU' hPV sqk.flip
+    hv₁S
   exact torIndependent_of_torIndependent_scheme_diagram B S hS
     (X := U) (Y := W') (Bs := W) (PX := ⟨_, hPU'⟩) (PY := ⟨_, hPX⟩)
     (ObjectProperty.homMk (p.hom ≫ q.hom)) s c bU (uv ≫ vw) bX xw
     (ObjectProperty.homMk (pullback.fst (p.hom ≫ q.hom) c)) (pullback.snd (p.hom ≫ q.hom) c)
     (ObjectProperty.homMk (pullback.fst s.hom c)) (pullback.snd s.hom c) (u₁ ≫ k) x₁
-    sqPU' sqPX (by rw [Category.assoc]; exact (congrArg (u₁ ≫ ·) hk₁).trans hbUd.symm)
+    sqPU' (IsPullback.of_hasPullback _ _)
+    (by rw [Category.assoc]; exact (congrArg (u₁ ≫ ·) hk₁).trans hbUd.symm)
     (by rw [Category.assoc, hk₂, ← Category.assoc, ← huv, Functor.map_comp])
     hbXd.symm hxw.symm hcE hcS hbU hbX (isEtale_comp B S hS hu₁E hkE)
     (isSurjective_comp B S hS hu₁S hkS) hx₁E hx₁S hsch

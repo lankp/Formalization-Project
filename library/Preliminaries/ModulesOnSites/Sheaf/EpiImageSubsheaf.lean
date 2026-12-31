@@ -2,73 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/EpiImageSubsheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import Mathlib.CategoryTheory.Sites.LocallySurjective
-public import Mathlib.CategoryTheory.Abelian.Basic
-public import Mathlib.CategoryTheory.Subobject.Basic
+import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Epimorphisms of sheaves of modules are locally surjective
-
-Let `J` be a Grothendieck topology on a category `C` and let `R : Sheaf J RingCat` be a sheaf of
-rings. A morphism of sheaves of `R`-modules which is locally surjective is an epimorphism with no
-hypothesis at all; the converse is `DCAG.SheafOfModules.EpiMono.isLocallySurjective_of_epi`
-under `HasSheafify J AddCommGrpCat` and `J.WEqualsLocallyBijective AddCommGrpCat`. This file
-proves the converse from the *existence of an abelian structure* on `SheafOfModules.{t} R` alone,
-which is strictly weaker: the two sheafification hypotheses produce such a structure but are not
-produced by one.
-
-The point is that no sheafification is needed to form the image: the sections of the target
-which locally lie in the range of `f` form a submodule, and it is automatically a *sheaf* of
-modules, being a subsheaf of a sheaf cut out by a local condition. So `f` factors through a
-subobject of its target, which is therefore both a monomorphism and (if `f` is an epimorphism)
-an epimorphism, hence an isomorphism because an abelian category is balanced. That forces every
-section of the target to lie locally in the range.
-
-For a *monomorphism* no sheafification is needed at all: its pointwise range is already a sheaf,
-being isomorphic as a presheaf of modules to the source. So every monomorphism into a sheaf of
-modules, and so every subobject of one, is the inclusion of a `SheafOfModules.Submodule`.
+# The image of a morphism of sheaves of modules
 
 ## Main definitions
 
-* `rangeSubmodule`: the pointwise range of a morphism of sheaves of modules, as a submodule of
-  the underlying presheaf of modules of the target.
-* `localImage`, `imageSubmodule`: the sections of the target which locally lie in the range, as
-  a submodule of the underlying presheaf of modules and as a `SheafOfModules.Submodule`.
-* `monoRangeSubmodule`: for a monomorphism, its pointwise range as a
-  `SheafOfModules.Submodule` of the target, and `monoRangeSubmoduleIso` the identification of
-  the source with it.
+* `DCAG.SheafOfModules.ImageSubsheaf.imageSubmodule`: the subsheaf of modules of the sections that
+  lie locally in the image.
+* `DCAG.SheafOfModules.ImageSubsheaf.monoRangeSubmoduleIso`: a subobject is isomorphic to its image.
 
 ## Main results
 
-* `isLocallySurjective_of_epi`: an epimorphism of sheaves of modules is locally surjective.
-* `balanced_of_abelian`: a category of sheaves of modules carrying an abelian structure is
-  balanced.
-
-## Implementation notes
-
-`Mathlib.CategoryTheory.Sites.Subsheaf` already has the subfunctor of local sections,
-`Subfunctor.sheafify`, together with its functoriality and its idempotence on a sheaf; the work
-here is to see that it is a submodule when the subfunctor is one, which is the closure of the
-local-membership condition under addition and under multiplication by a section of `R` — both
-come from `GrothendieckTopology.superset_covering` applied to the sieve of a summand.
-
-Both `balanced_of_abelian` and the uses of the abelian structure below have to hand the
-preadditive structure to instance search as a local instance. The reason is a genuine diamond:
-`SheafOfModules.instPreadditive` is a global instance, so the search for the
-`HasZeroMorphisms (SheafOfModules R)` argument of `IsNormalEpiCategory` finds it, while the
-normality fields of an abelian structure supplied as a hypothesis are stated relative to that
-structure's own preadditive part. The two agree -- `Preadditive` is a subsingleton in the
-presence of binary biproducts -- but not syntactically, so the search for `Balanced` fails
-unless the abelian structure's preadditive part is made the ambient one.
+* `DCAG.SheafOfModules.ImageSubsheaf.isLocallySurjective_of_epi`: an epimorphism of sheaves of
+  modules is locally surjective.
 
 ## References
 
@@ -98,7 +54,7 @@ noncomputable def rangeSubmodule (f : M ⟶ N) : N.val.Submodule where
 lemma mem_rangeSubmodule_obj_iff (f : M ⟶ N) (X : Cᵒᵖ) (s : N.val.obj X) :
     s ∈ (rangeSubmodule f).obj X ↔ ∃ m, f.val.app X m = s := Iff.rfl
 
-/-- An arrow lies in the sieve of local membership in the range exactly when the restriction of
+/-- An arrow lies in the sieve of local membership in the range if and only if the restriction of
 the section along it is in the range. -/
 lemma sieveOfSection_rangeSubmodule_apply (f : M ⟶ N) {X : Cᵒᵖ} (s : N.val.obj X) {V : C}
     (g : V ⟶ X.unop) :
@@ -151,12 +107,6 @@ lemma toSubfunctor_localImage (f : M ⟶ N) :
   ext X s
   exact mem_localImage_obj_iff f s
 
-/-- The underlying type-valued presheaf of a sheaf of modules is a sheaf. -/
-lemma isSheaf_forget (N : SheafOfModules.{t} R) :
-    Presieve.IsSheaf J (N.val.presheaf ⋙ CategoryTheory.forget AddCommGrpCat.{t}) := by
-  rw [← isSheaf_iff_isSheaf_of_type]
-  exact GrothendieckTopology.HasSheafCompose.isSheaf _ N.isSheaf
-
 /-- The local image of a morphism of sheaves of modules, as a submodule of the sheaf of
 modules `N`. -/
 noncomputable def imageSubmodule (f : M ⟶ N) : N.Submodule where
@@ -165,7 +115,7 @@ noncomputable def imageSubmodule (f : M ⟶ N) : N.Submodule where
     rw [toSubfunctor_localImage] at hs
     have h2 : s ∈ (((rangeSubmodule f).toSubfunctor.sheafify J).sheafify J).obj X := hs
     rw [Subfunctor.sheafify_sheafify (J := J) (G := (rangeSubmodule f).toSubfunctor)
-      (isSheaf_forget N)] at h2
+      (isSheaf_forgetPresheaf N)] at h2
     exact h2
 
 /-- A section in the range of `f` lies in the local image of `f`. -/
@@ -196,8 +146,8 @@ lemma isIso_imageSubmodule_ι [Abelian (SheafOfModules.{t} R)] (f : M ⟶ N) [Ep
   have := balanced_of_abelian (R := R)
   isIso_of_mono_of_epi _
 
-/-- **An epimorphism of sheaves of modules is locally surjective**, with no hypothesis beyond
-an abelian structure on the category of sheaves of modules. -/
+/-- An epimorphism of sheaves of modules is locally surjective, with no hypothesis beyond an abelian
+structure on the category of sheaves of modules. -/
 theorem isLocallySurjective_of_epi [Abelian (SheafOfModules.{t} R)] (f : M ⟶ N) [Epi f] :
     Presheaf.IsLocallySurjective J ((PresheafOfModules.toPresheaf R.obj).map f.val) where
   imageSieve_mem {U} s := by
@@ -214,15 +164,15 @@ section Mono
 
 variable (f : M ⟶ N) [Mono f]
 
-/-- **The factorization of a morphism of sheaves of modules through its pointwise range**, as a
-morphism of presheaves of modules: on sections it is the range restriction. -/
+/-- The factorization of a morphism of sheaves of modules through its pointwise range, as a morphism
+of presheaves of modules: on sections it is the range restriction. -/
 noncomputable def toRangeSubmoduleHom : M.val ⟶ (rangeSubmodule f).toPresheafOfModules where
   app U := ModuleCat.ofHom (f.val.app U).hom.rangeRestrict
   naturality {U V} g := by
     ext x
     exact Subtype.ext (PresheafOfModules.naturality_apply f.val g x)
 
-/-- **The factorization of a monomorphism through its pointwise range is an isomorphism.** -/
+/-- The factorization of a monomorphism through its pointwise range is an isomorphism. -/
 instance isIso_toRangeSubmoduleHom : IsIso (toRangeSubmoduleHom f) := by
   have : Mono f.val := inferInstanceAs (Mono ((SheafOfModules.forget R).map f))
   have : Mono (toRangeSubmoduleHom f) :=
@@ -241,7 +191,7 @@ theorem isSheaf_rangeSubmodule :
   (Presheaf.isSheaf_of_iso_iff
       ((PresheafOfModules.toPresheaf R.obj).mapIso (asIso (toRangeSubmoduleHom f)))).mp M.isSheaf
 
-/-- **The range of a monomorphism of sheaves of modules, as a submodule of its target.** -/
+/-- The range of a monomorphism of sheaves of modules, as a submodule of its target. -/
 @[sga "2 XIV 1.8.2.1" "special case"]
 noncomputable def monoRangeSubmodule : N.Submodule where
   toSubmodule := rangeSubmodule f
@@ -251,7 +201,8 @@ noncomputable def monoRangeSubmodule : N.Submodule where
         CategoryTheory.forget AddCommGrpCat.{t})
       rw [← isSheaf_iff_isSheaf_of_type]
       exact GrothendieckTopology.HasSheafCompose.isSheaf _ (isSheaf_rangeSubmodule f)
-    exact fun {_} => ((rangeSubmodule f).toSubfunctor.isSheaf_iff (isSheaf_forget N)).mp hP _
+    exact fun {_} => ((rangeSubmodule f).toSubfunctor.isSheaf_iff
+      (isSheaf_forgetPresheaf N)).mp hP _
 
 /-- The factorization of a monomorphism through its range, as a morphism of sheaves of
 modules. -/
@@ -265,8 +216,7 @@ instance isIso_toMonoRangeSubmodule : IsIso (toMonoRangeSubmodule f) := by
   change IsIso (toRangeSubmoduleHom f)
   infer_instance
 
-/-- **A monomorphism of sheaves of modules identifies its source with a submodule of its
-target.** -/
+/-- A monomorphism of sheaves of modules identifies its source with a submodule of its target. -/
 noncomputable def monoRangeSubmoduleIso : M ≅ (monoRangeSubmodule f).toSheafOfModules :=
   asIso (toMonoRangeSubmodule f)
 

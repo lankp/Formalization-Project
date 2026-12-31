@@ -2,61 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/EmbeddedPoints/SupportStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.EpiMono
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
-public import Mathlib.CategoryTheory.Abelian.Subobject
-public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
-public import Mathlib.CategoryTheory.Subobject.Lattice
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Coherent
-public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
-public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
-public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Preliminaries.SheavesOfModules.Colimits
-public import Preliminaries.SheavesOfModules.Support
+public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
 
 /-!
-# Supports of sheaves of modules, read off their stalks
-
-The support of a sheaf of modules on a scheme is the set of points where the stalk is nontrivial.
-This file collects the consequences of that description which are needed to compare the supports
-of a sheaf, of a subsheaf of it, and of the corresponding quotient.
-
-The stalk functor is exact on the right — it preserves colimits — so it sends the cokernel of a
-morphism to the cokernel of the induced map on stalks. Hence a point outside the support of a
-subsheaf is one where the quotient map is an isomorphism on stalks, and a point outside the
-support of the ambient sheaf is one where the quotient has vanishing stalk. The support of a
-quotient therefore lies inside the support of the sheaf and contains every point of it that is
-outside the support of the subsheaf.
+# Supports and stalks
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.EmbeddedPoints.supp_eq_setOf_nontrivial_stalk`: the support is the
-  set of points with nontrivial stalk.
-* `DCAG.AlgebraicGeometry.EmbeddedPoints.supp_cokernel_subset_supp`: the support of a quotient
-  lies in the support of the sheaf.
-* `DCAG.AlgebraicGeometry.EmbeddedPoints.mem_supp_cokernel_of_mem_supp_of_notMem_supp`: a point
-  of the support of the sheaf which is outside the support of the subsheaf lies in the support of
-  the quotient.
-* `DCAG.AlgebraicGeometry.EmbeddedPoints.isZero_stalkFunctor_obj_sSup`: a supremum of
-  subobjects all of whose stalks vanish at a point has vanishing stalk there.
-
-## Implementation notes
-
-Two notions of support coexist: `SheafOfModules.supp`, for a sheaf of modules over a sheaf of
-rings on a topological space, and `AlgebraicGeometry.RingedSpace.ModuleSheaf.supp`. They agree,
-by `SheafOfModules.supp_eq_moduleSheaf_supp`, and the statements below are phrased with the
-latter because that is the spelling in which the support of a module on a scheme appears.
+* `DCAG.AlgebraicGeometry.EmbeddedPoints.supp_eq_setOf_nontrivial_stalk`: the support of a sheaf of
+  modules is the set of points with nonzero stalk.
+* `DCAG.AlgebraicGeometry.EmbeddedPoints.supp_cokernel_subset_supp`: the support of a quotient lies
+  in the support of the sheaf.
+* `DCAG.AlgebraicGeometry.EmbeddedPoints.mem_supp_cokernel_of_mem_supp_of_notMem_supp`: it contains
+  the points of that support outside the support of the subsheaf.
+* `DCAG.AlgebraicGeometry.EmbeddedPoints.isZero_stalkFunctor_obj_sSup`: a supremum of subsheaves
+  with zero stalk at a point has zero stalk there.
 
 ## References
 
@@ -149,7 +146,7 @@ lemma isZero_stalkFunctor_obj_sSup (F : X.Modules) (S : Set (Subobject F)) (x : 
   classical
   let T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x
   let E := equivShrink (Subobject F) '' S
-  let A : E → X.Modules := fun j => (equivShrink (Subobject F)).symm j
+  let A : E → X.Modules := fun j ↦ (equivShrink (Subobject F)).symm j
   let D : Discrete E ⥤ X.Modules := Discrete.functor A
   have hcol : HasColimit D := inferInstance
   have hTc : PreservesColimits T := inferInstance

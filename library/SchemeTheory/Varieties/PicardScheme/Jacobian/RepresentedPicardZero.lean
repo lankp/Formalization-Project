@@ -2,23 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Jacobian/RepresentedPicardZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.PicardSchemesOfCurves.Degree.Curve
+public import SchemeTheory.PicardSchemesOfCurves.Degree.Relative
 public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.RigidifiedPicardDegree
-public import Preliminaries.SheavesOfModules.PicardScheme.PicardLocallyTrivial
-public import SchemeTheory.PicardSchemesOfCurves.RelativeCurveDegreeBaseChange
-public import SchemeTheory.EtaleCohomology.StalkEquivalence.FieldFiber
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
 
 /-!
 # A group scheme representing the degree-zero rigidified Picard functor
 
 Let `f : X ⟶ S` be a proper relative curve with a section `σ`, and let `A` be a group object in
-`S`-schemes whose functor of points is identified, as a functor to groups, with
-`Pic⁰_{X/S,σ}` (`DCAG.RigidifiedPicard.functorZero`). This file records what such an
-identification gives on Picard classes, together with two facts about Picard groups used with it.
+`S`-schemes which represents the functor of groups `Pic⁰_{X/S,σ}`
+(`DCAG.RigidifiedPicard.functorZero`). A morphism `T ⟶ A` then classifies a Picard class of `X_T`.
+This class determines the morphism and is compatible with pullback, and every rigidified class of
+degree zero arises in this way.
 
 ## Main definitions
 
@@ -31,14 +31,16 @@ identification gives on Picard classes, together with two facts about Picard gro
 * `DCAG.RigidifiedPicard.eq_zero_of_subsingleton`: the Picard group of a one-point scheme is
   trivial.
 * `DCAG.RigidifiedPicard.relativeInvertibleDegreeHomAt_eq_invertibleCurveDegreeHom`: over a
-  field the degree on the fibre is the degree.
-* `DCAG.RigidifiedPicard.representedClass_injective`, `representedClass_mul`,
-  `representedClass_zpow`, `representedClass_comp`: the classified class is injective, a group
-  homomorphism, and natural in `T`.
+  field the degree on the fiber is the degree.
+* `DCAG.RigidifiedPicard.representedClass_injective`: the classified class determines the morphism.
+* `DCAG.RigidifiedPicard.representedClass_comp`: the classified class is natural in `T`.
+* `DCAG.RigidifiedPicard.representedClass_mem_groupZero`: the classified class comes from a
+  rigidified class of degree zero.
+* `DCAG.RigidifiedPicard.representedClass_classifyingHom`: the morphism classifying a rigidified
+  class `x` of degree zero classifies the class of `x`.
 
 ## References
 
-* [Stacks Project, Tag 0B9N](https://stacks.math.columbia.edu/tag/0B9N)
 * [Stacks Project, Tag 0B59](https://stacks.math.columbia.edu/tag/0B59)
 -/
 
@@ -53,15 +55,14 @@ namespace DCAG.RigidifiedPicard
 
 /-! ### Picard groups of one-point schemes -/
 
-/-- **The Picard group of a scheme with a single point is trivial**: an invertible module is
-trivial on a neighbourhood of the point, which is the whole scheme. -/
+/-- The Picard group of a scheme with exactly one point is trivial. -/
 theorem eq_zero_of_subsingleton {Y : Scheme.{u}} [Subsingleton Y] [Nonempty Y]
     (N : DCAG.Picard.ofScheme Y) : N = 0 := by
   obtain ⟨y⟩ := (inferInstance : Nonempty Y)
   obtain ⟨U, hyU, hU⟩ := DCAG.Picard.exists_mem_schemePullbackClass_eq_zero N y
   obtain rfl : U = ⊤ := by
     ext z
-    exact ⟨fun _ => trivial, fun _ => Subsingleton.elim y z ▸ hyU⟩
+    exact ⟨fun _ ↦ trivial, fun _ ↦ Subsingleton.elim y z ▸ hyU⟩
   have h := congrArg (DCAG.Picard.schemePullbackClass Y.topIso.inv) hU
   rw [DCAG.Picard.schemePullbackClass_comp, Scheme.toIso_inv_ι,
     DCAG.Picard.schemePullbackClass_id] at h
@@ -69,11 +70,9 @@ theorem eq_zero_of_subsingleton {Y : Scheme.{u}} [Subsingleton Y] [Nonempty Y]
 
 /-! ### Degrees over a field -/
 
-/-- **Over a field the degree on the fibre is the degree.** For a scheme `Y` proper of dimension
-at most one over a field `k`, the degree of a Picard class on the fibre of `Y ⟶ Spec k` over the
-point of `Spec k` is its degree on `Y`: the fibre is the base change of `Y` along the
-residue-field point, a field extension of `k`, and the degree is invariant under field
-extension (Tag 0B59). -/
+/-- Let `Y` be a scheme of dimension at most one, proper over a field `k`. The degree of a Picard
+class of `Y` on the fiber of `Y ⟶ Spec k` over the point of `Spec k` is its degree on `Y`. See also
+[Stacks, Tag 0B59]. -/
 theorem relativeInvertibleDegreeHomAt_eq_invertibleCurveDegreeHom {k : Type u} [Field k]
     {Y : Scheme.{u}} (π : Y ⟶ Spec (.of k)) [IsProper π]
     (hdim : ∀ t, topologicalKrullDim ↥(π.fiber t) ≤ 1) (hdimY : topologicalKrullDim Y ≤ 1)
@@ -90,22 +89,22 @@ theorem relativeInvertibleDegreeHomAt_eq_invertibleCurveDegreeHom {k : Type u} [
   rw [relativeInvertibleDegreeHomAt_apply]
   exact @invertibleCurveDegreeHom_schemePullbackClass_of_isPullback k
     ((Spec (.of k)).residueField t) _ _ _ _ _ _ _ _ h _
-    (isProper_fiberToSpecResidueField π t) hdimY (hdim t) x
+    (π.isProper_fiberToSpecResidueField t) hdimY (hdim t) x
 
 /-! ### A group scheme representing `Pic⁰_{X/S,σ}` -/
 
 section Represented
 
-variable {X S : Scheme.{u}} (f : X ⟶ S) [IsProper f] [LocallyOfFiniteType f]
+variable {X S : Scheme.{u}} (f : X ⟶ S) [IsProper f]
   (hdim : ∀ s : S, topologicalKrullDim ↥(f.fiber s) ≤ 1) (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S)
   {A : Grp (Over S)} (e : CategoryTheory.yonedaGrp.obj A ≅ functorZero f hdim σ hσ)
 
-/-- The Picard class of `X_T` classified by a morphism `T ⟶ A`, through a representation of
-`Pic⁰_{X/S,σ}` by `A`. -/
+/-- The Picard class of `X_T` classified by a morphism `T ⟶ A`, where `A` represents `Pic⁰_{X/S,σ}`.
+-/
 def representedClass {T : Over S} (a : T ⟶ A.X) : DCAG.Picard.ofScheme (bc f T) :=
   smallEquiv _ (Multiplicative.toAdd ((e.hom.app (op T)).hom a)).1.1
 
-/-- The class classified by a morphism `T ⟶ A` determines the morphism. -/
+/-- A morphism `T ⟶ A` is determined by the Picard class of `X_T` which it classifies. -/
 theorem representedClass_injective (T : Over S) :
     Function.Injective (representedClass f hdim σ hσ e (T := T)) := by
   intro a b hab
@@ -116,46 +115,41 @@ theorem representedClass_injective (T : Over S) :
     Subtype.ext (Subtype.ext h0)
   have h2 : (e.hom.app (op T)).hom a = (e.hom.app (op T)).hom b := h1
   have h3 := congrArg (e.inv.app (op T)).hom h2
-  have ha := congrArg (fun φ => φ.hom a) (e.hom_inv_id_app (op T))
-  have hb := congrArg (fun φ => φ.hom b) (e.hom_inv_id_app (op T))
+  have ha := congrArg (fun φ ↦ φ.hom a) (e.hom_inv_id_app (op T))
+  have hb := congrArg (fun φ ↦ φ.hom b) (e.hom_inv_id_app (op T))
   simp only [GrpCat.hom_comp, MonoidHom.coe_comp] at ha hb
   exact ha.symm.trans (h3.trans hb)
 
-/-- **Naturality of the classified class**: the class classified by `g ≫ a` is the pullback of
-the class classified by `a` along `X_{T'} ⟶ X_T`. -/
+/-- The class classified by `g ≫ a`, for `g : T' ⟶ T` and `a : T ⟶ A`, is the pullback of the class
+classified by `a` along `X_{T'} ⟶ X_T`. -/
 theorem representedClass_comp {T' T : Over S} (g : T' ⟶ T) (a : T ⟶ A.X) :
     representedClass f hdim σ hσ e (g ≫ a) =
       DCAG.Picard.schemePullbackClass (bcMap f g) (representedClass f hdim σ hσ e a) := by
-  have h := congrArg (fun φ => φ.hom a) (e.hom.naturality g.op)
+  have h := congrArg (fun φ ↦ φ.hom a) (e.hom.naturality g.op)
   simp only [GrpCat.hom_comp, MonoidHom.coe_comp] at h
   simp only [representedClass]
   rw [← smallEquiv_smallSchemePullbackClassHom]
   congr 1
-  exact congrArg (fun z => (Multiplicative.toAdd z).1.1) h
+  exact congrArg (fun z ↦ (Multiplicative.toAdd z).1.1) h
 
-/-- The class classified by a morphism `T ⟶ A` is the image of a rigidified class of degree zero.
--/
+/-- The class classified by a morphism `T ⟶ A` is the image of a rigidified class of degree zero. -/
 theorem representedClass_mem_groupZero {T : Over S} (a : T ⟶ A.X) :
     ∃ x ∈ groupZero f hdim σ hσ T, smallEquiv _ x.1 = representedClass f hdim σ hσ e a :=
   ⟨_, (Multiplicative.toAdd ((e.hom.app (op T)).hom a)).2, rfl⟩
 
-/-- The morphism into `A` classifying a rigidified class of degree zero. -/
+/-- The morphism `T ⟶ A` which classifies a rigidified class of degree zero on `X_T`, where `A`
+represents `Pic⁰_{X/S,σ}`. -/
 def classifyingHom {T : Over S} (x : group f σ hσ T) (hx : x ∈ groupZero f hdim σ hσ T) :
     T ⟶ A.X :=
   (e.inv.app (op T)).hom (Multiplicative.ofAdd ⟨x, hx⟩)
 
-/-- The class classified by `classifyingHom x hx` is the class of `x`. -/
+/-- The class classified by the morphism `classifyingHom f hdim σ hσ e x hx` attached to a
+rigidified class `x` of degree zero is the underlying Picard class of `x`. -/
 theorem representedClass_classifyingHom {T : Over S} (x : group f σ hσ T)
     (hx : x ∈ groupZero f hdim σ hσ T) :
     representedClass f hdim σ hσ e (classifyingHom f hdim σ hσ e x hx) = smallEquiv _ x.1 := by
-  simp only [representedClass, classifyingHom]
-  have : (e.hom.app (op T)).hom ((e.inv.app (op T)).hom (Multiplicative.ofAdd ⟨x, hx⟩)) =
-      Multiplicative.ofAdd ⟨x, hx⟩ := by
-    have h := congrArg (fun φ => φ.hom (Multiplicative.ofAdd ⟨x, hx⟩)) (e.inv_hom_id_app (op T))
-    simp only [GrpCat.hom_comp, MonoidHom.coe_comp] at h
-    exact h
-  rw [this]
-  rfl
+  have h := congrArg (fun φ ↦ φ.hom (Multiplicative.ofAdd ⟨x, hx⟩)) (e.inv_hom_id_app (op T))
+  exact congrArg (fun a ↦ smallEquiv _ (Multiplicative.toAdd a).1.1) h
 
 end Represented
 

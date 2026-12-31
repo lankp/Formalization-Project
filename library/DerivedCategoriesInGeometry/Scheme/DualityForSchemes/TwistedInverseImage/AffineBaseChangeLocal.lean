@@ -2,27 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImage/AffineBaseChangeLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.AffineBaseChangeFlat
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BaseChangeTrace
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.ProperFlatSupport
 public import Preliminaries.Categories.Adjunction.RightAdjointBaseChangePasting
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonAssociativity
 
 /-!
 # Base change of the twisted inverse image of a proper flat morphism
 
-Formation of the base change map `L(g')^* ∘ a ⟶ a' ∘ Lg^*` of [Stacks, Tag 0AA6] is compatible
-with pasting cartesian squares; together with the compatibility of `a` with restriction to opens
-for `f` proper, flat and of finite presentation ([Stacks, Tag 0E4J]) this reduces its
-invertibility to an affine base, where it is [Stacks, Tag 0AA8]: [Stacks, Tag 0AAB].
+For a cartesian square of schemes
+
+```
+X' --g'--> X
+|          |
+f'         f
+v          v
+Y' --g---> Y
+```
+
+with `Y`, `Y'` quasi-compact and quasi-separated and `f` proper, flat and of finite presentation,
+the base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible for every
+`K ∈ D_QCoh(𝒪_Y)` ([Stacks, Tag 0AAB]).  The base change maps are compatible with pasting of
+cartesian squares, which reduces this to affine `Y` and `Y'`.
+
+## Main results
+
+* `DCAG.Duality.derivedPullbackSquare_paste_app`,
+  `DCAG.Duality.pullbackComparisonPaste_quasiCoherentDerivedPullback`: pasting of the isomorphisms
+  of composite derived pullbacks.
+* `DCAG.Duality.isIso_rightAdjointBaseChange_app_iff_of_paste_of_torIndependent`: two out of three
+  for the base change maps of two pasted squares.
+* `DCAG.Duality.isIso_twistedInverseImageBaseChangeMap_app_of_isProper_of_flat`:
+  [Stacks, Tag 0AAB].
+
+## References
+
+* [Stacks Project, Tag 0AA6](https://stacks.math.columbia.edu/tag/0AA6)
+* [Stacks Project, Tag 0AA8](https://stacks.math.columbia.edu/tag/0AA8)
+* [Stacks Project, Tag 0AAB](https://stacks.math.columbia.edu/tag/0AAB)
+* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -33,8 +59,7 @@ universe u
 
 namespace DCAG.Duality
 
-/-- **The cocycle identity of [Stacks, Tag 0D5S] for derived pullback of schemes** at the
-locally small model. -/
+/-- **The isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of [Stacks, Tag 0D5S] is associative.** -/
 theorem derivedPullbackCompIso_assoc_app {X Y Z W : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     (h : Z ⟶ W) (M : DerivedCategory W.Modules) :
     (derivedPullbackCompIso f g).hom.app ((derivedPullback h).obj M) ≫
@@ -44,28 +69,28 @@ theorem derivedPullbackCompIso_assoc_app {X Y Z W : Scheme.{u}} (f : X ⟶ Y) (g
   DCAG.DerivedModel.derivedPullbackCompIsoCanonical_assoc_app_locallySmall
     f.toLRSHom.toShHom g.toLRSHom.toShHom h.toLRSHom.toShHom M
 
-/-- Transport of the composition isomorphism of derived pullback along an equality in the first
-factor. -/
+/-- The isomorphism `Lb^* ⋙ La^* ≅ L(a ≫ b)^*` is compatible with an equality `a = a'`. -/
 theorem derivedPullbackCompIso_hom_app_eqToHom_left {A B C : Scheme.{u}} {a a' : A ⟶ B}
     (b : B ⟶ C) (e : a = a') (M : DerivedCategory C.Modules) :
     (derivedPullbackCompIso a b).hom.app M ≫
-        eqToHom (congrArg (fun h : A ⟶ B => (derivedPullback (h ≫ b)).obj M) e) =
-      eqToHom (congrArg (fun h : A ⟶ B => (derivedPullback h).obj ((derivedPullback b).obj M)) e) ≫
+        eqToHom (congrArg (fun h : A ⟶ B ↦ (derivedPullback (h ≫ b)).obj M) e) =
+      eqToHom (congrArg (fun h : A ⟶ B ↦ (derivedPullback h).obj ((derivedPullback b).obj M)) e) ≫
         (derivedPullbackCompIso a' b).hom.app M := by
-  subst e; simp
+  subst e
+  simp
 
-/-- Transport of the composition isomorphism of derived pullback along an equality in the second
-factor. -/
+/-- The isomorphism `La^* ⋙ Lb^* ≅ L(b ≫ a)^*` is compatible with an equality `a = a'`. -/
 theorem map_eqToHom_derivedPullbackCompIso_hom_app {A B C : Scheme.{u}} (b : A ⟶ B)
     {a a' : B ⟶ C} (e : a = a') (M : DerivedCategory C.Modules) :
-    (derivedPullback b).map (eqToHom (congrArg (fun h : B ⟶ C => (derivedPullback h).obj M) e)) ≫
+    (derivedPullback b).map (eqToHom (congrArg (fun h : B ⟶ C ↦ (derivedPullback h).obj M) e)) ≫
         (derivedPullbackCompIso b a').hom.app M =
       (derivedPullbackCompIso b a).hom.app M ≫
-        eqToHom (congrArg (fun h : B ⟶ C => (derivedPullback (b ≫ h)).obj M) e) := by
-  subst e; simp
+        eqToHom (congrArg (fun h : B ⟶ C ↦ (derivedPullback (b ≫ h)).obj M) e) := by
+  subst e
+  simp
 
-/-- The diagram chase behind `derivedPullbackSquare_paste_app`, with every morphism a variable. -/
-private theorem paste_chase {C C' : Type*} [Category C] [Category C'] (F : C' ⥤ C)
+/-- The diagram chase for `derivedPullbackSquare_paste_app`. -/
+private theorem comp_eq_of_paste {C C' : Type*} [Category C] [Category C'] (F : C' ⥤ C)
     {Oa Ob Oc Od Oe Of Og Oh : C} {Pa Pb Pc Pd : C'}
     {xi : Oa ⟶ Ob} {x : Ob ⟶ Oa} {p₁ : Ob ⟶ Oc} {e₂ : Oc ⟶ Od} {q₂i : Od ⟶ F.obj Pa}
     {q₂ : F.obj Pa ⟶ Od} {r₁ : Pa ⟶ Pb} {e₁ : Pb ⟶ Pc} {r₃i : Pc ⟶ Pd} {r₃ : Pd ⟶ Pc}
@@ -85,26 +110,26 @@ private theorem paste_chase {C C' : Type*} [Category C] [Category C'] (F : C' �
         simp only [Category.assoc, reassoc_of% hx]
     _ = _ := by rw [← key]; simp only [Category.assoc, hP, Category.comp_id]
 
-/-- **Pasting of the comparisons of composite derived pullbacks around two cartesian squares**,
-in the ambient spelling: the comparison around the outer rectangle, built from `j' ≫ g'` and
-`j ≫ g`, is the pasting of the comparisons of the two squares. -/
+/-- **Pasting of the isomorphisms of composite derived pullbacks.**  The isomorphism
+`L(j ≫ g)^* ⋙ L(f'')^* ≅ Lf^* ⋙ L(j' ≫ g')^*` of the outer rectangle of two commutative squares is
+composed of the isomorphisms of the two squares. -/
 theorem derivedPullbackSquare_paste_app {U' V' X' Y' X Y : Scheme.{u}} (g' : X' ⟶ X)
     (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y) (j' : U' ⟶ X') (f'' : U' ⟶ V') (j : V' ⟶ Y')
     (w₁ : g' ≫ f = f' ≫ g) (w₂ : j' ≫ f' = f'' ≫ j) (w : (j' ≫ g') ≫ f = f'' ≫ j ≫ g)
     (K : DerivedCategory Y.Modules) :
     (derivedPullbackCompIso f'' (j ≫ g)).hom.app K ≫
-        eqToHom (congrArg (fun h : U' ⟶ Y => (derivedPullback h).obj K) w.symm) ≫
+        eqToHom (congrArg (fun h : U' ⟶ Y ↦ (derivedPullback h).obj K) w.symm) ≫
           (derivedPullbackCompIso (j' ≫ g') f).inv.app K =
       (derivedPullback f'').map ((derivedPullbackCompIso j g).inv.app K) ≫
         (derivedPullbackCompIso f'' j).hom.app ((derivedPullback g).obj K) ≫
-        eqToHom (congrArg (fun h : U' ⟶ Y' => (derivedPullback h).obj ((derivedPullback g).obj K))
+        eqToHom (congrArg (fun h : U' ⟶ Y' ↦ (derivedPullback h).obj ((derivedPullback g).obj K))
           w₂.symm) ≫
         (derivedPullbackCompIso j' f').inv.app ((derivedPullback g).obj K) ≫
         (derivedPullback j').map ((derivedPullbackCompIso f' g).hom.app K ≫
-          eqToHom (congrArg (fun h : X' ⟶ Y => (derivedPullback h).obj K) w₁.symm) ≫
+          eqToHom (congrArg (fun h : X' ⟶ Y ↦ (derivedPullback h).obj K) w₁.symm) ≫
             (derivedPullbackCompIso g' f).inv.app K) ≫
         (derivedPullbackCompIso j' g').hom.app ((derivedPullback f).obj K) := by
-  refine paste_chase (derivedPullback j')
+  refine comp_eq_of_paste (derivedPullback j')
     (show (derivedPullback f'').map ((derivedPullbackCompIso j g).inv.app K) ≫
         (derivedPullback f'').map ((derivedPullbackCompIso j g).hom.app K) = 𝟙 _ by
       rw [← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id])
@@ -118,19 +143,19 @@ theorem derivedPullbackSquare_paste_app {U' V' X' Y' X Y : Scheme.{u}} (g' : X' 
     (derivedPullbackCompIso_assoc_app f'' j g K) ?_
   exact eqToHom_trans _ _
 
-/-- The component at `K` of the isomorphism `quasiCoherentDerivedPullbackCongr e` induced by an
-equality `e : h₁ = h₂` has underlying morphism `eqToHom`. -/
+/-- For equal morphisms, the isomorphism of the derived pullbacks on `D_QCoh` has the components
+`eqToHom`. -/
 theorem quasiCoherentDerivedPullbackCongr_hom_app_hom {X Y : Scheme.{u}} {h₁ h₂ : X ⟶ Y}
     (e : h₁ = h₂) (K : quasiCoherentDerivedCategory Y) :
     ((quasiCoherentDerivedPullbackCongr e).hom.app K).hom =
-      eqToHom (congrArg (fun h : X ⟶ Y => (derivedPullback h).obj K.obj) e) :=
+      eqToHom (congrArg (fun h : X ⟶ Y ↦ (derivedPullback h).obj K.obj) e) :=
   rfl
 
-/-- **Pasting of the comparisons of composite derived pullbacks on `D_QCoh`**: for two
-commutative squares placed one above the other, with outer square along `p = j' ≫ g'` and
-`q = j ≫ g`, the comparison around the outer square is the pasting of the two inner ones. -/
-theorem quasiCoherentPullbackComparisonPaste {U' V' X' Y' X Y : Scheme.{u}} (g' : X' ⟶ X)
-    (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y) (j' : U' ⟶ X') (f'' : U' ⟶ V') (j : V' ⟶ Y')
+/-- **Pasting of the isomorphisms of composite derived pullbacks on `D_QCoh`**, for two commutative
+squares with outer rectangle along `p = j' ≫ g'` and `q = j ≫ g`. -/
+theorem pullbackComparisonPaste_quasiCoherentDerivedPullback {U' V' X' Y' X Y : Scheme.{u}}
+    (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y) (j' : U' ⟶ X') (f'' : U' ⟶ V')
+    (j : V' ⟶ Y')
     (p : U' ⟶ X) (q : V' ⟶ Y) (w₁ : g' ≫ f = f' ≫ g) (w₂ : j' ≫ f' = f'' ≫ j)
     (w : p ≫ f = f'' ≫ q) (hp : j' ≫ g' = p) (hq : j ≫ g = q) :
     DCAG.CategoryTheory.BaseChange.PullbackComparisonPaste
@@ -170,29 +195,12 @@ variable {U' V' X' Y' X Y : Scheme.{u}} [CompactSpace U'] [QuasiSeparatedSpace U
   [CompactSpace Y'] [QuasiSeparatedSpace Y'] [CompactSpace X] [QuasiSeparatedSpace X]
   [CompactSpace Y] [QuasiSeparatedSpace Y]
 
-/-- The mate of the comparison of composite derived pullbacks around a Tor independent cartesian
-square is invertible on `D_QCoh`. -/
-private theorem isIso_twoSquare_natTrans_of_torIndependent {g' : X' ⟶ X} {f' : X' ⟶ Y'}
-    {f : X ⟶ Y} {g : Y' ⟶ Y} (sq : IsPullback g' f' f g) (h : TorIndependent f g) :
-    IsIso (DCAG.CategoryTheory.BaseChange.twoSquare
-      (quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
-      (quasiCoherentDerivedAdjunction f' (isQuasicoherent_homology_derivedPullback' f')
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))
-      (quasiCoherentDerivedPullbackCompIso f' g)
-      (quasiCoherentDerivedPullbackCompIso g' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w))
-    := by
-  have h := isIso_quasiCoherentDerivedBaseChange_natTrans
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs g')
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs f')
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs g) sq h
-  rwa [quasiCoherentDerivedBaseChange_eq_twoSquare] at h
 
-/-- **Two-out-of-three for the base change maps of [Stacks, Tag 0AA6] around two pasted cartesian
-squares**, all three squares Tor independent. If the base change map of the second square is
-invertible at `Lg^*K`, then that of the outer square is invertible at `K` exactly when `L(j')^*`
-of that of the first one is. -/
+
+/-- **Two out of three for the base change maps of [Stacks, Tag 0AA6] of two pasted cartesian
+squares**, all Tor independent.  If the base change map of the second square is invertible at
+`Lg^*K`, then the one of the outer rectangle is invertible at `K` if and only if `L(j')^*` of the
+one of the first square is. -/
 theorem isIso_rightAdjointBaseChange_app_iff_of_paste_of_torIndependent {g' : X' ⟶ X}
     {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y} {j' : U' ⟶ X'} {f'' : U' ⟶ V'} {j : V' ⟶ Y'}
     {p : U' ⟶ X} {q : V' ⟶ Y} (sq₁ : IsPullback g' f' f g) (sq₂ : IsPullback j' f'' f' j)
@@ -246,45 +254,21 @@ theorem isIso_rightAdjointBaseChange_app_iff_of_paste_of_torIndependent {g' : X'
         (twistedInverseImageAdjunction f (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
         (twistedInverseImageAdjunction f'
           (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))).app K))) := by
-  have hb₁ := isIso_twoSquare_natTrans_of_torIndependent sq₁ h₁
-  have hb₂ := isIso_twoSquare_natTrans_of_torIndependent sq₂ h₂
-  have hbO := isIso_twoSquare_natTrans_of_torIndependent sqO hO
+  have hb₁ := isIso_twoSquare_of_torIndependent sq₁ h₁
+  have hb₂ := isIso_twoSquare_of_torIndependent sq₂ h₂
+  have hbO := isIso_twoSquare_of_torIndependent sqO hO
   exact DCAG.CategoryTheory.BaseChange.isIso_rightAdjointBaseChange_app_iff_of_paste
-    (quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
-    (quasiCoherentDerivedAdjunction f' (isQuasicoherent_homology_derivedPullback' f')
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))
-    (quasiCoherentDerivedAdjunction f'' (isQuasicoherent_homology_derivedPullback' f'')
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs f''))
-    (quasiCoherentDerivedPullbackCompIso f' g)
-    (quasiCoherentDerivedPullbackCompIso g' f ≪≫ quasiCoherentDerivedPullbackCongr sq₁.w)
-    (quasiCoherentDerivedPullbackCompIso f'' j)
-    (quasiCoherentDerivedPullbackCompIso j' f' ≪≫ quasiCoherentDerivedPullbackCongr sq₂.w)
-    (quasiCoherentDerivedPullbackCompIso f'' q)
-    (quasiCoherentDerivedPullbackCompIso p f ≪≫ quasiCoherentDerivedPullbackCongr sqO.w)
+    _ _ _ _ _ _ _ _ _
     (quasiCoherentDerivedPullbackCongr hq.symm ≪≫ (quasiCoherentDerivedPullbackCompIso j g).symm)
     (quasiCoherentDerivedPullbackCompIso j' g' ≪≫ quasiCoherentDerivedPullbackCongr hp)
-    (twistedInverseImageAdjunction f (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
-    (twistedInverseImageAdjunction f' (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))
-    (twistedInverseImageAdjunction f'' (isQuasicoherent_homology_derivedPushforward_of_qcqs f''))
-    (quasiCoherentDerivedAdjunction g (isQuasicoherent_homology_derivedPullback' g)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs g))
-    (quasiCoherentDerivedAdjunction j (isQuasicoherent_homology_derivedPullback' j)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs j))
-    (quasiCoherentDerivedAdjunction q (isQuasicoherent_homology_derivedPullback' q)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs q))
-    (quasiCoherentDerivedAdjunction g' (isQuasicoherent_homology_derivedPullback' g')
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs g'))
-    (quasiCoherentDerivedAdjunction j' (isQuasicoherent_homology_derivedPullback' j')
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs j'))
-    (quasiCoherentDerivedAdjunction p (isQuasicoherent_homology_derivedPullback' p)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs p))
-    (quasiCoherentPullbackComparisonPaste g' f' f g j' f'' j p q sq₁.w sq₂.w sqO.w hp hq) K
+    _ _ _ _ _ _ _ _ _
+    (pullbackComparisonPaste_quasiCoherentDerivedPullback g' f' f g j' f'' j p q sq₁.w sq₂.w sqO.w
+      hp hq) K
 
-/-- **Two-out-of-three for the base change maps of [Stacks, Tag 0AA6] around two pasted cartesian
-squares**, `f` flat. If the base change map of the second square is invertible at `Lg^*K`, then
-that of the outer square is invertible at `K` exactly when `L(j')^*` of that of the first one is.
--/
+/-- **Two out of three for the base change maps of [Stacks, Tag 0AA6] of two pasted cartesian
+squares**, `f` flat.  If the base change map of the second square is invertible at `Lg^*K`, then the
+one of the outer rectangle is invertible at `K` if and only if `L(j')^*` of the one of the first
+square is. -/
 theorem isIso_rightAdjointBaseChange_app_iff_of_paste {g' : X' ⟶ X} {f' : X' ⟶ Y'}
     {f : X ⟶ Y} {g : Y' ⟶ Y} {j' : U' ⟶ X'} {f'' : U' ⟶ V'} {j : V' ⟶ Y'} {p : U' ⟶ X}
     {q : V' ⟶ Y} [Flat f] (sq₁ : IsPullback g' f' f g) (sq₂ : IsPullback j' f'' f' j)
@@ -345,6 +329,26 @@ theorem isIso_rightAdjointBaseChange_app_iff_of_paste {g' : X' ⟶ X} {f' : X' �
 
 end Paste
 
+/-- For `f' : X' ⟶ Y'` and `g : Y' ⟶ Y`, the inverse images in `X'` of the affine opens of `Y'` that
+`g` maps into an affine open of `Y` cover `X'`. -/
+theorem isOpenCover_preimage_affineOpens {X' Y' Y : Scheme.{u}} (f' : X' ⟶ Y') (g : Y' ⟶ Y) :
+    TopologicalSpace.IsOpenCover (fun i : {VV : Y.affineOpens × Y'.affineOpens //
+      (VV.2 : Y'.Opens) ≤ g ⁻¹ᵁ (VV.1 : Y.Opens)} ↦ f' ⁻¹ᵁ (i.1.2 : Y'.Opens)) := by
+  refine TopologicalSpace.IsOpenCover.mk (eq_top_iff.2 fun x _ ↦ ?_)
+  obtain ⟨V, hV⟩ := (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top Y)).exists_mem
+    (g.base (f'.base x))
+  obtain ⟨V', hV', hxV', hV'V⟩ :=
+    exists_isAffineOpen_mem_and_subset (x := f'.base x) (U := g ⁻¹ᵁ (V : Y.Opens)) hV
+  exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨(V, ⟨V', hV'⟩), hV'V⟩, hxV'⟩
+
+/-- For `f : X ⟶ Y` quasi-compact, `X` quasi-separated and `V` a quasi-compact open of `Y`, the
+inverse image of `V` is quasi-compact and quasi-separated. -/
+theorem compactSpace_and_quasiSeparatedSpace_preimage {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [QuasiCompact f] [QuasiSeparatedSpace X] (V : Y.Opens) [CompactSpace V.toScheme] :
+    CompactSpace (f ⁻¹ᵁ V).toScheme ∧ QuasiSeparatedSpace (f ⁻¹ᵁ V).toScheme :=
+  ⟨compactSpace_of_isPullback (isPullback_morphismRestrict f V).flip,
+    (f ⁻¹ᵁ V).ι.isOpenEmbedding.quasiSeparatedSpace⟩
+
 section Chart
 
 variable {X' X Y' Y : Scheme.{u}} [CompactSpace X'] [QuasiSeparatedSpace X'] [CompactSpace X]
@@ -352,9 +356,33 @@ variable {X' X Y' Y : Scheme.{u}} [CompactSpace X'] [QuasiSeparatedSpace X'] [Co
   [QuasiSeparatedSpace Y] {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
   [IsProper f] [Flat f] [LocallyOfFinitePresentation f]
 
-/-- **The base change map of [Stacks, Tag 0AA6] for `f` proper, flat and of finite presentation
-is invertible over an affine chart**: over affine opens `V' ⊆ g⁻¹V`, the restriction of
-`L(g')^* a(K) ⟶ a'(Lg^*K)` to `f'⁻¹V'` is invertible. -/
+/-- [Stacks, Tag 0AA8], part (1), for the base change map as
+`DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange`. -/
+private theorem isIso_rightAdjointBaseChange_app_of_flat_of_isAffine (sq : IsPullback g' f' f g)
+    [IsAffine Y] [IsAffine Y'] (K : quasiCoherentDerivedCategory Y) :
+    haveI := isIso_rightAdjointSquare_of_torIndependent sq (torIndependent_of_flat_left f g)
+    IsIso ((DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange
+      (quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f)
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
+      (quasiCoherentDerivedAdjunction f' (isQuasicoherent_homology_derivedPullback' f')
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))
+      (quasiCoherentDerivedAdjunction g (isQuasicoherent_homology_derivedPullback' g)
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs g))
+      (quasiCoherentDerivedAdjunction g' (isQuasicoherent_homology_derivedPullback' g')
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs g'))
+      (quasiCoherentDerivedPullbackCompIso f' g)
+      (quasiCoherentDerivedPullbackCompIso g' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w)
+      (twistedInverseImageAdjunction f (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
+      (twistedInverseImageAdjunction f'
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))).app K) := by
+  have hT := torIndependent_of_flat_left f g
+  have h := isIso_twistedInverseImageBaseChangeMap_app_of_flat sq hT K
+  have := isIso_twistedInverseImagePushforwardBaseChange_of_torIndependent sq hT
+  have := isIso_rightAdjointSquare_of_torIndependent sq hT
+  rwa [twistedInverseImageBaseChangeMap_eq_rightAdjointBaseChange] at h
+
+/-- For `f` proper, flat and of finite presentation and affine opens `V ⊆ Y` and `V' ⊆ g⁻¹(V)`, the
+base change map `L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible on `f'⁻¹(V')`. -/
 theorem isIso_map_rightAdjointBaseChange_app_of_isAffineOpen (sq : IsPullback g' f' f g)
     (V : Y.Opens) (hV : IsAffineOpen V) (V' : Y'.Opens) (hV' : IsAffineOpen V')
     (hVV' : V' ≤ g ⁻¹ᵁ V) (K : quasiCoherentDerivedCategory Y) :
@@ -381,53 +409,28 @@ theorem isIso_map_rightAdjointBaseChange_app_of_isAffineOpen (sq : IsPullback g'
   have : LocallyOfFinitePresentation f' := MorphismProperty.of_isPullback sq inferInstance
   have sq₂ := (isPullback_morphismRestrict f' V').flip
   have sqC := (isPullback_morphismRestrict f V).flip
-  have : CompactSpace (f' ⁻¹ᵁ V').toScheme := compactSpace_of_isPullback sq₂
-  have : QuasiSeparatedSpace (f' ⁻¹ᵁ V').toScheme :=
-    (f' ⁻¹ᵁ V').ι.isOpenEmbedding.quasiSeparatedSpace
-  have : CompactSpace (f ⁻¹ᵁ V).toScheme := compactSpace_of_isPullback sqC
-  have : QuasiSeparatedSpace (f ⁻¹ᵁ V).toScheme :=
-    (f ⁻¹ᵁ V).ι.isOpenEmbedding.quasiSeparatedSpace
+  obtain ⟨_, _⟩ := compactSpace_and_quasiSeparatedSpace_preimage f' V'
+  obtain ⟨_, _⟩ := compactSpace_and_quasiSeparatedSpace_preimage f V
   have : IsProper (f ∣_ V) := MorphismProperty.of_isPullback sqC inferInstance
   have : Flat (f ∣_ V) := MorphismProperty.of_isPullback sqC inferInstance
   have : LocallyOfFinitePresentation (f ∣_ V) :=
     MorphismProperty.of_isPullback sqC inferInstance
   have sqO := sq₂.paste_horiz sq
-  have hk : f' ⁻¹ᵁ V' ≤ g' ⁻¹ᵁ (f ⁻¹ᵁ V) := by
-    intro x hx
-    change f.base (g'.base x) ∈ V
-    rw [← Scheme.Hom.comp_apply, sq.w, Scheme.Hom.comp_apply]
-    exact hVV' hx
-  have hp : g'.resLE (f ⁻¹ᵁ V) (f' ⁻¹ᵁ V') hk ≫ (f ⁻¹ᵁ V).ι = (f' ⁻¹ᵁ V').ι ≫ g' :=
-    Scheme.Hom.resLE_comp_ι _ _
-  have hq : g.resLE V V' hVV' ≫ V.ι = V'.ι ≫ g := Scheme.Hom.resLE_comp_ι _ _
-  have sqD : IsPullback (g'.resLE (f ⁻¹ᵁ V) (f' ⁻¹ᵁ V') hk) (f' ∣_ V') (f ∣_ V)
-      (g.resLE V V' hVV') := by
-    refine IsPullback.of_right (by rw [hp, hq]; exact sqO) ?_ sqC
-    rw [← cancel_mono V.ι, Category.assoc, Category.assoc, morphismRestrict_ι, hq,
-      ← Category.assoc, hp, Category.assoc, sq.w, ← Category.assoc, ← Category.assoc,
-      morphismRestrict_ι]
-  -- the outer square is invertible through the second factorization
-  have hD := isIso_twistedInverseImageBaseChangeMap_app_of_flat sqD
-    (torIndependent_of_flat_left (f ∣_ V) (g.resLE V V' hVV'))
+  have sqD := DCAG.Cohomology.DerivedBaseChange.isPullback_resLE_morphismRestrict sq hVV'
+  have hD := isIso_rightAdjointBaseChange_app_of_flat_of_isAffine sqD
     ((quasiCoherentDerivedPullback' V.ι).obj K)
-  have := isIso_twistedInverseImagePushforwardBaseChange_of_torIndependent sqD
-    (torIndependent_of_flat_left (f ∣_ V) (g.resLE V V' hVV'))
-  have := isIso_rightAdjointSquare_of_torIndependent sqD
-    (torIndependent_of_flat_left (f ∣_ V) (g.resLE V V' hVV'))
-  rw [twistedInverseImageBaseChangeMap_eq_rightAdjointBaseChange] at hD
   have hC := isIso_rightAdjointBaseChange_app_of_isOpenImmersion_of_flat _ _ _ _ sqC K
-  have hO := (isIso_rightAdjointBaseChange_app_iff_of_paste sqC sqD sqO hp hq K hD).2
-    (Functor.map_isIso _ _)
+  have hO := (isIso_rightAdjointBaseChange_app_iff_of_paste sqC sqD sqO
+    (Scheme.Hom.resLE_comp_ι _ _) (Scheme.Hom.resLE_comp_ι _ _) K hD).2 (Functor.map_isIso _ _)
   have hB := isIso_rightAdjointBaseChange_app_of_isOpenImmersion_of_flat _ _ _ _ sq₂
     ((quasiCoherentDerivedPullback' g).obj K)
   exact (isIso_rightAdjointBaseChange_app_iff_of_paste sq sq₂ sqO rfl rfl K hB).1 hO
 
 end Chart
 
-/-- **[Stacks, Tag 0AAB].** Let `g : Y' ⟶ Y` be a morphism of quasi-compact and quasi-separated
-schemes and `f : X ⟶ Y` proper, flat and of finite presentation, with base change
-`f' : X' ⟶ Y'`. Then the base change map `L(g')^* a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is an
-isomorphism for every `K ∈ D_QCoh(𝒪_Y)`. -/
+/-- **[Stacks, Tag 0AAB].**  Let `g : Y' ⟶ Y` be a morphism of quasi-compact and quasi-separated
+schemes and `f : X ⟶ Y` proper, flat and of finite presentation.  Then the base change map
+`L(g')^*a(K) ⟶ a'(Lg^*K)` of [Stacks, Tag 0AA6] is invertible for every `K ∈ D_QCoh(𝒪_Y)`. -/
 @[stacks 0AAB]
 theorem isIso_twistedInverseImageBaseChangeMap_app_of_isProper_of_flat {X' X Y' Y : Scheme.{u}}
     [CompactSpace Y'] [QuasiSeparatedSpace Y'] [CompactSpace Y] [QuasiSeparatedSpace Y]
@@ -457,16 +460,9 @@ theorem isIso_twistedInverseImageBaseChangeMap_app_of_isProper_of_flat {X' X Y' 
     (torIndependent_of_flat_left f g)
   have := isIso_rightAdjointSquare_of_torIndependent sq (torIndependent_of_flat_left f g)
   rw [twistedInverseImageBaseChangeMap_eq_rightAdjointBaseChange sq]
-  let I := {VV : Y.affineOpens × Y'.affineOpens // (VV.2 : Y'.Opens) ≤ g ⁻¹ᵁ (VV.1 : Y.Opens)}
-  have hU : TopologicalSpace.IsOpenCover (fun i : I => f' ⁻¹ᵁ (i.1.2 : Y'.Opens)) := by
-    refine TopologicalSpace.IsOpenCover.mk (eq_top_iff.2 fun x _ => ?_)
-    obtain ⟨V, hV⟩ := (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top Y)).exists_mem
-      (g.base (f'.base x))
-    obtain ⟨V', hV', hxV', hV'V⟩ :=
-      exists_isAffineOpen_mem_and_subset (x := f'.base x) (U := g ⁻¹ᵁ (V : Y.Opens)) hV
-    exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨(V, ⟨V', hV'⟩), hV'V⟩, hxV'⟩
-  exact isIso_of_forall_isIso_quasiCoherentDerivedPullback _ hU _ fun i =>
-    isIso_map_rightAdjointBaseChange_app_of_isAffineOpen sq _ i.1.1.2 _ i.1.2.2 i.2 K
+  exact isIso_of_forall_isIso_quasiCoherentDerivedPullback _
+    (isOpenCover_preimage_affineOpens f' g) _ fun i ↦
+      isIso_map_rightAdjointBaseChange_app_of_isAffineOpen sq _ i.1.1.2 _ i.1.2.2 i.2 K
 
 
 end DCAG.Duality

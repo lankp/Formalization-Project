@@ -2,132 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/MiddleDegrees.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Algebra.Homology.HomologicalComplex
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.RingTheory.Localization.BaseChange
 public import Preliminaries.CommutativeAlgebra.Cech.Substrate
 public import SchemeTheory.CohomologyOfSchemes.TopDegree
 
 /-!
-# Acyclicity of the Čech complex of `𝒪(d)` on projective space
+# The Čech complex of a twisting sheaf in monomials
 
-Projective `n`-space over a ring `R` is covered by the `n + 1` standard opens `D₊(T₀), …,
-D₊(Tₙ)`, and the degree-`q` term of the ordered Čech complex of that cover for `𝒪(d)` is indexed
-by the `(q + 1)`-element sets `S ⊆ {0, …, n}`, its `S`-component being the degree-`d` part of
-`R[T₀, …, Tₙ][1/∏_{i ∈ S} Tᵢ]` — the module
-`DCAG.ProjectiveSpace.Cohomology.twistChart R n d S` of the monomial model. This file writes
-that complex down for every `n` and every `d`, as the single module `LaurentCochain R n` of
-Laurent coefficient families indexed by *all* index sets together with the submodules
-`laurentCechCochains R n d q` cutting out one degree, and proves it acyclic in the whole range
-where `Hᵠ(ℙⁿ_R, 𝒪(d))` vanishes.
-
-The engine is a contracting homotopy, exactly the one in the Stacks proof of Tag 01XT. That
-proof splits the complex into its `ℤ^{n+1}`-weight summands, and for a weight `e` with
-`NEG(e) = {i | eᵢ < 0}` neither empty nor everything picks an index `i_fix ∉ NEG(e)` and
-contracts the weight-`e` summand by adjoining `i_fix` to the index set. Here the weight splitting
-is not performed: the homotopy `laurentCechHomotopy` adjoins to the index set, monomial by
-monomial, the *least* index at which the exponent vector is nonnegative — the predicate
-`IsFirstNonneg`, selected with `Finsupp.filter`. That is a canonical choice of `i_fix`, uniform
-in the weight, so a single linear map on `LaurentCochain R n` carries all the weight-wise
-homotopies at once and `laurentCechDiff_laurentCechHomotopy_add` is the identity `dh + hd = 1`
-with one hypothesis: that no monomial occurring in the cochain has *all* exponents negative.
-
-Every vanishing range of `Hᵠ(ℙⁿ_R, 𝒪(d))` is that hypothesis in a different guise.
-
-* `0 < q < n`: a degree-`q` cochain lives on index sets of size `q + 1 ≤ n`, so some variable is
-  not inverted and its exponent is nonnegative (`exists_nonneg_of_mem_laurentCechCochains`).
-* `-n ≤ d`, any `q > 0`, the top degree included: there is no degree-`d` Laurent monomial in
-  `n + 1` variables with every exponent negative at all
-  (`exists_nonneg_of_mem_laurentCechCochains_of_le`, from
-  `negativeLaurentMonomials_eq_empty_iff`).
-* `q > n`: there is no cochain, the index sets being too large
-  (`laurentCechCochains_eq_bot`).
-* `q = 0` and `d < 0`: here the homotopy is unavailable — the identity `dh + hd = 1` needs a
-  cochain of positive degree — and the vanishing is instead the cocycle condition
-  (`apply_singleton_eq_of_laurentCechDiff_eq_zero`) together with
-  `twistChart_eq_bot_of_neg`.
+Let `R` be a ring, `n : ℕ` and `d : ℤ`.  The sections of `𝒪(d)` over the open `D₊(∏_{i ∈ S} Tᵢ)` of
+the projective space are the families of coefficients of Laurent monomials in `twistChart R n d S`.
+The Čech complex of `𝒪(d)` for the standard covering is described by these families.
 
 ## Main definitions
 
-* `DCAG.ProjectiveSpace.Cohomology.IsFirstNonneg` — `i` is the least index at which an
-  exponent vector is nonnegative.
-* `DCAG.ProjectiveSpace.Cohomology.LaurentCochain` — Čech cochains of the standard cover with
-  Laurent coefficients, all degrees at once.
-* `DCAG.ProjectiveSpace.Cohomology.laurentCechDiff` — the Čech differential
-  `(d c)_S = ∑_{i ∈ S} (-1)^{pos of i in S} c_{S ∖ {i}}`.
-* `DCAG.ProjectiveSpace.Cohomology.laurentCechHomotopy` — the contracting homotopy.
-* `DCAG.ProjectiveSpace.Cohomology.laurentCechCochains` — the degree-`q` Čech cochains for
-  `𝒪(d)`, as a submodule.
-* `DCAG.ProjectiveSpace.Cohomology.laurentCechDiffRestrict` — the differential as a map of
-  those submodules.
-* `DCAG.ProjectiveSpace.Cohomology.laurentDiagonalCochain` — a polynomial section read as a
-  degree-zero Čech cochain, the same section on every standard open.
-* `DCAG.ProjectiveSpace.Cohomology.laurentTopCechDiff` — the differential out of degree
-  `n - 1`, read as a map into the sections on the total intersection.
+* `DCAG.ProjectiveSpace.Cohomology.LaurentCochain`: the families of Laurent polynomials indexed by
+  the sets of indices.
+* `DCAG.ProjectiveSpace.Cohomology.laurentCechCochains`: the Čech cochains of degree `q` of `𝒪(d)`.
+* `DCAG.ProjectiveSpace.Cohomology.laurentCechDiff`,
+  `DCAG.ProjectiveSpace.Cohomology.laurentCechDiffRestrict`: the Čech differential.
+* `DCAG.ProjectiveSpace.Cohomology.laurentCechHomotopy`: a contracting homotopy outside the
+  monomials with negative exponents.
+* `DCAG.ProjectiveSpace.Cohomology.laurentCechCohomologyZeroEquiv`: the cocycles of degree zero are
+  the sections of the chart with no variable inverted.
 
 ## Main results
 
-* `sum_filter_isFirstNonneg` — a Laurent coefficient family with no all-negative monomial is the
-  sum of its parts of given least nonnegative exponent. This is the weight splitting, in the one
-  form the homotopy needs.
-* `cechSign_mul_cechSign_erase` — the sign cancellation between deleting `i` then adjoining `j`
-  and adjoining `j` then deleting `i`, which is why the homotopy works.
-* `laurentCechDiff_comp_self` — the differential squares to zero.
-* `laurentCechDiff_laurentCechHomotopy_add` — **`dh + hd = 1`** away from the all-negative
-  monomials.
-* `exists_laurentCechDiff_eq` — **`Hᵠ(ℙⁿ_R, 𝒪(d)) = 0` for `0 < q < n`**, every `d`; and
-  `range_laurentCechDiffRestrict` as an equality of cocycles and coboundaries.
-* `laurentCechCochains_eq_bot` — **`Hᵠ = 0` for `q > n`.**
-
-The two degrees that do carry cohomology are identified in the same complex, so that the whole
-of Tag 01XT is a statement about it:
-
-* `laurentCechCohomologyZeroEquiv` — **`H⁰` is the module of polynomial sections**, for `0 < n`;
-  with `twistChartEmptyLinearEquiv` that is the degree-`d` homogeneous polynomials for `0 ≤ d`.
-* `range_laurentTopCechDiff` — **the top-degree differential has the same image as
-  `topCechDiff`**, so `topCechCohomologyEquiv` computes `Hⁿ` of this complex: the
-  free module on the degree-`d` Laurent monomials with every exponent negative.
-
-## Implementation notes
-
-The cochains are a *plain function type* on `Finset (Fin (n + 1))`, not a dependent product over
-the `(q + 1)`-element sets of the submodules `twistChart R n d S`, and the degree and the
-section conditions are hypotheses (membership in `laurentCechCochains`) rather than part of the
-type. That is what keeps the file free of transport: the Čech and homotopy formulas rewrite the
-index set — `insert j (S.erase i) = (insert j S).erase i` — under the cochain, and with a
-non-dependent index that is `congrArg`, whereas in the dependent product each such step is an
-`Eq.rec` between two spellings of one module. Both maps are therefore defined on all of
-`LaurentCochain R n` and shown to respect the submodules separately
-(`laurentCechDiff_mem_laurentCechCochains`, `laurentCechHomotopy_mem_laurentCechCochains`).
-
-Three small lemmas are restatements rather than new facts, and the reason is spelling in each
-case: `filter_sum` is `map_sum` for `Finsupp.filterAddHom`, put at the `Finsupp.filter` spelling
-`rw` can match; `sum_sum_erase_eq_zero` is `Cech.double_sum_antisymm_zero` in the `erase` form
-the Čech differential produces instead of the complement form, and without its `Fintype`
-hypothesis; and `cechSign_smul_cechSign_smul` is `Tag0G6J.cechSign_mul_self` in the
-scalar-action form, restated because that lemma's file imports normed-ring theory.
-
-`Tag0G6J.cechComplex_nullHomotopic` is the same contraction for the extended alternating Čech
-complex of a family `f` with some `f i` a unit, and it is *not* used here. Routing the weight-`e`
-summand through it needs, besides that homotopy, a direct-sum decomposition of this complex over
-`ℤ^{n+1}`, an order-reindexing of the sets `S ⊇ NEG(e)` by `S ∖ NEG(e)` carrying a sign
-rescaling (the Čech sign of inserting `j` counts the elements of `NEG(e)` below `j` as well), a
-degree shift by `#NEG(e)`, and the identification of `LocalizedModule (Submonoid.powers 1) R`
-with `R`. The homotopy is the cheapest of those five, and writing it directly in the monomial
-model replaces the other four by `Finsupp.filter`.
-
-No `@[stacks]` attribute is attached. Tag 01XT needs, besides the monomial computation here and
-in `DCAG.ProjectiveSpace.Cohomology.TopDegree`, the identification of the Čech complex of the
-standard cover with these charts for general `n` — available at the pin only for `n = 1`, in
-`StacksFrontier.AlgebraicGeometry.ProjectiveSpace.CechComparison.OverlapRestriction` — and the
-comparison of Čech with derived cohomology, Tag 01XD.
+* `DCAG.ProjectiveSpace.Cohomology.range_laurentCechDiffRestrict`: the complex is exact in the
+  degrees `0 < q < n`.
+* `DCAG.ProjectiveSpace.Cohomology.laurentCechCochains_eq_bot`: it is zero above the degree `n`.
+* `DCAG.ProjectiveSpace.Cohomology.range_laurentTopCechDiff`: the image of its last differential.
 
 ## References
 
 * [Stacks Project, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT)
-* [Stacks Project, Tag 0G6J](https://stacks.math.columbia.edu/tag/0G6J)
-* [Stacks Project, Tag 01XD](https://stacks.math.columbia.edu/tag/01XD)
 -/
 
 @[expose] public noncomputable section
@@ -142,25 +57,22 @@ variable {R : Type u} [CommRing R] {n : ℕ} {d : ℤ} {q : ℕ}
 
 section FirstNonneg
 
-/-- `IsFirstNonneg e i` says that `i` is the least index at which the exponent vector `e` is
-nonnegative. For a Laurent monomial of `ℙⁿ` this is the first variable along which it is
-regular. -/
+/-- The index `i` is the least one at which the vector `e` of exponents is nonnegative. -/
 def IsFirstNonneg (e : Fin (n + 1) → ℤ) (i : Fin (n + 1)) : Prop :=
   0 ≤ e i ∧ ∀ j < i, e j < 0
 
-/-- Being the least index with a nonnegative exponent is decidable, so the parts of a Laurent
-coefficient family of given least nonnegative exponent can be cut out with `Finsupp.filter`. -/
+/-- It is decidable whether `i` is the least index with nonnegative exponent. -/
 instance (e : Fin (n + 1) → ℤ) : DecidablePred (IsFirstNonneg e) := fun i =>
   decidable_of_iff (0 ≤ e i ∧ ∀ j < i, e j < 0) Iff.rfl
 
-/-- An exponent vector with a nonnegative entry has a least one. -/
+/-- A vector of exponents with a nonnegative entry has a least index with nonnegative entry. -/
 theorem exists_isFirstNonneg {e : Fin (n + 1) → ℤ} (he : ∃ i, 0 ≤ e i) :
     ∃ i, IsFirstNonneg e i := by
   obtain ⟨i, hi⟩ := he
   obtain ⟨m, hm, hmin⟩ := wellFounded_lt.has_min {k : Fin (n + 1) | 0 ≤ e k} ⟨i, hi⟩
   exact ⟨m, hm, fun j hj => not_le.1 fun h => hmin j h hj⟩
 
-/-- There is at most one least nonnegative entry. -/
+/-- The least index with nonnegative entry is unique. -/
 theorem isFirstNonneg_unique {e : Fin (n + 1) → ℤ} {i j : Fin (n + 1)}
     (hi : IsFirstNonneg e i) (hj : IsFirstNonneg e j) : i = j := by
   rcases lt_trichotomy i j with h | h | h
@@ -168,9 +80,8 @@ theorem isFirstNonneg_unique {e : Fin (n + 1) → ℤ} {i j : Fin (n + 1)}
   · exact h
   · exact absurd hj.1 (not_le.2 (hi.2 j h))
 
-/-- **Splitting a Laurent coefficient family by the least nonnegative exponent.** If every
-monomial occurring in `x` has some nonnegative exponent, then `x` is the sum over `i` of the part
-of `x` whose least nonnegative exponent is `i`. -/
+/-- If every monomial occurring in `x` has some nonnegative exponent, then `x` is the sum over `i`
+of the part of `x` whose least nonnegative exponent is `i`. -/
 theorem sum_filter_isFirstNonneg (x : (Fin (n + 1) → ℤ) →₀ R)
     (hx : ∀ e ∈ x.support, ∃ i, 0 ≤ e i) :
     ∑ i : Fin (n + 1), Finsupp.filter (fun e => IsFirstNonneg e i) x = x := by
@@ -187,8 +98,7 @@ theorem sum_filter_isFirstNonneg (x : (Fin (n + 1) → ℤ) →₀ R)
           fun hcon => hj (isFirstNonneg_unique hcon hi)),
       Finsupp.filter_apply_pos (fun e' => IsFirstNonneg e' i) x hi]
 
-/-- Filtering commutes with finite sums. This is `map_sum` for `Finsupp.filterAddHom`, restated
-at the `Finsupp.filter` spelling so that `rw` can see it. -/
+/-- `Finsupp.filter` commutes with finite sums. -/
 theorem filter_sum {ι : Type*} (p : (Fin (n + 1) → ℤ) → Prop) [DecidablePred p]
     (s : Finset ι) (f : ι → ((Fin (n + 1) → ℤ) →₀ R)) :
     Finsupp.filter p (∑ i ∈ s, f i) = ∑ i ∈ s, Finsupp.filter p (f i) :=
@@ -206,16 +116,13 @@ theorem neg_one_pow_mul_eq_neg {a b c e : ℕ} (h : a + b + 1 = c + e ∨ c + e 
   · rw [← h, pow_succ]; ring
   · rw [← h, pow_succ]; ring
 
-/-- **Applying the Čech sign twice is the identity.** `Tag0G6J.cechSign_mul_self` is the same
-fact for the product of the two signs; it is restated here in the scalar-action form the Čech
-homotopy uses, and because its file imports the normed-ring theory this one has no use for. -/
+/-- The multiplication with a Čech sign, applied twice, is the identity. -/
 theorem cechSign_smul_cechSign_smul {M : Type*} [AddCommGroup M] (S : Finset (Fin (n + 1)))
     (i : Fin (n + 1)) (x : M) : Cech.cechSign S i • Cech.cechSign S i • x = x := by
   rw [smul_smul, Cech.cechSign, ← pow_add, Even.neg_one_pow ⟨_, rfl⟩, one_smul]
 
-/-- **Sign cancellation between the two ways of reaching `insert j (S.erase i)`**, for `i ∈ S`
-and `j ∉ S`: deleting `i` from `S` and then adjoining `j`, against adjoining `j` to `S` and then
-deleting `i`. This is what makes the contracting homotopy of the Čech complex work. -/
+/-- For `i ∈ S` and `j ∉ S`, removing `i` and then adjoining `j` has the opposite sign of adjoining
+`j` and then removing `i`. -/
 theorem cechSign_mul_cechSign_erase {S : Finset (Fin (n + 1))} {i j : Fin (n + 1)}
     (hi : i ∈ S) (hj : j ∉ S) :
     Cech.cechSign S i * Cech.cechSign (S.erase i) j
@@ -228,16 +135,15 @@ theorem cechSign_mul_cechSign_erase {S : Finset (Fin (n + 1))} {i j : Fin (n + 1
   · have hmem : i ∈ Finset.filter (fun x => x < j) S := Finset.mem_filter.2 ⟨hi, h⟩
     have hpos : 0 < (Finset.filter (fun x => x < j) S).card := Finset.card_pos.2 ⟨i, hmem⟩
     rw [Finset.card_erase_of_mem hmem, ite_eq_right (show ¬ j < i from not_lt.2 h.le)]
-    omega
+    lia
   · have hnot : i ∉ Finset.filter (fun x => x < j) S := fun hcon =>
       absurd (Finset.mem_filter.1 hcon).2 (not_lt.2 h.le)
     have hnot2 : j ∉ Finset.filter (fun x => x < i) S := fun hcon =>
       hj (Finset.mem_filter.1 hcon).1
     rw [Finset.erase_eq_of_notMem hnot, ite_eq_left h, Finset.card_insert_of_notMem hnot2]
-    omega
+    lia
 
-/-- **Sign antisymmetry of the double Čech differential**: the two orders of deleting `i` and `j`
-from `S` carry opposite signs. -/
+/-- The two orders of removing `i` and `j` from `S` have opposite signs. -/
 theorem cechSign_mul_cechSign_erase_swap {S : Finset (Fin (n + 1))} {i j : Fin (n + 1)}
     (hi : i ∈ S) (hj : j ∈ S) (hij : i ≠ j) :
     Cech.cechSign S i * Cech.cechSign (S.erase i) j
@@ -251,18 +157,16 @@ theorem cechSign_mul_cechSign_erase_swap {S : Finset (Fin (n + 1))} {i j : Fin (
     have hnot : j ∉ Finset.filter (fun x => x < i) S := fun hcon =>
       absurd (Finset.mem_filter.1 hcon).2 (not_lt.2 h.le)
     rw [Finset.card_erase_of_mem hmem, Finset.erase_eq_of_notMem hnot]
-    omega
+    lia
   · have hmem : j ∈ Finset.filter (fun x => x < i) S := Finset.mem_filter.2 ⟨hj, h⟩
     have hpos : 0 < (Finset.filter (fun x => x < i) S).card := Finset.card_pos.2 ⟨j, hmem⟩
     have hnot : i ∉ Finset.filter (fun x => x < j) S := fun hcon =>
       absurd (Finset.mem_filter.1 hcon).2 (not_lt.2 h.le)
     rw [Finset.card_erase_of_mem hmem, Finset.erase_eq_of_notMem hnot]
-    omega
+    lia
 
-/-- A double sum of an antisymmetric family over the ordered pairs of distinct elements of a
-finite set vanishes. `Cech.double_sum_antisymm_zero` is the same statement for the pairs *outside*
-a given set, over a `Fintype`; this is the `erase` form the Čech differential produces, and it
-needs no `Fintype`. -/
+/-- The double sum of an antisymmetric family over the ordered pairs of distinct elements of a
+finite set is zero. -/
 theorem sum_sum_erase_eq_zero {α : Type*} [DecidableEq α] {M : Type*} [AddCommGroup M]
     (S : Finset α) (g : α → α → M)
     (hg : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → g i j = -g j i) :
@@ -297,15 +201,13 @@ end Signs
 
 section Complex
 
-/-- Čech cochains of the standard cover of `ℙⁿ_R` with Laurent coefficients, all degrees at once:
-one Laurent coefficient family for each set of indices, the degree-`q` part being the families
-concentrated on the `(q + 1)`-element sets. -/
+/-- The families of Laurent polynomials, given by their coefficients, indexed by the sets of indices
+of the standard covering; reducible, for the module structure. -/
 abbrev LaurentCochain (R : Type u) [CommRing R] (n : ℕ) : Type u :=
   Finset (Fin (n + 1)) → ((Fin (n + 1) → ℤ) →₀ R)
 
-/-- **The Čech differential of the standard cover of `ℙⁿ_R` in the monomial model**:
-`(d c)_S = ∑_{i ∈ S} (-1)^{pos of i in S} c_{S ∖ {i}}`. It raises the cardinality of the index
-set, hence the Čech degree, by one. -/
+/-- The Čech differential `(d c)_S = ∑_{i ∈ S} ± c_{S ∖ {i}}`, the sign given by the position of `i`
+in `S`. -/
 def laurentCechDiff (R : Type u) [CommRing R] (n : ℕ) :
     LaurentCochain R n →ₗ[R] LaurentCochain R n where
   toFun c S := ∑ i ∈ S, Cech.cechSign S i • c (S.erase i)
@@ -316,12 +218,12 @@ def laurentCechDiff (R : Type u) [CommRing R] (n : ℕ) :
     simp only [Pi.smul_apply, Finset.smul_sum, RingHom.id_apply]
     exact Finset.sum_congr rfl fun i _ => smul_comm _ r _
 
-/-- The Čech differential on the index set `S`, as a signed sum over the faces of `S`. -/
+/-- The value of the Čech differential at `S` is `∑_{i ∈ S} ± c_{S ∖ {i}}`. -/
 @[simp]
 theorem laurentCechDiff_apply (c : LaurentCochain R n) (S : Finset (Fin (n + 1))) :
     laurentCechDiff R n c S = ∑ i ∈ S, Cech.cechSign S i • c (S.erase i) := rfl
 
-/-- **The Čech differential squares to zero.** -/
+/-- The Čech differential squares to zero. -/
 theorem laurentCechDiff_comp_self :
     (laurentCechDiff R n).comp (laurentCechDiff R n) = 0 := by
   refine LinearMap.ext fun c => funext fun S => ?_
@@ -332,10 +234,8 @@ theorem laurentCechDiff_comp_self :
   refine sum_sum_erase_eq_zero S _ fun i hi j hj hij => ?_
   rw [cechSign_mul_cechSign_erase_swap hi hj hij, neg_smul, Finset.erase_right_comm]
 
-/-- **The contracting homotopy of the Čech complex of the standard cover of `ℙⁿ_R`.** On the
-monomial of weight `e` it adjoins to the index set the least index `i` at which `e` is
-nonnegative, with the Čech sign; the Stacks proof of Tag 01XT chooses such an index once per
-weight, and `IsFirstNonneg` is the canonical choice. -/
+/-- The homotopy `h`: the value of `h c` at `T` is the sum over `i ∉ T`, with the Čech sign, of the
+part of `c` at `T ∪ {i}` on the monomials with first nonnegative exponent at `i`. -/
 def laurentCechHomotopy (R : Type u) [CommRing R] (n : ℕ) :
     LaurentCochain R n →ₗ[R] LaurentCochain R n where
   toFun c T := ∑ i ∈ Tᶜ, Cech.cechSign T i •
@@ -347,15 +247,14 @@ def laurentCechHomotopy (R : Type u) [CommRing R] (n : ℕ) :
     simp only [Pi.smul_apply, Finsupp.filter_smul, Finset.smul_sum, RingHom.id_apply]
     exact Finset.sum_congr rfl fun i _ => smul_comm _ r _
 
-/-- The contracting homotopy on the index set `T`: for each index `i` outside `T`, the part of
-`c` at `insert i T` whose least nonnegative exponent is `i`, with the Čech sign. -/
+/-- The value of `h c` at `T` is the sum over `i ∉ T`, with the Čech sign, of the part of `c` at `T
+∪ {i}` on the monomials with first nonnegative exponent at `i`. -/
 @[simp]
 theorem laurentCechHomotopy_apply (c : LaurentCochain R n) (T : Finset (Fin (n + 1))) :
     laurentCechHomotopy R n c T = ∑ i ∈ Tᶜ, Cech.cechSign T i •
       Finsupp.filter (fun e => IsFirstNonneg e i) (c (insert i T)) := rfl
 
-/-- The part of `d ∘ h` at the index set `S` that does not come from re-adjoining a deleted
-index. -/
+/-- The value of `d (h c)` at `S` as a double sum. -/
 theorem laurentCechDiff_laurentCechHomotopy_apply (c : LaurentCochain R n)
     (S : Finset (Fin (n + 1))) :
     laurentCechDiff R n (laurentCechHomotopy R n c) S
@@ -374,8 +273,7 @@ theorem laurentCechDiff_laurentCechHomotopy_apply (c : LaurentCochain R n)
     exact congrArg _ (Finset.sum_congr rfl fun j _ => smul_smul _ _ _)
   rw [laurentCechDiff_apply, Finset.sum_congr rfl key, Finset.sum_add_distrib]
 
-/-- The part of `h ∘ d` at the index set `S` that does not come from deleting the adjoined
-index. -/
+/-- The value of `h (d c)` at `S` as a double sum. -/
 theorem laurentCechHomotopy_laurentCechDiff_apply (c : LaurentCochain R n)
     (S : Finset (Fin (n + 1))) :
     laurentCechHomotopy R n (laurentCechDiff R n c) S
@@ -397,10 +295,7 @@ theorem laurentCechHomotopy_laurentCechDiff_apply (c : LaurentCochain R n)
       rw [Finsupp.filter_smul, smul_smul, Finset.erase_insert_of_ne hne]
   rw [laurentCechHomotopy_apply, Finset.sum_congr rfl key, Finset.sum_add_distrib]
 
-/-- **`d h + h d = 1`: the Čech complex of the standard cover of `ℙⁿ_R` is contractible in the
-monomial model, away from the all-negative monomials.** The hypothesis is that every monomial
-occurring in `c` has a nonnegative exponent, which for a Čech cochain of degree `q` holds as soon
-as `q + 1 ≤ n`. -/
+/-- If every monomial in `c` has a nonnegative exponent, then `d (h c) + h (d c) = c`. -/
 theorem laurentCechDiff_laurentCechHomotopy_add (c : LaurentCochain R n)
     (hc : ∀ (S : Finset (Fin (n + 1))) (e : Fin (n + 1) → ℤ), e ∈ (c S).support → ∃ i, 0 ≤ e i) :
     laurentCechDiff R n (laurentCechHomotopy R n c)
@@ -425,10 +320,8 @@ end Complex
 
 section Cochains
 
-/-- **The degree-`q` ordered Čech cochains of the standard cover of `ℙⁿ_R` for `𝒪(d)`, in the
-monomial model**: the Laurent coefficient families concentrated on the `(q + 1)`-element index
-sets `S` whose value at `S` is a degree-`d` section over `D₊(∏_{i ∈ S} Tᵢ)`, i.e. lies in
-`twistChart R n d S`. -/
+/-- The Čech cochains of degree `q` of `𝒪(d)`: the families with value in `twistChart R n d S` at
+the sets `S` with `q + 1` elements and zero at the other sets. -/
 def laurentCechCochains (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ) :
     Submodule R (LaurentCochain R n) where
   carrier := {c | (∀ S : Finset (Fin (n + 1)), c S ∈ twistChart R n d (S : Set (Fin (n + 1)))) ∧
@@ -439,13 +332,27 @@ def laurentCechCochains (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ) 
   smul_mem' r c h := ⟨fun S => Submodule.smul_mem _ r (h.1 S), fun S hS => by
     rw [Pi.smul_apply, h.2 S hS, smul_zero]⟩
 
-/-- Membership in the degree-`q` Čech cochains, unfolded. -/
+/-- The condition for a family to be a Čech cochain of degree `q`. -/
 @[simp]
 theorem mem_laurentCechCochains {c : LaurentCochain R n} :
     c ∈ laurentCechCochains R n d q ↔
       (∀ S : Finset (Fin (n + 1)), c S ∈ twistChart R n d (S : Set (Fin (n + 1)))) ∧
         ∀ S : Finset (Fin (n + 1)), S.card ≠ q + 1 → c S = 0 :=
   Iff.rfl
+
+/-- The family with value `x` at a set `S` with `q + 1` elements and zero at the other sets is a
+Čech cochain of degree `q`, if `x` lies in `twistChart R n d S`. -/
+theorem single_mem_laurentCechCochains {S : Finset (Fin (n + 1))} (hS : S.card = q + 1)
+    {x : (Fin (n + 1) → ℤ) →₀ R} (hx : x ∈ twistChart R n d (S : Set (Fin (n + 1)))) :
+    (Pi.single S x : LaurentCochain R n) ∈ laurentCechCochains R n d q := by
+  refine ⟨fun T => ?_, fun T hT => ?_⟩
+  · rcases eq_or_ne T S with rfl | h
+    · rwa [Pi.single_eq_same]
+    · rw [Pi.single_eq_of_ne h]
+      exact zero_mem _
+  · rw [Pi.single_eq_of_ne]
+    rintro rfl
+    exact hT hS
 
 /-- The Čech differential takes degree-`q` cochains to degree-`(q + 1)` cochains. -/
 theorem laurentCechDiff_mem_laurentCechCochains {c : LaurentCochain R n}
@@ -458,9 +365,7 @@ theorem laurentCechDiff_mem_laurentCechCochains {c : LaurentCochain R n}
     rw [(mem_laurentCechCochains.1 hc).2 (S.erase i) (fun hcon => hS ?_), smul_zero]
     rw [← Finset.card_erase_add_one hi, hcon]
 
-/-- The contracting homotopy takes degree-`(q + 1)` cochains to degree-`q` cochains: filtering by
-`IsFirstNonneg · i` before adjoining `i` is exactly what keeps the result a section over the
-smaller open. -/
+/-- The homotopy maps the cochains of degree `q + 1` to cochains of degree `q`. -/
 theorem laurentCechHomotopy_mem_laurentCechCochains {c : LaurentCochain R n}
     (hc : c ∈ laurentCechCochains R n d (q + 1)) :
     laurentCechHomotopy R n c ∈ laurentCechCochains R n d q := by
@@ -479,42 +384,35 @@ theorem laurentCechHomotopy_mem_laurentCechCochains {c : LaurentCochain R n}
   · refine Finset.sum_eq_zero fun i hi => ?_
     have hcard := Finset.card_insert_of_notMem (Finset.mem_compl.1 hi)
     have hz : c (insert i T) = 0 :=
-      (mem_laurentCechCochains.1 hc).2 (insert i T) (by omega)
+      (mem_laurentCechCochains.1 hc).2 (insert i T) (by lia)
     rw [hz, Finsupp.filter_zero, smul_zero]
 
-/-- **A Čech cochain of degree `q ≤ n - 1` has no all-negative monomial.** Its value at `S` is a
-section over `D₊(∏_{i ∈ S} Tᵢ)` with `#S = q + 1 ≤ n`, so some variable is not inverted and the
-corresponding exponent is nonnegative. This is the hypothesis of
-`laurentCechDiff_laurentCechHomotopy_add`. -/
+/-- For `q < n`, every monomial in a Čech cochain of degree `q` has a nonnegative exponent. -/
 theorem exists_nonneg_of_mem_laurentCechCochains (hq : q + 1 ≤ n) {c : LaurentCochain R n}
     (hc : c ∈ laurentCechCochains R n d q) (S : Finset (Fin (n + 1)))
     (e : Fin (n + 1) → ℤ) (he : e ∈ (c S).support) : ∃ i, 0 ≤ e i := by
   by_cases hS : S.card = q + 1
   · have hne : Sᶜ.Nonempty := Finset.card_pos.1 (by
-      rw [Finset.card_compl, Fintype.card_fin, hS]; omega)
+      rw [Finset.card_compl, Fintype.card_fin, hS]; lia)
     obtain ⟨k, hk⟩ := hne
     exact ⟨k, ((mem_laurentCechCochains.1 hc).1 S (Finset.mem_coe.2 he)).2 k
       fun hcon => Finset.mem_compl.1 hk (Finset.mem_coe.1 hcon)⟩
   · rw [(mem_laurentCechCochains.1 hc).2 S hS] at he
     exact absurd he (by simp)
 
-/-- **Above degree `n` the standard cover of `ℙⁿ_R` has no Čech cochains at all**: a cochain of
-degree `q > n` would be concentrated on the `(q + 1)`-element subsets of an `(n + 1)`-element
-set. Hence `Hᵠ(ℙⁿ_R, 𝒪(d)) = 0` for `q > n` already at the level of cochains. -/
+/-- There are no nonzero Čech cochains of degree `q > n`. -/
 theorem laurentCechCochains_eq_bot (hq : n < q) : laurentCechCochains R n d q = ⊥ := by
   refine le_antisymm (fun c hc => (Submodule.mem_bot R).2 (funext fun S => ?_)) bot_le
   refine (mem_laurentCechCochains.1 hc).2 S fun hcon => ?_
   have h := S.card_le_univ
   rw [hcon, Fintype.card_fin] at h
-  omega
+  lia
 
 end Cochains
 
 section Vanishing
 
-/-- **Čech cocycles with no all-negative monomial are coboundaries.** The coboundary is the
-explicit value of the contracting homotopy; this is the engine behind every vanishing range of
-`Hᵠ(ℙⁿ_R, 𝒪(d))` except `q = n, d < -n`. -/
+/-- A Čech cocycle in which every monomial has a nonnegative exponent is a coboundary. -/
 theorem exists_laurentCechDiff_eq_of_exists_nonneg {c : LaurentCochain R n}
     (hc : c ∈ laurentCechCochains R n d (q + 1))
     (hnn : ∀ (S : Finset (Fin (n + 1))) (e : Fin (n + 1) → ℤ), e ∈ (c S).support → ∃ i, 0 ≤ e i)
@@ -524,21 +422,19 @@ theorem exists_laurentCechDiff_eq_of_exists_nonneg {c : LaurentCochain R n}
   have h := laurentCechDiff_laurentCechHomotopy_add c hnn
   rwa [hdc, map_zero, add_zero] at h
 
-/-- **The middle-degree Čech cohomology of `𝒪(d)` on `ℙⁿ_R` vanishes, in the monomial model.**
-For `0 < q + 1 < n` every degree-`(q + 1)` Čech cocycle of the standard cover is the Čech
-coboundary of the explicit degree-`q` cochain `laurentCechHomotopy R n c`, for every `d`. -/
+/-- For `q + 1 < n`, a Čech cocycle of degree `q + 1` is a coboundary. -/
 theorem exists_laurentCechDiff_eq (hq : q + 2 ≤ n) {c : LaurentCochain R n}
     (hc : c ∈ laurentCechCochains R n d (q + 1)) (hdc : laurentCechDiff R n c = 0) :
     ∃ b ∈ laurentCechCochains R n d q, laurentCechDiff R n b = c :=
   exists_laurentCechDiff_eq_of_exists_nonneg hc
-    (exists_nonneg_of_mem_laurentCechCochains (by omega) hc) hdc
+    (exists_nonneg_of_mem_laurentCechCochains (by lia) hc) hdc
 
-/-- The Čech differential as a map of Čech cochain modules of the standard cover of `ℙⁿ_R`. -/
+/-- The Čech differential from the cochains of degree `q` to those of degree `q + 1`. -/
 def laurentCechDiffRestrict (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ) :
     laurentCechCochains R n d q →ₗ[R] laurentCechCochains R n d (q + 1) :=
   (laurentCechDiff R n).restrict fun _ hc => laurentCechDiff_mem_laurentCechCochains hc
 
-/-- The restricted differential is the ambient one. -/
+/-- The differential of cochains is the restriction of `laurentCechDiff`. -/
 @[simp]
 theorem laurentCechDiffRestrict_coe (c : laurentCechCochains R n d q) :
     (laurentCechDiffRestrict R n d q c : LaurentCochain R n) = laurentCechDiff R n c :=
@@ -553,7 +449,8 @@ theorem range_laurentCechDiffRestrict_le_ker :
   change laurentCechDiff R n (laurentCechDiff R n (b : LaurentCochain R n)) = 0
   exact LinearMap.congr_fun laurentCechDiff_comp_self (b : LaurentCochain R n)
 
-/-- Coboundaries are all the cocycles as soon as every cocycle is the differential of a cochain. -/
+/-- If every cocycle of degree `q + 1` is the differential of a cochain of degree `q`, then the
+image of the differential is the kernel of the next one. -/
 private theorem range_laurentCechDiffRestrict_eq_ker
     (h : ∀ c ∈ laurentCechCochains R n d (q + 1), laurentCechDiff R n c = 0 →
       ∃ b ∈ laurentCechCochains R n d q, laurentCechDiff R n b = c) :
@@ -563,8 +460,7 @@ private theorem range_laurentCechDiffRestrict_eq_ker
     obtain ⟨b, hb, hbc⟩ := h c c.2 (congrArg Subtype.val (LinearMap.mem_ker.1 hc))
     exact ⟨⟨b, hb⟩, Subtype.ext hbc⟩
 
-/-- **`Hᵠ(ℙⁿ_R, 𝒪(d)) = 0` for `0 < q < n`, at the Čech level in the monomial model**: the
-cocycles in degree `q + 1` are exactly the coboundaries from degree `q`, for every `d`. -/
+/-- For `q + 1 < n`, the Čech complex of `𝒪(d)` is exact in degree `q + 1`. -/
 theorem range_laurentCechDiffRestrict (hq : q + 2 ≤ n) :
     LinearMap.range (laurentCechDiffRestrict R n d q)
       = LinearMap.ker (laurentCechDiffRestrict R n d (q + 1)) :=
@@ -580,8 +476,8 @@ theorem cechSign_pair_right {a b : Fin (n + 1)} (hab : a < b) :
     Cech.cechSign ({a, b} : Finset (Fin (n + 1))) b = -1 := by
   simp [Cech.cechSign, Finset.filter_insert, Finset.filter_singleton, hab]
 
-/-- **The Čech differential on an overlap of two standard opens is the difference of the two
-restrictions.** -/
+/-- The Čech differential on an overlap of two standard opens is the difference of the two
+restrictions. -/
 theorem laurentCechDiff_apply_pair (c : LaurentCochain R n) {a b : Fin (n + 1)} (hab : a < b) :
     laurentCechDiff R n c {a, b} = c {b} - c {a} := by
   have hne : a ≠ b := ne_of_lt hab
@@ -592,9 +488,7 @@ theorem laurentCechDiff_apply_pair (c : LaurentCochain R n) {a b : Fin (n + 1)} 
   rw [laurentCechDiff_apply, Finset.sum_pair hne, cechSign_pair_left hab,
     cechSign_pair_right hab, h1, h2, one_smul, neg_one_smul, sub_eq_add_neg]
 
-/-- **The degree-zero Čech cocycle condition**: a Čech cocycle of degree zero of the standard
-cover takes one common value on all the standard opens, because any two indices form an
-overlap. -/
+/-- A Čech cocycle of degree zero has the same value on all standard opens. -/
 theorem apply_singleton_eq_of_laurentCechDiff_eq_zero {c : LaurentCochain R n}
     (hc : laurentCechDiff R n c = 0) (i j : Fin (n + 1)) : c {i} = c {j} := by
   have key : ∀ a b : Fin (n + 1), a < b → c {a} = c {b} := by
@@ -607,17 +501,15 @@ theorem apply_singleton_eq_of_laurentCechDiff_eq_zero {c : LaurentCochain R n}
   · rw [h]
   · exact (key j i h).symm
 
-/-- A degree-`d` polynomial section of `𝒪(d)` read as a degree-zero Čech cochain of the standard
-cover of `ℙⁿ_R`: the same section on each standard open `D₊(Tᵢ)`, and zero in all other
-degrees. -/
+/-- The cochain of degree zero with value a given section on every standard open. -/
 def laurentDiagonalCochain (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) :
     twistChart R n d (∅ : Set (Fin (n + 1))) →ₗ[R] LaurentCochain R n where
   toFun z S := if S.card = 1 then (z : (Fin (n + 1) → ℤ) →₀ R) else 0
   map_add' z w := funext fun S => by by_cases hS : S.card = 1 <;> simp [hS]
   map_smul' r z := funext fun S => by by_cases hS : S.card = 1 <;> simp [hS]
 
-/-- The diagonal cochain is the given section on every one-element index set and zero
-elsewhere. -/
+/-- The value of `laurentDiagonalCochain` is the given section at a set with one element and zero
+otherwise. -/
 @[simp]
 theorem laurentDiagonalCochain_apply (z : twistChart R n d (∅ : Set (Fin (n + 1))))
     (S : Finset (Fin (n + 1))) :
@@ -625,7 +517,8 @@ theorem laurentDiagonalCochain_apply (z : twistChart R n d (∅ : Set (Fin (n + 
       if S.card = 1 then (z : (Fin (n + 1) → ℤ) →₀ R) else 0 :=
   rfl
 
-/-- A polynomial section, read diagonally, is a Čech cochain of degree zero. -/
+/-- For a section of degree `d` of the chart with no variable inverted, `laurentDiagonalCochain` is
+a Čech cochain of degree zero. -/
 theorem laurentDiagonalCochain_mem (z : twistChart R n d (∅ : Set (Fin (n + 1)))) :
     laurentDiagonalCochain R n d z ∈ laurentCechCochains R n d 0 := by
   refine ⟨fun S => ?_, fun S hS => ?_⟩
@@ -637,7 +530,7 @@ theorem laurentDiagonalCochain_mem (z : twistChart R n d (∅ : Set (Fin (n + 1)
       exact zero_mem _
   · rw [laurentDiagonalCochain_apply, ite_eq_right (by simpa using hS)]
 
-/-- A polynomial section, read diagonally, is a Čech cocycle. -/
+/-- The cochain `laurentDiagonalCochain` is a cocycle. -/
 theorem laurentCechDiff_laurentDiagonalCochain (z : twistChart R n d (∅ : Set (Fin (n + 1)))) :
     laurentCechDiff R n (laurentDiagonalCochain R n d z) = 0 := by
   have key : ∀ u v : Fin (n + 1), u < v →
@@ -655,15 +548,15 @@ theorem laurentCechDiff_laurentDiagonalCochain (z : twistChart R n d (∅ : Set 
     refine Finset.sum_eq_zero fun i hi => ?_
     have hcard := Finset.card_erase_of_mem hi
     have hpos := Finset.card_pos.2 ⟨i, hi⟩
-    rw [laurentDiagonalCochain_apply, ite_eq_right (by omega), smul_zero]
+    rw [laurentDiagonalCochain_apply, ite_eq_right (by lia), smul_zero]
 
-/-- Distinct polynomial sections give distinct diagonal cochains. -/
+/-- The map `laurentDiagonalCochain` is injective. -/
 theorem laurentDiagonalCochain_injective :
     Function.Injective (laurentDiagonalCochain R n d) := fun z w h =>
   Subtype.ext (by simpa using congrFun h ({0} : Finset (Fin (n + 1))))
 
-/-- A degree-`d` polynomial section read as a degree-zero Čech cocycle of the standard cover of
-`ℙⁿ_R`. -/
+/-- The homomorphism from the sections of degree `d` of the chart with no variable inverted to the
+cocycles of degree zero. -/
 def laurentDiagonalCocycle (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) :
     twistChart R n d (∅ : Set (Fin (n + 1))) →ₗ[R]
       LinearMap.ker (laurentCechDiffRestrict R n d 0) :=
@@ -679,12 +572,8 @@ theorem laurentDiagonalCocycle_coe (z : twistChart R n d (∅ : Set (Fin (n + 1)
       = laurentDiagonalCochain R n d z :=
   rfl
 
-/-- **`H⁰(ℙⁿ_R, 𝒪(d))` is the module of polynomial sections, at the Čech level in the monomial
-model**, for `0 < n`: a degree-zero Čech cocycle of the standard cover has one common value,
-which is then regular along every variable. Composing with
-`DCAG.ProjectiveSpace.Cohomology.twistChartEmptyLinearEquiv` identifies it with the degree-`d`
-homogeneous polynomials in `T₀, …, Tₙ` when `0 ≤ d`, and
-`ker_laurentCechDiffRestrict_zero_eq_bot` is the same statement for `d < 0`. -/
+/-- For `n > 0`, the isomorphism of the sections of degree `d` of the chart with no variable
+inverted with the Čech cocycles of degree zero. -/
 def laurentCechCohomologyZeroEquiv (hn : 0 < n) :
     twistChart R n d (∅ : Set (Fin (n + 1))) ≃ₗ[R]
       LinearMap.ker (laurentCechDiffRestrict R n d 0) :=
@@ -711,17 +600,14 @@ def laurentCechCohomologyZeroEquiv (hn : 0 < n) :
             (mem_laurentCechCochains.1 (c : laurentCechCochains R n d 0).2).2 S
               (by simpa using hS)]⟩
 
-/-- **The top-degree Čech differential of the standard cover of `ℙ^{m+1}_R`**, read as a map into
-the degree-`d` Laurent sections on the total intersection `D₊(T₀ ⋯ T_{m+1})`: a Čech cochain of
-degree `m` is sent to the value of its coboundary on the only index set of size `m + 2`. -/
+/-- The last Čech differential, with values in the sections over `D₊(T₀ ⋯ Tₙ)`, for `n = m + 1`. -/
 def laurentTopCechDiff (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
     laurentCechCochains R (m + 1) d m →ₗ[R] ((Fin (m + 1 + 1) → ℤ) →₀ R) :=
   (LinearMap.proj (R := R) (φ := fun _ : Finset (Fin (m + 1 + 1)) =>
       ((Fin (m + 1 + 1) → ℤ) →₀ R)) Finset.univ).comp
     ((laurentCechDiff R (m + 1)).comp (laurentCechCochains R (m + 1) d m).subtype)
 
-/-- The top-degree differential, as the signed sum of the `n + 1` codimension-one faces of the
-total index set. -/
+/-- The last Čech differential as a sum over the omitted index. -/
 @[simp]
 theorem laurentTopCechDiff_apply {m : ℕ} (b : laurentCechCochains R (m + 1) d m) :
     laurentTopCechDiff R m d b = ∑ i : Fin (m + 1 + 1), Cech.cechSign Finset.univ i •
@@ -735,11 +621,7 @@ theorem coe_univ_erase (m : ℕ) (i : Fin (m + 1 + 1)) :
   rw [Finset.coe_erase, Finset.coe_univ]
   exact (Set.compl_eq_univ_sdiff _).symm
 
-/-- **The top-degree Čech differential of this complex has the same image as
-`DCAG.ProjectiveSpace.Cohomology.topCechDiff`.** Hence the top-degree computation —
-`topCechDiff_sup_negativeTwistPart`, `isCompl_negativeTwistPart` and `topCechCohomologyEquiv` —
-computes the degree-`(m+1)` cohomology of the complex of this file, and all of
-`Hᵠ(ℙⁿ_R, 𝒪(d))` becomes a statement about one Čech complex. -/
+/-- The image of the last Čech differential is that of `topCechDiff`. -/
 theorem range_laurentTopCechDiff (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
     LinearMap.range (laurentTopCechDiff R m d)
       = LinearMap.range (topCechDiff R (m + 1) d) := by
@@ -753,38 +635,19 @@ theorem range_laurentTopCechDiff (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
     exact (mem_laurentCechCochains.1 b.2).1 _
   · have hcard : (Finset.univ.erase i).card = m + 1 := by
       rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
-      omega
-    have hmemb : (fun S : Finset (Fin (m + 1 + 1)) =>
-        if S = Finset.univ.erase i then Cech.cechSign Finset.univ i • x else 0)
-          ∈ laurentCechCochains R (m + 1) d m := by
-      refine ⟨fun S => ?_, fun S hS => ?_⟩
-      · change (if S = Finset.univ.erase i then Cech.cechSign Finset.univ i • x else 0)
-          ∈ twistChart R (m + 1) d (S : Set (Fin (m + 1 + 1)))
-        by_cases hSi : S = Finset.univ.erase i
-        · rw [ite_eq_left hSi, hSi, coe_univ_erase m i]
-          exact zsmul_mem hx _
-        · rw [ite_eq_right hSi]
-          exact zero_mem _
-      · change (if S = Finset.univ.erase i then Cech.cechSign Finset.univ i • x else 0) = 0
-        refine ite_eq_right fun hSi => hS ?_
-        rw [hSi]
-        exact hcard
-    refine ⟨⟨_, hmemb⟩, ?_⟩
+      lia
+    have hx' : Cech.cechSign Finset.univ i • x ∈ twistChart R (m + 1) d
+        ((Finset.univ.erase i : Finset (Fin (m + 1 + 1))) : Set (Fin (m + 1 + 1))) := by
+      rw [coe_univ_erase m i]
+      exact zsmul_mem hx _
+    refine ⟨⟨_, single_mem_laurentCechCochains hcard hx'⟩, ?_⟩
     rw [laurentTopCechDiff_apply]
     refine (Finset.sum_eq_single_of_mem i (Finset.mem_univ i) fun j _ hj => ?_).trans ?_
-    · have hne : Finset.univ.erase j ≠ Finset.univ.erase i := fun hcon => by
-        have hmem : i ∈ Finset.univ.erase j :=
-          Finset.mem_erase.2 ⟨fun h => hj h.symm, Finset.mem_univ i⟩
-        rw [hcon] at hmem
-        exact (Finset.mem_erase.1 hmem).1 rfl
-      change Cech.cechSign Finset.univ j •
-        (if Finset.univ.erase j = Finset.univ.erase i then
-          Cech.cechSign Finset.univ i • x else 0) = 0
-      rw [ite_eq_right hne, smul_zero]
-    · change Cech.cechSign Finset.univ i •
-        (if Finset.univ.erase i = Finset.univ.erase i then
-          Cech.cechSign Finset.univ i • x else 0) = x
-      rw [ite_eq_left rfl, cechSign_smul_cechSign_smul]
+    · have hne : Finset.univ.erase j ≠ Finset.univ.erase i := fun h =>
+        hj (Finset.erase_injOn _ (Finset.mem_coe.2 (Finset.mem_univ j))
+          (Finset.mem_coe.2 (Finset.mem_univ i)) h)
+      exact (congrArg _ (Pi.single_eq_of_ne hne _)).trans (smul_zero _)
+    · exact (congrArg _ (Pi.single_eq_same _ _)).trans (cechSign_smul_cechSign_smul _ i x)
 
 end Vanishing
 

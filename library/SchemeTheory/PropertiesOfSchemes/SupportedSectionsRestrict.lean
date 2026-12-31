@@ -2,50 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/SupportedSectionsRestrict.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.Divisors.SupportedQuotient.Basic
 public import SchemeTheory.MoreOnFlatness.Flattening.SupportedSectionsFlatPullback
 
 /-!
-# Sections supported in a subset, under isomorphisms and under restriction to an open
+# Sections with support, isomorphisms and restriction to an open
 
-Let `X` be a scheme and `Z ⊆ X` a subset. The submodule
-`AlgebraicGeometry.Scheme.Modules.supportedSectionsSubmodule Z F` of the sections of `F`
-supported in `Z` is invariant under isomorphism of `F`, and it commutes with restriction along an
-open immersion `j : Y ⟶ X` once `Z` is replaced by its inverse image. This file records both,
-together with the resulting comparisons of the quotients `F / Γ_Z(F)`.
-
-Those quotients are the strict transforms of [Stacks, Tag 080D], so the two comparisons are what
-lets a strict transform be computed on an open.
+Let `Z` be a subset of a scheme `X` and `F` a module.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.mem_supportedSectionsSubmodule_iso_iff`: membership in the
-  submodule of sections supported in `Z` is detected across an isomorphism.
-* `AlgebraicGeometry.Scheme.Modules.supportedSectionsRestrictIso`: the sections supported in `Z`,
-  restricted along an open immersion, are the sections of the restriction supported in the
-  inverse image of `Z`.
-* `AlgebraicGeometry.Scheme.Modules.pullbackSupportedQuotientIso`: the quotient by the sections
-  supported in `Z` commutes with pullback along an open immersion.
+* `AlgebraicGeometry.Scheme.Modules.supportedSectionsRestrictIso`: the submodule of sections with
+  support in `Z` commutes with restriction along an open immersion.
+* `AlgebraicGeometry.Scheme.Modules.pullbackSupportedQuotientIso`: so does the quotient by it.
 
-## Implementation notes
+## Main results
 
-The germ criterion `AlgebraicGeometry.Scheme.Modules.mem_supportedSectionsSubmodule_iff` is the
-only input: membership is the vanishing of every germ outside `Z`, and the germs of a restricted
-module are the germs of the module at the image points
-(`AlgebraicGeometry.Scheme.Modules.germ_restrictStalkNatIso_hom_app`). The pullback statement is
-deduced from the restriction statement across
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`, which is also what makes the
-restriction functor's preservation of cokernels available for the pullback.
-
-The invariance of the quotient under an isomorphism of the ambient module is
-`DCAG.SupportedQuotient.supportedSectionsCokernelIso`
-(`library/SchemeTheory/MoreOnFlatness/Flattening/SupportedSectionsFlatPullback.lean`), which
-is imported rather than restated here, along with the submodule transport
-`DCAG.SupportedQuotient.submoduleIso` it is built from.
+* `AlgebraicGeometry.Scheme.Modules.mem_supportedSectionsSubmodule_iso_iff`: isomorphisms preserve
+  sections with support in `Z`.
 
 ## References
 
@@ -63,10 +41,8 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}}
 
-/-! ### Invariance under isomorphism -/
-
-/-- **Sections supported in a subset are detected across an isomorphism.** -/
-public lemma mem_supportedSectionsSubmodule_iso_iff (Z : Set X) {F G : X.Modules} (e : F ≅ G)
+/-- A section has support in `Z` if and only if its image under an isomorphism has. -/
+lemma mem_supportedSectionsSubmodule_iso_iff (Z : Set X) {F G : X.Modules} (e : F ≅ G)
     (U : X.Opens) (s : Γ(F, U)) :
     e.hom.app U s ∈ (supportedSectionsSubmodule Z G).toSubmodule.obj (op U) ↔
       s ∈ (supportedSectionsSubmodule Z F).toSubmodule.obj (op U) := by
@@ -77,12 +53,9 @@ public lemma mem_supportedSectionsSubmodule_iso_iff (Z : Set X) {F G : X.Modules
       (congrArg (fun k : F ⟶ F ↦ k.val.app (op U)) e.hom_inv_id) s
   rwa [hcancel] at ht
 
-/-! ### Restriction to an open -/
-
-/-- **Sections supported in a subset, seen on an open.** For an open immersion `j`, a section of
-the restriction of `F` along `j` is supported in the inverse image of `Z` exactly when the
-corresponding section of `F` over the image open is supported in `Z`. -/
-public lemma mem_supportedSectionsSubmodule_restrict_iff {Y : Scheme.{u}} (j : Y ⟶ X)
+/-- A section of the restriction of `F` along an open immersion `j` has support in the preimage of
+`Z` if and only if the section of `F` over the image has support in `Z`. -/
+lemma mem_supportedSectionsSubmodule_restrict_iff {Y : Scheme.{u}} (j : Y ⟶ X)
     [IsOpenImmersion j] (Z : Set X) (F : X.Modules) (U : Y.Opens) (s : Γ(F.restrict j, U)) :
     s ∈ (supportedSectionsSubmodule (j.base ⁻¹' Z) (F.restrict j)).toSubmodule.obj (op U) ↔
       (restrictAppIso j F U).hom s ∈
@@ -104,9 +77,9 @@ public lemma mem_supportedSectionsSubmodule_restrict_iff {Y : Scheme.{u}} (j : Y
       ((restrictStalkNatIso j x).hom.app F)).injective ?_
     exact ((key x hx).trans (hs (j.base x) ⟨x, hx, rfl⟩ hxZ)).trans (map_zero _).symm
 
-/-- `AlgebraicGeometry.Scheme.Modules.mem_supportedSectionsSubmodule_restrict_iff` with the
-subset on the source given by an equation rather than as a literal inverse image. -/
-public lemma mem_supportedSectionsSubmodule_restrict_iff' {Y : Scheme.{u}} (j : Y ⟶ X)
+/-- A section of the restriction of `F` along an open immersion `j` has support in `Z' = j⁻¹(Z)` if
+and only if the section of `F` over the image has support in `Z`. -/
+lemma mem_supportedSectionsSubmodule_restrict_iff' {Y : Scheme.{u}} (j : Y ⟶ X)
     [IsOpenImmersion j] (Z : Set X) (Z' : Set Y) (hZ : Z' = j.base ⁻¹' Z) (F : X.Modules)
     (U : Y.Opens) (s : Γ(F.restrict j, U)) :
     s ∈ (supportedSectionsSubmodule Z' (F.restrict j)).toSubmodule.obj (op U) ↔
@@ -115,8 +88,9 @@ public lemma mem_supportedSectionsSubmodule_restrict_iff' {Y : Scheme.{u}} (j : 
   subst hZ
   exact mem_supportedSectionsSubmodule_restrict_iff j Z F U s
 
-/-- **The sections supported in a subset commute with restriction to an open.** -/
-public def supportedSectionsRestrictIso {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
+/-- The restriction of the submodule of sections with support in `Z` is that of the sections of the
+restriction with support in the preimage. -/
+def supportedSectionsRestrictIso {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
     (Z : Set X) (F : X.Modules) :
     (supportedSectionsObj Z F).restrict j ≅
       supportedSectionsObj (j.base ⁻¹' Z) (F.restrict j) := by
@@ -142,19 +116,18 @@ public def supportedSectionsRestrictIso {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenIm
           naturality := by intros; rfl } }
   exact ⟨φ, ψ, rfl, rfl⟩
 
-/-- The comparison of the supported sections over an open is compatible with the two
-inclusions. -/
+/-- The isomorphism `supportedSectionsRestrictIso` commutes with the inclusions. -/
 @[reassoc]
-public lemma supportedSectionsRestrictIso_hom_ι {Y : Scheme.{u}} (j : Y ⟶ X)
+lemma supportedSectionsRestrictIso_hom_ι {Y : Scheme.{u}} (j : Y ⟶ X)
     [IsOpenImmersion j] (Z : Set X) (F : X.Modules) :
     (supportedSectionsRestrictIso j Z F).hom ≫
         supportedSectionsι (j.base ⁻¹' Z) (F.restrict j) =
       (restrictFunctor j).map (supportedSectionsι Z F) :=
   rfl
 
-/-- **The quotient by the sections supported in a subset commutes with pullback along an open
-immersion.** -/
-public def pullbackSupportedQuotientIso {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
+/-- The quotient by the sections with support in `Z` commutes with pullback along an open
+immersion. -/
+def pullbackSupportedQuotientIso {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
     (Z : Set X) (F : X.Modules) :
     (Scheme.Modules.pullback j).obj (cokernel (supportedSectionsι Z F)) ≅
       cokernel (supportedSectionsι (j.base ⁻¹' Z) ((Scheme.Modules.pullback j).obj F)) :=
@@ -167,10 +140,9 @@ public def pullbackSupportedQuotientIso {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenIm
     _root_.DCAG.SupportedQuotient.supportedSectionsCokernelIso (j.base ⁻¹' Z)
       ((restrictFunctorIsoPullback j).app F)
 
-/-- **The quotient by the sections supported in a subset is computed on an open.** This is
-`AlgebraicGeometry.Scheme.Modules.pullbackSupportedQuotientIso` with the subset on the source
-given by an equation and the module on the source given up to isomorphism. -/
-public def supportedQuotientRestrictIso {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
+/-- The quotient by the sections with support in `Z` commutes with pullback along an open immersion,
+for a module isomorphic to the pullback and a subset equal to the preimage. -/
+def supportedQuotientRestrictIso {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
     (Z : Set X) (Z' : Set Y) (hZ : Z' = j.base ⁻¹' Z) (A : X.Modules) (A' : Y.Modules)
     (e : A' ≅ (Scheme.Modules.pullback j).obj A) :
     cokernel (supportedSectionsι Z' A') ≅
@@ -180,5 +152,3 @@ public def supportedQuotientRestrictIso {Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenIm
     (pullbackSupportedQuotientIso j Z A).symm
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

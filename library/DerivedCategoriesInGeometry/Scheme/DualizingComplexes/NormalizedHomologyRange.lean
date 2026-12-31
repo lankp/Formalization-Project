@@ -2,26 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/NormalizedHomologyRange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedInjectiveAmplitude
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.Normalized
-public import Preliminaries.MoreOnAlgebra.Dualizing.Gluing
 
 /-!
 # The degrees in which a normalized dualizing complex has cohomology
 
-Let `A` be a Noetherian local ring of dimension `d` and let `ω_A^•` be a normalized dualizing
-complex. Then `H^i(ω_A^•)` can be nonzero only for `-d ≤ i ≤ 0`.
+Let `A` be a Noetherian local ring of dimension `d` and let `ω` be a normalized dualizing complex.
+Then `H^i(ω)` can be nonzero only for `-d ≤ i ≤ 0`.
 
 ## Main results
 
-* `Dualizing.isZero_homology_of_pos` — no cohomology in positive degrees.
-* `Dualizing.mem_Icc_of_not_isZero_homology` — nonvanishing cohomology forces `i ∈ [-d, 0]`.
-* `Dualizing.mem_Icc_of_nontrivial_homology` — the same with nonvanishing read as
-  `Nontrivial` of the underlying module.
+* `Dualizing.mem_Icc_of_not_isZero_homology`: nonvanishing cohomology forces `i ∈ [-d, 0]`.
+* `Dualizing.mem_Icc_of_nontrivial_homology`: the same for a nontrivial cohomology module.
 
 ## References
 
@@ -40,36 +38,26 @@ namespace Dualizing
 
 variable {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
 
-/-- **A normalized dualizing complex has no cohomology in positive degrees.** -/
-theorem isZero_homology_of_pos (K : DerivedCategory (ModuleCat.{u} A))
-    (hK : IsNormalizedDualizingComplex.{u, u} K) (d : ℕ)
-    (hd : ringKrullDim A = (d : WithBot ℕ∞)) (i : ℤ) (hi : 0 < i) :
-    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) :=
-  isZero_homology_of_hasInjectiveAmplitude
-    (hasInjectiveAmplitude_neg_ringKrullDim K hK d hd) i (Or.inr hi)
-
-/-- **The cohomology of a normalized dualizing complex lives in degrees `-d` through `0`.** Over
-a Noetherian local ring of dimension `d`, if `H^i(ω_A^•) ≠ 0` then `-d ≤ i ≤ 0`. -/
+/-- Over a Noetherian local ring of dimension `d` with normalized dualizing complex `ω`, if
+`H^i(ω) ≠ 0` then `-d ≤ i ≤ 0`. -/
 theorem mem_Icc_of_not_isZero_homology (K : DerivedCategory (ModuleCat.{u} A))
     (hK : IsNormalizedDualizingComplex.{u, u} K) (d : ℕ)
     (hd : ringKrullDim A = (d : WithBot ℕ∞)) (i : ℤ)
     (hi : ¬ IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K)) :
-    i ∈ Set.Icc (-(d : ℤ)) 0 := by
-  refine ⟨?_, ?_⟩
-  · by_contra hlow
-    exact hi (isZero_homology_of_lt_neg_ringKrullDim K hK d hd i (by omega))
-  · by_contra hhigh
-    exact hi (isZero_homology_of_pos K hK d hd i (by omega))
+    i ∈ Set.Icc (-(d : ℤ)) 0 :=
+  ⟨not_lt.mp fun h ↦ hi (isZero_homology_of_lt_neg_ringKrullDim K hK d hd i h),
+    not_lt.mp fun h ↦ hi (isZero_homology_of_hasInjectiveAmplitude
+      (hasInjectiveAmplitude_neg_ringKrullDim K hK d hd) i (.inr h))⟩
 
-/-- Over a Noetherian local ring of dimension `d`, if the underlying module of `H^i(ω_A^•)` is
-nontrivial then `-d ≤ i ≤ 0`. -/
+/-- Over a Noetherian local ring of dimension `d` with normalized dualizing complex `ω`, if the
+module `H^i(ω)` is nontrivial then `-d ≤ i ≤ 0`. -/
 theorem mem_Icc_of_nontrivial_homology (K : DerivedCategory (ModuleCat.{u} A))
     (hK : IsNormalizedDualizingComplex.{u, u} K) (d : ℕ)
     (hd : ringKrullDim A = (d : WithBot ℕ∞)) (i : ℤ)
     (hi : Nontrivial ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K)) :
     i ∈ Set.Icc (-(d : ℤ)) 0 :=
-  mem_Icc_of_not_isZero_homology K hK d hd i fun hzero =>
-    (not_subsingleton_iff_nontrivial.mpr hi) (ModuleCat.isZero_iff_subsingleton.mp hzero)
+  mem_Icc_of_not_isZero_homology K hK d hd i fun hzero ↦
+    not_subsingleton_iff_nontrivial.mpr hi (ModuleCat.isZero_iff_subsingleton.mp hzero)
 
 end Dualizing
 

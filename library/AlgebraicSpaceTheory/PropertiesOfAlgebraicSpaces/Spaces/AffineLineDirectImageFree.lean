@@ -2,64 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineLineDirectImageFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineBaseTerminalChartIsomorphismDetection
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineAlgebraAntiEquivalenceObstruction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FreeModuleSections
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.DirectImageAlgebraFactorization
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DirectImageAlgebraChartSections
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DirectImageChartProjectionRepresentable
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeIso
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.MeromorphicFunctions
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforward
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealQuasicoherent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.DirectImageAlgebraModule
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FreeModuleQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartwiseIsomorphismDetection
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DirectImageRepresentable
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.TerminalAffineChartIso
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.AffineSpaceSiteObject
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatGlobalSectionsRingHom
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeMap
-public import Mathlib.AlgebraicGeometry.AffineSpace
-public import Mathlib.RingTheory.MvPolynomial.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.Divisors.AssociatedPoints.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import SchemeTheory.Divisors.AssociatedPoints.Reduced
+public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 
 /-!
 # The direct image of the structure sheaf of the affine line is free
 
-Let `S` be an affine scheme in a big fppf site, let `Y = h_S` be the algebraic space it
-represents, let `X = h_{𝔸¹_S}` and let `f : X ⟶ Y` be the structure morphism. Then the direct
-image `f_*𝒪_X` of the structure sheaf on the small étale site of `Y` is a free `𝒪_Y`-module of
-countable rank:
+Let `S` be an affine scheme in a big fppf site, let `Y = h_S` be the algebraic space it represents,
+let `X = h_{𝔸¹_S}` and let `f : X ⟶ Y` be the structure morphism. Then the direct image `f_*𝒪_X` of
+the structure sheaf on the small étale site of `Y` is a free `𝒪_Y`-module of countable rank:
 
 `f_*𝒪_X ≅ 𝒪_Y^{⊕ ℕ}`.
 
-This is the étale form of `DCAG.Duality.AffineLine.pushforwardStructureSheafIso`, the input of
-[Stacks, Tag 0GEU] that `R𝓗om_{𝒪_Y}(Rf_*𝒪_X, 𝒪_Y)` is a product of copies of `𝒪_Y`, and so it
-is the input of [Stacks, Tag 0GG3].
-
 ## Main results
 
-* `AlgebraicGeometry.Space.nonempty_free_iso_of_basis` — a quasi-coherent module on an algebraic
+* `AlgebraicGeometry.Space.nonempty_free_iso_of_basis`: a quasi-coherent module on an algebraic
   space with a terminal affine chart `V₀`, whose sections over `V₀` are a free module, is free.
-* `AlgebraicGeometry.Space.affineSpaceGlobalSectionsBasis` — `Γ(𝔸ⁿ_T, 𝒪)` is free over `Γ(T, 𝒪)`
-  for an affine scheme `T`, on the monomials.
-* `AlgebraicGeometry.Space.nonempty_affineLineDirectImageFreeIso` — `f_*𝒪_X ≅ 𝒪_Y^{⊕ ℕ}`.
-
-## Implementation notes
-
-*Freeness is detected on the terminal chart.* A morphism of quasi-coherent modules on an
-algebraic space with a terminal affine chart `V₀` is invertible as soon as it is bijective on the
-sections over `V₀` (`AlgebraicGeometry.Space.isIso_of_bijective_val_app_isTerminal`, by
-Descent, Proposition 03DX (2)), and the sections of `𝒪_Y^{⊕ I}` over an affine chart are the
-finitely supported families (`AlgebraicGeometry.Space.bijective_freeSectionsMap_of_isAffine`). So
-a basis of the sections over `V₀` produces the isomorphism.
-
-*The sections of `f_*𝒪_X` over `V₀`.* They are the regular functions on the scheme `X ×_Y V₀`
-(`AlgebraicGeometry.Space.pushforwardAlgebraSectionsIso`), the structure map being pullback
-along the projection (`AlgebraicGeometry.Space.fSharp_app_comp_pushforwardAlgebraSectionsIso`,
-Stacks 03G8 part (2)); `V₀` being the identity chart, that scheme is `𝔸¹_S` over `S`.
-
-## References
-
-* [Stacks Project, Tag 0GEU](https://stacks.math.columbia.edu/tag/0GEU)
-* [Stacks Project, Tag 0GG3](https://stacks.math.columbia.edu/tag/0GG3)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
+* `AlgebraicGeometry.Space.affineSpaceGlobalSectionsBasis`: `Γ(𝔸ⁿ_T, 𝒪)` is free over `Γ(T, 𝒪)` for
+  an affine scheme `T`, on the monomials.
+* `AlgebraicGeometry.Space.nonempty_affineLineDirectImageFreeIso`: `f_*𝒪_X ≅ 𝒪_Y^{⊕ ℕ}`.
 -/
 
 @[expose] public noncomputable section
@@ -82,43 +68,9 @@ def linearEquivOfRingEquiv {R A P : Type*} [CommRing R] [CommRing A] [CommRing P
   letI := Module.compHom A φ
   letI := Module.compHom P ψ
   { e.toAddEquiv with
-    map_smul' := fun r a => by
+    map_smul' := fun r a ↦ by
       change e (φ r * a) = ψ r * e a
       rw [map_mul, he] }
-
-/-! ### Sections from a terminal object -/
-
-variable {C : Type*} [Category C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
-
-/-- The global section of a presheaf of modules determined by its value at a terminal object. -/
-def sectionsOfIsTerminal (M : SheafOfModules.{u} R) {T : C} (hT : IsTerminal T)
-    (x : M.val.obj (op T)) : M.sections :=
-  PresheafOfModules.sectionsMk (fun X => M.val.map (hT.from X.unop).op x) (fun X Y g => by
-    rw [← PresheafOfModules.map_comp_apply]
-    exact PresheafOfModules.congr_map_apply M.val (Quiver.Hom.unop_inj (hT.hom_ext _ _)) x)
-
-/-- The global section `sectionsOfIsTerminal M hT x` takes the value `x` at the terminal object
-`T`. -/
-theorem sectionsOfIsTerminal_val_self (M : SheafOfModules.{u} R) {T : C} (hT : IsTerminal T)
-    (x : M.val.obj (op T)) : (sectionsOfIsTerminal M hT x).val (op T) = x := by
-  change M.val.map (hT.from T).op x = x
-  rw [show hT.from T = 𝟙 T from hT.hom_ext _ _, op_id, M.val.map_id]
-  rfl
-
-/-- The morphism `𝒪 ⟶ M` attached to a global section `s` sends `r` to `r • s`. -/
-theorem unitHomEquiv_symm_val_app_apply [HasWeakSheafify J AddCommGrpCat.{u}]
-    [J.WEqualsLocallyBijective AddCommGrpCat.{u}] (M : SheafOfModules.{u} R) (s : M.sections)
-    (X : Cᵒᵖ) (r : R.obj.obj X) :
-    (M.unitHomEquiv.symm s).val.app X r = r • (show M.val.obj X from s.val X) := by
-  have h1 : (M.unitHomEquiv.symm s).val.app X (1 : R.obj.obj X) = s.val X :=
-    congrArg (fun σ : M.sections => σ.val X) (M.unitHomEquiv.apply_symm_apply s)
-  let one : (SheafOfModules.unit R).val.obj X := (1 : R.obj.obj X)
-  have hr : (show (SheafOfModules.unit R).val.obj X from r) = r • one := (mul_one r).symm
-  calc ((M.unitHomEquiv.symm s).val.app X).hom r
-      = ((M.unitHomEquiv.symm s).val.app X).hom (r • one) := congrArg _ hr
-    _ = r • ((M.unitHomEquiv.symm s).val.app X).hom one := map_smul _ _ _
-    _ = r • (show M.val.obj X from s.val X) := congrArg (r • ·) h1
-
 
 /-! ### A quasi-coherent module with free sections over a terminal affine chart is free -/
 
@@ -126,11 +78,10 @@ section FreeOfBasis
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **A quasi-coherent module whose sections over a terminal affine chart are free is free.** Let
-`Y` be an algebraic space with a terminal étale chart `V₀` whose scheme is affine, and let `M` be
-a quasi-coherent `𝒪_Y`-module such that `M(V₀)` is a free `𝒪_Y(V₀)`-module with basis indexed by
-`I`. Then `M ≅ 𝒪_Y^{⊕ I}`: the morphism `𝒪_Y^{⊕ I} ⟶ M` sending the `i`-th generator to the
-global section extending the `i`-th basis vector is bijective on the sections over `V₀`. -/
+/-- Let `Y` be
+an algebraic space with a terminal étale chart `V₀` whose scheme is affine, and let `M` be a
+quasi-coherent `𝒪_Y`-module such that `M(V₀)` is a free `𝒪_Y(V₀)`-module with basis indexed by
+`I`. Then `M ≅ 𝒪_Y^{⊕ I}`. -/
 theorem nonempty_free_iso_of_basis (Y : AlgebraicSpaces B S hS)
     (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
     {V₀ : SmallEtale B S hS Y.1} (hV₀ : IsTerminal V₀) (hV₀aff : IsAffineChart B S hS Y.1 V₀)
@@ -138,7 +89,7 @@ theorem nonempty_free_iso_of_basis (Y : AlgebraicSpaces B S hS)
     Nonempty (SheafOfModules.free
       (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) I ≅
         M) := by
-  let s : I → M.sections := fun i => sectionsOfIsTerminal M hV₀ (b i)
+  let s : I → M.sections := fun i ↦ M.val.sectionsOfIsTerminal hV₀ (b i)
   let φ := M.freeHomEquiv.symm s
   have hcomp : (φ.val.app (op V₀)).hom ∘
         (DCAG.Sites.freeSectionsMap (R := DCAG.SheafOfModules.Tensor.ringSheaf
@@ -158,8 +109,8 @@ theorem nonempty_free_iso_of_basis (Y : AlgebraicSpaces B S hS)
         rw [← SheafOfModules.unitHomEquiv_symm_freeHomEquiv_apply, Equiv.apply_symm_apply]
       change ((SheafOfModules.ιFree (R := DCAG.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedSite B S hS Y.1 Y.2).O) i ≫ φ).val.app (op V₀)).hom r = r • b i
-      rw [hφ, unitHomEquiv_symm_val_app_apply]
-      exact congrArg (r • ·) (sectionsOfIsTerminal_val_self M hV₀ (b i))
+      rw [hφ]
+      exact congrArg (r • ·) (M.val.overTerminal_self hV₀ (b i))
   have hbij : Function.Bijective (φ.val.app (op V₀)).hom := by
     refine (Function.Bijective.of_comp_iff _
       (bijective_freeSectionsMap_of_isAffine B S hS Y.1 Y.2 I V₀ hV₀aff)).1 ?_
@@ -175,7 +126,7 @@ end FreeOfBasis
 
 section AffineSpace
 
-/-- **`Γ(𝔸ⁿ_T, 𝒪) = Γ(T, 𝒪)[x_i]`** for an affine scheme `T`: evaluation of polynomials at the
+/-- `Γ(𝔸ⁿ_T, 𝒪) = Γ(T, 𝒪)[x_i]` for an affine scheme `T`: evaluation of polynomials at the
 coordinate functions, along the structure morphism, is a ring isomorphism. -/
 def affineSpaceGlobalSectionsRingEquiv (n : Type u) (T : Scheme.{u}) [IsAffine T] :
     MvPolynomial n Γ(T, ⊤) ≃+* Γ(𝔸(n; T), ⊤) :=
@@ -199,15 +150,15 @@ theorem affineSpaceGlobalSectionsRingEquiv_C (n : Type u) (T : Scheme.{u}) [IsAf
     affineSpaceGlobalSectionsRingEquiv n T (MvPolynomial.C r) = (𝔸(n; T) ↘ T).appTop r :=
   MvPolynomial.eval₂Hom_C _ _ _
 
-/-- **`Γ(𝔸ⁿ_T, 𝒪)` is a free `Γ(T, 𝒪)`-module, on the monomials**, for an affine scheme `T`,
-the scalars acting through the structure morphism. -/
+/-- `Γ(𝔸ⁿ_T, 𝒪)` is a free `Γ(T, 𝒪)`-module, on the monomials, for an affine scheme `T`, the scalars
+acting through the structure morphism. -/
 def affineSpaceGlobalSectionsBasis (n : Type u) (T : Scheme.{u}) [IsAffine T] :
     letI := Module.compHom Γ(𝔸(n; T), ⊤) (𝔸(n; T) ↘ T).appTop.hom
     Module.Basis (n →₀ ℕ) Γ(T, ⊤) Γ(𝔸(n; T), ⊤) :=
   letI := Module.compHom Γ(𝔸(n; T), ⊤) (𝔸(n; T) ↘ T).appTop.hom
   (MvPolynomial.basisMonomials n Γ(T, ⊤)).map
     { (affineSpaceGlobalSectionsRingEquiv n T).toAddEquiv with
-      map_smul' := fun r q => by
+      map_smul' := fun r q ↦ by
         change affineSpaceGlobalSectionsRingEquiv n T (r • q) =
           (𝔸(n; T) ↘ T).appTop r * affineSpaceGlobalSectionsRingEquiv n T q
         rw [← MvPolynomial.C_mul', map_mul, affineSpaceGlobalSectionsRingEquiv_C] }
@@ -284,7 +235,8 @@ theorem relativelyRepresentable_affineLineMap :
     yoneda.relativelyRepresentable (affineLineMap B S hS).hom :=
   Functor.relativelyRepresentable.map yoneda (affineLineProj B S hS)
 
-/-- The morphism of the identity chart `affineBaseChart` to `Y = h_S` is an isomorphism. -/
+/-- The structure morphism of the identity chart `affineBaseChart` of `Y = h_S` is an
+isomorphism. -/
 instance isIso_affineBaseChart_hom : IsIso (affineBaseChart B S hS).1.hom :=
   inferInstanceAs (IsIso (𝟙 (yoneda.obj (affineBase B S hS))))
 
@@ -299,7 +251,7 @@ def affineLinePullbackIso :
     (affineBaseChart B S hS).1.hom))
 
 omit [IsAffine S] in
-/-- Under that identification the projection `X ×_Y V₀ ⟶ V₀` is the structure morphism. -/
+/-- Under `affineLinePullbackIso` the projection `X ×_Y V₀ ⟶ V₀` is the structure morphism. -/
 theorem affineLinePullbackIso_hom_comp_proj :
     (affineLinePullbackIso B S hS).hom ≫ affineLineProj B S hS =
       (relativelyRepresentable_affineLineMap B S hS).snd (affineBaseChart B S hS).1.hom := by
@@ -336,7 +288,7 @@ theorem affineLineChartRingEquiv_apply_snd (r : Γ(S, ⊤)) :
       ((BigFppfOver.toScheme B S hS).map (affineLinePullbackIso B S hS).hom).appTop
         (((BigFppfOver.toScheme B S hS).map (affineLineProj B S hS)).appTop r) := by
     have := congrArg (fun φ : (relativelyRepresentable_affineLineMap B S hS).pullback
-        (affineBaseChart B S hS).1.hom ⟶ affineBase B S hS =>
+        (affineBaseChart B S hS).1.hom ⟶ affineBase B S hS ↦
           ((BigFppfOver.toScheme B S hS).map φ).appTop r)
       (affineLinePullbackIso_hom_comp_proj B S hS)
     simp only [Functor.map_comp, Scheme.Hom.comp_appTop, CommRingCat.comp_apply] at this
@@ -348,11 +300,9 @@ theorem affineLineChartRingEquiv_apply_snd (r : Γ(S, ⊤)) :
   change (inv ((BigFppfOver.toScheme B S hS).map (affineLinePullbackIso B S hS).hom).appTop)
     ((((BigFppfOver.toScheme B S hS).map (affineLinePullbackIso B S hS).hom).appTop)
       (((BigFppfOver.toScheme B S hS).map (affineLineProj B S hS)).appTop r)) = _
-  rw [← CommRingCat.comp_apply, IsIso.hom_inv_id, CommRingCat.id_apply]
-  rfl
+  exact IsIso.hom_inv_id_apply _ _
 
-/-- The sections of `f_*𝒪_X` over the identity chart of `Y` are the regular functions on
-`𝔸¹_S`. -/
+/-- The sections of `f_*𝒪_X` over the identity chart of `Y` are the regular functions on `𝔸¹_S`. -/
 def affineLineDirectImageSectionsRingEquiv :
     (pushforwardAlgebra B S hS (Over.mk (affineLineMap B S hS))).right.obj.obj
         (op (affineBaseChart B S hS)) ≃+*
@@ -363,21 +313,21 @@ def affineLineDirectImageSectionsRingEquiv :
     (affineLineChartRingEquiv B S hS)
 
 omit [IsAffine S] in
-/-- That identification carries the structure map of `f_*𝒪_X` to the structure morphism of
-`𝔸¹_S` (Stacks 03G8, part (2)). -/
+/-- The isomorphism `affineLineDirectImageSectionsRingEquiv` carries the structure map of `f_*𝒪_X`
+to the structure morphism of `𝔸¹_S` (Stacks 03G8, part (2)). -/
 theorem affineLineDirectImageSectionsRingEquiv_algebraMap (r : Γ(S, ⊤)) :
     affineLineDirectImageSectionsRingEquiv B S hS
         ((pushforwardAlgebra B S hS (Over.mk (affineLineMap B S hS))).algebraMap
           (op (affineBaseChart B S hS)) r) =
       (𝔸(ULift.{u} (Fin 1); S) ↘ S).appTop r := by
-  have h := congrArg (fun φ => φ r) (fSharp_app_comp_pushforwardAlgebraSectionsIso B S hS
+  have h := congrArg (fun φ ↦ φ r) (fSharp_app_comp_pushforwardAlgebraSectionsIso B S hS
     (Over.mk (affineLineMap B S hS)) (relativelyRepresentable_affineLineMap B S hS)
     (affineBaseChart B S hS))
   exact (congrArg (affineLineChartRingEquiv B S hS) h).trans
     (affineLineChartRingEquiv_apply_snd B S hS r)
 
-/-- **The sections of `f_*𝒪_X` over the identity chart of `Y` are free over `Γ(S, 𝒪)`**, on
-the monomials. -/
+/-- The sections of `f_*𝒪_X` over the identity chart of `Y` are free over `Γ(S, 𝒪)`, on the
+monomials. -/
 def affineLineDirectImageSectionsBasis :
     Module.Basis (ULift.{u} (Fin 1) →₀ ℕ)
       (chartRing B S hS (affineBaseSpace B S hS).1 (affineBaseSpace B S hS).2
@@ -402,8 +352,8 @@ def affineLineDirectImageSectionsBasis :
 def monomialsOneVariableEquiv : (ULift.{u} (Fin 1) →₀ ℕ) ≃ ULift.{u} ℕ :=
   Finsupp.equivFunOnFinite.trans ((Equiv.funUnique (ULift.{u} (Fin 1)) ℕ).trans Equiv.ulift.symm)
 
-/-- **`f_*𝒪_X ≅ 𝒪_Y^{⊕ ℕ}`** for the affine line `f : X = h_{𝔸¹_S} ⟶ Y = h_S` over an affine
-scheme `S`. -/
+/-- `f_*𝒪_X ≅ 𝒪_Y^{⊕ ℕ}` for the affine line `f : X = h_{𝔸¹_S} ⟶ Y = h_S` over an affine scheme
+`S`. -/
 theorem nonempty_affineLineDirectImageFreeIso :
     Nonempty ((modulePushforward B S hS (affineLineMap B S hS)).obj
         (SheafOfModules.unit (structureRingSheaf B S hS (affineLineAlgebraicSpace B S hS))) ≅
@@ -423,5 +373,3 @@ theorem nonempty_affineLineDirectImageFreeIso :
 end AffineLine
 
 end AlgebraicGeometry.Space
-
-end

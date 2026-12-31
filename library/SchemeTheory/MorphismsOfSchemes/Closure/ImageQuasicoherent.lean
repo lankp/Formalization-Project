@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Closure/ImageQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
@@ -18,26 +20,24 @@ public import SchemeTheory.Schemes.QcohLimits.Basic
 public import SchemeTheory.Varieties.Defs.SchemeTheoreticImage
 
 /-!
-# The ideal sheaf of the scheme-theoretic image of a quasi-compact morphism
+# The ideal sheaf of a scheme-theoretic image
 
-Let `f : X ⟶ Y` be a quasi-compact morphism of schemes. The kernel of the canonical map
-`𝒪_Y ⟶ f_* 𝒪_X` of `𝒪_Y`-modules is quasi-coherent, so it cuts out a closed subscheme of `Y`:
-the scheme-theoretic image of `f`. The construction is compatible with restriction to an open
-subscheme of `Y`.
+Let `f : X ⟶ Y` be a quasi-compact morphism of schemes. The kernel of `𝒪_Y ⟶ f_* 𝒪_X` is
+quasi-coherent, and the scheme-theoretic image of `f` is compatible with restriction to an open of
+`Y`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.imageMorphismRestrictIso`: the scheme-theoretic image of `f ∣_ U` is
-  canonically the intersection of the scheme-theoretic image of `f` with `U`.
+* `AlgebraicGeometry.imageMorphismRestrictIso`: the scheme-theoretic image of `f ∣_ U` is the
+  intersection of the scheme-theoretic image of `f` with `U`.
 
 ## Main results
 
-* `AlgebraicGeometry.isQuasicoherent_kernel_unitToPushforwardObjUnit`: the kernel of
-  `𝒪_Y ⟶ f_* 𝒪_X` is quasi-coherent.
-* `AlgebraicGeometry.ker_morphismRestrict_eq_comap`: the ideal sheaf of the image of `f ∣_ U`
-  is the restriction to `U` of the ideal sheaf of the image of `f`.
-* `AlgebraicGeometry.imageMorphismRestrictIso_hom_fst`: that canonical identification respects
-  the two embeddings into `U`.
+* `AlgebraicGeometry.isQuasicoherent_kernel_unitToPushforwardObjUnit`: the kernel is quasi-coherent.
+* `AlgebraicGeometry.ker_morphismRestrict_eq_comap`: the ideal sheaf of the image of `f ∣_ U` is the
+  restriction of the ideal sheaf of the image of `f`.
+* `AlgebraicGeometry.imageMorphismRestrictIso_hom_fst`: the isomorphism is compatible with the
+  inclusions in `U`.
 
 ## References
 
@@ -65,7 +65,7 @@ add_to_stacks 01R8 "part (4): dominance"
   AlgebraicGeometry.Scheme.instIsDominantToImageOfQuasiCompact
 add_to_ega "I 9.5.4" "partial" AlgebraicGeometry.Scheme.instIsDominantToImageOfQuasiCompact
 
-/-- If every map on sections of `f` is injective, then `𝒪_Y ⟶ f_* 𝒪_X` is a monomorphism. -/
+/-- If `f` is injective on sections over every open, `𝒪_Y ⟶ f_* 𝒪_X` is a monomorphism. -/
 private lemma mono_unitToPushforwardObjUnit_of_app_injective
     {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hf : ∀ U, Function.Injective (f.app U)) :
@@ -76,7 +76,7 @@ private lemma mono_unitToPushforwardObjUnit_of_app_injective
     (AddCommGrpCat.mono_iff_injective _).2 fun _ _ hst ↦ hf U.unop hst
   exact F.mono_of_mono_map (NatTrans.mono_of_mono_app (F.map φ))
 
-/-- The map `𝒪_Z ⟶ (f ≫ g)_* 𝒪_X` factors through `𝒪_Z ⟶ g_* 𝒪_Y`. -/
+/-- The morphism `𝒪_Z ⟶ (f ≫ g)_* 𝒪_X` factors through `𝒪_Z ⟶ g_* 𝒪_Y`. -/
 private lemma unitToPushforwardObjUnit_comp
     {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     SheafOfModules.unitToPushforwardObjUnit (f ≫ g).toRingCatSheafHom =
@@ -118,7 +118,8 @@ private lemma isQuasicoherent_kernel_unitToPushforwardObjUnit_comp
     @DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel Z _ _
       (SheafOfModules.unitToPushforwardObjUnit q.toRingCatSheafHom) hqZ hqc
 
-/-- The sheaf of ideals cutting out the image of a quasi-compact morphism is quasi-coherent. -/
+/-- **Stacks 01R8, (1).** For a quasi-compact morphism `f : X ⟶ Y`, the kernel of `𝒪_Y ⟶ f_* 𝒪_X` is
+quasi-coherent. -/
 @[stacks 01R8 "part (1)"]
 public instance isQuasicoherent_kernel_unitToPushforwardObjUnit
     {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] :
@@ -130,7 +131,8 @@ public instance isQuasicoherent_kernel_unitToPushforwardObjUnit
       (fun U ↦ @Scheme.Hom.app_injective _ _ f.toImage hdom inferInstance U))
   rwa [Scheme.Hom.toImage_imageι] at key
 
-/-- Scheme-theoretic images commute with restriction to an open subscheme of the target. -/
+/-- **Stacks 01R8, (3).** The ideal sheaf of the scheme-theoretic image of `f ∣_ U` is the
+restriction to `U` of the ideal sheaf of the scheme-theoretic image of `f`. -/
 @[stacks 01R8 "part (3)"]
 public theorem ker_morphismRestrict_eq_comap
     {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] (U : Y.Opens) :
@@ -140,8 +142,8 @@ public theorem ker_morphismRestrict_eq_comap
   exact Scheme.ker_ideal_of_isPullback_of_isOpenImmersion f (f ∣_ U)
     (f ⁻¹ᵁ U).ι U.ι (isPullback_morphismRestrict f U) V
 
-/-- The scheme-theoretic image restricted to an open target is canonically the
-intersection of the original image with that open subscheme. -/
+/-- **Stacks 01R8, (3).** The scheme-theoretic image of `f ∣_ U` is the intersection with `U` of the
+scheme-theoretic image of `f`. -/
 @[stacks 01R8 "part (3): canonical closed subscheme", ega "I 9.5.8"]
 public noncomputable def imageMorphismRestrictIso
     {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] (U : Y.Opens) :
@@ -149,7 +151,7 @@ public noncomputable def imageMorphismRestrictIso
   eqToIso (congrArg Scheme.IdealSheafData.subscheme
     (ker_morphismRestrict_eq_comap f U)) ≪≫ f.ker.comapIso U.ι
 
-/-- The canonical identification of restricted images respects their embeddings in `U`. -/
+/-- The isomorphism `imageMorphismRestrictIso` is compatible with the inclusions in `U`. -/
 @[stacks 01R8 "part (3): compatibility with inclusions", ega "I 9.5.8" "identification over V"]
 public theorem imageMorphismRestrictIso_hom_fst
     {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] (U : Y.Opens) :

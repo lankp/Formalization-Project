@@ -2,115 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/HomComplexCohomologyModelIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.InternalHom.ExtAlgebraFromKInjective
 public import Preliminaries.CohomologyOfSheaves.InternalHom.HomComplexCohomologyModelComparison
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.ExteriorAlgebraPullback
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedModuleAbelian
 
 /-!
-# The two models of a self-Ext algebra are isomorphic as sheaves of graded algebras
+# The algebras of a strictly perfect and of a K-injective representative
 
-Let `(X, O_X)` be a ringed space, let `K` be a strictly perfect complex of `O_X`-modules, let `I`
-be a K-injective one and let `κ : K ⟶ I` be a quasi-isomorphism. The composition product makes
-each of `H^*(SheafHom^•(K, K))` and `H^*(SheafHom^•(I, I))` a sheaf of graded `O_X`-algebras,
-`DCAG.SheafOfModules.homologyGradedAlgebra`. This file proves that `κ` identifies the two: the
-composite
-
-`H^n(SheafHom^•(I, I)) ⟶ H^n(SheafHom^•(K, I)) ⟵ H^n(SheafHom^•(K, K))`
-
-of precomposition with `κ` and the inverse of postcomposition with `κ` is a unital homomorphism
-of sheaves of graded algebras, and an isomorphism in every degree.
-
-Consequently the self-Ext algebra `DCAG.SheafOfModules.extSelfGradedAlgebra` of an object of
-`D(O_X)` presented by `I`, whose pieces are the Ext sheaves `Ext^n_{O_X}(A, A)`, is isomorphic as
-a sheaf of graded algebras to the Koszul-style model `homologyGradedAlgebra Rc K` computed from
-any strictly perfect resolution. That is the model independence the two constructions were
-missing.
+Let `κ : K ⟶ I` be a quasi-isomorphism of complexes of modules on a ringed space, with `K` strictly
+perfect and `I` K-injective. The sheaves of graded algebras of the cohomology of `SheafHom^•(I, I)`
+and of `SheafHom^•(K, K)` are isomorphic by composition with `κ` on both sides.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.modelComparison`: **the comparison of the two models**, a unital
-  homomorphism `homologyGradedAlgebra Rc I ⟶ homologyGradedAlgebra Rc K`.
+* `DCAG.SheafOfModules.modelComparison`: the homomorphism of graded algebras.
 
 ## Main results
 
-* `DCAG.SheafOfModules.homologyMul_homologyMap_targetComparison`: **the two actions on
-  `H^*(SheafHom^•(K, I))` agree through the comparison maps** — for `a` a class on
-  `SheafHom^•(I, I)` and `c` a class on `SheafHom^•(K, K)`, the product of the image of `a` with
-  `c` equals the product of `a` with the image of `c`. This is the associativity of the
-  composition pairing read at the class of `κ`, and is what makes the comparison multiplicative.
-* `DCAG.SheafOfModules.isIso_modelComparison_app` and
-  `DCAG.SheafOfModules.isIso_extSelfComparison_app`: both comparisons are isomorphisms in
-  every degree.
-
-## Implementation notes
-
-**The morphism-of-graded-algebras API used is the library's own.**
-`SheafOfModules.GradedAlgebra.UnitalHom` of
-`Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.ExteriorAlgebraPullback` is a
-degreewise morphism
-of sheaves of modules preserving products of homogeneous local sections and the degree-zero
-unit, with `UnitalHom.id`, `UnitalHom.comp` and -- for one which is an isomorphism in every
-degree -- the two-sided inverse `UnitalHom.inverse`. That is exactly the notion wanted here, so
-nothing new is introduced: the three algebra laws are *not* restated as separate equations.
-`SheafOfModules.GradedAlgebra.Hom`, which does not ask for the unit, carries the `Category`
-instance, and `UnitalHom.toHom` is what makes `modelComparisonIso` an isomorphism of that
-category.
-
-**Why the comparison is multiplicative.** Write `s` for the map `H^*(SheafHom^•(I, I)) ⟶
-H^*(SheafHom^•(K, I))` induced by precomposition with `κ` and `t` for the one induced by
-postcomposition; the comparison is `t⁻¹ ∘ s`. The two module laws
-`DCAG.SheafOfModules.homologyMap_sourceComparison_homologyMul` and
-`homologyMap_targetComparison_homologyMul` give `s(a · b) = a · s(b)` and `t(c · d) = t(c) · d`,
-so multiplicativity of `t⁻¹ ∘ s` reduces, `t` being injective, to
-`s(a) · c = a · t(c)` -- which is `homologyMul_homologyMap_targetComparison`. Unitality is the
-two identities `s(1) = [κ] = t(1)`.
-
-**The identity `s(a) · c = a · t(c)` is associativity at the class of `κ`.** Each comparison map is
-multiplication by the class of `κ` -- on the right for `s`
-(`DCAG.SheafOfModules.homologyMul_homologyClassOfHom`) and on the left for `t`
-(`homologyClassOfHom_homologyMul`) -- so `s(a) · c = (a · [κ]) · c` and
-`a · t(c) = a · ([κ] · c)`, and the two agree by `DCAG.SheafOfModules.homologyMul_assoc` for
-the four complexes `(K, K, I, I)` at the degrees `(i, 0, j)`. The degree bookkeeping is the only
-work: the two sides of that instance of associativity sit in degrees `(i + 0) + j` and
-`i + (0 + j)`, and the two identifications of a comparison map with multiplication by `[κ]`
-carry transports along `add_zero` and `zero_add`. `homologyMul_castHom_left` and
-`homologyMul_castHom_right` move a transport of one argument out of the pairing, after which
-every transport in sight lands in degree `i + j` and `SheafOfModules.heq_castHom` removes
-them.
-
-**What this does and does not say about [Stacks, Tag 0BQY].** It removes the model dependence
-that the implementation notes of
-`Preliminaries.CohomologyOfSheaves.InternalHom.ExtAlgebraFromKInjective` record: the
-algebra on the Ext sheaves built from a K-injective representative is identified with the one
-built from a strictly perfect resolution, and the latter is the shape the Koszul development
-computes -- `DCAG.RegularSequence.KoszulChainData.extSelfAlgebra` is
-`DCAG.SheafOfModules.homologyGradedAlgebra` of the Koszul complex, descended along
-`O_X ⟶ O_X/I`.
-
-The comparison here lives over `O_X`, not over the quotient; pushing it through that descent of
-scalars is `DCAG.RegularSequence.KoszulChainData.extSelfAlgebraModelIso` of
-`StacksFrontier.AlgebraicGeometry.RegularSequence.KoszulSelfExtAlgebraModelDescent`, which
-conjugates it by `SheafOfModules.GradedAlgebra.UnitalHom.descend`.
-
-Two things remain *not* done. This does not construct the intrinsic comparison out of
-`DCAG.SheafOfModules.sheafExtProduct`, the derived composition product: both multiplications
-compared here are chain-level composition products. And it does not glue the local statements of
-`DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtExteriorLocal`. **The note that
-named the missing input for that gluing was wrong on both halves and is corrected here.** The
-compatibility of the composition product with restriction to a slice site is not missing: it is
-`AlgebraicGeometry.RingedSite.homologyGradedAlgebraOverHom` of
-`Preliminaries.CohomologyOnSites.InternalHom.CompositionAlgebraSliceRestriction`, a
-unital homomorphism of sheaves of graded algebras invertible in every degree. And the pieces of
-`DCAG.SheafOfModules.homologyGradedAlgebra` are the cohomology sheaves of the internal Hom
-*complex*, which `DCAG.SheafOfModules.derivedSheafExtRestrictionIso` does not compare — that
-compares `DCAG.SheafOfModules.derivedSheafExt`, the cohomology sheaf of the *derived* internal
-Hom — so the pieces are carried by `AlgebraicGeometry.RingedSite.sheafHomHomologyOverIso`
-instead. What the gluing is actually waiting on is recorded on the 0BQY attribute in
-`KoszulSelfExtExteriorLocal`. No declaration here carries the 0BQY attribute.
+* `DCAG.SheafOfModules.isIso_modelComparison_app`: it is an isomorphism in every degree.
 
 ## References
 
@@ -164,8 +80,8 @@ theorem homologyMul_castHom_left {i i' : ℤ} (h : i = i') (j : ℤ) (V : (Opens
     (x : ((homComplex Rc F G).homology i).val.obj V)
     (y : ((homComplex Rc E F).homology j).val.obj V) :
     (homologyMul Rc E F G i' j).app V
-        (_root_.SheafOfModules.castHom (fun d => (homComplex Rc F G).homology d) h V x) y =
-      _root_.SheafOfModules.castHom (fun d => (homComplex Rc E G).homology d)
+        (_root_.SheafOfModules.castHom (fun d ↦ (homComplex Rc F G).homology d) h V x) y =
+      _root_.SheafOfModules.castHom (fun d ↦ (homComplex Rc E G).homology d)
         (by rw [h] : i + j = i' + j) V ((homologyMul Rc E F G i j).app V x y) := by
   subst h
   rfl
@@ -176,8 +92,8 @@ theorem homologyMul_castHom_right (i : ℤ) {j j' : ℤ} (h : j = j') (V : (Open
     (x : ((homComplex Rc F G).homology i).val.obj V)
     (y : ((homComplex Rc E F).homology j).val.obj V) :
     (homologyMul Rc E F G i j').app V x
-        (_root_.SheafOfModules.castHom (fun d => (homComplex Rc E F).homology d) h V y) =
-      _root_.SheafOfModules.castHom (fun d => (homComplex Rc E G).homology d)
+        (_root_.SheafOfModules.castHom (fun d ↦ (homComplex Rc E F).homology d) h V y) =
+      _root_.SheafOfModules.castHom (fun d ↦ (homComplex Rc E G).homology d)
         (by rw [h] : i + j = i + j') V ((homologyMul Rc E F G i j).app V x y) := by
   subst h
   rfl
@@ -190,21 +106,9 @@ variable (K I : CochainComplex (StructureSheafModules Rc) ℤ) (κ : K ⟶ I)
 
 /-! ### The two actions on `H^*(SheafHom^•(K, I))` agree through the comparison maps -/
 
-/-- **The left action of `H^*(SheafHom^•(I, I))` and the right action of
-`H^*(SheafHom^•(K, K))` on `H^*(SheafHom^•(K, I))` agree through the comparison maps:**
-
-`cmp_s(a) · c = a · cmp_t(c)`
-
-for `a` a class on `SheafHom^•(I, I)` and `c` a class on `SheafHom^•(K, K)`. Both comparison
-maps are multiplication by the class of `κ`, so both sides are the triple product
-`a · [κ] · c`, and the identity is `DCAG.SheafOfModules.homologyMul_assoc` for the four
-complexes `(K, K, I, I)` at the degrees `(i, 0, j)`. The transports it carries -- along
-`add_zero i`, `zero_add j` and `add_assoc i 0 j` -- all land in degree `i + j`, where
-`SheafOfModules.heq_castHom` removes them.
-
-This is what upgrades the two module laws of
-`Preliminaries.CohomologyOfSheaves.InternalHom.HomComplexCohomologyModelComparison` to
-multiplicativity of the comparison of the two models. -/
+/-- Let `s` and `t` be the morphisms on cohomology of composition with `κ` on the source and on the
+target. Then `s(a) · c = a · t(c)` for a class `a` of `SheafHom^•(I, I)` and a class `c` of
+`SheafHom^•(K, K)`. -/
 theorem homologyMul_homologyMap_targetComparison (i j : ℤ) (V : (Opens ↥X)ᵒᵖ)
     (x : ((homComplex Rc I I).homology i).val.obj V)
     (z : ((homComplex Rc K K).homology j).val.obj V) :
@@ -217,9 +121,9 @@ theorem homologyMul_homologyMap_targetComparison (i j : ℤ) (V : (Opens ↥X)�
     homologyMul_castHom_left Rc K K I (add_zero i) j V,
     homologyMul_castHom_right Rc K I I i (zero_add j) V]
   refine eq_of_heq ((_root_.SheafOfModules.heq_castHom
-      (fun d => (homComplex Rc K I).homology d) _ V _).trans (HEq.trans ?_
-    (_root_.SheafOfModules.heq_castHom (fun d => (homComplex Rc K I).homology d) _ V _).symm))
-  exact (_root_.SheafOfModules.heq_castHom (fun d => (homComplex Rc K I).homology d)
+      (fun d ↦ (homComplex Rc K I).homology d) _ V _).trans (HEq.trans ?_
+    (_root_.SheafOfModules.heq_castHom (fun d ↦ (homComplex Rc K I).homology d) _ V _).symm))
+  exact (_root_.SheafOfModules.heq_castHom (fun d ↦ (homComplex Rc K I).homology d)
       (add_assoc i 0 j) V _).symm.trans
     (heq_of_eq (homologyMul_assoc Rc K K I I i 0 j V x
       ((homologyClassOfHom Rc K I κ).val V) z))
@@ -230,8 +134,8 @@ section Model
 
 variable [hT : ∀ n, IsIso (HomologicalComplex.homologyMap (targetComparison Rc K I κ) n)]
 
-/-- The degree-`n` component of the comparison of the two models: precomposition with `κ`,
-followed by the inverse of postcomposition with `κ`. -/
+/-- The component of degree `n` of the comparison: composition with `κ` on the source, followed by
+the inverse of composition with `κ` on the target. -/
 def modelComparisonApp (n : ℤ) : (endComplex Rc I).homology n ⟶ (endComplex Rc K).homology n :=
   HomologicalComplex.homologyMap (sourceComparison Rc K I κ) n ≫
     inv (HomologicalComplex.homologyMap (targetComparison Rc K I κ) n)
@@ -255,13 +159,8 @@ private theorem modelComparisonApp_eq_of_targetComparison_eq (n : ℤ) (U : (Ope
   rw [modelComparisonApp_val_app, ← h]
   exact _root_.SheafOfModules.inv_val_app_val_app _ U _
 
-/-- **The comparison of the two models is multiplicative.** Write `s` and `t` for the maps on
-cohomology sheaves induced by precomposition and by postcomposition with `κ`, so that the
-comparison is `t⁻¹ ∘ s`. Postcomposition is injective on cohomology sheaves, and applying `t` to
-the right-hand side gives `t(t⁻¹ s(x)) · t⁻¹ s(y)` by
-`homologyMap_targetComparison_homologyMul`, hence `s(x) · t⁻¹ s(y)`, hence
-`x · t(t⁻¹ s(y)) = x · s(y)` by `homologyMul_homologyMap_targetComparison`, which is
-`s(x · y)` by `homologyMap_sourceComparison_homologyMul`. -/
+/-- The comparison of the cohomology of `SheafHom^•(I, I)` and of `SheafHom^•(K, K)` is
+multiplicative. -/
 theorem modelComparisonApp_homologyMul (i j : ℤ) (U : (Opens ↥X)ᵒᵖ)
     (x : ((homComplex Rc I I).homology i).val.obj U)
     (y : ((homComplex Rc I I).homology j).val.obj U) :
@@ -274,8 +173,8 @@ theorem modelComparisonApp_homologyMul (i j : ℤ) (U : (Opens ↥X)ᵒᵖ)
     homologyMul_homologyMap_targetComparison, _root_.SheafOfModules.val_app_inv_val_app,
     homologyMap_sourceComparison_homologyMul]
 
-/-- **The comparison of the two models is unital:** both comparison maps send the class of the
-identity to the class of `κ`, so the inverse of the second undoes the first on the unit. -/
+/-- The comparison of the cohomology of `SheafHom^•(I, I)` and of `SheafHom^•(K, K)` sends the unit
+to the unit. -/
 theorem modelComparisonApp_homologyOne (U : (Opens ↥X)ᵒᵖ) :
     (modelComparisonApp Rc K I κ 0).val.app U ((homologyOne Rc I).val U) =
       (homologyOne Rc K).val U :=
@@ -283,15 +182,8 @@ theorem modelComparisonApp_homologyOne (U : (Opens ↥X)ᵒᵖ) :
     ((homologyMap_targetComparison_homologyOne Rc K I κ U).trans
       (homologyMap_sourceComparison_homologyOne Rc K I κ U).symm)
 
-/-- **The comparison of the two models of the self-Ext algebra**, as a unital homomorphism of
-sheaves of graded algebras
-
-`H^*(SheafHom^•(I, I)) ⟶ H^*(SheafHom^•(K, K))`.
-
-Multiplicativity is `modelComparisonApp_homologyMul` and unitality
-`modelComparisonApp_homologyOne`. Only invertibility of postcomposition is used, so nothing is
-asked of `I` here; quasi-isomorphy of `κ` and K-injectivity of `I` enter in
-`isIso_modelComparison_app`. -/
+/-- The homomorphism from the graded algebra of the cohomology of `SheafHom^•(I, I)` to that of
+`SheafHom^•(K, K)`. -/
 def modelComparison :
     _root_.SheafOfModules.GradedAlgebra.UnitalHom
       (homologyGradedAlgebra Rc I) (homologyGradedAlgebra Rc K) where
@@ -299,14 +191,13 @@ def modelComparison :
   map_mul i j U x y := modelComparisonApp_homologyMul Rc K I κ i j U x y
   map_one U := modelComparisonApp_homologyOne Rc K I κ U
 
+/-- The components of the comparison. -/
 @[simp] theorem modelComparison_app (n : ℤ) :
     (modelComparison Rc K I κ).app n = modelComparisonApp Rc K I κ n :=
   rfl
 
-/-- **The comparison of the two models is an isomorphism in every degree**, for `κ` a
-quasi-isomorphism from a strictly perfect complex into a K-injective one: precomposition with
-`κ` is then a quasi-isomorphism by Stacks 0A95, and postcomposition is invertible by
-hypothesis. -/
+/-- If `κ` is a quasi-isomorphism from a strictly perfect to a K-injective complex, then the
+comparison is an isomorphism in every degree. -/
 instance isIso_modelComparison_app [QuasiIso κ] [I.IsKInjective] (n : ℤ) :
     IsIso ((modelComparison Rc K I κ).app n) := by
   have := quasiIso_sourceComparison Rc K I κ

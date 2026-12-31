@@ -2,148 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisRelative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisTag
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisPushforward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Relative Mayer–Vietoris for an elementary distinguished square
+# Relative Mayer–Vietoris
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` and let
-`(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square on `X`, with intersection
-`P = U ×_X V`.  Write `a = f|_U`, `b = f|_V` and `c = f|_P` for the restrictions of `f`.
-Stacks 08JK says that every object `E` of `D(𝒪_X)` sits in a distinguished triangle
-
-`Rf_*E ⟶ Ra_*(E|_U) ⊕ Rb_*(E|_V) ⟶ Rc_*(E|_{U ×_X V}) ⟶ (Rf_*E)[1]`
-
-in `D(𝒪_Y)`, functorially in `E`.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces, `(U ⊆ X, V ⟶ X)` an elementary distinguished
+square, `P = U ×_X V`, and `a`, `b`, `c` the restrictions of `f` to `U`, `V`, `P`. Every object `E`
+of `D(𝒪_X)` has a distinguished triangle
+`Rf_* E ⟶ Ra_*(E|_U) ⊕ Rb_*(E|_V) ⟶ Rc_*(E|_P) ⟶ (Rf_* E)[1]`.
 
 ## Main results
 
-* `CategoryTheory.PushforwardMayerVietoris.shortExact_map_mayerVietoris_at_injective`: an
-  additive functor carries the Mayer–Vietoris short exact sequence at an *injective* object to
-  a short exact sequence.  This is the pivot of the whole file: the sequence at an injective
-  object splits, and a split short exact sequence is preserved by any additive functor, so no
-  exactness of the functor is needed.
-* `CategoryTheory.PushforwardMayerVietoris.epi_conjugate_of_injective`: at an injective object
-  the direct-image Mayer–Vietoris sequence is surjective on the right, granted of the
-  extension-by-zero sequence of Stacks 08GV part (1) only that its first map is a
-  monomorphism.  This is the step that Stacks 08GW part (1) leaves open at a general module.
-* `CategoryTheory.PushforwardMayerVietoris.mem_distTriang_mapMayerVietoris_of_degreewise`
-  `_shortExact`: the triangle of the image under an additive functor of the Mayer–Vietoris
-  sequence of cochain complexes.
-* `CategoryTheory.PushforwardMayerVietoris`
-  `.exists_mem_distTriang_mapMayerVietoris_of_shortExact_at_injectives` and
-  `…exists_mem_distTriang_mapMayerVietoris`: the abstract form of both tags.  Given the
-  Mayer–Vietoris short exact sequence of endofunctors
-  `0 ⟶ M ⟶ Φ_U M ⊕ Φ_V M ⟶ Φ_P M ⟶ 0` — at the injective objects alone, which is all the proof
-  uses — and an additive functor `G`, every object of `D(A)` sits in a distinguished triangle
-  of the right derived functors of `G`, `Φ_U ⋙ G`, `Φ_V ⋙ G` and `Φ_P ⋙ G`.
-* `AlgebraicGeometry.Space.shortExact_edsRestrictPushMayerVietoris_of_injective`: the
-  direct-image Mayer–Vietoris sequence of Stacks 08GW part (1) *at an injective module*, with
-  nothing granted.
-* `AlgebraicGeometry.Space.exists_mem_distTriang_edsRelativeMayerVietoris`: the
-  `@[stacks 08JK]` **registration** of the first of the tag's two assertions, the distinguished
-  triangle.  It takes no hypothesis: only the square, `f`, and the four right derived functors
-  with their comparisons.
-The second assertion of Stacks 08JK, that the triangle is *functorial in `E`*, is registered in
-the sibling module `StacksFrontier.AlgebraicGeometry.Spaces.Perfect.MayerVietorisRelativeFunctorial`
-on `AlgebraicGeometry.Space.exists_natTrans_mem_distTriang_edsRelativeMayerVietoris_`
-`unconditional`, which likewise takes no hypothesis.  Those two are the tag's only two
-registrations; each of the two modules also keeps the form that takes the sequence as a
-hypothesis, untagged, for a caller that holds it.
-Stacks 0CRS, the absolute statement, is in the sibling module
-`StacksFrontier.AlgebraicGeometry.Spaces.Perfect.MayerVietorisSections`, which takes the same
-abstract triangle at the functor of global sections.
+*
+  `PushforwardMayerVietoris.exists_mem_distTriang_mapMayerVietoris_of_shortExact_at_injectives`:
+  the triangle of right derived functors for an additive functor `G` and a natural sequence
+  `0 ⟶ M ⟶ Φ_U M ⊕ Φ_V M ⟶ Φ_P M ⟶ 0` that is short exact at injective objects.
+* `AlgebraicGeometry.Space.exists_mem_distTriang_edsRelativeMayerVietoris`: the triangle for a
+  morphism of algebraic spaces.
+* `AlgebraicGeometry.Space.exists_quasiIso_isKInjective_injective_modules`: every complex of modules
+  has a quasi-isomorphism to a K-injective complex of injective modules.
 
 ## Implementation notes
 
-*Why an additive functor suffices, and why that is the whole point.*  The source deduces
-Stacks 08JK by applying `Rf_*` to the triangle of Stacks 08GW part (2).  That route needs
-`Rf_*` to be a triangulated functor.  The route taken here is shorter and needs nothing of the
-kind.  Represent `E` by a complex `I` that is K-injective **and has injective terms** — Stacks
-079P supplies both, the functorial K-injective resolution of a Grothendieck abelian category
-being termwise injective.  The Mayer–Vietoris sequence of part (1) at the injective object
-`I^n` is a short exact sequence whose first object is injective, hence *splits*; a split short
-exact sequence is carried to a split short exact sequence by any additive functor.  So
-`f_*` — which is only left exact — may be applied degreewise, and the triangle is the one
-attached by Stacks 0152 to the resulting short exact sequence of cochain complexes.  Neither
-right exactness of `f_*` nor triangulatedness of `Rf_*` is used.
-
-*The derived functors are arbitrary choices*, as in
-`AlgebraicGeometry.Space.exists_mem_distTriang_edsDerivedRestrictPushMayerVietoris` and in
-Stacks 08GE: each of the four appears as an argument together with the natural transformation
-exhibiting it as a right derived functor, so the result applies to whichever model of
-`Rf_*`, `Ra_*((-)|_U)`, … a caller holds.  Inhabitants are exhibited by
-`AlgebraicGeometry.Space.hasRightDerivedFunctor_mapMayerVietorisFunctor_modules`.
-
-*`Ra_*((-)|_U)` is the right derived functor of `a_* ∘ (-)|_U`, and that functor is
-`Φ_U ⋙ f_*`.*  The identification is Stacks 03LU: `j_{U,*} ⋙ f_* ≅ (j_U ≫ f)_* = a_*`, which
-is `AlgebraicGeometry.Space.modulePushforwardCompIso`.  The statement below is phrased with
-`etaleModulePullback ⋙ modulePushforward (j_U ≫ f)`, i.e. with `a_*((-)|_U)` itself, and
-`AlgebraicGeometry.Space.edsRestrictPushOpenPushforwardIso` is the comparison that carries the
-proof over.
-
-*Extension by zero appears only at the very end.*  The abstract part of the file, and the
-conditional form of the tag, mention only the *direct-image* sequence
-`0 ⟶ M ⟶ j_{U,*}M|_U ⊕ j_{V,*}M|_V ⟶ j_{P,*}M|_P ⟶ 0`, which is Stacks 08GW part (1), built
-from the units of the adjunctions `(-)|_Y ⊣ j_{Y,*}` of Stacks 03LU and from two
-comparison maps into `j_{P,*}`.  `j_!` enters in the final section, and only in a proof: the
-sequence at an injective module is *deduced* there from the extension-by-zero sequence of
-Stacks 08GV part (1), so the unconditional statements do not mention `j_!` either.
-
-### What is proved
-
-Everything the tag asserts, with nothing granted, which is why the tag is registered only on the
-unconditional statements.  The hypothesis `hMV` of
-`AlgebraicGeometry.Space.exists_mem_distTriang_edsRelativeMayerVietoris` — the direct-image
-sequence, i.e. Stacks 08GW part (1) — is discharged in
-`AlgebraicGeometry.Space.exists_mem_distTriang_edsRelativeMayerVietoris`, and the
-route avoids what is still open about 08GW part (1).
-
-* Only the sequence at an **injective** module is ever used, because the representative of `E`
-  may be taken termwise injective (Stacks 079P,
-  `AlgebraicGeometry.Space.exists_quasiIso_isKInjective_injective_modules`).  That is the
-  content of
-  `CategoryTheory.PushforwardMayerVietoris`
-  `.exists_mem_distTriang_mapMayerVietoris_of_shortExact_at_injectives`.
-* At an injective module the sequence is short exact outright, by
-  `AlgebraicGeometry.Space.shortExact_edsRestrictPushMayerVietoris_of_injective`.  Exactness at
-  the first two spots is `CategoryTheory.PushforwardMayerVietoris.exact_and_mono_conjugate`,
-  which needs only part (1) of Stacks 08GV — that is
-  `AlgebraicGeometry.Space.shortExact_edsShriekMayerVietoris`.  Surjectivity on the right, which
-  `AlgebraicGeometry.Space.shortExact_edsRestrictPushMayerVietoris` carries as the hypothesis
-  `hepi`, is at an injective module the extension of a counit along a monomorphism:
-  `CategoryTheory.PushforwardMayerVietoris.epi_conjugate_of_injective`.  That weaker form is all
-  this file needs; it is *not* the only one available, since
-  `CategoryTheory.PushforwardMayerVietoris.epi_conjugate` now proves the surjectivity at **every**
-  module in any abelian category with enough injectives, so Stacks 08GW is unqualified.
-* *Functoriality in `E`*, the tag's second assertion, is proved in the sibling module
-  `StacksFrontier.AlgebraicGeometry.Spaces.Perfect.MayerVietorisRelativeFunctorial`, also
-  unconditionally
-  (`AlgebraicGeometry.Space.exists_natTrans_mem_distTriang_edsRelativeMayerVietoris_`
-  `unconditional`).  What is delivered *in this module* is the triangle at each object `E`
-  separately, with the five morphisms existentially quantified; the two further steps
-  functoriality needs — the comparison `Q(Ψ(Res K)) ≅ RΨ(Q K)` as a natural isomorphism of
-  functors on `CochainComplex A ℤ`, built from the *functorial* K-injective resolution of
-  Stacks 079P, and a descent of natural transformations through the localization
-  `CategoryTheory.Localization.liftNatTrans` — are carried out there.
-
-The forms that take the sequence as a hypothesis are kept beside the unconditional ones, but
-carry no tag: they are what a caller holding the direct-image sequence for *its own* choice of
-unit and comparison maps applies, which is how Stacks 0CRS consumes the abstract triangle.
+The derived functors are arbitrary, given with their units.
 
 ## References
 
 * [Stacks Project, Tag 08JK](https://stacks.math.columbia.edu/tag/08JK)
 * [Stacks Project, Tag 08GW](https://stacks.math.columbia.edu/tag/08GW)
-* [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
 * [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
 * [Stacks Project, Tag 0152](https://stacks.math.columbia.edu/tag/0152)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
@@ -157,8 +49,6 @@ universe w w' v v' u u'
 
 namespace CategoryTheory.PushforwardMayerVietoris
 
-/-! ### An additive functor applied to the Mayer–Vietoris sequence -/
-
 section MapMayerVietoris
 
 variable {A : Type u} [Category.{v} A] [Abelian A] {C : Type u'} [Category.{v'} C] [Abelian C]
@@ -168,33 +58,33 @@ variable {A : Type u} [Category.{v} A] [Abelian A] {C : Type u'} [Category.{v'} 
     biprod.desc (dU.app M) (-(dV.app M)) = 0)
   (G : A ⥤ C) [G.Additive]
 
-/-- An additive functor carries the composite `X ⟶ Y₁ ⊞ Y₂ ⟶ Z` of the Mayer–Vietoris shape to
-the composite of the images. -/
+/-- An additive functor maps the composite `X ⟶ Y₁ ⊕ Y₂ ⟶ Z` to the composite of the images. -/
 private lemma map_lift_desc_comp {D E : Type*} [Category D] [Category E] [Preadditive D]
     [Preadditive E] [HasBinaryBiproducts D] [HasBinaryBiproducts E] (F : D ⥤ E) [F.Additive]
     {X Y₁ Y₂ Z : D} (a : X ⟶ Y₁) (b : X ⟶ Y₂) (c : Y₁ ⟶ Z) (d : Y₂ ⟶ Z) :
     F.map (biprod.lift a b ≫ biprod.desc c (-d)) =
       biprod.lift (F.map a) (F.map b) ≫ biprod.desc (F.map c) (-F.map d) := by
-  rw [← F.map_neg, ← F.biprodIsoOfAdditive_hom_map_lift Y₁ Y₂ a b,
-    ← F.biprodIsoOfAdditive_inv_map_desc Y₁ Y₂ c (-d), assoc, Iso.hom_inv_id_assoc,
-    F.map_comp]
+  have : PreservesBinaryBiproducts F := preservesBinaryBiproducts_of_preservesBiproducts F
+  rw [← F.map_neg, ← biprod.map_lift_mapBiprod F Y₁ Y₂ a b,
+    ← biprod.mapBiprod_inv_map_desc F Y₁ Y₂ c (-d), assoc, Iso.hom_inv_id_assoc, F.map_comp]
 
-/-- The image under an additive functor of a Mayer–Vietoris short complex is isomorphic, by the
-biproduct comparison, to the Mayer–Vietoris short complex of the images. -/
+/-- The image of the complex `X ⟶ Y₁ ⊕ Y₂ ⟶ Z` under an additive functor is the complex of the
+images. -/
 private def mapLiftDescIso {D E : Type*} [Category D] [Category E] [Preadditive D]
     [Preadditive E] [HasBinaryBiproducts D] [HasBinaryBiproducts E] (F : D ⥤ E) [F.Additive]
     {X Y₁ Y₂ Z : D} {a : X ⟶ Y₁} {b : X ⟶ Y₂} {c : Y₁ ⟶ Z} {d : Y₂ ⟶ Z}
     (h : biprod.lift a b ≫ biprod.desc c (-d) = 0) :
     (ShortComplex.mk _ _ h).map F ≅ ShortComplex.mk (biprod.lift (F.map a) (F.map b))
       (biprod.desc (F.map c) (-F.map d)) (by rw [← map_lift_desc_comp, h, F.map_zero]) :=
-  ShortComplex.isoMk (Iso.refl _) (F.biprodIsoOfAdditive Y₁ Y₂) (Iso.refl _)
-    (by simpa using (F.biprodIsoOfAdditive_hom_map_lift Y₁ Y₂ a b).symm)
-    (by simpa using ((Iso.inv_comp_eq _).1
-      (F.biprodIsoOfAdditive_inv_map_desc Y₁ Y₂ c (-d))).symm)
+  have : PreservesBinaryBiproducts F := preservesBinaryBiproducts_of_preservesBiproducts F
+  ShortComplex.isoMk (Iso.refl _) (F.mapBiprod Y₁ Y₂) (Iso.refl _)
+    ((id_comp _).trans (biprod.map_lift_mapBiprod F Y₁ Y₂ a b).symm)
+    (((congrArg (_ ≫ biprod.desc _ ·) F.map_neg.symm).trans
+      (biprod.mapBiprod_hom_desc F Y₁ Y₂ c (-d))).trans (comp_id _).symm)
 
 omit [ΦU.Additive] [ΦV.Additive] [ΦP.Additive] [G.Additive] in
 include hzero in
-/-- The image under an additive functor of the Mayer–Vietoris complex is a complex. -/
+/-- The image `G M ⟶ G Φ_U M ⊕ G Φ_V M ⟶ G Φ_P M` of the Mayer–Vietoris sequence is a complex. -/
 lemma zero_map_mayerVietoris (M : A) :
     biprod.lift (G.map (ηU.app M)) (G.map (ηV.app M)) ≫
       biprod.desc (G.map (dU.app M)) (-(G.map (dV.app M))) = 0 := by
@@ -205,18 +95,8 @@ lemma zero_map_mayerVietoris (M : A) :
 
 omit [ΦU.Additive] [ΦV.Additive] [ΦP.Additive] in
 include hzero in
-/-- **An additive functor carries the Mayer–Vietoris sequence at an injective object to a short
-exact sequence**, granted that sequence *at that object alone*.
-
-The sequence `0 ⟶ M ⟶ Φ_U M ⊕ Φ_V M ⟶ Φ_P M ⟶ 0` has injective first object, so its
-monomorphism admits a retraction and the sequence splits; a split short exact sequence is
-carried by any additive functor to a split short exact sequence.  *No exactness of `G` is
-assumed* — this is what lets the direct image, which is only left exact, be applied degreewise
-in Stacks 08JK, and global sections, which is only left exact, in Stacks 0CRS.
-
-Only the short exactness at `M` is used, which is what makes the whole chain need the
-Mayer–Vietoris sequence at injective objects only; see
-`AlgebraicGeometry.Space.exists_mem_distTriang_edsRelativeMayerVietoris`. -/
+/-- Let `M` be injective and `0 ⟶ M ⟶ Φ_U M ⊕ Φ_V M ⟶ Φ_P M ⟶ 0` short exact. Then its image under
+an additive functor is short exact. -/
 lemma shortExact_map_mayerVietoris_at_injective (M : A) (hM : Injective M)
     (hMV : (ShortComplex.mk (biprod.lift (ηU.app M) (ηV.app M))
       (biprod.desc (dU.app M) (-(dV.app M))) (hzero M)).ShortExact) :
@@ -227,8 +107,7 @@ lemma shortExact_map_mayerVietoris_at_injective (M : A) (hM : Injective M)
   exact ShortComplex.shortExact_of_iso (mapLiftDescIso G (hzero M))
     (hMV.splittingOfInjective.map G).shortExact
 
-/-- The map of cochain complexes `G K ⟶ G(Φ K)` obtained by applying `G` to a natural
-transformation `𝟭 ⟶ Φ` degreewise. -/
+/-- The morphism of complexes `G K ⟶ G Φ K` that a transformation `𝟭 ⟶ Φ` gives. -/
 def mapUnitCochainMap {Φ : A ⥤ A} [Φ.Additive] (η : 𝟭 A ⟶ Φ) (K : CochainComplex A ℤ) :
     (G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K ⟶
       ((Φ ⋙ G).mapHomologicalComplex (ComplexShape.up ℤ)).obj K where
@@ -238,7 +117,7 @@ def mapUnitCochainMap {Φ : A ⥤ A} [Φ.Additive] (η : 𝟭 A ⟶ Φ) (K : Coc
     rw [← G.map_comp, ← G.map_comp]
     exact congrArg G.map (η.naturality (K.d i j)).symm
 
-/-- The degree `n` component of `mapUnitCochainMap G η K` is `G.map (η.app (K.X n))`. -/
+/-- The component of `mapUnitCochainMap G η K` in degree `n` is `G` applied to `η` at `K^n`. -/
 @[simp]
 lemma mapUnitCochainMap_f {Φ : A ⥤ A} [Φ.Additive] (η : 𝟭 A ⟶ Φ)
     (K : CochainComplex A ℤ) (n : ℤ) :
@@ -248,13 +127,8 @@ lemma mapUnitCochainMap_f {Φ : A ⥤ A} [Φ.Additive] (η : 𝟭 A ⟶ Φ)
 variable [HasDerivedCategory.{w'} C]
 
 include hzero in
-/-- **The triangle of the image of the Mayer–Vietoris sequence of a cochain complex.**  If the
-image under `G` of the Mayer–Vietoris sequence is short exact at each term of a cochain complex
-`K`, then the degreewise transformations fit into a distinguished triangle
-
-`G K ⟶ G(Φ_U K) ⊕ G(Φ_V K) ⟶ G(Φ_P K) ⟶ (G K)[1]`
-
-in `D(C)`.  No exactness of any of the four functors is used. -/
+/-- If the image under `G` of the Mayer–Vietoris sequence is short exact at each term of a complex
+`K`, then `K` has a distinguished triangle `G K ⟶ G Φ_U K ⊕ G Φ_V K ⟶ G Φ_P K ⟶ (G K)[1]`. -/
 theorem mem_distTriang_mapMayerVietoris_of_degreewise_shortExact (K : CochainComplex A ℤ)
     (hex : ∀ n : ℤ, (ShortComplex.mk
       (biprod.lift (G.map (ηU.app (K.X n))) (G.map (ηV.app (K.X n))))
@@ -269,124 +143,22 @@ theorem mem_distTriang_mapMayerVietoris_of_degreewise_shortExact (K : CochainCom
           (-(DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
             (Functor.whiskerRight dV G) (ComplexShape.up ℤ)).app K))))
         δ ∈ distTriang (DerivedCategory C) := by
-  let AU := ((ΦU ⋙ G).mapHomologicalComplex (ComplexShape.up ℤ)).obj K
-  let AV := ((ΦV ⋙ G).mapHomologicalComplex (ComplexShape.up ℤ)).obj K
-  let fU := mapUnitCochainMap G ηU K
-  let fV := mapUnitCochainMap G ηV K
-  let gU := (NatTrans.mapHomologicalComplex (Functor.whiskerRight dU G)
-    (ComplexShape.up ℤ)).app K
-  let gV := (NatTrans.mapHomologicalComplex (Functor.whiskerRight dV G)
-    (ComplexShape.up ℤ)).app K
-  have hz' : biprod.lift fU fV ≫ biprod.desc gU (-gV) = 0 := by
-    ext n
-    exact (map_lift_desc_comp (HomologicalComplex.eval C (ComplexShape.up ℤ) n) fU fV gU gV).trans
-      (zero_map_mayerVietoris ηU ηV dU dV hzero G (K.X n))
-  have hS : (ShortComplex.mk _ _ hz').ShortExact := by
-    refine HomologicalComplex.shortExact_of_degreewise_shortExact _ (fun n => ?_)
-    exact ShortComplex.shortExact_of_iso (mapLiftDescIso _ hz').symm (hex n)
-  have comm1 : biprod.lift (DerivedCategory.Q.map fU) (DerivedCategory.Q.map fV) ≫
-      (DerivedCategory.Q.biprodIsoOfAdditive AU AV).symm.hom =
-      (Iso.refl (DerivedCategory.Q.obj
-        ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K))).hom ≫
-        DerivedCategory.Q.map (biprod.lift fU fV) :=
-    (mapLiftDescIso DerivedCategory.Q hz').symm.hom.comm₁₂.symm
-  have comm2 : biprod.desc (DerivedCategory.Q.map gU) (-(DerivedCategory.Q.map gV)) ≫
-      (Iso.refl (DerivedCategory.Q.obj
-        (((ΦP ⋙ G).mapHomologicalComplex (ComplexShape.up ℤ)).obj K))).hom =
-      (DerivedCategory.Q.biprodIsoOfAdditive AU AV).symm.hom ≫
-        DerivedCategory.Q.map (biprod.desc gU (-gV)) :=
-    (mapLiftDescIso DerivedCategory.Q hz').symm.hom.comm₂₃.symm
-  have comm3 : DerivedCategory.triangleOfSESδ hS ≫
-      (shiftFunctor (DerivedCategory C) (1 : ℤ)).map
-        (Iso.refl (DerivedCategory.Q.obj
-          ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K))).hom =
-      (Iso.refl (DerivedCategory.Q.obj
-        (((ΦP ⋙ G).mapHomologicalComplex (ComplexShape.up ℤ)).obj K))).hom ≫
-        DerivedCategory.triangleOfSESδ hS := by
-    simp
-  exact ⟨DerivedCategory.triangleOfSESδ hS,
-    isomorphic_distinguished _ (DerivedCategory.triangleOfSES_distinguished hS) _
-      (Triangle.isoMk _ _ (Iso.refl _)
-        (DerivedCategory.Q.biprodIsoOfAdditive AU AV).symm (Iso.refl _) comm1 comm2 comm3)⟩
+  simp only [← Functor.map_neg]
+  exact exists_mem_distTriang_biprod_of_shortExact (mapUnitCochainMap G ηU K)
+    (mapUnitCochainMap G ηV K)
+    ((NatTrans.mapHomologicalComplex (Functor.whiskerRight dU G) (ComplexShape.up ℤ)).app K)
+    (-(NatTrans.mapHomologicalComplex (Functor.whiskerRight dV G) (ComplexShape.up ℤ)).app K)
+    (fun n ↦ zero_map_mayerVietoris ηU ηV dU dV hzero G (K.X n)) hex
 
 end MapMayerVietoris
-
-/-! ### Surjectivity of the direct-image sequence at an injective object -/
-
-section ConjugateInjective
-
-variable {A : Type u} [Category.{v} A] [Abelian A]
-  {ΨU ΨV ΨP ΦU ΦV ΦP : A ⥤ A} [ΦP.Additive]
-  (adjU : ΨU ⊣ ΦU) (adjV : ΨV ⊣ ΦV) (adjP : ΨP ⊣ ΦP)
-  (α : ΨP ⟶ ΨU) (β : ΨP ⟶ ΨV)
-
-/-- **At an injective object the direct-image Mayer–Vietoris sequence is surjective on the
-right**, granted of the extension-by-zero sequence only that its first map is a monomorphism.
-
-This is the one step of Stacks 08GW part (1) that
-`CategoryTheory.PushforwardMayerVietoris.shortExact_conjugate` leaves as the hypothesis `hepi`,
-and at an injective object it is free of the sheaf-level input the source uses.  The restriction
-to injective objects is not needed in general —
-`CategoryTheory.PushforwardMayerVietoris.epi_conjugate` discharges `hepi` at every object of an
-abelian category with enough injectives — but it is what this file's consumers use, since the
-representative of `E` may be taken termwise injective by Stacks 079P.  Write
-`Ψ_Y ⊣ Φ_Y` for the three adjunctions — `j_{Y!}((-)|_Y) ⊣ j_{Y,*}((-)|_Y)` in the application
-— and `d_Y` for the conjugate of `α`, resp. `β`.  Put `G = Φ_P F`.  Transposing across the
-adjunctions turns a section of `d_U - d_V : Φ_U F ⊕ Φ_V F ⟶ Φ_P F` into an extension of the
-counit `Ψ_P G ⟶ F` along `(α, -β) : Ψ_P G ⟶ Ψ_U G ⊕ Ψ_V G`, and that map is a monomorphism, so
-`F` being injective supplies the extension.  The resulting section makes the map a split
-epimorphism.
-
-In the source this is the statement that the obstruction to lifting a section lives in
-`Ext¹(𝒪_X, F)`, which vanishes for `F` injective; the proof here is that observation carried
-out by hand on hom-groups, so that no internal hom on the site is needed. -/
-lemma epi_conjugate_of_injective
-    (hmono : ∀ M, Mono (biprod.lift (α.app M) (-(β.app M)))) (F : A) [Injective F] :
-    Epi (biprod.desc ((conjugateEquiv adjU adjP α).app F)
-      (-((conjugateEquiv adjV adjP β).app F))) := by
-  have := hmono (ΦP.obj F)
-  -- extend the counit along the monomorphism of the extension-by-zero sequence
-  obtain ⟨h, hc⟩ : ∃ h : ΨU.obj (ΦP.obj F) ⊞ ΨV.obj (ΦP.obj F) ⟶ F,
-      biprod.lift (α.app (ΦP.obj F)) (-(β.app (ΦP.obj F))) ≫ h = adjP.counit.app F :=
-    ⟨Injective.factorThru _ _, Injective.comp_factorThru _ _⟩
-  have hdesc : biprod.desc (biprod.inl ≫ h) (biprod.inr ≫ h) = h := by
-    refine biprod.hom_ext' _ _ ?_ ?_ <;> simp
-  have hu : α.app (ΦP.obj F) ≫ (biprod.inl ≫ h) - β.app (ΦP.obj F) ≫ (biprod.inr ≫ h) =
-      adjP.counit.app F := by
-    have h' : biprod.lift (α.app (ΦP.obj F)) (-(β.app (ΦP.obj F))) ≫
-        biprod.desc (biprod.inl ≫ h) (biprod.inr ≫ h) = adjP.counit.app F := by
-      rw [hdesc]; exact hc
-    rw [biprod.lift_desc, Preadditive.neg_comp, ← sub_eq_add_neg] at h'
-    exact h'
-  -- its two transposes section the map
-  have key : biprod.lift (adjU.homEquiv (ΦP.obj F) F (biprod.inl ≫ h))
-        (adjV.homEquiv (ΦP.obj F) F (biprod.inr ≫ h)) ≫
-      biprod.desc ((conjugateEquiv adjU adjP α).app F)
-        (-((conjugateEquiv adjV adjP β).app F)) = 𝟙 (ΦP.obj F) := by
-    rw [biprod.lift_desc, Preadditive.comp_neg,
-      homEquiv_comp_conjugateEquiv adjU adjP α (ΦP.obj F) F (biprod.inl ≫ h),
-      homEquiv_comp_conjugateEquiv adjV adjP β (ΦP.obj F) F (biprod.inr ≫ h),
-      Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, ← sub_eq_add_neg,
-      ← Preadditive.comp_sub, ← ΦP.map_sub, hu]
-    exact adjP.right_triangle_components F
-  have : IsSplitEpi (biprod.desc ((conjugateEquiv adjU adjP α).app F)
-      (-((conjugateEquiv adjV adjP β).app F))) := IsSplitEpi.mk' ⟨_, key⟩
-  infer_instance
-
-end ConjugateInjective
-
-/-! ### The abstract form of both tags -/
 
 section Derived
 
 variable {A : Type u} [Category.{v} A] [Abelian A] {C : Type u'} [Category.{v'} C] [Abelian C]
   [HasDerivedCategory.{w} A] [HasDerivedCategory.{w'} C]
 
-/-- **Stacks 079P with injective terms.**  Every object of the unbounded derived category is
-`DerivedCategory.Q` of a complex that is K-injective *and termwise injective*, as soon as such
-resolutions exist.  The functorial K-injective resolution of a Grothendieck abelian category is
-termwise injective, so this is no stronger a demand than
-`CategoryTheory.PushforwardMayerVietoris.exists_isKInjective_representative_of_universe`. -/
+/-- If every complex has a quasi-isomorphism to a K-injective complex of injective objects, then
+every object of the derived category is represented by such a complex. -/
 lemma exists_isKInjective_injective_representative
     (hres : ∀ K : CochainComplex A ℤ, ∃ (J : CochainComplex A ℤ) (i : K ⟶ J),
       J.IsKInjective ∧ QuasiIso i ∧ ∀ n, Injective (J.X n))
@@ -398,15 +170,21 @@ lemma exists_isKInjective_injective_representative
   exact ⟨I, hI, hinj, ⟨(asIso (DerivedCategory.Q.map i)).symm ≪≫
     DerivedCategory.Q.objObjPreimageIso E⟩⟩
 
-/-- A natural isomorphism of additive functors, applied degreewise to a cochain complex. -/
-def mapHomologicalComplexIsoApp {F F' : A ⥤ C} [F.Additive] [F'.Additive] (θ : F ≅ F')
-    (K : CochainComplex A ℤ) :
-    (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K ≅
-      (F'.mapHomologicalComplex (ComplexShape.up ℤ)).obj K where
-  hom := (NatTrans.mapHomologicalComplex θ.hom (ComplexShape.up ℤ)).app K
-  inv := (NatTrans.mapHomologicalComplex θ.inv (ComplexShape.up ℤ)).app K
-  hom_inv_id := by ext n; simp
-  inv_hom_id := by ext n; simp
+/-- For additive functors `F ≅ Ψ`, a K-injective complex `I` that represents `E`, and a right
+derived functor `R` of `Ψ`, the complex `F I` represents `R E`. -/
+private def mapObjIsoRightDerivedObj
+    (hres : ∀ K : CochainComplex A ℤ, ∃ (J : CochainComplex A ℤ) (i : K ⟶ J),
+      J.IsKInjective ∧ QuasiIso i ∧ ∀ n, Injective (J.X n))
+    {I : CochainComplex A ℤ} (hI : I.IsKInjective) {E : DerivedCategory A}
+    (e : DerivedCategory.Q.obj I ≅ E) {F Ψ : A ⥤ C} [F.Additive] [Ψ.Additive] (θ : F ≅ Ψ)
+    (R : DerivedCategory A ⥤ DerivedCategory C)
+    (α : Ψ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
+    (hR : R.IsRightDerivedFunctor α (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))) :
+    DerivedCategory.Q.obj ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) ≅ R.obj E :=
+  DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex θ (ComplexShape.up ℤ)).app I) ≪≫
+    rightDerivedObjIsoOfKInjective
+      (fun K ↦ let ⟨J, i, hJ, hi, _⟩ := hres K; ⟨J, i, hJ, hi⟩) _ inferInstance R α hR I hI ≪≫
+    R.mapIso e
 
 variable {ΦU ΦV ΦP : A ⥤ A} [ΦU.Additive] [ΦV.Additive] [ΦP.Additive]
   (ηU : 𝟭 A ⟶ ΦU) (ηV : 𝟭 A ⟶ ΦV) (dU : ΦU ⟶ ΦP) (dV : ΦV ⟶ ΦP)
@@ -417,19 +195,10 @@ variable {ΦU ΦV ΦP : A ⥤ A} [ΦU.Additive] [ΦV.Additive] [ΦP.Additive]
   (θX : G ≅ ΨX) (θU : ΦU ⋙ G ≅ ΨU) (θV : ΦV ⋙ G ≅ ΨV) (θP : ΦP ⋙ G ≅ ΨP)
 
 include hzero θX θU θV θP in
-/-- **The abstract form of Stacks 08JK and of the triangle of Stacks 0CRS, needing the
-Mayer–Vietoris sequence at injective objects only.**
-
-This is `CategoryTheory.PushforwardMayerVietoris.exists_mem_distTriang_mapMayerVietoris` with
-the hypothesis `hMV` demanded only at the *injective* objects of `A`.  That is all the proof
-ever uses: the representative of `E` is a termwise injective complex, and the sequence enters
-only at its terms.  The weakening is what makes the geometric statement unconditional —
-`AlgebraicGeometry.Space.shortExact_edsRestrictPushMayerVietoris_of_injective` proves the
-direct-image sequence at an injective module outright from Stacks 08GV part (1), whereas
-`AlgebraicGeometry.Space.shortExact_edsRestrictPushMayerVietoris` states it at a general module
-with that surjectivity as the hypothesis `hepi`.  `hepi` is itself a theorem,
-`CategoryTheory.PushforwardMayerVietoris.epi_conjugate`, so the general form is available too;
-the injective form is used here because it is the one the K-injective resolution supplies. -/
+/-- Let `0 ⟶ M ⟶ Φ_U M ⊕ Φ_V M ⟶ Φ_P M ⟶ 0` be a natural sequence that is short exact at injective
+objects, and `G` an additive functor. If every complex has a quasi-isomorphism to a K-injective
+complex of injective objects, then every object `E` of the derived category has a distinguished
+triangle `RG E ⟶ R(G Φ_U) E ⊕ R(G Φ_V) E ⟶ R(G Φ_P) E ⟶ (RG E)[1]`. -/
 theorem exists_mem_distTriang_mapMayerVietoris_of_shortExact_at_injectives
     (hres : ∀ K : CochainComplex A ℤ, ∃ (J : CochainComplex A ℤ) (i : K ⟶ J),
       J.IsKInjective ∧ QuasiIso i ∧ ∀ n, Injective (J.X n))
@@ -454,38 +223,23 @@ theorem exists_mem_distTriang_mapMayerVietoris_of_shortExact_at_injectives
       Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ ∈
         distTriang (DerivedCategory C) := by
   obtain ⟨I, hI, hinj, ⟨e⟩⟩ := exists_isKInjective_injective_representative hres E
-  have hres' : ∀ K : CochainComplex A ℤ,
-      ∃ (J : CochainComplex A ℤ) (i : K ⟶ J), J.IsKInjective ∧ QuasiIso i := by
-    intro K
-    obtain ⟨J, i, h1, h2, -⟩ := hres K
-    exact ⟨J, i, h1, h2⟩
   obtain ⟨δ, hδ⟩ := mem_distTriang_mapMayerVietoris_of_degreewise_shortExact
-    ηU ηV dU dV hzero G I (fun n =>
+    ηU ηV dU dV hzero G I (fun n ↦
       shortExact_map_mayerVietoris_at_injective ηU ηV dU dV hzero G (I.X n) (hinj n)
         (hMV (I.X n) (hinj n)))
-  have hξ : ∀ {F Ψ : A ⥤ C} [F.Additive] [Ψ.Additive] (θ : F ≅ Ψ)
-      (R : DerivedCategory A ⥤ DerivedCategory C)
-      (α : Ψ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
-        DerivedCategory.Qh ⋙ R)
-      (hR : R.IsRightDerivedFunctor α (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))),
-      DerivedCategory.Q.obj ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) ≅
-        R.obj E := fun θ R α hR =>
-    DerivedCategory.Q.mapIso (mapHomologicalComplexIsoApp θ I) ≪≫
-      rightDerivedObjIsoOfKInjective hres' _ inferInstance R α hR I hI ≪≫ R.mapIso e
-  refine ⟨(hξ θX RX αX hRX).inv ≫
-      DerivedCategory.Q.map (mapUnitCochainMap G ηU I) ≫ (hξ θU RU αU hRU).hom,
-    (hξ θX RX αX hRX).inv ≫
-      DerivedCategory.Q.map (mapUnitCochainMap G ηV I) ≫ (hξ θV RV αV hRV).hom,
-    (hξ θU RU αU hRU).inv ≫ DerivedCategory.Q.map
-        ((NatTrans.mapHomologicalComplex (Functor.whiskerRight dU G)
-          (ComplexShape.up ℤ)).app I) ≫ (hξ θP RP αP hRP).hom,
-    (hξ θV RV αV hRV).inv ≫ DerivedCategory.Q.map
-        ((NatTrans.mapHomologicalComplex (Functor.whiskerRight dV G)
-          (ComplexShape.up ℤ)).app I) ≫ (hξ θP RP αP hRP).hom,
-    (hξ θP RP αP hRP).inv ≫ δ ≫ (shiftFunctor _ (1 : ℤ)).map (hξ θX RX αX hRX).hom,
-    isomorphic_distinguished _ hδ _ (Triangle.isoMk _ _ (hξ θX RX αX hRX).symm
-      (biprod.mapIso (hξ θU RU αU hRU).symm (hξ θV RV αV hRV).symm)
-      (hξ θP RP αP hRP).symm ?_ ?_ ?_)⟩
+  let xX := mapObjIsoRightDerivedObj hres hI e θX RX αX hRX
+  let xU := mapObjIsoRightDerivedObj hres hI e θU RU αU hRU
+  let xV := mapObjIsoRightDerivedObj hres hI e θV RV αV hRV
+  let xP := mapObjIsoRightDerivedObj hres hI e θP RP αP hRP
+  refine ⟨xX.inv ≫ DerivedCategory.Q.map (mapUnitCochainMap G ηU I) ≫ xU.hom,
+    xX.inv ≫ DerivedCategory.Q.map (mapUnitCochainMap G ηV I) ≫ xV.hom,
+    xU.inv ≫ DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex (Functor.whiskerRight dU G)
+      (ComplexShape.up ℤ)).app I) ≫ xP.hom,
+    xV.inv ≫ DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex (Functor.whiskerRight dV G)
+      (ComplexShape.up ℤ)).app I) ≫ xP.hom,
+    xP.inv ≫ δ ≫ (shiftFunctor _ (1 : ℤ)).map xX.hom,
+    isomorphic_distinguished _ hδ _ (Triangle.isoMk _ _ xX.symm
+      (biprod.mapIso xU.symm xV.symm) xP.symm ?_ ?_ ?_)⟩
   · refine biprod.hom_ext _ _ ?_ ?_ <;> simp
   · refine biprod.hom_ext' _ _ ?_ ?_ <;> simp
   · simp
@@ -503,14 +257,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
-/-- **Stacks 079P for the modules on an algebraic space, with injective terms.**  Every cochain
-complex of `𝒪_F`-modules admits a quasi-isomorphism into a complex that is K-injective *and
-termwise injective*.
-
-This is `AlgebraicGeometry.Space.exists_quasiIso_isKInjective_modules` keeping the one further
-property of the functorial K-injective resolution that it discards: the resolution of Stacks
-079P is a complex of injective objects.  That property is what makes the Mayer–Vietoris
-sequence degreewise split at the resolution, and hence survive a merely left exact functor. -/
+/-- Every complex of modules on an algebraic space has a quasi-isomorphism to a K-injective complex
+of injective modules. -/
 theorem exists_quasiIso_isKInjective_injective_modules (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hF : IsAlgebraicSpace B S hS F) (K : CochainComplex (Modules.{u, u} B S hS F hF) ℤ) :
     ∃ (I : CochainComplex (Modules.{u, u} B S hS F hF) ℤ) (g : K ⟶ I),
@@ -521,16 +269,8 @@ theorem exists_quasiIso_isKInjective_injective_modules (F : (BigFppfOver B S hS)
     (Modules.{u, u} B S hS F hF)
   exact ⟨R.functor.obj K, R.inclusion.app K, R.isKInjective K, R.quasiIso K, R.injective K⟩
 
-/-- **The right derived functor of an additive functor out of the `𝒪_X`-modules exists**, with
-no further hypothesis: `Mod(𝒪_X)` is Grothendieck abelian, so Stacks 079P supplies K-injective
-resolutions and Stacks 070K turns those into a pointwise right derived functor.
-
-Applied to `f_*`, to `a_*((-)|_U)` and to the two remaining composites of the square this
-exhibits inhabitants for the data `R_•`, `α_•` and `hR_•` of the two `@[stacks 08JK]` carriers,
-`AlgebraicGeometry.Space.exists_mem_distTriang_edsRelativeMayerVietoris` and
-`AlgebraicGeometry.Space.exists_natTrans_mem_distTriang_edsRelativeMayerVietoris_unconditional`:
-take `R_•` to be `CategoryTheory.Functor.totalRightDerived` and `α_•` its canonical unit.  So
-those statements are not vacuous. -/
+/-- An additive functor between categories of modules on algebraic spaces has a right derived
+functor. -/
 theorem hasRightDerivedFunctor_mapMayerVietorisFunctor_modules
     {X Z : AlgebraicSpaces B S hS}
     [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Z.1 Z.2)]
@@ -554,10 +294,7 @@ variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
 
 variable {Z : AlgebraicSpaces B S hS} (f : W ⟶ Z)
 
-/-- **`f_* ∘ j_{U,*} ∘ (-)|_U` is `a_* ∘ (-)|_U`**, for `a = f|_U` the restriction of `f` to the
-open subspace of an elementary distinguished square.  This is Stacks 03LU: the comparison
-`AlgebraicGeometry.Space.modulePushforwardCompIso` identifies `j_{U,*} ⋙ f_*` with
-`(j_U ≫ f)_*`, and `j_U ≫ f` is `a`. -/
+/-- The functor `f_* j_{U,*}(-|_U)` is `a_*(-|_U)` for `a = f|_U`. -/
 def edsRestrictPushOpenPushforwardIso :
     edsRestrictPushOpen B S hS hsq ⋙ modulePushforward B S hS f ≅
       etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -565,9 +302,7 @@ def edsRestrictPushOpenPushforwardIso :
         modulePushforward B S hS (edsOpenHom B S hS hsq ≫ f) :=
   Functor.isoWhiskerLeft _ (modulePushforwardCompIso B S hS (edsOpenHom B S hS hsq) f)
 
-/-- **`f_* ∘ j_{V,*} ∘ (-)|_V` is `b_* ∘ (-)|_V`**, for `b = f|_V` the restriction of `f` to the
-étale member of an elementary distinguished square.  See
-`AlgebraicGeometry.Space.edsRestrictPushOpenPushforwardIso`. -/
+/-- The functor `f_* j_{V,*}(-|_V)` is `b_*(-|_V)` for `b = f|_V`. -/
 def edsRestrictPushEtalePushforwardIso :
     edsRestrictPushEtale B S hS hsq ⋙ modulePushforward B S hS f ≅
       etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -575,9 +310,7 @@ def edsRestrictPushEtalePushforwardIso :
         modulePushforward B S hS (edsEtaleHom B S hS hsq ≫ f) :=
   Functor.isoWhiskerLeft _ (modulePushforwardCompIso B S hS (edsEtaleHom B S hS hsq) f)
 
-/-- **`f_* ∘ j_{P,*} ∘ (-)|_P` is `c_* ∘ (-)|_P`**, for `c = f|_{U ×_X V}` the restriction of `f`
-to the intersection of an elementary distinguished square.  See
-`AlgebraicGeometry.Space.edsRestrictPushOpenPushforwardIso`. -/
+/-- The functor `f_* j_{P,*}(-|_P)` is `c_*(-|_P)` for `P = U ×_X V` and `c = f|_P`. -/
 def edsRestrictPushInterPushforwardIso :
     edsRestrictPushInter B S hS hsq ⋙ modulePushforward B S hS f ≅
       etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
@@ -586,8 +319,6 @@ def edsRestrictPushInterPushforwardIso :
   Functor.isoWhiskerLeft _ (modulePushforwardCompIso B S hS (edsInterHom B S hS hsq) f)
 
 end Square
-
-/-! ### Stacks 08JK with nothing granted -/
 
 section Unconditional
 
@@ -610,71 +341,13 @@ variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   (adjP : shriekP ⊣ etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
     (isEtale_edsInterHom B S hS hsq))
 
-/-- **Stacks 08GW part (1) at an injective module, with nothing granted.**  For an elementary
-distinguished square `(U ⊆ X, j_V : V ⟶ X)` with intersection `P = U ×_X V`, a left adjoint
-`j_{Y!}` of restriction along each of the three étale morphisms, and an *injective* sheaf of
-`𝒪_X`-modules `F`, the direct-image sequence
-
-`0 ⟶ F ⟶ j_{U,*}F|_U ⊕ j_{V,*}F|_V ⟶ j_{P,*}F|_P ⟶ 0`
-
-is short exact — the first map being the pair of canonical units and the second the difference
-of the conjugates, under `j_{Y!}((-)|_Y) ⊣ j_{Y,*}((-)|_Y)`, of the two extension-by-zero
-comparisons of the square.
-
-`AlgebraicGeometry.Space.shortExact_edsRestrictPushMayerVietoris` is the same sequence at an
-arbitrary module, stated with two hypotheses: part (1) of Stacks 08GV, proved as
-`AlgebraicGeometry.Space.shortExact_edsShriekMayerVietoris`, and the surjectivity on the right.
-Both are theorems — the second is
-`CategoryTheory.PushforwardMayerVietoris.epi_conjugate`, which obtains it at every module from
-enough injectives alone, without the étale-local vanishing of an obstruction in `Ext¹(𝒪_X, F)`
-that the source argues through.  At an injective `F` there is a shorter route still:
-`CategoryTheory.PushforwardMayerVietoris.epi_conjugate_of_injective` extracts the splitting by
-hand from the monomorphism of the extension-by-zero sequence, so nothing is left to grant.
-
-Injective modules are all the chain of Stacks 08JK needs: the complex representing an object of
-`D(𝒪_X)` can be taken termwise injective, by Stacks 079P. -/
-theorem shortExact_edsRestrictPushMayerVietoris_of_injective
-    (F : Modules.{u, u} B S hS W.1 W.2) (hF : Injective F) :
-    (ShortComplex.mk
-      (biprod.lift ((edsAdjOpen B S hS hsq).unit.app F)
-        ((edsAdjEtale B S hS hsq).unit.app F))
-      (biprod.desc ((conjugateEquiv ((edsAdjOpen B S hS hsq).comp adjU)
-            ((edsAdjInter B S hS hsq).comp adjP)
-            (edsShriekOpenComparison B S hS hsq adjU adjP)).app F)
-        (-((conjugateEquiv ((edsAdjEtale B S hS hsq).comp adjV)
-            ((edsAdjInter B S hS hsq).comp adjP)
-            (edsShriekEtaleComparison B S hS hsq adjV adjP)).app F)))
-      (zero_edsRestrictPushMayerVietoris B S hS hsq adjU adjV adjP
-        (edsShriekOpenComparison B S hS hsq adjU adjP)
-        (edsShriekEtaleComparison B S hS hsq adjV adjP)
-        (zero_edsShriekMayerVietoris B S hS hsq adjU adjV adjP) F)).ShortExact := by
-  have := hF
-  have hmono : ∀ M, Mono (biprod.lift
-      ((edsShriekOpenComparison B S hS hsq adjU adjP).app M)
-      (-((edsShriekEtaleComparison B S hS hsq adjV adjP).app M))) :=
-    fun M => (shortExact_edsShriekMayerVietoris B S hS hsq adjU adjV adjP M).mono_f
-  exact shortExact_conjugate_of_eq ((edsAdjOpen B S hS hsq).comp adjU)
-    ((edsAdjEtale B S hS hsq).comp adjV) ((edsAdjInter B S hS hsq).comp adjP)
-    adjU.counit adjV.counit (edsShriekOpenComparison B S hS hsq adjU adjP)
-    (edsShriekEtaleComparison B S hS hsq adjV adjP)
-    (zero_edsShriekMayerVietoris B S hS hsq adjU adjV adjP)
-    (shortExact_edsShriekMayerVietoris B S hS hsq adjU adjV adjP) _ _
-    (conjugateUnit_comp_counit (edsAdjOpen B S hS hsq) adjU).symm
-    (conjugateUnit_comp_counit (edsAdjEtale B S hS hsq) adjV).symm F _
-    (epi_conjugate_of_injective ((edsAdjOpen B S hS hsq).comp adjU)
-      ((edsAdjEtale B S hS hsq).comp adjV) ((edsAdjInter B S hS hsq).comp adjP)
-      (edsShriekOpenComparison B S hS hsq adjU adjP)
-      (edsShriekEtaleComparison B S hS hsq adjV adjP) hmono F)
-
 variable {Z : AlgebraicSpaces B S hS} (f : W ⟶ Z)
   [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.1 W.2)]
   [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Z.1 Z.2)]
 
 include adjU adjV adjP in
-/-- **Stacks 08JK, the distinguished triangle**, granted of extension by zero only that it
-exists.  See `AlgebraicGeometry.Space.exists_mem_distTriang_edsRelativeMayerVietoris_`
-`unconditional`, which instantiates the three adjunctions at the extensions by zero the library
-constructs and so grants nothing at all. -/
+/-- The statement of `exists_mem_distTriang_edsRelativeMayerVietoris`, from left adjoints of the
+three restrictions. -/
 theorem exists_mem_distTriang_edsRelativeMayerVietoris_of_shriek
     (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
@@ -720,49 +393,14 @@ theorem exists_mem_distTriang_edsRelativeMayerVietoris_of_shriek
     (edsRestrictPushEtalePushforwardIso B S hS hsq f)
     (edsRestrictPushInterPushforwardIso B S hS hsq f)
     (exists_quasiIso_isKInjective_injective_modules B S hS W.1 W.2)
-    (fun M hM => shortExact_edsRestrictPushMayerVietoris_of_injective B S hS hsq
-      adjU adjV adjP M hM)
+    (fun M _ ↦ shortExact_edsRestrictPushMayerVietorisComparison B S hS hsq adjU adjV adjP M)
     RX RU RV RP αX αU αV αP hRX hRU hRV hRP E
 
-/-- **Stacks 08JK, the distinguished triangle.**  This declaration is the `@[stacks 08JK]`
-registration of the first of the tag's two assertions, and it takes no hypothesis.
-
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`, let
-`(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square on `X`, let `P = U ×_X V` and let
-`a = f|_U`, `b = f|_V`, `c = f|_P` be the restrictions of `f` to the three.  Let `Rf_*`,
-`Ra_*((-)|_U)`, `Rb_*((-)|_V)` and `Rc_*((-)|_P)` be right derived functors of `f_*`,
-`a_*((-)|_U)`, `b_*((-)|_V)` and `c_*((-)|_P)`, with their comparisons.  Then every object `E`
-of `D(𝒪_X)` sits in a distinguished triangle
-
-`Rf_*E ⟶ Ra_*(E|_U) ⊕ Rb_*(E|_V) ⟶ Rc_*(E|_{U ×_X V}) ⟶ (Rf_*E)[1]`
-
-in `D(𝒪_Y)`.
-
-The conclusion is that of the untagged
-`AlgebraicGeometry.Space.exists_mem_distTriang_edsRelativeMayerVietoris` verbatim, with that
-statement's one hypothesis discharged by a route the source does not take.  The source
-deduces the direct-image Mayer–Vietoris sequence of Stacks 08GW part (1) at every module, and
-gets surjectivity on the right from the étale-local vanishing of an obstruction class.  Only the
-sequence at an *injective* module is used here — the representative of `E` may be taken
-termwise injective, by Stacks 079P — and there the obstruction vanishes for a formal reason:
-`CategoryTheory.PushforwardMayerVietoris.epi_conjugate_of_injective` splits the sequence by
-extending a counit along the monomorphism that part (1) of Stacks 08GV provides
-(`AlgebraicGeometry.Space.shortExact_edsShriekMayerVietoris`).  So nothing beyond Stacks 08GV
-part (1), which the library proves, and Stacks 079P is needed.
-
-The three extensions by zero are the ones the library constructs,
-`AlgebraicGeometry.Space.etaleModuleLowerShriek`, with their adjunctions; nothing about them is
-assumed, and they do not appear in the statement.  The five morphisms are existentially
-quantified at each `E`; the tag's second assertion, that the triangle is in addition
-*functorial in `E`*, is registered on
-`AlgebraicGeometry.Space.exists_natTrans_mem_distTriang_edsRelativeMayerVietoris_`
-`unconditional` in the sibling module.  Those two declarations are the only two
-`@[stacks 08JK]` registrations. -/
-@[stacks 08JK "FIRST ASSERTION: for every E of D(O_X) a distinguished triangle
-Rf_*E -> Ra_*(E|_U) ⊕ Rb_*(E|_V) -> Rc_*(E|_{U x_X V}) -> (Rf_*E)[1] in D(O_Y), with no
-hypothesis beyond the square, f and the four derived functors. The SECOND ASSERTION,
-functoriality in E, is exists_natTrans_mem_distTriang_edsRelativeMayerVietoris_unconditional in
-the sibling module. Proof route and provenance are in this theorem's docstring"]
+/-- Let `f : X ⟶ Y` be a morphism of algebraic spaces, `(U ⊆ X, V ⟶ X)` an elementary distinguished
+square, `P = U ×_X V`, and `a`, `b`, `c` the restrictions of `f` to `U`, `V`, `P`. Every object `E`
+of `D(𝒪_X)` has a distinguished triangle
+`Rf_* E ⟶ Ra_*(E|_U) ⊕ Rb_*(E|_V) ⟶ Rc_*(E|_P) ⟶ (Rf_* E)[1]`. -/
+@[stacks 08JK "distinguished triangle"]
 theorem exists_mem_distTriang_edsRelativeMayerVietoris
     (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
@@ -805,5 +443,3 @@ theorem exists_mem_distTriang_edsRelativeMayerVietoris
 end Unconditional
 
 end AlgebraicGeometry.Space
-
-end

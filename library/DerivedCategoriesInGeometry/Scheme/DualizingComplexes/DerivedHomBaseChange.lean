@@ -2,36 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DerivedHomBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomBaseChange.Conservative
 public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality.BaseChange
 
 /-!
-# Base change for derived Hom: reduction to the base ring
+# Base change for derived Hom
 
-Let `R → A` and `R → R'` be Tor-independent ring maps, `A' = A ⊗_R R'`. Stacks 0BZM asserts that
-the base-change morphism
-`RHom_R(A, K) ⊗ᴸ_A A' ⟶ RHom_{R'}(A', K ⊗ᴸ_R R')`
-of `Dualizing.derivedHomBaseChange` is invertible for `K ∈ D⁺(R)` when `A` is pseudo-coherent over
-`R` and `R'` has finite Tor dimension over `R`. Stacks 0E2A reduces this to a statement about
-derived Hom over `R'` alone, and the first step of that reduction is that it suffices to check
-invertibility after restricting scalars along `R' → A'`: restriction of scalars is exact and
-reflects isomorphisms, so the functor it induces on derived categories is conservative.
-
-This file records that reduction at the exact shape in which Stacks 0BZM needs it.
+Let `R ⟶ A` and `R ⟶ R'` be Tor independent ring homomorphisms. The base change morphism for
+`RHom_R(A, K)` is an isomorphism if its restriction to `R'` is one.
 
 ## Main results
 
-* `Dualizing.isIso_derivedHomBaseChange_app_of_restrictScalars` — the base-change morphism at an
-  object of `D(R)` is invertible as soon as its restriction to `D(R')` is.
+* `Dualizing.isIso_derivedHomBaseChange_app_of_restrictScalars`: the criterion.
 
 ## References
 
-* [Stacks Project, Tag 0BZM](https://stacks.math.columbia.edu/tag/0BZM)
 * [Stacks Project, Tag 0E2A](https://stacks.math.columbia.edu/tag/0E2A)
+* [Stacks Project, Tag 0BZM](https://stacks.math.columbia.edu/tag/0BZM)
 -/
 
 @[expose] public section
@@ -47,20 +39,8 @@ namespace Dualizing
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- Extension of scalars along a ring map is an additive functor. -/
-local instance {S : Type uS} {T : Type uT} [CommRing S] [CommRing T] (f : S →+* T) :
-    (ModuleCat.extendScalars.{uS, uT, w} f).Additive := by
-  let := f.toAlgebra
-  constructor
-  intro X Y a b
-  ext x
-  change (1 : T) ⊗ₜ[S,f] ((a + b) x) =
-    (1 : T) ⊗ₜ[S,f] a x + (1 : T) ⊗ₜ[S,f] b x
-  rw [show (a + b : X ⟶ Y) x = a x + b x by rfl, TensorProduct.tmul_add]
-
-/-- Invertibility of the derived-Hom base-change morphism may be checked after restricting
-scalars along `R' → A ⊗_R R'`, because that restriction induces a conservative functor on derived
-categories. This is the opening move of the proof of Stacks 0E2A, and hence of Stacks 0BZM. -/
+/-- The base change morphism for derived Hom is an isomorphism if its restriction of scalars to `R'`
+is one. -/
 theorem isIso_derivedHomBaseChange_app_of_restrictScalars
     {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [CommRing R']
     [Algebra R A] [Algebra R R']

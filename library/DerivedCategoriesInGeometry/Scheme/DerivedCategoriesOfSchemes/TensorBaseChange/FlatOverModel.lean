@@ -1,64 +1,49 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/TensorBaseChange/FlatOverModel.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.KFlatTensor
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.LocalizedModuleCriterion
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.RingTensor
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.StalkComplexCriterion
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.KFlatTensor
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.StalkCohomologyMap
-public import Preliminaries.Categories.Functor.IsIsoMapOfHypothesis
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackMap
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangeMap
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.StalkLocalization
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComparison
+public import Preliminaries.DerivedCategories.LocalizedModuleHomology
 public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import Preliminaries.DerivedCategories.HomotopyCategory.Minus
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
 
 /-!
-# The map of Stacks 0DJ7 at a complex flat over the base
+# The map of [Stacks, Tag 0DJ7] at a complex flat over the base
 
 Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a square of rings in which `A'` is a localization of
-`A ⊗_R R'`, and let `N` be a complex of `A`-modules which, read over `R`, is K-flat — for instance
-a bounded-above complex whose terms are flat over `R`.  Then for every isomorphism
-`α : A' ⊗_A N ≅ Z` the map of Stacks 0DJ7
+`A ⊗_R R'`, and let `N` be a complex of `A`-modules that is K-flat over `R`. For every isomorphism
+`α : A' ⊗_A N ≅ Z` the map `H^n(N ⊗^L_R R') ⊗_{A ⊗_R R'} A' ⟶ H^n(Z)` of [Stacks, Tag 0DJ7] is an
+isomorphism in every degree.
 
-`H^n(N ⊗^L_R R') ⊗_{A ⊗_R R'} A' ⟶ H^n(Z)`
-
-is an isomorphism in every degree: `N ⊗^L_R R'` is computed by `N ⊗_R R' = (A ⊗_R R') ⊗_A N`, and
-cohomology commutes with the flat base change `A ⊗_R R' ⟶ A'`.  Read at the stalks of a cartesian
-square of schemes this is the stalk check in the proof of Stacks 0A1D: for a bounded-above
-complex `𝒢^•` of `𝒪_X`-modules flat over `S`, the derived-to-ordinary comparison
-`L(g')^*𝒢^• ⟶ (g')^*𝒢^•` satisfies condition (1) of Stacks 0DJ8.
+On the stalks of a cartesian square of schemes this gives: for a bounded-above complex `𝒢^•` of
+`𝒪_X`-modules flat over `S`, the comparison `L(g')^*𝒢^• ⟶ (g')^*𝒢^•` satisfies condition (1) of
+[Stacks, Tag 0DJ8].
 
 ## Main results
 
-* `RingTheory.TorIndependence.isLocalizedModule_modelTermMap`: the degreewise map of the model
-  of a square of rings is a localization, for any model ring surjecting onto `R'`.
-* `RingTheory.TorIndependence.quasiIso_modelUnitWhisker`: the part of the model map coming from
-  the resolution of `R'` is a quasi-isomorphism at a complex K-flat over `R`.
+* `RingTheory.TorIndependence.isLocalizedModule_modelTermMap`: the degreewise map of the model of a
+  square of rings is a localization, for any model ring surjecting onto `R'`.
+* `RingTheory.TorIndependence.quasiIso_modelUnitWhisker`: the part of the model map coming from the
+  resolution of `R'` is a quasi-isomorphism at a complex K-flat over `R`.
 * `RingTheory.TorIndependence.isIso_ringBaseChangeCohomologyMap_of_kFlat`: the ring-level
   statement.
 * `AlgebraicGeometry.isIso_baseChangeCohomologyMap_derivedPullbackNatTrans_of_isFlatOver`: the
   scheme-level statement.
 
-## Implementation notes
-
-The ring-level statement goes through the criterion
-`RingTheory.TorIndependence.isIso_ringBaseChangeCohomologyMap_iff_isLocalizedModule`, with the
-polynomial model `R₀ = R[R']`: the model map factors as `(B₀ ⊗_A N) ◁ ε`, a quasi-isomorphism
-because `R₀ ⊗_R N` is K-flat over `R₀`, followed by a degreewise localization.
-
 ## References
 
+* [Stacks Project, Tag 0A1D](https://stacks.math.columbia.edu/tag/0A1D)
 * [Stacks Project, Tag 0DJ7](https://stacks.math.columbia.edu/tag/0DJ7)
 * [Stacks Project, Tag 0DJ8](https://stacks.math.columbia.edu/tag/0DJ8)
-* [Stacks Project, Tag 0A1D](https://stacks.math.columbia.edu/tag/0A1D)
 -/
 
 @[expose] public noncomputable section
@@ -67,6 +52,14 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open scoped TensorProduct ChangeOfRings
 
 universe u
+
+/-- Extension of scalars along `φ`, on complexes. -/
+local notation "ext[" φ "]" =>
+  Functor.mapHomologicalComplex (ModuleCat.extendScalars φ) (ComplexShape.up ℤ)
+
+/-- Restriction of scalars along `φ`, on complexes. -/
+local notation "res[" φ "]" =>
+  Functor.mapHomologicalComplex (ModuleCat.restrictScalars φ) (ComplexShape.up ℤ)
 
 namespace RingTheory.TorIndependence
 
@@ -80,10 +73,9 @@ variable {R A R' A' R₀ : Type u}
 
 local notation "B₀" => A ⊗[R] R₀
 
-/-- **A localization transported along a surjective ring map.**  Let `σ : C₀ ⟶ C` be surjective,
-`g : N ⟶ P` a localization of `C`-modules at `S`, and `h : M ⟶ P` a map of `C₀`-modules which
-factors as `g` after an additive equivalence `Φ : M ≃ N` that is `σ`-semilinear, the `C₀`-action
-on `P` being the one through `σ`.  Then `h` is the localization at the preimage of `S`. -/
+/-- Let `σ : C₀ ⟶ C` be a surjective ring map, `g : N ⟶ P` a localization of `C`-modules at `S`, and
+`Φ : M ≃ N` a `σ`-semilinear additive equivalence. A map `h : M ⟶ P` of `C₀`-modules with
+`h = g ∘ Φ` is a localization at the preimage of `S`, where `C₀` acts on `P` through `σ`. -/
 theorem isLocalizedModule_comap_of_surjective {C₀ C M N P : Type*} [CommRing C₀] [CommRing C]
     (σ : C₀ →+* C) (hσ : Function.Surjective σ) (S : Submonoid C)
     [AddCommGroup M] [Module C₀ M] [AddCommGroup N] [Module C N] [AddCommGroup P] [Module C₀ P]
@@ -210,11 +202,11 @@ theorem modelTermSourceEquiv_smul (c : B₀) (t : (B₀ ⊗[A] X) ⊗[B₀] (B�
       (DistribSMul.toAddMonoidHom _ (modelBaseRingMap R A R' R₀ (a₃ ⊗ₜ[R] r₃))).comp
         (modelTermSourceEquiv X).toAddMonoidHom
     have key : φ = ψ := by
-      refine modelSource_addHom_ext X fun a r x a₂ r₂ s => ?_
+      refine modelSource_addHom_ext X fun a r x a₂ r₂ s ↦ ?_
       simp only [φ, ψ, AddMonoidHom.comp_apply, DistribSMul.toAddMonoidHom_apply,
         AddEquiv.coe_toAddMonoidHom]
       have e1 : ∀ (y : R') (z : X), ((a₃ ⊗ₜ[R] y) ⊗ₜ[A] z : (A ⊗[R] R') ⊗[A] X) =
-          ((1 : A) ⊗ₜ[R] y) ⊗ₜ[A] (a₃ • z) := fun y z => by
+          ((1 : A) ⊗ₜ[R] y) ⊗ₜ[A] (a₃ • z) := fun y z ↦ by
         rw [← TensorProduct.smul_tmul, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
       rw [TensorProduct.smul_tmul', TensorProduct.smul_tmul', smul_eq_mul,
         Algebra.TensorProduct.tmul_mul_tmul, modelTermSourceEquiv_tmul, modelTermSourceEquiv_tmul,
@@ -227,10 +219,45 @@ theorem modelTermSourceEquiv_smul (c : B₀) (t : (B₀ ⊗[A] X) ⊗[B₀] (B�
       rw [mul_left_comm a₂ a₃ a, e2]
     exact DFunLike.congr_fun key t
 
-/-- **The degreewise map of the model is a localization**, for any model `(R₀, F)` whose ring
-`R₀` surjects onto `R'`: if `A'` is the localization of `A ⊗_R R'` at `S`, the map
+/-- The map `A ⊗_R R' ⟶ A'` is compatible with the structure maps of `A`. -/
+theorem isScalarTower_baseChangeTensorRingMap :
+    letI := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra
+    IsScalarTower A (A ⊗[R] R') A' := by
+  let := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra
+  refine IsScalarTower.of_algebraMap_eq fun a ↦ ?_
+  change algebraMap A A' a = baseChangeTensorRingMap (a ⊗ₜ[R] 1)
+  rw [baseChangeTensorRingMap_tmul, map_one, mul_one]
+
+/-- Under `modelTermSourceEquiv`, the map `modelTermMap` is the base change to `X` of
+`A ⊗_R R' ⟶ A'`. -/
+theorem modelTermMap_app_apply (t) :
+    letI := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra
+    haveI := isScalarTower_baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')
+    ((modelTermMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀)).app X).hom t =
+      TensorProduct.AlgebraTensorModule.rTensor A X (Algebra.linearMap (A ⊗[R] R') A')
+        (modelTermSourceEquiv (R := R) (R' := R') (R₀ := R₀) X t) := by
+  let := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra
+  have := isScalarTower_baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')
+  let gX := TensorProduct.AlgebraTensorModule.rTensor A X (Algebra.linearMap (A ⊗[R] R') A')
+  let Φ := modelTermSourceEquiv (R := R) (R' := R') (R₀ := R₀) X
+  have key : ((modelTermMap (R := R) (A := A) (R' := R') (A' := A')
+      (R₀ := R₀)).app X).hom.toAddMonoidHom = gX.toAddMonoidHom.comp Φ.toAddMonoidHom := by
+    refine modelSource_addHom_ext X fun a r x a₂ r₂ s ↦ ?_
+    change modelTermAdd (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) X
+        (((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] ((a₂ ⊗ₜ[R] r₂) ⊗ₜ[R₀] s)) = gX (Φ _)
+    rw [modelTermAdd_tmul, modelUnitAddHom_tmul, modelRingMap_tmul, modelRingMap_tmul]
+    change _ = gX (modelTermSourceEquiv X _)
+    rw [modelTermSourceEquiv_tmul, TensorProduct.AlgebraTensorModule.rTensor_tmul,
+      Algebra.linearMap_apply, ← TensorProduct.smul_tmul, Algebra.smul_def,
+      RingHom.algebraMap_toAlgebra, baseChangeTensorRingMap_tmul, Algebra.smul_def, map_one,
+      one_mul, map_mul, map_mul, map_mul, map_mul]
+    congr 1
+    ring
+  exact DFunLike.congr_fun key t
+
+/-- Let `A'` be the localization of `A ⊗_R R'` at `S`, and let `R₀ ⟶ R'` be surjective. The map
 `(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} R') ⟶ A' ⊗_A X` is the localization at the preimage of `S` in
-`B₀ = A ⊗_R R₀`.  Through `modelTermSourceEquiv` it is `(A ⊗_R R') ⊗_A X ⟶ A' ⊗_A X`. -/
+`B₀ = A ⊗_R R₀`. -/
 theorem isLocalizedModule_modelTermMap (S : Submonoid (A ⊗[R] R'))
     (hloc : letI := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra
       IsLocalization S A')
@@ -238,43 +265,27 @@ theorem isLocalizedModule_modelTermMap (S : Submonoid (A ⊗[R] R'))
     IsLocalizedModule (S.comap (modelBaseRingMap R A R' R₀))
       ((modelTermMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀)).app X).hom := by
   let := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra
-  have : IsScalarTower A (A ⊗[R] R') A' := IsScalarTower.of_algebraMap_eq fun a => by
-    change algebraMap A A' a = baseChangeTensorRingMap (a ⊗ₜ[R] 1)
-    rw [baseChangeTensorRingMap_tmul, map_one, mul_one]
+  have := isScalarTower_baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')
   have hσ : Function.Surjective (modelBaseRingMap R A R' R₀) :=
     TensorProduct.map_surjective Function.surjective_id hsurj
   let gX := TensorProduct.AlgebraTensorModule.rTensor A X (Algebra.linearMap (A ⊗[R] R') A')
   let Φ := modelTermSourceEquiv (R := R) (R' := R') (R₀ := R₀) X
   let h := ((modelTermMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀)).app X).hom
-  have hfac : ∀ t, h t = gX (Φ t) := by
-    have key : h.toAddMonoidHom = gX.toAddMonoidHom.comp Φ.toAddMonoidHom := by
-      refine modelSource_addHom_ext X fun a r x a₂ r₂ s => ?_
-      change modelTermAdd (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) X
-          (((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] ((a₂ ⊗ₜ[R] r₂) ⊗ₜ[R₀] s)) = gX (Φ _)
-      rw [modelTermAdd_tmul, modelUnitAddHom_tmul, modelRingMap_tmul, modelRingMap_tmul]
-      change _ = gX (modelTermSourceEquiv X _)
-      rw [modelTermSourceEquiv_tmul, TensorProduct.AlgebraTensorModule.rTensor_tmul,
-        Algebra.linearMap_apply, ← TensorProduct.smul_tmul, Algebra.smul_def,
-        RingHom.algebraMap_toAlgebra, baseChangeTensorRingMap_tmul, Algebra.smul_def, map_one,
-        one_mul, map_mul, map_mul, map_mul, map_mul]
-      congr 1
-      ring
-    exact DFunLike.congr_fun key
   let : Module (A ⊗[R] R')
       ((baseChangeFunctor A A' ⋙ ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).obj X) :=
     inferInstanceAs (Module (A ⊗[R] R') (A' ⊗[A] X))
   let i : A' ⊗[A] X →ₗ[A ⊗[R] R']
       ((baseChangeFunctor A A' ⋙ ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).obj X) :=
-    { toFun := fun y => y
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
+    { toFun := fun y ↦ y
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
   have : IsLocalizedModule S (i ∘ₗ gX) :=
     (IsLocalizedModule.comp_iff_of_bijective_left (S := S) i Function.bijective_id).2 inferInstance
   exact isLocalizedModule_comap_of_surjective
     (P := (baseChangeFunctor A A' ⋙ ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).obj X)
     (modelBaseRingMap R A R' R₀) hσ S
-    (fun c p => (algebraMap_smul A' (modelBaseRingMap R A R' R₀ c) (show A' ⊗[A] X from p)).symm)
-    Φ (modelTermSourceEquiv_smul X) (i ∘ₗ gX) h hfac
+    (fun c p ↦ (algebraMap_smul A' (modelBaseRingMap R A R' R₀ c) (show A' ⊗[A] X from p)).symm)
+    Φ (modelTermSourceEquiv_smul X) (i ∘ₗ gX) h (modelTermMap_app_apply X)
 
 end Term
 
@@ -310,7 +321,7 @@ theorem modelUnitWhisker_eq (N : CochainComplex (ModuleCat.{u} A) ℤ) :
 omit [Algebra R R'] [IsScalarTower R R₀ R'] [Module.Flat R R₀] [QuasiIso ε] in
 /-- The whiskering of the model complex by `ε`, read over `R₀`, is `(R₀ ⊗_R N) ◁ ε`. -/
 theorem modelUnitWhisker_restrict (N : CochainComplex (ModuleCat.{u} A) ℤ) :
-    ((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapHomologicalComplex (ComplexShape.up ℤ)).map
+    res[algebraMap R₀ B₀].map
         (HomologicalComplex.mapBifunctorMap (𝟙 N) ε (modelBifunctor (R := R) (A := A) (R₀ := R₀))
           (ComplexShape.up ℤ)) ≫
         (modelComplexRestrictIso N
@@ -334,8 +345,7 @@ omit [Algebra R R'] [IsScalarTower R R₀ R'] [Module.Flat R R₀] in
 `(B₀ ⊗_A N) ⊗_{B₀} (B₀ ⊗_{R₀} F) ⟶ (B₀ ⊗_A N) ⊗_{B₀} (B₀ ⊗_{R₀} R')`, is a quasi-isomorphism
 when `N`, read over `R`, is K-flat. -/
 theorem quasiIso_modelUnitWhisker (N : CochainComplex (ModuleCat.{u} A) ℤ)
-    (hN : CochainComplex.KFlat (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj N)) :
+    (hN : CochainComplex.KFlat (res[algebraMap R A].obj N)) :
     QuasiIso (HomologicalComplex.mapBifunctorMap (𝟙 N) ε
       (modelBifunctor (R := R) (A := A) (R₀ := R₀)) (ComplexShape.up ℤ)) := by
   rw [← HomologicalComplex.quasiIso_map_iff_of_preservesHomology _
@@ -372,8 +382,7 @@ theorem bijective_f_of_isIso {B : Type u} [CommRing B]
 /-- The part of the model map after the whiskering by `ε`. -/
 abbrev modelKappaRest (N : CochainComplex (ModuleCat.{u} A) ℤ)
     (Z : CochainComplex (ModuleCat.{u} A') ℤ)
-    (α : ((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj N ⟶ Z) :=
+    (α : ext[algebraMap A A'].obj N ⟶ Z) :=
   ((baseChangeFunctor A B₀).mapHomologicalComplex (ComplexShape.up ℤ)).obj N ◁
       (HomologicalComplex.singleMapHomologicalComplex (baseChangeFunctor R₀ B₀)
         (ComplexShape.up ℤ) 0).hom.app (ModuleCat.of R₀ R') ≫
@@ -383,15 +392,13 @@ abbrev modelKappaRest (N : CochainComplex (ModuleCat.{u} A) ℤ)
         (R₀ := R₀)) (ComplexShape.up ℤ)).app N) ≫
     (NatIso.mapHomologicalComplex (Functor.isoWhiskerRight (baseChangeIsoExtendScalars A A')
       (ModuleCat.restrictScalars (modelRingMap R A R' A' R₀))) (ComplexShape.up ℤ)).hom.app N ≫
-    ((ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).map α
+    res[modelRingMap R A R' A' R₀].map α
 
 omit [Module.Flat R R₀] [QuasiIso ε] in
 /-- The model map is the whiskering by `ε` followed by `modelKappaRest`. -/
 theorem modelKappa_eq (N : CochainComplex (ModuleCat.{u} A) ℤ)
     (Z : CochainComplex (ModuleCat.{u} A') ℤ)
-    (α : ((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj N ⟶ Z) :
+    (α : ext[algebraMap A A'].obj N ⟶ Z) :
     modelKappa (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) ε N Z α =
       (((baseChangeFunctor A B₀).mapHomologicalComplex (ComplexShape.up ℤ)).obj N ◁
         ((baseChangeFunctor R₀ B₀).mapHomologicalComplex (ComplexShape.up ℤ)).map ε) ≫
@@ -406,8 +413,7 @@ theorem isLocalizedModule_modelKappaRest_f (S : Submonoid (A ⊗[R] R'))
       IsLocalization S A')
     (hsurj : Function.Surjective (algebraMap R₀ R'))
     (N : CochainComplex (ModuleCat.{u} A) ℤ) (Z : CochainComplex (ModuleCat.{u} A') ℤ)
-    (α : ((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj N ⟶ Z) [IsIso α] (i : ℤ) :
+    (α : ext[algebraMap A A'].obj N ⟶ Z) [IsIso α] (i : ℤ) :
     IsLocalizedModule (S.comap (modelBaseRingMap R A R' R₀))
       ((modelKappaRest (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) N Z α).f i).hom := by
   simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp]
@@ -418,20 +424,18 @@ theorem isLocalizedModule_modelKappaRest_f (S : Submonoid (A ⊗[R] R'))
   exact isLocalizedModule_modelTermMap (N.X i) S hloc hsurj
 
 include ε hF in
-/-- **The map of Stacks 0DJ7 at a complex K-flat over the base, through a model.**  Let `A'` be
-the localization of `A ⊗_R R'` at `S`, and let `(R₀, F, ε)` be a model whose ring surjects onto
-`R'`.  For a complex `N` of `A`-modules which is K-flat over `R`, and an isomorphism
-`α : A' ⊗_A N ≅ Z`, the map of Stacks 0DJ7 at `(N, Z, α)` is an isomorphism in every degree. -/
+/-- Let `A'` be the localization of `A ⊗_R R'` at `S`, let `R₀ ⟶ R'` be surjective and `ε : F ⟶ R'`
+a K-flat resolution over `R₀`. For a complex `N` of `A`-modules that is K-flat over `R` and an
+isomorphism `α : A' ⊗_A N ≅ Z`, the map of [Stacks, Tag 0DJ7] at `(N, Z, α)` is an isomorphism in
+every degree. -/
 theorem isIso_ringBaseChangeCohomologyMap_of_kFlat_of_model (S : Submonoid (A ⊗[R] R'))
     (hloc : letI := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra
       IsLocalization S A')
     (hsurj : Function.Surjective (algebraMap R₀ R'))
     (N : CochainComplex (ModuleCat.{u} A) ℤ)
-    (hN : CochainComplex.KFlat (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj N))
+    (hN : CochainComplex.KFlat (res[algebraMap R A].obj N))
     (Z : CochainComplex (ModuleCat.{u} A') ℤ)
-    (α : ((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj N ⟶ Z) [IsIso α] (n : ℤ) :
+    (α : ext[algebraMap A A'].obj N ⟶ Z) [IsIso α] (n : ℤ) :
     IsIso (ringBaseChangeCohomologyMap (R := R) (R' := R') (DerivedCategory.Q.obj N)
       (DerivedCategory.Q.obj Z) (alphaH A A' N ≫ DerivedCategory.Q.map α) n) := by
   rw [isIso_ringBaseChangeCohomologyMap_iff_isLocalizedModule (R₀ := R₀) ε hF n S hloc hsurj N Z α,
@@ -450,29 +454,24 @@ end Model
 
 section Unconditional
 
-/-- **The map of Stacks 0DJ7 at a complex K-flat over the base, over rings.**  Let `A'` be the
-localization of `A ⊗_R R'` at `S`.  For a complex `N` of `A`-modules which, read over `R`, is
-K-flat, and an isomorphism `α : A' ⊗_A N ≅ Z`, the map of Stacks 0DJ7 at `(N, Z, α)` is an
-isomorphism in every degree: `H^n(N ⊗^L_R R') = H^n(N ⊗_R R')` and
-`H^n(N ⊗_R R') ⊗_{A ⊗_R R'} A' = H^n(A' ⊗_A N)`, `A'` being flat over `A ⊗_R R'`.  The model
-is the polynomial one, `R₀ = R[R']`. -/
+/-- Let `A'` be the localization of `A ⊗_R R'` at `S`. For a complex `N` of `A`-modules that is
+K-flat over `R` and an isomorphism `α : A' ⊗_A N ≅ Z`, the map of [Stacks, Tag 0DJ7] at `(N, Z, α)`
+is an isomorphism in every degree. -/
 theorem isIso_ringBaseChangeCohomologyMap_of_kFlat (S : Submonoid (A ⊗[R] R'))
     (hloc : letI := (baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A')).toAlgebra
       IsLocalization S A')
     (N : CochainComplex (ModuleCat.{u} A) ℤ)
-    (hN : CochainComplex.KFlat (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj N))
+    (hN : CochainComplex.KFlat (res[algebraMap R A].obj N))
     (Z : CochainComplex (ModuleCat.{u} A') ℤ)
-    (α : ((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj N ⟶ Z) [IsIso α] (n : ℤ) :
+    (α : ext[algebraMap A A'].obj N ⟶ Z) [IsIso α] (n : ℤ) :
     IsIso (ringBaseChangeCohomologyMap (R := R) (R' := R') (DerivedCategory.Q.obj N)
       (DerivedCategory.Q.obj Z) (alphaH A A' N ≫ DerivedCategory.Q.map α) n) := by
   let : Algebra (MvPolynomial R' R) R' :=
-    (MvPolynomial.aeval (R := R) (fun x : R' => x)).toRingHom.toAlgebra
+    (MvPolynomial.aeval (R := R) (fun x : R' ↦ x)).toRingHom.toAlgebra
   have : IsScalarTower R (MvPolynomial R' R) R' :=
-    IsScalarTower.of_algebraMap_eq fun r =>
-      ((MvPolynomial.aeval (R := R) (fun x : R' => x)).commutes r).symm
-  have hsurj : Function.Surjective (algebraMap (MvPolynomial R' R) R') := fun x =>
+    IsScalarTower.of_algebraMap_eq fun r ↦
+      ((MvPolynomial.aeval (R := R) (fun x : R' ↦ x)).commutes r).symm
+  have hsurj : Function.Surjective (algebraMap (MvPolynomial R' R) R') := fun x ↦
     ⟨MvPolynomial.X x, MvPolynomial.aeval_X _ x⟩
   obtain ⟨F, ε, hF, -, hε, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{u, u}
     ((CochainComplex.singleFunctor (ModuleCat.{u} (MvPolynomial R' R)) 0).obj
@@ -486,19 +485,41 @@ end RingTheory.TorIndependence
 
 namespace AlgebraicGeometry
 
+/-- The stalk at `x`, on complexes. -/
+local notation "stalkC[" x "]" => Functor.mapHomologicalComplex
+  (DCAG.ModuleSkyscraper.modulesStalkFunctor _ x) (ComplexShape.up ℤ)
+
 open RingTheory.TorIndependence DCAG.Cohomology.DerivedPullbackTensor
 
 attribute [local instance] HasDerivedCategory.standard
 
 variable {X X' S S' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S} {f' : X' ⟶ S'} {g' : X' ⟶ X}
 
-/-- **The stalk check of Stacks 0DJ8 for a complex flat over the base, at one point.**  For a
-cartesian square of schemes and a bounded-above complex `𝒢^•` of `𝒪_X`-modules whose terms are
-flat over `S`, the map of Stacks 0DJ7 at the derived-to-ordinary comparison
-`L(g')^*𝒢^• ⟶ (g')^*𝒢^•` is an isomorphism at `x'` in degree `n`. -/
-@[stacks 0DJ8 "condition (1), at every point and in every degree, for the derived-to-ordinary \
-comparison L(g')^*G ⟶ (g')^*G of a bounded-above complex G whose terms are flat over S, over a \
-cartesian square: the stalk check the proof of Tag 0A1D performs"]
+/-- For a bounded-above complex of `𝒪_X`-modules with terms flat over `S`, the complex of stalks at
+`x`, over the local ring of `S`, is K-flat. -/
+theorem kFlat_stalk_of_isFlatOver (G : CochainComplex X.Modules ℤ)
+    (hG : CochainComplex.minus X.Modules G)
+    (hflat : ∀ n : ℤ, IsFlatOver f.toLRSHom.toShHom (G.X n)) (x : X) :
+    letI := (f.stalkMap x).hom.toAlgebra
+    CochainComplex.KFlat (res[algebraMap (S.presheaf.stalk (f x)) (X.presheaf.stalk x)].obj
+      (stalkC[x].obj G)) := by
+  let := (f.stalkMap x).hom.toAlgebra
+  obtain ⟨d, hd⟩ := hG
+  let P := res[algebraMap (S.presheaf.stalk (f x)) (X.presheaf.stalk x)].obj
+    (stalkC[x].obj G)
+  have : CochainComplex.IsStrictlyLE P d := by
+    rw [CochainComplex.isStrictlyLE_iff]
+    intro i hi
+    exact Functor.map_isZero (ModuleCat.restrictScalars (algebraMap (S.presheaf.stalk (f x))
+      (X.presheaf.stalk x))) (Functor.map_isZero
+        (DCAG.ModuleSkyscraper.modulesStalkFunctor X x) (G.isZero_of_isStrictlyLE d i hi))
+  have : ∀ i : ℤ, Module.Flat (S.presheaf.stalk (f x)) (P.X i) := fun i ↦ hflat i x
+  exact CochainComplex.KFlat.kFlat_of_flat.{u, u} P d
+
+/-- For a cartesian square of schemes and a bounded-above complex `𝒢^•` of `𝒪_X`-modules with terms
+flat over `S`, the map of [Stacks, Tag 0DJ7] at the comparison `L(g')^*𝒢^• ⟶ (g')^*𝒢^•` is an
+isomorphism at `x'` in degree `n`. -/
+@[stacks 0DJ8 "condition (1), for a bounded-above complex with terms flat over `S`"]
 theorem isIso_baseChangeCohomologyMap_derivedPullbackNatTrans_of_isFlatOver
     (hpb : IsPullback g' f' f g) (w : g' ≫ f = f' ≫ g) (G : CochainComplex X.Modules ℤ)
     (hG : CochainComplex.minus X.Modules G)
@@ -506,53 +527,30 @@ theorem isIso_baseChangeCohomologyMap_derivedPullbackNatTrans_of_isFlatOver
     IsIso (baseChangeCohomologyMap f g f' g' w (DerivedCategory.Q.obj G)
       (DerivedCategory.Q.obj ((pullbackComplex g'.toLRSHom.toShHom).obj G))
       ((derivedPullbackNatTrans g'.toLRSHom.toShHom).app G) x' n) := by
-  let : Algebra (S.presheaf.stalk (f (g' x'))) (X.presheaf.stalk (g' x')) :=
-    ((f.stalkMap (g' x')).hom).toAlgebra
-  let : Algebra (S.presheaf.stalk (f (g' x'))) (S'.presheaf.stalk (f' x')) :=
-    (baseStalkMap f g f' g' w x').toAlgebra
-  let : Algebra (S.presheaf.stalk (f (g' x'))) (X'.presheaf.stalk x') :=
-    (((g'.stalkMap x').hom).comp ((f.stalkMap (g' x')).hom)).toAlgebra
-  let : Algebra (X.presheaf.stalk (g' x')) (X'.presheaf.stalk x') :=
-    ((g'.stalkMap x').hom).toAlgebra
-  let : Algebra (S'.presheaf.stalk (f' x')) (X'.presheaf.stalk x') :=
-    ((f'.stalkMap x').hom).toAlgebra
+  let := ((f.stalkMap (g' x')).hom).toAlgebra
+  let := (baseStalkMap f g f' g' w x').toAlgebra
+  let := (((g'.stalkMap x').hom).comp ((f.stalkMap (g' x')).hom)).toAlgebra
+  let := ((g'.stalkMap x').hom).toAlgebra
+  let := ((f'.stalkMap x').hom).toAlgebra
   let : IsScalarTower (S.presheaf.stalk (f (g' x'))) (X.presheaf.stalk (g' x'))
       (X'.presheaf.stalk x') := IsScalarTower.of_algebraMap_eq' rfl
   let : IsScalarTower (S.presheaf.stalk (f (g' x'))) (S'.presheaf.stalk (f' x'))
       (X'.presheaf.stalk x') := IsScalarTower.of_algebraMap_eq' (stalkMap_square f g f' g' w x')
   obtain ⟨M, hM⟩ := exists_isLocalization_stalk hpb x'
-  obtain ⟨d, hd⟩ := hG
-  let P := ((ModuleCat.restrictScalars (algebraMap (S.presheaf.stalk (f (g' x')))
-    (X.presheaf.stalk (g' x')))).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-      (((DCAG.ModuleSkyscraper.modulesStalkFunctor X (g' x')).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj G)
-  have : CochainComplex.IsStrictlyLE P d := by
-    rw [CochainComplex.isStrictlyLE_iff]
-    intro i hi
-    exact Functor.map_isZero (ModuleCat.restrictScalars (algebraMap (S.presheaf.stalk (f (g' x')))
-      (X.presheaf.stalk (g' x')))) (Functor.map_isZero
-        (DCAG.ModuleSkyscraper.modulesStalkFunctor X (g' x')) (G.isZero_of_isStrictlyLE d i hi))
-  have : ∀ i : ℤ, Module.Flat (S.presheaf.stalk (f (g' x'))) (P.X i) := fun i =>
-    hflat i (g' x')
-  have hN : CochainComplex.KFlat P := CochainComplex.KFlat.kFlat_of_flat.{u, u} P d
   let 𝒵 := ((Scheme.Modules.pullback g').mapHomologicalComplex (ComplexShape.up ℤ)).obj G
   have : IsIso ((NatIso.mapHomologicalComplex (DCAG.ModuleSkyscraper.pullbackStalkIso g' x')
       (ComplexShape.up ℤ)).hom.app G ≫
-      ((DCAG.ModuleSkyscraper.modulesStalkFunctor X' x').mapHomologicalComplex
-        (ComplexShape.up ℤ)).map (𝟙 𝒵)) := by
+      stalkC[x'].map (𝟙 𝒵)) := by
     rw [CategoryTheory.Functor.map_id]
     exact IsIso.comp_isIso' ((NatIso.mapHomologicalComplex
       (DCAG.ModuleSkyscraper.pullbackStalkIso g' x') (ComplexShape.up ℤ)).app G).isIso_hom
       (IsIso.id _)
   have key := isIso_ringBaseChangeCohomologyMap_of_kFlat M hM
-    (((DCAG.ModuleSkyscraper.modulesStalkFunctor X (g' x')).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj G) hN
-    (((DCAG.ModuleSkyscraper.modulesStalkFunctor X' x').mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj 𝒵)
+    (stalkC[g' x'].obj G) (kFlat_stalk_of_isFlatOver G hG hflat (g' x'))
+    (stalkC[x'].obj 𝒵)
     ((NatIso.mapHomologicalComplex (DCAG.ModuleSkyscraper.pullbackStalkIso g' x')
       (ComplexShape.up ℤ)).hom.app G ≫
-      ((DCAG.ModuleSkyscraper.modulesStalkFunctor X' x').mapHomologicalComplex
-        (ComplexShape.up ℤ)).map (𝟙 𝒵)) n
+      stalkC[x'].map (𝟙 𝒵)) n
   have h := (isIso_baseChangeCohomologyMap_complex_iff f g f' g' w G 𝒵 (𝟙 𝒵) x' n).2 key
   exact isIso_baseChangeCohomologyMap_of_eq w _ _ _ _
     ((Category.comp_id _).symm.trans (congrArg _ (DerivedCategory.Q.map_id _).symm)) x' n h

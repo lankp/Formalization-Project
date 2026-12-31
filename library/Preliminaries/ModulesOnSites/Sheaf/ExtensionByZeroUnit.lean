@@ -2,43 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ExtensionByZeroUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Mathlib.Algebra.Category.Grp.AB
-public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Mathlib.CategoryTheory.Sites.LeftExact
+public import Mathlib.CategoryTheory.Comma.StructuredArrow.Small
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Preliminaries.SitesAndSheaves.AbelianSheafificationExistence
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The extension by zero of the structure sheaf, and the maps out of it
+# The extension by zero of the structure sheaf
 
-Let `R` be a sheaf of rings on a site `C` and let `U : C` be an object. The *extension by
-zero of the structure sheaf of the localised site `C/U`*, written `j_{U!} O_U` in the Stacks
-project, is the sheaf of `R`-modules obtained by sheafifying the presheaf whose sections over
-`X` are the finitely supported `R(X)`-linear combinations of the arrows `X ⟶ U`. This file
-constructs it and proves that morphisms out of it are canonically the sections of the target
-over `U`, naturally in the target.
+Let `R` be a sheaf of rings on a site `C` and `U` an object of `C`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.extensionByZeroUnitPresheaf`: the presheaf of `R`-modules with
-  sections `ULift (X ⟶ U) →₀ R(X)` over `X`.
-* `DCAG.SheafOfModules.extensionByZeroUnitGen`: its tautological section
-  `Finsupp.single (𝟙 U) 1` over `U`, which generates it.
-* `DCAG.SheafOfModules.extensionByZeroUnit`: the sheafification, i.e. `j_{U!} O_U`.
-
-## Main results
-
-* `DCAG.SheafOfModules.extensionByZeroUnitPresheafHomEquiv`: morphisms out of the presheaf
-  are the sections over `U`.
-* `DCAG.SheafOfModules.extensionByZeroUnitHomEquiv`: morphisms `j_{U!} O_U ⟶ N` are the
-  sections of `N` over `U`.
-* `DCAG.SheafOfModules.extensionByZeroUnitHomEquiv_naturality`: naturality in the target.
+* `DCAG.SheafOfModules.extensionByZeroUnit`: the sheaf of modules `j_{U!} O_U`, the sheafification
+  of the free presheaf of modules on the arrows into `U`.
+* `DCAG.SheafOfModules.extensionByZeroUnitHomEquiv`: the morphisms from `j_{U!} O_U` to a sheaf of
+  modules are its sections over `U`.
 
 ## References
 
@@ -87,19 +71,16 @@ lemma extensionByZeroUnitRestriction_smul (U : C) {X Y : Cᵒᵖ} (f : X ⟶ Y) 
     extensionByZeroUnitRestriction.{u₁, v₁, w, t} R U f (r • x) =
       R.map f r • extensionByZeroUnitRestriction.{u₁, v₁, w, t} R U f x := by
   rw [extensionByZeroUnitRestriction, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply,
-    show (Finsupp.mapRange.addMonoidHom (R.map f).hom.toAddMonoidHom) (r • x) =
-      Finsupp.mapRange (R.map f) (map_zero (R.map f).hom) (r • x) from rfl,
-    show (Finsupp.mapRange.addMonoidHom (R.map f).hom.toAddMonoidHom) x =
-      Finsupp.mapRange (R.map f) (map_zero (R.map f).hom) x from rfl,
+    show (Finsupp.mapRange.addMonoidHom (R.map f).hom.toAddMonoidHom) (r • x) = Finsupp.mapRange
+    (R.map f) (map_zero (R.map f).hom) (r • x) from rfl,
+    show (Finsupp.mapRange.addMonoidHom (R.map f).hom.toAddMonoidHom) x = Finsupp.mapRange (R.map
+    f) (map_zero (R.map f).hom) x from rfl,
     Finsupp.mapRange_smul' r (R.map f r) x (fun a => map_mul (R.map f).hom r a),
-    show (Finsupp.mapDomain.addMonoidHom
-        (fun h : ULift.{max u₁ v₁ w t} (X.unop ⟶ U) =>
-          (ULift.up (f.unop ≫ h.down) : ULift.{max u₁ v₁ w t} (Y.unop ⟶ U))))
-        (R.map f r • Finsupp.mapRange (R.map f) (map_zero (R.map f).hom) x) =
-      Finsupp.mapDomain _ (R.map f r • Finsupp.mapRange (R.map f)
-        (map_zero (R.map f).hom) x) from rfl,
-    Finsupp.mapDomain_smul]
-  rfl
+    show (Finsupp.mapDomain.addMonoidHom (fun h : ULift.{max u₁ v₁ w t} (X.unop ⟶ U) => (ULift.up
+    (f.unop ≫ h.down) : ULift.{max u₁ v₁ w t} (Y.unop ⟶ U)))) (R.map f r • Finsupp.mapRange (R.map
+    f) (map_zero (R.map f).hom) x) = Finsupp.mapDomain _ (R.map f r • Finsupp.mapRange (R.map f)
+    (map_zero (R.map f).hom) x) from rfl]
+  exact (Finsupp.mapDomain_smul ..)
 
 /-- The presheaf of abelian groups underlying the extension by zero of the structure sheaf. -/
 noncomputable def extensionByZeroUnitAb (U : C) : Cᵒᵖ ⥤ AddCommGrpCat.{max u₁ v₁ w t} where
@@ -119,9 +100,9 @@ noncomputable instance extensionByZeroUnitAbModule (U : C) (X : Cᵒᵖ) :
     Module (R.obj X) ((extensionByZeroUnitAb.{u₁, v₁, w, t} R U).obj X) :=
   inferInstanceAs (Module (R.obj X) (ULift.{max u₁ v₁ w t} (X.unop ⟶ U) →₀ R.obj X))
 
-/-- Before sheafification, the extension by zero of the structure sheaf of `C/U` has one copy
-of `R(X)` for every arrow `X ⟶ U`; the restriction maps compose the arrows and restrict the
-coefficients. This is the direct-sum construction of `j_{U!} R|_U` from Stacks 03DI. -/
+/-- Before sheafification, the extension by zero of the structure sheaf of `C/U` has one copy of
+`R(X)` for every arrow `X ⟶ U`; the restriction maps compose the arrows and restrict the
+coefficients. -/
 noncomputable def extensionByZeroUnitPresheaf (U : C) : PresheafOfModules.{max u₁ v₁ w t} R :=
   PresheafOfModules.ofPresheaf (extensionByZeroUnitAb.{u₁, v₁, w, t} R U)
     (fun {_ _} f r x => extensionByZeroUnitRestriction_smul.{u₁, v₁, w, t} R U f r x)
@@ -148,8 +129,7 @@ lemma extensionByZeroUnitPresheaf_map_gen (U : C) {X : Cᵒᵖ} (h : X.unop ⟶ 
       (Finsupp.single (ULift.up h) (1 : R.obj X) :
         ULift.{max u₁ v₁ w t} (X.unop ⟶ U) →₀ R.obj X) := by
   rw [extensionByZeroUnitGen, extensionByZeroUnitPresheaf_map_single]
-  simp only [Opposite.unop_op, Category.comp_id, map_one]
-  rfl
+  exact congrArg₂ Finsupp.single (congrArg ULift.up (Category.comp_id h)) (map_one _)
 
 end Presheaf
 
@@ -157,9 +137,8 @@ section PresheafHom
 
 variable {R : Cᵒᵖ ⥤ RingCat.{w}}
 
-/-- The morphism out of the extension by zero of the structure sheaf determined by a section
-of the target over `U`: the basis element indexed by `h : X ⟶ U` is sent to the restriction
-of that section along `h`. -/
+/-- The morphism out of the extension by zero of the structure sheaf of a section of the target over
+`U`. -/
 noncomputable def extensionByZeroUnitPresheafDesc (U : C)
     (M : PresheafOfModules.{max u₁ v₁ w t} R) (s : ToType (M.obj (op U))) :
     extensionByZeroUnitPresheaf.{u₁, v₁, w, t} R U ⟶ M where
@@ -244,14 +223,13 @@ section Sheaf
 
 variable {J : GrothendieckTopology C}
 
-/-- Sheafification of presheaves of abelian groups exists in any universe containing the
-objects and the morphisms of the site: the site is then essentially small. -/
+/-- Abelian presheaves have a sheafification in every universe that contains the site. -/
 theorem siteHasSheafify (J : GrothendieckTopology C) [UnivLE.{u₁, t}] [UnivLE.{v₁, t}] :
     HasSheafify J AddCommGrpCat.{t} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall J
 
-/-- In any universe containing the objects and the morphisms of the site, sheafification of
-abelian presheaves inverts exactly the locally bijective morphisms. -/
+/-- In a universe that contains the site, the morphisms of abelian presheaves inverted by
+sheafification are the locally bijective ones. -/
 theorem siteWEqualsLocallyBijective (J : GrothendieckTopology C) [UnivLE.{u₁, t}]
     [UnivLE.{v₁, t}] : J.WEqualsLocallyBijective AddCommGrpCat.{t} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{v₁, t, u₁, t + 1, t} J
@@ -259,8 +237,7 @@ theorem siteWEqualsLocallyBijective (J : GrothendieckTopology C) [UnivLE.{u₁, 
 attribute [local instance] siteHasSheafify siteWEqualsLocallyBijective
 
 /-- The extension by zero of the structure sheaf of the localised site `C/U`, as a sheaf of
-`R`-modules: the sheafification of `extensionByZeroUnitPresheaf`. In the notation of the
-Stacks project this is `j_{U!} O_U`. -/
+`R`-modules: the sheafification of `extensionByZeroUnitPresheaf`. -/
 noncomputable def extensionByZeroUnit (R : Sheaf J RingCat.{w}) (U : C) :
     SheafOfModules.{max u₁ v₁ w t} R :=
   (PresheafOfModules.sheafification.{max u₁ v₁ w t} (𝟙 R.obj)).obj

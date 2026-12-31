@@ -5,6 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.CommutativeAlgebra.Smooth.Normal
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.Existence
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
+public import Preliminaries.CommutativeAlgebra.Sequence.BaseChange
+public import Preliminaries.MoreOnAlgebra.FormalFibres.QuotientCompletion
+public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.DepthRegularityAndFibres
 public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 
 /-!

@@ -2,44 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/Shift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.DifferentialGradedAlgebra.DirectSumGrading
 public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.DifferentialGradedAlgebra.Abelian.Basic
-public import Preliminaries.DifferentialGradedAlgebra.Abelian.ProductCoproduct
-public import Preliminaries.DifferentialGradedAlgebra.Abelian.AbelianComplete
 
 /-!
 # Shifts of differential graded modules
 
-The shift `M[k]` of a right differential graded module `M` by an integer `k` has the same
-underlying right module, the reindexed grading `M[k]^n = M^{n+k}`, and the differential
-`(-1)^k • d`. The construction is functorial: a homomorphism of differential graded modules is
-also a homomorphism of the shifts, with the same underlying linear map.
+The shift `M[k]` of a right differential graded module `M` has the same underlying right module, the
+grading `M[k]^n = M^{n+k}` and the differential `(-1)^k d`. It is a functor of `M`.
 
 ## Main definitions
 
-* `DifferentialGradedModule.shift`: the shifted differential graded module `M[k]`.
-* `DifferentialGradedModule.shiftMap`: a homomorphism viewed as a homomorphism of shifts.
-* `DifferentialGradedModule.shiftFunctor`: shifting by a fixed integer, as a functor on
-  `Mod_{(A,d)}`.
-
-## Main results
-
-* `DifferentialGradedModule.shift_grading` and `DifferentialGradedModule.shift_d` give the
-  grading and the differential of a shift.
-* `DifferentialGradedModule.shiftFunctor_map_toFun`: the shift functor does not change the
-  underlying linear map of a morphism.
-
-## Implementation notes
-
-The grading of the shift is obtained from that of `M` by composing with the equivalence
-`n ↦ n + k` of `ℤ`, so its direct-sum decomposition is transported along that equivalence; the
-shifted module and the shift functor are implicitly reducible, so their projections reduce
-definitionally. The sign is written with `Int.negOnePow`, acting through the canonical
-action of units, matching the chapter's convention for `(-1)^k` with `k : ℤ`.
+* `DifferentialGradedModule.shift`: the module `M[k]`
+* `DifferentialGradedModule.shiftMap`: the shift of a homomorphism
+* `DifferentialGradedModule.shiftFunctor`: the shift functor
 
 ## References
 
@@ -63,45 +44,23 @@ noncomputable def shift (M : DifferentialGradedModule A) (k : ℤ) :
     DifferentialGradedModule A where
   M := M.M
   grading n := M.grading (n + k)
-  decomposition := by
-    let e : ℤ ≃ ℤ := Equiv.addRight k
-    have h : DirectSum.IsInternal (M.grading ∘ e) := by
-      have h0 := DirectSum.Decomposition.isInternal M.grading
-      rw [DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top] at h0 ⊢
-      obtain ⟨hind, hsup⟩ := h0
-      refine ⟨hind.comp e.injective, ?_⟩
-      rw [← hsup]
-      exact e.iSup_comp (g := M.grading)
-    exact (show DirectSum.IsInternal (fun n => M.grading (n + k)) from h).chooseDecomposition
-  smul_mem := by
-    intro n m x a hx ha
-    convert M.smul_mem (n + k) m x a hx ha using 1
-    congr 1
-    omega
+  decomposition := DirectSum.Decomposition.reindex M.grading (Equiv.addRight k)
+  smul_mem n m x a hx ha := by
+    rw [add_right_comm]
+    exact M.smul_mem (n + k) m x a hx ha
   d := k.negOnePow • M.d
   d_comp_d := by
     ext x
     have hd : M.d (M.d x) = 0 := LinearMap.congr_fun M.d_comp_d x
-    simp only [LinearMap.comp_apply, LinearMap.smul_apply, Units.smul_def,
-      map_zsmul, hd, smul_zero, LinearMap.zero_apply]
-  d_mem := by
-    intro n x hx
-    rw [LinearMap.smul_apply, Units.smul_def]
-    convert zsmul_mem (M.d_mem (n + k) x hx) _ using 1
-    congr 1
-    omega
-  leibniz := by
-    intro n m x a hx ha
-    simp only [LinearMap.smul_apply]
-    rw [M.leibniz (n + k) m x a hx ha, smul_add]
-    congr 1
-    · rw [Units.smul_def, Units.smul_def]
-      exact (map_zsmul (DistribSMul.toAddMonoidHom M.M (MulOpposite.op a))
-        (k.negOnePow : ℤ) (M.d x)).symm
-    · rw [Units.smul_def, smul_smul]
-      congr 1
-      norm_cast
-      rw [Int.negOnePow_add, mul_comm, mul_assoc, Int.units_mul_self, mul_one]
+    simp only [LinearMap.comp_apply, LinearMap.smul_apply, map_zsmul_unit, hd, smul_zero,
+      LinearMap.zero_apply]
+  d_mem n x hx := by
+    rw [LinearMap.smul_apply, add_right_comm]
+    exact zsmul_mem (M.d_mem (n + k) x hx) _
+  leibniz n m x a hx ha := by
+    rw [LinearMap.smul_apply, LinearMap.smul_apply, M.leibniz (n + k) m x a hx ha, smul_add,
+      smul_comm k.negOnePow (MulOpposite.op a), ← Units.smul_def, ← Units.smul_def, smul_smul,
+      Int.negOnePow_add, mul_left_comm, Int.units_mul_self, mul_one]
 
 /-- The degree-`n` part of `M[k]` is the degree-`n + k` part of `M`. -/
 @[simp] theorem shift_grading (M : DifferentialGradedModule A) (k n : ℤ) :
@@ -118,12 +77,12 @@ def shiftMap {M N : DifferentialGradedModule A} (f : Hom M N) (k : ℤ) :
     Hom (shift M k) (shift N k) where
   toFun := f.toFun
   map_smul := f.map_smul
-  map_grading := fun n x hx => f.map_grading (n + k) x hx
+  map_grading := fun n x hx ↦ f.map_grading (n + k) x hx
   map_d := by
     ext x
     change f.toFun (k.negOnePow • M.d x) = k.negOnePow • N.d (f.toFun x)
     rw [Units.smul_def, map_zsmul, ← Units.smul_def]
-    exact congrArg (fun y => k.negOnePow • y)
+    exact congrArg (fun y ↦ k.negOnePow • y)
       ((LinearMap.congr_fun f.map_d x) : f.toFun (M.d x) = N.d (f.toFun x))
 
 /-- The shift of a homomorphism has the same underlying linear map as the homomorphism. -/

@@ -2,58 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/Pullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Pullback of sheaves of modules, in the ring-sheaf spelling the tensor product uses
+# Pullback and pushforward of sheaves of modules for the tensor product
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces. Two developments meet on
-`Mod(𝒪_X)` and name its sheaf of rings differently:
-
-* `structureSheafRing X`, a `def`, is the ring sheaf over which the
-  pullback `f^*` and pushforward `f_*` of Stacks 0096 are stated;
-* `DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf`, an `abbrev`, is the ring sheaf over which the
-  tensor
-  product `⊗_{𝒪_X}`, the total complex `Tot(- ⊗ -)` and hence K-flatness are stated.
-
-The two are the same expression, `(sheafCompose _ (forget₂ CommRingCat RingCat)).obj X.sheaf`,
-and `ringSheaf_eq` below is `rfl`. They are nevertheless *not* interchangeable in practice:
-`structureSheafRing` is a `def`, so the `Category`, `Preadditive` and
-`Abelian` instances on `SheafOfModules (structureSheafRing X)` are
-different *terms* from the ones on `SheafOfModules (DCAG.SheafOfModules.Tensor.ringSheaf
-  X.sheaf)`, and
-typeclass synthesis does not unfold a `def` to see that they agree. Concretely, writing
-
-```
-CochainComplex.KFlatBifunctor.KFlat (DCAG.SheafOfModules.Tensor.sheafTensor X.sheaf)
-  (((RingedSpaceModuleAdjunction.modulePullback f).mapHomologicalComplex
-    (ComplexShape.up ℤ)).obj K)
-```
-
-fails to elaborate — synthesis of `∀ M, ((DCAG.SheafOfModules.Tensor.sheafTensor X.sheaf).obj
-  M).Additive`
-is performed against the `structureSheafRing` spelling and fails — even
-with the instance available as a hypothesis, and even with a type ascription on the pullback
-functor. So the statements of Stacks 06YC (K-flatness is stable under pullback) and of the
-derived pullback of Stacks 06YJ, 079W and 0D5T cannot be written down at all until the
-pullback functor is given a name whose declared type is in the tensor-product spelling.
-
-That name is `modulePullback` below. It is *the same functor* —
-`modulePullback_eq_modulePullback` is `rfl` — only retyped, so every fact about
-`RingedSpaceModuleAdjunction.modulePullback` transports along that equation.
-`modulePullback_additive` re-registers additivity at the new type, which is what
-`Functor.mapHomologicalComplex` and `Functor.mapHomotopyCategory` consume.
-
-Nothing here is K-flatness-specific; the file carries no mathematical content beyond the
-identification of the two ring sheaves.
+The pullback and the pushforward along a morphism of ringed spaces, for the sheaf of rings
+`DCAG.SheafOfModules.Tensor.ringSheaf`, over which tensor products and K-flatness are defined.
 -/
 
 @[expose] public section
@@ -68,61 +30,36 @@ universe u
 
 /-- Pullback of sheaves of modules along a morphism of ringed spaces, `f^* : Mod(𝒪_Y) ⥤
 Mod(𝒪_X)`, with its type written over `DCAG.SheafOfModules.Tensor.ringSheaf` rather than over
-`structureSheafRing`.
-
-This is `RingedSpaceModuleAdjunction.modulePullback f` and nothing else, as
-`modulePullback_eq_modulePullback` records. The point of the declaration is its *type*:
-only in this spelling does typeclass synthesis match the instances carried by the tensor
-product `DCAG.SheafOfModules.Tensor.sheafTensor`, so only in this spelling can the degreewise
-  pullback of
-a complex appear as an argument of K-flatness. -/
+`structureSheafRing`. -/
 @[ega "IV 2.1.4"]
 def modulePullback {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.sheaf) ⥤
       SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf) :=
   RingedSpaceModuleAdjunction.modulePullback f
 
-/-- `DCAG.KFlat.modulePullback f` is `RingedSpaceModuleAdjunction.modulePullback f`:
-the retyping of `ringSheaf_eq` changes no data. Use this to transport any statement proved
-about the latter. -/
+/-- `DCAG.KFlat.modulePullback f` is `RingedSpaceModuleAdjunction.modulePullback f`. -/
 theorem modulePullback_eq_modulePullback {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     modulePullback f = RingedSpaceModuleAdjunction.modulePullback f :=
   rfl
 
-/-- `f^*` is additive, in the retyped spelling. This is
-`RingedSpaceModuleAdjunction.modulePullback_additive` re-registered at the type declared by
-`modulePullback`, and it is what lets `f^*` be applied to cochain complexes and to the
-homotopy category *inside* a statement about `DCAG.SheafOfModules.Tensor.sheafTensor`. -/
+/-- The functor `f^*` is additive. -/
 instance modulePullback_additive {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     (modulePullback f).Additive :=
   inferInstanceAs (RingedSpaceModuleAdjunction.modulePullback f).Additive
 
 /-- Pushforward of sheaves of modules along a morphism of ringed spaces, `f_* : Mod(𝒪_X) ⥤
 Mod(𝒪_Y)`, with its type written over `DCAG.SheafOfModules.Tensor.ringSheaf` rather than over
-`structureSheafRing`.
-
-This is `RingedSpaceModuleAdjunction.modulePushforward f` and nothing else, as
-`modulePushforward_eq_modulePushforward` records; the point is again the *type*. The
-elaboration failure described in the module docstring for the pullback is not specific to
-the pullback: any statement placing `f_*` of a complex inside a predicate stated over
-`DCAG.SheafOfModules.Tensor.ringSheaf` — the derived pushforward of Stacks 079W, for instance —
-  hits it
-in the same way, and is repaired in the same way. -/
+`structureSheafRing`. -/
 def modulePushforward {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf) ⥤
       SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.sheaf) :=
   RingedSpaceModuleAdjunction.modulePushforward f
 
-/-- `f_*` is additive, in the retyped spelling. This is
-`RingedSpaceModuleAdjunction.modulePushforward_additive` re-registered at the type declared
-by `modulePushforward`, and it is what lets `f_*` be applied to cochain complexes and to the
-homotopy category *inside* a statement about `DCAG.SheafOfModules.Tensor.sheafTensor`. -/
+/-- The functor `f_*` is additive. -/
 instance modulePushforward_additive {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     (modulePushforward f).Additive :=
   inferInstanceAs (RingedSpaceModuleAdjunction.modulePushforward f).Additive
 
 end DCAG.KFlat
-
-end
 
 end

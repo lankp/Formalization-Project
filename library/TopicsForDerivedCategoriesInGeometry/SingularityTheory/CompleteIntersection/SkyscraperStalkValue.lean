@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.BaseChange.TorIndependence.DerivedStalk
+public import Preliminaries.CohomologyOfSheaves.BaseChange.DerivedStalk
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.Skyscraper
 
 /-!
@@ -69,7 +69,7 @@ theorem germ_smul_residueFieldSheafGerm (V : X.Opens) (hV : x ∈ V) (r : Γ(X, 
     (s : Γ(Spec (X.residueField x), X.fromSpecResidueField x ⁻¹ᵁ V)) :
     X.presheaf.germ V x hV r • residueFieldSheafGerm x V hV s =
       residueFieldSheafGerm x V hV ((X.fromSpecResidueField x).app V r * s) :=
-  (DCAG.ModuleSkyscraper.germ_smul' (residueFieldSheaf x).val x V hV r s).symm
+  (PresheafOfModules.germ_smul (residueFieldSheaf x).val x V hV r s).symm
 
 /-- The germ of the section $1$ does not depend on the open neighborhood. -/
 theorem residueFieldSheafGerm_one (V : X.Opens) (hV : x ∈ V) :

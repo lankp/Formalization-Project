@@ -5,9 +5,17 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeLocality.GlobalSectionsAffineCase
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.CompositesOfLeftDerivedFunctors
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorBimoduleCoproduct
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeIso.Reduction
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Equivalence.Generation
 public import TriangulatedCategories.Mates.Calculus
+import TriangulatedCategories.Basic
 
 /-!
 # Base change of full faithfulness along adjoint squares (GL26 §10, categorical part)
@@ -121,17 +129,18 @@ theorem mateEquiv_symm_app_comp (adj : Φ ⊣ R) (adj' : Φ' ⊣ R') (pp₁ : t�
   have h₁ : adj'.homEquiv _ _ (((mateEquiv adj adj').symm α).app E ≫ h) =
       t₁.map (adj.unit.app E) ≫ α.app (Φ.obj E) ≫ R'.map h := by
     rw [← Equiv.eq_symm_apply, Adjunction.homEquiv_counit,
-      DCAG.AlgebraicGeometry.AffineBaseChangeLocality.mateEquiv_symm_natTrans_app]
+      DCAG.CategoryTheory.mateEquiv_symm_app]
     simp
   -- Lemma 7.4 on Hom sets, for the mates `α` and `β`
   have h₂ : HomLadder pp₂ pp₁ α (mateEquiv pp₂ pp₁ α) :=
-    ((mate_eq_tfae pp₂ pp₁ α (mateEquiv pp₂ pp₁ α)).out 1 4).1 rfl
+    ((mate_eq_tfae pp₂ pp₁ α (mateEquiv pp₂ pp₁ α)).out 1 4).1
+      (mate_eq_mateEquiv pp₂ pp₁ α)
   calc pp₁.homEquiv _ _ (adj'.homEquiv _ _ (((mateEquiv adj adj').symm α).app E ≫ h))
     _ = adj.unit.app E ≫ pp₁.homEquiv (R.obj (Φ.obj E)) _ (α.app (Φ.obj E) ≫ R'.map h) := by
         rw [h₁]
         exact pp₁.homEquiv_naturality_left _ _
     _ = adj.unit.app E ≫ R.map (pp₂.homEquiv _ _ h) ≫ (mateEquiv pp₂ pp₁ α).app X := by
-        rw [h₂]
+        rw [homLadder_iff.1 h₂]
     _ = _ := by rw [adj.homEquiv_unit, Category.assoc]
 
 /-- **GL26 Proposition 10.5** (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`),

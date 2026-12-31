@@ -52,8 +52,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable {W W' : Scheme.{u}} [IsNormal W] [IsLocallyNoetherian W] [IsNormal W']
-  [IsLocallyNoetherian W'] {p : W' ⟶ W}
+variable {W W' : Scheme.{u}} [AlgebraicGeometry.IsNormal W] [IsLocallyNoetherian W]
+  [AlgebraicGeometry.IsNormal W'] [IsLocallyNoetherian W'] {p : W' ⟶ W}
 
 /-- Orders are unchanged by a regular morphism at a point of codimension one over a point of
 codimension one, for a rational function which is nonzero on the component of the point. -/

@@ -2,62 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/BeilinsonTwistProbes.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTensorSingle
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PullbackPushforwardTensor
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Perfect.BeilinsonCoherentCharacterization
-public import Preliminaries.CohomologyOnSites.DerivedTensor.Associativity
-public import Preliminaries.CohomologyOnSites.DerivedTensor.FlatSingleTensor
-public import Preliminaries.CohomologyOnSites.DerivedTensor.ConstraintNaturality
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.FlatPullbackTensorSingle
-public import SchemeTheory.CohomologyOfSchemes.AmpleNonvanishing.InvertibleTwistDerived
+public import Preliminaries.CohomologyOfSheaves.DerivedFunctors.BoundedBelowComparison
 public import Preliminaries.CohomologyOfSheaves.Extensions.ExtFromStructureSheaf
-public import SchemeTheory.CohomologyOfSchemes.AffineVanishingQuasicoherentComplex
-public import SchemeTheory.CohomologyOfSchemes.AffineCoverVanishing.Basic
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCharts
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceProper
-public import Preliminaries.DerivedCategories.Duality.AffineVanishing.UpperBounds
-public import Preliminaries.CohomologyOfSheaves.GlobalSectionsOverRingCatSheaf
-public import Preliminaries.CohomologyOfSheaves.Perfect.SupportClosedSubset.AugmentationInvertedByDerivedFunctor
-public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyMonomial
-public import Preliminaries.ModulesOnSites.Sheaf.FreeSectionsTuples
-public import SchemeTheory.CohomologyOfSchemes.HigherDirectImageQcqs.AffineBaseSectionsNatIndexed
-public import SchemeTheory.Schemes.ModuleGlobalSections
-public import SchemeTheory.Schemes.QuasiCoherent.AffineIsoCriterion
-public import SchemeTheory.CohomologyOfSchemes.CoefficientScalars
-public import SchemeTheory.CohomologyOfSchemes.SerreFiniteness
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwistTensorPow
-public import SchemeTheory.Descent.EffectiveEpi.QuasicoherentSections
-public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
-public import SchemeTheory.Varieties.ProjectiveSpaceBaseChange.Twist
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwists.DegreeSection
-public import SchemeTheory.CohomologyOfSchemes.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.TopDegreeVanishing
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.HomogeneousBasis
-public import Preliminaries.CohomologyOnSites.Acyclicity.TotallyAcyclicGlobalSections
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.FiniteFree
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.FiniteFreeRepresentation
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.LocalApproximation
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.VanishingCohomology
+public import Preliminaries.CohomologyOnSites.DerivedTensor.Associativity
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ConstraintNaturality
+public import Preliminaries.CohomologyOnSites.DerivedTensor.FlatSingleTensor
+public import Preliminaries.DerivedCategories.InternalHomComplex
 public import Preliminaries.DerivedCategories.ProbeKilling
+public import Preliminaries.ModulesOnSites.Sheaf.FreeSectionsTuples
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.AffineBase
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import SchemeTheory.CohomologyOfSchemes.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.TopDegreeVanishing
+public import SchemeTheory.CohomologyOfSchemes.AmpleNonvanishing.InvertibleTwistDerived
+public import SchemeTheory.CohomologyOfSchemes.CoefficientScalars
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.Schemes.QuasiCoherent.AffineIsoCriterion
 
 /-!
 # Twisting by `𝒪(d)` on `D(𝒪_{ℙⁿ_k})`, and the twists as probes
 
-Let `k` be a field and `X = ℙⁿ_k`. This file supplies the input that the proof of
-(4) ⟹ (1) of [Stacks, Tag 0FYB] draws from the geometry of `X`, in the shape that
-`DCAG.Triangulated.ProbeKilling.mem_of_probes` consumes.
-
-* Tensoring with `𝒪(d)[0]`, `K ↦ K ⊗^𝐋 𝒪(d)`, is an autoequivalence of `D(𝒪_X)`, with inverse
-  tensoring with `𝒪(-d)[0]`: the associativity and unit constraints of the derived tensor
-  product of [Stacks, Tag 06YU] and `𝒪(a) ⊗ 𝒪(b) ≅ 𝒪(a + b)` ([Stacks, Tag 01MU]).
-* The twist `𝒪(-a)[0]`, measured through `- ⊗^𝐋 𝒪(a)` from `𝒪_X[0]`, is a probe whose measured
-  morphism spaces `Hom(𝒪_X[0], (K ⊗^𝐋 𝒪(a))[i]) = H^i(X, K ⊗^𝐋 𝒪(a))` are exactly the ones in
-  condition (4) of [Stacks, Tag 0FYB].
-* `Hom(𝒪_X[0], 𝒪(e)[0][i]) = H^i(X, 𝒪(e))` ([Stacks, Tag 01XT]) vanishes for `-n ≤ e ≤ -1` in
-  every degree, and for `e = 0` outside degree `0`: this is the semi-orthogonality of
-  `𝒪(-n), …, 𝒪` and the exceptionality of each twist.
-* Every nonzero endomorphism of `𝒪_X[0]` is invertible, global functions on `ℙⁿ_k` being the
-  field `k`.
+Let `k` be a field and `X = ℙⁿ_k`. Tensoring with `𝒪(d)[0]` is an autoequivalence of `D(𝒪_X)`, with
+inverse tensoring with `𝒪(-d)[0]`. Hence the morphisms from `𝒪(-a)[0]` are measured by those from
+`𝒪_X[0]` after the twist by `𝒪(a)`, as in condition (4) of [Stacks, Tag 0FYB].
 
 ## Main definitions
 
@@ -92,14 +72,12 @@ attribute [local instance] opensSheafTensorAdditive opensSheafTensorObjAdditive
 
 variable (k : Type u) [Field k] (n : ℕ)
 
-/-- The standard model of `D(𝒪_X)`, at the spelling of the ringed-site development of
-[Stacks, Tag 06YU]. The type is `X.Modules` by `rfl`, but an instance found at one spelling does
-not fire at the other. -/
+/-- The standard model of `D(𝒪_X)`, for the modules on the ringed site of `ℙⁿ_k`. -/
 local instance hasDerivedCategoryProjSiteModules :
     HasDerivedCategory (DCAG.DerivedTensor.RingedSite.Modules (projSpaceSite k n).O) :=
   HasDerivedCategory.standard _
 
-/-- The same, at the spelling of the monoidal development of [Stacks, Tag 0FPT]. -/
+/-- The standard model of `D(𝒪_X)`, for the monoidal category of modules on the ringed site. -/
 local instance hasDerivedCategoryProjSiteMod :
     HasDerivedCategory (DCAG.SheafOfModules.DerivedMonoidal.Mod (projSpaceSite k n).O) :=
   HasDerivedCategory.standard _
@@ -123,7 +101,7 @@ theorem kFlat_single_twistOver (d : ℤ) :
       ((CochainComplex.singleFunctor _ 0).obj (twistOver n (Spec (CommRingCat.of k)) d)) :=
   DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.kFlat_single _ _ (isFlat_twistOver k n d)
 
-/-- **`𝒪(a)[0] ⊗^𝐋 𝒪(b)[0] ≅ 𝒪(a + b)[0]`.** Both factors are K-flat, so the derived tensor
+/-- `𝒪(a)[0] ⊗^𝐋 𝒪(b)[0] ≅ 𝒪(a + b)[0]`. Both factors are K-flat, so the derived tensor
 product is the total tensor complex, which for two single complexes is the single complex of the
 tensor product, and `𝒪(a) ⊗ 𝒪(b) ≅ 𝒪(a + b)` is [Stacks, Tag 01MU]. -/
 def twistSingleTensorIso (a b : ℤ) :
@@ -141,7 +119,7 @@ def twistSingleTensorIso (a b : ℤ) :
     (DerivedCategory.singleFunctor _ 0).mapIso
       (ProjTwistTensorPow.twistOverMulIso n (Spec (CommRingCat.of k)) a b)
 
-/-- **`𝒪(0)[0]` is the unit of the derived tensor product**, `𝒪_X[0]`. -/
+/-- `𝒪(0)[0]` is the unit of the derived tensor product, `𝒪_X[0]`. -/
 def twistSingleZeroIso :
     twistSingle k n 0 ≅ DCAG.DerivedTensor.RingedSite.unitObject (projSpaceSite k n) :=
   (DerivedCategory.singleFunctor _ 0).mapIso
@@ -153,7 +131,7 @@ def twistSingleCongr {a b : ℤ} (h : a = b) : twistSingle k n a ≅ twistSingle
 
 /-! ### Tensoring with a twist -/
 
-/-- **`K ↦ K ⊗^𝐋 𝒪(d)[0]`**, the derived tensor product of [Stacks, Tag 06YU] with the twist
+/-- `K ↦ K ⊗^𝐋 𝒪(d)[0]`, the derived tensor product of [Stacks, Tag 06YU] with the twist
 `𝒪(d)` on the right. -/
 abbrev tensorTwist (d : ℤ) :
     DerivedCategory (projectiveSpaceOverRing n (CommRingCat.of k)).Modules ⥤
@@ -170,15 +148,15 @@ instance tensorTwist_commShift (d : ℤ) : (tensorTwist k n d).CommShift ℤ :=
 instance tensorTwist_isTriangulated (d : ℤ) : (tensorTwist k n d).IsTriangulated :=
   (projDerivedTensor k n).exact_left (twistSingle k n d)
 
-/-- **Twisting twice is twisting once**: `(K ⊗ 𝒪(a)) ⊗ 𝒪(b) ≅ K ⊗ 𝒪(a + b)`, naturally in `K`,
+/-- Twisting twice is twisting once: `(K ⊗ 𝒪(a)) ⊗ 𝒪(b) ≅ K ⊗ 𝒪(a + b)`, naturally in `K`,
 by the associativity constraint and `𝒪(a) ⊗ 𝒪(b) ≅ 𝒪(a + b)`. -/
 def tensorTwistCompIso (a b : ℤ) :
     tensorTwist k n a ⋙ tensorTwist k n b ≅ tensorTwist k n (a + b) :=
   NatIso.ofComponents
-    (fun K => DCAG.SheafOfModules.DerivedMonoidal.derivedTensorAssociator
+    (fun K ↦ DCAG.SheafOfModules.DerivedMonoidal.derivedTensorAssociator
         (projSpaceSite k n).O (projDerivedTensor k n) K (twistSingle k n a) (twistSingle k n b) ≪≫
       ((projDerivedTensor k n).tensor.obj K).mapIso (twistSingleTensorIso k n a b))
-    (fun {K K'} f => by
+    (fun {K K'} f ↦ by
       have h1 := DCAG.SheafOfModules.DerivedMonoidal.derivedTensorAssociator_naturality_left
         (projSpaceSite k n).O (projDerivedTensor k n) f (twistSingle k n a) (twistSingle k n b)
       have h2 := ((projDerivedTensor k n).tensor.map f).naturality
@@ -189,13 +167,13 @@ def tensorTwistCompIso (a b : ℤ) :
       refine (congrArg (_ ≫ ·) h2.symm).trans ?_
       exact (Category.assoc _ _ _).symm)
 
-/-- **Twisting by `𝒪(0)` is the identity**, by the unit constraint. -/
+/-- Twisting by `𝒪(0)` is the identity, by the unit constraint. -/
 def tensorTwistZeroIso : tensorTwist k n 0 ≅ 𝟭 _ :=
   NatIso.ofComponents
-    (fun K => ((projDerivedTensor k n).tensor.obj K).mapIso (twistSingleZeroIso k n) ≪≫
+    (fun K ↦ ((projDerivedTensor k n).tensor.obj K).mapIso (twistSingleZeroIso k n) ≪≫
       DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.rightUnitIso (projSpaceSite k n)
         (projDerivedTensor k n) K)
-    (fun {K K'} f => by
+    (fun {K K'} f ↦ by
       have h1 := ((projDerivedTensor k n).tensor.map f).naturality (twistSingleZeroIso k n).hom
       have h2 := DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.rightUnitIso_hom_naturality
         (projSpaceSite k n) (projDerivedTensor k n) f
@@ -209,7 +187,7 @@ def tensorTwistZeroIso : tensorTwist k n 0 ≅ 𝟭 _ :=
 def tensorTwistCongr {a b : ℤ} (h : a = b) : tensorTwist k n a ≅ tensorTwist k n b :=
   eqToIso (by rw [h])
 
-/-- **Tensoring with `𝒪(d)[0]` is an autoequivalence of `D(𝒪_X)`**, with quasi-inverse tensoring
+/-- Tensoring with `𝒪(d)[0]` is an autoequivalence of `D(𝒪_X)`, with quasi-inverse tensoring
 with `𝒪(-d)[0]`. -/
 def tensorTwistEquiv (d : ℤ) :
     DerivedCategory (projectiveSpaceOverRing n (CommRingCat.of k)).Modules ≌
@@ -221,7 +199,7 @@ def tensorTwistEquiv (d : ℤ) :
 
 /-! ### The twists as probes -/
 
-/-- **The probe of `𝒪(-a)[0]`**: it is measured through `- ⊗^𝐋 𝒪(a)[0]` from `𝒪_X[0]`, which it
+/-- The probe of `𝒪(-a)[0]`: it is measured through `- ⊗^𝐋 𝒪(a)[0]` from `𝒪_X[0]`, which it
 is carried to. -/
 def twistProbe (a : ℤ) :
     Probe (DerivedCategory (projectiveSpaceOverRing n (CommRingCat.of k)).Modules) where
@@ -232,5 +210,3 @@ def twistProbe (a : ℤ) :
   ι := twistSingleTensorIso k n (-a) a ≪≫ twistSingleCongr k n (by ring) ≪≫ twistSingleZeroIso k n
 
 end DCAG.AlgebraicGeometry.BeilinsonCoherentCharacterization
-
-end

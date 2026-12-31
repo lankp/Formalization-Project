@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BoundedAboveCriterion
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.Monoidal
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.HomVanishing
@@ -54,9 +55,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -127,7 +125,7 @@ theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom
   have ha' (i : ℤ) (hi : a < i) := DerivedCategory.isZero_of_isLE _ a i hi (hX := ha)
   have hb : DbCoh Y ((Duality.upperTimes f hp).obj O).obj :=
     dbCoh_iff.2 ⟨⟨⟨hω.1, a, ha'⟩, ((Duality.upperTimes f hp).obj O).property⟩,
-      (AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y hY
+      (AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology Y hY
         _).2 ⟨⟨a, ha'⟩,
         fun i ↦ { toIsQuasicoherentOnSite := (coh_iff.1 (hω.2 i)).1
                   toIsCoherentOnSite := (coh_iff.1 (hω.2 i)).2 }⟩⟩

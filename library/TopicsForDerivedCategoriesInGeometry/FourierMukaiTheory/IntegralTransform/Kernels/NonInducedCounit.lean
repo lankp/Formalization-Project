@@ -45,8 +45,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
 -- additive functors.
 attribute [-instance] ObjectProperty.instHasZeroMorphismsFullSubcategory
@@ -104,6 +102,23 @@ theorem transformHomBaseAdjunction_unit_ne :
 end Twisted
 
 /-! ### Remark C.5 -/
+
+section Bicategory
+
+variable {T : Type*} [Bicategory T] {a b : T} {l : a ⟶ b} {r : b ⟶ a}
+  {adj adj' : Bicategory.Adjunction l r}
+
+private theorem unit_eq_of_counit_eq (h : adj.counit = adj'.counit) : adj.unit = adj'.unit := by
+  have h' := (Bicategorical.counit_eq_iff adj adj' (Iso.refl _)).1 (by simpa using h.symm)
+  simpa using ((Bicategorical.unit_eq_iff _ _ (Iso.refl _)).2 h').symm
+
+private theorem unit_eq_of_conjugateEquiv_id_eq (h : Bicategory.conjugateEquiv adj adj' (𝟙 l) =
+    Bicategory.conjugateEquiv adj adj (𝟙 l)) : adj.unit = adj'.unit := by
+  have h' := Bicategorical.unit_comp_whiskerLeft_conjugateEquiv adj adj' (𝟙 _)
+  rw [h, Bicategory.conjugateEquiv_id] at h'
+  simpa using h'
+
+end Bicategory
 
 variable {k : Type u} [Field k] {P T : BigFppfOver B S hS}
   (p : (BigFppfOver.toScheme B S hS).obj P ⟶ Spec (.of k)) (q : T ⟶ P)
@@ -185,7 +200,8 @@ theorem exists_twist_ne :
   have hf := isProperHom_schemeSpaceMap_of_comp (hS := hS) p q
   obtain ⟨ζ, _, h⟩ := exists_natTrans_shift_one_ne p q
   exact ⟨transformHomBaseAdjunction hf, transformHomAut hf ζ,
-    exists_transformHomBaseAdjunction_unit_eq hf, transformHomAdjunction_unit_ne hf h,
+    exists_transformHomBaseAdjunction_unit_eq hf,
+    transformHomAdjunction_eq hf ζ ▸ transformHomAdjunction_unit_ne hf h,
     transformHomAut_hom_ne hf h⟩
 
 /-- **Remark C.5** (`cmp:rem:enhanced`), kernels do not determine units, counits or mates. For the
@@ -205,14 +221,7 @@ theorem exists_adjunctions_ne :
   have hf := isProperHom_schemeSpaceMap_of_comp (hS := hS) p q
   obtain ⟨ζ, _, h⟩ := exists_natTrans_shift_one_ne p q
   have h₁ := transformHomBaseAdjunction_unit_ne hf h
-  refine ⟨transformHomBaseAdjunction hf, transformHomAdjunction hf ζ, h₁, fun h₂ ↦ h₁ ?_,
-    fun h₂ ↦ h₁ ?_⟩
-  · have h₃ := (Bicategorical.counit_eq_iff (transformHomBaseAdjunction hf)
-      (transformHomAdjunction hf ζ) (Iso.refl _)).1 (by simpa using h₂.symm)
-    simpa using ((Bicategorical.unit_eq_iff _ _ (Iso.refl _)).2 h₃).symm
-  · have h₃ := Bicategorical.unit_comp_whiskerLeft_conjugateEquiv (transformHomBaseAdjunction hf)
-      (transformHomAdjunction hf ζ) (𝟙 _)
-    rw [h₂, Bicategory.conjugateEquiv_id] at h₃
-    simpa using h₃
+  exact ⟨transformHomBaseAdjunction hf, transformHomAdjunction hf ζ, h₁,
+    fun h₂ ↦ h₁ (unit_eq_of_counit_eq h₂), fun h₂ ↦ h₁ (unit_eq_of_conjugateEquiv_id_eq h₂)⟩
 
 end DCAG.IntegralTransform

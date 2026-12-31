@@ -2,38 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Slicing/GroupoidInverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import SchemeTheory.GroupoidSchemes.FieldExtensionEvaluation
 public import SchemeTheory.GroupoidSchemes.Pullback
 
 /-!
-# The inverse map of a groupoid scheme
-
-The inverse morphism of a groupoid scheme is an involution of its arrow scheme, and a morphism
-of groupoid schemes commutes with the inverse morphisms. Both statements are consequences of
-uniqueness of inverses in the groupoid of generalized points.
+# The inverse of a groupoid scheme
 
 ## Main results
 
-* `AlgebraicGeometry.groupoidInverse_involutive`: the inverse morphism is an involution.
-* `AlgebraicGeometry.groupoidInverse_left_isIso`: the inverse morphism is an isomorphism on
-  underlying schemes.
-* `AlgebraicGeometry.groupoidHom_map_inverse`: a morphism of groupoid schemes intertwines the
-  two inverse morphisms.
-
-## Implementation notes
-
-A groupoid scheme carries no axiom asserting either statement; both are deduced from the
-axioms by evaluating on the arrow scheme itself, where the identity arrow of the arrow scheme
-is the generic arrow. Uniqueness of inverses in `DCAG.Groupoids.GroupoidScheme.Evaluation`
-then forces the displayed equalities.
+* `AlgebraicGeometry.groupoidInverse_involutive`: the inverse is an involution.
+* `AlgebraicGeometry.groupoidHom_map_inverse`: morphisms of groupoid schemes respect inverses.
 
 ## References
 
-* [Stacks Project, Tag 0231](https://stacks.math.columbia.edu/tag/0231)
+* [Stacks Project, Tag 0230](https://stacks.math.columbia.edu/tag/0230)
 -/
 
 @[expose] public section
@@ -44,8 +33,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Composing the inverse with the identity arrow of the arrow scheme gives the identity at the
-source. -/
+/-- `r⁻¹ ∘ r` is the identity at the source of `r`. -/
 private theorem compose_inverse_id_eq {S : Scheme.{u}} (G : GroupoidScheme S)
     (w : G.inverse ≫ G.source = (𝟙 G.arrows) ≫ G.target) :
     G.compose G.inverse (𝟙 G.arrows) w = G.source ≫ G.identity := by
@@ -53,7 +41,7 @@ private theorem compose_inverse_id_eq {S : Scheme.{u}} (G : GroupoidScheme S)
   simpa only [Category.id_comp] using
     G.left_inverse G.arrows (𝟙 G.arrows) G.source_inverse
 
-/-- The inverse morphism of a groupoid scheme is an involution of its arrow scheme. -/
+/-- `(r⁻¹)⁻¹ = r` for the arrows `r` of a groupoid scheme. -/
 theorem groupoidInverse_involutive {S : Scheme.{u}} (G : GroupoidScheme S) :
     G.inverse ≫ G.inverse = 𝟙 G.arrows := by
   let x : G.Evaluation G.arrows := G.source
@@ -80,16 +68,15 @@ theorem groupoidInverse_involutive {S : Scheme.{u}} (G : GroupoidScheme S) :
   rw [IsIso.eq_inv_of_inv_hom_id hq'q, IsIso.eq_inv_of_hom_inv_id hfq]
   simp
 
-/-- The inverse morphism of a groupoid scheme is an isomorphism of the underlying schemes. -/
-@[stacks 0230 "the inverse morphism of a groupoid scheme is an isomorphism"]
+/-- The inverse of a groupoid scheme is an isomorphism of the scheme of arrows. -/
+@[stacks 0230 "the inverse is an isomorphism"]
 theorem groupoidInverse_left_isIso {S : Scheme.{u}} (G : GroupoidScheme S) :
     IsIso G.inverse.left := by
   have h := congrArg Over.Hom.left (groupoidInverse_involutive G)
   exact ⟨⟨G.inverse.left, h, h⟩⟩
 
-/-- A morphism of groupoid schemes intertwines the inverse morphisms of its source and
-target. -/
-@[stacks 0230 "a morphism of groupoid schemes is compatible with the inverses"]
+/-- A morphism of groupoid schemes respects inverses. -/
+@[stacks 0230 "morphisms respect inverses"]
 theorem groupoidHom_map_inverse {S : Scheme.{u}} {G₁ G₂ : GroupoidScheme S}
     (F : GroupoidScheme.Hom G₁ G₂) :
     F.mapArrows ≫ G₂.inverse = G₁.inverse ≫ F.mapArrows := by
@@ -111,12 +98,9 @@ theorem groupoidHom_map_inverse {S : Scheme.{u}} {G₁ G₂ : GroupoidScheme S}
       (G₁.source ≫ F.mapObjects) ≫ G₂.identity
     rw [← F.map_comp G₁.arrows G₁.inverse (𝟙 G₁.arrows) wsrc w',
       compose_inverse_id_eq G₁ wsrc, Category.assoc, ← F.map_identity, Category.assoc]
-  have harrow : (CategoryTheory.inv u).arrow = F.mapArrows ≫ G₂.inverse := by
-    rw [← Groupoid.inv_eq_inv]
-    rfl
+  have harrow : (CategoryTheory.inv u).arrow = F.mapArrows ≫ G₂.inverse :=
+    congrArg _ (Groupoid.inv_eq_inv u).symm
   exact harrow.symm.trans
     (congrArg GroupoidScheme.EvaluationHom.arrow (IsIso.eq_inv_of_hom_inv_id huv).symm)
 
 end AlgebraicGeometry
-
-end

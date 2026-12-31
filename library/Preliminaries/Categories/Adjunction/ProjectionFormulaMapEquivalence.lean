@@ -2,12 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/ProjectionFormulaMapEquivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.HomCongr
 public import Preliminaries.Categories.Adjunction.ProjectionFormulaMap
-public import Preliminaries.ModulesOnSites.Sheaf.PushforwardTensorMap
 
 /-!
 # Projection-formula maps at an object whose tensor functor is an equivalence
@@ -23,7 +24,7 @@ or shift constraints is needed. The same holds for the map with the counit in th
 * `CategoryTheory.Adjunction.isIso_homEquiv_comp_map_counit`: the transpose of
   `β_{R G} ≫ P'(ε_G)` is invertible for an isomorphism `β : P ⋙ L ≅ L ⋙ P'` along
   equivalences `P`, `P'`.
-* `DCAG.ProjectionFormula.isIso_adjunctionTensorMapSnd_of_isEquivalence`
+* `CategoryTheory.isIso_adjunctionTensorMapSnd_of_isEquivalence`
 * `CategoryTheory.isIso_adjunctionTensorMap_of_isEquivalence`
 * `CategoryTheory.isEquivalence_curry_uncurry_obj`, `…_flip_obj`: the hypotheses for an
   uncurried bifunctor.
@@ -39,13 +40,12 @@ namespace CategoryTheory.Adjunction
 variable {C : Type*} [Category* C] {D : Type*} [Category* D]
   {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R)
 
-/-- **The mate of an isomorphism along equivalences is invertible.** For an isomorphism
-`β : P ⋙ L ≅ L ⋙ P'`, with `P` an equivalence and `P'` fully faithful, the transpose
-`P(R G) ⟶ R(P' G)` of `β_{R G} ≫ P'(ε_G)` is an isomorphism. -/
+/-- Let `β : P ⋙ L ≅ L ⋙ P'` be an isomorphism with `P` an equivalence and `P'` fully faithful. Then
+the transpose `P(R G) ⟶ R(P' G)` of `β_{R G} ≫ P'(ε_G)` is an isomorphism. -/
 theorem isIso_homEquiv_comp_map_counit {P : C ⥤ C} {P' : D ⥤ D} (β : P ⋙ L ≅ L ⋙ P')
     (hP : P.FullyFaithful) [P.EssSurj] (hP' : P'.FullyFaithful) (G : D) :
     IsIso (adj.homEquiv _ _ (β.hom.app (R.obj G) ≫ P'.map (adj.counit.app G))) := by
-  refine (isIso_iff_yoneda_map_bijective _).mpr fun T => ?_
+  refine (isIso_iff_yoneda_map_bijective _).mpr fun T ↦ ?_
   let W := P.objPreimage T
   let ε : P.obj W ≅ T := P.objObjPreimageIso T
   let eq : (T ⟶ P.obj (R.obj G)) ≃ (T ⟶ R.obj (P'.obj G)) :=
@@ -53,7 +53,7 @@ theorem isIso_homEquiv_comp_map_counit {P : C ⥤ C} {P' : D ⥤ D} (β : P ⋙ 
       (adj.homEquiv _ _).symm.trans <| hP'.homEquiv.trans <|
         (Iso.homCongr (β.app W).symm (Iso.refl _)).trans <| (adj.homEquiv _ _).trans <|
           Iso.homCongr ε (Iso.refl _)
-  have h2 : (⇑eq) = fun x => x ≫ adj.homEquiv _ _
+  have h2 : (⇑eq) = fun x ↦ x ≫ adj.homEquiv _ _
       (β.hom.app (R.obj G) ≫ P'.map (adj.counit.app G)) := by
     funext x
     obtain ⟨y, rfl⟩ : ∃ y, ε.inv ≫ P.map y = x :=
@@ -79,46 +79,40 @@ private theorem isIso_homEquiv_comp_map_counit_of_natural {P : C ⥤ C} {P' : D 
 
 end CategoryTheory.Adjunction
 
-namespace DCAG.ProjectionFormula
-
-variable {C : Type*} [Category* C] {D : Type*} [Category* D]
-  {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R)
-  (A : C × C ⥤ C) (B : D × D ⥤ D) (α : A ⋙ L ⟶ L.prod L ⋙ B)
-
-/-- **The projection-formula map with the counit in the second factor is invertible at `H`** as
-soon as `α` is invertible and tensoring with `H` and with `L H` are equivalences. -/
-theorem isIso_adjunctionTensorMapSnd_of_isEquivalence [IsIso α] (H : C) (G : D)
-    [((Functor.curry.obj A).obj H).IsEquivalence]
-    [((Functor.curry.obj B).obj (L.obj H)).IsEquivalence] :
-    IsIso (adjunctionTensorMapSnd adj A B α H G) := by
-  exact adj.isIso_homEquiv_comp_map_counit_of_natural (P := (Functor.curry.obj A).obj H)
-    (P' := (Functor.curry.obj B).obj (L.obj H)) (fun Z => asIso (α.app (H, Z)))
-    (fun {Z Z'} g => by simpa using α.naturality ((𝟙 H, g) : ((H, Z) : C × C) ⟶ (H, Z'))) G
-
-end DCAG.ProjectionFormula
-
 namespace CategoryTheory
 
 variable {C : Type*} [Category* C] {D : Type*} [Category* D]
   {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R)
   (A : C × C ⥤ C) (B : D × D ⥤ D) (α : A ⋙ L ⟶ L.prod L ⋙ B)
 
-/-- **The projection-formula map with the counit in the first factor is invertible at `K`** as
-soon as `α` is invertible and tensoring with `K` and with `L K` on the right are equivalences. -/
+/-- Let `α` be an isomorphism, and let the functors given by tensoring with `H` and with `L H` be
+equivalences. Then the projection formula map with the counit in the second factor is an isomorphism
+at `H`. -/
+theorem isIso_adjunctionTensorMapSnd_of_isEquivalence [IsIso α] (H : C) (G : D)
+    [((Functor.curry.obj A).obj H).IsEquivalence]
+    [((Functor.curry.obj B).obj (L.obj H)).IsEquivalence] :
+    IsIso (adjunctionTensorMapSnd adj A B α H G) := by
+  exact adj.isIso_homEquiv_comp_map_counit_of_natural (P := (Functor.curry.obj A).obj H)
+    (P' := (Functor.curry.obj B).obj (L.obj H)) (fun Z ↦ asIso (α.app (H, Z)))
+    (fun {Z Z'} g ↦ by simpa using α.naturality ((𝟙 H, g) : ((H, Z) : C × C) ⟶ (H, Z'))) G
+
+/-- Let `α` be an isomorphism, and let the functors given by tensoring with `K` and with `L K` on
+the right be equivalences. Then the projection formula map with the counit in the first factor is an
+isomorphism at `K`. -/
 theorem isIso_adjunctionTensorMap_of_isEquivalence [IsIso α] (G : D) (K : C)
     [((Functor.curry.obj A).flip.obj K).IsEquivalence]
     [((Functor.curry.obj B).flip.obj (L.obj K)).IsEquivalence] :
     IsIso (adjunctionTensorMap adj A B α G K) := by
   exact adj.isIso_homEquiv_comp_map_counit_of_natural (P := (Functor.curry.obj A).flip.obj K)
-    (P' := (Functor.curry.obj B).flip.obj (L.obj K)) (fun Z => asIso (α.app (Z, K)))
-    (fun {Z Z'} g => by simpa using α.naturality ((g, 𝟙 K) : ((Z, K) : C × C) ⟶ (Z', K))) G
+    (P' := (Functor.curry.obj B).flip.obj (L.obj K)) (fun Z ↦ asIso (α.app (Z, K)))
+    (fun {Z Z'} g ↦ by simpa using α.naturality ((g, 𝟙 K) : ((Z, K) : C × C) ⟶ (Z', K))) G
 
 /-- Tensoring with `H` on the left through the uncurried bifunctor is an equivalence when it
 is one through the curried bifunctor. -/
 theorem isEquivalence_curry_uncurry_obj {E : Type*} [Category* E] (F : E ⥤ E ⥤ E) (H : E)
     [(F.obj H).IsEquivalence] :
     ((Functor.curry.obj (Functor.uncurry.obj F)).obj H).IsEquivalence :=
-  Functor.isEquivalence_of_iso (F := F.obj H) (NatIso.ofComponents (fun _ => Iso.refl _) (by simp))
+  Functor.isEquivalence_of_iso (F := F.obj H) (NatIso.ofComponents (fun _ ↦ Iso.refl _) (by simp))
 
 /-- Tensoring with `K` on the right through the uncurried bifunctor is an equivalence when it
 is one through the curried bifunctor. -/
@@ -126,7 +120,7 @@ theorem isEquivalence_curry_uncurry_flip_obj {E : Type*} [Category* E] (F : E �
     [(F.flip.obj K).IsEquivalence] :
     ((Functor.curry.obj (Functor.uncurry.obj F)).flip.obj K).IsEquivalence :=
   Functor.isEquivalence_of_iso (F := F.flip.obj K)
-    (NatIso.ofComponents (fun _ => Iso.refl _) (by simp))
+    (NatIso.ofComponents (fun _ ↦ Iso.refl _) (by simp))
 
 end CategoryTheory
 

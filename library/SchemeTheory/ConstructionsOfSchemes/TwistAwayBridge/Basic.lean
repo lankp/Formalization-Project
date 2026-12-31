@@ -2,84 +2,74 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistAwayBridge/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjModuleRestriction
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
+public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Module.LocalizedModule.Away
+public import Mathlib.RingTheory.GradedAlgebra.TensorProduct
 public import Preliminaries.CommutativeAlgebra.GradedAlgebra.Proj.StandardOpenBaseChange
-public import Mathlib.RingTheory.Localization.Module
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
 
 /-!
-# The two models of the degree-zero localization of a twist, identified
+# Two descriptions of the degree-zero localization of a twist
 
-For a nonnegatively graded ring `A = ⨁_{i ≥ 0} 𝒜 i` and a homogeneous `f` of degree `d`, the
-module `Γ(D₊(f), 𝒪(t))` of sections of the `t`-th twisting sheaf over the standard open `D₊(f)`
-is spanned by the fractions `x / f ^ k` with `x` homogeneous of degree `k * d + t`. This library
-carries **two unrelated spellings** of that module, and this file proves they agree.
-
-* `GradedModuleDegreeZeroLocalization 𝒜 (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistGrading
-  𝒜 t) f` is a submodule of the localized *module* `LocalizedModule.Away f A`, with the twist
-  carried by the graded module `A(t)`. This is the spelling the sheaf side uses: it is what
-  `AlgebraicGeometry.ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv` identifies
-  the sections over `D₊(f)` with.
-* `DCAG.ProjStandardOpenBaseChange.twistAway 𝒜 f d t` is a submodule of the localized *ring*
-  `Localization (Submonoid.powers f)`, with the twist carried by an explicit degree condition on
-  numerators. This is the spelling the base-change side uses: it is what
-  `DCAG.ProjStandardOpenBaseChange.standardOpenBaseChange` produces canonical base-change
-  isomorphisms between.
+Let `A` be a nonnegatively graded ring and `f` homogeneous of degree `d`. The sections of `𝒪(t)`
+over `D₊(f)` are the fractions `x / f ^ k` with `x` homogeneous of degree `k * d + t`. They form a
+submodule of the localized module `LocalizedModule.Away f A` and a submodule of the localized ring
+`Localization.Away f`; the two are isomorphic over `A₍f₎`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.TwistAwayBridge.localizedAwayEquiv`: the ambient comparison
-  `LocalizedModule.Away f A ≃ₗ[Localization.Away f] Localization.Away f`, the localization of the
-  regular module read as the localized ring.
+* `localizedAwayEquiv`: the localization of `A` as a module is the localization of `A` as a ring.
+* `twistAwayEquiv`: the two submodules are isomorphic over the degree-zero localization `A₍f₎`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TwistAwayBridge.localizedAwayEquiv_mk`: the ambient comparison sends
-  the fraction `x / f ^ k` to the fraction `x / f ^ k`. Everything below is this plus bookkeeping
-  on degrees.
-* `DCAG.AlgebraicGeometry.TwistAwayBridge.twistAwayEquiv`: the two models are isomorphic as
-  modules over the degree-zero localization `A₍f₎`, with the comparison acting as the identity on
-  fractions.
-
-## Implementation notes
-
-The degree bookkeeping is where the two spellings genuinely differ, in three ways, and each
-needs a step.
-
-* The first model writes its degree condition in the extended-by-zero grading
-  `AlgebraicGeometry.ProjectiveSpectrum.Proj.integerGrading`, so a numerator in a *negative*
-  degree is permitted and is then forced to be zero; the second quantifies over a natural-number
-  degree `e` with `(e : ℤ) = k * d + t` and so simply has no generator in that case. The two
-  spanning sets therefore do not match element by element: the first has extra generators, all
-  of them zero. `mk_mem_twistAway` is the resulting case split.
-* The first model quantifies the degree of `f` **inside its spanning set**
-  (`∃ (d n : ℕ) (hf : f ∈ 𝒜 d), …`) while the second takes it as an argument. For a graded ring
-  two degrees of one element disagree only when the element is zero
-  (`DirectSum.degree_eq_of_mem_mem`), and when `f = 0` every fraction with a positive power of
-  `f` in the denominator vanishes, so the extra generators are again all zero. This is why the
-  bridge needs no hypothesis `f ≠ 0`, and no positivity of `d`.
-* The scalar ring is `HomogeneousLocalization.Away 𝒜 f` on both sides, but the first model's
-  action on the ambient module is a `Module.compHom` written into the *type* of
-  `GradedModuleDegreeZeroLocalization` under a `letI`. So no statement here mentions that action:
-  the two directions of the bridge are stated as membership assertions, which need only the
-  submodule terms, and the `letI` is reintroduced inside each proof and discharged by `change`.
-
-`DCAG.ProjStandardOpenBaseChange.standardOpenBaseChange` is `noncomputable opaque`, so nothing
-below unfolds it or can; only `twistAway`, which is an ordinary exposed `def`, is used.
-
-## What this does not prove
-
-No assertion of any tag is proved here and **no project tag attribute is attached.** In
-particular Tag 01N2's twist assertion — that the comparison maps `θ : r_ψ^* 𝒪_X(n) → 𝒪_Y(n)` are
-isomorphisms for a base change `B = R' ⊗_R A` — does not follow: this file is a change of
-spelling for one module, with no sheaf and no morphism in it. What it supplies is the second of
-the two inputs recorded as missing in
-`StacksFrontier/AlgebraicGeometry/TwistChartLocality/Basic.lean`, namely a bridge between the
-chart-sections model and the base-change model of the same module.
+* `localizedAwayEquiv_mk`: the isomorphism of the localized module with the localized ring is the
+  identity on fractions.
 
 ## References
 
@@ -99,15 +89,14 @@ variable {R : Type u} {A : Type w} [CommRing R] [CommRing A] [Algebra R A]
 
 /-! ### The ambient comparison -/
 
-/-- **The localization of the regular module is the localized ring.** The canonical comparison
-`A[1/f]`-as-a-module with `A[1/f]`-as-a-ring, linear over the localized ring itself. -/
-public def localizedAwayEquiv (f : A) :
+/-- The localization of `A` as a module is the localization of `A` as a ring. -/
+def localizedAwayEquiv (f : A) :
     LocalizedModule.Away (R := A) f A ≃ₗ[Localization.Away f] Localization.Away f :=
   LinearEquiv.extendScalarsOfIsLocalization (Submonoid.powers f) (Localization.Away f)
     (IsLocalizedModule.iso (Submonoid.powers f) (Algebra.linearMap A (Localization.Away f)))
 
-/-- The ambient comparison is the identity on fractions. -/
-public theorem localizedAwayEquiv_mk (f x : A) (s : Submonoid.powers f) :
+/-- The isomorphism of the localized module with the localized ring is the identity on fractions. -/
+theorem localizedAwayEquiv_mk (f x : A) (s : Submonoid.powers f) :
     localizedAwayEquiv f (LocalizedModule.mk x s) = Localization.mk x s := by
   have h : (IsLocalizedModule.iso (Submonoid.powers f)
       (Algebra.linearMap A (Localization.Away f))).symm (Localization.mk x s) =
@@ -125,9 +114,8 @@ public theorem localizedAwayEquiv_mk (f x : A) (s : Submonoid.powers f) :
 
 variable (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜]
 
-/-- A fraction with a positive power of `0` in its denominator is zero: the denominator is then
-itself `0`, which lies in the monoid being inverted. -/
-public theorem mk_eq_zero_of_den_eq_zero {f : A} (hf : f = 0) {n : ℕ} (hn : 0 < n) (x : A) :
+/-- A fraction with denominator a positive power of `f = 0` is zero. -/
+theorem mk_eq_zero_of_den_eq_zero {f : A} (hf : f = 0) {n : ℕ} (hn : 0 < n) (x : A) :
     Localization.mk x (⟨f ^ n, Submonoid.pow_mem _ (Submonoid.mem_powers f) n⟩ :
       Submonoid.powers f) = 0 := by
   have hfn : f ^ n = 0 := by rw [hf]; exact zero_pow hn.ne'
@@ -135,10 +123,9 @@ public theorem mk_eq_zero_of_den_eq_zero {f : A} (hf : f = 0) {n : ℕ} (hn : 0 
     Localization.r_iff_exists]
   exact ⟨⟨f ^ n, Submonoid.pow_mem _ (Submonoid.mem_powers f) n⟩, by simp [hfn]⟩
 
-/-- **The generators of the first model land in the second**, in the shape in which the degree of
-`f` is the one `twistAway` is formed with. A numerator in a negative degree is zero, and
-contributes the zero element rather than a generator. -/
-public theorem mk_mem_twistAway (f : A) (d : ℕ) (t : ℤ) (n : ℕ) (x : A)
+/-- A fraction `x / f ^ n` with `x` homogeneous of degree `n * d + t` lies in the submodule of the
+localized ring. -/
+theorem mk_mem_twistAway (f : A) (d : ℕ) (t : ℤ) (n : ℕ) (x : A)
     (hx : x ∈ integerGrading (S := A) 𝒜 (((n * d : ℕ) : ℤ) + t)) :
     Localization.mk x (⟨f ^ n, Submonoid.pow_mem _ (Submonoid.mem_powers f) n⟩ :
       Submonoid.powers f) ∈ DCAG.ProjStandardOpenBaseChange.twistAway 𝒜 f d t := by
@@ -157,13 +144,14 @@ public theorem mk_mem_twistAway (f : A) (d : ℕ) (t : ℤ) (n : ℕ) (x : A)
 
 /-! ### The bridge -/
 
-/-- The spanning set of the first model, as a set of fractions in `LocalizedModule.Away f A`. -/
+/-- The fractions which span the submodule of the localized module. -/
 private abbrev twistGenerators (f : A) (t : ℤ) : Set (LocalizedModule.Away (R := A) f A) :=
   {z | ∃ (e n : ℕ) (_ : f ∈ 𝒜 e) (x : A), x ∈ twistGrading (S := A) 𝒜 t (n • (e : ℤ)) ∧
     z = LocalizedModule.mk x ⟨f ^ n, by exact ⟨n, rfl⟩⟩}
 
-/-- The first model's spanning set carries into the second. -/
-public theorem localizedAwayEquiv_mem_twistAway {f : A} {d : ℕ} (hf : f ∈ 𝒜 d) (t : ℤ)
+/-- The isomorphism carries the submodule of the localized module into the one of the localized
+ring. -/
+theorem localizedAwayEquiv_mem_twistAway {f : A} {d : ℕ} (hf : f ∈ 𝒜 d) (t : ℤ)
     {z : LocalizedModule.Away (R := A) f A}
     (hz : z ∈ GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 t) f) :
     localizedAwayEquiv f z ∈ DCAG.ProjStandardOpenBaseChange.twistAway 𝒜 f d t := by
@@ -198,8 +186,9 @@ public theorem localizedAwayEquiv_mem_twistAway {f : A} {d : ℕ} (hf : f ∈ �
     exact hmem
   exact hle hz
 
-/-- The second model's spanning set is hit from the first. -/
-public theorem exists_mem_of_mem_twistAway {f : A} {d : ℕ} (hf : f ∈ 𝒜 d) (t : ℤ)
+/-- Every element of the submodule of the localized ring is the image of one of the submodule of the
+localized module. -/
+theorem exists_mem_of_mem_twistAway {f : A} {d : ℕ} (hf : f ∈ 𝒜 d) (t : ℤ)
     {y : Localization (Submonoid.powers f)}
     (hy : y ∈ DCAG.ProjStandardOpenBaseChange.twistAway 𝒜 f d t) :
     ∃ z : LocalizedModule.Away (R := A) f A,
@@ -224,9 +213,8 @@ public theorem exists_mem_of_mem_twistAway {f : A} {d : ℕ} (hf : f ∈ 𝒜 d)
   obtain ⟨z, hz, hzy⟩ := hle hy
   exact ⟨z, hz, hzy⟩
 
-/-- **The two models are isomorphic over the degree-zero localization `A₍f₎`**, by an isomorphism
-that is the identity on fractions. -/
-public def twistAwayEquiv {f : A} {d : ℕ} (hf : f ∈ 𝒜 d) (t : ℤ) :
+/-- The two submodules are isomorphic over the degree-zero localization `A₍f₎`. -/
+def twistAwayEquiv {f : A} {d : ℕ} (hf : f ∈ 𝒜 d) (t : ℤ) :
     GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 t) f ≃ₗ[Away 𝒜 f]
       DCAG.ProjStandardOpenBaseChange.twistAway 𝒜 f d t :=
   letI inst := Module.compHom (R := Localization.Away f)
@@ -236,15 +224,15 @@ public def twistAwayEquiv {f : A} {d : ℕ} (hf : f ∈ 𝒜 d) (t : ℤ) :
     (((localizedAwayEquiv f).restrictScalars (Away 𝒜 f)).toLinearMap.restrict
       (p := GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 t) f)
       (q := DCAG.ProjStandardOpenBaseChange.twistAway 𝒜 f d t)
-      fun _ hx => localizedAwayEquiv_mem_twistAway 𝒜 hf t hx)
-    ⟨fun a b hab => Subtype.ext ((localizedAwayEquiv f).injective
+      fun _ hx ↦ localizedAwayEquiv_mem_twistAway 𝒜 hf t hx)
+    ⟨fun a b hab ↦ Subtype.ext ((localizedAwayEquiv f).injective
         (congrArg Subtype.val hab)),
-      fun b => by
+      fun b ↦ by
         obtain ⟨z, hz, hzb⟩ := exists_mem_of_mem_twistAway 𝒜 hf t b.2
         exact ⟨⟨z, hz⟩, Subtype.ext hzb⟩⟩
 
-/-- The isomorphism of the two models is the identity on fractions. -/
-public theorem twistAwayEquiv_apply_val {f : A} {d : ℕ} (hf : f ∈ 𝒜 d) (t : ℤ)
+/-- The isomorphism of the two submodules is the identity on fractions. -/
+theorem twistAwayEquiv_apply_val {f : A} {d : ℕ} (hf : f ∈ 𝒜 d) (t : ℤ)
     (z : GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 t) f) :
     ((twistAwayEquiv 𝒜 hf t z : DCAG.ProjStandardOpenBaseChange.twistAway 𝒜 f d t) :
       Localization (Submonoid.powers f)) = localizedAwayEquiv f (z : LocalizedModule.Away f A) :=

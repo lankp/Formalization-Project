@@ -2,28 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/ModuleGlueChartAdjunct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Order.CompletePartialOrder
+public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.SheavesOnSpaces.Sheaves.Modules.ModuleGlueing.Basic
 
 /-!
-# Sections of the glued module through the restriction adjunction
+# The glued module and the pushforwards of its restrictions
 
-The glued module of a `DCAG.SheafOfModules.ModulesGlueData` comes with comparison isomorphisms
-`D.glued.restrict (f i) ≅ D.mod i` on each chart of the family. Transposing the `i`-th
-comparison across the adjunction `restrictFunctor (f i) ⊣ pushforward (f i)` turns it into a
-single morphism `D.glued ⟶ (pushforward (f i)).obj (D.mod i)` of sheaves of modules on the
-ambient scheme, and this file identifies that morphism on sections over an open `V` inside the
-range of `f i` with the chart isomorphism `ModulesGlueData.chartSectionsIso` there. The
-consequence is that the transition isomorphism of the glueing datum carries the `i`-th chart of a
-section of the glued module to its `j`-th chart.
+Let `D` be a gluing datum of modules along open immersions `f i : Y i ⟶ S`.  The isomorphism between
+the restriction of the glued module along `f i` and the `i`-th module of `D` corresponds to a
+morphism from the glued module to the pushforward of the `i`-th module.  On sections over an open
+contained in the image of `f i` it is the isomorphism of the gluing datum, and the transitions of
+`D` relate these morphisms.
 
-The adjunction triangle `ModulesGlueData.restrictFunctor_map_chartAdjunct` records that the
-transposed comparison, restricted back along `f i` and followed by the counit, is the comparison
-isomorphism again; it is what makes the chart comparison of the glued module an isomorphism on
-each chart of the family.
+## Main definitions
+
+* `DCAG.SheafOfModules.ModulesGlueData.chartAdjunct`: the morphism to the pushforward.
+
+## Main results
+
+* `…ModulesGlueData.restrictFunctor_map_chartAdjunct`: its restriction along `f i` is the given
+  isomorphism.
+* `…ModulesGlueData.trans_chartAdjunct`: compatibility with the transitions.
+
+## References
+
+* [Stacks Project, Tag 00AM](https://stacks.math.columbia.edu/tag/00AM)
 -/
 
 @[expose] public section
@@ -41,17 +49,14 @@ variable {S : Scheme.{u}} {ι : Type u} {Y : ι → Scheme.{u}} {f : ∀ i, Y i 
 
 namespace ModulesGlueData
 
-/-- The comparison isomorphism `D.glued.restrict (f i) ≅ D.mod i` of
-`ModulesGlueData.chartIso`, transposed across the adjunction
-`restrictFunctor (f i) ⊣ pushforward (f i)` into a morphism of sheaves of modules on `S`. -/
+/-- The morphism from the glued module to the pushforward of the `i`-th module which corresponds
+to the isomorphism `chartIso` by adjunction. -/
 noncomputable def chartAdjunct (D : ModulesGlueData S f) (i : ι) :
     D.glued ⟶ (Scheme.Modules.pushforward (f i)).obj (D.mod i) :=
   (Scheme.Modules.restrictAdjunction (f i)).homEquiv _ _ (D.chartIso i).hom
 
-/-- **The adjunction triangle for `chartAdjunct`.**  Restricting the transposed comparison along
-`f i` and following it with the counit of the restriction adjunction gives back the comparison
-isomorphism `ModulesGlueData.chartIso`.  In particular the restriction of `chartAdjunct i` along
-`f i` is an isomorphism, although `chartAdjunct i` itself is not. -/
+/-- The restriction of `chartAdjunct` along `f i`, followed by the counit of the adjunction, is
+`chartIso`. -/
 lemma restrictFunctor_map_chartAdjunct (D : ModulesGlueData S f) (i : ι) :
     (Scheme.Modules.restrictFunctor (f i)).map (D.chartAdjunct i) ≫
         ((Scheme.Modules.restrictFunctorAdjCounitIso (f i)).app (D.mod i)).hom =
@@ -60,10 +65,8 @@ lemma restrictFunctor_map_chartAdjunct (D : ModulesGlueData S f) (i : ι) :
       (g := (Scheme.Modules.restrictAdjunction (f i)).homEquiv _ _
         (D.chartIso i).hom)).symm.trans (Equiv.symm_apply_apply _ _)
 
-/-- On sections over an open `V` inside the range of `f i` the transposed comparison
-`chartAdjunct` is the chart isomorphism `ModulesGlueData.chartSectionsIso`: the unit of the
-adjunction restricts a section of the glued module from `V` to `f i ''ᵁ (f i ⁻¹ᵁ V)`, which is `V`
-again because `V` lies in the range of `f i`, so no restriction survives. -/
+/-- On sections over an open contained in the image of `f i`, the morphism `chartAdjunct` is the
+isomorphism `chartSectionsIso`. -/
 lemma chartAdjunct_apply (D : ModulesGlueData S f) (i : ι) {V : S.Opens}
     (hV : V ≤ (f i).opensRange) (s : ToType (D.glued.val.obj (op V))) :
     (D.chartAdjunct i).app V s = (D.chartSectionsIso i hV).hom s := by
@@ -87,9 +90,8 @@ lemma chartAdjunct_apply (D : ModulesGlueData S f) (i : ι) {V : S.Opens}
   rw [h1, h3]
   exact h4 _ _ _
 
-/-- The transition isomorphism of the glueing datum carries the `i`-th chart of a section of the
-glued module to its `j`-th chart, over any open `V` contained in the ranges of both `f i` and
-`f j`. -/
+/-- Over an open contained in the images of `f i` and `f j`, the transition of the gluing datum
+carries the image of a section under the `i`-th `chartAdjunct` to its image under the `j`-th. -/
 lemma trans_chartAdjunct (D : ModulesGlueData S f) (i j : ι) {V : S.Opens}
     (hi : V ≤ (f i).opensRange) (hj : V ≤ (f j).opensRange)
     (s : ToType (D.glued.val.obj (op V))) :

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/GradedAlgebraToAlgebraSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
@@ -12,33 +13,30 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeSpec.QuasicoherentSqua
 /-!
 # From a sheaf of graded algebras to a sheaf of commutative algebras over the structure sheaf
 
-A sheaf of rings all of whose sections commute is a sheaf of commutative rings on the same
-underlying presheaf of types. The ungraded realization
-`SheafOfModules.GradedAlgebra.ungradedSheaf` of a sheaf of graded algebras with commutative
-homogeneous multiplication is of that kind, and together with `ungradedStructureMap` it is a sheaf
-of commutative algebras over the structure sheaf.
+A sheaf of graded algebras with commutative homogeneous multiplication gives a sheaf of commutative
+algebras over the structure sheaf.
 
 ## Main definitions
 
-* `DCAG.CommRingSheaf.ofRingCat`, `DCAG.CommRingSheaf.presheaf` and
-  `DCAG.CommRingSheaf.sheaf`: a ring, a presheaf of rings and a sheaf of rings whose sections
-  commute, read as a commutative ring, a presheaf of commutative rings and a sheaf of commutative
-  rings.
-* `DCAG.CommRingSheaf.homMk`: a morphism of sheaves of rings out of the underlying sheaf of
-  rings of a sheaf of commutative rings, read as a morphism of sheaves of commutative rings.
+* `DCAG.CommRingSheaf.ofRingCat`, `DCAG.CommRingSheaf.presheaf` and `DCAG.CommRingSheaf.sheaf`: a
+  ring, a presheaf of rings and a sheaf of rings whose sections commute, read as a commutative ring,
+  a presheaf of commutative rings and a sheaf of commutative rings.
+* `DCAG.CommRingSheaf.homMk`: A morphism of sheaves of rings from a sheaf of commutative rings to a
+  sheaf of rings with commuting sections, as a morphism of sheaves of commutative rings.
 * `SheafOfModules.GradedAlgebra.ungradedCommSheaf` and
   `SheafOfModules.GradedAlgebra.ungradedCommStructureMap`: the ungraded realization of a sheaf of
   graded algebras with commutative homogeneous multiplication, as a sheaf of commutative rings,
   together with its structure map.
-* `DCAG.RelativeSpec.gradedAlgebraSheaf`: the same realization on a scheme, as a
-  `DCAG.RelativeSpec.AlgebraSheaf`.
+* `DCAG.RelativeSpec.gradedAlgebraSheaf`: A sheaf of graded algebras on a scheme with commutative
+  homogeneous multiplication, as a sheaf of commutative algebras over the structure sheaf.
 
 ## Main results
 
-* `DCAG.GradedAlgebra.mul_comm_total`: graded commutativity makes the ungraded realization of a
-  graded algebra of presheaves of modules commutative over each object of the site.
-* `SheafOfModules.GradedAlgebra.mul_comm_ungradedSheaf`: the same for the ungraded realization of
-  a sheaf of graded algebras, as a sheaf of rings.
+* `DCAG.GradedAlgebra.mul_comm_total`: Graded commutativity makes the ungraded realization
+  commutative: if the graded multiplication commutes in each pair of degrees, the multiplication of
+  the direct sum of the homogeneous components over an object of the site is commutative.
+* `SheafOfModules.GradedAlgebra.mul_comm_ungradedSheaf`: The ungraded realization of a sheaf of
+  graded algebras with commutative homogeneous multiplication has commuting sections.
 
 ## References
 
@@ -64,9 +62,9 @@ theorem incl_eq_incl_of_heq {W : Cᵒᵖ} {i j : ι} (hij : i = j) {x : (P i).ob
   subst hij
   rw [eq_of_heq hxy]
 
-/-- **Graded commutativity makes the ungraded realization commutative**: if the graded
-multiplication commutes in each pair of degrees, the multiplication of the direct sum of the
-homogeneous components over an object of the site is commutative. -/
+/-- Graded commutativity makes the ungraded realization commutative: if the graded multiplication
+commutes in each pair of degrees, the multiplication of the direct sum of the homogeneous components
+over an object of the site is commutative. -/
 theorem mul_comm_total (hadd : ∀ i j : ι, i + j = j + i)
     (hc : ∀ (i j : ι) (W : Cᵒᵖ) (x : (P i).obj W) (y : (P j).obj W),
       HEq ((A.mul i j).app W x y) ((A.mul j i).app W y x))
@@ -89,8 +87,7 @@ namespace DCAG.CommRingSheaf
 def commRing (S : RingCat.{u}) (h : ∀ a b : S, a * b = b * a) : CommRing S :=
   { (inferInstance : Ring S) with mul_comm := h }
 
-/-- A ring whose elements commute, as an object of the category of commutative rings. The carrier
-and the ring operations are unchanged. -/
+/-- A ring whose elements commute, as a commutative ring. -/
 def ofRingCat (S : RingCat.{u}) (h : ∀ a b : S, a * b = b * a) : CommRingCat.{u} :=
   @CommRingCat.of S (commRing S h)
 
@@ -110,8 +107,8 @@ def presheaf (P : Cᵒᵖ ⥤ RingCat.{u})
   map_id W := by ext x; exact congrArg (fun g ↦ RingCat.Hom.hom g x) (P.map_id W)
   map_comp f g := by ext x; exact congrArg (fun g ↦ RingCat.Hom.hom g x) (P.map_comp f g)
 
-/-- A presheaf of rings whose sections commute is a sheaf of commutative rings as soon as it is a
-sheaf of rings. -/
+/-- A presheaf of rings whose sections commute is a sheaf of commutative rings if it is a sheaf of
+rings. -/
 theorem isSheaf_presheaf (J : GrothendieckTopology C) (P : Cᵒᵖ ⥤ RingCat.{u})
     (h : ∀ (W : Cᵒᵖ) (a b : P.obj W), a * b = b * a) (hP : Presheaf.IsSheaf J P) :
     Presheaf.IsSheaf J (presheaf P h) :=
@@ -120,15 +117,15 @@ theorem isSheaf_presheaf (J : GrothendieckTopology C) (P : Cᵒᵖ ⥤ RingCat.{
 
 variable {J : GrothendieckTopology C}
 
-/-- **A sheaf of rings whose sections commute, as a sheaf of commutative rings.** -/
+/-- A sheaf of rings whose sections commute, as a sheaf of commutative rings. -/
 def sheaf (S : Sheaf J RingCat.{u})
     (h : ∀ (W : Cᵒᵖ) (a b : S.obj.obj W), a * b = b * a) : Sheaf J CommRingCat.{u} :=
   ⟨presheaf S.obj h, isSheaf_presheaf J S.obj h S.property⟩
 
 variable [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 
-/-- A morphism of sheaves of rings out of the underlying sheaf of rings of a sheaf of commutative
-rings, read as a morphism of sheaves of commutative rings into the lift of its target. -/
+/-- A morphism of sheaves of rings from a sheaf of commutative rings to a sheaf of rings with
+commuting sections, as a morphism of sheaves of commutative rings. -/
 def homMk (O : Sheaf J CommRingCat.{u}) {S : Sheaf J RingCat.{u}}
     (h : ∀ (W : Cᵒᵖ) (a b : S.obj.obj W), a * b = b * a)
     (f : (sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj O ⟶ S) :
@@ -149,8 +146,8 @@ variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C} {R : Sheaf J
   [HasSheafify J RingCat.{u}] [J.WEqualsLocallyBijective RingCat.{u}]
   [J.HasSheafCompose (CategoryTheory.forget RingCat.{u})]
 
-/-- **The ungraded realization of a sheaf of graded algebras with commutative homogeneous
-multiplication has commuting sections.** -/
+/-- The ungraded realization of a sheaf of graded algebras with commutative homogeneous
+multiplication has commuting sections. -/
 theorem mul_comm_ungradedSheaf (A : GradedAlgebra.{u, u} R)
     (hc : ∀ (i j : ℤ) (W : Cᵒᵖ) (a : (A.piece i).val.obj W) (b : (A.piece j).val.obj W),
       HEq ((A.mul i j).app W a b) ((A.mul j i).app W b a))
@@ -158,8 +155,8 @@ theorem mul_comm_ungradedSheaf (A : GradedAlgebra.{u, u} R)
   A.toPresheafGradedAlgebra.mul_comm_totalSheaf J
     (A.toPresheafGradedAlgebra.mul_comm_total add_comm hc) W s t
 
-/-- **The ungraded realization of a sheaf of graded algebras with commutative homogeneous
-multiplication, as a sheaf of commutative rings.** -/
+/-- The ungraded realization of a sheaf of graded algebras with commutative homogeneous
+multiplication, as a sheaf of commutative rings. -/
 def ungradedCommSheaf (A : GradedAlgebra.{u, u} R)
     (hc : ∀ (i j : ℤ) (W : Cᵒᵖ) (a : (A.piece i).val.obj W) (b : (A.piece j).val.obj W),
       HEq ((A.mul i j).app W a b) ((A.mul j i).app W b a)) :
@@ -168,8 +165,8 @@ def ungradedCommSheaf (A : GradedAlgebra.{u, u} R)
 
 variable [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 
-/-- **The structure map of the ungraded realization, as a morphism of sheaves of commutative
-rings** out of the sheaf of commutative rings the graded algebra is an algebra over. -/
+/-- The structure map of the ungraded realization, as a morphism of sheaves of commutative rings out
+of the sheaf of commutative rings the graded algebra is an algebra over. -/
 def ungradedCommStructureMap {O : Sheaf J CommRingCat.{u}}
     (A : GradedAlgebra.{u, u} ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj O))
     (hc : ∀ (i j : ℤ) (W : Cᵒᵖ) (a : (A.piece i).val.obj W) (b : (A.piece j).val.obj W),
@@ -183,10 +180,8 @@ namespace DCAG.RelativeSpec
 
 open _root_.AlgebraicGeometry
 
-/-- **A sheaf of graded algebras on a scheme with commutative homogeneous multiplication, as a
-sheaf of commutative algebras over the structure sheaf.** Its sheaf of rings is the ungraded
-realization `SheafOfModules.GradedAlgebra.ungradedSheaf` and its structure morphism is
-`SheafOfModules.GradedAlgebra.ungradedStructureMap`. -/
+/-- A sheaf of graded algebras on a scheme with commutative homogeneous multiplication, as a sheaf
+of commutative algebras over the structure sheaf. -/
 def gradedAlgebraSheaf (X : Scheme.{u}) (A : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf)
     (hc : ∀ (i j : ℤ) (W : (Opens ↥X)ᵒᵖ) (a : (A.piece i).val.obj W)
       (b : (A.piece j).val.obj W), HEq ((A.mul i j).app W a b) ((A.mul j i).app W b a)) :
@@ -194,5 +189,3 @@ def gradedAlgebraSheaf (X : Scheme.{u}) (A : SheafOfModules.GradedAlgebra.{u, u}
   Under.mk (A.ungradedCommStructureMap hc)
 
 end DCAG.RelativeSpec
-
-end

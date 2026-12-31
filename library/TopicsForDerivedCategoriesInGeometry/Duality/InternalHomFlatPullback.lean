@@ -65,8 +65,9 @@ theorem isIso_qcHomPullbackMap_comp {W Y X : AlgebraicSpaces B S hS}
     IsIso (qcHomPullbackMap (g ≫ f) adjX adjW K E) := by
   let c := quasicoherentDerivedModulePullbackCompIso g f
   have h₁ : IsIso ((pullQc g).map (qcHomPullbackMap f adjX adjY K E)) := inferInstance
+  let e : (pullQc (g ≫ f)).obj K ≅ (pullQc g).obj ((pullQc f).obj K) := c.symm.app K
   have h₂ : IsIso (qcHomMapLeft adjW (c.inv.app K) ((pullQc g).obj ((pullQc f).obj E))) :=
-    ((qcHomFlip QW _).mapIso (c.symm.app K).op).isIso_hom
+    isIso_qcHomMapLeft adjW e.hom _
   have h₃ : IsIso ((qcHom adjW ((pullQc (g ≫ f)).obj K)).map (c.hom.app E)) :=
     ((qcHom adjW _).mapIso (c.app E)).isIso_hom
   rw [qcHomPullbackMap_comp adjX adjY adjW g f K E]
@@ -93,7 +94,7 @@ theorem isIso_qcHomPullbackMap_of_isFlat_of_perf_pull {Y Z : AlgebraicSpaces B S
       (pseudoCoherentPlus_iff.1 hP).1 c hc v
       hvf hYqc hPv
   have hVqs : IsQuasiSeparatedSpace V :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal V.2 hZqs
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS V.2 hZqs
       (isQuasiSeparated_of_isOpenImmersion j hj)
   let adjV := coheratorAdj V hVqc hVqs
   exact isIso_qcHomPullbackMap_comp adjZ adjV adjY v' j P E

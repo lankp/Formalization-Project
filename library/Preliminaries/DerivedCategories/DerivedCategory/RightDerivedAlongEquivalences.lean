@@ -2,31 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedAlongEquivalences.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Compact.LocallyQuasiCompact
+public import Mathlib.Topology.Separation.CompletelyRegular
+public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import Preliminaries.CohomologyOfSheaves.EtaleCohomology.GlobalSectionsAlongIsomorphism
 public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
 
 /-!
-# Unbounded right derived functors transported along exact equivalences
+# Right derived functors and equivalences
 
-Let `F : A ⥤ B` and `G : A' ⥤ B'` be additive functors between abelian categories, and let
-`E_A : A ⥤ A'`, `E_B : B ⥤ B'` be additive equivalences with `F ⋙ E_B ≅ E_A ⋙ G`. If `RF` and
-`RG` are right derived functors of `F` and `G` on the unbounded derived categories, then
-`RF ⋙ D(E_B) ≅ D(E_A) ⋙ RG`, where `D(E)` is the equivalence an exact equivalence induces on
-derived categories.
-
-Both sides are right derived functors of the degreewise composite: postcomposition with the
-equivalence `D(E_B)` preserves left Kan extensions, and precomposition with the equivalences
-`K(E_A)` and `D(E_A)` transports them
-(`DCAG.DerivedFunctor.isLeftKanExtension_comp_of_equivalence`).
+Let `F : A ⥤ B` and `G : A' ⥤ B'` be additive functors of abelian categories, and `E_A : A ⥤ A'` and
+`E_B : B ⥤ B'` additive equivalences with `F ⋙ E_B ≅ E_A ⋙ G`.  Then `RF ⋙ D(E_B) ≅ D(E_A) ⋙ RG` for
+right derived functors `RF` and `RG` on the unbounded derived categories.
 
 ## Main definitions
 
-* `DCAG.DerivedFunctor.rightDerivedCompMapDerivedCategoryIso`: the isomorphism
-  `RF ⋙ D(E_B) ≅ D(E_A) ⋙ RG`.
+* `DCAG.DerivedFunctor.rightDerivedCompMapDerivedCategoryIso`: this isomorphism.
 -/
 
 @[expose] public noncomputable section
@@ -51,8 +46,7 @@ variable {A A' B B' : Type*} [Category* A] [Abelian A] [HasDerivedCategory A]
     DerivedCategory.Qh ⋙ RG)
   [RG.IsRightDerivedFunctor αG (HomotopyCategory.quasiIso A' (ComplexShape.up ℤ))]
 
-/-- The unit exhibiting `D(E_A) ⋙ RG` as a right derived functor of
-`K(E_A) ⋙ K(G) ⋙ Q`: the unit of `RG` transported along `K(E_A)` and `D(E_A)`. -/
+/-- The unit of the right derived functor `D(E_A) ⋙ RG` of `K(E_A) ⋙ K(G) ⋙ Qh`. -/
 def precompMapDerivedCategoryUnit :
     EA.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         (G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ⟶
@@ -61,7 +55,7 @@ def precompMapDerivedCategoryUnit :
       (Functor.associator _ _ _).inv) ≫
     Functor.whiskerRight EA.mapDerivedCategoryFactorsh.inv RG ≫ (Functor.associator _ _ _).hom
 
-/-- `D(E_A) ⋙ RG` is a right derived functor of `K(E_A) ⋙ K(G) ⋙ Q`. -/
+/-- `D(E_A) ⋙ RG` is a right derived functor of `K(E_A) ⋙ K(G) ⋙ Qh`. -/
 theorem isRightDerivedFunctor_precompMapDerivedCategory :
     (EA.mapDerivedCategory ⋙ RG).IsRightDerivedFunctor (precompMapDerivedCategoryUnit G EA RG αG)
       (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) := by
@@ -75,13 +69,13 @@ theorem isRightDerivedFunctor_precompMapDerivedCategory :
   exact isLeftKanExtension_comp_of_equivalence EA.mapDerivedCategoryFactorsh αG (Iso.refl _) _
     rfl
 
-/-- The unit exhibiting `RF ⋙ D(E_B)` as a right derived functor of `K(F) ⋙ Q ⋙ D(E_B)`. -/
+/-- The unit of the right derived functor `RF ⋙ D(E_B)` of `K(F) ⋙ Qh ⋙ D(E_B)`. -/
 def postcompMapDerivedCategoryUnit :
     (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ⋙ EB.mapDerivedCategory ⟶
       DerivedCategory.Qh ⋙ (RF ⋙ EB.mapDerivedCategory) :=
   Functor.whiskerRight αF EB.mapDerivedCategory ≫ (Functor.associator _ _ _).hom
 
-/-- `RF ⋙ D(E_B)` is a right derived functor of `K(F) ⋙ Q ⋙ D(E_B)`. -/
+/-- `RF ⋙ D(E_B)` is a right derived functor of `K(F) ⋙ Qh ⋙ D(E_B)`. -/
 theorem isRightDerivedFunctor_postcompMapDerivedCategory :
     (RF ⋙ EB.mapDerivedCategory).IsRightDerivedFunctor
       (postcompMapDerivedCategoryUnit F EB RF αF)
@@ -94,7 +88,8 @@ theorem isRightDerivedFunctor_postcompMapDerivedCategory :
     infer_instance
   exact (Functor.isLeftKanExtension_postcompose₂_iff RF αF EB.mapDerivedCategory).2 this
 
-/-- The comparison of the two functors that `RF ⋙ D(E_B)` and `D(E_A) ⋙ RG` derive. -/
+/-- The functors of which `RF ⋙ D(E_B)` and `D(E_A) ⋙ RG` are right derived functors are isomorphic.
+-/
 def mapHomotopyCategoryCompMapDerivedCategoryIso :
     (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ⋙ EB.mapDerivedCategory ≅
       EA.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
@@ -107,8 +102,8 @@ def mapHomotopyCategoryCompMapDerivedCategoryIso :
       DerivedCategory.Qh ≪≫
     Functor.associator _ _ _
 
-/-- **Right derived functors commute with exact equivalences**: for `F ⋙ E_B ≅ E_A ⋙ G` with
-`E_A`, `E_B` additive equivalences, `RF ⋙ D(E_B) ≅ D(E_A) ⋙ RG`. -/
+/-- For additive equivalences `E_A` and `E_B` with `F ⋙ E_B ≅ E_A ⋙ G`, the isomorphism `RF ⋙ D(E_B)
+≅ D(E_A) ⋙ RG`. -/
 def rightDerivedCompMapDerivedCategoryIso :
     RF ⋙ EB.mapDerivedCategory ≅ EA.mapDerivedCategory ⋙ RG :=
   have := isRightDerivedFunctor_postcompMapDerivedCategory F EB RF αF

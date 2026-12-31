@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/InternalHomAndFlatness/InternalHomFirstVariable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
@@ -10,40 +11,16 @@ public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHomVariance
 public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.InternalHomSiteVariance.FirstVariable
 public import Preliminaries.ModulesOnSites.InternalHomAndFlatness.SheafTensorHom
 public import Preliminaries.SitesAndSheaves.AbelianSheafificationExistence
 
 /-!
-# Left exactness of internal Hom in the first argument
-
-Let `(C, O)` be a ringed site, with structure sheaf in `CommRingCat.{max u v}`, and let `G` be a
-sheaf of `O`-modules. An exact sequence `F₁ → F₂ → F₃ → 0` of `O`-modules induces an exact sequence
-
-`0 → Hom_O(F₃, G) → Hom_O(F₂, G) → Hom_O(F₁, G)`
-
-of internal Hom sheaves.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.InternalHom.sheafInternalHomMapLeft`: precomposition in the first
-  variable of the internal Hom sheaf.
-* `DCAG.SheafOfModules.InternalHom.siteInternalHomFirstFunctor`: internal Hom against a fixed
-  sheaf of modules, as a functor to the opposite category of sheaves of modules.
-
-## Main results
-
-* `DCAG.SheafOfModules.InternalHom.siteInternalHomFirstFunctor_preservesColimitsOfShape`:
-  internal Hom against a fixed sheaf of modules takes colimits in its first variable to limits.
-* `DCAG.SheafOfModules.InternalHom.sheafInternalHomMapLeft_mono_of_epi`: precomposition
-  along an epimorphism is a monomorphism of internal Hom sheaves.
-* `DCAG.SheafOfModules.InternalHom.sheafInternalHomMapLeft_exact_of_exact_epi`: the induced
-  sequence of internal Hom sheaves is exact at its middle term.
+# The internal Hom is left exact in the first variable
 
 ## References
 
 * [Stacks Project, Tag 0GMY](https://stacks.math.columbia.edu/tag/0GMY)
-* [Stacks Project, Tag 03EN](https://stacks.math.columbia.edu/tag/03EN)
-* [Stacks Project, Tag 03EM](https://stacks.math.columbia.edu/tag/03EM)
 -/
 
 @[expose] public section
@@ -58,15 +35,14 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 variable [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})]
 variable (O : Sheaf J CommRingCat.{max u v})
 
-/-- Precomposition in the first variable of the internal Hom sheaf. -/
+/-- The morphism `Hom(F, G) ⟶ Hom(F', G)` of `f : F' ⟶ F`. -/
 noncomputable def sheafInternalHomMapLeft
     {F F' G : _root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)}
     (f : F' ⟶ F) :
     siteSheafInternalHom J O F G ⟶ siteSheafInternalHom J O F' G :=
   ⟨DCAG.PresheafOfModules.InternalHom.internalHomMapLeft O.obj f.val⟩
 
-/-- Internal Hom against a fixed sheaf of modules, as a functor to the opposite category of
-sheaves of modules. -/
+/-- The functor `F ↦ Hom(F, G)` to the opposite category. -/
 noncomputable def siteInternalHomFirstFunctor
     (G : _root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :
     _root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O) ⥤
@@ -77,58 +53,13 @@ noncomputable def siteInternalHomFirstFunctor
   map_id _ := Quiver.Hom.unop_inj (by ext; rfl)
   map_comp _ _ := Quiver.Hom.unop_inj (by ext; rfl)
 
-private noncomputable def sheafTranspose
-    {A B G : _root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)}
-    (f : A ⟶ siteSheafInternalHom J O B G) : B ⟶ siteSheafInternalHom J O A G :=
-  ⟨DCAG.PresheafOfModules.InternalHom.transposeHom O.obj f.val⟩
-
-omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-private lemma sheafTranspose_involutive
-    {A B G : _root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)}
-    (f : A ⟶ siteSheafInternalHom J O B G) :
-    sheafTranspose J O (sheafTranspose J O f) = f :=
-  _root_.SheafOfModules.hom_ext
-    (DCAG.PresheafOfModules.InternalHom.transposeHom_involutive O.obj f.val)
-
-omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-private lemma sheafTranspose_comp
-    {A A' B G :
-      _root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)}
-    (f : A' ⟶ A) (g : A ⟶ siteSheafInternalHom J O B G) :
-    sheafTranspose J O (f ≫ g) =
-      sheafTranspose J O g ≫ sheafInternalHomMapLeft J O f := by
-  ext; rfl
-
-/-- Internal Hom in the first variable is left adjoint to its own opposite. -/
-private noncomputable def internalHomFirstAdjunction
-    (G : _root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :
-    siteInternalHomFirstFunctor J O G ⊣ (siteInternalHomFirstFunctor J O G).leftOp :=
-  Adjunction.mkOfHomEquiv
-    { homEquiv := fun _ _ =>
-        { toFun := fun f => sheafTranspose J O f.unop
-          invFun := fun f => (sheafTranspose J O f).op
-          left_inv := fun f => Quiver.Hom.unop_inj (sheafTranspose_involutive J O f.unop)
-          right_inv := sheafTranspose_involutive J O }
-      homEquiv_naturality_left_symm := fun f g =>
-        Quiver.Hom.unop_inj (sheafTranspose_comp J O f g)
-      homEquiv_naturality_right := fun f g => sheafTranspose_comp J O g.unop f.unop }
-
-/-- Internal Hom against a fixed sheaf of modules takes colimits in its first variable to
-limits. -/
+/-- The functor `F ↦ Hom(F, G)` takes colimits to limits. -/
 @[sga "4 IV 12.2" "partial, special case"]
 noncomputable instance siteInternalHomFirstFunctor_preservesColimitsOfShape
     (G : _root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O))
     (I : Type*) [Category I] :
-    PreservesColimitsOfShape I (siteInternalHomFirstFunctor J O G) := by
-  have := (internalHomFirstAdjunction J O G).leftAdjoint_preservesColimits
-  infer_instance
-
-omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-private theorem siteInternalHomFirstFunctor_preservesZeroMorphisms
-    (G : _root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :
-    (siteInternalHomFirstFunctor J O G).PreservesZeroMorphisms :=
-  have := (internalHomFirstAdjunction J O G).isLeftAdjoint
-  inferInstance
+    PreservesColimitsOfShape I (siteInternalHomFirstFunctor J O G) :=
+  inferInstanceAs (PreservesColimitsOfShape I (sheafInternalHomFunctor J O G))
 
 section LeftExact
 
@@ -136,20 +67,24 @@ section LeftExact
 local instance essentiallySmall_of_module_universe : EssentiallySmall.{max u v} C :=
   essentiallySmallSelf.{max u v, v, u} C
 
-/-- Abelian presheaves on the site with values in `AddCommGrpCat.{max u v}` can be
-sheafified. -/
+/-- Presheaves of abelian groups have a sheafification. -/
 local instance hasSheafify_addCommGrpCat : HasSheafify J AddCommGrpCat.{max u v} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{max u v, v, u} J
 
-/-- A morphism of presheaves with values in `AddCommGrpCat.{max u v}` becomes an isomorphism
-after sheafification exactly when it is locally bijective. -/
+/-- Sheafification inverts the locally bijective morphisms. -/
 local instance wEqualsLocallyBijective_addCommGrpCat :
     J.WEqualsLocallyBijective AddCommGrpCat.{max u v} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{v, max u v, u,
     max (u + 1) (v + 1), max u v} J
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-/-- Precomposition along an epimorphism is a monomorphism of internal Hom sheaves. -/
+private theorem siteInternalHomFirstFunctor_preservesZeroMorphisms
+    (G : _root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)) :
+    (siteInternalHomFirstFunctor J O G).PreservesZeroMorphisms :=
+  Functor.preservesZeroMorphisms_of_preserves_initial_object
+
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
+/-- An epimorphism `F₁ ⟶ F` gives a monomorphism `Hom(F, G) ⟶ Hom(F₁, G)`. -/
 theorem sheafInternalHomMapLeft_mono_of_epi
     {F₁ F G : _root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)}
     (g : F₁ ⟶ F) [Epi g] :
@@ -162,9 +97,8 @@ theorem sheafInternalHomMapLeft_mono_of_epi
   exact (op_epi_iff _).1 hepi
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-/-- If `S` is an exact sequence of sheaves of modules with `S.g` an epimorphism, then
-precomposition with `S.g` and `S.f` gives a sequence of internal Hom sheaves with zero composite,
-exact at its middle term. -/
+/-- An exact sequence `F₁ ⟶ F₂ ⟶ F₃ ⟶ 0` gives an exact sequence
+`Hom(F₃, G) ⟶ Hom(F₂, G) ⟶ Hom(F₁, G)`. -/
 theorem sheafInternalHomMapLeft_exact_of_exact_epi
     (S : ShortComplex
       (_root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)))
@@ -182,5 +116,3 @@ theorem sheafInternalHomMapLeft_exact_of_exact_epi
 end LeftExact
 
 end DCAG.SheafOfModules.InternalHom
-
-end

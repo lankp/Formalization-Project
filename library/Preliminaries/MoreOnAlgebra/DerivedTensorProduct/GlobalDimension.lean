@@ -5,6 +5,12 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+import Preliminaries.MoreOnAlgebra.TorAmplitude.FlatResolution
+public import Preliminaries.CommutativeAlgebra.RegularRing.Defs
+import Preliminaries.CommutativeAlgebra.Homology.ProjectiveDimension
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 public import Preliminaries.CommutativeAlgebra.GlobalDimension.Defs
 public import Preliminaries.CommutativeAlgebra.RegularRing.GlobalDimension
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTor

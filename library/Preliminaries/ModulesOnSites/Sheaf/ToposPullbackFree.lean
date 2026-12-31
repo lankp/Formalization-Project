@@ -2,29 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullbackFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.AdditivityOfDirectAndInverseImage
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage
 
 /-!
-# The inverse image of a finite free sheaf of modules is finite free
-
-Let `Φ : Sheaf K (Type ww) ⥤ Sheaf J (Type ww)` be a finite-product-preserving functor between
-categories of sheaves of sets on two sites, let `O` be a sheaf of rings on `(D, K)`, and let
-`DCAG.Sheaves.ToposPullback.pullbackModuleFunctor J Φ O` be the inverse-image functor on sheaves
-of modules. The inverse image of a coproduct of finitely many copies of the structure sheaf is a
-coproduct of the same number of copies of the inverse-image structure sheaf, and a finite family
-of generating sections of a sheaf of modules transports to a family of generating sections of its
-inverse image indexed by the same type.
+# The inverse image of the structure sheaf
 
 ## Main definitions
 
-* `DCAG.Sheaves.ToposPullback.pullbackModuleUnitIso`: the inverse image of the structure sheaf,
-  viewed as a module over itself, is the structure sheaf of the inverse-image ring.
+* `DCAG.Sheaves.ToposPullback.pullbackModuleUnitIso`: the inverse image of the structure sheaf, as a
+  sheaf of modules, is the structure sheaf of the inverse image.
 
 ## References
 
@@ -52,9 +43,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (Φ : Sheaf K (Type ww') ⥤ Sheaf J (Type ww)) [PreservesFiniteProducts Φ]
   (O : Sheaf K RingCat.{ww'})
 
-/-- The inverse image of the structure sheaf, viewed as a module over itself, is the structure
-sheaf of the inverse-image ring, with its module structure, at independent coefficient
-universes. -/
+/-- The inverse image of the structure sheaf, as a sheaf of modules, is the structure sheaf of the
+inverse image. -/
 noncomputable def pullbackModuleUnitIso :
     SheafOfModules.unit (pullbackRingSheaf J Φ O) ≅
       (pullbackModuleFunctor J Φ O).obj (SheafOfModules.unit O) :=

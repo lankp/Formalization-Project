@@ -5,9 +5,13 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.AdjunctionUnitTruncations
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
 public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleMorphismHomology
 public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
+public import Preliminaries.DerivedCategories.DerivedCategory.TruncationTower
+public import Preliminaries.DerivedCategories.HomotopyLimit
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.ModuleRlimTensorLimit
 
 /-!
 # Exact functors on complexes with acyclic cohomology
@@ -35,8 +39,6 @@ cohomological dimension, acyclicity is needed only for the `H^j(K)` with `j` not
 public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-open DCAG.DerivedCategory.AdjunctionUnitTruncations
-  (isIso_homologyMap_mor₁_of_isZero isIso_homologyMap_mor₂_of_isZero)
 
 namespace DerivedCategory
 
@@ -138,17 +140,13 @@ theorem nonempty_homology_obj_iso_of_acyclic_homology
   have hT : T ∈ distTriang _ := TStructure.t.triangleLTGE_distinguished i K
   have h₁ : (G.obj T.obj₁).IsLE (i - 1) := G.isLE_obj_truncLT hP hlow K hK k hmi hac
   have e₁ : IsIso ((homologyFunctor B i).map (G.map T.mor₂)) :=
-    isIso_homologyMap_mor₂_of_isZero _ (G.map_distinguished T hT) i
-      (isZero_of_isLE (G.obj T.obj₁) (i - 1) i (by lia))
-      (isZero_of_isLE (G.obj T.obj₁) (i - 1) (i + 1) (by lia))
+    isIso_homologyMap_mor₂_of_isLE₁ _ (G.map_distinguished T hT) i (i - 1) h₁ (by lia)
   let U := (TStructure.t.triangleLTGE (i + 1)).obj T.obj₃
   have hU : U ∈ distTriang _ := TStructure.t.triangleLTGE_distinguished (i + 1) T.obj₃
   have h₃ : (G.obj U.obj₃).IsGE (i + 1) :=
     hG _ _ (inferInstanceAs (((TStructure.t.truncGE (i + 1)).obj T.obj₃).IsGE (i + 1)))
   have e₂ : IsIso ((homologyFunctor B i).map (G.map U.mor₁)) :=
-    isIso_homologyMap_mor₁_of_isZero _ (G.map_distinguished U hU) i
-      (isZero_of_isGE (G.obj U.obj₃) (i + 1) (i - 1) (by lia))
-      (isZero_of_isGE (G.obj U.obj₃) (i + 1) i (by lia))
+    isIso_homologyMap_mor₁_of_isGE₃ _ (G.map_distinguished U hU) i (i + 1) h₃ (by lia)
   have : U.obj₁.IsLE i := by
     have h : ((TStructure.t.truncLT (i + 1)).obj T.obj₃).IsLE (i + 1 - 1) := inferInstance
     rwa [add_sub_cancel_right] at h

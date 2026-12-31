@@ -2,37 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/Complexes/Uniqueness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.Unique
-public import Mathlib.CategoryTheory.Monoidal.Transport
-public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
-public import Mathlib.CategoryTheory.Triangulated.Adjunction
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
-public import Preliminaries.MoreOnAlgebra.Homology.InjectiveDimension
-public import Preliminaries.Categories.Monoidal.InvertibleObject
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.Basic
-public import Preliminaries.MoreOnAlgebra.HomComplex.Evaluation.Iterated
-public import Preliminaries.MoreOnAlgebra.KFlat.ScalarBaseChange
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Categories.Monoidal.InvertibleObject
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedEvaluation
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorScalarEquivalence
+import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
 
 /-!
 # Uniqueness of dualizing complexes
 
-Let `A` be a Noetherian commutative ring and let `K` and `K'` be dualizing complexes for `A`.
-Then `K' ≅ K ⊗^L_A L` for an invertible object `L` of `D(A)`, namely `L = RHom_A(K, K')`.
+Let `A` be a Noetherian ring and `K`, `K'` dualizing complexes. Then `L = RHom_A(K, K')` is
+invertible for the derived tensor product, and `K' ≅ K ⊗ L`.
+
+The functor `RHom_A(RHom_A(-, K), K')` is an equivalence of the bounded coherent derived category.
+By evaluation it is `L ⊗ -`.
 
 ## Main results
 
-* `Dualizing.IsDualizingComplex.exists_iso_derivedTensorProduct_invertible`: two dualizing
-  complexes differ by derived tensor product with an invertible object.
-* `Dualizing.isInvertible_derivedHom`: for dualizing complexes `K` and `K'`, `RHom_A(K, K')` is
-  invertible for the derived tensor product.
+* `Dualizing.isInvertible_derivedHom`: `RHom_A(K, K')` is invertible
+* `Dualizing.IsDualizingComplex.exists_iso_derivedTensorProduct_invertible`: the statement above
 
 ## References
 
@@ -51,18 +43,17 @@ universe u v
 
 namespace Dualizing
 
-/-- A dualizing complex is cohomologically bounded: it has a bounded representative by
-injectives. -/
-public theorem IsDualizingComplex.bounded
+/-- A dualizing complex is bounded. -/
+theorem IsDualizingComplex.bounded
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     {K : DerivedCategory (ModuleCat.{max u v} A)} (hK : IsDualizingComplex K) :
     (DerivedCategory.TStructure.t).bounded K := by
   obtain ⟨a, b, I, hGE, hLE, _, ⟨e⟩⟩ := hK.finiteInjectiveDimension
   exact ⟨⟨a, I, e, hGE⟩, ⟨b, I, e, hLE⟩⟩
 
-/-- Over a Noetherian ring, a cohomologically bounded complex with finite cohomology is
+/-- Over a Noetherian ring, a bounded object of the derived category with finite cohomology is
 pseudo-coherent. -/
-public theorem isPseudoCoherent_of_bounded_of_finiteCohomology
+theorem isPseudoCoherent_of_bounded_of_finiteCohomology
     {R : Type u} [Ring R] [IsNoetherianRing R]
     (X : DerivedCategory (ModuleCat.{max u v} R))
     (hFinite : ∀ i : ℤ, Module.Finite R
@@ -74,24 +65,24 @@ public theorem isPseudoCoherent_of_bounded_of_finiteCohomology
     X 0 (ULift.{v} R)).2.1.mpr
   exact ⟨⟨b, fun i hi ↦ DerivedCategory.isZero_of_isLE X b i hi⟩, hFinite⟩
 
-/-- A cohomologically bounded complex is bounded below. -/
-public theorem isBoundedBelow_of_bounded
+/-- A bounded object of the derived category is bounded below. -/
+theorem isBoundedBelow_of_bounded
     {R : Type u} [Ring R] (X : DerivedCategory (ModuleCat.{max u v} R))
     (hX : (DerivedCategory.TStructure.t).bounded X) :
     DerivedCategoryB.IsBoundedBelow X := by
   obtain ⟨⟨a, ha⟩, _⟩ := hX
   exact ⟨a, fun i hi ↦ (DerivedCategory.isGE_iff X a).mp ha i hi⟩
 
-/-- A dualizing complex, as an object of the bounded coherent derived category. -/
-public def IsDualizingComplex.boundedCoherentObject
+/-- A dualizing complex as an object of the bounded coherent derived category. -/
+def IsDualizingComplex.boundedCoherentObject
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     {K : DerivedCategory (ModuleCat.{max u v} A)} (hK : IsDualizingComplex K) :
     BoundedCoherentDerivedCategory.{u, v} A :=
   ⟨K, hK.finiteCohomology, hK.bounded⟩
 
-/-- The composite `RHom_A(RHom_A(-, K), K')` of the two dualities attached to two dualizing
-complexes. -/
-public noncomputable def dualityComposite
+/-- The functor `RHom_A(RHom_A(-, K), K')` on the bounded coherent derived category, for dualizing
+complexes `K` and `K'`. -/
+noncomputable def dualityComposite
     (A : Type u) [CommRing A] [IsNoetherianRing A]
     {K K' : DerivedCategory (ModuleCat.{max u v} A)}
     (hK : IsDualizingComplex K) (hK' : IsDualizingComplex K') :
@@ -99,9 +90,8 @@ public noncomputable def dualityComposite
   (boundedCoherentDualizingDerivedHomFunctor A K hK).rightOp ⋙
     boundedCoherentDualizingDerivedHomFunctor A K' hK'
 
-/-- The composite of the two dualities is an autoequivalence of the bounded coherent derived
-category. -/
-public noncomputable instance dualityComposite_isEquivalence
+/-- The functor `RHom_A(RHom_A(-, K), K')` is an equivalence. -/
+noncomputable instance dualityComposite_isEquivalence
     (A : Type u) [CommRing A] [IsNoetherianRing A]
     {K K' : DerivedCategory (ModuleCat.{max u v} A)}
     (hK : IsDualizingComplex K) (hK' : IsDualizingComplex K') :
@@ -111,10 +101,9 @@ public noncomputable instance dualityComposite_isEquivalence
   let _ := boundedCoherentDualizingDerivedHom_isEquivalence A K' hK'
   infer_instance
 
-/-- The ring, lifted to the larger module universe and placed in degree zero, as an object of
-the bounded coherent derived category. It is the unit of the derived tensor product of
-`CochainComplex.DerivedTensor.canonicalDerivedMonoidalStructure`. -/
-public noncomputable def uliftRingObject
+/-- The ring `A` in degree zero as an object of the bounded coherent derived category. It is the
+unit of the derived tensor product. -/
+noncomputable def uliftRingObject
     (A : Type u) [CommRing A] :
     BoundedCoherentDerivedCategory.{u, v} A := by
   let X := (DerivedCategory.singleFunctor (ModuleCat.{max u v} A) 0).obj
@@ -136,8 +125,8 @@ public noncomputable def uliftRingObject
       infer_instance
   · exact ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩⟩
 
-/-- Derived Hom out of the monoidal unit is the identity. -/
-public noncomputable def derivedHomUnitIso
+/-- The isomorphism `RHom(1, M) ≅ M` for the unit `1`. -/
+noncomputable def derivedHomUnitIso
     (R : Type u) [CommRing R] (M : DerivedCategory (ModuleCat.{u} R)) :
     let d := DCAG.DerivedHom.derivedHomAdjunction (R := R)
     d.hom.obj
@@ -160,8 +149,8 @@ public noncomputable def derivedHomUnitIso
     simpa only [Category.assoc] using
       congrArg (fun h ↦ h ≫ (d.homEquiv Z U M) g) hn
 
-/-- Derived Hom out of the ring in degree zero is the identity. -/
-public noncomputable def derivedHomRingIso
+/-- The isomorphism `RHom_R(R, M) ≅ M`. -/
+noncomputable def derivedHomRingIso
     (R : Type u) [CommRing R] (M : DerivedCategory (ModuleCat.{u} R)) :
     let d := DCAG.DerivedHom.derivedHomAdjunction (R := R)
     d.hom.obj
@@ -169,9 +158,8 @@ public noncomputable def derivedHomRingIso
           (ModuleCat.of R R)), M) ≅ M :=
   derivedHomUnitIso R M
 
-/-- Derived Hom out of the lifted ring in degree zero is the identity, in an independent module
-universe. -/
-public noncomputable def derivedHomULiftRingIso
+/-- The isomorphism `RHom_A(A, M) ≅ M`, with modules in a larger universe. -/
+noncomputable def derivedHomULiftRingIso
     (A : Type u) [CommRing A] (M : DerivedCategory (ModuleCat.{max u v} A)) :
     let d := DCAG.DerivedHom.derivedHomAdjunctionOverRing A
     d.hom.obj
@@ -192,9 +180,8 @@ public noncomputable def derivedHomULiftRingIso
     e.functor.mapIso (derivedHomRingIso (ULift.{v} A) (e.inverse.obj M)) ≪≫
     e.counitIso.app M
 
-/-- Derived Hom in an independent module universe, transported to the same-universe derived Hom
-over the lifted ring. -/
-public noncomputable def scalarDerivedHomIso
+/-- The derived Hom over `A` is that over `ULift A`. -/
+noncomputable def scalarDerivedHomIso
     (A : Type u) [CommRing A] (K L : DerivedCategory (ModuleCat.{max u v} A)) :
     let E := DCAG.DerivedHom.derivedScalarEquivalence.{u, v, max u v + 1} A
     let d := DCAG.DerivedHom.derivedHomAdjunctionOverRing A
@@ -207,9 +194,8 @@ public noncomputable def scalarDerivedHomIso
     (DCAG.DerivedHom.derivedHomULiftIso A).app
       (Opposite.op (E.inverse.obj K), E.inverse.obj L)
 
-/-- Derived tensor product in an independent module universe, transported to the same-universe
-derived tensor product over the lifted ring. -/
-public noncomputable def scalarDerivedTensorIso
+/-- The derived tensor product over `A` is that over `ULift A`. -/
+noncomputable def scalarDerivedTensorIso
     (A : Type u) [CommRing A] (K L : DerivedCategory (ModuleCat.{max u v} A)) :
     let E := DCAG.DerivedHom.derivedScalarEquivalence.{u, v, max u v + 1} A
     let d := DCAG.DerivedHom.derivedHomAdjunctionOverRing A
@@ -222,9 +208,8 @@ public noncomputable def scalarDerivedTensorIso
     (DCAG.DerivedHom.derivedTensorULiftIso A).app
       (E.inverse.obj K, E.inverse.obj L)
 
-/-- The canonical derived tensor product of [stacks 0FNQ] agrees with the tensor half of the
-derived tensor--Hom adjunction. -/
-public noncomputable def derivedHomAdjunctionTensorIso
+/-- The canonical derived tensor product is that of the derived tensor-Hom adjunction. -/
+noncomputable def derivedHomAdjunctionTensorIso
     (R : Type u) [CommRing R] (P Q : DerivedCategory (ModuleCat.{u} R)) :
     ((canonicalDerivedTensorProduct R).tensor.obj P).obj Q ≅
       (DCAG.DerivedHom.derivedHomAdjunction (R := R)).tensor.obj (P, Q) := by
@@ -248,8 +233,8 @@ public noncomputable def derivedHomAdjunctionTensorIso
     D.comparison K L hK hL ≪≫ (d.tensorIso K L hL).symm ≪≫
     d.tensor.mapIso (eK.prod eL)
 
-/-- The composite duality sends the lifted ring to `RHom_A(K, K')`. -/
-public noncomputable def dualityCompositeRingIso
+/-- The functor `RHom_A(RHom_A(-, K), K')` takes `A` to `RHom_A(K, K')`. -/
+noncomputable def dualityCompositeRingIso
     (A : Type u) [CommRing A] [IsNoetherianRing A]
     {K K' : DerivedCategory (ModuleCat.{max u v} A)}
     (hK : IsDualizingComplex K) (hK' : IsDualizingComplex K') :
@@ -263,8 +248,8 @@ public noncomputable def dualityCompositeRingIso
           (ModuleCat.of A (ULift.{v} A))), K)), K') ≅ d.hom.obj (Opposite.op K, K')
   exact (d.hom.mapIso ((derivedHomULiftRingIso A K).op.prod (Iso.refl K'))).symm
 
-/-- The derived endomorphisms of a dualizing complex are the lifted ring in degree zero. -/
-public noncomputable def dualizingDerivedHomSelfIsoRing
+/-- For a dualizing complex `K`, `RHom_A(K, K) ≅ A`. -/
+noncomputable def dualizingDerivedHomSelfIsoRing
     (A : Type u) [CommRing A] [IsNoetherianRing A]
     {K : DerivedCategory (ModuleCat.{max u v} A)} (hK : IsDualizingComplex K) :
     (DCAG.DerivedHom.derivedHomAdjunctionOverRing A).hom.obj
@@ -274,9 +259,8 @@ public noncomputable def dualizingDerivedHomSelfIsoRing
   let e := (ObjectProperty.ι _).mapIso ((coherentDerivedBidualityIso A K hK).app C)
   exact (dualityCompositeRingIso A hK hK).symm ≪≫ e.symm
 
-/-- Derived Hom out of the derived endomorphism complex of a dualizing complex is the
-identity. -/
-public noncomputable def iteratedDerivedHomSelfIso
+/-- For a dualizing complex `K`, `RHom_A(RHom_A(K, K), K') ≅ K'`. -/
+noncomputable def iteratedDerivedHomSelfIso
     (A : Type u) [CommRing A] [IsNoetherianRing A]
     {K K' : DerivedCategory (ModuleCat.{max u v} A)} (hK : IsDualizingComplex K) :
     let d := DCAG.DerivedHom.derivedHomAdjunctionOverRing A
@@ -286,7 +270,7 @@ public noncomputable def iteratedDerivedHomSelfIso
       ((dualizingDerivedHomSelfIsoRing A hK).symm.op.prod (Iso.refl K')) ≪≫
     derivedHomULiftRingIso A K'
 
-/-- An exact functor preserves vanishing of cohomology of a complex. -/
+/-- An exact functor preserves the vanishing of the cohomology in a degree. -/
 private theorem isZero_homology_mapDerivedCategory
     {C D : Type*} [Category C] [Abelian C] [Category D] [Abelian D]
     [HasDerivedCategory C] [HasDerivedCategory D]
@@ -295,8 +279,8 @@ private theorem isZero_homology_mapDerivedCategory
     IsZero ((DerivedCategory.homologyFunctor D i).obj (F.mapDerivedCategory.obj K)) :=
   (F.map_isZero h).of_iso ((F.mapDerivedCategoryHomologyIso i).app K)
 
-/-- An exact functor preserves upper cohomological bounds. -/
-public theorem mapDerivedCategory_isLE
+/-- An exact functor preserves upper bounds of the cohomology. -/
+theorem mapDerivedCategory_isLE
     {C D : Type*} [Category C] [Abelian C] [Category D] [Abelian D]
     [HasDerivedCategory C] [HasDerivedCategory D]
     (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -305,8 +289,8 @@ public theorem mapDerivedCategory_isLE
   (DerivedCategory.isLE_iff _ _).2 fun i hi ↦
     isZero_homology_mapDerivedCategory (DerivedCategory.isZero_of_isLE K n i hi)
 
-/-- An exact functor preserves lower cohomological bounds. -/
-public theorem mapDerivedCategory_isGE
+/-- An exact functor preserves lower bounds of the cohomology. -/
+theorem mapDerivedCategory_isGE
     {C D : Type*} [Category C] [Abelian C] [Category D] [Abelian D]
     [HasDerivedCategory C] [HasDerivedCategory D]
     (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -315,8 +299,8 @@ public theorem mapDerivedCategory_isGE
   (DerivedCategory.isGE_iff _ _).2 fun i hi ↦
     isZero_homology_mapDerivedCategory (DerivedCategory.isZero_of_isGE K n i hi)
 
-/-- An exact functor preserves cohomological boundedness. -/
-public theorem mapDerivedCategory_bounded
+/-- An exact functor preserves bounded objects. -/
+theorem mapDerivedCategory_bounded
     {C D : Type*} [Category C] [Abelian C] [Category D] [Abelian D]
     [HasDerivedCategory C] [HasDerivedCategory D]
     (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -326,7 +310,7 @@ public theorem mapDerivedCategory_bounded
   exact ⟨⟨a, mapDerivedCategory_isGE F K a⟩, ⟨b, mapDerivedCategory_isLE F K b⟩⟩
 
 /-- An equivalence of abelian categories preserves finite injective dimension. -/
-public theorem mapDerivedCategory_finiteInjectiveDimension
+theorem mapDerivedCategory_finiteInjectiveDimension
     {C D : Type*} [Category C] [Abelian C] [Category D] [Abelian D]
     [HasDerivedCategory C] [HasDerivedCategory D]
     (F : C ≌ D) [F.functor.Additive] (K : DerivedCategory C)
@@ -344,8 +328,8 @@ public theorem mapDerivedCategory_finiteInjectiveDimension
   exact ⟨a, b, J, hJGE, hJLE, fun i ↦ F.functor.injective_obj_of_injective (hInj i),
     ⟨F.functor.mapDerivedCategory.mapIso e ≪≫ F.functor.mapDerivedCategoryFactors.app I⟩⟩
 
-/-- The inverse of the scalar equivalence preserves finiteness of cohomology. -/
-public theorem finiteCohomology_scalarEquivalence_inverse
+/-- An object of `D(A)` with finite cohomology has finite cohomology over `ULift A`. -/
+theorem finiteCohomology_scalarEquivalence_inverse
     (A : Type u) [CommRing A] (X : DerivedCategory (ModuleCat.{max u v} A))
     (hX : ∀ i : ℤ, Module.Finite A
       ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) i).obj X)) :
@@ -362,8 +346,8 @@ public theorem finiteCohomology_scalarEquivalence_inverse
       ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) i).obj X)
   exact Module.Finite.equiv ((F.mapDerivedCategoryHomologyIso i).app X).symm.toLinearEquiv
 
-/-- The inverse of the scalar equivalence preserves cohomological boundedness. -/
-public theorem bounded_scalarEquivalence_inverse
+/-- A bounded object of `D(A)` is bounded over `ULift A`. -/
+theorem bounded_scalarEquivalence_inverse
     (A : Type u) [CommRing A] (X : DerivedCategory (ModuleCat.{max u v} A))
     (hX : (DerivedCategory.TStructure.t).bounded X) :
     (DerivedCategory.TStructure.t).bounded
@@ -372,8 +356,9 @@ public theorem bounded_scalarEquivalence_inverse
   mapDerivedCategory_bounded
     (DCAG.DerivedHom.uliftModuleEquivalence.{u, max u v, v} A).inverse X hX
 
-/-- The inverse of the scalar equivalence preserves finite injective dimension. -/
-public theorem finiteInjectiveDimension_scalarEquivalence_inverse
+/-- An object of `D(A)` of finite injective dimension has finite injective dimension over `ULift A`.
+-/
+theorem finiteInjectiveDimension_scalarEquivalence_inverse
     (A : Type u) [CommRing A] (X : DerivedCategory (ModuleCat.{max u v} A))
     (hX : DCAG.InjectiveDimension.HasFiniteInjectiveDimension X) :
     DCAG.InjectiveDimension.HasFiniteInjectiveDimension
@@ -386,10 +371,29 @@ public theorem finiteInjectiveDimension_scalarEquivalence_inverse
   exact mapDerivedCategory_finiteInjectiveDimension
     (DCAG.DerivedHom.uliftModuleEquivalence.{u, max u v, v} A).symm X hX
 
-/-- **Evaluation is an isomorphism on bounded coherent objects**: for dualizing complexes `K`
-and `K'` and an object `X` of `D^b_{Coh}(A)`, the evaluation map
-`RHom_A(K, K') ⊗^L_A X ⟶ RHom_A(RHom_A(X, K), K')` is invertible. -/
-public noncomputable def evaluationIsoOfBoundedCoherent
+/-- Let `K` and `K'` be dualizing complexes and `X` a bounded object with finite cohomology. Over
+`ULift A`, the evaluation `RHom(K, K') ⊗ X ⟶ RHom(RHom(X, K), K')` is an isomorphism. -/
+theorem isIso_evaluation_of_boundedCoherent
+    (A : Type u) [CommRing A] [IsNoetherianRing A]
+    {K K' : DerivedCategory (ModuleCat.{max u v} A)}
+    (hK : IsDualizingComplex K) (hK' : IsDualizingComplex K')
+    (X : BoundedCoherentDerivedCategory.{u, v} A) :
+    let E := DCAG.DerivedHom.derivedScalarEquivalence.{u, v, max u v + 1} A
+    IsIso (Classical.choose
+      (DCAG.DerivedHom.exists_evaluationToIteratedDerivedHom (R := ULift.{v} A))
+        (E.inverse.obj X.obj) (E.inverse.obj K) (E.inverse.obj K')) := by
+  have : IsNoetherianRing (ULift.{v} A) :=
+    isNoetherianRing_of_ringEquiv A (ULift.ringEquiv.{u, v} (R := A)).symm
+  exact DCAG.DerivedHom.evaluationToIteratedDerivedHom_isIso _ _ _ (Or.inr
+    ⟨isPseudoCoherent_of_bounded_of_finiteCohomology _
+      (finiteCohomology_scalarEquivalence_inverse A X.obj X.property.1)
+      (bounded_scalarEquivalence_inverse A X.obj X.property.2),
+    isBoundedBelow_of_bounded _ (bounded_scalarEquivalence_inverse A K hK.bounded),
+    finiteInjectiveDimension_scalarEquivalence_inverse A K' hK'.finiteInjectiveDimension⟩)
+
+/-- Let `K` and `K'` be dualizing complexes and `X` a bounded object with finite cohomology. The
+evaluation `RHom_A(K, K') ⊗ X ≅ RHom_A(RHom_A(X, K), K')`. -/
+noncomputable def evaluationIsoOfBoundedCoherent
     (A : Type u) [CommRing A] [IsNoetherianRing A]
     {K K' : DerivedCategory (ModuleCat.{max u v} A)}
     (hK : IsDualizingComplex K) (hK' : IsDualizingComplex K')
@@ -400,40 +404,19 @@ public noncomputable def evaluationIsoOfBoundedCoherent
   let E := DCAG.DerivedHom.derivedScalarEquivalence.{u, v, max u v + 1} A
   let d := DCAG.DerivedHom.derivedHomAdjunctionOverRing A
   let d' := DCAG.DerivedHom.derivedHomAdjunctionULift (R := A)
-  let Y := E.inverse.obj X.obj
-  let L := E.inverse.obj K
-  let M := E.inverse.obj K'
-  let H := d.hom.obj (Opposite.op K, K')
-  let H' := d'.hom.obj (Opposite.op L, M)
-  let S := d.hom.obj (Opposite.op X.obj, K)
-  let S' := d'.hom.obj (Opposite.op Y, L)
-  let hH : E.inverse.obj H ≅ H' :=
-    E.inverse.mapIso (scalarDerivedHomIso A K K') ≪≫ (E.unitIso.app H').symm
-  let hS : E.inverse.obj S ≅ S' :=
-    E.inverse.mapIso (scalarDerivedHomIso A X.obj K) ≪≫ (E.unitIso.app S').symm
-  let ev := Classical.choose
-    (DCAG.DerivedHom.exists_evaluationToIteratedDerivedHom (R := ULift.{v} A))
-  let _ : IsNoetherianRing (ULift.{v} A) :=
-    isNoetherianRing_of_ringEquiv A (ULift.ringEquiv.{u, v} (R := A)).symm
-  have hPseudo : DCAG.PseudoCoherence.IsPseudoCoherent Y :=
-    isPseudoCoherent_of_bounded_of_finiteCohomology Y
-      (finiteCohomology_scalarEquivalence_inverse A X.obj X.property.1)
-      (bounded_scalarEquivalence_inverse A X.obj X.property.2)
-  have hBelow : DerivedCategoryB.IsBoundedBelow L :=
-    isBoundedBelow_of_bounded L (bounded_scalarEquivalence_inverse A K hK.bounded)
-  have hInjective := finiteInjectiveDimension_scalarEquivalence_inverse A K'
-    hK'.finiteInjectiveDimension
-  let _ : IsIso (ev Y L M) :=
-    DCAG.DerivedHom.evaluationToIteratedDerivedHom_isIso Y L M
-      (Or.inr ⟨hPseudo, hBelow, hInjective⟩)
-  exact scalarDerivedTensorIso A H X.obj ≪≫
-    E.functor.mapIso (d'.tensor.mapIso (hH.prod (Iso.refl Y))) ≪≫
-    E.functor.mapIso (asIso (ev Y L M)) ≪≫
-    E.functor.mapIso (d'.hom.mapIso (hS.op.prod (Iso.refl M))) ≪≫
-    (scalarDerivedHomIso A S K').symm
+  let e (Y Z) : E.inverse.obj (d.hom.obj (Opposite.op Y, Z)) ≅
+      d'.hom.obj (Opposite.op (E.inverse.obj Y), E.inverse.obj Z) :=
+    E.inverse.mapIso (scalarDerivedHomIso A Y Z) ≪≫ (E.unitIso.app _).symm
+  have := isIso_evaluation_of_boundedCoherent A hK hK' X
+  exact scalarDerivedTensorIso A _ X.obj ≪≫
+    E.functor.mapIso (d'.tensor.mapIso ((e K K').prod (Iso.refl _))) ≪≫
+    E.functor.mapIso (asIso (Classical.choose
+      (DCAG.DerivedHom.exists_evaluationToIteratedDerivedHom (R := ULift.{v} A)) _ _ _)) ≪≫
+    E.functor.mapIso (d'.hom.mapIso ((e X.obj K).op.prod (Iso.refl _))) ≪≫
+    (scalarDerivedHomIso A _ K').symm
 
-/-- Evaluation at a dualizing complex is an isomorphism. -/
-public noncomputable def evaluationIsoOfDualizing
+/-- The evaluation `RHom_A(K, K') ⊗ K ≅ RHom_A(RHom_A(K, K), K')` for dualizing complexes. -/
+noncomputable def evaluationIsoOfDualizing
     (A : Type u) [CommRing A] [IsNoetherianRing A]
     {K K' : DerivedCategory (ModuleCat.{max u v} A)}
     (hK : IsDualizingComplex K) (hK' : IsDualizingComplex K') :
@@ -442,8 +425,8 @@ public noncomputable def evaluationIsoOfDualizing
       d.hom.obj (Opposite.op (d.hom.obj (Opposite.op K, K)), K') :=
   evaluationIsoOfBoundedCoherent A hK hK' hK.boundedCoherentObject
 
-/-- One dualizing complex is the derived tensor product of `RHom_A(K, K')` with the other. -/
-public noncomputable def dualizingIsoDerivedHomTensor
+/-- For dualizing complexes, `K' ≅ RHom_A(K, K') ⊗ K`. -/
+noncomputable def dualizingIsoDerivedHomTensor
     (A : Type u) [CommRing A] [IsNoetherianRing A]
     {K K' : DerivedCategory (ModuleCat.{max u v} A)}
     (hK : IsDualizingComplex K) (hK' : IsDualizingComplex K') :
@@ -451,8 +434,8 @@ public noncomputable def dualizingIsoDerivedHomTensor
     K' ≅ d.tensor.obj (d.hom.obj (Opposite.op K, K'), K) :=
   (iteratedDerivedHomSelfIso A hK).symm ≪≫ (evaluationIsoOfDualizing A hK hK').symm
 
-/-- One dualizing complex is the derived tensor product of the other with `RHom_A(K, K')`. -/
-public noncomputable def dualizingIsoTensorDerivedHom
+/-- For dualizing complexes, `K' ≅ K ⊗ RHom_A(K, K')`. -/
+noncomputable def dualizingIsoTensorDerivedHom
     (A : Type u) [CommRing A] [IsNoetherianRing A]
     {K K' : DerivedCategory (ModuleCat.{max u v} A)}
     (hK : IsDualizingComplex K) (hK' : IsDualizingComplex K') :
@@ -462,22 +445,27 @@ public noncomputable def dualizingIsoTensorDerivedHom
   exact dualizingIsoDerivedHomTensor A hK hK' ≪≫
     d.tensorSwap (d.hom.obj (Opposite.op K, K')) K
 
-/-- The tensor product of the transported monoidal structure is the tensor half of the derived
-tensor--Hom adjunction. -/
-public noncomputable def monoidalTensorIso
+/-- The tensor product of the canonical monoidal structure is that of the derived tensor-Hom
+adjunction. -/
+noncomputable def monoidalTensorIso
     (A : Type u) [CommRing A] (P Q : DerivedCategory (ModuleCat.{max u v} A)) :
     letI := canonicalDerivedMonoidalStructure.{u, v} A
     P ⊗ Q ≅
       (DCAG.DerivedHom.derivedHomAdjunctionOverRing A).tensor.obj (P, Q) := by
   letI := canonicalDerivedMonoidalStructure.{u, v} A
+  let T := canonicalDerivedTensorProductGeneral.{u, v} A
+  let d := DCAG.DerivedHom.derivedHomAdjunctionOverRing A
+  let rP := CochainComplex.KFlat.exists_kFlat_representative.{u, v} P
+  let rQ := CochainComplex.KFlat.exists_kFlat_representative.{u, v} Q
+  let eP := rP.choose_spec.2.some
+  let eQ := rQ.choose_spec.2.some
   exact ((canonicalDerivedMonoidalTensorIso A).app P).app Q ≪≫
-    (DCAG.DerivedHom.derivedScalarEquivalence.{u, v, max u v + 1} A).functor.mapIso
-      (derivedHomAdjunctionTensorIso (ULift.{v} A) _ _) ≪≫
-    (scalarDerivedTensorIso A P Q).symm
+    (T.tensor.mapIso eP.symm).app Q ≪≫ (T.tensor.obj _).mapIso eQ.symm ≪≫
+    T.comparison _ _ rP.choose_spec.1 rQ.choose_spec.1 ≪≫
+    (derivedTensorComparison A _ _ rQ.choose_spec.1).symm ≪≫ d.tensor.mapIso (eP.prod eQ)
 
-/-- **`RHom_A(K, K')` is invertible** for the derived tensor product, when `K` and `K'` are
-dualizing complexes. -/
-public theorem isInvertible_derivedHom
+/-- For dualizing complexes `K` and `K'`, `RHom_A(K, K')` is invertible. -/
+theorem isInvertible_derivedHom
     (A : Type u) [CommRing A] [IsNoetherianRing A]
     {K K' : DerivedCategory (ModuleCat.{max u v} A)}
     (hK : IsDualizingComplex K) (hK' : IsDualizingComplex K') :
@@ -501,10 +489,10 @@ public theorem isInvertible_derivedHom
            isoLeft := monoidalTensorIso A H X.obj ≪≫ eHX
            isoRight := monoidalTensorIso A X.obj H ≪≫ eXH }⟩
 
-/-- Two dualizing complexes over a Noetherian ring differ by derived tensor product with an
-invertible object. -/
-@[stacks 0A7F, sga "5 I 2.1" "affine case"]
-public theorem IsDualizingComplex.exists_iso_derivedTensorProduct_invertible
+/-- Let `K` and `K'` be dualizing complexes over a Noetherian ring. Then `K' ≅ K ⊗ L` for an
+invertible object `L`. See also [SGA, 5 I 2.1]. -/
+@[stacks 0A7F]
+theorem IsDualizingComplex.exists_iso_derivedTensorProduct_invertible
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     {K K' : DerivedCategory (ModuleCat.{max u v} A)}
     (hK : IsDualizingComplex K) (hK' : IsDualizingComplex K') :
@@ -528,5 +516,3 @@ public theorem IsDualizingComplex.exists_iso_derivedTensorProduct_invertible
       (monoidalTensorIso A K L).symm ≪≫ ((canonicalDerivedMonoidalTensorIso A).app K).app L⟩⟩
 
 end Dualizing
-
-end

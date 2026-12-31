@@ -2,42 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModuleBaseChangeChartSection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SectionsColimitDescent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleBaseChangeMapUnitSquare
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSectionGenerators
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackUnitGenerators
 
 /-!
 # The base change map of a square of algebraic spaces, on the sections over an étale chart
 
-Let
-
-```
-X' --i--> X
-|f'       |f
-Y' --g--> Y
-```
-
-be a commutative square of algebraic spaces over a scheme `S` contained in a big fppf site `B`
-and let `K` be an `𝒪_X`-module.  `AlgebraicGeometry.Space.moduleBaseChangeMap` is the base change
-map `g^*f_*K ⟶ f'_*(i^*K)` of the square.  This file computes its value on the canonical sections
-of `g^*f_*K`: the sections `AlgebraicGeometry.Space.modulePullbackUnitSection` over the chart of
-`Y'` of a commuting diagram `d` of étale scheme charts over `g`, which generate `g^*f_*K` locally
-by `AlgebraicGeometry.Space.spanSieve_modulePullbackChart_mem`.
+Let `i ≫ f = f' ≫ g` be a commutative square of algebraic spaces with `f : X ⟶ Y` and `g : Y' ⟶ Y`,
+let `K` be an `𝒪_X`-module and `d` a pair of étale charts of `Y'` and `Y` over `g`. The base change
+map `g^*f_*K ⟶ f'_*i^*K` is computed on the sections over the chart of `Y'`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.val_app_modulePullbackUnitSection_moduleBaseChangeMap`: for any
   commutative square, the base change map sends the unit section of `s` at `d` to the chart
-  component at `d` of the direct image along `f` of the unit along `i`, followed by the
-  comparison of the two composite direct images around the square, evaluated at `s`.
-
-## References
-
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
+  component at `d` of the direct image along `f` of the unit along `i`, followed by the comparison
+  of the two composite direct images around the square, evaluated at `s`.
 -/
 
 @[expose] public noncomputable section
@@ -53,11 +39,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {X X' Y Y' : AlgebraicSpaces B S hS} (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y)
     (g : Y' ⟶ Y)
 
-/-- **The base change map on the canonical sections of `g^*f_*K`.**  On the chart of `Y'` of a
-commuting diagram `d` of étale scheme charts over `g`, the base change map of the square carries
-the unit section of a section `s` of `f_*K` to the chart component at `d` of the direct image
-along `f` of the unit along `i`, followed by the comparison of the two composite direct images
-around the square, applied to `s`.  The square is only required to commute. -/
+/-- The base change map `g^*f_*K ⟶ f'_*i^*K` sends the section of `g^*f_*K` over `d.U` given by a
+section `s` of `f_*K` over `d.V` to the one given by the image of `s` under
+`f_*K ⟶ f_*i_*i^*K ≅ g_*f'_*i^*K`. -/
 theorem val_app_modulePullbackUnitSection_moduleBaseChangeMap (comm : i ≫ f = f' ≫ g)
     (K : Modules.{u, u} B S hS X.1 X.2) (d : ChartDiagram B S hS Y'.1 Y.1 g.hom)
     (s : ((modulePushforward B S hS f).obj K).val.obj (op d.V)) :
@@ -86,5 +70,3 @@ theorem val_app_modulePullbackUnitSection_moduleBaseChangeMap (comm : i ≫ f = 
     (unit_comp_modulePushforward_map_moduleBaseChangeMap B S hS i f' f g comm K)).symm
 
 end AlgebraicGeometry.Space
-
-end

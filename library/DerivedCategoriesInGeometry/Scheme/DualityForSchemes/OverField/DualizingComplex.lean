@@ -6,28 +6,14 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedPullbackFlat
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.Locus
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.StalkwiseInvertible
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.NormalizedOverField
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OverField.DualizingComplex.Basic
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OverField.DualizingComplex.Defs
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OverField.DualizingComplex.GorensteinLocus.Defs
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.CoherentCohomology
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexModelIndependence
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.NormalizedStalksOfClosedPoints
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayRings
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.InvertibleHomologySingle
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedOverField
 public import Preliminaries.DerivedCategories.DerivedCategory.Ext.SquareZeroExtensionDerivedHom
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Bridge.Basic
 public import Preliminaries.Tags.Attribute
-public import SchemeTheory.Divisors.CoherentPullback.Basic
-public import SchemeTheory.FunctorsAndMorphisms.QuasiCoherent.AffineOfModuleCategory
 public import SchemeTheory.LimitsOfSchemes.ModuleDescent.InvertibleInput
-public import SchemeTheory.PropertiesOfSchemes.CohenMacaulayCharacterization
-public import SchemeTheory.Varieties.Defs.Dimension.ClosedPoint
-public import SchemeTheory.Varieties.Defs.Dimension.Components
-import SchemeTheory.MoreOnMorphisms.FibreStalk
 
 /-!
 # The dualizing complex of a scheme over a field
@@ -412,7 +398,7 @@ theorem isClosed_singleton_of_isClosed_fieldGorensteinLocus {u : fieldGorenstein
 
 /-- If $Z$ is equidimensional, then $\omega_Z$ is invertible on the Gorenstein locus. -/
 theorem isInvertible_pullback_dualizingSheaf (hd : Equidimensional Z) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible (fieldGorensteinLocus f).toScheme.presheaf
+    DCAG.SheafOfModules.IsInvertible (fieldGorensteinLocus f).toScheme.presheaf
       (fieldGorensteinLocus f).toScheme.ringCatSheaf.2
       ((Scheme.Modules.pullback (fieldGorensteinLocus f).ι).obj (dualizingSheaf f)) := by
   let U := fieldGorensteinLocus f
@@ -425,7 +411,7 @@ theorem isInvertible_pullback_dualizingSheaf (hd : Equidimensional Z) :
   have : M.IsCoherent := isCoherent_pullback U.ι _
   refine DCAG.ModuleDescent.isInvertible_of_isFiniteLocallyFreeOfRank_one _ M
     (AffineOfModuleCategory.isFiniteLocallyFreeOfRank_of_closedPoint_stalks M
-      (isFinitePresentation_of_isCoherent M) 1 fun u hu ↦ ?_)
+      (SheafOfModules.isFinitePresentation_of_isCoherent M) 1 fun u hu ↦ ?_)
   have hz := isClosed_singleton_of_isClosed_fieldGorensteinLocus f hu
   obtain ⟨e⟩ := nonempty_derivedStalk_iso_single f hz u.2 (ringKrullDim_stalk_eq_natDim f hd hz)
   obtain ⟨-, ⟨e₁⟩⟩ := (Dualizing.exists_iso_single_iff_homology _ _ _).1 ⟨e⟩
@@ -486,7 +472,7 @@ isomorphic to $\mathbf{L}e^*\omega_Z[d]$. -/
 @[paper Lan26n "lem:dualizing" "(2)"]
 theorem exists_isInvertible_derivedPullback_dualizingSheaf_iso [IsIntegral Z] :
     ∃ L : (fieldGorensteinLocus f).toScheme.Modules,
-      AlgebraicGeometry.SheafOfModules.IsInvertible (fieldGorensteinLocus f).toScheme.presheaf
+      DCAG.SheafOfModules.IsInvertible (fieldGorensteinLocus f).toScheme.presheaf
         (fieldGorensteinLocus f).toScheme.ringCatSheaf.2 L ∧
       Nonempty ((Scheme.Modules.derivedPullbackModules (fieldGorensteinLocus f).ι).obj
           ((DerivedCategory.singleFunctor Z.Modules 0).obj (dualizingSheaf f)) ≅

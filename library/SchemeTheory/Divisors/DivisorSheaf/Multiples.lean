@@ -5,8 +5,20 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Subobject
+public import Mathlib.Topology.Sheaves.Flasque
+public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.ModulesOnSites.Sheaf.IsIsoLocalCriterion
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
+public import Preliminaries.SheavesOfModules.PicardGroup.Pullback
+public import Preliminaries.SheavesOfModules.SectionOfTop
 public import SchemeTheory.Divisors.DivisorSheaf.Operations
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import SchemeTheory.Divisors.NormInvertible.TensorPowerGenerator
 
 /-!
 # Multiples of Cartier divisors
@@ -80,7 +92,7 @@ theorem nsmul (hD : D.IsLocallyPrincipal) : ∀ k : ℕ, (k • D).IsLocallyPrin
 
 /-- The sheaf of a locally principal divisor is an invertible module. -/
 theorem isInvertible_divisorSheaf (hD : D.IsLocallyPrincipal) :
-    SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 (divisorSheaf D) :=
+    DCAG.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 (divisorSheaf D) :=
   (isInvertibleModule_divisorSheaf_iff hD.isWeilDivisor).2 hD
 
 end AlgebraicCycle.IsLocallyPrincipal
@@ -111,8 +123,8 @@ theorem nonempty_unit_iso_divisorSheaf_zero :
 /-- The `k`-th tensor power of the sheaf of a locally principal divisor `D` is
 $\mathcal{O}_W(kD)$. -/
 theorem AlgebraicCycle.IsLocallyPrincipal.nonempty_tensorPower_iso (hD : D.IsLocallyPrincipal)
-    [SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 (divisorSheaf D)] (k : ℕ) :
-    Nonempty (DCAG.SheafOfModules.Invertible.tensorPower W.presheaf W.ringCatSheaf.2
+    [DCAG.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 (divisorSheaf D)] (k : ℕ) :
+    Nonempty (DCAG.SheafOfModules.TensorPower.tensorPower W.presheaf W.ringCatSheaf.2
       (divisorSheaf D) (k : ℤ) ≅ divisorSheaf (k • D)) := by
   induction k with
   | zero =>
@@ -122,7 +134,7 @@ theorem AlgebraicCycle.IsLocallyPrincipal.nonempty_tensorPower_iso (hD : D.IsLoc
     obtain ⟨e⟩ := ih
     obtain ⟨e'⟩ := nonempty_tensor_divisorSheaf_iso (hD.nsmul k) hD
     let T := DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} W.sheaf
-    exact ⟨(DCAG.SheafOfModules.Invertible.tensorPowerSuccIso W.presheaf W.ringCatSheaf.2
+    exact ⟨(DCAG.SheafOfModules.TensorPower.tensorPowerSuccIso W.presheaf W.ringCatSheaf.2
       (divisorSheaf D) (k : ℤ)).symm ≪≫ (T.mapIso e).app (divisorSheaf D) ≪≫ e' ≪≫
         eqToIso (congrArg divisorSheaf (succ_nsmul D k).symm)⟩
 

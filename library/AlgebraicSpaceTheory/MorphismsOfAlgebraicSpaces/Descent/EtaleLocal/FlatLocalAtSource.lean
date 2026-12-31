@@ -2,64 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/EtaleLocal/FlatLocalAtSource.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth
+public import Mathlib.CategoryTheory.ObjectProperty.SiteLocal
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
 public import Mathlib.AlgebraicGeometry.Sites.Proetale
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.EtaleLocal.FromLocalAtSource
 public import SchemeTheory.Descent.LocalOnSource.Fpqc
 
 /-!
-# Flatness is local on the source for the étale topology (Stacks 04R3, 03MO)
-
-Flatness of morphisms of schemes is local on the source for the étale topology, and so, by the
-chain Tag 04R3 to Tag 03MJ to Tag 0AMM, flatness of morphisms of algebraic spaces is stable
-under base change.
-
-Étale locality on the source needs no new descent argument: flatness is already fpqc local on
-the source, which is `AlgebraicGeometry.flat_isLocalAtSource_fpqc` (Tag 036K), and an étale
-covering is an fpqc covering. The containment is Mathlib's, factoring through the pro-étale
-precoverage: an étale morphism is open, so an étale covering family is quasi-compact in the
-sense of `AlgebraicGeometry.Scheme.qcPrecoverage`, and it is flat because étale morphisms are.
-
-Locality on the source and target is then the formal half of Tag 04R2, which is
-`AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget.of_isLocalAtSource`. Its two remaining inputs
-are formal for flatness: a flat morphism stays flat after postcomposition with an étale
-morphism, because an étale morphism is flat and flat morphisms compose, and flatness is stable
-under base change in Mathlib. In particular the fibre-degree induction of Tag 04R2 is not used.
-
-## Main definitions
-
-There are no new definitions.
+# Flat morphisms are étale local on the source and target
 
 ## Main results
 
-* `AlgebraicGeometry.Flat.isLocalAtSource_etalePrecoverage`: flatness of morphisms of schemes is
-  local on the source for the étale topology.
-* `AlgebraicGeometry.Flat.respectsRight_etale`: postcomposition with an étale morphism preserves
-  flatness.
-* `AlgebraicGeometry.Flat.isEtaleLocalOnSourceAndTarget`: **Stacks 04R3**, flat case.
-* `AlgebraicGeometry.Space.isFlat_isStableUnderBaseChange`: **Stacks 03MO**, flatness of
-  morphisms of algebraic spaces is stable under base change.
-
-## Implementation notes
-
-`AlgebraicGeometry.Flat.isEtaleLocalOnSourceAndTarget` and
-`AlgebraicGeometry.Space.isFlat_isStableUnderBaseChange` are unconditional: every instance
-argument they would otherwise carry is discharged here, so the tags record exactly the Stacks
-statements. This is why the general, hypothesis-carrying forms in
-`SchemeTheory.Descent.EtaleLocal.FromLocalAtSource` and
-`AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange` are untagged.
+* `AlgebraicGeometry.Flat.isLocalAtSource_etalePrecoverage`: being flat is local on the source for
+  the étale topology.
+* `AlgebraicGeometry.Flat.isEtaleLocalOnSourceAndTarget`: being flat is étale local on the source
+  and target.
+* `AlgebraicGeometry.Space.isFlat_isStableUnderBaseChange`: flat morphisms of algebraic spaces are
+  stable under base change.
 
 ## References
 
 * [Stacks Project, Tag 036K](https://stacks.math.columbia.edu/tag/036K)
 * [Stacks Project, Tag 03MO](https://stacks.math.columbia.edu/tag/03MO)
-* [Stacks Project, Tag 04R2](https://stacks.math.columbia.edu/tag/04R2)
 * [Stacks Project, Tag 04R3](https://stacks.math.columbia.edu/tag/04R3)
 -/
 
@@ -71,10 +40,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Flatness of morphisms of schemes is local on the source for the étale topology.
-
-An étale covering is an fpqc covering, so this is a special case of the fpqc statement
-`AlgebraicGeometry.flat_isLocalAtSource_fpqc` (Tag 036K). -/
+/-- Being flat is local on the source for the étale topology; for the fpqc topology this is
+[Stacks, Tag 036K]. -/
 instance Flat.isLocalAtSource_etalePrecoverage :
     MorphismProperty.IsLocalAtSource (@Flat : MorphismProperty Scheme.{u})
       Scheme.etalePrecoverage :=
@@ -82,34 +49,29 @@ instance Flat.isLocalAtSource_etalePrecoverage :
     (Scheme.etalePrecoverage_le_proetalePrecoverage.trans
       Scheme.proetalePrecoverage_le_fpqcPrecoverage)
 
-/-- Postcomposition with an étale morphism preserves flatness: an étale morphism is flat, and
-flat morphisms compose. -/
+/-- The composite of a flat morphism and an étale morphism is flat. -/
 theorem Flat.respectsRight_etale :
     MorphismProperty.RespectsRight (@Flat : MorphismProperty Scheme.{u})
       (@Etale : MorphismProperty Scheme.{u}) where
-  postcomp i hi f hf := by
-    let : Etale i := hi
-    let : Flat f := hf
-    exact inferInstance
+  postcomp i (_ : Etale i) f (_ : Flat f) := (inferInstance : Flat (f ≫ i))
 
-/-- **Stacks Project, Tag 04R3, flat case.** Being a flat morphism of schemes is étale local on
-the source and target. -/
+/-- **Stacks 04R3, flat morphisms.** Being a flat morphism of schemes is étale local on the source
+and target. -/
 @[stacks 04R3 "flat"]
 theorem Flat.isEtaleLocalOnSourceAndTarget :
     IsEtaleLocalOnSourceAndTarget (@Flat : MorphismProperty Scheme.{u}) :=
-  let := Flat.respectsRight_etale.{u}
+  have := Flat.respectsRight_etale.{u}
   IsEtaleLocalOnSourceAndTarget.of_isLocalAtSource _
 
 namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Stacks Project, Tag 03MO.** Flatness of morphisms of algebraic spaces over `S` is stable
-under base change. -/
+/-- **Stacks 03MO.** Flat morphisms of algebraic spaces over `S` are stable under base change. -/
 @[stacks 03MO]
 theorem isFlat_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsFlat B S hS f.hom) :=
+      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦ IsFlat B S hS f.hom) :=
   holdsOnEveryEtaleChart_isStableUnderBaseChange B S hS
     (@Flat.{u} : MorphismProperty Scheme.{u}) Flat.isEtaleLocalOnSourceAndTarget
 

@@ -2,59 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorAssociatorSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafCoherence
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Free
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
-public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
-public import Mathlib.CategoryTheory.Retract
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
-public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraConstruction
 
 /-!
-# The structural morphisms of the tensor product sheaf on local pure tensors
+# The associator and the unitors of the tensor product sheaf on sections
 
-Let `O` be a sheaf of commutative rings on a site `(C, J)`, and consider the monoidal structure
-on sheaves of `O`-modules whose tensor product is the tensor product sheaf
-`DCAG.SheafOfModules.TensorSheafification.tensorSheaf O hO`, the sheafification of the
-objectwise tensor product of the underlying presheaves of modules (Stacks 01CA, 05NA). A local
-section of `F ⊗ G` of the shape
-`((DCAG.SheafOfModules.Tensor.sheafificationAdjunction R).unit.app (F.val ⊗ G.val)).app V
-(x ⊗ₜ y)` (where `R` is `O` viewed as a sheaf of commutative rings), the image under the unit of
-the sealed sheafification `DCAG.SheafOfModules.Tensor.sheafification` of a pure tensor of
-local sections, is called a *local pure tensor*. The associator takes the local pure tensor of a
-local pure tensor with a section to the local pure tensor of a section with a local pure tensor,
-re-bracketing the underlying tensors; each unitor takes a local pure tensor with a section of
-the structure sheaf to the corresponding scalar multiple. As a consequence, a sheaf of
-`O`-modules with a left dual is locally a direct summand of a finite free module (Stacks 0FNZ).
+The monoidal structure is the one whose tensor product is the tensor product sheaf.
 
 ## Main results
 
-* `DCAG.SheafOfModules.tensorSheafAssociator_hom_val_app_tmul`: the associativity constraint
-  of the tensor product sheaf on local pure tensors.
-* `DCAG.SheafOfModules.associator_hom_val_app_tmul`,
-  `DCAG.SheafOfModules.associator_inv_val_app_tmul`,
-  `DCAG.SheafOfModules.leftUnitor_hom_val_app_tmul` and
-  `DCAG.SheafOfModules.rightUnitor_hom_val_app_tmul`: the same for the associator and the two
-  unitors of the monoidal structure itself, i.e. for `α_`, `λ_` and `ρ_`.
-* `DCAG.SheafOfModules.tensorSheafAssocLeft_hom_val_app_tmul`,
-  `DCAG.SheafOfModules.tensorSheafAssocRight_hom_val_app_tmul`,
-  `DCAG.SheafOfModules.sheafify_map_associator_val_app_tmul` and
-  `DCAG.SheafOfModules.tensorSheafLeftUnitor_hom_val_app_tmul`: the comparison isomorphisms,
-  the sheafified presheaf associator and the left unitor of the tensor product sheaf on local
-  pure tensors.
-* `DCAG.SheafOfModules.comp_val_app_apply`,
-  `DCAG.SheafOfModules.inv_val_app_hom_val_app` and
-  `DCAG.SheafOfModules.hom_val_app_inv_val_app` evaluate a composite and cancel an isomorphism
-  on a local section.
+* `DCAG.SheafOfModules.associator_hom_val_app_tmul`: the associator sends `(m ⊗ₜ n) ⊗ₜ p` to `m ⊗ₜ
+  (n ⊗ₜ p)`.
+* `DCAG.SheafOfModules.leftUnitor_hom_val_app_tmul`,
+  `DCAG.SheafOfModules.rightUnitor_hom_val_app_tmul`: the unitors send `r ⊗ₜ m` and `m ⊗ₜ r` to `r •
+  m`.
 
 ## References
 
-* [The Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA) — the tensor product
-  of sheaves of modules.
+* [The Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA) — the tensor product of
+  sheaves of modules.
 * [The Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA) — sheafification and
   tensor products.
 * [The Stacks Project, Tag 0FNZ](https://stacks.math.columbia.edu/tag/0FNZ)
@@ -78,24 +50,11 @@ section Sections
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {Rg : Sheaf J RingCat.{w}}
 
-/-- A composite of morphisms of sheaves of modules, evaluated on a local section. -/
-theorem comp_val_app_apply {A B D : SheafOfModules.{w} Rg} (f : A ⟶ B) (g : B ⟶ D) (V : Cᵒᵖ)
-    (x : A.val.obj V) :
-    (f ≫ g).val.app V x = g.val.app V (f.val.app V x) :=
-  rfl
-
-/-- The inverse of an isomorphism of sheaves of modules undoes it on local sections. -/
-theorem inv_val_app_hom_val_app {A B : SheafOfModules.{w} Rg} (e : A ≅ B) (V : Cᵒᵖ)
-    (x : A.val.obj V) :
-    e.inv.val.app V (e.hom.val.app V x) = x :=
-  (comp_val_app_apply e.hom e.inv V x).symm.trans
-    (congrArg (fun f : A ⟶ A ↦ f.val.app V x) e.hom_inv_id)
-
 /-- An isomorphism of sheaves of modules undoes its inverse on local sections. -/
 theorem hom_val_app_inv_val_app {A B : SheafOfModules.{w} Rg} (e : A ≅ B) (V : Cᵒᵖ)
     (y : B.val.obj V) :
     e.hom.val.app V (e.inv.val.app V y) = y :=
-  inv_val_app_hom_val_app e.symm V y
+  _root_.SheafOfModules.iso_inv_hom_app_apply e.symm V y
 
 /-- Equal isomorphisms of sheaves of modules have equal forward maps on local sections. -/
 private theorem hom_val_app_congr {A B : SheafOfModules.{w} Rg} {e e' : A ≅ B} (h : e = e')
@@ -107,7 +66,7 @@ sends `y` back to `x`. -/
 private theorem inv_val_app_eq_of_hom_val_app_eq {A B : SheafOfModules.{w} Rg} (e : A ≅ B)
     {V : Cᵒᵖ} {x : A.val.obj V} {y : B.val.obj V} (h : e.hom.val.app V x = y) :
     e.inv.val.app V y = x := by
-  rw [← h, inv_val_app_hom_val_app]
+  rw [← h, _root_.SheafOfModules.iso_inv_hom_app_apply]
 
 end Sections
 
@@ -122,9 +81,8 @@ section Steps
 variable (M N P : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O
   hO)) (V : Cᵒᵖ)
 
-/-- The comparison `DCAG.SheafOfModules.sheafifyIsoSheafTensor` carries Mathlib's
-sheafification unit of a local section of a presheaf tensor product to the unit of the sealed
-sheafification `DCAG.SheafOfModules.Tensor.sheafification`. -/
+/-- The isomorphism `sheafifyIsoSheafTensor` sends the image of a section in Mathlib's
+sheafification to its image in the tensor product sheaf. -/
 private theorem sheafifyIsoSheafTensor_hom_val_app_toSheafify
     (F G : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
     (x : (F.val ⊗ G.val).obj V) :
@@ -133,7 +91,7 @@ private theorem sheafifyIsoSheafTensor_hom_val_app_toSheafify
       ((Tensor.sheafificationAdjunction
         ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).unit.app
           (F.val ⊗ G.val)).app V x :=
-  PresheafOfModules.hom_congr_apply' (Tensor.unit_comp_sheafificationIso_hom_app
+  PresheafOfModules.hom_congr_apply (Tensor.unit_comp_sheafificationIso_hom_app
     ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩ (F.val ⊗ G.val)) V x
 
 /-- The comparison isomorphism `tensorSheafAssocLeft` carries the sheafification unit of a
@@ -210,9 +168,7 @@ theorem sheafify_map_associator_val_app_tmul
         ⊗ₜ (n ⊗ₜ p)) :=
   sheafify_map_toSheafify_app O hO (α_ M.val N.val P.val).hom V ((m ⊗ₜ n) ⊗ₜ p)
 
-/-- The associativity constraint of the tensor product sheaf takes the local pure tensor of a
-local pure tensor `m ⊗ₜ n` with a section `p` to the local pure tensor of `m` with the local pure
-tensor `n ⊗ₜ p`. -/
+/-- The isomorphism `tensorSheafAssociator` sends `(m ⊗ₜ n) ⊗ₜ p` to `m ⊗ₜ (n ⊗ₜ p)`. -/
 theorem tensorSheafAssociator_hom_val_app_tmul
     (m : M.val.obj V) (n : N.val.obj V) (p : P.val.obj V) :
     (tensorSheafAssociator O hO M N P).hom.val.app V
@@ -235,8 +191,10 @@ theorem tensorSheafAssociator_hom_val_app_tmul
   have hinv := inv_val_app_eq_of_hom_val_app_eq _
     (tensorSheafAssocLeft_hom_val_app_tmul O hO M N P V m n p)
   refine Eq.trans ?_ (tensorSheafAssocRight_hom_val_app_tmul O hO M N P V m n p)
-  rw [← sheafify_map_associator_val_app_tmul O hO M N P V m n p, ← hinv]
-  rfl
+  exact congrArg ((tensorSheafAssocRight O hO M N P).hom.val.app V)
+    ((congrArg (((DCAG.SheafOfModules.TensorSheafification.sheafify O hO).map
+      (α_ M.val N.val P.val).hom).val.app V) hinv).trans
+      (sheafify_map_associator_val_app_tmul O hO M N P V m n p))
 
 /-- The left unit constraint of the tensor product sheaf takes the local pure tensor `r ⊗ₜ m`
 of a section `r` of the structure sheaf with a section `m` to `r • m`. -/
@@ -268,9 +226,7 @@ attribute [local instance] Strict.monoidalCategory
 variable (M N P : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O
   hO)) (V : Cᵒᵖ)
 
-/-- The associator of the monoidal structure of sheaves of modules takes the local pure tensor
-of a local pure tensor `m ⊗ₜ n` with a section `p` to the local pure tensor of `m` with the
-local pure tensor `n ⊗ₜ p`. -/
+/-- The associator sends `(m ⊗ₜ n) ⊗ₜ p` to `m ⊗ₜ (n ⊗ₜ p)`. -/
 theorem associator_hom_val_app_tmul
     (m : M.val.obj V) (n : N.val.obj V) (p : P.val.obj V) :
     (α_ M N P).hom.val.app V
@@ -289,9 +245,7 @@ theorem associator_hom_val_app_tmul
   (hom_val_app_congr (associator_eq_tensorSheafAssociator O hO M N P) V _).trans
     (tensorSheafAssociator_hom_val_app_tmul O hO M N P V m n p)
 
-/-- The inverse associator of the monoidal structure of sheaves of modules takes the local pure
-tensor of a section `m` with a local pure tensor `n ⊗ₜ p` to the local pure tensor of the local
-pure tensor `m ⊗ₜ n` with `p`. -/
+/-- The inverse of the associator sends `m ⊗ₜ (n ⊗ₜ p)` to `(m ⊗ₜ n) ⊗ₜ p`. -/
 theorem associator_inv_val_app_tmul
     (m : M.val.obj V) (n : N.val.obj V) (p : P.val.obj V) :
     (α_ M N P).inv.val.app V

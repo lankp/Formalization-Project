@@ -2,23 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Limits/PullbackChartPasting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
-# A chart of a fibre product, from a chart of one of its factors
-
-If `W` is the fibre product of `k ≫ t` and `s`, and `H` is the fibre product of `t` and `s`, then
-`W` is the fibre product of `k` and the first projection of `H`. This is the pasting law for
-pullback squares read right to left: the outer square and the right-hand square are cartesian,
-hence so is the left-hand one.
-
-## Main results
-
-* `CategoryTheory.Limits.isPullback_chart_into_pullback`: the left-hand square is cartesian.
+# A chart of a fibre product from a chart of one of its factors
 -/
 
 @[expose] public section
@@ -27,11 +18,8 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace CategoryTheory.Limits
 
-/-- A chart of a fibre product, from a chart of one of its factors.
-
-If `W` is the fibre product of `k ≫ t` and `s`, and `H` is the fibre product of `t` and `s`,
-then `W` is the fibre product of `k` and the first projection of `H`. This is the pasting law
-read right to left. -/
+/-- If `W` is the fibre product of `k ≫ t` and `s`, and `H` is the fibre product of `t` and `s`,
+then `W` is the fibre product of `k` and the first projection of `H`. -/
 theorem isPullback_chart_into_pullback {C : Type*} [Category* C]
     {W X T U F H : C} {pX : W ⟶ X} {pU : W ⟶ U} {k : X ⟶ T} {t : T ⟶ F} {s : U ⟶ F}
     {qT : H ⟶ T} {qU : H ⟶ U} (hW : IsPullback pX pU (k ≫ t) s) (hH : IsPullback qT qU t s) :

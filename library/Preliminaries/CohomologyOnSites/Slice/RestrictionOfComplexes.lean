@@ -2,38 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Slice/RestrictionOfComplexes.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 public import Mathlib.Algebra.Homology.Functor
 public import Preliminaries.ModulesOnSites.RingedSite
-import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Restriction of complexes of modules to a slice of a ringed site
 
-Let `(C, O)` be a ringed site and `U` an object of `C`. Restricting a sheaf of `O`-modules
-along the forgetful functor `C/U ⥤ C` gives a sheaf of `O|_U`-modules; this is Mathlib's
-`SheafOfModules.overFunctor`. The constructions of the Hom-complex, pseudo-coherence and
-perfectness sections of this chapter are all phrased in terms of its degreewise extension to
-cochain complexes, which this file records once as `restrictComplex`.
-
-The only thing needing an argument is that `SheafOfModules.overFunctor` is additive, which is
-required before a functor may be applied to a homological complex degreewise. It holds for
-every slice of every site: restriction acts on a morphism of sheaves of modules by reindexing
-its components along `C/U ⥤ C`, so addition of morphisms is preserved on the nose.
+Let `(C, O)` be a ringed site and `U` an object of `C`. The restriction of sheaves of `O`-modules to
+`C/U` is additive, so it takes a complex of `O`-modules to a complex of `O|_U`-modules.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.restrictComplex`: the degreewise restriction `K|_U` of a
-  cochain complex `K` of `O`-modules to the site over `U`.
+* `AlgebraicGeometry.RingedSite.restrictComplex`: the restriction `K|_U` of a complex `K` of
+  `O`-modules.
 
 ## Main results
 
-* `SheafOfModules.overFunctor_additive`: restriction of sheaves of modules to a slice is an
-  additive functor.
+* `SheafOfModules.overFunctor_additive`: the restriction of sheaves of modules is additive.
 
 ## References
 
@@ -48,8 +44,7 @@ universe w v u m
 
 namespace SheafOfModules
 
-/-- Restriction of sheaves of modules to a slice of the site is additive: it reindexes the
-components of a morphism along `Over.forget U`, so sums of morphisms are preserved. -/
+/-- The restriction of sheaves of modules to a slice of the site is additive. -/
 instance overFunctor_additive {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (R : Sheaf J RingCat.{w}) (U : C) : (overFunctor.{m} R U).Additive where
   map_add := by intros; rfl
@@ -58,8 +53,7 @@ end SheafOfModules
 
 namespace AlgebraicGeometry.RingedSite
 
-/-- The restriction `K|_U` of a cochain complex of `O`-modules to the site over `U`, formed
-degreewise. -/
+/-- The restriction `K|_U` of a complex `K` of `O`-modules to the site `C/U`. -/
 noncomputable abbrev restrictComplex (X : RingedSite.{u, v, w})
     (K : CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (U : X.C) :

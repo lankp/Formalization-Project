@@ -2,27 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjTwistCompTwistMap/Fibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.ProjTwistCompTwistMap.Generic
+public import SchemeTheory.ConstructionsOfSchemes.TwistBaseChange.General
 
 /-!
-# The composition law for the fibre comparison, applied to a section, at free primes
+# The maps on the fibres of the twists for a composite, on sections
 
-The pointwise content of Tag 01MZ's assertion about the maps on all twists is
-`DCAG.AlgebraicGeometry.TwistBaseChange.fibreMap_comp`, and the only thing standing between
-that and the two sides of the assertion is that the two sides read the section at two
-*propositionally* equal points of `Proj 𝒜`. This file combines the two inputs —
-`fibreMap_comp` and
-`DCAG.AlgebraicGeometry.ProjTwistCompFunctoriality.fibreMap_apply_congr` — into one statement
-in which **all four primes are free arguments**, so no reading of a point through a domain of
-definition occurs and nothing has to be transported.
+Let `φ : 𝒜 →+*ᵍ ℬ` and `χ : ℬ →+*ᵍ 𝒞` be homomorphisms of graded rings. On the value of a section of
+a twist at a point, the map on fibres of `χ.comp φ` is the map of `φ` followed by that of `χ`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjTwistCompTwistMap.fibreMap_comp_apply`
+* `fibreMap_apply_congr`: at equal points, the map on fibres has equal values on a section.
+* `fibreMap_comp_apply`: the map on fibres of `χ.comp φ`, applied to the value of a section at `x`,
+  is the map of `χ` applied to that of `φ` on the value at `x' = x`.
 
 ## References
 
@@ -37,7 +33,6 @@ open Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.AlgebraicGeometry.ProjShared DCAG.AlgebraicGeometry.ProjTwistChain
 open DCAG.AlgebraicGeometry.ProjTwistCompare
-open DCAG.AlgebraicGeometry.ProjTwistCompFunctoriality
 open DCAG.AlgebraicGeometry.TwistBaseChange
 
 namespace DCAG.AlgebraicGeometry.ProjTwistCompTwistMap
@@ -53,18 +48,21 @@ variable {A B C : Type u} {σ : Type w} {τ : Type w'} {υ : Type w''}
   [SetLike υ C] [AddSubgroupClass υ C]
   (𝒜 : ℕ → σ) (ℬ : ℕ → τ) (𝒞 : ℕ → υ) [GradedRing 𝒜] [GradedRing ℬ] [GradedRing 𝒞]
 
-/-- **The composition law for the fibre comparison, applied to a section read at two
-propositionally equal points.**
+/-- At equal points `x` and `x'`, the homomorphism of homogeneous fractions carries the value of a
+section at `x` and its value at `x'` to the same element. -/
+theorem fibreMap_apply_congr (ξ : 𝒜 →+*ᵍ ℬ) (n : ℤ)
+    {T : (AlgebraicGeometry.Proj 𝒜).Opens} (a : (twistingSheaf 𝒜 n).val.obj (op T))
+    (x x' : ProjectiveSpectrum 𝒜) (hx : x ∈ T) (hx' : x' ∈ T) (h : x = x')
+    (y : ProjectiveSpectrum ℬ)
+    (e : x.asHomogeneousIdeal = y.asHomogeneousIdeal.comap ξ)
+    (e' : x'.asHomogeneousIdeal = y.asHomogeneousIdeal.comap ξ) :
+    fibreMap 𝒜 ℬ ξ x y e (a.1 ⟨x, hx⟩) = fibreMap 𝒜 ℬ ξ x' y e' (a.1 ⟨x', hx'⟩) := by
+  subst h
+  rfl
 
-Both primes of `Proj 𝒜` are free arguments and so is the intermediate prime of `Proj ℬ`: the two
-sides of Tag 01MZ's twist assertion read the section at
-`basePoint 𝒜 𝒞 (ψ ∘ φ) w` and at `basePoint 𝒜 ℬ φ u`, which
-`DCAG.AlgebraicGeometry.ProjTwistCompFunctoriality.basePoint_innerPt` identifies, and feeding
-both in as free primes is what keeps that identification out of every type here.
-
-The two ingredients are `DCAG.AlgebraicGeometry.TwistBaseChange.fibreMap_comp` and
-`DCAG.AlgebraicGeometry.ProjTwistCompFunctoriality.fibreMap_apply_congr`. -/
-public theorem fibreMap_comp_apply (φ : 𝒜 →+*ᵍ ℬ) (χ : ℬ →+*ᵍ 𝒞) (n : ℤ)
+/-- The map on fibres of `χ.comp φ`, applied to the value of a section at `x`, is the map of `χ`
+applied to that of `φ` on the value at `x' = x`. -/
+theorem fibreMap_comp_apply (φ : 𝒜 →+*ᵍ ℬ) (χ : ℬ →+*ᵍ 𝒞) (n : ℤ)
     (x x' : ProjectiveSpectrum 𝒜) (y : ProjectiveSpectrum ℬ) (z : ProjectiveSpectrum 𝒞)
     (hxx' : x = x')
     (hxy : x.asHomogeneousIdeal = y.asHomogeneousIdeal.comap φ)

@@ -2,76 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SubmoduleAgree/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.SubmodulePrimitives.CoRestrict
 public import SchemeTheory.PropertiesOfSchemes.SubmoduleGlueLocality.Basic
+public import SchemeTheory.PropertiesOfSchemes.SubmodulePrimitives.CoRestrict
 
 /-!
-# Discharging the agreement hypothesis of the submodule glueing step
+# Agreement of submodules over the opens inside an intersection
 
-`library/SchemeTheory/PropertiesOfSchemes/SubmoduleGlueOpens/Basic.lean` glues a family `N : ι →
-F.Submodule` of submodules of a fixed `𝒪_X`-module along a family `W : ι → X.Opens` of opens,
-under the hypothesis `DCAG.AlgebraicGeometry.SubmoduleGlueOpens.Agree W N`: the pieces agree
-over every open contained in two members of the family. The hypothesis is a real condition —
-without it `glue` is an intersection rather than a glueing and `glue_obj_of_le` is false — and it
-is left open by all four theorems of
-`StacksFrontier/AlgebraicGeometry/SubmodulePrimitives/Glue.lean`. This file discharges it.
+Let `F` be a module on a scheme `X`.
+
+## Main definitions
+
+* `DCAG.AlgebraicGeometry.SubmoduleAgree.pairOpens`,
+  `DCAG.AlgebraicGeometry.SubmoduleAgree.pairPieces`: the families given by two opens and by two
+  submodules.
 
 ## Main results
 
-* `coRestrict_restrictTo_obj_of_le`: **the content.** For an open immersion `f` and an open `V`
-  of `X` inside the range of `f`, the co-restriction of the restriction of `M` has the same
-  sections over `V` as `M` itself. So over the opens inside a member of the family, co-restricting
-  a restriction changes nothing, which is what makes the agreement hypothesis provable at all.
-* `agree_pair`: **agreement for a two-member family**, which is the family the affine induction of
-  [Stacks, Tag 01PF] actually glues: `Agree` for it is exactly the statement that the two pieces
-  have the same sections over the opens inside the intersection of their two members.
-
-## What this measures about the obligation
-
-The agreement hypothesis is *not* an independent obligation of the induction of
-[Stacks, Tag 01PF], and the glueing step cannot discharge it on its own. For the two-member
-family `![U, V]` of the source's reduction — the given subsheaf over the quasi-compact open `U`
-and the subsheaf produced over the affine open `V` — `agree_pair` shows that `Agree` unfolds to
-
-> for every open `Z ≤ U ⊓ V`, the two pieces have the same sections over `Z`,
-
-which is precisely the conclusion `\mathcal{G}'|_{U \cap V} = \mathcal{G}|_{U \cap V}` that the
-source's affine case is required to deliver. Agreement is therefore discharged *by* that case and
-not before it: what the induction owes is the affine case in the form that prescribes the
-subsheaf over the overlap, which is a strictly stronger statement than
-`DCAG.AlgebraicGeometry.SpanSubsheaf.exists_isFiniteType_submodule_eq_top_on` (the
-special case where the prescribed subsheaf is all of `F`).
-
-`coRestrict_restrictTo_obj_of_le` is the part that is genuinely about the glueing step and is
-reusable independently: it says the co-restriction primitive of
-`library/SchemeTheory/PropertiesOfSchemes/SubmodulePrimitives/CoRestrict.lean` loses no information
-over
-the opens where the information lives, so a family of pieces that are visibly restrictions of one
-ambient submodule always satisfies the hypothesis.
-
-## Implementation notes
-
-The proof of `coRestrict_restrictTo_obj_of_le` uses no transport along an equality of opens, and
-that is the only measurement in this file. The obvious argument instantiates the quantifier of
-`DCAG.AlgebraicGeometry.SubmodulePrimitives.mem_coRestrict_iff` at `f ⁻¹ᵁ V` and then needs
-`f ''ᵁ f ⁻¹ᵁ V = V`, whose two sides index the module the section lives in, so the comparison
-would need an `eqToHom`. Instead the membership is obtained from *locality of `M`*: the single
-open `f ''ᵁ f ⁻¹ᵁ V` is below `V` by `AlgebraicGeometry.Scheme.Hom.image_preimage_le`, and it
-contains every point of `V` by
-`AlgebraicGeometry.Scheme.Hom.image_preimage_eq_opensRange_inf` together with the hypothesis
-`V ≤ f.opensRange`, so it is a one-member covering of `V` and the sheaf condition closes the
-goal. Only the *inequality* and a *pointwise* membership are used, and neither transports
-anything.
-
-## What this does not do, and no stacks attribute
-
-**No stacks attribute is attached, and none is earned.** Nothing here is an assertion of
-[Stacks, Tag 01PF] or of any other tag: this is the discharge of a hypothesis of a step of that
-lemma's affine induction.
+* `DCAG.AlgebraicGeometry.SubmoduleAgree.obj_eq_of_restrictTo_eq`: submodules with the same
+  restriction to `W` have the same sections over the opens inside `W`.
+* `DCAG.AlgebraicGeometry.SubmoduleAgree.coRestrict_restrictTo_obj_of_le`: over an open inside the
+  range of `f`, the submodule `coRestrict f (restrictTo f M)` has the sections of `M`.
+* `DCAG.AlgebraicGeometry.SubmoduleAgree.agree_pair`: two submodules with the same sections over the
+  opens inside `U ⊓ V` satisfy the condition for glueing.
 
 ## References
 
@@ -91,107 +48,77 @@ open DCAG.AlgebraicGeometry.SubmodulePrimitives
 
 variable {Y X : Scheme.{u}} {F : X.Modules}
 
-/-! ### One image open covers every open below -/
-
-/-- For `Z` inside the range of an open immersion `f`, `f ''ᵁ (f ⁻¹ᵁ Z)` contains every point
-of `Z`. -/
+/-- If `Z` lies in the range of the open immersion `f`, then `f ''ᵁ (f ⁻¹ᵁ Z)` contains `Z`. -/
 private theorem mem_image_preimage_of_le_opensRange (f : Y ⟶ X) [IsOpenImmersion f]
     {Z : X.Opens} (hZ : Z ≤ f.opensRange) {x : X} (hx : x ∈ Z) : x ∈ f ''ᵁ (f ⁻¹ᵁ Z) :=
   (Scheme.Hom.image_preimage_eq_opensRange_inf f Z).symm ▸ (⟨hZ hx, hx⟩ : x ∈ f.opensRange ⊓ Z)
 
-/-- A section over `Z ≤ f.opensRange` lies in `M` once its restriction to the image open
-`f ''ᵁ (f ⁻¹ᵁ Z)` does, since that open is a one-member covering of `Z`. -/
+/-- Let `Z` lie in the range of `f`. A section over `Z` lies in `M` if its restriction to
+`f ''ᵁ (f ⁻¹ᵁ Z)` does. -/
 private theorem mem_of_restrict_image_preimage_mem (f : Y ⟶ X) [IsOpenImmersion f]
     (M : F.Submodule) {Z : X.Opens} (hZ : Z ≤ f.opensRange) {s : Γ(F, Z)}
     (hs : F.presheaf.map (homOfLE (f.image_preimage_le Z)).op s ∈ M.obj (op (f ''ᵁ (f ⁻¹ᵁ Z)))) :
     s ∈ M.obj (op Z) :=
-  M.isSheaf s fun _ hx => ⟨_, homOfLE (f.image_preimage_le Z), hs,
+  M.isSheaf s fun _ hx ↦ ⟨_, homOfLE (f.image_preimage_le Z), hs,
     mem_image_preimage_of_le_opensRange f hZ hx⟩
 
-/-! ### The restriction to `W` determines the sections over the opens below `W` -/
-
-/-- **Two submodules with the same restriction to `W` have the same sections over every open
-inside `W`.** This is the bridge between the two currencies the induction of [Stacks, Tag 01PF]
-mixes: its property transfers speak of `DCAG.AlgebraicGeometry.SubmoduleRestrict.restrictTo`,
-while the agreement hypothesis of the glueing step speaks of the sections over the opens of `X`,
-and this is what turns the first into the second.
-
-The equality of sections holds at the image opens by definition
-(`DCAG.AlgebraicGeometry.SubmoduleRestrict.mem_restrictTo` is `Iff.rfl`); an arbitrary open
-below `W` is covered by one image open, by `mem_image_preimage_of_le`, so locality of the two
-submodules finishes. -/
+/-- Two submodules with the same restriction to `W` have the same sections over every open inside
+`W`. -/
 theorem obj_eq_of_restrictTo_eq {W : X.Opens} {N M : F.Submodule}
     (h : restrictTo W.ι N = restrictTo W.ι M) {Z : X.Opens} (hZ : Z ≤ W) :
     N.obj (op Z) = M.obj (op Z) := by
   have key : ∀ x : Γ(F, W.ι ''ᵁ (W.ι ⁻¹ᵁ Z)),
       (x ∈ N.obj (op (W.ι ''ᵁ (W.ι ⁻¹ᵁ Z)))) = (x ∈ M.obj (op (W.ι ''ᵁ (W.ι ⁻¹ᵁ Z)))) :=
-    fun x => congrArg (fun Q : (F.restrict W.ι).Submodule => x ∈ Q.obj (op (W.ι ⁻¹ᵁ Z))) h
+    fun x ↦ congrArg (fun Q : (F.restrict W.ι).Submodule ↦ x ∈ Q.obj (op (W.ι ⁻¹ᵁ Z))) h
   have hW : Z ≤ W.ι.opensRange := by rw [W.opensRange_ι]; exact hZ
-  exact SetLike.ext fun s => ⟨fun hs => mem_of_restrict_image_preimage_mem W.ι M hW
+  exact SetLike.ext fun s ↦ ⟨fun hs ↦ mem_of_restrict_image_preimage_mem W.ι M hW
       (Eq.mp (key _) (N.map_mem (homOfLE (W.ι.image_preimage_le Z)).op hs)),
-    fun hs => mem_of_restrict_image_preimage_mem W.ι N hW
+    fun hs ↦ mem_of_restrict_image_preimage_mem W.ι N hW
       (Eq.mpr (key _) (M.map_mem (homOfLE (W.ι.image_preimage_le Z)).op hs))⟩
 
-/-! ### Co-restricting a restriction changes nothing inside the range -/
-
-/-- **Over an open inside the range of `f`, the co-restriction of the restriction of `M` has the
-sections of `M`.** The co-restriction imposes no condition away from the range of `f`
-(`DCAG.AlgebraicGeometry.SubmodulePrimitives.coRestrict`), so this is the best that can be said
-— but it is exactly what the agreement hypothesis of the glueing step asks about, since that
-hypothesis only ever looks at opens inside a member of the family. -/
+/-- Over an open inside the range of `f`, the submodule `coRestrict f (restrictTo f M)` has the
+sections of `M`. -/
 theorem coRestrict_restrictTo_obj_of_le (f : Y ⟶ X) [IsOpenImmersion f] (M : F.Submodule)
     {V : X.Opens} (hV : V ≤ f.opensRange) :
     (coRestrict f (restrictTo f M)).obj (op V) = M.obj (op V) := by
-  refine SetLike.ext fun s => ⟨fun hs => ?_, fun hs V' h => ?_⟩
+  refine SetLike.ext fun s ↦ ⟨fun hs ↦ ?_, fun hs V' h ↦ ?_⟩
   · exact mem_of_restrict_image_preimage_mem f M hV (hs (f ⁻¹ᵁ V) (f.image_preimage_le V))
   · exact M.map_mem (homOfLE h).op hs
 
-/-- `coRestrict_restrictTo_obj_of_le` for the inclusion of an open subscheme, which is the form
-the glueing step uses: the range of `W.ι` is `W`. -/
+/-- Over an open inside `W`, the submodule `coRestrict W.ι (restrictTo W.ι M)` has the sections of
+`M`. -/
 theorem coRestrict_restrictTo_obj_of_le_opens (W : X.Opens) (M : F.Submodule) {V : X.Opens}
     (hVW : V ≤ W) :
     (coRestrict W.ι (restrictTo W.ι M)).obj (op V) = M.obj (op V) :=
   coRestrict_restrictTo_obj_of_le W.ι M (by rw [W.opensRange_ι]; exact hVW)
 
-/-! ### The two-member family of the affine induction -/
-
-/-- The two-member family of opens `{U, V}`.
-
-The index type is `ULift Bool` and not `Bool`, and that is forced rather than decorative: the
-finite-type locality theorem the glueing step goes through
-(`AlgebraicGeometry.Modules.isFiniteType_of_restrict`, and hence
-`DCAG.AlgebraicGeometry.SubmoduleGlueLocality.isFiniteType_glue`) indexes its covering by a
-`Type u`, where `u` is the universe of the scheme, while `Bool` is in `Type 0`. -/
+/-- The family of the two opens `U` and `V`. Its index type lies in the universe of the scheme, as
+the lemmas on covers require. -/
 def pairOpens (U V : X.Opens) : ULift.{u} Bool → X.Opens :=
-  fun b => bif b.down then V else U
+  fun b ↦ bif b.down then V else U
 
-/-- The two-member family of pieces `{N₀, N₁}`, indexed compatibly with `pairOpens`. -/
+/-- The family of the two submodules `N₀` and `N₁`, with the index type of `pairOpens`. -/
 def pairPieces (N₀ N₁ : F.Submodule) : ULift.{u} Bool → F.Submodule :=
-  fun b => bif b.down then N₁ else N₀
+  fun b ↦ bif b.down then N₁ else N₀
 
-/-- The member of the family `pairOpens U V` at index `false` is `U`. -/
+/-- The member of `pairOpens U V` at `false` is `U`. -/
 @[simp] theorem pairOpens_up_false (U V : X.Opens) :
     pairOpens U V (ULift.up false) = U := rfl
 
-/-- The member of the family `pairOpens U V` at index `true` is `V`. -/
+/-- The member of `pairOpens U V` at `true` is `V`. -/
 @[simp] theorem pairOpens_up_true (U V : X.Opens) :
     pairOpens U V (ULift.up true) = V := rfl
 
-/-- The member of the family `pairPieces N₀ N₁` at index `false` is `N₀`. -/
+/-- The member of `pairPieces N₀ N₁` at `false` is `N₀`. -/
 @[simp] theorem pairPieces_up_false (N₀ N₁ : F.Submodule) :
     pairPieces N₀ N₁ (ULift.up false) = N₀ := rfl
 
-/-- The member of the family `pairPieces N₀ N₁` at index `true` is `N₁`. -/
+/-- The member of `pairPieces N₀ N₁` at `true` is `N₁`. -/
 @[simp] theorem pairPieces_up_true (N₀ N₁ : F.Submodule) :
     pairPieces N₀ N₁ (ULift.up true) = N₁ := rfl
 
-/-- **Agreement for a two-member family.** The family glued by the reduction step of
-[Stacks, Tag 01PF] has two members — the quasi-compact open `U` carrying the given subsheaf and
-the affine open `V` carrying the subsheaf produced on it — and for such a family the agreement
-hypothesis is exactly that the two pieces have the same sections over the opens inside `U ⊓ V`.
-
-So the hypothesis is not an independent obligation: it *is* the conclusion
-`𝒢'|_{U ⊓ V} = 𝒢|_{U ⊓ V}` that the affine case of the source's proof has to produce. -/
+/-- Two submodules with the same sections over the opens inside `U` and `V` agree as a family over
+`U` and `V`. -/
 theorem agree_pair {U V : X.Opens} {N₀ N₁ : F.Submodule}
     (h : ∀ Z : X.Opens, Z ≤ U → Z ≤ V → N₀.obj (op Z) = N₁.obj (op Z)) :
     Agree (pairOpens.{u} U V) (pairPieces.{u} N₀ N₁) := by
@@ -202,7 +129,7 @@ theorem agree_pair {U V : X.Opens} {N₀ N₁ : F.Submodule}
   · exact (h Z hj hi).symm
   · rfl
 
-/-- The two members of `pairOpens` cover `U ⊔ V`. -/
+/-- The union of the family `pairOpens U V` is `U ⊔ V`. -/
 theorem iSup_pairOpens (U V : X.Opens) : ⨆ b, pairOpens.{u} U V b = U ⊔ V := by
   refine le_antisymm (iSup_le ?_) (sup_le ?_ ?_)
   · rintro ⟨b⟩; cases b
@@ -212,5 +139,3 @@ theorem iSup_pairOpens (U V : X.Opens) : ⨆ b, pairOpens.{u} U V b = U ⊔ V :=
   · exact le_iSup_of_le (ULift.up true) le_rfl
 
 end DCAG.AlgebraicGeometry.SubmoduleAgree
-
-end

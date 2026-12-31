@@ -2,35 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NoetherianCoherator/MayerVietorisDegreeOne.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforwardExactness
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisPushforwardTag
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.NoetherianCoherator.MayerVietorisVanishing
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
 public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 public import Preliminaries.MoreOnAlgebra.DerivedLinear
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisPushforwardTag
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforwardExactness
 
 /-!
-# Vanishing of the first higher direct image across an elementary distinguished square
+# The first higher direct image over an elementary distinguished square
 
-Let `(U ⊆ W, j_V : V ⟶ W)` be an elementary distinguished square with intersection `P`, and
-`h : W ⟶ Z` a morphism of algebraic spaces.  The degree-one case of the Mayer–Vietoris
-induction cannot be read off the derived triangle alone: `R^1 h_*G` is the cokernel of the
-degree-zero map `h_*(j_{U,*}G|_U ⊕ j_{V,*}G|_V) ⟶ h_*(j_{P,*}G|_P)`, and whether that map is onto
-depends on the map itself.  This file proves, from the short exact sequence of Stacks 08GW
-part (1), that `R^1 h_*G = 0` as soon as `R^1 a_*(G|_U) = 0`, `R^1 b_*(G|_V) = 0` and `h_*` of the
-étale component `j_{V,*}G|_V ⟶ j_{P,*}G|_P` of the sequence is an epimorphism.
+Let `(U ⊆ W, V ⟶ W)` be an elementary distinguished square with `P = U ×_W V`, and `h : W ⟶ Z` a
+morphism. Suppose that the first higher direct images of a module `G` along `U ⟶ Z` and `V ⟶ Z`
+vanish and that the direct image of `j_{V,*}(G|_V) ⟶ j_{P,*}(G|_P)` along `h` is an epimorphism.
+Then `R¹h_* G = 0`.
 
-Two facts of homological algebra are isolated first.
+## Main results
 
-* `CategoryTheory.Functor.isZero_rightDerived_one_of_shortExact`: for a left exact `F` and a
-  short exact sequence `0 ⟶ A ⟶ B ⟶ C ⟶ 0` with `R^1 F(B) = 0` and `F(B) ⟶ F(C)` onto,
-  `R^1 F(A) = 0`.
-* `CategoryTheory.Functor.isZero_rightDerived_one_map_of_comp`: for `j` left exact preserving
-  injective objects and `h` left exact, `R^1 (j ⋙ h)(M) = 0` forces `R^1 h(j M) = 0` — the
-  injectivity of `R^1 h ∘ j ⟶ R^1(h ∘ j)` in the five-term sequence of the composite.
+* `CategoryTheory.Functor.isZero_rightDerived_one_of_shortExact`: the vanishing of the first derived
+  functor on a subobject.
+* `CategoryTheory.Functor.isZero_rightDerived_one_map_of_comp`: the first derived functor of a
+  composite.
+* `AlgebraicGeometry.Space.isZero_rightDerived_one_of_eds`: the vanishing of `R¹h_* G`.
+
+## References
+
+* [Stacks Project, Tag 08GW](https://stacks.math.columbia.edu/tag/08GW)
 -/
 
 @[expose] public noncomputable section
@@ -46,9 +47,8 @@ namespace CategoryTheory.Functor
 variable {A B C : Type*} [Category* A] [Category* B] [Category* C] [Abelian A] [Abelian B]
   [Abelian C] [EnoughInjectives A]
 
-/-- **`R^1 F` vanishes on the subobject of a short exact sequence** whose middle term has
-vanishing `R^1 F` and whose quotient map becomes an epimorphism after `F`, for a left exact
-additive `F`: the connecting morphism `F(C) ⟶ R^1 F(A)` is then both zero and onto. -/
+/-- Let `F` be a left exact functor and `0 ⟶ A ⟶ B ⟶ C ⟶ 0` a short exact sequence. If `R¹F(B) = 0`
+and `F(B) ⟶ F(C)` is an epimorphism, then `R¹F(A) = 0`. -/
 theorem isZero_rightDerived_one_of_shortExact (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F]
     {S : ShortComplex A} (hS : S.ShortExact) (hB : IsZero ((F.rightDerived 1).obj S.X₂))
     (hg : Epi (F.map S.g)) : IsZero ((F.rightDerived 1).obj S.X₁) := by
@@ -63,21 +63,14 @@ theorem isZero_rightDerived_one_of_shortExact (F : A ⥤ B) [F.Additive] [Preser
     (D.exact_δ₁ hS 0).epi_f_iff.1 hg0 ▸ (D.exact_δ₂ hS 0).epi_f (hB.eq_of_tgt _ _)
   exact IsZero.of_epi_zero ((D.functor 0).obj S.X₃) ((D.functor (0 + 1)).obj S.X₁)
 
-/-- An additive left exact functor carries an epimorphism `R⁰F(g)` to an epimorphism `F(g)`, the
-two being identified by `Functor.rightDerivedZeroIsoSelf`. -/
+/-- Let `F` be left exact and additive. If `R⁰F(g)` is an epimorphism, then so is `F(g)`. -/
 theorem epi_map_of_epi_rightDerived_zero_map (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F]
     {X Y : A} (g : X ⟶ Y) (hg : Epi ((F.rightDerived 0).map g)) : Epi (F.map g) := by
   rw [← NatIso.naturality_1 F.rightDerivedZeroIsoSelf g]
   infer_instance
 
-/-- **The injectivity of `R¹h ∘ j ⟶ R¹(h ∘ j)`**, in vanishing form.  For `j` additive, left
-exact and preserving injective objects and `h` additive and left exact, `R¹(j ⋙ h)(M) = 0`
-forces `R¹h(j M) = 0`.
-
-Embed `M` into an injective `I` with cokernel `Q`.  The vanishing makes `(j ⋙ h)(I) ⟶ (j ⋙ h)(Q)`
-onto; that map factors through `h` of the cokernel `C` of `j(M) ⟶ j(I)`, followed by `h` of the
-monomorphism `C ⟶ j(Q)`, which is therefore invertible, so `h(j I) ⟶ h(C)` is onto; and `j I`
-is injective, so the long exact sequence of `0 ⟶ j M ⟶ j I ⟶ C ⟶ 0` gives the claim. -/
+/-- Let `j` and `h` be left exact additive functors such that `j` preserves injective objects. If
+the first right derived functor of `h ∘ j` vanishes at `M`, then `R¹h(j M) = 0`. -/
 theorem isZero_rightDerived_one_map_of_comp {A' : Type*} [Category* A'] [Abelian A']
     [EnoughInjectives A'] (j : A' ⥤ A) [j.Additive] [PreservesFiniteLimits j]
     [j.PreservesInjectiveObjects] (h : A ⥤ B) [h.Additive] [PreservesFiniteLimits h] (M : A')
@@ -106,9 +99,8 @@ theorem isZero_rightDerived_one_map_of_comp {A' : Type*} [Category* A'] [Abelian
     (Functor.isZero_rightDerived_obj_injective_succ h 0 _)
     (by rwa [← epi_comp_iff_of_isIso _ (h.map m), hfac])
 
-/-- The Mayer–Vietoris shape of `isZero_rightDerived_one_of_shortExact`: for a short exact
-sequence `0 ⟶ X ⟶ Y₁ ⊞ Y₂ ⟶ Z ⟶ 0` whose second map is `(a, -b)`, `R¹F(X) = 0` as soon as
-`R¹F(Y₁) = R¹F(Y₂) = 0` and `F(b)` is an epimorphism. -/
+/-- Let `F` be left exact and `0 ⟶ X ⟶ Y₁ ⊞ Y₂ ⟶ Z ⟶ 0` a short exact sequence with second map `(a,
+-b)`. If `R¹F(Y₁) = R¹F(Y₂) = 0` and `F(b)` is an epimorphism, then `R¹F(X) = 0`. -/
 theorem isZero_rightDerived_one_of_shortExact_biprod (F : A ⥤ B) [F.Additive]
     [PreservesFiniteLimits F] {X Y₁ Y₂ Z : A} {f : X ⟶ Y₁ ⊞ Y₂} {a : Y₁ ⟶ Z} {b : Y₂ ⟶ Z}
     {w : f ≫ biprod.desc a (-b) = 0} (hS : (ShortComplex.mk f (biprod.desc a (-b)) w).ShortExact)
@@ -134,8 +126,8 @@ variable {A D E : Type*} [Category* A] [Category* D] [Category* E]
   {LV : D ⥤ A} (sV : LV ⊣ rV) {LP : E ⥤ A} (sP : LP ⊣ rP)
   (e : rV ⋙ rS ≅ rP)
 
-/-- The comparison of left adjoints attached to a factorization `rV ⋙ rS ≅ rP` is the adjoint
-transpose of the restricted unit, written out. -/
+/-- The map of left adjoints of a factorization `rP ≅ rV ⋙ rS` is adjoint to the unit of the
+adjunction of `rS`. -/
 theorem factorLeftAdjointComparison_app_eq_map_factorUnit_comp_counit (F : A) :
     (Adjunction.factorLeftAdjointComparison rV rS rP e sP sV).app F =
       LP.map ((Adjunction.factorUnit rV rS rP e sV).app F) ≫ sP.counit.app ((rV ⋙ LV).obj F) := by
@@ -143,8 +135,9 @@ theorem factorLeftAdjointComparison_app_eq_map_factorUnit_comp_counit (F : A) :
     Adjunction.homEquiv_unit]
   simp
 
-/-- The identity in `E` behind `conjugateEquiv_factorLeftAdjointComparison_app`: both sides are
-`e⁻¹ ≫ rS(ε_V) ≫ e`. -/
+/-- Let `rP ≅ rV ⋙ rS`. The two maps from `rP (pV (rV G))` to `rP G` agree that are given by the
+unit and the counit of the adjunction of `rS`, and by the unit of the factorization, each with the
+counits of the adjunctions of `rV`. -/
 theorem factorUnit_comp_map_eq_restrictionUnit_comp (G : A) :
     rP.map (pV.map (adjS.unit.app (rV.obj G))) ≫ e.inv.app (pV.obj (pS.obj (rS.obj (rV.obj G)))) ≫
         rS.map (adjV.counit.app (pS.obj (rS.obj (rV.obj G)))) ≫
@@ -172,11 +165,9 @@ theorem factorUnit_comp_map_eq_restrictionUnit_comp (G : A) :
     simp
   exact hL.trans hR.symm
 
-/-- **The conjugate of the comparison of left adjoints attached to a factorization is the
-pushforward of the restriction unit.**  For `rP ≅ rV ⋙ rS`, with right adjoints `pV`, `pS`, `pP`
-and left adjoints `LV ⊣ rV`, `LP ⊣ rP`, the conjugate `rV ⋙ pV ⟶ rP ⋙ pP` of the comparison
-`rP ⋙ LP ⟶ rV ⋙ LV` is `pV` applied to the unit of `rS ⊣ pS`, followed by the canonical
-isomorphism `pS ⋙ pV ≅ pP` and `pP` of `e`. -/
+/-- Let `rP ≅ rV ⋙ rS` be functors with left adjoints `LP`, `LV` and right adjoints `pP`, `pV`,
+`pS`. The conjugate `rV ⋙ pV ⟶ rP ⋙ pP` of the map `rP ⋙ LP ⟶ rV ⋙ LV` is `pV` of the unit of `rS ⊣
+pS`, up to `pS ⋙ pV ≅ pP`. -/
 theorem conjugateEquiv_factorLeftAdjointComparison_app (G : A) :
     (conjugateEquiv (adjV.comp sV) (adjP.comp sP)
       (Adjunction.factorLeftAdjointComparison rV rS rP e sP sV)).app G =
@@ -192,10 +183,7 @@ theorem conjugateEquiv_factorLeftAdjointComparison_app (G : A) :
         rP.map (LP.map ((Adjunction.factorUnit rV rS rP e sV).app (pV.obj (rV.obj G))) ≫
           sP.counit.app (LV.obj (rV.obj (pV.obj (rV.obj G))))) =
         (Adjunction.factorUnit rV rS rP e sV).app (pV.obj (rV.obj G)) := by
-      have hn := sP.unit.naturality ((Adjunction.factorUnit rV rS rP e sV).app (pV.obj (rV.obj G)))
-      simp only [Functor.id_map, Functor.comp_map, Functor.id_obj, Functor.comp_obj] at hn
-      rw [rP.map_comp, ← Category.assoc, ← hn, Category.assoc, sP.right_triangle_components,
-        Category.comp_id]
+      simp
     rw [conjugateEquiv_apply_app]
     simp only [Adjunction.comp_unit_app, Adjunction.comp_counit_app, Functor.comp_map,
       Functor.comp_obj, factorLeftAdjointComparison_app_eq_map_factorUnit_comp_counit,
@@ -212,8 +200,7 @@ theorem conjugateEquiv_factorLeftAdjointComparison_app (G : A) :
             adjS.counit.app (rS.obj (rV.obj G)) ≫ e.hom.app G) := by
     rw [conjugateEquiv_apply_app]
     simp only [Adjunction.comp_counit_app, Functor.comp_obj, Functor.map_comp, Category.assoc]
-    rw [← adjP.unit_naturality_assoc]
-    rfl
+    exact (adjP.unit_naturality_assoc _ _).symm
   rw [hL, hR, factorUnit_comp_map_eq_restrictionUnit_comp]
 
 end ConjugateComparison
@@ -230,15 +217,14 @@ attribute [local instance 5000] modulePushforward_additive
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The direct image along an étale morphism preserves injective objects: its left adjoint, the
-restriction, is exact. -/
+/-- The direct image along an étale morphism preserves injective modules. -/
 theorem preservesInjectiveObjects_modulePushforward_of_isEtale {X Y : AlgebraicSpaces B S hS}
     (i : Y ⟶ X) (hi : IsEtale B S hS i.hom) :
     (modulePushforward B S hS i).PreservesInjectiveObjects :=
   Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
     (etaleModulePullbackAdjunction B S hS i hi)
 
-/-- `R¹h_*(j_*M) = 0` as soon as `R¹(j ≫ h)_*M = 0`, for `j` étale. -/
+/-- Let `j` be étale. If `R¹(h ∘ j)_* M = 0`, then `R¹h_*(j_* M) = 0`. -/
 theorem isZero_rightDerived_one_modulePushforward_obj_of_isEtale {X Y Z : AlgebraicSpaces B S hS}
     (j : Y ⟶ X) (hj : IsEtale B S hS j.hom) (h : X ⟶ Z) (M : Modules.{u, u} B S hS Y.1 Y.2)
     (hM : IsZero (((modulePushforward B S hS (j ≫ h)).rightDerived 1).obj M)) :
@@ -258,9 +244,9 @@ variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
   {Z : AlgebraicSpaces B S hS} (h : W ⟶ Z)
 
-/-- **The degree-one step of a higher-direct-image vanishing across an elementary distinguished
-square.**  `R¹h_*G = 0` as soon as `R¹a_*(G|_U) = 0`, `R¹b_*(G|_V) = 0` and `h_*` carries the étale
-component `j_{V,*}(G|_V) ⟶ j_{P,*}(G|_P)` of the Mayer–Vietoris sequence to an epimorphism. -/
+/-- Let `(U ⊆ W, V ⟶ W)` be an elementary distinguished square with intersection `P`, and `h : W ⟶
+Z`. If the first higher direct images of `G` along `U ⟶ Z` and `V ⟶ Z` vanish, and `h_*` maps
+`j_{V,*}(G|_V) ⟶ j_{P,*}(G|_P)` to an epimorphism, then `R¹h_* G = 0`. -/
 theorem isZero_rightDerived_one_of_eds (G : Modules.{u, u} B S hS W.1 W.2)
     (hU : IsZero (((modulePushforward B S hS (edsOpenHom B S hS hsq ≫ h)).rightDerived 1).obj
         ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -282,10 +268,8 @@ theorem isZero_rightDerived_one_of_eds (G : Modules.{u, u} B S hS W.1 W.2)
     (isZero_rightDerived_one_modulePushforward_obj_of_isEtale B S hS _
       (isEtale_edsEtaleHom B S hS hsq) h _ hV) hepi
 
-/-- **`h_*` of the étale component of the Mayer–Vietoris sequence is onto** as soon as
-`b_*` of the restriction unit `G|_V ⟶ q_*(G|_P)` along `q : P ⟶ V` is, `b` being the
-restriction of `h` to `V`: by `CategoryTheory.conjugateEquiv_factorLeftAdjointComparison_app`
-the étale component is `j_{V,*}` of that unit followed by isomorphisms. -/
+/-- Let `b` be the restriction of `h` to `V` and `q : P ⟶ V`. If `b_*(G|_V) ⟶ b_* q_*(G|_P)` is an
+epimorphism, then so is `h_*` of `j_{V,*}(G|_V) ⟶ j_{P,*}(G|_P)`. -/
 theorem epi_modulePushforward_map_conjugate_edsShriekEtaleComparison
     (G : Modules.{u, u} B S hS W.1 W.2)
     (hη : Epi ((modulePushforward B S hS (edsEtaleHom B S hS hsq ≫ h)).map

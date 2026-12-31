@@ -47,7 +47,7 @@ grep -rlE --include='*.lean' '^(From|Added to) AxiomMath/Stacks \(' library | se
 for r in "${ROOTS[@]}"; do
   f="library/${r//.//}"; [ -f "$f.lean" ] || f="library/lean/$r"
   cat "$f.lean" $([ ! -d "$f" ] || find "$f" -name '*.lean')
-done | sed -nE 's/^(public )?import (.*)/\2/p' | grep -vE '^DerivedCategoriesAndAlgebraicGeometry(Spaces|Full)?(\.|$)' > "$tmp/modules"
+done | sed -nE 's/^(public )?import (.*)/\2/p' | grep -vE '^(DerivedCategoriesAndAlgebraicGeometry(Spaces|Full)?|Mathlib)(\.|$)' > "$tmp/modules"
 if [ ${#ROOTS[@]} -eq 4 ]; then
   find library -mindepth 2 -name '*.lean' -not -path 'library/lean/*' | sed 's|^library/||; s/\.lean$//; s|/|.|g' | grep -vxFf "$tmp/taken" >> "$tmp/modules"
 fi

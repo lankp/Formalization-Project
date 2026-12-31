@@ -2,46 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Chow/ProjectiveBundleFormula/FreeTower/ProjMapTwist.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundleFormula.FreeTower.Hyperplane
+public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundleFormula.FreeTower.TautologicalTuple
+public import SchemeTheory.ChowHomologyAndChernClasses.ZeroScheme.Pullback
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Twist.Comparison
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjDegreeOne.Epi
-public import SchemeTheory.ConstructionsOfSchemes.ProjDegreeOneTriv.Basic
-public import Preliminaries.SheavesOfModules.ProjTwistMono.Trivialized
-public import Preliminaries.ModulesOnSites.Sheaf.StalkEpiMono
-public import SchemeTheory.ChowHomologyAndChernClasses.ZeroSchemePullback.Basic
 
 /-!
-# The twist comparison of `Proj.map` into projective space
+# The pullback of `𝒪(1)` along a morphism to projective space
 
-Let `φ : ℤ[T₀, …, Tₙ] →+*ᵍ ℬ` be a homomorphism of graded rings such that the images `φ(Tᵢ)`
-generate the irrelevant ideal of `ℬ`, so that `Proj.map φ : Proj ℬ ⟶ ℙⁿ_ℤ` is defined
-everywhere. The canonical comparison `θ : (Proj.map φ)^*𝒪(1) ⟶ 𝒪_{Proj ℬ}(1)` of
-`DCAG.ProjTwistComparison.twistMap` carries the pulled-back coordinate `Tᵢ` to the section of
-`𝒪(1)` attached to `φ(Tᵢ)`, and it is an isomorphism of invertible sheaves. So the pullback of
-`(𝒪(1), (T₀, …, Tₙ))` along `Proj.map φ` is `(𝒪(1), (φ(T₀), …, φ(Tₙ)))`.
+Let `φ : ℤ[T₀, …, Tₙ] →+*ᵍ ℬ` be a homomorphism of graded rings such that the `φ(Tᵢ)` generate the
+irrelevant ideal of `ℬ`. The pullback of `𝒪(1)` along `Proj ℬ ⟶ ℙⁿ_ℤ` is `𝒪(1)`, and the pullback of
+`Tᵢ` is `φ(Tᵢ)`.
 
-An invertible module with `n + 1` global sections which is identified with the tautological pair
-of a morphism `g` to `ℙⁿ_ℤ` on an open cover is the pullback of `𝒪(1)` along `g`.
+## Main definitions
+
+* `DCAG.Chow.FreeTower.projMap`: `Proj.map φ`, as a morphism to the integral model of projective
+  space.
+* `DCAG.Chow.FreeTower.projMapTwistIso`: the pullback of `𝒪(1)` along `Proj.map φ` is `𝒪(1)`.
+* `DCAG.Chow.FreeTower.IsTautologicalOn`: `L` with the sections `s` is identified with the
+  tautological pair of `g` after pullback along `c`.
 
 ## Main results
 
-* `DCAG.Chow.FreeTower.twistMap_degreeSection`: `θ` carries the pullback of the section
-  attached to `a` to the section attached to `φ a`.
-* `DCAG.Chow.FreeTower.isIso_twistMap_of_cover`: `θ` is an isomorphism.
-* `DCAG.Chow.FreeTower.projMapTwistIso`: the isomorphism `(Proj.map φ)^*𝒪(1) ≅ 𝒪(1)`, and
-  `DCAG.Chow.FreeTower.projMapTwistIso_pullbackCoordSection`: it carries the pullback of `Tᵢ`
-  to the section attached to `φ(Tᵢ)`.
-* `DCAG.Chow.FreeTower.exists_iso_pullback_of_isTautologicalOn`: local identifications with the
-  tautological pair give a global one.
+* `DCAG.Chow.FreeTower.isIso_twistMap_of_cover`: the twist comparison of `Proj.map φ` is an
+  isomorphism when the standard opens of the images of degree-one elements cover `Proj ℬ` and
+  `𝒪_{Proj ℬ}(1)` and `𝒪_{Proj 𝒜}(1)` are invertible.
+* `DCAG.Chow.FreeTower.projMapTwistIso_pullbackCoordSection`: under
+  `DCAG.Chow.FreeTower.projMapTwistIso`, the pullback of `Tᵢ` along `Proj.map φ` is the section
+  attached to `φ(Tᵢ)`.
+* `DCAG.Chow.FreeTower.generatesStalks_of_isTautologicalOn`: if on an open cover of `P` the pair
+  `(L, s)` is identified with the tautological pair of `g`, compatibly with the sections, then the
+  sections `s` generate the stalks of `L`.
+* `DCAG.Chow.FreeTower.exists_iso_pullback_of_isTautologicalOn`: if on an open cover of `P` the pair
+  `(L, s)` is identified with the tautological pair of `g`, compatibly with the sections, then `L`
+  is the pullback of `𝒪(1)` along `g`, with `s` going to the pulled-back coordinates.
 
 ## References
 
 * [Stacks Project, Tag 01MY](https://stacks.math.columbia.edu/tag/01MY)
-* [Stacks Project, Tag 01MS](https://stacks.math.columbia.edu/tag/01MS)
 * [Stacks Project, Tag 01NE](https://stacks.math.columbia.edu/tag/01NE)
 -/
 
@@ -92,7 +95,7 @@ theorem twistMap_degreeSection (a : 𝒜 1) :
   refine (DCAG.AlgebraicGeometry.RelativeProjDegreeOne.app_homEquiv_symm
     (AlgebraicGeometry.Proj.map φ hφ)
     (DCAG.ProjTwistComparison.pushforwardTwistMap φ hφ ((1 : ℕ) : ℤ)) ⊤ _).trans ?_
-  refine Subtype.ext (funext fun y => ?_)
+  refine Subtype.ext (funext fun y ↦ ?_)
   change DCAG.ProjTwistComparison.fibreMap φ hφ y.1 ((degreeSection 𝒜 1 a).1 ⟨_, trivial⟩) = _
   rw [degreeSection_apply]
   refine (DCAG.ProjTwistComparison.fibreMap_mk φ hφ y.1 (a : A) 1).trans ?_
@@ -101,16 +104,16 @@ theorem twistMap_degreeSection (a : 𝒜 1) :
   exact Subtype.ext (map_one φ)
 
 
-/-- The twist comparison `(Proj.map φ)^*𝒪(1) ⟶ 𝒪(1)` is an epimorphism as soon as the standard
-opens of the images of degree-one elements cover `Proj ℬ`. -/
+/-- The twist comparison `(Proj.map φ)^*𝒪(1) ⟶ 𝒪(1)` is an epimorphism as soon as the standard opens
+of the images of degree-one elements cover `Proj ℬ`. -/
 theorem epi_twistMap_of_cover
     (hcov : ∀ x : AlgebraicGeometry.Proj ℬ, ∃ a : 𝒜 1,
       x ∈ AlgebraicGeometry.Proj.basicOpen ℬ (φ a)) :
     Epi (DCAG.ProjTwistComparison.twistMap φ hφ ((1 : ℕ) : ℤ)) := by
-  refine DCAG.SheafOfModules.StalkEpiMono.epi_of_exists_sections _ fun U t x hx => ?_
+  refine DCAG.SheafOfModules.StalkEpiMono.epi_of_exists_sections _ fun U t x hx ↦ ?_
   obtain ⟨a, ha⟩ := hcov x
   set V : (AlgebraicGeometry.Proj ℬ).Opens := U ⊓ AlgebraicGeometry.Proj.basicOpen ℬ (φ a)
-  have hVb : V ≤ ProjectiveSpectrum.basicOpen ℬ (φ a) := fun _ h => h.2
+  have hVb : V ≤ ProjectiveSpectrum.basicOpen ℬ (φ a) := fun _ h ↦ h.2
   have hVU : V ≤ U := inf_le_left
   obtain ⟨r, hr⟩ := (DCAG.AlgebraicGeometry.ProjDegreeOneTriv.bijective_smul_degreeOneSection
     ℬ (φ.map_mem a.2) hVb).2 ((twistingSheaf ℬ ((1 : ℕ) : ℤ)).val.map (homOfLE hVU).op t)
@@ -123,17 +126,17 @@ theorem epi_twistMap_of_cover
     (DCAG.ProjTwistComparison.twistMap φ hφ ((1 : ℕ) : ℤ)) (le_top : V ≤ ⊤) s₀ r).trans ?_
   rwa [twistMap_degreeSection]
 
-/-- The twist comparison of `Proj.map φ` is an isomorphism when the standard opens of the images
-of degree-one elements cover `Proj ℬ` and `𝒪_{Proj ℬ}(1)` and `𝒪_{Proj 𝒜}(1)` are invertible. -/
+/-- The twist comparison of `Proj.map φ` is an isomorphism when the standard opens of the images of
+degree-one elements cover `Proj ℬ` and `𝒪_{Proj ℬ}(1)` and `𝒪_{Proj 𝒜}(1)` are invertible. -/
 theorem isIso_twistMap_of_cover
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj ℬ).presheaf
+    [DCAG.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj ℬ).presheaf
       (AlgebraicGeometry.Proj ℬ).ringCatSheaf.2 (twistingSheaf ℬ ((1 : ℕ) : ℤ))]
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj 𝒜).presheaf
+    [DCAG.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj 𝒜).presheaf
       (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.2 (twistingSheaf 𝒜 ((1 : ℕ) : ℤ))]
     (hcov : ∀ x : AlgebraicGeometry.Proj ℬ, ∃ a : 𝒜 1,
       x ∈ AlgebraicGeometry.Proj.basicOpen ℬ (φ a)) :
     IsIso (DCAG.ProjTwistComparison.twistMap φ hφ ((1 : ℕ) : ℤ)) :=
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj ℬ).presheaf
+  have : DCAG.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj ℬ).presheaf
       (AlgebraicGeometry.Proj ℬ).ringCatSheaf.2
       ((Scheme.Modules.pullback (AlgebraicGeometry.Proj.map φ hφ)).obj
         (twistingSheaf 𝒜 ((1 : ℕ) : ℤ))) :=
@@ -144,8 +147,6 @@ theorem isIso_twistMap_of_cover
 
 end General
 
-
-/-! ### The tautological pair of `Proj.map` into projective space -/
 
 section Coord
 
@@ -173,19 +174,19 @@ theorem exists_mem_basicOpen_map_X (x : AlgebraicGeometry.Proj ℬ) :
       (⊤ : (projectiveSpaceAtUniverse.{u} m).Opens) from trivial))
   exact ⟨i, hi⟩
 
-variable [AlgebraicGeometry.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj ℬ).presheaf
+variable [DCAG.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj ℬ).presheaf
   (AlgebraicGeometry.Proj ℬ).ringCatSheaf.2 (twistingSheaf ℬ ((1 : ℕ) : ℤ))]
 
 /-- The pullback of `𝒪(1)` along `Proj.map φ` is `𝒪(1)`. -/
 def projMapTwistIso :
     (Scheme.Modules.pullback (projMap φ hφ)).obj
         (twistingSheafAtUniverse.{u} m) ≅ twistingSheaf ℬ ((1 : ℕ) : ℤ) :=
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible
+  have : DCAG.SheafOfModules.IsInvertible
       (AlgebraicGeometry.Proj (coordGrading.{u} m)).presheaf
       (AlgebraicGeometry.Proj (coordGrading.{u} m)).ringCatSheaf.2
       (twistingSheaf (coordGrading.{u} m) ((1 : ℕ) : ℤ)) :=
     isInvertible_twistingSheafAtUniverse m
-  have := isIso_twistMap_of_cover φ hφ fun x => by
+  have := isIso_twistMap_of_cover φ hφ fun x ↦ by
     obtain ⟨i, hi⟩ := exists_mem_basicOpen_map_X φ hφ x
     exact ⟨⟨MvPolynomial.X i, X_mem_coordGrading_one i⟩, hi⟩
   asIso (DCAG.ProjTwistComparison.twistMap φ hφ ((1 : ℕ) : ℤ))
@@ -200,15 +201,13 @@ theorem projMapTwistIso_pullbackCoordSection (i : Fin (m + 1)) :
 
 end Coord
 
-/-! ### From local identifications to a global one -/
-
 section LocalToGlobal
 
 variable {P : Scheme.{u}} {n : ℕ} (L : P.Modules) [DCAG.Ample.IsInvertibleModule P L]
   (s : Fin (n + 1) → Γ(L, ⊤)) (g : P ⟶ projectiveSpaceAtUniverse.{u} n)
 
-/-- `L` with the sections `s` is identified with the tautological pair of `g` after pullback
-along `c`. -/
+/-- `L` with the sections `s` is identified with the tautological pair of `g` after pullback along
+`c`. -/
 def IsTautologicalOn {Y : Scheme.{u}} (c : Y ⟶ P) : Prop :=
   ∃ δ : (Scheme.Modules.pullback c).obj L ≅
       (Scheme.Modules.pullback (c ≫ g)).obj (twistingSheafAtUniverse.{u} n),
@@ -217,8 +216,7 @@ def IsTautologicalOn {Y : Scheme.{u}} (c : Y ⟶ P) : Prop :=
 
 variable {L s g}
 
-/-- `pullbackGlobalSections` agrees with
-`DCAG.NonvanishingPullback.pullbackGlobalSection`. -/
+/-- `pullbackGlobalSections` agrees with `DCAG.NonvanishingPullback.pullbackGlobalSection`. -/
 theorem pullbackGlobalSections_eq_nonvanishingPullback {X Y : Scheme.{u}} (f : X ⟶ Y)
     (M : Y.Modules) (t : Γ(M, ⊤)) :
     pullbackGlobalSections f M t = DCAG.NonvanishingPullback.pullbackGlobalSection f M t := by
@@ -233,7 +231,7 @@ theorem generatesStalks_of_isTautologicalOn
     (h : ∀ x : P, ∃ (Y : Scheme.{u}) (c : Y ⟶ P) (_ : IsOpenImmersion c),
       x ∈ Set.range c.base ∧ IsTautologicalOn L s g c) :
     GeneratesStalks s := by
-  refine DCAG.AmpleImmersionReduction.generatesStalks_of_forall_exists_mem _ fun x => ?_
+  refine DCAG.AmpleImmersionReduction.generatesStalks_of_forall_exists_mem _ fun x ↦ ?_
   obtain ⟨Y, c, _, ⟨y, rfl⟩, δ, hδ⟩ := h x
   obtain ⟨i, hi⟩ := exists_mem_nvCover_of_generatesStalks _ (tautological (c ≫ g)).generates y
   refine ⟨i, ?_⟩
@@ -244,9 +242,9 @@ theorem generatesStalks_of_isTautologicalOn
   rw [pullbackGlobalSections_eq_nonvanishingPullback] at hi'
   exact (DCAG.NonvanishingPullback.mem_nonvanishingLocus_pullback_iff c L (s i) y).mp hi'
 
-/-- If on an open cover of `P` the pair `(L, s)` is
-identified with the tautological pair of `g`, compatibly with the sections, then `L` is the
-pullback of `𝒪(1)` along `g`, with `s` going to the pulled-back coordinates. -/
+/-- If on an open cover of `P` the pair `(L, s)` is identified with the tautological pair of `g`,
+compatibly with the sections, then `L` is the pullback of `𝒪(1)` along `g`, with `s` going to the
+pulled-back coordinates. -/
 theorem exists_iso_pullback_of_isTautologicalOn
     (h : ∀ x : P, ∃ (Y : Scheme.{u}) (c : Y ⟶ P) (_ : IsOpenImmersion c),
       x ∈ Set.range c.base ∧ IsTautologicalOn L s g c) :
@@ -260,11 +258,11 @@ theorem exists_iso_pullback_of_isTautologicalOn
   set g' := (pointsEquiv P n).symm ⟦t⟧
   have hg' : Isomorphic (tautological g') t := isomorphic_tautological_pointsEquiv_symm t
   have hloc : ∀ {Y : Scheme.{u}} (c : Y ⟶ P), IsTautologicalOn L s g c → c ≫ g' = c ≫ g :=
-    fun c ⟨δ, hδ⟩ => eq_of_isomorphic_tautological (isomorphic_trans
+    fun c ⟨δ, hδ⟩ ↦ eq_of_isomorphic_tautological (isomorphic_trans
       (isomorphic_tautological_comp c g')
       (isomorphic_trans (pullbackTuple_isomorphic c hg') ⟨δ, hδ⟩))
   have hgg : g' = g := by
-    refine Scheme.hom_ext_of_forall _ _ fun x => ?_
+    refine Scheme.hom_ext_of_forall _ _ fun x ↦ ?_
     obtain ⟨Y, c, _, hx, hc⟩ := h x
     refine ⟨c.opensRange, hx, ?_⟩
     rw [← Scheme.Hom.isoOpensRange_inv_comp c, Category.assoc, Category.assoc, hloc c hc]
@@ -273,5 +271,3 @@ theorem exists_iso_pullback_of_isTautologicalOn
 end LocalToGlobal
 
 end DCAG.Chow.FreeTower
-
-end

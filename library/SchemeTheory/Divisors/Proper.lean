@@ -2,60 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/Proper.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Noetherian
+import Preliminaries.Tags.EgaSgaAttribute
 public import SchemeTheory.Divisors.AlgebraicGeometry.Blowup.Basic
 public import SchemeTheory.Divisors.ReesSheafData
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The blowup of a scheme is separated, and proper when the centre is of finite type
+# Blowups are separated and proper
 
-`library/SchemeTheory/Divisors/ReesSheafData.lean` constructs the blowup
-`DCAG.Blowup.blowUp ℐ` of a scheme `S` in a quasi-coherent sheaf of ideals `ℐ`, together with
-its structure morphism `DCAG.Blowup.blowUpToBase ℐ`, and pins it down by
-`DCAG.Blowup.isPullback_blowUpChart`: over an affine open `U` of `S` the blowup is the ordinary
-`Proj` of the Rees algebra of `ℐ(U)`.
-`library/SchemeTheory/Divisors/AlgebraicGeometry/Blowup/Basic.lean` proves
-that this affine model is separated over its base, and proper over it when the ring is
-Noetherian.
-
-This file transports both statements to the global blowup. Separatedness and properness are
-Zariski-local on the target, and the chart square exhibits the restriction of `blowUpToBase ℐ`
-to an affine open `U` as the structure morphism of the affine model over `ℐ(U)`.
-
-The properness hypothesis is weakened on the way: `AlgebraicGeometry.Proj.instIsProper` asks for
-`Algebra.FiniteType (𝒜 0) A`, and for the Rees algebra `Mathlib.RingTheory.ReesAlgebra` supplies
-that from `Ideal.FG` alone through `reesAlgebra.fg`. So properness of the blowup needs only that
-`ℐ` is of finite type — the hypothesis under which Stacks tag 02NS asserts projectivity — and the
-Noetherian case is the special case where every ideal is finitely generated.
+The blowup of a scheme in an ideal sheaf `ℐ` is separated. It is proper if `ℐ` is of finite type,
+thus if the scheme is locally Noetherian. Both statements are local on the target and hold for
+`Proj` of the Rees algebra of an ideal.
 
 ## Main results
 
-* `DCAG.Blowup.isProper_toSpec_of_fg`: the blowup of an affine scheme in a finitely generated
-  ideal is proper over its base, and `DCAG.Blowup.compactSpace_of_fg`: hence quasi-compact.
-* `DCAG.Blowup.of_forall_toSpec`: a morphism property which is Zariski-local on the target
-  holds for `DCAG.Blowup.blowUpToBase ℐ` as soon as it holds for every affine model.
-* `DCAG.Blowup.instIsSeparatedBlowUpToBase`: the blowup is separated over its base, with no
-  hypothesis on `ℐ` or on `S`.
-* `DCAG.Blowup.isProper_blowUpToBase`: the blowup is proper over its base when `ℐ` is of
-  finite type, and `DCAG.Blowup.instIsProperBlowUpToBase` is the instance for a locally
-  Noetherian base.
-
-## Implementation notes
-
-`DCAG.Blowup.blowUpSpec` is a `def`, not an `abbrev`, so its unfolding to `Proj (reesGrading I)`
-is definitional but not syntactic. Rewriting across that boundary fails with the usual
-"target not type-correct at `implicit` transparency" note; the two places where the boundary is
-crossed therefore finish with `exact` and with `rfl`, both of which check at default
-transparency.
-
-Tag 02NS asserts more, that the blowup in an ideal sheaf of finite type is a **projective**
-morphism, through a closed immersion into `𝐏(ℐ)`; it is
-`AlgebraicGeometry.isProjective_blowUpToBase`.
+* `DCAG.Blowup.of_forall_toSpec`: a property that is local on the target holds for the blowup if it
+  does over the affine opens.
+* `DCAG.Blowup.isProper_blowUpToBase`: the blowup in an ideal sheaf of finite type is proper.
 
 ## References
 
@@ -76,22 +44,18 @@ section Affine
 
 variable {R : Type u} [CommRing R] (I : Ideal R)
 
-/-- The Rees algebra of a finitely generated ideal is of finite type over the base ring. This is
-`reesAlgebra.fg` read through `Subalgebra.fg_top`, and it is what replaces the Noetherian
-hypothesis of `DCAG.Blowup.instFiniteTypeReesGradingZero`. -/
+/-- The Rees algebra of a finitely generated ideal of `R` is of finite type over `R`. -/
 theorem finiteType_reesAlgebra_of_fg (hI : I.FG) : Algebra.FiniteType R (reesAlgebra I) :=
   ⟨(reesAlgebra I).fg_top.mpr (reesAlgebra.fg hI)⟩
 
-/-- The Rees algebra of a finitely generated ideal is of finite type over the degree-zero part of
-its grading, which is the hypothesis of `AlgebraicGeometry.Proj.instIsProper`. -/
+/-- The Rees algebra of a finitely generated ideal is of finite type over its part of degree zero.
+-/
 theorem finiteType_reesGradingZero_of_fg (hI : I.FG) :
     Algebra.FiniteType (reesGrading I 0) (reesAlgebra I) :=
   have := finiteType_reesAlgebra_of_fg I hI
   Algebra.FiniteType.of_restrictScalars_finiteType R _ _
 
-/-- **The blowup of an affine scheme in a finitely generated ideal is proper over its base.** No
-Noetherian hypothesis is needed: finite generation of `I` already makes the Rees algebra of
-finite type, and `Proj 𝒜 ⟶ Spec 𝒜₀` is proper for every grading of a finite-type algebra. -/
+/-- The blowup of an affine scheme in a finitely generated ideal is proper. -/
 theorem isProper_toSpec_of_fg (hI : I.FG) : IsProper (toSpec I) := by
   have := finiteType_reesGradingZero_of_fg I hI
   change IsProper (Proj.toSpecZero (reesGrading I) ≫
@@ -103,20 +67,16 @@ end Affine
 
 variable {S : Scheme.{u}} (ℐ : S.IdealSheafData)
 
-/-- The chart morphism of the blowup over an affine open `U` of the base is the structure
-morphism of the affine model over `ℐ(U)`, followed by the identification of `Spec Γ(S, U)` with
-`U`. -/
+/-- The morphism from the chart of the blowup over an affine open `U` to `U` is the affine blowup in
+`ℐ(U)`, followed by the isomorphism of the spectrum with `U`. -/
 theorem chartToOpen_eq (U : S.affineOpens) :
     DCAG.RelativeProj.chartToOpen (fun W : S.affineOpens ↦ reesGrading (ℐ.ideal W)) U
         (reesBase ℐ U) =
       toSpec (ℐ.ideal U) ≫ (DCAG.RelativeProj.isAffineOpen U).isoSpec.inv :=
   rfl
 
-/-- **A morphism property which is Zariski-local on the target holds for the blowup morphism as
-soon as it holds for every affine model.** The chart square `DCAG.Blowup.isPullback_blowUpChart`
-and the restriction square of `blowUpToBase ℐ` to `U` are pullbacks of the same cospan, so their
-apexes are isomorphic over `U`; the property then transfers along that isomorphism and along the
-isomorphism `Spec Γ(S, U) ≅ U`. -/
+/-- Let `P` be a property of morphisms that is local on the target. The blowup in `ℐ` has `P` if the
+affine blowups in the ideals `ℐ(U)` have it. -/
 theorem of_forall_toSpec (P : MorphismProperty Scheme.{u}) [IsZariskiLocalAtTarget P]
     (h : ∀ U : S.affineOpens, P (toSpec (ℐ.ideal U))) : P (blowUpToBase ℐ) := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (fun U : S.affineOpens ↦ (U : S.Opens))
@@ -127,21 +87,16 @@ theorem of_forall_toSpec (P : MorphismProperty Scheme.{u}) [IsZariskiLocalAtTarg
     (isPullback_blowUpChart ℐ U).isoIsPullback_hom_fst _ _ hres, chartToOpen_eq]
   exact (P.cancel_right_of_respectsIso (toSpec (ℐ.ideal U)) _).mpr (h U)
 
-/-- **The blowup of a scheme in a quasi-coherent sheaf of ideals is separated over its base.** No
-hypothesis on `ℐ` or on `S` is needed, since `Proj 𝒜 ⟶ Spec 𝒜₀` is separated for every
-grading. -/
+/-- The blowup of a scheme in an ideal sheaf is separated. -/
 instance instIsSeparatedBlowUpToBase : IsSeparated (blowUpToBase ℐ) :=
   of_forall_toSpec ℐ _ fun _ ↦ inferInstance
 
-/-- **The blowup of a scheme in a quasi-coherent sheaf of ideals of finite type is proper over
-its base.** Finite type is spelled out as finite generation of `ℐ(U)` for every affine open `U`,
-which is the affine-local meaning of a sheaf of ideals of finite type. -/
+/-- The blowup of a scheme in an ideal sheaf of finite type is proper. -/
 theorem isProper_blowUpToBase (hfg : ∀ U : S.affineOpens, (ℐ.ideal U).FG) :
     IsProper (blowUpToBase ℐ) :=
   of_forall_toSpec ℐ _ fun U ↦ isProper_toSpec_of_fg _ (hfg U)
 
-/-- The blowup of a locally Noetherian scheme is proper over its base: on a locally Noetherian
-scheme every sheaf of ideals is of finite type. -/
+/-- The blowup of a locally Noetherian scheme in an ideal sheaf is proper. -/
 @[ega "IV 19.4.10" "more general"]
 instance instIsProperBlowUpToBase [IsLocallyNoetherian S] : IsProper (blowUpToBase ℐ) :=
   isProper_blowUpToBase ℐ fun U ↦

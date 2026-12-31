@@ -2,67 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ReducedIdealSheafOfClosedSet.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseSchematicLocus
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingClosedSubspaces
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingGeneratorOpenSubspace
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealQuasicoherent
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealGeometricStalk
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceFromQuasicoherentIdeal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOpenNeighborhood
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EmptyOpenSubspace
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupportSections
+public import Preliminaries.MoreOnAlgebra.Fitting.Rank
+public import SchemeTheory.Divisors.Groupoids.FittingIdealSheaf
 
 /-!
-# The reduced sheaf of ideals cutting out a closed set of points
-
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B` and let
-`T ⊆ |X|` be a closed subset of its set of points.  This file produces a quasi-coherent sheaf of
-ideals `ℐ ⊆ 𝒪_X` whose zero locus is exactly `T`: the defining ideal sheaf of the reduced closed
-subspace supported on `T`.
-
-Every statement about the support of a coherent module which is formulated through a sheaf of
-ideals — for instance Stacks 07UK, in the form
-`AlgebraicGeometry.Space.exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus` —
-asks for such a sheaf of ideals, while the geometric input is a closed *set* of points.  This
-file is the translation between the two.
+# The reduced ideal sheaf of a closed subset
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.reducedIdealSheaf`: the defining ideal sheaf of the reduced closed
-  subspace on a closed set of points.
+* `AlgebraicGeometry.Space.reducedIdealSheaf`: the ideal sheaf of the reduced closed subspace on a
+  closed set of points of an algebraic space.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_reducedIdealSheaf`: it is quasi-coherent on the
-  small étale site.
-* `AlgebraicGeometry.Space.idealZeroLocus_reducedIdealSheaf`: its zero locus is the given closed
-  set.
-* `AlgebraicGeometry.Space.exists_isQuasicoherentOnSite_idealZeroLocus_eq`: the two previous
-  statements packaged as the existence of a quasi-coherent sheaf of ideals cutting out a given
-  closed set of points.
-
-## Implementation notes
-
-Three known inputs are composed.  Stacks 03IQ,
-`AlgebraicGeometry.Space.reducedClosedSubspace`, builds the reduced closed subspace on `T` and
-`AlgebraicGeometry.Space.isClosedSubspace_reducedClosedSubspace` shows it is a closed subspace,
-so it is an element of `AlgebraicGeometry.Space.ClosedSubspaces`; Stacks 03MB,
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_definingIdealSheaf`, makes the kernel of its
-structure map a quasi-coherent sheaf of ideals; and
-`AlgebraicGeometry.Space.range_pointsMap_ι_eq_idealZeroLocus` identifies the point set of a
-closed subspace with the zero locus of its defining ideal sheaf, which for the reduced closed
-subspace is `T` by `AlgebraicGeometry.Space.range_pointsMap_ι_reducedClosedSubspace`.
-
-Reducedness of the subspace is not used; it enters only through the construction, which is the
-one of Stacks 03IQ because that is the one producing a closed subspace from a closed set of
-points with no further hypothesis.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_reducedIdealSheaf`: it is quasi-coherent.
+* `AlgebraicGeometry.Space.idealZeroLocus_reducedIdealSheaf`: its zero locus is the closed set.
 
 ## References
 
 * [Stacks Project, Tag 03IQ](https://stacks.math.columbia.edu/tag/03IQ)
 * [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
-* [Stacks Project, Tag 07UK](https://stacks.math.columbia.edu/tag/07UK)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory Opposite
 
@@ -74,30 +51,26 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The reduced closed subspace on a closed set of points of an algebraic space, as an element
-of the type of closed subspaces. -/
-noncomputable def reducedClosedSubspaces (X : AlgebraicSpaces B S hS)
+/-- The reduced closed subspace on a closed set of points of an algebraic space. -/
+def reducedClosedSubspaces (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) : ClosedSubspaces B S hS X.1 :=
   ⟨reducedClosedSubspace B S hS X.1 X.2 T hT,
     isClosedSubspace_reducedClosedSubspace B S hS X.1 X.2 T hT⟩
 
-/-- The sheaf of ideals cutting out a closed set of points of an algebraic space: the defining
-ideal sheaf of the reduced closed subspace supported on that set. -/
-noncomputable def reducedIdealSheaf (X : AlgebraicSpaces B S hS)
+/-- The ideal sheaf of the reduced closed subspace on a closed set of points of an algebraic
+space. -/
+def reducedIdealSheaf (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) :
     (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule :=
   definingIdealSheaf B S hS X (reducedClosedSubspaces B S hS X T hT)
 
-/-- **The sheaf of ideals cutting out a closed set of points is quasi-coherent.**  It is the
-defining ideal sheaf of a closed subspace, and those are quasi-coherent by Stacks 03MB. -/
+/-- The reduced ideal sheaf of a closed set of points is quasi-coherent. -/
 theorem isQuasicoherentOnSite_reducedIdealSheaf (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) :
     (reducedIdealSheaf B S hS X T hT).toSheafOfModules.IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_definingIdealSheaf B S hS X (reducedClosedSubspaces B S hS X T hT)
 
-/-- **The zero locus of the sheaf of ideals cutting out a closed set of points is that set.**
-The point set of a closed subspace is the zero locus of its defining ideal sheaf, and the point
-set of the reduced closed subspace on `T` is `T`. -/
+/-- The zero locus of the reduced ideal sheaf of a closed set `T` of points is `T`. -/
 theorem idealZeroLocus_reducedIdealSheaf (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) :
     idealZeroLocus B S hS X (reducedIdealSheaf B S hS X T hT) = T :=
@@ -105,14 +78,8 @@ theorem idealZeroLocus_reducedIdealSheaf (X : AlgebraicSpaces B S hS)
     (reducedClosedSubspaces B S hS X T hT)).symm.trans
       (range_pointsMap_ι_reducedClosedSubspace B S hS X.1 X.2 T hT)
 
-/-- **Every closed set of points of an algebraic space is the zero locus of a quasi-coherent
-sheaf of ideals.**
-
-This is a corollary of Stacks 03IQ (the reduced closed subspace on a closed set of points) and
-Stacks 03MB (the defining ideal sheaf of a closed subspace is quasi-coherent); it is not a
-statement of the Stacks project and carries no `@[stacks]` tag. In particular it is not the
-content of Section 03IP ("Reduced spaces"), which is registered on
-`AlgebraicGeometry.Space.existsUnique_reducedClosedSubspace`. -/
+/-- Every closed set of points of an algebraic space is the zero locus of a quasi-coherent sheaf of
+ideals. -/
 theorem exists_isQuasicoherentOnSite_idealZeroLocus_eq (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) :
     ∃ I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule,
@@ -121,5 +88,3 @@ theorem exists_isQuasicoherentOnSite_idealZeroLocus_eq (X : AlgebraicSpaces B S 
     idealZeroLocus_reducedIdealSheaf B S hS X T hT⟩
 
 end AlgebraicGeometry.Space
-
-end

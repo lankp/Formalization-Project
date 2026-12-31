@@ -9,7 +9,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.ProjectiveBundleC
 public import SchemeTheory.CohomologyOfSchemes.FundamentalGroup.DualSectionsInfinitesimal
 public import SchemeTheory.PropertiesOfSchemes.DualBiproduct
 public import SchemeTheory.PropertiesOfSchemes.DualFiniteLocallyFreeReflexive
-import SchemeTheory.ChowHomologyAndChernClasses.MinusAdamsOperator
+import SchemeTheory.ChowHomologyAndChernClasses.Modules.DualExactPairing
 
 /-!
 # Duals and pullbacks of morphisms of finite locally free modules

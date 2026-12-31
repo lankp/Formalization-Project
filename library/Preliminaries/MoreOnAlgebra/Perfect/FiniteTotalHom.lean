@@ -5,12 +5,20 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.ReductionModNonzerodivisor
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.TrivialIsoOfExact
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
+public import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
+public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative
+public import Preliminaries.MoreOnAlgebra.Projective.Nakayama
+public import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
 public import Mathlib.Algebra.Homology.DerivedCategory.Linear
 public import Mathlib.Algebra.Homology.Linear
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 public import Preliminaries.DerivedCategories.Triangulated.FiniteTotalHom
 public import Preliminaries.MoreOnAlgebra.Perfect.Characterizing
-public import Preliminaries.MoreOnAlgebra.Perfect.FibreEulerCharacteristic
+public import Preliminaries.MoreOnAlgebra.Perfect.FiniteComplexEulerCharacteristic
 public import Preliminaries.MoreOnAlgebra.Perfect.ProjectiveDimension
 
 /-!
@@ -53,7 +61,7 @@ lemma CochainComplex.finite_hom_of_isStrictlyGE_of_isStrictlyLE [IsNoetherianRin
   by_cases hi : i ∈ Finset.Icc a b
   · exact ModuleCat.hom_ext (congrFun h ⟨i, hi⟩)
   · rw [← Finset.mem_coe, Finset.coe_Icc] at hi
-    exact (DCAG.Perfect.isZero_X_of_notMem_Icc P a b hi).eq_of_src _ _
+    exact (CochainComplex.isZero_X_of_notMem_Icc P a b hi).eq_of_src _ _
 
 namespace DCAG.Perfect
 
@@ -69,7 +77,8 @@ noncomputable def homShiftLinearMap (P L : CochainComplex (ModuleCat.{u} R) ℤ)
 category is given by a morphism of complexes. -/
 lemma homShiftLinearMap_surjective (P L : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ)
     [P.IsKProjective] : Function.Surjective (homShiftLinearMap P L n) := fun f ↦ by
-  obtain ⟨g, hg⟩ := map_surjective_of_isKProjective P (L⟦n⟧) (f ≫ (Q.commShiftIso n).inv.app L)
+  obtain ⟨g, hg⟩ := CochainComplex.IsKProjective.Q_map_surjective P (L⟦n⟧)
+    (f ≫ (Q.commShiftIso n).inv.app L)
   exact ⟨g, (congrArg (· ≫ (Q.commShiftIso n).hom.app L) hg).trans (by simp)⟩
 
 variable {M N : DerivedCategory (ModuleCat.{u} R)}
@@ -95,10 +104,11 @@ theorem finiteTotalHom_of_isPerfect [IsNoetherianRing R] (hM : IsPerfect M) (hN 
     have : Subsingleton (P ⟶ L⟦n⟧) := ⟨fun f g ↦ HomologicalComplex.hom_ext _ _ fun i ↦ ?_⟩
     · exact hn hφ.subsingleton
     by_cases hi : i ∈ Set.Icc a b
-    · refine (isZero_X_of_notMem_Icc L a' b' (i := i + n) fun h' ↦ h ?_).eq_of_tgt _ _
+    · refine
+        (CochainComplex.isZero_X_of_notMem_Icc L a' b' (i := i + n) fun h' ↦ h ?_).eq_of_tgt _ _
       rw [Set.mem_Icc] at hi h' ⊢
       lia
-    · exact (isZero_X_of_notMem_Icc P a b hi).eq_of_src _ _
+    · exact (CochainComplex.isZero_X_of_notMem_Icc P a b hi).eq_of_src _ _
 
 /-- For complexes `M` and `N` with bounded and finite cohomology over a regular ring of finite Krull
 dimension, the module $\bigoplus_n \operatorname{Ext}^n_R(M, N)$ is finite: such complexes are

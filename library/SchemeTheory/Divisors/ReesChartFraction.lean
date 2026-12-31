@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ReesChartFraction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -10,58 +10,17 @@ public import Preliminaries.CommutativeAlgebra.Blowup.IdealFactorization
 public import SchemeTheory.Divisors.ReesProjChartBridge
 
 /-!
-# Homogeneous fractions on a Rees chart, read in the affine blowup algebra
+# Fractions on a chart of the blowup
 
-Over an affine open `U` of the base, the standard chart of the blowup of `X` in a quasi-coherent
-ideal `I` attached to a section `a ∈ I(U)` is the spectrum of the affine blowup algebra
-`Γ(X, U)[I/a]`, by `AlgebraicGeometry.reesToAffineBlowupEquiv`. The elements of the source of
-that identification are the homogeneous fractions `x / aⁿ` with `x` a degree-`n` section of the
-local Rees algebra, and the elements of the target used by the factorization results of
-`library/Preliminaries/CommutativeAlgebra/Blowup/IdealFactorization.lean` are the fractions
-`affineBlowupAlgebra.fraction` of elements of `I(U)ⁿ`. This file matches the two.
-
-The two results are independent. The first says that the identification carries a homogeneous
-fraction to the fraction of its image in `Γ(X, U)`; the second computes that image for a
-homogeneous section written on the `SheafGradedAlgebra` substrate, on which the results about
-closed subschemes of a relative `Proj` are stated.
+Let `I` be an ideal sheaf on a scheme `X`, `U` an affine open and `a` a section of `I` over `U`. The
+isomorphism of the ring of the chart of the blowup given by `a` with `Γ(X, U)[I/a]` maps the
+fraction `x / a ^ n` of a section `x` of degree `n` of the Rees algebra to the fraction of the
+function `x`.
 
 ## Main results
 
-* `DCAG.Blowup.reesToAffineBlowupEquiv_awayMk`: **the homogeneous fraction `x / aⁿ` of the
-  local Rees algebra is the affine blowup algebra's fraction `reesToBase x / aⁿ`.**
-* `DCAG.Blowup.reesToBase_reesChartGradedHom_of`: **the degree-`n` homogeneous section `y` of
-  the Rees algebra on the `SheafGradedAlgebra` substrate, transported to the local Rees algebra
-  and read in `Γ(X, U)`, is the ambient image `reesPieceAmbient` of `y`.**
-
-## Implementation notes
-
-`AlgebraicGeometry.reesToAffineBlowupEquiv` is `AlgebraicGeometry.reesToAffineBlowup`
-corestricted along `RingEquiv.ofBijective`, and that map is in turn
-`AlgebraicGeometry.reesToLocalization` corestricted to the blowup subalgebra, so both coercions
-are definitional and the first result reduces, by `Subtype.ext`, to
-`AlgebraicGeometry.reesToLocalization_mk` together with the identity
-`x / aⁿ = (1 / a)ⁿ · x` in the localization. The latter is the only real content: the
-localization writes the fraction with a denominator, while `affineBlowupAlgebra.fraction`
-writes it multiplicatively as a power of `IsLocalization.Away.invSelf`.
-
-The second result is a chain of four definitional unfoldings and two named lemmas. The
-transported section is left where it is by the substrate comparison
-(`…RelativeProjBridge.situationSectionRingEquiv_of`) and moved degreewise by the model
-comparison (`DCAG.Blowup.ReesModel.sectionHom_of`); `AlgebraicGeometry.reesToBase_of` then
-reads it through `AlgebraicGeometry.reesPieceEquiv`, and
-`DCAG.Blowup.ReesModel.coe_reesPieceEquiv_compare` replaces that by the model's own
-identification, which for `DCAG.Blowup.reesSituationModel` is
-`DCAG.Blowup.reesPieceAffineEquiv`. Note that `AlgebraicGeometry.reesSituation` and
-`DCAG.Blowup.reesSituation` are *different* terms — the first is built from an opaque choice
-— so the passage between them is exactly what `DCAG.Blowup.reesSituationModel` provides and
-cannot be done by `rfl`.
-
-## Not done here
-
-No Stacks tag is claimed. The identification of the standard chart with the affine blowup
-algebra is Tag 0804, already claimed by
-`AlgebraicGeometry.affineBlowupStandardOpenIso` and its two companions; these are computations
-of that identification on particular elements, not labelled assertions of the source.
+* `DCAG.Blowup.reesToAffineBlowupEquiv_awayMk`
+* `DCAG.Blowup.reesToBase_reesChartGradedHom_of`
 -/
 
 @[expose] public noncomputable section
@@ -74,15 +33,9 @@ universe u
 
 namespace DCAG.Blowup
 
-/-! ### The homogeneous fraction is the affine blowup algebra's fraction -/
-
-/-- **The homogeneous fraction `x / aⁿ` is the affine blowup algebra's fraction.** Under the
-identification `AlgebraicGeometry.reesToAffineBlowupEquiv` of the degree-zero homogeneous
-localization away from the degree-one element of `a` with the affine blowup algebra
-`Γ(X, U)[I/a]`, the fraction `x / aⁿ` of a degree-`n` homogeneous section `x` is the fraction
-`affineBlowupAlgebra.fraction` of its image `AlgebraicGeometry.reesToBase I U x`, which lies in
-`I(U)ⁿ`. -/
-public theorem reesToAffineBlowupEquiv_awayMk {X : Scheme.{u}} (I : X.IdealSheafData)
+/-- The isomorphism with `Γ(X, U)[I/a]` maps the fraction `x / a ^ n` of a section `x` of degree `n`
+of the Rees algebra to the fraction of the function `x`. -/
+theorem reesToAffineBlowupEquiv_awayMk {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (a : I.ideal U) (n : ℕ)
     (x : (AlgebraicGeometry.reesSituation I).sectionRing U.1)
     (hx : x ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.1 n) :
@@ -100,7 +53,8 @@ public theorem reesToAffineBlowupEquiv_awayMk {X : Scheme.{u}} (I : X.IdealSheaf
       IsLocalization.mk' (Localization.Away (a : Γ(X, U.1))) 1
         (⟨(a : Γ(X, U.1)) ^ n, ⟨n, rfl⟩⟩ : Submonoid.powers (a : Γ(X, U.1))) := by
     rw [IsLocalization.Away.invSelf, ← IsLocalization.mk'_pow]
-    (congr 1; simp)
+    congr 1
+    simp
   refine Subtype.ext ?_
   rw [_root_.affineBlowupAlgebra.fraction_coe]
   change AlgebraicGeometry.reesToLocalization I U a
@@ -110,15 +64,9 @@ public theorem reesToAffineBlowupEquiv_awayMk {X : Scheme.{u}} (I : X.IdealSheaf
   rw [AlgebraicGeometry.reesToLocalization_mk I U a n x hx', Localization.mk_eq_mk', hpow,
     mul_comm, ← IsLocalization.mk'_eq_mul_mk'_one]
 
-/-! ### The degree-`n` section of the Rees algebra, read in the sections of the base -/
-
-/-- **A degree-`n` homogeneous section of the Rees algebra on the `SheafGradedAlgebra`
-substrate, transported to the local Rees algebra and read in `Γ(X, U)`, is its ambient image.**
-The graded comparison `DCAG.Blowup.reesChartGradedHom` leaves the section in degree `n` and
-moves it through the degreewise identification of the two Rees algebras with `I(U)ⁿ`, and
-`AlgebraicGeometry.reesToBase` reads that identification in `Γ(X, U)`; the composite is
-`DCAG.Blowup.reesPieceAmbient`. -/
-public theorem reesToBase_reesChartGradedHom_of {X : Scheme.{u}} (I : X.IdealSheafData)
+/-- The homomorphism `reesChartGradedHom` maps a section of degree `n` to one with the same function
+on `U`. -/
+theorem reesToBase_reesChartGradedHom_of {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) (n : ℕ)
     (y : Γ((reesSheafGradedAlgebra I).piece (n : ℤ), U.1)) :
     AlgebraicGeometry.reesToBase I U
@@ -147,7 +95,7 @@ public theorem reesToBase_reesChartGradedHom_of {X : Scheme.{u}} (I : X.IdealShe
     ((reesSituationModel I).sectionHom U
       (reesChartHom I ⟨U.1, U.2⟩
         (DirectSum.of ((reesSheafGradedAlgebra I).sectionPieces U.1) n y))) = _
-  refine Eq.trans (congrArg (fun z => AlgebraicGeometry.reesToBase I U
+  refine Eq.trans (congrArg (fun z ↦ AlgebraicGeometry.reesToBase I U
     ((reesSituationModel I).sectionHom U z)) h1) ?_
   refine Eq.trans (congrArg (AlgebraicGeometry.reesToBase I U) h2) ?_
   exact h3.trans (h4.trans h5)

@@ -2,61 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleChartSchemePoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.LargeFieldPoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresentable
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite
 
 /-!
-# Points of an étale chart scheme as points of the algebraic space
+# Points of an étale chart as points of the algebraic space
 
-A point `x` of the scheme underlying an étale chart `U` of a presheaf `F` on the big fppf
-site of `S` determines a point of `F` in the sense of Stacks 03BU: the residue field of the
-chart scheme at `x` has its spectrum in the site, the canonical morphism
-`Spec κ(x) ⟶ chartScheme U` composed with the chart is a section of `F` over that spectrum,
-and the resulting field-valued point has a class in `AlgebraicGeometry.Space.points`.
-
-This file packages that assignment and records how it interacts with the two maps on points
-already available: `AlgebraicGeometry.Space.pointsToScheme`, which identifies the points of a
-*represented* presheaf with the points of the representing scheme, and
-`AlgebraicGeometry.Space.pointsMap`, the map on points induced by a morphism of presheaves.
+Let $U$ be an étale chart of a presheaf $F$ on the big fppf site of $S$. A point $x$ of the scheme
+of $U$ gives the point of $F$ represented by $Spec κ(x) → U → F$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartSchemeFieldValuedPoint` is the field-valued point of `F`
-  carried by a point of the scheme underlying an étale chart.
-* `AlgebraicGeometry.Space.chartSchemeToPoints` is the induced map
-  `chartScheme U → |F|`.
+* `AlgebraicGeometry.Space.chartSchemeFieldValuedPoint`: the field-valued point of $F$ given by a
+  point of the scheme of $U$.
+* `AlgebraicGeometry.Space.chartSchemeToPoints`: the map from the points of the scheme of $U$ to the
+  points of $F$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.chartSchemeToPoints_eq_pointsMap`: the map is the chart read on
-  points, applied to the canonical field-valued point of the represented presheaf at `x`.
-* `AlgebraicGeometry.Space.pointsToScheme_class_canonicalSiteFieldPoint` and
-  `AlgebraicGeometry.Space.chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm`: the
-  canonical field-valued point at `x` lies over `x`, so the map is the chart read on points
-  precomposed with the inverse of the bijection of Stacks 03BX(1).
-* `AlgebraicGeometry.Space.chartSchemeToPoints_map`: the map is compatible with morphisms of
-  étale charts, in the sense that moving a point of a smaller chart scheme into a larger one
-  does not change the point of `F` it determines.
-
-## Implementation notes
-
-The field-valued point is `AlgebraicGeometry.Space.canonicalSiteFieldPoint` of the object of
-the big fppf site underlying the chart, pushed along the chart by
-`AlgebraicGeometry.Space.FieldValuedPoint.map`; nothing here uses that the chart is étale, or
-that `F` is an algebraic space, so the étale hypothesis is carried only to make the statements
-apply to the small étale site of `F`.
-
-The compatibility with a morphism of charts is proved through
-`AlgebraicGeometry.Space.canonicalSiteFieldPoint_class_eq`, the smallest-representative
-property of `Spec κ(x) ⟶ X`: the image of the canonical point of the smaller chart is a
-field-valued point of the larger one lying over the image point, hence has the same class as
-the canonical point there. The triangle of the morphism of charts over `F` turns that equality
-of classes in the represented presheaf into the asserted equality in `|F|`.
+* `AlgebraicGeometry.Space.chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm`: this map is the
+  map on points of $U → F$, up to the bijection of Tag 03BX (1).
+* `AlgebraicGeometry.Space.chartSchemeToPoints_map`: it is compatible with morphisms of étale
+  charts.
 
 ## References
 
@@ -76,35 +51,34 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 
-/-- The point of the scheme underlying `A` carried by a field-valued point of the presheaf
-represented by `A` is the one read off through `AlgebraicGeometry.Space.schemeFieldPoint`. -/
+/-- The point of `AlgebraicGeometry.Space.toSchemeFieldValuedPoint` is the point of the
+scheme of `A` given by the field-valued point. -/
 theorem point_schemeFieldPoint (A : BigFppfOver B S hS)
     (p : FieldValuedPoint B S hS (yoneda.obj A)) :
-    (schemeFieldPoint B S hS p).point = schemePoint B S hS A p :=
+    (AlgebraicGeometry.Space.toSchemeFieldValuedPoint B S hS _ p).point = schemePoint B S hS A p :=
   rfl
 
-/-- The canonical field-valued point of a represented presheaf at `x` lies over `x`. -/
+/-- The field-valued point $Spec κ(x) → A$ lies over `x`. -/
 theorem pointsToScheme_class_canonicalSiteFieldPoint (A : BigFppfOver B S hS)
     (x : (BigFppfOver.toScheme B S hS).obj A) :
     pointsToScheme B S hS A
         ((canonicalSiteFieldPoint B S hS A x).class B S hS (yoneda.obj A)) = x :=
   canonicalSiteFieldPoint_point B S hS A x
 
-/-- The field-valued point of `F` carried by a point `x` of the scheme underlying an étale
-chart `U`: the residue field at `x`, with the section of `F` obtained by composing
-`Spec κ(x) ⟶ chartScheme U` with the chart. -/
+/-- The field-valued point $Spec κ(x) → U → F$ of `F` given by a point `x` of the scheme of an étale
+chart `U`. -/
 noncomputable def chartSchemeFieldValuedPoint (U : SmallEtale B S hS F)
     (x : chartScheme U) : FieldValuedPoint B S hS F :=
   FieldValuedPoint.map B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)) U.obj.hom
     (canonicalSiteFieldPoint B S hS ((SmallEtale.toOver B S hS F).obj U) x)
 
-/-- The point of `F` determined by a point of the scheme underlying an étale chart. -/
+/-- The point of `F` given by a point of the scheme of an étale chart. -/
 noncomputable def chartSchemeToPoints (U : SmallEtale B S hS F) (x : chartScheme U) :
     points B S hS F :=
   (chartSchemeFieldValuedPoint B S hS F U x).class B S hS F
 
-/-- `AlgebraicGeometry.Space.chartSchemeToPoints` is the chart read on points, applied to the
-class of the canonical field-valued point at `x`. -/
+/-- The point of `F` given by `x` is the image of the class of $Spec κ(x) → U$ under the map on
+points of the chart. -/
 theorem chartSchemeToPoints_eq_pointsMap (U : SmallEtale B S hS F) (x : chartScheme U) :
     chartSchemeToPoints B S hS F U x =
       pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)) U.obj.hom
@@ -112,9 +86,8 @@ theorem chartSchemeToPoints_eq_pointsMap (U : SmallEtale B S hS F) (x : chartSch
           (yoneda.obj ((SmallEtale.toOver B S hS F).obj U))) :=
   rfl
 
-/-- `AlgebraicGeometry.Space.chartSchemeToPoints` is the chart read on points, precomposed
-with the inverse of the bijection of Stacks 03BX(1) between the points of the represented
-presheaf of the chart and the points of the chart scheme. -/
+/-- The map from the points of the scheme of `U` to those of `F` is the map on points of the chart
+after the inverse of the bijection of Tag 03BX (1). -/
 theorem chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm (U : SmallEtale B S hS F)
     (x : chartScheme U) :
     chartSchemeToPoints B S hS F U x =
@@ -124,8 +97,8 @@ theorem chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm (U : SmallEtale 
   refine congrArg _ ((Equiv.eq_symm_apply _).2 ?_)
   exact pointsToScheme_class_canonicalSiteFieldPoint B S hS _ x
 
-/-- The class of the canonical field-valued point at `x` is carried by a morphism of the big
-fppf site to the class of the canonical field-valued point at the image of `x`. -/
+/-- A morphism `σ` of the big fppf site over $S$ sends the class of $Spec κ(x)$ to that of $Spec
+κ(σ(x))$. -/
 theorem pointsMap_yoneda_map_class_canonicalSiteFieldPoint {A A' : BigFppfOver B S hS}
     (σ : A' ⟶ A) (x : (BigFppfOver.toScheme B S hS).obj A') :
     pointsMap B S hS (yoneda.obj A') (yoneda.map σ)
@@ -138,8 +111,7 @@ theorem pointsMap_yoneda_map_class_canonicalSiteFieldPoint {A A' : BigFppfOver B
   exact congrArg ((BigFppfOver.toScheme B S hS).map σ)
     (canonicalSiteFieldPoint_point B S hS A' x)
 
-/-- Pushing a point of the scheme of a smaller étale chart into the scheme of a larger one
-along a morphism of charts does not change the point of `F` it determines. -/
+/-- For a morphism `g` of étale charts, `x` and its image under `g` give the same point of `F`. -/
 theorem chartSchemeToPoints_map {U V : SmallEtale B S hS F} (g : V ⟶ U)
     (x : chartScheme V) :
     chartSchemeToPoints B S hS F U

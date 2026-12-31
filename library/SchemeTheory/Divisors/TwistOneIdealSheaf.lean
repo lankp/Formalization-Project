@@ -2,189 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/TwistOneIdealSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Divisors.ExceptionalCartier
-public import SchemeTheory.Divisors.CartierAffineLocalConverse.Basic
-public import SchemeTheory.Divisors.TwistDegreeOne
-public import SchemeTheory.DeRhamCohomology.ProjEulerSequence.StructureMorphism
+public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
+public import Preliminaries.MoreOnAlgebra.Derivation.Extension
 public import SchemeTheory.ConstructionsOfSchemes.Descent
+public import SchemeTheory.ConstructionsOfSchemes.ProjMapData.Basic
+public import SchemeTheory.DeRhamCohomology.ProjEulerSequence.StructureMorphism
+public import SchemeTheory.Divisors.CartierAffineLocalConverse.Basic
+public import SchemeTheory.Divisors.ExceptionalCartier
+public import SchemeTheory.MorphismsOfSchemes.Differentials.Relative
+public import SchemeTheory.PropertiesOfSchemes.InvertibleRankOneScheme.Basic
 
 /-!
-# Comparing `𝒪(1)` with the exceptional ideal sheaf on an affine blowup
+# The twisting sheaf `𝒪(1)` of an affine blowup
 
-Let `R` be a commutative ring and `I ⊆ R` an ideal, and let `Proj (⨁ₙ Iⁿ)` be the blowup of
-`Spec R` in `I`. Part (3) of Stacks tag 02OS asserts that the twisting sheaf `𝒪(1)` of that
-`Proj` is the ideal sheaf `I·𝒪` of the exceptional divisor. This file proves that for the
-affine blowup. The comparison over the standard chart `D₊(a⁽¹⁾)` is "divide by the trivializing
-section `a⁽¹⁾`, then multiply by the pullback of `a`", and the comparisons over two charts agree
-because `a⁽⁰⁾·b⁽¹⁾` and `b⁽⁰⁾·a⁽¹⁾` are both the monomial `ab·T` of the Rees algebra.
+Let `I` be an ideal of a ring `R`. On the blowup `Proj (⨁ I ^ n)` of `Spec R` the twisting sheaf
+`𝒪(1)` is the ideal sheaf of the exceptional divisor. On the chart given by `b` in `I`, a section of
+`𝒪(1)` is divided by `b t` and multiplied by `b`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.OModuleLocalPresheaf.LocalEquiv.gluedIso`: the isomorphism of sheaves of
-  modules glued from a family of comparison isomorphisms over a cover of the whole space.
-* `DCAG.Blowup.baseSection`: the global section of `𝒪` on the affine blowup obtained by pulling
-  an element of the base ring back along the blowup morphism.
-* `DCAG.Blowup.chartCoeff`: the chartwise comparison on sections — a section of `𝒪(1)` divided
-  by the trivializing section of the chart `D₊(b⁽¹⁾)`.
-* `DCAG.Blowup.chartEquiv`: the chartwise comparison `𝒪(1)|_V ≅ (I·𝒪)|_V` over an open of
-  that chart, and `DCAG.Blowup.twistOneLocalEquiv` the glueing datum these assemble into.
-
-## Main results
-
-* `DCAG.Blowup.twistOneIsoExceptionalIdealSheaf`: **Stacks tag 02OS part (3), for the affine
-  blowup.** The twisting sheaf `𝒪(1)` of `Proj (⨁ₙ Iⁿ)` is the ideal sheaf of the exceptional
-  divisor.
-* `DCAG.Blowup.baseSection_val`: the pullback of `r` has the constant fraction `r / 1` as its
-  value at every point. This is what makes the comparison computable pointwise.
-* `DCAG.Blowup.chartSections_baseSection`: **the generator of the exceptional ideal on the
-  chart `D₊(b⁽¹⁾)` is the pullback of `b`.** The generator produced by
-  `DCAG.Blowup.exists_isRegular_ideal_comap_toSpec_eq_span` is the image of `b` under the chart
-  identification `Γ(X, D₊(b⁽¹⁾)) ≅ (⨁ₙ Iⁿ)₍b⁽¹⁾₎`, and this identifies it with a section
-  described by one formula on the whole blowup — which is what lets two charts be compared.
-* `DCAG.Blowup.ideal_comap_toSpec_eq_span_baseSection` and
-  `DCAG.Blowup.baseSection_mem_nonZeroDivisors`: the two hypotheses that
-  `DCAG.CartierAffineLocalConverse.trivialization` asks for over the chart, stated at that
-  generator.
-* `DCAG.Blowup.baseSection_mul_trivializingFun_comm`: **the comparisons over two charts
-  agree.** Multiplying the pullback of `a` by the trivializing section `b⁽¹⁾` of `𝒪(1)` gives the
-  same thing as multiplying the pullback of `b` by `a⁽¹⁾`.
-  `DCAG.Blowup.chartCoeff_mul_baseSectionRes_comm` is the same statement one level up, for
-  sections rather than for their values, and `DCAG.Blowup.chartEquiv_agree` is what it becomes
-  once the injection of the ideal sheaf into the structure sheaf is divided out.
-* `DCAG.Blowup.reesGradingZero_mul_reesDegOne_comm`: the underlying identity
-  `a⁽⁰⁾·b⁽¹⁾ = b⁽⁰⁾·a⁽¹⁾` in the Rees algebra.
-* `DCAG.Blowup.iSup_chartImage_eq_top`: the charts `D₊(b⁽¹⁾)` for `b ∈ I` cover the blowup.
-
-## Implementation notes
-
-`DCAG.Blowup.appTop_eq_appIso` is the bridge between the two ways an open immersion acts on
-sections: `AlgebraicGeometry.Scheme.Hom.appTop`, which is what a factorization of morphisms
-through `Spec` produces, and `AlgebraicGeometry.Scheme.Hom.appIso`, which is what the chart
-identifications of `library/SchemeTheory/Divisors/ExceptionalCartier.lean` are phrased
-with. The two differ by restriction maps between opens that are all equal to the top open, and
-those compose to the identity by proof irrelevance in `Opens`.
-
-The pointwise description of the pullback of a base element is
-`DCAG.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val`, which describes the global
-sections of `AlgebraicGeometry.Proj.toSpecZero` for an arbitrary graded ring; the blowup
-morphism `DCAG.Blowup.toSpec` is that morphism followed by `Spec` of the identification of `R`
-with the degree-zero part of the Rees algebra.
-
-The chartwise comparison over an open `V ≤ D₊(b⁽¹⁾)` is the composite
-
-    Γ(V, 𝒪(1)) --(trivializingEquiv b⁽¹⁾)⁻¹--> Γ(V, 𝒪) --(θ_b)⁻¹--> Γ(V, I·𝒪),
-
-with `DCAG.AlgebraicGeometry.ProjTrivialization.trivializingEquiv` at `n = 1` and `θ_b` the
-`DCAG.SheafDescent.Trivialization.θ` of `DCAG.Blowup.chartTrivialization`. The two halves
-are `DCAG.Blowup.chartTwistEquiv` and `DCAG.Blowup.chartIdealEquiv`, which exist only to
-restate the two trivializations with their scalars at one spelling: `trivializingEquiv` is
-linear over the `CommRingCat` object `Γ(V, 𝒪)` and `θ` over its image under
-`forget₂ CommRingCat RingCat`, and `LinearEquiv.trans` asks for a `RingHomCompTriple` that
-instance search, which unfolds nothing semireducible, does not find between the two. A `def`
-whose stated type names the one spelling settles it by a definitional-equality check instead.
-For the same reason `DCAG.CartierAffineLocalConverse.incl_app_eq_θ_mul` takes the coefficient
-as an argument rather than writing `θ ... * ...` into its statement.
-
-## Only the affine blowup is covered here
-
-Only the affine blowup is covered in this file, so no `@[stacks 02OS]` attribute is attached
-here; the unconditional statement is `AlgebraicGeometry.twistOneIsoExceptionalIdealModule` in
-`StacksFrontier/AlgebraicGeometry/Blowup/TwistOneExceptionalIdeal.lean`, and the rest of this
-section records how it was reached from here.
-
-**The obstruction was not Stacks tag 01NR.** The graded twists on a relative `Proj` exist with
-no carried hypothesis: `DCAG.RelativeProj.Situation.twistSheaf`, and for the blowup of an
-*arbitrary* scheme `AlgebraicGeometry.blowUpTwist I 1` with its chart identification
-`AlgebraicGeometry.blowUpTwistChartIso`.
-
-The general statement is a `DCAG.SheafOfModules.OModuleLocalPresheaf.LocalEquiv` over the
-affine charts `DCAG.BlowUpChartCover.chartOpen I U a` of `AlgebraicGeometry.blowUp I`, fed to
-`gluedIso` below, which is stated for an arbitrary space. The two sheaves it compares are
-`AlgebraicGeometry.blowUpTwist I 1` and `AlgebraicGeometry.exceptionalIdeal I`; both live on
-`AlgebraicGeometry.blowUp I = (AlgebraicGeometry.reesSituation I).relativeProj`, which is *not*
-the scheme `DCAG.Blowup.blowUp I` of `DCAG.Blowup.exceptionalIdeal`, and not the scheme this
-file's affine case is about either. The charts cover the blowup
-(`DCAG.BlowUpChartCover.iSup_opensRange_chart_eq_top`), and all four inputs now exist:
-
-* **the ideal-sheaf side.** `DCAG.BlowUpChartCover.exceptionalChartTrivialization` is the
-  trivialization of the exceptional ideal sheaf over a chart, at the *named* generator
-  `DCAG.BlowUpChartCover.chartGenerator I U a` — the pullback of `a` along the blowup
-  morphism — with `chartGenerator_mem_nonZeroDivisors` and
-  `ideal_exceptionalIdeal_eq_span_chartGenerator`. Its coefficient is pinned by
-  `DCAG.CartierAffineLocalConverse.incl_app_eq_θ_mul`, so the agreement of two charts becomes
-  an identity between sections of the *structure* sheaf of the blowup.
-* **the naturality in the base**, which earlier notes recorded as proved nowhere.
-  `DCAG.ProjTwistComparison.app_trivializingEquiv_symm` transports the trivializing
-  coefficient of `𝒪(1)` along any graded homomorphism carrying a degree-one element to a
-  degree-one element, with no finiteness, affineness or quasi-compactness hypothesis;
-  `DCAG.Blowup.app_projMap_chartCoeff_mul_baseSectionRes` is the combined form at the Tag 01NO
-  chart transition. The transition itself, on sections, is
-  `DCAG.RelativeProj.Situation.twistPushforwardMap`, which `twistPushforwardMap_apply` reads
-  as `DCAG.ProjTwistComparison.sectionsMap`.
-* **the chart-level algebra.** The charts of `AlgebraicGeometry.blowUp I` are the `Proj` of
-  `(AlgebraicGeometry.reesSituation I).sectionRingGrading U`, *not* of
-  `DCAG.Blowup.reesGrading (I.ideal U)`, which is the grading this file and
-  `Blowup.TwistOneBaseTransport` are written at. `AlgebraicGeometry.reesSectionGradedHom`
-  identifies the two, and `StacksFrontier/AlgebraicGeometry/Blowup/ReesDegreeOneComparison.lean`
-  carries the degree-one generator, its restriction, the chart it cuts out and the cross
-  identity `a⁽⁰⁾·a'⁽¹⁾ = a'⁽⁰⁾·a⁽¹⁾` across that comparison.
-
-* **the two descriptions of the generator.**
-  `DCAG.RelativeProj.Situation.chartBaseSection` is the pullback of a section of the base to the
-  chart over an affine open; `chartBaseSection_val` says its value at every point is the constant
-  fraction of `(AlgebraicGeometry.reesSituation I).sectionRingBaseMap U a`, and
-  `app_relativeProjChart_appLE` says the chart reads
-  `DCAG.BlowUpChartCover.chartGenerator I U a` as exactly that. This was recorded here as the
-  one missing input; it is in
-  `StacksFrontier/AlgebraicGeometry/RelativeProj/ChartBaseSection.lean`.
-
-With those, the agreement of two charts *over one affine open of the base* is proved:
-`AlgebraicGeometry.twistOneCoeff_mul_chartBaseSectionRes_comm` in
-`StacksFrontier/AlgebraicGeometry/Blowup/TwistOneChartAgreement.lean`, at the grading
-`(reesSituation I).sectionRingGrading U` that the charts actually carry, with
-`DCAG.AlgebraicGeometry.ProjTrivialization.twistOneCoeff` the general-grading counterpart of
-`DCAG.Blowup.chartCoeff` below.
-
-A fifth input has since been added:
-`DCAG.BlowUpChartCover.preimage_relativeProjChart_chartOpen` in
-`StacksFrontier/AlgebraicGeometry/BlowUpChartCover/ChartImage.lean` identifies the preimage of
-`DCAG.BlowUpChartCover.chartOpen I U a` under the chart over `U` with the standard open
-`D₊(a⁽¹⁾)` of `Proj 𝒜(U)`, which is where the twist trivializes.
-
-**The general case is proved.**
-`AlgebraicGeometry.twistOneIsoExceptionalIdealModule` in
-`StacksFrontier/AlgebraicGeometry/Blowup/TwistOneExceptionalIdeal.lean` carries
-`@[stacks 02OS "part (3)"]` for an arbitrary scheme and an arbitrary quasi-coherent sheaf of
-ideals. The three steps of its proof are
-
-1. the sections isomorphism of the structure sheaf over a chart —
-   `DCAG.RelativeProj.Situation.chartSectionsIso` in
-   `StacksFrontier/AlgebraicGeometry/RelativeProj/ChartStructureSections.lean`, from
-   `AlgebraicGeometry.Scheme.Hom.isIso_app_of_le_opensRange`;
-2. the chartwise comparison itself — `AlgebraicGeometry.chartEquiv` in
-   `StacksFrontier/AlgebraicGeometry/Blowup/TwistOneChartEquiv.lean`, characterised by
-   `AlgebraicGeometry.incl_app_chartEquiv`;
-3. the agreement of two charts over different affine opens of the base —
-   `AlgebraicGeometry.chartEquiv_agree`, which checks it on the cover of the overlap by the parts
-   lying over the affine opens inside `U ⊓ U'` and propagates it by the sheaf condition. The two
-   elementary cases are `AlgebraicGeometry.chartEquiv_agree_of_eq_base` (one affine open of the
-   base, two sections) and `AlgebraicGeometry.chartEquiv_agree_of_le` (an inclusion of affine
-   opens, with the restricted section).
-
-The affine case below is kept because it is stated at
-`DCAG.Blowup.reesGrading`, the ordinary Rees algebra of an ideal of a ring, which is the grading
-the rest of this file and `Blowup.TwistOneBaseTransport` are written at; the general statement is
-at `(reesSituation I).sectionRingGrading`, on a different scheme.
-
-Parts (1) and (2) of the tag are proved for an arbitrary scheme elsewhere:
-`AlgebraicGeometry.isIso_blowUp_restrict_compl_support` in
-`library/SchemeTheory/Divisors/IsomorphismOffCenter/Basic.lean` and
-`DCAG.Blowup.isEffectiveCartierDivisor_exceptionalIdeal` in
-`library/SchemeTheory/Divisors/ExceptionalCartier.lean`.
+* `DCAG.Blowup.baseSection`: the function on the blowup given by an element of `R`.
+* `DCAG.Blowup.chartEquiv`: the isomorphism on a chart.
+* `DCAG.Blowup.twistOneIsoExceptionalIdealSheaf`: the isomorphism of `𝒪(1)` and the exceptional
+  ideal sheaf.
 
 ## References
 
@@ -208,17 +53,15 @@ attribute [local implicit_reducible] TopCat.Sheaf
 
 variable {X : TopCat.{u}} {O : TopCat.Sheaf RingCat.{u} X}
 
-/-- **A family of comparison isomorphisms over a cover of the whole space glues to an isomorphism
-of sheaves of modules.** Naturality of the glued comparison is
-`DCAG.SheafOfModules.OModuleLocalPresheaf.LocalEquiv.glueLinearEquiv_map`. -/
+/-- Compatible isomorphisms of two sheaves of modules on the members of an open cover glue. -/
 def gluedIso {M N : _root_.SheafOfModules.{u} O} {ι : Type u}
     (E : LocalEquiv (ofSheafOfModules M ⊤) (ofSheafOfModules N ⊤) ι) : M ≅ N :=
   (_root_.SheafOfModules.fullyFaithfulForget O).preimageIso
     (PresheafOfModules.isoMk
-      (fun V => (E.glueLinearEquiv (isSheaf_ofSheafOfModules M ⊤)
+      (fun V ↦ (E.glueLinearEquiv (isSheaf_ofSheafOfModules M ⊤)
         (isSheaf_ofSheafOfModules N ⊤) (le_top (a := V.unop))).toModuleIso)
-      (fun {_ _} f => by
-        refine ModuleCat.hom_ext (LinearMap.ext fun m => ?_)
+      (fun {_ _} f ↦ by
+        refine ModuleCat.hom_ext (LinearMap.ext fun m ↦ ?_)
         exact E.glueLinearEquiv_map (isSheaf_ofSheafOfModules M ⊤)
           (isSheaf_ofSheafOfModules N ⊤) le_top (leOfHom f.unop) m))
 
@@ -233,14 +76,14 @@ variable {R : Type u} [CommRing R] (I : Ideal R)
 
 /-! ### The two ways an open immersion acts on global sections -/
 
-/-- Global sections of an open immersion factor through the identification of the sections over
-the image: the two restriction maps involved are between opens equal to the top open. -/
+/-- The restriction to the image of an open immersion, followed by the isomorphism with the
+functions on the source. -/
 theorem appTop_eq_appIso {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] :
     f.appTop = Y.presheaf.map (homOfLE (le_top (a := f ''ᵁ (⊤ : X.Opens)))).op ≫
       (f.appIso ⊤).hom := by
   rw [Scheme.Hom.appIso_hom', Scheme.Hom.appLE, ← Category.assoc, Scheme.Hom.naturality,
     Category.assoc, ← Functor.map_comp]
-  refine Eq.trans ?_ (congrArg (fun g => Scheme.Hom.app f ⊤ ≫ X.presheaf.map g)
+  refine Eq.trans ?_ (congrArg (fun g ↦ Scheme.Hom.app f ⊤ ≫ X.presheaf.map g)
     (Subsingleton.elim (𝟙 (op (f ⁻¹ᵁ (⊤ : Y.Opens)))) _))
   change Scheme.Hom.app f ⊤ = _
   exact (Category.comp_id _).symm.trans
@@ -248,21 +91,19 @@ theorem appTop_eq_appIso {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] :
 
 /-! ### Pulling a base element back to the blowup -/
 
-/-- The global section of the structure sheaf of the affine blowup attached to an element of the
-base ring: the pullback of that element along the blowup morphism. -/
+/-- The function on the blowup given by an element of `R`. -/
 def baseSection (r : R) : Γ(blowUpSpec I, ⊤) :=
   (toSpec I).appTop ((Scheme.ΓSpecIso (CommRingCat.of R)).inv r)
 
-/-- Applying a ring map out of the global sections to the pullback of `r` is evaluating at `r` any
-ring map known to agree with it after precomposing the pullback. -/
+/-- A homomorphism `g` sends `baseSection I r` to the value at `r` of its composite with the map
+from `R`. -/
 private theorem hom_baseSection_eq {S : CommRingCat.{u}} (g : Γ(blowUpSpec I, ⊤) ⟶ S)
     (φ : CommRingCat.of R ⟶ S)
     (h : (Scheme.ΓSpecIso (CommRingCat.of R)).inv ≫ (toSpec I).appTop ≫ g = φ) (r : R) :
-    g.hom (baseSection I r) = φ.hom r := by
-  rw [← h]
-  rfl
+    g.hom (baseSection I r) = φ.hom r :=
+  congrArg (fun k : CommRingCat.of R ⟶ S ↦ k.hom r) h
 
-/-- **The pullback of `r` has the constant fraction `r / 1` as its value at every point.** -/
+/-- The value of `baseSection I r` at a point is the fraction `r / 1`. -/
 theorem baseSection_val (r : R) (x : ProjectiveSpectrum.top (reesGrading I)) :
     HomogeneousLocalization.val ((baseSection I r).1 ⟨x, trivial⟩) =
       algebraMap (reesAlgebra I) (Localization x.asHomogeneousIdeal.toIdeal.primeCompl)
@@ -278,10 +119,7 @@ theorem baseSection_val (r : R) (x : ProjectiveSpectrum.top (reesGrading I)) :
   exact DCAG.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val (reesGrading I)
     (reesGradingZeroEquiv I r) x
 
-/-- **The generator of the exceptional ideal on the chart `D₊(b⁽¹⁾)` is the pullback of `b`.**
-The generator of `DCAG.Blowup.exists_isRegular_ideal_comap_toSpec_eq_span` is the image of `b`
-under the chart identification; this says it is the restriction of `DCAG.Blowup.baseSection`,
-which is described by one formula on the whole blowup. -/
+/-- On the chart given by `b`, the function `b` is the generator of the exceptional ideal. -/
 theorem chartSections_baseSection {b : R} (hb : b ∈ I) :
     (chartSections I hb).hom.hom
         (((blowUpSpec I).presheaf.map (homOfLE (le_top (a := chartImage I hb))).op).hom
@@ -293,7 +131,7 @@ theorem chartSections_baseSection {b : R} (hb : b ∈ I) :
       (by rw [← Scheme.Hom.comp_appTop, awayι_comp_toSpec, ← Scheme.ΓSpecIso_inv_naturality]) b
   rw [← h3, appTop_eq_appIso, CommRingCat.hom_comp, RingHom.comp_apply]
 
-/-- **The chart generator is the restriction of the pullback of `b`.** -/
+/-- The generator of the exceptional ideal on the chart given by `b` is the restriction of `b`. -/
 theorem chartGenerator_eq_baseSection {b : R} (hb : b ∈ I) :
     chartGenerator I hb =
       ((blowUpSpec I).presheaf.map (homOfLE (le_top (a := chartImage I hb))).op).hom
@@ -301,8 +139,7 @@ theorem chartGenerator_eq_baseSection {b : R} (hb : b ∈ I) :
   rw [chartGenerator, ← chartSections_baseSection I hb, ← CommRingCat.comp_apply,
     Iso.hom_inv_id, CommRingCat.id_apply]
 
-/-- **The inverse image of the centre on the chart `D₊(b⁽¹⁾)` is generated by the restriction of
-the pullback of `b`.** -/
+/-- On the chart given by `b`, the inverse image of the center is generated by `b`. -/
 theorem ideal_comap_toSpec_eq_span_baseSection
     (J : (Spec (CommRingCat.of R)).IdealSheafData)
     (hJ : Ideal.map (Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom
@@ -313,7 +150,7 @@ theorem ideal_comap_toSpec_eq_span_baseSection
   rw [← chartGenerator_eq_baseSection]
   exact ideal_comap_toSpec_eq_span_chartGenerator I J hJ hb
 
-/-- **The restriction of the pullback of `b` to the chart `D₊(b⁽¹⁾)` is a nonzerodivisor.** -/
+/-- On the chart given by `b`, the function `b` is not a zero divisor. -/
 theorem baseSection_mem_nonZeroDivisors {b : R} (hb : b ∈ I) :
     ((blowUpSpec I).presheaf.map (homOfLE (le_top (a := chartImage I hb))).op).hom
         (baseSection I b) ∈ nonZeroDivisors Γ(blowUpSpec I, chartImage I hb) := by
@@ -322,8 +159,7 @@ theorem baseSection_mem_nonZeroDivisors {b : R} (hb : b ∈ I) :
 
 /-! ### The comparisons over two charts agree -/
 
-/-- **The cross identity of two degree-one Rees generators**: `a⁽⁰⁾·b⁽¹⁾` and `b⁽⁰⁾·a⁽¹⁾` are
-both the monomial `ab·T`. -/
+/-- In the Rees algebra, `a * (b t) = b * (a t)`. -/
 theorem reesGradingZero_mul_reesDegOne_comm {a b : R} (ha : a ∈ I) (hb : b ∈ I) :
     ((reesGradingZeroEquiv I a : reesGrading I 0) : reesAlgebra I) * reesDegOne I hb
       = ((reesGradingZeroEquiv I b : reesGrading I 0) : reesAlgebra I) * reesDegOne I ha := by
@@ -337,9 +173,8 @@ theorem reesGradingZero_mul_reesDegOne_comm {a b : R} (ha : a ∈ I) (hb : b ∈
     ring
   rw [h hb, h ha, mul_comm]
 
-/-- **The comparison of `𝒪(1)` with the ideal sheaf does not depend on the chart.** Over a point
-of `D₊(a⁽¹⁾) ∩ D₊(b⁽¹⁾)` the pullback of `a` times the trivializing value of `b⁽¹⁾` equals the
-pullback of `b` times the trivializing value of `a⁽¹⁾`. -/
+/-- On the intersection of the charts given by `a` and `b`, the product of `a` and the generator `b
+t` of `𝒪(1)` is the product of `b` and `a t`. -/
 theorem baseSection_mul_trivializingFun_comm {a b : R} (ha : a ∈ I) (hb : b ∈ I)
     {W : Opens (ProjectiveSpectrum.top (reesGrading I))}
     (hWa : W ≤ ProjectiveSpectrum.basicOpen (reesGrading I) (reesDegOne I ha))
@@ -360,20 +195,18 @@ theorem baseSection_mul_trivializingFun_comm {a b : R} (ha : a ∈ I) (hb : b �
 
 /-! ### The chartwise comparison of `𝒪(1)` with the exceptional ideal sheaf -/
 
-/-- The pullback of an element of the base ring, restricted to an open of the blowup. -/
+/-- The function on an open of the blowup given by an element of `R`. -/
 def baseSectionRes (r : R) (W : (blowUpSpec I).Opens) : Γ(blowUpSpec I, W) :=
   ((blowUpSpec I).presheaf.map (homOfLE (le_top (a := W))).op).hom (baseSection I r)
 
-/-- The chartwise comparison: a section of `𝒪(1)` divided by the trivializing section of the
-chart `D₊(b⁽¹⁾)`. -/
+/-- The quotient of a section of `𝒪(1)` by the generator `b t` on the chart given by `b`. -/
 def chartCoeff {b : R} (hb : b ∈ I) {W : (blowUpSpec I).Opens}
     (hW : W ≤ ProjectiveSpectrum.basicOpen (reesGrading I) (reesDegOne I hb))
     (t : moduleSections (reesGrading I) (twistGrading (reesGrading I) 1) W) :
     Γ(blowUpSpec I, W) :=
   (trivializingEquiv (reesGrading I) (reesDegOne_mem_reesGrading I hb) 1 hW).symm t
 
-/-- **The chartwise comparison inverts multiplication by the trivializing section.** At every
-point its value times the trivializing value of `b⁽¹⁾` is the value of the section of `𝒪(1)`. -/
+/-- The product of `chartCoeff` and `b t` is the section. -/
 theorem chartCoeff_val_mul {b : R} (hb : b ∈ I) {W : (blowUpSpec I).Opens}
     (hW : W ≤ ProjectiveSpectrum.basicOpen (reesGrading I) (reesDegOne I hb))
     (t : moduleSections (reesGrading I) (twistGrading (reesGrading I) 1) W) (x : W) :
@@ -385,9 +218,8 @@ theorem chartCoeff_val_mul {b : R} (hb : b ∈ I) {W : (blowUpSpec I).Opens}
   conv_rhs => rw [← h]
   rfl
 
-/-- **The chartwise comparisons over two charts agree.** On an open contained in both
-`D₊(a⁽¹⁾)` and `D₊(b⁽¹⁾)`, the comparison through `a` times the pullback of `a` equals the
-comparison through `b` times the pullback of `b`. -/
+/-- On the intersection of the charts given by `a` and `b`, the products of `chartCoeff` with `a`
+and with `b` agree. -/
 theorem chartCoeff_mul_baseSectionRes_comm {a b : R} (ha : a ∈ I) (hb : b ∈ I)
     {W : (blowUpSpec I).Opens}
     (hWa : W ≤ ProjectiveSpectrum.basicOpen (reesGrading I) (reesDegOne I ha))
@@ -395,7 +227,7 @@ theorem chartCoeff_mul_baseSectionRes_comm {a b : R} (ha : a ∈ I) (hb : b ∈ 
     (t : moduleSections (reesGrading I) (twistGrading (reesGrading I) 1) W) :
     chartCoeff I ha hWa t * baseSectionRes I a W
       = chartCoeff I hb hWb t * baseSectionRes I b W := by
-  refine Subtype.ext (funext fun x => HomogeneousLocalization.val_injective _ ?_)
+  refine Subtype.ext (funext fun x ↦ HomogeneousLocalization.val_injective _ ?_)
   have hA := chartCoeff_val_mul I ha hWa t x
   have hB := chartCoeff_val_mul I hb hWb t x
   have hc : HomogeneousLocalization.val ((baseSectionRes I a W).1 x) *
@@ -414,25 +246,22 @@ theorem chartCoeff_mul_baseSectionRes_comm {a b : R} (ha : a ∈ I) (hb : b ∈ 
       (HomogeneousLocalization.val ((baseSectionRes I b W).1 x) *
         trivializingFun (reesGrading I) 1 hWa x) * hB + t.1 x * hc
 
-/-- **The chartwise comparison of sections commutes with restriction.** Pointwise both sides
-are the value of `t` divided by the trivializing value, which is given by one formula. -/
+/-- `chartCoeff` commutes with restriction. -/
 theorem chartCoeff_map {b : R} (hb : b ∈ I) {V W : (blowUpSpec I).Opens}
     (hV : V ≤ ProjectiveSpectrum.basicOpen (reesGrading I) (reesDegOne I hb))
     (hW : W ≤ ProjectiveSpectrum.basicOpen (reesGrading I) (reesDegOne I hb)) (hWV : W ≤ V)
     (t : moduleSections (reesGrading I) (twistGrading (reesGrading I) 1) V) :
     chartCoeff I hb hW ((twistingSheaf (reesGrading I) 1).val.restrictₛₗ (homOfLE hWV).op t)
       = ((blowUpSpec I).presheaf.map (homOfLE hWV).op).hom (chartCoeff I hb hV t) :=
-  Subtype.ext (funext fun x => eq_of_val_mul_eq (reesGrading I) 1 hW x
+  Subtype.ext (funext fun x ↦ eq_of_val_mul_eq (reesGrading I) 1 hW x
     ((chartCoeff_val_mul I hb hW _ x).trans
       (chartCoeff_val_mul I hb hV t ⟨x.1, hWV x.2⟩).symm))
 
 /-! ### The comparison glued over the charts -/
 
-/-- **The charts `D₊(b⁽¹⁾)` for `b ∈ I` cover the affine blowup.** This is
-`DCAG.Blowup.iSup_basicOpen_reesGrading_one_eq_top` with the index set cut down from the
-degree-one part of the Rees algebra to the ideal itself. -/
+/-- The charts given by the elements of `I` cover the blowup. -/
 theorem iSup_chartImage_eq_top : ⨆ b : I, chartImage I b.2 = ⊤ := by
-  refine top_unique fun y _ => ?_
+  refine top_unique fun y _ ↦ ?_
   obtain ⟨f, hyf⟩ : ∃ f : reesGrading I 1,
       y ∈ Proj.basicOpen (reesGrading I) ((f : reesAlgebra I)) := by
     have hy : y ∈ (⊤ : (AlgebraicGeometry.Proj (reesGrading I)).Opens) := trivial
@@ -445,14 +274,13 @@ theorem iSup_chartImage_eq_top : ⨆ b : I, chartImage I b.2 = ⊤ := by
   rw [hfeq] at hyf
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨b, hb⟩, by rwa [chartImage_eq_basicOpen]⟩
 
-/-- The exceptional ideal sheaf of the affine blowup: the ideal sheaf of the inverse image of
-the centre `J`, read as a sheaf of modules over the structure sheaf of `Proj`. -/
+/-- The ideal sheaf of the exceptional divisor, as a sheaf of modules on `Proj`. -/
 abbrev exceptionalIdealSheaf (J : (Spec (CommRingCat.of R)).IdealSheafData) :
     _root_.SheafOfModules.{u} (projRingSheaf (reesGrading I)) :=
   DCAG.ClosedImmersion.idealSheaf (J.comap (toSpec I)).subschemeι.toLRSHom.toShHom
 
-/-- The sectionwise trivialization of the exceptional ideal sheaf over the chart `D₊(b⁽¹⁾)`,
-at the generator `DCAG.Blowup.baseSectionRes`. -/
+/-- The trivialization of the exceptional ideal sheaf on the chart given by `b`, with generator `b`.
+-/
 def chartTrivialization (J : (Spec (CommRingCat.of R)).IdealSheafData)
     (hJ : Ideal.map (Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom
         (J.ideal ⟨⊤, isAffineOpen_top _⟩) = I) {b : R} (hb : b ∈ I) :
@@ -462,15 +290,14 @@ def chartTrivialization (J : (Spec (CommRingCat.of R)).IdealSheafData)
     ⟨chartImage I hb, isAffineOpen_chartImage I hb⟩ (baseSectionRes I b (chartImage I hb))
     (baseSection_mem_nonZeroDivisors I hb) (ideal_comap_toSpec_eq_span_baseSection I J hJ hb)
 
-/-- Restricting the pullback of `r` from one open to a smaller one gives the pullback there. -/
+/-- `baseSectionRes` commutes with restriction. -/
 theorem map_baseSectionRes {V W : (blowUpSpec I).Opens} (hWV : W ≤ V) (r : R) :
     ((blowUpSpec I).presheaf.map (homOfLE hWV).op).hom (baseSectionRes I r V)
-      = baseSectionRes I r W := by
-  rw [baseSectionRes, baseSectionRes, ← CommRingCat.comp_apply, ← Functor.map_comp]
-  rfl
+      = baseSectionRes I r W :=
+  (congrArg (fun k : Γ(blowUpSpec I, ⊤) ⟶ Γ(blowUpSpec I, W) ↦ k.hom (baseSection I r))
+    ((blowUpSpec I).presheaf.map_comp (homOfLE (le_top (a := V))).op (homOfLE hWV).op)).symm
 
-/-- The trivialization of `𝒪(1)` over an open of the chart `D₊(b⁽¹⁾)`, with its scalars at the
-spelling the glueing data of `DCAG.SheafOfModules.OModuleLocalPresheaf.LocalEquiv` uses. -/
+/-- The trivialization of `𝒪(1)` on the chart given by `b`, with generator `b t`. -/
 def chartTwistEquiv {b : R} (hb : b ∈ I) {V : (blowUpSpec I).Opens}
     (hV : V ≤ chartImage I hb) :
     ToType ((projRingSheaf (reesGrading I)).obj.obj (op V))
@@ -479,8 +306,7 @@ def chartTwistEquiv {b : R} (hb : b ∈ I) {V : (blowUpSpec I).Opens}
   trivializingEquiv (reesGrading I) (reesDegOne_mem_reesGrading I hb) 1
     (hV.trans (chartImage_eq_basicOpen I hb).le)
 
-/-- The trivialization of the exceptional ideal sheaf over an open of the chart `D₊(b⁽¹⁾)`,
-with its scalars at the same spelling. -/
+/-- The trivialization of the exceptional ideal sheaf on an open of the chart given by `b`. -/
 def chartIdealEquiv (J : (Spec (CommRingCat.of R)).IdealSheafData)
     (hJ : Ideal.map (Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom
         (J.ideal ⟨⊤, isAffineOpen_top _⟩) = I) {b : R} (hb : b ∈ I)
@@ -490,9 +316,8 @@ def chartIdealEquiv (J : (Spec (CommRingCat.of R)).IdealSheafData)
         ToType ((projRingSheaf (reesGrading I)).obj.obj (op V)) :=
   (chartTrivialization I J hJ hb).θ V (homOfLE hV)
 
-/-- The chartwise comparison of `𝒪(1)` with the exceptional ideal sheaf over an open of the
-chart `D₊(b⁽¹⁾)`: divide by the trivializing section of `𝒪(1)`, then multiply by the pullback
-of `b`. -/
+/-- The isomorphism from `𝒪(1)` to the exceptional ideal sheaf on an open of the chart given by `b`:
+the generator `b t` is sent to `b`. -/
 def chartEquiv (J : (Spec (CommRingCat.of R)).IdealSheafData)
     (hJ : Ideal.map (Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom
         (J.ideal ⟨⊤, isAffineOpen_top _⟩) = I) {b : R} (hb : b ∈ I)
@@ -502,9 +327,7 @@ def chartEquiv (J : (Spec (CommRingCat.of R)).IdealSheafData)
         ((exceptionalIdealSheaf I J).val.obj (op V)) :=
   (chartTwistEquiv I hb hV).symm.trans (chartIdealEquiv I J hJ hb hV).symm
 
-/-- **The chartwise comparison is division by the pullback of `b`.** The image in the structure
-sheaf of the section of the exceptional ideal sheaf attached to `t` is the chartwise
-comparison of `t` times the pullback of `b`. -/
+/-- The function given by `chartEquiv` at a section `t` is the product of `chartCoeff` and `b`. -/
 theorem incl_app_chartEquiv (J : (Spec (CommRingCat.of R)).IdealSheafData)
     (hJ : Ideal.map (Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom
         (J.ideal ⟨⊤, isAffineOpen_top _⟩) = I) {b : R} (hb : b ∈ I)
@@ -523,9 +346,7 @@ theorem incl_app_chartEquiv (J : (Spec (CommRingCat.of R)).IdealSheafData)
     (homOfLE hV) (chartEquiv I J hJ hb hV t) _ ha) ?_
   exact congrArg _ (map_baseSectionRes I hV b)
 
-/-- **The chartwise comparisons over two charts agree.** This is
-`DCAG.Blowup.chartCoeff_mul_baseSectionRes_comm` read through the injection of the ideal
-sheaf into the structure sheaf. -/
+/-- The isomorphisms `chartEquiv` on two charts agree on the intersection. -/
 theorem chartEquiv_agree (J : (Spec (CommRingCat.of R)).IdealSheafData)
     (hJ : Ideal.map (Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom
         (J.ideal ⟨⊤, isAffineOpen_top _⟩) = I) {a b : R} (ha : a ∈ I) (hb : b ∈ I)
@@ -537,7 +358,7 @@ theorem chartEquiv_agree (J : (Spec (CommRingCat.of R)).IdealSheafData)
       ((chartCoeff_mul_baseSectionRes_comm I ha hb _ _ t).trans
         (incl_app_chartEquiv I J hJ hb hVb t).symm))
 
-/-- **The chartwise comparison commutes with restriction.** -/
+/-- `chartEquiv` commutes with restriction. -/
 theorem chartEquiv_map (J : (Spec (CommRingCat.of R)).IdealSheafData)
     (hJ : Ideal.map (Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom
         (J.ideal ⟨⊤, isAffineOpen_top _⟩) = I) {b : R} (hb : b ∈ I)
@@ -559,15 +380,14 @@ theorem chartEquiv_map (J : (Spec (CommRingCat.of R)).IdealSheafData)
   refine hL.trans (Eq.symm (hnat.trans ?_))
   refine (congrArg ((blowUpSpec I).presheaf.map (homOfLE hWV).op).hom hR).trans ?_
   refine (map_mul ((blowUpSpec I).presheaf.map (homOfLE hWV).op).hom _ _).trans ?_
-  refine (congrArg (fun y => y * ((blowUpSpec I).presheaf.map (homOfLE hWV).op).hom
+  refine (congrArg (fun y ↦ y * ((blowUpSpec I).presheaf.map (homOfLE hWV).op).hom
     (baseSectionRes I b V)) hc.symm).trans ?_
-  exact congrArg (fun z => chartCoeff I hb
+  exact congrArg (fun z ↦ chartCoeff I hb
     ((hWV.trans hV).trans (chartImage_eq_basicOpen I hb).le)
     ((twistingSheaf (reesGrading I) 1).val.restrictₛₗ (homOfLE hWV).op t) * z)
     (map_baseSectionRes I hWV b)
 
-/-- The glueing datum of the comparison `𝒪(1) ≅ I·𝒪`: the chartwise comparisons over the
-charts `D₊(b⁽¹⁾)` for `b ∈ I`, which cover the blowup and on which any two agree. -/
+/-- The isomorphisms `chartEquiv` on the charts given by the elements of `I`, as a gluing datum. -/
 def twistOneLocalEquiv (J : (Spec (CommRingCat.of R)).IdealSheafData)
     (hJ : Ideal.map (Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom
         (J.ideal ⟨⊤, isAffineOpen_top _⟩) = I) :
@@ -583,29 +403,15 @@ def twistOneLocalEquiv (J : (Spec (CommRingCat.of R)).IdealSheafData)
   equiv_map k _ _ hV hWV t := chartEquiv_map I J hJ k.2 hV hWV t
   equiv_agree k l _ hk hl t := chartEquiv_agree I J hJ k.2 l.2 hk hl t
 
-/-- Part (3) of [Stacks, Tag 02OS] **for the blowup of an affine scheme**: on
-`Proj (⨁ₙ Iⁿ)` of `Spec R` in an ideal `I`, the twisting sheaf `𝒪(1)` is the ideal sheaf of
-the exceptional divisor, the inverse image of the centre.
-
-The tag states part (3) for a blowup of an arbitrary scheme, so **no `@[stacks 02OS]` attribute
-is attached here**: a registration may only sit on a declaration that proves the clause under the
-source's hypotheses, and this one is restricted to an affine base. The unconditional statement,
-which carries the registration, is `AlgebraicGeometry.twistOneIsoExceptionalIdealModule` in
-`StacksFrontier/AlgebraicGeometry/Blowup/TwistOneExceptionalIdeal.lean`. Parts (1) and (2) are
-registered for an arbitrary scheme, in `Blowup.IsomorphismOffCenter.Basic` and
-`Blowup.ExceptionalCartier`. -/
+/-- On the blowup of `Spec R` in `I`, the twisting sheaf `𝒪(1)` is the ideal sheaf of the
+exceptional divisor. -/
 def twistOneIsoExceptionalIdealSheaf (J : (Spec (CommRingCat.of R)).IdealSheafData)
     (hJ : Ideal.map (Scheme.ΓSpecIso (CommRingCat.of R)).hom.hom
         (J.ideal ⟨⊤, isAffineOpen_top _⟩) = I) :
     twistingSheaf (reesGrading I) 1 ≅ exceptionalIdealSheaf I J :=
   (twistOneLocalEquiv I J hJ).gluedIso
 
-/-- Part (3) of [Stacks, Tag 02OS] for the blowup of an affine scheme, with no hypothesis: the
-centre is the ideal sheaf on `Spec R` attached to `I` through
-`AlgebraicGeometry.Scheme.ΓSpecIso`.
-
-Untagged for the same reason as `twistOneIsoExceptionalIdealSheaf` above: the base is affine
-where the source's is arbitrary. -/
+/-- The isomorphism `twistOneIsoExceptionalIdealSheaf` for the ideal sheaf given by `I`. -/
 def twistOneIsoExceptionalIdealSheafOfIdealTop :
     twistingSheaf (reesGrading I) 1 ≅
       exceptionalIdealSheaf I (Scheme.IdealSheafData.ofIdealTop

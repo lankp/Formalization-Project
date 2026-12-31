@@ -2,66 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartSchemeModuleDirectImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeModuleSemilinear
 
 /-!
-# The chart restriction of a module on an algebraic space is a direct image
+# The restriction of a module to an étale chart as a direct image
 
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B`, let `M` be a
-quasi-coherent `𝒪_X`-module and let `A` be an étale scheme chart of `X`. The chart restriction of
-`M` is the composite of four `CategoryTheory.SheafOfModules.pushforward`s — the slice at the
-chart, the comparison of Stacks 04M0, the comparison of the representable case of Stacks 03ED,
-and the inclusion of the small Zariski site. Since `CategoryTheory.SheafOfModules.pushforwardComp`
-is `CategoryTheory.Iso.refl`, it is the direct image of `M` along a single continuous functor from
-the small Zariski site of the chart's scheme to the small étale site of `X`, with a single
-morphism of sheaves of rings as its structure map.
+Let $M$ be a quasi-coherent $𝒪_X$-module and $A$ an étale chart of $X$. The restriction of $M$ to
+the opens of the scheme of $A$ is the direct image of $M$ along one continuous functor, from these
+opens to the étale charts of $X$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartComparisonFunctor`: the composite comparison functor
-  `(chartScheme A).Opens ⥤ SmallEtale B S hS X.1`, which sends a Zariski open of the chart's
-  scheme to the étale chart of `X` it cuts out.
-* `AlgebraicGeometry.Space.chartComparisonRingMap`: the composite structure map, whose
-  component over a Zariski open is `AlgebraicGeometry.Space.chartSectionsRingHom`.
-* `AlgebraicGeometry.Space.openChartOfComparisonHom`: the morphism of étale charts which an
-  inclusion of Zariski opens induces, the morphism-level counterpart of
-  `AlgebraicGeometry.Space.openChartOfComparison`.
+* `AlgebraicGeometry.Space.chartComparisonFunctor`: the functor that sends an open of the scheme of
+  $A$ to its étale chart of $X$.
+* `AlgebraicGeometry.Space.chartComparisonRingMap`: the map of structure sheaves over this functor.
 
 ## Main results
 
-* `DCAG.SheafOfModules.pushforward_four_obj`: four pushforwards of sheaves of modules are the
-  pushforward along the composite of the four functors, with the composite structure map.
-* `AlgebraicGeometry.Space.chartComparisonRingMap_hom_app`: the component of the composite
-  structure map over a Zariski open is `AlgebraicGeometry.Space.chartSectionsRingHom`, by `rfl`.
-* `AlgebraicGeometry.Space.hom_ext_of_toScheme_map_eq`: a morphism of étale charts is determined
-  by its underlying morphism of schemes.
-* `AlgebraicGeometry.Space.chartScheme_openChartOfComparison` and
-  `AlgebraicGeometry.Space.toScheme_map_toOver_map_openChartOfComparisonHom`: the composite
-  comparison functor agrees with `AlgebraicGeometry.Space.openChartFunctor` after the passage to
-  schemes, on objects and on morphisms, by `rfl`.
-* `AlgebraicGeometry.Space.restrictModule_chartSchemeEtaleModule_eq_pushforward`: the chart
-  restriction of `M` to the small Zariski site of the chart's scheme is the direct image of `M`
-  along the composite comparison functor.
-* `AlgebraicGeometry.Space.chartComparisonPushforward_obj_val_obj` and
-  `AlgebraicGeometry.Space.chartComparisonPushforward_presheaf_map`: its sections and its
-  restriction maps.
+* `DCAG.SheafOfModules.pushforward_four_obj`: four direct images in a row are the direct image along
+  the composite.
+* `AlgebraicGeometry.Space.restrictModule_chartSchemeEtaleModule_eq_pushforward`: the restriction of
+  $M$ is the direct image along the functor above.
+* `AlgebraicGeometry.Space.chartComparisonPushforward_obj_val_obj`: its sections over an open.
 
 ## Implementation notes
 
-The collapse is a single application of the four-layer
-`DCAG.SheafOfModules.pushforward_four_obj`: chaining the two-layer collapse with `congrArg`
-leaves the universes of the intermediate `CategoryTheory.SheafOfModules` category undetermined.
-The composite functor is grouped as `(F₁ ⋙ F₂) ⋙ (F₃ ⋙ F₄)`, and the composite structure map to
-match, as that lemma produces; another grouping is definitionally equal but forces the
-instantiation to re-check it.
-
-The topologies are spelled at `yoneda.obj (chartFppfObject …)`, not at `(chartSpace …).1`:
-instance search for continuity is syntactic and fails at the second spelling, so the continuity of
-the comparison functor of Stacks 04M0 is re-registered here at the first.
+The topologies are written with `yoneda.obj (chartFppfObject …)`. Instance search does not find the
+continuity of the functors for the spelling `(chartSpace …).1`.
 
 ## References
 
@@ -102,9 +75,9 @@ variable {E₄ : Type u₄} [Category.{v₄} E₄] {E₅ : Type u₅} [Category.
   (χ : Q ⟶ (G₃.sheafPushforwardContinuous RingCat.{w} L L₄).obj Q₄)
   (ω : Q₄ ⟶ (G₄.sheafPushforwardContinuous RingCat.{w} L₄ L₅).obj Q₅)
 
-/-- The iterated direct image of `N` along four continuous functors and four morphisms of sheaves
-of rings is the direct image along the composite of the four functors, with the composite morphism
-of sheaves of rings as its structure map. -/
+/-- The iterated direct image of `N` along four continuous functors, each with a map of sheaves of
+rings, is the direct image along the composite functor with the composite map of sheaves of rings.
+-/
 theorem pushforward_four_obj (N : _root_.SheafOfModules.{m} Q₅) :
     haveI : (F ⋙ G).IsContinuous J L := Functor.isContinuous_comp _ _ _ K _
     haveI : (G₃ ⋙ G₄).IsContinuous L L₅ := Functor.isContinuous_comp _ _ _ L₄ _
@@ -128,13 +101,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
 
-/-! ### The composite comparison functor -/
+/-! ### The functor from opens to étale charts -/
 
-/-- The composite comparison functor of a chart: the inclusion of the small Zariski site of the
-chart's scheme into its small étale site, followed by the inverse of the comparison of that site
-with the small étale site of the chart space, the comparison equivalence of Stacks 04M0, and the
-projection of the slice at the chart. It sends a Zariski open of the chart's scheme to the étale
-chart of `X` which that open cuts out. -/
+/-- The functor that sends an open of the scheme of an étale chart `A` to the étale chart of $X$
+that it gives. -/
 noncomputable abbrev chartComparisonFunctor (A : SmallEtale B S hS X.1) :
     (chartScheme A).Opens ⥤ SmallEtale B S hS X.1 :=
   ((_root_.AlgebraicGeometry.SmallEtale.opensToSmallEtale (associatedBigEtaleSite B)
@@ -142,15 +112,14 @@ noncomputable abbrev chartComparisonFunctor (A : SmallEtale B S hS X.1) :
     (representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X A)).inverse) ⋙
     ((SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor ⋙ Over.forget A)
 
-/-- The morphism of étale charts of `X` which an inclusion of Zariski opens of a chart's scheme
-induces, through the comparison of the two small étale sites and the localization of Stacks 04M0
-at the chart. -/
+/-- The morphism of étale charts of $X$ given by an inclusion of opens of the scheme of an étale
+chart. -/
 noncomputable abbrev openChartOfComparisonHom (A : SmallEtale B S hS X.1)
     {V' V : (chartScheme A).Opens} (h : V' ≤ V) :
     openChartOfComparison B S hS X A V' ⟶ openChartOfComparison B S hS X A V :=
   (chartComparisonFunctor B S hS X A).map (homOfLE h)
 
-/-- A morphism of étale charts is determined by its underlying morphism of schemes. -/
+/-- A morphism of étale charts is determined by its morphism of schemes. -/
 theorem hom_ext_of_toScheme_map_eq {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {P Q : SmallEtale B S hS F} {a b : P ⟶ Q}
     (hab : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map a)
@@ -158,26 +127,25 @@ theorem hom_ext_of_toScheme_map_eq {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   ObjectProperty.hom_ext _ <| CostructuredArrow.hom_ext _ _ <| Over.OverMorphism.ext <|
     B.inclusion.map_injective hab
 
-/-- The morphism of schemes underlying the morphism of étale charts induced by an inclusion of
-Zariski opens is, definitionally, the inclusion of the open subschemes. -/
+/-- The morphism of schemes of the morphism of étale charts given by $V' ⊆ V$ is the inclusion of
+the open subschemes. -/
 theorem toScheme_map_toOver_map_openChartOfComparisonHom (A : SmallEtale B S hS X.1)
     {V' V : (chartScheme A).Opens} (h : V' ≤ V) :
     (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map
         (openChartOfComparisonHom B S hS X A h))
       = (chartScheme A).homOfLE h := rfl
 
-/-! ### Continuity of the composite comparison functor -/
+/-! ### Continuity -/
 
-/-- The comparison functor of Stacks 04M0 at a chart is continuous, for the topology of the chart
-space spelled as the small étale topology of `yoneda.obj` of the chart's object. -/
+/-- The functor of Tag 04M0 from the small étale site of an étale chart to the localization at that
+chart is continuous. -/
 instance isContinuous_chartLocalizationEquivalence_yoneda (A : SmallEtale B S hS X.1) :
     (SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor.IsContinuous
       (SmallEtale.topology B S hS (yoneda.obj (chartFppfObject B S hS X A)))
       ((SmallEtale.topology B S hS X.1).over A) :=
   isContinuous_chartLocalization_chartSpace B S hS X A
 
-/-- The comparison equivalence of Stacks 04M0 followed by the projection of the slice at the
-chart is continuous. -/
+/-- The functor of Tag 04M0 followed by the projection from the localization is continuous. -/
 instance isContinuous_chartLocalizationEquivalence_comp_forget (A : SmallEtale B S hS X.1) :
     ((SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor ⋙
       Over.forget A).IsContinuous
@@ -185,8 +153,8 @@ instance isContinuous_chartLocalizationEquivalence_comp_forget (A : SmallEtale B
       (SmallEtale.topology B S hS X.1) :=
   Functor.isContinuous_comp _ _ _ ((SmallEtale.topology B S hS X.1).over A) _
 
-/-- The inclusion of the small Zariski site of the chart's scheme followed by the inverse of the
-comparison of the two small étale sites is continuous. -/
+/-- The functor from the opens of the scheme of an étale chart to the small étale site of the
+algebraic space that this scheme represents is continuous. -/
 instance isContinuous_opensToSmallEtale_comp_representedInverse (A : SmallEtale B S hS X.1) :
     ((_root_.AlgebraicGeometry.SmallEtale.opensToSmallEtale (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property) ⋙
@@ -198,19 +166,18 @@ instance isContinuous_opensToSmallEtale_comp_representedInverse (A : SmallEtale 
     (_root_.AlgebraicGeometry.SmallEtale.topology (associatedBigEtaleSite B) (chartScheme A)
       (chartFppfObject B S hS X A).left.property) _
 
-/-- The composite comparison functor of a chart is continuous from the small Zariski site of the
-chart's scheme to the small étale site of `X`. -/
+/-- The functor from the opens of the scheme of an étale chart to the étale charts of $X$ is
+continuous. -/
 instance isContinuous_chartComparisonFunctor (A : SmallEtale B S hS X.1) :
     (chartComparisonFunctor B S hS X A).IsContinuous
       (Opens.grothendieckTopology ↥(chartScheme A)) (SmallEtale.topology B S hS X.1) :=
   Functor.isContinuous_comp _ _ _
     (SmallEtale.topology B S hS (yoneda.obj (chartFppfObject B S hS X A))) _
 
-/-! ### The composite structure map -/
+/-! ### The map of structure sheaves -/
 
-/-- The first half of the composite structure map of a chart: the comparison of structure sheaves
-of the small étale site of the chart's scheme, followed by the structure map of the inverse of the
-comparison of the two small étale sites. -/
+/-- The map of structure sheaves from the opens of the scheme of an étale chart to the small étale
+site of the algebraic space that this scheme represents. -/
 noncomputable def chartComparisonRingMapZariski (A : SmallEtale B S hS X.1) :
     (chartScheme A).ringCatSheaf ⟶
       (((_root_.AlgebraicGeometry.SmallEtale.opensToSmallEtale (associatedBigEtaleSite B)
@@ -233,8 +200,7 @@ noncomputable def chartComparisonRingMapZariski (A : SmallEtale B S hS X.1) :
         (representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X A))
         (representedSchemeStructureSheaf B S hS (chartFppfObject B S hS X A)))
 
-/-- The second half of the composite structure map of a chart: the two steps of the localization
-of Stacks 04M0, both of which carry the identity as their structure map. -/
+/-- The map of structure sheaves from the small étale site of an étale chart to that of $X$. -/
 noncomputable def chartComparisonRingMapEtale (A : SmallEtale B S hS X.1) :
     chartStructureRingSheaf B S hS X A ⟶
       (((SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor ⋙
@@ -248,8 +214,7 @@ noncomputable def chartComparisonRingMapEtale (A : SmallEtale B S hS X.1) :
         ((SmallEtale.topology B S hS X.1).over A)).map
       (𝟙 ((structureRingSheaf B S hS X).over A))
 
-/-- The composite structure map of a chart: the morphism of sheaves of rings along which the
-chart restriction is the direct image of `M`. -/
+/-- The map of structure sheaves over `AlgebraicGeometry.Space.chartComparisonFunctor`. -/
 noncomputable def chartComparisonRingMap (A : SmallEtale B S hS X.1) :
     (chartScheme A).ringCatSheaf ⟶
       ((chartComparisonFunctor B S hS X A).sheafPushforwardContinuous RingCat.{u}
@@ -264,17 +229,17 @@ noncomputable def chartComparisonRingMap (A : SmallEtale B S hS X.1) :
         (SmallEtale.topology B S hS (yoneda.obj (chartFppfObject B S hS X A)))).map
       (chartComparisonRingMapEtale B S hS X A)
 
-/-- The component of the composite structure map over a Zariski open of the chart's scheme is
+/-- The component over an open of the map of structure sheaves is
 `AlgebraicGeometry.Space.chartSectionsRingHom`. -/
 theorem chartComparisonRingMap_hom_app (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).Opens) :
     ((chartComparisonRingMap B S hS X A).hom.app (op V)).hom
       = chartSectionsRingHom B S hS X A V := rfl
 
-/-! ### The chart restriction as a direct image -/
+/-! ### The restriction as a direct image -/
 
-/-- The chart restriction of `M` to the small Zariski site of the chart's scheme is the direct
-image of `M` along the composite comparison functor, with the composite structure map. -/
+/-- The restriction of a quasi-coherent $𝒪_X$-module to the opens of the scheme of an étale chart is
+its direct image along `AlgebraicGeometry.Space.chartComparisonFunctor`. -/
 theorem restrictModule_chartSchemeEtaleModule_eq_pushforward (hM : M.IsQuasicoherentOnSite)
     (A : SmallEtale B S hS X.1) :
     (_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -296,9 +261,8 @@ theorem restrictModule_chartSchemeEtaleModule_eq_pushforward (hM : M.IsQuasicohe
     (Q₅ := structureRingSheaf B S hS X)
     (𝟙 _) (𝟙 _) M
 
-/-- Over a Zariski open `V` of the chart's scheme, the sections of the direct image of `M` along
-the composite comparison functor are the sections of `M` over the étale chart which `V` cuts out,
-with scalars restricted along the composite structure map. -/
+/-- The sections over an open `V` of the direct image of `M` are the sections of `M` over the étale
+chart of `V`, with scalars restricted along the map of structure sheaves. -/
 theorem chartComparisonPushforward_obj_val_obj (A : SmallEtale B S hS X.1)
     (V : (chartScheme A).Opens) :
     ((SheafOfModules.pushforward.{u} (chartComparisonRingMap B S hS X A)).obj M).val.obj (op V)

@@ -2,13 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedTilde/AffineBidualitySlice.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDualizingSlice
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedApplicationUnitLaw
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ExtensionByZeroDerivedAdjunction
 public import Preliminaries.CohomologyOnSites.InternalHom.SliceDerivedBiduality
+import Preliminaries.ModulesOnSites.ExtensionByZeroUnitIso
 
 /-!
 # The biduality morphism over an affine open, read on `Spec Γ(X, V)`
@@ -29,7 +32,7 @@ isomorphism exactly when the biduality morphism of `ω̃`, `M̃` on `Spec Γ(X, 
 
 ## References
 
-* [Stacks Project, Tag 0A89](https://stacks.math.columbia.edu/tag/0A89)
+* [Stacks, Tag 0A89](https://stacks.math.columbia.edu/tag/0A89)
 -/
 
 @[expose] public noncomputable section
@@ -54,7 +57,7 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor Rc) (ComplexShape.up ℤ)]
 
-/-- The commutativity constraint `A ⊗^𝐋 B ≅ B ⊗^𝐋 A` of the derived tensor product of a ringed
+/-- The commutativity constraint `A ⊗ᴸ B ≅ B ⊗ᴸ A` of the derived tensor product of a ringed
 space, the braiding of `DCAG.SheafOfModules.derivedSymmetricStructure`. -/
 def derivedTensorBraiding (A B : DerivedCategory (StructureSheafModules Rc)) :
     ((derivedTensor Rc).obj A).obj B ≅ ((derivedTensor Rc).obj B).obj A :=
@@ -62,7 +65,7 @@ def derivedTensorBraiding (A B : DerivedCategory (StructureSheafModules Rc)) :
   letI := derivedSymmetricStructure Rc
   β_ A B
 
-/-- Naturality of the commutativity constraint `A ⊗^𝐋 B ≅ B ⊗^𝐋 A` in its second variable. -/
+/-- Naturality of the commutativity constraint `A ⊗ᴸ B ≅ B ⊗ᴸ A` in its second variable. -/
 theorem derivedTensorBraiding_naturality_right (A : DerivedCategory (StructureSheafModules Rc))
     {B B' : DerivedCategory (StructureSheafModules Rc)} (g : B ⟶ B') :
     ((derivedTensor Rc).obj A).map g ≫ (derivedTensorBraiding Rc A B').hom =
@@ -71,7 +74,7 @@ theorem derivedTensorBraiding_naturality_right (A : DerivedCategory (StructureSh
   let := derivedSymmetricStructure Rc
   exact BraidedCategory.braiding_naturality_right A g
 
-/-- Naturality of the commutativity constraint `A ⊗^𝐋 B ≅ B ⊗^𝐋 A` in its first variable. -/
+/-- Naturality of the commutativity constraint `A ⊗ᴸ B ≅ B ⊗ᴸ A` in its first variable. -/
 theorem derivedTensorBraiding_naturality_left {A A' : DerivedCategory (StructureSheafModules Rc)}
     (f : A ⟶ A') (B : DerivedCategory (StructureSheafModules Rc)) :
     ((derivedTensor Rc).map f).app B ≫ (derivedTensorBraiding Rc A' B).hom =
@@ -80,7 +83,7 @@ theorem derivedTensorBraiding_naturality_left {A A' : DerivedCategory (Structure
   let := derivedSymmetricStructure Rc
   exact BraidedCategory.braiding_naturality_left f B
 
-/-- **The biduality morphism** `L ⟶ R𝓗om(R𝓗om(L, K), K)` of a ringed space, [Stacks, Tag 0A89]:
+/-- The biduality morphism `L ⟶ R𝓗om(R𝓗om(L, K), K)` of a ringed space, [Stacks, Tag 0A89]:
 the transpose under [Stacks, Tag 08DI] of evaluation after the commutativity constraint. -/
 def derivedBiduality (K L : DerivedCategory (StructureSheafModules Rc)) :
     L ⟶ ((derivedSheafHom Rc).obj (op (((derivedSheafHom Rc).obj (op L)).obj K))).obj K :=
@@ -100,12 +103,11 @@ end RingedSpace
 
 end DCAG.SheafOfModules
 
-
 namespace DCAG.Duality
 
 open DCAG.Cohomology.SliceDerivedSheafHom (restrictD)
 
-/-- **The biduality morphism along the pullback by an isomorphism of schemes.** For an isomorphism
+/-- The biduality morphism along the pullback by an isomorphism of schemes. For an isomorphism
 `f : X ⟶ Y`, the biduality morphism of `A`, `B` on `Y` is an isomorphism exactly when that of any
 objects isomorphic to `f^*A`, `f^*B` on `X` is one. -/
 theorem isIso_derivedBiduality_pullback_iff {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIso f]
@@ -116,29 +118,29 @@ theorem isIso_derivedBiduality_pullback_iff {X Y : Scheme.{u}} (f : X ⟶ Y) [Is
     IsIso (derivedBiduality Y.sheaf A B) ↔
       IsIso (derivedBiduality X.sheaf A' B') :=
   CategoryTheory.BidualityTransfer.isIso_iff_of_equivalence
-    (derivedTensor Y.sheaf) (derivedTensor X.sheaf)
+    (SheafOfModules.derivedTensor Y.sheaf) (SheafOfModules.derivedTensor X.sheaf)
     (derivedTensorBraiding Y.sheaf) (derivedTensorBraiding X.sheaf)
     (PullbackIsoTensor.pullbackDerivedEquivalence f)
-    (fun A B => ((PullbackIsoTensor.pullbackDerivedTensorNatIso f).app A).app B)
-    (fun g B =>
+    (fun A B ↦ ((PullbackIsoTensor.pullbackDerivedTensorNatIso f).app A).app B)
+    (fun g B ↦
       NatTrans.congr_app ((PullbackIsoTensor.pullbackDerivedTensorNatIso f).hom.naturality g) B)
-    (fun A _ _ g => ((PullbackIsoTensor.pullbackDerivedTensorNatIso f).hom.app A).naturality g)
-    (fun L _ _ g => derivedTensorBraiding_naturality_right _ L g)
-    (fun L _ _ g => derivedTensorBraiding_naturality_right _ L g)
-    (fun g L => derivedTensorBraiding_naturality_left _ g L)
+    (fun A _ _ g ↦ ((PullbackIsoTensor.pullbackDerivedTensorNatIso f).hom.app A).naturality g)
+    (fun L _ _ g ↦ derivedTensorBraiding_naturality_right _ L g)
+    (fun L _ _ g ↦ derivedTensorBraiding_naturality_right _ L g)
+    (fun g L ↦ derivedTensorBraiding_naturality_left _ g L)
     (derivedSheafHomCounit _ B A)
-    (fun Z => tensorHomBijective_derivedSheafHomCounit' _ B A Z)
+    (fun Z ↦ tensorHomBijective_derivedSheafHomCounit' _ B A Z)
     (derivedSheafHomCounit _ _ A)
-    (fun Z => tensorHomBijective_derivedSheafHomCounit' _ _ A Z)
+    (fun Z ↦ tensorHomBijective_derivedSheafHomCounit' _ _ A Z)
     (derivedBiduality _ A B) (derivedBiduality_spec _ A B)
     b a
     (derivedSheafHomCounit _ B' A')
-    (fun Z => tensorHomBijective_derivedSheafHomCounit' _ B' A' Z)
+    (fun Z ↦ tensorHomBijective_derivedSheafHomCounit' _ B' A' Z)
     (derivedSheafHomCounit _ _ A')
-    (fun Z => tensorHomBijective_derivedSheafHomCounit' _ _ A' Z)
+    (fun Z ↦ tensorHomBijective_derivedSheafHomCounit' _ _ A' Z)
     (derivedBiduality _ A' B') (derivedBiduality_spec _ A' B')
 
-/-- **The biduality morphism along `overEquiv V`.** The biduality morphism of `A`, `B` on the slice
+/-- The biduality morphism along `overEquiv V`. The biduality morphism of `A`, `B` on the slice
 site `Opens(X)/V` is an isomorphism exactly when that of any objects isomorphic to their images on
 the open subscheme `V` is one. -/
 theorem isIso_derivedBiduality_overEquiv_iff (X : Scheme.{u}) (V : X.Opens)
@@ -153,34 +155,33 @@ theorem isIso_derivedBiduality_overEquiv_iff (X : Scheme.{u}) (V : X.Opens)
   CategoryTheory.BidualityTransfer.isIso_iff_of_equivalence
     (DCAG.SheafOfModules.derivedTensorProductFunctor
       ((DCAG.SheafOfModules.ringedSite X.sheaf).over V))
-    (derivedTensor V.toScheme.sheaf)
+    (SheafOfModules.derivedTensor V.toScheme.sheaf)
     (RingedSite.derivedTensorBraiding ((DCAG.SheafOfModules.ringedSite X.sheaf).over V))
     (derivedTensorBraiding V.toScheme.sheaf)
     (OverEquivTensor.overEquivDerivedEquivalence X V)
-    (fun A B => ((OverEquivTensor.overEquivDerivedTensorNatIso X V).app A).app B)
-    (fun g B => NatTrans.congr_app
+    (fun A B ↦ ((OverEquivTensor.overEquivDerivedTensorNatIso X V).app A).app B)
+    (fun g B ↦ NatTrans.congr_app
       ((OverEquivTensor.overEquivDerivedTensorNatIso X V).hom.naturality g) B)
-    (fun A _ _ g => ((OverEquivTensor.overEquivDerivedTensorNatIso X V).hom.app A).naturality g)
-    (fun L _ _ g => RingedSite.derivedTensorBraiding_naturality_right _ L g)
-    (fun L _ _ g => derivedTensorBraiding_naturality_right _ L g)
-    (fun g L => derivedTensorBraiding_naturality_left _ g L)
+    (fun A _ _ g ↦ ((OverEquivTensor.overEquivDerivedTensorNatIso X V).hom.app A).naturality g)
+    (fun L _ _ g ↦ RingedSite.derivedTensorBraiding_naturality_right _ L g)
+    (fun L _ _ g ↦ derivedTensorBraiding_naturality_right _ L g)
+    (fun g L ↦ derivedTensorBraiding_naturality_left _ g L)
     (RingedSite.derivedSheafHomCounit _ B A)
-    (fun Z => RingedSite.tensorHomBijective_derivedSheafHomCounit _ B A Z)
+    (fun Z ↦ RingedSite.tensorHomBijective_derivedSheafHomCounit _ B A Z)
     (RingedSite.derivedSheafHomCounit _ _ A)
-    (fun Z => RingedSite.tensorHomBijective_derivedSheafHomCounit _ _ A Z)
+    (fun Z ↦ RingedSite.tensorHomBijective_derivedSheafHomCounit _ _ A Z)
     (RingedSite.derivedBiduality _ A B) (RingedSite.derivedBiduality_spec _ A B)
     b a
     (derivedSheafHomCounit _ B' A')
-    (fun Z => tensorHomBijective_derivedSheafHomCounit' _ B' A' Z)
+    (fun Z ↦ tensorHomBijective_derivedSheafHomCounit' _ B' A' Z)
     (derivedSheafHomCounit _ _ A')
-    (fun Z => tensorHomBijective_derivedSheafHomCounit' _ _ A' Z)
+    (fun Z ↦ tensorHomBijective_derivedSheafHomCounit' _ _ A' Z)
     (derivedBiduality _ A' B') (derivedBiduality_spec _ A' B')
 
-/-- **The restricted biduality morphism, read on `Spec Γ(X, V)`.** If the restrictions of `K` and
-`L` to the affine open `V`, transported to the open subscheme, are the complexes associated to
-`ω` and `M` (transported along `V ≅ Spec Γ(X, V)`), then the biduality morphism of `K|_V`, `L|_V`
-on the slice site is an isomorphism exactly when the biduality morphism of `ω̃`, `M̃` on
-`Spec Γ(X, V)` is one. -/
+/-- Suppose that the restrictions of `K` and `L` to the affine open `V` correspond, under
+`V ≅ Spec Γ(X, V)`, to the complexes associated to `ω` and `M`. Then the biduality morphism of
+`K|_V`, `L|_V` on the slice site is an isomorphism if and only if that of `ω̃`, `M̃` on
+`Spec Γ(X, V)` is. -/
 theorem isIso_derivedBiduality_restrictD_iff_of_models {X : Scheme.{u}} (V : X.Opens)
     (hV : IsAffineOpen V) (K L : DerivedCategory X.Modules)
     {ω M : DerivedCategory (ModuleCat.{u} Γ(X, V))}
@@ -198,7 +199,7 @@ theorem isIso_derivedBiduality_restrictD_iff_of_models {X : Scheme.{u}} (V : X.O
         ((derivedTildeStructureSheafModules Γ(X, V)).obj ω)
         ((derivedTildeStructureSheafModules Γ(X, V)).obj M)) := by
   have e (N : DerivedCategory (ModuleCat.{u} Γ(X, V))) :=
-    (Dualizing.mapDerivedCategoryComp (tilde.functor Γ(X, V))
+    (DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso (tilde.functor Γ(X, V))
       (Scheme.Modules.restrictFunctor hV.isoSpec.hom)).app N ≪≫
     (PullbackIsoTensor.restrictFunctorDerivedIsoPullback hV.isoSpec.hom).app
       ((derivedTildeStructureSheafModules Γ(X, V)).obj N)
@@ -206,7 +207,7 @@ theorem isIso_derivedBiduality_restrictD_iff_of_models {X : Scheme.{u}} (V : X.O
     ((restrictD (ringedSite X.sheaf) V).obj L) (iK ≪≫ e ω) (iL ≪≫ e M)).trans
     (isIso_derivedBiduality_pullback_iff hV.isoSpec.hom _ _ (Iso.refl _) (Iso.refl _)).symm
 
-/-- **Invertibility of the biduality morphism from affine models.** If over every affine open `V`
+/-- Invertibility of the biduality morphism from affine models. If over every affine open `V`
 the objects `K` and `L` have models `ω`, `M` over `Γ(X, V)` at which the biduality morphism on
 `Spec Γ(X, V)` is an isomorphism, then the biduality morphism of `K`, `L` on `X` is an
 isomorphism. -/
@@ -225,10 +226,10 @@ theorem isIso_derivedBiduality_of_affineModels {X : Scheme.{u}} (K L : DerivedCa
         ((derivedTildeStructureSheafModules Γ(X, V)).obj M))) :
     IsIso (RingedSite.derivedBiduality (ringedSite X.sheaf) K L) := by
   have hY : (DCAG.SheafOfModules.ringedSite X.sheaf).J.CoversTop
-      (fun V : X.affineOpens => (V : X.Opens)) :=
+      (fun V : X.affineOpens ↦ (V : X.Opens)) :=
     (Opens.coversTop_iff _ _).2 (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top X))
   refine DCAG.Cohomology.SliceDerivedSheafHom.isIso_derivedBiduality_of_cover _ hY K L
-    fun V => ?_
+    fun V ↦ ?_
   obtain ⟨ω, M, ⟨iK⟩, ⟨iL⟩, hb⟩ := h V V.2
   exact (isIso_derivedBiduality_restrictD_iff_of_models (V : X.Opens) V.2 K L iK iL).2 hb
 

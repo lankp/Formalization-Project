@@ -2,38 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelocalizeSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RelocalizeModules
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedVanishingConverse
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Properness.ProperClosedSubsetBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSupport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsSmallerBase
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardPresentationExact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StalkIndependenceOfGeometricPoint
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
 
 /-!
-# Supports of sheaves across the relocalization of an algebraic space
+# Supports of sheaves on an algebraic space over a larger base
 
-Let `g : T ⟶ S` be a morphism of a big fppf site and `X` an algebraic space over `T`, with
-lower-shriek extension `Λ X` over `S`. A geometric point of `X` is a geometric point of `Λ X`, and
-its small étale neighbourhoods are those of the relocalized point, the equivalence of small étale
-sites matching the two categories of neighbourhoods. So the stalk of a sheaf on `Λ X` at the
-relocalized point is the stalk of its restriction to `X`, and the support (Stacks 04KA) of a sheaf
-on `Λ X` corresponds to the support of its restriction under the bijection of points of Stacks
-03I5.
+Let `g : T ⟶ S` be a morphism of the site, `X` an algebraic space over `T` and `Λ X` the
+same space over `S`.  The geometric points and their étale neighbourhoods are the same, so stalks
+and supports are.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.GeometricPoint.relocalize`: a geometric point of `X` read on `Λ X`.
-* `AlgebraicGeometry.Space.SmallEtaleNeighborhood.relocalize`: the equivalence of categories of
-  small étale neighbourhoods.
-* `AlgebraicGeometry.Space.stalkSetRelocalizeEquiv`: the stalks agree.
+* `Space.GeometricPoint.relocalize`: the geometric point of `Λ X` given by one of `X`.
+* `Space.SmallEtaleNeighborhood.relocalize`: the equivalence of the categories of étale
+  neighbourhoods.
+* `Space.stalkSetRelocalizeEquiv`: the bijection of the stalks.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.supportOfSheaf_relocalize` and
-  `AlgebraicGeometry.Space.supportOfSheaf_relocalize_eq_image`: the supports correspond.
+* `Space.supportOfSheaf_relocalize`, `Space.supportOfSheaf_relocalize_eq_image`: the supports
+  correspond.
+
+## References
+
+* [Stacks Project, Tag 03I5](https://stacks.math.columbia.edu/tag/03I5)
+* [Stacks Project, Tag 04KA](https://stacks.math.columbia.edu/tag/04KA)
 -/
 
 @[expose] public noncomputable section
@@ -47,16 +61,16 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Contains S)
   (g : B.obj hT ⟶ B.obj hS) {X : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u}
 
-/-- A geometric point of `X`, read as a geometric point of `Λ X`. -/
+/-- The geometric point of `Λ X` given by one of `X`. -/
 def GeometricPoint.relocalize (p : GeometricPoint B T hT X) :
     GeometricPoint B S hS ((OverShriek.relocalizePresheafFunctor g).obj X) :=
   ⟨FieldValuedPoint.relocalize B T S hT hS g X p.val, p.property⟩
 
-/-- The chart of `X` attached to a geometric point. -/
+/-- The chart of `X` given by a geometric point. -/
 abbrev GeometricPoint.chart (p : GeometricPoint B T hT X) : CostructuredArrow yoneda X :=
   CostructuredArrow.mk (yonedaEquiv.symm p.val.value)
 
-/-- A small étale neighbourhood of a geometric point is a morphism from the chart of the point. -/
+/-- The morphism from the chart of a geometric point to an étale neighbourhood of it. -/
 def SmallEtaleNeighborhood.chartHom {p : GeometricPoint B T hT X} (N : SmallEtaleNeighborhood p) :
     p.chart B hT ⟶ N.chart.obj :=
   CostructuredArrow.homMk N.point (yonedaEquiv.injective (by
@@ -65,8 +79,7 @@ def SmallEtaleNeighborhood.chartHom {p : GeometricPoint B T hT X} (N : SmallEtal
 
 variable (hX : IsAlgebraicSpace B T hT X)
 
-/-- The lift carried by a small étale neighbourhood of `p` is a lift of the relocalized point to
-the relocalized chart. -/
+/-- The lift of a geometric point to an étale neighbourhood is also one for `Λ X`. -/
 theorem SmallEtaleNeighborhood.relocalize_point_comp {p : GeometricPoint B T hT X}
     (N : SmallEtaleNeighborhood p) :
     ((SmallEtale.relocalize B hT hS g X hX).functor.obj N.chart).obj.hom.app
@@ -75,11 +88,10 @@ theorem SmallEtaleNeighborhood.relocalize_point_comp {p : GeometricPoint B T hT 
   have h' := congrArg yonedaEquiv (OverShriek.relocalizeChart_w g X (N.chartHom B hT))
   rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map] at h'
   refine h'.trans ((Equiv.apply_symm_apply yonedaEquiv _).trans ?_)
-  exact congrArg (fun s => OverShriek.relocalizeMk g X (W := op ((Over.map g).obj p.val.siteObject))
+  exact congrArg (fun s ↦ OverShriek.relocalizeMk g X (W := op ((Over.map g).obj p.val.siteObject))
     (⟨p.val.toBase⟩ : B.obj p.val.contained ⟶ B.obj hT) s rfl) (Equiv.apply_symm_apply _ _)
 
-/-- **Small étale neighbourhoods of a geometric point of `X` are small étale neighbourhoods of
-the relocalized point**: the chart is relocalized and the lift is unchanged. -/
+/-- The functor from the étale neighbourhoods of a point of `X` to those of the point of `Λ X`. -/
 def SmallEtaleNeighborhood.relocalize (p : GeometricPoint B T hT X) :
     SmallEtaleNeighborhood p ⥤ SmallEtaleNeighborhood (p.relocalize B hT hS g) where
   obj N :=
@@ -88,20 +100,20 @@ def SmallEtaleNeighborhood.relocalize (p : GeometricPoint B T hT X) :
       point_comp := N.relocalize_point_comp B hT hS g hX }
   map φ :=
     { hom := (SmallEtale.relocalize B hT hS g X hX).functor.map φ.hom
-      point_comp := Over.OverMorphism.ext (congrArg (fun k => k.left) φ.point_comp) }
+      point_comp := Over.OverMorphism.ext (congrArg (fun k ↦ k.left) φ.point_comp) }
   map_id N := SmallEtaleNeighborhood.Hom.ext
     ((SmallEtale.relocalize B hT hS g X hX).functor.map_id N.chart)
   map_comp φ ψ := SmallEtaleNeighborhood.Hom.ext
     ((SmallEtale.relocalize B hT hS g X hX).functor.map_comp φ.hom ψ.hom)
 
-/-- The relocalization of small étale neighbourhoods is faithful. -/
+/-- The functor `SmallEtaleNeighborhood.relocalize` is faithful. -/
 instance (p : GeometricPoint B T hT X) :
     (SmallEtaleNeighborhood.relocalize B hT hS g hX p).Faithful where
   map_injective {_ _} _ _ h := SmallEtaleNeighborhood.Hom.ext
     ((SmallEtale.relocalize B hT hS g X hX).functor.map_injective
       (congrArg SmallEtaleNeighborhood.Hom.hom h))
 
-/-- The relocalization of small étale neighbourhoods is full. -/
+/-- The functor `SmallEtaleNeighborhood.relocalize` is full. -/
 instance (p : GeometricPoint B T hT X) :
     (SmallEtaleNeighborhood.relocalize B hT hS g hX p).Full where
   map_surjective {N N'} ψ := by
@@ -109,12 +121,12 @@ instance (p : GeometricPoint B T hT X) :
     have hφ₀ : (SmallEtale.relocalize B hT hS g X hX).functor.map φ₀ = ψ.hom :=
       (SmallEtale.relocalize B hT hS g X hX).functor.map_preimage ψ.hom
     refine ⟨⟨φ₀, Over.OverMorphism.ext ?_⟩, SmallEtaleNeighborhood.Hom.ext hφ₀⟩
-    have h1 := congrArg (fun k => k.left) ψ.point_comp
-    have h2 := congrArg (fun k => k.hom.left.left) hφ₀
-    exact (congrArg (fun k => N.point.left ≫ k) h2).trans h1
+    have h1 := congrArg (fun k ↦ k.left) ψ.point_comp
+    have h2 := congrArg (fun k ↦ k.hom.left.left) hφ₀
+    exact (congrArg (fun k ↦ N.point.left ≫ k) h2).trans h1
 
-/-- A section of `X` over a chart, restricted along a lift of a geometric point through the
-factorization carried by the relocalized point, is the section of the point. -/
+/-- A section of `X` which restricts to the value of the point of `Λ X` restricts to the value of
+the point of `X`. -/
 theorem GeometricPoint.map_homMk_eq_value_of_eq_relocalize (p : GeometricPoint B T hT X)
     (z : ((OverShriek.relocalizePresheafFunctor g).obj X).obj
       (op ((Over.map g).obj p.val.siteObject)))
@@ -126,21 +138,20 @@ theorem GeometricPoint.map_homMk_eq_value_of_eq_relocalize (p : GeometricPoint B
   subst hz
   exact hc
 
-/-- A small étale neighbourhood of the relocalized point, read back as a small étale
-neighbourhood of the original geometric point. -/
+/-- The étale neighbourhood of a point of `X` given by one of the point of `Λ X`. -/
 def SmallEtaleNeighborhood.derelocalize {p : GeometricPoint B T hT X}
     (M : SmallEtaleNeighborhood (p.relocalize B hT hS g)) : SmallEtaleNeighborhood p where
   chart := (SmallEtale.relocalize B hT hS g X hX).inverse.obj M.chart
   point := Over.homMk M.point.left ((OverShriek.chartFactor_comp g X (M.chartHom B hS)).trans
     (congrArg (fun z : ((OverShriek.relocalizePresheafFunctor g).obj X).obj
-        (op ((Over.map g).obj p.val.siteObject)) => z.1.1)
+        (op ((Over.map g).obj p.val.siteObject)) ↦ z.1.1)
       (Equiv.apply_symm_apply yonedaEquiv _)))
   point_comp := GeometricPoint.map_homMk_eq_value_of_eq_relocalize B hT hS g p _
     (Equiv.apply_symm_apply yonedaEquiv _) _ _
     (OverShriek.chartFactor_comp g X (M.chartHom B hS)) _
     (OverShriek.chartSection_map g X (M.chartHom B hS))
 
-/-- The relocalization of small étale neighbourhoods is essentially surjective. -/
+/-- The functor `SmallEtaleNeighborhood.relocalize` is essentially surjective. -/
 instance (p : GeometricPoint B T hT X) :
     (SmallEtaleNeighborhood.relocalize B hT hS g hX p).EssSurj where
   mem_essImage M := ⟨M.derelocalize B hT hS g hX, ⟨
@@ -155,12 +166,11 @@ instance (p : GeometricPoint B T hT X) :
       inv_hom_id := SmallEtaleNeighborhood.Hom.ext
         ((SmallEtale.relocalize B hT hS g X hX).counitIso.inv_hom_id_app M.chart) }⟩⟩
 
-/-- The relocalization of small étale neighbourhoods is an equivalence of categories. -/
+/-- The functor `SmallEtaleNeighborhood.relocalize` is an equivalence. -/
 instance (p : GeometricPoint B T hT X) :
     (SmallEtaleNeighborhood.relocalize B hT hS g hX p).IsEquivalence where
 
-/-- **The stalk of a presheaf on `Λ X` at the relocalized point is the stalk of its restriction
-to `X`.** -/
+/-- The stalk of a presheaf on `Λ X` is the stalk of its restriction to `X`. -/
 def stalkSetRelocalizeEquiv (p : GeometricPoint B T hT X)
     (P : (SmallEtale B S hS ((OverShriek.relocalizePresheafFunctor g).obj X))ᵒᵖ ⥤ Type v) :
     stalkSet p ((SmallEtale.relocalize B hT hS g X hX).functor.op ⋙ P) ≃
@@ -170,9 +180,8 @@ def stalkSetRelocalizeEquiv (p : GeometricPoint B T hT X)
       (SmallEtaleNeighborhood.sections (x := p.relocalize B hT hS g) P))
     (Functor.bijective_colimitTypePrecomp _ _)
 
-/-- **The support of an abelian sheaf on `Λ X`, read on `X`.** A point of `X` lies in the
-support of the restriction of `M` to the small étale site of `X` exactly when the corresponding
-point of `Λ X` lies in the support of `M`. -/
+/-- The support of the restriction to `X` of an abelian sheaf on `Λ X` is the preimage of its
+support. -/
 theorem supportOfSheaf_relocalize
     (M : Sheaf (SmallEtale.topology B S hS ((OverShriek.relocalizePresheafFunctor g).obj X))
       AddCommGrpCat.{v}) :
@@ -186,16 +195,16 @@ theorem supportOfSheaf_relocalize
   constructor
   · rintro ⟨p, hp, hn⟩
     exact ⟨p.relocalize B hT hS g, congrArg (pointsRelocalize B T S hT hS g X) hp,
-      fun hs => hn ((e p).2 hs)⟩
+      fun hs ↦ hn ((e p).2 hs)⟩
   · rintro ⟨q, hq, hn⟩
     obtain ⟨p, hp⟩ := exists_geometricRepresentative B T hT X x
     obtain ⟨φ⟩ := stalkSetFunctor_iso_of_liesOver.{u, v}
       (isAlgebraicSpace_relocalize' B hT hS g X hX) q (p.relocalize B hT hS g) hq
       (congrArg (pointsRelocalize B T S hT hS g X) hp)
-    exact ⟨p, hp, fun hs => hn ((φ.app _).toEquiv.subsingleton_congr.2 ((e p).1 hs))⟩
+    exact ⟨p, hp, fun hs ↦ hn ((φ.app _).toEquiv.subsingleton_congr.2 ((e p).1 hs))⟩
 
-/-- **The support of an abelian sheaf on `Λ X` is the image of the support of its restriction
-to `X`.** -/
+/-- The support of an abelian sheaf on `Λ X` is the image of the support of its restriction to `X`.
+-/
 theorem supportOfSheaf_relocalize_eq_image
     (M : Sheaf (SmallEtale.topology B S hS ((OverShriek.relocalizePresheafFunctor g).obj X))
       AddCommGrpCat.{v}) :
@@ -208,5 +217,3 @@ theorem supportOfSheaf_relocalize_eq_image
     Set.image_preimage_eq _ (pointsRelocalize_surjective B T S hT hS g X)]
 
 end AlgebraicGeometry.Space
-
-end

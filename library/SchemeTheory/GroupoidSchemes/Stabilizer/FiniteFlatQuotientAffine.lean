@@ -2,20 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Stabilizer/FiniteFlatQuotientAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.TopologiesOnSchemes.Groupoids.Stabilizer.AffineQuotient.FppfSheafPoints
-public import SchemeTheory.GroupoidSchemes.Stabilizer.AffineQuotient.LocalInvariants
-public import SchemeTheory.GroupoidSchemes.Stabilizer.AffineQuotient.FppfQuotient
-public import SchemeTheory.GroupoidSchemes.Stabilizer.InvariantOpenRestriction
-public import SchemeTheory.GroupoidSchemes.Stabilizer.RestrictionEquivalenceRelation
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteFlatQuotient
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteFlatQuotientRepresents
 public import Preliminaries.SetTheory.Affine
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.QuotientAlgebraic
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.GroupoidSchemes.Stabilizer.AffineQuotient.FppfQuotient
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Sheafification
 
 /-!
 # The finite flat quotient of an affine groupoid, and of a restriction to an invariant affine
@@ -70,17 +67,11 @@ def affineFiniteFlatQuotient {S : Scheme.{u}} (G : GroupoidScheme S)
     [IsEquivalenceRelation G.target G.source] : FiniteFlatQuotient G where
   space := quotientOver G
   quotientMap := quotientProjection G
-  finiteLocallyFree := objectsToInvariantSpectrum_isFiniteLocallyFree G
-  surjective := by
-    change Surjective (objectsToInvariantSpectrum G)
-    exact (surjective_iff _).2 (surjective_objectsToInvariantSpectrum G)
-  kernelPair :=
-    (isPullback_objectsToInvariantSpectrum G).of_map (Over.forget S)
-      (Over.OverMorphism.ext (isPullback_objectsToInvariantSpectrum G).w)
+  finiteLocallyFree := isFiniteLocallyFree_objectsToInvariantSpectrum G
+  surjective := ⟨surjective_objectsToInvariantSpectrum G⟩
+  kernelPair := isPullback_quotientProjection G
   represents := by
     intro B hS _hU _hR _hM
-    have _ : HasSheafify (BigFppfOver.topology B S hS) (Type u) :=
-      BigFppfOver.hasSheafify_type B S hS
     obtain ⟨hM, q, hq, hfac⟩ := quotientSheaf_isRepresented G B hS
     exact exists_iso_sheafifyUlift_quotientPresheaf _ _ _ _ hM q hq hfac
 

@@ -2,78 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherentRelative/StrictlyPerfectRestrict.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Preliminaries.DerivedCategories.StrictlyPerfectApproximationLocal
+public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Triangle
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.FiniteFreeSummands
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.StructureSheafSpelling
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherentIso
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherentTriangle
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
 public import Preliminaries.CohomologyOfSheaves.RestrictExact
-public import Preliminaries.CohomologyOfSheaves.TriangleLemmas
 public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildeOpenImmersion
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Strict perfection travels along restriction to an open subscheme
+# Restriction of a strictly perfect complex along an open immersion
 
-`StrictlyPerfect.isStrictlyPerfect_map` says that an additive functor `OXMod X ⥤ OXMod Y`
-matching the structure modules carries strictly perfect complexes (Stacks 08C4) to strictly
-perfect complexes. This file specializes it to
-`AlgebraicGeometry.Scheme.Modules.restrictFunctor` of an open immersion of schemes — in
-particular of an *isomorphism* of schemes, which is the case needed to move a strictly perfect
-approximation living on an open subscheme `D(g) ⊆ Spec R` over to one living on `Spec R_g`.
-
-The two cohomological halves of a strictly perfect approximation travel the same way, and the
-same spelling obstruction has to be cleared for them, so they are recorded here too.
+The restriction along an open immersion of schemes is exact and takes the structure sheaf to the
+structure sheaf.  So it preserves strictly perfect complexes and strictly perfect approximations.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect_restrictFunctor`: restriction along an
-  open immersion of schemes preserves strict perfection.
-* `AlgebraicGeometry.Scheme.Modules.isIso_homologyMap_restrictFunctor` and
-  `AlgebraicGeometry.Scheme.Modules.epi_homologyMap_restrictFunctor`: restriction along an open
-  immersion preserves being an isomorphism, resp. an epimorphism, on cohomology.
+* `AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect_restrictFunctor`: the restriction of a
+  strictly perfect complex is strictly perfect.
+* `AlgebraicGeometry.Scheme.Modules.exists_approximation_restrictFunctor`: the restriction of a
+  complex with a strictly perfect approximation has one.
 
 ## Implementation notes
 
-**No preservation of biproducts is needed**, and `StrictlyPerfect.isStrictlyPerfect_map` asks
-only for additivity. This matters because it is exactly the biproduct instances that the
-`AlgebraicGeometry.Scheme.Modules` / `AlgebraicGeometry.SheafOfModules` wall obstructs:
-`CategoryTheory.Limits.HasFiniteBiproducts` of a category of sheaves of modules is available in
-this development only for the two *concrete* spellings `DCAG.StrictlyPerfect.OXMod X` and
-`AlgebraicGeometry.Scheme.Modules X`, never for a variable sheaf of rings, so a version of this
-transport stated for a functor between variable `AlgebraicGeometry.SheafOfModules` categories
-would have to carry the two `HasFiniteBiproducts` instances as hypotheses. Stating it for
-`DCAG.StrictlyPerfect.OXMod` of two ringed spaces keeps every instance synthesis inside the
-proof, where it succeeds.
-
-The specialization to `AlgebraicGeometry.Scheme.Modules.restrictFunctor` is the crossing point
-between the two spellings. `DCAG.StrictlyPerfect.OXMod X.toRingedSpace` and
-`AlgebraicGeometry.Scheme.Modules X` are the same type with the same instances
-(`DCAG.DerivedQCoh.oxMod_eq_sheafOfModules` is `rfl`), but
-`DCAG.StrictlyPerfect.structureSheafOfRings` is a semireducible `def` while
-`AlgebraicGeometry.Scheme.ringCatSheaf` is an `abbrev`, so typeclass synthesis does not make the
-step and `(AlgebraicGeometry.Scheme.Modules.restrictFunctor f).Additive` is not found once the
-functor is retyped. The two instance arguments are therefore supplied as *terms*, through an
-explicit `@`-application: a type ascription is checked at default transparency, where the two
-spellings are interchangeable. Writing the functor as
-`show OXMod Y.toRingedSpace ⥤ OXMod X.toRingedSpace from _` instead does *not* work, because the
-resulting `have`-bound functor defeats the search for its own `Additive` instance.
-
-That the restriction of the structure sheaf is the structure sheaf is Mathlib's
-`AlgebraicGeometry.Scheme.Modules.restrictUnitIso`.
-
-The same `@`-application is what the two cohomological transports need, and there the obstructed
-instances are the `CategoryTheory.Preadditive` arguments buried in
-`CategoryTheory.Functor.Additive`: an instance declared for
-`AlgebraicGeometry.Scheme.Modules X` carries that spelling's `Preadditive` instance in its own
-statement, so matching it against a goal phrased with the `DCAG.StrictlyPerfect.OXMod` one
-compares two instance arguments at reducible transparency and fails, even though the functor
-itself is spelled identically on both sides. Exactness of the restriction is
-`AlgebraicGeometry.Scheme.Modules.restrictFunctor_preservesFiniteLimits` together with
-left-adjointness.
+`DCAG.StrictlyPerfect.OXMod X.toRingedSpace` and `AlgebraicGeometry.Scheme.Modules X` are equal by
+definition, but instance search does not see this.  The instances on the restriction functor are
+therefore given as terms.
 
 ## References
 
@@ -91,16 +60,8 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 open StrictlyPerfect
 
-/-- **Strict perfection travels along restriction to an open subscheme.** If a complex of
-`𝒪_Y`-modules is strictly perfect (Stacks 08C4) and `f : X ⟶ Y` is an open immersion of schemes,
-then its restriction along `f` is a strictly perfect complex of `𝒪_X`-modules.
-
-The case `f` an *isomorphism* is what identifies a strictly perfect approximation living on a
-standard open `D(g)` of `Spec R` with one living on `Spec R_g`.
-
-The additivity of the restriction is supplied as a *term*, because typeclass synthesis does not
-cross between the `DCAG.StrictlyPerfect.OXMod` and `AlgebraicGeometry.Scheme.Modules` spellings
-of the category of `𝒪`-modules. -/
+/-- The restriction of a strictly perfect complex along an open immersion of schemes is strictly
+perfect. -/
 theorem isStrictlyPerfect_restrictFunctor {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
     {E : CochainComplex (OXMod.{u, u} Y.toRingedSpace) ℤ} (hE : IsStrictlyPerfect E) :
     IsStrictlyPerfect (X := X.toRingedSpace)
@@ -108,9 +69,8 @@ theorem isStrictlyPerfect_restrictFunctor {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOp
   @isStrictlyPerfect_map Y.toRingedSpace X.toRingedSpace (restrictFunctor f)
     (additive_restrictFunctor f) (restrictUnitIso f) E hE
 
-/-- Restriction along an open immersion of schemes preserves being an isomorphism on cohomology
-in a given degree, because it is exact. Stated at the `DCAG.StrictlyPerfect.OXMod` spelling of
-the category of `𝒪`-modules, where a strictly perfect approximation lives. -/
+/-- The restriction along an open immersion preserves isomorphisms on cohomology in a given degree.
+-/
 theorem isIso_homologyMap_restrictFunctor {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
     {P Q : CochainComplex (OXMod.{u, u} Y.toRingedSpace) ℤ} (β : P ⟶ Q) (j : ℤ)
     (h : IsIso (HomologicalComplex.homologyMap β j)) :
@@ -120,8 +80,8 @@ theorem isIso_homologyMap_restrictFunctor {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOp
     (additive_restrictFunctor f) (restrictFunctor_preservesFiniteLimits f)
     (inferInstance : PreservesFiniteColimits (restrictFunctor f)) P Q β j h
 
-/-- Restriction along an open immersion of schemes preserves being an epimorphism on cohomology
-in a given degree, because it is exact. -/
+/-- The restriction along an open immersion preserves epimorphisms on cohomology in a given degree.
+-/
 theorem epi_homologyMap_restrictFunctor {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
     {P Q : CochainComplex (OXMod.{u, u} Y.toRingedSpace) ℤ} (β : P ⟶ Q) (j : ℤ)
     (h : Epi (HomologicalComplex.homologyMap β j)) :
@@ -131,16 +91,9 @@ theorem epi_homologyMap_restrictFunctor {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpen
     (additive_restrictFunctor f) (restrictFunctor_preservesFiniteLimits f)
     (inferInstance : PreservesFiniteColimits (restrictFunctor f)) P Q β j h
 
-/-- **A strictly perfect approximation travels along restriction to an open subscheme.** If a
-complex `A` of `𝒪_Y`-modules receives a morphism from a strictly perfect complex which is an
-isomorphism on cohomology above `m` and an epimorphism in degree `m`, and the restriction of `A`
-along an open immersion `f : X ⟶ Y` is identified with a complex `B` of `𝒪_X`-modules, then `B`
-receives such a morphism from a strictly perfect complex of `𝒪_X`-modules.
-
-The identification `e` is a hypothesis rather than something computed here, so that the complex
-`B` stays an opaque variable: at the call site it is a complex built out of `Spec`, and matching
-a written-out conclusion mentioning such a complex is what exhausts the elaboration budget in
-this area. -/
+/-- Let `f : X ⟶ Y` be an open immersion and `P ⟶ A` a morphism from a strictly perfect complex on
+`Y` that is an isomorphism on cohomology above degree `m` and an epimorphism in degree `m`.  Then a
+complex `B` isomorphic to the restriction of `A` to `X` has such an approximation. -/
 theorem exists_approximation_restrictFunctor {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
     {A : CochainComplex (OXMod.{u, u} Y.toRingedSpace) ℤ}
     {B : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ}
@@ -155,9 +108,9 @@ theorem exists_approximation_restrictFunctor {X Y : Scheme.{u}} (f : X ⟶ Y) [I
     isStrictlyPerfect_restrictFunctor f hP,
     ((restrictFunctor f).mapHomologicalComplex (ComplexShape.up ℤ)).map α ≫ e.hom,
     fun j hj => isIso_homologyMap_comp _ _ j
-      (isIso_homologyMap_restrictFunctor f α j (hα j hj)) (isIso_homologyMap_iso_hom e j),
+      (isIso_homologyMap_restrictFunctor f α j (hα j hj)) (isIso_homologyMap_of_iso e j),
     epi_homologyMap_comp _ _ m
-      (epi_homologyMap_restrictFunctor f α m hα₀) (epi_homologyMap_iso_hom e m)⟩
+      (epi_homologyMap_restrictFunctor f α m hα₀) (epi_homologyMap_of_iso e m)⟩
 
 end AlgebraicGeometry.Scheme.Modules
 

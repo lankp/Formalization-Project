@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Unramified/ClosedImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,30 +14,11 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Closed immersions are unramified
 
-A closed immersion of schemes is unramified, and it is G-unramified exactly when its ideal
-sheaf is of finite type as a module over the structure sheaf of the target.
-
-## Main results
-
-* `AlgebraicGeometry.unramified_of_isClosedImmersion` says that a closed immersion is
-  unramified.
-
-## Implementation notes
-
-The ideal sheaf is the categorical kernel of the map from the structure sheaf of the target to
-the pushforward of the structure sheaf of the source. The two independent assertions of the
-source are stated separately; unramifiedness is a class, so the first is an instance.
-
-A closed immersion is a monomorphism, hence formally unramified, and it is of finite type, so
-the first assertion is immediate from the conjunctive description of unramifiedness. For the
-second, local finite presentation of a closed immersion is equivalent to finite presentation,
-which is equivalent to finite type of the ideal sheaf.
+* `AlgebraicGeometry.unramified_of_isClosedImmersion`: a closed immersion is unramified.
 
 ## References
 
 * [Stacks Project, Tag 02GC](https://stacks.math.columbia.edu/tag/02GC)
-* [Stacks Project, Tag 01TV](https://stacks.math.columbia.edu/tag/01TV)
-* [Stacks Project, Tag 02HE](https://stacks.math.columbia.edu/tag/02HE)
 -/
 
 @[expose] public section
@@ -47,7 +29,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A closed immersion of schemes is unramified. -/
+/-- **Stacks 02GC, unramified morphisms.** A closed immersion is unramified. -/
 @[stacks 02GC "unramified", ega "IV 17.3.3" "(i), special case"]
 instance unramified_of_isClosedImmersion {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] : Unramified i :=

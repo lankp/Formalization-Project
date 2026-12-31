@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/ReseatFunctorBraided.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,29 +14,8 @@ public import Preliminaries.Categories.Monoidal.ReseatConstraints
 /-!
 # Monoidal and braided functors between re-seated structures
 
-A monoidal functor is monoidal for re-seatings of the monoidal structures of its source and
-target, and a braided monoidal functor is braided for them.
-
-## Main definitions
-
-* `CategoryTheory.MonoidalCategory.reseatInverseMonoidal`: the identity functor, from a monoidal
-  structure to a re-seating of it, as a monoidal functor.
-* `CategoryTheory.MonoidalCategory.reseatFunctorMonoidal`: a monoidal functor as a monoidal
-  functor between re-seated structures.
-* `CategoryTheory.Functor.Braided.ofOplax`: a monoidal functor whose oplax tensorator commutes
-  with the braidings, as a braided functor.
-* `CategoryTheory.MonoidalCategory.reseatFunctorBraided`: a braided monoidal functor as a braided
-  functor between re-seated structures.
-
-## Main results
-
-* `CategoryTheory.MonoidalCategory.reseatFunctorMonoidal_δ`,
-  `CategoryTheory.MonoidalCategory.reseatFunctorMonoidal_η`,
-  `CategoryTheory.MonoidalCategory.reseatFunctorMonoidal_ε`: the tensorator and units of
-  `reseatFunctorMonoidal`.
-* `CategoryTheory.Functor.map_braiding_comp_δ`: the braiding axiom of a braided functor, in
-  oplax form.
--/
+A monoidal functor is monoidal for re-seatings of the monoidal structures of its source and target,
+and a braided one is braided for them. -/
 
 @[expose] public section
 
@@ -81,7 +61,7 @@ def reseatInverseCoreMonoidal (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) :
       rw [reseat_whiskerLeft e X _]
       simp [id_tensorHom])
 
-/-- **The identity functor, from the given structure to the re-seated one, is monoidal.** -/
+/-- The identity functor is monoidal from a monoidal structure to its re-seating. -/
 @[instance_reducible]
 def reseatInverseMonoidal (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) :
     @Functor.Monoidal C _ _ C _ (reseat e ε) (𝟭 C) :=
@@ -94,9 +74,8 @@ section Functor
 variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C] {T : C ⥤ C ⥤ C} {U : C}
   {D : Type u₂} [Category.{v₂} D] [MonoidalCategory D] {T' : D ⥤ D ⥤ D} {U' : D}
 
-/-- **A monoidal functor is monoidal for re-seatings of its source and target structures**: it is
-the composite of the identity functor from the re-seated source structure to the given one, the
-functor itself, and the identity functor from the given target structure to the re-seated one. -/
+/-- A monoidal functor is monoidal for re-seatings of the monoidal structures of its source and
+target. -/
 @[instance_reducible]
 def reseatFunctorMonoidal (F : C ⥤ D) [F.Monoidal] (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U)
     (e' : curriedTensor D ≅ T') (ε' : 𝟙_ D ≅ U') :
@@ -139,7 +118,7 @@ section Oplax
 variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C] [BraidedCategory C]
   {D : Type u₂} [Category.{v₂} D] [MonoidalCategory D] [BraidedCategory D]
 
-/-- **A monoidal functor whose oplax tensorator commutes with the braidings is braided.** -/
+/-- A monoidal functor whose oplax tensorator commutes with the braidings is braided. -/
 @[instance_reducible]
 def Functor.Braided.ofOplax (F : C ⥤ D) [F.Monoidal]
     (h : ∀ X Y : C, F.map (β_ X Y).hom ≫ δ F Y X = δ F X Y ≫ (β_ (F.obj X) (F.obj Y)).hom) :
@@ -148,7 +127,7 @@ def Functor.Braided.ofOplax (F : C ⥤ D) [F.Monoidal]
     rw [← cancel_mono (δ F Y X), assoc, h, Functor.Monoidal.μ_δ_assoc, assoc,
       Functor.Monoidal.μ_δ, comp_id]
 
-/-- **The braiding axiom of a braided functor, in oplax form**: `F(β) ≫ δ = δ ≫ β`. -/
+/-- The oplax tensorator of a braided functor commutes with the braidings. -/
 @[reassoc]
 lemma Functor.map_braiding_comp_δ (F : C ⥤ D) [F.Braided] (X Y : C) :
     F.map (β_ X Y).hom ≫ δ F Y X = δ F X Y ≫ (β_ (F.obj X) (F.obj Y)).hom := by
@@ -165,8 +144,7 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C] [BraidedCatego
   {D : Type u₂} [Category.{v₂} D] [MonoidalCategory D] [BraidedCategory D]
   {T' : D ⥤ D ⥤ D} {U' : D}
 
-/-- **A braided monoidal functor is braided for re-seatings of its source and target
-structures**, with the braidings `reseatBraided` on both sides. -/
+/-- A braided functor is braided for re-seatings of the structures of its source and target. -/
 @[instance_reducible]
 noncomputable def reseatFunctorBraided (F : C ⥤ D) [F.Braided] (e : curriedTensor C ≅ T)
     (ε : 𝟙_ C ≅ U) (e' : curriedTensor D ≅ T') (ε' : 𝟙_ D ≅ U') :

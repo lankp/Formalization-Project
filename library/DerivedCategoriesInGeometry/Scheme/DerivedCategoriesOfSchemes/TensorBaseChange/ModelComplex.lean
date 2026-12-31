@@ -1,29 +1,32 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/TensorBaseChange/ModelComplex.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapConstruction
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.PolynomialModel
 
 /-!
 # The model complex of a square of rings
 
 For a square of rings `R → A`, `R → R'`, `A → A'`, `R' → A'` and an `R`-algebra `R₀` over `R'`,
-write `B₀ = A ⊗_R R₀`.  This file defines the ring map `B₀ ⟶ A'`, the termwise map
-
-`(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} R') ⟶ A' ⊗_A X`
-
-and its assembly on complexes of `A`-modules: the model through which the map of Stacks 0DJ7 is
-computed.
+write `B₀ = A ⊗_R R₀`. The model complex of a complex `M` of `A`-modules and a resolution `F ⟶ R'`
+over `R₀` is `(B₀ ⊗_A M) ⊗_{B₀} (B₀ ⊗_{R₀} F)`. It maps to `A' ⊗_A M` through the termwise maps
+`(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} R') ⟶ A' ⊗_A X`, and computes the map of [Stacks, Tag 0DJ7].
 
 ## Main definitions
 
 * `RingTheory.TorIndependence.modelRingMap`: the ring map `A ⊗_R R₀ ⟶ A'`.
 * `RingTheory.TorIndependence.modelComplex`: the complex `(B₀ ⊗_A M) ⊗_{B₀} (B₀ ⊗_{R₀} F)`.
 * `RingTheory.TorIndependence.modelMap`: its map to `A' ⊗_A M` induced by `F ⟶ R'`.
+
+## References
+
+* [Stacks Project, Tag 0DJ7](https://stacks.math.columbia.edu/tag/0DJ7)
 -/
 
 @[expose] public noncomputable section
@@ -32,6 +35,7 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open scoped TensorProduct ChangeOfRings
 
 universe u
+
 
 namespace RingTheory.TorIndependence
 
@@ -60,14 +64,14 @@ theorem modelRingMap_tmul (a : A) (r : R₀) :
 def modelUnitAddHom : (B₀ ⊗[R₀] R') →+ A' :=
   letI : Module R₀ A' := Module.compHom A' ((algebraMap R' A').comp (algebraMap R₀ R'))
   ((TensorProduct.lift
-    (LinearMap.mk₂ R₀ (fun b s => modelRingMap R A R' A' R₀ b * algebraMap R' A' s)
-      (fun b b' s => by rw [map_add, add_mul])
-      (fun r b s => by
+    (LinearMap.mk₂ R₀ (fun b s ↦ modelRingMap R A R' A' R₀ b * algebraMap R' A' s)
+      (fun b b' s ↦ by rw [map_add, add_mul])
+      (fun r b s ↦ by
         change modelRingMap R A R' A' R₀ ((1 ⊗ₜ[R] r) * b) * algebraMap R' A' s =
           algebraMap R' A' (algebraMap R₀ R' r) * (modelRingMap R A R' A' R₀ b * algebraMap R' A' s)
         rw [map_mul, modelRingMap_tmul, map_one, one_mul, mul_assoc])
-      (fun b s s' => by rw [map_add, mul_add])
-      (fun r b s => by
+      (fun b s s' ↦ by rw [map_add, mul_add])
+      (fun r b s ↦ by
         change modelRingMap R A R' A' R₀ b * algebraMap R' A' (r • s) =
           algebraMap R' A' (algebraMap R₀ R' r) * (modelRingMap R A R' A' R₀ b * algebraMap R' A' s)
         rw [Algebra.smul_def, map_mul]
@@ -130,20 +134,19 @@ variable (X : Type u) [AddCommGroup X] [Module A X]
 `(c ⊗ x) ⊗ w ↦ ε(w) k₀(c) ⊗ x` with `ε(b ⊗ s) = k₀(b) s`, additively. -/
 def modelTermAdd : (B₀ ⊗[A] X) ⊗[B₀] (B₀ ⊗[R₀] R') →+ A' ⊗[A] X :=
   letI : Module B₀ (A' ⊗[A] X) := Module.compHom _ (modelRingMap R A R' A' R₀)
-  ((TensorProduct.lift
-    (LinearMap.mk₂ B₀
-      (fun (m : B₀ ⊗[A] X) (w : B₀ ⊗[R₀] R') =>
+  ((TensorProduct.lift (LinearMap.mk₂ B₀
+      (fun (m : B₀ ⊗[A] X) (w : B₀ ⊗[R₀] R') ↦
         modelUnitAddHom (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) w •
           modelExtendMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) X m)
-      (fun m m' w => by rw [map_add, smul_add])
-      (fun b m w => by
+      (fun m m' w ↦ by rw [map_add, smul_add])
+      (fun b m w ↦ by
         change modelUnitAddHom (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) w •
             modelExtendMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) X (b • m) =
           modelRingMap R A R' A' R₀ b • (modelUnitAddHom (R := R) (A := A) (R' := R') (A' := A')
             (R₀ := R₀) w • modelExtendMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) X m)
         rw [modelExtendMap_smul, smul_comm])
-      (fun m w w' => by rw [map_add, add_smul])
-      (fun b m w => by
+      (fun m w w' ↦ by rw [map_add, add_smul])
+      (fun b m w ↦ by
         change modelUnitAddHom (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) (b • w) •
             modelExtendMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) X m =
           modelRingMap R A R' A' R₀ b • (modelUnitAddHom (R := R) (A := A) (R' := R') (A' := A')
@@ -223,8 +226,7 @@ def modelMap (M : CochainComplex (ModuleCat.{u} A) ℤ) :
       (((baseChangeFunctor R₀ B₀).mapHomologicalComplex (ComplexShape.up ℤ)).map ε ≫
         (HomologicalComplex.singleMapHomologicalComplex (baseChangeFunctor R₀ B₀)
           (ComplexShape.up ℤ) 0).hom.app (ModuleCat.of R₀ R')) ≫
-    (tensorSingleIso
-      ((baseChangeFunctor R₀ B₀).obj (ModuleCat.of R₀ R'))).inv.app
+    (tensorSingleIso ((baseChangeFunctor R₀ B₀).obj (ModuleCat.of R₀ R'))).inv.app
         (((baseChangeFunctor A B₀).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) ≫
     (NatTrans.mapHomologicalComplex (modelTermMap (R := R) (A := A) (R' := R') (A' := A')
       (R₀ := R₀)) (ComplexShape.up ℤ)).app M

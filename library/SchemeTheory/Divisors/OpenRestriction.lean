@@ -2,54 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/StrictTransform/OpenRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Divisors.Quasicoherent
+public import SchemeTheory.Divisors.AlgebraicGeometry.StrictTransform.Basic
 public import SchemeTheory.PropertiesOfSchemes.SupportedSectionsRestrict
 
 /-!
-# The strict transform is computed on an open of the base change
+# Strict transforms on opens
 
-Let `f : X ⟶ S`, `b : S' ⟶ S` and `E : S'.IdealSheafData` be data for a strict transform, and let
-`f₂ : Y ⟶ T`, `b₂ : T' ⟶ T` and `E₂` be a second such package together with an open immersion
-`j : Y ×_T T' ⟶ X ×_S S'` of the two ambient base changes which identifies the two exceptional
-preimages. Then the defining ideal of the strict transform of `X` restricts along `j` to the
-defining ideal of the strict transform of `Y`, and — given the matching identification of the
-pulled-back modules — the strict transform of a module restricts to the strict transform of its
-restriction.
-
-This is what makes a strict transform local on the base: for `T` an open of `S` and `T'` the
-corresponding open of `S'`, the hypotheses hold and the conclusions say that the strict transform
-over that open is the restriction of the strict transform.
+Let `f : X ⟶ S`, `b : S' ⟶ S` and `f₂ : Y ⟶ T`, `b₂ : T' ⟶ T` be morphisms of schemes and `E`, `E₂`
+ideal sheaves on `S'` and `T'`. Let `j` be an open immersion of `Y ×_T T'` in `X ×_S S'` such that
+the inverse images of the supports correspond. Then the strict transform of `Y` is the restriction
+of that of `X`, and the same holds for modules.
 
 ## Main results
 
-* `DCAG.StrictTransform.ideal_comap_of_isOpenImmersion`: the inverse image of the defining ideal
-  of a strict transform is the defining ideal of the strict transform.
-* `DCAG.StrictTransform.schemeRestrictIso`: the strict transform of `Y` is the base change of
-  the strict transform of `X` along `j`.
-* `DCAG.StrictTransform.sheafRestrictIso`: the strict transform of a module restricts to the
-  strict transform of the restricted module, on the ambient base change.
-* `DCAG.StrictTransform.moduleRestrictIso`: the same, for the module carried by the strict
-  transform itself.
-
-## Implementation notes
-
-The ideal statement is read off from the description of the defining ideal on affine opens,
-`DCAG.StrictTransform.ideal_eq`, which needs the two exceptional complements to have
-quasi-compact inclusion — for a blowup this is
-`DCAG.Blowup.quasiCompact_ι_exceptionalPullbackCompl` and costs nothing. The comparison of the
-two modules of supported sections is
-`AlgebraicGeometry.Scheme.Modules.mem_supportedSectionsSubmodule_restrict_iff`.
-
-A near-miss worth recording:
-`DCAG.Perfect.SupportedSectionsRestriction.exists_supportedSectionsRestrictIso` is the same
-restriction statement for `DCAG.SheafOfModules.SupportedSections.supportedSectionsSheaf` and an
-open subscheme of the ambient. It is not usable here, because the strict transform is built
-from `AlgebraicGeometry.Scheme.Modules.supportedSectionsSubmodule` and the open immersion `j` is
-not the inclusion of an open subscheme; bridging the two spellings is a separate job.
+* `DCAG.StrictTransform.ideal_comap_of_isOpenImmersion`
+* `DCAG.StrictTransform.schemeRestrictIso`: the restriction of the strict transform of a scheme.
+* `DCAG.StrictTransform.sheafRestrictIso`: the restriction of the strict transform of a module.
+* `DCAG.StrictTransform.moduleRestrictIso`: the same on the strict transforms of the schemes.
 
 ## References
 
@@ -65,10 +38,9 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- **The pullback of a module along a commuting square.** For a square `g ≫ i = i' ≫ h` and a
-module `F` on the target of `i` whose pullback along `h` is identified with a module `F'`, the
-pullback of `F'` along `i'` is the pullback along `g` of the pullback of `F` along `i`. -/
-public def pullbackModuleIsoOfSquare {X Y X' Y' : Scheme.{u}} (i : X ⟶ Y) (i' : X' ⟶ Y')
+/-- Let `g ≫ i = i' ≫ h`. If `F'` is the pullback of `F` along `h`, then the pullback of `F'` along
+`i'` is that of `F` along `i` and `g`. -/
+def pullbackModuleIsoOfSquare {X Y X' Y' : Scheme.{u}} (i : X ⟶ Y) (i' : X' ⟶ Y')
     (g : X' ⟶ X) (h : Y' ⟶ Y) (w : g ≫ i = i' ≫ h) (F : Y.Modules) (F' : Y'.Modules)
     (e : F' ≅ (Scheme.Modules.pullback h).obj F) :
     (Scheme.Modules.pullback i').obj F' ≅
@@ -86,8 +58,9 @@ open AlgebraicGeometry.Scheme.Modules hiding pullback
 variable {X S S' Y T T' : Scheme.{u}} (f : X ⟶ S) (b : S' ⟶ S) (E : S'.IdealSheafData)
   (f₂ : Y ⟶ T) (b₂ : T' ⟶ T) (E₂ : T'.IdealSheafData)
 
-/-- **The defining ideal of a strict transform is computed on an open of the base change.** -/
-public theorem ideal_comap_of_isOpenImmersion [QuasiCompact (exceptionalComplement f b E).ι]
+/-- The ideal of the strict transform of `Y` is the inverse image along `j` of that of the strict
+transform of `X`. -/
+theorem ideal_comap_of_isOpenImmersion [QuasiCompact (exceptionalComplement f b E).ι]
     [QuasiCompact (exceptionalComplement f₂ b₂ E₂).ι]
     (j : baseChange f₂ b₂ ⟶ baseChange f b) [IsOpenImmersion j]
     (hZ : exceptionalPreimage f₂ b₂ E₂ = j.base ⁻¹' exceptionalPreimage f b E) :
@@ -101,9 +74,8 @@ public theorem ideal_comap_of_isOpenImmersion [QuasiCompact (exceptionalCompleme
     (mem_supportedSectionsSubmodule_iso_iff (exceptionalPreimage f₂ b₂ E₂)
       (restrictUnitIso j).symm U.1 s)
 
-/-- **The strict transform of `Y` is the base change along `j` of the strict transform of
-`X`.** -/
-public def schemeRestrictIso [QuasiCompact (exceptionalComplement f b E).ι]
+/-- The strict transform of `Y` is the base change along `j` of that of `X`. -/
+def schemeRestrictIso [QuasiCompact (exceptionalComplement f b E).ι]
     [QuasiCompact (exceptionalComplement f₂ b₂ E₂).ι]
     (j : baseChange f₂ b₂ ⟶ baseChange f b) [IsOpenImmersion j]
     (hZ : exceptionalPreimage f₂ b₂ E₂ = j.base ⁻¹' exceptionalPreimage f b E) :
@@ -112,10 +84,9 @@ public def schemeRestrictIso [QuasiCompact (exceptionalComplement f b E).ι]
       (ideal_comap_of_isOpenImmersion f b E f₂ b₂ E₂ j hZ)).symm ≪≫
     (ideal f b E).comapIso j ≪≫ pullbackSymmetry j (ideal f b E).subschemeι
 
-/-- The isomorphism `schemeRestrictIso`, followed by the second projection of the pullback, is
-the closed immersion of the strict transform of `Y`. -/
+/-- The isomorphism `schemeRestrictIso` is compatible with the inclusions in `Y ×_T T'`. -/
 @[reassoc]
-public lemma schemeRestrictIso_hom_snd [QuasiCompact (exceptionalComplement f b E).ι]
+lemma schemeRestrictIso_hom_snd [QuasiCompact (exceptionalComplement f b E).ι]
     [QuasiCompact (exceptionalComplement f₂ b₂ E₂).ι]
     (j : baseChange f₂ b₂ ⟶ baseChange f b) [IsOpenImmersion j]
     (hZ : exceptionalPreimage f₂ b₂ E₂ = j.base ⁻¹' exceptionalPreimage f b E) :
@@ -127,8 +98,9 @@ public lemma schemeRestrictIso_hom_snd [QuasiCompact (exceptionalComplement f b 
   exact AlgebraicGeometry.eqToHom_subscheme_comp_subschemeι _ _
     (ideal_comap_of_isOpenImmersion f b E f₂ b₂ E₂ j hZ).symm
 
-/-- **The strict transform of a module is computed on an open of the base change.** -/
-public def sheafRestrictIso [QuasiCompact (exceptionalComplement f b E).ι]
+/-- If the pullbacks of `F` and `F₂` agree on `Y ×_T T'`, then the strict transform of `F₂` is the
+pullback along `j` of that of `F`. -/
+def sheafRestrictIso [QuasiCompact (exceptionalComplement f b E).ι]
     [QuasiCompact (exceptionalComplement f₂ b₂ E₂).ι]
     (j : baseChange f₂ b₂ ⟶ baseChange f b) [IsOpenImmersion j]
     (hZ : exceptionalPreimage f₂ b₂ E₂ = j.base ⁻¹' exceptionalPreimage f b E)
@@ -140,9 +112,9 @@ public def sheafRestrictIso [QuasiCompact (exceptionalComplement f b E).ι]
     ((Scheme.Modules.pullback (pullback.fst f b)).obj F)
     ((Scheme.Modules.pullback (pullback.fst f₂ b₂)).obj F₂) eF
 
-/-- **The strict transform of a module, as a module on the strict transform itself, is computed on
-an open of the base change.** -/
-public def moduleRestrictIso [QuasiCompact (exceptionalComplement f b E).ι]
+/-- If the pullbacks of `F` and `F₂` agree on `Y ×_T T'`, then the strict transform of `F₂`, as a
+module on the strict transform of `Y`, is the pullback of that of `F`. -/
+def moduleRestrictIso [QuasiCompact (exceptionalComplement f b E).ι]
     [QuasiCompact (exceptionalComplement f₂ b₂ E₂).ι]
     (j : baseChange f₂ b₂ ⟶ baseChange f b) [IsOpenImmersion j]
     (hZ : exceptionalPreimage f₂ b₂ E₂ = j.base ⁻¹' exceptionalPreimage f b E)

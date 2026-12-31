@@ -2,66 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FormalFunctions/CohomologyGradedReesFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.GradedFiniteType
-public import SchemeTheory.CohomologyOfSchemes.CohomologyReesSystemGraded
+public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import Preliminaries.ModulesOnSites.Topologies.CoherentExtensionOnSite
+public import Preliminaries.SitesAndSheaves.Continuous
+public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.Quasicoherent.IdealPowerMultiple
 public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.Quasicoherent.ReesGradedModule
-public import Preliminaries.CommutativeAlgebra.Filtration.IdealPowerSystemNoetherian
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.CohomologyOfSchemes.CohomologyReesSystemGraded
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
 
 /-!
-# The graded cohomology of a graded module over the Rees algebra
+# The cohomology of a graded module over the Rees algebra
 
-Let `A` be a ring, `I ⊆ A` an ideal, `X` a scheme over `Spec A` and `ℐ = I · 𝒪_X`. The sheaf
-`𝓑 = ⨁_{n ≥ 0} ℐⁿ` of graded `𝒪_X`-algebras is the Rees algebra of `ℐ`. For an arbitrary graded
-`𝓑`-module `M`, the graded module `⨁_{n ≥ 0} Hᵖ(X, Mₙ)` is a graded module over the ring Rees
-algebra `B = ⨁_{n ≥ 0} Iⁿ`. If this graded module is finite over `B` for every quasi-coherent
-graded `𝓑`-module of finite type on a scheme proper over a Noetherian ring, then for `ℱ` coherent
-and `f : X → Spec A` proper the graded module `⨁_{n ≥ 0} Hᵖ(X, Iⁿℱ)` carried by
-`DCAG.Cohomology.FormalFunctions.cohomologyIdealPowerSystem` is a finite `B`-module.
+Let `X` be a scheme over `Spec A`, `I` an ideal of `A`, `ℐ = I 𝒪_X` and `M` a graded module over
+`⨁ₙ ℐⁿ`.  Then `⨁ₙ Hᵖ(X, Mₙ)`, over `n ≥ 0`, is a graded module over the Rees algebra `B = ⨁ₙ Iⁿ`.
+If it is finite over `B` for all quasi-coherent `M` of finite type without negative pieces, then
+`⨁ₙ Hᵖ(X, Iⁿℱ)` is finite over `B` for coherent `ℱ`.
 
 ## Main definitions
 
-* `SheafOfModules.GradedModule.pieceCast`: transport along an equality of degrees, as a morphism
-  between pieces of a graded module.
-* `DCAG.Cohomology.FormalFunctions.reesElt` and
-  `DCAG.Cohomology.FormalFunctions.gradedReesSection`: the element of `Iᵏ` underlying a
-  homogeneous degree-`k` element of `B = ⨁ₙ Iⁿ`, and the global section of `𝓑ₖ = ℐᵏ` it
-  determines.
-* `DCAG.Cohomology.FormalFunctions.actHom`: the action of a homogeneous element of `B` on an
-  arbitrary graded `𝓑`-module, as a morphism `Mₙ ⟶ Mₘ` with `m = n + k`.
-* `DCAG.Cohomology.FormalFunctions.cohomologyGradedModule`: the graded `B`-module
-  `⨁ₙ Hᵖ(X, Mₙ)`, as a `DirectSum.Gmodule`.
-* `DCAG.Cohomology.FormalFunctions.IsCohomologyReesFiniteOfGradedModule`: the assertion that
-  `⨁ₙ Hᵖ(X, Mₙ)` is a finite `B`-module.
-* `DCAG.Cohomology.FormalFunctions.transferLinear`: the comparison
-  `⨁ₙ Hᵖ(X, ℐⁿℱ) ⟶ ⨁ₙ Hᵖ(X, Iⁿℱ)` between the graded module built here at
-  `M = ⨁ₙ ℐⁿℱ` and the one carried by `cohomologyIdealPowerSystem`.
+* `actHom`: the morphism `Mₙ ⟶ Mₙ₊ₖ` of an element of `Iᵏ`.
+* `cohomologyGradedModule`: the graded module `⨁ₙ Hᵖ(X, Mₙ)`.
+* `transferLinear`: the map from the module for `⨁ₙ ℐⁿℱ` to `⨁ₙ Hᵖ(X, Iⁿℱ)`.
 
 ## Main results
 
-* `SheafOfModules.GradedModule.smulSectionsHom_one` and
-  `SheafOfModules.GradedModule.smulSectionsHom_comp`: the unit and associativity laws for the
-  action of global homogeneous sections.
-* `DCAG.Cohomology.FormalFunctions.actHom_one` and
-  `DCAG.Cohomology.FormalFunctions.actHom_comp`: the same two laws for the action of `B`.
-* `DCAG.Cohomology.FormalFunctions.actHom_comp_filtrationPieceIso`: at `M = ⨁ₙ ℐⁿℱ` the action
-  of `b ∈ Iᵏ` is, through the identification of the two models of `ℐⁿℱ`, the multiplication map
-  `idealPowerSmul`.
-* `DCAG.Cohomology.FormalFunctions.isCohomologyReesFinite_of_isCoherent`: `⨁ₙ Hᵖ(X, Iⁿℱ)` is a
-  finite `B`-module, given the finiteness of `⨁ₙ Hᵖ(X, Mₙ)` for every quasi-coherent graded
-  `𝓑`-module `M` of finite type with vanishing negative pieces.
+* `isCohomologyReesFinite_of_isCoherent`: the statement on finiteness.
 
 ## References
 
-* [Stacks Project, Tag 0897](https://stacks.math.columbia.edu/tag/0897)
-* [Stacks Project, Tag 02O7](https://stacks.math.columbia.edu/tag/02O7)
-* [Stacks Project, Tag 02O8](https://stacks.math.columbia.edu/tag/02O8)
-* [Stacks Project, Tag 02OA](https://stacks.math.columbia.edu/tag/02OA)
-* [Stacks Project, Tag 0FQZ](https://stacks.math.columbia.edu/tag/0FQZ)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 02O8, 0897
 -/
 
 @[expose] public noncomputable section
@@ -84,19 +59,19 @@ theorem hom_ext_sections {M N : SheafOfModules.{m'} R} {f g : M ⟶ N}
   SheafOfModules.hom_ext <| PresheafOfModules.Hom.ext <| funext fun U ↦
     ModuleCat.Hom.ext <| LinearMap.ext (h U)
 
-/-- Transport along an equality of degrees, as a morphism between pieces of a graded module. -/
+/-- The isomorphism between two pieces of equal degree. -/
 def pieceCast {d d' : ℤ} (e : d = d') : M.piece d ⟶ M.piece d' :=
   eqToHom (congrArg M.piece e)
 
-/-- On sections, transport along an equality of degrees is `SheafOfModules.castHom`. -/
+/-- On sections, the isomorphism between two pieces of equal degree is `SheafOfModules.castHom`. -/
 theorem pieceCast_app {d d' : ℤ} (e : d = d') (U : Cᵒᵖ) (x : (M.piece d).val.obj U) :
     (pieceCast M e).val.app U x = SheafOfModules.castHom M.piece e U x := by
   subst e; rfl
 
-/-- Transport along an equality of a degree with itself is the identity. -/
+/-- The isomorphism of a piece with itself is the identity. -/
 theorem pieceCast_rfl {d : ℤ} (e : d = d) : pieceCast M e = 𝟙 (M.piece d) := rfl
 
-/-- Transports along equalities of degrees compose. -/
+/-- The isomorphisms between pieces of equal degree compose. -/
 theorem pieceCast_pieceCast {d d' d'' : ℤ} (e : d = d') (e' : d' = d'') :
     pieceCast M e ≫ pieceCast M e' = pieceCast M (e.trans e') := by
   subst e; subst e'; exact Category.id_comp _
@@ -114,18 +89,14 @@ theorem smulSectionsHom_congr (n i : ℤ) {r r' : (B.piece i).val.sections}
 theorem smulSectionsHom_eval_add (n i : ℤ) {r r₁ r₂ : (B.piece i).val.sections}
     (h : ∀ U : Cᵒᵖ, r.eval U = r₁.eval U + r₂.eval U) :
     smulSectionsHom M n i r = smulSectionsHom M n i r₁ + smulSectionsHom M n i r₂ :=
-  hom_ext_sections fun U x ↦ by
-    change M.smul n i U x (r.eval U) = _
-    rw [h U, map_add]
-    rfl
+  hom_ext_sections fun U x ↦
+    (congrArg (M.smul n i U x) (h U)).trans (map_add _ _ _)
 
 /-- Multiplication by a global homogeneous section with vanishing values is zero. -/
 theorem smulSectionsHom_eval_zero (n i : ℤ) {r : (B.piece i).val.sections}
     (h : ∀ U : Cᵒᵖ, r.eval U = 0) : smulSectionsHom M n i r = 0 :=
-  hom_ext_sections fun U x ↦ by
-    change M.smul n i U x (r.eval U) = _
-    rw [h U, map_zero]
-    rfl
+  hom_ext_sections fun U x ↦
+    (congrArg (M.smul n i U x) (h U)).trans (map_zero _)
 
 /-- Multiplication by the unit section of the algebra is, after the transport `n + 0 = n`, the
 identity. -/
@@ -134,7 +105,7 @@ theorem smulSectionsHom_one (n : ℤ) :
   refine hom_ext_sections fun U x ↦ ?_
   change (pieceCast M (add_zero n)).val.app U (M.smul n 0 U x (B.one.eval U)) = x
   rw [pieceCast_app]
-  exact SheafOfModules.Cofree.castHom_eq_castHom (add_zero n) rfl U (M.smul_one n U x)
+  exact SheafOfModules.castHom_eq_castHom (add_zero n) rfl U (M.smul_one n U x)
 
 /-- Multiplying by a section of degree `i` and then by one of degree `j` is multiplying by their
 product, a section `t` of degree `i'` specified by its values up to the transport along
@@ -152,10 +123,10 @@ theorem smulSectionsHom_comp {n i j i' m : ℤ} (hij : i + j = i') (hm : n + i' 
       (M.smul (n + i) j U (M.smul n i U x (r.eval U)) (s.eval U)) =
     (pieceCast M hm).val.app U (M.smul n i' U x (t.eval U))
   rw [pieceCast_app, pieceCast_app, ← ht U,
-    SheafOfModules.Cofree.smul_castHom_right M hij U x
+    SheafOfModules.smul_castHom_right M hij U x
       ((B.mul i j).app U (r.eval U) (s.eval U)),
-    SheafOfModules.Cofree.castHom_castHom]
-  exact SheafOfModules.Cofree.castHom_eq_castHom _ _ U
+    SheafOfModules.castHom_castHom]
+  exact SheafOfModules.castHom_eq_castHom _ _ U
     (M.smul_mul n i j U x (r.eval U) (s.eval U))
 
 end SheafOfModules.GradedModule
@@ -213,30 +184,30 @@ theorem eval_gradedReesSection_zero {k : ℕ} (U : (Opens X.left)ᵒᵖ) :
 
 /-- The element of `I⁰ = A` underlying the unit of the Rees algebra `B = ⨁ₙ Iⁿ` is `1`. -/
 theorem reesElt_one :
-    reesElt I (GradedMonoid.GOne.one (A := fun n => ↥(reesGrading I n)) :
+    reesElt I (GradedMonoid.GOne.one (A := fun n ↦ ↥(reesGrading I n)) :
       ↥(reesGrading I 0)) = 1 := by
   change ((reesGradingEquivPow I 0).symm
-      (GradedMonoid.GOne.one (A := fun n => ↥(reesGrading I n))) : A) = 1
+      (GradedMonoid.GOne.one (A := fun n ↦ ↥(reesGrading I n))) : A) = 1
   rw [coe_reesGradingEquivPow_symm, SetLike.coe_gOne, OneMemClass.coe_one,
     Polynomial.coeff_one_zero]
 
 /-- The element of `Iᵏ⁺ˡ` underlying a product of homogeneous elements of the Rees algebra
 `B = ⨁ₙ Iⁿ` is the product of the underlying elements. -/
 theorem reesElt_mul {k l : ℕ} (b : ↥(reesGrading I k)) (b' : ↥(reesGrading I l)) :
-    reesElt I (GradedMonoid.GMul.mul (A := fun n => ↥(reesGrading I n)) b b') =
+    reesElt I (GradedMonoid.GMul.mul (A := fun n ↦ ↥(reesGrading I n)) b b') =
       reesElt I b * reesElt I b' :=
   DCAG.RingTheory.ReesSystem.coe_symm_gMul b b'
 
 /-- The global section attached to the unit of `B = ⨁ₙ Iⁿ` is the unit of `𝓑 = ⨁ₙ ℐⁿ`. -/
 theorem eval_gradedReesSection_one (U : (Opens X.left)ᵒᵖ) :
-    (gradedReesSection I X (GradedMonoid.GOne.one (A := fun n => ↥(reesGrading I n)) :
+    (gradedReesSection I X (GradedMonoid.GOne.one (A := fun n ↦ ↥(reesGrading I n)) :
         ↥(reesGrading I 0))).eval U =
       (baseReesAlgebra I X).one.eval U := by
   change (baseReesSection I X 0
-      (reesElt I (GradedMonoid.GOne.one (A := fun n => ↥(reesGrading I n)) :
+      (reesElt I (GradedMonoid.GOne.one (A := fun n ↦ ↥(reesGrading I n)) :
         ↥(reesGrading I 0))) _).eval (op U.unop) = _
   rw [show (baseReesSection I X 0
-        (reesElt I (GradedMonoid.GOne.one (A := fun n => ↥(reesGrading I n)) :
+        (reesElt I (GradedMonoid.GOne.one (A := fun n ↦ ↥(reesGrading I n)) :
           ↥(reesGrading I 0))) (reesElt_mem I _)) =
       baseReesSection I X 0 1
         (by rw [pow_zero, Ideal.one_eq_top]; exact Submodule.mem_top) by
@@ -288,7 +259,7 @@ theorem castHom_mul_gradedReesSection {k l m : ℕ} (b : ↥(reesGrading I k))
   rw [reesPieceAmbient_castHom I X hkl U, reesPieceAmbient_mul_gradedReesSection,
     reesPieceAmbient_gradedReesSection, hc]
 
-/-! ### The action of `B = ⨁ₙ Iⁿ` on an arbitrary graded `𝓑`-module -/
+/-! ### The action of `B` on a graded module -/
 
 section Act
 
@@ -296,8 +267,7 @@ open SheafOfModules.GradedModule
 
 variable (M : SheafOfModules.GradedModule.{u, u, u} (baseReesAlgebra I X))
 
-/-- The action of a homogeneous element of degree `k` of `B = ⨁ₙ Iⁿ` on a graded `𝓑`-module,
-as a morphism `Mₙ ⟶ Mₘ`, where `m = n + k`. -/
+/-- The morphism `Mₙ ⟶ Mₘ` of an element of `Iᵏ`, for `m = n + k`. -/
 def actHom {k : ℕ} (b : ↥(reesGrading I k)) (n : ℤ) {m : ℤ} (hm : n + (k : ℤ) = m) :
     M.piece n ⟶ M.piece m :=
   smulSectionsHom M n (k : ℤ) (gradedReesSection I X b) ≫ pieceCast M hm
@@ -338,31 +308,29 @@ theorem pieceCast_comp_actHom {k : ℕ} (b : ↥(reesGrading I k)) {n n' : ℤ} 
   subst e
   rw [pieceCast_rfl, Category.id_comp]
 
-/-- The unit of `B = ⨁ₙ Iⁿ` acts by the identity, up to the transport identifying the source
-and target degrees. -/
+/-- The unit of `B` acts by the identity, up to the isomorphism of the pieces. -/
 theorem actHom_one (n : ℤ) {m : ℤ} (hm : n + ((0 : ℕ) : ℤ) = m) (hn : n = m) :
-    actHom I X M (GradedMonoid.GOne.one (A := fun j => ↥(reesGrading I j))) n hm =
+    actHom I X M (GradedMonoid.GOne.one (A := fun j ↦ ↥(reesGrading I j))) n hm =
       pieceCast M hn := by
   have h1 : smulSectionsHom M n ((0 : ℕ) : ℤ)
         (gradedReesSection I X
-          (GradedMonoid.GOne.one (A := fun j => ↥(reesGrading I j)))) ≫
+          (GradedMonoid.GOne.one (A := fun j ↦ ↥(reesGrading I j)))) ≫
       pieceCast M (add_zero n) = 𝟙 (M.piece n) := by
     rw [smulSectionsHom_congr M n ((0 : ℕ) : ℤ) (eval_gradedReesSection_one I X)]
     exact smulSectionsHom_one M n
-  calc actHom I X M (GradedMonoid.GOne.one (A := fun j => ↥(reesGrading I j))) n hm
+  calc actHom I X M (GradedMonoid.GOne.one (A := fun j ↦ ↥(reesGrading I j))) n hm
       = smulSectionsHom M n ((0 : ℕ) : ℤ)
           (gradedReesSection I X
-            (GradedMonoid.GOne.one (A := fun j => ↥(reesGrading I j)))) ≫
+            (GradedMonoid.GOne.one (A := fun j ↦ ↥(reesGrading I j)))) ≫
           pieceCast M (add_zero n) ≫ pieceCast M hn := by
         rw [pieceCast_pieceCast]; exact rfl
     _ = (smulSectionsHom M n ((0 : ℕ) : ℤ)
           (gradedReesSection I X
-            (GradedMonoid.GOne.one (A := fun j => ↥(reesGrading I j)))) ≫
+            (GradedMonoid.GOne.one (A := fun j ↦ ↥(reesGrading I j)))) ≫
           pieceCast M (add_zero n)) ≫ pieceCast M hn := (Category.assoc _ _ _).symm
     _ = pieceCast M hn := by rw [h1, Category.id_comp]
 
-/-- The action of `B = ⨁ₙ Iⁿ` is associative: acting by `b` and then by `b'` is acting by
-any homogeneous element whose underlying element of `A` is the product. -/
+/-- The action of `B` on `M` is associative. -/
 theorem actHom_comp {k l m : ℕ} (b : ↥(reesGrading I k)) (b' : ↥(reesGrading I l))
     (c : ↥(reesGrading I m)) (hc : reesElt I c = reesElt I b * reesElt I b')
     (hkl : (k : ℤ) + (l : ℤ) = (m : ℤ)) (n : ℤ) {m₁ m₂ : ℤ} (h1 : n + (k : ℤ) = m₁)
@@ -395,16 +363,14 @@ abbrev gradedCohomologyPiece (n : ℕ) : Type u :=
 theorem cohomologyFunctor_map_add_apply {P Q : X.left.Modules} (f g : P ⟶ Q)
     (y : (cohomologyFunctor X p).obj P) :
     ((cohomologyFunctor X p).map (f + g)).hom y =
-      ((cohomologyFunctor X p).map f).hom y + ((cohomologyFunctor X p).map g).hom y := by
-  rw [CategoryTheory.Functor.map_add]
-  rfl
+      ((cohomologyFunctor X p).map f).hom y + ((cohomologyFunctor X p).map g).hom y :=
+  congr($((cohomologyFunctor X p).map_add (f := f) (g := g)).hom y)
 
 /-- `Hᵖ(X, −)` sends the zero morphism to zero, read on elements. -/
 theorem cohomologyFunctor_map_zero_apply {P Q : X.left.Modules}
     (y : (cohomologyFunctor X p).obj P) :
-    ((cohomologyFunctor X p).map (0 : P ⟶ Q)).hom y = 0 := by
-  rw [CategoryTheory.Functor.map_zero]
-  rfl
+    ((cohomologyFunctor X p).map (0 : P ⟶ Q)).hom y = 0 :=
+  congr($((cohomologyFunctor X p).map_zero P Q).hom y)
 
 /-- `Hᵖ(X, −)` applied successively to two morphisms with composite `h` is `Hᵖ(X, h)`, read on
 elements. -/
@@ -413,7 +379,7 @@ private theorem cohomologyFunctor_map_map_apply {P Q R : X.left.Modules} (f : P 
     ((cohomologyFunctor X p).map g).hom (((cohomologyFunctor X p).map f).hom y) =
       ((cohomologyFunctor X p).map h).hom y :=
   (cohomologyFunctor_map_comp_apply X p f g y).trans
-    (congrArg (fun φ : _ ⟶ _ => ((cohomologyFunctor X p).map φ).hom y) e)
+    (congrArg (fun φ : _ ⟶ _ ↦ ((cohomologyFunctor X p).map φ).hom y) e)
 
 /-- `n + k = k + n`, read in `ℤ` with the right-hand side cast from `ℕ`. -/
 theorem degree_add_eq (k n : ℕ) : (n : ℤ) + (k : ℤ) = ((k + n : ℕ) : ℤ) := by push_cast; ring
@@ -435,65 +401,67 @@ theorem sigma_eq_of_pieceCast {m n : ℕ} (e : m = n) {x : gradedCohomologyPiece
   rw [← h, pieceCast_rfl]
   exact (cohomologyFunctor_map_id_apply X p x).symm
 
+/-- The unit of `B` acts as the identity on `Hᵖ(X, Mₙ)`, up to `0 + n = n`. -/
+theorem gradedCohomologySmul_one {n : ℕ} (x : gradedCohomologyPiece I X M p n) :
+    ((cohomologyFunctor X p).map
+        (pieceCast M (congrArg (Nat.cast (R := ℤ)) (Nat.zero_add n)))).hom
+      (gradedCohomologySmul I X M p
+        (GradedMonoid.GOne.one (A := fun j ↦ ↥(reesGrading I j))) x) = x := by
+  have key : actHom I X M (GradedMonoid.GOne.one (A := fun j ↦ ↥(reesGrading I j)))
+        (n : ℤ) (degree_add_eq 0 n) ≫
+        pieceCast M (congrArg (Nat.cast (R := ℤ)) (Nat.zero_add n)) =
+      𝟙 (M.piece (n : ℤ)) := by
+    rw [actHom_comp_pieceCast, actHom_one I X M (n : ℤ) _ rfl]
+    exact pieceCast_rfl M rfl
+  refine (cohomologyFunctor_map_comp_apply X p _ _ x).trans ?_
+  exact (congrArg (fun φ : M.piece (n : ℤ) ⟶ M.piece (n : ℤ) ↦
+      ((cohomologyFunctor X p).map φ).hom x) key).trans
+    (cohomologyFunctor_map_id_apply X p x)
+
+/-- The product `b b'` acts on `Hᵖ(X, Mₙ)` as `b'` followed by `b`, up to
+`(k + l) + n = k + (l + n)`. -/
+theorem gradedCohomologySmul_mul {k l n : ℕ} (b : ↥(reesGrading I k)) (b' : ↥(reesGrading I l))
+    (x : gradedCohomologyPiece I X M p n) :
+    ((cohomologyFunctor X p).map
+        (pieceCast M (congrArg (Nat.cast (R := ℤ)) (Nat.add_assoc k l n)))).hom
+      (gradedCohomologySmul I X M p
+        (GradedMonoid.GMul.mul (A := fun j ↦ ↥(reesGrading I j)) b b') x) =
+      gradedCohomologySmul I X M p b (gradedCohomologySmul I X M p b' x) := by
+  have key : actHom I X M (GradedMonoid.GMul.mul (A := fun j ↦ ↥(reesGrading I j)) b b')
+        (n : ℤ) (degree_add_eq (k + l) n) ≫
+        pieceCast M (congrArg (Nat.cast (R := ℤ)) (Nat.add_assoc k l n)) =
+      actHom I X M b' (n : ℤ) (degree_add_eq l n) ≫
+        actHom I X M b ((l + n : ℕ) : ℤ) (degree_add_eq k (l + n)) := by
+    rw [actHom_comp_pieceCast]
+    refine (actHom_comp I X M b' b
+      (GradedMonoid.GMul.mul (A := fun j ↦ ↥(reesGrading I j)) b b') ?_
+      (by push_cast; ring) (n : ℤ) (degree_add_eq l n) (degree_add_eq k (l + n)) _).symm
+    rw [reesElt_mul, mul_comm]
+  refine (cohomologyFunctor_map_comp_apply X p _ _ x).trans ?_
+  exact (congrArg (fun φ : M.piece (n : ℤ) ⟶ M.piece ((k + (l + n) : ℕ) : ℤ) ↦
+      ((cohomologyFunctor X p).map φ).hom x) key).trans
+    (cohomologyFunctor_map_comp_apply X p _ _ x).symm
+
 /-- The graded `B = ⨁ₙ Iⁿ`-module `⨁ₙ Hᵖ(X, Mₙ)`, for an arbitrary graded `𝓑 = ⨁ₙ ℐⁿ`-module
 `M`. -/
 @[instance_reducible]
 def cohomologyGradedModule :
-    DirectSum.Gmodule (fun n => ↥(reesGrading I n)) (gradedCohomologyPiece I X M p) where
+    DirectSum.Gmodule (fun n ↦ ↥(reesGrading I n)) (gradedCohomologyPiece I X M p) where
   smul := gradedCohomologySmul I X M p
   smul_add _ _ _ := map_add _ _ _
   smul_zero _ := map_zero _
   add_smul b b' x :=
-    (congrArg (fun φ : _ ⟶ _ => ((cohomologyFunctor X p).map φ).hom x)
+    (congrArg (fun φ : _ ⟶ _ ↦ ((cohomologyFunctor X p).map φ).hom x)
       (actHom_add I X M b b' _ (degree_add_eq _ _))).trans
       (cohomologyFunctor_map_add_apply X p _ _ x)
   zero_smul x :=
-    (congrArg (fun φ : _ ⟶ _ => ((cohomologyFunctor X p).map φ).hom x)
+    (congrArg (fun φ : _ ⟶ _ ↦ ((cohomologyFunctor X p).map φ).hom x)
       (actHom_zero I X M _ (degree_add_eq _ _))).trans
       (cohomologyFunctor_map_zero_apply X p x)
-  one_smul := by
-    rintro ⟨n, x⟩
-    refine sigma_eq_of_pieceCast I X M p (Nat.zero_add n) ?_
-    have key : actHom I X M (GradedMonoid.GOne.one (A := fun j => ↥(reesGrading I j)))
-          (n : ℤ) (degree_add_eq 0 n) ≫
-          pieceCast M (congrArg (Nat.cast (R := ℤ)) (Nat.zero_add n)) =
-        𝟙 (M.piece (n : ℤ)) := by
-      rw [actHom_comp_pieceCast, actHom_one I X M (n : ℤ) _ rfl]
-      exact pieceCast_rfl M rfl
-    change ((cohomologyFunctor X p).map
-          (pieceCast M (congrArg (Nat.cast (R := ℤ)) (Nat.zero_add n)))).hom
-        (((cohomologyFunctor X p).map
-          (actHom I X M (GradedMonoid.GOne.one (A := fun j => ↥(reesGrading I j)))
-            (n : ℤ) (degree_add_eq 0 n))).hom x) = x
-    refine (cohomologyFunctor_map_comp_apply X p _ _ x).trans ?_
-    exact (congrArg (fun φ : M.piece (n : ℤ) ⟶ M.piece (n : ℤ) =>
-        ((cohomologyFunctor X p).map φ).hom x) key).trans
-      (cohomologyFunctor_map_id_apply X p x)
-  mul_smul := by
-    rintro ⟨k, b⟩ ⟨l, b'⟩ ⟨n, x⟩
-    refine sigma_eq_of_pieceCast I X M p (Nat.add_assoc k l n) ?_
-    have key : actHom I X M (GradedMonoid.GMul.mul (A := fun j => ↥(reesGrading I j)) b b')
-          (n : ℤ) (degree_add_eq (k + l) n) ≫
-          pieceCast M (congrArg (Nat.cast (R := ℤ)) (Nat.add_assoc k l n)) =
-        actHom I X M b' (n : ℤ) (degree_add_eq l n) ≫
-          actHom I X M b ((l + n : ℕ) : ℤ) (degree_add_eq k (l + n)) := by
-      rw [actHom_comp_pieceCast]
-      refine (actHom_comp I X M b' b
-        (GradedMonoid.GMul.mul (A := fun j => ↥(reesGrading I j)) b b') ?_
-        (by push_cast; ring) (n : ℤ) (degree_add_eq l n) (degree_add_eq k (l + n)) _).symm
-      rw [reesElt_mul, mul_comm]
-    change ((cohomologyFunctor X p).map
-          (pieceCast M (congrArg (Nat.cast (R := ℤ)) (Nat.add_assoc k l n)))).hom
-        (((cohomologyFunctor X p).map
-          (actHom I X M (GradedMonoid.GMul.mul (A := fun j => ↥(reesGrading I j)) b b')
-            (n : ℤ) (degree_add_eq (k + l) n))).hom x) =
-      ((cohomologyFunctor X p).map
-          (actHom I X M b ((l + n : ℕ) : ℤ) (degree_add_eq k (l + n)))).hom
-        (((cohomologyFunctor X p).map (actHom I X M b' (n : ℤ) (degree_add_eq l n))).hom x)
-    refine (cohomologyFunctor_map_comp_apply X p _ _ x).trans ?_
-    exact (congrArg (fun φ : M.piece (n : ℤ) ⟶ M.piece ((k + (l + n) : ℕ) : ℤ) =>
-        ((cohomologyFunctor X p).map φ).hom x) key).trans
-      (cohomologyFunctor_map_comp_apply X p _ _ x).symm
+  one_smul := fun ⟨n, x⟩ ↦
+    sigma_eq_of_pieceCast I X M p (Nat.zero_add n) (gradedCohomologySmul_one I X M p x)
+  mul_smul := fun ⟨k, b⟩ ⟨l, b'⟩ ⟨n, x⟩ ↦
+    sigma_eq_of_pieceCast I X M p (Nat.add_assoc k l n) (gradedCohomologySmul_mul I X M p b b' x)
 
 /-- The graded module `⨁ₙ Hᵖ(X, Mₙ)` attached to the graded `𝓑`-module `M` is a finite module
 over the Rees algebra `B = ⨁ₙ Iⁿ`. -/
@@ -503,7 +471,7 @@ def IsCohomologyReesFiniteOfGradedModule : Prop :=
 
 end Act
 
-/-! ### Specialisation at the ideal-power filtration -/
+/-! ### The filtration by powers of the ideal -/
 
 section Bridge
 
@@ -559,7 +527,7 @@ theorem actHom_comp_filtrationPieceIso (k n : ℕ) (b : ↥(reesGrading I k)) :
   have hL : (((actHom I X (reesFiltrationModule I X F) b (n : ℤ)
         (degree_add_eq k n)).val.app U) x).1 =
       baseRingToSections A X U (reesElt I b) • (x.1 : F.val.obj U) :=
-    (congrArg (fun z : ((reesFiltrationModule I X F).piece ((k + n : ℕ) : ℤ)).val.obj U => z.1)
+    (congrArg (fun z : ((reesFiltrationModule I X F).piece ((k + n : ℕ) : ℤ)).val.obj U ↦ z.1)
       (actHom_app I X (reesFiltrationModule I X F) b (n : ℤ) (degree_add_eq k n) U x)).trans
       ((pieceCast_reesFiltrationModule_coe I X F (degree_add_eq k n) U _).trans
         (smulSectionsHom_reesGradedModule_coe I X F k n (reesElt I b) (reesElt_mem I b) U x))
@@ -567,7 +535,7 @@ theorem actHom_comp_filtrationPieceIso (k n : ℕ) (b : ↥(reesGrading I k)) :
     (((actHom I X (reesFiltrationModule I X F) b (n : ℤ)
       (degree_add_eq k n)).val.app U) x)).trans ?_
   refine hL.trans ?_
-  refine (congrArg (fun z : F.val.obj U => baseRingToSections A X U (reesElt I b) • z)
+  refine (congrArg (fun z : F.val.obj U ↦ baseRingToSections A X U (reesElt I b) • z)
     (submoduleCast_coe X F (reesMultiple_natCast_eq_idealPowerSub I X F n) U x).symm).trans ?_
   exact (idealPowerSmul_coe I X F (le_refl (k + n)) (reesElt I b) (reesElt_mem I b) U
     (((filtrationPieceIso I X F n).val.app U) x)).symm
@@ -590,7 +558,7 @@ theorem isZero_bot_toSheafOfModules :
   funext U
   apply ModuleCat.Hom.ext
   ext y
-  have h : ∀ w : ((⊥ : F.Submodule).toSheafOfModules).val.obj U, w = 0 := fun w =>
+  have h : ∀ w : ((⊥ : F.Submodule).toSheafOfModules).val.obj U, w = 0 := fun w ↦
     Subtype.ext ((Submodule.mem_bot _).1 ((SheafOfModules.Submodule.bot_obj F U).le w.2))
   exact (h _).trans (h _).symm
 
@@ -609,7 +577,7 @@ theorem isQuasicoherent_piece_reesFiltrationModule [F.IsCoherent] (n : ℤ) :
     ((reesFiltrationModule I X F).piece n).IsQuasicoherent := by
   rcases le_or_gt 0 n with hn | hn
   · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn
-    have : F.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent F
+    have : F.IsQuasicoherent := _root_.SheafOfModules.isQuasicoherent_of_isCoherent F
     exact reesMultiple_isQuasicoherent (baseIdealSheaf A I X.hom) m F
   · exact isQuasicoherent_of_isZero X (isZero_piece_reesFiltrationModule_of_neg I X F n hn)
 
@@ -620,7 +588,7 @@ attribute [local instance] cohomologyGradedModule
 /-- The graded `B = ⨁ₙ Iⁿ`-module `⨁ₙ Hᵖ(X, Iⁿℱ)` carried by the Rees system
 `cohomologyIdealPowerSystem`. -/
 abbrev filtrationCohomologyGmodule :
-    DirectSum.Gmodule (fun n => ↥(reesGrading I n)) (cohomologyIdealPower I X F p) :=
+    DirectSum.Gmodule (fun n ↦ ↥(reesGrading I n)) (cohomologyIdealPower I X F p) :=
   (cohomologyIdealPowerSystem I X F p).gmodule
 
 attribute [local instance] filtrationCohomologyGmodule
@@ -652,8 +620,8 @@ theorem transferHom_smul {k n : ℕ} (b : ↥(reesGrading I k))
 def transferAddHom :
     (⨁ n, gradedCohomologyPiece I X (reesFiltrationModule I X F) p n) →+
       (⨁ n, cohomologyIdealPower I X F p n) :=
-  DirectSum.toAddMonoid fun n =>
-    (DirectSum.of (fun j => cohomologyIdealPower I X F p j) n).comp (transferHom I X F p n)
+  DirectSum.toAddMonoid fun n ↦
+    (DirectSum.of (fun j ↦ cohomologyIdealPower I X F p j) n).comp (transferHom I X F p n)
 
 /-- The comparison on a homogeneous element is the degreewise comparison. -/
 theorem transferAddHom_of (n : ℕ)
@@ -709,14 +677,11 @@ theorem transferAddHom_surjective : Function.Surjective (transferAddHom I X F p)
 theorem transferLinear_surjective : Function.Surjective (transferLinear I X F p) :=
   transferAddHom_surjective I X F p
 
-/-! #### Finiteness of `⨁ₙ Hᵖ(X, Iⁿℱ)` -/
+/-! ### Finiteness -/
 
-/-- For `A` Noetherian, `I ⊆ A` an ideal, `f : X → Spec A` proper and `ℱ` coherent, the graded
-module `⨁_{n ≥ 0} Hᵖ(X, Iⁿℱ)` is a finite module over the Rees algebra `B = ⨁_{n ≥ 0} Iⁿ` of `I`,
-the graded-module structure being the one carried by
-`DCAG.Cohomology.FormalFunctions.cohomologyIdealPowerSystem`, provided that `⨁ₙ Hᵖ(X, Mₙ)` is a
-finite `B`-module for every quasi-coherent graded `𝓑 = ⨁ₙ ℐⁿ`-module `M` of finite type whose
-negative pieces vanish. -/
+/-- Let `X` be proper over `Spec A` with `A` Noetherian and `ℱ` coherent.  If `⨁ₙ Hᵖ(X, Mₙ)` is
+finite over the Rees algebra of `I` for all quasi-coherent graded `M` of finite type without
+negative pieces, then so is `⨁ₙ Hᵖ(X, Iⁿℱ)`. -/
 theorem isCohomologyReesFinite_of_isCoherent [IsNoetherianRing A]
     (hX : AlgebraicGeometry.IsProper X.hom) [F.IsCoherent]
     (h0897 : ∀ M : SheafOfModules.GradedModule.{u, u, u} (baseReesAlgebra I X),
@@ -738,5 +703,3 @@ theorem isCohomologyReesFinite_of_isCoherent [IsNoetherianRing A]
 end Bridge
 
 end DCAG.Cohomology.FormalFunctions
-
-end

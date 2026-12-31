@@ -5,11 +5,20 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Defs
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
 public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.AdjunctionUnitTruncations
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleMorphismHomology
+public import Preliminaries.DerivedCategories.DerivedCategory.TruncationTower
+public import Preliminaries.DerivedCategories.HomotopyLimit
 public import Preliminaries.DerivedCategories.Resolution.InjectiveResolution
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.ModuleRlimTensorLimit
 
 /-!
 # When the edge morphism of a right derived functor is an isomorphism
@@ -60,7 +69,6 @@ theorem isIso_homologyComparison_of_isStrictlyGE_self (I : CochainComplex A ℤ)
   have h := homologyπ_comp_homologyComparison F I n
   exact IsIso.of_isIso_fac_left h
 
-open DCAG.DerivedCategory.AdjunctionUnitTruncations (isIso_homologyMap_mor₂_of_isZero)
 
 variable [HasDerivedCategory A] [HasDerivedCategory B] [EnoughInjectives A]
   (R : DerivedCategory A ⥤ DerivedCategory B)
@@ -97,9 +105,11 @@ theorem isIso_derivedHomologyComparison_app_of_distinguished (T : Triangle (Deri
   have : R.IsTriangulated :=
     DCAG.DerivedFunctor.isTriangulated_of_isRightDerivedFunctor hA
       (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) R α
-  have hA' := isIso_homologyMap_mor₂_of_isZero T hT n (T.obj₁.isZero_of_isLE (n - 1) n (by lia))
+  have hA' := DerivedCategory.isIso_homologyMap_mor₂ T hT n
+    (T.obj₁.isZero_of_isLE (n - 1) n (by lia))
     (T.obj₁.isZero_of_isLE (n - 1) (n + 1) (by lia))
-  have hB := isIso_homologyMap_mor₂_of_isZero (R.mapTriangle.obj T) (R.map_distinguished T hT) n
+  have hB := DerivedCategory.isIso_homologyMap_mor₂ (R.mapTriangle.obj T)
+    (R.map_distinguished T hT) n
     h₀ h₁
   have h3 := isIso_derivedHomologyComparison_app_of_isGE_self F R α hA n T.obj₃
   have hn := (derivedHomologyComparison F R α hA n).naturality T.mor₂

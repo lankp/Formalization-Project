@@ -2,50 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/DivisorPicardClassPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.DivisorPicardClass
 public import SchemeTheory.Divisors.InvertibleSheafPullback
 
 /-!
-# Pullback of the Picard class of an effective Cartier divisor
+# The inverse image of a divisor in the Picard group
 
-Let `f : X ⟶ Y` be a morphism of schemes and let `D ⊆ Y` be an effective Cartier divisor whose
-pullback is defined, that is, whose scheme-theoretic inverse image `f^{-1}D` is again an
-effective Cartier divisor. Then
-
-`f^* [𝒪_Y(D)] = [𝒪_X(f^{-1}D)]`
-
-in the Picard group of `X`: the assignment `D ↦ [𝒪(D)]` commutes with pullback.
+Let `f : X ⟶ Y` be a morphism of schemes and `D` an effective Cartier divisor on `Y` whose inverse
+image is an effective Cartier divisor on `X`. Then the pullback of the class of `𝒪_Y(D)` is the
+class of `𝒪_X(f⁻¹D)`.
 
 ## Main results
 
-* `DCAG.Divisors.schemePullbackClass_picardClass` — the displayed identity.
-
-## Implementation notes
-
-This is the identification `f^* 𝒪_Y(D) ≅ 𝒪_X(f^{-1}D)` of
-`DCAG.Divisors.invertibleSheafPullbackIso` read in the Picard group, where an isomorphism of
-invertible modules is an equality of classes
-(`DCAG.SheafOfModules.picardClass_eq_iff`). The move from the class to a representative is
-`DCAG.Picard.pullbackClass_classOf`, which computes the pullback of a class on any
-representative and not only on the one the skeleton chooses.
-
-The same two-step computation is written out inline at three existing call sites —
-`StacksFrontier/AlgebraicGeometry/Curves/Models/PicardSequenceExact.lean`,
-`StacksFrontier/AlgebraicGeometry/Blowup/PicardGroup.lean` (where it is a private helper) and
-`StacksFrontier/AlgebraicGeometry/Surfaces/ExceptionalCurvePicard.lean` (whose docstring records
-that it is reproved there because the private one is not exported). Those sites are left
-untouched; what is added here is the general statement, with the morphism and the divisor
-arbitrary.
-
-No `@[stacks]` attribute is attached. Tag 0C4U is the isomorphism of invertible sheaves together
-with the identification of the canonical sections, and it is already registered on
-`DCAG.Divisors.invertibleSheafPullbackIso` and
-`DCAG.Divisors.invertibleSheafPullbackIso_canonicalSection`; the statement below forgets both
-the isomorphism and the section, so it is a consequence of that tag and not its content.
+* `DCAG.Divisors.schemePullbackClass_picardClass`
 
 ## References
 
@@ -62,11 +36,8 @@ universe u
 
 namespace DCAG.Divisors
 
-/-- **The Picard class of an effective Cartier divisor pulls back to the class of the
-inverse-image divisor**, `f^* [𝒪_Y(D)] = [𝒪_X(f^{-1}D)]`.
-
-The invertible sheaf of `D` pulls back to the invertible sheaf of `f^{-1}D` by Tag 0C4U, and an
-isomorphism of invertible modules is an equality of Picard classes. -/
+/-- If the inverse image of an effective Cartier divisor `D` along `f` is defined, then `f^* [𝒪(D)]
+= [𝒪(f⁻¹D)]` in the Picard group. -/
 theorem schemePullbackClass_picardClass {X Y : Scheme.{u}} (f : X ⟶ Y) (D : Y.IdealSheafData)
     [IsEffectiveCartierDivisor D] [IsPullbackDefined f D] :
     DCAG.Picard.schemePullbackClass f (picardClass D) = picardClass (D.comap f) :=

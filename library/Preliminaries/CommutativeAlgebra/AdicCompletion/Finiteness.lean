@@ -2,44 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/Finiteness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Module.StablyFree.Basic
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
 public import Mathlib.RingTheory.PicardGroup
-public import Mathlib.RingTheory.Radical.NatInt
 public import Mathlib.RingTheory.TotallySplit
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
 
 /-!
 # Finiteness of a separated module with finite reduction
@@ -85,20 +54,17 @@ private theorem isPrecomplete_pi {R : Type*} [CommRing R] {I : Ideal R} {ι : Ty
 /-- If the quotient `M ⧸ N` is a finite `R`-module, then some map from a finite free module to `M`
 is surjective modulo `N`: a finite free module is projective, so a surjection `Rⁿ ↠ M ⧸ N` lifts
 along `N.mkQ`. -/
-public theorem exists_surjective_mkQ_comp {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M]
+theorem exists_surjective_mkQ_comp {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M]
     [Module R M] (N : Submodule R M) [Module.Finite R (M ⧸ N)] :
     ∃ (n : ℕ) (f : (Fin n → R) →ₗ[R] M), Surjective (N.mkQ ∘ₗ f) := by
   obtain ⟨n, g, hg⟩ := Module.Finite.exists_fin' R (M ⧸ N)
   obtain ⟨f, hf⟩ := Module.projective_lifting_property N.mkQ g N.mkQ_surjective
   exact ⟨n, f, hf ▸ hg⟩
 
-/-- Let `R` be a ring, let `I ⊆ R` be an ideal and let `M` be an `R`-module. Assume that `R` is
-`I`-adically precomplete, that `⋂_{n ≥ 1} IⁿM = 0`, and that `M/IM` is a finite `R/I`-module.
-Then `M` is a finite `R`-module. Here `IⁿM` is `I ^ n • (⊤ : Submodule R M)`, so the second
-hypothesis is `⨅ n, I ^ n • ⊤ = ⊥`, and `M/IM` is `M ⧸ I • ⊤` with its canonical `R ⧸ I`-module
-structure. -/
+/-- Let `R` be `I`-adically precomplete and let `M` be an `R`-module with `⋂ₙ IⁿM = 0`. If `M/IM` is
+a finite `R/I`-module, then `M` is a finite `R`-module. -/
 @[stacks 031D]
-public theorem _root_.Module.Finite.of_iInf_pow_smul_top_eq_bot_of_finite_quotient_smul_top
+theorem _root_.Module.Finite.of_iInf_pow_smul_top_eq_bot_of_finite_quotient_smul_top
     {R : Type*} [CommRing R] (I : Ideal R) {M : Type*} [AddCommGroup M] [Module R M]
     [IsPrecomplete I R] (hsep : ⨅ n : ℕ, I ^ n • (⊤ : Submodule R M) = ⊥)
     (hfin : Module.Finite (R ⧸ I) (M ⧸ I • (⊤ : Submodule R M))) :
@@ -110,7 +76,3 @@ public theorem _root_.Module.Finite.of_iInf_pow_smul_top_eq_bot_of_finite_quotie
   exact .of_surjective f (surjective_of_mkQ_comp_surjective hf)
 
 end DCAG.AdicCompletion.SeparatedFiniteness
-
-@[expose] public section
-
-end

@@ -2,63 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModuleStalkConservative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStalkExactness
+public import Mathlib.CategoryTheory.Abelian.ShortExact
 public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
 
 /-!
-# Geometric stalks of sheaves of modules on the small étale site detect isomorphisms
+# The stalks of modules at geometric points
 
-Let `X` be an algebraic space over a scheme `S` and let `R` be an arbitrary sheaf of rings on
-`X_étale`. Every geometric point `x` of `X` is a point of the small étale site (Stacks 04K0),
-so it has a stalk functor on sheaves of `R`-modules; this file names that functor and proves
-that the family of them, over all geometric points of `X`, detects isomorphisms,
-monomorphisms and epimorphisms of sheaves of `R`-modules.
+Let $X$ be an algebraic space over $S$ and $R$ a sheaf of rings on its small étale site. A morphism
+of $R$-modules is an isomorphism, a monomorphism or an epimorphism if it is one on the stalks at all
+geometric points.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.geometricModuleStalkFunctor`: the stalk functor at a geometric
-  point on sheaves of modules over an arbitrary sheaf of rings on the small étale site.
+* `AlgebraicGeometry.Space.geometricModuleStalkFunctor`: the stalk of $R$-modules at a geometric
+  point.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_of_isIso_geometricModuleStalk`,
-  `AlgebraicGeometry.Space.mono_of_mono_geometricModuleStalk` and
-  `AlgebraicGeometry.Space.epi_of_epi_geometricModuleStalk`: a map of sheaves of `R`-modules
-  which is invertible, a monomorphism, respectively an epimorphism on the stalk at every
-  geometric point is invertible, a monomorphism, respectively an epimorphism.
-
-## Implementation notes
-
-`AlgebraicGeometry.Space.geometricModuleStalk` is the stalk of a sheaf of modules over the
-*structure* sheaf of an algebraic space, read as a module over the étale local ring, and it is
-an object map only. What is needed to check a map of sheaves of modules on stalks is a functor,
-and over an arbitrary sheaf of rings rather than the structure sheaf — Stacks 04G0 and 0DK4
-quantify over two arbitrary sheaves of rings. Both are supplied by `DCAG.sheafModuleFiber` at
-the point of the site attached to the geometric point, which is what is named here; nothing is
-constructed in this file.
-
-The three results are `DCAG.isIso_of_isIso_sheafModuleFiber` and its two relatives fed with
-`AlgebraicGeometry.Space.isConservativeFamilyOfPoints_etaleSitePoint`, the conservativity of the
-family of geometric points. That conservativity is the "`X_étale` has enough points" consequence
-of Stacks 04K5; passing from it to sheaves of modules is the content of
-`DCAG.isIso_of_isIso_sheafModuleFiber`, which reduces an isomorphism of sheaves of modules to
-one of the underlying sheaves of abelian groups.
-
-The sheaf of rings and the sheaves of modules are at universe `u`, that of the sections of the
-structure sheaf of the small étale ringed topos of Stacks 03G8, while the objects of the site
-are in `Type (u + 1)`; the points of Stacks 04K0 are points relative to `Type u`, so the three
-universes match without a lift. This is the universe at which the module development of this
-tree runs.
-
-Deliberately untagged. The source does not state these separately: they are the module-sheaf
-form of the "enough points" consequence of Theorem 04K5, exactly as
-`AlgebraicGeometry.Space.hasConservativeFamily_smallEtale` is its sheaf-of-sets form, and the
-theorem's own clauses are proved in
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleStalkExactness.lean`.
+* `AlgebraicGeometry.Space.isIso_of_isIso_geometricModuleStalk`: isomorphisms are detected on
+  stalks.
+* `AlgebraicGeometry.Space.mono_of_mono_geometricModuleStalk`: monomorphisms are detected on stalks.
+* `AlgebraicGeometry.Space.epi_of_epi_geometricModuleStalk`: epimorphisms are detected on stalks.
 
 ## References
 
@@ -78,26 +50,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
     (R : Sheaf (SmallEtale.topology B S hS X) RingCat.{u})
 
-/-- **The stalk functor at a geometric point on sheaves of modules.** For an arbitrary sheaf of
-rings `R` on the small étale site of an algebraic space `X` and a geometric point `x` of `X`,
-the stalk at the point of the site of Stacks 04K0 determined by `x`, as a functor from sheaves
-of `R`-modules to modules over the stalk of `R`.
-
-`AlgebraicGeometry.Space.geometricModuleStalk` is the same construction for the structure sheaf
-in place of `R`, read as a module over the étale local ring, and only objectwise. -/
+/-- The stalk at a geometric point $x$ of a sheaf of $R$-modules, a module over the stalk of $R$ at
+$x$. -/
 noncomputable abbrev geometricModuleStalkFunctor (x : GeometricPoint B S hS X) :
     SheafOfModules.{u} R ⥤
       ModuleCat.{u} (((etaleSitePoint B S hS X x hX).presheafFiber
         (A := RingCat.{u})).obj R.obj) :=
   DCAG.sheafModuleFiber (etaleSitePoint B S hS X x hX) R
 
-/-- **Geometric stalks detect isomorphisms of sheaves of modules.** A map of sheaves of modules
-over an arbitrary sheaf of rings on the small étale site of an algebraic space which is
-invertible on the stalk at every geometric point is invertible.
-
-This is the module-sheaf form of the "enough points" consequence of Stacks 04K5, which for
-sheaves of sets is `AlgebraicGeometry.Space.hasConservativeFamily_smallEtale`. It is the step
-with which the source's stalkwise proofs of Stacks 04G0 and 0DK4 begin. -/
+/-- A morphism of sheaves of $R$-modules is an isomorphism if it is one on the stalks at all
+geometric points. -/
 theorem isIso_of_isIso_geometricModuleStalk {M N : SheafOfModules.{u} R} (f : M ⟶ N)
     (hf : ∀ x : GeometricPoint B S hS X,
       IsIso ((geometricModuleStalkFunctor B S hS X hX R x).map f)) :
@@ -108,7 +70,8 @@ theorem isIso_of_isIso_geometricModuleStalk {M N : SheafOfModules.{u} R} (f : M 
   obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
   exact hf x
 
-/-- **Geometric stalks detect monomorphisms of sheaves of modules.** -/
+/-- A morphism of sheaves of $R$-modules is a monomorphism if it is one on the stalks at all
+geometric points. -/
 theorem mono_of_mono_geometricModuleStalk {M N : SheafOfModules.{u} R} (f : M ⟶ N)
     (hf : ∀ x : GeometricPoint B S hS X,
       Mono ((geometricModuleStalkFunctor B S hS X hX R x).map f)) :
@@ -119,7 +82,8 @@ theorem mono_of_mono_geometricModuleStalk {M N : SheafOfModules.{u} R} (f : M �
   obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
   exact hf x
 
-/-- **Geometric stalks detect epimorphisms of sheaves of modules.** -/
+/-- A morphism of sheaves of $R$-modules is an epimorphism if it is one on the stalks at all
+geometric points. -/
 theorem epi_of_epi_geometricModuleStalk {M N : SheafOfModules.{u} R} (f : M ⟶ N)
     (hf : ∀ x : GeometricPoint B S hS X,
       Epi ((geometricModuleStalkFunctor B S hS X hX R x).map f)) :

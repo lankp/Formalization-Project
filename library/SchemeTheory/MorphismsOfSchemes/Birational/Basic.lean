@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import SchemeTheory.MorphismsOfSchemes.Birational.Defs
-import SchemeTheory.ResolutionOfSurfaces.ResolutionOfSurfaces.QuadraticTransformations.ExceptionalCurveLocus
+import SchemeTheory.ResolutionOfSurfaces.QuadraticTransformations.ExceptionalCurveLocus
 
 /-!
 # Properties of the isomorphism locus and the exceptional locus of a morphism

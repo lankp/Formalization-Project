@@ -2,44 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/LeftDualSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalStrict
-public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The tensor product of sheaves of modules as a strict monoidal product
+# The tensor product of morphisms of sheaves of modules
 
-In the strict monoidal structure `DCAG.SheafOfModules.Strict.monoidalCategory` on sheaves of
-`𝒪`-modules, whose tensor product is the tensor product sheaf and whose unit is
-`SheafOfModules.unit`, the tensor product of two morphisms is the sheafification of the
-objectwise tensor product of their underlying morphisms of presheaves of modules.
-
-The objectwise tensor products `PresheafOfModules.tensorObj`,
-`PresheafOfModules.Monoidal.tensorObj` and
-`DCAG.SheafOfModules.TensorSheafification.tensorPresheaf` are definitionally equal once the
-module universes equal the ring universe, by structure eta and proof irrelevance.
+The monoidal structure is `DCAG.SheafOfModules.Strict.monoidalCategory`, whose tensor product is the
+tensor product sheaf.
 
 ## Main results
 
-* `DCAG.SheafOfModules.comp_sheafifyValIso_inv`: naturality of the identification of a sheaf
-  of modules with its sheafification.
-* `DCAG.SheafOfModules.sheafifyTensorIso_naturality`: the comparison isomorphism
-  `𝒫^# ⊗ 𝒬^# ≅ (𝒫 ⊗ 𝒬)^#` is natural in both variables.
-* `DCAG.SheafOfModules.Strict.tensorHom_eq_sheafifyMap`: the tensor product of two morphisms
-  in the strict monoidal structure is the sheafification of the objectwise tensor product.
-
-## Implementation notes
-
-The tensor product sheaf `DCAG.SheafOfModules.Tensor.sheafTensor` sheafifies through the sealed
-`DCAG.SheafOfModules.Tensor.sheafification`, whereas the localized monoidal structure is built
-from Mathlib's sheafification `DCAG.SheafOfModules.sheafifyFunctor`. The two functors are
-compared by the sealed isomorphism `DCAG.SheafOfModules.Tensor.sheafificationIso`, through which
-`DCAG.SheafOfModules.tensorObjIso` lands in the tensor product sheaf, so the statements that
-compare with the tensor product sheaf are made with the sealed functor.
+* `DCAG.SheafOfModules.Strict.tensorHom_eq_sheafifyMap`: the tensor product of two morphisms is the
+  sheafification of the tensor product on sections.
 
 ## References
 
@@ -107,9 +86,7 @@ theorem sheafifyTensorIso_naturality (φ : P ⟶ P') (ψ : Q ⟶ Q') :
 variable {A A' B B' : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf
   𝒪 h𝒪)}
 
-/-- Naturality of the identification `tensorObjIso` of the monoidal product of sheaves of
-modules with the tensor product sheaf, the sealed sheafification
-`DCAG.SheafOfModules.Tensor.sheafification` of the objectwise tensor product. -/
+/-- The isomorphism `tensorObjIso` is natural. -/
 theorem tensorHom_comp_tensorObjIso (f : A ⟶ A') (g : B ⟶ B') :
     (f ⊗ₘ g) ≫ (tensorObjIso 𝒪 h𝒪 A' B').hom =
       (tensorObjIso 𝒪 h𝒪 A B).hom ≫
@@ -133,9 +110,8 @@ namespace Strict
 variable {A A' B B' : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf
   𝒪 h𝒪)}
 
-/-- In the strict monoidal structure, the tensor product of two morphisms is the sheafification
-`DCAG.SheafOfModules.Tensor.sheafification` of the objectwise tensor product of their underlying
-morphisms of presheaves of modules. -/
+/-- The tensor product of two morphisms of sheaves of modules is the sheafification of the tensor
+product on sections. -/
 theorem tensorHom_eq_sheafifyMap (f : A ⟶ A') (g : B ⟶ B') :
     MonoidalCategoryStruct.tensorHom (self := monoidalCategoryStruct 𝒪 h𝒪) f g =
       (DCAG.SheafOfModules.Tensor.sheafification

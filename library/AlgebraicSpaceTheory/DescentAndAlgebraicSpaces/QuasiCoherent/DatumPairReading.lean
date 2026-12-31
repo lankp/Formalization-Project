@@ -2,67 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/DatumPairReading.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.DatumChartBaseChange
 
 /-!
-# The transition of a descent datum at a test space is the transition on the pair
-
-Let `X` be an algebraic space over a scheme `S`, let `(f i : Y i ⟶ X)` be a family of algebraic
-spaces over `X`, and let `D` be a descent datum for quasi-coherent modules relative to that
-family.  On a test space `T` equipped with a morphism `w` to the pairwise fibre product
-`Y i ×_X Y j` and the two composites `vi`, `vj` to the members, the transition of `D` is read on
-the sections over a chart `U` of `T` as a bijection
-
-`D.F i` over the chart `U ≫ vi` of `Y i`  ⟷  `D.F j` over the chart `U ≫ vj` of `Y j`,
-
-namely `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionSect`.  This file identifies that
-reading with the reading of the pairwise isomorphism `D.transition i j` itself over the chart
-of `Y i ×_X Y j` that `U` induces: a test space contributes nothing beyond the chart it presents
-to the pair.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.testChartSectFst` and
-  `AlgebraicGeometry.Space.QuasiCoherentDescent.testChartSectSnd`: a section over a chart of a
-  member, carried between the two descriptions of that chart given by a factorization through
-  the pairwise fibre product.
+# Transition isomorphisms over a fibre product on sections
 
 ## Main results
 
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionHom_reading_of_test_comp`: the reading
-  of the transition at a test space is the reading of the transition on the pair, at the
-  tautological factorization `vi = w ≫ pairFst …`, `vj = w ≫ pairSnd …`.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionHom_reading_of_test`: the same for an
-  arbitrary factorization, with the sections carried across the two spellings of their charts by
-  `.testChartSectFst` and `.testChartSectSnd`.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionHom_test_apply`: the same
-  identification before the source is read as a section of the component module.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionOn_test`: at the tautological
-  factorization the transition is the inverse image of the pairwise isomorphism, conjugated by
-  the comparisons of Stacks 03LU.
-
-## Implementation notes
-
-For a general factorization `vi`, the chart `(smallEtalePostcomp vi hvi).obj U` of `Y i` and the
-chart `(smallEtalePostcomp (pairFst …) ha).obj ((smallEtalePostcomp w hw).obj U)` are equal only
-after substituting `hi`, and similarly on the target side. Sections are carried between the two
-by `AlgebraicGeometry.Space.QuasiCoherentDescent.testChartSectFst` and
-`AlgebraicGeometry.Space.QuasiCoherentDescent.testChartSectSnd`, which are the identity at the
-tautological factorization.
-
-The module universe is the universe of the structure rings, because
-`AlgebraicGeometry.Space.modulePullback` exists only there.
-
-## References
-
-* [Stacks Project, Tag 04W3](https://stacks.math.columbia.edu/tag/04W3)
-* [Stacks Project, Tag 04W6](https://stacks.math.columbia.edu/tag/04W6)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionHom_reading_of_test_comp`: for an étale
+  morphism to `Yᵢ ×_X Yⱼ`, the pullback of the transition isomorphism is, on sections, the
+  transition isomorphism over the composite chart.
 -/
 
 @[expose] public noncomputable section
@@ -77,11 +34,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B S hS)
   (f : ∀ i, Yi i ⟶ X)
 
-/-! ### The transition at a tautological factorization -/
-
-/-- At the tautological factorization through `w : T ⟶ Y i ×_X Y j`, the transition
-`AlgebraicGeometry.Space.QuasiCoherentDescent.transitionOn` at the test space `T` is the inverse
-image along `w` of the pairwise isomorphism, conjugated by the comparisons of Stacks 03LU. -/
+/-- The transition isomorphism of a descent datum on `T` for a morphism `w` to `Yᵢ ×_X Yⱼ` is the
+pullback of the transition isomorphism along `w`. -/
 theorem transitionOn_test (F : ∀ i, Modules.{u, u} B S hS (Yi i).1 (Yi i).2)
     (φ : ∀ i j, (modulePullback B S hS (pairFst B S hS Yi f i j)).obj (F i) ≅
       (modulePullback B S hS (pairSnd B S hS Yi f i j)).obj (F j))
@@ -93,12 +47,8 @@ theorem transitionOn_test (F : ∀ i, Modules.{u, u} B S hS (Yi i).1 (Yi i).2)
         (w ≫ pairSnd B S hS Yi f i j) rfl rfl := by
   simp [transitionOn, pullbackComparison_rfl]
 
-/-! ### The reading at a test space -/
-
-/-- For a chart `U` of a test space `T` mapping to `Y i ×_X Y j` by `w`, with the two tautological
-composites to the members, the reading at `T` of a section of the inverse image is the reading of
-the pairwise isomorphism itself over the chart of `Y i ×_X Y j` that `U` induces, once the
-section is carried across the comparison of Stacks 03LU. -/
+/-- For an étale morphism `w : T ⟶ Yᵢ ×_X Yⱼ`, the transition isomorphism on `T` is, on a section
+over a chart `U` of `T`, that of the datum over the chart of `Yᵢ ×_X Yⱼ` that `U` gives. -/
 theorem transitionHom_test_apply (D : DescentDatum B S hS Yi f) {i j : I}
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
     (hb : IsEtale B S hS (pairSnd B S hS Yi f i j).hom)
@@ -124,8 +74,7 @@ theorem transitionHom_test_apply (D : DescentDatum B S hS Yi f) {i j : I}
           (transitionHom B S hS Yi f D i j w (w ≫ pairFst B S hS Yi f i j)
             (w ≫ pairSnd B S hS Yi f i j) rfl rfl)
           rfl rfl rfl rfl U m)).trans
-      ((modulePullbackCompIsoEtaleRestriction B S hS).comp_app w
-        (pairSnd B S hS Yi f i j) hw hb hwb (D.F j) U
+      ((etaleRestrictionComp B S hS w (pairSnd B S hS Yi f i j) hw hb hwb).comp_app (D.F j) U
         (((modulePullback B S hS w).map (D.transition i j).hom).val.app (.op U)
           (((modulePullbackCompIso B S hS w (pairFst B S hS Yi f i j)).inv.app
             (D.F i)).val.app (.op U) m)))).trans
@@ -135,9 +84,9 @@ theorem transitionHom_test_apply (D : DescentDatum B S hS Yi f) {i j : I}
         (((modulePullbackCompIso B S hS w (pairFst B S hS Yi f i j)).inv.app
           (D.F i)).val.app (.op U) m)))
 
-/-- At the tautological factorization, for a chart `U` of a test space `T` mapping to
-`Y i ×_X Y j` by `w`, the reading of the transition over `U` of a section of `D.F i` is the
-reading of `D.transition i j` over the chart of `Y i ×_X Y j` that `U` induces. -/
+/-- For an étale morphism `w` to `Yᵢ ×_X Yⱼ` and a chart `U` of its source, the transition
+isomorphism of a descent datum on sections over `U` is that over the chart of `Yᵢ ×_X Yⱼ` given by
+`U`. -/
 theorem transitionHom_reading_of_test_comp (D : DescentDatum B S hS Yi f) {i j : I}
     (ha : IsEtale B S hS (pairFst B S hS Yi f i j).hom)
     (hb : IsEtale B S hS (pairSnd B S hS Yi f i j).hom)
@@ -158,18 +107,14 @@ theorem transitionHom_reading_of_test_comp (D : DescentDatum B S hS Yi f) {i j :
             ((smallEtalePostcomp B S hS w hw).obj U) s)) :=
   (transitionHom_test_apply B S hS Yi f D w hw hb hwb U
         (etaleSectInv B S hS (w ≫ pairFst B S hS Yi f i j) hwa (D.F i) U s)).trans
-    (congrArg (fun z => etaleSect B S hS (pairSnd B S hS Yi f i j) hb (D.F j)
+    (congrArg (fun z ↦ etaleSect B S hS (pairSnd B S hS Yi f i j) hb (D.F j)
           ((smallEtalePostcomp B S hS w hw).obj U)
         ((D.transition i j).hom.val.app (.op ((smallEtalePostcomp B S hS w hw).obj U)) z))
       (etaleSect_compIso_inv_etaleSectInv B S hS w hw (pairFst B S hS Yi f i j) ha hwa
         (D.F i) U s))
 
-/-! ### An arbitrary factorization -/
-
-/-- A section of `D.F i` over the chart of `Y i` induced by `vi`, read as a section over the
-chart of `Y i` induced by the first projection out of the chart of `Y i ×_X Y j` induced by `U`.
-Granted the factorization `hi` the two charts are the same, by
-`AlgebraicGeometry.Space.QuasiCoherentDescent.smallEtalePostcomp_obj_comp`. -/
+/-- A section of `D.F i` over the chart of `Y i` induced by `vi`, read as a section over the chart
+of `Y i` induced by the first projection out of the chart of `Y i ×_X Y j` induced by `U`. -/
 def testChartSectFst (D : DescentDatum B S hS Yi f) {i j : I}
     (ha : IsEtale B S hS (pairFst B S hS Yi f i j).hom)
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
@@ -181,8 +126,7 @@ def testChartSectFst (D : DescentDatum B S hS Yi f) {i j : I}
   subst hi
   exact s
 
-/-- At the tautological factorization the retyping of
-`AlgebraicGeometry.Space.QuasiCoherentDescent.testChartSectFst` is the identity. -/
+/-- The map `testChartSectFst` is the identity for the projection of `w` itself. -/
 theorem testChartSectFst_rfl (D : DescentDatum B S hS Yi f) {i j : I}
     (ha : IsEtale B S hS (pairFst B S hS Yi f i j).hom)
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
@@ -191,10 +135,8 @@ theorem testChartSectFst_rfl (D : DescentDatum B S hS Yi f) {i j : I}
       (w ≫ pairFst B S hS Yi f i j) hwa).obj U))) :
     testChartSectFst B S hS Yi f D ha w hw (w ≫ pairFst B S hS Yi f i j) hwa rfl U s = s := rfl
 
-/-- A section of `D.F j` over the chart of `Y j` induced by the second projection out of the
-chart of `Y i ×_X Y j` induced by `U`, read as a section over the chart of `Y j` induced by `vj`.
-This is `AlgebraicGeometry.Space.QuasiCoherentDescent.testChartSectFst` on the target side of a
-transition. -/
+/-- A section of `D.F j` over the chart of `Y j` induced by the second projection out of the chart
+of `Y i ×_X Y j` induced by `U`, read as a section over the chart of `Y j` induced by `vj`. -/
 def testChartSectSnd (D : DescentDatum B S hS Yi f) {i j : I}
     (hb : IsEtale B S hS (pairSnd B S hS Yi f i j).hom)
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
@@ -206,8 +148,7 @@ def testChartSectSnd (D : DescentDatum B S hS Yi f) {i j : I}
   subst hj
   exact t
 
-/-- At the tautological factorization the retyping of
-`AlgebraicGeometry.Space.QuasiCoherentDescent.testChartSectSnd` is the identity. -/
+/-- The map `testChartSectSnd` is the identity for the projection of `w` itself. -/
 theorem testChartSectSnd_rfl (D : DescentDatum B S hS Yi f) {i j : I}
     (hb : IsEtale B S hS (pairSnd B S hS Yi f i j).hom)
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
@@ -216,12 +157,9 @@ theorem testChartSectSnd_rfl (D : DescentDatum B S hS Yi f) {i j : I}
       ((smallEtalePostcomp B S hS w hw).obj U)))) :
     testChartSectSnd B S hS Yi f D hb w hw (w ≫ pairSnd B S hS Yi f i j) hwb rfl U t = t := rfl
 
-/-- For a chart `U` of a test space `T` carrying a morphism `w` to `Y i ×_X Y j` and two
-étale morphisms `vi`, `vj` to the members factoring through it, the reading of the transition
-over `U` is the reading of `D.transition i j` over the chart of `Y i ×_X Y j` that `U` induces.
-The sections are carried across the two spellings of their charts by
-`AlgebraicGeometry.Space.QuasiCoherentDescent.testChartSectFst` and `.testChartSectSnd`, each of
-which is the identity at the tautological factorization. -/
+/-- For a chart `U` of a test space `T` carrying a morphism `w` to `Y i ×_X Y j` and two étale
+morphisms `vi`, `vj` to the members factoring through it, the reading of the transition over `U` is
+the reading of `D.transition i j` over the chart of `Y i ×_X Y j` that `U` induces. -/
 theorem transitionHom_reading_of_test {i j : I} (D : DescentDatum B S hS Yi f)
     (ha : IsEtale B S hS (pairFst B S hS Yi f i j).hom)
     (hb : IsEtale B S hS (pairSnd B S hS Yi f i j).hom)

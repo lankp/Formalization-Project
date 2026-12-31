@@ -2,53 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/GorensteinCriteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Categories.Monoidal.InvertibleObject
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.Basic
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.Invertible
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.BaseChange
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.DerivedComparison
-public import Preliminaries.MoreOnAlgebra.Dualizing.Complex
-public import Preliminaries.MoreOnAlgebra.Dualizing.Gorenstein
-public import Preliminaries.Categories.Dualizing.InvertibleTransport
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCriterionInvertible
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.IsDualizingComplex
+public import Preliminaries.MoreOnAlgebra.Essential
+public import Preliminaries.MoreOnAlgebra.Module.Injective.Polynomial
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocallyShiftedSingle
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationAwayDualizing
-public import Mathlib.RingTheory.Localization.Away.Basic
 import all Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.Invertible
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCriterionInvertible
 
 /-!
-# A global criterion for Gorenstein rings
+# Dualizing complexes over Gorenstein rings are invertible
 
-Let `A` be a Noetherian ring admitting a dualizing complex `K`. Then `A` is Gorenstein exactly
-when `K` is an invertible object of `D(A)` for the derived tensor product.
+Let `K` be a dualizing complex over a Noetherian ring `A`. Then `A` is Gorenstein if and only if `K`
+is invertible for the derived tensor product.
 
 ## Main results
 
-* `Dualizing.isGorensteinRing_iff_isInvertible_canonical` — the same criterion read at the
-  canonical derived tensor product, which exists when the two universes agree.
-
-## Implementation notes
-
-Both directions are checked prime by prime, against the local criterion
-`Dualizing.isGorensteinLocalRing_iff_isInvertible_localization` [Stacks, Tag 0DW9 (1)(b)] and the
-Zariski-local description of invertibility
-`DerivedCategory.Invertible.isInvertible_iff_locallyShiftedUnit` [Stacks, Tag 0FNT]. The two are
-not stated over the same neighbourhoods: invertibility is a condition on principal localizations,
-while Gorensteinness constrains the complex only after localizing at a prime. Passing from the
-second to the first is `Dualizing.IsDualizingComplex.exists_isLocalized_iso_shift_single`, which
-spreads a trivialization at a prime out to a principal neighbourhood of it. In the other direction
-invertibility is carried along derived extension of scalars, after the coefficient equivalence of
-`Dualizing.isInvertible_iff_scalarLift` has moved it into the universe the localized complex lives
-in.
-
-The monoidal structure is the canonical derived tensor product of [Stacks, Tag 0FNQ], which is
-extracted from `DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory` rather than
-found by instance search: a derived category carries no ambient monoidal structure.
+* `Dualizing.isGorensteinRing_iff_isInvertible_canonical`: the criterion.
 
 ## References
 
@@ -69,8 +43,7 @@ universe u v
 
 namespace Dualizing
 
-/-- A dualizing complex over a Noetherian Gorenstein ring is invertible for the canonical derived
-tensor product. -/
+/-- A dualizing complex over a Noetherian Gorenstein ring is invertible. -/
 theorem isInvertible_of_isGorensteinRing
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     (K : DerivedCategory (ModuleCat.{u} A))
@@ -79,13 +52,6 @@ theorem isInvertible_of_isGorensteinRing
     MonoidalCategory.IsInvertible K := by
   let := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory A).choose
   apply (DerivedCategory.Invertible.isInvertible_iff_locallyShiftedUnit K).1.mpr
-  change ∀ p : Ideal A, p.IsPrime →
-      ∃ f : A, f ∉ p ∧ ∃ n : ℤ,
-        Nonempty
-          (((totalDerivedExtensionScalars.{u, u, u}
-              (algebraMap A (Localization.Away f))).functor.obj K) ≅
-            ((DerivedCategory.singleFunctor (ModuleCat.{u} (Localization.Away f)) n).obj
-              (ModuleCat.of (Localization.Away f) (Localization.Away f))))
   intro p hp
   obtain ⟨f, hfp, n, he⟩ :=
       IsDualizingComplex.exists_isLocalized_iso_shift_single K hK p (hG p)
@@ -99,14 +65,13 @@ theorem isInvertible_of_isGorensteinRing
         ((DerivedCategory.singleFunctor (ModuleCat.{u} Rf) 0).obj
           (Uout.obj (ModuleCat.of Rf Rf)))⟦-n⟧ ≅
       (DerivedCategory.singleFunctor (ModuleCat.{u} Rf) n).obj (ModuleCat.of Rf Rf) :=
-    ((DerivedCategory.singleFunctors (ModuleCat.{u} Rf)).shiftIso (-n) n 0 (by omega)).app
+    ((DerivedCategory.singleFunctors (ModuleCat.{u} Rf)).shiftIso (-n) n 0 (by lia)).app
           (Uout.obj (ModuleCat.of Rf Rf)) ≪≫
       (DerivedCategory.singleFunctor (ModuleCat.{u} Rf) n).mapIso
         (ULift.moduleEquiv : ULift.{u} Rf ≃ₗ[Rf] Rf).toModuleIso
   exact ⟨f, hfp, n, ⟨eD.symm ≪≫ he.some ≪≫ eShift⟩⟩
 
-/-- A Noetherian ring with a dualizing complex that is invertible for the canonical derived
-tensor product is Gorenstein. -/
+/-- A Noetherian ring with an invertible dualizing complex is Gorenstein. -/
 theorem isGorensteinRing_of_isInvertible
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     (K : DerivedCategory (ModuleCat.{u} A))
@@ -137,9 +102,8 @@ theorem isGorensteinRing_of_isInvertible
   exact (isGorensteinLocalRing_iff_isInvertible_localization K hK p).2
     ((isInvertible_iff_scalarLift.{u, u} B Kloc).mpr hLift)
 
-/-- **Stacks Project, Tag 0DW9 (1)(a).** A Noetherian ring with a dualizing complex is
-Gorenstein exactly when that complex is invertible, for the canonical derived tensor product
-of [Stacks, Tag 0FNQ], which is available when the module universe is the ring's own. -/
+/-- Let `K` be a dualizing complex over a Noetherian ring `A`. Then `A` is Gorenstein if and only if
+`K` is invertible. -/
 @[stacks 0DW9 "(1)(a)"]
 theorem isGorensteinRing_iff_isInvertible_canonical
     {A : Type u} [CommRing A] [IsNoetherianRing A]

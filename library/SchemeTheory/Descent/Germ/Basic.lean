@@ -2,47 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Germ/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Restrict
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Germs of schemes
 
-A germ of a scheme is a scheme together with a distinguished point of its underlying
-topological space. A morphism of germs is represented by a morphism defined on an open
-neighbourhood of the distinguished source point which carries that point to the distinguished
-target point; two representatives are identified when their restrictions agree on a smaller
-open neighbourhood. Germs compose by restricting the first representative to the inverse
-image of the domain of the second.
+A germ of a scheme is a scheme with a distinguished point. A morphism of germs is a morphism from an
+open neighbourhood of the distinguished point that preserves these points, up to restriction to
+smaller neighbourhoods.
 
 ## Main definitions
 
-* `AlgebraicGeometry.GermOfScheme` is a scheme equipped with a point.
-* `AlgebraicGeometry.MorphismOfGerms.Representative` is a morphism defined on an open
-  neighbourhood and preserving the distinguished point.
-* `AlgebraicGeometry.MorphismOfGerms` is the quotient of such representatives by agreement
-  near the distinguished point.
-* `AlgebraicGeometry.MorphismOfGerms.comp` is composition of morphisms of germs.
+* `AlgebraicGeometry.GermOfScheme`: a scheme with a point.
+* `AlgebraicGeometry.MorphismOfGerms.Representative`: a morphism from an open neighbourhood that
+  preserves the points.
+* `AlgebraicGeometry.MorphismOfGerms`: the classes of representatives that agree near the point.
+* `AlgebraicGeometry.MorphismOfGerms.comp`: the composite.
 
 ## Main results
 
-* `AlgebraicGeometry.MorphismOfGerms.mk_eq_mk_iff` characterizes equality of represented
-  morphisms by agreement on an open neighbourhood.
-* `AlgebraicGeometry.MorphismOfGerms.comp_mk` computes the composite on representatives.
-
-## Implementation notes
-
-The pair in the source is represented by a dependent structure, so that the type of the
-distinguished point records its scheme. Agreement is expressed after restricting both
-morphisms to one common open neighbourhood; this relation is made into a setoid directly, so
-the quotient has exactly the equivalence relation specified in the source. The domain of a
-composite representative is the image in the original source scheme of the inverse image of
-the second representative's domain, and the quotient lift is justified by restricting
-representatives to the neighbourhoods on which they agree.
+* `AlgebraicGeometry.MorphismOfGerms.mk_eq_mk_iff`: two representatives give the same morphism if
+  and only if they agree on a neighbourhood.
+* `AlgebraicGeometry.MorphismOfGerms.comp_mk`: the composite on representatives.
 
 ## References
 
@@ -67,28 +53,25 @@ structure GermOfScheme where
 
 namespace MorphismOfGerms
 
-/-- A representative of a morphism of germs from `X` to `S`: a morphism from an open
-neighbourhood of the distinguished point of `X` to the underlying scheme of `S`, carrying the
-distinguished point to that of `S`. -/
+/-- A representative of a morphism of germs from `X` to `S`: a morphism from an open neighbourhood
+of the point of `X` to `S` that maps this point to that of `S`. -/
 structure Representative (X S : GermOfScheme.{u}) where
-  /-- The open neighbourhood on which the representative is defined. -/
+  /-- The open neighbourhood. -/
   source : X.scheme.Opens
-  /-- The distinguished source point belongs to the domain. -/
+  /-- It contains the point of `X`. -/
   mem_source : X.point ∈ source
-  /-- The morphism defined on the open neighbourhood. -/
+  /-- The morphism from the neighbourhood. -/
   hom : source.toScheme ⟶ S.scheme
-  /-- The morphism carries the distinguished source point to the distinguished target
-  point. -/
+  /-- It maps the point of `X` to that of `S`. -/
   map_point : hom ⟨X.point, mem_source⟩ = S.point
 
-/-- Two representatives agree near the distinguished source point when they agree after
-restriction to some common open neighbourhood of that point. -/
+/-- Two representatives agree on an open neighbourhood of the point of `X`. -/
 def Representative.AgreeNear {X S : GermOfScheme.{u}} (f g : Representative X S) : Prop :=
   ∃ (U : X.scheme.Opens) (_hxU : X.point ∈ U)
       (hUf : U ≤ f.source) (hUg : U ≤ g.source),
     X.scheme.homOfLE hUf ≫ f.hom = X.scheme.homOfLE hUg ≫ g.hom
 
-/-- Agreement near the distinguished point is an equivalence relation. -/
+/-- The equivalence relation `Representative.AgreeNear`. -/
 noncomputable def representativeSetoid (X S : GermOfScheme.{u}) :
     Setoid (Representative X S) where
   r := Representative.AgreeNear
@@ -109,32 +92,29 @@ noncomputable def representativeSetoid (X S : GermOfScheme.{u}) :
 
 end MorphismOfGerms
 
-/-- A morphism of germs of schemes is a representative defined on an open neighbourhood of the
-distinguished source point, modulo agreement on a possibly smaller such neighbourhood. -/
+/-- A morphism of germs of schemes: a class of representatives that agree near the point. -/
 @[stacks 04QR "morphism_of_germs"]
 noncomputable def MorphismOfGerms (X S : GermOfScheme.{u}) : Type u :=
   Quotient (MorphismOfGerms.representativeSetoid X S)
 
 namespace MorphismOfGerms
 
-/-- The morphism of germs represented by a neighbourhood morphism. -/
+/-- The morphism of germs of a representative. -/
 noncomputable def mk {X S : GermOfScheme.{u}} (f : Representative X S) :
     MorphismOfGerms X S :=
   Quotient.mk _ f
 
-/-- Every morphism of germs has a representative on an open neighbourhood. -/
+/-- Every morphism of germs has a representative. -/
 theorem exists_rep {X S : GermOfScheme.{u}} (f : MorphismOfGerms X S) :
     ∃ g : Representative X S, mk g = f :=
   Quotient.exists_rep f
 
-/-- Two representatives determine the same morphism of germs exactly when they agree on some
-open neighbourhood of the distinguished source point. -/
+/-- Two representatives give the same morphism of germs if and only if they agree near the point. -/
 theorem mk_eq_mk_iff {X S : GermOfScheme.{u}} {f g : Representative X S} :
     mk f = mk g ↔ f.AgreeNear g :=
   Quotient.eq
 
-/-- Restrict a representative to a smaller open neighbourhood of the distinguished source
-point. -/
+/-- The restriction of a representative to a smaller open neighbourhood. -/
 noncomputable def restrictRepresentative {X Y : GermOfScheme.{u}} (f : Representative X Y)
     (U : X.scheme.Opens) (hxU : X.point ∈ U) (hU : U ≤ f.source) : Representative X Y where
   source := U
@@ -146,8 +126,7 @@ noncomputable def restrictRepresentative {X Y : GermOfScheme.{u}} (f : Represent
       ⟨X.point, f.mem_source⟩ from Subtype.ext (by simp)]
     exact f.map_point
 
-/-- Compose two representatives after restricting the first representative to the inverse
-image of the domain of the second. -/
+/-- The composite of two representatives, on the preimage of the neighbourhood of the second. -/
 noncomputable def compRepresentative {X Y Z : GermOfScheme.{u}} (f : Representative X Y)
     (g : Representative Y Z) : Representative X Z where
   source := f.source.ι ''ᵁ f.hom ⁻¹ᵁ g.source
@@ -176,7 +155,7 @@ noncomputable def compRepresentative {X Y Z : GermOfScheme.{u}} (f : Representat
         simp
       _ = Z.point := g.map_point
 
-/-- Two representatives with the same domain and compatible morphisms are equal. -/
+/-- Two representatives with the same neighbourhood and the same morphism are equal. -/
 theorem representative_ext_of_source_hom {X Y : GermOfScheme.{u}}
     {f g : Representative X Y} (hsource : f.source = g.source)
     (hhom : f.hom = (X.scheme.isoOfEq hsource).hom ≫ g.hom) : f = g := by
@@ -187,7 +166,7 @@ theorem representative_ext_of_source_hom {X Y : GermOfScheme.{u}}
   cases hhom
   rfl
 
-/-- Equal representatives have morphisms identified along the equality of their domains. -/
+/-- Equal representatives have the same morphism, up to the equality of their neighbourhoods. -/
 theorem representative_hom_eq_of_eq {X Y : GermOfScheme.{u}}
     {f g : Representative X Y} (h : f = g) :
     f.hom = (X.scheme.isoOfEq (congrArg
@@ -195,8 +174,7 @@ theorem representative_hom_eq_of_eq {X Y : GermOfScheme.{u}}
   subst g
   simp
 
-/-- Restrictions of two representatives to a common neighbourhood coincide when the restricted
-morphisms agree. -/
+/-- If two representatives agree on `U`, then their restrictions to `U` are equal. -/
 private theorem restrictRepresentative_eq_of_hom_eq {X Y : GermOfScheme.{u}}
     {f g : Representative X Y} {U : X.scheme.Opens} (hxU : X.point ∈ U) (hUf : U ≤ f.source)
     (hUg : U ≤ g.source)
@@ -205,7 +183,8 @@ private theorem restrictRepresentative_eq_of_hom_eq {X Y : GermOfScheme.{u}}
   representative_ext_of_source_hom rfl
     (by simpa [restrictRepresentative, Scheme.isoOfEq_rfl] using h)
 
-/-- Composing a restricted representative agrees with restricting the composite. -/
+/-- The composite of a restriction of `f` with `g` is a restriction of the composite of `f` and
+`g`. -/
 theorem compRepresentative_restrict_left {X Y Z : GermOfScheme.{u}}
     (f : Representative X Y) (U : X.scheme.Opens) (hxU : X.point ∈ U) (hU : U ≤ f.source)
     (g : Representative Y Z) :
@@ -221,7 +200,8 @@ theorem compRepresentative_restrict_left {X Y Z : GermOfScheme.{u}}
   simp [compRepresentative, restrictRepresentative, morphismRestrict_comp,
     isoImage_ι_inv_morphismRestrict_homOfLE_assoc]
 
-/-- Composing with a restricted representative agrees with restricting the composite. -/
+/-- The composite of `f` with a restriction of `g` is a restriction of the composite of `f` and
+`g`. -/
 theorem compRepresentative_restrict_right {X Y Z : GermOfScheme.{u}}
     (f : Representative X Y) (g : Representative Y Z) (V : Y.scheme.Opens)
     (hyV : Y.point ∈ V) (hV : V ≤ g.source) :
@@ -238,8 +218,7 @@ theorem compRepresentative_restrict_right {X Y Z : GermOfScheme.{u}}
       ← morphismRestrict_homOfLE_assoc f.hom _ _ hV]
   · rfl
 
-/-- Representatives whose restrictions to neighbourhoods coincide agree near the
-distinguished point. -/
+/-- Two representatives with equal restrictions agree near the point. -/
 theorem agreeNear_of_restrict_eq {X Y : GermOfScheme.{u}} (f g : Representative X Y)
     (U V : X.scheme.Opens) (hxU : X.point ∈ U) (hxV : X.point ∈ V)
     (hUf : U ≤ f.source) (hVg : V ≤ g.source)
@@ -250,7 +229,7 @@ theorem agreeNear_of_restrict_eq {X Y : GermOfScheme.{u}} (f g : Representative 
   subst V
   exact ⟨U, hxU, hUf, hVg, by simpa [restrictRepresentative, Scheme.isoOfEq_rfl] using hh⟩
 
-/-- Composition of representatives respects agreement near the distinguished points. -/
+/-- The composites of representatives that agree near the points agree near the point. -/
 theorem compRepresentative_agreeNear {X Y Z : GermOfScheme.{u}}
     (f₁ f₂ : Representative X Y) (hf : f₁.AgreeNear f₂)
     (g₁ g₂ : Representative Y Z) (hg : g₁.AgreeNear g₂) :
@@ -272,8 +251,7 @@ theorem compRepresentative_agreeNear {X Y Z : GermOfScheme.{u}}
         congrArg (fun g ↦ compRepresentative f₂ g) eg)
   exact (representativeSetoid X Z).iseqv.trans hleft' hright'
 
-/-- Composition of morphisms of germs, obtained by composing representatives after restricting
-the first one to the inverse image of the domain of the second. -/
+/-- The composite of morphisms of germs. -/
 @[stacks 04QR "composition_of_germs", implicit_reducible]
 noncomputable def comp {X Y Z : GermOfScheme.{u}} :
     MorphismOfGerms X Y → MorphismOfGerms Y Z → MorphismOfGerms X Z :=
@@ -281,8 +259,7 @@ noncomputable def comp {X Y Z : GermOfScheme.{u}} :
     (fun f₁ g₁ f₂ g₂ hf hg ↦
       mk_eq_mk_iff.mpr (compRepresentative_agreeNear f₁ f₂ hf g₁ g₂ hg))
 
-/-- Composition is represented by the composite of representatives on the inverse image
-neighbourhood. -/
+/-- The composite of the morphisms of two representatives is that of `compRepresentative`. -/
 @[simp]
 theorem comp_mk {X Y Z : GermOfScheme.{u}} (f : Representative X Y) (g : Representative Y Z) :
     comp (mk f) (mk g) = mk (compRepresentative f g) :=

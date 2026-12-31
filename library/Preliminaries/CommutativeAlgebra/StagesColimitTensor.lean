@@ -72,7 +72,7 @@ theorem exists_linearEquiv_directLimit [DecidableEq J]
     exact ⟨_, hℓ i x⟩
 
 /-- A filtered colimit of flat `R`-algebras is flat (Stacks 05UT, AxiomMath's
-`colimit_flat_of_flat`). -/
+`Module.Flat.directLimit`). -/
 theorem flat (hf : ∀ j x, f j j le_rfl x = x)
     (hf' : ∀ i j k (h : i ≤ j) (h' : j ≤ k) x, f j k h' (f i j h x) = f i k (h.trans h') x)
     (h : IsStagesColimit (fun i j hij x ↦ f i j hij x) (fun j x ↦ φ j x))
@@ -80,7 +80,7 @@ theorem flat (hf : ∀ j x, f j j le_rfl x = x)
   classical
   have := directedSystem hf hf'
   obtain ⟨e, -⟩ := h.exists_linearEquiv_directLimit
-  have := colimit_flat_of_flat (R := R) G (fun i j hij ↦ (f i j hij).toLinearMap)
+  have := Module.Flat.directLimit (R := R) G (fun i j hij ↦ (f i j hij).toLinearMap)
   exact .of_linearEquiv e.symm
 
 /-- If `A` is the filtered colimit of the `R`-algebras `G j`, then `A ⊗_R H` is the filtered colimit
@@ -143,7 +143,7 @@ theorem of_linearEquiv_tensor (hf : ∀ j x, f j j le_rfl x = x)
     | tmul t x =>
       rw [he, hπ]
       exact he' _ _
-  refine ofEquiv _ _ (fun j ↦ (e j).symm.toEquiv) e'.symm.toEquiv (fun i j hij z ↦ ?_)
+  refine of_equiv _ _ (fun j ↦ (e j).symm.toEquiv) e'.symm.toEquiv (fun i j hij z ↦ ?_)
     (fun j z ↦ ?_) (h.rTensor H hf hf')
   · exact (e j).symm_apply_eq.2 ((h₁ i j hij _).trans (congrArg _ ((e i).apply_symm_apply z))).symm
   · exact e'.symm_apply_eq.2 ((h₂ j _).trans (congrArg _ ((e j).apply_symm_apply z))).symm

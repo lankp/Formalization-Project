@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Syntomic/RelativeGlobalCompleteIntersection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -14,37 +14,17 @@ public import Preliminaries.CommutativeAlgebra.Syntomic.Defs
 /-!
 # Relative global complete intersections are syntomic
 
-Let `S = R[x_1, …, x_n]/(f_1, …, f_c)` be a relative global complete intersection over `R`.
-Then `R → S` is syntomic. Its fibres are global complete intersections over the residue fields,
-presented by the base changed presentation, and it is of finite presentation; so the content of
-the statement is flatness.
-
 ## Main results
 
 * `Algebra.Presentation.IsRelativeGlobalCompleteIntersection.isGlobalCompleteIntersection_fiber`:
   the fibres of a relative global complete intersection are global complete intersections.
-* `Algebra.Generators.localizationAtPrimeAlgEquiv`: for a presentation `S = R[x_1, …, x_n]/I` and
-  a prime `𝔮` of `S` with corresponding prime `𝔮'`, the local ring `S_𝔮` is
-  `R[x_1, …, x_n]_{𝔮'}/I R[x_1, …, x_n]_{𝔮'}`.
-* `Algebra.Presentation.flat_localization_atPrime`: the local rings `S_𝔮` of a relative global
-  complete intersection are flat over `R`.
+* `Algebra.Generators.localizationAtPrimeAlgEquiv`:
+  `S_𝔮 = R[x_1, …, x_n]_{𝔮'}/I R[x_1, …, x_n]_{𝔮'}` for `S = R[x_1, …, x_n]/I` and a prime `𝔮` of
+  `S` with corresponding prime `𝔮'`.
+* `Algebra.Presentation.flat_localization_atPrime`: the local rings of a relative global complete
+  intersection over `R` are flat over `R`.
 * `Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection`: a relative global complete
   intersection is syntomic.
-
-## Implementation notes
-
-*Flatness is checked at the maximal ideals of `S`* (`Module.flat_of_isLocalized_maximal`). At a
-prime `𝔮`, `Algebra.Presentation.flat_localization_quotient_relation` for `i = c` says that
-`R[x_1, …, x_n]_{𝔮'}/(f_1, …, f_c)` is flat over `R`, and that ring is `S_𝔮`, by
-`Algebra.Generators.localizationAtPrimeAlgEquiv`.
-
-## References
-
-* [Stacks 00SW](https://stacks.math.columbia.edu/tag/00SW), Lemma 10.136.13
-* [Stacks 00SV](https://stacks.math.columbia.edu/tag/00SV), Lemma 10.136.12,
-  `Algebra.Presentation.flat_localization_quotient_relation`
-* [Stacks 00SP](https://stacks.math.columbia.edu/tag/00SP), Definition 10.136.5
-* [Stacks 00SL](https://stacks.math.columbia.edu/tag/00SL), Definition 10.136.1
 -/
 
 @[expose] public section
@@ -105,8 +85,8 @@ noncomputable def localizationAtPrimeAlgEquiv :
       Ideal.Quotient.mk_surjective (RingHom.ext fun x ↦ ?_) ?_
     · exact (RingHom.liftOfSurjective_comp_apply _ hsurj _ x :
         P.toLocalizationQuotient q (algebraMap P.Ring S x) = _).symm
-    · rw [Ideal.mk_ker]
-      rfl
+    · exact (Ideal.mk_ker (I := P.ker.map (algebraMap P.Ring
+        (Localization.AtPrime (q.comap (algebraMap P.Ring S)))))).le
   have : IsScalarTower R S (Localization.AtPrime (q.comap (algebraMap P.Ring S)) ⧸
       P.ker.map (algebraMap P.Ring (Localization.AtPrime (q.comap (algebraMap P.Ring S))))) :=
     .of_algebraMap_eq fun r ↦ by
@@ -138,10 +118,7 @@ theorem Algebra.Presentation.flat_localization_atPrime {R S : Type*} [CommRing R
 /-- A relative global complete intersection is syntomic: if `S = R[x_1, …, x_n]/(f_1, …, f_c)`
 is a relative global complete intersection over `R`, then `R → S` is flat, of finite
 presentation, and its fibres are local complete intersections over the residue fields. -/
-@[stacks 00SW "Stated for the class `Algebra.IsRelativeGlobalCompleteIntersection R S` and
-concluding `Algebra.Syntomic R S`: flatness, finite presentation and local complete intersection
-fibres, the three clauses of Definition 00SL. Flatness is the clause the source's proof
-singles out as needing an argument."]
+@[stacks 00SW]
 theorem Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection (R S : Type*) [CommRing R]
     [CommRing S] [Algebra R S] [Algebra.IsRelativeGlobalCompleteIntersection R S] :
     Algebra.Syntomic R S := by
@@ -152,5 +129,3 @@ theorem Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection (R S : Type*) [
   exact { finitePresentation := P.finitePresentation_of_isFinite
           isLocalCompleteIntersection_fiber := fun p _ ↦
             (hP.isGlobalCompleteIntersection_fiber p).isLocalCompleteIntersection }
-
-end

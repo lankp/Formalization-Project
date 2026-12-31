@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/RegularModuleRepresents.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -73,10 +74,10 @@ variable {R : Type u} [CommRing R] (A : DifferentialGradedAlgebra R)
 shift of its image: the comparison isomorphism of the quotient functor onto the homotopy
 category, followed by that of the localization functor. -/
 def regularShiftCompare (k : ℤ) :
-    (quasiIsomorphisms' A).Q.obj ((toHomotopyCategory A).obj ((regularModule A).shift k)) ≅
-      ((quasiIsomorphisms' A).Q.obj ((toHomotopyCategory A).obj (regularModule A)))⟦k⟧ :=
-  (quasiIsomorphisms' A).Q.mapIso (quotientShiftIso (regularModule A) k) ≪≫
-    ((quasiIsomorphisms' A).Q.commShiftIso k).app ((toHomotopyCategory A).obj (regularModule A))
+    (quasiIsomorphisms A).Q.obj ((toHomotopyCategory A).obj ((regularModule A).shift k)) ≅
+      ((quasiIsomorphisms A).Q.obj ((toHomotopyCategory A).obj (regularModule A)))⟦k⟧ :=
+  (quasiIsomorphisms A).Q.mapIso (quotientShiftIso (regularModule A) k) ≪≫
+    ((quasiIsomorphisms A).Q.commShiftIso k).app ((toHomotopyCategory A).obj (regularModule A))
 
 end DifferentialGradedModule
 

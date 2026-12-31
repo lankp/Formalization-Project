@@ -2,49 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChangeOfBigSite/Properties.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSite.Charts
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSiteSmoothEtale
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RepresentableAtlasTest
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSiteAffine
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Open
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedAbsolute
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedFibreProducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStructureMapComp
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.Existence
+public import Preliminaries.CommutativeAlgebra.Smooth.Normal
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.Descent.EtaleLocal.Criterion
 public import SchemeTheory.Descent.EtaleLocal.Properties
+public import SchemeTheory.Descent.SchemeProperty.UniversallyInjective
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
 
 /-!
-# Properties of algebraic spaces preserved and reflected by enlarging the big fppf site
+# Separated morphisms of algebraic spaces on a larger big fppf site
 
-Let `B ⊆ B'` be big fppf sites and let `G = AlgebraicGeometry.changeBigSite B B' h S hS` be
-the inverse image of Stacks 04W1 from algebraic spaces over `S` on `B` to algebraic spaces over
-`S` on `B'`. This file shows that `G` preserves and reflects quasi-compactness of algebraic
-spaces, preserves quasi-separatedness of quasi-compact algebraic spaces, and preserves and
-reflects the following properties of morphisms: properties of morphisms of schemes étale local
-on source and target, checked on étale charts; properties of the represented base changes that
-are stable under base change and fppf local on the target; finite presentation (preserved
-between quasi-compact quasi-separated spaces); and separatedness.
+The inverse image commutes with the diagonal, so it preserves and reflects separated
+morphisms.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_changeBigSite_obj`: if `X` is
-  quasi-compact and quasi-separated, then `G X` is quasi-separated.
-* `AlgebraicGeometry.Space.presheaf_changeBigSite_map`: a property of the represented base
-  changes of `f`, stable under base change and fppf local on the target, holds for `G f` when
-  `G f` is representable.
+* `AlgebraicGeometry.Space.presheaf_changeBigSite_map`: the inverse image preserves the properties
+  of representable morphisms that are local for the fppf topology on the target.
+* `AlgebraicGeometry.Space.isSeparated_of_changeBigSite_map`,
+  `AlgebraicGeometry.Space.isSeparated_changeBigSite_map`
 
 ## References
 
-* [Stacks Project, Tag 04W1](https://stacks.math.columbia.edu/tag/04W1)
-* [Stacks Project, Tag 02WZ](https://stacks.math.columbia.edu/tag/02WZ)
-* [Stacks Project, Tag 07S4](https://stacks.math.columbia.edu/tag/07S4)
+* [Stacks Project, Tag 03HK](https://stacks.math.columbia.edu/tag/03HK)
+* [Stacks Project, Tag 03FP](https://stacks.math.columbia.edu/tag/03FP)
 -/
 
 @[expose] public section
@@ -66,93 +73,9 @@ local instance (priority := high) hasPullback_changeBigSite_map_ChangeOfBigSiteP
       ((changeBigSite B B' h S hS).map g).hom) :=
   AlgebraicGeometry.BigFppfOver.hasPullback_presheaf _ _
 
-/-! ### Transported charts -/
-
-/-- **Cartesian squares of charts are transported to cartesian squares of charts.** If the
-represented fibre product of two charts `a : U ⟶ X` and `b : V ⟶ X` is the object `R` of the
-smaller site, then `R` read in the larger site is the fibre product of the transported charts. -/
-theorem isPullback_changeBigSiteChart_of_isPullback {X : AlgebraicSpaces B S hS}
-    {R U V : BigFppfOver B S hS} {r₁ : R ⟶ U} {r₂ : R ⟶ V} {a : yoneda.obj U ⟶ X.obj}
-    {b : yoneda.obj V ⟶ X.obj} (hpb : IsPullback (yoneda.map r₁) (yoneda.map r₂) a b) :
-    IsPullback (yoneda.map ((inclusionOver h S hS).map r₁))
-      (yoneda.map ((inclusionOver h S hS).map r₂))
-      (changeBigSiteChart B B' h S hS X (CostructuredArrow.mk a)).hom
-      (changeBigSiteChart B B' h S hS X (CostructuredArrow.mk b)).hom := by
-  have h1 := isPullback_changeBigSiteChart B B' h S hS (X := (schemeSpaceFunctor B S hS).obj U)
-    (Y := X) (ObjectProperty.homMk a) (yoneda.map r₁) r₂ b hpb
-  let e := changeBigSiteYonedaIso B B' h S hS U
-  have hc₁ : (changeBigSiteChart B B' h S hS ((schemeSpaceFunctor B S hS).obj U)
-      (CostructuredArrow.mk (yoneda.map r₁))).hom =
-        yoneda.map ((inclusionOver h S hS).map r₁) ≫ e.hom := by
-    rw [changeBigSiteChart_hom]
-    exact (changeBigSiteYonedaHom_naturality B B' h S hS r₁).symm
-  exact IsPullback.of_iso h1 (Iso.refl _) e.symm (Iso.refl _) (Iso.refl _)
-    ((Iso.comp_inv_eq e).mpr (hc₁.trans (congrArg (· ≫ e.hom) (Category.id_comp _).symm)))
-    ((Category.comp_id _).trans (Category.id_comp _).symm)
-    ((Category.comp_id _).trans ((Iso.eq_inv_comp e).mpr
-      (changeBigSiteChart_hom B B' h S hS X (CostructuredArrow.mk a)).symm))
-    ((Category.comp_id _).trans (Category.id_comp _).symm)
-
-/-- The transport of an étale chart is étale. -/
-theorem isEtale_changeBigSiteChart {X : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS}
-    {a : yoneda.obj T ⟶ X.obj} (ha : IsEtale B S hS a) :
-    IsEtale B' S (largerContains h hS)
-      (changeBigSiteChart B B' h S hS X (CostructuredArrow.mk a)).hom :=
-  isEtale_hom_of_isEtaleChart B' S (largerContains h hS)
-    (isEtaleChart_changeBigSiteChart B B' h S hS X
-      ((isEtale_iff_presheaf_of_yoneda B S hS a).mp ha))
-
-/-! ### Quasi-compact algebraic spaces -/
-
-/-- **Enlarging the big fppf site preserves quasi-compact algebraic spaces.** -/
-theorem isQuasiCompactSpace_changeBigSite_obj {X : AlgebraicSpaces B S hS}
-    (hX : IsQuasiCompactSpace B S hS X.obj) :
-    IsQuasiCompactSpace B' S (largerContains h hS) ((changeBigSite B B' h S hS).obj X).obj := by
-  obtain ⟨U, q, hc, hs, he⟩ := hX
-  exact ⟨(inclusionOver h S hS).obj U,
-    (changeBigSiteChart B B' h S hS X (CostructuredArrow.mk q)).hom, hc,
-    presheaf_surjective_changeBigSiteChart B B' h S hS X hs
-      ((isEtale_iff_presheaf_of_yoneda B S hS q).mp he),
-    isEtale_changeBigSiteChart B B' h S hS he⟩
-
-/-! ### Quasi-separated algebraic spaces -/
-
-/-- **Enlarging the big fppf site carries a quasi-compact quasi-separated algebraic space to a
-quasi-separated one.** -/
-theorem isAbsolutelyQuasiSeparated_changeBigSite_obj (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hqc : IsQuasiCompactSpace B S hS X.obj)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
-    IsAbsolutelyQuasiSeparated B' S (largerContains h hS) (largerContains h hZ)
-      ((changeBigSite B B' h S hS).obj X).obj := by
-  let hS' : B'.Contains S := largerContains h hS
-  obtain ⟨U, q, hUaff, hqS, hqE⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _ X.property).mp hqc
-  have hqE' : IsEtaleChart B S hS X.obj (CostructuredArrow.mk q) :=
-    (isEtale_iff_presheaf_of_yoneda B S hS q).mp hqE
-  have hUc : CompactSpace ((BigFppfOver.toScheme B S hS).obj U) :=
-    @Scheme.compactSpace_of_isAffine _ hUaff
-  obtain ⟨W, hWc, ⟨eW⟩⟩ := (isAbsolutelyQuasiSeparated_iff_compactSpace_pullback B S hS hZ
-    X.obj X.property).mp hqs U U q q hUc hUc
-  let r₁ : W ⟶ U := yoneda.preimage (eW.hom ≫ pullback.fst q q)
-  let r₂ : W ⟶ U := yoneda.preimage (eW.hom ≫ pullback.snd q q)
-  have hR : IsPullback (yoneda.map r₁) (yoneda.map r₂) q q := by
-    rw [Functor.map_preimage, Functor.map_preimage]
-    exact IsPullback.of_iso_pullback
-      ⟨by rw [Category.assoc, Category.assoc, pullback.condition]⟩ eW rfl rfl
-  have hr₂ : QuasiCompact ((BigFppfOver.toScheme B S hS).map r₂) :=
-    @quasiCompact_of_compactSpace _ _ _ hWc (@quasiSeparatedSpace_of_isAffine _ hUaff)
-  exact isAbsolutelyQuasiSeparated_of_etaleAtlas_quasiCompact_projection B' S hS'
-    (largerContains h hZ) ((changeBigSite B B' h S hS).obj X).property
-    (presheaf_surjective_changeBigSiteChart B B' h S hS X hqS hqE')
-    (isEtaleChart_changeBigSiteChart B B' h S hS X hqE')
-    (@QuasiSeparated.of_quasiSeparatedSpace _ _ _ (@quasiSeparatedSpace_of_isAffine _ hUaff))
-    (isPullback_changeBigSiteChart_of_isPullback B B' h S hS hR) hr₂
-
-/-! ### Properties of represented base changes -/
-
-/-- **Enlarging the big fppf site preserves the properties of represented base changes**, for a
-property `P` of morphisms of schemes stable under base change and fppf local on the target, and
-a morphism whose transport is representable. -/
+/-- Let `P` be a property of morphisms of schemes that is stable under base change and fppf local on
+the target.  If a morphism of algebraic spaces over `S` is representable with `P`, then so is its
+inverse image, provided that this is representable. -/
 theorem presheaf_changeBigSite_map (P : MorphismProperty Scheme.{u})
     [P.IsStableUnderBaseChange] [P.IsLocalAtTarget Scheme.fppfPrecoverage]
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
@@ -160,34 +83,26 @@ theorem presheaf_changeBigSite_map (P : MorphismProperty Scheme.{u})
     (hrep : yoneda.relativelyRepresentable ((changeBigSite B B' h S hS).map f).hom) :
     MorphismProperty.presheaf (P.inverseImage (BigFppfOver.toScheme B' S (largerContains h hS)))
       ((changeBigSite B B' h S hS).map f).hom := by
-  let hS' : B'.Contains S := largerContains h hS
   obtain ⟨V, φ, hφS, hφE⟩ := Y.property.exists_atlas
-  have hφE' : IsEtaleChart B S hS Y.obj (CostructuredArrow.mk φ) := hφE
-  let φ' := (changeBigSiteChart B B' h S hS Y (CostructuredArrow.mk φ)).hom
-  rw [presheaf_inverseImage_iff_atlas_snd B' S hS' P _ hrep _ φ'
-    (presheaf_surjective_changeBigSiteChart B B' h S hS Y hφS hφE')
-    (isEtaleChart_changeBigSiteChart B B' h S hS Y hφE')]
+  have hφ := presheaf_surjective_and_etale_sheafPullbackChart (h := h) Y.property hφS hφE
+  rw [presheaf_inverseImage_iff_atlas_snd B' S (largerContains h hS) P _ hrep _ _ hφ.1 hφ.2]
   have : P.RespectsIso := MorphismProperty.IsStableUnderBaseChange.respectsIso
-  exact property_of_isPullback_of_isPullback B' S hS' (hrep.isPullback φ')
-    (isPullback_changeBigSiteChart B B' h S hS f (hf.rep.fst φ) (hf.rep.snd φ) φ
-      (hf.rep.isPullback φ)) (hf.property_snd φ)
+  exact property_of_isPullback_of_isPullback B' S (largerContains h hS) (hrep.isPullback _)
+    (isPullback_sheafPullbackChart_map X.property Y.property (hf.rep.isPullback φ))
+    (hf.property_snd φ)
 
-/-! ### The diagonal -/
-
-/-- The fibre product `X ×_Y X` of algebraic spaces, as an algebraic space. -/
+/-- The fibre product `X ×[Y] X` of algebraic spaces over `S`. -/
 noncomputable abbrev selfPullbackSpace {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     AlgebraicSpaces B S hS :=
   ⟨pullback f.hom f.hom,
     isAlgebraicSpace_pullback B S hS f.hom f.hom X.property X.property Y.property⟩
 
-/-- The relative diagonal `X ⟶ X ×_Y X` of a morphism of algebraic spaces. -/
+/-- The diagonal `X ⟶ X ×[Y] X` of a morphism of algebraic spaces over `S`. -/
 noncomputable abbrev diagonalSpace {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     X ⟶ selfPullbackSpace B S hS f :=
   ObjectProperty.homMk (pullback.diagonal f.hom)
 
-/-- **The change of big site carries the relative diagonal to the relative diagonal.** Under
-the identification of `G (X ×_Y X)` with `G X ×_{G Y} G X`, the transport of the diagonal of
-`f` is the diagonal of `G f`. -/
+/-- The inverse image of the diagonal of `f` is the diagonal of the inverse image of `f`. -/
 theorem changeBigSite_map_diagonalSpace {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     ((changeBigSite B B' h S hS).map (diagonalSpace B S hS f)).hom ≫
         (isPullback_changeBigSite_map B B' h S hS
@@ -205,17 +120,15 @@ theorem changeBigSite_map_diagonalSpace {X Y : AlgebraicSpaces B S hS} (f : X �
       (ObjectProperty.homMk (pullback.snd f.hom f.hom) : selfPullbackSpace B S hS f ⟶ X) = 𝟙 X :=
     ObjectProperty.hom_ext _ (pullback.diagonal_snd f.hom)
   apply pullback.hom_ext
-  · rw [Category.assoc, IsPullback.isoPullback_hom_fst, pullback.diagonal_fst,
-      ← ObjectProperty.FullSubcategory.comp_hom, ← G.map_comp, hfst, G.map_id]
-    rfl
-  · rw [Category.assoc, IsPullback.isoPullback_hom_snd, pullback.diagonal_snd,
-      ← ObjectProperty.FullSubcategory.comp_hom, ← G.map_comp, hsnd, G.map_id]
-    rfl
+  · rw [Category.assoc, IsPullback.isoPullback_hom_fst, pullback.diagonal_fst]
+    exact congrArg (fun φ ↦ φ.hom) ((G.map_comp _ _).symm.trans
+      ((congrArg G.map hfst).trans (G.map_id X)))
+  · rw [Category.assoc, IsPullback.isoPullback_hom_snd, pullback.diagonal_snd]
+    exact congrArg (fun φ ↦ φ.hom) ((G.map_comp _ _).symm.trans
+      ((congrArg G.map hsnd).trans (G.map_id X)))
 
-/-! ### Separated morphisms -/
-
-/-- A property of represented base changes holds for the transported diagonal of `f` if and only
-if it holds for the diagonal of the transport of `f`. -/
+/-- The inverse image of the diagonal of `f` has a property of morphisms of schemes if and only if
+the diagonal of the inverse image of `f` has it. -/
 private theorem presheaf_changeBigSite_map_diagonalSpace_iff (P : MorphismProperty Scheme.{u})
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     MorphismProperty.presheaf (P.inverseImage (BigFppfOver.toScheme B' S (largerContains h hS)))
@@ -227,7 +140,7 @@ private theorem presheaf_changeBigSite_map_diagonalSpace_iff (P : MorphismProper
     (snd := (ObjectProperty.homMk (pullback.snd f.hom f.hom) : selfPullbackSpace B S hS f ⟶ X))
     (f := f) (g := f) (IsPullback.of_hasPullback f.hom f.hom)).isoPullback
   have hcomp := changeBigSite_map_diagonalSpace B B' h S hS f
-  refine ⟨fun hd => ?_, fun hd => ?_⟩
+  refine ⟨fun hd ↦ ?_, fun hd ↦ ?_⟩
   · rw [← hcomp]
     exact @MorphismProperty.RespectsIso.postcomp _ _ _ (MorphismProperty.relative_respectsIso _)
       _ _ _ e.hom (Iso.isIso_hom e) _ hd
@@ -235,15 +148,17 @@ private theorem presheaf_changeBigSite_map_diagonalSpace_iff (P : MorphismProper
     exact @MorphismProperty.RespectsIso.postcomp _ _ _ (MorphismProperty.relative_respectsIso _)
       _ _ _ e.inv (Iso.isIso_inv e) _ hd
 
-/-- **Enlarging the big fppf site reflects separated morphisms.** -/
+/-- A morphism of algebraic spaces over `S` is separated if its inverse image on a larger big fppf
+site is. -/
 theorem isSeparated_of_changeBigSite_map {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : IsSeparated B' S (largerContains h hS) ((changeBigSite B B' h S hS).map f).hom) :
     IsSeparated B S hS f.hom :=
   presheaf_of_presheaf_changeBigSite_map B B' h S hS _ (diagonalSpace B S hS f)
-    (DCAG.SeparationLocal.relativelyRepresentable_diagonal B S hS X.property f.hom)
+    (relativelyRepresentable_pullbackDiagonal B S hS f.hom X.property)
     ((presheaf_changeBigSite_map_diagonalSpace_iff B B' h S hS _ f).mpr hf)
 
-/-- **Enlarging the big fppf site preserves separated morphisms.** -/
+/-- The inverse image of a separated morphism of algebraic spaces over `S` on a larger big fppf site
+is separated. -/
 theorem isSeparated_changeBigSite_map {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : IsSeparated B S hS f.hom) :
     IsSeparated B' S (largerContains h hS) ((changeBigSite B B' h S hS).map f).hom := by
@@ -258,13 +173,11 @@ theorem isSeparated_changeBigSite_map {X Y : AlgebraicSpaces B S hS} (f : X ⟶ 
     rw [(Iso.eq_comp_inv e).mpr (changeBigSite_map_diagonalSpace B B' h S hS f)]
     exact @MorphismProperty.RespectsIso.postcomp _ _ _
       (Functor.relativelyRepresentable.respectsIso _) _ _ _ e.inv (Iso.isIso_inv e) _
-      (DCAG.SeparationLocal.relativelyRepresentable_diagonal B' S (largerContains h hS)
-        ((changeBigSite B B' h S hS).obj X).property _)
+      (relativelyRepresentable_pullbackDiagonal B' S (largerContains h hS) _
+        ((changeBigSite B B' h S hS).obj X).property)
   exact (presheaf_changeBigSite_map_diagonalSpace_iff B B' h S hS _ f).mp
     (presheaf_changeBigSite_map B B' h S hS
       (@AlgebraicGeometry.IsClosedImmersion : MorphismProperty Scheme.{u})
       (diagonalSpace B S hS f) hf hrep)
 
 end AlgebraicGeometry.Space
-
-end

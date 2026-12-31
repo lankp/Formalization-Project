@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SmallEtaleDerivedDualExactPairing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
@@ -12,24 +12,24 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedMonoidal
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleLeftTensorHomDiagonal
 public import Preliminaries.Categories.Monoidal.ExactPairingOfTensorHomDiagonal
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorDualGlobalFunctoriality
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorHomDiagonalLeftTensor
 
 /-!
-# A perfect object on an algebraic space is dualizable
+# Perfect complexes on an algebraic space have duals
 
-Let `X` be an algebraic space and `E` a perfect object of `D(𝒪_X)`, with dual
-`E^∨ = R𝓗om(E, 𝒪_X)`. The tensor–Hom diagonal `P ⊗^L R𝓗om(E, K) ⟶ R𝓗om(E, P ⊗^L K)` is an
-isomorphism (Stacks 0E4Q), so `E^∨` is a left dual of `E` in the monoidal category `D(𝒪_X)`,
-with evaluation the counit `E^∨ ⊗^L E ⟶ 𝒪_X` of `- ⊗^L E ⊣ R𝓗om(E, -)` (Stacks 0FPV). Both
-objects lie in `D_QCoh(𝒪_X)`, so the pairing is one in `D_QCoh(𝒪_X)`.
+For a perfect complex `E` on an algebraic space `X` the map `P ⊗ RHom(E, K) ⟶ RHom(E, P ⊗ K)` is an
+isomorphism. So `RHom(E, 𝒪_X)` is a left dual of `E` for the derived tensor product.
+
+## Main definitions
+
+* `AlgebraicGeometry.Space.smallEtaleDerivedDualExactPairing`: the dual in `D(𝒪_X)`.
+* `AlgebraicGeometry.Space.quasicoherentDerivedDualExactPairing`: the dual in `D_QCoh(𝒪_X)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`: the tensor–Hom
-  diagonal `P ⊗^L R𝓗om(M, K) ⟶ R𝓗om(M, P ⊗^L K)` is an isomorphism for perfect `M`.
-* `AlgebraicGeometry.Space.smallEtaleDerivedDualExactPairing`: the exact pairing in `D(𝒪_X)`.
-* `AlgebraicGeometry.Space.quasicoherentDerivedDualExactPairing`: the exact pairing in
-  `D_QCoh(𝒪_X)`.
+* `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`: the map
+  `P ⊗ RHom(M, K) ⟶ RHom(M, P ⊗ K)` is an isomorphism for `M` perfect.
 
 ## References
 
@@ -46,8 +46,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -57,8 +55,8 @@ attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqual
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **The tensor–Hom diagonal of an algebraic space is invertible when the internal Hom source is
-perfect** (Stacks 0E4Q case (1)), for the diagonal built from the associator of `⊗^L`. -/
+/-- Let `M` be a perfect complex on an algebraic space. The map `P ⊗ RHom(M, K) ⟶ RHom(M, P ⊗ K)` is
+an isomorphism. -/
 theorem isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect (X : AlgebraicSpaces B S hS)
     (P M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hM : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) M) :
@@ -71,10 +69,8 @@ theorem isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect (X : AlgebraicSpaces 
   exact isIso_derivedTensorHomDiagonal_of_isPerfect B S hS X.1 X.2 _ _ _
     (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X M hM)
 
-/-- **A perfect object of `D(𝒪_X)` has its derived dual as a left dual** (Stacks 0FPV), in the
-monoidal structure of `D(𝒪_X)` with tensor product `⊗^L`: the evaluation is the counit
-`R𝓗om(E, 𝒪_X) ⊗^L E ⟶ 𝒪_X` and the coevaluation is the section adjoint to `λ_E` read through
-the inverse of the tensor–Hom diagonal. -/
+/-- For `E` perfect in `D(𝒪_X)`, the complex `RHom(E, 𝒪_X)` as a left dual of `E`. The evaluation is
+`RHom(E, 𝒪_X) ⊗ E ⟶ 𝒪_X`. -/
 @[instance_reducible]
 def smallEtaleDerivedDualExactPairing (X : AlgebraicSpaces B S hS)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
@@ -89,7 +85,7 @@ def smallEtaleDerivedDualExactPairing (X : AlgebraicSpaces B S hS)
     (smallEtaleDerivedTensorSheafHomAdjunction B S hS X) E
     (isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect X E E _ hE)
 
-/-- The dual of a perfect object, as an object of `D_QCoh(𝒪_X)`. -/
+/-- The dual of a perfect complex, as an object of `D_QCoh(𝒪_X)`. -/
 def quasicoherentDerivedDual (X : AlgebraicSpaces B S hS)
     (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
     (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E.obj) :
@@ -99,8 +95,7 @@ def quasicoherentDerivedDual (X : AlgebraicSpaces B S hS)
     qcohDerived_smallEtaleDerivedSheafHom_of_isPerfect X _ _ hE
       (derivedStructureSheaf B S hS X.1 X.2).property⟩
 
-/-- **A perfect object of `D_QCoh(𝒪_X)` has its derived dual as a left dual** (Stacks 0FPV), in
-the monoidal structure `quasicoherentDerivedMonoidal` of `D_QCoh(𝒪_X)`. -/
+/-- For `E` perfect in `D_QCoh(𝒪_X)`, the complex `RHom(E, 𝒪_X)` as a left dual of `E`. -/
 @[instance_reducible]
 def quasicoherentDerivedDualExactPairing (X : AlgebraicSpaces B S hS)
     (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)

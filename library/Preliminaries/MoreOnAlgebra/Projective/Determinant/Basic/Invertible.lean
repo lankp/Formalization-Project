@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Module/Projective/Determinant/Basic/Invertible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.RingTheory.Finiteness.Lattice
+public import Mathlib.RingTheory.Flat.Localization
+public import Preliminaries.CommutativeAlgebra.TensorAlgebra.Localization
 public import Preliminaries.MoreOnAlgebra.Projective.Determinant.Basic.RankStrata
 
 /-!
@@ -19,13 +23,15 @@ prime.
 * `ProjectiveDeterminant.invertible`: the determinant line is finite projective of rank one.
 -/
 
+@[expose] public section
+
 namespace ProjectiveDeterminant
 
 section
 
 universe u v w
 
-@[expose] public section
+section
 
 open scoped BigOperators
 
@@ -42,18 +48,18 @@ variable {P : Type*} [AddCommGroup P] [Module R P]
 private theorem iSupIndep_of_orthogonal_idempotents
     {ι : Type*} {N : Type*} [AddCommGroup N] [Module R N]
     (e : ι → R) (P : ι → Submodule R N)
-    (he : Pairwise fun i j => e i * e j = 0)
+    (he : Pairwise fun i j ↦ e i * e j = 0)
     (hP : ∀ i x, x ∈ P i → e i • x = x) : iSupIndep P := by
   rw [iSupIndep_iff_finsetSum_eq_zero_imp_eq_zero]
   intro s v hv hsum i hi
-  have hsum' := congrArg (fun x : N => e i • x) hsum
+  have hsum' := congrArg (fun x : N ↦ e i • x) hsum
   simp only [Finset.smul_sum, smul_zero] at hsum'
   rw [Finset.sum_eq_single i] at hsum'
   · simpa only [hP i (v i) (hv i hi)] using hsum'
   · intro j hj hji
     calc
       e i • v j = e i • (e j • v j) :=
-        congrArg (fun x : N => e i • x) (hP j (v j) (hv j hj)).symm
+        congrArg (fun x : N ↦ e i • x) (hP j (v j) (hv j hj)).symm
       _ = (e i * e j) • v j := (mul_smul ..).symm
       _ = 0 := by rw [he (Ne.symm hji), zero_smul]
   · intro h
@@ -61,10 +67,10 @@ private theorem iSupIndep_of_orthogonal_idempotents
 
 /-- The determinant components are independent, since their cutting idempotents are
 orthogonal. -/
-public theorem component_iSupIndep [Module.Finite R M] [Module.Projective R M] :
+theorem component_iSupIndep [Module.Finite R M] [Module.Projective R M] :
     iSupIndep (component (R := R) (M := M)) := by
   apply iSupIndep_of_orthogonal_idempotents
-    (fun n => rankIdempotent (R := R) (M := M) n)
+    (fun n ↦ rankIdempotent (R := R) (M := M) n)
   · intro m n hmn
     exact rankIdempotent_mul_eq_zero_of_ne hmn
   · intro n x hx
@@ -78,14 +84,14 @@ private theorem module_finite_projective [Module.Finite R M] [Module.Projective 
   have hfinite : Module.Finite R (module (R := R) (M := M)) := by
     obtain ⟨s, hs⟩ := exists_finset_rankLocus_cover (R := R) (M := M)
     have : ∀ n : s, Module.Finite R (component (R := R) (M := M) n.1) :=
-      fun n => (component_finite_projective n.1).1
+      fun n ↦ (component_finite_projective n.1).1
     change Module.Finite R (↥(submodule (R := R) (M := M)))
     rw [submodule_eq_iSup_finset_cover hs]
     infer_instance
   have hprojective : Module.Projective R (module (R := R) (M := M)) := by
     let F : (Π₀ n : ℕ, component (R := R) (M := M) n) →ₗ[R]
         ExteriorAlgebra R M :=
-      DFinsupp.lsum ℕ (fun n => (component (R := R) (M := M) n).subtype)
+      DFinsupp.lsum ℕ (fun n ↦ (component (R := R) (M := M) n).subtype)
     have hF : Function.Injective F :=
       (iSupIndep_iff_dfinsupp_lsum_injective _).mp
         (component_iSupIndep (R := R) (M := M))
@@ -94,7 +100,7 @@ private theorem module_finite_projective [Module.Finite R M] [Module.Projective 
         (Submodule.iSup_eq_range_dfinsupp_lsum
           (component (R := R) (M := M))).symm
     have : ∀ n : ℕ, Module.Projective R (component (R := R) (M := M) n) :=
-      fun n => (component_finite_projective n).2
+      fun n ↦ (component_finite_projective n).2
     change Module.Projective R (↥(submodule (R := R) (M := M)))
     rw [← hrange]
     exact Module.Projective.of_equiv' (LinearEquiv.ofInjective F hF)
@@ -106,10 +112,10 @@ private theorem exteriorAlgebra_baseChange_ιMulti {R A M : Type*} [CommRing R] 
       A ⊗[R] ExteriorAlgebra R M)
     (he : ∀ m : M, e (ExteriorAlgebra.ι A (1 ⊗ₜ[R] m)) =
       1 ⊗ₜ[R] (ExteriorAlgebra.ι R m)) (m : Fin n → M) :
-    e (ExteriorAlgebra.ιMulti A n (fun i => 1 ⊗ₜ[R] m i)) =
+    e (ExteriorAlgebra.ιMulti A n (fun i ↦ 1 ⊗ₜ[R] m i)) =
       1 ⊗ₜ[R] (ExteriorAlgebra.ιMulti R n m) := by
   have hl (l : List M) :
-      (l.map (fun x => (1 : A) ⊗ₜ[R] (ExteriorAlgebra.ι R x))).prod =
+      (l.map (fun x ↦ (1 : A) ⊗ₜ[R] (ExteriorAlgebra.ι R x))).prod =
         ((1 : A) ⊗ₜ[R] (l.map (ExteriorAlgebra.ι R)).prod :
           A ⊗[R] ExteriorAlgebra R M) := by
     induction l with
@@ -137,19 +143,19 @@ private theorem tensorProduct_span_one_tmul {R A M : Type*} [CommRing R] [CommRi
 
 private theorem exteriorPower_span_pure_baseChange {R A M : Type*} [CommRing R] [CommRing A]
     [Algebra R A] [AddCommGroup M] [Module R M] (n : ℕ) :
-    Submodule.span A (Set.range (fun v : Fin n → M =>
-      ExteriorAlgebra.ιMulti A n (fun i => (1 : A) ⊗ₜ[R] v i))) =
+    Submodule.span A (Set.range (fun v : Fin n → M ↦
+      ExteriorAlgebra.ιMulti A n (fun i ↦ (1 : A) ⊗ₜ[R] v i))) =
         (⋀[A]^n (A ⊗[R] M)) := by
   have hs :
-      Set.range (fun v : Fin n → M =>
-        ExteriorAlgebra.ιMulti A n (fun i => (1 : A) ⊗ₜ[R] v i)) =
+      Set.range (fun v : Fin n → M ↦
+        ExteriorAlgebra.ιMulti A n (fun i ↦ (1 : A) ⊗ₜ[R] v i)) =
       (ExteriorAlgebra.ιMulti A n) ''
         {a : Fin n → A ⊗[R] M | Set.range a ⊆
           Set.range (TensorProduct.mk R A M 1)} := by
     ext x
     constructor
     · rintro ⟨v, rfl⟩
-      refine ⟨fun i => (1 : A) ⊗ₜ[R] v i, ?_, rfl⟩
+      refine ⟨fun i ↦ (1 : A) ⊗ₜ[R] v i, ?_, rfl⟩
       intro y hy
       obtain ⟨i, rfl⟩ := hy
       exact ⟨v i, rfl⟩
@@ -183,12 +189,12 @@ private theorem exteriorPower_baseChange_grade_map {R A M : Type*} [CommRing R] 
     refine ⟨ExteriorAlgebra.ιMulti R n v, ⟨v, rfl⟩, ?_⟩
     exact (exteriorAlgebra_baseChange_ιMulti n e he v).symm
   · rintro ⟨z, ⟨v, rfl⟩, rfl⟩
-    refine ⟨ExteriorAlgebra.ιMulti A n (fun i => (1 : A) ⊗ₜ[R] v i), ⟨v, rfl⟩, ?_⟩
+    refine ⟨ExteriorAlgebra.ιMulti A n (fun i ↦ (1 : A) ⊗ₜ[R] v i), ⟨v, rfl⟩, ?_⟩
     exact exteriorAlgebra_baseChange_ιMulti n e he v
 
 /-- Flat base change of the `n`th exterior power, obtained by restricting the
 exterior-algebra base-change equivalence to degree `n`. -/
-private noncomputable def exteriorPower_baseChangeEquiv {R A M : Type*} [CommRing R] [CommRing A]
+private noncomputable def exteriorPowerBaseChangeEquiv {R A M : Type*} [CommRing R] [CommRing A]
     [Algebra R A] [Module.Flat R A] [AddCommGroup M] [Module R M]
     (n : ℕ) (e : ExteriorAlgebra A (A ⊗[R] M) ≃ₐ[A]
       A ⊗[R] ExteriorAlgebra R M)
@@ -201,7 +207,7 @@ private noncomputable def exteriorPower_baseChangeEquiv {R A M : Type*} [CommRin
       (exteriorPower_baseChange_grade_map n e he)).symm)
 
 /-- The exterior-power functor sends a linear equivalence to a linear equivalence. -/
-private noncomputable def exteriorPower_mapEquiv {A P Q : Type*} [CommRing A]
+private noncomputable def exteriorPowerMapEquiv {A P Q : Type*} [CommRing A]
     [AddCommGroup P] [Module A P] [AddCommGroup Q] [Module A Q]
     (n : ℕ) (e : P ≃ₗ[A] Q) : (⋀[A]^n P) ≃ₗ[A] (⋀[A]^n Q) := by
   let f := exteriorPower.map n e.toLinearMap
@@ -210,8 +216,8 @@ private noncomputable def exteriorPower_mapEquiv {A P Q : Type*} [CommRing A]
   have hs : Function.Surjective f := exteriorPower.map_surjective e.surjective
   exact LinearEquiv.ofBijective f ⟨hi, hs⟩
 
-/-- The stalk rank of an exterior power is the binomial coefficient of the stalk rank. -/
-@[ega "IV 16.6.5" "Count clause"]
+/-- The stalk rank of an exterior power is the binomial coefficient of the stalk rank. See also
+[EGA, IV 16.6.5]. -/
 private theorem exteriorPower_rankAtStalk {R M : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [Module.Finite R M] [Module.Projective R M]
     (n : ℕ) (p : PrimeSpectrum R) :
@@ -222,9 +228,9 @@ private theorem exteriorPower_rankAtStalk {R M : Type*} [CommRing R]
   let W := ⋀[R]^n M
   let e := Classical.choose (ExteriorAlgebra.exists_algEquiv_baseChange R A M)
   have he := Classical.choose_spec (ExteriorAlgebra.exists_algEquiv_baseChange R A M)
-  let eW : A ⊗[R] W ≃ₗ[A] ⋀[A]^n (A ⊗[R] M) := exteriorPower_baseChangeEquiv n e he
+  let eW : A ⊗[R] W ≃ₗ[A] ⋀[A]^n (A ⊗[R] M) := exteriorPowerBaseChangeEquiv n e he
   let eM : A ⊗[R] M ≃ₗ[A] Q := (LocalizedModule.equivTensorProduct S M).symm
-  let eQ : (⋀[A]^n (A ⊗[R] M)) ≃ₗ[A] ⋀[A]^n Q := exteriorPower_mapEquiv n eM
+  let eQ : (⋀[A]^n (A ⊗[R] M)) ≃ₗ[A] ⋀[A]^n Q := exteriorPowerMapEquiv n eM
   let e' : LocalizedModule S W ≃ₗ[A] ⋀[A]^n Q :=
     (LocalizedModule.equivTensorProduct S W).trans (eW.trans eQ)
   let : Module.Free A Q := Module.free_of_flat_of_isLocalRing
@@ -298,7 +304,7 @@ private theorem rankAtStalk_range_smul_id_of_not_mem {R N : Type*} [CommRing R]
   let A := Localization.AtPrime p.asIdeal
   let f : N →ₗ[R] N := e • LinearMap.id
   let P := LinearMap.range f
-  let q : N →ₗ[R] P := f.codRestrict P (fun x => ⟨x, rfl⟩)
+  let q : N →ₗ[R] P := f.codRestrict P (fun x ↦ ⟨x, rfl⟩)
   let i : P →ₗ[R] N := P.subtype
   let iq := LocalizedModule.map S i
   let qi := LocalizedModule.map S q
@@ -311,10 +317,20 @@ private theorem rankAtStalk_range_smul_id_of_not_mem {R N : Type*} [CommRing R]
     change LocalizedModule.map S (e • LinearMap.id) = _
     rw [localizedModule_map_smul_id S e, idempotent_localization_eq_one_of_not_mem e he p hp]
     simp
-  have hs : Function.Surjective iq := fun x => ⟨qi x, LinearMap.congr_fun hcomp x⟩
+  have hs : Function.Surjective iq := fun x ↦ ⟨qi x, LinearMap.congr_fun hcomp x⟩
   let eqv : LocalizedModule S P ≃ₗ[A] LocalizedModule S N :=
     LinearEquiv.ofBijective iq ⟨hi, hs⟩
   exact eqv.finrank_eq
+
+/-- The localization vanishes if it injects by the zero map. -/
+private theorem subsingleton_localizedModule_of_injective {R N : Type*} [CommRing R]
+    [AddCommGroup N] [Module R N] {S : Submonoid R} {P : Submodule R N}
+    {iq : LocalizedModule S ↥P →ₗ[Localization S] LocalizedModule S N} (hi : Function.Injective iq)
+    (hzero : ∀ (x : LocalizedModule S P), iq x = 0) : Subsingleton (LocalizedModule S P) := by
+  constructor
+  intro x y
+  apply hi
+  rw [hzero x, hzero y]
 
 private theorem rankAtStalk_range_smul_id_of_mem {R N : Type*} [CommRing R]
     [AddCommGroup N] [Module R N] (e : R) (he : IsIdempotentElem e)
@@ -345,11 +361,8 @@ private theorem rankAtStalk_range_smul_id_of_mem {R N : Type*} [CommRing R]
     have hh := LinearMap.congr_fun hcomp x
     rw [hz] at hh
     simpa using hh.symm
-  have hsub : Subsingleton (LocalizedModule S P) := by
-    constructor
-    intro x y
-    apply hi
-    rw [hzero x, hzero y]
+  have hsub : Subsingleton (LocalizedModule S P) :=
+    subsingleton_localizedModule_of_injective hi hzero
   change Module.finrank A (LocalizedModule S P) = 0
   exact Module.finrank_zero_of_subsingleton
 
@@ -387,7 +400,6 @@ private noncomputable def componentEquivRange {R M : Type*} [CommRing R]
     exact hx
   exact LinearEquiv.ofBijective g ⟨hgi, hgs⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A determinant component has stalk rank one on its own stratum and zero elsewhere. -/
 private theorem component_rankAtStalk {R M : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [Module.Finite R M] [Module.Projective R M]
@@ -422,6 +434,17 @@ private theorem component_rankAtStalk {R M : Type*} [CommRing R]
       exact hh'
     rw [← hcongr, rankAtStalk_range_smul_id_of_mem e he p he']
 
+/-- The stalk rank of a finite direct sum of submodules is the sum of the stalk ranks. -/
+private theorem rankAtStalk_eq_sum_of_iSupIndep {R D ι : Type*} [CommRing R] [AddCommGroup D]
+    [Module R D] [Fintype ι] (C : ι → Submodule R D) [∀ i, Module.Finite R (C i)]
+    [∀ i, Module.Flat R (C i)] (hi : iSupIndep C) (htop : ⨆ i, C i = ⊤) (p : PrimeSpectrum R) :
+    Module.rankAtStalk D p = ∑ i, Module.rankAtStalk (C i) p := by
+  classical
+  let e : ((i : ι) → C i) ≃ₗ[R] D :=
+    DFinsupp.linearEquivFunOnFintype.symm.trans (hi.linearEquiv htop)
+  rw [← congrFun (Module.rankAtStalk_eq_of_equiv e) p, Module.rankAtStalk_pi,
+    finsum_eq_sum_of_fintype]
+
 /-- On a finite rank-stratum cover, the determinant module has stalk rank one. -/
 private theorem module_rankAtStalk_eq_one_of_finite_cover {R M : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [Module.Finite R M] [Module.Projective R M]
@@ -433,82 +456,60 @@ private theorem module_rankAtStalk_eq_one_of_finite_cover {R M : Type*} [CommRin
     (hf : ∀ n : s,
       Module.Finite R (ProjectiveDeterminant.component (R := R) (M := M) n) ∧
         Module.Projective R (ProjectiveDeterminant.component (R := R) (M := M) n))
-    (hi : iSupIndep (fun n : s =>
+    (hi : iSupIndep (fun n : s ↦
       (ProjectiveDeterminant.component (R := R) (M := M) n).comap
         (ProjectiveDeterminant.submodule (R := R) (M := M)).subtype))
     (p : PrimeSpectrum R) :
     Module.rankAtStalk (ProjectiveDeterminant.module (R := R) (M := M)) p = 1 := by
   classical
   let D := ProjectiveDeterminant.submodule (R := R) (M := M)
-  let C : s → Submodule R D := fun n =>
+  let C : s → Submodule R D := fun n ↦
     (ProjectiveDeterminant.component (R := R) (M := M) n).comap D.subtype
   have htop : (⨆ n : s, C n) = ⊤ := by
     have h' := Submodule.biSup_comap_subtype_eq_top (Set.univ : Set s)
-      (fun n : s => ProjectiveDeterminant.component (R := R) (M := M) n)
-    have hsup : (⨆ i ∈ (Set.univ : Set s),
-        ProjectiveDeterminant.component (R := R) (M := M) i) =
-        (⨆ i : s, ProjectiveDeterminant.component (R := R) (M := M) i) := by
-      simp
+      (fun n : s ↦ ProjectiveDeterminant.component (R := R) (M := M) n)
+    have hsup : (⨆ i ∈ (Set.univ : Set s), ProjectiveDeterminant.component (R := R) (M := M) i) =
+        ⨆ i : s, ProjectiveDeterminant.component (R := R) (M := M) i := by simp
     rw [hsup, ← hs] at h'
     simpa [C, D] using h'
-  let eD : (Π₀ n : s, C n) ≃ₗ[R] D := hi.linearEquiv htop
-  let eP : ((n : s) → C n) ≃ₗ[R] D := DFinsupp.linearEquivFunOnFintype.symm.trans eD
   let eqv (n : s) : C n ≃ₗ[R] ProjectiveDeterminant.component (R := R) (M := M) n :=
     Submodule.comapSubtypeEquivOfLe (ProjectiveDeterminant.component_le_submodule n)
-  have : ∀ n : s, Module.Projective R (C n) := fun n => by
-    let : Module.Projective R (ProjectiveDeterminant.component (R := R) (M := M) n) :=
-      (hf n).2
-    exact Module.Projective.of_equiv' (eqv n).symm
-  have : ∀ n : s, Module.Flat R (C n) := fun _ => Module.Flat.of_projective
-  have : ∀ n : s, Module.Finite R (C n) := fun n => by
-    let : Module.Finite R (ProjectiveDeterminant.component (R := R) (M := M) n) :=
-      (hf n).1
-    exact Module.Finite.equiv (eqv n).symm
-  have hsum := Module.rankAtStalk_pi (fun n : s => C n) p
-  have hcongr : Module.rankAtStalk D p = Module.rankAtStalk ((n : s) → C n) p :=
-    (congrFun (Module.rankAtStalk_eq_of_equiv (R := R) (M := ((n : s) → C n))
-      (N := D) eP) p).symm
-  rw [hcongr, hsum]
-  let r := Module.rankAtStalk M p
-  have hr : r ∈ s := by
+  have (n : s) : Module.Projective R (C n) :=
+    have := (hf n).2
+    Module.Projective.of_equiv' (eqv n).symm
+  have (n : s) : Module.Finite R (C n) :=
+    have := (hf n).1
+    Module.Finite.equiv (eqv n).symm
+  have hr : Module.rankAtStalk M p ∈ s := by
     obtain ⟨m, hm, hpm⟩ := Set.mem_iUnion₂.mp (hcover (Set.mem_univ p))
-    have hmr : m = r := hpm.symm
-    exact hmr ▸ hm
+    exact (show m = Module.rankAtStalk M p from hpm.symm) ▸ hm
   have hC (n : s) : Module.rankAtStalk (C n) p =
-      if r = (n : ℕ) then 1 else 0 := by
-    have h := congrFun (Module.rankAtStalk_eq_of_equiv
-      (R := R) (M := C n)
-      (N := ProjectiveDeterminant.component (R := R) (M := M) n) (eqv n)) p
-    simpa only [component_rankAtStalk, r] using h
-  simp_rw [hC]
-  rw [finsum_eq_sum_of_fintype]
-  have huniq : ∀ i j : s, r = (i : ℕ) → r = (j : ℕ) → i = j := by
-    intro i j hi hj
-    exact Subtype.ext (hi.symm.trans hj)
-  rw [Fintype.sum_ite_eq_ite_exists (fun i : s => r = (i : ℕ)) huniq]
-  simp [hr]
+      if (⟨Module.rankAtStalk M p, hr⟩ : s) = n then 1 else 0 := by
+    rw [congrFun (Module.rankAtStalk_eq_of_equiv (eqv n)) p, component_rankAtStalk]
+    simp only [Subtype.ext_iff]
+  exact (rankAtStalk_eq_sum_of_iSupIndep C hi htop p).trans (by simp [hC])
 
 /-- The determinant line is finite locally free of rank one. -/
-public theorem invertible [Module.Finite R M] [Module.Projective R M] :
+theorem invertible [Module.Finite R M] [Module.Projective R M] :
     Module.Invertible R (module (R := R) (M := M)) := by
   let : Module.Finite R (module (R := R) (M := M)) := module_finite_projective.1
   let : Module.Projective R (module (R := R) (M := M)) := module_finite_projective.2
   obtain ⟨s, hs⟩ := exists_finset_rankLocus_cover (R := R) (M := M)
   have hsub := submodule_eq_iSup_finset_cover hs
   let D := submodule (R := R) (M := M)
-  let C : s → Submodule R D := fun n =>
+  let C : s → Submodule R D := fun n ↦
     (component (R := R) (M := M) n).comap D.subtype
   have hind : iSupIndep C := by
     apply iSupIndep_of_orthogonal_idempotents
-      (fun n : s => rankIdempotent (R := R) (M := M) n) C
+      (fun n : s ↦ rankIdempotent (R := R) (M := M) n) C
     · intro i j hij
-      exact rankIdempotent_mul_eq_zero_of_ne (fun h => hij (Subtype.ext h))
+      exact rankIdempotent_mul_eq_zero_of_ne (fun h ↦ hij (Subtype.ext h))
     · intro i x hx
       apply Subtype.ext
       exact rankIdempotent_smul_eq_self_of_mem_component hx
-  exact invertible_of_rankAtStalk_eq_one (fun p =>
+  exact invertible_of_rankAtStalk_eq_one (fun p ↦
     module_rankAtStalk_eq_one_of_finite_cover s hsub hs
-      (fun n => component_finite_projective n) hind p)
+      (fun n ↦ component_finite_projective n) hind p)
 
 end Invertibility
 

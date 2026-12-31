@@ -2,48 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/InverseSystem/MilnorTriangleOfTower.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Mathlib.CategoryTheory.Functor.OfSequence
 public import Preliminaries.DerivedCategories.HomotopyLimit
-import Preliminaries.Tags.StacksAttribute
 
-/-! # The Milnor triangle of a tower at an object which is its derived limit
+/-!
+# The Milnor triangle of a derived limit
 
-Let `T : ℕᵒᵖ ⥤ D` be a tower in a pretriangulated category with a product of its terms, and let
-`X` be an object equipped with maps `cₙ : X ⟶ Tₙ` compatible with the transition maps. If the
-canonical comparison from `X` to *every* derived limit of `T` is an isomorphism, then `X` itself
-sits in the Milnor triangle of the tower:
-
-`X ⟶ ∏ Tₙ ⟶ ∏ Tₙ ⟶ X⟦1⟧`,
-
-with first map `(cₙ)` and middle map `(tₙ) ↦ (tₙ - tₙ₊₁)`.
-
-This is the step that turns a convergence criterion -- a statement of the form "the canonical map
-`X ⟶ R lim Tₙ` is an isomorphism", which is how Tags 0D6M and 0D6P are stated -- into a
-distinguished triangle based at `X`, which is the form the Milnor sequence of Tag 0D6K consumes.
-Without it the two cannot be composed: a derived limit is only determined up to isomorphism, and
-the convergence criterion is phrased for an arbitrary presentation of one.
+Let `T` be an inverse system indexed by `ℕ` in a pretriangulated category, and let `X` be an object
+with a compatible family of morphisms `c_n : X ⟶ T_n`. If `X` maps isomorphically to every derived
+limit of `T`, then there is a distinguished triangle `X ⟶ ∏ T_n ⟶ ∏ T_n ⟶ X⟦1⟧` whose second
+morphism has the components `π_n - π_{n+1} ≫ f_n`, where `f_n : T_{n+1} ⟶ T_n`.
 
 ## Main results
 
-* `DCAG.InverseSystem.comp_map_of_comp_map_succ`: a family of maps into a tower which is
-  compatible with the successive transition maps is compatible with every transition map, i.e. it
-  is a cone.
-* `DCAG.InverseSystem.exists_distTriang_milnor_of_isIso`: the Milnor triangle based at `X`.
-
-## Implementation notes
-
-The hypothesis is the convergence criterion in exactly the shape
-`DCAG.Cohomology.AcyclicCover.isIso_to_isDerivedLimit_truncGETower_of_acyclic` has it: for every
-object, every presentation of it as a derived limit of the tower, and every comparison map whose
-composites with the product projections are the given cone, that comparison is an isomorphism.
-
-A derived limit of the tower is produced by
-`CategoryTheory.Pretriangulated.exists_isDerivedLimit`, the comparison map out of `X` by exactness
-of the triangle against `X`, and the triangle is then transported along that comparison.
+* `DCAG.InverseSystem.exists_distTriang_milnor_of_isIso`: the statement above.
 
 ## References
 
@@ -63,9 +39,8 @@ section Cone
 
 variable {D : Type u} [Category.{v} D]
 
-/-- **A family of maps compatible with the successive transitions of a tower is a cone.** If
-`cₙ : X ⟶ Tₙ` satisfies `cₙ₊₁ ≫ (Tₙ₊₁ ⟶ Tₙ) = cₙ` for every `n`, then it is compatible with every
-transition map of the tower. -/
+/-- A family of morphisms to the terms of an inverse system that is compatible with the maps from
+`n + 1` to `n` is compatible with all maps of the system. -/
 theorem comp_map_of_comp_map_succ {T : ℕᵒᵖ ⥤ D} {X : D} (c : ∀ n : ℕ, X ⟶ T.obj ⟨n⟩)
     (hc : ∀ n : ℕ, c (n + 1) ≫ T.map (homOfLE (Nat.le_succ n)).op = c n)
     {j k : ℕᵒᵖ} (φ : j ⟶ k) : c j.unop ≫ T.map φ = c k.unop := by
@@ -78,10 +53,9 @@ end Cone
 variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D] [HasShift D ℤ]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
 
-/-- **The Milnor triangle of a tower, based at an object which is its derived limit.** Let `cₙ`
-be a cone from `X` over the tower `T`, and suppose that every comparison map from `X` to a derived
-limit of `T` inducing that cone is an isomorphism. Then `X`, the map `(cₙ)` and the difference map
-of the tower form a distinguished triangle. -/
+/-- Let `c_n : X ⟶ T_n` be a compatible family. If every morphism from `X` to a derived limit of `T`
+that induces it is an isomorphism, then `X` with the morphism `(c_n)` is the first object of a
+distinguished triangle on the endomorphism of `∏ T_n` with the components `π_n - π_{n+1} ≫ f_n`. -/
 theorem exists_distTriang_milnor_of_isIso (T : ℕᵒᵖ ⥤ D)
     [HasProduct fun n : ℕ ↦ T.obj ⟨n⟩] {X : D} (c : ∀ n : ℕ, X ⟶ T.obj ⟨n⟩)
     (hc : ∀ n : ℕ, c (n + 1) ≫ T.map (homOfLE (Nat.le_succ n)).op = c n)
@@ -118,5 +92,3 @@ theorem exists_distTriang_milnor_of_isIso (T : ℕᵒᵖ ⥤ D)
   rwa [← hf'] at hd
 
 end DCAG.InverseSystem
-
-end

@@ -2,74 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProj/MappingInSheafGraded.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.ProjF1DegreeOneChart.Basic
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Assembled
 
 /-!
-# Mapping into the chart of a relative `Proj`, over an affine open, on the sheaf-level substrate
+# Morphisms into a chart of the relative `Proj`
 
-Let `A` be a sheaf-level graded `𝒪_S`-algebra
-(`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra`) and let `U ⊆ S` be an affine
-open. The chart of `Proj_S(A)` over `U` is `Proj (A.grading U)`, the projective spectrum of the
-graded ring `⨁ₙ Γ(Aₙ, U)` of homogeneous sections over `U`, and its structure morphism to `U` is
-`DCAG.AlgebraicGeometry.RelativeProj.projInclusionToOpen`.
+Let `A` be a quasi-coherent graded algebra on `S` and `U` an affine open.  A morphism into
+`Proj_S(A)` that lies over a morphism `w` to `U` is a morphism over `w` into the chart
+`Proj Γ(U, A)`.  A ring map from `Γ(U, A)` that agrees with `w` in degree zero defines such a
+morphism.
 
-This file computes the composite of `AlgebraicGeometry.Proj.fromOfGlobalSections` with that
-structure morphism: a ring map `ψ : ⨁ₙ Γ(Aₙ, U) ⟶ Γ(W, ⊤)` which agrees in degree zero with a
-given `w : W ⟶ U` classifies a morphism into the chart **over `U`**, not merely into the chart.
+## Main definitions
+
+* `DCAG.AlgebraicGeometry.RelativeProj.chartHomEquivOver`: the bijection between morphisms into the
+  chart and into `Proj_S(A)`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProj.fromOfGlobalSections_comp_projInclusionToOpen`: the
-  composite is `w` itself.
-* `DCAG.AlgebraicGeometry.RelativeProj.chartHomEquivOver`: **morphisms into `Proj_S(A)` over an
-  affine open `U` of the base are exactly the morphisms into the chart over `U`**, and
-  `chartHomEquivOver_apply_coe` and `chartHomEquivOver_symm_apply_comp_chart` say that the
-  bijection is "compose with the chart" in both directions. This is what carries *uniqueness* of
-  a morphism into the chart — which, through
-  `DCAG.AlgebraicGeometry.ProjF1DegreeOneChart.eq_of_chartHomEquiv_eq`, is Tag 01NA's
-  uniqueness — into a statement about morphisms into the relative `Proj`; without it, local
-  morphisms into `Proj_S(A)` cannot be shown to agree on overlaps and so cannot be glued.
-
-## Implementation notes
-
-This is the sheaf-level counterpart of
-`DCAG.RelativeProj.Situation.fromOfGlobalSections_comp_projInclusionToOpen` and of
-`DCAG.RelativeProj.Situation.exists_hom_projInclusionToOpen`, which prove the same thing for
-the other substrate for a relative `Proj` in this repository, the `Situation` of Tag 01NN. The
-two substrates have different carriers for the graded ring of sections — there the ring comes
-with a named degree-zero map `sectionRingZeroMap`, here the degree-zero map is
-`GradedRing.projZeroRingHom'` composed with `SheafGradedAlgebra.strHom` — but the proof is the
-same four steps and uses no property of either substrate: `projInclusionToOpen` is
-`AlgebraicGeometry.Proj.toSpecZero` followed by `Spec` of the degree-zero map and the affine
-identification of `U`, `AlgebraicGeometry.Proj.fromOfGlobalSections_toSpecZero` computes the
-first leg, and what remains is `AlgebraicGeometry.Scheme.toSpecΓ_naturality` together with
-`AlgebraicGeometry.IsAffineOpen.toSpecΓ_isoSpec_inv`.
-
-The statement is duplicated rather than deduced from the `Situation` version because passing
-between the substrates is the ring comparison
-`DCAG.AlgebraicGeometry.projectiveBundlePresentationsAgree`, which is far more expensive than
-the four lines below and is exactly what a consumer working on the sheaf-level substrate is
-avoiding.
-
-Why the sheaf-level substrate needs this at all: its only statement of this kind was
-`DCAG.AlgebraicGeometry.ProjF1DegreeOneChart.toRelativeProjOfIsUnit_comp_toBase`, which
-computes the composite with the structure morphism of `Proj_S(A)` as
-`fromOfIsUnit … ≫ projInclusionToOpen A U hU ≫ U.ι` and so stops one step short of saying that
-the morphism lies over a *given* `w : W ⟶ U`. That last step is what the bijection of Tag 0B3V
-needs in order to produce a *section* of `𝐏(ℰ) ⟶ X`.
-
-The degree-zero hypothesis is stated as an equality of ring maps `Γ(S, U) ⟶ Γ(W, ⊤)` rather than
-of scheme morphisms, because that is the form the `Spec`–global-sections adjunction consumes; see
-the same choice in `StacksFrontier/AlgebraicGeometry/RelativeProj/MappingIn.lean`.
-
-No `@[stacks]` attribute is attached. Section 01NS asserts that `Proj_S(A)` represents the
-functor of quadruples `(d, f, L, ψ)` up to strict equivalence; what is computed here is a single
-composite of named morphisms, which is neither that statement nor a covering part of it.
+* `DCAG.AlgebraicGeometry.RelativeProj.fromOfGlobalSections_comp_projInclusionToOpen`: the morphism
+  attached to a ring map lies over `w`.
 
 ## References
 
@@ -89,12 +45,9 @@ universe u
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra.{u} S) {U : S.Opens} (hU : IsAffineOpen U)
   {W : Scheme.{u}}
 
-/-- The degree-zero map of the chart over `U`, followed by a ring map out of the section ring,
-is the ring map of a morphism `W ⟶ U` as soon as the two agree on the image of `Γ(S, U)`. This
-is the one computation the composite below needs, isolated because the degree-zero map of the
-sheaf-level substrate is a composition with `GradedRing.projZeroRingHom'` rather than a named
-morphism. -/
-public theorem projZeroRingHom'_strHom_comp_ofHom (w : W ⟶ U.toScheme)
+/-- If a ring map `ψ` on the graded ring of sections agrees with `w` on the functions on `U`, it
+does so through the degree-zero part. -/
+private theorem projZeroRingHom'_strHom_comp_ofHom (w : W ⟶ U.toScheme)
     (ψ : A.sectionRing U →+* Γ(W, ⊤))
     (hψ0 : ∀ x : Γ(S, U), ψ (A.strHom U x) = (U.topIso.inv ≫ w.appTop).hom x) :
     CommRingCat.ofHom ((GradedRing.projZeroRingHom' (A.grading U)).comp (A.strHom U)) ≫
@@ -111,16 +64,10 @@ public theorem projZeroRingHom'_strHom_comp_ofHom (w : W ⟶ U.toScheme)
   rw [hcoe]
   exact hψ0 x
 
-/-- **A morphism into the chart of a relative `Proj` built from global sections lies over a given
-morphism to the affine open.** A ring map `ψ` from the graded ring of homogeneous sections of `A`
-over an affine open `U` to the global sections of `W`, whose image of the irrelevant ideal is the
-unit ideal, classifies a morphism `W ⟶ Proj (A.grading U)`; if moreover `ψ` agrees in degree zero
-with the ring map of `w : W ⟶ U`, then that morphism composed with the chart's structure morphism
-is `w`.
-
-This is the sheaf-level counterpart of
-`DCAG.RelativeProj.Situation.fromOfGlobalSections_comp_projInclusionToOpen`. -/
-public theorem fromOfGlobalSections_comp_projInclusionToOpen (w : W ⟶ U.toScheme)
+/-- Let `ψ : Γ(U, A) → Γ(W, ⊤)` be a ring map that sends the irrelevant ideal to generators of the
+unit ideal and agrees with `w : W ⟶ U` on the functions on `U`.  Then the morphism
+`W ⟶ Proj Γ(U, A)` attached to `ψ` lies over `w`. -/
+theorem fromOfGlobalSections_comp_projInclusionToOpen (w : W ⟶ U.toScheme)
     (ψ : A.sectionRing U →+* Γ(W, ⊤))
     (hψtop : (HomogeneousIdeal.irrelevant (A.grading U)).toIdeal.map ψ = ⊤)
     (hψ0 : ∀ x : Γ(S, U), ψ (A.strHom U x) = (U.topIso.inv ≫ w.appTop).hom x) :
@@ -140,17 +87,9 @@ public theorem fromOfGlobalSections_comp_projInclusionToOpen (w : W ⟶ U.toSche
     exact hU.toSpecΓ_isoSpec_inv
   rw [h2, Category.comp_id]
 
-/-! ### Morphisms over an affine open of the base are morphisms into the chart -/
-
-/-- **Morphisms into the relative `Proj` lying over an affine open `U` of the base are exactly
-the morphisms into the chart over `U`.** This is the cartesian square
-`DCAG.AlgebraicGeometry.RelativeProj.RelativeProjData.chart_isPullback` read as a bijection;
-the forward map is composition with the chart.
-
-The sheaf-level counterpart of `DCAG.RelativeProj.Situation.chartHomEquivOver`. Nothing beyond
-the square is used, so no quasi-coherence, no degree-one generation and no affineness of `W`
-appears. -/
-public def chartHomEquivOver (D : RelativeProjData A) (w : W ⟶ U.toScheme) :
+/-- The bijection between morphisms `W ⟶ Proj Γ(U, A)` over `w : W ⟶ U` and morphisms
+`W ⟶ Proj_S(A)` over `w`, given by composition with the chart. -/
+def chartHomEquivOver (D : RelativeProjData A) (w : W ⟶ U.toScheme) :
     { h : W ⟶ AlgebraicGeometry.Proj (A.grading U) //
         h ≫ projInclusionToOpen A U hU = w } ≃
       { g : W ⟶ D.scheme // g ≫ D.toBase = w ≫ U.ι } where
@@ -164,25 +103,19 @@ public def chartHomEquivOver (D : RelativeProjData A) (w : W ⟶ U.toScheme) :
     · rw [(D.chart_isPullback U hU).lift_snd, h.2]
   right_inv g := Subtype.ext ((D.chart_isPullback U hU).lift_fst g.1 w g.2)
 
-/-- The morphism underlying the image of `h` under `chartHomEquivOver` is the composite of `h`
-with the chart over `U`. -/
+/-- The bijection `chartHomEquivOver` is composition with the chart over `U`. -/
 @[simp]
-public theorem chartHomEquivOver_apply_coe (D : RelativeProjData A) (w : W ⟶ U.toScheme)
+theorem chartHomEquivOver_apply_coe (D : RelativeProjData A) (w : W ⟶ U.toScheme)
     (h : { h : W ⟶ AlgebraicGeometry.Proj (A.grading U) //
       h ≫ projInclusionToOpen A U hU = w }) :
     (chartHomEquivOver A hU D w h).1 = h.1 ≫ D.chart U hU :=
   rfl
 
-/-- The inverse of the bijection is inverse to composition with the chart. So a consumer that
-knows a morphism into the chart knows the morphism into the relative `Proj` on the nose, and
-conversely two morphisms into the relative `Proj` over `U` are equal as soon as the morphisms
-into the chart they come from are. -/
+/-- The morphism into the chart attached to `g`, followed by the chart, is `g`. -/
 @[simp]
-public theorem chartHomEquivOver_symm_apply_comp_chart (D : RelativeProjData A)
+theorem chartHomEquivOver_symm_apply_comp_chart (D : RelativeProjData A)
     (w : W ⟶ U.toScheme) (g : { g : W ⟶ D.scheme // g ≫ D.toBase = w ≫ U.ι }) :
     ((chartHomEquivOver A hU D w).symm g).1 ≫ D.chart U hU = g.1 :=
   (D.chart_isPullback U hU).lift_fst g.1 w g.2
 
 end DCAG.AlgebraicGeometry.RelativeProj
-
-end

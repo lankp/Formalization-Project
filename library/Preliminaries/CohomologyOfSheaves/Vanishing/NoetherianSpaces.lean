@@ -2,69 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/Vanishing/NoetherianSpaces.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
-public import Mathlib.CategoryTheory.Sites.ConstantSheaf
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Mathlib.CategoryTheory.Sites.Equivalence
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
-public import Mathlib.Topology.KrullDimension
-public import Mathlib.Topology.NoetherianSpace
-public import Mathlib.Topology.Sheaves.Sheaf
-public import Mathlib.Topology.Spectral.Basic
+public import Mathlib.CategoryTheory.Sites.Spaces
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.Order.CompletePartialOrder
 public import Preliminaries.CohomologyOfSheaves.Vanishing.AboveTheDimension
+public import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.Topology.Sober.Soberification
-import Preliminaries.Tags.StacksAttribute
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 /-!
-# Cohomology of a Noetherian topological space above its dimension
+# The soberification of a Noetherian space
 
-Grothendieck's vanishing theorem says that the cohomology of an abelian sheaf on a Noetherian
-topological space vanishes above the Krull dimension of the space. A Noetherian space need not be
-sober, but its soberification is a Noetherian sober space, hence a spectral space, with the same
-lattice of opens and the same Krull dimension; so Grothendieck vanishing for Noetherian spaces is
-vanishing above the dimension for spectral spaces, transported along that identification.
+The soberification of a Noetherian space is a spectral space with the same lattice of opens and the
+same Krull dimension. So the vanishing of cohomology above the dimension passes from spectral spaces
+to Noetherian spaces.
 
 ## Main definitions
 
-* `DCAG.CohomologyVanishing.soberificationOpensOrderIso`: the order isomorphism
-  `Opens (Soberification X) ≃o Opens X`.
-* `DCAG.CohomologyVanishing.sheafEquivOfOpensOrderIso`: the equivalence between the categories
-  of abelian sheaves of two spaces induced by an order isomorphism of their lattices of opens.
-* `DCAG.CohomologyVanishing.constantSheafIsoOfOpensOrderIso`: that equivalence carries the
-  constant sheaf to the constant sheaf.
+* `DCAG.CohomologyVanishing.soberificationOpensOrderIso`: the order isomorphism of the opens of the
+  soberification and of `X`.
+* `DCAG.CohomologyVanishing.sheafEquivOfOpensOrderIso`: the equivalence of the categories of abelian
+  sheaves that an order isomorphism of the lattices of opens induces.
+* `DCAG.CohomologyVanishing.constantSheafIsoOfOpensOrderIso`: this equivalence preserves constant
+  sheaves.
 
 ## Main results
 
-* `DCAG.CohomologyVanishing.spectralSpace_soberification`: the soberification of a Noetherian
-  space is a spectral space.
-* `DCAG.CohomologyVanishing.topologicalKrullDim_soberification`: the soberification has the same
-  topological Krull dimension as the space.
-* `DCAG.CohomologyVanishing.subsingleton_sheafCohomology_of_soberification`: vanishing of
-  abelian sheaf cohomology in a degree on the soberification implies it on the space.
-* `DCAG.CohomologyVanishing.subsingleton_sheafCohomology_of_noetherianSpace`: Grothendieck
-  vanishing for Noetherian spaces, with vanishing above the dimension for spectral spaces as a
-  hypothesis, at independent coefficient and `Ext` universes.
-
-## Implementation notes
-
-Cohomology is Mathlib's `CategoryTheory.Sheaf.H`, the `Ext`-groups out of the constant abelian
-sheaf `ℤ` on the site of opens, and vanishing is expressed as `Subsingleton`. The natural-number
-bound of the source is compared with the `WithBot ℕ∞`-valued `topologicalKrullDim`.
-
-`HasExt` presupposes that the category is abelian, which for sheaves on a site presupposes
-sheafification, so the sheafification and `Ext` data of `Soberification X` are hypotheses of the
-statements that mention `Ext` there. They are always available: the sheafification is
-`hasSheafify_of_opensOrderIso` applied to `soberificationOpensOrderIso`, and `HasExt` is
-`HasExt.standard`. The `Ext`-universe of the soberification is independent of the one on `X`.
+* `DCAG.CohomologyVanishing.spectralSpace_soberification`,
+  `DCAG.CohomologyVanishing.topologicalKrullDim_soberification`: the soberification of a Noetherian
+  space is spectral, and has the same dimension.
+* `DCAG.CohomologyVanishing.subsingleton_sheafCohomology_of_soberification`: if the cohomology of
+  the soberification is zero in some degree, then so is the cohomology of `X`.
 
 ## References
 
 * [Stacks Project, Tag 02UZ](https://stacks.math.columbia.edu/tag/02UZ)
 * [Stacks Project, Tag 0A3G](https://stacks.math.columbia.edu/tag/0A3G)
-* [A. Grothendieck, *Sur quelques points d'algèbre homologique*, Theorem 3.6.5][Tohoku]
+* [A. Grothendieck, *Sur quelques points d’algèbre homologique*, Theorem 3.6.5][Tohoku]
 -/
 
 @[expose] public section
@@ -81,15 +66,15 @@ universe u w w' z
 
 section Sites
 
-/-- A sieve on an open `U` of a topological space is a covering sieve exactly when the supremum
-of the domains of its arrows is `U`. -/
+/-- A sieve on an open `U` is covering if and only if the union of the domains of its arrows is
+`U`. -/
 private theorem soberTransport_covering_iff_iSup
     {X : Type u} [TopologicalSpace X] {U : Opens X} {S : Sieve U} :
     S ∈ Opens.grothendieckTopology X U ↔
       (⨆ i : Σ V : Opens X, {f : V ⟶ U // S f}, i.1) = U := by
   constructor
   · intro h
-    refine le_antisymm (iSup_le fun i => i.2.1.le) fun x hx => ?_
+    refine le_antisymm (iSup_le fun i ↦ i.2.1.le) fun x hx ↦ ?_
     rw [Opens.mem_iSup]
     obtain ⟨V, f, hf, hxV⟩ := (Opens.mem_grothendieckTopology (T := X)).mp h x hx
     exact ⟨⟨V, f, hf⟩, hxV⟩
@@ -100,8 +85,8 @@ private theorem soberTransport_covering_iff_iSup
     obtain ⟨⟨V, f, hf⟩, hxV⟩ := Opens.mem_iSup.mp hx'
     exact ⟨V, f, hf, hxV⟩
 
-/-- An order isomorphism of lattices of opens carries the supremum of the domains of a sieve to
-the supremum of the domains of the pushed-forward sieve. -/
+/-- An order isomorphism of lattices of opens is compatible with the unions of the domains of the
+arrows of a sieve. -/
 private theorem soberTransport_iSup_functorPushforward
     {X : Type u} {Y : Type z} [TopologicalSpace X] [TopologicalSpace Y]
     (e : Opens X ≃o Opens Y) {U : Opens X} (S : Sieve U) :
@@ -109,7 +94,7 @@ private theorem soberTransport_iSup_functorPushforward
       {f : V ⟶ e U // (S.functorPushforward e.equivalence.functor) f}, i.1) =
       e (⨆ i : Σ V : Opens X, {f : V ⟶ U // S f}, i.1) := by
   rw [e.map_iSup]
-  refine le_antisymm (iSup_le fun i => ?_) (iSup_le fun i => ?_)
+  refine le_antisymm (iSup_le fun i ↦ ?_) (iSup_le fun i ↦ ?_)
   · obtain ⟨V, f, hf⟩ := i
     have h : S (e.equivalence.inverse.map f ≫ e.equivalence.unitInv.app U) :=
       (Sieve.mem_functorPushforward_functor).mp hf
@@ -123,8 +108,8 @@ private theorem soberTransport_iSup_functorPushforward
       Sieve.image_mem_functorPushforward e.equivalence.functor S hf
     exact le_iSup_of_le ⟨e V, e.equivalence.functor.map f, h⟩ le_rfl
 
-/-- An order isomorphism between the lattices of opens of two topological spaces is a dense
-subsite for the open-cover topologies. -/
+/-- An order isomorphism of the lattices of opens of two spaces is a dense subsite for the
+topologies of open covers. -/
 theorem isDenseSubsite_of_opensOrderIso
     {X : Type u} {Y : Type z} [TopologicalSpace X] [TopologicalSpace Y]
     (e : Opens X ≃o Opens Y) :
@@ -139,8 +124,8 @@ theorem isDenseSubsite_of_opensOrderIso
   rw [soberTransport_iSup_functorPushforward e S]
   exact e.injective.eq_iff
 
-/-- Sheafification of `AddCommGrpCat`-valued presheaves transports along an order isomorphism of
-lattices of opens. -/
+/-- If the lattices of opens of two spaces are isomorphic and abelian presheaves on one have
+sheafifications, then so do those on the other. -/
 theorem hasSheafify_of_opensOrderIso
     {X : Type u} {Y : Type z} [TopologicalSpace X] [TopologicalSpace Y]
     (e : Opens X ≃o Opens Y)
@@ -151,8 +136,8 @@ theorem hasSheafify_of_opensOrderIso
   e.equivalence.hasSheafify
     (Opens.grothendieckTopology X) (Opens.grothendieckTopology Y) AddCommGrpCat.{w}
 
-/-- The equivalence of categories of abelian sheaves induced by an order isomorphism of lattices
-of opens. -/
+/-- The equivalence of the categories of abelian sheaves induced by an order isomorphism of the
+lattices of opens. -/
 noncomputable def sheafEquivOfOpensOrderIso
     {X : Type u} {Y : Type z} [TopologicalSpace X] [TopologicalSpace Y]
     (e : Opens X ≃o Opens Y)
@@ -161,19 +146,18 @@ noncomputable def sheafEquivOfOpensOrderIso
     Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{w} ≌
       Sheaf (Opens.grothendieckTopology Y) AddCommGrpCat.{w} :=
   have inst : ∀ T : (Opens Y)ᵒᵖ, Limits.HasInitial
-      (StructuredArrow T e.equivalence.functor.op) := fun T =>
+      (StructuredArrow T e.equivalence.functor.op) := fun T ↦
     (mkInitialOfLeftAdjoint e.equivalence.functor.op
       e.equivalence.op.symm.toAdjunction T).hasInitial
   have : ∀ T : (Opens Y)ᵒᵖ, Limits.HasLimitsOfShape
-      (StructuredArrow T e.equivalence.functor.op) AddCommGrpCat.{w} := fun T =>
+      (StructuredArrow T e.equivalence.functor.op) AddCommGrpCat.{w} := fun T ↦
     have := inst T
-    ⟨fun _ => inferInstance⟩
+    ⟨fun _ ↦ inferInstance⟩
   Functor.IsDenseSubsite.sheafEquiv
     (Opens.grothendieckTopology X) (Opens.grothendieckTopology Y)
     e.equivalence.functor AddCommGrpCat.{w}
 
-/-- The equivalence `sheafEquivOfOpensOrderIso` carries the constant sheaf to the constant
-sheaf. -/
+/-- The equivalence `sheafEquivOfOpensOrderIso` sends a constant sheaf to the constant sheaf. -/
 noncomputable def constantSheafIsoOfOpensOrderIso
     {X : Type u} {Y : Type z} [TopologicalSpace X] [TopologicalSpace Y]
     (e : Opens X ≃o Opens Y)
@@ -186,13 +170,13 @@ noncomputable def constantSheafIsoOfOpensOrderIso
       ((constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{w}).obj A) ≅
       (constantSheaf (Opens.grothendieckTopology Y) AddCommGrpCat.{w}).obj A :=
   have inst : ∀ T : (Opens Y)ᵒᵖ, Limits.HasInitial
-      (StructuredArrow T e.equivalence.functor.op) := fun T =>
+      (StructuredArrow T e.equivalence.functor.op) := fun T ↦
     (mkInitialOfLeftAdjoint e.equivalence.functor.op
       e.equivalence.op.symm.toAdjunction T).hasInitial
   have : ∀ T : (Opens Y)ᵒᵖ, Limits.HasLimitsOfShape
-      (StructuredArrow T e.equivalence.functor.op) AddCommGrpCat.{w} := fun T =>
+      (StructuredArrow T e.equivalence.functor.op) AddCommGrpCat.{w} := fun T ↦
     have := inst T
-    ⟨fun _ => inferInstance⟩
+    ⟨fun _ ↦ inferInstance⟩
   (equivCommuteConstant
     (Opens.grothendieckTopology X) AddCommGrpCat.{w}
     (Opens.grothendieckTopology Y) e.equivalence.functor
@@ -203,41 +187,39 @@ noncomputable def constantSheafIsoOfOpensOrderIso
 
 end Sites
 
-/-! ### Transport of `Ext`-vanishing along isomorphisms and exact equivalences -/
+/-! ### Vanishing of `Ext` and equivalences -/
 
 section Ext
 
-/-- `Ext` out of isomorphic objects: if `Ext A D n` is a subsingleton and `A ≅ B`, then so is
-`Ext B D n`. -/
+/-- If `Ext A D n` is zero and `A ≅ B`, then `Ext B D n` is zero. -/
 theorem subsingleton_ext_of_iso_source
     {C : Type u} [Category C] [Abelian C] [HasExt.{w} C]
     {A B D : C} (i : A ≅ B) (n : ℕ)
     (h : Subsingleton (Abelian.Ext.{w} A D n)) :
     Subsingleton (Abelian.Ext.{w} B D n) := by
-  refine ⟨fun x y => ?_⟩
+  refine ⟨fun x y ↦ ?_⟩
   have hxy : (Abelian.Ext.mk₀ i.hom).comp x (zero_add n) =
       (Abelian.Ext.mk₀ i.hom).comp y (zero_add n) := Subsingleton.elim _ _
-  have hxy' := congrArg (fun t : Abelian.Ext A D n =>
+  have hxy' := congrArg (fun t : Abelian.Ext A D n ↦
     (Abelian.Ext.mk₀ i.inv).comp t (zero_add n)) hxy
   simpa [Abelian.Ext.mk₀_comp_mk₀_assoc, i.inv_hom_id] using hxy'
 
-/-- `Ext` into isomorphic objects: if `Ext X A n` is a subsingleton and `A ≅ B`, then so is
-`Ext X B n`. -/
+/-- If `Ext X A n` is zero and `A ≅ B`, then `Ext X B n` is zero. -/
 theorem subsingleton_ext_of_iso_target
     {C : Type u} [Category C] [Abelian C]
     {A B X : C} (i : A ≅ B) (n : ℕ)
     [HasExt.{w} C] (h : Subsingleton (Abelian.Ext.{w} X A n)) :
     Subsingleton (Abelian.Ext.{w} X B n) := by
-  refine ⟨fun x y => ?_⟩
+  refine ⟨fun x y ↦ ?_⟩
   have hxy : x.comp (Abelian.Ext.mk₀ i.inv) (add_zero n) =
       y.comp (Abelian.Ext.mk₀ i.inv) (add_zero n) := Subsingleton.elim _ _
-  have hxy' := congrArg (fun t : Abelian.Ext X A n =>
+  have hxy' := congrArg (fun t : Abelian.Ext X A n ↦
     t.comp (Abelian.Ext.mk₀ i.hom) (add_zero n)) hxy
   simpa [Abelian.Ext.comp_assoc_of_third_deg_zero,
     Abelian.Ext.mk₀_comp_mk₀, i.inv_hom_id] using hxy'
 
-/-- An additive equivalence of abelian categories is a localized equivalence for the
-quasi-isomorphisms of cochain complexes. -/
+/-- An additive equivalence of abelian categories induces an equivalence of the localizations of the
+categories of complexes at the quasi-isomorphisms. -/
 theorem isLocalizedEquivalence_mapHomologicalComplex_of_equivalence
     {C : Type u} {D : Type z} [Category C] [Category D]
     [Abelian C] [Abelian D] (E : C ≌ D) [E.functor.Additive] :
@@ -261,7 +243,7 @@ theorem isLocalizedEquivalence_mapHomologicalComplex_of_equivalence
     rw [MorphismProperty.map_inverseImage_eq_of_isEquivalence]
   simpa only [heq] using hmap
 
-/-- The bijection on `Ext` induced by an additive equivalence of abelian categories. -/
+/-- The bijection of `Ext` groups induced by an additive equivalence of abelian categories. -/
 noncomputable def extEquivOfEquivalence
     {C : Type u} {D : Type z} [Category C] [Category D]
     [Abelian C] [Abelian D] (E : C ≌ D) [E.functor.Additive]
@@ -285,8 +267,8 @@ noncomputable def extEquivOfEquivalence
     ((ff.homEquiv (X := A) (Y := B⟦(n : ℤ)⟧)).trans
       ((Iso.homCongr iA iB).trans (Abelian.Ext.homEquiv).symm))
 
-/-- `Ext`-vanishing transports along an additive equivalence of abelian categories: if
-`Ext A (E⁻¹ F) n` is a subsingleton then so is `Ext (E A) F n`. -/
+/-- Let `E` be an additive equivalence of abelian categories. If `Ext A (E⁻¹ F) n` is zero, then
+`Ext (E A) F n` is zero. -/
 theorem subsingleton_ext_of_equivalence
     {C : Type u} {D : Type z} [Category C] [Category D]
     [Abelian C] [Abelian D] (E : C ≌ D) [E.functor.Additive]
@@ -306,8 +288,8 @@ section Soberification
 
 variable {X : Type u} [TopologicalSpace X]
 
-/-- The order isomorphism `Opens (Soberification X) ≃o Opens X`. On underlying sets it is
-`V ↦ c ⁻¹' V` for the canonical map `c : X ⟶ Soberification X`. -/
+/-- The order isomorphism of the opens of the soberification of `X` and the opens of `X`, given by
+the preimage under the canonical map. -/
 @[sga "4 IV 4.2.1"]
 def soberificationOpensOrderIso : Opens (Soberification X) ≃o Opens X where
   toEquiv := Soberification.openEquiv
@@ -331,13 +313,13 @@ theorem spectralSpace_soberification [NoetherianSpace X] :
   have : QuasiSeparatedSpace (Soberification X) := NoetherianSpace.to_quasiSeparatedSpace
   exact SpectralSpace.mk
 
-/-- The soberification of `X` has the same topological Krull dimension as `X`. -/
+/-- The soberification of `X` has the same Krull dimension as `X`. -/
 theorem topologicalKrullDim_soberification :
     topologicalKrullDim (Soberification X) = topologicalKrullDim X := by
   let _ : PartialOrder (Soberification X) := specializationOrder (Soberification X)
   let e : IrreducibleCloseds X ≃o Soberification X :=
-    { toFun := fun S => ⟨S.carrier, S.isIrreducible', S.isClosed'⟩
-      invFun := fun Z => ⟨Z.carrier, Z.isIrreducible', Z.isClosed'⟩
+    { toFun := fun S ↦ ⟨S.carrier, S.isIrreducible', S.isClosed'⟩
+      invFun := fun Z ↦ ⟨Z.carrier, Z.isIrreducible', Z.isClosed'⟩
       left_inv := by intro S; cases S; rfl
       right_inv := by intro Z; cases Z; rfl
       map_rel_iff' := by
@@ -352,11 +334,10 @@ theorem topologicalKrullDim_soberification :
 
 end Soberification
 
-/-! ### Grothendieck vanishing -/
+/-! ### Cohomology of the soberification -/
 
-/-- If in degree `p` the cohomology of every abelian sheaf on `Soberification X` vanishes, then so
-does the cohomology of every abelian sheaf on `X`. The `Ext`-universe on the soberification is
-independent of the one on `X`. -/
+/-- If the cohomology in degree `p` of every abelian sheaf on the soberification of `X` is zero,
+then so is that of every abelian sheaf on `X`. -/
 theorem subsingleton_sheafCohomology_of_soberification
     {X : Type u} [TopologicalSpace X]
     [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{w}]
@@ -385,29 +366,6 @@ theorem subsingleton_sheafCohomology_of_soberification
       ((constantSheaf (Opens.grothendieckTopology (Soberification X))
         AddCommGrpCat.{w}).obj (AddCommGrpCat.of (ULift.{w} ℤ))) F p
       (hsober (E.inverse.obj F)))
-
-/-- Let `X` be a Noetherian topological space of topological Krull dimension at most `d`, let `F`
-be an abelian sheaf on `X`, and let `hspectral` be vanishing above the dimension on spectral
-spaces. Then `H^p(X, F) = 0` for every `p > d`. -/
-theorem subsingleton_sheafCohomology_of_noetherianSpace
-    {X : Type u} [TopologicalSpace X] [NoetherianSpace X]
-    [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{w}]
-    [HasExt.{w'} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{w})]
-    [HasSheafify (Opens.grothendieckTopology (Soberification X)) AddCommGrpCat.{w}]
-    [hext : HasExt.{z}
-      (Sheaf (Opens.grothendieckTopology (Soberification X)) AddCommGrpCat.{w})]
-    (hspectral : ∀ (Y : Type u) [TopologicalSpace Y] [SpectralSpace Y]
-      (_hs : HasSheafify (Opens.grothendieckTopology Y) AddCommGrpCat.{w})
-      (_he : HasExt.{z} (Sheaf (Opens.grothendieckTopology Y) AddCommGrpCat.{w}))
-      (G : Sheaf (Opens.grothendieckTopology Y) AddCommGrpCat.{w}) (e q : ℕ),
-      topologicalKrullDim Y ≤ e → e < q → Subsingleton (Sheaf.H.{z, w, u, u} G q))
-    {d p : ℕ} (hdim : topologicalKrullDim X ≤ d) (hp : d < p)
-    (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{w}) :
-    Subsingleton (Sheaf.H.{w', w, u, u} F p) := by
-  have hspec : SpectralSpace (Soberification X) := spectralSpace_soberification
-  refine subsingleton_sheafCohomology_of_soberification (fun G => ?_) F
-  refine hspectral (Soberification X) inferInstance hext G d p ?_ hp
-  rwa [topologicalKrullDim_soberification]
 
 end DCAG.CohomologyVanishing
 

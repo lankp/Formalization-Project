@@ -2,33 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Jacobian/OpenSubfunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Sites.Representability
-public import Mathlib.CategoryTheory.Subfunctor.Basic
-public import Mathlib.CategoryTheory.MorphismProperty.Comma
 public import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
+public import Mathlib.AlgebraicGeometry.Sites.Representability
+public import Mathlib.CategoryTheory.MorphismProperty.Comma
+public import Mathlib.CategoryTheory.Subfunctor.Basic
 
 /-!
 # Open subfunctors of a presheaf on schemes over a base
 
-Let `P` be a presheaf of sets on the category of schemes over `S`. A subfunctor `F ⊆ P` is
-*open* ([Stacks, Tag 01JI]) when for every `S`-scheme `T` and every `x ∈ P(T)` there is an open
-`U ⊆ T` such that for every morphism of `S`-schemes `g : T' ⟶ T` the restriction of `x` to `T'`
-lies in `F(T')` exactly when `g` maps `T'` into `U`. This file proves that the inclusion of an
-open subfunctor is then representable by open immersions in Mathlib's sense,
-`(IsOpenImmersion.over).presheaf F.ι`, which is the hypothesis `hopen` of the group-scheme
-criterion `AlgebraicGeometry.exists_grp_iso_of_representable_openSubfunctor` (Tag 0B9Q).
+Let `P` be a presheaf of sets on schemes over `S`. A subfunctor `F ⊆ P` is *open* if for every
+`S`-scheme `T` and every `x ∈ P(T)` there is an open `U ⊆ T` such that `x` restricts into `F(T')`
+along `g : T' ⟶ T` exactly when `g` maps `T'` into `U`. The inclusion of an open subfunctor is then
+representable by open immersions.
 
 ## Main definitions
 
-* `AlgebraicGeometry.IsOpenSubfunctor` — the condition above.
+* `AlgebraicGeometry.IsOpenSubfunctor`: this condition.
 
 ## Main results
 
-* `AlgebraicGeometry.IsOpenSubfunctor.isOpenImmersion_presheaf_ι` — the inclusion of an open
+* `AlgebraicGeometry.IsOpenSubfunctor.isOpenImmersion_presheaf_ι`: the inclusion of an open
   subfunctor is representable by open immersions.
 
 ## References
@@ -46,7 +44,7 @@ namespace AlgebraicGeometry
 
 variable {S : Scheme.{u}} {P : (Over S)ᵒᵖ ⥤ Type u}
 
-/-- **An open subfunctor** ([Stacks, Tag 01JI]): every section of the ambient presheaf has an
+/-- A subfunctor `F` of `P` is open if every section of the ambient presheaf has an
 open of its base where exactly the restrictions lying in the subfunctor live. -/
 def IsOpenSubfunctor (F : Subfunctor P) : Prop :=
   ∀ (T : Over S) (x : P.obj (op T)), ∃ U : T.left.Opens, ∀ (T' : Over S) (g : T' ⟶ T),
@@ -55,7 +53,7 @@ def IsOpenSubfunctor (F : Subfunctor P) : Prop :=
 /-- Being an open immersion on underlying schemes is invariant under isomorphism of arrows of
 `S`-schemes. -/
 instance respectsIso_isOpenImmersion_over : (IsOpenImmersion.over (X := S)).RespectsIso :=
-  MorphismProperty.RespectsIso.of_respects_arrow_iso _ fun _ _ e hf =>
+  MorphismProperty.RespectsIso.of_respects_arrow_iso _ fun _ _ e hf ↦
     (MorphismProperty.arrow_mk_iso_iff @IsOpenImmersion ((Over.forget S).mapArrow.mapIso e)).1 hf
 
 namespace IsOpenSubfunctor
@@ -96,7 +94,7 @@ private theorem isPullback (T : Over S) (x : P.obj (op T)) (U : T.left.Opens)
     change P.map cO.op (z : P.obj _) = (β : P.obj W)
     rw [hz, h, ← Functor.map_comp_apply, ← op_comp, hcO]
 
-/-- **The inclusion of an open subfunctor is representable by open immersions.** -/
+/-- The inclusion of an open subfunctor is representable by open immersions. -/
 theorem isOpenImmersion_presheaf_ι (hF : IsOpenSubfunctor F) :
     (IsOpenImmersion.over (X := S)).presheaf F.ι := by
   refine MorphismProperty.relative.of_exists fun T g ↦ ?_

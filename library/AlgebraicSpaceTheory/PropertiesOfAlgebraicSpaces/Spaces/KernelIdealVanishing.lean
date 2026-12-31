@@ -2,54 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/KernelIdealVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineSurjectiveIndexChart
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesCompIso
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleChartCorrespondence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismKernelIdeal
-public import SchemeTheory.MorphismsOfSchemes.Flat.FaithfullyFlatSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardPresentationExact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
 
 /-!
-# A function killed by the structure map vanishes wherever the morphism has a lift
+# Vanishing of the kernel of the structure map
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`, let `U` be an étale scheme chart of `Y`, and let `s` be a regular function on `U`
-lying in the kernel `AlgebraicGeometry.Space.kernelIdealSheaf` of the structure map
-`f♯ : 𝒪_Y ⟶ f_*𝒪_X` of Stacks 03G8.  A scheme `a` of the big fppf site equipped with a
-morphism `k : a ⟶ U` and a lift `y : a ⟶ X` of `k` along `f` lies, so to speak, inside the
-image of `f` above `U`, and `s` has to vanish on it.
-
-The kernel is computed chart by chart: `AlgebraicGeometry.Space.mem_ker_structureSharp_iff`
-says that `s` pulls back to zero on *every* étale scheme chart of `X` above `X ×_Y U`.  The
-chart used here is the fibre product `T ×_Y U` of the chart `U` of `Y` with a scheme atlas `T`
-of `X`.  It is a scheme because `U ⟶ Y` is representable, it is étale over `X` because it is
-étale over `T` and `T` is étale over `X`, and it carries a projection to `U`; the chart
-diagram of Stacks 03G3 so obtained converts it into an index object of the chartwise
-computation.  The lift `y` is what makes `a` accessible: the scheme `P = a ×_X T` covers `a`
-and maps to `T ×_Y U` compatibly with the two morphisms to `U`, so the pullback of `s` to `P`
-factors through `T ×_Y U`, where `s` already vanishes.  Finally `P ⟶ a` is a base change of
-the atlas, hence étale and surjective, so it is flat and surjective and
-`AlgebraicGeometry.Scheme.Hom.appTop_injective_of_flat_of_surjective` carries the vanishing
-on `P` back to `a`.
-
-No hypothesis on `f` is needed: neither representability nor quasi-compactness.
+Let $f : X → Y$ be a morphism of algebraic spaces and $U$ an étale chart of $Y$. A function on $U$
+in the kernel of $𝒪_Y → f_*𝒪_X$ vanishes on each scheme over $U$ whose morphism to $Y$ factors
+through $f$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_isPullback_etale_surjective_atlas`: a scheme over an
-  algebraic space is covered by an étale surjective morphism from its fibre product with a
-  scheme atlas of that space.
-* `AlgebraicGeometry.Space.exists_etaleChart_isPullback_of_presheafEtale`: the fibre product
-  of an étale scheme chart of `Y` with a scheme étale over `X` is an étale scheme chart of
-  `X`, cartesian over `Y`.
-* `AlgebraicGeometry.Space.ker_comp_le_ker_of_injective`: pullback of regular functions along
-  a morphism which is injective on global sections reflects vanishing.
-* `AlgebraicGeometry.Space.kernelIdealSheaf_le_ker_of_chart`: a regular function killed by
-  `f♯` vanishes on every étale scheme chart of `X` mapping to `U` over `f`.
-* `AlgebraicGeometry.Space.kernelIdealSheaf_le_ker_of_lift`: a regular function on an étale
-  scheme chart `U` of `Y` killed by `f♯` vanishes on every scheme over `U` which lifts to `X`
-  along `f`.
+* `AlgebraicGeometry.Space.exists_isPullback_etale_surjective_atlas`: a scheme over an algebraic
+  space is covered by its fibre product with an atlas.
+* `AlgebraicGeometry.Space.exists_etaleChart_isPullback_of_presheafEtale`: the fibre product of an
+  étale chart of $Y$ with a scheme étale over $X$ is an étale chart of $X$.
+* `AlgebraicGeometry.Space.kernelIdealSheaf_le_ker_of_lift`: the vanishing statement above.
 
 ## References
 
@@ -70,11 +46,10 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Covering a scheme over an algebraic space -/
+/-! ### The covering by an atlas -/
 
-/-- A scheme `a` over an algebraic space `Z` is covered by the fibre product of `a` with a
-scheme atlas of `Z`: the projection to `a` is a base change of the atlas, hence étale and
-surjective. -/
+/-- For a scheme `a` over an algebraic space `Z`, there is an étale atlas `T` of `Z` such that the
+projection $a ×_Z T → a$ is étale and surjective. -/
 theorem exists_isPullback_etale_surjective_atlas (Z : AlgebraicSpaces B S hS)
     {a : BigFppfOver B S hS} (y : yoneda.obj a ⟶ Z.1) :
     ∃ (T P : BigFppfOver B S hS) (t : yoneda.obj T ⟶ Z.1) (p : P ⟶ a) (r : P ⟶ T),
@@ -90,11 +65,10 @@ theorem exists_isPullback_etale_surjective_atlas (Z : AlgebraicSpaces B S hS)
     htEtale.property y (htEtale.rep.fst y) (htEtale.rep.snd y) (htEtale.rep.isPullback y),
     htSurj.property y (htEtale.rep.fst y) (htEtale.rep.snd y) (htEtale.rep.isPullback y)⟩
 
-/-! ### Reflecting vanishing along a morphism injective on sections -/
+/-! ### Pullback along injective maps -/
 
-/-- Pullback of regular functions along a composite kills no more than pullback along its
-second factor as soon as pullback along the first factor is injective. This is the converse
-inclusion to `AlgebraicGeometry.Space.ker_le_ker_comp`, under that hypothesis. -/
+/-- If the pullback of functions along `m` is injective, the kernel of the pullback along `m ≫ n` is
+contained in that along `n`. -/
 theorem ker_comp_le_ker_of_injective {T₁ T₂ T₃ : BigFppfOver B S hS} (m : T₁ ⟶ T₂)
     (n : T₂ ⟶ T₃)
     (hm : Function.Injective (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map m).op).hom) :
@@ -107,11 +81,10 @@ theorem ker_comp_le_ker_of_injective {T₁ T₂ T₃ : BigFppfOver B S hS} (m : 
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-! ### The fibre product of a chart of the target with a scheme étale over the source -/
+/-! ### Étale charts of a fibre product -/
 
-/-- The fibre product of an étale scheme chart `U` of `Y` with a scheme `T` étale over `X` is
-again a scheme, and it is an étale scheme chart of `X`: it is representable because `U ⟶ Y`
-is, it is étale over `T` because `U ⟶ Y` is étale, and `T` is étale over `X`. -/
+/-- Let `U` be an étale chart of $Y$ and let `T` be a scheme étale over $X$. The fibre product of
+`U` and `T` over $Y$ is an étale chart of $X$. -/
 theorem exists_etaleChart_isPullback_of_presheafEtale (f : X ⟶ Y)
     (U : SmallEtale B S hS Y.1) {T : BigFppfOver B S hS} (t : yoneda.obj T ⟶ X.1)
     (ht : (MorphismProperty.inverseImage
@@ -136,13 +109,10 @@ theorem exists_etaleChart_isPullback_of_presheafEtale (f : X ⟶ Y)
   rw [Category.assoc]
   exact hpb.w.symm
 
-/-! ### Vanishing of a kernel section -/
+/-! ### The vanishing statement -/
 
-/-- A regular function on an étale scheme chart `U` of `Y` killed by the structure map
-`f♯ : 𝒪_Y ⟶ f_*𝒪_X` vanishes on every étale scheme chart of `X` mapping to `U` over `f`: such
-a chart with such a morphism is a chart diagram of Stacks 03G3, hence names an étale scheme
-chart of `X` above `X ×_Y U`, and those are exactly the charts over which the kernel of the
-structure map is computed. -/
+/-- A function on an étale chart `U` of $Y$ in the kernel of $𝒪_Y → f_*𝒪_X$ vanishes on each étale
+chart of $X$ with a morphism to `U` over `f`. -/
 theorem kernelIdealSheaf_le_ker_of_chart (f : X ⟶ Y) (U : SmallEtale B S hS Y.1)
     (W : SmallEtale B S hS X.1)
     (g : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj U)
@@ -156,16 +126,8 @@ theorem kernelIdealSheaf_le_ker_of_chart (f : X ⟶ Y) (U : SmallEtale B S hS Y.
   exact (mem_ker_structureSharp_iff B S hS f U s).1 hs
     (indexOfChartDiagram B S hS f ⟨W, U, g, hg⟩)
 
-/-- **A regular function killed by the structure map vanishes where the morphism has a lift.**
-Let `f : X ⟶ Y` be a morphism of algebraic spaces, let `U` be an étale scheme chart of `Y`,
-and let `k : a ⟶ U` be a morphism of the big fppf site which lifts along `f` to a morphism
-`y : a ⟶ X`. Then every regular function on `U` in the kernel of `f♯ : 𝒪_Y ⟶ f_*𝒪_X` pulls
-back to zero on `a`.
-
-Both the fibre product `a ×_X T` with a scheme atlas `T` of `X` and the étale chart `T ×_Y U`
-of `X` are schemes; the first covers `a` flatly and surjectively and maps to the second, where
-the function already vanishes because that chart is one of those computing the kernel of the
-structure map. -/
+/-- Let `k : a ⟶ U` be a morphism to an étale chart `U` of $Y$ whose composite with $U → Y$ factors
+through `f`. A function on `U` in the kernel of $𝒪_Y → f_*𝒪_X$ vanishes on `a`. -/
 theorem kernelIdealSheaf_le_ker_of_lift (f : X ⟶ Y) (U : SmallEtale B S hS Y.1)
     {a : BigFppfOver B S hS} (k : a ⟶ U.1.left) (y : yoneda.obj a ⟶ X.1)
     (hy : yoneda.map k ≫ U.1.hom = y ≫ f.hom) :

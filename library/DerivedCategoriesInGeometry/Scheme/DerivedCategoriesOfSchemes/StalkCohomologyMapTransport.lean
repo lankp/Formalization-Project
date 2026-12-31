@@ -2,88 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/StalkCohomologyMapTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.StalkCohomologyMap
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
 
 /-!
-# The pointwise base-change map depends on its datum only up to isomorphism
+# The base change map on cohomology of stalks and isomorphisms
 
-Let
-
-```
-X' --g'--> X
-|          |
-f'         f
-v          v
-S' --g---> S
-```
-
-be a commutative square of schemes. The datum the pointwise base-change map of Stacks 0DJ7 is
-built from is a triple `(K, K', φ)` with `K` in `D(𝒪_X)`, `K'` in `D(𝒪_{X'})` and
-`φ : L(g')^*K ⟶ K'`. This module shows that the invertibility of that map — condition (1) of
-Stacks 0DJ8 — is unchanged when the triple is replaced by an isomorphic one, in either
-argument:
-
-* replacing `K` by an isomorphic `K₂` and `φ` by `L(g')^*θ ≫ φ` for an isomorphism
-  `θ : K₁ ≅ K₂`;
-* replacing `K'` by an isomorphic `K''` and `φ` by `φ ≫ ψ` for an isomorphism `ψ : K' ≅ K''`.
-
-The second is immediate from `AlgebraicGeometry.baseChangeCohomologyMap_comp`, the naturality of
-the map in the target. The first is not: the *source* of the map of Stacks 0DJ7 at `(K, K', φ)`
-is `𝒪_{X', x'} ⊗_{𝒪_{X, x} ⊗ 𝒪_{S', s'}} H^n(K_x ⊗^L_{𝒪_{S, s}} 𝒪_{S', s'})`, so a morphism of
-the source has to be carried through the derived base change of the stalk and through the
-ordinary tensor product over `𝒪_{X,x} ⊗ 𝒪_{S',s'}`. The functoriality of the middle object is
-built here, as `RingTheory.TorIndependence.baseChangeCohomologyFunctor`.
-
-Both statements are unconditional: no flatness, cartesianness, Tor independence or
-quasi-coherence is used, and the square need only commute.
+Let `X' ⟶ X` over `S' ⟶ S` be a commutative square of schemes, `K` in `D(𝒪_X)`, `K'` in `D(𝒪_{X'})`
+and `φ : L(g')^* K ⟶ K'`.  At a point of `X'` this gives the base change map of [Stacks, Tag 0DJ7]
+on cohomology.  It is natural in `K` and `K'`; in particular, whether it is an isomorphism depends
+only on the isomorphism class of `(K, K', φ)`.
 
 ## Main definitions
 
-* `RingTheory.TorIndependence.baseChangeCohomologyMapHom`: the map
-  `H^n(K₁ ⊗^L_R R') ⟶ H^n(K₂ ⊗^L_R R')` induced by `θ : K₁ ⟶ K₂`, as a map of
-  `A ⊗_R R'`-modules.
+* `RingTheory.TorIndependence.baseChangeCohomologyMapHom`: the map `Hⁿ(K₁ ⊗ᴸ_R R') ⟶ Hⁿ(K₂ ⊗ᴸ_R
+  R')` of `A ⊗_R R'`-modules induced by `K₁ ⟶ K₂`.
 
 ## Main results
 
-* `AlgebraicGeometry.baseChangeCohomologyMap_comp_source`: for any morphism `θ : K₁ ⟶ K₂` in
-  `D(𝒪_X)`, the map of Stacks 0DJ7 at `(K₁, K', L(g')^*θ ≫ φ)` is the extension of scalars of
-  `RingTheory.TorIndependence.baseChangeCohomologyMapHom` followed by the map at `(K₂, K', φ)`.
-* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_iff_of_isIso_source`: for an isomorphism
-  `θ : K₁ ⟶ K₂` in `D(𝒪_X)`, the map of Stacks 0DJ7 at `(K₁, K', L(g')^*θ ≫ φ)` is invertible
-  exactly when the one at `(K₂, K', φ)` is.
-* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_iff_of_isIso_target`: for an isomorphism
-  `ψ : K' ⟶ K''` in `D(𝒪_{X'})`, the map at `(K, K'', φ ≫ ψ)` is invertible exactly when the
-  one at `(K, K', φ)` is.
-
-## Implementation notes
-
-`RingTheory.TorIndependence.baseChangeCohomology` is the cohomology of the derived base change
-with one further action installed, and that action is pinned only by
-`RingTheory.TorIndependence.baseChangeCohomology_includeRight_smul` and
-`RingTheory.TorIndependence.baseChangeCohomology_includeLeft_smul`; so the `A ⊗_R R'`-linearity
-of the induced map is proved from those two equations on the generators `a ⊗ 1` and `1 ⊗ r` of
-the tensor product, and not by transporting a known linear map.
-
-The geometric statements are proved by exhibiting the map of Stacks 0DJ7 at
-`(K₁, K', L(g')^*θ ≫ φ)` as the extension of scalars of
-`baseChangeCohomologyMapHom` followed by the map at `(K₂, K', φ)`. That factorization is read
-off the unique characterization of the map on pure tensors `1 ⊗ m`, using the naturality of the
-comparison of Stacks 065Z and the naturality of
-`AlgebraicGeometry.derivedPullbackStalkIso` in the complex.
-
-The model of the derived category is free: the statements take `[HasDerivedCategory.{w} ·]` for
-the categories involved as binders rather than fixing `HasDerivedCategory.standard`, since a
-statement proved for one model says nothing about another.
+* `AlgebraicGeometry.baseChangeCohomologyMap_comp_source`: naturality in `K`.
+* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_iff_of_isIso_source`: isomorphisms of `K`.
+* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_iff_of_isIso_target`: isomorphisms of `K'`.
 
 ## References
 
-* [Stacks Project, Tag 065Z](https://stacks.math.columbia.edu/tag/065Z)
 * [Stacks Project, Tag 0DJ7](https://stacks.math.columbia.edu/tag/0DJ7)
-* [Stacks Project, Tag 0DJ8](https://stacks.math.columbia.edu/tag/0DJ8)
 -/
 
 @[expose] public noncomputable section
@@ -102,9 +50,7 @@ variable {R A R' : Type u} [CommRing R] [CommRing A] [CommRing R']
   [HasDerivedCategory.{w} (ModuleCat.{u} R)] [HasDerivedCategory.{w} (ModuleCat.{u} A)]
   [HasDerivedCategory.{w} (ModuleCat.{u} R')]
 
-/-- **The map on the cohomology of a derived base change induced by a morphism of the source**,
-as an `R'`-linear map. It is the `n`-th cohomology of the derived base change of `θ`, read over
-`R`. -/
+/-- The `R'`-linear map `Hⁿ(K₁ ⊗ᴸ_R R') ⟶ Hⁿ(K₂ ⊗ᴸ_R R')` induced by `θ : K₁ ⟶ K₂`. -/
 abbrev baseChangeCohomologyOverBaseMap (K₁ K₂ : DerivedCategory (ModuleCat.{u} A))
     (θ : K₁ ⟶ K₂) (n : ℤ) :
     baseChangeCohomologyOverBase (R := R) (R' := R') K₁ n ⟶
@@ -114,12 +60,12 @@ abbrev baseChangeCohomologyOverBaseMap (K₁ K₂ : DerivedCategory (ModuleCat.{
       (algebraMap R R')).functor.map
       ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory.map θ))
 
-/-- The `R'`-linear induced map of the identity is the identity. -/
+/-- The `R'`-linear map induced by the identity is the identity. -/
 private theorem baseChangeCohomologyOverBaseMap_id (K : DerivedCategory (ModuleCat.{u} A))
     (n : ℤ) : baseChangeCohomologyOverBaseMap (R := R) (R' := R') K K (𝟙 K) n = 𝟙 _ := by
   simp only [baseChangeCohomologyOverBaseMap, CategoryTheory.Functor.map_id]
 
-/-- The `R'`-linear induced map of a composition is the composition of the induced maps. -/
+/-- The `R'`-linear map induced by a composite is the composite of the induced maps. -/
 private theorem baseChangeCohomologyOverBaseMap_comp {K₁ K₂ K₃ : DerivedCategory (ModuleCat.{u} A)}
     (θ : K₁ ⟶ K₂) (θ' : K₂ ⟶ K₃) (n : ℤ) :
     baseChangeCohomologyOverBaseMap (R := R) (R' := R') K₁ K₃ (θ ≫ θ') n =
@@ -127,8 +73,7 @@ private theorem baseChangeCohomologyOverBaseMap_comp {K₁ K₂ K₃ : DerivedCa
         baseChangeCohomologyOverBaseMap (R := R) (R' := R') K₂ K₃ θ' n := by
   simp only [baseChangeCohomologyOverBaseMap, CategoryTheory.Functor.map_comp]
 
-/-- The induced map is linear for the action of the right tensor factor, which on both sides is
-the `R'`-action already present. -/
+/-- The induced map is linear over `R'`, acting through `A ⊗_R R'`. -/
 theorem baseChangeCohomologyOverBaseMap_includeRight_smul
     (K₁ K₂ : DerivedCategory (ModuleCat.{u} A)) (θ : K₁ ⟶ K₂) (n : ℤ)
     (r : R') (m : baseChangeCohomology (R := R) (R' := R') K₁ n) :
@@ -140,8 +85,7 @@ theorem baseChangeCohomologyOverBaseMap_includeRight_smul
   rw [baseChangeCohomology_includeRight_smul, baseChangeCohomology_includeRight_smul]
   exact (baseChangeCohomologyOverBaseMap (R := R) (R' := R') K₁ K₂ θ n).hom.map_smul r m
 
-/-- The induced map is linear for the action of the left tensor factor: scalar multiplication by
-`a` on `K` is a central endomorphism, so it commutes with `θ`. -/
+/-- The induced map is linear over `A`, acting through `A ⊗_R R'`. -/
 theorem baseChangeCohomologyOverBaseMap_includeLeft_smul
     (K₁ K₂ : DerivedCategory (ModuleCat.{u} A)) (θ : K₁ ⟶ K₂) (n : ℤ)
     (a : A) (m : baseChangeCohomology (R := R) (R' := R') K₁ n) :
@@ -157,12 +101,9 @@ theorem baseChangeCohomologyOverBaseMap_includeLeft_smul
         baseChangeCohomologyOverBaseMap (R := R) (R' := R') K₂ K₂ (a • 𝟙 K₂) n := by
     rw [← baseChangeCohomologyOverBaseMap_comp, ← baseChangeCohomologyOverBaseMap_comp]
     simp only [Linear.smul_comp, Category.id_comp, Linear.comp_smul, Category.comp_id]
-  exact congrArg (fun l => l.hom m) hc
+  exact congrArg (fun l ↦ l.hom m) hc
 
-/-- **The map on the cohomology of a derived base change induced by a morphism of the source**,
-as a map of `A ⊗_R R'`-modules. The two actions of the tensor product are pinned by
-`RingTheory.TorIndependence.baseChangeCohomology_includeRight_smul` and
-`RingTheory.TorIndependence.baseChangeCohomology_includeLeft_smul`, and the map respects each. -/
+/-- The `A ⊗_R R'`-linear map `Hⁿ(K₁ ⊗ᴸ_R R') ⟶ Hⁿ(K₂ ⊗ᴸ_R R')` induced by `θ : K₁ ⟶ K₂`. -/
 def baseChangeCohomologyMapHom (K₁ K₂ : DerivedCategory (ModuleCat.{u} A)) (θ : K₁ ⟶ K₂)
     (n : ℤ) :
     baseChangeCohomology (R := R) (R' := R') K₁ n ⟶
@@ -172,10 +113,10 @@ def baseChangeCohomologyMapHom (K₁ K₂ : DerivedCategory (ModuleCat.{u} A)) (
     (Y := baseChangeCohomology (R := R) (R' := R') K₂ n)
     (show baseChangeCohomology (R := R) (R' := R') K₁ n →ₗ[A ⊗[R] R']
         baseChangeCohomology (R := R) (R' := R') K₂ n from
-      { toFun := fun m =>
+      { toFun := fun m ↦
           (baseChangeCohomologyOverBaseMap (R := R) (R' := R') K₁ K₂ θ n).hom m
-        map_add' := fun x y => map_add _ x y
-        map_smul' := fun t m => by
+        map_add' := fun x y ↦ map_add _ x y
+        map_smul' := fun t m ↦ by
           induction t using TensorProduct.inductionOn with
           | add x y hx hy =>
             simp only [RingHom.id_apply] at hx hy ⊢
@@ -192,17 +133,15 @@ def baseChangeCohomologyMapHom (K₁ K₂ : DerivedCategory (ModuleCat.{u} A)) (
               baseChangeCohomologyOverBaseMap_includeRight_smul, ← mul_smul, ← ht]
             rfl })
 
-/-- The induced map of the identity is the identity. -/
+/-- The map induced by the identity is the identity. -/
 theorem baseChangeCohomologyMapHom_id (K : DerivedCategory (ModuleCat.{u} A)) (n : ℤ) :
     baseChangeCohomologyMapHom (R := R) (R' := R') K K (𝟙 K) n = 𝟙 _ := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro m
-  change (baseChangeCohomologyOverBaseMap (R := R) (R' := R') K K (𝟙 K) n).hom m = m
-  rw [baseChangeCohomologyOverBaseMap_id]
-  rfl
+  exact congrArg (fun l ↦ l.hom m) (baseChangeCohomologyOverBaseMap_id (R := R) (R' := R') K n)
 
-/-- The induced map of a composition is the composition of the induced maps. -/
+/-- The map induced by a composite is the composite of the induced maps. -/
 theorem baseChangeCohomologyMapHom_comp {K₁ K₂ K₃ : DerivedCategory (ModuleCat.{u} A)}
     (θ : K₁ ⟶ K₂) (θ' : K₂ ⟶ K₃) (n : ℤ) :
     baseChangeCohomologyMapHom (R := R) (R' := R') K₁ K₃ (θ ≫ θ') n =
@@ -211,11 +150,10 @@ theorem baseChangeCohomologyMapHom_comp {K₁ K₂ K₃ : DerivedCategory (Modul
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro m
-  change (baseChangeCohomologyOverBaseMap (R := R) (R' := R') K₁ K₃ (θ ≫ θ') n).hom m = _
-  rw [baseChangeCohomologyOverBaseMap_comp]
-  rfl
+  exact congrArg (fun l ↦ l.hom m)
+    (baseChangeCohomologyOverBaseMap_comp (R := R) (R' := R') θ θ' n)
 
-/-- The induced map of an isomorphism is an isomorphism. -/
+/-- The map induced by an isomorphism is an isomorphism. -/
 theorem isIso_baseChangeCohomologyMapHom {K₁ K₂ : DerivedCategory (ModuleCat.{u} A)}
     (θ : K₁ ⟶ K₂) (hθ : IsIso θ) (n : ℤ) :
     IsIso (baseChangeCohomologyMapHom (R := R) (R' := R') K₁ K₂ θ n) := by
@@ -223,6 +161,81 @@ theorem isIso_baseChangeCohomologyMapHom {K₁ K₂ : DerivedCategory (ModuleCat
   exact ⟨baseChangeCohomologyMapHom (R := R) (R' := R') K₂ K₁ (inv θ) n,
     by rw [← baseChangeCohomologyMapHom_comp, IsIso.hom_inv_id, baseChangeCohomologyMapHom_id],
     by rw [← baseChangeCohomologyMapHom_comp, IsIso.inv_hom_id, baseChangeCohomologyMapHom_id]⟩
+
+section Comparison
+
+variable {A' : Type u} [CommRing A'] [Algebra R A'] [Algebra A A'] [Algebra R' A']
+  [IsScalarTower R A A'] [IsScalarTower R R' A'] [HasDerivedCategory.{w} (ModuleCat.{u} A')]
+
+/-- The comparison map on cohomology `Hⁿ(K₁ ⊗ᴸ_R R') ⟶ Hⁿ(K')` for the composite of `θ` and `φ` is
+the map induced by `θ` followed by the comparison map for `φ`. -/
+private theorem homologyFunctor_map_comparison_comp_source
+    (K₁ K₂ : DerivedCategory (ModuleCat.{u} A)) (K' : DerivedCategory (ModuleCat.{u} A'))
+    (θ : K₁ ⟶ K₂) (φ : (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u,
+      u} (algebraMap A A')).functor.obj K₂ ⟶ K') (n : ℤ) :
+    let Tg := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+      (algebraMap R R')
+    let Th := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+      (algebraMap A A')
+    let τ := (@derivedBaseChangeComparison.{u, u, u, u, u, w, w, w, w}
+      R A R' A' _ _ _ _ _ _ _ _ (algebraMap R A) (algebraMap R R') (algebraMap A A')
+      (algebraMap R' A') ((IsScalarTower.algebraMap_eq R A A').symm.trans
+        (IsScalarTower.algebraMap_eq R R' A')) Tg.functor Th.functor Tg.comparison
+      Th.comparison Tg.isLeftDerived Th.isLeftDerived).2.1
+    let C := (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory
+    let J := DerivedCategory.homologyFunctor (ModuleCat.{u} R') n
+    J.map (τ.app K₁ ≫ C.map (Th.functor.map θ ≫ φ)) =
+      baseChangeCohomologyOverBaseMap (R := R) (R' := R') K₁ K₂ θ n ≫
+        J.map (τ.app K₂ ≫ C.map φ) := by
+  intro Tg Th τ C J
+  have hτ : τ.app K₁ ≫ C.map (Th.functor.map θ) =
+      Tg.functor.map ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory.map θ) ≫
+        τ.app K₂ := (τ.naturality θ).symm
+  rw [CategoryTheory.Functor.map_comp C, ← Category.assoc, hτ, Category.assoc,
+    CategoryTheory.Functor.map_comp J]
+
+/-- The base change map on cohomology for the composite of `θ` and `φ` is the extension of scalars
+of the map induced by `θ` followed by the base change map for `φ`. -/
+private theorem choose_ringBaseChangeCohomologyMap_comp_source
+    (K₁ K₂ : DerivedCategory (ModuleCat.{u} A)) (K' : DerivedCategory (ModuleCat.{u} A'))
+    (θ : K₁ ⟶ K₂) (φ : (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u,
+      u} (algebraMap A A')).functor.obj K₂ ⟶ K') (n : ℤ) :
+    Classical.choose (existsUnique_baseChangeCohomologyMap (R := R) (R' := R') K₁ K'
+        ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+          (algebraMap A A')).functor.map θ ≫ φ) n).exists =
+      (ModuleCat.extendScalars _).map (baseChangeCohomologyMapHom K₁ K₂ θ n) ≫
+        Classical.choose (existsUnique_baseChangeCohomologyMap (R := R) (R' := R') K₂ K'
+          φ n).exists := by
+  let P₁ := existsUnique_baseChangeCohomologyMap (R := R) (R' := R') K₁ K'
+    ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+      (algebraMap A A')).functor.map θ ≫ φ) n
+  let P₂ := existsUnique_baseChangeCohomologyMap (R := R) (R' := R') K₂ K' φ n
+  have h₁ := Classical.choose_spec P₁.exists
+  have h₂ := Classical.choose_spec P₂.exists
+  apply ModuleCat.ExtendScalars.hom_ext
+  intro m
+  let m₀ : baseChangeCohomologyOverBase (R := R) (R' := R') K₁ n := m
+  let m₁ : baseChangeCohomologyOverBase (R := R) (R' := R') K₂ n :=
+    (baseChangeCohomologyOverBaseMap (R := R) (R' := R') K₁ K₂ θ n).hom m
+  change (Classical.choose P₁.exists).hom
+      ((1 : A') ⊗ₜ[((A ⊗[R] R')),
+        (Algebra.TensorProduct.lift
+          (IsScalarTower.toAlgHom R A A')
+          (IsScalarTower.toAlgHom R R' A')
+          (fun _ _ ↦ Commute.all _ _)).toRingHom] m) =
+    (Classical.choose P₂.exists).hom
+      ((1 : A') ⊗ₜ[((A ⊗[R] R')),
+        (Algebra.TensorProduct.lift
+          (IsScalarTower.toAlgHom R A A')
+          (IsScalarTower.toAlgHom R R' A')
+          (fun _ _ ↦ Commute.all _ _)).toRingHom] m₁)
+  rw [h₁ m₀, h₂ m₁]
+  exact congrArg (fun z ↦ (((ModuleCat.restrictScalars
+    (algebraMap R' A')).mapDerivedCategoryHomologyIso n).app K').hom.hom z)
+      (congrArg (fun l ↦ l.hom m₀)
+        (homologyFunctor_map_comparison_comp_source (R := R) (R' := R') K₁ K₂ K' θ φ n))
+
+end Comparison
 
 end RingTheory.TorIndependence
 
@@ -234,10 +247,9 @@ attribute [local instance] hasDerivedCategory_ringedSpaceModules
 
 attribute [local implicit_reducible] structureSheafRing
 
-/-- **The pointwise base-change map of Stacks 0DJ7 is natural in the source.** For any morphism
-`θ : K₁ ⟶ K₂` in `D(𝒪_X)`, the map at `(K₁, K', L(g')^*θ ≫ φ)` is the extension of scalars of
-`RingTheory.TorIndependence.baseChangeCohomologyMapHom` of the stalk of `θ`, followed by the map
-at `(K₂, K', φ)`. Nothing is assumed of the square beyond commutativity, and nothing of `θ`. -/
+/-- Let `θ : K₁ ⟶ K₂` be a map in `D(𝒪_X)` and `φ : L(g')^* K₂ ⟶ K'`.  The base change map of
+[Stacks, Tag 0DJ7] for `L(g')^*(θ) ≫ φ` is the extension of scalars of the map on cohomology
+induced by `θ`, followed by the base change map for `φ`. -/
 theorem baseChangeCohomologyMap_comp_source {X X' S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
     [HasDerivedCategory.{w'} X.Modules] [HasDerivedCategory.{w'} X'.Modules]
@@ -282,85 +294,25 @@ theorem baseChangeCohomologyMap_comp_source {X X' S S' : Scheme.{u}}
       (X'.presheaf.stalk x') := IsScalarTower.of_algebraMap_eq' rfl
   let : IsScalarTower (S.presheaf.stalk (f (g' x'))) (S'.presheaf.stalk (f' x'))
       (X'.presheaf.stalk x') := IsScalarTower.of_algebraMap_eq' (stalkMap_square f g f' g' w x')
-  let R := S.presheaf.stalk (f (g' x'))
-  let A := X.presheaf.stalk (g' x')
-  let R' := S'.presheaf.stalk (f' x')
-  let A' := X'.presheaf.stalk x'
-  let fR : R →+* A := algebraMap R A
-  let gR : R →+* R' := algebraMap R R'
-  let hR : A →+* A' := algebraMap A A'
-  let iR : R' →+* A' := algebraMap R' A'
-  let sq : hR.comp fR = iR.comp gR :=
-    (IsScalarTower.algebraMap_eq R A A').symm.trans (IsScalarTower.algebraMap_eq R R' A')
-  let Tg := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} gR
-  let Th := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} hR
-  let τ := (@derivedBaseChangeComparison.{u, u, u, u, u, w', w', w', w'}
-    R A R' A' _ _ _ _ _ _ _ _ fR gR hR iR sq Tg.functor Th.functor Tg.comparison
-    Th.comparison Tg.isLeftDerived Th.isLeftDerived).2.1
-  let C := (ModuleCat.restrictScalars iR).mapDerivedCategory
-  let J := DerivedCategory.homologyFunctor (ModuleCat.{u} R') n
-  let K₁x := (derivedStalkFunctor (g' x')).obj K₁
-  let K₂x := (derivedStalkFunctor (g' x')).obj K₂
-  let Kx' := (derivedStalkFunctor x').obj K'
-  let θx := (derivedStalkFunctor (g' x')).map θ
+  let F := derivedStalkFunctor x'
   let ι₁ := (derivedPullbackStalkIso g' x').inv.app K₁
   let ι₂ := (derivedPullbackStalkIso g' x').inv.app K₂
-  let ψ₁ := ι₁ ≫ (derivedStalkFunctor x').map
-    ((derivedPullback g'.toLRSHom.toShHom).map θ ≫ φ)
-  let ψ₂ := ι₂ ≫ (derivedStalkFunctor x').map φ
-  have hι : Th.functor.map θx ≫ ι₂ =
-      ι₁ ≫ (derivedStalkFunctor x').map ((derivedPullback g'.toLRSHom.toShHom).map θ) :=
+  let T := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+    (algebraMap (X.presheaf.stalk (g' x')) (X'.presheaf.stalk x'))
+  have hι : T.functor.map ((derivedStalkFunctor (g' x')).map θ) ≫ ι₂ =
+      ι₁ ≫ F.map ((derivedPullback g'.toLRSHom.toShHom).map θ) :=
     (derivedPullbackStalkIso g' x').inv.naturality θ
-  have hin : ψ₁ = Th.functor.map θx ≫ ψ₂ := by
-    dsimp only [ψ₁, ψ₂]
+  have hin : ι₁ ≫ F.map ((derivedPullback g'.toLRSHom.toShHom).map θ ≫ φ) =
+      T.functor.map ((derivedStalkFunctor (g' x')).map θ) ≫ ι₂ ≫ F.map φ := by
     rw [← Category.assoc, hι, Category.assoc]
-    exact congrArg (fun z => ι₁ ≫ z) ((derivedStalkFunctor x').map_comp _ _)
-  have hτ : τ.app K₁x ≫ C.map (Th.functor.map θx) =
-      Tg.functor.map ((ModuleCat.restrictScalars fR).mapDerivedCategory.map θx) ≫ τ.app K₂x :=
-    (τ.naturality θx).symm
-  have hnat : J.map (τ.app K₁x ≫ C.map ψ₁) =
-      baseChangeCohomologyOverBaseMap (R := R) (R' := R') K₁x K₂x θx n ≫
-        J.map (τ.app K₂x ≫ C.map ψ₂) := by
-    rw [hin, CategoryTheory.Functor.map_comp C, ← Category.assoc, hτ, Category.assoc,
-      CategoryTheory.Functor.map_comp J]
-  let P₁ := exists_unique_ringBaseChangeCohomologyMap
-    (R := R) (A := A) (R' := R') (A' := A') K₁x Kx' ψ₁ n
-  let P₂ := exists_unique_ringBaseChangeCohomologyMap
-    (R := R) (A := A) (R' := R') (A' := A') K₂x Kx' ψ₂ n
-  have h₁ := Classical.choose_spec P₁.exists
-  have h₂ := Classical.choose_spec P₂.exists
-  apply ModuleCat.ExtendScalars.hom_ext
-  intro m
-  let m₀ : baseChangeCohomologyOverBase (R := R) (R' := R') K₁x n := m
-  let m₁ : baseChangeCohomologyOverBase (R := R) (R' := R') K₂x n :=
-    (baseChangeCohomologyOverBaseMap (R := R) (R' := R') K₁x K₂x θx n).hom m
-  dsimp only [baseChangeCohomologyMap]
-  change (Classical.choose P₁.exists).hom
-      ((1 : A') ⊗ₜ[((A ⊗[R] R')),
-        (Algebra.TensorProduct.lift
-          (IsScalarTower.toAlgHom R A A')
-          (IsScalarTower.toAlgHom R R' A')
-          (fun _ _ ↦ Commute.all _ _)).toRingHom] m) =
-    (Classical.choose P₂.exists).hom
-      ((1 : A') ⊗ₜ[((A ⊗[R] R')),
-        (Algebra.TensorProduct.lift
-          (IsScalarTower.toAlgHom R A A')
-          (IsScalarTower.toAlgHom R R' A')
-          (fun _ _ ↦ Commute.all _ _)).toRingHom] m₁)
-  rw [h₁ m₀, h₂ m₁]
-  exact congrArg (fun z => (((ModuleCat.restrictScalars iR).mapDerivedCategoryHomologyIso
-    n).app Kx').hom.hom z) (congrArg (fun l => l.hom m) hnat)
+    exact congrArg (fun z ↦ ι₁ ≫ z) (F.map_comp _ _)
+  exact (congrArg (fun ψ ↦ Classical.choose (existsUnique_baseChangeCohomologyMap
+    (R := S.presheaf.stalk (f (g' x'))) (R' := S'.presheaf.stalk (f' x'))
+    ((derivedStalkFunctor (g' x')).obj K₁) (F.obj K') ψ n).exists) hin).trans
+      (choose_ringBaseChangeCohomologyMap_comp_source _ _ _ _ _ n)
 
-/-- **The pointwise base-change map of Stacks 0DJ7 transports along an isomorphism of the
-source.** For an isomorphism `θ : K₁ ⟶ K₂` in `D(𝒪_X)` the map at
-`(K₁, K', L(g')^*θ ≫ φ)` is the extension of scalars of
-`RingTheory.TorIndependence.baseChangeCohomologyMapHom` followed by the map at `(K₂, K', φ)`,
-so the two are invertible together. Nothing is assumed of the square beyond commutativity, and
-nothing of `K₁`, `K₂`, `K'` or `φ`.
-
-This is the invariance of condition (1) of Stacks 0DJ8 under replacing `K` by an isomorphic
-complex, which is what lets a proof of that condition replace the stalk of the source by a
-convenient model. -/
+/-- Let `θ : K₁ ⟶ K₂` be an isomorphism in `D(𝒪_X)` and `φ : L(g')^* K₂ ⟶ K'`.  The base change map
+of [Stacks, Tag 0DJ7] for `L(g')^*(θ) ≫ φ` is an isomorphism if and only if that for `φ` is one. -/
 theorem isIso_baseChangeCohomologyMap_iff_of_isIso_source {X X' S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
     [HasDerivedCategory.{w'} X.Modules] [HasDerivedCategory.{w'} X'.Modules]
@@ -396,11 +348,8 @@ theorem isIso_baseChangeCohomologyMap_iff_of_isIso_source {X X' S S' : Scheme.{u
     (R' := S'.presheaf.stalk (f' x')) ((derivedStalkFunctor (g' x')).map θ) hθx n
   exact isIso_comp_left_iff _ _
 
-/-- **The pointwise base-change map of Stacks 0DJ7 transports along an isomorphism of the
-target.** For an isomorphism `ψ : K' ⟶ K''` in `D(𝒪_{X'})` the map at `(K, K'', φ ≫ ψ)` differs
-from the map at `(K, K', φ)` by the stalkwise cohomology of `ψ`, so the two are invertible
-together. This is the invariance of condition (1) of Stacks 0DJ8 under replacing `K'` by an
-isomorphic complex. -/
+/-- Let `ψ : K' ⟶ K''` be an isomorphism in `D(𝒪_{X'})` and `φ : L(g')^* K ⟶ K'`.  The base change
+map of [Stacks, Tag 0DJ7] for `φ ≫ ψ` is an isomorphism if and only if that for `φ` is one. -/
 theorem isIso_baseChangeCohomologyMap_iff_of_isIso_target {X X' S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
     [HasDerivedCategory.{w'} X.Modules] [HasDerivedCategory.{w'} X'.Modules]

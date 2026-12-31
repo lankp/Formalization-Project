@@ -2,93 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/TorCriterion/Tor1Vanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.Matrix.CommSemiring
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.HomologySequence
-public import Mathlib.Algebra.Homology.Linear
-public import Mathlib.Algebra.Homology.ShortComplex.Linear
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.CategoryTheory.Monoidal.Tor
-public import Mathlib.RingTheory.Ideal.Maps
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-public import Mathlib.Tactic.IntervalCases
-public import Mathlib.Algebra.Category.ModuleCat.Biproducts
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.Algebra.Homology.HomologySequenceLemmas
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+public import Mathlib.Algebra.Homology.HomologySequence
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.CategoryTheory.Monoidal.Tor
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.RingTheory.Flat.CategoryTheory
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.TorShift
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Horseshoe
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
-public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
-public import Mathlib.CategoryTheory.Abelian.LeftDerived
+public import Mathlib.GroupTheory.GroupAction.Ring
+public import Mathlib.LinearAlgebra.TensorProduct.Quotient
+public import Mathlib.Logic.Equiv.PartialEquiv
+public import Mathlib.RingTheory.Flat.Basic
 public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Vanishing of `Tor₁` for modules annihilated by an ideal
 
-Let `R` be a commutative ring, `I ⊆ R` an ideal and `M` an `R`-module such that `M/IM` is flat over
-`R/I` and `Tor₁^R(R/I, M) = 0`. Then `Tor₁^R(N, M) = 0` for every `R`-module `N` annihilated by
-`I`; this is the first step towards the flatness criteria of
-`Preliminaries.CommutativeAlgebra.Flat.TorCriterion.NilpotentIdeal`.
-
 ## Main definitions
 
-* `Tor1Vanishes`: the vanishing of `Tor₁^R(N, M)`, for the `Tor` bifunctor of `ModuleCat R`.
+* `Tor1Vanishes R N M`: `Tor₁^R(N, M) = 0`, for the functor `CategoryTheory.Tor`, which resolves
+  `M`.
 
 ## Main results
 
 * `tor1_vanishes_of_submodule`: `Tor₁` vanishes on `N` if it vanishes on `P` and on `N ⧸ P`.
-* `tor1_vanishes_of_smul_eq_bot`: `Tor₁^R(N, M) = 0` for every `N` annihilated by `I`.
-
-## Implementation notes
-
-`Tor1Vanishes R N M` resolves the second variable, as `CategoryTheory.Tor` does.
+* `tor1_vanishes_of_smul_eq_bot`: if `M/IM` is flat over `R/I` and `Tor₁^R(R/I, M) = 0`, then
+  `Tor₁^R(N, M) = 0` for every `N` annihilated by `I`.
 
 ## References
 
@@ -101,8 +45,8 @@ open CategoryTheory TensorProduct
 
 universe u
 
-/-- `Tor₁^R(N, M) = 0`, expressed via the categorical `Tor` bifunctor on
-`ModuleCat R`: the degree-`1` Tor object is a zero object. -/
+/-- `Tor₁^R(N, M) = 0`, expressed via the categorical `Tor` bifunctor on `ModuleCat R`: the
+degree-`1` Tor object is a zero object. -/
 abbrev Tor1Vanishes (R : Type u) [CommRing R] (N M : Type u)
     [AddCommGroup N] [Module R N] [AddCommGroup M] [Module R M] : Prop :=
   Limits.IsZero (((Tor (ModuleCat.{u} R) 1).obj (ModuleCat.of R N)).obj (ModuleCat.of R M))
@@ -114,9 +58,7 @@ section TorPrimitives
 variable {R : Type u} [CommRing R]
 variable {M : Type u} [AddCommGroup M] [Module R M]
 
-
-
-namespace Tor1VanishesAux
+namespace DCAG.Flatness.TorComplex
 
 /-- The short complex `0 → P → N → N⧸P → 0` in `ModuleCat R`. -/
 noncomputable def shortCx {N : Type u} [AddCommGroup N] [Module R N] (P : Submodule R N) :
@@ -137,12 +79,8 @@ theorem mapped_hom {A B : Type u} [AddCommGroup A] [Module R A] [AddCommGroup B]
   simp
 
 /-- Tensoring the short exact sequence `0 → P → N → N⧸P → 0` with a flat module `Y`
-keeps it short exact. -/
-@[ega "0 6.1.1" "partial",
-  ega "III 6.1.1" "special case",
-  sga "3 VIIB 0.3.7" "special case",
-  sga "3 VIIB 0.3.8" "Forward implication",
-  sga "7 VII 3.7.6" "partial"]
+keeps it short exact. See also [EGA, 0 6.1.1], [EGA, III 6.1.1], [SGA, 3 VIIB 0.3.7],
+[SGA, 7 VII 3.7.6], [SGA, 3 VIIB 0.3.8]. -/
 theorem mapShortCx_shortExact {N : Type u} [AddCommGroup N] [Module R N] (P : Submodule R N)
     (Y : ModuleCat.{u} R) [Module.Flat R Y] :
     ((shortCx P).map ((MonoidalCategory.tensoringRight (ModuleCat.{u} R)).obj Y)).ShortExact := by
@@ -221,9 +159,9 @@ noncomputable def torIsoHomology (Pr : ProjectiveResolution (ModuleCat.of R M)) 
     (Pr.isoLeftDerivedObj ((MonoidalCategory.tensoringLeft (ModuleCat.{u} R)).obj (ModuleCat.of R
         X)) 1)
 
-end Tor1VanishesAux
+end DCAG.Flatness.TorComplex
 
-open Tor1VanishesAux in
+open DCAG.Flatness.TorComplex in
 /-- `Tor₁^R(N, M) = 0` when `N` is the zero module. -/
 theorem tor1_isZero_of_subsingleton (N : Type u) [AddCommGroup N] [Module R N]
     [Subsingleton N] : Tor1Vanishes R N M := by
@@ -239,7 +177,7 @@ theorem tor1_isZero_of_subsingleton (N : Type u) [AddCommGroup N] [Module R N]
       hsub
   exact ShortComplex.isZero_homology_of_isZero_X₂ _ hX1
 
-open Tor1VanishesAux in
+open DCAG.Flatness.TorComplex in
 /-- Two-out-of-three for `Tor₁` along a submodule `P ≤ N`: if `Tor₁^R(P, M) = 0` and
 `Tor₁^R(N ⧸ P, M) = 0`, then `Tor₁^R(N, M) = 0`. -/
 theorem tor1_vanishes_of_submodule (N : Type u) [AddCommGroup N] [Module R N]
@@ -267,48 +205,18 @@ section ChangeOfRings
 variable {R : Type u} [CommRing R] (I : Ideal R)
 variable {M : Type u} [AddCommGroup M] [Module R M]
 
-
-open Tor1VanishesAux in
-/-- `Tor₁` vanishes on a quotient by a submodule `P ≤ Fr` when `Tor₁^R(Fr, M) = 0` and, for
-every projective resolution of `M`, the degree-`0` map induced on homology by `P ↪ Fr` after
-tensoring the resolution is a monomorphism: then `Tor₁^R(Fr ⧸ P, M) = 0`. -/
-theorem tor1_vanishes_of_quotient_rTensor_injective
-    {Fr : Type u} [AddCommGroup Fr] [Module R Fr] (P : Submodule R Fr)
-    (hF : Tor1Vanishes R Fr M)
-    (hmono : ∀ Pr : ProjectiveResolution (ModuleCat.of R M),
-        Mono (HomologicalComplex.homologyMap ((shortCx P).map (torPhi Pr.complex)).f 0)) :
-    Tor1Vanishes R (Fr ⧸ P) M := by
-  let Pr : ProjectiveResolution (ModuleCat.of R M) := ProjectiveResolution.of (ModuleCat.of R M)
-  set S := (shortCx P).map (torPhi Pr.complex) with hSdef
-  have hS : S.ShortExact := mappedSES_shortExact P Pr
-  have hrel : (ComplexShape.down ℕ).Rel 1 0 := by simp [ComplexShape.down]
-  have hX2 : Limits.IsZero (S.X₂.homology 1) :=
-    Limits.IsZero.of_iso hF (torIsoHomology Pr Fr).symm
-  have e3 := hS.homology_exact₃ 1 0 hrel
-  have hg0 : HomologicalComplex.homologyMap S.g 1 = 0 := hX2.eq_of_src _ _
-  have hδmono : Mono (hS.δ 1 0 hrel) := e3.mono_g hg0
-  have hz : hS.δ 1 0 hrel ≫ HomologicalComplex.homologyMap S.f 0 = 0 := hS.δ_comp 1 0 hrel
-  have hδ0 : hS.δ 1 0 hrel = 0 := by
-    have := hmono Pr
-    rw [← cancel_mono (HomologicalComplex.homologyMap S.f 0), Limits.zero_comp, hz]
-  have hX3 : Limits.IsZero (S.X₃.homology 1) := by
-    rw [Limits.IsZero.iff_id_eq_zero, ← cancel_mono (hS.δ 1 0 hrel)]
-    simp [hδ0]
-  exact Limits.IsZero.of_iso hX3 (torIsoHomology Pr (Fr ⧸ P))
-
-namespace Tor1VanishesAux
+namespace DCAG.Flatness.TorComplex
 
 open CategoryTheory.Limits TensorProduct
 
-/-- The "augmentation" map at degree `0` of the tensored resolution:
-`X ⊗ Pr.X 0 → X ⊗ M`, given by `lTensor X (Pr.π.f 0)`. -/
+/-- The "augmentation" map at degree `0` of the tensored resolution: `X ⊗ Pr.X 0 → X ⊗ M`, given by
+`lTensor X (Pr.π.f 0)`. -/
 noncomputable def augX (Pr : ProjectiveResolution (ModuleCat.of R M)) (X : ModuleCat.{u} R) :
     ((torPhi Pr.complex).obj X).X 0 ⟶ ModuleCat.of R (X ⊗[R] M) :=
   ModuleCat.ofHom (LinearMap.lTensor X (ModuleCat.Hom.hom (Pr.π.f 0)))
 
-set_option backward.isDefEq.respectTransparency false in
-/-- Right-exactness of `X ⊗ –`: the tensored sequence
-`X ⊗ Pr.X 1 → X ⊗ Pr.X 0 → X ⊗ M` is exact (the augmentation tensored). -/
+/-- Right-exactness of `X ⊗ –`: the tensored sequence `X ⊗ Pr.X 1 → X ⊗ Pr.X 0 → X ⊗ M` is exact
+(the augmentation tensored). -/
 theorem augX_exact (Pr : ProjectiveResolution (ModuleCat.of R M)) (X : ModuleCat.{u} R) :
     Function.Exact (ModuleCat.Hom.hom (((torPhi Pr.complex).obj X).d 1 0))
       (LinearMap.lTensor X (ModuleCat.Hom.hom (Pr.π.f 0))) := by
@@ -358,8 +266,8 @@ noncomputable def cokerIso (Pr : ProjectiveResolution (ModuleCat.of R M)) (X : M
     (((torPhi Pr.complex).obj X).opcyclesIsCokernel 1 0 cokerHprev)
     ((cokerSC_exact Pr X).gIsCokernel)
 
-/-- The isomorphism `cokerIso Pr X` is the one compatible with the two cokernel
-projections: `pOpcycles 0` followed by it is the augmentation `augX Pr X`. -/
+/-- The isomorphism `cokerIso Pr X` is the one compatible with the two cokernel projections:
+`pOpcycles 0` followed by it is the augmentation `augX Pr X`. -/
 theorem pOpcycles_cokerIso (Pr : ProjectiveResolution (ModuleCat.of R M)) (X : ModuleCat.{u} R) :
     ((torPhi Pr.complex).obj X).pOpcycles 0 ≫ (cokerIso Pr X).hom = augX Pr X := by
   have h := IsColimit.comp_coconePointUniqueUpToIso_hom
@@ -367,81 +275,66 @@ theorem pOpcycles_cokerIso (Pr : ProjectiveResolution (ModuleCat.of R M)) (X : M
     ((cokerSC_exact Pr X).gIsCokernel) WalkingParallelPair.one
   simpa [cokerIso, cokerSC, CokernelCofork.π_ofπ] using h
 
-/-- The naturality square identifying `opcyclesMap S.f 0` with `rTensor M P.subtype`,
-computed at the level of the underlying maps `P ⊗ Pr.X 0 → Fr ⊗ M`. -/
-theorem augX_naturality {Fr : Type u} [AddCommGroup Fr] [Module R Fr] (P : Submodule R Fr)
+/-- The augmentation `augX Pr X` is natural in `X`. -/
+theorem augX_naturality {X Y : ModuleCat.{u} R} (f : X ⟶ Y)
     (Pr : ProjectiveResolution (ModuleCat.of R M)) :
-    ((shortCx P).map (torPhi Pr.complex)).f.f 0 ≫ augX Pr (ModuleCat.of R Fr)
-      = augX Pr (ModuleCat.of R P) ≫ ModuleCat.ofHom (LinearMap.rTensor M P.subtype) := by
-  apply ModuleCat.hom_ext
-  apply TensorProduct.ext'
-  intro p x
-  rfl
+    ((torPhi Pr.complex).map f).f 0 ≫ augX Pr Y
+      = augX Pr X ≫ ModuleCat.ofHom (LinearMap.rTensor M f.hom) :=
+  ModuleCat.hom_ext <| TensorProduct.ext' fun _ _ ↦ rfl
 
-end Tor1VanishesAux
+/-- The isomorphism `cokerIso Pr X` is natural in `X`. -/
+theorem opcyclesMap_comp_cokerIso {X Y : ModuleCat.{u} R} (f : X ⟶ Y)
+    (Pr : ProjectiveResolution (ModuleCat.of R M)) :
+    HomologicalComplex.opcyclesMap ((torPhi Pr.complex).map f) 0 ≫ (cokerIso Pr Y).hom
+      = (cokerIso Pr X).hom ≫ ModuleCat.ofHom (LinearMap.rTensor M f.hom) := by
+  rw [← cancel_epi (HomologicalComplex.pOpcycles _ 0), HomologicalComplex.p_opcyclesMap_assoc,
+    pOpcycles_cokerIso, augX_naturality, ← Category.assoc, pOpcycles_cokerIso]
 
-set_option backward.isDefEq.respectTransparency false in
-open Tor1VanishesAux in
-/-- If `rTensor M P.subtype : P ⊗_R M → Fr ⊗_R M` is injective, then the map induced on degree-`0`
-homology by `P ↪ Fr` after tensoring a projective resolution of `M` is a monomorphism. -/
-theorem tor0_homologyMap_mono_of_rTensor_injective
+/-- For a projective resolution `Pr` of `M`, the map that `f : X ⟶ Y` induces on the homology of
+`X ⊗ Pr` in degree `0` is a monomorphism if and only if `f ⊗ M` is injective. -/
+theorem mono_homologyMap_zero_iff {X Y : ModuleCat.{u} R} (f : X ⟶ Y)
+    (Pr : ProjectiveResolution (ModuleCat.of R M)) :
+    Mono (HomologicalComplex.homologyMap ((torPhi Pr.complex).map f) 0) ↔
+      Function.Injective (LinearMap.rTensor M f.hom) := by
+  let e (X : ModuleCat.{u} R) :
+      ((torPhi Pr.complex).obj X).homology 0 ≅ ModuleCat.of R (X ⊗[R] M) :=
+    ChainComplex.isoHomologyι₀ _ ≪≫ cokerIso Pr X
+  have h : (e X).hom ≫ ModuleCat.ofHom (LinearMap.rTensor M f.hom)
+      = HomologicalComplex.homologyMap ((torPhi Pr.complex).map f) 0 ≫ (e Y).hom := by
+    simp [e, ← opcyclesMap_comp_cokerIso]
+  exact ((MorphismProperty.monomorphisms _).arrow_mk_iso_iff (Arrow.isoMk (e X) (e Y) h)).trans
+    (ModuleCat.mono_iff_injective _)
+
+end DCAG.Flatness.TorComplex
+
+open DCAG.Flatness.TorComplex in
+/-- If `Tor₁^R(Fr, M) = 0` and `P ⊗_R M → Fr ⊗_R M` is injective for a submodule `P` of `Fr`, then
+`Tor₁^R(Fr ⧸ P, M) = 0`. -/
+theorem tor1Vanishes_quotient_of_rTensor_injective
     {Fr : Type u} [AddCommGroup Fr] [Module R Fr] (P : Submodule R Fr)
-    (hrt : Function.Injective (LinearMap.rTensor M P.subtype))
-    (Pr : ProjectiveResolution (ModuleCat.of R M)) :
-    Mono (HomologicalComplex.homologyMap ((shortCx P).map (torPhi Pr.complex)).f 0) := by
+    (hF : Tor1Vanishes R Fr M) (hP : Function.Injective (LinearMap.rTensor M P.subtype)) :
+    Tor1Vanishes R (Fr ⧸ P) M := by
+  let Pr : ProjectiveResolution (ModuleCat.of R M) := ProjectiveResolution.of (ModuleCat.of R M)
   set S := (shortCx P).map (torPhi Pr.complex) with hSdef
-  have hsq : HomologicalComplex.opcyclesMap S.f 0 ≫ (cokerIso Pr (ModuleCat.of R Fr)).hom
-      = (cokerIso Pr (ModuleCat.of R P)).hom ≫ ModuleCat.ofHom (LinearMap.rTensor M P.subtype) := by
-    have hepi : Epi (S.X₁.pOpcycles 0) := inferInstance
-    rw [← cancel_epi (S.X₁.pOpcycles 0)]
-    have hPF : S.X₁.pOpcycles 0 ≫ HomologicalComplex.opcyclesMap S.f 0
-        = S.f.f 0 ≫ S.X₂.pOpcycles 0 := HomologicalComplex.p_opcyclesMap S.f 0
-    have hcfr : S.X₂.pOpcycles 0 ≫ (cokerIso Pr (ModuleCat.of R Fr)).hom = augX Pr (ModuleCat.of R
-        Fr) :=
-      pOpcycles_cokerIso Pr (ModuleCat.of R Fr)
-    have hcp : S.X₁.pOpcycles 0 ≫ (cokerIso Pr (ModuleCat.of R P)).hom = augX Pr (ModuleCat.of R P)
-        :=
-      pOpcycles_cokerIso Pr (ModuleCat.of R P)
-    calc S.X₁.pOpcycles 0 ≫ HomologicalComplex.opcyclesMap S.f 0 ≫
-          (cokerIso Pr (ModuleCat.of R Fr)).hom
-        = (S.X₁.pOpcycles 0 ≫ HomologicalComplex.opcyclesMap S.f 0) ≫
-          (cokerIso Pr (ModuleCat.of R Fr)).hom := by
-          rw [Category.assoc]
-      _ = S.f.f 0 ≫ (S.X₂.pOpcycles 0 ≫ (cokerIso Pr (ModuleCat.of R Fr)).hom) := by
-          rw [hPF, Category.assoc]
-      _ = S.f.f 0 ≫ augX Pr (ModuleCat.of R Fr) := by rw [hcfr]
-      _ = augX Pr (ModuleCat.of R P) ≫ ModuleCat.ofHom (LinearMap.rTensor M P.subtype) :=
-          augX_naturality P Pr
-      _ = (S.X₁.pOpcycles 0 ≫ (cokerIso Pr (ModuleCat.of R P)).hom) ≫
-          ModuleCat.ofHom (LinearMap.rTensor M P.subtype) := by
-          rw [hcp]
-      _ = S.X₁.pOpcycles 0 ≫ (cokerIso Pr (ModuleCat.of R P)).hom ≫
-          ModuleCat.ofHom (LinearMap.rTensor M P.subtype) := by
-          rw [Category.assoc]
-  have hmono_op : Mono (HomologicalComplex.opcyclesMap S.f 0) := by
-    have hrt_mono : Mono (ModuleCat.ofHom (LinearMap.rTensor M P.subtype)) := by
-      rw [ModuleCat.mono_iff_injective]; exact hrt
-    have : HomologicalComplex.opcyclesMap S.f 0
-        = (cokerIso Pr (ModuleCat.of R P)).hom ≫ ModuleCat.ofHom (LinearMap.rTensor M P.subtype)
-            ≫ (cokerIso Pr (ModuleCat.of R Fr)).inv := by
-      rw [← Category.assoc, ← hsq, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    rw [this]
-    have : Mono ((cokerIso Pr (ModuleCat.of R P)).hom ≫ ModuleCat.ofHom (LinearMap.rTensor M
-        P.subtype)) :=
-      mono_comp _ _
-    exact mono_comp _ _
-  have hnat := HomologicalComplex.homologyι_naturality S.f 0
-  have heq : HomologicalComplex.homologyMap S.f 0
-      = S.X₁.homologyι 0 ≫ HomologicalComplex.opcyclesMap S.f 0 ≫ inv (S.X₂.homologyι 0) := by
-    rw [← Category.assoc, ← hnat, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
-  rw [heq]
-  have : Mono (HomologicalComplex.opcyclesMap S.f 0 ≫ inv (S.X₂.homologyι 0)) :=
-    mono_comp _ _
-  exact mono_comp _ _
+  have hS : S.ShortExact := mappedSES_shortExact P Pr
+  have hrel : (ComplexShape.down ℕ).Rel 1 0 := by simp [ComplexShape.down]
+  have hX2 : Limits.IsZero (S.X₂.homology 1) :=
+    Limits.IsZero.of_iso hF (torIsoHomology Pr Fr).symm
+  have e3 := hS.homology_exact₃ 1 0 hrel
+  have hg0 : HomologicalComplex.homologyMap S.g 1 = 0 := hX2.eq_of_src _ _
+  have hδmono : Mono (hS.δ 1 0 hrel) := e3.mono_g hg0
+  have hz : hS.δ 1 0 hrel ≫ HomologicalComplex.homologyMap S.f 0 = 0 := hS.δ_comp 1 0 hrel
+  have hδ0 : hS.δ 1 0 hrel = 0 := by
+    have : Mono (HomologicalComplex.homologyMap S.f 0) :=
+      (mono_homologyMap_zero_iff (ModuleCat.ofHom P.subtype) Pr).mpr hP
+    rw [← cancel_mono (HomologicalComplex.homologyMap S.f 0), Limits.zero_comp, hz]
+  have hX3 : Limits.IsZero (S.X₃.homology 1) := by
+    rw [Limits.IsZero.iff_id_eq_zero, ← cancel_mono (hS.δ 1 0 hrel)]
+    simp [hδ0]
+  exact Limits.IsZero.of_iso hX3 (torIsoHomology Pr (Fr ⧸ P))
 
-/-- Given a short exact sequence `0 → K →[ι] F →[π] N → 0` of `R`-modules with
-`Tor₁^R(F, M) = 0` and `rTensor M ι : K ⊗_R M → F ⊗_R M` injective, we have
-`Tor₁^R(N, M) = 0`. -/
+/-- Given a short exact sequence `0 → K →[ι] F →[π] N → 0` of `R`-modules with `Tor₁^R(F, M) = 0`
+and `rTensor M ι : K ⊗_R M → F ⊗_R M` injective, we have `Tor₁^R(N, M) = 0`. -/
 theorem tor1_vanishes_of_shortExact_rTensor_injective
     {K Fr N : Type u} [AddCommGroup K] [Module R K] [AddCommGroup Fr] [Module R Fr]
     [AddCommGroup N] [Module R N]
@@ -475,48 +368,33 @@ theorem tor1_vanishes_of_shortExact_rTensor_injective
       exact this
     exact Function.Injective.of_comp_right hcompinj hgsurj
   have hquot : Tor1Vanishes R (Fr ⧸ P) M :=
-    tor1_vanishes_of_quotient_rTensor_injective P hF
-      (fun Pr => tor0_homologyMap_mono_of_rTensor_injective P hrt' Pr)
+    tor1Vanishes_quotient_of_rTensor_injective P hF hrt'
   have hiso : ((Tor (ModuleCat.{u} R) 1).obj (ModuleCat.of R N)).obj (ModuleCat.of R M)
       ≅ ((Tor (ModuleCat.{u} R) 1).obj (ModuleCat.of R (Fr ⧸ P))).obj (ModuleCat.of R M) :=
     ((Tor (ModuleCat.{u} R) 1).mapIso e.toModuleIso).app (ModuleCat.of R M)
   exact Limits.IsZero.of_iso hquot hiso
 
-/-- For `R/I`-modules `X, Y` and an `R/I`-linear map `f : X → Y`, if `f ⊗_{R/I} 1` on
-`(R/I) ⊗_R M` is injective then so is `f ⊗_R 1 = rTensor M (f.restrictScalars R)`. -/
-theorem rTensor_restrictScalars_injective
+/-- For `R/I`-modules `X` and `Y` and an `R/I`-linear map `f : X → Y`, the map `f ⊗_R M` is
+injective if and only if `f ⊗_{R/I} ((R/I) ⊗_R M)` is. -/
+theorem rTensor_restrictScalars_injective_iff
     {X Y : Type u} [AddCommGroup X] [Module R X] [Module (R ⧸ I) X] [IsScalarTower R (R ⧸ I) X]
     [AddCommGroup Y] [Module R Y] [Module (R ⧸ I) Y] [IsScalarTower R (R ⧸ I) Y]
-    (f : X →ₗ[R ⧸ I] Y)
-    (hfM : Function.Injective (LinearMap.rTensor ((R ⧸ I) ⊗[R] M) f)) :
-    Function.Injective (LinearMap.rTensor M (f.restrictScalars R)) := by
-  let eX := TensorProduct.AlgebraTensorModule.cancelBaseChange R (R⧸I) (R⧸I) X M
-  let eY := TensorProduct.AlgebraTensorModule.cancelBaseChange R (R⧸I) (R⧸I) Y M
-  have hnat : ∀ t : X ⊗[R⧸I] ((R⧸I) ⊗[R] M),
-      (LinearMap.rTensor M (f.restrictScalars R)) (eX t)
-        = eY ((LinearMap.rTensor ((R⧸I) ⊗[R] M) f) t) := by
-    intro t
-    induction t with
-    | tmul x m' =>
-        induction m' with
-        | tmul a m =>
-            change (LinearMap.rTensor M (f.restrictScalars R)) (eX (x ⊗ₜ[R⧸I] (a ⊗ₜ[R] m)))
-              = eY ((LinearMap.rTensor ((R⧸I) ⊗[R] M) f) (x ⊗ₜ[R⧸I] (a ⊗ₜ[R] m)))
-            rw [TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul]
-            rw [LinearMap.rTensor_tmul, LinearMap.rTensor_tmul]
-            simp only [LinearMap.restrictScalars_apply, map_smul]
-            rw [TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul]
-        | add a b ha hb => simp only [TensorProduct.tmul_add, map_add, ha, hb]
-    | add a b ha hb => simp only [map_add, ha, hb]
-  intro u v huv
-  obtain ⟨u', rfl⟩ := eX.surjective u
-  obtain ⟨v', rfl⟩ := eX.surjective v
-  rw [hnat, hnat] at huv
-  rw [hfM (eY.injective huv)]
+    (f : X →ₗ[R ⧸ I] Y) :
+    Function.Injective (LinearMap.rTensor M (f.restrictScalars R)) ↔
+      Function.Injective (LinearMap.rTensor ((R ⧸ I) ⊗[R] M) f) := by
+  let eX := AlgebraTensorModule.cancelBaseChange R (R ⧸ I) (R ⧸ I) X M
+  let eY := AlgebraTensorModule.cancelBaseChange R (R ⧸ I) (R ⧸ I) Y M
+  have h : AlgebraTensorModule.rTensor R M f ∘ₗ eX.toLinearMap
+      = eY.toLinearMap ∘ₗ LinearMap.rTensor ((R ⧸ I) ⊗[R] M) f := by
+    ext x m
+    simp [eX, eY]
+  have h' : LinearMap.rTensor M (f.restrictScalars R) ∘ eX
+      = eY ∘ LinearMap.rTensor ((R ⧸ I) ⊗[R] M) f := funext fun t ↦ LinearMap.congr_fun h t
+  rw [← EquivLike.injective_comp eX, h', EquivLike.comp_injective]
 
 /-- The base-change `(R/I) ⊗_R M ≅ M/IM` upgraded to an `R/I`-linear equivalence
-(the underlying `R`-linear map is `TensorProduct.quotTensorEquivQuotSMul`). -/
-@[ega "III 1.1.3" "(f)"]
+(the underlying `R`-linear map is `TensorProduct.quotTensorEquivQuotSMul`). See also
+[EGA, III 1.1.3]. -/
 noncomputable def quotTensorRIEquiv :
     (R⧸I) ⊗[R] M ≃ₗ[R⧸I] (M ⧸ (I • (⊤ : Submodule R M))) where
   toFun := TensorProduct.quotTensorEquivQuotSMul M I
@@ -531,8 +409,8 @@ noncomputable def quotTensorRIEquiv :
             = (Ideal.Quotient.mk I (r * s)) ⊗ₜ[R] m by
           rw [TensorProduct.smul_tmul', smul_eq_mul, ← map_mul]]
       rw [quotTensorEquivQuotSMul_mk_tmul, quotTensorEquivQuotSMul_mk_tmul]
-      simp only [RingHom.id_apply, mul_smul]
-      rfl
+      rw [mul_smul, Submodule.Quotient.mk_smul]
+      exact (Submodule.Quotient.mk_smul _ _ _).symm
     · intro a b ha hb
       simp only [map_add, smul_add, ha, hb]
   invFun := (TensorProduct.quotTensorEquivQuotSMul M I).symm
@@ -540,9 +418,8 @@ noncomputable def quotTensorRIEquiv :
   right_inv := (TensorProduct.quotTensorEquivQuotSMul M I).right_inv
 
 /-- For an `R/I`-submodule `P ≤ Fr` of an `R/I`-module `Fr`, the `R`-linear map
-`rTensor M (P.subtype.restrictScalars R) : P ⊗_R M → Fr ⊗_R M` is injective, provided `M/IM` is
-flat over `R/I`. -/
-@[sga "3 VIB 11.7" "special case"]
+`rTensor M (P.subtype.restrictScalars R) : P ⊗_R M → Fr ⊗_R M` is injective, provided `M/IM` is flat
+over `R/I`. See also [SGA, 3 VIB 11.7]. -/
 theorem rTensor_subtype_restrictScalars_injective
     {Fr : Type u} [AddCommGroup Fr] [Module R Fr] [Module (R ⧸ I) Fr] [IsScalarTower R (R ⧸ I) Fr]
     (P : Submodule (R ⧸ I) Fr)
@@ -552,44 +429,32 @@ theorem rTensor_subtype_restrictScalars_injective
     Module.Flat.of_linearEquiv (quotTensorRIEquiv I)
   have hfM : Function.Injective (LinearMap.rTensor ((R⧸I) ⊗[R] M) P.subtype) :=
     Module.Flat.rTensor_preserves_injective_linearMap P.subtype Subtype.coe_injective
-  exact rTensor_restrictScalars_injective I P.subtype hfM
+  exact (rTensor_restrictScalars_injective_iff I P.subtype).mpr hfM
 
-set_option backward.isDefEq.respectTransparency false in
-/-- `Finsupp.mapRange` of an exact pair of linear maps is exact (computed
-componentwise; `ι →₀ -` is exact). -/
+/-- If `f` and `g` are exact, then so are the maps they induce on `ι →₀ -`. -/
 theorem finsupp_mapRange_exact (ι : Type u) {A B C : Type u}
     [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B] [AddCommGroup C] [Module R C]
     (f : A →ₗ[R] B) (g : B →ₗ[R] C) (h : Function.Exact f g) :
-    Function.Exact ((Finsupp.mapRange.linearMap f : (ι →₀ A) →ₗ[R] (ι →₀ B)))
+    Function.Exact (Finsupp.mapRange.linearMap f : (ι →₀ A) →ₗ[R] (ι →₀ B))
       (Finsupp.mapRange.linearMap g) := by
   classical
-  rw [LinearMap.exact_iff] at h ⊢
-  apply le_antisymm
-  · intro x hx
-    rw [LinearMap.mem_ker] at hx
-    have hxi : ∀ i, g (x i) = 0 := by
-      intro i; have := Finsupp.ext_iff.mp hx i
-      simpa [Finsupp.mapRange.linearMap, Finsupp.mapRange_apply] using this
-    have hpre : ∀ i, ∃ a : A, f a = x i := by
-      intro i; have : x i ∈ g.ker := by rw [LinearMap.mem_ker]; exact hxi i
-      rw [h] at this; exact this
-    choose F hF using hpre
-    set F' : ι → A := fun i => if i ∈ x.support then F i else 0 with hF'def
-    have hF'x : ∀ i, f (F' i) = x i := by
-      intro i
-      by_cases hi : i ∈ x.support
-      · simp only [hF'def, hi, ite_true]; exact hF i
-      · simp only [hF'def, hi, ite_false, map_zero]
-        rw [Finsupp.mem_support_iff, not_not] at hi; exact hi.symm
-    refine ⟨Finsupp.onFinset x.support F' ?_, ?_⟩
-    · intro i hi; by_contra hni; apply hi; simp only [hF'def, hni, ite_false]
-    · apply Finsupp.ext; intro i; change f (F' i) = x i; exact hF'x i
-  · rintro _ ⟨y, rfl⟩
-    rw [LinearMap.mem_ker]; apply Finsupp.ext; intro i; change g (f (y i)) = 0
-    have : f (y i) ∈ f.range := ⟨y i, rfl⟩
-    rw [← h, LinearMap.mem_ker] at this; exact this
+  intro x
+  constructor
+  · intro hx
+    have hs (b : B) : ∃ a : A, (b = 0 → a = 0) ∧ (g b = 0 → f a = b) := by
+      by_cases hb : b = 0
+      · exact ⟨0, by simp [hb]⟩
+      · by_cases hg : g b = 0
+        · obtain ⟨a, ha⟩ := (h b).mp hg
+          exact ⟨a, by simp [hb], fun _ ↦ ha⟩
+        · exact ⟨0, by simp [hg]⟩
+    choose s hs₀ hs₁ using hs
+    refine ⟨x.mapRange s (hs₀ 0 rfl), Finsupp.ext fun i ↦ ?_⟩
+    simpa using hs₁ _ (by simpa using DFunLike.congr_fun hx i)
+  · rintro ⟨y, rfl⟩
+    ext i
+    simpa using h.apply_apply_eq_zero (y i)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of `TensorProduct.finsuppLeft` in the second tensor factor:
 `finsuppLeft ∘ lTensor (ι →₀ S) φ = mapRange (lTensor S φ) ∘ finsuppLeft`. -/
 theorem finsuppLeft_lTensor_conj (ι : Type u) [DecidableEq ι] (S : Type u)
@@ -605,7 +470,7 @@ theorem finsuppLeft_lTensor_conj (ι : Type u) [DecidableEq ι] (S : Type u)
     LinearMap.coe_restrictScalars, Finsupp.lsingle_apply, LinearEquiv.coe_coe,
     LinearMap.lTensor_tmul]
   rw [TensorProduct.finsuppLeft_apply_tmul, TensorProduct.finsuppLeft_apply_tmul]
-  simp [Finsupp.sum_single_index, Finsupp.mapRange.linearMap, LinearMap.lTensor_tmul]
+  simp [Finsupp.sum_single_index]
 
 /-- `TensorProduct.finsuppLeft` conjugates `lTensor (ι →₀ S) φ` to
 `Finsupp.mapRange (lTensor S φ)`. -/
@@ -624,53 +489,35 @@ theorem finsuppLeft_lTensor_sq (ι : Type u) [DecidableEq ι] (S : Type u)
   rw [LinearEquiv.apply_symm_apply] at key
   rw [← key, LinearEquiv.symm_apply_apply]
 
-set_option backward.isDefEq.respectTransparency false in
-open Tor1VanishesAux in
+open DCAG.Flatness.TorComplex in
 /-- Exactness in degree `1` of the tensored complex passes to direct sums: if `S ⊗ Pr` is exact at
 degree `1`, so is `(ι →₀ S) ⊗ Pr`. -/
 theorem tor1_finsupp_exactAt (ι : Type u) (S : Type u) [AddCommGroup S] [Module R S]
     (Pr : HomologicalComplex (ModuleCat.{u} R) (ComplexShape.down ℕ))
     (hCexact : ((torPhi Pr).obj (ModuleCat.of R S)).ExactAt 1) :
     ((torPhi Pr).obj (ModuleCat.of R (ι →₀ S))).ExactAt 1 := by
-  classical
-  set C := (torPhi Pr).obj (ModuleCat.of R S) with hCdef
-  set D := (torPhi Pr).obj (ModuleCat.of R (ι →₀ S)) with hDdef
   have hp1 : (ComplexShape.down ℕ).prev 1 = 2 :=
     (ComplexShape.down ℕ).prev_eq' (by simp [ComplexShape.down] : (ComplexShape.down ℕ).Rel 2 1)
   have hn1 : (ComplexShape.down ℕ).next 1 = 0 :=
     (ComplexShape.down ℕ).next_eq' (by simp [ComplexShape.down] : (ComplexShape.down ℕ).Rel 1 0)
-  rw [HomologicalComplex.exactAt_iff' C 2 1 0 hp1 hn1] at hCexact
-  rw [HomologicalComplex.exactAt_iff' D 2 1 0 hp1 hn1]
-  have hCfun : Function.Exact (LinearMap.lTensor S (ModuleCat.Hom.hom (Pr.d 2 1)))
-      (LinearMap.lTensor S (ModuleCat.Hom.hom (Pr.d 1 0))) := by
-    have h : Function.Exact (ModuleCat.Hom.hom (C.d 2 1)) (ModuleCat.Hom.hom (C.d 1 0)) :=
+  classical
+  rw [HomologicalComplex.exactAt_iff' _ 2 1 0 hp1 hn1] at hCexact ⊢
+  have hS : Function.Exact (LinearMap.lTensor S (Pr.d 2 1).hom)
+      (LinearMap.lTensor S (Pr.d 1 0).hom) := by
+    have h : Function.Exact (((torPhi Pr).obj (ModuleCat.of R S)).d 2 1).hom
+        (((torPhi Pr).obj (ModuleCat.of R S)).d 1 0).hom :=
       (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp hCexact
-    rwa [hCdef, torPhi_d_hom, torPhi_d_hom] at h
-  have hSfun : Function.Exact
-      (Finsupp.mapRange.linearMap (LinearMap.lTensor S (ModuleCat.Hom.hom (Pr.d 2 1))) : (ι →₀ _)
-          →ₗ[R] _)
-      (Finsupp.mapRange.linearMap (LinearMap.lTensor S (ModuleCat.Hom.hom (Pr.d 1 0)))) :=
-    finsupp_mapRange_exact ι _ _ hCfun
-  let Sf := ModuleCat.ofHom (Finsupp.mapRange.linearMap (LinearMap.lTensor S (ModuleCat.Hom.hom
-      (Pr.d 2 1))) : (ι →₀ (S ⊗[R] (Pr.X 2))) →ₗ[R] (ι →₀ (S ⊗[R] (Pr.X 1))))
-  let Sg := ModuleCat.ofHom (Finsupp.mapRange.linearMap (LinearMap.lTensor S (ModuleCat.Hom.hom
-      (Pr.d 1 0))) : (ι →₀ (S ⊗[R] (Pr.X 1))) →ₗ[R] (ι →₀ (S ⊗[R] (Pr.X 0))))
-  have hSfg : Sf ≫ Sg = 0 := by
-    apply ModuleCat.hom_ext; apply LinearMap.ext; intro z; exact hSfun.apply_apply_eq_zero z
-  let Sfin : ShortComplex (ModuleCat.{u} R) := ShortComplex.mk Sf Sg hSfg
-  have hSfinExact : Sfin.Exact :=
-    (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mpr hSfun
-  have hiso : Sfin ≅ D.sc' 2 1 0 := by
-    refine ShortComplex.isoMk
+    rwa [torPhi_d_hom, torPhi_d_hom] at h
+  have hι := finsupp_mapRange_exact ι _ _ hS
+  refine ShortComplex.exact_of_iso (S₁ := .moduleCatMk _ _ hι.linearMap_comp_eq_zero)
+    (ShortComplex.isoMk
       (TensorProduct.finsuppLeft R R S (Pr.X 2) ι).symm.toModuleIso
       (TensorProduct.finsuppLeft R R S (Pr.X 1) ι).symm.toModuleIso
-      (TensorProduct.finsuppLeft R R S (Pr.X 0) ι).symm.toModuleIso ?_ ?_
-    all_goals
-      apply ModuleCat.hom_ext
-      exact finsuppLeft_lTensor_sq ι S _ _ _
-  exact ShortComplex.exact_of_iso hiso hSfinExact
+      (TensorProduct.finsuppLeft R R S (Pr.X 0) ι).symm.toModuleIso ?_ ?_)
+    ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mpr hι)
+  all_goals exact ModuleCat.hom_ext (finsuppLeft_lTensor_sq ι S _ _ _)
 
-open Tor1VanishesAux in
+open DCAG.Flatness.TorComplex in
 /-- `Tor₁` vanishes on a free `R ⧸ I`-module: if `Tor₁^R(R ⧸ I, M) = 0` then
 `Tor₁^R(ι →₀ (R ⧸ I), M) = 0`, since `Tor₁` commutes with direct sums in its first variable. -/
 theorem tor1_vanishes_finsupp (ι : Type u) (H2 : Tor1Vanishes R (R ⧸ I) M) :
@@ -708,7 +555,7 @@ theorem exists_free_presentation_of_smul_eq_bot
     rw [hN] at this; simpa using this
   let hRI : Module (R ⧸ I) N := htor.module
   have hST : IsScalarTower R (R ⧸ I) N := by
-    refine ⟨fun r x n => ?_⟩
+    refine ⟨fun r x n ↦ ?_⟩
     obtain ⟨r', rfl⟩ := Ideal.Quotient.mk_surjective x
     rw [show (Ideal.Quotient.mk I r' : R ⧸ I) • n = r' • n from rfl, ← smul_assoc]; rfl
   let Fr := N →₀ (R ⧸ I)
@@ -725,14 +572,12 @@ theorem exists_free_presentation_of_smul_eq_bot
     change π (Finsupp.single n 1) = n
     rw [Finsupp.linearCombination_single]; simp
   · rw [LinearMap.exact_iff]
-    show LinearMap.ker (π.restrictScalars R) = LinearMap.range (Ksub.subtype.restrictScalars R)
     apply le_antisymm
     · intro x hx; exact ⟨⟨x, hx⟩, rfl⟩
     · rintro _ ⟨⟨y, hy⟩, rfl⟩; exact hy
 
 /-- If `M ⧸ IM` is flat over `R ⧸ I` and `Tor₁^R(R ⧸ I, M) = 0`, then `Tor₁^R(N, M) = 0` for every
-`R`-module `N` annihilated by `I`. -/
-@[sga "1 IV 5.2" "B = A/I: (ii) ⇒ (i)", sga "1 IV 5.3" "special case", sga "3 VIB 12.7" "partial"]
+`R`-module `N` annihilated by `I`. See also [SGA, 1 IV 5.3], [SGA, 3 VIB 12.7], [SGA, 1 IV 5.2]. -/
 theorem tor1_vanishes_of_smul_eq_bot
     (H1 : Module.Flat (R ⧸ I) (M ⧸ (I • (⊤ : Submodule R M))))
     (H2 : Tor1Vanishes R (R ⧸ I) M)

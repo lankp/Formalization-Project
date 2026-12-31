@@ -2,80 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/KFlatIntoKInjectiveIsKInjective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.InternalHom.CurryingIsomorphism
-public import Preliminaries.CohomologyOnSites.InternalHom.FromKFlatIntoKInjective
+public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
+public import Preliminaries.CohomologyOfSheaves.KFlat.Defs
+public import Preliminaries.CohomologyOnSites.InternalHom.CurryingHomEquiv
 import Preliminaries.Tags.StacksAttribute
 
-/-! # The internal Hom complex from a K-flat complex into a K-injective complex is K-injective
+/-!
+# The internal Hom complex from a K-flat into a K-injective complex
 
-Let `(C, O)` be a ringed site, let `L` be a K-flat complex of `O`-modules and let `I` be a
-K-injective complex of `O`-modules. **Stacks 0A96** asserts that the internal Hom complex
-`SheafHom(L, I)` of Stacks 0A8Z is again K-injective.
-
-`DCAG.Ch21.Sec34.InternalHomOfKFlatIntoKInjective` proves this with the currying
-isomorphism of Stacks 0A90 as an explicit hypothesis, in exactly the shape the `iso` field of
-that construction provides it, and
-`DCAG.Ch21.Sec34.CurryingIsoOfHomComplexes` constructs that isomorphism. This file
-supplies the one to the other.
+Let `(C, O)` be a ringed site, `L` a K-flat and `I` a K-injective complex of `O`-modules. Then
+`SheafHom(L, I)` is K-injective.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.isKInjective_sheafHomComplex_of_isKFlat`: Stacks 0A96.
-
-## Implementation notes
-
-The hypothesis discharged is a family of isomorphisms indexed by the first complex, so the
-currying isomorphism is supplied pointwise as
-`fun K ↦ AlgebraicGeometry.RingedSite.sheafHomTensorCurryIso X K L I`; neither the induced maps
-of internal Hom complexes nor their naturality is used.
-
-The two files whose hypotheses meet here spell the quantified
-`CategoryTheory.HomologicalComplex.HasMapBifunctor` assumption differently — one over
-`CochainComplex`, the other over `HomologicalComplex _ (ComplexShape.up ℤ)`. The two are the same
-assumption, `CochainComplex` being an abbreviation, so a single binder in the
-`HomologicalComplex` spelling serves both and no bridging instance is needed. Sheafification is
-assumed in the strong form `CategoryTheory.HasSheafify`, as in the file proving the implication;
-the construction of the isomorphism needs only `CategoryTheory.HasWeakSheafify`, which the
-strong form provides.
+* `AlgebraicGeometry.RingedSite.isKInjective_sheafHomComplex_of_isKFlat`: this statement.
 
 ## References
 
 * [Stacks Project, Tag 0A96](https://stacks.math.columbia.edu/tag/0A96)
-* [Stacks Project, Tag 0A90](https://stacks.math.columbia.edu/tag/0A90)
-* [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits Opposite
+open CategoryTheory CochainComplex CochainComplex.HomComplex
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 namespace AlgebraicGeometry.RingedSite
 
 universe u
 
 variable (X : RingedSite.{u, u, u})
-  [HasSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u,
-    u} X.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)]
+  [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **Stacks 0A96.** The internal Hom complex `SheafHom(L, I)` from a K-flat complex `L` of
-`O`-modules into a K-injective complex `I` of `O`-modules is K-injective. -/
+/-- If `L` is K-flat and `I` is K-injective, then `SheafHom(L, I)` is K-injective. -/
 @[stacks 0A96]
 theorem isKInjective_sheafHomComplex_of_isKFlat
-    (L I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (L I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     (hL : DCAG.SheafOfModules.IsKFlat X.O L) [I.IsKInjective] :
-    (sheafHomComplex X L I).obj.IsKInjective :=
-  isKInjective_sheafHomComplex_of_curryIso X L I hL fun K ↦ sheafHomTensorCurryIso X K L I
+    (sheafHomComplex X L I).obj.IsKInjective := by
+  refine ⟨fun {K} f hK ↦ ?_⟩
+  obtain ⟨z, hz⟩ := Cochain.equivHomotopy _ _
+    (IsKInjective.homotopyZero (curryHomEquiv X K L I f) (hL K hK))
+  have h := curryCochainEquiv_delta X K L I (-1) ((curryCochainEquiv X K L I (-1)).symm z)
+  rw [AddEquiv.apply_symm_apply] at h
+  rw [Cochain.ofHom_zero, add_zero] at hz
+  refine ⟨(Cochain.equivHomotopy f 0).symm ⟨(curryCochainEquiv X K L I (-1)).symm z, ?_⟩⟩
+  rw [Cochain.ofHom_zero, add_zero]
+  apply (curryCochainEquiv X K L I 0).injective
+  exact (Cocycle.cochain_ofHom_homOf_eq_coe _).symm.trans (hz.trans h)
 
 end AlgebraicGeometry.RingedSite
 

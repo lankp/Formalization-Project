@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.CompactObjects
 public import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
 public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.KProjective
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.GrothendieckModel
@@ -107,7 +108,7 @@ theorem eventuallyHomZero_singleFunctor_regularModule :
     EventuallyHomZero
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A))
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) := by
-  refine ⟨1, fun n hn f ↦ singleFunctor_regularModule_hom_eq_zero A ?_ f⟩
+  refine eventuallyHomZero_iff.mpr ⟨1, fun n hn f ↦ singleFunctor_regularModule_hom_eq_zero A ?_ f⟩
   exact DerivedCategory.TStructure.t.le_monotone (by lia) _
     (DerivedCategory.TStructure.t.le_shift 0 n (-n) (by lia) _
       (singleFunctor_regularModule_mem_le_zero A))
@@ -185,10 +186,12 @@ theorem isCompactAb_of_isPerfect {A : Type u} [CommRing A] {X : DerivedCategory 
   have : IsCompactObject.{u} X :=
     (DCAG.Perfect.AnyModel.isPerfect_iff_isCompactObject_max.{u, u} X).1 hX
   refine DCAG.CategoricalPreliminaries.isCompactAb_of_factorsFinitelyOfSize _
-    (DCAG.CategoricalPreliminaries.factorsFinitelyOfSize_enlarge.{u} X fun J E c hc q ↦ ?_)
+    (DCAG.CategoricalPreliminaries.factorsFinitelyOfSize_enlarge.{u} X
+      (DCAG.CategoricalPreliminaries.factorsFinitelyOfSize_iff.mpr fun J E c hc q ↦ ?_))
   obtain ⟨s, a, rfl⟩ := DCAG.Perfect.exists_sum_cofan_of_isCompactObject X c.inj
     (hc.ofIsoColimit (Cofan.ext (Iso.refl _) fun j ↦ by simp)) q
-  exact sum_mem fun j _ ↦ AddSubgroup.subset_closure ⟨j, a j, rfl⟩
+  exact sum_mem fun j _ ↦ AddSubgroup.subset_closure
+    (DCAG.CategoricalPreliminaries.mem_legMaps_iff.mpr ⟨j, a j, rfl⟩)
 
 end StandardModel
 

@@ -58,11 +58,11 @@ theorem exists_hom_shift_ne_zero_of_homology (E : DerivedCategory C) (a b : ℤ)
   let p : E ⟶ (singleFunctor C b).obj M := (t.truncGEπ b).app E ≫ eV.hom
   let q : (singleFunctor C a).obj N ⟶ E := eW.inv ≫ (t.truncLEι a).app E
   have hp : IsIso ((homologyFunctor C b).map p) := by
-    have := isIso_homologyFunctor_map_truncGEπ b b le_rfl E
+    have := DerivedCategory.isIso_homologyMap_truncGEπ_app b b le_rfl E
     rw [Functor.map_comp]
     infer_instance
   have hq : IsIso ((homologyFunctor C a).map q) := by
-    have := DCAG.SmallDerivedCategory.isIso_homologyFunctor_map_truncLEι E a a le_rfl
+    have := DerivedCategory.isIso_homologyMap_truncLEι_app a a le_rfl E
     rw [Functor.map_comp]
     infer_instance
   let α := asIso ((homologyFunctor C b).map p) ≪≫ (singleFunctorCompHomologyFunctorIso C b).app M

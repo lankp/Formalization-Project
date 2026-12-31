@@ -2,65 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DerivedHomothety/Homothety.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.Dualizing.Biduality
-public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
 
 /-!
-# The derived homothety of a dualizing complex is invertible
+# The homothety of a dualizing complex is an isomorphism
 
-Let `R` be a commutative ring and `ω` an object of `D(R)`. The *derived homothety* at `ω` is the
-canonical morphism `R ⟶ RHom_R(ω, ω)`, obtained by transposing the left unitor along the
-derived-Hom adjunction; invertibility of that morphism is one of the two hypotheses of the
-biduality criterion `Dualizing.isIso_dualizingBidualityMor` of [stacks 0A7C].
-
-The hypothesis is supposed to be supplied by the third field of `Dualizing.IsDualizingComplex`
-([stacks 0A7B]), which says instead that the *chain-level* scalar homothety
-`R[0] ⟶ Hom^•_R(I, I)` is a quasi-isomorphism for every bounded complex of injectives `I`
-representing `ω`. Those two statements are not the same shape, and the identification between
-them is what this file supplies.
-
-`Dualizing.isIso_derivedHomothety_of_quasiIso` already reduces invertibility of the derived
-homothety to a chain-level quasi-isomorphism, but the chain map it asks about is
-`Φ ≫ ((λ ≫ f)_*)`, a composite of the morphism of [stacks 0A62] with postcomposition, and its
-source complex must be K-flat while a bounded complex of injectives is not. The bridge is
-therefore in two steps. First, the scalar homothety is identified with the `Φ`-composite
-(`Dualizing.homothetyModel_precomp`): both send a scalar `a` to the cochain `a • f`, so the
-identity holds componentwise once both sides are written as honest cochain composites. Second,
-the source is moved from `I` to a K-flat complex: a K-flat resolution `f : L ⟶ I` of the
-injective representative itself is a quasi-isomorphism, and precomposition with a
-quasi-isomorphism is a quasi-isomorphism of Hom complexes when the target is K-injective
-(`DCAG.DerivedHom.Construction.precomp_quasiIso_of_isKInjective`), so the `Φ`-composite out
-of `L` is a quasi-isomorphism as soon as the scalar homothety of `I` is one.
-
-The scalar homothety appears in three guises, differing only in which category the source lives
-in: `Dualizing.homothety` is valued in universe-lifted abelian groups, which is the form
-[stacks 0A7B] uses; `Dualizing.homothetyAddGrp` drops the lift; and `Dualizing.homothetyModel` is
-`R`-module valued, which is the form `DCAG.HomComplex.TensorHomMap.precomp` acts on.
-Quasi-isomorphy is the same condition for all three, because the universe lift and the forgetful
-functor `ModuleCat R ⥤ AddCommGrpCat` both preserve homology and are faithful on the relevant
-isomorphisms.
+Let `R` be a commutative ring and `ω` an object of `D(R)` that is represented by a bounded below
+complex `I` of injectives. If the map of complexes `R ⟶ Hom(I, I)` that sends `a` to `a • 𝟙` is a
+quasi-isomorphism, the homothety `R ⟶ RHom_R(ω, ω)` is an isomorphism. So it is one for a dualizing
+complex.
 
 ## Main definitions
 
-* `Dualizing.homothetyModel` — the scalar homothety `R[0] ⟶ Hom^•_R(I, I)` in complexes of
-  `R`-modules.
-* `Dualizing.homothetyAddGrp` — the same map in complexes of abelian groups.
+* `Dualizing.homothetyModel` and `Dualizing.homothetyAddGrp`: the map of complexes, of modules and
+  of abelian groups.
 
 ## Main results
 
-* `Dualizing.quasiIso_homothetyModel_iff` and `Dualizing.quasiIso_homothetyAddGrp_iff` — the three
-  guises of the scalar homothety are quasi-isomorphisms together.
-* `Dualizing.homothetyModel_precomp` — the scalar homothety followed by precomposition with
-  `f : P ⟶ I` is the `Φ`-composite of [stacks 0A62] out of `P`.
-* `Dualizing.isIso_derivedHomothety_of_injectiveRepresentative` — the derived homothety at `ω` is
-  invertible as soon as the scalar homothety of one bounded-below complex of injectives
-  representing `ω` is a quasi-isomorphism.
-* `Dualizing.isIso_derivedHomothety_of_isDualizingComplex` — hence it is invertible for a
-  dualizing complex.
+* `Dualizing.quasiIso_homothetyModel_iff`: the first is a quasi-isomorphism if and only if the map
+  of `Dualizing.IsDualizingComplex` is.
+* `Dualizing.homothetyModel_precomp`: its composition with the restriction along `P ⟶ I`.
+* `Dualizing.isIso_derivedHomothety_of_injectiveRepresentative`: the first statement above.
+* `Dualizing.isIso_derivedHomothety_of_isDualizingComplex`: the statement for dualizing complexes.
 
 ## References
 
@@ -82,10 +49,7 @@ namespace Dualizing
 
 variable {R : Type w} [CommRing R]
 
-/-! ### The scalar homothety in complexes of modules and of abelian groups -/
-
-/-- The scalar homothety `R[0] ⟶ Hom^•_R(I, I)`, as a morphism of complexes of `R`-modules: in
-degree zero it sends `a` to the cochain `a • 𝟙 I`, and all other degrees are zero. -/
+/-- The morphism `R ⟶ Hom(I, I)` of complexes of modules that sends `a` to `a • 𝟙`. -/
 def homothetyModel (I : CochainComplex (ModuleCat.{w} R) ℤ) :
     (CochainComplex.singleFunctor (ModuleCat.{w} R) 0).obj (ModuleCat.of R R) ⟶
       CochainComplex.HomComplexR R I I :=
@@ -103,7 +67,7 @@ def homothetyModel (I : CochainComplex (ModuleCat.{w} R) ℤ) :
         (a • CochainComplex.HomComplex.Cochain.ofHom (𝟙 I)) = 0
       simp)
 
-/-- In degree zero, `Dualizing.homothetyModel I` sends `a` to the cochain `a • 𝟙 I`. -/
+/-- In degree zero the morphism `homothetyModel I` sends `a` to `a • 𝟙`. -/
 @[simp]
 theorem homothetyModel_f_zero_apply (I : CochainComplex (ModuleCat.{w} R) ℤ)
     (a : ((CochainComplex.singleFunctor (ModuleCat.{w} R) 0).obj (ModuleCat.of R R)).X 0) :
@@ -112,9 +76,7 @@ theorem homothetyModel_f_zero_apply (I : CochainComplex (ModuleCat.{w} R) ℤ)
         CochainComplex.HomComplex.Cochain.ofHom (𝟙 I) :=
   rfl
 
-/-- The scalar homothety `R[0] ⟶ Hom^•(I, I)` in complexes of abelian groups: the image of
-`Dualizing.homothetyModel` under the forgetful functor, before the universe lift that
-`Dualizing.homothety` carries. -/
+/-- The morphism `R ⟶ Hom(I, I)` of complexes of abelian groups that sends `a` to `a • 𝟙`. -/
 def homothetyAddGrp (I : CochainComplex (ModuleCat.{w} R) ℤ) :
     (CochainComplex.singleFunctor AddCommGrpCat 0).obj (AddCommGrpCat.of R) ⟶
       CochainComplex.HomComplex I I :=
@@ -130,7 +92,7 @@ def homothetyAddGrp (I : CochainComplex (ModuleCat.{w} R) ℤ) :
         (a • CochainComplex.HomComplex.Cochain.ofHom (𝟙 I)) = 0
       simp)
 
-/-- In degree zero, `Dualizing.homothetyAddGrp I` sends `a` to the cochain `a • 𝟙 I`. -/
+/-- In degree zero the morphism `homothetyAddGrp I` sends `a` to `a • 𝟙`. -/
 @[simp]
 theorem homothetyAddGrp_f_zero_apply (I : CochainComplex (ModuleCat.{w} R) ℤ)
     (a : ((CochainComplex.singleFunctor AddCommGrpCat 0).obj (AddCommGrpCat.of R)).X 0) :
@@ -139,8 +101,8 @@ theorem homothetyAddGrp_f_zero_apply (I : CochainComplex (ModuleCat.{w} R) ℤ)
         CochainComplex.HomComplex.Cochain.ofHom (𝟙 I) :=
   rfl
 
-/-- Quasi-isomorphy of a morphism `g` is detected after applying a homology-preserving functor
-reflecting isomorphisms, when `g` factors through a quasi-isomorphism into the image. -/
+/-- Let `F` be a functor that preserves homology and reflects isomorphisms, and `s` a
+quasi-isomorphism. Then `φ` is a quasi-isomorphism if and only if `s` followed by `F(φ)` is. -/
 private theorem quasiIso_iff_of_comp_map {C D : Type*} [Category C] [Category D] [Abelian C]
     [Abelian D] (F : C ⥤ D) [F.Additive] [F.PreservesHomology]
     [F.ReflectsIsomorphisms]
@@ -151,9 +113,8 @@ private theorem quasiIso_iff_of_comp_map {C D : Type*} [Category C] [Category D]
     QuasiIso φ ↔ QuasiIso g := by
   rw [← hg, quasiIso_iff_comp_left, quasiIso_map_iff_of_preservesHomology]
 
-/-- Dropping the universe lift does not change quasi-isomorphy of the scalar homothety: the lift
-of `Dualizing.homothetyAddGrp` is `Dualizing.homothety` up to the canonical identification of the
-lifted single complex, and the lift preserves homology. -/
+/-- The map `homothetyAddGrp I` is a quasi-isomorphism if and only if `homothety I`, its lift to a
+larger universe, is. -/
 theorem quasiIso_homothetyAddGrp_iff (I : CochainComplex (ModuleCat.{w} R) ℤ) :
     QuasiIso (homothetyAddGrp I) ↔ QuasiIso (homothety I) := by
   refine quasiIso_iff_of_comp_map AddCommGrpCat.uliftFunctor.{w, w} _
@@ -162,7 +123,7 @@ theorem quasiIso_homothetyAddGrp_iff (I : CochainComplex (ModuleCat.{w} R) ℤ) 
   ext a
   rfl
 
-/-- Forgetting the module structure does not change quasi-isomorphy of the scalar homothety. -/
+/-- The map `homothetyModel I` is a quasi-isomorphism if and only if `homothety I` is. -/
 theorem quasiIso_homothetyModel_iff (I : CochainComplex (ModuleCat.{w} R) ℤ) :
     QuasiIso (homothetyModel I) ↔ QuasiIso (homothety I) := by
   rw [← quasiIso_homothetyAddGrp_iff]
@@ -172,11 +133,8 @@ theorem quasiIso_homothetyModel_iff (I : CochainComplex (ModuleCat.{w} R) ℤ) :
   ext a
   rfl
 
-/-! ### Identification with the morphism of [stacks 0A62] -/
-
-/-- The left unitor of the monoidal structure on cochain complexes, read on an element of the
-tensor product with the unit: it is scalar multiplication through the identification of the
-degree-zero term of the unit complex with `R`. -/
+/-- The isomorphism of the tensor product of the unit and a complex with the complex sends `a ⊗ x`
+to `a x`. -/
 theorem singleUnitorTensor_apply (I : CochainComplex (ModuleCat.{w} R) ℤ) (n : ℤ)
     (a : (𝟙_ (CochainComplex (ModuleCat.{w} R) ℤ)).X 0) (x : I.X n) :
     ((λ_ I).hom.f n).hom ((ιTensorObj _ I 0 n n (zero_add n)).hom (a ⊗ₜ[R] x)) =
@@ -196,9 +154,9 @@ theorem singleUnitorTensor_apply (I : CochainComplex (ModuleCat.{w} R) ℤ) (n :
     simp
   exact ConcreteCategory.congr_hom hh (a ⊗ₜ[R] x)
 
-/-- The scalar homothety of `I` followed by precomposition with `f : P ⟶ I` is the composite of
-the morphism `Φ` of [stacks 0A62] with postcomposition by `(λ_ P).hom ≫ f`: both send a scalar
-`a` to the cochain `a • f`. -/
+/-- Let `f : P ⟶ I`. The map `homothetyModel I`, followed by the restriction along `f`, sends `a` to
+`a • f`. It is the transpose of the identity of `R ⊗ P`, followed by the morphism `R ⊗ P = P ⟶ I`.
+-/
 theorem homothetyModel_precomp {P I : CochainComplex (ModuleCat.{w} R) ℤ} (f : P ⟶ I) :
     homothetyModel I ≫ DCAG.HomComplex.TensorHomMap.precomp R P I I f =
       DCAG.HomComplex.TensorHomMap.Phi R (𝟙_ (CochainComplex (ModuleCat.{w} R) ℤ)) P ≫
@@ -209,9 +167,6 @@ theorem homothetyModel_precomp {P I : CochainComplex (ModuleCat.{w} R) ℤ} (f :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro a
-  -- Name both sides as composites of cochains before touching their components: the carrier of
-  -- `(HomComplexR R P I).X 0` is only definitionally `Cochain P I 0`, and the component lemmas
-  -- below do not match through that.
   change (CochainComplex.HomComplex.Cochain.ofHom f).comp
       (((singleObjXSelf (ComplexShape.up ℤ) 0 (ModuleCat.of R R)).hom.hom a) •
         CochainComplex.HomComplex.Cochain.ofHom (𝟙 I)) (zero_add 0) =
@@ -222,28 +177,24 @@ theorem homothetyModel_precomp {P I : CochainComplex (ModuleCat.{w} R) ℤ} (f :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  rw [CochainComplex.HomComplex.Cochain.comp_v _ _ (zero_add 0) n n n (by omega) (by omega),
+  rw [CochainComplex.HomComplex.Cochain.comp_v _ _ (zero_add 0) n n n (by lia) (by lia),
     CochainComplex.HomComplex.Cochain.ofHom_v,
-    CochainComplex.HomComplex.Cochain.comp_v _ _ (add_zero 0) n n n (by omega) (by omega),
+    CochainComplex.HomComplex.Cochain.comp_v _ _ (add_zero 0) n n n (by lia) (by lia),
     CochainComplex.HomComplex.Cochain.ofHom_v, DCAG.HomComplex.TensorHomMap.Phiv_v]
   simp only [ModuleCat.comp_apply, comp_f, DCAG.HomComplex.TensorHomMap.tmulLeft_apply]
   rw [CochainComplex.HomComplex.Cochain.smul_v, CochainComplex.HomComplex.Cochain.ofHom_v,
     singleUnitorTensor_apply]
   exact ((f.f n).hom.map_smul _ _).symm
 
-/-! ### Invertibility of the derived homothety -/
-
-/-- **The derived homothety of [stacks 0A7C] is invertible as soon as the scalar homothety of one
-injective representative is a quasi-isomorphism.** If `I` is a bounded-below complex of
-injective `R`-modules representing `ω` whose scalar homothety `R[0] ⟶ Hom^•_R(I, I)` is a
-quasi-isomorphism, then the derived homothety `R ⟶ RHom_R(ω, ω)` is an isomorphism. -/
+/-- Let the bounded below complex `I` of injectives represent `ω`. If `homothety I` is a
+quasi-isomorphism, the homothety `R ⟶ RHom_R(ω, ω)` is an isomorphism. -/
 theorem isIso_derivedHomothety_of_injectiveRepresentative
     (d : DCAG.DerivedHom.DerivedHomData R) (ω : DerivedCategory (ModuleCat.{w} R))
     (I : CochainComplex (ModuleCat.{w} R) ℤ) (a : ℤ) [I.IsStrictlyGE a]
     [∀ i : ℤ, Injective (I.X i)] (e : DerivedCategory.Q.obj I ≅ ω)
     (hI : QuasiIso (homothety I)) :
     IsIso (derivedHomothety d.toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)))
+      (DerivedCategory.Q.obj (𝟙_ (DCAG.DerivedHom.Model.Complex R)))
       d.tensorUnitLeft ω) := by
   have : I.IsKInjective := CochainComplex.isKInjective_of_injective I a
   obtain ⟨L, g, hL, -, hg, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{w, w} I
@@ -256,15 +207,12 @@ theorem isIso_derivedHomothety_of_injectiveRepresentative
   rw [← homothetyModel_precomp g]
   exact quasiIso_comp (homothetyModel I) (DCAG.HomComplex.TensorHomMap.precomp R L I I g)
 
-/-- **The derived homothety of a dualizing complex is invertible.** For a dualizing complex `ω`
-over a Noetherian ring `R` ([stacks 0A7B]), the derived homothety `R ⟶ RHom_R(ω, ω)` is an
-isomorphism. This is the hypothesis `hone` of the biduality criterion
-`Dualizing.isIso_dualizingBidualityMor` of [stacks 0A7C]. -/
+/-- The homothety `R ⟶ RHom_R(ω, ω)` of a dualizing complex is an isomorphism. -/
 theorem isIso_derivedHomothety_of_isDualizingComplex [IsNoetherianRing R]
     (d : DCAG.DerivedHom.DerivedHomData R) (ω : DerivedCategory (ModuleCat.{w} R))
     (hω : IsDualizingComplex ω) :
     IsIso (derivedHomothety d.toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (CochainComplex.KFlatHomotopyTensor.C R)))
+      (DerivedCategory.Q.obj (𝟙_ (DCAG.DerivedHom.Model.Complex R)))
       d.tensorUnitLeft ω) := by
   obtain ⟨a, b, I, hge, hle, hinj, ⟨e⟩⟩ := hω.finiteInjectiveDimension
   have : I.IsStrictlyGE a := hge
@@ -273,5 +221,3 @@ theorem isIso_derivedHomothety_of_isDualizingComplex [IsNoetherianRing R]
     (hω.homothetyQuasiIso I ⟨e.symm⟩ hinj ⟨a, b, hge, hle⟩)
 
 end Dualizing
-
-end

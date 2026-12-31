@@ -2,85 +2,78 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorBilinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
-public import Preliminaries.ModulesOnSites.Tensor
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Homology.Homotopy
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.Grp.AB
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparison
-public import Mathlib.CategoryTheory.Sites.Limits
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
 
-/-! # Bilinear pairings and the tensor product of sheaves of modules
-
-Let `(C, J)` be a site, let `O` be a presheaf of commutative rings on it whose underlying
-presheaf of rings is a sheaf, and let `A`, `B`, `N` be sheaves of modules over the resulting
-sheaf of rings. Stacks 18.26 introduces, just before Tag 03EL, the set
-`Bilin_O(A × B, N)` of morphisms `A × B ⟶ N` of the *underlying sheaves of sets* which are
-`O`-bilinear, and records that the tensor product represents it:
-`Hom_O(A ⊗_O B, N) = Bilin_O(A × B, N)`.
-
-This file formalizes that. `DCAG.SheafOfModules.IsBilinearPairing` is the bilinearity
-condition and `DCAG.SheafOfModules.bilinearEquivTensorHom` is the bijection with the
-morphisms out of the tensor product sheaf of Tag 0GMW.
-
-The point of the form "a morphism of the underlying sheaves of sets, together with commuting
-squares for the operations", rather than "a family of bilinear maps on sections", is that it
-is the form which transports across the adjunction `f⁻¹ ⊣ f_*` of a morphism of topoi, where
-neither `f⁻¹` nor `f_*` has any description on sections. That transport is the mechanism of
-Tag 03EL.
+/-!
+# Bilinear pairings of sheaves of modules
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.pairingApp`: the value of a pairing of the underlying sheaves of sets
-  on a pair of local sections.
-* `DCAG.SheafOfModules.IsBilinearPairing`: bilinearity of such a pairing.
-* `DCAG.SheafOfModules.addLeftSquare`, `addRightSquare`, `smulLeftSquare`,
-  `smulRightSquare`: the four bilinearity conditions as commuting squares of morphisms of
-  sheaves of sets.
-* `DCAG.SheafOfModules.pairingOfTensorHom`: the pairing determined by a morphism out of the
-  objectwise tensor product presheaf, and `DCAG.SheafOfModules.tensorHomOfPairing` its
-  inverse.
+* `DCAG.SheafOfModules.pairingApp`: the value of a pairing of sheaves of sets on two sections.
+* `DCAG.SheafOfModules.IsBilinearPairing`: a morphism `A × B ⟶ N` of sheaves of sets is bilinear on
+  sections.
+* `DCAG.SheafOfModules.pairingOfTensorHom`: the pairing `(a, b) ↦ t(a ⊗ b)` of a morphism `t` out of
+  the presheaf tensor product.
+* `DCAG.SheafOfModules.tensorHomOfPairing`: the morphism out of the presheaf tensor product of a
+  bilinear pairing.
+* `DCAG.SheafOfModules.bilinearEquivPresheafTensorHom`: the bilinear pairings of `A` and `B` with
+  values in `N` are the morphisms from the presheaf tensor product to `N`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.bilinearEquivPresheafTensorHom`: bilinear pairings of `A` and `B`
-  with values in `N` are the same thing as morphisms of presheaves of modules out of the
-  objectwise tensor product `A ⊗ B`.
-* `DCAG.SheafOfModules.isBilinearPairing_iff_squares`: bilinearity on sections is equivalent
-  to the four commuting squares.
-
-## Implementation notes
-
-Local sections are spelled `(sectionsFunctor J U).obj (moduleSheaf R A)` throughout, not
-`A.val.obj U`. The two are definitionally equal, but they are not interchangeable for `simp`:
-the rewrite rules of the element calculus of
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToposPullback` are stated in the former
-spelling, and with a section written at the latter type not one of them fires, because `simp`
-unifies below default transparency. The two spellings meet in exactly one place — the passage
-between a pairing and a morphism out of the objectwise tensor product — where the tensor is
-formed at the `A.val.obj U` types.
-
-Bilinearity is defined on sections, because that is how it is verified, and the four commuting
-squares — the form in which it transports along a morphism of topoi — are proved equivalent to
-it. The squares are stated at the universal generalized element, i.e. with the projections of
-the relevant triple product as their arguments; precomposing recovers the condition for all
-generalized elements, so no auxiliary sheaf has to be quantified over.
-
-Everything is stated over a sheaf of rings presented as `commRingSheaf J O h`, the underlying
-sheaf of rings of a presheaf of commutative rings `O`. This spelling, rather than
-`DCAG.SheafOfModules.Tensor.ringSheaf` of a sheaf of commutative rings, is what makes Mathlib's
-monoidal structure on `PresheafOfModules (O ⋙ forget₂ CommRingCat RingCat)` available to instance
-search, and it is also the spelling in which the inverse image of a structure sheaf along a
-morphism of topoi is presented (`pullbackRingSheaf_eq_commRingSheaf`).
+* `DCAG.SheafOfModules.isBilinearPairing_iff_squares`: a pairing is bilinear if and only if the four
+  diagrams commute.
 
 ## References
 
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
-* [Stacks Project, Tag 0GMW](https://stacks.math.columbia.edu/tag/0GMW)
+* [Stacks Project, Tag 0GIG](https://stacks.math.columbia.edu/tag/0GIG)
 -/
 
 @[expose] public noncomputable section
@@ -126,8 +119,7 @@ section Ext
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
-/-- Two morphisms out of `(X ⨯ Y) ⨯ Z` agree as soon as they agree on all triples of local
-sections. -/
+/-- Two morphisms out of `(X ⨯ Y) ⨯ Z` are equal if they agree on sections. -/
 lemma hom_ext_prodProd {X Y Z E : Sheaf J (Type w)} {m m' : (X ⨯ Y) ⨯ Z ⟶ E}
     (h : ∀ (U : Cᵒᵖ) (x : (sectionsFunctor J U).obj X) (y : (sectionsFunctor J U).obj Y)
       (z : (sectionsFunctor J U).obj Z),
@@ -143,8 +135,7 @@ lemma hom_ext_prodProd {X Y Z E : Sheaf J (Type w)} {m m' : (X ⨯ Y) ⨯ Z ⟶ 
   rw [e]
   exact h U _ _ _
 
-/-- Two morphisms out of `X ⨯ (Y ⨯ Z)` agree as soon as they agree on all triples of local
-sections. -/
+/-- Two morphisms out of `X ⨯ (Y ⨯ Z)` are equal if they agree on sections. -/
 lemma hom_ext_prodProd' {X Y Z E : Sheaf J (Type w)} {m m' : X ⨯ (Y ⨯ Z) ⟶ E}
     (h : ∀ (U : Cᵒᵖ) (x : (sectionsFunctor J U).obj X) (y : (sectionsFunctor J U).obj Y)
       (z : (sectionsFunctor J U).obj Z),
@@ -160,8 +151,7 @@ lemma hom_ext_prodProd' {X Y Z E : Sheaf J (Type w)} {m m' : X ⨯ (Y ⨯ Z) ⟶
   rw [e]
   exact h U _ _ _
 
-/-- Two morphisms out of `(X ⨯ Y) ⨯ Z` are equal if and only if they agree on all triples of
-local sections. -/
+/-- Two morphisms out of `(X ⨯ Y) ⨯ Z` are equal if and only if they agree on sections. -/
 private lemma eq_iff_forall_prodProd {X Y Z E : Sheaf J (Type w)} {m m' : (X ⨯ Y) ⨯ Z ⟶ E} :
     m = m' ↔ ∀ (U : Cᵒᵖ) (x : (sectionsFunctor J U).obj X) (y : (sectionsFunctor J U).obj Y)
       (z : (sectionsFunctor J U).obj Z),
@@ -169,8 +159,7 @@ private lemma eq_iff_forall_prodProd {X Y Z E : Sheaf J (Type w)} {m m' : (X ⨯
         (sectionsFunctor J U).map m' (Functor.prodObjMk (Functor.prodObjMk x y) z) :=
   ⟨fun h _ _ _ _ ↦ by rw [h], hom_ext_prodProd⟩
 
-/-- Two morphisms out of `X ⨯ (Y ⨯ Z)` are equal if and only if they agree on all triples of
-local sections. -/
+/-- Two morphisms out of `X ⨯ (Y ⨯ Z)` are equal if and only if they agree on sections. -/
 private lemma eq_iff_forall_prodProd' {X Y Z E : Sheaf J (Type w)} {m m' : X ⨯ (Y ⨯ Z) ⟶ E} :
     m = m' ↔ ∀ (U : Cᵒᵖ) (x : (sectionsFunctor J U).obj X) (y : (sectionsFunctor J U).obj Y)
       (z : (sectionsFunctor J U).obj Z),
@@ -190,8 +179,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 variable {A B N : SheafOfModules.{w} R}
 
-/-- The value on a pair of local sections of a morphism from the product of the underlying
-sheaves of sets of two sheaves of modules. -/
+/-- The value of a pairing of sheaves of sets on two sections. -/
 def pairingApp (q : moduleSheaf R A ⨯ moduleSheaf R B ⟶ moduleSheaf R N) (U : Cᵒᵖ)
     (a : (sectionsFunctor J U).obj (moduleSheaf R A))
     (b : (sectionsFunctor J U).obj (moduleSheaf R B)) :
@@ -201,7 +189,7 @@ def pairingApp (q : moduleSheaf R A ⨯ moduleSheaf R B ⟶ moduleSheaf R N) (U 
 variable (q : moduleSheaf R A ⨯ moduleSheaf R B ⟶ moduleSheaf R N)
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- A pairing of the underlying sheaves of sets is compatible with restriction of sections. -/
+/-- A pairing commutes with restriction. -/
 lemma pairingApp_sectionsRestrict {U V : Cᵒᵖ} (g : U ⟶ V)
     (a : (sectionsFunctor J U).obj (moduleSheaf R A))
     (b : (sectionsFunctor J U).obj (moduleSheaf R B)) :
@@ -217,8 +205,7 @@ lemma pairingApp_sectionsRestrict {U V : Cᵒᵖ} (g : U ⟶ V)
   rwa [h₂] at h₁
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- A pairing of the underlying sheaves of sets is compatible with restriction of sections,
-spelled through the restriction maps of the sheaves of modules themselves. -/
+/-- A pairing commutes with the restriction maps of the modules. -/
 lemma pairingApp_naturality {U V : Cᵒᵖ} (g : U ⟶ V)
     (a : (sectionsFunctor J U).obj (moduleSheaf R A))
     (b : (sectionsFunctor J U).obj (moduleSheaf R B)) :
@@ -227,8 +214,7 @@ lemma pairingApp_naturality {U V : Cᵒᵖ} (g : U ⟶ V)
   pairingApp_sectionsRestrict R q g a b
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- Two pairings of the underlying sheaves of sets agree as soon as they agree on all pairs of
-local sections. -/
+/-- Two pairings are equal if they agree on sections. -/
 lemma pairing_ext {q q' : moduleSheaf R A ⨯ moduleSheaf R B ⟶ moduleSheaf R N}
     (h : ∀ (U : Cᵒᵖ) (a : (sectionsFunctor J U).obj (moduleSheaf R A))
       (b : (sectionsFunctor J U).obj (moduleSheaf R B)),
@@ -238,14 +224,8 @@ lemma pairing_ext {q q' : moduleSheaf R A ⨯ moduleSheaf R B ⟶ moduleSheaf R 
     (A := moduleSheaf R A) (B := moduleSheaf R B) s]
   exact h U _ _
 
-/-- A morphism from the product of the underlying sheaves of sets of two sheaves of modules to
-that of a third is **bilinear** when, on local sections, it is additive and compatible with
-scalar multiplication in each of its two arguments. This is the condition defining
-`Bilin_O(A × B, N)` in Stacks 18.26. -/
-@[stacks_fixed 0GIG "the definition of the section: a bilinear map `F × G → H` of sheaves of
-modules is a map of the underlying sheaves of sets whose induced map `F(U) × G(U) → H(U)` on
-sections is `O_X(U)`-bilinear for every `U`. Over an arbitrary site rather than only the opens
-of a ringed space, and over a not necessarily commutative sheaf of rings"]
+/-- A morphism `A × B ⟶ N` of sheaves of sets is bilinear on sections. -/
+@[stacks_fixed 0GIG "the bilinear maps"]
 structure IsBilinearPairing (q : moduleSheaf R A ⨯ moduleSheaf R B ⟶ moduleSheaf R N) :
     Prop where
   /-- The pairing is additive in its first argument. -/
@@ -278,37 +258,33 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (R : Sheaf J RingCat.{w}) {A B N : SheafOfModules.{w} R}
   (q : moduleSheaf R A ⨯ moduleSheaf R B ⟶ moduleSheaf R N)
 
-/-- Additivity in the first argument of a pairing, as a commuting square of morphisms of
-sheaves of sets out of `(A ⨯ A) ⨯ B`. -/
+/-- The diagram for additivity in the first argument commutes. -/
 def addLeftSquare : Prop :=
   prod.map (moduleAddHom R A) (𝟙 (moduleSheaf R B)) ≫ q =
     prod.lift (prod.lift (prod.fst ≫ prod.fst) prod.snd ≫ q)
         (prod.lift (prod.fst ≫ prod.snd) prod.snd ≫ q) ≫ moduleAddHom R N
 
-/-- Additivity in the second argument of a pairing, as a commuting square of morphisms of
-sheaves of sets out of `A ⨯ (B ⨯ B)`. -/
+/-- The diagram for additivity in the second argument commutes. -/
 def addRightSquare : Prop :=
   prod.map (𝟙 (moduleSheaf R A)) (moduleAddHom R B) ≫ q =
     prod.lift (prod.lift prod.fst (prod.snd ≫ prod.fst) ≫ q)
         (prod.lift prod.fst (prod.snd ≫ prod.snd) ≫ q) ≫ moduleAddHom R N
 
-/-- Compatibility with scalars in the first argument of a pairing, as a commuting square of
-morphisms of sheaves of sets out of `(R ⨯ A) ⨯ B`. -/
+/-- The diagram for scalars in the first argument commutes. -/
 def smulLeftSquare : Prop :=
   prod.map (moduleSMulHom R A) (𝟙 (moduleSheaf R B)) ≫ q =
     prod.lift (prod.fst ≫ prod.fst) (prod.lift (prod.fst ≫ prod.snd) prod.snd ≫ q) ≫
       moduleSMulHom R N
 
-/-- Compatibility with scalars in the second argument of a pairing, as a commuting square of
-morphisms of sheaves of sets out of `A ⨯ (R ⨯ B)`. -/
+/-- The diagram for scalars in the second argument commutes. -/
 def smulRightSquare : Prop :=
   prod.map (𝟙 (moduleSheaf R A)) (moduleSMulHom R B) ≫ q =
     prod.lift (prod.snd ≫ prod.fst) (prod.lift prod.fst (prod.snd ≫ prod.snd) ≫ q) ≫
       moduleSMulHom R N
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- The square form of additivity in the first argument holds if and only if the pairing is
-additive in its first argument on local sections. -/
+/-- The diagram `addLeftSquare` commutes if and only if the pairing is additive in the first
+argument. -/
 lemma addLeftSquare_iff :
     addLeftSquare R q ↔ ∀ (U : Cᵒᵖ) (a a' : (sectionsFunctor J U).obj (moduleSheaf R A))
       (b : (sectionsFunctor J U).obj (moduleSheaf R B)),
@@ -320,8 +296,8 @@ lemma addLeftSquare_iff :
     CategoryTheory.Functor.map_id, types_id_apply, sectionsFunctor_map_moduleAddHom]
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- The square form of additivity in the second argument holds if and only if the pairing is
-additive in its second argument on local sections. -/
+/-- The diagram `addRightSquare` commutes if and only if the pairing is additive in the second
+argument. -/
 lemma addRightSquare_iff :
     addRightSquare R q ↔ ∀ (U : Cᵒᵖ) (a : (sectionsFunctor J U).obj (moduleSheaf R A))
       (b b' : (sectionsFunctor J U).obj (moduleSheaf R B)),
@@ -332,8 +308,7 @@ lemma addRightSquare_iff :
     Functor.map_lift_apply, Functor.map_fst_prodObjMk, Functor.map_snd_prodObjMk,
     CategoryTheory.Functor.map_id, types_id_apply, sectionsFunctor_map_moduleAddHom]
 
-/-- The square form of compatibility with scalars in the first argument holds if and only if
-scalars come out of the first argument of the pairing on local sections. -/
+/-- The diagram `smulLeftSquare` commutes if and only if scalars come out of the first argument. -/
 lemma smulLeftSquare_iff :
     smulLeftSquare R q ↔ ∀ (U : Cᵒᵖ) (r : (sectionsFunctor J U).obj (Sheaf.ringSheaf R))
       (a : (sectionsFunctor J U).obj (moduleSheaf R A))
@@ -345,8 +320,8 @@ lemma smulLeftSquare_iff :
     Functor.map_lift_apply, Functor.map_fst_prodObjMk, Functor.map_snd_prodObjMk,
     CategoryTheory.Functor.map_id, types_id_apply, sectionsFunctor_map_moduleSMulHom]
 
-/-- The square form of compatibility with scalars in the second argument holds if and only if
-scalars come out of the second argument of the pairing on local sections. -/
+/-- The diagram `smulRightSquare` commutes if and only if scalars come out of the second argument.
+-/
 lemma smulRightSquare_iff :
     smulRightSquare R q ↔ ∀ (U : Cᵒᵖ) (r : (sectionsFunctor J U).obj (Sheaf.ringSheaf R))
       (a : (sectionsFunctor J U).obj (moduleSheaf R A))
@@ -359,7 +334,7 @@ lemma smulRightSquare_iff :
     CategoryTheory.Functor.map_id, types_id_apply, sectionsFunctor_map_moduleSMulHom]
   exact ⟨fun h U r a b ↦ h U a r b, fun h U a r b ↦ h U r a b⟩
 
-/-- Bilinearity of a pairing is equivalent to the four commuting squares. -/
+/-- A pairing is bilinear if and only if the four diagrams commute. -/
 @[stacks 0GIG "the second characterisation of the section: a pairing is bilinear if and only if
 certain diagrams of maps of sheaves of sets commute, imitating the usual axioms for bilinear
 maps of modules. The diagram displayed in the section, for `f(x + y, z) = f(x, z) + f(y, z)`,
@@ -383,8 +358,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (DCAG.PresheafOfModules.ChangeOfRings.ringPresheaf O)}
   {A B N : SheafOfModules.{w} (commRingSheaf J O hO)}
 
-/-- The pairing of local sections determined by a morphism out of the objectwise tensor
-product of the underlying presheaves of modules: pair two sections and take their tensor. -/
+/-- The pairing `(a, b) ↦ t(a ⊗ b)` of a morphism `t` out of the presheaf tensor product. -/
 def pairingOfTensorHom (t : A.val ⊗ B.val ⟶ N.val) :
     moduleSheaf (commRingSheaf J O hO) A ⨯ moduleSheaf (commRingSheaf J O hO) B ⟶
       moduleSheaf (commRingSheaf J O hO) N :=
@@ -394,8 +368,7 @@ def pairingOfTensorHom (t : A.val ⊗ B.val ⟶ N.val) :
       (a ⊗ₜ[(O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b)).symm)
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- The pairing determined by `t` sends local sections `a` and `b` over `U` to `t` applied to
-`a ⊗ₜ b`. -/
+/-- The pairing `pairingOfTensorHom` on sections. -/
 @[simp]
 lemma pairingApp_pairingOfTensorHom (t : A.val ⊗ B.val ⟶ N.val) (U : Cᵒᵖ)
     (a : A.val.obj U) (b : B.val.obj U) :
@@ -406,7 +379,7 @@ lemma pairingApp_pairingOfTensorHom (t : A.val ⊗ B.val ⟶ N.val) (U : Cᵒᵖ
     (B := moduleSheaf (commRingSheaf J O hO) B)
     (E := moduleSheaf (commRingSheaf J O hO) N) _ _ U a b
 
-/-- The pairing determined by a morphism out of the objectwise tensor product is bilinear. -/
+/-- The pairing `pairingOfTensorHom` is bilinear. -/
 lemma isBilinearPairing_pairingOfTensorHom (t : A.val ⊗ B.val ⟶ N.val) :
     IsBilinearPairing (commRingSheaf J O hO) (pairingOfTensorHom t) where
   add_left U a a' b := by
@@ -424,8 +397,7 @@ lemma isBilinearPairing_pairingOfTensorHom (t : A.val ⊗ B.val ⟶ N.val) :
     rw [pairingApp_pairingOfTensorHom t U a (r • b), pairingApp_pairingOfTensorHom t U a b]
     exact DCAG.RingedSpace.map_tmul_smul (t.app U).hom r a b
 
-/-- The morphism out of the objectwise tensor product of the underlying presheaves of modules
-determined by a bilinear pairing of local sections. -/
+/-- The morphism out of the presheaf tensor product of a bilinear pairing. -/
 def tensorHomOfPairing
     {q : moduleSheaf (commRingSheaf J O hO) A ⨯ moduleSheaf (commRingSheaf J O hO) B ⟶
       moduleSheaf (commRingSheaf J O hO) N}
@@ -436,9 +408,7 @@ def tensorHomOfPairing
   naturality {_ _} g := ModuleCat.MonoidalCategory.tensor_ext fun a b ↦
     (pairingApp_naturality (commRingSheaf J O hO) q g a b).symm
 
-/-- The morphism determined by a bilinear pairing `q` sends `a ⊗ₜ b` over `U` to the pairing of
-`a` and `b` under `q`. -/
-@[simp]
+/-- The morphism `tensorHomOfPairing` sends `a ⊗ b` to the value of the pairing. -/
 lemma tensorHomOfPairing_app_tmul
     {q : moduleSheaf (commRingSheaf J O hO) A ⨯ moduleSheaf (commRingSheaf J O hO) B ⟶
       moduleSheaf (commRingSheaf J O hO) N}
@@ -448,9 +418,8 @@ lemma tensorHomOfPairing_app_tmul
         (a ⊗ₜ[(O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b) =
       pairingApp (commRingSheaf J O hO) q U a b := rfl
 
-/-- **The universal property of the objectwise tensor product**: bilinear pairings of the
-underlying sheaves of sets of `A` and `B` with values in `N` are the same thing as morphisms
-of presheaves of modules out of the objectwise tensor product `A ⊗ B`. -/
+/-- The bilinear pairings of `A` and `B` with values in `N` are the morphisms from the presheaf
+tensor product to `N`. -/
 def bilinearEquivPresheafTensorHom :
     { q : moduleSheaf (commRingSheaf J O hO) A ⨯ moduleSheaf (commRingSheaf J O hO) B ⟶
         moduleSheaf (commRingSheaf J O hO) N //

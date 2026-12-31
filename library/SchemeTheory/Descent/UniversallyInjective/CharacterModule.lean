@@ -2,52 +2,67 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/UniversallyInjective/CharacterModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Exact.Basic
-public import Mathlib.Algebra.Module.CharacterModule
+public import Std.Tactic.BVDecide.Normalize.Prop
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.UniversallyExact
+public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Lie.OfAssociative
 public import Preliminaries.CommutativeAlgebra.Category.ModuleCat.Sheaf.FlatTensorShortExact
 public import Preliminaries.CommutativeAlgebra.Flat.UniversallyInjective
 public import Preliminaries.MoreOnAlgebra.CharacterModule.Duality
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Universal injectivity and the character-module dual
+# Universally injective linear maps and character modules
 
-Taking characters with values in `ℚ / ℤ` is an exact contravariant operation on modules which
-also detects injective and surjective linear maps. A linear map of modules over a commutative
-ring is universally injective if and only if its map on character modules is a split
-surjection, and the resulting splittings can be chosen functorially in the tensor factor.
+The character module of `M` is `Hom(M, ℚ / ℤ)`.
 
 ## Main definitions
 
-* `functorialCharacterModuleSection` is the section obtained from a chosen section by
-  postcomposition under the tensor--hom adjunction.
+* `functorialCharacterModuleSection`: a linear map from the character module of `P ⊗ M` to that of
+  `P ⊗ N` given by one from the character module of `M` to that of `N`.
 
 ## Main results
 
-* The exactness clause of 08WR is `CharacterModule.dual_exact`, proved in
-  `Preliminaries.MoreOnAlgebra.CharacterModule.Duality`; this module tags it rather than
-  restating it.
-* `universallyInjective_iff_dual_splitSurjective` characterizes universal injectivity by a
-  linear section of the character-module dual.
-* `exists_functorialCharacterModuleSplitting` constructs a single such family and records both
-  its splitting and naturality equations.
-
-## Implementation notes
-
-All three clauses of 08WR are existing results registered directly rather than restated:
-exactness is `CharacterModule.dual_exact`, stated for composable linear maps using
-`Function.Exact`, and the reflection assertions for injections and surjections are Mathlib
-results. The phrase "split surjection" is expressed by the existence of a linear section whose
-composite with the dual map is the identity, so the statement retains the splitting data rather
-than merely asserting surjectivity. The character
-module `C(M)` is `CharacterModule M` and the map `C(1_P ⊗ f)` is
-`CharacterModule.dual (LinearMap.lTensor P f)`; conjugating postcomposition by a chosen
-section through `CharacterModule.homEquiv` gives the functorial family, whose naturality is
-expressed against the maps induced by `h ⊗ 1`.
+* `universallyInjective_iff_dual_splitSurjective`: a linear map is universally injective if and only
+  if its map on character modules has a linear section.
+* `exists_functorialCharacterModuleSplitting`: these sections exist for all `P ⊗ M` and are natural
+  in `P`.
 
 ## References
 
@@ -76,6 +91,7 @@ end Exactness
 
 section SplitSurjective
 
+/-- The isomorphism `CharacterModule.homEquiv` is natural in the second factor. -/
 private theorem dual_lTensor_homEquiv
     {R : Type*} [CommRing R]
     {F'' F' G : Type*} [AddCommGroup F''] [AddCommGroup F'] [AddCommGroup G]
@@ -88,8 +104,8 @@ private theorem dual_lTensor_homEquiv
   | tmul g m => rfl
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
-/-- A module map is universally injective exactly when its character-module dual admits a
-linear section. -/
+/-- A linear map is universally injective if and only if its map on character modules has a linear
+section. -/
 @[stacks 08WU]
 theorem universallyInjective_iff_dual_splitSurjective
     {R : Type u} [CommRing R]
@@ -98,22 +114,22 @@ theorem universallyInjective_iff_dual_splitSurjective
     UniversallyInjective f ↔
       ∃ s : CharacterModule M →ₗ[R] CharacterModule N,
         (CharacterModule.dual f).comp s = LinearMap.id := by
-  refine ⟨fun hf => ?_, fun ⟨s, hs⟩ Q _ _ => ?_⟩
+  refine ⟨fun hf ↦ ?_, fun ⟨s, hs⟩ Q _ _ ↦ ?_⟩
   · obtain ⟨χ, hχ⟩ := CharacterModule.dual_surjective_of_injective _
       ((LinearMap.lTensor_inj_iff_rTensor_inj _ f).mpr (hf _))
       (CharacterModule.homEquiv (LinearMap.id : CharacterModule M →ₗ[R] CharacterModule M))
     refine ⟨CharacterModule.homEquiv.symm χ, CharacterModule.homEquiv.injective ?_⟩
     rwa [← dual_lTensor_homEquiv, LinearEquiv.apply_symm_apply]
   · rw [← LinearMap.lTensor_inj_iff_rTensor_inj, ← CharacterModule.dual_surjective_iff_injective]
-    exact dual_lTensor_surjective_of_postcomp f Q fun ξ =>
+    exact dual_lTensor_surjective_of_postcomp f Q fun ξ ↦
       ⟨s ∘ₗ ξ, by rw [← LinearMap.comp_assoc, hs, LinearMap.id_comp]⟩
 
 end SplitSurjective
 
 section Functorial
 
-/-- The section on character modules of tensor products induced by postcomposition with `g`
-under the tensor--hom adjunction. -/
+/-- The linear map from the character module of `P ⊗ M` to that of `P ⊗ N` given by composition with
+`g` under the tensor-hom adjunction. -/
 noncomputable def functorialCharacterModuleSection
     {R : Type u} [CommRing R]
     {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
@@ -124,9 +140,8 @@ noncomputable def functorialCharacterModuleSection
     (g.compRight R) ∘ₗ
     (CharacterModule.homEquiv (R := R) (A := P) (B := M)).symm.toLinearMap
 
-/-- A universally injective map admits a section after applying the character
-module functor, and the section obtained on `C(P ⊗ -)` by postcomposition is a splitting
-functorial in the module `P`. -/
+/-- If `f : M → N` is universally injective, then its map on character modules has a linear section
+`g` such that `functorialCharacterModuleSection g P` is a section for `P ⊗ f` and natural in `P`. -/
 @[stacks 08WV]
 theorem exists_functorialCharacterModuleSplitting
     {R : Type u} [CommRing R]
@@ -148,7 +163,7 @@ theorem exists_functorialCharacterModuleSplitting
   refine ⟨g, hg, ?_, ?_⟩
   · intro P _ _; ext x y; induction y using TensorProduct.inductionOn with
     | tmul p m =>
-      exact congrArg (fun k : CharacterModule M →ₗ[R] CharacterModule M =>
+      exact congrArg (fun k : CharacterModule M →ₗ[R] CharacterModule M ↦
         k (CharacterModule.curry x p) m) hg
     | add y y' hy hy' => rw [map_add, map_add, hy, hy']
   · intro P Q _ _ _ _ h; ext x y; induction y using TensorProduct.inductionOn with

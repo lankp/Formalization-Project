@@ -2,30 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/Affine/Functoriality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PropertiesOfSchemes.Stalk
 public import Mathlib.AlgebraicGeometry.StructureSheaf
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.Localization.Module
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
+public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.PropertiesOfSchemes.Stalk
 
 /-!
-# Functoriality of the affine module-sheaf identifications
-
-For a commutative ring `R`, the sheaf `M̃` on `Spec R` associated to an `R`-module `M` varies
-functorially with `M`, and the canonical localization identifications of its sections are
-natural in `M`: on every open, in particular on a standard open, the map induced on sections by
-a module map is the localized map, and the same holds on global sections and on stalks.
+# The stalks of an associated sheaf are functorial
 
 ## Main results
 
-* `AlgebraicGeometry.tilde.toStalk_map`: the identification of a stalk of `M̃` with a
-  localization at a prime is natural in `M`.
+* `AlgebraicGeometry.tilde.toStalk_map`: the identification of the stalk of `M^~` at a prime with
+  the localization of `M` is natural in `M`.
 
 ## References
 
@@ -54,6 +50,7 @@ section Helpers
 
 open TopologicalSpace TopCat.Presheaf
 
+/-- The map of stalks at `x` of a morphism of modules. -/
 private noncomputable def schemeStalkMap {X : Scheme.{u}} {F G : X.Modules}
     (α : F ⟶ G) (x : X) : F.presheaf.stalk x → G.presheaf.stalk x :=
   (TopCat.Presheaf.stalkFunctor Ab x).map α.mapPresheaf
@@ -112,7 +109,7 @@ private theorem tildeTopSection_map {R : CommRingCat.{u}} {M N : ModuleCat.{u} R
   StructureSheaf.comapₗ_const (R := (↑R : Type u)) (S := (↑R : Type u))
     (σ := RingHom.id (↑R : Type u)) (M := (↑M : Type u)) (N := (↑N : Type u))
     (ModuleCat.Hom.hom f) (⊤ : Opens (PrimeSpectrum.Top ↑R))
-    (⊤ : Opens (PrimeSpectrum.Top ↑R)) (fun p hp => hp) y 1 (by simp)
+    (⊤ : Opens (PrimeSpectrum.Top ↑R)) (fun p hp ↦ hp) y 1 (by simp)
 
 /-- The map induced on stalks by `tilde.map f` carries the canonical image of `y : M` to the
 canonical image of `f y`. -/
@@ -163,10 +160,8 @@ theorem toStalk_map {R : CommRingCat.{u}} {M N : ModuleCat.{u} R}
     toFun := stalkMap
     map_add' := by intros; exact stalkMap.hom.map_add _ _
     map_smul' := schemeStalkMap_smul M N f x }
-  exact congrArg (fun g : _ →ₗ[R] _ => g m)
+  exact congrArg (fun g : _ →ₗ[R] _ ↦ g m)
     (eq_map_of_comp_apply (S := x.asIdeal.primeCompl) (tilde.toStalk M x).hom
       (tilde.toStalk N x).hom f.hom lhs (tildeStalkMap_toStalk f x))
 
 end AlgebraicGeometry.tilde
-
-end

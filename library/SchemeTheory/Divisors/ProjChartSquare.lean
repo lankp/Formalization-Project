@@ -2,64 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ProjChartSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import SchemeTheory.Divisors.AwayBaseChange
 
 /-!
-# The base-change square of a standard affine chart of `Proj`, over the degree-zero part
+# The standard charts of `Proj` over the part of degree zero
 
-Let `A` be a graded `R`-algebra with grading `𝒜 : ℕ → Submodule R A`, let `S` be an `R`-algebra
-and let `a : A` be homogeneous of degree `d`. `StacksFrontier/AlgebraicGeometry/Blowup/
-AwayBaseChange.lean` shows that the standard affine chart of `Proj (S ⊗[R] A)` attached to
-`1 ⊗ₜ a` is the base change of the chart of `Proj A` attached to `a` along `R → S`. This file
-turns that into the statement needed for a relative `Proj`: the square
-
-```
-Spec (Away (S ⊗[R] 𝒜) (1 ⊗ₜ a)) ⟶ Spec (Away 𝒜 a)
-          |                              |
-          v                              v
-   Spec (S ⊗[R] 𝒜) 0            ⟶   Spec (𝒜 0)
-```
-
-is cartesian, that is, the chart of `Proj (S ⊗[R] A)` is the fibre product of the chart of
-`Proj A` with `Spec` of the degree-zero part of the base change over `Spec (𝒜 0)`. This is the
-chart-level form of Stacks tag 01NO.
-
-The passage from one square to the other is a cancellation: both charts and both degree-zero
-parts are base changes along `R → S`, and a square whose composite with a cartesian square
-below it is cartesian is itself cartesian (`CategoryTheory.IsPullback.of_bot`).
+Let `A` be a graded `R`-algebra with grading `𝒜`, `a` a homogeneous element and `S` an `R`-algebra.
 
 ## Main definitions
 
-* `DCAG.ProjBaseChange.zeroBaseChange` is the comparison homomorphism
-  `S ⊗[R] 𝒜 0 →+* (S ⊗[R] 𝒜) 0` on degree-zero parts.
-* `DCAG.ProjBaseChange.zeroBaseChangeEquiv` is the same map as a ring isomorphism.
+* `DCAG.ProjBaseChange.zeroBaseChange`, `DCAG.ProjBaseChange.zeroBaseChangeEquiv`: the isomorphism
+  `S ⊗[R] 𝒜 0 ≃+* (S ⊗[R] 𝒜) 0`.
 
 ## Main results
 
-* `DCAG.ProjBaseChange.isPushout_gradedZeroRingHom`: the degree-zero parts form a pushout
-  square of rings.
-* `DCAG.ProjBaseChange.isPullback_Spec_gradedZeroRingHom`: the same square of affine schemes
-  is cartesian.
-* `DCAG.ProjBaseChange.isPullback_Spec_awayMap_toZero`: **the chart-level form of tag 01NO**,
-  the square above.
-
-## Implementation notes
-
-The degree-zero comparison map is bijective for the same reason as the chart-level one, but much
-more directly: on degree-zero parts it is literally `Submodule.toBaseChange`, which is bijective
-by `DirectSum.toBaseChange_bijective` because the grading decomposes `A` into `R`-module
-summands. The only work is to see that the ring homomorphism built from the universal property of
-the tensor product has that underlying function, which is checked on the generators.
-
-As in `AwayBaseChange.lean`, the `R`-algebra structures on the two base-changed objects are
-`local instance`s and no statement mentions them.
-
-No `@[stacks]` attribute is attached: tag 01NO is the cartesianness of the base-change square for
-the whole of `Proj`, of which this is the statement on one standard affine chart.
+* `DCAG.ProjBaseChange.isPushout_gradedZeroRingHom`,
+  `DCAG.ProjBaseChange.isPullback_Spec_gradedZeroRingHom`: the parts of degree zero form a pushout
+  square of rings and a cartesian square of schemes.
+* `DCAG.ProjBaseChange.isPullback_Spec_awayMap_toZero`: the chart of `1 ⊗ₜ a` is the base change of
+  the chart of `a` along `Spec (S ⊗[R] 𝒜) 0 ⟶ Spec (𝒜 0)`.
 
 ## References
 
@@ -82,8 +47,7 @@ section Factor
 variable {R₀ A₀ : Type u} [CommRing R₀] [CommRing A₀] [Algebra R₀ A₀]
   (𝒜₀ : ℕ → Submodule R₀ A₀) [GradedRing 𝒜₀] (x : Submonoid A₀)
 
-/-- The structure map of a chart over the base ring factors through the degree-zero part. This is
-how the vertical composites of the three-row diagram below are recognised. -/
+/-- The structure map of a chart over the base ring factors through the degree-zero part. -/
 theorem Spec_map_fromZeroRingHom_comp :
     Spec.map (ofHom (fromZeroRingHom 𝒜₀ x)) ≫ Spec.map (ofHom (algebraMap R₀ ↥(𝒜₀ 0))) =
       Spec.map (ofHom (algebraMap R₀ (HomogeneousLocalization 𝒜₀ x))) := by
@@ -98,9 +62,8 @@ variable {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
 
 section Zero
 
-/-- The `R`-algebra structure on the degree-zero part of the base-changed grading obtained from
-its `S`-algebra structure along `R → S`. It is a `local instance` and no statement of this file
-mentions it. -/
+/-- The `R`-algebra structure on the degree-zero part of the base-changed grading induced by its
+`S`-algebra structure along `R → S`. -/
 @[instance_reducible]
 def zeroAlgebraBase : Algebra R ↥(grading 𝒜 S 0) :=
   ((algebraMap S ↥(grading 𝒜 S 0)).comp (algebraMap R S)).toAlgebra
@@ -125,7 +88,7 @@ def toZeroₐ : S →ₐ[R] ↥(grading 𝒜 S 0) where
   __ := algebraMap S ↥(grading 𝒜 S 0)
   commutes' _ := rfl
 
-/-- **The comparison homomorphism on degree-zero parts.** -/
+/-- The comparison homomorphism on degree-zero parts. -/
 def zeroBaseChange : S ⊗[R] ↥(𝒜 0) →+* ↥(grading 𝒜 S 0) :=
   (Algebra.TensorProduct.productMap (toZeroₐ 𝒜 S) (includeZeroₐ 𝒜 S)).toRingHom
 
@@ -141,19 +104,19 @@ theorem zeroBaseChange_eq_toBaseChange (u : S ⊗[R] ↥(𝒜 0)) :
       rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul, mul_one]
   | add u v hu hv => rw [map_add, map_add, hu, hv]
 
-/-- **The degree-zero part of the base change is the base change of the degree-zero part.** -/
+/-- The degree-zero part of the base change is the base change of the degree-zero part. -/
 theorem zeroBaseChange_bijective : Function.Bijective (zeroBaseChange 𝒜 S) := by
   have h : (zeroBaseChange 𝒜 S : S ⊗[R] ↥(𝒜 0) → ↥(grading 𝒜 S 0)) = (𝒜 0).toBaseChange S :=
     funext (zeroBaseChange_eq_toBaseChange 𝒜 S)
   rw [h]
   exact DirectSum.toBaseChange_bijective 𝒜 0
 
-/-- **The degree-zero part of the base change is the base change of the degree-zero part,** as a
-ring isomorphism. -/
+/-- The degree-zero part of the base change is the base change of the degree-zero part, as a ring
+isomorphism. -/
 def zeroBaseChangeEquiv : S ⊗[R] ↥(𝒜 0) ≃+* ↥(grading 𝒜 S 0) :=
   RingEquiv.ofBijective (zeroBaseChange 𝒜 S) (zeroBaseChange_bijective 𝒜 S)
 
-/-- **The degree-zero parts form a pushout square of rings.** -/
+/-- The degree-zero parts form a pushout square of rings. -/
 theorem isPushout_gradedZeroRingHom :
     IsPushout (ofHom (algebraMap R S)) (ofHom (algebraMap R ↥(𝒜 0)))
       (ofHom (algebraMap S ↥(grading 𝒜 S 0)))
@@ -168,7 +131,7 @@ theorem isPushout_gradedZeroRingHom :
   · change zeroBaseChange 𝒜 S (1 ⊗ₜ[R] x) = _
     simp [zeroBaseChange, includeZeroₐ]
 
-/-- **The degree-zero base-change square of affine schemes is cartesian.** -/
+/-- The degree-zero base-change square of affine schemes is cartesian. -/
 theorem isPullback_Spec_gradedZeroRingHom :
     IsPullback (Spec.map (ofHom (includeRight 𝒜 S).gradedZeroRingHom))
       (Spec.map (ofHom (algebraMap S ↥(grading 𝒜 S 0))))
@@ -186,10 +149,9 @@ variable {d : ℕ} {a : A}
 
 attribute [local instance] chartAlgebraBase zeroAlgebraBase
 
-/-- **The chart-level form of Stacks tag 01NO.** The standard affine chart of
-`Proj (S ⊗[R] A)` attached to `1 ⊗ₜ a` is the fibre product of the standard affine chart of
-`Proj A` attached to `a` with `Spec` of the degree-zero part of the base-changed grading, over
-`Spec (𝒜 0)`. -/
+/-- The standard affine chart of `Proj (S ⊗[R] A)` attached to `1 ⊗ₜ a` is the fibre product over
+`Spec (𝒜 0)` of the standard affine chart of `Proj A` attached to `a` with `Spec` of the degree-zero
+part of the base-changed grading ([Stacks, Tag 01NO]). -/
 theorem isPullback_Spec_awayMap_toZero (ha : a ∈ 𝒜 d) :
     IsPullback (Spec.map (ofHom (awayMap 𝒜 S a)))
       (Spec.map (ofHom (fromZeroRingHom (grading 𝒜 S)

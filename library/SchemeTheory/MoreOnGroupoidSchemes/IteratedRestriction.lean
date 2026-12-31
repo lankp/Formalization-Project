@@ -2,48 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/More/IteratedRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.GroupoidSchemes.Stabilizer.Compose
 public import SchemeTheory.GroupoidSchemes.Stabilizer.RestrictionGroupoid
 
 /-!
-# Restricting twice, and restricting along the composite
+# Restriction of a groupoid scheme along a composition
 
-Let `G` be a groupoid scheme, let `g : U' ⟶ U` be a morphism to its scheme of objects, let `R'`
-be a groupoid scheme realizing the restriction `G|_{U'}` and let `g' : U'' ⟶ U'`.  Restricting
-`R'` along `g'` and restricting `G` along the composite `g' ≫ g` produce isomorphic groupoid
-schemes, by an isomorphism which is the identity on objects and compatible with the two
-morphisms to `G`.
+Let `G` be a groupoid scheme with scheme of objects `U`, and `U'' ⟶ U' ⟶ U` morphisms.
 
 ## Main definitions
 
-* `AlgebraicGeometry.GroupoidScheme.Restriction.lift` builds a generalized point of the arrow
-  scheme of a realization of a restriction from a source, a target and an ambient arrow.
-* `AlgebraicGeometry.GroupoidScheme.iteratedRestrictionHom` is the comparison morphism from a
-  realization of `(G|_{U'})|_{U''}` to a realization of `G|_{U''}`.
-
-## Main results
-
-* `AlgebraicGeometry.GroupoidScheme.Restriction.hom_ext`: a generalized point of the arrow
-  scheme of a realization of a restriction is determined by its source, its target and its
-  underlying ambient arrow.
-* `AlgebraicGeometry.GroupoidScheme.isIso_iteratedRestrictionHom_mapObjects` and
-  `AlgebraicGeometry.GroupoidScheme.isIso_iteratedRestrictionHom_mapArrows`: the comparison
-  morphism is an isomorphism on objects and on arrows.
-
-## Implementation notes
-
-A realization of a restriction is an `AlgebraicGeometry.GroupoidScheme.Restriction`, whose arrow
-scheme is required to be *equal* to the chosen iterated fibre product
-`AlgebraicGeometry.restrictionArrows`.  Two realizations of restrictions taken along different
-morphisms therefore have different arrow schemes, and the comparison between them is an
-isomorphism and not an equality.  Everything below is phrased through the universal property of
-the arrow scheme of a realization — a generalized point of it is built from, and is determined
-by, a source, a target and an arrow of the ambient groupoid — so no step unfolds the fibre
-product beyond `AlgebraicGeometry.GroupoidScheme.restrictionArrowsLift` itself.
+* `AlgebraicGeometry.GroupoidScheme.Restriction.lift`: the arrow of a restriction with given source,
+  target and arrow of `G`.
+* `AlgebraicGeometry.GroupoidScheme.iteratedRestrictionHom`: the isomorphism `(G|_{U'})|_{U''} ⟶
+  G|_{U''}`.
 
 ## References
 
@@ -61,18 +39,14 @@ namespace AlgebraicGeometry.GroupoidScheme
 
 variable {S : Scheme.{u}} {H : DCAG.Groupoids.GroupoidScheme S}
 
-/-! ### The universal property of the arrow scheme of a restriction -/
-
-/-- The generalized point of `AlgebraicGeometry.restrictionArrows` with prescribed source,
-target and underlying arrow of the ambient groupoid. -/
+/-- The arrow of the restriction along `g` with given source, target and arrow of the groupoid. -/
 noncomputable def restrictionArrowsLift {U' T : Over S} (g : U' ⟶ H.objects) (s t : T ⟶ U')
     (a : T ⟶ H.arrows) (hs : s ≫ g = a ≫ H.source) (ht : t ≫ g = a ≫ H.target) :
     T ⟶ restrictionArrows H g :=
   pullback.lift (pullback.lift t a ht) (pullback.lift a s hs.symm)
     ((pullback.lift_snd _ _ _).trans (pullback.lift_fst _ _ _).symm)
 
-/-- The source of `AlgebraicGeometry.GroupoidScheme.restrictionArrowsLift` is the prescribed
-one. -/
+/-- The source of `restrictionArrowsLift`. -/
 @[simp]
 theorem restrictionArrowsLift_source {U' T : Over S} (g : U' ⟶ H.objects) (s t : T ⟶ U')
     (a : T ⟶ H.arrows) (hs : s ≫ g = a ≫ H.source) (ht : t ≫ g = a ≫ H.target) :
@@ -81,8 +55,7 @@ theorem restrictionArrowsLift_source {U' T : Over S} (g : U' ⟶ H.objects) (s t
     ((congrArg (· ≫ pullback.snd H.source g) (pullback.lift_snd _ _ _)).trans
       (pullback.lift_snd _ _ _))
 
-/-- The target of `AlgebraicGeometry.GroupoidScheme.restrictionArrowsLift` is the prescribed
-one. -/
+/-- The target of `restrictionArrowsLift`. -/
 @[simp]
 theorem restrictionArrowsLift_target {U' T : Over S} (g : U' ⟶ H.objects) (s t : T ⟶ U')
     (a : T ⟶ H.arrows) (hs : s ≫ g = a ≫ H.source) (ht : t ≫ g = a ≫ H.target) :
@@ -91,8 +64,7 @@ theorem restrictionArrowsLift_target {U' T : Over S} (g : U' ⟶ H.objects) (s t
     ((congrArg (· ≫ pullback.fst g H.target) (pullback.lift_fst _ _ _)).trans
       (pullback.lift_fst _ _ _))
 
-/-- The underlying ambient arrow of `AlgebraicGeometry.GroupoidScheme.restrictionArrowsLift` is
-the prescribed one. -/
+/-- The arrow of the groupoid of `restrictionArrowsLift`. -/
 @[simp]
 theorem restrictionArrowsLift_arrow {U' T : Over S} (g : U' ⟶ H.objects) (s t : T ⟶ U')
     (a : T ⟶ H.arrows) (hs : s ≫ g = a ≫ H.source) (ht : t ≫ g = a ≫ H.target) :
@@ -105,8 +77,7 @@ namespace Restriction
 
 variable {U' : Over S} {g : U' ⟶ H.objects}
 
-/-- The generalized point of the arrow scheme of a groupoid scheme realizing a restriction,
-with prescribed source, target and underlying arrow of the ambient groupoid. -/
+/-- The arrow of a restriction with given source, target and arrow of the groupoid. -/
 noncomputable def lift (R : Restriction H g) {T : Over S} (s t : T ⟶ R.groupoid.objects)
     (a : T ⟶ H.arrows) (hs : s ≫ R.hom.mapObjects = a ≫ H.source)
     (ht : t ≫ R.hom.mapObjects = a ≫ H.target) : T ⟶ R.groupoid.arrows :=
@@ -115,7 +86,7 @@ noncomputable def lift (R : Restriction H g) {T : Over S} (s t : T ⟶ R.groupoi
       (by rw [Category.assoc, ← R.mapObjects_eq]; exact ht) ≫
     eqToHom R.arrows_eq.symm
 
-/-- The source of `AlgebraicGeometry.GroupoidScheme.Restriction.lift` is the prescribed one. -/
+/-- The source of `lift`. -/
 @[simp]
 theorem lift_source (R : Restriction H g) {T : Over S} (s t : T ⟶ R.groupoid.objects)
     (a : T ⟶ H.arrows) (hs : s ≫ R.hom.mapObjects = a ≫ H.source)
@@ -123,7 +94,7 @@ theorem lift_source (R : Restriction H g) {T : Over S} (s t : T ⟶ R.groupoid.o
     R.lift s t a hs ht ≫ R.groupoid.source = s := by
   simp [lift, R.source_eq, reassoc_of% restrictionArrowsLift_source]
 
-/-- The target of `AlgebraicGeometry.GroupoidScheme.Restriction.lift` is the prescribed one. -/
+/-- The target of `lift`. -/
 @[simp]
 theorem lift_target (R : Restriction H g) {T : Over S} (s t : T ⟶ R.groupoid.objects)
     (a : T ⟶ H.arrows) (hs : s ≫ R.hom.mapObjects = a ≫ H.source)
@@ -131,8 +102,7 @@ theorem lift_target (R : Restriction H g) {T : Over S} (s t : T ⟶ R.groupoid.o
     R.lift s t a hs ht ≫ R.groupoid.target = t := by
   simp [lift, R.target_eq, reassoc_of% restrictionArrowsLift_target]
 
-/-- The underlying ambient arrow of `AlgebraicGeometry.GroupoidScheme.Restriction.lift` is the
-prescribed one. -/
+/-- The arrow of the groupoid of `lift`. -/
 @[simp]
 theorem lift_arrow (R : Restriction H g) {T : Over S} (s t : T ⟶ R.groupoid.objects)
     (a : T ⟶ H.arrows) (hs : s ≫ R.hom.mapObjects = a ≫ H.source)
@@ -141,8 +111,8 @@ theorem lift_arrow (R : Restriction H g) {T : Over S} (s t : T ⟶ R.groupoid.ob
   rw [lift, R.mapArrows_eq, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp, restrictionArrowsLift_arrow]
 
-/-- A generalized point of the arrow scheme of a groupoid scheme realizing a restriction is
-determined by its source, its target and its underlying arrow of the ambient groupoid. -/
+/-- An arrow of a restriction is determined by its source, its target and its arrow of the groupoid.
+-/
 theorem hom_ext (R : Restriction H g) {T : Over S} {f h : T ⟶ R.groupoid.arrows}
     (hs : f ≫ R.groupoid.source = h ≫ R.groupoid.source)
     (ht : f ≫ R.groupoid.target = h ≫ R.groupoid.target)
@@ -165,18 +135,15 @@ theorem hom_ext (R : Restriction H g) {T : Over S} {f h : T ⟶ R.groupoid.arrow
 
 end Restriction
 
-/-! ### Comparing an iterated restriction with the restriction along the composite -/
-
 variable {U' U'' : Over S} {g : U' ⟶ H.objects} (R' : Restriction H g)
   {j : U'' ⟶ R'.groupoid.objects} (R'' : Restriction R'.groupoid j)
   (R''' : Restriction H (j ≫ R'.hom.mapObjects))
 
-/-- A realization of `(G|_{U'})|_{U''}` and a realization of `G|_{U''}` have the same scheme of
-objects, both being `U''`. -/
+/-- The two restrictions have the same scheme of objects `U''`. -/
 theorem iteratedRestriction_objects_eq : R''.groupoid.objects = R'''.groupoid.objects :=
   R''.objects_eq.trans R'''.objects_eq.symm
 
-/-- The two realizations have the same map to the scheme of objects of the ambient groupoid. -/
+/-- The two restrictions have the same morphism `U'' ⟶ U`. -/
 theorem iteratedRestriction_mapObjects :
     eqToHom (iteratedRestriction_objects_eq R' R'' R''') ≫ R'''.hom.mapObjects =
       R''.hom.mapObjects ≫ R'.hom.mapObjects := by
@@ -184,8 +151,7 @@ theorem iteratedRestriction_mapObjects :
   simp only [Category.assoc]
   rw [eqToHom_trans_assoc]
 
-/-- The source of an arrow of a realization of `(G|_{U'})|_{U''}`, read in the ambient
-groupoid. -/
+/-- The source of an arrow of `(G|_{U'})|_{U''}` maps to the source of its arrow of `G`. -/
 theorem iteratedRestriction_source_condition :
     (R''.groupoid.source ≫ eqToHom (iteratedRestriction_objects_eq R' R'' R''')) ≫
         R'''.hom.mapObjects =
@@ -193,8 +159,7 @@ theorem iteratedRestriction_source_condition :
   simp only [Category.assoc, iteratedRestriction_mapObjects]
   rw [← Category.assoc, ← R''.hom.map_source, Category.assoc, ← R'.hom.map_source]
 
-/-- The target of an arrow of a realization of `(G|_{U'})|_{U''}`, read in the ambient
-groupoid. -/
+/-- The target of an arrow of `(G|_{U'})|_{U''}` maps to the target of its arrow of `G`. -/
 theorem iteratedRestriction_target_condition :
     (R''.groupoid.target ≫ eqToHom (iteratedRestriction_objects_eq R' R'' R''')) ≫
         R'''.hom.mapObjects =
@@ -202,8 +167,7 @@ theorem iteratedRestriction_target_condition :
   simp only [Category.assoc, iteratedRestriction_mapObjects]
   rw [← Category.assoc, ← R''.hom.map_target, Category.assoc, ← R'.hom.map_target]
 
-/-- The comparison morphism on arrow schemes, from a realization of `(G|_{U'})|_{U''}` to a
-realization of `G|_{U''}`. -/
+/-- The morphism from the arrows of `(G|_{U'})|_{U''}` to those of `G|_{U''}`. -/
 noncomputable def iteratedRestrictionArrows : R''.groupoid.arrows ⟶ R'''.groupoid.arrows :=
   R'''.lift (R''.groupoid.source ≫ eqToHom (iteratedRestriction_objects_eq R' R'' R'''))
     (R''.groupoid.target ≫ eqToHom (iteratedRestriction_objects_eq R' R'' R'''))
@@ -211,25 +175,28 @@ noncomputable def iteratedRestrictionArrows : R''.groupoid.arrows ⟶ R'''.group
     (iteratedRestriction_source_condition R' R'' R''')
     (iteratedRestriction_target_condition R' R'' R''')
 
+/-- `iteratedRestrictionArrows` respects sources. -/
 @[simp]
 theorem iteratedRestrictionArrows_source :
     iteratedRestrictionArrows R' R'' R''' ≫ R'''.groupoid.source =
       R''.groupoid.source ≫ eqToHom (iteratedRestriction_objects_eq R' R'' R''') :=
   R'''.lift_source _ _ _ _ _
 
+/-- `iteratedRestrictionArrows` respects targets. -/
 @[simp]
 theorem iteratedRestrictionArrows_target :
     iteratedRestrictionArrows R' R'' R''' ≫ R'''.groupoid.target =
       R''.groupoid.target ≫ eqToHom (iteratedRestriction_objects_eq R' R'' R''') :=
   R'''.lift_target _ _ _ _ _
 
+/-- `iteratedRestrictionArrows` respects the arrows of `G`. -/
 @[simp]
 theorem iteratedRestrictionArrows_arrow :
     iteratedRestrictionArrows R' R'' R''' ≫ R'''.hom.mapArrows =
       R''.hom.mapArrows ≫ R'.hom.mapArrows :=
   R'''.lift_arrow _ _ _ _ _
 
-/-- The arrow of the first restriction underlying an arrow of a realization of `G|_{U''}`. -/
+/-- The morphism from the arrows of `G|_{U''}` to those of `G|_{U'}`. -/
 noncomputable def iteratedRestrictionAmbientArrow :
     R'''.groupoid.arrows ⟶ R'.groupoid.arrows :=
   R'.lift (R'''.groupoid.source ≫ eqToHom R'''.objects_eq ≫ j)
@@ -237,25 +204,27 @@ noncomputable def iteratedRestrictionAmbientArrow :
     (by simp only [Category.assoc]; rw [← R'''.mapObjects_eq, ← R'''.hom.map_source])
     (by simp only [Category.assoc]; rw [← R'''.mapObjects_eq, ← R'''.hom.map_target])
 
+/-- `iteratedRestrictionAmbientArrow` respects sources. -/
 @[simp]
 theorem iteratedRestrictionAmbientArrow_source :
     iteratedRestrictionAmbientArrow R' R''' ≫ R'.groupoid.source =
       R'''.groupoid.source ≫ eqToHom R'''.objects_eq ≫ j :=
   R'.lift_source _ _ _ _ _
 
+/-- `iteratedRestrictionAmbientArrow` respects targets. -/
 @[simp]
 theorem iteratedRestrictionAmbientArrow_target :
     iteratedRestrictionAmbientArrow R' R''' ≫ R'.groupoid.target =
       R'''.groupoid.target ≫ eqToHom R'''.objects_eq ≫ j :=
   R'.lift_target _ _ _ _ _
 
+/-- `iteratedRestrictionAmbientArrow` respects the arrows of `G`. -/
 @[simp]
 theorem iteratedRestrictionAmbientArrow_arrow :
     iteratedRestrictionAmbientArrow R' R''' ≫ R'.hom.mapArrows = R'''.hom.mapArrows :=
   R'.lift_arrow _ _ _ _ _
 
-/-- The comparison morphism on arrow schemes, from a realization of `G|_{U''}` to a realization
-of `(G|_{U'})|_{U''}`. -/
+/-- The morphism from the arrows of `G|_{U''}` to those of `(G|_{U'})|_{U''}`. -/
 noncomputable def iteratedRestrictionArrowsInv :
     R'''.groupoid.arrows ⟶ R''.groupoid.arrows :=
   R''.lift
@@ -271,26 +240,28 @@ noncomputable def iteratedRestrictionArrowsInv :
       simp only [Category.assoc]
       rw [eqToHom_trans_assoc])
 
+/-- `iteratedRestrictionArrowsInv` respects sources. -/
 @[simp]
 theorem iteratedRestrictionArrowsInv_source :
     iteratedRestrictionArrowsInv R' R'' R''' ≫ R''.groupoid.source =
       R'''.groupoid.source ≫ eqToHom (iteratedRestriction_objects_eq R' R'' R''').symm :=
   R''.lift_source _ _ _ _ _
 
+/-- `iteratedRestrictionArrowsInv` respects targets. -/
 @[simp]
 theorem iteratedRestrictionArrowsInv_target :
     iteratedRestrictionArrowsInv R' R'' R''' ≫ R''.groupoid.target =
       R'''.groupoid.target ≫ eqToHom (iteratedRestriction_objects_eq R' R'' R''').symm :=
   R''.lift_target _ _ _ _ _
 
+/-- `iteratedRestrictionArrowsInv` respects the arrows of `G|_{U'}`. -/
 @[simp]
 theorem iteratedRestrictionArrowsInv_arrow :
     iteratedRestrictionArrowsInv R' R'' R''' ≫ R''.hom.mapArrows =
       iteratedRestrictionAmbientArrow R' R''' :=
   R''.lift_arrow _ _ _ _ _
 
-/-- The comparison morphism carries the arrow of the first restriction underlying an arrow of a
-realization of `(G|_{U'})|_{U''}` to the one underlying its image. -/
+/-- `iteratedRestrictionArrows` respects the morphisms to the arrows of `G|_{U'}`. -/
 theorem iteratedRestrictionArrows_comp_ambientArrow :
     iteratedRestrictionArrows R' R'' R''' ≫ iteratedRestrictionAmbientArrow R' R''' =
       R''.hom.mapArrows := by
@@ -302,6 +273,7 @@ theorem iteratedRestrictionArrows_comp_ambientArrow :
   · rw [Category.assoc, iteratedRestrictionAmbientArrow_arrow,
       iteratedRestrictionArrows_arrow]
 
+/-- `iteratedRestrictionArrowsInv` is a right inverse of `iteratedRestrictionArrows`. -/
 theorem iteratedRestrictionArrows_comp_inv :
     iteratedRestrictionArrows R' R'' R''' ≫ iteratedRestrictionArrowsInv R' R'' R''' =
       𝟙 R''.groupoid.arrows := by
@@ -311,6 +283,7 @@ theorem iteratedRestrictionArrows_comp_inv :
   · rw [Category.assoc, iteratedRestrictionArrowsInv_arrow,
       iteratedRestrictionArrows_comp_ambientArrow, Category.id_comp]
 
+/-- `iteratedRestrictionArrowsInv` is a left inverse of `iteratedRestrictionArrows`. -/
 theorem iteratedRestrictionArrowsInv_comp :
     iteratedRestrictionArrowsInv R' R'' R''' ≫ iteratedRestrictionArrows R' R'' R''' =
       𝟙 R'''.groupoid.arrows := by
@@ -321,8 +294,7 @@ theorem iteratedRestrictionArrowsInv_comp :
       iteratedRestrictionArrowsInv_arrow, iteratedRestrictionAmbientArrow_arrow,
       Category.id_comp]
 
-/-- The comparison morphism carries the identity arrow to the identity arrow, read through the
-two morphisms to the ambient groupoid. -/
+/-- `iteratedRestrictionArrows` respects identities. -/
 theorem iteratedRestriction_identity :
     eqToHom (iteratedRestriction_objects_eq R' R'' R''') ≫ R'''.groupoid.identity ≫
         R'''.hom.mapArrows =
@@ -332,14 +304,45 @@ theorem iteratedRestriction_identity :
       Category.assoc, R'.hom.map_identity, ← Category.assoc, R''.hom.map_identity,
       Category.assoc]
 
+/-- `iteratedRestrictionArrows` is an isomorphism. -/
 instance isIso_iteratedRestrictionArrows : IsIso (iteratedRestrictionArrows R' R'' R''') :=
   ⟨iteratedRestrictionArrowsInv R' R'' R''',
     iteratedRestrictionArrows_comp_inv R' R'' R''',
     iteratedRestrictionArrowsInv_comp R' R'' R'''⟩
 
-/-- The comparison morphism of groupoid schemes from a realization of `(G|_{U'})|_{U''}` to a
-realization of `G|_{U''}`.  It is the identity on objects, and on arrows it preserves the
-underlying arrow of the ambient groupoid. -/
+/-- `iteratedRestrictionArrows` respects composition. -/
+theorem iteratedRestriction_compose {T : Over S} (f h : T ⟶ R''.groupoid.arrows)
+    (w : f ≫ R''.groupoid.source = h ≫ R''.groupoid.target)
+    (w' : (f ≫ iteratedRestrictionArrows R' R'' R''') ≫ R'''.groupoid.source =
+      (h ≫ iteratedRestrictionArrows R' R'' R''') ≫ R'''.groupoid.target) :
+    R''.groupoid.compose f h w ≫ iteratedRestrictionArrows R' R'' R''' =
+      R'''.groupoid.compose (f ≫ iteratedRestrictionArrows R' R'' R''')
+        (h ≫ iteratedRestrictionArrows R' R'' R''') w' := by
+  have harrow (k : T ⟶ R''.groupoid.arrows) :
+      (k ≫ iteratedRestrictionArrows R' R'' R''') ≫ R'''.hom.mapArrows =
+        (k ≫ R''.hom.mapArrows) ≫ R'.hom.mapArrows := by
+    rw [Category.assoc, iteratedRestrictionArrows_arrow, Category.assoc]
+  have hw₂ : (f ≫ R''.hom.mapArrows) ≫ R'.groupoid.source =
+      (h ≫ R''.hom.mapArrows) ≫ R'.groupoid.target := by
+    rw [Category.assoc, Category.assoc, R''.hom.map_source, R''.hom.map_target, reassoc_of% w]
+  have hw₃ : ((f ≫ R''.hom.mapArrows) ≫ R'.hom.mapArrows) ≫ H.source =
+      ((h ≫ R''.hom.mapArrows) ≫ R'.hom.mapArrows) ≫ H.target := by
+    rw [Category.assoc, R'.hom.map_source, ← Category.assoc, hw₂, Category.assoc,
+      ← R'.hom.map_target, ← Category.assoc]
+  have hw₄ : ((f ≫ iteratedRestrictionArrows R' R'' R''') ≫ R'''.hom.mapArrows) ≫ H.source =
+      ((h ≫ iteratedRestrictionArrows R' R'' R''') ≫ R'''.hom.mapArrows) ≫ H.target := by
+    rw [harrow, harrow, hw₃]
+  refine R'''.hom_ext ?_ ?_ ?_
+  · rw [groupoidCompose_source, Category.assoc, iteratedRestrictionArrows_source,
+      reassoc_of% groupoidCompose_source, Category.assoc, iteratedRestrictionArrows_source]
+  · rw [groupoidCompose_target, Category.assoc, iteratedRestrictionArrows_target,
+      reassoc_of% groupoidCompose_target, Category.assoc, iteratedRestrictionArrows_target]
+  · rw [Category.assoc, iteratedRestrictionArrows_arrow, ← Category.assoc,
+      R''.hom.map_comp T f h w hw₂, R'.hom.map_comp T _ _ hw₂ hw₃,
+      R'''.hom.map_comp T _ _ w' hw₄]
+    exact groupoidCompose_arrow_eq _ _ _ _ hw₃ hw₄ (harrow f).symm (harrow h).symm
+
+/-- The morphism of groupoid schemes `(G|_{U'})|_{U''} ⟶ G|_{U''}`. -/
 noncomputable def iteratedRestrictionHom :
     DCAG.Groupoids.GroupoidScheme.Hom R''.groupoid R'''.groupoid where
   mapObjects := eqToHom (iteratedRestriction_objects_eq R' R'' R''')
@@ -356,59 +359,29 @@ noncomputable def iteratedRestrictionHom :
         Category.id_comp]
     · rw [Category.assoc, Category.assoc, iteratedRestrictionArrows_arrow]
       exact iteratedRestriction_identity R' R'' R'''
-  map_comp := by
-    intro T f h w w'
-    have hw₂ : (f ≫ R''.hom.mapArrows) ≫ R'.groupoid.source =
-        (h ≫ R''.hom.mapArrows) ≫ R'.groupoid.target := by
-      simp only [Category.assoc, R''.hom.map_source, R''.hom.map_target]
-      simp only [← Category.assoc]
-      rw [w]
-    have hw₃ : ((f ≫ R''.hom.mapArrows) ≫ R'.hom.mapArrows) ≫ H.source =
-        ((h ≫ R''.hom.mapArrows) ≫ R'.hom.mapArrows) ≫ H.target := by
-      simp only [Category.assoc, R'.hom.map_source, R'.hom.map_target]
-      simp only [← Category.assoc]
-      rw [hw₂]
-    have harrow : ∀ k : T ⟶ R''.groupoid.arrows,
-        (k ≫ iteratedRestrictionArrows R' R'' R''') ≫ R'''.hom.mapArrows =
-          (k ≫ R''.hom.mapArrows) ≫ R'.hom.mapArrows := fun k => by
-      rw [Category.assoc, iteratedRestrictionArrows_arrow, Category.assoc]
-    have hw₄ : ((f ≫ iteratedRestrictionArrows R' R'' R''') ≫ R'''.hom.mapArrows) ≫ H.source =
-        ((h ≫ iteratedRestrictionArrows R' R'' R''') ≫ R'''.hom.mapArrows) ≫ H.target := by
-      rw [harrow f, harrow h]
-      exact hw₃
-    refine R'''.hom_ext ?_ ?_ ?_
-    · rw [groupoidCompose_source]
-      simp only [Category.assoc, iteratedRestrictionArrows_source]
-      simp only [← Category.assoc]
-      rw [groupoidCompose_source]
-    · rw [groupoidCompose_target]
-      simp only [Category.assoc, iteratedRestrictionArrows_target]
-      simp only [← Category.assoc]
-      rw [groupoidCompose_target]
-    · rw [Category.assoc, iteratedRestrictionArrows_arrow, ← Category.assoc,
-        R''.hom.map_comp T f h w hw₂, R'.hom.map_comp T _ _ hw₂ hw₃,
-        R'''.hom.map_comp T _ _ w' hw₄]
-      exact groupoidCompose_arrow_eq _ _ _ _ hw₃ hw₄ (harrow f).symm (harrow h).symm
+  map_comp _ := iteratedRestriction_compose R' R'' R'''
 
+/-- `iteratedRestrictionHom` on objects. -/
 @[simp]
 theorem iteratedRestrictionHom_mapObjects :
     (iteratedRestrictionHom R' R'' R''').mapObjects =
       eqToHom (iteratedRestriction_objects_eq R' R'' R''') :=
   rfl
 
+/-- `iteratedRestrictionHom` on arrows. -/
 @[simp]
 theorem iteratedRestrictionHom_mapArrows :
     (iteratedRestrictionHom R' R'' R''').mapArrows = iteratedRestrictionArrows R' R'' R''' :=
   rfl
 
+/-- `iteratedRestrictionHom` is an isomorphism on objects. -/
 instance isIso_iteratedRestrictionHom_mapObjects :
     IsIso (iteratedRestrictionHom R' R'' R''').mapObjects :=
   inferInstanceAs (IsIso (eqToHom (iteratedRestriction_objects_eq R' R'' R''')))
 
+/-- `iteratedRestrictionHom` is an isomorphism on arrows. -/
 instance isIso_iteratedRestrictionHom_mapArrows :
     IsIso (iteratedRestrictionHom R' R'' R''').mapArrows :=
   inferInstanceAs (IsIso (iteratedRestrictionArrows R' R'' R'''))
 
 end AlgebraicGeometry.GroupoidScheme
-
-end

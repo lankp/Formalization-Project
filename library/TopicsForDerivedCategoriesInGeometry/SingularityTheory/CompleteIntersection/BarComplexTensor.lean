@@ -291,8 +291,7 @@ lemma extendExtensionBarComplexIso_hom_comp_barAugmentationComplex :
   let c := extendScalarsComp' (extensionTensorLeft_comp_extensionTensorRight P)
   let p : K.cochainComplex.X 0 ⟶ diagonalModule k P.Ring :=
     (K.cochainComplexXIso 0 0).hom ≫ K.π.f 0
-  have h₁ := K.mapAugmentation_f_zero (extendScalars.{u, u, u} (extensionTensorMap P))
-    (extendScalarsDiagonalModuleHom P)
+  have h₁ := barAugmentationComplex_f_zero P
   have h₂ : G.map ((extensionBarComplexAugmentation P).f 0) ≫
       G.map (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (extensionModule P)).hom =
         G.map ((extendScalars.{u, u, u} (extensionTensorRight P)).map p) ≫
@@ -324,17 +323,23 @@ def extendExtensionBarTensorIso :
     (mapCochainComplex φ).obj (extensionBarTensor P M) ≅
       bimoduleTensorComplex ((mapCochainComplex (extensionTensorMap P)).obj
         (diagonalBarResolution k P.Ring).cochainComplex) M :=
-  extendRestrictTensorIso
-      (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
+  extendRestrictTensorIso (isPushout_extensionTensorLeft P)
       (extensionTensorLeft_comp_includeRight P) (extensionBarComplex P) M ≪≫
     (restrictTensorFunctor ι₁ ι₂ M).mapIso (extendExtensionBarComplexIso P)
+
+/-- The inverse of `extendExtensionBarTensorIso` is the inverse of `extendExtensionBarComplexIso`
+tensored with `M`, followed by the inverse of the isomorphism of change of rings. -/
+lemma extendExtensionBarTensorIso_inv : (extendExtensionBarTensorIso P M).inv =
+    restrictTensorMap ι₁ ι₂ (extendExtensionBarComplexIso P).inv M ≫
+      (extendRestrictTensorIso (isPushout_extensionTensorLeft P)
+        (extensionTensorLeft_comp_includeRight P) (extensionBarComplex P) M).inv :=
+  rfl
 
 /-- The morphism `W ⟶ M` of complexes of `A`-modules corresponding to the morphism
 `R ⊗_A W ⟶ M` induced by the augmentation of the bar complex. -/
 def extensionBarTensorAugmentation : extensionBarTensor P M ⟶
     ((restrictScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj M :=
-  restrictTensorTranspose
-    (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
+  restrictTensorTranspose (isPushout_extensionTensorLeft P)
     (extensionTensorLeft_comp_includeRight P)
     (restrictTensorMap ι₁ ι₂ ((extendExtensionBarComplexIso P).hom ≫ barAugmentationComplex P) M ≫
       (bimoduleTensorComplexDiagonalIso k M).hom)
@@ -357,8 +362,7 @@ as a module over `A ⊗[k] R`: the morphism corresponding to
 def extensionModuleTensorHom : restrictTensor j₁ j₂
       ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj (extensionModule P)) M ⟶
     ((restrictScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj M :=
-  restrictTensorTranspose
-    (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
+  restrictTensorTranspose (isPushout_extensionTensorLeft P)
     (extensionTensorLeft_comp_includeRight P)
     (restrictTensorMap ι₁ ι₂ (extendExtensionModuleComplexHom P) M ≫
       (bimoduleTensorComplexDiagonalIso k M).hom)
@@ -366,7 +370,7 @@ def extensionModuleTensorHom : restrictTensor j₁ j₂
 omit [Module.Projective k P.Ring] in
 /-- The morphism `R ⊗_R M ⟶ M` of complexes of `A`-modules is an isomorphism. -/
 instance instIsIsoExtensionModuleTensorHom : IsIso (extensionModuleTensorHom P M) := by
-  let hsq := CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R)
+  let hsq := isPushout_extensionTensorLeft P
   let h := extensionTensorLeft_comp_includeRight P
   let v := restrictTensorMap ι₁ ι₂ (extendExtensionModuleComplexHom P) M ≫
     (bimoduleTensorComplexDiagonalIso k M).hom
@@ -388,7 +392,7 @@ with `M`, followed by `R ⊗_R M ≅ M`. -/
 lemma extensionBarTensorAugmentation_eq : extensionBarTensorAugmentation P M =
     restrictTensorMap j₁ j₂ (extensionBarComplexAugmentation P) M ≫
       extensionModuleTensorHom P M := by
-  let hsq := CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R)
+  let hsq := isPushout_extensionTensorLeft P
   let h := extensionTensorLeft_comp_includeRight P
   refine (congrArg (restrictTensorTranspose hsq h) ?_).trans
     (restrictTensorMap_comp_restrictTensorTranspose hsq h _ _).symm

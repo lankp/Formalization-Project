@@ -2,15 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/Derived/Triangle/LeftDerived.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Localization.Triangulated
 public import Mathlib.CategoryTheory.Triangulated.Opposite.Basic
 import Mathlib.CategoryTheory.Triangulated.Opposite.Functor
-import Mathlib.RingTheory.WittVector.IsPoly
-import Mathlib.Tactic.ReduceModChar
 import Preliminaries.Categories.EssentiallyConstant.Cofinal
 import Preliminaries.Categories.EssentiallyConstant.IndObject
 public import Preliminaries.DerivedCategories.DefinedAt
@@ -25,28 +23,28 @@ public import Preliminaries.DerivedCategories.Triangle.RightDerived
 /-!
 # Derived functors along a distinguished triangle
 
-Let `F` be an exact functor of pretriangulated categories and `W` a saturated class of morphisms
-compatible with the triangulation.
+Let `F : C ⥤ H` be an exact functor of pretriangulated categories and `W` a saturated multiplicative
+system of `C` compatible with the triangulation. If the left derived functor `LF` is defined at two
+vertices of a distinguished triangle, then it is defined at the third, and the values form a
+distinguished triangle. This is the statement for the right derived functor in the opposite
+categories.
+
+An object `X` computes `RF` if `RF` is defined at `X` and the canonical morphism `F(X) ⟶ RF(X)` is
+an isomorphism, and dually for `LF`. If two vertices of a distinguished triangle compute a derived
+functor, then so does the third.
 
 ## Main results
 
-* `CategoryTheory.Functor.exists_isRightDerivedValueAt_and_isLeftDerivedValueAt_and_triangle_distinguished`:
-  if `RF`, or `LF`, is defined at two objects of a distinguished triangle, it is defined at the
-  third, and the values form a distinguished triangle.
-* `CategoryTheory.Functor.computesRightDerived_and_computesLeftDerived_of_distTriang`: if two
-  objects of a distinguished triangle compute `RF`, or `LF`, so does the third.
+In the namespace `CategoryTheory.Functor`:
+
+* `exists_isRightDerivedValueAt_and_isLeftDerivedValueAt_and_triangle_distinguished`
+* `computesRightDerived_and_computesLeftDerived_of_distTriang`
 
 ## References
 
-* [Stacks Project, Tag 014A](https://stacks.math.columbia.edu/tag/014A)
-* [Stacks Project, Tag 05Q8](https://stacks.math.columbia.edu/tag/05Q8)
-* [Stacks Project, Tag 05S9](https://stacks.math.columbia.edu/tag/05S9)
 * [Stacks Project, Tag 05SC](https://stacks.math.columbia.edu/tag/05SC)
-* [Stacks Project, Tag 05SX](https://stacks.math.columbia.edu/tag/05SX)
 * [Stacks Project, Tag 05SZ](https://stacks.math.columbia.edu/tag/05SZ)
 -/
-
-section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
@@ -69,8 +67,7 @@ variable {W : MorphismProperty C}
 
 omit [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] in
-/-- Saturation (Stacks 05Q8) passes to the opposite class: the two calculi of fractions are
-exchanged and MS4 is self-dual. -/
+/-- The opposite of a saturated class of morphisms is saturated. -/
 private lemma isSaturated_op (hW : W.IsSaturated) : W.op.IsSaturated where
   hasLeftCalculusOfFractions := by have := hW.hasRightCalculusOfFractions; infer_instance
   hasRightCalculusOfFractions := by have := hW.hasLeftCalculusOfFractions; infer_instance
@@ -78,27 +75,20 @@ private lemma isSaturated_op (hW : W.IsSaturated) : W.op.IsSaturated where
 
 omit [HasZeroObject C] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
   [Pretriangulated C] in
-/-- Compatibility with the shift passes to the opposite class: the shift of `Cᵒᵖ` acts on a
-morphism as the shift of `C` by the opposite amount, up to the isomorphism
-`shiftFunctorOpIso`. -/
+/-- The opposite of a class of morphisms compatible with the shift is compatible with the shift. -/
 private lemma isCompatibleWithShift_op (hW : W.IsSaturated) [W.IsCompatibleWithShift ℤ] :
     W.op.IsCompatibleWithShift ℤ where
   condition a := by
     apply MorphismProperty.ext
     intro X Y f
     change W.op ((shiftFunctor Cᵒᵖ a).map f) ↔ W.op f
-    have := respectsIso_of_isSaturated (isSaturated_op hW)
+    have := (isSaturated_op hW).respectsIso
     rw [shiftFunctor_op_map f a (-a) (by lia), W.op.cancel_left_of_respectsIso,
       W.op.cancel_right_of_respectsIso]
     exact MorphismProperty.IsCompatibleWithShift.iff W f.unop (-a)
 
-/-- Compatibility with the triangulation, read on the first vertex instead of the third: given a
-morphism of distinguished triangles on the second and third vertices whose two components lie in
-`W`, the first component may be chosen in `W` as well.
-
-This is `MorphismProperty.compatible_with_triangulation` applied to the rotated triangles; the
-component it produces is a shift `a⟦1⟧'`, and `a` is recovered because `shiftFunctor C 1` is an
-equivalence, hence full and faithful. -/
+/-- A morphism of distinguished triangles that is given on the second and third vertices, with
+components in `W`, can be completed on the first vertex by a morphism in `W`. -/
 private lemma exists_mem_of_rotate [W.IsCompatibleWithTriangulation]
     (S₁ S₂ : Triangle C) (h₁ : S₁ ∈ distTriang C) (h₂ : S₂ ∈ distTriang C)
     (b : S₁.obj₂ ⟶ S₂.obj₂) (c : S₁.obj₃ ⟶ S₂.obj₃) (hb : W b) (hc : W c)
@@ -122,13 +112,8 @@ private lemma exists_mem_of_rotate [W.IsCompatibleWithTriangulation]
     S₁.rotate S₂.rotate (rot_of_distTriang _ h₁) (rot_of_distTriang _ h₂) b c hb hc comm
   exact key a₀ ha₀ e₂ e₃
 
-/-- Compatibility with the triangulation passes to the opposite class. A morphism of
-distinguished triangles of `Cᵒᵖ` known on the first two vertices becomes, under
-`CategoryTheory.Pretriangulated.triangleOpEquivalence`, a morphism of distinguished triangles of
-`C` known on the last two, so `exists_mem_of_rotate` supplies the missing component
-in `W`; opposing it back is the required component, the third identity being read off through
-`CategoryTheory.Pretriangulated.opShiftFunctorEquivalence` exactly as in
-`CategoryTheory.Pretriangulated.Opposite.complete_distinguished_triangle_morphism`. -/
+/-- The opposite of a class of morphisms compatible with the triangulation is compatible with the
+triangulation. -/
 private lemma isCompatibleWithTriangulation_op (hW : W.IsSaturated)
     [W.IsCompatibleWithTriangulation] : W.op.IsCompatibleWithTriangulation where
   __ := isCompatibleWithShift_op hW
@@ -164,30 +149,32 @@ variable {C : Type u₁} [Category.{v₁} C] [HasZeroObject C] [HasShift C ℤ] 
 
 variable {W : MorphismProperty C} {X : C}
 
-/-- The index of the pro-object `W/X` opposite to an index of the ind-object `(op X)/W.op`. -/
+/-- The index of `W/X` opposite to an index of `(op X)/W.op`. It is an abbreviation so that its
+underlying morphism is visible. -/
 private abbrev overOfUnderOp (s : W.op.Under ⊤ (Opposite.op X)) : W.Over ⊤ X :=
   MorphismProperty.Over.mk ⊤ s.hom.unop s.prop
 
-/-- The index of the ind-object `(op X)/W.op` opposite to an index of the pro-object `W/X`. -/
+/-- The index of `(op X)/W.op` opposite to an index of `W/X`. It is an abbreviation so that its
+underlying morphism is visible. -/
 private abbrev underOpOfOver (t : W.Over ⊤ X) : W.op.Under ⊤ (Opposite.op X) :=
   MorphismProperty.Under.mk ⊤ t.hom.op t.prop
 
-/-- The transition morphism of the pro-object `W/X` opposite to a transition morphism of the
-ind-object `(op X)/W.op`. -/
+/-- The morphism of `W/X` opposite to a morphism of `(op X)/W.op`. It is an abbreviation so that its
+underlying morphism is visible. -/
 private abbrev overOfUnderOpMap {s t : W.op.Under ⊤ (Opposite.op X)} (f : s ⟶ t) :
     overOfUnderOp t ⟶ overOfUnderOp s :=
   MorphismProperty.Over.homMk f.right.unop (Quiver.Hom.op_inj (MorphismProperty.Under.w f))
 
-/-- The transition morphism of the ind-object `(op X)/W.op` opposite to a transition morphism of
-the pro-object `W/X`. -/
+/-- The morphism of `(op X)/W.op` opposite to a morphism of `W/X`. It is an abbreviation so that its
+underlying morphism is visible. -/
 private abbrev underOpOfOverMap {s t : W.Over ⊤ X} (f : s ⟶ t) :
     underOpOfOver t ⟶ underOpOfOver s :=
   MorphismProperty.Under.homMk f.left.op (Quiver.Hom.unop_inj (MorphismProperty.Over.w f))
 
 variable (F : C ⥤ H)
 
-/-- The cocone on the ind-object of Stacks 05S9 for `F.op`, `W.op` and `Opposite.op X` opposite to
-a cone on the pro-object for `F`, `W` and `X`: the same maps read in `Hᵒᵖ`. -/
+/-- The cocone on the ind-object of `F.op` at `op X` opposite to a cone on the pro-object of `F` at
+`X`. -/
 private def coconeOp (c : Cone (MorphismProperty.Over.forget W ⊤ X ⋙ Over.forget X ⋙ F)) :
     Cocone (MorphismProperty.Under.forget W.op ⊤ (Opposite.op X) ⋙
       Under.forget (Opposite.op X) ⋙ F.op) where
@@ -197,9 +184,8 @@ private def coconeOp (c : Cone (MorphismProperty.Over.forget W ⊤ X ⋙ Over.fo
       naturality _ _ f :=
         (congrArg Quiver.Hom.op (c.w (overOfUnderOpMap f))).trans (Category.comp_id _).symm }
 
-/-- The cone on the pro-object of Stacks 05S9 for `F`, `W` and `X` opposite to a cocone on the
-ind-object for `F.op`, `W.op` and `Opposite.op X`. It is a section of
-`coconeOp`. -/
+/-- The cone on the pro-object of `F` at `X` opposite to a cocone on the ind-object of `F.op` at
+`op X`. -/
 private def coneUnop (c : Cocone (MorphismProperty.Under.forget W.op ⊤ (Opposite.op X) ⋙
       Under.forget (Opposite.op X) ⋙ F.op)) :
     Cone (MorphismProperty.Over.forget W ⊤ X ⋙ Over.forget X ⋙ F) where
@@ -212,27 +198,24 @@ private def coneUnop (c : Cocone (MorphismProperty.Under.forget W.op ⊤ (Opposi
 omit [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [HasZeroObject H] [HasShift H ℤ]
   [Preadditive H] [∀ n : ℤ, (shiftFunctor H n).Additive] [Pretriangulated H] in
-/-- Stacks 05S9 read in the opposite category: a cone exhibits its vertex as a value of `LF` at
-`X` exactly when the opposite cocone exhibits the opposite vertex as a value of the right derived
-functor of `F.op` relative to `W.op` at `Opposite.op X`. Both sides are the essential constancy of
-one and the same system, read once on `W.Over ⊤ X` and once on `W.op.Under ⊤ (Opposite.op X)`. -/
+/-- A cone is a value of `LF` at `X` if and only if the opposite cocone is a value of the right
+derived functor of `F.op` at `op X`. -/
 private lemma isRightDerivedValueAt_op_coconeOp_iff
     (c : Cone (MorphismProperty.Over.forget W ⊤ X ⋙ Over.forget X ⋙ F)) :
     F.op.IsRightDerivedValueAt W.op (Opposite.op X) (coconeOp F c) ↔
       F.IsLeftDerivedValueAt W X c := by
   constructor
   · rintro ⟨s₀, r, hr, hfac⟩
-    refine ⟨overOfUnderOp s₀, r.unop, Quiver.Hom.op_inj hr, fun s => ?_⟩
+    refine ⟨overOfUnderOp s₀, r.unop, Quiver.Hom.op_inj hr, fun s ↦ ?_⟩
     obtain ⟨t, u, v, huv⟩ := hfac (underOpOfOver s)
     exact ⟨overOfUnderOp t, overOfUnderOpMap u, overOfUnderOpMap v,
       (congrArg Quiver.Hom.unop huv).trans (Category.assoc _ _ _)⟩
   · rintro ⟨s₀, r, hr, hfac⟩
-    refine ⟨underOpOfOver s₀, r.op, Quiver.Hom.unop_inj hr, fun s => ?_⟩
+    refine ⟨underOpOfOver s₀, r.op, Quiver.Hom.unop_inj hr, fun s ↦ ?_⟩
     obtain ⟨t, u, v, huv⟩ := hfac (overOfUnderOp s)
     exact ⟨underOpOfOver t, underOpOfOverMap u, underOpOfOverMap v,
       (congrArg Quiver.Hom.op huv).trans
         (Category.assoc ((coconeOp F c).ι.app s) r.op (F.op.map (underOpOfOverMap v).right))⟩
-
 
 end Duality
 
@@ -247,9 +230,7 @@ variable (F : C ⥤ H) [F.CommShift ℤ]
 
 omit [HasZeroObject H] [Preadditive H] [∀ n : ℤ, (shiftFunctor H n).Additive]
   [Pretriangulated H] in
-/-- `CategoryTheory.shiftFunctorCompIsoId_naturality_1` with the second component of the
-counit transposed to the shifted object: for `g : P ⟶ Q⟦1⟧` the composite
-`P ⟶ P⟦-1⟧⟦1⟧ ⟶ Q⟦1⟧⟦-1⟧⟦1⟧ ⟶ Q⟦1⟧` is `g` again. -/
+/-- For `g : P ⟶ Q⟦1⟧` the composite `P ⟶ P⟦-1⟧⟦1⟧ ⟶ Q⟦1⟧⟦-1⟧⟦1⟧ ⟶ Q⟦1⟧` is `g`. -/
 private lemma shiftFunctorCompIsoId_naturality_1_shift {P Q : H} (g : P ⟶ Q⟦(1 : ℤ)⟧) :
     (shiftFunctorCompIsoId H (-1) 1 (neg_add_cancel 1)).inv.app P ≫ ((g⟦(-1 : ℤ)⟧')⟦(1 : ℤ)⟧') ≫
         ((shiftFunctorCompIsoId H 1 (-1) (add_neg_cancel 1)).hom.app Q)⟦(1 : ℤ)⟧' = g := by
@@ -259,10 +240,8 @@ private lemma shiftFunctorCompIsoId_naturality_1_shift {P Q : H} (g : P ⟶ Q⟦
 omit [HasZeroObject C] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
   [Pretriangulated C] [HasZeroObject H] [Preadditive H]
   [∀ n : ℤ, (shiftFunctor H n).Additive] [Pretriangulated H] in
-/-- The identification, in `H`, of the opposite of the third characterising square of Tag 05SA
-for `F.op` with the square characterising `LF(h)`: the shifted projection of the value at `X⟦1⟧`
-is the shift of the projection followed by the inverse of the commutation isomorphism of `F`
-with the shift, read through `opShiftFunctorEquivalence`. -/
+/-- The composite `P ⟶ F(X) ⟶ F(Y⟦1⟧) ≅ F(Y)⟦1⟧`, expressed by the shift of `Hᵒᵖ` and the
+commutation of `F.op` with the shift. -/
 private lemma shift_unop_translate {P : H} {X Y : C} (π : P ⟶ F.obj X) (h' : X ⟶ Y⟦(1 : ℤ)⟧) :
     ((opShiftFunctorEquivalence H 1).unitIso.inv.app (Opposite.op P)).unop ≫
         ((((shiftFunctor Hᵒᵖ (1 : ℤ)).map π.op).unop ≫
@@ -282,6 +261,40 @@ private lemma shift_unop_translate {P : H} {X Y : C} (π : P ⟶ F.obj X) (h' : 
     (π ≫ F.map h' ≫ (F.commShiftIso (1 : ℤ)).hom.app Y))
   simp [Functor.opId, Functor.opComp]
 
+omit [HasZeroObject C] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
+  [Pretriangulated C] in
+/-- The square in `Cᵒᵖ` opposite to a square `r ≫ m = h' ≫ s⟦1⟧`. -/
+private lemma op_square_shift {X X' Z Z' : C} {r : Z' ⟶ Z} {m : Z ⟶ X⟦(1 : ℤ)⟧} {s : X' ⟶ X}
+    {h' : Z' ⟶ X'⟦(1 : ℤ)⟧} (hsq : r ≫ m = h' ≫ s⟦(1 : ℤ)⟧') :
+    ((opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op X) ≫ m.op⟦(1 : ℤ)⟧') ≫
+        r.op⟦(1 : ℤ)⟧' =
+      s.op ≫ (opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op X') ≫
+        h'.op⟦(1 : ℤ)⟧' := by
+  have hs : s.op ≫ (opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op X') =
+      (opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op X) ≫
+        ((s⟦(1 : ℤ)⟧').op)⟦(1 : ℤ)⟧' :=
+    opShiftFunctorEquivalence_counitIso_inv_naturality (C := C) (1 : ℤ) s.op
+  rw [Category.assoc, ← Functor.map_comp, ← op_comp, hsq, ← Category.assoc, hs, Category.assoc,
+    ← Functor.map_comp, op_comp]
+
+omit [HasZeroObject C] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
+  [Pretriangulated C] [HasZeroObject H] [Preadditive H]
+  [∀ n : ℤ, (shiftFunctor H n).Additive] [Pretriangulated H] in
+/-- The relation between the morphism `P ⟶ Q⟦1⟧` induced on values of `LF` and the opposite morphism
+`w` of values of the right derived functor of `F.op`. -/
+private lemma unitIso_inv_comp_shift_comp {P Q : H} {X Y : C}
+    {w : ((shiftFunctor Hᵒᵖ (1 : ℤ)).obj (Opposite.op P)).unop ⟶ Q} {q : Q ⟶ F.obj Y}
+    {π : P ⟶ F.obj X} {h' : X ⟶ Y⟦(1 : ℤ)⟧}
+    (hw : w ≫ q = (((shiftFunctor Hᵒᵖ (1 : ℤ)).map π.op).unop ≫
+      ((F.op.commShiftIso (1 : ℤ)).hom.app (Opposite.op X)).unop) ≫
+        F.map (((opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op Y) ≫
+          h'.op⟦(1 : ℤ)⟧').unop)) :
+    (((opShiftFunctorEquivalence H 1).unitIso.inv.app (Opposite.op P)).unop ≫ w⟦(1 : ℤ)⟧') ≫
+        q⟦(1 : ℤ)⟧' = π ≫ F.map h' ≫ (F.commShiftIso (1 : ℤ)).hom.app Y := by
+  rw [← shift_unop_translate F π h', Category.assoc]
+  exact congr(_ ≫ $((Functor.map_comp (shiftFunctor H (1 : ℤ)) w q).symm.trans
+    congr((shiftFunctor H (1 : ℤ)).map $(hw.trans (Category.assoc _ _ _)))))
+
 end Translate
 
 section LeftDerived
@@ -291,9 +304,11 @@ variable {C : Type u₁} [Category.{v₁} C] [HasZeroObject C] [HasShift C ℤ] 
   {H : Type u₂} [Category.{v₂} H] [HasZeroObject H] [HasShift H ℤ] [Preadditive H]
   [∀ n : ℤ, (shiftFunctor H n).Additive] [Pretriangulated H]
 
-/-- Tag 05SC for the left derived functor: the mirror of `solution_right`, obtained
-from it in the opposite categories. -/
-private theorem solution_left (F : C ⥤ H) [F.CommShift ℤ] [F.IsTriangulated]
+/-- If `LF` is defined at two vertices of a distinguished triangle `T`, then it is defined at the
+third. Values at the three vertices form a distinguished triangle, whose morphisms are those induced
+by the morphisms of `T`. -/
+private theorem exists_isLeftDerivedValueAt_and_triangle_distinguished (F : C ⥤ H)
+    [F.CommShift ℤ] [F.IsTriangulated]
     (W : MorphismProperty C) (hW : W.IsSaturated) [W.IsCompatibleWithTriangulation]
     (T : Triangle C) (hT : T ∈ distTriang C) :
     ((∃ c, F.IsLeftDerivedValueAt W T.obj₁ c) → (∃ c, F.IsLeftDerivedValueAt W T.obj₂ c) →
@@ -322,70 +337,32 @@ private theorem solution_left (F : C ⥤ H) [F.CommShift ℤ] [F.IsTriangulated]
   have := isCompatibleWithTriangulation_op hW
   have hTop : (triangleOpEquivalence C).functor.obj (Opposite.op T) ∈ distTriang Cᵒᵖ :=
     op_distinguished T hT
-  have hR := solution_right F.op W.op hWop _ hTop
+  have hR := exists_isRightDerivedValueAt_and_triangle_distinguished F.op W.op hWop _ hTop
   have hiff : ∀ X : C, (∃ c, F.IsLeftDerivedValueAt W X c) ↔
-      ∃ c, F.op.IsRightDerivedValueAt W.op (Opposite.op X) c := fun X =>
-    ⟨fun ⟨c, hc⟩ => ⟨coconeOp F c, (isRightDerivedValueAt_op_coconeOp_iff F c).2 hc⟩,
-      fun ⟨c, hc⟩ => ⟨coneUnop F c, (isRightDerivedValueAt_op_coconeOp_iff F (coneUnop F c)).1 hc⟩⟩
-  refine ⟨fun h₁ h₂ => (hiff _).2 (hR.2.1 ((hiff _).1 h₂) ((hiff _).1 h₁)),
-    fun h₂ h₃ => (hiff _).2 (hR.1 ((hiff _).1 h₃) ((hiff _).1 h₂)),
-    fun h₃ h₁ => (hiff _).2 (hR.2.2.1 ((hiff _).1 h₁) ((hiff _).1 h₃)), ?_⟩
+      ∃ c, F.op.IsRightDerivedValueAt W.op (Opposite.op X) c := fun X ↦
+    ⟨fun ⟨c, hc⟩ ↦ ⟨coconeOp F c, (isRightDerivedValueAt_op_coconeOp_iff F c).2 hc⟩,
+      fun ⟨c, hc⟩ ↦ ⟨coneUnop F c, (isRightDerivedValueAt_op_coconeOp_iff F (coneUnop F c)).1 hc⟩⟩
+  refine ⟨fun h₁ h₂ ↦ (hiff _).2 (hR.2.1 ((hiff _).1 h₂) ((hiff _).1 h₁)),
+    fun h₂ h₃ ↦ (hiff _).2 (hR.1 ((hiff _).1 h₃) ((hiff _).1 h₂)),
+    fun h₃ h₁ ↦ (hiff _).2 (hR.2.2.1 ((hiff _).1 h₁) ((hiff _).1 h₃)), ?_⟩
   intro cX hcX cY hcY cZ hcZ
   obtain ⟨u', v', w', hdist, h1, h2, h3⟩ := hR.2.2.2
     (coconeOp F cZ) ((isRightDerivedValueAt_op_coconeOp_iff F cZ).2 hcZ)
     (coconeOp F cY) ((isRightDerivedValueAt_op_coconeOp_iff F cY).2 hcY)
     (coconeOp F cX) ((isRightDerivedValueAt_op_coconeOp_iff F cX).2 hcX)
   rw [mem_distTriang_op_iff] at hdist
-  refine ⟨v'.unop, u'.unop,
+  exact ⟨v'.unop, u'.unop,
     ((opShiftFunctorEquivalence H 1).unitIso.inv.app (Opposite.op cZ.pt)).unop ≫
-      w'.unop⟦(1 : ℤ)⟧', ?_, ?_, ?_, ?_⟩
-  · exact hdist
-  · intro s t f' hsq
-    exact congrArg Quiver.Hom.unop
-      (h2 (underOpOfOver t) (underOpOfOver s) f'.op (Quiver.Hom.unop_inj hsq))
-  · intro t r g' hsq
-    exact congrArg Quiver.Hom.unop
-      (h1 (underOpOfOver r) (underOpOfOver t) g'.op (Quiver.Hom.unop_inj hsq))
-  · intro r s h' hsq
-    have hsq' : ((opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op T.obj₁) ≫
-          T.mor₃.op⟦(1 : ℤ)⟧') ≫ (r.hom.op)⟦(1 : ℤ)⟧' =
-        s.hom.op ≫ ((opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op s.left) ≫
-          h'.op⟦(1 : ℤ)⟧') := by
-      have hnat : s.hom.op ≫
-            (opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op s.left) =
-          (opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op T.obj₁) ≫
-            ((s.hom⟦(1 : ℤ)⟧').op)⟦(1 : ℤ)⟧' :=
-        opShiftFunctorEquivalence_counitIso_inv_naturality (C := C) (1 : ℤ) s.hom.op
-      calc ((opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op T.obj₁) ≫
-              T.mor₃.op⟦(1 : ℤ)⟧') ≫ (r.hom.op)⟦(1 : ℤ)⟧'
-          = (opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op T.obj₁) ≫
-              ((r.hom ≫ T.mor₃).op)⟦(1 : ℤ)⟧' := by
-            rw [Category.assoc, ← Functor.map_comp, op_comp]
-        _ = (opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op T.obj₁) ≫
-              ((h' ≫ s.hom⟦(1 : ℤ)⟧').op)⟦(1 : ℤ)⟧' := by rw [hsq]
-        _ = s.hom.op ≫ ((opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op s.left) ≫
-              h'.op⟦(1 : ℤ)⟧') := by
-            rw [← Category.assoc, hnat, Category.assoc, ← Functor.map_comp, op_comp]
-    have key := congrArg Quiver.Hom.unop (h3 (underOpOfOver s) (underOpOfOver r) _ hsq')
-    simp only [coconeOp] at key
-    clear hR hiff h1 h2 h3 hdist hsq' hsq hcX hcY hcZ
-    -- `w'` was obtained against the triangle `(triangleOpEquivalence C).functor.obj (op T)`, whose
-    -- vertices are only definitionally the opposites of those of `T`, so its type is not
-    -- type-correct at the transparency `rw` builds motives at; the rest is done in term mode.
-    have key' : w'.unop ≫ cX.π.app s =
-        ((shiftFunctor Hᵒᵖ (1 : ℤ)).map (cZ.π.app r).op).unop ≫
-          ((F.op.commShiftIso (1 : ℤ)).hom.app (Opposite.op r.left)).unop ≫
-            F.map (((opShiftFunctorEquivalence C 1).counitIso.inv.app (Opposite.op s.left) ≫
-              h'.op⟦(1 : ℤ)⟧').unop) := key.trans (Category.assoc _ _ _)
-    refine Eq.trans ?_ (shift_unop_translate F (cZ.π.app r) h')
-    refine (Category.assoc _ _ _).trans ?_
-    refine congrArg (fun z => ((opShiftFunctorEquivalence H 1).unitIso.inv.app
-      (Opposite.op cZ.pt)).unop ≫ z) ?_
-    exact (Functor.map_comp (shiftFunctor H (1 : ℤ)) w'.unop (cX.π.app s)).symm.trans
-      (congrArg (fun z => (shiftFunctor H (1 : ℤ)).map z) key')
-
+      w'.unop⟦(1 : ℤ)⟧', hdist,
+    fun s t f' hsq ↦ congrArg Quiver.Hom.unop
+      (h2 (underOpOfOver t) (underOpOfOver s) f'.op (Quiver.Hom.unop_inj hsq)),
+    fun t r g' hsq ↦ congrArg Quiver.Hom.unop
+      (h1 (underOpOfOver r) (underOpOfOver t) g'.op (Quiver.Hom.unop_inj hsq)),
+    fun r s h' hsq ↦ unitIso_inv_comp_shift_comp F (congrArg Quiver.Hom.unop
+      (h3 (underOpOfOver s) (underOpOfOver r) _ (op_square_shift hsq)))⟩
 
 end LeftDerived
+
 end DerivedFunctorValues
 
 namespace CategoryTheory.Functor
@@ -395,24 +372,12 @@ variable {C : Type u₁} [Category.{v₁} C] [HasZeroObject C] [HasShift C ℤ] 
   {H : Type u₂} [Category.{v₂} H] [HasZeroObject H] [HasShift H ℤ] [Preadditive H]
   [∀ n : ℤ, (shiftFunctor H n).Additive] [Pretriangulated H]
 
-/-- **Stacks 05SC**. Let `F : C ⥤ H` be an exact functor of pretriangulated categories and let
-`W` be a saturated multiplicative system in `C` (Stacks 05Q8) compatible with the triangulation.
-Let `T = (X, Y, Z, f, g, h)` be a distinguished triangle of `C`.
-
-If the right derived functor `RF` of `F` with respect to `W` is defined at two of `X`, `Y`, `Z`
-— that is, if for two of them the ind-object `(s : X ⟶ X') ↦ F(X')` over `X/W` is essentially
-constant — then it is defined at the third; moreover, for any values `RF(X)`, `RF(Y)`, `RF(Z)` at
-the three objects there are morphisms `RF(f)`, `RF(g)`, `RF(h)` between them, each characterised
-by compatibility with the coprojections as in Stacks 05SA, such that
-`(RF(X), RF(Y), RF(Z), RF(f), RF(g), RF(h))` is a distinguished triangle of `H`. That is the first
-conjunct.
-
-Similarly for the left derived functor `LF`, the second conjunct: if `LF` is defined at two of
-`X`, `Y`, `Z` — if for two of them the pro-object `(s : X' ⟶ X) ↦ F(X')` over `W/X` is essentially
-constant — then it is defined at the third, and for any values `LF(X)`, `LF(Y)`, `LF(Z)` there are
-morphisms `LF(f)`, `LF(g)`, `LF(h)`, each characterised by compatibility with the projections as
-in the dual of Stacks 05SA, such that `(LF(X), LF(Y), LF(Z), LF(f), LF(g), LF(h))` is a
-distinguished triangle of `H`. -/
+/-- Let `F : C ⥤ H` be an exact functor of pretriangulated categories, `W` a saturated
+multiplicative system of `C` compatible with the triangulation, and `T` a distinguished triangle of
+`C`. If the right derived functor `RF` is defined at two vertices of `T`, then it is defined at the
+third. Values at the three vertices form a distinguished triangle of `H`, whose morphisms are
+characterized by their compatibility with the coprojections. The same holds for the left derived
+functor `LF` and the projections. -/
 @[stacks 05SC, sga "4 XVII 1.2.2" "(ii)"]
 public theorem exists_isRightDerivedValueAt_and_isLeftDerivedValueAt_and_triangle_distinguished
     (F : C ⥤ H) [F.CommShift ℤ] [F.IsTriangulated] (W : MorphismProperty C)
@@ -463,58 +428,43 @@ public theorem exists_isRightDerivedValueAt_and_isLeftDerivedValueAt_and_triangl
                 r.hom ≫ T.mor₃ = h' ≫ s.hom⟦(1 : ℤ)⟧' →
                   w ≫ (cX.π.app s)⟦(1 : ℤ)⟧' =
                     cZ.π.app r ≫ F.map h' ≫ (F.commShiftIso (1 : ℤ)).hom.app s.left) :=
-  ⟨DerivedFunctorValues.solution_right F W hW T hT,
-    DerivedFunctorValues.solution_left F W hW T hT⟩
+  ⟨DerivedFunctorValues.exists_isRightDerivedValueAt_and_triangle_distinguished F W hW T hT,
+    DerivedFunctorValues.exists_isLeftDerivedValueAt_and_triangle_distinguished F W hW T hT⟩
 
 end CategoryTheory.Functor
 
-end
-
-end
-
-section
-
-@[expose] public section
-
-open CategoryTheory Limits Pretriangulated MorphismProperty
+open Limits MorphismProperty
 
 namespace DerivedFunctorDistTriang
 
-universe v₁ v₂ u₁ u₂
+open DerivedFunctorValues
 
 variable {C : Type u₁} [Category.{v₁} C] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
   {H : Type u₂} [Category.{v₂} H] [HasZeroObject H] [HasShift H ℤ] [Preadditive H]
   [∀ n : ℤ, (shiftFunctor H n).Additive] [Pretriangulated H]
 
-/-- The index `𝟙 X` of the index category `X/W` of the ind-object whose value is `RF(X)`. -/
-private abbrev idUnder (W : MorphismProperty C) [W.ContainsIdentities] (X : C) : W.Under ⊤ X :=
-  MorphismProperty.Under.mk ⊤ (𝟙 X) (MorphismProperty.id_mem W X)
-
-/-- The index `𝟙 X` of the index category `W/X` of the pro-object whose value is `LF(X)`. -/
+/-- The index `𝟙 X` of the category `W/X`. It is an abbreviation so that its underlying morphism is
+visible. -/
 private abbrev idOver (W : MorphismProperty C) [W.ContainsIdentities] (X : C) : W.Over ⊤ X :=
   MorphismProperty.Over.mk ⊤ (𝟙 X) (MorphismProperty.id_mem W X)
 
 omit [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] in
-/-- The identity indices satisfy the side condition of every compatibility clause of Stacks 05SC
-on the ind-side: for `f : Z ⟶ G X`, both `f ≫ G 𝟙` and `𝟙 ≫ f` are `f`. The clauses for `T.mor₁`
-and `T.mor₂` are the case `G = 𝟭`, the clause for `T.mor₃` the case `G = ⟦1⟧`. -/
-private lemma comp_idUnder_hom (W : MorphismProperty C) [W.ContainsIdentities] (G : C ⥤ C)
-    {X Z : C} (f : Z ⟶ G.obj X) : f ≫ G.map (idUnder W X).hom = (idUnder W Z).hom ≫ f := by
-  simp [idUnder, MorphismProperty.Under.mk]
+/-- A morphism `f : Z ⟶ G X` satisfies `f ≫ G 𝟙 = 𝟙 ≫ f`, for the indices `𝟙 X` and `𝟙 Z`. -/
+private lemma comp_idIndex_hom (W : MorphismProperty C) [W.ContainsIdentities] (G : C ⥤ C)
+    {X Z : C} (f : Z ⟶ G.obj X) : f ≫ G.map (idIndex W X).hom = (idIndex W Z).hom ≫ f := by
+  simp [idIndex, MorphismProperty.Under.mk]
 
 omit [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] in
-/-- The identity indices satisfy the side condition of every compatibility clause of Stacks 05SC
-on the pro-side, the mirror of `comp_idUnder_hom`. -/
+/-- A morphism `f : Z ⟶ G X` satisfies `𝟙 ≫ f = f ≫ G 𝟙`, for the indices `𝟙 Z` and `𝟙 X`. -/
 private lemma idOver_hom_comp (W : MorphismProperty C) [W.ContainsIdentities] (G : C ⥤ C)
     {X Z : C} (f : Z ⟶ G.obj X) : (idOver W Z).hom ≫ f = f ≫ G.map (idOver W X).hom := by
   simp [idOver, MorphismProperty.Over.mk]
 
-/-- **Two out of three isomorphisms in a morphism of distinguished triangles** (Stacks 014A), in
-the form both halves below use it: three commuting squares between distinguished triangles are a
-morphism of triangles, so any two of their vertical maps being isomorphisms forces the third. -/
+/-- In a morphism of distinguished triangles, if two components are isomorphisms, then so is the
+third. -/
 private lemma isIso_two_out_of_three (A B : Triangle H) (hA : A ∈ distTriang H)
     (hB : B ∈ distTriang H) {a : A.obj₁ ⟶ B.obj₁} {b : A.obj₂ ⟶ B.obj₂} {c : A.obj₃ ⟶ B.obj₃}
     (h₁ : A.mor₁ ≫ b = a ≫ B.mor₁) (h₂ : A.mor₂ ≫ c = b ≫ B.mor₂)
@@ -522,15 +472,12 @@ private lemma isIso_two_out_of_three (A B : Triangle H) (hA : A ∈ distTriang H
     (IsIso a → IsIso b → IsIso c) ∧ (IsIso b → IsIso c → IsIso a) ∧
       (IsIso c → IsIso a → IsIso b) :=
   let φ : A ⟶ B := ⟨a, b, c, h₁, h₂, h₃⟩
-  ⟨fun ha hb => isIso₃_of_isIso₁₂ φ hA hB ha hb, fun hb hc => isIso₁_of_isIso₂₃ φ hA hB hb hc,
-    fun hc ha => isIso₂_of_isIso₁₃ φ hA hB ha hc⟩
+  ⟨fun ha hb ↦ isIso₃_of_isIso₁₂ φ hA hB ha hb, fun hb hc ↦ isIso₁_of_isIso₂₃ φ hA hB hb hc,
+    fun hc ha ↦ isIso₂_of_isIso₁₃ φ hA hB ha hc⟩
 
-/-- The three canonical maps `F(-) ⟶ RF(-)` of Stacks 05SX along a distinguished triangle `T` are
-the components of a morphism of triangles from `F(T)` to the distinguished triangle of values
-`(RF(X), RF(Y), RF(Z))` of Stacks 05SC: read at the identity indices, the compatibility of
-`RF(f)`, `RF(g)`, `RF(h)` with the coprojections is exactly its three commuting squares. Two of
-the three canonical maps being isomorphisms therefore forces the third. -/
-private lemma isIso_ι_idUnder (F : C ⥤ H) [F.CommShift ℤ] [F.IsTriangulated]
+/-- Let `RF` have values at the vertices of a distinguished triangle. If two of the canonical
+morphisms `F(-) ⟶ RF(-)` are isomorphisms, then so is the third. -/
+private lemma isIso_ι_idIndex (F : C ⥤ H) [F.CommShift ℤ] [F.IsTriangulated]
     (W : MorphismProperty C) [W.ContainsIdentities] (hW : W.IsSaturated)
     [W.IsCompatibleWithTriangulation] (T : Triangle C) (hT : T ∈ distTriang C)
     (cX : Cocone (MorphismProperty.Under.forget W ⊤ T.obj₁ ⋙ Under.forget T.obj₁ ⋙ F))
@@ -539,32 +486,28 @@ private lemma isIso_ι_idUnder (F : C ⥤ H) [F.CommShift ℤ] [F.IsTriangulated
     (hcY : F.IsRightDerivedValueAt W T.obj₂ cY)
     (cZ : Cocone (MorphismProperty.Under.forget W ⊤ T.obj₃ ⋙ Under.forget T.obj₃ ⋙ F))
     (hcZ : F.IsRightDerivedValueAt W T.obj₃ cZ) :
-    (IsIso (cX.ι.app (idUnder W T.obj₁)) → IsIso (cY.ι.app (idUnder W T.obj₂)) →
-        IsIso (cZ.ι.app (idUnder W T.obj₃))) ∧
-      (IsIso (cY.ι.app (idUnder W T.obj₂)) → IsIso (cZ.ι.app (idUnder W T.obj₃)) →
-        IsIso (cX.ι.app (idUnder W T.obj₁))) ∧
-      (IsIso (cZ.ι.app (idUnder W T.obj₃)) → IsIso (cX.ι.app (idUnder W T.obj₁)) →
-        IsIso (cY.ι.app (idUnder W T.obj₂))) := by
+    (IsIso (cX.ι.app (idIndex W T.obj₁)) → IsIso (cY.ι.app (idIndex W T.obj₂)) →
+        IsIso (cZ.ι.app (idIndex W T.obj₃))) ∧
+      (IsIso (cY.ι.app (idIndex W T.obj₂)) → IsIso (cZ.ι.app (idIndex W T.obj₃)) →
+        IsIso (cX.ι.app (idIndex W T.obj₁))) ∧
+      (IsIso (cZ.ι.app (idIndex W T.obj₃)) → IsIso (cX.ι.app (idIndex W T.obj₁)) →
+        IsIso (cY.ι.app (idIndex W T.obj₂))) := by
   obtain ⟨-, -, -, hval⟩ :=
     (F.exists_isRightDerivedValueAt_and_isLeftDerivedValueAt_and_triangle_distinguished
       W hW T hT).1
   obtain ⟨u, v, w, hdist, hu, hv, hw⟩ := hval cX hcX cY hcY cZ hcZ
   exact isIso_two_out_of_three (F.mapTriangle.obj T) (Triangle.mk u v w)
     (F.map_distinguished T hT) hdist
-    (hu (idUnder W T.obj₁) (idUnder W T.obj₂) T.mor₁ (comp_idUnder_hom W (𝟭 C) T.mor₁)).symm
-    (hv (idUnder W T.obj₂) (idUnder W T.obj₃) T.mor₂ (comp_idUnder_hom W (𝟭 C) T.mor₂)).symm
+    (hu (idIndex W T.obj₁) (idIndex W T.obj₂) T.mor₁ (comp_idIndex_hom W (𝟭 C) T.mor₁)).symm
+    (hv (idIndex W T.obj₂) (idIndex W T.obj₃) T.mor₂ (comp_idIndex_hom W (𝟭 C) T.mor₂)).symm
     (by
-      have h := hw (idUnder W T.obj₃) (idUnder W T.obj₁) T.mor₃
-        (comp_idUnder_hom W (shiftFunctor C 1) T.mor₃)
+      have h := hw (idIndex W T.obj₃) (idIndex W T.obj₁) T.mor₃
+        (comp_idIndex_hom W (shiftFunctor C 1) T.mor₃)
       rw [← Category.assoc] at h
       exact h.symm)
 
-/-- The three canonical maps `LF(-) ⟶ F(-)` of Stacks 05SX along a distinguished triangle `T` are
-the components of a morphism of triangles from the distinguished triangle of values
-`(LF(X), LF(Y), LF(Z))` of Stacks 05SC to `F(T)` — the direction in which the canonical maps go;
-read at the identity indices, the compatibility of `LF(f)`, `LF(g)`, `LF(h)` with the projections
-is exactly its three commuting squares. Two of the three canonical maps being isomorphisms
-therefore forces the third. -/
+/-- Let `LF` have values at the vertices of a distinguished triangle. If two of the canonical
+morphisms `LF(-) ⟶ F(-)` are isomorphisms, then so is the third. -/
 private lemma isIso_π_idOver (F : C ⥤ H) [F.CommShift ℤ] [F.IsTriangulated]
     (W : MorphismProperty C) [W.ContainsIdentities] (hW : W.IsSaturated)
     [W.IsCompatibleWithTriangulation] (T : Triangle C) (hT : T ∈ distTriang C)
@@ -591,10 +534,10 @@ private lemma isIso_π_idOver (F : C ⥤ H) [F.CommShift ℤ] [F.IsTriangulated]
     (hw (idOver W T.obj₃) (idOver W T.obj₁) T.mor₃
       (idOver_hom_comp W (shiftFunctor C 1) T.mor₃))
 
-/-- Abstract form of the propagation argument of Stacks 05SZ, in the three positions: if the
-property `d` (definedness, with its choice of value) propagates along the triangle in every
-position, and in every position two of the three canonical maps (`i`) being isomorphisms forces
-the third, then `∃ c, d c ∧ i c` propagates in every position. -/
+/-- Two properties `d` and `i` of the elements of three types: if existence of an element with `d`
+follows for each type from the other two, and for elements with `d` the property `i` follows for
+each from the other two, then existence of an element with `d` and `i` follows for each type from
+the other two. -/
 private lemma exists_and_of_two_of_three {A B Z : Sort*} (dA iA : A → Prop) (dB iB : B → Prop)
     (dZ iZ : Z → Prop) (hZ : (∃ a, dA a) → (∃ b, dB b) → ∃ z, dZ z)
     (hX : (∃ b, dB b) → (∃ z, dZ z) → ∃ a, dA a) (hY : (∃ z, dZ z) → (∃ a, dA a) → ∃ b, dB b)
@@ -614,8 +557,7 @@ private lemma exists_and_of_two_of_three {A B Z : Sort*} (dA iA : A → Prop) (d
     obtain ⟨b, hb⟩ := hY ⟨z, hz⟩ ⟨a, ha⟩
     exact ⟨b, hb, (h a ha b hb z hz).2.2 iZ iA⟩
 
-/-- The three `RF` conjuncts of Stacks 05SZ: along a distinguished triangle, two of the three
-objects computing `RF` forces the third to compute `RF`. -/
+/-- If two vertices of a distinguished triangle compute `RF`, then so does the third. -/
 private theorem computesRightDerived_of_distTriang (F : C ⥤ H)
     [F.CommShift ℤ] [F.IsTriangulated] (W : MorphismProperty C) [W.ContainsIdentities]
     (hW : W.IsSaturated) [W.IsCompatibleWithTriangulation]
@@ -629,10 +571,9 @@ private theorem computesRightDerived_of_distTriang (F : C ⥤ H)
   obtain ⟨hZ, hX, hY, -⟩ :=
     (F.exists_isRightDerivedValueAt_and_isLeftDerivedValueAt_and_triangle_distinguished
       W hW T hT).1
-  exact exists_and_of_two_of_three _ _ _ _ _ _ hZ hX hY (isIso_ι_idUnder F W hW T hT)
+  exact exists_and_of_two_of_three _ _ _ _ _ _ hZ hX hY (isIso_ι_idIndex F W hW T hT)
 
-/-- The three `LF` conjuncts of Stacks 05SZ: along a distinguished triangle, two of the three
-objects computing `LF` forces the third to compute `LF`. -/
+/-- If two vertices of a distinguished triangle compute `LF`, then so does the third. -/
 private theorem computesLeftDerived_of_distTriang (F : C ⥤ H)
     [F.CommShift ℤ] [F.IsTriangulated] (W : MorphismProperty C) [W.ContainsIdentities]
     (hW : W.IsSaturated) [W.IsCompatibleWithTriangulation]
@@ -654,24 +595,16 @@ namespace CategoryTheory.Functor
 
 open DerivedFunctorDistTriang
 
-universe v₁ v₂ u₁ u₂
-
 variable {C : Type u₁} [Category.{v₁} C] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
   {H : Type u₂} [Category.{v₂} H] [HasZeroObject H] [HasShift H ℤ] [Preadditive H]
   [∀ n : ℤ, (shiftFunctor H n).Additive] [Pretriangulated H]
 
-/-- **Stacks 05SZ**. Let `F : 𝒟 ⥤ 𝒟'` be an exact functor of pretriangulated categories and let
-`W` be a saturated multiplicative system in `𝒟` (Stacks 05Q8) compatible with the triangulation.
-Let `T = (X, Y, Z, f, g, h)` be a distinguished triangle of `𝒟`.
-
-If two of the three objects `X`, `Y`, `Z` compute the right derived functor `RF` — that is, `RF` is
-defined at each of them and the canonical map `F(-) ⟶ RF(-)` is an isomorphism there (Stacks 05SX)
-— then the third computes `RF` as well. Similarly for the left derived functor `LF`.
-
-The source states only the case where `X` and `Y` are assumed to compute; the other two positions
-are asserted as well because its applications use them. -/
-@[stacks 05SZ, sga "4 XVII 1.2.2" "(i), special case"]
+/-- Let `F : C ⥤ H` be an exact functor of pretriangulated categories and `W` a saturated
+multiplicative system of `C` compatible with the triangulation. If two vertices of a distinguished
+triangle of `C` compute the right derived functor `RF`, then so does the third. The same holds for
+the left derived functor `LF`. -/
+@[stacks 05SZ]
 public theorem computesRightDerived_and_computesLeftDerived_of_distTriang (F : C ⥤ H)
     [F.CommShift ℤ] [F.IsTriangulated] (W : MorphismProperty C) [W.ContainsIdentities]
     (hW : W.IsSaturated) [W.IsCompatibleWithTriangulation]
@@ -693,7 +626,5 @@ public theorem computesRightDerived_and_computesLeftDerived_of_distTriang (F : C
   exact ⟨r₁, r₂, r₃, l₁, l₂, l₃⟩
 
 end CategoryTheory.Functor
-
-end
 
 end

@@ -5,12 +5,15 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.ChernComponent.Trivialization
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.Invertible
 public import SchemeTheory.Divisors.Meromorphic.Denominators
 public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.ModuleValued
 public import SchemeTheory.Divisors.MeromorphicSectionsConstant
+public import SchemeTheory.Divisors.Reflexive.HullExtension
 public import SchemeTheory.Divisors.Reflexive.HullExtensionUniqueness
 public import SchemeTheory.Divisors.ZeroSchemeData
+public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
 
 /-!
 # Embeddings into the sheaf of meromorphic sections

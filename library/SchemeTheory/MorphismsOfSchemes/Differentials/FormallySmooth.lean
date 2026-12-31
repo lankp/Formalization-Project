@@ -11,7 +11,7 @@ public import Preliminaries.CommutativeAlgebra.Kaehler.JacobiZariski
 public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
 public import Preliminaries.SheavesOnSpaces.Sheafify.ModuleStalkTensor
 public import SchemeTheory.MoreOnMorphisms.FormallySmooth.Basic
-public import SchemeTheory.MorphismsOfSchemes.Differentials.DifferentialMap
+public import SchemeTheory.MorphismsOfSchemes.Differentials.Functoriality
 public import SchemeTheory.MorphismsOfSchemes.Differentials.Triangle
 public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalkMap.Scheme
 import Preliminaries.Tags.EgaSgaAttribute

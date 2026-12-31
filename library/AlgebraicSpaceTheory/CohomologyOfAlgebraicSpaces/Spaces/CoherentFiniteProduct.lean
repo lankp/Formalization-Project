@@ -2,91 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CoherentFiniteProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentQuasicoherence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
-public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceFiniteFamilies
+public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules
 
 /-!
-# A finite product of coherent modules is coherent
-
-Stacks 01BY (3) asserts that a finite direct sum of coherent sheaves of modules is coherent.
-On a site that is `DCAG.SheafOfModules.isCoherentOnSite_sigma`, stated for the *coproduct*
-`∐`.  This file states the same for the *product* `∏ᶜ` and for the biproduct `⨁`, which for a
-finite family in an additive category are the same object, and transports the result to
-coherence of a module on an algebraic space,
-`AlgebraicGeometry.Space.IsCoherent` of Stacks 07UA.
-
-## Main definitions
-
-No new definitions are introduced.
+# Finite direct sums of coherent modules
 
 ## Main results
 
-* `DCAG.SheafOfModules.isCoherentOnSite_pi` and
-  `DCAG.SheafOfModules.isCoherentOnSite_biproduct`: **a product, respectively a biproduct, of
-  finitely many coherent sheaves of modules on a site is coherent.**
-* `AlgebraicGeometry.Space.isCoherent_pi` and
-  `AlgebraicGeometry.Space.isCoherent_biproduct`: **a finite product, respectively a finite
-  biproduct, of coherent modules on an algebraic space is coherent.**
-* `AlgebraicGeometry.Space.isCoherent_piConst` and
-  `AlgebraicGeometry.Space.isCoherent_biproductConst`: the case of `n` copies of one coherent
-  module, which is the shape `(i_*ℐ)^{⊕ r}` in which Stacks 07UQ hands its source to the
-  dévissage of Stacks 08AN.
-
-## Implementation notes
-
-**The family is arbitrary, not constant.**  Nothing in the argument sees the summands as
-copies of one module — `DCAG.SheafOfModules.isCoherentOnSite_of_split`, which runs the
-induction behind `DCAG.SheafOfModules.isCoherentOnSite_sigma`, takes two different sheaves
-of modules — so the general family costs nothing and the constant case is a corollary.
-
-**No `Fin (n + 1)` decomposition of a biproduct is used, and Mathlib has none.**  The
-induction over the index type was already performed, for the coproduct, in
-`library/Preliminaries/ModulesOnSites/Sheaf/SiteCoherenceFiniteFamilies.lean`, where the
-splitting of `∐_{Fin (n+1)} M` into its zeroth summand and the coproduct of the others is
-written out with `Fin.cases` and no reindexing isomorphism.  What is added here is only the
-exchange between the three ways of writing a finite direct sum, which is Mathlib's
-`CategoryTheory.Limits.biproduct.isoCoproduct` and
-`CategoryTheory.Limits.biproduct.isoProduct` composed; the biproduct of the family exists
-because the product does, by
-`CategoryTheory.Limits.HasBiproduct.of_hasProduct` in the preadditive category of sheaves of
-modules.
-
-**Why the product form is needed at all.**  Products of sheaves of modules exist
-unconditionally, while the coproduct needs sheafification of presheaves of abelian groups;
-more to the point, consumers write a finite direct sum as `∏ᶜ` or as `⨁` rather than as `∐`,
-and the two conclusions below are what they can apply.  Quasi-coherence of a finite product is
-already available unconditionally, as
-`SheafOfModules.isQuasicoherentOnSite_isClosedUnderFiniteProducts`; coherence on the site was
-the missing half, and once it is in hand
-`AlgebraicGeometry.Space.isCoherent_of_isCoherentOnSite` supplies the whole of Stacks 07UA
-with no quasi-coherence input.
-
-**The existence of the direct sum is an instance binder in the general statements and is
-synthesized in the constant ones.**  The index type of the general statements lies in an
-arbitrary universe, where `CategoryTheory.Limits.HasProduct` and
-`CategoryTheory.Limits.HasBiproduct` need not be synthesizable — the finite limits of a
-category of sheaves of modules are indexed by types in `Type 0` — so they are taken as
-instance binders, which keeps those statements applicable to a goal whose direct sum was
-formed with the ambient instance.  At the index type `Fin n` of the constant statements both
-classes *are* found by instance search, so no binder is written there.  Both are
-`Prop`-valued, so a mismatch between a binder's instance and the ambient one cannot change
-the object either statement is about.
-
-No tag attribute is carried: the direct-sum clause of Stacks 01BY (3) on a site is already
-registered on `DCAG.SheafOfModules.isCoherentOnSite_sigma`, and Stacks 07UA on
-`AlgebraicGeometry.Space.IsCoherent`; the statements below are those two composed with an
-isomorphism.
+* `isCoherentOnSite_pi`, `isCoherentOnSite_biproduct`: a finite product, or biproduct, of coherent
+  sheaves of modules on a site is coherent.
+* `isCoherent_biproduct`: a finite biproduct of coherent modules on an algebraic space is coherent.
 
 ## References
 
-* [Stacks Project, Tag 01BY](https://stacks.math.columbia.edu/tag/01BY)
-* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
-* [Stacks Project, Tag 07UA](https://stacks.math.columbia.edu/tag/07UA)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01BY, 03DL, 07UA
 -/
 
 @[expose] public section
@@ -100,13 +36,7 @@ namespace DCAG.SheafOfModules
 variable {C : Type t} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- **Stacks Project, Tag 01BY (3), for a finite product, on a site.**  A product of finitely
-many coherent sheaves of modules on a site is coherent.
-
-For a finite family in a preadditive category the product, the coproduct and the biproduct
-agree; the coproduct case is `DCAG.SheafOfModules.isCoherentOnSite_sigma`, and the two
-comparisons are `CategoryTheory.Limits.biproduct.isoCoproduct` and
-`CategoryTheory.Limits.biproduct.isoProduct`. -/
+/-- A product of finitely many coherent sheaves of modules on a site is coherent. -/
 theorem isCoherentOnSite_pi {I : Type*} [Finite I] (M : I → SheafOfModules.{w} R)
     [HasProduct M] (hM : ∀ i, SheafOfModules.IsCoherentOnSite (M i)) :
     SheafOfModules.IsCoherentOnSite (∏ᶜ M) :=
@@ -114,10 +44,7 @@ theorem isCoherentOnSite_pi {I : Type*} [Finite I] (M : I → SheafOfModules.{w}
   isCoherentOnSite_of_iso (biproduct.isoProduct M)
     (isCoherentOnSite_of_iso (biproduct.isoCoproduct M).symm (isCoherentOnSite_sigma M hM))
 
-/-- **Stacks Project, Tag 01BY (3), for a finite biproduct, on a site.**  A biproduct of
-finitely many coherent sheaves of modules on a site is coherent.  This is
-`DCAG.SheafOfModules.isCoherentOnSite_pi` read through
-`CategoryTheory.Limits.biproduct.isoProduct`. -/
+/-- A biproduct of finitely many coherent sheaves of modules on a site is coherent. -/
 theorem isCoherentOnSite_biproduct {I : Type*} [Finite I] (M : I → SheafOfModules.{w} R)
     [HasBiproduct M] (hM : ∀ i, SheafOfModules.IsCoherentOnSite (M i)) :
     SheafOfModules.IsCoherentOnSite (⨁ M) :=
@@ -130,26 +57,19 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-/-- **A finite biproduct of coherent modules on an algebraic space is coherent**, for the
-predicate `AlgebraicGeometry.Space.IsCoherent` of Stacks 07UA.
-
-This is `AlgebraicGeometry.Space.isCoherent_pi` transported along
-`CategoryTheory.Limits.biproduct.isoProduct`, the identification of the biproduct of a finite
-family with its product. -/
+/-- A finite biproduct of coherent modules on an algebraic space is coherent. -/
 theorem isCoherent_biproduct {I : Type*} [Finite I] (M : I → Modules.{u, u} B S hS F hF)
     [HasBiproduct M] (hM : ∀ i, IsCoherent B S hS F hF (M i)) :
     IsCoherent B S hS F hF (⨁ M) :=
   have : SheafOfModules.IsCoherentOnSite (⨁ M) :=
-    DCAG.SheafOfModules.isCoherentOnSite_biproduct M fun i => (hM i).toIsCoherentOnSite
+    DCAG.SheafOfModules.isCoherentOnSite_biproduct M fun i ↦ (hM i).toIsCoherentOnSite
   isCoherent_of_isCoherentOnSite B S hS F hF (⨁ M)
 
-/-- **A finite biproduct of copies of a coherent module on an algebraic space is coherent.**
-This is the shape `(i_*ℐ)^{⊕ r}` in which the dévissage of Stacks 08AN consumes the injection
-of Stacks 07UQ. -/
+/-- A finite direct sum of copies of a coherent module on an algebraic space is coherent. -/
 theorem isCoherent_biproductConst (M : Modules.{u, u} B S hS F hF)
     (hM : IsCoherent B S hS F hF M) (n : ℕ) :
-    IsCoherent B S hS F hF (⨁ fun _ : Fin n => M) :=
-  isCoherent_biproduct B S hS F hF (fun _ : Fin n => M) fun _ => hM
+    IsCoherent B S hS F hF (⨁ fun _ : Fin n ↦ M) :=
+  isCoherent_biproduct B S hS F hF (fun _ : Fin n ↦ M) fun _ ↦ hM
 
 end AlgebraicGeometry.Space
 

@@ -2,99 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/QuasicoherentCokernels.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Shapes.CombinedProducts
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite
 
 /-!
-# Global presentations and cokernels
-
-A sheaf of modules on a site is quasi-coherent, in the sense of Stacks 03DL(6), when every
-object of the site has a covering on whose members the restricted module has a global
-presentation: it is the cokernel of a map between coproducts of copies of the structure sheaf.
-
-This file develops the two things one needs in order to propagate that property along
-cokernels.
-
-The first is transport along isomorphisms.  Both `SheafOfModules.HasGlobalPresentation` and
-`SheafOfModules.IsQuasicoherentOnSite` are stated about the universe lift
-`SheafOfModules.uliftForPresentation` of the module, and that lift has no recorded action on
-morphisms, so an isomorphism of modules cannot be moved through it.  The action is supplied
-here by `SheafOfModules.uliftForPresentationMap`.
-
-The second is the categorical step of the cokernel argument.  If `b : P ⟶ N` presents `N` as
-the cokernel of `a : Q ⟶ P`, and the image of a map `f : M ⟶ N` is the image of a map out of a
-further object `F` that lifts along `b`, then the cokernel of `f` is the cokernel of the map
-`Q ⊞ F ⟶ P` assembled from `a` and that lift.  Taking `P`, `Q` and `F` to be coproducts of
-copies of the structure sheaf, this is exactly the passage from presentations of `M` and `N` to
-a presentation of the cokernel of `f`.
-
-## Main definitions
-
-* `SheafOfModules.uliftForPresentationMap` is the action of `SheafOfModules.uliftForPresentation`
-  on a morphism.
-* `SheafOfModules.uliftForPresentationMapIso` is its action on an isomorphism.
+# Global presentations of cokernels
 
 ## Main results
 
-* `SheafOfModules.HasGlobalPresentation.of_iso` and
-  `SheafOfModules.IsQuasicoherentOnSite.of_iso` transport the two properties along an
-  isomorphism of sheaves of modules; the second is also registered as an
-  `CategoryTheory.ObjectProperty.IsClosedUnderIsomorphisms` instance for
-  `SheafOfModules.isQuasicoherentOnSite`.
-* `CategoryTheory.Limits.isColimitCokernelCoforkCompOfLift`: with `b` a cokernel of `a` and `π`
-  a cokernel of `f`, the composite `b ≫ π` is a cokernel of `CategoryTheory.Limits.coprod.desc a l`
-  as soon as `l` lifts along `b` a map whose image is the image of `f`.
-* `SheafOfModules.isColimitCofanSumOfBinaryCofan`: a binary coproduct of two coproducts of
-  copies of one object is a coproduct of copies of that object, indexed by the sum of the two
-  index types.
-* `SheafOfModules.HasGlobalPresentation.exists_epi_of_isColimit_cofan`: a module with a global
-  presentation receives an epimorphism from a coproduct of copies of the structure sheaf.
-* `SheafOfModules.HasGlobalPresentation.of_isColimit_cokernelCofork_of_lift` assembles the
-  previous three into the cokernel step: a cokernel of a morphism between modules with global
-  presentations has a global presentation, once the generators of the source lift along the
-  presentation of the target.
-
-## Implementation notes
-
-`SheafOfModules.uliftForPresentationMap` and the two transport lemmas belong with
-`SheafOfModules.uliftForPresentation` itself, in
-`Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite`; they are here only to keep that
-file untouched.
-
-`CategoryTheory.Limits.isColimitCokernelCoforkCompOfLift` is stated for an arbitrary category
-with zero morphisms and the one binary coproduct it uses, not for sheaves of modules, since
-nothing about sheaves enters it.  Its hypothesis `h ≫ b = p ≫ f` with `p` an epimorphism says
-that the image of `f` is the image of `h ≫ b`, which is what makes the two cokernels agree; the
-epimorphism `p` is where a presentation of the source of `f` is used.
-
-`SheafOfModules.isColimitCofanSumOfBinaryCofan` is proved directly rather than through
-`CategoryTheory.Limits.Cofan.combPairIsColimit`, whose cofan is indexed by `Sum.elim` of two
-constant families.  That family is only propositionally equal to the constant family on the sum
-type, and `CategoryTheory.Limits.Cofan` depends on it, so citing the general version would
-require transporting a colimit along an equality of families.
-
-The three hypotheses of `SheafOfModules.HasGlobalPresentation.of_isColimit_cokernelCofork_of_lift`
-that are not formal consequences of the two presentations are, in order of depth: that the
-universe lift of the cokernel projection is again a cokernel projection, that the generators of
-the source lift along the presentation of the target, and the binary coproduct.  On the small
-étale site of a scheme the coproduct is available, because the presentation universe
-`max u v r m` of a site of `Scheme.{u}`-objects is `u + 1`, where sheafification of
-`AddCommGrpCat`-valued presheaves exists; the other two are the mathematical content of Stacks
-0GNB(3) and are not discharged in this reduction: the lift is the vanishing of the first étale
-cohomology of a quasi-coherent module on an affine scheme (Stacks 03DW), which the Stacks proof
-of 0GNB routes through the equivalence of Stacks 03DX between quasi-coherent modules on a scheme
-and on its small étale site.
-
-That route is the one taken, and 0GNB(3) itself is therefore a theorem on the small étale site
-of a scheme, by a different argument than this reduction:
-`AlgebraicGeometry.SmallEtale.isQuasicoherentOnSite_of_isColimit_cokernelCofork` and
-`AlgebraicGeometry.SmallEtale.isQuasicoherentOnSite_of_isLimit_kernelFork` in
-`SchemeTheory.Descent.AssociatedModule.SmallEtaleQuasicoherentTransfer`.  What
-stays unavailable is the discharge of these three hypotheses, not the clause.
+* `SheafOfModules.IsQuasicoherentOnSite.of_iso`: quasi-coherence is invariant under isomorphisms.
+* `SheafOfModules.HasGlobalPresentation.of_isColimit_cokernelCofork_of_lift`: a cokernel of a
+  morphism between sheaves of modules has a global presentation, under conditions on the source and
+  the target.
 
 ## References
 
@@ -114,8 +36,7 @@ namespace SheafOfModules
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {R : Sheaf J RingCat.{r}}
 
-/-- The action of the universe lift `SheafOfModules.uliftForPresentation` on a morphism of
-sheaves of modules: apply the morphism inside the lift. -/
+/-- The lift of a morphism of sheaves of modules to a larger universe. -/
 noncomputable def uliftForPresentationMap {M N : SheafOfModules.{m} R} (f : M ⟶ N) :
     uliftForPresentation.{u, v, r, m, t} M ⟶ uliftForPresentation.{u, v, r, m, t} N where
   val :=
@@ -154,8 +75,7 @@ theorem uliftForPresentationMap_comp {M N P : SheafOfModules.{m} R} (f : M ⟶ N
   ext X x
   exact ULift.ext rfl
 
-/-- The action of the universe lift `SheafOfModules.uliftForPresentation` on an isomorphism of
-sheaves of modules. -/
+/-- The lift of an isomorphism of sheaves of modules to a larger universe. -/
 @[simps]
 noncomputable def uliftForPresentationMapIso {M N : SheafOfModules.{m} R} (e : M ≅ N) :
     uliftForPresentation.{u, v, r, m, t} M ≅ uliftForPresentation.{u, v, r, m, t} N where
@@ -164,8 +84,7 @@ noncomputable def uliftForPresentationMapIso {M N : SheafOfModules.{m} R} (e : M
   hom_inv_id := by rw [← uliftForPresentationMap_comp, e.hom_inv_id, uliftForPresentationMap_id]
   inv_hom_id := by rw [← uliftForPresentationMap_comp, e.inv_hom_id, uliftForPresentationMap_id]
 
-/-- Having a global presentation is invariant under isomorphism: compose the presenting
-cokernel map with the universe lift of the isomorphism. -/
+/-- A sheaf of modules isomorphic to one with a global presentation has a global presentation. -/
 theorem HasGlobalPresentation.of_iso {M N : SheafOfModules.{m} R} (e : M ≅ N)
     (h : HasGlobalPresentation M) : HasGlobalPresentation N := by
   obtain ⟨I, K, P, Q, ι, κ, hP, hQ, a, b, hab, ⟨hb⟩⟩ := h
@@ -202,13 +121,9 @@ theorem coprod_desc_comp_comp_eq_zero {Q P N M T F : D} {a : Q ⟶ P} {b : P ⟶
   · rw [coprod.inl_desc_assoc, ← Category.assoc, hab, zero_comp, comp_zero]
   · rw [coprod.inr_desc_assoc, ← Category.assoc, hl, Category.assoc, hfπ, comp_zero, comp_zero]
 
-/-- Let `b : P ⟶ N` be a cokernel of `a : Q ⟶ P` and let `π : N ⟶ T` be a cokernel of
-`f : M ⟶ N`.  If `p : F ⟶ M` is an epimorphism and `l : F ⟶ P` satisfies `l ≫ b = p ≫ f`,
-then `b ≫ π` is a cokernel of the map `Q ⊞ F ⟶ P` assembled from `a` and `l`.
-
-The hypothesis says that `l ≫ b` and `f` have the same image, so that killing the image of
-`l ≫ b` in `N` is the same as killing the image of `f`; killing the image of `a` as well
-recovers `T` from `P`. -/
+/-- Let `b : P ⟶ N` be a cokernel of `a : Q ⟶ P`, `π : N ⟶ T` a cokernel of `f : M ⟶ N` and `p : F ⟶
+M` an epimorphism. If `p ≫ f` lifts to `l : F ⟶ P`, then `b ≫ π` is a cokernel of the map `Q ⨿ F ⟶
+P` of `a` and `l`. -/
 noncomputable def isColimitCokernelCoforkCompOfLift {Q P N M T F : D} {a : Q ⟶ P} {b : P ⟶ N}
     {f : M ⟶ N} {π : N ⟶ T} {p : F ⟶ M} [Epi p] {l : F ⟶ P} [HasBinaryCoproduct Q F]
     (hab : a ≫ b = 0) (hb : IsColimit (CokernelCofork.ofπ b hab))
@@ -285,18 +200,9 @@ theorem HasGlobalPresentation.exists_epi_of_isColimit_cofan {M : SheafOfModules.
   obtain ⟨I, _, P, _, ι, _, hP, _, _, b, _, ⟨hb⟩⟩ := hM
   exact ⟨I, P, ι, hP, b, Cofork.IsColimit.epi hb⟩
 
-/-- **The cokernel step of a global presentation.**  Let `π : N ⟶ T` exhibit `T` as the cokernel
-of `f : M ⟶ N`, let `N` be presented as the cokernel of `a : Q ⟶ P` with `P` and `Q` coproducts
-of copies of the structure sheaf, and let `p : F ⟶ M` be an epimorphism with `F` such a
-coproduct.  If `π` stays a cokernel of `f` after the universe lift, and if `p ≫ f` lifts to a
-map `l : F ⟶ P` along the presentation of `N`, then `T` has a global presentation: it is the
-cokernel of the map `Q ⊞ F ⟶ P` assembled from `a` and `l`, and `Q ⊞ F` is again a coproduct of
-copies of the structure sheaf, indexed by the sum of the two index types.
-
-This is the passage, in the proof of Stacks 0GNB(3), from presentations of the source and target
-of a morphism to a presentation of its cokernel.  Everything in the conclusion except the
-existence of the lift `l` is formal; the lift is the arithmetic content, and over an affine
-object of a scheme site it comes from the surjectivity on sections of a presentation of `N`. -/
+/-- Let `T` be the cokernel of `f : M ⟶ N`, also after the lift to the larger universe, let `N` have
+a presentation `Q ⟶ P ⟶ N` and let `p : F ⟶ M` be an epimorphism from a coproduct of copies of the
+structure sheaf. If `p ≫ f` lifts to `F ⟶ P`, then `T` has a global presentation. -/
 theorem HasGlobalPresentation.of_isColimit_cokernelCofork_of_lift
     {M N T : SheafOfModules.{m} R} {f : M ⟶ N} {π : N ⟶ T}
     {I K I' : Type (max u v r m)} {P Q F : SheafOfModules.{max u v r m} R}

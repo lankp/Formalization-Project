@@ -2,123 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PushforwardEssentialImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
 public import Mathlib.RingTheory.Ideal.Maps
-public import Mathlib.CategoryTheory.Sites.Sheaf
-public import Mathlib.CategoryTheory.Subterminal
-public import Mathlib.CategoryTheory.Sites.Limits
-public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforward
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The essential image of the direct image of modules along a closed immersion of ringed topoi
-
-Let `i : (Sh(C), O) → (Sh(D), O')` be a morphism of ringed topoi which is a closed immersion of
-topoi and whose structure map `i^# : O' ⟶ i_*O` is surjective, and let `I ⊆ O'` be the kernel of
-`i^#`. Stacks 08M3 asserts, among other things, that the essential image of
-`i_* : Mod(O) ⥤ Mod(O')` consists exactly of the `O'`-modules `G` with `I·G = 0`.
-
-This file proves the easy half of that characterization — an `O'`-module in the essential image is
-annihilated by `I` — in a form that makes no use of either hypothesis on `i`, and then proves the
-step of the converse that *does* use the closed-immersion hypothesis: every `i_*O`-module has, as a
-sheaf of sets, the shape `i_*F`. The converse is *completed elsewhere in this library* and the
-whole biconditional is proved unconditionally; the implementation notes say where, and which
-declaration supplies each step.
-
-The direct image of modules is `DCAG.Sheaves.ToposPushforward.pushforwardModuleFunctor`
-(Stacks 03D1) followed by restriction of scalars along `i^#`, which is `pushforwardModules` below.
+# Modules annihilated by the kernel of a morphism of sheaves of rings
 
 ## Main definitions
 
-* `DCAG.Sheaves.PushforwardEssentialImage.pushforwardModules`: the direct image on sheaves of
-  modules determined by a morphism of topoi together with a map `O' ⟶ i_*O` of sheaves of rings,
-  namely the Stacks 03D1 direct image followed by restriction of scalars along that map. This is
-  the functor whose essential image Stacks 08M3 describes.
+* `DCAG.Sheaves.PushforwardEssentialImage.pushforwardModules`: the direct image of sheaves of
+  modules of a morphism of topoi and a morphism of sheaves of rings `O' ⟶ f_*O`.
 
 ## Main results
 
-* `DCAG.Sheaves.PushforwardEssentialImage.smul_eq_zero_of_essImage_restrictScalars`: a module
-  in the essential image of any functor followed by restriction of scalars along `α` is annihilated
-  by the sectionwise kernel of `α`. This is the content of the forward half of Stacks 08M3,
-  isolated from the geometry: neither the closed-immersion hypothesis nor the surjectivity of the
-  structure map plays any role in it.
-
-## Implementation notes
-
-The forward half is stated for an arbitrary source functor `Φ` and an arbitrary morphism `α` of
-sheaves of rings, because that is all it needs: restriction of scalars along `α` sends a scalar
-`a` to `α(a)`, so a section killed by `α` acts by zero. In particular the result carries no
-`GrothendieckTopology.HasSheafCompose` hypotheses and no hypothesis on `i`, and it applies verbatim
-to any direct-image-of-modules functor of the shape `Φ ⋙ restrictScalars α`, whichever
-construction of the direct image is used. The specialization to the Stacks 03D1 direct image does
-carry the `HasSheafCompose (forget RingCat)` instances, because
-`DCAG.Sheaves.ToposPushforward.pushforwardModuleFunctor` carries them; that is a property of the
-chosen construction of the direct image, not of the statement.
-
-The hypothesis of `closedComplement_moduleSheaf` is used only through
-`one_eq_zero_of_closedComplement_ringSheaf`: a subsheaf of the final object on which a sheaf of
-rings becomes terminal is one on which `1 = 0`, hence on which every module over that sheaf of
-rings vanishes. The argument is Yoneda-style for the ring, since `closedComplement U R` says
-exactly that `U ⟶ R` has at most one element, and sectionwise for the module.
-
-The converse half of the Stacks 08M3 characterization is not completed *in this file*, but it is
-completed in this library, and the whole biconditional is proved unconditionally in two
-independent proofs. The two inputs the converse might seem to need are handled as follows:
-
-* the essential surjectivity of restriction of scalars along `i^#` onto the `I`-annihilated
-  modules **exists, and is proved twice**: as
-  `DCAG.SheafOfModules.ChangeOfRings.essImage_restrictScalars_of_smul_eq_zero` with the
-  biconditional `essImage_restrictScalars_iff` beside it, in
-  `library/Preliminaries/ModulesOnSites/Sheaf/RestrictScalarsEssentialImage.lean`, and again as
-  `Deformation.ToposThickening.essImage_restrictScalars_of_smul_eq_zero`. No quotient sheaf of
-  rings `O'/I` is constructed, and the `SheafOfModules.kerIdeal` shortcut is not used either.
-  (Stacks 0930 is the *full-faithfulness* half, not this one.)
-* the reconstruction of a sheaf of modules from an internal module object was **bypassed, not
-  supplied**: no declaration of that shape exists in the library. Both completions avoid internal
-  module objects entirely, by
-  descending along the *unit* or the *counit* of `i^{-1} ⊣ i_*` instead:
-  `DCAG.Sheaves.PushforwardEssentialImage.essImage_pushforwardModuleFunctor` of
-`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PushforwardEssentialImageDirect/ModuleDescent.lean`
-  inverts the unit on the
-  essential image, and
-  `DCAG.Sheaves.PushforwardEssentialImage.essSurj_pushforwardModuleFunctor` of
-  `library/Preliminaries/ModulesOnSites/Sheaf/PushforwardEssentialSurjectivity.lean` restricts
-  scalars along the inverse of the
-  ring-level counit. So `CategoryTheory.Functor.FullyFaithful.moduleObj` is never needed, and the
-  missing bridge out of `pullbackModuleObj`/`pushforwardModuleObj` is never on the path.
-
-The resulting unconditional statements, both of which consume
-`moduleSheaf_mem_essImage_pushforward` above as their closed-immersion input, are
-
-* `DCAG.Sheaves.PushforwardEssentialImage.essImage_pushforwardModules_iff_of_isClosedImmersion`
-  of `library/Preliminaries/ModulesOnSites/Sheaf/PushforwardEssentialSurjectivity.lean`, which
-  carries
-  the Stacks 08M3 registration under the key `essential_image`, with
-  `essImage_pushforwardModules_iff_of_epi_forget` beside it stating the same thing under Stacks'
-  own surjectivity hypothesis (an epimorphism of the underlying sheaves of sets);
-* `DCAG.Sheaves.PushforwardEssentialImage.essImage_pushforwardModules_iff` of
-  `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PushforwardEssentialImageDirect/Criterion.lean`,
-  an independent proof.
-
-The reduction that combines this file's forward half with the restriction-of-scalars half,
-conditionally on essential surjectivity, is `essImage_pushforwardModules_iff_of_essSurj` of
-`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PushforwardEssentialImageReduction.lean`; the other
-two clauses of Stacks 08M3 are
-proved as well, exactness as `AlgebraicGeometry.ClosedRingedImmersion.pushforwardModules_exact`
-and full faithfulness as
-`AlgebraicGeometry.ClosedRingedImmersion.pushforwardModules_fullyFaithful`.
-
-All five universes of the source are free and independent: `u`, `v` for the source site, `u'`, `v'`
-for the target site, and `w` for the sections of the structure sheaves and of the modules. The
-forward half is in fact more general, keeping the module universe independent of the ring universe;
-the one place where they must agree is the Stacks 03D1 direct image, which is stated with a single
-section universe per topos. The rings are `RingCat`-valued rather than `CommRingCat`-valued, which
-is a generalization: commutativity is used nowhere below.
+* `DCAG.Sheaves.PushforwardEssentialImage.smul_eq_zero_of_essImage_restrictScalars`: the kernel of
+  `α : R ⟶ R'` annihilates every sheaf of `R`-modules that comes from a sheaf of `R'`-modules.
 
 ## References
 
@@ -133,24 +36,19 @@ universe w w' v u v' u'
 
 namespace DCAG.Sheaves.PushforwardEssentialImage
 
-/-! ## Annihilation by the kernel: the forward half of Stacks 08M3 -/
+/-! ## Annihilation by the kernel -/
 
 section Annihilation
 
 variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
   {R R' : Sheaf K RingCat.{w}} (α : R ⟶ R')
 
-/-- A section of `R` killed by `α` annihilates every section of a sheaf of `R'`-modules with
-scalars restricted along `α`: restriction of scalars makes `a` act as `α(a)`.
-
-This is the mechanism behind the implication "`i_*F` is annihilated by the kernel of `i^#`" of
-Stacks 08M3. -/
+/-- A section of `R` killed by `α` annihilates every section of a sheaf of `R'`-modules with scalars
+restricted along `α`: restriction of scalars makes `a` act as `α(a)`. -/
 theorem smul_restrictScalars_eq_zero (M : SheafOfModules.{w'} R') (X : Dᵒᵖ)
     (a : R.obj.obj X) (ha : (α.hom.app X).hom a = 0)
     (m : ((SheafOfModules.restrictScalars.{w'} α).obj M).val.obj X) : a • m = 0 := by
-  have h : a • m = (α.hom.app X).hom a • (show M.val.obj X from m) := rfl
-  rw [h, ha, zero_smul]
-  rfl
+  exact (congrArg (fun r : R'.obj.obj X ↦ r • (show M.val.obj X from m)) ha).trans (zero_smul _ _)
 
 variable {α}
 
@@ -165,12 +63,8 @@ theorem smul_eq_zero_of_iso {M G : SheafOfModules.{w'} R} (e : M ≅ G) (X : D�
       ModuleCat.id_apply]
   rw [← hm, ← _root_.map_smul, h, map_zero]
 
-/-- **The forward half of Stacks 08M3.** A sheaf of `R`-modules in the essential image of any
-functor into sheaves of `R'`-modules followed by restriction of scalars along `α : R ⟶ R'` is
-annihilated by the sectionwise kernel of `α`.
-
-Only the shape `Φ ⋙ SheafOfModules.restrictScalars α` of the functor is used: no property of `Φ`,
-no hypothesis on the morphism of topoi underlying it, and no surjectivity of `α`. -/
+/-- The kernel of `α : R ⟶ R'` annihilates every sheaf of `R`-modules in the essential image of a
+functor followed by restriction of scalars along `α`. -/
 theorem smul_eq_zero_of_essImage_restrictScalars {B : Type*} [Category B]
     (Φ : B ⥤ SheafOfModules.{w'} R') {G : SheafOfModules.{w'} R}
     (hG : (Φ ⋙ SheafOfModules.restrictScalars.{w'} α).essImage G) (X : Dᵒᵖ) (a : R.obj.obj X)
@@ -190,13 +84,8 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 
 open DCAG.Sheaves.ToposPushforward
 
-/-- The direct image on sheaves of modules determined by a morphism of topoi `f` together with a
-morphism of sheaves of rings `fSharp : O' ⟶ f_*O`: the Stacks 03D1 direct image, followed by
-restriction of scalars along `fSharp`.
-
-This is the functor `i_* : Mod(O) ⥤ Mod(O')` of Stacks 08M3; the morphism `fSharp` is the
-structure map of the morphism of ringed topoi. It is
-`DCAG.Sheaves.ToposPushforward.pushforwardModulesAlong` at a single section universe. -/
+/-- The direct image of sheaves of modules of a morphism of topoi `f` and a morphism of sheaves of
+rings `O' ⟶ f_*O`. -/
 @[sga "4 IV 13.2.1"]
 noncomputable abbrev pushforwardModules
     (f : MorphismOfTopoi (Sheaf J (Type w)) (Sheaf K (Type w))) (O : Sheaf J RingCat.{w})

@@ -2,51 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NagataCompactification/OffDiagonalBoundary.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.PreimagePointSet
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Basic
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.ElementaryDistinguishedSquareGeometricPoints
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FinitePresentationDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Etale
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RelativeDimension
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Chow.IntegralClosedSubspaceMaps
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianPoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsOpenEmbedding
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.OffDiagonalBlowup
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.OffDiagonalStepOne
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.ElementaryDistinguishedSquareGeometricPoints
-public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.GeometricallyConnectedFiniteSeparable
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Basic
+public import SchemeTheory.Descent.FpqcHomSheafRefinement
 
 /-!
 # The off-diagonal of an étale extension and the boundary
 
-Let `π : X ⟶ Y` be separated, `ι : V ⟶ X` an open immersion and `ψ : V ⟶ U` a proper morphism
-over `Y`. Let `j : U₁ ⟶ V` be an open immersion such that `f = j ≫ ψ` is étale and is an
-isomorphism over the reduced closed subspace of `U` on a closed set `Z`; this is the situation
-of the repaired proof of Stacks 0F4B, with `V = V₁` the open of the compactification `X = X₁`
-of `U₁` on which `f` extends to a proper `ψ = ψ₁`, and `Z = Z₁` the complement of `U₂`.
-
-Let `O` be the image in `X ×_Y X` of the complement of the diagonal in `U₁ ×_U U₁` (the
-off-diagonal points) and `T` the image in `X` of `f⁻¹ Z`. This file proves the facts about
-`O` and `T` which the repair needs before any blowup:
-
-* `T` is closed in `V`, since `f⁻¹ Z ≅ Z` is proper over the separated `ψ` (Stacks 04NX);
-* `O` is closed in the open set of points with both coordinates in `U₁`;
-* no point of `O` has a coordinate in the closure of `T`;
-* (Step 1) a point of the closure of `O` with both coordinates in the closure of `T` has both
-  coordinates on the boundary `X ∖ V`.
-
-The last statement rests on Lemma 1 of the repair
-(`AlgebraicGeometry.Space.mem_range_of_mem_closure_of_fst_mem`): a point of the closure of `O`
-with a coordinate in `V` comes from `V ×_U V`.
+Let `π : X ⟶ Y` be separated, `ι : V ⟶ X` an open immersion and `ψ : V ⟶ U` a proper morphism over
+`Y`. Let `j : U₁ ⟶ V` be an open immersion such that `f = j ≫ ψ` is étale and an isomorphism over
+the reduced closed subspace of `U` on a closed set `Z`.  Let `O` be the image in `X ×_Y X` of the
+complement of the diagonal in `U₁ ×_U U₁`, and `T` the image of `f⁻¹ Z` in `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.mem_range_diagonal_of_mem_reducedClosedSubspace`: a point of
-  `U₁ ×_U U₁` with a coordinate over `Z` lies on the diagonal.
-* `AlgebraicGeometry.Space.closure_image_inter_range_subset`: `T` is closed in `V`.
-* `AlgebraicGeometry.Space.mem_offDiagonal_of_mem_closure`: `O` is closed among the points with
-  both coordinates in `U₁`.
-* `AlgebraicGeometry.Space.notMem_range_of_mem_closure_offDiagonal`: Step 1.
+* `AlgebraicGeometry.Space.mem_range_diagonal_of_mem_reducedClosedSubspace`: a point of `U₁ ×_U U₁`
+  over `Z` lies on the diagonal
+* `AlgebraicGeometry.Space.closure_image_inter_range_subset`: `T` is closed in `V`
+* `AlgebraicGeometry.Space.mem_offDiagonal_of_mem_closure`: `O` is closed among the points with both
+  coordinates in `U₁`
+* `AlgebraicGeometry.Space.notMem_range_of_mem_closure_offDiagonal`: a point of the closure of `O`
+  with both coordinates in the closure of `T` has both coordinates outside `V`
 * `AlgebraicGeometry.Space.fst_notMem_closure_of_mem_offDiagonal`,
-  `AlgebraicGeometry.Space.snd_notMem_closure_of_mem_offDiagonal`: the coordinates of `O` avoid
-  the closure of `T`.
+  `AlgebraicGeometry.Space.snd_notMem_closure_of_mem_offDiagonal`: no point of `O` has a coordinate
+  in the closure of `T`
 
 ## References
 
@@ -64,10 +57,23 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
-/-- **Over a closed subset where `f` is an isomorphism, `U₁ ×_U U₁` is the diagonal.** Let
-`f : U₁ ⟶ U` be a morphism which is an isomorphism over the reduced closed subspace of `U` on a
-closed set `Z`. A point of `U₁ ×_U U₁` whose first coordinate maps into `Z` lies on the
-diagonal. -/
+/-- Let `f : U₁ ⟶ U` be an isomorphism over a subfunctor `G` of `U`.  Two morphisms to `U₁` with the
+same composite to `U`, which lies in `G`, are equal. -/
+private theorem eq_of_comp_eq_of_isIso_fromPreimage {U₁ U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {f : U₁ ⟶ U} (G : Subfunctor U) (hf : IsIso (G.fromPreimage f)) {T : BigFppfOver B S hS}
+    {a b : yoneda.obj T ⟶ U₁} (hab : a ≫ f = b ≫ f)
+    (hmem : yonedaEquiv (a ≫ f) ∈ G.obj (op T)) : a = b := by
+  have hinj : Function.Injective ((G.fromPreimage f).app (op T)) :=
+    ((isIso_iff_bijective _).1 inferInstance).1
+  have ha : f.app (op T) (yonedaEquiv a) ∈ G.obj (op T) := by rwa [← yonedaEquiv_comp]
+  have hb : f.app (op T) (yonedaEquiv b) ∈ G.obj (op T) := by rwa [← yonedaEquiv_comp, ← hab]
+  refine yonedaEquiv.injective (congrArg Subtype.val
+    (@hinj ⟨yonedaEquiv a, ha⟩ ⟨yonedaEquiv b, hb⟩ (Subtype.ext ?_)))
+  change f.app (op T) (yonedaEquiv a) = f.app (op T) (yonedaEquiv b)
+  rw [← yonedaEquiv_comp, ← yonedaEquiv_comp, hab]
+
+/-- Let `f : U₁ ⟶ U` be an isomorphism over the reduced closed subspace of `U` on a closed set `Z`.
+A point of `U₁ ×_U U₁` whose first coordinate maps into `Z` lies on the diagonal. -/
 theorem mem_range_diagonal_of_mem_reducedClosedSubspace {U₁ U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hU : IsAlgebraicSpace B S hS U) (f : U₁ ⟶ U) (Z : Set (points B S hS U)) (hZ : IsClosed Z)
     (hf : IsIso ((reducedClosedSubspace B S hS U hU Z hZ).fromPreimage f))
@@ -90,18 +96,7 @@ theorem mem_range_diagonal_of_mem_reducedClosedSubspace {U₁ U : (BigFppfOver B
       change (⟨c, cont, tb, yonedaEquiv (a ≫ f)⟩ : FieldValuedPoint B S hS U) =
         ⟨c, cont, tb, f.app _ ((pullback.fst f f).app _ v)⟩
       rw [yonedaEquiv_comp, yonedaEquiv_comp, hm, Equiv.apply_symm_apply])
-  have hbij : Function.Bijective ((Subfunctor.fromPreimage
-      (reducedClosedSubspace B S hS U hU Z hZ) f).app (op T)) :=
-    (isIso_iff_bijective _).1 inferInstance
-  have ha : f.app (op T) (yonedaEquiv a) = yonedaEquiv (a ≫ f) := (yonedaEquiv_comp a f).symm
-  have hb : f.app (op T) (yonedaEquiv b) = yonedaEquiv (a ≫ f) := by
-    rw [hab]; exact (yonedaEquiv_comp b f).symm
-  have hyab : yonedaEquiv a = yonedaEquiv b := by
-    have := @hbij.1 ⟨yonedaEquiv a, show f.app (op T) (yonedaEquiv a) ∈ _ from ha ▸ hmem⟩
-      ⟨yonedaEquiv b, show f.app (op T) (yonedaEquiv b) ∈ _ from hb ▸ hmem⟩
-      (Subtype.ext (ha.trans hb.symm))
-    exact congrArg Subtype.val this
-  have hab' : a = b := yonedaEquiv.injective hyab
+  have hab' : a = b := eq_of_comp_eq_of_isIso_fromPreimage _ hf hab hmem
   have hma : a ≫ pullback.diagonal f = m := by
     apply pullback.hom_ext
     · rw [Category.assoc, pullback.diagonal_fst, Category.comp_id]
@@ -113,8 +108,8 @@ theorem mem_range_diagonal_of_mem_reducedClosedSubspace {U₁ U : (BigFppfOver B
     FieldValuedPoint B S hS _) = _
   rw [← yonedaEquiv_comp, hma, hm, Equiv.apply_symm_apply]
 
-/-- **`U₁ ×_U U₁` inside `U₁ ×_U V`.** For `j : U₁ ⟶ V`, `ψ : V ⟶ U` and `g : W ⟶ U`, the
-comparison `W ×_U U₁ ⟶ W ×_U V` is the base change of `j` along the second projection. -/
+/-- For `j : U₁ ⟶ V`, `ψ : V ⟶ U` and `g : W ⟶ U`, the morphism `W ×_U U₁ ⟶ W ×_U V` is the base
+change of `j` along the second projection. -/
 theorem isPullback_pullbackMap_snd {U₁ V U W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (j : U₁ ⟶ V)
     (ψ : V ⟶ U) (g : W ⟶ U) :
     IsPullback (pullback.map g (j ≫ ψ) g ψ (𝟙 W) j (𝟙 U) (by simp) (by simp))
@@ -122,18 +117,17 @@ theorem isPullback_pullbackMap_snd {U₁ V U W : (BigFppfOver B S hS)ᵒᵖ ⥤ 
   IsPullback.of_right (by simpa using IsPullback.of_hasPullback g (j ≫ ψ)) (by simp)
     (IsPullback.of_hasPullback g ψ)
 
-/-- The comparison `pullback.map` along two monomorphisms is a monomorphism. -/
+/-- The morphism of fibre products induced by two monomorphisms is a monomorphism. -/
 theorem mono_pullbackMap {C : Type*} [Category C] {W X Y₁ Y₂ Z T : C} [HasPullbacks C]
     (f₁ : W ⟶ T) (f₂ : X ⟶ T) (g₁ : Y₁ ⟶ Z) (g₂ : Y₂ ⟶ Z) (i₁ : W ⟶ Y₁) (i₂ : X ⟶ Y₂)
     (i₃ : T ⟶ Z) [Mono i₁] [Mono i₂] (h₁ : f₁ ≫ i₃ = i₁ ≫ g₁) (h₂ : f₂ ≫ i₃ = i₂ ≫ g₂) :
     Mono (pullback.map f₁ f₂ g₁ g₂ i₁ i₂ i₃ h₁ h₂) := by
-  refine ⟨fun a b hab => ?_⟩
+  refine ⟨fun a b hab ↦ ?_⟩
   apply pullback.hom_ext
   · rw [← cancel_mono i₁]
     simpa using hab =≫ pullback.fst g₁ g₂
   · rw [← cancel_mono i₂]
     simpa using hab =≫ pullback.snd g₁ g₂
-
 
 /-- Open immersions of presheaves are stable under base change. -/
 theorem isOpenImmersion_snd_of_isPullback {P X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -144,20 +138,12 @@ theorem isOpenImmersion_snd_of_isPullback {P X Y Z : (BigFppfOver B S hS)ᵒᵖ 
       (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))).of_isPullback sq hf
 
-/-- The map on points of an open immersion of presheaves is an open embedding. -/
-private theorem isOpenEmbedding_pointsMap_of_isOpenImmersion
-    {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G} (hf : IsOpenImmersion B S hS f) :
-    Topology.IsOpenEmbedding (pointsMap B S hS F f) :=
-  have : Mono f := mono_of_presheaf_isOpenImmersion hf
-  Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap (continuous_pointsMap B S hS _)
-    (pointsMap_injective_of_mono B S hS f) (isOpenMap_pointsMap_of_isOpenImmersion B S hS _ hf)
-
 section Restriction
 
 variable {V U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (j : U₁ ⟶ V) (ψ : V ⟶ U)
 
-/-- **`U₁ ×_U U₁` is open in `V ×_U V`.** For an open immersion `j : U₁ ⟶ V` and `ψ : V ⟶ U`,
-the comparison `U₁ ×_U U₁ ⟶ V ×_U V` is an open immersion. -/
+/-- For an open immersion `j : U₁ ⟶ V` and `ψ : V ⟶ U`, the morphism `U₁ ×_U U₁ ⟶ V ×_U V` is an
+open immersion. -/
 theorem isOpenImmersion_pullbackMap_of_isOpenImmersion (hj : IsOpenImmersion B S hS j) :
     IsOpenImmersion B S hS
       (pullback.map (j ≫ ψ) (j ≫ ψ) ψ ψ j j (𝟙 U) (by simp) (by simp)) := by
@@ -174,7 +160,7 @@ theorem isOpenImmersion_pullbackMap_of_isOpenImmersion (hj : IsOpenImmersion B S
   rw [← he]
   exact isOpenImmersion_comp B S hS _ _ hB hA
 
-/-- **Points of `V ×_U V` with both coordinates in `U₁` come from `U₁ ×_U U₁`.** -/
+/-- A point of `V ×_U V` with both coordinates in the image of `U₁` comes from `U₁ ×_U U₁`. -/
 theorem mem_range_pullbackMap_of_mem_range (v : points B S hS (pullback ψ ψ))
     (h₁ : pointsMap B S hS _ (pullback.fst ψ ψ) v ∈ Set.range (pointsMap B S hS U₁ j))
     (h₂ : pointsMap B S hS _ (pullback.snd ψ ψ) v ∈ Set.range (pointsMap B S hS U₁ j)) :
@@ -201,11 +187,8 @@ theorem mem_range_pullbackMap_of_mem_range (v : points B S hS (pullback ψ ψ))
 
 end Restriction
 
-/-- **The image of the preimage of a closed set under an étale extension is closed.** Let
-`ψ : V ⟶ U` be proper and `j : U₁ ⟶ V` such that `f = j ≫ ψ` is an isomorphism over the reduced
-closed subspace of `U` on a closed set `Z`. Then the image in `V` of `f⁻¹ Z` is closed: the
-closed subspace `f⁻¹ Z ≅ Z` of `U₁` is proper over `U`, hence over the separated `ψ` (Stacks
-04NX). -/
+/-- Let `ψ : V ⟶ U` be proper and `j : U₁ ⟶ V` be such that `f = j ≫ ψ` is an isomorphism over the
+reduced closed subspace of `U` on a closed set `Z`.  Then the image of `f⁻¹ Z` in `V` is closed. -/
 theorem isClosed_image_preimage_of_isIso_fromPreimage {V U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hV : IsAlgebraicSpace B S hS V) (hU : IsAlgebraicSpace B S hS U)
     (hU₁ : IsAlgebraicSpace B S hS U₁) {ψ : V ⟶ U} (hψ : IsProper B S hS ψ) (j : U₁ ⟶ V)
@@ -230,10 +213,9 @@ theorem isClosed_image_preimage_of_isIso_fromPreimage {V U U₁ : (BigFppfOver B
     show subspacePointSet B S hS U Zc = Z from
       range_pointsMap_ι_reducedClosedSubspace B S hS U hU Z hZ]
 
-/-- **`f⁻¹ Z` is closed in `V`, seen in `X`.** In the situation of
-`AlgebraicGeometry.Space.isClosed_image_preimage_of_isIso_fromPreimage`, for an open immersion
-`ι : V ⟶ X` the points of the closure in `X` of the image of `f⁻¹ Z` which lie in `V` lie in that
-image. -/
+/-- Let `ι : V ⟶ X` be an open immersion, `ψ : V ⟶ U` proper, and `j : U₁ ⟶ V` such that `f = j ≫ ψ`
+is an isomorphism over the reduced closed subspace of `U` on `Z`.  The points of `V` in the closure
+of the image of `f⁻¹ Z` in `X` lie in this image. -/
 theorem closure_image_inter_range_subset {X V U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hV : IsAlgebraicSpace B S hS V) (hU : IsAlgebraicSpace B S hS U)
     (hU₁ : IsAlgebraicSpace B S hS U₁) {ψ : V ⟶ U} (hψ : IsProper B S hS ψ) (j : U₁ ⟶ V)
@@ -243,7 +225,7 @@ theorem closure_image_inter_range_subset {X V U U₁ : (BigFppfOver B S hS)ᵒ�
     closure (pointsMap B S hS U₁ (j ≫ ι) '' (pointsMap B S hS U₁ (j ≫ ψ) ⁻¹' Z)) ∩
         Set.range (pointsMap B S hS V ι) ⊆
       pointsMap B S hS U₁ (j ≫ ι) '' (pointsMap B S hS U₁ (j ≫ ψ) ⁻¹' Z) := by
-  have hιemb := isOpenEmbedding_pointsMap_of_isOpenImmersion hι
+  have hιemb := isOpenEmbedding_pointsMap B S hS _ hι
   have hcl := isClosed_image_preimage_of_isIso_fromPreimage hV hU hU₁ hψ j Z hZ hf
   rw [pointsMap_comp, Set.image_comp]
   rintro _ ⟨hx, y, rfl⟩
@@ -252,10 +234,8 @@ theorem closure_image_inter_range_subset {X V U U₁ : (BigFppfOver B S hS)ᵒ�
   exact hx
 
 variable (B S hS) in
-/-- **`V ×_U V` embeds into `X ×_Y X`.** For `ψ : V ⟶ U` proper over `Y`, `π` separated and
-`ι : V ⟶ X` an open immersion, the map on points of `V ×_U V ⟶ V ×_Y X ⟶ X ×_Y X` is an
-embedding: the first map is proper and a monomorphism, so a closed embedding, and the second is
-an open immersion. -/
+/-- For `ψ : V ⟶ U` proper over `Y`, `π : X ⟶ Y` separated and `ι : V ⟶ X` an open immersion over
+`Y`, the map on points of `V ×_U V ⟶ V ×_Y X ⟶ X ×_Y X` is an embedding. -/
 theorem isEmbedding_pointsMap_pullbackMap_comp {X Y V U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hV : IsAlgebraicSpace B S hS V) (hU : IsAlgebraicSpace B S hS U)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
@@ -274,7 +254,7 @@ theorem isEmbedding_pointsMap_pullbackMap_comp {X Y V U : (BigFppfOver B S hS)�
       (isClosedMap_pointsMap_of_pullback_fst_id B S hS _
         ((isProper_pullbackMap_of_isProper B S hS hV hU hX hY hψ hπ h).2.2 _
           (isAlgebraicSpace_pullback B S hS (ι ≫ π) π hV hX hY) (𝟙 _)))
-  have hj₁ := isOpenEmbedding_pointsMap_of_isOpenImmersion
+  have hj₁ := isOpenEmbedding_pointsMap B S hS _
     (isOpenImmersion_snd_of_isPullback (isPullback_pullbackMap_ι_fst B S hS ι π).flip hι)
   rw [pointsMap_comp]
   exact hj₁.isEmbedding.comp hacl.isEmbedding
@@ -302,7 +282,7 @@ variable {X Y : AlgebraicSpaces B S hS} {π : X ⟶ Y} {V U U₁ : (BigFppfOver 
 
 include hρ₁ hρ₂
 
-/-- The comparison `U₁ ×_U U₁ ⟶ X ×_Y X` factors through `V ×_U V ⟶ V ×_Y X ⟶ X ×_Y X`. -/
+/-- The morphism `U₁ ×_U U₁ ⟶ X ×_Y X` factors through `V ×_U V ⟶ V ×_Y X ⟶ X ×_Y X`. -/
 theorem eq_pullbackMap_comp_of_fst_snd (h : ψ ≫ q = ι ≫ π.hom) :
     ρ = pullback.map (j ≫ ψ) (j ≫ ψ) ψ ψ j j (𝟙 U) (by simp) (by simp) ≫
       pullback.map ψ ψ (ι ≫ π.hom) π.hom (𝟙 V) ι q (by simp [h]) h ≫
@@ -311,17 +291,15 @@ theorem eq_pullbackMap_comp_of_fst_snd (h : ψ ≫ q = ι ≫ π.hom) :
   · rw [hρ₁]; simp
   · rw [hρ₂]; simp
 
-/-- The comparison `U₁ ×_U U₁ ⟶ X ×_Y X` is a monomorphism when `j` and `ι` are. -/
+/-- The morphism `U₁ ×_U U₁ ⟶ X ×_Y X` is a monomorphism if `j` and `ι` are. -/
 theorem mono_of_fst_snd [Mono j] [Mono ι] : Mono ρ := by
-  refine ⟨fun g g' hgg => ?_⟩
+  refine ⟨fun g g' hgg ↦ ?_⟩
   apply pullback.hom_ext
-  · rw [← cancel_mono (j ≫ ι)]
-    simpa [hρ₁] using hgg =≫ pullback.fst π.hom π.hom
-  · rw [← cancel_mono (j ≫ ι)]
-    simpa [hρ₂] using hgg =≫ pullback.snd π.hom π.hom
+  · rw [← cancel_mono (j ≫ ι), Category.assoc, Category.assoc, ← hρ₁, reassoc_of% hgg]
+  · rw [← cancel_mono (j ≫ ι), Category.assoc, Category.assoc, ← hρ₂, reassoc_of% hgg]
 
-/-- **The off-diagonal points are symmetric.** The swap of `X ×_Y X` maps the image of the
-complement of the diagonal of `U₁ ×_U U₁` into itself. -/
+/-- The swap of `X ×_Y X` maps the image of the complement of the diagonal of `U₁ ×_U U₁` into
+itself. -/
 theorem pointsMap_pullbackSymmetry_mem_offDiagonal {w : points B S hS (pullback π.hom π.hom)}
     (hw : w ∈ pointsMap B S hS _ ρ ''
       (Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ))))ᶜ) :
@@ -350,8 +328,8 @@ variable (hV : IsAlgebraicSpace B S hS V) (hU : IsAlgebraicSpace B S hS U)
   (h : ψ ≫ q = ι ≫ π.hom)
 
 include hV hU hψ hπ hι h in
-/-- **Lemma 1 of the repaired proof of Stacks 0F4B, for the off-diagonal.** A point in the closure
-of the off-diagonal points whose first coordinate lies in `V` comes from `V ×_U V`. -/
+/-- A point in the closure of the off-diagonal points whose first coordinate lies in `V` comes from
+`V ×_U V`. -/
 theorem mem_range_of_mem_closure_offDiagonal_of_fst_mem {w : points B S hS (pullback π.hom π.hom)}
     (hw : w ∈ closure (pointsMap B S hS _ ρ ''
       (Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ))))ᶜ))
@@ -366,9 +344,8 @@ theorem mem_range_of_mem_closure_offDiagonal_of_fst_mem {w : points B S hS (pull
   rw [eq_pullbackMap_comp_of_fst_snd hρ₁ hρ₂ h, ← pointsMap_comp_apply]
 
 include hV hU hψ hπ hι h in
-/-- **Lemma 1 for the second coordinate.** A point in the closure of the off-diagonal points
-whose second coordinate lies in `V` comes from `V ×_U V`; this is the first-coordinate form
-applied after the swap of `X ×_Y X`, which preserves both sets. -/
+/-- A point in the closure of the off-diagonal points whose second coordinate lies in `V` comes from
+`V ×_U V`. -/
 theorem mem_range_of_mem_closure_offDiagonal_of_snd_mem {w : points B S hS (pullback π.hom π.hom)}
     (hw : w ∈ closure (pointsMap B S hS _ ρ ''
       (Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ))))ᶜ))
@@ -398,11 +375,8 @@ theorem mem_range_of_mem_closure_offDiagonal_of_snd_mem {w : points B S hS (pull
   rfl
 
 include hV hU hψ hπ hι h in
-/-- **The off-diagonal points are closed among the points with both coordinates in `U₁`.**
-A point of the closure of the image `O` of the complement of the diagonal of `U₁ ×_U U₁` with
-both coordinates in `U₁` lies in `O`: by Lemma 1 it comes from `V ×_U V`, whose map to
-`X ×_Y X` is an embedding (a closed embedding followed by an open one), then from
-`U₁ ×_U U₁`, where the diagonal is open because `f` is étale. -/
+/-- A point in the closure of the off-diagonal points with both coordinates in `U₁` is an
+off-diagonal point. -/
 theorem mem_offDiagonal_of_mem_closure (hU₁ : IsAlgebraicSpace B S hS U₁)
     (hj : IsOpenImmersion B S hS j) (hf : IsEtale B S hS (j ≫ ψ))
     {w : points B S hS (pullback π.hom π.hom)}
@@ -422,13 +396,10 @@ theorem mem_offDiagonal_of_mem_closure (hU₁ : IsAlgebraicSpace B S hS U₁)
   have hρ : ρ = m ≫ a ≫ j₁ := eq_pullbackMap_comp_of_fst_snd hρ₁ hρ₂ h
   have : Mono m := mono_pullbackMap (j ≫ ψ) (j ≫ ψ) ψ ψ j j (𝟙 U) _ _
   have hemb := isEmbedding_pointsMap_pullbackMap_comp B S hS hV hU X.2 Y.2 hψ hπ hι h
-  have hmemb := isOpenEmbedding_pointsMap_of_isOpenImmersion
+  have hmemb := isOpenEmbedding_pointsMap B S hS _
     (isOpenImmersion_pullbackMap_of_isOpenImmersion j ψ hj)
-  have hΔopen : IsOpen (Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ)))) := by
-    rw [← Set.image_univ]
-    exact isOpenMap_pointsMap_of_isOpenImmersion B S hS _
-      (isOpenImmersion_diagonal_of_isUnramified B S hS hU₁ hU (j ≫ ψ)
-        (isUnramified_of_isEtale B S hS hf)) _ isOpen_univ
+  have hΔopen := (isOpenEmbedding_pointsMap B S hS _ (isOpenImmersion_diagonal_of_isUnramified
+    B S hS hU₁ hU (j ≫ ψ) (isUnramified_of_isEtale B S hS hf))).isOpen_range
   obtain ⟨x₁, hx₁⟩ := hw₁
   obtain ⟨x₂, hx₂⟩ := hw₂
   obtain ⟨v, rfl⟩ := mem_range_of_mem_closure_offDiagonal_of_fst_mem hρ₁ hρ₂ hV hU hψ hπ hι h hw
@@ -447,17 +418,58 @@ theorem mem_offDiagonal_of_mem_closure (hU₁ : IsAlgebraicSpace B S hS U₁)
   rw [hΔopen.isClosed_compl.closure_eq] at hk
   exact ⟨k, hk, by rw [hρ, pointsMap_comp_apply]⟩
 
-include hV hU hψ hπ hι h in
-/-- **Step 1 of the repaired proof of Stacks 0F4B.** In the situation of
-`AlgebraicGeometry.Space.mem_offDiagonal_of_mem_closure`, let `f = j ≫ ψ` be an isomorphism over
-the reduced closed subspace of `U` on a closed set `Z`, and let `T` be the image of `f⁻¹ Z` in
-`X`. A point of the closure of the off-diagonal points with both coordinates in the closure of `T`
-has both coordinates outside `V`.
+include hU h in
+/-- Let `f = j ≫ ψ` be an isomorphism over the reduced closed subspace of `U` on a closed set `Z`,
+and `T` the image of `f⁻¹ Z` in `X`.  A point of `X ×_Y X` which comes from `V ×_U V` and has both
+coordinates in `T` lies on the diagonal of `U₁ ×_U U₁`. -/
+private theorem mem_diagonal_of_mem_range (hj : IsOpenImmersion B S hS j)
+    (hι : IsOpenImmersion B S hS ι) (Z : Set (points B S hS U)) (hZ : IsClosed Z)
+    (hiso : IsIso ((reducedClosedSubspace B S hS U hU Z hZ).fromPreimage (j ≫ ψ)))
+    (w : points B S hS (pullback π.hom π.hom))
+    (hw : w ∈ Set.range (pointsMap B S hS _
+      (pullback.map ψ ψ (ι ≫ π.hom) π.hom (𝟙 V) ι q (by simp [h]) h ≫
+        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.1) (𝟙 Y.1) (by simp) (by simp))))
+    (hw₁ : pointsMap B S hS _ (pullback.fst π.hom π.hom) w ∈
+      pointsMap B S hS U₁ (j ≫ ι) '' (pointsMap B S hS U₁ (j ≫ ψ) ⁻¹' Z))
+    (hw₂ : pointsMap B S hS _ (pullback.snd π.hom π.hom) w ∈
+      pointsMap B S hS U₁ (j ≫ ι) '' (pointsMap B S hS U₁ (j ≫ ψ) ⁻¹' Z)) :
+    w ∈ pointsMap B S hS _ ρ '' Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ))) := by
+  have : Mono ι := mono_of_presheaf_isOpenImmersion hι
+  have : Mono j := mono_of_presheaf_isOpenImmersion hj
+  obtain ⟨v, rfl⟩ := hw
+  obtain ⟨z₁, hz₁, hz₁v⟩ := hw₁
+  obtain ⟨z₂, -, hz₂v⟩ := hw₂
+  have hv₁ := pointsMap_eq_of_pointsMap_comp_eq (c := pullback.fst ψ ψ) (by simp) hz₁v
+  have hv₂ := pointsMap_eq_of_pointsMap_comp_eq (c := pullback.snd ψ ψ) (by simp) hz₂v
+  obtain ⟨k, rfl⟩ := mem_range_pullbackMap_of_mem_range j ψ v ⟨z₁, hv₁⟩ ⟨z₂, hv₂⟩
+  have hk₁ : pointsMap B S hS _ (pullback.fst (j ≫ ψ) (j ≫ ψ)) k = z₁ :=
+    pointsMap_injective_of_mono B S hS j (by
+      rw [hv₁, ← pointsMap_comp_apply, ← pointsMap_comp_apply, pullback.lift_fst])
+  refine ⟨k, mem_range_diagonal_of_mem_reducedClosedSubspace hU (j ≫ ψ) Z hZ hiso k
+    (by rwa [hk₁]), ?_⟩
+  rw [eq_pullbackMap_comp_of_fst_snd hρ₁ hρ₂ h, pointsMap_comp_apply]
 
-If a coordinate lies in `V`, the point comes from `V ×_U V` by Lemma 1; both coordinates then
-lie in `T`, which is closed in `V`, so the point comes from `U₁ ×_U U₁` with a coordinate in
-`f⁻¹ Z`, hence lies on the diagonal, since `f⁻¹ Z ≅ Z`. But the closure of the off-diagonal
-points meets the diagonal nowhere. -/
+include hV hU hψ hπ hι h in
+/-- The closure of the off-diagonal points does not meet the diagonal of `U₁ ×_U U₁`. -/
+private theorem disjoint_closure_offDiagonal_diagonal (hU₁ : IsAlgebraicSpace B S hS U₁)
+    (hj : IsOpenImmersion B S hS j) (hf : IsEtale B S hS (j ≫ ψ)) :
+    Disjoint (closure (pointsMap B S hS _ ρ ''
+      (Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ))))ᶜ))
+      (pointsMap B S hS _ ρ '' Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ)))) := by
+  have : Mono ι := mono_of_presheaf_isOpenImmersion hι
+  have : Mono j := mono_of_presheaf_isOpenImmersion hj
+  have : Mono ρ := mono_of_fst_snd hρ₁ hρ₂
+  rw [Set.disjoint_right]
+  rintro _ ⟨_, ⟨u, rfl⟩, rfl⟩ hcl
+  obtain ⟨k, hk, hke⟩ := mem_offDiagonal_of_mem_closure hρ₁ hρ₂ hV hU hψ hπ hι h hU₁ hj hf hcl
+    ⟨u, by rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, hρ₁, pullback.diagonal_fst_assoc]⟩
+    ⟨u, by rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, hρ₂, pullback.diagonal_snd_assoc]⟩
+  exact hk ⟨u, (pointsMap_injective_of_mono B S hS ρ hke).symm⟩
+
+include hV hU hψ hπ hι h in
+/-- Let `f = j ≫ ψ` be an isomorphism over the reduced closed subspace of `U` on a closed set `Z`,
+and `T` the image of `f⁻¹ Z` in `X`.  A point in the closure of the off-diagonal points with both
+coordinates in the closure of `T` has both coordinates outside `V`. -/
 theorem notMem_range_of_mem_closure_offDiagonal (hU₁ : IsAlgebraicSpace B S hS U₁)
     (hj : IsOpenImmersion B S hS j) (hf : IsEtale B S hS (j ≫ ψ))
     (Z : Set (points B S hS U)) (hZ : IsClosed Z)
@@ -470,67 +482,27 @@ theorem notMem_range_of_mem_closure_offDiagonal (hU₁ : IsAlgebraicSpace B S hS
     (h₂ : pointsMap B S hS _ (pullback.snd π.hom π.hom) w ∈
       closure (pointsMap B S hS U₁ (j ≫ ι) '' (pointsMap B S hS U₁ (j ≫ ψ) ⁻¹' Z))) :
     pointsMap B S hS _ (pullback.fst π.hom π.hom) w ∉ Set.range (pointsMap B S hS V ι) ∧
-      pointsMap B S hS _ (pullback.snd π.hom π.hom) w ∉ Set.range (pointsMap B S hS V ι) := by
-  have : Mono ι := mono_of_presheaf_isOpenImmersion hι
-  have : Mono j := mono_of_presheaf_isOpenImmersion hj
-  have : Mono ρ := mono_of_fst_snd hρ₁ hρ₂
-  have hjinj := pointsMap_injective_of_mono B S hS j
-  let e := pullback.map ψ ψ (ι ≫ π.hom) π.hom (𝟙 V) ι q (by simp [h]) h ≫
-    pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.1) (𝟙 Y.1) (by simp) (by simp)
-  let m := pullback.map (j ≫ ψ) (j ≫ ψ) ψ ψ j j (𝟙 U) (by simp) (by simp)
-  have hρ : ρ = m ≫ e := eq_pullbackMap_comp_of_fst_snd hρ₁ hρ₂ h
-  have he₁ : e ≫ pullback.fst π.hom π.hom = pullback.fst ψ ψ ≫ ι := by simp [e]
-  have he₂ : e ≫ pullback.snd π.hom π.hom = pullback.snd ψ ψ ≫ ι := by simp [e]
-  have hm₁ : m ≫ pullback.fst ψ ψ = pullback.fst (j ≫ ψ) (j ≫ ψ) ≫ j := by simp [m]
-  have hTV := closure_image_inter_range_subset hV hU hU₁ hψ j hι Z hZ hiso
-  -- a point of the image of `V ×_U V` with coordinates in `T` lies on the diagonal
-  have hKΔ : ∀ w ∈ Set.range (pointsMap B S hS _ e),
-      pointsMap B S hS _ (pullback.fst π.hom π.hom) w ∈
-        pointsMap B S hS U₁ (j ≫ ι) '' (pointsMap B S hS U₁ (j ≫ ψ) ⁻¹' Z) →
-      pointsMap B S hS _ (pullback.snd π.hom π.hom) w ∈
-        pointsMap B S hS U₁ (j ≫ ι) '' (pointsMap B S hS U₁ (j ≫ ψ) ⁻¹' Z) →
-      w ∈ pointsMap B S hS _ ρ '' Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ))) := by
-    rintro _ ⟨v, rfl⟩ ⟨z₁, hz₁, hz₁v⟩ ⟨z₂, -, hz₂v⟩
-    have hv₁ := pointsMap_eq_of_pointsMap_comp_eq he₁ hz₁v
-    have hv₂ := pointsMap_eq_of_pointsMap_comp_eq he₂ hz₂v
-    obtain ⟨k, rfl⟩ := mem_range_pullbackMap_of_mem_range j ψ v ⟨z₁, hv₁⟩ ⟨z₂, hv₂⟩
-    have hk₁ : pointsMap B S hS _ (pullback.fst (j ≫ ψ) (j ≫ ψ)) k = z₁ := hjinj (by
-      rw [hv₁, ← pointsMap_comp_apply, ← pointsMap_comp_apply, hm₁])
-    refine ⟨k, mem_range_diagonal_of_mem_reducedClosedSubspace hU (j ≫ ψ) Z hZ hiso k
-      (by rwa [hk₁]), ?_⟩
-    rw [hρ, pointsMap_comp_apply]
-  -- the closure of the off-diagonal points does not meet the diagonal
-  have hΔ : Disjoint (closure (pointsMap B S hS _ ρ ''
-      (Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ))))ᶜ))
-      (pointsMap B S hS _ ρ '' Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ)))) := by
-    rw [Set.disjoint_right]
-    rintro _ ⟨_, ⟨u, rfl⟩, rfl⟩ hcl
-    obtain ⟨k, hk, hke⟩ := mem_offDiagonal_of_mem_closure hρ₁ hρ₂ hV hU hψ hπ hι h hU₁ hj hf hcl
-      ⟨u, by
-        rw [← pointsMap_comp_apply, ← pointsMap_comp_apply]
-        congr 1
-        rw [hρ₁, pullback.diagonal_fst_assoc]⟩
-      ⟨u, by
-        rw [← pointsMap_comp_apply, ← pointsMap_comp_apply]
-        congr 1
-        rw [hρ₂, pullback.diagonal_snd_assoc]⟩
-    exact hk ⟨u, (pointsMap_injective_of_mono B S hS ρ hke).symm⟩
-  exact notMem_of_mem_closure_of_mem_closure _ _ hTV
-    (fun w hw => mem_range_of_mem_closure_offDiagonal_of_fst_mem hρ₁ hρ₂ hV hU hψ hπ hι h hw.1
+      pointsMap B S hS _ (pullback.snd π.hom π.hom) w ∉ Set.range (pointsMap B S hS V ι) :=
+  notMem_of_mem_closure_of_mem_closure _ _
+    (closure_image_inter_range_subset hV hU hU₁ hψ j hι Z hZ hiso)
+    (fun w hw ↦ mem_range_of_mem_closure_offDiagonal_of_fst_mem hρ₁ hρ₂ hV hU hψ hπ hι h hw.1
       hw.2)
-    (fun w hw => mem_range_of_mem_closure_offDiagonal_of_snd_mem hρ₁ hρ₂ hV hU hψ hπ hι h hw.1
+    (fun w hw ↦ mem_range_of_mem_closure_offDiagonal_of_snd_mem hρ₁ hρ₂ hV hU hψ hπ hι h hw.1
       hw.2)
     (by
       rintro _ ⟨v, rfl⟩
       exact ⟨⟨pointsMap B S hS _ (pullback.fst ψ ψ) v, by
-        rw [← pointsMap_comp_apply, ← pointsMap_comp_apply]; congr 1; exact he₁.symm⟩,
+          rw [← pointsMap_comp_apply, ← pointsMap_comp_apply]
+          exact congrArg (pointsMap B S hS _ · v) (by simp)⟩,
         ⟨pointsMap B S hS _ (pullback.snd ψ ψ) v, by
-        rw [← pointsMap_comp_apply, ← pointsMap_comp_apply]; congr 1; exact he₂.symm⟩⟩)
-    hKΔ hΔ hw h₁ h₂
+          rw [← pointsMap_comp_apply, ← pointsMap_comp_apply]
+          exact congrArg (pointsMap B S hS _ · v) (by simp)⟩⟩)
+    (mem_diagonal_of_mem_range hρ₁ hρ₂ hU h hj hι Z hZ hiso)
+    (disjoint_closure_offDiagonal_diagonal hρ₁ hρ₂ hV hU hψ hπ hι h hU₁ hj hf) hw h₁ h₂
 
 omit hρ₂ in
 include hρ₁ hV hU hψ hι in
-/-- **No off-diagonal point has a coordinate in the closure of `f⁻¹ Z`.** -/
+/-- No off-diagonal point has its first coordinate in the closure of `f⁻¹ Z`. -/
 theorem fst_notMem_closure_of_mem_offDiagonal (hU₁ : IsAlgebraicSpace B S hS U₁)
     (hj : IsOpenImmersion B S hS j) (Z : Set (points B S hS U)) (hZ : IsClosed Z)
     (hiso : IsIso ((reducedClosedSubspace B S hS U hU Z hZ).fromPreimage (j ≫ ψ)))
@@ -555,8 +527,7 @@ theorem fst_notMem_closure_of_mem_offDiagonal (hU₁ : IsAlgebraicSpace B S hS U
     (by rw [← this]; exact hz))
 
 include hρ₁ hρ₂ hV hU hψ hι in
-/-- **No off-diagonal point has its second coordinate in the closure of `f⁻¹ Z`.** This is
-`AlgebraicGeometry.Space.fst_notMem_closure_of_mem_offDiagonal` after the swap of `X ×_Y X`. -/
+/-- No off-diagonal point has its second coordinate in the closure of `f⁻¹ Z`. -/
 theorem snd_notMem_closure_of_mem_offDiagonal (hU₁ : IsAlgebraicSpace B S hS U₁)
     (hj : IsOpenImmersion B S hS j) (Z : Set (points B S hS U)) (hZ : IsClosed Z)
     (hiso : IsIso ((reducedClosedSubspace B S hS U hU Z hZ).fromPreimage (j ≫ ψ)))
@@ -572,5 +543,3 @@ theorem snd_notMem_closure_of_mem_offDiagonal (hU₁ : IsAlgebraicSpace B S hS U
 end StepOne
 
 end AlgebraicGeometry.Space
-
-end

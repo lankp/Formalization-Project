@@ -2,14 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/HomFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib
-public import Preliminaries.CommutativeAlgebra.Ext.BaseChange
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
+public import Preliminaries.CommutativeAlgebra.Coherent.Basic
+public import Mathlib
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import Mathlib.RingTheory.Coalgebra.IsFrobenius
+public import Mathlib.RingTheory.HopfAlgebra.Basic
+public import Mathlib.RingTheory.TotallySplit
+public import Mathlib.Tactic.Basify
+public import Preliminaries.CommutativeAlgebra.Tor.TorOneBaseChange
+public import Preliminaries.CommutativeAlgebra.Ext.BaseChange
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Module
 import Preliminaries.Tags.EgaSgaAttribute
 
@@ -20,12 +28,6 @@ Let `R` be a commutative ring. For a finitely presented `R`-module `M` and a fla
 the canonical map `Hom_R(M, N) ⊗_R L → Hom_R(M, N ⊗_R L)` is bijective, and if `M` is only
 `(-d)`-pseudo-coherent the analogous comparison
 `Ext^i_R(M, N) ⊗_R L → Ext^i_R(M, N ⊗_R L)` is bijective in every degree `i < d`.
-
-Taking the tensor factor to be a flat algebra `S` over `R` turns those comparisons into
-statements about scalar extension: the canonical map
-`Ext^i_R(M, N) ⊗_R S → Ext^i_S(S ⊗_R M, S ⊗_R N)` is bijective in degree zero for a finitely
-presented source, below the pseudo-coherence cutoff in general, and in every degree for a
-finite source over a Noetherian ring.
 
 ## Main definitions
 
@@ -49,32 +51,6 @@ finite source over a Noetherian ring.
   base-change comparison along a flat algebra, its uniqueness, its degree-zero identification
   with the Hom base-change map, and its bijectivity ranges, Stacks 087R.
 
-## Implementation notes
-
-The canonical Ext--tensor map is constructed by postcomposing an Ext class with the morphism
-`N → N ⊗_R L`, `n ↦ n ⊗ l`, and then using the universal property of the tensor product; in
-degree zero this is the usual Hom--tensor map. The Hom assertion is proved directly from a finite
-presentation by the five lemma, and the Ext assertion by induction along a finite free resolution
-of the source, using the long exact sequence attached to the syzygy short exact sequence.
-
-The ring and the modules are allowed independent universes. Ext is computed on the canonical
-universe lifts of the modules into a common module category, which is what lets finite free
-modules fit without a smallness hypothesis on the ring; when the ring is *not* small relative to
-that universe, pseudo-coherence from a negative degree already forces the source to vanish, and
-the assertions hold for that reason.
-
-For the base-change statement the rings and the modules again lie in independent universes, and
-Ext is computed on their canonical lifts into a common module category. The comparison is
-pinned down by the equation `c ∘ β = a` together with its uniqueness clause, where `c` is flat
-base change for Ext and `a` is the Ext--tensor comparison followed by `n ⊗ s ↦ s ⊗ n`. The
-degree-zero instance of that square, expressed through `uliftExtLinearEquiv₀`, is the Hom
-base-change map on the original modules.
-
-The flat base change for Ext that supplies `c` is Stacks 087N,
-`extendScalarsExtComparison_bijective` in `Preliminaries.CommutativeAlgebra.Ext.BaseChange`, used
-here with
-both module categories in the universe `max uR uS v`.
-
 ## References
 
 * [Stacks Project, Tag 087Q](https://stacks.math.columbia.edu/tag/087Q)
@@ -95,6 +71,18 @@ universe u v w x
 variable (R : Type u) [CommRing R]
 
 /-! ### The canonical Ext--tensor comparison -/
+
+/-- An additive map lifts uniquely along a bijective one, and the lift of a bijective map is
+bijective. -/
+private theorem exists_lift_of_bijective {M N P : Type*} [AddMonoid M] [AddMonoid N] [AddMonoid P]
+    {c : N →+ P} (hc : Function.Bijective c) (a : M →+ P) :
+    ∃ β : M →+ N, c.comp β = a ∧ (∀ γ : M →+ N, c.comp γ = a → γ = β) ∧
+      (Function.Bijective a → Function.Bijective β) := by
+  let e := AddEquiv.ofBijective c hc
+  have he : c.comp (e.symm.toAddMonoidHom.comp a) = a :=
+    AddMonoidHom.ext fun x ↦ e.apply_symm_apply (a x)
+  exact ⟨e.symm.toAddMonoidHom.comp a, he, fun γ hγ ↦ AddMonoidHom.ext fun x ↦
+    hc.injective (DFunLike.congr_fun (hγ.trans he.symm) x), fun h ↦ e.symm.bijective.comp h⟩
 
 section Comparison
 
@@ -125,10 +113,7 @@ theorem canonicalExtTensorComparison_tmul (X Y K : ModuleCat.{v} R)
 
 end Comparison
 
-/-! ### The Hom comparison for a finitely presented source
-
-The five lemma applied to a finite presentation of the source, using flatness of the tensor
-factor to keep the presentation exact after tensoring. -/
+/-! ### The Hom comparison for a finitely presented source -/
 
 /-- Precomposition with an exact pair of maps whose second member is surjective is exact. -/
 private theorem exact_lcomp
@@ -204,11 +189,7 @@ private theorem rTensorHomToHomRTensor_bijective_of_finitePresentation
       (LinearMap.lcomp_injective_of_surjective g hg)
   · exact LinearMap.lcomp_injective_of_surjective g hg
 
-/-! ### The Ext comparison along a finite free resolution
-
-Degree zero is the Hom comparison; the inductive step compares the two long exact sequences
-attached to a syzygy short exact sequence, using flatness of the tensor factor to keep the
-source sequence exact. -/
+/-! ### The Ext comparison along a finite free resolution -/
 
 section Ext
 
@@ -252,32 +233,32 @@ private theorem canonicalExtTensorComparison_precomp
         (canonicalExtTensorComparison R X' Y K b) =
       (canonicalExtTensorComparison R X Y K c).comp
         ((f.precompOfLinear R Y h).rTensor K) := by
-  refine TensorProduct.ext (LinearMap.ext fun e => LinearMap.ext fun k => ?_)
+  refine TensorProduct.ext (LinearMap.ext fun e ↦ LinearMap.ext fun k ↦ ?_)
   change f.comp (canonicalExtTensorComparison R X' Y K b (e ⊗ₜ[R] k)) h =
     canonicalExtTensorComparison R X Y K c ((f.comp e h) ⊗ₜ[R] k)
   rw [canonicalExtTensorComparison_tmul, canonicalExtTensorComparison_tmul]
   exact (Abelian.Ext.comp_assoc_of_third_deg_zero f e _ h).symm
 
-/-- Two consecutive maps of the contravariant long exact sequence of a short exact sequence. -/
-@[sga "4½ Etat_0 1.1.2" "special case"]
+/-- Two consecutive maps of the contravariant long exact sequence of a short exact sequence. See
+also [SGA, 4½ Etat_0 1.1.2]. -/
 private theorem ext_precomp_extClass_exact
     {S : ShortComplex (ModuleCat.{v} R)} (hS : S.ShortExact)
     (Y : ModuleCat.{v} R) (n : ℕ) :
     Function.Exact ((Abelian.Ext.mk₀ S.f).precompOfLinear R Y (zero_add n))
-      (hS.extClass.precompOfLinear R Y (by omega : 1 + n = n + 1)) := by
+      (hS.extClass.precompOfLinear R Y (by lia : 1 + n = n + 1)) := by
   intro a
   constructor
-  · exact Abelian.Ext.contravariant_sequence_exact₁ hS Y a (by omega)
+  · exact Abelian.Ext.contravariant_sequence_exact₁ hS Y a (by lia)
   · rintro ⟨b, rfl⟩
-    exact hS.extClass_comp_assoc (h := by omega) b
+    exact hS.extClass_comp_assoc (h := by lia) b
 
 /-- Precomposition by the extension class is surjective when the middle term is projective. -/
 private theorem ext_precomp_extClass_surjective
     {S : ShortComplex (ModuleCat.{v} R)} (hS : S.ShortExact)
     [Projective S.X₂] (Y : ModuleCat.{v} R) (n : ℕ) :
     Function.Surjective
-      (hS.extClass.precompOfLinear R Y (by omega : 1 + n = n + 1)) := fun a =>
-  Abelian.Ext.contravariant_sequence_exact₃ hS Y a (Abelian.Ext.eq_zero_of_projective _) (by omega)
+      (hS.extClass.precompOfLinear R Y (by lia : 1 + n = n + 1)) := fun a ↦
+  Abelian.Ext.contravariant_sequence_exact₃ hS Y a (Abelian.Ext.eq_zero_of_projective _) (by lia)
 
 /-- The inductive step: bijectivity in degree `n` for the sub- and middle terms of a short exact
 sequence with projective middle term gives bijectivity in degree `n + 1` for the quotient. -/
@@ -290,11 +271,11 @@ private theorem canonicalExtTensorComparison_bijective_of_shortExact
     Function.Bijective (canonicalExtTensorComparison R S.X₃ Y K (n + 1)) := by
   apply LinearMap.bijective_of_surjective_of_bijective_of_right_exact
     (((Abelian.Ext.mk₀ S.f).precompOfLinear R Y (zero_add n)).rTensor K)
-    ((hS.extClass.precompOfLinear R Y (by omega : 1 + n = n + 1)).rTensor K)
+    ((hS.extClass.precompOfLinear R Y (by lia : 1 + n = n + 1)).rTensor K)
     ((Abelian.Ext.mk₀ S.f).precompOfLinear R
       (ModuleCat.of R (Y ⊗[R] K)) (zero_add n))
     (hS.extClass.precompOfLinear R (ModuleCat.of R (Y ⊗[R] K))
-      (by omega : 1 + n = n + 1))
+      (by lia : 1 + n = n + 1))
     (canonicalExtTensorComparison R S.X₂ Y K n)
     (canonicalExtTensorComparison R S.X₁ Y K n) _
     (canonicalExtTensorComparison_precomp R _ _) (canonicalExtTensorComparison_precomp R _ _)
@@ -316,7 +297,7 @@ private theorem canonicalExtTensorComparison_bijective_of_finite_projective
   | succ i =>
     let := Abelian.Ext.subsingleton_of_projective X Y i
     let := Abelian.Ext.subsingleton_of_projective X (ModuleCat.of R (Y ⊗[R] K)) i
-    exact ⟨fun _ _ _ => Subsingleton.elim _ _, fun _ => ⟨0, Subsingleton.elim _ _⟩⟩
+    exact ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦ ⟨0, Subsingleton.elim _ _⟩⟩
 
 /-- Bijectivity in degree `i` from a resolution whose terms through degree `i + 1` are finite
 projective, by induction on `i` along the syzygies of the resolution. -/
@@ -330,8 +311,8 @@ private theorem canonicalExtTensorComparison_bijective_of_resolution
     Function.Bijective (canonicalExtTensorComparison R X Y K i) := by
   induction i generalizing X F with
   | zero =>
-    obtain ⟨_, _⟩ := hF 0 (by omega)
-    let := (hF 1 (by omega)).1
+    obtain ⟨_, _⟩ := hF 0 (by lia)
+    let := (hF 1 (by lia)).1
     let := Module.finitePresentation_of_projective R (F 0)
     apply canonicalExtTensorComparison_zero_bijective R X Y K
     apply rTensorHomToHomRTensor_bijective_of_finitePresentation R X Y K
@@ -339,9 +320,9 @@ private theorem canonicalExtTensorComparison_bijective_of_resolution
     rw [h₀.linearMap_ker_eq]
     exact Submodule.fg_range (f 0)
   | succ i ih =>
-    obtain ⟨_, _⟩ := hF 0 (by omega)
+    obtain ⟨_, _⟩ := hF 0 (by lia)
     let ε' : F 1 →ₗ[R] ε.ker := (f 0).codRestrict ε.ker
-      (fun x => (h₀ _).mpr ⟨x, rfl⟩)
+      (fun x ↦ (h₀ _).mpr ⟨x, rfl⟩)
     have hε' : Function.Surjective ε' := by
       intro x
       obtain ⟨a, ha⟩ := (h₀ x).mp x.property
@@ -350,9 +331,9 @@ private theorem canonicalExtTensorComparison_bijective_of_resolution
       intro x
       rw [Subtype.ext_iff]
       exact hf 0 x
-    have hK := ih (ModuleCat.of R ε.ker) (fun n => F (n + 1))
-      (fun n => f (n + 1)) ε' hε' h₀' (fun n => hf (n + 1))
-      (fun n hn => hF (n + 1) (by omega))
+    have hK := ih (ModuleCat.of R ε.ker) (fun n ↦ F (n + 1))
+      (fun n ↦ f (n + 1)) ε' hε' h₀' (fun n ↦ hf (n + 1))
+      (fun n hn ↦ hF (n + 1) (by lia))
     exact canonicalExtTensorComparison_bijective_of_shortExact R
       (LinearMap.shortExact_shortComplexKer hε) Y K i hK
       (canonicalExtTensorComparison_bijective_of_finite_projective R (F 0) Y K i).2
@@ -420,7 +401,7 @@ private theorem small_or_subsingleton_of_isModulePseudoCoherentFrom
         ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) 0).obj
           (DerivedCategory.Q.obj E)) :=
       hE₀.of_iso ((DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) 0).app E)
-    let := hα 0 (by omega)
+    let := hα 0 (by lia)
     exact ModuleCat.subsingleton_of_isZero
       ((CategoryTheory.Limits.IsZero.of_epi
         ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) 0).map α) hz).of_iso
@@ -431,8 +412,8 @@ private theorem small_or_subsingleton_of_isModulePseudoCoherentFrom
     obtain ⟨j, hj⟩ := h
     let : Nontrivial (E.X j) := hj
     let := (hE.finiteFree j).2
-    exact small_of_injective (f := fun r : R => fun x : E.X j => r • x)
-      (fun _ _ h => eq_of_smul_eq_smul (fun x => congrFun h x))
+    exact small_of_injective (f := fun r : R ↦ fun x : E.X j ↦ r • x)
+      (fun _ _ h ↦ eq_of_smul_eq_smul (fun x ↦ congrFun h x))
 
 /-- Exactness of a pair of morphisms of modules is preserved by the universe lift functor. -/
 private theorem exact_ulift
@@ -448,13 +429,11 @@ private theorem exact_ulift
   · rintro ⟨y, rfl⟩
     exact congrArg ULift.up ((h (f y.down)).mpr ⟨y.down, rfl⟩)
 
-/-- **Stacks 087Q.** The canonical Hom--tensor map is bijective for a finitely presented
+/-- Stacks 087Q. The canonical Hom--tensor map is bijective for a finitely presented
 source and flat tensor factor. The canonical Ext--tensor map is bijective below the
-pseudo-coherence cutoff for a flat tensor factor. -/
-@[stacks 087Q,
-  ega "0 6.2.2",
-  sga "4 V 8.2.10" "modules over a ring",
-  sga "6 I 3.7" "affine case, modules"]
+pseudo-coherence cutoff for a flat tensor factor. See also [SGA, 6 I 3.7]. See also
+[SGA, 4 V 8.2.10]. -/
+@[stacks 087Q, ega "0 6.2.2"]
 theorem canonicalExtTensorComparison_bijective [HasDerivedCategory (ModuleCat.{v} R)] :
     ∀ (M : Type v) (N : Type w) (L : Type x)
         [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
@@ -474,7 +453,7 @@ theorem canonicalExtTensorComparison_bijective [HasDerivedCategory (ModuleCat.{v
   let Y := ModuleCat.of R (ULift.{max u v w x} N)
   let K := ModuleCat.of R (ULift.{max u v w x} L)
   let : Module.Flat R K := Module.Flat.of_linearEquiv (ULift.moduleEquiv : K ≃ₗ[R] L)
-  rcases small_or_subsingleton_of_isModulePseudoCoherentFrom R M d (by omega) hM with hR | hZ
+  rcases small_or_subsingleton_of_isModulePseudoCoherentFrom R M d (by lia) hM with hR | hZ
   · let := hR
     obtain ⟨P, hP⟩ :=
       ((modulePseudoCoherent_iff_finiteness_and_resolutions_of_small
@@ -482,15 +461,15 @@ theorem canonicalExtTensorComparison_bijective [HasDerivedCategory (ModuleCat.{v
     obtain ⟨hε, h₀, hf⟩ := moduleResolution_exact R P
     let U := ModuleCat.uliftFunctor.{max u v w x, v} R
     apply canonicalExtTensorComparison_bijective_of_resolution R Y K i X
-      (fun n => U.obj (P.complex.X n))
-      (fun n => (U.map (P.complex.d (n + 1) n)).hom) (U.map (P.π.f 0)).hom
+      (fun n ↦ U.obj (P.complex.X n))
+      (fun n ↦ (U.map (P.complex.d (n + 1) n)).hom) (U.map (P.π.f 0)).hom
     · intro x
       obtain ⟨a, ha⟩ := hε x.down
       exact ⟨ULift.up a, congrArg ULift.up ha⟩
     · exact exact_ulift R _ _ h₀
-    · exact fun n => exact_ulift R _ _ (hf n)
+    · exact fun n ↦ exact_ulift R _ _ (hf n)
     · intro n hn
-      obtain ⟨_, _⟩ := hP n (by omega)
+      obtain ⟨_, _⟩ := hP n (by lia)
       exact ⟨Module.Finite.equiv (ULift.moduleEquiv.symm :
         P.complex.X n ≃ₗ[R] ULift.{max u v w x} (P.complex.X n)), inferInstance⟩
   · let := hZ
@@ -498,11 +477,7 @@ theorem canonicalExtTensorComparison_bijective [HasDerivedCategory (ModuleCat.{v
 
 end TensorFactor
 
-/-! ## Flat base change for Hom and Ext
-
-For a flat algebra `S` over `R`, scalar extension commutes with Hom from a finitely presented
-module and with Ext below the cutoff prescribed by pseudo-coherence; over a Noetherian ring it
-commutes with Ext from a finite module in every degree. -/
+/-! ## Flat base change for Hom and Ext -/
 
 section BaseChange
 
@@ -625,19 +600,181 @@ private theorem baseChangeComparison_bijective
   exact (extendScalarsExtComparison_bijective.{uR, uS, max uR v} f hf X Z i).comp
     (precomp_iso_bijective e Z i)
 
+section Comparison
+
+variable {R : Type uR} {S : Type uS} [CommRing R] [CommRing S] [Algebra R S]
+  {X Y K : ModuleCat.{max uR uS v} R} {X' Y' : ModuleCat.{max uR uS v} S}
+
+/-- Restriction of scalars followed by precomposition with `η`, on Ext groups. -/
+private noncomputable def extRestrictPrecomp
+    (η : X ⟶ (ModuleCat.restrictScalars (algebraMap R S)).obj X')
+    (Y' : ModuleCat.{max uR uS v} S) (i : ℕ) :
+    Ext X' Y' i →+ Ext X ((ModuleCat.restrictScalars (algebraMap R S)).obj Y') i :=
+  ((Ext.mk₀ η).precomp _ (zero_add i)).comp
+    ((ModuleCat.restrictScalars (algebraMap R S)).mapExtAddHom X' Y' i)
+
+/-- The comparison of Ext with a tensor factor, followed by postcomposition with `t`. -/
+private noncomputable def extTensorPostcomp (X : ModuleCat.{max uR uS v} R)
+    (t : ModuleCat.of R (Y ⊗[R] K) ⟶ (ModuleCat.restrictScalars (algebraMap R S)).obj Y')
+    (u : S →ₗ[R] K) (i : ℕ) :
+    Ext X Y i ⊗[R] S →+ Ext X ((ModuleCat.restrictScalars (algebraMap R S)).obj Y') i :=
+  (((Ext.mk₀ t).postcomp X (add_zero i)).comp
+    (canonicalExtTensorComparison R X Y K i).toAddMonoidHom).comp
+      (TensorProduct.map (LinearMap.id : Ext X Y i →ₗ[R] Ext X Y i) u).toAddMonoidHom
+
+variable (η : X ⟶ (ModuleCat.restrictScalars (algebraMap R S)).obj X')
+  (t : ModuleCat.of R (Y ⊗[R] K) ⟶ (ModuleCat.restrictScalars (algebraMap R S)).obj Y')
+  (u : S →ₗ[R] K)
+
+/-- On pure tensors, `extTensorPostcomp` is postcomposition by `y ↦ t (y ⊗ u s)`. -/
+private theorem extTensorPostcomp_tmul (i : ℕ) (x : Ext X Y i) (s : S) :
+    extTensorPostcomp X t u i (x ⊗ₜ[R] s) =
+      x.comp (Ext.mk₀ (tensorElementHom R Y K (u s) ≫ t)) (add_zero i) := by
+  change (x.comp (Ext.mk₀ (tensorElementHom R Y K (u s)))
+    (add_zero i)).comp (Ext.mk₀ t) (add_zero i) = _
+  rw [Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀]
+
+/-- `extRestrictPrecomp` sends a scalar multiple to the composition with the multiplication. -/
+private theorem extRestrictPrecomp_smul (i : ℕ) (r : S) (y : Ext X' Y' i) :
+    extRestrictPrecomp η Y' i (r • y) = (extRestrictPrecomp η Y' i y).comp
+      (Ext.mk₀ ((ModuleCat.restrictScalars (algebraMap R S)).map (r • 𝟙 Y'))) (add_zero i) := by
+  change (Ext.mk₀ η).comp ((r • y).mapExactFunctor _) (zero_add i) =
+    ((Ext.mk₀ η).comp (y.mapExactFunctor _) (zero_add i)).comp _ (add_zero i)
+  rw [Ext.smul_eq_comp_mk₀, Ext.mapExactFunctor_comp, Ext.mapExactFunctor_mk₀,
+    ← Ext.comp_assoc_of_third_deg_zero]
+
+/-- If `t` is `S`-linear in the tensor factor, a lift of `extTensorPostcomp` along
+`extRestrictPrecomp` is `S`-linear. -/
+private theorem lift_tmul_mul (i : ℕ) (hc : Function.Injective (extRestrictPrecomp η Y' i))
+    {β : Ext X Y i ⊗[R] S → Ext X' Y' i}
+    (hβ : ∀ x, extRestrictPrecomp η Y' i (β x) = extTensorPostcomp X t u i x)
+    (ht : ∀ (y : Y) (r s : S), t (y ⊗ₜ[R] u (r * s)) = r • (show Y' from t (y ⊗ₜ[R] u s)))
+    (x : Ext X Y i) (s r : S) : β (x ⊗ₜ[R] (r * s)) = r • β (x ⊗ₜ[R] s) := by
+  apply hc
+  rw [extRestrictPrecomp_smul, hβ, hβ, extTensorPostcomp_tmul, extTensorPostcomp_tmul,
+    Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀]
+  congr 2
+  ext y
+  exact ht y r s
+
+/-- In degree zero, a lift of `extTensorPostcomp` along `extRestrictPrecomp` sends `f ⊗ s` to the
+map `q` with `q (η x) = t (f x ⊗ u s)`. -/
+private theorem lift_mk₀_tmul (hc : Function.Injective (extRestrictPrecomp η Y' 0))
+    {β : Ext X Y 0 ⊗[R] S → Ext X' Y' 0}
+    (hβ : ∀ x, extRestrictPrecomp η Y' 0 (β x) = extTensorPostcomp X t u 0 x)
+    (f : X ⟶ Y) (s : S) (q : X' ⟶ Y')
+    (hq : ∀ x : X, t (f x ⊗ₜ[R] u s) = q (η x)) : β (Ext.mk₀ f ⊗ₜ[R] s) = Ext.mk₀ q := by
+  apply hc
+  rw [hβ, extTensorPostcomp_tmul]
+  change _ = (Ext.mk₀ η).comp ((Ext.mk₀ q).mapExactFunctor _) (zero_add 0)
+  rw [Ext.mapExactFunctor_mk₀, Ext.mk₀_comp_mk₀, Ext.mk₀_comp_mk₀]
+  congr 1
+  ext x
+  exact hq x
+
+/-- `extTensorPostcomp` is bijective if the comparison of Ext with the tensor factor is, for
+isomorphisms `t` and `u`. -/
+private theorem extTensorPostcomp_bijective (i : ℕ)
+    (t : ModuleCat.of R (Y ⊗[R] K) ≅ (ModuleCat.restrictScalars (algebraMap R S)).obj Y')
+    (u : S ≃ₗ[R] K) (h : Function.Bijective (canonicalExtTensorComparison R X Y K i)) :
+    Function.Bijective (extTensorPostcomp X t.hom u.toLinearMap i) :=
+  ((postcomp_iso_bijective X t i).comp h).comp
+    (TensorProduct.congr (LinearEquiv.refl R (Ext X Y i)) u).bijective
+
+end Comparison
+
+section Lift
+
+variable (R : Type uR) (S : Type uS) [CommRing R] [CommRing S] [Algebra R S]
+
+/-- The base change of a universe lift of `M` is the universe lift of `S ⊗ M`, and the unit of the
+adjunction becomes `m ↦ 1 ⊗ m`. -/
+private theorem exists_extendScalars_ulift_iso (M : Type uM) [AddCommGroup M] [Module R M] :
+    ∃ e : (ModuleCat.extendScalars (algebraMap R S)).obj
+        (ModuleCat.of R (ULift.{max uR uS uM w} M)) ≅
+          ModuleCat.of S (ULift.{max uR uS uM w} (S ⊗[R] M)),
+      ∀ m : M, ((ModuleCat.extendRestrictScalarsAdj.{max uR uM w, uR, uS}
+        (algebraMap R S)).unit.app _ ≫
+          (ModuleCat.restrictScalars (algebraMap R S)).map e.hom) (ULift.up m) =
+            ULift.up ((1 : S) ⊗ₜ[R] m) := by
+  let A := (ModuleCat.restrictScalars (algebraMap R S)).obj (ModuleCat.of S S)
+  let : IsScalarTower R S A := IsScalarTower.of_algebraMap_smul (fun _ _ ↦ rfl)
+  let eA : A ≃ₗ[S] S := LinearEquiv.refl S S
+  let eM : (A ⊗[R] ULift.{max uR uS uM w} M) ≃ₗ[S] ULift.{max uR uS uM w} (S ⊗[R] M) :=
+    (TensorProduct.AlgebraTensorModule.congr eA ULift.moduleEquiv).trans ULift.moduleEquiv.symm
+  exact ⟨eM.toModuleIso, fun m ↦ congrArg ULift.up
+    (TensorProduct.AlgebraTensorModule.congr_tmul eA ULift.moduleEquiv (show A from (1 : S))
+      (ULift.up m))⟩
+
+/-- An additive equivalence that commutes with the scalars is an isomorphism of modules. -/
+private def isoOfAddEquiv {A : Type*} [Ring A] {X Y : ModuleCat A} (e : X ≃+ Y)
+    (h : ∀ (r : A) (x : X), e (r • x) = r • e x) : X ≅ Y :=
+  LinearEquiv.toModuleIso { e with map_smul' := h }
+
+/-- The tensor product of the universe lifts of `N` and `S` is the universe lift of `S ⊗ N`. -/
+private theorem exists_tensor_ulift_iso (N : Type uN) [AddCommGroup N] [Module R N] :
+    ∃ t : ModuleCat.of R (ModuleCat.of R (ULift.{max uR uS uN w} N) ⊗[R]
+        ModuleCat.of R (ULift.{max uR uS uN w} S)) ≅
+          (ModuleCat.restrictScalars (algebraMap R S)).obj
+            (ModuleCat.of S (ULift.{max uR uS uN w} (S ⊗[R] N))),
+      ∀ (n : N) (s : S), t.hom (ULift.up n ⊗ₜ[R] ULift.up s) = ULift.up (s ⊗ₜ[R] n) := by
+  let ι := isoOfAddEquiv (X := ModuleCat.of R (ULift.{max uR uS uN w} (S ⊗[R] N)))
+    (Y := (ModuleCat.restrictScalars.{max uR uS uN w, uR, uS} (algebraMap R S)).obj
+      (ModuleCat.of S (ULift.{max uR uS uN w} (S ⊗[R] N))))
+    (AddEquiv.refl _) fun r p ↦ (algebraMap_smul S r p).symm
+  exact ⟨((TensorProduct.congr ULift.moduleEquiv ULift.moduleEquiv).trans
+    ((TensorProduct.comm R N S).trans ULift.moduleEquiv.symm)).toModuleIso ≪≫ ι, fun _ _ ↦ rfl⟩
+
+end Lift
+
+/-- In degree zero, a lift of `extTensorPostcomp` along `extRestrictPrecomp` is the base change map
+of Hom. -/
+private theorem uliftExtLinearEquiv₀_lift_eq
+    (R : Type uR) (S : Type uS) (M : Type uM) (N : Type uN)
+    [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+    (η : ModuleCat.of R (ULift.{max uR uS uM uN} M) ⟶
+      (ModuleCat.restrictScalars (algebraMap R S)).obj
+        (ModuleCat.of S (ULift.{max uR uS uM uN} (S ⊗[R] M))))
+    (t : ModuleCat.of R (ModuleCat.of R (ULift.{max uR uS uM uN} N) ⊗[R]
+      ModuleCat.of R (ULift.{max uR uS uM uN} S)) ⟶
+        (ModuleCat.restrictScalars (algebraMap R S)).obj
+          (ModuleCat.of S (ULift.{max uR uS uM uN} (S ⊗[R] N))))
+    (hη : ∀ m : M, η (ULift.up m) = ULift.up ((1 : S) ⊗ₜ[R] m))
+    (ht : ∀ (n : N) (s : S), t (ULift.up n ⊗ₜ[R] ULift.up s) = ULift.up (s ⊗ₜ[R] n))
+    (hc : Function.Injective (extRestrictPrecomp.{uR, uS, max uM uN} η
+      (ModuleCat.of S (ULift.{max uR uS uM uN} (S ⊗[R] N))) 0))
+    {β : Ext (ModuleCat.of R (ULift.{max uR uS uM uN} M))
+      (ModuleCat.of R (ULift.{max uR uS uM uN} N)) 0 ⊗[R] S →+ _}
+    (hβ : ∀ x, extRestrictPrecomp.{uR, uS, max uM uN} η _ 0 (β x) =
+      extTensorPostcomp.{uR, uS, max uM uN} _ t (ULift.moduleEquiv.symm.toLinearMap) 0 x)
+    (x : Ext (ModuleCat.of R (ULift.{max uR uS uM uN} M))
+      (ModuleCat.of R (ULift.{max uR uS uM uN} N)) 0 ⊗[R] S) :
+    uliftExtLinearEquiv₀.{uS, max uS uM, max uS uN, uR} S (S ⊗[R] M) (S ⊗[R] N) (β x) =
+      homBaseChangeComparison R S M N
+        (TensorProduct.congr (uliftExtLinearEquiv₀.{uR, uM, uN, uS} R M N)
+          (LinearEquiv.refl R S) x) := by
+  induction x using TensorProduct.inductionOn with
+  | add x y hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
+  | tmul z s =>
+    obtain ⟨f, rfl⟩ := (Ext.linearEquiv₀ (R := R)).symm.surjective z
+    let H := homBaseChangeComparison R S M N
+      ((uliftExtLinearEquiv₀.{uR, uM, uN, uS} R M N (Ext.mk₀ f)) ⊗ₜ[R] s)
+    refine (congrArg _ (lift_mk₀_tmul η t _ hc hβ f s (ModuleCat.ofHom
+      (ULift.moduleEquiv.symm.toLinearMap ∘ₗ H ∘ₗ ULift.moduleEquiv.toLinearMap)) fun m ↦ ?_)).trans
+        (LinearMap.ext fun y ↦ uliftExtLinearEquiv₀_mk₀_apply ..)
+    refine (ht (f m).down s).trans (((congrArg _ (hη m.down)).trans ?_).symm)
+    change ULift.up (H ((1 : S) ⊗ₜ[R] m.down)) = ULift.up (s ⊗ₜ[R] (f m).down)
+    simp [H, homBaseChangeComparison_tmul_apply, uliftExtLinearEquiv₀_mk₀_apply]
+
 end Proof
 
 set_option maxHeartbeats 1600000 in
 -- Scalar restriction and lifted tensor products require substantial typeclass elaboration.
 set_option backward.isDefEq.respectTransparency false in
-/-- **Stacks 087R.** The canonical Ext base-change map is bijective in degree zero for finitely
+/-- Stacks 087R. The canonical Ext base-change map is bijective in degree zero for finitely
 presented modules, below the pseudo-coherence cutoff, and in every degree for finite modules
-over a Noetherian ring.
-
-The maps `η` and `t` are characterized on original elements by `m ↦ 1 ⊗ m` and
-`n ⊗ s ↦ s ⊗ n`. The equation `c.comp β = a` and its uniqueness clause specify the canonical
-comparison in every degree. The commuting square using `uliftExtLinearEquiv₀` transports `β`
-in degree zero to `homBaseChangeComparison` on the original modules. -/
+over a Noetherian ring. -/
 @[stacks 087R]
 theorem baseChange_ext_bijective_of_pseudoCoherent
     (R : Type uR) (S : Type uS) (M : Type uM) (N : Type uN)
@@ -683,133 +820,34 @@ theorem baseChange_ext_bijective_of_pseudoCoherent
           (∀ d : ℕ, IsModulePseudoCoherentFrom (R := R) M (-(d : ℤ)) →
             i < d → Function.Bijective β) ∧
           (IsNoetherianRing R → Module.Finite R M → Function.Bijective β) := by
-  classical
-  dsimp only
-  let RM := ModuleCat.of R (ULift.{max uR uS uM uN} M)
-  let RN := ModuleCat.of R (ULift.{max uR uS uM uN} N)
-  let L := ModuleCat.of R (ULift.{max uR uS uM uN} S)
-  let SM := ModuleCat.of S (ULift.{max uR uS uM uN} (S ⊗[R] M))
-  let SN := ModuleCat.of S (ULift.{max uR uS uM uN} (S ⊗[R] N))
-  let G := ModuleCat.restrictScalars.{max uR uS uM uN} (algebraMap R S)
-  let E := G.obj SN
-  let A := (ModuleCat.restrictScalars (algebraMap R S)).obj (ModuleCat.of S S)
-  let : IsScalarTower R S A := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-  let eA : A ≃ₗ[S] S := LinearEquiv.refl S S
-  let eM : (A ⊗[R] RM) ≃ₗ[S] SM :=
-    (TensorProduct.AlgebraTensorModule.congr eA
-      (ULift.moduleEquiv : RM ≃ₗ[R] M)).trans ULift.moduleEquiv.symm
-  let e : (ModuleCat.extendScalars (algebraMap R S)).obj RM ≅ SM := eM.toModuleIso
-  let η : RM ⟶ G.obj SM :=
-    (ModuleCat.extendRestrictScalarsAdj.{max uR uM uN, uR, uS}
-      (algebraMap R S)).unit.app RM ≫ G.map e.hom
-  have hη (m : M) : η (ULift.up m) = ULift.up ((1 : S) ⊗ₜ[R] m) := by
-    change eM ((show A from (1 : S)) ⊗ₜ[R] (ULift.up m : RM)) = _
-    exact congrArg ULift.up (TensorProduct.AlgebraTensorModule.congr_tmul eA
-      (ULift.moduleEquiv : RM ≃ₗ[R] M) (show A from (1 : S)) (ULift.up m))
-  let ι : ModuleCat.of R (ULift.{max uR uS uM uN} (S ⊗[R] N)) ≅ E :=
-    LinearEquiv.toModuleIso (X₁ := ModuleCat.of R (ULift.{max uR uS uM uN} (S ⊗[R] N)))
-      (X₂ := E) {
-      toFun := id
-      invFun := id
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl
-      map_smul' := fun r p => (algebraMap_smul S r p).symm }
-  let te : ModuleCat.of R (RN ⊗[R] L) ≅ E :=
-    ((TensorProduct.congr (ULift.moduleEquiv : RN ≃ₗ[R] N)
-      (ULift.moduleEquiv : L ≃ₗ[R] S)).trans
-        ((TensorProduct.comm R N S).trans ULift.moduleEquiv.symm)).toModuleIso ≪≫ ι
-  let t := te.hom
-  have ht (n : N) (s : S) : t (ULift.up n ⊗ₜ[R] ULift.up s) =
-      ULift.up (s ⊗ₜ[R] n) := rfl
-  refine ⟨η, t, hη, ht, ?_, ?_⟩
-  · intro t' ht'
-    refine ModuleCat.hom_ext (TensorProduct.ext ?_)
-    ext n s
-    exact (ht' n.down s.down).trans (ht n.down s.down).symm
-  intro i
-  let c : Ext SM SN i →+ Ext RM E i :=
-    ((Ext.mk₀ η).precomp E (zero_add i)).comp (G.mapExtAddHom SM SN i)
-  let a : (Ext RM RN i) ⊗[R] S →+ Ext RM E i :=
-    (((Ext.mk₀ t).postcomp RM (add_zero i)).comp
-      (canonicalExtTensorComparison R RM RN L i).toAddMonoidHom).comp
-        (TensorProduct.map (LinearMap.id : Ext RM RN i →ₗ[R] Ext RM RN i)
-          (ULift.moduleEquiv.symm.toLinearMap : S →ₗ[R] L)).toAddMonoidHom
-  have hc : Function.Bijective c :=
+  intro RM RN L SM SN E
+  obtain ⟨e, he⟩ := exists_extendScalars_ulift_iso.{uR, uS, uM, uN} R S M
+  obtain ⟨te, ht⟩ := exists_tensor_ulift_iso.{uR, uS, uN, uM} R S N
+  let η : RM ⟶ (ModuleCat.restrictScalars (algebraMap R S)).obj SM :=
+    (ModuleCat.extendRestrictScalarsAdj (algebraMap R S)).unit.app RM ≫
+      (ModuleCat.restrictScalars (algebraMap R S)).map e.hom
+  refine ⟨η, te.hom, he, ht, fun t' ht' ↦ ModuleCat.hom_ext (TensorProduct.ext'
+    fun n s ↦ (ht' n.down s.down).trans (ht n.down s.down).symm), fun i ↦ ?_⟩
+  have hc : Function.Bijective (extRestrictPrecomp.{uR, uS, max uM uN} η SN i) :=
     baseChangeComparison_bijective (algebraMap R S)
       (RingHom.flat_algebraMap_iff.mpr inferInstance) RM SM SN e η rfl i
-  let ce := AddEquiv.ofBijective c hc
-  let β := ce.symm.toAddMonoidHom.comp a
-  have hβ (x) : c (β x) = a x := ce.apply_symm_apply (a x)
-  have ha (x : Ext RM RN i) (s : S) : a (x ⊗ₜ[R] s) =
-      x.comp (Ext.mk₀ (tensorElementHom R RN L (ULift.up s) ≫ t))
-        (add_zero i) := by
-    change (x.comp (Ext.mk₀ (tensorElementHom R RN L (ULift.up s)))
-      (add_zero i)).comp (Ext.mk₀ t) (add_zero i) = _
-    rw [Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀]
-  have hb (h : Function.Bijective (canonicalExtTensorComparison R RM RN L i)) :
-      Function.Bijective β := by
-    apply ce.symm.bijective.comp
-    apply (postcomp_iso_bijective RM te i).comp
-    apply h.comp
-    exact (TensorProduct.congr (LinearEquiv.refl R (Ext RM RN i))
-      (ULift.moduleEquiv.symm : S ≃ₗ[R] L)).bijective
-  refine ⟨β, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact AddMonoidHom.ext hβ
-  · exact fun γ hγ => AddMonoidHom.ext fun x =>
-      hc.injective ((DFunLike.congr_fun hγ x).trans (hβ x).symm)
-  · intro x s r
-    apply hc.injective
-    rw [hβ]
-    change a (x ⊗ₜ[R] (r * s)) =
-      (Ext.mk₀ η).comp ((r • β (x ⊗ₜ[R] s)).mapExactFunctor G) (zero_add i)
-    rw [Ext.smul_eq_comp_mk₀, Ext.mapExactFunctor_comp, Ext.mapExactFunctor_mk₀,
-      ← Ext.comp_assoc_of_third_deg_zero]
-    change a (x ⊗ₜ[R] (r * s)) =
-      (c (β (x ⊗ₜ[R] s))).comp (Ext.mk₀ (G.map (r • 𝟙 SN))) (add_zero i)
-    rw [hβ, ha, ha, Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀]
-    congr 2
-  · intro hi
-    subst i
-    intro x
-    induction x using TensorProduct.inductionOn with
-    | add x y hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
-    | tmul z s =>
-      obtain ⟨f, rfl⟩ := (Ext.linearEquiv₀ (R := R)).symm.surjective z
-      let H := homBaseChangeComparison R S M N
-        ((uliftExtLinearEquiv₀.{uR, uM, uN, uS} R M N (Ext.mk₀ f)) ⊗ₜ[R] s)
-      let q : SM ⟶ SN := ModuleCat.ofHom
-        (ULift.moduleEquiv.symm.toLinearMap.comp (H.comp ULift.moduleEquiv.toLinearMap))
-      have hq : β ((Ext.mk₀ f) ⊗ₜ[R] s) = Ext.mk₀ q := by
-        apply hc.injective
-        rw [hβ, ha]
-        change (Ext.mk₀ f).comp (Ext.mk₀ _) (add_zero 0) =
-          (Ext.mk₀ η).comp ((Ext.mk₀ q).mapExactFunctor G) (zero_add 0)
-        rw [Ext.mapExactFunctor_mk₀, Ext.mk₀_comp_mk₀, Ext.mk₀_comp_mk₀]
-        congr 1
-        ext m
-        change t (f m ⊗ₜ[R] ULift.up s) = q (η m)
-        rw [ht (f m).down, hη m.down]
-        change ULift.up (s ⊗ₜ[R] (f m).down) = ULift.up (H ((1 : S) ⊗ₜ[R] m.down))
-        simp [H, homBaseChangeComparison_tmul_apply, uliftExtLinearEquiv₀_mk₀_apply]
-      change uliftExtLinearEquiv₀.{uS, max uS uM, max uS uN, uR}
-        S (S ⊗[R] M) (S ⊗[R] N)
-        (β ((Ext.mk₀ f) ⊗ₜ[R] s)) = _
-      rw [hq]
-      apply LinearMap.ext
-      intro y
-      rw [uliftExtLinearEquiv₀_mk₀_apply]
-      change H y = _
-      rfl
-  · intro hi hM
-    subst i
-    exact hb (canonicalExtTensorComparison_zero_bijective R RM RN L
+  obtain ⟨β, hβ, huniq, hb⟩ := exists_lift_of_bijective hc (extTensorPostcomp.{uR, uS, max uM uN}
+    RM te.hom ULift.moduleEquiv.symm.toLinearMap i)
+  have hbij (h : Function.Bijective (canonicalExtTensorComparison R RM RN L i)) :
+      Function.Bijective β :=
+    hb (extTensorPostcomp_bijective.{uR, uS, max uM uN} i te ULift.moduleEquiv.symm h)
+  refine ⟨β, hβ, huniq, lift_tmul_mul.{uR, uS, max uM uN} η te.hom
+      ULift.moduleEquiv.symm.toLinearMap i hc.injective (DFunLike.congr_fun hβ) fun n r s ↦
+        (ht n.down (r * s)).trans (congrArg (r • ·) (ht n.down s)).symm, ?_, ?_,
+    fun d hM hi ↦ hbij ((canonicalExtTensorComparison_bijective R M N S).2 d hM i hi),
+    fun _ _ ↦ hbij (canonicalExtTensorComparison_bijective_of_isNoetherianRing R RM RN L i)⟩
+  · rintro rfl x
+    exact uliftExtLinearEquiv₀_lift_eq R S M N η te.hom he ht hc.injective
+      (DFunLike.congr_fun hβ) x
+  · rintro rfl hM
+    exact hbij (canonicalExtTensorComparison_zero_bijective R RM RN L
       (rTensorHomToHomRTensor_bijective_of_finitePresentation R RM RN L
         (Module.FinitePresentation.of_equiv (ULift.moduleEquiv.symm : M ≃ₗ[R] RM))))
-  · intro d hM hi
-    exact hb ((canonicalExtTensorComparison_bijective R M N S).2 d hM i hi)
-  · intro hR hM
-    exact hb (canonicalExtTensorComparison_bijective_of_isNoetherianRing R RM RN L i)
 
 end BaseChange
 

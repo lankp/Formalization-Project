@@ -2,58 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Localization/Glueing/FormalGlueingCategory/GlueingDatum.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingComplex.Basic
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingComplex.Exact
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.Logic.Equiv.PartialEquiv
+public import Mathlib.RingTheory.Coalgebra.CoassocSimps
+public import Mathlib.RingTheory.Localization.BaseChange
+public import Mathlib.Tactic.Basify
 public import Preliminaries.CommutativeAlgebra.Cech.Substrate
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingFlatIsomorphism
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.IdealPowerTorsion
 
 /-!
 # The category of module glueing data
 
-For a ring map `R → S` and a finite family `f = (f₁, …, f_t)` in `R`, this file packages systems
-consisting of an `S`-module, modules over the rings `R[1 / fᵢ]`, comparison isomorphisms on the
-overlaps, and their compatibility and cocycle conditions. This is the category
-`Glue(R → S, f₁, …, f_t)`. It also records the canonical glueing-data functor `Can` from
-`R`-modules, the functor `H⁰` of compatible global sections, the adjunction `Can ⊣ H⁰`, and — when
-`R → S` is flat — the fact that the category of glueing data is abelian and that `Can` is exact
-and preserves arbitrary colimits.
-
-The adjunction is in `FormalGlueingCategory.Adjunction`, the left exactness of `H⁰` in
-`FormalGlueingCategory.Exactness`, and the abelian structure in `FormalGlueingCategory.Abelian`.
+For a ring map `R → S` and `f₁, …, f_t ∈ R`, a glueing datum consists of an `S`-module, modules over
+the rings `R[1/fᵢ]`, and isomorphisms on the overlaps that satisfy the cocycle condition.
 
 ## Main definitions
 
-* `FormalGlueing.LocalizationComparisons`: canonical comparison of iterated and simultaneous
-  localization.
-* `FormalGlueing.ModuleGlueingDatum`: a system of modules and overlap isomorphisms.
-* `FormalGlueing.ModuleGlueingMap`: a compatible family of maps between two systems.
-* `FormalGlueing.compatibleSections`: the `R`-module of compatible tuples.
-* `FormalGlueing.canonicalSectionsUnit`: the natural map from a module to its compatible
-  sections.
+* `FormalGlueing.LocalizationComparisons`: the comparison of the iterated localization with that at
+  the product.
+* `FormalGlueing.ModuleGlueingDatum`, `FormalGlueing.ModuleGlueingMap`: glueing data and their
+  morphisms.
+* `FormalGlueing.compatibleSections`: the `R`-module of the compatible tuples of a glueing datum.
+* `FormalGlueing.canonicalSectionsUnit`: the map from a module to the compatible tuples of its
+  glueing datum.
 
 ## Implementation notes
 
-The source identifies iterated localizations with localization at the product without notation.
-Here that identification is explicit and characterized on fractions with denominator one. The
-generic scalar extension is represented as `S ⊗[R] M`, canonically isomorphic to the source's
-`M ⊗[R] S`; likewise, `Mᵢ ⊗[R] S` is written `S ⊗[R] Mᵢ`, so that the comparison isomorphism is
-genuinely `S`-linear. The localization `(M')_{fᵢ}` is taken over `S` at the image of `fᵢ`, rather
-than by forgetting to an `R`-module. The compatibility and cocycle fields compare composites
-constructed from the given overlap isomorphisms; they are not additional freely chosen path maps.
-Equality of maps out of a localized module is expressed on its original module, using the
-localization universal property.
+The base change to `S` is written `S ⊗[R] M`, and `(M')_{fᵢ}` is the localization of the `S`-module
+`M'` at the image of `fᵢ`.
 -/
 
-/-! ### The category of module glueing data -/
-
 @[expose] public section
+
+/-! ### The category of module glueing data -/
 
 namespace FormalGlueing
 
@@ -67,24 +52,23 @@ variable {r : ℕ} (f : Fin r → R)
 attribute [local instance] LocalizedModule.moduleOfIsLocalization
 
 /-- The underlying `R`-module of an `S`-module. -/
-public noncomputable abbrev restrictFromTarget (M : ModuleCat.{w} S) : ModuleCat.{w} R :=
+noncomputable abbrev restrictFromTarget (M : ModuleCat.{w} S) : ModuleCat.{w} R :=
   (ModuleCat.restrictScalars (algebraMap R S)).obj M
 
 /-- The underlying `R`-module of a module over `R[1 / fᵢ]`. -/
-public noncomputable abbrev restrictFromAway (i : Fin r)
+noncomputable abbrev restrictFromAway (i : Fin r)
     (M : ModuleCat.{w} (Localization.Away (f i))) : ModuleCat.{w} R :=
   (ModuleCat.restrictScalars (algebraMap R (Localization.Away (f i)))).obj M
 
 /-- Regard an equivalence over `R[1 / fᵢ]` as an `R`-linear equivalence, using the canonical
 restricted scalar structure on its source. -/
-public noncomputable def restrictAwayLinearEquiv (i : Fin r)
+noncomputable def restrictAwayLinearEquiv (i : Fin r)
     {M : ModuleCat.{w} (Localization.Away (f i))} {N : Type*}
     [AddCommGroup N] [Module R N] [Module (Localization.Away (f i)) N]
     [IsScalarTower R (Localization.Away (f i)) N]
     (e : M ≃ₗ[Localization.Away (f i)] N) :
     letI : Module R M := Module.compHom M (algebraMap R (Localization.Away (f i)))
-    M ≃ₗ[R] N :=
-  by
+    M ≃ₗ[R] N := by
     letI : Module R M := Module.compHom M (algebraMap R (Localization.Away (f i)))
     letI : IsScalarTower R (Localization.Away (f i)) M :=
       ⟨fun r a m ↦ by
@@ -94,19 +78,19 @@ public noncomputable def restrictAwayLinearEquiv (i : Fin r)
     exact e.restrictScalars R
 
 /-- Localization of an `R`-linear map, viewed again as an `R`-linear map. -/
-public noncomputable def localizedMap {M N : Type*} [AddCommGroup M] [Module R M]
+noncomputable def localizedMap {M N : Type*} [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (s : Finset (Fin r)) (g : M →ₗ[R] N) :
     cechMod f M s →ₗ[R] cechMod f N s :=
   (LocalizedModule.map (cechSub f s) g).restrictScalars R
 
 /-- Reindex a Čech localization along an equality of indexing sets. -/
-public def cechModCongr {M : Type*} [AddCommGroup M] [Module R M]
+def cechModCongr {M : Type*} [AddCommGroup M] [Module R M]
     {s t : Finset (Fin r)} (h : s = t) : cechMod f M s ≃ₗ[R] cechMod f M t :=
   LinearEquiv.cast (M := fun q : Finset (Fin r) ↦ cechMod f M q) h
 
 /-- Localization at `s` followed by localization at `t` is canonically simultaneous
 localization at `s ∪ t`. The equation on denominator-one fractions uniquely specifies it. -/
-public structure LocalizationComparisons where
+structure LocalizationComparisons where
   /-- The identification of `(M_s)_t` with `M_{s ∪ t}`. -/
   iterated : ∀ (M : Type w) [AddCommGroup M] [Module R M] (s t : Finset (Fin r)),
     cechMod f (cechMod f M s) t ≃ₗ[R] cechMod f M (s ∪ t)
@@ -140,6 +124,24 @@ private theorem mul_mem_closure_union (s t : Finset (Fin r)) {a b : R}
   Submonoid.mul_mem _ (closure_mono_of_subset f Finset.subset_union_left ha)
     (cechSub_le_closure f Finset.subset_union_right hb)
 
+/-- The `fᵢ` with `i ∈ s ∪ t` act bijectively on `L[1 / ∏ i ∈ t, fᵢ]` if those with `i ∈ s` act
+bijectively on `L`. -/
+private theorem isUnit_algebraMap_end_localizedModule {L : Type*} [AddCommGroup L] [Module R L]
+    (s t : Finset (Fin r))
+    (h : ∀ i ∈ s, IsUnit (algebraMap R (Module.End R L) (f i)))
+    (x : Submonoid.closure (f '' (↑(s ∪ t) : Set (Fin r)))) :
+    IsUnit (algebraMap R (Module.End R (LocalizedModule (cechSub f t) L)) x) := by
+  obtain ⟨x, hx⟩ := x
+  induction hx using Submonoid.closure_induction with
+  | one => simp
+  | mul a b _ _ ha hb => simpa only [map_mul] using ha.mul hb
+  | mem a ha =>
+    obtain ⟨i, hi, rfl⟩ := ha
+    rcases Finset.mem_union.mp hi with hi | hi
+    · exact localized_isUnit _ _ _ (h i hi)
+    · exact IsLocalizedModule.map_units (S := Submonoid.closure (f '' (↑t : Set (Fin r))))
+        (LocalizedModule.mkLinearMap (cechSub f t) _) ⟨_, Submonoid.subset_closure ⟨i, hi, rfl⟩⟩
+
 /-- Two successive localizations invert the union of the two sets of denominators. -/
 theorem localize_isLocalized_union {M L : Type*} [AddCommGroup M] [Module R M]
     [AddCommGroup L] [Module R L] (s t : Finset (Fin r))
@@ -147,19 +149,9 @@ theorem localize_isLocalized_union {M L : Type*} [AddCommGroup M] [Module R M]
     IsLocalizedModule (Submonoid.closure (f '' (↑(s ∪ t) : Set (Fin r))))
       ((LocalizedModule.mkLinearMap (cechSub f t) _).comp
         l) where
-  map_units x := by
-    obtain ⟨x, hx⟩ := x
-    induction hx using Submonoid.closure_induction with
-    | one => simp
-    | mul a b _ _ ha hb => simpa only [map_mul] using ha.mul hb
-    | mem a ha =>
-      obtain ⟨i, hi, rfl⟩ := ha
-      rcases Finset.mem_union.mp hi with hi | hi
-      · exact localized_isUnit _ _ _ (IsLocalizedModule.map_units
-          (S := Submonoid.closure (f '' (↑s : Set (Fin r)))) l
-          ⟨_, Submonoid.subset_closure ⟨i, hi, rfl⟩⟩)
-      · exact IsLocalizedModule.map_units (S := Submonoid.closure (f '' (↑t : Set (Fin r))))
-          (LocalizedModule.mkLinearMap (cechSub f t) _) ⟨_, Submonoid.subset_closure ⟨i, hi, rfl⟩⟩
+  map_units := isUnit_algebraMap_end_localizedModule f s t fun i hi ↦
+    IsLocalizedModule.map_units (S := Submonoid.closure (f '' (↑s : Set (Fin r)))) l
+      ⟨_, Submonoid.subset_closure ⟨i, hi, rfl⟩⟩
   surj x := by
     obtain ⟨⟨y, b⟩, hb⟩ := IsLocalizedModule.surj (cechSub f t)
       (LocalizedModule.mkLinearMap (cechSub f t) _) x
@@ -191,7 +183,7 @@ theorem iterated_isLocalized (M : Type*) [AddCommGroup M] [Module R M]
   localize_isLocalized_union f s t (LocalizedModule.mkLinearMap (cechSub f s) M)
 
 /-- The canonical identifications between iterated and simultaneous localization. -/
-public noncomputable def localizationComparisons : LocalizationComparisons f where
+noncomputable def localizationComparisons : LocalizationComparisons f where
   iterated M _ _ s t := by
     letI := iterated_isLocalized f M s t
     exact IsLocalizedModule.linearEquiv (Submonoid.closure (f '' (↑(s ∪ t) : Set (Fin r))))
@@ -204,7 +196,7 @@ public noncomputable def localizationComparisons : LocalizationComparisons f whe
 
 /-- A system of module glueing data. Its laws are the actual compatibility and cocycle diagrams
 formed from `alpha` and `alphaIJ`. -/
-public structure ModuleGlueingDatum (comparison : LocalizationComparisons f) where
+structure ModuleGlueingDatum (comparison : LocalizationComparisons f) where
   /-- The `S`-module `M'`. -/
   generic : ModuleCat.{max u v w} S
   /-- The module `Mᵢ` over `R[1 / fᵢ]`. -/
@@ -250,7 +242,7 @@ public structure ModuleGlueingDatum (comparison : LocalizationComparisons f) whe
 
 /-- A morphism of module glueing data: maps on all modules compatible with both families of
 comparison isomorphisms. -/
-public structure ModuleGlueingMap (comparison : LocalizationComparisons f)
+structure ModuleGlueingMap (comparison : LocalizationComparisons f)
     (X Y : ModuleGlueingDatum S f comparison) where
   /-- The `S`-linear map of generic modules. -/
   generic : X.generic ⟶ Y.generic
@@ -277,7 +269,7 @@ public structure ModuleGlueingMap (comparison : LocalizationComparisons f)
         (X.alphaIJ i j (LocalizedModule.mkLinearMap (cechSub f {j}) _ m))
 
 /-- The `R`-module of tuples satisfying the generic/local and overlap compatibility equations. -/
-public def compatibleSections (comparison : LocalizationComparisons f)
+def compatibleSections (comparison : LocalizationComparisons f)
     (X : ModuleGlueingDatum S f comparison) :
     Submodule R (restrictFromTarget (R := R) S X.generic ×
       ∀ i, restrictFromAway (R := R) f i (X.localPiece i)) where
@@ -288,44 +280,29 @@ public def compatibleSections (comparison : LocalizationComparisons f)
       ∀ i j, X.alphaIJ i j (LocalizedModule.mkLinearMap (cechSub f {j}) _ (x.2 i)) =
         LocalizedModule.mkLinearMap (cechSub f {i}) _ (x.2 j)}
   zero_mem' := by
-    constructor
-    · intro i
-      change X.alpha i (LocalizedModule.mkLinearMap
-          (Submonoid.powers (algebraMap R S (f i))) _ 0) =
-        (TensorProduct.mk R S _) 1 0
-      simp
-    · intro i j
-      simp
-  add_mem' := by
-    rintro ⟨x, hx⟩ ⟨y, hy⟩ ⟨hxi, hxij⟩ ⟨hyi, hyij⟩
-    constructor
-    · intro i
-      let m : X.generic := x
-      let n : X.generic := y
-      change X.alpha i (LocalizedModule.mkLinearMap
-          (Submonoid.powers (algebraMap R S (f i))) _
-            (m + n)) =
-        (TensorProduct.mk R S _) 1 (hx i + hy i)
-      rw [map_add, map_add, hxi, hyi, map_add]
-    · intro i j
-      change X.alphaIJ i j (LocalizedModule.mkLinearMap (cechSub f {j}) _ (hx i + hy i)) =
-        LocalizedModule.mkLinearMap (cechSub f {i}) _ (hx j + hy j)
-      rw [map_add, map_add, hxij, hyij, map_add]
-  smul_mem' := by
-    rintro a ⟨x, hx⟩ ⟨hxi, hxij⟩
-    constructor
-    · intro i
-      let m : X.generic := x
-      change X.alpha i (LocalizedModule.mkLinearMap
-          (Submonoid.powers (algebraMap R S (f i))) _
-            ((algebraMap R S a) • m)) =
-        (TensorProduct.mk R S _) 1 (a • hx i)
-      rw [map_smul, map_smul, hxi, map_smul]
+    refine ⟨fun i ↦ ?_, fun i j ↦ by simp⟩
+    change X.alpha i (LocalizedModule.mkLinearMap _ _ 0) = (TensorProduct.mk R S _) 1 0
+    simp
+  add_mem' {x y} hx hy := by
+    refine ⟨fun i ↦ ?_, fun i j ↦ ?_⟩
+    · let m : X.generic := x.1
+      let n : X.generic := y.1
+      change X.alpha i (LocalizedModule.mkLinearMap _ _ (m + n)) =
+        (TensorProduct.mk R S _) 1 (x.2 i + y.2 i)
+      rw [map_add, map_add, hx.1, hy.1, map_add]
+    · change X.alphaIJ i j (LocalizedModule.mkLinearMap _ _ (x.2 i + y.2 i)) =
+        LocalizedModule.mkLinearMap _ _ (x.2 j + y.2 j)
+      rw [map_add, map_add, hx.2, hy.2, map_add]
+  smul_mem' a x hx := by
+    refine ⟨fun i ↦ ?_, fun i j ↦ ?_⟩
+    · let m : X.generic := x.1
+      change X.alpha i (LocalizedModule.mkLinearMap _ _ (algebraMap R S a • m)) =
+        (TensorProduct.mk R S _) 1 (a • x.2 i)
+      rw [map_smul, map_smul, hx.1, map_smul]
       exact IsScalarTower.algebraMap_smul S a _
-    · intro i j
-      change X.alphaIJ i j (LocalizedModule.mkLinearMap (cechSub f {j}) _ (a • hx i)) =
-        LocalizedModule.mkLinearMap (cechSub f {i}) _ (a • hx j)
-      rw [map_smul, map_smul, hxij, map_smul]
+    · change X.alphaIJ i j (LocalizedModule.mkLinearMap _ _ (a • x.2 i)) =
+        LocalizedModule.mkLinearMap _ _ (a • x.2 j)
+      rw [map_smul, map_smul, hx.2, map_smul]
 
 /-- The localization of `g` sends `m / 1` to `g m / 1`. -/
 @[simp] theorem localizedMap_mk {M N : Type*} [AddCommGroup M] [Module R M]
@@ -370,11 +347,9 @@ noncomputable def id (X : ModuleGlueingDatum S f comparison) :
   generic := 𝟙 X.generic
   localPiece i := 𝟙 (X.localPiece i)
   alpha_compatibility i m := by
-    simp [LocalizedModule.mkLinearMap]
-    rfl
+    exact (LinearMap.congr_fun (TensorProduct.map_id) _).symm
   alphaIJ_compatibility i j m := by
-    simp [LocalizedModule.mkLinearMap]
-    rfl
+    exact (DFunLike.congr_fun (localizedMap_id _ _ _) _).symm
 
 /-- Componentwise composition of morphisms of glueing data. -/
 noncomputable def comp (g : ModuleGlueingMap S f comparison X Y)
@@ -383,21 +358,21 @@ noncomputable def comp (g : ModuleGlueingMap S f comparison X Y)
   localPiece i := g.localPiece i ≫ h.localPiece i
   alpha_compatibility i m := by
     change Z.alpha i (LocalizedModule.mkLinearMap _ _ (h.generic (g.generic m))) = _
-    erw [h.alpha_compatibility, g.alpha_compatibility]
-    rw [TensorProduct.map_map]
-    rfl
+    refine (h.alpha_compatibility i _).trans ?_
+    refine (congrArg _ (g.alpha_compatibility i m)).trans ?_
+    simp [TensorProduct.map_map]
   alphaIJ_compatibility i j m := by
     change Z.alphaIJ i j (LocalizedModule.mkLinearMap _ _ (h.localPiece i (g.localPiece i m))) = _
-    erw [h.alphaIJ_compatibility, g.alphaIJ_compatibility]
+    refine (h.alphaIJ_compatibility i j _).trans ?_
+    refine (congrArg _ (g.alphaIJ_compatibility i j m)).trans ?_
     change ((localizedMap f {i} _).comp (localizedMap f {i} _)) _ = _
-    rw [← localizedMap_comp]
-    rfl
+    simp [← localizedMap_comp]
 
 end ModuleGlueingMap
 
 /-- The category whose arrows are the compatible componentwise linear maps. -/
 @[instance_reducible]
-public noncomputable def moduleGlueingCategory
+noncomputable def moduleGlueingCategory
     (comparison : LocalizationComparisons.{u, max u v w} f) :
     Category.{max u v w} (ModuleGlueingDatum.{u, v, w} S f comparison) where
   Hom X Y := ModuleGlueingMap S f comparison X Y
@@ -408,7 +383,7 @@ public noncomputable def moduleGlueingCategory
   assoc g h k := by apply ModuleGlueingMap.ext <;> rfl
 
 /-- Apply a compatible family of maps to a tuple of compatible sections. -/
-public noncomputable def compatibleSectionsMap
+noncomputable def compatibleSectionsMap
     {comparison : LocalizationComparisons.{u, max u v w} f}
     {X Y : ModuleGlueingDatum.{u, v, w} S f comparison}
     (g : ModuleGlueingMap S f comparison X Y) :
@@ -416,8 +391,8 @@ public noncomputable def compatibleSectionsMap
   toFun x := ⟨⟨g.generic x.1.1, fun i ↦ g.localPiece i (x.1.2 i)⟩, by
     constructor
     · intro i
-      rw [g.alpha_compatibility, x.2.1]
-      rfl
+      rw [g.alpha_compatibility]
+      exact congrArg _ (x.2.1 ..)
     · intro i j
       rw [g.alphaIJ_compatibility, x.2.2, localizedMap_mk]
       rfl⟩
@@ -428,7 +403,7 @@ public noncomputable def compatibleSectionsMap
       (algebraMap R (Localization.Away (f i)))).map (g.localPiece i)).hom.map_smul a _))
 
 /-- The functor of compatible sections, with its componentwise action on arrows. -/
-public noncomputable def compatibleSectionsFunctor
+noncomputable def compatibleSectionsFunctor
     (comparison : LocalizationComparisons.{u, max u v w} f) :
     letI := moduleGlueingCategory S f comparison
     ModuleGlueingDatum.{u, v, w} S f comparison ⥤ ModuleCat.{max u v w} R := by
@@ -574,8 +549,18 @@ noncomputable def canonicalAlphaIJ (M : ModuleCat.{w} R) (i j : Fin r) :
     cechModCongr f h (LocalizedModule.mkLinearMap (cechSub f s) M m) =
       LocalizedModule.mkLinearMap (cechSub f t) M m := by subst t; rfl
 
+/-- The products of the `fⱼ` with `j ∈ {k} ∪ s` act bijectively on the localization of `M_{fₖ}` at
+the `fⱼ` with `j ∈ s`. -/
+private theorem isUnit_algebraMap_end_canonicalOverlap (M : ModuleCat.{w} R) (k : Fin r)
+    {s t : Finset (Fin r)} (h : t ⊆ {k} ∪ s) {a : R} (ha : a ∈ cechSub f t) :
+    IsUnit (algebraMap R
+      (Module.End R (cechMod f (restrictFromAway f k (canonicalLocalPiece f M k)) s)) a) :=
+  IsLocalizedModule.map_units
+    ((LocalizedModule.mkLinearMap (cechSub f s) _).comp (canonicalLocalMk f M k))
+    ⟨a, cechSub_le_closure f h ha⟩
+
 /-- The canonical datum associated to an `R`-module. -/
-public noncomputable def canonicalDatum (M : ModuleCat.{max u v w} R) :
+noncomputable def canonicalDatum (M : ModuleCat.{max u v w} R) :
     ModuleGlueingDatum.{u, v, w} S f (localizationComparisons f) where
   generic := ModuleCat.of S (TensorProduct R S M)
   localPiece := canonicalLocalPiece f M
@@ -589,33 +574,14 @@ public noncomputable def canonicalDatum (M : ModuleCat.{max u v w} R) :
         LinearMap.id_apply, LinearEquiv.coe_coe, canonicalAlphaIJ_mk]
     | add x y hx hy => simp_all only [map_add]
   cocycle i j k := by
-    let := localize_isLocalized_union f {k} ({j} ∪ {i}) (canonicalLocalMk f M k)
-    have hu : ∀ a : cechSub f ({j} ∪ {k}),
-        IsUnit (algebraMap R
-          (Module.End R (cechMod f (restrictFromAway f k (canonicalLocalPiece f M k))
-            ({j} ∪ {i}))) a) := fun a ↦
-      IsLocalizedModule.map_units
-        ((LocalizedModule.mkLinearMap (cechSub f ({j} ∪ {i})) _).comp
-          (canonicalLocalMk f M k))
-        ⟨a, cechSub_le_closure f (t := {k} ∪ ({j} ∪ {i})) (by
-          intro x hx
-          simp only [Finset.mem_union, Finset.mem_singleton] at *
-          tauto) a.2⟩
     apply IsLocalizedModule.ext (cechSub f ({j} ∪ {k}))
-      (LocalizedModule.mkLinearMap (cechSub f ({j} ∪ {k})) _) hu
-    have hi : ∀ a : Submonoid.powers (f i),
-        IsUnit (algebraMap R
-          (Module.End R (cechMod f (restrictFromAway f k (canonicalLocalPiece f M k))
-            ({j} ∪ {i}))) a) := by
-      intro a
-      apply IsLocalizedModule.map_units (S := Submonoid.closure
-        (f '' (↑(({k} : Finset (Fin r)) ∪ ({j} ∪ {i})) : Set (Fin r))))
-        ((LocalizedModule.mkLinearMap (cechSub f ({j} ∪ {i})) _).comp
-          (canonicalLocalMk f M k))
-        ⟨a, ?_⟩
-      apply cechSub_le_closure f (s := {i}) (t := {k} ∪ ({j} ∪ {i})) (by simp)
-      simpa only [cechSub, Finset.prod_singleton] using a.2
-    apply IsLocalizedModule.ext (Submonoid.powers (f i)) (canonicalLocalMk f M i) hi
+      (LocalizedModule.mkLinearMap (cechSub f ({j} ∪ {k})) _) fun a ↦ by
+        refine isUnit_algebraMap_end_canonicalOverlap f M k (fun x hx ↦ ?_) a.2
+        simp only [Finset.mem_union, Finset.mem_singleton] at *
+        tauto
+    apply IsLocalizedModule.ext (Submonoid.powers (f i)) (canonicalLocalMk f M i) fun a ↦
+      isUnit_algebraMap_end_canonicalOverlap f M k (t := {i}) (by simp)
+        (by simpa only [cechSub, Finset.prod_singleton] using a.2)
     ext m
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, iterated_symm_mk,
       localizedMap_mk, canonicalAlphaIJ_mk, iterated_mk, cechModCongr_mk]
@@ -630,8 +596,40 @@ noncomputable def canonicalLocalMap {M N : ModuleCat.{w} R} (g : M ⟶ N) (i : F
     canonicalLocalMap f g i (canonicalLocalMk f M i m) = canonicalLocalMk f N i (g m) :=
   LocalizedModule.map_mk _ _ _ _
 
+/-- The localizations of a linear map are compatible with `canonicalAlphaIJ`. -/
+private theorem canonicalAlphaIJ_canonicalLocalMap {M N : ModuleCat.{w} R} (g : M ⟶ N)
+    (i j : Fin r) (m : restrictFromAway f i (canonicalLocalPiece f M i)) :
+    canonicalAlphaIJ f N i j (LocalizedModule.mkLinearMap (cechSub f {j}) _
+        (((ModuleCat.restrictScalars (algebraMap R (Localization.Away (f i)))).map
+          (canonicalLocalMap f g i)).hom m)) =
+      localizedMap f {i} ((ModuleCat.restrictScalars (algebraMap R (Localization.Away (f j)))).map
+          (canonicalLocalMap f g j)).hom
+        (canonicalAlphaIJ f M i j (LocalizedModule.mkLinearMap (cechSub f {j}) _ m)) := by
+  let h := ((ModuleCat.restrictScalars (algebraMap R (Localization.Away (f i)))).map
+    (canonicalLocalMap f g i)).hom
+  let h' := ((ModuleCat.restrictScalars (algebraMap R (Localization.Away (f j)))).map
+    (canonicalLocalMap f g j)).hom
+  suffices (canonicalAlphaIJ f N i j).toLinearMap.comp
+      ((LocalizedModule.mkLinearMap (cechSub f {j}) _).comp h) =
+      (localizedMap f {i} h').comp ((canonicalAlphaIJ f M i j).toLinearMap.comp
+        (LocalizedModule.mkLinearMap (cechSub f {j}) _)) from
+    DFunLike.congr_fun this m
+  apply IsLocalizedModule.ext (Submonoid.powers (f i)) (canonicalLocalMk f M i)
+    (fun a ↦ IsLocalizedModule.map_units (S := cechSub f {i})
+      (LocalizedModule.mkLinearMap (cechSub f {i}) _)
+      ⟨a, by simpa only [cechSub, Finset.prod_singleton] using a.2⟩)
+  ext m
+  change canonicalAlphaIJ f N i j (LocalizedModule.mkLinearMap _ _
+    (canonicalLocalMap f g i (canonicalLocalMk f M i m))) = _
+  rw [canonicalLocalMap_mk, canonicalAlphaIJ_mk]
+  change _ = localizedMap f {i} h'
+    (canonicalAlphaIJ f M i j (LocalizedModule.mkLinearMap _ _ (canonicalLocalMk f M i m)))
+  rw [canonicalAlphaIJ_mk, localizedMap_mk]
+  exact congrArg (LocalizedModule.mkLinearMap (cechSub f {i}) _)
+    (canonicalLocalMap_mk f g j m).symm
+
 /-- The compatible family of maps induced by a linear map of modules. -/
-public noncomputable def canonicalDatumMap {M N : ModuleCat.{max u v w} R} (g : M ⟶ N) :
+noncomputable def canonicalDatumMap {M N : ModuleCat.{max u v w} R} (g : M ⟶ N) :
     ModuleGlueingMap S f (localizationComparisons f)
       (canonicalDatum S f M) (canonicalDatum S f N) where
   generic := ModuleCat.ofHom (AlgebraTensorModule.lTensor S S g.hom)
@@ -652,36 +650,10 @@ public noncomputable def canonicalDatumMap {M N : ModuleCat.{max u v w} R} (g : 
       rw [canonicalAlpha_mk, TensorProduct.map_tmul]
       exact congrArg (TensorProduct.mk R S _ s) (canonicalLocalMap_mk f g i m).symm
     | add x y hx hy => simp_all only [map_add]
-  alphaIJ_compatibility i j m := by
-    let h : restrictFromAway f i (canonicalLocalPiece f M i) →ₗ[R]
-        restrictFromAway f i (canonicalLocalPiece f N i) :=
-      ((ModuleCat.restrictScalars (algebraMap R (Localization.Away (f i)))).map
-        (canonicalLocalMap f g i)).hom
-    let h' : restrictFromAway f j (canonicalLocalPiece f M j) →ₗ[R]
-        restrictFromAway f j (canonicalLocalPiece f N j) :=
-      ((ModuleCat.restrictScalars (algebraMap R (Localization.Away (f j)))).map
-        (canonicalLocalMap f g j)).hom
-    suffices (canonicalAlphaIJ f N i j).toLinearMap.comp
-        ((LocalizedModule.mkLinearMap (cechSub f {j}) _).comp h) =
-        (localizedMap f {i} h').comp ((canonicalAlphaIJ f M i j).toLinearMap.comp
-          (LocalizedModule.mkLinearMap (cechSub f {j}) _)) from
-      DFunLike.congr_fun this m
-    apply IsLocalizedModule.ext (Submonoid.powers (f i)) (canonicalLocalMk f M i)
-      (fun a ↦ IsLocalizedModule.map_units (S := cechSub f {i})
-        (LocalizedModule.mkLinearMap (cechSub f {i}) _)
-        ⟨a, by simpa only [cechSub, Finset.prod_singleton] using a.2⟩)
-    ext m
-    change canonicalAlphaIJ f N i j (LocalizedModule.mkLinearMap _ _
-      (canonicalLocalMap f g i (canonicalLocalMk f M i m))) = _
-    rw [canonicalLocalMap_mk, canonicalAlphaIJ_mk]
-    change _ = localizedMap f {i} h'
-      (canonicalAlphaIJ f M i j (LocalizedModule.mkLinearMap _ _ (canonicalLocalMk f M i m)))
-    rw [canonicalAlphaIJ_mk, localizedMap_mk]
-    exact congrArg (LocalizedModule.mkLinearMap (cechSub f {i}) _)
-      (canonicalLocalMap_mk f g j m).symm
+  alphaIJ_compatibility i j m := by exact canonicalAlphaIJ_canonicalLocalMap f g i j m
 
 /-- The canonical glueing functor. -/
-public noncomputable def canonicalFunctor :
+noncomputable def canonicalFunctor :
     letI := moduleGlueingCategory S f (localizationComparisons f)
     ModuleCat.{max u v w} R ⥤ ModuleGlueingDatum.{u, v, w} S f (localizationComparisons f) := by
   letI := moduleGlueingCategory S f (localizationComparisons f)
@@ -711,7 +683,7 @@ public noncomputable def canonicalFunctor :
             simp only [LocalizedModule.map_mk, LinearMap.comp_apply] }
 
 /-- The canonical compatible tuple attached to an element of a module. -/
-public noncomputable def canonicalToCompatibleSections (M : ModuleCat.{max u v w} R) :
+noncomputable def canonicalToCompatibleSections (M : ModuleCat.{max u v w} R) :
     M →ₗ[R] compatibleSections S f (localizationComparisons f) (canonicalDatum S f M) where
   toFun m := ⟨⟨1 ⊗ₜ[R] m, fun i ↦ canonicalLocalMk f M i m⟩, by
     constructor
@@ -730,7 +702,7 @@ public noncomputable def canonicalToCompatibleSections (M : ModuleCat.{max u v w
     · exact funext fun i ↦ (canonicalLocalMk f M i).map_smul a x
 
 /-- The natural map from a module to the sections of its canonical datum. -/
-public noncomputable def canonicalSectionsUnit :
+noncomputable def canonicalSectionsUnit :
     letI := moduleGlueingCategory S f (localizationComparisons f)
     𝟭 (ModuleCat.{max u v w} R) ⟶
       canonicalFunctor S f ⋙ compatibleSectionsFunctor S f (localizationComparisons f) := by
@@ -745,5 +717,3 @@ public noncomputable def canonicalSectionsUnit :
         · exact funext fun i ↦ (canonicalLocalMap_mk f g i m).symm }
 
 end FormalGlueing
-
-end

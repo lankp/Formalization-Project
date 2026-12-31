@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FinitePresentation
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineFinitePresentationFibreProduct
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationIdentity
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.DbCoh
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Subcomplex
@@ -56,15 +56,12 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y Y' : AlgebraicSpaces B S hS}
 
 /-- A bounded complex of coherent modules on a Noetherian algebraic space `Y` is an object of
 `Dᵇ_coh(Y)`. -/
-theorem dbCoh_Q_obj_of_isCoherent (hY : Space.IsNoetherian B S hS B.contains_terminal Y.1)
+theorem dbCoh_Q_obj_of_isCoherent (hY : Space.IsNoetherian B S hS Y.1)
     (K : CochainComplex (Space.Modules.{u, u} B S hS Y.1 Y.2) ℤ) (a b : ℤ)
     [K.IsStrictlyGE a] [K.IsStrictlyLE b] (hK : ∀ n, isCoherent.{u, u} B S hS Y.1 Y.2 (K.X n)) :
     DbCoh Y ((DerivedCategory.Q (C := Space.Modules.{u, u} B S hS Y.1 Y.2)).obj K) := by
@@ -89,7 +86,7 @@ theorem dbCoh_Q_obj_of_isCoherent (hY : Space.IsNoetherian B S hS B.contains_ter
 
 /-- Every object of `Dᵇ_coh(Y)`, for a Noetherian algebraic space `Y`, is a bounded complex of
 coherent modules ([Lan26g, Lemma 4.7]). -/
-theorem exists_isCoherent_iso_Q_obj_of_dbCoh (hY : Space.IsNoetherian B S hS B.contains_terminal
+theorem exists_isCoherent_iso_Q_obj_of_dbCoh (hY : Space.IsNoetherian B S hS
     Y.1)
     {E : D B S hS Y} (hE : DbCoh Y E) :
     ∃ (K : CochainComplex (Space.Modules.{u, u} B S hS Y.1 Y.2) ℤ) (a b : ℤ),
@@ -131,6 +128,12 @@ def pullDbCoh (g : Y' ⟶ Y) (hg : IsFlat B S hS g.hom) :
     (DbCoh Y).FullSubcategory ⥤ (DbCoh Y').FullSubcategory :=
   (DbCoh Y').lift ((DbCoh Y).ι ⋙ pull g) fun A ↦ dbCoh_pull_of_isFlat g hg A.property
 
+/-- The object of `D(𝒪_{Y'})` underlying `pullDbCoh g hg A` is `Lg^*A`. -/
+@[simp]
+theorem pullDbCoh_obj_obj (g : Y' ⟶ Y) (hg : IsFlat B S hS g.hom)
+    (A : (DbCoh Y).FullSubcategory) : ((pullDbCoh g hg).obj A).obj = (pull g).obj A.obj :=
+  rfl
+
 /-- Let `E` be a complex of modules on `Y'` such that `g^*g_*Eⁿ ⟶ Eⁿ` is an isomorphism for every
 `n`, and `i : A ⟶ g_*E` a morphism of complexes such that every `g^*(iⁿ)` is an isomorphism.  Then
 the complex `g^*A` is isomorphic to `E`. -/
@@ -161,8 +164,8 @@ the counit (`isIso_modulePullbackAdjunction_counit_app_of_isIso_derived`), and a
 `A ⊆ g_*E₀` with `g^*A = g^*g_*E₀` (`exists_mono_isCoherent_isIso_modulePullback_map`) is the
 required object. -/
 theorem essSurj_pullDbCoh_of_isIso_counit
-    (hY : Space.IsNoetherian B S hS B.contains_terminal Y.1)
-    (hY' : Space.IsNoetherian B S hS B.contains_terminal Y'.1)
+    (hY : Space.IsNoetherian B S hS Y.1)
+    (hY' : Space.IsNoetherian B S hS Y'.1)
     (g : Y' ⟶ Y) (hfl : IsFlat B S hS g.hom) (haff : IsAffineHom B S hS g.hom)
     (hε : ∀ E : D B S hS Y', Dqc Y' E → IsIso ((pullPushAdj g).counit.app E)) :
     (pullDbCoh g hfl).EssSurj := by
@@ -224,10 +227,10 @@ theorem essSurj_pullDbCoh_of_isPullback_stalkHom
       ((BigFppfOver.toScheme B S hS).obj (stalkObject T p)) :=
     inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian
       (Spec (((BigFppfOver.toScheme B S hS).obj T).presheaf.stalk p)))
-  have hY := isNoetherian_of_isFinitePresentation B S hS B.contains_terminal f.hom Y.2
+  have hY := isNoetherian_of_isFinitePresentation B S hS f.hom Y.2
     (isAlgebraicSpace_yoneda B S hS T) hf
     (isNoetherian_yoneda_of_isNoetherian T)
-  have hY' := isNoetherian_of_isFinitePresentation B S hS B.contains_terminal f'.hom Y'.2
+  have hY' := isNoetherian_of_isFinitePresentation B S hS f'.hom Y'.2
     (isAlgebraicSpace_yoneda B S hS _)
     ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hf)
     (isNoetherian_yoneda_of_isNoetherian _)

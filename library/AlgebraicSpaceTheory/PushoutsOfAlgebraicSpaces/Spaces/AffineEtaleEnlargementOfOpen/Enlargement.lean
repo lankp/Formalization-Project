@@ -2,118 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineEtaleEnlargementOfOpen/Enlargement.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Properties
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PropertiesOfSchemes.GenericPoints
-public import SchemeTheory.Schemes.Points.FieldValued
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ConditionComparisons
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FiniteSchemeFiltration.FiberPower
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FiniteSchemeFiltration.ActionGroupoid
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FiniteSchemeFiltration.ActionRelationDescent
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FiniteSchemeFiltration.DegreeFiltration
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FiniteSchemeFiltration.Strata
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseSchematicLocusEquivalence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleOpenOnPoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FactorThroughOpenSubspace
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianPoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionCriteria
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.ElementaryDistinguishedSquare
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-public import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
-public import Mathlib.CategoryTheory.MorphismProperty.Local
-public import Mathlib.CategoryTheory.ObjectProperty.SiteLocal
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.RelativeProperties
-public import Preliminaries.Categories.Pullback
-public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
-public import SchemeTheory.TopologiesOnSchemes.Fppf
-public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
-public import Mathlib.CategoryTheory.Sites.Subcanonical
-public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representable
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RepresentableAtlasTest
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsPullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopologyUnique
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedCriteria
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedFactorThroughClosedSubspace
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SubspacePreimage
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ZariskiLocallyQuasiSeparatedSchematicLocus
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ZariskiLocallyQuasiSeparatedTfae
-public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.AffineHomEtaleDescent
-public import SchemeTheory.Descent.SchemeProperty.ReducedSmoothLocal
-public import Mathlib.Algebra.Category.Ring.FilteredColimits
-public import Mathlib.CategoryTheory.Limits.Types.Filtered
-public import Preliminaries.SetTheory.Affine
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.AffineLimitExistence
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ApproximationSteps
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FinitenessConditions
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Affine
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleEnlargementOfOpen.PointsAndDensity
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseAffineOpen
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.AffineEtaleEnlargementOfOpen.SquareAndCoproductCovers
 
 /-!
-# Enlarging a dense open subspace by an affine etale chart
-
-Let `U` be a dense open subspace of a Noetherian algebraic space `X` which is not all of
-`X`. This file produces an affine scheme `V` and an etale morphism `V` to `X` whose image
-enlarges `U`: the open subspace `W` spanned by `U` and the image of `V` strictly contains
-`U`, the pair `(U, V)` is an elementary distinguished square on `W`, and the overlap
-`U` times over `W` with `V` still has dense image in `U`.
-
-The construction follows the proof of Stacks 0F4C. A finite filtration of `X` by open
-subspaces whose reduced strata carry separated etale neighbourhoods, isomorphic above the
-stratum, is supplied by Stacks 07ST. The first stratum not contained in `U` provides a point
-outside `U`; an affine open of the corresponding etale neighbourhood containing a
-representative of that point is the chart `V`, and the stratum isomorphism turns the chart
-into an elementary distinguished square. Density of the overlap is restored by adjoining a
-dense open affine of the part of `U` missed by the overlap, which exists because `U` is
-Noetherian and so has a dense open subscheme by Stacks 06NH.
+# Enlarging an open subspace by an affine étale chart
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_dense_affine_openImmersion_self`: a Noetherian algebraic
-  space has a dense affine open subspace.
-* `AlgebraicGeometry.Space.exists_affine_etale_isElementaryDistinguishedSquare` is
-  Stacks 0F4C: the affine etale chart enlarging a proper dense open subspace of a Noetherian
-  algebraic space in an elementary distinguished square with dense overlap.
-
-## Implementation notes
-
-Open subspaces are subfunctors, so the open subspace `W` is described by its point set: the
-range of its inclusion on points is the union of the range of the inclusion of `U` and the
-range of the chart. The copy of `U` sitting inside `W` is the range of the morphism
-`CategoryTheory.Subfunctor.homOfLe` induced by `U` at most `W`, and it is that subfunctor of
-`W` which enters the elementary distinguished square. The overlap of `U` and the chart is
-taken as a pullback over `X` rather than over `W`; the two pullbacks are canonically the
-same, since the inclusion of `W` is a monomorphism.
-
-"Proper" in the statement of Stacks 0F4C means proper as a subset: the hypothesis is that
-`U` is not equal to the whole of `X`, which is exactly what the proof of the tag uses and
-what the Nagata compactification theorem Stacks 0F4D feeds it.
+* `AlgebraicGeometry.Space.exists_dense_affine_openImmersion_self`: a Noetherian algebraic space has
+  a dense affine open subspace
+* `AlgebraicGeometry.Space.exists_affine_etale_isElementaryDistinguishedSquare`: for an open
+  subspace `U` of a Noetherian algebraic space `X`, not all of `X`, there are a larger open subspace
+  `W` and an affine scheme `V` étale over `X` such that `(U ⊆ W, V ⟶ W)` is an elementary
+  distinguished square and the overlap is dense in `U`
 
 ## References
 
 * [Stacks Project, Tag 0F4C](https://stacks.math.columbia.edu/tag/0F4C)
 * [Stacks Project, Tag 07ST](https://stacks.math.columbia.edu/tag/07ST)
-* [Stacks Project, Tag 08GM](https://stacks.math.columbia.edu/tag/08GM)
 * [Stacks Project, Tag 06NH](https://stacks.math.columbia.edu/tag/06NH)
 -/
 
@@ -125,9 +37,8 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- In a descending family `A` of elements of a poset with top, with `A 0 = ⊤` and `A n ≤ U`,
-if `U ≠ ⊤` then some index `p < n` has `A p ⊄ U` while `A (p + 1) ≤ U`. This is the choice of
-stratum in the proof of Stacks 0F4C. -/
+/-- Let `A` be a sequence in a poset with top, with `A 0 = ⊤`, `A n ≤ U` and `U ≠ ⊤`.  Then there is
+`p < n` with `A p ≰ U` and `A (p + 1) ≤ U`. -/
 private theorem exists_layer_not_le_then_le
     {X : Type*} [PartialOrder X] [OrderTop X] (A : ℕ → X) (n : ℕ) (U : X)
     (hzero : A 0 = ⊤) (hfinish : A n ≤ U)
@@ -141,78 +52,41 @@ private theorem exists_layer_not_le_then_le
     by_contra hn
     have hle : A 0 ≤ U := by simpa [k, Nat.eq_zero_of_not_pos hn] using hk.2
     exact hproper (top_unique (by simpa [hzero] using hle))
-  refine ⟨k - 1, by omega, ?_, by convert hk.2 using 1; congr 1; omega⟩
+  refine ⟨k - 1, by lia, ?_, by convert hk.2 using 1; congr 1; lia⟩
   intro hp
-  have hmin := Nat.find_min' hex ⟨by omega, hp⟩
-  omega
+  have hmin := Nat.find_min' hex ⟨by lia, hp⟩
+  lia
 
-/-- A field-valued point of a represented presheaf whose underlying scheme point lies in
-the image of an open immersion of schemes is the image of a field-valued point of the
-smaller representable. -/
-private theorem fieldPoint_factors_through_open
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {U V : AlgebraicGeometry.BigFppfOver B S hS} (j : V ⟶ U)
-    [AlgebraicGeometry.IsOpenImmersion
-      ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map j)]
-    (p : AlgebraicGeometry.Space.FieldValuedPoint B S hS (yoneda.obj U))
-    (hp : AlgebraicGeometry.Space.schemePoint B S hS U p ∈
-      Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map j)) :
-    ∃ q : AlgebraicGeometry.Space.FieldValuedPoint B S hS (yoneda.obj V),
-      AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj V) (yoneda.map j)
-        (q.class B S hS (yoneda.obj V)) = p.class B S hS (yoneda.obj U) := by
-  classical
-  let G := AlgebraicGeometry.BigFppfOver.toScheme B S hS
-  let A := AlgebraicGeometry.Space.FieldValuedPoint.siteObject B S hS (yoneda.obj U) p
-  let : Field p.carrier := p.field
-  have hrange : Set.range (G.map p.value) ⊆ Set.range (G.map j) := by
-    intro x hx
-    obtain ⟨z, rfl⟩ := hx
-    have hz : z = IsLocalRing.closedPoint p.carrier :=
-      (inferInstance : Subsingleton (PrimeSpectrum p.carrier)).elim _ _
-    subst z
-    simpa [AlgebraicGeometry.Space.schemePoint, G] using hp
-  let ψ : Spec (.of p.carrier) ⟶ G.obj V :=
-    IsOpenImmersion.lift (G.map j) (G.map p.value) hrange
-  have hψ : ψ ≫ G.map j = G.map p.value :=
-    IsOpenImmersion.lift_fac _ _ _
-  let k : A.left ⟶ V.left :=
-    B.inclusion.preimage
-      (show B.inclusion.obj A.left ⟶ B.inclusion.obj V.left from ψ)
-  have hk : B.inclusion.map k = ψ := by
-    change B.inclusion.map
-      (B.inclusion.preimage
-        (show B.inclusion.obj A.left ⟶ B.inclusion.obj V.left from ψ)) = ψ
-    rw [B.inclusion.map_preimage]
-  let g : A ⟶ V := Over.homMk k (by
-    apply B.inclusion.map_injective
-    rw [B.inclusion.map_comp]
-    have hj : G.map j ≫ B.inclusion.map U.hom = B.inclusion.map V.hom := by
-      change B.inclusion.map j.left ≫ B.inclusion.map U.hom = B.inclusion.map V.hom
-      rw [← B.inclusion.map_comp, j.w]
-    have hpv : G.map p.value ≫ B.inclusion.map U.hom = B.inclusion.map A.hom := by
-      change B.inclusion.map p.value.left ≫ B.inclusion.map U.hom = B.inclusion.map A.hom
-      rw [← B.inclusion.map_comp, p.value.w]
-      rfl
-    rw [hk, ← hj, ← Category.assoc, hψ]
-    exact hpv)
-  have hg : g ≫ j = p.value := by
-    apply Over.OverMorphism.ext
-    change k ≫ j.left = p.value.left
-    apply B.inclusion.map_injective
-    rw [B.inclusion.map_comp, hk]
-    exact hψ
-  let q : AlgebraicGeometry.Space.FieldValuedPoint B S hS (yoneda.obj V) :=
-    ⟨p.carrier, p.contained, p.toBase, g⟩
-  refine ⟨q, ?_⟩
-  rw [AlgebraicGeometry.Space.pointsMap_class]
-  have hmap : AlgebraicGeometry.Space.FieldValuedPoint.map B S hS (yoneda.obj V)
-      (yoneda.map j) q = p := by
-    cases p
-    simp [q, AlgebraicGeometry.Space.FieldValuedPoint.map, hg]
-  exact congrArg (AlgebraicGeometry.Space.FieldValuedPoint.class B S hS (yoneda.obj U)) hmap
+/-- A point of a scheme `U` over `S` which lies in the image of a morphism `j : V ⟶ U`, as a point
+of the underlying scheme, is the image of a point of `V`. -/
+private theorem exists_pointsMap_yoneda_eq (B : BigFppfSite.{u}) (S : Scheme.{u})
+    (hS : B.Contains S)
+    {U V : BigFppfOver B S hS} (j : V ⟶ U) (q : points B S hS (yoneda.obj U))
+    (hq : pointsToScheme B S hS U q ∈ Set.range ((BigFppfOver.toScheme B S hS).map j)) :
+    ∃ z, pointsMap B S hS _ (yoneda.map j) z = q := by
+  obtain ⟨v, hv⟩ := hq
+  let : TopologicalSpace (points B S hS (yoneda.obj V)) := pointTopology B S hS _
+  refine ⟨(schemePointsHomeomorph B S hS V).symm v, injective_pointsToScheme B S hS U ?_⟩
+  rw [pointsToScheme_pointsMap_yoneda, ← schemePointsHomeomorph_apply,
+    Homeomorph.apply_symm_apply, hv]
 
-/-- Open subspaces whose point sets are included one in the other are included one in the
-other. -/
+/-- A point of a scheme over `S` lies on an affine open subscheme. -/
+private theorem exists_isAffine_isOpenImmersion_of_point (B : BigFppfSite.{u}) (S : Scheme.{u})
+    (hS : B.Contains S) (U : BigFppfOver B S hS) (q : points B S hS (yoneda.obj U)) :
+    ∃ (V : BigFppfOver B S hS) (j : V ⟶ U), IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
+      AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map j) ∧
+        ∃ z, pointsMap B S hS _ (yoneda.map j) z = q := by
+  obtain ⟨A, hA, hqA, -⟩ := exists_isAffineOpen_mem_and_subset
+    (show pointsToScheme B S hS U q ∈ (⊤ : ((BigFppfOver.toScheme B S hS).obj U).Opens) from
+    trivial)
+  let V₀ : B.Schemes := ⟨A.toScheme, (Scheme.size_coe_opens_le _ A).trans_lt U.left.2⟩
+  let j₀ : V₀ ⟶ U.left := ObjectProperty.homMk A.ι
+  let j : (Over.mk (j₀ ≫ U.hom) : BigFppfOver B S hS) ⟶ U := Over.homMk j₀
+  have hj : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map j) :=
+    inferInstanceAs (AlgebraicGeometry.IsOpenImmersion A.ι)
+  exact ⟨_, j, hA, hj, exists_pointsMap_yoneda_eq B S hS j q ⟨⟨_, hqA⟩, rfl⟩⟩
+
+/-- An open subspace whose points lie in another open subspace is contained in it. -/
 private theorem le_of_range_pointsMap_subset
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -231,9 +105,9 @@ private theorem le_of_range_pointsMap_subset
       AlgebraicGeometry.Space.openSubspacesOrderIso_apply]
   exact this
 
-/-- An étale morphism into an algebraic space `X` and an open subspace `U` of `X` span an
-open subspace `W` of `X`: its point set is the union of the point set of `U` and the image
-of the étale morphism, and the étale morphism factors through it. -/
+/-- Let `U` be an open subspace of an algebraic space `X` and `f : Y ⟶ X` étale.  There is an open
+subspace `W` which contains `U`, whose points are those of `U` and of the image of `f`, and through
+which `f` factors. -/
 private theorem exists_openSubspace_union_range
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -265,15 +139,15 @@ private theorem exists_openSubspace_union_range
     rw [← AlgebraicGeometry.Space.openSubspacesOrderIso_apply B S hS X hX W]
     change (e (e.symm w)).1 = _
     rw [e.apply_symm_apply]
-    exact congrArg (fun t => t ∪ Set.range (AlgebraicGeometry.Space.pointsMap B S hS Y f)) hu
+    exact congrArg (fun t ↦ t ∪ Set.range (AlgebraicGeometry.Space.pointsMap B S hS Y f)) hu
   have hUW : U ≤ W.1 :=
     le_of_range_pointsMap_subset B S hS hX hU W.2 (by rw [hwrange]; exact Set.subset_union_left)
   obtain ⟨g, hg⟩ := (AlgebraicGeometry.Space.factorsThrough_openSubspace_iff_points
     B S hS hX hY W.1 W.2 f).2 (by rw [hwrange]; exact Set.subset_union_right)
   exact ⟨W.1, W.2, hUW, g, hg, hwrange⟩
 
-/-- The first projection of a pullback has dense image as soon as some morphism with dense
-image into the first factor lifts to the pullback. -/
+/-- If a morphism `D ⟶ A` with dense image lifts to `A ×_X V`, then the projection `A ×_X V ⟶ A` has
+dense image. -/
 private theorem denseRange_pullback_fst_of_lift
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {A D V X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -290,60 +164,46 @@ private theorem denseRange_pullback_fst_of_lift
   refine ⟨AlgebraicGeometry.Space.pointsMap B S hS D (pullback.lift d g h) x, ?_⟩
   rw [← pointsMap_comp_apply, pullback.lift_fst]
 
-/-- Two affine objects of the big fppf site have a coproduct in the site which is again
-affine and realizes the coproduct of the underlying schemes. -/
-private theorem exists_affine_coproduct
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (A D : AlgebraicGeometry.BigFppfOver B S hS)
-    (hA : IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj A))
-    (hD : IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj D)) :
-    ∃ (E : AlgebraicGeometry.BigFppfOver B S hS) (i : A ⟶ E) (j : D ⟶ E),
-      IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj E) ∧
-      ∃ e : ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj A ⨿
-          (AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj D) ≅
-          (AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj E,
-        coprod.inl ≫ e.hom = (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map i ∧
-        coprod.inr ≫ e.hom = (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map j := by
-  let T := AlgebraicGeometry.BigFppfOver.toScheme B S hS
-  have hsum : B.Contains (T.obj A ⨿ T.obj D) := by
-    change (T.obj A ⨿ T.obj D).size < B.cutoff
-    rw [Scheme.size_congr (AlgebraicGeometry.coprodIsoSigma (T.obj A) (T.obj D))]
-    apply Scheme.size_sigmaObj_lt B.aleph0_lt_cutoff B.aleph0_lt_cutoff_cof
-    · simp
-    · intro i
-      cases i.down
-      · exact A.left.2
-      · exact D.left.2
-  let E₀ := B.obj hsum
+/-- The coproduct of two schemes in a big fppf site is in the site. -/
+private theorem contains_coprod {B : BigFppfSite.{u}} {A D : Scheme.{u}} (hA : B.Contains A)
+    (hD : B.Contains D) : B.Contains (A ⨿ D) := by
+  change (A ⨿ D).size < B.cutoff
+  rw [Scheme.size_congr (coprodIsoSigma A D)]
+  apply Scheme.size_sigmaObj_lt B.aleph0_lt_cutoff B.aleph0_lt_cutoff_cof
+  · simp
+  · intro i
+    cases i.down
+    exacts [hA, hD]
+
+/-- Two affine objects of the big fppf site over `S` have an affine coproduct in the site. -/
+private theorem exists_affine_coproduct (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    (A D : BigFppfOver B S hS) (hA : IsAffine ((BigFppfOver.toScheme B S hS).obj A))
+    (hD : IsAffine ((BigFppfOver.toScheme B S hS).obj D)) :
+    ∃ (E : BigFppfOver B S hS) (i : A ⟶ E) (j : D ⟶ E),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj E) ∧
+      ∃ e : ((BigFppfOver.toScheme B S hS).obj A ⨿ (BigFppfOver.toScheme B S hS).obj D) ≅
+          (BigFppfOver.toScheme B S hS).obj E,
+        coprod.inl ≫ e.hom = (BigFppfOver.toScheme B S hS).map i ∧
+        coprod.inr ≫ e.hom = (BigFppfOver.toScheme B S hS).map j := by
+  let T := BigFppfOver.toScheme B S hS
+  let E₀ := B.obj (contains_coprod A.left.2 D.left.2)
   let e₀ : E₀ ⟶ B.obj hS := B.inclusion.preimage
     (coprod.desc (B.inclusion.map A.hom) (B.inclusion.map D.hom))
-  let E : AlgebraicGeometry.BigFppfOver B S hS := Over.mk e₀
+  let E : BigFppfOver B S hS := Over.mk e₀
   let i₀ : A.left ⟶ E₀ := B.inclusion.preimage coprod.inl
   let j₀ : D.left ⟶ E₀ := B.inclusion.preimage coprod.inr
-  let i : A ⟶ E := Over.homMk i₀ (by
-    change i₀ ≫ e₀ = A.hom
-    apply B.inclusion.map_injective
-    simp only [i₀, e₀, Functor.map_comp, Functor.map_preimage, coprod.inl_desc])
-  let j : D ⟶ E := Over.homMk j₀ (by
-    change j₀ ≫ e₀ = D.hom
-    apply B.inclusion.map_injective
-    simp only [j₀, e₀, Functor.map_comp, Functor.map_preimage, coprod.inr_desc])
-  have hi : T.map i = (coprod.inl : T.obj A ⟶ T.obj A ⨿ T.obj D) :=
-    B.inclusion.map_preimage _
-  have hj : T.map j = (coprod.inr : T.obj D ⟶ T.obj A ⨿ T.obj D) :=
-    B.inclusion.map_preimage _
-  let : IsAffine (T.obj A) := hA
-  let : IsAffine (T.obj D) := hD
-  refine ⟨E, i, j, (inferInstance : IsAffine (T.obj A ⨿ T.obj D)),
-    Iso.refl _, ?_, ?_⟩
-  · change (coprod.inl : T.obj A ⟶ T.obj A ⨿ T.obj D) ≫ 𝟙 _ = T.map i
-    exact (Category.comp_id _).trans hi.symm
-  · change (coprod.inr : T.obj D ⟶ T.obj A ⨿ T.obj D) ≫ 𝟙 _ = T.map j
-    exact (Category.comp_id _).trans hj.symm
+  let i : A ⟶ E := Over.homMk i₀ (B.inclusion.map_injective (by
+    simp only [E, Over.mk_hom, i₀, e₀, Functor.map_comp, Functor.map_preimage, coprod.inl_desc]))
+  let j : D ⟶ E := Over.homMk j₀ (B.inclusion.map_injective (by
+    simp only [E, Over.mk_hom, j₀, e₀, Functor.map_comp, Functor.map_preimage, coprod.inr_desc]))
+  have hi : T.map i = (coprod.inl : T.obj A ⟶ T.obj A ⨿ T.obj D) := B.inclusion.map_preimage _
+  have hj : T.map j = (coprod.inr : T.obj D ⟶ T.obj A ⨿ T.obj D) := B.inclusion.map_preimage _
+  refine ⟨E, i, j, (inferInstance : IsAffine (T.obj A ⨿ T.obj D)), Iso.refl _, ?_, ?_⟩
+  · exact (Category.comp_id _).trans hi.symm
+  · exact (Category.comp_id _).trans hj.symm
 
-
-/-- A sheaf admits a descent of a family of morphisms out of the members of a pairwise
-disjoint covering family of monomorphisms. -/
+/-- Morphisms from the members of a covering family of pairwise disjoint monomorphisms to a sheaf
+glue. -/
 private theorem exists_yoneda_desc_of_disjoint_cover
     {C : Type*} [Category.{u} C] (J : GrothendieckTopology C)
     {I : Type*} (A : I → C) (E : C) (j : ∀ i, A i ⟶ E)
@@ -353,7 +213,7 @@ private theorem exists_yoneda_desc_of_disjoint_cover
     (F : Cᵒᵖ ⥤ Type u) (hF : Presheaf.IsSheaf J F)
     (f : ∀ i, yoneda.obj (A i) ⟶ F) :
     ∃ g : yoneda.obj E ⟶ F, ∀ i, yoneda.map (j i) ≫ g = f i := by
-  let x (i : I) : PUnit ⟶ F.obj (Opposite.op (A i)) := ↾fun _ => yonedaEquiv (f i)
+  let x (i : I) : PUnit ⟶ F.obj (Opposite.op (A i)) := ↾fun _ ↦ yonedaEquiv (f i)
   have hx : ∀ ⦃Y : C⦄ ⦃i k : I⦄ (a : Y ⟶ A i) (b : Y ⟶ A k),
       a ≫ j i = b ≫ j k → x i ≫ F.map a.op = x k ≫ F.map b.op := by
     intro Y i k a b hab
@@ -363,7 +223,7 @@ private theorem exists_yoneda_desc_of_disjoint_cover
       have : a = b := (cancel_mono (j i)).mp hab
       subst b
       rfl
-    · apply hF.hom_ext_ofArrows (X := fun e : PEmpty.{1} => e.elim) (fun e => e.elim)
+    · apply hF.hom_ext_ofArrows (X := fun e : PEmpty.{1} ↦ e.elim) (fun e ↦ e.elim)
         (by simpa [Sieve.ofArrows, Presieve.ofArrows_of_isEmpty] using hd hik a b hab)
       intro e
       exact e.elim
@@ -374,74 +234,30 @@ private theorem exists_yoneda_desc_of_disjoint_cover
   rw [← yonedaEquiv_naturality, Equiv.apply_symm_apply]
   exact ConcreteCategory.congr_hom (hg i) PUnit.unit
 
-/-- Transfer of the isomorphism over a closed subspace along an open immersion: if `f`
-factors as an open immersion `i` followed by `g`, the preimage of the closed subspace along
-`g` lands in the image of `i` on points, and `f` is an isomorphism over the closed subspace,
-then so is `g`. -/
-private theorem isIso_fromPreimage_of_factorsThrough_open
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {A E X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hE : AlgebraicGeometry.IsAlgebraicSpace B S hS E)
-    (Z : Subfunctor X) (hZ : AlgebraicGeometry.Space.IsClosedSubspace B S hS Z)
-    (i : A ⟶ E) (hi : AlgebraicGeometry.Space.IsOpenImmersion B S hS i)
-    (f : A ⟶ X) (g : E ⟶ X) (hfg : i ≫ g = f)
-    (hpoints : Set.range (AlgebraicGeometry.Space.pointsMap B S hS (Z.preimage g).toFunctor
-      (Z.preimage g).ι) ⊆ Set.range (AlgebraicGeometry.Space.pointsMap B S hS A i))
+/-- Let `g : E ⟶ X` be a morphism and `i : A ⟶ E` an open immersion which contains the points of `E`
+over the closed subspace `Z` of `X`.  If `i ≫ g` is an isomorphism over `Z`, then so is `g`. -/
+private theorem isIso_fromPreimage_of_factorsThrough_open (B : BigFppfSite.{u}) (S : Scheme.{u})
+    (hS : B.Contains S) {A E X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
+    (hE : IsAlgebraicSpace B S hS E) {Z : Subfunctor X} (hZ : IsClosedSubspace B S hS Z) {i : A ⟶ E}
+    (hi : IsOpenImmersion B S hS i) {f : A ⟶ X} {g : E ⟶ X} (hfg : i ≫ g = f)
+    (hpoints : Set.range (pointsMap B S hS _ (Z.preimage g).ι) ⊆ Set.range (pointsMap B S hS A i))
     [IsIso (Z.fromPreimage f)] : IsIso (Z.fromPreimage g) := by
-  let N := Z.preimage g
-  let M := Z.preimage f
-  let n := Z.fromPreimage g
-  let m := Z.fromPreimage f
-  have hsN := CategoryTheory.Subfunctor.isPullback_preimage g Z
-  have hsM := CategoryTheory.Subfunctor.isPullback_preimage f Z
-  have hN : AlgebraicGeometry.IsAlgebraicSpace B S hS N.toFunctor := by
-    apply AlgebraicGeometry.isAlgebraicSpace_of_relativelyRepresentable B S hS N.ι _ hE
-    exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
-      (P := yoneda.relativelyRepresentable) hsN hZ.2.1
-  obtain ⟨a, ha⟩ := factorsThrough_isOpenImmersion B S hS hE hN i hi N.ι hpoints
-  have hn : n ≫ Z.ι = a ≫ f := by
-    rw [← hfg, ← Category.assoc, ha]
-    exact hsN.w
-  let k : N.toFunctor ⟶ M.toFunctor := hsM.lift n a hn
-  have hkn : k ≫ m = n := hsM.lift_fst _ _ _
-  have hka : k ≫ M.ι = a := hsM.lift_snd _ _ _
-  let l : M.toFunctor ⟶ N.toFunctor := hsN.lift m (M.ι ≫ i) (by
-    rw [Category.assoc, hfg]
-    exact hsM.w)
-  have hln : l ≫ n = m := hsN.lift_fst _ _ _
-  have hli : l ≫ N.ι = M.ι ≫ i := hsN.lift_snd _ _ _
-  have hkl : k ≫ l = 𝟙 _ := by
-    apply hsN.hom_ext
-    · change (k ≫ l) ≫ n = (𝟙 _) ≫ n
-      simp only [Category.assoc, hln, hkn, Category.id_comp]
-    · change (k ≫ l) ≫ N.ι = (𝟙 _) ≫ N.ι
-      simp only [Category.assoc, hli, ← Category.assoc k M.ι, hka, ha, Category.id_comp]
-  have hlk : l ≫ k = 𝟙 _ := by
-    apply hsM.hom_ext
-    · change (l ≫ k) ≫ m = (𝟙 _) ≫ m
-      simp only [Category.assoc, hkn, hln, Category.id_comp]
-    · change (l ≫ k) ≫ M.ι = (𝟙 _) ≫ M.ι
-      rw [Category.assoc, hka, Category.id_comp]
-      let := mono_of_isOpenImmersion B S hS i hi
-      apply (cancel_mono i).mp
-      rw [Category.assoc, ha, hli]
-  let : IsIso k := ⟨⟨l, hkl, hlk⟩⟩
-  change IsIso n
-  rw [← hkn]
-  infer_instance
+  obtain ⟨a, ha⟩ := factorsThrough_isOpenImmersion B S hS hE
+    (isClosedSubspace_preimage B S hS g Z hX hE hZ).1 i hi (Z.preimage g).ι hpoints
+  have hsM := Subfunctor.isPullback_preimage f Z
+  have hn : Z.fromPreimage g ≫ Z.ι = a ≫ f := by
+    rw [← hfg, reassoc_of% ha, Subfunctor.fromPreimage_ι]
+  refine isIso_fromPreimage_of_section g Z (inv (Z.fromPreimage f) ≫ (Z.preimage f).ι ≫ i) ?_ ?_
+  · rw [Category.assoc, Category.assoc, hfg, ← Subfunctor.fromPreimage_ι, IsIso.inv_hom_id_assoc]
+  · rw [← hsM.lift_fst _ a hn, Category.assoc, IsIso.hom_inv_id_assoc, hsM.lift_snd_assoc, ha]
 
-attribute [local instance] AlgebraicGeometry.Space.pointTopology in
-/-- **A Noetherian algebraic space has a dense affine open subspace.**  Its schematic locus is
-a dense open subspace which is a scheme by Stacks 06NH, and a Noetherian scheme has a dense
-affine open; this is the case `U = X` of
-`AlgebraicGeometry.Space.exists_dense_affine_openImmersion`, transported along the
-isomorphism between the top open subspace and the space itself. -/
+attribute [local instance] pointTopology in
+/-- A Noetherian algebraic space has a dense affine open subspace. -/
 theorem exists_dense_affine_openImmersion_self
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : AlgebraicGeometry.IsAlgebraicSpace B S hS X)
-    (hN : AlgebraicGeometry.Space.IsNoetherian B S hS hZ X) :
+    (hN : AlgebraicGeometry.Space.IsNoetherian B S hS X) :
     ∃ (D : AlgebraicGeometry.BigFppfOver B S hS) (u : yoneda.obj D ⟶ X),
       IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj D) ∧
       AlgebraicGeometry.Space.IsOpenImmersion B S hS u ∧
@@ -450,7 +266,7 @@ theorem exists_dense_affine_openImmersion_self
   have hUtop : AlgebraicGeometry.Space.IsOpenSubspace B S hS (⊤ : Subfunctor X) :=
     AlgebraicGeometry.Space.isOpenSubspace_top (B := B) (S := S) (hS := hS) (F := X) hX
   obtain ⟨D, j, hDaff, hjopen, hjdense⟩ :=
-    exists_dense_affine_openImmersion B S hS hZ X hX hN ⊤ hUtop
+    exists_dense_affine_openImmersion B S hS X hX hN ⊤ hUtop
   refine ⟨D, j ≫ (⊤ : Subfunctor X).ι, hDaff, ?_, ?_⟩
   · exact AlgebraicGeometry.Space.isOpenImmersion_comp B S hS _ _ hjopen
       (AlgebraicGeometry.Space.isOpenImmersion_of_isIso B S hS _)
@@ -459,8 +275,8 @@ theorem exists_dense_affine_openImmersion_self
       (pointsMap_surjective_of_isIso B S hS (⊤ : Subfunctor X).ι).denseRange hjdense
       (AlgebraicGeometry.Space.continuous_pointsMap B S hS _)
 
-/-- If an open subspace `V` of an algebraic space is not contained in an open subspace `U`,
-then some point of `V` is not a point of `U`. -/
+/-- If an open subspace `V` of an algebraic space is not contained in an open subspace `U`, then
+some point of `V` is not a point of `U`. -/
 theorem exists_point_of_not_le
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -469,292 +285,191 @@ theorem exists_point_of_not_le
     (hU : AlgebraicGeometry.Space.IsOpenSubspace B S hS U) (hVU : ¬ V ≤ U) :
     ∃ x : AlgebraicGeometry.Space.points B S hS X,
       x ∈ Set.range (AlgebraicGeometry.Space.pointsMap B S hS V.toFunctor V.ι) ∧
-      x ∉ Set.range (AlgebraicGeometry.Space.pointsMap B S hS U.toFunctor U.ι) := by
-  exact Set.not_subset.mp fun h => hVU (le_of_range_pointsMap_subset B S hS hX hV hU h)
+      x ∉ Set.range (AlgebraicGeometry.Space.pointsMap B S hS U.toFunctor U.ι) :=
+  Set.not_subset.mp fun h ↦ hVU (le_of_range_pointsMap_subset B S hS hX hV hU h)
 
-/-- **Stacks 0F4C.** Let `U` be a dense open subspace of a Noetherian algebraic space `X`
-over `S` with `U ≠ X`. There is an affine scheme `V` and an étale morphism `V ⟶ X` such that
-the open subspace `W` whose points are those of `U` together with the image of `V` strictly
-contains `U`, the pair `(U ⊆ W, V ⟶ W)` is an elementary distinguished square, and
-`U ×_X V ⟶ U` has dense image. -/
+/-- Let `U` be an open subspace of a Noetherian algebraic space `X`, not all of `X`.  There are an
+open subspace `P` not contained in `U`, a closed subspace `T` of `P` which contains the points of
+`P` off `U`, and a scheme étale over `P` which is isomorphic to `P` over `T`. -/
+private theorem exists_stratum_not_le {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hX : IsAlgebraicSpace B S hS X) (hXN : IsNoetherian B S hS X) {U : Subfunctor X}
+    (hU : IsOpenSubspace B S hS U) (hne : U ≠ ⊤) :
+    ∃ (P : Subfunctor X) (T : Subfunctor P.toFunctor) (V : BigFppfOver B S hS)
+      (f : yoneda.obj V ⟶ P.toFunctor), IsOpenSubspace B S hS P ∧ ¬ P ≤ U ∧
+        IsClosedSubspace B S hS T ∧ IsEtale B S hS f ∧ IsIso (pullback.fst T.ι f) ∧
+          Set.range (pointsMap B S hS _ P.ι) \ Set.range (pointsMap B S hS _ U.ι) ⊆
+            Set.range (pointsMap B S hS _ (T.ι ≫ P.ι)) := by
+  obtain ⟨n, A, -, hA₀, hAn, hA, -, T, V, f, hT⟩ :=
+    exists_finiteFiltration_of_isQuasiCompactSpace B S hS X hX hXN.1 hXN.2.1
+  have hAU : A n ≤ U := by
+    rw [hAn]
+    exact Subfunctor.sheafify_le (J := BigFppfOver.topology B S hS) (G := ⊥) (G' := U)
+      (fun _ _ hx ↦ hx.elim) ((isSheaf_iff_isSheaf_of_type _ _).1 hX.isSheaf)
+      ((isSheaf_iff_isSheaf_of_type _ _).1 hU.1.isSheaf)
+  obtain ⟨p, hp, hpU, hpU'⟩ := exists_layer_not_le_then_le A n U hA₀ hAU hne
+  obtain ⟨hTc, hTr, -, -, -, -, hf, hiso⟩ := hT ⟨p, hp⟩
+  refine ⟨A p, T ⟨p, hp⟩, V ⟨p, hp⟩, f ⟨p, hp⟩, hA p hp.le, hpU, hTc, hf, hiso, ?_⟩
+  rw [hTr]
+  refine Set.sdiff_subset_sdiff_right ?_
+  rintro _ ⟨z, rfl⟩
+  exact ⟨pointsMap B S hS _ (Subfunctor.homOfLe hpU') z,
+    by rw [← pointsMap_comp_apply, Subfunctor.homOfLe_ι]⟩
+
+/-- Let `U` be an open subspace of a Noetherian algebraic space `X`, not all of `X`.  There are a
+larger open subspace `W` and an affine scheme `V` étale over `X` such that `(U ⊆ W, V ⟶ W)` is an
+elementary distinguished square. -/
+private theorem exists_affine_isElementaryDistinguishedSquare_of_ne_top {B : BigFppfSite.{u}}
+    {S : Scheme.{u}} {hS : B.Contains S}
+    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
+    (hXN : IsNoetherian B S hS X) {U : Subfunctor X} (hU : IsOpenSubspace B S hS U)
+    (hne : U ≠ ⊤) :
+    ∃ (V : BigFppfOver B S hS) (W : Subfunctor X) (hW : IsOpenSubspace B S hS W) (hUW : U < W)
+      (f : yoneda.obj V ⟶ W.toFunctor), IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
+        Set.range (pointsMap B S hS _ W.ι) =
+          Set.range (pointsMap B S hS _ U.ι) ∪ Set.range (pointsMap B S hS _ (f ≫ W.ι)) ∧
+        IsElementaryDistinguishedSquare B S hS hW.1
+          (Subfunctor.range (Subfunctor.homOfLe hUW.le)) f := by
+  obtain ⟨P, T, V₀, f, hP, hPU, hT, hf, hiso, hs⟩ := exists_stratum_not_le hX hXN hU hne
+  obtain ⟨_, hxP, hxU⟩ := exists_point_of_not_le B S hS hX hP hU hPU
+  obtain ⟨t, rfl⟩ := hs ⟨hxP, hxU⟩
+  have hpq : (inv (pullback.fst T.ι f) ≫ pullback.snd T.ι f) ≫ f ≫ P.ι = T.ι ≫ P.ι := by
+    rw [Category.assoc, ← pullback.condition_assoc, IsIso.inv_hom_id_assoc]
+  obtain ⟨V, j, hV, hj, z, hz⟩ := exists_isAffine_isOpenImmersion_of_point B S hS V₀
+    (pointsMap B S hS _ (inv (pullback.fst T.ι f) ≫ pullback.snd T.ι f) t)
+  have hjo := isOpenImmersion_yoneda_map B S hS j hj
+  have het := isEtale_comp B S hS (isEtale_of_isOpenImmersion B S hS hjo)
+    (isEtale_comp B S hS hf (isEtale_of_isOpenImmersion B S hS hP.2))
+  obtain ⟨W, hW, hUW, g, hg, hr⟩ := exists_openSubspace_union_range B S hS hX
+    (isAlgebraicSpace_yoneda B S hS V) U hU _ het
+  rw [← hg] at hr
+  have hlt : U < W := by
+    refine lt_of_le_of_ne hUW fun h ↦ hxU ?_
+    rw [h, hr, hg]
+    exact Or.inr ⟨z, by rw [pointsMap_comp_apply, hz, ← pointsMap_comp_apply, hpq]⟩
+  exact ⟨V, W, hW, hlt, g, hV, hr, isElementaryDistinguishedSquare_of_isIso_pullback_fst hX
+    (isAlgebraicSpace_yoneda B S hS V₀) (isAlgebraicSpace_yoneda B S hS V) hU hP hW hUW hT hf hjo hg
+    hr hs⟩
+
+/-- An open immersion of schemes is flat and locally of finite presentation. -/
+private theorem flat_and_locallyOfFinitePresentation_of_isOpenImmersion {X Y : Scheme.{u}}
+    {f : X ⟶ Y} (_ : AlgebraicGeometry.IsOpenImmersion f) :
+    Flat f ∧ LocallyOfFinitePresentation f :=
+  ⟨inferInstance, inferInstance⟩
+
+/-- Two étale morphisms from affine schemes `V` and `D` to an algebraic space `F` extend to one from
+an affine scheme `E` which is covered by `V` and `D`, in which `V` is open. -/
+private theorem exists_affine_isEtale_desc {B : BigFppfSite.{u}} {S : Scheme.{u}}
+    {hS : B.Contains S}
+    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
+    {V D : BigFppfOver B S hS}
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
+    (hD : IsAffine ((BigFppfOver.toScheme B S hS).obj D)) {f : yoneda.obj V ⟶ F}
+    (hf : IsEtale B S hS f) {d : yoneda.obj D ⟶ F} (hd : IsEtale B S hS d) :
+    ∃ (E : BigFppfOver B S hS) (i : V ⟶ E) (j : D ⟶ E) (g : yoneda.obj E ⟶ F),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj E) ∧
+      AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map i) ∧ IsEtale B S hS g ∧
+      yoneda.map i ≫ g = f ∧ yoneda.map j ≫ g = d ∧
+      ∀ z, z ∈ Set.range (pointsMap B S hS _ (yoneda.map i)) ∨
+        z ∈ Set.range (pointsMap B S hS _ (yoneda.map j)) := by
+  obtain ⟨E, i, j, hE, e, hi, hj⟩ := exists_affine_coproduct B S hS V D hV hD
+  let K : Bool → BigFppfOver B S hS := fun b ↦ cond b V D
+  let k : ∀ b, K b ⟶ E := fun b ↦ Bool.rec j i b
+  have hk : ∀ b, AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (k b)) := by
+    rintro (_ | _)
+    · exact hj ▸ inferInstance
+    · exact hi ▸ inferInstance
+  have hcov (x) : ∃ b y, (BigFppfOver.toScheme B S hS).map (k b) y = x := by
+    obtain ⟨x, rfl⟩ := e.hom.homeomorph.surjective x
+    obtain ⟨v | d, rfl⟩ := (coprodMk _ _).surjective x
+    · exact ⟨true, v, by
+        rw [Scheme.Hom.homeomorph_apply, coprodMk_inl, ← Scheme.Hom.comp_apply, hi]⟩
+    · exact ⟨false, d, by
+        rw [Scheme.Hom.homeomorph_apply, coprodMk_inr, ← Scheme.Hom.comp_apply, hj]⟩
+  obtain ⟨g, hg⟩ := exists_yoneda_desc_of_disjoint_cover (BigFppfOver.topology B S hS) K E k
+    (fun b ↦ (BigFppfOver.toScheme B S hS).mono_of_mono_map
+      (AlgebraicGeometry.IsOpenImmersion.le_monomorphisms _ (hk b)))
+    (BigFppfOver.ofArrows_mem_topology k
+      (fun b ↦ (flat_and_locallyOfFinitePresentation_of_isOpenImmersion (hk b)).1)
+      (fun b ↦ (flat_and_locallyOfFinitePresentation_of_isOpenImmersion (hk b)).2) hcov)
+    (by
+      rintro (_ | _) (_ | _) h Y a b hab
+      exacts [(h rfl).elim, BigFppfOver.bot_mem_topology_of_coprod e hi hj hab.symm,
+        BigFppfOver.bot_mem_topology_of_coprod e hi hj hab, (h rfl).elim])
+    F hF.isSheaf (fun b ↦ Bool.rec d f b)
+  refine ⟨E, i, j, g, hE, hk true, isEtale_of_scheme_openCover B S hS hF g K k hk hcov ?_, hg true,
+    hg false, mem_range_pointsMap_or_of_iso_coprod B S hS i j e hi hj⟩
+  rintro (_ | _)
+  exacts [(hg false).symm ▸ hd, (hg true).symm ▸ hf]
+
+/-- Let `(C ⊆ W, f : V ⟶ W)` be an elementary distinguished square and `g : E ⟶ W` étale, with `E`
+covered by the open `V`, over `f`, and by a scheme which maps to `C`.  Then `(C ⊆ W, g)` is an
+elementary distinguished square. -/
+private theorem isElementaryDistinguishedSquare_of_cover {B : BigFppfSite.{u}} {S : Scheme.{u}}
+    {hS : B.Contains S} {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hW : IsAlgebraicSpace B S hS W)
+    {C : Subfunctor W} {V D E : BigFppfOver B S hS} {f : yoneda.obj V ⟶ W}
+    (hsq : IsElementaryDistinguishedSquare B S hS hW C f) {i : V ⟶ E} {j : D ⟶ E}
+    {g : yoneda.obj E ⟶ W}
+    (hio : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map i))
+    (hg : IsEtale B S hS g) (hi : yoneda.map i ≫ g = f)
+    (hj : Subfunctor.range (yoneda.map j ≫ g) ≤ C)
+    (hcov : ∀ z, z ∈ Set.range (pointsMap B S hS _ (yoneda.map i)) ∨
+      z ∈ Set.range (pointsMap B S hS _ (yoneda.map j))) :
+    IsElementaryDistinguishedSquare B S hS hW C g := by
+  refine ⟨isAlgebraicSpace_yoneda B S hS E, hsq.isOpenSubspace, hg, hsq.isClosedComplement, ?_⟩
+  have := hsq.isIsoOverComplement
+  refine isIso_fromPreimage_of_factorsThrough_open B S hS hW (isAlgebraicSpace_yoneda B S hS E)
+    (isClosedSubspace_reducedClosedSubspace B S hS W hW _ hsq.isClosedComplement)
+    (isOpenImmersion_yoneda_map B S hS i hio) hi ?_
+  rintro _ ⟨v, rfl⟩
+  refine (hcov _).resolve_right ?_
+  rintro ⟨d, hd⟩
+  refine (range_pointsMap_ι_reducedClosedSubspace B S hS W hW _ hsq.isClosedComplement).subset
+    ⟨pointsMap B S hS _ (Subfunctor.fromPreimage _ g) v, rfl⟩ ?_
+  rw [← pointsMap_comp_apply, Subfunctor.fromPreimage_ι, pointsMap_comp_apply, ← hd,
+    ← pointsMap_comp_apply]
+  exact ⟨pointsMap B S hS _ (Subfunctor.lift _ hj) d,
+    by rw [← pointsMap_comp_apply, Subfunctor.lift_ι]⟩
+
+/-- Let `U` be an open subspace of a Noetherian algebraic space `X`, not all of `X`.  There are an
+open subspace `W` which strictly contains `U` and an affine scheme `V` étale over `X` such that `W`
+is the union of `U` and the image of `V`, `(U ⊆ W, V ⟶ W)` is an elementary distinguished square,
+and `U ×_X V` has dense image in `U`.  The Stacks Project states this for `U` dense in `X`. -/
 @[stacks 0F4C]
-theorem exists_affine_etale_isElementaryDistinguishedSquare
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (hX : AlgebraicGeometry.IsAlgebraicSpace B S hS X)
-    (hXnoeth : AlgebraicGeometry.Space.IsNoetherian B S hS hZ X)
-    (U : Subfunctor X) (hU : AlgebraicGeometry.Space.IsOpenSubspace B S hS U)
-    (hUproper : U ≠ ⊤)
-    (_hUdense : letI : TopologicalSpace (AlgebraicGeometry.Space.points B S hS X) :=
-        AlgebraicGeometry.Space.pointTopology B S hS X
-      DenseRange (AlgebraicGeometry.Space.pointsMap B S hS U.toFunctor U.ι)) :
-    ∃ (V : AlgebraicGeometry.BigFppfOver B S hS)
-      (W : Subfunctor X)
-      (hW : AlgebraicGeometry.Space.IsOpenSubspace B S hS W)
-      (hUW : U < W)
+theorem exists_affine_etale_isElementaryDistinguishedSquare (B : BigFppfSite.{u}) (S : Scheme.{u})
+    (hS : B.Contains S) (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
+    (hX : IsAlgebraicSpace B S hS X) (hXnoeth : IsNoetherian B S hS X) (U : Subfunctor X)
+    (hU : IsOpenSubspace B S hS U) (hUproper : U ≠ ⊤) :
+    ∃ (V : BigFppfOver B S hS) (W : Subfunctor X) (hW : IsOpenSubspace B S hS W) (hUW : U < W)
       (f : yoneda.obj V ⟶ W.toFunctor),
-      IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj V) ∧
-      AlgebraicGeometry.Space.IsEtale B S hS (f ≫ W.ι) ∧
-      (Set.range (AlgebraicGeometry.Space.pointsMap B S hS W.toFunctor W.ι) =
-        Set.range (AlgebraicGeometry.Space.pointsMap B S hS U.toFunctor U.ι) ∪
-          Set.range (AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj V) (f ≫ W.ι))) ∧
-      AlgebraicGeometry.Space.IsElementaryDistinguishedSquare B S hS hW.1
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧ IsEtale B S hS (f ≫ W.ι) ∧
+      (Set.range (pointsMap B S hS W.toFunctor W.ι) = Set.range (pointsMap B S hS U.toFunctor U.ι) ∪
+        Set.range (pointsMap B S hS (yoneda.obj V) (f ≫ W.ι))) ∧
+      IsElementaryDistinguishedSquare B S hS hW.1
         (Subfunctor.range (Subfunctor.homOfLe hUW.le)) f ∧
-      (letI : TopologicalSpace (AlgebraicGeometry.Space.points B S hS U.toFunctor) :=
-        AlgebraicGeometry.Space.pointTopology B S hS U.toFunctor
-       DenseRange (AlgebraicGeometry.Space.pointsMap B S hS (pullback U.ι (f ≫ W.ι))
-         (pullback.fst U.ι (f ≫ W.ι)))) := by
-  classical
-  obtain ⟨n, Useq, hn, hUzero, hUend, hUopen, hUdesc, hstrata⟩ :=
-    AlgebraicGeometry.Space.exists_finiteFiltration_of_isQuasiCompactSpace
-      B S hS hZ X hX hXnoeth.1 hXnoeth.2.1
-  obtain ⟨T, Vp, fp, hstrata_data⟩ := hstrata
-  let J := AlgebraicGeometry.BigFppfOver.topology B S hS
-  have hxSheaf : Presieve.IsSheaf J X :=
-    (isSheaf_iff_isSheaf_of_type J X).mp hX.isSheaf
-  have huSheaf : Presieve.IsSheaf J U.toFunctor :=
-    (isSheaf_iff_isSheaf_of_type J U.toFunctor).mp hU.1.isSheaf
-  have hbottom : (⊥ : Subfunctor X).sheafify J ≤ U :=
-    Subfunctor.sheafify_le (J := J) (G := ⊥) (G' := U)
-      (fun _ _ hx => hx.elim) hxSheaf huSheaf
-  have hfinish : Useq n ≤ U := by rwa [hUend]
-  obtain ⟨p, hp, hpnot, hple⟩ := exists_layer_not_le_then_le Useq n U
-    hUzero hfinish hUproper
-  let q : Fin n := ⟨p, hp⟩
-  obtain ⟨hTclosed, hTrange, hTred, hVpcompact, hVpsep, hfSurj, hfetale, hiso⟩ := hstrata_data q
-  let hUp : AlgebraicGeometry.Space.IsOpenSubspace B S hS (Useq p) := hUopen p (le_of_lt hp)
-  let hUp1 : AlgebraicGeometry.Space.IsOpenSubspace B S hS (Useq (p + 1)) :=
-    hUopen (p + 1) (by omega)
-  obtain ⟨x, hxUp, hxnotU⟩ := exists_point_of_not_le B S hS hX hUp hU hpnot
-  have hstratum :
-      Set.range (AlgebraicGeometry.Space.pointsMap B S hS (Useq p).toFunctor (Useq p).ι) \
-        Set.range (AlgebraicGeometry.Space.pointsMap B S hS U.toFunctor U.ι) ⊆
-      Set.range (AlgebraicGeometry.Space.pointsMap B S hS (T q).toFunctor
-        ((T q).ι ≫ (Useq p).ι)) := by
-    rw [hTrange]
-    rintro z ⟨hz, hzU⟩
-    refine ⟨hz, ?_⟩
-    rintro ⟨z', hz'⟩
-    apply hzU
-    refine ⟨AlgebraicGeometry.Space.pointsMap B S hS (Useq (p + 1)).toFunctor
-      (Subfunctor.homOfLe hple) z', ?_⟩
-    rw [← pointsMap_comp_apply, Subfunctor.homOfLe_ι]
-    exact hz'
-  have hxT : x ∈ Set.range
-      (AlgebraicGeometry.Space.pointsMap B S hS (T q).toFunctor ((T q).ι ≫ (Useq p).ι)) :=
-    hstratum ⟨hxUp, hxnotU⟩
-  obtain ⟨t, ht⟩ := Set.mem_range.mp hxT
-  let P := pullback (T q).ι (fp q)
-  let fst := pullback.fst (T q).ι (fp q)
-  let lift : (T q).toFunctor ⟶ P := inv fst
-  have hlift : lift ≫ fst = 𝟙 _ := by
-    simp [lift, fst]
-  let g : (T q).toFunctor ⟶ yoneda.obj (Vp q) :=
-    lift ≫ pullback.snd (T q).ι (fp q)
-  have hg : g ≫ fp q = (T q).ι := by
-    dsimp [g]
-    rw [Category.assoc, ← pullback.condition, ← Category.assoc, hlift, Category.id_comp]
-  obtain ⟨tp, rfl⟩ := Quot.exists_rep t
-  let r := AlgebraicGeometry.Space.FieldValuedPoint.map B S hS (T q).toFunctor g tp
-  have hrX : AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj (Vp q))
-        (fp q ≫ (Useq p).ι) r.class = x := by
-    calc
-      AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj (Vp q))
-          (fp q ≫ (Useq p).ι) r.class =
-      AlgebraicGeometry.Space.pointsMap B S hS (T q).toFunctor
-            (g ≫ fp q ≫ (Useq p).ι) tp.class := by
-              dsimp only [r]
-              rw [← AlgebraicGeometry.Space.pointsMap_class]
-              exact (pointsMap_comp_apply _ _ _ g (fp q ≫ (Useq p).ι) tp.class).symm
-      _ = AlgebraicGeometry.Space.pointsMap B S hS (T q).toFunctor
-            ((g ≫ fp q) ≫ (Useq p).ι) tp.class := by rw [← Category.assoc]
-      _ = AlgebraicGeometry.Space.pointsMap B S hS (T q).toFunctor
-            ((T q).ι ≫ (Useq p).ι) tp.class := by rw [hg]
-      _ = x := ht
-  let Xp := (AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj (Vp q)
-  let y := AlgebraicGeometry.Space.schemePoint B S hS (Vp q) r
-  obtain ⟨A, hAbasis, hyA, -⟩ :=
-    Xp.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
-  obtain ⟨Vop, hVop⟩ := hAbasis
-  have hyVop : y ∈ Vop := by
-    change y ∈ (Vop : Set Xp)
-    rw [hVop.2]
-    exact hyA
-  let Vsite : B.Schemes :=
-    ⟨AlgebraicGeometry.Scheme.Opens.toScheme Vop,
-      (Scheme.size_coe_opens_le _ Vop).trans_lt (Vp q).left.2⟩
-  let jleft : Vsite ⟶ (Vp q).left :=
-    ObjectProperty.homMk (AlgebraicGeometry.Scheme.Opens.ι Vop)
-  let V : AlgebraicGeometry.BigFppfOver B S hS := Over.mk (jleft ≫ (Vp q).hom)
-  let j : V ⟶ Vp q := Over.homMk jleft
-  have hVaff : IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj V) := by
-    change IsAffine (AlgebraicGeometry.Scheme.Opens.toScheme Vop)
-    exact hVop.1
-  have hjOpen : AlgebraicGeometry.IsOpenImmersion
-      ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map j) := by
-    change AlgebraicGeometry.IsOpenImmersion (Scheme.Opens.ι Vop)
-    infer_instance
-  have hjEtale : AlgebraicGeometry.Space.IsEtale B S hS (yoneda.map j) :=
-    isEtale_of_isOpenImmersion_aux (isOpenImmersion_yoneda_map_aux B S hS j hjOpen)
-  let fUp : yoneda.obj V ⟶ (Useq p).toFunctor := yoneda.map j ≫ fp q
-  have hfUp : AlgebraicGeometry.Space.IsEtale B S hS fUp :=
-    isEtale_comp_aux (yoneda.map j) (fp q) hjEtale hfetale
-  let fX : yoneda.obj V ⟶ X := fUp ≫ (Useq p).ι
-  have hfX : AlgebraicGeometry.Space.IsEtale B S hS fX :=
-    isEtale_comp_aux fUp (Useq p).ι hfUp (isEtale_of_isOpenImmersion_aux hUp.2)
-  let := hjOpen
-  have hyrange : y ∈ Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map j) := by
-    change y ∈ Set.range (Scheme.Opens.ι Vop)
-    simpa using hyVop
-  obtain ⟨rv, hrv⟩ := fieldPoint_factors_through_open B S hS j r hyrange
-  have hxV : x ∈ Set.range (AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj V) fX) := by
-    refine ⟨rv.class, ?_⟩
-    change AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj V)
-      ((yoneda.map j ≫ fp q) ≫ (Useq p).ι) rv.class = x
-    rw [Category.assoc, pointsMap_comp_apply _ _ _, hrv]
-    exact hrX
-  obtain ⟨W, hW, hUW, f, hf, hrange⟩ := exists_openSubspace_union_range
-    B S hS hX (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V) U hU fX hfX
-  have hUWlt : U < W := lt_of_le_of_ne hUW (by
-    intro heq
-    have hxW : x ∈ Set.range (AlgebraicGeometry.Space.pointsMap B S hS W.toFunctor W.ι) := by
-      rw [hrange]
-      exact Or.inr hxV
-    exact hxnotU (heq.symm ▸ hxW))
-  have hsquare : AlgebraicGeometry.Space.IsElementaryDistinguishedSquare B S hS hW.1
-      (Subfunctor.range (Subfunctor.homOfLe hUW)) f :=
-    elementaryDistinguishedSquare_of_etale_neighborhood B S hS hX
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS (Vp q))
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V)
-      U (Useq p) W hU hUp hW hUW (T q) hTclosed (fp q) hfetale
-      (yoneda.map j) (isOpenImmersion_yoneda_map_aux B S hS j hjOpen) f
-      (by simpa only [fX, fUp, Category.assoc] using hf)
-      (by simpa only [hf] using hrange) hstratum
-  obtain ⟨D, d, hDaff, hdOpen, hdDense⟩ :=
-    exists_dense_affine_openImmersion B S hS hZ X hX hXnoeth U hU
-  obtain ⟨E, iE, jE, hEaff, eE, hiE, hjE⟩ :=
-    exists_affine_coproduct B S hS V D hVaff hDaff
-  let K : Bool → AlgebraicGeometry.BigFppfOver B S hS := fun b => cond b V D
-  let k : ∀ b, K b ⟶ E := fun b => Bool.rec jE iE b
-  obtain ⟨hkm, hkcover, hkdisjoint⟩ := binary_coproduct_cover B S hS iE jE eE hiE hjE
-  let uW := Subfunctor.homOfLe hUW
-  let φ : ∀ b, yoneda.obj (K b) ⟶ W.toFunctor := fun b => Bool.rec (d ≫ uW) f b
-  obtain ⟨fE, hfacE⟩ := exists_yoneda_desc_of_disjoint_cover
-    (AlgebraicGeometry.BigFppfOver.topology B S hS) K E k hkm hkcover hkdisjoint
-    W.toFunctor hW.1.isSheaf φ
-  have hfi : yoneda.map iE ≫ fE = f := hfacE true
-  have hfj : yoneda.map jE ≫ fE = d ≫ uW := hfacE false
-  let G := AlgebraicGeometry.BigFppfOver.toScheme B S hS
-  have hkOpen : ∀ b, AlgebraicGeometry.IsOpenImmersion (G.map (k b)) := by
-    intro b
-    cases b
-    · change AlgebraicGeometry.IsOpenImmersion (G.map jE)
-      rw [← hjE]
-      infer_instance
-    · change AlgebraicGeometry.IsOpenImmersion (G.map iE)
-      rw [← hiE]
-      infer_instance
-  have hfD : AlgebraicGeometry.Space.IsEtale B S hS (d ≫ uW) := by
-    apply AlgebraicGeometry.Space.isEtale_of_isEtale_over B S hS
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS D) hW.1 hX
-      (d ≫ uW) (d ≫ U.ι) W.ι
-      (isEtale_comp_aux d U.ι (isEtale_of_isOpenImmersion_aux hdOpen)
-        (isEtale_of_isOpenImmersion_aux hU.2)) (isEtale_of_isOpenImmersion_aux hW.2)
-    simp only [Category.assoc, uW, Subfunctor.homOfLe_ι]
-  have hfE : AlgebraicGeometry.Space.IsEtale B S hS fE := by
-    apply isEtale_of_scheme_openCover B S hS hW.1 fE K k hkOpen
-    · intro z
-      obtain ⟨z, rfl⟩ := eE.hom.homeomorph.surjective z
-      obtain ⟨z, rfl⟩ := (coprodMk (G.obj V) (G.obj D)).surjective z
-      cases z with
-      | inl v =>
-        refine ⟨true, v, ?_⟩
-        change G.map iE v = _
-        rw [← hiE]
-        simp only [coprodMk_inl, Scheme.Hom.comp_apply]
-        rfl
-      | inr d =>
-        refine ⟨false, d, ?_⟩
-        change G.map jE d = _
-        rw [← hjE]
-        simp only [coprodMk_inr, Scheme.Hom.comp_apply]
-        rfl
-    · intro b
-      cases b
-      · change AlgebraicGeometry.Space.IsEtale B S hS (yoneda.map jE ≫ fE)
-        rw [hfj]
-        exact hfD
-      · change AlgebraicGeometry.Space.IsEtale B S hS (yoneda.map iE ≫ fE)
-        rw [hfi]
-        exact hsquare.isEtale
-  have hrangeE :
-      Set.range (AlgebraicGeometry.Space.pointsMap B S hS W.toFunctor W.ι) =
-      Set.range (AlgebraicGeometry.Space.pointsMap B S hS U.toFunctor U.ι) ∪
-        Set.range (AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj E) (fE ≫ W.ι)) := by
-    apply Set.Subset.antisymm
-    · rw [hrange]
-      rintro z (hz | ⟨v, rfl⟩)
-      · exact Or.inl hz
-      · right
-        refine ⟨AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj V) (yoneda.map iE) v, ?_⟩
-        rw [← pointsMap_comp_apply, ← Category.assoc, hfi, hf]
-    · rintro z (⟨v, rfl⟩ | ⟨v, rfl⟩)
-      · refine ⟨AlgebraicGeometry.Space.pointsMap B S hS U.toFunctor uW v, ?_⟩
-        rw [← pointsMap_comp_apply, Subfunctor.homOfLe_ι]
-      · exact ⟨AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj E) fE v,
-          (pointsMap_comp_apply _ _ _ fE W.ι v).symm⟩
-  let C := Subfunctor.range uW
-  let Z := AlgebraicGeometry.Space.reducedClosedSubspace B S hS W.toFunctor hW.1
-    (Set.range (AlgebraicGeometry.Space.pointsMap B S hS C.toFunctor C.ι))ᶜ
-      hsquare.isClosedComplement
-  have hZclosed := AlgebraicGeometry.Space.isClosedSubspace_reducedClosedSubspace
-    B S hS W.toFunctor hW.1
-    (Set.range (AlgebraicGeometry.Space.pointsMap B S hS C.toFunctor C.ι))ᶜ
-      hsquare.isClosedComplement
-  have hZrangeEq := AlgebraicGeometry.Space.range_pointsMap_ι_reducedClosedSubspace
-    B S hS W.toFunctor hW.1
-    (Set.range (AlgebraicGeometry.Space.pointsMap B S hS C.toFunctor C.ι))ᶜ
-      hsquare.isClosedComplement
-  have hisoE : IsIso (Z.fromPreimage fE) := by
-    let : IsIso (Z.fromPreimage f) := hsquare.isIsoOverComplement
-    apply isIso_fromPreimage_of_factorsThrough_open B S hS
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS E) Z hZclosed
-      (yoneda.map iE) (isOpenImmersion_yoneda_map_aux B S hS iE (hkOpen true)) f fE hfi
-    rintro z ⟨v, rfl⟩
-    rcases binary_coproduct_points_cover B S hS iE jE eE hiE hjE
-      (AlgebraicGeometry.Space.pointsMap B S hS (Z.preimage fE).toFunctor (Z.preimage fE).ι v)
-      with hv | ⟨d', hd'⟩
-    · exact hv
-    · exfalso
-      have hzin : AlgebraicGeometry.Space.pointsMap B S hS (Z.preimage fE).toFunctor
-          ((Z.preimage fE).ι ≫ fE) v ∈
-          Set.range (AlgebraicGeometry.Space.pointsMap B S hS C.toFunctor C.ι) := by
-        refine ⟨AlgebraicGeometry.Space.pointsMap B S hS (yoneda.obj D)
-          (d ≫ Subfunctor.toRange uW) d', ?_⟩
-        rw [← pointsMap_comp_apply, Category.assoc, Subfunctor.toRange_ι]
-        rw [← hfj, pointsMap_comp_apply _ _ _, pointsMap_comp_apply _ _ _, hd']
-      have hzn : AlgebraicGeometry.Space.pointsMap B S hS (Z.preimage fE).toFunctor
-          ((Z.preimage fE).ι ≫ fE) v ∉
-          Set.range (AlgebraicGeometry.Space.pointsMap B S hS C.toFunctor C.ι) := by
-        rw [← (CategoryTheory.Subfunctor.isPullback_preimage fE Z).w, pointsMap_comp_apply _ _ _]
-        have hz : AlgebraicGeometry.Space.pointsMap B S hS Z.toFunctor Z.ι
-            (AlgebraicGeometry.Space.pointsMap B S hS (Z.preimage fE).toFunctor
-              (Z.fromPreimage fE) v) ∈
-            Set.range (AlgebraicGeometry.Space.pointsMap B S hS Z.toFunctor Z.ι) :=
-          Set.mem_range_self _
-        rw [hZrangeEq] at hz
-        exact hz
-      exact hzn hzin
-  have hsquareE : AlgebraicGeometry.Space.IsElementaryDistinguishedSquare B S hS hW.1 C fE :=
-    ⟨AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS E,
-      hsquare.isOpenSubspace, hfE, hsquare.isClosedComplement, hisoE⟩
-  refine ⟨E, W, hW, hUWlt, fE, hEaff,
-    isEtale_comp_aux fE W.ι hfE (isEtale_of_isOpenImmersion_aux hW.2), hrangeE, hsquareE, ?_⟩
-  apply denseRange_pullback_fst_of_lift B S hS hU.1 U.ι (fE ≫ W.ι)
-    d (yoneda.map jE) _ hdDense
-  rw [← Category.assoc, hfj, Category.assoc, Subfunctor.homOfLe_ι]
+      (letI := pointTopology B S hS U.toFunctor
+       DenseRange (pointsMap B S hS (pullback U.ι (f ≫ W.ι)) (pullback.fst U.ι (f ≫ W.ι)))) := by
+  obtain ⟨V, W, hW, hUW, f, hV, hr, hsq⟩ :=
+    exists_affine_isElementaryDistinguishedSquare_of_ne_top hX hXnoeth hU hUproper
+  obtain ⟨D, d, hD, hdo, hdd⟩ := exists_dense_affine_openImmersion B S hS X hX hXnoeth U hU
+  have hdW : (d ≫ Subfunctor.homOfLe hUW.le) ≫ W.ι = d ≫ U.ι := by
+    rw [Category.assoc, Subfunctor.homOfLe_ι]
+  have hW' := isEtale_of_isOpenImmersion B S hS hW.2
+  have hde := isEtale_of_isEtale_over B S hS (isAlgebraicSpace_yoneda B S hS D) hW.1 hX _ _ W.ι
+    (isEtale_comp B S hS (isEtale_of_isOpenImmersion B S hS hdo)
+      (isEtale_of_isOpenImmersion B S hS hU.2)) hW' hdW
+  obtain ⟨E, i, j, g, hE, hio, hg, hi, hj, hcov⟩ :=
+    exists_affine_isEtale_desc hW.1 hV hD hsq.isEtale hde
+  refine ⟨E, W, hW, hUW, g, hE, isEtale_comp B S hS hg hW', ?_,
+    isElementaryDistinguishedSquare_of_cover hW.1 hsq hio hg hi
+      (by rw [hj]; exact Subfunctor.range_comp_le _ _) hcov,
+    denseRange_pullback_fst_of_lift B S hS hU.1 U.ι (g ≫ W.ι) d (yoneda.map j)
+      (by rw [reassoc_of% hj, Subfunctor.homOfLe_ι]) hdd⟩
+  refine Set.Subset.antisymm (hr.subset.trans (Set.union_subset_union_right _ ?_))
+    (Set.union_subset (hr ▸ Set.subset_union_left) ?_)
+  · rintro _ ⟨v, rfl⟩
+    exact ⟨pointsMap B S hS _ (yoneda.map i) v, by rw [← pointsMap_comp_apply, reassoc_of% hi]⟩
+  · rintro _ ⟨v, rfl⟩
+    exact ⟨pointsMap B S hS _ g v, (pointsMap_comp_apply B S hS g W.ι v).symm⟩
 
 end AlgebraicGeometry.Space
-
-end

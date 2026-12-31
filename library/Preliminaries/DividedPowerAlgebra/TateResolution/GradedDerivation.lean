@@ -2,42 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DividedPowers/TateResolution/GradedDerivation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.DividedPowerAlgebra.TateResolution.Homology.GradedAlgebra
-public import Mathlib.LinearAlgebra.Quotient.Basic
-public import Mathlib.RingTheory.Ideal.Quotient.Basic
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Preliminaries.DividedPowerAlgebra.TateResolution.Basic
 
-/-! # Degree-lowering graded derivations
+/-!
+# Graded derivations of degree $-1$
 
-A *graded derivation* of degree minus one on a nonnegatively graded algebra lowers degree by one,
-vanishes in degree zero, and satisfies the signed Leibniz rule. These are the axioms of
-`DividedPowers.TateResolution.IsDifferentialGradedAlgebra` with the square-zero condition
-dropped.
-
-The square-zero condition is what fails for the lifted operator of Tag 09PS: there the
-differential of a divided power differential graded algebra over `R` is lifted across a surjection
-`R' → R` with square-zero principal kernel, and the square of the lift is precisely the
-degree-minus-two derivation the tag constructs. Every statement about the one-variable extensions
-of Tags 09PH and 09PI that does not mention the square of the differential holds for a graded
-derivation, so separating the axioms lets those statements be used on the lift.
+A graded derivation satisfies the axioms of a differential graded algebra except $d^2 = 0$.
 
 ## Main definitions
 
-* `DividedPowers.TateResolution.IsGradedDerivation` — the differential graded algebra axioms
-  without `d_sq_zero`.
-
-## Main results
-
-* `DividedPowers.TateResolution.IsDifferentialGradedAlgebra.toIsGradedDerivation` — a differential
-  graded algebra is in particular a graded derivation.
-* `DividedPowers.TateResolution.IsGradedDerivation.of_d_sq_zero` — conversely, a graded derivation
-  whose square vanishes is a differential graded algebra.
+* `DividedPowers.TateResolution.IsGradedDerivation`: a linear map is a graded derivation of degree
+  $-1$.
 
 ## References
 
@@ -53,29 +32,28 @@ universe u v
 
 variable {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
 
-/-- A degree-minus-one graded derivation: it vanishes in degree zero, lowers every positive
-degree by one, and satisfies the signed Leibniz rule on homogeneous elements. These are the
-axioms of a differential graded algebra without the square-zero condition. -/
-public class IsGradedDerivation (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜]
+/-- A linear map $d$ is a graded derivation of degree $-1$: it lowers degrees by one and
+$d(xy) = d(x)y + (-1)^i x\,d(y)$ for $x$ of degree $i$. -/
+class IsGradedDerivation (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜]
     (d : A →ₗ[R] A) : Prop where
-  /-- The derivation vanishes in degree zero. -/
+  /-- The derivation is zero in degree zero. -/
   d_grade_zero : ∀ {x : A}, x ∈ 𝒜 0 → d x = 0
-  /-- The derivation lowers every positive degree by one. -/
+  /-- The derivation lowers degrees by one. -/
   d_mem : ∀ {n : ℕ} {x : A}, x ∈ 𝒜 (n + 1) → d x ∈ 𝒜 n
-  /-- The derivation satisfies the signed Leibniz rule on homogeneous elements. -/
+  /-- The Leibniz rule with signs. -/
   leibniz : ∀ {i j : ℕ} {x y : A}, x ∈ 𝒜 i → y ∈ 𝒜 j →
     d (x * y) = d x * y + (-1 : R) ^ i • (x * d y)
 
-/-- A differential graded algebra is in particular a graded derivation. -/
-public instance IsDifferentialGradedAlgebra.toIsGradedDerivation (𝒜 : ℕ → Submodule R A)
+/-- The differential of a differential graded algebra is a graded derivation. -/
+instance IsDifferentialGradedAlgebra.toIsGradedDerivation (𝒜 : ℕ → Submodule R A)
     [GradedAlgebra 𝒜] (d : A →ₗ[R] A) [IsDifferentialGradedAlgebra 𝒜 d] :
     IsGradedDerivation 𝒜 d where
   d_grade_zero := IsDifferentialGradedAlgebra.d_grade_zero
   d_mem := IsDifferentialGradedAlgebra.d_mem
   leibniz := IsDifferentialGradedAlgebra.leibniz
 
-/-- A graded derivation whose square vanishes is a differential graded algebra. -/
-public theorem IsGradedDerivation.of_d_sq_zero (𝒜 : ℕ → Submodule R A)
+/-- A graded derivation with $d^2 = 0$ is a differential. -/
+theorem IsGradedDerivation.of_d_sq_zero (𝒜 : ℕ → Submodule R A)
     [GradedAlgebra 𝒜] (d : A →ₗ[R] A) [IsGradedDerivation 𝒜 d]
     (hsq : ∀ x : A, d (d x) = 0) : IsDifferentialGradedAlgebra 𝒜 d where
   d_grade_zero := IsGradedDerivation.d_grade_zero
@@ -83,6 +61,20 @@ public theorem IsGradedDerivation.of_d_sq_zero (𝒜 : ℕ → Submodule R A)
   d_sq_zero := hsq
   leibniz := IsGradedDerivation.leibniz
 
-end DividedPowers.TateResolution
+/-- Let $d(T_j) = v_j$ for elements $T_j$ of degree $n + 1$. Then every combination of the $v_j$
+with coefficients of degree $0$ is the image of an element of degree $n + 1$. -/
+@[stacks 09PN "a spanning family kills every cycle of its degree, degree-zero coefficients"]
+theorem exists_boundary_of_gradeZero_combination (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ]
+    (d : A →ₗ[R] A) [IsGradedDerivation Aᵢ d] {J : Type*} (v T : J → A) (n : ℕ)
+    (hT : ∀ j : J, T j ∈ Aᵢ (n + 1)) (hdT : ∀ j : J, d (T j) = v j)
+    (s : Finset J) (c : J → A) (hc : ∀ j : J, c j ∈ Aᵢ 0) :
+    ∃ b : A, b ∈ Aᵢ (n + 1) ∧ d b = ∑ j ∈ s, c j * v j := by
+  refine ⟨∑ j ∈ s, c j * T j, Submodule.sum_mem _ fun j _ ↦ ?_, ?_⟩
+  · simpa using SetLike.GradedMul.mul_mem (hc j) (hT j)
+  · rw [map_sum]
+    exact Finset.sum_congr rfl fun j _ ↦ by
+      rw [IsGradedDerivation.leibniz (𝒜 := Aᵢ) (d := d) (hc j) (hT j),
+        IsGradedDerivation.d_grade_zero (𝒜 := Aᵢ) (d := d) (hc j), hdT j]
+      simp
 
-end
+end DividedPowers.TateResolution

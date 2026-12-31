@@ -93,7 +93,7 @@ theorem isIso_derivedSectionsChartBaseChange_app (E : DerivedCategory X.Modules)
   have h1 := isIso_derivedGlobalSectionsBaseChange_app a
     ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj E) fun n ↦
       (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).prop_of_iso
-        ((DerivedCategoryB.mapDerivedCategoryHomologyIso
+        ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso
           (Scheme.Modules.restrictFunctor j) n).app E).symm
         (have := hE n; Scheme.Modules.isQuasicoherent_restrictFunctor j _)
   rw [derivedSectionsChartBaseChange_app]

@@ -2,46 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FlatBaseChangeCohomology/Derived/FlatBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.Derived.Induction
+public import Mathlib.CategoryTheory.Subterminal
+public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Convergence
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
 public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.AffineBase
-public import SchemeTheory.LimitsOfSchemes.CanonicalAffine
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.Derived.Induction
 
 /-!
-# Flat base change ([Stacks, Tag 02KH])
+# Flat base change for higher direct images
 
-Consider a cartesian square of schemes
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-with `g` flat and `f` quasi-compact and quasi-separated, and let `ℱ` be a quasi-coherent
-`𝒪_X`-module with pullback `ℱ' = (g')^* ℱ`. Then:
-
-1. the base change map of [Stacks, Tag 02N7] is an isomorphism
-   `g^* R^i f_* ℱ ⟶ R^i f'_* ℱ'` for every `i`;
-2. if `S` and `S'` are affine, then `H^i(X, ℱ) ⊗_{Γ(S, 𝒪_S)} Γ(S', 𝒪_{S'}) = H^i(X', ℱ')`.
+Let `f : X ⟶ S` be quasi-compact and quasi-separated and `g : S' ⟶ S` flat, with projections `f'`
+and `g'` of `X' = X ×_S S'`.  Then `g^* Rⁱ f_* ℱ ≅ Rⁱ f'_* (g')^* ℱ` for all quasi-coherent `ℱ` and
+all `i`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.FlatBaseChangeDerived.higherBaseChangeMap`: the base change map
-  `g^* R^i f_* ℱ ⟶ R^i f'_* ℱ'` in degree `i`, the degree-`i` cohomology of the base change map
-  of [Stacks, Tag 02N7] read through the exactness of `g^*`.
+* `higherBaseChangeMap`, `higherBaseChangeIso`: the morphism and the isomorphism.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.FlatBaseChangeDerived.isIso_baseChangeMap_of_flat`: the base change map
-  `g^* Rf_* ℱ ⟶ Rf'_* ℱ'` of [Stacks, Tag 02N7] is an isomorphism in `D⁺(𝒪_{S'})`.
-* `DCAG.AlgebraicGeometry.FlatBaseChangeDerived.isIso_higherBaseChangeMap`: part (1).
+* `isIso_higherBaseChangeMap`: **flat base change**.
 
 ## References
 
-* [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
-* [Stacks Project, Tag 02N7](https://stacks.math.columbia.edu/tag/02N7)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 02KH, 02N7
 -/
 
 @[expose] public noncomputable section
@@ -61,16 +53,13 @@ variable {X X' S S' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'} {g : S' ⟶ S} 
 private theorem flat_snd_of_isPullback (H : IsPullback g' f' f g) [Flat g] : Flat g' :=
   MorphismProperty.of_isPullback H.flip inferInstance
 
-/-- Pullback along a flat morphism of schemes is exact. -/
+/-- The inverse image of modules is right exact. -/
 theorem preservesFiniteColimits_modulePullback' {A B : Scheme.{u}} (h : A ⟶ B) :
     PreservesFiniteColimits (modulePullback h.toLRSHom.toShHom) :=
   preservesFiniteColimits_modulePullback _
 
-/-- **The base change map in degree `i`.** For a cartesian square of schemes with `g` flat and a
-module `ℱ` on `X`, the morphism `g^* R^i f_* ℱ ⟶ R^i f'_* (g')^* ℱ`: the degree-`i` cohomology of
-the base change map of [Stacks, Tag 02N7] at `ℱ`, read through the identification of
-`H^i(g^* K)` with `g^* H^i(K)` that exactness of `g^*` provides, and of `(g')^*` of `ℱ` placed
-in degree zero with `(g')^* ℱ` placed in degree zero. -/
+/-- The base change morphism `g^* Rⁱ f_* ℱ ⟶ Rⁱ f'_* (g')^* ℱ` of a cartesian square with `g` flat.
+-/
 def higherBaseChangeMap (H : IsPullback g' f' f g) [Flat g]
     (F : _root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) (i : ℤ) :
     (modulePullback g.toLRSHom.toShHom).obj
@@ -90,9 +79,8 @@ def higherBaseChangeMap (H : IsPullback g' f' f g) [Flat g]
       ((modulePushforward f'.toLRSHom.toShHom).rightDerivedFunctorPlus.map
         (pullbackSingleIso g' F).hom)
 
-/-- **[Stacks, Tag 02KH], part (1).** For a cartesian square of schemes with `g` flat and `f`
-quasi-compact and quasi-separated, and a quasi-coherent `𝒪_X`-module `ℱ`, the base change map
-`g^* R^i f_* ℱ ⟶ R^i f'_* (g')^* ℱ` is an isomorphism for every `i`. -/
+/-- **Flat base change.**  Let `f` be quasi-compact and quasi-separated and `g` flat.  Then
+`g^* Rⁱ f_* ℱ ⟶ Rⁱ f'_* (g')^* ℱ` is an isomorphism for quasi-coherent `ℱ`. -/
 @[stacks 02KH "part (1), in each degree i"]
 theorem isIso_higherBaseChangeMap (H : IsPullback g' f' f g) [Flat g] [QuasiCompact f]
     [QuasiSeparated f] (F : X.Modules) [F.IsQuasicoherent] (i : ℤ) :
@@ -111,7 +99,7 @@ theorem isIso_higherBaseChangeMap (H : IsPullback g' f' f g) [Flat g] [QuasiComp
       ((modulePushforward f'.toLRSHom.toShHom).rightDerivedFunctorPlus.mapIso
         (pullbackSingleIso g' F))).isIso_hom)
 
-/-- The base change isomorphism `g^* R^i f_* ℱ ≅ R^i f'_* (g')^* ℱ` of part (1). -/
+/-- The isomorphism `g^* Rⁱ f_* ℱ ≅ Rⁱ f'_* (g')^* ℱ`. -/
 def higherBaseChangeIso (H : IsPullback g' f' f g) [Flat g] [QuasiCompact f]
     [QuasiSeparated f] (F : X.Modules) [F.IsQuasicoherent] (i : ℤ) :
     (modulePullback g.toLRSHom.toShHom).obj
@@ -122,5 +110,3 @@ def higherBaseChangeIso (H : IsPullback g' f' f g) [Flat g] [QuasiCompact f]
   asIso (higherBaseChangeMap H F i)
 
 end DCAG.AlgebraicGeometry.FlatBaseChangeDerived
-
-end

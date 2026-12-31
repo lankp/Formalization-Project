@@ -2,23 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Localization/InjectiveOfLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Localization.Basic
+public import Mathlib.RingTheory.Localization.Defs
 
 /-!
-# Injectivity of a ring map out of a localization
-
-A ring map out of a localization `S` of `R`, compatible with a map `R → T`, is injective as soon
-as `R → T` is. The statement is about a localization and an injective ring map and nothing else,
-so it lives here, below every development that needs it.
+# Injective maps out of a localization
 
 ## Main results
 
-* `injective_of_isLocalization_of_injective`: a compatible map out of a localization inherits
-  injectivity from the base.
+* `injective_of_isLocalization_of_injective`: let `S` be a localization of `R` and `R → T`
+  injective. Then a compatible map `S → T` is injective.
 -/
 
 @[expose] public section
@@ -37,5 +33,3 @@ theorem injective_of_isLocalization_of_injective {R S T : Type*} [CommRing R]
     rw [← hg, ← IsLocalization.mk'_spec S x y, map_mul, hz, zero_mul]
   have hx0 : x = 0 := hinj (by rw [map_zero]; exact hx)
   simp [hx0]
-
-end

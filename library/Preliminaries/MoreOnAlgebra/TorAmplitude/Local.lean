@@ -2,24 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/Local.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.BifunctorHomotopy
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
-public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
-public import Mathlib.RingTheory.LocalProperties.Submodule
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import Mathlib.RingTheory.Flat.Localization
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Mathlib.RingTheory.Localization.BaseChange
-public import Mathlib.RingTheory.RingHom.FaithfullyFlat
+public import Preliminaries.MoreOnAlgebra.TensorComplex.Monoidal
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.FaithfullyFlat
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.ProjectiveResolutionModel
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlatComp
 import Preliminaries.DerivedCategories.Embedding.ExtendMap
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Locality of Tor amplitude
@@ -27,13 +19,6 @@ import Preliminaries.Tags.EgaSgaAttribute
 Tor amplitude is a local condition. A complex of `R`-modules has Tor amplitude in `[a, b]` as soon
 as it does so after localisation at each member of a family generating the unit ideal; it may
 equally be tested after a faithfully flat base change, or prime by prime.
-
-Except in `hasTorAmplitude_of_faithfullyFlat`, Tor amplitude is the projective-resolution predicate
-`DCAG.TorAmplitude.FaithfullyFlat.HasTorAmplitude` of Stacks 0DJF: the vanishing of
-`Hⁱ(K ⊗ P)` for `P` a chosen projective resolution of the test module, for test modules in the
-ring's own universe. `hasTorAmplitude_of_faithfullyFlat` is stated for the certified derived Tor
-amplitude `DCAG.TorAmplitude.HasTorAmplitude` of Stacks 0652. The two agree at a bounded
-above complex of flat modules (`hasTorAmplitude_iff_hasTorAmplitude0DJF`).
 
 ## Main definitions
 
@@ -46,13 +31,6 @@ above complex of flat modules (`hasTorAmplitude_iff_hasTorAmplitude0DJF`).
   over `A` of a complex of `B`-modules may be tested at all primes, or at all maximal ideals, of
   `B`, Stacks 0B67.
 
-## Implementation notes
-
-Localisation of a complex is termwise extension of scalars, to `Localization.Away` for a principal
-cover and to `Localization.AtPrime` for a prime; this computes the derived localisation because
-localisation is flat. The family in Stacks 066N is a finite list of elements generating the unit
-ideal; here it is an arbitrary set spanning the unit ideal.
-
 ## References
 
 * [Stacks Project, Tag 066N](https://stacks.math.columbia.edu/tag/066N)
@@ -60,15 +38,15 @@ ideal; here it is an arbitrary set spanning the unit ideal.
 * [Stacks Project, Tag 0B67](https://stacks.math.columbia.edu/tag/0B67)
 -/
 
+@[expose] public section
+
 open CategoryTheory Limits MonoidalCategory
 
 namespace DCAG.TorAmplitude
 
 universe u
 
-@[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
+section
 
 /-! ## Flat base change of derived-tensor cohomology -/
 
@@ -149,7 +127,7 @@ private noncomputable def extendRestrictLocalizationSelfIso
       ((ModuleCat.restrictScalars (algebraMap R S)).obj N) ≅ N := by
   let N' := (ModuleCat.restrictScalars (algebraMap R S)).obj N
   let _ : Module S (N' : Type u) := inferInstanceAs (Module S (N : Type u))
-  let _ : IsScalarTower R S (N' : Type u) := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  let _ : IsScalarTower R S (N' : Type u) := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   exact LinearEquiv.toModuleIso ((DCAG.TorAmplitude.FaithfullyFlat.extendScalarsCarrierEquiv
     R S N').trans
     (IsLocalization.moduleLid P S (N' : Type u)))
@@ -200,13 +178,13 @@ private theorem hasTorAmplitude_of_isoComplex {R : Type u} [CommRing R]
     {K L : CochainComplex (ModuleCat.{u} R) ℤ} (e : K ≅ L) (a b : ℤ)
     (h : DCAG.TorAmplitude.FaithfullyFlat.HasTorAmplitude K a b) :
     DCAG.TorAmplitude.FaithfullyFlat.HasTorAmplitude L a b :=
-  fun M i hi => (h M i hi).of_iso
+  fun M i hi ↦ (h M i hi).of_iso
     ((HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) i).mapIso
       ((tensorRight (DCAG.TorAmplitude.FaithfullyFlat.projResComplex M)).mapIso e)).symm
 
 /-- The localisation of a complex of `B`-modules at a prime `q` of `B` has Tor amplitude in
 `[a, b]` over `A_p`, where `p = q ∩ A` is the inverse image of `q` in `A`. -/
-public abbrev HasTorAmplitudeAt (A : Type u) {B : Type u} [CommRing A] [CommRing B]
+abbrev HasTorAmplitudeAt (A : Type u) {B : Type u} [CommRing A] [CommRing B]
     [Algebra A B] (K : CochainComplex (ModuleCat.{u} B) ℤ) (q : Ideal B) [q.IsPrime]
     (a b : ℤ) : Prop :=
   letI : Algebra (Localization.AtPrime (q.under A)) (Localization.AtPrime q) :=
@@ -285,6 +263,35 @@ private noncomputable def extendScalarsLocalizedModuleEquiv
     N).trans
     (LocalizedModule.equivTensorProduct q.primeCompl (N : Type u)).symm).toEquiv
 
+/-- If the localization of `K` at the prime `m` of `B` has Tor amplitude in `[a, b]` over the
+localization of `A`, then the localization at `m` of the Tor modules of `K` over `A` vanishes
+outside `[a, b]`. -/
+private theorem subsingleton_localizedModule_derivedTensorHomologyA
+    (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
+    (K : CochainComplex (ModuleCat.{u} B) ℤ) (a b : ℤ) (m : Ideal B) [m.IsPrime]
+    (h : HasTorAmplitudeAt A K m a b) (M : ModuleCat.{u} A) (i : ℤ) (hi : i < a ∨ b < i) :
+    Subsingleton (LocalizedModule m.primeCompl
+      (DCAG.TorAmplitude.FaithfullyFlat.derivedTensorHomologyA A B K M i : Type u)) := by
+  let _ : Algebra (Localization.AtPrime (m.under A)) (Localization.AtPrime m) :=
+    Localization.AtPrime.algebraOfLiesOver (m.under A) m
+  have : Module.Flat A (Localization.AtPrime (m.under A)) :=
+    IsLocalization.flat (Localization.AtPrime (m.under A)) (m.under A).primeCompl
+  have : Module.Flat B (Localization.AtPrime m) :=
+    IsLocalization.flat (Localization.AtPrime m) m.primeCompl
+  have hbase : DCAG.TorAmplitude.FaithfullyFlat.HasTorAmplitude
+      ((CochainComplex.restrictScalars (algebraMap A (Localization.AtPrime m))).obj
+        ((CochainComplex.extendScalars
+          (algebraMap B (Localization.AtPrime m))).obj K)) a b :=
+    hasTorAmplitude_of_isoComplex (restrictTowerComplexIso A B m _).symm a b
+      (hasTorAmplitude_restrictScalars_of_flat (R := A)
+        (S := Localization.AtPrime (m.under A)) _ a b h)
+  have hz := (DCAG.TorAmplitude.FaithfullyFlat.derivedTensorHomologyBIso A B
+    (Localization.AtPrime m)
+    K M i).isZero_iff.mp (hbase M i hi)
+  rw [DCAG.TorAmplitude.FaithfullyFlat.isZero_restrictScalars_iff,
+    ModuleCat.isZero_iff_subsingleton] at hz
+  exact (extendScalarsLocalizedModuleEquiv B m _).subsingleton_congr.mp hz
+
 /-- Tor amplitude over `A` may be tested at the maximal ideals of `B`. -/
 private theorem hasTorAmplitude_of_hasTorAmplitudeAt_maximals
     (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
@@ -299,30 +306,12 @@ private theorem hasTorAmplitude_of_hasTorAmplitudeAt_maximals
   have hN : IsZero N := by
     rw [ModuleCat.isZero_iff_subsingleton]
     apply Module.subsingleton_of_localization_maximal
-      (fun (m : Ideal B) (_ : m.IsMaximal) => LocalizedModule m.primeCompl (N : Type u))
-      (fun (m : Ideal B) (_ : m.IsMaximal) =>
+      (fun (m : Ideal B) (_ : m.IsMaximal) ↦ LocalizedModule m.primeCompl (N : Type u))
+      (fun (m : Ideal B) (_ : m.IsMaximal) ↦
         LocalizedModule.mkLinearMap m.primeCompl (N : Type u))
     intro m hm
     let _ : m.IsPrime := hm.isPrime
-    let _ : Algebra (Localization.AtPrime (m.under A)) (Localization.AtPrime m) :=
-      Localization.AtPrime.algebraOfLiesOver (m.under A) m
-    have : Module.Flat A (Localization.AtPrime (m.under A)) :=
-      IsLocalization.flat (Localization.AtPrime (m.under A)) (m.under A).primeCompl
-    have : Module.Flat B (Localization.AtPrime m) :=
-      IsLocalization.flat (Localization.AtPrime m) m.primeCompl
-    have hbase : DCAG.TorAmplitude.FaithfullyFlat.HasTorAmplitude
-        ((CochainComplex.restrictScalars (algebraMap A (Localization.AtPrime m))).obj
-          ((CochainComplex.extendScalars
-            (algebraMap B (Localization.AtPrime m))).obj K)) a b :=
-      hasTorAmplitude_of_isoComplex (restrictTowerComplexIso A B m _).symm a b
-        (hasTorAmplitude_restrictScalars_of_flat (R := A)
-          (S := Localization.AtPrime (m.under A)) _ a b (h m hm))
-    have hz := (DCAG.TorAmplitude.FaithfullyFlat.derivedTensorHomologyBIso A B
-      (Localization.AtPrime m)
-      K M i).isZero_iff.mp (hbase M i hi)
-    rw [DCAG.TorAmplitude.FaithfullyFlat.isZero_restrictScalars_iff,
-      ModuleCat.isZero_iff_subsingleton] at hz
-    exact (extendScalarsLocalizedModuleEquiv B m N).subsingleton_congr.mp hz
+    exact subsingleton_localizedModule_derivedTensorHomologyA A B K a b m (h m hm) M i hi
   exact (DCAG.TorAmplitude.FaithfullyFlat.derivedTensorHomologyARestrictIso A B K M
     i).isZero_iff.mp
     ((DCAG.TorAmplitude.FaithfullyFlat.isZero_restrictScalars_iff (algebraMap A B) N).mpr hN)
@@ -341,10 +330,10 @@ theorem hasTorAmplitude_iff_localized_at_primes_iff_maximals
       ∀ (m : Ideal B) (hm : m.IsMaximal),
         letI : m.IsPrime := hm.isPrime
         HasTorAmplitudeAt A K m a b) := by
-  refine ⟨⟨fun h q _ => hasTorAmplitudeAt_of_restrictScalars A B K q a b
+  refine ⟨⟨fun h q _ ↦ hasTorAmplitudeAt_of_restrictScalars A B K q a b
       (hasTorAmplitude_restrictScalars_extendScalars_aux A B _ K a b h),
-    fun h => hasTorAmplitude_of_hasTorAmplitudeAt_maximals A B K a b fun m _ => h m⟩,
-    ⟨fun h m _ => h m, fun h q _ => ?_⟩⟩
+    fun h ↦ hasTorAmplitude_of_hasTorAmplitudeAt_maximals A B K a b fun m _ ↦ h m⟩,
+    ⟨fun h m _ ↦ h m, fun h q _ ↦ ?_⟩⟩
   exact hasTorAmplitudeAt_of_restrictScalars A B K q a b
     (hasTorAmplitude_restrictScalars_extendScalars_aux A B _ K a b
       (hasTorAmplitude_of_hasTorAmplitudeAt_maximals A B K a b h))

@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
 public import Preliminaries.CommutativeAlgebra.TrivSqZeroExt
 
 /-!
@@ -16,6 +17,7 @@ For a field `k` the scheme `Spec k[ε]`, with `ε² = 0`, is finite over `Spec k
 ## Main definitions
 
 * `DCAG.Examples.dualNumberHom`: the structure morphism `Spec k[ε] ⟶ Spec k`.
+* `DCAG.Examples.dualNumberPoint`: the closed point of `Spec k[ε]`.
 
 ## Main results
 
@@ -28,7 +30,7 @@ dual numbers, finite morphism
 
 @[expose] public noncomputable section
 
-open AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory MonoidalCategory
 open scoped DualNumber
 
 universe u
@@ -43,5 +45,17 @@ abbrev dualNumberHom (k : Type u) [Field k] : Spec (.of k[ε]) ⟶ Spec (.of k) 
 /-- The scheme `Spec k[ε]` is finite over `k`, hence proper. -/
 instance instIsFiniteDualNumberHom (k : Type u) [Field k] : IsFinite (dualNumberHom k) :=
   (IsFinite.SpecMap_iff _).2 (RingHom.finite_algebraMap.2 inferInstance)
+
+/-- The closed point of `Spec k[ε]`, as a rational point over `k`. -/
+def dualNumberPoint (k : Type u) [Field k] :
+    𝟙_ (Over (Spec (.of k))) ⟶ Over.mk (dualNumberHom k) :=
+  Over.homMk (Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom k k k).toRingHom)) (by
+    change Spec.map _ ≫ Spec.map _ = 𝟙 _
+    rw [← Spec.map_comp, ← Spec.map_id]
+    rfl)
+
+@[simp]
+theorem dualNumberPoint_left (k : Type u) [Field k] : (dualNumberPoint k).left =
+    Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom k k k).toRingHom) := rfl
 
 end DCAG.Examples

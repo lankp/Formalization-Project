@@ -2,670 +2,338 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/KTheory/Grothendieck/PerfectComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Biproducts
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
+import Preliminaries.CohomologyOnSites.DerivedTensor.KFlatResolutionInstances
+public import Preliminaries.DerivedCategories.QuasiIsoOfAcyclicKernel
+public import Mathlib.Algebra.Module.StablyFree.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Int
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.Order.Interval.Finset.Box
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.TotallySplit
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Topology.Sheaves.Init
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Preliminaries.CommutativeAlgebra.Grothendieck.Defs
 public import Preliminaries.MoreOnAlgebra.Perfect.Defs
+import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.PCellularComplexes
+import Preliminaries.MoreOnAlgebra.CyclesShortComplex
+import Preliminaries.MoreOnAlgebra.Perfect.Basic
+import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The Euler characteristic of a perfect complex in `K₀(R)`
 
-Let `R` be a commutative ring. A perfect complex is represented by a bounded complex of finite
-projective modules, and the alternating sum of the classes of its terms is an element of
-`K₀(R)` that depends only on the complex up to quasi-isomorphism: it is additive on
-distinguished triangles, changes sign under a shift, and vanishes on acyclic complexes. This is
-the Euler characteristic of a perfect complex.
+A perfect complex over a commutative ring `R` is represented by a bounded complex of finite
+projective modules.  The alternating sum of the classes of its terms in `K₀(R)` is the Euler
+characteristic; it depends only on the object of the derived category.
 
 ## Main results
 
-* `K0.exists_eulerChar_perfect`: there is a map from perfect objects of the derived category to
-  `K₀(R)` which on a bounded finite-projective representative is the alternating sum of the
-  classes of its terms, is additive on distinguished triangles, and is invariant under
-  isomorphism.
-
-## Implementation notes
-
-Perfectness is the predicate `DCAG.Perfect.IsPerfect` on objects of the derived category.
-The alternating sum is indexed by an interval `Finset.Icc a b` containing the amplitude of a chosen
-representative, and the statement asserts independence of that choice.
+* `K0.exists_eulerChar_perfect`: the Euler characteristic, a map from the perfect objects of `D(R)`
+  to `K₀(R)`.  It is additive on distinguished triangles and changes by `(-1)ⁿ` under the shift by
+  `n`.
 
 ## References
 
 * [Stacks Project, Tag 0AFY](https://stacks.math.columbia.edu/tag/0AFY)
 -/
 
-section
-
 universe u w
 
-open CategoryTheory CategoryTheory.Pretriangulated
+open CategoryTheory CategoryTheory.Pretriangulated CategoryTheory.Limits DCAG.Perfect
 
-private noncomputable def eulerCharComplex (R : Type u) [CommRing R]
-    (P : CochainComplex (ModuleCat.{u} R) ℤ)
-    (hfinite : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hprojective : ∀ i : ℤ, Module.Projective R (P.X i)) : K0 R :=
-  ∑ᶠ i : ℤ,
-    (i.negOnePow : ℤ) • K0.mk
-      ({ carrier := P.X i, finite := hfinite i, projective := hprojective i } : FGProj R)
+/-! ### Alternating sums over the integers -/
 
-private theorem isZero_X_of_notMem_Icc {R : Type u} [CommRing R]
-    {P : CochainComplex (ModuleCat.{u} R) ℤ} {a b : ℤ}
-    (hGE : P.IsStrictlyGE a) (hLE : P.IsStrictlyLE b) {i : ℤ}
-    (hi : i ∉ (Finset.Icc a b : Set ℤ)) : Limits.IsZero (P.X i) := by
-  rw [Finset.coe_Icc, Set.mem_Icc, not_and_or, not_le, not_le] at hi
-  rcases hi with h | h
-  · exact P.isZero_of_isStrictlyGE a i h
-  · exact P.isZero_of_isStrictlyLE b i h
+section AlternatingSum
 
-private theorem support_eulerSummand_subset (R : Type u) [CommRing R]
-    (P : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ)
-    (hGE : P.IsStrictlyGE a) (hLE : P.IsStrictlyLE b)
-    (hfinite : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hprojective : ∀ i : ℤ, Module.Projective R (P.X i)) :
-    Function.support (fun i : ℤ => (i.negOnePow : ℤ) • K0.mk
-      ({ carrier := P.X i, finite := hfinite i, projective := hprojective i } : FGProj R)) ⊆
-      (Finset.Icc a b : Set ℤ) := by
-  intro i hi
-  by_contra hnot
-  have : Subsingleton (P.X i) :=
-    ModuleCat.subsingleton_of_isZero (isZero_X_of_notMem_Icc hGE hLE hnot)
-  exact hi (by simp [K0.mk_eq_zero_of_subsingleton])
+variable {M : Type*} [AddCommGroup M]
 
-private theorem eulerCharComplex_eq_sum (R : Type u) [CommRing R]
-    (P : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ)
-    (hGE : P.IsStrictlyGE a) (hLE : P.IsStrictlyLE b)
-    (hfinite : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hprojective : ∀ i : ℤ, Module.Projective R (P.X i)) :
-    eulerCharComplex R P hfinite hprojective =
-      ∑ i ∈ Finset.Icc a b,
-        (i.negOnePow : ℤ) • K0.mk
-          ({ carrier := P.X i, finite := hfinite i, projective := hprojective i } : FGProj R) :=
-  finsum_eq_sum_of_support_subset _
-    (support_eulerSummand_subset R P a b hGE hLE hfinite hprojective)
-
-private theorem finite_shift (R : Type u) [CommRing R]
-    (P : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ)
-    (hfinite : ∀ i : ℤ, Module.Finite R (P.X i)) :
-    ∀ i : ℤ, Module.Finite R ((P⟦n⟧).X i) := by
-  intro i
-  exact (Module.Finite.equiv_iff
-    (P.shiftFunctorObjXIso n i (i + n) rfl).toLinearEquiv).mpr (hfinite (i + n))
-
-private theorem projective_shift (R : Type u) [CommRing R]
-    (P : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ)
-    (hprojective : ∀ i : ℤ, Module.Projective R (P.X i)) :
-    ∀ i : ℤ, Module.Projective R ((P⟦n⟧).X i) := by
-  intro i
-  let := hprojective (i + n)
-  exact Module.Projective.of_equiv'
-    (P.shiftFunctorObjXIso n i (i + n) rfl).toLinearEquiv.symm
-
-private theorem negOnePow_smul_finsum {M : Type*} [AddCommGroup M]
-    (n : ℤ) (f : ℤ → M) :
-    (n.negOnePow : ℤ) • (∑ᶠ i : ℤ, f i) =
-      ∑ᶠ i : ℤ, (n.negOnePow : ℤ) • f i := by
-  by_cases hn : Even n
-  · rw [Int.negOnePow_even n hn]
-    simp
-  · rw [Int.negOnePow_odd n ((Int.not_even_iff_odd).mp hn)]
-    simpa using (finsum_neg_distrib f).symm
-
-private theorem eulerCharComplex_shift (R : Type u) [CommRing R]
-    (P : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ)
-    (hfinite : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hprojective : ∀ i : ℤ, Module.Projective R (P.X i)) :
-    eulerCharComplex R (P⟦n⟧)
-        (finite_shift R P n hfinite) (projective_shift R P n hprojective) =
-      (n.negOnePow : ℤ) • eulerCharComplex R P hfinite hprojective := by
-  unfold eulerCharComplex
-  let S := P⟦n⟧
-  let f : ℤ → K0 R := fun j =>
-    (j.negOnePow : ℤ) • K0.mk
-      ({ carrier := P.X j, finite := hfinite j, projective := hprojective j } : FGProj R)
-  let g : ℤ → K0 R := fun i =>
-    (i.negOnePow : ℤ) • K0.mk
-      ({ carrier := (P⟦n⟧).X i, finite := finite_shift R P n hfinite i, projective :=
-        projective_shift R P n hprojective i } : FGProj R)
-  change (∑ᶠ i : ℤ, g i) = (n.negOnePow : ℤ) • ∑ᶠ i : ℤ, f i
-  calc
-    (∑ᶠ i : ℤ, g i) =
-        ∑ᶠ i : ℤ, (n.negOnePow : ℤ) • f (i + n) := by
-          apply finsum_congr
-          intro i
-          simp only [g, f]
-          have hclass : K0.mk
-              ({ carrier := S.X i, finite := finite_shift R P n hfinite i, projective :=
-                projective_shift R P n hprojective i } : FGProj R) =
-              K0.mk
-                ({ carrier := P.X (i + n), finite := hfinite (i + n), projective := hprojective (i +
-                  n) } : FGProj R) :=
-            K0.mk_eq_of_iso _ _ (P.shiftFunctorObjXIso n i (i + n) rfl).toLinearEquiv
-          rw [hclass]
-          change (i.negOnePow : ℤ) • _ =
-            (n.negOnePow : ℤ) • ((i + n).negOnePow : ℤ) • _
-          have hs : (i.negOnePow : ℤ) =
-              (n.negOnePow : ℤ) * ((i + n).negOnePow : ℤ) := by
-            conv_lhs => rw [show i = i + n - n by omega, Int.negOnePow_sub]
-            simp only [Units.val_mul]
-            ring
-          rw [hs, mul_smul]
-    _ = ∑ᶠ i : ℤ, (n.negOnePow : ℤ) • f i := by
-      simpa only [Equiv.coe_addRight] using
-        (finsum_comp_equiv (Equiv.addRight n)
-          (f := fun j : ℤ => (n.negOnePow : ℤ) • f j))
-    _ = (n.negOnePow : ℤ) • (∑ᶠ i : ℤ, f i) :=
-      (negOnePow_smul_finsum n f).symm
-
-private theorem perfect_shift (R : Type u) [CommRing R]
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    (K : DerivedCategory (ModuleCat.{u} R)) (hK : DCAG.Perfect.IsPerfect K)
-    (n : ℤ) : DCAG.Perfect.IsPerfect (K⟦n⟧) := by
-  obtain ⟨P, a, b, hGE, hLE, hfinite, hprojective, ⟨e⟩⟩ := hK
-  refine ⟨P⟦n⟧, a - n, b - n, ?_, ?_,
-    finite_shift R P n hfinite, projective_shift R P n hprojective, ?_⟩
-  · let := hGE
-    exact P.isStrictlyGE_shift a n (a - n) (by omega)
-  · let := hLE
-    exact P.isStrictlyLE_shift b n (b - n) (by omega)
-  · exact ⟨(shiftFunctor (DerivedCategory (ModuleCat.{u} R)) n).mapIso e ≪≫
-      (DerivedCategory.Q.commShiftIso n).symm.app P⟩
-
-open CategoryTheory.Limits
-
-variable (R : Type u) [CommRing R]
-variable (P : CochainComplex (ModuleCat.{u} R) ℤ)
-
-private theorem cycles_retract (h : Homotopy (𝟙 P) 0) (i : ℤ) :
-    ∃ r : P.X i ⟶ P.cycles i, P.iCycles i ≫ r = 𝟙 _ := by
-  let k : P.X i ⟶ P.X i := h.hom i (i - 1) ≫ P.d (i - 1) i
-  have hk : k ≫ P.d i (i + 1) = 0 := by
-    dsimp [k]
-    rw [Category.assoc, P.d_comp_d, comp_zero]
-  let r : P.X i ⟶ P.cycles i := P.liftCycles k (i + 1) (by simp) hk
-  refine ⟨r, ?_⟩
-  have hr : r ≫ P.iCycles i = k := P.liftCycles_i k (i + 1) (by simp) hk
-  have hi := h.comm i
-  rw [dNext_eq h.hom (show (ComplexShape.up ℤ).Rel i (i + 1) by simp),
-    prevD_eq h.hom (show (ComplexShape.up ℤ).Rel (i - 1) i by simp)] at hi
-  simp only [HomologicalComplex.id_f, HomologicalComplex.zero_f, add_zero] at hi
-  have ht : P.iCycles i ≫ k = P.iCycles i := by
-    dsimp [k]
-    calc
-      _ = P.iCycles i ≫ (P.d i (i + 1) ≫ h.hom (i + 1) i +
-          h.hom i (i - 1) ≫ P.d (i - 1) i) := by simp
-      _ = P.iCycles i := by rw [← hi]; simp
-  apply (cancel_mono (P.iCycles i)).mp
-  simpa only [Category.assoc, hr, Category.comp_id, Category.id_comp] using ht
-
-private theorem cycles_finite (h : Homotopy (𝟙 P) 0)
-    (hfinite : ∀ i : ℤ, Module.Finite R (P.X i)) (i : ℤ) :
-    Module.Finite R (P.cycles i) := by
-  obtain ⟨r, hr⟩ := cycles_retract R P h i
-  let := hfinite i
-  apply Module.Finite.of_surjective r.hom
-  intro x
-  refine ⟨(P.iCycles i).hom x, ?_⟩
-  have := congrArg ModuleCat.Hom.hom hr
-  exact DFunLike.congr_fun this x
-
-private theorem cycles_projective (h : Homotopy (𝟙 P) 0)
-    (hprojective : ∀ i : ℤ, Module.Projective R (P.X i)) (i : ℤ) :
-    Module.Projective R (P.cycles i) := by
-  obtain ⟨r, hr⟩ := cycles_retract R P h i
-  let := hprojective i
-  apply Module.Projective.of_split (P.iCycles i).hom r.hom
-  have := congrArg ModuleCat.Hom.hom hr
-  exact this
-
-private noncomputable def cyclesShortComplex (i : ℤ) :
-    ShortComplex (ModuleCat.{u} R) :=
-  ShortComplex.mk (P.iCycles i) (P.toCycles i (i + 1)) (by
-    apply (cancel_mono (P.iCycles (i + 1))).mp
-    simp [Category.assoc, P.toCycles_i])
-
-private theorem cyclesShortComplex_shortExact (hacyclic : P.Acyclic) (i : ℤ) :
-    (cyclesShortComplex R P i).ShortExact := by
-  let S := cyclesShortComplex R P i
-  have hexact : S.Exact := by
-    rw [S.moduleCat_exact_iff]
-    intro x hx
-    dsimp [S, cyclesShortComplex] at x hx
-    have hd : P.d i (i + 1) x = 0 := by
-      rw [← P.toCycles_i]
-      exact (congrArg (P.iCycles (i + 1)) (show P.toCycles i (i + 1) x = 0 from hx)).trans
-        (map_zero _)
-    let f : ModuleCat.of R R ⟶ P.X i :=
-      ModuleCat.ofHom (LinearMap.toSpanSingleton R (P.X i) x)
-    have hf : f ≫ P.d i (i + 1) = 0 := by
-      ext
-      simpa [f] using hd
-    refine ⟨P.liftCycles f (i + 1) (by simp) hf (1 : R), ?_⟩
-    exact (congrArg (fun q : ModuleCat.of R R ⟶ P.X i => q (1 : R))
-      (P.liftCycles_i f (i + 1) (by simp) hf)).trans (by simp [f])
-  have hmono : Mono S.f := by
-    dsimp [S, cyclesShortComplex]
-    infer_instance
-  have hepi : Epi S.g := by
-    dsimp [S, cyclesShortComplex]
-    apply (ModuleCat.epi_iff_surjective _).mpr
-    intro x
-    have hEx : (P.sc' i (i + 1) (i + 2)).Exact :=
-      (P.exactAt_iff' i (i + 1) (i + 2) (by simp) (by rw [CochainComplex.next]; omega)).mp
-        ((P.acyclic_iff.mp hacyclic) (i + 1))
-    have hcycle : P.d (i + 1) (i + 2) ((P.iCycles (i + 1)) x) = 0 :=
-      congrArg (fun f : P.cycles (i + 1) ⟶ P.X (i + 2) => f x) (P.iCycles_d (i + 1) (i + 2))
-    obtain ⟨y, hy⟩ := (P.sc' i (i + 1) (i + 2)).moduleCat_exact_iff.mp hEx
-      ((P.iCycles (i + 1)) x) hcycle
-    refine ⟨y, ?_⟩
-    apply (ModuleCat.mono_iff_injective (P.iCycles (i + 1))).mp inferInstance
-    exact (congrArg (fun f : P.X i ⟶ P.X (i + 1) => f y) (P.toCycles_i i (i + 1))).trans hy
-  exact ShortComplex.ShortExact.mk' hexact hmono hepi
-
-/-- If `t i = u (i + 1) + v i`, the signed sum of `t` is `-(signed sum of u) + signed sum of v`. -/
-private theorem finsum_negOnePow_smul_of_succ_add (t u v : ℤ → K0 R)
-    (ht : ∀ i, t i = u (i + 1) + v i)
-    (hu : Function.HasFiniteSupport fun i : ℤ => (i.negOnePow : ℤ) • u i)
-    (hv : Function.HasFiniteSupport fun i : ℤ => (i.negOnePow : ℤ) • v i) :
+/-- The alternating sum of `t`, if `t i = v (i + 1) + w i` for all `i`. -/
+private lemma finsum_negOnePow_smul_of_succ_add {t v w : ℤ → M} (ht : ∀ i, t i = v (i + 1) + w i)
+    (hv : Function.HasFiniteSupport fun i : ℤ ↦ (i.negOnePow : ℤ) • v i)
+    (hw : Function.HasFiniteSupport fun i : ℤ ↦ (i.negOnePow : ℤ) • w i) :
     ∑ᶠ i : ℤ, (i.negOnePow : ℤ) • t i =
-      -(∑ᶠ i : ℤ, (i.negOnePow : ℤ) • u i) + ∑ᶠ i : ℤ, (i.negOnePow : ℤ) • v i := by
-  set x : ℤ → K0 R := fun i => (i.negOnePow : ℤ) • u i
-  have hxshift : Function.HasFiniteSupport (fun i : ℤ => -x (i + 1)) := by
-    have : Function.HasFiniteSupport (fun i : ℤ => x (i + 1)) :=
-      Set.Finite.preimage (fun _ _ _ _ hij => by omega) hu
+      -(∑ᶠ i : ℤ, (i.negOnePow : ℤ) • v i) + ∑ᶠ i : ℤ, (i.negOnePow : ℤ) • w i := by
+  set x : ℤ → M := fun i ↦ (i.negOnePow : ℤ) • v i
+  have hx : Function.HasFiniteSupport fun i : ℤ ↦ -x (i + 1) := by
+    have : Function.HasFiniteSupport fun i : ℤ ↦ x (i + 1) :=
+      Set.Finite.preimage (fun _ _ _ _ hij ↦ by lia) hv
     simpa only [Function.HasFiniteSupport, Function.support, neg_ne_zero] using this
-  calc
-    _ = ∑ᶠ i : ℤ, (-x (i + 1) + (i.negOnePow : ℤ) • v i) := by
-      refine finsum_congr fun i => ?_
-      rw [ht i, smul_add]
-      simp only [x, Int.negOnePow_succ, Units.val_neg, neg_smul]
-      abel
-    _ = _ := by
-      rw [finsum_add_distrib hxshift hv, finsum_neg_distrib,
-        show (∑ᶠ i : ℤ, x (i + 1)) = ∑ᶠ i : ℤ, x i from finsum_comp_equiv (Equiv.addRight 1)]
+  have hshift : ∑ᶠ i, x (i + 1) = ∑ᶠ i, x i := finsum_comp_equiv (Equiv.addRight 1)
+  rw [← hshift, ← finsum_neg_distrib, ← finsum_add_distrib hx hw]
+  refine finsum_congr fun i ↦ ?_
+  simp [ht i, x, smul_add, Int.negOnePow_succ]
 
-/-- The class of an object isomorphic to a product is the sum of the classes of the factors. -/
-private theorem mk_eq_add_of_iso_prod (A B C : FGProj R)
-    (e : C.carrier ≃ₗ[R] A.carrier × B.carrier) :
-    K0.mk C = K0.mk A + K0.mk B := by
-  rw [← K0.mk_directSum_eq]
-  exact K0.mk_eq_of_iso C (A.directSum B) e
+/-- The alternating sum of a shifted family. -/
+private lemma finsum_negOnePow_smul_add (v : ℤ → M) (n : ℤ) :
+    ∑ᶠ i : ℤ, (i.negOnePow : ℤ) • v (i + n) =
+      (n.negOnePow : ℤ) • ∑ᶠ i : ℤ, (i.negOnePow : ℤ) • v i := by
+  rw [← finsum_comp_equiv (Equiv.addRight n) (f := fun i : ℤ ↦ (i.negOnePow : ℤ) • v i)]
+  refine .trans (finsum_congr fun i ↦ ?_)
+    ((DistribMulAction.toAddEquiv M n.negOnePow).map_finsum _).symm
+  simp only [DistribMulAction.toAddEquiv_apply, Equiv.coe_addRight, Units.smul_def, smul_smul,
+    ← Units.val_mul, Int.negOnePow_add, mul_left_comm n.negOnePow, Int.units_mul_self, mul_one]
 
-private theorem k0_term_eq_cycles (h : Homotopy (𝟙 P) 0)
-    (hacyclic : P.Acyclic)
-    (hfinite : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hprojective : ∀ i : ℤ, Module.Projective R (P.X i)) (i : ℤ) :
-    K0.mk ({ carrier := P.X i, finite := hfinite i, projective := hprojective i } : FGProj R) =
-      K0.mk ({ carrier := P.cycles i, finite := cycles_finite R P h hfinite i, projective :=
-        cycles_projective R P h hprojective i } : FGProj R) +
-      K0.mk ({ carrier := P.cycles (i+1), finite := cycles_finite R P h hfinite (i+1), projective :=
-        cycles_projective R P h hprojective (i+1) } : FGProj R) := by
-  let A : FGProj R :=
-    { carrier := P.cycles i
-      finite := cycles_finite R P h hfinite i
-      projective := cycles_projective R P h hprojective i }
-  let B : FGProj R :=
-    { carrier := P.cycles (i + 1)
-      finite := cycles_finite R P h hfinite (i + 1)
-      projective := cycles_projective R P h hprojective (i + 1) }
-  let C : FGProj R := { carrier := P.X i, finite := hfinite i, projective := hprojective i }
-  have : CategoryTheory.Projective (P.cycles (i+1)) := by
-    let := cycles_projective R P h hprojective (i+1)
-    infer_instance
-  have : CategoryTheory.Projective ((cyclesShortComplex R P i).X₃) := by
-    change CategoryTheory.Projective (P.cycles (i+1))
-    infer_instance
-  let s := (cyclesShortComplex_shortExact R P hacyclic i).splittingOfProjective
-  let e : P.X i ≅ ModuleCat.of R (P.cycles i × P.cycles (i+1)) :=
-    s.isoBinaryBiproduct ≪≫ ModuleCat.biprodIsoProd _ _
-  exact mk_eq_add_of_iso_prod R A B C e.toLinearEquiv
+end AlternatingSum
 
-private theorem cycles_class_finiteSupport (h : Homotopy (𝟙 P) 0)
-    (a b : ℤ) (hGE : P.IsStrictlyGE a) (hLE : P.IsStrictlyLE b)
-    (hfinite : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hprojective : ∀ i : ℤ, Module.Projective R (P.X i)) :
-    Function.HasFiniteSupport (fun i : ℤ =>
-      (i.negOnePow : ℤ) • K0.mk
-        ({ carrier := P.cycles i, finite := cycles_finite R P h hfinite i, projective :=
-          cycles_projective R P h hprojective i } : FGProj R)) := by
-  apply (Finset.finite_toSet (Finset.Icc a b)).subset
+namespace K0
+
+variable {R : Type u} [CommRing R]
+
+/-! ### The class of a module -/
+
+open Classical in
+/-- The class in `K₀(R)` of a finite projective module, and `0` for every other module. -/
+private noncomputable def cls (M : ModuleCat.{u} R) : K0 R :=
+  if h : finiteProjective R M then
+    K0.mk { carrier := M, finite := h.1, projective := h.2 } else 0
+
+private lemma cls_eq_mk (M : ModuleCat.{u} R) (hf : Module.Finite R M)
+    (hp : Module.Projective R M) :
+    cls M = K0.mk { carrier := M, finite := hf, projective := hp } :=
+  dite_eq_left ⟨hf, hp⟩
+
+private lemma cls_congr {M N : ModuleCat.{u} R} (e : M ≅ N) : cls M = cls N := by
+  by_cases h : finiteProjective R M
+  · have h' := (finiteProjective R).prop_of_iso e h
+    rw [cls_eq_mk M h.1 h.2, cls_eq_mk N h'.1 h'.2]
+    exact K0.mk_eq_of_iso _ _ e.toLinearEquiv
+  · have h' : ¬finiteProjective R N := fun h' ↦ h ((finiteProjective R).prop_of_iso e.symm h')
+    rw [cls, cls, dite_eq_right h, dite_eq_right h']
+
+private lemma cls_of_isZero {M : ModuleCat.{u} R} (hM : IsZero M) : cls M = 0 := by
+  have := ModuleCat.subsingleton_of_isZero hM
+  rw [cls_eq_mk M inferInstance inferInstance]
+  exact K0.mk_eq_zero_of_subsingleton _
+
+private lemma cls_biprod {M N : ModuleCat.{u} R} (hM : finiteProjective R M)
+    (hN : finiteProjective R N) : cls (M ⊞ N) = cls M + cls N := by
+  have h := finiteProjective_biprod hM hN
+  rw [cls_eq_mk _ h.1 h.2, cls_eq_mk M hM.1 hM.2, cls_eq_mk N hN.1 hN.2, ← K0.mk_directSum_eq]
+  exact K0.mk_eq_of_iso _ _ (ModuleCat.biprodIsoProd M N).toLinearEquiv
+
+/-! ### The Euler characteristic of a bounded complex -/
+
+/-- A bounded complex of finite projective modules. -/
+private structure IsBoundedProjective (P : CochainComplex (ModuleCat.{u} R) ℤ) : Prop where
+  /-- The complex is bounded below. -/
+  isGE : ∃ a, P.IsStrictlyGE a
+  /-- The complex is bounded above. -/
+  isLE : ∃ b, P.IsStrictlyLE b
+  /-- The terms are finite projective. -/
+  term (i : ℤ) : finiteProjective R (P.X i)
+
+/-- The alternating sum of the classes of the terms of a complex. -/
+private noncomputable def eulerChar (P : CochainComplex (ModuleCat.{u} R) ℤ) : K0 R :=
+  ∑ᶠ i : ℤ, (i.negOnePow : ℤ) • cls (P.X i)
+
+private lemma support_subset (P : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ)
+    [P.IsStrictlyGE a] [P.IsStrictlyLE b] :
+    (Function.support fun i : ℤ ↦ (i.negOnePow : ℤ) • cls (P.X i)) ⊆ Finset.Icc a b := by
   intro i hi
-  by_contra hnot
-  have : Subsingleton (P.X i) :=
-    ModuleCat.subsingleton_of_isZero (isZero_X_of_notMem_Icc hGE hLE hnot)
-  have : Subsingleton (P.cycles i) :=
-    ⟨fun x y => (ModuleCat.mono_iff_injective (P.iCycles i)).mp inferInstance
-      (Subsingleton.elim _ _)⟩
-  exact hi (by simp [K0.mk_eq_zero_of_subsingleton])
+  rw [Finset.coe_Icc]
+  refine ⟨not_lt.mp fun h ↦ hi ?_, not_lt.mp fun h ↦ hi ?_⟩
+  · simp [cls_of_isZero (P.isZero_of_isStrictlyGE a i h)]
+  · simp [cls_of_isZero (P.isZero_of_isStrictlyLE b i h)]
 
-private theorem isKProjective_of_projective_X (b : ℤ) (hLE : P.IsStrictlyLE b)
-    (hprojective : ∀ i : ℤ, Module.Projective R (P.X i)) : P.IsKProjective :=
-  have (i : ℤ) : CategoryTheory.Projective (P.X i) := by
-    have := hprojective i
-    infer_instance
-  CochainComplex.isKProjective_of_projective P b
+private lemma eulerChar_eq_sum (P : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ)
+    [P.IsStrictlyGE a] [P.IsStrictlyLE b] :
+    eulerChar P = ∑ i ∈ Finset.Icc a b, (i.negOnePow : ℤ) • cls (P.X i) :=
+  finsum_eq_sum_of_support_subset _ (support_subset P a b)
 
-private theorem eulerCharComplex_eq_zero_of_acyclic
-    (a b : ℤ) (hGE : P.IsStrictlyGE a) (hLE : P.IsStrictlyLE b)
-    (hfinite : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hprojective : ∀ i : ℤ, Module.Projective R (P.X i))
-    (hacyclic : P.Acyclic) :
-    eulerCharComplex R P hfinite hprojective = 0 := by
-  classical
-  have : P.IsKProjective := isKProjective_of_projective_X R P b hLE hprojective
-  let h : Homotopy (𝟙 P) 0 := CochainComplex.IsKProjective.homotopyZero (𝟙 P) hacyclic
-  let z : ℤ → K0 R := fun i =>
-    K0.mk ({ carrier := P.cycles i, finite := cycles_finite R P h hfinite i, projective :=
-      cycles_projective R P h hprojective i } : FGProj R)
-  have hz : Function.HasFiniteSupport fun i : ℤ => (i.negOnePow : ℤ) • z i :=
-    cycles_class_finiteSupport R P h a b hGE hLE hfinite hprojective
-  unfold eulerCharComplex
-  rw [finsum_negOnePow_smul_of_succ_add R _ z z
-    (fun i => by rw [k0_term_eq_cycles R P h hacyclic hfinite hprojective i, add_comm]) hz hz]
-  exact neg_add_cancel _
+private lemma eulerChar_shift (P : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
+    eulerChar (P⟦n⟧) = (n.negOnePow : ℤ) • eulerChar P :=
+  finsum_negOnePow_smul_add (fun i ↦ cls (P.X i)) n
 
-private noncomputable def coneTermIso
-    {P Q : CochainComplex (ModuleCat.{u} R) ℤ} (f : P ⟶ Q) (i : ℤ) :
-    (CochainComplex.mappingCone f).X i ≅
-      ModuleCat.of R ((P.X (i + 1)) × (Q.X i)) :=
-  HomologicalComplex.homotopyCofiber.XIsoBiprod f i (i + 1) (by simp) ≪≫
-    ModuleCat.biprodIsoProd _ _
+namespace IsBoundedProjective
 
-private theorem cone_finite
-    {P Q : CochainComplex (ModuleCat.{u} R) ℤ} (f : P ⟶ Q)
-    (hfiniteP : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hfiniteQ : ∀ i : ℤ, Module.Finite R (Q.X i)) :
-    ∀ i : ℤ, Module.Finite R ((CochainComplex.mappingCone f).X i) := by
-  intro i
-  let := hfiniteP (i + 1)
-  let := hfiniteQ i
-  exact (Module.Finite.equiv_iff (coneTermIso R f i).toLinearEquiv).mpr inferInstance
+variable {P Q : CochainComplex (ModuleCat.{u} R) ℤ}
 
-private theorem cone_projective
-    {P Q : CochainComplex (ModuleCat.{u} R) ℤ} (f : P ⟶ Q)
-    (hprojectiveP : ∀ i : ℤ, Module.Projective R (P.X i))
-    (hprojectiveQ : ∀ i : ℤ, Module.Projective R (Q.X i)) :
-    ∀ i : ℤ, Module.Projective R ((CochainComplex.mappingCone f).X i) := by
-  intro i
-  let := hprojectiveP (i + 1)
-  let := hprojectiveQ i
-  exact Module.Projective.of_equiv' (coneTermIso R f i).toLinearEquiv.symm
+private lemma hasFiniteSupport (hP : IsBoundedProjective P) :
+    Function.HasFiniteSupport fun i : ℤ ↦ (i.negOnePow : ℤ) • cls (P.X i) := by
+  obtain ⟨⟨a, _⟩, ⟨b, _⟩, -⟩ := hP
+  exact (Finset.finite_toSet _).subset (support_subset P a b)
 
-private theorem cone_class_eq
-    {P Q : CochainComplex (ModuleCat.{u} R) ℤ} (f : P ⟶ Q) (i : ℤ)
-    (hfiniteP : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hprojectiveP : ∀ i : ℤ, Module.Projective R (P.X i))
-    (hfiniteQ : ∀ i : ℤ, Module.Finite R (Q.X i))
-    (hprojectiveQ : ∀ i : ℤ, Module.Projective R (Q.X i)) :
-    K0.mk
-      ({ carrier := (CochainComplex.mappingCone f).X i
-         finite := cone_finite R f hfiniteP hfiniteQ i
-         projective := cone_projective R f hprojectiveP hprojectiveQ i } : FGProj R) =
-    K0.mk
-      ({ carrier := P.X (i + 1)
-         finite := hfiniteP (i + 1)
-         projective := hprojectiveP (i + 1) } : FGProj R) +
-    K0.mk
-      ({ carrier := Q.X i
-         finite := hfiniteQ i
-         projective := hprojectiveQ i } : FGProj R) :=
-      by
-  let A : FGProj R :=
-    { carrier := P.X (i + 1)
-      finite := hfiniteP (i + 1)
-      projective := hprojectiveP (i + 1) }
-  let B : FGProj R := { carrier := Q.X i, finite := hfiniteQ i, projective := hprojectiveQ i }
-  let C : FGProj R :=
-    { carrier := (CochainComplex.mappingCone f).X i
-      finite := cone_finite R f hfiniteP hfiniteQ i
-      projective := cone_projective R f hprojectiveP hprojectiveQ i }
-  exact mk_eq_add_of_iso_prod R A B C (coneTermIso R f i).toLinearEquiv
+private lemma isKProjective (hP : IsBoundedProjective P) : P.IsKProjective := by
+  obtain ⟨-, ⟨b, _⟩, h⟩ := hP
+  have (i : ℤ) : Projective (P.X i) :=
+    have := (h i).2
+    inferInstance
+  exact CochainComplex.isKProjective_of_projective P b
 
-private theorem eulerSummand_finiteSupport
-    (a b : ℤ) (hGE : P.IsStrictlyGE a) (hLE : P.IsStrictlyLE b)
-    (hfinite : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hprojective : ∀ i : ℤ, Module.Projective R (P.X i)) :
-    Function.HasFiniteSupport (fun i : ℤ => (i.negOnePow : ℤ) •
-      K0.mk ({ carrier := P.X i, finite := hfinite i, projective := hprojective i } : FGProj R)) :=
-  (Finset.finite_toSet _).subset (support_eulerSummand_subset R P a b hGE hLE hfinite hprojective)
+private lemma shift (hP : IsBoundedProjective P) (n : ℤ) : IsBoundedProjective (P⟦n⟧) := by
+  obtain ⟨⟨a, _⟩, ⟨b, _⟩, h⟩ := hP
+  exact ⟨⟨a - n, P.isStrictlyGE_shift a n (a - n) (by lia)⟩,
+    ⟨b - n, P.isStrictlyLE_shift b n (b - n) (by lia)⟩, fun i ↦ h (i + n)⟩
 
-private theorem eulerCharComplex_cone
-    {P Q : CochainComplex (ModuleCat.{u} R) ℤ} (f : P ⟶ Q)
-    (aP bP aQ bQ : ℤ)
-    (hGEP : P.IsStrictlyGE aP) (hLEP : P.IsStrictlyLE bP)
-    (hGEQ : Q.IsStrictlyGE aQ) (hLEQ : Q.IsStrictlyLE bQ)
-    (hfiniteP : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hprojectiveP : ∀ i : ℤ, Module.Projective R (P.X i))
-    (hfiniteQ : ∀ i : ℤ, Module.Finite R (Q.X i))
-    (hprojectiveQ : ∀ i : ℤ, Module.Projective R (Q.X i)) :
-    eulerCharComplex R (CochainComplex.mappingCone f)
-      (cone_finite R f hfiniteP hfiniteQ)
-      (cone_projective R f hprojectiveP hprojectiveQ) =
-    -eulerCharComplex R P hfiniteP hprojectiveP +
-      eulerCharComplex R Q hfiniteQ hprojectiveQ := by
-  change (∑ᶠ i : ℤ, (i.negOnePow : ℤ) •
-    K0.mk
-      ({ carrier := (CochainComplex.mappingCone f).X i
-         finite := cone_finite R f hfiniteP hfiniteQ i
-         projective := cone_projective R f hprojectiveP hprojectiveQ i } : FGProj R)) =
-    -(∑ᶠ i : ℤ, (i.negOnePow : ℤ) •
-      K0.mk ({ carrier := P.X i, finite := hfiniteP i, projective := hprojectiveP i } : FGProj R)) +
-    ∑ᶠ i : ℤ, (i.negOnePow : ℤ) •
-      K0.mk ({ carrier := Q.X i, finite := hfiniteQ i, projective := hprojectiveQ i } : FGProj R)
-  exact finsum_negOnePow_smul_of_succ_add R _ _ _
-    (cone_class_eq R f · hfiniteP hprojectiveP hfiniteQ hprojectiveQ)
-    (eulerSummand_finiteSupport R P aP bP hGEP hLEP hfiniteP hprojectiveP)
-    (eulerSummand_finiteSupport R Q aQ bQ hGEQ hLEQ hfiniteQ hprojectiveQ)
+private lemma mappingCone (hP : IsBoundedProjective P) (hQ : IsBoundedProjective Q) (f : P ⟶ Q) :
+    IsBoundedProjective (CochainComplex.mappingCone f) := by
+  obtain ⟨⟨a, _⟩, ⟨b, _⟩, h⟩ := hP
+  obtain ⟨⟨a', _⟩, ⟨b', _⟩, h'⟩ := hQ
+  exact ⟨⟨min (a - 1) a', CochainComplex.isStrictlyGE_mappingCone f a a' _⟩,
+    ⟨max (b - 1) b', CochainComplex.isStrictlyLE_mappingCone f b b' _⟩, fun i ↦
+      (finiteProjective R).prop_of_iso
+        (HomologicalComplex.homotopyCofiber.XIsoBiprod f i (i + 1) (by simp)).symm
+        (finiteProjective_biprod (h _) (h' _))⟩
 
-private theorem cone_isStrictlyGE
-    {P Q : CochainComplex (ModuleCat.{u} R) ℤ} (f : P ⟶ Q)
-    (aP aQ : ℤ) (hP : P.IsStrictlyGE aP) (hQ : Q.IsStrictlyGE aQ) :
-    (CochainComplex.mappingCone f).IsStrictlyGE (min (aP - 1) aQ) := by
-  rw [CochainComplex.isStrictlyGE_iff]
-  intro i hi
-  rw [CochainComplex.mappingCone.isZero_X_iff]
-  constructor
-  · let := hP
-    exact P.isZero_of_isStrictlyGE aP (i + 1) (by omega)
-  · let := hQ
-    exact Q.isZero_of_isStrictlyGE aQ i (by omega)
+private lemma eulerChar_mappingCone (hP : IsBoundedProjective P) (hQ : IsBoundedProjective Q)
+    (f : P ⟶ Q) : eulerChar (CochainComplex.mappingCone f) = -eulerChar P + eulerChar Q :=
+  finsum_negOnePow_smul_of_succ_add (fun i ↦
+    (cls_congr (HomologicalComplex.homotopyCofiber.XIsoBiprod f i (i + 1) (by simp))).trans
+      (cls_biprod (hP.term _) (hQ.term _))) hP.hasFiniteSupport hQ.hasFiniteSupport
 
-private theorem cone_isStrictlyLE
-    {P Q : CochainComplex (ModuleCat.{u} R) ℤ} (f : P ⟶ Q)
-    (bP bQ : ℤ) (hP : P.IsStrictlyLE bP) (hQ : Q.IsStrictlyLE bQ) :
-    (CochainComplex.mappingCone f).IsStrictlyLE (max (bP - 1) bQ) := by
-  rw [CochainComplex.isStrictlyLE_iff]
-  intro i hi
-  rw [CochainComplex.mappingCone.isZero_X_iff]
-  constructor
-  · let := hP
-    exact P.isZero_of_isStrictlyLE bP (i + 1) (by omega)
-  · let := hQ
-    exact Q.isZero_of_isStrictlyLE bQ i (by omega)
+/-- In a bounded acyclic complex of finite projective modules, a term is the direct sum of its
+cycles and the next cycles, if the latter are projective. -/
+private lemma exists_iso_biprod_cycles (hac : P.Acyclic) (i : ℤ)
+    (h : finiteProjective R (P.cycles (i + 1))) :
+    Nonempty (P.X i ≅ P.cycles i ⊞ P.cycles (i + 1)) :=
+  have := h.2
+  have hS := P.cyclesShortComplex_shortExact (show (ComplexShape.up ℤ).Rel i (i + 1) by simp)
+    (hac (i + 1))
+  have : Projective (P.cyclesShortComplex i (i + 1)).X₃ :=
+    inferInstanceAs (Projective (P.cycles (i + 1)))
+  ⟨hS.splittingOfProjective.isoBinaryBiproduct⟩
 
-private theorem acyclic_of_isZero_Q_obj
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    (P : CochainComplex (ModuleCat.{u} R) ℤ)
-    (h : IsZero (DerivedCategory.Q.obj P)) : P.Acyclic := by
-  intro i
-  exact (P.exactAt_iff_isZero_homology i).mpr
-    (((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) i).app P).isZero_iff.mp
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).map_isZero h))
+private lemma finiteProjective_cycles (hP : IsBoundedProjective P) (hac : P.Acyclic) (i : ℤ) :
+    finiteProjective R (P.cycles i) := by
+  obtain ⟨-, ⟨b, _⟩, h⟩ := hP
+  obtain hi | hi := le_total (b + 1) i
+  · exact finiteProjective_of_isZero (.of_mono (P.iCycles i) (P.isZero_of_isStrictlyLE b i hi))
+  · induction i, hi using Int.leInductionDown with
+    | base =>
+      exact finiteProjective_of_isZero (.of_mono (P.iCycles _)
+        (P.isZero_of_isStrictlyLE b _ (by lia)))
+    | pred i _ hi =>
+      rw [show i = i - 1 + 1 by lia] at hi
+      obtain ⟨e⟩ := exists_iso_biprod_cycles hac (i - 1) hi
+      have := (h (i - 1)).1
+      have := (h (i - 1)).2
+      let r := biprod.inl ≫ e.inv
+      let s := e.hom ≫ biprod.fst
+      have hr : r ≫ s = 𝟙 (P.cycles (i - 1)) := by simp [r, s]
+      have hrs : s.hom ∘ₗ r.hom = LinearMap.id := congrArg ModuleCat.Hom.hom hr
+      exact ⟨.of_surjective s.hom fun x ↦ ⟨r.hom x, DFunLike.congr_fun hrs x⟩,
+        .of_split r.hom s.hom hrs⟩
 
-private theorem cone_acyclic_of_isIso_Q_map
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    {P Q : CochainComplex (ModuleCat.{u} R) ℤ} (f : P ⟶ Q)
-    (h : IsIso (DerivedCategory.Q.map f)) :
-    (CochainComplex.mappingCone f).Acyclic := by
-  have hT := DerivedCategory.mappingCone_triangle_distinguished f
-  have hzero : IsZero ((DerivedCategory.Q.mapTriangle.obj
-      (CochainComplex.mappingCone.triangle f)).obj₃) :=
-    Triangle.isZero₃_of_isIso₁ _ hT h
-  exact acyclic_of_isZero_Q_obj R _ hzero
+/-- The Euler characteristic of a bounded acyclic complex of finite projective modules is zero. -/
+private lemma eulerChar_eq_zero (hP : IsBoundedProjective P) (hac : P.Acyclic) :
+    eulerChar P = 0 := by
+  have hZ := hP.finiteProjective_cycles hac
+  have hfin : Function.HasFiniteSupport fun i : ℤ ↦ (i.negOnePow : ℤ) • cls (P.cycles i) := by
+    obtain ⟨⟨a, _⟩, ⟨b, _⟩, -⟩ := hP
+    refine (Finset.finite_toSet (Finset.Icc a b)).subset fun i hi ↦ ?_
+    rw [Finset.coe_Icc]
+    refine ⟨not_lt.mp fun h ↦ hi ?_, not_lt.mp fun h ↦ hi ?_⟩
+    · simp [cls_of_isZero (.of_mono (P.iCycles i) (P.isZero_of_isStrictlyGE a i h))]
+    · simp [cls_of_isZero (.of_mono (P.iCycles i) (P.isZero_of_isStrictlyLE b i h))]
+  refine (finsum_negOnePow_smul_of_succ_add (fun i ↦ ?_) hfin hfin).trans (neg_add_cancel _)
+  obtain ⟨e⟩ := exists_iso_biprod_cycles hac i (hZ (i + 1))
+  rw [cls_congr e, cls_biprod (hZ i) (hZ (i + 1)), add_comm]
 
-private theorem exists_cochainMap_of_derivedMap
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    {P Q : CochainComplex (ModuleCat.{u} R) ℤ}
-    [P.IsKProjective] (g₀ : DerivedCategory.Q.obj P ⟶ DerivedCategory.Q.obj Q) :
-    ∃ f : P ⟶ Q, DerivedCategory.Q.map f = g₀ := by
-  let H := HomotopyCategory.quotient (ModuleCat.{u} R) (ComplexShape.up ℤ)
-  let η := DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)
-  let g : DerivedCategory.Qh.obj (H.obj P) ⟶ DerivedCategory.Qh.obj (H.obj Q) :=
-    (η.app P).hom ≫ g₀ ≫ (η.app Q).inv
-  obtain ⟨h, hh⟩ :=
-    (CochainComplex.IsKProjective.Qh_map_bijective P (H.obj Q)).surjective g
-  obtain ⟨f, rfl⟩ := H.map_surjective h
-  refine ⟨f, ?_⟩
-  apply (cancel_epi (η.app P).hom).mp
-  calc
-    (η.app P).hom ≫ DerivedCategory.Q.map f =
-        DerivedCategory.Qh.map (H.map f) ≫ (η.app Q).hom :=
-      (DerivedCategory.quotientCompQhIso_hom_naturality (C := ModuleCat.{u} R) f).symm
-    _ = (η.app P).hom ≫ g₀ := by
-      rw [hh]
-      simp [g, Category.assoc]
+variable [HasDerivedCategory.{w} (ModuleCat.{u} R)]
 
-private theorem eulerCharComplex_eq_of_derivedIso
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    {P Q : CochainComplex (ModuleCat.{u} R) ℤ}
-    (aP bP aQ bQ : ℤ)
-    (hGEP : P.IsStrictlyGE aP) (hLEP : P.IsStrictlyLE bP)
-    (hGEQ : Q.IsStrictlyGE aQ) (hLEQ : Q.IsStrictlyLE bQ)
-    (hfiniteP : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hprojectiveP : ∀ i : ℤ, Module.Projective R (P.X i))
-    (hfiniteQ : ∀ i : ℤ, Module.Finite R (Q.X i))
-    (hprojectiveQ : ∀ i : ℤ, Module.Projective R (Q.X i))
-    (e : DerivedCategory.Q.obj P ≅ DerivedCategory.Q.obj Q) :
-    eulerCharComplex R P hfiniteP hprojectiveP =
-      eulerCharComplex R Q hfiniteQ hprojectiveQ := by
-  have : P.IsKProjective := isKProjective_of_projective_X R P bP hLEP hprojectiveP
-  obtain ⟨f, hf⟩ := exists_cochainMap_of_derivedMap R e.hom
-  have hiso : IsIso (DerivedCategory.Q.map f) := by
-    rw [hf]
-    infer_instance
-  have hacyclic := cone_acyclic_of_isIso_Q_map R f hiso
-  have hzero := eulerCharComplex_eq_zero_of_acyclic R
-    (CochainComplex.mappingCone f)
-    (min (aP - 1) aQ) (max (bP - 1) bQ)
-    (cone_isStrictlyGE R f aP aQ hGEP hGEQ)
-    (cone_isStrictlyLE R f bP bQ hLEP hLEQ)
-    (cone_finite R f hfiniteP hfiniteQ)
-    (cone_projective R f hprojectiveP hprojectiveQ) hacyclic
-  rw [eulerCharComplex_cone R f aP bP aQ bQ hGEP hLEP hGEQ hLEQ
-    hfiniteP hprojectiveP hfiniteQ hprojectiveQ] at hzero
-  exact (eq_of_sub_eq_zero (by simpa only [neg_add_eq_sub] using hzero)).symm
+/-- The Euler characteristic depends only on the object of the derived category. -/
+private lemma eulerChar_eq_of_iso (hP : IsBoundedProjective P) (hQ : IsBoundedProjective Q)
+    (e : DerivedCategory.Q.obj P ≅ DerivedCategory.Q.obj Q) : eulerChar P = eulerChar Q := by
+  have := hP.isKProjective
+  obtain ⟨f, hf⟩ := CochainComplex.IsKProjective.Q_map_surjective P Q e.hom
+  have : QuasiIso f := (DerivedCategory.isIso_Q_map_iff_quasiIso _ f).mp (hf ▸ inferInstance)
+  have h := (hP.mappingCone hQ f).eulerChar_eq_zero
+    ((CochainComplex.quasiIso_iff_acyclic_mappingCone f).mp this)
+  rw [hP.eulerChar_mappingCone hQ f] at h
+  exact neg_add_eq_zero.mp h
 
-private theorem exists_eulerChar_representative
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    (K : DerivedCategory (ModuleCat.{u} R)) (hK : DCAG.Perfect.IsPerfect K) :
-    ∃ x : K0 R, ∃ (P : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ)
-      (hfinite : ∀ i : ℤ, Module.Finite R (P.X i))
-      (hprojective : ∀ i : ℤ, Module.Projective R (P.X i)),
-      P.IsStrictlyGE a ∧ P.IsStrictlyLE b ∧ Nonempty (K ≅ DerivedCategory.Q.obj P) ∧
-        x = eulerCharComplex R P hfinite hprojective := by
-  obtain ⟨P, a, b, hGE, hLE, hfinite, hprojective, e⟩ := hK
-  exact ⟨eulerCharComplex R P hfinite hprojective,
-    P, a, b, hfinite, hprojective, hGE, hLE, e, rfl⟩
+end IsBoundedProjective
 
+/-! ### The Euler characteristic of a perfect object -/
+
+variable [HasDerivedCategory.{w} (ModuleCat.{u} R)]
+
+private lemma exists_isBoundedProjective {K : DerivedCategory (ModuleCat.{u} R)}
+    (hK : IsPerfect K) : ∃ P, IsBoundedProjective P ∧ Nonempty (K ≅ DerivedCategory.Q.obj P) := by
+  obtain ⟨P, a, b, ha, hb, hf, hp, e⟩ := hK
+  exact ⟨P, ⟨⟨a, ha⟩, ⟨b, hb⟩, fun i ↦ ⟨hf i, hp i⟩⟩, e⟩
+
+/-- The Euler characteristic of a perfect object. -/
 private noncomputable def eulerCharPerfect
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    (K : {K : DerivedCategory (ModuleCat.{u} R) // DCAG.Perfect.IsPerfect K}) : K0 R :=
-  Classical.choose (exists_eulerChar_representative R K.1 K.2)
+    (K : {K : DerivedCategory (ModuleCat.{u} R) // IsPerfect K}) : K0 R :=
+  eulerChar (exists_isBoundedProjective K.2).choose
 
-private theorem eulerCharPerfect_eq
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    (K : DerivedCategory (ModuleCat.{u} R)) (hK : DCAG.Perfect.IsPerfect K)
-    (P : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ)
-    (hGE : P.IsStrictlyGE a) (hLE : P.IsStrictlyLE b)
-    (hfinite : ∀ i : ℤ, Module.Finite R (P.X i))
-    (hprojective : ∀ i : ℤ, Module.Projective R (P.X i))
-    (e : K ≅ DerivedCategory.Q.obj P) :
-    eulerCharPerfect R ⟨K, hK⟩ = eulerCharComplex R P hfinite hprojective := by
-  obtain ⟨Q, aQ, bQ, hfiniteQ, hprojectiveQ, hGEQ, hLEQ, ⟨eQ⟩, heq⟩ :=
-    Classical.choose_spec (exists_eulerChar_representative R K hK)
-  change Classical.choose (exists_eulerChar_representative R K hK) = _
-  rw [heq]
-  exact eulerCharComplex_eq_of_derivedIso R aQ bQ a b hGEQ hLEQ hGE hLE
-    hfiniteQ hprojectiveQ hfinite hprojective (eQ.symm ≪≫ e)
+private lemma eulerCharPerfect_eq {K : DerivedCategory (ModuleCat.{u} R)} (hK : IsPerfect K)
+    {P : CochainComplex (ModuleCat.{u} R) ℤ} (hP : IsBoundedProjective P)
+    (e : K ≅ DerivedCategory.Q.obj P) : eulerCharPerfect ⟨K, hK⟩ = eulerChar P :=
+  have h := (exists_isBoundedProjective hK).choose_spec
+  h.1.eulerChar_eq_of_iso hP (h.2.some.symm ≪≫ e)
 
-private theorem eulerCharPerfect_shift
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    (K : DerivedCategory (ModuleCat.{u} R)) (hK : DCAG.Perfect.IsPerfect K)
-    (n : ℤ) :
-    eulerCharPerfect R ⟨K⟦n⟧, perfect_shift R K hK n⟩ =
-      (n.negOnePow : ℤ) • eulerCharPerfect R ⟨K, hK⟩ := by
-  have hK' := hK
-  obtain ⟨P, a, b, hGE, hLE, hfinite, hprojective, ⟨e⟩⟩ := hK'
-  have hGES : (P⟦n⟧).IsStrictlyGE (a - n) := by
-    let := hGE
-    exact P.isStrictlyGE_shift a n (a - n) (by omega)
-  have hLES : (P⟦n⟧).IsStrictlyLE (b - n) := by
-    let := hLE
-    exact P.isStrictlyLE_shift b n (b - n) (by omega)
-  let eS : K⟦n⟧ ≅ DerivedCategory.Q.obj (P⟦n⟧) :=
-    (shiftFunctor (DerivedCategory (ModuleCat.{u} R)) n).mapIso e ≪≫
-      (DerivedCategory.Q.commShiftIso n).symm.app P
-  calc
-    _ = eulerCharComplex R (P⟦n⟧)
-        (finite_shift R P n hfinite) (projective_shift R P n hprojective) :=
-      eulerCharPerfect_eq R (K⟦n⟧) (perfect_shift R K hK n)
-        (P⟦n⟧) (a - n) (b - n) hGES hLES _ _ eS
-    _ = (n.negOnePow : ℤ) • eulerCharComplex R P hfinite hprojective :=
-      eulerCharComplex_shift R P n hfinite hprojective
-    _ = (n.negOnePow : ℤ) • eulerCharPerfect R ⟨K, hK⟩ := by
-      rw [eulerCharPerfect_eq R K hK P a b hGE hLE hfinite hprojective e]
+private lemma eulerCharPerfect_shift {K : DerivedCategory (ModuleCat.{u} R)} (hK : IsPerfect K)
+    (n : ℤ) (hKn : IsPerfect (K⟦n⟧)) :
+    eulerCharPerfect ⟨K⟦n⟧, hKn⟩ = (n.negOnePow : ℤ) • eulerCharPerfect ⟨K, hK⟩ := by
+  obtain ⟨P, hP, ⟨e⟩⟩ := exists_isBoundedProjective hK
+  rw [eulerCharPerfect_eq hK hP e, ← eulerChar_shift]
+  exact eulerCharPerfect_eq hKn (hP.shift n)
+    ((shiftFunctor _ n).mapIso e ≪≫ (DerivedCategory.Q.commShiftIso n).symm.app P)
 
-private theorem eulerCharPerfect_triangle
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    (T : Triangle (DerivedCategory (ModuleCat.{u} R)))
-    (hT : T ∈ distTriang (DerivedCategory (ModuleCat.{u} R)))
-    (h₁ : DCAG.Perfect.IsPerfect T.obj₁) (h₂ : DCAG.Perfect.IsPerfect T.obj₂)
-    (h₃ : DCAG.Perfect.IsPerfect T.obj₃) :
-    eulerCharPerfect R ⟨T.obj₂, h₂⟩ =
-      eulerCharPerfect R ⟨T.obj₁, h₁⟩ + eulerCharPerfect R ⟨T.obj₃, h₃⟩ := by
-  have h₁' := h₁
-  have h₂' := h₂
-  obtain ⟨P, aP, bP, hGEP, hLEP, hfiniteP, hprojectiveP, ⟨eP⟩⟩ := h₁'
-  obtain ⟨Q, aQ, bQ, hGEQ, hLEQ, hfiniteQ, hprojectiveQ, ⟨eQ⟩⟩ := h₂'
-  have : P.IsKProjective := isKProjective_of_projective_X R P bP hLEP hprojectiveP
-  let g : DerivedCategory.Q.obj P ⟶ DerivedCategory.Q.obj Q :=
-    eP.inv ≫ T.mor₁ ≫ eQ.hom
-  obtain ⟨f, hf⟩ := exists_cochainMap_of_derivedMap R g
-  have hcomm : T.mor₁ ≫ eQ.hom = eP.hom ≫ DerivedCategory.Q.map f := by
-    rw [hf]
-    simp [g]
-  let U := DerivedCategory.Q.mapTriangle.obj (CochainComplex.mappingCone.triangle f)
-  let eT : T ≅ U := isoTriangleOfIso₁₂ T U hT
-    (DerivedCategory.mappingCone_triangle_distinguished f) eP eQ hcomm
-  have e₃ : T.obj₃ ≅ DerivedCategory.Q.obj (CochainComplex.mappingCone f) :=
-    Triangle.π₃.mapIso eT
-  have hGEC := cone_isStrictlyGE R f aP aQ hGEP hGEQ
-  have hLEC := cone_isStrictlyLE R f bP bQ hLEP hLEQ
-  have h₁eq := eulerCharPerfect_eq R T.obj₁ h₁ P aP bP
-    hGEP hLEP hfiniteP hprojectiveP eP
-  have h₂eq := eulerCharPerfect_eq R T.obj₂ h₂ Q aQ bQ
-    hGEQ hLEQ hfiniteQ hprojectiveQ eQ
-  have h₃eq := eulerCharPerfect_eq R T.obj₃ h₃ (CochainComplex.mappingCone f)
-    (min (aP - 1) aQ) (max (bP - 1) bQ) hGEC hLEC
-    (cone_finite R f hfiniteP hfiniteQ)
-    (cone_projective R f hprojectiveP hprojectiveQ) e₃
-  rw [h₁eq, h₂eq, h₃eq,
-    eulerCharComplex_cone R f aP bP aQ bQ hGEP hLEP hGEQ hLEQ
-      hfiniteP hprojectiveP hfiniteQ hprojectiveQ]
-  abel
+private lemma eulerCharPerfect_triangle (T : Triangle (DerivedCategory (ModuleCat.{u} R)))
+    (hT : T ∈ distTriang _) (h₁ : IsPerfect T.obj₁) (h₂ : IsPerfect T.obj₂)
+    (h₃ : IsPerfect T.obj₃) :
+    eulerCharPerfect ⟨T.obj₂, h₂⟩ =
+      eulerCharPerfect ⟨T.obj₁, h₁⟩ + eulerCharPerfect ⟨T.obj₃, h₃⟩ := by
+  obtain ⟨P, hP, ⟨e⟩⟩ := exists_isBoundedProjective h₁
+  obtain ⟨Q, hQ, ⟨e'⟩⟩ := exists_isBoundedProjective h₂
+  have := hP.isKProjective
+  obtain ⟨f, hf⟩ := CochainComplex.IsKProjective.Q_map_surjective P Q (e.inv ≫ T.mor₁ ≫ e'.hom)
+  have hcomm : T.mor₁ ≫ e'.hom = e.hom ≫ DerivedCategory.Q.map f := by simp [hf]
+  let e₃ : T.obj₃ ≅ DerivedCategory.Q.obj (CochainComplex.mappingCone f) :=
+    Triangle.π₃.mapIso (isoTriangleOfIso₁₂ T
+      (DerivedCategory.Q.mapTriangle.obj (CochainComplex.mappingCone.triangle f)) hT
+      (DerivedCategory.mappingCone_triangle_distinguished f) e e' hcomm)
+  rw [eulerCharPerfect_eq h₁ hP e, eulerCharPerfect_eq h₂ hQ e',
+    eulerCharPerfect_eq h₃ (hP.mappingCone hQ f) e₃, hP.eulerChar_mappingCone hQ f,
+    add_neg_cancel_left]
 
-/-- **Stacks 0AFY.** Perfect complexes over `R` have an Euler characteristic in `K₀(R)` which
-changes by `(-1)ⁿ` under a shift by `n`, is additive in distinguished triangles, and is the
-alternating sum of the classes of the terms of every bounded finite-projective representative. -/
+/-- Perfect complexes over `R` have an Euler characteristic in `K₀(R)`.  It changes by `(-1)ⁿ` under
+the shift by `n`, is additive in distinguished triangles, and is the alternating sum of the classes
+of the terms of every bounded complex of finite projective modules that represents the object. -/
 @[stacks 0AFY, sga "6 0 3.1" "special case"]
-public theorem K0.exists_eulerChar_perfect (R : Type u) [CommRing R]
+public theorem exists_eulerChar_perfect (R : Type u) [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] :
     ∃ c : {K : DerivedCategory (ModuleCat.{u} R) // DCAG.Perfect.IsPerfect K} → K0 R,
       (∀ (K : DerivedCategory (ModuleCat.{u} R)) (hK : DCAG.Perfect.IsPerfect K) (n : ℤ),
@@ -684,15 +352,13 @@ public theorem K0.exists_eulerChar_perfect (R : Type u) [CommRing R]
         Nonempty (K ≅ DerivedCategory.Q.obj P) →
         c ⟨K, hK⟩ = ∑ i ∈ Finset.Icc a b,
           (i.negOnePow : ℤ) • K0.mk
-            ({ carrier := P.X i, finite := hfinite i, projective := hprojective i } : FGProj R))
-    := by
-  refine ⟨eulerCharPerfect R, ?_, ?_, ?_⟩
-  · intro K hK n
-    exact ⟨perfect_shift R K hK n, eulerCharPerfect_shift R K hK n⟩
-  · intro T hT h₁ h₂ h₃
-    exact eulerCharPerfect_triangle R T hT h₁ h₂ h₃
-  · intro K hK P a b hGE hLE hfinite hprojective ⟨e⟩
-    rw [eulerCharPerfect_eq R K hK P a b hGE hLE hfinite hprojective e]
-    exact eulerCharComplex_eq_sum R P a b hGE hLE hfinite hprojective
+            ({ carrier := P.X i, finite := hfinite i, projective := hprojective i } :
+              FGProj R)) := by
+  refine ⟨eulerCharPerfect, fun K hK n ↦ ?_, eulerCharPerfect_triangle,
+    fun K hK P a b hGE hLE hf hp ⟨e⟩ ↦ ?_⟩
+  · have hKn : IsPerfect (K⟦n⟧) := ObjectProperty.le_shift IsPerfect n K hK
+    exact ⟨hKn, eulerCharPerfect_shift hK n hKn⟩
+  · rw [eulerCharPerfect_eq hK ⟨⟨a, hGE⟩, ⟨b, hLE⟩, fun i ↦ ⟨hf i, hp i⟩⟩ e, eulerChar_eq_sum P a b]
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [cls_eq_mk _ (hf i) (hp i)]
 
-end
+end K0

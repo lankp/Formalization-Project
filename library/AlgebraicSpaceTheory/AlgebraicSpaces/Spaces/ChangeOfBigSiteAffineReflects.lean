@@ -2,40 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChangeOfBigSiteAffineReflects.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSiteEnlargement
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.ChangeBigSiteGroupoid
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Affine
 
 /-!
-# Affineness of a morphism of algebraic spaces reflects along a change of big site
-
-Let `B ⊆ B'` be big fppf sites and `S` a scheme of `B`. A morphism `f : X ⟶ Y` of algebraic
-spaces over `S` defined using `B` is affine (Stacks 03WF) as soon as its image under the inverse
-image `AlgebraicGeometry.changeBigSite` (Stacks 04W1) is.
+# The inverse image on a larger big fppf site reflects affine morphisms
 
 ## Main results
 
-* `AlgebraicGeometry.isAffineHom_of_isAffineHom_changeBigSite`: affineness reflects along
-  `AlgebraicGeometry.changeBigSite`.
-
-## Implementation notes
-
-Given an affine object `Z` of `B` over `S` and a map `g : h_Z ⟶ Y`, the fibre product
-`X ×_Y h_Z` is an algebraic space, and the inverse image carries its cartesian square to a
-cartesian square (`AlgebraicGeometry.isPullback_hom_map_fibreProduct_changeBigSite`). The inverse
-image of `h_Z` is `h_Z` read in `B'` (`AlgebraicGeometry.changeBigSiteYonedaIso`), so the
-hypothesis represents the inverse image of `X ×_Y h_Z` by an affine object of `B'`. An algebraic
-space whose inverse image is representable is representable
-(`AlgebraicGeometry.isRepresentable_of_isRepresentable_changeBigSite`), and its representing
-object has the same underlying scheme as the affine object above, by Yoneda; so it is affine.
+* `AlgebraicGeometry.isAffineHom_of_isAffineHom_changeBigSite`
 
 ## References
 
-* [Stacks Project, Tag 03WF](https://stacks.math.columbia.edu/tag/03WF)
+* [Stacks Project, Tag 03WE](https://stacks.math.columbia.edu/tag/03WE)
 * [Stacks Project, Tag 04W1](https://stacks.math.columbia.edu/tag/04W1)
 -/
 
@@ -50,8 +33,29 @@ namespace AlgebraicGeometry
 variable (B B' : BigFppfSite.{u}) (h : IsContained (τ := .fppf) B B') (S : Scheme.{u})
   (hS : B.Contains S)
 
-/-- **Affineness reflects along enlarging the big fppf site.** A morphism of algebraic spaces
-over `S` is affine as soon as its inverse image on the enlarged big fppf site is. -/
+/-- An algebraic space over `S` is an affine scheme if its inverse image on a larger big fppf site
+is. -/
+private theorem exists_isAffine_of_iso_changeBigSite (P : AlgebraicSpaces B S hS)
+    (W : BigAffineFppf B' S (largerContains h hS))
+    (e : ((changeBigSite B B' h S hS).obj P).obj ≅
+      yoneda.obj ((BigAffineFppf.inclusion B' S (largerContains h hS)).obj W)) :
+    ∃ T : BigFppfOver B S hS, IsAffine ((BigFppfOver.toScheme B S hS).obj T) ∧
+      Nonempty (yoneda.obj T ≅ P.obj) := by
+  let hS' : B'.Contains S := largerContains h hS
+  have : P.obj.IsRepresentable := isRepresentable_of_isRepresentable_changeBigSite B B' h S hS P
+    (Functor.IsRepresentable.mk' e.symm)
+  let T : BigFppfOver B S hS := P.obj.reprX
+  let eP : (schemeSpaceFunctor B S hS).obj T ≅ P := ObjectProperty.isoMk _ P.obj.reprW
+  let eTW : (inclusionOver h S hS).obj T ≅ (BigAffineFppf.inclusion B' S hS').obj W :=
+    Yoneda.fullyFaithful.preimageIso (changeBigSiteObjYonedaIso B B' h S hS T ≪≫
+      (ObjectProperty.ι (fun G ↦ IsAlgebraicSpace B' S hS' G)).mapIso
+        ((changeBigSite B B' h S hS).mapIso eP) ≪≫ e)
+  have : IsAffine ((BigFppfOver.toScheme B' S hS').obj
+    ((BigAffineFppf.inclusion B' S hS').obj W)) := W.property
+  exact ⟨T, IsAffine.of_isIso ((BigFppfOver.toScheme B' S hS').mapIso eTW).hom, ⟨P.obj.reprW⟩⟩
+
+/-- A morphism of algebraic spaces over `S` is affine if its inverse image on a larger big fppf site
+is. -/
 theorem isAffineHom_of_isAffineHom_changeBigSite {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : Space.IsAffineHom B' S (largerContains h hS)
       ((changeBigSite B B' h S hS).map f).hom) :
@@ -63,36 +67,15 @@ theorem isAffineHom_of_isAffineHom_changeBigSite {X Y : AlgebraicSpaces B S hS} 
   let Zo : BigFppfOver B S hS := (BigAffineFppf.inclusion B S hS).obj Z
   let gA : (schemeSpaceFunctor B S hS).obj Zo ⟶ Y := ObjectProperty.homMk g
   let P := AlgebraicSpaces.fiberProduct B S hS f gA
-  let Z' : BigAffineFppf B' S hS' := ⟨i.obj Zo, Z.property⟩
-  let eZ := changeBigSiteYonedaIso B B' h S hS Zo
-  let g' : yoneda.obj ((BigAffineFppf.inclusion B' S hS').obj Z') ⟶ (F.obj Y).obj :=
-    eZ.hom ≫ (F.map gA).hom
-  obtain ⟨W', p', q', hW'⟩ := hf Z' g'
-  have sq' : IsPullback
-      (F.map (ObjectProperty.homMk (pullback.fst f.hom gA.hom) : P ⟶ X)).hom
-      ((F.map (ObjectProperty.homMk (pullback.snd f.hom gA.hom) : P ⟶ _)).hom ≫ eZ.inv)
-      (F.map f).hom g' :=
-    (isPullback_hom_map_fibreProduct_changeBigSite B B' h S hS f gA).of_iso (Iso.refl _)
-      (Iso.refl _) eZ.symm (Iso.refl _) rfl ((Category.id_comp _).symm) rfl
-      (Iso.inv_hom_id_assoc eZ _).symm
+  let eZ := changeBigSiteObjYonedaIso B B' h S hS Zo
+  obtain ⟨W', p', q', hW'⟩ := hf ⟨i.obj Zo, Z.property⟩ (eZ.hom ≫ (F.map gA).hom)
+  have sq := (isPullback_hom_map_fibreProduct_changeBigSite B B' h S hS f gA).of_iso (Iso.refl _)
+    (Iso.refl _) eZ.symm (Iso.refl _) rfl (Category.id_comp _).symm rfl
+    (Iso.inv_hom_id_assoc eZ _).symm
   let e : (F.obj P).obj ≅ yoneda.obj ((BigAffineFppf.inclusion B' S hS').obj W') :=
-    sq'.isoIsPullback _ _ hW'
-  have hrep : P.obj.IsRepresentable :=
-    isRepresentable_of_isRepresentable_changeBigSite B B' h S hS P
-      (Functor.IsRepresentable.mk' e.symm)
-  let T : BigFppfOver B S hS := P.obj.reprX
-  let eT : yoneda.obj T ≅ P.obj := P.obj.reprW
-  let eP : (schemeSpaceFunctor B S hS).obj T ≅ P := ObjectProperty.isoMk _ eT
-  let eY : yoneda.obj (i.obj T) ≅ yoneda.obj ((BigAffineFppf.inclusion B' S hS').obj W') :=
-    changeBigSiteYonedaIso B B' h S hS T ≪≫
-      (ObjectProperty.ι (fun G => IsAlgebraicSpace B' S hS' G)).mapIso (F.mapIso eP) ≪≫ e
-  let eTW : i.obj T ≅ (BigAffineFppf.inclusion B' S hS').obj W' :=
-    Yoneda.fullyFaithful.preimageIso eY
-  have hTaff : IsAffine ((BigFppfOver.toScheme B S hS).obj T) :=
-    @IsAffine.of_isIso _ _ ((BigFppfOver.toScheme B' S hS').mapIso eTW).hom (Iso.isIso_hom _)
-      W'.property
-  let W : BigAffineFppf B S hS := ⟨T, hTaff⟩
-  refine ⟨W, eT.hom ≫ pullback.fst f.hom g,
+    sq.isoIsPullback _ _ hW'
+  obtain ⟨T, hT, ⟨eT⟩⟩ := exists_isAffine_of_iso_changeBigSite B B' h S hS P W' e
+  refine ⟨⟨T, hT⟩, eT.hom ≫ pullback.fst f.hom g,
     Yoneda.fullyFaithful.preimage (eT.hom ≫ pullback.snd f.hom g), ?_⟩
   refine (IsPullback.of_hasPullback f.hom g).of_iso eT.symm (Iso.refl _) (Iso.refl _)
     (Iso.refl _) (Iso.inv_hom_id_assoc eT _).symm ?_ (by simp) (by simp)
@@ -100,5 +83,3 @@ theorem isAffineHom_of_isAffineHom_changeBigSite {X Y : AlgebraicSpaces B S hS} 
   exact (Iso.inv_hom_id_assoc eT _).symm
 
 end AlgebraicGeometry
-
-end

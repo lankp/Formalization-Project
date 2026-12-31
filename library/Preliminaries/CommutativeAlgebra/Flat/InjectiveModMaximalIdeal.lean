@@ -2,36 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/InjectiveModMaximalIdeal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.Flat.LocalCriterionEssFP
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Injectivity and flatness of the cokernel from injectivity modulo the maximal ideal
+# Maps that are injective modulo the maximal ideal
 
-Let `R → S` be a local homomorphism of local rings with `S` essentially of finite presentation
-over `R`, let `𝔪` be the maximal ideal of `R` and let `u : M → N` be a map of `S`-modules with `M`
-finite over `S` and `N` of finite presentation over `S` and flat over `R`. If
-`ū : M/𝔪M → N/𝔪N` is injective, then `N/u(M)` is flat over `R`, and if moreover `Ker u` is a
-finite `S`-module, then `u` is injective.
+Let `R → S` be a local homomorphism of local rings, essentially of finite presentation, and let
+`u : M → N` be a map of `S`-modules with `M` finite and `N` of finite presentation over `S` and flat
+over `R`.
 
 ## Main results
 
-* `Module.Flat.flat_quotient_range_of_injective_mapQ_maximalIdeal`: if `ū` is injective, then
-  `N/u(M)` is flat over `R`.
-* `CategoryTheory.isLocalHom_map_of_isLocalHom_app`: if the components of a cone from a diagram
-  of commutative rings to a ring are local homomorphisms, then so are the transition maps.
+* `Module.Flat.flat_quotient_range_of_injective_mapQ_maximalIdeal`: if `M/𝔪M → N/𝔪N` is injective,
+  then `N/u(M)` is flat over `R`.
 
-## Implementation notes
-
-The fibre `M/𝔪M` is the quotient `M ⧸ 𝔪 • (⊤ : Submodule R M)`, and `ū` is the map
-`Submodule.mapQ` of `u.restrictScalars R` between two such quotients, the required inclusion being
-`Submodule.smul_top_le_comap_smul_top`. The submodules `𝔪 • (⊤ : Submodule R M)` and
-`(𝔪S) • (⊤ : Submodule S M)` have the same elements, so nothing is lost by taking the quotient
-over `R` rather than over `S`.
+If moreover `Ker u` is finite over `S`, then `u` is injective.
 
 ## References
 
@@ -168,11 +158,10 @@ private lemma injective_smulOfTensor_quotient_range [Module.Flat R N] (I : Ideal
 variable [IsLocalRing R] [IsLocalRing S] [IsLocalHom (algebraMap R S)] [Module.Finite S M]
   [Module.FinitePresentation S N]
 
-/-- Let `R → S` be a local homomorphism of local rings with `S` essentially of finite presentation
-over `R`, let `𝔪` be the maximal ideal of `R`, and let `u : M → N` be a map of `S`-modules with `M`
-finite over `S`, `N` of finite presentation over `S` and `N` flat over `R`. If
-`ū : M/𝔪M → N/𝔪N` is injective, then `N/u(M)` is flat over `R`. -/
-public theorem flat_quotient_range_of_injective_mapQ_maximalIdeal [Module.Flat R N]
+/-- Let `R → S` be a local homomorphism of local rings, essentially of finite presentation, and let
+`u : M → N` be a map of `S`-modules with `M` finite and `N` of finite presentation over `S` and flat
+over `R`. If `M/𝔪M → N/𝔪N` is injective, then `N/u(M)` is flat over `R`. -/
+theorem flat_quotient_range_of_injective_mapQ_maximalIdeal [Module.Flat R N]
     (hS : (algebraMap R S).EssentiallyOfFinitePresentation) (u : M →ₗ[S] N)
     (hu :
       Function.Injective
@@ -187,7 +176,7 @@ public theorem flat_quotient_range_of_injective_mapQ_maximalIdeal [Module.Flat R
     rw [Submodule.ker_mkQ, ← Submodule.map_top]
     exact (Module.Finite.fg_top (R := S) (M := M)).map u
   refine
-    Module.Flat.of_rTensor_subtype_injective_of_flat_quotient_of_essentiallyOfFinitePresentation S
+    Module.Flat.of_rTensor_injective_of_flat_quotient_of_essFinitePresentation S
       _ hS (maximalIdeal R) (maximalIdeal.isMaximal R).ne_top ?_ ?_
   · have h := injective_smulOfTensor_quotient_range (maximalIdeal R) u hu
     rw [smulOfTensor, LinearMap.coe_comp] at h
@@ -197,15 +186,3 @@ public theorem flat_quotient_range_of_injective_mapQ_maximalIdeal [Module.Flat R
 end Flatness
 
 end Module.Flat
-
-/-- If every component `A i → R` of a cone `ρ` from a diagram `A` of commutative rings is a local
-homomorphism, then so is every transition map `A i → A j`. -/
-public lemma CategoryTheory.isLocalHom_map_of_isLocalHom_app {Λ : Type u} [Preorder Λ]
-    {A : Λ ⥤ CommRingCat.{u}} {R : Type u} [CommRing R]
-    (ρ : A ⟶ (Functor.const Λ).obj (CommRingCat.of R)) (hρ : ∀ i, IsLocalHom (ρ.app i).hom)
-    ⦃i j : Λ⦄ (h : i ⟶ j) : IsLocalHom (A.map h).hom := by
-  have hnat : A.map h ≫ ρ.app j = ρ.app i := by simp
-  refine ⟨fun a ha => ?_⟩
-  have h2 : (ρ.app j).hom ((A.map h).hom a) = (ρ.app i).hom a := by
-    rw [← hnat]; rfl
-  exact (hρ i).map_nonunit a (h2 ▸ ha.map (ρ.app j).hom)

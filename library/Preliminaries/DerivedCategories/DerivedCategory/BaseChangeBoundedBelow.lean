@@ -2,46 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/BaseChangeBoundedBelow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorPlusComparisons
 
 /-!
-# Base change for right derived functors on the bounded below derived categories
-
-Let `A`, `A'`, `B`, `B'` be abelian categories with derived categories, with `A`, `A'`, `B`
-having enough injectives, let `α : A ⥤ A'` and `β : B ⥤ B'` be exact, and let `F : A ⥤ B`,
-`F' : A' ⥤ B'` be additive, with an isomorphism `α ⋙ F' ≅ F ⋙ β`. If `α` carries every
-injective object of `A` to an object right acyclic for `F'`, then
-
-`Dα ⋙ RF' ≅ RF ⋙ Dβ` as functors `D⁺(A) ⥤ D⁺(B')`,
-
-where `Dα`, `Dβ` are the functors on bounded below derived categories induced by the exact
-functors `α`, `β`, and `RF`, `RF'` are the right derived functors on `D⁺`.
-
-This is the bounded below counterpart of
-`DCAG.Cohomology.UnboundedComplexes.derivedBaseChangeIso`, which assumes instead that `α`
-preserves K-injectivity of complexes.
-
-## Main definitions
-
-* `CategoryTheory.Functor.rightDerivedFunctorPlusIsoMapDerivedCategoryPlus`: for an exact
-  functor the right derived functor on `D⁺` is the induced functor.
-* `DCAG.Cohomology.BoundedBelowComplexes.derivedBaseChangePlusIso`: the base change
-  isomorphism `Dα ⋙ RF' ≅ RF ⋙ Dβ`.
+# Acyclic objects for an exact functor
 
 ## Main results
 
 * `CategoryTheory.Functor.rightAcyclic_of_exact`: every object is right acyclic for an exact
-  functor.
-
-## References
-
-* [Stacks, Tag 015E], Leray's acyclicity lemma
-* [Stacks, Tag 015M], the composition of right derived functors
--/
+functor.  -/
 
 @[expose] public noncomputable section
 
@@ -75,7 +49,8 @@ def rightDerivedFunctorPlusIsoMapDerivedCategoryPlus :
     (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh)
     F.rightDerivedFunctorPlus F.mapDerivedCategoryPlus (Iso.refl _)
 
-/-- Every object is right acyclic for an exact functor. -/
+/-- Every object of an abelian category with enough injectives is right acyclic for an exact
+functor. -/
 theorem rightAcyclic_of_exact (X : A) : F.rightAcyclic X := by
   have : IsIso F.rightDerivedFunctorPlusUnith :=
     isIso_rightDerivedFunctorPlusUnit_of_preservesHomology F

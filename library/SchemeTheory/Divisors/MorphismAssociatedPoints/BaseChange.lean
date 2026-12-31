@@ -2,77 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/MorphismAssociatedPoints/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
-public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.AlgebraicGeometry.Stalk
-public import Mathlib.Topology.Sheaves.Limits
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Support
+public import Preliminaries.CommutativeAlgebra.Serre.Defs
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.Topology.Constructible.MeetConstructible
+public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
 public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
-import SchemeTheory.Divisors.AssociatedPoints.PullbackStalk
-public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
-public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
 public import SchemeTheory.Divisors.MorphismAssociatedPoints.Flat
 public import SchemeTheory.Divisors.RelativeAssassin.TensorPullback
 public import SchemeTheory.MoreOnFlatness.RelativelyPure.BaseChange
-public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.MorphismsOfSchemes.AssociatedPointsPullback
 public import SchemeTheory.MorphismsOfSchemes.ConstructibleAssociatedPointsLocus
-public import SchemeTheory.MoreOnMorphisms.Basic
 public import SchemeTheory.Schemes.BaseChange.Points
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
 public import SchemeTheory.Varieties.Defs.Dimension.NoetherianFibre
 public import SchemeTheory.Varieties.Defs.Fibre
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.Basic
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.StalkTensor
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.TorOneAndSkyscraper
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.FlatIffTorOne
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.FieldExtension
-public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Support
-public import Preliminaries.CommutativeAlgebra.Serre.Defs
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-public import Preliminaries.SheavesOfModules.Quasicoherent
-public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
-public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
+import Preliminaries.Tags.StacksAttribute
+import SchemeTheory.Divisors.AssociatedPoints.PullbackStalk
 
 /-!
-# The relative assassin under arbitrary base change
+# The relative assassin under base change
 
-Let `f : X ⟶ S` be locally of finite type, let `g : S' ⟶ S` be arbitrary, and let `F` be a
-quasi-coherent `𝒪_X`-module. A point `x'` of `X' = X ×_S S'` belongs to the relative assassin of
-the pullback of `F` to `X'` exactly when its image `x` in `X` belongs to the relative assassin of
-`F` and the point of `Spec (κ(x) ⊗_{κ(s)} κ(s'))` that `x'` determines is the generic point of an
-irreducible component.
+Let `f : X ⟶ S` be locally of finite type, `g : S' ⟶ S` a morphism and `F` a quasi-coherent module
+on `X`. A point `x'` of `X ×_S S'` over `x`, `s'` and `s` lies in the relative assassin of the
+pullback of `F` if and only if `x` lies in that of `F` and the point of `Spec (κ(x) ⊗ κ(s'))` given
+by `x'` is the generic point of an irreducible component. The map between the fibers is flat, and
+the tensor product over `κ(s)` is Cohen–Macaulay, so its associated primes are minimal.
 
 ## Main results
 
-* `AlgebraicGeometry.mem_relativeAssassin_pullback_iff` characterizes the relative assassin after
-  arbitrary base change.
-
-## Implementation notes
-
-The proof reduces the statement to the fibres over the image `s'` of `x'` in `S'`. The fibre of
-`pullback.snd f g` over `s'` maps to the fibre of `f` over `g s'`, and that map is flat, being a
-base change of `Spec (κ(s') ⊗ -)` along a field extension. Bourbaki's lemma on the associated
-points of a flat tensor product (Stacks 05DB,
-`AlgebraicGeometry.associatedPoints_tensor_pullback_eq_relativeAssassin`)
-applied to that map and to the structure sheaf of the fibre expresses the
-associated points of the restriction of `F` to the fibre over `s'` as a union over the associated
-points of the restriction of `F` to the fibre over `g s'`.
-
-The remaining ingredient identifies the fibre of that map over a point `y` with
-`Spec (κ(y) ⊗_{κ(g s')} κ(s'))` and the associated points of the structure sheaf of a Noetherian
-Cohen-Macaulay affine scheme with the generic points of its irreducible components; the tensor
-product of residue fields is Cohen-Macaulay because `f` is locally of finite type.
-
-For `x' : X ×_S S'`, `Scheme.Pullback.Triplet.ofPoint x'` packages its images `x`, `s'` and `s`.
-Its `tensor` is canonically `κ(x) ⊗[κ(s)] κ(s')`, and `Scheme.Pullback.SpecOfPoint x'` is the
-point corresponding to `x'` under the fibre-product point classification.
+* `AlgebraicGeometry.mem_relativeAssassin_pullback_iff`
 
 ## References
 
@@ -87,16 +51,16 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Fibres of a base-changed morphism -/
+/-! ### Fibers after base change -/
 
-/-- The canonical morphism from a fibre of the base-changed morphism `pullback.snd f g` to the
-corresponding fibre of `f`. -/
+/-- The morphism from the fiber of `X ×_S S' ⟶ S'` over `s'` to the fiber of `f` over `g s'`. -/
 private noncomputable def fiberBaseChangeFiberMap {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S)
     (s' : S') : (pullback.snd f g).fiber s' ⟶ f.fiber (g s') :=
   pullback.map _ _ _ _ (pullback.fst f g)
     (Spec.map (g.residueFieldMap s')) g (by simp [pullback.condition]) (by simp)
 
-/-- `AlgebraicGeometry.fiberPullbackIso` is compatible with `fiberBaseChangeFiberMap`. -/
+/-- The isomorphism `fiberPullbackIso f g s'` is compatible with `fiberBaseChangeFiberMap f g s'`.
+-/
 private lemma fiberPullbackIso_hom_fst {X S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (s' : S') :
     (fiberPullbackIso f g s').hom ≫
@@ -105,8 +69,7 @@ private lemma fiberPullbackIso_hom_fst {X S S' : Scheme.{u}}
   (isPullback_fiberToSpecResidueField_of_isPullback
     (IsPullback.of_hasPullback f g) s').isoPullback_hom_fst
 
-/-- The morphism between fibres is compatible with the fibre inclusions and the first
-projection. -/
+/-- The morphism between the fibers is compatible with the projection to `X`. -/
 private lemma fiberBaseChangeFiberMap_fiberι {X S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (s' : S') :
     fiberBaseChangeFiberMap f g s' ≫ f.fiberι (g s') =
@@ -114,15 +77,15 @@ private lemma fiberBaseChangeFiberMap_fiberι {X S S' : Scheme.{u}}
   unfold fiberBaseChangeFiberMap Scheme.Hom.fiberι
   exact pullback.lift_fst _ _ _
 
-/-- A point of a fibre of `pullback.snd f g` and its image in the fibre of `f` have the same image
-in `X`. -/
+/-- A point of the fiber over `s'` and its image in the fiber over `g s'` have the same image in
+`X`. -/
 private lemma apply_fiberι_fiberBaseChangeFiberMap {X S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (s' : S') (z : (pullback.snd f g).fiber s') :
     f.fiberι (g s') (fiberBaseChangeFiberMap f g s' z) =
       pullback.fst f g ((pullback.snd f g).fiberι s' z) :=
   congrArg (fun k : _ ⟶ X ↦ k z) (fiberBaseChangeFiberMap_fiberι f g s')
 
-/-- The morphism between fibres is flat: it is a base change of a field extension. -/
+/-- The morphism between the fibers is flat. -/
 private theorem fiberBaseChangeFiberMap_flat {X S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (s' : S') :
     Flat (fiberBaseChangeFiberMap f g s') := by
@@ -136,13 +99,13 @@ private theorem fiberBaseChangeFiberMap_flat {X S S' : Scheme.{u}}
   have hp : Flat (pullback.fst (f.fiberToSpecResidueField (g s')) q) := by
     have : MorphismProperty.IsStableUnderBaseChangeAlong
         (P := @Flat) (f.fiberToSpecResidueField (g s')) :=
-      ⟨fun pb h => Flat.isStableUnderBaseChange.of_isPullback pb h⟩
+      ⟨fun pb h ↦ Flat.isStableUnderBaseChange.of_isPullback pb h⟩
     exact MorphismProperty.pullback_fst (f.fiberToSpecResidueField (g s')) q hq
   rw [← fiberPullbackIso_hom_fst f g s']
   infer_instance
 
-/-- Restricting a module to a fibre of the base-changed morphism agrees with restricting its
-pullback to the corresponding fibre of the original morphism. -/
+/-- The restriction to the fiber over `s'` of the pullback of `F` is the pullback of the restriction
+of `F` to the fiber over `g s'`. -/
 private noncomputable def fiberModuleComparisonIso {X S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (s' : S') (F : X.Modules) :
     ((Scheme.Modules.pullback ((pullback.snd f g).fiberι s')).obj
@@ -155,10 +118,9 @@ private noncomputable def fiberModuleComparisonIso {X S S' : Scheme.{u}}
       ((Scheme.Modules.pullbackComp (fiberBaseChangeFiberMap f g s')
         (f.fiberι (g s'))).app F).symm
 
-/-! ### Residue fields at points of a fibre -/
+/-! ### Residue fields at points of a fiber -/
 
-/-- The inclusion of a fibre induces an isomorphism on residue fields at every point of the
-fibre. -/
+/-- The inclusion of a fiber induces isomorphisms of residue fields. -/
 private lemma fiberι_residueFieldMap_isIso {X S : Scheme.{u}} (f : X ⟶ S)
     (s : S) (y : f.fiber s) : IsIso ((f.fiberι s).residueFieldMap y) := by
   let g := S.fromSpecResidueField s
@@ -189,20 +151,12 @@ private lemma fiberι_residueFieldMap_isIso {X S : Scheme.{u}} (f : X ⟶ S)
 
 /-! ### Associated primes and associated points -/
 
-/-- Being an associated prime in the exact-annihilator sense is invariant under a linear
-equivalence: a linear equivalence preserves the annihilator of an element. -/
-private alias isAssociatedPrimeStacks_congr_linearEquiv :=
-    DCAG.Divisors.isAssociatedPrimeStacks_of_linearEquiv_iff
-
-/-- Tensoring with the structure sheaf, regarded as a module over itself, does nothing. -/
+/-- The tensor product of the structure sheaf with a module is the module. -/
 private noncomputable def tensorSheafUnitIso (X : RingedSpace.{u, u})
     (G : SheafOfModules.{u} (structureSheafRing X)) :
     (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
         ((SheafOfModules.unit (structureSheafRing X)))).obj (G)) ≅ G := by
-  -- `PresheafOfModules.monoidalCategory` is keyed on `𝒪 ⋙ forget₂ CommRingCat RingCat`, and
-  -- `(structureSheafRing X).obj` is a projection; `structureSheafRing` is
-  -- `@[instance_reducible]` rather than `@[reducible]`, so the goal is not keyed to that
-  -- instance and search does not retrieve it. The two presheaves of rings are equal by `rfl`.
+  -- The monoidal structure is stated for the same presheaf of rings, written as a composite.
   letI : MonoidalCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=
     inferInstanceAs (MonoidalCategory
       (PresheafOfModules.{u} (X.presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u})))
@@ -211,16 +165,15 @@ private noncomputable def tensorSheafUnitIso (X : RingedSpace.{u, u})
     (asIso (DCAG.SheafOfModules.Tensor.sheafificationAdjunction
       ⟨X.presheaf, X.IsSheaf⟩).counit).app G
 
-/-! ### The tensor comparison at a point of a fibre -/
+/-! ### The fiber over a point of a fiber -/
 
-/-- The triplet of points of `X`, `S'` and `S` determined by a point `y` of the fibre of `f` over
-`g s'`, together with `s'`. -/
+/-- The points of `X`, `S'` and `S` given by a point of the fiber of `f` over `g s'`. -/
 private noncomputable abbrev fiberTriplet {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S)
     (s' : S') (y : f.fiber (g s')) : Scheme.Pullback.Triplet f g :=
   ⟨f.fiberι (g s') y, s', g s', f.apply_fiberι (g s') y, rfl⟩
 
-/-- The structural morphism of the fibre of `f` over `g s'`, read on the residue field of a point
-`y` of that fibre, factors through the residue field of the image of `y` in `X`. -/
+/-- The morphism from the residue field of a point `y` of a fiber to that of `g s'` factors through
+the residue field of the image of `y` in `X`. -/
 private lemma fromSpecResidueField_fiberToSpecResidueField {X S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (s' : S') (y : f.fiber (g s')) :
     (f.fiber (g s')).fromSpecResidueField y ≫ f.fiberToSpecResidueField (g s') =
@@ -240,8 +193,8 @@ private lemma fromSpecResidueField_fiberToSpecResidueField {X S S' : Scheme.{u}}
     congrArg (fun k : Spec ((f.fiber (g s')).residueField y) ⟶ X ↦ k ≫ f)
       ((f.fiberι (g s')).SpecMap_residueFieldMap_fromSpecResidueField y).symm
 
-/-- The fibre of `fiberBaseChangeFiberMap f g s'` over `y` sits in the pullback square whose
-corners are the residue fields of `y`, of `s'` and of `g s'`. -/
+/-- The fiber over `y` of the morphism between the fibers is the fiber product of the residue fields
+of `y` and `s'`. -/
 private lemma isPullback_pointFiber {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S) (s' : S')
     (y : f.fiber (g s')) :
     IsPullback
@@ -267,8 +220,7 @@ private lemma isPullback_pointFiber {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' 
   have hpaste := hinner.paste_horiz hright
   rwa [Category.comp_id] at hpaste
 
-/-- The defining pullback square of the residue-field tensor product attached to `y`, with its
-right-hand leg in the spelling `isPullback_pointFiber` uses. -/
+/-- The spectrum of the tensor product of the residue fields is their fiber product. -/
 private lemma isPullback_specMap_tensor_fiberTriplet {X S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (s' : S') (y : f.fiber (g s')) :
     IsPullback (Spec.map (fiberTriplet f g s' y).tensorInl)
@@ -281,16 +233,16 @@ private lemma isPullback_specMap_tensor_fiberTriplet {X S S' : Scheme.{u}}
       g.residueFieldMap (fiberTriplet f g s' y).y) = Spec.map (g.residueFieldMap s') by
     simp] at h
 
-/-- The fibre of `fiberBaseChangeFiberMap f g s'` over `y` is the spectrum of the tensor product
-of residue fields attached to the corresponding triplet. -/
+/-- The fiber over `y` of the morphism between the fibers is the spectrum of the tensor product of
+the residue fields. -/
 private noncomputable def pointFiberTensorIso {X S S' : Scheme.{u}} (f : X ⟶ S)
     (g : S' ⟶ S) (s' : S') (y : f.fiber (g s')) :
     (fiberBaseChangeFiberMap f g s').fiber y ≅ Spec (fiberTriplet f g s' y).tensor :=
   (isPullback_pointFiber f g s' y).isoIsPullback _ _
     (isPullback_specMap_tensor_fiberTriplet f g s' y)
 
-/-- The comparison isomorphism is compatible with the first inclusion into the tensor
-product. -/
+/-- The isomorphism `pointFiberTensorIso` is compatible with the projections to the residue field of
+`y`. -/
 private lemma pointFiberTensorIso_hom_inl {X S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (s' : S') (y : f.fiber (g s')) :
     (pointFiberTensorIso f g s' y).hom ≫ Spec.map (fiberTriplet f g s' y).tensorInl =
@@ -299,8 +251,8 @@ private lemma pointFiberTensorIso_hom_inl {X S S' : Scheme.{u}}
   (isPullback_pointFiber f g s' y).isoIsPullback_hom_fst _ _
     (isPullback_specMap_tensor_fiberTriplet f g s' y)
 
-/-- The comparison isomorphism is compatible with the second inclusion into the tensor
-product. -/
+/-- The isomorphism `pointFiberTensorIso` is compatible with the projections to the residue field of
+`s'`. -/
 private lemma pointFiberTensorIso_hom_inr {X S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (s' : S') (y : f.fiber (g s')) :
     (pointFiberTensorIso f g s' y).hom ≫ Spec.map (fiberTriplet f g s' y).tensorInr =
@@ -309,8 +261,7 @@ private lemma pointFiberTensorIso_hom_inr {X S S' : Scheme.{u}}
   (isPullback_pointFiber f g s' y).isoIsPullback_hom_snd _ _
     (isPullback_specMap_tensor_fiberTriplet f g s' y)
 
-/-- The comparison isomorphism is compatible with the canonical morphism from the spectrum of the
-tensor product into the fibre product. -/
+/-- The isomorphism `pointFiberTensorIso` is compatible with the morphisms to `X ×_S S'`. -/
 private lemma pointFiberTensorIso_hom_SpecTensorTo {X S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) (s' : S') (y : f.fiber (g s')) :
     (pointFiberTensorIso f g s' y).hom ≫ (fiberTriplet f g s' y).SpecTensorTo =
@@ -326,22 +277,22 @@ private lemma pointFiberTensorIso_hom_SpecTensorTo {X S S' : Scheme.{u}}
     simp only [Category.assoc]
     rw [← Scheme.Hom.fiber_fac]
 
-/-! ### Associated points of a Cohen-Macaulay affine scheme -/
+/-! ### Associated points and generic points -/
 
-/-- A point is associated to a scheme exactly when the maximal ideal of its local ring is an
-associated prime of that local ring. -/
+/-- A point of a scheme is associated if and only if the maximal ideal of its local ring is an
+associated prime. -/
 private lemma schemeAssociatedPoints_iff_stalk (X : Scheme.{u}) (x : X) :
     x ∈ DCAG.Divisors.schemeAssociatedPoints X ↔
-      IsAssociatedPrimeStacks (X.presheaf.stalk x) (X.presheaf.stalk x)
+      IsStrictlyAssociatedPrime (X.presheaf.stalk x) (X.presheaf.stalk x)
         (IsLocalRing.maximalIdeal (X.presheaf.stalk x)) :=
-  isAssociatedPrimeStacks_congr_linearEquiv (structureSheafStalkLinearEquiv X x) _
+  DCAG.Divisors.isAssociatedPrimeStacks_of_linearEquiv_iff (structureSheafStalkLinearEquiv X x) _
 
-/-- The maximal ideal of a local ring being an associated prime of the ring itself transports
-along a ring isomorphism. -/
+/-- If the maximal ideal of a local ring is an associated prime, then so is that of an isomorphic
+ring. -/
 private lemma isAssociatedPrimeStacks_maximalIdeal_of_ringEquiv {A B : Type*}
     [CommRing A] [CommRing B] [IsLocalRing A] [IsLocalRing B] (e : A ≃+* B)
-    (h : IsAssociatedPrimeStacks A A (IsLocalRing.maximalIdeal A)) :
-    IsAssociatedPrimeStacks B B (IsLocalRing.maximalIdeal B) := by
+    (h : IsStrictlyAssociatedPrime A A (IsLocalRing.maximalIdeal A)) :
+    IsStrictlyAssociatedPrime B B (IsLocalRing.maximalIdeal B) := by
   obtain ⟨hp, m, hm⟩ := h
   refine ⟨(IsLocalRing.maximalIdeal.isMaximal B).isPrime, e m, ?_⟩
   ext b
@@ -350,21 +301,21 @@ private lemma isAssociatedPrimeStacks_maximalIdeal_of_ringEquiv {A B : Type*}
   change e a * e m = 0 ↔ _
   rw [← map_mul, map_eq_zero_iff e e.injective]
   have h : a * m = 0 ↔ a ∈ IsLocalRing.maximalIdeal A := by
-    rw [← hm, Submodule.mem_colon_span_singleton, Submodule.mem_bot]
-    rfl
+    rw [← hm, Submodule.mem_colon_span_singleton, Submodule.mem_bot, smul_eq_mul]
   rw [h, IsLocalRing.mem_maximalIdeal, IsLocalRing.mem_maximalIdeal]
   exact not_congr ⟨fun h ↦ h.map e.toMonoidHom,
     fun h ↦ by simpa using h.map e.symm.toMonoidHom⟩
 
-/-- The two directions of the previous transport. -/
+/-- The maximal ideal of a local ring is an associated prime if and only if that of an isomorphic
+ring is. -/
 private lemma isAssociatedPrimeStacks_maximalIdeal_ringEquiv {R S : Type*}
     [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S] (e : R ≃+* S) :
-    IsAssociatedPrimeStacks R R (IsLocalRing.maximalIdeal R) ↔
-      IsAssociatedPrimeStacks S S (IsLocalRing.maximalIdeal S) :=
+    IsStrictlyAssociatedPrime R R (IsLocalRing.maximalIdeal R) ↔
+      IsStrictlyAssociatedPrime S S (IsLocalRing.maximalIdeal S) :=
   ⟨isAssociatedPrimeStacks_maximalIdeal_of_ringEquiv e,
     isAssociatedPrimeStacks_maximalIdeal_of_ringEquiv e.symm⟩
 
-/-- The associated points of a scheme are preserved by an isomorphism of schemes. -/
+/-- An isomorphism of schemes preserves associated points. -/
 private lemma schemeAssociatedPoints_iso {X Y : Scheme.{u}} (e : X ≅ Y) (x : X) :
     x ∈ DCAG.Divisors.schemeAssociatedPoints X ↔
       e.hom x ∈ DCAG.Divisors.schemeAssociatedPoints Y := by
@@ -372,7 +323,7 @@ private lemma schemeAssociatedPoints_iso {X Y : Scheme.{u}} (e : X ≅ Y) (x : X
   exact (isAssociatedPrimeStacks_maximalIdeal_ringEquiv
     (CategoryTheory.Iso.commRingCatIsoToRingEquiv (asIso (e.hom.stalkMap x)))).symm
 
-/-- For a Noetherian ring, the associated points of its spectrum are its associated primes. -/
+/-- The associated points of the spectrum of a Noetherian ring are its associated primes. -/
 private lemma schemeAssociatedPoints_spec (R : CommRingCat.{u}) [IsNoetherianRing R]
     (p : Spec R) : p ∈ DCAG.Divisors.schemeAssociatedPoints (Spec R) ↔
       p.asIdeal ∈ associatedPrimes R R := by
@@ -394,8 +345,7 @@ private lemma schemeAssociatedPoints_spec (R : CommRingCat.{u}) [IsNoetherianRin
       (Localization.AtPrime p.asIdeal) p.asIdeal r
   rw [hp]
 
-/-- Over a Noetherian Cohen-Macaulay ring the associated primes of the ring are exactly its
-minimal primes. -/
+/-- The associated primes of a Noetherian Cohen–Macaulay ring are its minimal primes. -/
 private lemma associatedPrimes_eq_minimal_of_cohenMacaulay {R : Type*} [CommRing R]
     [IsNoetherianRing R] (hCM : Module.IsCohenMacaulay R R) (p : PrimeSpectrum R) :
     p.asIdeal ∈ associatedPrimes R R ↔ p.asIdeal ∈ minimalPrimes R := by
@@ -409,8 +359,8 @@ private lemma associatedPrimes_eq_minimal_of_cohenMacaulay {R : Type*} [CommRing
   exact ⟨fun ha q hqp ↦ (hp.mpr ⟨ha, fun q hq hqp ↦ (hmin _ ha).2 hq hqp⟩).2 (Set.mem_univ _) hqp,
     fun hm ↦ (hp.mp ⟨Set.mem_univ _, fun q _ hqp ↦ hm hqp⟩).1⟩
 
-/-- A prime of a commutative ring is the generic point of an irreducible component of its prime
-spectrum exactly when it is minimal. -/
+/-- A prime is the generic point of an irreducible component of the spectrum if and only if it is
+minimal. -/
 private lemma generic_primeSpectrum_iff_minimal {R : Type u} [CommRing R]
     (p : PrimeSpectrum R) :
     (∃ Z ∈ irreducibleComponents (PrimeSpectrum R), IsGenericPoint p Z) ↔
@@ -421,22 +371,19 @@ private lemma generic_primeSpectrum_iff_minimal {R : Type u} [CommRing R]
   rw [h, PrimeSpectrum.closure_singleton,
     PrimeSpectrum.zeroLocus_ideal_mem_irreducibleComponents, p.isPrime.isRadical.radical]
 
-/-- The spectrum of a nontrivial commutative ring has a point which is the generic point of an
-irreducible component, namely any minimal prime. -/
+/-- The spectrum of a nontrivial ring has a generic point of an irreducible component. -/
 lemma exists_isGenericPoint_mem_irreducibleComponents (R : Type u) [CommRing R] [Nontrivial R] :
     ∃ p : PrimeSpectrum R, ∃ Z ∈ irreducibleComponents (PrimeSpectrum R), IsGenericPoint p Z := by
   obtain ⟨I, hI⟩ := Ideal.nonempty_minimalPrimes (I := (⊥ : Ideal R)) bot_ne_top
   exact ⟨⟨I, hI.1.1⟩, (generic_primeSpectrum_iff_minimal _).2 hI⟩
 
-/-- A point of an affine scheme is the generic point of an irreducible component exactly when the
-corresponding prime is minimal. -/
+/-- The statement of `generic_primeSpectrum_iff_minimal` for the affine scheme. -/
 private lemma generic_spec_iff_minimal (R : CommRingCat.{u}) (p : Spec R) :
     (∃ Z ∈ irreducibleComponents (Spec R), IsGenericPoint p Z) ↔
       p.asIdeal ∈ minimalPrimes R :=
   generic_primeSpectrum_iff_minimal (R := R) p
 
-/-- Generic points of irreducible components are carried to generic points of irreducible
-components by a homeomorphism. -/
+/-- A homeomorphism maps generic points of irreducible components to such points. -/
 private lemma generic_image_homeomorph {A B : Type*} [TopologicalSpace A]
     [TopologicalSpace B] (e : A ≃ₜ B) (x : A)
     (h : ∃ Z ∈ irreducibleComponents A, IsGenericPoint x Z) :
@@ -449,7 +396,8 @@ private lemma generic_image_homeomorph {A B : Type*} [TopologicalSpace A]
   change closure {e x} = e '' Z
   rw [← Set.image_singleton, ← e.image_closure, hx]
 
-/-- Being the generic point of an irreducible component is invariant under a homeomorphism. -/
+/-- A point is the generic point of an irreducible component if and only if its image under a
+homeomorphism is. -/
 private lemma generic_homeomorph_iff {A B : Type*} [TopologicalSpace A]
     [TopologicalSpace B] (e : A ≃ₜ B) (x : A) :
     (∃ Z ∈ irreducibleComponents A, IsGenericPoint x Z) ↔
@@ -457,9 +405,8 @@ private lemma generic_homeomorph_iff {A B : Type*} [TopologicalSpace A]
   refine ⟨generic_image_homeomorph e x, fun h ↦ ?_⟩
   simpa using generic_image_homeomorph e.symm (e x) h
 
-/-- A point of the spectrum of a tensor product of residue fields along a morphism locally of
-finite type is associated exactly when it is the generic point of an irreducible component: the
-tensor product is Noetherian and Cohen-Macaulay. -/
+/-- Let `f` be locally of finite type. A point of the spectrum of the tensor product of residue
+fields is associated if and only if it is the generic point of an irreducible component. -/
 private lemma tensor_spec_associated_iff_generic {X S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) [LocallyOfFiniteType f]
     (T : Scheme.Pullback.Triplet f g) (p : Spec T.tensor) :
@@ -491,8 +438,8 @@ private lemma tensor_spec_associated_iff_generic {X S S' : Scheme.{u}}
 
 /-! ### The main result -/
 
-/-- The canonical morphism from the spectrum of the tensor product of residue fields into the
-fibre product is injective on points. -/
+/-- The morphism from the spectrum of the tensor product of residue fields to `X ×_S S'` is
+injective. -/
 private lemma specTensorTo_injective {X S S' : Scheme.{u}}
     {f : X ⟶ S} {g : S' ⟶ S} (T : Scheme.Pullback.Triplet f g) :
     Function.Injective T.SpecTensorTo := by
@@ -501,9 +448,9 @@ private lemma specTensorTo_injective {X S S' : Scheme.{u}}
     (Scheme.Pullback.carrierEquiv (f := f) (g := g)).symm.injective h
   simpa only [Sigma.mk.inj_iff, heq_eq_eq, true_and] using h'
 
-/-- A point of the fibre of `fiberBaseChangeFiberMap f g s'` over `y` is associated to the
-structure sheaf of the fibre over `s'` exactly when the corresponding point of the residue-field
-tensor product is the generic point of an irreducible component. -/
+/-- A point of the fiber over `y` is associated if and only if the point of the spectrum of the
+tensor product of residue fields given by its image in `X ×_S S'` is the generic point of an
+irreducible component. -/
 private lemma associated_pointFiber_iff_generic {X S S' : Scheme.{u}}
     (f : X ⟶ S) (g : S' ⟶ S) [LocallyOfFiniteType f]
     (s' : S') (y : f.fiber (g s')) (w : (fiberBaseChangeFiberMap f g s').fiber y)
@@ -536,17 +483,75 @@ private lemma associated_pointFiber_iff_generic {X S S' : Scheme.{u}}
       rw [Scheme.Pullback.Triplet.tensorCongr_inv,
         Scheme.Pullback.tensorCongr_SpecTensorTo, pointFiberTensorIso_hom_SpecTensorTo]
     exact (congrArg (fun k : _ ⟶ pullback (C := Scheme.{u}) f g ↦ k w) hcomp).trans hw
-  have hunit := associatedPoints_eq_of_moduleIso
+  have hunit := DCAG.Divisors.associatedPoints_congr
     (AlgebraicGeometry.Scheme.Modules.pullbackUnitIso ((fiberBaseChangeFiberMap f g s').fiberι y))
   simp only [Scheme.unitModule] at hunit
   rw [hunit]
   exact (schemeAssociatedPoints_iso e w).trans
     ((tensor_spec_associated_iff_generic f g _ (e.hom w)).trans (by rw [he]))
 
-/-- **Stacks Project, Tag 05DC.** Under arbitrary base change, a point is in
-the relative assassin of the pulled-back quasi-coherent module exactly when
-its image is in the original relative assassin and its residue-field tensor
-product point is generic in an irreducible component. -/
+/-- The associated points of the restriction to the fiber over `s'` of the pullback of `F`, in terms
+of the associated points of the restriction of `F` to the fiber over `g s'`. -/
+private lemma associatedPoints_pullback_fiberι_eq {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S)
+    [LocallyOfFiniteType f] (F : X.Modules) [F.IsQuasicoherent] (s' : S') :
+    DCAG.Divisors.associatedPoints ((Scheme.Modules.pullback ((pullback.snd f g).fiberι s')).obj
+        ((Scheme.Modules.pullback (pullback.fst f g)).obj F)) =
+      ⋃ y ∈ DCAG.Divisors.associatedPoints ((Scheme.Modules.pullback (f.fiberι (g s'))).obj F),
+        ((fiberBaseChangeFiberMap f g s').fiberι y) '' DCAG.Divisors.associatedPoints
+          ((Scheme.Modules.pullback ((fiberBaseChangeFiberMap f g s').fiberι y)).obj
+            (structureSheafModule ((pullback.snd f g).fiber s'))) := by
+  let G := (Scheme.Modules.pullback (f.fiberι (g s'))).obj F
+  have : IsLocallyNoetherian (f.fiber (g s')) :=
+    isLocallyNoetherian_fiber_of_locallyOfFiniteType f (g s')
+  have hF : F.IsQuasicoherent := inferInstance
+  have : G.IsQuasicoherent := @SheafOfModules.modulePullback_isQuasicoherent _ _
+    (f.fiberι (g s')).toLRSHom.toShHom F hF
+  have : (structureSheafModule ((pullback.snd f g).fiber s')).IsQuasicoherent :=
+    DCAG.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit _
+  have : Flat (fiberBaseChangeFiberMap f g s') := fiberBaseChangeFiberMap_flat f g s'
+  exact (DCAG.Divisors.associatedPoints_congr (fiberModuleComparisonIso f g s' F)).trans
+    ((DCAG.Divisors.associatedPoints_congr (tensorSheafUnitIso
+      ((pullback.snd f g).fiber s').toLocallyRingedSpace.toRingedSpace
+        ((Scheme.Modules.pullback (fiberBaseChangeFiberMap f g s')).obj G))).symm.trans
+      (associatedPoints_tensor_pullback_eq_relativeAssassin (fiberBaseChangeFiberMap f g s')
+        (structureSheafModule ((pullback.snd f g).fiber s')) G
+        (isFlatOver_structureSheafModule _)))
+
+/-- A point `z'` of the fiber over `s'` is associated to the restriction of the pullback of `F` if
+and only if its image in `X` lies in the relative assassin of `F` and the point of the spectrum of
+the tensor product of residue fields given by `z'` is the generic point of an irreducible component.
+-/
+private lemma mem_associatedPoints_pullback_fiberι_iff {X S S' : Scheme.{u}} (f : X ⟶ S)
+    (g : S' ⟶ S) [LocallyOfFiniteType f] (F : X.Modules) [F.IsQuasicoherent] (s' : S')
+    (z' : (pullback.snd f g).fiber s') :
+    z' ∈ DCAG.Divisors.associatedPoints
+        ((Scheme.Modules.pullback ((pullback.snd f g).fiberι s')).obj
+          ((Scheme.Modules.pullback (pullback.fst f g)).obj F)) ↔
+      pullback.fst f g ((pullback.snd f g).fiberι s' z') ∈ DCAG.Divisors.relativeAssassin f F ∧
+        ∃ Z ∈ irreducibleComponents
+            (Spec (Scheme.Pullback.Triplet.ofPoint ((pullback.snd f g).fiberι s' z')).tensor),
+          IsGenericPoint (Scheme.Pullback.SpecOfPoint ((pullback.snd f g).fiberι s' z')) Z := by
+  let p := fiberBaseChangeFiberMap f g s'
+  have hy₀ := apply_fiberι_fiberBaseChangeFiberMap f g s' z'
+  let w₀ : p.fiber (p z') := (p.fiberHomeo (p z')).symm ⟨z', rfl⟩
+  have hw₀ : p.fiberι (p z') w₀ = z' := Scheme.Hom.fiberι_fiberHomeo_symm p (p z') ⟨z', rfl⟩
+  rw [associatedPoints_pullback_fiberι_eq, ← hy₀]
+  simp only [Set.mem_iUnion, Set.mem_image]
+  constructor
+  · rintro ⟨y, hy, w, hw, hzw⟩
+    have hyy₀ : y = p z' := (p.apply_fiberι y w).symm.trans (congrArg p hzw)
+    subst y
+    exact ⟨(DCAG.Divisors.mem_associatedPoints_fiber_iff_mem_relativeAssassin f F (g s') _).mp hy,
+      (associated_pointFiber_iff_generic f g s' _ w _ (by rw [hzw])).mp hw⟩
+  · rintro ⟨hrel, hgeneric⟩
+    exact ⟨p z',
+      (DCAG.Divisors.mem_associatedPoints_fiber_iff_mem_relativeAssassin f F (g s') _).mpr hrel, w₀,
+      (associated_pointFiber_iff_generic f g s' _ w₀ _ (by rw [hw₀])).mpr hgeneric, hw₀⟩
+
+/-- Let `f` be locally of finite type and `F` quasi-coherent. A point `x'` of `X ×_S S'` lies in the
+relative assassin of the pullback of `F` if and only if its image in `X` lies in that of `F` and the
+point of the spectrum of the tensor product of residue fields given by `x'` is the generic point of
+an irreducible component. -/
 @[stacks 05DC]
 theorem mem_relativeAssassin_pullback_iff
     {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S) (F : X.Modules)
@@ -558,68 +563,10 @@ theorem mem_relativeAssassin_pullback_iff
         ∃ Z ∈ irreducibleComponents
             (Spec (Scheme.Pullback.Triplet.ofPoint x').tensor),
           IsGenericPoint (Scheme.Pullback.SpecOfPoint x') Z) := by
-  let s' : S' := pullback.snd (C := Scheme.{u}) f g x'
-  let p := fiberBaseChangeFiberMap f g s'
-  let source := (pullback.snd (C := Scheme.{u}) f g).fiber s'
-  let target := f.fiber (g s')
-  let G := (Scheme.Modules.pullback (f.fiberι (g s'))).obj F
-  let Fbase := (Scheme.Modules.pullback (pullback.fst (C := Scheme.{u}) f g)).obj F
-  let Funit := structureSheafModule source
-  have : IsLocallyNoetherian target := isLocallyNoetherian_fiber_of_locallyOfFiniteType f (g s')
-  have hFqc : F.IsQuasicoherent := inferInstance
-  have : G.IsQuasicoherent := by
-    change ((modulePullback (f.fiberι (g s')).toLRSHom.toShHom).obj F).IsQuasicoherent
-    exact @SheafOfModules.modulePullback_isQuasicoherent _ _
-      (f.fiberι (g s')).toLRSHom.toShHom F hFqc
-  have : Funit.IsQuasicoherent :=
-    DCAG.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit source
-  have : Flat p := fiberBaseChangeFiberMap_flat f g s'
-  have hFlatUnit : IsFlatOver p.toLRSHom.toShHom Funit :=
-    isFlatOver_structureSheafModule p
-  have hBourbaki := associatedPoints_tensor_pullback_eq_relativeAssassin
-    p Funit G hFlatUnit
-  have hFiberAss : DCAG.Divisors.associatedPoints
-      ((Scheme.Modules.pullback ((pullback.snd (C := Scheme.{u}) f g).fiberι s')).obj Fbase) =
-      DCAG.Divisors.associatedPoints ((Scheme.Modules.pullback p).obj G) :=
-    associatedPoints_eq_of_moduleIso (fiberModuleComparisonIso f g s' F)
-  let z' := (pullback.snd (C := Scheme.{u}) f g).asFiber x'
-  have hOuter : x' ∈ DCAG.Divisors.relativeAssassin (pullback.snd f g) Fbase ↔
-      z' ∈ DCAG.Divisors.associatedPoints
-        ((Scheme.Modules.pullback
-          ((pullback.snd (C := Scheme.{u}) f g).fiberι s')).obj Fbase) := by
-    simpa only [z', s', Scheme.Hom.fiberι_asFiber] using
-      (DCAG.Divisors.mem_associatedPoints_fiber_iff_mem_relativeAssassin
-        (pullback.snd (C := Scheme.{u}) f g) Fbase s' z').symm
-  let y₀ : target := p z'
-  have hy₀ : f.fiberι (g s') y₀ = pullback.fst f g x' := by
-    rw [apply_fiberι_fiberBaseChangeFiberMap]
-    simp [z', s']
-  let w₀ : p.fiber y₀ := (p.fiberHomeo y₀).symm ⟨z', rfl⟩
-  have hw₀ : p.fiberι y₀ w₀ = z' := Scheme.Hom.fiberι_fiberHomeo_symm p y₀ ⟨z', rfl⟩
-  have hx' : (pullback.snd f g).fiberι s' z' = x' :=
-    Scheme.Hom.fiberι_asFiber (pullback.snd f g) x'
-  have hUnion : DCAG.Divisors.associatedPoints
-      ((Scheme.Modules.pullback ((pullback.snd (C := Scheme.{u}) f g).fiberι s')).obj Fbase) =
-      ⋃ y ∈ DCAG.Divisors.associatedPoints G,
-        (p.fiberι y) '' DCAG.Divisors.associatedPoints
-          ((Scheme.Modules.pullback (p.fiberι y)).obj Funit) :=
-    hFiberAss.trans ((associatedPoints_eq_of_moduleIso (tensorSheafUnitIso
-      source.toLocallyRingedSpace.toRingedSpace ((Scheme.Modules.pullback p).obj G))).symm.trans
-        hBourbaki)
-  rw [hOuter, hUnion]
-  simp only [Set.mem_iUnion, Set.mem_image]
-  constructor
-  · rintro ⟨y, hy, w, hw, hzw⟩
-    have hyy₀ : y = y₀ := (p.apply_fiberι y w).symm.trans (congrArg p hzw)
-    subst y
-    refine ⟨?_, (associated_pointFiber_iff_generic f g s' y₀ w x' (by rwa [hzw])).mp hw⟩
-    rw [← hy₀]
-    exact (DCAG.Divisors.mem_associatedPoints_fiber_iff_mem_relativeAssassin
-      f F (g s') y₀).mp hy
-  · rintro ⟨hxrel, hgeneric⟩
-    refine ⟨y₀, ?_, w₀,
-      (associated_pointFiber_iff_generic f g s' y₀ w₀ x' (by rwa [hw₀])).mpr hgeneric, hw₀⟩
-    exact (DCAG.Divisors.mem_associatedPoints_fiber_iff_mem_relativeAssassin
-      f F (g s') y₀).mpr (by simpa only [hy₀] using hxrel)
+  obtain ⟨s', z', rfl⟩ : ∃ s', ∃ z' : (pullback.snd f g).fiber s',
+      (pullback.snd f g).fiberι s' z' = x' :=
+    ⟨_, _, Scheme.Hom.fiberι_asFiber (pullback.snd f g) x'⟩
+  exact (DCAG.Divisors.mem_associatedPoints_fiber_iff_mem_relativeAssassin
+    (pullback.snd f g) _ s' z').symm.trans (mem_associatedPoints_pullback_fiberι_iff f g F s' z')
 
 end AlgebraicGeometry

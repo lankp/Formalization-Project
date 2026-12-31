@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/Points/FieldValued.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import Mathlib.AlgebraicGeometry.Morphisms.Preimmersion
 public import Mathlib.AlgebraicGeometry.ResidueField
@@ -15,11 +17,9 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Points of a scheme as field-valued points
 
-A *field-valued point* of a scheme `X` is a morphism `Spec K ⟶ X` from the spectrum of a field.
-Two of them are regarded as equal when they admit a common field-valued refinement, and the
-points of `X` are exactly the resulting equivalence classes. Each class has a canonical smallest
-representative, the morphism `Spec κ(x) ⟶ X` out of the residue field at `x`, through which every
-other representative factors uniquely.
+A *field-valued point* of a scheme `X` is a morphism `Spec K ⟶ X` with `K` a field. Two of them are
+equivalent if they have a common extension. The points of `X` are the equivalence classes, and
+`Spec κ(x) ⟶ X` is the smallest representative of the class of `x`.
 
 ## Main definitions
 
@@ -93,66 +93,12 @@ def IsSmallest {X : Scheme.{u}} (q : FieldValuedPoint X) : Prop :=
   ∀ p : FieldValuedPoint X, p.point = q.point →
     ∃! f : Spec (.of p.carrier) ⟶ Spec (.of q.carrier), f ≫ q.map = p.map
 
-end FieldValuedPoint
-
-namespace FieldValuedPoint
-
 /-- A field-valued point dominating another one has the same image point. -/
 private theorem point_eq_of_dominates {X : Scheme.{u}} {p q : FieldValuedPoint X}
     (h : q.Dominates p) : q.point = p.point := by
   obtain ⟨f, hf⟩ := h
   rw [point, ← hf]
   exact congrArg p.map (Subsingleton.elim _ _)
-
-/-- Two field-valued points have a common field-valued extension if and only if they have the same
-image point. -/
-@[stacks 01J9 "the common-extension relation", ega "I 3.4.5" "location map"]
-theorem hasCommonExtension_iff_point_eq {X : Scheme.{u}} (p q : FieldValuedPoint X) :
-    p.HasCommonExtension q ↔ p.point = q.point := by
-  constructor
-  · rintro ⟨r, hrp, hrq⟩
-    exact (point_eq_of_dominates hrp).symm.trans (point_eq_of_dominates hrq)
-  · intro h
-    let ep := X.SpecToEquivOfField p.carrier p.map
-    let eq := X.SpecToEquivOfField q.carrier q.map
-    have hpq : ep.1 = eq.1 := by
-      simpa [ep, eq, FieldValuedPoint.point] using h
-    let K := X.residueField ep.1
-    let eq' : Σ y, X.residueField y ⟶ .of q.carrier :=
-      ⟨ep.1, (X.residueFieldCongr hpq).hom ≫ eq.2⟩
-    let : Algebra K p.carrier := ep.2.hom.toAlgebra
-    let : Algebra K q.carrier := eq'.2.hom.toAlgebra
-    let : Nontrivial (p.carrier ⊗[K] q.carrier) :=
-      Module.FaithfullyFlat.lTensor_nontrivial K p.carrier q.carrier
-    obtain ⟨M, _, _, _, _, hEM, hFM⟩ :=
-      exists_common_extension K p.carrier q.carrier
-    let r : FieldValuedPoint X :=
-      { carrier := M
-        map := Spec.map (CommRingCat.ofHom (algebraMap p.carrier M)) ≫ p.map }
-    refine ⟨r, ⟨Spec.map (CommRingCat.ofHom (algebraMap p.carrier M)), rfl⟩,
-      Spec.map (CommRingCat.ofHom (algebraMap q.carrier M)), ?_⟩
-    dsimp [r]
-    rw [← (X.SpecToEquivOfField q.carrier).left_inv q.map,
-      ← (X.SpecToEquivOfField p.carrier).left_inv p.map]
-    change Spec.map (CommRingCat.ofHom (algebraMap q.carrier M)) ≫
-        (Spec.map eq.2 ≫ X.fromSpecResidueField eq.1) =
-      Spec.map (CommRingCat.ofHom (algebraMap p.carrier M)) ≫
-        (Spec.map ep.2 ≫ X.fromSpecResidueField ep.1)
-    rw [← Scheme.residueFieldCongr_fromSpecResidueField hpq, ← Category.assoc,
-      ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_hom eq.2,
-      ← CommRingCat.ofHom_hom ep.2, ← CommRingCat.ofHom_comp]
-    have H : (algebraMap q.carrier M).comp eq'.2.hom =
-        (algebraMap p.carrier M).comp ep.2.hom := by
-      ext z
-      change algebraMap q.carrier M (algebraMap K q.carrier z) =
-        algebraMap p.carrier M (algebraMap K p.carrier z)
-      rw [← IsScalarTower.algebraMap_apply K q.carrier M,
-        ← IsScalarTower.algebraMap_apply K p.carrier M]
-    rw [← CommRingCat.ofHom_hom (X.residueFieldCongr hpq).hom,
-      ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
-      RingHom.comp_assoc]
-    dsimp [eq'] at H
-    rw [H, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
 
 /-- The canonical morphism `Spec(κ(x)) ⟶ X` is the smallest representative of the equivalence
 class corresponding to `x`. -/
@@ -179,8 +125,34 @@ theorem canonical_isSmallest {X : Scheme.{u}} (x : X) :
   have : Mono (canonical X x).map := inferInstanceAs (Mono (X.fromSpecResidueField x))
   exact ⟨Spec.map φ, hfac, fun g hg ↦ (cancel_mono _).1 (hg.trans hfac.symm)⟩
 
+/-- Two field-valued points have a common field-valued extension if and only if they have the same
+image point. -/
+@[stacks 01J9 "the common-extension relation", ega "I 3.4.5" "location map"]
+theorem hasCommonExtension_iff_point_eq {X : Scheme.{u}} (p q : FieldValuedPoint X) :
+    p.HasCommonExtension q ↔ p.point = q.point := by
+  constructor
+  · rintro ⟨r, hrp, hrq⟩
+    exact (point_eq_of_dominates hrp).symm.trans (point_eq_of_dominates hrq)
+  · intro h
+    have hx : (canonical X q.point).point = q.point := Scheme.fromSpecResidueField_apply q.point _
+    obtain ⟨a, ha, -⟩ := canonical_isSmallest q.point p (h.trans hx.symm)
+    obtain ⟨b, hb, -⟩ := canonical_isSmallest q.point q hx.symm
+    obtain ⟨φ, rfl⟩ := Spec.map_surjective a
+    obtain ⟨ψ, rfl⟩ := Spec.map_surjective b
+    let K := X.residueField q.point
+    let : Algebra K p.carrier := φ.hom.toAlgebra
+    let : Algebra K q.carrier := ψ.hom.toAlgebra
+    have : Nontrivial (p.carrier ⊗[K] q.carrier) :=
+      Module.FaithfullyFlat.lTensor_nontrivial K p.carrier q.carrier
+    obtain ⟨M, _, _, _, _, _, _⟩ := exists_common_extension K p.carrier q.carrier
+    have hM : ψ ≫ CommRingCat.ofHom (algebraMap q.carrier M) =
+        φ ≫ CommRingCat.ofHom (algebraMap p.carrier M) :=
+      CommRingCat.hom_ext ((IsScalarTower.algebraMap_eq K q.carrier M).symm.trans
+        (IsScalarTower.algebraMap_eq K p.carrier M))
+    refine ⟨⟨M, Spec.map (CommRingCat.ofHom (algebraMap p.carrier M)) ≫ p.map⟩, ⟨_, rfl⟩,
+      Spec.map (CommRingCat.ofHom (algebraMap q.carrier M)), ?_⟩
+    rw [← ha, ← hb, ← Spec.map_comp_assoc, ← Spec.map_comp_assoc, hM]
+
 end FieldValuedPoint
 
 end AlgebraicGeometry
-
-end

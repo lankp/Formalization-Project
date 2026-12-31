@@ -2,73 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NormInvertible/Cocycle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyTrivialInvertible.Basic
-public import Preliminaries.CohomologyOfSheaves.NormInvertible.Generators
 public import Preliminaries.SheavesOnSpaces.Glueing.Sheaf
-public import Mathlib.Algebra.Module.Pi
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# An invertible module from a cocycle of unit-valued transition functions
+# Invertible modules from cocycles of units
 
-Let `(X, 𝒪_X)` be a ringed space and let `U : ι → Opens X` be a family of opens covering `X`.
-A *unit transition cocycle* for `U` assigns to each pair `i j` and each open `V` contained in
-both `U i` and `U j` a unit `u_{ij} ∈ 𝒪_X(V)^*`, compatibly with restriction, with
-`u_{ji} = u_{ij}⁻¹` and with `u_{jk} u_{ij} = u_{ik}`. This file glues such a cocycle into a
-sheaf of `𝒪_X`-modules, exhibits the chart trivializations, and concludes that the result is
-invertible.
-
-This is the gluing step of the norm construction of
-[Stacks, Tag 0BCY](https://stacks.math.columbia.edu/tag/0BCY): there the transition units of a
-line bundle on the source of a finite morphism are pushed through a norm on functions, the
-cocycle identity survives because a norm is multiplicative, and the glued module is the norm of
-the line bundle.
+A cocycle of units for an open cover `U i` of a ringed space is a family of units `u i j` over the
+intersections with `u i k = u j k * u i j`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.UnitTransitionCocycle`: the gluing data.
-* `DCAG.SheafOfModules.UnitTransitionCocycle.sectionsSubmodule`: the sections of the glued
-  module over an open, as a submodule of the product of the local coordinate rings.
+* `DCAG.SheafOfModules.UnitTransitionCocycle`: such a cocycle.
+* `DCAG.SheafOfModules.UnitTransitionCocycle.sectionsSubmodule`: the sections of the glued module,
+  as families of functions.
 * `DCAG.SheafOfModules.UnitTransitionCocycle.glue`: the glued sheaf of modules.
-* `DCAG.SheafOfModules.UnitTransitionCocycle.chartLinearEquiv` and `chartOverIso`: the
-  trivialization of the glued module over a chart, sectionwise and as an isomorphism on the
-  localized site.
+* `DCAG.SheafOfModules.UnitTransitionCocycle.chartLinearEquiv`,
+  `DCAG.SheafOfModules.UnitTransitionCocycle.chartOverIso`: its trivialization over `U i`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.UnitTransitionCocycle.isInvertible_glue`: the glued module is
-  invertible.
-
-## Implementation notes
-
-The underlying sheaf of sets is obtained from the repository's
-`TopCat.Sheaf.GlueData`, so the sheaf condition is not reproved here: the module structure is
-layered on top of the same carrier. Concretely, a section of the glued module over `W` is a
-family `s i ∈ 𝒪_X(W ⊓ U i)` satisfying `u_{ij} · s i|_{W ⊓ U i ⊓ W ⊓ U j} = s j|_{…}`, and the
-`𝒪_X(W)`-action is restriction followed by multiplication in the `i`-th coordinate, which is
-`sectionsProductModule`. The identification of that carrier with
-`TopCat.Sheaf.GlueData.Sections` is `sectionsEquiv`, and the sheaf condition is transported
-along it.
-
-Invertibility is concluded from the chart trivializations by
-`DCAG.SheafOfModules.isInvertible_of_coversTop_iso_unit`, clause 1 of Tag 0B8M, directly.
-Going instead through `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank _ 1` would
-mean normalizing a free presentation on a localized site through several
-restriction-of-scalars functors, and that is what makes the elaboration expensive; the
-covering-of-trivializations criterion is exactly what the gluing produces, so no presentation
-is built.
-
-**Which `IsInvertible`.** `DCAG.SheafOfModules.IsInvertible` of
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/TensorInvertible.lean`, the class
-that
-`isInvertible_of_coversTop_iso_unit` concludes. It is *not*
-`AlgebraicGeometry.SheafOfModules.IsInvertible` of
-`library/Preliminaries/SheavesOfModules/Invertible.lean`; the two classes have byte-identical
-definitions but are distinct constants, and no bridge between them is written here.
+* `DCAG.SheafOfModules.UnitTransitionCocycle.isInvertible_glue`: it is invertible.
 
 ## References
 
@@ -112,10 +75,10 @@ noncomputable def sectionsProductModule {X : RingedSpace.{u, u}} {ι : Type u}
     (U : ι → Opens X.carrier) (W : Opens X.carrier) :
     Module (X.presheaf.obj (op W)) (∀ i, X.presheaf.obj (op (W ⊓ U i))) := by
   classical
-  letI : ∀ i : ι, Module (X.presheaf.obj (op W)) (X.presheaf.obj (op (W ⊓ U i))) := fun i =>
+  letI : ∀ i : ι, Module (X.presheaf.obj (op W)) (X.presheaf.obj (op (W ⊓ U i))) := fun i ↦
     Module.compHom _ (X.presheaf.map (homOfLE (inf_le_left : W ⊓ U i ≤ W)).op).hom
-  letI : ∀ i : ι, AddCommMonoid (X.presheaf.obj (op (W ⊓ U i))) := fun i => inferInstance
-  exact Pi.module ι (fun i => X.presheaf.obj (op (W ⊓ U i))) (X.presheaf.obj (op W))
+  letI : ∀ i : ι, AddCommMonoid (X.presheaf.obj (op (W ⊓ U i))) := fun i ↦ inferInstance
+  exact Pi.module ι (fun i ↦ X.presheaf.obj (op (W ⊓ U i))) (X.presheaf.obj (op W))
 
 attribute [local instance] sectionsProductModule
 
@@ -132,24 +95,12 @@ def toGlueData {X : RingedSpace.{u, u}} {ι : Type u} {U : ι → Opens X.carrie
   sheaf i :=
     { obj V _ := X.presheaf.obj (op V)
       map hWV s := X.presheaf.map (homOfLE hWV).op s
-      map_id := by
-        intro V hV s
-        change X.presheaf.map (homOfLE (le_rfl : V ≤ V)).op s = s
-        rw [show (homOfLE (le_rfl : V ≤ V)).op = 𝟙 (op V) from Subsingleton.elim _ _]
-        simp
-      map_map := by
-        intro V W Z hV hWV hZW s
-        have hle : (homOfLE hWV).op ≫ (homOfLE hZW).op =
-            (homOfLE (hZW.trans hWV)).op := Subsingleton.elim _ _
-        have hcomp := X.presheaf.map_comp (homOfLE hWV).op (homOfLE hZW).op
-        rw [hle] at hcomp
-        simpa only [ConcreteCategory.comp_apply] using (congrArg (fun φ => φ s) hcomp).symm }
+      map_id s := ConcreteCategory.congr_hom (X.presheaf.map_id _) s
+      map_map hWV hZW s :=
+        (ConcreteCategory.congr_hom
+          (X.presheaf.map_comp (homOfLE hWV).op (homOfLE hZW).op) s).symm }
   isSheaf i := TopCat.Presheaf.isSheaf_toLocalPresheaf (structureSheaf_isSheaf_as_types X) (U i)
-  trans i j {V} hi hj :=
-    { toFun := fun x => (D.transition i j V hi hj).val * x
-      invFun := fun x => ((D.transition i j V hi hj)⁻¹).val * x
-      left_inv := by intro x; simp
-      right_inv := by intro x; simp }
+  trans i j {V} hi hj := (D.transition i j V hi hj).mulLeft
   trans_map i j {V W} hi hj h x := by
     change (D.transition i j W (h.trans hi) (h.trans hj)).val *
         X.presheaf.map (homOfLE h).op x =
@@ -170,76 +121,30 @@ section
 
 variable {X : RingedSpace.{u, u}} {ι : Type u} {U : ι → Opens X.carrier}
 
+/-- Restriction to `V ≤ W ⊓ Uᵢ` of the product of a function on `W` and one on `W ⊓ Uᵢ`. -/
+private theorem map_map_mul {V W : Opens X.carrier} {i : ι} (hV : V ≤ W ⊓ U i)
+    (r : X.presheaf.obj (op W)) (a : X.presheaf.obj (op (W ⊓ U i))) :
+    X.presheaf.map (homOfLE hV).op (X.presheaf.map (homOfLE inf_le_left).op r * a) =
+      X.presheaf.map (homOfLE (hV.trans inf_le_left)).op r * X.presheaf.map (homOfLE hV).op a :=
+  (map_mul _ _ _).trans (congrArg (· * _) (ConcreteCategory.congr_hom
+    (X.presheaf.map_comp (homOfLE (inf_le_left : W ⊓ U i ≤ W)).op (homOfLE hV).op) r).symm)
+
 /-- Over an open `W`, the compatible families of local coordinates form an `𝒪_X(W)`-submodule
 of the product of the local coordinate rings. -/
 def sectionsSubmodule (D : UnitTransitionCocycle X U) (W : Opens X.carrier) :
-    Submodule (X.presheaf.obj (op W)) (∀ i, X.presheaf.obj (op (W ⊓ U i))) := by
-  classical
-  refine
-    { carrier := fun s => ∀ i j,
-        (D.transition i j (W ⊓ U i ⊓ (W ⊓ U j))
-          (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)).val *
-          X.presheaf.map
-            (homOfLE (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i)).op (s i) =
-        X.presheaf.map
-          (homOfLE (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j)).op (s j)
-      zero_mem' := by intro i j; simp
-      add_mem' := ?_
-      smul_mem' := ?_ }
-  · intro s t hs ht i j
-    change (D.transition i j (W ⊓ U i ⊓ (W ⊓ U j))
-        (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)).val *
-        X.presheaf.map
-          (homOfLE (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i)).op (s i + t i) =
-      X.presheaf.map
-        (homOfLE (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j)).op (s j + t j)
-    rw [map_add, map_add, mul_add, hs i j, ht i j]
-  · intro r s hs i j
-    have hri : X.presheaf.map
-        (homOfLE ((inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i).trans
-          (inf_le_left : W ⊓ U i ≤ W))).op r =
-      X.presheaf.map (homOfLE (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i)).op
-        (X.presheaf.map (homOfLE (inf_le_left : W ⊓ U i ≤ W)).op r) := by
-      have hle := Subsingleton.elim
-        ((homOfLE (inf_le_left : W ⊓ U i ≤ W)).op ≫
-          (homOfLE (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i)).op)
-        (homOfLE ((inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i).trans
-          (inf_le_left : W ⊓ U i ≤ W))).op
-      have hcomp := X.presheaf.map_comp (homOfLE (inf_le_left : W ⊓ U i ≤ W)).op
-        (homOfLE (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i)).op
-      rw [hle] at hcomp
-      exact congrArg (fun φ => φ r) hcomp
-    have hrj : X.presheaf.map
-        (homOfLE ((inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j).trans
-          (inf_le_left : W ⊓ U j ≤ W))).op r =
-      X.presheaf.map (homOfLE (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j)).op
-        (X.presheaf.map (homOfLE (inf_le_left : W ⊓ U j ≤ W)).op r) := by
-      have hle := Subsingleton.elim
-        ((homOfLE (inf_le_left : W ⊓ U j ≤ W)).op ≫
-          (homOfLE (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j)).op)
-        (homOfLE ((inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j).trans
-          (inf_le_left : W ⊓ U j ≤ W))).op
-      have hcomp := X.presheaf.map_comp (homOfLE (inf_le_left : W ⊓ U j ≤ W)).op
-        (homOfLE (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j)).op
-      rw [hle] at hcomp
-      exact congrArg (fun φ => φ r) hcomp
-    change (D.transition i j (W ⊓ U i ⊓ (W ⊓ U j))
-        (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)).val *
-        X.presheaf.map (homOfLE (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i)).op
-          (X.presheaf.map (homOfLE (inf_le_left : W ⊓ U i ≤ W)).op r * s i) =
-      X.presheaf.map (homOfLE (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j)).op
-        (X.presheaf.map (homOfLE (inf_le_left : W ⊓ U j ≤ W)).op r * s j)
-    rw [map_mul, map_mul, ← hri, ← hrj]
-    calc _ = X.presheaf.map
-              (homOfLE ((inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i).trans
-                (inf_le_left : W ⊓ U i ≤ W))).op r *
-            ((D.transition i j (W ⊓ U i ⊓ (W ⊓ U j))
-              (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)).val *
-              X.presheaf.map
-                (homOfLE (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i)).op (s i)) := by ring
-      _ = _ := congrArg (fun z => X.presheaf.map
-            (homOfLE ((inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i).trans
-              (inf_le_left : W ⊓ U i ≤ W))).op r * z) (hs i j)
+    Submodule (X.presheaf.obj (op W)) (∀ i, X.presheaf.obj (op (W ⊓ U i))) where
+  carrier := fun s ↦ ∀ i j,
+    (D.transition i j (W ⊓ U i ⊓ (W ⊓ U j))
+      (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)).val *
+      X.presheaf.map (homOfLE (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i)).op (s i) =
+    X.presheaf.map (homOfLE (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j)).op (s j)
+  zero_mem' i j := by simp
+  add_mem' {s t} hs ht i j :=
+    (congrArg (_ * ·) (map_add _ (s i) (t i))).trans ((mul_add _ _ _).trans
+      ((congrArg₂ (· + ·) (hs i j) (ht i j)).trans (map_add _ (s j) (t j)).symm))
+  smul_mem' r s hs i j := by
+    exact (congrArg (_ * ·) (map_map_mul _ r (s i))).trans ((mul_left_comm _ _ _).trans
+      ((congrArg (_ * ·) (hs i j)).trans (map_map_mul _ r (s j)).symm))
 
 /-- The compatible families of local coordinates are the sections of the set-valued gluing
 datum. -/
@@ -262,8 +167,7 @@ theorem sectionsMap_val (D : UnitTransitionCocycle X U) {W W' : Opens X.carrier}
     (D.sectionsMap h s).val i =
       X.presheaf.map (homOfLE (inf_le_inf_right (U i) h)).op (s.val i) := by
   change (D.toGlueData.sectionsMap h ((D.sectionsEquiv W).symm s)).1 i = _
-  rw [TopCat.Sheaf.GlueData.sectionsMap_val]
-  rfl
+  exact TopCat.Sheaf.GlueData.sectionsMap_val ..
 
 /-- Restriction on the ambient product of local coordinate rings, as a semilinear map over
 restriction of functions. -/
@@ -271,7 +175,7 @@ def sectionsProdMap (_D : UnitTransitionCocycle X U) {W W' : Opens X.carrier} (h
     (∀ i, X.presheaf.obj (op (W ⊓ U i))) →ₛₗ[(X.presheaf.map (homOfLE h).op).hom]
       (∀ i, X.presheaf.obj (op (W' ⊓ U i))) := by
   refine
-    { toFun := fun s i => X.presheaf.map (homOfLE (inf_le_inf_right (U i) h)).op (s i)
+    { toFun := fun s i ↦ X.presheaf.map (homOfLE (inf_le_inf_right (U i) h)).op (s i)
       map_add' := ?_
       map_smul' := ?_ }
   · intro s t
@@ -295,7 +199,7 @@ def sectionsProdMap (_D : UnitTransitionCocycle X U) {W W' : Opens X.carrier} (h
             (homOfLE (inf_le_inf_right (U i) h)).op =
           (homOfLE h).op ≫ (homOfLE (inf_le_left : W' ⊓ U i ≤ W')).op from
             Subsingleton.elim _ _]
-    exact congrArg (fun φ => φ r) hmaps
+    exact congrArg (fun φ ↦ φ r) hmaps
 
 /-- Restriction of compatible families, as a morphism of modules over restriction of
 functions. -/
@@ -352,7 +256,7 @@ noncomputable def gluedPresheafOfModules (D : UnitTransitionCocycle X U) :
           (homOfLE (inf_le_inf_right (U i) g.unop.le)).op =
         (homOfLE (inf_le_inf_right (U i) (g.unop.le.trans f.unop.le))).op from
           Subsingleton.elim _ _] at hcomp
-    simpa only [ConcreteCategory.comp_apply] using congrArg (fun φ => φ (s.val i)) hcomp
+    simpa only [ConcreteCategory.comp_apply] using congrArg (fun φ ↦ φ (s.val i)) hcomp
 
 /-- The presheaf of modules glued from a unit transition cocycle is a sheaf. -/
 theorem gluedPresheafOfModules_isSheaf (D : UnitTransitionCocycle X U) :
@@ -380,15 +284,14 @@ noncomputable def chartLinearEquiv (D : UnitTransitionCocycle X U) (i : ι)
     change X.presheaf.map (homOfLE (le_inf le_rfl hV)).op
       (X.presheaf.map (homOfLE (inf_le_left : V ⊓ U i ≤ V)).op r * s.val i) = _
     rw [map_mul]
-    have hcomp := congrArg (fun q => q r)
+    have hcomp := congrArg (fun q ↦ q r)
       (X.presheaf.map_comp (homOfLE (inf_le_left : V ⊓ U i ≤ V)).op
         (homOfLE (le_inf le_rfl hV)).op)
     rw [show (homOfLE (inf_le_left : V ⊓ U i ≤ V)).op ≫ (homOfLE (le_inf le_rfl hV)).op =
       𝟙 (op V) from Subsingleton.elim _ _, X.presheaf.map_id] at hcomp
     change r = X.presheaf.map (homOfLE (le_inf le_rfl hV)).op
       (X.presheaf.map (homOfLE (inf_le_left : V ⊓ U i ≤ V)).op r) at hcomp
-    rw [← hcomp]
-    rfl
+    exact congrArg (· * _) hcomp.symm
 
 /-- The identification of sections of the glued sheaf over an open of the `i`-th chart with
 functions on that open commutes with restriction. -/
@@ -398,10 +301,10 @@ theorem chartLinearEquiv_restrict (D : UnitTransitionCocycle X U) (i : ι)
       X.presheaf.map (homOfLE h).op (D.chartLinearEquiv i hV s) :=
   D.toGlueData.sectionsEquiv_map i hV h s
 
-/-- The transition units out of the `i`-th chart, read as a compatible family of local
-coordinates over `U i`. This is the section whose `i`-th coordinate is one. -/
+/-- The section over `U i` whose `j`-th coordinate is the transition unit from `i` to `j`; its
+`i`-th coordinate is one. -/
 def chartSection (D : UnitTransitionCocycle X U) (i : ι) : D.sectionsSubmodule (U i) := by
-  refine ⟨fun j => (D.transition i j (U i ⊓ U j) inf_le_left inf_le_right).val, fun j k => ?_⟩
+  refine ⟨fun j ↦ (D.transition i j (U i ⊓ U j) inf_le_left inf_le_right).val, fun j k ↦ ?_⟩
   set Z : Opens X.carrier := U i ⊓ U j ⊓ (U i ⊓ U k) with hZ
   have hZi : Z ≤ U i := inf_le_left.trans inf_le_left
   have hZj : Z ≤ U j := inf_le_left.trans inf_le_right
@@ -425,14 +328,13 @@ def chartSection (D : UnitTransitionCocycle X U) (i : ι) : D.sectionsSubmodule 
 noncomputable def chartOverIso (D : UnitTransitionCocycle X U) (i : ι) :
     D.glue.over (U i) ≅ _root_.SheafOfModules.unit ((structureSheaf X.sheaf).over (U i)) := by
   apply (_root_.SheafOfModules.fullyFaithfulForget _).preimageIso
-  refine PresheafOfModules.isoMk (fun V => (D.chartLinearEquiv i V.unop.hom.le).toModuleIso) ?_
+  refine PresheafOfModules.isoMk (fun V ↦ (D.chartLinearEquiv i V.unop.hom.le).toModuleIso) ?_
   intro V W g
   apply ModuleCat.hom_ext
   ext s
   exact D.chartLinearEquiv_restrict i V.unop.hom.le g.unop.left.le s
 
-/-- **A unit cocycle on a covering glues to an invertible module.** This is the gluing step of
-Tag 0BCY; invertibility is clause 1 of Tag 0B8M applied to the chart trivializations. -/
+/-- A unit cocycle on a covering glues to an invertible module ([Stacks, Tag 0BCY]). -/
 theorem isInvertible_glue (D : UnitTransitionCocycle X U)
     (hU : (⊤ : Opens X.carrier) ≤ ⨆ i, U i) :
     IsInvertible X.sheaf.obj (structureSheaf X.sheaf).property D.glue :=

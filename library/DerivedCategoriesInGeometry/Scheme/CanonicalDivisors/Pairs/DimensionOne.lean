@@ -8,7 +8,7 @@ module
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.Defs
 import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Discrepancy.Basic
 import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.Basic
-import SchemeTheory.ChowHomologyAndChernClasses.Bivariant.Vanishing
+import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
 import SchemeTheory.EtaleCohomology.Curves.ClosedPointCodimension
 import SchemeTheory.MorphismsOfSchemes.Birational.Basic
 import SchemeTheory.MorphismsOfSchemes.Birational.StrictTransform.Existence

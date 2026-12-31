@@ -2,119 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/FiniteTypeSystem.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import Mathlib.CategoryTheory.Filtered.Final
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.LimitsOfSchemes.EventualLimitProperties.Basic
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.FiniteTypeModel
 public import SchemeTheory.LimitsOfSchemes.SmallDominantIndex
 public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Basic
-public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.FiniteTypeModel
 
 /-!
 # Morphisms of the systems of finite type models over a limit of Noetherian schemes
 
-Let `S = lim S_i` be the limit of a directed inverse system of Noetherian schemes with affine
-transition morphisms and let `X ⟶ S` be quasi-separated and of finite type. A good diagram
-`G` for `X ⟶ S` (Tag 0CNN, `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram`) consists of
-a stage `i`, a finite-type model `W ⟶ S_i` and a closed immersion `X ⟶ S ×_{S_i} W`. For each
-later stage `i' ≥ i` the scheme-theoretic image `X_{i'}` of `X ⟶ S_{i'} ×_{S_i} W` is defined,
-and these form an inverse system over the stages above `i` with a canonical cone from `X`
-(Tag 0CNQ).
-
-This file builds that system and shows that a morphism `f : X ⟶ Y` over `S` is realized by a
-morphism of the two systems on a sufficiently late common tail, uniquely at sufficiently late
-stages. This is Stacks Tag 0CNR.
+Let `S = lim S_i` be a limit of Noetherian schemes with affine transition morphisms. A good diagram
+for `X ⟶ S` gives the inverse system of the scheme-theoretic images of `X` in the base changes of
+the model. A morphism `X ⟶ Y` over `S` comes from a morphism of these systems on a late common tail,
+unique at late stages.
 
 ## Main definitions
 
-* `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.stageMap`: the morphism from `X` to
-  the base change `S_{i'} ×_{S_i} W` of the model at a later stage.
-* `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.stageTargetMap`: the transition
-  morphism between two base changes of the model.
 * `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.imageSystem` and
-  `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.imageCone`: the inverse system of
-  scheme-theoretic images and its canonical cone with vertex `X`.
-* `AlgebraicGeometry.LimitNoetherianSituation.MorphismAt`: a morphism of the systems attached to
-  two good diagrams, starting at a common stage, over the base system and inducing a given
-  morphism on the limits.
+  `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.imageCone`: the system of images and its
+  cone with vertex `X`.
+* `AlgebraicGeometry.LimitNoetherianSituation.MorphismAt`: a morphism of two such systems from a
+  common stage on, with a given limit.
 
 ## Main results
 
-* `AlgebraicGeometry.LimitNoetherianSituation.exists_morphismAt_of_isLimit`: existence of such a
-  morphism of systems on a sufficiently late common tail.
-* `AlgebraicGeometry.LimitNoetherianSituation.eventually_eq_morphismAt_of_isLimit`: two such
-  morphisms inducing the same morphism on the limits agree at every sufficiently late stage.
-* `AlgebraicGeometry.Scheme.Hom.ker_toImage`: the canonical morphism to the scheme-theoretic
-  image has trivial kernel, i.e. its image is scheme-theoretically dense.
-* `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.quasiCompact_toLimit`,
-  `locallyOfFiniteType_toLimit` and `quasiSeparated_toLimit`: a morphism admitting a good diagram
-  has those three properties, so they need not be assumed alongside a good diagram.
-
-## Implementation notes
-
-The stages above an index `i` form the slice `Over (op i)` of the opposite preorder, and
-restriction to a later tail is `CategoryTheory.Over.map`. That functor is initial, because the
-opposite of a directed preorder is cofiltered and its slices are thin, so the cone of
-scheme-theoretic images restricts to a limit cone over the later tail; this is what lets the two
-systems be compared on a common tail.
-
-Both halves of the proof are the two halves of Tag 01ZC, which is available with the index
-universes independent of the scheme universe in
-`library/SchemeTheory/LimitsOfSchemes/LimitUniverse/AffineTransitionLimit.lean`. The model
-`V ⟶ S_{i₂}` of `Y` is of finite type over a Noetherian scheme, hence of finite presentation, so
-the surjectivity half produces a morphism `X_{i₀} ⟶ V` at some stage; the stage morphisms
-`X_{i'} ⟶ Y_{i'}` are then obtained by the universal property of the closed immersion
-`Y_{i'} ⟶ S_{i'} ×_{S_{i₂}} V`, whose kernel is contained in that of `X_{i'} ⟶ S_{i'} ×_{S_{i₂}} V`
-because `X ⟶ X_{i'}` has scheme-theoretically dense image. Uniqueness does not follow the Stacks
-proof, which runs through equalizers and constructibility: since `Y_{i'} ⟶ S_{i'} ×_{S_{i₂}} V`
-is a monomorphism, two stage morphisms agree as soon as their `V`-components do, and the
-injectivity half of Tag 01ZC makes those agree at a late enough stage.
-
-## The index universe, and why no smallness hypothesis is needed
-
-Tag 0CNR inherits Situation 0CNM, "the limit of a directed system of Noetherian schemes". The
-index universe here is independent of the universe of the schemes and carries **no** condition
-relating the two — in particular no cofinality hypothesis such as
-`CategoryTheory.FinallySmall.{u} I`.
-
-That is not automatic. The two halves of Tag 01ZC are available at a free index universe only
-under `CategoryTheory.InitiallySmall.{u}` of the index of the system they descend along
-(`library/SchemeTheory/LimitsOfSchemes/LimitUniverse/AffineTransitionLimit.lean`), and that
-restriction is genuine: over `Ordinal.{u}` there is a system of nonempty affine schemes with
-affine transitions whose limit is empty
-(`StacksFrontier/AlgebraicGeometry/SmallnessNecessary/Basic.lean`). What makes it unnecessary
-here is special to this situation: the projections `X ⟶ X_{i'}` out of the limit of the image
-system are scheme-theoretically dominant (`AlgebraicGeometry.Scheme.Hom.ker_toImage`), so the
-system stays a limit after restriction to a `u`-small subsystem and the two halves of Tag 01ZC
-hold for it with no condition on the index, by
-`AlgebraicGeometry.Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation_of_dominant_slice`
-and
-`AlgebraicGeometry.Scheme.exists_hom_hom_comp_eq_comp_of_locallyOfFiniteType_of_dominant_slice`
-in `library/SchemeTheory/LimitsOfSchemes/SmallDominantIndex.lean`.
-
-Nor is smallness needed for the stage maps: that the projections out of the limit are affine, and
-hence that the stage maps are quasi-compact, holds with no smallness hypothesis at all, by
-`AlgebraicGeometry.EventualLimit.isAffineHom_π_app`.
-
-The two main results take `IsLimit (GoodDiagram.imageCone GX)` — Tag 0CNQ for the source good
-diagram — as an explicit hypothesis, because Tag 0CNQ is proved in
-`library/SchemeTheory/LimitsOfSchemes/ImageSystemLimit.lean`, which imports this file. The
-unconditional forms carrying the Tag 0CNR attribute are in
-`library/SchemeTheory/LimitsOfSchemes/FiniteTypeSystemMorphism.lean`, above that module.
-Only the source good diagram needs the limit description; the Stacks statement assumes it for
-both `X` and `Y`.
-
-## References
-
-* [Stacks Project, Tag 0CNM](https://stacks.math.columbia.edu/tag/0CNM)
-* [Stacks Project, Tag 0CNQ](https://stacks.math.columbia.edu/tag/0CNQ)
-* [Stacks Project, Tag 0CNR](https://stacks.math.columbia.edu/tag/0CNR)
-* [Stacks Project, Tag 01ZC](https://stacks.math.columbia.edu/tag/01ZC)
+* `AlgebraicGeometry.LimitNoetherianSituation.exists_morphismAt_of_isLimit`: existence.
+* `AlgebraicGeometry.LimitNoetherianSituation.eventually_eq_morphismAt_of_isLimit`: eventual
+  uniqueness.
 -/
 
 @[expose] public section
@@ -125,8 +41,7 @@ universe v u
 
 namespace AlgebraicGeometry.Scheme
 
-/-- The morphism to the scheme-theoretic image has trivial kernel: the image is the smallest
-closed subscheme through which the morphism factors. -/
+/-- The morphism to the scheme-theoretic image has trivial kernel. -/
 lemma Hom.ker_toImage {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] :
     f.toImage.ker = ⊥ := by
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
@@ -151,14 +66,6 @@ namespace GoodDiagram
 variable {I : Type v} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
   {D : LimitNoetherianSituation.{v, u} I} {X : Scheme.{u}} {f : X ⟶ D.limitScheme}
 
-/-! ### Properties of the morphism a good diagram is for
-
-A morphism admitting a good diagram is quasi-compact, locally of finite type and quasi-separated:
-it factors as the closed immersion into the base change of the model followed by that base
-change, which inherits the three properties from the model morphism. Nothing has to be assumed
-about it.
--/
-
 /-- The base change of the model of a good diagram to the limit is quasi-compact. -/
 theorem quasiCompact_pullback_fst (G : GoodDiagram D f) :
     QuasiCompact (pullback.fst (D.limitCone.π.app (op G.index)) G.modelMap) :=
@@ -173,8 +80,7 @@ theorem locallyOfFiniteType_pullback_fst (G : GoodDiagram D f) :
   MorphismProperty.of_isPullback
     (IsPullback.of_hasPullback (D.limitCone.π.app (op G.index)) G.modelMap).flip inferInstance
 
-/-- The base change of the model of a good diagram to the limit is quasi-separated: the model is
-of finite type over a Noetherian scheme, hence Noetherian. -/
+/-- The base change of the model of a good diagram to the limit is quasi-separated. -/
 theorem quasiSeparated_pullback_fst (G : GoodDiagram D f) :
     QuasiSeparated (pullback.fst (D.limitCone.π.app (op G.index)) G.modelMap) :=
   have _ : LocallyOfFiniteType G.modelMap := G.locallyOfFiniteType
@@ -210,8 +116,8 @@ theorem quasiSeparated_toLimit (G : GoodDiagram D f) : QuasiSeparated f := by
   rw [← G.induced_comp_fst]
   infer_instance
 
-/-- The map from `X` to the base change of the model to a stage above the index of a
-good diagram. -/
+/-- The map from `X` to the base change of the model to a stage above the index of a good
+diagram. -/
 noncomputable def stageMap (G : GoodDiagram D f) (j : Over (op G.index)) :
     X ⟶ pullback (D.system.map j.hom) G.modelMap :=
   pullback.lift (f ≫ D.limitCone.π.app j.left) G.toModel (by
@@ -238,8 +144,8 @@ noncomputable def stageTargetMap (G : GoodDiagram D f) {j k : Over (op G.index)}
       rw [Category.assoc, ← D.system.map_comp, Over.w a]
       exact pullback.condition)
 
-/-- The first projection of the transition map is the projection followed by the system's
-transition morphism. -/
+/-- The first projection of the transition map is the projection followed by the system's transition
+morphism. -/
 @[reassoc (attr := simp)]
 lemma stageTargetMap_fst (G : GoodDiagram D f) {j k : Over (op G.index)} (a : j ⟶ k) :
     stageTargetMap G a ≫ pullback.fst _ _ = pullback.fst _ _ ≫ D.system.map a.left :=
@@ -277,18 +183,14 @@ lemma stageTargetMap_id (G : GoodDiagram D f) (j : Over (op G.index)) :
   · simp
   · simp
 
-/-- The base change of the model to a later stage is Noetherian, being of finite type over the
-Noetherian stage scheme. -/
+/-- The base change of the model to a later stage is Noetherian. -/
 instance isNoetherian_stageTarget (G : GoodDiagram D f) (j : Over (op G.index)) :
     IsNoetherian (pullback (D.system.map j.hom) G.modelMap) :=
   have : LocallyOfFiniteType G.modelMap := G.locallyOfFiniteType
   have : QuasiCompact G.modelMap := G.quasiCompact
   isNoetherian_of_locallyOfFiniteType (pullback.fst (D.system.map j.hom) G.modelMap)
 
-/-- The canonical transition between the scheme-theoretic images at two stages. This is the
-functoriality `AlgebraicGeometry.Scheme.Hom.imageMap` of the scheme-theoretic image, applied to
-the square whose horizontal maps are the stage maps and whose right-hand map is
-`stageTargetMap`. -/
+/-- The transition morphism between the scheme-theoretic images at two stages. -/
 noncomputable def imageTransition (G : GoodDiagram D f) {j k : Over (op G.index)} (a : j ⟶ k) :
     (stageMap G j).image ⟶ (stageMap G k).image :=
   Scheme.Hom.imageMap (stageMap G j) (stageMap G k) (𝟙 X) (stageTargetMap G a)
@@ -301,12 +203,7 @@ lemma imageTransition_imageι (G : GoodDiagram D f) {j k : Over (op G.index)} (a
       (stageMap G j).imageι ≫ stageTargetMap G a :=
   Scheme.Hom.imageMap_imageι _ _ _ _ _
 
-/-- The functor of scheme-theoretic images of the stage maps of a good diagram.
-
-This is `@[reducible]` so that the objects and morphisms of a restriction
-`Over.map g ⋙ imageSystem G` are visible to `rw` and to instance search; without it the
-module system hides the definition at `instances` transparency and no rewrite about a
-restricted system elaborates. -/
+/-- The functor of scheme-theoretic images of the stage maps of a good diagram. -/
 @[reducible] noncomputable def imageSystem (G : GoodDiagram D f) :
     Over (op G.index) ⥤ Scheme.{u} where
   obj j := (stageMap G j).image
@@ -329,8 +226,7 @@ lemma imageSystem_obj (G : GoodDiagram D f) (j : Over (op G.index)) :
 lemma imageSystem_map (G : GoodDiagram D f) {j k : Over (op G.index)} (a : j ⟶ k) :
     (imageSystem G).map a = imageTransition G a := rfl
 
-/-- The cone from `X` to its scheme-theoretic images at all later stages. Reducible for the
-same reason as `imageSystem`. -/
+/-- The cone from `X` to its scheme-theoretic images at all later stages. -/
 @[reducible] noncomputable def imageCone (G : GoodDiagram D f) : Cone (imageSystem G) where
   pt := X
   π := {
@@ -348,14 +244,12 @@ same reason as `imageSystem`. -/
 @[simp]
 lemma imageCone_pt (G : GoodDiagram D f) : (imageCone G).pt = X := rfl
 
-/-- The component of the image cone at a stage is the map from `X` to the image of the stage
-map. -/
+/-- The component of the image cone at a stage is the map from `X` to the image of the stage map. -/
 @[simp]
 lemma imageCone_π_app (G : GoodDiagram D f) (j : Over (op G.index)) :
     (imageCone G).π.app j = (stageMap G j).toImage := rfl
 
-/-- The base-changed model transitions are affine, being base changes of the transition
-morphisms of the system. -/
+/-- The transition morphisms of the base-changed models are affine. -/
 instance isAffineHom_stageTargetMap (G : GoodDiagram D f) {j k : Over (op G.index)}
     (a : j ⟶ k) : IsAffineHom (stageTargetMap G a) := by
   have hpb : IsPullback (stageTargetMap G a) (pullback.fst (D.system.map j.hom) G.modelMap)
@@ -388,19 +282,11 @@ open GoodDiagram
 
 variable {I : Type v} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
 
-/-- The projections out of the limit of a limit-Noetherian situation are affine. This is
-`AlgebraicGeometry.LimitNoetherianSituation.isAffineHom_π` with the weaker hypothesis
-`CategoryTheory.FinallySmall` in place of `CategoryTheory.EssentiallySmall`. -/
-theorem isAffineHom_π_of_finallySmall [FinallySmall.{u} I]
-    (D : LimitNoetherianSituation.{v, u} I) (i : Iᵒᵖ) : IsAffineHom (D.limitCone.π.app i) :=
-  isAffineHom_π_app_of_initiallySmall D.system D.limitCone D.isLimit i
-
 section Tail
 
 variable {D : LimitNoetherianSituation.{v, u} I} {X : Scheme.{u}} {p : X ⟶ D.limitScheme}
 
-/-- A stage map of a good diagram is quasi-compact: it is so after composition with the
-projection to the base-changed model, which is quasi-separated. -/
+/-- A stage map of a good diagram is quasi-compact. -/
 theorem GoodDiagram.quasiCompact_stageMap [QuasiCompact p]
     (G : GoodDiagram D p) (j : Over (op G.index)) : QuasiCompact (stageMap G j) := by
   have htr : ∀ {a b : Iᵒᵖ} (g : a ⟶ b), IsAffineHom (D.system.map g) := D.transition_affine
@@ -410,9 +296,8 @@ theorem GoodDiagram.quasiCompact_stageMap [QuasiCompact p]
     rw [stageMap_fst]; infer_instance
   exact QuasiCompact.of_comp _ (pullback.fst (D.system.map j.hom) G.modelMap)
 
-/-- The transition of the image system, followed by the projection to the stage scheme and any
-morphism of the system out of it, is the projection at the earlier stage: the index category is
-thin, so there is nothing to choose. -/
+/-- The transition of the image system, followed by the projection to the stage scheme and a
+morphism of the system out of it, is the projection at the earlier stage. -/
 theorem GoodDiagram.imageTransition_imageι_fst_map (G : GoodDiagram D p)
     {j k : Over (op G.index)} (a : j ⟶ k) {i₁ : I} (gk : k.left ⟶ op i₁)
     (gj : j.left ⟶ op i₁) :
@@ -439,8 +324,8 @@ lemma GoodDiagram.imageTransition_comp (G : GoodDiagram D p) {j k l : Over (op G
   rw [Category.assoc, imageTransition_imageι, imageTransition_imageι_assoc,
     imageTransition_imageι, stageTargetMap_comp]
 
-/-- The image system of a good diagram, restricted to the stages above an index `i₀` above its
-own index, viewed as a diagram of schemes over `S_{i₁}` for any `i₁ ≤ i₀`. -/
+/-- The image system of a good diagram on the stages above an index `i₀`, as a diagram of schemes
+over `S_{i₁}` for `i₁ ≤ i₀`. -/
 noncomputable def GoodDiagram.imageSystemToBase (G : GoodDiagram D p) {i₀ : I}
     (h : G.index ≤ i₀) {i₁ : I} (h₁ : i₁ ≤ i₀) :
     (Over.map ((homOfLE h).op) ⋙ imageSystem G) ⟶
@@ -451,8 +336,8 @@ noncomputable def GoodDiagram.imageSystemToBase (G : GoodDiagram D p) {i₀ : I}
     refine Eq.trans ?_ (Category.comp_id _).symm
     exact imageTransition_imageι_fst_map G ((Over.map ((homOfLE h).op)).map a) _ _
 
-/-- The component of `imageSystemToBase` at a stage is the closed embedding into the
-base-changed model, followed by the projection and the transition to `S_{i₁}`. -/
+/-- The component of `imageSystemToBase` at a stage is the closed embedding into the base-changed
+model, followed by the projection and the transition to `S_{i₁}`. -/
 @[simp]
 lemma GoodDiagram.imageSystemToBase_app (G : GoodDiagram D p) {i₀ : I} (h : G.index ≤ i₀)
     {i₁ : I} (h₁ : i₁ ≤ i₀) (j : Over (op i₀)) :
@@ -460,8 +345,8 @@ lemma GoodDiagram.imageSystemToBase_app (G : GoodDiagram D p) {i₀ : I} (h : G.
       (stageMap G ((Over.map ((homOfLE h).op)).obj j)).imageι ≫
         pullback.fst _ _ ≫ D.system.map (j.hom ≫ (homOfLE h₁).op) := rfl
 
-/-- The image cone of a good diagram, restricted to the stages above a later index, is still a
-limit cone: restriction between slices of a cofiltered thin category is an initial functor. -/
+/-- The image cone of a good diagram, restricted to the stages above a later index, is a limit cone
+if the image cone is. -/
 noncomputable def GoodDiagram.isLimitImageConeWhisker (G : GoodDiagram D p)
     (hG : IsLimit (imageCone G)) {i₀ : I} (h : G.index ≤ i₀) :
     IsLimit ((imageCone G).whisker (Over.map ((homOfLE h).op))) :=
@@ -498,8 +383,8 @@ private theorem GoodDiagram.isSchemeTheoreticallyDominant_whisker [QuasiCompact 
   have := G.quasiCompact_stageMap ((Over.map ((homOfLE h).op)).obj j)
   exact ⟨Scheme.Hom.ker_toImage (stageMap G ((Over.map ((homOfLE h).op)).obj j))⟩
 
-/-- The unique morphism, in the slice over `G.index`, from a stage above `i₀` to the stage
-`i₀` itself. -/
+/-- The unique morphism, in the slice over `G.index`, from a stage above `i₀` to the stage `i₀`
+itself. -/
 def GoodDiagram.toBaseStage (G : GoodDiagram D p) {i₀ : I} (h : G.index ≤ i₀)
     (j : Over (op i₀)) :
     (Over.map ((homOfLE h).op)).obj j ⟶ Over.mk ((homOfLE h).op) :=
@@ -519,8 +404,8 @@ open GoodDiagram
 
 variable {I : Type v} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
 
-/-- A morphism between the systems attached to two good diagrams, starting at a common
-stage, over the base system and inducing the specified morphism on their limits. -/
+/-- A morphism between the systems attached to two good diagrams, starting at a common stage, over
+the base system and inducing the specified morphism on their limits. -/
 structure MorphismAt (D : LimitNoetherianSituation.{v, u} I)
     {X Y : Scheme.{u}} {pX : X ⟶ D.limitScheme} {pY : Y ⟶ D.limitScheme}
     (f : X ⟶ Y) (GX : GoodDiagram D pX) (GY : GoodDiagram D pY)
@@ -593,7 +478,7 @@ lemma toImage_comp_stageHomAux (j : Over (op i₀)) :
       toImage_comp_imageTransition, hh₁]
 
 include hf hh₁ in
-/-- The kernel condition letting the stage morphism factor through the image of `GY`. -/
+/-- The kernel of the stage map of `GY` is killed by `stageHomAux`. -/
 lemma ker_le_ker_stageHomAux [QuasiCompact pX] (j : Over (op i₀)) :
     (stageMap GY ((Over.map ((homOfLE hY).op)).obj j)).imageι.ker ≤
       (stageHomAux hh₂ j).ker := by
@@ -616,8 +501,7 @@ noncomputable def stageMorphismAux [QuasiCompact pX] (j : Over (op i₀)) :
   IsClosedImmersion.lift (stageMap GY ((Over.map ((homOfLE hY).op)).obj j)).imageι
     (stageHomAux hh₂ j) (ker_le_ker_stageHomAux hf hh₁ hh₂ j)
 
-/-- The stage morphism followed by the closed embedding of the image of `GY` is
-`stageHomAux`. -/
+/-- The stage morphism followed by the closed embedding of the image of `GY` is `stageHomAux`. -/
 @[reassoc (attr := simp)]
 lemma stageMorphismAux_imageι [QuasiCompact pX] (j : Over (op i₀)) :
     stageMorphismAux hf hh₁ hh₂ j ≫
@@ -647,8 +531,8 @@ noncomputable def systemMorphismAux [QuasiCompact pX] :
         stageHomAux_snd, ← Category.assoc, imageTransition_comp, he]
 
 include h hf hh₁ hh₂ in
-/-- **Stacks Project, Tag 0CNR, existence**, reduced to its one external input: a morphism
-`X_{i₀} ⟶ V` over `S_{i₂}` inducing `X ⟶ Y ⟶ V`. -/
+/-- A morphism `X_{i₀} ⟶ V` over `S_{i₂}` that induces `X ⟶ Y ⟶ V` gives a morphism of the systems
+of images. -/
 theorem nonempty_morphismAt_of_hom_model [QuasiCompact pX] :
     Nonempty (MorphismAt D f GX GY i₀ hX hY) := by
   refine ⟨systemMorphismAux hf hh₁ hh₂, fun j ↦ ?_, fun j ↦ ?_⟩
@@ -681,16 +565,16 @@ variable {I : Type v} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
 
 namespace MorphismAt
 
-/-- The component of a system morphism at a stage, read inside the base-changed model of `GY`,
-has the structure morphism of the restricted image system of `GX` as its image over the base. -/
+/-- The component of a system morphism at a stage, followed by the structure morphism of the image
+system of `GY`, is that of `GX`. -/
 lemma comp_modelMap (M : MorphismAt D f GX GY i₀ hX hY) (j : Over (op i₀)) :
     (M.maps.app j ≫ (stageMap GY ((Over.map ((homOfLE hY).op)).obj j)).imageι ≫
         pullback.snd _ _) ≫ GY.modelMap = (GX.imageSystemToBase hX hY).app j := by
   rw [Category.assoc, Category.assoc, ← pullback.condition, reassoc_of% (M.over_base j)]
-  rfl
+  simp
 
-/-- The component of a system morphism, read in the model `GY.W`, is the restriction of its
-component at any earlier stage. -/
+/-- The component of a system morphism, followed by the map to the model `GY.W`, is the restriction
+of its component at any earlier stage. -/
 lemma comp_snd_map (M : MorphismAt D f GX GY i₀ hX hY) {j k : Over (op i₀)} (b : j ⟶ k) :
     M.maps.app j ≫ (stageMap GY ((Over.map ((homOfLE hY).op)).obj j)).imageι ≫
         pullback.snd _ _ =
@@ -702,8 +586,8 @@ lemma comp_snd_map (M : MorphismAt D f GX GY i₀ hX hY) {j k : Over (op i₀)} 
   conv_rhs => rw [← Category.assoc, hnat, Category.assoc, imageTransition_imageι_assoc,
     stageTargetMap_snd]
 
-/-- The component of a system morphism, read in the model `GY.W`, pulled back along the canonical
-map from `X`, is `X ⟶ Y ⟶ V`. -/
+/-- The component of a system morphism, preceded by the canonical map from `X` and followed by the
+map to the model `GY.W`, is `X ⟶ Y ⟶ V`. -/
 lemma toImage_comp_snd (M : MorphismAt D f GX GY i₀ hX hY) (j : Over (op i₀)) :
     (stageMap GX ((Over.map ((homOfLE hX).op)).obj j)).toImage ≫ M.maps.app j ≫
         (stageMap GY ((Over.map ((homOfLE hY).op)).obj j)).imageι ≫ pullback.snd _ _ =
@@ -715,12 +599,8 @@ lemma toImage_comp_snd (M : MorphismAt D f GX GY i₀ hX hY) (j : Over (op i₀)
 
 end MorphismAt
 
-/-- **Stacks Project, Tag 0CNR, existence**, with Tag 0CNQ for the source good diagram taken as
-the hypothesis `hGX`. A morphism of schemes over the limit is realized by a morphism of the
-systems of images on a sufficiently late common tail.
-
-`AlgebraicGeometry.LimitNoetherianSituation.exists_morphismAt` discharges `hGX`; this form is
-stated here because Tag 0CNQ is proved in a module above this one. -/
+/-- If `X` is the limit of its system of images, a morphism `X ⟶ Y` over the limit comes from a
+morphism of the systems of images on a sufficiently late common tail. -/
 theorem exists_morphismAt_of_isLimit (D : LimitNoetherianSituation.{v, u} I)
     {X Y : Scheme.{u}} {pX : X ⟶ D.limitScheme} {pY : Y ⟶ D.limitScheme}
     (f : X ⟶ Y) (hf : f ≫ pY = pX)
@@ -731,17 +611,12 @@ theorem exists_morphismAt_of_isLimit (D : LimitNoetherianSituation.{v, u} I)
     ∃ (i₀ : I) (hX : GX.index ≤ i₀) (hY : GY.index ≤ i₀),
       Nonempty (MorphismAt D f GX GY i₀ hX hY) := by
   obtain ⟨i', h₁', h₂'⟩ := directed_of (· ≤ ·) GX.index GY.index
-  have _ : ∀ j, CompactSpace
-      ((Over.map ((homOfLE h₁').op) ⋙ imageSystem GX).obj j) :=
-    GX.compactSpace_imageSystem h₁'
-  have _ : ∀ j, QuasiSeparatedSpace
-      ((Over.map ((homOfLE h₁').op) ⋙ imageSystem GX).obj j) :=
-    GX.quasiSeparatedSpace_imageSystem h₁'
+  have := GX.compactSpace_imageSystem h₁'
+  have := GX.quasiSeparatedSpace_imageSystem h₁'
   have _ : ∀ {j k : Over (op i')} (a : j ⟶ k), IsAffineHom
       ((Over.map ((homOfLE h₁').op) ⋙ imageSystem GX).map a) :=
     GX.isAffineHom_imageSystem h₁'
   have _ : LocallyOfFiniteType GY.modelMap := GY.locallyOfFiniteType
-  have _ : LocallyOfFinitePresentation GY.modelMap := inferInstance
   have _ := GX.isSchemeTheoreticallyDominant_whisker h₁'
   obtain ⟨j₀, g, hg₁, hg₂⟩ :=
     Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation_of_dominant_slice
@@ -758,21 +633,16 @@ theorem exists_morphismAt_of_isLimit (D : LimitNoetherianSituation.{v, u} I)
         rw [Scheme.Hom.toImage_imageι_assoc, stageMap_fst_assoc, D.limitCone.w,
           Category.assoc, ← GY.commutes, ← Category.assoc, hf])
   refine ⟨unop j₀.left, h₁'.trans (leOfHom j₀.hom.unop),
-    h₂'.trans (leOfHom j₀.hom.unop), ?_⟩
-  refine nonempty_morphismAt_of_hom_model (h := imageTransition GX
+    h₂'.trans (leOfHom j₀.hom.unop), nonempty_morphismAt_of_hom_model (h := imageTransition GX
     (Over.homMk (𝟙 _) (Subsingleton.elim _ _) :
       Over.mk ((homOfLE (h₁'.trans (leOfHom j₀.hom.unop))).op) ⟶
-        (Over.map ((homOfLE h₁').op)).obj j₀) ≫ g) hf ?_ ?_
-  · rw [← Category.assoc, toImage_comp_imageTransition]
-    exact hg₁
+        (Over.map ((homOfLE h₁').op)).obj j₀) ≫ g) hf ?_ ?_⟩
+  · rwa [← Category.assoc, toImage_comp_imageTransition]
   · rw [Category.assoc, hg₂]
     exact imageTransition_imageι_fst_map GX _ _ _
 
-/-- **Stacks Project, Tag 0CNR, eventual uniqueness**, with Tag 0CNQ for the source good diagram
-taken as the hypothesis `hGX`. Two system morphisms inducing the same limit morphism agree at
-every sufficiently late stage.
-
-`AlgebraicGeometry.LimitNoetherianSituation.eventually_eq_morphismAt` discharges `hGX`. -/
+/-- If `X` is the limit of its system of images, two system morphisms inducing the same morphism on
+the limits agree at every sufficiently late stage. -/
 theorem eventually_eq_morphismAt_of_isLimit
     (D : LimitNoetherianSituation.{v, u} I) {X Y : Scheme.{u}}
     {pX : X ⟶ D.limitScheme} {pY : Y ⟶ D.limitScheme}
@@ -784,48 +654,33 @@ theorem eventually_eq_morphismAt_of_isLimit
       ∀ (j : Over (op i₀)) (_hj : i₃ ≤ unop j.left),
         F.maps.app j = G.maps.app j := by
   have _ := GX.quasiCompact_toLimit
-  have _ := GX.locallyOfFiniteType_toLimit
-  have _ := GX.quasiSeparated_toLimit
-  have _ : ∀ j, CompactSpace
-      ((Over.map ((homOfLE hX).op) ⋙ imageSystem GX).obj j) :=
-    GX.compactSpace_imageSystem hX
+  have := GX.compactSpace_imageSystem hX
   have _ : ∀ {j k : Over (op i₀)} (a : j ⟶ k), IsAffineHom
       ((Over.map ((homOfLE hX).op) ⋙ imageSystem GX).map a) :=
     GX.isAffineHom_imageSystem hX
   have _ : LocallyOfFiniteType GY.modelMap := GY.locallyOfFiniteType
   have _ := GX.isSchemeTheoreticallyDominant_whisker hX
+  let P : Over (op i₀) := Over.mk (𝟙 (op i₀))
+  let ρ := (stageMap GY ((Over.map ((homOfLE hY).op)).obj P)).imageι ≫ pullback.snd _ _
   obtain ⟨k, hik, hjk, hk⟩ :=
     Scheme.exists_hom_hom_comp_eq_comp_of_locallyOfFiniteType_of_dominant_slice
       (Over.map ((homOfLE hX).op) ⋙ imageSystem GX)
       (GX.imageSystemToBase hX hY) GY.modelMap
       ((imageCone GX).whisker (Over.map ((homOfLE hX).op)))
       (GX.isLimitImageConeWhisker hGX hX)
-      (i := Over.mk (𝟙 (op i₀)))
-      (F.maps.app (Over.mk (𝟙 (op i₀))) ≫
-        (stageMap GY ((Over.map ((homOfLE hY).op)).obj (Over.mk (𝟙 (op i₀))))).imageι ≫
-          pullback.snd _ _)
-      (F.comp_modelMap _).symm
-      (j := Over.mk (𝟙 (op i₀)))
-      (G.maps.app (Over.mk (𝟙 (op i₀))) ≫
-        (stageMap GY ((Over.map ((homOfLE hY).op)).obj (Over.mk (𝟙 (op i₀))))).imageι ≫
-          pullback.snd _ _)
-      (G.comp_modelMap _).symm
-      (by
-        change (stageMap GX ((Over.map ((homOfLE hX).op)).obj (Over.mk (𝟙 (op i₀))))).toImage ≫
-            _ = (stageMap GX ((Over.map ((homOfLE hX).op)).obj (Over.mk (𝟙 (op i₀))))).toImage ≫ _
-        rw [F.toImage_comp_snd, G.toImage_comp_snd])
-  refine ⟨unop k.left, leOfHom k.hom.unop, fun j hj ↦ ?_⟩
-  refine (cancel_mono (stageMap GY ((Over.map ((homOfLE hY).op)).obj j)).imageι).mp ?_
-  apply pullback.hom_ext
+      (i := P) (F.maps.app P ≫ ρ) (F.comp_modelMap _).symm
+      (j := P) (G.maps.app P ≫ ρ) (G.comp_modelMap _).symm
+      ((F.toImage_comp_snd P).trans (G.toImage_comp_snd P).symm)
+  refine ⟨unop k.left, leOfHom k.hom.unop, fun j hj ↦ (cancel_mono
+    (stageMap GY ((Over.map ((homOfLE hY).op)).obj j)).imageι).mp (pullback.hom_ext ?_ ?_)⟩
   · rw [Category.assoc, Category.assoc, F.over_base j, G.over_base j]
   · have hcb : (Over.homMk ((homOfLE hj).op) (Subsingleton.elim _ _) : j ⟶ k) ≫ hik =
       Over.homMk j.hom (Subsingleton.elim _ _) := Subsingleton.elim _ _
-    have hji : hjk = hik := Subsingleton.elim _ _
+    obtain rfl : hjk = hik := Subsingleton.elim _ _
     rw [Category.assoc, Category.assoc,
-      F.comp_snd_map (Over.homMk j.hom (Subsingleton.elim _ _) : j ⟶ Over.mk (𝟙 (op i₀))),
-      G.comp_snd_map (Over.homMk j.hom (Subsingleton.elim _ _) : j ⟶ Over.mk (𝟙 (op i₀))),
+      F.comp_snd_map (Over.homMk j.hom (Subsingleton.elim _ _) : j ⟶ P),
+      G.comp_snd_map (Over.homMk j.hom (Subsingleton.elim _ _) : j ⟶ P),
       ← hcb, Functor.map_comp, ← imageTransition_comp]
-    rw [hji] at hk
     simp only [Functor.comp_map] at hk
     rw [Category.assoc, Category.assoc, hk]
 

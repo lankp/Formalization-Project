@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/DifferentialGraded/HomRepresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -27,20 +28,6 @@ their homotopy category.
   groups, under which the multiplication, the right action and the functorial map are
   composition.
 * `DGCategory.homRepresentation`: the construction of this data for any `A` and `x`.
-
-## Implementation notes
-
-The algebra and the modules are characterised by degreewise linear equivalences to the Hom groups
-of `A` rather than by a chosen total-space presentation, so that a client never has to unfold the
-direct sums. The multiplicative conditions are phrased as the existence of a homogeneous element
-with a prescribed underlying value, which is how one avoids transporting along the
-non-definitional arithmetic of the grading group.
-
-The induced ordinary functors are the canonical `DGCategory.DGFunctor.onComp` and
-`DGCategory.DGFunctor.onK` of Tag 09L8, composed with the comparisons of Tag 09LC between the
-category of complexes (resp. the homotopy category) of the differential graded category of
-differential graded modules and the category of differential graded modules (resp. its homotopy
-category).
 
 ## References
 
@@ -105,145 +92,61 @@ structure HomRepresentation where
   homotopyFunctor_eq : homotopyFunctor =
     functor.onK ⋙ (DifferentialGradedModule.homotopyCategoryEquivalence algebra).inverse
 
+/-- The element of degree `n` of a direct sum is that of its component. -/
+private theorem of_rangeGradingEquiv {V : ℤ → Type w} [∀ i, AddCommGroup (V i)]
+    [∀ i, Module R (V i)] (n : ℤ) (a : DirectSum.rangeGrading R V n) :
+    DirectSum.of V n (DirectSum.rangeGradingEquiv R V n a) = a.1 := by
+  obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R V n a.1).mp a.2
+  rw [hf, DirectSum.rangeGradingEquiv_eq_of_coe_eq R V a f hf]
+
+/-- An element of `V n` is the component of an element of degree `n` of the direct sum. -/
+private theorem exists_rangeGradingEquiv_eq {V : ℤ → Type w} [∀ i, AddCommGroup (V i)]
+    [∀ i, Module R (V i)] (n : ℤ) {z : DirectSum ℤ V} (f : V n) (hz : z = DirectSum.of V n f) :
+    ∃ c : DirectSum.rangeGrading R V n, c.1 = z ∧ DirectSum.rangeGradingEquiv R V n c = f :=
+  ⟨(DirectSum.rangeGradingEquiv R V n).symm f, by
+    rw [← of_rangeGradingEquiv, LinearEquiv.apply_symm_apply, hz],
+    LinearEquiv.apply_symm_apply _ f⟩
+
+/-- A composite in degree `k = m + n`, as an element of the direct sum. -/
+private theorem of_comp_eq {y z : A.Obj} {m n k : ℤ} (h : m + n = k) (f : A.Hom y z m)
+    (g : A.Hom x y n) :
+    DirectSum.of (Hom A x z) (m + n) (A.comp rfl f g) =
+      DirectSum.of (Hom A x z) k (A.comp h f g) :=
+  DirectSum.of_eq_of_heq h (comp_heq h f g)
+
 /-- The endomorphism differential graded algebra and representable differential graded functor
 `Hom(x, -)` of an object `x` of a differential graded category, with the induced functors on the
 category of complexes and on the homotopy category. -/
 @[stacks 09LE]
-noncomputable def homRepresentation : HomRepresentation A x := by
-  classical
-  refine {
-    algebra := endAlgebra A x
-    functor := representableDGFunctor A x
-    algebraHom := fun n => DirectSum.rangeGradingEquiv R (endFamily A x) n
-    moduleHom := fun y n => DirectSum.rangeGradingEquiv R (Hom A x y) n
-    algebra_d := ?_
-    module_d := ?_
-    algebra_mul := ?_
-    algebra_one := ?_
-    module_action := ?_
-    map_comp := ?_
-    complexesFunctor := (representableDGFunctor A x).onComp ⋙
-      (DifferentialGradedModule.dgCategoryCompEquivalence (endAlgebra A x)).1.functor
-    complexesFunctor_eq := rfl
-    homotopyFunctor := (representableDGFunctor A x).onK ⋙
-      (DifferentialGradedModule.homotopyCategoryEquivalence (endAlgebra A x)).inverse
-    homotopyFunctor_eq := rfl }
-  · intro n a
-    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) n a.1).mp a.2
-    have h₁ : DirectSum.rangeGradingEquiv R (endFamily A x) n a = f :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) (i := n) a f hf
-    have hmem : endDifferential A x a.1 ∈ DirectSum.rangeGrading R (endFamily A x) (n + 1) := by
-      rw [hf, endDifferential_of]
-      exact ⟨A.d f, DirectSum.lof_eq_of R ℤ (endFamily A x) (n + 1) (A.d f)⟩
-    have h₂ : DirectSum.rangeGradingEquiv R (endFamily A x) (n + 1)
-        ⟨endDifferential A x a.1, hmem⟩ = A.d f :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) (i := n + 1) _ (A.d f)
-        (by change endDifferential A x a.1 = _; rw [hf, endDifferential_of])
-    exact h₂.trans (congrArg A.d h₁.symm)
-  · intro y n a
-    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (Hom A x y) n a.1).mp a.2
-    have h₁ : DirectSum.rangeGradingEquiv R (Hom A x y) n a = f :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x y) (i := n) a f hf
-    have hmem : repDifferential A x y a.1 ∈
-        DirectSum.rangeGrading R (Hom A x y) (n + 1) := by
-      rw [hf, repDifferential_of]
-      exact ⟨A.d f, DirectSum.lof_eq_of R ℤ (Hom A x y) (n + 1) (A.d f)⟩
-    have h₂ : DirectSum.rangeGradingEquiv R (Hom A x y) (n + 1)
-        ⟨repDifferential A x y a.1, hmem⟩ = A.d f :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x y) (i := n + 1) _ (A.d f)
-        (by change repDifferential A x y a.1 = _; rw [hf, repDifferential_of])
-    exact h₂.trans (congrArg A.d h₁.symm)
-  · intro m n k h a b
-    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) m a.1).mp a.2
-    obtain ⟨g, hg⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) n b.1).mp b.2
-    have hmem : DirectSum.of (endFamily A x) k (A.comp h f g) ∈
-        DirectSum.rangeGrading R (endFamily A x) k :=
-      ⟨A.comp h f g, DirectSum.lof_eq_of R ℤ (endFamily A x) k (A.comp h f g)⟩
-    have hval : DirectSum.of (endFamily A x) k (A.comp h f g) =
-        DirectSum.of (endFamily A x) m f * DirectSum.of (endFamily A x) n g := by
-      rw [endTotal_of_mul_of]
-      exact DirectSum.of_eq_of_heq (show k = m + n by omega)
-        (comp_heq (show m + n = k by omega) f g).symm
-    have ha : DirectSum.rangeGradingEquiv R (endFamily A x) m a = f :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) (i := m) a f hf
-    have hb : DirectSum.rangeGradingEquiv R (endFamily A x) n b = g :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) (i := n) b g hg
-    have hc : DirectSum.rangeGradingEquiv R (endFamily A x) k
-        ⟨DirectSum.of (endFamily A x) k (A.comp h f g), hmem⟩ = A.comp h f g :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) (i := k) _ (A.comp h f g) rfl
-    have hcomp : A.comp h f g =
-        A.comp h (DirectSum.rangeGradingEquiv R (endFamily A x) m a)
-          (DirectSum.rangeGradingEquiv R (endFamily A x) n b) := by rw [ha, hb]
-    refine ⟨⟨DirectSum.of (endFamily A x) k (A.comp h f g), hmem⟩, ?_, hc.trans hcomp⟩
-    rw [hf, hg]
-    exact hval
-  · have hmem : DirectSum.of (endFamily A x) 0 (A.id x) ∈
-        DirectSum.rangeGrading R (endFamily A x) 0 :=
-      ⟨A.id x, DirectSum.lof_eq_of R ℤ (endFamily A x) 0 (A.id x)⟩
-    exact ⟨⟨DirectSum.of (endFamily A x) 0 (A.id x), hmem⟩, (endTotal_one_eq A x).symm,
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) (i := 0) _ (A.id x) rfl⟩
-  · intro y m n k h a b
-    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (Hom A x y) m a.1).mp a.2
-    obtain ⟨g, hg⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) n b.1).mp b.2
-    have hmem : DirectSum.of (Hom A x y) k (A.comp h f g) ∈
-        DirectSum.rangeGrading R (Hom A x y) k :=
-      ⟨A.comp h f g, DirectSum.lof_eq_of R ℤ (Hom A x y) k (A.comp h f g)⟩
-    have hval : DirectSum.of (Hom A x y) k (A.comp h f g) =
-        repActionLinear A x y (DirectSum.of (endFamily A x) n g)
-          (DirectSum.of (Hom A x y) m f) := by
-      rw [repActionLinear_of]
-      exact DirectSum.of_eq_of_heq (show k = m + n by omega)
-        (comp_heq (show m + n = k by omega) f g).symm
-    have ha : DirectSum.rangeGradingEquiv R (Hom A x y) m a = f :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x y) (i := m) a f hf
-    have hb : DirectSum.rangeGradingEquiv R (endFamily A x) n b = g :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) (i := n) b g hg
-    have hc : DirectSum.rangeGradingEquiv R (Hom A x y) k
-        ⟨DirectSum.of (Hom A x y) k (A.comp h f g), hmem⟩ = A.comp h f g :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x y) (i := k) _ (A.comp h f g) rfl
-    have hcomp : A.comp h f g =
-        A.comp h (DirectSum.rangeGradingEquiv R (Hom A x y) m a)
-          (DirectSum.rangeGradingEquiv R (endFamily A x) n b) := by rw [ha, hb]
-    refine ⟨⟨DirectSum.of (Hom A x y) k (A.comp h f g), hmem⟩, ?_, hc.trans hcomp⟩
-    change DirectSum.of (Hom A x y) k (A.comp h f g) = repActionLinear A x y b.1 a.1
-    rw [hf, hg]
-    exact hval
-  · intro y z m n k h f a
-    obtain ⟨g, hg⟩ := (DirectSum.mem_rangeGrading R (Hom A x y) n a.1).mp a.2
-    have hmem : DirectSum.of (Hom A x z) k (A.comp h f g) ∈
-        DirectSum.rangeGrading R (Hom A x z) k :=
-      ⟨A.comp h f g, DirectSum.lof_eq_of R ℤ (Hom A x z) k (A.comp h f g)⟩
-    have hval : DirectSum.of (Hom A x z) k (A.comp h f g) =
-        repPostcomp A x f (DirectSum.of (Hom A x y) n g) := by
-      rw [repPostcomp_of]
-      exact DirectSum.of_eq_of_heq (show k = m + n by omega)
-        (comp_heq (show m + n = k by omega) f g).symm
-    have ha : DirectSum.rangeGradingEquiv R (Hom A x y) n a = g :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x y) (i := n) a g hg
-    have hc : DirectSum.rangeGradingEquiv R (Hom A x z) k
-        ⟨DirectSum.of (Hom A x z) k (A.comp h f g), hmem⟩ = A.comp h f g :=
-      DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x z) (i := k) _ (A.comp h f g) rfl
-    have hcomp : A.comp h f g =
-        A.comp h f (DirectSum.rangeGradingEquiv R (Hom A x y) n a) := by rw [ha]
-    refine ⟨⟨DirectSum.of (Hom A x z) k (A.comp h f g), hmem⟩, ?_, hc.trans hcomp⟩
-    change DirectSum.of (Hom A x z) k (A.comp h f g) = repPostcomp A x f a.1
-    rw [hg]
-    exact hval
-
-/-! ### Where the base ring sits
-
-The endomorphism differential graded algebra of an object of a differential graded category over
-`R` is an `R`-algebra, so the base ring maps into it. The two lemmas below say *where*: in degree
-zero, as the scalar multiples of the identity of the object, and — on a differential graded module
-over it — as the right action of that image.
--/
+noncomputable def homRepresentation : HomRepresentation A x where
+  algebra := endAlgebra A x
+  functor := representableDGFunctor A x
+  algebraHom n := DirectSum.rangeGradingEquiv R (endFamily A x) n
+  moduleHom y n := DirectSum.rangeGradingEquiv R (Hom A x y) n
+  algebra_d n a := DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) _ _ (by
+    exact (congrArg (endDifferential A x) (of_rangeGradingEquiv n a).symm).trans
+      (endDifferential_of A x n _))
+  module_d y n a := DirectSum.rangeGradingEquiv_eq_of_coe_eq R (Hom A x y) _ _ (by
+    exact (congrArg (repDifferential A x y) (of_rangeGradingEquiv n a).symm).trans
+      (repDifferential_of A x y n _))
+  algebra_mul m n k h a b := by
+    refine exists_rangeGradingEquiv_eq k _ ?_
+    rw [← of_rangeGradingEquiv m a, ← of_rangeGradingEquiv n b]
+    exact (endTotal_of_mul_of A x _ _).trans (of_comp_eq A x h _ _)
+  algebra_one := by exact exists_rangeGradingEquiv_eq 0 _ (endTotal_one_eq A x)
+  module_action y m n k h a b := by
+    refine exists_rangeGradingEquiv_eq k _ ?_
+    rw [← of_rangeGradingEquiv m a, ← of_rangeGradingEquiv n b]
+    exact (repActionLinear_of A x n m _ _).trans (of_comp_eq A x h _ _)
+  map_comp y z m n k h f a := by
+    refine exists_rangeGradingEquiv_eq k _ ?_
+    rw [← of_rangeGradingEquiv n a]
+    exact (repPostcomp_of A x f _).trans (of_comp_eq A x h _ _)
+  complexesFunctor := (representableDGFunctor A x).onComp ⋙
+    (DifferentialGradedModule.dgCategoryCompEquivalence (endAlgebra A x)).1.functor
+  complexesFunctor_eq := rfl
+  homotopyFunctor := (representableDGFunctor A x).onK ⋙
+    (DifferentialGradedModule.homotopyCategoryEquivalence (endAlgebra A x)).inverse
+  homotopyFunctor_eq := rfl
 
 end DGCategory
-
-/-- On a differential graded module, the right action of the image of `r : R` in the algebra is the
-action of `r`. -/
-lemma DifferentialGradedModule.op_algebraMap_smul {R : Type*} [CommRing R]
-    {A : DifferentialGradedAlgebra R} (M : DifferentialGradedModule A) (r : R) (m : M.M) :
-    MulOpposite.op (algebraMap R A.A r) • m = r • m := by
-  rw [Algebra.algebraMap_eq_smul_one, MulOpposite.op_smul, MulOpposite.op_one]
-  exact smul_one_smul (MulOpposite A.A) r m

@@ -2,62 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/SliceExtensionFormula.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Products
-public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.CategoryTheory.Adjunction.Unique
 public import Preliminaries.ModulesOnSites.Presheaf.SliceAdjunctions
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The objectwise formula for extension from a slice
+# The extension by zero of a presheaf of modules as a direct sum
 
-Let `O` be a presheaf of rings on a category `C` and let `U` be an object of `C`. Extension
-of presheaves of modules from the slice `C/U`, the functor `j_{U!}` of Stacks 03EJ, is
-computed objectwise by a direct sum: the sections of `j_{U!} G` over `V` are
-`⨁_{φ : V ⟶ U} G(V →^φ U)`, and the restriction along `f : V ⟶ W` sends the summand indexed
-by `φ : W ⟶ U` into the one indexed by `f ≫ φ`.
+Let `O` be a presheaf of rings on a category, `U` an object and `G` a presheaf of modules on the
+slice over `U`. The sections of the extension by zero over `V` are the direct sum of the `G(φ)` over
+the morphisms `φ : V ⟶ U`.
 
 ## Main definitions
 
-* `DCAG.Sites.OverModules.extensionFormula`: the direct sum occurring in the formula.
-* `DCAG.Sites.OverModules.extensionFormulaMap`: its restriction map.
+* `DCAG.Sites.OverModules.extensionFormula`: this direct sum.
+* `DCAG.Sites.OverModules.extensionFormulaMap`: its restriction maps.
 
 ## Main results
 
-* `DCAG.Sites.OverModules.extensionObjLinearEquivDirectSum`: a family of linear
-  equivalences identifying the sections of `j_{U!} G` with those direct sums, together with
-  the equation saying that the family commutes with every restriction map.
-
-## Implementation notes
-
-The formula is stated for an arbitrary realization `A` of the adjunctions of Stacks 03EJ,
-`DCAG.Sites.OverModules.PresheafModuleAdjunctionsOver`, so it is an existential over the
-family of equivalences, and the accompanying naturality equation pins the family down.
-
-The summands are indexed by `φ : V ⟶ U` through `Over.mk φ`, so a restriction along `f` lands in
-the summand indexed by `f ≫ φ` only up to that composition; `extensionFormulaMap_of_hom` takes
-the target index and the equation `f ≫ ψ = φ` as separate arguments. The index family of the
-direct sum is named, as `extensionFormulaSummands`, so that the family `β` of
-`DirectSum.toAddMonoid_of` and `DirectSum.lof_eq_of` is determined at an index of the form
-`f ≫ φ`. The `DecidableEq` instance on the index type is fixed as `Classical.decEq`. The summand
-modules are spelled with the scalars `O.obj (op V)` through the semilinear restriction maps
-`PresheafOfModules.restrictₛₗ`, since the module and ring universes of `G` are independent of the
-site universes.
-
-## Universes
-
-The declarations up to `extensionFormulaInclusion` take the modules of `G` in `Type (max v m)`
-for a free `m`: the sum is indexed by `V ⟶ U`, a type in the morphism universe `v` of the site,
-so the universe `u` of its objects does not enter. This covers sites whose objects lie above
-their modules, such as `AlgebraicGeometry.RingedSite.{u + 1, u, u}`.
-
-From `extensionFormulaCoprodEquiv` on, the sums are compared with `extensionPresheaf`, whose
-colimit is indexed by a comma category built from the objects of `C`; its modules lie in
-`Type (max u v m)`, and these declarations use the ones above with `max u m` in place of `m`.
+* `DCAG.Sites.OverModules.extensionObjLinearEquivDirectSum`: the sections of the extension by zero
+  are this direct sum.
 
 ## References
 
@@ -119,8 +88,7 @@ theorem extensionFormulaMap_of (O : Cᵒᵖ ⥤ RingCat.{w}) (U : C)
     (β := extensionFormulaSummands.{v, u, w, m} O U G W)
     (extensionFormulaSummandRestriction.{v, u, w, m} O U G f) ψ y
 
-/-- The restriction map on a single summand, with the target index `φ` and the equation
-`f ≫ ψ = φ` identifying it given as separate arguments. -/
+/-- The restriction map along `f` on the summand of `ψ`, for a morphism `φ` equal to `f ≫ ψ`. -/
 theorem extensionFormulaMap_of_hom (O : Cᵒᵖ ⥤ RingCat.{w}) (U : C)
     (G : PresheafOfModules.{max v m} (overRingPresheaf O U))
     {V W : C} (f : V ⟶ W) (φ : V ⟶ U) (ψ : W ⟶ U) (h : f ≫ ψ = φ)
@@ -256,8 +224,8 @@ lemma extensionFormulaCoprodRestriction_eq (O : Cᵒᵖ ⥤ RingCat.{w}) (U : C)
       (extensionRestriction O U G f.op
         (Limits.Sigma.ι (extensionSummands O U G (op W)) φ y)) = _
   rw [extensionRestriction_ι_apply O U G f.op φ (f ≫ φ) rfl,
-    extensionFormulaCoprodEquiv_ι, extensionFormulaMap_of_hom O U G f (f ≫ φ) φ rfl]
-  rfl
+    extensionFormulaCoprodEquiv_ι]
+  exact (extensionFormulaMap_of_hom O U G f (f ≫ φ) φ rfl ..).symm
 
 /-- The identification carries the restriction maps of the coproduct presheaf to the
 restriction maps of the extension formula, on elements. -/

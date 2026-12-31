@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFreeRank/AffineTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,52 +12,21 @@ public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.SpecTarget
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.LocalAtTarget
 public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.Field
 public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Finite locally free morphisms of a given rank over an affine base
-
-A morphism to an affine scheme is finite locally free of rank `d` exactly when it is affine and
-the global sections of its source are a finite locally free module of rank `d` over the global
-sections of its target.
+# Finite locally free morphisms of a given rank to an affine scheme
 
 ## Main results
 
-* `DCAG.Morphisms.sheafOfModules_isFiniteLocallyFreeOfRank_iff_module` identifies the
-  sheaf-level condition on the direct image of the structure sheaf with the module-level
-  condition on the global sections, for a morphism to the spectrum of a ring.
-* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_module_of_isAffine` is the same statement for
-  an arbitrary affine target.
-* `AlgebraicGeometry.finite_and_finrank_sections_of_isFiniteLocallyFreeOfRank` combines the
-  latter with the module-level field case: the global sections of a scheme finite locally free of
-  rank `r` over a field form a vector space of dimension exactly `r`.
-
-## Implementation notes
-
-Both statements are the rank-indexed companions of
-`DCAG.Morphisms.sheafOfModules_isFiniteLocallyFree_iff_module`, and the first is proved the
-same way: over the spectrum of a ring the direct image of the structure sheaf of an affine
-morphism is quasi-coherent, hence the module sheaf of its global sections, and the sheaf-to-module
-bridge of Tag 05JM turns finite local freeness of rank `d` of that sheaf into finite local
-freeness of rank `d` of the global sections as a module.
-
-The passage from `Spec` of a ring to an arbitrary affine target is by composing with
-`AlgebraicGeometry.Scheme.isoSpec`, which leaves the source — and therefore the module of global
-sections — untouched, and changes the ring homomorphism inducing the algebra structure only by
-cancelling `AlgebraicGeometry.Scheme.ΓSpecIso` against itself. The algebra structure is taken as
-an argument together with the equation identifying its structure map, rather than being fixed to
-`Scheme.Hom.appTop`, so that the statement can be used against whichever instance the caller
-already has in scope.
-
-The module-level field case is `Module.IsFiniteLocallyFreeOfRank.finite_and_finrank_eq`, proved
-once and for all in `Preliminaries.CommutativeAlgebra.Module.LocallyFree.Field`; it is combined with
-the
-sheaf-to-module bridge here, which is where every consumer in this development reaches it from.
+* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_module_of_isAffine`: an affine morphism `X ⟶ S` to
+  an affine scheme is finite locally free of rank `d` if and only if `Γ(X, 𝒪_X)` is a finite locally
+  free `Γ(S, 𝒪_S)`-module of rank `d`.
+* `AlgebraicGeometry.finite_and_finrank_sections_of_isFiniteLocallyFreeOfRank`: over a field, `Γ(X,
+  𝒪_X)` is a vector space of dimension `d`.
 
 ## References
 
 * [Stacks Project, Tag 02KA](https://stacks.math.columbia.edu/tag/02KA)
-* [Stacks Project, Tag 02KB](https://stacks.math.columbia.edu/tag/02KB)
 -/
 
 @[expose] public section
@@ -68,9 +37,8 @@ universe u
 
 namespace DCAG.Morphisms
 
-/-- For a morphism to the spectrum of a ring with affine source, the direct image of the
-structure sheaf is finite locally free of rank `d` exactly when the global sections of the source
-form a finite locally free module of rank `d` over that ring. -/
+/-- For an affine morphism `X ⟶ Spec R`, the direct image of the structure sheaf is finite locally
+free of rank `d` if and only if `Γ(X, 𝒪_X)` is a finite locally free `R`-module of rank `d`. -/
 theorem sheafOfModules_isFiniteLocallyFreeOfRank_iff_module {R : CommRingCat.{u}}
     {X : Scheme.{u}} (f : X ⟶ Spec R) [IsAffineHom f] (d : ℕ) :
     letI := ((Scheme.ΓSpecIso R).inv ≫ f.appTop).hom.toAlgebra
@@ -87,12 +55,10 @@ theorem sheafOfModules_isFiniteLocallyFreeOfRank_iff_module {R : CommRingCat.{u}
     (asIso (Scheme.Modules.fromTildeΓ (R := R) M)).symm
   exact ((Scheme.Modules.isFiniteLocallyFreeOfRank_iff M d).symm.trans
     ⟨.of_iso e, .of_iso e.symm⟩).trans
-    (tilde_isFiniteLocallyFreeOfRank_iff ↑R ↑(moduleSpecΓFunctor.obj M) d)
+    (AlgebraicGeometry.isFiniteLocallyFreeOfRank_tilde_iff ↑R ↑(moduleSpecΓFunctor.obj M) d)
 
-/-- A morphism to an affine scheme is finite locally free of rank `d` exactly when it is affine
-and the global sections of its source form a finite locally free module of rank `d` over the
-global sections of its target. -/
-@[sga "1 I 4.10" "special case"]
+/-- An affine morphism `X ⟶ S` to an affine scheme is finite locally free of rank `d` if and only if
+`Γ(X, 𝒪_X)` is a finite locally free `Γ(S, 𝒪_S)`-module of rank `d`. -/
 theorem isFiniteLocallyFreeOfRank_iff_module_of_isAffine {X S : Scheme.{u}} [IsAffine S]
     (f : X ⟶ S) [IsAffineHom f] (d : ℕ) [alg : Algebra ↑Γ(S, ⊤) ↑Γ(X, ⊤)]
     (halg : algebraMap ↑Γ(S, ⊤) ↑Γ(X, ⊤) = f.appTop.hom) :
@@ -115,9 +81,8 @@ end DCAG.Morphisms
 
 namespace AlgebraicGeometry
 
-/-- The global sections of a scheme that is finite locally free of rank `r` over a field form a
-vector space of dimension exactly `r` over that field. The module structure is the one induced
-by the morphism, as in `DCAG.Morphisms.isFiniteLocallyFreeOfRank_of_basis`. -/
+/-- The global sections of a scheme finite locally free of rank `r` over a field `k` form a
+`k`-vector space of dimension `r`. -/
 theorem finite_and_finrank_sections_of_isFiniteLocallyFreeOfRank {k : Type u} [Field k]
     {Z : Scheme.{u}} (p : Z ⟶ Spec (.of k)) (r : ℕ)
     [h : DCAG.Morphisms.IsFiniteLocallyFreeOfRank p r] :

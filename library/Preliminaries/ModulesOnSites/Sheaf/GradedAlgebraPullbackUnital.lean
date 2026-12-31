@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPullbackUnital.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
@@ -10,30 +11,6 @@ public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPullbackCompEssent
 
 /-!
 # The pullback of a unital homomorphism of sheaves of graded algebras is unital
-
-The pullback of sheaves of graded algebras along a morphism of ringed topoi (part (2) of
-Stacks 0FQX) is a functor on the category of sheaves of graded algebras, whose morphisms
-(`SheafOfModules.GradedAlgebra.Hom`) need not preserve the unit. This file proves that the
-pullback of a unital homomorphism is unital, so that the pullback is also a functor on unital
-homomorphisms.
-
-The pullback is the inverse image followed by extension of scalars, and each step carries units
-to units: the inverse image of the unit is the image of the unit section along the inverse-image
-functor, which is natural; the unit of an extension of scalars is the image of `1 ⊗ 1` under the
-unit of the sheafification, which is natural too.
-
-## Main results
-
-* `DCAG.Sheaves.GradedAlgebraInverseImage.transportHom_map_one`: the transport of a unital
-  homomorphism is unital.
-* `DCAG.Sheaves.GradedAlgebraExtendScalars.extendScalarsGradedAlgebraHom_map_one`: the
-  extension of scalars of a unital homomorphism is unital.
-* `DCAG.Sheaves.GradedAlgebraEssentiallySmall.gradedPull_map_one`: the pullback of a unital
-  homomorphism is unital.
-
-## References
-
-* [Stacks Project, Tag 0FQX](https://stacks.math.columbia.edu/tag/0FQX)
 -/
 
 @[expose] public section
@@ -55,17 +32,16 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   {O : Sheaf K RingCat.{w'}} {A B : SheafOfModules.GradedAlgebra.{w', w'} O} (g : A ⟶ B)
 
 omit [K.HasSheafCompose (forget RingCat.{w'})] in
-/-- A unital homomorphism carries the unit section of the source to that of the target, as
-morphisms out of the terminal sheaf of sets. -/
-public theorem oneSheafHom_comp_map
+/-- A unital homomorphism respects the morphisms of the units from the terminal sheaf. -/
+theorem oneSheafHom_comp_map
     (hg : ∀ X : Dᵒᵖ, (g.app 0).val.app X (A.one.eval X) = B.one.eval X) :
     oneSheafHom A ≫ (moduleSheafFunctor O).map (g.app 0) = oneSheafHom B := by
-  refine Sheaf.hom_ext (NatTrans.ext (funext fun X => ?_))
+  refine Sheaf.hom_ext (NatTrans.ext (funext fun X ↦ ?_))
   ext z
   exact hg X
 
-/-- **The transport of a unital homomorphism is unital.** -/
-public theorem transportHom_map_one
+/-- The transport of a unital homomorphism is unital. -/
+theorem transportHom_map_one
     (hg : ∀ X : Dᵒᵖ, (g.app 0).val.app X (A.one.eval X) = B.one.eval X) (X : Cᵒᵖ) :
     ((transportHom J Φ g).app 0).val.app X ((transportGradedAlgebra J Φ A).one.eval X) =
       (transportGradedAlgebra J Φ B).one.eval X := by
@@ -85,8 +61,8 @@ variable {C : Type u} [Category.{v} C] {O₁ O₂ : Cᵒᵖ ⥤ CommRingCat.{w}}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   {A B : SheafOfModules.GradedAlgebra.{w, w} (commRingSheaf J O₁ h₁)} (g : A ⟶ B)
 
-/-- **The extension of scalars of a unital homomorphism is unital.** -/
-public theorem extendScalarsGradedAlgebraHom_map_one
+/-- The extension of scalars of a unital homomorphism is unital. -/
+theorem extendScalarsGradedAlgebraHom_map_one
     (hg : ∀ X : Cᵒᵖ, (g.app 0).val.app X (A.one.eval X) = B.one.eval X) (X : Cᵒᵖ) :
     ((extendScalarsGradedAlgebraHom θ J h₁ h₂ g).app 0).val.app X
         ((extendScalarsGradedAlgebra θ J h₁ h₂ A).one.eval X) =
@@ -95,11 +71,11 @@ public theorem extendScalarsGradedAlgebraHom_map_one
   rw [extendScalarsGradedAlgebra_one_eval, extendScalarsGradedAlgebra_one_eval]
   refine (PresheafOfModules.unit_naturality_apply (α := 𝟙 (commRingSheaf J O₂ h₂).obj)
     ((changeOfRings θ).map (g.app 0).val) X _).trans ?_
-  refine congrArg (fun z => PresheafOfModules.Hom.app
+  refine congrArg (fun z ↦ PresheafOfModules.Hom.app
     ((PresheafOfModules.sheafificationAdjunction (𝟙 (commRingSheaf J O₂ h₂).obj)).unit.app
       ((changeOfRings θ).obj (B.piece 0).val)) X z) ?_
   exact (cofHom_app_tmul θ (g.app 0).val X 1 (A.one.eval X)).trans
-    (congrArg (fun t => (1 : O₂.obj X) ⊗ₜ[O₁.obj X] t) (hg X))
+    (congrArg (fun t ↦ (1 : O₂.obj X) ⊗ₜ[O₁.obj X] t) (hg X))
 
 end DCAG.Sheaves.GradedAlgebraExtendScalars
 
@@ -117,8 +93,8 @@ variable {X Y : AlgebraicGeometry.RingedTopos.{v, u, w}}
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [EssentiallySmall.{w} Y.C] in
-/-- **The pullback of a unital homomorphism of sheaves of graded algebras is unital.** -/
-public theorem gradedPull_map_one (f : AlgebraicGeometry.RingedToposHom X Y)
+/-- The pullback of a unital homomorphism is unital. -/
+theorem gradedPull_map_one (f : AlgebraicGeometry.RingedToposHom X Y)
     {A B : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)}
     (g : A ⟶ B) (hg : ∀ U, (g.app 0).val.app U (A.one.eval U) = B.one.eval U) (U : X.Cᵒᵖ) :
     (((gradedPull f).map g).app 0).val.app U (((gradedPull f).obj A).one.eval U) =
@@ -127,5 +103,3 @@ public theorem gradedPull_map_one (f : AlgebraicGeometry.RingedToposHom X Y)
     (GradedAlgebraInverseImage.transportHom_map_one _ _ g hg) U
 
 end DCAG.Sheaves.GradedAlgebraEssentiallySmall
-
-end

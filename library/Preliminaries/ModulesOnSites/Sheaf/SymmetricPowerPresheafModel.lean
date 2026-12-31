@@ -2,46 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SymmetricPowerPresheafModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExteriorSymmetricConstruction
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
 public import Preliminaries.ModulesOnSites.Sheaf.HomogeneousProdLeft
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SymmetricPowerComparison
+public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Sectionwise
+public import Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraInhabitant
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SymmetricPowerComparison
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorCoherence
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExteriorSymmetricConstruction
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 
 /-!
-# The symmetric power of a sheaf of modules, from any presheaf model
-
-Let `O` be a sheaf of commutative rings on a site `(C, J)`, let `F` be a sheaf of `O`-modules
-and let `A` be a bundle of tensor, exterior and symmetric algebras on `F`
-(`SheafOfModules.TensorExteriorSymmetricAlgebras`). If `P` is any presheaf of `O`-modules whose
-sheafification is isomorphic to `F`, then the degree-`n` symmetric power
-`Symⁿ F = A.symmetric.piece n` is the sheafification of `U ↦ Symⁿ_{O(U)}(P(U))`.
-
-## Main results
-
-* `SheafOfModules.isSymmetricAlgebra_sheafifyModulePresheaf`: the sheafified sectionwise
-  symmetric algebra of `P` is a symmetric algebra of `F`, along the given isomorphism.
-* `SheafOfModules.presheafModelSymmetricPowerIso`: the comparison
-  `sheafify(U ↦ Symⁿ_{O(U)}(P(U))) ≅ Symⁿ F`, together with
-  `presheafModelSymmetricPowerIso_one`, `_mul` and `_generator`: it carries the unit to the
-  unit, is multiplicative on homogeneous local sections, and matches the degree-one generators.
-
-## Implementation notes
-
-`PresheafOfModules.isSymmetricAlgebra_sheafify_symmetricAlgebra` holds for an arbitrary presheaf
-of modules, so the sheafified sectionwise symmetric algebra of `P` is a symmetric algebra of the
-sheafification of `P`; `SheafOfModules.GradedAlgebra.isSymmetricAlgebra_ofIso` moves it along
-`e` to a symmetric algebra of `F`, and two symmetric algebras of one sheaf of modules are compared
-degreewise by `SheafOfModules.GradedAlgebra.IsUniversal.pieceIso`.
+# Symmetric powers of the sheafification of a presheaf of modules
 
 ## References
 
 * [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
-* [Stacks Project, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
 -/
 
 @[expose] public section
@@ -67,8 +50,8 @@ noncomputable abbrev sheafifyModulePresheaf : SheafOfModules.{w} (toRingCat J Os
 variable {F : SheafOfModules.{w} (toRingCat J Osharp)}
   (A : TensorExteriorSymmetricAlgebras J F) (e : F ≅ sheafifyModulePresheaf J P)
 
-/-- The sheafified sectionwise symmetric algebra of a presheaf model `P` of `F` is a symmetric
-algebra of `F`, along `e : F ≅ sheafifyModulePresheaf J P`. -/
+/-- If `F` is the sheafification of `P`, then the sheafification of the symmetric algebras of the
+modules `P(U)` is the symmetric algebra of `F`. -/
 theorem isSymmetricAlgebra_sheafifyModulePresheaf :
     GradedAlgebra.IsSymmetricAlgebra
       ((symPowIntGradedAlgebra P).sheafify (𝟙 (toRingCat J Osharp).obj))
@@ -77,8 +60,7 @@ theorem isSymmetricAlgebra_sheafifyModulePresheaf :
   GradedAlgebra.isSymmetricAlgebra_ofIso e
     (isSymmetricAlgebra_sheafify_symmetricAlgebra (𝟙 (toRingCat J Osharp).obj) P)
 
-/-- The comparison between the sheafification of the sectionwise degree-`n` symmetric power of a
-presheaf model `P` of `F` and the degree-`n` symmetric power of `F`. -/
+/-- If `F` is the sheafification of `P`, then `Symⁿ(F)` is that of `U ↦ Symⁿ(P(U))`. -/
 noncomputable def presheafModelSymmetricPowerIso (n : ℤ) :
     (PresheafOfModules.sheafification (𝟙 (toRingCat J Osharp).obj)).obj
         (symPowInt n P) ≅ A.symmetric.piece n :=
@@ -87,5 +69,3 @@ noncomputable def presheafModelSymmetricPowerIso (n : ℤ) :
     A.symmetric_isSymmetricAlgebra.isUniversal n
 
 end SheafOfModules
-
-end

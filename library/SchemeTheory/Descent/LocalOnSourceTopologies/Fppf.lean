@@ -2,48 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/LocalOnSourceTopologies/Fppf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import SchemeTheory.Descent.LocalOnSourceTopologies.AffineCriteria
 public import SchemeTheory.Descent.MorphismProperty.FaithfullyFlatRing
 
 /-!
-# Properties of morphisms local on the source for the fppf topology
-
-Being locally of finite presentation, being locally of finite type, being an open map and being
-universally open can each be checked after precomposing with the members of an fppf covering of
-the source.
+# Properties of morphisms that are local on the source for the fppf topology
 
 ## Main results
 
 * `AlgebraicGeometry.locallyOfFinitePresentation_isLocalAtSource`: being locally of finite
-  presentation is fppf local on the source.
-* `AlgebraicGeometry.locallyOfFiniteType_isLocalAtSource`: being locally of finite type is fppf
-  local on the source.
-* `AlgebraicGeometry.isLocalAtSource_fppf_isOpenMap`: being an open morphism is fppf local on the
-  source.
-* `AlgebraicGeometry.universallyOpen_isLocalAtSource`: being universally open is fppf local on the
-  source.
-
-## Implementation notes
-
-An open morphism is `topologically IsOpenMap`, the morphism property of having an open
-underlying map of topological spaces; universal openness is Mathlib's
-`AlgebraicGeometry.UniversallyOpen`. Source locality is
-`CategoryTheory.MorphismProperty.IsLocalAtSource` for Mathlib's
-`AlgebraicGeometry.Scheme.fppfPrecoverage`.
+  presentation.
+* `AlgebraicGeometry.locallyOfFiniteType_isLocalAtSource`: being locally of finite type.
+* `AlgebraicGeometry.isLocalAtSource_fppf_isOpenMap`: being open.
+* `AlgebraicGeometry.universallyOpen_isLocalAtSource`: being universally open.
 
 ## References
 
-* [Stacks Project, Tag 0367](https://stacks.math.columbia.edu/tag/0367)
-* [Stacks Project, Tag 02KK](https://stacks.math.columbia.edu/tag/02KK)
-* [Stacks Project, Tag 036H](https://stacks.math.columbia.edu/tag/036H)
 * [Stacks Project, Tag 036N](https://stacks.math.columbia.edu/tag/036N)
 * [Stacks Project, Tag 036O](https://stacks.math.columbia.edu/tag/036O)
 * [Stacks Project, Tag 036P](https://stacks.math.columbia.edu/tag/036P)

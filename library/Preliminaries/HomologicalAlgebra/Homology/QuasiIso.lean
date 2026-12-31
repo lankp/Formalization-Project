@@ -2,26 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/Algebra/Homology/QuasiIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.QuasiIso
 import Preliminaries.Tags.StacksAttribute
 
-/-! # Quasi-isomorphisms
+/-!
+# Quasi-isomorphisms of complexes
 
-Stacks tags 010Z (1) and 0110 (2) for chain complexes, and 0115 (1) and 0116 (2) for cochain
-complexes; as everywhere in §12.13 each pair is one declaration about an arbitrary
-`c : ComplexShape ι`.
+## Main results
 
-010Z and 0115 are definitions, so the tag goes on Mathlib's `QuasiIso` itself. That class is
-stated degreewise, through `QuasiIsoAt`, rather than through the homology objects the Stacks
-project uses, so `quasiIso_iff_isIso_homologyMap` follows as the bridge: it records the tag
-against the Stacks wording too, and not merely against a class of the same name.
+* `quasiIso_iff_isIso_homologyMap`: a morphism of complexes is a quasi-isomorphism if and only if
+  it induces isomorphisms on homology.
 
-Part 2 of those definitions, acyclic complexes, is in
-`StacksCore.Algebra.Homology.ShortComplex.HomologicalComplex`, where Mathlib defines `Acyclic`.
+## References
+
+* [Stacks Project, Tag 010Z](https://stacks.math.columbia.edu/tag/010Z)
+* [Stacks Project, Tag 0110](https://stacks.math.columbia.edu/tag/0110)
+* [Stacks Project, Tag 0115](https://stacks.math.columbia.edu/tag/0115)
+* [Stacks Project, Tag 0116](https://stacks.math.columbia.edu/tag/0116)
 -/
 
 @[expose] public section
@@ -33,14 +34,12 @@ variable {C ι : Type*} [Category* C] [HasZeroMorphisms C] {c : ComplexShape ι}
 
 add_to_stacks 010Z "(1), the definition" QuasiIso
 
-add_to_stacks 0115 "(1), the definition; `QuasiIso` is stated for an arbitrary `ComplexShape`, so
-the chain- and cochain-complex tags are the same declaration."
-  QuasiIso
+add_to_stacks 0115 "(1), the definition" QuasiIso
 
-/-- **Stacks 010Z (1) and 0115 (1).** A morphism of complexes is a quasi-isomorphism exactly when
-the induced map `Hᵢ(f) : Hᵢ(K) ⟶ Hᵢ(L)` is an isomorphism for every `i`. -/
-@[stacks 010Z "(1), identified with the Stacks wording",
-  stacks 0115 "(1), identified with the Stacks wording", sga "4½ Etat_0 3.1.7"]
+/-- A morphism `f : K ⟶ L` of complexes is a quasi-isomorphism if and only if the morphisms
+`Hᵢ(K) ⟶ Hᵢ(L)` are isomorphisms. -/
+@[stacks 010Z "(1)",
+  stacks 0115 "(1)", sga "4½ Etat_0 3.1.7"]
 lemma quasiIso_iff_isIso_homologyMap (f : K ⟶ L)
     [∀ i, K.HasHomology i] [∀ i, L.HasHomology i] :
     QuasiIso f ↔ ∀ i, IsIso (homologyMap f i) :=

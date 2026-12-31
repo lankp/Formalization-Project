@@ -83,13 +83,14 @@ lemma exists_minimalResolution_diagonalModule {k R : Type u} [CommRing k] [CommR
     fun n z ↦ ?_, fun z ↦ ?_, (quasiIso_iff_comp_right _ _).2 F.quasiIso,
     ModuleCat.range_alternatingResolution_d_le hab _ _ ha' hb'⟩
   · split_ifs with hn
-    · exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-        (ModuleCat.alternatingComplex_d_even hab hn)) z
-    · exact LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
-        (ModuleCat.alternatingComplex_d_odd hab (Nat.not_even_iff_odd.1 hn))) z
+    · exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
+        (ModuleCat.alternatingComplex_d_even hab hn)) z).trans (ModuleCat.mulEnd_apply a z)
+    · exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
+        (ModuleCat.alternatingComplex_d_odd hab (Nat.not_even_iff_odd.1 hn))) z).trans
+          (ModuleCat.mulEnd_apply b z)
   · refine (congrArg (fun f : ModuleCat.of (R ⊗[k] R) (R ⊗[k] R) ⟶ _ ↦ j.hom.hom (f.hom z))
       (ModuleCat.alternatingComplexπ_f_zero hab)).trans ?_
-    exact (diagonalModuleEquiv_smul z _).trans (mul_one _)
+    exact quotientIsoDiagonalModule_hom_mk h z
 
 section Example
 
@@ -103,7 +104,7 @@ def quotientXSqEquiv : (k[X] ⧸ Ideal.span {(X : k[X]) ^ 2}) ≃ₐ[k] R :=
 /-- For a surjection `φ : k[X] → R` with kernel `(X²)`, the isomorphism from `k[X] / (X²)` to `R`
 sends the class of `X` to `φ X`. -/
 lemma quotientXSqEquiv_root : quotientXSqEquiv hφ hker (quotientXSqRoot k) = φ X :=
-  rfl
+  congrArg (quotientXSqEquiv hφ hker) (quotientXSqRoot_eq k)
 
 include hker in
 /-- For a homomorphism `φ : k[X] → R` with kernel `(X²)`, the element `φ X` has square zero. -/
@@ -197,20 +198,25 @@ theorem exists_minimalResolution_of_ker_eq_span_X_sq :
   have hny : IsNilpotent ((1 : R) ⊗ₜ[k] φ X) := ⟨2, (pow_two _).trans hy⟩
   have hL := isLocalRing_tensor_of_ker_eq_span_X_sq hφ hker
   have hX : (X : k[X]) ^ 2 ∈ k[X]⁰ := mem_nonZeroDivisors_of_ne_zero (pow_ne_zero 2 X_ne_zero)
-  refine ⟨exists_algEquiv_tensor_polynomial k, X_tmul_one_sub_one_tmul_X_mem_nonZeroDivisors k,
+  have hφX : extensionTensorMap (.ofSurjective φ hφ)
+      ((X : k[X]) ⊗ₜ[k] (1 : k[X]) - (1 : k[X]) ⊗ₜ[k] (X : k[X])) =
+      φ X ⊗ₜ[k] 1 - 1 ⊗ₜ[k] φ X :=
+    (map_sub _ _ _).trans (congrArg₂ (· - ·)
+      ((extensionTensorMap_tmul _ _ _).trans (congrArg (φ X ⊗ₜ[k] ·) (map_one φ)))
+      ((extensionTensorMap_tmul _ _ _).trans (congrArg (· ⊗ₜ[k] φ X) (map_one φ))))
+  have hT := Nonempty.intro (diagonalBaseChangeIsoDouble (.ofSurjective φ hφ)
+    (X_tmul_one_sub_one_tmul_X_mem_nonZeroDivisors k)
+    (Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top adjoin_X) hφX)
+  simp only [mulDouble, ModuleCat.mulEnd_eq] at hT
+  exact ⟨exists_algEquiv_tensor_polynomial k, X_tmul_one_sub_one_tmul_X_mem_nonZeroDivisors k,
     Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top adjoin_X,
-    ⟨diagonalBaseChangeIsoDouble (.ofSurjective φ hφ)
-      (X_tmul_one_sub_one_tmul_X_mem_nonZeroDivisors k)
-      (Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top adjoin_X) ?_⟩,
-    ⟨(Algebra.Extension.equivCotangent (P := .ofSurjective φ hφ) (f := (X : k[X]) ^ 2)
+    hT, ⟨(Algebra.Extension.equivCotangent (P := .ofSurjective φ hφ) (f := (X : k[X]) ^ 2)
       hX hker).symm⟩,
     ha, hb, hL, exists_minimalResolution_diagonalModule hab (fun z ↦ (ha z).1) (fun z ↦ (hb z).1)
       ((Commute.all _ _).isNilpotent_sub hnx hny).not_isUnit
       ((Commute.all _ _).isNilpotent_add hnx hny).not_isUnit
       (Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top
         (adjoin_map_X_eq_top hφ))⟩
-  exact (map_sub _ _ _).trans (congrArg₂ (· - ·)
-    (congrArg (φ X ⊗ₜ[k] ·) (map_one φ)) (congrArg (· ⊗ₜ[k] φ X) (map_one φ)))
 
 end Example
 

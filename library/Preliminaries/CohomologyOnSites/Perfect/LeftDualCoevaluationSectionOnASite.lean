@@ -2,18 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/LeftDualCoevaluationSectionOnASite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.InternalHom.CochainEvaluationLocalSections
-public import Preliminaries.CohomologyOnSites.TensorComplex.TotalComplexComparisonSections
+public import Preliminaries.CohomologyOnSites.InternalHom.CurryingHomEquiv
 public import Preliminaries.CohomologyOnSites.Monoidal.DerivedCategory
 public import Preliminaries.CohomologyOnSites.Perfect.LeftDualCoevaluation
 public import Preliminaries.CohomologyOnSites.Perfect.StructureSheafPerfect
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalRepresentationOnTheSlices
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalRepresentatives
 public import Preliminaries.CohomologyOnSites.TensorComplex.LocalPureTensorSections
-public import Preliminaries.CohomologyOnSites.TensorComplex.LocalPureTensorSectionsOfTensorComplex
+public import Preliminaries.CohomologyOnSites.TensorComplex.TotalComplexComparisonSections
 public import Preliminaries.ModulesOnSites.UnitComplexMapsOverAnObject
 
 /-!
@@ -130,13 +129,13 @@ its section half, so that the cocycle statement obtained over `W` can be refined
 covering *with its section restricted* — which is the form in which the section is known to be a
 finite sum of pure tensors.
 
-The proof is naturality of `β` in degree zero along `Over.homMk g : Over.mk (𝟙 W ≫ g) ⟶
-Over.mk (𝟙 V)` in `C/V` together with `PresheafOfModules.unit_map_one`. Everything else is
-definitional: the components of `SheafOfModules.overFunctorMap` and of
-`SheafOfModules.overFunctorUnitIso` are the identity on sections, the comparisons
-`HomologicalComplex.singleObjXSelf` and `HomologicalComplex.singleMapHomologicalComplex` are
-`eqToHom`s between definitionally equal objects, and restriction to a slice reindexes sections
-along `Over.forget`. -/
+The proof is naturality of `β` in degree zero along
+`Over.homMk g : Over.mk (𝟙 W ≫ g) ⟶ Over.mk (𝟙 V)` in `C/V` together with
+`PresheafOfModules.unit_map_one`. Everything else is definitional: the components of
+`SheafOfModules.overFunctorMap` and of `SheafOfModules.overFunctorUnitIso` are the identity on
+sections, the comparisons `HomologicalComplex.singleObjXSelf` and
+`HomologicalComplex.singleMapHomologicalComplex` are `eqToHom`s between definitionally equal
+objects, and restriction to a slice reindexes sections along `Over.forget`. -/
 theorem cocycleOfOver_restrictComplexMapAlong {V W : X.C} (g : W ⟶ V)
     {F : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
     (β : X.restrictComplex (structureSheafComplex X) V ⟶ X.restrictComplex F V) :
@@ -224,13 +223,8 @@ theorem exists_coveringSieve_cocycleHomOver (V : X.C)
                     (DCAG.SheafOfModules.Tensor.ringSheaf X.O) W).hom ≫
                   SheafOfModules.cocycleHomOver (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
                     F W t ht) := by
-  obtain ⟨S, hS, hβ⟩ := exists_coveringSieve_restrictComplexMap X V
-    (isStrictlyPerfect_restrictComplex_structureSheafComplex X V) 0
-    (fun i hi => by
-      have h : IsZero ((structureSheafComplex X).X i) :=
-        HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 _ i (by omega)
-      exact Functor.map_isZero
-        (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V) h) α
+  obtain ⟨S, hS, hβ⟩ := exists_coveringSieve_restrictComplexMap X
+    (isStrictlyPerfect_restrictComplex_structureSheafComplex X V) α
   refine ⟨S, hS, ?_⟩
   intro W f hf
   obtain ⟨β, hβW⟩ := hβ f hf

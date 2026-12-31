@@ -2,40 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DividedPowers/TateResolution/GradedPolynomial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.OneVariableLift
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.FiniteVariable
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.DirectLimit
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.Existence
+public import Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariableDividedPowers.Structure
+public import Preliminaries.DividedPowerAlgebra.TateResolution.OddVariable.Existence
+public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.FiniteStage.DirectedColimit
 
 /-!
-# Graded divided power polynomial algebras
+# Graded algebras of divided power polynomials
 
-A *graded divided power polynomial algebra* over a coefficient algebra `P` is a strictly
-graded-commutative algebra `A` with divided powers, presented as the directed union of the finite
-stages obtained by successively adjoining homogeneous variables of positive degree. Adjoining a
-variable of odd degree gives the odd variable extension of Tag 09PH; adjoining one of even degree
-gives the even variable algebra of Tag 09PI. This is condition (4) of Tag 09PN.
+A graded algebra with divided powers $A$ is an algebra of divided power polynomials over $P$ if it
+is the union of finite stages, each of which arises from a smaller one by adjoining one
+homogeneous variable of positive degree.
 
 ## Main definitions
 
-* `DividedPowers.TateResolution.GradedDividedPowerPolynomial`: the presentation of `A` as a
-  directed union of finite odd and even variable extensions of `P`.
+* `DividedPowers.TateResolution.GradedDividedPowerPolynomial`: a set of variables for $A$ over $P$.
 
 ## Implementation notes
 
-The `successor` field is stated by exhibiting an isomorphism of the next finite stage with the
-relevant one-variable extension, together with the compatibility of the grading and of the
-divided powers under that isomorphism.
-
-The `R`-algebra structure `aS` on a finite stage is supplied existentially by the field rather
-than restricted from `A`, because the stage is a `Subring` and so carries no `R`-algebra
-structure of its own. The field's first conjunct says that `algebraMap R (finiteVariableStage …)`
-is the ambient `algebraMap R A` with its values corestricted to the stage.
+A stage is a subring, so its $R$-algebra structure is part of the condition on the next stage. It
+is the restriction of the structure of $A$.
 
 ## References
 
@@ -51,30 +40,30 @@ namespace DividedPowers.TateResolution
 universe u v w z
 
 open EvenVariableAlgebra in
-/-- A graded divided-power polynomial algebra over `P`, obtained as the directed union of finite
-successive odd exterior and even divided-power variable extensions. -/
-public structure GradedDividedPowerPolynomial
+/-- A set of variables that makes $A$ an algebra of divided power polynomials over $P$: the
+coefficients have degree zero, the variables positive degrees, and $A$ is the union of successive
+extensions by one odd or even variable. -/
+structure GradedDividedPowerPolynomial
     {R : Type u} {P : Type v} {A : Type w}
     [CommRing R] [Ring P] [Algebra R P] [Ring A] [Algebra R A]
     (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ]
     [IsStrictlyGradedComm Aᵢ] (γ : DividedPowerStructure Aᵢ)
     (ι : P →ₐ[R] A) where
-  /-- Indices of the new variables in degree `n + 1`. -/
+  /-- The variables of degree `n + 1`. -/
   indices : ℕ → Type w
-  /-- The homogeneous new variables, indexed together with their degrees. -/
+  /-- The variables as elements of the algebra. -/
   generator : (Σ n : ℕ, indices n) → A
-  /-- Each new variable is homogeneous of its prescribed degree. -/
+  /-- A variable is homogeneous of its degree. -/
   generator_mem : ∀ j, generator j ∈ Aᵢ (j.1 + 1)
-  /-- The coefficient algebra lands in degree zero. -/
+  /-- The coefficients have degree zero. -/
   coefficient_mem : ∀ p : P, ι p ∈ Aᵢ 0
-  /-- The structure map `ι` is injective. -/
+  /-- The coefficients embed into the algebra. -/
   coefficient_injective : Function.Injective ι
-  /-- The finite variable stages cover the algebra. -/
+  /-- Every element lies in a finite stage. -/
   finite_support : ∀ x : A, ∃ S : Finset (Σ n : ℕ, indices n),
     x ∈ finiteVariableStage γ ι generator S
-  /-- Adjoining one variable to a finite stage gives the odd or even divided-power variable
-  extension of the stage according to the parity of its degree, compatibly with gradings and
-  divided powers; the stage's `R`-algebra structure is the restriction of the ambient one. -/
+  /-- A stage with one more variable is the extension of the stage by one odd or even variable,
+  with its grading and divided powers. -/
   successor : ∀ (S : Finset (Σ n : ℕ, indices n))
       (j : Σ n : ℕ, indices n), j ∉ S →
       let d := j.1 + 1
@@ -127,5 +116,3 @@ public structure GradedDividedPowerPolynomial
                         (Nat.zero_lt_succ j.1) δS).dpow n x) : A)))
 
 end DividedPowers.TateResolution
-
-end

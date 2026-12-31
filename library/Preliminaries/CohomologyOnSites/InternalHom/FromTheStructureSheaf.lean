@@ -2,81 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/FromTheStructureSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedComposition
+public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexTerms
 import Preliminaries.Tags.StacksAttribute
 
-/-! # Internal Hom out of the structure sheaf on a ringed site
+/-!
+# `SheafHom` and `RSheafHom` from the structure sheaf
 
-Let `(C, O)` be a ringed site and write `O[0]` for the structure sheaf viewed as a complex of
-`O`-modules concentrated in degree zero. For a complex `I` of `O`-modules, a homogeneous local
-section of the internal Hom complex `SheafHom(O[0], I)` is determined by its value at the unit
-section `1` of the structure sheaf, and every local section of `I` arises this way. So
-evaluation at `1` is an isomorphism of complexes `SheafHom(O[0], I) ≅ I`, and after passing to
-the derived category it assembles into a natural isomorphism `RSheafHom(O[0], -) ≅ 𝟭` on
-`D(Mod(O))`: the identity functor is the derived internal Hom out of the structure sheaf.
+Let `X` be a ringed site and write `O[0]` for the structure sheaf as a complex in degree zero. The
+evaluation at the section `1` is an isomorphism `SheafHom(O[0], I) ≅ I` for a complex `I` of
+`O`-modules. It gives an isomorphism of `RSheafHom(O[0], -)` with the identity functor of `D(O)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.structureSheafComplex`: the structure sheaf as a complex of
-  modules concentrated in degree zero.
-* `AlgebraicGeometry.RingedSite.structureSheafHomEvaluation`: evaluation at the unit section,
-  as a morphism of complexes `SheafHom(O[0], I) ⟶ I`.
-* `AlgebraicGeometry.RingedSite.structureSheafHomIso`: that morphism as an isomorphism.
-* `AlgebraicGeometry.RingedSite.derivedStructureSheafHomModelIso`: the identification
-  `RSheafHom(O[0], I) ≅ I` for a K-injective complex `I`.
-* `AlgebraicGeometry.RingedSite.derivedStructureSheafHomIso`: the identification
-  `RSheafHom(O[0], Z) ≅ Z` for an arbitrary object `Z` of the derived category.
-* `AlgebraicGeometry.RingedSite.derivedStructureSheafHomNatIso`: the natural isomorphism
-  `RSheafHom(O[0], -) ≅ 𝟭`.
+* `AlgebraicGeometry.RingedSite.structureSheafComplex`: the complex `O[0]`.
+* `AlgebraicGeometry.RingedSite.structureSheafHomIso`: the isomorphism `SheafHom(O[0], I) ≅ I`.
+* `AlgebraicGeometry.RingedSite.derivedStructureSheafHomIso`,
+  `AlgebraicGeometry.RingedSite.derivedStructureSheafHomNatIso`: the isomorphism
+  `RSheafHom(O[0], Z) ≅ Z`, for an object `Z` and as an isomorphism of functors.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.structureSheafHomEvaluation_apply`: evaluation at the unit
-  section is what the morphism of complexes does on a homogeneous local section.
-* `AlgebraicGeometry.RingedSite.structureSheafHomEvaluation_naturality`: the complex-level
-  identification is natural in the target.
-* `AlgebraicGeometry.RingedSite.derivedStructureSheafHomIso_model`: on a K-injective complex
-  the derived identification is the K-injective model comparison followed by evaluation at the
-  unit section. This pins the derived identification, which is otherwise built from a chosen
-  K-injective representative.
-
-## Implementation notes
-
-The internal Hom complex is available only through the characterising data recorded by
-`AlgebraicGeometry.RingedSite.SheafHomComplex`, so evaluation at the unit section is built from
-the evaluation operation `AlgebraicGeometry.RingedSite.applyHomSection` on homogeneous local
-sections: additivity and `O`-linearity are the additivity and semilinearity of evaluation in
-the Hom section, compatibility with restriction is the restriction compatibility of evaluation
-together with the fact that `1` restricts to `1`, and compatibility with the differentials is
-the Leibniz rule, whose second term vanishes because `O[0]` has zero differentials.
-
-Bijectivity on sections over `U` is a composite of three bijections: the characterising
-description of the sections of the internal Hom complex as cochains on the slice site over `U`;
-the fact that a cochain out of a complex concentrated in degree zero is one morphism; and the
-fact that a morphism out of the free module of rank one on the slice site over `U` is one
-section of the target, namely its value at `1`.
-
-The passage to the derived category is the usual transport along a K-injective representative:
-`AlgebraicGeometry.RingedSite.derivedSheafHomComparison` computes the derived internal Hom into
-a K-injective complex as the class of the ordinary internal Hom complex, and the naturality of
-the resulting identification extends from morphisms of complexes to arbitrary morphisms of the
-derived category because every morphism into the class of a K-injective complex is the class of
-a morphism of complexes.
+* `AlgebraicGeometry.RingedSite.structureSheafHomEvaluation_apply`: the isomorphism is the
+  evaluation at `1`.
+* `AlgebraicGeometry.RingedSite.derivedStructureSheafHomIso_model`: the isomorphism in `D(O)` for a
+  K-injective complex.
 
 ## References
 
 * [Stacks Project, Tag 08JD](https://stacks.math.columbia.edu/tag/08JD)
-* [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
-* [Stacks Project, Tag 0A97](https://stacks.math.columbia.edu/tag/0A97)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CochainComplex.HomComplex
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 universe u v w d
 
@@ -87,46 +51,38 @@ section StructureSheaf
 variable (X : RingedSite.{u, v, w})
   [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- The structure sheaf of a ringed site, as a complex of modules concentrated in degree
-zero.
-
-The universes of the objects, of the morphisms and of the sections of the structure sheaf are
-independent: the module sections are those of the structure sheaf, so the module universe is
-the ring universe, and nothing here refers to the size of the site. This is what lets the
-complex be formed on the small étale ringed site of an algebraic space, which is a
-`AlgebraicGeometry.RingedSite.{u + 1, u, u}`. -/
+/-- The complex `O[0]`: the structure sheaf in degree zero. -/
 abbrev structureSheafComplex :
-    CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ :=
-  (HomologicalComplex.single (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
-    (ComplexShape.up ℤ) 0).obj (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    CochainComplex (SheafOfModules.{w} (ringSheaf X.O)) ℤ :=
+  (HomologicalComplex.single (SheafOfModules.{w} (ringSheaf X.O))
+    (ComplexShape.up ℤ) 0).obj (SheafOfModules.unit (ringSheaf X.O))
 
-/-- The unit section `1` of the structure sheaf over `U`, read as a section of degree zero of
-the structure sheaf complex. -/
+/-- The section `1` of `O[0]` in degree zero over `U`. -/
 abbrev structureSheafOne (U : X.C) : ((structureSheafComplex X).X 0).val.obj (op U) :=
-  (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
+  (1 : (ringSheaf X.O).obj.obj (op U))
 
 omit [HasSheafify X.J AddCommGrpCat] [X.J.WEqualsLocallyBijective AddCommGrpCat] in
-/-- The unit section restricts to the unit section along any arrow of the site. -/
+/-- The restriction of the section `1` is `1`. -/
 lemma structureSheafOne_restrict {U V : X.C} (g : V ⟶ U) :
     ((structureSheafComplex X).X 0).val.map g.op (structureSheafOne X U) =
       structureSheafOne X V :=
-  PresheafOfModules.unit_map_one (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj g.op
+  PresheafOfModules.unit_map_one (ringSheaf X.O).obj g.op
 
 variable
-  [HasDerivedCategory.{d} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
+  [HasDerivedCategory.{d} (SheafOfModules.{w} (ringSheaf X.O))]
 
-/-- The structure sheaf in degree zero, as an object of the derived category of modules. -/
+/-- The object `O[0]` of the derived category. -/
 abbrev derivedStructureSheaf :
-    DerivedCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :=
+    DerivedCategory (SheafOfModules.{w} (ringSheaf X.O)) :=
   DerivedCategory.Q.obj (structureSheafComplex X)
 
-/-- The structure sheaf in degree zero is the image of the structure sheaf under the
-degree-zero single functor into the derived category. -/
+/-- The object `O[0]` of the derived category is the image of `O` under the inclusion of the modules
+in degree zero. -/
 lemma derivedStructureSheaf_eq_singleFunctor_obj :
     derivedStructureSheaf X =
       (DerivedCategory.singleFunctor
-          (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) 0).obj
-        (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) := rfl
+          (SheafOfModules.{w} (ringSheaf X.O)) 0).obj
+        (SheafOfModules.unit (ringSheaf X.O)) := rfl
 
 end StructureSheaf
 
@@ -134,32 +90,31 @@ variable (X : RingedSite.{u, u, u})
 
 section Complex
 
-variable {I J : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+variable {I J : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
 
-/-- The value at the unit section of a degree-`n` section over `U` of the internal Hom complex
-out of the structure sheaf. -/
+/-- The value at `1` of a section over `U` of `SheafHom(O[0], I)` of degree `n`. -/
 def evalAtOneFun
-    (I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     (n : ℤ) (U : X.C)
     (s : ((sheafHomComplex X (structureSheafComplex X) I).obj.X n).val.obj (op U)) :
     (I.X n).val.obj (op U) :=
   applyHomSection X (sheafHomComplex X (structureSheafComplex X) I) U n 0 n (zero_add n) s
     (structureSheafOne X U)
 
-/-- Evaluation at the unit section is additive. -/
+/-- The value at `1` is additive in the section of `SheafHom(O[0], I)`. -/
 lemma evalAtOneFun_add (n : ℤ) (U : X.C)
     (s t : ((sheafHomComplex X (structureSheafComplex X) I).obj.X n).val.obj (op U)) :
     evalAtOneFun X I n U (s + t) = evalAtOneFun X I n U s + evalAtOneFun X I n U t :=
   applyHomSection_add_left X _ U n 0 n (zero_add n) s t _
 
-/-- Evaluation at the unit section is `O(U)`-linear. -/
+/-- The value at `1` is linear in the section of `SheafHom(O[0], I)`. -/
 lemma evalAtOneFun_smul (n : ℤ) (U : X.C)
-    (r : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
+    (r : (ringSheaf X.O).obj.obj (op U))
     (s : ((sheafHomComplex X (structureSheafComplex X) I).obj.X n).val.obj (op U)) :
     evalAtOneFun X I n U (r • s) = r • evalAtOneFun X I n U s :=
   applyHomSection_smul_left X _ U r n 0 n (zero_add n) s _
 
-/-- Evaluation at the unit section commutes with restriction along an arrow of the site. -/
+/-- The value at `1` is compatible with restriction. -/
 lemma evalAtOneFun_restrict (n : ℤ) {U V : X.C} (g : V ⟶ U)
     (s : ((sheafHomComplex X (structureSheafComplex X) I).obj.X n).val.obj (op U)) :
     evalAtOneFun X I n V (restrictSection X g s) =
@@ -167,9 +122,7 @@ lemma evalAtOneFun_restrict (n : ℤ) {U V : X.C} (g : V ⟶ U)
   rw [evalAtOneFun, ← applyHomSectionOver_restrict, ← structureSheafOne_restrict X g,
     applyHomSectionOver_map, evalAtOneFun]
 
-/-- Evaluation at the unit section commutes with the differentials: the Leibniz rule for the
-internal Hom complex, whose correction term vanishes because the structure sheaf complex has
-zero differentials. -/
+/-- The value at `1` is compatible with the differentials. -/
 lemma evalAtOneFun_differential (n n' : ℤ) (hnn' : n + 1 = n') (U : X.C)
     (s : ((sheafHomComplex X (structureSheafComplex X) I).obj.X n).val.obj (op U)) :
     evalAtOneFun X I n' U
@@ -177,11 +130,11 @@ lemma evalAtOneFun_differential (n n' : ℤ) (hnn' : n + 1 = n') (U : X.C)
       (I.d n n').val.app (op U) (evalAtOneFun X I n U s) := by
   subst hnn'
   have hzero : ((structureSheafComplex X).d 0 (0 + 1)).val.app (op U)
-      (structureSheafOne X U) = 0 := by
-    rw [show (structureSheafComplex X).d 0 (0 + 1) = 0 from rfl]
-    rfl
+      (structureSheafOne X U) = 0 :=
+    congrArg (fun φ : (structureSheafComplex X).X 0 ⟶ (structureSheafComplex X).X (0 + 1) ↦
+      φ.val.app (op U) (structureSheafOne X U)) (HomologicalComplex.single_obj_d _ _ _ _ _)
   have hvanish : applyHomSectionOver X (sheafHomComplex X (structureSheafComplex X) I) U U (𝟙 U)
-      n (0 + 1) (n + 1) (by omega) s
+      n (0 + 1) (n + 1) (by lia) s
       (((structureSheafComplex X).d 0 (0 + 1)).val.app (op U) (structureSheafOne X U)) = 0 := by
     rw [hzero]
     exact map_zero _
@@ -189,9 +142,9 @@ lemma evalAtOneFun_differential (n n' : ℤ) (hnn' : n + 1 = n') (U : X.C)
   rw [applyHomSectionOver_differential X _ U U (𝟙 U) n 0 n (n + 1) (zero_add n) rfl s _,
     hvanish, smul_zero, add_zero]
 
-/-- Evaluation at the unit section, in degree `n`, as a morphism of sheaves of modules. -/
+/-- The evaluation at `1` in degree `n`: the morphism `SheafHom(O[0], I)ⁿ ⟶ Iⁿ`. -/
 def evalAtOneHom
-    (I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     (n : ℤ) :
     (sheafHomComplex X (structureSheafComplex X) I).obj.X n ⟶ I.X n :=
   ⟨{ app := fun U ↦ ModuleCat.ofHom
@@ -202,27 +155,24 @@ def evalAtOneHom
        rintro ⟨U⟩ ⟨V⟩ ⟨g : V ⟶ U⟩
        exact ModuleCat.hom_ext (LinearMap.ext fun s ↦ evalAtOneFun_restrict X n g s) }⟩
 
-/-- **Evaluation at the unit section.** The morphism of complexes `SheafHom(O[0], I) ⟶ I` that
-sends a homogeneous local section of the internal Hom complex out of the structure sheaf to its
-value at the unit section `1`. -/
+/-- The evaluation at `1`: the morphism `SheafHom(O[0], I) ⟶ I` of complexes. -/
 def structureSheafHomEvaluation
-    (I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
     (sheafHomComplex X (structureSheafComplex X) I).obj ⟶ I where
   f n := evalAtOneHom X I n
   comm' n n' h :=
     SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U ↦ ModuleCat.hom_ext
       (LinearMap.ext fun s ↦ (evalAtOneFun_differential X n n' h U.unop s).symm))
 
-/-- The degreewise components of evaluation at the unit section. -/
+/-- The evaluation at `1` in degree `n`. -/
 lemma structureSheafHomEvaluation_f
-    (I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     (n : ℤ) :
     (structureSheafHomEvaluation X I).f n = evalAtOneHom X I n := rfl
 
-/-- Evaluation at the unit section acts on a homogeneous local section of the internal Hom
-complex by evaluating it at the unit section `1`. -/
+/-- The morphism `SheafHom(O[0], I) ⟶ I` takes a section to its value at `1`. -/
 lemma structureSheafHomEvaluation_apply
-    (I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     (n : ℤ) (U : X.C)
     (s : ((sheafHomComplex X (structureSheafComplex X) I).obj.X n).val.obj (op U)) :
     ((structureSheafHomEvaluation X I).f n).val.app (op U) s =
@@ -230,19 +180,8 @@ lemma structureSheafHomEvaluation_apply
         (structureSheafOne X U) :=
   rfl
 
-/-- The degreewise terms of the structure sheaf complex vanish away from degree zero, and so do
-their restrictions to a slice site. -/
-private lemma isZero_restrictComplex_structureSheafComplex_X (U : X.C) (p : ℤ) (hp : p ≠ 0) :
-    IsZero ((restrictComplex X (structureSheafComplex X) U).X p) := by
-  have : (SheafOfModules.overFunctor
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U).PreservesZeroMorphisms :=
-    ⟨fun {_ _} ↦ SheafOfModules.hom_ext
-      (PresheafOfModules.hom_ext fun _ ↦ ModuleCat.hom_ext (LinearMap.ext fun _ ↦ rfl))⟩
-  exact (SheafOfModules.overFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U).map_isZero
-    (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 _ p hp)
-
-/-- A cochain out of a complex concentrated in degree zero is the single morphism out of that
-degree, so taking that component is a bijection. -/
+/-- A cochain from a complex in degree zero is determined by its value in degree zero, which is
+arbitrary. -/
 private lemma cochain_v_zero_bijective {A : Type*} [Category A] [Preadditive A]
     (K L : CochainComplex A ℤ) (n : ℤ) (hK : ∀ p : ℤ, p ≠ 0 → IsZero (K.X p)) :
     Function.Bijective (fun z : Cochain K L n ↦ z.v 0 n (zero_add n)) := by
@@ -250,92 +189,48 @@ private lemma cochain_v_zero_bijective {A : Type*} [Category A] [Preadditive A]
     fun f ↦ ⟨Cochain.single f n, Cochain.single_v f n (zero_add n)⟩⟩
   by_cases hp : p = 0
   · subst hp
-    obtain rfl : q = n := by omega
+    obtain rfl : q = n := by lia
     exact h
   · exact (hK p hp).eq_of_src _ _
 
-/-- A section of a sheaf of modules on the slice site over `U` is determined by, and can be
-prescribed by, its value at the terminal object `𝟙 U` of that site. -/
-private lemma over_sections_eval_bijective
-    (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.C) :
-    Function.Bijective
-      (fun s : (M.over U).sections ↦
-        (s.val (op (Over.mk (𝟙 U))) : M.val.obj (op U))) := by
-  refine ⟨fun s t h ↦ PresheafOfModules.sections_ext _ _ fun V ↦ ?_,
-    fun (y : M.val.obj (op U)) ↦ ?_⟩
-  · have ha : V.unop ⟶ Over.mk (𝟙 U) := Over.homMk V.unop.hom (Category.comp_id _)
-    rw [← s.property ha.op, ← t.property ha.op]
-    exact congrArg (fun x ↦ (M.over U).val.presheaf.map ha.op x) h
-  · refine ⟨PresheafOfModules.sectionsMk (fun V ↦ (M.val.map V.unop.hom.op) y) ?_, ?_⟩
-    · intro V W f
-      change (M.val.map f.unop.left.op) ((M.val.map V.unop.hom.op) y) =
-        (M.val.map W.unop.hom.op) y
-      rw [← M.val.map_comp_apply]
-      exact M.val.congr_map_apply (by simp only [← op_comp, Over.w]) y
-    · change (M.val.presheaf.map (𝟙 (op U))) y = y
-      rw [CategoryTheory.Functor.map_id]
-      rfl
-
-/-- A morphism out of the free module of rank one on the slice site over `U` is determined by,
-and can be prescribed by, its value at the unit section `1`. -/
-private lemma structureSheafOver_hom_bijective
-    (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (U : X.C) :
-    Function.Bijective
-      (fun f : ((structureSheafComplex X).X 0).over U ⟶ M.over U ↦
-        f.val.app (op (Over.mk (𝟙 U))) (show _ from structureSheafOne X U)) :=
-  (over_sections_eval_bijective X M U).comp (M.over U).unitHomEquiv.bijective
-
-/-- Evaluation at the unit section is bijective on sections over every object of the site. -/
+/-- The evaluation at `1` is bijective on the sections over `U`. -/
 lemma evalAtOneFun_bijective
-    (I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) (n : ℤ)
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) (n : ℤ)
     (U : X.C) : Function.Bijective (evalAtOneFun X I n U) :=
-  (structureSheafOver_hom_bijective X (I.X n) U).comp
-    ((cochain_v_zero_bijective (restrictComplex X (structureSheafComplex X) U)
-        (restrictComplex X I U) n
-        (isZero_restrictComplex_structureSheafComplex_X X U)).comp
-      (ConcreteCategory.bijective_of_isIso
-        (((sheafHomComplex X (structureSheafComplex X) I).sectionsIso U).hom.f n)))
+  (unitOverHomEquiv X (I.X n) U).bijective.comp
+    ((cochain_v_zero_bijective _ _ n fun p hp ↦ (SheafOfModules.overFunctor _ U).map_isZero
+      (HomologicalComplex.isZero_single_obj_X (.up ℤ) 0 _ p hp)).comp
+      ((sheafHomComplex X (structureSheafComplex X) I).sectionsEquiv U n).bijective)
 
-/-- Evaluation at the unit section is an isomorphism in each degree. -/
+/-- The evaluation at `1` in degree `n` is an isomorphism. -/
 instance isIso_evalAtOneHom
-    (I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     (n : ℤ) :
     IsIso (evalAtOneHom X I n) := by
-  have hcomp (U : X.Cᵒᵖ) : IsIso ((evalAtOneHom X I n).val.app U) :=
-    inferInstanceAs (IsIso (LinearEquiv.ofBijective
-      (ModuleCat.Hom.hom ((evalAtOneHom X I n).val.app U))
-      (evalAtOneFun_bijective X I n U.unop)).toModuleIso.hom)
-  have hval : IsIso (evalAtOneHom X I n).val := by
-    have ha : (PresheafOfModules.isoMk (fun U ↦ asIso ((evalAtOneHom X I n).val.app U))
-        (fun {_ _} g ↦ (evalAtOneHom X I n).val.naturality g)).hom =
-        (evalAtOneHom X I n).val :=
-      PresheafOfModules.hom_ext fun _ ↦ rfl
-    rw [← ha]
-    infer_instance
-  have : IsIso ((SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).map
-      (evalAtOneHom X I n)) := hval
-  have := (SheafOfModules.fullyFaithfulForget.{u}
-    (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).reflectsIsomorphisms
-  exact isIso_of_reflects_iso (evalAtOneHom X I n)
-    (SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+  have (U : X.Cᵒᵖ) : IsIso ((evalAtOneHom X I n).val.app U) :=
+    (ConcreteCategory.isIso_iff_bijective _).2 (evalAtOneFun_bijective X I n U.unop)
+  have : IsIso ((SheafOfModules.forget _).map (evalAtOneHom X I n)) :=
+    (PresheafOfModules.isoMk (fun U ↦ asIso ((evalAtOneHom X I n).val.app U))
+      fun _ _ g ↦ (evalAtOneHom X I n).val.naturality g).isIso_hom
+  have := (SheafOfModules.fullyFaithfulForget.{u} (ringSheaf X.O)).reflectsIsomorphisms
+  exact isIso_of_reflects_iso (evalAtOneHom X I n) (SheafOfModules.forget _)
 
-/-- Evaluation at the unit section is an isomorphism of complexes. -/
+/-- The evaluation at `1` is an isomorphism of complexes. -/
 instance isIso_structureSheafHomEvaluation
-    (I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
     IsIso (structureSheafHomEvaluation X I) := by
   have h (n : ℤ) : IsIso ((structureSheafHomEvaluation X I).f n) := by
     rw [structureSheafHomEvaluation_f]
     infer_instance
   exact HomologicalComplex.Hom.isIso_of_components _
 
-/-- **Internal Hom out of the structure sheaf is the identity.** Evaluation at the unit section
-identifies `SheafHom(O[0], I)` with `I`. -/
+/-- The isomorphism `SheafHom(O[0], I) ≅ I`: the evaluation at `1`. -/
 def structureSheafHomIso
-    (I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
     (sheafHomComplex X (structureSheafComplex X) I).obj ≅ I :=
   asIso (structureSheafHomEvaluation X I)
 
-/-- The identification of `SheafHom(O[0], I)` with `I` is natural in `I`. -/
+/-- The evaluation `SheafHom(O[0], I) ⟶ I` is natural in `I`. -/
 lemma structureSheafHomEvaluation_naturality (g : I ⟶ J) :
     homMap X (𝟙 (structureSheafComplex X)) g ≫ structureSheafHomEvaluation X J =
       structureSheafHomEvaluation X I ≫ g := by
@@ -348,27 +243,41 @@ lemma structureSheafHomEvaluation_naturality (g : I ⟶ J) :
     applyHomSection_homMap X (𝟙 (structureSheafComplex X)) g U.unop n 0 n (zero_add n) s _]
   rfl
 
+/-- A section of `O[0]` in a nonzero degree is zero. -/
+lemma structureSheafComplex_section_eq_zero (U : X.C) {r : ℤ} (hr : r ≠ 0)
+    (b : ((structureSheafComplex X).X r).val.obj (op U)) : b = 0 := by
+  have h : 𝟙 ((structureSheafComplex X).X r) = 0 :=
+    (HomologicalComplex.isZero_single_obj_X (.up ℤ) 0 _ r hr).eq_of_src _ _
+  exact congrArg (fun φ : (structureSheafComplex X).X r ⟶ (structureSheafComplex X).X r ↦
+    φ.val.app (op U) b) h
+
+/-- The value at `1` of the section of `SheafHom(O[0], I)` given by a section `w` of `I` is `w`. -/
+lemma applyHomSection_structureSheafHomIso_inv
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) (U : X.C) (n : ℤ)
+    (w : (I.X n).val.obj (op U)) :
+    applyHomSection X (sheafHomComplex X (structureSheafComplex X) I) U n 0 n (zero_add n)
+        (((structureSheafHomIso X I).inv.f n).val.app (op U) w) (structureSheafOne X U) = w :=
+  congrArg (fun φ : I ⟶ I ↦ (φ.f n).val.app (op U) w) (structureSheafHomIso X I).inv_hom_id
+
 end Complex
 
 section Derived
 
 variable
-  [HasDerivedCategory.{d} (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
+  [HasDerivedCategory.{d} (SheafOfModules.{u} (ringSheaf X.O))]
 
-/-- The derived internal Hom out of the structure sheaf into a K-injective complex is the class
-of that complex: the K-injective model comparison followed by evaluation at the unit
-section. -/
+/-- The isomorphism `RSheafHom(O[0], I) ≅ I` for a K-injective complex `I`. -/
 def derivedStructureSheafHomModelIso
-    (I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     [I.IsKInjective] :
     ((derivedSheafHomBifunctor X).obj (op (derivedStructureSheaf X))).obj
         (DerivedCategory.Q.obj I) ≅ DerivedCategory.Q.obj I :=
   derivedSheafHomComparison X (structureSheafComplex X) I ≪≫
     DerivedCategory.Q.mapIso (structureSheafHomIso X I)
 
-/-- The identification on K-injective models is natural for morphisms of complexes. -/
+/-- The isomorphism `RSheafHom(O[0], I) ≅ I` is natural for morphisms of K-injective complexes. -/
 private lemma derivedStructureSheafHomModelIso_naturality
-    {I J : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {I J : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     [I.IsKInjective] [J.IsKInjective]
     (g : I ⟶ J) :
     ((derivedSheafHomBifunctor X).obj (op (derivedStructureSheaf X))).map
@@ -389,11 +298,10 @@ private lemma derivedStructureSheafHomModelIso_naturality
   rw [Category.assoc, ← CategoryTheory.Functor.map_comp,
     structureSheafHomEvaluation_naturality, CategoryTheory.Functor.map_comp, Category.assoc]
 
-/-- The identification on K-injective models is natural for arbitrary morphisms of the derived
-category, since every morphism into the class of a K-injective complex is the class of a
-morphism of complexes. -/
+/-- The isomorphism `RSheafHom(O[0], I) ≅ I` is natural for morphisms in `D(O)` between K-injective
+complexes. -/
 private lemma derivedStructureSheafHomModelIso_naturality_derived
-    {I J : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {I J : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     [I.IsKInjective] [J.IsKInjective]
     (φ : DerivedCategory.Q.obj I ⟶ DerivedCategory.Q.obj J) :
     ((derivedSheafHomBifunctor X).obj (op (derivedStructureSheaf X))).map φ ≫
@@ -402,19 +310,17 @@ private lemma derivedStructureSheafHomModelIso_naturality_derived
   obtain ⟨g, rfl⟩ := exists_Q_map_eq_of_isKInjective X φ
   exact derivedStructureSheafHomModelIso_naturality X g
 
-/-- **Derived internal Hom out of the structure sheaf is the identity.** The identification
-`RSheafHom(O[0], Z) ≅ Z`, obtained by transporting the K-injective model identification along
-the chosen K-injective representative of `Z`. -/
+/-- The isomorphism `RSheafHom(O[0], Z) ≅ Z` for an object `Z` of `D(O)`. -/
 def derivedStructureSheafHomIso
-    (Z : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
+    (Z : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :
     ((derivedSheafHomBifunctor X).obj (op (derivedStructureSheaf X))).obj Z ≅ Z :=
   ((derivedSheafHomBifunctor X).obj (op (derivedStructureSheaf X))).mapIso
       (kInjectiveModelIso X Z).symm ≪≫
     derivedStructureSheafHomModelIso X (kInjectiveModel X Z) ≪≫ kInjectiveModelIso X Z
 
-/-- The identification `RSheafHom(O[0], Z) ≅ Z` is natural in `Z`. -/
+/-- The isomorphism `RSheafHom(O[0], Z) ≅ Z` is natural in `Z`. -/
 lemma derivedStructureSheafHomIso_naturality
-    {Z W : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
+    {Z W : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
     (φ : Z ⟶ W) :
     ((derivedSheafHomBifunctor X).obj (op (derivedStructureSheaf X))).map φ ≫
         (derivedStructureSheafHomIso X W).hom =
@@ -426,10 +332,10 @@ lemma derivedStructureSheafHomIso_naturality
       (kInjectiveModelIso X Z).inv ≫ ψ ≫ (kInjectiveModelIso X W).hom) h
   simpa [derivedStructureSheafHomIso, Functor.map_comp, Category.assoc] using h'
 
-/-- On the class of a K-injective complex, the derived identification is the K-injective model
-comparison followed by evaluation at the unit section. -/
+/-- For a K-injective complex `I`, the isomorphism `RSheafHom(O[0], I) ≅ I` is
+`RSheafHom(O[0], I) ≅ SheafHom(O[0], I)` followed by the evaluation at `1`. -/
 theorem derivedStructureSheafHomIso_model
-    (I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     [I.IsKInjective] :
     (derivedStructureSheafHomIso X (DerivedCategory.Q.obj I)).hom =
       (derivedSheafHomComparison X (structureSheafComplex X) I).hom ≫
@@ -439,10 +345,10 @@ theorem derivedStructureSheafHomIso_model
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rfl
 
-/-- **The identity functor is the derived internal Hom out of the structure sheaf.** -/
+/-- The functor `RSheafHom(O[0], -)` is isomorphic to the identity. -/
 def derivedStructureSheafHomNatIso :
     (derivedSheafHomBifunctor X).obj (op (derivedStructureSheaf X)) ≅
-      𝟭 (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :=
+      𝟭 (DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :=
   NatIso.ofComponents (derivedStructureSheafHomIso X)
     fun φ ↦ derivedStructureSheafHomIso_naturality X φ
 

@@ -2,85 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/FinitePresentationFromAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleFinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationPullback
+public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
 public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
 public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
 
 /-!
-# Finite presentation of a module sheaf from an affine open cover
-
-This file supplies the finite-presentation analogue of the locality statements of
-`SchemeTheory.CohomologyOfSchemes.Modules.CoherentLocal`, which has
-`DCAG.AlgebraicGeometry.Modules.isFiniteType_of_restrict` but no counterpart for
-`SheafOfModules.IsFinitePresentation`.
-
-The two results are:
-
-* finite presentation of a module sheaf on a scheme follows from a *finite global presentation*
-  of its restriction to each member of an open covering, with no hypothesis on the members; and
-* on an **affine** open `U`, such a finite global presentation exists as soon as the sections
-  `Γ(F, U)` form a finitely presented `Γ(X, U)`-module and `F` is quasi-coherent.
-
-Together they say that a quasi-coherent module sheaf whose modules of sections over the members
-of some affine open covering are finitely presented is of finite presentation, which is the
-implication (5) ⇒ (3) of [Stacks, Tag 01XZ] with the Noetherian hypothesis of that tag removed
-and finiteness of the sections replaced by finite presentation. This is the shape in which the
-twists on a relative projective spectrum are shown to be of finite presentation in
-[Stacks, Tag 0D4D].
+# Finite presentation from an affine open cover
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.FinitePresentationLocal.isFinitePresentation_restrict`: finite
-  presentation passes to the restriction along a morphism of schemes.
-* `DCAG.AlgebraicGeometry.FinitePresentationLocal.exists_isFinite_presentation_tilde`: the
-  `tilde` of a finitely presented module has a finite global presentation.
-* `DCAG.AlgebraicGeometry.FinitePresentationLocal.exists_isFinite_presentation_restrict`: a
-  quasi-coherent module sheaf whose sections over an affine open `U` are finitely presented has
-  a finite global presentation on `U`.
-* `DCAG.AlgebraicGeometry.FinitePresentationLocal.isFinitePresentation_of_presentations`:
-  **finite presentation is local on a scheme**, in the form that uses finite global presentations
-  of the restrictions to the members of an open covering.
-* `DCAG.AlgebraicGeometry.FinitePresentationLocal.isFinitePresentation_of_affineCover`: the
-  two combined.
-
-## Implementation notes
-
-Both halves of this file exist already in the development, but only as `private` declarations
-inside proofs of other theorems, and in two copies each:
-`library/SchemeTheory/CohomologyOfSchemes/CoherenceCriteria/FiniteTildeTFAE.lean`,
-`library/SchemeTheory/Descent/Modules/FpqcFinitePresentation.lean` and the file
-`RelativeFinitePresentation/FinitePresentation.lean` of
-`StacksFrontier/AlgebraicGeometry/Morphisms/WeaklyEtale/` each carry a private
-`over_has_finite_global_presentation` and a private `tilde_has_finite_presentation`. The versions
-here are public, so that the statement can be used rather than re-proved a fourth time.
-
-Finiteness of the generator and relation index types of a transported presentation is always
-established by `change` followed by the finiteness of the original index type: both
-`SheafOfModules.Presentation.map` and `AlgebraicGeometry.Scheme.Modules.presentationRestrict`
-leave those types unchanged, definitionally. The alternative, the instance
-`Presentation.IsFinite.map` of
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/CoherentFinitePresentation.lean`,
-would pull in
-that file's very large import closure for no gain.
-
-The locality statement takes finite global presentations of the restrictions rather than the
-hypothesis `(F.restrict (U i).ι).IsFinitePresentation`, which is strictly weaker and is *not*
-enough for the conclusion by any argument available here: turning finite presentation of a sheaf
-on an open subscheme back into a finite *global* presentation needs that subscheme to be affine
-and the sheaf to be quasi-coherent. The affine case is exactly
-`exists_isFinite_presentation_restrict`, so nothing is lost in the intended applications.
+* `DCAG.AlgebraicGeometry.FinitePresentationLocal.isFinitePresentation_of_affineCover`: a
+  quasi-coherent module is of finite presentation if its sections over the members of an affine open
+  cover are finitely presented; (5) ⇒ (3) of [Stacks, Tag 01XZ] without the Noetherian hypothesis.
+* `DCAG.AlgebraicGeometry.FinitePresentationLocal.isFinitePresentation_of_presentations`: a module
+  is of finite presentation if it has a finite presentation over each member of an open cover.
+* `DCAG.AlgebraicGeometry.FinitePresentationLocal.finitePresentation_sections_of_restrict`: a
+  converse over an affine open
 
 ## References
 
 * [Stacks Project, Tag 01XZ](https://stacks.math.columbia.edu/tag/01XZ)
 * [Stacks Project, Tag 01PC](https://stacks.math.columbia.edu/tag/01PC)
 * [Stacks Project, Tag 01BQ](https://stacks.math.columbia.edu/tag/01BQ)
-* [Stacks Project, Tag 0D4D](https://stacks.math.columbia.edu/tag/0D4D)
 -/
 
 @[expose] public section
@@ -94,11 +46,8 @@ namespace DCAG.AlgebraicGeometry.FinitePresentationLocal
 
 variable {X : Scheme.{u}}
 
-/-! ### Finite presentation passes to restrictions -/
-
-/-- **Finite presentation passes to the restriction of a module sheaf along a morphism of
-schemes**, because the restriction is the pullback and [Stacks, Tag 01BQ] applies to the
-pullback. -/
+/-- The restriction of a module of finite presentation along an open immersion is of finite
+presentation. -/
 theorem isFinitePresentation_restrict {Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersion f]
     (F : X.Modules) (hF : F.IsFinitePresentation) :
     (F.restrict f).IsFinitePresentation :=
@@ -106,11 +55,7 @@ theorem isFinitePresentation_restrict {Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImme
     ((Scheme.Modules.restrictFunctorIsoPullback f).app F).symm
     (@DCAG.SheafOfModules.modulePullback_isFinitePresentation _ _ f.toLRSHom.toShHom F hF)
 
-/-! ### A finite global presentation on an affine open -/
-
-/-- **The `tilde` of a finitely presented module has a finite global presentation.** The
-generators and the relations of the presentation of the module are the index types of the
-presentation of the sheaf; this is [Stacks, Tag 01PC] in its explicit form. -/
+/-- The sheaf associated with a finitely presented module has a finite presentation. -/
 theorem exists_isFinite_presentation_tilde {R : CommRingCat.{u}} (M : ModuleCat.{u} R)
     (hM : Module.FinitePresentation R M) :
     ∃ P : (tilde M).Presentation, P.IsFinite := by
@@ -118,13 +63,8 @@ theorem exists_isFinite_presentation_tilde {R : CommRingCat.{u}} (M : ModuleCat.
   exact ⟨presentationTilde M (s : Set M) hs (t : Set (s →₀ R)) ht,
     ⟨⟨(inferInstance : Finite s)⟩, ⟨(inferInstance : Finite t)⟩⟩⟩
 
-/-- **A quasi-coherent module sheaf whose sections over an affine open `U` form a finitely
-presented module has a finite global presentation on `U`.**
-
-Over an affine open, a quasi-coherent module sheaf is the `tilde` of its module of sections read
-through `U ≅ Spec Γ(X, U)`
-(`DCAG.AlgebraicGeometry.CoherentTFAE.restrictIsoSpecTilde`), and that module is `Γ(F, U)` by
-`DCAG.AlgebraicGeometry.CoherentFinite.specSectionsEquiv`. -/
+/-- If the sections of a quasi-coherent module over an affine open `U` are finitely presented, then
+its restriction to `U` has a finite presentation. -/
 theorem exists_isFinite_presentation_restrict (F : X.Modules) [F.IsQuasicoherent]
     {U : X.Opens} (hU : IsAffineOpen U)
     (h : Module.FinitePresentation Γ(X, U) Γ(F, U)) :
@@ -142,12 +82,8 @@ theorem exists_isFinite_presentation_restrict (F : X.Modules) [F.IsQuasicoherent
       (Scheme.Modules.presentationRestrict hU.isoSpec.hom P),
     ⟨⟨hP.isFiniteType_generators.finite⟩, ⟨hP.isFiniteType_relations.finite⟩⟩⟩
 
-/-! ### Finite presentation is local on a scheme -/
-
-/-- **A finite global presentation of the restriction of a module sheaf to an open transports to
-the localization of the module sheaf at that open.** The transport is along the equivalence
-`AlgebraicGeometry.Scheme.Modules.overEquiv`, which carries the structure sheaf to the structure
-sheaf and leaves the index types of the presentation unchanged. -/
+/-- A finite presentation of the restriction of a module to an open `U` gives one of its restriction
+to the slice site over `U`. -/
 theorem exists_isFinite_presentation_over (U : X.Opens) (F : X.Modules)
     (P : (F.restrict U.ι).Presentation) (hP : P.IsFinite) :
     ∃ Q : (F.over U).Presentation, Q.IsFinite := by
@@ -167,42 +103,27 @@ theorem exists_isFinite_presentation_over (U : X.Opens) (F : X.Modules)
   exact ⟨@SheafOfModules.Presentation.ofIsIso _ _ _ _ _ _ _ _ iso.hom iso.isIso_hom P',
     ⟨⟨hP.isFiniteType_generators.finite⟩, ⟨hP.isFiniteType_relations.finite⟩⟩⟩
 
-/-- **Finite presentation is local on a scheme.** A module sheaf whose restriction to each member
-of an open covering has a finite global presentation is of finite presentation.
-
-No hypothesis is placed on the members of the covering, and none on the module sheaf. This is the
-finite-presentation analogue of
-`DCAG.AlgebraicGeometry.Modules.isFiniteType_of_restrict`. -/
+/-- A module whose restriction to each member of an open cover has a finite presentation is of
+finite presentation. -/
 theorem isFinitePresentation_of_presentations (F : X.Modules) {ι : Type u} (U : ι → X.Opens)
     (hcov : IsOpenCover U)
     (h : ∀ i, ∃ P : (F.restrict (U i).ι).Presentation, P.IsFinite) :
     F.IsFinitePresentation :=
   DCAG.SheafOfModules.isFinitePresentation_of_coversTop U
     ((Opens.coversTop_iff X U).2 hcov)
-    fun i => exists_isFinite_presentation_over (U i) F (h i).choose (h i).choose_spec
+    fun i ↦ exists_isFinite_presentation_over (U i) F (h i).choose (h i).choose_spec
 
-/-- **A quasi-coherent module sheaf which is finitely presented on the members of an affine open
-covering is of finite presentation.**
-
-This is the implication (5) ⇒ (3) of [Stacks, Tag 01XZ] with no Noetherian hypothesis: the
-condition at a member `U` of the covering is finite presentation of the `Γ(X, U)`-module
-`Γ(F, U)`, which on a locally Noetherian scheme is equivalent to its finiteness. -/
+/-- A quasi-coherent module whose sections over each member of an affine open cover are finitely
+presented is of finite presentation. -/
 theorem isFinitePresentation_of_affineCover (F : X.Modules) [F.IsQuasicoherent] {ι : Type u}
     (U : ι → X.Opens) (hcov : IsOpenCover U) (hU : ∀ i, IsAffineOpen (U i))
     (h : ∀ i, Module.FinitePresentation Γ(X, U i) Γ(F, U i)) :
     F.IsFinitePresentation :=
   isFinitePresentation_of_presentations F U hcov
-    fun i => exists_isFinite_presentation_restrict F (hU i) (h i)
+    fun i ↦ exists_isFinite_presentation_restrict F (hU i) (h i)
 
-/-! ### The affine case of the converse -/
-
-/-- **On an affine open, finite presentation of the restriction of a quasi-coherent module sheaf
-is finite presentation of its module of sections.**
-
-Read on `Spec Γ(X, U)`, the restriction is the `tilde` of `Γ(F, U)`, so this is
-[Stacks, Tag 01PC]. It is the converse of `exists_isFinite_presentation_restrict`, and it is what
-makes finite presentation of the restrictions to the members of an *affine* open covering
-sufficient for finite presentation. -/
+/-- If the restriction of a quasi-coherent module to an affine open `U` is of finite presentation,
+then its sections over `U` are finitely presented. -/
 theorem finitePresentation_sections_of_restrict (F : X.Modules) [F.IsQuasicoherent]
     {U : X.Opens} (hU : IsAffineOpen U) (h : (F.restrict U.ι).IsFinitePresentation) :
     Module.FinitePresentation Γ(X, U) Γ(F, U) := by
@@ -217,5 +138,3 @@ theorem finitePresentation_sections_of_restrict (F : X.Modules) [F.IsQuasicohere
     ((AlgebraicGeometry.tilde_isFinitePresentation_iff _).mp htilde)
 
 end DCAG.AlgebraicGeometry.FinitePresentationLocal
-
-end

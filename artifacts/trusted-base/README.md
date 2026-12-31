@@ -5,12 +5,12 @@ statement uses.  This page counts them and explains the main ones written for th
 
 | | the whole library | the first two tiers |
 |---|---|---|
-| labelled theorems | 1 651 | 368 |
+| labelled theorems | 1 651 | 369 |
 | statements of `preprints/` | 1 054 | 185 |
-| definitions they rest on | 5 858 | 1 111 |
-| written for this library | 1 844 | 518 |
+| definitions they rest on | 5 724 | 1 161 |
+| written for this library | 1 847 | 519 |
 
-- Of the 1 844, 840 are in the `Defs.lean` files, 1 004 in other modules.  The statements of `preprints/`
+- Of the 1 847, 841 are in the `Defs.lean` files, 1 006 in other modules.  The statements of `preprints/`
   alone need at most 930 definitions, 819 of them in `Defs.lean` files.
 - The others are in the files taken from AxiomMath/Stacks, whose heads name their origin.  They were read against
   the Stacks Project.
@@ -108,6 +108,25 @@ These are read against [Lan26m], where a row names no other source.  Each is the
 | `DCAG.Toric.toricObjectMap`, `DCAG.Toric.toricSpaceMap` | the base change to $S$ of the morphism of a refinement, in the site and as a morphism of algebraic spaces | Lemma B.6 |
 | `DCAG.Toric.toricProduct` | $(X_\Delta \times_{\mathrm{Spec}(R)} S) \times_S X = X_\Delta \times_{\mathrm{Spec}(R)} X$ | Reminder B.1 |
 | `DCAG.Toric.toricProductMap` | $f \times \mathrm{id}_X$ for the morphism $f$ of a refinement | Lemma B.6 and Theorem B.8 |
+| `DCAG.FieldKernels.IsPartnerKernel` | $E$ is bounded with coherent cohomology and $\Phi_E \colon D_{\mathrm{qc}}(Y_1) \to D_{\mathrm{qc}}(Y_2)$ is an equivalence; over any base scheme | [Lan26n, Setup 3.1] |
+| `DCAG.FieldKernels.rightKernel`, `DCAG.FieldKernels.leftKernel`, `DCAG.FieldKernels.swapKernel` | $E^r = \mathbf{R}\mathcal{H}om(E, p_2^!\mathcal{O}_{Y_2})$ and $E^\ell = \mathbf{R}\mathcal{H}om(E, p_1^!\mathcal{O}_{Y_1})$, with $p_i^!$ the right adjoint of $\mathbf{R}(p_i)_*$; $\mathbf{L}s^*E$ for the exchange $s$ of the factors | [Lan26n, Setup 3.1] |
+| `AlgebraicGeometry.Scheme.Modules.locallyConstantShift` | $\mathcal{L}[\varsigma]$: the term in degree $-i$ is the part of $\mathcal{L}$ on the open and closed subset $\varsigma^{-1}(i)$, the differentials are zero | [Lan26n, Notation 3.5] |
+| `AlgebraicGeometry.Scheme.Hom.finiteFibreLocus` | the points $y$ for which $S \cap f^{-1}(y)$ is finite, for a subset $S$ of the source; the source has $S = \mathrm{Supp}(E)$ | [Lan26n, Proposition 3.15] |
+| `DCAG.FieldKernels.dualizingComplex`, `DCAG.FieldKernels.dualizingSheaf` | $f^!\mathcal{O}_{\mathrm{Spec}(k)}$ and $\omega_Z = \mathcal{H}^{-\dim Z}(f^!\mathcal{O}_{\mathrm{Spec}(k)})$ for $f \colon Z \to \mathrm{Spec}(k)$ separated and of finite type; the empty scheme has dimension $0$ here | [Lan26n, Section 2.5] |
+| `KaehlerDifferential.integralForms` | the image of $\Omega^d_{R/k}$ in $\Omega^d_{K/k}$ for a homomorphism from $R$ to a field $K$ | [Lan26n, Notation 4.1] |
+| `AlgebraicGeometry.Scheme.canonicalForms` | the subsheaf $\mathcal{M}$ of the constant sheaf $\Omega^d_{k(Z)/k}$: the forms which lie in the image of $\Omega^d_{\mathcal{O}_{Z,z}/k}$ at every point $z$ of codimension one | [Lan26n, Lemma 4.5] |
+| `AlgebraicGeometry.Scheme.pushforwardCanonicalForms` | $g_*\omega_{Z'}$ as a subsheaf of $\Omega^d_{k(Z)/k}$: the forms whose pullback to $Z'$ is canonical over $g^{-1}(U)$ | [Lan26n, Notation 4.6] |
+| `AlgebraicGeometry.Scheme.HasPseudoRationalSingularities` | $Z$ is Cohen–Macaulay and $g_*\omega_{Z'} = \omega_Z$ for every proper birational $g \colon Z' \to Z$ with $Z'$ normal and integral | [Lan26n, Definition 4.8] |
+| `DCAG.FieldKernels.genericGraphPoint` | the morphism from $\mathrm{Spec}(k(Y_1))$ to the generic point $v_0$ of the graph; it identifies $\kappa(v_0)$ with $k(Y_1)$ | [Lan26n, Notation 4.12] |
+| `DCAG.FieldKernels.IsInducedStalkEquiv` | $\psi$ is linear over $k(Y_1)$, and $\theta$ is the product of the identity with $\psi$ on $H^n$ of the stalks at $v_0$; this determines $\psi$ for the dualizing sheaves | [Lan26n, Notation 4.12] |
+| `DCAG.Toric.IsSplitTorus`, `DCAG.Toric.IsTorus` | a group scheme isomorphic to $\mathrm{Spec}\,k[M]$ for a free abelian group $M$ of finite rank; one whose base change to $K$ is such, where the statements take for $K$ an algebraic closure of $k$ | [Lan26n, Section 2.3] |
+| `DCAG.Toric.IsToricVariety`, `DCAG.Toric.IsToric` | a normal variety with an action of $T$ and an equivariant open immersion of $T$; the same for some split torus $T$ | [Lan26n, Section 2.3] |
+| `DCAG.Toric.IsArithmeticToric`, `DCAG.Toric.IsArithmeticToricVariety` | a scheme of finite presentation whose base change to $K$ is a toric variety; the same with the action of a given torus over $k$ | [Lan26n, Section 2.3] |
+| `DCAG.Toric.IsStable` | the inverse images of the open subscheme under the action and under the projection are equal | [Lan26n, Section 5] |
+| `DCAG.Toric.dlogCharacter`, `DCAG.Toric.torusForm` | $\mathrm{dlog}\,\chi^u = (\chi^u)^{-1}\partial\chi^u$; $\beta_T = \mathrm{dlog}\,\chi^{u_1} \wedge \cdots \wedge \mathrm{dlog}\,\chi^{u_d}$ for a basis of the characters | [Lan26n, Definition 5.1, Notation 5.2] |
+| `DCAG.Toric.IsRayGenerator`, `DCAG.Toric.positiveCharacters` | the generator of the lattice points on a face of dimension one of the cone; the characters $u$ with $\langle u, w\rangle \geq 1$ for every such $w$ | [Lan26n, Definition 5.3, Notation 5.4] |
+| `DCAG.FieldKernels.translationTransform` | $\Theta_\lambda = \Phi_E \circ \mathbf{R}(\mu_{1,\lambda})_* \circ \Phi_{\mathbf{L}s^*E^r}$, on the whole derived category of $Y_2$ | [Lan26n, Notation 5.12] |
+| `DCAG.Toric.IsBaseChangeOf` | a morphism of open subschemes of the base changes to $K$ which lies over the given one | [Lan26n, Definition 5.16] |
 
 ## Lists and method
 

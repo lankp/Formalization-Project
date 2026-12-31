@@ -2,27 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/FaithfullyFlatComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Faithful flatness of a composite ring homomorphism
-
-Mathlib proves that faithful flatness composes for algebras,
-`Module.FaithfullyFlat.trans`. This file records the same fact for ring homomorphisms, with the
-three rings allowed to live in different universes.
-
-`RingHom.FaithfullyFlat.stableUnderComposition` is the same statement for three rings in one
-universe, which is what the local-property API of `RingHom` is phrased for; the proof here is
-universe-polymorphic, `Module.FaithfullyFlat.trans` being so.
+# Composition of faithfully flat ring homomorphisms
 
 ## Main results
 
-* `RingHom.FaithfullyFlat.comp`
+* `RingHom.FaithfullyFlat.comp`: the composite of two faithfully flat ring homomorphisms is
+  faithfully flat, for rings in any universes.
 -/
 
 @[expose] public section
@@ -38,5 +31,3 @@ theorem comp {R S T : Type*} [CommRing R] [CommRing S] [CommRing T] {f : R →+*
   exact Module.FaithfullyFlat.trans R S T
 
 end RingHom.FaithfullyFlat
-
-end

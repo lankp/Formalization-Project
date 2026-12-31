@@ -11,16 +11,8 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExt
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtGlobalGeneration
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportSheafHomComplex
 public import Preliminaries.CohomologyOfSheaves.InternalHom.HomComplexHomologyOpenSubspace
-public import Preliminaries.CohomologyOfSheaves.InternalHom.KInjectiveOpenSubspace
 public import Preliminaries.CohomologyOfSheaves.InternalHom.OpenSubspaceRestrictQuotientSlice
-public import Preliminaries.CohomologyOnSites.InternalHom.QuasiIsoInvariance
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomQuasiIso
-public import Preliminaries.CohomologyOnSites.TorAmplitude.IntervalDescent
-public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexQuasiIso
-public import Preliminaries.Injectives.KInjective.RealizeDerivedIso
-public import Preliminaries.ModulesOnSites.QcohRestrictEquiv.IsoLocality
-public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomSlice
+public import Preliminaries.ModulesOnSites.Sheaf.ZeroLocality
 
 /-!
 # The Ext sheaves of a Koszul-regular quotient into the structure sheaf, on all of `Y`

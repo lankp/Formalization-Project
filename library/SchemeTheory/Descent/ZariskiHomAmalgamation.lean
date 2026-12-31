@@ -2,72 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/ZariskiHomAmalgamation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Descent.ZariskiHomSheaf
-public import SchemeTheory.Descent.PullbackSectionsSheaf.Basic
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.Descent.QuasiCoherent.Zariski
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
+public import SchemeTheory.LimitsOfSchemes.ExtendScalarsCancel
+public import Mathlib.CategoryTheory.Sites.Descent.Precoverage
 public import Preliminaries.SheavesOnSpaces.Glueing.MapGluing
+public import SchemeTheory.Descent.PullbackSectionsSheaf.HomPresheaf
+public import SchemeTheory.LimitsOfSchemes.EventualMapEq
 
 /-!
-# Morphisms of sheaves of modules glue along an open covering
+# Gluing morphisms of sheaves of modules
 
-A family of morphisms of the restrictions of sheaves of modules `A` and `B` to the members of an
-open covering of a scheme `X`, agreeing over the opens contained in two members, is the family of
-restrictions of a single morphism `A ⟶ B`. Consequently the presheaf of morphisms
-`CategoryTheory.Pseudofunctor.presheafHom` of the pullback pseudofunctor of sheaves of modules
-satisfies the Zariski sheaf condition, and so does the pullback-sections presheaf of a
-quasi-coherent module.
+Let $A$ and $B$ be sheaves of modules on a scheme $X$. Morphisms $A|_{W_i} \to B|_{W_i}$ on the
+members of an open covering that agree on overlaps glue to a morphism $A \to B$. So
+$T \mapsto \operatorname{Hom}(A_T, B_T)$ is a sheaf for the Zariski topology.
 
 ## Main definitions
 
-* `AlgebraicGeometry.restrictHomOfPullbackHom`: a morphism of pullbacks along an open immersion
-  read as a morphism of restrictions, by conjugation with
-  `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`.
-* `AlgebraicGeometry.localApp`: the map on sections over an open `V` contained in `W` of a
-  morphism of the restrictions to `W`.
-* `AlgebraicGeometry.restrictLocal`: the restriction to a smaller open of a morphism of
-  restrictions.
-* `AlgebraicGeometry.typeSheaf`: the underlying sheaf of sets of a sheaf of modules.
+* `AlgebraicGeometry.restrictHomOfPullbackHom`: a morphism of pullbacks along an open immersion,
+  read as a morphism of restrictions.
+* `AlgebraicGeometry.localApp`: the map on sections over `V ⊆ W` of a morphism of restrictions to
+  `W`.
+* `AlgebraicGeometry.restrictLocal`: the restriction of a morphism of restrictions to a smaller
+  open.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_hom_of_localHoms`: morphisms of sheaves of modules glue along an open
-  covering.
-* `AlgebraicGeometry.bijective_toDescentData_map_opens`: descent of morphisms of sheaves of
-  modules along a covering by open subschemes, in the form of
-  `CategoryTheory.Pseudofunctor.IsPrestackFor`.
-* `AlgebraicGeometry.isPrestackFor_zariski`: descent of morphisms for an arbitrary Zariski
-  covering family.
-* `AlgebraicGeometry.zariskiModuleHomAmalgamation`: the amalgamation property
-  `AlgebraicGeometry.ZariskiModuleHomAmalgamation`.
-* `AlgebraicGeometry.isPrestack_zariski`, `AlgebraicGeometry.isSheaf_presheafHom_zariski` and
-  `AlgebraicGeometry.isSheafFor_presheafHom_zariski'`: the prestack property of the pullback
-  pseudofunctor, the Zariski sheaf condition for the presheaf of morphisms, and the sheaf
-  condition for a covering family.
-* `AlgebraicGeometry.restrictFunctorIsoPullback_comp`: the coherence of the comparison of
-  restriction with pullback.
-* `AlgebraicGeometry.restrictHomOfPullbackHom_pullHom`: under `restrictHomOfPullbackHom`, the
-  pullback map of the presheaf of morphisms is the restriction of the restricted morphism.
-
-## Implementation notes
-
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback` is defined as
-`CategoryTheory.Adjunction.leftAdjointUniq` and so computes nothing. It,
-`AlgebraicGeometry.Scheme.Modules.pullbackComp` and
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorComp` are therefore handled through their mates
-under `CategoryTheory.conjugateEquiv`, which are comparison morphisms of the pushforward with
-identity components.
-
-Sections of a restriction are sections of the module over the image
-(`AlgebraicGeometry.Scheme.Modules.restrictAppIso` is the identity), but the two spellings are
-not syntactically equal, and a rewrite whose motive mentions both is rejected at `implicit`
-transparency. Composites are therefore written with `restrictAppIso` inserted explicitly, and
-`AlgebraicGeometry.presheaf_map_eq`, `AlgebraicGeometry.presheaf_map_comp₂` and
-`AlgebraicGeometry.conj_app_eq` identify any two composites of restriction maps around one
-component of a morphism with the same source and target. Where a rewrite is still rejected, the
-step is taken as a term, by `congrArg`.
+* `AlgebraicGeometry.exists_hom_of_localHoms`: morphisms glue along an open covering.
+* `AlgebraicGeometry.isPrestackFor_zariski`: descent of morphisms for a Zariski covering family.
+* `AlgebraicGeometry.isPrestack_modulePullbackPseudofunctor`,
+  `AlgebraicGeometry.isSheaf_presheafHom_zariski`: the presheaf of morphisms is a Zariski sheaf.
+* `AlgebraicGeometry.restrictFunctorIsoPullback_comp`: the comparison of restriction with pullback
+  is compatible with composition.
 
 ## References
 
@@ -95,8 +67,8 @@ lemma conjugateEquiv_leftAdjointUniq_hom {C D : Type*} [Category C] [Category D]
     Adjunction.unit_leftAdjointUniq_hom_app]
   simp
 
-/-- A composite of restriction maps of a module that returns to its starting open is the
-identity, the homs of a poset being unique. -/
+/-- A composite of four restriction maps of a module that returns to its first open is the
+identity. -/
 lemma presheaf_map_comp₄_self {X : Scheme.{u}} (M : X.Modules) {A B C D : (X.Opens)ᵒᵖ}
     (h₁ : A ⟶ B) (h₂ : B ⟶ C) (h₃ : C ⟶ D) (h₄ : D ⟶ A) :
     M.presheaf.map h₁ ≫ M.presheaf.map h₂ ≫ M.presheaf.map h₃ ≫ M.presheaf.map h₄ = 𝟙 _ := by
@@ -104,8 +76,8 @@ lemma presheaf_map_comp₄_self {X : Scheme.{u}} (M : X.Modules) {A B C D : (X.O
   rw [← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp, h]
   exact M.presheaf.map_id A
 
-/-- The component of the restriction of a morphism of sheaves of modules along an open
-immersion is its component at the image open. -/
+/-- The component at `U` of the restriction of `φ` along an open immersion `f` is the component of
+`φ` at `f ''ᵁ U`. -/
 lemma restrictFunctor_map_app {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
     {M N : Y.Modules} (φ : M ⟶ N) (U : X.Opens) :
     ((Scheme.Modules.restrictFunctor f).map φ).app U = φ.app (f ''ᵁ U) := rfl
@@ -137,9 +109,8 @@ lemma conjugateEquiv_restrictFunctorIsoPullback_hom {X Y : Scheme.{u}} (f : X �
       (Scheme.Modules.restrictFunctorIsoPullback f).hom = 𝟙 (Scheme.Modules.pushforward f) :=
   conjugateEquiv_leftAdjointUniq_hom _ _
 
-/-- **The coherence of the comparison of restriction with pullback.**  For a composite of
-open immersions, the comparison of the restriction along the composite with the pullback along
-it is the composite of the two comparisons, through `restrictFunctorComp` and `pullbackComp`. -/
+/-- The comparison of restriction with pullback is compatible with the composition of open
+immersions. -/
 lemma restrictFunctorIsoPullback_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     [IsOpenImmersion f] [IsOpenImmersion g] :
     Scheme.Modules.restrictFunctorIsoPullback (f ≫ g) ≪≫
@@ -198,8 +169,8 @@ lemma restrictHomOfPullbackHom_injective {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpe
   exact (Iso.cancel_iso_inv_right _ _ ((Scheme.Modules.restrictFunctorIsoPullback f).app B)).mp
     ((Iso.cancel_iso_hom_left ((Scheme.Modules.restrictFunctorIsoPullback f).app A) _ _).mp h)
 
-/-- `restrictHomOfPullbackHom` carries the pullback map of the presheaf of morphisms along
-`f ≫ g` to the restriction along `f` of the restricted morphism. -/
+/-- Under `restrictHomOfPullbackHom`, the pullback along `f` of a morphism over `Z` is its
+restriction along `f`. -/
 lemma restrictHomOfPullbackHom_pullHom_comp {Y Z X : Scheme.{u}} (f : Y ⟶ Z) (g : Z ⟶ X)
     [IsOpenImmersion f] [IsOpenImmersion g] {A B : X.Modules}
     (θ : (Scheme.Modules.pullback g).obj A ⟶ (Scheme.Modules.pullback g).obj B) :
@@ -226,29 +197,25 @@ lemma restrictHomOfPullbackHom_pullHom_comp {Y Z X : Scheme.{u}} (f : Y ⟶ Z) (
     ← (Scheme.Modules.restrictFunctorIsoPullback f).hom.naturality θ]
   simp
 
-/-- The comparison of restrictions along equal morphisms is the identity when the two
-morphisms are literally the same. -/
+/-- The comparison of the restrictions along equal morphisms is the identity if the morphisms are
+the same. -/
 lemma restrictFunctorCongr_rfl_hom_app {X Y : Scheme.{u}} {f : X ⟶ Y} [IsOpenImmersion f]
     (h : f = f) (M : Y.Modules) :
     (Scheme.Modules.restrictFunctorCongr h).hom.app M = 𝟙 _ := by
   refine Scheme.Modules.hom_ext _ _ fun U ↦ ?_
   rw [Scheme.Modules.restrictFunctorCongr_hom_app_app]
-  simp
-  rfl
+  exact (congrArg M.presheaf.map (Subsingleton.elim _ (𝟙 _))).trans (M.presheaf.map_id _)
 
-/-- The inverse comparison of restrictions along equal morphisms is the identity when the two
-morphisms are literally the same. -/
+/-- The inverse of the comparison of the restrictions along equal morphisms is the identity if the
+morphisms are the same. -/
 lemma restrictFunctorCongr_rfl_inv_app {X Y : Scheme.{u}} {f : X ⟶ Y} [IsOpenImmersion f]
     (h : f = f) (M : Y.Modules) :
     (Scheme.Modules.restrictFunctorCongr h).inv.app M = 𝟙 _ := by
   refine Scheme.Modules.hom_ext _ _ fun U ↦ ?_
   rw [Scheme.Modules.restrictFunctorCongr_inv_app_app]
-  simp
-  rfl
+  exact (congrArg M.presheaf.map (Subsingleton.elim _ (𝟙 _))).trans (M.presheaf.map_id _)
 
-/-- `restrictHomOfPullbackHom` carries the pullback map of the presheaf of morphisms along a
-factorisation `f ≫ g = h` to the restriction along `f` of the restricted morphism, up to
-`restrictFunctorCongr`. -/
+/-- The version of `restrictHomOfPullbackHom_pullHom_comp` for a factorization `f ≫ g = h`. -/
 lemma restrictHomOfPullbackHom_pullHom {Y Z X : Scheme.{u}} (f : Y ⟶ Z) (g : Z ⟶ X) (h : Y ⟶ X)
     (w : f ≫ g = h) [IsOpenImmersion f] [IsOpenImmersion g] [IsOpenImmersion h]
     {A B : X.Modules}
@@ -275,8 +242,8 @@ lemma presheaf_map_eq (M : X.Modules) {P Q : (X.Opens)ᵒᵖ} (h h' : P ⟶ Q) :
     M.presheaf.map h = M.presheaf.map h' := by
   rw [Subsingleton.elim h h']
 
-/-- A composite of two restriction maps of a module is a restriction map, inside a longer
-composite. -/
+/-- A composite of two restriction maps of a module is a restriction map, followed by a further
+morphism. -/
 lemma presheaf_map_comp₂_assoc (M : X.Modules) {P Q R : (X.Opens)ᵒᵖ} (h₁ : P ⟶ Q) (h₂ : Q ⟶ R)
     (h₃ : P ⟶ R) {Z : Ab} (k : M.presheaf.obj R ⟶ Z) :
     M.presheaf.map h₁ ≫ M.presheaf.map h₂ ≫ k = M.presheaf.map h₃ ≫ k := by
@@ -295,9 +262,9 @@ noncomputable def localApp {W : X.Opens}
     (A.restrictAppIso W.ι (W.ι ⁻¹ᵁ V)).inv ≫ φ.app (W.ι ⁻¹ᵁ V) ≫
       (B.restrictAppIso W.ι (W.ι ⁻¹ᵁ V)).hom ≫
       B.presheaf.map (homOfLE (le_of_eq
-        (DCAG.AlgebraicGeometry.ModuleLimits.image_preimage_of_le hV).symm)).op
+        (AlgebraicGeometry.Scheme.Opens.image_preimage_ι hV).symm)).op
 
-/-- The conjugate by `restrictAppIso` of a morphism of restrictions is natural. -/
+/-- The conjugate by `restrictAppIso` of a morphism of restrictions is natural in the open. -/
 lemma restrictAppIso_conj_naturality {W : X.Opens}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι)
     {U U' : W.toScheme.Opens} (j : U' ⟶ U) :
@@ -313,7 +280,7 @@ lemma restrictAppIso_conj_naturality {W : X.Opens}
     presheaf_map_eq A (homOfLE (Scheme.Hom.image_mono W.ι (leOfHom j))).op
       (W.ι.opensFunctor.map j).op]
 
-/-- The shape of the naturality of `localApp`, with the comparison maps as variables. -/
+/-- The naturality of `localApp`, for arbitrary restriction maps. -/
 lemma localApp_naturality_aux {W : X.Opens}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι)
     {U U' : W.toScheme.Opens} (j : U' ⟶ U) {V V' : X.Opens}
@@ -335,7 +302,7 @@ lemma localApp_naturality_aux {W : X.Opens}
     reassoc_of% (restrictAppIso_conj_naturality φ j), ← Category.assoc (A.presheaf.map a), ha,
     Category.assoc]
 
-/-- **`localApp` is natural**: it commutes with the restriction maps of `A` and `B`. -/
+/-- `localApp` commutes with the restriction maps of `A` and `B`. -/
 lemma localApp_naturality {W : X.Opens}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι)
     {V V' : X.Opens} (hV : V ≤ W) (hV' : V' ≤ W) (i : V' ⟶ V) :
@@ -343,7 +310,7 @@ lemma localApp_naturality {W : X.Opens}
   rw [localApp, localApp]
   exact localApp_naturality_aux φ ((TopologicalSpace.Opens.map W.ι.base).map i) _ _ _ _ _
 
-/-- On an open of the form `W.ι ''ᵁ U`, `localApp` is the component of `φ` at `U`. -/
+/-- On the open `W.ι ''ᵁ U`, `localApp φ` is the component of `φ` at `U`. -/
 lemma localApp_image {W : X.Opens}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι)
     (U : W.toScheme.Opens) :
@@ -355,7 +322,7 @@ lemma localApp_image {W : X.Opens}
     ← Category.assoc (A.presheaf.map _), presheaf_map_comp₂ A _ _ (𝟙 _),
     CategoryTheory.Functor.map_id, Category.id_comp]
 
-/-- The underlying sheaf of types of a sheaf of modules on a scheme. -/
+/-- The sheaf of sets underlying a sheaf of modules on a scheme. -/
 noncomputable def typeSheaf (A : X.Modules) : TopCat.Sheaf (Type u) X :=
   ⟨A.presheaf ⋙ forget Ab,
     (TopCat.Presheaf.isSheaf_iff_isSheaf_comp (forget Ab) A.presheaf).mp A.isSheaf⟩
@@ -379,15 +346,15 @@ lemma localApp_smul {W : X.Opens}
     Scheme.Modules.smul_restrictAppIso_hom_apply, CategoryTheory.Iso.hom_inv_id_apply]
   rw [structurePresheaf_comp_self]
 
-/-- The local morphism of sheaves of types attached to a morphism of restrictions. -/
+/-- The local morphism of sheaves of sets defined by a morphism of restrictions. -/
 noncomputable def localSheafHom {W : X.Opens}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι) :
     TopCat.Sheaf.LocalSheafHom (typeSheaf A) (typeSheaf B) W where
   app V hV := fun s ↦ localApp φ V hV s
   naturality _ _ hV hV' i s := ConcreteCategory.congr_hom (localApp_naturality φ hV hV' i) s
 
-/-- Two composites of restriction maps around a morphism of restrictions, with matching
-endpoints, agree. -/
+/-- The composites of restriction maps with two components of a morphism of restrictions agree if
+their sources and targets do. -/
 lemma conj_app_eq {W : X.Opens}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι)
     {U U' : W.toScheme.Opens} (j : U' ⟶ U) {V V' : X.Opens}
@@ -401,7 +368,7 @@ lemma conj_app_eq {W : X.Opens}
     reassoc_of% (restrictAppIso_conj_naturality φ j), ← Category.assoc (A.presheaf.map a),
     presheaf_map_comp₂ A a (W.ι.opensFunctor.map j).op a']
 
-/-- `conj_app_eq` with the composites on the left and the right split in two. -/
+/-- The version of `conj_app_eq` with two restriction maps on either side of the first component. -/
 lemma conj_app_eq₂ {W : X.Opens}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι)
     {U U' : W.toScheme.Opens} (j : U' ⟶ U) {V V' P Q : X.Opens}
@@ -414,7 +381,7 @@ lemma conj_app_eq₂ {W : X.Opens}
   rw [presheaf_map_comp₂_assoc A a₁ a₂ (a₁ ≫ a₂), presheaf_map_comp₂ B b₁ b₂ (b₁ ≫ b₂)]
   exact conj_app_eq φ j _ _ a' b'
 
-/-- `conj_app_eq₂` with the identity comparison isomorphisms of a second open in the way. -/
+/-- The version of `conj_app_eq₂` with the comparison isomorphisms of a second open in between. -/
 lemma conj_app_eq₃ {W W₀ : X.Opens}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι)
     {U U' : W.toScheme.Opens} (j : U' ⟶ U) {U₀ : W₀.toScheme.Opens} {V V' : X.Opens}
@@ -439,8 +406,7 @@ noncomputable def restrictLocal {V W : X.Opens}
     (Scheme.Modules.restrictFunctorComp (X.homOfLE hV) W.ι).inv.app B ≫
     (Scheme.Modules.restrictFunctorCongr (Scheme.homOfLE_ι X hV)).hom.app B
 
-/-- The component of `restrictLocal φ hV` at `U`, written through arbitrary restriction maps
-`a` and `b`. -/
+/-- The component of `restrictLocal φ hV` at `U`, for arbitrary restriction maps `a` and `b`. -/
 lemma restrictLocal_app {V W : X.Opens}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι) (hV : V ≤ W)
     (U : V.toScheme.Opens)
@@ -460,7 +426,7 @@ lemma restrictLocal_app {V W : X.Opens}
   exact congrArg (A.presheaf.map a ≫ ·) (congrArg (φ.app (X.homOfLE hV ''ᵁ U) ≫ ·)
     (presheaf_map_comp₂ B _ _ b))
 
-/-- The section map of a morphism of restrictions is the section map of its restriction. -/
+/-- The map on sections of a morphism of restrictions is that of its restriction. -/
 lemma localApp_restrictLocal {V W : X.Opens}
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι) (hV : V ≤ W) :
     localApp φ V hV = localApp (restrictLocal φ hV) V le_rfl := by
@@ -485,31 +451,36 @@ lemma section_eq_of_cover {ι : Type*} {W : ι → X.Opens} (hW : ⨆ i, W i = �
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx'
   exact ⟨V ⊓ W i, inf_le_left, ⟨hx, hi⟩, h i⟩
 
-/-- **Morphisms of sheaves of modules glue along an open covering.**  A family of morphisms of
-the restrictions of `A` and `B` to the members of an open covering of `X`, agreeing on the opens
-contained in two members, is the family of restrictions of a morphism `A ⟶ B`. -/
+/-- Morphisms over the members of an open covering that agree on the opens contained in two members
+glue to a map of sets on the sections over every open. -/
+private theorem exists_natural_of_localHoms {ι : Type*} {W : ι → X.Opens} (hW : ⨆ i, W i = ⊤)
+    (φ : ∀ i, Scheme.Modules.restrict A (W i).ι ⟶ Scheme.Modules.restrict B (W i).ι)
+    (hφ : ∀ i j (V : X.Opens) (hVi : V ≤ W i) (hVj : V ≤ W j),
+      localApp (φ i) V hVi = localApp (φ j) V hVj) :
+    ∃ g : ∀ V : (X.Opens)ᵒᵖ, ToType Γ(A, V.unop) → ToType Γ(B, V.unop),
+      (∀ {V V' : (X.Opens)ᵒᵖ} (f : V ⟶ V') (s : ToType Γ(A, V.unop)),
+        g V' (A.presheaf.map f s) = B.presheaf.map f (g V s)) ∧
+      ∀ i (V : X.Opens) (hV : V ≤ W i) (s : ToType Γ(A, V)),
+        g (op V) s = localApp (φ i) V hV s := by
+  obtain ⟨ψ, hψ, -⟩ := TopCat.Sheaf.existsUnique_hom_of_localHom W hW (typeSheaf A)
+    (typeSheaf B) (fun i ↦ localSheafHom (φ i))
+    (fun i j V hVi hVj ↦ funext fun s ↦ ConcreteCategory.congr_hom (hφ i j V hVi hVj) s)
+  exact ⟨fun V ↦ ψ.1.app V, fun f s ↦ NatTrans.naturality_apply ψ.1 f s,
+    fun i V hV s ↦ congrFun (hψ i V hV) s⟩
+
+/-- Morphisms from `A` to `B` over the members of an open covering of `X` that agree on the opens
+contained in two members are the restrictions of a morphism `A ⟶ B`. -/
 theorem exists_hom_of_localHoms {ι : Type*} {W : ι → X.Opens} (hW : ⨆ i, W i = ⊤)
     (φ : ∀ i, Scheme.Modules.restrict A (W i).ι ⟶ Scheme.Modules.restrict B (W i).ι)
     (hφ : ∀ i j (V : X.Opens) (hVi : V ≤ W i) (hVj : V ≤ W j),
       localApp (φ i) V hVi = localApp (φ j) V hVj) :
     ∃ ψ : A ⟶ B, ∀ i, (Scheme.Modules.restrictFunctor (W i).ι).map ψ = φ i := by
-  obtain ⟨ψ₀, hψ₀, -⟩ := TopCat.Sheaf.existsUnique_hom_of_localHom W hW (typeSheaf A)
-    (typeSheaf B) (fun i ↦ localSheafHom (φ i))
-    (fun i j V hVi hVj ↦ funext fun s ↦ ConcreteCategory.congr_hom (hφ i j V hVi hVj) s)
-  obtain ⟨g, hg⟩ : ∃ g : ∀ V : (X.Opens)ᵒᵖ, ToType Γ(A, V.unop) → ToType Γ(B, V.unop),
-      ∀ V, g V = ψ₀.1.app V := ⟨fun V ↦ ψ₀.1.app V, fun _ ↦ rfl⟩
-  have hgnat : ∀ {V V' : (X.Opens)ᵒᵖ} (f : V ⟶ V') (s : ToType Γ(A, V.unop)),
-      g V' (A.presheaf.map f s) = B.presheaf.map f (g V s) := by
-    intro V V' f s
-    rw [hg, hg]
-    exact NatTrans.naturality_apply ψ₀.1 f s
+  obtain ⟨g, hgnat, hg⟩ := exists_natural_of_localHoms hW φ hφ
   have key : ∀ (i : ι) (V : (X.Opens)ᵒᵖ) (s : ToType Γ(A, V.unop)),
       B.presheaf.map (homOfLE (inf_le_left : V.unop ⊓ W i ≤ V.unop)).op (g V s) =
         localApp (φ i) (V.unop ⊓ W i) inf_le_right
-          (A.presheaf.map (homOfLE (inf_le_left : V.unop ⊓ W i ≤ V.unop)).op s) := by
-    intro i V s
-    rw [← hgnat (homOfLE (inf_le_left : V.unop ⊓ W i ≤ V.unop)).op s, hg]
-    exact congrFun (hψ₀ i (V.unop ⊓ W i) inf_le_right) _
+          (A.presheaf.map (homOfLE (inf_le_left : V.unop ⊓ W i ≤ V.unop)).op s) :=
+    fun i V s ↦ (hgnat _ s).symm.trans (hg i _ inf_le_right _)
   have hadd : ∀ (V : (X.Opens)ᵒᵖ) (s t : ToType Γ(A, V.unop)),
       g V (s + t) = g V s + g V t := by
     intro V s t
@@ -525,15 +496,10 @@ theorem exists_hom_of_localHoms {ι : Type*} {W : ι → X.Opens} (hW : ⨆ i, W
       naturality := fun V V' f ↦ by
         ext s
         exact hgnat f s } hsmul⟩
-  refine ⟨ψ, fun i ↦ ?_⟩
-  refine Scheme.Modules.hom_ext _ _ fun U ↦ ?_
-  refine (restrictFunctor_map_app (W i).ι _ U).trans ?_
-  have hψ : ∀ (V : X.Opens) (hV : V ≤ W i), ψ.app V = localApp (φ i) V hV := by
-    intro V hV
-    ext s
-    have h := congrFun (hψ₀ i V hV) s
-    rw [← hg (op V)] at h
-    exact h
+  refine ⟨ψ, fun i ↦ Scheme.Modules.hom_ext _ _ fun U ↦
+    (restrictFunctor_map_app (W i).ι _ U).trans ?_⟩
+  have hψ : ∀ (V : X.Opens) (hV : V ≤ W i), ψ.app V = localApp (φ i) V hV :=
+    fun V hV ↦ ConcreteCategory.hom_ext _ _ (hg i V hV)
   rw [hψ _ (Scheme.Opens.ι_image_le (W i) U), localApp_image]
   simp only [Scheme.Modules.restrictAppIso, Iso.refl_inv, Iso.refl_hom]
   exact (Category.id_comp _).trans (Category.comp_id _)
@@ -548,7 +514,8 @@ lemma restrictLocal_restrictHomOfPullbackHom {V W : X.Opens} (hV : V ≤ W)
           θ (X.homOfLE hV) V.ι V.ι (Scheme.homOfLE_ι X hV) (Scheme.homOfLE_ι X hV)) :=
   (restrictHomOfPullbackHom_pullHom _ _ _ (Scheme.homOfLE_ι X hV) θ).symm
 
-/-- **Descent of morphisms of sheaves of modules along a covering by open subschemes.** -/
+/-- For a covering of `X` by opens, morphisms `A ⟶ B` correspond to morphisms of the descent
+data. -/
 theorem bijective_toDescentData_map_opens {ι : Type*} (W : ι → X.Opens) (hW : ⨆ i, W i = ⊤) :
     Function.Bijective ((modulePullbackPseudofunctor.toDescentData
       (fun i ↦ (W i).ι)).map : (A ⟶ B) → _) := by
@@ -585,8 +552,7 @@ end Gluing
 
 section Zariski
 
-/-- The sieve generated by a family of open immersions is the sieve generated by the inclusions
-of their open ranges. -/
+/-- A family of open immersions generates the same sieve as the inclusions of their images. -/
 lemma sieve_generate_opensRange {X : Scheme.{u}} {ι : Type*} {U : ι → Scheme.{u}}
     (u : ∀ i, U i ⟶ X) [∀ i, IsOpenImmersion (u i)] :
     Sieve.generate (Presieve.ofArrows U u) =
@@ -602,8 +568,8 @@ lemma sieve_generate_opensRange {X : Scheme.{u}} {ι : Type*} {U : ι → Scheme
     exact ⟨_, (u i).isoOpensRange.inv, _, Presieve.ofArrows.mk i,
       Scheme.Hom.isoOpensRange_inv_comp (u i)⟩
 
-/-- **The pullback pseudofunctor of sheaves of modules satisfies the descent of morphisms for
-every Zariski covering family.** -/
+/-- The pullback pseudofunctor of sheaves of modules satisfies descent of morphisms for every
+Zariski covering family. -/
 theorem isPrestackFor_zariski (X : Scheme.{u}) (R : Presieve X)
     (hR : R ∈ Scheme.zariskiPrecoverage.{u} X) :
     modulePullbackPseudofunctor.IsPrestackFor R := by
@@ -620,23 +586,18 @@ theorem isPrestackFor_zariski (X : Scheme.{u}) (R : Presieve X)
   obtain ⟨i, hi⟩ := hu.1 x
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, hi⟩
 
-/-- Morphisms of sheaves of modules glue along Zariski coverings. -/
-theorem zariskiModuleHomAmalgamation : ZariskiModuleHomAmalgamation.{u} := by
-  intro X ι U u hu A B x hx
-  have h := isPrestackFor_zariski X _ hu
-  rw [Pseudofunctor.isPrestackFor_ofArrows_iff,
-    Functor.FullyFaithful.nonempty_iff_map_bijective] at h
-  obtain ⟨t, ht, -⟩ := (Pseudofunctor.bijective_toDescentData_map_iff
-    (F := modulePullbackPseudofunctor) u A B).mp (h A B) x hx
-  exact ⟨t, ht⟩
+/-- Morphisms of sheaves of modules form a prestack for the Zariski topology. -/
+instance isPrestack_modulePullbackPseudofunctor :
+    modulePullbackPseudofunctor.{u}.IsPrestack Scheme.zariskiTopology.{u} :=
+  Pseudofunctor.IsPrestack.of_precoverage isPrestackFor_zariski
 
-/-- For every scheme `S` and all sheaves of modules `M` and `N` on `S`, the presheaf on the
-schemes over `S` sending `T ⟶ S` to the morphisms `T^* M ⟶ T^* N` is a sheaf for the Zariski
-topology. -/
+/-- For sheaves of modules `M` and `N` on `S`, the presheaf $T \mapsto \operatorname{Hom}(M_T, N_T)$
+on schemes over `S` is a sheaf for the Zariski topology. -/
 theorem isSheaf_presheafHom_zariski {S : Scheme.{u}} (M N : S.Modules) :
     Presheaf.IsSheaf (Scheme.zariskiTopology.{u}.over S)
       (modulePullbackPseudofunctor.presheafHom M N) :=
-  isSheaf_presheafHom_zariski_of_amalgamation zariskiModuleHomAmalgamation M N
+  Pseudofunctor.IsPrestack.isSheaf (F := modulePullbackPseudofunctor)
+    Scheme.zariskiTopology.{u} M N
 
 end Zariski
 

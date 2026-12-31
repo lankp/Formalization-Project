@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/CohenMacaulayQuasiFiniteRefinement.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,8 +11,15 @@ public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ChangeOfBigSite
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.RefinementFromReachMap
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.LocalOnSourceTopologies.AffineCriteria
+public import SchemeTheory.GroupoidSchemes.Stabilizer.EquivalenceRelationTrivial
 public import SchemeTheory.MoreOnGroupoidSchemes.CohenMacaulaySliceBridge
+public import SchemeTheory.MoreOnGroupoidSchemes.MaxSliceQuasiFinite
+public import SchemeTheory.MoreOnGroupoidSchemes.QuasiFiniteSlice
+public import SchemeTheory.MoreOnGroupoidSchemes.ReachMapCoproduct
 public import SchemeTheory.MoreOnGroupoidSchemes.ReachMapFiniteTypePoints
+public import SchemeTheory.MoreOnGroupoidSchemes.RelativeDimensionLocus
+public import SchemeTheory.MoreOnMorphisms.Groupoids.Slicing.MaximalSlice
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.BaseChange
 
 /-!
 # Step 3 of the proof of Stacks 0489 for the Cohen-Macaulay restriction

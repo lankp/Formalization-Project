@@ -2,148 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/Sweep/NormalSheafAsSheafExt.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Sweep.SecondOrderThickening
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import Mathlib.Algebra.Homology.HomologySequence
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Mathlib.CategoryTheory.Abelian.RightDerived
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Sweep.IdealSquare
+public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 public import Preliminaries.CohomologyOnSites.Localization.RestrictionPreservesInjectives
-public import Preliminaries.ModulesOnSites.Sheaf.InternalHomMapLeftConjugate
-public import Preliminaries.ModulesOnSites.Sheaf.InternalHomVariance
-public import Preliminaries.ModulesOnSites.Sheaf.SectionwiseShortExact
-public import Preliminaries.Tags.StacksAttribute
-
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import Preliminaries.CohomologyOnSites.Slice.RestrictionOfComplexes
+public import Preliminaries.DerivedCategories.InternalHomComplex
 public import Preliminaries.ModulesOnSites.InternalHomAndFlatness.InternalHomFilteredColimits
-
-public import Preliminaries.ModulesOnSites.InternalHomAndFlatness.InternalHomFirstVariable
-
 public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.ModulesOnSites.Sheaf.InternalHomMapLeftConjugate
+public import Preliminaries.ModulesOnSites.Sheaf.SectionwiseShortExact
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
+public import SchemeTheory.MorphismsOfSchemes.RelativeSpecFinish.AlgebraStalk
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The normal sheaf of an ideal sheaf as a first sheaf Ext
 
-Let `Y` be a ringed space, let `ℐ ⊆ 𝒪_Y` be a sheaf of ideals and put `𝒪_X = 𝒪_Y/ℐ`. The
-*normal sheaf* `𝒩 = 𝓗om_{𝒪_Y}(ℐ/ℐ², 𝒪_X)` carries a canonical map
-
-`c : 𝒩 ⟶ 𝓔xt¹_{𝒪_Y}(𝒪_X, 𝒪_X)`,
-
-obtained by pushing the second-order thickening sequence `0 ⟶ ℐ/ℐ² ⟶ 𝒪_Y/ℐ² ⟶ 𝒪_X ⟶ 0` of
-[Stacks, Tag 0BQX] out along a local homomorphism, and this map is an isomorphism. The map `c`
-is built here as the degree-one connecting map of the short exact sequence of internal-Hom
-complexes attached to `0 ⟶ ℐ ⟶ 𝒪_Y ⟶ 𝒪_X ⟶ 0`, which is the same map: the connecting
-homomorphism of the Ext long exact sequence in the first variable sends a homomorphism
-`ℐ ⟶ 𝒪_X` to the class of the pushout of `0 ⟶ ℐ ⟶ 𝒪_Y ⟶ 𝒪_X ⟶ 0` along it, and that pushout
-is the pushout of the second-order thickening sequence along the induced map `ℐ/ℐ² ⟶ 𝒪_X`.
+Let `Y` be a ringed space, `ℐ ⊆ 𝒪_Y` a sheaf of ideals and `𝒪_X = 𝒪_Y/ℐ`. The normal sheaf
+`𝒩 = 𝓗om_{𝒪_Y}(ℐ/ℐ², 𝒪_X)` is isomorphic to `𝓔xt¹_{𝒪_Y}(𝒪_X, 𝒪_X)` ([Stacks, Tag 0BQW]), by the
+degree-one connecting map of the internal-Hom complexes attached to `0 ⟶ ℐ ⟶ 𝒪_Y ⟶ 𝒪_X ⟶ 0`.
 
 ## Main definitions
 
-* `DCAG.RingedSpace.sheafExt`: the sheaf Ext `𝓔xt^i_{𝒪_Y}(F, G)`, the `i`-th right derived
-  functor of the internal Hom `𝓗om_{𝒪_Y}(F, -)` of [Stacks, Tag 03EN], evaluated at `G`.
-* `DCAG.Duality.quotientByIdealSheaf`: the quotient `𝒪_X = 𝒪_Y/ℐ`.
-* `DCAG.Duality.idealSquareInclusion`: the canonical inclusion `ℐ² ⟶ ℐ`, and
-  `DCAG.Duality.idealQuotientBySquare`: its cokernel `ℐ/ℐ²`, the first term of the
-  second-order thickening sequence of [Stacks, Tag 0BQX].
-* `DCAG.Duality.normalSheafOfIdealSheaf`: the normal sheaf `𝒩 = 𝓗om_{𝒪_Y}(ℐ/ℐ², 𝒪_X)`.
-* `DCAG.Duality.sheafHomComplexSequence`: the short complex of complexes obtained by applying
-  the internal-Hom functors of `0 ⟶ ℐ ⟶ 𝒪_Y ⟶ 𝒪_X ⟶ 0` degreewise to a complex.
-* `DCAG.Duality.normalSheafToSheafExtOne`: the canonical map `c`.
+* `DCAG.RingedSpace.sheafExt`: the sheaf Ext `𝓔xt^i_{𝒪_Y}(F, G)`, the `i`-th right derived functor
+  of `𝓗om_{𝒪_Y}(F, -)` at `G`.
+* `DCAG.Duality.normalSheafOfIdealSheaf`: the normal sheaf.
+* `DCAG.Duality.sheafHomComplexSequence`: the short complex of internal-Hom complexes of
+  `0 ⟶ ℐ ⟶ 𝒪_Y ⟶ 𝒪_X ⟶ 0`.
+* `DCAG.Duality.normalSheafToSheafExtOne`: the canonical map `𝒩 ⟶ 𝓔xt¹_{𝒪_Y}(𝒪_X, 𝒪_X)`.
 
 ## Main results
 
 * `DCAG.RingedSpace.isZero_sheafExt_unit_succ`: `𝓔xt^{n+1}_{𝒪_Y}(𝒪_Y, G) = 0`.
-* `DCAG.Duality.shortExact_internalHomMapLeft_of_injective`: [Stacks, Tag 01DR] for sheaves of
-  modules against the sequence of a sheaf of ideals — `𝓗om_{𝒪_Y}(-, K)` carries
-  `0 ⟶ ℐ ⟶ 𝒪_Y ⟶ 𝒪_X ⟶ 0` to a short exact sequence when `K` is injective — and
-  `DCAG.Duality.sheafHomComplexSequence_shortExact`, the same degreewise on a complex.
-* `DCAG.Duality.internalHomMapLeft_ι_app_quotient_eq_zero`: the ideal sheaf annihilates its
-  quotient, in the form of the vanishing of the degree-zero `Ext` map — restricting an
-  `𝒪_Y`-linear map `𝒪_Y ⟶ 𝒪_X` to `ℐ` gives zero — together with its section-level form
-  `DCAG.Duality.smul_quotientByIdealSheaf_eq_zero`.
-* `DCAG.Duality.isIso_internalHomMapLeft_cokernelπ_idealSquareInclusion`: every `𝒪_Y`-linear
-  map `ℐ ⟶ 𝒪_X` factors uniquely through `ℐ/ℐ²`, together with its ingredient
-  `DCAG.Duality.internalHomMapLeft_idealSquareInclusion_app_quotient_eq_zero`, that such a
-  map kills `ℐ²`.
-* `DCAG.Duality.isIso_normalSheafToSheafExtOne`: the canonical map `c` is an isomorphism.
-
-## Implementation notes
-
-**Sheaf Ext.** The library had no sheaf Ext when this file was written, only the internal Hom
-functor `DCAG.SheafOfModules.InternalHom.internalHomSecondFunctor` of [Stacks, Tag 03EN] and
-the global Ext groups of the derived category. `DCAG.RingedSpace.sheafExt` is therefore
-introduced here, as the right derived functor of that internal Hom in its second variable,
-which is the standard definition; it is stated for a ringed space because
-`internalHomSecondFunctor` and the enough-injectives instance are what it consumes, and it is
-not specific to the duality chapter — it is placed in `DCAG.RingedSpace` so that it can be
-moved without renaming.
-
-**Why `c` is the connecting map.** The source constructs `c` by pushing the sequence of
-[Stacks, Tag 0BQX] out along a local section of `𝒩`. Writing `c` as the connecting map of the
-sequence of internal-Hom complexes gives a definition with a closed term rather than a choice
-of a representing extension on each open, and it is the same map, for the reason recorded in
-the module header. The injective resolution used is `injectiveResolution`, the resolution that
-`CategoryTheory.Functor.rightDerived` itself uses, so no comparison of resolutions enters.
-
-**The four inputs of the proof.** All four are proved here; nothing is assumed.
-
-* That precomposition along `ℐ ↠ ℐ/ℐ²` identifies `𝓗om(ℐ/ℐ², 𝒪_X)` with `𝓗om(ℐ, 𝒪_X)` is
-  `DCAG.Duality.isIso_internalHomMapLeft_cokernelπ_idealSquareInclusion`. The monomorphism
-  is [Stacks, Tag 0GMY] part (1) at the epimorphism `ℐ ↠ ℐ/ℐ²`; the epimorphism is exactness
-  at the middle of `𝓗om(ℐ/ℐ², 𝒪_X) ⟶ 𝓗om(ℐ, 𝒪_X) ⟶ 𝓗om(ℐ², 𝒪_X)` together with the
-  vanishing of its second map, `internalHomMapLeft_idealSquareInclusion_app_quotient_eq_zero`,
-  that is, that every `𝒪_Y`-linear map `ℐ ⟶ 𝒪_X` kills `ℐ²`. Since
-  `DCAG.Duality.idealSquare` is an `sInf` of ideal subsheaves, its sections are not
-  generated by products of two sections of `ℐ`, and that vanishing is instead obtained by
-  exhibiting an ideal subsheaf containing all such products and contained in the common
-  kernel: `killedByLocalHoms`, the sections of `ℐ` killed by every `𝒪_Y`-linear map
-  `ℐ|_W ⟶ 𝒪_X|_W` at every level of the slice site over every open `W`. Quantifying over all
-  `W` at once, with only a morphism `W' ⟶ X` tying the slice to the open at hand, is what
-  makes that membership condition both stable under restriction and local — local because
-  `𝒪_X` is a sheaf, hence separated (`CategoryTheory.Presheaf.IsSheaf.isSeparated`), which is
-  the only place the sheaf condition of the sheafified cokernel `𝒪_Y/ℐ` is used.
-* That restricting an `𝒪_Y`-linear map `𝒪_Y ⟶ 𝒪_X` to `ℐ` gives zero is
-  `DCAG.Duality.internalHomMapLeft_ι_app_quotient_eq_zero`. Precomposing with the
-  epimorphism `𝓗om(𝒪_Y, 𝒪_Y) ⟶ 𝓗om(𝒪_Y, 𝒪_X)` — an epimorphism because
-  `DCAG.SheafOfModules.InternalHom.unitInternalHomNatIso` identifies `𝓗om(𝒪_Y, -)` with the
-  identity, which carries the epimorphism `𝒪_Y ↠ 𝒪_X` to one — and using naturality in the
-  target reduces it to `internalHomMapLeft_ι_comp_map_pi_eq_zero`: an `𝒪_Y`-linear
-  endomorphism of `𝒪_Y` is multiplication by a section, hence carries `ℐ` into `ℐ`, hence
-  dies after the projection to `𝒪_X`. The statement the connecting map needs is the vanishing
-  of the degree-zero cohomology map at the injective resolution, which
-  `homologyMap_eq_zero_of_app_eq_zero` deduces from it; the naturality of
-  `CategoryTheory.Functor.toRightDerivedZero` in the *functor* variable, which Mathlib does
-  not have, is not needed, because the degree-zero comparison
-  `CategoryTheory.InjectiveResolution.toRightDerivedZero'` is an isomorphism for a left exact
-  functor and a plain commuting square with it suffices. The section-level form of the
-  annihilation, `smul_quotientByIdealSheaf_eq_zero`, is read off by evaluating the vanishing
-  at multiplication by a section, `smulSection`.
-* The short exactness of `sheafHomComplexSequence` at the injective resolution, which is
-  [Stacks, Tag 01DR] for sheaves of modules, is
-  `DCAG.Duality.sheafHomComplexSequence_shortExact`. Exactness at the middle term and the
-  left-hand monomorphism come from the left exactness of internal Hom in the first variable,
-  [Stacks, Tag 0GMY] part (1)
-  (`DCAG.SheafOfModules.InternalHom.sheafInternalHomMapLeft_exact_of_exact_epi` and
-  `..._mono_of_epi`); the right-hand epimorphism is `epi_internalHomMapLeft_ι`, which spends
-  the injectivity of the target by restricting it to an open ([Stacks, Tag 03F3] part (1),
-  `DCAG.Cohomology.Localization.injective_over`, which rests in turn on the exactness of
-  extension by zero, [Stacks, Tag 03DJ]) and extending along `ℐ|_U ↪ 𝒪_Y|_U` there.
-* The vanishing of `𝓔xt¹_{𝒪_Y}(𝒪_Y, 𝒪_X)` is
-  `DCAG.RingedSpace.isZero_sheafExt_unit_succ`, proved from the identification
-  `DCAG.SheafOfModules.InternalHom.unitInternalHomNatIso` of the internal Hom out of the unit
-  with the identity functor together with
-  `CategoryTheory.InjectiveResolution.cocomplex_exactAt_succ`.
-
-**Spelling of the structure sheaf.** The ring sheaf is written
-`DCAG.SheafOfModules.Tensor.ringSheaf Y.sheaf`, the reducible spelling that
-`internalHomSecondFunctor` consumes, and not the semireducible
-`structureSheafRing Y`. The two are equal by `rfl`, but only the first is
-seen through by instance search; `DCAG.Duality.idealSquare` of [Stacks, Tag 0BQX] is stated
-in the second spelling and is applied here across that identification.
+* `DCAG.Duality.shortExact_internalHomMapLeft_of_injective`: `𝓗om_{𝒪_Y}(-, K)` carries
+  `0 ⟶ ℐ ⟶ 𝒪_Y ⟶ 𝒪_X ⟶ 0` to a short exact sequence when `K` is injective.
+* `DCAG.Duality.isIso_internalHomMapLeft_cokernelπ_idealSquareInclusion`: every `𝒪_Y`-linear map
+  `ℐ ⟶ 𝒪_X` factors uniquely through `ℐ/ℐ²`.
+* `DCAG.Duality.isIso_normalSheafToSheafExtOne`: the canonical map is an isomorphism.
 
 ## References
 
@@ -170,7 +71,7 @@ namespace DCAG.RingedSpace
 
 /-- The category of `𝒪_Y`-modules on a ringed space has enough injectives: it is a
 Grothendieck abelian category. -/
-public instance enoughInjectivesModules (Y : AlgebraicGeometry.RingedSpace.{u, u}) :
+instance enoughInjectivesModules (Y : AlgebraicGeometry.RingedSpace.{u, u}) :
     EnoughInjectives (SheafOfModules.{u}
       (SheafOfModules.Tensor.ringSheaf Y.sheaf)) := by
   have : IsGrothendieckAbelian.{u} (SheafOfModules.{u}
@@ -179,7 +80,7 @@ public instance enoughInjectivesModules (Y : AlgebraicGeometry.RingedSpace.{u, u
 
 /-- Internal Hom out of a fixed sheaf of modules preserves finite limits: by [Stacks, Tag
 03EN] it preserves all limits. -/
-public instance internalHomSecondFunctor_preservesFiniteLimits
+instance internalHomSecondFunctor_preservesFiniteLimits
     (Y : AlgebraicGeometry.RingedSpace.{u, u})
     (F : SheafOfModules.{u}
       (SheafOfModules.Tensor.ringSheaf Y.sheaf)) :
@@ -190,7 +91,7 @@ public instance internalHomSecondFunctor_preservesFiniteLimits
   exact PreservesLimits.preservesFiniteLimits _
 
 /-- Internal Hom out of a fixed sheaf of modules is additive: it adds on sections. -/
-public instance internalHomSecondFunctor_additive
+instance internalHomSecondFunctor_additive
     (Y : AlgebraicGeometry.RingedSpace.{u, u})
     (F : SheafOfModules.{u}
       (SheafOfModules.Tensor.ringSheaf Y.sheaf)) :
@@ -200,19 +101,19 @@ public instance internalHomSecondFunctor_additive
 
 /-- **The sheaf Ext** `𝓔xt^i_{𝒪_Y}(F, G)` on a ringed space: the `i`-th right derived functor
 of the internal Hom `𝓗om_{𝒪_Y}(F, -)` of [Stacks, Tag 03EN], evaluated at `G`. -/
-public def sheafExt (Y : AlgebraicGeometry.RingedSpace.{u, u})
+def sheafExt (Y : AlgebraicGeometry.RingedSpace.{u, u})
     (F G : SheafOfModules.{u}
       (SheafOfModules.Tensor.ringSheaf Y.sheaf)) (i : ℕ) :
     SheafOfModules.{u} (SheafOfModules.Tensor.ringSheaf Y.sheaf) :=
   ((internalHomSecondFunctor.{u, u, u, u}
     (Opens.grothendieckTopology Y.carrier) Y.sheaf F).rightDerived i).obj G
 
-/-- **The higher sheaf Ext out of the structure sheaf vanishes**: `𝓔xt^{n+1}_{𝒪_Y}(𝒪_Y, G) = 0`.
+/-- The higher sheaf Ext out of the structure sheaf vanishes: `𝓔xt^{n+1}_{𝒪_Y}(𝒪_Y, G) = 0`.
 Internal Hom out of `𝒪_Y` is the identity functor
 (`DCAG.SheafOfModules.InternalHom.unitInternalHomNatIso`), so the complex computing the right
 derived functors at an injective resolution of `G` is that resolution itself, and an injective
 resolution is exact in every positive degree. -/
-public lemma isZero_sheafExt_unit_succ (Y : AlgebraicGeometry.RingedSpace.{u, u})
+lemma isZero_sheafExt_unit_succ (Y : AlgebraicGeometry.RingedSpace.{u, u})
     (G : SheafOfModules.{u}
       (SheafOfModules.Tensor.ringSheaf Y.sheaf)) (n : ℕ) :
     IsZero (sheafExt Y (SheafOfModules.unit
@@ -241,27 +142,27 @@ variable (Y : AlgebraicGeometry.RingedSpace.{u, u})
 
 /-- The quotient `𝒪_X = 𝒪_Y/ℐ` of the structure sheaf by a sheaf of ideals, as an
 `𝒪_Y`-module. -/
-public abbrev quotientByIdealSheaf :
+abbrev quotientByIdealSheaf :
     SheafOfModules.{u} (SheafOfModules.Tensor.ringSheaf Y.sheaf) :=
   cokernel I.ι
 
 /-- The canonical inclusion `ℐ² ⟶ ℐ` of the square of a sheaf of ideals, the first map of the
 second-order thickening sequence of [Stacks, Tag 0BQX]. -/
-public def idealSquareInclusion :
+def idealSquareInclusion :
     (idealSquare Y I).toSheafOfModules ⟶ I.toSheafOfModules :=
   ⟨PresheafOfModules.Submodule.homOfLE (SheafOfModules.Submodule.le_iff.mp
-    (sInf_le fun U a _b _ha hb => (I.toSubmodule.obj U).smul_mem a hb))⟩
+    (sInf_le fun U a _b _ha hb ↦ (I.toSubmodule.obj U).smul_mem a hb))⟩
 
 /-- The quotient `ℐ/ℐ²` of a sheaf of ideals by its square: the cokernel of the canonical
 inclusion `ℐ² ⟶ ℐ`, hence the first term of the second-order thickening sequence of
 [Stacks, Tag 0BQX]. -/
-public abbrev idealQuotientBySquare :
+abbrev idealQuotientBySquare :
     SheafOfModules.{u} (SheafOfModules.Tensor.ringSheaf Y.sheaf) :=
   cokernel (idealSquareInclusion Y I)
 
 /-- **The normal sheaf** `𝒩 = 𝓗om_{𝒪_Y}(ℐ/ℐ², 𝒪_Y/ℐ)` of a sheaf of ideals on a ringed
 space. -/
-public abbrev normalSheafOfIdealSheaf :
+abbrev normalSheafOfIdealSheaf :
     SheafOfModules.{u} (SheafOfModules.Tensor.ringSheaf Y.sheaf) :=
   (internalHomSecondFunctor.{u, u, u, u} (Opens.grothendieckTopology Y.carrier) Y.sheaf
     (idealQuotientBySquare Y I)).obj (quotientByIdealSheaf Y I)
@@ -295,7 +196,7 @@ private lemma internalHomMapLeftNatTrans_zero
 `0 ⟶ ℐ ⟶ 𝒪_Y ⟶ 𝒪_X ⟶ 0` degreewise to a complex `K`: it is
 `𝓗om(𝒪_X, K) ⟶ 𝓗om(𝒪_Y, K) ⟶ 𝓗om(ℐ, K)`, the two maps being precomposition with
 `𝒪_Y ↠ 𝒪_X` and with `ℐ ↪ 𝒪_Y`. -/
-public def sheafHomComplexSequence
+def sheafHomComplexSequence
     (K : CochainComplex (SheafOfModules.{u}
       (SheafOfModules.Tensor.ringSheaf Y.sheaf)) ℕ) :
     ShortComplex (CochainComplex (SheafOfModules.{u}
@@ -369,19 +270,13 @@ private lemma epi_internalHomMapLeft_ι
   intro T
   exact surjective_internalHomMapLeft_ι_app Y I K T.unop
 
-/-- **[Stacks, Tag 01DR] for sheaves of modules, on the ideal sequence.** For an injective sheaf
+/-- [Stacks, Tag 01DR] for sheaves of modules, on the ideal sequence. For an injective sheaf
 of `𝒪_Y`-modules `K` the internal Hom `𝓗om_{𝒪_Y}(-, K)` carries `0 ⟶ ℐ ⟶ 𝒪_Y ⟶ 𝒪_X ⟶ 0` to a
 short exact sequence
 
-`0 ⟶ 𝓗om(𝒪_X, K) ⟶ 𝓗om(𝒪_Y, K) ⟶ 𝓗om(ℐ, K) ⟶ 0`.
-
-Exactness at the middle term and the left-hand monomorphism are the left exactness of internal
-Hom in the first variable, [Stacks, Tag 0GMY] part (1); the right-hand epimorphism is where the
-injectivity of `K` is spent, through `epi_internalHomMapLeft_ι`. -/
-@[stacks 01DR "for sheaves of modules on a ringed space, against the sequence of a sheaf of \
-ideals; the library's `DCAG.Injectives.AbelianDual.dualFunctor_shortExact_of_injective` is the \
-statement for the abelian-sheaf internal Hom against an injective abelian sheaf instead"]
-public lemma shortExact_internalHomMapLeft_of_injective
+`0 ⟶ 𝓗om(𝒪_X, K) ⟶ 𝓗om(𝒪_Y, K) ⟶ 𝓗om(ℐ, K) ⟶ 0`. -/
+@[stacks 01DR "for sheaves of modules, against the sequence of a sheaf of ideals"]
+lemma shortExact_internalHomMapLeft_of_injective
     (K : SheafOfModules.{u}
       (SheafOfModules.Tensor.ringSheaf Y.sheaf)) [Injective K] :
     (ShortComplex.mk
@@ -394,9 +289,9 @@ public lemma shortExact_internalHomMapLeft_of_injective
   obtain ⟨⟨_, hex⟩, hmono⟩ := exact_and_mono_internalHomMapLeft_cokernelπ Y I.ι K
   exact ShortComplex.ShortExact.mk' hex hmono (epi_internalHomMapLeft_ι Y I K)
 
-/-- **The internal-Hom sequence of a degreewise injective complex is short exact.** This is
+/-- The internal-Hom sequence of a degreewise injective complex is short exact. This is
 `shortExact_internalHomMapLeft_of_injective` in every degree. -/
-public lemma sheafHomComplexSequence_shortExact
+lemma sheafHomComplexSequence_shortExact
     (K : CochainComplex (SheafOfModules.{u}
       (SheafOfModules.Tensor.ringSheaf Y.sheaf)) ℕ)
     [∀ n, Injective (K.X n)] :
@@ -405,16 +300,11 @@ public lemma sheafHomComplexSequence_shortExact
   intro n
   exact shortExact_internalHomMapLeft_of_injective Y I (K.X n)
 
-/-- **The canonical map `c` of [Stacks, Tag 0BQW].** The normal sheaf
-`𝒩 = 𝓗om_{𝒪_Y}(ℐ/ℐ², 𝒪_X)` maps canonically to `𝓔xt¹_{𝒪_Y}(𝒪_X, 𝒪_X)`: precompose with
-`ℐ ↠ ℐ/ℐ²` to land in `𝓗om_{𝒪_Y}(ℐ, 𝒪_X)`, identify that with the degree-zero cohomology of
-`𝓗om_{𝒪_Y}(ℐ, J)` for the injective resolution `J` of `𝒪_X` that the derived functor uses, and
-take the degree-one connecting map of `sheafHomComplexSequence`. On a local section of `𝒩` this
-is the class of the pushout of the second-order thickening sequence of [Stacks, Tag 0BQX] along
-it, which is how the source constructs `c`. -/
-@[stacks 0BQW "the canonical map `c` itself; \
-`isIso_normalSheafToSheafExtOne` is the assertion that it is an isomorphism"]
-public def normalSheafToSheafExtOne :
+/-- The canonical map `c : 𝒩 = 𝓗om_{𝒪_Y}(ℐ/ℐ², 𝒪_X) ⟶ 𝓔xt¹_{𝒪_Y}(𝒪_X, 𝒪_X)` of
+[Stacks, Tag 0BQW]: precomposition with `ℐ ↠ ℐ/ℐ²`, followed by the connecting map of the sequence
+`0 ⟶ ℐ ⟶ 𝒪_Y ⟶ 𝒪_X ⟶ 0`. -/
+@[stacks 0BQW "the canonical map `c`"]
+def normalSheafToSheafExtOne :
     normalSheafOfIdealSheaf Y I ⟶
       DCAG.RingedSpace.sheafExt Y (quotientByIdealSheaf Y I) (quotientByIdealSheaf Y I) 1 :=
   (internalHomMapLeftNatTrans Y.sheaf
@@ -454,11 +344,11 @@ private lemma mem_of_linearMap_apply {A : Type*} [Ring A] (hcomm : ∀ a c : A, 
 /-- Restriction along an identity is the identity, on sections of a presheaf of modules. -/
 private lemma presheafOfModules_map_id_apply {C₀ : Type*} [Category* C₀]
     {R₀ : C₀ᵒᵖ ⥤ RingCat} (M : PresheafOfModules R₀) (X : C₀ᵒᵖ) (m : M.obj X) :
-    M.map (𝟙 X) m = m := by
-  simp
-  rfl
+    M.map (𝟙 X) m = m :=
+  ConcreteCategory.congr_hom (M.map_id X) m
 
-/-- The same, for the opposite of an identity. -/
+/-- Restriction along the opposite of an identity is the identity, on sections of a presheaf of
+modules. -/
 private lemma presheafOfModules_map_op_id_apply {C₀ : Type*} [Category* C₀]
     {R₀ : C₀ᵒᵖ ⥤ RingCat} (M : PresheafOfModules R₀) (X : C₀)
     (m : M.obj (Opposite.op X)) : M.map (𝟙 X).op m = m :=
@@ -509,7 +399,7 @@ private def smulSectionFamily
         Y.sheaf))
     (V : Opens Y.carrier) (z : M.val.obj (Opposite.op V)) :
     ((restrFun Y.sheaf.obj V).obj M.val).sections :=
-  PresheafOfModules.sectionsMk (fun W => M.val.map W.unop.hom.op z) (by
+  PresheafOfModules.sectionsMk (fun W ↦ M.val.map W.unop.hom.op z) (by
     intro W₁ W₂ g
     have h1 : (((restrFun Y.sheaf.obj V).obj M.val).map g).hom
         ((M.val.map W₁.unop.hom.op).hom z)
@@ -529,7 +419,7 @@ private lemma smulSectionFamily_top
   change (M.val.map (𝟙 (Opposite.op V))).hom z = z
   exact presheafOfModules_map_id_apply _ _ z
 
-/-- **Multiplication by a local section.** A section `z` of `M` over `V` defines the
+/-- Multiplication by a local section. A section `z` of `M` over `V` defines the
 `𝒪_Y|_V`-linear map `𝒪_Y|_V ⟶ M|_V` sending `t` to `t · z`, that is, a section of
 `𝓗om_{𝒪_Y}(𝒪_Y, M)` over `V`. -/
 private def smulSection
@@ -551,10 +441,10 @@ private lemma cokernelπ_apply_eq_zero (W : (Opens Y.carrier)ᵒᵖ)
         Y.sheaf)).val.obj W)
     (hs : s ∈ I.toSubmodule.obj W) :
     ((cokernel.π I.ι).val.app W).hom s = 0 :=
-  congrArg (fun (φ : I.toSheafOfModules ⟶ quotientByIdealSheaf Y I) =>
+  congrArg (fun (φ : I.toSheafOfModules ⟶ quotientByIdealSheaf Y I) ↦
     (φ.val.app W).hom ⟨s, hs⟩) (cokernel.condition I.ι)
 
-/-- Step 1: internal Hom out of the unit sends the cokernel projection to an epimorphism. -/
+/-- Internal Hom out of the unit sends the cokernel projection to an epimorphism. -/
 private lemma epi_internalHomSecondFunctor_unit_map_pi :
     Epi ((internalHomSecondFunctor.{u, u, u, u} (Opens.grothendieckTopology Y.carrier) Y.sheaf
       (SheafOfModules.unit
@@ -564,7 +454,7 @@ private lemma epi_internalHomSecondFunctor_unit_map_pi :
   epi_map_of_natIso_id
     (unitInternalHomNatIso (Opens.grothendieckTopology Y.carrier) Y.sheaf) _
 
-/-- Step 2a: an `𝒪_Y`-linear endomorphism of `𝒪_Y` carries `ℐ` into `ℐ`, so it dies after
+/-- An `𝒪_Y`-linear endomorphism of `𝒪_Y` carries `ℐ` into `ℐ`, so it dies after
 projecting to `𝒪_X`. -/
 private lemma internalHomMapLeft_ι_comp_map_pi_eq_zero :
     (internalHomMapLeftNatTrans Y.sheaf I.ι).app
@@ -590,12 +480,12 @@ private lemma internalHomMapLeft_ι_comp_map_pi_eq_zero :
       ((x.app W).hom ((I.ι.val.app (Opposite.op W.unop.left)).hom b)) = 0
   refine cokernelπ_apply_eq_zero Y I _ _ ?_
   exact mem_of_linearMap_apply
-    (fun a c => mul_comm (G := Y.sheaf.obj.obj (Opposite.op W.unop.left)) a c)
+    (fun a c ↦ mul_comm (G := Y.sheaf.obj.obj (Opposite.op W.unop.left)) a c)
     (I.toSubmodule.obj (Opposite.op W.unop.left)) (x.app W).hom b.2
 
-/-- **The `Ext⁰` map vanishes**: restricting an `𝒪_Y`-linear map `𝒪_Y ⟶ 𝒪_X` to `ℐ` gives
+/-- The `Ext⁰` map vanishes: restricting an `𝒪_Y`-linear map `𝒪_Y ⟶ 𝒪_X` to `ℐ` gives
 zero, because `ℐ` annihilates `𝒪_X = 𝒪_Y/ℐ`. -/
-public lemma internalHomMapLeft_ι_app_quotient_eq_zero :
+lemma internalHomMapLeft_ι_app_quotient_eq_zero :
     (internalHomMapLeftNatTrans Y.sheaf I.ι).app (quotientByIdealSheaf Y I) = 0 := by
   have := epi_internalHomSecondFunctor_unit_map_pi Y I
   refine (cancel_epi ((internalHomSecondFunctor.{u, u, u, u}
@@ -607,8 +497,8 @@ public lemma internalHomMapLeft_ι_app_quotient_eq_zero :
   rw [comp_zero, (internalHomMapLeftNatTrans Y.sheaf I.ι).naturality (cokernel.π I.ι)]
   exact internalHomMapLeft_ι_comp_map_pi_eq_zero Y I
 
-/-- **The ideal sheaf annihilates its quotient.** -/
-public lemma smul_quotientByIdealSheaf_eq_zero (V : Opens Y.carrier)
+/-- The ideal sheaf annihilates its quotient. -/
+lemma smul_quotientByIdealSheaf_eq_zero (V : Opens Y.carrier)
     (r : ((DCAG.SheafOfModules.Tensor.ringSheaf (J := (Opens.grothendieckTopology Y.carrier)))
       Y.sheaf).obj.obj (Opposite.op V))
     (hr : r ∈ I.toSubmodule.obj (Opposite.op V))
@@ -622,11 +512,11 @@ public lemma smul_quotientByIdealSheaf_eq_zero (V : Opens Y.carrier)
           Y.sheaf))).obj
         (quotientByIdealSheaf Y I) ⟶ (internalHomSecondFunctor.{u, u, u, u}
       (Opens.grothendieckTopology Y.carrier) Y.sheaf I.toSheafOfModules).obj
-        (quotientByIdealSheaf Y I)) =>
+        (quotientByIdealSheaf Y I)) ↦
     (φ.val.app (Opposite.op V)).hom
       (smulSection Y (quotientByIdealSheaf Y I) V z)) h0
   have h2 := congrArg (fun (ψ : (restrFun Y.sheaf.obj V).obj I.toSheafOfModules.val ⟶
-      (restrFun Y.sheaf.obj V).obj (quotientByIdealSheaf Y I).val) =>
+      (restrFun Y.sheaf.obj V).obj (quotientByIdealSheaf Y I).val) ↦
     (ψ.app (Opposite.op (Over.mk (𝟙 V)))).hom (⟨r, hr⟩ :
       ((restrFun Y.sheaf.obj V).obj I.toSheafOfModules.val).obj
         (Opposite.op (Over.mk (𝟙 V))))) h1
@@ -634,6 +524,43 @@ public lemma smul_quotientByIdealSheaf_eq_zero (V : Opens Y.carrier)
       (Opposite.op (Over.mk (𝟙 V)))).hom r = 0 := h2
   rw [← smulSectionFamily_top Y (quotientByIdealSheaf Y I) V z]
   exact h3
+
+/-- The submodule of the sections `s` of `ℐ` over `X` that every `𝒪_Y`-linear map `ℐ|_W ⟶ 𝒪_X|_W`
+kills on every open contained in `W` and `X`. -/
+private def killedByLocalHomsObj (X : (Opens Y.carrier)ᵒᵖ) :
+    Submodule (((DCAG.SheafOfModules.Tensor.ringSheaf
+      (J := (Opens.grothendieckTopology Y.carrier))) Y.sheaf).obj.obj X)
+      ((SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf
+        (J := (Opens.grothendieckTopology Y.carrier))) Y.sheaf)).val.obj X) where
+  carrier := {s | ∃ hs : s ∈ I.obj X, ∀ (W : Opens Y.carrier)
+    (y : (restrFun Y.sheaf.obj W).obj I.toSheafOfModules.val ⟶
+      (restrFun Y.sheaf.obj W).obj (quotientByIdealSheaf Y I).val)
+    (W' : (Over W)ᵒᵖ) (h : W'.unop.left ⟶ X.unop),
+    y.app W' (I.toSheafOfModules.val.map h.op ⟨s, hs⟩) = 0}
+  add_mem' := by
+    rintro a b ⟨ha, Ha⟩ ⟨hb, Hb⟩
+    refine ⟨add_mem ha hb, fun W y W' h ↦ ?_⟩
+    have e1 : I.toSheafOfModules.val.map h.op (⟨a + b, add_mem ha hb⟩ : I.obj X)
+        = I.toSheafOfModules.val.map h.op (⟨a, ha⟩ : I.obj X)
+          + I.toSheafOfModules.val.map h.op (⟨b, hb⟩ : I.obj X) :=
+      map_add _ (⟨a, ha⟩ : I.obj X) (⟨b, hb⟩ : I.obj X)
+    rw [e1]
+    exact (map_add (y.app W').hom _ _).trans ((congrArg₂ _ (Ha W y W' h) (Hb W y W' h)).trans
+        (add_zero _))
+  zero_mem' := by
+    refine ⟨zero_mem _, fun W y W' h ↦ ?_⟩
+    exact (congrArg _ (map_zero (I.toSheafOfModules.val.map h.op).hom)).trans (map_zero _)
+  smul_mem' := by
+    rintro c a ⟨ha, Ha⟩
+    refine ⟨Submodule.smul_mem _ c ha, fun W y W' h ↦ ?_⟩
+    have e1 : I.toSheafOfModules.val.map h.op
+        (⟨c • a, Submodule.smul_mem _ c ha⟩ : I.obj X)
+        = ((DCAG.SheafOfModules.Tensor.ringSheaf
+            (J := (Opens.grothendieckTopology Y.carrier))) Y.sheaf).obj.map h.op c •
+          I.toSheafOfModules.val.map h.op (⟨a, ha⟩ : I.obj X) :=
+      PresheafOfModules.map_smul I.toSheafOfModules.val h.op c (⟨a, ha⟩ : I.obj X)
+    rw [e1]
+    exact smul_apply_eq_zero (y.app W') _ (Ha W y W' h)
 
 /-- The sections of `ℐ` killed by every `𝒪_Y`-linear map `ℐ|_W ⟶ 𝒪_X|_W`, for every open
 `W` of `Y`, at every level of the slice site over `W`. The quantification over all `W`, with
@@ -643,46 +570,10 @@ private def killedByLocalHomsPre :
     (SheafOfModules.unit
       ((DCAG.SheafOfModules.Tensor.ringSheaf (J := (Opens.grothendieckTopology Y.carrier)))
         Y.sheaf)).val.Submodule where
-  obj X :=
-    { carrier := {s | ∃ hs : s ∈ I.obj X, ∀ (W : Opens Y.carrier)
-        (y : (restrFun Y.sheaf.obj W).obj I.toSheafOfModules.val ⟶
-          (restrFun Y.sheaf.obj W).obj (quotientByIdealSheaf Y I).val)
-        (W' : (Over W)ᵒᵖ) (h : W'.unop.left ⟶ X.unop),
-        y.app W' (I.toSheafOfModules.val.map h.op ⟨s, hs⟩) = 0}
-      add_mem' := by
-        rintro a b ⟨ha, Ha⟩ ⟨hb, Hb⟩
-        refine ⟨add_mem ha hb, fun W y W' h => ?_⟩
-        have e1 : I.toSheafOfModules.val.map h.op (⟨a + b, add_mem ha hb⟩ : I.obj X)
-            = I.toSheafOfModules.val.map h.op (⟨a, ha⟩ : I.obj X)
-              + I.toSheafOfModules.val.map h.op (⟨b, hb⟩ : I.obj X) :=
-          map_add _ (⟨a, ha⟩ : I.obj X) (⟨b, hb⟩ : I.obj X)
-        rw [e1]
-        have e2 : y.app W' (I.toSheafOfModules.val.map h.op (⟨a, ha⟩ : I.obj X)
-              + I.toSheafOfModules.val.map h.op (⟨b, hb⟩ : I.obj X))
-            = y.app W' (I.toSheafOfModules.val.map h.op (⟨a, ha⟩ : I.obj X))
-              + y.app W' (I.toSheafOfModules.val.map h.op (⟨b, hb⟩ : I.obj X)) :=
-          map_add _ _ _
-        rw [e2, Ha, Hb, add_zero]
-      zero_mem' := by
-        refine ⟨zero_mem _, fun W y W' h => ?_⟩
-        have e1 : I.toSheafOfModules.val.map h.op (⟨0, zero_mem _⟩ : I.obj X) = 0 :=
-          map_zero _
-        rw [e1]
-        exact map_zero _
-      smul_mem' := by
-        rintro c a ⟨ha, Ha⟩
-        refine ⟨Submodule.smul_mem _ c ha, fun W y W' h => ?_⟩
-        have e1 : I.toSheafOfModules.val.map h.op
-            (⟨c • a, Submodule.smul_mem _ c ha⟩ : I.obj X)
-            = ((DCAG.SheafOfModules.Tensor.ringSheaf
-                (J := (Opens.grothendieckTopology Y.carrier))) Y.sheaf).obj.map h.op c •
-              I.toSheafOfModules.val.map h.op (⟨a, ha⟩ : I.obj X) :=
-          PresheafOfModules.map_smul I.toSheafOfModules.val h.op c (⟨a, ha⟩ : I.obj X)
-        rw [e1]
-        exact smul_apply_eq_zero (y.app W') _ (Ha W y W' h) }
+  obj := killedByLocalHomsObj Y I
   map := by
     rintro X X' f s ⟨hs, H⟩
-    refine ⟨I.map_mem f hs, fun W y W' h => ?_⟩
+    refine ⟨I.map_mem f hs, fun W y W' h ↦ ?_⟩
     have e1 : I.toSheafOfModules.val.map ((h ≫ f.unop).op) (⟨s, hs⟩ : I.obj X)
         = I.toSheafOfModules.val.map h.op
             (I.toSheafOfModules.val.map f (⟨s, hs⟩ : I.obj X)) :=
@@ -704,7 +595,7 @@ private def killedByLocalHoms :
         I.toSubmodule.toSubfunctor.sieveOfSection s := fun _ _ ⟨h1, _⟩ ↦ h1
     have hsI : s ∈ I.obj X := I.isSheaf s
       ((Opens.grothendieckTopology Y.carrier).superset_covering hsub hcov)
-    refine ⟨hsI, fun W y W' h => ?_⟩
+    refine ⟨hsI, fun W y W' h ↦ ?_⟩
     refine (quotientByIdealSheaf Y I).isSheaf.isSeparated W'.unop.left
       (((killedByLocalHomsPre Y I).toSubfunctor.sieveOfSection s).pullback h)
       ((Opens.grothendieckTopology Y.carrier).pullback_stable h hcov) _ 0 ?_
@@ -713,7 +604,7 @@ private def killedByLocalHoms :
     have key := H' W y (Opposite.op (Over.mk (f ≫ W'.unop.hom))) (𝟙 Z')
     have key2 : y.app (Opposite.op (Over.mk (f ≫ W'.unop.hom)))
         (I.toSheafOfModules.val.map ((f ≫ h).op) (⟨s, hsI⟩ : I.obj X)) = 0 :=
-      Eq.trans (congrArg (fun z => y.app (Opposite.op (Over.mk (f ≫ W'.unop.hom))) z)
+      Eq.trans (congrArg (fun z ↦ y.app (Opposite.op (Over.mk (f ≫ W'.unop.hom))) z)
         (presheafOfModules_map_op_id_apply I.toSheafOfModules.val Z'
           (I.toSheafOfModules.val.map ((f ≫ h).op) (⟨s, hsI⟩ : I.obj X))).symm) key
     have hnat := PresheafOfModules.naturality_apply y
@@ -725,7 +616,7 @@ private def killedByLocalHoms :
       PresheafOfModules.map_comp_apply I.toSheafOfModules.val h.op f.op (⟨s, hsI⟩ : I.obj X)
     refine Eq.trans ?_ (map_zero _).symm
     refine hnat.symm.trans ?_
-    exact (congrArg (fun z => y.app (Opposite.op (Over.mk (f ≫ W'.unop.hom))) z)
+    exact (congrArg (fun z ↦ y.app (Opposite.op (Over.mk (f ≫ W'.unop.hom))) z)
       e2.symm).trans key2
 
 /-- Every local product of two sections of `ℐ` is killed by every local `𝒪_Y`-linear map
@@ -735,7 +626,7 @@ private lemma idealSquare_le_killedByLocalHoms :
     idealSquare Y I ≤ killedByLocalHoms Y I := by
   refine sInf_le ?_
   intro U a b ha hb
-  refine ⟨(I.toSubmodule.obj U).smul_mem a hb, fun W y W' h => ?_⟩
+  refine ⟨(I.toSubmodule.obj U).smul_mem a hb, fun W y W' h ↦ ?_⟩
   have e1 : I.toSheafOfModules.val.map h.op
       (⟨a * b, (I.toSubmodule.obj U).smul_mem a hb⟩ : I.obj U)
       = ((DCAG.SheafOfModules.Tensor.ringSheaf
@@ -746,9 +637,9 @@ private lemma idealSquare_le_killedByLocalHoms :
   refine apply_smul_eq_zero_of_smul_eq_zero (y.app W') _ _ ?_
   exact smul_quotientByIdealSheaf_eq_zero Y I W'.unop.left _ (I.map_mem h.op ha) _
 
-/-- **Every `𝒪_Y`-linear map `ℐ ⟶ 𝒪_X` kills `ℐ²`**: precomposition along the inclusion
+/-- Every `𝒪_Y`-linear map `ℐ ⟶ 𝒪_X` kills `ℐ²`: precomposition along the inclusion
 `ℐ² ⟶ ℐ` is the zero map on internal Homs into `𝒪_X`. -/
-public lemma internalHomMapLeft_idealSquareInclusion_app_quotient_eq_zero :
+lemma internalHomMapLeft_idealSquareInclusion_app_quotient_eq_zero :
     (internalHomMapLeftNatTrans Y.sheaf (idealSquareInclusion Y I)).app
       (quotientByIdealSheaf Y I) = 0 := by
   apply SheafOfModules.hom_ext
@@ -766,13 +657,13 @@ public lemma internalHomMapLeft_idealSquareInclusion_app_quotient_eq_zero :
   obtain ⟨hc1, Hc⟩ := (idealSquare_le_killedByLocalHoms Y I)
     (Opposite.op W'.unop.left) c.2
   refine Eq.trans ?_ (Hc V.unop y W' (𝟙 W'.unop.left))
-  exact congrArg (fun z => y.app W' z)
+  exact congrArg (fun z ↦ y.app W' z)
     (presheafOfModules_map_op_id_apply I.toSheafOfModules.val W'.unop.left
       (⟨c.1, hc1⟩ : I.obj (Opposite.op W'.unop.left))).symm
 
-/-- **`Hom(ℐ, 𝒪_X)` factors through `ℐ/ℐ²`**: precomposition along `ℐ ↠ ℐ/ℐ²` identifies
+/-- `Hom(ℐ, 𝒪_X)` factors through `ℐ/ℐ²`: precomposition along `ℐ ↠ ℐ/ℐ²` identifies
 the normal sheaf `𝓗om_{𝒪_Y}(ℐ/ℐ², 𝒪_X)` with `𝓗om_{𝒪_Y}(ℐ, 𝒪_X)`. -/
-public lemma isIso_internalHomMapLeft_cokernelπ_idealSquareInclusion :
+lemma isIso_internalHomMapLeft_cokernelπ_idealSquareInclusion :
     IsIso ((internalHomMapLeftNatTrans Y.sheaf
       (cokernel.π (idealSquareInclusion Y I))).app (quotientByIdealSheaf Y I)) := by
   obtain ⟨⟨_, hex⟩, hmono⟩ := exact_and_mono_internalHomMapLeft_cokernelπ Y
@@ -793,19 +684,12 @@ private lemma shortExact_boundary_isIso
   have : Epi (hS.δ 0 1 hij) := (hS.homology_exact₁ 0 1 hij).epi_f_iff.mpr (hmid.eq_of_tgt _ _)
   exact isIso_of_mono_of_epi _
 
-/-- **Stacks Project, Tag 0BQW.** Let `Y` be a ringed space, let `ℐ ⊆ 𝒪_Y` be a sheaf of
+/-- Stacks Project, Tag 0BQW. Let `Y` be a ringed space, let `ℐ ⊆ 𝒪_Y` be a sheaf of
 ideals, put `𝒪_X = 𝒪_Y/ℐ` and let `𝒩 = 𝓗om_{𝒪_Y}(ℐ/ℐ², 𝒪_X)` be the normal sheaf. The
 canonical map `c : 𝒩 ⟶ 𝓔xt¹_{𝒪_Y}(𝒪_X, 𝒪_X)` of `normalSheafToSheafExtOne` is an
-isomorphism.
-
-All four inputs of the source's proof are proved here:
-`isIso_internalHomMapLeft_cokernelπ_idealSquareInclusion` (every `𝒪_Y`-linear map
-`ℐ ⟶ 𝒪_X` factors uniquely through `ℐ/ℐ²`), `internalHomMapLeft_ι_app_quotient_eq_zero`
-(the degree-zero map vanishes, because `ℐ` annihilates `𝒪_X`),
-`sheafHomComplexSequence_shortExact` ([Stacks, Tag 01DR] for sheaves of modules) and
-`DCAG.RingedSpace.isZero_sheafExt_unit_succ` (`𝓔xt¹_{𝒪_Y}(𝒪_Y, 𝒪_X) = 0`). -/
+isomorphism. -/
 @[stacks 0BQW]
-public theorem isIso_normalSheafToSheafExtOne :
+theorem isIso_normalSheafToSheafExtOne :
     IsIso (normalSheafToSheafExtOne Y I) := by
   have t1 : IsIso ((internalHomSecondFunctor.{u, u, u, u}
       (Opens.grothendieckTopology Y.carrier) Y.sheaf
@@ -832,7 +716,5 @@ public theorem isIso_normalSheafToSheafExtOne :
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ t3 (Iso.isIso_inv _)
 
 end DCAG.Duality
-
-end
 
 end

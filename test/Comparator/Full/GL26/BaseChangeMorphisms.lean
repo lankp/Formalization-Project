@@ -53,7 +53,7 @@ import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImageFlatBaseChange
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InverseImageSliceTensor
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectRetract
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Perfect.RelativeSubcategory
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfectCanonical
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedQuasicoherentDerived
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
 import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
@@ -98,8 +98,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -164,7 +162,7 @@ theorem remark_7_16_stacks (sq : CommSq p' q' q p)
     (hsq : IsPullback q'.hom p'.hom p.hom q.hom)
     (h : Space.TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom) :
     ∃ _ : IsIso (thetaQc sq), betaQc sq =
-      quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal hsq X.property.1
+      quasicoherentDerivedRightAdjointBaseChangeMap hsq X.property.1
         X.property.2 Z.property.2
         Z'.property.1 Z'.property.2 h :=
   ⟨isIso_theta_of_torIndep hsq h,

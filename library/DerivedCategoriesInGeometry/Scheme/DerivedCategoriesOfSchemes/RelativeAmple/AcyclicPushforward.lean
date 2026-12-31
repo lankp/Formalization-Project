@@ -5,8 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreNatTransDevissage
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedBelowDerivedDirectImage
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.UnboundedDerivedDirectImage.UniformBound
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedCohomologicalDimension
 public import Preliminaries.DerivedCategories.AcyclicCohomology
 public import SchemeTheory.CohomologyOfSchemes.HigherDirectImage.Basic
 

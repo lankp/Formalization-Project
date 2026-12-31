@@ -2,22 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/MorphismOfSites/MorphismDefs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Sites.Continuous
 import Preliminaries.Tags.EgaSgaAttribute
 
-/-! # Composition of morphisms of sites
+/-!
+# Morphisms of sites in any universe
+
+## Main definitions
+
+* `IsMorphismOfSites`: a continuous functor such that the restriction of sheaves of sets along it
+  has a left exact left adjoint.
 
 ## Main results
 
-* `IsMorphismOfSites`: a continuous functor defines a morphism of sites when the pushforward
-  on sheaves has a left exact left adjoint.
-* `isMorphismOfSites_comp`: morphisms of sites compose (Stacks 03CB).
+* `isMorphismOfSites_comp`: morphisms of sites compose.
 
-Tags covered: 03CB.
+## References
+
+* [Stacks Project, Tag 00X1](https://stacks.math.columbia.edu/tag/00X1)
+* [Stacks Project, Tag 03CB](https://stacks.math.columbia.edu/tag/03CB)
 -/
 
 @[expose] public section
@@ -26,24 +33,21 @@ open CategoryTheory
 
 universe w
 
-/-- A continuous functor `F : C ⥤ D` between sites *defines a morphism of sites* if the induced
-pushforward on categories of sheaves admits a left exact left adjoint. -/
+/-- A continuous functor `F : C ⥤ D` is a morphism of sites if the restriction of sheaves of sets
+along `F` has a left exact left adjoint. -/
 @[sga "4 IV 4.9.1"]
 class IsMorphismOfSites
     {C D : Type*} [Category C] [Category D]
     (F : C ⥤ D)
     (J : GrothendieckTopology C) (K : GrothendieckTopology D)
     : Prop extends F.IsContinuous J K where
-  /-- The pushforward `F.sheafPushforwardContinuous` has a left adjoint preserving finite
-  limits. -/
+  /-- The restriction of sheaves of sets along `F` has a left exact left adjoint. -/
   hasExactLeftAdjoint :
     ∃ (L : Sheaf J (Type w) ⥤ Sheaf K (Type w)),
       Nonempty (L ⊣ F.sheafPushforwardContinuous (Type w) J K) ∧
       Limits.PreservesFiniteLimits L
 
-/-- **Stacks 03CB.** If `v : C₃ ⥤ C₂` and `u : C₂ ⥤ C₁` are continuous functors defining
-morphisms of sites, then so is `v ⋙ u`: the left adjoints compose, and a composition of left
-exact functors is left exact. -/
+/-- If `v : C₃ ⥤ C₂` and `u : C₂ ⥤ C₁` are morphisms of sites, then so is `v ⋙ u`. -/
 @[stacks 03CB]
 theorem isMorphismOfSites_comp
     {C₁ C₂ C₃ : Type*} [Category C₁] [Category C₂] [Category C₃]

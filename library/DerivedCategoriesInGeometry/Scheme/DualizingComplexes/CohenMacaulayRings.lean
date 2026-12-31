@@ -2,136 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/CohenMacaulayRings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-public import Mathlib.LinearAlgebra.Basis.Basic
-public import Mathlib.RingTheory.Ideal.Height
-public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
-public import Mathlib.RingTheory.Nakayama
-public import Mathlib.RingTheory.Support
-public import Preliminaries.CommutativeAlgebra.Depth.Nakayama
-public import Mathlib.Algebra.Homology.BifunctorHomotopy
-public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
-public import Mathlib.LinearAlgebra.Dual.Lemmas
-public import Preliminaries.MoreOnAlgebra.HomComplex.Evaluation
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom
-public import Preliminaries.MoreOnAlgebra.HomComplex.TensorHom
-public import Preliminaries.MoreOnAlgebra.KFlat.Basic
-public import Preliminaries.MoreOnAlgebra.KFlat.Iso
-public import Preliminaries.MoreOnAlgebra.Perfect.Defs
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.HomComplexChangeOfRings
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ModelRestrictScalars
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.BaseChangeMap
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ProjectionFormula
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.HomComplexAdjunction
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ModelCriterion
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.Invertibility
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
-public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorIso
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Dimension
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DepthCoheight
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.GoodElement
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DimensionDrop
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.RegularSequenceExtension
-public import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
-public import Preliminaries.CommutativeAlgebra.Depth.Dimension
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayCriterion
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayDuality
-public import Preliminaries.MoreOnAlgebra.Dualizing.Complex
-public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomDuality.ExtComparison
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DimensionFunction
-public import Preliminaries.MoreOnAlgebra.Dualizing.DualizingDerivedHom
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ExtDegreeBounds
-import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
-import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DepthFromExt
+public import Mathlib.RingTheory.Coalgebra.IsFrobenius
+public import Mathlib.Tactic.Basify
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Dimension
+public import Preliminaries.MoreOnAlgebra.KFlat.Iso
 
 /-!
-# Cohen--Macaulay rings and the Cohen--Macaulay locus of a module
+# Cohen–Macaulay rings and dualizing complexes
 
-Let `(A, m, κ)` be a Noetherian local ring with a normalized dualizing complex `ω_A`, and let
-`ω_A = H^{-dim(A)}(ω_A)` be the associated dualizing module. The depth of `A` is the least
-`δ ≥ 0` with `H^{-δ}(ω_A) ≠ 0`. Moreover `A` is Cohen--Macaulay exactly
-when `ω_A` is concentrated in a single cohomological degree, and exactly when it is the dualizing
-module placed in degree `-dim(A)`. In that case the dualizing module is a maximal Cohen--Macaulay
-module.
-
-Globally, for a Noetherian ring `A` admitting a dualizing complex and a finite `A`-module `M`,
-the locus of primes at which `M` localizes to a Cohen--Macaulay module is open in `Spec A`, and
-its intersection with the support of `M` is dense there.
+Let `A` be a Noetherian local ring with normalized dualizing complex `ω`.  The depth of `A` is the
+least `δ ≥ 0` with `H^{-δ}(ω) ≠ 0`.  The ring `A` is Cohen–Macaulay if and only if the cohomology of
+`ω` is concentrated in one degree, and if and only if `ω` is the module `H^{-dim A}(ω)` placed in
+degree `-dim A`.
 
 ## Main definitions
 
-* `Dualizing.localRingDimension` is the natural-number dimension of a Noetherian local ring.
-* `Dualizing.dualizingModule` is the degree `-dim(A)` cohomology of a normalized dualizing
-  complex.
-* `Dualizing.IsCohomologicallyConcentratedInOneDegree` says that all cohomology groups except
-  possibly one vanish.
+* `Dualizing.localRingDimension`: the dimension of a Noetherian local ring, a natural number.
+* `Dualizing.dualizingModule`: the cohomology in degree `-dim A`.
+* `Dualizing.IsCohomologicallyConcentratedInOneDegree`: at most one cohomology module is nonzero.
 
 ## Main results
 
-* `Dualizing.depth_eq_least_nonzero_homology` identifies the depth of `A` with the least
-  nonnegative `δ` whose cohomology `H^{-δ}(ω_A)` is nonzero.
-* `Dualizing.isCohenMacaulay_tfae_dualizingComplex` gives the three equivalent conditions.
-* `Dualizing.dualizingModule_isMaximalCohenMacaulay` proves that the dualizing module is maximal
-  Cohen--Macaulay in the Cohen--Macaulay case.
-
-## Implementation notes
-
-Normalization is `Dualizing.IsNormalizedDualizingComplex.{u, 0}`, the module universe being the
-ring universe here. For a local ring, its dimension is the height of its maximal ideal;
-Noetherianity makes this extended natural number finite, so `ENat.toNat` records the usual
-natural-number dimension. The source's `ω_A[dim(A)]` is represented by the single complex having
-`ω_A` in cohomological degree `-dim(A)`, in accordance with the cochain shift convention.
-
-Both implications run through `Dualizing.isCohenMacaulay_iff_ext_concentrated`, the source's
-Lemma 47.16.7, after `Ext^i_A(A, ω_A)` is identified with `H^i(ω_A)`: morphisms out of the unit
-of the monoidal structure on cochain complexes evaluate to the complex itself, so the Hom complex
-from `A[0]` into a representative of `ω_A` is that representative. The same identification turns
-`Dualizing.depth_eq_least_nonzero_negative_ext` at the module `A` into the statement about depth,
-whose minimality clause is recorded by `IsLeast` as in that lemma. The maximal Cohen--Macaulay
-assertion is read off the same lemma's duality statement at `A` itself, whose depth is `dim(A)`
-precisely because `A` is Cohen--Macaulay.
-
-The equivalence of the three numbered assertions and the final maximal Cohen--Macaulay assertion
-are the two covering declarations below.
-
-For the Cohen--Macaulay locus the support carries the subspace topology from the prime spectrum,
-so the openness and density claims are stated on the subtype of primes in the support; a third
-declaration records that the source's locus, defined without intersecting the support, is indeed
-a subset of it.
-
-That containment is what fixes the shape of the openness clause.
-`Module.IsCohenMacaulayAtMaximalIdeal` compares `depth` with `Module.supportDim` in `WithBot ℕ∞`,
-where the zero module has depth `⊤` and support dimension `⊥`; so the zero module is not
-Cohen--Macaulay, and `U` misses every prime
-outside `Supp(M)` — this is `Dualizing.cohenMacaulayLocus_subset_support`. A set contained in the
-closed set `Supp(M)` and dense in it cannot be open in `Spec A` unless `Supp(M)` has interior, so
-the source's `U` is this `U` together with the complement of the support. The two readings agree:
-for `C = Supp(M)` closed with open complement `W`, and `U ⊆ C`, one has `U = V ∩ C` for some open
-`V` exactly when `U ∪ W = V ∪ W` is open in `Spec A`. Openness of `U` in the subspace `Supp(M)` is
-therefore equivalent to the source's openness in `Spec A`, and it is the form stated here because
-it needs no auxiliary union.
-
-The source's `RHom_A(M, ω_A)_p = RHom_{A_p}(M_p, (ω_A)_p)` is the base-change
-isomorphism `DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChange` along the flat map
-`A → A_p`, which turns the local criterion into a condition on the supports of the finitely many
-nonzero cohomology modules of `RHom_A(M, ω_A)`; those supports are closed, so the condition cuts
-out an open set. Normalization at `p` is the dimension function `Dualizing.dualizingDimension`,
-whose defining property `Dualizing.dualizingDimension_spec` supplies the normalizing shift that
-Lemma 47.16.7 requires.
+* `Dualizing.depth_eq_least_nonzero_homology`: [Stacks, Tag 0AWR].
+* `Dualizing.isCohenMacaulay_tfae_dualizingComplex`: [Stacks, Tag 0AWS].
 
 ## References
 
 * [Stacks Project, Tag 0AWR](https://stacks.math.columbia.edu/tag/0AWR)
 * [Stacks Project, Tag 0AWS](https://stacks.math.columbia.edu/tag/0AWS)
-* [Stacks Project, Tag 0EHS](https://stacks.math.columbia.edu/tag/0EHS)
 -/
 
 @[expose] public noncomputable section
@@ -146,37 +51,9 @@ universe u v w
 
 namespace Dualizing
 
-private noncomputable def unitHomEquiv {A : Type u} [CommRing A]
-    (M : ModuleCat.{u} A) : (𝟙_ (ModuleCat.{u} A) ⟶ M) ≃ M where
-  toFun f := f.hom 1
-  invFun x := ModuleCat.ofHom (LinearMap.toSpanSingleton A M x)
-  left_inv f := by
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro r
-    change r • f.hom 1 = f.hom r
-    rw [← map_smul]
-    simp
-  right_inv x := by
-    change (1 : A) • x = x
-    exact one_smul A x
-
 private noncomputable def unitHomLinearEquiv {A : Type u} [CommRing A]
-    (M : ModuleCat.{u} A) : (ModuleCat.of A A ⟶ M) ≃ₗ[A] M := by
-  let e := unitHomEquiv M
-  refine
-    { toFun := e
-      invFun := e.symm
-      left_inv := e.left_inv
-      right_inv := e.right_inv
-      map_add' := ?_
-      map_smul' := ?_ }
-  · intro f g
-    change (f + g).hom 1 = f.hom 1 + g.hom 1
-    simp
-  · intro r f
-    change (r • f).hom 1 = r • f.hom 1
-    simp
+    (M : ModuleCat.{u} A) : (ModuleCat.of A A ⟶ M) ≃ₗ[A] M :=
+  ModuleCat.homLinearEquiv ≪≫ₗ LinearMap.ringLmapEquivSelf A A M
 
 private noncomputable def singleHomLinearEquiv {A : Type u} [CommRing A]
     (M : ModuleCat.{u} A) :
@@ -191,135 +68,39 @@ private noncomputable def singleHomLinearEquiv {A : Type u} [CommRing A]
   exact LinearEquiv.ofBijective f
     ((Functor.FullyFaithful.ofFullyFaithful F).map_bijective (ModuleCat.of A A) M)
 
-private lemma isZero_unit_X {A : Type u} [CommRing A] (i : ℤ) (hi : i ≠ 0) :
-    IsZero ((𝟙_ (CochainComplex (ModuleCat.{u} A) ℤ)).X i) :=
-  HomologicalComplex.isZero_single_obj_X _ 0 _ i hi
-
-private noncomputable def unitEvalLin {A : Type u} [CommRing A]
-    (I : CochainComplex (ModuleCat.{u} A) ℤ) (n : ℤ) :
-    Cochain (𝟙_ (CochainComplex (ModuleCat.{u} A) ℤ)) I n →ₗ[A] I.X n where
-  toFun z := unitHomEquiv (I.X n)
-    (Cochain.fromSingleEquiv (X := 𝟙_ (ModuleCat.{u} A)) (zero_add n) z)
-  map_add' z z' := by
-    simp only [Cochain.fromSingleEquiv, AddEquiv.coe_mk, Equiv.coe_fn_mk, unitHomEquiv,
-      Cochain.add_v, Preadditive.comp_add, ModuleCat.hom_add, LinearMap.add_apply]
-  map_smul' r z := by
-    simp only [Cochain.fromSingleEquiv, AddEquiv.coe_mk, Equiv.coe_fn_mk, unitHomEquiv,
-      Cochain.smul_v, Linear.comp_smul, ModuleCat.hom_smul, LinearMap.smul_apply,
-      RingHom.id_apply]
-
-private lemma unitEvalLin_bijective {A : Type u} [CommRing A]
-    (I : CochainComplex (ModuleCat.{u} A) ℤ) (n : ℤ) :
-    Function.Bijective (unitEvalLin I n) :=
-  (unitHomEquiv (I.X n)).bijective.comp
-    (Cochain.fromSingleEquiv (X := 𝟙_ (ModuleCat.{u} A)) (zero_add n)).bijective
-
-private noncomputable def unitEval {A : Type u} [CommRing A]
-    (I : CochainComplex (ModuleCat.{u} A) ℤ) :
-    CochainComplex.HomComplexR A (𝟙_ (CochainComplex (ModuleCat.{u} A) ℤ)) I ⟶ I :=
-  HomologicalComplex.Hom.mk (fun n => ModuleCat.ofHom (unitEvalLin I n)) (by
-    rintro i j rfl
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro z
-    have hd : (𝟙_ (CochainComplex (ModuleCat.{u} A) ℤ)).d 0 1 = 0 :=
-      (isZero_unit_X (A := A) 1 (by omega)).eq_of_tgt _ _
-    change (I.d i (i + 1)).hom (unitEvalLin I i z) = unitEvalLin I (i + 1) (δ i (i + 1) z)
-    simp only [unitEvalLin, LinearMap.coe_mk, AddHom.coe_mk, Cochain.fromSingleEquiv,
-      AddEquiv.coe_mk, Equiv.coe_fn_mk, unitHomEquiv]
-    rw [δ_v i (i + 1) rfl z 0 (i + 1) (by omega) i 1 (by omega) (by omega), hd]
-    simp)
-
-private noncomputable def unitHomIso {A : Type u} [CommRing A]
-    (I : CochainComplex (ModuleCat.{u} A) ℤ) :
-    CochainComplex.HomComplexR A (𝟙_ (CochainComplex (ModuleCat.{u} A) ℤ)) I ≅ I := by
-  have (n : ℤ) : IsIso ((unitEval I).f n) :=
-    (ConcreteCategory.isIso_iff_bijective _).mpr (unitEvalLin_bijective I n)
-  have : IsIso (unitEval I) := HomologicalComplex.Hom.isIso_of_components _
-  exact asIso (unitEval I)
-
-private noncomputable def unitHomComplexHomologyAddEquiv {A : Type u} [CommRing A]
-    (L : CochainComplex (ModuleCat.{u} A) ℤ) (i : ℤ) :
-    (((CochainComplex.singleFunctor (ModuleCat.{u} A) 0).obj
-        (𝟙_ (ModuleCat.{u} A))).HomComplex L).homology i ≃+
-      (forget₂ (ModuleCat.{u} A) AddCommGrpCat).obj (L.homology i) := by
-  let P : CochainComplex (ModuleCat.{u} A) ℤ :=
-    (CochainComplex.singleFunctor (ModuleCat.{u} A) 0).obj (𝟙_ (ModuleCat.{u} A))
-  let F := forget₂ (ModuleCat.{u} A) AddCommGrpCat
-  have hP : P = 𝟙_ (CochainComplex (ModuleCat.{u} A) ℤ) := rfl
-  have hC : P.HomComplex L =
-      (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (CochainComplex.HomComplexR A P L) := rfl
-  let e1 : F.obj ((CochainComplex.HomComplexR A P L).homology i) ≅
-      F.obj (L.homology i) := by
-    simpa [hP, HomologicalComplex.homologyFunctor_obj] using
-      F.mapIso ((HomologicalComplex.homologyFunctor (ModuleCat.{u} A)
-        (ComplexShape.up ℤ) i).mapIso (unitHomIso L))
-  let e : (P.HomComplex L).homology i ≅ F.obj (L.homology i) := by
-    rw [hC]
-    exact ((CochainComplex.HomComplexR A P L).sc i).mapHomologyIso F ≪≫ e1
-  exact e.addCommGroupIsoToAddEquiv
-
-/-- `Ext^i_A(A[0], K)` is the degree `i` cohomology of `K`: the ring itself is the unit of the
-monoidal structure, and evaluation at `1` identifies the Hom complex out of the unit with its
-target. -/
+/-- `Ext^i_A(A, K)` is the cohomology of `K` in degree `i`. -/
 private noncomputable def extEquivHomology {A : Type u} [CommRing A]
     (K : DerivedCategory (ModuleCat.{u} A)) (i : ℤ) :
     DerivedCategory.Ext
-      ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) K i ≃
-      (forget₂ (ModuleCat.{u} A) AddCommGrpCat).obj
-        ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) := by
-  let P : CochainComplex (ModuleCat.{u} A) ℤ :=
-    (CochainComplex.singleFunctor (ModuleCat.{u} A) 0).obj (𝟙_ (ModuleCat.{u} A))
-  haveI : P.IsStrictlyLE 0 := by
-    dsimp [P]
-    infer_instance
-  haveI : ∀ j : ℤ, Projective (P.X j) := by
-    intro j
-    by_cases hj : j = 0
-    · subst j
-      exact ModuleCat.projective_of_free (M := ModuleCat.of A A) (Basis.singleton Unit A)
-    · exact (HomologicalComplex.isZero_single_obj_X _ 0 _ j hj).projective
-  let L := DerivedCategory.Q.objPreimage K
-  let q := HomotopyCategory.quotient (ModuleCat.{u} A) (ComplexShape.up ℤ)
-  let eP := (DerivedCategory.quotientCompQhIso (ModuleCat.{u} A)).app P
-  let eShift := (DerivedCategory.quotientCompQhIso (ModuleCat.{u} A)).app (L⟦i⟧) ≪≫
-    (DerivedCategory.Q.commShiftIso i).app L
-  let eK := DerivedCategory.Q.objObjPreimageIso K
-  let eMorph :
-      (DerivedCategory.Qh.obj (q.obj P) ⟶ DerivedCategory.Qh.obj (q.obj (L⟦i⟧))) ≃
-        DerivedCategory.Ext (DerivedCategory.Q.obj P) K i :=
-    (Iso.homCongr eP eShift).trans
-      (Iso.homCongr (Iso.refl (DerivedCategory.Q.obj P))
-        ((shiftFunctor (DerivedCategory (ModuleCat.{u} A)) i).mapIso eK))
-  let eRHom := homComplexHomologyRHomAddEquiv P L 0 i
-  let eUnit := unitHomComplexHomologyAddEquiv L i
-  let F := forget₂ (ModuleCat.{u} A) AddCommGrpCat
-  let eH : (DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K ≅ L.homology i :=
-    ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).mapIso eK).symm ≪≫
-      (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} A) i).app L
-  exact ((eRHom.toEquiv.trans eMorph).symm.trans eUnit.toEquiv).trans
-    (F.mapIso eH).addCommGroupIsoToAddEquiv.toEquiv.symm
+      ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) K i ≃ₗ[A]
+      (DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K :=
+  have : Projective (ModuleCat.of A A) :=
+    ModuleCat.projective_of_free (M := ModuleCat.of A A) (Basis.singleton Unit A)
+  (DerivedCategory.homologyFromSingleLinearEquiv (ModuleCat.of A A) (K⟦i⟧) 0 A).trans
+    (((ModuleCat.homLinearEquiv (S := A)).trans (LinearMap.ringLmapEquivSelf A A _)).trans
+      ((DCAG.DerivedHom.ExtComparison.homologyShiftNatIso.{u, u} A i).app K).toLinearEquiv)
 
+/-- `Ext^i(A, K)` vanishes if and only if `H^i(K)` does. -/
 private lemma ext_subsingleton_iff {A : Type u} [CommRing A] [IsNoetherianRing A]
     [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A)) (i : ℤ) :
     Subsingleton (DerivedCategory.Ext
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) K i) ↔
       IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) := by
-  rw [(extEquivHomology K i).subsingleton_congr]
-  change Subsingleton ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) ↔ _
+  rw [(extEquivHomology K i).toEquiv.subsingleton_congr]
   exact ModuleCat.isZero_iff_subsingleton.symm
 
+/-- `Ext^i(A, K)` is nonzero if and only if `H^i(K)` is. -/
 private lemma ext_nontrivial_iff {A : Type u} [CommRing A] [IsNoetherianRing A]
     [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A)) (i : ℤ) :
     Nontrivial (DerivedCategory.Ext
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) K i) ↔
       Nontrivial ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) := by
-  simpa using (extEquivHomology K i).nontrivial_congr
+  simpa using (extEquivHomology K i).toEquiv.nontrivial_congr
 
 /-- **Stacks Project, Tag 0AWR.** The depth of a Noetherian local ring `A` with normalized
 dualizing complex `ω_A` is the least `δ ≥ 0` with `H^{-δ}(ω_A) ≠ 0`. -/
 @[stacks 0AWR]
-public theorem depth_eq_least_nonzero_homology {A : Type u} [CommRing A] [IsNoetherianRing A]
+theorem depth_eq_least_nonzero_homology {A : Type u} [CommRing A] [IsNoetherianRing A]
     [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A))
     (hK : IsNormalizedDualizingComplex.{u, 0} K) :
     ∃ δ : ℕ,
@@ -345,6 +126,7 @@ public theorem depth_eq_least_nonzero_homology {A : Type u} [CommRing A] [IsNoet
       not_subsingleton_iff_nontrivial]
   rwa [hset] at hleast
 
+/-- A Noetherian local ring is Cohen–Macaulay if and only if it is as a module over itself. -/
 private lemma isCohenMacaulayLocalRing_iff_moduleAtMaximalIdeal
     (A : Type u) [CommRing A] [IsNoetherianRing A] [IsLocalRing A] :
     IsCohenMacaulayLocalRing A ↔ Module.IsCohenMacaulayAtMaximalIdeal A A := by
@@ -358,13 +140,14 @@ private lemma isCohenMacaulayLocalRing_iff_moduleAtMaximalIdeal
   have hd : Module.depthSup A (IsLocalRing.maximalIdeal A) A =
       Module.depth A (IsLocalRing.maximalIdeal A) A := by
     rw [Module.depthSup_eq_iSup, Module.depth, ite_eq_right hproper]
-  rw [← congrArg (fun x : ℕ∞ => (x : WithBot ℕ∞)) hd]
+  rw [← congrArg (fun x : ℕ∞ ↦ (x : WithBot ℕ∞)) hd]
 
-/-- The (finite) Krull dimension of a Noetherian local ring, as a natural number. -/
-public abbrev localRingDimension (A : Type u) [CommRing A] [IsNoetherianRing A]
+/-- The Krull dimension of a Noetherian local ring, as a natural number. -/
+abbrev localRingDimension (A : Type u) [CommRing A] [IsNoetherianRing A]
     [IsLocalRing A] : ℕ :=
   (IsLocalRing.maximalIdeal A).height.toNat
 
+/-- `localRingDimension A` is the Krull dimension of `A`. -/
 private lemma localRingDimension_cast_eq {A : Type u} [CommRing A]
     [IsNoetherianRing A] [IsLocalRing A] :
     ((localRingDimension A : ℕ∞) : WithBot ℕ∞) = ringKrullDim A := by
@@ -375,6 +158,7 @@ private lemma localRingDimension_cast_eq {A : Type u} [CommRing A]
   rw [localRingDimension, ENat.natCast_toNat_eq_self.mpr hh]
   exact IsLocalRing.maximalIdeal_height_eq_ringKrullDim
 
+/-- The support of `A` has dimension `localRingDimension A`. -/
 private lemma supportDim_self_eq_localRingDimension {A : Type u} [CommRing A]
     [IsNoetherianRing A] [IsLocalRing A] :
     Module.supportDim A A = ((localRingDimension A : ℕ∞) : WithBot ℕ∞) := by
@@ -389,26 +173,17 @@ private lemma depth_eq_localRingDimension {A : Type u} [CommRing A]
   exact_mod_cast hcm.trans localRingDimension_cast_eq.symm
 
 /-- The dualizing module associated to `K` is its cohomology in degree `-dim(A)`. -/
-public abbrev dualizingModule {A : Type u} [CommRing A] [IsNoetherianRing A]
+abbrev dualizingModule {A : Type u} [CommRing A] [IsNoetherianRing A]
     [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A)) : ModuleCat.{u} A :=
   (DerivedCategory.homologyFunctor (ModuleCat.{u} A) (-(localRingDimension A : ℤ))).obj K
 
-/-- A derived object is cohomologically concentrated in a single degree if all its homology
-objects except possibly one are zero. -/
-public abbrev IsCohomologicallyConcentratedInOneDegree {A : Type u} [CommRing A]
+/-- All cohomology modules of `K` except possibly one are zero. -/
+abbrev IsCohomologicallyConcentratedInOneDegree {A : Type u} [CommRing A]
     (K : DerivedCategory (ModuleCat.{u} A)) : Prop :=
   ∃ n : ℤ, ∀ i : ℤ, i ≠ n →
     IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K)
 
-private lemma homology_isZero_of_not_ext_nontrivial {A : Type u} [CommRing A]
-    [IsNoetherianRing A] [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A))
-    (i : ℤ)
-    (h : ¬ Nontrivial (DerivedCategory.Ext
-      ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) K i)) :
-    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) :=
-  ModuleCat.isZero_iff_subsingleton.mpr
-    (not_nontrivial_iff_subsingleton.mp fun h' => h ((ext_nontrivial_iff K i).mpr h'))
-
+/-- If `A` is Cohen–Macaulay, the cohomology of `K` vanishes outside degree `-dim A`. -/
 private lemma homology_isZero_off_dimension_of_cm {A : Type u} [CommRing A]
     [IsNoetherianRing A] [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A))
     (hK : IsNormalizedDualizingComplex.{u, 0} K)
@@ -417,48 +192,26 @@ private lemma homology_isZero_off_dimension_of_cm {A : Type u} [CommRing A]
   have hcrit := isCohenMacaulay_iff_ext_concentrated.{u, 0} (M := A) K hK
   have hCM : Module.IsCohenMacaulayAtMaximalIdeal A A :=
     (isCohenMacaulayLocalRing_iff_moduleAtMaximalIdeal A).mp hA
-  have hcriterion3 : Module.IsCohenMacaulayAtMaximalIdeal A A ↔
-      (∀ i : ℤ,
-        ¬ (0 ≤ i ∧ Module.supportDim A A = ((i.toNat : ℕ∞) : WithBot ℕ∞)) →
-          Subsingleton (DerivedCategory.Ext
-            ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) K (-i))) :=
-    hcrit.out 1 3
   have hdim : Module.supportDim A A = ((localRingDimension A : ℕ∞) : WithBot ℕ∞) :=
     supportDim_self_eq_localRingDimension
-  by_cases hpos : 0 < i
-  · apply homology_isZero_of_not_ext_nontrivial K i
-    intro hExt
-    have hmem := ext_degree_mem_Icc_of_nontrivial.{u, 0} (M := A) K hK
-      (localRingDimension A) hdim i hExt
-    have hright := (Set.mem_Icc.mp hmem).2
-    omega
-  · let j : ℤ := -i
-    have hj : 0 ≤ j := by dsimp [j]; omega
-    have hjd : j ≠ localRingDimension A := by
-      intro heq
-      apply hi
-      dsimp [j] at heq
-      omega
-    have hnotDim : ¬ (0 ≤ j ∧ Module.supportDim A A =
-        ((j.toNat : ℕ∞) : WithBot ℕ∞)) := by
-      rintro ⟨_, hEq⟩
-      have hcast : ((localRingDimension A : ℕ∞) : WithBot ℕ∞) =
-          ((j.toNat : ℕ∞) : WithBot ℕ∞) := hdim.symm.trans hEq
-      have hnat : localRingDimension A = j.toNat :=
-        WithTop.coe_injective (WithBot.coe_injective hcast)
-      apply hjd
-      have hjcast : (j.toNat : ℤ) = j := Int.toNat_of_nonneg hj
-      omega
-    have hzero := hcriterion3.mp hCM j hnotDim
-    have hzero' := (ext_subsingleton_iff K (-j)).mp hzero
-    simpa [j] using hzero'
+  have hvanish : ∀ i : ℤ,
+      ¬ (0 ≤ i ∧ Module.supportDim A A = ((i.toNat : ℕ∞) : WithBot ℕ∞)) →
+        Subsingleton (DerivedCategory.Ext
+          ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) K (-i)) :=
+    (hcrit.out 1 3).mp hCM
+  have h := hvanish (-i) fun ⟨h0, hEq⟩ ↦ hi (by
+    have hnat : localRingDimension A = (-i).toNat := by exact_mod_cast hdim.symm.trans hEq
+    lia)
+  rw [neg_neg] at h
+  exact (ext_subsingleton_iff K i).mp h
 
+/-- A module placed in one degree has cohomology in one degree only. -/
 private lemma concentrated_of_iso_single {A : Type u} [CommRing A]
     (K : DerivedCategory (ModuleCat.{u} A)) (n : ℤ) (M : ModuleCat.{u} A)
     (h : Nonempty (K ≅ (DerivedCategory.singleFunctor (ModuleCat.{u} A) n).obj M)) :
     IsCohomologicallyConcentratedInOneDegree K := by
   rcases h with ⟨e⟩
-  refine ⟨n, fun i hi => ?_⟩
+  refine ⟨n, fun i hi ↦ ?_⟩
   have hz : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) n).obj M)) := by
     have hsingle := HomologicalComplex.isZero_single_obj_homology
@@ -467,6 +220,7 @@ private lemma concentrated_of_iso_single {A : Type u} [CommRing A]
       ((CochainComplex.singleFunctor (ModuleCat.{u} A) n).obj M))
   exact hz.of_iso ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).mapIso e)
 
+/-- If the cohomology is concentrated in degree `n`, a degree with nonzero cohomology is `n`. -/
 private lemma homology_degree_eq_of_nontrivial {A : Type u} [CommRing A]
     (K : DerivedCategory (ModuleCat.{u} A)) (n i : ℤ)
     (hzero : ∀ i : ℤ, i ≠ n →
@@ -476,6 +230,7 @@ private lemma homology_degree_eq_of_nontrivial {A : Type u} [CommRing A]
   by_contra hne
   exact not_subsingleton _ (ModuleCat.isZero_iff_subsingleton.mp (hzero i hne))
 
+/-- If the cohomology of `K` is concentrated in one degree, `A` is Cohen–Macaulay. -/
 private lemma isCohenMacaulayLocalRing_of_concentrated {A : Type u} [CommRing A]
     [IsNoetherianRing A] [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A))
     (hK : IsNormalizedDualizingComplex.{u, 0} K)
@@ -496,11 +251,11 @@ private lemma isCohenMacaulayLocalRing_of_concentrated {A : Type u} [CommRing A]
   have hCM := (hcrit.out 1 2).mpr hext
   exact (isCohenMacaulayLocalRing_iff_moduleAtMaximalIdeal A).mpr hCM
 
-/-- **Stacks Project, Tag 0AWS, equivalent conditions (1)--(3).** A Noetherian local ring is
-Cohen--Macaulay exactly when its normalized dualizing complex is concentrated in one degree,
-and exactly when it is its dualizing module placed in degree minus the dimension. -/
+/-- **Stacks Project, Tag 0AWS, equivalent conditions (1)--(3).** Let `A` be a Noetherian local
+ring with normalized dualizing complex `K`.  Equivalent are: `A` is Cohen–Macaulay; the cohomology
+of `K` is concentrated in one degree; `K` is its dualizing module placed in degree `-dim A`. -/
 @[stacks 0AWS "equivalent conditions (1)--(3)"]
-public theorem isCohenMacaulay_tfae_dualizingComplex {A : Type u} [CommRing A]
+theorem isCohenMacaulay_tfae_dualizingComplex {A : Type u} [CommRing A]
     [IsNoetherianRing A] [IsLocalRing A] (K : DerivedCategory (ModuleCat.{u} A))
     (hK : IsNormalizedDualizingComplex.{u, 0} K) :
     List.TFAE
@@ -511,14 +266,14 @@ public theorem isCohenMacaulay_tfae_dualizingComplex {A : Type u} [CommRing A]
             (DerivedCategory.singleFunctor (ModuleCat.{u} A)
               (-(localRingDimension A : ℤ))).obj (dualizingModule K)) ] := by
   have h12 : IsCohenMacaulayLocalRing A ↔ IsCohomologicallyConcentratedInOneDegree K :=
-    ⟨fun hA => ⟨_, homology_isZero_off_dimension_of_cm K hK hA⟩,
+    ⟨fun hA ↦ ⟨_, homology_isZero_off_dimension_of_cm K hK hA⟩,
       isCohenMacaulayLocalRing_of_concentrated K hK⟩
   have h13 : IsCohenMacaulayLocalRing A ↔
       Nonempty (K ≅ (DerivedCategory.singleFunctor (ModuleCat.{u} A)
         (-(localRingDimension A : ℤ))).obj (dualizingModule K)) :=
-    ⟨fun hA => DerivedCategory.nonempty_iso_singleFunctor_homologyFunctor_of_isZero K
+    ⟨fun hA ↦ DerivedCategory.nonempty_iso_singleFunctor_homologyFunctor_of_isZero K
       (-(localRingDimension A : ℤ)) (homology_isZero_off_dimension_of_cm K hK hA),
-      fun h => h12.mpr (concentrated_of_iso_single K _ (dualizingModule K) h)⟩
+      fun h ↦ h12.mpr (concentrated_of_iso_single K _ (dualizingModule K) h)⟩
   tfae_have 1 ↔ 2 := h12
   tfae_have 1 ↔ 3 := h13
   tfae_finish
@@ -602,5 +357,3 @@ public theorem dualizingModule_isMaximalCohenMacaulay {A : Type u} [CommRing A]
   exact_mod_cast hdepthOmega.symm.trans hdepthSrc
 
 end Dualizing
-
-end

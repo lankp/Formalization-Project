@@ -35,6 +35,33 @@ theorem envelope_eq_retractClosure (H : C) (a b : ℤ) :
     envelope.{w} H a b = ObjectProperty.retractClosure (Coprod.{w} (shiftInterval H a b)) :=
   rfl
 
+/-- An object is in `envelope H a b` if and only if it is a retract of an object of
+`Coprod (H[a,b])`. -/
+theorem envelope_iff {H : C} {a b : ℤ} {X : C} :
+    envelope.{w} H a b X ↔ ∃ Y : C, Coprod.{w} (shiftInterval H a b) Y ∧ Nonempty (Retract X Y) :=
+  ⟨fun ⟨Y, hY, r⟩ ↦ ⟨Y, hY, r⟩, fun ⟨Y, hY, r⟩ ↦ ⟨Y, hY, r⟩⟩
+
+omit [HasZeroObject C] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
+  [Pretriangulated C] in
+/-- An object is in `H[a,b]` if and only if it is isomorphic to `H⟦-k⟧` for some `k` with
+`a ≤ k ≤ b`. -/
+theorem shiftInterval_iff {H : C} {a b : ℤ} {X : C} :
+    shiftInterval H a b X ↔ ∃ k : ℤ, a ≤ k ∧ k ≤ b ∧ Nonempty (X ≅ H⟦-k⟧) :=
+  .rfl
+
+omit [HasZeroObject C] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
+  [Pretriangulated C] in
+/-- An object is in `P⟦s⟧` if and only if it is isomorphic to `Y⟦s⟧` for some `Y` in `P`. -/
+theorem shiftImage_iff {P : ObjectProperty C} {s : ℤ} {X : C} :
+    shiftImage P s X ↔ ∃ Y : C, P Y ∧ Nonempty (X ≅ Y⟦s⟧) :=
+  .rfl
+
+omit [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
+  [Pretriangulated C] in
+/-- `Y` is in `homZeroRight H` if and only if every morphism `H ⟶ Y` is zero. -/
+theorem homZeroRight_iff {H Y : C} : homZeroRight H Y ↔ ∀ f : H ⟶ Y, f = 0 :=
+  .rfl
+
 omit [HasZeroObject C] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
   [Pretriangulated C] in
 /-- An object is in `H[n₀, ∞)` if and only if it is isomorphic to `H⟦n⟧` for some `n ≥ n₀`. -/
@@ -47,6 +74,19 @@ omit [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulat
 shifts of `G` is zero. -/
 theorem isZeroDetecting_iff {G : C} :
     IsZeroDetecting G ↔ ∀ {E : C}, (∀ n : ℤ, ∀ f : G⟦n⟧ ⟶ E, f = 0) → IsZero E :=
+  .rfl
+
+end
+
+section
+
+variable {DZ D DU : Type*} [Category* DZ] [Category* D] [Category* DU]
+
+/-- `E'` is in the liftable class if and only if every morphism from `E'` to `i^*` of an object of
+`K` has a `P`-lift. -/
+theorem liftableClass_iff {iStar : D ⥤ DZ} {P K : ObjectProperty D} {E' : DZ} :
+    liftableClass iStar P K E' ↔
+      ∀ {Y : D}, K Y → ∀ f' : E' ⟶ iStar.obj Y, Nonempty (PLift iStar P f') :=
   .rfl
 
 end
@@ -87,6 +127,18 @@ universe w v u
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
   [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
+
+omit [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
+  [Pretriangulated C] in
+/-- An object lies in the glued aisle of degree `n` if and only if its images under `i^*` and `j^*`
+lie in the aisles of degree `n`. -/
+theorem gluedLe_iff {DZ DU : Type*} [Category* DZ] [Category* DU] [Preadditive DZ]
+    [Preadditive DU] [HasZeroObject DZ] [HasZeroObject DU] [HasShift DZ ℤ] [HasShift DU ℤ]
+    [∀ n : ℤ, (shiftFunctor DZ n).Additive] [∀ n : ℤ, (shiftFunctor DU n).Additive]
+    [Pretriangulated DZ] [Pretriangulated DU] {iStar : C ⥤ DZ} {jStar : C ⥤ DU}
+    {tZ : TStructure DZ} {tU : TStructure DU} {n : ℤ} {E : C} :
+    gluedLe iStar jStar tZ tU n E ↔ tZ.le n (iStar.obj E) ∧ tU.le n (jStar.obj E) :=
+  .rfl
 
 /-- Two t-structures are equivalent if and only if each aisle lies between two shifts of the
 other. -/

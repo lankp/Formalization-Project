@@ -2,16 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/GroupActionRelation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasCovering
 public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparison
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Preliminaries.SetTheory.Monomorphism
-public import Preliminaries.SetTheory.OpenCover
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.GroupoidSchemes.EquivalenceRelation.Unramified
 public import SchemeTheory.GroupoidSchemes.Spaces.QuotientSheaf
 public import SchemeTheory.LimitsOfSchemes.CoproductUniversal
@@ -19,54 +16,32 @@ public import SchemeTheory.MorphismsOfSchemes.Etale.Basic
 public import SchemeTheory.TopologiesOnSchemes.Fppf
 
 /-!
-# The graph relation of an abstract group acting on a scheme
+# The equivalence relation of a group action
 
-An abstract group `G` acting on a scheme `U` over `S` by automorphisms of `S`-schemes has a
-*graph relation*: its scheme of arrows is the disjoint union of one copy of `U` for each
-element of `G`, the source map is the identity on each copy and the target map is the action
-of the indexing element. The source and target maps are étale because each copy of `U` maps
-isomorphically, and the relation is an equivalence relation on points over every
-algebraically closed field as soon as no nonidentity element fixes a point together with its
-residue field. Its sheaf quotient on a big fppf site is the quotient of `U` by `G`.
+Let a group `G` act on a scheme `U` over `S`.  The relation of the action is `R = ∐ U`,
+indexed by `G`, with source the identity and target `g` on the summand of `g`.  If no `g ≠ 1` fixes
+a point of `U` together with its residue field, then `R` is an étale equivalence relation.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.ActsNontriviallyOnFixedResidueFields` is the condition that a
-  nonidentity group element fixing a point act nontrivially on its residue field.
-* `AlgebraicGeometry.Space.actionRelationScheme`, together with
-  `AlgebraicGeometry.Space.actionRelationSource` and
-  `AlgebraicGeometry.Space.actionRelationTarget`, is the graph relation of the action, and
-  `AlgebraicGeometry.Space.actionRelation` packages it as a pre-relation.
-* `AlgebraicGeometry.Space.actionQuotient` is its quotient sheaf on a big fppf site, and
-  `AlgebraicGeometry.Space.siteActionRelationScheme` realises the relation inside that site.
+* `AlgebraicGeometry.Space.ActsNontriviallyOnFixedResidueFields`: the condition on the action.
+* `AlgebraicGeometry.Space.actionRelation`: the relation of the action.
+* `AlgebraicGeometry.Space.siteActionRelationScheme`: its scheme `R` in a big fppf site containing
+  it.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.actionRelation_isEtaleEquivalenceRelation`: the graph relation of
-  an action with residue-field-faithful stabilizers is an étale equivalence relation.
-
-## Implementation notes
-
-The action is a homomorphism into the automorphism group of `U` in the slice category over
-`S`. The fixed-point condition compares the induced map on the residue field at a fixed point
-with the canonical identification coming from the equality of the two points. An indexed
-coproduct of schemes needs its index type to be small relative to the universe of schemes,
-which is required of `G` throughout.
-
-That the relation scheme again satisfies the size cutoff is a cardinality estimate: a group
-element is determined by its effect on a single chosen field-valued point, and the set of
-field-valued points of `U` is bounded by `2 ^ U.size`, which the cutoff dominates because it
-is a strong prelimit. When `U` is empty the relation scheme is empty too, and the estimate is
-replaced by the countable bound for empty schemes.
+* `AlgebraicGeometry.Space.actionRelation_isEtaleEquivalenceRelation`
 
 ## References
 
 * [Stacks Project, Tag 02Z2](https://stacks.math.columbia.edu/tag/02Z2)
+* [Stacks Project, Tag 02Z3](https://stacks.math.columbia.edu/tag/02Z3)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits Cardinal DCAG.Groupoids
+open CategoryTheory CategoryTheory.Limits DCAG.Groupoids
 
 universe u v
 
@@ -74,8 +49,7 @@ namespace AlgebraicGeometry.Space
 
 variable {S : Scheme.{u}} (U : Over S) (G : Type v) [Group G] [Small.{u} G]
 
-/-- The action of a group on a scheme over `S` *acts nontrivially on fixed residue fields*
-when every nonidentity element fixing a point acts nontrivially on the residue field at that
+/-- An element `g ≠ 1` that fixes a point of `U` acts nontrivially on the residue field of the
 point. -/
 @[stacks 02Z3 "acts freely: the condition (*) of 02Z2 on the action"]
 def ActsNontriviallyOnFixedResidueFields (a : G →* Aut U) : Prop :=
@@ -83,57 +57,53 @@ def ActsNontriviallyOnFixedResidueFields (a : G →* Aut U) : Prop :=
     g ≠ 1 → (a g).asIso.hom.left.residueFieldMap x ≠
       (U.left.residueFieldCongr hx).hom
 
-/-- The scheme of arrows of the graph relation of a group action: the disjoint union of one
-copy of `U` for each group element. -/
+/-- The scheme `R = ∐ U`, indexed by `G`, of the relation of an action. -/
 @[stacks 02Z2 "relation object"]
 abbrev actionRelationScheme : Over S := ∐ fun _ : G ↦ U
 
-/-- The target map of the graph relation of a group action, sending the point `x` of the
-copy indexed by `g` to `g x`. -/
+/-- The target `R ⟶ U`, which is the action of `g` on the summand of `g`. -/
 def actionRelationTarget (a : G →* Aut U) : actionRelationScheme U G ⟶ U :=
   Sigma.desc (fun g : G ↦ (a g).asIso.hom)
 
-/-- The source map of the graph relation of a group action, the identity on every copy
-of `U`. -/
+/-- The source `R ⟶ U`, which is the identity on each summand. -/
 def actionRelationSource : actionRelationScheme U G ⟶ U :=
   Sigma.desc (fun _ : G ↦ 𝟙 U)
 
-/-- The graph relation of a group action, as a pre-relation on `U`. -/
+/-- The relation of an action of `G` on `U`. -/
 @[stacks 02Z2 "relation"]
 def actionRelation (a : G →* Aut U) :
     PreRelation (actionRelationScheme U G) U :=
   prod.lift (actionRelationTarget U G a) (actionRelationSource U G)
 
-/-- The underlying scheme of the relation scheme of a group action is the disjoint union of
-the underlying schemes of the copies of `U`. -/
+/-- The scheme underlying `R` is the coproduct of the schemes underlying the summands. -/
 def actionRelationUnderlyingIso :
     (actionRelationScheme U G).left ≅ ∐ fun _ : G ↦ U.left :=
   preservesColimitIso (Over.forget S) (Discrete.functor fun _ : G ↦ U)
 
 omit [Group G] in
-/-- The inverse of `actionRelationUnderlyingIso` sends the coprojection of the copy of
-`U.left` indexed by `g` to the underlying morphism of the coprojection of the copy of `U`
-indexed by `g`. -/
+/-- The isomorphism `actionRelationUnderlyingIso` commutes with the inclusions of the summands. -/
 @[simp]
 theorem actionRelationUnderlyingIso_inv_ι (g : G) :
     Sigma.ι (fun _ : G ↦ U.left) g ≫ (actionRelationUnderlyingIso U G).inv =
       (Over.forget S).map (Sigma.ι (fun _ : G ↦ U) g) :=
   ι_preservesColimitIso_inv (Over.forget S) (Discrete.functor fun _ : G ↦ U) ⟨g⟩
 
+/-- The source of `actionRelation` is `actionRelationSource`. -/
 private theorem actionRelation_source_eq (a : G →* Aut U) :
     (actionRelation U G a).source = actionRelationSource U G := by
   simp [actionRelation, PreRelation.source]
 
+/-- The target of `actionRelation` is `actionRelationTarget`. -/
 private theorem actionRelation_target_eq (a : G →* Aut U) :
     (actionRelation U G a).target = actionRelationTarget U G a := by
   simp [actionRelation, PreRelation.target]
 
 omit [Group G] in
-/-- A morphism out of the relation scheme is étale if its restriction to each copy of `U` is. -/
+/-- A morphism from `R` is étale if it is étale on each summand. -/
 private theorem etale_of_forget_ι_comp (f : actionRelationScheme U G ⟶ U)
     (hf : ∀ g : G, Etale ((Over.forget S).map (Sigma.ι (fun _ : G ↦ U) g) ≫ f.left)) :
     Etale f.left := by
-  let : IsZariskiLocalAtSource @Etale :=
+  have : IsZariskiLocalAtSource @Etale :=
     HasRingHomProperty.instIsZariskiLocalAtSource (P := @Etale) (Q := RingHom.Etale)
   let e := actionRelationUnderlyingIso U G
   have hsum : Etale (e.inv ≫ f.left) := by
@@ -147,6 +117,7 @@ private theorem etale_of_forget_ι_comp (f : actionRelationScheme U G ⟶ U)
   have h : Etale ((e.hom ≫ e.inv) ≫ f.left) := Etale.etale_comp e.hom (e.inv ≫ f.left)
   simpa [Category.assoc] using h
 
+/-- The source of the relation is étale. -/
 private theorem actionRelationSource_etale (a : G →* Aut U) :
     Etale (actionRelation U G a).source.left :=
   (actionRelation_source_eq U G a).symm ▸ etale_of_forget_ι_comp U G _ fun g ↦ by
@@ -154,6 +125,7 @@ private theorem actionRelationSource_etale (a : G →* Aut U) :
     rw [← (Over.forget S).map_comp]
     simpa [actionRelationSource] using inferInstanceAs (Etale (𝟙 U.left))
 
+/-- The target of the relation is étale. -/
 private theorem actionRelationTarget_etale (a : G →* Aut U) :
     Etale (actionRelation U G a).target.left :=
   (actionRelation_target_eq U G a).symm ▸ etale_of_forget_ι_comp U G _ fun g ↦ by
@@ -162,23 +134,28 @@ private theorem actionRelationTarget_etale (a : G →* Aut U) :
     have : IsIso ((a g).asIso.hom.left) := ((Over.forget S).mapIso (a g).asIso).isIso_hom
     simpa [actionRelationTarget] using inferInstanceAs (Etale (a g).asIso.hom.left)
 
+/-- The identity section `U ⟶ R`, the inclusion of the summand of `1`. -/
 private def actionRelationIdentity : U ⟶ actionRelationScheme U G :=
   Sigma.ι (fun _ : G ↦ U) 1
 
+/-- The source of the identity section is the identity. -/
 private theorem actionRelationIdentity_source :
     actionRelationIdentity U G ≫ actionRelationSource U G = 𝟙 U := by
   simp [actionRelationIdentity, actionRelationSource]
 
+/-- The target of the identity section is the identity. -/
 private theorem actionRelationIdentity_target (a : G →* Aut U) :
     actionRelationIdentity U G ≫ actionRelationTarget U G a = 𝟙 U := by
   simp only [actionRelationIdentity, actionRelationTarget, Sigma.ι_comp_desc]
-  rw [map_one]
-  rfl
+  exact congrArg (fun f : Aut U ↦ f.asIso.hom) a.map_one
 
+/-- The inverse `R ⟶ R`, which takes the point `x` of the summand of `g` to `g x` in that of `g⁻¹`.
+-/
 private def actionRelationInverse (a : G →* Aut U) :
     actionRelationScheme U G ⟶ actionRelationScheme U G :=
   Sigma.desc fun g : G ↦ (a g).asIso.hom ≫ Sigma.ι (fun _ : G ↦ U) g⁻¹
 
+/-- The target of the inverse is the source. -/
 private theorem actionRelationInverse_target (a : G →* Aut U) :
     actionRelationInverse U G a ≫ actionRelationTarget U G a =
       actionRelationSource U G := by
@@ -196,6 +173,7 @@ private theorem actionRelationInverse_target (a : G →* Aut U) :
     _ = Sigma.ι (fun _ : G ↦ U) g ≫ actionRelationSource U G := by
           simp [actionRelationSource]
 
+/-- The source of the inverse is the target. -/
 private theorem actionRelationInverse_source (a : G →* Aut U) :
     actionRelationInverse U G a ≫ actionRelationSource U G =
       actionRelationTarget U G a := by
@@ -210,6 +188,36 @@ private theorem actionRelationInverse_source (a : G →* Aut U) :
     _ = Sigma.ι (fun _ : G ↦ U) g ≫ actionRelationTarget U G a := by
           rw [actionRelationTarget, Sigma.ι_comp_desc]
 
+/-- The fibre product of the source and the target is the coproduct, over the pairs `(i, j)`, of
+those of the identity and the action of `j` on `U`. -/
+private theorem exists_isColimit_pullback (a : G →* Aut U) :
+    ∃ m : ∀ p : G × G, pullback (𝟙 U) (a p.2).asIso.hom ⟶
+        pullback (actionRelationSource U G) (actionRelationTarget U G a),
+      Nonempty (IsColimit (Cofan.mk _ m)) ∧
+      (∀ p, m p ≫ pullback.fst _ _ = pullback.fst _ _ ≫ Sigma.ι (fun _ : G ↦ U) p.1) ∧
+      ∀ p, m p ≫ pullback.snd _ _ = pullback.snd _ _ ≫ Sigma.ι (fun _ : G ↦ U) p.2 := by
+  let F : G → Over S := fun _ ↦ U
+  have hs (i : G) : Sigma.ι F i ≫ actionRelationSource U G = 𝟙 U := Sigma.ι_comp_desc _ _
+  have ht (i : G) : Sigma.ι F i ≫ actionRelationTarget U G a = (a i).asIso.hom :=
+    Sigma.ι_comp_desc _ _
+  let m (p : G × G) : pullback (𝟙 U) (a p.2).asIso.hom ⟶
+      pullback (actionRelationSource U G) (actionRelationTarget U G a) :=
+    pullback.map _ _ _ _ (Sigma.ι F p.1) (Sigma.ι F p.2) (𝟙 U)
+      ((Category.comp_id _).trans (hs p.1).symm) ((Category.comp_id _).trans (ht p.2).symm)
+  have hm₁ (p) : m p ≫ pullback.fst _ _ = pullback.fst _ _ ≫ Sigma.ι F p.1 :=
+    pullback.lift_fst _ _ _
+  have hm₂ (p) : m p ≫ pullback.snd _ _ = pullback.snd _ _ ≫ Sigma.ι F p.2 :=
+    pullback.lift_snd _ _ _
+  refine ⟨m, ?_, hm₁, hm₂⟩
+  exact (isUniversalColimit_sigmaCofanOver F).nonempty_isColimit_prod_of_pullbackCone
+    (isUniversalColimit_sigmaCofanOver F) (fun _ ↦ 𝟙 U) (fun i ↦ (a i).asIso.hom)
+    (actionRelationSource U G) (actionRelationTarget U G a)
+    (fun i j ↦ pullback.cone (𝟙 U) (a j).asIso.hom) (fun i j ↦ pullback.isLimit _ _)
+    (pullback.cone _ _) (pullback.isLimit _ _) (d := Cofan.mk _ m) (Iso.refl _) hs ht
+    (fun i j ↦ by simpa [Cofan.inj] using hm₁ (i, j))
+    (fun i j ↦ by simpa [Cofan.inj] using hm₂ (i, j))
+
+/-- There is a composition `R ×[U] R ⟶ R`. -/
 private theorem actionRelationComposition_exists (a : G →* Aut U) :
     ∃ c : pullback (actionRelationSource U G) (actionRelationTarget U G a) ⟶
         actionRelationScheme U G,
@@ -219,97 +227,23 @@ private theorem actionRelationComposition_exists (a : G →* Aut U) :
       c ≫ actionRelationSource U G =
         pullback.snd (actionRelationSource U G) (actionRelationTarget U G a) ≫
           actionRelationSource U G := by
-  let F : G → Over S := fun _ ↦ U
-  let f : G → (U ⟶ U) := fun _ ↦ 𝟙 U
-  let g : G → (U ⟶ U) := fun i ↦ (a i).asIso.hom
-  have hf (i : G) : Sigma.ι F i ≫ actionRelationSource U G = f i := by
-    simp [F, f, actionRelationSource]
-  have hg (i : G) : Sigma.ι F i ≫ actionRelationTarget U G a = g i := by
-    simp [F, g, actionRelationTarget]
-  let P := pullback (actionRelationSource U G) (actionRelationTarget U G a)
-  let m (p : G × G) : pullback (f p.1) (g p.2) ⟶ P :=
-    pullback.map (f p.1) (g p.2) (actionRelationSource U G)
-      (actionRelationTarget U G a) (Sigma.ι F p.1) (Sigma.ι F p.2) (𝟙 U)
-      (by simpa [Category.id_comp] using (hf p.1).symm)
-      (by simpa [Category.id_comp] using (hg p.2).symm)
-  let d : Cofan (fun p : G × G ↦ pullback (f p.1) (g p.2)) :=
-    Cofan.mk P m
-  have hd : IsColimit d := Classical.choice <|
-    (isUniversalColimit_sigmaCofanOver F).nonempty_isColimit_prod_of_pullbackCone
-      (isUniversalColimit_sigmaCofanOver F) f g (actionRelationSource U G)
-      (actionRelationTarget U G a)
-      (fun i j ↦ pullback.cone (f i) (g j))
-      (fun i j ↦ pullback.isLimit (f i) (g j))
-      (pullback.cone (actionRelationSource U G) (actionRelationTarget U G a))
-      (pullback.isLimit (actionRelationSource U G) (actionRelationTarget U G a))
-      (d := d) (Iso.refl P) hf hg
-      (by
-        intro i j
-        simp [Cofan.inj, d, m, pullback.map])
-      (by
-        intro i j
-        simp [Cofan.inj, d, m, pullback.map])
-  have hmFst (i j : G) :
-      m (i, j) ≫ pullback.fst (actionRelationSource U G)
-          (actionRelationTarget U G a) =
-        pullback.fst (f i) (g j) ≫ Sigma.ι F i := by
-    simp [m, pullback.map]
-  have hmSnd (i j : G) :
-      m (i, j) ≫ pullback.snd (actionRelationSource U G)
-          (actionRelationTarget U G a) =
-        pullback.snd (f i) (g j) ≫ Sigma.ι F j := by
-    simp [m, pullback.map]
-  let c : P ⟶ actionRelationScheme U G :=
-    Cofan.IsColimit.desc hd fun p ↦
-      pullback.snd (f p.1) (g p.2) ≫ Sigma.ι F (p.1 * p.2)
-  refine ⟨c, ?_, ?_⟩
-  · apply Cofan.IsColimit.hom_ext hd
-    rintro ⟨i, j⟩
-    change (d.inj (i, j) ≫ c) ≫ actionRelationTarget U G a =
-      (d.inj (i, j) ≫ pullback.fst (actionRelationSource U G)
-        (actionRelationTarget U G a)) ≫ actionRelationTarget U G a
-    rw [Cofan.IsColimit.fac hd]
-    change (pullback.snd (f i) (g j) ≫ Sigma.ι F (i * j)) ≫
-        actionRelationTarget U G a =
-      (m (i, j) ≫ pullback.fst (actionRelationSource U G)
-          (actionRelationTarget U G a)) ≫ actionRelationTarget U G a
-    have hmul : (a (i * j)).asIso.hom = (a j).asIso.hom ≫ (a i).asIso.hom := by
-      rw [a.map_mul i j, Aut.mul_asIso]
-      rfl
-    calc
-      (pullback.snd (f i) (g j) ≫ Sigma.ι F (i * j)) ≫
-          actionRelationTarget U G a =
-        pullback.snd (f i) (g j) ≫ (a (i * j)).asIso.hom := by
-          rw [Category.assoc, actionRelationTarget, Sigma.ι_comp_desc]
-      _ = pullback.snd (f i) (g j) ≫ ((a j).asIso.hom ≫ (a i).asIso.hom) := by rw [hmul]
-      _ = pullback.fst (f i) (g j) ≫ (a i).asIso.hom := by
-          have hbase : pullback.fst (f i) (g j) =
-              pullback.snd (f i) (g j) ≫ (a j).asIso.hom := by
-            simpa [f, g] using
-              (pullback.condition : pullback.fst (f i) (g j) ≫ f i =
-                pullback.snd (f i) (g j) ≫ g j)
-          rw [← Category.assoc, ← hbase]
-      _ = (m (i, j) ≫ pullback.fst (actionRelationSource U G)
-          (actionRelationTarget U G a)) ≫ actionRelationTarget U G a := by
-          rw [hmFst, Category.assoc, actionRelationTarget, Sigma.ι_comp_desc]
-  · apply Cofan.IsColimit.hom_ext hd
-    rintro ⟨i, j⟩
-    change (d.inj (i, j) ≫ c) ≫ actionRelationSource U G =
-      (d.inj (i, j) ≫ pullback.snd (actionRelationSource U G)
-        (actionRelationTarget U G a)) ≫ actionRelationSource U G
-    rw [Cofan.IsColimit.fac hd]
-    change (pullback.snd (f i) (g j) ≫ Sigma.ι F (i * j)) ≫
-        actionRelationSource U G =
-      (m (i, j) ≫ pullback.snd (actionRelationSource U G)
-          (actionRelationTarget U G a)) ≫ actionRelationSource U G
-    rw [hmSnd]
-    change pullback.snd (f i) (g j) ≫
-        (Sigma.ι F (i * j) ≫ Sigma.desc (fun _ : G ↦ 𝟙 U)) =
-      pullback.snd (f i) (g j) ≫
-        (Sigma.ι F j ≫ Sigma.desc (fun _ : G ↦ 𝟙 U))
-    rw [Sigma.ι_comp_desc, Sigma.ι_comp_desc]
+  obtain ⟨m, ⟨hd⟩, hm₁, hm₂⟩ := exists_isColimit_pullback U G a
+  let c := Cofan.IsColimit.desc hd fun p ↦ pullback.snd (𝟙 U) (a p.2).asIso.hom ≫
+    Sigma.ι (fun _ : G ↦ U) (p.1 * p.2)
+  have hc (p) : m p ≫ c = pullback.snd (𝟙 U) (a p.2).asIso.hom ≫
+      Sigma.ι (fun _ : G ↦ U) (p.1 * p.2) := Cofan.IsColimit.fac hd _ p
+  refine ⟨c, Cofan.IsColimit.hom_ext hd _ _ fun p ↦ ?_, Cofan.IsColimit.hom_ext hd _ _ fun p ↦ ?_⟩
+  · have hmul : (a (p.1 * p.2)).asIso.hom = (a p.2).asIso.hom ≫ (a p.1).asIso.hom :=
+      congrArg (fun f : Aut U ↦ f.asIso.hom) (a.map_mul _ _)
+    change m p ≫ c ≫ _ = m p ≫ _ ≫ _
+    rw [reassoc_of% (hc p), reassoc_of% (hm₁ p), actionRelationTarget, Sigma.ι_comp_desc,
+      Sigma.ι_comp_desc, hmul, ← pullback.condition_assoc, Category.id_comp]
+  · change m p ≫ c ≫ _ = m p ≫ _ ≫ _
+    rw [reassoc_of% (hc p), reassoc_of% (hm₂ p), actionRelationSource, Sigma.ι_comp_desc,
+      Sigma.ι_comp_desc]
 
 omit [Group G] in
+/-- A field-valued point of `R` lies in one summand. -/
 private theorem actionRelationFieldPoint_factors {k : Type u} [Field k]
     (z : Spec (.of k) ⟶ (actionRelationScheme U G).left) :
     ∃ g : G, ∃ z' : Spec (.of k) ⟶ U.left,
@@ -325,11 +259,13 @@ private theorem actionRelationFieldPoint_factors {k : Type u} [Field k]
   let z' := IsOpenImmersion.lift (Sigma.ι (fun _ : G ↦ U.left) g) z'' hrange
   exact ⟨g, z', (IsOpenImmersion.lift_fac _ _ _).symm⟩
 
+/-- The inclusion of the summand of `g`, as a morphism of schemes. -/
 private def actionRelationUnderlyingInclusion (g : G) :
     U.left ⟶ (actionRelationScheme U G).left :=
   (Over.forget S).map (Sigma.ι (fun _ : G ↦ U) g)
 
 omit [Group G] in
+/-- The source is the identity on each summand. -/
 private theorem actionRelationUnderlyingInclusion_source (g : G) :
     actionRelationUnderlyingInclusion U G g ≫ (actionRelationSource U G).left =
       𝟙 U.left := by
@@ -338,6 +274,7 @@ private theorem actionRelationUnderlyingInclusion_source (g : G) :
   rw [← (Over.forget S).map_comp]
   exact congrArg Over.Hom.left (Sigma.ι_comp_desc (fun _ : G ↦ 𝟙 U) g)
 
+/-- The target is the action of `g` on the summand of `g`. -/
 private theorem actionRelationUnderlyingInclusion_target (a : G →* Aut U) (g : G) :
     actionRelationUnderlyingInclusion U G g ≫ (actionRelationTarget U G a).left =
       (a g).asIso.hom.left := by
@@ -347,6 +284,7 @@ private theorem actionRelationUnderlyingInclusion_target (a : G →* Aut U) (g :
   exact congrArg Over.Hom.left (Sigma.ι_comp_desc (fun g : G ↦ (a g).asIso.hom) g)
 
 omit [Small.{u} G] in
+/-- An element that fixes a field-valued point is `1`. -/
 private theorem actionRelation_fixedPoint_forces_identity (a : G →* Aut U)
     (ha : ActsNontriviallyOnFixedResidueFields U G a)
     {k : Type u} [Field k] (z : Spec (.of k) ⟶ U.left) (g : G)
@@ -360,7 +298,7 @@ private theorem actionRelation_fixedPoint_forces_identity (a : G →* Aut U)
   have hres' : (a g).asIso.hom.left.residueFieldMap x =
       (U.left.residueFieldCongr hx).hom := by
     let lam := (E z).2
-    let : Mono lam := ConcreteCategory.mono_of_injective lam (RingHom.injective lam.hom)
+    have : Mono lam := ConcreteCategory.mono_of_injective lam (RingHom.injective lam.hom)
     have hcomp : (a g).asIso.hom.left.residueFieldMap x ≫ lam =
         (U.left.residueFieldCongr hx).hom ≫ lam := hres
     exact (cancel_mono lam).mp hcomp
@@ -368,13 +306,13 @@ private theorem actionRelation_fixedPoint_forces_identity (a : G →* Aut U)
   exact ha g x hx hne hres'
 
 omit [Small.{u} G] in
+/-- Two elements that agree on a field-valued point are equal. -/
 private theorem actionRelation_eq_of_comp_eq (a : G →* Aut U)
     (ha : ActsNontriviallyOnFixedResidueFields U G a)
     {k : Type u} [Field k] (z : Spec (.of k) ⟶ U.left) {g h : G}
     (hgh : z ≫ (a g).asIso.hom.left = z ≫ (a h).asIso.hom.left) : g = h := by
-  have hmul : (a (h⁻¹ * g)).asIso.hom.left = (a g).asIso.hom.left ≫ (a h⁻¹).asIso.hom.left := by
-    rw [a.map_mul, Aut.mul_asIso]
-    rfl
+  have hmul : (a (h⁻¹ * g)).asIso.hom.left = (a g).asIso.hom.left ≫ (a h⁻¹).asIso.hom.left :=
+    congrArg (fun f : Aut U ↦ f.asIso.hom.left) (a.map_mul _ _)
   have hcancelOver : (a h).asIso.hom ≫ (a h⁻¹).asIso.hom = 𝟙 U := by
     rw [a.map_inv h, Aut.inv_asIso]
     exact Iso.hom_inv_id _
@@ -384,52 +322,42 @@ private theorem actionRelation_eq_of_comp_eq (a : G →* Aut U)
     rw [hmul, ← Category.assoc, hgh, Category.assoc, hcancel, Category.comp_id])
   exact (inv_mul_eq_one.mp hd).symm
 
+omit [Group G] in
+/-- A field-valued point of `R` is a field-valued point of `U` in one summand. -/
+private theorem exists_eq_comp_actionRelationUnderlyingInclusion {k : Type u} [Field k]
+    (t : Spec (.of k) ⟶ (actionRelationScheme U G).left) :
+    ∃ (g : G) (z : Spec (.of k) ⟶ U.left), t = z ≫ actionRelationUnderlyingInclusion U G g := by
+  obtain ⟨g, z, hfac⟩ := actionRelationFieldPoint_factors U G t
+  refine ⟨g, z, ?_⟩
+  rw [actionRelationUnderlyingInclusion, ← actionRelationUnderlyingIso_inv_ι, ← Category.assoc,
+    ← hfac, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
+/-- A point of `R` over a field is determined by its source and target. -/
 private theorem actionRelationFieldPoint_injective (a : G →* Aut U)
     (ha : ActsNontriviallyOnFixedResidueFields U G a)
-    {k : Type u} [Field k] [IsAlgClosed k]
-    (p : Spec (.of k) ⟶ S)
+    {k : Type u} [Field k] (p : Spec (.of k) ⟶ S)
     (r s : Over.mk p ⟶ actionRelationScheme U G)
     (h : r ≫ actionRelation U G a = s ≫ actionRelation U G a) : r = s := by
-  have hfac (t : Over.mk p ⟶ actionRelationScheme U G) :
-      ∃ g : G, ∃ z : Spec (.of k) ⟶ U.left,
-        t.left = z ≫ actionRelationUnderlyingInclusion U G g := by
-    obtain ⟨g, z, hfac⟩ := actionRelationFieldPoint_factors U G t.left
-    refine ⟨g, z, ?_⟩
-    calc
-      t.left = t.left ≫ (actionRelationUnderlyingIso U G).hom ≫
-          (actionRelationUnderlyingIso U G).inv := by simp
-      _ = z ≫ Sigma.ι (fun _ : G ↦ U.left) g ≫
-          (actionRelationUnderlyingIso U G).inv :=
-            congrArg (fun f ↦ f ≫ (actionRelationUnderlyingIso U G).inv) hfac
-      _ = z ≫ actionRelationUnderlyingInclusion U G g := by
-          rw [actionRelationUnderlyingIso_inv_ι, actionRelationUnderlyingInclusion]
-  obtain ⟨g, z, hr⟩ := hfac r
-  obtain ⟨hidx, w, hs⟩ := hfac s
+  obtain ⟨g, z, hr⟩ := exists_eq_comp_actionRelationUnderlyingInclusion U G r.left
+  obtain ⟨g', w, hs⟩ := exists_eq_comp_actionRelationUnderlyingInclusion U G s.left
   have ht : r ≫ actionRelationTarget U G a = s ≫ actionRelationTarget U G a := by
-    simpa [actionRelation, PreRelation.target] using congrArg (fun f ↦ f ≫ prod.fst) h
-  have hsrel : r ≫ actionRelationSource U G = s ≫ actionRelationSource U G := by
-    simpa [actionRelation, PreRelation.source] using congrArg (fun f ↦ f ≫ prod.snd) h
+    simpa [actionRelation, PreRelation.target] using congrArg (· ≫ prod.fst) h
+  have hsrc : r ≫ actionRelationSource U G = s ≫ actionRelationSource U G := by
+    simpa [actionRelation, PreRelation.source] using congrArg (· ≫ prod.snd) h
   have hz : z = w := by
-    calc
-      z = r.left ≫ (actionRelationSource U G).left := by
-        rw [hr, Category.assoc, actionRelationUnderlyingInclusion_source]
-        simp
-      _ = s.left ≫ (actionRelationSource U G).left := congrArg Over.Hom.left hsrel
-      _ = w := by
-        rw [hs, Category.assoc, actionRelationUnderlyingInclusion_source]
-        simp
-  have hact : z ≫ (a g).asIso.hom.left = z ≫ (a hidx).asIso.hom.left := by
-    calc
-      z ≫ (a g).asIso.hom.left = r.left ≫ (actionRelationTarget U G a).left := by
-        rw [hr, Category.assoc, actionRelationUnderlyingInclusion_target]
-      _ = s.left ≫ (actionRelationTarget U G a).left := congrArg Over.Hom.left ht
-      _ = w ≫ (a hidx).asIso.hom.left := by
-        rw [hs, Category.assoc, actionRelationUnderlyingInclusion_target]
-      _ = z ≫ (a hidx).asIso.hom.left := by rw [hz]
-  have hidx_eq : hidx = g := (actionRelation_eq_of_comp_eq U G a ha z hact).symm
+    have h' : r.left ≫ (actionRelationSource U G).left = s.left ≫ (actionRelationSource U G).left :=
+      congrArg Over.Hom.left hsrc
+    rwa [hr, hs, Category.assoc, Category.assoc, actionRelationUnderlyingInclusion_source,
+      actionRelationUnderlyingInclusion_source, Category.comp_id, Category.comp_id] at h'
+  have hact : z ≫ (a g).asIso.hom.left = z ≫ (a g').asIso.hom.left := by
+    have h' : r.left ≫ (actionRelationTarget U G a).left =
+        s.left ≫ (actionRelationTarget U G a).left := congrArg Over.Hom.left ht
+    rwa [hr, hs, Category.assoc, Category.assoc, actionRelationUnderlyingInclusion_target,
+      actionRelationUnderlyingInclusion_target, ← hz] at h'
   apply Over.OverMorphism.ext
-  rw [hr, hs, hz, hidx_eq]
+  rw [hr, hs, hz, actionRelation_eq_of_comp_eq U G a ha z hact]
 
+/-- The relation is an equivalence relation on the points over `S` with values in a scheme `T`. -/
 private theorem actionRelation_rel_equivalence (a : G →* Aut U) (T : Over S) :
     Equivalence ((actionRelation U G a).Rel (T := T)) := by
   have hs := actionRelation_source_eq U G a
@@ -455,6 +383,8 @@ private theorem actionRelation_rel_equivalence (a : G →* Aut U) (T : Over S) :
     · rw [ht, Category.assoc, hct, pullback.lift_fst_assoc, ← ht, hrx]
     · rw [hs, Category.assoc, hcs, pullback.lift_snd_assoc, ← hs, hsz]
 
+/-- There is a composition of the relation, in terms of the source and target of `actionRelation`.
+-/
 private theorem actionRelation_comp_exists (a : G →* Aut U) :
     ∃ c : pullback (actionRelation U G a).source (actionRelation U G a).target ⟶
         actionRelationScheme U G,
@@ -472,16 +402,16 @@ private theorem actionRelation_comp_exists (a : G →* Aut U) :
     exact actionRelationComposition_exists U G a
   exact key _ _ (actionRelation_source_eq U G a) (actionRelation_target_eq U G a)
 
-/-- The graph relation of an action whose stabilizers act faithfully on residue fields is an
-étale equivalence relation. -/
+/-- If no `g ≠ 1` fixes a point of `U` together with its residue field, then the relation of the
+action is an étale equivalence relation. -/
 @[stacks 02Z2 "étale equivalence relation"]
 theorem actionRelation_isEtaleEquivalenceRelation (a : G →* Aut U)
     (ha : ActsNontriviallyOnFixedResidueFields U G a) :
     IsEtaleEquivalenceRelation (actionRelation U G a) := by
   have hs := actionRelation_source_eq U G a
   have ht := actionRelation_target_eq U G a
-  let : Etale (actionRelation U G a).source.left := actionRelationSource_etale U G a
-  let : Etale (actionRelation U G a).target.left := actionRelationTarget_etale U G a
+  have : Etale (actionRelation U G a).source.left := actionRelationSource_etale U G a
+  have : Etale (actionRelation U G a).target.left := actionRelationTarget_etale U G a
   have hpoints (k : Type u) [Field k] [IsAlgClosed k] (p : Spec (.of k) ⟶ S) :
       Function.Injective (fun r : Over.mk p ⟶ actionRelationScheme U G ↦
         r ≫ actionRelation U G a) ∧
@@ -491,10 +421,10 @@ theorem actionRelation_isEtaleEquivalenceRelation (a : G →* Aut U)
       AlgebraicGeometry.Unramified f.left :=
     ⟨fun x ↦ ((etaleAt_iff_smoothAt_and_unramifiedAt f.left x).mp
       ((etale_iff_forall_etaleAt f.left).mp inferInstance x)).2⟩
-  let : AlgebraicGeometry.Unramified (actionRelation U G a).source.left := unram _
-  let : AlgebraicGeometry.Unramified (actionRelation U G a).target.left := unram _
+  have : AlgebraicGeometry.Unramified (actionRelation U G a).source.left := unram _
+  have : AlgebraicGeometry.Unramified (actionRelation U G a).target.left := unram _
   obtain ⟨c', hct', hcs'⟩ := actionRelation_comp_exists U G a
-  let : IsEquivalenceRelation (actionRelation U G a).target
+  have : IsEquivalenceRelation (actionRelation U G a).target
       (actionRelation U G a).source :=
     isEquivalenceRelation_of_unramified
       (actionRelation U G a) hpoints
@@ -510,21 +440,19 @@ theorem actionRelation_isEtaleEquivalenceRelation (a : G →* Aut U)
 variable (B : BigFppfSite.{u}) (hS : B.Contains S)
 variable (V : BigFppfOver B S hS)
 
-/-- The underlying scheme over `S` of an object of a big fppf site over `S`. -/
+/-- The scheme over `S` underlying an object of the big fppf site of `S`. -/
 abbrev underlyingOver : Over S := (Over.post B.inclusion).obj V
 
 section SiteRelation
 
 variable (hR : B.Contains (actionRelationScheme (underlyingOver B hS V) G).left)
 
-/-- The relation scheme of a group action, as an object of a big fppf site large enough to
-contain it. -/
+/-- The scheme `R` as an object of a big fppf site that contains it. -/
 def siteActionRelationScheme : BigFppfOver B S hS :=
   Over.mk (ObjectProperty.homMk
     (actionRelationScheme (underlyingOver B hS V) G).hom : B.obj hR ⟶ B.obj hS)
 
-/-- The target map of the graph relation of a group action, as a morphism in a big fppf
-site. -/
+/-- The target `R ⟶ V` in the big fppf site of `S`. -/
 def siteActionRelationTarget (a : G →* Aut (underlyingOver B hS V)) :
     siteActionRelationScheme G B hS V hR ⟶ V :=
   Over.homMk (ObjectProperty.homMk
@@ -532,8 +460,7 @@ def siteActionRelationTarget (a : G →* Aut (underlyingOver B hS V)) :
       apply ObjectProperty.hom_ext
       exact (actionRelationTarget (underlyingOver B hS V) G a).w)
 
-/-- The source map of the graph relation of a group action, as a morphism in a big fppf
-site. -/
+/-- The source `R ⟶ V` in the big fppf site of `S`. -/
 def siteActionRelationSource :
     siteActionRelationScheme G B hS V hR ⟶ V :=
   Over.homMk (ObjectProperty.homMk
@@ -544,5 +471,3 @@ def siteActionRelationSource :
 end SiteRelation
 
 end AlgebraicGeometry.Space
-
-end

@@ -2,42 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/HomRestrictScalarsTransportClass.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarRestrictionTransport
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransportReconciliation
+public import Preliminaries.MoreOnAlgebra.TensorMateUnit
+public import Preliminaries.MoreOnAlgebra.KFlatKInjectiveJoin
+public import Preliminaries.MoreOnAlgebra.HomRestrictScalarsComponent
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransport
 public import Preliminaries.MoreOnAlgebra.TensorCovariantKFlatLift
-import all Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarRestrictionComponent
 
 /-!
 # The transported restriction comparison of [stacks 0E1W] at a class
 
-This file values the comparison `δ` of [stacks 0E1W], followed by the counit of the scalar lift
-over `R`, at the class of a cochain complex: with a morphism `g` in front, with the object of
-`D(ULift A)` presented by a morphism `ψ` to the class of a cochain complex `Z`, and with the
-factorization of derived restriction along the scalar lift `f'` of the ring map as the trailing
-factor, the shape in which the factor `p` of
-`Dualizing.tensorBaseChangeMor_eq_iff_scalarLiftEvaluation` ends. The component formula
-`DCAG.DerivedHom.BaseChange.scalarRestrictionIso_hom_app_Q` for `δ` is the input.
-
-The result is a composite whose only factor over the lift of `R` is `DerivedCategory.Q` of an
-explicit chain map, `DCAG.DerivedHom.BaseChange.scalarRestrictionChainComparison`: the two
-evident comparisons of restriction functors, lifted, and the inverse unit of the equivalence of
-complexes that both scalar lifts localize. Everything before it is `E.functor` of a morphism of
-`D(R)` followed by the scalar-lift presentation `DCAG.DerivedHom.BaseChange.scalarLiftQObjIso`.
-
-Nothing is registered and no caveat is lifted. Both hypotheses of
-`Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor` remain open; in particular the
-comparison identity `h` is untouched, and its frontier remains
-`Dualizing.tensorComparisonCompatibility_of_kFlat_tail`.
+The comparison `δ` of [stacks 0E1W], followed by the counit of the scalar lift over `R`, is computed
+at the class of a cochain complex.
 
 ## Main results
 
-* `DCAG.DerivedHom.BaseChange.scalarRestrictionChainComparison` -- the chain map the
-  bookkeeping collapses to: the two comparisons of restriction functors, lifted, then the inverse
-  unit of the equivalence of complexes.
+* `DCAG.DerivedHom.BaseChange.scalarRestrictionChainComparison` -- the two comparisons of
+  restriction functors, lifted, then the inverse unit of the equivalence of complexes.
 * `DCAG.DerivedHom.BaseChange.functor_map_scalarEquivalenceInverseFactors_inv_comp_counit` --
   the inverse factorization of the scalar lift over `R`, followed by the counit of that lift at a
   class: the scalar-lift presentation of the class and the localized inverse unit.
@@ -48,22 +32,6 @@ comparison identity `h` is untouched, and its frontier remains
   presentation followed by one localized chain map.
 * `DCAG.DerivedHom.BaseChange.scalarRestrictionIso_hom_comp_counit_comp_eq` -- the same at an
   arbitrary object presented by a morphism to a class.
-
-## Implementation notes
-
-The two reassociations the chain needs are performed by stating the abstract steps with the
-associativity the next step consumes: the naturality step ends in
-`(g ≫ U.map (S.inverse.map ψ)) ≫ δ.hom.app _`, which is the left-hand side of the valuation at a
-class, and the valuation itself peels its two trailing factors through
-`DCAG.DerivedHom.BaseChange.map_comp_comp_eq_of_comp_eq`, a two-line fact about a functor whose
-hypothesis is the identity being peeled.  No rewriting happens inside a composite of six
-comparison components.
-
-`DCAG.DerivedHom.BaseChange.scalarRestrictionIso_hom_app_Q` and
-`DCAG.DerivedHom.BaseChange.scalarLiftQObjIso` spell the same objects through `Functor.comp` and
-through nested `Functor.obj`, so the instantiation of the naturality lemma carries a type
-ascription pinning the nested spelling; without it the rewrite reports that it cannot find a
-pattern that is printed verbatim.
 
 ## References
 
@@ -83,7 +51,7 @@ universe u v uR uA uM u₁ u₂ u₃ u₄ v₁ v₂ v₃ v₄
 
 namespace DCAG.DerivedHom.BaseChange
 
-/-- **Peeling a trailing factor off a functor applied to a composite.**  If the image of `s`
+/-- Peeling a trailing factor off a functor applied to a composite.  If the image of `s`
 followed by `c` is `r`, then the image of `h₀ ≫ s` followed by `c` is the image of `h₀` followed by
 `r`. -/
 private theorem map_comp_comp_eq_of_comp_eq {C : Type u₁} {C' : Type u₃} [Category.{v₁} C]
@@ -92,7 +60,7 @@ private theorem map_comp_comp_eq_of_comp_eq {C : Type u₁} {C' : Type u₃} [Ca
     F.map (h₀ ≫ s) ≫ c = F.map h₀ ≫ r := by
   rw [← hr, CategoryTheory.Functor.map_comp, Category.assoc]
 
-/-- **An inverse presentation of the target absorbed into the counit of an equivalence.**  For
+/-- An inverse presentation of the target absorbed into the counit of an equivalence.  For
 `e : P ≅ P'` and `h` landing in the inverse image of `P'`, the image of `h` followed by the inverse
 image of `e.inv`, then the counit at `P` and `e.hom`, is the image of `h` followed by the counit at
 `P'`. -/
@@ -107,7 +75,7 @@ private theorem functor_map_comp_inverse_map_inv_comp_counit {C : Type u₁} {C'
     ← Category.assoc (E.functor.map (E.inverse.map e.inv)), hn, Category.assoc,
     Iso.inv_hom_id, Category.comp_id]
 
-/-- **A comparison at an object moved to a class, with a tail.**  Over variable categories: a
+/-- A comparison at an object moved to a class, with a tail.  Over variable categories: a
 comparison `δ` at `Y`, followed by the counit of `E`, the image under `V` of a morphism
 `ψ : Y ⟶ Y₀` and any further morphism, is the same with `ψ` restricted into the prefix and `δ`
 read at `Y₀`. -/
@@ -136,19 +104,9 @@ private theorem functor_map_comp_delta_hom_app_comp_counit_comp
   simp only [Category.assoc, CategoryTheory.Functor.map_comp]
   rw [hcore]
 
-/-- **The inverse factorization of the scalar lift, followed by the counit of the lift, at a
-class.**
-
-`DCAG.DerivedHom.BaseChange.scalarEquivalenceInverseFactors` read backwards at a cochain complex
-`W` of modules over the lifted ring, pushed forward by the lift and followed by the counit of the
-lift, is the scalar-lift presentation
-`DCAG.DerivedHom.BaseChange.scalarLiftQObjIso` of the restriction of `W` followed by the
-localized inverse unit of the equivalence of complexes.
-
-This is
-`DCAG.DerivedHom.ScalarTransportedInternalHom.derivedScalarEquivalence_symm_counit_app_Q` with
-its leading factor cancelled. -/
-public theorem functor_map_scalarEquivalenceInverseFactors_inv_comp_counit (B : Type u)
+/-- The inverse factorization of the scalar lift, followed by the counit of the lift, at a
+class. -/
+theorem functor_map_scalarEquivalenceInverseFactors_inv_comp_counit (B : Type u)
     [CommRing B] (W : CochainComplex (ModuleCat.{max u v} (ULift.{v} B)) ℤ) :
     (scalarEquivalence.{u, v} B).functor.map
           ((scalarEquivalenceInverseFactors.{u, v} B).inv.app W) ≫
@@ -173,10 +131,10 @@ public theorem functor_map_scalarEquivalenceInverseFactors_inv_comp_counit (B : 
     rw [← CategoryTheory.Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id]
   rw [hc, ← Category.assoc, h1, Category.id_comp]
 
-/-- **Naturality of the scalar-lift presentation.**  A localized chain map pushed forward by the
+/-- Naturality of the scalar-lift presentation.  A localized chain map pushed forward by the
 scalar lift, followed by the scalar-lift presentation of its target, is the presentation of its
 source followed by the localization of the degreewise restriction of the chain map. -/
-public theorem scalarEquivalence_functor_map_Q_map_comp_scalarLiftQObjIso (B : Type u)
+theorem scalarEquivalence_functor_map_Q_map_comp_scalarLiftQObjIso (B : Type u)
     [CommRing B] {Y₁ Y₂ : CochainComplex (ModuleCat.{max u v} B) ℤ} (γ : Y₁ ⟶ Y₂) :
     (scalarEquivalence.{u, v} B).functor.map (DerivedCategory.Q.map γ) ≫
         (scalarLiftQObjIso.{u, v} B Y₂).hom =
@@ -187,14 +145,37 @@ public theorem scalarEquivalence_functor_map_Q_map_comp_scalarLiftQObjIso (B : T
   (ModuleCat.restrictScalars.{max u v}
     (ULift.ringEquiv : ULift.{v} B ≃+* B).toRingHom).mapDerivedCategoryFactors.hom.naturality γ
 
-/-- **The chain map the scalar-lift bookkeeping of [stacks 0E1W] collapses to.**
+/-- The comparison of restriction along `f` after the inverse lift of `A` with the inverse lift of
+`R` after restriction along the lifted ring map, on a complex. -/
+def scalarRestrictionChainMap {R : Type uR} {A : Type uA} [CommRing R] [CommRing A]
+    (f : R →+* A) (Z : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{max uR uA uM} A)) ℤ) :
+    ((ModuleCat.restrictScalars.{max uR uA uM} f).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+        (((ModuleCat.restrictScalars.{max uR uA uM}
+            (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj Z) ⟶
+      ((ModuleCat.restrictScalars.{max uR uA uM}
+          (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).symm.toRingHom).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj
+          (((ModuleCat.restrictScalars.{max uR uA uM}
+              (((ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom.comp f).comp
+                (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).toRingHom)).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj Z) :=
+  (Functor.mapHomologicalComplexCompIso
+      (ModuleCat.restrictScalarsComp f
+        (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).symm
+      (ComplexShape.up ℤ)).hom.app Z ≫
+    (Functor.mapHomologicalComplexCompIso
+        (ModuleCat.restrictScalarsComp'
+          (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).symm.toRingHom
+          (((ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom.comp f).comp
+            (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).toRingHom)
+          (((ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).comp f)
+          (RingHom.ext fun _ ↦ rfl)).symm
+        (ComplexShape.up ℤ)).inv.app Z
 
-Restricting a complex of modules over the lift of `A` along the lift of `A`, then along `f`, then
-lifting to the lift of `R`, and restricting it along the lifted ring map `f'` are two descriptions
-of the same degreewise restriction.  This is the comparison between them: the two evident
-comparisons of composites of restriction functors, lifted to the lift of `R`, followed by the
-inverse unit of the equivalence of complexes that the scalar lift over `R` localizes. -/
-public def scalarRestrictionChainComparison {R : Type uR} {A : Type uA} [CommRing R] [CommRing A]
+/-- The two comparisons of restriction functors, lifted, followed by the inverse unit of the
+equivalence of complexes. -/
+def scalarRestrictionChainComparison {R : Type uR} {A : Type uA} [CommRing R] [CommRing A]
     (f : R →+* A) (Z : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{max uR uA uM} A)) ℤ) :
     (((ModuleCat.restrictScalars.{max uR uA uM}
           (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).toRingHom).mapHomologicalComplex
@@ -210,36 +191,63 @@ public def scalarRestrictionChainComparison {R : Type uR} {A : Type uA} [CommRin
         (ComplexShape.up ℤ)).obj Z :=
   ((ModuleCat.restrictScalars.{max uR uA uM}
       (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).toRingHom).mapHomologicalComplex
-    (ComplexShape.up ℤ)).map
-      ((Functor.mapHomologicalComplexCompIso
-          (ModuleCat.restrictScalarsComp f
-            (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).symm
-          (ComplexShape.up ℤ)).hom.app Z ≫
-        (Functor.mapHomologicalComplexCompIso
-            (ModuleCat.restrictScalarsComp'
-              (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).symm.toRingHom
-              (((ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom.comp f).comp
-                (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).toRingHom)
-              (((ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).comp f)
-              (RingHom.ext fun _ => rfl)).symm
-            (ComplexShape.up ℤ)).inv.app Z) ≫
+    (ComplexShape.up ℤ)).map (scalarRestrictionChainMap.{uR, uA, uM} f Z) ≫
     (uliftComplexEquivalence.{uR, max uR uA uM} R).unitIso.inv.app
       (((ModuleCat.restrictScalars.{max uR uA uM}
           (((ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom.comp f).comp
             (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).toRingHom)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj Z)
 
-/-- **The comparison of [stacks 0E1W] at a class, with the counit and the factorization of
-derived restriction along the lifted ring map.**
+/-- The image of the comparison of complexes under the lift of `R`, followed by the counit, is the
+presentation of the lift followed by `scalarRestrictionChainComparison`. -/
+private theorem functor_map_scalarRestrictionChainMap_comp_counit {R : Type uR} {A : Type uA}
+    [CommRing R] [CommRing A] (f : R →+* A)
+    (Z : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{max uR uA uM} A)) ℤ) :
+    (scalarEquivalence.{uR, max uR uA uM} R).functor.map
+          (DerivedCategory.Q.map (scalarRestrictionChainMap.{uR, uA, uM} f Z) ≫
+            (scalarEquivalenceInverseFactors.{uR, max uR uA uM} R).inv.app _) ≫
+        (scalarEquivalence.{uR, max uR uA uM} R).counitIso.hom.app (DerivedCategory.Q.obj _) =
+      (scalarLiftQObjIso.{uR, max uR uA uM} R _).hom ≫
+        DerivedCategory.Q.map (scalarRestrictionChainComparison.{uR, uA, uM} f Z) := by
+  rw [CategoryTheory.Functor.map_comp, Category.assoc,
+    functor_map_scalarEquivalenceInverseFactors_inv_comp_counit.{uR, max uR uA uM} R,
+    ← Category.assoc, scalarEquivalence_functor_map_Q_map_comp_scalarLiftQObjIso.{uR,
+      max uR uA uM} R, Category.assoc]
+  exact congrArg (_ ≫ ·) (CategoryTheory.Functor.map_comp ..).symm
 
-At the class of a cochain complex `Z` of modules over the lift of `A`, the comparison `δ` of
-[stacks 0E1W] preceded by any morphism `g`, then the counit of the scalar lift over `R`, then the
-factorization of derived restriction along the lifted ring map `f'`, is: `g` followed by the two
-leading comparison factors -- the inverse scalar lift over `A` restricted along `f`, and the
-factorization of derived restriction along `f` -- pushed forward by the scalar lift over `R`, then
-the scalar-lift presentation of the twice-restricted complex, then
-`DerivedCategory.Q` of `DCAG.DerivedHom.BaseChange.scalarRestrictionChainComparison`. -/
-public theorem scalarRestrictionIso_hom_app_Q_comp_counit {R : Type uR} {A : Type uA}
+/-- A morphism followed by the comparison of [stacks 0E1W] at a class, by the factorizations of the
+derived restrictions. -/
+private theorem scalarRestrictionIso_hom_app_Q_eq {R : Type uR} {A : Type uA}
+    [CommRing R] [CommRing A] (f : R →+* A)
+    (Z : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{max uR uA uM} A)) ℤ) :
+    ∀ (X : DerivedCategory (ModuleCat.{max uR uA uM} R))
+      (g : X ⟶ (ModuleCat.restrictScalars.{max uR uA uM} f).mapDerivedCategory.obj
+        ((scalarEquivalence.{uA, max uR uA uM} A).inverse.obj (DerivedCategory.Q.obj Z))),
+    g ≫ (scalarRestrictionIso.{uR, uA, uM} f).hom.app (DerivedCategory.Q.obj Z) =
+      (((g ≫ (ModuleCat.restrictScalars.{max uR uA uM} f).mapDerivedCategory.map
+                ((scalarEquivalenceInverseFactors.{uA, max uR uA uM} A).hom.app Z) ≫
+              (ModuleCat.restrictScalars.{max uR uA uM} f).mapDerivedCategoryFactors.hom.app
+                (((ModuleCat.restrictScalars.{max uR uA uM}
+                    (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+*
+                      A).symm.toRingHom).mapHomologicalComplex (ComplexShape.up ℤ)).obj Z)) ≫
+            DerivedCategory.Q.map (scalarRestrictionChainMap.{uR, uA, uM} f Z)) ≫
+          (scalarEquivalenceInverseFactors.{uR, max uR uA uM} R).inv.app
+            (((ModuleCat.restrictScalars.{max uR uA uM}
+              (((ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom.comp f).comp
+                (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).toRingHom)).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj Z)) ≫
+        (scalarEquivalence.{uR, max uR uA uM} R).inverse.map
+          ((ModuleCat.restrictScalars.{max uR uA uM}
+              (((ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom.comp f).comp
+                (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+*
+                  R).toRingHom)).mapDerivedCategoryFactors.inv.app Z) := by
+  intro X g
+  rw [scalarRestrictionIso_hom_app_Q.{uR, uA, uM} f Z]
+  simp only [scalarRestrictionChainMap, Category.assoc, CategoryTheory.Functor.map_comp]
+
+/-- The comparison of [stacks 0E1W] at a class, with the counit and the factorization of
+derived restriction along the lifted ring map. -/
+theorem scalarRestrictionIso_hom_app_Q_comp_counit {R : Type uR} {A : Type uA}
     [CommRing R] [CommRing A] (f : R →+* A)
     (Z : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{max uR uA uM} A)) ℤ) :
     let f' : ULift.{max uR uA uM} R →+* ULift.{max uR uA uM} A :=
@@ -280,111 +288,20 @@ public theorem scalarRestrictionIso_hom_app_Q_comp_counit {R : Type uR} {A : Typ
           ((ModuleCat.restrictScalars.{max uR uA uM} f').mapHomologicalComplex
             (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).obj Z) := by
   intro f' X g
-  have hbig : g ≫ (scalarRestrictionIso.{uR, uA, uM} f).hom.app (DerivedCategory.Q.obj Z) =
-      (((g ≫ (ModuleCat.restrictScalars.{max uR uA uM} f).mapDerivedCategory.map
-                ((scalarEquivalenceInverseFactors.{uA, max uR uA uM} A).hom.app Z) ≫
-              ((ModuleCat.restrictScalars.{max uR uA uM} f).mapDerivedCategoryFactors.hom.app
-                (((ModuleCat.restrictScalars.{max uR uA uM} (ULift.ringEquiv : ULift.{max uR uA uM}
-                      A ≃+* A).symm.toRingHom).mapHomologicalComplex
-                  (ComplexShape.up ℤ)).obj Z))) ≫
-            DerivedCategory.Q.map (((Functor.mapHomologicalComplexCompIso
-                  (ModuleCat.restrictScalarsComp f (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+*
-                  A).symm.toRingHom).symm (ComplexShape.up ℤ)).hom.app Z) ≫
-                  ((Functor.mapHomologicalComplexCompIso (ModuleCat.restrictScalarsComp'
-                  (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).symm.toRingHom f'
-                  (((ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).comp f)
-                  (RingHom.ext fun _ => rfl)).symm (ComplexShape.up ℤ)).inv.app Z))) ≫
-          ((scalarEquivalenceInverseFactors.{uR, max uR uA uM} R).inv.app
-            (((ModuleCat.restrictScalars.{max uR uA uM} f').mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj Z))) ≫
-        (scalarEquivalence.{uR, max uR uA uM} R).inverse.map
-          ((ModuleCat.restrictScalars.{max uR uA uM} f').mapDerivedCategoryFactors.inv.app Z) := by
-    rw [scalarRestrictionIso_hom_app_Q.{uR, uA, uM} f Z]
-    simp only [Category.assoc, CategoryTheory.Functor.map_comp]
-    rfl
-  refine (congrArg (fun z => (scalarEquivalence.{uR, max uR uA uM} R).functor.map z ≫
+  refine (congrArg (fun z ↦ (scalarEquivalence.{uR, max uR uA uM} R).functor.map z ≫
       (scalarEquivalence.{uR, max uR uA uM} R).counitIso.hom.app
           ((ModuleCat.restrictScalars.{max uR uA uM} f').mapDerivedCategory.obj
             (DerivedCategory.Q.obj Z)) ≫
         (ModuleCat.restrictScalars.{max uR uA uM} f').mapDerivedCategoryFactors.hom.app Z)
-    hbig).trans ?_
-  refine (functor_map_comp_inverse_map_inv_comp_counit (scalarEquivalence.{uR, max uR uA uM} R)
-    ((ModuleCat.restrictScalars.{max uR uA uM} f').mapDerivedCategoryFactors.app Z) _).trans ?_
-  refine (map_comp_comp_eq_of_comp_eq (scalarEquivalence.{uR, max uR uA uM} R).functor _
-    ((scalarEquivalenceInverseFactors.{uR, max uR uA uM} R).inv.app
-      (((ModuleCat.restrictScalars.{max uR uA uM} f').mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj Z)) _ _
-    (functor_map_scalarEquivalenceInverseFactors_inv_comp_counit.{uR, max uR uA uM} R
-      (((ModuleCat.restrictScalars.{max uR uA uM} f').mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj Z))).trans ?_
-  refine (map_comp_comp_eq_of_comp_eq (scalarEquivalence.{uR, max uR uA uM} R).functor _
-    (DerivedCategory.Q.map (((Functor.mapHomologicalComplexCompIso (ModuleCat.restrictScalarsComp f
-          (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).symm (ComplexShape.up
-          ℤ)).hom.app Z) ≫ ((Functor.mapHomologicalComplexCompIso (ModuleCat.restrictScalarsComp'
-          (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).symm.toRingHom f' (((ULift.ringEquiv :
-          ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).comp f) (RingHom.ext fun _ => rfl)).symm
-          (ComplexShape.up ℤ)).inv.app Z))) _
-    ((scalarLiftQObjIso.{uR, max uR uA uM} R (((ModuleCat.restrictScalars.{max uR uA uM}
-          f).mapHomologicalComplex (ComplexShape.up ℤ)).obj (((ModuleCat.restrictScalars.{max uR uA
-          uM} (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj Z))).hom ≫
-      DerivedCategory.Q.map (((ModuleCat.restrictScalars.{max uR uA uM}
-          (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).toRingHom).mapHomologicalComplex
-        (ComplexShape.up ℤ)).map (((Functor.mapHomologicalComplexCompIso
-              (ModuleCat.restrictScalarsComp f (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+*
-              A).symm.toRingHom).symm (ComplexShape.up ℤ)).hom.app Z) ≫
-              ((Functor.mapHomologicalComplexCompIso (ModuleCat.restrictScalarsComp'
-              (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).symm.toRingHom f' (((ULift.ringEquiv
-              : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).comp f) (RingHom.ext fun _ =>
-              rfl)).symm (ComplexShape.up ℤ)).inv.app Z))) ≫
-        DerivedCategory.Q.map ((uliftComplexEquivalence.{uR, max uR uA uM} R).unitIso.inv.app
-              (((ModuleCat.restrictScalars.{max uR uA uM} f').mapHomologicalComplex (ComplexShape.up
-              ℤ)).obj Z))) ?_).trans ?_
-  · rw [← Category.assoc, scalarEquivalence_functor_map_Q_map_comp_scalarLiftQObjIso.{uR,
-      max uR uA uM} R ((((Functor.mapHomologicalComplexCompIso (ModuleCat.restrictScalarsComp f
-            (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).symm (ComplexShape.up
-            ℤ)).hom.app Z) ≫ ((Functor.mapHomologicalComplexCompIso (ModuleCat.restrictScalarsComp'
-            (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).symm.toRingHom f' (((ULift.ringEquiv :
-            ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).comp f) (RingHom.ext fun _ => rfl)).symm
-            (ComplexShape.up ℤ)).inv.app Z) : (((ModuleCat.restrictScalars.{max uR uA uM}
-            f).mapHomologicalComplex (ComplexShape.up ℤ)).obj (((ModuleCat.restrictScalars.{max uR
-            uA uM} (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+*
-            A).symm.toRingHom).mapHomologicalComplex (ComplexShape.up ℤ)).obj Z)) ⟶
-            (((ModuleCat.restrictScalars.{max uR uA uM} (ULift.ringEquiv : ULift.{max uR uA uM} R
-            ≃+* R).symm.toRingHom).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-            (((ModuleCat.restrictScalars.{max uR uA uM} f').mapHomologicalComplex (ComplexShape.up
-            ℤ)).obj Z)))), Category.assoc]
-  · exact congrArg (fun z => (scalarEquivalence.{uR, max uR uA uM} R).functor.map
-        (g ≫ (ModuleCat.restrictScalars.{max uR uA uM} f).mapDerivedCategory.map
-            ((scalarEquivalenceInverseFactors.{uA, max uR uA uM} A).hom.app Z) ≫
-          ((ModuleCat.restrictScalars.{max uR uA uM} f).mapDerivedCategoryFactors.hom.app
-            (((ModuleCat.restrictScalars.{max uR uA uM} (ULift.ringEquiv : ULift.{max uR uA uM} A
-                  ≃+* A).symm.toRingHom).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj Z))) ≫
-        (scalarLiftQObjIso.{uR, max uR uA uM} R (((ModuleCat.restrictScalars.{max uR uA uM}
-              f).mapHomologicalComplex (ComplexShape.up ℤ)).obj (((ModuleCat.restrictScalars.{max uR
-              uA uM} (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+*
-              A).symm.toRingHom).mapHomologicalComplex (ComplexShape.up ℤ)).obj Z))).hom ≫ z)
-      (CategoryTheory.Functor.map_comp DerivedCategory.Q
-        (((ModuleCat.restrictScalars.{max uR uA uM}
-            (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).toRingHom).mapHomologicalComplex
-          (ComplexShape.up ℤ)).map (((Functor.mapHomologicalComplexCompIso
-                (ModuleCat.restrictScalarsComp f (ULift.ringEquiv : ULift.{max uR uA uM} A ≃+*
-                A).symm.toRingHom).symm (ComplexShape.up ℤ)).hom.app Z) ≫
-                ((Functor.mapHomologicalComplexCompIso (ModuleCat.restrictScalarsComp'
-                (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).symm.toRingHom f'
-                (((ULift.ringEquiv : ULift.{max uR uA uM} A ≃+* A).symm.toRingHom).comp f)
-                (RingHom.ext fun _ => rfl)).symm (ComplexShape.up ℤ)).inv.app Z)))
-                ((uliftComplexEquivalence.{uR, max uR uA uM} R).unitIso.inv.app
-                (((ModuleCat.restrictScalars.{max uR uA uM} f').mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj Z))).symm
+    ((scalarRestrictionIso_hom_app_Q_eq.{uR, uA, uM} f Z X g).trans
+      (congrArg (· ≫ _) (Category.assoc _ _ _)))).trans ?_
+  exact (functor_map_comp_inverse_map_inv_comp_counit (scalarEquivalence.{uR, max uR uA uM} R)
+    ((ModuleCat.restrictScalars.{max uR uA uM} f').mapDerivedCategoryFactors.app Z) _).trans
+      (map_comp_comp_eq_of_comp_eq (scalarEquivalence.{uR, max uR uA uM} R).functor _ _ _ _
+        (functor_map_scalarRestrictionChainMap_comp_counit.{uR, uA, uM} f Z))
 
-/-- **The comparison of [stacks 0E1W] at an object presented by a morphism to a class.**
-
-`DCAG.DerivedHom.BaseChange.scalarRestrictionIso_hom_app_Q_comp_counit` at an arbitrary object
-`N` of `D(ULift A)`, given a morphism `ψ` from `N` to the class of a cochain complex `Z`, with `ψ`
-restricted into the prefix. -/
-public theorem scalarRestrictionIso_hom_comp_counit_comp_eq {R : Type uR} {A : Type uA}
+/-- The comparison of [stacks 0E1W] at an object presented by a morphism to a class. -/
+theorem scalarRestrictionIso_hom_comp_counit_comp_eq {R : Type uR} {A : Type uA}
     [CommRing R] [CommRing A] (f : R →+* A)
     (Z : CochainComplex (ModuleCat.{max uR uA uM} (ULift.{max uR uA uM} A)) ℤ) :
     let f' : ULift.{max uR uA uM} R →+* ULift.{max uR uA uM} A :=
@@ -438,5 +355,3 @@ public theorem scalarRestrictionIso_hom_comp_counit_comp_eq {R : Type uR} {A : T
         ((scalarEquivalence.{uA, max uR uA uM} A).inverse.map ψ)))
 
 end DCAG.DerivedHom.BaseChange
-
-end

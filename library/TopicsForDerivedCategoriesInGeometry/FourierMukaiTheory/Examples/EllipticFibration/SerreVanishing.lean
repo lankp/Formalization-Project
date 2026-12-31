@@ -5,85 +5,16 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
-public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Sheaves.ClosedImmersion.StalkLength
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Chow.GenericFibreResidueFieldSquare
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.BoundedCoherent.Coherent
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Categories
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.CompactGeneration
-public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.ElementaryDistinguishedSquare
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.GenusCurve.DualizingDegree
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.CohenMacaulay
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverField.CohenMacaulay
-public import Mathlib.Algebra.Homology.ShortComplex.Ab
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.AlgebraicGeometry.Morphisms.Integral
-public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.CategoryTheory.Abelian.Exact
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import Mathlib.RingTheory.AdicCompletion.LocalRing
-public import Mathlib.RingTheory.AdicCompletion.Noetherian
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Mathlib.RingTheory.Length
-public import Mathlib.RingTheory.LocalProperties.Reduced
-public import Mathlib.RingTheory.MvPowerSeries.Substitution
-public import Mathlib.RingTheory.PowerSeries.Basic
-public import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
-public import Mathlib.Topology.Irreducible
-public import Mathlib.Topology.JacobsonSpace
-public import Mathlib.Topology.Sets.Closeds
-public import Preliminaries.CohomologyOfSheaves.Category.ModuleCat.Sheaf.IdealTorsionFree
-public import Preliminaries.CohomologyOfSheaves.Perfect.ProperFlatFamily.UniversalDirectImage
-public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ClosedSubsetPullbackLeftExact
-public import Preliminaries.CommutativeAlgebra.Smooth.InfinitesimalLifting
-public import Preliminaries.SheavesOfModules.Exactness
-public import Preliminaries.SheavesOfModules.LocalCohomology.ImprovingCoherentModules.KernelCokernel
 public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.Topology.Dimension.DimensionLEOne
-public import Preliminaries.Topology.Dimension.Equidimensional
-public import Preliminaries.Topology.Dimension.LocalKrullDim
-public import SchemeTheory.CohomologyOfSchemes.CoherentDevissageGlue.Basic
-public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.FiltrationData
-public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.GenericStalk
-public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.NoetherianInduction
-public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.SubobjectChains
-public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.OverFieldProper
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveFromSections.FreePresentation
-public import SchemeTheory.Divisors.AssociatedPoints.Mono
-public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Reduced
-public import SchemeTheory.PicardSchemesOfCurves.Curves.GenusCurve.Basic
-public import SchemeTheory.PropertiesOfSchemes.AlgebraicGeometry.Properties.Noetherian
-public import SchemeTheory.PropertiesOfSchemes.NonvanishingSpelling.Basic
-public import SchemeTheory.PropertiesOfSchemes.Normal
-public import SchemeTheory.PropertiesOfSchemes.Regular
-public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
-public import SchemeTheory.Varieties.ClosedLift.Basic
-public import SchemeTheory.Varieties.ComponentDegreeReduction.Basic
-public import SchemeTheory.Varieties.ComponentDegrees.Basic
 public import SchemeTheory.Varieties.ComponentMultiplicity.Reduced
-public import SchemeTheory.Varieties.Curve.NonpositiveDegreeSection
-public import SchemeTheory.Varieties.CurveDegreeTensor.Devissage
-public import SchemeTheory.Varieties.CurveTensorEulerUnit.Unconditional
-public import SchemeTheory.Varieties.Defs.Dimension.Components
-public import SchemeTheory.Varieties.EulerCharDirectSum.Basic
 public import SchemeTheory.Varieties.EulerCharIso.SchemeIsoDegree
-public import SchemeTheory.Varieties.FiberRank.GenericPoint
-public import SchemeTheory.Varieties.Smooth.Regular
-public import SchemeTheory.Varieties.TensorEulerZeroDim.FiniteRank
 public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.RightAdjointBoundedCoherent
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.BoundedCoherent.TrivialFibre
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.EndUnit
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.FibreField
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.FibreScheme
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.FieldPoint
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.StructureCone
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Basic
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
-public import TopicsForDerivedCategoriesInGeometry.Perfectness.Characterization
-public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Basic
 
 /-!
 # Serre vanishing on a genus-one curve
@@ -173,7 +104,7 @@ theorem isTrivial_dualizingSheafOverField (hf : IsGenusOneCurve f) [IsProper f]
   let sσ := (DCAG.NonvanishingSpelling.sectionsEquiv X _).symm σ
   have hs : sσ.eval (op ⊤) = σ :=
     (DCAG.NonvanishingSpelling.sectionsEquiv X _).apply_symm_apply σ
-  have hN' : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property
+  have hN' : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property
       (DCAG.Duality.dualizingSheafOverField f) := hN
   refine isTrivial_of_invertibleCurveDegree_nonpos k f hdim.le _ sσ (hs ▸ hσ) ?_
   rw [hg] at hdeg
@@ -222,7 +153,7 @@ theorem isZero_push_of_forall_hom_eq_zero
       (BaseChange.isNoetherianSpace_space x) hg hF
   obtain ⟨ι, _, n, a, ⟨hc⟩⟩ := exists_isColimit_cofan_of_dbCoh x _ hD
   have := (pullPushAdj g).isRightAdjoint
-  let : (pull g).CommShift ℤ := commShift_smallEtaleDerivedModulePullback B S hS g
+  let : (pull g).CommShift ℤ := instCommShiftSmallEtaleDerivedModulePullback B S hS g
   have ha : ∀ i, a i = 0 := fun i ↦ by
     let e : (pull g).obj ((structureObj x.space)⟦n i⟧) ≅ (structureObj C)⟦n i⟧ :=
       ((pull g).commShiftIso (n i)).app _ ≪≫
@@ -240,17 +171,14 @@ theorem isZero_push_of_forall_hom_eq_zero
 variable {X : AlgebraicSpaces B S hS} (x : Representative X) {W : BigFppfOver B S hS}
   (π : W ⟶ x.siteObject B S hS X.1)
   (hXqc : IsQuasiCompactSpace B S hS (yoneda.obj W))
-  (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (yoneda.obj W))
+  (hXqs : IsAbsolutelyQuasiSeparated B S hS (yoneda.obj W))
   (hYqc : IsQuasiCompactSpace B S hS (yoneda.obj (x.siteObject B S hS X.1)))
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS
     (yoneda.obj (x.siteObject B S hS X.1)))
 
 section RightAdjoint
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 
 /-- **`a(𝒪_{Spec k}) ≅ 𝒪_W[1]`** for the right adjoint `a` of `Rπ_*` on `D_QCoh` (Stacks 0E55) of a
 proper Gorenstein curve of genus one over a field-valued point: the cohomology sheaves of `a(𝒪)`
@@ -262,7 +190,7 @@ def rightAdjointStructureSheafIso
     (hπ : IsGenusOneCurve ((BigFppfOver.toScheme B S hS).map π))
     [IsProper ((BigFppfOver.toScheme B S hS).map π)]
     [IsGorenstein ((BigFppfOver.toScheme B S hS).obj W)] :
-    ((quasicoherentDerivedRightAdjoint B.contains_terminal (schemeSpaceMap π) hXqc hXqs hYqs).obj
+    ((quasicoherentDerivedRightAdjoint (schemeSpaceMap π) hXqc hXqs hYqs).obj
       (derivedStructureSheaf B S hS (schemeSpace (x.siteObject B S hS X.1)).1
         (schemeSpace (x.siteObject B S hS X.1)).2)).obj ≅
       (structureObj (schemeSpace W))⟦(1 : ℤ)⟧ :=
@@ -270,16 +198,16 @@ def rightAdjointStructureSheafIso
     ((BigFppfOver.toScheme B S hS).obj W)
   isoShiftSingleOfHomology _ _ 1
     (fun j hj ↦
-      ((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS W).map_isZero
+      ((representedZariskiModulePullback B S hS W).map_isZero
         (isZero_homology_dualizingComplexOverField_of_ne
           ((BigFppfOver.toScheme B S hS).map π) hπ j hj)).of_iso
-        (C1764Prereq.homologyRightAdjointStructureSheafIso B.contains_terminal π hXqc hXqs hYqc hYqs
+        (C1764Prereq.homologyRightAdjointStructureSheafIso π hXqc hXqs hYqc hYqs
           j))
-    (C1764Prereq.homologyRightAdjointStructureSheafIso B.contains_terminal π hXqc hXqs hYqc hYqs
+    (C1764Prereq.homologyRightAdjointStructureSheafIso π hXqc hXqs hYqc hYqs
       (-1) ≪≫
-      (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS W).mapIso
+      (representedZariskiModulePullback B S hS W).mapIso
         (isTrivial_dualizingSheafOverField ((BigFppfOver.toScheme B S hS).map π) hπ).some ≪≫
-      (representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction
+      (representedZariskiModulePullbackAssociatedModuleIso
         B S hS W).app _ ≪≫
       representedAssociatedModuleObjUnitIso B S hS W (isAlgebraicSpace_yoneda B S hS W))
 
@@ -294,13 +222,13 @@ theorem hom_shift_rightAdjoint_eq_zero {X Y : AlgebraicSpaces B S hS} (g : X ⟶
     (hYqs : IsQuasiSeparatedSpace Y) {F : D B S hS X}
     (hF : AlgebraicSpace.Dqc X F) (hpush : IsZero ((push g).obj F)) (m : ℤ)
     (K : (AlgebraicSpace.Dqc Y).FullSubcategory)
-    {L : D B S hS X} (e : L ≅ ((quasicoherentDerivedRightAdjoint B.contains_terminal g hXqc hXqs
+    {L : D B S hS X} (e : L ≅ ((quasicoherentDerivedRightAdjoint g hXqc hXqs
       hYqs).obj K).obj)
     (ψ : F⟦m⟧ ⟶ L) : ψ = 0 := by
-  have hgqc := isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hYqs hXqc g.hom
-  have hgqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.2
+  have hgqc := isQuasiCompact_of_isQuasiCompactSpace B S hS Y.2 hYqs hXqc g.hom
+  have hgqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS X.2
     hXqs g.hom
-  let adj := quasicoherentDerivedRightAdjointAdjunction B.contains_terminal g hXqc hXqs hYqs hgqc
+  let adj := quasicoherentDerivedRightAdjointAdjunction g hXqc hXqs hYqs hgqc
     hgqs
   let F' : (AlgebraicSpace.Dqc X).FullSubcategory :=
     ⟨F⟦m⟧, (AlgebraicSpace.Dqc X).le_shift m _ hF⟩
@@ -308,7 +236,7 @@ theorem hom_shift_rightAdjoint_eq_zero {X Y : AlgebraicSpaces B S hS} (g : X ⟶
     ((shiftFunctor _ m).map_isZero hpush).of_iso (((push g).commShiftIso m).app F)
   have hP : IsZero ((quasicoherentDerivedPushforward B S hS g hgqc hgqs).obj F') :=
     IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) _ h₁
-  have : Subsingleton (F' ⟶ (quasicoherentDerivedRightAdjoint B.contains_terminal g hXqc hXqs
+  have : Subsingleton (F' ⟶ (quasicoherentDerivedRightAdjoint g hXqc hXqs
     hYqs).obj K) :=
     ⟨fun u v ↦ (adj.homEquiv F' K).symm.injective (hP.eq_of_src _ _)⟩
   have key : ψ ≫ e.hom = (0 : F⟦m⟧ ⟶ L) ≫ e.hom := congrArg (fun ψ ↦ ψ.hom) (Subsingleton.elim
@@ -335,17 +263,17 @@ theorem hom_shift_structureObj_eq_zero_of_isGenusOneCurve {X : AlgebraicSpaces B
     isAffine_toScheme_obj_siteObject B S hS x
   have hYqc := isQuasiCompactSpace_yoneda_of_isAffine B S hS (x.siteObject B S hS X.1)
     inferInstance
-  have hYqs := isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS B.contains_terminal
+  have hYqs := IsAffineSpace.isAbsolutelyQuasiSeparated B S hS
     (isAffineSpace_yoneda B S hS (x.siteObject B S hS X.1) inferInstance)
-  have hXqc := isQuasiCompactSpace_yoneda B S hS W
+  have hXqc := isQuasiCompact_yoneda_of_compact B S hS W
     (QuasiCompact.compactSpace_of_compactSpace ((BigFppfOver.toScheme B S hS).map π))
-  have hXqs := (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal
+  have hXqs := (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS
     W).2
     (quasiSeparatedSpace_of_quasiSeparated ((BigFppfOver.toScheme B S hS).map π))
   let g := schemeSpaceMap (B := B) (S := S) (hS := hS) π
   have hg : IsProperHom g := (isProper_yoneda_map_iff π).2 hprop
   have hpush : IsZero ((push g).obj F) := isZero_push_of_forall_hom_eq_zero x g hg F hF hRΓ
-  let a := quasicoherentDerivedRightAdjoint B.contains_terminal g hXqc hXqs hYqs
+  let a := quasicoherentDerivedRightAdjoint g hXqc hXqs hYqs
   let O := derivedStructureSheaf B S hS (schemeSpace (x.siteObject B S hS X.1)).1
     (schemeSpace (x.siteObject B S hS X.1)).2
   let eA := rightAdjointStructureSheafIso x π hXqc hXqs hYqc hYqs hπ

@@ -2,58 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjStalkGlobalSections/Exactness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
 public import SchemeTheory.ConstructionsOfSchemes.ProjStalkGlobalSections.Functoriality
 
 /-!
-# Exactness of the sheaf associated to a graded module
+# Exactness of the sheaf associated to a graded module, on stalks
 
-Let `S` be a commutative ring with a nonnegative grading `𝒮 : ℕ → σ`. Taking a `ℤ`-graded
-`S`-module `M` to the sheaf `M̃` of `𝒪_{Proj(S)}`-modules it generates is exact: a short exact
-sequence `0 → M → N → P → 0` of graded `S`-modules with degree-preserving maps gives a short
-exact sequence `0 → M̃ → Ñ → P̃ → 0`.
-
-Short exactness of a sequence of sheaves of modules is short exactness of the induced sequence
-on every stalk, and the stalk of `M̃` at a homogeneous prime `𝔭` is the degree-zero part `M₍𝔭₎`
-of the localization of `M` at `𝔭`, compatibly with the induced maps. So the statement proved
-here is that at every point of `Proj(S)` the sequence of stalks is short exact.
+Let `S` be a nonnegatively graded ring. A short exact sequence `0 → M → N → P → 0` of `ℤ`-graded
+`S`-modules induces a short exact sequence of the stalks of `M̃`, `Ñ` and `P̃` at every point of
+`Proj(S)` [Stacks, Tag 01M7].
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalkMap`: the map on
-  stalks induced by a degree-preserving linear map of graded modules.
+* `associatedModuleSheafStalkMap`: the map on stalks at `x` induced by a degree-preserving linear
+  map of graded modules.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalkMap_shortExact`:
-  the stalk sequence of a short exact sequence of graded modules is short exact.
-
-## Implementation notes
-
-The reduction to the degree-zero prime localizations is
-`DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafMap_stalk`: under the
-stalk identification the induced map is the localization of the given map at `𝔭`. What remains
-is that the degree-zero parts of a short exact sequence localize to a short exact sequence, and
-all three assertions rest on one observation: `M₍𝔭₎` consists of the *single* fractions `m / s`
-with `m` and `s` homogeneous of the same degree
-(`exists_mk_of_mem_degreeZeroModuleAt`), because such fractions are already closed under
-addition — the common denominator of two of them is again homogeneous of the degree of the
-resulting numerator — and under multiplication by a degree-zero fraction of `S`.
-
-Injectivity then needs nothing beyond injectivity of the localization of an injective map.
-Surjectivity needs that a surjective degree-preserving map is surjective in each degree, which
-follows because a degree-preserving map commutes with the homogeneous projections
-(`decompose_map`). For exactness in the middle, a fraction `n / s` of `N₍𝔭₎` whose image in
-`P₍𝔭₎` vanishes satisfies `t • ψ n = 0` for some `t` outside `𝔭`; replacing `t` by one of its
-homogeneous components outside `𝔭` — one exists because `𝔭` is homogeneous — preserves the
-relation, since the homogeneous components of `t • ψ n` are the `tᵢ • ψ n`
-(`decompose_smul_of_mem`). That produces a homogeneous `w` outside `𝔭` with `w • n` in the image
-of `φ`, and the homogeneous component of a preimage in the degree of `w • n` is again a
-preimage, so `n / s` is the image of a fraction of `M₍𝔭₎`.
+* `associatedModuleSheafStalkMap_shortExact`: a short exact sequence of graded `S`-modules induces a
+  short exact sequence on the stalks of the associated sheaves at every point of `Proj(S)`.
 
 ## References
 
@@ -74,8 +47,7 @@ attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
-/-- A degree-preserving linear map of graded modules commutes with the homogeneous
-projections. -/
+/-- A degree-preserving linear map commutes with the projections to the homogeneous parts. -/
 private theorem decompose_map {R : Type*} [CommRing R] {A B : Type*}
     [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B] {α β : Type*}
     [SetLike α A] [AddSubgroupClass α A] (ℳ : ℤ → α) [Decomposition ℳ]
@@ -91,18 +63,8 @@ private theorem decompose_map {R : Type*} [CommRing R] {A B : Type*}
       · rw [decompose_of_mem_ne ℳ a.2 h, decompose_of_mem_ne 𝒩 (hφ j a.1 a.2) h, map_zero]
   | add a a' ha ha' => simp [ha, ha']
 
-/-- The product of homogeneous elements of degrees `i` and `d` is homogeneous of degree
-`i + d`, with the degree written as a natural number cast. -/
-private theorem smul_mem_graded_nat {R : Type*} [CommRing R] {A : Type*} [AddCommGroup A]
-    [Module R A] {σ' α : Type*} [SetLike σ' R] [AddSubgroupClass σ' R] (𝒜 : ℕ → σ')
-    [GradedRing 𝒜] [SetLike α A] [AddSubgroupClass α A] (ℳ : ℤ → α)
-    [SetLike.GradedSMul 𝒜 ℳ] {r : R} {a : A} {i d : ℕ} (hr : r ∈ 𝒜 i) (ha : a ∈ ℳ (d : ℤ)) :
-    r • a ∈ ℳ ((i + d : ℕ) : ℤ) := by
-  simpa only [vadd_nat_int, Nat.cast_add] using
-    SetLike.GradedSMul.smul_mem (A := 𝒜) (B := ℳ) hr ha
-
-/-- The homogeneous components of `r • a`, for `a` homogeneous, are the products of the
-homogeneous components of `r` with `a`. -/
+/-- For `a` homogeneous, the homogeneous components of `r • a` are the products of those of `r` with
+`a`. -/
 private theorem decompose_smul_of_mem {R : Type*} [CommRing R] {A : Type*} [AddCommGroup A]
     [Module R A] {σ' α : Type*} [SetLike σ' R] [AddSubgroupClass σ' R] (𝒜 : ℕ → σ')
     [GradedRing 𝒜] [SetLike α A] [AddSubgroupClass α A] (ℳ : ℤ → α) [Decomposition ℳ]
@@ -116,7 +78,7 @@ private theorem decompose_smul_of_mem {R : Type*} [CommRing R] {A : Type*} [AddC
       · subst h
         rw [decompose_of_mem_same 𝒜 r.2, decompose_of_mem_same ℳ hra]
       · rw [decompose_of_mem_ne 𝒜 r.2 h, decompose_of_mem_ne ℳ hra
-          (fun hc => h (by simpa using hc)), zero_smul]
+          (fun hc ↦ h (by simpa using hc)), zero_smul]
   | add r r' hr hr' =>
       push_cast at hr hr'
       simp [add_smul, hr, hr']
@@ -136,8 +98,8 @@ variable {S : Type u} {M N P : Type v} {σ : Type w} {τ : Type t} {υ : Type t'
 local instance (x : ProjectiveSpectrum.top 𝒮) : x.asHomogeneousIdeal.toIdeal.IsPrime :=
   x.isPrime
 
-/-- The degree-zero prime localization `S₍ₓ₎` acts on the fibre of a module at `x` through its
-inclusion into the full localization of `S` at the homogeneous prime of `x`. -/
+/-- The localization of a module at `x` is a module over the degree-zero part of the localization of
+`S` at `x`. -/
 local instance fiberModuleUngraded {M' : Type*} [AddCommGroup M'] [Module S M']
     (x : ProjectiveSpectrum.top 𝒮) :
     Module (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
@@ -147,60 +109,13 @@ local instance fiberModuleUngraded {M' : Type*} [AddCommGroup M'] [Module S M']
     (Localization x.asHomogeneousIdeal.toIdeal.primeCompl))
 
 omit [AddSubgroupClass τ M] [Decomposition 𝒨] [SetLike.GradedSMul 𝒮 𝒨] in
-/-- The degree-zero part of the localization of `M` at `x` is spanned by the single fractions
-`m / s` with numerator and denominator homogeneous of the same degree. -/
-private theorem degreeZeroModuleAt_eq_span (x : ProjectiveSpectrum.top 𝒮) :
-    degreeZeroModuleAt 𝒮 𝒨 x =
-      Submodule.span (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
-        {z | ∃ (d : ℕ) (m : M) (s : x.asHomogeneousIdeal.toIdeal.primeCompl),
-          m ∈ 𝒨 (d : ℤ) ∧ (s : S) ∈ 𝒮 d ∧ z = LocalizedModule.mk m s} := rfl
-
-omit [AddSubgroupClass τ M] [Decomposition 𝒨] [SetLike.GradedSMul 𝒮 𝒨] in
-/-- A single homogeneous fraction lies in the degree-zero part. -/
-private theorem mk_mem_degreeZeroModuleAt (x : ProjectiveSpectrum.top 𝒮) (d : ℕ) (m : M)
-    (s : x.asHomogeneousIdeal.toIdeal.primeCompl) (hm : m ∈ 𝒨 (d : ℤ)) (hs : (s : S) ∈ 𝒮 d) :
-    LocalizedModule.mk m s ∈ degreeZeroModuleAt 𝒮 𝒨 x := by
-  rw [degreeZeroModuleAt_eq_span]
-  exact Submodule.subset_span ⟨d, m, s, hm, hs, rfl⟩
-
-omit [Decomposition 𝒨] in
-/-- Every element of the degree-zero part is a single homogeneous fraction: the sum of two such
-fractions, and the product of one with a degree-zero fraction of `S`, are again of that form. -/
-theorem exists_mk_of_mem_degreeZeroModuleAt (x : ProjectiveSpectrum.top 𝒮)
-    {z : ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x}
-    (hz : z ∈ degreeZeroModuleAt 𝒮 𝒨 x) :
-    ∃ (d : ℕ) (m : M) (s : x.asHomogeneousIdeal.toIdeal.primeCompl),
-      m ∈ 𝒨 (d : ℤ) ∧ (s : S) ∈ 𝒮 d ∧ z = LocalizedModule.mk m s := by
-  rw [degreeZeroModuleAt_eq_span] at hz
-  induction hz using Submodule.span_induction with
-  | mem z hz => exact hz
-  | zero =>
-      exact ⟨0, 0, 1, zero_mem _, by simpa using SetLike.one_mem_graded 𝒮,
-        (LocalizedModule.zero_mk 1).symm⟩
-  | add z₁ z₂ _ _ h₁ h₂ =>
-      obtain ⟨d₁, m₁, s₁, hm₁, hs₁, rfl⟩ := h₁
-      obtain ⟨d₂, m₂, s₂, hm₂, hs₂, rfl⟩ := h₂
-      refine ⟨d₁ + d₂, (s₂ : S) • m₁ + (s₁ : S) • m₂, s₁ * s₂, ?_,
-        SetLike.mul_mem_graded hs₁ hs₂, LocalizedModule.mk_add_mk⟩
-      have h₁' := smul_mem_graded_nat 𝒮 𝒨 hs₂ hm₁
-      rw [add_comm] at h₁'
-      exact add_mem h₁' (smul_mem_graded_nat 𝒮 𝒨 hs₁ hm₂)
-  | smul a z _ h =>
-      obtain ⟨d, m, s, hm, hs, rfl⟩ := h
-      refine ⟨a.deg + d, a.num • m, ⟨a.den, a.den_mem⟩ * s, ?_,
-        SetLike.mul_mem_graded a.den_mem_deg hs, ?_⟩
-      · exact smul_mem_graded_nat 𝒮 𝒨 a.num_mem_deg hm
-      · change HomogeneousLocalization.val a • LocalizedModule.mk m s = _
-        rw [HomogeneousLocalization.eq_num_div_den, LocalizedModule.mk_smul_mk]
-
-omit [AddSubgroupClass τ M] [Decomposition 𝒨] [SetLike.GradedSMul 𝒮 𝒨] in
-/-- Given `t` outside the homogeneous prime of `x`, some homogeneous component of `t` lies
-outside that prime. -/
+/-- If `t` does not lie in the homogeneous prime of `x`, neither does one of its homogeneous
+components. -/
 private theorem exists_decompose_notMem (x : ProjectiveSpectrum.top 𝒮) {t : S}
     (ht : t ∈ x.asHomogeneousIdeal.toIdeal.primeCompl) :
     ∃ i : ℕ, (decompose 𝒮 t i : S) ∈ x.asHomogeneousIdeal.toIdeal.primeCompl := by
   by_contra h
-  refine ht ((Ideal.IsHomogeneous.mem_iff 𝒮 x.asHomogeneousIdeal.isHomogeneous).mpr fun i => ?_)
+  refine ht ((Ideal.IsHomogeneous.mem_iff 𝒮 x.asHomogeneousIdeal.isHomogeneous).mpr fun i ↦ ?_)
   by_contra hi
   exact h ⟨i, hi⟩
 
@@ -214,8 +129,8 @@ noncomputable def associatedModuleSheafStalkMap (φ : M →ₗ[S] N)
         (ProjSheafFunctoriality.associatedModuleSheafMap 𝒮 𝒨 𝒩 φ hφ).val)))
 
 omit [Decomposition 𝒨] [Decomposition 𝒩] in
-/-- Under the stalk identifications the induced map on stalks is the localization of the given
-map at the homogeneous prime of `x`. -/
+/-- On stalks, identified with the degree-zero localizations, the map induced by `φ` is the
+localization of `φ`. -/
 private theorem associatedModuleSheafStalkMap_equiv (φ : M →ₗ[S] N)
     (hφ : ∀ i (m : M), m ∈ 𝒨 i → φ m ∈ 𝒩 i) (x : ProjectiveSpectrum.top 𝒮)
     (s : associatedModuleSheafStalk 𝒮 𝒨 x) :
@@ -258,8 +173,8 @@ private theorem associatedModuleSheafStalkMap_comp_eq_zero (φ : M →ₗ[S] N)
   rw [associatedModuleSheafStalkMap_equiv, associatedModuleSheafStalkMap_equiv, key]
   simp
 
-/-- If `φ m` is homogeneous of degree `e`, then for `s` homogeneous of degree `e` outside the
-prime of `x` the fraction `φ m / s` is the image of a stalk element. -/
+/-- If `φ m` and `s` are homogeneous of the same degree and `s` lies outside the prime of `x`, the
+fraction `φ m / s` is in the image of the map on stalks. -/
 private theorem exists_stalkMap_eq_mk (φ : M →ₗ[S] N)
     (hφ : ∀ i (m : M), m ∈ 𝒨 i → φ m ∈ 𝒩 i) (x : ProjectiveSpectrum.top 𝒮) {e : ℕ} {m : M}
     (hm : φ m ∈ 𝒩 (e : ℤ)) (s : x.asHomogeneousIdeal.toIdeal.primeCompl) (hs : (s : S) ∈ 𝒮 e) :
@@ -276,9 +191,7 @@ private theorem exists_stalkMap_eq_mk (φ : M →ₗ[S] N)
   change LocalizedModule.map _ φ (LocalizedModule.mk (decompose 𝒨 m (e : ℤ) : M) s) = _
   rw [LocalizedModule.map_mk, hdec]
 
-/-- A surjective degree-preserving map induces a surjective map on stalks: a homogeneous
-fraction of `P₍𝔭₎` is the image of the fraction with the same denominator whose numerator is the
-homogeneous component of a preimage. -/
+/-- A surjective degree-preserving map induces a surjective map on stalks. -/
 private theorem associatedModuleSheafStalkMap_surjective (ψ : N →ₗ[S] P)
     (hψ : ∀ i (n : N), n ∈ 𝒩 i → ψ n ∈ 𝒬 i) (hsurj : Function.Surjective ψ)
     (x : ProjectiveSpectrum.top 𝒮) :
@@ -290,9 +203,7 @@ private theorem associatedModuleSheafStalkMap_surjective (ψ : N →ₗ[S] P)
   obtain ⟨b, hb⟩ := exists_stalkMap_eq_mk 𝒮 𝒩 𝒬 ψ hψ x (m := n) (hn ▸ hp) s hs
   exact ⟨b, (associatedModuleSheafStalkEquiv 𝒮 𝒬 x).injective (Subtype.ext (by rw [hb, hn, hz]))⟩
 
-/-- The stalk sequence is exact in the middle: a homogeneous fraction of `N₍𝔭₎` killed in
-`P₍𝔭₎` is killed after multiplying its numerator by a homogeneous element `w` outside `𝔭`, and
-a homogeneous preimage of `w • n` divided by `w` times the denominator is a preimage of it. -/
+/-- An exact sequence of degree-preserving maps induces an exact sequence on stalks. -/
 private theorem associatedModuleSheafStalkMap_exact (φ : M →ₗ[S] N)
     (hφ : ∀ i (m : M), m ∈ 𝒨 i → φ m ∈ 𝒩 i) (ψ : N →ₗ[S] P)
     (hψ : ∀ i (n : N), n ∈ 𝒩 i → ψ n ∈ 𝒬 i) (hexact : Function.Exact φ ψ)
@@ -300,20 +211,16 @@ private theorem associatedModuleSheafStalkMap_exact (φ : M →ₗ[S] N)
     Function.Exact (associatedModuleSheafStalkMap 𝒮 𝒨 𝒩 φ hφ x)
       (associatedModuleSheafStalkMap 𝒮 𝒩 𝒬 ψ hψ x) := by
   intro b
-  refine ⟨fun hb => ?_, ?_⟩
+  refine ⟨fun hb ↦ ?_, ?_⟩
   · obtain ⟨d, n, s, hn, hs, hz⟩ := exists_mk_of_mem_degreeZeroModuleAt 𝒮 𝒩 x
       (associatedModuleSheafStalkEquiv 𝒮 𝒩 x b).2
     have h0 : LocalizedModule.map x.asHomogeneousIdeal.toIdeal.primeCompl ψ
         (LocalizedModule.mk n s) = 0 := by
       rw [← hz, ← associatedModuleSheafStalkMap_equiv 𝒮 𝒩 𝒬 ψ hψ x b, hb]
       simp
-    rw [LocalizedModule.map_mk,
-      show (0 : ProjectiveSpectrum.Proj.ModuleFiber (M := P) 𝒮 x) = LocalizedModule.mk 0 1 from
-        (LocalizedModule.zero_mk 1).symm, LocalizedModule.mk_eq] at h0
+    rw [LocalizedModule.map_mk, ← LocalizedModule.zero_mk 1, LocalizedModule.mk_eq] at h0
     obtain ⟨u, hu⟩ := h0
-    have hu' : (u : S) • ψ n = 0 := by
-      simp only [one_smul, smul_zero] at hu
-      exact hu
+    have hu' : (u : S) • ψ n = 0 := by simpa [Submonoid.smul_def] using hu
     obtain ⟨i, hi⟩ := exists_decompose_notMem 𝒮 x u.2
     have hw : (decompose 𝒮 (u : S) i : S) • ψ n = 0 := by
       have h := decompose_smul_of_mem 𝒮 𝒬 (u : S) (hψ (d : ℤ) n hn) i
@@ -330,20 +237,10 @@ private theorem associatedModuleSheafStalkMap_exact (φ : M →ₗ[S] N)
     exact LocalizedModule.mk_cancel_common_left ⟨(decompose 𝒮 (u : S) i : S), hi⟩ s n
   · rintro ⟨a, rfl⟩
     exact associatedModuleSheafStalkMap_comp_eq_zero 𝒮 𝒨 𝒩 𝒬 φ hφ ψ hψ
-      (fun m => (hexact (φ m)).mpr ⟨m, rfl⟩) x a
+      (fun m ↦ (hexact (φ m)).mpr ⟨m, rfl⟩) x a
 
-/-- **Stacks Project, Tag 01M7.** The functor `M ↦ M̃` is exact: at every point of `Proj(S)`
-the stalks of a short exact sequence of graded `S`-modules with degree-preserving maps form a
-short exact sequence.
-
-This is the form the source proves it in. The passage from exactness on all stalks to exactness
-in the category of sheaves of `𝒪_{Proj(S)}`-modules is the lemma the source cites for it, Tag
-01AG, which is `AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact` in
-`library/Preliminaries/SheavesOfModules/Exactness.lean`; the sheaf-level statement it yields, that
-`DCAG.AlgebraicGeometry.ProjSheafFunctoriality.associatedModuleSheafFunctor` is exact into
-`SheafOfModules`, is
-`DCAG.AlgebraicGeometry.ProjSheafFunctoriality.associatedModuleSheafFunctor_shortExact` in
-`StacksFrontier/AlgebraicGeometry/ProjSheafFunctoriality/Exactness.lean`. -/
+/-- [Stacks, Tag 01M7] A short exact sequence of graded `S`-modules induces a short exact sequence
+on the stalks of the associated sheaves at every point of `Proj(S)`. -/
 theorem associatedModuleSheafStalkMap_shortExact
     (φ : M →ₗ[S] N) (hφ : ∀ i (m : M), m ∈ 𝒨 i → φ m ∈ 𝒩 i)
     (ψ : N →ₗ[S] P) (hψ : ∀ i (n : N), n ∈ 𝒩 i → ψ n ∈ 𝒬 i)

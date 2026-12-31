@@ -2,39 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/TensorExactness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Preliminaries.SheavesOfModules.Exactness
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.Exactness
 
 /-!
-# Right exactness of tensor products of modules on a ringed space
-
-Tensoring an exact sequence of modules on a ringed space with a fixed module preserves
-exactness at the middle and right terms.
+# Tensor products of epimorphisms of modules
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.tensorSheafMap_epi`: tensoring an epimorphism gives an
-  epimorphism.
-
-## Implementation notes
-
-The assertion that the resulting sequence ending in zero is exact is split into its two
-standard categorical components: exactness of the induced short complex, and epimorphicity of
-its second map. Since the tensor product of modules on a ringed space is a bifunctorial
-construction rather than an endofunctor, the first component also supplies the proof that the
-two induced maps compose to zero.
-
-Both components are checked pointwise. The stalk criterion for exactness reduces them to
-right exactness of the tensor product of modules over the local ring at a point, transported
-along the canonical isomorphism between the stalk of a tensor product and the tensor product
-of the stalks.
+* `AlgebraicGeometry.SheafOfModules.tensorSheafMap_zero_left`: the tensor product of the zero
+  morphism with any morphism is zero.
+* `AlgebraicGeometry.SheafOfModules.tensorSheafMap_epi`: if `g` is an epimorphism of modules on a
+  ringed space, then so is `g ⊗ G`.
 
 ## References
 
@@ -56,9 +41,7 @@ attribute [local implicit_reducible] DCAG.SheafOfModules.Tensor.sheafTensor
 
 variable {X : AlgebraicGeometry.RingedSpace.{u, u}}
 
-/-- Tensoring the zero morphism of modules on a ringed space with any morphism gives the
-zero morphism. The ringed space is explicit, because it is not determined by the morphism
-when the module is presented over a sheaf of rings obtained some other way. -/
+/-- The tensor product of the zero morphism with any morphism is zero. -/
 lemma tensorSheafMap_zero_left (X : AlgebraicGeometry.RingedSpace.{u, u})
     {F F' G G' : _root_.SheafOfModules.{u} (structureSheafRing X)} (ψ : G ⟶ G') :
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -84,7 +67,7 @@ private lemma epi_iff_surjective_stalkMapL
     Epi g ↔ ∀ x : X.carrier, Function.Surjective (stalkMapL X F₂.val F₃.val g.val x) := by
   let S := ShortComplex.mk g (0 : F₃ ⟶ F₃) Limits.comp_zero
   rw [← S.exact_iff_epi rfl, exact_iff_stalkShortComplex_exact (structureSheafRing X) S]
-  refine forall_congr' fun x => ?_
+  refine forall_congr' fun x ↦ ?_
   rw [(stalkShortComplex (structureSheafRing X) S x).exact_iff_epi
     (stalkShortComplex_g_zero S rfl x), AddCommGrpCat.epi_iff_surjective]
   rfl
@@ -122,9 +105,8 @@ private lemma stalk_tensor_sheafMap
   have hid : stalkMapL X G.val G.val
       idG.val x = LinearMap.id := by
     ext z
-    change DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMap X G.val G.val idG.val x z = z
-    simp [DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMap, idG]
-    rfl
+    exact congrArg (fun q ↦ q.hom z) ((PresheafOfModules.toPresheaf (O X) ⋙
+      TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map_id G.val)
   have hz := LinearMap.congr_fun h z
   rwa [LinearMap.comp_apply, LinearMap.comp_apply, hid, ← LinearMap.rTensor_def] at hz
 
@@ -149,8 +131,7 @@ private lemma stalk_tensor_epi_surjective
   rw [LinearEquiv.apply_symm_apply] at hnat
   exact hnat.symm.trans hz
 
-/-- Tensoring an epimorphism of `O_X`-modules on the right by an
-`O_X`-module gives an epimorphism. -/
+/-- If `g` is an epimorphism of modules on a ringed space, then so is `g ⊗ G`. -/
 @[stacks 01CC "exactness at the right term", instance]
 theorem tensorSheafMap_epi
     {F₂ F₃ : _root_.SheafOfModules.{u} (structureSheafRing X)}

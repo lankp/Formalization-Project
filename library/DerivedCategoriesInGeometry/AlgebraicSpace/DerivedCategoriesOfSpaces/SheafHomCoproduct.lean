@@ -5,15 +5,42 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardEssentialSurjectivity
+public import SchemeTheory.Schemes.TopoiBridge.ClosedImmersion
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomCoproducts
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSheafHomShiftedUnit
 
 /-!
 # The derived internal Hom of an algebraic space out of a sum of shifts of the structure sheaf
 
-For an algebraic space `X` and `G ∈ D(𝒪_X)`, the functor `R𝓗om(-, G)` turns countably infinite
+For an algebraic space `X` and `G ∈ D(𝒪_X)`, the functor `R𝓗om(-, G)` turns
 direct sums into products, and `R𝓗om(𝒪_X[-n], G) ≅ G[n]`.  Both statements are AxiomMath's on the
 ringed site that models `X`, read through the derived equivalence with the model.
 
@@ -24,7 +51,7 @@ ringed site that models `X`, read through the derived equivalence with the model
 ## Main results
 
 * `AlgebraicGeometry.Space.preservesLimitsOfShape_smallEtaleDerivedSheafHom_flip`: the functor
-  `R𝓗om(-, G) : D(𝒪_X)ᵒᵖ ⥤ D(𝒪_X)` preserves countably infinite products.
+  `R𝓗om(-, G) : D(𝒪_X)ᵒᵖ ⥤ D(𝒪_X)` preserves products indexed by a type.
 
 ## References
 
@@ -42,30 +69,23 @@ namespace AlgebraicGeometry
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- **`R𝓗om(-, E)` turns countably infinite direct sums into products** on a ringed site:
-AxiomMath's `RingedSite.preservesLimit_derivedSheafHom_flip`, for families indexed by any
-denumerable type. -/
+/-- **`R𝓗om(-, E)` turns direct sums indexed by a type into products** on a ringed site, a case
+of `RingedSite.preservesLimitsOfSize_derivedSheafHom_flip`. -/
 theorem RingedSite.preservesLimitsOfShape_derivedSheafHom_flip (X : RingedSite.{u, u, u})
-    (J : Type) [Denumerable J]
+    (J : Type)
     (E : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
     PreservesLimitsOfShape (Discrete J) ((derivedSheafHomBifunctor X).flip.obj E) := by
-  have : PreservesLimitsOfShape (Discrete ℕ) ((derivedSheafHomBifunctor X).flip.obj E) := by
-    refine ⟨fun {K} ↦ ?_⟩
-    have := preservesLimit_derivedSheafHom_flip X (fun n ↦ (K.obj ⟨n⟩).unop) E
-    exact preservesLimit_of_iso_diagram _ (K₁ := Discrete.functor fun n ↦ op (K.obj ⟨n⟩).unop)
-      (Discrete.natIso fun _ ↦ Iso.refl _)
-  exact preservesLimitsOfShape_of_equiv (Discrete.equivalence (Denumerable.eqv J)).symm _
+  have := preservesLimitsOfSize_derivedSheafHom_flip.{0, 0} X E
+  infer_instance
 
 namespace Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS)
 
-/-- **`R𝓗om(-, G)` turns countably infinite direct sums into products** on an algebraic space. -/
-theorem preservesLimitsOfShape_smallEtaleDerivedSheafHom_flip (J : Type) [Denumerable J]
+/-- **`R𝓗om(-, G)` turns direct sums indexed by a type into products** on an algebraic space. -/
+theorem preservesLimitsOfShape_smallEtaleDerivedSheafHom_flip (J : Type)
     (G : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     PreservesLimitsOfShape (Discrete J) ((smallEtaleDerivedSheafHom B S hS X).flip.obj G) := by
   have := RingedSite.preservesLimitsOfShape_derivedSheafHom_flip

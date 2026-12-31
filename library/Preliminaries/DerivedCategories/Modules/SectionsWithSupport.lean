@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
 public import Preliminaries.CommutativeAlgebra.Module.InjectiveOverNoetherian
-public import Preliminaries.MoreOnAlgebra.LocalCohomology.SupportedSectionsProZero
+public import Preliminaries.MoreOnAlgebra.LocalCohomology.ModulesSupportedIn
 public import Preliminaries.MoreOnAlgebra.Matlis
 
 /-!

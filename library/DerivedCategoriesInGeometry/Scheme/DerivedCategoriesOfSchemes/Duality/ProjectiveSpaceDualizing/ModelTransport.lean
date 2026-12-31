@@ -6,37 +6,15 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.AffineHigherDirectImage.Vanishing
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DerivedQCoh.AffineOpensChaoticQuasicoherentEquality
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceDualizing.PushforwardTwists
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.TwistedInverseImage.QuasiCoherentPullback
-public import Preliminaries.Categories.Adjunction.AdjunctionUnit
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonTransport
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.UnitComparison
-public import Preliminaries.SheavesOfModules.SheafInternalHom.Basic
-public import Preliminaries.SheavesOfModules.TensorPowers.Basic
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsRingIso
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingModule
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.TwistedInverseImage.QcqsRightAdjoint
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherent.WeakSerre.DerivedComparison
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BaseChange
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekAffineComparison.OpenImmersion
 public import Preliminaries.ModulesOnSites.Sheaf.FreeSectionsTuples
-public import SchemeTheory.CohomologyOfSchemes.HigherDirectImageQcqs.AffineBaseSectionsNatIndexed
-public import SchemeTheory.Schemes.ModuleGlobalSections
 public import SchemeTheory.Schemes.QuasiCoherent.AffineIsoCriterion
 public import SchemeTheory.CohomologyOfSchemes.CoefficientScalars
-public import SchemeTheory.CohomologyOfSchemes.SerreFiniteness
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwistTensorPow
-public import SchemeTheory.Descent.EffectiveEpi.QuasicoherentSections
-public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
-public import SchemeTheory.Varieties.ProjectiveSpaceBaseChange.Twist
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwists.DegreeSection
-public import SchemeTheory.CohomologyOfSchemes.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.TopDegreeVanishing
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.HomogeneousBasis
-public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.ChartQcoh
-public import Preliminaries.DerivedCategories.Generators
 
 /-!
 # Carrying the twists of the `Proj` model of projective space to `ℙⁿ_S`

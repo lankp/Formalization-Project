@@ -2,58 +2,62 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmpleH1Vanishing/SectionsEpi.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
 public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 public import SchemeTheory.Varieties.EulerChar.Cohomology
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Surjectivity on sections from vanishing of the first cohomology
+# Surjectivity from vanishing of the first derived functor
 
-Let `F : 𝒜 ⥤ ℬ` be an additive, left exact functor between abelian categories, with `𝒜` having
-enough injectives, and let `0 ⟶ A ⟶ B ⟶ C ⟶ 0` be a short exact sequence of `𝒜`. The long exact
-sequence of the right derived functors of `F` begins
-
-`0 ⟶ F(A) ⟶ F(B) ⟶ F(C) ⟶ R¹F(A) ⟶ ⋯`
-
-so `F(B) ⟶ F(C)` is epi as soon as `R¹F(A) = 0`. This file records that consequence and its
-specialisation to the global sections of sheaves of modules on a scheme, where it reads: a short
-exact sequence of `𝒪_X`-modules whose first term has vanishing `H¹(X, −)` induces a surjection
-on global sections.
-
-This is the step that carries the cohomological criterion for ampleness of
-[Stacks, Tag 0B5P] (Chapter 30, Cohomology of Schemes) — the criterion used by
-[Stacks, Tag 0B5U] for the implication (3) `⇒` (1), and hence by [Stacks, Tag 0B5X] for the
-converse direction on a proper curve. There the sequence is
-`0 ⟶ ℐ' ⊗ 𝓛^{⊗n} ⟶ ℐ ⊗ 𝓛^{⊗n} ⟶ (ℐ/ℐ') ⊗ 𝓛^{⊗n} ⟶ 0` and the hypothesis is the chosen
-vanishing of `H¹(X, ℐ' ⊗ 𝓛^{⊗n})`; what the step produces is the global section of
-`ℐ ⊗ 𝓛^{⊗n}` cutting out an affine nonvanishing locus around a closed point.
+Let `F` be an additive left exact functor from an abelian category with enough injectives, and
+`0 ⟶ A ⟶ B ⟶ C ⟶ 0` a short exact sequence.  If `R¹F(A) = 0`, then `F(B) ⟶ F(C)` is an epimorphism.
 
 ## Main results
 
-* `DCAG.Cohomology.SectionsEpi.epi_map_g_of_isZero_rightDerived_one`: the general statement,
-  for an additive left exact functor between abelian categories.
+* `DCAG.Cohomology.SectionsEpi.epi_map_g_of_isZero_rightDerived_one`: this statement.
 
-## Implementation notes
+## References
 
-No tag attribute is attached. The long exact sequence itself is [Stacks, Tag 010Q], already
-carried by `CategoryTheory.DeltaFunctor`, and the identification of `R⁰F` with `F` for a left
-exact `F` is `CategoryTheory.Functor.rightDerivedZeroIsoSelf`; what is below is a corollary of
-the two and states no tag of its own.
-
-The `ℕ`-indexed long exact sequence comes from
-`DCAG.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives`, which already packages it
-with no hypothesis beyond additivity of `F` and enough injectives in the source — in particular
-the comparison between Mathlib's `ℕ`-indexed `Functor.rightDerived` and the `ℤ`-indexed
-`Functor.rightDerivedPlus` on the bounded below derived category is spent inside it, and does
-not have to be redone here.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 010Q
 -/
 
 @[expose] public section
@@ -69,12 +73,9 @@ section General
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
   [HasDerivedCategory C] [HasDerivedCategory D] [EnoughInjectives C]
 
-/-- **Vanishing of `R¹F` on the first term of a short exact sequence makes `F` surjective on the
-other two.** For an additive, left exact `F : 𝒜 ⥤ ℬ` between abelian categories with enough
-injectives in `𝒜`, and a short exact sequence `0 ⟶ A ⟶ B ⟶ C ⟶ 0`, the long exact sequence
-`0 ⟶ F(A) ⟶ F(B) ⟶ F(C) ⟶ R¹F(A) ⟶ ⋯` of [Stacks, Tag 010Q] is exact at `F(C)`, so a vanishing
-`R¹F(A)` forces `F(B) ⟶ F(C)` to be epi. -/
-public theorem epi_map_g_of_isZero_rightDerived_one (F : C ⥤ D) [F.Additive]
+/-- Let `F` be additive and left exact, and `0 ⟶ A ⟶ B ⟶ C ⟶ 0` exact with `R¹F(A) = 0`.  Then
+`F(B) ⟶ F(C)` is an epimorphism. -/
+theorem epi_map_g_of_isZero_rightDerived_one (F : C ⥤ D) [F.Additive]
     [PreservesFiniteLimits F] {S : ShortComplex C} (hS : S.ShortExact)
     (h₁ : IsZero ((F.rightDerived 1).obj S.X₁)) : Epi (F.map S.g) := by
   set E := DCAG.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives F
@@ -87,5 +88,3 @@ public theorem epi_map_g_of_isZero_rightDerived_one (F : C ⥤ D) [F.Additive]
 end General
 
 end DCAG.Cohomology.SectionsEpi
-
-end

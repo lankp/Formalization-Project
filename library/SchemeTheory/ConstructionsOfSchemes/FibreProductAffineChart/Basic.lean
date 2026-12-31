@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FibreProductAffineChart/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
@@ -12,50 +13,29 @@ public import Mathlib.AlgebraicGeometry.Pullbacks
 /-!
 # Affine charts of a fibre product of schemes
 
-For morphisms of schemes `a : X ⟶ S` and `b : Y ⟶ S`, a triple of affine opens `W ⊆ S`,
-`U ⊆ a⁻¹(W)`, `V ⊆ b⁻¹(W)` cuts out an affine open of the fibre product `X ×_S Y`, namely
-`Spec (Γ(X, U) ⊗_{Γ(S, W)} Γ(Y, V))`, and such triples cover `X ×_S Y`. The two projections of
-the fibre product restrict on this chart to `Spec` of the two structure maps
-`Γ(X, U) ⟶ Γ(X, U) ⊗_{Γ(S, W)} Γ(Y, V)` and `Γ(Y, V) ⟶ Γ(X, U) ⊗_{Γ(S, W)} Γ(Y, V)`.
+Let `a : X ⟶ S` and `b : Y ⟶ S` be morphisms of schemes. Affine opens `W ⊆ S`, `U ⊆ a⁻¹(W)` and
+`V ⊆ b⁻¹(W)` give an affine open `Spec (Γ(X, U) ⊗_{Γ(S, W)} Γ(Y, V))` of `X ×_S Y`, on which the
+projections are the spectra of the maps into the tensor product.
 
 ## Main definitions
 
-* `DCAG.FibreProductAffineChart.affineChart`: the chart itself, for arbitrary open immersions
-  `Spec A ⟶ X`, `Spec B ⟶ Y` over a monomorphism `Spec R ⟶ S`.
-* `DCAG.FibreProductAffineChart.Chart`: the index of the chart cover, a triple of affine opens
-  with the two containments.
-* `DCAG.FibreProductAffineChart.Chart.ι`: the open immersion of a chart into `X ×_S Y`, before
-  the chart is identified with the spectrum of a tensor product.
-* `DCAG.FibreProductAffineChart.Chart.specIso`: that identification.
+* `DCAG.FibreProductAffineChart.affineChart`: the chart for open immersions `Spec A ⟶ X` and
+  `Spec B ⟶ Y` over a monomorphism `Spec R ⟶ S`.
+* `DCAG.FibreProductAffineChart.Chart`: a triple of affine opens as above.
+* `DCAG.FibreProductAffineChart.Chart.ι`: the open immersion of a chart into `X ×_S Y`.
+* `DCAG.FibreProductAffineChart.Chart.specIso`: the isomorphism of a chart with the spectrum of the
+  tensor product.
 
 ## Main results
 
-* `DCAG.FibreProductAffineChart.affineChart_fst` and
-  `DCAG.FibreProductAffineChart.affineChart_snd` identify the two projections on a chart with
-  `Spec` of the two algebra maps into the tensor product.
-* `DCAG.FibreProductAffineChart.mem_range_pullbackMap` and
-  `DCAG.FibreProductAffineChart.opensRange_pullbackMap`: the image of `X' ×_{S'} Y'` in
-  `X ×_S Y` is the intersection of the preimages of the images of `X' ⟶ X` and `Y' ⟶ Y`.
+* `DCAG.FibreProductAffineChart.affineChart_fst`, `DCAG.FibreProductAffineChart.affineChart_snd`:
+  the projections on a chart.
+* `DCAG.FibreProductAffineChart.opensRange_pullbackMap`: the image of `X' ×_{S'} Y'` in `X ×_S Y` is
+  the intersection of the preimages of the images of `X' ⟶ X` and `Y' ⟶ Y`.
 
-## Implementation notes
+## References
 
-The chart is assembled from `AlgebraicGeometry.pullbackSpecIso`, which identifies
-`Spec A ×_{Spec R} Spec B` with `Spec (A ⊗_R B)`, and `CategoryTheory.Limits.pullback.map`, which
-maps that fibre product into `X ×_S Y`; `AlgebraicGeometry.Scheme.pullback_map_isOpenImmersion`
-is what makes the second an open immersion. Both halves are stated for arbitrary morphisms
-`Spec A ⟶ X`, `Spec B ⟶ Y`, `Spec R ⟶ S` rather than for `IsAffineOpen.fromSpec`, so that no
-concrete comparison isomorphism has to be unfolded while they are being used.
-
-The cover is produced as a `CategoryTheory.Precoverage.ZeroHypercover` through
-`AlgebraicGeometry.Scheme.Cover.mkOfCovers`, whose surjectivity field is a proposition; the
-charts are the fibre products `Spec Γ(X, U) ×_{Spec Γ(S, W)} Spec Γ(Y, V)` themselves, with
-`Chart.specIso` recording separately that each is the spectrum of a tensor product. Writing the
-tensor product into the type of the cover would force the two induced algebra structures into the
-type as well.
-
-That the charts cover is proved by lifting the open subscheme
-`fst⁻¹(U) ∩ snd⁻¹(V)` of `X ×_S Y` into the chart along the universal property of open
-immersions, which avoids computing the underlying set of a fibre product of schemes.
+* [Stacks Project, Tag 01JS](https://stacks.math.columbia.edu/tag/01JS)
 -/
 
 @[expose] public noncomputable section
@@ -76,9 +56,9 @@ section Range
 variable {X' Y' S' : Scheme.{u}} {a : X ⟶ S} {b : Y ⟶ S} {a' : X' ⟶ S'} {b' : Y' ⟶ S'}
   {u : X' ⟶ X} {v : Y' ⟶ Y} {w : S' ⟶ S} [IsOpenImmersion u] [IsOpenImmersion v] [Mono w]
 
-/-- A point of `X ×_S Y` whose two projections lie in the images of the open immersions
-`u : X' ⟶ X` and `v : Y' ⟶ Y` lies in the image of `X' ×_{S'} Y'`, provided the two squares
-commute over a monomorphism `w : S' ⟶ S`. -/
+/-- A point of `X ×_S Y` whose two projections lie in the images of the open immersions `u : X' ⟶ X`
+and `v : Y' ⟶ Y` lies in the image of `X' ×_{S'} Y'`, provided the two squares commute over a
+monomorphism `w : S' ⟶ S`. -/
 theorem mem_range_pullbackMap (hu : a' ≫ w = u ≫ a) (hv : b' ≫ w = v ≫ b)
     (z : ↥(pullback a b)) (hz₁ : (pullback.fst a b).base z ∈ u.opensRange)
     (hz₂ : (pullback.snd a b).base z ∈ v.opensRange) :
@@ -109,12 +89,12 @@ theorem mem_range_pullbackMap (hu : a' ≫ w = u ≫ a) (hv : b' ≫ w = v ≫ b
   rw [← Scheme.Hom.comp_apply, hk]
   exact hp
 
-/-- The image of `X' ×_{S'} Y'` in `X ×_S Y` is the intersection of the preimages of the images
-of the open immersions `u : X' ⟶ X` and `v : Y' ⟶ Y` under the two projections. -/
+/-- The image of `X' ×_{S'} Y'` in `X ×_S Y` is the intersection of the preimages of the images of
+the open immersions `u : X' ⟶ X` and `v : Y' ⟶ Y` under the two projections. -/
 theorem opensRange_pullbackMap (hu : a' ≫ w = u ≫ a) (hv : b' ≫ w = v ≫ b) :
     (pullback.map a' b' a b u v w hu hv).opensRange =
       pullback.fst a b ⁻¹ᵁ u.opensRange ⊓ pullback.snd a b ⁻¹ᵁ v.opensRange := by
-  refine le_antisymm ?_ fun z hz => mem_range_pullbackMap hu hv z hz.1 hz.2
+  refine le_antisymm ?_ fun z hz ↦ mem_range_pullbackMap hu hv z hz.1 hz.2
   rintro _ ⟨p, rfl⟩
   refine ⟨⟨pullback.fst a' b' p, ?_⟩, ⟨pullback.snd a' b' p, ?_⟩⟩
   · rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, pullback.lift_fst]
@@ -132,14 +112,12 @@ variable (a : X ⟶ S) (b : Y ⟶ S) (R A B : Type u) [CommRing R] [CommRing A] 
   (hu : Spec.map (ofHom (algebraMap R A)) ≫ w = u ≫ a)
   (hv : Spec.map (ofHom (algebraMap R B)) ≫ w = v ≫ b)
 
-/-- An affine chart of the fibre product `X ×_S Y`: given open immersions `Spec A ⟶ X` and
-`Spec B ⟶ Y` lying over a monomorphism `Spec R ⟶ S` along the two structure maps, this is the
-induced open immersion `Spec (A ⊗_R B) ⟶ X ×_S Y`. -/
+/-- The affine chart `Spec (A ⊗_R B) ⟶ X ×_S Y` given by open immersions `Spec A ⟶ X` and
+`Spec B ⟶ Y` over a monomorphism `Spec R ⟶ S`. -/
 def affineChart : Spec (.of (A ⊗[R] B)) ⟶ pullback a b :=
   (pullbackSpecIso R A B).inv ≫ pullback.map _ _ a b u v w hu hv
 
-/-- An affine chart is `AlgebraicGeometry.pullbackSpecIso` followed by the canonical map of
-fibre products. -/
+/-- An affine chart is `AlgebraicGeometry.pullbackSpecIso` followed by the map of fibre products. -/
 theorem affineChart_eq : affineChart a b R A B u v w hu hv =
     (pullbackSpecIso R A B).inv ≫ pullback.map _ _ a b u v w hu hv := rfl
 
@@ -149,8 +127,8 @@ instance isOpenImmersion_affineChart [IsOpenImmersion u] [IsOpenImmersion v] [Mo
   show IsOpenImmersion
     ((pullbackSpecIso R A B).inv ≫ pullback.map _ _ a b u v w hu hv) from inferInstance
 
-/-- On an affine chart the first projection of `X ×_S Y` is `Spec` of the algebra map
-`A ⟶ A ⊗_R B`, followed by the open immersion `Spec A ⟶ X`. -/
+/-- On an affine chart the first projection of `X ×_S Y` is `Spec` of the algebra map `A ⟶ A ⊗_R B`,
+followed by the open immersion `Spec A ⟶ X`. -/
 @[reassoc]
 theorem affineChart_fst : affineChart a b R A B u v w hu hv ≫ pullback.fst a b =
     Spec.map (ofHom (algebraMap A (A ⊗[R] B))) ≫ u := by
@@ -168,8 +146,8 @@ end AffineChart
 
 /-! ### The chart cover -/
 
-/-- The index of the affine chart cover of a fibre product `X ×_S Y`: an affine open `W` of `S`
-together with affine opens `U` of `X` and `V` of `Y` mapping into `W`. -/
+/-- A triple of affine opens `W` of `S`, `U` of `X` and `V` of `Y` such that `U` and `V` map into
+`W`. -/
 structure Chart (a : X ⟶ S) (b : Y ⟶ S) where
   /-- The open of the base. -/
   base : S.Opens
@@ -207,14 +185,14 @@ abbrev fromSpecRight : Spec Γ(Y, c.right) ⟶ Y := c.isAffineOpen_right.fromSpe
 /-- The open immersion `Spec Γ(S, W) ⟶ S` of a chart's base. -/
 abbrev fromSpecBase : Spec Γ(S, c.base) ⟶ S := c.isAffineOpen_base.fromSpec
 
-/-- The first structure map of a chart lies over the base: `Spec Γ(X, U) ⟶ Spec Γ(S, W) ⟶ S`
-is `Spec Γ(X, U) ⟶ X ⟶ S`. -/
+/-- The first structure map of a chart lies over the base: `Spec Γ(X, U) ⟶ Spec Γ(S, W) ⟶ S` is
+`Spec Γ(X, U) ⟶ X ⟶ S`. -/
 theorem specMap_leftHom_fromSpec :
     Spec.map c.leftHom ≫ c.fromSpecBase = c.fromSpecLeft ≫ a :=
   IsAffineOpen.SpecMap_appLE_fromSpec a c.isAffineOpen_base c.isAffineOpen_left c.le_left
 
-/-- The second structure map of a chart lies over the base: `Spec Γ(Y, V) ⟶ Spec Γ(S, W) ⟶ S`
-is `Spec Γ(Y, V) ⟶ Y ⟶ S`. -/
+/-- The second structure map of a chart lies over the base: `Spec Γ(Y, V) ⟶ Spec Γ(S, W) ⟶ S` is
+`Spec Γ(Y, V) ⟶ Y ⟶ S`. -/
 theorem specMap_rightHom_fromSpec :
     Spec.map c.rightHom ≫ c.fromSpecBase = c.fromSpecRight ≫ b :=
   IsAffineOpen.SpecMap_appLE_fromSpec b c.isAffineOpen_base c.isAffineOpen_right c.le_right
@@ -238,8 +216,8 @@ theorem ι_fst : c.ι ≫ pullback.fst a b =
     pullback.fst (Spec.map c.leftHom) (Spec.map c.rightHom) ≫ c.fromSpecLeft :=
   pullback.lift_fst _ _ _
 
-/-- On a chart the second projection of `X ×_S Y` is the second projection of the chart followed
-by the open immersion `Spec Γ(Y, V) ⟶ Y`. -/
+/-- On a chart the second projection of `X ×_S Y` is the second projection of the chart followed by
+the open immersion `Spec Γ(Y, V) ⟶ Y`. -/
 @[reassoc (attr := simp)]
 theorem ι_snd : c.ι ≫ pullback.snd a b =
     pullback.snd (Spec.map c.leftHom) (Spec.map c.rightHom) ≫ c.fromSpecRight :=
@@ -270,8 +248,8 @@ variable [Algebra Γ(S, c.base) Γ(X, c.left)] [Algebra Γ(S, c.base) Γ(Y, c.ri
   (hl : ofHom (algebraMap Γ(S, c.base) Γ(X, c.left)) = c.leftHom)
   (hr : ofHom (algebraMap Γ(S, c.base) Γ(Y, c.right)) = c.rightHom)
 
-/-- Read backwards, `DCAG.FibreProductAffineChart.Chart.specIso` sends the first projection of
-the chart to `Spec` of the algebra map `Γ(X, U) ⟶ Γ(X, U) ⊗_{Γ(S, W)} Γ(Y, V)`. -/
+/-- The inverse of `DCAG.FibreProductAffineChart.Chart.specIso` followed by the first projection is
+the spectrum of `Γ(X, U) ⟶ Γ(X, U) ⊗_{Γ(S, W)} Γ(Y, V)`. -/
 @[reassoc]
 theorem specIso_inv_fst : (c.specIso hl hr).inv ≫
     pullback.fst (Spec.map c.leftHom) (Spec.map c.rightHom) =
@@ -280,8 +258,8 @@ theorem specIso_inv_fst : (c.specIso hl hr).inv ≫
   rw [Category.assoc, pullback.congrHom_inv, pullback.lift_fst, Category.comp_id,
     pullbackSpecIso_inv_fst']
 
-/-- Read backwards, `DCAG.FibreProductAffineChart.Chart.specIso` sends the second projection of
-the chart to `Spec` of the algebra map `Γ(Y, V) ⟶ Γ(X, U) ⊗_{Γ(S, W)} Γ(Y, V)`. -/
+/-- The inverse of `DCAG.FibreProductAffineChart.Chart.specIso` followed by the second projection is
+the spectrum of `Γ(Y, V) ⟶ Γ(X, U) ⊗_{Γ(S, W)} Γ(Y, V)`. -/
 @[reassoc]
 theorem specIso_inv_snd : (c.specIso hl hr).inv ≫
     pullback.snd (Spec.map c.leftHom) (Spec.map c.rightHom) =
@@ -291,8 +269,8 @@ theorem specIso_inv_snd : (c.specIso hl hr).inv ≫
   rw [Category.assoc, pullback.congrHom_inv, pullback.lift_snd, Category.comp_id,
     pullbackSpecIso_inv_snd]
 
-/-- A chart, read through `DCAG.FibreProductAffineChart.Chart.specIso` as the spectrum of a
-tensor product, is the affine chart `DCAG.FibreProductAffineChart.affineChart`. -/
+/-- Under `DCAG.FibreProductAffineChart.Chart.specIso`, the open immersion of a chart is
+`DCAG.FibreProductAffineChart.affineChart`. -/
 theorem specIso_inv_ι : (c.specIso hl hr).inv ≫ c.ι =
     affineChart a b Γ(S, c.base) Γ(X, c.left) Γ(Y, c.right)
       c.fromSpecLeft c.fromSpecRight c.fromSpecBase

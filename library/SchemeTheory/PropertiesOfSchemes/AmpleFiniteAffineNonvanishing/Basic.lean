@@ -2,57 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmpleFiniteAffineNonvanishing/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.AmpleEventualGeneration.Basic
 public import SchemeTheory.PropertiesOfSchemes.SectionExtension.AmpleConsumers
-public import SchemeTheory.PropertiesOfSchemes.NonvanishingSpelling.Basic
-import Preliminaries.Tags.EgaSgaAttribute
-public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # Affine nonvanishing loci containing a finite set
 
-Let `X` be a scheme and `L` an ample invertible `𝒪_X`-module. Let `E ⊆ X` be a finite set of
-points contained in an open `W`. Then there are an `n ≥ 1` and a global section `s` of `L ^⊗ n`
-such that the nonvanishing locus `X_s` is affine and `E ⊆ X_s ⊆ W`.
-
 ## Main results
 
-* `DCAG.AmpleFiniteAffineNonvanishing.exists_tensorPow_powNonvanishingOpen_eq`: a homogeneous
-  element of degree `d` of the section ring of `L` is a global section of the `d`-th integer tensor
-  power of `L` with the same nonvanishing open.
-* `DCAG.AmpleFiniteAffineNonvanishing.exists_affine_nonvanishingOpen_containing_finite`: the
-  statement above, over `Γ(L ^⊗ n, ⊤)` and the scheme-level nonvanishing open.
+* `DCAG.AmpleFiniteAffineNonvanishing.exists_affine_nonvanishingOpen_containing_finite`: for an
+  ample invertible module `L`, a finite subset `E` of an open `W` lies in an affine nonvanishing
+  locus `X_s ⊆ W` with `s ∈ Γ(X, L^⊗ n)` and `n ≥ 1`.
 
 ## Implementation notes
 
-Ampleness is `DCAG.Ample.IsAmple`, stated over the integer tensor powers
-`DCAG.Ample.tensorPowModule`. The graded section ring is stated over
-`CategoryTheory.MonoidalCategory.tensorPow`; in nonnegative degree the two modules are equal by
-`DCAG.SectionRingGeometric.natTensorPow_eq_tensorPow`, and a nonvanishing locus is unchanged by
-transporting its section along an isomorphism of modules by `DCAG.Ample.nonvanishingLocus_congr`.
-
-`CategoryTheory.MonoidalCategory.tensorPow` is stated for an abstract monoidal category and
-`AlgebraicGeometry.Scheme.Modules` is a `def`, so the `eqToIso` transporting the equality of
-modules has its category pinned as `eqToIso (C := X.Modules)` and is bound with `let`; otherwise it
-lands in the `SheafOfModules` category, where the `app` field used by
-`DCAG.Ample.nonvanishingLocus_congr` does not resolve.
-
-The nonvanishing open appears in two forms: `DCAG.AmpleTheory.powNonvanishingOpen`, the
-scheme-level open over `Γ(·, ⊤)`, and `DCAG.NonvanishingTrivialize.nonvanishingOpen`, the
-ringed-space open over `sections`. They are identified by
-`DCAG.NonvanishingSpelling.sectionsEquiv` and
-`DCAG.NonvanishingSpelling.nonvanishingOpen_symm_eq`.
+Ampleness uses the integer powers `DCAG.Ample.tensorPowModule`, the section ring the natural powers
+`CategoryTheory.MonoidalCategory.tensorPow`; `exists_tensorPow_powNonvanishingOpen_eq` compares
+them.
 
 ## References
 
 * [Stacks Project, Tag 09NV](https://stacks.math.columbia.edu/tag/09NV)
-* [Stacks Project, Tag 01ZY](https://stacks.math.columbia.edu/tag/01ZY)
-* [Stacks Project, Tag 01PV](https://stacks.math.columbia.edu/tag/01PV)
-* [Stacks Project, Tag 01Q3](https://stacks.math.columbia.edu/tag/01Q3)
-* [Stacks Project, Tag 00JS](https://stacks.math.columbia.edu/tag/00JS)
 -/
 
 @[expose] public noncomputable section
@@ -76,8 +51,8 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable {X : Scheme.{u}} (L : X.Modules) [IsInvertibleModule X L]
 
-/-- A homogeneous element of degree `d` of the section ring of `L` is a global section of the
-`d`-th integer tensor power of `L` with the same nonvanishing open. -/
+/-- An element of degree `d` of the section ring of `L` is a global section of the integer tensor
+power `L^⊗ d` with the same nonvanishing locus. -/
 theorem exists_tensorPow_powNonvanishingOpen_eq {d : ℕ}
     (a : DCAG.GradedSections.powSections L d) :
     ∃ s : Γ(tensorPowModule X L (d : ℤ), ⊤),
@@ -93,9 +68,9 @@ theorem exists_tensorPow_powNonvanishingOpen_eq {d : ℕ}
     DCAG.AmpleFiniteAvoidance.nvLocus]
   exact nonvanishingLocus_congr e _
 
-/-- Let `L` be an ample invertible `𝒪_X`-module on a scheme `X`. A finite subset `E` of an open
-`W` of `X` lies in an affine nonvanishing locus of a global section of a positive tensor power of
-`L`, with that locus contained in `W`. -/
+/-- Let `L` be an ample invertible module on a scheme.  A finite subset of an open `W` lies in an
+affine nonvanishing locus, contained in `W`, of a global section of a positive tensor power of
+`L`. -/
 theorem exists_affine_nonvanishingOpen_containing_finite (hL : IsAmple X L) {E : Set X}
     (hE : E.Finite) (W : X.Opens) (hEW : E ⊆ (W : Set X)) :
     ∃ n : ℕ, 1 ≤ n ∧ ∃ s : Γ(tensorPowModule X L (n : ℤ), ⊤),
@@ -110,5 +85,3 @@ theorem exists_affine_nonvanishingOpen_containing_finite (hL : IsAmple X L) {E :
   exact ⟨haff, hEa, SetLike.coe_subset_coe.mpr haW⟩
 
 end DCAG.AmpleFiniteAffineNonvanishing
-
-end

@@ -2,51 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjectiveSpaceProper.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpace
 
 /-!
 # Projective space is proper over its base
 
-Projective `n`-space over a scheme `S` is proper over `S`, and absolutely separated as soon as
-`S` is.
-
-## Main definitions
-
-No new definitions are introduced.
-
 ## Main results
 
-* `AlgebraicGeometry.isProper_terminalFrom_projectiveSpaceAtUniverse`: the integral model of
-  projective space is proper over the terminal scheme.
-* `AlgebraicGeometry.projectiveSpaceOver.isProper`: projective `n`-space over a scheme `S` is
-  proper over `S`.
-* `AlgebraicGeometry.projectiveSpaceOver.isSeparated`: projective `n`-space over a separated
-  scheme is separated.
-
-## Implementation notes
-
-Mathlib proves that `AlgebraicGeometry.Proj.toSpecZero` is proper whenever the graded ring is of
-finite type over its degree-zero part. For the polynomial ring `R[T₀, …, Tₙ]` graded by total
-degree, the degree-zero part is the ring of constants, which the ring map from `R` identifies
-with `R`: a homogeneous polynomial of degree zero is a constant, by
-`MvPolynomial.totalDegree_eq_zero_iff_eq_C`. Finite type over the degree-zero part then follows
-from finite type over `R` along that identification.
-
-The terminal scheme is `Spec (ULift ℤ)` by `AlgebraicGeometry.specULiftZIsTerminal`, so the
-structure morphism of the integral model to the terminal scheme agrees with `Proj.toSpecZero`
-composed with an isomorphism, which gives properness of the integral model. Projective space
-over `S` is the base change of the integral model along `S ⟶ ⊤_ Scheme`, and properness is
-stable under base change.
+* `AlgebraicGeometry.projectiveSpaceOver.isProper`: `ℙⁿ_S` is proper over `S`.
+* `AlgebraicGeometry.projectiveSpaceOver.isSeparated`: `ℙⁿ_S` is separated if `S` is.
 
 ## References
 
 * [Stacks Project, Tag 01NF](https://stacks.math.columbia.edu/tag/01NF)
+* [Stacks Project, Tag 01NH](https://stacks.math.columbia.edu/tag/01NH)
 -/
 
 @[expose] public noncomputable section
@@ -73,24 +49,20 @@ theorem isProper_terminalFrom_projectiveSpaceAtUniverse (n : ℕ) :
           p.property
       exact ⟨p.val.coeff 0,
         Subtype.ext ((MvPolynomial.totalDegree_eq_zero_iff_eq_C (p := p.val)).mp hp0).symm⟩⟩
-  let : IsScalarTower R A₀ A :=
-    IsScalarTower.of_algebraMap_eq (R := R) (S := A₀) (A := A) fun _ ↦ rfl
-  let : Algebra.FiniteType A₀ A :=
-    Algebra.FiniteType.of_restrictScalars_finiteType R A₀ A
+  let : IsScalarTower R A₀ A := .of_algebraMap_eq fun _ ↦ rfl
+  let : Algebra.FiniteType A₀ A := .of_restrictScalars_finiteType R A₀ A
   let eSpec : Spec (.of A₀) ≅ ⊤_ Scheme :=
     Scheme.Spec.mapIso e.toCommRingCatIso.op ≪≫
-      (specULiftZIsTerminal.uniqueUpToIso terminalIsTerminal)
-  have hbase : AlgebraicGeometry.Proj.toSpecZero 𝒜 ≫ eSpec.hom =
-      terminal.from (projectiveSpaceAtUniverse.{u} n) :=
-    terminalIsTerminal.hom_ext _ _
-  rw [← hbase]
+      specULiftZIsTerminal.uniqueUpToIso terminalIsTerminal
+  rw [show terminal.from (projectiveSpaceAtUniverse.{u} n) =
+    AlgebraicGeometry.Proj.toSpecZero 𝒜 ≫ eSpec.hom from terminalIsTerminal.hom_ext _ _]
   exact MorphismProperty.comp_mem @IsProper (AlgebraicGeometry.Proj.toSpecZero 𝒜) eSpec.hom
     inferInstance inferInstance
 
 namespace projectiveSpaceOver
 
-/-- Projective `n`-space over a scheme `S` is proper over `S`. In particular the structure
-morphism `ℙⁿ_S ⟶ S` is universally closed, assertion (4) of Stacks 01NH. -/
+/-- Projective `n`-space over a scheme `S` is proper over `S`.  In particular `ℙⁿ_S ⟶ S` is
+universally closed, which is [Stacks, Tag 01NH], assertion (4). -/
 @[stacks 01NH "universally closed"]
 instance isProper (n : ℕ) (S : Scheme.{u}) : IsProper ((projectiveSpaceOver n S) ↘ S) :=
   IsProper.isStableUnderBaseChange.of_isPullback
@@ -98,9 +70,7 @@ instance isProper (n : ℕ) (S : Scheme.{u}) : IsProper ((projectiveSpaceOver n 
       (terminal.from (projectiveSpaceAtUniverse.{u} n))).flip
     (isProper_terminalFrom_projectiveSpaceAtUniverse n)
 
-/-- Projective `n`-space over a separated scheme is separated. The structure morphism to the
-terminal scheme factors through `S`, and both factors are separated: the first because it is
-proper, the second by hypothesis. -/
+/-- Projective `n`-space over a separated scheme is separated. -/
 instance isSeparated (n : ℕ) (S : Scheme.{u}) [Scheme.IsSeparated S] :
     Scheme.IsSeparated (projectiveSpaceOver n S) := by
   refine ⟨?_⟩
@@ -111,5 +81,3 @@ instance isSeparated (n : ℕ) (S : Scheme.{u}) [Scheme.IsSeparated S] :
 end projectiveSpaceOver
 
 end AlgebraicGeometry
-
-end

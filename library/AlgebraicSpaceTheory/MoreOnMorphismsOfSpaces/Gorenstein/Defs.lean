@@ -5,13 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Dualizing.GorensteinTransport
+public import Preliminaries.MoreOnAlgebra.Etale.PermanenceOfProperties
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Defs
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.Morphism
 
 /-!
 # Gorenstein morphisms of algebraic spaces
 
-The Gorenstein morphisms of the results of [GL26] stated in `Preprints/`: AxiomMath's notion
+The Gorenstein morphisms of the results of [GL26] stated in `preprints/`: AxiomMath's notion
 (Stacks 0E14), for a morphism of the category of algebraic spaces.  It holds the definition only.
 
 ## Main definitions

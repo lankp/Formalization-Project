@@ -2,34 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FlatTensorShortExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Flat.Tensor
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
+public import Mathlib.Algebra.Module.CharacterModule
+public import Mathlib.LinearAlgebra.DFinsupp
 
 /-!
-# Tensoring a short exact sequence with flat quotient
+# Tensor products of a short exact sequence with flat quotient
 
-For a short exact sequence `0 → F'' → F' → F → 0` of modules over a commutative ring whose
-quotient `F` is flat, tensoring with any module `G` gives a short exact sequence
-`0 → F'' ⊗ G → F' ⊗ G → F ⊗ G → 0`. Injectivity of the first map is proved with character
-modules: flatness of `F` makes the character-module dual of `F'' → F'` a split surjection.
-
-## Main results
-
-* `dual_lTensor_surjective_of_postcomp`: surjectivity of postcomposition with
-  `CharacterModule.dual a` implies surjectivity of `CharacterModule.dual (LinearMap.lTensor G a)`.
+If `0 → F'' → F' → F → 0` is exact and `F` is flat, then `0 → F'' ⊗ G → F' ⊗ G → F ⊗ G → 0` is exact
+for every module `G`.
 
 ## References
 
 * [Stacks Project, Tag 00HL](https://stacks.math.columbia.edu/tag/00HL)
 -/
+
+@[expose] public section
 
 open LinearMap TensorProduct CharacterModule
 

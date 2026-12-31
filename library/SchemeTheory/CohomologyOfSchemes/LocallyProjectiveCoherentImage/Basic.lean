@@ -2,83 +2,68 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/LocallyProjectiveCoherentImage/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.CoherentImageLocalBase.Basic
+public import Mathlib.Algebra.MonoidAlgebra.Grading
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.DerivedCategories.DerivedCategory.Products
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.SheavesOfModules.PicardBaseChange.InversePairing
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.Abelian
+public import Preliminaries.Topology.Dimension.Codimension
+public import SchemeTheory.ChowHomologyAndChernClasses.ComponentMultiplicity
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.Invertible
+public import SchemeTheory.CohomologyOfSchemes.AffineHigherDirectImage.Vanishing
+public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionEuler.Basic
 public import SchemeTheory.CohomologyOfSchemes.CoherentImageBaseIso.Basic
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessDevissage.Basic
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import SchemeTheory.CohomologyOfSchemes.GlobalGeneration.ZeroDimensionalSupport
+public import SchemeTheory.CohomologyOfSchemes.HigherDirectImageCoherentLocal
+public import SchemeTheory.CohomologyOfSchemes.Modules.CoherentLocal
 public import SchemeTheory.CohomologyOfSchemes.ProjCoherentCohomologyFinite.ProjectiveMorphism
+public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.Locality
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.Depth
+public import SchemeTheory.Divisors.AssociatedPointsMono.Basic
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.Divisors.EmbeddedPoints.SupportStalk
+public import SchemeTheory.Divisors.Meromorphic.SectionTransport
+public import SchemeTheory.Divisors.MeromorphicSectionsConstant
+public import SchemeTheory.Divisors.RegularSectionExistence
+public import SchemeTheory.Divisors.SchemeTheoreticSupport.Basic
+public import SchemeTheory.Divisors.TwistedSheaf.DifferenceSequences
+public import SchemeTheory.Divisors.TwistedSheaf.PushforwardTwist
+public import SchemeTheory.LimitsOfSchemes.EventualMapEq
+public import SchemeTheory.LimitsOfSchemes.ExtendScalarsCancel
+public import SchemeTheory.LimitsOfSchemes.HomGlue
+public import SchemeTheory.LimitsOfSchemes.TopDegreeFiniteType.Basic
 public import SchemeTheory.MorphismsOfSchemes.QuasiProjective.HProjective
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.PropertiesOfSchemes.CardinalGeneratedSmall
+public import SchemeTheory.Varieties.CurveTensorEulerUnit.Symmetry
+public import SchemeTheory.Varieties.Defs.Fibre
+public import SchemeTheory.Varieties.EulerCharDirectSum.Basic
+public import SchemeTheory.Varieties.FreeStalkBasis.BiprodPowStalk
+public import SchemeTheory.Varieties.TwistedSheaf.ZeroDimensionalTensor
 
 /-!
-# Higher direct images along a locally projective morphism are coherent
+# Higher direct images along projective morphisms
 
-Let `S` be a locally Noetherian scheme, let `f : X ⟶ S` be locally H-projective and let `ℱ` be a
-coherent `𝒪_X`-module. Then `R^i f_* ℱ` is coherent for every `i ≥ 0`. This is
-[Stacks, Tag 02O4].
-
-The proof is the source's, in three reductions, each of which is local on the base and uses the
-`ℕ`-indexed locality of `AlgebraicGeometry.CoherentImageLocalBase`:
-
-* local H-projectivity gives a cover of `S` by opens over which `f` is H-projective on the nose
-  (the definition supplies this for `pullback.snd f (𝒰.f i)`, which is isomorphic as an arrow to
-  `f ∣_ (𝒰.f i).opensRange`), so the question reduces to an H-projective morphism;
-* an H-projective morphism restricts to an H-projective morphism over any open of the base, so
-  covering the base by affine opens reduces the question to an affine base;
-* over an affine base the morphism is H-projective into `ℙⁿ` over the spectrum of a Noetherian
-  ring, which is `DCAG.ProjCoherentCohomologyFinite`
-  `.isCoherent_rightDerived_of_isProjectiveMorphism`.
-
-The passage from `Spec Γ(T, 𝒪)` back to an arbitrary affine `T` is
-`DCAG.AlgebraicGeometry.CoherentImageBaseIso.isCoherent_rightDerived_comp_isIso_iff`, an affine
-scheme being its own spectrum only up to `AlgebraicGeometry.Scheme.isoSpec`.
+Let `g : Y ⟶ T` be a projective morphism to a locally Noetherian scheme.  The higher direct images
+of a coherent module are coherent.
 
 ## Main results
 
-* `AlgebraicGeometry.IsProjectiveMorphism.restrict`: **H-projectivity restricts to an open of the
-  base.**
-* `AlgebraicGeometry.LocallyProjectiveCoherentImage`
-  `.isCoherent_rightDerived_of_isProjectiveMorphism`: the conclusion for an H-projective morphism
-  over a locally Noetherian base.
-* `AlgebraicGeometry.LocallyProjectiveCoherentImage`
-  `.isCoherent_rightDerived_of_isLocallyProjective`: **[Stacks, Tag 02O4].**
-
-## Implementation notes
-
-**The indexing is `ℕ`, and that is both faithful and necessary.** The tag asserts coherence of
-`R^i f_* ℱ` for `i ≥ 0`, which is exactly a statement about
-`CategoryTheory.Functor.rightDerived` quantified over `i : ℕ`; no claim is made in negative
-degrees, where the derived functor vanishes anyway. It is also the only indexing in which this
-theorem can be stated at all in the present import closure: `Functor.rightDerivedPlus` requires a
-`CategoryTheory.HasDerivedCategory` instance, the library has two incompatible ones for
-`X.Modules`, and the global `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` wins here while
-the existing `ℤ`-indexed locality lemmas were compiled against
-`CategoryTheory.HasDerivedCategory.standard`. See
-`library/Preliminaries/CohomologyOfSheaves/CoherentImageLocalBase/Basic.lean`, which exists for this
-reason.
-
-**Properness is never assumed.** It is a consequence — `isProper_of_isProjectiveMorphism` — and
-is used only where the finiteness result over `Spec R` needs it.
-
-**The arrow-isomorphism transport is Mathlib's, twice.**
-`AlgebraicGeometry.morphismRestrictOpensRange` turns the definition's `pullback.snd f (𝒰.f i)`
-into `f ∣_ (𝒰.f i).opensRange`, and `AlgebraicGeometry.morphismRestrictEq` moves between two
-spellings of the same open; both are fed
-to `AlgebraicGeometry.IsProjectiveMorphism.of_iso`, which is what makes H-projectivity an
-isomorphism-invariant of an arrow. The module documentation of
-`AlgebraicGeometry.ProjectiveCoherentImage` records that no such transport existed for Tag 01W8's
-other projectivity predicate; for `IsProjectiveMorphism` it does, and that is what this file uses.
-
-**The namespace avoids a `Stacks.` prefix** so that `SheafOfModules.IsCoherent` resolves to the
-root class of [Stacks, Tag 01BW] rather than to the distinct `DCAG.SheafOfModules.IsCoherent`.
+* `isCoherent_rightDerived_of_isProjectiveMorphism`: this statement.
 
 ## References
 
-* [Stacks Project, Tag 02O4](https://stacks.math.columbia.edu/tag/02O4)
-* [Stacks Project, Tag 01W8](https://stacks.math.columbia.edu/tag/01W8)
-* [Stacks Project, Tag 01WF](https://stacks.math.columbia.edu/tag/01WF)
-* [Stacks Project, Tag 01E5](https://stacks.math.columbia.edu/tag/01E5)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01WF, 02O4
 -/
 
 @[expose] public noncomputable section
@@ -86,24 +71,18 @@ root class of [Stacks, Tag 01BW] rather than to the distinct `DCAG.SheafOfModule
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
 open AlgebraicGeometry
 open DCAG.ProjCoherentCohomologyFinite DCAG.AlgebraicGeometry.CoherentImageBaseIso
-open AlgebraicGeometry.CoherentImageLocalBase
 
 universe u
 
 namespace AlgebraicGeometry
 
-/-- H-projectivity transports along an isomorphism of arrows. -/
+/-- A morphism isomorphic to a projective morphism is projective. -/
 private theorem isProjectiveMorphism_of_arrow_iso {X Y X' Y' : Scheme.{u}} {g : X ⟶ Y}
     {g' : X' ⟶ Y'} (e : Arrow.mk g ≅ Arrow.mk g') (hg : IsProjectiveMorphism g) :
     IsProjectiveMorphism g' :=
   hg.of_iso (Arrow.leftFunc.mapIso e) (Arrow.rightFunc.mapIso e) (Arrow.w e.hom)
 
-/-- **H-projectivity restricts to an open of the base.** If `g` is H-projective then so is
-`g ∣_ V` for every open `V` of its target.
-
-H-projectivity is stable under base change ([Stacks, Tag 01WF]), so `pullback.snd g V.ι` is
-H-projective; `AlgebraicGeometry.morphismRestrictOpensRange` identifies that arrow with
-`g ∣_ V.ι.opensRange` and `AlgebraicGeometry.morphismRestrictEq` rewrites the open as `V`. -/
+/-- The restriction of a projective morphism to an open of the target is projective. -/
 theorem IsProjectiveMorphism.restrict {X Y : Scheme.{u}} {g : X ⟶ Y}
     (hg : IsProjectiveMorphism g) (V : Y.Opens) : IsProjectiveMorphism (g ∣_ V) := by
   have h1 := isProjectiveMorphism_of_arrow_iso (morphismRestrictOpensRange g V.ι).symm
@@ -113,20 +92,15 @@ theorem IsProjectiveMorphism.restrict {X Y : Scheme.{u}} {g : X ⟶ Y}
 
 namespace LocallyProjectiveCoherentImage
 
-/-- **Higher direct images along an H-projective morphism to an affine Noetherian base are
-coherent**, for an arbitrary affine base rather than a spectrum. The base is its own spectrum up
-to `AlgebraicGeometry.Scheme.isoSpec`; H-projectivity transports along that isomorphism by
-`AlgebraicGeometry.IsProjectiveMorphism.of_iso`, the conclusion over the spectrum is
-`DCAG.ProjCoherentCohomologyFinite.isCoherent_rightDerived_of_isProjectiveMorphism`, and it
-comes back along the isomorphism by
-`DCAG.AlgebraicGeometry.CoherentImageBaseIso.isCoherent_rightDerived_comp_isIso_iff`. -/
+/-- The higher direct images of a coherent module along a projective morphism to an affine
+Noetherian scheme are coherent. -/
 theorem isCoherent_rightDerived_of_isProjectiveMorphism_affineBase {T : Scheme.{u}} [IsAffine T]
     [IsLocallyNoetherian T] {Y : Scheme.{u}} (g : Y ⟶ T) (hg : IsProjectiveMorphism g)
     (G : Y.Modules) (hG : G.IsCoherent) (q : ℕ) :
     (((Scheme.Modules.pushforward g).rightDerived q).obj G).IsCoherent := by
   have hproper : IsProper g := isProper_of_isProjectiveMorphism g hg
   have := hG
-  have hGqc : G.IsQuasicoherent := isQuasicoherent_of_isCoherent G
+  have hGqc : G.IsQuasicoherent := SheafOfModules.isQuasicoherent_of_isCoherent G
   have hNoeth : IsNoetherianRing ↥(Γ(T, ⊤)) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top T⟩
   have hLNS : IsLocallyNoetherian (Spec (Γ(T, ⊤))) := inferInstance
@@ -135,16 +109,15 @@ theorem isCoherent_rightDerived_of_isProjectiveMorphism_affineBase {T : Scheme.{
   exact (isCoherent_rightDerived_comp_isIso_iff g T.isoSpec G q).1
     (isCoherent_rightDerived_of_isProjectiveMorphism ↥(Γ(T, ⊤)) (g ≫ T.isoSpec.hom) hg' G hG q)
 
-/-- **Higher direct images along an H-projective morphism to a locally Noetherian base are
-coherent.** The base is covered by affine opens, `g` restricts to an H-projective morphism over
-each of them, and coherence of a higher direct image is local on the base. -/
+/-- The higher direct images of a coherent module along a projective morphism to a locally
+Noetherian scheme are coherent. -/
 theorem isCoherent_rightDerived_of_isProjectiveMorphism {Y T : Scheme.{u}} (g : Y ⟶ T)
     [IsLocallyNoetherian T] (hg : IsProjectiveMorphism g) (G : Y.Modules) (hG : G.IsCoherent)
     (q : ℕ) :
     (((Scheme.Modules.pushforward g).rightDerived q).obj G).IsCoherent := by
   have := hG
-  refine isCoherent_rightDerived_of_cover g G q
-    (fun j : T.affineCover.I₀ => (T.affineCover.f j).opensRange)
+  refine AlgebraicGeometry.Scheme.Modules.isCoherent_rightDerived_pushforward_of_iSup_eq_top g G q
+    (fun j : T.affineCover.I₀ ↦ (T.affineCover.f j).opensRange)
     T.affineCover.iSup_opensRange ?_
   intro j
   have hAff : IsAffine ((T.affineCover.f j).opensRange).toScheme := isAffineOpen_opensRange _
@@ -155,5 +128,3 @@ theorem isCoherent_rightDerived_of_isProjectiveMorphism {Y T : Scheme.{u}} (g : 
 end LocallyProjectiveCoherentImage
 
 end AlgebraicGeometry
-
-end

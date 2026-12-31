@@ -2,62 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackNatTransAlongAComposite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.TotalTensorComplexAlongAComposite
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionUnconditional
 
 /-!
-# The comparison `Lf^*(QM) ⟶ Q(f^*M)` along a composite
+# The comparison of derived and degreewise pullback along a composite
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` and `g : (Y, 𝒪_Y) ⟶ (Z, 𝒪_Z)` be morphisms of ringed spaces.
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackNatTrans` is the comparison
-
-`Lf^*(QM) ⟶ Q(f^*M)`
-
-of the derived pullback with the degreewise pullback, as a morphism of functors on cochain
-complexes.  This file proves that it is compatible with composition: the comparison for `f ≫ g`,
-read through the composition isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0D5S, is the
-comparison for `g` followed by the comparison for `f`, followed by the composition law for
-degreewise pullback of complexes.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of ringed spaces. The comparison `Lh^* M ⟶ h^* M` for
+complexes `M` is compatible with the isomorphisms `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` and
+`g^* ⋙ f^* ≅ (f ≫ g)^*`.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedPullbackTensor.pullbackOnHomotopyCompIso_hom_app_comp_factors`: on
-  the image of a cochain complex, the pullback-composition isomorphism of homotopy categories
-  agrees with the pullback-composition isomorphism of complexes, through Mathlib's
-  `CategoryTheory.Functor.mapHomotopyCategoryFactors` for `f`, `g` and `f ≫ g`.
-* `derivedPullbackCompIsoCanonical_hom_app_comp_derivedPullbackNatTrans`, in the same
-  namespace: **the composition law for the comparison**, at the `DerivedCategory.Q` level.
-
-## Implementation notes
-
-*The homotopy-category level.*  `derivedPullbackCompIsoCanonical_hom_app_comp_comparison` of
-`DCAG.Cohomology.DerivedPushforwardComposition` is the composition law for the comparison
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison`, whose source is
-`Qh` rather than `Q`.
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackNatTrans` inserts the `Q` versus
-`Qh ∘ quotient` bridge `DerivedCategory.quotientCompQhIso` at both ends and Mathlib's
-`CategoryTheory.Functor.mapHomotopyCategoryFactors`; lifting the composition law therefore means
-threading the bridge at three places and reconciling the three `mapHomotopyCategoryFactors`
-against the two composition isomorphisms, which is the first result above.
-
-*Why the chase is carried out abstractly.*  `comp_of_factors` states the diagram chase for
-arbitrary categories, functors and transformations of the right shapes.  The concrete functors
-are reducible abbreviations of derived functors on categories of sheaves of modules, where
-`rw` has to unfold them to build a rewrite motive; at the abstract statement every term is small
-and the same chase is six rewrites.  The concrete side is then one `exact` passing arguments.
-
-*The two spellings of degreewise pullback.*
-`DCAG.Cohomology.DerivedPullbackTensor.pullbackComplex` is written at
-`DCAG.KFlat.modulePullback`, which is `RingedSpaceModuleAdjunction.modulePullback`
-retyped, and the local `implicit_reducible` attributes are what let the two meet during
-unification.
-
-*No new hypotheses.*  `M` is an arbitrary cochain complex of `𝒪_Z`-modules, with no boundedness,
-flatness or quasi-coherence assumption, and `f`, `g` are arbitrary morphisms of ringed spaces.
+* `derivedPullbackCompIsoCanonical_hom_app_comp_derivedPullbackNatTrans`:
+  the compatibility.
 
 ## References
 
@@ -74,18 +35,9 @@ namespace DCAG.Cohomology.DerivedPullbackTensor
 
 universe u
 
-/-- **The diagram chase behind the composition law for the comparison `Lf^*(QM) ⟶ Q(f^*M)`.**
-
-Three categories of complexes `CZ, CY, CX`, three homotopy categories `KZ, KY, KX` and three
-localized categories `DZ, DY, DX`, with quotient functors `pZ, pY, pX`, localizations
-`hZ, hY, hX` and the composites identified by `bZ, bY, bX`; degreewise functors `Kf, Kg, Kgf`
-on the homotopy categories and `Cf, Cg, Cgf` on the complexes, identified on the image of the
-quotient by `Ff, Fg, Fgf`; derived functors `Lf, Lg, Lgf` with comparisons `εf, εg, εgf`; and
-composition isomorphisms `cK`, `cC`, `D` upstairs, downstairs and on the derived functors.
-
-Given the composition law for the comparisons on the homotopy categories (`hfac`) and the
-agreement of the two composition isomorphisms on the image of the quotient (`hcompat`), the
-composition law holds for the transformations built from `b`, `ε` and `F`. -/
+/-- Let `Qh` denote the localization of a homotopy category, and let `c` be a comparison of derived
+with underived functors that is compatible with composition on homotopy categories. Then the
+comparison that it induces on complexes is compatible with composition. -/
 private lemma comp_of_factors
     {CZ CY CX KZ KY KX DZ DY DX : Type*}
     [Category CZ] [Category CY] [Category CX] [Category KZ] [Category KY] [Category KX]
@@ -144,12 +96,8 @@ attribute [local implicit_reducible] structureSheafRing
 
 variable {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z)
 
-/-- **The two pullback-composition isomorphisms agree on the image of a cochain complex.**  On
-the homotopy categories the isomorphism is
-`DCAG.DerivedPullback.Composition.pullbackOnHomotopyCompIso`, on complexes it is
-`DCAG.PullbackTensorComposition.pullbackComplexCompIso`, and Mathlib's
-`CategoryTheory.Functor.mapHomotopyCategoryFactors` identifies the two levels for `f`, `g` and
-`f ≫ g`. -/
+/-- On the class of a complex, the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` on homotopy categories is the
+class of the one on complexes. -/
 theorem pullbackOnHomotopyCompIso_hom_app_comp_factors
     (M : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :
     (DCAG.DerivedPullback.Composition.pullbackOnHomotopyCompIso f g).hom.app
@@ -168,8 +116,8 @@ theorem pullbackOnHomotopyCompIso_hom_app_comp_factors
     (((RingedSpaceModuleAdjunction.modulePullback f).mapHomotopyCategory
       (ComplexShape.up ℤ)).map_id _) rfl rfl
 
-/-- The value of `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackNatTrans` at a cochain
-complex, written out as a composite of four maps; this holds by definition. -/
+/-- The morphism `Lf^* M ⟶ f^* M` for a complex `M`, in terms of the comparison on the homotopy
+category. -/
 private lemma derivedPullbackNatTrans_app_eq {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (M : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (derivedPullbackNatTrans f).app M =
@@ -183,16 +131,9 @@ private lemma derivedPullbackNatTrans_app_eq {X Y : RingedSpace.{u, u}} (f : X �
   rfl
 
 open DCAG.Cohomology.DerivedPushforwardComposition in
-/-- **The composition law for the comparison `Lf^*(QM) ⟶ Q(f^*M)`.**  For composable morphisms
-of ringed spaces `f : X ⟶ Y`, `g : Y ⟶ Z` and an arbitrary cochain complex `M` of
-`𝒪_Z`-modules, the composition isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0D5S carries
-the comparison for `f ≫ g` to the comparison for `g`, then the comparison for `f`, then the
-composition law `f^*g^* ≅ (f ≫ g)^*` on complexes. -/
-/- No `stacks` attribute: Stacks 0D5S is already covered, unclaused, by
-`DCAG.DerivedPullback.Composition.isIso_derivedPullbackCompComparisonCanonical`. This is a
-compatibility of that isomorphism with the comparison `Lf^*(QM) ⟶ Q(f^*M)` — a fact about the
-construction, not a further clause of 0D5S's statement — so claiming coverage here would
-contradict the bare attribute there. -/
+/-- For a complex `M` of `O_Z`-modules, the isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` followed by the
+comparison for `f ≫ g` is the comparison for `g`, then the one for `f`, then the isomorphism
+`f^* g^* M ≅ (f ≫ g)^* M`. -/
 theorem derivedPullbackCompIsoCanonical_hom_app_comp_derivedPullbackNatTrans
     (M : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :
     (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f g).hom.app

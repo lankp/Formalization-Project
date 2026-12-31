@@ -2,30 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/SmulTopPow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.RingTheory.Ideal.Maps
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Mathlib.Algebra.Module.Submodule.RestrictScalars
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.RingTheory.Ideal.Quotient.Defs
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# `Iⁿ • ⊤` as an ideal of an algebra
+# The submodule `Iⁿ • ⊤` of an algebra
 
-For an `R`-algebra `U` and an ideal `I` of `R`, the `R`-submodule `Iⁿ • (⊤ : Submodule R U)` is
-the ideal `(IU)ⁿ` of `U` read through restriction of scalars. More generally, for an `S`-module
-`M` with `IsScalarTower R S M`, `Iⁿ • (⊤ : Submodule R M)` is `(IS)ⁿ • (⊤ : Submodule S M)`.
+Let `U` be an `R`-algebra and `I` an ideal of `R`.
 
 ## Main definitions
 
-* `quotEquivMapPow`: the `R`-linear equivalence `U ⧸ Iⁿ • ⊤ ≃ₗ[R] U ⧸ (IU)ⁿ` induced by the
-  identity of `U`.
+* `quotEquivMapPow`: the `R`-linear isomorphism `U ⧸ Iⁿ • ⊤ ≃ₗ[R] U ⧸ (IU)ⁿ`.
 
 ## Main results
 
-* `smul_top_pow_eq_restrictScalars`: `Iⁿ • ⊤ = ((IU)ⁿ • ⊤).restrictScalars R` in `U`.
+* `smul_top_pow_eq_restrictScalars`: the submodule `Iⁿ • ⊤` of `U` is the ideal `(IU)ⁿ`.
 -/
 
 @[expose] public section

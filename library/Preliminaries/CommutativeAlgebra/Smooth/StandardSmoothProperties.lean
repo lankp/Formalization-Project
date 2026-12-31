@@ -2,32 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Smooth/StandardSmoothProperties.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Smooth.StandardSmoothCotangent
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Relative
-public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.ClosedPointRegularity
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Defs
 public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.LocalDimensionCriterion
-public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
-public import Preliminaries.CommutativeAlgebra.Separable.PerfectField
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.FlatLocalHom
-public import Preliminaries.CommutativeAlgebra.KrullDimension.BaseChange
-public import Preliminaries.CommutativeAlgebra.RingHom.FinitePresentation
-public import Preliminaries.CommutativeAlgebra.Syntomic.Defs
-public import Preliminaries.CommutativeAlgebra.Smooth.LocusBaseChange
-public import Preliminaries.CommutativeAlgebra.Separable.Defs
 
 /-!
 # Properties of standard smooth algebras
 
-Let `S = R[x_1, …, x_n]/(f_1, …, f_c)` be a standard smooth algebra, given by a submersive
-presentation `P`. Then `R → S` is smooth, `Ω_{S/R}` is free on the `dx_i` for the variables not
-paired with a relation, `I/I²` is free on the classes of the `f_j`, standard smoothness is
-preserved by principal localization of `S`, by base change and by passing to `R_f → S` when `f`
-becomes invertible in `S`, and `S` is a relative global complete intersection over `R`.
+Let `S = R[x_1, …, x_n]/(f_1, …, f_c)` be standard smooth. Then `S` is smooth and a relative global
+complete intersection over `R`, `Ω_{S/R}` is free on the `dx_i` of the variables without a relation,
+and `I/I²` is free on the `f_j`. Standard smoothness passes to principal localizations of `S`, to
+base changes and to principal localizations of `R`.
 
 ## References
 
@@ -52,7 +44,7 @@ theorem ringKrullDim_add_natCard_eq {K T : Type*} [Field K] [CommRing T] [Algebr
     rw [Module.finrank_eq_nat_card_basis Q.basisKaehler]
     have h := Nat.card_congr (Equiv.Set.sumCompl (Set.range Q.map))
     rw [Nat.card_sum, Nat.card_range_of_injective Q.map_inj] at h
-    omega
+    lia
   have hloc (x : PrimeSpectrum T) : topologicalKrullDimAt (PrimeSpectrum T) x =
       ((Nat.card ι - Nat.card σ : ℕ) : WithBot ℕ∞) := by
     have hsm : IsSmoothAt K x.asIdeal := inferInstance
@@ -63,7 +55,7 @@ theorem ringKrullDim_add_natCard_eq {K T : Type*} [Field K] [CommRing T] [Algebr
   rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
     TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt, iSup_congr hloc, iSup_const]
   norm_cast
-  omega
+  lia
 
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] {ι σ : Type*} [Finite ι]
   [Finite σ] (P : SubmersivePresentation R S ι σ)

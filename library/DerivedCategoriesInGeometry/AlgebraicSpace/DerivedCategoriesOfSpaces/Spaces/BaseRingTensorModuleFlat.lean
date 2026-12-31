@@ -2,45 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/BaseRingTensorModuleFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartsHaveEnoughObjects
-public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Preliminaries.ModulesOnSites.Sheaf.DenseSubsiteModules
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleEquiUniverseModel
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
-public import Preliminaries.ModulesOnSites.RingedToposHom
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import Preliminaries.Topology.Dimension.KrullSupplement
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.CategoryTheory.Category.Preorder
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.GlobalSectionsTensor
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartFppfDescent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartsHaveEnoughObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleEquiUniverseModel
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.Sites.Equivalence
 public import Mathlib.RingTheory.Flat.Basic
+public import Preliminaries.ModulesOnSites.GlobalSectionsTensor
+public import Preliminaries.ModulesOnSites.RingedToposHom
+public import Preliminaries.ModulesOnSites.Sheaf.DenseSubsiteModules
 public import Preliminaries.ModulesOnSites.Sheaf.FlatSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleFinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.Dimension.Krull
 
 /-!
-# `𝒪_X ⊗_R -` along a morphism `f : X ⟶ Spec(R)`, and its exactness for flat `f`
+# The functions pulled back along a morphism to a scheme
 
-Let `X` be an algebraic space over a scheme `S` and let `f : X ⟶ T` be a morphism to an object
-`T` of the big fppf site, viewed as an algebraic space; write `R = Γ(T, 𝒪_T)`.  This file
-constructs the base-ring datum `R →+* Γ(X, 𝒪_X)` of `f`, so that
-`AlgebraicGeometry.Space.baseRingTensorModule` applied to it is the module `𝒪_X ⊗_R M` of
-Stacks 0D3F, and proves that for flat `f` and affine `T` the functor `M ↦ 𝒪_X ⊗_R M` carries
-injections of `R`-modules to monomorphisms of `𝒪_X`-modules.
+Let `f : X ⟶ T` be a morphism from an algebraic space to a scheme of the site. The functions on `T`
+pull back to `X`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartToBaseOfMap`: the morphism `U ⟶ T` induced by `f` on an étale chart
-  `U` of `X`.
-* `AlgebraicGeometry.Space.globalFunctionsOfMap`: the ring map `Γ(T, 𝒪_T) →+* Γ(X, 𝒪_X)`
-  pulling a function back to every étale chart.
+* `AlgebraicGeometry.Space.chartToBaseOfMap`: the morphism `U ⟶ T` of an étale chart `U` of `X`.
+* `AlgebraicGeometry.Space.globalFunctionsOfMap`: the ring map `Γ(T, 𝒪_T) ⟶ Γ(X, 𝒪_X)`.
+
+## References
+
+* [Stacks Project, Tag 0D3F](https://stacks.math.columbia.edu/tag/0D3F)
 -/
 
 @[expose] public noncomputable section
@@ -54,32 +57,28 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X : AlgebraicSpaces B S hS} (T : BigFppfOver B S hS)
 
-/-- The ring `R = Γ(T, 𝒪_T)` of global regular functions of an object of the site. -/
+/-- The ring of functions on a scheme `T` of the site. -/
 abbrev baseRing : Type u := Scheme.Γ.obj (op ((BigFppfOver.toScheme B S hS).obj T))
 
 variable {B S hS T}
 
-/-- The morphism of the site from the scheme underlying an étale chart of `X` to `T` induced by a
-morphism `f : X ⟶ T` of algebraic spaces. -/
+/-- The morphism `U ⟶ T` of an étale chart `U` of `X`, for a morphism `f : X ⟶ T`. -/
 def chartToBaseOfMap (f : X ⟶ schemeSpace T) (U : SmallEtale B S hS X.1) : U.obj.left ⟶ T :=
   yoneda.preimage (U.obj.hom ≫ f.hom)
 
-/-- The image of `chartToBaseOfMap f U` under the Yoneda embedding is the composite of the chart
-`U ⟶ X` with `f`. -/
+/-- The morphism `chartToBaseOfMap f U` is the chart `U ⟶ X` followed by `f`. -/
 theorem yoneda_map_chartToBaseOfMap (f : X ⟶ schemeSpace T) (U : SmallEtale B S hS X.1) :
     yoneda.map (chartToBaseOfMap f U) = U.obj.hom ≫ f.hom :=
   yoneda.map_preimage _
 
-/-- The morphisms `chartToBaseOfMap f U` are compatible with morphisms `U ⟶ V` of étale charts
-of `X`. -/
+/-- The morphisms `chartToBaseOfMap f U` are compatible with morphisms of étale charts. -/
 theorem chartToBaseOfMap_naturality (f : X ⟶ schemeSpace T) {U V : SmallEtale B S hS X.1}
     (m : U ⟶ V) : m.hom.left ≫ chartToBaseOfMap f V = chartToBaseOfMap f U := by
   apply yoneda.map_injective
   rw [yoneda.map_comp, yoneda_map_chartToBaseOfMap, yoneda_map_chartToBaseOfMap]
   exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ f.hom) (CostructuredArrow.w m.hom))
 
-/-- **The global functions of `T` pulled back along `f : X ⟶ T`**: a regular function on `T`
-gives, on every étale chart `U` of `X`, its pullback along `U ⟶ T`. -/
+/-- The ring map from the functions on `T` to the functions on `X` of a morphism `f : X ⟶ T`. -/
 def globalFunctionsOfMap (f : X ⟶ schemeSpace T) :
     baseRing B S hS T →+* GlobalFunctionRing (structureSheaf B S hS X.1 X.2) where
   toFun r := ⟨fun U => (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map

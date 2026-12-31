@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/EssentiallySmallDerivedHomBoundedBelow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -11,24 +11,26 @@ public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexBoundedBelow
 public import Preliminaries.DerivedCategories.Resolution.InjectiveResolution
 
 /-!
-# The derived internal Hom on an essentially small site is bounded below
+# The derived internal Hom of bounded objects on an essentially small site
 
-On an essentially `u`-small ringed site, if the cohomology of `K` vanishes above degree `d` and
-that of `L` below degree `b`, the cohomology of the derived internal Hom `RSheafHom(K, L)` of
-`AlgebraicGeometry.RingedSite.derivedSheafHomSmallBifunctor` vanishes below degree `b - d`.
+Let `(C, O)` be a ringed site such that `C` is essentially small. If `H^i(K) = 0` for `i > d` and
+`H^i(L) = 0` for `i < b`, then `H^i(RSheafHom(K, L)) = 0` for `i < b - d`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.isStrictlyGE_sheafHomComplexSmall`: the internal Hom complex
-  at the module universe of the site out of a complex concentrated in degrees `≤ d` into one
-  concentrated in degrees `≥ b` is concentrated in degrees `≥ b - d`.
-* `AlgebraicGeometry.RingedSite.isGE_derivedSheafHomSmall`: the same bound for the derived
-  internal Hom.
+* `AlgebraicGeometry.RingedSite.isStrictlyGE_sheafHomComplexSmall`: the statement for internal Hom
+  complexes.
+* `AlgebraicGeometry.RingedSite.isGE_derivedSheafHomSmall`: the statement for derived internal Hom.
+
+## References
+
+* [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 universe c u
 
@@ -36,11 +38,10 @@ namespace AlgebraicGeometry.RingedSite
 
 variable (X : RingedSite.{c, u, u}) [EssentiallySmall.{u} X.C]
 
-/-- If `K` is concentrated in degrees `≤ d` and `M` in degrees `≥ b`, then the internal Hom
-complex `AlgebraicGeometry.RingedSite.sheafHomComplexSmall X K M` is concentrated in degrees
-`≥ b - d`. -/
+/-- If `K` is concentrated in degrees `≤ d` and `M` in degrees `≥ b`, then `SheafHom(K, M)` is
+concentrated in degrees `≥ b - d`. -/
 theorem isStrictlyGE_sheafHomComplexSmall
-    (K M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (K M : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     (d b : ℤ) [CochainComplex.IsStrictlyLE K d] [CochainComplex.IsStrictlyGE M b] :
     CochainComplex.IsStrictlyGE (sheafHomComplexSmall X K M) (b - d) := by
   have hbig := isStrictlyGE_sheafHomComplex X K M d b
@@ -48,20 +49,19 @@ theorem isStrictlyGE_sheafHomComplexSmall
   intro n hn
   rw [IsZero.iff_id_eq_zero]
   exact (DCAG.SheafOfModules.moduleULiftFullyFaithful.{max c u}
-    (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).map_injective
+    (ringSheaf X.O)).map_injective
     (((hbig n hn).of_iso ((HomologicalComplex.eval _ _ n).mapIso
       (sheafHomComplexSmallIso X K M))).eq_of_src _ _)
 
 variable [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ U : X.C, HasWeakSheafify (X.J.over U) AddCommGrpCat.{u}]
   [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasDerivedCategory.{u + 1} (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
+  [HasDerivedCategory.{u + 1} (SheafOfModules.{u} (ringSheaf X.O))]
 
-/-- On an essentially small ringed site, if the cohomology of `K` vanishes in degrees above `d`
-and that of `L` in degrees below `b`, then the cohomology of `RSheafHom(K, L)` vanishes in degrees
-below `b - d`. -/
+/-- If `H^i(K) = 0` for `i > d` and `H^i(L) = 0` for `i < b`, then `H^i(RSheafHom(K, L)) = 0` for
+`i < b - d`. -/
 theorem isGE_derivedSheafHomSmall
-    (K L : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+    (K L : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))
     (d b : ℤ) [K.IsLE d] [L.IsGE b] :
     (((derivedSheafHomSmallBifunctor X).obj (op K)).obj L).IsGE (b - d) := by
   obtain ⟨P, hP, ⟨eP⟩⟩ := K.exists_iso_Q_obj_of_isLE d

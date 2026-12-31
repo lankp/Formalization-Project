@@ -2,109 +2,57 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/PullbackPushforwardAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
 public import Mathlib.CategoryTheory.Functor.Derived.Adjunction
-public import Preliminaries.Categories.Localization.LeftDerivedByResolutions
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 public import Preliminaries.DerivedCategories.DerivedCategory.HigherDerivedFunctors
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
 public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
-public import Preliminaries.Injectives.Spaltenstein.Enlargement
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.Injectives.KInjective.Enlargement
+public import Preliminaries.Injectives.KInjective.FunctorialResolution
 public import Preliminaries.ModulesOnSites.Sheaf.GrothendieckAbelian
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The derived pullback is left adjoint to the derived pushforward
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces.  The unbounded derived
-pushforward `Rf_*` is constructed here from K-injective resolutions, and shown to be right
-adjoint to the unbounded derived pullback `Lf^*`, with the adjunction compatible with the
-canonical comparison maps of the two derived functors.
-
-The pushforward half is unconditional: sheaves of modules on a ringed space form a
-Grothendieck abelian category, so every complex admits a quasi-isomorphism into a K-injective
-one, and `Rf_*` exists and is computed by K-injective complexes.
-
-The pullback half is relative to a *resolving datum* for `f^*`: a class `P` of objects of
-`K(𝒪_Y)` such that every complex receives a quasi-isomorphism from one in `P`
-(`HasResolutions`) and such that `f^*` carries quasi-isomorphisms between complexes in `P` to
-isomorphisms of `D(𝒪_X)` (`PullbackInvertsQuasiIso`).  Such a datum produces `Lf^*` as a total
-left derived functor, and makes the adjunction follow.  The intended class is the K-flat
-complexes.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. The derived pushforward `Rf_*` is
+computed by K-injective complexes. If the derived pullback `Lf^*` exists, then it is left adjoint to
+`Rf_*`. The unit and counit are compatible with those of `f^* ⊣ f_*`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward` is `Rf_*`, with comparison
-  `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardUnit`.
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback` is `Lf^*`, with comparison
-  `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison`.
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.homotopyPullbackPushforwardAdjunction` is
-  `K(f^*) ⊣ K(f_*)`.
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackPushforwardAdjunction` is the
-  adjunction `Lf^* ⊣ Rf_*`.
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackPushforwardAdjunctionOfExact`
-  is that adjunction for a morphism along which `f^*` is exact, where no resolving datum is left
-  over.
+* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward`: the functor
+  `Rf_* : D(O_X) ⥤ D(O_Y)`.
+* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback`: the functor
+  `Lf^* : D(O_Y) ⥤ D(O_X)`.
+* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackPushforwardAdjunction`: the
+  adjunction.
 
 ## Main results
 
-* `isRightDerivedFunctor_of_isIso_app_isKInjective`: a comparison invertible on
-  the K-injective complexes exhibits its functor as a right derived functor.  This is the
-  converse of the second half of Tag 070K.
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pushforward_hasRightDerivedFunctor`: `Rf_*`
-  exists, unconditionally.
-* `isIso_derivedPushforwardUnit_app_of_isKInjective`: K-injective complexes
-  compute `Rf_*`.
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.comp_isRightDerivedFunctor` and
-  `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.comp_isLeftDerivedFunctor`:
-  absoluteness of the two derived functors.
-* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackPushforwardAdjunction_unit_fac`
-  and
-  `derivedPullbackPushforwardAdjunction_counit_fac`: the compatibility of the
-  derived unit and counit with the ordinary ones.
-
-## Implementation notes
-
-*The two derived categories are instance arguments.*  Every statement below that mentions a
-derived category takes `[HasDerivedCategory.{w₁} (SheafOfModules.{u} (structureSheafRing X))]` and
-`[HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheafRing Y))]` as binders, with
-independent morphism universes, rather than fixing a model by a file-level
-`attribute [local instance] HasDerivedCategory.standard`.  Nothing in the argument needs the
-standard model: the recognition criterion and the resolving-datum machinery are stated by
-Mathlib and by `Preliminaries.Categories.Localization.LeftDerivedByResolutions` at a general
-`[HasDerivedCategory.{w} _]`, and the K-injective input `Stacks079N`
-`.exists_functorial_quasiIso_isKInjective` mentions no derived category at all.  Keeping the
-model free is what makes `Lf^* ⊣ Rf_*` usable at the locally small model of
-`library/Preliminaries/MoreOnAlgebra/DerivedCategory/LocallySmall.lean` — the only model at which
-`D(𝒪_X)` has
-the direct sums that [Stacks, Tag 0A8G] needs, so the only model at which the compact-generation
-statements of Tags 09IS and 0A9A have content; a statement proved for the standard model says
-nothing about that one.  The standard-model form is recovered by instantiation, under a local
-`HasDerivedCategory.standard` instance.
-
-Three declarations stay model-free and must not acquire a binder:
-`homotopyPullbackPushforwardAdjunction` and `HasResolutions`, which speak only of homotopy
-categories, and `hasResolutions_top`, which is applied at a ringed space carrying no chosen
-model.  The `omit` lines below keep the remaining statements at the one binder they use.
-
-*Why the resolving datum is a hypothesis.*  Existence of `Lf^*` is the content of Tag 06YJ,
-which the source cites rather than proves here, and it rests on the K-flat resolutions of Tag
-06YS together with the exactness of `f^*` on K-flat complexes.  The second ingredient is not
-available, so the datum is carried as a parameter; a single theorem of the shape of
-`PullbackInvertsQuasiIso` at the K-flat class discharges it.
-
-*One spelling for the quasi-isomorphisms.*  `HomotopyCategory.quasiIso` is written out at each
-occurrence rather than abbreviated.  The class occurs both as the localizing class of
-`DerivedCategory.Qh` and as the argument of `HasLeftDerivedFunctor`, and an abbreviation folded
-over one of the two makes the instance arguments of `Functor.totalLeftDerived`, which precede
-its explicit class argument, impossible to synthesize.
+*
+`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.isIso_derivedPushforwardUnit_app_of_isKInjective`:
+K-injective complexes compute `Rf_*`.
+* `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackPushforwardAdjunction_unit_fac`,
+  `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackPushforwardAdjunction_counit_fac`:
+  the compatibilities.
 
 ## References
 
@@ -121,13 +69,10 @@ namespace DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
 
 universe v₁ v₂ v₃ u₁ u₂ u₃ u w₁ w₂
 
-/-- **Recognition of a right derived functor on the K-injective complexes.**  Let every complex
-of `A` admit a quasi-isomorphism into a K-injective complex.  A functor `G : D ⥤ H` on a
-localization `L` of `K(A)` at the quasi-isomorphisms, together with a comparison
-`β : F ⟶ L ⋙ G` whose components at the K-injective complexes are invertible, is the right
-derived functor of `F`.
-
-This is the converse of the second conclusion of [Stacks, Tag 070K]. -/
+/-- Suppose that each complex of `A` has a quasi-isomorphism to a K-injective complex. Let `L` be a
+localization of `K(A)` at the quasi-isomorphisms, `F` a functor on `K(A)`, and `β : F ⟶ L ⋙ G` a
+natural transformation that is an isomorphism at the K-injective complexes. Then `G` is the right
+derived functor of `F`. -/
 theorem isRightDerivedFunctor_of_isIso_app_isKInjective
     {A : Type u₁} [Category.{v₁} A] [Abelian A] {H : Type u₂} [Category.{v₂} H]
     {D : Type u₃} [Category.{v₃} D]
@@ -140,9 +85,8 @@ theorem isRightDerivedFunctor_of_isIso_app_isKInjective
     (hβ : ∀ I : CochainComplex A ℤ, I.IsKInjective →
       IsIso (β.app ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I))) :
     G.IsRightDerivedFunctor β (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) := by
-  have hpt := Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
-    F hA
-  have := hpt.1
+  obtain ⟨_, hpt⟩ :=
+    Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective F hA
   rw [Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc
     (F.totalRightDerived L (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)))
     (F.totalRightDerivedUnit L (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)))
@@ -152,14 +96,13 @@ theorem isRightDerivedFunctor_of_isIso_app_isKInjective
   obtain ⟨K, hK⟩ := HomotopyCategory.quotient_obj_surjective (L.objPreimage Z)
   obtain ⟨I, g, hI, hg⟩ := hA K
   have hmem : HomotopyCategory.quasiIso A (ComplexShape.up ℤ)
-      ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map g) := by
-    rw [HomotopyCategory.quotient_map_mem_quasiIso_iff]; exact hg
+      ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map g) :=
+    (HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 hg
   have e : L.obj ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I) ≅ Z :=
     (Localization.isoOfHom L (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) _ hmem).symm ≪≫
       (eqToIso (congrArg L.obj hK)).trans (L.objObjPreimageIso Z)
   rw [NatTrans.isIso_app_iff_of_iso _ e.symm]
-  have := hpt.2 L
-    (F.totalRightDerived L (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)))
+  have := hpt L (F.totalRightDerived L (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)))
     (F.totalRightDerivedUnit L (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))) I hI
   have := hβ I hI
   have : IsIso ((F.totalRightDerivedUnit L
@@ -171,8 +114,7 @@ theorem isRightDerivedFunctor_of_isIso_app_isKInjective
         (L.obj ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I))) := by
     rw [Functor.rightDerived_fac_app]; infer_instance
   exact IsIso.of_isIso_comp_left
-    ((F.totalRightDerivedUnit L (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))).app
-      ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I)) _
+    ((F.totalRightDerivedUnit L (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))).app _) _
 
 /-- Every complex of modules on a ringed space admits a quasi-isomorphism into a K-injective
 complex. -/
@@ -181,7 +123,7 @@ theorem exists_quasiIso_isKInjective (Z : RingedSpace.{u, u})
     ∃ (I : CochainComplex (SheafOfModules.{u} (structureSheafRing Z)) ℤ) (f : K ⟶ I),
       I.IsKInjective ∧ QuasiIso f := by
   have := SheafOfModules.isGrothendieckAbelianU (structureSheafRing Z)
-  obtain ⟨R⟩ := DCAG.Injectives.FunctorialEnlargement.exists_functorial_quasiIso_isKInjective.{u}
+  obtain ⟨R⟩ := DCAG.Injectives.exists_functorial_quasiIso_isKInjective.{u}
     (SheafOfModules.{u} (structureSheafRing Z))
   exact ⟨R.functor.obj K, R.inclusion.app K, R.isKInjective K, R.quasiIso K⟩
 
@@ -189,7 +131,8 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasDerivedCategory.{w₁} (SheafOfModules.{u} (structureSheafRing X))]
   [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheafRing Y))]
 
-/-- Degreewise pushforward, followed by localization to the derived category. -/
+/-- The functor `K(O_X) ⥤ D(O_Y)` given by `f_*`. It is reducible since it only abbreviates a
+composite of functors. -/
 noncomputable abbrev pushforwardToDerivedCategory :
     HomotopyCategory (SheafOfModules.{u} (structureSheafRing X)) (.up ℤ) ⥤
       DerivedCategory (SheafOfModules.{u} (structureSheafRing Y)) :=
@@ -209,15 +152,16 @@ noncomputable instance pushforward_hasRightDerivedFunctor :
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (.up ℤ)) :=
   Functor.hasRightDerivedFunctor_of_hasPointwiseRightDerivedFunctor _ _
 
-/-- The chosen unbounded derived pushforward `Rf_*`, the total right derived functor of
-degreewise pushforward followed by localization. -/
+/-- The derived pushforward `Rf_* : D(O_X) ⥤ D(O_Y)`. It is reducible since it only abbreviates a
+right derived functor. -/
 noncomputable abbrev derivedPushforward :
     DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
       DerivedCategory (SheafOfModules.{u} (structureSheafRing Y)) :=
   (pushforwardToDerivedCategory f).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (.up ℤ))
 
-/-- The canonical comparison from degreewise pushforward to the derived pushforward. -/
+/-- The canonical morphism from `f_*` to `Rf_*`. It is reducible since it only abbreviates the unit
+of a derived functor. -/
 noncomputable abbrev derivedPushforwardUnit :
     pushforwardToDerivedCategory f ⟶ DerivedCategory.Qh ⋙ derivedPushforward f :=
   (pushforwardToDerivedCategory f).totalRightDerivedUnit DerivedCategory.Qh
@@ -234,14 +178,15 @@ theorem isIso_derivedPushforwardUnit_app_of_isKInjective
       (pushforwardToDerivedCategory f) (exists_quasiIso_isKInjective X)).2
     DerivedCategory.Qh (derivedPushforward f) (derivedPushforwardUnit f) I hI
 
-/-- Degreewise pullback, followed by localization to the derived category. -/
+/-- The functor `K(O_Y) ⥤ D(O_X)` given by `f^*`. It is reducible since it only abbreviates a
+composite of functors. -/
 noncomputable abbrev pullbackOnHomotopy :
     HomotopyCategory (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ) ⥤
       DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) :=
   (modulePullback f).mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- The adjunction `K(f^*) ⊣ K(f_*)` on the unbounded homotopy categories, induced degreewise
-by the adjunction `f^* ⊣ f_*` of Stacks 0096. -/
+/-- The adjunction of `f^*` and `f_*` on the homotopy categories of complexes. It is reducible since
+it only abbreviates an adjunction applied in each degree. -/
 noncomputable abbrev homotopyPullbackPushforwardAdjunction :
     (modulePullback f).mapHomotopyCategory (.up ℤ) ⊣
       (modulePushforward f).mapHomotopyCategory (.up ℤ) :=
@@ -252,8 +197,9 @@ section Pullback
 
 variable (P : ObjectProperty (HomotopyCategory (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ)))
 
-/-- The resolving property: every complex of `𝒪_Y`-modules receives a quasi-isomorphism from
-one satisfying `P`. -/
+/-- The condition that each complex of `O_Y`-modules receives a quasi-isomorphism from a complex
+with the property `P`. It is reducible since it only abbreviates a statement on objects of the
+homotopy category. -/
 abbrev HasResolutions (P : ObjectProperty
       (HomotopyCategory (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ))) : Prop :=
   ∀ M : HomotopyCategory (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ),
@@ -261,8 +207,9 @@ abbrev HasResolutions (P : ObjectProperty
         (s : K ⟶ M),
       HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ) s
 
-/-- The exactness property: degreewise pullback carries a quasi-isomorphism between complexes
-satisfying `P` to an isomorphism of derived categories. -/
+/-- The condition that `f^*` carries the quasi-isomorphisms between complexes with the property `P`
+to isomorphisms of `D(O_X)`. It is reducible since it only abbreviates a statement on morphisms of
+the homotopy category. -/
 abbrev PullbackInvertsQuasiIso : Prop :=
   ∀ {K M : HomotopyCategory (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ)} (s : K ⟶ M),
     HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ) s → P K → P M →
@@ -296,14 +243,16 @@ section
 variable [(pullbackOnHomotopy f).HasLeftDerivedFunctor
   (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ))]
 
-/-- The derived pullback `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)`. -/
+/-- The derived pullback `Lf^* : D(O_Y) ⥤ D(O_X)`. It is reducible since it only abbreviates a left
+derived functor. -/
 noncomputable abbrev derivedPullback :
     DerivedCategory (SheafOfModules.{u} (structureSheafRing Y)) ⥤
       DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) :=
   (pullbackOnHomotopy f).totalLeftDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ))
 
-/-- The canonical comparison from the derived pullback to degreewise pullback. -/
+/-- The canonical morphism from `Lf^*` to `f^*`. It is reducible since it only abbreviates the
+counit of a derived functor. -/
 noncomputable abbrev derivedPullbackComparison :
     DerivedCategory.Qh ⋙ derivedPullback f ⟶ pullbackOnHomotopy f :=
   (pullbackOnHomotopy f).totalLeftDerivedCounit DerivedCategory.Qh
@@ -328,7 +277,7 @@ theorem comp_isRightDerivedFunctor :
   refine isRightDerivedFunctor_of_isIso_app_isKInjective.{
       u, w₁, w₁, u + 1, u + 1, u + 1}
     (pushforwardToDerivedCategory f ⋙ derivedPullback f) (exists_quasiIso_isKInjective X)
-    DerivedCategory.Qh _ _ (fun I hI => ?_)
+    DerivedCategory.Qh _ _ (fun I hI ↦ ?_)
   have := isIso_derivedPushforwardUnit_app_of_isKInjective f I hI
   rw [NatTrans.comp_app, Functor.whiskerRight_app, Functor.associator_hom_app,
     Category.comp_id]
@@ -348,11 +297,11 @@ theorem comp_isLeftDerivedFunctor :
   refine LeftDerivedByResolutions.isLeftDerivedFunctor_of_isIso_on_resolutions
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ)) P hP
     (pullbackOnHomotopy f ⋙ derivedPushforward f)
-    (fun s hs hK hM => by
+    (fun s hs hK hM ↦ by
       have := hinv s hs hK hM
       change IsIso ((derivedPushforward f).map ((pullbackOnHomotopy f).map s))
       infer_instance)
-    DerivedCategory.Qh _ _ (fun K hK => ?_)
+    DerivedCategory.Qh _ _ (fun K hK ↦ ?_)
   have := LeftDerivedByResolutions.isIso_app_of_resolutions
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (.up ℤ)) P hP
     (pullbackOnHomotopy f) hinv DerivedCategory.Qh (derivedPullback f)
@@ -421,14 +370,14 @@ variable [PreservesFiniteLimits (modulePullback f)]
 theorem hasResolutions_top (Z : RingedSpace.{u, u}) :
     HasResolutions (⊤ : ObjectProperty
       (HomotopyCategory (SheafOfModules.{u} (structureSheafRing Z)) (.up ℤ))) :=
-  fun M => ⟨M, trivial, 𝟙 M, MorphismProperty.id_mem _ _⟩
+  fun M ↦ ⟨M, trivial, 𝟙 M, MorphismProperty.id_mem _ _⟩
 
 /-- An exact degreewise pullback inverts every quasi-isomorphism, so the class of all objects
 is a resolving datum for it. -/
 theorem pullbackInvertsQuasiIso_top :
     PullbackInvertsQuasiIso f ⊤ :=
-  fun _s hs _ _ =>
-    DCAG.DerivedFunctor.HigherDerivedOfExact.mapHomotopyCategory_inverts_quasiIso (modulePullback
+  fun _s hs _ _ ↦
+    Functor.isInvertedBy_mapHomotopyCategory_comp_Qh (modulePullback
       f) _ hs
 
 /-- For a morphism of ringed spaces along which pullback is exact, the derived pullback

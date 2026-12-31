@@ -2,53 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/AmpleAndExtension/LocallyProjectiveCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.RingTheory.LocalProperties.Projective
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.LinearAlgebra.TensorProduct.Decomposition
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveLocal
 public import Preliminaries.CommutativeAlgebra.MittagLeffler.TensorProductPi
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
+public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingModuleProperties.Properties
+public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
+public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
 public import SchemeTheory.PropertiesOfSchemes.LocallyProjective
 public import SchemeTheory.PropertiesOfSchemes.PrincipalOpens.Sections
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 public import SchemeTheory.Schemes.Affine.StandardRefinement
-public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Basic
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Projective
-public import Preliminaries.CommutativeAlgebra.Flat.Localization
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingModuleProperties.PrincipalLocalization
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingModuleProperties.AdicCompletion
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.FormalGlueingModuleProperties.MonoidalStructure
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingModuleProperties.Properties
 
 /-!
 # Locally projective modules and affine covers
 
-A quasi-coherent sheaf of modules on a scheme is locally projective as soon as its sections are
-projective on the members of *some* affine open cover: projectivity of sections propagates from
-an affine open to its principal opens because sections over a principal open are a localization
-of the sections over the ambient affine, and projectivity over a ring follows from projectivity
-of the localizations at a finite family generating the unit ideal, by formal glueing.
-
-Consequently local projectivity is detected on `Spec R` by projectivity of the module whose
-associated sheaf is being considered.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocallyProjective_iff_exists_affineOpen_cover`: local projectivity of a
-  quasi-coherent module is equivalent to projectivity of its sections on the members of one
-  affine open cover.
-
-## Implementation notes
-
-Local projectivity is `AlgebraicGeometry.Scheme.Modules.IsLocallyProjective` of Tag 05JP. An
-open covering is a `TopologicalSpace.IsOpenCover`. The localization statement for sections over
-a principal open is `AlgebraicGeometry.isLocalizedModule_restriction_basicOpen_of_qcqs` of
-Tag 01P7, and the formal-glueing input is
-`FormalGlueing.formalGlueing_preserves_moduleProperties_tensor_and_algebras`.
+* `AlgebraicGeometry.isLocallyProjective_iff_exists_affineOpen_cover`: a quasi-coherent module is
+  locally projective if and only if its sections over the members of some affine open cover are
+  projective.
 
 ## References
 
@@ -65,40 +47,17 @@ universe u
 
 namespace AlgebraicGeometry
 
-private lemma projective_of_projective_localizations {R : Type u} [CommRing R]
-    [Small.{u} R] {n : ℕ} (f : Fin n → R)
-    (hf : Ideal.span (Set.range f) = (⊤ : Ideal R)) (M : Type u)
-    [AddCommGroup M] [Module R M]
-    (h : ∀ i, Module.Projective (Localization.Away (f i))
-      (LocalizedModule.Away (f i) M)) : Module.Projective R M := by
-  classical
-  let S := PUnit
-  let : CommRing S := inferInstance
-  let φ : R →+* S :=
-    { toFun := fun _ => PUnit.unit
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl
-      map_zero' := rfl
-      map_add' := fun _ _ => rfl }
-  let : Algebra R S := φ.toAlgebra
-  let c := FormalGlueing.moduleGlueingConstruction.{u, u, u} S f
-  let := c.category
-  have hq : Function.Bijective (Ideal.quotientMap
-      ((Ideal.span (Set.range f)).map (algebraMap R S))
-      (algebraMap R S) Ideal.le_comap_map) := by
-    have : Subsingleton (R ⧸ Ideal.span (Set.range f)) := by
-      rw [hf]
-      infer_instance
-    exact ⟨fun _ _ _ => Subsingleton.elim _ _, fun _ => ⟨0, Subsingleton.elim _ _⟩⟩
-  obtain ⟨sourceTensor, genericTensor, localTensor, glueingTensor, e,
-    hsym, hbg, hbl, hbc, hbs, hbf, hbi, hmono, he, hi, hprops, halg⟩ :=
-    (FormalGlueing.formalGlueing_preserves_moduleProperties_tensor_and_algebras.{u, u, u}).1
-      R S n f (by infer_instance) hq
-  have hp := (hprops (ModuleCat.of R M)).2.2.2
-  rw [he] at hp
-  exact hp.mpr ⟨Module.Projective.of_equiv' (c.canonicalGeneric (ModuleCat.of R M)).symm,
-    fun i => have := h i; Module.Projective.of_equiv' (c.canonicalLocal (ModuleCat.of R M) i).symm⟩
+/-- A module is projective if its localizations at finitely many elements that generate the unit
+ideal are. -/
+private lemma projective_of_projective_localizations {R : Type*} [CommRing R] {n : ℕ}
+    (f : Fin n → R) (hf : Ideal.span (Set.range f) = ⊤) (M : Type*) [AddCommGroup M] [Module R M]
+    (h : ∀ i, Module.Projective (Localization.Away (f i)) (LocalizedModule.Away (f i) M)) :
+    Module.Projective R M :=
+  Module.projective_of_localizationAway_span f hf M fun i ↦
+    .of_equiv (LocalizedModule.equivTensorProduct (Submonoid.powers (f i)) M)
 
+/-- If the sections of a quasi-coherent module over an affine open are projective, then so are those
+over the basic open of a function. -/
 private lemma projective_sections_basicOpen {X : Scheme.{u}} (M : X.Modules)
     [M.IsQuasicoherent] {U : X.Opens} (hU : IsAffineOpen U) (f : Γ(X, U))
     (hM : Module.Projective Γ(X, U) Γ(M, U)) :
@@ -108,7 +67,7 @@ private lemma projective_sections_basicOpen {X : Scheme.{u}} (M : X.Modules)
     Module.compHom Γ(M, X.basicOpen f)
       (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
   let : IsScalarTower Γ(X, U) Γ(X, X.basicOpen f) Γ(M, X.basicOpen f) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   let q := Scheme.Modules.restrictionLinearMap M
     (homOfLE (X.basicOpen_le f))
   let : IsLocalizedModule (Submonoid.powers f) q :=
@@ -116,8 +75,7 @@ private lemma projective_sections_basicOpen {X : Scheme.{u}} (M : X.Modules)
       hU.isQuasiSeparated f
   exact Module.projective_of_isLocalizedModule (Submonoid.powers f) q
 
-/-- Projectivity transfers along a ring isomorphism and an additive bijection compatible
-with the scalar actions. -/
+/-- Projectivity is invariant under semilinear isomorphisms. -/
 private lemma projective_iff_of_ringEquiv {R S M N : Type*} [CommRing R] [CommRing S]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module S N] (e : R ≃+* S) (g : M ≃+ N)
     (h : ∀ (r : R) (x : M), g (r • x) = e r • g x) :
@@ -125,14 +83,15 @@ private lemma projective_iff_of_ringEquiv {R S M N : Type*} [CommRing R] [CommRi
   let : RingHomInvPair e.toRingHom e.symm.toRingHom := ⟨by ext x; simp, by ext x; simp⟩
   let : RingHomInvPair e.symm.toRingHom e.toRingHom := ⟨by ext x; simp, by ext x; simp⟩
   let q : M ≃ₛₗ[e.toRingHom] N := { g with map_smul' := h }
-  exact ⟨fun _ => Module.Projective.of_equiv q, fun _ => Module.Projective.of_equiv q.symm⟩
+  exact ⟨fun _ ↦ Module.Projective.of_equiv q, fun _ ↦ Module.Projective.of_equiv q.symm⟩
 
+/-- If the sections of a quasi-coherent module over the basic open of `f` are projective, then so is
+the localization at `f` of the sections over the affine open. -/
 private lemma projective_localizedModule_of_projective_sections {X : Scheme.{u}}
     (M : X.Modules) [M.IsQuasicoherent] {U : X.Opens} (hU : IsAffineOpen U)
     (f : Γ(X, U)) (hW :
       Module.Projective Γ(X, X.basicOpen f) Γ(M, X.basicOpen f)) :
     Module.Projective (Localization.Away f) (LocalizedModule.Away f Γ(M, U)) := by
-  classical
   let R := Γ(X, U)
   let N := Γ(M, U)
   let W := X.basicOpen f
@@ -145,10 +104,9 @@ private lemma projective_localizedModule_of_projective_sections {X : Scheme.{u}}
   let : Algebra (Localization.Away f) B := e.toAlgHom.toAlgebra
   let : Module (Localization.Away f) P := Module.compHom P (algebraMap _ B)
   let : IsScalarTower R (Localization.Away f) P :=
-    IsScalarTower.of_algebraMap_smul fun r m => by
+    IsScalarTower.of_algebraMap_smul fun r m ↦ by
       change e (algebraMap R (Localization.Away f) r) • m = algebraMap R B r • m
       rw [e.commutes r]
-  let : Module R N := inferInstance
   let q : N →ₗ[R] P := Scheme.Modules.restrictionLinearMap M
     (homOfLE (X.basicOpen_le f))
   let : IsLocalizedModule.Away f q :=
@@ -159,13 +117,13 @@ private lemma projective_localizedModule_of_projective_sections {X : Scheme.{u}}
   let eM : LocalizedModule.Away f N ≃ₗ[Localization.Away f] P :=
     (LocalizedModule.equivTensorProduct (Submonoid.powers f) N).trans hbase.equiv
   have hP : Module.Projective (Localization.Away f) P := by
-    refine (projective_iff_of_ringEquiv e.symm.toRingEquiv (AddEquiv.refl P) fun b x => ?_).1 hW
+    refine (projective_iff_of_ringEquiv e.symm.toRingEquiv (AddEquiv.refl P) fun b x ↦ ?_).1 hW
     change b • x = e (e.symm b) • x
     simp
   exact Module.Projective.of_equiv' eM.symm
 
-/-- **Stacks Project, Tag 05JQ.** A quasi-coherent sheaf of modules is locally projective
-if and only if its sections are projective on every member of some affine open cover. -/
+/-- A quasi-coherent module is locally projective if and only if its sections over the members of
+some affine open cover are projective. -/
 @[stacks 05JQ "affine open cover characterization", sga "3 VIB 11.9.1" "(i) <=> (ii)"]
 theorem isLocallyProjective_iff_exists_affineOpen_cover {X : Scheme.{u}} (M : X.Modules)
     [M.IsQuasicoherent] :
@@ -175,8 +133,8 @@ theorem isLocallyProjective_iff_exists_affineOpen_cover {X : Scheme.{u}} (M : X.
           (∀ i, IsAffineOpen (U i)) ∧
           ∀ i, Module.Projective Γ(X, U i) Γ(M, U i) := by
   classical
-  refine ⟨fun h => ⟨X.affineOpens, fun U => U.1, IsOpenCover.mk (iSup_affineOpens_eq_top X),
-    fun U => U.2, fun U => h U.1 U.2⟩, ?_⟩
+  refine ⟨fun h ↦ ⟨X.affineOpens, fun U ↦ U.1, IsOpenCover.mk (iSup_affineOpens_eq_top X),
+    fun U ↦ U.2, fun U ↦ h U.1 U.2⟩, ?_⟩
   rintro ⟨ι, U, hcover, hUaff, hUproj⟩ V hV
   have htop : ⨆ i, U i = ⊤ := hcover
   obtain ⟨n, f, a, g, hstandard, hcoverV, heq⟩ :=

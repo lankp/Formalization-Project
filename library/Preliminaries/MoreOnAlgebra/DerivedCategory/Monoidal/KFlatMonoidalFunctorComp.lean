@@ -2,31 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/KFlatMonoidalFunctorComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Preliminaries.Categories.Monoidal.NatTransIsMonoidal
+public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensorBraiding
+public import Preliminaries.ModulesOnSites.Sheaf.MonoidalStrictSheafTensorAgree
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackSheafTensorMonoidal
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparisonComp
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatMonoidalFunctor
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.MapDerivedCategoryMonoidal
 public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidalComp
+public import Preliminaries.SheavesOfModules.ProjectiveBundleConormal.CanonicalMap
+public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackUnit
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.TautologicalDatumBaseChange
+public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.ThetaMultiplicativity
+public import SchemeTheory.MorphismsOfSchemes.ConormalComparison.IdealSheafComparison
+public import SchemeTheory.PropertiesOfSchemes.SectionRingProjTheta.PowerCompareAgreement
+public import SchemeTheory.Varieties.PicardBaseChange.MulIsomorphism
 
 /-!
-# Composition isomorphisms of derived functors computed on K-flat complexes are monoidal
+# Composites of monoidal functors on derived categories
 
-Let `F : A₁ ⥤ A₂`, `G : A₂ ⥤ A₃`, `H : A₁ ⥤ A₃` be additive monoidal functors between monoidal
-abelian categories as in `CochainComplex.KFlatMonoidal.derivedFunctorMonoidal`, preserving
-K-flatness, and let `γ : F ⋙ G ≅ H` be a monoidal isomorphism. Then the induced isomorphisms on
-homotopy categories and on K-flat objects are monoidal, and a transformation `Φ_F ⋙ Φ_G ⟶ Φ_H`
-of functors on derived categories computed on K-flat objects by `F`, `G`, `H`, which on K-flat
-objects is induced by `γ`, is monoidal for the structures `derivedFunctorMonoidal`.
+Let `F`, `G` and `H` be monoidal functors as in `KFlatMonoidalFunctor`, and let `γ : F ⋙ G ≅ H` be a
+monoidal isomorphism. The isomorphisms that `γ` gives on the homotopy categories and on the K-flat
+objects are monoidal. Let `Φ_F`, `Φ_G` and `Φ_H` be functors on the derived categories that are `F`,
+`G` and `H` on K-flat complexes. A transformation `Φ_F ⋙ Φ_G ⟶ Φ_H` that is `γ` on K-flat complexes
+is monoidal.
+
+## Main definitions
+
+* `CochainComplex.KFlatMonoidal.kFlatLiftCompIso`: the isomorphism on K-flat objects.
 
 ## Main results
 
-* `CategoryTheory.ObjectProperty.isMonoidal_lift_comp` — a transformation of lifts to full
-  monoidal subcategories is monoidal when the underlying one is.
-* `CochainComplex.KFlatMonoidal.isMonoidal_mapHomotopyCategoryCompIso_hom`
-* `CochainComplex.KFlatMonoidal.kFlatLiftCompIso` and its monoidality
-* `CochainComplex.KFlatMonoidal.isMonoidal_derivedFunctorMonoidal_comp`
+* `CategoryTheory.ObjectProperty.isMonoidal_lift_comp`: monoidal transformations and full
+  subcategories.
+* `CochainComplex.KFlatMonoidal.isMonoidal_mapHomotopyCategoryCompIso_hom`: the case of the homotopy
+  categories.
+* `CochainComplex.KFlatMonoidal.isMonoidal_kFlatLiftCompIso_hom`: the case of the K-flat objects.
+* `CochainComplex.KFlatMonoidal.isMonoidal_derivedFunctorMonoidal_comp`: the case of the derived
+  categories.
 -/
 
 @[expose] public noncomputable section
@@ -48,8 +65,8 @@ lemma lift_ε_hom (F : C₁ ⥤ C₂) [F.Monoidal] (h : ∀ X, P₂ (F.obj X)) :
     (Functor.LaxMonoidal.ε (P₂.lift F h)).hom = Functor.LaxMonoidal.ε F :=
   rfl
 
-/-- **A transformation between lifts to full monoidal subcategories is monoidal when the
-underlying transformation is.** -/
+/-- A transformation between lifts to full monoidal subcategories is monoidal if the transformation
+between the functors is. -/
 theorem isMonoidal_lift_comp {F : C₁ ⥤ C₂} {G : C₂ ⥤ C₃} {H : C₁ ⥤ C₃} [F.Monoidal]
     [G.Monoidal] [H.Monoidal] (hF : ∀ X : P₁.FullSubcategory, P₂ (F.obj X.obj))
     (hG : ∀ X : P₂.FullSubcategory, P₃ (G.obj X.obj))
@@ -79,8 +96,7 @@ end CategoryTheory.ObjectProperty
 
 namespace CochainComplex.KFlatMonoidal
 
-/-- A composite with identities, one of them the image of an identity. Applied by unification
-where the identities are identities only after unfolding. -/
+/-- A composite with identities, one of them the image of an identity. -/
 private lemma comp_id_eq_map_id_comp {C D : Type*} [Category C] [Category D] (Φ : C ⥤ D)
     {X : C} {Z : D} {u w : Φ.obj X ⟶ Z} (h : u = w) :
     u ≫ 𝟙 Z = Φ.map (𝟙 X) ≫ 𝟙 (Φ.obj X) ≫ w := by
@@ -128,8 +144,8 @@ variable
     (Discrete ↥(ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⁻¹'
       {n})) H]
 
-/-- **The composition isomorphism on homotopy categories induced by a monoidal isomorphism
-`F ⋙ G ≅ H` is monoidal**, for the structures `mapHomotopyCategoryMonoidal`. -/
+/-- The isomorphism on homotopy categories given by a monoidal isomorphism `F ⋙ G ≅ H` is monoidal.
+-/
 theorem isMonoidal_mapHomotopyCategoryCompIso_hom (γ : F ⋙ G ≅ H) [NatTrans.IsMonoidal γ.hom] :
     letI := mapHomotopyCategoryMonoidal F
     letI := mapHomotopyCategoryMonoidal G
@@ -153,39 +169,11 @@ theorem isMonoidal_mapHomotopyCategoryCompIso_hom (γ : F ⋙ G ≅ H) [NatTrans
       (HomotopyCategory.quotient A₁ (ComplexShape.up ℤ))
       (HomologicalComplex.homotopyEquivalences A₁ (ComplexShape.up ℤ))
       (Iso.refl (homotopyUnit A₁)))
-    (Localization.Lifting.iso (Localization.Monoidal.toMonoidalCategory
-        (HomotopyCategory.quotient A₁ (ComplexShape.up ℤ))
-      (HomologicalComplex.homotopyEquivalences A₁ (ComplexShape.up ℤ))
-      (Iso.refl (homotopyUnit A₁)))
-      (HomologicalComplex.homotopyEquivalences A₁ (ComplexShape.up ℤ))
-      (F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ (Localization.Monoidal.toMonoidalCategory
-          (HomotopyCategory.quotient A₂ (ComplexShape.up ℤ))
-      (HomologicalComplex.homotopyEquivalences A₂ (ComplexShape.up ℤ))
-      (Iso.refl (homotopyUnit A₂))))
-      F.mapHomotopyCategoryLocalized)
-    (Localization.Lifting.iso (Localization.Monoidal.toMonoidalCategory
-        (HomotopyCategory.quotient A₂ (ComplexShape.up ℤ))
-      (HomologicalComplex.homotopyEquivalences A₂ (ComplexShape.up ℤ))
-      (Iso.refl (homotopyUnit A₂)))
-      (HomologicalComplex.homotopyEquivalences A₂ (ComplexShape.up ℤ))
-      (G.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ (Localization.Monoidal.toMonoidalCategory
-          (HomotopyCategory.quotient A₃ (ComplexShape.up ℤ))
-      (HomologicalComplex.homotopyEquivalences A₃ (ComplexShape.up ℤ))
-      (Iso.refl (homotopyUnit A₃))))
-      G.mapHomotopyCategoryLocalized)
-    (Localization.Lifting.iso (Localization.Monoidal.toMonoidalCategory
-        (HomotopyCategory.quotient A₁ (ComplexShape.up ℤ))
-      (HomologicalComplex.homotopyEquivalences A₁ (ComplexShape.up ℤ))
-      (Iso.refl (homotopyUnit A₁)))
-      (HomologicalComplex.homotopyEquivalences A₁ (ComplexShape.up ℤ))
-      (H.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ (Localization.Monoidal.toMonoidalCategory
-          (HomotopyCategory.quotient A₃ (ComplexShape.up ℤ))
-      (HomologicalComplex.homotopyEquivalences A₃ (ComplexShape.up ℤ))
-      (Iso.refl (homotopyUnit A₃))))
-      H.mapHomotopyCategoryLocalized)
+    (mapHomotopyCategoryLifting F).iso (mapHomotopyCategoryLifting G).iso
+    (mapHomotopyCategoryLifting H).iso
     (Functor.mapHomologicalComplexCompIso γ (ComplexShape.up ℤ)).hom
-    (Functor.mapHomotopyCategoryCompIso γ (ComplexShape.up ℤ)).hom (fun K ↦ by
-      exact comp_id_eq_map_id_comp G.mapHomotopyCategoryLocalized rfl)
+    (Functor.mapHomotopyCategoryCompIso γ (ComplexShape.up ℤ)).hom
+    fun K ↦ comp_id_eq_map_id_comp G.mapHomotopyCategoryLocalized rfl
 
 section KFlat
 
@@ -202,8 +190,7 @@ variable (hF : ∀ K : CochainComplex A₁ ℤ,
       _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A₃)
         ((H.mapHomologicalComplex (ComplexShape.up ℤ)).obj K))
 
-/-- The composition isomorphism `kFlatLift F ⋙ kFlatLift G ≅ kFlatLift H` on K-flat objects of
-the homotopy categories induced by `γ : F ⋙ G ≅ H`. -/
+/-- The isomorphism `kFlatLift F ⋙ kFlatLift G ≅ kFlatLift H` given by `F ⋙ G ≅ H`. -/
 def kFlatLiftCompIso (γ : F ⋙ G ≅ H) :
     kFlatLift F hF ⋙ kFlatLift G hG ≅ kFlatLift H hH :=
   NatIso.ofComponents
@@ -237,8 +224,7 @@ omit [∀ X₁ : A₁, PreservesColimit (Functor.empty.{0} A₁) ((curriedTensor
   [∀ n : ℤ, PreservesColimitsOfShape
     (Discrete ↥(ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⁻¹'
       {n})) H] in
-/-- The component of `kFlatLiftCompIso` at a K-flat object `X` is the component of
-`Functor.mapHomotopyCategoryCompIso γ` at the underlying object of `X`. -/
+/-- The isomorphism `kFlatLiftCompIso` on a K-flat object is that on the homotopy categories. -/
 @[simp]
 lemma kFlatLiftCompIso_hom_app_hom (γ : F ⋙ G ≅ H)
     (X : (kFlatObjects (curriedTensor A₁)).FullSubcategory) :
@@ -246,8 +232,7 @@ lemma kFlatLiftCompIso_hom_app_hom (γ : F ⋙ G ≅ H)
       (Functor.mapHomotopyCategoryCompIso γ (ComplexShape.up ℤ)).hom.app X.obj :=
   rfl
 
-/-- **The composition isomorphism on K-flat objects is monoidal**, for the structures
-`kFlatLiftMonoidal`. -/
+/-- The isomorphism `kFlatLiftCompIso` given by a monoidal isomorphism is monoidal. -/
 theorem isMonoidal_kFlatLiftCompIso_hom (γ : F ⋙ G ≅ H) [NatTrans.IsMonoidal γ.hom] :
     letI := kFlatLiftMonoidal F hF
     letI := kFlatLiftMonoidal G hG
@@ -275,10 +260,8 @@ variable [BraidedCategory (CochainComplex A₁ ℤ)] [BraidedCategory (CochainCo
   (eG : kFlatQ (curriedTensor A₂) ⋙ ΦG ≅ kFlatLift G hG ⋙ kFlatQ (curriedTensor A₃))
   (eH : kFlatQ (curriedTensor A₁) ⋙ ΦH ≅ kFlatLift H hH ⋙ kFlatQ (curriedTensor A₃))
 
-/-- **Pseudofunctoriality of `derivedFunctorMonoidal`.** A transformation `c : Φ_F ⋙ Φ_G ⟶ Φ_H`
-of functors on derived categories computed on K-flat objects by `F`, `G`, `H`, which on K-flat
-objects is the composition isomorphism induced by a monoidal `γ : F ⋙ G ≅ H`, is monoidal for
-the structures `derivedFunctorMonoidal`. -/
+/-- A transformation `c : Φ_F ⋙ Φ_G ⟶ Φ_H` that is given by a monoidal isomorphism `F ⋙ G ≅ H` on
+K-flat complexes is monoidal. -/
 theorem isMonoidal_derivedFunctorMonoidal_comp (γ : F ⋙ G ≅ H) [NatTrans.IsMonoidal γ.hom]
     (c : ΦF ⋙ ΦG ⟶ ΦH)
     (hc : ∀ X, c.app ((kFlatQ (curriedTensor A₁)).obj X) ≫ eH.hom.app X =
@@ -310,32 +293,15 @@ theorem isMonoidal_derivedFunctorMonoidal_comp (γ : F ⋙ G ≅ H) [NatTrans.Is
   have := Localization.essSurj (Localization.Monoidal.toMonoidalCategory (kFlatQ (curriedTensor A₁))
       (kFlatQuasiIso (curriedTensor A₁)) (Iso.refl ((kFlatQ (curriedTensor A₁)).obj (𝟙_ _))))
     (kFlatQuasiIso (curriedTensor A₁))
-  exact NatTrans.IsMonoidal.of_comp_lifting (Localization.Monoidal.toMonoidalCategory (kFlatQ
-      (curriedTensor A₁))
-      (kFlatQuasiIso (curriedTensor A₁)) (Iso.refl ((kFlatQ (curriedTensor A₁)).obj (𝟙_ _))))
-    (Localization.Lifting.iso (Localization.Monoidal.toMonoidalCategory (kFlatQ (curriedTensor A₁))
-      (kFlatQuasiIso (curriedTensor A₁)) (Iso.refl ((kFlatQ (curriedTensor A₁)).obj (𝟙_ _))))
-      (kFlatQuasiIso (curriedTensor A₁)) (kFlatLift F hF ⋙
-          (Localization.Monoidal.toMonoidalCategory (kFlatQ (curriedTensor A₂))
-      (kFlatQuasiIso (curriedTensor A₂)) (Iso.refl ((kFlatQ (curriedTensor A₂)).obj (𝟙_ _)))))
-      (derivedFunctorLocalized hres₁ hres₂ ΦF))
-    (Localization.Lifting.iso (Localization.Monoidal.toMonoidalCategory (kFlatQ (curriedTensor A₂))
-      (kFlatQuasiIso (curriedTensor A₂)) (Iso.refl ((kFlatQ (curriedTensor A₂)).obj (𝟙_ _))))
-      (kFlatQuasiIso (curriedTensor A₂)) (kFlatLift G hG ⋙
-          (Localization.Monoidal.toMonoidalCategory (kFlatQ (curriedTensor A₃))
-      (kFlatQuasiIso (curriedTensor A₃)) (Iso.refl ((kFlatQ (curriedTensor A₃)).obj (𝟙_ _)))))
-      (derivedFunctorLocalized hres₂ hres₃ ΦG))
-    (Localization.Lifting.iso (Localization.Monoidal.toMonoidalCategory (kFlatQ (curriedTensor A₁))
-      (kFlatQuasiIso (curriedTensor A₁)) (Iso.refl ((kFlatQ (curriedTensor A₁)).obj (𝟙_ _))))
-      (kFlatQuasiIso (curriedTensor A₁)) (kFlatLift H hH ⋙
-          (Localization.Monoidal.toMonoidalCategory (kFlatQ (curriedTensor A₃))
-      (kFlatQuasiIso (curriedTensor A₃)) (Iso.refl ((kFlatQ (curriedTensor A₃)).obj (𝟙_ _)))))
-      (derivedFunctorLocalized hres₁ hres₃ ΦH))
+  exact NatTrans.IsMonoidal.of_comp_lifting (Localization.Monoidal.toMonoidalCategory
+      (kFlatQ (curriedTensor A₁)) (kFlatQuasiIso (curriedTensor A₁))
+      (Iso.refl ((kFlatQ (curriedTensor A₁)).obj (𝟙_ _))))
+    (derivedFunctorLifting F hF hres₁ hres₂ ΦF eF).iso
+    (derivedFunctorLifting G hG hres₂ hres₃ ΦG eG).iso
+    (derivedFunctorLifting H hH hres₁ hres₃ ΦH eH).iso
     (kFlatLiftCompIso hF hG hH γ).hom c hc
 
 end KFlat
 
 end CochainComplex.KFlatMonoidal
 
-
-end

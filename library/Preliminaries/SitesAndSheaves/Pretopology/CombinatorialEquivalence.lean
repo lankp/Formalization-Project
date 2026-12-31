@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Pretopology/CombinatorialEquivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,34 +12,24 @@ public import Mathlib.CategoryTheory.Sites.Hypercover.Zero
 /-!
 # Combinatorial and tautological equivalence of families of morphisms with fixed target
 
-A family of morphisms with fixed target `U` in a category `C` — a collection
-`{φ_i : U_i ⟶ U}_{i ∈ I}` — is Mathlib's `CategoryTheory.PreZeroHypercover U`, whose fields
-`I₀`, `X` and `f` are the index type, the sources and the morphisms. Stacks 00VT (1) is
-`PreZeroHypercover.HomOver` and Stacks 00VT (2), refinement, is Mathlib's
-`PreZeroHypercover.Hom`; both are in `Preliminaries.SitesAndSheaves.Hypercover.ZeroOver`.
+A family of morphisms `{φ_i : U_i ⟶ U}` with fixed target is a
+`CategoryTheory.PreZeroHypercover U`. Two families may be indexed in different universes.
 
-This file adds the two equivalence relations of Stacks 00VU on top of that structure:
+## Main definitions
 
-* `CombinatoriallyEquivalent` — the morphisms are identified on the nose (00VU (1));
-* `TautologicallyEquivalent` — they are identified up to isomorphism of the sources (00VU (2)).
+* `CategoryTheory.PreZeroHypercover.CombinatoriallyEquivalent`: each morphism of one family is a
+  morphism of the other.
+* `CategoryTheory.PreZeroHypercover.TautologicallyEquivalent`: the same up to isomorphism of the
+  sources.
 
-Combinatorial equivalence is the stronger notion: it forces the sources to be *equal*, where
-tautological equivalence asks only for compatible isomorphisms between them. Stacks 00VV, in
-`EquivalenceComparison`, proves that implication and that both relations are equivalence
-relations.
+## Main results
 
-## Both relations are stated with two index maps, not a bijection
+* `CategoryTheory.PreZeroHypercover.presieve₀_eq_of_combinatoriallyEquivalent`: combinatorially
+  equivalent families generate the same presieve.
 
-Stacks 00VU asks for maps `α : I → J` and `β : J → I`, and two maps in opposite directions
-need not be mutually inverse. A bijection is therefore strictly stronger, and stating either
-relation that way makes every downstream statement about a different relation from the
-source's.
+## References
 
-## Neither relation constrains the two index universes
-
-`E` and `F` are allowed to be indexed in different universes. Nothing in either definition
-compares the index types, only maps between them, so tying the two together would be a
-restriction the source does not impose.
+* [Stacks Project, Tag 00VU](https://stacks.math.columbia.edu/tag/00VU)
 -/
 
 @[expose] public section
@@ -49,12 +40,8 @@ universe w w' v u
 
 variable {C : Type u} [Category.{v} C] {U : C}
 
-/-- **Stacks 00VU (1).** Two families of morphisms with the same fixed target `U` are
-*combinatorially equivalent* if there are maps `α : I → J` and `β : J → I` with
-`φ_i = ψ_{α i}` and `ψ_j = φ_{β j}`.
-
-An equality of morphisms `φ_i = ψ_{α i}` presupposes an equality of their sources
-`U_i = V_{α i}`, which is the `h` below; `eqToHom` transports along it. -/
+/-- Two families `{φ_i : U_i ⟶ U}` and `{ψ_j : V_j ⟶ U}` are combinatorially equivalent if there are
+maps `α : I → J` and `β : J → I` with `φ_i = ψ_{α i}` and `ψ_j = φ_{β j}`. -/
 @[stacks 00VU "(1)"]
 def CombinatoriallyEquivalent
     (E : PreZeroHypercover.{w} U) (F : PreZeroHypercover.{w'} U) : Prop :=
@@ -63,31 +50,29 @@ def CombinatoriallyEquivalent
   (∃ β : F.I₀ → E.I₀, ∃ h : ∀ j, F.X j = E.X (β j),
     ∀ j, F.f j = eqToHom (h j) ≫ E.f (β j))
 
-/-- **Stacks 00VU (2).** Two families of morphisms with the same fixed target `U` are
-*tautologically equivalent* if there are maps `α : I → J` and `β : J → I` together with, for
-every index, a commutative triangle over `U` whose horizontal arrow is an *isomorphism*:
-`U_i ≅ V_{α i}` over `U`, and `V_j ≅ U_{β j}` over `U`. -/
+/-- Two families `{φ_i : U_i ⟶ U}` and `{ψ_j : V_j ⟶ U}` are tautologically equivalent if there are
+maps `α : I → J` and `β : J → I` and isomorphisms `U_i ≅ V_{α i}` and `V_j ≅ U_{β j}` over `U`. -/
 @[stacks 00VU "(2)"]
 def TautologicallyEquivalent
     (E : PreZeroHypercover.{w} U) (F : PreZeroHypercover.{w'} U) : Prop :=
   (∃ α : E.I₀ → F.I₀, ∀ i, ∃ e : E.X i ≅ F.X (α i), e.hom ≫ F.f (α i) = E.f i) ∧
   (∃ β : F.I₀ → E.I₀, ∀ j, ∃ e : F.X j ≅ E.X (β j), e.hom ≫ E.f (β j) = F.f j)
 
-/-- Combinatorial equivalence is symmetric, by swapping the two halves of the definition. -/
+/-- Combinatorial equivalence is symmetric. -/
 lemma CombinatoriallyEquivalent.symm {E : PreZeroHypercover.{w} U}
     {F : PreZeroHypercover.{w'} U} (h : CombinatoriallyEquivalent E F) :
     CombinatoriallyEquivalent F E :=
   ⟨h.2, h.1⟩
 
-/-- A morphism that factors through `F.f j` after transport along an equality of sources
-belongs to the presieve `F` generates. -/
+/-- A morphism that equals a member of the family `F`, up to an equality of sources, belongs to the
+presieve of `F`. -/
 lemma presieve₀_of_eq (F : PreZeroHypercover.{w'} U) (j : F.I₀) {Y : C} (g : Y ⟶ U)
     (hX : Y = F.X j) (hg : g = eqToHom hX ≫ F.f j) : F.presieve₀ g := by
   subst hX
-  -- `presieve₀_f` is a `simp` lemma, so rewriting by `hg` and cancelling `eqToHom rfl` closes it.
   simp [hg]
 
-/-- One half of `presieve₀_eq_of_combinatoriallyEquivalent`. -/
+/-- If `E` and `F` are combinatorially equivalent, then the presieve of `E` is contained in that of
+`F`. -/
 lemma presieve₀_le_of_combinatoriallyEquivalent {E : PreZeroHypercover.{w} U}
     {F : PreZeroHypercover.{w'} U} (h : CombinatoriallyEquivalent E F) :
     E.presieve₀ ≤ F.presieve₀ := by
@@ -95,9 +80,7 @@ lemma presieve₀_le_of_combinatoriallyEquivalent {E : PreZeroHypercover.{w} U}
   rintro Y g ⟨i⟩
   exact presieve₀_of_eq F (α i) (E.f i) (hX i) (hf i)
 
-/-- Combinatorially equivalent families generate the *same* presieve. Only the two index maps
-are used, so the two families' index types may differ entirely: `Presieve.ofArrows` forgets
-the indexing, and combinatorial equivalence gives mutual inclusion of the images. -/
+/-- Combinatorially equivalent families generate the same presieve. -/
 lemma presieve₀_eq_of_combinatoriallyEquivalent {E : PreZeroHypercover.{w} U}
     {F : PreZeroHypercover.{w'} U} (h : CombinatoriallyEquivalent E F) :
     E.presieve₀ = F.presieve₀ :=

@@ -2,83 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/StrictlyHenselianVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
 public import Mathlib.AlgebraicGeometry.Sites.EtalePoint
-public import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
 public import Mathlib.CategoryTheory.Sites.GlobalSections
 public import Mathlib.CategoryTheory.Sites.LocalSite
-public import Mathlib.CategoryTheory.Sites.Point.Skyscraper
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Preliminaries.CommutativeAlgebra.Etale.ResidueFieldExtension
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.Existence
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.QuasiFinite
+public import Preliminaries.MoreOnAlgebra.Variety.CompleteLocal.StrictlyHenselian
+public import SchemeTheory.EtaleCohomology.GaloisActionStalks.Basic
 public import SchemeTheory.EtaleCohomology.GeometricPointFiber
-public import SchemeTheory.EtaleCohomology.NeighborhoodsStalksPoints.Basic
 public import SchemeTheory.TopologiesOnSchemes.Etale.Limits
 public import SchemeTheory.TopologiesOnSchemes.Etale.SiteAxioms
-public import Preliminaries.MoreOnAlgebra.Variety.CompleteLocal.StrictlyHenselian
-public import Preliminaries.CommutativeAlgebra.Etale.ResidueFieldExtension
-public import Preliminaries.CommutativeAlgebra.Henselian.EtaleLifting.HenselianRetraction
-public import Preliminaries.CommutativeAlgebra.Henselian.EtaleLifting.IndEtale
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.CategoryTheory.ObjectProperty.Ind
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Etale.Finite
-public import Mathlib.RingTheory.Etale.Weakly
-public import Mathlib.RingTheory.Henselian
-public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.RingTheory.SimpleRing.Principal
-public import Mathlib.RingTheory.Unramified.LocalStructure
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CommutativeAlgebra.Henselian.FiniteType.Basic.EtaleSection
-public import Preliminaries.CommutativeAlgebra.Henselian.FiniteType.Basic.QuasiFiniteSplit
-public import Preliminaries.CommutativeAlgebra.Henselian.FiniteType.Basic.ArtinianIdempotents
-public import Preliminaries.CommutativeAlgebra.Henselian.FiniteType.Basic.ProductOfLocalRings
-public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.QuasiFinite
+import Mathlib.CategoryTheory.Sites.Point.Skyscraper
+import SchemeTheory.EtaleCohomology.PullbackStalk.SitePoint
 
 /-!
-# Étale cohomology over a strictly henselian local ring
-
-Let `R` be a strictly henselian local ring and let `s` be a geometric point of `Spec R`
-lying over the closed point. Every object of the small étale site of `Spec R` equipped with
-a lift of `s` receives a *unique* morphism from the final object `Spec R / Spec R`: a lift of
-`s` to an étale `Spec R`-scheme extends to a section of its structure morphism, because `R` is
-henselian with separably closed residue field, and that section is unique because the diagonal
-of an étale morphism is an open immersion and `Spec R` is local.
-
-So the category of étale neighbourhoods of `s` has an initial object, and the stalk at `s` —
-a colimit over that category — is computed by the final neighbourhood alone. Hence global
-sections agree with the stalk at `s`, which is an exact functor; equivalently the constant
-sheaf on `ULift ℤ` is projective in the category of abelian sheaves, so all positive-degree
-étale cohomology over `Spec R` vanishes.
-
-## Main definitions
-
-* `DCAG.StrictlyHenselian.finalNeighborhood` — the final object of the small étale site,
-  viewed as an étale neighbourhood of `s`.
+# Global sections of étale sheaves over a strictly henselian local ring
 
 ## Main results
 
-* `DCAG.StrictlyHenselian.globalSections_preservesFiniteColimits` — global sections of
-  abelian étale sheaves are exact.
-
-## Implementation notes
-
-The small étale site is the size-bounded site `AlgebraicGeometry.SmallEtale` of Stacks 021B,
-formed inside a chosen big étale site, and the stalk is `AlgebraicGeometry.etaleStalk` of
-Stacks 040R. The canonical map is restriction from global sections to the final object,
-followed by the colimit inclusion of that neighbourhood. Exactness is obtained by exhibiting
-global sections as the fibre functor of a point of the site, which is where the initiality of
-the final neighbourhood is used; vanishing then follows from projectivity of the constant
-sheaf, since `Sheaf.H` is an `Ext` out of it.
-
-No tag attribute is placed here, although the three results above are the whole covering set
-of Tag 03QO: attribute placement on this branch is the lead's call.
+* `DCAG.StrictlyHenselian.globalSections_preservesFiniteColimits`: the functor of global sections on
+  étale sheaves of abelian groups over the spectrum of a strictly henselian local ring is exact.
 
 ## References
 
@@ -89,10 +40,13 @@ of Tag 03QO: attribute placement on this branch is the lead's call.
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 
-universe u w v
+universe u w
 
 namespace DCAG.StrictlyHenselian
 
+/-- Let `R` be a strictly henselian local ring, `A` an étale `R`-algebra and `α : A ⟶ Ω` a
+homomorphism to a field that is local on `R`. Then there is a retraction `σ : A ⟶ R` with `α(a) =
+α(σ(a))`. -/
 private theorem exists_residue_compatible_retraction
     {R A : Type u} {Ω : Type w} [CommRing R] [CommRing A] [Field Ω] [Algebra R A]
     [HenselianLocalRing R] [Algebra.Etale R A]
@@ -129,6 +83,8 @@ private theorem exists_residue_compatible_retraction
     exact IsSepClosed.algebraMap_bijective _ _
   exact henselian_etale_residue_point_section R A P hres
 
+/-- Two sections of an étale morphism to the spectrum of a local ring are equal if they agree at a
+geometric point over the closed point. -/
 private theorem etale_section_unique
     {R : Type u} [CommRing R] [IsLocalRing R]
     (s : GeometricPoint (Spec (.of R)))
@@ -138,44 +94,41 @@ private theorem etale_section_unique
     (h₁ : t₁ ≫ g = 𝟙 _) (h₂ : t₂ ≫ g = 𝟙 _)
     (hp : s.hom ≫ t₁ = s.hom ≫ t₂) : t₁ = t₂ := by
   let d := pullback.diagonal g
-  have : IsOpenImmersion d := inferInstance
   let w := pullback.lift t₁ t₂ (by rw [h₁, h₂])
   have hsp : s.hom ≫ w = s.hom ≫ t₁ ≫ d := by
     apply pullback.hom_ext
-    · calc
-        s.hom ≫ (w ≫ pullback.fst g g) = s.hom ≫ t₁ := by
-          dsimp only [w]; rw [pullback.lift_fst]
-        _ = s.hom ≫ t₁ ≫ d ≫ pullback.fst g g := by simp [d]
-    · calc
-        s.hom ≫ (w ≫ pullback.snd g g) = s.hom ≫ t₂ := by
-          dsimp only [w]; rw [pullback.lift_snd]
-        _ = s.hom ≫ t₁ := hp.symm
-        _ = s.hom ≫ t₁ ≫ d ≫ pullback.snd g g := by simp [d]
+    · simp [w, d]
+    · simp [w, d, hp]
   have hclosed : IsLocalRing.closedPoint R ∈ w ⁻¹ᵁ d.opensRange := by
-    change w (IsLocalRing.closedPoint R) ∈ d.opensRange
-    rw [Scheme.Hom.mem_opensRange]
     refine ⟨t₁ (IsLocalRing.closedPoint R), ?_⟩
-    have heq := congrArg (fun f : s.source ⟶ pullback g g => f default) hsp
-    change w (s.hom default) = d (t₁ (s.hom default)) at heq
-    rw [hs] at heq
-    exact heq.symm
+    have h := congrArg (fun f : s.source ⟶ pullback g g ↦ f default) hsp
+    change w (s.hom default) = d (t₁ (s.hom default)) at h
+    rw [hs] at h
+    exact h.symm
   have htop : w ⁻¹ᵁ d.opensRange = ⊤ := IsLocalRing.closed_point_mem_iff.mp hclosed
-  have hrange : Set.range w ⊆ Set.range d := by
-    rintro _ ⟨x, rfl⟩
-    have hx : x ∈ w ⁻¹ᵁ d.opensRange := by rw [htop]; trivial
-    exact (Scheme.Hom.mem_opensRange).mp hx
-  let l := IsOpenImmersion.lift d w hrange
-  have hl : l ≫ d = w := IsOpenImmersion.lift_fac d w hrange
-  have key (p : pullback g g ⟶ T) (t : Spec (.of R) ⟶ T) (hd : d ≫ p = 𝟙 T)
-      (hw : w ≫ p = t) : l = t :=
-    calc
-      l = l ≫ d ≫ p := by rw [hd, Category.comp_id]
-      _ = w ≫ p := by rw [← Category.assoc, hl]
-      _ = t := hw
-  exact (key _ t₁ (by simp [d]) (pullback.lift_fst _ _ _)).symm.trans
-    (key _ t₂ (by simp [d]) (pullback.lift_snd _ _ _))
+  have hl : IsOpenImmersion.lift d w (by
+      rintro _ ⟨x, rfl⟩
+      exact (htop.symm ▸ trivial : x ∈ w ⁻¹ᵁ d.opensRange)) ≫ d = w :=
+    IsOpenImmersion.lift_fac _ _ _
+  calc
+    t₁ = w ≫ pullback.fst g g := (pullback.lift_fst _ _ _).symm
+    _ = w ≫ pullback.snd g g := by rw [← hl]; simp [d]
+    _ = t₂ := pullback.lift_snd _ _ _
 
-private theorem exists_etale_section
+/-- The kernel of `R ⟶ K` for a geometric point `Spec K ⟶ Spec R` over the closed point is the
+maximal ideal. -/
+private theorem ker_of_liesOver_closedPoint {R : Type u} [CommRing R] [IsLocalRing R]
+    (s : GeometricPoint (Spec (.of R))) (hs : s.LiesOver (IsLocalRing.closedPoint R))
+    (β : CommRingCat.of R ⟶ .of s.residueField) (hβ : Spec.map β = s.hom) :
+    RingHom.ker β.hom = IsLocalRing.maximalIdeal R := by
+  have hp : Spec.map β (default : Spec (.of s.residueField)) = IsLocalRing.closedPoint R := hβ ▸ hs
+  rw [RingHom.ker_eq_comap_bot]
+  change (Spec.map β (default : Spec (.of s.residueField))).asIdeal = _
+  simpa [IsLocalRing.closedPoint] using congrArg PrimeSpectrum.asIdeal hp
+
+/-- A lift of a geometric point over the closed point of a strictly henselian local ring to an étale
+scheme extends to a section. -/
+theorem exists_etale_section
     {R : Type u} [CommRing R] [HenselianLocalRing R]
     [IsSepClosed (IsLocalRing.ResidueField R)]
     (s : GeometricPoint (Spec (.of R)))
@@ -183,154 +136,65 @@ private theorem exists_etale_section
     (T : Scheme.{u}) (g : T ⟶ Spec (.of R)) [Etale g]
     (x : s.source ⟶ T) (hx : x ≫ g = s.hom) :
     ∃ t : Spec (.of R) ⟶ T, t ≫ g = 𝟙 _ ∧ s.hom ≫ t = x := by
-  obtain ⟨β₀, hβ₀⟩ := Spec.map_surjective s.hom
-  let β : R →+* s.residueField := β₀.hom
-  have hβ : Spec.map β₀ = s.hom := hβ₀
-  have hβker : RingHom.ker β = IsLocalRing.maximalIdeal R := by
-    have hp : Spec.map β₀ (default : Spec (.of s.residueField)) = IsLocalRing.closedPoint R :=
-      hβ ▸ hs
-    rw [RingHom.ker_eq_comap_bot]
-    change (Spec.map β₀ (default : Spec (.of s.residueField))).asIdeal = _
-    simpa [IsLocalRing.closedPoint] using congrArg PrimeSpectrum.asIdeal hp
-  obtain ⟨A, j, hj, hxj, -⟩ :=
-    Scheme.exists_affine_mem_range_and_range_subset (x := x default) (U := ⊤) (by simp)
-  have hrange : Set.range ⇑x ⊆ Set.range ⇑j := by
-    rintro _ ⟨a, rfl⟩
-    obtain ⟨b, hb⟩ := hxj
-    refine ⟨b, ?_⟩
-    simpa only [Subsingleton.elim a default] using hb
-  let z : s.source ⟶ Spec A := IsOpenImmersion.lift j x hrange
-  have hz : z ≫ j = x := IsOpenImmersion.lift_fac j x hrange
-  have hchartEtale : Etale (j ≫ g) := by infer_instance
-  obtain ⟨q, hq⟩ := Spec.map_surjective (j ≫ g)
-  let : Algebra R A := q.hom.toAlgebra
-  have hqEtale : RingHom.Etale q.hom :=
-    (HasRingHomProperty.Spec_iff (P := @Etale)).mp (by rwa [hq])
-  let : Algebra.Etale R A := hqEtale.toAlgebra
-  obtain ⟨α₀, hα₀⟩ := Spec.map_surjective z
-  let α : A →+* s.residueField := α₀.hom
-  have hα : Spec.map α₀ = z := hα₀
-  have hcomp : Spec.map α₀ ≫ Spec.map q = Spec.map β₀ := by
-    calc
-      Spec.map α₀ ≫ Spec.map q = z ≫ Spec.map q := by rw [hα]
-      _ = z ≫ (j ≫ g) := by rw [← hq]
-      _ = (z ≫ j) ≫ g := by simp [Category.assoc]
-      _ = x ≫ g := by rw [hz]
-      _ = s.hom := hx
-      _ = Spec.map β₀ := hβ.symm
-  have hαβ : α.comp (algebraMap R A) = β := by
-    have hhom : q ≫ α₀ = β₀ := Spec.map_inj.mp (by rw [Spec.map_comp]; exact hcomp)
-    have hhom' : α.comp q.hom = β := congrArg CommRingCat.Hom.hom hhom
-    simpa only [α, β, RingHom.algebraMap_toAlgebra] using hhom'
-  obtain ⟨σ, hσ⟩ := exists_residue_compatible_retraction α β hαβ hβker
-  have hσbase : CommRingCat.ofHom (σ.toRingHom.comp q.hom) = 𝟙 (CommRingCat.of R) := by
-    apply CommRingCat.hom_ext
-    ext r
-    change σ (algebraMap R A r) = r
-    simp
-  have hαsection : α = β.comp σ.toRingHom := by
-    ext a
-    have hrel : α (a - algebraMap R A (σ a)) = 0 := RingHom.mem_ker.mp (hσ a)
-    have hαalg : α (algebraMap R A (σ a)) = β (σ a) := by
-      simpa only [RingHom.comp_apply] using congrArg (fun f : R →+* s.residueField => f (σ a)) hαβ
-    have heq : α a = β (σ a) := by
-      rw [map_sub, hαalg] at hrel
-      exact sub_eq_zero.mp hrel
-    exact heq
-  let t₀ : Spec (.of R) ⟶ Spec A := Spec.map (CommRingCat.ofHom σ.toRingHom)
-  have hpoint : s.hom ≫ t₀ = z := by
-    calc
-      s.hom ≫ t₀ = Spec.map β₀ ≫ Spec.map (CommRingCat.ofHom σ.toRingHom) := by rw [hβ]
-      _ = Spec.map (CommRingCat.ofHom (β.comp σ.toRingHom)) := by
-        rw [← Spec.map_comp]
-        congr 1
-      _ = Spec.map α₀ := by
-        congr 1
-        exact congrArg CommRingCat.ofHom hαsection.symm
-      _ = z := hα
-  have hbase : (t₀ ≫ j) ≫ g = 𝟙 (Spec (.of R)) := by
-    calc
-      (t₀ ≫ j) ≫ g = t₀ ≫ (j ≫ g) := by simp [Category.assoc]
-      _ = Spec.map (CommRingCat.ofHom σ.toRingHom) ≫ Spec.map q := by rw [hq]
-      _ = Spec.map (CommRingCat.ofHom (σ.toRingHom.comp q.hom)) := by
-        rw [← Spec.map_comp]
-        congr 1
-      _ = 𝟙 _ := by rw [hσbase]; simp
-  refine ⟨t₀ ≫ j, hbase, ?_⟩
-  calc
-    s.hom ≫ (t₀ ≫ j) = (s.hom ≫ t₀) ≫ j := by simp [Category.assoc]
-    _ = z ≫ j := by rw [hpoint]
-    _ = x := hz
+  obtain ⟨β, hβ⟩ := Spec.map_surjective s.hom
+  obtain ⟨A, i, _, g', q, hg', hq, hqg⟩ := Scheme.exists_affine_factorization
+    (𝟙 (Spec (.of R))) g x s.hom ((Category.comp_id _).trans hx.symm)
+  rw [Category.comp_id] at hg'
+  have : Etale g' := hg' ▸ inferInstance
+  let : Algebra R A := (Spec.preimage g').hom.toAlgebra
+  have : Algebra.Etale R A := RingHom.Etale.toAlgebra
+    ((HasRingHomProperty.Spec_iff (P := @Etale)).mp ((Spec.map_preimage g').symm ▸ inferInstance))
+  let α : A →+* s.residueField := (Spec.preimage q).hom
+  have hα : α.comp (algebraMap R A) = β.hom := congrArg CommRingCat.Hom.hom
+    (Spec.map_injective (by rw [Spec.map_comp, Spec.map_preimage, Spec.map_preimage, hqg, hβ]) :
+      Spec.preimage g' ≫ Spec.preimage q = β)
+  obtain ⟨σ, hσ⟩ := exists_residue_compatible_retraction α β.hom hα
+    (ker_of_liesOver_closedPoint s hs β hβ)
+  let t : Spec (.of R) ⟶ Spec A := Spec.map (CommRingCat.ofHom σ.toRingHom)
+  have h₁ : t ≫ g' = 𝟙 _ := by
+    rw [← Spec.map_preimage g', ← Spec.map_comp, ← Spec.map_id]
+    exact congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext σ.commutes))
+  have h₂ : s.hom ≫ t = q := by
+    rw [← hβ, ← Spec.map_preimage q, ← Spec.map_comp]
+    refine congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext fun a ↦ ?_))
+    have h := RingHom.mem_ker.mp (hσ a)
+    rw [map_sub, sub_eq_zero] at h
+    exact (RingHom.congr_fun hα (σ a)).symm.trans h.symm
+  exact ⟨t ≫ i, by rw [Category.assoc, ← hg', h₁], by rw [← Category.assoc, h₂, hq]⟩
 
 variable (B : BigEtaleSite.{u}) (R : Type u) [CommRing R]
   (hS : B.Contains (Spec (.of R)))
   (s : GeometricPoint (Spec (.of R)))
 
-/-- The final object of the small étale site, equipped with the chosen lift of
-the geometric point, is an étale neighborhood. -/
-public def finalNeighborhood :
+/-- The final object of the small étale site of `Spec R`, with the geometric point, as an étale
+neighbourhood. -/
+def finalNeighborhood :
     (geometricPointFiber B (Spec (.of R)) hS s).Elements :=
   Functor.elementsMk _ (SmallEtale.final B (Spec (.of R)) hS)
     ⟨s.hom, by simp [SmallEtale.final]⟩
 
+/-- The morphism from the final object to an étale neighbourhood that the section of
+`exists_etale_section` defines. -/
 private noncomputable def finalToNeighborhood
     (B : BigEtaleSite.{u}) (R : Type u) [CommRing R]
     (hS : B.Contains (Spec (.of R))) (s : GeometricPoint (Spec (.of R)))
     [StrictlyHenselianLocalRing R]
     (hs : s.LiesOver (IsLocalRing.closedPoint R))
     (U : (geometricPointFiber B (Spec (.of R)) hS s).Elements) :
-    finalNeighborhood B R hS s ⟶ U := by
-  let T := (SmallEtale.toScheme B (Spec (.of R)) hS).obj U.1
-  let g : T ⟶ Spec (.of R) := B.inclusion.map U.1.obj.hom
-  letI : Etale g := U.1.property
-  let hex := exists_etale_section s hs T g U.2.1 U.2.2
-  let t := Classical.choose hex
-  have htbase := (Classical.choose_spec hex).1
-  have htpoint := (Classical.choose_spec hex).2
-  let fB : B.obj (Spec (.of R)) hS ⟶ U.1.obj.left :=
-    B.inclusion.preimage (show B.inclusion.obj (B.obj (Spec (.of R)) hS) ⟶
-      B.inclusion.obj U.1.obj.left from t)
-  have hfB : B.inclusion.map fB = t := B.inclusion.map_preimage _
-  have hover : fB ≫ U.1.obj.hom = 𝟙 (B.obj (Spec (.of R)) hS) := by
-    apply B.inclusion.map_injective
-    rw [Functor.map_comp, hfB]
-    exact htbase
-  let fOver : (SmallEtale.inclusion B (Spec (.of R)) hS).obj
-      (SmallEtale.final B (Spec (.of R)) hS) ⟶
-      (SmallEtale.inclusion B (Spec (.of R)) hS).obj U.1 :=
-    Over.homMk fB hover
-  let f : (SmallEtale.final B (Spec (.of R)) hS) ⟶ U.1 :=
-    (SmallEtale.inclusion B (Spec (.of R)) hS).preimage fOver
-  have hmap : (SmallEtale.inclusion B (Spec (.of R)) hS).map f = fOver :=
-    (SmallEtale.inclusion B (Spec (.of R)) hS).map_preimage fOver
-  have hf : (SmallEtale.toScheme B (Spec (.of R)) hS).map f = t := by
-    change B.inclusion.map
-      ((Over.forget (B.obj (Spec (.of R)) hS)).map
-        ((SmallEtale.inclusion B (Spec (.of R)) hS).map f)) = t
-    rw [hmap]
-    exact hfB
-  refine Functor.Elements.homMk (x := finalNeighborhood B R hS s) (y := U) f ?_
-  apply Subtype.ext
-  change s.hom ≫ (SmallEtale.toScheme B (Spec (.of R)) hS).map f = U.2.1
-  rw [hf]
-  exact htpoint
+    finalNeighborhood B R hS s ⟶ U :=
+  have : Etale (B.inclusion.map U.1.obj.hom) := U.1.property
+  have h := exists_etale_section s hs _ (B.inclusion.map U.1.obj.hom) U.2.1 U.2.2
+  etaleNeighborhoodHom B (Spec (.of R)) hS s _ U h.choose
+    (h.choose_spec.1.trans (by simp [finalNeighborhood, SmallEtale.final])) h.choose_spec.2
 
-/-- A morphism of the small étale site is a morphism of schemes over the structure maps. -/
-private theorem toScheme_map_comp_structure {X Y : SmallEtale B (Spec (.of R)) hS} (f : X ⟶ Y) :
-    (SmallEtale.toScheme B (Spec (.of R)) hS).map f ≫ B.inclusion.map Y.obj.hom =
-      B.inclusion.map X.obj.hom := by
-  change B.inclusion.map ((SmallEtale.inclusion B (Spec (.of R)) hS).map f).left ≫
-    B.inclusion.map Y.obj.hom = _
-  rw [← Functor.map_comp]
-  exact congrArg B.inclusion.map (Over.w ((SmallEtale.inclusion B (Spec (.of R)) hS).map f))
-
-private noncomputable def finalNeighborhood_initial
+/-- The final object of the small étale site is an initial étale neighbourhood. -/
+private noncomputable def finalNeighborhoodIsInitial
     (B : BigEtaleSite.{u}) (R : Type u) [CommRing R]
     (hS : B.Contains (Spec (.of R))) (s : GeometricPoint (Spec (.of R)))
     [StrictlyHenselianLocalRing R]
     (hs : s.LiesOver (IsLocalRing.closedPoint R)) :
     IsInitial (finalNeighborhood B R hS s) := by
-  refine IsInitial.ofUniqueHom (fun U => finalToNeighborhood B R hS s hs U) ?_
+  refine IsInitial.ofUniqueHom (fun U ↦ finalToNeighborhood B R hS s hs U) ?_
   intro U m
   let T := (SmallEtale.toScheme B (Spec (.of R)) hS).obj U.1
   let g : T ⟶ Spec (.of R) := B.inclusion.map U.1.obj.hom
@@ -338,7 +202,7 @@ private noncomputable def finalNeighborhood_initial
   let f := finalToNeighborhood B R hS s hs U
   have hbase (k : finalNeighborhood B R hS s ⟶ U) :
       (SmallEtale.toScheme B (Spec (.of R)) hS).map k.hom ≫ g = 𝟙 (Spec (.of R)) := by
-    rw [toScheme_map_comp_structure]
+    rw [SmallEtale.toScheme_map_comp]
     simp [finalNeighborhood, SmallEtale.final]
   have hmPoint : s.hom ≫
       (SmallEtale.toScheme B (Spec (.of R)) hS).map m.hom = U.2.1 :=
@@ -353,118 +217,8 @@ private noncomputable def finalNeighborhood_initial
   apply Functor.Elements.hom_ext
   exact (SmallEtale.toScheme B (Spec (.of R)) hS).map_injective heq
 
-private noncomputable def smallEtalePoint
-    (B : BigEtaleSite.{u}) (R : Type u) [CommRing R]
-    (hS : B.Contains (Spec (.of R))) (s : GeometricPoint (Spec (.of R)))
-    [StrictlyHenselianLocalRing R]
-    (hs : s.LiesOver (IsLocalRing.closedPoint R)) :
-    (SmallEtale.topology B (Spec (.of R)) hS).Point where
-  fiber := geometricPointFiber B (Spec (.of R)) hS s
-  isCofiltered := by
-    let I := finalNeighborhood B R hS s
-    have hI := finalNeighborhood_initial B R hS s hs
-    let : IsCofilteredOrEmpty
-        (geometricPointFiber B (Spec (.of R)) hS s).Elements := {
-      cone_objs := fun X Y => ⟨I, hI.to X, hI.to Y, trivial⟩
-      cone_maps := by
-        intro X Y f g
-        exact ⟨I, hI.to X, hI.hom_ext _ _⟩
-    }
-    let : Nonempty (geometricPointFiber B (Spec (.of R)) hS s).Elements := ⟨I⟩
-    exact IsCofiltered.mk
-  initiallySmall := inferInstance
-  jointly_surjective := by
-    intro X S hmem x
-    induction hmem with
-    | of X P hR =>
-        obtain ⟨E, hEq, hCover⟩ := hR
-        let iSmall := SmallEtale.inclusion B (Spec (.of R)) hS
-        let iOver := BigEtaleOver.forget B (Spec (.of R)) hS
-        let toSch := (iSmall ⋙ iOver) ⋙ schemeBelowInclusion B.cutoff
-        let fS := fun i : E.I₀ => toSch.map (E.f i)
-        have hB : B.IsCovering ⟨(iSmall ⋙ iOver).obj X,
-            E.map (iSmall ⋙ iOver)⟩ := hCover
-        have hFam : Presieve.ofArrows (fun i => toSch.obj (E.X i)) fS ∈
-            Scheme.etalePrecoverage (toSch.obj X) := by
-          have hEtale := BigEtaleSite.IsCovering.etale hB
-          simpa [IsEtaleCovering, Scheme.etalePrecoverage,
-            PreZeroHypercover.presieve₀, PreZeroHypercover.map,
-            SmallEtale.toScheme, BigEtaleOver.toScheme,
-            BigEtaleOver.forget, SmallEtale.inclusion,
-            schemeBelowInclusion, Functor.comp_obj, Functor.comp_map,
-            iSmall, iOver, toSch, fS] using hEtale
-        have hCoverPoint := (Scheme.ofArrows_mem_precoverage_iff (@Etale)).mp hFam
-        obtain ⟨i, ⟨y, hy⟩⟩ := hCoverPoint.1 (x.1 default)
-        have : Etale (fS i) := hCoverPoint.2 i
-        obtain ⟨l, hl, -⟩ := Scheme.exists_fac_of_etale_of_isSepClosed
-          (fS i) x.1 y hy
-        refine ⟨E.X i, E.f i, ?_, ⟨l, ?_⟩, ?_⟩
-        · rw [hEq, Sieve.generate_apply]
-          exact ⟨E.X i, 𝟙 _, E.f i, E.presieve₀_f i, by simp⟩
-        · calc
-            l ≫ B.inclusion.map (E.X i).obj.hom =
-                l ≫ fS i ≫ B.inclusion.map X.obj.hom :=
-                (congrArg (l ≫ ·) (toScheme_map_comp_structure B R hS (E.f i))).symm
-            _ = x.1 ≫ B.inclusion.map X.obj.hom := by rw [← Category.assoc, hl]
-            _ = s.hom := x.2
-        · exact Subtype.ext hl
-    | top X =>
-        exact ⟨X, 𝟙 X, by simp, x, by simp⟩
-    | pullback X S hCover Y f h =>
-        obtain ⟨Z, g, hmem, z, hz⟩ := h ((geometricPointFiber B
-          (Spec (.of R)) hS s).map f x)
-        let Q := pullback f g
-        let pY : Q ⟶ Y := pullback.fst f g
-        let pZ : Q ⟶ Z := pullback.snd f g
-        have hcompat : z.1 ≫ (SmallEtale.toScheme B
-            (Spec (.of R)) hS).map g =
-            x.1 ≫ (SmallEtale.toScheme B (Spec (.of R)) hS).map f :=
-          congrArg Subtype.val hz
-        let c : PullbackCone
-            ((SmallEtale.toScheme B (Spec (.of R)) hS).map f)
-            ((SmallEtale.toScheme B (Spec (.of R)) hS).map g) :=
-          PullbackCone.mk x.1 z.1 hcompat.symm
-        let hlim : IsLimit ((pullback.cone f g).map
-            (SmallEtale.toScheme B (Spec (.of R)) hS)) :=
-          ((pullback.cone f g).isLimitMapConeEquiv
-            (SmallEtale.toScheme B (Spec (.of R)) hS)).1
-            (isLimitOfPreserves (SmallEtale.toScheme B
-              (Spec (.of R)) hS) (pullback.isLimit f g))
-        let q : s.source ⟶ (SmallEtale.toScheme B
-            (Spec (.of R)) hS).obj Q := hlim.lift c
-        have hqY : q ≫ (SmallEtale.toScheme B
-            (Spec (.of R)) hS).map pY = x.1 :=
-          hlim.fac c WalkingCospan.left
-        have hqZ : q ≫ (SmallEtale.toScheme B
-            (Spec (.of R)) hS).map pZ = z.1 :=
-          hlim.fac c WalkingCospan.right
-        have hqbase : q ≫ B.inclusion.map Q.obj.hom = s.hom := by
-          calc
-            q ≫ B.inclusion.map Q.obj.hom =
-                q ≫ (SmallEtale.toScheme B (Spec (.of R)) hS).map pY ≫
-                  B.inclusion.map Y.obj.hom := by rw [toScheme_map_comp_structure]
-            _ = x.1 ≫ B.inclusion.map Y.obj.hom := by rw [← Category.assoc, hqY]
-            _ = s.hom := x.2
-        let qx : (geometricPointFiber B
-            (Spec (.of R)) hS s).obj Q := ⟨q, hqbase⟩
-        have hqpoint : ((geometricPointFiber B
-            (Spec (.of R)) hS s).map pY) qx = x :=
-          Subtype.ext hqY
-        refine ⟨Q, pY, ?_, qx, hqpoint⟩
-        rw [Sieve.pullback_apply, pullback.condition]
-        exact S.downward_closed hmem pZ
-    | transitive X S T hCover hT hleS hleT =>
-        obtain ⟨Y, f, hSf, y, hy⟩ := hleS x
-        obtain ⟨Z, g, hTf, z, hz⟩ := hleT hSf y
-        refine ⟨Z, g ≫ f, ?_, z, ?_⟩
-        · rw [Sieve.pullback_apply] at hTf
-          simpa [Category.assoc] using hTf
-        · change ((geometricPointFiber B
-            (Spec (.of R)) hS s).map f)
-            (((geometricPointFiber B
-              (Spec (.of R)) hS s).map g) z) = x
-          rw [hz, hy]
-
+/-- The geometric point over the closed point of a local ring that an algebraic closure of the
+residue field defines. -/
 private noncomputable def closedGeometricPoint
     (R : Type u) [CommRing R] [IsLocalRing R] :
     GeometricPoint (Spec (.of R)) :=
@@ -474,6 +228,7 @@ private noncomputable def closedGeometricPoint
           (AlgebraicClosure (IsLocalRing.ResidueField R))).comp
         (IsLocalRing.residue R)))⟩
 
+/-- `closedGeometricPoint` lies over the closed point. -/
 private theorem closedGeometricPoint_liesOver
     (R : Type u) [CommRing R] [IsLocalRing R] :
     (closedGeometricPoint R).LiesOver (IsLocalRing.closedPoint R) := by
@@ -493,18 +248,8 @@ private theorem closedGeometricPoint_liesOver
   rw [hbot]
   exact hf
 
-private noncomputable def closedPointEtalePoint
-    (B : BigEtaleSite.{u}) (R : Type u) [CommRing R]
-    (hS : B.Contains (Spec (.of R)))
-    (s : GeometricPoint (Spec (.of R)))
-    [StrictlyHenselianLocalRing R]
-    (hs : s.LiesOver (IsLocalRing.closedPoint R)) :
-    CategoryTheory.GrothendieckTopology.Point.{u}
-      (SmallEtale.topology B (Spec (.of R)) hS) :=
-  smallEtalePoint B R hS s hs
-
-/-- On a strictly henselian local ring, restriction to the final object followed by the colimit
-inclusion at the final neighbourhood is an isomorphism. -/
+/-- For a strictly henselian local ring, the map from the global sections of a sheaf to the stalk at
+the closed point is an isomorphism. -/
 private theorem isIso_sections_final_comp_colimit_ι
     [StrictlyHenselianLocalRing R] (hs : s.LiesOver (IsLocalRing.closedPoint R))
     {C : Type*} [Category C] [HasWeakSheafify (SmallEtale.topology B (Spec (.of R)) hS) C]
@@ -519,20 +264,19 @@ private theorem isIso_sections_final_comp_colimit_ι
   have hι : IsIso (colimit.ι ((Functor.Elements.π
       (geometricPointFiber B (Spec (.of R)) hS s)).op ⋙ F.obj) (op (finalNeighborhood B R hS s))) :=
     (colimit.isColimit _).isIso_ι_app_of_isTerminal _
-      (IsInitial.op _ (finalNeighborhood_initial B R hS s hs))
-  exact Iso.isIso_hom ((@asIso _ _ _ _ _ hΓ) ≪≫ (@asIso _ _ _ _ _ hι))
+      (IsInitial.op _ (finalNeighborhoodIsInitial B R hS s hs))
+  exact IsIso.comp_isIso' hΓ hι
 
+/-- The map from the global sections of a sheaf to its stalk at the closed point. -/
 private noncomputable def globalSectionsToPointFiber
     (B : BigEtaleSite.{u}) (R : Type u) [CommRing R]
     (hS : B.Contains (Spec (.of R)))
     (s : GeometricPoint (Spec (.of R)))
-    [StrictlyHenselianLocalRing R]
-    (hs : s.LiesOver (IsLocalRing.closedPoint R))
     [HasSheafify (SmallEtale.topology B (Spec (.of R)) hS)
       AddCommGrpCat.{u + 1}] :
     Sheaf.Γ (SmallEtale.topology B (Spec (.of R)) hS)
       AddCommGrpCat.{u + 1} ⟶
-    (closedPointEtalePoint B R hS s hs).sheafFiber.{u, u, u + 1, u + 1, u + 2}
+    (geometricPointSitePoint B (Spec (.of R)) hS s).sheafFiber.{u, u, u + 1, u + 1, u + 2}
       (A := AddCommGrpCat.{u + 1}) := by
   let J := SmallEtale.topology B (Spec (.of R)) hS
   let T := SmallEtale.final B (Spec (.of R)) hS
@@ -547,7 +291,7 @@ private noncomputable def globalSectionsToPointFiber
   intro F G f
   let γ := Sheaf.ΓNatIsoSheafSections J AddCommGrpCat.{u + 1}
     (SmallEtale.finalIsTerminal B (Spec (.of R)) hS)
-  let Φ := closedPointEtalePoint B R hS s hs
+  let Φ := geometricPointSitePoint B (Spec (.of R)) hS s
   have hobj : I.1 = T := by rfl
   let x : Φ.fiber.obj T := hobj ▸ I.2
   change (Sheaf.Γ J AddCommGrpCat.{u + 1}).map f ≫ γ.hom.app G ≫
@@ -563,6 +307,7 @@ private noncomputable def globalSectionsToPointFiber
         Φ.presheafFiber.map f.hom := by
           simp [T, sheafSections]
 
+/-- `globalSectionsToPointFiber` is an isomorphism. -/
 private theorem isIso_globalSectionsToPointFiber_app
     (B : BigEtaleSite.{u}) (R : Type u) [CommRing R]
     (hS : B.Contains (Spec (.of R)))
@@ -573,9 +318,10 @@ private theorem isIso_globalSectionsToPointFiber_app
       AddCommGrpCat.{u + 1}]
     (F : Sheaf (SmallEtale.topology B (Spec (.of R)) hS)
       AddCommGrpCat.{u + 1}) :
-    IsIso ((globalSectionsToPointFiber B R hS s hs).app F) := by
+    IsIso ((globalSectionsToPointFiber B R hS s).app F) := by
   exact isIso_sections_final_comp_colimit_ι B R hS s hs F
 
+/-- The global sections of a sheaf are its stalk at the closed point. -/
 private noncomputable def globalSectionsIsoPointFiber
     (B : BigEtaleSite.{u}) (R : Type u) [CommRing R]
     (hS : B.Contains (Spec (.of R)))
@@ -586,20 +332,20 @@ private noncomputable def globalSectionsIsoPointFiber
       AddCommGrpCat.{u + 1}] :
     Sheaf.Γ (SmallEtale.topology B (Spec (.of R)) hS)
       AddCommGrpCat.{u + 1} ≅
-    (closedPointEtalePoint B R hS s hs).sheafFiber.{u, u, u + 1, u + 1, u + 2}
+    (geometricPointSitePoint B (Spec (.of R)) hS s).sheafFiber.{u, u, u + 1, u + 1, u + 2}
       (A := AddCommGrpCat.{u + 1}) :=
   NatIso.ofComponents
-    (fun F => by
+    (fun F ↦ by
       letI := isIso_globalSectionsToPointFiber_app B R hS s hs F
-      exact asIso ((globalSectionsToPointFiber B R hS s hs).app F))
+      exact asIso ((globalSectionsToPointFiber B R hS s).app F))
     (by
       intro F G f
-      exact (globalSectionsToPointFiber B R hS s hs).naturality f)
+      exact (globalSectionsToPointFiber B R hS s).naturality f)
 
-/-- Global sections of abelian étale sheaves on a strictly henselian local
-scheme are exact. As a right adjoint, this functor already preserves limits. -/
+/-- The functor of global sections on étale sheaves of abelian groups over a strictly henselian
+local ring is right exact. -/
 @[stacks 03QO "exactness of global sections"]
-public instance globalSections_preservesFiniteColimits
+instance globalSections_preservesFiniteColimits
     [StrictlyHenselianLocalRing R]
     [HasSheafify (SmallEtale.topology B (Spec (.of R)) hS)
       AddCommGrpCat.{u + 1}] :
@@ -608,7 +354,7 @@ public instance globalSections_preservesFiniteColimits
         AddCommGrpCat.{u + 1}) := by
   let s := closedGeometricPoint R
   have hs : s.LiesOver (IsLocalRing.closedPoint R) := closedGeometricPoint_liesOver R
-  let Φ := closedPointEtalePoint B R hS s hs
+  let Φ := geometricPointSitePoint B (Spec (.of R)) hS s
   have : PreservesFiniteColimits (Φ.sheafFiber (A := AddCommGrpCat.{u + 1})) := inferInstance
   exact preservesFiniteColimits_of_natIso
     (globalSectionsIsoPointFiber B R hS s hs).symm

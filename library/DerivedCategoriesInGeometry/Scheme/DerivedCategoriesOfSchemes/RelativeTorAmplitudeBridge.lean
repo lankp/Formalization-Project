@@ -2,97 +2,66 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativeTorAmplitudeBridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import Preliminaries.ModulesOnSites.RingedSite
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AlgebraicGeometry.RelativeTorAmplitudeAffine
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeBaseChange
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Tor.IndependenceFlatModule
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.RestrictionToAnOpen
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.DerivedPullbackOfKFlat
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfQuasiIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.CanonicalTruncation
+public import Preliminaries.CohomologyOfSheaves.PushforwardOXMod
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.PullbackOnRingedSpaces
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.Triangles
+public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
+public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
 public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildePseudoCoherent
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.FlatResolution
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
+public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
+public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
+public import SchemeTheory.MorphismsOfSchemes.Pullback.StalkCartesian
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 
 /-!
-# Tor amplitude over the base of an associated sheaf on an affine scheme
+# Tor amplitude over the base on an affine scheme
 
-Let `f : Spec A ⟶ Spec R` be the morphism of affine schemes of a ring map `R → A` and let `M^•`
-be a complex of `A`-modules. The sheaf `M̃^•` on `Spec A` has Tor amplitude in `[a, b]` over the
-base in the stalkwise sense of `AlgebraicGeometry.HasTorAmplitudeOver` exactly when `M^•`, read
-as a complex of `R`-modules, has Tor amplitude in `[a, b]` over `R`, and exactly when the
-complex of `f^{-1}𝒪_{Spec R}`-modules attached to `M^•` has Tor amplitude in `[a, b]` over
-`f^{-1}𝒪_{Spec R}`.
-
-The two sheaf-side conditions are two unrelated spellings of "finite Tor dimension over the
-base": one reads the stalks of `M̃^•` over the local rings of `Spec R`, the other works on the
-ringed space `(Spec A, f^{-1}𝒪_{Spec R})`. Identifying them is what lets a consumer phrased with
-`HasTorAmplitudeOver` invoke Stacks 0DHY, and through it reach the certificate form of finite Tor
-dimension that Stacks 0DHX consumes.
+Let `R → A` be a ring map and `M` a complex of `A`-modules. The associated complex on `Spec A` has
+Tor amplitude in `[a, b]` relative to `Spec R` if and only if `M` has Tor amplitude in `[a, b]` as a
+complex of `R`-modules. Both are conditions on the localizations of `M` at the primes of `A`.
 
 ## Main definitions
 
-* `relativeStalkTildeFunctorIso`: the stalk at a prime `q` of `A` of the sheaf associated to an
-  `A`-module, read over the local ring of `Spec R`, is `A_q ⊗_A -` read over `R_{q ∩ R}`.
-* `relativeStalkComplexTildeIso`: the same degreewise on complexes, which is
-  `AlgebraicGeometry.relativeStalkComplex` of `M̃^•`.
+* `AlgebraicGeometry.AffineRelativeTorAmplitude.relativeStalkTildeFunctorIso`
+* `AlgebraicGeometry.AffineRelativeTorAmplitude.relativeStalkComplexTildeIso`
 
 ## Main results
 
-* `hasTorAmplitudeOver_tildeComplex_iff`:
-  Stacks 0DHY read on the stalkwise side — the same condition holds if and only if `M^•`, read
-  as a complex of `R`-modules, has Tor amplitude in `[a, b]` over `R`.
-* `hasFiniteTorDimension_iff_hasFiniteTorDimensionCanonical`:
-  finite Tor dimension at an arbitrary certified derived tensor product is finite Tor dimension
-  at the canonical one, which is the form in which a consumer quantified over a derived tensoring
-  datum states its hypothesis.
-* `hasTorAmplitudeCanonicalLift_relativeStalkComplex_tilde_iff`:
-  the single-prime statement the three results above are assembled from.
-
-## Implementation notes
-
-Both sides sit at `CategoryTheory.HasDerivedCategory.standard`, which is the derived-category
-model of
-`DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeBaseChange` and
-of
-`Scheme.DerivedCategoriesOfSchemes.AlgebraicGeometry.RelativeTorAmplitudeAffine` alike, so nothing
-here transports
-between derived-category models.
-
-The content is the single-prime identification, and it is a chase through three comparisons.
-`AlgebraicGeometry.HasTorAmplitudeOver` reads the stalk through
-`DCAG.ModuleSkyscraper.modulesStalkFunctor`, over the `CommRingCat`-valued stalk, whereas
-Stacks 01HV is available over the `RingCat`-valued stalk of the sheaf of rings; the two are
-compared by `AlgebraicGeometry.restrictScalarsStalkObjIso`, promoted to an isomorphism of
-functors by `modulesStalkRestrictScalarsFunctorIso` below. That the two stalk functors have the
-same source at all rests on `(Spec A).ringCatSheaf` being
-`structureSheafRing (Spec A).toRingedSpace` and on
-`DCAG.TildeStalk.specStalkFunctor` being
-`AlgebraicGeometry.SheafOfModules.stalkFunctor (Spec A).ringCatSheaf`, both by `rfl`.
-The coefficient rings are then matched by `relativeStalkRingHom_eq_algebraMap`, which identifies
-the composite `𝒪_{Spec R, q ∩ R} ⟶ A_q` of the stalk map of `f` with the two stalk-ring
-comparisons as `algebraMap R_{q ∩ R} A_q` after `AlgebraicGeometry.Spec.stalkIso`; its input is
-Mathlib's `AlgebraicGeometry.Scheme.localRingHom_comp_stalkIso`.
-
-The pseudo-coherence counterpart of this bridge is the affine one,
-`AlgebraicGeometry.RingedSpace.isPseudoCoherent_tilde_iff` of
-`DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentFrom.Affine`, which
-already relates the
-sheaf-level predicate on `Spec A` to the `ModuleCat` predicate
-`DCAG.PseudoCoherence.IsPseudoCoherent`; it is not the comparison between
-`derivedRestrictModules` and derived pullback used for restriction to an open, and neither
-subsumes the other.
+* `AlgebraicGeometry.AffineRelativeTorAmplitude.hasTorAmplitudeOver_tildeComplex_iff_forall_isPrime`
+* `AlgebraicGeometry.AffineRelativeTorAmplitude.hasTorAmplitudeOver_tildeComplex_iff`
+*
+  `AffineRelativeTorAmplitude.hasFiniteTorDimension_iff_hasFiniteTorDimensionCanonical`
 
 ## References
 
 * [Stacks Project, Tag 0DHY](https://stacks.math.columbia.edu/tag/0DHY)
 * [Stacks Project, Tag 0DHX](https://stacks.math.columbia.edu/tag/0DHX)
-* [Stacks Project, Tag 0DI7](https://stacks.math.columbia.edu/tag/0DI7)
 * [Stacks Project, Tag 01HV](https://stacks.math.columbia.edu/tag/01HV)
 * [Stacks Project, Tag 0652](https://stacks.math.columbia.edu/tag/0652)
-* [Stacks Project, Tag 0654](https://stacks.math.columbia.edu/tag/0654)
-* [Stacks Project, Tag 0B67](https://stacks.math.columbia.edu/tag/0B67)
-* [Stacks Project, Tag 0DJF](https://stacks.math.columbia.edu/tag/0DJF)
 -/
 
 @[expose] public noncomputable section
@@ -108,27 +77,21 @@ namespace AlgebraicGeometry.AffineRelativeTorAmplitude
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-! ### The two spellings of the stalk of a sheaf of modules -/
+/-! ### The stalk of a sheaf of modules -/
 
-/-- **The two stalk functors on sheaves of `𝒪_X`-modules agree.** The stalk over the local ring
-`𝒪_{X,x}` is the stalk over the `RingCat`-valued stalk of the sheaf of rings with its scalars
-restricted along the comparison between them. This is
-`AlgebraicGeometry.restrictScalarsStalkObjIso` as an isomorphism of functors; naturality holds
-because both components are the identity on the underlying abelian group. -/
+/-- The stalk of a module over the stalk of the sheaf of commutative rings is its stalk over the
+stalk of the sheaf of rings, with restricted scalars. -/
 def modulesStalkRestrictScalarsFunctorIso (X : Scheme.{u}) (x : X) :
     AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x ⋙
         ModuleCat.restrictScalars (AlgebraicGeometry.ringCatStalkRingEquiv x).symm.toRingHom ≅
       DCAG.ModuleSkyscraper.modulesStalkFunctor X x :=
-  NatIso.ofComponents (fun M => AlgebraicGeometry.restrictScalarsStalkObjIso x M) (fun _ => rfl)
+  NatIso.ofComponents (fun M ↦ AlgebraicGeometry.restrictScalarsStalkObjIso x M) (fun _ ↦ rfl)
 
 /-! ### The coefficient ring of a relative stalk on an affine scheme -/
 
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 
-/-- **The two stalk-ring comparisons of `𝒪_{Spec A}` at a prime `q` cancel.** The `RingCat`-valued
-stalk is `A_q` by `specStalkRingIso` and the `CommRingCat`-valued stalk is `A_q` by
-`AlgebraicGeometry.Spec.stalkIso`; passing from the second to the first and then to `A_q` is
-passing directly. -/
+/-- The two identifications of the stalk of `𝒪_{Spec A}` at `q` with `A_q` agree. -/
 theorem specStalkRingEquiv_comp_ringCatStalkRingEquiv_symm (q : PrimeSpectrum A) :
     (specStalkRingEquiv A q).toRingHom.comp
         (AlgebraicGeometry.ringCatStalkRingEquiv
@@ -138,18 +101,13 @@ theorem specStalkRingEquiv_comp_ringCatStalkRingEquiv_symm (q : PrimeSpectrum A)
     ((SemilinearStalk.commStalkIso (Spec (CommRingCat.of A)).presheaf q).inv_hom_id_assoc
       ((forget₂ CommRingCat.{u} RingCat.{u}).map (Spec.stalkIso (CommRingCat.of A) q).hom))
 
-/-- **The stalk of `𝒪_{Spec R}` at the image of a prime `q` of `A` is `R_{q ∩ R}`**, as a ring
-isomorphism. This is `AlgebraicGeometry.Spec.stalkIso`, with the localisation named at the ideal
-`q ∩ R` rather than at the image point, which is the spelling the module API matches against. -/
+/-- The stalk of `𝒪_{Spec R}` at the image of a prime `q` of `A` is `R_{q ∩ R}`. -/
 def baseStalkRingEquiv (q : PrimeSpectrum A) :
     ToType ((Spec (CommRingCat.of R)).presheaf.stalk ((specMap R A).base q)) ≃+*
       Localization.AtPrime (Ideal.under R q.asIdeal) :=
   (Spec.stalkIso (CommRingCat.of R) ((specMap R A).base q)).commRingCatIsoToRingEquiv
 
-/-- **The stalk map of `f : Spec A ⟶ Spec R` is the localisation map `R_{q ∩ R} ⟶ A_q`**, read
-through `AlgebraicGeometry.Spec.stalkIso` at both ends. This is Mathlib's
-`AlgebraicGeometry.Scheme.localRingHom_comp_stalkIso` with the target comparison moved to the
-other side. -/
+/-- The stalk map of `Spec A ⟶ Spec R` at `q` is the localization `R_{q ∩ R} → A_q`. -/
 theorem stalkMap_comp_specStalkIso (q : PrimeSpectrum A) :
     (specMap R A).stalkMap q ≫ (Spec.stalkIso (CommRingCat.of A) q).hom
       = (Spec.stalkIso (CommRingCat.of R) ((specMap R A).base q)).hom ≫
@@ -159,11 +117,9 @@ theorem stalkMap_comp_specStalkIso (q : PrimeSpectrum A) :
     ((Category.assoc _ _ _).trans
       (Scheme.localRingHom_comp_stalkIso (CommRingCat.ofHom (algebraMap R A)) q)).symm
 
-/-- **The ring homomorphism over which a relative stalk at a prime `q` of `A` is read.** The
-stalk map of `f : Spec A ⟶ Spec R` followed by the two comparisons that present the stalk of
-`𝒪_{Spec A}` at `q` as `A_q` is `algebraMap R_{q ∩ R} A_q` for
-`Localization.AtPrime.algebraOfLiesOver`, preceded by the presentation of the stalk of
-`𝒪_{Spec R}` at `q ∩ R` as `R_{q ∩ R}`. -/
+/-- The stalk map of `Spec A ⟶ Spec R` at `q`, followed by the identification of the stalk of
+`𝒪_{Spec A}` with `A_q`, is the map `R_{q ∩ R} → A_q` after the identification of the stalk of
+`𝒪_{Spec R}` with `R_{q ∩ R}`. -/
 theorem relativeStalkRingHom_eq_algebraMap (q : PrimeSpectrum A) :
     letI : Algebra (Localization.AtPrime (Ideal.under R q.asIdeal))
         (Localization.AtPrime q.asIdeal) :=
@@ -175,20 +131,14 @@ theorem relativeStalkRingHom_eq_algebraMap (q : PrimeSpectrum A) :
       = (algebraMap (Localization.AtPrime (Ideal.under R q.asIdeal))
           (Localization.AtPrime q.asIdeal)).comp (baseStalkRingEquiv R A q).toRingHom :=
   (RingHom.comp_assoc _ _ _).symm.trans
-    ((congrArg (fun t => RingHom.comp t ((specMap R A).stalkMap q).hom)
+    ((congrArg (fun t ↦ RingHom.comp t ((specMap R A).stalkMap q).hom)
         (specStalkRingEquiv_comp_ringCatStalkRingEquiv_symm A q)).trans
       (congrArg CommRingCat.Hom.hom (stalkMap_comp_specStalkIso R A q)))
 
 /-! ### The relative stalk of an associated sheaf -/
 
-/-- **Stacks 01HV read over the base.** The stalk at a prime `q` of `A` of the sheaf associated
-to an `A`-module, viewed over the local ring of `Spec R` at `q ∩ R` along the stalk map of
-`f : Spec A ⟶ Spec R`, is `A_q ⊗_A -` viewed over `R_{q ∩ R}` along `algebraMap R_{q ∩ R} A_q`,
-naturally in the module.
-
-This composes Stacks 01HV over the `RingCat`-valued stalk (`tildeStalkRestrictScalarsIso`) with
-the comparison `modulesStalkRestrictScalarsFunctorIso` between the two stalk functors, the
-coefficient rings being matched by `relativeStalkRingHom_eq_algebraMap`. -/
+/-- The stalk at `q` of the module associated with `M`, over the local ring of `Spec R`, is
+`A_q ⊗_A M` over `R_{q ∩ R}`, naturally in `M`. -/
 def relativeStalkTildeFunctorIso (q : PrimeSpectrum A) :
     letI : Algebra (Localization.AtPrime (Ideal.under R q.asIdeal))
         (Localization.AtPrime q.asIdeal) :=
@@ -228,9 +178,8 @@ def relativeStalkTildeFunctorIso (q : PrimeSpectrum A) :
       (algebraMap (Localization.AtPrime (Ideal.under R q.asIdeal))
         (Localization.AtPrime q.asIdeal)) _ rfl
 
-/-- **The relative stalk complex of `M̃^•` at a prime `q` of `A`.** It is the localisation
-`A_q ⊗_A M^•` of `M^•`, read over `R_{q ∩ R}` and then over the local ring of `Spec R` at
-`q ∩ R`. This is `relativeStalkTildeFunctorIso` applied degreewise. -/
+/-- The relative stalk complex at `q` of the complex associated with `M` is `A_q ⊗_A M` over
+`R_{q ∩ R}`. -/
 def relativeStalkComplexTildeIso (q : PrimeSpectrum A)
     (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     letI : Algebra (Localization.AtPrime (Ideal.under R q.asIdeal))
@@ -253,14 +202,8 @@ def relativeStalkComplexTildeIso (q : PrimeSpectrum A)
 
 /-! ### Tor amplitude over the base of an associated sheaf -/
 
-/-- **The single-prime form of the bridge.** The relative stalk complex of `M̃^•` at a prime `q`
-of `A` has Tor amplitude in `[a, b]` over the local ring of `Spec R` at `q ∩ R` if and only if
-the localisation of `M^•` at `q` has Tor amplitude in `[a, b]` over `R_{q ∩ R}`.
-
-The relative stalk complex is that localisation by `relativeStalkComplexTildeIso`, the change of
-coefficient ring along `AlgebraicGeometry.Spec.stalkIso` is harmless because it is a ring
-isomorphism, and the two Tor-amplitude conventions are compared by
-`hasTorAmplitudeCanonical_iff_hasTorAmplitude0DJF`. -/
+/-- The relative stalk complex at `q` of the complex associated with `M` has Tor amplitude in
+`[a, b]` if and only if `M_q` has over `R_{q ∩ R}`. -/
 theorem hasTorAmplitudeCanonicalLift_relativeStalkComplex_tilde_iff (q : PrimeSpectrum A)
     (M : CochainComplex (ModuleCat.{u} A) ℤ) (a b : ℤ) :
     HasTorAmplitudeCanonicalLift.{u, u, u}
@@ -277,15 +220,10 @@ theorem hasTorAmplitudeCanonicalLift_relativeStalkComplex_tilde_iff (q : PrimeSp
     hasTorAmplitudeCanonical_of_iso
       (DerivedCategory.Q.mapIso (relativeStalkComplexTildeIso R A q M).symm) a b⟩ ?_
   exact (hasTorAmplitudeCanonical_restrictScalars_ringEquiv_iff
-    (baseStalkRingEquiv R A q) _ a b).trans (hasTorAmplitudeCanonical_iff_hasTorAmplitude0DJF _ a b)
+    (baseStalkRingEquiv R A q) _ a b).trans (hasTorAmplitudeCanonical_Q_obj_iff _ a b)
 
-/-- **Tor amplitude over the base of `M̃^•` is a condition at the primes of `A`.** The sheaf
-`M̃^•` has Tor amplitude in `[a, b]` over `f : Spec A ⟶ Spec R` if and only if for every prime
-`q` of `A` the localisation of `M^•` at `q` has Tor amplitude in `[a, b]` over `R_{q ∩ R}`.
-
-`AlgebraicGeometry.HasTorAmplitudeOver` asks only for *some* complex representing the object; by
-`AlgebraicGeometry.relativeStalkAmplitude_of_derivedIso` the stalkwise bound does not depend on
-that choice, so `M̃^•` itself may be used. -/
+/-- The complex associated with `M` has Tor amplitude in `[a, b]` relative to `Spec R` if and only
+if `M_q` has over `R_{q ∩ R}`, for every prime `q` of `A`. -/
 theorem hasTorAmplitudeOver_tildeComplex_iff_forall_isPrime
     (M : CochainComplex (ModuleCat.{u} A) ℤ) (a b : ℤ) :
     HasTorAmplitudeOver (specMap R A)
@@ -295,17 +233,12 @@ theorem hasTorAmplitudeOver_tildeComplex_iff_forall_isPrime
   · intro ⟨K, ⟨eK⟩, hK⟩ q hq
     exact (hasTorAmplitudeCanonicalLift_relativeStalkComplex_tilde_iff R A ⟨q, hq⟩ M a b).1
       (relativeStalkAmplitude_of_derivedIso (specMap R A) a b eK hK ⟨q, hq⟩)
-  · exact fun h => ⟨DCAG.AffineTilde.tildeComplex M, ⟨Iso.refl _⟩, fun x =>
+  · exact fun h ↦ ⟨DCAG.AffineTilde.tildeComplex M, ⟨Iso.refl _⟩, fun x ↦
       (hasTorAmplitudeCanonicalLift_relativeStalkComplex_tilde_iff R A x M a b).2
         (@h (x : PrimeSpectrum A).asIdeal (x : PrimeSpectrum A).isPrime)⟩
 
-/-- **Stacks 0DHY read on the stalkwise side.** The sheaf `M̃^•` has Tor amplitude in `[a, b]`
-over `f : Spec A ⟶ Spec R` if and only if `M^•`, read as a complex of `R`-modules, has Tor
-amplitude in `[a, b]` over `R`.
-
-The condition at the primes of `A` produced by
-`hasTorAmplitudeOver_tildeComplex_iff_forall_isPrime` is the module side of Stacks 0DHY,
-`hasTorAmplitudeCanonical_restrictScalars_iff_forall_isPrime`. -/
+/-- The complex associated with `M` has Tor amplitude in `[a, b]` relative to `Spec R` if and only
+if `M` has as a complex of `R`-modules. -/
 theorem hasTorAmplitudeOver_tildeComplex_iff (M : CochainComplex (ModuleCat.{u} A) ℤ) (a b : ℤ) :
     HasTorAmplitudeOver (specMap R A)
         (DerivedCategory.Q.obj (DCAG.AffineTilde.tildeComplex M)) a b ↔
@@ -315,17 +248,9 @@ theorem hasTorAmplitudeOver_tildeComplex_iff (M : CochainComplex (ModuleCat.{u} 
   (hasTorAmplitudeOver_tildeComplex_iff_forall_isPrime R A M a b).trans
     (hasTorAmplitudeCanonical_restrictScalars_iff_forall_isPrime R A M a b).symm
 
-/-! ### Finite Tor dimension at an arbitrary certified derived tensor product -/
+/-! ### Finite Tor dimension -/
 
-/-- **Finite Tor dimension does not depend on the certified derived tensor product.** For any
-bifunctor on `D(S)` certified as a derived tensor product in the sense of Stacks 0652, finite
-Tor dimension read off it is finite Tor dimension at the canonical derived tensor product of
-Stacks 0BYI.
-
-Both sides are the existence of a representative by a bounded complex of flat modules
-(Stacks 0654), which `DCAG.TorAmplitude.hasTorAmplitude_iff_hasFlatRepresentative` proves
-over an arbitrary certificate. This is the form in which a statement quantified over a derived
-tensoring datum, such as Stacks 0DHX, asks for its finite-Tor-dimension hypothesis. -/
+/-- Finite Tor dimension does not depend on the derived tensor product by which it is defined. -/
 theorem hasFiniteTorDimension_iff_hasFiniteTorDimensionCanonical {S : Type u} [CommRing S]
     {derivedTensor : DerivedCategory (ModuleCat.{u} S) ⥤
       DerivedCategory (ModuleCat.{u} S) ⥤ DerivedCategory (ModuleCat.{u} S)}
@@ -341,7 +266,7 @@ theorem hasFiniteTorDimension_iff_hasFiniteTorDimensionCanonical {S : Type u} [C
     (K : DerivedCategory (ModuleCat.{u} S)) :
     HasFiniteTorDimension derivedTensor comparison isLeftDerived K ↔
       HasFiniteTorDimensionCanonical S K :=
-  (exists_congr fun a => exists_congr fun b =>
+  (exists_congr fun a ↦ exists_congr fun b ↦
       (hasTorAmplitude_iff_hasFlatRepresentative comparison isLeftDerived K a b).trans
         (hasTorAmplitudeCanonical_iff_hasFlatRepresentative S K a b).symm).trans
     (hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical S K).symm

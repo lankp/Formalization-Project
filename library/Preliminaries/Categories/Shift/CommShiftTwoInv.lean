@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Shift/CommShiftTwoInv.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,36 +10,7 @@ public import Mathlib.CategoryTheory.Shift.CommShiftTwo
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The inverse of a two-variable shift-compatible isomorphism of bifunctors
-
-Let `e : G ≅ G'` be an isomorphism of bifunctors `C₁ ⥤ C₂ ⥤ D`, both commuting with the shifts in
-both variables, and suppose `e.hom` is compatible with those shifts.  This file records that
-`e.inv` is too.  It is the two-variable analogue of Mathlib's
-`CategoryTheory.NatTrans.CommShift.of_iso_inv`.
-
-## Main results
-
-* `CategoryTheory.NatTrans.CommShift₂.of_iso_inv`: **the inverse of a shift-compatible
-  isomorphism of bifunctors is shift-compatible**, and `of_iso_invInt` at the standard `ℤ` setup.
-
-## Implementation notes
-
-`CategoryTheory.NatTrans.CommShift₂` has two fields, each a one-variable
-`CategoryTheory.NatTrans.CommShift` — at the components of the transformation in the second
-variable and at the components of its flip in the first — so there is nothing to do beyond
-observing that the component of `e.inv` at `X₁` is the inverse of the component of `e` at `X₁`
-and appealing to Mathlib's one-variable lemma twice.
-
-It is worth a declaration nonetheless.  Every `CategoryTheory.Functor.CommShift₂` datum in this
-development that is obtained by *transport* — the example is
-`DCAG.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int`, a second description of the
-shift datum of the derived tensor product of [Stacks, Tag 06YU] — makes its transport
-isomorphism shift-compatible by construction, and a consumer that needs to move a statement in
-the other direction along that isomorphism needs exactly this.
-
-## References
-
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
+# The inverse of an isomorphism of bifunctors that commutes with the shifts
 -/
 
 @[expose] public section
@@ -55,7 +26,7 @@ variable {C₁ C₂ D : Type*} [Category* C₁] [Category* C₂] [Category* D]
   {G G' : C₁ ⥤ C₂ ⥤ D} (e : G ≅ G') (h : CommShift₂Setup D M)
   [G.CommShift₂ h] [G'.CommShift₂ h]
 
-/-- **The inverse of a shift-compatible isomorphism of bifunctors is shift-compatible.** -/
+/-- The inverse of an isomorphism of bifunctors that commutes with the shifts commutes with them. -/
 instance of_iso_inv [NatTrans.CommShift₂ e.hom h] : NatTrans.CommShift₂ e.inv h where
   commShift_app X₁ := by
     have : NatTrans.CommShift (e.app X₁).hom M :=

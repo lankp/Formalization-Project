@@ -2,30 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Syntomic/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.RingHomProperty
 public import Mathlib.CategoryTheory.MorphismProperty.Limits
 
 /-!
 # Base change of syntomic morphisms
 
-A syntomic morphism of schemes remains syntomic after arbitrary base change.
-
-## Main results
-
-* `AlgebraicGeometry.syntomic_isStableUnderBaseChange` states that syntomic morphisms of schemes
-  are stable under arbitrary base change.
-
-## Implementation notes
-
-The result is expressed as an instance of Mathlib's categorical predicate
-`CategoryTheory.MorphismProperty.IsStableUnderBaseChange`, so it applies directly to every
-pullback square, independently of a chosen pullback construction. It is deduced from base-change
-stability of syntomicity for ring maps through
-`AlgebraicGeometry.Syntomic.hasRingHomProperty`.
+* `AlgebraicGeometry.syntomic_isStableUnderBaseChange`: a base change of a syntomic morphism is
+  syntomic.
 
 ## References
 
@@ -40,7 +29,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 01UI.** A base change of a syntomic morphism is syntomic. -/
+/-- **Stacks 01UI.** A base change of a syntomic morphism is syntomic. -/
 @[stacks 01UI,
   stacks 02WF "syntomic"]
 instance syntomic_isStableUnderBaseChange :

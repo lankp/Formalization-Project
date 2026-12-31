@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Scheme/PulledBackDatum.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,39 +11,21 @@ public import SchemeTheory.Descent.Scheme.DescentData
 public import SchemeTheory.Descent.Scheme.MorphismOfFamilies
 
 /-!
-# Pulling a descent datum back along a morphism of families
-
-A morphism from a family of schemes over one base to a family over another base pulls a
-descent datum for the target family back to a descent datum for the source family.
+# The pullback of a descent datum along a morphism of families
 
 ## Main definitions
 
-* `AlgebraicGeometry.MorphismOfSchemeFamilies.pulledBackDatum` is the pulled-back descent
-  datum.
-* `AlgebraicGeometry.MorphismOfSchemeFamilies.pulledBackDatumObjIso` identifies each of its
-  components with the corresponding base change, and
-  `AlgebraicGeometry.MorphismOfSchemeFamilies.pulledBackDatumSourceMap` and
-  `...TargetMap` are the induced maps on the fibre products carrying the gluing data.
+* `AlgebraicGeometry.MorphismOfSchemeFamilies.pulledBackDatum`: the pullback of a descent datum.
+* `AlgebraicGeometry.MorphismOfSchemeFamilies.pulledBackDatumObjIso`: its schemes are the base
+  changes.
+* `AlgebraicGeometry.MorphismOfSchemeFamilies.pulledBackDatumSourceMap`,
+  `AlgebraicGeometry.MorphismOfSchemeFamilies.pulledBackDatumTargetMap`: the morphisms between the
+  fibre products of the gluing isomorphisms.
 
 ## Main results
 
-* `AlgebraicGeometry.MorphismOfSchemeFamilies.pulledBackDatum_obj` identifies every
-  component with the corresponding pullback.
-* `AlgebraicGeometry.MorphismOfSchemeFamilies.pulledBackDatum_gluing` identifies the gluing
-  isomorphism with the pullback of the original gluing isomorphism.
-
-## Implementation notes
-
-For a morphism of families with index map `s₀` and component maps `h₀ i`, the component at
-`i` is the base change of the object at `s₀ i` along `h₀ i`, and its transition is the
-pullback of the original transition along the product of two component maps. These data are
-packaged directly as a descent datum.
-
-The gluing isomorphism is built from a forward and a backward map between the two fibre
-products, each defined by its two projections, together with the two composites being the
-identity. The cocycle condition is then checked after composing with the inclusion of the
-local fibre products into the global ones, where the naturality lemmas for the triple
-product maps apply.
+* `AlgebraicGeometry.MorphismOfSchemeFamilies.pulledBackDatum_gluing`: its gluing isomorphisms are
+  the pullbacks of the given ones.
 
 ## References
 
@@ -59,7 +42,7 @@ universe u
 
 namespace AlgebraicGeometry.MorphismOfSchemeFamilies
 
-/-- Two paths around a naturality square, each followed by a projection, agree. -/
+/-- Two composites around a square with compatible projections agree. -/
 private lemma comparison_proj_eq {C₁ C₂ : Type*} [Category C₁] [Category C₂] {G : C₁ ⥤ C₂}
     {U U' P Q : C₁} {V V' P' Q' Z : C₂} {Φ : U ⟶ U'} {p : U ⟶ P} {φ : P ⟶ Q}
     {T : G.obj U ⟶ V} {T' : G.obj U' ⟶ V'} {Ψ : V ⟶ V'} {π : V' ⟶ Z} {p' : V ⟶ P'}
@@ -288,12 +271,14 @@ private lemma prodMapFirstThird_comparison
 
 end ProductComparisonNaturality
 
-public abbrev localObj (F : MorphismOfSchemeFamilies.{u})
+/-- The base change of the scheme of the descent datum to the `i`-th member of the source family. -/
+abbrev localObj (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i : F.sourceFamily.I₀) :
     Over (F.sourceFamily.X i) :=
   (Over.pullback (F.familyHom.h₀ i)).obj (D.obj (F.familyHom.s₀ i))
 
-public noncomputable def localSourceMap (F : MorphismOfSchemeFamilies.{u})
+/-- The morphism between the sources of the gluing isomorphisms. -/
+noncomputable def localSourceMap (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
     pullback ((localObj F D i).hom ≫ F.sourceFamily.f i)
         (F.sourceFamily.f j) ⟶
@@ -309,7 +294,8 @@ public noncomputable def localSourceMap (F : MorphismOfSchemeFamilies.{u})
         (pullback.condition (f := (localObj F D i).hom ≫ F.sourceFamily.f i)
           (g := F.sourceFamily.f j)))
 
-public noncomputable def localTargetMap (F : MorphismOfSchemeFamilies.{u})
+/-- The morphism between the targets of the gluing isomorphisms. -/
+noncomputable def localTargetMap (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
     pullback (F.sourceFamily.f i)
         ((localObj F D j).hom ≫ F.sourceFamily.f j) ⟶
@@ -321,8 +307,7 @@ public noncomputable def localTargetMap (F : MorphismOfSchemeFamilies.{u})
       simp only [Category.assoc, pullback.condition_assoc, F.familyHom.w₀]
       rw [← Over.pullback_obj_hom])
 
-/-- The first projection of `localSourceMap` is the composite of the two first
-projections of the source fibre product. -/
+/-- The first component of `localSourceMap`. -/
 @[reassoc]
 private lemma localSourceMap_fst (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
@@ -330,8 +315,7 @@ private lemma localSourceMap_fst (F : MorphismOfSchemeFamilies.{u})
       pullback.fst _ _ ≫ pullback.fst _ _ :=
   pullback.lift_fst _ _ _
 
-/-- The second projection of `localSourceMap` is the second projection of the source
-fibre product followed by the component map at `j`. -/
+/-- The second component of `localSourceMap`. -/
 @[reassoc]
 private lemma localSourceMap_snd (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
@@ -339,8 +323,7 @@ private lemma localSourceMap_snd (F : MorphismOfSchemeFamilies.{u})
       pullback.snd _ _ ≫ F.familyHom.h₀ j :=
   pullback.lift_snd _ _ _
 
-/-- The first projection of `localTargetMap` is the first projection of the source fibre
-product followed by the component map at `i`. -/
+/-- The first component of `localTargetMap`. -/
 @[reassoc]
 private lemma localTargetMap_fst (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
@@ -348,8 +331,7 @@ private lemma localTargetMap_fst (F : MorphismOfSchemeFamilies.{u})
       pullback.fst _ _ ≫ F.familyHom.h₀ i :=
   pullback.lift_fst _ _ _
 
-/-- The second projection of `localTargetMap` is the composite of the two second
-projections of the source fibre product. -/
+/-- The second component of `localTargetMap`. -/
 @[reassoc]
 private lemma localTargetMap_snd (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
@@ -357,6 +339,7 @@ private lemma localTargetMap_snd (F : MorphismOfSchemeFamilies.{u})
       pullback.snd _ _ ≫ pullback.fst _ _ :=
   pullback.lift_snd _ _ _
 
+/-- The gluing isomorphism is compatible with the projections to `X i`. -/
 lemma gluingPullback_fst {ι : Type*} {S : Scheme.{u}}
     {X : ι → Scheme.{u}} {f : ∀ i, X i ⟶ S}
     (D : DescentData f) (i j : ι) :
@@ -375,6 +358,7 @@ lemma gluingPullback_fst {ι : Type*} {S : Scheme.{u}}
   rw [hp, hg]
   simp
 
+/-- The gluing isomorphism is compatible with the projections to `X j`. -/
 lemma gluingPullback_snd {ι : Type*} {S : Scheme.{u}}
     {X : ι → Scheme.{u}} {f : ∀ i, X i ⟶ S}
     (D : DescentData f) (i j : ι) :
@@ -416,7 +400,8 @@ private lemma gluingPullback_inv_snd {ι : Type*} {S : Scheme.{u}}
   rw [Iso.inv_comp_eq]
   exact (gluingPullback_snd D i j).symm
 
-public noncomputable def localForward (F : MorphismOfSchemeFamilies.{u})
+/-- The pullback of the gluing isomorphism of `D`. -/
+noncomputable def localForward (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
     pullback ((localObj F D i).hom ≫ F.sourceFamily.f i)
         (F.sourceFamily.f j) ⟶
@@ -434,7 +419,8 @@ public noncomputable def localForward (F : MorphismOfSchemeFamilies.{u})
       rw [Category.assoc, pullback.condition, ← Category.assoc]
       exact congrArg (· ≫ F.sourceFamily.f j) (pullback.lift_snd _ _ _).symm)
 
-public noncomputable def localBackward (F : MorphismOfSchemeFamilies.{u})
+/-- The pullback of the inverse of the gluing isomorphism of `D`. -/
+noncomputable def localBackward (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
     pullback (F.sourceFamily.f i)
         ((localObj F D j).hom ≫ F.sourceFamily.f j) ⟶
@@ -452,28 +438,27 @@ public noncomputable def localBackward (F : MorphismOfSchemeFamilies.{u})
       rw [Category.assoc, ← pullback.condition, ← Category.assoc]
       exact congrArg (· ≫ F.sourceFamily.f i) (pullback.lift_snd _ _ _))
 
-/-- The first projection of `localForward` is the first projection of its source followed
-by the structure map of the pulled-back object at `i`. -/
+/-- The morphism `localForward` is compatible with the projections to the `i`-th member of the
+family. -/
 @[reassoc]
-public lemma localForward_fst (F : MorphismOfSchemeFamilies.{u})
+lemma localForward_fst (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
     localForward F D i j ≫ pullback.fst _ _ =
       pullback.fst _ _ ≫
         pullback.snd (D.obj (F.familyHom.s₀ i)).hom (F.familyHom.h₀ i) :=
   pullback.lift_fst _ _ _
 
-/-- The second projection of `localForward`, followed by the structure map of the
-pulled-back object at `j`, is the second projection of its source. -/
+/-- The morphism `localForward` is compatible with the projections to the `j`-th member of the
+family. -/
 @[reassoc]
-public lemma localForward_snd (F : MorphismOfSchemeFamilies.{u})
+lemma localForward_snd (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
     localForward F D i j ≫ pullback.snd _ _ ≫
         pullback.snd (D.obj (F.familyHom.s₀ j)).hom (F.familyHom.h₀ j) =
       pullback.snd _ _ :=
   (pullback.lift_snd_assoc _ _ _ _).trans (pullback.lift_snd _ _ _)
 
-/-- The second projection of `localForward`, followed by the first projection of the
-pulled-back object at `j`, is cut out by the transition isomorphism of `D`. -/
+/-- The morphism `localForward` is given by the gluing isomorphism of `D`. -/
 @[reassoc]
 private lemma localForward_snd_fst (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
@@ -483,8 +468,8 @@ private lemma localForward_snd_fst (F : MorphismOfSchemeFamilies.{u})
           pullback.snd _ _ :=
   (pullback.lift_snd_assoc _ _ _ _).trans (pullback.lift_fst _ _ _)
 
-/-- The second projection of `localBackward` is the second projection of its source
-followed by the structure map of the pulled-back object at `j`. -/
+/-- The morphism `localBackward` is compatible with the projections to the `j`-th member of the
+family. -/
 @[reassoc]
 private lemma localBackward_snd (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
@@ -493,8 +478,8 @@ private lemma localBackward_snd (F : MorphismOfSchemeFamilies.{u})
         pullback.snd (D.obj (F.familyHom.s₀ j)).hom (F.familyHom.h₀ j) :=
   pullback.lift_snd _ _ _
 
-/-- The first projection of `localBackward`, followed by the structure map of the
-pulled-back object at `i`, is the first projection of its source. -/
+/-- The morphism `localBackward` is compatible with the projections to the `i`-th member of the
+family. -/
 @[reassoc]
 private lemma localBackward_fst (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
@@ -503,8 +488,7 @@ private lemma localBackward_fst (F : MorphismOfSchemeFamilies.{u})
       pullback.fst _ _ :=
   (pullback.lift_fst_assoc _ _ _ _).trans (pullback.lift_snd _ _ _)
 
-/-- The first projection of `localBackward`, followed by the first projection of the
-pulled-back object at `i`, is cut out by the inverse transition isomorphism of `D`. -/
+/-- The morphism `localBackward` is given by the inverse of the gluing isomorphism of `D`. -/
 @[reassoc]
 private lemma localBackward_fst_fst (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
@@ -534,7 +518,8 @@ private lemma localBackward_comm (F : MorphismOfSchemeFamilies.{u})
   · simp only [Category.assoc, localSourceMap_snd, localBackward_snd_assoc,
       gluingPullback_inv_snd, localTargetMap_snd_assoc, pullback.condition]
 
-public lemma localForward_backward (F : MorphismOfSchemeFamilies.{u})
+/-- The morphism `localForward` followed by `localBackward` is the identity. -/
+lemma localForward_backward (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
     localForward F D i j ≫ localBackward F D i j = 𝟙 _ := by
   apply pullback.hom_ext
@@ -559,7 +544,8 @@ public lemma localForward_backward (F : MorphismOfSchemeFamilies.{u})
   · simp only [Category.assoc, Category.id_comp, localBackward_snd,
       localForward_snd]
 
-public lemma localBackward_forward (F : MorphismOfSchemeFamilies.{u})
+/-- The morphism `localBackward` followed by `localForward` is the identity. -/
+lemma localBackward_forward (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
     localBackward F D i j ≫ localForward F D i j = 𝟙 _ := by
   apply pullback.hom_ext
@@ -584,7 +570,8 @@ public lemma localBackward_forward (F : MorphismOfSchemeFamilies.{u})
     · simp only [Category.assoc, Category.id_comp, localForward_snd,
         localBackward_snd]
 
-public noncomputable def localIso (F : MorphismOfSchemeFamilies.{u})
+/-- The gluing isomorphism of the pullback on the fibre products. -/
+noncomputable def localIso (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
     pullback ((localObj F D i).hom ≫ F.sourceFamily.f i)
         (F.sourceFamily.f j) ≅
@@ -595,105 +582,26 @@ public noncomputable def localIso (F : MorphismOfSchemeFamilies.{u})
   hom_inv_id := localForward_backward F D i j
   inv_hom_id := localBackward_forward F D i j
 
-public noncomputable def localGluing (F : MorphismOfSchemeFamilies.{u})
+/-- The gluing isomorphism of the pullback on the products over the base. -/
+noncomputable def localGluing (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
     Over.mk (prod.map
         (structureMap (F.sourceFamily.f i) (localObj F D i))
         (𝟙 (Over.mk (F.sourceFamily.f j)))) ≅
       Over.mk (prod.map
         (𝟙 (Over.mk (F.sourceFamily.f i)))
-        (structureMap (F.sourceFamily.f j) (localObj F D j))) := by
-  let e := (Over.prodLeftIsoPullback
-      ((Over.map (F.sourceFamily.f i)).obj (localObj F D i))
-      (Over.mk (F.sourceFamily.f j))) ≪≫
-    localIso F D i j ≪≫
-    (Over.prodLeftIsoPullback (Over.mk (F.sourceFamily.f i))
-      ((Over.map (F.sourceFamily.f j)).obj (localObj F D j))).symm
-  have hfst : e.hom ≫ (prod.fst :
-      Over.mk (F.sourceFamily.f i) ⨯
-        (Over.map (F.sourceFamily.f j)).obj (localObj F D j) ⟶
-          Over.mk (F.sourceFamily.f i)).left =
-      (prod.fst : (Over.map (F.sourceFamily.f i)).obj (localObj F D i) ⨯
-        Over.mk (F.sourceFamily.f j) ⟶
-          (Over.map (F.sourceFamily.f i)).obj (localObj F D i)).left ≫
-        (localObj F D i).hom := by
-    simp only [Over.mk_left, Over.map_obj_left, Over.pullback_obj_left,
-      Over.map_obj_hom, Over.pullback_obj_hom, Over.mk_hom, localIso,
-      Iso.trans_hom, Iso.symm_hom, Category.assoc,
-      Over.prodLeftIsoPullback_inv_fst, e]
-    have hf := localForward_fst F D i j
-    simp only [localObj, Over.pullback_obj_hom] at hf
-    rw [hf]
-    have hp := Over.prodLeftIsoPullback_hom_fst
-      ((Over.map (F.sourceFamily.f i)).obj (localObj F D i))
-      (Over.mk (F.sourceFamily.f j))
-    change (Over.prodLeftIsoPullback
-      ((Over.map (F.sourceFamily.f i)).obj (localObj F D i))
-      (Over.mk (F.sourceFamily.f j))).hom ≫
-        pullback.fst ((localObj F D i).hom ≫ F.sourceFamily.f i)
-          (F.sourceFamily.f j) = _ at hp
-    simp only [localObj, Over.pullback_obj_hom] at hp
-    have hp' := congrArg (fun q ↦ q ≫
-      pullback.snd (D.obj (F.familyHom.s₀ i)).hom (F.familyHom.h₀ i)) hp
-    simp only [Category.assoc] at hp'
-    rw [hp']
-  have hsnd : e.hom ≫ (prod.snd :
-      Over.mk (F.sourceFamily.f i) ⨯
-        (Over.map (F.sourceFamily.f j)).obj (localObj F D j) ⟶
-          (Over.map (F.sourceFamily.f j)).obj (localObj F D j)).left ≫
-        (localObj F D j).hom =
-      (prod.snd : (Over.map (F.sourceFamily.f i)).obj (localObj F D i) ⨯
-        Over.mk (F.sourceFamily.f j) ⟶ Over.mk (F.sourceFamily.f j)).left := by
-    simp only [Over.map_obj_left, Over.pullback_obj_left, Over.mk_left,
-      Over.map_obj_hom, Over.pullback_obj_hom, Over.mk_hom, localIso,
-      Iso.trans_hom, Iso.symm_hom, Category.assoc,
-      Over.prodLeftIsoPullback_inv_snd_assoc, e]
-    have hs := localForward_snd F D i j
-    simp only [localObj, Over.pullback_obj_hom] at hs
-    rw [hs]
-    have hp := Over.prodLeftIsoPullback_hom_snd
-      ((Over.map (F.sourceFamily.f i)).obj (localObj F D i))
-      (Over.mk (F.sourceFamily.f j))
-    change (Over.prodLeftIsoPullback
-      ((Over.map (F.sourceFamily.f i)).obj (localObj F D i))
-      (Over.mk (F.sourceFamily.f j))).hom ≫
-        pullback.snd ((localObj F D i).hom ≫ F.sourceFamily.f i)
-          (F.sourceFamily.f j) = _ at hp
-    simp only [localObj, Over.pullback_obj_hom] at hp
-    rw [hp]
-  have hover : e.hom ≫
-      (Over.mk (F.sourceFamily.f i) ⨯
-        (Over.map (F.sourceFamily.f j)).obj (localObj F D j)).hom =
-      ((Over.map (F.sourceFamily.f i)).obj (localObj F D i) ⨯
-        Over.mk (F.sourceFamily.f j)).hom := by
-    calc
-      e.hom ≫ _ = e.hom ≫ (prod.fst :
-          Over.mk (F.sourceFamily.f i) ⨯
-            (Over.map (F.sourceFamily.f j)).obj (localObj F D j) ⟶
-              Over.mk (F.sourceFamily.f i)).left ≫ F.sourceFamily.f i := by
-        simpa only [Category.assoc, show (Over.mk (F.sourceFamily.f i)).hom =
-          F.sourceFamily.f i from rfl] using congrArg (fun q ↦ e.hom ≫ q)
-          (Over.w (prod.fst :
-            Over.mk (F.sourceFamily.f i) ⨯
-              (Over.map (F.sourceFamily.f j)).obj (localObj F D j) ⟶
-                Over.mk (F.sourceFamily.f i))).symm
-      _ = (prod.fst : (Over.map (F.sourceFamily.f i)).obj (localObj F D i) ⨯
-          Over.mk (F.sourceFamily.f j) ⟶
-            (Over.map (F.sourceFamily.f i)).obj (localObj F D i)).left ≫
-              (localObj F D i).hom ≫ F.sourceFamily.f i := by
-        simpa only [Category.assoc] using congrArg
-          (fun q ↦ q ≫ F.sourceFamily.f i) hfst
-      _ = _ := by
-        simpa only [Over.map_obj_hom] using (Over.w (prod.fst :
-          (Over.map (F.sourceFamily.f i)).obj (localObj F D i) ⨯
-            Over.mk (F.sourceFamily.f j) ⟶
-              (Over.map (F.sourceFamily.f i)).obj (localObj F D i)))
-  refine Over.isoMk (Over.isoMk e hover) ?_
-  apply prod.hom_ext
-  · apply Over.OverMorphism.ext
-    simpa [prod.map_fst, Category.assoc] using hfst
-  · apply Over.OverMorphism.ext
-    simpa [prod.map_snd, Category.assoc] using hsnd
+        (structureMap (F.sourceFamily.f j) (localObj F D j))) :=
+  DescentData.gluingOfPullbackIso (localIso F D i j) (localForward_fst F D i j)
+    (localForward_snd F D i j)
+
+private lemma localGluing_left_left (F : MorphismOfSchemeFamilies.{u})
+    (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
+    (localGluing F D i j).hom.left.left =
+      (Over.prodLeftIsoPullback ((Over.map (F.sourceFamily.f i)).obj (localObj F D i))
+        (Over.mk (F.sourceFamily.f j))).hom ≫ localForward F D i j ≫
+      (Over.prodLeftIsoPullback (Over.mk (F.sourceFamily.f i))
+        ((Over.map (F.sourceFamily.f j)).obj (localObj F D j))).inv :=
+  rfl
 
 private lemma localGluing_fst (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j : F.sourceFamily.I₀) :
@@ -819,51 +727,41 @@ private lemma localGluing_naturality (F : MorphismOfSchemeFamilies.{u})
     simpa [Over.comp_left] using
       (pullback.condition (f := (D.obj (F.familyHom.s₀ i)).hom)
         (g := F.familyHom.h₀ i)).symm
-  · simp only [Over.mk_left, localTargetIncl, localToGlobalX, localToGlobalV,
-      Category.assoc, prod.map_snd, prodComparison_snd_assoc]
-    apply Over.OverMorphism.ext
-    apply (cancel_epi (Over.prodLeftIsoPullback
-      ((Over.map (F.sourceFamily.f i)).obj (localObj F D i))
-      (Over.mk (F.sourceFamily.f j))).inv).mp
-    have h := congrArg (fun q ↦ q ≫ pullback.snd _ _)
-      (localForward_comm F D i j)
-    let eU := Over.prodLeftIsoPullback
-      ((Over.map (F.sourceFamily.f i)).obj (localObj F D i))
-      (Over.mk (F.sourceFamily.f j))
-    let eV := Over.prodLeftIsoPullback
-      ((Over.map (F.targetFamily.f (F.familyHom.s₀ i))).obj
-        (D.obj (F.familyHom.s₀ i)))
-      (Over.mk (F.targetFamily.f (F.familyHom.s₀ j)))
-    have hsource : eU.inv ≫ (localSourceIncl F D i j).left =
-        localSourceMap F D i j ≫ eV.inv := by
-      have hx := congrArg (fun q ↦ q ≫ eV.inv)
-        (localSourceIncl_pullback F D i j)
-      simpa [eU, eV, Category.assoc] using hx
-    simp only [DescentData.gluingPullbackIso, Iso.trans_hom, Iso.symm_hom,
-      Functor.mapIso_hom, Over.forget_map, Category.assoc] at h
-    dsimp only [eV] at hsource
-    simp only [← Category.assoc] at h
-    rw [← hsource] at h
-    simp only [Category.assoc] at h
-    have hp := Over.prodLeftIsoPullback_hom_snd
-      (Over.mk (F.targetFamily.f (F.familyHom.s₀ i)))
-      ((Over.map (F.targetFamily.f (F.familyHom.s₀ j))).obj
-        (D.obj (F.familyHom.s₀ j)))
-    change (Over.prodLeftIsoPullback
-      (Over.mk (F.targetFamily.f (F.familyHom.s₀ i)))
-      ((Over.map (F.targetFamily.f (F.familyHom.s₀ j))).obj
-        (D.obj (F.familyHom.s₀ j)))).hom ≫
-        pullback.snd (F.targetFamily.f (F.familyHom.s₀ i))
-          ((D.obj (F.familyHom.s₀ j)).hom ≫
-            F.targetFamily.f (F.familyHom.s₀ j)) = _ at hp
-    rw [hp] at h
-    simp only [Over.map_obj_left, Over.pullback_obj_left, Over.mk_left,
-      Over.map_obj_hom, Over.pullback_obj_hom, Over.mk_hom, localGluing,
-      Over.isoMk_hom_left, Over.comp_left, Over.map_map_left, Iso.trans_hom,
-      Iso.symm_hom, Over.homMk_left, Category.assoc,
-      Over.prodLeftIsoPullback_inv_snd_assoc, Iso.inv_hom_id_assoc]
-    simpa only [localTargetMap, pullback.lift_snd, Category.assoc,
-      localIso, eU, localObj, Over.pullback_obj_hom] using h
+  · apply Over.OverMorphism.ext
+    have h := (Iso.inv_comp_eq _).mp (localSourceIncl_pullback F D i j)
+    have hq := Over.prodLeftIsoPullback_inv_snd (Over.mk (F.sourceFamily.f i))
+      ((Over.map (F.sourceFamily.f j)).obj (localObj F D j))
+    simp only [localTargetIncl, localToGlobalV, Category.assoc, prod.map_snd,
+      prodComparison_snd_assoc, Over.comp_left, Over.map_map_left, Over.homMk_left,
+      ← DescentData.prodLeftIso_comp_gluingPullbackIso_snd]
+    rw [reassoc_of% h, ← localForward_snd_fst, localGluing_left_left]
+    simp only [Category.assoc]
+    congr 2
+    exact congrArg (· ≫ pullback.fst _ _) hq
+
+/-- The cocycle condition after the comparison with the triple products over the target. -/
+private lemma localCocycle_comparison (F : MorphismOfSchemeFamilies.{u})
+    (D : DescentData F.targetFamily.f) (i j k : F.sourceFamily.I₀) :
+    (Over.map F.baseHom).map (prod.map (localGluing F D i j).hom.left
+          (𝟙 (Over.mk (F.sourceFamily.f k))) ≫
+        prodMapLastTwo (localGluing F D j k).hom.left) ≫
+        tripleComparison (Over.map F.baseHom) (localToGlobalX F i) (localToGlobalX F j)
+          (localToGlobalV F D k) =
+      (Over.map F.baseHom).map (prodMapFirstThird (B := Over.mk (F.sourceFamily.f j))
+        (localGluing F D i k).hom.left) ≫
+        tripleComparison (Over.map F.baseHom) (localToGlobalX F i) (localToGlobalX F j)
+          (localToGlobalV F D k) := by
+  have hij := prodMapFirstTwo_comparison (Over.map F.baseHom) (localToGlobalV F D i)
+    (localToGlobalX F j) (localToGlobalX F k) (localToGlobalX F i) (localToGlobalV F D j) _ _
+    (by simpa [localSourceIncl, localTargetIncl] using localGluing_naturality F D i j)
+  have hjk := prodMapLastTwo_comparison (Over.map F.baseHom) (localToGlobalX F i)
+    (localToGlobalV F D j) (localToGlobalX F k) (localToGlobalX F j) (localToGlobalV F D k) _ _
+    (by simpa [localSourceIncl, localTargetIncl] using localGluing_naturality F D j k)
+  have hik := prodMapFirstThird_comparison (Over.map F.baseHom) (localToGlobalV F D i)
+    (localToGlobalX F j) (localToGlobalX F k) (localToGlobalX F i) (localToGlobalV F D k) _ _
+    (by simpa [localSourceIncl, localTargetIncl] using localGluing_naturality F D i k)
+  rw [Functor.map_comp, Category.assoc, hjk, ← Category.assoc, hij, Category.assoc, hik]
+  exact congrArg (_ ≫ ·) (D.cocycle _ _ _)
 
 private lemma localCocycle_fst (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i j k : F.sourceFamily.I₀) :
@@ -875,72 +773,14 @@ private lemma localCocycle_fst (F : MorphismOfSchemeFamilies.{u})
       (prodMapFirstThird (B := Over.mk (F.sourceFamily.f j))
         (localGluing F D i k).hom.left ≫ prod.snd).left ≫
         pullback.fst (D.obj (F.familyHom.s₀ k)).hom (F.familyHom.h₀ k) := by
-  let G := Over.map F.baseHom
-  let vi := localToGlobalV F D i
-  let vj := localToGlobalV F D j
-  let vk := localToGlobalV F D k
-  let xi := localToGlobalX F i
-  let xj := localToGlobalX F j
-  let xk := localToGlobalX F k
-  have hij := prodMapFirstTwo_comparison G vi xj xk xi vj
-    (localGluing F D i j).hom.left
-    (D.gluing (F.familyHom.s₀ i) (F.familyHom.s₀ j)).hom.left
-    (by simpa [G, vi, xj, xi, vj, localSourceIncl, localTargetIncl]
-      using localGluing_naturality F D i j)
-  have hjk := prodMapLastTwo_comparison G xi vj xk xj vk
-    (localGluing F D j k).hom.left
-    (D.gluing (F.familyHom.s₀ j) (F.familyHom.s₀ k)).hom.left
-    (by simpa [G, vj, xk, xj, vk, localSourceIncl, localTargetIncl]
-      using localGluing_naturality F D j k)
-  have hik := prodMapFirstThird_comparison G vi xj xk xi vk
-    (localGluing F D i k).hom.left
-    (D.gluing (F.familyHom.s₀ i) (F.familyHom.s₀ k)).hom.left
-    (by simpa [G, vi, xk, xi, vk, localSourceIncl, localTargetIncl]
-      using localGluing_naturality F D i k)
-  have hcomp :
-      G.map (prod.map (localGluing F D i j).hom.left
-          (𝟙 (Over.mk (F.sourceFamily.f k))) ≫
-        prodMapLastTwo (localGluing F D j k).hom.left) ≫
-        tripleComparison G xi xj vk =
-      G.map (prodMapFirstThird (B := Over.mk (F.sourceFamily.f j))
-        (localGluing F D i k).hom.left) ≫
-        tripleComparison G xi xj vk := by
-    calc
-      _ = G.map (prod.map (localGluing F D i j).hom.left
-            (𝟙 (Over.mk (F.sourceFamily.f k)))) ≫
-          (G.map (prodMapLastTwo (localGluing F D j k).hom.left) ≫
-            tripleComparison G xi xj vk) := by simp [Functor.map_comp, Category.assoc]
-      _ = G.map (prod.map (localGluing F D i j).hom.left
-            (𝟙 (Over.mk (F.sourceFamily.f k)))) ≫
-          (tripleComparison G xi vj xk ≫
-            prodMapLastTwo
-              (D.gluing (F.familyHom.s₀ j) (F.familyHom.s₀ k)).hom.left) := by
-              rw [hjk]
-      _ = (tripleComparison G vi xj xk ≫
-          prod.map (D.gluing (F.familyHom.s₀ i)
-            (F.familyHom.s₀ j)).hom.left
-            (𝟙 (Over.mk (F.targetFamily.f (F.familyHom.s₀ k))))) ≫
-            prodMapLastTwo
-              (D.gluing (F.familyHom.s₀ j) (F.familyHom.s₀ k)).hom.left := by
-              rw [← hij]
-              simp [Category.assoc]
-      _ = tripleComparison G vi xj xk ≫
-          prodMapFirstThird
-            (D.gluing (F.familyHom.s₀ i) (F.familyHom.s₀ k)).hom.left := by
-              simp only [Category.assoc]
-              rw [D.cocycle (F.familyHom.s₀ i)
-                (F.familyHom.s₀ j) (F.familyHom.s₀ k)]
-              rfl
-      _ = _ := by rw [← hik]
-  have hk := congrArg (fun q ↦ q ≫ prod.snd) hcomp
+  have hk := congrArg Over.Hom.left
+    (congrArg (· ≫ prod.snd) (localCocycle_comparison F D i j k))
   simp only [Category.assoc, tripleComparison_snd] at hk
-  have hk' := congrArg Over.Hom.left hk
-  simpa only [G, vk, localToGlobalV, Over.comp_left,
-    Over.map_map_left, Over.homMk_left, Category.assoc] using hk'
+  simpa only [localToGlobalV, Over.comp_left, Over.map_map_left, Over.homMk_left,
+    Category.assoc] using hk
 
-/-- Pull a descent datum back componentwise along a morphism of families.  If the morphism has
-index map `α` and component maps `gᵢ`, its objects are `gᵢ * Y_(α i)` and its gluing
-isomorphisms are the pullbacks of the original gluing isomorphisms along `gᵢ × gᵢ'`. -/
+/-- The pullback of a descent datum along a morphism of families: its schemes and gluing
+isomorphisms are the base changes of the given ones. -/
 @[stacks 02VS "pulled_back_datum"]
 noncomputable def pulledBackDatum (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) :
@@ -967,8 +807,7 @@ noncomputable def pulledBackDatum (F : MorphismOfSchemeFamilies.{u})
             prod.comp_lift, prod.comp_lift_assoc]
           simp only [← Over.comp_left, prod.lift_snd] }
 
-/-- The component of the pulled-back datum at `i` is the pullback of the component at
-`F.familyHom.s₀ i`. -/
+/-- The schemes of the pullback are the base changes. -/
 @[stacks 02VS "pulled_back_datum"]
 lemma pulledBackDatum_obj (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i : F.sourceFamily.I₀) :
@@ -976,29 +815,21 @@ lemma pulledBackDatum_obj (F : MorphismOfSchemeFamilies.{u})
       (Over.pullback (F.familyHom.h₀ i)).obj (D.obj (F.familyHom.s₀ i)) :=
   rfl
 
--- The accepted definitions below must generate their own auxiliary pullback proofs.
--- The local construction above generates proofs of the same propositions, which
--- Lean would otherwise reuse and thereby change the definitions' recorded values.
-run_meta do
-  Lean.modifyEnv fun env => Lean.Meta.auxLemmasExt.modifyState env fun _ => {}
-
-/-- The canonical identification of a component of the pulled-back datum with its
-chosen pullback. -/
+/-- The isomorphism between a scheme of the pullback and the base change. -/
 noncomputable def pulledBackDatumObjIso (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i : F.sourceFamily.I₀) :
     (pulledBackDatum F D).obj i ≅
       (Over.pullback (F.familyHom.h₀ i)).obj (D.obj (F.familyHom.s₀ i)) :=
   eqToIso (pulledBackDatum_obj F D i)
 
-/-- The identification of a component of the pulled-back datum with its chosen pullback is
-the identity on underlying schemes. -/
+/-- The isomorphism `pulledBackDatumObjIso` is the identity on the schemes. -/
 private lemma pulledBackDatumObjIso_hom_left (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i : F.sourceFamily.I₀) :
     (pulledBackDatumObjIso F D i).hom.left = 𝟙 _ :=
   rfl
 
-/-- The canonical map from the source of a pulled-back transition map to the source of
-the original transition map. -/
+/-- The morphism from the source of a gluing isomorphism of the pullback to the source of the given
+one. -/
 noncomputable def pulledBackDatumSourceMap (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i i' : F.sourceFamily.I₀) :
     pullback (((pulledBackDatum F D).obj i).hom ≫ F.sourceFamily.f i)
@@ -1015,8 +846,8 @@ noncomputable def pulledBackDatumSourceMap (F : MorphismOfSchemeFamilies.{u})
         (pullback.condition (f := ((pulledBackDatum F D).obj i).hom ≫
           F.sourceFamily.f i) (g := F.sourceFamily.f i')))
 
-/-- The canonical map from the target of a pulled-back transition map to the target of
-the original transition map. -/
+/-- The morphism from the target of a gluing isomorphism of the pullback to the target of the given
+one. -/
 noncomputable def pulledBackDatumTargetMap (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i i' : F.sourceFamily.I₀) :
     pullback (F.sourceFamily.f i)
@@ -1029,8 +860,7 @@ noncomputable def pulledBackDatumTargetMap (F : MorphismOfSchemeFamilies.{u})
       simp only [Category.assoc, pullback.condition_assoc, F.familyHom.w₀]
       rw [← Over.pullback_obj_hom, Over.w_assoc])
 
-/-- On each pair of indices, the gluing isomorphism of the pulled-back datum is the
-pullback of the original gluing isomorphism along the two component morphisms. -/
+/-- The gluing isomorphisms of the pullback are the pullbacks of the given ones. -/
 @[stacks 02VS "pulled_back_datum"]
 lemma pulledBackDatum_gluing (F : MorphismOfSchemeFamilies.{u})
     (D : DescentData F.targetFamily.f) (i i' : F.sourceFamily.I₀) :
@@ -1046,8 +876,10 @@ lemma pulledBackDatum_gluing (F : MorphismOfSchemeFamilies.{u})
     apply pullback.hom_ext <;>
       simp [pulledBackDatumTargetMap, localTargetMap, pulledBackDatum,
         pulledBackDatumObjIso_hom_left]
-  rw [hs, ht]
-  simpa [pulledBackDatum, DescentData.gluingPullbackIso, localGluing,
-    localIso] using localForward_comm F D i i'
+  have hg : ((pulledBackDatum F D).gluingPullbackIso i i').hom = localForward F D i i' :=
+    (Iso.inv_comp_eq _).mpr ((Iso.eq_comp_inv _).mp
+      ((localGluing_left_left F D i i').trans (Category.assoc _ _ _).symm))
+  rw [hs, ht, hg]
+  exact localForward_comm F D i i'
 
 end AlgebraicGeometry.MorphismOfSchemeFamilies

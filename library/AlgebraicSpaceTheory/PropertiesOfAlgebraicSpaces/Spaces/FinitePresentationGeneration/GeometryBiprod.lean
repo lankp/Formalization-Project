@@ -2,34 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FinitePresentationGeneration/GeometryBiprod.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
+public import Mathlib.Topology.Sheaves.Abelian
+public import Preliminaries.CohomologyOnSites.Slice.RestrictionOfComplexes
 public import Preliminaries.ModulesOnSites.Sheaf.FinitePresentationBiproduct
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
 public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
-public import Preliminaries.ModulesOnSites.Colimits
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
 
 /-!
-# A biproduct of sheaves of modules of finite presentation on a site
+# Biproducts of sheaves of modules of finite presentation on a site
 
-Let `R` be a sheaf of rings on a site `C` and let `A` and `B` be sheaves of `R`-modules of
-finite presentation.  Then `A ⊞ B` is of finite presentation.
+The biproduct of two sheaves of modules of finite presentation on a site is of finite presentation:
+over the objects that map to members of both coverings, the biproduct of the presentations presents
+it.
 
-The proof is the site version of `AlgebraicGeometry.isFinitePresentation_biprod`: `A` and `B`
-have finite presentations over the members of two covering families; the objects admitting an
-arrow into a member of each family again cover, over such an object both presentations restrict
-(`DCAG.SheafOfModules.LocalKernel.presentationOver`), and the biproduct of the two restricted
-presentations (`SheafOfModules.Presentation.biprod`) presents the biproduct of the restrictions,
-which is the restriction of the biproduct because restriction to a slice is additive.
+## Main definitions
+
+* `DCAG.SheafOfModules.overBiprodIso`: the restriction of a biproduct to a slice is the biproduct of
+  the restrictions.
 
 ## Main results
 
-* `DCAG.SheafOfModules.overBiprodIso`: the restriction of a biproduct to a slice is the
-  biproduct of the restrictions.
-* `DCAG.SheafOfModules.isFinitePresentation_biprod`: a binary biproduct of sheaves of modules
-  of finite presentation on a site is of finite presentation.
+* `DCAG.SheafOfModules.isFinitePresentation_biprod`
 -/
 
 @[expose] public section
@@ -47,26 +47,21 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} {R : S
 
 attribute [local instance] AlgebraicGeometry.SheafOfModules.hasSheafify_of_locallyBijective
 
-/-- Restriction of sheaves of modules to a slice is additive: it is computed sectionwise. -/
-instance overFunctor_additive_of_site (U : C) : (overFunctor.{u} R U).Additive where
-  map_add := rfl
-
-/-- The restriction of a binary biproduct of sheaves of modules to the slice over `U` is the
-biproduct of the restrictions: restriction is additive. -/
+/-- The restriction of a biproduct of sheaves of modules to the slice over `U` is the biproduct of
+the restrictions. -/
 noncomputable def overBiprodIso (A B : _root_.SheafOfModules.{u} R) [HasBinaryBiproduct A B]
     (U : C) : (A ⊞ B).over U ≅ (A.over U) ⊞ (B.over U) :=
   haveI := preservesBinaryBiproduct_of_preservesBiproduct (overFunctor.{u} R U) A B
   (overFunctor R U).mapBiprod A B
 
 omit [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- **A binary biproduct of sheaves of modules of finite presentation is of finite
-presentation.** -/
+/-- The biproduct of two sheaves of modules of finite presentation is of finite presentation. -/
 theorem isFinitePresentation_biprod (A B : _root_.SheafOfModules.{u} R) [HasBinaryBiproduct A B]
     (hA : A.IsFinitePresentation) (hB : B.IsFinitePresentation) :
     (A ⊞ B).IsFinitePresentation := by
   classical
   let : ∀ (V W : C) (f : W ⟶ V), PreservesColimitsOfSize.{u, u} (overMap.{u} R f) :=
-    fun _ _ f => DCAG.SheafOfModules.overMap_preservesColimits R f
+    fun _ _ f ↦ DCAG.SheafOfModules.overMap_preservesColimits R f
   obtain ⟨qA, hqA⟩ := hA.exists_quasicoherentData
   obtain ⟨qB, hqB⟩ := hB.exists_quasicoherentData
   let I := Σ i : qA.I, Σ j : qB.I, {V : C // Nonempty ((V ⟶ qA.X i) × (V ⟶ qB.X j))}
@@ -78,7 +73,7 @@ theorem isFinitePresentation_biprod (A B : _root_.SheafOfModules.{u} R) [HasBina
   let Q (z : I) := DCAG.SheafOfModules.LocalKernel.presentationOver
     (Classical.choice z.2.2.2).2 (qB.presentation z.2.1)
   let T (z : I) := (P z).biprod (Q z)
-  have hcov : J.CoversTop Y := fun W =>
+  have hcov : J.CoversTop Y := fun W ↦
     J.transitive (qA.coversTop W) (Sieve.ofObjects Y W) (by
       intro V f hf
       refine J.superset_covering ?_ (qB.coversTop V)
@@ -90,11 +85,9 @@ theorem isFinitePresentation_biprod (A B : _root_.SheafOfModules.{u} R) [HasBina
     { I := I
       X := Y
       coversTop := hcov
-      presentation := fun z => (T z).ofIsIso (overBiprodIso A B (Y z)).inv }
-  refine ⟨⟨q, ⟨fun z => ?_⟩⟩⟩
+      presentation := fun z ↦ (T z).ofIsIso (overBiprodIso A B (Y z)).inv }
+  refine ⟨⟨q, ⟨fun z ↦ ?_⟩⟩⟩
   have : (T z).IsFinite := Presentation.isFinite_biprod _ _
   infer_instance
 
 end DCAG.SheafOfModules
-
-end

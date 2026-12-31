@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.Existence
+import Preliminaries.CommutativeAlgebra.Etale.ResidueFieldExtension
 public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Defs
 public import SchemeTheory.TopologiesOnSchemes.FppfAdicCompletion
 import Mathlib.RingTheory.Algebraic.Cardinality

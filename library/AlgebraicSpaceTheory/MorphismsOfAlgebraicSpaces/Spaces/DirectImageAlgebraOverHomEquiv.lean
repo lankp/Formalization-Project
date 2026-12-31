@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DirectImageAlgebraOverHomEquiv.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
@@ -12,34 +13,27 @@ public import SchemeTheory.MorphismsOfSchemes.Flat.FaithfullyFlatSections
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FibreDegreeStratification
 
 /-!
-# Morphisms into a space affine over the base are maps of direct-image algebras
+# Morphisms to a space affine over the base and maps of direct image algebras
 
-Let `X` be an algebraic space over `S`, let `π : Z ⟶ X` be an affine morphism of algebraic
-spaces and let `T` be an arbitrary algebraic space over `X`.  This file proves that
+Let `T` be an algebraic space over `X` and let `Z` be affine over `X`.  Taking direct images of
+structure sheaves is a bijection from the morphisms from `T` to `Z` over `X` to the morphisms of
+$\mathcal{O}_X$-algebras from the direct image algebra of `Z` to that of `T`.
 
-`Mor_X(T, Z) ⟶ Hom_{𝒪_X}(π_* 𝒪_Z, (T ⟶ X)_* 𝒪_T)`,  `u ↦ u_*`,
+## Main definitions
 
-is a bijection, `AlgebraicGeometry.Space.overHomEquivPushforwardAlgebraHom`: the mapping
-property of the relative spectrum `Z = \underline{Spec}_X(π_* 𝒪_Z)`.
+* `AlgebraicGeometry.Space.overHomEquivPushforwardAlgebraHom`: the bijection.
+* `AlgebraicGeometry.Space.objectPointOver`: a scheme with a morphism to a space over `X`, as a
+  space over `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.eq_of_pushforwardAlgebraMap_eq_of_relativelyRepresentable` and
-  `AlgebraicGeometry.Space.exists_pushforwardAlgebraMap_eq_of_relativelyRepresentable`: the two
-  halves of the bijection for a source representable over `X`.
-* `AlgebraicGeometry.Space.mono_pushforwardAlgebraMap_objectPointOverHom`: a surjective étale atlas
-  `U ⟶ T` induces a monomorphism `T_* 𝒪_T ⟶ U_* 𝒪_U`.
-* `AlgebraicGeometry.Space.eq_of_pushforwardAlgebraMap_eq` and
-  `AlgebraicGeometry.Space.exists_pushforwardAlgebraMap_eq_of_affineOver`: the two halves for an
-  arbitrary source.
-* `AlgebraicGeometry.Space.overHomEquivPushforwardAlgebraHom`: the bijection.
+* `AlgebraicGeometry.Space.mono_pushforwardAlgebraMap_objectPointOverHom`: the map of direct image
+  algebras of a surjective étale atlas is a monomorphism.
 
 ## References
 
 * [Stacks Project, Tag 081V](https://stacks.math.columbia.edu/tag/081V)
 * [Stacks Project, Tag 081X](https://stacks.math.columbia.edu/tag/081X)
-* [Stacks Project, Tag 0262](https://stacks.math.columbia.edu/tag/0262)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 -/
 
 @[expose] public noncomputable section
@@ -59,15 +53,15 @@ private theorem relativelyRepresentable_of_affineOver {X : AlgebraicSpaces B S h
     (Z : AffineOver B S hS X) : yoneda.relativelyRepresentable Z.obj.hom.hom :=
   relativelyRepresentable_of_isAffineHom B S hS Z.obj.hom Z.property
 
-/-- Two morphisms over `X`, from an algebraic space representable over `X` to one affine over
-`X`, with the same direct-image map are equal. -/
+/-- Two morphisms over `X` from a space representable over `X` to one affine over `X` are equal if
+their maps of direct image algebras are. -/
 theorem eq_of_pushforwardAlgebraMap_eq_of_relativelyRepresentable {X : AlgebraicSpaces B S hS}
     {Y : Over X} (hY : yoneda.relativelyRepresentable Y.hom.hom) (Z : AffineOver B S hS X)
     {f g : Y ⟶ Z.obj}
     (e : pushforwardAlgebraMap B S hS f = pushforwardAlgebraMap B S hS g) : f = g := by
   have hZ := relativelyRepresentable_of_affineOver B S hS Z
   have e' : pushforwardRingMap B S hS f = pushforwardRingMap B S hS g :=
-    congrArg (fun m => m.right) e
+    congrArg (fun m ↦ m.right) e
   refine Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_)
   refine hom_ext_of_affineChartBaseChange B S hS Y hY Z.obj.left.property.isSheaf ?_
   intro V hV
@@ -75,8 +69,8 @@ theorem eq_of_pushforwardAlgebraMap_eq_of_relativelyRepresentable {X : Algebraic
     ← yoneda_map_smallBaseChangeOverMap_fst B S hS g hY hZ V,
     smallBaseChangeOverMap_eq_of_pushforwardRingMap_eq B S hS Z f g hY hZ e' V hV]
 
-/-- From a source representable over `X` into a target affine over `X`, every morphism of
-direct-image algebras is the direct-image map of a morphism over `X`. -/
+/-- Every morphism of direct image algebras, from a space affine over `X` to one representable over
+`X`, comes from a morphism over `X`. -/
 theorem exists_pushforwardAlgebraMap_eq_of_relativelyRepresentable {X : AlgebraicSpaces B S hS}
     {Y : Over X} (hY : yoneda.relativelyRepresentable Y.hom.hom) (Z : AffineOver B S hS X)
     (φ : pushforwardAlgebra B S hS Z.obj ⟶ pushforwardAlgebra B S hS Y) :
@@ -86,37 +80,38 @@ theorem exists_pushforwardAlgebraMap_eq_of_relativelyRepresentable {X : Algebrai
   exact ⟨Over.homMk (ObjectProperty.homMk d) (ObjectProperty.hom_ext _ hdover),
     pushforwardAlgebraMap_eq_of_affineChartHom B S hS Z _ hY hZ φ hdchart⟩
 
-/-! ### Objects of the site over an algebraic space over `X` -/
+/-! ### Étale atlases -/
 
 variable {B S hS} in
-/-- A morphism `a : U ⟶ T` from an object of the site to an algebraic space, as a morphism of
-algebraic spaces. -/
+/-- A morphism from an object of the site to an algebraic space, as a morphism of algebraic spaces.
+-/
 abbrev objectPointHom {T : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
     (a : yoneda.obj U ⟶ T.1) :
     (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS) ⟶ T :=
   ObjectProperty.homMk a
 
 variable {B S hS} in
-/-- An object `U` of the site with a morphism `a : U ⟶ T` to an algebraic space over `X`, as an
-algebraic space over `X`. -/
+/-- An object of the site with a morphism to an algebraic space over `X`, as an algebraic space over
+`X`. -/
 abbrev objectPointOver {X : AlgebraicSpaces B S hS} (T : Over X) {U : BigFppfOver B S hS}
     (a : yoneda.obj U ⟶ T.left.1) : Over X :=
   Over.mk (objectPointHom a ≫ T.hom)
 
 variable {B S hS} in
-/-- The morphism `a : U ⟶ T` over `X`. -/
+/-- The morphism over `X` from an object of the site to an algebraic space over `X`. -/
 abbrev objectPointOverHom {X : AlgebraicSpaces B S hS} (T : Over X) {U : BigFppfOver B S hS}
     (a : yoneda.obj U ⟶ T.left.1) : objectPointOver T a ⟶ T :=
   Over.homMk (objectPointHom a)
 
-/-- An object of the site over an algebraic space over `X` is representable over `X`. -/
+/-- An object of the site with a morphism to an algebraic space over `X` is representable over `X`.
+-/
 theorem relativelyRepresentable_objectPointOver {X : AlgebraicSpaces B S hS} (T : Over X)
     {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ T.left.1) :
     yoneda.relativelyRepresentable (objectPointOver T a).hom.hom :=
   relativelyRepresentable_of_isAlgebraicSpace B S hS X.property _
 
-/-- The structure map `𝒪_T ⟶ a_* 𝒪_U` of a surjective étale atlas `a : U ⟶ T` is injective on
-the sections over every étale chart of `T`. -/
+/-- The structure map of a surjective étale atlas `a : U ⟶ T` is injective on the sections over
+every étale chart of `T`. -/
 theorem injective_fSharp_app {T : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
     (a : yoneda.obj U ⟶ T.1)
     (hsurj : (MorphismProperty.inverseImage
@@ -139,11 +134,10 @@ theorem injective_fSharp_app {T : AlgebraicSpaces B S hS} {U : BigFppfOver B S h
   refine fun x y hxy ↦ hinj ?_
   rw [← key]
   exact congrArg
-    (fun m => (pushforwardAlgebraSectionsIso B S hS (Over.mk (objectPointHom a)) hw V).hom m)
+    (fun m ↦ (pushforwardAlgebraSectionsIso B S hS (Over.mk (objectPointHom a)) hw V).hom m)
     hxy
 
-/-- The structure map `𝒪_T ⟶ a_* 𝒪_U` of a surjective étale atlas `a : U ⟶ T` is a
-monomorphism of sheaves of commutative rings on the small étale site of `T`. -/
+/-- The structure map of a surjective étale atlas is a monomorphism of sheaves of rings. -/
 theorem mono_fSharp_of_etale_atlas {T : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
     (a : yoneda.obj U ⟶ T.1)
     (hsurj : (MorphismProperty.inverseImage
@@ -159,8 +153,8 @@ theorem mono_fSharp_of_etale_atlas {T : AlgebraicSpaces B S hS} {U : BigFppfOver
     exact ConcreteCategory.mono_of_injective _ (injective_fSharp_app B S hS a hsurj hetale V)
   exact Sheaf.Hom.mono_of_presheaf_mono _ _ _ (h := NatTrans.mono_of_mono_app _)
 
-/-- The direct-image map of a morphism whose structure map is a monomorphism is a
-monomorphism. -/
+/-- If the structure map of `a` is a monomorphism, then so is the map of direct image algebras of
+`a`. -/
 theorem mono_pushforwardAlgMap {A₁ A₂ X : AlgebraicSpaces B S hS} (a : A₁ ⟶ A₂) (y : A₂ ⟶ X)
     (ha : Mono (smallEtaleRingedToposHom B S hS a).fSharp) :
     Mono (pushforwardAlgMap B S hS a y) := by
@@ -175,12 +169,12 @@ theorem mono_pushforwardAlgMap {A₁ A₂ X : AlgebraicSpaces B S hS} (a : A₁ 
       (smallEtaleRingedToposHom B S hS y).toToposHom
       (smallEtaleRingedTopos B S hS A₁).O).hom :=
     Iso.isIso_hom _
-  have h3 : IsIso ((smallEtaleRingedToposHom_compRingIso B S hS a y).hom.app
+  have h3 : IsIso ((smallEtaleRingedToposHomCompRingIso B S hS a y).hom.app
       (smallEtaleRingedTopos B S hS A₁).O) := inferInstance
   exact mono_comp' h1 (mono_comp' h2.mono_of_iso h3.mono_of_iso)
 
-/-- A surjective étale atlas `a : U ⟶ T` of an algebraic space over `X` induces a monomorphism
-`T_* 𝒪_T ⟶ U_* 𝒪_U` of direct-image algebras. -/
+/-- The map of direct image algebras of a surjective étale atlas of an algebraic space over `X` is a
+monomorphism. -/
 theorem mono_pushforwardAlgebraMap_objectPointOverHom {X : AlgebraicSpaces B S hS} (T : Over X)
     {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ T.left.1)
     (hsurj : (MorphismProperty.inverseImage
@@ -195,21 +189,21 @@ theorem mono_pushforwardAlgebraMap_objectPointOverHom {X : AlgebraicSpaces B S h
       (mono_fSharp_of_etale_atlas B S hS a hsurj hetale)
     rw [pushforwardRingMap_eq]
     have h4 : IsIso (eqToHom (congrArg
-        (fun q : (objectPointOver T a).left ⟶ X =>
+        (fun q : (objectPointOver T a).left ⟶ X ↦
           (DCAG.Sheaves.ToposPushforward.pushforwardCommRingFunctor
             (smallEtaleRingedToposHom B S hS q).toToposHom).obj
               (smallEtaleRingedTopos B S hS (objectPointOver T a).left).O)
         (Over.w (objectPointOverHom T a)))) := inferInstance
     exact mono_comp' h (@IsIso.mono_of_iso _ _ _ _ _ h4)
-  refine ⟨fun g h e => AlgebraSheaf.Hom.ext ?_⟩
-  have e' := congrArg (fun m => m.right) e
+  refine ⟨fun g h e ↦ AlgebraSheaf.Hom.ext ?_⟩
+  have e' := congrArg (fun m ↦ m.right) e
   simp only [AlgebraSheaf.comp_right, pushforwardAlgebraMap_right] at e'
   exact (cancel_mono _).1 e'
 
 /-! ### Arbitrary sources -/
 
-/-- Two morphisms over `X`, from an algebraic space over `X` to one affine over `X`, with the
-same direct-image map are equal. -/
+/-- Two morphisms over `X` to a space affine over `X` are equal if their maps of direct image
+algebras are. -/
 theorem eq_of_pushforwardAlgebraMap_eq {X : AlgebraicSpaces B S hS} {T : Over X}
     (Z : AffineOver B S hS X) {f g : T ⟶ Z.obj}
     (e : pushforwardAlgebraMap B S hS f = pushforwardAlgebraMap B S hS g) : f = g := by
@@ -220,10 +214,37 @@ theorem eq_of_pushforwardAlgebraMap_eq {X : AlgebraicSpaces B S hS} {T : Over X}
       (by rw [pushforwardAlgebraMap_comp, pushforwardAlgebraMap_comp, e])
   refine Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_)
   exact hom_ext_of_etale_atlas B S hS T.left.property.isSheaf Z.obj.left.property.isSheaf a
-    hsurj hetale (congrArg (fun m => m.left.hom) hcomp)
+    hsurj hetale (congrArg (fun m ↦ m.left.hom) hcomp)
 
-/-- From an algebraic space over `X` into one affine over `X`, every morphism of direct-image
-algebras is the direct-image map of a morphism over `X`. -/
+/-- Let `a : U ⟶ T` be a morphism from an object of the site to a space over `X`, let `Z` be affine
+over `X`, and let `dU` be a morphism from `U` to `Z` whose map of direct image algebras factors
+through that of `a`.  Then `dU` coincides on both projections of $U \times_T U$. -/
+private theorem comp_eq_of_isPullback_of_pushforwardAlgebraMap_eq {X : AlgebraicSpaces B S hS}
+    {T : Over X} (Z : AffineOver B S hS X) {U : BigFppfOver B S hS} {a : yoneda.obj U ⟶ T.left.1}
+    {φ : pushforwardAlgebra B S hS Z.obj ⟶ pushforwardAlgebra B S hS T}
+    {dU : objectPointOver T a ⟶ Z.obj}
+    (hdU : pushforwardAlgebraMap B S hS dU =
+      φ ≫ pushforwardAlgebraMap B S hS (objectPointOverHom T a))
+    {R : BigFppfOver B S hS} (s t : R ⟶ U) (hR : IsPullback (yoneda.map s) (yoneda.map t) a a) :
+    yoneda.map s ≫ dU.left.hom = yoneda.map t ≫ dU.left.hom := by
+  let s' : objectPointOver T (yoneda.map s ≫ a) ⟶ objectPointOver T a :=
+    Over.homMk (ObjectProperty.homMk (yoneda.map s))
+  let t' : objectPointOver T (yoneda.map s ≫ a) ⟶ objectPointOver T a :=
+    Over.homMk (ObjectProperty.homMk (yoneda.map t)) (by
+      refine ObjectProperty.hom_ext _ ?_
+      change yoneda.map t ≫ a ≫ T.hom.hom = (yoneda.map s ≫ a) ≫ T.hom.hom
+      rw [← Category.assoc, hR.w])
+  have hst : s' ≫ objectPointOverHom T a = t' ≫ objectPointOverHom T a :=
+    Over.OverMorphism.ext (ObjectProperty.hom_ext _ hR.w)
+  have h : s' ≫ dU = t' ≫ dU :=
+    eq_of_pushforwardAlgebraMap_eq_of_relativelyRepresentable B S hS
+      (relativelyRepresentable_objectPointOver B S hS T _) Z (by
+        rw [pushforwardAlgebraMap_comp, pushforwardAlgebraMap_comp, hdU, Category.assoc,
+          Category.assoc, ← pushforwardAlgebraMap_comp, ← pushforwardAlgebraMap_comp, hst])
+  exact congrArg (fun m ↦ m.left.hom) h
+
+/-- Every morphism of direct image algebras, from a space affine over `X` to a space over `X`, comes
+from a morphism over `X`. -/
 theorem exists_pushforwardAlgebraMap_eq_of_affineOver {X : AlgebraicSpaces B S hS}
     (T : Over X) (Z : AffineOver B S hS X)
     (φ : pushforwardAlgebra B S hS Z.obj ⟶ pushforwardAlgebra B S hS T) :
@@ -232,52 +253,31 @@ theorem exists_pushforwardAlgebraMap_eq_of_affineOver {X : AlgebraicSpaces B S h
   obtain ⟨dU, hdU⟩ := exists_pushforwardAlgebraMap_eq_of_relativelyRepresentable B S hS
     (relativelyRepresentable_objectPointOver B S hS T a) Z
     (φ ≫ pushforwardAlgebraMap B S hS (objectPointOverHom T a))
-  have hcompat : ∀ (R : BigFppfOver B S hS) (s t : R ⟶ U),
-      IsPullback (yoneda.map s) (yoneda.map t) a a →
-        yoneda.map s ≫ dU.left.hom = yoneda.map t ≫ dU.left.hom := by
-    intro R s t hR
-    let s' : objectPointOver T (yoneda.map s ≫ a) ⟶ objectPointOver T a :=
-      Over.homMk (ObjectProperty.homMk (yoneda.map s))
-    let t' : objectPointOver T (yoneda.map s ≫ a) ⟶ objectPointOver T a :=
-      Over.homMk (ObjectProperty.homMk (yoneda.map t)) (by
-        refine ObjectProperty.hom_ext _ ?_
-        change yoneda.map t ≫ a ≫ T.hom.hom = (yoneda.map s ≫ a) ≫ T.hom.hom
-        rw [← Category.assoc, hR.w])
-    have hst : s' ≫ objectPointOverHom T a = t' ≫ objectPointOverHom T a :=
-      Over.OverMorphism.ext (ObjectProperty.hom_ext _ hR.w)
-    have heq : s' ≫ dU = t' ≫ dU :=
-      eq_of_pushforwardAlgebraMap_eq_of_relativelyRepresentable B S hS
-        (relativelyRepresentable_objectPointOver B S hS T _) Z (by
-          rw [pushforwardAlgebraMap_comp, pushforwardAlgebraMap_comp, hdU, Category.assoc,
-            Category.assoc, ← pushforwardAlgebraMap_comp, ← pushforwardAlgebraMap_comp, hst])
-    exact congrArg (fun m => m.left.hom) heq
   obtain ⟨d, hd, -⟩ := existsUnique_hom_of_atlas_invariant B S hS T.left.property.isSheaf
-    Z.obj.left.property.isSheaf a hsurj hetale dU.left.hom hcompat
+    Z.obj.left.property.isSheaf a hsurj hetale dU.left.hom
+    fun R s t hR ↦ comp_eq_of_isPullback_of_pushforwardAlgebraMap_eq B S hS Z hdU s t hR
   have hdover : d ≫ Z.obj.hom.hom = T.hom.hom := by
     refine hom_ext_of_etale_atlas B S hS T.left.property.isSheaf X.property.isSheaf a hsurj
       hetale ?_
     rw [← Category.assoc, hd]
-    exact congrArg (fun m => m.hom) (Over.w dU)
+    exact congrArg (fun m ↦ m.hom) (Over.w dU)
   let dO : T ⟶ Z.obj := Over.homMk (ObjectProperty.homMk d) (ObjectProperty.hom_ext _ hdover)
   have hfac : objectPointOverHom T a ≫ dO = dU :=
     Over.OverMorphism.ext (ObjectProperty.hom_ext _ hd)
-  refine ⟨dO, ?_⟩
   have := mono_pushforwardAlgebraMap_objectPointOverHom B S hS T a hsurj hetale
-  refine (cancel_mono (pushforwardAlgebraMap B S hS (objectPointOverHom T a))).1 ?_
+  refine ⟨dO, (cancel_mono (pushforwardAlgebraMap B S hS (objectPointOverHom T a))).1 ?_⟩
   rw [← pushforwardAlgebraMap_comp, hfac, hdU]
 
-/-- For an algebraic space `T` over `X` and an algebraic space `Z` affine over `X`, direct image
-is a bijection from morphisms `T ⟶ Z` over `X` to morphisms `π_* 𝒪_Z ⟶ (T ⟶ X)_* 𝒪_T` of
-`𝒪_X`-algebras. -/
+/-- For algebraic spaces `T` over `X` and `Z` affine over `X`, the bijection from the morphisms from
+`T` to `Z` over `X` to the morphisms from the direct image algebra of `Z` to that of `T`. -/
 def overHomEquivPushforwardAlgebraHom {X : AlgebraicSpaces B S hS} (T : Over X)
     (Z : AffineOver B S hS X) :
     (T ⟶ Z.obj) ≃ (pushforwardAlgebra B S hS Z.obj ⟶ pushforwardAlgebra B S hS T) :=
-  Equiv.ofBijective (fun f => pushforwardAlgebraMap B S hS f)
-    ⟨fun _ _ e => eq_of_pushforwardAlgebraMap_eq B S hS Z e,
-      fun φ => exists_pushforwardAlgebraMap_eq_of_affineOver B S hS T Z φ⟩
+  Equiv.ofBijective (fun f ↦ pushforwardAlgebraMap B S hS f)
+    ⟨fun _ _ e ↦ eq_of_pushforwardAlgebraMap_eq B S hS Z e,
+      fun φ ↦ exists_pushforwardAlgebraMap_eq_of_affineOver B S hS T Z φ⟩
 
-/-- `AlgebraicGeometry.Space.overHomEquivPushforwardAlgebraHom` sends a morphism to its
-direct-image map. -/
+/-- The bijection sends a morphism to its map of direct image algebras. -/
 @[simp]
 theorem overHomEquivPushforwardAlgebraHom_apply {X : AlgebraicSpaces B S hS} (T : Over X)
     (Z : AffineOver B S hS X) (f : T ⟶ Z.obj) :

@@ -1,8 +1,10 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImageFTS/Composition.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,47 +13,36 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 /-!
 # The upper shriek functor and composition
 
-The upper shriek functor of [Stacks, Tag 0A9Y] turns composition into composition. Two pieces are
-here: the case of an open immersion followed by a morphism, which holds outright, and the general
-case, constructed through a compactification of the composite proper over a compactification of
-the second factor, conditional on the maps of [Stacks, Tag 0A9L] being invertible.
+Let `S` be a quasi-compact quasi-separated scheme and `f : X ⟶ Y` a morphism of
+`AlgebraicGeometry.FTS S` with a compactification `c`. For an open immersion `j : U ⟶ X`, the
+immersion `U ⟶ X ⟶ X̄` with the same proper morphism `X̄ ⟶ Y` is a compactification of `j ≫ f`, and
+`(j ≫ f)^! ≅ Lj^* ∘ f^!`.
 
-Let `S` be a quasi-compact quasi-separated scheme and let `f : X ⟶ Y` be a morphism of
-`AlgebraicGeometry.FTS S` with a compactification `c`. Precomposing with an open immersion
-`j : U ⟶ X` gives a compactification `c.precompOpen j` of `j ≫ f`: the open immersion
-`U ⟶ X ⟶ X̄` followed by the same proper morphism `X̄ ⟶ Y`. At that compactification the
-upper shriek functor of [Stacks, Tag 0A9Y] satisfies `(j ≫ f)^! ≅ Lj^* ∘ f^!`, the derived
-pullbacks along `U ⟶ X ⟶ X̄` composing.
+For `g : Y ⟶ Z`, a compactification of `f ≫ g` that is proper over one of `g` compares `(f ≫ g)^!`
+with `f^! ∘ g^!`. The comparison is an isomorphism if the maps of [Stacks, Tag 0A9L] involved are.
 
 ## Main definitions
 
-* `AlgebraicGeometry.CompactificationOf.precompOpen` — the compactification of `j ≫ f` obtained
-  from one of `f` and an open immersion `j`.
-* `DCAG.Duality.quasiCoherentDerivedPullbackCompIso` — `L(f₁ ≫ f₂)^* ≅ Lf₁^* ∘ Lf₂^*` on the
+* `AlgebraicGeometry.CompactificationOf.precompOpen`: the compactification of `j ≫ f` obtained from
+  one of `f` and an open immersion `j`.
+* `DCAG.Duality.quasiCoherentDerivedPullbackCompIso`: `L(f₁ ≫ f₂)^* ≅ Lf₁^* ∘ Lf₂^*` on the
   quasi-coherent derived categories.
-* `DCAG.Duality.upperShriekPrecompOpenIso` — `(j ≫ f)^! ≅ Lj^* ∘ f^!` at the compactification
+* `DCAG.Duality.upperShriekPrecompOpenIso`: `(j ≫ f)^! ≅ Lj^* ∘ f^!` at the compactification
   `c.precompOpen j`.
-* `DCAG.Duality.CompCompactification.compactification` and `restrictCompactification` — for
+* `DCAG.Duality.CompCompactification.compactification`, `restrictCompactification`: for
   `f : X ⟶ Y`, `g : Y ⟶ Z` and compactifications `Y ⊆ Ȳ` of `g` and `X ⊆ X̄` of `f ≫ g`, the
   closure `P` of the graph of `X ⟶ Y ⟶ Ȳ` in `X̄ ×_Z Ȳ` is a compactification of `X` over `Z`
   proper over `Ȳ`, and its inverse image `Q = P ×_Ȳ Y` is a compactification of `X` over `Y`.
 
 ## References
 
-* [Stacks Project, Tag 0A9Y](https://stacks.math.columbia.edu/tag/0A9Y)
-* [Stacks Project, Tag 0G4J](https://stacks.math.columbia.edu/tag/0G4J)
-* [Stacks Project, Tag 0ATX](https://stacks.math.columbia.edu/tag/0ATX)
-* [Stacks Project, Tag 0AA0](https://stacks.math.columbia.edu/tag/0AA0)
 * [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
-* [Stacks Project, Tag 0A9P](https://stacks.math.columbia.edu/tag/0A9P)
+* [Stacks Project, Tag 0A9Y](https://stacks.math.columbia.edu/tag/0A9Y)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
@@ -94,24 +85,24 @@ end AlgebraicGeometry.CompactificationOf
 
 namespace DCAG.Duality
 
-/-- **Derived pullback of a composite on the quasi-coherent derived categories**:
+/-- Derived pullback of a composite on the quasi-coherent derived categories:
 `Lf₂^* ⋙ Lf₁^* ≅ L(f₁ ≫ f₂)^*`, the ambient composition formula
 `DCAG.Duality.derivedPullbackCompIso` read on the full subcategories. -/
 def quasiCoherentDerivedPullbackCompIso {X Y Z : Scheme.{u}} (f₁ : X ⟶ Y) (f₂ : Y ⟶ Z) :
     quasiCoherentDerivedPullback' f₂ ⋙ quasiCoherentDerivedPullback' f₁ ≅
       quasiCoherentDerivedPullback' (f₁ ≫ f₂) :=
   NatIso.ofComponents
-    (fun K => ObjectProperty.isoMk _ ((derivedPullbackCompIso f₁ f₂).app K.obj))
-    (fun e => ObjectProperty.hom_ext _ ((derivedPullbackCompIso f₁ f₂).hom.naturality e.hom))
+    (fun K ↦ ObjectProperty.isoMk _ ((derivedPullbackCompIso f₁ f₂).app K.obj))
+    (fun e ↦ ObjectProperty.hom_ext _ ((derivedPullbackCompIso f₁ f₂).hom.naturality e.hom))
 
 /-- Derived pullback on `D_QCoh` along equal morphisms: the two functors are isomorphic, the
 ambient components being the identity. -/
 def quasiCoherentDerivedPullbackCongr {X Y : Scheme.{u}} {h₁ h₂ : X ⟶ Y} (e : h₁ = h₂) :
     quasiCoherentDerivedPullback' h₁ ≅ quasiCoherentDerivedPullback' h₂ :=
   NatIso.ofComponents
-    (fun K => ObjectProperty.isoMk _
-      (eqToIso (congrArg (fun h : X ⟶ Y => (derivedPullback h).obj K.obj) e)))
-    (fun _ => by
+    (fun K ↦ ObjectProperty.isoMk _
+      (eqToIso (congrArg (fun h : X ⟶ Y ↦ (derivedPullback h).obj K.obj) e)))
+    (fun _ ↦ by
       subst e
       exact ObjectProperty.hom_ext _ ((Category.comp_id _).trans (Category.id_comp _).symm))
 
@@ -119,11 +110,10 @@ variable {S : Scheme.{u}} [CompactSpace S] [QuasiSeparatedSpace S] {U X Y : FTS 
   (j : U ⟶ X) [IsOpenImmersion j.left] (f : X ⟶ Y)
   (c : CompactificationOf (Over.mk f.left))
 
-/-- **The upper shriek of `j ≫ f` for an open immersion `j`, at the restricted
-compactification.** For `j : U ⟶ X` a morphism of `FTS S` whose underlying morphism is an open
-immersion and `c` a compactification of `f : X ⟶ Y`, computing `(j ≫ f)^!` at
-`c.precompOpen j.left` gives `Lj^* ∘ f^!`: both are `L(U ⟶ X̄)^* ∘ ā` for the twisted inverse
-image `ā` of `X̄ ⟶ Y`. -/
+/-- The upper shriek of `j ≫ f` for an open immersion `j`, at the restricted compactification. For
+`j : U ⟶ X` a morphism of `FTS S` whose underlying morphism is an open immersion and `c` a
+compactification of `f : X ⟶ Y`, computing `(j ≫ f)^!` at `c.precompOpen j.left` gives `Lj^* ∘ f^!`:
+both are `L(U ⟶ X̄)^* ∘ ā` for the twisted inverse image `ā` of `X̄ ⟶ Y`. -/
 def upperShriekPrecompOpenIso :
     schemeShriek (j ≫ f) (c.precompOpen j.left) ≅
       schemeShriek f c ⋙ quasiCoherentDerivedPullback' j.left :=
@@ -136,9 +126,9 @@ end DCAG.Duality
 
 namespace DCAG.Duality
 
-/-- **The two left adjoints of `Rj_*` on `D_QCoh` agree**: restriction `j^*` and derived pullback
-`Lj^*` along an open immersion `j` of quasi-compact and quasi-separated schemes are both left
-adjoint to `Rj_*`, hence canonically isomorphic. -/
+/-- The two left adjoints of `Rj_*` on `D_QCoh` agree: restriction `j^*` and derived pullback `Lj^*`
+along an open immersion `j` of quasi-compact and quasi-separated schemes are both left adjoint to
+`Rj_*`, hence canonically isomorphic. -/
 def restrictedDerivedRestrictAdjointIso {U Z : Scheme.{u}} (i : U ⟶ Z) [IsOpenImmersion i]
     [CompactSpace U] [QuasiSeparatedSpace U] [CompactSpace Z] [QuasiSeparatedSpace Z] :
     OpenImmersion.restrictedDerivedRestrict i ≅ quasiCoherentDerivedPullback' i :=
@@ -159,8 +149,8 @@ variable {S : Scheme.{u}} [CompactSpace S] [QuasiSeparatedSpace S] {X Y Z : FTS 
 omit [CompactSpace S] [QuasiSeparatedSpace S] in
 /-- The two factorisations of `X ⟶ Z` through the compactifications agree. -/
 theorem comm : cfg.immersion ≫ cfg.toBase = f.left ≫ cg.immersion ≫ cg.toBase := by
-  rw [immersion_comp_toBase (f ≫ g) cfg, immersion_comp_toBase g cg]
-  rfl
+  exact (immersion_comp_toBase (f ≫ g) cfg).trans
+    (congrArg (f.left ≫ ·) (immersion_comp_toBase g cg)).symm
 
 /-- The graph `X ⟶ X̄ ×_Z Ȳ` of `X ⟶ Y ⟶ Ȳ`, paired with the open immersion `X ⟶ X̄`. -/
 abbrev graph : X.left ⟶ pullback cfg.toBase cg.toBase :=
@@ -328,7 +318,7 @@ def midIso : aBase g cg ⋙ ((resBase g cg ⋙ aRes f g cg cfg) ⋙ pullRes f g 
   Functor.isoWhiskerLeft (aBase g cg) (Functor.associator _ _ _ ≪≫ compIso₃ f g cg cfg) ≪≫
     (tgtIso f g cg cfg).symm
 
-/-- **The comparison `(f ≫ g)^! ⟶ f^! ∘ g^!` at the compactifications `P` and `Q`.** It is
+/-- The comparison `(f ≫ g)^! ⟶ f^! ∘ g^!` at the compactifications `P` and `Q`. It is
 `a_{P/Z} ≅ a_{P/Ȳ} ∘ a_{Ȳ/Z}`, restricted to `X` through `Q`, followed by the map of
 [Stacks, Tag 0A9L] for the square `Q ⊆ P` over `Y ⊆ Ȳ`; every other factor is an isomorphism. -/
 def upperShriekCompHom :
@@ -348,5 +338,3 @@ instance isIso_upperShriekCompHom_app (K : quasiCoherentDerivedCategory Z.left)
   infer_instance
 
 end DCAG.Duality.CompCompactification
-
-end

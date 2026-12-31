@@ -2,32 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/AmpleAndExtension/SuitableAffineOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Limits
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A separated dense open subscheme of a quasi-compact scheme
-
-Every quasi-compact scheme has a dense open subscheme which is separated. The subscheme is built
-by induction on a finite affine cover: a finite coproduct of separated schemes is separated, and
-a disjoint union of separated opens is separated, so one may take the union of the mutually
-disjoint "new" parts of the members of the cover.
+# A separated dense open subscheme
 
 ## Main results
 
-* `AlgebraicGeometry.exists_dense_open_isSeparated`: a quasi-compact scheme has a dense
-  separated open subscheme.
-
-## Implementation notes
-
-Quasi-compactness of a scheme is the `CompactSpace` instance on its underlying space. An open
-subset carries its canonical open subscheme structure, so `Scheme.IsSeparated V` says that this
-open subscheme is separated.
+* `AlgebraicGeometry.exists_dense_open_isSeparated`: a quasi-compact scheme has a separated dense
+  open subscheme.
 
 ## References
 
@@ -48,6 +37,7 @@ private theorem isSeparated_of_hom {X Y : Scheme.{u}} (f : X ⟶ Y) [IsSeparated
     [Scheme.IsSeparated Y] : Scheme.IsSeparated X :=
   ⟨by rw [← terminal.comp_from f]; infer_instance⟩
 
+/-- The coproduct of two separated schemes is separated. -/
 private theorem isSeparated_coprod {X Y : Scheme.{u}} [Scheme.IsSeparated X]
     [Scheme.IsSeparated Y] : Scheme.IsSeparated (X ⨿ Y) := by
   let fX : X ⟶ (⊤_ Scheme.{u}) := terminal.from X
@@ -59,6 +49,7 @@ private theorem isSeparated_coprod {X Y : Scheme.{u}} [Scheme.IsSeparated X]
     IsZariskiLocalAtTarget.coprodMap fX fY inferInstance inferInstance
   exact isSeparated_of_hom (coprod.map fX fY ≫ codiag)
 
+/-- The union of two disjoint separated opens is separated. -/
 private theorem isSeparated_open_sup_of_disjoint {X : Scheme.{u}} (U V : X.Opens)
     (hUV : Disjoint U V) (hU : Scheme.IsSeparated U) (hV : Scheme.IsSeparated V) :
     Scheme.IsSeparated ((U ⊔ V : X.Opens).toScheme) := by
@@ -80,12 +71,30 @@ private theorem isSeparated_open_sup_of_disjoint {X : Scheme.{u}} (U V : X.Opens
   let : Scheme.IsSeparated (U.toScheme ⨿ V.toScheme) := isSeparated_coprod
   exact isSeparated_of_hom e.inv
 
+/-- An open contained in an affine open is separated. -/
 private theorem isSeparated_of_affine_open_superset {X : Scheme.{u}}
     (U V : X.Opens) (hUV : U ≤ V) (hV : IsAffineOpen V) : Scheme.IsSeparated U := by
   let : IsAffine V.toScheme := hV
   let f : U.toScheme ⟶ V.toScheme := X.homOfLE hUV
   exact isSeparated_of_hom f
 
+/-- A separated open `V'` and an affine open `A` give a separated open that contains `V'`, lies in
+`V' ⊔ A` and whose closure contains `A`. -/
+private theorem exists_separated_open_sup {X : Scheme.{u}} {V' A : X.Opens}
+    (hV' : Scheme.IsSeparated V') (hA : IsAffineOpen A) :
+    ∃ V : X.Opens, V' ≤ V ∧ V ≤ V' ⊔ A ∧ (A : Set X) ⊆ closure (V : Set X) ∧
+      Scheme.IsSeparated V := by
+  let W : X.Opens := A ⊓ ⟨(closure (V' : Set X))ᶜ, isClosed_closure.isOpen_compl⟩
+  have hdisj : Disjoint V' W := disjoint_iff.mpr <| TopologicalSpace.Opens.ext <|
+    Set.eq_empty_iff_forall_notMem.mpr fun _ hx ↦ hx.2.2 (subset_closure hx.1)
+  refine ⟨V' ⊔ W, le_sup_left, sup_le_sup_left inf_le_left V', fun x hx ↦ ?_,
+    isSeparated_open_sup_of_disjoint V' W hdisj hV'
+      (isSeparated_of_affine_open_superset W A inf_le_left hA)⟩
+  by_cases h : x ∈ closure (V' : Set X)
+  · exact closure_mono (fun _ hy ↦ Or.inl hy) h
+  · exact subset_closure (Or.inr ⟨hx, h⟩)
+
+/-- The union of finitely many affine opens has a separated dense open. -/
 private theorem exists_separated_open_dense_in_iSup {X : Scheme.{u}} :
     ∀ n (U : Fin n → X.Opens), (∀ i, IsAffineOpen (U i)) →
       ∃ V : X.Opens, V ≤ ⨆ i, U i ∧
@@ -99,45 +108,15 @@ private theorem exists_separated_open_dense_in_iSup {X : Scheme.{u}} :
       infer_instance
   | succ n ih =>
       intro U hU
-      let T : X.Opens := ⨆ i : Fin n, U i.castSucc
-      obtain ⟨V', hV'le, hTdense, hV'sep⟩ := ih (fun i => U i.castSucc)
-        (fun i => hU i.castSucc)
-      let C : X.Opens := ⟨(closure (V' : Set X))ᶜ, isClosed_closure.isOpen_compl⟩
-      let W : X.Opens := U (Fin.last n) ⊓ C
-      let V : X.Opens := V' ⊔ W
-      have hdisj : Disjoint V' W := by
-        rw [disjoint_iff]
-        ext x
-        change (x ∈ V' ∧ x ∈ W) ↔ x ∈ (⊥ : X.Opens)
-        constructor
-        · rintro ⟨hxV, hxW⟩
-          have hxW' : x ∈ U (Fin.last n) ∧ x ∉ closure (V' : Set X) := by
-            simpa [W, C] using hxW
-          exact False.elim (hxW'.2 (subset_closure hxV))
-        · simp
-      have hWsep : Scheme.IsSeparated W :=
-        isSeparated_of_affine_open_superset W (U (Fin.last n)) inf_le_left
-          (hU (Fin.last n))
-      have hVsep : Scheme.IsSeparated V :=
-        isSeparated_open_sup_of_disjoint V' W hdisj hV'sep hWsep
-      have hV'V : closure (V' : Set X) ⊆ closure (V : Set X) :=
-        closure_mono fun _ hx => Or.inl hx
-      have hUcl : (U (Fin.last n) : Set X) ⊆ closure (V : Set X) := by
-        intro x hx
-        by_cases h : x ∈ closure (V' : Set X)
-        · exact hV'V h
-        · have hxW : x ∈ W := by
-            change x ∈ U (Fin.last n) ∧ x ∈ C
-            exact ⟨hx, by simpa [C] using h⟩
-          exact subset_closure (Or.inr hxW)
-      have hsplit : (⨆ i : Fin (n + 1), U i) = T ⊔ U (Fin.last n) := by
-        refine le_antisymm (iSup_le fun i => Fin.lastCases ?_ (fun j => ?_) i)
-          (sup_le (iSup_le fun i => le_iSup U i.castSucc) (le_iSup U (Fin.last n)))
-        · exact le_sup_right
-        · exact le_sup_of_le_left (le_iSup (fun j : Fin n => U j.castSucc) j)
+      obtain ⟨V', hle, hdense, hsep⟩ := ih (fun i ↦ U i.castSucc) fun i ↦ hU i.castSucc
+      obtain ⟨V, hV'V, hVle, hlast, hVsep⟩ := exists_separated_open_sup hsep (hU (Fin.last n))
+      have hsplit : ⨆ i, U i = (⨆ i : Fin n, U i.castSucc) ⊔ U (Fin.last n) :=
+        le_antisymm (iSup_le fun i ↦ Fin.lastCases le_sup_right
+            (fun j ↦ le_sup_of_le_left (le_iSup (fun j : Fin n ↦ U j.castSucc) j)) i)
+          (sup_le (iSup_le fun i ↦ le_iSup U i.castSucc) (le_iSup U (Fin.last n)))
       rw [hsplit]
-      exact ⟨V, sup_le (hV'le.trans le_sup_left) (inf_le_left.trans le_sup_right),
-        Set.union_subset (hTdense.trans hV'V) hUcl, hVsep⟩
+      exact ⟨V, hVle.trans (sup_le_sup_right hle _),
+        Set.union_subset (hdense.trans (closure_mono hV'V)) hlast, hVsep⟩
 
 /-- A quasi-compact scheme has a separated dense open subscheme. -/
 @[stacks 03J1, sga "3 VIB 5.8.3" "special case"]

@@ -2,48 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/KFlat/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.Grp.AB
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # K-flat complexes of sheaves of modules
 
-Let `(C, O)` be a ringed site, with `O` a sheaf of commutative rings, and write
-`Mod(O) = SheafOfModules (ringSheaf O)`. A cochain complex `K^•` of `O`-modules is *K-flat*
-when `Tot(F^• ⊗_O K^•)` is acyclic for every acyclic cochain complex `F^•` of `O`-modules.
-This is Stacks 06Y9, stated there for a ringed space; a ringed site is a meaningful
-generalisation of that.
-
-The tensor product of sheaves of modules — the sheafification of the sectionwise tensor
-product `U ↦ F(U) ⊗_{O(U)} G(U)` — and its total complex are
-`DCAG.SheafOfModules.Tensor.sheafTensor` and `DCAG.SheafOfModules.Tensor.tensorComplex`,
-and the predicate is stated in terms of them.
+Let `(C, O)` be a ringed site with `O` a sheaf of commutative rings. A cochain complex `K` of
+`O`-modules is *K-flat* when `Tot(F ⊗_O K)` is acyclic for every acyclic cochain complex `F` of
+`O`-modules. [Stacks, Tag 06Y9] states this for a ringed space.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.IsKFlat`: K-flatness of a cochain complex of sheaves of modules on a
-  ringed site, for the canonical tensor product.
-
-## Implementation notes
-
-The predicate is an abbreviation, so a client may introduce an acyclic complex and apply the
-resulting acyclicity assertion directly.
-
-`CochainComplex.KFlatMonoidal.KFlat` is K-flatness in an arbitrary abelian monoidal category,
-and `CochainComplex.DerivedTensor.IsKFlat` is K-flatness with respect to an *arbitrary* tensor
-bifunctor on sheaves of modules. The definition here is the instance of the latter at the
-canonical tensor product.
-
-The typeclass arguments are those of `DCAG.SheafOfModules.Tensor.tensorComplex`: additivity of
-the tensor bifunctor in each variable, and the countable direct sums needed to form the total
-complexes.
+* `DCAG.SheafOfModules.IsKFlat`: K-flatness of a cochain complex of sheaves of modules on a ringed
+  site. It is `CochainComplex.DerivedTensor.IsKFlat` for the canonical tensor product.
 
 ## References
 

@@ -2,30 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/CohomologyBaseChangeAffineReduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffinePullbackGenerator
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectCompactQcqs
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectRetract
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.QcqsCompactGeneration
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedDirectImage
 public import Preliminaries.DerivedCategories.DerivedCategory.StupidTruncationTriangle
 
 /-!
 # Cohomology and base change: reductions in the two variables
 
 Let `f : X ⟶ Y` be a morphism of algebraic spaces. Perfectness of `Rf_*(E ⊗^L 𝒢^•)` is a thick
-condition in each variable, which gives two reductions used in the proof of Stacks 0A1P.
+condition in each variable, which gives two reductions.
 
-* In `𝒢^•`: for a bounded complex it suffices that `Rf_*(E ⊗^L 𝒢ⁿ[-n])` is perfect for every
-  `n`, by the stupid filtration.
+* In `𝒢^•`: for a bounded complex it suffices that `Rf_*(E ⊗^L 𝒢ⁿ[-n])` is perfect for every `n`.
 * In `E`: if `g' : X ⟶ X₀` is affine and `X`, `X₀` are quasi-compact and quasi-separated, it
-  suffices that `Rf_*(Lg'^*P₀ ⊗^L 𝒢^•)` is perfect for every perfect `P₀` on `X₀`. Indeed
-  `Lg'^*` of a compact generator of `D_QCoh(𝒪_{X₀})` (Stacks 09IY) is a compact generator of
-  `D_QCoh(𝒪_X)`, whose thick closure consists of the perfect objects (Stacks 09M8).
+  suffices that `Rf_*(Lg'^*P₀ ⊗^L 𝒢^•)` is perfect for every perfect `P₀` on `X₀`.
 
 ## Main results
 
@@ -42,7 +41,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
@@ -75,15 +73,15 @@ theorem isPerfect_derivedModulePushforward_derivedTensor_of_single (f : X ⟶ Y)
   let : Φ.CommShift ℤ := Functor.CommShift.comp T R
   let : Φ.IsTriangulated := (inferInstance : (T ⋙ R).IsTriangulated)
   have : ((perfectProperty B S hS Y).inverseImage Φ).IsClosedUnderIsomorphisms :=
-    ⟨fun e hK => RingedSite.IsPerfect.of_iso _ hK (Φ.mapIso e)⟩
+    ⟨fun e hK ↦ RingedSite.IsPerfect.of_iso _ hK (Φ.mapIso e)⟩
   obtain ⟨hT, -⟩ :=
     @perfectProperty_inverseImage_isTriangulated_isStableUnderRetracts B S hS _ _ _ _ _ _ _ Y Φ
     (inferInstance : Φ.CommShift ℤ) (inferInstance : Φ.IsTriangulated)
   exact DCAG.DerivedCategory.BoundedInduction.property_of_bounded_complex_of_distTriang
     ((perfectProperty B S hS Y).inverseImage Φ)
-    (fun e hK => RingedSite.IsPerfect.of_iso _ hK (Φ.mapIso e))
-    (fun K hK => ((perfectProperty B S hS Y).inverseImage Φ).prop_of_isZero hK)
-    (fun T hT₁ h₁ h₃ => ((perfectProperty B S hS Y).inverseImage Φ).ext_of_isTriangulatedClosed₂
+    (fun e hK ↦ RingedSite.IsPerfect.of_iso _ hK (Φ.mapIso e))
+    (fun K hK ↦ ((perfectProperty B S hS Y).inverseImage Φ).prop_of_isZero hK)
+    (fun T hT₁ h₁ h₃ ↦ ((perfectProperty B S hS Y).inverseImage Φ).ext_of_isTriangulatedClosed₂
       T hT₁ h₁ h₃)
     G hGb h
 
@@ -93,9 +91,9 @@ perfect `P₀` on `X₀`, then `Rf_*(E ⊗^L 𝒢^•)` is perfect for every per
 theorem isPerfect_derivedModulePushforward_derivedTensor_of_affineHom {X₀ : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (g' : X ⟶ X₀) (hg' : IsAffineHom B S hS g'.hom)
     (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (hX₀qc : IsQuasiCompactSpace B S hS X₀.1)
-    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X₀.1)
+    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS X₀.1)
     (G : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (h : ∀ P₀ : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X₀)),
       RingedSite.IsPerfect (smallEtaleRingedSite B S hS X₀.1 X₀.2) P₀ →
@@ -125,16 +123,14 @@ theorem isPerfect_derivedModulePushforward_derivedTensor_of_affineHom {X₀ : Al
   let : (T ⋙ R).IsTriangulated := inferInstance
   let : Φ.CommShift ℤ := Functor.CommShift.comp ι (T ⋙ R)
   let : Φ.IsTriangulated := (inferInstance : (ι ⋙ T ⋙ R).IsTriangulated)
-  obtain ⟨hT, hR⟩ :=
+  obtain ⟨_, _⟩ :=
     @perfectProperty_inverseImage_isTriangulated_isStableUnderRetracts B S hS _ _ _ _ _ _ _ Y Φ
     (inferInstance : Φ.CommShift ℤ) (inferInstance : Φ.IsTriangulated)
   obtain ⟨G₀, hc, hg⟩ := exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS
-    B.contains_terminal X₀ hX₀qc hX₀qs
+    X₀ hX₀qc hX₀qs
   obtain ⟨hc', hg''⟩ :=
     isCompactObject_and_isWeakTriangulatedGenerator_quasicoherentDerivedModulePullback g' hg' G₀
       hc hg
-  have := hT
-  have := hR
   exact prop_of_isCompactObject_of_isWeakTriangulatedGenerator _ hc' hg''
     ((perfectProperty B S hS Y).inverseImage Φ)
     (h G₀.obj (isPerfect_of_isCompactObject X₀ hX₀qs G₀ hc))

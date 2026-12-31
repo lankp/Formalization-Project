@@ -2,69 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularSequence/KoszulSelfExtExteriorIsomorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulExtDegreeOneGenerated
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulQuotientStalk
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtAugmentationFormula
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtExteriorCriterion
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtStalkOverQuotient
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtStalkPairing
+public import Mathlib.CategoryTheory.ObjectProperty.Ind
 public import Preliminaries.CohomologyOfSheaves.InternalHom.InternalHomSheafUnitEvaluation
-public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexVanishingDifferential
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomQuasiIso
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+public import Preliminaries.CommutativeAlgebra.ExteriorPower.HomBaseChangeOnWedges
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraDegreeZeroIso
-public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
+public import Preliminaries.MoreOnAlgebra.ContractionDualOnABasis
 
 /-!
-# The comparison of Stacks 0BQY outside the positive degrees
+# The self-Ext algebra of a Koszul quotient in degrees at most zero
 
-Let `O♯` be a sheaf of commutative rings on a space, let `φ : (O♯)ʳ ⟶ O♯` generate a sheaf of
-ideals, write `O_X = O♯/𝓘`, and let `K` be a Koszul complex resolving the quotient. The comparison
-map of Stacks 0BQY,
-
-`⋀ⁱ_{O_X}(Ext¹_{O♯}(O_X, O_X)) ⟶ Extⁱ_{O♯}(O_X, O_X)`,
-
-is asserted to be an isomorphism for **every** integer `i`, and
-`DCAG.RegularSequence.KoszulChainData.isExteriorAlgebra_extSelfAlgebra_iff` quantifies over
-`i : ℤ` accordingly. The degrees split into three kinds, and only the positive ones carry the
-local computation. This file disposes of the negative ones and collects the degree-zero material.
-
-In a negative degree both sides vanish: the exterior algebra of a sheaf of modules has no
-nonzero piece in negative degree, and the self-Ext sheaf is the internal Hom sheaf out of a term
-of the Koszul complex which is itself zero there. A morphism between two zero objects is an
-isomorphism, with no reference to the comparison map's construction.
-
-In degree zero the Koszul complex is the structure sheaf, so the self-Ext sheaf is the quotient
-and the unit of the self-Ext algebra is the augmentation. Degree zero therefore carries no
-information about the comparison map either, by
-`SheafOfModules.GradedAlgebra.isIso_unitalHom_app_zero`; what is still missing to apply that is
-the descended form of the degree-zero identification, over the quotient ring sheaf rather than
-over `O♯`.
+Let `O♯` be a sheaf of commutative rings on a space, `φ : (O♯)ʳ ⟶ O♯` a morphism generating a sheaf
+of ideals `𝓘`, `O_X = O♯/𝓘`, and `K` a Koszul complex resolving `O_X`. The sheaf
+`Extⁱ_{O♯}(O_X, O_X)` vanishes for `i < 0`, and is `O_X` for `i = 0`. In negative degrees the
+comparison `⋀ⁱ_{O_X}(Ext¹_{O♯}(O_X, O_X)) ⟶ Extⁱ_{O♯}(O_X, O_X)` of [Stacks, Tag 0BQY] is therefore
+an isomorphism.
 
 ## Main results
 
-* `DCAG.RegularSequence.KoszulChainData.isZero_extSelfAlgebra_piece_of_neg`: the self-Ext
-  sheaf vanishes in negative degree.
-* `DCAG.RegularSequence.KoszulChainData.isIso_extComparison_of_neg`: **the comparison map is an
-  isomorphism in every negative degree.**
-* `DCAG.RegularSequence.KoszulChainData.homologyPieceZeroIsoQuotient`: in degree zero, before
-  descent, the self-Ext sheaf is the quotient itself.
-* `DCAG.RegularSequence.KoszulChainData.homIso_app_apply_homologyOne`: **the unit of the
-  self-Ext algebra corresponds to the augmentation**, which is the degree-zero content needed to
-  see the zeroth piece as free of rank one on the identity class.
-* `DCAG.RegularSequence.KoszulChainData.homologyPieceZeroIsoQuotient_hom_val_app_homologyOne`:
-  **the zeroth identification carries the algebra unit to the image of `1` under the quotient
-  map** — the undescended half of "`Ext⁰` is free of rank one on the identity class".
-
-## Implementation notes
-
-**The vanishing of the descended piece is read off from the undescended one on sections.** Descent
-along the quotient of the ring sheaf leaves the underlying presheaf of abelian groups untouched,
-so the two pieces have literally the same sections; `isZero_of_forall_section_eq_zero` and its
-converse `section_eq_zero_of_isZero` cross between the two statements, with
-`DCAG.RegularSequence.KoszulChainData.descendPieceAddEquiv` transporting a section from one
-spelling to the other. Nothing is said about the module structures, which is as well, since they
-are over different rings.
+* `DCAG.RegularSequence.KoszulChainData.isZero_extSelfAlgebra_piece_of_neg`: the vanishing.
+* `DCAG.RegularSequence.KoszulChainData.isIso_extComparison_of_neg`: the comparison in negative
+  degrees.
+* `DCAG.RegularSequence.KoszulChainData.homologyPieceZeroIsoQuotient`: the sheaf of degree zero,
+  over `O♯`, is the quotient.
+* `DCAG.RegularSequence.KoszulChainData.homIso_app_apply_homologyOne`: the unit of the self-Ext
+  algebra corresponds to the augmentation.
+* `DCAG.RegularSequence.KoszulChainData.homologyPieceZeroIsoQuotient_hom_val_app_homologyOne`: the
+  identification in degree zero carries the unit of the algebra to the image of `1`.
 
 ## References
 
@@ -95,7 +68,7 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
     SheafOfModules.unit (toRingCat (Opens.grothendieckTopology ↥X) Rc)}
   (K : KoszulChainData.{u, u, u} A φ) [QuasiIso K.augmentation]
 
-/-- **The self-Ext sheaf vanishes in negative degree.** Its undescended form is the internal Hom
+/-- The self-Ext sheaf vanishes in negative degree. Its undescended form is the internal Hom
 sheaf out of the degree-`i` term of the Koszul complex, which is zero for `i < 0`; descent leaves
 the sections untouched, so the descended piece has only the zero section as well. -/
 theorem isZero_extSelfAlgebra_piece_of_neg {i : ℤ} (hi : i < 0) :
@@ -110,7 +83,7 @@ theorem isZero_extSelfAlgebra_piece_of_neg {i : ℤ} (hi : i < 0) :
   obtain ⟨z, rfl⟩ := (descendPieceAddEquiv Rc K i U).surjective y
   rw [section_eq_zero_of_isZero horig U z, map_zero, map_zero, map_zero]
 
-/-- **The comparison map of Stacks 0BQY is an isomorphism in every negative degree.** Both sides
+/-- The comparison map of Stacks 0BQY is an isomorphism in every negative degree. Both sides
 are zero objects there — the exterior algebra has no nonzero negative piece, and the self-Ext sheaf
 vanishes by `isZero_extSelfAlgebra_piece_of_neg` — and a morphism between zero objects is an
 isomorphism, the zero morphism being its inverse. -/
@@ -121,20 +94,10 @@ theorem isIso_extComparison_of_neg {i : ℤ} (hi : i < 0) : IsIso (extComparison
     isZero_extSelfAlgebra_piece_of_neg Rc K hi
   exact ⟨0, hsrc.eq_of_src _ _, htgt.eq_of_tgt _ _⟩
 
-/-- **The zeroth self-Ext sheaf, before descent, is the quotient itself.** In degree zero the
+/-- The zeroth self-Ext sheaf, before descent, is the quotient itself. In degree zero the
 Koszul complex is the structure sheaf, so the internal Hom sheaf out of it is its target:
 
-`Ext⁰_{O♯}(O_X, O_X) ≅ SheafHom_{O♯}(K_0, O_X) ≅ SheafHom_{O♯}(O♯, O_X) ≅ O_X`.
-
-The first identification is `DCAG.RegularSequence.KoszulChainData.homIso`, the second the
-trivialisation `DCAG.RegularSequence.KoszulChainData.chainXZeroIsoUnit` of the degree-zero term,
-and the third `DCAG.SheafOfModules.internalHomSheafIsoOfIsoUnit`, which evaluates a homomorphism
-out of a trivialised sheaf at the unit section.
-
-This is the degree-zero description that both remaining degree-zero facts of Stacks 0BQY rest on:
-that `Ext⁰` is free of rank one on the identity class, which is the hypothesis
-`SheafOfModules.GradedAlgebra.isIso_unitalHom_app_zero` consumes for the target, and that the
-augmentation reads off a scalar at a stalk. -/
+`Ext⁰_{O♯}(O_X, O_X) ≅ SheafHom_{O♯}(K_0, O_X) ≅ SheafHom_{O♯}(O♯, O_X) ≅ O_X`. -/
 def homologyPieceZeroIsoQuotient :
     (homologyGradedAlgebra Rc (cochain Rc K)).piece 0 ≅ quotient Rc (φ := φ) :=
   homIso Rc K 0 ≪≫
@@ -142,64 +105,49 @@ def homologyPieceZeroIsoQuotient :
       K.chainXZeroIsoUnit
 
 omit [HasWeakSheafify (Opens.grothendieckTopology ↥X) CommRingCat.{u}] in
-/-- **The identification of the zeroth piece carries the algebra unit to the augmentation.** The
-unit of the self-Ext algebra is the class of the identity cocycle
-(`DCAG.SheafOfModules.homologyOne_eval`, whose cycle is
-`DCAG.SheafOfModules.iCycles_oneCycle` the identity cochain), and evaluating a cochain whose
-every component is the identity returns its argument
-(`AlgebraicGeometry.RingedSite.applyHomSectionOver_idSection`). So
-`DCAG.RegularSequence.KoszulChainData.homIso` carries the unit to the homomorphism
-`K_0 ⟶ O_X` which is the augmentation itself.
-
-This is the degree-zero content needed to see `Ext⁰` as free of rank one on the identity class:
-the unit corresponds, under the trivialisation of `K_0`, to the image of `1` under the quotient
-map. The degree transports here are between *closed* integer terms — `-0` and `0 - 0` against
-`0` — so unlike the general degree they reduce, and the statement needs no normalisation. -/
+/-- `DCAG.RegularSequence.KoszulChainData.homIso` carries the unit of the self-Ext algebra to the
+augmentation `K_0 ⟶ O_X`. -/
 theorem homIso_app_apply_homologyOne (U V : Opens ↥X) (i : V ⟶ U)
     (y : ((K.chain.X 0).over U).val.obj (op (Over.mk i))) :
     ((homIso Rc K 0).hom.val.app (op U)
           ((DCAG.SheafOfModules.homologyOne Rc (cochain Rc K)).val (op U))).app
         (op (Over.mk i)) y =
       eqToHom (congrArg
-          (fun Z : StructureSheafModules Rc => (Z.over U).val.obj (op (Over.mk i)))
+          (fun Z : StructureSheafModules Rc ↦ (Z.over U).val.obj (op (Over.mk i)))
           (show ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).obj
               (quotient Rc (φ := φ))).X ((0 : ℤ) - 0) = quotient Rc (φ := φ) from
             by rw [sub_self]; rfl))
         (((augSingle Rc K).f ((0 : ℤ) - 0)).val.app (op V)
           (eqToHom (congrArg
-            (fun Z : StructureSheafModules Rc => (Z.over U).val.obj (op (Over.mk i)))
+            (fun Z : StructureSheafModules Rc ↦ (Z.over U).val.obj (op (Over.mk i)))
             (congrArg K.chain.X (neg_neg (0 : ℤ))).symm) y)) := by
   refine Eq.trans (homIso_app_apply Rc K 0 U V i
     ((DCAG.SheafOfModules.oneCycle Rc (cochain Rc K)).val.app (op U)
       (1 : (DCAG.SheafOfModules.Tensor.ringSheaf Rc).obj.obj (op U))) y) ?_
   refine congrArg _ (congrArg _ ?_)
   refine Eq.trans (congrArg
-    (fun w => RingedSite.applyHomSectionOver (ringedSite Rc)
+    (fun w ↦ RingedSite.applyHomSectionOver (ringedSite Rc)
       (RingedSite.sheafHomComplex (ringedSite Rc) (cochain Rc K) (cochain Rc K))
       U V i 0 (-(0 : ℤ)) ((0 : ℤ) - 0) (by ring) w
       (eqToHom (congrArg
-        (fun Z : StructureSheafModules Rc => (Z.over U).val.obj (op (Over.mk i)))
+        (fun Z : StructureSheafModules Rc ↦ (Z.over U).val.obj (op (Over.mk i)))
         (congrArg K.chain.X (neg_neg (0 : ℤ))).symm) y))
     (DCAG.SheafOfModules.iCycles_oneCycle Rc (cochain Rc K) (op U))) ?_
   exact RingedSite.applyHomSectionOver_idSection (ringedSite Rc) (cochain Rc K) U V i
     (-(0 : ℤ)) _
 
 omit [HasWeakSheafify (Opens.grothendieckTopology ↥X) CommRingCat.{u}] in
-/-- **The zeroth identification carries the algebra unit to the image of `1` under the quotient
-map.** Composing `internalHomSheafIsoOfIsoUnit`, which evaluates a homomorphism at the image of
+/-- The zeroth identification carries the algebra unit to the image of `1` under the quotient
+map. Composing `internalHomSheafIsoOfIsoUnit`, which evaluates a homomorphism at the image of
 the unit section, with `homIso_app_apply_homologyOne`, which says the unit corresponds to the
 augmentation: the augmentation precomposed with the trivialisation of the degree-zero term is the
 quotient map, which is
-`DCAG.RegularSequence.KoszulChainData.quotientPi` by its own definition.
-
-This is the undescended half of "`Ext⁰` is free of rank one on the identity class". The transport
-is the one `homIso` carries in degree zero, between the degree `0 - 0` term of the complex
-concentrated in degree zero and the quotient. -/
+`DCAG.RegularSequence.KoszulChainData.quotientPi` by its own definition. -/
 theorem homologyPieceZeroIsoQuotient_hom_val_app_homologyOne (U : Opens ↥X) :
     (homologyPieceZeroIsoQuotient Rc K).hom.val.app (op U)
         ((DCAG.SheafOfModules.homologyOne Rc (cochain Rc K)).val (op U)) =
       eqToHom (congrArg
-          (fun Z : StructureSheafModules Rc => (Z.over U).val.obj (op (Over.mk (𝟙 U))))
+          (fun Z : StructureSheafModules Rc ↦ (Z.over U).val.obj (op (Over.mk (𝟙 U))))
           (show ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).obj
               (quotient Rc (φ := φ))).X ((0 : ℤ) - 0) = quotient Rc (φ := φ) from
             by rw [sub_self]; rfl))
@@ -213,16 +161,12 @@ theorem homologyPieceZeroIsoQuotient_hom_val_app_homologyOne (U : Opens ↥X) :
   exact (SheafOfModules.comp_val_app_apply K.chainXZeroIsoUnit.inv ((augSingle Rc K).f 0) (op U)
     (1 : (structureSheaf Rc).obj.obj (op U))).symm
 
-/-- **The degree-zero identification, after restricting scalars.** The composite of three
+/-- The degree-zero identification, after restricting scalars. The composite of three
 identifications already available: the descended piece restricts to the piece before descent
-(`SheafOfModules.GradedAlgebra.restrictScalars_descend_piece_iso`), that piece is the quotient in
+(`SheafOfModules.GradedAlgebra.restrictScalarsDescendPieceIso`), that piece is the quotient in
 degree zero (`homologyPieceZeroIsoQuotient`), and the quotient — the cokernel of `φ` — is the
 restriction of scalars of the unit of the quotient sheaf of rings
-(`DCAG.Sites.cokernelIsoQuotientRingOfHom`).
-
-Named separately from `extSelfAlgebraPieceZeroIsoUnit`, of which it is the image under restriction
-of scalars, so that the value of that isomorphism on a section can be computed: restriction of
-scalars is the identity on sections, so the two agree there. -/
+(`DCAG.Sites.cokernelIsoQuotientRingOfHom`). -/
 def extSelfAlgebraPieceZeroIsoUnitRestricted :
     (SheafOfModules.restrictScalars (quotientRingHom (quotientIdeal Rc φ))).obj
         ((extSelfAlgebra Rc K).piece 0) ≅
@@ -232,7 +176,7 @@ def extSelfAlgebraPieceZeroIsoUnitRestricted :
   haveI : Presheaf.IsLocallySurjective (Opens.grothendieckTopology ↥X)
       (quotientRingHom (quotientIdeal Rc φ)).hom :=
     isLocallySurjective_quotientRingHom_idealOfHom φ
-  (SheafOfModules.GradedAlgebra.restrictScalars_descend_piece_iso
+  (SheafOfModules.GradedAlgebra.restrictScalarsDescendPieceIso
       (quotientRingHom (quotientIdeal Rc φ)) (homologyGradedAlgebra Rc (cochain Rc K))
       (smul_homologyPiece_eq_zero Rc K) 0 :
     (SheafOfModules.restrictScalars (quotientRingHom (quotientIdeal Rc φ))).obj
@@ -240,12 +184,9 @@ def extSelfAlgebraPieceZeroIsoUnitRestricted :
       (homologyGradedAlgebra Rc (cochain Rc K)).piece 0) ≪≫
     homologyPieceZeroIsoQuotient Rc K ≪≫ DCAG.Sites.cokernelIsoQuotientRingOfHom φ
 
-/-- **The zeroth piece of the self-Ext algebra is the unit of the quotient sheaf of rings.**
+/-- The zeroth piece of the self-Ext algebra is the unit of the quotient sheaf of rings.
 Restriction of scalars along the quotient map is fully faithful, so the isomorphism of
-`extSelfAlgebraPieceZeroIsoUnitRestricted` descends.
-
-This is the hypothesis that `SheafOfModules.GradedAlgebra.isIso_unitalHom_app_zero` consumes for
-the target; `DCAG.SheafOfModules.exteriorPieceZeroIsoUnit` supplies it for the source. -/
+`extSelfAlgebraPieceZeroIsoUnitRestricted` descends. -/
 def extSelfAlgebraPieceZeroIsoUnit :
     (extSelfAlgebra Rc K).piece 0 ≅
       SheafOfModules.unit (toRingCat (Opens.grothendieckTopology ↥X)
@@ -264,7 +205,7 @@ private theorem val_app_apply_congr {C : Type*} [Category C]
     f.val.app V y = g.val.app V y := by
   rw [h]
 
-/-- **The descended identification agrees with the restricted one on sections.** Restriction of
+/-- The descended identification agrees with the restricted one on sections. Restriction of
 scalars leaves the underlying presheaf of abelian groups untouched, so it is the identity on
 sections; and the descended isomorphism is by construction the one whose image under restriction
 of scalars is the restricted one, which is
@@ -283,17 +224,10 @@ theorem extSelfAlgebraPieceZeroIsoUnit_hom_val_app (U : (Opens ↥X)ᵒᵖ)
 
 omit [HasWeakSheafify (Opens.grothendieckTopology ↥X) CommRingCat.{u}]
   [QuasiIso K.augmentation] in
-/-- **The three degree-zero transports compose to the identity.** The identification of the
+/-- The three degree-zero transports compose to the identity. The identification of the
 degree-zero term of a chain complex concentrated in degree zero, the comparison of the two readings
 of such a complex, and the transport that `homIso` carries in degree zero, all sit between objects
-that are the quotient, and their composite is the identity.
-
-**Proved by reducing to sections.** Categorically this is not a reflexivity: each factor is
-definitionally the identity by proof irrelevance, but `𝟙 ≫ 𝟙 ≫ 𝟙 = 𝟙` is `Category.id_comp`
-rather than a definitional equality. On sections, however, composition *is* function composition
-and each factor is a transport of definitionally equal types, hence the identity function — so
-after `hom_ext` the goal closes by `rfl`. Neither `simp` nor `rw` nor `calc` reaches it: `simp` and
-`rw` are blocked by the two spellings of the sheaf of rings, and `calc` by `Trans` synthesis. -/
+that are the quotient, and their composite is the identity. -/
 theorem singleObjXSelf_inv_comp_quotientSingleIso_comp_eqToHom :
     (HomologicalComplex.singleObjXSelf (ComplexShape.down ℤ) 0
           (koszulQuotient.{u, u, u} φ)).inv ≫
@@ -312,13 +246,10 @@ theorem singleObjXSelf_inv_comp_quotientSingleIso_comp_eqToHom :
 
 omit [HasWeakSheafify (Opens.grothendieckTopology ↥X) CommRingCat.{u}]
   [QuasiIso K.augmentation] in
-/-- **The quotient map read into the degree-zero term of the single complex, transported back, is
-the quotient map.** The two transports that `quotientPi` carries cancel against the one `homIso`
+/-- The quotient map read into the degree-zero term of the single complex, transported back, is
+the quotient map. The two transports that `quotientPi` carries cancel against the one `homIso`
 carries, by `singleObjXSelf_inv_comp_quotientSingleIso_comp_eqToHom`, and the trivialisation of the
-degree-zero Koszul term cancels against its inverse.
-
-Also proved on sections, where the cancellation of the trivialisation is
-`DCAG.SheafOfModules.iso_inv_hom_app_apply`. -/
+degree-zero Koszul term cancels against its inverse. -/
 theorem quotientPi_comp_eqToHom :
     quotientPi Rc K ≫
         eqToHom (show ((single (StructureSheafModules Rc) (ComplexShape.up ℤ) 0).obj
@@ -342,28 +273,17 @@ theorem quotientPi_comp_eqToHom :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro c
-  refine Eq.trans (congrArg (fun t => (eqToHom hT).val.app U t)
+  refine Eq.trans (congrArg (fun t ↦ (eqToHom hT).val.app U t)
     (val_app_apply_congr h0 U (K.chainXZeroIsoUnit.inv.val.app U c))) ?_
   refine Eq.trans (val_app_apply_congr hτ U
     ((koszulQuotientπ.{u, u, u} φ).val.app U
       (K.chainXZeroIsoUnit.hom.val.app U (K.chainXZeroIsoUnit.inv.val.app U c)))) ?_
-  exact congrArg (fun t => (koszulQuotientπ.{u, u, u} φ).val.app U t)
+  exact congrArg (fun t ↦ (koszulQuotientπ.{u, u, u} φ).val.app U t)
     (val_app_apply_congr K.chainXZeroIsoUnit.inv_hom_id U c)
 
-/-- **The degree-zero identification carries the algebra unit to `1`.** This is the hypothesis
-`SheafOfModules.GradedAlgebra.isIso_unitalHom_app_zero` consumes for the target of the comparison.
-
-The chain is: the descended identification agrees with the restricted one on sections
-(`extSelfAlgebraPieceZeroIsoUnit_hom_val_app`); restriction of scalars is the identity on
-sections, so the first factor of the restricted composite carries the unit of the descended
-algebra to the unit of the undescended one (`SheafOfModules.GradedAlgebra.descend_one_eval`);
-that unit goes to the image of `1` under `quotientPi`
-(`homologyPieceZeroIsoQuotient_hom_val_app_homologyOne`); the transport there is the sheaf-level
-one (`DCAG.SheafOfModules.eqToHom_over_val_app` and `over_val_app_id`), so
-`quotientPi_comp_eqToHom` applies and turns it into the image of `1` under the cokernel
-projection; and the last factor carries that projection to the quotient map
-(`DCAG.Sites.cokernelπ_comp_cokernelIsoQuotientRingOfHom`), which on sections is the quotient
-map of sheaves of rings and so sends `1` to `1`. -/
+/-- The degree-zero identification carries the algebra unit to `1`. This is the hypothesis
+`SheafOfModules.GradedAlgebra.isIso_unitalHom_app_zero` uses for the target of the comparison.
+-/
 theorem extSelfAlgebraPieceZeroIsoUnit_hom_val_app_one (U : Opens ↥X) :
     (extSelfAlgebraPieceZeroIsoUnit Rc K).hom.val.app (op U)
         ((extSelfAlgebra Rc K).one.eval (op U)) =
@@ -375,14 +295,14 @@ theorem extSelfAlgebraPieceZeroIsoUnit_hom_val_app_one (U : Opens ↥X) :
   refine Eq.trans (extSelfAlgebraPieceZeroIsoUnit_hom_val_app Rc K (op U) _) ?_
   refine Eq.trans (SheafOfModules.comp_val_app_apply _ _ (op U) _) ?_
   refine Eq.trans (SheafOfModules.comp_val_app_apply _ _ (op U) _) ?_
-  refine Eq.trans (congrArg (fun z => (DCAG.Sites.cokernelIsoQuotientRingOfHom
+  refine Eq.trans (congrArg (fun z ↦ (DCAG.Sites.cokernelIsoQuotientRingOfHom
     φ).hom.val.app (op U) z)
     (homologyPieceZeroIsoQuotient_hom_val_app_homologyOne Rc K U)) ?_
-  refine Eq.trans (congrArg (fun z => (DCAG.Sites.cokernelIsoQuotientRingOfHom
+  refine Eq.trans (congrArg (fun z ↦ (DCAG.Sites.cokernelIsoQuotientRingOfHom
     φ).hom.val.app (op U) z)
     ((DCAG.SheafOfModules.eqToHom_over_val_app Rc hT U (op (Over.mk (𝟙 U))) _).symm.trans
       (DCAG.SheafOfModules.over_val_app_id Rc (eqToHom hT) U _))) ?_
-  refine Eq.trans (congrArg (fun z => (DCAG.Sites.cokernelIsoQuotientRingOfHom
+  refine Eq.trans (congrArg (fun z ↦ (DCAG.Sites.cokernelIsoQuotientRingOfHom
     φ).hom.val.app (op U) z)
     ((SheafOfModules.comp_val_app_apply (quotientPi Rc K) (eqToHom hT) (op U)
       (1 : (structureSheaf Rc).obj.obj (op U))).symm.trans
@@ -394,23 +314,17 @@ theorem extSelfAlgebraPieceZeroIsoUnit_hom_val_app_one (U : Opens ↥X) :
       (op U) _)) ?_
   exact map_one ((quotientRingHom (quotientIdeal Rc φ)).hom.app (op U)).hom
 
-
-/-- **The comparison of Stacks 0BQY is an isomorphism in degree zero.** Both graded algebras have
+/-- The comparison of Stacks 0BQY is an isomorphism in degree zero. Both graded algebras have
 their zeroth piece free of rank one on the unit — the exterior algebra by construction
 (`SheafOfModules.TensorExteriorSymmetricAlgebras.exteriorPieceZeroIsoUnit`), the self-Ext algebra
 because `Ext⁰` is the quotient, generated by the identity class
 (`extSelfAlgebraPieceZeroIsoUnit`) — and a homomorphism of graded algebras preserves the unit, so
-`SheafOfModules.GradedAlgebra.isIso_unitalHom_app_zero` applies.
-
-Together with `isIso_extComparison_of_neg` this leaves only the positive degrees. -/
+`SheafOfModules.GradedAlgebra.isIso_unitalHom_app_zero` applies. -/
 theorem isIso_extComparison_zero : IsIso (extComparison Rc K 0) :=
   SheafOfModules.GradedAlgebra.isIso_unitalHom_app_zero
     (extSelfExteriorAlgebra Rc K).exteriorPieceZeroIsoUnit
     (extSelfExteriorAlgebra Rc K).exteriorPieceZeroIsoUnit_one
     (extSelfAlgebraPieceZeroIsoUnit Rc K)
-    (fun U => extSelfAlgebraPieceZeroIsoUnit_hom_val_app_one Rc K U.unop) _
-
+    (fun U ↦ extSelfAlgebraPieceZeroIsoUnit_hom_val_app_one Rc K U.unop) _
 
 end DCAG.RegularSequence.KoszulChainData
-
-end

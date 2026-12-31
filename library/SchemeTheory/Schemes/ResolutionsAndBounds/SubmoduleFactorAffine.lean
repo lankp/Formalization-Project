@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ResolutionsAndBounds/SubmoduleFactorAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -10,45 +11,22 @@ public import Preliminaries.ModulesOnSites.Sheaf.SubmoduleFactorThru
 public import SchemeTheory.PropertiesOfSchemes.Coherent.HomColimit.Injectivity
 
 /-!
-# Factoring a morphism through a subsheaf by an affine-local check
+# Factoring a morphism through a submodule
 
-Let `X` be a scheme, `f : P ⟶ M` a morphism of `𝒪_X`-modules and `Q` a subsheaf of `M`. To
-factor `f` through `Q` one has to know that every value of `f`, over every open of `X`, lies in
-`Q`. This file reduces that to the affine opens: if the values of `f` over the affine opens lie
-in `Q`, then `f` factors through `Q`.
+A morphism `f : P ⟶ M` of modules on a scheme factors through a submodule sheaf `Q` of `M` if its
+values lie in `Q` locally, or over the affine opens.
 
 ## Main definitions
 
-* `AlgebraicGeometry.factorThruOfLocalMem`: the factorization of `f` through `Q` obtained from
-  the hypothesis that every value of `f` lies in `Q` near each point.
-* `AlgebraicGeometry.factorThruOfForallAffineOpens`: the factorization of `f` through `Q`
-  obtained from the affine-local hypothesis.
+* `AlgebraicGeometry.factorThruOfLocalMem`: the factorization if the values lie in `Q` near each
+  point.
+* `AlgebraicGeometry.factorThruOfForallAffineOpens`: the factorization if the values over the affine
+  opens lie in `Q`.
 
 ## Main results
 
-* `AlgebraicGeometry.val_factorThruOfForallAffineOpens_app`: the factorization does not change
-  the value of a section.
-
-## Implementation notes
-
-Both hypotheses are weaker than the one `SheafOfModules.Submodule.factorThru` asks for because
-membership in a subsheaf is a local condition: for `factorThruOfLocalMem` this is the sheaf
-axiom of `Q` applied to the covering sieve of neighbourhoods supplied by the hypothesis, and for
-`factorThruOfForallAffineOpens` it is
-`DCAG.AlgebraicGeometry.IdealPower.mem_of_forall_affineOpens`, which uses that the affine opens
-form a basis. In both cases the restriction of a value of `f` is the value of `f` on the
-restricted section, which is `DCAG.AlgebraicGeometry.IdealPowerColimit.app_naturality`.
-
-This is the form in which a submodule cut out by an infimum over affine opens can be factored
-through: for such a submodule the containment of the image is the hard direction of the lattice,
-and the only description available is of the sections over an affine open. The local form is the
-one to use when the neighbourhoods on which the values can be recognised are constrained — for
-instance when they have to be small enough for a sheafified tensor product to be presented by a
-sum of pure tensors.
-
-## References
-
-* [Stacks Project, Tag 01AP](https://stacks.math.columbia.edu/tag/01AP)
+* `AlgebraicGeometry.val_factorThruOfForallAffineOpens_app`: the factorization has the values of
+  `f`.
 -/
 
 @[expose] public section
@@ -63,9 +41,8 @@ namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}}
 
-/-- **Factoring through a subsheaf, checked locally.** A morphism of `𝒪_X`-modules factors
-through a subsheaf `Q` of its target as soon as every value of the morphism lies in `Q` after
-restriction to some neighbourhood of each point of the open it lives on. -/
+/-- The factorization of `f : P ⟶ M` through a submodule sheaf `Q` of `M`, if every value of `f`
+lies in `Q` on a neighbourhood of each point. -/
 noncomputable def factorThruOfLocalMem {P M : X.Modules} (Q : M.Submodule) (f : P ⟶ M)
     (hf : ∀ (W : X.Opens) (x : Γ(P, W)) (p : X), p ∈ W →
       ∃ (V : X.Opens) (hV : V ≤ W), p ∈ V ∧
@@ -81,9 +58,8 @@ noncomputable def factorThruOfLocalMem {P M : X.Modules} (Q : M.Submodule) (f : 
       exact hmem
     exact ⟨V, homOfLE hVW, hres, hpV⟩)
 
-/-- **Factoring through a subsheaf, checked on the affine opens.** A morphism of `𝒪_X`-modules
-whose values over the affine opens of `X` lie in a subsheaf `Q` of its target factors through
-`Q`. -/
+/-- The factorization of `f : P ⟶ M` through a submodule sheaf `Q` of `M`, if the values of `f` over
+the affine opens lie in `Q`. -/
 noncomputable def factorThruOfForallAffineOpens {P M : X.Modules} (Q : M.Submodule)
     (f : P ⟶ M)
     (hf : ∀ (V : X.affineOpens) (x : Γ(P, V.1)),
@@ -103,5 +79,3 @@ theorem val_factorThruOfForallAffineOpens_app {P M : X.Modules} (Q : M.Submodule
     (((factorThruOfForallAffineOpens Q f hf).app W x).1 : Γ(M, W)) = f.app W x := rfl
 
 end AlgebraicGeometry
-
-end

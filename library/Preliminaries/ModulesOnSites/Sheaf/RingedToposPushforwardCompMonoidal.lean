@@ -2,65 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposPushforwardCompMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackCoherence
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesCompIso
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackUnitValue
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackAssociativity
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackCoherence
+import Preliminaries.ModulesOnSites.Sheaf.BilinearValueFormulas
+import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackRightUnitality
+import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackUnitValue
 
 /-!
-# The comparison of direct images along a composite is monoidal
-
-Let `φ : (Sh(C), O_C) ⟶ (Sh(D), O_D)`, `ψ : (Sh(D), O_D) ⟶ (Sh(E), O_E)` and
-`χ : (Sh(C), O_C) ⟶ (Sh(E), O_E)` be morphisms of ringed topoi, `χ` playing the role of the
-composite through a comparison `τ : ψ_* ∘ φ_* ≅ χ_*` of the geometric direct images compatible
-with the structure maps. The direct image of sheaves of modules along each of them is lax
-monoidal (`DCAG.SheafOfModules.RingedToposPullback.pushforwardModulesLaxMonoidal`, the right
-adjoint of the monoidal pullback of Tag 03EL), and `τ` induces the comparison
-`DCAG.Sheaves.RingedToposModules.pushforwardModulesCompIso : φ_* ⋙ ψ_* ≅ χ_*` of
-`Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesCompIso`. This file proves that
-this comparison is a **monoidal** natural isomorphism, the composite carrying the composite lax
-structure of `CategoryTheory.Functor.LaxMonoidal.comp`. This is what transports a sheaf of
-(differential graded) algebras along a composite.
-
-## The engine
-
-The tensorator of a direct image is the mate of the comparison of Tag 03EL, which is defined by
-a chain of six bijections and has no description on sections; but its effect on the canonical
-bilinear pairing does. Writing `m ⊗ n` for the canonical pairing `M × N ⟶ M ⊗ N`, the
-tensorator `μ : f_*M ⊗ f_*N ⟶ f_*(M ⊗ N)` satisfies `μ(m ⊗ n) = m ⊗ n`, read through the product
-comparison of the geometric direct image (`prodComparison_comp_tensorPairing_comp_μ`). The proof
-runs the chain of Tag 03EL backwards on `δ ≫ (ε ⊗ ε)`: steps 1 and 2 turn the tensorator into
-its bilinear pairing, and steps 4 to 6 turn `ε ⊗ ε` into the counits of the adjunction of topoi
-followed by the canonical pairing (`invChainPairing_counit_tensorHom_counit`), after which step 3
-transposes back along the same adjunction and the unit cancels the counits. The unit of the lax
-structure is, on underlying sheaves of sets, the structure map `f♯` (`moduleSheafFunctor_map_ε`).
-
-With these two formulas the monoidality of the comparison is a short extensionality argument:
-maps out of a tensor product are determined by their composite with the canonical pairing
-(`hom_ext_tensorPairing`), and on the canonical pairing both sides become `τ` followed by the
-direct image of the canonical pairing, `τ` being natural and so compatible with the product
-comparisons.
-
-## Main results
-
-* `DCAG.Sheaves.RingedToposModules.prodComparison_comp_tensorPairing_comp_μ`: the tensorator
-  of the direct image on the canonical pairing.
-* `DCAG.Sheaves.RingedToposModules.moduleSheafFunctor_map_ε`: the unit of the direct image is
-  the structure map.
-* `DCAG.Sheaves.RingedToposModules.pushforwardModulesCompIso_μ` and
-  `DCAG.Sheaves.RingedToposModules.pushforwardModulesCompIso_ε`: the comparison of direct images
-  along a composite is compatible with the tensorators and with the units.
-* `DCAG.Sheaves.RingedToposModules.isMonoidal_pushforwardModulesCompIso_hom`: the comparison is
-  a monoidal natural transformation.
+# The isomorphism `ψ_* φ_* ≅ χ_*` of direct images is monoidal
 
 ## References
 
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
-* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
-* [Stacks Project, Tag 01D3](https://stacks.math.columbia.edu/tag/01D3)
 -/
 
 @[expose] public noncomputable section
@@ -79,8 +37,7 @@ namespace CategoryTheory.Adjunction
 variable {C : Type*} [Category C] {D : Type*} [Category D] [HasBinaryProducts C]
   [HasBinaryProducts D] {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R)
 
-/-- The transpose of the product of two counits, read through the product comparison of the
-left adjoint, is the inverse of the product comparison of the right adjoint. -/
+/-- The adjoint of the product of two counits is the inverse of the comparison of products. -/
 theorem prodComparison_comp_unit_comp_map_prodMap_counit (a b : D) :
     prodComparison R a b ≫ adj.unit.app (R.obj a ⨯ R.obj b) ≫
         R.map (prodComparison L (R.obj a) (R.obj b) ≫
@@ -98,8 +55,7 @@ theorem prodComparison_comp_unit_comp_map_prodMap_counit (a b : D) :
   exact (Category.comp_id _).trans (Category.id_comp _).symm
 
 omit [HasBinaryProducts C] [HasBinaryProducts D] in
-/-- For a composite adjunction `L₁ ⋙ L₂ ⊣ R₂ ⋙ R₁`, the unit of the second adjunction followed
-by the second right adjoint of the composite counit is the counit of the first adjunction. -/
+/-- The unit of the second adjunction cancels in the counit of a composition. -/
 theorem unit_app_comp_map_comp_counit_app {E : Type*} [Category E] {L₁ : C ⥤ D} {R₁ : D ⥤ C}
     {L₂ : D ⥤ E} {R₂ : E ⥤ D} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (M : E) :
     adj₂.unit.app (L₁.obj (R₁.obj (R₂.obj M))) ≫ R₂.map ((adj₁.comp adj₂).counit.app M) =
@@ -110,17 +66,14 @@ end CategoryTheory.Adjunction
 
 namespace DCAG.Sheaves.RingedToposModules
 
-/-- Reassociation of a composite ending in the image of a triple composite, stated with every
-object a variable. -/
+/-- Another bracketing of a composition. -/
 theorem comp_comp_map_comp_comp {C : Type*} [Category C] {D : Type*} [Category D] (R : D ⥤ C)
     {P Q : C} {S T V W : D} (a : P ⟶ Q) (b : Q ⟶ R.obj S) (c : S ⟶ T) (d : T ⟶ V)
     (e : V ⟶ W) :
     a ≫ b ≫ R.map (c ≫ d ≫ e) = (a ≫ b ≫ R.map (c ≫ d)) ≫ R.map e := by
   simp
 
-/-- The reduction of the tensorator half of the monoidality of a comparison of composite direct
-images, stated with every object a variable: a composite through a tensorator of `Ψ` and
-`Ψ` of a tensorator is `Ψ` of a canonical pairing. -/
+/-- A composition for the first side of the monoidality. -/
 theorem comp_comp_comp_map_comp_eq {C : Type*} [Category C] {D : Type*} [Category D] (Ψ : C ⥤ D)
     {P₀ P₁ S S' : C} {Q T W : D} (a₀ : P₀ ⟶ P₁) (b : Ψ.obj P₁ ⟶ Q) (c : Q ⟶ T)
     (d : T ⟶ Ψ.obj S) (g : P₁ ⟶ S) (e : S ⟶ S') (h : P₀ ⟶ S') (t : Ψ.obj S' ⟶ W)
@@ -129,8 +82,7 @@ theorem comp_comp_comp_map_comp_eq {C : Type*} [Category C] {D : Type*} [Categor
   rw [← he, Category.assoc, reassoc_of% hb]
   simp
 
-/-- The reduction of the other side of the tensorator half, stated with every object a
-variable. -/
+/-- A composition for the second side of the monoidality. -/
 theorem comp_comp_comp_eq_of_eq {C : Type*} [Category C] {P P' Q Q' T T₂ R : C}
     (x : P ⟶ Q) (tp : Q ⟶ T) (m : T ⟶ T₂) (pm : Q ⟶ Q') (c' : Q' ⟶ T₂) (a : P ⟶ P')
     (pcG : P' ⟶ Q') {d' : T₂ ⟶ R} {k : P' ⟶ R}
@@ -150,10 +102,7 @@ variable {X : RingedTopos.{v, u, w}}
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
 open DCAG.SheafOfModules.RingedToposPullback in
-/-- **The canonical bilinear pairing `M × N ⟶ M ⊗ N`** of two sheaves of modules on a ringed
-topos into their tensor product of Tag 01CA, with its source and target spelled through the
-structure sheaf of the ringed topos. On local sections it is the local pure tensor
-(`tensorPairing_apply`). -/
+/-- The pairing `M × N ⟶ M ⊗ N`. -/
 def tensorPairing (M N : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     Sheaf.moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O) M ⨯
         Sheaf.moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O) N ⟶
@@ -161,9 +110,7 @@ def tensorPairing (M N : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.r
   canonicalPairing (A := X.O.obj) (DCAG.SheafOfModules.Tensor.ringSheaf X.O).property M N
 
 open DCAG.SheafOfModules.RingedToposPullback DCAG.SheafOfModules in
-/-- **Morphisms out of a tensor product are determined by their bilinear composites**: two
-morphisms out of `P ⊗ Q` agree as soon as they agree after the canonical pairing. This is the
-injectivity of the universal property of the tensor product sheaf. -/
+/-- Two morphisms from `P ⊗ Q` that agree on the `a ⊗ b` are equal. -/
 theorem hom_ext_tensorPairing
     {P Q N : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)}
     {k k' : P ⊗ Q ⟶ N}
@@ -185,8 +132,7 @@ theorem hom_ext_tensorPairing
 omit [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- Two morphisms out of a binary product of sheaves of sets agree as soon as they agree on all
-pairs of local sections. -/
+/-- Two morphisms from a product of sheaves of sets that agree on sections are equal. -/
 theorem prod_hom_ext_sections {P Q W : Sheaf X.J (Type w)} {m m' : P ⨯ Q ⟶ W}
     (h : ∀ (U : X.Cᵒᵖ) (a : (Sheaf.sectionsFunctor X.J U).obj P)
       (b : (Sheaf.sectionsFunctor X.J U).obj Q),
@@ -199,9 +145,7 @@ theorem prod_hom_ext_sections {P Q W : Sheaf X.J (Type w)} {m m' : P ⨯ Q ⟶ W
 omit [X.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 open DCAG.SheafOfModules in
-/-- The tensor product of two morphisms of sheaves of `O_C`-modules on the sheafification unit
-of a local pure tensor (the unit of the sealed sheafification,
-`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`). -/
+/-- `a ⊗ b` takes `x ⊗ y` to `a(x) ⊗ b(y)`. -/
 theorem tensorHom_val_app_toSheafify
     {A A' B B' : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)}
     (a : A ⟶ A') (b : B ⟶ B')
@@ -222,8 +166,7 @@ theorem tensorHom_val_app_toSheafify
 omit [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- A product of two morphisms of sheaves of sets followed by a third, on a pair of local
-sections. -/
+/-- A product of two morphisms followed by a third, on sections. -/
 theorem sectionsFunctor_map_prodMap_comp_apply {P P' Q Q' W : Sheaf X.J (Type w)}
     (g : P ⟶ P') (h : Q ⟶ Q') (q : P' ⨯ Q' ⟶ W) (U : X.Cᵒᵖ)
     (a : (Sheaf.sectionsFunctor X.J U).obj P) (b : (Sheaf.sectionsFunctor X.J U).obj Q) :
@@ -236,7 +179,7 @@ theorem sectionsFunctor_map_prodMap_comp_apply {P P' Q Q' W : Sheaf X.J (Type w)
 omit [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 open DCAG.SheafOfModules in
-/-- The sheafification unit of a local pure tensor depends only on the two factors. -/
+/-- Equal factors give equal tensor products. -/
 theorem toSheafify_tmul_congr
     {A B : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)}
     (U : X.Cᵒᵖ) {x x' : A.val.obj U} {y y' : B.val.obj U} (hx : x = x') (hy : y = y') :
@@ -249,8 +192,7 @@ theorem toSheafify_tmul_congr
 
 omit [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 open DCAG.SheafOfModules.RingedToposPullback DCAG.SheafOfModules in
-/-- The canonical pairing of two sheaves of `O_C`-modules on a pair of local sections is the
-sheafification unit of their local pure tensor. -/
+/-- `canonicalPairing` takes `(a, b)` to `a ⊗ b`. -/
 theorem canonicalPairing_apply
     (M N : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (U : X.Cᵒᵖ)
@@ -265,8 +207,7 @@ theorem canonicalPairing_apply
   pairingApp_canonicalPairing (A := X.O.obj) (DCAG.SheafOfModules.Tensor.ringSheaf X.O).property
     M N U a b
 
-/-- **Naturality of the canonical pairing**: the canonical pairing followed by a tensor product
-of two morphisms is the product of the two morphisms followed by the canonical pairing. -/
+/-- `tensorPairing` is natural. -/
 theorem tensorPairing_comp_tensorHom
     {A A' B B' : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)}
     (a : A ⟶ A') (b : B ⟶ B') :
@@ -303,8 +244,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   (f : RingedToposHom X Y)
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] in
-/-- The unit of the extension-restriction adjunction followed by the restriction of the counit of
-Tag 03D7 is the counit of the adjunction of Tag 03D3. -/
+/-- The unit of extension of scalars followed by the counit of `f^* ⊣ f_*` is the counit of `f⁻¹ ⊣
+f_*`. -/
 theorem structureAdjunction_unit_comp_restrictScalars_map_counit
     (M : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     (DCAG.SheafOfModules.RingedToposPullback.structureAdjunction f).unit.app
@@ -321,7 +262,7 @@ theorem structureAdjunction_unit_comp_restrictScalars_map_counit
 
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] in
-/-- The counit of the adjunction of Tag 03D3 on underlying sheaves of sets. -/
+/-- The counit of `f⁻¹ ⊣ f_*` for modules is that for sheaves of sets. -/
 theorem moduleSheafFunctor_map_inverseImageAdjDirectImageModules_counit
     (F : _root_.SheafOfModules.{w}
       (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))) :
@@ -341,9 +282,29 @@ theorem moduleSheafFunctor_map_inverseImageAdjDirectImageModules_counit
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] in
 open DCAG.SheafOfModules.RingedToposPullback DCAG.SheafOfModules in
-/-- **Steps 4 to 6 of the chain of Tag 03EL, inverted, at the tensor product of the two counits
-of Tag 03D7**: the pairing of `f⁻¹f_*M` and `f⁻¹f_*N` they produce is the product of the two
-counits of the adjunction of topoi followed by the canonical pairing of `M` and `N`. -/
+/-- The counit of `f^* ⊣ f_*` takes `1 ⊗ c` to the value of the counit of `f⁻¹ ⊣ f_*` at `c`. -/
+private theorem counit_val_app_unit (U : X.Cᵒᵖ)
+    (P : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    (c : (Sheaf.sectionsFunctor X.J U).obj (Sheaf.moduleSheaf
+      (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
+      ((inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj
+        ((pushforwardModules f).obj P)))) :
+    ((pullbackAdjPushforwardModules f).counit.app P).val.app U
+        (((structureAdjunction f).unit.app
+          ((inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj
+            ((pushforwardModules f).obj P))).val.app U c) =
+      (Sheaf.sectionsFunctor X.J U).map
+        (f.toToposHom.adj.counit.app
+          (Sheaf.moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O) P)) c :=
+  (congrArg (fun φ ↦ φ.val.app U c)
+    (structureAdjunction_unit_comp_restrictScalars_map_counit f P)).trans
+    (congrArg (fun φ ↦ (Sheaf.sectionsFunctor X.J U).map φ c)
+      (moduleSheafFunctor_map_inverseImageAdjDirectImageModules_counit f
+        ((_root_.SheafOfModules.restrictScalars f.fSharpInverseImage).obj P)))
+
+omit [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] in
+open DCAG.SheafOfModules.RingedToposPullback DCAG.SheafOfModules in
+/-- The pairing of the tensor product of two counits. -/
 theorem invChainPairing_counit_tensorHom_counit
     (M N : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     (invChainPairing f ((pushforwardModules f).obj M) ((pushforwardModules f).obj N) (M ⊗ N)
@@ -362,23 +323,6 @@ theorem invChainPairing_counit_tensorHom_counit
       (pullbackAdjPushforwardModules f).counit.app N) U a b
   unfold pairingApp at h1
   rw [h1]
-  have hc : ∀ (P : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
-      (c : (Sheaf.sectionsFunctor X.J U).obj (Sheaf.moduleSheaf
-        (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
-        ((inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj
-          ((pushforwardModules f).obj P)))),
-      ((pullbackAdjPushforwardModules f).counit.app P).val.app U
-          (((structureAdjunction f).unit.app
-            ((inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj
-              ((pushforwardModules f).obj P))).val.app U c) =
-        (Sheaf.sectionsFunctor X.J U).map
-          (f.toToposHom.adj.counit.app
-            (Sheaf.moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O) P)) c :=
-    fun P c ↦ (congrArg (fun φ ↦ φ.val.app U c)
-      (structureAdjunction_unit_comp_restrictScalars_map_counit f P)).trans
-      (congrArg (fun φ ↦ (Sheaf.sectionsFunctor X.J U).map φ c)
-        (moduleSheafFunctor_map_inverseImageAdjDirectImageModules_counit f
-          ((_root_.SheafOfModules.restrictScalars f.fSharpInverseImage).obj P)))
   have e1 := tensorHom_val_app_toSheafify ((pullbackAdjPushforwardModules f).counit.app M)
     ((pullbackAdjPushforwardModules f).counit.app N) U
     (((structureAdjunction f).unit.app ((inverseImageModules f.toToposHom
@@ -387,7 +331,8 @@ theorem invChainPairing_counit_tensorHom_counit
     (((structureAdjunction f).unit.app ((inverseImageModules f.toToposHom
       (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj ((pushforwardModules f).obj N))).val.app
         U b)
-  have e2 := toSheafify_tmul_congr (A := M) (B := N) U (hc M a) (hc N b)
+  have e2 := toSheafify_tmul_congr (A := M) (B := N) U (counit_val_app_unit f U M a)
+    (counit_val_app_unit f U N b)
   refine (e1.trans e2).trans ?_
   have e4 := sectionsFunctor_map_prodMap_comp_apply
     (f.toToposHom.adj.counit.app (Sheaf.moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O) M))
@@ -397,10 +342,26 @@ theorem invChainPairing_counit_tensorHom_counit
   exact (canonicalPairing_apply M N U _ _).symm.trans e4.symm
 
 open DCAG.SheafOfModules.RingedToposPullback DCAG.SheafOfModules in
-/-- **The tensorator of the direct image on canonical pairings.** The canonical pairing of `f_*M`
-and `f_*N` into their tensor product, followed by the tensorator `μ : f_*M ⊗ f_*N ⟶ f_*(M ⊗ N)`,
-is the direct image of the canonical pairing of `M` and `N`, read through the product
-comparison of the direct image: informally `μ(m ⊗ n) = m ⊗ n`. -/
+/-- The pairing of `f_* M ⊗ f_* N ⟶ f_*(M ⊗ N)` is adjoint to that of the counits. -/
+private theorem pullbackTensorStep2_μ
+    (M N : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
+    pullbackTensorStep2 f ((pushforwardModules f).obj M) ((pushforwardModules f).obj N)
+        (M ⊗ N) (Functor.LaxMonoidal.μ (pushforwardModules f) M N) =
+      (pullbackTensorStep3 f ((pushforwardModules f).obj M) ((pushforwardModules f).obj N)
+        (M ⊗ N)).symm (invChainPairing f ((pushforwardModules f).obj M)
+          ((pushforwardModules f).obj N) (M ⊗ N)
+          ((pullbackAdjPushforwardModules f).counit.app M ⊗ₘ
+            (pullbackAdjPushforwardModules f).counit.app N)) := by
+  refine (Equiv.eq_symm_apply _).mp ?_
+  refine Eq.trans ?_ (homEquiv_comparison_comp f ((pushforwardModules f).obj M)
+    ((pushforwardModules f).obj N) (M ⊗ N) ((pullbackAdjPushforwardModules f).counit.app M ⊗ₘ
+      (pullbackAdjPushforwardModules f).counit.app N))
+  unfold pushforwardModulesLaxMonoidal
+  rw [Adjunction.rightAdjointLaxMonoidal_μ, delta_pullbackMonoidal]
+  rfl
+
+open DCAG.SheafOfModules.RingedToposPullback DCAG.SheafOfModules in
+/-- The structure morphism `f_* M ⊗ f_* N ⟶ f_*(M ⊗ N)` takes `a ⊗ b` to `a ⊗ b`. -/
 theorem prodComparison_comp_tensorPairing_comp_μ
     (M N : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     prodComparison f.toToposHom.pushforward
@@ -423,20 +384,6 @@ theorem prodComparison_comp_tensorPairing_comp_μ
         (bilinearEquivTensorSheafHom_symm_naturality
           (hA := (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).property)
           (𝟙 _) (Functor.LaxMonoidal.μ (pushforwardModules f) M N)))
-  have h23 : pullbackTensorStep2 f ((pushforwardModules f).obj M) ((pushforwardModules f).obj N)
-        (M ⊗ N) (Functor.LaxMonoidal.μ (pushforwardModules f) M N) =
-      (pullbackTensorStep3 f ((pushforwardModules f).obj M) ((pushforwardModules f).obj N)
-        (M ⊗ N)).symm (invChainPairing f ((pushforwardModules f).obj M)
-          ((pushforwardModules f).obj N) (M ⊗ N)
-          ((pullbackAdjPushforwardModules f).counit.app M ⊗ₘ
-            (pullbackAdjPushforwardModules f).counit.app N)) := by
-    refine (Equiv.eq_symm_apply _).mp ?_
-    refine Eq.trans ?_ (homEquiv_comparison_comp f ((pushforwardModules f).obj M)
-      ((pushforwardModules f).obj N) (M ⊗ N) ((pullbackAdjPushforwardModules f).counit.app M ⊗ₘ
-        (pullbackAdjPushforwardModules f).counit.app N))
-    unfold pushforwardModulesLaxMonoidal pushforwardLaxMonoidal
-    rw [Adjunction.rightAdjointLaxMonoidal_μ, delta_monoidal]
-    rfl
   have h3 := inverseImageBilinearEquiv_apply_coe_eq_unit_comp f.toToposHom
     (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)
     ((pushforwardModules f).obj M) ((pushforwardModules f).obj N)
@@ -449,17 +396,15 @@ theorem prodComparison_comp_tensorPairing_comp_μ
   have key := f.toToposHom.adj.prodComparison_comp_unit_comp_map_prodMap_counit
     (Sheaf.moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O) M)
     (Sheaf.moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O) N)
-  refine (congrArg (_ ≫ ·) (h12.symm.trans ((congrArg Subtype.val h23).trans h3))).trans ?_
+  refine (congrArg (_ ≫ ·) (h12.symm.trans
+    ((congrArg Subtype.val (pullbackTensorStep2_μ f M N)).trans h3))).trans ?_
   refine Eq.trans ?_ ((congrArg (· ≫ f.toToposHom.pushforward.map
     (canonicalPairing (A := X.O.obj) (DCAG.SheafOfModules.Tensor.ringSheaf X.O).property
       M N)) key).trans
       (Category.id_comp _))
   exact comp_comp_map_comp_comp f.toToposHom.pushforward _ _ _ _ _
 
-/-- **The unit of the lax monoidal structure of the direct image is the structure map.** On
-underlying sheaves of sets, `ε : O_D ⟶ f_*O_C` is the direct-image form `f♯` of the structure
-map: it is the transpose along Tag 03D7 of the comparison `ν : f^*O_D ≅ O_C`, whose transpose is
-the inverse-image form of `f♯`, and the two forms of `f♯` are adjunct. -/
+/-- The structure morphism `O_D ⟶ f_* O_C` is `f♯` on the sheaves of sets. -/
 theorem moduleSheafFunctor_map_ε :
     (Sheaf.moduleSheafFunctor (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).map
         (Functor.LaxMonoidal.ε (pushforwardModules f)) = fSharpSet f :=
@@ -496,8 +441,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   (hτ : fSharpSetComp φ ψ ≫
       τ.hom.app (Sheaf.ringSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) = fSharpSet χ)
 
-/-- The product comparison of the composite direct image, written as the two product
-comparisons in succession. -/
+/-- The comparison of products for `ψ_* φ_*`. -/
 abbrev compProdComparison
     (M N : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     ψ.toToposHom.pushforward.obj (φ.toToposHom.pushforward.obj
@@ -519,9 +463,7 @@ abbrev compProdComparison
       (φ.toToposHom.pushforward.obj
         (Sheaf.moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O) N))
 
-/-- The composite tensorator followed by the comparison, on the canonical pairing read through
-the product comparison of the composite direct image: it is `τ` followed by the direct image
-along `χ` of the canonical pairing. -/
+/-- The structure morphism of `ψ_* φ_*` on the pairings. -/
 theorem compProdComparison_comp_tensorPairing_comp_μ_comp
     (M N : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     compProdComparison φ ψ M N ≫
@@ -547,8 +489,7 @@ omit [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})]
   [Z.J.HasSheafCompose (forget AddCommGrpCat.{w''})]
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
   [HasWeakSheafify Z.J AddCommGrpCat.{w''}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{w''}] in
-/-- The product comparison of the composite direct image is carried by `τ` to the product
-comparison of the direct image along `χ`. -/
+/-- The isomorphism `τ` respects the comparisons of products. -/
 theorem compProdComparison_comp_prodMap
     (M N : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     compProdComparison φ ψ M N ≫
@@ -562,9 +503,7 @@ theorem compProdComparison_comp_prodMap
   rw [compProdComparison, ← prodComparison_comp, prodComparison_natural_of_natTrans]
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}] in
-/-- The tensor product of the two components of the comparison followed by the tensorator of
-`χ_*`, on the canonical pairing read through the product comparison of the composite direct
-image: it is `τ` followed by the direct image along `χ` of the canonical pairing. -/
+/-- The structure morphism of `χ_*` on the pairings. -/
 theorem compProdComparison_comp_tensorPairing_comp_tensorHom_comp_μ
     (M N : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     compProdComparison φ ψ M N ≫
@@ -586,11 +525,7 @@ theorem compProdComparison_comp_tensorPairing_comp_tensorHom_comp_μ
     (compProdComparison_comp_prodMap φ ψ χ τ M N)
     (prodComparison_comp_tensorPairing_comp_μ χ M N)
 
-/-- **The comparison `ψ_*φ_* ≅ χ_*` is compatible with the tensorators.** The tensorator of the
-composite direct image, `μ_ψ` followed by `ψ_*` of `μ_φ`, is carried by the comparison to the
-tensorator of `χ_*`. Both sides are morphisms out of a tensor product, so they are compared on
-the canonical pairing, where the tensorators become direct images of canonical pairings and the
-comparison becomes `τ`, natural in the module and so compatible with the product comparisons. -/
+/-- The isomorphism `ψ_* φ_* ≅ χ_*` respects the structure morphisms of tensor products. -/
 theorem pushforwardModulesCompIso_μ
     (M N : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     Functor.LaxMonoidal.μ (pushforwardModules ψ) ((pushforwardModules φ).obj M)
@@ -606,9 +541,7 @@ theorem pushforwardModulesCompIso_μ
   exact (compProdComparison_comp_tensorPairing_comp_μ_comp φ ψ χ τ hτ M N).trans
     (compProdComparison_comp_tensorPairing_comp_tensorHom_comp_μ φ ψ χ τ hτ M N).symm
 
-/-- **The comparison `ψ_*φ_* ≅ χ_*` is compatible with the units.** On underlying sheaves of sets
-the unit of each direct image is its structure map, and the comparison is `τ`, so this is the
-hypothesis that `τ` carries the composite structure map to the structure map of `χ`. -/
+/-- The isomorphism `ψ_* φ_* ≅ χ_*` respects the structure morphisms of the units. -/
 theorem pushforwardModulesCompIso_ε :
     Functor.LaxMonoidal.ε (pushforwardModules ψ) ≫
         (pushforwardModules ψ).map (Functor.LaxMonoidal.ε (pushforwardModules φ)) ≫
@@ -621,9 +554,7 @@ theorem pushforwardModulesCompIso_ε :
     moduleSheafFunctor_map_pushforwardModulesCompIso_hom_app, moduleSheafFunctor_map_ε]
   exact (Category.assoc _ _ _).symm.trans hτ
 
-/-- **The comparison `ψ_*φ_* ≅ χ_*` of direct images of sheaves of modules is a monoidal natural
-transformation**, for the composite lax monoidal structure on `φ_* ⋙ ψ_*` and the lax monoidal
-structure on `χ_*`, each of them the right adjoint of the monoidal pullback of Tag 03EL. -/
+/-- The isomorphism `ψ_* φ_* ≅ χ_*` is monoidal. -/
 instance isMonoidal_pushforwardModulesCompIso_hom :
     NatTrans.IsMonoidal (pushforwardModulesCompIso φ ψ χ τ hτ).hom where
   unit := (Category.assoc _ _ _).trans (pushforwardModulesCompIso_ε φ ψ χ τ hτ)

@@ -2,27 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveBundle/SectionsEquivBaseChangeIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.TautologicalDatumBaseChangeSpec
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleQuotients.Basic
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.ProjectiveBundle.ClassifiesDescent.Uniqueness
 public import SchemeTheory.Divisors.ProjectiveBundle.SectionsEquivBaseChange
+public import SchemeTheory.Divisors.ProjectiveBundle.TautologicalBaseChange
 
 /-!
-# The bijection of Tag 0B3V and base change, along an arbitrary identification `ℰ' ≅ g^*ℰ`
+# Base change of the bijection between sections and invertible quotients
 
-Let `g : X ⟶ Y` be a morphism of schemes, `ℰ` a quasi-coherent `𝒪_Y`-module and `ℰ'` a
-quasi-coherent `𝒪_X`-module with an identification `ℰ' ≅ g^*ℰ`.  If a section `σ'` of
-`𝐏(ℰ') ⟶ X` lies over a section `σ` of `𝐏(ℰ) ⟶ Y` along the base-change morphism
-`𝐏(ℰ') ⟶ 𝐏(ℰ)`, then the invertible quotient of `ℰ'` classified by `σ'` is the base change of the
-one classified by `σ`, read along the identification.
+Let `g : X ⟶ Y` be a morphism of schemes, `E` a quasi-coherent module on `Y` and `E' ≅ g^*E`. If a
+section `σ'` of `𝐏(E') ⟶ X` lies over a section `σ` of `𝐏(E) ⟶ Y`, then the invertible quotient
+given by `σ'` is the base change of the one given by `σ`.
 
 ## Main results
 
-* `DCAG.RelativeProj.classifies_of_comp_projectiveBundleBaseChange`: the classification
-  statement for an arbitrary tautological datum on `𝐏(ℰ)` and its base change.
+* `DCAG.RelativeProj.classifies_of_comp_projectiveBundleBaseChange`: the statement for a
+  tautological datum and its base change.
 * `DCAG.RelativeProj.projectiveBundleSectionsEquiv_baseChange_of_iso`: the statement for the
-  canonical bijections.
+  bijection between sections and classes of invertible quotients.
 
 ## References
 
@@ -40,9 +43,9 @@ namespace DCAG.RelativeProj
 variable {X Y : Scheme.{u}} (g : X ⟶ Y) (E : Y.Modules) [E.IsQuasicoherent]
   (E' : X.Modules) [E'.IsQuasicoherent] (hE : E' ≅ (Scheme.Modules.pullback g).obj E)
 
-/-- The identification of `ℰ'` with `σ'^*b^*π^*ℰ`, through the base-change identification of
-the pulled-back modules and a section `σ'` lying over `σ`, is `ℰ' ≅ g^*ℰ` followed by the pullback
-along `g` of the identification of `ℰ` with `σ^*π^*ℰ`. -/
+/-- Let `σ'` lie over `σ`. The isomorphism of `E'` with the pullback of `E` along `X ⟶ 𝐏(E') ⟶ 𝐏(E)
+⟶ Y` is `E' ≅ g^*E` followed by the pullback along `g` of the isomorphism of `E` with its pullback
+along `Y ⟶ 𝐏(E) ⟶ Y`. -/
 @[reassoc] theorem key_coherence_of_iso (σ : Y ⟶ projectiveBundle Y E)
     (hσ : σ ≫ projectiveBundleToBase Y E = 𝟙 Y) (σ' : X ⟶ projectiveBundle X E')
     (hσ' : σ' ≫ projectiveBundleToBase X E' = 𝟙 X)
@@ -71,8 +74,8 @@ along `g` of the identification of `ℰ` with `σ^*π^*ℰ`. -/
     (projectiveBundleToBase X E') (projectiveBundleBaseChange g E E' hE) hσ hσ'
     (projectiveBundleBaseChange_comp_projectiveBundleToBase g E E' hE) comm E
 
-/-- **A section lying over a section classifies the base change of the quotient it lies over**,
-for the base change of an arbitrary tautological datum along `ℰ' ≅ g^*ℰ`. -/
+/-- A section that lies over `σ` classifies the base change of the quotient given by `σ`, for the
+base change of a tautological datum. -/
 theorem classifies_of_comp_projectiveBundleBaseChange (D : TautologicalDatum Y E)
     (σ : Y ⟶ projectiveBundle Y E) (hσ : σ ≫ projectiveBundleToBase Y E = 𝟙 Y)
     (σ' : X ⟶ projectiveBundle X E') (hσ' : σ' ≫ projectiveBundleToBase X E' = 𝟙 X)
@@ -99,7 +102,7 @@ theorem classifies_of_comp_projectiveBundleBaseChange (D : TautologicalDatum Y E
     ((whisker_eq _ ((Scheme.Modules.pullback g).map_comp _ _)).trans
       (whisker_eq _ (whisker_eq _ ((Scheme.Modules.pullback g).map_comp _ _))))).symm
 
-/-- The classification statement on isomorphism classes. -/
+/-- The statement of `classifies_of_comp_projectiveBundleBaseChange` for isomorphism classes. -/
 theorem sectionsMap_of_comp_projectiveBundleBaseChange (D : TautologicalDatum Y E)
     (σ : Y ⟶ projectiveBundle Y E) (hσ : σ ≫ projectiveBundleToBase Y E = 𝟙 Y)
     (σ' : X ⟶ projectiveBundle X E') (hσ' : σ' ≫ projectiveBundleToBase X E' = 𝟙 X)
@@ -109,9 +112,8 @@ theorem sectionsMap_of_comp_projectiveBundleBaseChange (D : TautologicalDatum Y 
   ((D.baseChange g E E' hE).sectionsMap_eq_iff _ _).2
     (classifies_of_comp_projectiveBundleBaseChange g E E' hE D σ hσ σ' hσ' comm)
 
-/-- **The bijection of Tag 0B3V is compatible with base change along an arbitrary
-identification `ℰ' ≅ g^*ℰ`**: a section of `𝐏(ℰ') ⟶ X` lying over a section `σ` of
-`𝐏(ℰ) ⟶ Y` goes to the base change of the class `σ` goes to. -/
+/-- The bijection between sections and classes of invertible quotients maps a section of `𝐏(E') ⟶ X`
+that lies over `σ` to the base change of the class given by `σ`. -/
 theorem projectiveBundleSectionsEquiv_baseChange_of_iso (σ : Y ⟶ projectiveBundle Y E)
     (hσ : σ ≫ projectiveBundleToBase Y E = 𝟙 Y)
     (σ' : X ⟶ projectiveBundle X E') (hσ' : σ' ≫ projectiveBundleToBase X E' = 𝟙 X)

@@ -2,73 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistMapsInvertible/Absolute.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import SchemeTheory.ConstructionsOfSchemes.ProjInvertibleLocus.Trivialization
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwistMono.Basic
 public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Local
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The twists on an absolute `Proj` are invertible when the ring is generated in degree one
 
-Let `S` be a nonnegatively graded commutative ring. The twisting sheaf `𝒪(c)` on `Proj S` is
-trivialized on the standard open `D₊(pq)` whenever `p` and `q` are homogeneous with
-`deg p = deg q + d` and `c = nd`; that is
-`DCAG.AlgebraicGeometry.ProjInvertibleLocus.ratioOverIsoUnit`. When the ratio locus `W_d` is all
-of `Proj S` — in particular when `S` is generated in degree one over `S₀`, by
-`DCAG.AlgebraicGeometry.ProjTwistMono.ratioLocus_eq_top_of_adjoin_coe_degree_one` — those
-standard opens cover `Proj S`, so every `𝒪(nd)` is trivial near every point and hence invertible.
+Let `S` be a nonnegatively graded commutative ring. If the ratio locus `W_d` is all of `Proj S`, in
+particular if `S` is generated in degree one over `S₀`, then every twist `𝒪(nd)` on `Proj S` is
+invertible.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TwistMapsInvertible.exists_mem_restrict_isoUnit_twistingSheaf`: at a
-  point of the ratio locus `W_d`, the twist `𝒪(nd)` is trivial on a standard open neighbourhood.
-* `exists_mem_restrict_isoUnit_twistingSheaf_of_adjoin`, in the same namespace:
-  under generation in degree one, every `𝒪(n)` is trivial near every point, with no restriction on
-  the twist index.
-* `DCAG.AlgebraicGeometry.TwistMapsInvertible.isInvertibleModule_twistingSheaf_of_adjoin`:
-  **every twist on `Proj S` is an invertible `𝒪`-module when `S` is generated in degree one over
-  its degree-zero part.** This is Tag 01MW at `d = 1` and `Y = Proj S`, stated on `Proj S` itself
-  rather than on the pullback to an open subscheme.
-
-## Overlap with a sibling result
-
-`DCAG.TwistFlatness.isInvertible_twistingSheaf_of_adjoin_degree_one`
-(`library/SchemeTheory/ConstructionsOfSchemes/TwistFlatness/Basic.lean`) proves the same absolute
-conclusion for `DCAG.SheafOfModules.IsInvertible` — the
-repository's *other* class carrying the Tag 01CS label — by a different route, namely
-`DCAG.SheafDescent.isInvertible_of_trivialization` over the whole family of ratio opens at once.
-`isInvertibleModule_twistingSheaf_of_adjoin` below is the same statement for
-`AlgebraicGeometry.SheafOfModules.IsInvertible`, which is the class
-`DCAG.Ample.IsInvertibleModule` abbreviates and the one Tag 01MW is stated in; the two classes
-are distinct constants, so each spelling needs its own declaration. It is **not** what the relative
-statement of Tag 01O4 consumes: that consumes the *pointwise, restriction-level* trivialization
-`exists_mem_restrict_isoUnit_twistingSheaf_of_adjoin`, because the descent is performed once, on
-the relative `Proj`, rather than twice. Should the two be unified, the pointwise form is the one to
-keep: global invertibility is recovered from it in one line, while recovering it from global
-invertibility costs a round trip through Tag 0B8M.
-
-## Implementation notes
-
-The trivialization is read off the ratio locus pointwise rather than as a covering family, which
-is why no descent and no indexing type appears: `ratioOverIsoUnit` lives on the slice site, and
-`DCAG.AlgebraicGeometry.TwistMapsInvertible.restrictIsoUnitOfOverIsoUnit` moves it to the open
-subscheme. `library/SchemeTheory/ConstructionsOfSchemes/ProjInvertibleLocus/Trivialization.lean`
-records that
-building the trivialization directly on the open subscheme does not work, so going through the
-slice site is not a detour.
-
-The twist index is carried as an independent variable `c` with the hypothesis `c = n * d`, exactly
-as `ratioOverIsoUnit` carries it, so that the statement applies to `d * n` and to `n * d` alike.
-At `d = 1` the hypothesis is discharged for `c = n` and the twist index is unrestricted; this is
-why degree-one generation gives all the twists and not only a divisible subfamily.
-
-The transparency attributes are the ones the absolute-twist files need: the sheaf of rings over
-which the twists are modules is `ProjectiveSpectrum.Proj.structureSheaf` composed with the
-forgetful functor, while `AlgebraicGeometry.Scheme.Modules` of `Proj S` is indexed by that
-scheme's own `ringCatSheaf`, and the two are `rfl`-equal only once those wrappers are reducible.
+* `DCAG.AlgebraicGeometry.TwistMapsInvertible.exists_mem_restrict_isoUnit_twistingSheaf`: Every
+  point of the ratio locus `W_d` has a standard open neighbourhood on which the twist `𝒪(nd)` is
+  trivial.
+* `exists_mem_restrict_isoUnit_twistingSheaf_of_adjoin`: For a graded ring generated in degree one
+  over its part of degree zero, every twist is trivial near every point.
+* `DCAG.AlgebraicGeometry.TwistMapsInvertible.isInvertibleModule_twistingSheaf_of_adjoin`: Every
+  twist on `Proj S` is invertible if `S` is generated in degree one over `S₀`.
 
 ## References
 
@@ -95,9 +54,8 @@ attribute [local instance_reducible] ProjectiveSpectrum.top
 variable {A : Type u} {σ : Type w} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-/-- **At a point of the ratio locus `W_d`, the twist `𝒪(nd)` is trivial on a standard open
-neighbourhood.** The point omits a product `pq` with `deg p = deg q + d`, and `𝒪(nd)` is
-trivialized on `D₊(pq)` by `(p/q)^n`. -/
+/-- Every point of the ratio locus `W_d` has a standard open neighbourhood on which the twist
+`𝒪(nd)` is trivial. -/
 theorem exists_mem_restrict_isoUnit_twistingSheaf {d : ℕ} {n c : ℤ} (hc : (n : ℤ) * d = c)
     {x : AlgebraicGeometry.Proj 𝒜} (hx : x ∈ ProjShared.ratioLocus 𝒜 d) :
     ∃ V : (AlgebraicGeometry.Proj 𝒜).Opens, x ∈ V ∧
@@ -106,12 +64,11 @@ theorem exists_mem_restrict_isoUnit_twistingSheaf {d : ℕ} {n c : ℤ} (hc : (n
         SheafOfModules.unit V.toScheme.ringCatSheaf) := by
   obtain ⟨e, f, g, hf, hg, hfx, hgx⟩ := (ProjShared.mem_ratioLocus_iff 𝒜 d x).mp hx
   exact ⟨ProjectiveSpectrum.basicOpen 𝒜 (f * g),
-    fun hmul => (x.isPrime.mem_or_mem hmul).elim hfx hgx,
+    fun hmul ↦ (x.isPrime.mem_or_mem hmul).elim hfx hgx,
     ⟨restrictIsoUnitOfOverIsoUnit _ _ (ratioOverIsoUnit 𝒜 hf hg hc)⟩⟩
 
-/-- **Under generation in degree one every twist is trivial near every point**, with no
-restriction on the twist index: the degree-one ratio locus is all of `Proj S`, and at `d = 1`
-every integer `n` is of the form `nd`. -/
+/-- For a graded ring generated in degree one over its part of degree zero, every twist is trivial
+near every point. -/
 theorem exists_mem_restrict_isoUnit_twistingSheaf_of_adjoin
     (hgen : Algebra.adjoin (𝒜 0) (𝒜 1 : Set A) = ⊤) (n : ℤ)
     (x : AlgebraicGeometry.Proj 𝒜) :
@@ -123,10 +80,8 @@ theorem exists_mem_restrict_isoUnit_twistingSheaf_of_adjoin
     ((ProjTwistMono.ratioLocus_eq_top_of_adjoin_coe_degree_one 𝒜 hgen 1).ge
       (TopologicalSpace.Opens.mem_top x))
 
-/-- **Every twist on `Proj S` is invertible when `S` is generated in degree one over `S₀`.**
-Tag 01MW at `d = 1` and `Y = Proj S`, stated on `Proj S` itself: the standard opens `D₊(f)` for
-`f` homogeneous of degree one cover `Proj S` and trivialize every `𝒪(n)`. -/
-@[ega "II 2.6.1" "more general", ega "II 3.2.5" "special case"]
+/-- Every twist on `Proj S` is invertible if `S` is generated in degree one over `S₀`. See also
+[EGA, II 2.6.1], [EGA, II 3.2.5]. -/
 theorem isInvertibleModule_twistingSheaf_of_adjoin
     (hgen : Algebra.adjoin (𝒜 0) (𝒜 1 : Set A) = ⊤) (n : ℤ) :
     DCAG.Ample.IsInvertibleModule (AlgebraicGeometry.Proj 𝒜) (twistingSheaf 𝒜 n) :=
@@ -134,5 +89,3 @@ theorem isInvertibleModule_twistingSheaf_of_adjoin
     (exists_mem_restrict_isoUnit_twistingSheaf_of_adjoin 𝒜 hgen n)
 
 end DCAG.AlgebraicGeometry.TwistMapsInvertible
-
-end

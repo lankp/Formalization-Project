@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.Basic
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.LocusOpen
 public import TriangulatedCategories.Generation.Generators
@@ -48,8 +51,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -73,7 +74,7 @@ theorem perf_of_compl_boundedFibreLocus_eq_empty {Y : AlgebraicSpaces B S hS}
     (DCAG.Perfectness.fibreBoundedSomeClosed_iff.2 fun y _ ↦ ?_)
   obtain ⟨t, ht, ht'⟩ := mem_boundedFibreLocus_iff_exists.1 <|
     (Set.compl_empty_iff.1 h).ge (Set.mem_univ y)
-  exact ⟨t, ht, ht'.1⟩
+  exact ⟨t, ht, ht'.dbqc⟩
 
 /-- The pullback of a morphism with perfect cone has perfect cone (Stacks, Tag 08H6). -/
 theorem trW_pull_map {Y Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) {A A' : D B S hS Y} (φ : A ⟶ A')

@@ -2,64 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Slicing/SectionsRingOnSubsetFunctorial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import SchemeTheory.MoreOnGroupoidSchemes.FlatBaseChangeOnIntersection
 
 /-!
-# Functoriality of the sections on a subset
-
-`AlgebraicGeometry.Scheme.sectionsRingOnSubset` assigns to a scheme `X` and a subset `E ⊆ X` the
-ring of sections of the inverse image of the structure sheaf on `E`. This file makes that
-assignment contravariantly functorial in the scheme: a morphism `f : X ⟶ Y` and subsets
-`E ⊆ Y`, `E' ⊆ X` with `E' ⊆ f⁻¹(E)` induce a ring map
-`Γ(E, 𝒪_Y|_E) ⟶ Γ(E', 𝒪_X|_{E'})`, compatibly with identities and composition. In particular an
-isomorphism of schemes carrying `E'` into `E` induces an isomorphism of the two rings of
-sections.
+# Functoriality of the ring of functions on a subset
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.sectionsRingOnSubsetMap` is the induced map on sections over a subset.
-* `AlgebraicGeometry.subsetBaseMap` is the restriction of the continuous map underlying a morphism
-  of schemes to a pair of subsets.
-* `AlgebraicGeometry.schemeSheafHom` is the comparison map `𝒪_Y ⟶ f_* 𝒪_X` read as a morphism of
-  sheaves.
-* `AlgebraicGeometry.inverseImageAdjointHom` and `AlgebraicGeometry.inverseImageSheafMap` are the
-  two sides of the adjunction producing the induced map.
-
-## Main results
-
-* `AlgebraicGeometry.Scheme.topToSubset_comp_sectionsRingOnSubsetMap`: pulling a global function
-  back along `f` and restricting it to `E'` is restricting it to `E` and then applying the induced
-  map.
-* `AlgebraicGeometry.Scheme.stageToSubset_comp_sectionsRingOnSubsetMap`: the same statement with
-  the global functions replaced by the functions on a member of a family of opens containing the
-  subset, that is on a stage of `AlgebraicGeometry.Scheme.sectionsRingDiagram`.
-* `AlgebraicGeometry.Scheme.sectionsRingOnSubsetMap_id` and
-  `AlgebraicGeometry.Scheme.sectionsRingOnSubsetMap_comp`: functoriality.
-
-## Implementation notes
-
-The subset is a `Set`, not an `Opens`. The inverse image of the structure sheaf along the
-inclusion `i_E : E ↪ X` of an arbitrary subset is the sheaf pullback
-`TopCat.Sheaf.pullback CommRingCat i_E`, the sheafification of a left Kan extension, and
-`AlgebraicGeometry.Scheme.sectionsRingOnSubset` is its value at the total open `⊤` of `E`. There
-is no formula for an element of it, so the induced map is produced by the adjunction
-`TopCat.Sheaf.pullbackPushforwardAdjunction`.
-
-Write `r : E' ⟶ E` for the restriction of `f` to the two subsets. The identities
-`r ≫ i_E = i_{E'} ≫ f`, the functoriality of `Opens.map` and of `TopCat.Sheaf.pushforward` on
-compositions, and `(Opens.map r).obj ⊤ = ⊤` all hold by `rfl`, so the sheaf
-`(i_E)_* r_* (i_{E'})^* 𝒪_X` on `Y` is the sheaf `f_* (i_{E'})_* (i_{E'})^* 𝒪_X` with no
-transport. These identities are definitional but not syntactic, so the equations between the two
-readings of a sheaf are proved in term mode rather than by `rw`.
+* `AlgebraicGeometry.Scheme.sectionsRingOnSubsetMap`: the homomorphism `Γ(E, 𝒪_Y) ⟶ Γ(E', 𝒪_X)` of a
+  morphism `f : X ⟶ Y` with `f(E') ⊆ E`.
 
 ## References
 
-* [Stacks Project, Tag 0APJ](https://stacks.math.columbia.edu/tag/0APJ)
 * [Stacks Project, Tag 0API](https://stacks.math.columbia.edu/tag/0API)
+* [Stacks Project, Tag 0APJ](https://stacks.math.columbia.edu/tag/0APJ)
 -/
 
 @[expose] public section
@@ -72,28 +33,18 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### The restriction of a morphism to a pair of subsets -/
-
-/-- The restriction of the continuous map underlying a morphism of schemes `f : X ⟶ Y` to a
-subset `E' ⊆ X` mapping into a subset `E ⊆ Y`. -/
+/-- The map `E' ⟶ E` of a morphism `f : X ⟶ Y` with `f(E') ⊆ E`. -/
 def subsetBaseMap {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Set Y) (E' : Set X)
     (h : E' ⊆ f.base ⁻¹' E) : TopCat.of E' ⟶ TopCat.of E :=
   TopCat.ofHom ⟨fun x ↦ ⟨f.base x.1, h x.2⟩, by fun_prop⟩
 
-/-! ### The comparison map of sheaves -/
-
-/-- The comparison map `𝒪_Y ⟶ f_* 𝒪_X` of a morphism of schemes, read as a morphism of sheaves of
-commutative rings on `Y`. -/
+/-- The morphism of sheaves `𝒪_Y ⟶ f_* 𝒪_X`. -/
 def schemeSheafHom {X Y : Scheme.{u}} (f : X ⟶ Y) :
     Y.toSheafedSpace.sheaf ⟶
       (TopCat.Sheaf.pushforward CommRingCat.{u} f.base).obj X.toSheafedSpace.sheaf :=
   ObjectProperty.homMk f.c
 
-/-- The morphism `𝒪_Y ⟶ (i_E)_* r_* (i_{E'})^* 𝒪_X` adjoint to
-`AlgebraicGeometry.inverseImageSheafMap`: the comparison map of `f` followed by the unit of the
-inverse-image adjunction on `E'`, pushed forward along `f`. The target is the sheaf
-`f_* (i_{E'})_* (i_{E'})^* 𝒪_X`, read through the definitional identity
-`r ≫ i_E = i_{E'} ≫ f`. -/
+/-- The morphism of sheaves `𝒪_Y ⟶ f_*(𝒪_X|_{E'})`. -/
 def inverseImageAdjointHom {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Set Y) (E' : Set X)
     (h : E' ⊆ f.base ⁻¹' E) :
     Y.toSheafedSpace.sheaf ⟶
@@ -107,9 +58,7 @@ def inverseImageAdjointHom {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Set Y) (E' : Se
       ((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
         (DCAG.subsetInclusion (TopCat.of X) E')).unit.app X.toSheafedSpace.sheaf)
 
-/-- The map of sheaves on `E` from the inverse image of `𝒪_Y` to the pushforward along the
-restriction `r : E' ⟶ E` of the inverse image of `𝒪_X`, adjoint to
-`AlgebraicGeometry.inverseImageAdjointHom`. -/
+/-- The morphism of sheaves `𝒪_Y|_E ⟶ f_*(𝒪_X|_{E'})` on `E`. -/
 def inverseImageSheafMap {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Set Y) (E' : Set X)
     (h : E' ⊆ f.base ⁻¹' E) :
     (TopCat.Sheaf.pullback CommRingCat.{u}
@@ -124,9 +73,7 @@ def inverseImageSheafMap {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Set Y) (E' : Set 
             (DCAG.subsetInclusion (TopCat.of X) E')).obj X.toSheafedSpace.sheaf))).symm
     (inverseImageAdjointHom f E E' h)
 
-/-- The defining property of `AlgebraicGeometry.inverseImageSheafMap`: composing it, pushed
-forward to `Y`, with the unit of the inverse-image adjunction on `E` gives
-`AlgebraicGeometry.inverseImageAdjointHom`. -/
+/-- `inverseImageSheafMap` is adjoint to `inverseImageAdjointHom`. -/
 lemma unit_comp_inverseImageSheafMap {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Set Y) (E' : Set X)
     (h : E' ⊆ f.base ⁻¹' E) :
     (TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
@@ -141,8 +88,7 @@ lemma unit_comp_inverseImageSheafMap {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Set Y
             (DCAG.subsetInclusion (TopCat.of X) E')).obj
               X.toSheafedSpace.sheaf))).apply_symm_apply (inverseImageAdjointHom f E E' h)
 
-/-- The adjoint morphisms compose: the comparison map of `g` followed by the pushforward along
-`g` of the map of sheaves for `f` is the comparison map of `f ≫ g`. -/
+/-- `inverseImageAdjointHom` of a composition. -/
 lemma inverseImageAdjointHom_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (EZ : Set Z)
     (EY : Set Y) (EX : Set X) (h₁ : EY ⊆ g.base ⁻¹' EZ) (h₂ : EX ⊆ f.base ⁻¹' EY) :
     inverseImageAdjointHom g EZ EY h₁ ≫
@@ -155,7 +101,7 @@ lemma inverseImageAdjointHom_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ 
     (congrArg (TopCat.Sheaf.pushforward CommRingCat.{u} g.base).map
       (unit_comp_inverseImageSheafMap f EY EX h₂))
 
-/-- The maps of sheaves compose. -/
+/-- `inverseImageSheafMap` of a composition. -/
 lemma inverseImageSheafMap_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (EZ : Set Z)
     (EY : Set Y) (EX : Set X) (h₁ : EY ⊆ g.base ⁻¹' EZ) (h₂ : EX ⊆ f.base ⁻¹' EY) :
     inverseImageSheafMap g EZ EY h₁ ≫
@@ -178,7 +124,7 @@ lemma inverseImageSheafMap_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
                     X.toSheafedSpace.sheaf)))).symm
       (inverseImageAdjointHom_comp f g EZ EY EX h₁ h₂))
 
-/-- The map of sheaves attached to an identity is an identity. -/
+/-- `inverseImageSheafMap` of the identity. -/
 lemma inverseImageSheafMap_id {X : Scheme.{u}} (E : Set X)
     (h : E ⊆ (𝟙 X : X ⟶ X).base ⁻¹' E) :
     inverseImageSheafMap (𝟙 X) E E h = 𝟙 _ :=
@@ -186,32 +132,26 @@ lemma inverseImageSheafMap_id {X : Scheme.{u}} (E : Set X)
     (TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
       (DCAG.subsetInclusion (TopCat.of X) E)) X.toSheafedSpace.sheaf
 
-/-! ### The induced map on the sections over a subset -/
-
-/-- The map on sections over a subset induced by a morphism of schemes `f : X ⟶ Y` and subsets
-`E ⊆ Y` and `E' ⊆ X` with `E' ⊆ f⁻¹(E)`: the restriction along `f` of a section of the inverse
-image of `𝒪_Y` on `E` to a section of the inverse image of `𝒪_X` on `E'`. -/
+/-- The homomorphism `Γ(E, 𝒪_Y) ⟶ Γ(E', 𝒪_X)` of a morphism `f : X ⟶ Y` with `f(E') ⊆ E`. -/
 def Scheme.sectionsRingOnSubsetMap {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Set Y) (E' : Set X)
     (h : E' ⊆ f.base ⁻¹' E) : Y.sectionsRingOnSubset E ⟶ X.sectionsRingOnSubset E' :=
   (inverseImageSheafMap f E E' h).hom.app (op ⊤)
 
-/-- The induced map does not depend on the morphism beyond its value, so a provable equality of
-morphisms may be substituted even though the containment hypotheses differ. -/
+/-- `sectionsRingOnSubsetMap` of equal morphisms. -/
 lemma Scheme.sectionsRingOnSubsetMap_congr {X Y : Scheme.{u}} {f f' : X ⟶ Y} (e : f = f')
     (E : Set Y) (E' : Set X) (h : E' ⊆ f.base ⁻¹' E) (h' : E' ⊆ f'.base ⁻¹' E) :
     Scheme.sectionsRingOnSubsetMap f E E' h = Scheme.sectionsRingOnSubsetMap f' E E' h' := by
   subst e
   rfl
 
-/-- The map on the sections over `E` induced by the identity of `X` is the identity. -/
+/-- `sectionsRingOnSubsetMap` of the identity. -/
 @[simp]
 lemma Scheme.sectionsRingOnSubsetMap_id {X : Scheme.{u}} (E : Set X)
     (h : E ⊆ (𝟙 X : X ⟶ X).base ⁻¹' E) :
     Scheme.sectionsRingOnSubsetMap (𝟙 X) E E h = 𝟙 (X.sectionsRingOnSubset E) :=
   congrArg (fun z ↦ z.hom.app (op ⊤)) (inverseImageSheafMap_id E h)
 
-/-- The map on the sections over subsets induced by a composite `f ≫ g` is the composite of the
-maps induced by `g` and by `f`. -/
+/-- `sectionsRingOnSubsetMap` of a composition. -/
 @[reassoc]
 lemma Scheme.sectionsRingOnSubsetMap_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     (EZ : Set Z) (EY : Set Y) (EX : Set X) (h₁ : EY ⊆ g.base ⁻¹' EZ)
@@ -220,10 +160,7 @@ lemma Scheme.sectionsRingOnSubsetMap_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g 
       Scheme.sectionsRingOnSubsetMap (f ≫ g) EZ EX (fun _ hx ↦ h₁ (h₂ hx)) :=
   congrArg (fun z ↦ z.hom.app (op ⊤)) (inverseImageSheafMap_comp f g EZ EY EX h₁ h₂)
 
-/-! ### Compatibility with the restriction maps from an open -/
-
-/-- The restriction of a global function to a subset is the value at `⊤` of the unit of the
-inverse-image adjunction. -/
+/-- Restriction of global functions to `E` is the unit of the adjunction for the inverse image. -/
 lemma Scheme.topToSubset_eq_unit_app (X : Scheme.{u}) (E : Set X) :
     X.topToSubset E =
       ((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
@@ -240,8 +177,7 @@ lemma Scheme.topToSubset_eq_unit_app (X : Scheme.{u}) (E : Set X) :
   rw [Scheme.topToSubset, hid]
   exact Category.comp_id _
 
-/-- Pulling a global function of `Y` back along `f` and restricting it to `E'` is restricting it
-to `E` and then applying the induced map. -/
+/-- `sectionsRingOnSubsetMap` commutes with the restriction of global functions. -/
 @[reassoc]
 lemma Scheme.topToSubset_comp_sectionsRingOnSubsetMap {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Set Y)
     (E' : Set X) (h : E' ⊆ f.base ⁻¹' E) :
@@ -250,16 +186,14 @@ lemma Scheme.topToSubset_comp_sectionsRingOnSubsetMap {X Y : Scheme.{u}} (f : X 
   rw [Y.topToSubset_eq_unit_app E, X.topToSubset_eq_unit_app E']
   exact congrArg (fun z ↦ z.hom.app (op ⊤)) (unit_comp_inverseImageSheafMap f E E' h)
 
-/-- A composite of a naturality square with a commuting triangle. -/
+/-- Composition of two commutative squares. -/
 private lemma comp_assoc_of_naturality {C : Type*} [Category C] {A M N N' B D : C}
     {a : A ⟶ M} {pm : M ⟶ N} {t : N ⟶ B} {tA : M ⟶ N'} {qm : N' ⟶ B} {c : A ⟶ D}
     {b : D ⟶ N'} (hnat : pm ≫ t = tA ≫ qm) (key : a ≫ tA = c ≫ b) :
     (a ≫ pm) ≫ t = c ≫ b ≫ qm := by
   rw [Category.assoc, hnat, ← Category.assoc, key, Category.assoc]
 
-/-- The induced map is compatible with the restrictions from a family of opens containing the
-subset: restricting a function on a member `U i` of such a family to `E` and then applying the
-induced map is pulling it back to `f⁻¹(U i)` and restricting that to `E'`. -/
+/-- `sectionsRingOnSubsetMap` commutes with the restriction of functions from opens `U i ⊇ E`. -/
 lemma Scheme.stageToSubset_comp_sectionsRingOnSubsetMap {X Y : Scheme.{u}} (f : X ⟶ Y)
     {I : Type u} (U : I → Y.Opens) (E : Set Y) (hE : ∀ i, E ⊆ U i) (E' : Set X)
     (h : E' ⊆ f.base ⁻¹' E) (i : intersectionIndex U) :
@@ -286,7 +220,5 @@ lemma Scheme.stageToSubset_comp_sectionsRingOnSubsetMap {X Y : Scheme.{u}} (f : 
   exact comp_assoc_of_naturality hnat key
 
 end AlgebraicGeometry
-
-end
 
 end

@@ -2,32 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProperGeomConnected/Sections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Properties
-public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.AlgebraicGeometry.Scheme
 
 /-!
-# Idempotent sections and disjoint open covers
-
-Two facts about the structure sheaf of a scheme `X`, both instances of the correspondence
-between idempotents of `Γ(X, U)` and decompositions of `U` into two disjoint opens.
-
-* An idempotent section over a preconnected nonempty open is `0` or `1`.
-* If `U : ι → X.Opens` is a pairwise disjoint family of opens covering `X`, then restriction is a
-  bijection `Γ(X, ⊤) ≃ ∀ i, Γ(X, U i)`.
+# Idempotent sections and disjoint covers
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProperGeomConnected.eq_zero_of_isIdempotentElem_of_basicOpen_eq_bot`:
-  an idempotent section with empty nonvanishing locus is `0`.
-* `DCAG.AlgebraicGeometry.ProperGeomConnected.isIdempotentElem_eq_zero_or_one`: an idempotent
-  section over a preconnected open is `0` or `1`.
-* `DCAG.AlgebraicGeometry.ProperGeomConnected.bijective_piRestrict`: for a pairwise disjoint
-  open cover, restriction of global sections to the members is bijective.
+In the namespace `DCAG.AlgebraicGeometry.ProperGeomConnected`:
+
+* `eq_zero_of_isIdempotentElem_of_basicOpen_eq_bot`: an idempotent section that is a unit nowhere is
+  `0`.
+* `isIdempotentElem_eq_zero_or_one`: an idempotent section over a connected open is `0` or `1`.
+* `bijective_piRestrict`: for a cover by disjoint opens, `Γ(X, ⊤)` is the product of the rings of
+  sections over them.
 
 ## References
 

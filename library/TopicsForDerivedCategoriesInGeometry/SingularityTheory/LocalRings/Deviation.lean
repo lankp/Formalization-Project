@@ -58,6 +58,11 @@ decomposition of the Poincaré series of the residue field ([Avr98, Remark 7.1.1
 noncomputable def deviation (n : ℕ) : ℤ :=
   productExponent (poincareSeries R (ResidueField R)) n
 
+/-- The deviations are the exponents of the Poincaré series of the residue field. -/
+theorem deviation_eq_productExponent (n : ℕ) :
+    deviation R n = productExponent (poincareSeries R (ResidueField R)) n :=
+  rfl
+
 /-- The Poincaré series of the residue field has constant coefficient `1`. -/
 @[simp]
 theorem constantCoeff_poincareSeries_residueField :

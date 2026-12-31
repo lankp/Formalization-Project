@@ -103,6 +103,12 @@ def singleMk (e : ρ) : ((HomologicalComplex.single (ModuleCat.{u} C) (ComplexSh
     ρ).X 0 :=
   (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 ρ).inv e
 
+/-- `singleMk e` is the image of `e` under the inverse of the isomorphism of the term in degree `0`
+with `ρ`. -/
+lemma singleMk_eq (e : ρ) :
+    singleMk e = (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 ρ).inv e :=
+  rfl
+
 private lemma exists_tmul_mk_one_eq {N : ModuleCat.{u} R} (e : ρ)
     (he : ∀ x : ρ, ∃ r : R, x = j r • e) (z : (ρ ⊗ (extendScalars j).obj N : ModuleCat.{u} C)) :
     ∃ m : N, e ⊗ₜ[C] ExtendScalars.mk j 1 m = z := by

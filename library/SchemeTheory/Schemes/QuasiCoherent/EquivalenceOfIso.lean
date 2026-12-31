@@ -2,35 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QuasiCoherent/EquivalenceOfIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineComparisonTransport
 
 /-!
-# The equivalence of quasi-coherent modules attached to an isomorphism of schemes
-
-An isomorphism of schemes `e : X ≅ Y` induces an equivalence
-`QCoh(𝒪_X) ≌ QCoh(𝒪_Y)` between the categories of quasi-coherent modules.
+# Quasi-coherent modules on isomorphic schemes
 
 ## Main definitions
 
-* `AlgebraicGeometry.quasicoherentModulesEquivOfSchemeIso` — the equivalence of categories of
-  quasi-coherent modules induced by an isomorphism of schemes.
-
-## Implementation notes
-
-Both `e.hom` and `e.inv` are isomorphisms, hence open immersions, so restriction of modules
-along them is defined and the two restrictions are mutually inverse equivalences of the
-categories of *all* modules: this is `DCAG.DerivedQCoh.modulesRestrictionEquivalence`.
-Restriction along an open immersion preserves quasi-coherence
-(`AlgebraicGeometry.Scheme.Modules.isQuasicoherent_restrictFunctor`), so that equivalence
-restricts to the quasi-coherent full subcategories by
-`DCAG.DerivedQCoh.liftObjectPropertyEquivalence`.
-
-The direction of the induced functor is the one of the *direct* image: the functor of the
-equivalence is restriction along `e.inv`, which sends a module on `X` to a module on `Y`.
+* `AlgebraicGeometry.quasicoherentModulesEquivOfSchemeIso`: an isomorphism `e : X ≅ Y` gives an
+  equivalence `QCoh(𝒪_X) ≌ QCoh(𝒪_Y)`, the restriction along `e.inv`, which is the direct image.
 -/
 
 @[expose] public section
@@ -41,9 +26,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **An isomorphism of schemes induces an equivalence of the categories of quasi-coherent
-modules.** The functor is restriction of modules along `e.inv` and its inverse is restriction
-along `e.hom`. -/
+/-- The equivalence of categories of quasi-coherent modules of an isomorphism `e` of schemes: the
+restriction along `e.inv`, with inverse the restriction along `e.hom`. -/
 noncomputable def quasicoherentModulesEquivOfSchemeIso {X Y : Scheme.{u}} (e : X ≅ Y) :
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory ≌
       (SheafOfModules.isQuasicoherent Y.ringCatSheaf).FullSubcategory :=
@@ -55,5 +39,3 @@ noncomputable def quasicoherentModulesEquivOfSchemeIso {X Y : Scheme.{u}} (e : X
     (fun N hN ↦ @Scheme.Modules.isQuasicoherent_restrictFunctor X Y e.hom hhom N hN)
 
 end AlgebraicGeometry
-
-end

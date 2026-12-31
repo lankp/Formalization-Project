@@ -2,99 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Henselian/PermanenceOfProperties/NormalityAndDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.FlatnessAndReducedness
+import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
+import SchemeTheory.PropertiesOfSchemes.Normal
+import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+import Preliminaries.MoreOnAlgebra.WeaklyEtale.Descent
 import Preliminaries.MoreOnAlgebra.Properties.PrincipalOpens.GeometricBranches
-import Mathlib.Order.CompletePartialOrder
-import Mathlib.RingTheory.Regular.RegularSequence
-import Mathlib.Algebra.Order.Floor.Extended
-import Mathlib.Algebra.Order.Interval.Basic
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.Analysis.SpecialFunctions.Bernstein
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Combinatorics.Enumerative.DyckWord
-import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-import Mathlib.Data.NNRat.Floor
-import Mathlib.Data.Nat.Choose.Multinomial
-import Mathlib.Geometry.Euclidean.Altitude
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Height.NumberField
-import Mathlib.NumberTheory.Height.Projectivization
-import Mathlib.NumberTheory.LucasLehmer
-import Mathlib.NumberTheory.SelbergSieve
-import Mathlib.RingTheory.Radical.NatInt
-import Mathlib.Tactic.Echelon.Zsqrtd
-import Mathlib.Tactic.NormNum.Irrational
-import Mathlib.Tactic.NormNum.IsCoprime
-import Mathlib.Tactic.NormNum.IsSquare
-import Mathlib.Tactic.NormNum.LegendreSymbol
-import Mathlib.Tactic.NormNum.ModEq
-import Mathlib.Tactic.NormNum.NatFib
-import Mathlib.Tactic.NormNum.NatLog
-import Mathlib.Tactic.NormNum.NatSqrt
-import Mathlib.Tactic.NormNum.Ordinal
-import Mathlib.Tactic.NormNum.Parity
-import Mathlib.Tactic.NormNum.Prime
-import Mathlib.Tactic.NormNum.RealSqrt
-import Mathlib.Topology.Sheaves.Init
-import Preliminaries.CommutativeAlgebra.Depth.Nakayama
+import Preliminaries.CommutativeAlgebra.Etale.IndEtaleUniverse
+public import Mathlib.Algebra.Category.Ring.FinitePresentation
+public import Mathlib.LinearAlgebra.FreeProduct.Basic
+public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
+public import Mathlib.RingTheory.Unramified.LocalStructure
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
+public import Preliminaries.CommutativeAlgebra.KrullDimension.GoingUpGoingDown
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.PermanenceOfProperties
+public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.FlatnessAndReducedness
 
 /-!
 # Permanence under henselization: normality and dimension
 
-Stacks Project, Chapter 15 "More on Algebra". The tags treated here are
-
-06DI, 06LK, and the first preliminaries for 06LJ.
-
-## Tag 06DI — Normality of henselizations
-
-A local ring is a normal domain if and only if its henselization is a normal domain, and if and
-only if any strict henselization associated to a separable closure of its residue field is a
-normal domain.
-
-### Main definitions
-
-Henselizations and strict henselizations are expressed by
-`IsLocalRing.IsHenselization`.
-
-### Implementation notes
-
-A normal domain is expressed as the conjunction of `IsDomain` and `IsIntegrallyClosed`. The
-strict henselization is represented as a henselization whose prescribed residue field is a
-separable closure of the residue field of the base local ring.
-
-### References
+## References
 
 * [Stacks Project, Tag 06DI](https://stacks.math.columbia.edu/tag/06DI)
-
-## Tag 06LK — Krull dimension of henselizations
-
-The Krull dimension of a local ring agrees with the Krull dimensions of its henselization and
-its strict henselization.
-
-### Main definitions
-
-There are no new definitions.
-
-### Implementation notes
-
-Henselizations are represented by `IsLocalRing.IsHenselization`. A strict henselization is a
-henselization whose residue field is a separable closure of the residue field of the original
-ring. The chain of equalities in the source is represented by a conjunction of two equalities.
-
-### References
-
 * [Stacks Project, Tag 06LK](https://stacks.math.columbia.edu/tag/06LK)
-
-## Tag 06LJ — Preliminaries
-
-The first private lemmas used for Tag 06LJ: Noetherianity of henselizations, their
-maximal-ideal-adic completions, and flatness of these completions. The theorem itself is in
-`Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.NoetherianCompletions`.
+* [Stacks Project, Tag 06LJ](https://stacks.math.columbia.edu/tag/06LJ)
 -/
 
 @[expose] public section
@@ -105,42 +40,25 @@ section
 
 section
 
-@[expose] public section
+section
 
 open CategoryTheory IsLocalRing
 
 universe u v
 
-public lemma ringKrullDim_le_of_ind_etale
-    (R H : Type u) [CommRing R] [CommRing H] [Algebra R H]
-    (hind : (CommAlgCat.etale.{u} R).ind.{u} (CommAlgCat.of R H)) :
-    ringKrullDim H ≤ ringKrullDim R := by
-  rw [ringKrullDim, ringKrullDim]
-  have h := Order.krullDim_le_of_krullDim_preimage_le'
-    (m := 0) (PrimeSpectrum.comap (algebraMap R H))
-      (fun _ _ hxy => Ideal.comap_mono hxy)
-  suffices hf : ∀ p : PrimeSpectrum R,
-      Order.krullDim (PrimeSpectrum.comap (algebraMap R H) ⁻¹' {p}) ≤ (0 : WithBot ℕ∞) by
-    convert h hf using 1
-    simp
-  intro p
-  apply Order.krullDim_nonpos_iff_forall_isMax.mpr
-  intro q q' hqq'
-  by_contra hnle
-  obtain ⟨x, hxq', hxq⟩ := Set.not_subset.mp hnle
-  obtain ⟨J, _, _, pres, hstage⟩ := hind
+/-- An element of the larger prime that comes from a term of the system lies in the smaller prime.
+-/
+private theorem mem_of_le_of_mem_colimit {R H : Type u} [CommRing R] [CommRing H] [Algebra R H]
+    {p : PrimeSpectrum R}
+    {q q' : (↑(Set.preimage (β := PrimeSpectrum R) (PrimeSpectrum.comap (algebraMap R H)) {p}) :
+      Type u)} (hqq' : q ≤ q') {x : H} (hxq' : x ∈ (↑(↑q' : PrimeSpectrum H).asIdeal : Set H))
+    (hxq : x ∉ (↑(↑q : PrimeSpectrum H).asIdeal : Set H)) {J : Type u} [SmallCategory J]
+    {pres : Limits.ColimitPresentation (C := CommAlgCat R) J ↧H}
+    (hstage : ∀ (i : J), CommAlgCat.etale R (pres.diag.obj i)) {j : J}
+    {ψ : (CommAlgCat.of R (Polynomial R)) ⟶ pres.diag.obj j}
+    (hψ : ψ ≫ { pt := ↧H, ι := pres.ι : Limits.Cocone pres.diag }.ι.app j = (CommAlgCat.ofHom
+      (Polynomial.aeval x))) : False := by
   let P : CommAlgCat R := CommAlgCat.of R (Polynomial R)
-  let a : P ⟶ CommAlgCat.of R H := CommAlgCat.ofHom (Polynomial.aeval x)
-  let : Fact (Cardinal.aleph0.{u}).IsRegular := Cardinal.fact_isRegular_aleph0
-  have : CategoryTheory.IsFinitelyPresentable.{u} P := by
-    refine (CategoryTheory.isCardinalPresentable_iff_of_isEquivalence P Cardinal.aleph0
-      (commAlgCatEquivUnder (CommRingCat.of R)).functor).mp ?_
-    apply CommRingCat.isFinitelyPresentable_under
-    change (algebraMap R (Polynomial R)).FinitePresentation
-    rw [RingHom.finitePresentation_algebraMap]
-    infer_instance
-  obtain ⟨j, ψ, hψ⟩ := CategoryTheory.IsFinitelyPresentable.exists_hom_of_isColimit
-    pres.isColimit a
   let y : pres.diag.obj j := ψ.hom Polynomial.X
   have hy : (pres.ι.app j).hom y = x := by
     change (CommAlgCat.Hom.hom (ψ ≫ pres.ι.app j)) Polynomial.X = x
@@ -164,7 +82,41 @@ public lemma ringKrullDim_le_of_ind_etale
   have hyq' : y ∈ Q' := by simpa [Q', hy] using hxq'
   exact (hQQ' ▸ hyq' : y ∈ Q)
 
-public lemma ringKrullDim_le_of_faithfullyFlat
+/-- If `H` is a filtered colimit of étale `R`-algebras, then `dim H ≤ dim R`. -/
+lemma ringKrullDim_le_of_ind_etale
+    (R H : Type u) [CommRing R] [CommRing H] [Algebra R H]
+    (hind : (CommAlgCat.etale.{u} R).ind.{u} (CommAlgCat.of R H)) :
+    ringKrullDim H ≤ ringKrullDim R := by
+  rw [ringKrullDim, ringKrullDim]
+  have h := Order.krullDim_le_of_krullDim_preimage_le'
+    (m := 0) (PrimeSpectrum.comap (algebraMap R H))
+      (fun _ _ hxy ↦ Ideal.comap_mono hxy)
+  suffices hf : ∀ p : PrimeSpectrum R,
+      Order.krullDim (PrimeSpectrum.comap (algebraMap R H) ⁻¹' {p}) ≤ (0 : WithBot ℕ∞) by
+    convert h hf using 1
+    simp
+  intro p
+  apply Order.krullDim_nonpos_iff_forall_isMax.mpr
+  intro q q' hqq'
+  by_contra hnle
+  obtain ⟨x, hxq', hxq⟩ := Set.not_subset.mp hnle
+  obtain ⟨J, _, _, pres, hstage⟩ := hind
+  let P : CommAlgCat R := CommAlgCat.of R (Polynomial R)
+  let a : P ⟶ CommAlgCat.of R H := CommAlgCat.ofHom (Polynomial.aeval x)
+  let : Fact (Cardinal.aleph0.{u}).IsRegular := Cardinal.fact_isRegular_aleph0
+  have : CategoryTheory.IsFinitelyPresentable.{u} P := by
+    refine (CategoryTheory.isCardinalPresentable_iff_of_isEquivalence P Cardinal.aleph0
+      (commAlgCatEquivUnder (CommRingCat.of R)).functor).mp ?_
+    apply CommRingCat.isFinitelyPresentable_under
+    change (algebraMap R (Polynomial R)).FinitePresentation
+    rw [RingHom.finitePresentation_algebraMap]
+    infer_instance
+  obtain ⟨j, ψ, hψ⟩ := CategoryTheory.IsFinitelyPresentable.exists_hom_of_isColimit
+    pres.isColimit a
+  exact mem_of_le_of_mem_colimit hqq' hxq' hxq hstage hψ
+
+/-- If `B` is faithfully flat over `A`, then `dim A ≤ dim B`. -/
+lemma ringKrullDim_le_of_faithfullyFlat
     (A B : Type*) [CommRing A] [CommRing B] [Algebra A B]
     [Module.FaithfullyFlat A B] : ringKrullDim A ≤ ringKrullDim B := by
   apply ringKrullDim_le_of_goingDown (algebraMap A B) ?_
@@ -190,7 +142,7 @@ section
 
 section
 
-@[expose] public section
+section
 
 open IsLocalRing
 open scoped TensorProduct
@@ -201,14 +153,14 @@ private theorem isNoetherianRing_of_henselization.{u, v}
     (L : Type v) [Field L] [Algebra (ResidueField R) L]
     [IsHenselization R L S] [IsNoetherianRing S] : IsNoetherianRing R := by
   have := IsHenselization.faithfullyFlat (R := R) (L := L) (Rh := S)
-  exact descent_noetherian (algebraMap R S)
+  exact RingHom.FaithfullyFlat.isNoetherianRing (algebraMap R S)
     (RingHom.faithfullyFlat_algebraMap_iff.mpr inferInstance) inferInstance
 
 private theorem adicCompletion_isNoetherianRing_of_fg
     {R : Type*} [CommRing R] [IsLocalRing R] (hfg : (maximalIdeal R).FG) :
     IsNoetherianRing (AdicCompletion (maximalIdeal R) R) := by
   have := AdicCompletion.isLocalRing_of_fg hfg
-  apply complete_local_ring_noetherian
+  apply isNoetherianRing_of_isAdicComplete_maximalIdeal
   · exact AdicCompletion.isAdicComplete_of_fg hfg
   · rw [AdicCompletion.maximalIdeal_eq_map_of_fg hfg]
     exact hfg.map _
@@ -231,52 +183,43 @@ private theorem exists_adicCompletion_equiv_of_quotient_equiv
     ∃ e : AdicCompletion I R ≃+* AdicCompletion J S,
       ∀ x : R, e (algebraMap R (AdicCompletion I R) x) =
         algebraMap S (AdicCompletion J S) (f x) := by
-  classical
-  choose e he using he
-  have hnaturality {m n : ℕ} (hmn : m ≤ n) (x : R ⧸ I ^ n) :
-      e m (Ideal.Quotient.factorPow I hmn x) =
-        Ideal.Quotient.factorPow J hmn (e n x) := by
-    obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
-    simp only [Ideal.Quotient.factorPow, Ideal.Quotient.factor_mk, he]
-  have hmap (n : ℕ) (x : AdicCompletion I R) :
-      AdicCompletion.evalₐ J n (adicCompletionMap f I J hIJ x) =
-        e n (AdicCompletion.evalₐ I n x) := by
-    rw [adicCompletionMap_evalₐ]
-    obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ I n x)
-    rw [← hr, Ideal.quotientMap_mk, he]
-  let g : AdicCompletion J S →+* AdicCompletion I R :=
-    AdicCompletion.liftRingHom I
-      (fun n => (e n).symm.toRingHom.comp (AdicCompletion.evalₐ J n).toRingHom)
-      (fun {m n} hmn => by
-        ext x
-        apply (e m).injective
-        change e m (Ideal.Quotient.factorPow I hmn
-            ((e n).symm (AdicCompletion.evalₐ J n x))) =
-          e m ((e m).symm (AdicCompletion.evalₐ J m x))
-        rw [hnaturality, RingEquiv.apply_symm_apply, RingEquiv.apply_symm_apply,
-          AdicCompletion.factorPow_evalₐ])
-  have hg (n : ℕ) (x : AdicCompletion J S) :
-      AdicCompletion.evalₐ I n (g x) = (e n).symm (AdicCompletion.evalₐ J n x) :=
-    AdicCompletion.evalₐ_liftRingHom I _ _ n x
-  have hleft : Function.LeftInverse g (adicCompletionMap f I J hIJ) := by
-    intro x
-    apply AdicCompletion.ext_evalₐ
-    intro n
-    rw [hg, hmap, RingEquiv.symm_apply_apply]
-  have hright : Function.RightInverse g (adicCompletionMap f I J hIJ) := by
-    intro x
-    apply AdicCompletion.ext_evalₐ
-    intro n
-    rw [hmap, hg, RingEquiv.apply_symm_apply]
-  refine ⟨RingEquiv.ofBijective (adicCompletionMap f I J hIJ)
-    ⟨hleft.injective, hright.surjective⟩, fun x => ?_⟩
-  apply AdicCompletion.ext_evalₐ
-  intro n
-  change AdicCompletion.evalₐ J n (adicCompletionMap f I J hIJ
-    (algebraMap R (AdicCompletion I R) x)) = _
-  rw [hmap]
-  simpa only [AdicCompletion.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply,
-    AdicCompletion.evalₐ_of] using he n x
+  refine ⟨RingEquiv.ofBijective _
+    (DCAG.AdicCompletion.adicCompletionMap_bijective_of_quotientMap_pow_bijective f I J hIJ
+      fun n ↦ ?_), RingHom.congr_fun (adicCompletionMap_comp_algebraMap f I J hIJ)⟩
+  obtain ⟨e, he⟩ := he n
+  have h : ⇑(Ideal.quotientMap (J ^ n) f (Ideal.map_le_iff_le_comap.mp
+      ((Ideal.map_pow f I n).trans_le (Ideal.pow_right_mono hIJ n)))) = e := by
+    funext x
+    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
+    exact (he x).symm
+  rw [h]
+  exact e.bijective
+
+open CategoryTheory CategoryTheory.Limits in
+/-- The ranges of the maps to a colimit of algebras generate it. -/
+private theorem iSup_range_eq_top_of_isColimit
+    {R : Type*} [CommRing R] {J : Type*} [Category J] {F : J ⥤ CommAlgCat R} {c : Cocone F}
+    (hc : IsColimit c) : ⨆ j, (show F.obj j →ₐ[R] c.pt from (c.ι.app j).hom).range = ⊤ := by
+  let g (j : J) : F.obj j →ₐ[R] c.pt := (c.ι.app j).hom
+  let U : Subalgebra R c.pt := ⨆ j, (g j).range
+  have hmem (j : J) (y : F.obj j) : (c.ι.app j).hom y ∈ U :=
+    le_iSup (fun j ↦ (g j).range) j ⟨y, rfl⟩
+  let d : Cocone F :=
+    { pt := CommAlgCat.of R U
+      ι.app j := CommAlgCat.ofHom ((c.ι.app j).hom.codRestrict U (hmem j))
+      ι.naturality i j f := by
+        apply CommAlgCat.hom_ext
+        ext a
+        exact Subtype.ext (ConcreteCategory.congr_hom (c.w f) a) }
+  have hid : hc.desc d ≫ CommAlgCat.ofHom U.val = 𝟙 _ := by
+    refine hc.hom_ext fun j ↦ ?_
+    rw [← Category.assoc, hc.fac, Category.comp_id]
+    apply CommAlgCat.hom_ext
+    ext a
+    rfl
+  refine eq_top_iff.mpr fun z _ ↦ ?_
+  have hz : U.val ((hc.desc d).hom z) = z := ConcreteCategory.congr_hom hid z
+  exact hz ▸ ((hc.desc d).hom z).property
 
 open CategoryTheory CategoryTheory.Limits in
 private theorem exists_rep_fin_of_isColimit
@@ -291,34 +234,14 @@ private theorem exists_rep_fin_of_isColimit
     have hle {i j : J} (f : i ⟶ j) : T i ≤ T j := by
       rintro y ⟨a, rfl⟩
       exact ⟨(F.map f).hom a, ConcreteCategory.congr_hom (c.w f) a⟩
-    exact fun i j => ⟨IsFiltered.max i j,
+    exact fun i j ↦ ⟨IsFiltered.max i j,
       hle (IsFiltered.leftToMax i j), hle (IsFiltered.rightToMax i j)⟩
-  have htop : ⨆ j, T j = ⊤ := by
-    let U := ⨆ j, T j
-    have hmem (j : J) (y : F.obj j) : (c.ι.app j).hom y ∈ U :=
-      le_iSup T j ⟨y, rfl⟩
-    let d : Cocone F :=
-      { pt := CommAlgCat.of R U
-        ι.app j := CommAlgCat.ofHom ((c.ι.app j).hom.codRestrict U (hmem j))
-        ι.naturality i j f := by
-          apply CommAlgCat.hom_ext
-          ext a
-          exact Subtype.ext (ConcreteCategory.congr_hom (c.w f) a) }
-    have hid : hc.desc d ≫ CommAlgCat.ofHom U.val = 𝟙 _ := by
-      refine hc.hom_ext fun j => ?_
-      rw [← Category.assoc, hc.fac, Category.comp_id]
-      apply CommAlgCat.hom_ext
-      ext a
-      rfl
-    refine eq_top_iff.mpr fun z _ => ?_
-    have hz : U.val ((hc.desc d).hom z) = z := ConcreteCategory.congr_hom hid z
-    exact hz ▸ ((hc.desc d).hom z).property
   have hrep (z : c.pt) : ∃ j, z ∈ T j := by
-    have hz : z ∈ (↑(⨆ j, T j) : Set c.pt) := by rw [htop]; trivial
+    have hz : z ∈ (↑(⨆ j, T j) : Set c.pt) := iSup_range_eq_top_of_isColimit hc ▸ trivial
     rw [Subalgebra.coe_iSup_of_directed hdir] at hz
     obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hz
     exact ⟨j, hj⟩
-  choose j hj using fun i => hrep (x i)
+  choose j hj using fun i ↦ hrep (x i)
   obtain ⟨k, hk⟩ := hdir.finset_le (Finset.univ.image j)
   have hmem (i : Fin n) : x i ∈ T k :=
     hk (j i) (Finset.mem_image_of_mem j (Finset.mem_univ i)) (hj i)
@@ -340,7 +263,7 @@ private theorem flat_of_ind_etale_of_flat
   let : Algebra (pres.diag.obj j) S := φ.toRingHom.toAlgebra
   let : Module (pres.diag.obj j) M := Module.compHom M φ.toRingHom
   have htower : IsScalarTower R (pres.diag.obj j) M :=
-    ⟨fun r s m => by
+    ⟨fun r s m ↦ by
       change φ (r • s) • m = r • (φ s • m)
       rw [map_smul, smul_assoc]⟩
   have : Algebra.Etale R (pres.diag.obj j) := hpres j
@@ -351,7 +274,7 @@ private theorem flat_of_ind_etale_of_flat
     simpa only [φ, hb] using hx
   obtain ⟨k, coeff, y, hy, hcoeff⟩ :=
     Module.Flat.iff_forall_isTrivialRelation.mp hflat hrel
-  refine ⟨k, fun i q => φ (coeff i q), y, ?_, ?_⟩
+  refine ⟨k, fun i q ↦ φ (coeff i q), y, ?_, ?_⟩
   · intro i
     exact hy i
   · intro q
@@ -374,7 +297,7 @@ private theorem residueField_map_bijective_of_isHenselization.{u}
 private theorem isSepClosed_of_ringEquiv {K L : Type*} [Field K] [Field L]
     [IsSepClosed K] (e : K ≃+* L) : IsSepClosed L := by
   let : Algebra K L := e.toRingHom.toAlgebra
-  have : Algebra.IsAlgebraic K L := ⟨fun x =>
+  have : Algebra.IsAlgebraic K L := ⟨fun x ↦
     (show x = algebraMap K L (e.symm x) by simp [RingHom.algebraMap_toAlgebra]) ▸
       isAlgebraic_algebraMap (e.symm x)⟩
   exact Algebra.IsAlgebraic.isSepClosed (F := K) (E := L)
@@ -404,11 +327,11 @@ private theorem henselization_maximalIdeal_fg_and_quotient_equiv.{u, v}
       residueField_map_bijective_of_isHenselization
       (IsHenselization.ind_etale_of_universe_le (R := R) K) ⟨e, he⟩
   refine ⟨hm ▸ (maximalIdeal R).fg_of_isNoetherianRing.map _,
-    hms ▸ (maximalIdeal R).fg_of_isNoetherianRing.map _, fun n => ?_⟩
+    hms ▸ (maximalIdeal R).fg_of_isNoetherianRing.map _, fun n ↦ ?_⟩
   have hn : (maximalIdeal R ^ n).map (algebraMap R Rh) = maximalIdeal Rh ^ n := by
     rw [Ideal.map_pow, hm]
   refine ⟨(RingEquiv.ofBijective _ (hq n)).trans
-    (Ideal.quotientEquivAlgOfEq Rh hn).toRingEquiv, fun x => ?_⟩
+    (Ideal.quotientEquivAlgOfEq Rh hn).toRingEquiv, fun x ↦ ?_⟩
   change (Ideal.quotientEquivAlgOfEq Rh hn)
     (Ideal.Quotient.mk _ (algebraMap R Rh x)) = _
   exact Ideal.quotientEquivAlgOfEq_mk Rh hn _
@@ -455,7 +378,7 @@ private theorem henselization_completion_equiv_and_flat.{u}
   have := adicCompletion_isNoetherianRing_of_fg hfg
   have hfaith : Module.FaithfullyFlat S (AdicCompletion (maximalIdeal S) S) :=
     Module.FaithfullyFlat.of_flat_of_isLocalHom
-  refine ⟨descent_noetherian (algebraMap S (AdicCompletion (maximalIdeal S) S))
+  refine ⟨RingHom.FaithfullyFlat.isNoetherianRing (algebraMap S (AdicCompletion (maximalIdeal S) S))
     (RingHom.faithfullyFlat_algebraMap_iff.mpr hfaith) inferInstance,
     RingHom.flat_algebraMap_iff.mpr hflat, e, he⟩
 
@@ -505,6 +428,7 @@ private theorem finsupp_mem_smul_top_iff
       (Submodule.mem_top (x := Finsupp.single i (1 : R)))
     simpa using h
 
+/-- The quotient of a free module by `I` is the free module over `R ⧸ I` on the same basis. -/
 private noncomputable def finsuppQuotientEquiv
     {R ι : Type*} [CommRing R] (I : Ideal R) :
     ((ι →₀ R) ⧸ (I • (⊤ : Submodule R (ι →₀ R)))) ≃ₗ[R] (ι →₀ R ⧸ I) := by
@@ -526,6 +450,7 @@ private theorem finsuppQuotientEquiv_mk
       Finsupp.mapRange (Ideal.Quotient.mk I) (map_zero _) x := by
   rfl
 
+/-- Compatible isomorphisms `M ⧸ I ^ n M ≃ S ⧸ J ^ n` give an isomorphism of the completions. -/
 private noncomputable def completionLinearEquivOfQuotients
     {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] (I : Ideal R) (J : Ideal S)
@@ -540,18 +465,17 @@ private noncomputable def completionLinearEquivOfQuotients
     obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective _ x
     change e m (Submodule.Quotient.mk x) =
       AdicCompletion.transitionMap J S hmn (e n (Submodule.Quotient.mk x))
-    rw [he, he]
-    rfl
+    simp [he]
   exact {
-    toFun := fun x => ⟨fun n => e n (x.val n), fun hmn => by
+    toFun := fun x ↦ ⟨fun n ↦ e n (x.val n), fun hmn ↦ by
       rw [← hc, x.property hmn]⟩
-    invFun := fun x => ⟨fun n => (e n).symm (x.val n), fun hmn => by
+    invFun := fun x ↦ ⟨fun n ↦ (e n).symm (x.val n), fun hmn ↦ by
       apply (e _).injective
       rw [hc, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, x.property hmn]⟩
-    left_inv := fun x => AdicCompletion.ext fun n => (e n).symm_apply_apply _
-    right_inv := fun x => AdicCompletion.ext fun n => (e n).apply_symm_apply _
-    map_add' := fun x y => AdicCompletion.ext fun n => (e n).map_add _ _
-    map_smul' := fun r x => AdicCompletion.ext fun n => (e n).map_smul _ _ }
+    left_inv := fun x ↦ AdicCompletion.ext fun n ↦ (e n).symm_apply_apply _
+    right_inv := fun x ↦ AdicCompletion.ext fun n ↦ (e n).apply_symm_apply _
+    map_add' := fun x y ↦ AdicCompletion.ext fun n ↦ (e n).map_add _ _
+    map_smul' := fun r x ↦ AdicCompletion.ext fun n ↦ (e n).map_smul _ _ }
 
 private theorem quotient_equiv_of_basis
     {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S]
@@ -576,7 +500,7 @@ private theorem quotient_equiv_of_basis
     simp only [LinearEquiv.trans_apply, finsuppQuotientEquiv_mk,
       Finsupp.mapRange_single, LinearEquiv.restrictScalars_apply,
       Module.Basis.repr_symm_apply, Finsupp.linearCombination_single, hb]
-    rfl
+    exact (map_smul (Ideal.Quotient.mkₐ R _) r (x i)).symm
 
 private theorem completion_flat_of_quotient_basis
     {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S] [IsNoetherianRing R]
@@ -600,10 +524,9 @@ private theorem completion_flat_of_quotient_basis
       E n (Submodule.Quotient.mk y) = Submodule.Quotient.mk
         (Finsupp.linearCombination R x y) := by
     dsimp only [E, LinearEquiv.trans_apply]
-    rw [he]
-    rfl
+    simp [he]
   let c := completionLinearEquivOfQuotients I J (Finsupp.linearCombination R x) E hE
-  have : Module.Flat R (AdicCompletion I (DirectSum ι (fun _ : ι => R))) :=
+  have : Module.Flat R (AdicCompletion I (DirectSum ι (fun _ : ι ↦ R))) :=
     AdicCompletion.flat_directSum R I ι
   have : Module.Flat R (AdicCompletion I (ι →₀ R)) :=
     Module.Flat.of_linearEquiv

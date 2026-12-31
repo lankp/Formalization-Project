@@ -2,126 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleBaseChangeAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullback
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChangeRestriction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtalePostcompCocontinuous
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
+public import Preliminaries.ModulesOnSites.Sheaf.ToposInverseImageExact
 
 /-!
-# Base change of étale charts is right adjoint to postcomposition
+# Composition with an étale morphism is left adjoint to base change
 
-Let `f : X ⟶ Y` be an étale *representable* morphism of algebraic spaces over a scheme `S`
-contained in a big fppf site `B`.  Stacks 03LP attaches to `f` the postcomposition functor
-
-`j : X_étale ⥤ Y_étale`, `(φ : U ⟶ X) ↦ (φ ≫ f : U ⟶ Y)`,
-
-which is `AlgebraicGeometry.Space.smallEtalePostcomp`, and Stacks 03G2, part (4) attaches to a
-representable `f` the base-change functor `V ↦ V ×_Y X` on étale scheme charts, which is
-`AlgebraicGeometry.Space.smallBaseChange`.  This file proves that the two are adjoint,
-
-`j ⊣ (- ×_Y X)`,
-
-which is nothing but the universal property of the fibre product read on charts: a morphism of
-charts `jU ⟶ V` over `Y` is the same thing as a morphism `U ⟶ V ×_Y X` over `X`.
-
-The point of the adjunction is what it gives for modules.  Restriction of modules along `f` is
-`AlgebraicGeometry.Space.etaleModulePullback`, which is `SheafOfModules.pushforward` along `j`
-for the identity structure map; the adjunction therefore transports, by
-`SheafOfModules.pushforwardPushforwardAdj`, to an adjunction between it and
-`SheafOfModules.pushforward` along base change, that is,
-`AlgebraicGeometry.Space.smallBaseChangeModulePushforward`.  By uniqueness of right adjoints
-that functor is then the direct image `f_*` of Stacks 03LU
-(`AlgebraicGeometry.Space.smallBaseChangeModulePushforwardIso`), so
-
-**the direct image of modules along a representable étale morphism is restriction of sections
-along base change of charts:** `(f_*ℱ)(V) = ℱ(V ×_Y X)`, and the unit `ℱ ⟶ f_*f^*ℱ` is, over a
-chart `V`, restriction along the cartesian projection `V ×_Y X ⟶ V`
-(`AlgebraicGeometry.Space.etaleModulePullbackSmallBaseChangeAdjunction_unit_app_val_app`).
-
-That is a description of `AlgebraicGeometry.Space.modulePushforward` on sections which does not
-require unwinding the comparison equivalence of Stacks 03G1, through which that functor is
-built and whose quasi-inverse is a `Classical.choose`; see the implementation notes.
-
-Nothing here produces an *extension by zero* `f_!`, a left adjoint of restriction.
-`SheafOfModules.isLeftAdjoint_pushforward_of_isIso` goes the other way: from a right adjoint of
-`j` it produces a right adjoint of restriction, which is the direct image again.
+Let $f : X → Y$ be an étale representable morphism of algebraic spaces over $S$. The functor $U ↦ U$
+from étale charts of $X$ to étale charts of $Y$ is left adjoint to base change $V ↦ V ×_Y X$. So
+restriction of modules to $X$ is left adjoint to the functor $ℱ ↦ (V ↦ ℱ(V ×_Y X))$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.postcompToBaseChange` and
-  `AlgebraicGeometry.Space.baseChangeToPostcomp` are the two directions of the bijection on
-  morphisms of charts.
-* `AlgebraicGeometry.Space.smallEtalePostcompBaseChangeAdjunction` is the adjunction
-  `j ⊣ (- ×_Y X)`.
-* `AlgebraicGeometry.Space.etaleRestrictionSharp` is the identity structure map through which
-  `AlgebraicGeometry.Space.etaleModulePullback` is a `SheafOfModules.pushforward`, written over
-  `AlgebraicGeometry.Space.SmallEtale.topology`.
-* `AlgebraicGeometry.Space.bigFppfGammaMap` is the ring map on global regular functions induced
-  by a morphism of the big fppf site.
+* `AlgebraicGeometry.Space.smallEtalePostcompBaseChangeAdjunction`: the adjunction on étale charts.
+* `AlgebraicGeometry.Space.etaleModulePullbackSmallBaseChangeAdjunction`: the adjunction on modules.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.etaleModulePullbackSmallBaseChangeAdjunction`: restriction of modules
-  along a representable étale morphism is left adjoint to restriction of sections along base
-  change of charts.
-
-## Implementation notes
-
-The underlying maps of the morphisms of charts in play are retyped by the definitions
-`AlgebraicGeometry.Space.postcompLeft`, `AlgebraicGeometry.Space.baseChangeLeft` and
-`AlgebraicGeometry.Space.baseChangeMapLeft` rather than used as the projections
-`k.hom.left`.  That is not cosmetic.  The source of `k.hom.left` for
-`k : j U ⟶ V` is recorded as `(j U).1.left`, which is `U.1.left` only after unfolding
-`AlgebraicGeometry.Space.smallEtalePostcomp`, and `rw` type-checks its motive at `instances`
-transparency, where that unfolding does not happen; every rewrite on a composite that mixes the
-two spellings fails with a "did not find an occurrence" error whose real cause is the type
-mismatch.  Retyping each underlying map once, at the point where the defeq is still available
-to the elaborator, removes the problem from all later proofs.  The same applies to
-`hrep.pullback V.1.hom` versus `((- ×_Y X) V).1.left`.
-
-The sheaf of rings is `AlgebraicGeometry.Space.smallEtaleRingSheaf`, written over
-`AlgebraicGeometry.Space.SmallEtale.topology`, for the reason recorded in the implementation
-notes of
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleBaseChangeRestriction.lean`: instance
-search does not unfold the projection `.J` of a `AlgebraicGeometry.RingedSite` instance, so a
-continuity instance stated for the small étale topology does not apply to a sheaf of modules
-indexed through that projection.
-
-That is also why `AlgebraicGeometry.Space.etaleRestrictionSharp` is stated here rather than
-reusing `AlgebraicGeometry.Space.etaleRestrictionRingMap` of
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePullbackCompIsoEtaleRestriction.lean`.
-The two are the same morphism — both are `𝟙 _`, and their types agree by `rfl`, which is
-`AlgebraicGeometry.Space.ringedSite_ringSheaf_eq` — but that one is stated over the projection
-`(AlgebraicGeometry.Space.smallEtaleRingedSite …).J` and over
-`AlgebraicGeometry.RingedSite.ringSheaf`.  Used in its place it leaves both continuity instances
-of the adjunction below unsynthesizable, sends the identification of the double restriction into
-an `isDefEq` timeout, and breaks
-`AlgebraicGeometry.Space.etaleModulePullbackSmallBaseChangeAdjunction_unit_app_val_app`, whose
-proof is `rfl`.  The two spellings are therefore not interchangeable and must not be merged.
-
-The identification of the right adjoint with `AlgebraicGeometry.Space.modulePushforward` is by
-`CategoryTheory.Adjunction.rightAdjointUniq` against the adjunction of Stacks 03LU, and so it
-avoids both of the comparisons that
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleBaseChangeRestriction.lean` records as missing:
-neither the transported ring structure of
-`DCAG.Sheaves.ToposPullback.pullbackRingSheaf` nor the structure map
-`AlgebraicGeometry.Space.structureSharp` is touched.  What is compared is not the two functors
-term by term but the two adjunctions, and a right adjoint is unique up to a unique compatible
-isomorphism.  For the same reason this file does not carry the tag of Stacks 04CF: the identity
-of 04CF is about the restriction of the direct image to a chart, which is
-`AlgebraicGeometry.Space.overFunctor_comp_smallBaseChangeModulePushforward`, and what is added
-here is the identification of the functor being restricted.
+* `AlgebraicGeometry.Space.smallEtalePostcompBaseChangeAdjunction_counit_left`: the counit is the
+  projection $V ×_Y X → V$.
 
 ## References
 
 * [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
 * [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
 -/
 
 @[expose] public section
@@ -137,29 +51,26 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
 
-/-! ### The underlying maps of the morphisms of charts in play -/
+/-! ### Morphisms of charts -/
 
-/-- The underlying morphism of the big fppf site of a morphism of étale charts out of a
-postcomposed chart, with its source retyped as the underlying object of the original chart.
-
-Postcomposition leaves the underlying object unchanged, so this is `k.hom.left`; see the
-implementation notes for why the retyping matters. -/
+/-- The morphism of schemes of a morphism `k` over $Y$ from a chart `c` of $X$ to a chart `V` of
+$Y$. -/
 def postcompLeft (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) : c.1.left ⟶ V.1.left := k.hom.left
 
-/-- The underlying map of a composite is the composite of the underlying maps. -/
+/-- The morphism of schemes of a composite is the composite of the morphisms of schemes. -/
 theorem postcompLeft_comp (c : SmallEtale B S hS X.1) {V V' : SmallEtale B S hS Y.1}
     (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) (l : V ⟶ V') :
     postcompLeft B S hS f hf c V' (k ≫ l) =
       postcompLeft B S hS f hf c V k ≫ l.hom.left := rfl
 
-/-- The triangle over `Y` commuted by a morphism of charts out of a postcomposed chart. -/
+/-- The morphism of schemes of a morphism over $Y$ from `c` to `V` is a morphism over $Y$. -/
 theorem yoneda_postcompLeft (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) :
     yoneda.map (postcompLeft B S hS f hf c V k) ≫ V.1.hom = c.1.hom ≫ f.hom :=
   CostructuredArrow.w k.hom
 
-/-- A morphism of étale charts is determined by its underlying morphism of the big fppf site. -/
+/-- A morphism of charts over $Y$ is determined by its morphism of schemes. -/
 theorem postcompLeft_injective (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     {k k' : (smallEtalePostcomp B S hS f hf).obj c ⟶ V}
     (h : postcompLeft B S hS f hf c V k = postcompLeft B S hS f hf c V k') : k = k' :=
@@ -167,54 +78,50 @@ theorem postcompLeft_injective (c : SmallEtale B S hS X.1) (V : SmallEtale B S h
 
 variable (hrep : yoneda.relativelyRepresentable f.hom)
 
-/-- The underlying morphism of the big fppf site of a morphism of étale charts into a
-base-changed chart, with its target retyped as the chosen representing object of the fibre
-product. -/
+/-- The morphism of schemes of a morphism over $X$ from a chart `c` of $X$ to $V ×_Y X$. -/
 noncomputable def baseChangeLeft (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) :
     c.1.left ⟶ hrep.pullback V.1.hom := m.hom.left
 
-/-- The triangle over `X` commuted by a morphism of charts into a base-changed chart. -/
+/-- The morphism of schemes of a morphism from `c` to $V ×_Y X$ is a morphism over $X$. -/
 theorem yoneda_baseChangeLeft (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) :
     yoneda.map (baseChangeLeft B S hS f hrep c V m) ≫ hrep.fst V.1.hom = c.1.hom :=
   CostructuredArrow.w m.hom
 
-/-- A morphism of étale charts into a base-changed chart is determined by its underlying
-morphism of the big fppf site. -/
+/-- A morphism of charts to $V ×_Y X$ is determined by its morphism of schemes. -/
 theorem baseChangeLeft_injective (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     {m m' : c ⟶ (smallBaseChange B S hS f hrep).obj V}
     (h : baseChangeLeft B S hS f hrep c V m = baseChangeLeft B S hS f hrep c V m') : m = m' :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ h)
 
-/-- The underlying morphism of the big fppf site of the base change of a morphism of étale
-charts, with its source and target retyped as the chosen representing objects of the fibre
-products. -/
+/-- The morphism of schemes $V ×_Y X → V' ×_Y X$ of a morphism `l` of charts of $Y$. -/
 noncomputable def baseChangeMapLeft {V V' : SmallEtale B S hS Y.1} (l : V ⟶ V') :
     hrep.pullback V.1.hom ⟶ hrep.pullback V'.1.hom :=
   ((smallBaseChange B S hS f hrep).map l).hom.left
 
-/-- The base change of a morphism of charts is a morphism over `X`. -/
+/-- The base change of a morphism of charts is a morphism over $X$. -/
 theorem yoneda_baseChangeMapLeft_comp_fst {V V' : SmallEtale B S hS Y.1} (l : V ⟶ V') :
     yoneda.map (baseChangeMapLeft B S hS f hrep l) ≫ hrep.fst V'.1.hom = hrep.fst V.1.hom :=
   hrep.lift_fst _ _ _
 
-/-- The base change of a morphism of charts is compatible with the cartesian projections. -/
+/-- The base change of a morphism of charts is compatible with the projections to $V$ and $V'$. -/
 theorem baseChangeMapLeft_comp_snd {V V' : SmallEtale B S hS Y.1} (l : V ⟶ V') :
     baseChangeMapLeft B S hS f hrep l ≫ hrep.snd V'.1.hom =
       hrep.snd V.1.hom ≫ l.hom.left :=
   hrep.lift_snd _ _ _
 
-/-- The underlying map of a composite with a base-changed morphism. -/
+/-- The morphism of schemes of a composite with a base change is the composite of the morphisms of
+schemes. -/
 theorem baseChangeLeft_comp (c : SmallEtale B S hS X.1) {V V' : SmallEtale B S hS Y.1}
     (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) (l : V ⟶ V') :
     baseChangeLeft B S hS f hrep c V' (m ≫ (smallBaseChange B S hS f hrep).map l) =
       baseChangeLeft B S hS f hrep c V m ≫ baseChangeMapLeft B S hS f hrep l := rfl
 
-/-! ### The bijection on morphisms of charts -/
+/-! ### The bijection of morphisms -/
 
-/-- **The universal property of the fibre product, on charts, forwards.**  A morphism of étale
-charts `jU ⟶ V` over `Y` gives a morphism `U ⟶ V ×_Y X` over `X`. -/
+/-- A morphism over $Y$ from a chart `c` of $X$ to `V` gives a morphism over $X$ from `c` to $V ×_Y
+X$. -/
 noncomputable def postcompToBaseChange (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) :
     c ⟶ (smallBaseChange B S hS f hrep).obj V :=
@@ -223,17 +130,16 @@ noncomputable def postcompToBaseChange (c : SmallEtale B S hS X.1) (V : SmallEta
       (yoneda_postcompLeft B S hS f hf c V k).symm)
     (hrep.lift_fst _ _ _))
 
-/-- The underlying map of `AlgebraicGeometry.Space.postcompToBaseChange` is the lift given by
-the universal property. -/
+/-- The underlying map of `AlgebraicGeometry.Space.postcompToBaseChange` is the map into the fibre
+product given by its two components. -/
 theorem baseChangeLeft_postcompToBaseChange (c : SmallEtale B S hS X.1)
     (V : SmallEtale B S hS Y.1) (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) :
     baseChangeLeft B S hS f hrep c V (postcompToBaseChange B S hS f hf hrep c V k) =
       hrep.lift c.1.hom (postcompLeft B S hS f hf c V k)
         (yoneda_postcompLeft B S hS f hf c V k).symm := rfl
 
-/-- **The universal property of the fibre product, on charts, backwards.**  A morphism of étale
-charts `U ⟶ V ×_Y X` over `X` gives a morphism `jU ⟶ V` over `Y`, by following the cartesian
-projection. -/
+/-- A morphism over $X$ from `c` to $V ×_Y X$ gives a morphism over $Y$ from `c` to `V`, the
+composite with the projection. -/
 noncomputable def baseChangeToPostcomp (c : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) :
     (smallEtalePostcomp B S hS f hf).obj c ⟶ V :=
@@ -245,14 +151,14 @@ noncomputable def baseChangeToPostcomp (c : SmallEtale B S hS X.1) (V : SmallEta
       rw [Functor.map_comp, Category.assoc, ← hrep.w, ← Category.assoc,
         yoneda_baseChangeLeft]))
 
-/-- The underlying map of `AlgebraicGeometry.Space.baseChangeToPostcomp` is the composite with
-the cartesian projection. -/
+/-- The morphism of schemes of the morphism over $Y$ given by `m` is the composite of `m` and the
+projection. -/
 theorem postcompLeft_baseChangeToPostcomp (c : SmallEtale B S hS X.1)
     (V : SmallEtale B S hS Y.1) (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) :
     postcompLeft B S hS f hf c V (baseChangeToPostcomp B S hS f hf hrep c V m) =
       baseChangeLeft B S hS f hrep c V m ≫ hrep.snd V.1.hom := rfl
 
-/-- The two directions of the bijection are mutually inverse, one way. -/
+/-- A morphism over $Y$ is the one given by its morphism to $V ×_Y X$. -/
 theorem baseChangeToPostcomp_postcompToBaseChange (c : SmallEtale B S hS X.1)
     (V : SmallEtale B S hS Y.1) (k : (smallEtalePostcomp B S hS f hf).obj c ⟶ V) :
     baseChangeToPostcomp B S hS f hf hrep c V
@@ -260,7 +166,7 @@ theorem baseChangeToPostcomp_postcompToBaseChange (c : SmallEtale B S hS X.1)
   refine postcompLeft_injective B S hS f hf c V ?_
   rw [postcompLeft_baseChangeToPostcomp, baseChangeLeft_postcompToBaseChange, hrep.lift_snd]
 
-/-- The two directions of the bijection are mutually inverse, the other way. -/
+/-- A morphism to $V ×_Y X$ is the one given by its morphism over $Y$. -/
 theorem postcompToBaseChange_baseChangeToPostcomp (c : SmallEtale B S hS X.1)
     (V : SmallEtale B S hS Y.1) (m : c ⟶ (smallBaseChange B S hS f hrep).obj V) :
     postcompToBaseChange B S hS f hf hrep c V
@@ -271,17 +177,12 @@ theorem postcompToBaseChange_baseChangeToPostcomp (c : SmallEtale B S hS X.1)
   · rw [hrep.lift_fst, yoneda_baseChangeLeft]
   · rw [hrep.lift_snd, postcompLeft_baseChangeToPostcomp]
 
-/-- **Postcomposition along an étale representable morphism of algebraic spaces is left adjoint
-to base change of étale charts.**  For `f : X ⟶ Y` étale and representable, the functor `j` of
-Stacks 03LP is left adjoint to the functor `V ↦ V ×_Y X` of Stacks 03G2, part (4).
-
-The bijection is the universal property of the fibre product: a morphism `jU ⟶ V` over `Y` is a
-morphism `U ⟶ V` of the big fppf site whose triangle over `Y` commutes, which is exactly the
-datum of a morphism `U ⟶ V ×_Y X` over `X`. -/
+/-- For an étale representable morphism $f : X → Y$, the functor from étale charts of $X$ to étale
+charts of $Y$ that composes with $f$ is left adjoint to base change. -/
 noncomputable def smallEtalePostcompBaseChangeAdjunction :
     smallEtalePostcomp B S hS f hf ⊣ smallBaseChange B S hS f hrep :=
   Adjunction.mkOfHomEquiv
-    { homEquiv := fun c V =>
+    { homEquiv := fun c V ↦
         { toFun := postcompToBaseChange B S hS f hf hrep c V
           invFun := baseChangeToPostcomp B S hS f hf hrep c V
           left_inv := baseChangeToPostcomp_postcompToBaseChange B S hS f hf hrep c V
@@ -308,24 +209,22 @@ noncomputable def smallEtalePostcompBaseChangeAdjunction :
         · rw [hrep.lift_snd, Category.assoc, baseChangeMapLeft_comp_snd, ← Category.assoc,
             hrep.lift_snd, postcompLeft_comp] }
 
-/-- The counit of the adjunction is the cartesian projection `(V ×_Y X) ⟶ V`. -/
+/-- The counit of the adjunction is the projection $V ×_Y X → V$. -/
 theorem smallEtalePostcompBaseChangeAdjunction_counit_left (V : SmallEtale B S hS Y.1) :
     ((smallEtalePostcompBaseChangeAdjunction B S hS f hf hrep).counit.app V).hom.left
       = hrep.snd V.1.hom :=
   Category.id_comp _
 
-/-- The unit of the adjunction is a section of the cartesian projection. -/
+/-- The unit of the adjunction is a section of the projection. -/
 theorem smallEtalePostcompBaseChangeAdjunction_unit_left_comp_snd
     (c : SmallEtale B S hS X.1) :
     ((smallEtalePostcompBaseChangeAdjunction B S hS f hf hrep).unit.app c).hom.left ≫
         hrep.snd ((smallEtalePostcomp B S hS f hf).obj c).1.hom = 𝟙 c.1.left :=
   hrep.lift_snd _ _ _
 
-/-! ### Global regular functions -/
+/-! ### Functions -/
 
-/-- The ring map on global regular functions of the underlying schemes induced by a morphism of
-the big fppf site, as a morphism of the (not necessarily commutative) rings in which the
-sheaves of modules of the small étale site are indexed. -/
+/-- The homomorphism of rings of functions given by a morphism of schemes over $S$. -/
 noncomputable def bigFppfGammaMap {A A' : BigFppfOver B S hS} (g : A ⟶ A') :
     (forget₂ CommRingCat.{u} RingCat.{u}).obj
         (Scheme.Γ.obj (Opposite.op ((BigFppfOver.toScheme B S hS).obj A'))) ⟶
@@ -334,30 +233,20 @@ noncomputable def bigFppfGammaMap {A A' : BigFppfOver B S hS} (g : A ⟶ A') :
   (forget₂ CommRingCat.{u} RingCat.{u}).map
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map g).op)
 
-/-- Global regular functions are contravariantly functorial. -/
+/-- The homomorphism of rings of functions of a composite is the composite of the homomorphisms. -/
 theorem bigFppfGammaMap_comp {A A' A'' : BigFppfOver B S hS} (g : A ⟶ A') (g' : A' ⟶ A'') :
     bigFppfGammaMap B S hS (g ≫ g') = bigFppfGammaMap B S hS g' ≫ bigFppfGammaMap B S hS g := by
   simp [bigFppfGammaMap, ← Functor.map_comp]
 
-/-- Global regular functions take the identity to the identity. -/
+/-- The homomorphism of rings of functions of an identity is the identity. -/
 theorem bigFppfGammaMap_id (A : BigFppfOver B S hS) :
     bigFppfGammaMap B S hS (𝟙 A) = 𝟙 _ := by
   simp [bigFppfGammaMap]
 
-/-! ### The direct image of modules along a representable étale morphism -/
+/-! ### Modules -/
 
-/-- The structure map through which `AlgebraicGeometry.Space.etaleModulePullback` is a
-`SheafOfModules.pushforward`: the identity, because postcomposition leaves the underlying scheme
-of a chart unchanged and therefore restricts the structure sheaf of `Y` to that of `X` on the
-nose.
-
-This is the morphism `AlgebraicGeometry.Space.etaleRestrictionRingMap` of
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePullbackCompIsoEtaleRestriction.lean`, but
-written over `AlgebraicGeometry.Space.SmallEtale.topology` and
-`AlgebraicGeometry.Space.smallEtaleRingSheaf` rather than over the projections `.J` and
-`AlgebraicGeometry.RingedSite.ringSheaf` of
-`AlgebraicGeometry.Space.smallEtaleRingedSite`; see the implementation notes for why the two
-spellings are not interchangeable here. -/
+/-- The structure sheaf of $X$ is the restriction of the structure sheaf of $Y$ to the étale charts
+of $X$. -/
 noncomputable abbrev etaleRestrictionSharp :
     smallEtaleRingSheaf B S hS X.1 X.2 ⟶
       ((smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous RingCat.{u}
@@ -365,7 +254,7 @@ noncomputable abbrev etaleRestrictionSharp :
         (SmallEtale.topology B S hS Y.1)).obj (smallEtaleRingSheaf B S hS Y.1 Y.2) :=
   𝟙 (smallEtaleRingSheaf B S hS X.1 X.2)
 
-/-- The structure map of base change is adjunct to the identity, on the counit side. -/
+/-- The counit of the adjunction on charts is compatible with the maps of structure sheaves. -/
 theorem smallBaseChangeSharp_counit :
     Functor.whiskerRight
         (NatTrans.op (smallEtalePostcompBaseChangeAdjunction B S hS f hf hrep).counit)
@@ -377,7 +266,7 @@ theorem smallBaseChangeSharp_counit :
   exact congrArg (bigFppfGammaMap B S hS)
     (smallEtalePostcompBaseChangeAdjunction_counit_left B S hS f hf hrep U.unop)
 
-/-- The structure map of base change is adjunct to the identity, on the unit side. -/
+/-- The unit of the adjunction on charts is compatible with the maps of structure sheaves. -/
 theorem smallBaseChangeSharp_unit :
     (etaleRestrictionSharp B S hS f hf).hom ≫
         (smallEtalePostcomp B S hS f hf).op.whiskerLeft
@@ -395,13 +284,8 @@ theorem smallBaseChangeSharp_unit :
   exact congrArg (bigFppfGammaMap B S hS)
     (smallEtalePostcompBaseChangeAdjunction_unit_left_comp_snd B S hS f hf hrep U.unop)
 
-/-- **Restriction of modules along an étale representable morphism of algebraic spaces is left
-adjoint to restriction of sections along base change of étale charts.**
-
-This is `SheafOfModules.pushforwardPushforwardAdj` applied to
-`AlgebraicGeometry.Space.smallEtalePostcompBaseChangeAdjunction`, with the identity structure map
-on the restriction side and the structure map of Stacks 03G2, part (4) on the base-change
-side. -/
+/-- For an étale representable morphism $f : X → Y$, restriction of modules to $X$ is left adjoint
+to the functor $ℱ ↦ (V ↦ ℱ(V ×_Y X))$. -/
 noncomputable def etaleModulePullbackSmallBaseChangeAdjunction :
     etaleModulePullback.{u, u} B S hS f hf ⊣
       smallBaseChangeModulePushforward.{u, u} B S hS f hrep :=

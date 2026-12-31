@@ -2,106 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/Descent/FiniteCaseTrivialize.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import Mathlib.RingTheory.Spectrum.Prime.Chevalley
 public import SchemeTheory.EtaleCohomology.Descent.FiniteCaseAlgebra
+import Mathlib.RingTheory.Etale.Weakly
+import Mathlib.RingTheory.Spectrum.Prime.Chevalley
+import Mathlib.RingTheory.TotallySplit
+import Mathlib.RingTheory.Unramified.LocalRing
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The per-index trivialisation in the finite case of property (B)
-
-The finite case of property (B) for the étale topology, [Stacks, Tag 04DQ], is reduced by
-`DCAG.EtaleCohomology.exists_etale_completeOrthogonalIdempotents_tensorBaseChange` to the
-following situation: a base ring `A'` with a prime `p'`, a module-finite `A'`-algebra `P` (the ring
-of the fibre product after an étale base change of the base), an étale `P`-algebra `E` whose
-spectrum surjects onto `Spec P` (a single affine étale covering of the fibre product), and two
-complete orthogonal families of idempotents, one of `P` and one of `E`, whose factors carry the
-finiteness and residue-field information the étale local structure theorem [Stacks, Tag 00UL]
-supplies.
-
-This file performs the step that compares one factor `F = P[1/b]` of the first decomposition with
-one factor `D = E[1/c]` of the second. The comparison needs three things, and they are what this
-file provides:
-
-* `F → D` is étale, module-finite and flat, and `D` is unramified over `F` at every prime — all
-  transported from `Algebra.Etale P E` to the two localisations;
-* the prime of `D` over the prime of `F` below it is the *only* one, so that
-  `DCAG.EtaleCohomology.exists_notMem_bijective_awayMap_of_isPurelyInseparable` applies;
-* an element of `F` outside the chosen prime can be replaced by an element of the *base* `A'`
-  outside `p'`, which is what makes the finitely many inversions performed over the finitely many
-  indices collapse into a single étale neighbourhood of `p'`.
+# An étale algebra that is an isomorphism after localization
 
 ## Main results
 
-* `DCAG.EtaleCohomology.etale_of_isLocalizationAway_pair`: a localisation of an étale algebra at
-  one element is étale over the localisation of the base at one element, whenever the two are
-  compatible.
-* `DCAG.EtaleCohomology.isUnramifiedAt_of_formallyUnramified`: a formally unramified algebra is
-  unramified at every prime.
-* `DCAG.EtaleCohomology.moduleFinite_of_moduleFinite_base`: module-finiteness over the base
-  passes to module-finiteness over an intermediate algebra.
-* `DCAG.EtaleCohomology.primesOver_eq_singleton_of_forall_eq`: if an algebra has at most one
-  prime over a prime of the base, then a prime over an intermediate prime is the only one.
-* `DCAG.EtaleCohomology.isPrime_map_algebraMap_of_notMem`,
-  `DCAG.EtaleCohomology.under_map_algebraMap_of_notMem` and
-  `DCAG.EtaleCohomology.liesOver_map_algebraMap_of_notMem`: the prime of `R[1/x]` cut out by a
-  prime of `R` avoiding `x` — prime, contracting back, and lying over the same prime of the base.
-* `DCAG.EtaleCohomology.forall_eq_of_forall_eq_away` and
-  `DCAG.EtaleCohomology.forall_eq_map_of_forall_eq_away`: uniqueness of the prime over `p'`
-  passes from a ring to its localisation away from one element, in the two shapes the per-index
-  trivialisation asks for it.
-* `DCAG.EtaleCohomology.exists_notMem_mem_radical_span_of_forall_notMem`: **pushing an element of
-  a module-finite algebra down to the base.** If no prime of a module-finite `A'`-algebra `F` lying
-  over `p'` contains `r`, then a single element of `A'` outside `p'` has a power that is a multiple
-  of `r`.
-* `DCAG.EtaleCohomology.exists_notMem_mem_radical_span_of_unique_prime` and
-  `DCAG.EtaleCohomology.exists_notMem_isUnit_of_unique_prime`: the same with the hypothesis in
-  the form the local structure theorem delivers — `r` avoids the unique prime over `p'` — and with
-  the conclusion read as invertibility of `r` after one localisation of the base.
-* `DCAG.EtaleCohomology.isOpen_range_comap_of_etale`: the spectrum of an étale algebra has open
-  image.
-* `DCAG.EtaleCohomology.surjective_comap_awayMap_of_basicOpen_subset` and
-  `DCAG.EtaleCohomology.exists_notMem_surjective_comap_awayMap`: the shrinking of the base that
-  makes the covering surjective on spectra.
-* `DCAG.EtaleCohomology.exists_notMem_surjective_awayMap_of_localRingHom_surjective`:
-  **the surjectivity half of the trivialisation, with no hypothesis on the kernel.** If `q` is the
-  only prime of a module-finite algebra `S` over a prime `p` of `R` and `R_p → S_q` is surjective,
-  then `R[1/r] → S[1/r]` is surjective for a single `r ∉ p`.
-* `DCAG.EtaleCohomology.injective_awayMap_of_surjective_comap`: **the injectivity half.** A flat
-  algebra whose spectrum surjects after one localisation has injective structure map there, by
-  faithful flatness.
-* `DCAG.EtaleCohomology.bijective_awayMap_of_dvd_of_basicOpen_subset`: the two halves combined at
-  a common multiple of the two elements they produce.
+* `DCAG.EtaleCohomology.exists_notMem_forall_dvd_bijective_awayMap_algebraMap_of_etale_pair`: a
+  finite étale algebra with one prime over `p'`, whose residue field is purely inseparable, is an
+  isomorphism after localization of the base at an element outside `p'`.
 
 ## References
 
 * [Stacks Project, Tag 04DQ](https://stacks.math.columbia.edu/tag/04DQ)
-* [Stacks Project, Tag 00UL](https://stacks.math.columbia.edu/tag/00UL)
 -/
 
 @[expose] public section
-
-universe u v w
 
 namespace DCAG.EtaleCohomology
 
 section AwayPair
 
-/-- **A factor of an étale algebra is étale over a factor of the base.** Let `E` be étale over `P`,
-let `F` be the localisation of `P` away from an element `x`, and let `D` be the localisation of `E`
-away from an element `y`. If `D` is an `F`-algebra compatibly with `P`, then `D` is étale over `F`.
-
-Both localisations are étale over `P` — a localisation at one element always is — so `P → D` is
-étale as a composite, and an algebra which is étale over `P` is étale over any intermediate algebra
-which is itself étale over `P`.
-
-In the finite case of property (B), [Stacks, Tag 04DQ], `F` is one factor `P[1/b]` of the
-decomposition of the fibre product and `D` one factor `E[1/c]` of the decomposition of the étale
-covering; the `F`-algebra structure on `D` comes from
-`DCAG.EtaleCohomology.exists_notMem_algebraMap_eq_one`, which makes `b` equal to `1` in `D`. -/
+/-- Let `E` be étale over `P`, and let `F = P[1/x]` and `D = E[1/y]`. If `D` is an `F`-algebra over
+`P`, then it is étale. -/
 theorem etale_of_isLocalizationAway_pair {P E F D : Type*} [CommRing P] [CommRing E] [CommRing F]
     [CommRing D] [Algebra P E] [Algebra P F] [Algebra P D] [Algebra E D] [Algebra F D]
     [IsScalarTower P E D] [IsScalarTower P F D] [Algebra.Etale P E]
@@ -112,61 +46,43 @@ theorem etale_of_isLocalizationAway_pair {P E F D : Type*} [CommRing P] [CommRin
   have : Algebra.Etale P D := Algebra.Etale.comp P E D
   Algebra.Etale.of_restrictScalars (R := P) (A := F) (B := D)
 
-/-- **A formally unramified algebra is unramified at every prime.** `Algebra.IsUnramifiedAt R q` is
-formal unramifiedness of the local ring at `q`, which is a localisation of `S` and hence formally
-unramified over `S`; the composite `R → S → S_q` is then formally unramified.
-
-This is how the hypothesis `Algebra.IsUnramifiedAt F s` of
-`DCAG.EtaleCohomology.exists_notMem_bijective_awayMap_of_isPurelyInseparable` is met from
-étaleness of `F → D`. -/
+/-- A formally unramified algebra is unramified at every prime. -/
 theorem isUnramifiedAt_of_formallyUnramified (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.FormallyUnramified R S] (q : Ideal S) [q.IsPrime] :
     Algebra.IsUnramifiedAt R q :=
   Algebra.FormallyUnramified.comp R S (Localization.AtPrime q)
 
-/-- **Module-finiteness over the base implies module-finiteness over an intermediate algebra.**
-This is `Module.Finite.of_restrictScalars_finite`, recorded here because it is how the hypothesis
-`Module.Finite F D` of `DCAG.EtaleCohomology.exists_notMem_bijective_awayMap` is met: the factor
-`D = E[1/c]` is module-finite over the base `A'` by [Stacks, Tag 00UL], and `F` sits between the
-two. -/
+/-- If `D` is finite over `A'`, then it is finite over an `A'`-algebra between them. -/
 theorem moduleFinite_of_moduleFinite_base (A' F D : Type*) [CommRing A'] [CommRing F] [CommRing D]
     [Algebra A' F] [Algebra A' D] [Algebra F D] [IsScalarTower A' F D] [Module.Finite A' D] :
     Module.Finite F D :=
   Module.Finite.of_restrictScalars_finite A' F D
 
-/-- **A prime over an intermediate prime is the unique prime over it.** If any two primes of `D`
-lying over a prime `p'` of the base `A'` are equal, and `s` is a prime of `D` lying over a prime
-`t` of an intermediate algebra `F` which itself lies over `p'`, then `s` is the only prime of `D`
-over `t`.
-
-This is the hypothesis `t.primesOver D = {s}` of
-`DCAG.EtaleCohomology.exists_notMem_bijective_awayMap_of_isPurelyInseparable`, obtained from the
-uniqueness assertion of [Stacks, Tag 00UL] on the factor `D`: every prime of `D` over `t` lies over
-`p'` as well, so uniqueness over `p'` is a fortiori uniqueness over `t`. -/
-theorem primesOver_eq_singleton_of_forall_eq {A' F D : Type*} [CommRing A'] [CommRing F]
+/-- If `D` has at most one prime over `p'`, then a prime of `D` is the only one over its preimage in
+an algebra between them. -/
+private theorem primesOver_eq_singleton_of_forall_eq {A' F D : Type*} [CommRing A'] [CommRing F]
     [CommRing D] [Algebra A' F] [Algebra A' D] [Algebra F D] [IsScalarTower A' F D]
-    (p' : Ideal A') [p'.IsPrime]
+    (p' : Ideal A')
     (huniq : ∀ q₁ q₂ : Ideal D, q₁.IsPrime → q₂.IsPrime → q₁.LiesOver p' → q₂.LiesOver p' →
       q₁ = q₂)
-    (t : Ideal F) [t.IsPrime] [t.LiesOver p'] (s : Ideal D) [s.IsPrime] [s.LiesOver t] :
+    (t : Ideal F) [t.LiesOver p'] (s : Ideal D) [s.IsPrime] [s.LiesOver t] :
     t.primesOver D = {s} := by
   have hs : s.LiesOver p' := Ideal.LiesOver.trans s t p'
-  refine Set.eq_singleton_iff_unique_mem.mpr ⟨⟨‹s.IsPrime›, ‹s.LiesOver t›⟩, fun q hq => ?_⟩
+  refine Set.eq_singleton_iff_unique_mem.mpr ⟨⟨‹s.IsPrime›, ‹s.LiesOver t›⟩, fun q hq ↦ ?_⟩
   have hq₁ : q.IsPrime := hq.1
   have hq₂ : q.LiesOver t := hq.2
   exact huniq q s hq₁ ‹s.IsPrime› (Ideal.LiesOver.trans q t p') hs
 
 section AwayPrimes
 
-/-- **A prime avoiding an element is disjoint from its powers.** -/
+/-- If a prime does not contain `x`, then it contains no power of `x`. -/
 theorem disjoint_powers_of_notMem {R : Type*} [CommRing R] (x : R) (q : Ideal R) [q.IsPrime]
     (hx : x ∉ q) : Disjoint ((Submonoid.powers x : Submonoid R) : Set R) (q : Set R) := by
   rw [Set.disjoint_left]
   rintro y ⟨k, rfl⟩ hy
   exact hx (‹q.IsPrime›.mem_of_pow_mem k hy)
 
-/-- **An element that has been inverted lies in no prime of the localization.** The image of `x` in
-`R[1/x]` is a unit, so a prime containing it would be the whole ring. -/
+/-- The preimage in `R` of a prime of `R[1/x]` does not contain `x`. -/
 theorem notMem_under_of_isLocalizationAway {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (x : R) [IsLocalization.Away x S] (u : Ideal S) [u.IsPrime] : x ∉ u.under R := by
   intro hmem
@@ -174,21 +90,21 @@ theorem notMem_under_of_isLocalizationAway {R S : Type*} [CommRing R] [CommRing 
   exact ‹u.IsPrime›.ne_top
     (Ideal.eq_top_of_isUnit_mem _ hmem (IsLocalization.Away.algebraMap_isUnit x))
 
-/-- **The prime of `R[1/x]` cut out by a prime of `R` avoiding `x`.** -/
+/-- If the prime `q` does not contain `x`, then it generates a prime of `R[1/x]`. -/
 theorem isPrime_map_algebraMap_of_notMem {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (x : R) [IsLocalization.Away x S] (q : Ideal R) [q.IsPrime] (hx : x ∉ q) :
     (q.map (algebraMap R S)).IsPrime :=
   IsLocalization.isPrime_of_isPrime_disjoint (Submonoid.powers x) S q ‹q.IsPrime›
     (disjoint_powers_of_notMem x q hx)
 
-/-- **The prime of `R[1/x]` cut out by a prime of `R` avoiding `x` contracts back to it.** -/
+/-- If the prime `q` does not contain `x`, then `q R[1/x] ∩ R = q`. -/
 theorem under_map_algebraMap_of_notMem {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (x : R) [IsLocalization.Away x S] (q : Ideal R) [q.IsPrime] (hx : x ∉ q) :
     (q.map (algebraMap R S)).under R = q :=
   IsLocalization.under_map_of_isPrime_disjoint (Submonoid.powers x) S ‹q.IsPrime›
     (disjoint_powers_of_notMem x q hx)
 
-/-- **The prime of `R[1/x]` cut out by a prime of `R` lies over the same prime of the base.** -/
+/-- If the prime `q` lies over `p'` and does not contain `x`, then `q R[1/x]` lies over `p'`. -/
 theorem liesOver_map_algebraMap_of_notMem {A' R S : Type*} [CommRing A'] [CommRing R] [CommRing S]
     [Algebra A' R] [Algebra A' S] [Algebra R S] [IsScalarTower A' R S]
     (x : R) [IsLocalization.Away x S] (p' : Ideal A') (q : Ideal R) [q.IsPrime] [q.LiesOver p']
@@ -199,14 +115,8 @@ theorem liesOver_map_algebraMap_of_notMem {A' R S : Type*} [CommRing A'] [CommRi
       under_map_algebraMap_of_notMem x q hx]
   exact q.over_def p'
 
-/-- **Uniqueness of the prime over `p'` passes to a localization.** If any two primes of `R` over
-`p'` avoiding `x` are equal, then any two primes of `R[1/x]` over `p'` are equal: every prime of
-the localization contracts to a prime of `R` over `p'` avoiding `x`, and is recovered from it.
-
-This is the hypothesis `huniq` of
-`DCAG.EtaleCohomology.exists_notMem_bijective_awayMap_algebraMap_of_etale_pair` at the factor
-`E[1/c]` of the decomposition of the covering side, obtained from the uniqueness assertion of
-[Stacks, Tag 00UL], which is stated on `E` itself. -/
+/-- If `R` has at most one prime over `p'` that does not contain `x`, then `R[1/x]` has at most one
+over `p'`. -/
 theorem forall_eq_of_forall_eq_away {A' R S : Type*} [CommRing A'] [CommRing R] [CommRing S]
     [Algebra A' R] [Algebra A' S] [Algebra R S] [IsScalarTower A' R S]
     (x : R) [IsLocalization.Away x S] (p' : Ideal A')
@@ -222,13 +132,8 @@ theorem forall_eq_of_forall_eq_away {A' R S : Type*} [CommRing A'] [CommRing R] 
   rw [← IsLocalization.map_under (Submonoid.powers x) S u₁,
     ← IsLocalization.map_under (Submonoid.powers x) S u₂, key]
 
-/-- **The unique prime over `p'` of a localization is the one cut out by the unique prime below.**
-If any two primes of `R` over `p'` avoiding `x` are equal, and `q` is such a prime, then the prime
-of `R[1/x]` cut out by `q` is the only prime of `R[1/x]` over `p'`.
-
-This is the hypothesis `huniqF` of
-`DCAG.EtaleCohomology.exists_notMem_bijective_awayMap_algebraMap_of_etale_pair` at the factor
-`P[1/b]` of the decomposition of the module-finite side. -/
+/-- If `q` is the only prime of `R` over `p'` that does not contain `x`, then `q R[1/x]` is the only
+prime of `R[1/x]` over `p'`. -/
 theorem forall_eq_map_of_forall_eq_away {A' R S : Type*} [CommRing A'] [CommRing R] [CommRing S]
     [Algebra A' R] [Algebra A' S] [Algebra R S] [IsScalarTower A' R S]
     (x : R) [IsLocalization.Away x S] (p' : Ideal A')
@@ -248,21 +153,8 @@ end AwayPair
 
 section PushDown
 
-/-- **Pushing an element of a module-finite algebra down to the base.** Let `F` be module-finite
-over `A'`, let `p'` be a prime of `A'` and let `r : F` lie in no prime of `F` over `p'`. Then there
-is an `a ∉ p'` whose image in `F` lies in the radical of the ideal generated by `r`; equivalently,
-`r` becomes invertible as soon as `a` is inverted.
-
-The spectrum map of a module-finite — hence integral — algebra is closed, so the image of the
-closed set `V(r)` is closed in `Spec A'` and misses `p'` by hypothesis; a basic open neighbourhood
-`D(a)` of `p'` inside the complement is exactly an `a ∉ p'` whose image lies in every prime
-containing `r`.
-
-This is what makes the finitely many inversions of elements of the *factors* `F` performed by
-`DCAG.EtaleCohomology.exists_notMem_bijective_awayMap_of_isPurelyInseparable`, one for each index
-of the decomposition, collapse into a single inversion in the base `A'`: the étale neighbourhood of
-the base produced by the finite case of property (B), [Stacks, Tag 04DQ], must be one scheme, not
-one per index. -/
+/-- Let `F` be finite over `A'`, and let `r ∈ F` lie in no prime over `p'`. Then the radical of
+`(r)` contains some `a ∉ p'`. -/
 theorem exists_notMem_mem_radical_span_of_forall_notMem {A' F : Type*} [CommRing A'] [CommRing F]
     [Algebra A' F] [Module.Finite A' F] (p' : Ideal A') [p'.IsPrime] (r : F)
     (h : ∀ u : Ideal F, u.IsPrime → u.LiesOver p' → r ∉ u) :
@@ -284,24 +176,22 @@ theorem exists_notMem_mem_radical_span_of_forall_notMem {A' F : Type*} [CommRing
       hclosed.isOpen_compl
   refine ⟨a, ha, ?_⟩
   rw [← PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical]
-  refine (PrimeSpectrum.mem_vanishingIdeal _ _).mpr fun u hu => ?_
+  refine (PrimeSpectrum.mem_vanishingIdeal _ _).mpr fun u hu ↦ ?_
   by_contra hmem'
   exact hsub (by simpa [PrimeSpectrum.mem_basicOpen] using hmem') ⟨u, hu, rfl⟩
 
-/-- **An element of a module-finite algebra avoiding the unique prime over `p'` is inverted by one
-element of the base.** This is `exists_notMem_mem_radical_span_of_forall_notMem` in the form the
-étale local structure theorem [Stacks, Tag 00UL] delivers: `t` is the only prime of `F` lying over
-`p'`, so an `r ∉ t` lies in no prime over `p'` at all. -/
-theorem exists_notMem_mem_radical_span_of_unique_prime {A' F : Type*} [CommRing A'] [CommRing F]
-    [Algebra A' F] [Module.Finite A' F] (p' : Ideal A') [p'.IsPrime]
-    (t : Ideal F) [t.IsPrime] [t.LiesOver p']
+/-- Let `F` be finite over `A'` with only one prime `t` over `p'`. If `r ∉ t`, then the radical of
+`(r)` contains some `a ∉ p'`. -/
+private theorem exists_notMem_mem_radical_span_of_unique_prime {A' F : Type*} [CommRing A']
+    [CommRing F] [Algebra A' F] [Module.Finite A' F] (p' : Ideal A') [p'.IsPrime]
+    (t : Ideal F)
     (huniq : ∀ u : Ideal F, u.IsPrime → u.LiesOver p' → u = t)
     {r : F} (hr : r ∉ t) :
     ∃ a ∉ p', algebraMap A' F a ∈ (Ideal.span {r}).radical :=
-  exists_notMem_mem_radical_span_of_forall_notMem p' r fun u hu huo => by
+  exists_notMem_mem_radical_span_of_forall_notMem p' r fun u hu huo ↦ by
     rwa [huniq u hu huo]
 
-/-- If `v` lies in the radical of `(z)` and `v` becomes a unit in `T`, so does `z`. -/
+/-- If `v` is in the radical of `(z)` and a unit in `T`, then `z` is a unit in `T`. -/
 private theorem isUnit_of_mem_radical_span_aux {F T : Type*} [CommRing F] [CommRing T]
     [Algebra F T] {z v : F} (hv : v ∈ (Ideal.span {z}).radical)
     (hu : IsUnit (algebraMap F T v)) :
@@ -312,15 +202,7 @@ private theorem isUnit_of_mem_radical_span_aux {F T : Type*} [CommRing F] [CommR
   rw [← hw, map_mul] at hpow
   exact isUnit_of_mul_isUnit_right hpow
 
-/-- **A member of the radical of `(z)` carries invertibility to `z`.** This is
-`DCAG.EtaleCohomology.isUnit_of_mem_radical_span` with the localisation replaced by the single
-consequence of it that is used: if `v` lies in the radical of the ideal generated by `z` and the
-image of `v` in an `F`-algebra `T` is a unit, then so is the image of `z`.
-
-Stated this way it applies to *any* `T` in which `v` becomes invertible, not only to `F[1/v]`
-itself. That is what makes the finitely many inversions of the finite case of property (B),
-[Stacks, Tag 04DQ], collapse: a single element of the base is inverted, and every element pushed
-down to a divisor of it becomes a unit at once. -/
+/-- If `v` is in the radical of `(z)` and a unit in `T`, then `z` is a unit in `T`. -/
 theorem isUnit_of_mem_radical_span_of_isUnit {F T : Type*} [CommRing F] [CommRing T]
     [Algebra F T] {z v : F} (hv : v ∈ (Ideal.span {z}).radical)
     (hu : IsUnit (algebraMap F T v)) :
@@ -331,26 +213,25 @@ end PushDown
 
 section LocalRingHom
 
+/-- Let `S` be finite over `R`, with `q` the only prime over `p`. If `R_p ⟶ S_q` is surjective, then
+every `x ∈ S` has a multiple by some `b ∈ R` with `b ∉ p` in the image of `R`. -/
+theorem exists_algebraMap_eq_mul_of_localRingHom_surjective
+    {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] {p : Ideal R} [p.IsPrime]
+    {q : Ideal S} [q.IsPrime] (hq : p.primesOver S = {q}) [Module.Finite R S] [q.LiesOver p]
+    (H : Function.Surjective (Localization.localRingHom p q (algebraMap R S) (q.over_def p)))
+    (x : S) : ∃ a, ∃ b ∉ p, algebraMap R S a = x * algebraMap R S b := by
+  have := (IsLocalization.mk'_surjective p.primeCompl).exists.mp (H (algebraMap _ _ x))
+  simp only [Localization.localRingHom_mk', Prod.exists, Subtype.exists,
+    Ideal.mem_primeCompl_iff, IsLocalization.mk'_eq_iff_eq_mul, exists_prop, ← map_mul,
+    IsLocalization.eq_iff_exists q.primeCompl] at this
+  obtain ⟨a, b, hbp, c, hcq, hc⟩ := this
+  obtain ⟨d, hd, e, he⟩ :=
+    Ideal.exists_notMem_dvd_algebraMap_of_primesOver_eq_singleton hq _ hcq
+  exact ⟨d * a, d * b, ‹p.IsPrime›.mul_notMem hd hbp, by grind⟩
+
 open Finset in
-/-- **Surjectivity of `R_p → S_q` spreads to a basic open neighbourhood of `p`.** Let `S` be
-module-finite over `R` and let `q` be the *only* prime of `S` lying over a prime `p` of `R`. If the
-induced map `R_p → S_q` of local rings is surjective, then there is a single `r ∉ p` such that
-`R[1/r] → S[1/r]` is already surjective.
-
-This is the surjectivity half of Mathlib's
-`Localization.exists_awayMap_bijective_of_localRingHom_bijective`, separated out and with that
-lemma's hypothesis that `RingHom.ker (algebraMap R S)` be finitely generated *dropped*: that
-hypothesis is needed only for the injectivity half. The finite case of property (B),
-[Stacks, Tag 04DQ], has no way to produce it — the factor `D = E[1/c]` of an étale covering can be
-the zero ring away from the chosen prime, so the kernel is not known to be finitely generated —
-while injectivity is available there from faithful flatness after one shrinking of the base, by
-`DCAG.EtaleCohomology.injective_awayMap_of_surjective_comap`.
-
-The element `r` is the product, over a finite generating set `s` of `S` as an `R`-algebra, of
-denominators `b x ∉ p` chosen so that `x · b x` lies in the image of `R`; surjectivity of
-`R_p → S_q` together with the uniqueness of `q` over `p` provides them. The set of elements of `S`
-that become images of `R` after inverting `r` is then an `R`-subalgebra containing `s`, hence all
-of `S`. -/
+/-- Let `S` be finite over `R`, with `q` the only prime over `p`. If `R_p ⟶ S_q` is surjective, then
+so is `R[1/r] ⟶ S[1/r]` for some `r ∉ p`. -/
 theorem exists_notMem_surjective_awayMap_of_localRingHom_surjective
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] {p : Ideal R} [p.IsPrime]
     {q : Ideal S} [q.IsPrime] (hq : p.primesOver S = {q}) [Module.Finite R S] [q.LiesOver p]
@@ -358,17 +239,7 @@ theorem exists_notMem_surjective_awayMap_of_localRingHom_surjective
     ∃ r ∉ p, Function.Surjective (Localization.awayMap (algebraMap R S) r) := by
   classical
   obtain ⟨s, hs⟩ := Algebra.FiniteType.out (R := R) (A := S)
-  have key : ∀ x : S, ∃ a, ∃ b ∉ p, algebraMap R S a = x * algebraMap R S b := by
-    intro x
-    have := (IsLocalization.mk'_surjective p.primeCompl).exists.mp (H (algebraMap _ _ x))
-    simp only [Localization.localRingHom_mk', Prod.exists, Subtype.exists,
-      Ideal.mem_primeCompl_iff, IsLocalization.mk'_eq_iff_eq_mul, exists_prop, ← map_mul,
-      IsLocalization.eq_iff_exists q.primeCompl] at this
-    obtain ⟨a, b, hbp, c, hcq, hc⟩ := this
-    obtain ⟨d, hd, e, he⟩ :=
-      Ideal.exists_notMem_dvd_algebraMap_of_primesOver_eq_singleton hq _ hcq
-    exact ⟨d * a, d * b, ‹p.IsPrime›.mul_notMem hd hbp, by grind⟩
-  choose a b hbp e using key
+  choose a b hbp e using exists_algebraMap_eq_mul_of_localRingHom_surjective hq H
   refine ⟨∏ i ∈ s, b i, prod_mem (S := p.primeCompl) fun _ _ ↦ hbp _, ?_⟩
   rw [Localization.awayMap_surjective_iff]
   intro x
@@ -396,31 +267,18 @@ end LocalRingHom
 
 section AwayFlat
 
-/-- **The away map is the structure map of the localised pair.** For an `R`-algebra `S` and
-`a : R`, the algebra structure on `S[1/a]` over `R[1/a]` installed by
-`DCAG.EtaleCohomology.awayAlgebra` has `Localization.awayMap (algebraMap R S) a` as its structure
-map.
-
-Both maps make the square `R → S`, `R[1/a] → S[1/a]` commute, and a map out of a localisation is
-determined by its restriction. This is what lets facts about `algebraMap R[1/a] S[1/a]` — flatness,
-faithful flatness, injectivity — be read as facts about the away map. -/
+/-- The structure map of `awayAlgebra` is `Localization.awayMap`. -/
 theorem algebraMap_away_eq_awayMap {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] (a : R) :
     algebraMap (Localization.Away a) (Localization.Away (algebraMap R S a)) =
       Localization.awayMap (algebraMap R S) a := by
-  refine IsLocalization.ringHom_ext (Submonoid.powers a) (RingHom.ext fun x => ?_)
+  refine IsLocalization.ringHom_ext (Submonoid.powers a) (RingHom.ext fun x ↦ ?_)
   simp only [RingHom.coe_comp, Function.comp_apply]
   rw [← IsScalarTower.algebraMap_apply R (Localization.Away a)
       (Localization.Away (algebraMap R S a)),
     IsScalarTower.algebraMap_apply R S (Localization.Away (algebraMap R S a))]
   exact (IsLocalization.map_eq _ _).symm
 
-/-- **Flatness survives inverting one element of the base.** If `S` is flat over `R` then `S[1/a]`
-is flat over `R[1/a]`, for `a : R`.
-
-`S[1/a]` is flat over `R` because it is a localisation of the flat `R`-algebra `S`, and flatness
-over a localisation of `R` is equivalent to flatness over `R` by
-`Module.flat_iff_of_isLocalization`. -/
-@[ega "0 6.3.1" "special case", sga "1 IV 1.2" "(i), special case"]
+/-- If `S` is flat over `R`, then `S[1/a]` is flat over `R[1/a]`. -/
 theorem flat_away_of_flat {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] [Module.Flat R S]
     (a : R) :
     Module.Flat (Localization.Away a) (Localization.Away (algebraMap R S a)) := by
@@ -428,15 +286,8 @@ theorem flat_away_of_flat {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] 
     (Localization.Away (algebraMap R S a))]
   infer_instance
 
-/-- **A flat algebra whose spectrum surjects becomes injective.** If `S` is flat over `R` and
-`Spec S[1/a] → Spec R[1/a]` is surjective, then `R[1/a] → S[1/a]` is injective.
-
-A flat algebra surjective on spectra is faithfully flat, and a faithfully flat algebra has
-injective structure map. This is the step that replaces the hypothesis `FaithfulSMul R S` of
-Mathlib's `Localization.exists_awayMap_bijective_of_residueField_surjective`, which is *not*
-available in the finite case of property (B), [Stacks, Tag 04DQ]: the factor `D = E[1/c]` of the
-étale covering may well be zero away from the chosen prime, so `F → D` need not be injective before
-the base is shrunk. -/
+/-- If `S` is flat over `R` and `Spec S[1/a] ⟶ Spec R[1/a]` is surjective, then `R[1/a] ⟶ S[1/a]` is
+injective. -/
 @[sga "1 IV 2.6" "(ii)"]
 theorem injective_awayMap_of_surjective_comap {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [Module.Flat R S] (a : R)
@@ -456,25 +307,15 @@ end AwayFlat
 
 section PerIndex
 
-/-- **The spectrum of an étale algebra has open image.** An étale algebra is flat and of finite
-presentation, so its spectrum map is open. This is the hypothesis of
-`DCAG.EtaleCohomology.exists_notMem_basicOpen_subset_range_comap`, which shrinks the base until
-the map becomes surjective. -/
+/-- The image of the spectrum of an étale algebra is open. -/
 theorem isOpen_range_comap_of_etale (F D : Type*) [CommRing F] [CommRing D] [Algebra F D]
     [Algebra.Etale F D] :
     IsOpen (Set.range (PrimeSpectrum.comap (algebraMap F D))) :=
   (PrimeSpectrum.isOpenMap_comap_of_hasGoingDown_of_finitePresentation
     (R := F) (S := D)).isOpen_range
 
-/-- **Inverting one element makes a covering of a basic open surjective.** Let `D` be an
-`F`-algebra whose image on spectra contains the basic open set of `z`, and let `w : F` be an
-element whose inversion already makes `z` invertible. Then `Spec D[1/w] → Spec F[1/w]` is
-surjective.
-
-Every prime of `F[1/w]` contracts to a prime of `F` avoiding `w` and, `z` being invertible there,
-avoiding `z`; such a prime is the contraction of a prime of `D`, which avoids the image of `w`
-because its contraction does, and hence comes from `Spec D[1/w]`. The two contractions to `Spec F`
-agree, and contraction along a localisation is injective. -/
+/-- If the image of `Spec D ⟶ Spec F` contains `D(z)` and `z` is a unit in `F[1/w]`, then
+`Spec D[1/w] ⟶ Spec F[1/w]` is surjective. -/
 theorem surjective_comap_awayMap_of_basicOpen_subset {F D : Type*} [CommRing F] [CommRing D]
     [Algebra F D] (z w : F)
     (hsub : (PrimeSpectrum.basicOpen z : Set (PrimeSpectrum F)) ⊆
@@ -487,7 +328,7 @@ theorem surjective_comap_awayMap_of_basicOpen_subset {F D : Type*} [CommRing F] 
         Set.range (PrimeSpectrum.comap (algebraMap F (Localization.Away w))) := ⟨q₁, rfl⟩
     rwa [PrimeSpectrum.localization_away_comap_range (Localization.Away w) w] at hr
   have hzu : z ∉ (PrimeSpectrum.comap (algebraMap F (Localization.Away w)) q₁).asIdeal :=
-    fun hmem => q₁.2.ne_top (Ideal.eq_top_of_isUnit_mem _ hmem hunit)
+    fun hmem ↦ q₁.2.ne_top (Ideal.eq_top_of_isUnit_mem _ hmem hunit)
   obtain ⟨q, hq⟩ := hsub hzu
   have hwq : algebraMap F D w ∉ q.asIdeal := by
     intro hmem
@@ -506,20 +347,9 @@ theorem surjective_comap_awayMap_of_basicOpen_subset {F D : Type*} [CommRing F] 
     IsLocalization.map_comp _
   rw [← PrimeSpectrum.comap_comp_apply, hsquare, PrimeSpectrum.comap_comp_apply, hq₂, hq]
 
-/-- **Bijectivity of the away map at one element of the base.** Let `S` be flat over `R`, let the
-image of `Spec S → Spec R` contain the basic open set of `z`, let `R[1/r] → S[1/r]` be surjective,
-and let `W` be a common multiple of `r` and of an element `v` in the radical of the ideal generated
-by `z`. Then `R[1/W] → S[1/W]` is bijective.
-
-Surjectivity is `Localization.awayMap_surjective_of_dvd` applied to `r ∣ W`. Injectivity comes from
-`DCAG.EtaleCohomology.injective_awayMap_of_surjective_comap`: inverting `W` inverts `v`, hence
-`z`, so every prime of `R[1/W]` lies in the basic open set of `z` and is therefore hit, by
-`DCAG.EtaleCohomology.surjective_comap_awayMap_of_basicOpen_subset`.
-
-This is the shape in which the finite case of property (B), [Stacks, Tag 04DQ], needs the
-trivialisation: the element inverted must come from the *base*, and `W` is the product of the two
-elements of the base that the two halves — surjectivity of the covering and surjectivity of the
-algebra — are pushed down to. -/
+/-- Let `S` be flat over `R` such that `R[1/r] ⟶ S[1/r]` is surjective and the image of `Spec S`
+contains `D(z)`. If `r` divides `W`, and an element of the radical of `(z)` divides `W`, then
+`R[1/W] ⟶ S[1/W]` is bijective. -/
 theorem bijective_awayMap_of_dvd_of_basicOpen_subset {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [Module.Flat R S] {r z v W : R}
     (hrW : r ∣ W) (hvW : v ∣ W) (hv : v ∈ (Ideal.span {z}).radical)
@@ -537,47 +367,14 @@ theorem bijective_awayMap_of_dvd_of_basicOpen_subset {R S : Type*} [CommRing R] 
         (isUnit_of_mem_radical_span_of_isUnit hv hunit)),
     Localization.awayMap_surjective_of_dvd _ hrW hrsurj⟩
 
-/-- **The per-index trivialisation of the finite case of property (B), with the element inverted
-taken from the base and no surjectivity assumed.** In the situation produced by the étale local
-structure theorem [Stacks, Tag 00UL] — a base `A'` with a prime `p'`, a `P`-algebra `E` which is
-étale, the factor `F = P[1/x]` of a decomposition of `P`, module-finite over `A'` and with `t` as
-its *only* prime over `p'`, the factor `D = E[1/y]` of a decomposition of `E`, module-finite over
-`F`, a prime `s` of `D` over `t`, with at most one prime of `D` over `p'` and `κ(s)/κ(p')` purely
-inseparable — there is a single `a ∉ p'` such that `F[1/a] → D[1/a]` is an isomorphism, the element
-`a` being inverted *through the base* `A'`.
-
-This is the form the finite case of property (B), [Stacks, Tag 04DQ], needs: the étale
-neighbourhood of the base it produces must be one scheme, so the finitely many inversions performed
-over the finitely many indices of the decomposition must all be inversions of elements of `A'`.
-Compared with
-`DCAG.EtaleCohomology.exists_notMem_bijective_awayMap_of_etale_pair_of_liesOver` the hypothesis
-that `Spec D → Spec F` be surjective is *gone*, and nothing replaces it: `D = E[1/y]` really can be
-the zero ring away from `t`. The two halves are obtained separately and then multiplied together in
-the base:
-
-* surjectivity of `F[1/·] → D[1/·]` from
-  `DCAG.EtaleCohomology.exists_notMem_surjective_awayMap_of_localRingHom_surjective`, whose
-  hypothesis — surjectivity of `F_t → D_s` — is
-  `Localization.localRingHom_surjective_of_primesOver_eq_singleton` and needs no surjectivity on
-  spectra;
-* injectivity from `DCAG.EtaleCohomology.injective_awayMap_of_surjective_comap`, whose hypothesis
-  is arranged by `DCAG.EtaleCohomology.exists_notMem_basicOpen_subset_range_comap`, the étale
-  image being open.
-
-Both elements are pushed down to `A'` by
-`DCAG.EtaleCohomology.exists_notMem_mem_radical_span_of_unique_prime`, which is what the extra
-hypotheses `[Module.Finite A' F]` and `huniqF` are for, and
-`DCAG.EtaleCohomology.bijective_awayMap_of_dvd_of_basicOpen_subset` combines them.
-
-The conclusion holds not only for the element produced but for every multiple of it, which is what
-lets the finitely many indices of the decomposition be handled by one shrinking of the base through
-`DCAG.EtaleCohomology.exists_notMem_forall_dvd_of_forall_exists`; the two elements enter only
-through divisibilities, so no further argument is needed for that. -/
+/-- Let `E` be étale over `P`, and let `F = P[1/x]` and `D = E[1/y]`, with `F` finite over `A'` and
+`D` finite over `F`. Let `t` be the only prime of `F` over `p'`, and let `s` be the only prime of
+`D` over `p'`, with residue field purely inseparable over `κ(p')`. Then `F[1/a] ⟶ D[1/a]` is
+bijective for some `a ∉ p'` and its multiples. -/
 theorem exists_notMem_forall_dvd_bijective_awayMap_algebraMap_of_etale_pair
     {A' P E F D : Type*} [CommRing A'] [CommRing P] [CommRing E] [CommRing F] [CommRing D]
-    [Algebra A' P] [Algebra A' F] [Algebra A' D]
+    [Algebra A' F] [Algebra A' D]
     [Algebra P E] [Algebra P F] [Algebra P D] [Algebra E D] [Algebra F D]
-    [IsScalarTower A' P F] [IsScalarTower A' P D]
     [IsScalarTower P E D] [IsScalarTower P F D] [IsScalarTower A' F D]
     [Algebra.Etale P E] [Module.Finite F D] [Module.Finite A' F]
     (p' : Ideal A') [p'.IsPrime]
@@ -609,7 +406,7 @@ theorem exists_notMem_forall_dvd_bijective_awayMap_algebraMap_of_etale_pair
   obtain ⟨a₂, ha₂, hrad₂⟩ := exists_notMem_mem_radical_span_of_unique_prime p' t huniqF hzt
   obtain ⟨m, hm⟩ := hrad₁
   obtain ⟨u, hu⟩ := Ideal.mem_span_singleton'.mp hm
-  refine ⟨a₁ ^ m * a₂, fun hmem => ?_, ?_⟩
+  refine ⟨a₁ ^ m * a₂, fun hmem ↦ ?_, ?_⟩
   · rcases ‹p'.IsPrime›.mem_or_mem hmem with h | h
     · exact ha₁ (‹p'.IsPrime›.mem_of_pow_mem m h)
     · exact ha₂ h
@@ -626,5 +423,3 @@ theorem exists_notMem_forall_dvd_bijective_awayMap_algebraMap_of_etale_pair
 end PerIndex
 
 end DCAG.EtaleCohomology
-
-end

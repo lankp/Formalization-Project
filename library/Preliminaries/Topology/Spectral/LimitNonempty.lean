@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Spectral/LimitNonempty.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,26 +12,28 @@ public import Mathlib.Topology.Category.TopCat.Basic
 public import Preliminaries.Topology.Spectral.ConstructibleTopology
 
 /-!
-# Cofiltered limits of nonempty spectral spaces are nonempty
+# Limits of nonempty spectral spaces
 
-Let `I` be a cofiltered category and `F : I ⥤ TopCat` a diagram of spectral spaces all of whose
-transition maps are spectral. A compatible system of nonempty subsets `Z i ⊆ F.obj i`, each closed
-in the constructible topology of `F.obj i`, has a point in its limit; in particular the limit of
-`F` is nonempty when every `F.obj i` is.
+Let `F` be a cofiltered diagram of spectral spaces and spectral maps, and let `Z i ⊆ F.obj i` be
+nonempty constructibly closed subsets that the maps of `F` preserve. Then the limit of `F` has a
+point that lies in every `Z i`.
 
 ## Main definitions
 
-* `SpectralLimits.limitSet`: the set of compatible families in `∀ i, F.obj i`, the underlying set
-  of the limit of `F`.
-* `SpectralLimits.IsSpectralDiagram`: every object of the diagram is a spectral space and every
-  transition map is a spectral map.
-* `SpectralLimits.ConstructibleFamily`: the product of the constructible topologies of the
-  `F.obj i`.
+* `SpectralLimits.limitSet`: the compatible families of points, that is, the underlying set of the
+  limit.
+* `SpectralLimits.IsSpectralDiagram`: the spaces and maps of the diagram are spectral.
+* `SpectralLimits.ConstructibleFamily`: the product of the spaces with their constructible
+  topologies.
 
 ## Main results
 
-* `SpectralLimits.nonempty_limitSet_inter_of_isClosed_constructible`: a compatible cofiltered
-  system of nonempty constructibly closed subsets of a spectral diagram has nonempty limit.
+* `SpectralLimits.nonempty_limitSet_inter_of_isClosed_constructible`: the limit has a point in every
+  `Z i`.
+
+## References
+
+* [Stacks Project, Tag 0A2W](https://stacks.math.columbia.edu/tag/0A2W)
 -/
 
 @[expose] public section
@@ -43,48 +46,46 @@ namespace SpectralLimits
 
 variable {I : Type u} [Category.{v} I]
 
-/-- The set of compatible families in `∏ i, F.obj i`, i.e. the underlying set of `lim F`. -/
+/-- The set of families of points of the spaces `F.obj i` that are compatible with the maps of `F`.
+-/
 def limitSet (F : I ⥤ TopCat) : Set (∀ i, F.obj i) :=
   { x | ∀ ⦃j i : I⦄ (a : j ⟶ i), F.map a (x j) = x i }
 
-/-- A *spectral diagram*: every object is a spectral space and every transition map is a spectral
-map. -/
+/-- The spaces of the diagram `F` are spectral spaces and its maps are spectral maps. -/
 structure IsSpectralDiagram (F : I ⥤ TopCat) : Prop where
   /-- Every space in the diagram is spectral. -/
   spectral_obj : ∀ i, SpectralSpace (F.obj i)
   /-- Every transition map of the diagram is a spectral map. -/
   spectral_map : ∀ ⦃j i : I⦄ (a : j ⟶ i), IsSpectralMap (F.map a)
 
-/-- The product of the constructible topologies of a diagram of spaces: a family of points of the
-constructible-topology copies of the `F.obj i`, carrying the product topology as its instance. -/
+/-- The product of the spaces `F.obj i` with their constructible topologies. It is an abbreviation,
+so that the product topology is found. -/
 abbrev ConstructibleFamily (F : I ⥤ TopCat) : Type _ := ∀ i, WithConstructibleTopology (F.obj i)
 
-/-- A family of points of the `F.obj i`, read as a point of `ConstructibleFamily F`. -/
+/-- A family of points of the `F.obj i` as a point of `ConstructibleFamily F`. -/
 def toConstructibleFamily (F : I ⥤ TopCat) (x : ∀ i, F.obj i) : ConstructibleFamily F :=
-  fun i => WithConstructibleTopology.toConstructible (x i)
+  fun i ↦ WithConstructibleTopology.toConstructible (x i)
 
-/-- A point of `ConstructibleFamily F`, read as a family of points of the `F.obj i`. -/
+/-- A point of `ConstructibleFamily F` as a family of points of the `F.obj i`. -/
 def ofConstructibleFamily (F : I ⥤ TopCat) (x : ConstructibleFamily F) : ∀ i, F.obj i :=
-  fun i => WithConstructibleTopology.ofConstructible (x i)
+  fun i ↦ WithConstructibleTopology.ofConstructible (x i)
 
 variable {F : I ⥤ TopCat} (hF : IsSpectralDiagram F)
 
 omit hF in
-/-- Evaluation at `i` is continuous on `ConstructibleFamily F`. -/
+/-- The projections of `ConstructibleFamily F` are continuous. -/
 theorem continuous_apply_constructibleFamily (i : I) :
-    Continuous fun x : ConstructibleFamily F => x i :=
+    Continuous fun x : ConstructibleFamily F ↦ x i :=
   @continuous_apply I (fun k ↦ WithConstructibleTopology (F.obj k)) _ i
 
 include hF
 
-/-- For a spectral diagram `F`, the product `ConstructibleFamily F` of the constructible topologies
-of the `F.obj i` is compact. -/
+/-- The product of the constructible topologies of a spectral diagram is quasi-compact. -/
 theorem compactSpace_constructibleFamily : CompactSpace (ConstructibleFamily F) :=
   @Pi.compactSpace I (fun i ↦ WithConstructibleTopology (F.obj i)) _
     fun i ↦ have := hF.spectral_obj i; inferInstance
 
-/-- The compatibility condition `F.map a (x j) = x i` cuts out a closed subset of
-`ConstructibleFamily F`. -/
+/-- The families `x` with `F.map a (x j) = x i` form a closed subset of `ConstructibleFamily F`. -/
 theorem isClosed_setOf_map_eq {j i : I} (a : j ⟶ i) :
     IsClosed { x : ConstructibleFamily F |
       WithConstructibleTopology.map (F.map a) (x j) = x i } := by
@@ -93,8 +94,8 @@ theorem isClosed_setOf_map_eq {j i : I} (a : j ⟶ i) :
     (continuous_apply_constructibleFamily (F := F) j)) (continuous_apply_constructibleFamily i)
 
 omit hF in
-/-- The condition `x i ∈ Z i` cuts out a closed subset of `ConstructibleFamily F` as soon as
-`Z i` is closed in the constructible topology of `F.obj i`. -/
+/-- The families `x` with `x i ∈ Z i` form a closed subset of `ConstructibleFamily F` if `Z i` is
+constructibly closed. -/
 theorem isClosed_setOf_apply_mem {Z : ∀ i, Set (F.obj i)}
     (hZ : ∀ i, @IsClosed (F.obj i) (constructibleTopology (F.obj i)) (Z i)) (i : I) :
     IsClosed { x : ConstructibleFamily F |
@@ -103,9 +104,9 @@ theorem isClosed_setOf_apply_mem {Z : ∀ i, Set (F.obj i)}
     (continuous_apply_constructibleFamily i)
 
 omit hF in
-/-- For a compatible system of nonempty subsets `Z i ⊆ F.obj i` over a cofiltered `I`, any finite
-set `S` of objects and finite set `M` of morphisms of `I`, there is a family that lies in `Z i` for
-every `i ∈ S` and is compatible along every morphism in `M`. -/
+/-- Let `Z i ⊆ F.obj i` be nonempty subsets that the maps of a cofiltered diagram `F` preserve. For
+finitely many objects and maps there is a family of points that lies in `Z i` for these objects `i`
+and is compatible with these maps. -/
 theorem exists_mem_of_finite (Z : ∀ i, Set (F.obj i)) (hZ_ne : ∀ i, (Z i).Nonempty)
     [IsCofiltered I] (hZ_comp : ∀ ⦃j i : I⦄ (a : j ⟶ i), F.map a '' Z j ⊆ Z i)
     (S : Finset I) (M : Finset (Σ (j : I), Σ (i : I), (j ⟶ i))) :
@@ -133,8 +134,8 @@ theorem exists_mem_of_finite (Z : ∀ i, Set (F.obj i)) (hZ_ne : ∀ i, (Z i).No
       (IsCofiltered.infTo_commutes O H (hM_src m hm) (hM_tgt m hm) hmem)
     rwa [F.map_comp] at h
 
-/-- A compatible cofiltered system of nonempty constructibly closed subsets of a spectral diagram
-has nonempty limit. -/
+/-- Let `Z i ⊆ F.obj i` be nonempty constructibly closed subsets that the maps of a cofiltered
+spectral diagram `F` preserve. Then a compatible family of points lies in every `Z i`. -/
 @[stacks 0A2W "part (1)"]
 theorem nonempty_limitSet_inter_of_isClosed_constructible [IsCofiltered I]
     (Z : ∀ i, Set (F.obj i)) (hZ_ne : ∀ i, (Z i).Nonempty)

@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackCompAssoc
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedProjectionFormula
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Defs
@@ -15,7 +19,7 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 The morphisms $\alpha^K$ and $\beta^K$ of [GL26, Lemmas 6.11 and 10.1] at an object, written as the
 composites of their proofs with AxiomMath's base change map, projection formula map and
 composition isomorphisms.  This file holds definitions only; it belongs to the vocabulary of the
-results of [GL26] stated in `Preprints/`.  The comparison with the 2-cells `FMCube.alpha` and
+results of [GL26] stated in `preprints/`.  The comparison with the 2-cells `FMCube.alpha` and
 `FMCube.beta` is in
 `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/BaseChange/CubeComponents.lean`.
 
@@ -41,8 +45,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W W' Y₁ Y₁' Y₂ Y₂' : AlgebraicSpaces B S hS} {p₁ : W ⟶ Y₁} {p₂ : W ⟶ Y₂} {q₁ : W' ⟶ Y₁'}

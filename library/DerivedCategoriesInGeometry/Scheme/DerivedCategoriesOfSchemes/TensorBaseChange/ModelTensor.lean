@@ -1,27 +1,31 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/TensorBaseChange/ModelTensor.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.LocalizedModuleCriterion
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import Mathlib.CategoryTheory.Monoidal.Limits.Preserves
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Preliminaries.MoreOnAlgebra.BaseChange.TorIndependence.PushoutBaseChange
+public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidal
 
 /-!
 # The model complex of a tensor product
 
 For complexes `P`, `N` of `A`-modules, the model map of `P ⊗_A N` is `A' ⊗_A P` tensored with the
-model map of `N`, through the projection formula
-`(B₀ ⊗_A P) ⊗_{B₀} Z ≅ (A' ⊗_A P) ⊗_{A'} Z` and the monoidality of base change
-`A' ⊗_A (P ⊗_A N) ≅ (A' ⊗_A P) ⊗_{A'} (A' ⊗_A N)`.
+model map of `N`, through the projection formula `(B₀ ⊗_A P) ⊗_{B₀} Z ≅ (A' ⊗_A P) ⊗_{A'} Z` and
+the monoidality of base change `A' ⊗_A (P ⊗_A N) ≅ (A' ⊗_A P) ⊗_{A'} (A' ⊗_A N)`.
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open scoped TensorProduct ChangeOfRings
-open CochainComplex.DerivedExtensionScalars
 
 universe u
 
@@ -86,8 +90,8 @@ def bcTensorIso (X Y : ModuleCat.{u} C) :
 
 variable (M N : CochainComplex (ModuleCat.{u} C) ℤ)
 
-/-- **Base change of a total tensor complex**: `D ⊗_C (M ⊗_C N) ≅ (D ⊗_C M) ⊗_D (D ⊗_C N)`
-for complexes `M`, `N` of `C`-modules. -/
+/-- Base change of a total tensor complex: `D ⊗_C (M ⊗_C N) ≅ (D ⊗_C M) ⊗_D (D ⊗_C N)` for complexes
+`M`, `N` of `C`-modules. -/
 def bcComplexTensorIso :
     ((baseChangeFunctor C D).mapHomologicalComplex (ComplexShape.up ℤ)).obj (M ⊗ N) ≅
       ((baseChangeFunctor C D).mapHomologicalComplex (ComplexShape.up ℤ)).obj M ⊗
@@ -96,8 +100,8 @@ def bcComplexTensorIso :
     (curriedTensor (ModuleCat.{u} D)) (baseChangeFunctor C D) (baseChangeFunctor C D)
     (baseChangeFunctor C D) (bcTensorIso C D)
     (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-    (fun f Y => by ext t; exact distribBaseChange_naturality_left C D f.hom t)
-    (fun X _ _ g => by ext t; exact distribBaseChange_naturality_right C D g.hom t) M N
+    (fun f Y ↦ by ext t; exact distribBaseChange_naturality_left C D f.hom t)
+    (fun X _ _ g ↦ by ext t; exact distribBaseChange_naturality_right C D g.hom t) M N
 
 /-- On the summand `D ⊗_C (M^p ⊗_C N^q)`, the forward map of `bcComplexTensorIso` is
 `bcTensorIso` followed by the inclusion of `(D ⊗_C M^p) ⊗_D (D ⊗_C N^q)`. -/

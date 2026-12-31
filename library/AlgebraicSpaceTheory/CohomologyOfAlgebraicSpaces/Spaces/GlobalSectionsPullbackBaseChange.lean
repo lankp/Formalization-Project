@@ -2,59 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GlobalSectionsPullbackBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GlobalSectionsPullbackChart
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyBaseChange
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyPullback
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSourceModuleFMapCompDischarge
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GlobalSectionsRingHomSiteSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FittingIdealPullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GlobalFunctionsPullbackChart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GlobalSectionsPullbackChart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleBaseChangeHorizontal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ToposModuleBaseChangeSquare
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.BaseChangeMateHorizontalPasting
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackRightExact
 public import Preliminaries.ModulesOnSites.ExtendScalarsBijectiveOfModel
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Descent.AssociatedModule.NatIsoSquare
 
 /-!
 # Global sections of an inverse image over affine bases
 
-Let `g : Y' ⟶ Y` be a morphism of algebraic spaces and `𝓝` a quasi-coherent `𝒪_Y`-module.  The
-unit `𝓝 ⟶ g_*g^*𝓝` of **Stacks 03LU**, read on global sections through **Stacks 0732**, is a
-`Γ(Y, 𝒪_Y)`-linear map `Γ(Y, 𝓝) ⟶ Γ(Y', g^*𝓝)`; its extension of scalars is the
-`Γ(Y', 𝒪_{Y'})`-linear map
-
-`Γ(Y', 𝒪_{Y'}) ⊗_{Γ(Y, 𝒪_Y)} Γ(Y, 𝓝) ⟶ Γ(Y', g^*𝓝)`,  `b ⊗ s ↦ b · g^*s`.
-
-When `Y` and `Y'` have terminal affine étale charts — that is, when they are affine — this map is
-an isomorphism.  This is the statement that over affine bases the global sections of the inverse
-image of a quasi-coherent module are the base change of its global sections (compare Descent,
-Proposition **03DX**), and it identifies the source side of **Stacks 073K**, part (1), with the
-source side of part (2).
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.globalSectionsPullbackMap`: the `Γ(Y, 𝒪_Y)`-linear map
-  `Γ(Y, 𝓝) ⟶ Γ(Y', g^*𝓝)`.
-* `AlgebraicGeometry.Space.globalSectionsPullbackBaseChange`: its extension of scalars.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isIso_globalSectionsPullbackBaseChange`: **over a chart diagram of
-  terminal affine charts, the extension of scalars is an isomorphism.**
-
-## Implementation notes
-
-The two tensor products in play are over different rings: the comparison is stated over the
-global function rings, which lie in `Type (u + 1)`, while the chart bijectivity
-`AlgebraicGeometry.Space.bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite` is
-stated over the coordinate rings of the charts.  Evaluation at the terminal charts identifies the
-global function rings and global sections with the chart ones, and the additive map
-`AlgebraicGeometry.Space.chartTensorToGlobalTensor` carries the chart tensor product onto the
-global one.  It is only shown to be *surjective*; together with the chart value formula
-`AlgebraicGeometry.Space.modulePullbackGlobalSection_val_chartDiagram`, which says that the
-comparison after it and evaluation is the bijective chart comparison, that suffices.
-
 ## References
 
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 0732](https://stacks.math.columbia.edu/tag/0732)
 * [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
 -/
 
@@ -69,8 +39,7 @@ universe u
 
 namespace CategoryTheory.Functor
 
-/-- **The compatible families of a presheaf of sets are its values at a terminal object.** -/
-@[sga "3 I 2.3.3.1" "partial"]
+/-- The sections of a presheaf of sets are its values at a terminal object. -/
 theorem bijective_sections_eval_of_isTerminal {C : Type*} [Category* C] (F : Cᵒᵖ ⥤ Type*)
     {V : C} (hV : IsTerminal V) :
     Function.Bijective (fun s : F.sections ↦ s.1 (op V)) := by
@@ -88,8 +57,7 @@ end CategoryTheory.Functor
 
 namespace AlgebraicGeometry.Space
 
-/-- Evaluation of compatible families of a presheaf of rings at a terminal object, as a ring
-equivalence. -/
+/-- The ring of sections of a presheaf of rings is its value at a terminal object. -/
 def sectionsSubringEvalEquiv {C : Type*} [Category* C] (R : Cᵒᵖ ⥤ RingCat.{u}) {V : C}
     (hV : IsTerminal V) : RingCat.sectionsSubring R ≃+* R.obj (op V) :=
   RingEquiv.ofBijective ((Pi.evalRingHom (fun j ↦ ToType (R.obj j)) (op V)).comp
@@ -100,8 +68,7 @@ def sectionsSubringEvalEquiv {C : Type*} [Category* C] (R : Cᵒᵖ ⥤ RingCat.
     · obtain ⟨s, hs⟩ := h.surjective x
       exact ⟨⟨s.1, s.2⟩, hs⟩
 
-/-- Evaluation of global sections of a sheaf of modules at a terminal object, as an additive
-equivalence. -/
+/-- The group of sections of a sheaf of modules is its value at a terminal object. -/
 def sectionsEvalAddEquiv {C : Type*} [Category* C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{u}} (M : SheafOfModules.{u} R) {V : C} (hV : IsTerminal V) :
     M.sections ≃+ M.val.obj (op V) :=
@@ -114,8 +81,7 @@ def sectionsEvalAddEquiv {C : Type*} [Category* C] {J : GrothendieckTopology C}
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Y Y' : AlgebraicSpaces B S hS}
 
-/-- **The inverse image of global sections**, `Γ(Y, 𝓝) ⟶ Γ(Y', g^*𝓝)`: the unit of
-**Stacks 03LU** on global sections of `Y`, followed by the comparison of **Stacks 0732**. -/
+/-- The inverse image of global sections `Γ(Y, 𝓝) ⟶ Γ(Y', g^* 𝓝)`. -/
 def globalSectionsPullbackMap (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2) :
     (globalSectionsFunctor.{u + 1, u, u, u}
         (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj N ⟶
@@ -128,7 +94,7 @@ def globalSectionsPullbackMap (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2)
       ((modulePullbackAdjunction B S hS g).unit.app N) ≫
     (globalSectionsPushforwardIsoSite B S hS g).hom.app ((modulePullback B S hS g).obj N)
 
-/-- The inverse image of global sections, as the composite it is defined to be. -/
+/-- The map `Γ(Y, 𝓝) ⟶ Γ(Y', g^* 𝓝)` is induced by the unit `𝓝 ⟶ g_* g^* 𝓝`. -/
 theorem globalSectionsPullbackMap_eq (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2) :
     (globalSectionsFunctor.{u + 1, u, u, u}
         (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).map
@@ -137,8 +103,8 @@ theorem globalSectionsPullbackMap_eq (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y
     globalSectionsPullbackMap B S hS g N :=
   rfl
 
-/-- **The extension of scalars of the inverse image of global sections**,
-`Γ(Y', 𝒪_{Y'}) ⊗_{Γ(Y, 𝒪_Y)} Γ(Y, 𝓝) ⟶ Γ(Y', g^*𝓝)`. -/
+/-- The homomorphism `Γ(Y', 𝒪_{Y'}) ⊗ Γ(Y, 𝓝) ⟶ Γ(Y', g^* 𝓝)` of `Γ(Y', 𝒪_{Y'})`-modules, for the
+tensor product over `Γ(Y, 𝒪_Y)`. -/
 def globalSectionsPullbackBaseChange (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2) :
     (ModuleCat.extendScalars.{u + 1, u + 1, u + 1} (globalSectionsRingHomSite B S hS g)).obj
         ((globalSectionsFunctor.{u + 1, u, u, u}
@@ -149,7 +115,8 @@ def globalSectionsPullbackBaseChange (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y
   ((ModuleCat.extendRestrictScalarsAdj.{u + 1, u + 1, u + 1}
     (globalSectionsRingHomSite B S hS g)).homEquiv _ _).symm (globalSectionsPullbackMap B S hS g N)
 
-/-- **The inverse image of a global section, on a chart diagram.** -/
+/-- Over a chart, the inverse image of a global section `s` is the inverse image of the value of
+`s`. -/
 theorem globalSectionsPullbackMap_val_chartDiagram (g : Y' ⟶ Y)
     (N : Modules.{u, u} B S hS Y.1 Y.2)
     (s : (globalSectionsFunctor.{u + 1, u, u, u}
@@ -164,8 +131,7 @@ section TerminalCharts
 variable (g : Y' ⟶ Y) (N : Modules.{u, u} B S hS Y.1 Y.2)
     (d : ChartDiagram B S hS Y'.1 Y.1 g.hom) (hU : IsTerminal d.U) (hV : IsTerminal d.V)
 
-/-- Evaluation of the global sections of `𝓝` at a terminal chart is semilinear over evaluation of
-global regular functions; stated for the inverse equivalences. -/
+/-- The inverse of the evaluation of global sections at a terminal chart is semilinear. -/
 theorem sectionsEvalAddEquiv_symm_smul (r : chartRing B S hS Y.1 Y.2 d.V)
     (x : N.val.obj (op d.V)) :
     (sectionsEvalAddEquiv N hV).symm (r • x) =
@@ -180,8 +146,8 @@ theorem sectionsEvalAddEquiv_symm_smul (r : chartRing B S hS Y.1 Y.2 d.V)
       (sectionsEvalAddEquiv N hV) ((sectionsEvalAddEquiv N hV).symm x)
   rw [RingEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
 
-/-- The ring map of **Stacks 0732** read through evaluation at terminal charts is pullback of
-regular functions along the chart diagram. -/
+/-- On terminal charts, the homomorphism `Γ(Y, 𝒪_Y) ⟶ Γ(Y', 𝒪_{Y'})` is the pullback of functions.
+-/
 theorem globalSectionsRingHomSite_sectionsSubringEvalEquiv_symm
     (r : chartRing B S hS Y.1 Y.2 d.V) :
     globalSectionsRingHomSite B S hS g
@@ -202,8 +168,7 @@ theorem globalSectionsRingHomSite_sectionsSubringEvalEquiv_symm
         hV).symm r)) = chartDiagramRestrict B S hS g d r
   rw [RingEquiv.apply_symm_apply]
 
-/-- Evaluation at the terminal chart of `Y'` of global sections of `g^*𝓝` is semilinear over
-evaluation of global regular functions. -/
+/-- The evaluation at a terminal chart of the global sections of `g^* 𝓝` is semilinear. -/
 theorem sectionsEvalAddEquiv_smul_symm (a : chartRing B S hS Y'.1 Y'.2 d.U)
     (p : (globalSectionsFunctor.{u + 1, u, u, u}
       (ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O)).obj
@@ -218,9 +183,8 @@ theorem sectionsEvalAddEquiv_smul_symm (a : chartRing B S hS Y'.1 Y'.2 d.U)
       hU).apply_symm_apply a)
 
 include hU hV in
-/-- **Over a chart diagram of terminal affine charts, the extension of scalars of the inverse
-image of global sections of a quasi-coherent module is bijective**:
-`Γ(Y', 𝒪_{Y'}) ⊗_{Γ(Y, 𝒪_Y)} Γ(Y, 𝓝) ≅ Γ(Y', g^*𝓝)`. -/
+/-- If `Y` and `Y'` have terminal affine charts and `𝓝` is quasi-coherent, then
+`Γ(Y', 𝒪_{Y'}) ⊗ Γ(Y, 𝓝) ⟶ Γ(Y', g^* 𝓝)` is bijective. -/
 theorem bijective_globalSectionsPullbackBaseChange (hN : N.IsQuasicoherentOnSite)
     (haU : IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
     (haV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
@@ -244,9 +208,8 @@ theorem bijective_globalSectionsPullbackBaseChange (hN : N.IsQuasicoherentOnSite
     (bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS g N hN d haU haV)
 
 include hU hV in
-/-- **Over a chart diagram of terminal affine charts, the extension of scalars of the inverse
-image of global sections of a quasi-coherent module is an isomorphism**:
-`Γ(Y', 𝒪_{Y'}) ⊗_{Γ(Y, 𝒪_Y)} Γ(Y, 𝓝) ≅ Γ(Y', g^*𝓝)`. -/
+/-- If `Y` and `Y'` have terminal affine charts and `𝓝` is quasi-coherent, then
+`Γ(Y', 𝒪_{Y'}) ⊗ Γ(Y, 𝓝) ⟶ Γ(Y', g^* 𝓝)` is an isomorphism. -/
 theorem isIso_globalSectionsPullbackBaseChange (hN : N.IsQuasicoherentOnSite)
     (haU : IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
     (haV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
@@ -257,5 +220,3 @@ theorem isIso_globalSectionsPullbackBaseChange (hN : N.IsQuasicoherentOnSite)
 end TerminalCharts
 
 end AlgebraicGeometry.Space
-
-end

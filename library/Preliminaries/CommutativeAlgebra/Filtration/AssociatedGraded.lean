@@ -2,48 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Filtration/AssociatedGraded.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Module.GradedModule
-public import Mathlib.RingTheory.Filtration
+public import Mathlib.LinearAlgebra.Quotient.Defs
+public import Mathlib.RingTheory.Ideal.Operations
 
 /-!
 # The associated graded ring and module of an ideal
 
-For an ideal `I` of a commutative ring `A`, the associated graded ring is the direct sum of the
-quotients `I^n / I^(n+1)`, and for an `A`-module `M` the associated graded module is the direct
-sum of the `I^n M / I^(n+1) M`. Multiplying a homogeneous ring class of degree `i` by a
-homogeneous module class of degree `j` lands in degree `i + j`, which makes the first a graded
-commutative ring and the second a graded module over it.
+Let `I` be an ideal of `A` and `M` an `A`-module.
 
 ## Main definitions
 
-* `AssociatedGraded.power`: the submodule `I^n M`.
-* `AssociatedGraded.piece`: the degree `n` quotient `I^n M / I^(n+1) M`.
-* `AssociatedGraded.mk`: the class of an element of `I^n M` in that quotient.
-* `AssociatedGraded.gradedRing` and `AssociatedGraded.gradedModule`: the direct sums of the
-  ring, resp. module, pieces.
-* `AssociatedGraded.homogeneousSMul`: the action of one homogeneous class on another.
-* `AssociatedGraded.gradedCommRing` and `AssociatedGraded.gradedModuleStructure`: the graded
-  commutative ring structure and the graded module structure it carries.
+* `AssociatedGraded.power`, `AssociatedGraded.piece`: `I^n M` and `I^n M / I^(n+1) M`.
+* `AssociatedGraded.mk`: the class of an element of `I^n M`.
+* `AssociatedGraded.gradedRing`, `AssociatedGraded.gradedModule`: the sums of the `I^n / I^(n+1)`
+  and of the `I^n M / I^(n+1) M`.
+* `AssociatedGraded.homogeneousSMul`: the action of a class of degree `i` on one of degree `j`.
+* `AssociatedGraded.gradedCommRing`, `AssociatedGraded.gradedModuleStructure`: the graded ring and
+  the graded module.
 
 ## Main results
 
-* `AssociatedGraded.smul_mem_power`: the degree rule `I^i · I^j M ⊆ I^(i+j) M`, which is what
-  makes `homogeneousSMul` well defined.
-* `AssociatedGraded.smul_eq_zero_of_mem`: `I` annihilates every homogeneous class, so the action
-  of `A` on a piece factors through `A ⧸ I`.
-* `AssociatedGraded.of_mul_of` and `AssociatedGraded.of_smul_of`: multiplication and scalar
-  multiplication of homogeneous classes inside the direct sums.
-
-## Implementation notes
-
-The degree `n` quotient is formed inside the subtype `I^n M`, with denominator the preimage of
-`I^(n+1) M`, so no choice of representatives is needed. The graded structures are assembled by
-`DirectSum.GCommRing` and `DirectSum.Gmodule`, whose axioms are stated up to the `cast` along
-`i + j` associativity and commutativity; the private lemmas below discharge them.
+* `AssociatedGraded.smul_mem_power`: `I^i · I^j M ⊆ I^(i+j) M`.
+* `AssociatedGraded.smul_eq_zero_of_mem`: `I` annihilates the classes.
+* `AssociatedGraded.of_mul_of`, `AssociatedGraded.of_smul_of`: products of homogeneous classes.
 
 ## References
 
@@ -82,7 +69,7 @@ abbrev piece (I : Ideal A) (n : ℕ) : Type _ :=
 
 /-- The associated graded module as a direct sum of its homogeneous parts. -/
 abbrev gradedModule (I : Ideal A) (M : Type*) [AddCommGroup M] [Module A M] :=
-  DirectSum ℕ (fun n => piece (M := M) I n)
+  DirectSum ℕ (fun n ↦ piece (M := M) I n)
 
 /-- The associated graded ring as a direct sum of its homogeneous parts. -/
 abbrev gradedRing (I : Ideal A) := gradedModule I A
@@ -92,7 +79,7 @@ def homogeneousSMul (I : Ideal A) {i j : ℕ}
     (a : piece (M := A) I i) (m : piece (M := M) I j) :
     piece (M := M) I (i + j) :=
   Quotient.liftOn₂ a m
-    (fun a m => Submodule.Quotient.mk
+    (fun a m ↦ Submodule.Quotient.mk
       (⟨(a : A) • (m : M), smul_mem_power I a.property m.property⟩ :
         power (M := M) I (i + j)))
     (by
@@ -124,9 +111,7 @@ def homogeneousSMul (I : Ideal A) {i j : ℕ}
 def mk (I : Ideal A) (n : ℕ) (m : power (M := M) I n) : piece (M := M) I n :=
   Submodule.Quotient.mk m
 
-/-- **An element of the ideal annihilates every homogeneous class.** The degree `n` piece is
-`I^n M / I^(n+1) M` and `I · I^n M ⊆ I^(n+1) M`, so the action of `A` on it factors through
-`A ⧸ I`: two scalars with the same image in `A ⧸ I` act alike. -/
+/-- An element of the ideal annihilates every homogeneous class. -/
 theorem smul_eq_zero_of_mem (I : Ideal A) (n : ℕ) {a : A} (ha : a ∈ I)
     (x : piece (M := M) I n) : a • x = 0 := by
   induction x using Submodule.Quotient.induction_on with
@@ -202,7 +187,7 @@ theorem homogeneousSMul_add_right (I : Ideal A) {i j : ℕ}
 
 /-- The quotient product is biadditive in each pair of degrees. -/
 instance gradedNonUnitalNonAssocRing (I : Ideal A) :
-    DirectSum.GNonUnitalNonAssocSemiring (fun n => piece (M := A) I n) where
+    DirectSum.GNonUnitalNonAssocSemiring (fun n ↦ piece (M := A) I n) where
   mul := homogeneousSMul I
   mul_zero := homogeneousSMul_zero_right I
   zero_mul := homogeneousSMul_zero_left I
@@ -211,13 +196,13 @@ instance gradedNonUnitalNonAssocRing (I : Ideal A) :
 
 /-- The class of `1` in degree zero. -/
 instance gradedGOne (I : Ideal A) :
-    GradedMonoid.GOne (fun n => piece (M := A) I n) where
+    GradedMonoid.GOne (fun n ↦ piece (M := A) I n) where
   one := mk I 0 ⟨1, by simp [power]⟩
 
 /-- The degree-indexed scalar action of the associated graded ring on the associated
 graded module. -/
 instance gradedSMul (I : Ideal A) :
-    GradedMonoid.GSMul (fun n => piece (M := A) I n) (fun n => piece (M := M) I n) where
+    GradedMonoid.GSMul (fun n ↦ piece (M := A) I n) (fun n ↦ piece (M := M) I n) where
   smul := homogeneousSMul I
 
 private theorem cast_mk (I : Ideal A) {i j : ℕ} (h : i = j)
@@ -271,27 +256,19 @@ private theorem homogeneousSMul_comm (I : Ideal A) {i j : ℕ}
 
 /-- The associated graded ring of the powers of an ideal. -/
 instance gradedCommRing (I : Ideal A) :
-    DirectSum.GCommRing (fun n => piece (M := A) I n) where
+    DirectSum.GCommRing (fun n ↦ piece (M := A) I n) where
   one_mul := by
-    rintro ⟨j, a⟩
-    exact Sigma.ext (zero_add j)
-      (heq_of_cast_eq (congrArg (piece (M := A) I) (zero_add j))
-        (homogeneousSMul_one I a))
+    intro a
+    exact Sigma.ext (zero_add _) (heq_of_cast_eq _ (homogeneousSMul_one I a.2))
   mul_one := by
-    rintro ⟨i, a⟩
-    exact Sigma.ext (add_zero i)
-      (heq_of_cast_eq (congrArg (piece (M := A) I) (add_zero i))
-        (homogeneousSMul_one_right I a))
+    intro a
+    exact Sigma.ext (add_zero _) (heq_of_cast_eq _ (homogeneousSMul_one_right I a.2))
   mul_assoc := by
-    rintro ⟨i, a⟩ ⟨j, b⟩ ⟨k, m⟩
-    exact Sigma.ext (add_assoc i j k)
-      (heq_of_cast_eq (congrArg (piece (M := A) I) (add_assoc i j k))
-        (homogeneousSMul_assoc I a b m))
+    intro a b c
+    exact Sigma.ext (add_assoc _ _ _) (heq_of_cast_eq _ (homogeneousSMul_assoc I a.2 b.2 c.2))
   mul_comm := by
-    rintro ⟨i, a⟩ ⟨j, b⟩
-    exact Sigma.ext (add_comm i j)
-      (heq_of_cast_eq (congrArg (piece (M := A) I) (add_comm i j))
-        (homogeneousSMul_comm I a b))
+    intro a b
+    exact Sigma.ext (add_comm _ _) (heq_of_cast_eq _ (homogeneousSMul_comm I a.2 b.2))
   natCast n := mk I 0 ⟨(n : A), by simp [power]⟩
   natCast_zero := by
     apply (Submodule.Quotient.mk_eq_zero _).2
@@ -312,8 +289,8 @@ instance gradedCommRing (I : Ideal A) :
 
 /-- The scalar action of the associated graded ring on the associated graded module. -/
 instance gradedModuleStructure (I : Ideal A) :
-    DirectSum.Gmodule (fun n => piece (M := A) I n)
-      (fun n => piece (M := M) I n) where
+    DirectSum.Gmodule (fun n ↦ piece (M := A) I n)
+      (fun n ↦ piece (M := M) I n) where
   one_smul := by
     rintro ⟨j, m⟩
     exact Sigma.ext (zero_add j)
@@ -332,12 +309,10 @@ instance gradedModuleStructure (I : Ideal A) :
 /-- Multiplication of homogeneous classes inside the associated graded ring. -/
 theorem of_mul_of (I : Ideal A) {i j : ℕ}
     (a : piece (M := A) I i) (b : piece (M := A) I j) :
-    DirectSum.of (fun n => piece (M := A) I n) i a *
-      DirectSum.of (fun n => piece (M := A) I n) j b =
-        DirectSum.of (fun n => piece (M := A) I n) (i + j)
+    DirectSum.of (fun n ↦ piece (M := A) I n) i a *
+      DirectSum.of (fun n ↦ piece (M := A) I n) j b =
+        DirectSum.of (fun n ↦ piece (M := A) I n) (i + j)
           (homogeneousSMul I a b) :=
   DirectSum.of_mul_of a b
 
 end AssociatedGraded
-
-end

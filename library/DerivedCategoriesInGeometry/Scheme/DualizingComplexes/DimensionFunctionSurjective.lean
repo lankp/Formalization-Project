@@ -2,81 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DimensionFunctionSurjective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DimensionFunction
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.HomLocalizationSurjective
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationAwayDualizing
-public import Mathlib.Algebra.Category.ModuleCat.Localization
-public import Mathlib.RingTheory.LocalProperties.Injective
-public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomothety.FiniteDual
-public import Preliminaries.MoreOnAlgebra.KInjective.ChangeOfRings
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTorObj
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsHomology
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTor
 
 /-!
-# The dimension function of `RHom_A(B, K)` along a surjection
+# The dimension function under a surjection
 
-Let `f : A → B` be a surjection of Noetherian rings, let `K` be a dualizing complex over `A`,
-let `q` be a prime of `B` and let `p` be its contraction to `A`. Then `RHom_A(B, K)` is a
-dualizing complex over `B`, and the two dimension functions are related by
-`δ_{RHom_A(B, K)}(q) = δ_K(p)`.
+Let `f : A → B` be a surjection of Noetherian rings and `K` a dualizing complex over `A`.  Then
+`RHom_A(B, K)` is a dualizing complex over `B`, and its dimension function is the restriction of
+that of `K` to `Spec B`.
 
-The content is a compatibility of derived Hom along `f` with localization: the localization at
-`q` of `RHom_A(B, K)` is `RHom_{A_p}(B_q, K_p)`, where `g : A_p → B_q` is the surjection of
-local rings induced by `f`. Given that, the equality of the two shifts is the uniqueness of the
-normalizing shift over `B_q`, because `RHom_{A_p}(B_q, -)` carries a normalized dualizing
-complex to a normalized dualizing complex.
-
-The compatibility is proved at the level of modules and then transported. Because `f` is
-surjective, the surjection carries the complement of `p` onto the complement of `q`, so `B_q` is
-simultaneously the localization of `B` at `q` and the localization of the `A`-module `B` at `p`;
-and `B` is a finitely presented `A`-module, so `Hom_A(B, -)` commutes with that localization.
-This gives a natural isomorphism of functors `Mod(A) ⥤ Mod(B_q)`
-
-`B_q ⊗_B Hom_A(B, -) ≅ Hom_{A_p}(B_q, A_p ⊗_A -)`,
-
-and applying it degreewise to a bounded complex of injectives representing `K` identifies the
-two complexes computing the two derived Homs: the degreewise coextension of scalars is
-K-injective on both sides, and the localized terms are again injective.
+For a prime `q` of `B` with preimage `p` there is a natural isomorphism
+`B_q ⊗_B Hom_A(B, -) ≅ Hom_{A_p}(B_q, A_p ⊗_A -)`, since `B` is finitely presented over `A`.  On a
+complex of injectives it gives `RHom_A(B, K)_q ≅ RHom_{A_p}(B_q, K_p)`.
 
 ## Main definitions
 
-* `Dualizing.coextendExtendScalarsIso` — the natural isomorphism
-  `B_q ⊗_B Hom_A(B, -) ≅ Hom_{A_p}(B_q, A_p ⊗_A -)` for a surjection `A → B`.
-* `Dualizing.betaNat` — the comparison map of `B`-modules whose adjoint transpose that
-  isomorphism is.
-* `Dualizing.derivedExtensionScalarsModelIso` — derived extension of scalars along a
-  localization, computed degreewise on a cochain complex.
+* `Dualizing.extendCarrierEquiv`: `ModuleCat.extendScalars` is the base change `B ⊗_A M`.
+* `Dualizing.uliftSelfIso`: a universe lift that does not change the universe is the identity on the
+  derived category.
 
 ## Main results
 
-* `Dualizing.dualizingDimension_derivedHom_of_surjective` — [Stacks, Tag 0A7Y]: for a
-  surjection of Noetherian rings the dimension function of `RHom_A(B, K)` is the restriction of
-  the dimension function of `K`.
-* `Dualizing.isIso_thetaNat_app` — the comparison map is an isomorphism, because both of its
-  sides are localizations of `Hom_A(B, -)` at the complement of `p`.
-* `Dualizing.injective_extendScalars` — the localization of an injective module over a
-  Noetherian ring is injective over the localized ring.
+* `Dualizing.dualizingDimension_derivedHom_of_surjective`: [Stacks, Tag 0A7Y].
 
 ## Implementation notes
 
-The carriers of `ModuleCat.extendScalars` and `ModuleCat.coextendScalars` carry the module
-structures their definitions install — the left factor of the tensor product and the source of
-the Hom are the restriction-of-scalars objects, whose actions are `Module.compHom` of the actions
-upstairs. Those are not the module structures that instance search finds on the corresponding
-plain types, so each comparison with a plain type is made by hand: `Dualizing.restrictSelfEquiv`,
-`Dualizing.extendCarrierEquiv`, `Dualizing.extendSmulEquiv` and `Dualizing.coextendRestrictEquiv`
-are identity maps whose linearity is `Algebra.smul_def` or `Dualizing.coextend_smul_eq`, and
-everything downstream is phrased through them. For the same reason the pointwise identities below
-are stated at the types that appear in the goals and are chained with `Eq.trans` rather than
-rewritten into place.
-
-Everything about the comparison map is derived from one uniqueness statement,
-`Dualizing.zEquiv_symm_ext`: an `A_p`-linear map out of `B_q` is determined by its values on the
-image of `B`. Its `B`-linearity, its naturality and the identification of its transpose with the
-localization map are each a computation on those values.
+The modules of `ModuleCat.extendScalars` and `ModuleCat.coextendScalars` carry the actions of their
+definitions, which instance search does not find on the plain types.  The equivalences of the first
+sections are identities that compare the two.
 
 ## References
 
@@ -89,7 +51,6 @@ localization map are each a computation on those values.
 @[expose] public noncomputable section
 
 open CategoryTheory TensorProduct
-open RingTheory.TorIndependence (baseModule)
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -101,8 +62,12 @@ section Bridge
 
 variable (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
 
-/-- The identity is an `A`-linear equivalence from `B` to its restriction of scalars. -/
-def restrictSelfEquiv : B ≃ₗ[A] ↑(baseModule A B) where
+/-- `B` as an `A`-module by restriction of scalars. -/
+abbrev restrictSelf : ModuleCat.{u} A :=
+  (ModuleCat.restrictScalars (algebraMap A B)).obj (ModuleCat.of B B)
+
+/-- The identity of `B` as an `A`-linear equivalence with its restriction of scalars. -/
+private def restrictSelfEquiv : B ≃ₗ[A] ↑(restrictSelf A B) where
   toFun x := x
   invFun x := x
   left_inv _ := rfl
@@ -112,9 +77,8 @@ def restrictSelfEquiv : B ≃ₗ[A] ↑(baseModule A B) where
     change a • x = (algebraMap A B a) * x
     rw [Algebra.smul_def]
 
-/-- The identity is a `B`-linear equivalence from `B` to its restriction of scalars along
-`A → B`. -/
-def restrictSelfEquivTop : B ≃ₗ[B] ↑(baseModule A B) where
+/-- The identity of `B` as a `B`-linear equivalence with its restriction of scalars. -/
+def restrictSelfEquivTop : B ≃ₗ[B] ↑(restrictSelf A B) where
   toFun x := x
   invFun x := x
   left_inv _ := rfl
@@ -127,7 +91,7 @@ variable {A B}
 /-- Restriction of scalars along `A → B` is a tower over `B`. -/
 instance isScalarTower_restrictScalars (Z : ModuleCat.{v} B) :
     IsScalarTower A B ↑((ModuleCat.restrictScalars (algebraMap A B)).obj Z) :=
-  IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
 
 end Bridge
 
@@ -146,19 +110,16 @@ instance moduleBaseExtendScalars (M : ModuleCat.{max v u} A) :
 `B ⊗_A M` through `B`. -/
 instance isScalarTowerExtendScalars (M : ModuleCat.{max v u} A) :
     IsScalarTower A B ↑((ModuleCat.extendScalars (algebraMap A B)).obj M) :=
-  IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
 
-/-- The carrier of `ModuleCat.extendScalars` along `A → B` is the base change `B ⊗_A M`, with
-its `B`-module structure. -/
+/-- `ModuleCat.extendScalars` along `A → B` is the base change `B ⊗_A M`, as a `B`-module. -/
 def extendCarrierEquiv (M : ModuleCat.{max v u} A) :
     TensorProduct A B ↑M ≃ₗ[B] ↑((ModuleCat.extendScalars (algebraMap A B)).obj M) :=
   TensorProduct.AlgebraTensorModule.congr (restrictSelfEquivTop A B) (LinearEquiv.refl A ↑M)
 
-/-- The two `A`-module structures on the carrier `B ⊗_A M` of an extension of scalars agree:
-the base ring acting on the left factor, and the `B`-action restricted to `A`. The underlying
-map is the identity, and the two actions are compared on generators. -/
-def extendSmulEquiv (M : ModuleCat.{max v u} A) :
-    TensorProduct A ↑(baseModule A B) ↑M ≃ₗ[A]
+/-- On `B ⊗_A M`, the action of `A` on the left factor is the restriction of the action of `B`. -/
+private def extendSmulEquiv (M : ModuleCat.{max v u} A) :
+    TensorProduct A ↑(restrictSelf A B) ↑M ≃ₗ[A]
       ↑((ModuleCat.restrictScalars (algebraMap A B)).obj
         ((ModuleCat.extendScalars (algebraMap A B)).obj M)) where
   toFun t := t
@@ -176,9 +137,8 @@ def extendSmulEquiv (M : ModuleCat.{max v u} A) :
           = a • x + a • y := smul_add a x y
       exact h1.trans ((congrArg₂ (· + ·) hx hy).trans h2.symm)
 
-/-- The carrier of `ModuleCat.extendScalars` along `A → B` is the base change `B ⊗_A M`,
-`A`-linearly for the base-ring structure of `Dualizing.moduleBaseExtendScalars`. -/
-def extendCarrierEquivBase (M : ModuleCat.{max v u} A) :
+/-- `ModuleCat.extendScalars` along `A → B` is the base change `B ⊗_A M`, as an `A`-module. -/
+private def extendCarrierEquivBase (M : ModuleCat.{max v u} A) :
     TensorProduct A B ↑M ≃ₗ[A]
       ↑((ModuleCat.restrictScalars (algebraMap A B)).obj
         ((ModuleCat.extendScalars (algebraMap A B)).obj M)) :=
@@ -191,13 +151,12 @@ section Coextend
 variable {R P T : Type u} [CommRing R] [CommRing P] [CommRing T]
   [Algebra R P] [Algebra P T] [Algebra R T] [IsScalarTower R P T]
 
-/-- On `Hom_P(T, N)` for an `R`-module `N` lying in a tower `R → P → N`, the action of
-`algebraMap R T r` by coextension of scalars along `P → T` is the action of `r` on the target.
-Both send `h` to `x ↦ r • h x`, the left-hand side because `T` is commutative. -/
-theorem coextend_smul_eq {N : Type max v u} [AddCommGroup N] [Module P N] [Module R N]
-    [IsScalarTower R P N] (h : ↑(baseModule P T) →ₗ[P] N) (r : R) :
+/-- On `Hom_P(T, N)`, for `R → P → T` and `R → P → N`, the action of `r : R` through `T` is the
+action on the target. -/
+private theorem coextend_smul_eq {N : Type max v u} [AddCommGroup N] [Module P N] [Module R N]
+    [IsScalarTower R P N] (h : ↑(restrictSelf P T) →ₗ[P] N) (r : R) :
     (algebraMap R T r) • h = r • h := by
-  refine LinearMap.ext fun x => ?_
+  refine LinearMap.ext fun x ↦ ?_
   have h2 : (algebraMap R T r) • x = (algebraMap R P r) • x := by
     rw [IsScalarTower.algebraMap_apply R P T]
     exact rfl
@@ -206,13 +165,12 @@ theorem coextend_smul_eq {N : Type max v u} [AddCommGroup N] [Module P N] [Modul
   refine (h.map_smul (algebraMap R P r) x).trans ?_
   exact IsScalarTower.algebraMap_smul P r (h x)
 
-/-- The carrier of the coextension of scalars `Hom_P(T, N)` along `P → T`, with its `T`-action
-restricted to `R` along `R → T`, is the module of `P`-linear maps `T → N` with `R` acting on the
-target. The underlying map is the identity; `Dualizing.coextend_smul_eq` compares the actions. -/
-def coextendRestrictEquiv (N : ModuleCat.{max v u} P) [Module R ↑N] [IsScalarTower R P ↑N] :
+/-- `ModuleCat.coextendScalars` along `P → T`, restricted to `R`, is `Hom_P(T, N)` with the action
+of `R` on the target. -/
+private def coextendRestrictEquiv (N : ModuleCat.{max v u} P) [Module R ↑N] [IsScalarTower R P ↑N] :
     ↑((ModuleCat.restrictScalars (algebraMap R T)).obj
         ((ModuleCat.coextendScalars (algebraMap P T)).obj N)) ≃ₗ[R]
-      (↑(baseModule P T) →ₗ[P] ↑N) where
+      (↑(restrictSelf P T) →ₗ[P] ↑N) where
   toFun φ := ModuleCat.CoextendScalars.equiv (algebraMap P T) N φ
   invFun ψ := (ModuleCat.CoextendScalars.equiv (algebraMap P T) N).symm ψ
   left_inv φ := (ModuleCat.CoextendScalars.equiv (algebraMap P T) N).symm_apply_apply φ
@@ -228,9 +186,8 @@ section Carriers2
 
 variable {A B : Type u} [CommRing A] [CommRing B] [Algebra A B]
 
-/-- The carrier of the coextension `Hom_A(B, M)` along `A → B`, with its `B`-action restricted
-back to `A`, is the module `B →ₗ[A] M` of `A`-linear maps with `A` acting on the target. -/
-def coextendCarrierEquiv (M : ModuleCat.{max v u} A) :
+/-- `ModuleCat.coextendScalars` along `A → B`, restricted to `A`, is `Hom_A(B, M)`. -/
+private def coextendCarrierEquiv (M : ModuleCat.{max v u} A) :
     ↑((ModuleCat.restrictScalars (algebraMap A B)).obj
         ((ModuleCat.coextendScalars (algebraMap A B)).obj M)) ≃ₗ[A] (B →ₗ[A] ↑M) :=
   coextendRestrictEquiv M ≪≫ₗ
@@ -243,9 +200,9 @@ section ZSide
 variable {A Ap Bq : Type u} [CommRing A] [CommRing Ap] [CommRing Bq]
   [Algebra A Ap] [Algebra Ap Bq] [Algebra A Bq] [IsScalarTower A Ap Bq]
 
-/-- The module `Hom_{Ap}(Bq, Ap ⊗_A M)` is the carrier of the coextension along `Ap → Bq` of the
-extension of scalars of `M` along `A → Ap`, `A`-linearly for the `Bq`-action restricted to `A`. -/
-def zEquiv (M : ModuleCat.{max v u} A) :
+/-- `Hom_{Ap}(Bq, Ap ⊗_A M)` is the coextension along `Ap → Bq` of the extension of `M` along `A →
+Ap`, as an `A`-module. -/
+private def coextendExtendEquiv (M : ModuleCat.{max v u} A) :
     (Bq →ₗ[Ap] TensorProduct A Ap ↑M) ≃ₗ[A]
       ↑((ModuleCat.restrictScalars (algebraMap A Bq)).obj
         ((ModuleCat.coextendScalars (algebraMap Ap Bq)).obj
@@ -265,32 +222,27 @@ variable {A B : Type u} [CommRing A] [CommRing B] [Algebra A B] [IsNoetherianRin
   [IsLocalization (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl Ap]
   [IsLocalization q.asIdeal.primeCompl Bq]
 
-/-- A choice of the comparison isomorphism
-`Ap ⊗_A Hom_A(B, M) ≅ Hom_{Ap}(Bq, Ap ⊗_A M)` of
-`Dualizing.exists_linearEquiv_hom_localization_of_surjective`, for a surjection `A → B` of
-commutative rings with `A` Noetherian. -/
-def homLocalizationEquiv (M : ModuleCat.{max v u} A) :
+/-- A choice of the isomorphism `Ap ⊗_A Hom_A(B, M) ≅ Hom_{Ap}(Bq, Ap ⊗_A M)` of
+`Dualizing.exists_linearEquiv_hom_localization_of_surjective`. -/
+private def homLocalizationEquiv (M : ModuleCat.{max v u} A) :
     TensorProduct A Ap (B →ₗ[A] ↑M) ≃ₗ[A] (Bq →ₗ[Ap] TensorProduct A Ap ↑M) :=
   (exists_linearEquiv_hom_localization_of_surjective hf q Ap Bq ↑M).choose
 
-/-- The comparison map `Hom_A(B, M) ⟶ Hom_{Ap}(Bq, Ap ⊗_A M)`: the localization map
-`φ ↦ 1 ⊗ φ` followed by `Dualizing.homLocalizationEquiv`. It carries `φ` to the unique
-`Ap`-linear map taking the image of `b` to `1 ⊗ φ b`. -/
-def betaNice (M : ModuleCat.{max v u} A) :
+/-- The map `Hom_A(B, M) → Hom_{Ap}(Bq, Ap ⊗_A M)`; it takes `φ` to the `Ap`-linear map with `b ↦ 1
+⊗ φ b`. -/
+private def homComparison (M : ModuleCat.{max v u} A) :
     (B →ₗ[A] ↑M) →ₗ[A] (Bq →ₗ[Ap] TensorProduct A Ap ↑M) :=
   (homLocalizationEquiv Ap Bq hf q M).toLinearMap ∘ₗ TensorProduct.mk A Ap (B →ₗ[A] ↑M) 1
 
-/-- The defining formula for `Dualizing.betaNice`: it sends `φ` to the `Ap`-linear map whose
-value at the image of `b` in `Bq` is `1 ⊗ φ b`. -/
-theorem betaNice_apply (M : ModuleCat.{max v u} A) (φ : B →ₗ[A] ↑M) (b : B) :
-    betaNice Ap Bq hf q M φ (algebraMap B Bq b) = (1 : Ap) ⊗ₜ[A] φ b :=
+/-- The value of `homComparison φ` at the image of `b` is `1 ⊗ φ b`. -/
+private theorem homComparison_apply (M : ModuleCat.{max v u} A) (φ : B →ₗ[A] ↑M) (b : B) :
+    homComparison Ap Bq hf q M φ (algebraMap B Bq b) = (1 : Ap) ⊗ₜ[A] φ b :=
   (exists_linearEquiv_hom_localization_of_surjective hf q Ap Bq ↑M).choose_spec φ b
 
-/-- `Dualizing.betaNice` exhibits `Hom_{Ap}(Bq, Ap ⊗_A M)` as the localization of
-`Hom_A(B, M)` at the complement of the contracted prime. -/
-theorem isLocalizedModule_betaNice (M : ModuleCat.{max v u} A) :
+/-- `Hom_{Ap}(Bq, Ap ⊗_A M)` is the localization of `Hom_A(B, M)` at the preimage of `q`. -/
+private theorem isLocalizedModule_homComparison (M : ModuleCat.{max v u} A) :
     IsLocalizedModule (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl
-      (betaNice Ap Bq hf q M) :=
+      (homComparison Ap Bq hf q M) :=
   IsLocalizedModule.of_linearEquiv _ (TensorProduct.mk A Ap (B →ₗ[A] ↑M) 1)
     (homLocalizationEquiv Ap Bq hf q M)
 
@@ -302,15 +254,14 @@ variable {A B : Type u} [CommRing A] [CommRing B] [Algebra A B]
   (Bq : Type u) [CommRing Bq] [Algebra B Bq] [Algebra A Bq] [IsScalarTower A B Bq]
 
 /-- The localization map `B → Bq`, read as a map of `A`-modules. -/
-def bqLinear : B →ₗ[A] Bq := (Algebra.linearMap B Bq).restrictScalars A
+private def localizationLinearMap : B →ₗ[A] Bq := (Algebra.linearMap B Bq).restrictScalars A
 
-/-- For a surjection `A → B`, the localization map `B → Bq` exhibits `Bq` as the localization
-of the `A`-module `B` at the complement of the contracted prime: the surjection carries that
-complement onto the complement of `q`. -/
-theorem isLocalizedModule_bqLinear (hf : Function.Surjective (algebraMap A B))
+/-- For a surjection `A → B`, the ring `Bq` is the localization of the `A`-module `B` at the
+preimage of `q`. -/
+private theorem isLocalizedModule_localizationLinearMap (hf : Function.Surjective (algebraMap A B))
     (q : PrimeSpectrum B) [IsLocalization q.asIdeal.primeCompl Bq] :
     IsLocalizedModule (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl
-      (bqLinear (A := A) (B := B) Bq) := by
+      (localizationLinearMap (A := A) (B := B) Bq) := by
   have hS := isLocalization_algebraMapSubmonoid_primeCompl hf q Bq
   exact IsLocalizedModule.restrictScalars _ (Algebra.linearMap B Bq)
 
@@ -322,47 +273,43 @@ variable {A B : Type u} [CommRing A] [CommRing B] [Algebra A B]
   (Ap Bq : Type u) [CommRing Ap] [CommRing Bq] [Algebra A Ap] [Algebra B Bq] [Algebra A Bq]
   [Algebra Ap Bq] [IsScalarTower A B Bq] [IsScalarTower A Ap Bq]
 
-/-- Two elements of `Hom_{Ap}(Bq, Ap ⊗_A M)` agreeing on the image of `B` are equal, because
-`Bq` is the localization of the `A`-module `B` and the target is an `Ap`-module. This is the
-uniqueness statement that pins every map constructed below. -/
-theorem zEquiv_symm_ext [IsNoetherianRing A] (hf : Function.Surjective (algebraMap A B))
-    (q : PrimeSpectrum B)
+/-- Two elements of `Hom_{Ap}(Bq, Ap ⊗_A M)` that agree on the image of `B` are equal. -/
+private theorem coextendExtendEquiv_symm_ext
+    (hf : Function.Surjective (algebraMap A B)) (q : PrimeSpectrum B)
     [IsLocalization (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl Ap]
     [IsLocalization q.asIdeal.primeCompl Bq] (M : ModuleCat.{max v u} A)
     {χ₁ χ₂ : ↑((ModuleCat.restrictScalars (algebraMap A Bq)).obj
       ((ModuleCat.coextendScalars (algebraMap Ap Bq)).obj
         ((ModuleCat.extendScalars (algebraMap A Ap)).obj M)))}
-    (h : ∀ b : B, (zEquiv M).symm χ₁ (algebraMap B Bq b)
-      = (zEquiv M).symm χ₂ (algebraMap B Bq b)) :
+    (h : ∀ b : B, (coextendExtendEquiv M).symm χ₁ (algebraMap B Bq b)
+      = (coextendExtendEquiv M).symm χ₂ (algebraMap B Bq b)) :
     χ₁ = χ₂ := by
-  have hL := isLocalizedModule_bqLinear (A := A) (B := B) Bq hf q
-  refine (zEquiv M).symm.injective (LinearMap.restrictScalars_injective A ?_)
+  have hL := isLocalizedModule_localizationLinearMap (A := A) (B := B) Bq hf q
+  refine (coextendExtendEquiv M).symm.injective (LinearMap.restrictScalars_injective A ?_)
   exact IsLocalizedModule.ext (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl
-    (bqLinear (A := A) (B := B) Bq)
-    (fun x => IsLocalizedModule.map_units (TensorProduct.mk A Ap ↑M 1) x) (LinearMap.ext h)
+    (localizationLinearMap (A := A) (B := B) Bq)
+    (fun x ↦ IsLocalizedModule.map_units (TensorProduct.mk A Ap ↑M 1) x) (LinearMap.ext h)
 
-/-- Scalars pass from the coextension action to the argument: the value of `c • χ` at `y` is
-the value of `χ` at `y * c`. -/
-theorem zEquiv_symm_smul (M : ModuleCat.{max v u} A)
+/-- The value of `c • χ` at `y` is the value of `χ` at `y * c`. -/
+private theorem coextendExtendEquiv_symm_smul (M : ModuleCat.{max v u} A)
     (χ : ↑((ModuleCat.restrictScalars (algebraMap A Bq)).obj
       ((ModuleCat.coextendScalars (algebraMap Ap Bq)).obj
         ((ModuleCat.extendScalars (algebraMap A Ap)).obj M)))) (c y : Bq) :
-    (zEquiv M).symm (c • χ) y = (zEquiv M).symm χ (y * c) := rfl
+    (coextendExtendEquiv M).symm (c • χ) y = (coextendExtendEquiv M).symm χ (y * c) := rfl
 
-/-- The coextension action on `Hom_A(B, M)` reindexes the argument: the value of `b • φ` at `b'`
-is the value of `φ` at `b' * b`. -/
-theorem coextendCarrierEquiv_smul (M : ModuleCat.{max v u} A)
+/-- The value of `b • φ` at `b'` is the value of `φ` at `b' * b`. -/
+private theorem coextendCarrierEquiv_smul (M : ModuleCat.{max v u} A)
     (φ : ↑((ModuleCat.coextendScalars (algebraMap A B)).obj M)) (b b' : B) :
     coextendCarrierEquiv M (b • φ) b' = coextendCarrierEquiv M φ (b' * b) := rfl
 
-/-- Coextension of scalars acts on `Hom_A(B, M)` by postcomposition. -/
-theorem coextendCarrierEquiv_map {M M' : ModuleCat.{max v u} A} (ξ : M ⟶ M')
+/-- `ModuleCat.coextendScalars` of a map `ξ` is composition with `ξ`. -/
+private theorem coextendCarrierEquiv_map {M M' : ModuleCat.{max v u} A} (ξ : M ⟶ M')
     (φ : ↑((ModuleCat.coextendScalars (algebraMap A B)).obj M)) (b : B) :
     coextendCarrierEquiv M' ((ModuleCat.coextendScalars (algebraMap A B)).map ξ φ) b
       = ξ.hom (coextendCarrierEquiv M φ b) := rfl
 
-/-- Extension of scalars acts on the base change `Ap ⊗_A M` as the base change of the map. -/
-theorem extendCarrierEquiv_baseChange {M M' : ModuleCat.{max v u} A} (ξ : M ⟶ M')
+/-- `ModuleCat.extendScalars` of a map is its base change. -/
+private theorem extendCarrierEquiv_baseChange {M M' : ModuleCat.{max v u} A} (ξ : M ⟶ M')
     (s : TensorProduct A Ap ↑M) :
     (ModuleCat.extendScalars (algebraMap A Ap)).map ξ (extendCarrierEquiv M s)
       = extendCarrierEquiv M' (LinearMap.baseChange Ap ξ.hom s) := by
@@ -370,15 +317,14 @@ theorem extendCarrierEquiv_baseChange {M M' : ModuleCat.{max v u} A} (ξ : M ⟶
   | tmul p m => rfl
   | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
 
-/-- Coextension of scalars along `Ap → Bq` of a base-changed map acts on
-`Hom_{Ap}(Bq, Ap ⊗_A M)` by postcomposition with that base change. -/
-theorem zEquiv_symm_coextendMap {M M' : ModuleCat.{max v u} A} (ξ : M ⟶ M')
+/-- The coextension of the extension of a map `ξ` is composition with the base change of `ξ`. -/
+private theorem coextendExtendEquiv_symm_coextendMap {M M' : ModuleCat.{max v u} A} (ξ : M ⟶ M')
     (χ : ↑((ModuleCat.restrictScalars (algebraMap A Bq)).obj
       ((ModuleCat.coextendScalars (algebraMap Ap Bq)).obj
         ((ModuleCat.extendScalars (algebraMap A Ap)).obj M)))) (y : Bq) :
-    (zEquiv M').symm ((ModuleCat.coextendScalars (algebraMap Ap Bq)).map
+    (coextendExtendEquiv M').symm ((ModuleCat.coextendScalars (algebraMap Ap Bq)).map
         ((ModuleCat.extendScalars (algebraMap A Ap)).map ξ) χ) y
-      = LinearMap.baseChange Ap ξ.hom ((zEquiv M).symm χ y) := by
+      = LinearMap.baseChange Ap ξ.hom ((coextendExtendEquiv M).symm χ y) := by
   have hkey := extendCarrierEquiv_baseChange Ap ξ ((extendCarrierEquiv M).symm
     (ModuleCat.CoextendScalars.equiv (algebraMap Ap Bq)
       ((ModuleCat.extendScalars (algebraMap A Ap)).obj M) χ (restrictSelfEquiv Ap Bq y)))
@@ -397,9 +343,8 @@ variable {A B : Type u} [CommRing A] [CommRing B] [Algebra A B]
   (hf : Function.Surjective (algebraMap A B)) (q : PrimeSpectrum B)
   [IsLocalization q.asIdeal.primeCompl Bq]
 
-/-- The localization map `Hom_A(B, M) ⟶ Bq ⊗_B Hom_A(B, M)`, read as a map of `A`-modules: the
-unit of the extension–restriction adjunction along `B → Bq`, restricted to `A`. -/
-def unitBase (M : ModuleCat.{max v u} A) :
+/-- The localization map `Hom_A(B, M) → Bq ⊗_B Hom_A(B, M)`, as a map of `A`-modules. -/
+private def extendUnitBase (M : ModuleCat.{max v u} A) :
     (ModuleCat.restrictScalars.{max v u, u, u} (algebraMap A B)).obj
         ((ModuleCat.coextendScalars.{u, u, max v u} (algebraMap A B)).obj M) ⟶
       (ModuleCat.restrictScalars.{max v u, u, u} (algebraMap A Bq)).obj
@@ -412,12 +357,11 @@ def unitBase (M : ModuleCat.{max v u} A) :
       (IsScalarTower.algebraMap_eq A B Bq) _).inv
 
 include hf in
-/-- `Dualizing.unitBase` exhibits `Bq ⊗_B Hom_A(B, M)` as the localization of the `A`-module
-`Hom_A(B, M)` at the complement of the contracted prime: it is the localization of the
-`B`-module `Hom_A(B, M)` at the image of that complement, which is the complement of `q`. -/
-theorem isLocalizedModule_unitBase (M : ModuleCat.{max v u} A) :
+/-- `Bq ⊗_B Hom_A(B, M)` is the localization of the `A`-module `Hom_A(B, M)` at the preimage of
+`q`. -/
+private theorem isLocalizedModule_extendUnitBase (M : ModuleCat.{max v u} A) :
     IsLocalizedModule (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl
-      (unitBase (B := B) Bq M).hom := by
+      (extendUnitBase (B := B) Bq M).hom := by
   have hS := isLocalization_algebraMapSubmonoid_primeCompl hf q Bq
   let uAsc : ↑((ModuleCat.restrictScalars.{max v u, u, u} (algebraMap A B)).obj
         ((ModuleCat.coextendScalars.{u, u, max v u} (algebraMap A B)).obj M)) →ₗ[B]
@@ -432,7 +376,7 @@ theorem isLocalizedModule_unitBase (M : ModuleCat.{max v u} A) :
       TensorProduct.mk B Bq
         ↑((ModuleCat.coextendScalars.{u, u, max v u} (algebraMap A B)).obj M) 1
       = uAsc :=
-    LinearMap.ext fun _ => rfl
+    LinearMap.ext fun _ ↦ rfl
   have h1 : IsLocalizedModule (Algebra.algebraMapSubmonoid B
       (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl) uAsc := by
     have hmk : IsLocalizedModule (Algebra.algebraMapSubmonoid B
@@ -460,41 +404,38 @@ variable {A B : Type u} [CommRing A] [CommRing B] [Algebra A B] [IsNoetherianRin
   [IsLocalization (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl Ap]
   [IsLocalization q.asIdeal.primeCompl Bq]
 
-/-- The comparison map of `Dualizing.betaNice`, transported to the carriers of the two
-change-of-rings functors and read as a map of `A`-modules. -/
-def betaBase (M : ModuleCat.{max v u} A) :
+/-- `homComparison` as a map between the modules of the two functors, `A`-linear. -/
+private def coextendComparisonBase (M : ModuleCat.{max v u} A) :
     ↑((ModuleCat.restrictScalars (algebraMap A B)).obj
         ((ModuleCat.coextendScalars (algebraMap A B)).obj M)) →ₗ[A]
       ↑((ModuleCat.restrictScalars (algebraMap A Bq)).obj
         ((ModuleCat.coextendScalars (algebraMap Ap Bq)).obj
           ((ModuleCat.extendScalars (algebraMap A Ap)).obj M))) :=
-  (zEquiv M).toLinearMap ∘ₗ betaNice Ap Bq hf q M ∘ₗ (coextendCarrierEquiv M).toLinearMap
+  (coextendExtendEquiv M).toLinearMap ∘ₗ homComparison Ap Bq hf q M ∘ₗ
+    (coextendCarrierEquiv M).toLinearMap
 
-/-- The defining formula for `Dualizing.betaBase`: its value at `φ`, evaluated at the image of
-`b` in `Bq`, is `1 ⊗ φ b`. -/
-theorem betaBase_apply (M : ModuleCat.{max v u} A)
+/-- The value of `coextendComparisonBase φ` at the image of `b` is `1 ⊗ φ b`. -/
+private theorem coextendComparisonBase_apply (M : ModuleCat.{max v u} A)
     (φ : ↑((ModuleCat.coextendScalars (algebraMap A B)).obj M)) (b : B) :
-    (zEquiv M).symm (betaBase Ap Bq hf q M φ) (algebraMap B Bq b)
+    (coextendExtendEquiv M).symm (coextendComparisonBase Ap Bq hf q M φ) (algebraMap B Bq b)
       = (1 : Ap) ⊗ₜ[A] coextendCarrierEquiv M φ b := by
-  have hz : (zEquiv M).symm (betaBase Ap Bq hf q M φ)
-      = betaNice Ap Bq hf q M (coextendCarrierEquiv M φ) :=
-    (zEquiv M).symm_apply_apply _
-  rw [hz, betaNice_apply]
+  have hz : (coextendExtendEquiv M).symm (coextendComparisonBase Ap Bq hf q M φ)
+      = homComparison Ap Bq hf q M (coextendCarrierEquiv M φ) :=
+    (coextendExtendEquiv M).symm_apply_apply _
+  rw [hz, homComparison_apply]
 
-/-- `Dualizing.betaBase` is a localization map at the complement of the contracted prime. -/
-theorem isLocalizedModule_betaBase (M : ModuleCat.{max v u} A) :
+/-- `coextendComparisonBase` is a localization map at the preimage of `q`. -/
+private theorem isLocalizedModule_coextendComparisonBase (M : ModuleCat.{max v u} A) :
     IsLocalizedModule (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl
-      (betaBase Ap Bq hf q M) := by
-  have h1 := isLocalizedModule_betaNice Ap Bq hf q M
+      (coextendComparisonBase Ap Bq hf q M) := by
+  have h1 := isLocalizedModule_homComparison Ap Bq hf q M
   have h2 : IsLocalizedModule (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl
-      (betaNice Ap Bq hf q M ∘ₗ (coextendCarrierEquiv M).toLinearMap) :=
+      (homComparison Ap Bq hf q M ∘ₗ (coextendCarrierEquiv M).toLinearMap) :=
     IsLocalizedModule.of_linearEquiv_right _ _ (coextendCarrierEquiv M)
-  exact IsLocalizedModule.of_linearEquiv _ _ (zEquiv M)
+  exact IsLocalizedModule.of_linearEquiv _ _ (coextendExtendEquiv M)
 
-/-- The comparison map of `Dualizing.betaBase` as a morphism of `B`-modules
-`Hom_A(B, M) ⟶ Hom_{Ap}(Bq, Ap ⊗_A M)`. Its `B`-linearity is the identity
-`β(b • φ)(y) = β(φ)(y · b)`, checked on the image of `B` in `Bq`. -/
-def betaApp (M : ModuleCat.{max v u} A) :
+/-- `coextendComparisonBase` as a map of `B`-modules. -/
+private def coextendComparisonApp (M : ModuleCat.{max v u} A) :
     (ModuleCat.coextendScalars.{u, u, max v u} (algebraMap A B)).obj M ⟶
       (ModuleCat.restrictScalars.{max v u, u, u} (algebraMap B Bq)).obj
         ((ModuleCat.coextendScalars.{u, u, max v u} (algebraMap Ap Bq)).obj
@@ -504,129 +445,122 @@ def betaApp (M : ModuleCat.{max v u} A) :
     (Y := (ModuleCat.restrictScalars.{max v u, u, u} (algebraMap B Bq)).obj
       ((ModuleCat.coextendScalars.{u, u, max v u} (algebraMap Ap Bq)).obj
         ((ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap)).obj M)))
-    { toFun := fun φ => betaBase Ap Bq hf q M φ
-      map_add' := fun φ₁ φ₂ => map_add (betaBase Ap Bq hf q M) φ₁ φ₂
-      map_smul' := fun b φ => by
-        refine zEquiv_symm_ext Ap Bq hf q M fun b' => ?_
-        have e1 := betaBase_apply Ap Bq hf q M (b • φ) b'
+    { toFun := fun φ ↦ coextendComparisonBase Ap Bq hf q M φ
+      map_add' := fun φ₁ φ₂ ↦ map_add (coextendComparisonBase Ap Bq hf q M) φ₁ φ₂
+      map_smul' := fun b φ ↦ by
+        refine coextendExtendEquiv_symm_ext Ap Bq hf q M fun b' ↦ ?_
+        have e1 := coextendComparisonBase_apply Ap Bq hf q M (b • φ) b'
         have e2 := coextendCarrierEquiv_smul M φ b b'
-        have e3 := betaBase_apply Ap Bq hf q M φ (b' * b)
-        have e4 := zEquiv_symm_smul Ap Bq M (betaBase Ap Bq hf q M φ)
+        have e3 := coextendComparisonBase_apply Ap Bq hf q M φ (b' * b)
+        have e4 := coextendExtendEquiv_symm_smul Ap Bq M (coextendComparisonBase Ap Bq hf q M φ)
           (algebraMap B Bq b) (algebraMap B Bq b')
-        exact e1.trans ((congrArg (fun t => (1 : Ap) ⊗ₜ[A] t) e2).trans
-          (e3.symm.trans ((congrArg (fun y => (zEquiv M).symm (betaBase Ap Bq hf q M φ) y)
+        exact e1.trans ((congrArg (fun t ↦ (1 : Ap) ⊗ₜ[A] t) e2).trans
+          (e3.symm.trans ((congrArg
+            (fun y ↦ (coextendExtendEquiv M).symm (coextendComparisonBase Ap Bq hf q M φ) y)
             (map_mul (algebraMap B Bq) b' b)).trans e4.symm))) }
 
-/-- `Dualizing.betaApp` is natural in the module: both sides of the naturality square are
-determined by their values on the image of `B` in `Bq`, where each is `1 ⊗ ξ (φ b)`. -/
-def betaNat :
+/-- The maps `coextendComparisonApp` form a natural transformation. -/
+private def coextendComparison :
     ModuleCat.coextendScalars.{u, u, max v u} (algebraMap A B) ⟶
       (ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap) ⋙
           ModuleCat.coextendScalars.{u, u, max v u} (algebraMap Ap Bq)) ⋙
         ModuleCat.restrictScalars.{max v u, u, u} (algebraMap B Bq) where
-  app M := betaApp Ap Bq hf q M
+  app M := coextendComparisonApp Ap Bq hf q M
   naturality M M' ξ := by
-    refine ModuleCat.hom_ext (LinearMap.ext fun φ => ?_)
-    refine zEquiv_symm_ext Ap Bq hf q M' fun b => ?_
-    have e1 := betaBase_apply Ap Bq hf q M'
+    refine ModuleCat.hom_ext (LinearMap.ext fun φ ↦ ?_)
+    refine coextendExtendEquiv_symm_ext Ap Bq hf q M' fun b ↦ ?_
+    have e1 := coextendComparisonBase_apply Ap Bq hf q M'
       ((ModuleCat.coextendScalars (algebraMap A B)).map ξ φ) b
     have e2 := coextendCarrierEquiv_map ξ φ b
-    have e3 := betaBase_apply Ap Bq hf q M φ b
-    have e4 := zEquiv_symm_coextendMap Ap Bq ξ (betaBase Ap Bq hf q M φ) (algebraMap B Bq b)
+    have e3 := coextendComparisonBase_apply Ap Bq hf q M φ b
+    have e4 := coextendExtendEquiv_symm_coextendMap Ap Bq ξ
+      (coextendComparisonBase Ap Bq hf q M φ) (algebraMap B Bq b)
     have e5 := LinearMap.baseChange_tmul (ModuleCat.Hom.hom ξ) (1 : Ap)
       (coextendCarrierEquiv M φ b)
-    exact e1.trans ((congrArg (fun t => (1 : Ap) ⊗ₜ[A] t) e2).trans
-      (e5.symm.trans ((congrArg (fun t => LinearMap.baseChange Ap (ModuleCat.Hom.hom ξ) t)
+    exact e1.trans ((congrArg (fun t ↦ (1 : Ap) ⊗ₜ[A] t) e2).trans
+      (e5.symm.trans ((congrArg (fun t ↦ LinearMap.baseChange Ap (ModuleCat.Hom.hom ξ) t)
         e3.symm).trans e4.symm)))
 
-/-- The comparison natural transformation
-`Bq ⊗_B Hom_A(B, -) ⟶ Hom_{Ap}(Bq, Ap ⊗_A -)`,
-the transpose of `Dualizing.betaNat` under the extension–restriction adjunction along
-`B → Bq`. -/
-def thetaNat :
+/-- The natural transformation `Bq ⊗_B Hom_A(B, -) ⟶ Hom_{Ap}(Bq, Ap ⊗_A -)` adjoint to
+`coextendComparison`. -/
+private def extendCoextendComparison :
     ModuleCat.coextendScalars.{u, u, max v u} (algebraMap A B) ⋙
         ModuleCat.extendScalars.{u, u, max v u} (algebraMap B Bq) ⟶
       ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap) ⋙
         ModuleCat.coextendScalars.{u, u, max v u} (algebraMap Ap Bq) :=
-  Functor.whiskerRight (betaNat Ap Bq hf q)
+  Functor.whiskerRight (coextendComparison Ap Bq hf q)
       (ModuleCat.extendScalars.{u, u, max v u} (algebraMap B Bq)) ≫
     Functor.whiskerLeft (ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap) ⋙
         ModuleCat.coextendScalars.{u, u, max v u} (algebraMap Ap Bq))
       (ModuleCat.extendRestrictScalarsAdj.{max v u, u, u} (algebraMap B Bq)).counit
 
-/-- `Dualizing.thetaNat` is, at each module, the transpose of `Dualizing.betaApp`: extension of
-scalars applied to it, followed by the counit. -/
-theorem thetaNat_app_eq (M : ModuleCat.{max v u} A) :
-    (thetaNat Ap Bq hf q).app M
+/-- The component of `extendCoextendComparison` is the extension of `coextendComparisonApp`
+followed by the counit. -/
+private theorem extendCoextendComparison_app_eq (M : ModuleCat.{max v u} A) :
+    (extendCoextendComparison Ap Bq hf q).app M
       = (ModuleCat.extendScalars.{u, u, max v u} (algebraMap B Bq)).map
-          (betaApp Ap Bq hf q M) ≫
+          (coextendComparisonApp Ap Bq hf q M) ≫
         (ModuleCat.extendRestrictScalarsAdj.{max v u, u, u} (algebraMap B Bq)).counit.app
           ((ModuleCat.coextendScalars.{u, u, max v u} (algebraMap Ap Bq)).obj
             ((ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap)).obj M)) :=
   rfl
 
-/-- The transposition identity: the unit of the adjunction followed by the restriction of
-`Dualizing.thetaNat` is `Dualizing.betaApp`. -/
-theorem unit_comp_thetaNat (M : ModuleCat.{max v u} A) :
+/-- The unit of the adjunction followed by `extendCoextendComparison` is `coextendComparisonApp`.
+-/
+private theorem unit_comp_extendCoextendComparison (M : ModuleCat.{max v u} A) :
     (ModuleCat.extendRestrictScalarsAdj.{max v u, u, u} (algebraMap B Bq)).unit.app
         ((ModuleCat.coextendScalars.{u, u, max v u} (algebraMap A B)).obj M) ≫
       (ModuleCat.restrictScalars.{max v u, u, u} (algebraMap B Bq)).map
-        ((thetaNat Ap Bq hf q).app M)
-      = betaApp Ap Bq hf q M := by
+        ((extendCoextendComparison Ap Bq hf q).app M)
+      = coextendComparisonApp Ap Bq hf q M := by
   have h1 := ((ModuleCat.extendRestrictScalarsAdj.{max v u, u, u} (algebraMap B Bq)).homEquiv
     ((ModuleCat.coextendScalars.{u, u, max v u} (algebraMap A B)).obj M)
     ((ModuleCat.coextendScalars.{u, u, max v u} (algebraMap Ap Bq)).obj
       ((ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap)).obj M))).apply_symm_apply
-        (betaApp Ap Bq hf q M)
+        (coextendComparisonApp Ap Bq hf q M)
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_counit] at h1
-  rw [thetaNat_app_eq]
+  rw [extendCoextendComparison_app_eq]
   exact h1
 
-/-- Reading the transposition identity on underlying maps of `A`-modules: the localization map
-`Dualizing.unitBase` followed by `Dualizing.thetaNat` is `Dualizing.betaBase`. -/
-theorem unitBase_comp (M : ModuleCat.{max v u} A) :
-    (unitBase (B := B) Bq M ≫ (ModuleCat.restrictScalars.{max v u, u, u} (algebraMap A Bq)).map
-        ((thetaNat Ap Bq hf q).app M)).hom = betaBase Ap Bq hf q M := by
-  refine LinearMap.ext fun φ => ?_
+/-- The localization map followed by `extendCoextendComparison` is `coextendComparisonBase`. -/
+private theorem extendUnitBase_comp (M : ModuleCat.{max v u} A) :
+    (extendUnitBase (B := B) Bq M ≫
+        (ModuleCat.restrictScalars.{max v u, u, u} (algebraMap A Bq)).map
+          ((extendCoextendComparison Ap Bq hf q).app M)).hom =
+      coextendComparisonBase Ap Bq hf q M := by
+  refine LinearMap.ext fun φ ↦ ?_
   have h2 := LinearMap.congr_fun
-    (ModuleCat.hom_ext_iff.mp (unit_comp_thetaNat Ap Bq hf q M)) φ
+    (ModuleCat.hom_ext_iff.mp (unit_comp_extendCoextendComparison Ap Bq hf q M)) φ
   exact h2
 
-/-- Every component of `Dualizing.thetaNat` is an isomorphism. Both `Dualizing.unitBase` and
-its composite with the component are localization maps of the same `A`-module at the same
-multiplicative set, so the component becomes invertible after restriction of scalars to `A`,
-and restriction of scalars reflects isomorphisms. -/
-theorem isIso_thetaNat_app (M : ModuleCat.{max v u} A) :
-    IsIso ((thetaNat Ap Bq hf q).app M) := by
+/-- Every component of `extendCoextendComparison` is an isomorphism, a map between two
+localizations of `Hom_A(B, M)`. -/
+private theorem isIso_extendCoextendComparison_app (M : ModuleCat.{max v u} A) :
+    IsIso ((extendCoextendComparison Ap Bq hf q).app M) := by
   have h1 : IsLocalizedModule (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl
-      ((unitBase (B := B) Bq M ≫ (ModuleCat.restrictScalars.{max v u, u, u} (algebraMap A Bq)).map
-        ((thetaNat Ap Bq hf q).app M)).hom) := by
-    rw [unitBase_comp]
-    exact isLocalizedModule_betaBase Ap Bq hf q M
+      ((extendUnitBase (B := B) Bq M ≫
+        (ModuleCat.restrictScalars.{max v u, u, u} (algebraMap A Bq)).map
+        ((extendCoextendComparison Ap Bq hf q).app M)).hom) := by
+    rw [extendUnitBase_comp]
+    exact isLocalizedModule_coextendComparisonBase Ap Bq hf q M
   have h2 : IsIso ((ModuleCat.restrictScalars.{max v u, u, u} (algebraMap A Bq)).map
-      ((thetaNat Ap Bq hf q).app M)) :=
-    ModuleCat.isIso_of_isLocalizedModule_comp (isLocalizedModule_unitBase (B := B) Bq hf q M) h1
+      ((extendCoextendComparison Ap Bq hf q).app M)) :=
+    ModuleCat.isIso_of_isLocalizedModule_comp
+      (isLocalizedModule_extendUnitBase (B := B) Bq hf q M) h1
   exact isIso_of_reflects_iso _ (ModuleCat.restrictScalars.{max v u, u, u} (algebraMap A Bq))
 
-/-- **Coextension of scalars along a surjection commutes with localization.** For a surjection
-`A → B` of commutative rings with `A` Noetherian, a prime `q` of `B` with contraction `p`, and
-localizations `Ap` of `A` at `p` and `Bq` of `B` at `q`, there is a natural isomorphism of
-functors `Mod(A) ⥤ Mod(Bq)`
-
-`Bq ⊗_B Hom_A(B, -) ≅ Hom_{Ap}(Bq, Ap ⊗_A -)`.
-
-The map is the transpose of the comparison
-`Dualizing.betaApp`, and it is an isomorphism because both of its sides are localizations of
-`Hom_A(B, -)` at the complement of `p`. -/
-def coextendExtendScalarsIso :
+/-- **Coextension of scalars along a surjection commutes with localization.**  For a surjection `A
+→ B` with `A` Noetherian, a prime `q` of `B` with preimage `p`, and localizations `Ap`, `Bq`, there
+is a natural isomorphism `Bq ⊗_B Hom_A(B, -) ≅ Hom_{Ap}(Bq, Ap ⊗_A -)`. -/
+private def coextendExtendScalarsIso :
     ModuleCat.coextendScalars.{u, u, max v u} (algebraMap A B) ⋙
         ModuleCat.extendScalars.{u, u, max v u} (algebraMap B Bq) ≅
       ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap) ⋙
         ModuleCat.coextendScalars.{u, u, max v u} (algebraMap Ap Bq) := by
-  have h : ∀ M, IsIso ((thetaNat Ap Bq hf q).app M) :=
-    fun M => isIso_thetaNat_app Ap Bq hf q M
-  have : IsIso (thetaNat Ap Bq hf q) := NatIso.isIso_of_isIso_app _
-  exact asIso (thetaNat Ap Bq hf q)
+  have h : ∀ M, IsIso ((extendCoextendComparison Ap Bq hf q).app M) :=
+    fun M ↦ isIso_extendCoextendComparison_app Ap Bq hf q M
+  have : IsIso (extendCoextendComparison Ap Bq hf q) := NatIso.isIso_of_isIso_app _
+  exact asIso (extendCoextendComparison Ap Bq hf q)
 
 end Theta
 
@@ -634,18 +568,17 @@ section Model
 
 open CategoryTheory.Limits
 
-/-- A universe lift of modules that does not change the universe induces the identity on the
-derived category: on cochain complexes it is degreewise `ULift.moduleEquiv`, and
-`Functor.mapDerivedCategory` is determined by its factorisation through `DerivedCategory.Q`. -/
+/-- A universe lift of modules that does not change the universe is the identity on the derived
+category. -/
 noncomputable def uliftSelfIso (R : Type u) [CommRing R] :
     (ModuleCat.uliftFunctor.{u, max v u} R).mapDerivedCategory ≅
       𝟭 (DerivedCategory (ModuleCat.{max v u} R)) := by
   let U := ModuleCat.uliftFunctor.{u, max v u} R
   let Uc := U.mapHomologicalComplex (ComplexShape.up ℤ)
   let ηc : Uc ≅ 𝟭 (CochainComplex (ModuleCat.{max v u} R) ℤ) :=
-    NatIso.ofComponents (fun K =>
+    NatIso.ofComponents (fun K ↦
       HomologicalComplex.Hom.isoOfComponents
-        (fun _ => ULift.moduleEquiv.toModuleIso)
+        (fun _ ↦ ULift.moduleEquiv.toModuleIso)
         (by intro i j hij; rfl)) (by
       intro K L f
       ext i x
@@ -663,11 +596,9 @@ variable {A B : Type u} [CommRing A] [CommRing B] [Algebra A B] (S : Submonoid A
   [IsLocalization S B]
 
 include S in
-/-- For a localization `A → B` the comparison from derived to degreewise extension of scalars
-is an isomorphism at every cochain complex: a localization is flat, so degreewise extension of
-scalars preserves homology, hence inverts quasi-isomorphisms, and a left derived functor of a
-functor inverting the relevant morphisms agrees with it. -/
-theorem comparison_isIso_of_isLocalization
+/-- For a localization `A → B`, derived extension of scalars is extension of scalars in each
+degree. -/
+private theorem comparison_isIso_of_isLocalization
     (J : CochainComplex (ModuleCat.{max v u} A) ℤ) :
     IsIso ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, max v u}
       (algebraMap A B)).comparison.app J) := by
@@ -691,30 +622,24 @@ theorem comparison_isIso_of_isLocalization
   infer_instance
 
 include S in
-/-- At a localization `A → B`, derived extension of scalars is computed degreewise: the value
-at the class of a cochain complex `J` is the class of the degreewise extension of scalars of
-`J`. The universe lift inside `DCAG.PseudoCoherence.derivedExtensionScalars` is the
-identity here, since the two rings and the module carrier share a universe. -/
-noncomputable def derivedExtensionScalarsModelIso
+/-- For a localization `A → B`, derived extension of scalars of a complex `J` is the extension of
+scalars of `J` in each degree. -/
+private noncomputable def derivedExtensionScalarsModelIso
     (J : CochainComplex (ModuleCat.{max v u} A) ℤ) :
     (DCAG.PseudoCoherence.derivedExtensionScalars (algebraMap A B)).obj
         ((DerivedCategory.Q (C := ModuleCat.{max v u} A)).obj J) ≅
       (DerivedCategory.Q (C := ModuleCat.{max v u} B)).obj
         (((ModuleCat.extendScalars.{u, u, max v u} (algebraMap A B)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj J) := by
-  have h := comparison_isIso_of_isLocalization (B := B) S J
-  unfold DCAG.PseudoCoherence.derivedExtensionScalars
-  refine Iso.trans ?_ (@asIso _ _ _ _
-    ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, max v u}
-      (algebraMap A B)).comparison.app J) h)
-  exact (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, max v u}
-      (algebraMap A B)).functor.mapIso
-    ((uliftSelfIso.{u, v} A).app ((DerivedCategory.Q (C := ModuleCat.{max v u} A)).obj J))
+  let D := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, max v u}
+    (algebraMap A B)
+  have : IsIso (D.comparison.app J) := comparison_isIso_of_isLocalization S J
+  let e := asIso (D.comparison.app J)
+  exact D.functor.mapIso
+      ((uliftSelfIso.{u, v} A).app ((DerivedCategory.Q (C := ModuleCat.{max v u} A)).obj J)) ≪≫ e
 
 include S in
-/-- The localization of an injective module over a Noetherian ring is injective over the
-localized ring: `B ⊗_A M` is the localization of `M`, and localizations of injective modules
-over a Noetherian ring are injective. -/
+/-- The localization of an injective module over a Noetherian ring is injective. -/
 theorem injective_extendScalars [IsNoetherianRing A] (M : ModuleCat.{max v u} A)
     [Injective M] :
     Injective ((ModuleCat.extendScalars.{u, u, max v u} (algebraMap A B)).obj M) := by
@@ -732,103 +657,145 @@ end Localized
 
 end Model
 
-section Main
+section Localized
 
 open CategoryTheory.Limits
 
-variable {A B : Type u} [CommRing A] [CommRing B] [IsNoetherianRing A] [IsNoetherianRing B]
+variable {A B : Type u} [CommRing A] [CommRing B] [Algebra A B] [IsNoetherianRing A]
+  (Ap Bq : Type u) [CommRing Ap] [CommRing Bq] [Algebra A Ap] [Algebra B Bq] [Algebra A Bq]
+  [Algebra Ap Bq] [IsScalarTower A B Bq] [IsScalarTower A Ap Bq]
+  (hf : Function.Surjective (algebraMap A B)) (q : PrimeSpectrum B)
+  [IsLocalization (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl Ap]
+  [IsLocalization q.asIdeal.primeCompl Bq]
 
-/-- **Stacks 0A7Y.** For a surjection `f : A → B` of Noetherian rings and a dualizing complex
-`K` over `A`, the dimension function of the dualizing complex `RHom_A(B, K)` over `B` is the
-restriction of the dimension function of `K` along the induced closed immersion
-`Spec B → Spec A`.
+/-- The isomorphism `Bq ⊗_B Hom_A(B, I) ≅ Hom_{Ap}(Bq, Ap ⊗_A I)` for a complex `I`. -/
+private def coextendExtendComplexIso (I : CochainComplex (ModuleCat.{max v u} A) ℤ) :
+    ((ModuleCat.extendScalars.{u, u, max v u} (algebraMap B Bq)).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj ((coextendComplex.{u, u, v} (algebraMap A B)).obj I) ≅
+      (coextendComplex.{u, u, v} (algebraMap Ap Bq)).obj
+        (((ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap)).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj I) :=
+  (Functor.mapHomologicalComplexCompIso
+      (Iso.refl (ModuleCat.coextendScalars.{u, u, max v u} (algebraMap A B) ⋙
+        ModuleCat.extendScalars.{u, u, max v u} (algebraMap B Bq)))
+      (ComplexShape.up ℤ)).app I ≪≫
+    (NatIso.mapHomologicalComplex (coextendExtendScalarsIso.{u, v} Ap Bq hf q)
+      (ComplexShape.up ℤ)).app I ≪≫
+    ((Functor.mapHomologicalComplexCompIso
+      (Iso.refl (ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap) ⋙
+        ModuleCat.coextendScalars.{u, u, max v u} (algebraMap Ap Bq)))
+      (ComplexShape.up ℤ)).app I).symm
 
-The hypothesis of
-`Dualizing.dualizingDimension_derivedHom_of_surjective_of_localizationComparison` is discharged
-here: the localization at `q` of `RHom_A(B, K)` is `RHom_{A_p}(B_q, K_p)`, where `g : A_p → B_q`
-is the surjection of local rings induced by `f`. Both sides are computed by one and the same
-complex of `B_q`-modules, namely the degreewise localization of the degreewise coextension of
-scalars of a bounded complex of injectives representing `K`; the identification of the two
-complexes is `Dualizing.coextendExtendScalarsIso`. -/
+include hf q in
+/-- **Derived Hom along a surjection commutes with localization**: `RHom_A(B, K)_q` is
+`RHom_{Ap}(Bq, K_p)`. -/
+private theorem nonempty_derivedExtensionScalars_derivedHom_iso
+    (K : DerivedCategory (ModuleCat.{max v u} A)) (hK : IsDualizingComplex K) :
+    Nonempty ((DCAG.PseudoCoherence.derivedExtensionScalars (algebraMap B Bq)).obj
+        ((derivedHom.{u, v} (algebraMap A B)).obj K) ≅
+      (derivedHom.{u, v} (algebraMap Ap Bq)).obj
+        ((DCAG.PseudoCoherence.derivedExtensionScalars (algebraMap A Ap)).obj K)) := by
+  let S := (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl
+  obtain ⟨a, b, I, hGE, -, hInj, ⟨e⟩⟩ := hK.finiteInjectiveDimension
+  have : I.IsStrictlyGE a := hGE
+  have : ∀ n, Injective (I.X n) := hInj
+  let F := ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap)
+  let J : CochainComplex _ ℤ := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I
+  have : J.IsStrictlyGE a := (CochainComplex.isStrictlyGE_iff J a).2 fun i hi ↦
+    F.map_isZero ((CochainComplex.isStrictlyGE_iff I a).1 hGE i hi)
+  have : ∀ n, Injective (J.X n) := fun n ↦ injective_extendScalars (B := Ap) S (I.X n)
+  exact ⟨(DCAG.PseudoCoherence.derivedExtensionScalars (algebraMap B Bq)).mapIso
+      ((derivedHom.{u, v} (algebraMap A B)).mapIso e ≪≫
+        derivedHomObjIsoCoextend.{u, v} (algebraMap A B) I
+          (CochainComplex.isKInjective_of_injective I a)) ≪≫
+    derivedExtensionScalarsModelIso (B := Bq) q.asIdeal.primeCompl
+      ((coextendComplex.{u, u, v} (algebraMap A B)).obj I) ≪≫
+    DerivedCategory.Q.mapIso (coextendExtendComplexIso Ap Bq hf q I) ≪≫
+    (derivedHomObjIsoCoextend.{u, v} (algebraMap Ap Bq) J
+      (CochainComplex.isKInjective_of_injective J a)).symm ≪≫
+    (derivedHom.{u, v} (algebraMap Ap Bq)).mapIso
+      ((DCAG.PseudoCoherence.derivedExtensionScalars (algebraMap A Ap)).mapIso e ≪≫
+        derivedExtensionScalarsModelIso (B := Ap) S I).symm⟩
+
+end Localized
+
+section Main
+
+/-- If `RHom_A(B, K)_q` is `RHom_{A_p}(B_q, K_p)`, the dimension functions of `RHom_A(B, K)` at `q`
+and of `K` at the preimage `p` agree. -/
+private theorem dualizingDimension_derivedHom_of_localizationComparison
+    {A B : Type u} [CommRing A] [CommRing B] [IsNoetherianRing A] [IsNoetherianRing B]
+    (f : A →+* B) (hf : Function.Surjective f)
+    (K : DerivedCategory (ModuleCat.{max v u} A)) (hK : IsDualizingComplex K)
+    (q : PrimeSpectrum B)
+    (g : Localization.AtPrime (PrimeSpectrum.comap f q).asIdeal →+*
+      Localization.AtPrime q.asIdeal)
+    (hg : Function.Surjective g)
+    (hcomparison : Nonempty
+      (((DCAG.PseudoCoherence.derivedExtensionScalars
+            (algebraMap B (Localization.AtPrime q.asIdeal))).obj
+          ((derivedHom.{u, v} f).obj K)) ≅
+        (derivedHom.{u, v} g).obj
+          ((DCAG.PseudoCoherence.derivedExtensionScalars
+            (algebraMap A
+              (Localization.AtPrime (PrimeSpectrum.comap f q).asIdeal))).obj K))) :
+    dualizingDimension.{u, v} ((derivedHom.{u, v} f).obj K) q =
+      dualizingDimension.{u, v} K (PrimeSpectrum.comap f q) := by
+  have : IsLocalHom g := IsLocalHom.of_surjective g hg
+  let p := PrimeSpectrum.comap f q
+  let D := (derivedHom.{u, v} f).obj K
+  let F := derivedHom.{u, v} g
+  let Kp := (DCAG.PseudoCoherence.derivedExtensionScalars
+    (algebraMap A (Localization.AtPrime p.asIdeal))).obj K
+  let m := dualizingDimension.{u, v} K p
+  have hD : IsDualizingComplex D :=
+    isDualizingComplex_derivedHom_of_finite.{u, v} f (RingHom.Finite.of_surjective f hf) K hK
+  have hKp : IsNormalizedDualizingComplex.{u, v} (Kp⟦-m⟧) :=
+    dualizingDimension_spec.{u, v} K hK p
+  have hFKp : IsNormalizedDualizingComplex.{u, v} (F.obj (Kp⟦-m⟧)) :=
+    isNormalizedDualizingComplex_derivedHom.{u, v} g
+      (RingHom.Finite.of_surjective g hg) (Kp⟦-m⟧) hKp
+  have : F.CommShift ℤ := by
+    dsimp only [F, derivedHom]
+    infer_instance
+  obtain ⟨e⟩ := hcomparison
+  have hn : IsNormalizedDualizingComplex.{u, v}
+      (((DCAG.PseudoCoherence.derivedExtensionScalars
+        (algebraMap B (Localization.AtPrime q.asIdeal))).obj D)⟦-m⟧) :=
+    (isNormalizedDualizingComplex_congr.{u, v}
+      ((shiftFunctor _ (-m)).mapIso e ≪≫ ((F.commShiftIso (-m)).app Kp).symm)).mpr hFKp
+  exact ((dualizingDimension_eq_iff.{u, v} D hD q m).mp hn).symm
+
+/-- **Stacks Project, Tag 0A7Y.** For a surjection `f : A → B` of Noetherian rings and a dualizing
+complex `K` over `A`, the dimension function of the dualizing complex `RHom_A(B, K)` over `B` is the
+restriction of the dimension function of `K` along `Spec B → Spec A`. -/
 @[stacks 0A7Y]
 theorem dualizingDimension_derivedHom_of_surjective
+    {A B : Type u} [CommRing A] [CommRing B] [IsNoetherianRing A] [IsNoetherianRing B]
     (f : A →+* B) (hf : Function.Surjective f)
     (K : DerivedCategory (ModuleCat.{max v u} A)) (hK : IsDualizingComplex K)
     (q : PrimeSpectrum B) :
     dualizingDimension.{u, v} ((derivedHom.{u, v} f).obj K) q
       = dualizingDimension.{u, v} K (PrimeSpectrum.comap f q) := by
+  let _ : Algebra A B := f.toAlgebra
+  let S := (PrimeSpectrum.comap f q).asIdeal.primeCompl
   let Ap := Localization.AtPrime (PrimeSpectrum.comap f q).asIdeal
   let Bq := Localization.AtPrime q.asIdeal
-  let instAB : Algebra A B := f.toAlgebra
-  have hfA : Function.Surjective (algebraMap A B) := hf
-  have hApLoc : IsLocalization
-      (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl Ap :=
+  have : IsLocalization (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl Ap :=
     Localization.isLocalization
-  have hmap : Submonoid.map f (PrimeSpectrum.comap f q).asIdeal.primeCompl
-      = q.asIdeal.primeCompl := map_primeCompl_comap_of_surjective hfA q
-  have hmapLoc : IsLocalization
-      (Submonoid.map f (PrimeSpectrum.comap f q).asIdeal.primeCompl) Bq := by
-    rw [hmap]
+  have : IsLocalization (S.map f) Bq := by
+    rw [show S.map f = q.asIdeal.primeCompl from
+      Ideal.map_primeCompl_comap_of_surjective f hf q.asIdeal]
     infer_instance
-  let g : Ap →+* Bq := IsLocalization.map Bq f
-    (M := (PrimeSpectrum.comap f q).asIdeal.primeCompl)
-    (T := Submonoid.map f (PrimeSpectrum.comap f q).asIdeal.primeCompl)
-    (Submonoid.le_comap_map _)
-  have hg : Function.Surjective g :=
-    IsLocalization.map_surjective_of_surjective _ _ _ hf
-  let instABq : Algebra A Bq := ((algebraMap B Bq).comp f).toAlgebra
-  let instApBq : Algebra Ap Bq := g.toAlgebra
-  have twr1 : @IsScalarTower A B Bq (@Algebra.toSMul A B _ _ instAB)
-      (@Algebra.toSMul B Bq _ _ _) (@Algebra.toSMul A Bq _ _ instABq) :=
-    IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have twr2 : @IsScalarTower A Ap Bq (@Algebra.toSMul A Ap _ _ _)
-      (@Algebra.toSMul Ap Bq _ _ instApBq) (@Algebra.toSMul A Bq _ _ instABq) :=
-    IsScalarTower.of_algebraMap_eq fun x =>
-      (RingHom.congr_fun
-        (IsLocalization.map_comp (M := (PrimeSpectrum.comap f q).asIdeal.primeCompl)
-          (S := Ap) (Q := Bq)
-          (T := Submonoid.map f (PrimeSpectrum.comap f q).asIdeal.primeCompl)
-          (Submonoid.le_comap_map _)) x).symm
-  obtain ⟨a, b, I, hGE, hLE, hIinj, ⟨eI⟩⟩ := hK.finiteInjectiveDimension
-  have hIGE : I.IsStrictlyGE a := hGE
-  have hIinjInst : ∀ n, Injective (I.X n) := hIinj
-  have hIK : I.IsKInjective := CochainComplex.isKInjective_of_injective I a
-  let IAp : CochainComplex (ModuleCat.{max v u} Ap) ℤ :=
-    ((ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj I
-  have hIApGE : IAp.IsStrictlyGE a := (CochainComplex.isStrictlyGE_iff IAp a).2 fun i hi =>
-    Functor.map_isZero (ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap))
-      ((CochainComplex.isStrictlyGE_iff I a).1 hGE i hi)
-  have hIApInj : ∀ n, Injective (IAp.X n) := fun n =>
-    injective_extendScalars (B := Ap)
-      (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl (I.X n)
-  have hIApK : IAp.IsKInjective := CochainComplex.isKInjective_of_injective IAp a
-  let ecomplex :=
-    (Functor.mapHomologicalComplexCompIso
-        (Iso.refl (ModuleCat.coextendScalars.{u, u, max v u} (algebraMap A B) ⋙
-          ModuleCat.extendScalars.{u, u, max v u} (algebraMap B Bq)))
-        (ComplexShape.up ℤ)).app I ≪≫
-      (NatIso.mapHomologicalComplex (coextendExtendScalarsIso.{u, v} Ap Bq hfA q)
-        (ComplexShape.up ℤ)).app I ≪≫
-      ((Functor.mapHomologicalComplexCompIso
-        (Iso.refl (ModuleCat.extendScalars.{u, u, max v u} (algebraMap A Ap) ⋙
-          ModuleCat.coextendScalars.{u, u, max v u} (algebraMap Ap Bq)))
-        (ComplexShape.up ℤ)).app I).symm
-  refine dualizingDimension_derivedHom_of_surjective_of_localizationComparison.{u, v}
-    f hf K hK q g hg ⟨?_⟩
-  exact (DCAG.PseudoCoherence.derivedExtensionScalars (algebraMap B Bq)).mapIso
-      ((derivedHom.{u, v} f).mapIso eI ≪≫ derivedHomObjIsoCoextend.{u, v} f I hIK) ≪≫
-    derivedExtensionScalarsModelIso (B := Bq) q.asIdeal.primeCompl
-      ((coextendComplex.{u, u, v} f).obj I) ≪≫
-    DerivedCategory.Q.mapIso ecomplex ≪≫
-    (derivedHomObjIsoCoextend.{u, v} g IAp hIApK).symm ≪≫
-    (derivedHom.{u, v} g).mapIso
-      ((DCAG.PseudoCoherence.derivedExtensionScalars (algebraMap A Ap)).mapIso eI ≪≫
-        derivedExtensionScalarsModelIso (B := Ap)
-          (PrimeSpectrum.comap (algebraMap A B) q).asIdeal.primeCompl I).symm
+  let g : Ap →+* Bq := IsLocalization.map Bq f (M := S) (T := S.map f) (Submonoid.le_comap_map _)
+  have hg : Function.Surjective g := IsLocalization.map_surjective_of_surjective _ _ _ hf
+  let _ : Algebra Ap Bq := g.toAlgebra
+  have : IsScalarTower A Ap Bq := IsScalarTower.of_algebraMap_eq fun x ↦
+    (RingHom.congr_fun (IsLocalization.map_comp (M := S) (S := Ap) (Q := Bq) (T := S.map f)
+      (Submonoid.le_comap_map _)) x).symm
+  exact dualizingDimension_derivedHom_of_localizationComparison.{u, v} f hf K hK q g hg
+    (nonempty_derivedExtensionScalars_derivedHom_iso.{u, v} Ap Bq hf q K hK)
 
 end Main
 
 end Dualizing
-
-end

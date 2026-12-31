@@ -2,45 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/EndomorphismCongruentToIdentity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.AdicCompletion.Functoriality
 public import Mathlib.RingTheory.Ideal.Cotangent
-public import Mathlib.RingTheory.Ideal.Maps
-public import Mathlib.RingTheory.Noetherian.Defs
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Endomorphisms of a complete local ring that are the identity to first order
 
-Let `P` be a Noetherian local ring, complete for the `𝔪`-adic topology. An endomorphism of `P`
-which moves every element only by an amount in `𝔪 ^ 2` is an automorphism. The reason is that
-such an endomorphism is the identity on the cotangent space `𝔪 / 𝔪 ^ 2` and on the residue
-field, and for a complete ring those two first-order statements already force surjectivity;
-surjectivity then upgrades to bijectivity because `P` is Noetherian.
-
-This is the first-order rigidity used to recognise an isomorphism of complete local rings from a
-congruence: a map which agrees with a known isomorphism modulo `𝔪 ^ 2` differs from it by such
-an endomorphism, and is therefore an isomorphism itself.
+Let `P` be a complete Noetherian local ring with maximal ideal `𝔪`.
 
 ## Main results
 
-* `surjective_of_residue_surjective_of_cotangent_span`: an endomorphism of a complete Noetherian
-  local ring whose image spans the cotangent space and which is surjective on the residue field
-  is surjective.
-* `surjective_of_sub_id_mem_maximalIdeal_sq` and `bijective_of_sub_id_mem_maximalIdeal_sq`: an
-  endomorphism with `f x - x ∈ 𝔪 ^ 2` for every `x` is surjective, hence bijective.
-
-## Implementation notes
-
-The spanning hypothesis is transported from the residue field to `P` by
-`IsLocalRing.CotangentSpace.span_image_eq_top_iff`, which turns it into `Ideal.map f 𝔪 = 𝔪`.
-That equality is what makes `P` Hausdorff for the ideal `Ideal.map f 𝔪`, and so lets
-`surjective_of_mk_map_comp_surjective` — the successive-approximation argument for a complete
-ring — conclude surjectivity from surjectivity modulo `𝔪`. Bijectivity is then Stacks 06RN,
-`surjective_endomorphism_noetherian_bijective`.
+* `surjective_of_residue_surjective_of_cotangent_span`: an endomorphism of `P` that is surjective on
+  the residue field and whose image spans the cotangent space is surjective.
+* `surjective_of_sub_id_mem_maximalIdeal_sq`: an endomorphism `f` with `f x - x ∈ 𝔪 ^ 2` for every
+  `x` is surjective.
 -/
 
 @[expose] public noncomputable section
@@ -55,15 +35,15 @@ theorem surjective_of_residue_surjective_of_cotangent_span
     (hfm : ∀ x : P, x ∈ maximalIdeal P → f x ∈ maximalIdeal P)
     (hcot : Submodule.span (ResidueField P)
       ((maximalIdeal P).toCotangent ''
-        Set.range (fun x : maximalIdeal P => (⟨f x, hfm x x.2⟩ : maximalIdeal P))) = ⊤)
+        Set.range (fun x : maximalIdeal P ↦ (⟨f x, hfm x x.2⟩ : maximalIdeal P))) = ⊤)
     (hquot : Function.Surjective ((Ideal.Quotient.mk (maximalIdeal P)).comp f)) :
     Function.Surjective f := by
   let m := maximalIdeal P
-  let s : Set m := Set.range (fun x : m => (⟨f x, hfm x x.2⟩ : m))
+  let s : Set m := Set.range (fun x : m ↦ (⟨f x, hfm x x.2⟩ : m))
   have hspan : Submodule.span P s = ⊤ :=
     IsLocalRing.CotangentSpace.span_image_eq_top_iff.mp hcot
   have hmap_le : Ideal.map f m ≤ m :=
-    Ideal.map_le_iff_le_comap.mpr fun x hx => hfm x hx
+    Ideal.map_le_iff_le_comap.mpr fun x hx ↦ hfm x hx
   have hmap_ge : m ≤ Ideal.map f m := by
     intro x hx
     let M : Submodule P m :=
@@ -89,10 +69,10 @@ theorem surjective_of_sub_id_mem_maximalIdeal_sq
     Function.Surjective f := by
   let m := maximalIdeal P
   have hp : m ^ 2 ≤ m := Ideal.pow_le_self two_ne_zero
-  have hfm : ∀ x : P, x ∈ m → f x ∈ m := fun x hx => by
+  have hfm : ∀ x : P, x ∈ m → f x ∈ m := fun x hx ↦ by
     simpa using m.add_mem (hp (hf x)) hx
   refine surjective_of_residue_surjective_of_cotangent_span P f hfm ?_ ?_
-  · refine top_unique fun z _ => ?_
+  · refine top_unique fun z _ ↦ ?_
     obtain ⟨x, rfl⟩ := m.toCotangent_surjective z
     have heq : m.toCotangent (⟨f x, hfm x x.2⟩ : m) = m.toCotangent x :=
       (Ideal.toCotangent_eq m).mpr (hf x)
@@ -101,5 +81,3 @@ theorem surjective_of_sub_id_mem_maximalIdeal_sq
   · intro y
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective y
     exact ⟨x, Ideal.Quotient.eq.mpr (hp (hf x))⟩
-
-end

@@ -2,98 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InvertibleLocalSummand.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
-public import Mathlib.CategoryTheory.Sites.LocallySurjective
-public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 
 /-!
-# Invertible modules are locally direct summands of finite free modules
+# Coordinates of an invertible sheaf of modules
 
-Let `O` be a sheaf of commutative rings on a site and let `L` be a sheaf of `O`-modules. Stacks
-Tag 0B8N part (b) asserts that if `L` is invertible then every object of the site has a covering
-on whose members `L` restricts to a direct summand of a finite free module. This file supplies
-the two ingredients of that statement which are not already in the library: the fact that a
-universal map into a sheaf of modules is automatically locally surjective, and the splitting
-produced by a dual basis for the tensor pairing.
+Let `L` be an invertible sheaf of modules on a ringed site with inverse `N`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.imgSieve`: the sieve of arrows along which a section of a sheaf of
-  modules restricts into the image of a morphism of presheaves of modules.
-* `DCAG.SheafOfModules.localImage`: the submodule of a sheaf of modules consisting of the
-  sections which locally lie in the image of a morphism of presheaves of modules. Its membership
-  condition is local, so it is a `SheafOfModules.Submodule`.
-* `DCAG.SheafOfModules.toLocalImage`: the factorization of the morphism through that submodule.
-* `DCAG.SheafOfModules.coev`, `DCAG.SheafOfModules.contract` and
-  `DCAG.SheafOfModules.proj`: tensoring on the right with a global section, contracting a
-  pairing against a global section, and the resulting projection `L ⊗ N ⟶ L`.
-* `DCAG.SheafOfModules.sliceFunctor`: restriction of presheaves of modules to the slice site
-  over an object, spelled as `PresheafOfModules.pushforward₀OfCommRingCat` so that Mathlib's
-  monoidal structure on it is available.
+* `DCAG.SheafOfModules.coev`, `DCAG.SheafOfModules.proj`: the morphisms from `L` to a finite power
+  of the structure sheaf and back of finitely many sections of `L` and `N` over an object.
 
 ## Main results
 
-* `DCAG.SheafOfModules.isLocallySurjective_of_universal`: a morphism of presheaves of modules
-  `ψ : K ⟶ A.val` into a sheaf of modules through which every morphism to a sheaf of modules
-  factors uniquely — that is, one exhibiting `A` as the sheafification of `K` — is locally
-  surjective. **No sheafification instance is required.**
-
-## Implementation notes
-
-`isLocallySurjective_of_universal` is proved by a subobject argument rather than by comparison
-with a sheafification functor, and this is what makes it unconditional. The sections of `A` that
-locally lie in the image of `ψ` form a `SheafOfModules.Submodule` — closure under addition is
-intersection of covering sieves, closure under the action of the structure sheaf is
-`J.superset_covering`, stability under restriction is `J.pullback_stable`, and the locality of
-the membership condition is `J.transitive`. The morphism `ψ` factors through that submodule, so
-the universal property provides a section of its inclusion; the inclusion is a monomorphism, so
-it is an isomorphism and the submodule is everything.
-
-`isSplitMono_of_dualBasis` deliberately avoids any tensor product of *sheaves* of modules: the
-pinned Mathlib has no `MonoidalCategory (SheafOfModules R)`, so the pairing is a morphism of
-presheaves of modules and the retraction is obtained from
-`PresheafOfModules.homEquivOfIsLocallyBijective`, which factors a morphism out of `L ⊗ N` into a
-sheaf uniquely through a locally bijective `ψ`. The split monomorphism and its retraction are
-assembled from the components with `Limits.Pi.lift` and `Limits.Pi.π`, using only that
-`SheafOfModules R` is preadditive and has finite products; in particular no identification of a
-finite product with `SheafOfModules.free` is needed.
-
-The maps `coev`, `contract` and `proj` are built from the unitors and whiskerings of the
-monoidal structure on presheaves of modules rather than by hand, which makes their naturality
-automatic and their values on sections definitional. For the Mathlib simp set to apply, the
-indexing ring presheaf must be spelled
-  `DCAG.ringPresheaf O`, a reducible
-abbreviation for `O ⋙ forget₂ CommRingCat RingCat`; spelled as
-  `(DCAG.SheafOfModules.TensorSheafification.structureSheaf O
-hO).obj` the monoidal instance has to be transported by hand and no element-level lemma matches.
-This is why the statements here are indexed by the ring presheaf and the sheaf of modules is
-written `⟨Lp, hLp⟩`.
-
-Universes are those of Stacks Tag 05NA: the site objects and morphisms
-live in independent universes `u` and `v`, while the ring and module sections share a universe
-`w`, as Mathlib's monoidal structure on presheaves of modules requires. Nothing here relates `w`
-to the size of the site.
-
-This file does **not** contain Tag 0B8N (b) itself. It is proved elsewhere, as
-`DCAG.SheafOfModules.exists_cover_isDirectSummand_finiteFree`
-(`library/Preliminaries/ModulesOnSites/Sheaf/InvertibleSummandNoSliceSheafify.lean`, carrying
-`@[stacks 0B8N "(b), invertible_local_summand"]`), with no sheafification hypothesis on the slice
-sites. What is missing *here* is the
-comparison of the restriction of a tensor product of presheaves of modules to a slice site with
-the tensor product of the restrictions.
-Objectwise the two agree definitionally, but the restriction maps do not reduce to each other
-within the heartbeat limit, so the comparison has to be constructed on `tmul` generators. All
-the other slice-site identifications the statement needs are definitional and are recorded
-above.
+* `DCAG.SheafOfModules.coev_proj_app`: the composite is multiplication by the sum of the pairings of
+  the sections.
+* `DCAG.SheafOfModules.isLocallySurjective_of_universal`: a morphism to a sheaf of modules with the
+  universal property of sheafification is locally surjective.
 
 ## References
 
@@ -141,11 +73,12 @@ noncomputable def localImage (ψ : K ⟶ A.val) : A.Submodule where
         intro s t hs ht
         refine J.superset_covering ?_ (J.intersection_covering hs ht)
         rintro V i ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
-        exact ⟨a + b, by rw [map_add, map_add, ha, hb]; rfl⟩
+        exact ⟨a + b, (map_add (ψ.app _).hom a b).trans
+          ((congrArg₂ (· + ·) ha hb).trans (map_add (A.val.map i.op).hom s t).symm)⟩
       zero_mem' := by
         refine J.superset_covering ?_ (J.top_mem _)
         intro V i _
-        exact ⟨0, by rw [map_zero, map_zero]; rfl⟩
+        exact ⟨0, (map_zero (ψ.app _).hom).trans (map_zero (A.val.map i.op).hom).symm⟩
       smul_mem' := by
         intro r s hs
         refine J.superset_covering ?_ hs
@@ -179,11 +112,8 @@ lemma toLocalImage_ι (ψ : K ⟶ A.val) :
   ext X x
   rfl
 
-/-- A morphism from a presheaf of modules to a sheaf of modules which is *universal* — every
-morphism to a sheaf of modules factors uniquely through it, i.e. `ψ` exhibits `A` as the
-sheafification of `K` — is locally surjective. No sheafification instance is needed: the
-subsheaf of sections locally in the image of `ψ` receives a retraction of its own inclusion
-from the universal property, and the inclusion is a monomorphism. -/
+/-- A morphism from a presheaf of modules to a sheaf of modules with the universal property of
+sheafification is locally surjective. -/
 theorem isLocallySurjective_of_universal (ψ : K ⟶ A.val)
     (h : ∀ S : SheafOfModules.{w} R, Function.Bijective fun g : A ⟶ S => ψ ≫ g.val) :
     PresheafOfModules.IsLocallySurjective J ψ := by

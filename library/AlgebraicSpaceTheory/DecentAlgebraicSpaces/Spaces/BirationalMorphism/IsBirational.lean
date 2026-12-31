@@ -2,32 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/BirationalMorphism/IsBirational.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseSchematicLocusDecent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseSchematicLocusEquivalence
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericallyFiniteQuasiSeparated
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Monomorphisms
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopologyUnique
-public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.BirationalMorphism.SchematicLocus
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.BirationalMorphism.ChartFactorization
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.BirationalMorphism.OpenCharts
 
 /-!
-# Birational morphisms of algebraic spaces: local rings at generic points and birationality
+# Birational morphisms of algebraic spaces
 
-The stalk of every schematic chart at a generic point is identified with the local ring
-`AlgebraicGeometry.Space.genericLocalRing` by a coherent family of isomorphisms
-(`AlgebraicGeometry.Space.exists_coherentChartStalkIso`), the induced map of local rings
-`AlgebraicGeometry.Space.genericLocalRingMap` is characterized on compatible charts, and
-`AlgebraicGeometry.Space.IsBirational` (Stacks 0ACV) is defined and unpacked.
+Let `f : X ⟶ Y` be a morphism of decent algebraic spaces with finitely many irreducible
+components.  It is birational if it is a bijection on the generic points of the irreducible
+components and induces isomorphisms on the local rings at these points.  The local ring at a
+generic point is that of the schematic locus.
 
-See `StacksFrontier.AlgebraicGeometry.Spaces.BirationalMorphism` for the overview.
+## Main definitions
+
+* `AlgebraicGeometry.Space.chartStalkIso`: the local ring of an open subscheme at a generic point is
+  that of the algebraic space.
+* `AlgebraicGeometry.Space.genericLocalRingMap`: the map on local rings at a generic point.
+* `AlgebraicGeometry.Space.IsBirational`: birational morphisms (Stacks 0ACV).
+
+## Main results
+
+* `AlgebraicGeometry.Space.exists_coherentChartStalkIso`,
+  `AlgebraicGeometry.Space.chartStalkIso_naturality`: the isomorphisms `chartStalkIso` are
+  compatible with inclusions of open subschemes.
+* `AlgebraicGeometry.Space.exists_genericLocalRingMap`: the map on local rings, by its values on
+  open subschemes.
+* `AlgebraicGeometry.Space.IsBirational.bijOn`,
+  `AlgebraicGeometry.Space.IsBirational.isIso_genericLocalRingMap`,
+  `AlgebraicGeometry.Space.IsBirational.isIso_stalkMap`: a birational morphism on generic points and
+  local rings.
+
+## References
+
+* [Stacks Project, Tag 086U](https://stacks.math.columbia.edu/tag/086U)
+* [Stacks Project, Tag 0ACV](https://stacks.math.columbia.edu/tag/0ACV)
 -/
 
 @[expose] public section
@@ -40,175 +52,66 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for limits in presheaves on the big fppf site
-/-- Products of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasLimitsOfShape_discrete_presheaf_IsBirational
-    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
+/-- The map of stalks induced by a morphism `f : C ⟶ D` of schemes with `f a = b`. -/
+private noncomputable abbrev stalkMapOfEq {C D : Scheme.{u}} (f : C ⟶ D) {a : C} {b : D}
+    (h : f a = b) : D.presheaf.stalk b ⟶ C.presheaf.stalk a :=
+  eqToHom (congrArg (fun z ↦ D.presheaf.stalk z) h.symm) ≫ f.stalkMap a
 
-private noncomputable def chartFactorStalkMap
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B S hS F)
-    (hdense : HasDenseRepresentableOpenSubspace B S hS F)
-    (hfinite : (letI := pointTopology B S hS F
-      (irreducibleComponents (points B S hS F)).Finite))
-    {x : points B S hS F}
-    (hx : letI := pointTopology B S hS F
-      x ∈ genericPoints (points B S hS F))
-    (c : GenericChart B S hS x) :
-    genericLocalRing B S hS hF hdense hfinite x hx ⟶ c.localRing B S hS := by
-  let f := (BigFppfOver.toScheme B S hS).map
-    (chartFactorHom B S hS hF c)
-  have hp := chartFactorHom_point_eq B S hS hF hdense hfinite hx c
-  exact eqToHom (congrArg
-      (fun z => ((BigFppfOver.toScheme B S hS).obj
-        (schematicScheme B S hS hF)).presheaf.stalk z) hp.symm) ≫
-    f.stalkMap (schemePoint B S hS c.U c.point)
+/-- The map of stalks induced by a composition. -/
+private theorem stalkMapOfEq_comp {C D E : Scheme.{u}} (f : C ⟶ D) (g : D ⟶ E) {a : C} {b : D}
+    {z : E} (hf : f a = b) (hg : g b = z) {h : C ⟶ E} (hh : h = f ≫ g) (hz : h a = z) :
+    stalkMapOfEq h hz = stalkMapOfEq g hg ≫ stalkMapOfEq f hf := by
+  subst hh hf hg
+  simp only [stalkMapOfEq, eqToHom_refl, Category.id_comp, Scheme.Hom.stalkMap_comp]
+  exact Category.id_comp _
 
-private noncomputable def chartFactorStalkIso
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B S hS F)
-    (hdense : HasDenseRepresentableOpenSubspace B S hS F)
-    (hfinite : (letI := pointTopology B S hS F
-      (irreducibleComponents (points B S hS F)).Finite))
-    {x : points B S hS F}
-    (hx : letI := pointTopology B S hS F
-      x ∈ genericPoints (points B S hS F))
-    (c : GenericChart B S hS x) :
-    c.localRing B S hS ≅ genericLocalRing B S hS hF hdense hfinite x hx := by
-  let f := (BigFppfOver.toScheme B S hS).map
-    (chartFactorHom B S hS hF c)
-  have hp := chartFactorHom_point_eq B S hS hF hdense hfinite hx c
-  haveI : IsIso (f.stalkMap (schemePoint B S hS c.U c.point)) :=
-    (AlgebraicGeometry.IsOpenImmersion.iff_isIso_stalkMap.mp
-      (chartFactorHom_isOpenImmersion_scheme B S hS hF c)).2 _
-  haveI : IsIso (chartFactorStalkMap B S hS hF hdense hfinite hx c) := by
-    change IsIso (eqToHom (congrArg
-      (fun z => ((BigFppfOver.toScheme B S hS).obj
-        (schematicScheme B S hS hF)).presheaf.stalk z) hp.symm) ≫
-      f.stalkMap (schemePoint B S hS c.U c.point))
-    infer_instance
-  exact (asIso (chartFactorStalkMap B S hS hF hdense hfinite hx c)).symm
+private instance {C D : Scheme.{u}} (f : C ⟶ D) {a : C} {b : D} (h : f a = b)
+    [IsIso (f.stalkMap a)] : IsIso (stalkMapOfEq f h) :=
+  IsIso.comp_isIso
 
-private theorem stalkMap_factor_coherent_local
-    {C D T : Scheme.{u}} (γ : C ⟶ D) (φd : D ⟶ T) (φc : C ⟶ T)
-    (a : C) (b : D) (z : T)
-    (hfac : φc = γ ≫ φd) (hpoint : γ a = b)
-    (hpC : φc a = z) (hpD : φd b = z) :
-    (eqToHom (congrArg (fun w => T.presheaf.stalk w) hpD.symm) ≫
-      φd.stalkMap b) ≫
-      eqToHom (congrArg (fun w => D.presheaf.stalk w) hpoint.symm) ≫
-      γ.stalkMap a =
-    eqToHom (congrArg (fun w => T.presheaf.stalk w) hpC.symm) ≫
-      φc.stalkMap a := by
-  cases hpoint
-  cases hfac
-  change φd (γ a) = z at hpC
-  have hpoints : hpC = hpD := Subsingleton.elim _ _
-  rw [Scheme.Hom.stalkMap_comp, hpoints]
-  simp [Category.assoc]
+section Chart
 
-private theorem chartFactorStalkIso_coherent_local
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B S hS F)
-    (hdense : HasDenseRepresentableOpenSubspace B S hS F)
-    (hfinite : (letI := pointTopology B S hS F
-      (irreducibleComponents (points B S hS F)).Finite))
-    (x : points B S hS F)
-    (hx : letI := pointTopology B S hS F
-      x ∈ genericPoints (points B S hS F))
-    (c d : GenericChart B S hS x) (g : c.U ⟶ d.U)
+variable {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
+  (hdense : HasDenseRepresentableOpenSubspace B S hS F)
+  (hfinite : (letI := pointTopology B S hS F
+    (irreducibleComponents (points B S hS F)).Finite))
+  {x : points B S hS F}
+  (hx : letI := pointTopology B S hS F
+    x ∈ genericPoints (points B S hS F))
+
+/-- The map from the local ring at a generic point to the local ring of an open subscheme. -/
+private noncomputable def chartFactorStalkMap (c : GenericChart B S hS x) :
+    genericLocalRing B S hS hF hdense hfinite x hx ⟶ c.localRing B S hS :=
+  stalkMapOfEq ((BigFppfOver.toScheme B S hS).map (chartFactorHom B S hS hF c))
+    (chartFactorHom_point_eq B S hS hF hdense hfinite hx c)
+
+private instance (c : GenericChart B S hS x) :
+    IsIso (chartFactorStalkMap B S hS hF hdense hfinite hx c) := by
+  have := (IsOpenImmersion.iff_isIso_stalkMap.1
+    (chartFactorHom_isOpenImmersion_scheme B S hS hF c)).2 (schemePoint B S hS c.U c.point)
+  exact inferInstanceAs (IsIso (stalkMapOfEq _
+    (chartFactorHom_point_eq B S hS hF hdense hfinite hx c)))
+
+/-- The maps `chartFactorStalkMap` are compatible with inclusions of open subschemes. -/
+private theorem chartFactorStalkMap_comp (c d : GenericChart B S hS x) (g : c.U ⟶ d.U)
     (hcomm : c.immersion = yoneda.map g ≫ d.immersion)
-    (hpoint : ((BigFppfOver.toScheme B S hS).map g)
-      (schemePoint B S hS c.U c.point) =
+    (hpoint : ((BigFppfOver.toScheme B S hS).map g) (schemePoint B S hS c.U c.point) =
       schemePoint B S hS d.U d.point) :
-    (chartFactorStalkIso B S hS hF hdense hfinite hx d).inv ≫
-      eqToHom (congrArg
-        (fun z => ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
-        hpoint.symm) ≫
-      ((BigFppfOver.toScheme B S hS).map g).stalkMap
-        (schemePoint B S hS c.U c.point) ≫
-      (chartFactorStalkIso B S hS hF hdense hfinite hx c).hom = 𝟙 _ := by
-  let T := BigFppfOver.toScheme B S hS
-  let φc := T.map (chartFactorHom B S hS hF c)
-  let φd := T.map (chartFactorHom B S hS hF d)
-  let γ := T.map g
-  have : Mono (schematicChart B S hS hF) :=
-    AlgebraicGeometry.Space.mono_of_isOpenImmersion B S hS _
-      (isOpenImmersion_schematicChart B S hS hF)
-  have hfacYoneda : yoneda.map (chartFactorHom B S hS hF c) =
-      yoneda.map g ≫ yoneda.map (chartFactorHom B S hS hF d) := by
-    apply (cancel_mono (schematicChart B S hS hF)).1
-    calc
-      yoneda.map (chartFactorHom B S hS hF c) ≫ schematicChart B S hS hF =
-          c.immersion := chartFactorHom_fac B S hS hF c
-      _ = yoneda.map g ≫ d.immersion := hcomm
-      _ = yoneda.map g ≫
-          (yoneda.map (chartFactorHom B S hS hF d) ≫ schematicChart B S hS hF) := by
-            rw [chartFactorHom_fac]
-      _ = (yoneda.map g ≫ yoneda.map (chartFactorHom B S hS hF d)) ≫
-          schematicChart B S hS hF := by simp [Category.assoc]
-  have hfac : φc = γ ≫ φd := by
-    have hhom : chartFactorHom B S hS hF c =
-        g ≫ chartFactorHom B S hS hF d := by
-      apply yoneda.map_injective
-      simpa only [Functor.map_comp] using hfacYoneda
-    calc
-      φc = T.map (chartFactorHom B S hS hF c) := rfl
-      _ = T.map (g ≫ chartFactorHom B S hS hF d) := congrArg T.map hhom
-      _ = γ ≫ φd := by simp [φd, γ, Functor.map_comp]
-  have hpC := chartFactorHom_point_eq B S hS hF hdense hfinite hx c
-  have hpD := chartFactorHom_point_eq B S hS hF hdense hfinite hx d
-  have hstalk := stalkMap_factor_coherent_local γ φd φc
-    (schemePoint B S hS c.U c.point)
-    (schemePoint B S hS d.U d.point)
-    (schemePoint B S hS (schematicScheme B S hS hF)
-      (schematicRepresentative B S hS hF hdense hfinite x hx))
-    hfac hpoint hpC hpD
-  have : IsIso (chartFactorStalkMap B S hS hF hdense hfinite hx c) := by
-    change IsIso ((chartFactorStalkIso B S hS hF hdense hfinite hx c).inv)
-    infer_instance
-  have hcompare :
-      chartFactorStalkMap B S hS hF hdense hfinite hx d ≫
-        eqToHom (congrArg
-          (fun z => ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
-          hpoint.symm) ≫
-        γ.stalkMap (schemePoint B S hS c.U c.point) =
+    chartFactorStalkMap B S hS hF hdense hfinite hx d ≫
+        stalkMapOfEq ((BigFppfOver.toScheme B S hS).map g) hpoint =
       chartFactorStalkMap B S hS hF hdense hfinite hx c := by
-    change (eqToHom (congrArg
-        (fun z => (T.obj (schematicScheme B S hS hF)).presheaf.stalk z) hpD.symm) ≫
-        φd.stalkMap (schemePoint B S hS d.U d.point)) ≫
-        eqToHom (congrArg
-          (fun z => (T.obj d.U).presheaf.stalk z) hpoint.symm) ≫
-        γ.stalkMap (schemePoint B S hS c.U c.point) =
-      eqToHom (congrArg
-        (fun z => (T.obj (schematicScheme B S hS hF)).presheaf.stalk z) hpC.symm) ≫
-        φc.stalkMap (schemePoint B S hS c.U c.point)
-    exact hstalk
-  change (chartFactorStalkMap B S hS hF hdense hfinite hx d ≫
-      eqToHom (congrArg
-        (fun z => ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
-        hpoint.symm) ≫
-      γ.stalkMap (schemePoint B S hS c.U c.point) ≫
-      (asIso (chartFactorStalkMap B S hS hF hdense hfinite hx c)).inv) =
-    𝟙 (genericLocalRing B S hS hF hdense hfinite x hx)
-  calc
-    (chartFactorStalkMap B S hS hF hdense hfinite hx d ≫
-        eqToHom (congrArg
-          (fun z => ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
-          hpoint.symm) ≫
-        γ.stalkMap (schemePoint B S hS c.U c.point)) ≫
-        (asIso (chartFactorStalkMap B S hS hF hdense hfinite hx c)).inv =
-      chartFactorStalkMap B S hS hF hdense hfinite hx c ≫
-        (asIso (chartFactorStalkMap B S hS hF hdense hfinite hx c)).inv :=
-      congrArg (fun k => k ≫
-        (asIso (chartFactorStalkMap B S hS hF hdense hfinite hx c)).inv) hcompare
-    _ = 𝟙 (genericLocalRing B S hS hF hdense hfinite x hx) := by simp
+  have : Mono (schematicChart B S hS hF) :=
+    mono_of_isOpenImmersion B S hS _ (isOpenImmersion_schematicChart B S hS hF)
+  have h : chartFactorHom B S hS hF c = g ≫ chartFactorHom B S hS hF d :=
+    yoneda.map_injective ((cancel_mono (schematicChart B S hS hF)).1 (by
+      rw [chartFactorHom_fac, Functor.map_comp, Category.assoc, chartFactorHom_fac, hcomm]))
+  exact (stalkMapOfEq_comp _ _ hpoint (chartFactorHom_point_eq B S hS hF hdense hfinite hx d)
+    (by rw [h, Functor.map_comp]) (chartFactorHom_point_eq B S hS hF hdense hfinite hx c)).symm
 
-/-- A coherent family of canonical identifications between schematic-chart
-stalks and the local ring on the schematic locus. -/
+end Chart
+
+/-- The local rings of the open subschemes at a generic point are isomorphic to the local ring of
+the algebraic space, compatibly with inclusions. -/
 theorem exists_coherentChartStalkIso
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F)
@@ -228,48 +131,26 @@ theorem exists_coherentChartStalkIso
           schemePoint B S hS d.U d.point),
         (e d).inv ≫
           eqToHom (congrArg
-            (fun z => ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
+            (fun z ↦ ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
             hpoint.symm) ≫
           ((BigFppfOver.toScheme B S hS).map g).stalkMap
             (schemePoint B S hS c.U c.point) ≫
           (e c).hom = 𝟙 _ := by
   let c₀ := schematicGenericChart B S hS hF hdense hfinite x hx
-  let e₀ := chartFactorStalkIso B S hS hF hdense hfinite hx c₀
-  let e := fun c => chartFactorStalkIso B S hS hF hdense hfinite hx c ≪≫ e₀.symm
-  refine ⟨e, ?_, ?_⟩
-  · simp [e, e₀, c₀]; rfl
-  · intro c d g hcomm hpoint
-    have hn := chartFactorStalkIso_coherent_local B S hS hF hdense hfinite x hx
-      c d g hcomm hpoint
-    dsimp [e, e₀, c₀] at hn ⊢
-    calc
-      _ = (chartFactorStalkIso B S hS hF hdense hfinite hx
-            (schematicGenericChart B S hS hF hdense hfinite x hx)).hom ≫
-          ((chartFactorStalkIso B S hS hF hdense hfinite hx d).inv ≫
-            eqToHom (congrArg
-              (fun z => ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
-              hpoint.symm) ≫
-            ((BigFppfOver.toScheme B S hS).map g).stalkMap
-              (schemePoint B S hS c.U c.point) ≫
-            (chartFactorStalkIso B S hS hF hdense hfinite hx c).hom) ≫
-          (chartFactorStalkIso B S hS hF hdense hfinite hx
-            (schematicGenericChart B S hS hF hdense hfinite x hx)).inv := by
-        simp only [Category.assoc]; rfl
-      _ = (chartFactorStalkIso B S hS hF hdense hfinite hx
-            (schematicGenericChart B S hS hF hdense hfinite x hx)).hom ≫
-          𝟙 _ ≫
-          (chartFactorStalkIso B S hS hF hdense hfinite hx
-            (schematicGenericChart B S hS hF hdense hfinite x hx)).inv :=
-        congrArg (fun k =>
-          (chartFactorStalkIso B S hS hF hdense hfinite hx
-            (schematicGenericChart B S hS hF hdense hfinite x hx)).hom ≫
-          k ≫
-          (chartFactorStalkIso B S hS hF hdense hfinite hx
-            (schematicGenericChart B S hS hF hdense hfinite x hx)).inv) hn
-      _ = 𝟙 _ := by simp
+  let i := chartFactorStalkMap B S hS hF hdense hfinite hx
+  have hi (c) : IsIso (i c) := inferInstanceAs (IsIso (chartFactorStalkMap B S hS hF _ _ hx c))
+  let e₀ : genericLocalRing B S hS hF hdense hfinite x hx ≅ c₀.localRing B S hS := asIso (i c₀)
+  refine ⟨fun c ↦ (asIso (i c)).symm ≪≫ e₀, ?_, fun c d g hcomm hpoint ↦ ?_⟩
+  · exact Iso.symm_self_id e₀
+  · have h : i d ≫ stalkMapOfEq _ hpoint = i c :=
+      chartFactorStalkMap_comp B S hS hF hdense hfinite hx c d g hcomm hpoint
+    calc (e₀.inv ≫ i d) ≫ _ ≫ _ ≫ inv (i c) ≫ e₀.hom
+      _ = e₀.inv ≫ (i d ≫ stalkMapOfEq _ hpoint) ≫ inv (i c) ≫ e₀.hom := by
+        simp only [stalkMapOfEq, Category.assoc]
+      _ = 𝟙 _ := by rw [h, IsIso.hom_inv_id_assoc, Iso.inv_hom_id]
 
-/-- The canonical identification of a chart's stalk with the local ring
-on the schematic locus. -/
+/-- The local ring of an open subscheme at a generic point is isomorphic to the local ring of the
+algebraic space. -/
 noncomputable def chartStalkIso
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F)
@@ -283,7 +164,7 @@ noncomputable def chartStalkIso
     c.localRing B S hS ≅ genericLocalRing B S hS hF hdense hfinite x hx :=
   (exists_coherentChartStalkIso B S hS hF hdense hfinite x hx).choose c
 
-/-- Chart comparisons agree with the local-ring map of every refinement. -/
+/-- The isomorphisms `chartStalkIso` are compatible with inclusions of open subschemes. -/
 theorem chartStalkIso_naturality
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F)
@@ -300,7 +181,7 @@ theorem chartStalkIso_naturality
       schemePoint B S hS d.U d.point) :
     (chartStalkIso B S hS hF hdense hfinite x hx d).inv ≫
       eqToHom (congrArg
-        (fun z => ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
+        (fun z ↦ ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
         hpoint.symm) ≫
       ((BigFppfOver.toScheme B S hS).map g).stalkMap
         (schemePoint B S hS c.U c.point) ≫
@@ -308,163 +189,82 @@ theorem chartStalkIso_naturality
   (exists_coherentChartStalkIso B S hS hF hdense hfinite x hx).choose_spec.2
     c d g hcomm hpoint
 
-private theorem chartStalkMap_sourceRefine_local
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B S hS F)
-    (hdense : HasDenseRepresentableOpenSubspace B S hS F)
+/-- The inverse of `chartStalkIso` is the map `chartFactorStalkMap`. -/
+private theorem chartStalkIso_inv {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B S hS F) (hdense : HasDenseRepresentableOpenSubspace B S hS F)
     (hfinite : (letI := pointTopology B S hS F
       (irreducibleComponents (points B S hS F)).Finite))
     {x : points B S hS F}
     (hx : letI := pointTopology B S hS F
-      x ∈ genericPoints (points B S hS F))
-    (e c : GenericChart B S hS x) (u : e.U ⟶ c.U)
-    (hcomm : e.immersion = yoneda.map u ≫ c.immersion)
-    (hpoint : ((BigFppfOver.toScheme B S hS).map u)
-      (schemePoint B S hS e.U e.point) =
-      schemePoint B S hS c.U c.point)
-    (V : BigFppfOver B S hS) (H : c.U ⟶ V)
-    (z : (BigFppfOver.toScheme B S hS).obj V)
-    (hpH : ((BigFppfOver.toScheme B S hS).map H)
-      (schemePoint B S hS c.U c.point) = z)
-    (hpUH : ((BigFppfOver.toScheme B S hS).map (u ≫ H))
-      (schemePoint B S hS e.U e.point) = z) :
-    eqToHom (congrArg (fun q =>
-      ((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk q) hpH.symm) ≫
-      ((BigFppfOver.toScheme B S hS).map H).stalkMap
-        (schemePoint B S hS c.U c.point) ≫
-      (chartStalkIso B S hS hF hdense hfinite x hx c).hom =
-    eqToHom (congrArg (fun q =>
-      ((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk q) hpUH.symm) ≫
-      ((BigFppfOver.toScheme B S hS).map (u ≫ H)).stalkMap
-        (schemePoint B S hS e.U e.point) ≫
-      (chartStalkIso B S hS hF hdense hfinite x hx e).hom := by
-  let T := BigFppfOver.toScheme B S hS
-  let a := schemePoint B S hS e.U e.point
-  let b := schemePoint B S hS c.U c.point
-  have hfac : T.map (u ≫ H) = T.map u ≫ T.map H := by
-    simp [T]
-  have hstalk := stalkMap_factor_coherent_local (T.map u) (T.map H)
-    (T.map (u ≫ H)) a b z hfac hpoint hpUH hpH
-  have hnat := chartStalkIso_naturality B S hS hF hdense hfinite x hx e c u
-    hcomm hpoint
-  have htail : eqToHom (congrArg (fun q => (T.obj c.U).presheaf.stalk q) hpoint.symm) ≫
-      (T.map u).stalkMap a ≫ (chartStalkIso B S hS hF hdense hfinite x hx e).hom =
-      (chartStalkIso B S hS hF hdense hfinite x hx c).hom := by
-    have ht := congrArg
-      (fun k => (chartStalkIso B S hS hF hdense hfinite x hx c).hom ≫ k) hnat
-    simpa [T, Category.assoc] using ht
-  have hleft :
-      (eqToHom (congrArg (fun q => (T.obj V).presheaf.stalk q) hpH.symm) ≫
-        (T.map H).stalkMap b) ≫
-        (chartStalkIso B S hS hF hdense hfinite x hx c).hom =
-      ((eqToHom (congrArg (fun q => (T.obj V).presheaf.stalk q) hpH.symm) ≫
-        (T.map H).stalkMap b) ≫
-        eqToHom (congrArg (fun q => (T.obj c.U).presheaf.stalk q) hpoint.symm) ≫
-        (T.map u).stalkMap a) ≫
-        (chartStalkIso B S hS hF hdense hfinite x hx e).hom := by
-    rw [← htail]
-    simp [Category.assoc]
-  calc
-    _ = _ := hleft
-    _ = (eqToHom (congrArg (fun q => (T.obj V).presheaf.stalk q) hpUH.symm) ≫
-        (T.map (u ≫ H)).stalkMap a ≫
-        (chartStalkIso B S hS hF hdense hfinite x hx e).hom) :=
-          congrArg (fun k => k ≫ (chartStalkIso B S hS hF hdense hfinite x hx e).hom) hstalk
+      x ∈ genericPoints (points B S hS F)) (c : GenericChart B S hS x) :
+    (chartStalkIso B S hS hF hdense hfinite x hx c).inv =
+      chartFactorStalkMap B S hS hF hdense hfinite hx c := by
+  let s := schematicGenericChart B S hS hF hdense hfinite x hx
+  have hs : chartStalkIso B S hS hF hdense hfinite x hx s = Iso.refl _ :=
+    (exists_coherentChartStalkIso B S hS hF hdense hfinite x hx).choose_spec.1
+  have h := chartStalkIso_naturality B S hS hF hdense hfinite x hx c s
+    (chartFactorHom B S hS hF c) (chartFactorHom_fac B S hS hF c).symm
+    (chartFactorHom_point_eq B S hS hF hdense hfinite hx c)
+  rw [hs] at h
+  refine ((Iso.comp_hom_eq_id _).1 ?_).symm
+  exact (Category.assoc _ _ _).trans ((Category.id_comp _).symm.trans h)
 
-private theorem chartStalkMap_targetFactor_local
-    {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hX : IsAlgebraicSpace B S hS X)
-    (hY : IsAlgebraicSpace B S hS Y)
+/-- Let `f : X ⟶ Y` map open subschemes `e ⊆ c` of `X` to an open subscheme `d` of `Y`.  The map on
+stalks given by `c ⟶ d` is that given by the morphism from `e` to the schematic locus of `Y`. -/
+private theorem exists_stalkMapOfEq_eq {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
     (hdenseX : HasDenseRepresentableOpenSubspace B S hS X)
     (hdenseY : HasDenseRepresentableOpenSubspace B S hS Y)
     (hfiniteX : (letI := pointTopology B S hS X
       (irreducibleComponents (points B S hS X)).Finite))
     (hfiniteY : (letI := pointTopology B S hS Y
       (irreducibleComponents (points B S hS Y)).Finite))
-    {x : points B S hS X}
+    {f : X ⟶ Y} {x : points B S hS X}
     (hx : letI := pointTopology B S hS X
       x ∈ genericPoints (points B S hS X))
-    {y : points B S hS Y}
     (hy : letI := pointTopology B S hS Y
-      y ∈ genericPoints (points B S hS Y))
-    (c : GenericChart B S hS x) (d : GenericChart B S hS y)
-    (g : c.U ⟶ d.U)
-    (hpoint : ((BigFppfOver.toScheme B S hS).map g)
+      pointsMap B S hS X f x ∈ genericPoints (points B S hS Y))
+    {e c : GenericChart B S hS x} {d : GenericChart B S hS (pointsMap B S hS X f x)}
+    {g : c.U ⟶ d.U} (hcomm : c.immersion ≫ f = yoneda.map g ≫ d.immersion)
+    (hpoint : ((BigFppfOver.toScheme B S hS).map g) (schemePoint B S hS c.U c.point) =
+      schemePoint B S hS d.U d.point) {w : e.U ⟶ c.U}
+    (hw : e.immersion = yoneda.map w ≫ c.immersion)
+    (hpw : ((BigFppfOver.toScheme B S hS).map w) (schemePoint B S hS e.U e.point) =
+      schemePoint B S hS c.U c.point) :
+    ∃ (h : e.U ⟶ schematicScheme B S hS hY)
+      (hh : ((BigFppfOver.toScheme B S hS).map h) (schemePoint B S hS e.U e.point) =
+        schemePoint B S hS _ (schematicRepresentative B S hS hY hdenseY hfiniteY _ hy)),
+      yoneda.map h ≫ schematicChart B S hS hY = e.immersion ≫ f ∧
+      (chartStalkIso B S hS hY hdenseY hfiniteY _ hy d).inv ≫
+        stalkMapOfEq ((BigFppfOver.toScheme B S hS).map g) hpoint ≫
+          (chartStalkIso B S hS hX hdenseX hfiniteX x hx c).hom =
+        stalkMapOfEq ((BigFppfOver.toScheme B S hS).map h) hh ≫
+          (chartStalkIso B S hS hX hdenseX hfiniteX x hx e).hom := by
+  have hd := chartFactorHom_point_eq B S hS hY hdenseY hfiniteY hy d
+  have hgd : ((BigFppfOver.toScheme B S hS).map (g ≫ chartFactorHom B S hS hY d))
       (schemePoint B S hS c.U c.point) =
-      schemePoint B S hS d.U d.point)
-    (hfactorPoint : ((BigFppfOver.toScheme B S hS).map
-        (g ≫ chartFactorHom B S hS hY d))
-      (schemePoint B S hS c.U c.point) =
-      schemePoint B S hS (schematicScheme B S hS hY)
-        (schematicRepresentative B S hS hY hdenseY hfiniteY y hy)) :
-    (chartStalkIso B S hS hY hdenseY hfiniteY y hy d).inv ≫
-      eqToHom (congrArg
-        (fun z => ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
-        hpoint.symm) ≫
-      ((BigFppfOver.toScheme B S hS).map g).stalkMap
-        (schemePoint B S hS c.U c.point) ≫
-      (chartStalkIso B S hS hX hdenseX hfiniteX x hx c).hom =
-    (chartStalkIso B S hS hY hdenseY hfiniteY y hy
-      (schematicGenericChart B S hS hY hdenseY hfiniteY y hy)).inv ≫
-      eqToHom (congrArg
-        (fun z => ((BigFppfOver.toScheme B S hS).obj
-          (schematicScheme B S hS hY)).presheaf.stalk z)
-        hfactorPoint.symm)
-        ≫ ((BigFppfOver.toScheme B S hS).map
-          (g ≫ chartFactorHom B S hS hY d)).stalkMap
-            (schemePoint B S hS c.U c.point) ≫
-      (chartStalkIso B S hS hX hdenseX hfiniteX x hx c).hom := by
-  let T := BigFppfOver.toScheme B S hS
-  let β := chartFactorHom B S hS hY d
-  let s := schematicGenericChart B S hS hY hdenseY hfiniteY y hy
-  let a := schemePoint B S hS c.U c.point
-  let b := schemePoint B S hS d.U d.point
-  let z := schemePoint B S hS (schematicScheme B S hS hY)
-    (schematicRepresentative B S hS hY hdenseY hfiniteY y hy)
-  have hcomm : d.immersion = yoneda.map β ≫ s.immersion := by
-    simpa [s, schematicGenericChart] using
-      (chartFactorHom_fac B S hS hY d).symm
-  have hpβ : T.map β b = z :=
-    chartFactorHom_point_eq B S hS hY hdenseY hfiniteY hy d
-  have hpβs : T.map β b = schemePoint B S hS s.U s.point := by
-    simpa [s, schematicGenericChart, z] using hpβ
-  have hpH : T.map (g ≫ β) a = z := by
-    simpa [T, β, a, z] using hfactorPoint
-  have hfac : T.map (g ≫ β) = T.map g ≫ T.map β := by
-    simp [T]
-  have hstalk := stalkMap_factor_coherent_local (T.map g) (T.map β)
-    (T.map (g ≫ β)) a b z hfac hpoint hpH hpβ
-  have hnat := chartStalkIso_naturality B S hS hY hdenseY hfiniteY y hy d s β
-    hcomm hpβs
-  have hInv : (chartStalkIso B S hS hY hdenseY hfiniteY y hy d).inv =
-      (chartStalkIso B S hS hY hdenseY hfiniteY y hy s).inv ≫
-        eqToHom (congrArg (fun q => (T.obj s.U).presheaf.stalk q) hpβs.symm) ≫
-        (T.map β).stalkMap b := by
-    let A := (chartStalkIso B S hS hY hdenseY hfiniteY y hy s).inv ≫
-      eqToHom (congrArg (fun q => (T.obj s.U).presheaf.stalk q) hpβs.symm) ≫
-      (T.map β).stalkMap b
-    have hnat' : A ≫ (chartStalkIso B S hS hY hdenseY hfiniteY y hy d).hom = 𝟙 _ := by
-      calc
-        _ = (chartStalkIso B S hS hY hdenseY hfiniteY y hy s).inv ≫
-            eqToHom (congrArg (fun q => (T.obj s.U).presheaf.stalk q) hpβs.symm) ≫
-            (T.map β).stalkMap b ≫
-            (chartStalkIso B S hS hY hdenseY hfiniteY y hy d).hom := by
-              dsimp [A]
-              exact Category.assoc _ _ _
-        _ = 𝟙 _ := hnat
-    calc
-      _ = (A ≫ (chartStalkIso B S hS hY hdenseY hfiniteY y hy d).hom) ≫
-          (chartStalkIso B S hS hY hdenseY hfiniteY y hy d).inv := by
-            rw [hnat']
-            simp
-      _ = A := by simp [A, Category.assoc]
-  rw [hInv]
-  exact congrArg (fun k =>
-    (chartStalkIso B S hS hY hdenseY hfiniteY y hy s).inv ≫ k ≫
-      (chartStalkIso B S hS hX hdenseX hfiniteX x hx c).hom) hstalk
+        schemePoint B S hS _ (schematicRepresentative B S hS hY hdenseY hfiniteY _ hy) := by
+    rw [Functor.map_comp, Scheme.Hom.comp_apply, hpoint, hd]
+  have hwgd : ((BigFppfOver.toScheme B S hS).map (w ≫ g ≫ chartFactorHom B S hS hY d))
+      (schemePoint B S hS e.U e.point) =
+        schemePoint B S hS _ (schematicRepresentative B S hS hY hdenseY hfiniteY _ hy) := by
+    rw [Functor.map_comp, Scheme.Hom.comp_apply, hpw, hgd]
+  have hc : stalkMapOfEq ((BigFppfOver.toScheme B S hS).map w) hpw ≫
+      (chartStalkIso B S hS hX hdenseX hfiniteX x hx e).hom =
+        (chartStalkIso B S hS hX hdenseX hfiniteX x hx c).hom := by
+    have h := chartStalkIso_naturality B S hS hX hdenseX hfiniteX x hx e c w hw hpw
+    exact ((Category.assoc _ _ _).trans ((Iso.inv_comp_eq _).1 h)).trans (Category.comp_id _)
+  refine ⟨w ≫ g ≫ chartFactorHom B S hS hY d, hwgd, ?_, ?_⟩
+  · rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, chartFactorHom_fac,
+      ← hcomm, hw, Category.assoc]
+  · rw [chartStalkIso_inv, chartFactorStalkMap, ← hc,
+      stalkMapOfEq_comp _ _ hpw hgd (Functor.map_comp _ _ _) hwgd,
+      stalkMapOfEq_comp _ _ hpoint hd (Functor.map_comp _ _ _) hgd]
+    exact ((Category.assoc _ _ _).trans (Category.assoc _ _ _)).symm
 
-/-- The induced local ring map is characterized by its expression on every
-pair of compatible schematic open charts. -/
+/-- A morphism `f : X ⟶ Y` that maps a generic point `x` to a generic point induces a map on the
+local rings at these points.  It is determined by its values on open subschemes `c` of `X` and `d`
+of `Y` with `f(c) ⊆ d`. -/
 theorem exists_genericLocalRingMap
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X)
@@ -492,90 +292,29 @@ theorem exists_genericLocalRingMap
           schemePoint B S hS d.U d.point),
         φ = (chartStalkIso B S hS hY hdenseY hfiniteY _ hy d).inv ≫
           eqToHom (congrArg
-            (fun z => ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
+            (fun z ↦ ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
             hpoint.symm) ≫
           ((BigFppfOver.toScheme B S hS).map g).stalkMap
             (schemePoint B S hS c.U c.point) ≫
           (chartStalkIso B S hS hX hdenseX hfiniteX x hx c).hom := by
-  let y := pointsMap B S hS X f x
-  let sY := schematicGenericChart B S hS hY hdenseY hfiniteY y hy
-  let V := sY.U
-  let pY := sY.point
-  let z := schemePoint B S hS V pY
-  let T := BigFppfOver.toScheme B S hS
-  obtain ⟨c₀, d₀, g₀, hcomm₀, hpoint₀⟩ :=
-    exists_compatibleGenericCharts_local B S hS hX hY hdenseX hdenseY
-      hfiniteX hfiniteY f x hx hy
-  let φ := (chartStalkIso B S hS hY hdenseY hfiniteY y hy d₀).inv ≫
-    eqToHom (congrArg
-      (fun q => ((BigFppfOver.toScheme B S hS).obj d₀.U).presheaf.stalk q)
-      hpoint₀.symm) ≫
-    ((BigFppfOver.toScheme B S hS).map g₀).stalkMap
-      (schemePoint B S hS c₀.U c₀.point) ≫
-    (chartStalkIso B S hS hX hdenseX hfiniteX x hx c₀).hom
-  refine ⟨φ, ?_⟩
-  intro c d g hcomm hpoint
-  obtain ⟨e, u, v, heU, heV, hpointU, hpointV⟩ :=
-    exists_commonGenericChartRefinement_local B S hS hX c c₀
   have : Mono (schematicChart B S hS hY) :=
-    AlgebraicGeometry.Space.mono_of_isOpenImmersion B S hS _
-      (isOpenImmersion_schematicChart B S hS hY)
-  let W := {q : e.U ⟶ V //
-    ((BigFppfOver.toScheme B S hS).map q)
-      (schemePoint B S hS e.U e.point) = z}
-  let ν (w : W) :=
-    (chartStalkIso B S hS hY hdenseY hfiniteY y hy sY).inv ≫
-      eqToHom (congrArg
-        (fun w => ((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk w)
-        w.2.symm) ≫
-      ((BigFppfOver.toScheme B S hS).map w.1).stalkMap
-        (schemePoint B S hS e.U e.point) ≫
-      (chartStalkIso B S hS hX hdenseX hfiniteX x hx e).hom
-  -- the comparison along a pair of compatible charts, refined through `e`
-  have side : ∀ (c : GenericChart B S hS x) (d : GenericChart B S hS y) (g : c.U ⟶ d.U)
-      (hcomm : c.immersion ≫ f = yoneda.map g ≫ d.immersion)
-      (hpoint : ((BigFppfOver.toScheme B S hS).map g)
-        (schemePoint B S hS c.U c.point) = schemePoint B S hS d.U d.point)
-      (w : e.U ⟶ c.U) (hw : e.immersion = yoneda.map w ≫ c.immersion)
-      (hpw : ((BigFppfOver.toScheme B S hS).map w)
-        (schemePoint B S hS e.U e.point) = schemePoint B S hS c.U c.point),
-      ∃ hpK : ((BigFppfOver.toScheme B S hS).map (w ≫ g ≫ chartFactorHom B S hS hY d))
-          (schemePoint B S hS e.U e.point) = z,
-        (chartStalkIso B S hS hY hdenseY hfiniteY y hy d).inv ≫
-          eqToHom (congrArg
-            (fun z => ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
-            hpoint.symm) ≫
-          ((BigFppfOver.toScheme B S hS).map g).stalkMap
-            (schemePoint B S hS c.U c.point) ≫
-          (chartStalkIso B S hS hX hdenseX hfiniteX x hx c).hom =
-          ν ⟨w ≫ g ≫ chartFactorHom B S hS hY d, hpK⟩ ∧
-        yoneda.map (w ≫ g ≫ chartFactorHom B S hS hY d) ≫ schematicChart B S hS hY =
-          e.immersion ≫ f := by
-    intro c d g hcomm hpoint w hw hpw
-    have hpβ : ((BigFppfOver.toScheme B S hS).map (chartFactorHom B S hS hY d))
-        (schemePoint B S hS d.U d.point) = z :=
-      chartFactorHom_point_eq B S hS hY hdenseY hfiniteY hy d
-    have hfactorPoint : ((BigFppfOver.toScheme B S hS).map (g ≫ chartFactorHom B S hS hY d))
-        (schemePoint B S hS c.U c.point) = z := by
-      rw [T.map_comp, Scheme.Hom.comp_apply, hpoint, hpβ]
-    have hpK : ((BigFppfOver.toScheme B S hS).map (w ≫ g ≫ chartFactorHom B S hS hY d))
-        (schemePoint B S hS e.U e.point) = z := by
-      rw [T.map_comp, Scheme.Hom.comp_apply, hpw]
-      exact hfactorPoint
-    refine ⟨hpK, ?_, ?_⟩
-    · have hsource := chartStalkMap_sourceRefine_local B S hS hX
-        hdenseX hfiniteX hx e c w hw hpw V (g ≫ chartFactorHom B S hS hY d) z hfactorPoint hpK
-      rw [chartStalkMap_targetFactor_local B S hS hX hY
-        hdenseX hdenseY hfiniteX hfiniteY hx hy c d g hpoint hfactorPoint]
-      exact congrArg (fun q => (chartStalkIso B S hS hY hdenseY hfiniteY y hy sY).inv ≫ q)
-        hsource
-    · simp only [Functor.map_comp, Category.assoc, chartFactorHom_fac, hw, ← hcomm]
-  obtain ⟨hpK, h1, hc1⟩ := side c d g hcomm hpoint u heU hpointU
-  obtain ⟨hpK₀, h2, hc2⟩ := side c₀ d₀ g₀ hcomm₀ hpoint₀ v heV hpointV
-  have hk := yoneda.map_injective ((cancel_mono (schematicChart B S hS hY)).1 (hc1.trans hc2.symm))
-  exact h2.trans ((congrArg ν (Subtype.ext hk.symm)).trans h1.symm)
+    mono_of_isOpenImmersion B S hS _ (isOpenImmersion_schematicChart B S hS hY)
+  obtain ⟨c₀, d₀, g₀, hcomm₀, hpoint₀⟩ :=
+    exists_genericChart_comp_eq B S hS hX hY hdenseX hdenseY
+      hfiniteX hfiniteY f x hx hy
+  refine ⟨(chartStalkIso B S hS hY hdenseY hfiniteY _ hy d₀).inv ≫
+    stalkMapOfEq ((BigFppfOver.toScheme B S hS).map g₀) hpoint₀ ≫
+      (chartStalkIso B S hS hX hdenseX hfiniteX x hx c₀).hom, fun c d g hcomm hpoint ↦ ?_⟩
+  obtain ⟨e, u, v, heU, heV, hpu, hpv⟩ := exists_commonGenericChartRefinement B S hS c c₀
+  obtain ⟨h, hh, h₁, h₂⟩ := exists_stalkMapOfEq_eq B S hS hX hY
+    hdenseX hdenseY hfiniteX hfiniteY hx hy hcomm hpoint heU hpu
+  obtain ⟨h', hh', h₁', h₂'⟩ := exists_stalkMapOfEq_eq B S hS hX hY
+    hdenseX hdenseY hfiniteX hfiniteY hx hy hcomm₀ hpoint₀ heV hpv
+  obtain rfl : h = h' :=
+    yoneda.map_injective ((cancel_mono (schematicChart B S hS hY)).1 (h₁.trans h₁'.symm))
+  rw [h₂', ← h₂, Category.assoc]
 
-/-- The induced map from the target's local ring to the source's local ring. -/
+/-- The map on the local rings at generic points that is induced by a morphism `f : X ⟶ Y`. -/
 noncomputable def genericLocalRingMap
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X)
@@ -597,17 +336,16 @@ noncomputable def genericLocalRingMap
   (exists_genericLocalRingMap B S hS hX hY hdenseX hdenseY
     hfiniteX hfiniteY f x hx hy).choose
 
-/-- The dense representable open subspace of a decent algebraic space, as supplied by
-Stacks 086U. -/
+/-- A decent algebraic space has a dense open subspace that is a scheme (Stacks 086U). -/
 theorem hasDenseRepresentableOpenSubspace_of_isDecentSpace
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
     (hdec : IsDecentSpace B S hS F) :
     HasDenseRepresentableOpenSubspace B S hS F :=
   exists_denseRange_isRepresentable_isOpenSubspace_of_isDecentSpace B S hS hF hdec
 
-/-- **Stacks 0ACV.** A morphism of decent algebraic spaces with finitely many irreducible
-components is birational when it bijects the generic points of the irreducible components and
-induces isomorphisms on their schematic-locus local rings. -/
+/-- **Stacks 0ACV**.  A morphism of decent algebraic spaces with finitely many irreducible
+components is *birational* if it is a bijection on the generic points of the irreducible
+components and induces isomorphisms on the local rings at these points. -/
 @[stacks 0ACV, ega "I 2.2.9" "more general"]
 def IsBirational
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -634,7 +372,7 @@ def IsBirational
         (hasDenseRepresentableOpenSubspace_of_isDecentSpace B S hS hY hdecY)
         hfiniteX hfiniteY f x hx (hbij.mapsTo hx))
 
-/-- A birational morphism bijects the generic points of irreducible components. -/
+/-- A birational morphism is a bijection on the generic points of the irreducible components. -/
 theorem IsBirational.bijOn
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X)
@@ -656,8 +394,7 @@ theorem IsBirational.bijOn
       (genericPoints (points B S hS Y)) :=
   hf.choose
 
-/-- At a generic point, a birational morphism induces an isomorphism on
-the local rings of the schematic loci. -/
+/-- A birational morphism induces an isomorphism on the local rings at a generic point. -/
 theorem IsBirational.isIso_genericLocalRingMap
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X)
@@ -679,6 +416,40 @@ theorem IsBirational.isIso_genericLocalRingMap
       hfiniteX hfiniteY f x hx
       ((hf.bijOn B S hS hX hY hdecX hdecY hfiniteX hfiniteY).mapsTo hx)) :=
   hf.choose_spec x hx
+
+/-- A birational morphism `f : X ⟶ Y` induces an isomorphism on the stalks at a generic point of
+an open subscheme `c` of `X` that maps to an open subscheme `d` of `Y`. -/
+theorem IsBirational.isIso_stalkMap {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
+    (hdecX : IsDecentSpace B S hS X) (hdecY : IsDecentSpace B S hS Y)
+    (hfiniteX : (letI := pointTopology B S hS X
+      (irreducibleComponents (points B S hS X)).Finite))
+    (hfiniteY : (letI := pointTopology B S hS Y
+      (irreducibleComponents (points B S hS Y)).Finite))
+    {f : X ⟶ Y} (hf : IsBirational B S hS hX hY hdecX hdecY hfiniteX hfiniteY f)
+    {x : points B S hS X}
+    (hx : letI := pointTopology B S hS X
+      x ∈ genericPoints (points B S hS X))
+    (c : GenericChart B S hS x) (d : GenericChart B S hS (pointsMap B S hS X f x))
+    (g : c.U ⟶ d.U) (hcomm : c.immersion ≫ f = yoneda.map g ≫ d.immersion)
+    (hpoint : ((BigFppfOver.toScheme B S hS).map g) (schemePoint B S hS c.U c.point) =
+      schemePoint B S hS d.U d.point) :
+    IsIso (((BigFppfOver.toScheme B S hS).map g).stalkMap (schemePoint B S hS c.U c.point)) := by
+  have hdX := hasDenseRepresentableOpenSubspace_of_isDecentSpace B S hS hX hdecX
+  have hdY := hasDenseRepresentableOpenSubspace_of_isDecentSpace B S hS hY hdecY
+  have hy := (hf.bijOn B S hS hX hY hdecX hdecY hfiniteX hfiniteY).mapsTo hx
+  have h : IsIso (genericLocalRingMap B S hS hX hY hdX hdY hfiniteX hfiniteY f x hx hy) :=
+    hf.isIso_genericLocalRingMap B S hS hX hY hdecX hdecY hfiniteX hfiniteY x hx
+  rw [genericLocalRingMap, (exists_genericLocalRingMap B S hS hX hY hdX hdY hfiniteX hfiniteY f x hx
+    hy).choose_spec c d g hcomm hpoint] at h
+  let i := chartStalkIso B S hS hX hdX hfiniteX x hx c
+  let s := ((BigFppfOver.toScheme B S hS).map g).stalkMap (schemePoint B S hS c.U c.point)
+  let e := eqToHom (congrArg
+    (fun z ↦ ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z) hpoint.symm)
+  have : IsIso (e ≫ s ≫ i.hom) :=
+    IsIso.of_isIso_comp_left (chartStalkIso B S hS hY hdY hfiniteY _ hy d).inv _
+  have : IsIso (s ≫ i.hom) := IsIso.of_isIso_comp_left e _
+  exact IsIso.of_isIso_comp_right s i.hom
 
 end AlgebraicGeometry.Space
 

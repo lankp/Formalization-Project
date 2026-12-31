@@ -2,27 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/StrictlyPerfectTensorCoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperSupportDerivedPushforwardCoherent
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineDerivedModulePushforwardSingle
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentChartSectionsFinite
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteDirectImageVanishing
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPushforwardCoherentProperSupport
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectTensorFlatPullbackBound
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.StrictlyPerfectTensorBound
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PseudoCoherentIffCoherentHomology
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentModulePullback
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteDirectImageChartSections
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforwardBound
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedTensorClosed
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissage
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorSingleRightDerived
+public import SchemeTheory.ConstructionsOfSchemes.ModuleHomGlue.Pullback
+public import SchemeTheory.ConstructionsOfSchemes.Morphism.Twist
 
 /-!
 # Coherent cohomology of `P ⊗^L H` with `P` strictly perfect
 
 On an algebraic space `Z`, a bounded complex of coherent modules has coherent cohomology, and so
 has `P ⊗^L H` for `P` a bounded complex of retracts of finite free modules and `H` with coherent
-cohomology, when the structure sheaf of `Z` is coherent. Along the stupid filtration of `P` this
-reduces to a single retract of `𝒪_Z^{⊕ n}`, where it is the unit law.
+cohomology, when the structure sheaf of `Z` is coherent.
 
 ## Main results
 
@@ -53,8 +54,7 @@ abbrev coherentDerivedObjects : ObjectProperty
 theorem isWeakSerre_isCoherent_smallEtale :
     WeakSerre.IsWeakSerre (A := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))
       (isCoherent.{u, u} B S hS Z.1 Z.2) :=
-  @WeakSerre.isWeakSerre_of_isWeakSerreClass _ _ _ _
-    (isCoherent_isWeakSerreClass_smallEtale B S hS Z.1 Z.2)
+  isWeakSerre_isCoherent B S hS Z.1 Z.2
 
 /-- The objects of `D(𝒪_Z)` with coherent cohomology form a triangulated subcategory. -/
 instance coherentDerived_isTriangulated : (coherentDerivedObjects Z).IsTriangulated :=
@@ -71,7 +71,7 @@ theorem derivedCategoryB_isCoherent_Q_of_isCoherent
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)) ℤ)
     (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (hG : ∀ n, IsCoherent B S hS Z.1 Z.2 (G.X n)) :
     coherentDerivedObjects Z (DerivedCategory.Q.obj G) :=
-  DCAG.ExtremalDegrees.prop_map_Q_of_terms (𝟭 _) (coherentDerivedObjects Z) G hGb fun i _ =>
+  DCAG.ExtremalDegrees.prop_map_Q_of_terms (𝟭 _) (coherentDerivedObjects Z) G hGb fun i _ ↦
     (DerivedCategoryB.derivedCategoryBPlus_singleFunctor_obj _
       (isWeakSerre_isCoherent_smallEtale Z) (G.X i) (hG i)).2
 
@@ -90,7 +90,7 @@ theorem derivedCategoryB_isCoherent_tensor_of_strictlyPerfect
   let : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).CommShift ℤ := T.commShift_left H
   have : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).IsTriangulated := T.exact_left H
   refine DCAG.ExtremalDegrees.prop_map_Q_of_terms
-    ((smallEtaleDerivedTensor B S hS Z).flip.obj H) (coherentDerivedObjects Z) P hPb fun i _ => ?_
+    ((smallEtaleDerivedTensor B S hS Z).flip.obj H) (coherentDerivedObjects Z) P hPb fun i _ ↦ ?_
   obtain ⟨n, ι, π, hιπ⟩ := hP i
   let O := SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Z)
   let sΦ := DerivedCategory.singleFunctor
@@ -101,19 +101,45 @@ theorem derivedCategoryB_isCoherent_tensor_of_strictlyPerfect
         ((DerivedCategory.singleFunctorIsoCompQ _ 0).app O) ≪≫
       T.leftSingleUnitNatIso 0 ≪≫ shiftFunctorZero' _ (-0 : ℤ) (by simp)
     exact (coherentDerivedObjects Z).prop_of_iso (e₀.app H).symm hH
-  have hfree : coherentDerivedObjects Z (sΦ.obj (⨁ fun _ : Fin n => O)) :=
-    (coherentDerivedObjects Z).prop_of_iso (sΦ.mapBiproduct fun _ : Fin n => O).symm
-      ((coherentDerivedObjects Z).prop_of_isLimit_fan (biproduct.isLimit _) fun _ => hunit)
+  have hfree : coherentDerivedObjects Z (sΦ.obj (⨁ fun _ : Fin n ↦ O)) :=
+    (coherentDerivedObjects Z).prop_of_iso (sΦ.mapBiproduct fun _ : Fin n ↦ O).symm
+      ((coherentDerivedObjects Z).prop_of_isLimit_fan (biproduct.isLimit _) fun _ ↦ hunit)
   have hst :=
     DerivedCategoryB.derivedCategoryB_isStableUnderRetracts _ (isWeakSerre_isCoherent_smallEtale Z)
   exact (coherentDerivedObjects Z).prop_of_retract
     ⟨sΦ.map ι, sΦ.map π, by rw [← sΦ.map_comp, hιπ, CategoryTheory.Functor.map_id]; rfl⟩ hfree
 
 variable {Z} in
-/-- **`E ⊗^L 𝒢^•` has coherent cohomology** on a locally Noetherian algebraic space, for `E`
-perfect and `𝒢^•` a bounded complex of coherent modules. On an affine étale chart `p : W ⟶ X`,
-`Lp^*E` has a strictly perfect model and `p^*𝒢^•` is a bounded complex of coherent modules, so the
-cohomology of `Lp^*(E ⊗^L 𝒢^•)` is coherent and its sections over `W` are finite. -/
+/-- Let `U` be affine and locally Noetherian and `p : U ⟶ Z` étale.  For `E` perfect and `𝒢^•` a
+bounded complex of coherent modules on `Z`, `Lp^*(E ⊗^L 𝒢^•)` has coherent cohomology. -/
+theorem coherentDerivedObjects_smallEtaleDerivedModulePullback_tensor {U : BigFppfOver B S hS}
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
+    [Fact (HasEtaleLocalProperty B S hS (schemeSpace U).obj
+      (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))]
+    (p : schemeSpace U ⟶ Z) (hp : IsEtale B S hS p.hom)
+    (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)))
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Z.1 Z.2) E)
+    (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)) ℤ)
+    (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (hG : ∀ n, IsCoherent B S hS Z.1 Z.2 (G.X n)) :
+    coherentDerivedObjects (schemeSpace U) ((smallEtaleDerivedModulePullback B S hS p).obj
+      (((smallEtaleDerivedTensor B S hS Z).obj E).obj (DerivedCategory.Q.obj G))) := by
+  have hEU := isPerfect_smallEtaleDerivedModulePullback p E hE
+  obtain ⟨P, hP, ⟨c, d, hc, hd⟩, ⟨eP⟩⟩ := hasStrictlyPerfectModel_of_isCompactObject_yoneda U
+    ⟨_, qcohDerived_of_isPerfect_derivedCategoryB (schemeSpace U) _ hEU⟩
+    (isCompactObject_of_isPerfect_yoneda U _ hEU)
+  let G' := ((modulePullback B S hS p).mapHomologicalComplex (ComplexShape.up ℤ)).obj G
+  have hG'c := derivedCategoryB_isCoherent_Q_of_isCoherent (schemeSpace U) G'
+    (hGb.subset fun i hi h ↦ hi ((modulePullback B S hS p).map_isZero h))
+    fun n ↦ isCoherent_modulePullback B S hS p (G.X n) (hG n)
+  have := coherentDerived_isClosedUnderIsomorphisms (schemeSpace U)
+  exact (coherentDerivedObjects (schemeSpace U)).prop_of_iso
+    (smallEtaleDerivedModulePullbackTensorIsoOfIsEtale p hp E G eP).symm
+    (derivedCategoryB_isCoherent_tensor_of_strictlyPerfect (schemeSpace U) P hP
+      (P.finite_setOf_not_isZero_X c d) _ hG'c)
+
+variable {Z} in
+/-- **`E ⊗^L 𝒢^•` has coherent cohomology** on a locally Noetherian algebraic space, for `E` perfect
+and `𝒢^•` a bounded complex of coherent modules. -/
 theorem derivedCategoryB_isCoherent_tensor_of_isPerfect
     (hN : HasEtaleLocalProperty B S hS Z.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)))
@@ -124,59 +150,29 @@ theorem derivedCategoryB_isCoherent_tensor_of_isPerfect
       (((smallEtaleDerivedTensor B S hS Z).obj E).obj (DerivedCategory.Q.obj G)) := by
   set K := ((smallEtaleDerivedTensor B S hS Z).obj E).obj (DerivedCategory.Q.obj G)
   have hGc := derivedCategoryB_isCoherent_Q_of_isCoherent Z G hGb hG
-  have hGq : QcohDerived B S hS Z (DerivedCategory.Q.obj G) := fun n =>
+  have hGq : QcohDerived B S hS Z (DerivedCategory.Q.obj G) := fun n ↦
     (hGc n).toIsQuasicoherentOnSite
   have hKq : QcohDerived B S hS Z K :=
     qcohDerived_smallEtaleDerivedTensor Z E _ (qcohDerived_of_isPerfect_derivedCategoryB Z E hE) hGq
   intro k
   refine isCoherent_of_isQuasicoherentOnSite_of_forall_affine_moduleFinite B S hS Z.1 Z.2 hN _
-    (hKq k) fun A hA => ?_
+    (hKq k) fun A hA ↦ ?_
   let U₀ := (SmallEtale.toOver B S hS Z.1).obj A
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀) := hA
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U₀) :=
     isLocallyNoetherian_chart B S hS hN A
-  have hloc : Fact (HasEtaleLocalProperty B S hS (yoneda.obj U₀)
-      (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
+  have : Fact (HasEtaleLocalProperty B S hS (schemeSpace U₀).obj
+      (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
     ⟨hasEtaleLocalProperty_of_representable B S hS _ _ U₀ (Iso.refl _) inferInstance⟩
-  have : Fact (HasEtaleLocalProperty B S hS (chartSpace B S hS Z A).obj
-      (fun V : Scheme.{u} => IsLocallyNoetherian V)) := hloc
   let p := chartToSpace B S hS Z A
   have hp := isEtale_chartToSpace B S hS Z A
-  -- the derived pullback of `K` has coherent cohomology
-  have hEW := isPerfect_smallEtaleDerivedModulePullback p E hE
-  obtain ⟨P, hP, ⟨c, d, hc, hd⟩, ⟨eP⟩⟩ := hasStrictlyPerfectModel_of_isCompactObject_yoneda U₀
-    ⟨_, qcohDerived_of_isPerfect_derivedCategoryB (schemeSpace U₀) _ hEW⟩
-    (isCompactObject_of_isPerfect_yoneda U₀ _ hEW)
-  have hPb : {i : ℤ | ¬ IsZero (P.X i)}.Finite := by
-    refine (Set.finite_Icc c d).subset fun i hi => ⟨?_, ?_⟩
-    · by_contra h
-      exact hi (P.isZero_of_isStrictlyGE c i (by omega))
-    · by_contra h
-      exact hi (P.isZero_of_isStrictlyLE d i (by omega))
-  let G' := ((modulePullback B S hS p).mapHomologicalComplex (ComplexShape.up ℤ)).obj G
-  have hG'b : {i : ℤ | ¬ IsZero (G'.X i)}.Finite :=
-    hGb.subset fun i hi h => hi ((modulePullback B S hS p).map_isZero h)
-  have hG'c := derivedCategoryB_isCoherent_Q_of_isCoherent (schemeSpace U₀) G' hG'b
-    fun n => isCoherent_modulePullback B S hS p (G.X n) (hG n)
-  have hW := derivedCategoryB_isCoherent_tensor_of_strictlyPerfect (schemeSpace U₀) P hP hPb _ hG'c
-  let e : (smallEtaleDerivedModulePullback B S hS p).obj K ≅
-      ((smallEtaleDerivedTensor B S hS (schemeSpace U₀)).obj (DerivedCategory.Q.obj P)).obj
-        (DerivedCategory.Q.obj G') :=
-    (smallEtaleDerivedPullbackTensorIso p).app (E, DerivedCategory.Q.obj G) ≪≫
-      ((smallEtaleDerivedTensor B S hS (schemeSpace U₀)).mapIso eP).app _ ≪≫
-      ((smallEtaleDerivedTensor B S hS (schemeSpace U₀)).obj _).mapIso
-        (smallEtaleDerivedModulePullbackObjQIsoOfIsEtale p hp G)
-  let eH : (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS (yoneda.obj U₀)
-      (isAlgebraicSpace_yoneda B S hS U₀)) k).obj
-        ((smallEtaleDerivedModulePullback B S hS p).obj K) ≅
-      (etaleModulePullback.{u, u} B S hS p hp).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.1 Z.2) k).obj K) :=
-    smallEtaleDerivedModulePullbackHomologyIsoOfIsEtale p hp K k ≪≫
-      (modulePullbackIsoEtaleModulePullback B S hS p hp).app _
+  have hW :=
+    coherentDerivedObjects_smallEtaleDerivedModulePullback_tensor (U := U₀) p hp E hE G hGb hG
   have hcoh : IsCoherent B S hS (yoneda.obj U₀) (isAlgebraicSpace_yoneda B S hS U₀)
       ((etaleModulePullback.{u, u} B S hS p hp).obj
         ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.1 Z.2) k).obj K)) :=
-    isCoherent_of_iso B S hS _ ((DerivedCategory.homologyFunctor _ k).mapIso e.symm ≪≫ eH) (hW k)
+    isCoherent_of_iso B S hS _ (smallEtaleDerivedModulePullbackHomologyIsoOfIsEtale p hp K k ≪≫
+      (modulePullbackIsoEtaleModulePullback B S hS p hp).app _) (hW k)
   exact moduleFinite_sections_of_isCoherent B S hS (yoneda.obj U₀)
     (isAlgebraicSpace_yoneda B S hS U₀) _ hcoh (V := idEtaleChart B S hS U₀) hA
 

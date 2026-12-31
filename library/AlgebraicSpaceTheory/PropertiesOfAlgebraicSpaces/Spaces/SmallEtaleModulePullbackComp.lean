@@ -2,85 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePullbackComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback
+public import Mathlib.CategoryTheory.Adjunction.Additive
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullback
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStructureMapComp
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesCompIso
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Pullback and pushforward of modules along a composite of morphisms of algebraic spaces
+# Direct image and pullback of modules along a composite
 
-Stacks 03LU asserts that the pair `(f^*, f_*)` attached to a morphism `f : X ⟶ Y` of algebraic
-spaces is pseudofunctorial: for `f : X ⟶ Y` and `g : Y ⟶ Z` there are canonical comparisons
-
-`f_* ∘ g_* ≅ (f ≫ g)_*` and `g^* ∘ f^* ≅ (f ≫ g)^*`,
-
-adjoint to one another.  This file supplies both, at the module universe of the structure
-rings.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of algebraic spaces over `S`.  This file constructs the
+isomorphisms `g_* f_* ≅ (f ≫ g)_*` and `f^* g^* ≅ (f ≫ g)^*` of functors on modules.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedToposHom.pushforwardModulesIsoOfNatIso` transports the direct image
-  of sheaves of modules along a 2-isomorphism of morphisms of ringed topoi.
-* `AlgebraicGeometry.Space.pushforwardModulesCompTransport` identifies the direct image of
-  modules of a composite of the morphisms of ringed topoi of Stacks 03G8 with that of the
-  morphism of ringed topoi of the composite.
-* `AlgebraicGeometry.Space.modulePushforwardCompIso` is the comparison `f_* ∘ g_* ≅ (f ≫ g)_*`.
-* `AlgebraicGeometry.Space.moduleCompAdjunction` is the composite of the two adjunctions, with
-  its right adjoint read as `(f ≫ g)_*`.
-* `AlgebraicGeometry.Space.modulePullbackCompIso` is the comparison `g^* ∘ f^* ≅ (f ≫ g)^*`.
+* `AlgebraicGeometry.RingedToposHom.pushforwardModulesIsoOfNatIso`: an isomorphism of the direct
+  images of sheaves of sets which is compatible with the structure maps induces one on modules.
+* `AlgebraicGeometry.Space.pushforwardModulesCompTransport`: the direct image of modules of the
+  composite of the morphisms of ringed topoi.
+* `AlgebraicGeometry.Space.modulePushforwardCompIso`: the isomorphism `g_* f_* ≅ (f ≫ g)_*`.
+* `AlgebraicGeometry.Space.moduleCompAdjunction`: the composite of the two adjunctions.
+* `AlgebraicGeometry.Space.modulePullbackCompIso`: the isomorphism `f^* g^* ≅ (f ≫ g)^*`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallEtaleRingedToposHom_comp_fSharpRing`: the composition law of
-  Stacks 03G8 for the structure map, at the level of sheaves of rings.
-* `AlgebraicGeometry.Space.modulePushforward_comp_eq`: the composite of the two direct images
-  of modules of Stacks 03D6, part (1) is the composite of the direct images of the morphisms of
-  ringed topoi of Stacks 03G8.
-* `AlgebraicGeometry.Space.moduleSheafFunctor_map_pushforwardModulesCompTransport_hom_app`:
-  the transport of Stacks 03G8 is the geometric comparison
-  `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp` of Stacks 03G2, part (3), on
-  underlying sheaves of sets.  This is the one factor of the comparison with content.
-* `AlgebraicGeometry.Space.moduleSheafFunctor_map_pushforwardModulesCompIso_inv_app`,
-  `AlgebraicGeometry.Space.moduleSheafFunctor_map_eqToHom_modulePushforward_comp_eq_app` and
-  `AlgebraicGeometry.Space.moduleSheafFunctor_map_eqToHom_pushforwardModules_eq_app`: each of
-  the other three factors of `AlgebraicGeometry.Space.modulePushforwardCompIso` is the
-  identity on underlying sheaves of sets.
-
-## Implementation notes
-
-The morphism of ringed topoi of Stacks 03G8 does **not** take a composite to the composite on
-the nose: the underlying morphisms of small étale topoi are compared by
-`AlgebraicGeometry.Space.smallToposMorphismTypeU_comp`, and the structure maps by
-`AlgebraicGeometry.Space.smallEtaleRingedToposHom_comp_fSharp`, neither of which is an
-equality.  So the ringed-topos comparison
-`AlgebraicGeometry.RingedToposHom.pushforwardModulesCompIso`, which is stated for the honest
-composite `g ∘ f` of morphisms of ringed topoi, has to be transported along that
-2-isomorphism before it says anything about `f ≫ g`.  That transport is
-`AlgebraicGeometry.RingedToposHom.pushforwardModulesIsoOfNatIso`: two morphisms of ringed topoi
-with isomorphic direct images and matching structure maps have isomorphic direct images of
-modules.  Its components are the given isomorphism of sheaves of sets, and the two things to
-check are that it is additive — which is naturality of a transformation between
-finite-product-preserving functors — and that it is linear, which is exactly the compatibility
-of the transformation with the two structure maps.
-
-The comparison of inverse images is then the mate of the comparison of direct images:
-`g^* ∘ f^*` and `(f ≫ g)^*` are both left adjoint to `f_* ∘ g_*`, the first because adjunctions
-compose and the second by `AlgebraicGeometry.Space.modulePullbackAdjunction` transported along
-`modulePushforwardCompIso`, so they agree by uniqueness of left adjoints.
+* `AlgebraicGeometry.Space.smallEtaleRingedToposHom_comp_fSharpRing`: the composition law for the
+  structure map on sheaves of rings.
+* `AlgebraicGeometry.Space.moduleSheafFunctor_map_pushforwardModulesCompTransport_hom_app`: on
+  sheaves of sets, the comparison is that of the topoi.
 
 ## References
 
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
-* [Stacks Project, Tag 03D6](https://stacks.math.columbia.edu/tag/03D6)
 * [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
+* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
+* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
 @[expose] public section
@@ -103,76 +64,73 @@ variable {X : RingedTopos.{v₁, u₁, w₁}} {Y : RingedTopos.{v₂, u₂, w₂
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w₂} RingCat.{w₂})]
   (F H : RingedToposHom X Y)
 
-/-- The structure map of `H` is the structure map of `F` followed by the 2-isomorphism, on
-underlying sheaves of sets. -/
+/-- Let `e` be an isomorphism of the direct images of `F` and `H` which is compatible with the
+structure maps. On sheaves of sets, the structure map of `F` followed by `e` is that of `H`. -/
 theorem sheafCompose_map_fSharpRing_comp_hom
     (e : F.toToposHom.pushforward ≅ H.toToposHom.pushforward)
-    (he : F.fSharpRing ≫
+    (he : F.structureRingMap ≫
       pullbackRingSheafMapOfNatTrans Y.J
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.fSharpRing) :
-    (sheafCompose Y.J (forget RingCat.{w₂})).map F.fSharpRing ≫
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.structureRingMap) :
+    (sheafCompose Y.J (forget RingCat.{w₂})).map F.structureRingMap ≫
         e.hom.app (Sheaf.ringSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) =
-      (sheafCompose Y.J (forget RingCat.{w₂})).map H.fSharpRing :=
-  (congrArg (fun n ↦ (sheafCompose Y.J (forget RingCat.{w₂})).map F.fSharpRing ≫ n)
+      (sheafCompose Y.J (forget RingCat.{w₂})).map H.structureRingMap :=
+  (congrArg (fun n ↦ (sheafCompose Y.J (forget RingCat.{w₂})).map F.structureRingMap ≫ n)
       (ringSheafMap_pullbackRingSheafMapOfNatTrans Y.J
         ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom).symm).trans
     ((CategoryTheory.Functor.map_comp _ _ _).symm.trans
       (congrArg (fun m ↦ (sheafCompose Y.J (forget RingCat.{w₂})).map m) he))
 
-/-- The structure map of `F` is the structure map of `H` followed by the inverse of the
-2-isomorphism, on underlying sheaves of sets. -/
+/-- On sheaves of sets, the structure map of `H` followed by the inverse of `e` is that of `F`. -/
 theorem sheafCompose_map_fSharpRing_comp_inv
     (e : F.toToposHom.pushforward ≅ H.toToposHom.pushforward)
-    (he : F.fSharpRing ≫
+    (he : F.structureRingMap ≫
       pullbackRingSheafMapOfNatTrans Y.J
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.fSharpRing) :
-    (sheafCompose Y.J (forget RingCat.{w₂})).map H.fSharpRing ≫
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.structureRingMap) :
+    (sheafCompose Y.J (forget RingCat.{w₂})).map H.structureRingMap ≫
         e.inv.app (Sheaf.ringSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) =
-      (sheafCompose Y.J (forget RingCat.{w₂})).map F.fSharpRing :=
+      (sheafCompose Y.J (forget RingCat.{w₂})).map F.structureRingMap :=
   (congrArg (fun m ↦ m ≫ e.inv.app
         (Sheaf.ringSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)))
       (sheafCompose_map_fSharpRing_comp_hom F H e he).symm).trans
     ((Category.assoc _ _ _).trans
-      ((congrArg (fun n ↦ (sheafCompose Y.J (forget RingCat.{w₂})).map F.fSharpRing ≫ n)
+      ((congrArg (fun n ↦ (sheafCompose Y.J (forget RingCat.{w₂})).map F.structureRingMap ≫ n)
         (e.hom_inv_id_app
           (Sheaf.ringSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)))).trans
         (Category.comp_id _)))
 
-/-- The structure map of `H`, on sections, is the structure map of `F` followed by the
-2-isomorphism. -/
+/-- On sections, the structure map of `F` followed by `e` is that of `H`. -/
 theorem sectionsFunctor_map_hom_fSharpRing
     (e : F.toToposHom.pushforward ≅ H.toToposHom.pushforward)
-    (he : F.fSharpRing ≫
+    (he : F.structureRingMap ≫
       pullbackRingSheafMapOfNatTrans Y.J
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.fSharpRing)
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.structureRingMap)
     (V : Y.Cᵒᵖ)
     (r : (Sheaf.sectionsFunctor Y.J V).obj
       (Sheaf.ringSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O))) :
     (Sheaf.sectionsFunctor Y.J V).map
         (e.hom.app (Sheaf.ringSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)))
         ((Sheaf.sectionsFunctor Y.J V).map
-          ((sheafCompose Y.J (forget RingCat.{w₂})).map F.fSharpRing) r) =
+          ((sheafCompose Y.J (forget RingCat.{w₂})).map F.structureRingMap) r) =
       (Sheaf.sectionsFunctor Y.J V).map
-        ((sheafCompose Y.J (forget RingCat.{w₂})).map H.fSharpRing) r :=
+        ((sheafCompose Y.J (forget RingCat.{w₂})).map H.structureRingMap) r :=
   ((Sheaf.sectionsFunctor Y.J V).map_comp_apply _ _ r).symm.trans
     (congrArg (fun m ↦ (Sheaf.sectionsFunctor Y.J V).map m r)
       (sheafCompose_map_fSharpRing_comp_hom F H e he))
 
-/-- The structure map of `F` is adjunct to the structure map of `H` through the inverse of the
-2-isomorphism. -/
+/-- The inverse of `e` is compatible with the structure maps. -/
 theorem fSharpRing_comp_pullbackRingSheafMapOfNatTrans_inv
     (e : F.toToposHom.pushforward ≅ H.toToposHom.pushforward)
-    (he : F.fSharpRing ≫
+    (he : F.structureRingMap ≫
       pullbackRingSheafMapOfNatTrans Y.J
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.fSharpRing) :
-    H.fSharpRing ≫
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.structureRingMap) :
+    H.structureRingMap ≫
         pullbackRingSheafMapOfNatTrans Y.J
           ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.symm.hom =
-      F.fSharpRing := by
+      F.structureRingMap := by
   refine (sheafCompose Y.J (forget RingCat.{w₂})).map_injective ?_
   refine (CategoryTheory.Functor.map_comp _ _ _).trans ?_
   refine Eq.trans (congrArg
-    (fun n ↦ (sheafCompose Y.J (forget RingCat.{w₂})).map H.fSharpRing ≫ n)
+    (fun n ↦ (sheafCompose Y.J (forget RingCat.{w₂})).map H.structureRingMap ≫ n)
     (ringSheafMap_pullbackRingSheafMapOfNatTrans Y.J
       ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.symm.hom)) ?_
   exact sheafCompose_map_fSharpRing_comp_inv F H e he
@@ -180,15 +138,12 @@ theorem fSharpRing_comp_pullbackRingSheafMapOfNatTrans_inv
 variable [X.J.HasSheafCompose (forget AddCommGrpCat.{w₁})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w₂})]
 
-/-- The direct image of a single sheaf of modules, transported along a 2-isomorphism of
-morphisms of ringed topoi: the isomorphism of the underlying sheaves of sets, carrying the
-addition because it is a transformation of finite-product-preserving functors and the scalar
-action because it matches the two structure maps. -/
+/-- The morphism of the direct images of a module `M` given by `e`. -/
 noncomputable def pushforwardModulesMapOfNatIso
     (e : F.toToposHom.pushforward ≅ H.toToposHom.pushforward)
-    (he : F.fSharpRing ≫
+    (he : F.structureRingMap ≫
       pullbackRingSheafMapOfNatTrans Y.J
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.fSharpRing)
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.structureRingMap)
     (M : SheafOfModules.{w₁} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) :
     F.pushforwardModules.obj M ⟶ H.pushforwardModules.obj M :=
   ofSheafHom
@@ -211,27 +166,25 @@ noncomputable def pushforwardModulesMapOfNatIso
               ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) M)) x))
         (sectionsFunctor_map_hom_fSharpRing F H e he V r))
 
-/-- The transported morphism of sheaves of modules is the given isomorphism on underlying
-sheaves of sets. -/
+/-- The morphism `pushforwardModulesMapOfNatIso` is `e` on sheaves of sets. -/
 @[simp]
 theorem moduleSheafFunctor_map_pushforwardModulesMapOfNatIso
     (e : F.toToposHom.pushforward ≅ H.toToposHom.pushforward)
-    (he : F.fSharpRing ≫
+    (he : F.structureRingMap ≫
       pullbackRingSheafMapOfNatTrans Y.J
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.fSharpRing)
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.structureRingMap)
     (M : SheafOfModules.{w₁} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) :
     (Sheaf.moduleSheafFunctor ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)).map
         (pushforwardModulesMapOfNatIso F H e he M) =
       e.hom.app (Sheaf.moduleSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) M) :=
   rfl
 
-/-- The direct image of a single sheaf of modules, transported along a 2-isomorphism of
-morphisms of ringed topoi. -/
+/-- The isomorphism of the direct images of a module `M` given by `e`. -/
 noncomputable def pushforwardModulesIsoAppOfNatIso
     (e : F.toToposHom.pushforward ≅ H.toToposHom.pushforward)
-    (he : F.fSharpRing ≫
+    (he : F.structureRingMap ≫
       pullbackRingSheafMapOfNatTrans Y.J
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.fSharpRing)
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.structureRingMap)
     (M : SheafOfModules.{w₁} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) :
     F.pushforwardModules.obj M ≅ H.pushforwardModules.obj M where
   hom := pushforwardModulesMapOfNatIso F H e he M
@@ -246,16 +199,14 @@ noncomputable def pushforwardModulesIsoAppOfNatIso
       moduleSheafFunctor_map_pushforwardModulesMapOfNatIso, Iso.symm_hom]
     exact e.inv_hom_id_app _)
 
-/-- **The direct image of sheaves of modules is transported along a 2-isomorphism of morphisms
-of ringed topoi.**  If the two direct images of sheaves of sets are isomorphic by a
-transformation carrying the structure map of the one to the structure map of the other, then
-the two direct images of sheaves of modules are isomorphic, by that transformation on
-underlying sheaves of sets. -/
+/-- Let `e` be an isomorphism of the direct images of sheaves of sets of `F` and `H` which is
+compatible with the structure maps. Then `e` induces an isomorphism of the direct images of modules.
+-/
 noncomputable def pushforwardModulesIsoOfNatIso
     (e : F.toToposHom.pushforward ≅ H.toToposHom.pushforward)
-    (he : F.fSharpRing ≫
+    (he : F.structureRingMap ≫
       pullbackRingSheafMapOfNatTrans Y.J
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.fSharpRing) :
+        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) e.hom = H.structureRingMap) :
     F.pushforwardModules ≅ H.pushforwardModules :=
   NatIso.ofComponents (pushforwardModulesIsoAppOfNatIso F H e he) fun φ ↦
     hom_ext_moduleSheafFunctor (by
@@ -272,32 +223,24 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y Z : AlgebraicSpaces B S hS}
 
-/-- **Stacks 03G8**, the composition law for the structure map, at the level of sheaves of
-rings: the structure map of the composite of the two morphisms of ringed topoi, followed by the
-comparison of the direct images, is the structure map of the morphism of ringed topoi of the
-composite.
-
-This is `AlgebraicGeometry.Space.smallEtaleRingedToposHom_comp_fSharp` with commutativity
-forgotten; the comparison of the direct images of sheaves of commutative rings becomes the
-comparison of the direct images of sheaves of rings induced by
-`AlgebraicGeometry.Space.smallToposMorphismTypeU_comp`. -/
+/-- The composition law for the structure map on sheaves of rings. -/
 theorem smallEtaleRingedToposHom_comp_fSharpRing (f : X ⟶ Y) (g : Y ⟶ Z) :
     ((smallEtaleRingedToposHom B S hS g).comp
-          (smallEtaleRingedToposHom B S hS f)).fSharpRing ≫
+          (smallEtaleRingedToposHom B S hS f)).structureRingMap ≫
         pullbackRingSheafMapOfNatTrans
           (Φ := ((smallEtaleRingedToposHom B S hS g).comp
             (smallEtaleRingedToposHom B S hS f)).toToposHom.pushforward)
           (Φ' := (smallEtaleRingedToposHom B S hS (f ≫ g)).toToposHom.pushforward)
-          _ _ (smallToposMorphismTypeU_comp B S hS f g).hom =
-      (smallEtaleRingedToposHom B S hS (f ≫ g)).fSharpRing := by
+          _ _ (smallToposMorphismTypeUComp B S hS f g).hom =
+      (smallEtaleRingedToposHom B S hS (f ≫ g)).structureRingMap := by
   refine (sheafCompose (smallEtaleRingedTopos B S hS Z).J
     (forget RingCat.{u})).map_injective ?_
   have h2 : (smallEtaleRingedTopos B S hS Z).forgetRing.map
-      ((smallEtaleRingedToposHom_compRingIso B S hS f g).hom.app
+      ((smallEtaleRingedToposHomCompRingIso B S hS f g).hom.app
         (smallEtaleRingedTopos B S hS X).O) =
-      (smallToposMorphismTypeU_comp B S hS f g).hom.app (structureSetSheaf B S hS X) :=
+      (smallToposMorphismTypeUComp B S hS f g).hom.app (structureSetSheaf B S hS X) :=
     underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-      (SmallEtale.topology B S hS Z.1) _ (smallToposMorphismTypeU_comp B S hS f g)
+      (SmallEtale.topology B S hS Z.1) _ (smallToposMorphismTypeUComp B S hS f g)
   have h := congrArg (fun m ↦ (smallEtaleRingedTopos B S hS Z).forgetRing.map m)
     (smallEtaleRingedToposHom_comp_fSharp B S hS f g)
   rw [CategoryTheory.Functor.map_comp, h2] at h
@@ -305,13 +248,13 @@ theorem smallEtaleRingedToposHom_comp_fSharpRing (f : X ⟶ Y) (g : Y ⟶ Z) :
   refine Eq.trans (congrArg
     (fun n ↦ (sheafCompose (smallEtaleRingedTopos B S hS Z).J (forget RingCat.{u})).map
       (((smallEtaleRingedToposHom B S hS g).comp
-        (smallEtaleRingedToposHom B S hS f)).fSharpRing) ≫ n)
+        (smallEtaleRingedToposHom B S hS f)).structureRingMap) ≫ n)
     (ringSheafMap_pullbackRingSheafMapOfNatTrans _ _
-      (smallToposMorphismTypeU_comp B S hS f g).hom)) ?_
+      (smallToposMorphismTypeUComp B S hS f g).hom)) ?_
   exact h
 
-/-- The direct image of modules along a composite of morphisms of algebraic spaces, read
-through the morphisms of small étale ringed topoi of Stacks 03G8. -/
+/-- The composite of the direct images of modules along `f` and `g`, in terms of the morphisms of
+ringed topoi. -/
 theorem modulePushforward_comp_eq (f : X ⟶ Y) (g : Y ⟶ Z) :
     modulePushforward B S hS f ⋙ modulePushforward B S hS g =
       (smallEtaleRingedToposHom B S hS f).pushforwardModules ⋙
@@ -321,29 +264,17 @@ theorem modulePushforward_comp_eq (f : X ⟶ Y) (g : Y ⟶ Z) :
     (pushforwardModules_eq_modulePushforward B S hS f).symm
     (pushforwardModules_eq_modulePushforward B S hS g).symm
 
-/-- The direct image of modules of the composite of the two morphisms of small étale ringed
-topoi, identified with the direct image of modules of the morphism of ringed topoi attached to
-the composite morphism of algebraic spaces.
-
-The two morphisms of ringed topoi are 2-isomorphic and not equal — their geometric halves are
-compared by `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp` and their structure maps by
-`AlgebraicGeometry.Space.smallEtaleRingedToposHom_comp_fSharpRing` — so this is the transport
-of `AlgebraicGeometry.RingedToposHom.pushforwardModulesIsoOfNatIso` along that
-2-isomorphism. -/
+/-- The direct image of modules of the composite of the morphisms of ringed topoi of `f` and `g` is
+that of the morphism of `f ≫ g`. -/
 noncomputable def pushforwardModulesCompTransport (f : X ⟶ Y) (g : Y ⟶ Z) :
     ((smallEtaleRingedToposHom B S hS g).comp
         (smallEtaleRingedToposHom B S hS f)).pushforwardModules ≅
       (smallEtaleRingedToposHom B S hS (f ≫ g)).pushforwardModules :=
   RingedToposHom.pushforwardModulesIsoOfNatIso.{u, u + 1, u, u, u + 1, u} _ _
-    (smallToposMorphismTypeU_comp B S hS f g)
+    (smallToposMorphismTypeUComp B S hS f g)
     (smallEtaleRingedToposHom_comp_fSharpRing B S hS f g)
 
-/-- The canonical comparison `f_* ∘ g_* ≅ (f ≫ g)_*` of direct images of `𝒪`-modules along a
-composite of morphisms of algebraic spaces.
-
-Both sides have the direct image of sheaves of sets of the composite as their underlying
-sheaf, and the comparison is `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp`, the
-comparison of Stacks 03G2, part (3), on it. -/
+/-- The isomorphism `g_* f_* ≅ (f ≫ g)_*` of direct images of modules. -/
 @[stacks 03LU "pushforward composition",
   stacks 03LU "the composition comparison for direct images"]
 noncomputable def modulePushforwardCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
@@ -355,8 +286,8 @@ noncomputable def modulePushforwardCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
     pushforwardModulesCompTransport B S hS f g ≪≫
     eqToIso (pushforwardModules_eq_modulePushforward B S hS (f ≫ g))
 
-/-- The comparison `(g ∘ f)_* ≅ f_* ⋙ g_*` of direct images of modules for the honest composite of
-the morphisms of ringed topoi is the identity on underlying sheaves of sets. -/
+/-- On sheaves of sets, the isomorphism between the direct image of a composite of morphisms of
+ringed topoi and the composite of the direct images is the identity. -/
 theorem moduleSheafFunctor_map_pushforwardModulesCompIso_inv_app (f : X ⟶ Y) (g : Y ⟶ Z)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
@@ -366,31 +297,22 @@ theorem moduleSheafFunctor_map_pushforwardModulesCompIso_inv_app (f : X ⟶ Y) (
         ((smallToposMorphismTypeU B S hS f).pushforward.obj
           ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F))) := rfl
 
-/-- The transport of `AlgebraicGeometry.Space.pushforwardModulesCompTransport` is the geometric
-comparison `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp` of Stacks 03G2, part (3), on
-underlying sheaves of sets.  This is the only factor of the comparison with content. -/
+/-- On sheaves of sets, the isomorphism `pushforwardModulesCompTransport` is
+`smallToposMorphismTypeUComp`. -/
 theorem moduleSheafFunctor_map_pushforwardModulesCompTransport_hom_app (f : X ⟶ Y)
     (g : Y ⟶ Z) (F : Modules.{u, u} B S hS X.1 X.2) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((pushforwardModulesCompTransport B S hS f g).hom.app F) =
-      (smallToposMorphismTypeU_comp B S hS f g).hom.app
+      (smallToposMorphismTypeUComp B S hS f g).hom.app
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F) := rfl
 
-/-- The composite of the adjunctions `g^* ⊣ g_*` and `f^* ⊣ f_*`, with its right adjoint read
-as `(f ≫ g)_*` using `AlgebraicGeometry.Space.modulePushforwardCompIso`. -/
+/-- The composite of the adjunctions `g^* ⊣ g_*` and `f^* ⊣ f_*`, with right adjoint `(f ≫ g)_*`. -/
 noncomputable def moduleCompAdjunction (f : X ⟶ Y) (g : Y ⟶ Z) :
     modulePullback B S hS g ⋙ modulePullback B S hS f ⊣ modulePushforward B S hS (f ≫ g) :=
   ((modulePullbackAdjunction B S hS g).comp
     (modulePullbackAdjunction B S hS f)).ofNatIsoRight (modulePushforwardCompIso B S hS f g)
 
-/-- The canonical comparison `g^* ∘ f^* ≅ (f ≫ g)^*` of inverse images of `𝒪`-modules along a
-composite of morphisms of algebraic spaces.
-
-Both functors are left adjoint to `(f ≫ g)_*`: the left-hand side by
-`AlgebraicGeometry.Space.moduleCompAdjunction`, which composes the two adjunctions and reads
-the resulting right adjoint through `modulePushforwardCompIso`, and the right-hand side by
-`AlgebraicGeometry.Space.modulePullbackAdjunction`.  The comparison is the uniqueness of a
-left adjoint, so it is the mate of the comparison of direct images. -/
+/-- The isomorphism `f^* g^* ≅ (f ≫ g)^*` of pullbacks of modules. -/
 @[stacks 03LU "pullback composition",
   stacks 03LU "the composition comparison for pullbacks"]
 noncomputable def modulePullbackCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :

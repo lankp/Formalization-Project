@@ -2,25 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/RingPresheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.Ring.Basic
 
 /-!
-# The presheaf of rings underlying a presheaf of commutative rings
-
-A presheaf of modules is indexed by a presheaf of rings, while the tensor product of two of its
-sections needs the ring to be commutative. This file defines the presheaf of rings obtained by
-composing a presheaf of commutative rings with the forgetful functor to rings, and records a
-congruence lemma for scalar multiplication.
+# The presheaf of rings of a presheaf of commutative rings
 
 ## Main definitions
 
-* `DCAG.ringPresheaf`: the underlying presheaf of rings of a presheaf of commutative rings.
-  It is also available as `DCAG.PresheafOfRings.ringPresheaf` and as
-  `AlgebraicGeometry.SheafOfModules.ringPresheaf`.
+* `DCAG.ringPresheaf`: the composition of a presheaf of commutative rings with the forgetful functor
+  to rings.
 -/
 
 @[expose] public section

@@ -2,68 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/RelativeProjSectionRings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.Algebra.DirectSum.Ring
 public import Mathlib.AlgebraicGeometry.Modules.Presheaf
 public import Mathlib.RingTheory.GradedAlgebra.Basic
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedDegreeColimits
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The relative `Proj` situation and its graded rings of local sections
 
-Relative `Proj` is glued from the `Proj` of graded rings of local sections. Its input datum is a
-scheme `S` together with a quasi-coherent, commutative, nonnegatively graded sheaf of algebras
-`𝒜 = ⨁_{n ≥ 0} 𝒜ₙ` over `𝒪_S`. This file fixes that datum and constructs, for every open
-`U ⊆ S`, the graded ring
-
-`⨁_{n ≥ 0} 𝒜ₙ(U)`
-
-of homogeneous local sections, together with the canonical map from `𝒪_S(U)` and the
-restriction maps along inclusions of opens.
+Let `𝒜 = ⨁_{n ≥ 0} 𝒜ₙ` be a quasi-coherent graded algebra over a scheme `S`. For every open `U` of
+`S` its homogeneous sections over `U` form a graded ring `⨁_{n ≥ 0} 𝒜ₙ(U)`, with a map from `𝒪_S(U)`
+and with restriction maps.
 
 ## Main definitions
 
-* `DCAG.RelativeProj.Situation`: a scheme with a quasi-coherent, commutative, nonnegatively
-  graded algebra over its structure sheaf.
-* `DCAG.RelativeProj.Situation.sectionPieces` and
-  `DCAG.RelativeProj.Situation.sectionRing`: the homogeneous local sections over an open and
-  their direct sum.
-* `DCAG.RelativeProj.Situation.SectionRingStructure`: the graded-ring structure on the
-  section rings, the map from the structure sheaf and the restriction maps, with the equations
-  characterizing them.
+* `DCAG.RelativeProj.Situation`: A scheme with a commutative graded algebra over its structure
+  sheaf, in nonnegative degrees, with quasi-coherent homogeneous parts ([Stacks, Tag 01NN]).
+* `DCAG.RelativeProj.Situation.sectionPieces` and `DCAG.RelativeProj.Situation.sectionRing`: the
+  homogeneous local sections over an open and their direct sum.
+* `DCAG.RelativeProj.Situation.SectionRingStructure`: The operations on the graded section rings:
+  multiplication, the map from the structure sheaf and restriction, given on homogeneous sections.
 * `DCAG.RelativeProj.Situation.sectionRingStructure`,
   `DCAG.RelativeProj.Situation.sectionRingBaseMap`,
   `DCAG.RelativeProj.Situation.sectionRingRestrict` and
-  `DCAG.RelativeProj.Situation.sectionRingGrading`: the chosen such structure and its pieces.
+  `DCAG.RelativeProj.Situation.sectionRingGrading`: the structure on the section rings and its
+  parts.
 
 ## Main results
 
-* `DCAG.RelativeProj.Situation.sectionRingStructure_exists`: such a structure exists. The
-  homogeneous multiplication, the structure-sheaf map and the restriction maps are determined by
-  their values on homogeneous sections, and restriction is functorial.
-
-## Implementation notes
-
-The graded algebra is `SheafOfModules.GradedAlgebra` over `S.ringCatSheaf`, the sheaf of rings
-of the ringed site of open subsets of `S`. Following the Stacks Project's convention for graded
-rings, the algebra is commutative and its negative homogeneous pieces vanish; quasi-coherence is
-quasi-coherence of every homogeneous piece. Mathlib's `SheafOfModules.IsQuasicoherent` is stated
-for module sheaves in the universe of the base sheaf of rings, so that is the universe the
-homogeneous pieces live in.
-
-The section ring is the direct sum of the nonnegative homogeneous section groups, i.e. finitely
-supported families, not a product. Its graded-ring structure, structure-sheaf map and
-restriction maps are not exposed as bare data but chosen from a single existence statement whose
-conclusion lists the equations they satisfy; those equations are what make the choice canonical.
-
-This `Situation` is the global datum of Tag 01NN. It is not `DCAG.RelativeProj.Data` of
-`library/SchemeTheory/Divisors/RelativeProjGluing.lean`, which is the *local* gluing
-datum — a family of honest graded rings indexed by the affine opens of the base.
+* `DCAG.RelativeProj.Situation.sectionRingStructure_exists`: The canonical nonnegatively graded
+  rings of local sections of a quasi-coherent graded algebra, with their structure-sheaf maps and
+  restriction maps.
 
 ## References
 
@@ -78,12 +52,10 @@ universe u
 
 namespace DCAG.RelativeProj
 
-/-- **Stacks Project, Tag 01NN.** A scheme equipped with a graded algebra over its structure
-sheaf, each of whose homogeneous pieces is quasi-coherent. The algebra is commutative and
-concentrated in nonnegative degrees. -/
-@[stacks 01NN "the situation datum, on the SheafOfModules.GradedAlgebra substrate",
-  ega "II 8.3.1" "partial"]
-public structure Situation where
+/-- A scheme with a commutative graded algebra over its structure sheaf, in nonnegative degrees,
+with quasi-coherent homogeneous parts ([Stacks, Tag 01NN]). See also [EGA, II 8.3.1]. -/
+@[stacks 01NN "the situation datum, on the SheafOfModules.GradedAlgebra substrate"]
+structure Situation where
   /-- The base scheme. -/
   base : Scheme.{u}
   /-- The graded algebra over the structure sheaf of the base scheme. -/
@@ -102,20 +74,20 @@ namespace Situation
 attribute [instance] isQuasicoherent
 
 /-- The homogeneous sections of degree `n` of a relative `Proj` algebra over an open. -/
-public abbrev sectionPieces (s : Situation.{u}) (U : s.base.Opens) (n : ℕ) : Type u :=
+abbrev sectionPieces (s : Situation.{u}) (U : s.base.Opens) (n : ℕ) : Type u :=
   (s.algebra.piece (n : ℤ)).val.obj (op U)
 
 /-- The underlying additive group of the graded ring of local sections. -/
-public abbrev sectionRing (s : Situation.{u}) (U : s.base.Opens) : Type u :=
+abbrev sectionRing (s : Situation.{u}) (U : s.base.Opens) : Type u :=
   (⨁ n : ℕ, s.sectionPieces U n)
 
 /-- The direct sum of the homogeneous section groups, decomposed by its summands. -/
 @[instance_reducible]
-public noncomputable def sectionRingDecomposition (s : Situation.{u}) (U : s.base.Opens) :
-    DirectSum.Decomposition (fun n : ℕ => (DirectSum.of (s.sectionPieces U) n).range) := by
+noncomputable def sectionRingDecomposition (s : Situation.{u}) (U : s.base.Opens) :
+    DirectSum.Decomposition (fun n : ℕ ↦ (DirectSum.of (s.sectionPieces U) n).range) := by
   let d : s.sectionRing U →+ ⨁ n : ℕ, (DirectSum.of (s.sectionPieces U) n).range :=
-    DirectSum.toAddMonoid fun n =>
-      (DirectSum.of (fun n => (DirectSum.of (s.sectionPieces U) n).range) n).comp
+    DirectSum.toAddMonoid fun n ↦
+      (DirectSum.of (fun n ↦ (DirectSum.of (s.sectionPieces U) n).range) n).comp
         (DirectSum.of (s.sectionPieces U) n).rangeRestrict
   refine DirectSum.Decomposition.ofAddHom _ d ?_ ?_
   · apply DirectSum.addHom_ext
@@ -124,12 +96,12 @@ public noncomputable def sectionRingDecomposition (s : Situation.{u}) (U : s.bas
   · apply DirectSum.addHom_ext
     intro n ⟨x, hx⟩
     obtain ⟨a, rfl⟩ := hx
-    simp [d]
-    rfl
+    rw [AddMonoidHom.comp_apply, DirectSum.coeAddMonoidHom_of]
+    exact DirectSum.toAddMonoid_of _ n a
 
-/-- The canonical operations on the graded section rings. The equations fix multiplication, the
-structure-sheaf map and restriction on every homogeneous section. -/
-public structure SectionRingStructure (s : Situation.{u}) where
+/-- The operations on the graded section rings: multiplication, the map from the structure sheaf and
+restriction, given on homogeneous sections. -/
+structure SectionRingStructure (s : Situation.{u}) where
   /-- The graded-ring structure on the homogeneous section groups. -/
   gradedRing (U : s.base.Opens) : DirectSum.GCommRing (s.sectionPieces U)
   /-- The product of homogeneous sections is their product in the graded algebra. -/
@@ -196,50 +168,35 @@ private def sectionMul (s : Situation.{u}) (U : s.base.Opens) {n m : ℕ}
     mul_add := by intro n m a b c; simp [sectionPieces, sectionMul]
     add_mul := by intro n m a b c; simp [sectionPieces, sectionMul]
     one := s.algebra.one.eval (op U)
-    one_mul := by
-      rintro ⟨n, a⟩
-      change GradedMonoid.mk _ _ = GradedMonoid.mk _ _
-      apply Sigma.ext (zero_add n)
-      simpa [sectionPieces, sectionMul, GradedMonoid.mk, GradedMonoid.GMul.toMul]
-        using s.algebra.one_mul (n : ℤ) (op U) a
-    mul_one := by
-      rintro ⟨n, a⟩
-      change GradedMonoid.mk _ _ = GradedMonoid.mk _ _
-      apply Sigma.ext (add_zero n)
-      simpa [sectionPieces, sectionMul, GradedMonoid.mk, GradedMonoid.GMul.toMul]
-        using s.algebra.mul_one (n : ℤ) (op U) a
-    mul_assoc := by
-      rintro ⟨n, a⟩ ⟨m, b⟩ ⟨k, c⟩
-      change GradedMonoid.mk ((n + m) + k)
-          (GradedMonoid.GMul.mul (GradedMonoid.GMul.mul a b) c) =
-        GradedMonoid.mk (n + (m + k))
-          (GradedMonoid.GMul.mul a (GradedMonoid.GMul.mul b c))
-      apply Sigma.ext (add_assoc n m k)
+    one_mul := fun ⟨n, a⟩ ↦ Sigma.ext (zero_add n) <| by
+      change HEq (sectionMul s U (s.algebra.one.eval (op U)) a) a
+      simpa [sectionPieces, sectionMul] using s.algebra.one_mul (n : ℤ) (op U) a
+    mul_one := fun ⟨n, a⟩ ↦ Sigma.ext (add_zero n) <| by
+      change HEq (sectionMul s U a (s.algebra.one.eval (op U))) a
+      simpa [sectionPieces, sectionMul] using s.algebra.mul_one (n : ℤ) (op U) a
+    mul_assoc := fun ⟨n, a⟩ ⟨m, b⟩ ⟨k, c⟩ ↦ Sigma.ext (add_assoc n m k) <| by
       change HEq (sectionMul s U (sectionMul s U a b) c)
         (sectionMul s U a (sectionMul s U b c))
       simpa [sectionPieces, sectionMul]
         using s.algebra.mul_assoc (n : ℤ) (m : ℤ) (k : ℤ) (op U) a b c
-    natCast := fun n => n • s.algebra.one.eval (op U)
+    natCast := fun n ↦ n • s.algebra.one.eval (op U)
     natCast_zero := by simp
     natCast_succ := by intro n; simp [AddMonoid.nsmul_succ]
-    intCast := fun n => n • s.algebra.one.eval (op U)
+    intCast := fun n ↦ n • s.algebra.one.eval (op U)
     intCast_ofNat := by simp
     intCast_negSucc_ofNat := by simp
-    mul_comm := by
-      rintro ⟨n, a⟩ ⟨m, b⟩
-      change GradedMonoid.mk _ _ = GradedMonoid.mk _ _
-      apply Sigma.ext (add_comm n m)
-      simpa [sectionPieces, sectionMul, GradedMonoid.mk, GradedMonoid.GMul.toMul]
-        using s.mul_comm (n : ℤ) (m : ℤ) (op U) a b }
+    mul_comm := fun ⟨n, a⟩ ⟨m, b⟩ ↦ Sigma.ext (add_comm n m) <| by
+      change HEq (sectionMul s U a b) (sectionMul s U b a)
+      simpa [sectionPieces, sectionMul] using s.mul_comm (n : ℤ) (m : ℤ) (op U) a b }
 
 /-- Restriction of graded local sections, as an additive homomorphism. -/
 private noncomputable def sectionRestrictAddHom (s : Situation.{u}) (U V : s.base.Opens)
     (h : U ≤ V) : s.sectionRing V →+ s.sectionRing U :=
-  DirectSum.toAddMonoid fun n =>
+  DirectSum.toAddMonoid fun n ↦
     (DirectSum.of (s.sectionPieces U) n).comp
-      { toFun := fun a => (s.algebra.piece (n : ℤ)).val.map (homOfLE h).op a
+      { toFun := fun a ↦ (s.algebra.piece (n : ℤ)).val.map (homOfLE h).op a
         map_zero' := map_zero _
-        map_add' := fun a b => map_add _ a b }
+        map_add' := fun a b ↦ map_add _ a b }
 
 section
 
@@ -257,7 +214,7 @@ private noncomputable def sectionBaseRingHom (s : Situation.{u}) (U : s.base.Ope
     change (s.algebra.mul 0 0).app (op U) (r • e) (t • e) = _
     rw [(s.algebra.mul 0 0).map_smul_left, hone, smul_smul]
   exact
-    { toFun := fun r => DirectSum.of (s.sectionPieces U) 0 (r • e)
+    { toFun := fun r ↦ DirectSum.of (s.sectionPieces U) 0 (r • e)
       map_zero' := by simp
       map_add' := by intro r t; simp [add_smul]
       map_one' := by
@@ -289,8 +246,8 @@ private noncomputable def sectionRestrictRingHom (s : Situation.{u}) (U V : s.ba
           (s.algebra.one.property (homOfLE h).op)
       map_mul' := by
         rw [f.map_mul_iff]
-        refine DirectSum.addHom_ext' (fun n => AddMonoidHom.ext (fun a => ?_))
-        refine DirectSum.addHom_ext' (fun m => AddMonoidHom.ext (fun b => ?_))
+        refine DirectSum.addHom_ext' (fun n ↦ AddMonoidHom.ext (fun a ↦ ?_))
+        refine DirectSum.addHom_ext' (fun m ↦ AddMonoidHom.ext (fun b ↦ ?_))
         change f (DirectSum.of (s.sectionPieces V) n a *
             DirectSum.of (s.sectionPieces V) m b) =
           f (DirectSum.of (s.sectionPieces V) n a) *
@@ -305,6 +262,16 @@ private noncomputable def sectionRestrictRingHom (s : Situation.{u}) (U V : s.ba
             ((s.algebra.piece (m : ℤ)).val.map (homOfLE h).op b)
         simpa [sectionPieces, sectionMul] using
           ((s.algebra.mul (n : ℤ) (m : ℤ)).naturality (homOfLE h).op a b) }
+
+/-- On a homogeneous section, restriction is the restriction in that homogeneous piece. -/
+private lemma sectionRestrictRingHom_of (s : Situation.{u}) (U V : s.base.Opens) (h : U ≤ V)
+    (n : ℕ) (a : s.sectionPieces V n) :
+    sectionRestrictRingHom s U V h (DirectSum.of (s.sectionPieces V) n a) =
+      DirectSum.of (s.sectionPieces U) n
+        ((s.algebra.piece (n : ℤ)).val.map (homOfLE h).op a) := by
+  change sectionRestrictAddHom s U V h (DirectSum.of (s.sectionPieces V) n a) =
+    DirectSum.of (s.sectionPieces U) n ((s.algebra.piece (n : ℤ)).val.map (homOfLE h).op a)
+  exact DirectSum.toAddMonoid_of _ n a
 
 /-- Restriction of graded local sections is compatible with the structure-sheaf maps. -/
 private lemma sectionRestrictRingHom_sectionBaseRingHom (s : Situation.{u})
@@ -330,84 +297,65 @@ private lemma sectionRestrictRingHom_sectionBaseRingHom (s : Situation.{u})
   convert hsmul using 1
   rfl
 
-/-- **The canonical nonnegatively graded rings of local sections** of a quasi-coherent graded
-algebra, with their structure-sheaf maps and restriction maps. -/
+/-- The canonical nonnegatively graded rings of local sections of a quasi-coherent graded algebra,
+with their structure-sheaf maps and restriction maps. -/
 @[stacks 01NN "graded rings of local sections"]
-public theorem sectionRingStructure_exists (s : Situation.{u}) :
+theorem sectionRingStructure_exists (s : Situation.{u}) :
     Nonempty (s.SectionRingStructure) := by
   classical
   refine ⟨{
     gradedRing := sectionGCommRing s
-    mul_homogeneous := fun _ _ _ _ _ => HEq.rfl
-    one_homogeneous := fun _ => rfl
+    mul_homogeneous := fun _ _ _ _ _ ↦ HEq.rfl
+    one_homogeneous := fun _ ↦ rfl
     baseMap := sectionBaseRingHom s
-    baseMap_apply := fun _ _ => rfl
+    baseMap_apply := fun _ _ ↦ rfl
     restrict := sectionRestrictRingHom s
-    restrict_of := by
-      intro U V h n a
-      change sectionRestrictAddHom s U V h (DirectSum.of (s.sectionPieces V) n a) =
-        DirectSum.of (s.sectionPieces U) n
-          ((s.algebra.piece (n : ℤ)).val.map (homOfLE h).op a)
-      simp only [sectionRestrictAddHom, DirectSum.toAddMonoid_of, AddMonoidHom.comp_apply,
-        AddMonoidHom.coe_mk]
-      rfl
-    restrict_id := by
-      intro U
+    restrict_of := sectionRestrictRingHom_of s
+    restrict_id := fun U ↦ by
       let : DirectSum.GSemiring (s.sectionPieces U) := (sectionGCommRing s U).toGRing.toGSemiring
-      apply DirectSum.ringHom_ext
-      intro n a
-      change sectionRestrictAddHom s U U le_rfl (DirectSum.of (s.sectionPieces U) n a) =
-        DirectSum.of (s.sectionPieces U) n a
-      simp [sectionRestrictAddHom]
-    restrict_comp := by
-      intro U V W hUV hVW
+      refine DirectSum.ringHom_ext fun n a ↦ (sectionRestrictRingHom_of s U U le_rfl n a).trans ?_
+      exact congrArg _ (congr($((s.algebra.piece (n : ℤ)).val.presheaf.map_id (op U)) a))
+    restrict_comp := fun U V W hUV hVW ↦ by
       let : DirectSum.GSemiring (s.sectionPieces U) := (sectionGCommRing s U).toGRing.toGSemiring
       let : DirectSum.GSemiring (s.sectionPieces V) := (sectionGCommRing s V).toGRing.toGSemiring
       let : DirectSum.GSemiring (s.sectionPieces W) := (sectionGCommRing s W).toGRing.toGSemiring
-      apply DirectSum.ringHom_ext
-      intro n a
-      change sectionRestrictAddHom s U W _ (DirectSum.of (s.sectionPieces W) n a) =
-        sectionRestrictAddHom s U V hUV
-          (sectionRestrictAddHom s V W hVW (DirectSum.of (s.sectionPieces W) n a))
-      simp only [sectionRestrictAddHom, DirectSum.toAddMonoid_of, AddMonoidHom.comp_apply,
-        AddMonoidHom.coe_mk]
-      apply congrArg (DirectSum.of (s.sectionPieces U) n)
-      change (s.algebra.piece (n : ℤ)).val.map (homOfLE (le_trans hUV hVW)).op a =
-        (s.algebra.piece (n : ℤ)).val.map (homOfLE hUV).op
-          ((s.algebra.piece (n : ℤ)).val.map (homOfLE hVW).op a)
-      rw [show (homOfLE (le_trans hUV hVW)).op = (homOfLE hVW).op ≫ (homOfLE hUV).op from
-        Subsingleton.elim _ _, PresheafOfModules.map_comp_apply]
+      refine DirectSum.ringHom_ext fun n a ↦ (sectionRestrictRingHom_of s U W _ n a).trans
+        (.trans ?_ ((congrArg (sectionRestrictRingHom s U V hUV)
+          (sectionRestrictRingHom_of s V W hVW n a)).trans
+            (sectionRestrictRingHom_of s U V hUV n _)).symm)
+      exact congrArg _ (congr($((s.algebra.piece (n : ℤ)).val.presheaf.map_comp
+        (homOfLE hVW).op (homOfLE hUV).op) a))
     restrict_baseMap := sectionRestrictRingHom_sectionBaseRingHom s }⟩
 
 end
 
 /-- The section-ring operations selected by their homogeneous formulas. -/
-public noncomputable def sectionRingStructure (s : Situation.{u}) : s.SectionRingStructure :=
+noncomputable def sectionRingStructure (s : Situation.{u}) : s.SectionRingStructure :=
   Classical.choice (sectionRingStructure_exists s)
 
 /-- The graded commutative ring structure on the homogeneous sections over `U`, taken from
 `sectionRingStructure`. -/
-public noncomputable instance sectionRingGradedRing (s : Situation.{u}) (U : s.base.Opens) :
+noncomputable instance sectionRingGradedRing (s : Situation.{u}) (U : s.base.Opens) :
     DirectSum.GCommRing (s.sectionPieces U) :=
   (sectionRingStructure s).gradedRing U
 
 /-- The canonical map from the structure-sheaf sections to the graded section ring. -/
-public noncomputable def sectionRingBaseMap (s : Situation.{u}) (U : s.base.Opens) :
+noncomputable def sectionRingBaseMap (s : Situation.{u}) (U : s.base.Opens) :
     s.base.ringCatSheaf.obj.obj (op U) →+* s.sectionRing U :=
   (sectionRingStructure s).baseMap U
 
 /-- Restriction of graded sections along an inclusion of opens. -/
-public noncomputable def sectionRingRestrict (s : Situation.{u}) (U V : s.base.Opens)
+noncomputable def sectionRingRestrict (s : Situation.{u}) (U V : s.base.Opens)
     (h : U ≤ V) : s.sectionRing V →+* s.sectionRing U :=
   (sectionRingStructure s).restrict U V h
 
 /-- The degree-`n` homogeneous component of a section ring. -/
-public noncomputable def sectionRingGrading (s : Situation.{u}) (U : s.base.Opens) (n : ℕ) :
+noncomputable def sectionRingGrading (s : Situation.{u}) (U : s.base.Opens) (n : ℕ) :
     AddSubgroup (s.sectionRing U) :=
   (DirectSum.of (s.sectionPieces U) n).range
 
 /-- The section ring is internally graded by its homogeneous summands. -/
-public noncomputable instance sectionRingGradingGradedRing (s : Situation.{u})
+noncomputable instance sectionRingGradingGradedRing (s : Situation.{u})
     (U : s.base.Opens) : GradedRing (s.sectionRingGrading U) where
   toDecomposition := sectionRingDecomposition s U
   one_mem := ⟨_, (DirectSum.one_def _).symm⟩
@@ -418,5 +366,3 @@ public noncomputable instance sectionRingGradingGradedRing (s : Situation.{u})
 end Situation
 
 end DCAG.RelativeProj
-
-end

@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FibreDimension/EtaleUniversallyBounded.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
 public import Mathlib.AlgebraicGeometry.Limits
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 public import Mathlib.Data.List.TFAE
@@ -24,62 +26,21 @@ public import SchemeTheory.MorphismsOfSchemes.FibreDimension.UniversallyBoundedB
 public import Preliminaries.CommutativeAlgebra.TotallySplit.PrimeSpectrum
 
 /-!
-# Bounds on the fibres of an étale morphism
-
-For an étale morphism of schemes, a bound on the degrees of its fibres is equivalent to a bound
-on the number of points of every field-valued base change, and it is enough to test the number
-of points after extending each residue field of the target to a separable closure.
+# Degrees of the fibres of an étale morphism
 
 ## Main results
 
-* `AlgebraicGeometry.isFiniteLocallyFreeOfRank_of_etale_of_finite`: an étale morphism with
-  finitely many points to the spectrum of a field is finite locally free, of rank the dimension
-  of its algebra of global sections.
-* `AlgebraicGeometry.cardinalMk_eq_finrank_globalSections_of_etale`: an étale affine scheme
-  over a separably closed field has as many points as its algebra of global sections has
-  dimensions.
-* `AlgebraicGeometry.cardinalMk_eq_of_etale_over_sepClosed`: over a separably closed field the
-  rank of an étale finite locally free scheme is exactly its number of points.
-* `AlgebraicGeometry.exists_rank_le_of_cardinalMk_baseChange_le`: an étale morphism to the
-  spectrum of a field whose base change to a separable closure has at most `n` points is finite
-  locally free of some rank at most `n`.
-* `AlgebraicGeometry.etale_boundsFiberDegrees_tfae` gives the three equivalent forms of a
-  uniform bound for the fibres of an étale morphism.
-
-## Implementation notes
-
-The natural number `n` incorporates the nonnegativity assumption in the source; in the first
-condition it is coerced to the integer bound used by `AlgebraicGeometry.BoundsFiberDegrees`. The
-three entries of the `List.TFAE` are respectively conditions (1), (2) and (3) of the source. A
-separable algebraic closure is represented abstractly by an `IsSepClosure` instance.
-
-The implication (3) ⇒ (1) is the substantial one, and it is proved here *without* descent along
-the covering `Spec κ(y)^{sep} ⟶ Spec κ(y)`. The usual argument transports the rank computed over
-the separable closure back down by fpqc descent for the rank-indexed finite local freeness of a
-morphism (Tag 02VO), which in this development still rests on the effectivity of quasi-coherent
-fpqc descent data (Tag 023T). That appeal is unnecessary: hypothesis (3) bounds the number of
-points of the base change, and the base change is surjective, so the fibre `X_y` itself has
-finitely many points. An étale morphism is locally quasi-finite, so `X_y` is locally Artinian,
-hence discrete; being finite and discrete it is affine, by Mathlib's instance for finite
-discrete schemes. The fibre is therefore the spectrum of a finite étale `κ(y)`-algebra `A`, and
-a basis of `A` produces the rank directly through
-`DCAG.Morphisms.isFiniteLocallyFreeOfRank_of_basis`. Only the *bound* on that rank needs the
-separable closure, and it is obtained from the base change in the easy direction — the rank is
-stable under base change (`DCAG.Morphisms.IsFiniteLocallyFreeOfRank.of_isPullback`) — together
-with the fact that over a separably closed field the rank counts the points, which is Mathlib's
-`Algebra.IsFiniteSplit` for a finite étale algebra over a separably closed field.
-
-Reading the rank of a finite locally free morphism over a field off the dimension of its global
-sections needs that a finite locally free module of rank `r` over a field has dimension `r`; that
-is `Module.IsFiniteLocallyFreeOfRank.finite_and_finrank_eq`, and its scheme-level form
-`AlgebraicGeometry.finite_and_finrank_sections_of_isFiniteLocallyFreeOfRank`, both taken from
-`DCAG.AlgebraicGeometry.F3b.FiniteLocallyFreeRank.AffineTarget`.
+* `AlgebraicGeometry.etale_boundsFiberDegrees_tfae`: a bound for the degrees of the fibres of an
+  étale morphism is one for the numbers of points of its geometric fibres.
+* `AlgebraicGeometry.isFiniteLocallyFreeOfRank_of_etale_of_finite`: an étale scheme over a field
+  with finitely many points is finite locally free.
+* `AlgebraicGeometry.cardinalMk_eq_of_etale_over_sepClosed`: over a separably closed field its rank
+  is the number of its points.
 
 ## References
 
 * [Stacks Project, Tag 03WU](https://stacks.math.columbia.edu/tag/03WU)
 * [Stacks Project, Tag 02GL](https://stacks.math.columbia.edu/tag/02GL)
-* [Stacks Project, Tag 03J5](https://stacks.math.columbia.edu/tag/03J5)
 -/
 
 @[expose] public section
@@ -90,8 +51,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- An étale morphism with finitely many points to the spectrum of a field is finite: it is
-locally quasi-finite because it is étale, and quasi-compact because its source is finite. -/
+/-- An étale scheme over a field with finitely many points is finite. -/
 theorem isFinite_of_etale_of_finite (k : Type u) [Field k] {Z : Scheme.{u}}
     (p : Z ⟶ Spec (.of k)) [Etale p] [Finite Z] : IsFinite p := by
   have : LocallyQuasiFinite p := (locallyQuasiFinite_of_etale p).2
@@ -111,8 +71,8 @@ private theorem algebra_etale_sections_of_etale (k : Type u) [Field k] {Z : Sche
       (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (CommRingCat.of k)).inv))
     (HasRingHomProperty.appTop (P := @Etale) p ‹Etale p›)
 
-/-- **Stacks Project, Tag 02GL.** The global sections of a finite étale scheme over a field form
-a finite étale algebra over that field. -/
+/-- The global sections of a finite étale scheme over a field form a finite étale algebra (compare
+Stacks 02GL). -/
 theorem algebra_etale_and_module_finite_sections (k : Type u) [Field k] {Z : Scheme.{u}}
     (p : Z ⟶ Spec (.of k)) [Etale p] [IsFinite p] :
     letI := ((Scheme.ΓSpecIso (.of k)).inv ≫ p.appTop).hom.toAlgebra
@@ -127,12 +87,8 @@ theorem algebra_etale_and_module_finite_sections (k : Type u) [Field k] {Z : Sch
   exact RingHom.finite_algebraMap.mp (show (algebraMap k Γ(Z, ⊤)).Finite from
     (IsFinite.SpecMap_iff φ).mp hFi)
 
-/-- An étale morphism with finitely many points to the spectrum of a field is finite locally
-free, of rank the dimension of its algebra of global sections.
-
-The source is locally Artinian because an étale morphism is locally quasi-finite, hence
-discrete; being also finite it is affine, and a basis of its global sections exhibits the rank.
-No descent along a covering of the base is involved. -/
+/-- An étale scheme `Z` over a field `k` with finitely many points is finite locally free of rank
+`dim_k Γ(Z, 𝒪_Z)`. -/
 theorem isFiniteLocallyFreeOfRank_of_etale_of_finite (k : Type u) [Field k] {Z : Scheme.{u}}
     (p : Z ⟶ Spec (.of k)) [Etale p] [Finite Z] :
     letI := ((Scheme.ΓSpecIso (.of k)).inv ≫ p.appTop).hom.toAlgebra
@@ -144,8 +100,7 @@ theorem isFiniteLocallyFreeOfRank_of_etale_of_finite (k : Type u) [Field k] {Z :
   exact DCAG.Morphisms.isFiniteLocallyFreeOfRank_of_basis p _
     ⟨Module.finBasis k Γ(Z, ⊤)⟩
 
-/-- An étale affine scheme over a separably closed field has exactly as many points as its ring
-of global sections has dimensions over that field. -/
+/-- An étale affine scheme `Z` over a separably closed field `K` has `dim_K Γ(Z, 𝒪_Z)` points. -/
 public theorem cardinalMk_eq_finrank_globalSections_of_etale {K : Type u} [Field K]
     [IsSepClosed K] {Z : Scheme.{u}} (p : Z ⟶ Spec (.of K)) [Etale p] [IsAffine Z] :
     letI := ((Scheme.ΓSpecIso (.of K)).inv ≫ p.appTop).hom.toAlgebra
@@ -155,9 +110,8 @@ public theorem cardinalMk_eq_finrank_globalSections_of_etale {K : Type u} [Field
   rw [← Algebra.IsFiniteSplit.cardinalMk_primeSpectrum_eq_finrank (K := K) (A := ↑Γ(Z, ⊤))]
   exact Cardinal.mk_congr Z.isoSpec.hom.homeomorph.toEquiv
 
-/-- Over a separably closed field, an étale scheme that is finite locally free of rank `r` has
-exactly `r` points: its algebra of global sections is finite étale, hence totally split, so it
-is a product of `r` copies of the field. -/
+/-- An étale scheme over a separably closed field that is finite locally free of rank `r` has `r`
+points. -/
 theorem cardinalMk_eq_of_etale_over_sepClosed (K : Type u) [Field K] [IsSepClosed K]
     {Z : Scheme.{u}} (p : Z ⟶ Spec (.of K)) [Etale p] (r : ℕ)
     [h : DCAG.Morphisms.IsFiniteLocallyFreeOfRank p r] :
@@ -169,13 +123,8 @@ theorem cardinalMk_eq_of_etale_over_sepClosed (K : Type u) [Field K] [IsSepClose
   obtain ⟨-, hrank⟩ := finite_and_finrank_sections_of_isFiniteLocallyFreeOfRank p r
   rw [cardinalMk_eq_finrank_globalSections_of_etale p, hrank]
 
-/-- An étale morphism to the spectrum of a field whose base change to a separable closure has at
-most `n` points is finite locally free of some rank at most `n`.
-
-The base change is surjective, so the source itself has at most `n` points and is therefore
-finite locally free of the rank of its global sections. That rank is stable under base change,
-and over the separably closed field it counts the points of the base change, which is what
-bounds it by `n`. -/
+/-- Let `Z` be étale over a field `K`. If the base change of `Z` to a separable closure of `K` has
+at most `n` points, `Z` is finite locally free of rank at most `n`. -/
 theorem exists_rank_le_of_cardinalMk_baseChange_le (K : Type u) [Field K]
     (ksep : Type u) [Field ksep] [Algebra K ksep] [IsSepClosure K ksep]
     {Z : Scheme.{u}} (p : Z ⟶ Spec (.of K)) [Etale p] (n : ℕ)
@@ -208,9 +157,11 @@ theorem exists_rank_le_of_cardinalMk_baseChange_le (K : Type u) [Field K]
     rwa [← hcount]
   exact_mod_cast hcard
 
-/-- For an étale morphism, bounding fibre degrees, bounding the points of every field-valued base
-change, and bounding the points after passage to separable closures of residue fields are
-equivalent. -/
+/-- **Stacks 03WU.** For an étale morphism `f` and `n ≥ 0` the following are equivalent:
+1. the degrees of the fibres of `f` are at most `n`;
+2. every base change of `f` to the spectrum of a field has at most `n` points;
+3. every fibre of `f` has at most `n` points after base change to a separable closure of the residue
+field. -/
 @[stacks 03WU]
 theorem etale_boundsFiberDegrees_tfae {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale f] (n : ℕ) :
     List.TFAE [

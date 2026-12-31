@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedImmersionTFAE/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.Topology.Sheaves.LocallySurjective
@@ -17,22 +19,21 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Characterizations of closed immersions of schemes
 
-A morphism of schemes is a closed immersion precisely when, on affine opens of its target,
-it is the spectrum of a quotient. Equivalently, its underlying map is a closed embedding and
-the map on structure sheaves is surjective, with a quasi-coherent or locally generated kernel.
-
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ClosedImmersionTFAE.IsQuotientOverAffineOpen` records an
-  isomorphism, over the canonical affine presentation of an open, with the spectrum of a
-  quotient.
+* `DCAG.AlgebraicGeometry.ClosedImmersionTFAE.IsQuotientOverAffineOpen`: over an affine open of the
+  target, a morphism is the spectrum of a quotient of the ring of sections.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ClosedImmersionTFAE.closedImmersion_tfae` gives all six
-  characterizations of a closed immersion.
-* `DCAG.AlgebraicGeometry.ClosedImmersionTFAE.isQuasicoherent_idealSheaf` states that the
-  ideal sheaf of a closed immersion of schemes is quasi-coherent.
+* `DCAG.AlgebraicGeometry.ClosedImmersionTFAE.closedImmersion_tfae`: six equivalent descriptions of
+  closed immersions.
+* `DCAG.AlgebraicGeometry.ClosedImmersionTFAE.isQuasicoherent_idealSheaf`: the ideal sheaf of a
+  closed immersion is quasi-coherent.
+
+## References
+
+* [Stacks Project, Tag 01QO](https://stacks.math.columbia.edu/tag/01QO)
 -/
 
 @[expose] public noncomputable section
@@ -43,8 +44,8 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.ClosedImmersionTFAE
 
-/-- An affine-open restriction is the spectrum of a quotient of that open's ring of
-sections, compatibly with its canonical presentation as a spectrum. -/
+/-- Over the affine open `U`, the morphism is the spectrum of a quotient of the ring of sections of
+`U`. -/
 def IsQuotientOverAffineOpen {Z X : Scheme.{u}} (i : Z ⟶ X)
     (U : X.Opens) (hU : IsAffineOpen U) : Prop :=
   ∃ (I : Ideal Γ(X, U))
@@ -54,15 +55,15 @@ def IsQuotientOverAffineOpen {Z X : Scheme.{u}} (i : Z ⟶ X)
 
 /-! ### The affine-local description -/
 
-/-- Over an affine open of the target, a closed immersion is the spectrum of a quotient. -/
+/-- A closed immersion is the spectrum of a quotient over every affine open of the target. -/
 theorem isQuotientOverAffineOpen_of_isClosedImmersion {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (U : X.Opens) (hU : IsAffineOpen U) :
     IsQuotientOverAffineOpen i U hU :=
   IsClosedImmersion.Spec_iff.mp (inferInstance :
     IsClosedImmersion (pullback.snd i U.ι ≫ hU.isoSpec.hom))
 
-/-- A morphism which over an affine open of the target is the spectrum of a quotient restricts
-to a closed immersion over that open. -/
+/-- A morphism that is the spectrum of a quotient over an affine open restricts to a closed
+immersion over this open. -/
 theorem isClosedImmersion_morphismRestrict_of_isQuotientOverAffineOpen {Z X : Scheme.{u}}
     (i : Z ⟶ X) (U : X.Opens) (hU : IsAffineOpen U) (hq : IsQuotientOverAffineOpen i U hU) :
     IsClosedImmersion (i ∣_ U) := by
@@ -77,8 +78,8 @@ theorem isClosedImmersion_morphismRestrict_of_isQuotientOverAffineOpen {Z X : Sc
     (pullbackRestrictIsoRestrict i U).hom (i ∣_ U)).mp
   simpa only [pullbackRestrictIsoRestrict_hom_morphismRestrict] using hp
 
-/-- A morphism which is the spectrum of a quotient over each member of an affine open cover of
-its target is a closed immersion. -/
+/-- A morphism that is the spectrum of a quotient over every member of an affine open cover is a
+closed immersion. -/
 theorem isClosedImmersion_of_isQuotientOverAffineOpen_affineOpenCover {Z X : Scheme.{u}}
     (i : Z ⟶ X) (𝒰 : Scheme.AffineOpenCover.{u} X)
     (h : ∀ j : 𝒰.I₀,
@@ -94,7 +95,7 @@ theorem isClosedImmersion_of_isQuotientOverAffineOpen_affineOpenCover {Z X : Sch
 
 /-! ### Surjectivity of the structure-sheaf map -/
 
-/-- The structure-sheaf component of a closed immersion of schemes is locally surjective. -/
+/-- The morphism of structure sheaves of a closed immersion of schemes is locally surjective. -/
 theorem isLocallySurjective_c_of_isClosedImmersion {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] : TopCat.Presheaf.IsLocallySurjective i.toLRSHom.c := by
   rw [TopCat.Presheaf.isLocallySurjective_iff]
@@ -102,16 +103,16 @@ theorem isLocallySurjective_c_of_isClosedImmersion {Z X : Scheme.{u}} (i : Z ⟶
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
   exact ⟨V, hVU, i.app_surjective V hV (t |_ V), hxV⟩
 
-/-- The map on structure sheaves of a closed immersion of schemes is an epimorphism of sheaves of
-modules. -/
+/-- The morphism of structure sheaves of a closed immersion of schemes is an epimorphism of sheaves
+of modules. -/
 theorem epi_unitToPushforwardObjUnit_of_isClosedImmersion {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] :
     Epi (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i.toLRSHom.toShHom)) :=
   DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective _
     ⟨fun {_} s ↦ (isLocallySurjective_c_of_isClosedImmersion i).imageSieve_mem s⟩
 
-/-- If the map on structure sheaves is an epimorphism of sheaves of modules, then the underlying
-map of sheaves of rings is locally surjective. -/
+/-- If the morphism of structure sheaves is an epimorphism of sheaves of modules, it is locally
+surjective. -/
 theorem isLocallySurjective_c_of_epi_unitToPushforwardObjUnit {Z X : Scheme.{u}} (i : Z ⟶ X)
     [Epi (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i.toLRSHom.toShHom))] :
     TopCat.Presheaf.IsLocallySurjective i.toLRSHom.c :=
@@ -119,8 +120,8 @@ theorem isLocallySurjective_c_of_epi_unitToPushforwardObjUnit {Z X : Scheme.{u}}
     (SheafOfModules.unitToPushforwardObjUnit
       (structureSheafHom i.toLRSHom.toShHom))).imageSieve_mem s⟩
 
-/-- A morphism of schemes whose underlying map is a closed embedding and whose map on structure
-sheaves is surjective is surjective on stalks. -/
+/-- A morphism of schemes that is a closed embedding with surjective morphism of structure sheaves
+is surjective on stalks. -/
 theorem surjectiveOnStalks_of_epi_unitToPushforwardObjUnit {Z X : Scheme.{u}} (i : Z ⟶ X)
     (hi : Topology.IsClosedEmbedding i.base)
     [Epi (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i.toLRSHom.toShHom))] :
@@ -140,8 +141,8 @@ theorem surjectiveOnStalks_of_epi_unitToPushforwardObjUnit {Z X : Scheme.{u}} (i
   rw [ha]
   simp
 
-/-- A morphism of schemes whose underlying map is a closed embedding and whose map on structure
-sheaves is surjective is a closed immersion. -/
+/-- A morphism of schemes that is a closed embedding with surjective morphism of structure sheaves
+is a closed immersion. -/
 theorem isClosedImmersion_of_epi_unitToPushforwardObjUnit {Z X : Scheme.{u}} (i : Z ⟶ X)
     (h : Topology.IsClosedEmbedding i.base ∧
       Epi (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i.toLRSHom.toShHom))) :
@@ -164,7 +165,7 @@ theorem isQuasicoherent_idealSheaf {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImm
 
 /-! ### The equivalence -/
 
-/-- The six equivalent descriptions of a closed immersion of schemes. -/
+/-- **Stacks 01QO.** Six equivalent descriptions of a closed immersion of schemes. -/
 @[stacks 01QO, ega "I 4.2.2" "(b) closed case"]
 theorem closedImmersion_tfae {Z X : Scheme.{u}} (i : Z ⟶ X) :
     List.TFAE [

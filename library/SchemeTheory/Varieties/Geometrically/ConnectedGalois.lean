@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Geometrically/ConnectedGalois.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
@@ -16,21 +17,13 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Connectedness after a Galois base change
 
-Let `T → X` be a morphism of schemes over a field. If, after base change to a Galois
-extension, `T` is connected while `X` is disconnected, then `X` was already disconnected.
+Let `T ⟶ X` be a morphism of schemes over a field `k` and `K / k` a Galois extension. If the base
+change of `T` to `K` is connected and that of `X` is not, then `X` is not connected.
 
 ## Main results
 
-* `AlgebraicGeometry.not_connectedSpace_of_galois_baseChange` descends the failure of
-  connectedness from a Galois field extension in the presence of a morphism from a connected
-  scheme.
-
-## Implementation notes
-
-The structural morphism of `T` is written as the composite of `f : T ⟶ X` with the structural
-morphism of `X`. Thus the displayed morphism is automatically a morphism over the base field.
-Base changes are expressed as categorical pullbacks against the morphism of spectra induced by
-the field extension.
+* `AlgebraicGeometry.connectedSpace_of_clopen_image`: a topological criterion for connectedness.
+* `AlgebraicGeometry.not_connectedSpace_of_galois_baseChange`: the statement above.
 
 ## References
 
@@ -45,10 +38,11 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-- A space receiving a continuous map from a connected space and mapping to a connected space
-by a clopen-preserving map, with liftable fibres, is connected. -/
+/-- Let `i : A → B` be continuous with `A` connected, and let `q : B → C` map clopen sets to clopen
+sets, with `C` connected. If every point in the fibre of `q` through a point of `i(A)` lies in
+`i(A)`, then `B` is connected. -/
 @[sga "3 VIA 2.1.2" "more general"]
-public lemma connectedSpace_of_clopen_image
+lemma connectedSpace_of_clopen_image
     {A B C : Type*} [TopologicalSpace A] [TopologicalSpace B] [TopologicalSpace C]
     [ConnectedSpace A] [ConnectedSpace C]
     (i : A → B) (q : B → C) (hi : Continuous i)
@@ -57,77 +51,56 @@ public lemma connectedSpace_of_clopen_image
     ConnectedSpace B := by
   rw [connectedSpace_iff_clopen]
   obtain ⟨a⟩ : Nonempty A := inferInstance
-  refine ⟨⟨i a⟩, fun U hU => ?_⟩
-  have hsplit := IsPreconnected.subset_or_subset (s := Set.range i)
-    hU.isOpen hU.compl.isOpen disjoint_compl_right (by simp) (isPreconnected_range hi)
+  refine ⟨⟨i a⟩, fun U hU ↦ ?_⟩
   have himage (V : Set B) (hV : IsClopen V) (h : Set.range i ⊆ V) : V = Set.univ := by
-    have hc : IsClopen (q '' Vᶜ) := hclopen Vᶜ hV.compl
     have hproper : q (i a) ∉ q '' Vᶜ := by
       rintro ⟨b, hb, heq⟩
       obtain ⟨a', rfl⟩ := hlift a b heq
       exact hb (h (Set.mem_range_self a'))
     have hempty : q '' Vᶜ = ∅ :=
-      (isClopen_iff.mp hc).resolve_right fun he => hproper (he.symm ▸ Set.mem_univ _)
-    exact Set.eq_univ_iff_forall.mpr fun b => by
-      by_contra hb
-      have : q b ∈ q '' Vᶜ := ⟨b, hb, rfl⟩
-      simp [hempty] at this
-  rcases hsplit with h | h
+      (isClopen_iff.mp (hclopen Vᶜ hV.compl)).resolve_right
+        fun he ↦ hproper (he.symm ▸ Set.mem_univ _)
+    exact Set.compl_empty_iff.mp (Set.image_eq_empty.mp hempty)
+  rcases IsPreconnected.subset_or_subset hU.isOpen hU.compl.isOpen disjoint_compl_right (by simp)
+    (isPreconnected_range hi) with h | h
   · exact Or.inr (himage U hU h)
   · exact Or.inl (Set.compl_univ_iff.mp (himage Uᶜ hU.compl h))
 
-/-- Connectedness of the base change of `X` to a Galois extension, given connectedness of the
-base change of `T` and of `X` itself. -/
+/-- Let `T ⟶ X` be a morphism of schemes over `k` and `kbar / k` a Galois extension. If `X` and the
+base change of `T` to `kbar` are connected, then so is the base change of `X`. -/
 private lemma connectedSpace_baseChange_of_galois
     (k kbar : Type u) [Field k] [Field kbar] [Algebra k kbar] [IsGalois k kbar]
-    {T X : Scheme.{u}} (f : T ⟶ X) (p : X ⟶ Spec (.of k))
-    (hT : ConnectedSpace
-      ((pullback (f ≫ p) (Spec.map <| ofHom <| algebraMap k kbar)) : Scheme.{u}))
-    (hX : ConnectedSpace X) :
-    ConnectedSpace ((pullback p (Spec.map <| ofHom <| algebraMap k kbar)) : Scheme.{u}) := by
+    {T X : Scheme.{u}} (f : T ⟶ X) (p : X ⟶ Spec (.of k)) [ConnectedSpace X]
+    [ConnectedSpace (pullback (f ≫ p) (Spec.map <| ofHom <| algebraMap k kbar) : Scheme.{u})] :
+    ConnectedSpace (pullback p (Spec.map <| ofHom <| algebraMap k kbar) : Scheme.{u}) := by
   let y : Spec (.of kbar) ⟶ Spec (.of k) := Spec.map (ofHom (algebraMap k kbar))
   let q : pullback p y ⟶ X := pullback.fst p y
-  let qT : pullback (f ≫ p) y ⟶ T := pullback.fst (f ≫ p) y
   let e : pullback f q ≅ pullback (f ≫ p) y := pullbackRightPullbackFstIso p y f
   let i : pullback (f ≫ p) y ⟶ pullback p y := e.inv ≫ pullback.snd f q
-  let : IsIntegralHom y := by
-    change IsIntegralHom (Spec.map (ofHom (algebraMap k kbar)))
-    rw [IsIntegralHom.SpecMap_iff]
-    exact algebraMap_isIntegral_iff.mpr ⟨IsGalois.integral k⟩
-  have hclopen (U : Set (pullback p y : Scheme.{u})) (hU : IsClopen U) :
-      IsClopen (q '' U) := ⟨q.isClosedMap U hU.isClosed, q.isOpenMap U hU.isOpen⟩
-  have hpull : IsPullback qT i f q := by
-    apply IsPullback.of_iso_pullback (by simp [qT, i, q, e]) e.symm
-    · exact pullbackRightPullbackFstIso_inv_fst p y f
-    · rfl
-  have hlift (a : (pullback (f ≫ p) y : Scheme.{u}))
-      (b : (pullback p y : Scheme.{u}))
-      (hab : q b = q (i a)) : ∃ a' : (pullback (f ≫ p) y : Scheme.{u}), i a' = b := by
-    have hqi : q (i a) = f (qT a) := by
-      have h := congrArg (fun g : pullback (f ≫ p) y ⟶ X => g a) hpull.w
-      simpa [Scheme.Hom.comp_apply] using h.symm
-    have hb : b ∈ q ⁻¹' (f '' {qT a}) := by
-      change q b ∈ f '' {qT a}
-      exact ⟨qT a, rfl, (hab.trans hqi).symm⟩
-    rw [← Scheme.image_preimage_eq_of_isPullback hpull] at hb
-    obtain ⟨a', _, ha'⟩ := hb
-    exact ⟨a', ha'⟩
-  let : ConnectedSpace (pullback (f ≫ p) y : Scheme.{u}) := hT
-  let : ConnectedSpace X := hX
-  exact connectedSpace_of_clopen_image i q i.continuous hclopen hlift
+  have : IsIntegralHom y :=
+    IsIntegralHom.SpecMap_iff.mpr (algebraMap_isIntegral_iff.mpr ⟨IsGalois.integral k⟩)
+  have hpull : IsPullback (pullback.fst (f ≫ p) y) i f q :=
+    .of_iso_pullback (by simp [i, q, e]) e.symm (pullbackRightPullbackFstIso_inv_fst p y f) rfl
+  refine connectedSpace_of_clopen_image i q i.continuous
+    (fun U hU ↦ ⟨q.isClosedMap U hU.isClosed, q.isOpenMap U hU.isOpen⟩) fun a b hab ↦ ?_
+  have hqi : f (pullback.fst (f ≫ p) y a) = q (i a) := congrArg (fun g ↦ g a) hpull.w
+  have hb : b ∈ q ⁻¹' (f '' {pullback.fst (f ≫ p) y a}) := ⟨_, rfl, hqi.trans hab.symm⟩
+  rw [← Scheme.image_preimage_eq_of_isPullback hpull] at hb
+  obtain ⟨a', _, ha'⟩ := hb
+  exact ⟨a', ha'⟩
 
-/-- Let `kbar/k` be a possibly infinite Galois extension and let `T → X` be a morphism of
-schemes over `k`. If `T_kbar` is connected and `X_kbar` is disconnected, then `X` is
-disconnected. -/
+/-- Let `kbar / k` be a Galois extension, possibly infinite, and `T ⟶ X` a morphism of schemes over
+`k`. If the base change of `T` to `kbar` is connected and that of `X` is not, then `X` is not
+connected. -/
 @[stacks 038C]
-public theorem not_connectedSpace_of_galois_baseChange
+theorem not_connectedSpace_of_galois_baseChange
     (k kbar : Type u) [Field k] [Field kbar] [Algebra k kbar] [IsGalois k kbar]
     {T X : Scheme.{u}} (f : T ⟶ X) (p : X ⟶ Spec (.of k))
     (hT : ConnectedSpace
       ((pullback (f ≫ p) (Spec.map <| ofHom <| algebraMap k kbar)) : Scheme.{u}))
     (hX : ¬ ConnectedSpace
       ((pullback p (Spec.map <| ofHom <| algebraMap k kbar)) : Scheme.{u})) :
-    ¬ ConnectedSpace X := fun h =>
-  hX (connectedSpace_baseChange_of_galois k kbar f p hT h)
+    ¬ ConnectedSpace X := fun _ ↦
+  hX (connectedSpace_baseChange_of_galois k kbar f p)
 
 end AlgebraicGeometry

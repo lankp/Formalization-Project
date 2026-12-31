@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Module/LocallyFree/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -50,34 +51,18 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 
 /-!
-# A finite flat module that is not projective
-
-Let `R = C^∞(ℝ)` be the ring of smooth functions `ℝ → ℝ` and let `I` be the ideal of those
-`f ∈ R` which vanish identically on some open neighborhood `(-ε, ε)` of `0`. The quotient
-`M = R / I` is a finite and flat `R`-module which is not projective, so "finite and flat implies
-projective" fails over a general commutative ring. In contrast, over local rings finite
-projectivity of a finite module descends along a flat local homomorphism.
+# Finite projective modules along a flat local homomorphism
 -/
-
-@[expose] public section
-
-open scoped Topology
-
-/-! ### Finite projectivity along a flat local homomorphism -/
 
 @[expose] public section
 
 open scoped TensorProduct
 
-/-- Let `R → S` be a flat local homomorphism of local rings and let `M` be a finite `R`-module.
-Then `M` is projective over `R` if and only if `S ⊗[R] M` is projective over `S`. -/
-theorem projective_iff_baseChange {R : Type*} {S : Type*} {M : Type*}
-    [CommRing R] [CommRing S] [Algebra R S]
-    [AddCommGroup M] [Module R M]
-    [IsLocalRing R] [IsLocalRing S]
-    [IsLocalHom (algebraMap R S)]
-    [Module.Flat R S]
-    [Module.Finite R M] :
+/-- Let `R → S` be a flat local homomorphism of local rings. A finite `R`-module `M` is projective
+if and only if `S ⊗[R] M` is. -/
+theorem Module.projective_iff_projective_baseChange {R : Type*} {S : Type*} {M : Type*}
+    [CommRing R] [CommRing S] [Algebra R S] [AddCommGroup M] [Module R M] [IsLocalRing R]
+    [IsLocalRing S] [IsLocalHom (algebraMap R S)] [Module.Flat R S] [Module.Finite R M] :
     Module.Projective R M ↔ Module.Projective S (S ⊗[R] M) := by
   have : Module.FaithfullyFlat R S := .of_flat_of_isLocalHom
   refine ⟨fun _ ↦ .tensorProduct, fun _ ↦ ?_⟩

@@ -2,87 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProperCoherenceWitness/ChowTwist.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.FiniteDirectImageCoherent.Basic
+public import SchemeTheory.CohomologyOfSchemes.AmpleTwistAcyclicity.Basic
+public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.NoetherianInduction
+public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.IntegralSupport
 public import SchemeTheory.CohomologyOfSchemes.LocallyProjectiveCoherentImage.Basic
 public import SchemeTheory.CohomologyOfSchemes.ProperCoherenceWitness.LerayCollapse
 public import SchemeTheory.CohomologyOfSchemes.ProperCoherentImage.ChowProjective
-public import SchemeTheory.CohomologyOfSchemes.RelativeAmpleTwistVanishing.Basic
-public import SchemeTheory.CohomologyOfSchemes.RelativeSerreVanishing.Basic
-public import SchemeTheory.ConstructionsOfSchemes.TwistInvertibleOverBase.Basic
-public import SchemeTheory.MorphismsOfSchemes.ProjectiveSpace.AmpleTwistingSheaf
+public import SchemeTheory.CohomologyOfSchemes.ProperCoherentImage.Devissage
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
 public import SchemeTheory.MorphismsOfSchemes.RelativeAmple.CompositionPermanence
-public import SchemeTheory.PropertiesOfSchemes.AmplePullback.TensorPowerTensor
 
 /-!
-# The Chow twist of an integral closed subscheme and the coherence of its higher direct images
+# Coherent modules on closed subschemes from Chow's lemma
 
-Let `f : X ⟶ S` be proper onto an affine locally Noetherian base and let `i : Z ⟶ X` be a closed
-immersion. This file carries out **steps 4 to 6 of the source's proof of [Stacks, Tag 02O5]** —
-everything about the witness sheaf of [Stacks, Tag 01YI] except the three conditions on its stalk
-at the generic point.
-
-Chow's lemma supplies a proper surjective `π : Y ⟶ Z`, an isomorphism above a dense open `U ⊆ Z`,
-with **both** `π` and `π ≫ i ≫ f` H-projective. The H-projective presentation of `π ≫ i ≫ f`
-over the affine `S` gives `ℒ = ι ^* 𝒪(1)`, relatively ample for `π ≫ i ≫ f` and hence — the base
-only getting smaller — for `π`. The vanishing theorem [Stacks, Tag 02O1] then chooses a power
-`n` with `R ᵖ π_* (𝒪_Y ⊗ ℒ ^⊗ n) = 0` for every `p > 0`, and
-
-`𝒢 = i_* π_* (𝒪_Y ⊗ ℒ ^⊗ n) = (π ≫ i)_* (𝒪_Y ⊗ ℒ ^⊗ n)`
-
-has all of its higher direct images along `f` coherent: the relative Leray collapse of
-`DCAG.AlgebraicGeometry.ProperCoherenceWitnessLeray` turns `R ᵖ (i ≫ f)_* π_* (…)` into
-`R ᵖ (π ≫ i ≫ f)_* (…)`, which is coherent by the projective case [Stacks, Tag 02O4]; the closed
-immersion is then crossed by
-`…ClosedImmersionRelativeLeray.forall_isCoherent_rightDerived_pushforward_iff`.
+Let `f : X ⟶ S` be proper over an affine locally Noetherian scheme and `Z` a closed subscheme of
+`X`.  By Chow's lemma there is a projective `π : Y ⟶ Z`, an isomorphism over a dense open, with `Y`
+projective over `S`.  By Serre vanishing there is an invertible `M` on `Y` without higher direct
+images along `π`.  Hence `Rᵖ f_* (π_* M)` is the `p`th higher direct image of `M` on `S`, which is
+coherent.
 
 ## Main results
 
-All of the following live in the namespace `AlgebraicGeometry.ProperCoherenceWitness`.
-
-* `exists_isRelativelyAmple_of_isProjectiveMorphism`: an H-projective morphism
-  onto an **affine** base carries a relatively ample invertible module, namely the pullback of
-  the hyperplane sheaf along the presentation. **Unconditional.**
-* `exists_chowTwist_forall_isCoherent`: the data above — `Y`, `π`, the dense open `U`, the twist
-  `M`, the coherence of `π_* M` and the coherence of every `R ᵖ f_* ((π ≫ i)_* M)`. Carries
-  `haffine` and nothing else.
-
-## Implementation notes
-
-**No `@[stacks 02O5]` attribute is attached to anything here**, for two reasons. The hypothesis
-`DCAG.AlgebraicGeometry.RelativeAmpleTwistVanishing.VanishingOverAffineBase` is carried — it is
-the one input of [Stacks, Tag 02O1] that is not discharged in this repository, and it is passed
-straight through, so that a proof of it turns these statements into unconditional ones by a single
-application. And the conclusion is not [Stacks, Tag 02O5]'s: what is produced here is the
-cohomological clause of the witness sheaf of
-`AlgebraicGeometry.ProperCoherenceWitness.HasGenericCoherentWitness`, not that whole predicate.
-
-**What is still owed for `HasGenericCoherentWitness`**: the three conditions at the generic point
-`ξ` of `Set.range i.base`, namely `SheafOfModules.supp 𝒢 = Set.range i.base`,
-`DCAG.ClosedImmersion.StalkKilledByMaximalIdeal 𝒢 ξ` and `Module.length … = 1`. The input this
-file hands them is the conjunction `Dense U`, `IsIso (π ∣_ U)` and `IsInvertibleModule Y M`: on
-`U` the module `π_* M` is the direct image of an invertible module along an isomorphism, hence
-invertible, and `ξ` lies in `U` because `U` is a nonempty open of the irreducible `Z`. That half
-is **not** proved here.
-
-**Only the vanishing along `π` is used, not the vanishing along `π ≫ i ≫ f`.** The source's proof
-chooses `n` killing both, because it packages the conclusion as *"the higher direct images vanish
-and the direct image is coherent"*. Here the composite's contribution is taken from
-[Stacks, Tag 02O4], which gives coherence of `R ᵖ (π ≫ i ≫ f)_*` in **every** degree with no
-vanishing needed, so one application of [Stacks, Tag 02O1] suffices.
+* `AlgebraicGeometry.ProperCoherenceWitness.exists_isRelativelyAmple_of_isProjectiveMorphism`:
+  projective morphisms have relatively ample modules.
+* `AlgebraicGeometry.ProperCoherenceWitness.exists_chowTwist_forall_isCoherent`: the module `M`.
 
 ## References
 
-* [Stacks Project, Tag 0200](https://stacks.math.columbia.edu/tag/0200)
-* [Stacks Project, Tag 01VT](https://stacks.math.columbia.edu/tag/01VT)
-* [Stacks Project, Tag 01YI](https://stacks.math.columbia.edu/tag/01YI)
-* [Stacks Project, Tag 02O1](https://stacks.math.columbia.edu/tag/02O1)
-* [Stacks Project, Tag 02O4](https://stacks.math.columbia.edu/tag/02O4)
-* [Stacks Project, Tag 02O5](https://stacks.math.columbia.edu/tag/02O5)
-* [Stacks Project, Tag 0C4L](https://stacks.math.columbia.edu/tag/0C4L)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 0200, 02O1, 02O4, 02O5, 0C4L
 -/
 
 @[expose] public section
@@ -94,7 +46,7 @@ open DCAG.AlgebraicGeometry.ClosedImmersionRelativeLeray (
   forall_isCoherent_rightDerived_pushforward_iff)
 open DCAG.AlgebraicGeometry.ProperCoherenceWitnessLeray (
   forall_isCoherent_rightDerived_pushforward_pushforward_of_isZero isCoherentPlus_of_isCoherent)
-open DCAG.AlgebraicGeometry.RelativeAmpleTwistVanishing (
+open DCAG.AlgebraicGeometry.AmpleTwistAcyclicity (
   exists_isZero_rightDerivedPlus_pushforward_tensorPowModule)
 
 universe u
@@ -103,21 +55,10 @@ namespace AlgebraicGeometry.ProperCoherenceWitness
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-! ### The relatively ample sheaf of an H-projective presentation -/
+/-! ### Ample modules for projective morphisms -/
 
-/-- **An H-projective morphism onto an affine base carries a relatively ample invertible
-module.** If `h : Y ⟶ S` is H-projective and `S` is affine, the pullback `ι ^* 𝒪(1)` of the
-hyperplane sheaf along the closed immersion `ι : Y ⟶ ℙⁿ_S` presenting `h` is invertible and ample
-relative to `h`. **No hypothesis beyond the two displayed.**
-
-Invertibility is `AlgebraicGeometry.isInvertibleModule_pullback_projectiveSpaceTwistingSheaf`.
-For relative ampleness, the presentation *is* the clause
-`DCAG.AmpleProjectiveImmersion.HasImmersionTwistOver` of [Stacks, Tag 01VS] at degree `1` —
-a closed immersion is an immersion, the two spellings of the structure morphism of `ℙⁿ_S` agree,
-and `DCAG.Ample.tensorPowModuleOneIso` identifies the first tensor power with the module
-itself — so
-`DCAG.AlgebraicGeometry.ProjectiveSpace.isRelativelyAmple_of_exists_hasImmersionTwistOver`,
-which is [Stacks, Tag 01VT] (5) ⟹ (2) with no named input left, applies. -/
+/-- A projective morphism `h : Y ⟶ S` to an affine scheme has an invertible module on `Y` that is
+ample relative to `h`: the restriction of `𝒪(1)`. -/
 theorem exists_isRelativelyAmple_of_isProjectiveMorphism {Y S : Scheme.{u}}
     [IsAffine S] (h : Y ⟶ S) (hh : IsProjectiveMorphism h) :
     ∃ L : Y.Modules, ∃ hL : IsInvertibleModule Y L,
@@ -130,80 +71,57 @@ theorem exists_isRelativelyAmple_of_isProjectiveMorphism {Y S : Scheme.{u}}
   exact DCAG.ProjectiveSpace.isRelativelyAmple_of_exists_hasImmersionTwistOver h _
     inferInstance ⟨1, le_rfl, n, ι, inferInstance, hcomm, ⟨tensorPowModuleOneIso Y _⟩⟩
 
-/-! ### The Chow twist and the coherence of its higher direct images -/
+/-! ### The module on the modification -/
 
-/-- **Steps 4 to 6 of the source's proof of [Stacks, Tag 02O5].** Let `f : X ⟶ S` be proper onto
-an affine locally Noetherian base and let `i : Z ⟶ X` be a closed immersion. Then there are a
-scheme `Y`, a **surjective** `π : Y ⟶ Z`, a **dense** open `U ⊆ Z` above which `π` is an
-**isomorphism**, and an **invertible, coherent** `𝒪_Y`-module `M`, such that `π_* M` is coherent
-and **every** higher direct image of `(π ≫ i)_* M = i_* π_* M` along `f` is coherent.
+/-- Let `π : Y ⟶ Z` be proper with `Z` Noetherian and `L` ample relative to `π`.  Then `Y` has a
+coherent invertible module, all of whose higher direct images along `π` in positive degrees are
+zero. -/
+theorem exists_isInvertibleModule_isZero_rightDerived {Y Z : Scheme.{u}} (π : Y ⟶ Z)
+    [IsNoetherian Z] [IsProper π] (L : Y.Modules) [IsInvertibleModule Y L]
+    (hL : DCAG.RelativeAmple.IsRelativelyAmple π L) :
+    ∃ M : Y.Modules, IsInvertibleModule Y M ∧ M.IsCoherent ∧ ∀ p : ℕ, 0 < p →
+      IsZero (((Scheme.Modules.pushforward π).rightDerivedPlus (p : ℤ)).obj M) := by
+  have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian π
+  have : (unitModule Y).IsCoherent :=
+    DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent Y
+  obtain ⟨n, hn⟩ :=
+    exists_isZero_rightDerivedPlus_pushforward_tensorPowModule π (unitModule Y) L hL
+  have : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+      (tensorPowModule Y L (n : ℤ)) := isInvertibleModule_tensorPowModule Y L (n : ℤ)
+  exact ⟨DCAG.RelativeVeryAmple.tensorModules Y (unitModule Y) (tensorPowModule Y L (n : ℤ)),
+    DCAG.AmplePullbackPart1.isInvertibleModule_tensorModules Y (unitModule Y)
+      (tensorPowModule Y L (n : ℤ)),
+    AlgebraicGeometry.SheafOfModules.isCoherent_tensorSheaf_of_isInvertible Y (unitModule Y)
+      (tensorPowModule Y L (n : ℤ)), fun p hp ↦ hn n p le_rfl hp⟩
 
-The module `M` is `𝒪_Y ⊗ ℒ ^⊗ n` for `ℒ` the relatively ample sheaf of the H-projective
-presentation and `n` the bound of [Stacks, Tag 02O1]; the source's `𝒢` is `(π ≫ i)_* M`.
-
-`haffine` — [Stacks, Tag 02O1] over an affine base, one degree at a time — is the single
-hypothesis, and it enters only through
-`…RelativeAmpleTwistVanishing.exists_isZero_rightDerivedPlus_pushforward_tensorPowModule`.
-Everything else is unconditional: Chow's lemma in the H-projective shape
-(`AlgebraicGeometry.ProperCoherentImage.exists_isProjectiveMorphism_chowModification_subscheme`),
-[Stacks, Tag 0C4L] for the passage from relative ampleness over `S` to relative ampleness over
-`Z`, [Stacks, Tag 02O4] for the projective case, and the two Leray collapses. -/
-theorem exists_chowTwist_forall_isCoherent
-    (haffine : DCAG.AlgebraicGeometry.RelativeAmpleTwistVanishing.VanishingOverAffineBase.{u})
-    {X S : Scheme.{u}} (f : X ⟶ S) [IsAffine S] [IsLocallyNoetherian S] [IsProper f]
-    {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] :
+/-- Let `f : X ⟶ S` be proper over an affine locally Noetherian scheme and `i : Z ⟶ X` a closed
+immersion. Then there are a surjective `π : Y ⟶ Z`, which is an isomorphism over a dense open, and a
+coherent invertible `𝒪_Y`-module `M`, such that `π_* M` and all higher direct images of
+`(π ≫ i)_* M` along `f` are coherent. -/
+theorem exists_chowTwist_forall_isCoherent {X S : Scheme.{u}} (f : X ⟶ S) [IsAffine S]
+    [IsLocallyNoetherian S] [IsProper f] {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] :
     ∃ (Y : Scheme.{u}) (π : Y ⟶ Z) (U : Z.Opens) (M : Y.Modules),
       Surjective π ∧ Dense (U : Set Z) ∧ IsIso (π ∣_ U) ∧
         IsInvertibleModule Y M ∧ M.IsCoherent ∧
         ((Scheme.Modules.pushforward π).obj M).IsCoherent ∧
         ∀ q : ℕ, (((Scheme.Modules.pushforward f).rightDerivedPlus (q : ℤ)).obj
           ((Scheme.Modules.pushforward (π ≫ i)).obj M)).IsCoherent := by
-  obtain ⟨Y, π, U, hπ, hπsurj, hprojπ, hprojcomp, hdense, hiso⟩ :=
+  obtain ⟨Y, π, U, _, hsurj, hπ, hcomp, hdense, hiso⟩ :=
     ProperCoherentImage.exists_isProjectiveMorphism_chowModification_subscheme f i
-  have hπp : IsProper π := hπ
-  have hNZ : IsNoetherian Z := ProperCoherentImage.isNoetherian_of_isProper_of_isAffine (i ≫ f)
-  have hpropercomp : IsProper (π ≫ i ≫ f) := isProper_of_isProjectiveMorphism _ hprojcomp
-  have hNY : IsNoetherian Y :=
-    ProperCoherentImage.isNoetherian_of_isProper_of_isAffine (π ≫ i ≫ f)
-  -- Step B: the relatively ample sheaf, for the composite and hence for `π`.
-  obtain ⟨L, hLinv, hLample⟩ :=
-    exists_isRelativelyAmple_of_isProjectiveMorphism (π ≫ i ≫ f) hprojcomp
-  have hLπ : DCAG.RelativeAmple.IsRelativelyAmple π L :=
-    DCAG.RelativeAmpleCompositionPermanence.isRelativelyAmple_of_comp π (i ≫ f) L hLample
-      inferInstance
-  -- Step C: the power of `ℒ` killing the positive higher direct images along `π`.
-  have hO : (unitModule Y).IsCoherent :=
-    DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent Y
-  obtain ⟨n₀, hn₀⟩ :=
-    exists_isZero_rightDerivedPlus_pushforward_tensorPowModule haffine π (unitModule Y) L hLπ
-  have hpow : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
-      (tensorPowModule Y L (n₀ : ℤ)) := isInvertibleModule_tensorPowModule Y L (n₀ : ℤ)
-  have hMcoh : (DCAG.RelativeVeryAmple.tensorModules Y (unitModule Y)
-      (tensorPowModule Y L (n₀ : ℤ))).IsCoherent :=
-    AlgebraicGeometry.SheafOfModules.isCoherent_tensorSheaf_of_isInvertible Y
-      (unitModule Y) (tensorPowModule Y L (n₀ : ℤ))
-  have hMinv : IsInvertibleModule Y (DCAG.RelativeVeryAmple.tensorModules Y (unitModule Y)
-      (tensorPowModule Y L (n₀ : ℤ))) :=
-    DCAG.AmplePullbackPart1.isInvertibleModule_tensorModules Y (unitModule Y)
-      (tensorPowModule Y L (n₀ : ℤ))
-  refine ⟨Y, π, U, DCAG.RelativeVeryAmple.tensorModules Y (unitModule Y)
-    (tensorPowModule Y L (n₀ : ℤ)), hπsurj, hdense, hiso, hMinv, hMcoh, ?_, ?_⟩
-  · -- `π_* M` is coherent: [Stacks, Tag 02O4] in degree zero.
-    have h0 := LocallyProjectiveCoherentImage.isCoherent_rightDerived_of_isProjectiveMorphism
-      π hprojπ _ hMcoh 0
-    have := h0
+  have : IsNoetherian Z := ProperCoherentImage.isNoetherian_of_isProper_of_isAffine (i ≫ f)
+  obtain ⟨L, _, hL⟩ := exists_isRelativelyAmple_of_isProjectiveMorphism (π ≫ i ≫ f) hcomp
+  obtain ⟨M, hMinv, hM, hzero⟩ := exists_isInvertibleModule_isZero_rightDerived π L
+    (DCAG.RelativeAmpleCompositionPermanence.isRelativelyAmple_of_comp π (i ≫ f) L hL inferInstance)
+  refine ⟨Y, π, U, M, hsurj, hdense, hiso, hMinv, hM, ?_, fun q ↦ ?_⟩
+  · have := LocallyProjectiveCoherentImage.isCoherent_rightDerived_of_isProjectiveMorphism π hπ M
+      hM 0
     exact DCAG.AlgebraicGeometry.CoherentDevissage.isCoherent_of_iso (R := Z.ringCatSheaf)
-      (DCAG.AlgebraicGeometry.DerivedPushforward.pushforwardRightDerivedZeroObjIso π _).symm
-  · -- Steps D and E's cohomological half.
-    intro q
-    exact isCoherentPlus_of_isCoherent f _ q ((forall_isCoherent_rightDerived_pushforward_iff i f
-      ((Scheme.Modules.pushforward π).obj _)).2
-      (forall_isCoherent_rightDerived_pushforward_pushforward_of_isZero π (i ≫ f) _
-        (fun m hm => (DCAG.DerivedIndexing.isZero_rightDerived_obj_iff _ m _).2
-          (hn₀ n₀ m le_rfl hm))
-        (fun m => LocallyProjectiveCoherentImage.isCoherent_rightDerived_of_isProjectiveMorphism
-          (π ≫ i ≫ f) hprojcomp _ hMcoh m)) q)
+      (DCAG.AlgebraicGeometry.DerivedPushforward.pushforwardRightDerivedZeroObjIso π M).symm
+  · exact isCoherentPlus_of_isCoherent f _ q ((forall_isCoherent_rightDerived_pushforward_iff i f
+      ((Scheme.Modules.pushforward π).obj M)).2
+      (forall_isCoherent_rightDerived_pushforward_pushforward_of_isZero π (i ≫ f) M
+        (fun m hm ↦ (DCAG.DerivedIndexing.isZero_rightDerived_obj_iff _ m _).2 (hzero m hm))
+        (LocallyProjectiveCoherentImage.isCoherent_rightDerived_of_isProjectiveMorphism
+          (π ≫ i ≫ f) hcomp M hM)) q)
 
 end AlgebraicGeometry.ProperCoherenceWitness
-
-end

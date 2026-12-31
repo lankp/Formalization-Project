@@ -2,29 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/SeparatedFiniteTypeOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.SeparatedFiniteTypeNoetherian
 
 /-!
-# Affine opens of objects of `FTS S`
+# Affine opens of schemes of finite type
 
-An affine open `U` of an object `X` of `AlgebraicGeometry.FTS S`, the category of [Stacks,
-Tag 0F42], over a quasi-separated base, is again an object of `FTS S`, its inclusion is a
-morphism of `FTS S`, and a morphism `f : X ⟶ Y` restricts to `U ⟶ V` whenever `U ⊆ f⁻¹(V)`.
+An affine open of an object of `FTS S`, for `S` quasi-separated, is an object of `FTS S` ([Stacks,
+Tag 0F42]).
 
 ## Main definitions
 
 * `AlgebraicGeometry.FTS.ofAffineOpen`: the affine open `U` of `X` as an object of `FTS S`.
 * `AlgebraicGeometry.FTS.ofAffineOpenι`: its inclusion into `X`.
-* `AlgebraicGeometry.FTS.homOfAffineOpens`: the restriction `U ⟶ V` of `f : X ⟶ Y`.
+* `AlgebraicGeometry.FTS.homOfAffineOpens`: the restriction `U ⟶ V` of a morphism `f : X ⟶ Y`.
 
-## Main results
+## References
 
-* `AlgebraicGeometry.FTS.ofAffineOpenι_comp`: the inclusions intertwine `f` and its restriction
-  `U ⟶ V`.
+* [Stacks Project, Tag 0F42](https://stacks.math.columbia.edu/tag/0F42)
 -/
 
 @[expose] public noncomputable section
@@ -43,7 +42,7 @@ theorem quasiCompact_ι_of_isAffineOpen (X : FTS S) {U : X.left.Opens} (hU : IsA
   have : IsAffine U.toScheme := hU
   quasiCompact_of_compactSpace _
 
-/-- **An affine open of an object of `FTS S` is an object of `FTS S`.** -/
+/-- An affine open of an object of `FTS S`, as an object of `FTS S`. -/
 abbrev ofAffineOpen (X : FTS S) (U : X.left.Opens) (hU : IsAffineOpen U) : FTS S :=
   haveI := quasiCompact_ι_of_isAffineOpen X hU
   FTS.mk (U.ι ≫ X.hom)
@@ -58,7 +57,7 @@ instance (X : FTS S) (U : X.left.Opens) (hU : IsAffineOpen U) :
     IsOpenImmersion (ofAffineOpenι X U hU).left :=
   inferInstanceAs (IsOpenImmersion U.ι)
 
-/-- **The restriction of `f : X ⟶ Y` to affine opens `U ⊆ f⁻¹(V)`**, as a morphism of `FTS S`. -/
+/-- The restriction of `f : X ⟶ Y` to affine opens `U ⊆ f⁻¹(V)`, as a morphism of `FTS S`. -/
 abbrev homOfAffineOpens {X Y : FTS S} (f : X ⟶ Y) {U : X.left.Opens} (hU : IsAffineOpen U)
     {V : Y.left.Opens} (hV : IsAffineOpen V) (hUV : U ≤ f.left ⁻¹ᵁ V) :
     ofAffineOpen X U hU ⟶ ofAffineOpen Y V hV :=
@@ -68,7 +67,7 @@ abbrev homOfAffineOpens {X Y : FTS S} (f : X ⟶ Y) {U : X.left.Opens} (hU : IsA
     congr 1
     exact Over.w f.toCommaMorphism)
 
-/-- The inclusion of `U` followed by `f` equals the restriction `U ⟶ V` of `f` followed by the
+/-- The inclusion of `U` followed by `f` is the restriction `U ⟶ V` of `f` followed by the
 inclusion of `V`. -/
 theorem ofAffineOpenι_comp {X Y : FTS S} (f : X ⟶ Y) {U : X.left.Opens} (hU : IsAffineOpen U)
     {V : Y.left.Opens} (hV : IsAffineOpen V) (hUV : U ≤ f.left ⁻¹ᵁ V) :

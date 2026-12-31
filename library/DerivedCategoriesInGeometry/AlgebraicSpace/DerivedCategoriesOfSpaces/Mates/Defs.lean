@@ -53,9 +53,9 @@ Stacks 0E55). -/
 abbrev upperTimes {X Y : Sp B S hS} (f : X ⟶ Y) :
     (Dqc Y.obj).FullSubcategory ⥤ (Dqc X.obj).FullSubcategory :=
   Duality.upperTimes f.hom ⟨X.property.1, X.property.2, Y.property.2,
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.obj.2 Y.property.2
+    isQuasiCompact_of_isQuasiCompactSpace B S hS Y.obj.2 Y.property.2
       X.property.1 f.hom.hom,
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.obj.2
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS X.obj.2
       X.property.2
       f.hom.hom⟩
 

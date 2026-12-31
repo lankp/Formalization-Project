@@ -2,42 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/Descending/ConstructibleImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
+public import Mathlib.AlgebraicGeometry.QuasiAffine
 public import Mathlib.RingTheory.Spectrum.Prime.ConstructibleSet
-public import Mathlib.Topology.Constructible
-public import SchemeTheory.LimitsOfSchemes.Perfect.Limits
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Images of the stages of an inverse system in a constructible set
+# Constructible sets as images of affine schemes
 
-In the descent situation for a directed inverse system of quasi-compact and quasi-separated
-schemes with affine transition morphisms, a locally constructible subset of one stage which
-contains the image of the limit also contains the image of every sufficiently large stage.
-The key step is that an empty fibre product over the limit is already empty over every
-sufficiently large stage.
-
-"For all sufficiently large indices" is expressed by the `Filter.atTop` filter. Since a
-transition morphism to the fixed stage needs a proof that the index is later than the fixed
-index, that proof is quantified inside the eventual assertion; its value is immaterial because
-inequalities in a preorder are propositions.
-
-## Implementation notes
-
-The constructible statement is checked on a finite cover of the fixed stage by affine opens. On
-an affine open the complement of the given set is constructible, hence the image of a morphism
-from a quasi-compact scheme (`PrimeSpectrum.exists_range_eq_of_isConstructible`), and the
-emptiness statement applies to that morphism.
-
-## References
-
-* [Stacks Project, Tag 05F3](https://stacks.math.columbia.edu/tag/05F3)
-* [Stacks Project, Tag 05F4](https://stacks.math.columbia.edu/tag/05F4)
+A constructible subset of an affine scheme is the image of a morphism from an affine scheme.
 -/
 
 @[expose] public section
@@ -70,5 +46,3 @@ lemma exists_affine_scheme_with_range {X : Scheme.{u}} [IsAffine X] {s : Set X}
     _ = s := by ext x; simp [e]
 
 end AlgebraicGeometry
-
-end

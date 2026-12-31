@@ -1,178 +1,74 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Limits/GlobalFunctionsColimit.lean
+StacksFrontier/AlgebraicGeometry/Spaces/Limits/GlobalFunctionsColimit.lean and
+StacksFrontier/AlgebraicGeometry/Spaces/Limits/StructureSectionsColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: split in two; reduced to the declarations that this library needs; names of
-modules.
+Changed by Pat Lank: revised to the conventions of this library; two files joined and revised;
+reduced to the declarations that this library needs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.AffineBaseCoveringSieveDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.AffineBaseCoveringSieveStepOne
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.CandidateEtaleDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Groupoids.GroupActionRelation
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.AbsolutelyQuasiSeparatedAffine
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.LocalOnSource.SchemeCoverings
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcMorphismDescent
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AffineChartSystem
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescentToLimitSituation
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.GlobalFunctionsMap
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.LimitPreservingOfFinitePresentation
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.RelativeLimitApproximation
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SectionsColimitDescent
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.Perfect.Limits
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.StructureSectionsColimit
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedPermanence
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyClosed
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GlobalSectionsAlgebra
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.LimitDerivedHom
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.GlobalFunctionsAtlas
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.GlobalFunctionsMap
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.InverseSystemSpaces
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedFibreProducts
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringBaseChange
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringComposition
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.FppfCoverings
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.GlobalFunctionsAffineLine
+public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
+public import Preliminaries.CohomologyOnSites.TorAmplitude.Defs
+public import Preliminaries.Topology.Noetherian.Defs
+public import Preliminaries.Topology.Noetherian.LocallyConnected
+public import SchemeTheory.Descent.AffineFlatChartCandidate
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.Cancellation
 
 /-!
-# Global functions on a limit of algebraic spaces: Stacks 07SI for the structure sheaf
+# Global functions on a limit of algebraic spaces
 
-Stacks 07SI reads, verbatim:
-
-> Notation and assumptions as in Situation 084R. Suppose that `ℱ₀` is a quasi-coherent sheaf
-> on `X₀`. Set `ℱᵢ = f_{0i}^*ℱ₀` for `i ≥ 0` and set `ℱ = f_0^*ℱ₀`. Then
-> `Γ(X, ℱ) = colim_{i ≥ 0} Γ(Xᵢ, ℱᵢ)`.
-
-Stacks 07SQ consumes exactly one instance of it, the one with `ℱ₀ = 𝒪_{X₀}`: the ring
-`A = Γ(X, 𝒪_X)` is the directed colimit of the rings `Aᵢ = Γ(Xᵢ, 𝒪_{Xᵢ})`. **This file states
-that instance**, on the situation Stacks 07SQ is to be stated on, and records which of its
-clauses follow formally and which do not.
-
-The coefficient being the structure sheaf is a genuine simplification and not merely a special
-case. For a general `ℱ₀` the transition maps `Γ(Xᵢ, ℱᵢ) → Γ(Xⱼ, ℱⱼ)` are built from the
-inverse-image comparison `AlgebraicGeometry.Space.modulePullbackCompIso` and compose only up to
-a canonical isomorphism, which is why
-`AlgebraicGeometry.Space.LimitSituation.IsSectionsColimit` in
-`library/AlgebraicSpaceTheory/LimitsOfAlgebraicSpaces/SectionsColimitDescent.lean` is stated
-elementwise over maps carrying their own coherence. For the structure sheaf the transition maps
-are `AlgebraicGeometry.Space.globalFunctionsMap`, which is *strictly* functorial
-(`AlgebraicGeometry.Space.globalFunctionsMap_comp`), so the system is an honest diagram and the
-compatibility clause is a one-line consequence. That is `ι_trans_globalFunctionsMap` below.
+Let `X = lim X_i` be a directed limit of quasi-compact and quasi-separated algebraic spaces with
+affine transition morphisms.  Then `Γ(X, 𝒪_X) = colim Γ(X_i, 𝒪_{X_i})`: global functions are the
+morphisms to the affine line, which is of finite presentation over `S`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.DescentSituation.stage`,
-  `AlgebraicGeometry.Space.DescentSituation.limitSpace`,
-  `AlgebraicGeometry.Space.DescentSituation.transition` and
-  `AlgebraicGeometry.Space.DescentSituation.projection` read a descent situation in the
-  category of algebraic spaces over the base, as
-  `AlgebraicGeometry.Space.LimitSituation` is already read in
-  `library/AlgebraicSpaceTheory/LimitsOfAlgebraicSpaces/SectionsColimitDescent.lean`.
-* `AlgebraicGeometry.Space.DescentSituation.IsGlobalFunctionsColimit` is **the assertion of
-  Stacks 07SI for the structure sheaf**: that the rings of global regular functions of the
-  stages have the ring of global regular functions of the limit as their filtered colimit,
-  along `AlgebraicGeometry.Space.globalFunctionsMap`, taken elementwise as
-  `DCAG.IsStagesColimit`.
+* `AlgebraicGeometry.Space.affineLineToBase`: the morphism `𝔸¹_S ⟶ S`.
+* `AlgebraicGeometry.Space.DescentSituation.IsGlobalFunctionsColimit`: the rings `Γ(X_i, 𝒪_{X_i})`
+  have the colimit `Γ(X, 𝒪_X)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.DescentSituation.projection_comp_transition` — a projection followed
-  by a transition morphism is a projection, in the category of algebraic spaces.
-* `AlgebraicGeometry.Space.DescentSituation.ι_trans_globalFunctionsMap` — **the compatibility
-  clause of Stacks 07SI for the structure sheaf**, proved: the maps to the limit are compatible
-  with the transition maps.
-* `AlgebraicGeometry.Space.DescentSituation.isGlobalFunctionsColimit_iff` — the assertion,
-  unfolded into the three clauses, one of which is the previous result, so that the two that
-  remain are visible as statements rather than as a name.
-* `AlgebraicGeometry.Space.DescentSituation.ringPackage_of_isGlobalFunctionsColimit` — the
-  assertion is exactly the hypothesis package the commutative-algebra core of Stacks 07SQ
-  takes.
-* `AlgebraicGeometry.Space.DescentSituation.isGlobalFunctionsColimit` — **the assertion
-  itself**, for an index set in the universe of the site under the size hypothesis of Stacks
-  07SF. It is the base's
-  `AlgebraicGeometry.Space.DescentSituation.isStagesColimit_globalFunctions` of
-  `library/AlgebraicSpaceTheory/LimitsOfAlgebraicSpaces/StructureSectionsColimit.lean`, read in the
-  spelling of this file.
-
-## What this file does and does not prove
-
-**Stacks 07SI for the structure sheaf is proved here**, as
-`AlgebraicGeometry.Space.DescentSituation.isGlobalFunctionsColimit`, for an index set lying in
-the universe of the site and under the size hypothesis `#I < B.cutoff.ord.cof` of Stacks 07SF.
-The proof is the base's
-`AlgebraicGeometry.Space.DescentSituation.isStagesColimit_globalFunctions`, whose two
-substantive clauses are instances of the approximation of morphisms into the affine line
-described below.
-
-**No `@[stacks 07SI]` attribute appears here.** Stacks 07SI asserts the colimit for an arbitrary
-quasi-coherent `ℱ₀`, and what is proved here is the case `ℱ₀ = 𝒪_{X₀}` — the case Stacks 07SQ
-consumes, and the only one — so the tag would overclaim. Stacks 07SQ itself is proved from this
-file in
-`StacksFrontier/AlgebraicGeometry/Spaces/DescendingProperties/AffineStage.lean` and carries its tag
-there, on `AlgebraicGeometry.Space.DescentSituation.exists_isAffineSpace_system_obj`.
-
-*What the rest of the library already supplies.* The relation system and the equalizer
-presentations are both available:
-
-* The **relation system exists**. `AlgebraicGeometry.Space.LimitSituation.chartSystem` builds
-  `j ↦ Xⱼ ×_{X₀} V` for an *arbitrary* affine scheme-valued point `V ⟶ X₀` — it asks neither
-  étaleness nor surjectivity — and
-  `AlgebraicGeometry.Space.LimitSituation.chartLimitBridge` is its limit. Applied to
-  `R₀ = U₀ ×_{X₀} U₀` it is the relation system, `R₀` being affine at a separated stage by
-  `AlgebraicGeometry.Space.LimitSituation.exists_affine_relationChart_of_isAbsolutelySeparated`.
-  Both live in `library/AlgebraicSpaceTheory/LimitsOfAlgebraicSpaces/SeparatedRelationSystem.lean`.
-* **Both equalizer presentations exist**, for the structure sheaf:
-  `AlgebraicGeometry.Space.LimitSituation.chartEqualizerPresentation` stagewise and
-  `AlgebraicGeometry.Space.LimitSituation.chartLimitEqualizerPresentation` at the limit, in
-  `library/AlgebraicSpaceTheory/LimitsOfAlgebraicSpaces/ChartLimitEqualizerPresentation.lean`, built
-  on
-  `AlgebraicGeometry.Space.structureSectionsEquivEqualizer` (Stacks 03M8 for the structure
-  sheaf) in `StacksFrontier/AlgebraicGeometry/Spaces/Limits/StructureSectionsEqualizer.lean`.
-* So on the **module route** — the route through
-  `AlgebraicGeometry.Space.LimitSituation.IsSectionsColimit` at
-  `SheafOfModules.unit (structureRingSheaf …)` — Stacks 07SI for the structure sheaf is reduced
-  to exactly two naturality statements, `he` and `heT`, by
-  `AlgebraicGeometry.Space.LimitSituation.isSectionsColimit_of_naturality_of_unit`. Those two
-  are blocked on one coherence fact: that the components of
-  `AlgebraicGeometry.Space.modulePullbackUnitIso` are compatible with
-  `AlgebraicGeometry.Space.modulePullbackCompIso`, which is unavailable because the former is
-  built by `CategoryTheory.CorepresentableBy.uniqueUpToIso` and so is characterised only
-  through a corepresentability bijection.
-
-*Why this file takes the other route.* That coherence obligation is an artefact of expressing
-the structure sheaf inside the module formalism. `IsGlobalFunctionsColimit` does not: its
-transition maps are `AlgebraicGeometry.Space.globalFunctionsMap`, which is strictly functorial,
-so there is no comparison isomorphism to be coherent about and no analogue of `he`/`heT` arises.
-What that route needs instead is the compatibility of chart restriction with
-`globalFunctionsMap`, which is `globalFunctionsMap_val` above — **proved**, and the one input
-the separation clause needs.
-
-*The route, and the single statement it reduces to.* Global regular functions on an algebraic
-space **are** its morphisms to the affine line, naturally in the space:
-`AlgebraicGeometry.Space.globalFunctionsHomEquiv` and
-`AlgebraicGeometry.Space.globalFunctionsHomEquiv_natural` in
-`TopologiesOnAlgebraicSpaces/Spaces/Topologies/BigEtaleStructureSheaf.lean`. So
-`IsGlobalFunctionsColimit` *is* the assertion
-`Hom(X, 𝔸¹_S) = colim Hom(Xᵢ, 𝔸¹_S)` for `X = lim Xᵢ`, and both of its clauses are instances
-of morphisms out of a limit into a fixed target. Both are proved, unconditionally, in
-`library/AlgebraicSpaceTheory/LimitsOfAlgebraicSpaces/RelativeLimitApproximation.lean`:
-`AlgebraicGeometry.Space.exists_stage_map_of_relativelyLimitPreserving` is the surjectivity
-clause and `AlgebraicGeometry.Space.exists_stage_eq_of_relativelyLimitPreserving` the
-separation clause, for a target locally of finite presentation, over hypotheses that are the
-fields of `AlgebraicGeometry.Space.DescentSituation` together with the size bound
-`#I < B.cutoff.ord.cof`.
-
-The target hypothesis those two results ask of `𝔸¹_S` is
-`AlgebraicGeometry.Space.isLocallyOfFinitePresentation_affineLineToBase`, in
-`library/AlgebraicSpaceTheory/LimitsOfAlgebraicSpaces/StructureSectionsColimit.lean` alongside the
-colimit
-statement itself.
-
-*The chart-system route, which this file does not take.* The chart system
-(`AlgebraicGeometry.Space.LimitSituation.chartSystem`, `.stagesSchemeDiagram`,
-`.isLimit_stagesSchemeCone`), the relation system, both equalizer presentations and the affine
-and qcqs cases of Stacks 01Z0 would give the two clauses by the source's own argument, and
-`globalFunctionsMap_val_of_chartHom` above is the step of it that intertwines chart
-restriction with `globalFunctionsMap` across the system's Cartesian squares. That route is
-left in place and is not needed; it would additionally require injectivity of chart
-restriction at a surjective étale chart in the `globalFunctions'` spelling, for which
-`AlgebraicGeometry.Space.injective_globalFunctionsChartRestriction_of_isSurjective` is stated
-in the `AlgebraicGeometry.Space.globalFunctions` spelling, the two not being known here to be
-interchangeable.
+* `isGlobalFunctionsColimit_of_siteContainsBaseChangeLimits`, in the namespace
+  `AlgebraicGeometry.Space.DescentSituation`
+* `AlgebraicGeometry.Space.DescentSituation.isGlobalFunctionsColimit`: the same for an index set
+  that is small for the site.
 
 ## References
 
-* [Stacks Project, Tag 07SI](https://stacks.math.columbia.edu/tag/07SI)
-* [Stacks Project, Tag 07SQ](https://stacks.math.columbia.edu/tag/07SQ)
-* [Stacks Project, Tag 084R](https://stacks.math.columbia.edu/tag/084R)
-* [Stacks Project, Tag 01Z0](https://stacks.math.columbia.edu/tag/01Z0)
+* [Stacks Project, Tag 07SI](https://stacks.math.columbia.edu/tag/07SI): for every quasi-coherent
+  module; here the module is `𝒪`.
+* [Stacks Project, Tag 0CP4](https://stacks.math.columbia.edu/tag/0CP4)
 -/
 
-@[expose] public noncomputable section
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Cardinal Opposite
 
@@ -180,36 +76,35 @@ universe v u
 
 namespace AlgebraicGeometry.Space
 
-/-! ### Chart restriction against pullback of global functions -/
+/-! ### The affine line -/
 
-section ChartCompatibility
+section AffineLine
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-end ChartCompatibility
+/-- The morphism `𝔸¹_S ⟶ S` in the big fppf site over `S`. -/
+noncomputable def affineLineToBase :
+    affineLineBigFppfOver B S hS ⟶ baseTerminal B S hS :=
+  Over.homMk (affineLineBigFppfOver B S hS).hom (Category.comp_id _)
+
+/-- The affine line over `S` is locally of finite presentation over `S`. -/
+theorem isLocallyOfFinitePresentation_affineLineToBase :
+    IsLocallyOfFinitePresentation B S hS (yoneda.map (affineLineToBase B S hS)) :=
+  holdsOnEveryEtaleChart_yoneda_map B S hS
+    LocallyOfFinitePresentation.isEtaleLocalOnSourceAndTarget _
+    (inferInstanceAs (LocallyOfFinitePresentation (AffineSpace PUnit.{u + 1} S ↘ S)))
+
+end AffineLine
 
 namespace DescentSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type v} [Preorder I] [IsDirected I (· ≤ ·)]
-  (D : DescentSituation B S hS hZ I)
 
-/-! ### The assertion of Stacks 07SI for the structure sheaf -/
+section Definition
 
-/-- **The assertion of Stacks 07SI for the structure sheaf.** In Situation 084R, the ring of
-global regular functions of the limit is the filtered colimit of the rings of global regular
-functions of the stages, along `AlgebraicGeometry.Space.globalFunctionsMap`, taken elementwise
-as `DCAG.IsStagesColimit`.
+variable {I : Type v} [Preorder I] [IsDirected I (· ≤ ·)] (D : DescentSituation B S hS I)
 
-The colimit is taken over the whole index set rather than over the stages at or beyond the
-chosen index, as the source takes it. Those agree: the source restricts to `i ≥ 0` only because
-its coefficient `ℱᵢ = f_{0i}^*ℱ₀` is defined only there, and the structure sheaf is defined at
-every stage. The index set of a descent situation is directed, so the restriction would in any
-case change nothing.
-
-This **is proved in this library**, under the size hypothesis of Stacks 07SF and for an index
-set lying in the universe of the site:
-`AlgebraicGeometry.Space.DescentSituation.isGlobalFunctionsColimit`, at the end of this file. -/
+/-- The ring `Γ(X, 𝒪_X)` of the limit is the filtered colimit of the rings `Γ(X_i, 𝒪_{X_i})`. -/
 def IsGlobalFunctionsColimit : Prop :=
   DCAG.IsStagesColimit
     (G := fun i : I => globalFunctions' B S hS (D.stage i).obj)
@@ -217,53 +112,8 @@ def IsGlobalFunctionsColimit : Prop :=
     (fun _ _ h s => globalFunctionsMap B S hS (D.transition h) s)
     (fun i s => globalFunctionsMap B S hS (D.projection i) s)
 
-/-- **The compatibility clause of Stacks 07SI for the structure sheaf.** Pulling a global
-regular function on a stage back to a later stage and then to the limit is pulling it back to
-the limit.
-
-This is the one clause of the assertion that is formal, and it is formal because pullback of
-global regular functions is *strictly* functorial: it is
-`AlgebraicGeometry.Space.globalFunctionsMap_comp` applied to
-`AlgebraicGeometry.Space.DescentSituation.projection_comp_transition`. For a general
-quasi-coherent coefficient the corresponding maps compose only up to the comparison
-`AlgebraicGeometry.Space.modulePullbackCompIso` and the clause is not formal. -/
-theorem ι_trans_globalFunctionsMap {i j : I} (h : i ≤ j)
-    (s : globalFunctions' B S hS (D.stage i).obj) :
-    globalFunctionsMap B S hS (D.projection j)
-        (globalFunctionsMap B S hS (D.transition h) s)
-      = globalFunctionsMap B S hS (D.projection i) s := by
-  rw [← RingHom.comp_apply, ← globalFunctionsMap_comp, D.projection_comp_transition h]
-
-/-- **The assertion of Stacks 07SI for the structure sheaf, unfolded into its three clauses**,
-the first of which is `AlgebraicGeometry.Space.DescentSituation.ι_trans_globalFunctionsMap` and
-therefore holds. What the assertion still asks for is the other two: that every global regular
-function on the limit comes from a stage, and that a global regular function on a stage which
-vanishes on the limit already vanishes at a later stage. -/
-theorem isGlobalFunctionsColimit_iff :
-    D.IsGlobalFunctionsColimit ↔
-      ((∀ t : globalFunctions' B S hS D.limitSpace.obj,
-          ∃ (i : I) (s : globalFunctions' B S hS (D.stage i).obj),
-            globalFunctionsMap B S hS (D.projection i) s = t) ∧
-        ∀ (i : I) (s s' : globalFunctions' B S hS (D.stage i).obj),
-          globalFunctionsMap B S hS (D.projection i) s
-              = globalFunctionsMap B S hS (D.projection i) s' →
-            ∃ (j : I) (h : i ≤ j),
-              globalFunctionsMap B S hS (D.transition h) s
-                = globalFunctionsMap B S hS (D.transition h) s') := by
-  refine ⟨fun h => ⟨h.exists_stage, h.exists_trans_eq⟩, fun ⟨hs, ht⟩ => ?_⟩
-  exact ⟨fun _ _ h s => D.ι_trans_globalFunctionsMap h s, hs, ht⟩
-
-/-- **Stacks 07SI for the structure sheaf is exactly the hypothesis package of the
-commutative-algebra core of Stacks 07SQ.** The three clauses `hφ`, `hsurj` and `hzero` taken as
-hypotheses by `MvPolynomial.exists_ge_etale_quotient_of_directed`,
-`MvPolynomial.exists_ge_isUnit_detJacobian_of_directed` and
-`MvPolynomial.exists_ge_surjective_comap_quotient_of_directed` — steps (2), (3) and (4) of the
-proof of Stacks 07SQ, proved unconditionally in `StacksFrontier/RingTheory/` for an arbitrary
-directed system of rings satisfying them — are supplied by this assertion and by nothing else
-that is missing.
-
-This is the precise sense in which Stacks 07SI for the structure sheaf is the whole of what
-Stacks 07SQ still lacks. -/
+/-- If `Γ(X, 𝒪_X) = colim Γ(X_i, 𝒪_{X_i})`, the restrictions are compatible, every function on `X`
+comes from some `X_i`, and a function on `X_i` that vanishes on `X` vanishes on some `X_j`. -/
 theorem ringPackage_of_isGlobalFunctionsColimit (h : D.IsGlobalFunctionsColimit) :
     (∀ (i j : I) (hij : i ≤ j) (s : globalFunctions' B S hS (D.stage i).obj),
         globalFunctionsMap B S hS (D.projection j)
@@ -275,33 +125,49 @@ theorem ringPackage_of_isGlobalFunctionsColimit (h : D.IsGlobalFunctionsColimit)
       ∀ (i : I) (s : globalFunctions' B S hS (D.stage i).obj),
         globalFunctionsMap B S hS (D.projection i) s = 0 →
           ∃ (j : I) (hij : i ≤ j), globalFunctionsMap B S hS (D.transition hij) s = 0 :=
-  ⟨fun _ _ hij s => D.ι_trans_globalFunctionsMap hij s, h.exists_stage,
-    DCAG.IsStagesColimit.hzero h⟩
+  ⟨h.ι_trans, h.exists_stage, DCAG.IsStagesColimit.exists_map_eq_zero h⟩
 
-/-! ### The assertion, from Stacks 07SI for the structure sheaf -/
+end Definition
 
-section Wiring
+variable {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] (D : DescentSituation B S hS I)
 
-variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
-  (D : DescentSituation B S hS hZ I)
+/-- Let `X = lim X_i` be a directed limit of quasi-compact and quasi-separated algebraic spaces with
+affine transition morphisms, such that the limits of the affine charts lie in the site.  Then
+`Γ(X, 𝒪_X) = colim Γ(X_i, 𝒪_{X_i})`. -/
+theorem isGlobalFunctionsColimit_of_siteContainsBaseChangeLimits
+    (hconv : SiteContainsBaseChangeLimits B S hS D.system) : D.IsGlobalFunctionsColimit := by
+  have : Nonempty I := ⟨D.base⟩
+  have hT := isTerminalYonedaTerminalObj B S hS
+  have hφ := isLocallyOfFinitePresentation_affineLineToBase B S hS
+  refine ⟨fun i j h s ↦ ?_, fun t ↦ ?_, fun i s s' h ↦ ?_⟩
+  · rw [← RingHom.comp_apply, ← globalFunctionsMap_comp, D.projection_comp_transition h]
+  · obtain ⟨j, -, g, hg, -⟩ := exists_stage_map_of_siteContainsBaseChangeLimits D.isLimit hconv
+      (fun i ↦ D.algebraicSpace i.unop) (fun i ↦ D.quasiCompact i.unop) D.transition_affine
+      (affineLineSpace B S hS).property (terminalSpace B S hS).property _ hφ
+      (fun i ↦ D.quasiSeparated i.unop) (globalFunctionsHomEquiv B S hS D.limitSpace t).hom
+      (hT.from (D.system.obj (op D.base))) (hT.hom_ext _ _)
+    refine ⟨j.unop, (globalFunctionsHomEquiv B S hS (D.stage j.unop)).symm
+      (ObjectProperty.homMk g), (globalFunctionsHomEquiv B S hS D.limitSpace).injective ?_⟩
+    rw [globalFunctionsHomEquiv_natural, Equiv.apply_symm_apply]
+    exact ObjectProperty.hom_ext _ hg
+  · have hlim : D.projection i ≫ globalFunctionsHomEquiv B S hS (D.stage i) s =
+        D.projection i ≫ globalFunctionsHomEquiv B S hS (D.stage i) s' := by
+      rw [← globalFunctionsHomEquiv_natural, ← globalFunctionsHomEquiv_natural, h]
+    obtain ⟨j, m, hm⟩ := exists_stage_eq_of_siteContainsBaseChangeLimits D.isLimit hconv
+      (fun i ↦ D.algebraicSpace i.unop) (fun i ↦ D.quasiCompact i.unop) D.transition_affine
+      (affineLineSpace B S hS).property (terminalSpace B S hS).property _ hφ _ _
+      (hT.hom_ext _ _) (congrArg (·.hom) hlim)
+    refine ⟨j.unop, leOfHom m.unop, (globalFunctionsHomEquiv B S hS (D.stage j.unop)).injective ?_⟩
+    rw [globalFunctionsHomEquiv_natural, globalFunctionsHomEquiv_natural]
+    exact ObjectProperty.hom_ext _ hm
 
-/-- **Stacks 07SI for the structure sheaf**, for a descent situation whose index set lies in
-the universe of the site: the ring of global regular functions of the limit is the filtered
-colimit of the rings of global regular functions of the stages.
-
-This is `AlgebraicGeometry.Space.DescentSituation.isStagesColimit_globalFunctions` of
-`library/AlgebraicSpaceTheory/LimitsOfAlgebraicSpaces/StructureSectionsColimit.lean`: `stage`,
-`limitSpace`, `transition` and `projection` unfold to its spelling. The hypothesis `hI` is the
-size bound of Stacks 07SF. -/
-theorem isGlobalFunctionsColimit (hI : #I < B.cutoff.ord.cof) :
-    D.IsGlobalFunctionsColimit :=
-  D.isStagesColimit_globalFunctions hI
-
-end Wiring
+/-- `Γ(X, 𝒪_X) = colim Γ(X_i, 𝒪_{X_i})` for an index set of cardinality below the cofinality of the
+bound of the site. -/
+theorem isGlobalFunctionsColimit (hI : #I < B.cutoff.ord.cof) : D.IsGlobalFunctionsColimit :=
+  D.isGlobalFunctionsColimit_of_siteContainsBaseChangeLimits <|
+    have : Nonempty I := ⟨D.base⟩
+    IsSiteSmall.siteContainsBaseChangeLimits B S hS D.system (IsSiteSmall.of_lt_cof_op hI)
 
 end DescentSituation
 
 end AlgebraicGeometry.Space
-
-end

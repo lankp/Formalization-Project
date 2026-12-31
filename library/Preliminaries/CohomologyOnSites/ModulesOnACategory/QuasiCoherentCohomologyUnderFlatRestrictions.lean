@@ -2,73 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/ModulesOnACategory/QuasiCoherentCohomologyUnderFlatRestrictions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.RingTheory.RingHom.Flat
-public import Preliminaries.Tags.StacksAttribute
-import Preliminaries.DerivedCategories.Sites.Simplicial.DerivedSystem
-public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite
-public import Preliminaries.CohomologyOnSites.ModulesOnACategory.BrownRepresentability
-public import Preliminaries.CohomologyOnSites.ModulesOnACategory.QuasiCoherenceOnAChaoticSite
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Int
+public import Mathlib.CategoryTheory.Limits.Shapes.CombinedProducts
+public import Mathlib.CategoryTheory.Sites.Abelian
 public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.CohomologyOnSites.ModulesOnACategory.QuasiCoherenceOnAChaoticSite
+public import Preliminaries.CohomologyOnSites.ModulesOnACategory.QuasiCoherentObjects
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorsTriangle
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.ModulesOnSites.Colimits
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleAdjunction
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Quasi-coherent cohomology of derived modules on a category
+# Quasi-coherent objects and quasi-coherent cohomology
 
-Let `C` be a category viewed as a site with the chaotic topology and let `O` be a sheaf of rings
-on `C`.  The subcategory `QC(O) ⊆ D(O)` consists of the objects `K` for which every canonical
-derived base-change map `RΓ(V, K) ⊗^L_{O(V)} O(U) ⟶ RΓ(U, K)` is an isomorphism, while
-`D_QCoh(O) ⊆ D(O)` consists of the objects all of whose cohomology sheaves are quasi-coherent.
-When all restriction homomorphisms `O(V) → O(U)` of `O` are flat the two subcategories agree.
-
-The reason is that for a flat restriction homomorphism derived base change is exact, so it
-commutes with cohomology: the canonical map on `K` is an isomorphism exactly when the canonical
-map `H^n(K)(V) ⊗_{O(V)} O(U) ⟶ H^n(K)(U)` of sections is an isomorphism for every `n`.  The
-latter condition on a module is quasi-coherence on the chaotic site.
-
-## Main definitions
-
-* `DCAG.ModulesOnACategory.QuasiCoherentCohomology.hasQuasicoherentCohomology`: the object
-  condition cutting out `D_QCoh(O)`, namely that every cohomology sheaf is quasi-coherent in the
-  sense of `SheafOfModules.IsQuasicoherentOnSite`.
+Let `C` be a category with the chaotic topology and `O` a sheaf of commutative rings on `C`. If the
+restriction maps of `O` are flat, then `QC(O)` is the category of the objects of `D(O)` with
+quasi-coherent cohomology sheaves.
 
 ## Main results
 
-* `DCAG.ModulesOnACategory.QuasiCoherentCohomology.isQC_iff_hasQuasicoherentCohomology`: on a
-  ringed site with the chaotic topology and flat restriction homomorphisms, `QC(O)` and
-  `D_QCoh(O)` have the same objects.
-
-## Implementation notes
-
-The cohomology sheaves of an object of `D(O)` are produced as presheaves of modules, and the
-sheaf condition is carried as an existential in `hasQuasicoherentCohomology`.  On the chaotic
-site it is automatic, by `CategoryTheory.Presheaf.isSheaf_bot`, so the existential costs
-nothing; keeping it rather than substituting that proof means the predicate is stated for an
-arbitrary site and does not transport the cohomology presheaf along the hypothesis `J = ⊥`.
-
-The derived base-change datum of `QuasiCoherentEquivalence.BaseChangeData` is a parameter, as
-it is for `QuasiCoherentEquivalence.IsQC`; a left adjoint of derived restriction of scalars is
-unique up to unique isomorphism, so the condition does not depend on the choice, and the proof
-establishes that independence where it is needed.  Derived base change is compared with the
-extension of scalars whose exactness flatness supplies, and the comparison criterion behind
-the main result quantifies over an arbitrary exact left adjoint of restriction of scalars
-rather than naming `ModuleCat.extendScalars`, so that commutativity of the section rings is
-used only where the structure sheaf really is a sheaf of commutative rings.
-
-Quasi-coherence of the cohomology sheaves is taken from
-`DCAG.ModulesOnACategory.isQuasicoherentOnSite_iff_isUniversalArrow`, which states it as the
-universal property of the restriction maps; `CategoryTheory.Functor.isUniversalArrow_iff_isIso`
-turns that into invertibility of the base-change map of sections.
+* `DCAG.ModulesOnACategory.QuasiCoherentCohomology.isIso_comparison_iff`: over an exact base change
+  the comparison map is an isomorphism if and only if it is one on cohomology.
+* `DCAG.ModulesOnACategory.QuasiCoherentCohomology.isQC_iff_hasQuasicoherentCohomology`:
+  [Stacks, Tag 0GZR].
 
 ## References
 
 * [Stacks Project, Tag 0GZR](https://stacks.math.columbia.edu/tag/0GZR)
-* [Stacks Project, Tag 0GYV](https://stacks.math.columbia.edu/tag/0GYV)
-* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 -/
 
 @[expose] public noncomputable section
@@ -84,10 +61,9 @@ section Mate
 
 variable {A B : Type*} [Category A] [Category B]
 
-/-- Whether the adjoint transpose of a morphism `f : X ⟶ G.obj Y` is an isomorphism does not
-depend on which left adjoint of `G` is used to form it: two left adjoints of `G` are canonically
-isomorphic, and the two transposes differ by that isomorphism. -/
-public lemma isIso_homEquiv_symm_iff {F F' : A ⥤ B} {G : B ⥤ A} (adj : F ⊣ G) (adj' : F' ⊣ G)
+/-- Let `F` and `F'` be left adjoint to `G`. The transpose of a morphism `X ⟶ G Y` under one
+adjunction is an isomorphism if and only if that under the other is. -/
+lemma isIso_homEquiv_symm_iff {F F' : A ⥤ B} {G : B ⥤ A} (adj : F ⊣ G) (adj' : F' ⊣ G)
     {X : A} {Y : B} (f : X ⟶ G.obj Y) :
     IsIso ((adj.homEquiv X Y).symm f) ↔ IsIso ((adj'.homEquiv X Y).symm f) := by
   have h : (adj.homEquiv X Y).symm f =
@@ -107,9 +83,8 @@ section Derived
 variable {A B : Type*} [Category A] [Abelian A] [HasDerivedCategory A]
   [Category B] [Abelian B] [HasDerivedCategory B]
 
-/-- A component of `derivedNatTrans _ _ α` is an isomorphism exactly when `α` is an isomorphism
-on every cohomology object: the derived category detects isomorphisms through cohomology, and an
-exact functor computes the cohomology of a complex objectwise. -/
+/-- The morphism of derived functors that `α : F ⟶ G` induces is an isomorphism at `K` if and only
+if `α` is one at every cohomology object of `K`. -/
 private lemma isIso_mapDerivedNatTrans_iff {F G : A ⥤ B} [F.Additive] [G.Additive]
     [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     [PreservesFiniteLimits G] [PreservesFiniteColimits G] (α : F ⟶ G) (K : DerivedCategory A) :
@@ -131,14 +106,11 @@ private lemma isIso_mapDerivedNatTrans_iff {F G : A ⥤ B} [F.Additive] [G.Addit
   rw [hn]
   change IsIso (ShortComplex.homologyMap
     (((DerivedCategory.Q.objPreimage K).sc n).mapNatTrans α)) ↔ _
-  rw [ShortComplex.homologyMap_mapNatTrans]
-  simp only [isIso_comp_left_iff, isIso_comp_right_iff]
-  rfl
+  rw [ShortComplex.homologyMap_mapNatTrans, isIso_comp_left_iff, isIso_comp_right_iff]
+  exact Iff.rfl
 
-/-- The adjoint transpose, for the derived form of an adjunction, of a morphism
-`Q(f) ≫ G.mapDerivedCategoryFactors.inv` coming from a morphism `f` of complexes: it is the
-image under `Q` of the adjoint transpose of `f`, up to the canonical factorization of the derived
-functor of the left adjoint. -/
+/-- The transpose of a morphism of complexes under the derived adjunction is the image of its
+transpose under the adjunction on complexes. -/
 private lemma mapDerivedCategory_homEquiv_symm {F : A ⥤ B} {G : B ⥤ A} [F.Additive] [G.Additive]
     [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     [PreservesFiniteLimits G] [PreservesFiniteColimits G] (adj : F ⊣ G)
@@ -166,11 +138,10 @@ variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ RingCat.{r})
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The canonical base-change map on sections: for `a : V ⟶ U` in `Cᵒᵖ` and a left adjoint `E`
-of restriction of scalars along `O(V) → O(U)`, the adjoint transpose of the restriction map
-`M(V) ⟶ M(U)`, natural in the presheaf of modules `M`.  For `E` the extension of scalars this is
-the map `M(V) ⊗_{O(V)} O(U) ⟶ M(U)`. -/
-public def sectionsBaseChange {U V : Cᵒᵖ} (a : V ⟶ U)
+/-- The base change map on sections `M(V) ⊗_{O(V)} O(U) ⟶ M(U)` for `a : V ⟶ U` in `Cᵒᵖ`, natural in
+`M`: the adjoint transpose of the restriction map. Any left adjoint of restriction of scalars can be
+used. -/
+def sectionsBaseChange {U V : Cᵒᵖ} (a : V ⟶ U)
     {E : ModuleCat.{max u v r w} (O.obj V) ⥤ ModuleCat.{max u v r w} (O.obj U)}
     (adj : E ⊣ ModuleCat.restrictScalars.{max u v r w} (O.map a).hom) :
     PresheafOfModules.evaluation.{max u v r w} O V ⋙ E ⟶
@@ -184,8 +155,7 @@ public def sectionsBaseChange {U V : Cᵒᵖ} (a : V ⟶ U)
         (adj.homEquiv_naturality_right_symm (M.map a)
           ((PresheafOfModules.evaluation.{max u v r w} O U).map φ))))
 
-/-- On a complex of `O`-modules, the adjoint transpose of the restriction map of complexes agrees
-degreewise with the base-change map of sections, hence is that map applied degreewise. -/
+/-- The transpose of the restriction map of a complex is the base change map in every degree. -/
 private lemma homEquiv_symm_mapHomologicalComplex_restriction {U V : Cᵒᵖ} (a : V ⟶ U)
     {E : ModuleCat.{max u v r w} (O.obj V) ⥤ ModuleCat.{max u v r w} (O.obj U)}
     [E.Additive] (adj : E ⊣ ModuleCat.restrictScalars.{max u v r w} (O.map a).hom)
@@ -201,9 +171,8 @@ private lemma homEquiv_symm_mapHomologicalComplex_restriction {U V : Cᵒᵖ} (a
         (ComplexShape.up ℤ)).app P :=
   rfl
 
-/-- The derived comparison map at an object of the form `Q(P)` is an isomorphism exactly when the
-derived base-change map of sections is, both being the image under `Q` of the same map of
-complexes up to isomorphism. -/
+/-- The comparison map at a complex is an isomorphism if and only if the derived base change map of
+sections is. -/
 private lemma isIso_comparison_Q_iff {U V : Cᵒᵖ} (a : V ⟶ U)
     {E : ModuleCat.{max u v r w} (O.obj V) ⥤ ModuleCat.{max u v r w} (O.obj U)}
     [E.Additive] [PreservesFiniteLimits E] [PreservesFiniteColimits E]
@@ -222,12 +191,10 @@ private lemma isIso_comparison_Q_iff {U V : Cᵒᵖ} (a : V ⟶ U)
   simp only [derivedNatTrans, Localization.liftNatTrans_app, whiskerRight_app,
     isIso_comp_left_iff, isIso_comp_right_iff]
 
-/-- **The derived criterion.** Let `a : V ⟶ U` in `Cᵒᵖ`, let `E` be an exact left adjoint of
-restriction of scalars along `O(V) → O(U)` — for a flat restriction homomorphism, extension of
-scalars is one — and let `bc` be a derived base-change datum for `O`.  Then the canonical
-comparison map `RΓ(V, K) ⊗^L_{O(V)} O(U) ⟶ RΓ(U, K)` is an isomorphism exactly when the
-base-change map of sections is an isomorphism on every cohomology sheaf of `K`. -/
-public lemma isIso_comparison_iff {U V : Cᵒᵖ} (a : V ⟶ U)
+/-- Let `E` be an exact left adjoint of restriction of scalars along `O(V) → O(U)`. The comparison
+map at `K` is an isomorphism if and only if the base change map of sections is one at every
+cohomology module of `K`. -/
+lemma isIso_comparison_iff {U V : Cᵒᵖ} (a : V ⟶ U)
     {E : ModuleCat.{max u v r w} (O.obj V) ⥤ ModuleCat.{max u v r w} (O.obj U)}
     [E.Additive] [PreservesFiniteLimits E] [PreservesFiniteColimits E]
     (adj : E ⊣ ModuleCat.restrictScalars.{max u v r w} (O.map a).hom)
@@ -249,9 +216,7 @@ section RingedSite
 
 open _root_.AlgebraicGeometry
 
-/-- The sections of the sheaf of rings underlying the structure sheaf of a ringed site form a
-commutative ring.  The underlying ring structure is the one that `RingCat` supplies, so that
-this is compatible with the categories of modules over the section rings. -/
+/-- The sections of the sheaf of rings of a ringed site form a commutative ring. -/
 @[instance_reducible]
 private instance sectionCommRing (X : RingedSite.{u, v, r}) (U : X.Cᵒᵖ) :
     CommRing ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U) :=
@@ -259,8 +224,7 @@ private instance sectionCommRing (X : RingedSite.{u, v, r}) (U : X.Cᵒᵖ) :
     mul_comm := fun x y ↦
       mul_comm (show X.O.obj.obj U from x) (show X.O.obj.obj U from y) }
 
-/-- Extension of scalars along the restriction homomorphism of `a : V ⟶ U` in `Cᵒᵖ`, as a left
-adjoint of restriction of scalars. -/
+/-- Extension of scalars along a restriction map is left adjoint to restriction of scalars. -/
 private def extendScalarsAdj (X : RingedSite.{u, v, r}) {U V : X.Cᵒᵖ} (a : V ⟶ U) :
     ModuleCat.extendScalars.{r, r, max u v r w}
         ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map a).hom ⊣
@@ -269,13 +233,13 @@ private def extendScalarsAdj (X : RingedSite.{u, v, r}) {U V : X.Cᵒᵖ} (a : V
   ModuleCat.extendRestrictScalarsAdj.{max u v w, r, r}
     ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map a).hom
 
-/-- Extension of scalars is additive, being a left adjoint between additive categories. -/
+/-- Extension of scalars is additive. -/
 private instance extendScalarsAdditive (X : RingedSite.{u, v, r}) {U V : X.Cᵒᵖ} (a : V ⟶ U) :
     (ModuleCat.extendScalars.{r, r, max u v r w}
       ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map a).hom).Additive :=
-  extendScalars_additive.{r, r, max u v r w} _
+  ModuleCat.additive_extendScalars.{r, r, max u v r w} _
 
-/-- Extension of scalars preserves finite colimits, being a left adjoint. -/
+/-- Extension of scalars preserves finite colimits. -/
 private instance extendScalarsPreservesFiniteColimits (X : RingedSite.{u, v, r})
     {U V : X.Cᵒᵖ} (a : V ⟶ U) :
     PreservesFiniteColimits
@@ -287,9 +251,7 @@ private instance extendScalarsPreservesFiniteColimits (X : RingedSite.{u, v, r})
     (extendScalarsAdj.{w} X a).leftAdjoint_preservesColimits
   exact PreservesColimitsOfSize.preservesFiniteColimits _
 
-/-- An object of `D(O)` on a ringed site has quasi-coherent cohomology when every one of its
-cohomology sheaves is quasi-coherent in the sense of `SheafOfModules.IsQuasicoherentOnSite`.
-This is the object condition cutting out the subcategory `D_QCoh(O) ⊆ D(O)`. -/
+/-- The cohomology sheaves of the object `K` of `D(O)` are quasi-coherent. -/
 def hasQuasicoherentCohomology (X : RingedSite.{u, v, r})
     (K : DMod.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) : Prop :=
   ∀ n : ℤ, ∃ hM : Presheaf.IsSheaf X.J ((DerivedCategory.homologyFunctor
@@ -298,11 +260,9 @@ def hasQuasicoherentCohomology (X : RingedSite.{u, v, r})
     (⟨_, hM⟩ : SheafOfModules.{max u v r w}
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).IsQuasicoherentOnSite
 
-/-- **Quasi-coherent cohomology under flat restrictions.** Let `C` be a category viewed as a
-site with the chaotic topology, let `O` be its sheaf of rings, and assume that for every
-morphism `U → V` of `C` the restriction homomorphism `O(V) → O(U)` is flat.  Then an object of
-`D(O)` lies in `QC(O)` exactly when all of its cohomology sheaves are quasi-coherent, that is,
-`QC(O) = D_QCoh(O)`. -/
+/-- Let `O` be a sheaf of commutative rings on a category with the chaotic topology, and let the
+restriction maps of `O` be flat. An object of `D(O)` is in `QC(O)` if and only if its cohomology is
+quasi-coherent. -/
 @[stacks 0GZR]
 theorem isQC_iff_hasQuasicoherentCohomology (X : RingedSite.{u, v, r}) (hX : X.J = ⊥)
     (hflat : ∀ {U V : X.Cᵒᵖ} (a : V ⟶ U), RingHom.Flat (X.O.obj.map a).hom)
@@ -312,11 +272,9 @@ theorem isQC_iff_hasQuasicoherentCohomology (X : RingedSite.{u, v, r}) (hX : X.J
   have hpl : ∀ {U V : X.Cᵒᵖ} (a : V ⟶ U), PreservesFiniteLimits
       (ModuleCat.extendScalars.{r, r, max u v r w}
         ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map a).hom) :=
-    fun a ↦ extendScalars_preservesFiniteLimits_of_flat'.{r, max u v w} _ (hflat a)
+    fun a ↦ ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{r, max u v w} _ (hflat a)
   constructor
   · intro h n
-    -- `X.J` occurs in the type of `X.ringSheaf`, so the sheaf condition is transported along
-    -- `hX` with an explicit motive rather than by rewriting.
     refine ⟨hX.symm.subst (motive := fun J ↦ Presheaf.IsSheaf J
       ((DerivedCategory.homologyFunctor
         (PresheafOfModules.{max u v r w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) n).obj

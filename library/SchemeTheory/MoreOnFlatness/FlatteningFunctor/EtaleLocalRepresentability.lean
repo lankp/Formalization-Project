@@ -2,79 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/FlatteningFunctor/EtaleLocalRepresentability.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
+public import SchemeTheory.CohomologyOfSchemes.Morphisms.Proper.ProperClosedSubset
 public import SchemeTheory.Descent.AffineFpqcFamilyEffective
-public import SchemeTheory.Divisors.MorphismAssociatedPoints.BaseChange
+public import SchemeTheory.Descent.Etale.FpqcDescentApplication.OpenImmersion
+public import SchemeTheory.Descent.SchemeProperty.UniversallyInjective
 public import SchemeTheory.MoreOnFlatness.Flattening.ImmersionLocalRepresentatives
 public import SchemeTheory.MoreOnFlatness.FlatteningFunctor.IsoLocusProjectiveSections
 public import SchemeTheory.MoreOnFlatness.FlatteningFunctors.FpqcSheaf
+public import SchemeTheory.MoreOnFlatness.FlatteningFunctors.PullbackIsomorphism
 public import SchemeTheory.MoreOnFlatness.FlatteningInjective
-public import SchemeTheory.MoreOnFlatness.PureModules.ConverseContainmentShrink
-public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.BaseChange
+public import SchemeTheory.MoreOnFlatness.FlatteningInjectiveBaseChange
+public import SchemeTheory.MoreOnFlatness.PureModules.EtaleChart
+public import SchemeTheory.MoreOnFlatness.RelativelyPure.ProperSupport
 
 /-!
-# Étale localization of the isomorphism locus of a module map
+# Representability of the isomorphism locus of a module map
 
-Let `f : X ⟶ S` be of finite presentation and let `u : F ⟶ G` be a surjection of quasi-coherent
-modules on `X` with `F` of finite presentation, flat over `S` and pure relative to `S`.  The locus
-where `u` becomes an isomorphism after base change — the functor
-`DCAG.Flatness.ModuleMapBaseChangeSituation.isomorphismFunctor` — is represented by a closed
-immersion into `S`.  This is the first assertion of Tag 05PF, and the devissage of the source's
-proof is carried out here.
-
-## The devissage
-
-Around a point `s` of the base, purity of `F` along the fibre `X_s` produces (Tags 05KW, 05L4,
-05KR and 05LW, packaged as
-`AlgebraicGeometry.exists_chart_affineOpen_fibrewiseContainment_of_isPureAlong`) an affine
-elementary étale neighbourhood `S' ⟶ S` of `s`, an affine chart `X' ⟶ X` étale over `X` whose
-module of sections is projective over `Γ(S', 𝒪_{S'})`, and an affine open `W₀ ∋ s'` of `S'` over
-every point of which the associated points of the fibres of `F ×_S S'` lie in the image of
-`X' ⟶ X ×_S S'`.
-
-That containment of associated points is exactly the hypothesis under which Tag 05PD makes the
-unit `F ⟶ (X' ⟶ X)_* (X' ⟶ X)^* F` a monomorphism, hence under which `u` is an isomorphism
-precisely when its restriction to `X'` is: the isomorphism locus of `u` over `W₀` agrees with the
-isomorphism locus of `u|_{X'}`.  The latter is an affine situation with projective sections, where
-the locus is cut out by the flattening ideal of Tag 05PE —
-`DCAG.Flatness.isomorphismFunctor_representableBy_closedImmersion_of_projective_sections`.
-
-So the functor is representable by a closed immersion after an étale base change around every
-point of `S`.  Such base changes form an fpqc covering, and the functor is an fpqc sheaf (Tag
-05MJ), so the local representatives glue: their pairwise comparison isomorphisms are forced by
-the functor being subterminal, which turns them into a descent datum for schemes (Tag 023W) whose
-members are closed immersions, and that datum is effective by Tag 03I0 — effective descent for
-affine morphisms along an fpqc covering indexed in the universe of the schemes, Tag 0245, in the
-form `AlgebraicGeometry.DescentData.isFamilyEffective_of_isAffineHom`.
+Let `f : X ⟶ S` be of finite presentation and `u : F ⟶ G` a surjection of quasi-coherent
+modules on `X`, with `F` of finite presentation, flat over `S` and pure relative to `S`.
 
 ## Main results
 
-* `DCAG.Flatness.exists_closedImmersion_representableBy_isomorphismFunctor`: the first
-  assertion of Tag 05PF, which
-  `DCAG.Flatness.exists_closedImmersion_representableBy_isomorphismFunctor_finitePresentation`
-  completes with the second.
+* `DCAG.Flatness.exists_closedImmersion_representableBy_isomorphismFunctor`: the functor of the
+  schemes over `S` to which the base change of `u` is an isomorphism is represented by a closed
+  subscheme of `S`.
 
 ## Implementation notes
 
-The covering of `S` by étale neighbourhoods is indexed by the points of `S`, a type in the
-universe of the schemes; this is what makes Tag 0245 available, since the library's effective
-descent for affine morphisms is proved for a family indexed in that universe.
-
-Because `isomorphismFunctor` is subterminal, a representability datum is determined by a
-bijection of `Nonempty`s, which is what
-`DCAG.Flatness.ModuleMapBaseChangeSituation.representableByOfNonemptyIff` records.
+The functor is represented étale locally on `S`, where an étale chart of `X` has projective
+sections.  Since it is an fpqc sheaf with at most one section over each scheme, the local
+representatives have a unique descent datum, which is effective because they are affine over the
+base.
 
 ## References
 
-* [Stacks Project, Tag 023W](https://stacks.math.columbia.edu/tag/023W)
 * [Stacks Project, Tag 0245](https://stacks.math.columbia.edu/tag/0245)
-* [Stacks Project, Tag 03I0](https://stacks.math.columbia.edu/tag/03I0)
 * [Stacks Project, Tag 05MJ](https://stacks.math.columbia.edu/tag/05MJ)
 * [Stacks Project, Tag 05PD](https://stacks.math.columbia.edu/tag/05PD)
+* [Stacks Project, Tag 05PE](https://stacks.math.columbia.edu/tag/05PE)
 * [Stacks Project, Tag 05PF](https://stacks.math.columbia.edu/tag/05PF)
 -/
 
@@ -86,15 +56,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The pullback of a sheaf of modules of finite presentation along a morphism of schemes is of
-finite presentation.  This is Tag 01BQ for ringed spaces, read on schemes. -/
-theorem isFinitePresentation_pullback_obj {A B : Scheme.{u}} (v : A ⟶ B) (G : B.Modules)
-    [G.IsFinitePresentation] : ((Scheme.Modules.pullback v).obj G).IsFinitePresentation :=
-  @DCAG.SheafOfModules.modulePullback_isFinitePresentation A.toRingedSpace B.toRingedSpace
-    v.toLRSHom.toShHom G (show G.IsFinitePresentation from inferInstance)
-
-/-- A morphism is a monomorphism as soon as its image under a left adjoint is one and the unit of
-the adjunction is a monomorphism at its source. -/
+/-- Let `L ⊣ R`.  If the unit at `M` is a monomorphism and `L φ` is one, then `φ : M ⟶ N` is a
+monomorphism. -/
 private theorem mono_of_mono_unit_of_mono_map {C E : Type*} [Category C] [Category E]
     {L : C ⥤ E} {R : E ⥤ C} (adj : L ⊣ R) {M N : C} (φ : M ⟶ N)
     [Mono (adj.unit.app M)] [Mono (L.map φ)] : Mono φ := by
@@ -102,9 +65,8 @@ private theorem mono_of_mono_unit_of_mono_map {C E : Type*} [Category C] [Catego
   have : Mono (adj.unit.app M ≫ R.map (L.map φ)) := inferInstance
   exact mono_of_mono_fac (h := adj.unit.app M ≫ R.map (L.map φ)) (adj.unit.naturality φ)
 
-/-- **An epimorphism of modules is an isomorphism exactly when its inverse image is**, provided
-the unit of the inverse-image/direct-image adjunction is a monomorphism at its source: the
-inverse image is then faithful enough to detect injectivity. -/
+/-- If the unit `F ⟶ g_* g^* F` is a monomorphism, then an epimorphism `F ⟶ G` is an isomorphism if
+and only if its inverse image is. -/
 private theorem isIso_iff_isIso_pullback_of_mono_unit {X Y : Scheme.{u}} (g : Y ⟶ X)
     {F G : X.Modules} (φ : F ⟶ G) [Epi φ]
     [Mono ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app F)] :
@@ -115,9 +77,9 @@ private theorem isIso_iff_isIso_pullback_of_mono_unit {X Y : Scheme.{u}} (g : Y 
     mono_of_mono_unit_of_mono_map (Scheme.Modules.pullbackPushforwardAdjunction g) φ
   exact isIso_of_mono_of_epi φ
 
-/-- **Stacks Project, Tag 05PD read as a criterion.**  A surjection out of a module flat over the
-base becomes an isomorphism exactly when it does after restriction along a flat morphism whose
-image contains the relative assassin. -/
+/-- Let `F` be flat over `S` and `g : X' ⟶ X` a flat morphism whose image contains the relative
+assassin of `F`.  Then an epimorphism `F ⟶ G` is an isomorphism if and only if its inverse image is.
+-/
 private theorem isIso_iff_isIso_pullback_of_relativeAssassin_subset_range
     {X' X S : Scheme.{u}} (f : X ⟶ S) (g : X' ⟶ X) [LocallyOfFiniteType f] [Flat g]
     {F G : X.Modules} [F.IsQuasicoherent] [F.IsFiniteType] (φ : F ⟶ G) [Epi φ]
@@ -127,8 +89,8 @@ private theorem isIso_iff_isIso_pullback_of_relativeAssassin_subset_range
   have := mono_pullbackPushforwardUnit_of_relativeAssassin_subset_range f g F hflat hAss
   exact isIso_iff_isIso_pullback_of_mono_unit g φ
 
-/-- Projectivity of the global sections over an external base transports along an isomorphism of
-modules on the source. -/
+/-- If the global sections of `M` are projective over the functions of `T`, then so are those of a
+module isomorphic to `M`. -/
 private theorem projective_sections_of_iso_overBase {Y T : Scheme.{u}} (q : Y ⟶ T)
     {M N : Y.Modules} (e : M ≅ N)
     (hM : letI : Module Γ(T, ⊤) Γ(M, ⊤) := Module.compHom Γ(M, ⊤) q.appTop.hom
@@ -150,12 +112,9 @@ private theorem projective_sections_of_iso_overBase {Y T : Scheme.{u}} (q : Y �
 
 end AlgebraicGeometry
 
-attribute [local instance] AlgebraicGeometry.isQuasicoherent_pullback_obj
-  AlgebraicGeometry.isFinitePresentation_pullback_obj
-
 namespace DCAG.Flatness.ModuleMapBaseChangeSituation
 
-/-- The situation obtained by base change along a scheme over the base. -/
+/-- The base change of a module map along a scheme over the base. -/
 private noncomputable abbrev baseChangeSituation (D : ModuleMapBaseChangeSituation.{u})
     (T : Over D.S) : ModuleMapBaseChangeSituation.{u} where
   S := T.left
@@ -164,10 +123,10 @@ private noncomputable abbrev baseChangeSituation (D : ModuleMapBaseChangeSituati
   F := (Scheme.Modules.pullback (pullback.fst D.f T.hom)).obj D.F
   G := (Scheme.Modules.pullback (pullback.fst D.f T.hom)).obj D.G
   hom := D.baseChangeMap T
-  isQuasicoherentF := AlgebraicGeometry.isQuasicoherent_pullback_obj _ _
-  isQuasicoherentG := AlgebraicGeometry.isQuasicoherent_pullback_obj _ _
+  isQuasicoherentF := DCAG.Modules.isQuasicoherent_pullback _ _ inferInstance
+  isQuasicoherentG := DCAG.Modules.isQuasicoherent_pullback _ _ inferInstance
 
-/-- The situation obtained by restricting the source along a morphism into it. -/
+/-- The inverse image of a module map under a morphism to its source. -/
 private noncomputable abbrev sourceChangeSituation (D : ModuleMapBaseChangeSituation.{u})
     {X' : Scheme.{u}} (g : X' ⟶ D.X) : ModuleMapBaseChangeSituation.{u} where
   S := D.S
@@ -177,26 +136,15 @@ private noncomputable abbrev sourceChangeSituation (D : ModuleMapBaseChangeSitua
   G := (Scheme.Modules.pullback g).obj D.G
   hom := (Scheme.Modules.pullback g).map D.hom
 
-/-- The source module of a base-changed situation is flat over the new base. -/
+/-- The base change of a flat module is flat over the new base. -/
 private theorem isFlatOver_baseChangeSituation (D : ModuleMapBaseChangeSituation.{u})
     (T : Over D.S) (hflat : IsFlatOver D.f.toLRSHom.toShHom D.F) :
     IsFlatOver (baseChangeSituation D T).f.toLRSHom.toShHom (baseChangeSituation D T).F :=
   @AlgebraicGeometry.modulePullback_isFlatOver _ _ _ _ _ _ _ _
     (IsPullback.of_hasPullback D.f T.hom) D.F D.isQuasicoherentF hflat
 
-/-- Invertibility of a homomorphism of modules is unchanged by inverse image along an
-isomorphism. -/
-private theorem isIso_pullback_map_iff_of_iso {X Y : Scheme.{u}} (e : X ≅ Y) {F G : Y.Modules}
-    (φ : F ⟶ G) : IsIso ((Scheme.Modules.pullback e.hom).map φ) ↔ IsIso φ := by
-  refine ⟨fun h ↦ ?_, fun _ ↦ Functor.map_isIso _ _⟩
-  have := h
-  have hi : IsIso ((Scheme.Modules.pullback e.inv).map
-      ((Scheme.Modules.pullback e.hom).map φ)) := inferInstance
-  exact (NatIso.isIso_map_iff ((Scheme.Modules.pullbackComp e.inv e.hom) ≪≫
-    (Scheme.Modules.pullbackCongr e.inv_hom_id) ≪≫ (Scheme.Modules.pullbackId Y)) φ).mp hi
-
-/-- Base changing the situation and then testing on a scheme over the new base is testing on the
-same scheme over the original base: the two iterated fibre products agree. -/
+/-- The base change of `u` to `T` is an isomorphism over `V ⟶ T` if and only if `u` is one over
+`V ⟶ T ⟶ S`. -/
 private theorem isIsomorphismAfterBaseChange_baseChangeSituation_iff
     (D : ModuleMapBaseChangeSituation.{u}) (T : Over D.S) (V : Over T.left) :
     (baseChangeSituation D T).IsIsomorphismAfterBaseChange V ↔
@@ -209,12 +157,12 @@ private theorem isIsomorphismAfterBaseChange_baseChangeSituation_iff
     (Scheme.Modules.pullbackCongr h.isoPullback_hom_fst.symm) ≪≫
     (Scheme.Modules.pullbackComp e.hom (pullback.fst D.f (V.hom ≫ T.hom))).symm
   exact (NatIso.isIso_map_iff ε D.hom).trans
-    (isIso_pullback_map_iff_of_iso e
+    (Scheme.Modules.isIso_pullback_map_iff_of_isIso e.hom
       ((Scheme.Modules.pullback (pullback.fst D.f (V.hom ≫ T.hom))).map D.hom))
 
-/-- Two subterminal presheaves on a category are isomorphic when they have sections over the same
-objects. -/
-private noncomputable def iso_of_nonempty_iff {C : Type*} [Category C] (F G : Cᵒᵖ ⥤ Type)
+/-- Two presheaves with at most one section over each object are isomorphic if they have sections
+over the same objects. -/
+private noncomputable def isoOfNonemptyIff {C : Type*} [Category C] (F G : Cᵒᵖ ⥤ Type)
     [∀ X, Subsingleton (F.obj X)] [∀ X, Subsingleton (G.obj X)]
     (h : ∀ X, Nonempty (F.obj (op X)) ↔ Nonempty (G.obj (op X))) : F ≅ G :=
   NatIso.ofComponents (fun X ↦ Equiv.toIso
@@ -225,27 +173,23 @@ private noncomputable def iso_of_nonempty_iff {C : Type*} [Category C] (F G : C�
     ext
     exact Subsingleton.elim _ _
 
-/-- Base changing twice is base changing once along the composite. -/
+/-- The isomorphism functors of an iterated base change and of the base change along the composite
+are isomorphic. -/
 private noncomputable def isomorphismFunctorIteratedBaseChangeIso
     (D : ModuleMapBaseChangeSituation.{u}) (T : Over D.S) (V : Over T.left) :
     (baseChangeSituation (baseChangeSituation D T) V).isomorphismFunctor ≅
       (baseChangeSituation D ((Over.map T.hom).obj V)).isomorphismFunctor := by
-  have heq (Q : Over V.left) :
-      (baseChangeSituation (baseChangeSituation D T) V).IsIsomorphismAfterBaseChange Q ↔
-      (baseChangeSituation D ((Over.map T.hom).obj V)).IsIsomorphismAfterBaseChange Q := by
-    rw [isIsomorphismAfterBaseChange_baseChangeSituation_iff,
-      isIsomorphismAfterBaseChange_baseChangeSituation_iff,
-      isIsomorphismAfterBaseChange_baseChangeSituation_iff]
-    change D.IsIsomorphismAfterBaseChange (Over.mk ((Q.hom ≫ V.hom) ≫ T.hom)) ↔
-      D.IsIsomorphismAfterBaseChange (Over.mk (Q.hom ≫ V.hom ≫ T.hom))
-    rw [Category.assoc]
-  exact iso_of_nonempty_iff _ _ fun Q ↦
-    by
-    rw [isomorphismFunctor_obj_nonempty_iff, isomorphismFunctor_obj_nonempty_iff]
-    exact heq Q
+  refine isoOfNonemptyIff _ _ fun Q ↦ ?_
+  rw [isomorphismFunctor_obj_nonempty_iff, isomorphismFunctor_obj_nonempty_iff,
+    isIsomorphismAfterBaseChange_baseChangeSituation_iff,
+    isIsomorphismAfterBaseChange_baseChangeSituation_iff,
+    isIsomorphismAfterBaseChange_baseChangeSituation_iff]
+  change D.IsIsomorphismAfterBaseChange (Over.mk ((Q.hom ≫ V.hom) ≫ T.hom)) ↔
+    D.IsIsomorphismAfterBaseChange (Over.mk (Q.hom ≫ V.hom ≫ T.hom))
+  rw [Category.assoc]
 
-/-- A subterminal functor is represented by an object whose morphisms from each source form a
-subsingleton as soon as the two are inhabited together. -/
+/-- A presheaf with at most one section over each object is represented by `Y` if `Y` receives at
+most one morphism from each object and receives one exactly from the objects with a section. -/
 private noncomputable def representableByOfNonemptyIff {C : Type*} [Category C]
     (F : Cᵒᵖ ⥤ Type*) (Y : C) (hF : ∀ X, Subsingleton (F.obj (op X)))
     (hHom : ∀ X, Subsingleton (X ⟶ Y))
@@ -261,8 +205,8 @@ private noncomputable def representableByOfNonemptyIff {C : Type*} [Category C]
   · intro X X' a b
     exact @Subsingleton.elim (F.obj (op X)) (hF X) _ _
 
-/-- A representative of the isomorphism functor of a situation base changes to a representative
-of the isomorphism functor of the base-changed situation. -/
+/-- If the isomorphism functor of a module map is represented by a closed subscheme of the base,
+then so is that of each base change. -/
 private theorem exists_representation_baseChangeSituation
     (D : ModuleMapBaseChangeSituation.{u}) (W : Over D.S) [IsClosedImmersion W.hom]
     (r : D.isomorphismFunctor.RepresentableBy W) (T : Over D.S) :
@@ -273,19 +217,15 @@ private theorem exists_representation_baseChangeSituation
     inferInstanceAs (IsClosedImmersion (pullback.snd W.hom T.hom))
   refine ⟨Z, inferInstance, ⟨representableByOfNonemptyIff
     (baseChangeSituation D T).isomorphismFunctor Z (fun V ↦ inferInstance)
-    (fun V ↦ subsingleton_overHom_of_mono V Z) fun V ↦ ?_⟩⟩
+    (fun V ↦ Over.subsingleton_hom_of_mono V Z) fun V ↦ ?_⟩⟩
   change Nonempty (PLift ((baseChangeSituation D T).IsIsomorphismAfterBaseChange V)) ↔ _
   rw [nonempty_plift, nonempty_prop, isIsomorphismAfterBaseChange_baseChangeSituation_iff]
   let adj := Over.mapPullbackAdj T.hom
   exact ⟨fun h ↦ ⟨adj.homEquiv _ _ (r.homEquiv.symm ⟨h⟩)⟩,
     fun ⟨g⟩ ↦ (r.homEquiv ((adj.homEquiv _ _).symm g)).down⟩
 
-end DCAG.Flatness.ModuleMapBaseChangeSituation
-
-namespace DCAG.Flatness.ModuleMapBaseChangeSituation
-
-/-- A scheme over a member of the family making `u` an isomorphism lifts, over the base, to the
-local representative there. -/
+/-- Let `W` represent the isomorphism functor over `U ⟶ S`.  A scheme over `U` to which the base
+change of `u` is an isomorphism maps to `W` over `S`. -/
 private theorem exists_lift_of_localRepresentative (D : ModuleMapBaseChangeSituation.{u})
     {U : Scheme.{u}} (q : U ⟶ D.S) (W : Over U)
     (h : ∀ V : Over U, D.IsIsomorphismAfterBaseChange ((Over.map q).obj V) ↔ Nonempty (V ⟶ W))
@@ -302,9 +242,8 @@ private theorem exists_lift_of_localRepresentative (D : ModuleMapBaseChangeSitua
 variable (D : ModuleMapBaseChangeSituation.{u}) {U V : Scheme.{u}} (q : U ⟶ D.S) (r : V ⟶ D.S)
   (W : Over U) (Z : Over V)
 
-/-- The comparison morphism between two local representatives over the pairwise fibre product of
-the base changes: it exists because the first factor makes `u` an isomorphism, hence factors
-through the second representative. -/
+/-- The comparison morphism, over the product of two schemes over `S`, of the representatives over
+the two. -/
 private noncomputable def localRepresentativeTransition
     (hW : D.IsIsomorphismAfterBaseChange ((Over.map q).obj W))
     (hZ : ∀ T : Over V, D.IsIsomorphismAfterBaseChange ((Over.map r).obj T) ↔
@@ -314,6 +253,7 @@ private noncomputable def localRepresentativeTransition
     (Classical.choose (exists_lift_of_localRepresentative D r Z hZ prod.snd
       (D.isIsomorphismAfterBaseChange_of_hom prod.fst hW)))
 
+/-- The comparison morphism is compatible with the first projections. -/
 private theorem localRepresentativeTransition_fst
     (hW : D.IsIsomorphismAfterBaseChange ((Over.map q).obj W))
     (hZ : ∀ T : Over V, D.IsIsomorphismAfterBaseChange ((Over.map r).obj T) ↔
@@ -322,6 +262,7 @@ private theorem localRepresentativeTransition_fst
       prod.fst ≫ AlgebraicGeometry.structureMap q W := by
   simp [localRepresentativeTransition]
 
+/-- The comparison morphism is compatible with the second projections. -/
 private theorem localRepresentativeTransition_snd
     (hW : D.IsIsomorphismAfterBaseChange ((Over.map q).obj W))
     (hZ : ∀ T : Over V, D.IsIsomorphismAfterBaseChange ((Over.map r).obj T) ↔
@@ -337,8 +278,7 @@ attribute [local simp] localRepresentativeTransition_fst localRepresentativeTran
 
 attribute [local instance] mono_structureMap
 
-/-- The comparison morphism of two local representatives is an isomorphism: both composites are
-morphisms into an object with a monomorphic structure map, so they are forced. -/
+/-- The comparison isomorphism of the representatives over two schemes over `S`. -/
 private noncomputable def localRepresentativeTransitionIso [Mono W.hom] [Mono Z.hom]
     (hW : ∀ T : Over U, D.IsIsomorphismAfterBaseChange ((Over.map q).obj T) ↔ Nonempty (T ⟶ W))
     (hZ : ∀ T : Over V, D.IsIsomorphismAfterBaseChange ((Over.map r).obj T) ↔
@@ -360,17 +300,11 @@ private noncomputable def localRepresentativeTransitionIso [Mono W.hom] [Mono Z.
     · refine (cancel_mono (AlgebraicGeometry.structureMap r Z)).mp ?_
       simp [localRepresentativeTransition_fst, localRepresentativeTransition_snd]
 
-end DCAG.Flatness.ModuleMapBaseChangeSituation
-
-namespace DCAG.Flatness.ModuleMapBaseChangeSituation
-
 variable (D : ModuleMapBaseChangeSituation.{u}) {I : Type u} {U : I → Scheme.{u}}
   (q : ∀ i, U i ⟶ D.S) (W : ∀ i, Over (U i))
 
-/-- **The local representatives form a descent datum.**  The gluing isomorphisms are the
-comparison morphisms, and both the compatibility with the projections and the cocycle condition
-hold because the functor is subterminal: any two morphisms into a local representative over the
-same base agree. -/
+/-- The representatives over the members of a family over `S` with their comparison isomorphisms are
+a descent datum. -/
 private noncomputable def localRepresentativeDescentData [∀ i, Mono (W i).hom]
     (h : ∀ i, ∀ T : Over (U i),
       D.IsIsomorphismAfterBaseChange ((Over.map (q i)).obj T) ↔ Nonempty (T ⟶ W i)) :
@@ -398,11 +332,8 @@ private noncomputable def localRepresentativeDescentData [∀ i, Mono (W i).hom]
       simp [prodMapLastTwo, prodMapFirstThird, localRepresentativeTransition_fst,
         localRepresentativeTransition_snd]
 
-/-- **Local representatives by closed immersions glue.**  Their descent datum is effective by Tag
-03I0, whose input — effective descent for affine morphisms along an fpqc covering, Tag 0245 — is
-available because a closed immersion is affine and the family is indexed in the universe of the
-schemes.  Being a closed immersion is local at the target, so the glued scheme is a closed
-subscheme of the base. -/
+/-- Closed subschemes representing the isomorphism functor over the members of an fpqc covering of
+`S` come from a closed subscheme of `S`. -/
 private theorem exists_closedImmersion_of_localRepresentatives
     (hq : Presieve.ofArrows U q ∈ Scheme.fpqcPrecoverage D.S) [∀ i, IsClosedImmersion (W i).hom]
     (h : ∀ i, ∀ T : Over (U i),
@@ -425,9 +356,8 @@ private theorem exists_closedImmersion_of_localRepresentatives
   rw [← hw]
   infer_instance
 
-/-- **A scheme restricting to the local representatives represents the functor.**  The
-isomorphism functor is an fpqc sheaf (Tag 05MJ) and so is the functor of points of the candidate,
-and the two are inhabited together over each member of the covering family. -/
+/-- A scheme `Z` over `S` whose base changes to the members of an fpqc covering represent the
+isomorphism functor there represents it over `S`. -/
 private theorem representableBy_of_fpqcLocalRepresentatives
     (hq : Presieve.ofArrows U q ∈ Scheme.fpqcPrecoverage D.S)
     (h : ∀ i, ∀ T : Over (U i),
@@ -439,7 +369,7 @@ private theorem representableBy_of_fpqcLocalRepresentatives
   have hZ : Presieve.IsSheaf (Scheme.fpqcTopology.over D.S) (yoneda.obj Z) :=
     GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _
   refine ⟨representableByOfNonemptyIff D.isomorphismFunctor Z (fun T ↦ inferInstance)
-    (fun T ↦ subsingleton_overHom_of_mono T Z) fun T ↦ ?_⟩
+    (fun T ↦ Over.subsingleton_hom_of_mono T Z) fun T ↦ ?_⟩
   let Q (i : I) := (Over.map (q i)).obj ((Over.pullback (q i)).obj T)
   let a (i : I) : Q i ⟶ T := overBaseChangeProjection (q i) T
   have ha : Sieve.ofArrows Q a ∈ (Scheme.fpqcTopology.over D.S) T :=
@@ -448,7 +378,7 @@ private theorem representableBy_of_fpqcLocalRepresentatives
       (fun T ↦ inferInstance) Q a ha,
     show Nonempty (T ⟶ Z) ↔ ∀ i, Nonempty (Q i ⟶ Z) from
       nonempty_iff_forall_of_subsingleton_sheaf (yoneda.obj Z) hZ
-        (fun T' ↦ subsingleton_overHom_of_mono T' Z) Q a ha]
+        (fun T' ↦ Over.subsingleton_hom_of_mono T' Z) Q a ha]
   refine forall_congr' fun i ↦ ?_
   change Nonempty (PLift (D.IsIsomorphismAfterBaseChange (Q i))) ↔ Nonempty (Q i ⟶ Z)
   rw [nonempty_plift, nonempty_prop, h i ((Over.pullback (q i)).obj T)]
@@ -456,8 +386,8 @@ private theorem representableBy_of_fpqcLocalRepresentatives
   exact ⟨fun ⟨g⟩ ↦ ⟨(adj.homEquiv _ _).symm (g ≫ (e i).inv)⟩,
     fun ⟨g⟩ ↦ ⟨adj.homEquiv _ _ g ≫ (e i).hom⟩⟩
 
-/-- Local representability by closed immersions along an fpqc covering of the base gives global
-representability by a closed immersion. -/
+/-- If the isomorphism functor is represented by closed subschemes over the members of an fpqc
+covering of `S`, then it is represented by a closed subscheme of `S`. -/
 private theorem exists_representation_of_fpqcLocalRepresentatives
     (hq : Presieve.ofArrows U q ∈ Scheme.fpqcPrecoverage D.S) [∀ i, IsClosedImmersion (W i).hom]
     (h : ∀ i, ∀ T : Over (U i),
@@ -470,12 +400,8 @@ private theorem exists_representation_of_fpqcLocalRepresentatives
   exact ⟨Z, hZ, representableBy_of_fpqcLocalRepresentatives D q W hq h Z
     fun i ↦ Classical.choice (e i)⟩
 
-end DCAG.Flatness.ModuleMapBaseChangeSituation
-
-namespace DCAG.Flatness.ModuleMapBaseChangeSituation
-
-/-- **Étale-local representability suffices.**  Étale neighbourhoods of all the points of the
-base form an fpqc covering, so representatives over them glue. -/
+/-- If every point of `S` has an étale neighbourhood over which the isomorphism functor is
+represented by a closed subscheme, then it is represented by a closed subscheme of `S`. -/
 private theorem exists_representation_of_etaleLocalRepresentation
     (D : ModuleMapBaseChangeSituation.{u})
     (hlocal : ∀ s : D.S, ∃ N : AlgebraicGeometry.EtaleNeighborhood D.S s,
@@ -498,8 +424,27 @@ private theorem exists_representation_of_etaleLocalRepresentation
     (Over.mk (N s).toBase) T).symm.trans ?_
   exact ⟨fun hh ↦ ⟨rs.homEquiv.symm ⟨hh⟩⟩, fun ⟨g⟩ ↦ (rs.homEquiv g).down⟩
 
-/-- **Restricting the source along a flat chart does not change the isomorphism locus over an
-open of the base whose fibrewise associated points lie in the chart.**  This is Tag 05PD. -/
+/-- Let `g : X' ⟶ X` be a morphism whose image contains the points of the relative assassin of `F`
+over the image of `T ⟶ S`.  Then the image of its base change to `T` contains the relative assassin
+of the base change of `F`. -/
+private theorem relativeAssassin_subset_range_compBaseChangeMap
+    (D : ModuleMapBaseChangeSituation.{u}) [LocallyOfFiniteType D.f] {X' : Scheme.{u}}
+    (g : X' ⟶ D.X) (T : Over D.S) (hAss : ∀ x ∈ DCAG.Divisors.relativeAssassin D.f D.F,
+      D.f.base x ∈ Set.range T.hom.base → x ∈ Set.range g.base) :
+    DCAG.Divisors.relativeAssassin (pullback.snd D.f T.hom)
+        ((Scheme.Modules.pullback (pullback.fst D.f T.hom)).obj D.F) ⊆
+      Set.range (AlgebraicGeometry.compBaseChangeMap D.f g T.hom).base := by
+  intro x hx
+  obtain ⟨y, hy⟩ := hAss _ ((mem_relativeAssassin_pullback_iff D.f T.hom D.F x).mp hx).1
+    ⟨pullback.snd D.f T.hom x, (congrArg (fun z : pullback D.f T.hom ⟶ D.S ↦ z.base x)
+      (pullback.condition (f := D.f) (g := T.hom))).symm⟩
+  obtain ⟨z, _, hz⟩ := Scheme.exists_preimage_of_isPullback
+    (AlgebraicGeometry.isPullback_baseChangeMap D.f g T.hom).flip y x hy
+  exact ⟨z, hz⟩
+
+/-- Let `F` be flat over `S` and `g : X' ⟶ X` a flat morphism whose image contains the points of the
+relative assassin of `F` over the image of `T ⟶ S`.  Then the base change of `u` to `T` is an
+isomorphism if and only if that of its inverse image on `X'` is. -/
 private theorem isIso_sourceChange_iff_of_relativeAssassin_over_range
     (D : ModuleMapBaseChangeSituation.{u}) [LocallyOfFiniteType D.f] [D.F.IsFinitePresentation]
     [Epi D.hom] {X' : Scheme.{u}} (g : X' ⟶ D.X) [Flat g]
@@ -509,22 +454,11 @@ private theorem isIso_sourceChange_iff_of_relativeAssassin_over_range
     D.IsIsomorphismAfterBaseChange T ↔
       (sourceChangeSituation D g).IsIsomorphismAfterBaseChange T := by
   let k := AlgebraicGeometry.compBaseChangeMap D.f g T.hom
-  have hk := (AlgebraicGeometry.isPullback_baseChangeMap D.f g T.hom).flip
   have : Flat k := AlgebraicGeometry.flat_baseChangeMap D.f g T.hom
-  have hAss' : DCAG.Divisors.relativeAssassin (pullback.snd D.f T.hom)
-      ((Scheme.Modules.pullback (pullback.fst D.f T.hom)).obj D.F) ⊆ Set.range k.base := by
-    intro x hx
-    have hx' := ((AlgebraicGeometry.mem_relativeAssassin_pullback_iff D.f T.hom D.F x).mp hx).1
-    have hbase : D.f.base (pullback.fst D.f T.hom x) ∈ Set.range T.hom.base :=
-      ⟨pullback.snd D.f T.hom x, (congrArg (fun z : pullback D.f T.hom ⟶ D.S => z.base x)
-        (pullback.condition (f := D.f) (g := T.hom))).symm⟩
-    obtain ⟨y, hy⟩ := hAss _ hx' hbase
-    obtain ⟨z, _, hz⟩ := Scheme.exists_preimage_of_isPullback hk y x hy
-    exact ⟨z, hz⟩
   have : Epi (D.baseChangeMap T) :=
     inferInstanceAs (Epi ((Scheme.Modules.pullback (pullback.fst D.f T.hom)).map D.hom))
   have : ((Scheme.Modules.pullback (pullback.fst D.f T.hom)).obj D.F).IsFinitePresentation :=
-    AlgebraicGeometry.isFinitePresentation_pullback_obj _ _
+    DCAG.Modules.isFinitePresentation_pullback _ _ inferInstance
   have : ((Scheme.Modules.pullback (pullback.fst D.f T.hom)).obj D.F).IsFiniteType :=
     SheafOfModules.instIsFiniteTypeOfIsFinitePresentation
       ((Scheme.Modules.pullback (pullback.fst D.f T.hom)).obj D.F)
@@ -535,11 +469,14 @@ private theorem isIso_sourceChange_iff_of_relativeAssassin_over_range
     (Scheme.Modules.pullbackComp (pullback.fst (g ≫ D.f) T.hom) g).symm
   exact (AlgebraicGeometry.isIso_iff_isIso_pullback_of_relativeAssassin_subset_range
     (pullback.snd D.f T.hom) k (D.baseChangeMap T)
-      (isFlatOver_baseChangeSituation D T hflat) hAss').trans (NatIso.isIso_map_iff e D.hom)
+      (isFlatOver_baseChangeSituation D T hflat)
+      (relativeAssassin_subset_range_compBaseChangeMap D g T hAss)).trans
+        (NatIso.isIso_map_iff e D.hom)
 
-/-- A representative of the isomorphism functor of the source-restricted situation represents the
-isomorphism functor of the situation base changed to an open over which the fibrewise associated
-points lie in the chart. -/
+/-- Let `F` be flat over `S`, `V` an open of `S` and `g : X' ⟶ X` a flat morphism whose image
+contains the points of the relative assassin of `F` over `V`.  If the isomorphism functor of the
+inverse image of `u` on `X'` is represented by a closed subscheme of `S`, then that of `u` is
+represented over `V` by a closed subscheme. -/
 private theorem exists_representation_on_open_of_sourceChange
     (D : ModuleMapBaseChangeSituation.{u}) [LocallyOfFiniteType D.f] [D.F.IsFinitePresentation]
     [Epi D.hom] {X' : Scheme.{u}} (g : X' ⟶ D.X) [Flat g]
@@ -561,17 +498,43 @@ private theorem exists_representation_on_open_of_sourceChange
     refine isIso_sourceChange_iff_of_relativeAssassin_over_range D g hflat _ fun x hx hbase ↦ ?_
     obtain ⟨t, ht⟩ := hbase
     exact hAss x hx (ht ▸ (T.hom.base t).property)
-  refine ⟨Z, hZ, ⟨rZ.ofIso (iso_of_nonempty_iff _ _ fun T ↦ ?_).symm⟩⟩
+  refine ⟨Z, hZ, ⟨rZ.ofIso (isoOfNonemptyIff _ _ fun T ↦ ?_).symm⟩⟩
   rw [isomorphismFunctor_obj_nonempty_iff, isomorphismFunctor_obj_nonempty_iff]
   exact heq T
 
-/-- **Representability over an étale neighbourhood of a point of the base.**  Purity of `F` along
-the fibre over `s` yields, by Tags 05KW, 05L4, 05KR and 05LW, an affine elementary étale
-neighbourhood of `s`, an affine chart of `X` étale over it with projective sections, and an affine
-open of the neighbourhood over which the fibrewise associated points lie in that chart.  Over that
-open the isomorphism locus of `u` agrees with the isomorphism locus of its restriction to the
-chart (Tag 05PD), which is an affine situation with projective sections and so is cut out by a
-closed subscheme (Tag 05PE). -/
+/-- Let `X' ⟶ X` be a morphism of affine schemes over `S' ⟶ S`.  If the sections of the inverse
+image of `F` on `X'` are projective over the functions of `S'`, then the isomorphism functor of the
+inverse image on `X'` of the base change of `u` to `S'` is represented by a closed subscheme of
+`S'`. -/
+private theorem exists_representation_sourceChange_of_projective
+    (D : ModuleMapBaseChangeSituation.{u}) [Epi D.hom] (T : Over D.S) {X' : Scheme.{u}}
+    [IsAffine X'] [IsAffine T.left] (p : X' ⟶ T.left) (g : X' ⟶ D.X)
+    (hcomm : g ≫ D.f = p ≫ T.hom) (hproj : let N := Γ((Scheme.Modules.pullback g).obj D.F, ⊤)
+      letI : Module Γ(T.left, ⊤) N := Module.compHom N p.appTop.hom
+      Module.Projective Γ(T.left, ⊤) N) :
+    ∃ W : Over T.left, IsClosedImmersion W.hom ∧ Nonempty
+      ((sourceChangeSituation (baseChangeSituation D T)
+        (pullback.lift g p hcomm)).isomorphismFunctor.RepresentableBy W) := by
+  let k : X' ⟶ (baseChangeSituation D T).X := pullback.lift g p hcomm
+  let E := sourceChangeSituation (baseChangeSituation D T) k
+  have : IsAffine E.X := ‹IsAffine X'›
+  have : IsAffine E.S := ‹IsAffine T.left›
+  have : Epi (baseChangeSituation D T).hom :=
+    inferInstanceAs (Epi ((Scheme.Modules.pullback (pullback.fst D.f T.hom)).map D.hom))
+  have : Epi E.hom :=
+    inferInstanceAs (Epi ((Scheme.Modules.pullback k).map (baseChangeSituation D T).hom))
+  refine isomorphismFunctor_representableBy_closedImmersion_of_projective_sections E ?_
+  let N := (Scheme.Modules.pullback k).obj (baseChangeSituation D T).F
+  change let : Module Γ(T.left, ⊤) Γ(N, ⊤) :=
+      Module.compHom _ (k ≫ pullback.snd D.f T.hom).appTop.hom
+    Module.Projective Γ(T.left, ⊤) Γ(N, ⊤)
+  rw [show k ≫ pullback.snd D.f T.hom = p from pullback.lift_snd _ _ _]
+  exact AlgebraicGeometry.projective_sections_of_iso_overBase p
+    (((Scheme.Modules.pullbackComp k (pullback.fst D.f T.hom)) ≪≫
+      Scheme.Modules.pullbackCongr (pullback.lift_fst _ _ _)).app D.F).symm hproj
+
+/-- Let `F` be flat over `S` and pure relative to `S`.  Every point of `S` has an étale
+neighbourhood over which the isomorphism functor of `u` is represented by a closed subscheme. -/
 private theorem exists_etaleLocalRepresentation (D : ModuleMapBaseChangeSituation.{u})
     [LocallyOfFinitePresentation D.f] [QuasiCompact D.f] [QuasiSeparated D.f]
     [D.F.IsFinitePresentation] [D.F.IsFiniteType] [Epi D.hom]
@@ -584,7 +547,7 @@ private theorem exists_etaleLocalRepresentation (D : ModuleMapBaseChangeSituatio
   obtain ⟨U, X', p, g, hcomm, hUa, hXa, hgE, -, -, hproj, WO, -, hWOmem, hWOsub⟩ :=
     AlgebraicGeometry.exists_chart_affineOpen_fibrewiseContainment_of_isPureAlong D.f D.F s
       (fun x ↦ hflat (D.f.fiberι s x)) (hpure s)
-  have : IsAffine U.scheme := hUa
+  have : IsAffine (Over.mk U.toBase).left := hUa
   have : IsAffine X' := hXa
   have : Etale g := hgE
   let DU := baseChangeSituation D (Over.mk U.toBase)
@@ -592,35 +555,18 @@ private theorem exists_etaleLocalRepresentation (D : ModuleMapBaseChangeSituatio
   have : Etale k := AlgebraicGeometry.etale_pullback_lift_of_etale D.f U.toBase g p hcomm
   have : LocallyOfFinitePresentation DU.f :=
     inferInstanceAs (LocallyOfFinitePresentation (pullback.snd D.f U.toBase))
-  have : QuasiCompact DU.f := inferInstanceAs (QuasiCompact (pullback.snd D.f U.toBase))
-  have : DU.F.IsFinitePresentation := AlgebraicGeometry.isFinitePresentation_pullback_obj _ _
+  have : DU.F.IsFinitePresentation := DCAG.Modules.isFinitePresentation_pullback _ _ inferInstance
   have : Epi DU.hom :=
     inferInstanceAs (Epi ((Scheme.Modules.pullback (pullback.fst D.f U.toBase)).map D.hom))
   have hflatU := isFlatOver_baseChangeSituation D (Over.mk U.toBase) hflat
-  let E := sourceChangeSituation DU k
-  have : IsAffine E.X := hXa
-  have : IsAffine E.S := hUa
-  have : Epi E.hom := inferInstanceAs (Epi ((Scheme.Modules.pullback k).map DU.hom))
-  -- the chart's sections are projective over the neighbourhood, by transport along `k ≫ DU.f = p`
-  have hprojE : let : Module Γ(E.S, ⊤) Γ(E.F, ⊤) := Module.compHom _ E.f.appTop.hom
-      Module.Projective Γ(E.S, ⊤) Γ(E.F, ⊤) := by
-    change let : Module Γ(U.scheme, ⊤) Γ((Scheme.Modules.pullback k).obj DU.F, ⊤) :=
-      Module.compHom _ (k ≫ DU.f).appTop.hom
-      Module.Projective Γ(U.scheme, ⊤) Γ((Scheme.Modules.pullback k).obj DU.F, ⊤)
-    rw [show k ≫ DU.f = p from pullback.lift_snd _ _ _]
-    exact AlgebraicGeometry.projective_sections_of_iso_overBase p
-      (((Scheme.Modules.pullbackComp k (pullback.fst D.f U.toBase)) ≪≫
-        Scheme.Modules.pullbackCongr (pullback.lift_fst _ _ _)).app D.F).symm hproj
   obtain ⟨W, hW, ⟨rW⟩⟩ :=
-    isomorphismFunctor_representableBy_closedImmersion_of_projective_sections E hprojE
+    exists_representation_sourceChange_of_projective D (Over.mk U.toBase) p g hcomm hproj
   have : IsClosedImmersion W.hom := hW
-  -- over `WO` the fibrewise associated points lie in the image of the chart
   have hAss : ∀ x ∈ DCAG.Divisors.relativeAssassin DU.f DU.F,
       DU.f.base x ∈ WO → x ∈ Set.range k.base := by
     intro x hx hxWO
     obtain ⟨t, y, hy, rfl⟩ := (DCAG.Divisors.mem_relativeAssassin _ _ _).mp hx
-    exact hWOsub (show t ∈ (WO : Set U.scheme) from
-      ((DU.f.range_fiberι t).le ⟨y, rfl⟩ : DU.f.base (DU.f.fiberι t y) = t) ▸ hxWO) hy
+    exact hWOsub (DU.f.apply_fiberι t y ▸ hxWO) hy
   obtain ⟨Z, hZ, ⟨rZ⟩⟩ :=
     exists_representation_on_open_of_sourceChange DU k hflatU WO hAss W rW
   exact ⟨{ scheme := WO.toScheme
@@ -633,17 +579,10 @@ end DCAG.Flatness.ModuleMapBaseChangeSituation
 
 namespace DCAG.Flatness
 
-/-- **The first assertion of Tag 05PF.** Let `f : X ⟶ S` be of finite presentation and
-let `u : F ⟶ G` be a surjection of quasi-coherent modules on `X` with `F` of finite presentation,
-flat over `S` and pure relative to `S`.  Then the locus where `u` becomes an isomorphism after
-base change is represented by a closed immersion into `S`.
-
-The source's devissage: purity reduces the question, étale locally on `S`, to an affine situation
-whose module of sections is projective, where the locus is cut out by the flattening ideal of Tag
-05PE; the étale base changes cover `S` in the fpqc topology and the functor is an fpqc sheaf, so
-the local closed subschemes glue.  Tag 05PF with both of its assertions, the second being finite
-presentation of the closed immersion when `G` is of finite presentation, is
-`DCAG.Flatness.exists_closedImmersion_representableBy_isomorphismFunctor_finitePresentation`. -/
+/-- Let `X ⟶ S` be of finite presentation and `u : F ⟶ G` a surjection of quasi-coherent modules on
+`X`, with `F` of finite presentation, flat over `S` and pure relative to `S`.  The functor of the
+schemes over `S` to which the base change of `u` is an isomorphism is represented by a closed
+subscheme of `S`. -/
 theorem exists_closedImmersion_representableBy_isomorphismFunctor
     (D : ModuleMapBaseChangeSituation.{u})
     [LocallyOfFinitePresentation D.f] [QuasiCompact D.f] [QuasiSeparated D.f]
@@ -656,5 +595,3 @@ theorem exists_closedImmersion_representableBy_isomorphismFunctor
     (ModuleMapBaseChangeSituation.exists_etaleLocalRepresentation D hflat hpure)
 
 end DCAG.Flatness
-
-end

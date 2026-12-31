@@ -2,83 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SitePointStalkTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
 public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The stalk of a tensor product of presheaves of modules at a point of a site
+# The stalk of a tensor product at a point of a site
 
-Let `(C, J)` be a site, `Φ` a point of it, and `O` a presheaf of commutative rings on `C`. For
-two presheaves of `O`-modules `M` and `N`, the stalk at `Φ` of the presheaf tensor product
-`U ↦ M(U) ⊗_{O(U)} N(U)` is the tensor product of the stalks over the stalk ring `O_Φ`:
-
-`(M ⊗_O N)_Φ ≅ M_Φ ⊗_{O_Φ} N_Φ`,
-
-naturally in `M` and in `N`. This is the case of Stacks 03EL for the morphism of ringed topoi
-given by a point of the site, at the level of presheaves of modules.
+Let `Φ` be a point of a site, `O` a presheaf of commutative rings, and let `M` and `N` be presheaves
+of `O`-modules.
 
 ## Main definitions
 
-* `DCAG.presheafModuleFiberOfCommRing Φ O` is the stalk functor on presheaves of modules
-  over the underlying presheaf of rings of `O`, valued in modules over the `CommRingCat`-valued
-  stalk `O_Φ`; it is the presheaf-level counterpart of `DCAG.sheafModuleFiberOfCommRing`.
-* `DCAG.germ Φ O M U x` is the germ map `M(U) →+ M_Φ` at a neighbourhood `(U, x)` of `Φ`.
-* `DCAG.meet`, `DCAG.meetPt`, `DCAG.meetFst`, `DCAG.meetSnd` are a canonical common
-  refinement of two neighbourhoods of `Φ`, taken from the cofilteredness of
-  `Φ.fiber.Elements`.
-* `DCAG.fwdHom` and `DCAG.bwdHom` are the two comparison maps.
+* `DCAG.moduleFiberTensorIso`: the isomorphism `(M ⊗ N)_Φ ≅ M_Φ ⊗ N_Φ` over `O_Φ`.
 
 ## Main results
 
-* `DCAG.presheafModuleFiberTensorEquiv`: **tensor product commutes with the filtered colimit
-  defining the stalk, over the varying base ring.** The comparison is characterised on germs of
-  pure tensors by `DCAG.presheafModuleFiberTensorEquiv_germ_tmul`, and its inverse by
-  `DCAG.presheafModuleFiberTensorEquiv_symm_germ_tmul`.
-* `DCAG.moduleFiberTensorIso`, the same comparison read as an isomorphism in
-  `ModuleCat O_Φ` with the target written through `MonoidalCategory.curriedTensor`, together
-  with `DCAG.moduleFiberTensorIso_naturality_left` and
-  `DCAG.moduleFiberTensorIso_naturality_right`.
-
-## Implementation notes
-
-Mathlib has this for a *fixed* base ring: `GrothendieckTopology.Point.presheafFiber` is
-monoidal whenever the target category is monoidal with tensor commuting with filtered colimits
-(`Mathlib/CategoryTheory/Sites/Point/Monoidal.lean`), and for modules a monoidal target means a
-fixed ring. Here the ring varies with the neighbourhood, so the colimit is over a diagram of
-*triples* (ring, module, module) and none of that machinery applies. The proof is therefore the
-element-level one: `fwdHom` is built from the universal property of the colimit
-(`GrothendieckTopology.Point.presheafFiberDesc`) applied to the `O(U)`-balanced legs
-`m ⊗ n ↦ (germ m) ⊗ (germ n)`, and `bwdHom` from two nested applications of the same universal
-property followed by `TensorProduct.liftAddHom`. The one place where the varying ring is dealt
-with is `DCAG.bwdBiAdd_balance`.
-
-Three spelling decisions are load-bearing, each forced by a failure:
-
-* Restriction of sections is written `PresheafOfModules.restrictₛₗ f.op m`, never
-  `M.map f.op m`. The latter has type `(ModuleCat.restrictScalars _).obj (M.obj _)` rather
-  than `M.obj _`, and a `rw` whose instantiation produces such a term is rejected when the
-  result is re-checked at `instances` transparency. A type ascription does not help: the term
-  keeps its own type.
-* Sections of the tensor product are handled through `DCAG.tensorSections`,
-  `DCAG.tensorRestrict`, `DCAG.tensorGerm` and `DCAG.resTmul`, whose types are written
-  in the `TensorProduct` spelling rather than as `(M ⊗ N).obj (op U)`. The additive structures
-  of the two spellings are definitionally equal but not syntactically equal, so `map_add` and
-  `map_zero` do not fire on the terms `TensorProduct.induction_on` produces unless the
-  additive maps are stated at the tensor-product spelling.
-* Germ equalities between different common refinements all go through
-  `DCAG.germ_resTmul_eq` and `DCAG.germ_resTmul_eq_self`. On a general site two morphisms
-  of neighbourhoods with the same source and target need not be equal — the ringed-space proof
-  of Stacks 01CB closes those steps with the partial order on `Opens` — so they are made equal
-  by passing to a smaller neighbourhood, which is `DCAG.exists_eq_nbhd` and
-  `DCAG.exists_eq_nbhd₂`.
-
-Mathlib's `PresheafOfModules.Monoidal` is used only through its results; nothing is proved in
-its style.
+* `DCAG.moduleFiberTensorIso_naturality_left`, `DCAG.moduleFiberTensorIso_naturality_right`: it is
+  natural in `M` and `N`.
 
 ## References
 
@@ -147,13 +92,14 @@ lemma toRingFiber_germ (U : C) (x : Φ.fiber.obj U) (r : O.obj (op U)) :
   refine (congrArg (toRingFiber Φ O) h.symm).trans ?_
   exact ConcreteCategory.congr_hom (commRingPresheafFiberIso Φ O).hom_inv_id _
 
-/-! ### Restriction of sections, in a spelling whose codomain is the module itself -/
+/-! ### Restriction of sections -/
 
 section Restrict
 
 variable {R : Cᵒᵖ ⥤ RingCat.{w}} {M : PresheafOfModules.{w} R}
 
 omit [LocallySmall.{w} C] in
+/-- Restriction of sections along a composition is the composition of the restrictions. -/
 lemma restrictₛₗ_comp {X Y Z : Cᵒᵖ} (i : X ⟶ Y) (j : Y ⟶ Z) (m : M.obj X) :
     M.restrictₛₗ (i ≫ j) m = M.restrictₛₗ j (M.restrictₛₗ i m) :=
   M.map_comp_apply i j m
@@ -170,9 +116,9 @@ variable {M : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w}
 lemma germ_smul (U : C) (x : Φ.fiber.obj U)
     (r : (O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj (op U)) (m : M.obj (op U)) :
     germ Φ O M U x (r • m) = ringGerm Φ O U x r • germ Φ O M U x m := by
-  refine (toPresheafModuleFiber_smul Φ M U x r m).trans ?_
-  rw [← toRingFiber_germ]
-  rfl
+  exact (toPresheafModuleFiber_smul Φ M U x r m).trans (congrArg
+    (fun s : (Φ.presheafFiber (A := RingCat.{w})).obj (O ⋙ forget₂ CommRingCat.{w} RingCat.{w}) ↦
+      s • toPresheafModuleFiber Φ M U x m) (toRingFiber_germ (Φ := Φ) (O := O) U x r).symm)
 
 /-- The germ maps are compatible with restriction along a morphism of neighbourhoods. -/
 lemma germ_w {U V : C} (f : U ⟶ V) (x : Φ.fiber.obj U) (m : M.obj (op V)) :
@@ -273,12 +219,14 @@ noncomputable def meetSnd {U V : C} (x : Φ.fiber.obj U) (y : Φ.fiber.obj V) : 
   (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).1
 
 omit [LocallySmall.{w} C] in
+/-- The point of the common neighbourhood maps to `x`. -/
 @[simp]
 lemma fiber_map_meetFst {U V : C} (x : Φ.fiber.obj U) (y : Φ.fiber.obj V) :
     Φ.fiber.map (meetFst x y) (meetPt x y) = x :=
   (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).2
 
 omit [LocallySmall.{w} C] in
+/-- The point of the common neighbourhood maps to `y`. -/
 @[simp]
 lemma fiber_map_meetSnd {U V : C} (x : Φ.fiber.obj U) (y : Φ.fiber.obj V) :
     Φ.fiber.map (meetSnd x y) (meetPt x y) = y :=
@@ -302,8 +250,7 @@ noncomputable abbrev tensorSections (U : C) : Type w :=
     (M.obj (op U)) (N.obj (op U))
 
 /-- The restriction map of the presheaf tensor product, as an additive map between the
-tensor-product types. Stating it this way puts the additive structures of both sides in the
-tensor-product spelling, which is what makes `map_add` and `map_zero` usable below. -/
+tensor-product types. -/
 noncomputable def tensorRestrict {U V : C} (f : U ⟶ V) :
     tensorSections O M N V →+ tensorSections O M N U :=
   ((M ⊗ N).map f.op).hom.toAddMonoidHom
@@ -314,32 +261,34 @@ noncomputable def resTmul {U V W : C} (a : W ⟶ U) (b : W ⟶ V)
   M.restrictₛₗ a.op m ⊗ₜ[(O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj (op W)]
     N.restrictₛₗ b.op n
 
-/-- The germ map on sections of the presheaf tensor product, with its domain written in the
-tensor-product spelling.  This is the same map as `DCAG.germ` at `M ⊗ N`; the point of the
-separate spelling is that `map_add` and `map_zero` then fire on the terms produced by
-`TensorProduct.induction_on`. -/
+/-- The germ of a section of the tensor product. -/
 noncomputable def tensorGerm (U : C) (x : Φ.fiber.obj U) :
     tensorSections O M N U →+ moduleFiber Φ O (M ⊗ N) :=
   germ Φ O (M ⊗ N) U x
 
+/-- The map `tensorGerm` is the germ map of the tensor product. -/
 lemma tensorGerm_apply (U : C) (x : Φ.fiber.obj U) (t : tensorSections O M N U) :
     tensorGerm Φ O M N U x t = germ Φ O (M ⊗ N) U x t := rfl
 
+/-- Every element of the stalk of the tensor product is the germ of a section. -/
 lemma tensorGerm_jointly_surjective (t : moduleFiber Φ O (M ⊗ N)) :
     ∃ (U : C) (x : Φ.fiber.obj U) (s : tensorSections O M N U), tensorGerm Φ O M N U x s = t :=
   germ_jointly_surjective (M := M ⊗ N) t
 
+/-- The map `tensorGerm` is compatible with scalar multiplication. -/
 lemma tensorGerm_smul (U : C) (x : Φ.fiber.obj U)
     (r : (O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj (op U)) (u : tensorSections O M N U) :
     tensorGerm Φ O M N U x (r • u) = ringGerm Φ O U x r • tensorGerm Φ O M N U x u :=
   germ_smul (M := M ⊗ N) U x r u
 
+/-- The germ of a section of the tensor product is that of its restriction. -/
 lemma tensorGerm_w {U V : C} (f : U ⟶ V) (x : Φ.fiber.obj U) (u : tensorSections O M N V) :
     tensorGerm Φ O M N V (Φ.fiber.map f x) u =
       tensorGerm Φ O M N U x (tensorRestrict O M N f u) :=
   germ_w (M := M ⊗ N) f x u
 
 omit [LocallySmall.{w} C] in
+/-- The restriction of `m ⊗ₜ n` is the tensor product of the restrictions. -/
 @[simp]
 lemma tensorRestrict_tmul {U V : C} (f : U ⟶ V) (m : M.obj (op V)) (n : N.obj (op V)) :
     tensorRestrict O M N f (m ⊗ₜ[(O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj (op V)] n) =
@@ -348,6 +297,7 @@ lemma tensorRestrict_tmul {U V : C} (f : U ⟶ V) (m : M.obj (op V)) (n : N.obj 
   rfl
 
 omit [LocallySmall.{w} C] in
+/-- The restriction of `resTmul` along `f` is `resTmul` for the compositions with `f`. -/
 lemma tensorRestrict_resTmul {U V W W' : C} (f : W' ⟶ W) (a : W ⟶ U) (b : W ⟶ V)
     (m : M.obj (op U)) (n : N.obj (op V)) :
     tensorRestrict O M N f (resTmul O M N a b m n) = resTmul O M N (f ≫ a) (f ≫ b) m n := by
@@ -355,12 +305,14 @@ lemma tensorRestrict_resTmul {U V W W' : C} (f : W' ⟶ W) (a : W ⟶ U) (b : W 
     ← op_comp, ← op_comp]
 
 omit [LocallySmall.{w} C] in
+/-- The section `resTmul` is compatible with restriction of the second factor. -/
 lemma resTmul_restrictₛₗ_right {U V V' W : C} (a : W ⟶ U) (b : W ⟶ V) (f : V ⟶ V')
     (m : M.obj (op U)) (n : N.obj (op V')) :
     resTmul O M N a b m (N.restrictₛₗ f.op n) = resTmul O M N a (b ≫ f) m n := by
   rw [resTmul, resTmul, ← restrictₛₗ_comp, ← op_comp]
 
 omit [LocallySmall.{w} C] in
+/-- The section `resTmul` is compatible with restriction of the first factor. -/
 lemma resTmul_restrictₛₗ_left {U U' V W : C} (a : W ⟶ U) (b : W ⟶ V) (g : U ⟶ U')
     (m : M.obj (op U')) (n : N.obj (op V)) :
     resTmul O M N a b (M.restrictₛₗ g.op m) n = resTmul O M N (a ≫ g) b m n := by
@@ -384,6 +336,7 @@ noncomputable def fwdLeg (U : C) (x : Φ.fiber.obj U) :
       dsimp only [AddMonoidHom.coe_mk, ZeroHom.coe_mk]
       rw [germ_smul, germ_smul, TensorProduct.smul_tmul])
 
+/-- The map `fwdLeg` sends `m ⊗ₜ n` to the tensor product of the germs. -/
 @[simp]
 lemma fwdLeg_tmul (U : C) (x : Φ.fiber.obj U) (m : M.obj (op U)) (n : N.obj (op U)) :
     fwdLeg Φ O M N U x (m ⊗ₜ[(O ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj (op U)] n) =
@@ -404,6 +357,7 @@ noncomputable def fwdLegApp (U : C) (x : Φ.fiber.obj U) :
     (M ⊗ N).presheaf.obj (op U) ⟶ AddCommGrpCat.of (fiberTensor Φ O M N) :=
   AddCommGrpCat.ofHom (fwdLeg Φ O M N U x)
 
+/-- The morphisms `fwdLegApp` are compatible with restriction. -/
 lemma fwdLegApp_w ⦃U V : C⦄ (f : U ⟶ V) (x : Φ.fiber.obj U) :
     (M ⊗ N).presheaf.map f.op ≫ fwdLegApp Φ O M N U x =
       fwdLegApp Φ O M N V (Φ.fiber.map f x) :=
@@ -414,6 +368,7 @@ product of the stalks, by `germ (m ⊗ n) ↦ (germ m) ⊗ (germ n)`. -/
 noncomputable def fwdHom : moduleFiber Φ O (M ⊗ N) →+ fiberTensor Φ O M N :=
   (Φ.presheafFiberDesc (fwdLegApp Φ O M N) (fwdLegApp_w Φ O M N)).hom
 
+/-- The value of `fwdHom` on the germ of a section. -/
 lemma fwdHom_germ (U : C) (x : Φ.fiber.obj U) (t : tensorSections O M N U) :
     fwdHom Φ O M N (tensorGerm Φ O M N U x t) = fwdLeg Φ O M N U x t :=
   ConcreteCategory.congr_hom
@@ -458,9 +413,8 @@ lemma germ_resTmul_eq_self {U W : C} {x : Φ.fiber.obj U} (z : Φ.fiber.obj W) (
 
 /-! ### The backward comparison map -/
 
-/-- For a section `m` of `M` over a neighbourhood `(U, x)`, the additive map on the sections of
-`N` over a neighbourhood `(V, y)` given by the germ of the pure tensor over the canonical common
-refinement of the two neighbourhoods. -/
+/-- The additive map that sends a section `n` of `N` over `(V, y)` to the germ of `m ⊗ n`, for a
+section `m` of `M` over `(U, x)`. -/
 noncomputable def bwdInnerLeg {U : C} (x : Φ.fiber.obj U) (m : M.obj (op U))
     (V : C) (y : Φ.fiber.obj V) : N.obj (op V) →+ moduleFiber Φ O (M ⊗ N) where
   toFun n :=
@@ -468,6 +422,7 @@ noncomputable def bwdInnerLeg {U : C} (x : Φ.fiber.obj U) (m : M.obj (op U))
   map_zero' := by simp [resTmul]
   map_add' n₁ n₂ := by simp [resTmul, TensorProduct.tmul_add]
 
+/-- The value of `bwdInnerLeg` on a section. -/
 @[simp]
 lemma bwdInnerLeg_apply {U : C} (x : Φ.fiber.obj U) (m : M.obj (op U))
     (V : C) (y : Φ.fiber.obj V) (n : N.obj (op V)) :
@@ -482,6 +437,7 @@ noncomputable def bwdInnerLegApp {U : C} (x : Φ.fiber.obj U) (m : M.obj (op U))
     N.presheaf.obj (op V) ⟶ AddCommGrpCat.of (moduleFiber Φ O (M ⊗ N)) :=
   AddCommGrpCat.ofHom (bwdInnerLeg Φ O M N x m V y)
 
+/-- The maps `bwdInnerLeg` are compatible with restriction, on sections. -/
 lemma bwdInnerLeg_w {U : C} (x : Φ.fiber.obj U) (m : M.obj (op U))
     {V V' : C} (f : V ⟶ V') (y : Φ.fiber.obj V) (n : N.obj (op V')) :
     bwdInnerLeg Φ O M N x m V y (N.restrictₛₗ f.op n) =
@@ -491,6 +447,7 @@ lemma bwdInnerLeg_w {U : C} (x : Φ.fiber.obj U) (m : M.obj (op U))
     (map_comp_eq_of_map_eq (fiber_map_meetSnd x y) rfl)
     (fiber_map_meetFst x (Φ.fiber.map f y)) (fiber_map_meetSnd x (Φ.fiber.map f y)) m n
 
+/-- The morphisms `bwdInnerLegApp` are compatible with restriction. -/
 lemma bwdInnerLegApp_w {U : C} (x : Φ.fiber.obj U) (m : M.obj (op U))
     ⦃V V' : C⦄ (f : V ⟶ V') (y : Φ.fiber.obj V) :
     N.presheaf.map f.op ≫ bwdInnerLegApp Φ O M N x m V y =
@@ -503,6 +460,7 @@ noncomputable def bwdInnerHom {U : C} (x : Φ.fiber.obj U) (m : M.obj (op U)) :
     moduleFiber Φ O N →+ moduleFiber Φ O (M ⊗ N) :=
   (Φ.presheafFiberDesc (bwdInnerLegApp Φ O M N x m) (bwdInnerLegApp_w Φ O M N x m)).hom
 
+/-- The value of `bwdInnerHom` on the germ of a section. -/
 lemma bwdInnerHom_germ {U : C} (x : Φ.fiber.obj U) (m : M.obj (op U))
     (V : C) (y : Φ.fiber.obj V) (n : N.obj (op V)) :
     bwdInnerHom Φ O M N x m (germ Φ O N V y n) =
@@ -532,6 +490,7 @@ noncomputable def bwdOuterLegApp (U : C) (x : Φ.fiber.obj U) :
       AddCommGrpCat.of (moduleFiber Φ O N →+ moduleFiber Φ O (M ⊗ N)) :=
   AddCommGrpCat.ofHom (bwdOuterLeg Φ O M N U x)
 
+/-- The maps `bwdOuterLeg` are compatible with restriction, on sections. -/
 lemma bwdOuterLeg_w {U U' : C} (g : U ⟶ U') (x : Φ.fiber.obj U) (m : M.obj (op U')) :
     bwdOuterLeg Φ O M N U x (M.restrictₛₗ g.op m) =
       bwdOuterLeg Φ O M N U' (Φ.fiber.map g x) m := by
@@ -544,6 +503,7 @@ lemma bwdOuterLeg_w {U U' : C} (g : U ⟶ U') (x : Φ.fiber.obj U) (m : M.obj (o
     (fiber_map_meetFst (Φ.fiber.map g x) y) (fiber_map_meetSnd (Φ.fiber.map g x) y) m n
   rw [Functor.map_comp_apply, fiber_map_meetFst]
 
+/-- The morphisms `bwdOuterLegApp` are compatible with restriction. -/
 lemma bwdOuterLegApp_w ⦃U U' : C⦄ (g : U ⟶ U') (x : Φ.fiber.obj U) :
     M.presheaf.map g.op ≫ bwdOuterLegApp Φ O M N U x =
       bwdOuterLegApp Φ O M N U' (Φ.fiber.map g x) :=
@@ -554,11 +514,13 @@ noncomputable def bwdBiAdd :
     moduleFiber Φ O M →+ (moduleFiber Φ O N →+ moduleFiber Φ O (M ⊗ N)) :=
   (Φ.presheafFiberDesc (bwdOuterLegApp Φ O M N) (bwdOuterLegApp_w Φ O M N)).hom
 
+/-- The value of `bwdBiAdd` on the germ of a section of `M`. -/
 lemma bwdBiAdd_germ (U : C) (x : Φ.fiber.obj U) (m : M.obj (op U)) :
     bwdBiAdd Φ O M N (germ Φ O M U x m) = bwdInnerHom Φ O M N x m :=
   ConcreteCategory.congr_hom (Φ.toPresheafFiber_presheafFiberDesc
     (bwdOuterLegApp Φ O M N) (bwdOuterLegApp_w Φ O M N) U x) m
 
+/-- The value of `bwdBiAdd` on two germs. -/
 lemma bwdBiAdd_germ_germ {U V : C} (x : Φ.fiber.obj U) (y : Φ.fiber.obj V)
     (m : M.obj (op U)) (n : N.obj (op V)) :
     bwdBiAdd Φ O M N (germ Φ O M U x m) (germ Φ O N V y n) =
@@ -575,8 +537,7 @@ private lemma bwdBiAdd_germ_germ_self (U : C) (x : Φ.fiber.obj U) (m : M.obj (o
   rw [bwdBiAdd_germ_germ,
     germ_resTmul_eq_self Φ O M N _ _ _ (fiber_map_meetFst x x) (fiber_map_meetSnd x x)]
 
-/-- A germ of `O` and germs of `M` and of `N` can be represented over one and the same
-neighbourhood of `Φ`. -/
+/-- A germ of `O`, one of `M` and one of `N` are germs of sections over one neighbourhood of `Φ`. -/
 lemma exists_common_germ₃ (r : ringFiber Φ O) (p : moduleFiber Φ O M)
     (q : moduleFiber Φ O N) :
     ∃ (W : C) (z : Φ.fiber.obj W)
@@ -593,8 +554,7 @@ lemma exists_common_germ₃ (r : ringFiber Φ O) (p : moduleFiber Φ O M)
   · rw [← germ_w, Functor.map_comp_apply, hc, hb, hm]
   · rw [← germ_w, hd, hn]
 
-/-- The balance condition over the stalk ring: this is what makes the backward comparison map
-well defined, and it is the only place where the varying base ring is dealt with. -/
+/-- The biadditive map is balanced over the stalk of `O`. -/
 lemma bwdBiAdd_balance (r : ringFiber Φ O) (p : moduleFiber Φ O M) (q : moduleFiber Φ O N) :
     bwdBiAdd Φ O M N (r • p) q = bwdBiAdd Φ O M N p (r • q) := by
   obtain ⟨W, z, s, m, n, rfl, rfl, rfl⟩ := exists_common_germ₃ Φ O M N r p q
@@ -605,9 +565,12 @@ lemma bwdBiAdd_balance (r : ringFiber Φ O) (p : moduleFiber Φ O M) (q : module
 noncomputable def bwdHom : fiberTensor Φ O M N →+ moduleFiber Φ O (M ⊗ N) :=
   TensorProduct.liftAddHom (bwdBiAdd Φ O M N) (bwdBiAdd_balance Φ O M N)
 
+/-- The value of `bwdHom` on `p ⊗ₜ q`. -/
 lemma bwdHom_tmul (p : moduleFiber Φ O M) (q : moduleFiber Φ O N) :
     bwdHom Φ O M N (p ⊗ₜ[ringFiber Φ O] q) = bwdBiAdd Φ O M N p q := rfl
 
+/-- The map `bwdHom` sends the tensor product of the germs of `m` and `n` to the germ of `m ⊗ₜ n`.
+-/
 lemma bwdHom_germ_tmul (U : C) (x : Φ.fiber.obj U) (m : M.obj (op U)) (n : N.obj (op U)) :
     bwdHom Φ O M N (germ Φ O M U x m ⊗ₜ[ringFiber Φ O] germ Φ O N U x n) =
       tensorGerm Φ O M N U x
@@ -616,6 +579,7 @@ lemma bwdHom_germ_tmul (U : C) (x : Φ.fiber.obj U) (m : M.obj (op U)) (n : N.ob
 
 /-! ### The two maps are mutually inverse, and the forward map is linear -/
 
+/-- The map `bwdHom` is a left inverse of `fwdHom`. -/
 lemma bwdHom_fwdHom (t : moduleFiber Φ O (M ⊗ N)) :
     bwdHom Φ O M N (fwdHom Φ O M N t) = t := by
   obtain ⟨U, x, u, rfl⟩ := tensorGerm_jointly_surjective Φ O M N t
@@ -624,6 +588,7 @@ lemma bwdHom_fwdHom (t : moduleFiber Φ O (M ⊗ N)) :
   | add t₁ t₂ h₁ h₂ => rw [map_add, map_add, map_add, h₁, h₂]
   | tmul m n => rw [fwdLeg_tmul, bwdHom_germ_tmul]
 
+/-- The map `bwdHom` is a right inverse of `fwdHom`. -/
 lemma fwdHom_bwdHom (t : fiberTensor Φ O M N) :
     fwdHom Φ O M N (bwdHom Φ O M N t) = t := by
   induction t using TensorProduct.inductionOn with
@@ -636,8 +601,8 @@ lemma fwdHom_bwdHom (t : fiberTensor Φ O M N) :
       subst hb
       rw [germ_w, germ_w, bwdHom_germ_tmul, fwdHom_germ, fwdLeg_tmul]
 
-/-- A germ of `O` and a germ of the presheaf tensor product can be represented over one and
-the same neighbourhood of `Φ`. -/
+/-- A germ of `O` and one of the tensor product are germs of sections over one neighbourhood of `Φ`.
+-/
 lemma exists_common_germ_tensor (r : ringFiber Φ O) (t : moduleFiber Φ O (M ⊗ N)) :
     ∃ (W : C) (z : Φ.fiber.obj W) (s : O.obj (op W)) (u : tensorSections O M N W),
       ringGerm Φ O W z s = r ∧ tensorGerm Φ O M N W z u = t := by
@@ -661,10 +626,8 @@ lemma fwdHom_smul (r : ringFiber Φ O) (t : moduleFiber Φ O (M ⊗ N)) :
 
 /-! ### The comparison isomorphism -/
 
-/-- **The stalk of a tensor product of presheaves of modules at a point of a site is the tensor
-product of the stalks over the stalk of the ring of the site.** The comparison map is the
-canonical one: the germ of a pure tensor of sections goes to the tensor of the germs, see
-`DCAG.presheafModuleFiberTensorEquiv_germ_tmul`. -/
+/-- The stalk of a tensor product of presheaves of modules at a point of a site is the tensor
+product of the stalks over the stalk of the ring of the site. -/
 @[sga "4 IV 13.5" "Presheaf-level case"]
 noncomputable def presheafModuleFiberTensorEquiv :
     moduleFiber Φ O (M ⊗ N) ≃ₗ[ringFiber Φ O] fiberTensor Φ O M N where
@@ -677,6 +640,7 @@ noncomputable def presheafModuleFiberTensorEquiv :
 
 /-! ### Naturality -/
 
+/-- The germ map is natural. -/
 lemma germ_naturality {M' : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})}
     (h : M ⟶ M') (U : C) (x : Φ.fiber.obj U) (m : M.obj (op U)) :
     (presheafModuleFiberOfCommRing Φ O).map h (germ Φ O M U x m) =
@@ -685,8 +649,7 @@ lemma germ_naturality {M' : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{
 
 variable {M N}
 
-/-- The map induced on sections of the presheaf tensor product by a pair of morphisms, in the
-tensor-product spelling. -/
+/-- The map between the sections of tensor products of two morphisms. -/
 noncomputable def tensorSectionsMap
     {M' N' : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})}
     (φ : M ⟶ M') (ψ : N ⟶ N') (U : C) :
@@ -694,6 +657,7 @@ noncomputable def tensorSectionsMap
   ((φ ⊗ₘ ψ).app (op U)).hom.toAddMonoidHom
 
 omit [LocallySmall.{w} C] in
+/-- The map `tensorSectionsMap` sends `m ⊗ₜ n` to the tensor product of the images. -/
 @[simp]
 lemma tensorSectionsMap_tmul
     {M' N' : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})}
@@ -703,6 +667,7 @@ lemma tensorSectionsMap_tmul
         ψ.app (op U) n :=
   rfl
 
+/-- The map `tensorGerm` is natural. -/
 lemma tensorGerm_naturality
     {M' N' : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})}
     (φ : M ⟶ M') (ψ : N ⟶ N') (U : C) (x : Φ.fiber.obj U) (u : tensorSections O M N U) :
@@ -712,7 +677,7 @@ lemma tensorGerm_naturality
 
 variable (M N)
 
-/-- **The comparison is natural in both variables.** -/
+/-- The morphism `fwdHom` is natural in both variables. -/
 lemma fwdHom_naturality
     {M' N' : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})}
     (φ : M ⟶ M') (ψ : N ⟶ N') (t : moduleFiber Φ O (M ⊗ N)) :

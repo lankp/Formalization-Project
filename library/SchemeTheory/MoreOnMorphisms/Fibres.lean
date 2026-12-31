@@ -2,33 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/CohenMacaulay/Fibres.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
+public import SchemeTheory.PropertiesOfSchemes.Dimension
+public import Preliminaries.Topology.Sober.Defs
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import SchemeTheory.MoreOnMorphisms.Defs
-public import SchemeTheory.PropertiesOfSchemes.CohenMacaulay
 public import SchemeTheory.PropertiesOfSchemes.CohenMacaulayCharacterization
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Cohen–Macaulay morphisms and their fibres
 
-For a morphism of schemes with locally Noetherian fibres, being Cohen–Macaulay is equivalent to
-being flat with Cohen–Macaulay fibres.
-
 ## Main results
 
-* `AlgebraicGeometry.isCohenMacaulay_iff_flat_and_fibers` characterizes Cohen–Macaulay
-  morphisms by flatness and Cohen–Macaulayness of every fibre.
-
-## Implementation notes
-
-The locally Noetherian fibre hypothesis is passed explicitly to the definition of a
-Cohen–Macaulay morphism. Flatness uses Mathlib's predicate for scheme morphisms, while
-Cohen–Macaulayness of each fibre uses the scheme predicate
-`AlgebraicGeometry.IsCohenMacaulay`.
+* `AlgebraicGeometry.isCohenMacaulay_iff_flat_and_fibers`: a morphism with locally Noetherian fibres
+  is Cohen–Macaulay if and only if it is flat and its fibres are Cohen–Macaulay.
 
 ## References
 
@@ -43,8 +35,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- At a point of a fibre which comes from a point of the source, Cohen–Macaulayness of the
-morphism gives Cohen–Macaulayness of the fibre local ring. -/
+/-- The local rings of the fibres of a Cohen–Macaulay morphism are Cohen–Macaulay. -/
 private theorem fiberPoint_isCohenMacaulay
     {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hf : ∀ y : Y, IsLocallyNoetherian (f.fiber y))
@@ -59,22 +50,22 @@ private theorem fiberPoint_isCohenMacaulay
   let _ := hf (f x)
   exact ⟨inferInstance, (h x).2⟩
 
-/-- A morphism with locally Noetherian fibres is Cohen–Macaulay precisely when it is flat and
-every fibre is a Cohen–Macaulay scheme. -/
-@[stacks 045S, ega "IV 19.2.9" "more general"]
+/-- A morphism with locally Noetherian fibres is Cohen–Macaulay if and only if it is flat and every
+fibre is a Cohen–Macaulay scheme.  See also [EGA IV, 19.2.9]. -/
+@[stacks 045S]
 public theorem isCohenMacaulay_iff_flat_and_fibers {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hf : ∀ y : Y, IsLocallyNoetherian (f.fiber y)) :
     Scheme.Hom.IsCohenMacaulay f hf ↔
       Flat f ∧ (∀ y : Y, IsCohenMacaulay (f.fiber y)) := by
-  refine ⟨fun h => ⟨(Flat.iff_flat_stalkMap f).2 fun x => (h x).1, fun y =>
+  refine ⟨fun h ↦ ⟨(Flat.iff_flat_stalkMap f).2 fun x ↦ (h x).1, fun y ↦
     ((isCohenMacaulay_tfae_stalk (f.fiber y)).out 1 2 rfl rfl).mpr
-      ⟨hf y, fun z => fiberPoint_isCohenMacaulay f hf h (f.fiberHomeo y z).property z rfl⟩⟩,
-    fun ⟨hflat, hfib⟩ x => ⟨(Flat.iff_flat_stalkMap f).mp hflat x, ?_⟩⟩
+      ⟨hf y, fun z ↦ fiberPoint_isCohenMacaulay f hf h (f.fiberHomeo y z).property z rfl⟩⟩,
+    fun ⟨hflat, hfib⟩ x ↦ ⟨(Flat.iff_flat_stalkMap f).mp hflat x, ?_⟩⟩
   let _ := hf (f x)
   obtain ⟨hN, hCM⟩ :=
     (((isCohenMacaulay_tfae_stalk (f.fiber (f x))).out 1 2 rfl rfl).mp
       (hfib (f x))).2 (f.asFiber x)
-  let _ : IsNoetherianRing ((f.fiber (f x)).presheaf.stalk (f.asFiber x)) := hN
+  have : IsNoetherianRing ((f.fiber (f x)).presheaf.stalk (f.asFiber x)) := hN
   exact hCM
 
 end AlgebraicGeometry

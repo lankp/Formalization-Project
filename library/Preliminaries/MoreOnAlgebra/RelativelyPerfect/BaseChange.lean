@@ -2,65 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/RelativelyPerfect/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.RingTheory.FiniteStability
-public import Mathlib.RingTheory.Flat.Stability
-public import Mathlib.RingTheory.TensorProduct.Basic
+public import Mathlib.Algebra.Homology.ShortComplex.Linear
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.BaseChange
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.RelativelyPerfect
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
-public import Preliminaries.MoreOnAlgebra.Tor.Independence
 public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.BaseChange
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
 
 /-!
-# Relative perfectness under base change of the base ring
+# Base change of relatively perfect complexes
 
-Let `R → A` be a flat ring map of finite presentation and let `R → R'` be arbitrary. Then
-`A' = A ⊗[R] R'` is again flat and of finite presentation over `R'`, and derived extension of
-scalars along `A → A'` carries an object of `D(A)` perfect relative to `R` (Stacks 0DHS) to an
-object of `D(A')` perfect relative to `R'`.
+Let `A` be a flat algebra of finite presentation over a commutative ring `R`, and let `R'` be an
+`R`-algebra.  The derived extension of scalars along `A → A ⊗_R R'` takes complexes that are perfect
+relative to `R` to complexes that are perfect relative to `R'`.
 
 ## Main results
 
-* `PseudoCoherence.derivedExtensionScalars_isRelativelyPerfect` (Stacks 0DHW).
-
-## Implementation notes
-
-Both halves of relative perfectness are transported by their own providers: pseudo-coherence over
-`A'` by Stacks 0650, `DCAG.PseudoCoherence.baseChange_preserves_pseudoCoherent`, and Tor
-amplitude over `R'` by Stacks 066L,
-`DCAG.TorAmplitude.hasTorAmplitude_derivedExtendScalars`.
-
-What links the two is that restricting to `R` and then extending to `R'` agrees with extending to
-`A'` and then restricting to `R'`. The comparison between them is Stacks 065Z,
-`RingTheory.TorIndependence.derivedBaseChangeComparison`, and it is invertible because `A` is flat
-over `R`, hence Tor independent from `R'` over `R` (Stacks 0661). Flatness enters only through
-that Tor independence, which `torIndependent_of_flat` below records untagged.
-
-Derived extension of scalars is not a bare functor but the datum
-`CochainComplex.DerivedExtensionScalars.TotalDerivedExtensionScalars` of Stacks 064H: a functor
-together with its comparison to termwise extension of scalars and the universal property making
-it a total left derived functor. Stacks 0661 consumes the last of these as an instance, and
-recognizing it behind the bundling needs a relaxed transparency during unification, so the main
-theorem repeats the `backward.isDefEq.respectTransparency` option of its provider.
-
-The derived tensor products expressing finite Tor dimension are supplied in the shape of
-Stacks 0DHS: a bifunctor with its comparison to termwise tensoring and the corresponding
-universal property. All three rings share one universe, which is the generality of the source
-statement: the base change square involves four rings and the comparison of Stacks 065Z is stated
-with a single module universe common to all of them.
+* `PseudoCoherence.derivedExtensionScalars_isRelativelyPerfect`: the statement above.
 
 ## References
 
-* [The Stacks Project, Lemma 15.85.5 (0DHW)](https://stacks.math.columbia.edu/tag/0DHW)
+* [Stacks Project, Tag 0DHW](https://stacks.math.columbia.edu/tag/0DHW)
+* [Stacks Project, Tag 0661](https://stacks.math.columbia.edu/tag/0661)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open scoped TensorProduct
@@ -75,18 +46,14 @@ attribute [local instance] Algebra.TensorProduct.rightAlgebra
 open CochainComplex.DerivedExtensionScalars RingTheory.TorIndependence
 open DCAG.PseudoCoherence DCAG.TorAmplitude
 
-/-- A flat `R`-algebra `A` is Tor independent from every `R`-algebra `B`: the higher Tor modules
-`Torᵢ^R(A, B)` are computed by tensoring a projective resolution of `B` with `A`, and tensoring
-with a flat module preserves the exactness of that resolution. This is the hypothesis Stacks 0661
-asks for; it carries no tag. -/
-@[sga "6 VIII 1.4" "partial"]
+/-- A flat `R`-algebra is Tor independent of every `R`-algebra. See also [SGA, 6 VIII 1.4]. -/
 lemma torIndependent_of_flat
     {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] [Module.Flat R A] :
     TorIndependent R A B := by
   rw [torIndependent_iff_isZero_tor]
   intro p hp
-  obtain ⟨n, rfl⟩ : ∃ n, p = n + 1 := ⟨p - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, p = n + 1 := ⟨p - 1, by lia⟩
   let P := ModuleCat.of R A
   let N := ModuleCat.of R B
   refine IsZero.of_iso ?_ ((projectiveResolution N).isoLeftDerivedObj (tensorLeft P) (n + 1))
@@ -95,9 +62,7 @@ lemma torIndependent_of_flat
   exact ((HomologicalComplex.exactAt_iff _ _).mp
     ((projectiveResolution N).complex_exactAt_succ n)).map_of_preservesLeftHomologyOf (tensorLeft P)
 
-/-- Tor amplitude only depends on the isomorphism class of the object, since every `- ⊗ᴸ M[0]` is
-a functor. This is the transport step that moves Tor amplitude across the comparison isomorphism
-of Stacks 0661; it carries no tag. -/
+/-- An object isomorphic to one of Tor amplitude in `[a, b]` has Tor amplitude in `[a, b]`. -/
 private lemma hasTorAmplitude_of_iso
     {R : Type u} [CommRing R]
     (derivedTensor :
@@ -120,9 +85,66 @@ private lemma hasTorAmplitude_of_iso
       ((derivedTensor.mapIso e).app
         ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj M))).symm
 
-set_option backward.isDefEq.respectTransparency false in
-/-- **Stacks 0DHW.** If `A` is flat and finitely presented over `R`, then arbitrary base change
-`R → R'` sends an `R`-perfect object of `D(A)` to an `R'`-perfect object of `D(A ⊗[R] R')`. -/
+/-- Let `A` be flat over `R`, and let `F` and `G` be left derived functors of the extensions of
+scalars along `R → R'` and `A → A ⊗[R] R'`. If `K` has Tor amplitude in `[a, b]` over `R`, then
+`G(K)` has Tor amplitude in `[a, b]` over `R'`. -/
+private lemma hasTorAmplitude_restrictScalars_obj
+    {R A R' : Type u} [CommRing R] [CommRing A] [CommRing R']
+    [Algebra R A] [Algebra R R'] [Module.Flat R A]
+    (derivedTensorR :
+      DerivedCategory (ModuleCat.{u} R) ⥤
+        DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} R))
+    (comparisonR : ∀ M : ModuleCat.{u} R,
+      DerivedCategory.Q ⋙
+          derivedTensorR.flip.obj ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj M) ⟶
+        (tensorModuleRight M).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
+    (isLeftDerivedR : ∀ M : ModuleCat.{u} R,
+      (derivedTensorR.flip.obj
+          ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj M)).IsLeftDerivedFunctor
+        (comparisonR M)
+        (HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)))
+    (derivedTensorR' :
+      DerivedCategory (ModuleCat.{u} R') ⥤
+        DerivedCategory (ModuleCat.{u} R') ⥤ DerivedCategory (ModuleCat.{u} R'))
+    (comparisonR' : ∀ M : ModuleCat.{u} R',
+      DerivedCategory.Q ⋙
+          derivedTensorR'.flip.obj ((DerivedCategory.singleFunctor (ModuleCat.{u} R') 0).obj M) ⟶
+        (tensorModuleRight M).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
+    (isLeftDerivedR' : ∀ M : ModuleCat.{u} R',
+      (derivedTensorR'.flip.obj
+          ((DerivedCategory.singleFunctor (ModuleCat.{u} R') 0).obj M)).IsLeftDerivedFunctor
+        (comparisonR' M)
+        (HomologicalComplex.quasiIso (ModuleCat.{u} R') (ComplexShape.up ℤ)))
+    (F : DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} R'))
+    (α : DerivedCategory.Q ⋙ F ⟶ (ModuleCat.extendScalars.{u, u, u}
+      (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
+    [hF : F.IsLeftDerivedFunctor α
+      (HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ))]
+    (G : DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory (ModuleCat.{u} (A ⊗[R] R')))
+    (β : DerivedCategory.Q ⋙ G ⟶ (ModuleCat.extendScalars.{u, u, u}
+      (algebraMap A (A ⊗[R] R'))).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
+    [hG : G.IsLeftDerivedFunctor β
+      (HomologicalComplex.quasiIso (ModuleCat.{u} A) (ComplexShape.up ℤ))]
+    (K : DerivedCategory (ModuleCat.{u} A)) {a b : ℤ}
+    (hab : HasTorAmplitude derivedTensorR comparisonR isLeftDerivedR
+      ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory.obj K) a b) :
+    HasTorAmplitude derivedTensorR' comparisonR' isLeftDerivedR'
+      ((ModuleCat.restrictScalars (algebraMap R' (A ⊗[R] R'))).mapDerivedCategory.obj (G.obj K))
+      a b := by
+  let cmp := (derivedBaseChangeComparison.{u, u, u, u, u, u + 1, u + 1, u + 1, u + 1}
+    (algebraMap R A) (algebraMap R R') (algebraMap A (A ⊗[R] R')) (algebraMap R' (A ⊗[R] R'))
+    ((IsScalarTower.algebraMap_eq R A (A ⊗[R] R')).symm.trans
+      (IsScalarTower.algebraMap_eq R R' (A ⊗[R] R'))) F G α β).2.1
+  have : IsIso cmp := isIso_derivedBaseChangeComparison_of_torIndependent.{u, u, u, u, u,
+      u + 1, u + 1, u + 1, u + 1} (R := R) (A := A) (R' := R') (A' := A ⊗[R] R')
+    torIndependent_of_flat F G α β
+  exact hasTorAmplitude_of_iso derivedTensorR' comparisonR' isLeftDerivedR' (asIso (cmp.app K))
+    (hasTorAmplitude_derivedExtendScalars F α hF derivedTensorR comparisonR isLeftDerivedR
+      derivedTensorR' comparisonR' isLeftDerivedR' _ a b hab)
+
+/-- Let `A` be flat and of finite presentation over `R`. The derived extension of scalars along
+`A → A ⊗[R] R'` takes an object of `D(A)` perfect relative to `R` to one perfect relative to `R'`.
+-/
 @[stacks 0DHW]
 theorem derivedExtensionScalars_isRelativelyPerfect
     {R A R' : Type u} [CommRing R] [CommRing A] [CommRing R']
@@ -157,7 +179,7 @@ theorem derivedExtensionScalars_isRelativelyPerfect
     letI : Algebra R' A' := Algebra.TensorProduct.rightAlgebra
     let e : (R' ⊗[R] A) ≃ₐ[R'] A' :=
       AlgEquiv.ofRingEquiv (f := (Algebra.TensorProduct.comm R R' A).toRingEquiv)
-        (fun r' => by
+        (fun r' ↦ by
           change (Algebra.TensorProduct.comm R R' A)
             (algebraMap R' (R' ⊗[R] A) r') = _
           rw [Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self_apply,
@@ -175,24 +197,10 @@ theorem derivedExtensionScalars_isRelativelyPerfect
     exact (baseChange_preserves_pseudoCoherent _ T.comparison T.isLeftDerived K).2 hK.1
   · obtain ⟨a, b, hab⟩ := hK.2
     refine ⟨a, b, ?_⟩
-    let Tg := totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')
-    let Th := totalDerivedExtensionScalars.{u, u, u} (algebraMap A (A ⊗[R] R'))
-    let ResR := (ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory
-    have hbase : HasTorAmplitude derivedTensorR' comparisonR' isLeftDerivedR'
-        (Tg.functor.obj (ResR.obj K)) a b :=
-      hasTorAmplitude_derivedExtendScalars Tg.functor Tg.comparison Tg.isLeftDerived
-        derivedTensorR comparisonR isLeftDerivedR derivedTensorR' comparisonR' isLeftDerivedR'
-        (ResR.obj K) a b hab
-    let cmp := (derivedBaseChangeComparison.{u, u, u, u, u, u + 1, u + 1, u + 1, u + 1}
-      (algebraMap R A) (algebraMap R R') (algebraMap A (A ⊗[R] R'))
-      (algebraMap R' (A ⊗[R] R'))
-      ((IsScalarTower.algebraMap_eq R A (A ⊗[R] R')).symm.trans
-        (IsScalarTower.algebraMap_eq R R' (A ⊗[R] R')))
-      Tg.functor Th.functor Tg.comparison Th.comparison).2.1
-    have : IsIso cmp := derivedBaseChangeComparison_isIso_of_torIndependent.{u, u, u, u, u,
-        u + 1, u + 1, u + 1, u + 1} (R := R) (A := A) (R' := R') (A' := A ⊗[R] R')
-      torIndependent_of_flat Tg.functor Th.functor Tg.comparison Th.comparison
-    exact hasTorAmplitude_of_iso derivedTensorR' comparisonR' isLeftDerivedR'
-      (asIso (cmp.app K)) hbase
+    let F := totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')
+    let G := totalDerivedExtensionScalars.{u, u, u} (algebraMap A (A ⊗[R] R'))
+    exact hasTorAmplitude_restrictScalars_obj derivedTensorR comparisonR isLeftDerivedR
+      derivedTensorR' comparisonR' isLeftDerivedR' F.functor F.comparison (hF := F.isLeftDerived)
+      G.functor G.comparison (hG := G.isLeftDerived) K hab
 
 end PseudoCoherence

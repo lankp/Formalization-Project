@@ -2,47 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/FlatteningNeighborhood.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.TorsionFree
+public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
 public import SchemeTheory.MoreOnFlatness.Flattening.FibreSupportDimension
 public import SchemeTheory.MoreOnFlatness.Flattening.StrictTransformFlatnessShortExact
-public import SchemeTheory.MoreOnFlatness.Flattening.StrictTransformFlatnessTransport
 
 /-!
 # Flattening neighbourhoods
 
-The induction of [Stacks, Tag 0815] is run point by point on the source: around each `x : X` one
-produces a quasi-compact étale neighbourhood `V ⟶ S` of the base, an étale neighbourhood
-`U ⟶ X` of `x`, a morphism `U ⟶ V` over `S`, and a centre on `V` which is of finite
-presentation, disjoint from the preimage of the open `U ⊆ S` over which flatness is already
-known, and which flattens the strict transform of the pullback of `F` to `U`. These data are
-packaged as `AlgebraicGeometry.FlatteningNeighborhood`, so that the étale-local-to-global step
-of [Stacks, Tag 0814] consumes a single object rather than a nest of existentials.
-
 ## Main definitions
 
-* `AlgebraicGeometry.FlatteningNeighborhood`: the data of a flattening neighbourhood at a point.
+* `AlgebraicGeometry.FlatteningNeighborhood`: étale neighbourhoods of a point of `X` and of its
+  image in `S`, with a centre on the second whose blowup makes the strict transform of `F` flat.
 
 ## Main results
 
-* `AlgebraicGeometry.nonempty_flatteningNeighborhood_of_notMem_supp`: a flattening neighbourhood
-  exists at a point outside the support of `F`.
-* `AlgebraicGeometry.nonempty_flatteningNeighborhood_of_elementaryDevissage`: a flattening
-  neighbourhood exists given an elementary dévissage and a flattening centre for it.
-
-## Implementation notes
-
-The strict transform used is `DCAG.StrictTransform.sheaf` at `b = AlgebraicGeometry.blowUpToBase`
-and `E = AlgebraicGeometry.exceptionalIdeal`, the setting in which [Stacks, Tag 080F] and
-[Stacks, Tag 080I] are stated.
-
-Finite presentation of the centre is `AlgebraicGeometry.FinitePresentation` of its closed
-immersion, the predicate of [Stacks, Tag 01TP], as in `DCAG.Blowup.IsAdmissibleBlowup`.
+* `AlgebraicGeometry.nonempty_flatteningNeighborhood_of_notMem_supp`: points outside the support of
+  `F` have a flattening neighbourhood.
+* `AlgebraicGeometry.nonempty_flatteningNeighborhood_of_elementaryDevissage`: an elementary
+  dévissage gives a flattening neighbourhood if the strict transform of its module on the smooth
+  scheme can be made flat.
 
 ## References
 
+* [Stacks Project, Tag 056J](https://stacks.math.columbia.edu/tag/056J)
 * [Stacks Project, Tag 0814](https://stacks.math.columbia.edu/tag/0814)
 * [Stacks Project, Tag 0815](https://stacks.math.columbia.edu/tag/0815)
 -/
@@ -55,29 +43,24 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A **flattening neighbourhood** of `f : X ⟶ S`, a module `F` on `X` and an open `U ⊆ S` at a
-point `x : X`: a quasi-compact étale neighbourhood `base ⟶ S`, an étale neighbourhood
-`source ⟶ X` of `x`, a morphism `source ⟶ base` over `S`, and a centre on `base` which is of
-finite presentation, supported away from the preimage of `U`, and whose blowup flattens the
-strict transform of the pullback of `F` to `source`.
-
-This is one point's worth of the local input to the étale-local flattening statement
-[Stacks, Tag 0814]. -/
+/-- An étale neighbourhood of `x` in `X`, a quasi-compact étale scheme over `S`, a compatible
+morphism between them, and an ideal of finite presentation on the second with support outside the
+inverse image of `U` whose blowup makes the strict transform of `F` flat. -/
 structure FlatteningNeighborhood {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules)
     [F.IsQuasicoherent] (U : S.Opens) (x : X) where
   /-- The étale neighbourhood of the base. -/
   base : Scheme.{u}
   /-- The étale neighbourhood of the source. -/
   source : Scheme.{u}
-  /-- The structure morphism of the étale neighbourhood of the base. -/
+  /-- The morphism to `S`. -/
   toBase : base ⟶ S
-  /-- The structure morphism of the étale neighbourhood of the source. -/
+  /-- The morphism to `X`. -/
   toSource : source ⟶ X
-  /-- The morphism of neighbourhoods over `S`, the local replacement of `f`. -/
+  /-- The morphism over `f`. -/
   map : source ⟶ base
-  /-- The distinguished point of the neighbourhood of the source. -/
+  /-- The point over `x`. -/
   point : source
-  /-- The distinguished point maps to `x`. -/
+  /-- The point maps to `x`. -/
   point_eq : toSource point = x
   /-- The neighbourhood of the base is étale over `S`. -/
   etale_base : Etale toBase
@@ -87,13 +70,12 @@ structure FlatteningNeighborhood {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules
   etale_source : Etale toSource
   /-- The morphism `map` lies over `f`. -/
   commutes : toSource ≫ f = map ≫ toBase
-  /-- The centre to be blown up on the neighbourhood of the base. -/
+  /-- The centre of the blowup. -/
   center : base.IdealSheafData
-  /-- The centre is of finite presentation and its support is disjoint from the preimage of `U`. -/
+  /-- The centre is of finite presentation with support outside the inverse image of `U`. -/
   admissible : FinitePresentation center.subschemeι ∧
     Disjoint (toBase ⁻¹ᵁ U : Set base) (center.support : Set base)
-  /-- The strict transform of the pullback of `F` to `source` under the blowup of `center` is
-  flat over the blowup of `base`. -/
+  /-- The strict transform of the inverse image of `F` is flat over the blowup. -/
   flat :
     IsFlatOver (pullback.snd map (blowUpToBase center)).toLRSHom.toShHom
       (DCAG.StrictTransform.sheaf map (blowUpToBase center) (exceptionalIdeal center)
@@ -101,10 +83,7 @@ structure FlatteningNeighborhood {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules
 
 /-! ### Away from the support -/
 
-/-- **A flattening neighbourhood exists at a point outside the support.** No blowup is needed:
-the complement of the support of `F` is an open neighbourhood of `x` on which the pullback of `F`
-is already flat over `S` ([Stacks, Tag 056J] computes its support), so the empty centre does the
-job by `AlgebraicGeometry.isFlatOver_strictTransformSheaf_of_isFlatOver`. -/
+/-- A point outside the support of `F` has a flattening neighbourhood. -/
 theorem nonempty_flatteningNeighborhood_of_notMem_supp {X S : Scheme.{u}} (f : X ⟶ S)
     (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] (U : S.Opens) (x : X)
     (hx : x ∉ SheafOfModules.supp F) :
@@ -112,9 +91,6 @@ theorem nonempty_flatteningNeighborhood_of_notMem_supp {X S : Scheme.{u}} (f : X
   let W : X.Opens :=
     ⟨(SheafOfModules.supp F)ᶜ, (SheafOfModules.isClosed_supp F).isOpen_compl⟩
   let G := (Scheme.Modules.pullback W.ι).obj F
-  have : G.IsQuasicoherent :=
-    @AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent _ _
-      W.ι.toLRSHom.toShHom F ‹F.IsQuasicoherent›
   have hG : IsFlatOver (W.ι ≫ f).toLRSHom.toShHom G := fun y ↦
     isFlatOverAt_of_notMem_supp _ _ _ (by rw [DCAG.Modules.supp_pullback]; exact y.2)
   exact ⟨{
@@ -135,8 +111,8 @@ theorem nonempty_flatteningNeighborhood_of_notMem_supp {X S : Scheme.{u}} (f : X
 
 /-! ### From a dévissage -/
 
-/-- If `i : Z ⟶ X` and `π : Z ⟶ Y` are affine and the strict transform of `π_* G` is flat over the
-blowup of the base, then so is the strict transform of any module isomorphic to `i_* G`. -/
+/-- Let `i : Z ⟶ X` and `π : Z ⟶ Y` be affine morphisms over `S`.  If the strict transform of
+`π_* G` is flat over the blowup of `S`, then so is that of a module isomorphic to `i_* G`. -/
 private theorem isFlatOver_strictTransformSheaf_of_pushforward_iso {Z X Y S : Scheme.{u}}
     (i : Z ⟶ X) (π : Z ⟶ Y) (h : X ⟶ S) (g : Y ⟶ S) [IsAffineHom i] [IsAffineHom π]
     (hcomm : i ≫ h = π ≫ g) (I : S.IdealSheafData) (G : Z.Modules) [G.IsQuasicoherent]
@@ -151,15 +127,9 @@ private theorem isFlatOver_strictTransformSheaf_of_pushforward_iso {Z X Y S : Sc
   rw [hcomm]
   exact (isFlatOver_strictTransformSheaf_iff_pushforward π g I G).mpr hM
 
-/-- **A flattening neighbourhood from an elementary dévissage.** An elementary dévissage of `F`
-at `x` supplies the two étale neighbourhoods and the morphism between them; a centre on the
-neighbourhood of the base which flattens the strict transform of the module pushed to the smooth
-scheme `Y` then flattens the strict transform of the pullback of `F`, because flatness of a
-strict transform is unchanged by direct image along an affine morphism
-(`AlgebraicGeometry.isFlatOver_strictTransformSheaf_iff_pushforward`, applied to the finite
-morphism `Z ⟶ Y` and to the closed immersion `Z ⟶ U`) and by an isomorphism of the module
-(`AlgebraicGeometry.isFlatOver_strictTransformSheaf_of_iso`, applied to the dévissage's
-identification of the direct image with the pullback of `F`). -/
+/-- Let `D` be an elementary dévissage of `F` at `x`.  If some blowup makes the strict transform of
+the direct image of its module to the smooth scheme flat, then `x` has a flattening neighbourhood.
+-/
 theorem nonempty_flatteningNeighborhood_of_elementaryDevissage {X S : Scheme.{u}}
     [QuasiSeparatedSpace S] (f : X ⟶ S) (F : X.Modules) [F.IsQuasicoherent] (U : S.Opens)
     (x : X)
@@ -196,5 +166,3 @@ theorem nonempty_flatteningNeighborhood_of_elementaryDevissage {X S : Scheme.{u}
       D.commutes_closed I D.G D.sheafIso hM }⟩
 
 end AlgebraicGeometry
-
-end

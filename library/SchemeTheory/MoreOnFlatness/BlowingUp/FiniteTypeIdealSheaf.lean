@@ -2,59 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/BlowingUp/FiniteTypeIdealSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import Mathlib.RingTheory.FinitePresentation
+public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import Preliminaries.MoreOnAlgebra.Fitting.Basic
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
 public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
+public import SchemeTheory.GroupoidSchemes.IdealSheafComap
+public import SchemeTheory.MoreOnMorphisms.LocalRing
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleSectionsBaseChange
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
 /-!
-# Finite type quasi-coherent ideal sheaves and finitely presented closed subschemes
+# Ideal sheaves of finite type and closed subschemes of finite presentation
 
-A quasi-coherent sheaf of ideals on a scheme is of finite type when its ideal on every affine
-open is finitely generated (`AlgebraicGeometry.Scheme.IdealSheafData.IsFiniteType`). This file
-records two things about that condition.
-
-First, it is stable under the two operations on ideal sheaves that the theory of blowups
-uses: the product and the sum of two finite type ideal sheaves are again of finite type.
-
-Second, it is exactly the condition for the associated closed subscheme to be of finite
-presentation over the ambient scheme: a closed immersion is of finite presentation if and only
-if the ideal sheaf data it cuts out is of finite type. A closed immersion is automatically
-affine, hence quasi-compact and quasi-separated, so only the local condition is at stake, and
-on an affine open it is the statement that a surjection of rings is of finite presentation
-exactly when its kernel is finitely generated.
+A quasi-coherent ideal sheaf is of finite type if its ideals on the affine opens are finitely
+generated.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.IdealSheafData.IsFiniteType.mul` and
-  `AlgebraicGeometry.Scheme.IdealSheafData.IsFiniteType.sup`: the product and the sum of two
-  finite type ideal sheaves are of finite type.
-* `AlgebraicGeometry.isFiniteType_ker_of_finitePresentation`: the ideal sheaf cut out by a
-  closed immersion of finite presentation is of finite type.
-* `AlgebraicGeometry.locallyOfFinitePresentation_of_isFiniteType_ker`: the converse local
-  statement.
-* `AlgebraicGeometry.finitePresentation_subschemeι_iff_isFiniteType`: the resulting
-  equivalence, for the closed subscheme attached to an ideal sheaf.
-* `AlgebraicGeometry.finitePresentation_comap_subschemeι`: the closed subscheme attached to the
-  inverse image of an ideal sheaf is again of finite presentation.
-
-## Implementation notes
-
-This is the statement of [Stacks, Tag 01TV] in the `Scheme.IdealSheafData` idiom, which is the
-one the blowup API is written in;
-`AlgebraicGeometry.finitePresentation_iff_isFiniteType_idealSheaf` states the same tag for the
-kernel regarded as a `SheafOfModules` and asks for `SheafOfModules.IsFiniteType`. The two
-predicates are about different objects — an assignment of ideals to affine opens versus a sheaf
-of modules — so neither statement is an instance of the other, and the proof here is the direct
-affine-local one rather than a transport along an identification of the two.
-
-No `@[stacks]` attribute appears here: Tag 01TV is already carried by
-`AlgebraicGeometry.finitePresentation_iff_isFiniteType_idealSheaf`.
+* `AlgebraicGeometry.Scheme.IdealSheafData.IsFiniteType.mul`,
+  `AlgebraicGeometry.Scheme.IdealSheafData.IsFiniteType.sup`: products and sums of ideal sheaves of
+  finite type are of finite type
+* `AlgebraicGeometry.finitePresentation_subschemeι_iff_isFiniteType`: a closed subscheme is of
+  finite presentation if and only if its ideal sheaf is of finite type
+* `AlgebraicGeometry.finitePresentation_comap_subschemeι`: closed subschemes of finite presentation
+  are stable under inverse images of ideal sheaves
 
 ## References
 
@@ -70,19 +48,19 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The product of two finite type quasi-coherent ideal sheaves is of finite type. -/
+/-- The product of two ideal sheaves of finite type is of finite type. -/
 theorem Scheme.IdealSheafData.IsFiniteType.mul {X : Scheme.{u}} {I J : X.IdealSheafData}
     (hI : I.IsFiniteType) (hJ : J.IsFiniteType) : (I * J).IsFiniteType := by
   intro U
   simpa only [Scheme.IdealSheafData.ideal_mul, Pi.mul_apply] using (hI U).mul (hJ U)
 
-/-- The sum of two finite type quasi-coherent ideal sheaves is of finite type. -/
+/-- The sum of two ideal sheaves of finite type is of finite type. -/
 theorem Scheme.IdealSheafData.IsFiniteType.sup {X : Scheme.{u}} {I J : X.IdealSheafData}
     (hI : I.IsFiniteType) (hJ : J.IsFiniteType) : (I ⊔ J).IsFiniteType := fun U =>
   Submodule.FG.sup (hI U) (hJ U)
 
-/-- On an affine open, the ideal cut out by a closed immersion of finite presentation is
-finitely generated: it is the kernel of a surjective ring map of finite presentation. -/
+/-- The ideal of a closed immersion of finite presentation is finitely generated on every affine
+open. -/
 theorem fg_ker_ideal_of_finitePresentation {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (hfp : FinitePresentation i) (U : X.affineOpens) :
     (i.ker.ideal U).FG := by
@@ -95,13 +73,13 @@ theorem fg_ker_ideal_of_finitePresentation {X Z : Scheme.{u}} (i : Z ⟶ X)
   exact Algebra.FinitePresentation.ker_fG_of_surjective
     (Algebra.ofId Γ(X, U.1) Γ(Z, i ⁻¹ᵁ U.1)) hsurj
 
-/-- The ideal sheaf cut out by a closed immersion of finite presentation is of finite type. -/
+/-- The ideal sheaf of a closed immersion of finite presentation is of finite type. -/
 theorem isFiniteType_ker_of_finitePresentation {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (hfp : FinitePresentation i) : i.ker.IsFiniteType :=
   fg_ker_ideal_of_finitePresentation i hfp
 
-/-- Conjugating a ring map between sections by the isomorphisms with the global sections of the
-open subschemes does not change whether it is of finite presentation. -/
+/-- A ring map between sections is of finite presentation if and only if the map between the global
+sections of the open subschemes is. -/
 private theorem finitePresentation_topIso_comp_comp_topIso_inv_iff {X Z : Scheme.{u}}
     {U : X.Opens} {W : Z.Opens} (f : Γ(X, U) ⟶ Γ(Z, W)) :
     (U.topIso.hom ≫ f ≫ W.topIso.inv).hom.FinitePresentation ↔ f.hom.FinitePresentation := by
@@ -109,8 +87,8 @@ private theorem finitePresentation_topIso_comp_comp_topIso_inv_iff {X Z : Scheme
   exact (RingHom.finitePresentation_respectsIso.cancel_right_isIso _ _).trans
     (RingHom.finitePresentation_respectsIso.cancel_left_isIso _ _)
 
-/-- If a morphism induces a ring map of finite presentation on a pair of affine opens, its
-restriction between them is locally of finite presentation. -/
+/-- A morphism that induces a ring map of finite presentation on two affine opens is locally of
+finite presentation between these. -/
 theorem locallyOfFinitePresentation_resLE_of_finitePresentation_appLE {X Z : Scheme.{u}}
     (i : Z ⟶ X) {U : X.Opens} {W : Z.Opens} (hU : IsAffineOpen U) (hW : IsAffineOpen W)
     (h : W ≤ i ⁻¹ᵁ U) (hfp : (i.appLE U W h).hom.FinitePresentation) :
@@ -122,8 +100,7 @@ theorem locallyOfFinitePresentation_resLE_of_finitePresentation_appLE {X Z : Sch
     (finitePresentation_topIso_comp_comp_topIso_inv_iff _).2 hfp
   simpa [Scheme.Hom.appTop, Scheme.Hom.appLE_eq_app] using h2
 
-/-- A closed immersion whose ideal sheaf is of finite type is locally of finite presentation:
-on affine opens it is a surjection with finitely generated kernel. -/
+/-- A closed immersion whose ideal sheaf is of finite type is locally of finite presentation. -/
 theorem locallyOfFinitePresentation_of_isFiniteType_ker {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (hI : i.ker.IsFiniteType) : LocallyOfFinitePresentation i := by
   refine ⟨fun U hU {V} hV hVU => ?_⟩
@@ -141,9 +118,8 @@ theorem locallyOfFinitePresentation_of_isFiniteType_ker {X Z : Scheme.{u}} (i : 
   rw [hcomp, Scheme.Hom.appTop, Scheme.Hom.resLE_app_top] at htop
   exact (finitePresentation_topIso_comp_comp_topIso_inv_iff _).1 (by simpa using htop)
 
-/-- **[Stacks, Tag 01TV] in the ideal sheaf data idiom.** The closed subscheme cut out by a
-quasi-coherent sheaf of ideals is of finite presentation over the ambient scheme if and only if
-that sheaf of ideals is of finite type. -/
+/-- The closed subscheme of a quasi-coherent ideal sheaf is of finite presentation if and only if
+the ideal sheaf is of finite type ([Stacks, Tag 01TV]). -/
 @[ega "IV 8.6.1"]
 theorem finitePresentation_subschemeι_iff_isFiniteType {X : Scheme.{u}}
     (I : X.IdealSheafData) : FinitePresentation I.subschemeι ↔ I.IsFiniteType := by
@@ -154,8 +130,8 @@ theorem finitePresentation_subschemeι_iff_isFiniteType {X : Scheme.{u}}
     rw [I.ker_subschemeι]
     exact hI U
 
-/-- The closed subscheme cut out by the inverse image of an ideal sheaf of finite presentation
-is again of finite presentation: it is the base change of the original one. -/
+/-- The closed subscheme of the inverse image of an ideal sheaf is of finite presentation if that of
+the ideal sheaf is. -/
 theorem finitePresentation_comap_subschemeι {X Y : Scheme.{u}} (I : Y.IdealSheafData)
     (f : X ⟶ Y) (hI : FinitePresentation I.subschemeι) :
     FinitePresentation (I.comap f).subschemeι := by

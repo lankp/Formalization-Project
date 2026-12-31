@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/Algebra/Homology/TotalComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,32 +12,18 @@ public import Mathlib.Algebra.Homology.TotalComplex
 public import Preliminaries.HomologicalAlgebra.GradedObject
 import Preliminaries.Tags.StacksAttribute
 
-/-! ## The total complex of a double complex
+/-!
+# The total complex of a double complex
 
-Stacks 012Z defines the associated simple complex `sA^• = Tot(A^{•, •})` of a double complex
-`A^{•, •}` in an additive category by `sA^n = ⨁_{n = p + q} A^{p, q}` "(if it exists)", with
-differential `d^n = ∑_{n = p + q} (d₁^{p, q} + (-1)^p d₂^{p, q})`.
+## Main results
 
-Mathlib's `HomologicalComplex₂.total K c₁₂` is this for a bicomplex over any two complex shapes
-`c₁`, `c₂` and any target shape `c₁₂` carrying a `TotalComplexShape c₁ c₂ c₁₂`, over any
-preadditive category. The tag's "if it exists" is the hypothesis `K.HasTotal c₁₂`: for every `n`
-the coproduct of the summands `(K.X p).X q` over the pairs with `π (p, q) = n` exists, and that
-coproduct is the degree-`n` term. The differential is `total_d : d = D₁ + D₂`, where by `d₁_eq`
-and `d₂_eq` the two pieces act on the summand `A^{p, q}` as `ε₁ • d₁^{p, q}` and `ε₂ • d₂^{p, q}`
-for the signs of the `TotalComplexShape`. For cochain complexes indexed by `ℤ` the signs are
-`ε₁ = 1` and `ε₂ (p, q) = (-1)^p` — see `StacksCore.Algebra.Homology.ComplexShapeSigns` — so the
-differential is the tag's `d₁ + (-1)^p d₂` exactly; `ιTotal_d_up_ℤ` below states that summand-wise.
-`totalFunctor` is `Tot` as a functor.
+* `HomologicalComplex₂.hasTotal_of_finite`: the total complex exists if every diagonal has
+  finitely many nonzero terms.
+* `HomologicalComplex₂.ιTotal_d_up_ℤ`: the differential on `A^{p,q}` is `d₁ + (-1)^p d₂`.
 
-The remark after the definition gives two existence criteria. Countable direct sums: with
-`HasCountableCoproducts C` and countable index types, instance search finds `K.HasTotal c₁₂` on
-its own; the Mathlib instance doing the work is attributed in
-`StacksCore.CategoryTheory.Limits.Shapes.Countable`. Finitely many nonzero `A^{p, n - p}` for each
-`n`: `hasTotal_of_finite`, which needs finite coproducts only.
+## References
 
-`total.map` is additive in the morphism, and `totalFunctor` is an additive functor. Mathlib has
-only `map_id` and `map_comp`; the additivity is what lets a complex of bicomplexes be integrated
-termwise into a bicomplex, see `HomologicalComplex₃.int₂₃`.
+* [Stacks Project, Tag 012Z](https://stacks.math.columbia.edu/tag/012Z)
 -/
 
 @[expose] public section
@@ -62,8 +49,8 @@ section existence
 
 variable {I₁ I₂ I₁₂ : Type*} {c₁ : ComplexShape I₁} {c₂ : ComplexShape I₂}
 
-/-- **Stacks 012Z**, the existence remark: `Tot(A)` exists when finite coproducts do and each
-antidiagonal `{(p, q) | π (p, q) = n}` carries only finitely many nonzero terms. -/
+/-- In a category with finite coproducts, the total complex exists if for every `n` only finitely
+many terms with `π (p, q) = n` are nonzero. -/
 @[stacks 012Z "existence: finite coproducts, finitely many nonzero `A^{p, n - p}` for each `n`"]
 theorem hasTotal_of_finite (K : HomologicalComplex₂ C c₁ c₂) (c₁₂ : ComplexShape I₁₂)
     [TotalComplexShape c₁ c₂ c₁₂] [HasFiniteCoproducts C]
@@ -82,12 +69,14 @@ namespace total
 
 variable {K L : HomologicalComplex₂ C c₁ c₂} (φ φ' : K ⟶ L) [K.HasTotal c₁₂] [L.HasTotal c₁₂]
 
+/-- The morphism of total complexes given by a sum is the sum of the morphisms. -/
 @[simp]
 lemma map_add : map (φ + φ') c₁₂ = map φ c₁₂ + map φ' c₁₂ := by
   ext
   simp
 
 variable (K L) in
+/-- The morphism of total complexes given by the zero morphism is zero. -/
 @[simp]
 lemma map_zero : map (0 : K ⟶ L) c₁₂ = 0 := by
   ext
@@ -104,9 +93,10 @@ end additive
 
 variable (K : HomologicalComplex₂ C (up ℤ) (up ℤ)) [K.HasTotal (up ℤ)]
 
-/-- **Stacks 012Z**, the differential summand-wise for a `ℤ`-cochain double complex: on the
-summand `A^{p, q}` of `Tot(A)^n` it is `d₁^{p, q} + (-1)^p d₂^{p, q}`. -/
-@[stacks 012Z "the tag's formula `d₁ + (-1)^p d₂` on each summand, for `ℤ`-cochain complexes",
+/-- The differential of the total complex of a double complex indexed by `ℤ` is
+`d₁^{p,q} + (-1)^p d₂^{p,q}` on `A^{p,q}`. -/
+@[reassoc,
+  stacks 012Z "the tag's formula `d₁ + (-1)^p d₂` on each summand, for `ℤ`-cochain complexes",
   sga "4 Vbis 2.3.2" "differential formula", sga "4 XVII 1.1.4" "double complex, ⊕ case"]
 theorem ιTotal_d_up_ℤ (p q n : ℤ) (h : p + q = n) :
     K.ιTotal (up ℤ) p q n h ≫ (K.total (up ℤ)).d n (n + 1) =

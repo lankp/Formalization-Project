@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SheafHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -18,129 +19,65 @@ public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 /-!
 # The sheaf-hom of two sheaves of modules, the dual sheaf, and the evaluation pairing
 
-Let `𝒪` be a presheaf of commutative rings on a site `(C, J)` whose underlying presheaf of
-rings is a sheaf. For sheaves of `𝒪`-modules `F` and `G`, the *sheaf-hom*
-`SheafHom(F, G)` is the sheaf of `𝒪`-modules whose sections over `U` are the `𝒪|_U`-linear
-maps `F|_U ⟶ G|_U`. Its underlying presheaf is the internal-hom presheaf `internalHom` of
-[Stacks, Tag 03EM](https://stacks.math.columbia.edu/tag/03EM), which that tag proves is a
-sheaf as soon as the target is; this file packages it as an object of `SheafOfModules` and
-builds the *evaluation pairing* `SheafHom(F, G) ⊗ F ⟶ G`.
-
-The *dual* `F^∨ = SheafHom(F, 𝒪)` is the special case `G := 𝒪`, and its evaluation pairing
-`F^∨ ⊗ F ⟶ 𝒪` is the pairing which [Stacks, Tag 0B8K](https://stacks.math.columbia.edu/tag/0B8K)
-consumes: `DCAG.SheafOfModules.isInvertible_of_pairing` turns a pairing that sheafification
-inverts into invertibility of `F`.
-
 ## Main definitions
 
-* `DCAG.SheafOfModules.evalSection` is the value of the evaluation pairing on a pair of
-  sections: a section of the internal hom over `U` is a morphism `F|_U ⟶ G|_U` on the slice
-  site `C/U`, and `evalSection` reads off its component at the terminal object `𝟙_U` of
-  `C/U`, which is a map `F(U) ⟶ G(U)`.
-* `DCAG.SheafOfModules.evalBilinear` bundles those values as a `DCAG.BilinearMap`, that
-  is, as a pairing of presheaves of modules given on sections. This needs no sheaf condition
-  at all.
-* `DCAG.SheafOfModules.sheafHom` is the sheaf-hom `SheafHom(F, G)` as an object of
-  `SheafOfModules`, and `DCAG.SheafOfModules.dualSheaf` is the dual `F^∨ = SheafHom(F, 𝒪)`.
-* `DCAG.SheafOfModules.evalPresheaf` is the evaluation pairing as a morphism of presheaves
-  of modules out of the pointwise tensor product, and
-  `DCAG.SheafOfModules.evaluationPresheaf` is its dual special case `F^∨ ⊗ F ⟶ 𝒪`.
-* `DCAG.SheafOfModules.evaluation` is the evaluation pairing of sheaves of modules
-  `(F^∨ ⊗ F)^# ⟶ 𝒪`, obtained from `evaluationPresheaf` by the sheafification adjunction.
-* `DCAG.SheafOfModules.DualBasisOne` is a rank-one dual basis for `L` over an object `U`: a
-  section `e` of `L` over `U` which generates `L|_U`, together with its dual coordinate. This
-  is the local data exhibiting `L|_U` as free of rank one.
-* `DCAG.SheafOfModules.resSection`, `resRing`, `dualApp` and `dualEval` name the restriction
-  maps and the components of a section of the dual with their types pinned down; see the
-  implementation notes.
+* `DCAG.SheafOfModules.evalSection`: the evaluation pairing on sections.
+* `DCAG.SheafOfModules.sheafHom`: the sheaf-hom of two sheaves of modules.
+* `DCAG.SheafOfModules.dualSheaf`: the dual of a sheaf of modules, `F^∨ = SheafHom(F, 𝒪)`: the
+  sheaf-hom into the structure sheaf.
+* `DCAG.SheafOfModules.evalPresheaf`: the evaluation pairing `SheafHom(F, G) ⊗ F ⟶ G`, as a morphism
+  out of the pointwise tensor product of presheaves of modules.
+* `DCAG.SheafOfModules.evaluationPresheaf`: the evaluation pairing of a sheaf of modules with its
+  dual, `F^∨ ⊗ F ⟶ 𝒪`, as a morphism of presheaves of modules.
+* `DCAG.SheafOfModules.resSection`: the restriction of a section of `L` from `U` to an object `V` of
+  the slice site `C/U`.
+* `DCAG.SheafOfModules.resRing`: the restriction of a section of the structure sheaf from `U` to an
+  object `V` of `C/U`.
+* `DCAG.SheafOfModules.dualApp`: the component at `V` of a section of the dual `L^∨` over `U`,
+  applied to a section of `L` over `V.left`.
+* `DCAG.SheafOfModules.dualEval`: the value of a section of the dual `L^∨` over `U` on a section of
+  `L` over `U`.
+* `DCAG.SheafOfModules.DualBasisOne`: a rank-one dual basis for `L` over an object `U` of the site.
+* `DCAG.SheafOfModules.DualBasisOne.restrict`: a rank-one dual basis restricts along any morphism of
+  the site.
+* `DCAG.SheafOfModules.evaluation`: the evaluation pairing of sheaves of modules, `F^∨ ⊗_𝒪 F ⟶ 𝒪`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.evalSection_naturality`: the evaluation values commute with the
-  restriction maps. This is the one point where the slice sites interact, and it is what
-  makes `evalBilinear` and `evalPresheaf` well defined.
-* `DCAG.SheafOfModules.internalHom_map_app_apply`,
-  `DCAG.SheafOfModules.internalHom_smul_app_apply` and
-  `DCAG.SheafOfModules.internalHom_app_restrict`: the restriction maps, the module structure
-  and the slice-site naturality of the internal hom, read off on components. The first two
-  hold by `rfl`; they are stated so that consumers need not unfold `homRestr` or `smulHom`.
-* `DCAG.SheafOfModules.bijective_evaluationPresheaf_app_of_dualBasisOne`: a rank-one dual
-  basis over `U` makes the evaluation pairing bijective on sections over `U`.
-* `DCAG.SheafOfModules.DualBasisOne.restrict`: rank-one dual bases restrict along any
-  morphism of the site.
-* `DCAG.SheafOfModules.isLocallyInjective_evaluationPresheaf` and
-  `isLocallySurjective_evaluationPresheaf`: rank-one dual bases on a family of objects
-  covering the final object make the pairing locally bijective, and
-  `DCAG.SheafOfModules.isIso_sheafify_map_evaluationPresheaf` turns that into an
-  isomorphism after sheafification.
-* `DCAG.SheafOfModules.isInvertible_of_dualBasisOne`: such an `L` is invertible. This is the
-  unconditional direction of Tag 0B8M with the local freeness of rank one presented as the
-  dual-basis data; see the implementation notes for what is and is not claimed.
-
-## Implementation notes
-
-**What is reused rather than rebuilt.** The presheaf `internalHom` and the theorem that it is
-a sheaf (`internalHom_isSheaf`, Tag 03EM) are already in this library, so nothing here
-reconstructs them; the content added is the packaging as a `SheafOfModules` object, the
-evaluation pairing, and the rank-one dual-basis criterion for invertibility. In particular the
-structure `SheafHom` of Stacks Tag 01CO, which carries the sheaf-hom as
-unconstructed data, is *not* used: it fixes the site to the opens of a topological space,
-whereas everything here works over an arbitrary site.
-
-**What `isInvertible_of_dualBasisOne` does and does not say.** Its hypothesis is a family of
-objects covering the final object together with a rank-one dual basis on each — that is,
-local freeness of rank one presented as explicit local data. It is therefore the unconditional
-half of Tag 0B8M once a trivialising cover has been converted into dual bases. Deriving that
-data from a `SheafOfModules.LocalGeneratorsData` whose generating families are indexed by a
-one-element type is *not* done here, so no declaration *in this file* carries `@[stacks 0B8M]`.
-
-The converse half of Tag 0B8M — invertible implies locally free of rank one when the stalks of
-the structure sheaf are local rings — is proved:
-`DCAG.SheafOfModules.isFiniteLocallyFreeOfRank_one_of_isInvertible`
-(`library/Preliminaries/SheavesOfModules/InvertibleTrivialization/Sheaf.lean`) is the converse, and
-the resulting equivalence carries the attribute there, as
-`DCAG.RingedSpace.isInvertible_iff_isFiniteLocallyFreeOfRank_one`
-(`@[stacks 0B8M "characterization for local stalks"]`), with the scheme form
-`DCAG.SheafOfModules.Scheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one` beside it. What
-remains unproved is only the direction this file is about.
-
-**Universes (forced, and reported).** The module universe is `max u v` for a site
-`C : Type u` with `Category.{v} C`, and the ring universe is the same. Neither choice is
-made here. `Stacks03EM.internalHom` is not stated at `PresheafOfModules.{max u v}`: its module
-universe is a free parameter (`levelParams [v, u, t, u_1]`), so the restriction comes *only*
-from `DCAG.SheafOfModules.TensorSheafification` identifying the ring universe with the module
-universe (as Mathlib's monoidal structure on presheaves of modules requires). This forces
-`𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v}`. If that identification is ever lifted, this file's
-universes should be revisited rather than assumed forced. This is a genuine restriction
-relative to the `{w}` of the
-Stacks Tag 05NA development, and it is recorded here rather than hidden; it costs
-nothing for the intended consumers, because on the site of opens of a space `X : TopCat.{u}`
-the hom universe is `0` and `max u v = u`, which is exactly the universe those statements
-already use.
-
-**Why the terminal object of the slice site.** A section of `internalHom 𝒪 F G` over `U` is a
-morphism of presheaves of modules on `C/U`, so to evaluate it on a section of `F` over `U`
-one must choose the object of `C/U` lying over `U` itself, namely `Over.mk (𝟙 U)`. On a
-preorder site such as the opens of a space this is harmless, because `𝟙 ≫ i = i` holds
-definitionally there; over a general site it does not, and `Over.map i` sends `Over.mk (𝟙 V)`
-to `Over.mk (𝟙 V ≫ i)` rather than to `Over.mk i`. The naturality proof below therefore goes
-through the morphism `Over.homMk i : Over.mk (𝟙 V ≫ i) ⟶ Over.mk (𝟙 U)` of `C/U`, whose
-existence needs only `i ≫ 𝟙 = 𝟙 ≫ i`. This is why `evalSection_naturality` is a lemma about
-one naturality square rather than a `rfl`.
-
-**Why the operations on sections are named.** A section of `L|_U` over an object `V` of `C/U`,
-an element of `L.val.obj (op V.left)`, and the value of a semilinear restriction map all have
-the same carrier but carry different `ModuleCat` indices, and
-  `DCAG.SheafOfModules.TensorSheafification.structureSheaf` is
-not reducible, so instance search cannot connect the spellings. `resSection`, `resRing`,
-`dualApp` and `dualEval` fix one spelling for each operation once and for all; stating the
-same facts with inline type ascriptions does not work, because an ascription elaborates to a
-`have` which then blocks `rw`.
-
-**No option overrides.** The tagged constructions of these objects, and Tag 03EM itself, use
-a global transparency override. Nothing here does: the definitional
-facts that option was covering are stated and checked as explicit `rfl` lemmas under the
-default transparency.
+* `DCAG.SheafOfModules.evalSection_naturality`: the evaluation pairing commutes with the restriction
+  maps.
+* `DCAG.SheafOfModules.internalHom_app_restrict`: the component of a section `α` of the internal hom
+  at an object `V` of the slice site, applied to a section restricted from `U`, is the restriction
+  of `evalSection 𝒪 F G U α x`.
+* `DCAG.SheafOfModules.commRingStructureSheafObj`: the sections of the structure sheaf form a
+  commutative ring.
+* `DCAG.SheafOfModules.resSection_self`: Restricting to the terminal object of `C/U` does nothing.
+* `DCAG.SheafOfModules.dualApp_self`: At the terminal object of `C/U`, the component of a section of
+  the dual is its value.
+* `DCAG.SheafOfModules.dualApp_smul`: the components of a section of the dual are linear.
+* `DCAG.SheafOfModules.eq_zero_of_dualApp`: a section of the dual whose components all vanish is
+  zero.
+* `DCAG.SheafOfModules.dualApp_resSection`: the value of a section of the dual at a restricted
+  section is the restriction of its value.
+* `DCAG.SheafOfModules.DualBasisOne.coord_smul`: `span` read off at the terminal object of `C/U`: a
+  section of `L` over `U` is its own coordinate times `e`.
+* `DCAG.SheafOfModules.DualBasisOne.eq_zero_of_eval_e`: a section of `L^∨` over `U` which kills `e`
+  is zero: `e` generates `L|_U`, so a section of the dual is determined by its value on `e`.
+* `DCAG.SheafOfModules.bijective_evaluationPresheaf_app_of_dualBasisOne`: the evaluation pairing is
+  bijective over an object with a dual basis of rank one.
+* `DCAG.SheafOfModules.resSection_map`: Restricting a section twice is restricting along the
+  relocalized object.
+* `DCAG.SheafOfModules.dualApp_map`: the components of a restricted section of the dual are the
+  components of the original at the relocalized objects.
+* `DCAG.SheafOfModules.isLocallyInjective_evaluationPresheaf`: the evaluation pairing is locally
+  injective when `L` has rank-one dual bases on a family covering the final object.
+* `DCAG.SheafOfModules.isLocallySurjective_evaluationPresheaf`: the evaluation pairing is locally
+  surjective when `L` has rank-one dual bases on a family covering the final object.
+* `DCAG.SheafOfModules.isIso_sheafify_map_evaluationPresheaf`: sheafification inverts the evaluation
+  pairing of `L` with its dual, when `L` has rank-one dual bases on a family covering the final
+  object.
+* `DCAG.SheafOfModules.isInvertible_of_dualBasisOne`: a sheaf of modules with rank-one dual bases on
+  a covering family is invertible.
 
 ## References
 
@@ -166,58 +103,51 @@ section Presheaf
 variable {C : Type u} [Category.{v} C] (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v})
   (F G : PresheafOfModules.{max u v} (ringPresheaf 𝒪))
 
-/-- The restriction map of the internal hom, read off on components: restricting a section
-`α` of `internalHom 𝒪 F G` along `i` and taking the component at an object `W` of the slice
-site is `α` evaluated at the image of `W` under relocalization. -/
+/-- The component at `W` of the restriction of a section `α` of `internalHom 𝒪 F G` along `i` is the
+component of `α` at the image of `W`. -/
 lemma internalHom_map_app_apply {X Y : Cᵒᵖ} (i : X ⟶ Y) (α : (internalHom 𝒪 F G).obj X)
     (W : (Over Y.unop)ᵒᵖ) (x : ((restrFun 𝒪 Y.unop).obj F).obj W) :
     (((ConcreteCategory.hom ((internalHom 𝒪 F G).map i) α).app W).hom x) =
       ((α.app (op ((Over.map i.unop).obj W.unop))).hom x) := rfl
 
-/-- The module structure of the internal hom, read off on components: the action of a section
-`a` of `𝒪` over `U` on `α` multiplies the component of `α` at `W` by the restriction of `a`
-to `W`. -/
+/-- The module structure of the internal hom, read off on components: the action of a section `a` of
+`𝒪` over `U` on `α` multiplies the component of `α` at `W` by the restriction of `a` to `W`. -/
 lemma internalHom_smul_app_apply (U : C) (a : (ringPresheaf 𝒪).obj (op U))
     (α : (internalHom 𝒪 F G).obj (op U)) (W : (Over U)ᵒᵖ)
     (x : ((restrFun 𝒪 U).obj F).obj W) :
     ((((a • α : (internalHom 𝒪 F G).obj (op U))).app W).hom x) =
       fRestr 𝒪 U a W • ((α.app W).hom x) := rfl
 
-/-- **The evaluation pairing on sections.** A section of `internalHom 𝒪 F G` over `U` is a
-morphism `F|_U ⟶ G|_U` of presheaves of modules on the slice site `C/U`; `evalSection`
-applies it to a section of `F` over `U` by taking its component at the terminal object
-`Over.mk (𝟙 U)` of `C/U`. -/
+/-- The evaluation pairing on sections. -/
 noncomputable def evalSection (U : Cᵒᵖ) (α : (internalHom 𝒪 F G).obj U) (x : F.obj U) : G.obj U :=
   (α.app (op (Over.mk (𝟙 U.unop)))).hom x
 
+/-- The value of a section of the internal hom at `x` is additive in the section. -/
 lemma evalSection_add_left (U : Cᵒᵖ) (α β : (internalHom 𝒪 F G).obj U) (x : F.obj U) :
     evalSection 𝒪 F G U (α + β) x =
       evalSection 𝒪 F G U α x + evalSection 𝒪 F G U β x := rfl
 
+/-- The value of a section of the internal hom at `x` is additive in `x`. -/
 lemma evalSection_add_right (U : Cᵒᵖ) (α : (internalHom 𝒪 F G).obj U) (x y : F.obj U) :
     evalSection 𝒪 F G U α (x + y) =
       evalSection 𝒪 F G U α x + evalSection 𝒪 F G U α y :=
   map_add _ _ _
 
+/-- The value of a section of the internal hom at `x` is linear in `x`. -/
 lemma evalSection_smul_right (U : Cᵒᵖ) (a : (ringPresheaf 𝒪).obj U)
     (α : (internalHom 𝒪 F G).obj U) (x : F.obj U) :
     evalSection 𝒪 F G U α (a • x) = a • evalSection 𝒪 F G U α x :=
   (α.app (op (Over.mk (𝟙 U.unop)))).hom.map_smul a x
 
+/-- The value of a section of the internal hom at `x` is linear in the section. -/
 lemma evalSection_smul_left (U : Cᵒᵖ) (a : (ringPresheaf 𝒪).obj U)
     (α : (internalHom 𝒪 F G).obj U) (x : F.obj U) :
     evalSection 𝒪 F G U (a • α) x = a • evalSection 𝒪 F G U α x := by
-  have h : ((ringPresheaf 𝒪).map (𝟙 U)).hom a = a := by
-    rw [CategoryTheory.Functor.map_id]; rfl
-  exact congrArg (fun r : (ringPresheaf 𝒪).obj U => r • evalSection 𝒪 F G U α x) h
+  have h : ((ringPresheaf 𝒪).map (𝟙 U)).hom a = a :=
+    ConcreteCategory.congr_hom ((ringPresheaf 𝒪).map_id U) a
+  exact congrArg (fun r : (ringPresheaf 𝒪).obj U ↦ r • evalSection 𝒪 F G U α x) h
 
-/-- **The evaluation pairing commutes with the restriction maps.**
-
-This is the only place where the slice sites interact. The two sides differ because
-relocalization along `i` sends the terminal object `Over.mk (𝟙 V)` of `C/V` to
-`Over.mk (𝟙 V ≫ i)` rather than to `Over.mk i`, so the identification is the naturality
-square of `α` along the morphism `Over.homMk i : Over.mk (𝟙 V ≫ i) ⟶ Over.mk (𝟙 U)` of
-`C/U`, which exists because `i ≫ 𝟙 = 𝟙 ≫ i`. -/
+/-- The evaluation pairing commutes with the restriction maps. -/
 lemma evalSection_naturality {U V : Cᵒᵖ} (i : U ⟶ V) (α : (internalHom 𝒪 F G).obj U)
     (x : F.obj U) :
     evalSection 𝒪 F G V (ConcreteCategory.hom ((internalHom 𝒪 F G).map i) α)
@@ -227,10 +157,8 @@ lemma evalSection_naturality {U V : Cᵒᵖ} (i : U ⟶ V) (α : (internalHom �
     (Over.homMk i.unop (by simp) :
       Over.mk (𝟙 V.unop ≫ i.unop) ⟶ Over.mk (𝟙 U.unop)).op x
 
-/-- The component of a section `α` of the internal hom at an object `V` of the slice site,
-applied to a section restricted from `U`, is the restriction of `evalSection 𝒪 F G U α x`.
-This is naturality of `α` inside the slice site `C/U`, as opposed to
-`evalSection_naturality`, which is naturality in `U`. -/
+/-- The component of a section `α` of the internal hom at an object `V` of the slice site, applied
+to a section restricted from `U`, is the restriction of `evalSection 𝒪 F G U α x`. -/
 lemma internalHom_app_restrict (U : C) (α : (internalHom 𝒪 F G).obj (op U))
     (V : (Over U)ᵒᵖ) (x : F.obj (op U)) :
     (α.app V).hom ((F.map V.unop.hom.op).hom x) =
@@ -247,10 +175,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{max u v})
   (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
-/-- **The sheaf-hom of two sheaves of modules.** `SheafHom(F, G)` is the sheaf of
-`𝒪`-modules whose sections over `U` are the `𝒪|_U`-linear maps `F|_U ⟶ G|_U`. Its underlying
-presheaf is the internal-hom presheaf of Tag 03EM, and the sheaf condition is that tag's
-theorem, which needs only that `G` is a sheaf. -/
+/-- The sheaf-hom of two sheaves of modules. -/
 noncomputable def sheafHom
     (F G : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪
       h𝒪)) :
@@ -258,16 +183,15 @@ noncomputable def sheafHom
   val := internalHom 𝒪 F.val G.val
   isSheaf := internalHom_isSheaf 𝒪 F.val G.val G.isSheaf
 
+/-- The presheaf underlying the sheaf-hom is the internal hom of the underlying presheaves. -/
 @[simp]
 lemma sheafHom_val (F G : SheafOfModules.{max u v}
   (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) :
     (sheafHom 𝒪 h𝒪 F G).val = internalHom 𝒪 F.val G.val := rfl
 
-/-- **The dual of a sheaf of modules**, `F^∨ = SheafHom(F, 𝒪)`: the sheaf-hom into the
-structure sheaf. -/
-@[stacks 0FNV "dual_sheaf", stacks 0FNY "the dual `SheafHom(ℱ, 𝒪)` whose left-dual property is \
-the content of the tag; the construction is for an arbitrary site, so the ringed-space and the \
-ringed-site tags name the same object", sga "3 III 0.6"]
+/-- The dual of a sheaf of modules, `F^∨ = SheafHom(F, 𝒪)`: the sheaf-hom into the structure sheaf.
+-/
+@[stacks 0FNV "dual_sheaf", stacks 0FNY "the dual sheaf", sga "3 III 0.6"]
 noncomputable def dualSheaf
     (F : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
       :
@@ -275,6 +199,7 @@ noncomputable def dualSheaf
   sheafHom 𝒪 h𝒪 F (SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪
     h𝒪))
 
+/-- The presheaf underlying the dual sheaf is the internal hom into `𝒪`. -/
 @[simp]
 lemma dualSheaf_val (F : SheafOfModules.{max u v}
   (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) :
@@ -283,12 +208,7 @@ lemma dualSheaf_val (F : SheafOfModules.{max u v}
         (SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)).val
           := rfl
 
-/-- The sections of the structure sheaf form a commutative ring. Mathlib supplies this for the
-spelling `(𝒪 ⋙ forget₂ _ RingCat).obj U`; the `ModuleCat` indices of a
-`SheafOfModules (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)` carry the
-spelling `(DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj U` instead, and
-  `DCAG.SheafOfModules.TensorSheafification.structureSheaf` is not
-reducible, so instance search does not connect the two on its own. -/
+/-- The sections of the structure sheaf form a commutative ring. -/
 local instance commRingStructureSheafObj (U : Cᵒᵖ) :
     CommRing ((DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj U) :=
   (𝒪.obj U).commRing
@@ -305,9 +225,8 @@ local instance moduleStructureSheafObj
 -- category; `TensorInvertible.lean` builds it and keeps it local, so it is re-enabled here.
 attribute [local instance] monoidalCategoryPresheafOfModules
 
-/-- **The evaluation pairing `SheafHom(F, G) ⊗ F ⟶ G`**, as a morphism out of the pointwise
-tensor product of presheaves of modules. On sections it is `λ ⊗ f ↦ λ(f)`, where `λ(f)` is
-`evalSection`. -/
+/-- The evaluation pairing `SheafHom(F, G) ⊗ F ⟶ G`, as a morphism out of the pointwise tensor
+product of presheaves of modules. -/
 noncomputable def evalPresheaf
     (F G : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪
       h𝒪)) :
@@ -319,15 +238,16 @@ noncomputable def evalPresheaf
   · exact ModuleCat.MonoidalCategory.tensorLift
       (fun (α : (sheafHom 𝒪 h𝒪 F G).val.obj U) (x : F.val.obj U) ↦
         evalSection 𝒪 F.val G.val U α x)
-      (fun α β x => evalSection_add_left 𝒪 F.val G.val U α β x)
-      (fun a α x => evalSection_smul_left 𝒪 F.val G.val U a α x)
-      (fun α x y => evalSection_add_right 𝒪 F.val G.val U α x y)
-      (fun a α x => evalSection_smul_right 𝒪 F.val G.val U a α x)
+      (fun α β x ↦ evalSection_add_left 𝒪 F.val G.val U α β x)
+      (fun a α x ↦ evalSection_smul_left 𝒪 F.val G.val U a α x)
+      (fun α x y ↦ evalSection_add_right 𝒪 F.val G.val U α x y)
+      (fun a α x ↦ evalSection_smul_right 𝒪 F.val G.val U a α x)
   · intro U V i
     apply ModuleCat.MonoidalCategory.tensor_ext
     intro α x
     exact evalSection_naturality 𝒪 F.val G.val i α x
 
+/-- The evaluation pairing takes `α ⊗ x` to the value of `α` at `x`. -/
 @[simp]
 lemma evalPresheaf_tmul
     (F G : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪
@@ -337,9 +257,8 @@ lemma evalPresheaf_tmul
         (α ⊗ₜ[(ringPresheaf 𝒪).obj U] x) =
       evalSection 𝒪 F.val G.val U α x := rfl
 
-/-- **The evaluation pairing of a sheaf of modules with its dual**, `F^∨ ⊗ F ⟶ 𝒪`, as a
-morphism of presheaves of modules. This is the pairing consumed by
-`DCAG.SheafOfModules.isInvertible_of_pairing`. -/
+/-- The evaluation pairing of a sheaf of modules with its dual, `F^∨ ⊗ F ⟶ 𝒪`, as a morphism of
+presheaves of modules. -/
 noncomputable def evaluationPresheaf
     (F : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
       :
@@ -348,6 +267,7 @@ noncomputable def evaluationPresheaf
   evalPresheaf 𝒪 h𝒪 F (SheafOfModules.unit
     (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
 
+/-- The evaluation of the dual takes `α ⊗ x` to the value of `α` at `x`. -/
 @[simp]
 lemma evaluationPresheaf_tmul
     (F : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
@@ -361,17 +281,9 @@ lemma evaluationPresheaf_tmul
 
 /-! ### Rank-one dual bases
 
-A *rank-one dual basis* for `L` over an object `U` exhibits `L|_U` as free of rank one: a
-section `e` of `L` over `U` together with a dual coordinate `lam`. Such data makes the
-evaluation pairing bijective on sections over `U`, which is the local input to invertibility.
-
-The three abbreviations `resSection`, `resRing` and `dualApp` exist to pin down types. A
-section of `L|_U` over an object `V` of `C/U`, an element of `L.val.obj (op V.left)`, and the
-value of a restriction map all have the same carrier but are spelled with different
-`ModuleCat` indices, and `DCAG.SheafOfModules.TensorSheafification.structureSheaf` is not
-  reducible, so instance search
-cannot connect the spellings on its own. Naming the operations with explicit result types
-fixes one spelling once and for all. -/
+`resSection`, `resRing` and `dualApp` fix the types: a section of `L|_U` over `V`, an element of
+`L.val.obj (op V.left)` and the value of a restriction map have one carrier, but different
+`ModuleCat` indices. -/
 
 variable {𝒪 h𝒪} {L : SheafOfModules.{max u v}
   (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)}
@@ -387,8 +299,8 @@ noncomputable def resRing {U : C} (V : (Over U)ᵒᵖ)
     (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op V.unop.left) :=
   ((DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.map V.unop.hom.op).hom r
 
-/-- The component at `V` of a section of the dual `L^∨` over `U`, applied to a section of `L`
-over `V.left`. -/
+/-- The component at `V` of a section of the dual `L^∨` over `U`, applied to a section of `L` over
+`V.left`. -/
 noncomputable def dualApp {U : C} (lam : (dualSheaf 𝒪 h𝒪 L).val.obj (op U)) (V : (Over U)ᵒᵖ)
     (g : L.val.obj (op V.unop.left)) :
     (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op V.unop.left) :=
@@ -403,11 +315,8 @@ noncomputable def dualEval {U : C} (lam : (dualSheaf 𝒪 h𝒪 L).val.obj (op U
 
 /-- Restricting to the terminal object of `C/U` does nothing. -/
 lemma resSection_self {U : C} (x : L.val.obj (op U)) :
-    resSection (L := L) (op (Over.mk (𝟙 U))) x = x := by
-  have hop : ((𝟙 U).op : op U ⟶ op U) = 𝟙 (op U) := rfl
-  change (L.val.map ((𝟙 U).op)).hom x = x
-  rw [hop, PresheafOfModules.map_id]
-  rfl
+    resSection (L := L) (op (Over.mk (𝟙 U))) x = x :=
+  ConcreteCategory.congr_hom (L.val.presheaf.map_id (op U)) x
 
 /-- At the terminal object of `C/U`, the component of a section of the dual is its value. -/
 lemma dualApp_self {U : C} (lam : (dualSheaf 𝒪 h𝒪 L).val.obj (op U)) (x : L.val.obj (op U)) :
@@ -424,10 +333,9 @@ lemma dualApp_smul {U : C} (lam : (dualSheaf 𝒪 h𝒪 L).val.obj (op U)) (V : 
 lemma eq_zero_of_dualApp {U : C} (lam : (dualSheaf 𝒪 h𝒪 L).val.obj (op U))
     (h : ∀ (V : (Over U)ᵒᵖ) (g : L.val.obj (op V.unop.left)), dualApp lam V g = 0) :
     lam = 0 :=
-  PresheafOfModules.hom_ext fun V => ModuleCat.hom_ext (LinearMap.ext fun g => h V g)
+  PresheafOfModules.hom_ext fun V ↦ ModuleCat.hom_ext (LinearMap.ext fun g ↦ h V g)
 
-/-- Evaluating a section of the dual on a restricted section is the restriction of its value:
-this is `internalHom_app_restrict` in the pinned-down spellings. -/
+/-- The value of a section of the dual at a restricted section is the restriction of its value. -/
 lemma dualApp_resSection {U : C} (lam : (dualSheaf 𝒪 h𝒪 L).val.obj (op U)) (V : (Over U)ᵒᵖ)
     (x : L.val.obj (op U)) :
     dualApp lam V (resSection V x) = resRing V (dualEval lam x) :=
@@ -437,12 +345,7 @@ lemma dualApp_resSection {U : C} (lam : (dualSheaf 𝒪 h𝒪 L).val.obj (op U))
 
 variable (𝒪 h𝒪)
 
-/-- **A rank-one dual basis for `L` over an object `U` of the site.**
-
-`e` is a section of `L` over `U` and `lam` a section of the dual `L^∨` over `U`; `span` says
-that `e` generates `L|_U` with `lam` as the coordinate, and `eval_self` says that `lam` is
-dual to `e`. Together they say exactly that `e` is a basis of the free rank-one module
-`L|_U`. -/
+/-- A rank-one dual basis for `L` over an object `U` of the site. -/
 structure DualBasisOne (L : SheafOfModules.{max u v}
   (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
     (U : C) where
@@ -461,19 +364,19 @@ namespace DualBasisOne
 
 variable {𝒪 h𝒪} {U : C}
 
-/-- `span` read off at the terminal object of `C/U`: a section of `L` over `U` is its own
-coordinate times `e`. -/
+/-- `span` read off at the terminal object of `C/U`: a section of `L` over `U` is its own coordinate
+times `e`. -/
 lemma coord_smul (b : DualBasisOne 𝒪 h𝒪 L U) (g : L.val.obj (op U)) :
     dualEval b.lam g • b.e = g := by
   have h := b.span (op (Over.mk (𝟙 U))) g
   rw [resSection_self, dualApp_self] at h
   exact h
 
-/-- A section of `L^∨` over `U` which kills `e` is zero: `e` generates `L|_U`, so a section of
-the dual is determined by its value on `e`. -/
+/-- A section of `L^∨` over `U` which kills `e` is zero: `e` generates `L|_U`, so a section of the
+dual is determined by its value on `e`. -/
 lemma eq_zero_of_eval_e (b : DualBasisOne 𝒪 h𝒪 L U)
     (μ : (dualSheaf 𝒪 h𝒪 L).val.obj (op U)) (hμ : dualEval μ b.e = 0) : μ = 0 := by
-  refine eq_zero_of_dualApp μ fun V g => ?_
+  refine eq_zero_of_dualApp μ fun V g ↦ ?_
   rw [← b.span V g, dualApp_smul, dualApp_resSection, hμ]
   change _ * ((DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.map
     V.unop.hom.op).hom 0 = 0
@@ -481,64 +384,40 @@ lemma eq_zero_of_eval_e (b : DualBasisOne 𝒪 h𝒪 L U)
 
 end DualBasisOne
 
-/-- **A rank-one dual basis makes the evaluation pairing bijective on sections.**
+/-- Let `e` generate `L` over `U`, with dual coordinate `lam`.  Each section over `U` of the
+presheaf tensor product of the dual of `L` with `L` is of the form `μ ⊗ e`. -/
+private theorem exists_eq_tmul_e {U : C} (b : DualBasisOne 𝒪 h𝒪 L U)
+    (t : ((dualSheaf 𝒪 h𝒪 L).val ⊗ L.val).obj (op U)) :
+    ∃ μ : (dualSheaf 𝒪 h𝒪 L).val.obj (op U),
+      t = μ ⊗ₜ[(TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op U)] b.e := by
+  induction t using TensorProduct.inductionOn with
+  | tmul μ g =>
+    exact ⟨dualEval b.lam g • μ, ((TensorProduct.smul_tmul _ _ _).trans
+      (congrArg (μ ⊗ₜ[(TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op U)] ·)
+        (b.coord_smul g))).symm⟩
+  | add t s ht hs =>
+    obtain ⟨μ, hμ⟩ := ht
+    obtain ⟨ν, hν⟩ := hs
+    exact ⟨μ + ν, (congrArg₂ (· + ·) hμ hν).trans (TensorProduct.add_tmul _ _ _).symm⟩
 
-Surjectivity pairs `r • lam` with `e`, which evaluates to `r` by `eval_self`. Injectivity is a
-normal form: since `e` generates, every element of `L^∨(U) ⊗_{𝒪(U)} L(U)` has the shape
-`μ ⊗ e`, and such an element is killed by the pairing only when `μ` kills `e`, hence only
-when `μ = 0`. -/
+/-- The evaluation pairing is bijective over an object with a dual basis of rank one. -/
 theorem bijective_evaluationPresheaf_app_of_dualBasisOne {U : C}
     (b : DualBasisOne 𝒪 h𝒪 L U) :
     Function.Bijective ((evaluationPresheaf 𝒪 h𝒪 L).app (op U)).hom := by
-  classical
-  -- The pairing on sections over `U`, in the pinned-down spelling.
-  have hpair : ∀ (μ : (dualSheaf 𝒪 h𝒪 L).val.obj (op U)) (x : L.val.obj (op U)),
-      ((evaluationPresheaf 𝒪 h𝒪 L).app (op U)).hom
-        (μ ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op U)] x) =
-          dualEval μ x :=
-    fun _ _ => rfl
-  -- Since `e` generates, every element of the tensor product is `μ ⊗ e`.
-  have hnormal : ∀ t : ((dualSheaf 𝒪 h𝒪 L).val ⊗ L.val).obj (op U),
-      ∃ μ : (dualSheaf 𝒪 h𝒪 L).val.obj (op U),
-        t = μ ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op U)]
-          b.e := by
-    intro t
-    induction t using TensorProduct.inductionOn with
-    | tmul μ g =>
-      refine ⟨dualEval b.lam g • μ, ?_⟩
-      simp only [TensorProduct.smul_tmul, b.coord_smul g]
-      rfl
-    | add t s ht hs =>
-      obtain ⟨μ, hμ⟩ := ht
-      obtain ⟨ν, hν⟩ := hs
-      refine ⟨μ + ν, ?_⟩
-      simp only [hμ, hν, TensorProduct.add_tmul]
-      rfl
-  refine ⟨?_, ?_⟩
+  constructor
   · rw [injective_iff_map_eq_zero]
     intro t ht
-    obtain ⟨μ, hμ⟩ := hnormal t
-    rw [hμ] at ht ⊢
-    rw [hpair] at ht
-    simp only [b.eq_zero_of_eval_e μ ht, TensorProduct.zero_tmul]
-    rfl
-  · -- Restate surjectivity with the scalar in the ring spelling, then pair `r • lam` with `e`.
-    have key : ∀ r : (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op
-      U),
-        ∃ t, ((evaluationPresheaf 𝒪 h𝒪 L).app (op U)).hom t = r := by
-      intro r
-      refine ⟨(r • b.lam) ⊗ₜ[(DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪
-        h𝒪).obj.obj (op U)] b.e, ?_⟩
-      have h3 : dualEval (r • b.lam) b.e = r * dualEval b.lam b.e :=
-        evalSection_smul_left 𝒪 L.val
-          (SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)).val
-            (op U) r b.lam b.e
-      change dualEval (r • b.lam) b.e = r
-      exact h3.trans ((congrArg
-        (fun coefficient :
-          (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op U) =>
-            r * coefficient) b.eval_self).trans (mul_one r))
-    exact fun r => key r
+    obtain ⟨μ, rfl⟩ := exists_eq_tmul_e 𝒪 h𝒪 b t
+    have hμ : μ = 0 := b.eq_zero_of_eval_e μ ht
+    exact (congrArg (· ⊗ₜ[(TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op U)] b.e)
+      hμ).trans (TensorProduct.zero_tmul _ _)
+  · have key : ∀ r : (TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op U),
+        ∃ t, ((evaluationPresheaf 𝒪 h𝒪 L).app (op U)).hom t = r := fun r ↦
+      ⟨(r • b.lam) ⊗ₜ[(TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op U)] b.e,
+        (evalSection_smul_left 𝒪 L.val (SheafOfModules.unit
+          (TensorSheafification.structureSheaf 𝒪 h𝒪)).val (op U) r b.lam b.e).trans
+          ((congrArg (r * ·) b.eval_self).trans (mul_one r))⟩
+    exact fun r ↦ key r
 
 /-- Restricting a section twice is restricting along the relocalized object. -/
 lemma resSection_map {U W : C} (k : W ⟶ U) (V : (Over W)ᵒᵖ) (x : L.val.obj (op U)) :
@@ -547,8 +426,8 @@ lemma resSection_map {U W : C} (k : W ⟶ U) (V : (Over W)ᵒᵖ) (x : L.val.obj
     = (L.val.map (k.op ≫ V.unop.hom.op)).hom x
   rw [PresheafOfModules.map_comp_apply]
 
-/-- The components of a restricted section of the dual are the components of the original at
-the relocalized objects. -/
+/-- The components of a restricted section of the dual are the components of the original at the
+relocalized objects. -/
 lemma dualApp_map {U W : C} (k : W ⟶ U) (lam : (dualSheaf 𝒪 h𝒪 L).val.obj (op U))
     (V : (Over W)ᵒᵖ) (g : L.val.obj (op V.unop.left)) :
     dualApp (((dualSheaf 𝒪 h𝒪 L).val.map k.op).hom lam) V g
@@ -558,9 +437,7 @@ namespace DualBasisOne
 
 variable {𝒪 h𝒪}
 
-/-- **A rank-one dual basis restricts along any morphism of the site.** Being free of rank one
-is stable under restriction, which is what lets a dual basis on a covering family be used over
-every object admitting a morphism into a member of that family. -/
+/-- A rank-one dual basis restricts along any morphism of the site. -/
 noncomputable def restrict {U : C} (b : DualBasisOne 𝒪 h𝒪 L U) {W : C} (k : W ⟶ U) :
     DualBasisOne 𝒪 h𝒪 L W where
   e := (L.val.map k.op).hom b.e
@@ -605,7 +482,7 @@ theorem isLocallyInjective_evaluationPresheaf {I : Type*} {X : I → C} (hX : J.
         = ((SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪
           h𝒪)).val.map p.op).hom
             (((evaluationPresheaf 𝒪 h𝒪 L).app Z).hom t) :=
-    fun t => PresheafOfModules.naturality_apply (evaluationPresheaf 𝒪 h𝒪 L) p.op t
+    fun t ↦ PresheafOfModules.naturality_apply (evaluationPresheaf 𝒪 h𝒪 L) p.op t
   apply hbij.injective
   change ((evaluationPresheaf 𝒪 h𝒪 L).app (op W)).hom
       ((((dualSheaf 𝒪 h𝒪 L).val ⊗ L.val).map p.op).hom x)
@@ -613,7 +490,7 @@ theorem isLocallyInjective_evaluationPresheaf {I : Type*} {X : I → C} (hX : J.
       ((((dualSheaf 𝒪 h𝒪 L).val ⊗ L.val).map p.op).hom y)
   rw [hn x, hn y]
   exact congrArg
-    (fun z => (((SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪
+    (fun z ↦ (((SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪
       h𝒪)).val.map p.op).hom z)) h
 
 /-- The evaluation pairing is locally surjective when `L` has rank-one dual bases on a family
@@ -639,8 +516,8 @@ A sheaf of modules with rank-one dual bases on a covering family is invertible: 
 pairing with its dual is locally bijective, hence inverted by sheafification, which is exactly
 the hypothesis of `DCAG.SheafOfModules.isInvertible_of_pairing` (Tag 0B8K). -/
 
-/-- **Sheafification inverts the evaluation pairing** of `L` with its dual, when `L` has
-rank-one dual bases on a family covering the final object. -/
+/-- Sheafification inverts the evaluation pairing of `L` with its dual, when `L` has rank-one dual
+bases on a family covering the final object. -/
 theorem isIso_sheafify_map_evaluationPresheaf {I : Type*} {X : I → C} (hX : J.CoversTop X)
     (b : ∀ i, DualBasisOne 𝒪 h𝒪 L (X i)) :
     IsIso ((DCAG.SheafOfModules.TensorSheafification.sheafify 𝒪 h𝒪).map (evaluationPresheaf 𝒪 h𝒪
@@ -656,15 +533,7 @@ theorem isIso_sheafify_map_evaluationPresheaf {I : Type*} {X : I → C} (hX : J.
       h𝒪).obj).map
       (evaluationPresheaf 𝒪 h𝒪 L)))
 
-/-- **A sheaf of modules with rank-one dual bases on a covering family is invertible.**
-
-This is the unconditional direction of
-[Stacks, Tag 0B8M](https://stacks.math.columbia.edu/tag/0B8M) in the form in which the hypothesis
-is the local data: the dual `L^∨` and its evaluation pairing are supplied by this file, the pairing
-is locally bijective by `isLocallyInjective_evaluationPresheaf` and
-`isLocallySurjective_evaluationPresheaf`, and `isInvertible_of_pairing` (Tag 0B8K) converts that
-into invertibility. The opposite pairing is the same one composed with the braiding of presheaves
-of modules. -/
+/-- A sheaf of modules with rank-one dual bases on a covering family is invertible. -/
 theorem isInvertible_of_dualBasisOne {I : Type*} {X : I → C} (hX : J.CoversTop X)
     (b : ∀ i, DualBasisOne 𝒪 h𝒪 L (X i)) : IsInvertible 𝒪 h𝒪 L := by
   have hev : IsIso ((DCAG.SheafOfModules.TensorSheafification.sheafify 𝒪 h𝒪).map
@@ -680,9 +549,7 @@ section TensorSheaf
 
 variable [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})]
 
-/-- **The evaluation pairing of sheaves of modules**, `F^∨ ⊗_𝒪 F ⟶ 𝒪`. The tensor product of
-sheaves of modules is the sheafification of the pointwise one (Tag 05NA), so this is the
-morphism which `evaluationPresheaf` induces through the sheafification adjunction. -/
+/-- The evaluation pairing of sheaves of modules, `F^∨ ⊗_𝒪 F ⟶ 𝒪`. -/
 @[stacks 0FNV "evaluation", stacks 0FNY "the evaluation map `ε : ℱ^∨ ⊗ ℱ ⟶ 𝒪`"]
 noncomputable def evaluation
     (F : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))

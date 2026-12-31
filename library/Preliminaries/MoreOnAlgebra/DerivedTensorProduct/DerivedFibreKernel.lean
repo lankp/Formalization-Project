@@ -5,7 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedFibreHomology
+public import Mathlib.Algebra.Module.LocalizedModule.Away
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedFibre
 
 /-!
 # The derived fibre along a ring map to a field with given kernel

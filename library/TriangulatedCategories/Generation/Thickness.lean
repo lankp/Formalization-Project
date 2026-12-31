@@ -84,8 +84,8 @@ retracts.  This is the thickness assertion of Lemma 2.3(2). -/
 instance isoLocus_isStableUnderRetracts (η : Trinatural F G) :
     η.isoLocus.IsStableUnderRetracts where
   of_retract h hY := by
-    have : IsIso (η.toNatTrans.app _) := hY
-    exact isIso_app_of_retract η.toNatTrans h
+    have := (isoLocus_def η _).1 hY
+    exact (isoLocus_def η _).2 (isIso_app_of_retract η.toNatTrans h)
 
 /-- If a trinatural transformation is an isomorphism on a classical generator, then it is an
 isomorphism at every object.  (In [GL26] this is used in the form: it suffices to check an
@@ -94,11 +94,11 @@ theorem isIso_of_isClassicalGenerator (η : Trinatural F G) {P : ObjectProperty 
     (hP : P.IsClassicalTriangulatedGenerator)
     (h : ∀ X : C, P X → IsIso (η.toNatTrans.app X)) :
     ∀ X : C, IsIso (η.toNatTrans.app X) := by
-  have hle : P ≤ η.isoLocus := h
+  have hle : P ≤ η.isoLocus := fun X hX ↦ (isoLocus_def η X).2 (h X hX)
   have htop : (⊤ : ObjectProperty C) ≤ η.isoLocus := by
     rw [← hP]
     exact (ObjectProperty.triangEnvelope_le_iff (P := P) (Q := η.isoLocus)).2 hle
-  exact fun X ↦ htop X trivial
+  exact fun X ↦ (isoLocus_def η X).1 (htop X trivial)
 
 end Trinatural
 

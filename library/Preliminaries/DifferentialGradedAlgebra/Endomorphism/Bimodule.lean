@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Endomorphism/Bimodule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -23,15 +24,6 @@ algebras from `A` into the right `B`-linear endomorphisms of `M`.
 * `DifferentialGradedModule.IsRightLinearCochain`: a homogeneous cochain of the underlying complex
   is induced by a homogeneous morphism of right `B`-modules.
 * `DifferentialGradedModule.BimoduleStructure`: a compatible left action on a fixed right module.
-
-## Implementation notes
-
-The right-linear endomorphism differential graded algebra is represented here by its inclusion in
-the endomorphism algebra of the underlying complex: a homomorphism into that subalgebra is a
-homomorphism into the full endomorphism algebra each of whose homogeneous images is right
-`B`-linear, and right `B`-linearity is expressed through the homogeneous morphisms of the
-differential graded category of right `B`-modules. A left action on the underlying complex is the
-equivalent action-on-pieces presentation of a left differential graded module.
 
 ## References
 

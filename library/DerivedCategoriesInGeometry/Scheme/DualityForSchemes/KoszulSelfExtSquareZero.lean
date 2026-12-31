@@ -2,67 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularSequence/KoszulSelfExtSquareZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulExtDegreeOneGenerated
 
 /-!
-# The degree-one generator of the self-Ext algebra of a Koszul-regular quotient squares to zero
+# Degree-one self-Ext classes of a Koszul-regular quotient have square zero
 
-Let `(X, O♯)` be a ringed space, let `φ : (O♯)ʳ ⟶ O♯` be a morphism of sheaves of modules whose
-Koszul complex `K` resolves the quotient `O♯/I`, and read `K` as a cochain complex. The
-cohomology sheaves of the internal endomorphism complex `SheafHom^•(K, K)` carry the composition
-product, which makes them a sheaf of graded `O♯`-algebras
-(`DCAG.SheafOfModules.homologyGradedAlgebra`); for a resolution they are the self-Ext sheaves
-of `O♯/I`, so that algebra is the self-Ext algebra of the quotient. This file proves that its
-degree-one piece has **square zero**: the product of any local section of
-`H¹(SheafHom(K, K))` with itself vanishes.
-
-This is the hypothesis `SheafOfModules.GradedAlgebra.SquareZero` of the universal property of an
-exterior algebra, for the tautological degree-one generator, and it is the point at which the
-exterior-algebra description of the self-Ext algebra of a Koszul-regular quotient becomes
-available.
-
-**Why it is not formal.** A degree-one class is represented by a cocycle `m` of
-`SheafHom^•(K, K)`, and `m ∘ m` is a perfectly good degree-two cocycle; nothing in the formalism
-makes it a coboundary. Graded commutativity of the composition product would give only that
-*twice* the square vanishes, which over a base in which `2` is not invertible says nothing. What
-does make the square vanish is Koszul-specific and is assembled from two inputs, each proved
-elsewhere:
-
-* **the local structure of degree-one classes** -- every local section of `H¹(SheafHom(K, K))`
-  is, on a covering of its domain, an `O♯`-linear combination `Σⱼ aⱼ [δⱼ]` of the classes of the
-  coordinate contractions
-  (`DCAG.RegularSequence.KoszulChainData.isLocallySurjective_extGenerator`);
-* **the exact vanishing of such a combination's square** -- the diagonal terms die because the
-  square of a single contraction is zero and the off-diagonal ones cancel in pairs because two
-  contractions anticommute, both already at the level of cocycles
-  (`DCAG.RegularSequence.KoszulChainData.homologyMul_contraction_combination`).
-
-Vanishing of a section of a sheaf is a local condition, so the two combine: the product of a
-local section with itself vanishes after restriction along the arrows of a covering sieve, hence
-vanishes.
+Let `(X, O♯)` be a ringed space and `K` a Koszul complex that resolves the quotient `O♯/I`, read as
+a cochain complex. The product of a local section of `H¹(SheafHom(K, K))` with itself is zero, since
+it is locally a linear combination of classes of contractions. Graded commutativity would give this
+only up to a factor two.
 
 ## Main results
 
-* `DCAG.RegularSequence.KoszulChainData.squareZero_id_homologyGradedAlgebra`: **the
-  tautological degree-one generator of the self-Ext algebra has square zero.**
-
-## Implementation notes
-
-The descent is `DCAG.eq_of_forall_lift` along the locally surjective morphism
-`DCAG.RegularSequence.KoszulChainData.extGenerator`: two sections of a separated presheaf agree
-as soon as they agree after restriction along every local lift of a given section. Taking the
-given section to be the degree-one class and the two sections to be its square and zero, the
-hypothesis to check is exactly that the square of a combination of the classes of the
-contractions vanishes.
+* `DCAG.RegularSequence.KoszulChainData.squareZero_id_homologyGradedAlgebra`: this statement.
 
 ## References
 
 * [Stacks Project, Tag 0BQY](https://stacks.math.columbia.edu/tag/0BQY)
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
 -/
 
 @[expose] public noncomputable section
@@ -87,13 +48,8 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
     SheafOfModules.unit (toRingCat (Opens.grothendieckTopology ↥X) Rc)}
   (K : KoszulChainData.{u, u, u} A φ)
 
-/-- **The tautological degree-one generator of the self-Ext algebra of a Koszul-regular quotient
-has square zero**: for every open set `U` and every local section `s` of the first cohomology
-sheaf of `SheafHom^•(K, K)` over `U`, the composition product of `s` with itself vanishes.
-
-The class `s` is, on a covering of `U`, a combination `Σⱼ aⱼ [δⱼ]` of the classes of the
-coordinate contractions, and the square of such a combination is zero; vanishing of a section of
-a sheaf is local, so the square of `s` itself is zero. -/
+/-- The product of a local section of the first cohomology sheaf of `SheafHom^•(K, K)` with itself
+is zero. -/
 theorem squareZero_id_homologyGradedAlgebra [QuasiIso K.augmentation] :
     SheafOfModules.GradedAlgebra.SquareZero
       (A := homologyGradedAlgebra Rc (cochain Rc K))
@@ -106,13 +62,11 @@ theorem squareZero_id_homologyGradedAlgebra [QuasiIso K.augmentation] :
   refine Eq.trans ((homologyMul Rc (cochain Rc K) (cochain Rc K) (cochain Rc K) 1 1).naturality
     f s s) ?_
   refine Eq.trans ?_ (map_zero _).symm
-  refine Eq.trans (congrArg (fun z =>
+  refine Eq.trans (congrArg (fun z ↦
     (homologyMul Rc (cochain Rc K) (cochain Rc K) (cochain Rc K) 1 1).app Y z z) hm.symm) ?_
-  refine Eq.trans (congrArg (fun z =>
+  refine Eq.trans (congrArg (fun z ↦
     (homologyMul Rc (cochain Rc K) (cochain Rc K) (cochain Rc K) 1 1).app Y z z)
     (extGenerator_val_app Rc K Y m)) ?_
   exact homologyMul_contraction_combination Rc K Y.unop (koszulCoord Rc Y m)
 
 end DCAG.RegularSequence.KoszulChainData
-
-end

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FinitePresentationBiproduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -12,37 +12,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Free
 public import Mathlib.Basic.Finite.Sum
 
 /-!
-# Presentations of a binary biproduct of sheaves of modules
-
-The direct sum of two sheaves of modules carries the direct sum of any two presentations of
-the summands: the generators are indexed by the disjoint union of the two index types, and so
-are the relations.  Consequently a biproduct of two finitely presented sheaves of modules
-admits a finite presentation as soon as each summand does.
-
-## Main definitions
-
-* `SheafOfModules.Presentation.biprod` is the direct sum of two presentations, a presentation
-  of the biproduct of the presented modules.
-
-## Main results
-
-* `CategoryTheory.Limits.isColimitCokernelCoforkBiprodMapOfPresentations`: a biproduct of two
-  cokernel coforks is a cokernel cofork.
-* `CategoryTheory.Limits.isColimitCokernelCoforkIsoComp`: precomposing the projection of a
-  cokernel cofork with an isomorphism again gives a cokernel cofork.
-* `SheafOfModules.Presentation.isFinite_biprod`: the direct sum of two finite presentations is
-  finite.
-
-## Implementation notes
-
-A `SheafOfModules.Presentation` records free modules on the generators and on the relations
-together with the statement that the module is their cokernel.  The construction therefore
-proceeds in three steps: the biproduct of two cokernel diagrams is a cokernel diagram
-(`isColimitCokernelCoforkBiprodMapOfPresentations`); the biproduct of two free modules is free
-on the disjoint union of the index types (`SheafOfModules.freeSumIso`); and a cokernel diagram
-may be transported along isomorphisms of its outer terms
-(`isColimitCokernelCoforkIsoComp` together with
-`CategoryTheory.Limits.isCokernelEpiComp`).
+# Presentations of a direct sum of sheaves of modules
 -/
 
 @[expose] public section
@@ -55,9 +25,7 @@ namespace CategoryTheory.Limits
 
 variable {C : Type*} [Category C] [HasZeroMorphisms C]
 
-/-- A biproduct of two cokernel coforks is a cokernel cofork: if `Z₁` is the cokernel of
-`f₁ : X₁ ⟶ Y₁` and `Z₂` is the cokernel of `f₂ : X₂ ⟶ Y₂`, then `Z₁ ⊞ Z₂` is the cokernel of
-`f₁ ⊞ f₂`. -/
+/-- The direct sum of two cokernels is the cokernel of the direct sum of the morphisms. -/
 noncomputable def isColimitCokernelCoforkBiprodMapOfPresentations
     {X₁ Y₁ Z₁ X₂ Y₂ Z₂ : C}
     [HasBinaryBiproduct X₁ X₂] [HasBinaryBiproduct Y₁ Y₂] [HasBinaryBiproduct Z₁ Z₂]
@@ -68,13 +36,13 @@ noncomputable def isColimitCokernelCoforkBiprodMapOfPresentations
     (hbig : biprod.map f₁ f₂ ≫ biprod.map p₁ p₂ = 0) :
     IsColimit (CokernelCofork.ofπ (biprod.map p₁ p₂) hbig) := by
   refine CokernelCofork.IsColimit.ofπ _ _
-    (fun {W} g eqg =>
+    (fun {W} g eqg ↦
       biprod.desc
         (CokernelCofork.IsColimit.desc' c₁ (biprod.inl ≫ g)
           (by rw [← biprod.inl_map_assoc f₁ f₂, eqg, comp_zero])).1
         (CokernelCofork.IsColimit.desc' c₂ (biprod.inr ≫ g)
           (by rw [← biprod.inr_map_assoc f₁ f₂, eqg, comp_zero])).1)
-    (fun {W} g eqg => ?_) (fun {W} g eqg m hm => ?_)
+    (fun {W} g eqg ↦ ?_) (fun {W} g eqg m hm ↦ ?_)
   · apply biprod.hom_ext'
     · rw [biprod.inl_map_assoc, biprod.inl_desc]
       exact (CokernelCofork.IsColimit.desc' c₁ (biprod.inl ≫ g) _).2
@@ -92,16 +60,14 @@ noncomputable def isColimitCokernelCoforkBiprodMapOfPresentations
         rw [← biprod.inr_map_assoc p₁ p₂, hm]
       exact key.trans (CokernelCofork.IsColimit.desc' c₂ (biprod.inr ≫ g) _).2.symm
 
-/-- A cokernel cofork stays one after replacing its middle term by an isomorphic object: if `Z`
-is the cokernel of `f : X ⟶ Y` and `e : Yb ≅ Y`, then `Z` is the cokernel of
-`f ≫ e.inv : X ⟶ Yb` with projection `e.hom ≫ p`. -/
+/-- The cokernel of `f : X ⟶ Y` is that of `X ⟶ Y ≅ Yb`. -/
 noncomputable def isColimitCokernelCoforkIsoComp
     {X Y Yb Z : C} (e : Yb ≅ Y) (f : X ⟶ Y) (p : Y ⟶ Z) (h : f ≫ p = 0)
     (hc : IsColimit (CokernelCofork.ofπ p h)) :
     IsColimit (CokernelCofork.ofπ (e.hom ≫ p)
       (show (f ≫ e.inv) ≫ (e.hom ≫ p) = 0 by simp [Category.assoc, h])) := by
   refine CokernelCofork.IsColimit.ofπ _ _
-    (fun {Z'} g' eq' => (CokernelCofork.IsColimit.desc' hc (e.inv ≫ g') (by
+    (fun {Z'} g' eq' ↦ (CokernelCofork.IsColimit.desc' hc (e.inv ≫ g') (by
       rwa [← Category.assoc])).1) ?_ ?_
   · intro Z' g' eq'
     have hl := (CokernelCofork.IsColimit.desc' hc (e.inv ≫ g')
@@ -127,9 +93,7 @@ variable {C : Type u₁} [Category.{v₁, u₁} C] {J : GrothendieckTopology C}
   [HasSheafify J AddCommGrpCat.{u}]
   [J.HasSheafCompose (forget₂ RingCat AddCommGrpCat.{u})]
 
-/-- The direct sum of two presentations: a presentation of `A ⊞ B` whose generators are indexed
-by the disjoint union of the generators of the two given presentations, and likewise for its
-relations. -/
+/-- The direct sum of two finite presentations. -/
 noncomputable def Presentation.biprod
     {A B : SheafOfModules.{u} R} (P : A.Presentation) [P.IsFinite]
     (Q : B.Presentation) [Q.IsFinite]
@@ -171,7 +135,7 @@ noncomputable def Presentation.biprod
   exact isCokernelEpiComp cMid eRel.symm.hom rfl
 
 omit [J.HasSheafCompose (forget₂ RingCat AddCommGrpCat.{u})] in
-/-- The direct sum of two finite presentations is a finite presentation. -/
+/-- The direct sum of two finite presentations is finite. -/
 theorem Presentation.isFinite_biprod
     {A B : SheafOfModules.{u} R} (P : A.Presentation) [P.IsFinite]
     (Q : B.Presentation) [Q.IsFinite]
@@ -188,5 +152,3 @@ theorem Presentation.isFinite_biprod
     infer_instance
 
 end SheafOfModules
-
-end

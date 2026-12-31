@@ -76,7 +76,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform DCAG.Mates
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -88,7 +87,7 @@ algebraic spaces, the `^*`-`_*` base change map of `dqcPullPushData` is AxiomMat
 `squareBaseChange` (`quasicoherentDerivedBaseChange`). -/
 theorem theta_eq_squareBaseChange (sq : IsPullback q'.hom p'.hom p.hom q.hom) :
     dqcPullPushData.theta (commSq_of_isPullback sq) =
-      squareBaseChange B.contains_terminal sq X.property.1 X.property.2 Z.property.2 Z'.property.1
+      squareBaseChange sq X.property.1 X.property.2 Z.property.2 Z'.property.1
         Z'.property.2 :=
   (dqcPullPushData_theta_eq_dqcBaseChange_of_isPullback
     sq).trans rfl
@@ -169,7 +168,7 @@ theorem upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap
       (commSq_of_isPullback sq)))
     (hTor : TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom) :
     upperTimesBeta sq hθ =
-      quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq X.property.1 X.property.2
+      quasicoherentDerivedRightAdjointBaseChangeMap sq X.property.1 X.property.2
         Z.property.2 Z'.property.1 Z'.property.2 hTor :=
   (dqcPullPushData.betaLeftMate_eq_beta (commSq_of_isPullback sq) (upperTimesAdj p)
       (upperTimesAdj p')).symm.trans
@@ -187,7 +186,7 @@ theorem isIso_upperTimesBeta_app_iff (sq : IsPullback q'.hom p'.hom p.hom q.hom)
     (hTor : TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom)
     (E : (AlgebraicSpace.Dqc Z.obj).FullSubcategory) :
     IsIso ((upperTimesBeta sq hθ).app E) ↔
-      IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq X.property.1
+      IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq X.property.1
         X.property.2
         Z.property.2 Z'.property.1 Z'.property.2 hTor).app E) :=
   iff_of_eq (congrArg
@@ -209,8 +208,8 @@ instance under which `upperTimesBeta` is defined. -/
 theorem isIso_upperTimesBeta_app_of_isProper {Y X X' Y' : Sp B S hS} {f : Y ⟶ X} {g
     : X' ⟶ X}
     {f' : Y' ⟶ X'} {g' : Y' ⟶ Y} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-    (hXN : IsNoetherian B S hS B.contains_terminal X.obj.1)
-    (hX'N : IsNoetherian B S hS B.contains_terminal X'.obj.1)
+    (hXN : IsNoetherian B S hS X.obj.1)
+    (hX'N : IsNoetherian B S hS X'.obj.1)
     (hf : IsProper B S hS f.hom.hom) (hfl : IsFlat B S hS f.hom.hom)
     (hfp : IsFinitePresentation B S hS f.hom.hom)
     (hθ : IsIso (dqcPullPushData.theta
@@ -234,7 +233,7 @@ theorem betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap
       (commSq_of_isPullback sq)))
     (hTor : TorIndependent Y.obj.2 X'.obj.2 X.obj.2 f.hom.hom g.hom.hom) :
     betaStructure sq hθ =
-      (quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq Y.property.1
+      (quasicoherentDerivedRightAdjointBaseChangeMap sq Y.property.1
         Y.property.2
         X.property.2 X'.property.1 X'.property.2 hTor).app (structureQcObj X.obj) ≫
       (upperTimes f').map

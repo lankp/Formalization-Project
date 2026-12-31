@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/KFlatMonoidalFunctorBraided.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
@@ -10,28 +11,21 @@ public import Preliminaries.Categories.Localization.Monoidal.FunctorBraided
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatMonoidalFunctor
 
 /-!
-# Braided functors on derived categories from braided functors preserving K-flatness
+# Braided functors on derived categories
 
-In the setting of `Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatMonoidalFunctor`, let
-`Comp(A)` and `Comp(B)` be symmetric monoidal and assume that the monoidal functor
-`F.mapHomologicalComplex` commutes with the braidings (for the Koszul symmetries this is
-`CategoryTheory.Functor.mapHomologicalComplexBraided` for a braided `F`). With the symmetries
-induced on `K(A)`, `K(B)`, `D(A)`, `D(B)`, the three monoidal functors of that file are
-braided:
-
-* `F.mapHomotopyCategory : K(A) ⥤ K(B)`;
-* its restriction `kFlatLift F hF` to the K-flat objects;
-* any `Φ : D(A) ⥤ D(B)` computed on K-flat objects by `F`, with the structure
-  `CochainComplex.KFlatMonoidal.derivedFunctorMonoidal`.
-
-Each is `CategoryTheory.Localization.Monoidal.functorBraidedOfComp` (or the lift to a full
-subcategory).
+Let `F : A ⥤ B` be a monoidal functor as in `KFlatMonoidalFunctor`, and let its functor on complexes
+commute with the braidings. Then the monoidal functors given by `F` on the homotopy categories, on
+the K-flat objects and on the derived categories are braided.
 
 ## Main definitions
 
-* `CochainComplex.KFlatMonoidal.mapHomotopyCategoryBraided`
-* `CochainComplex.KFlatMonoidal.kFlatLiftBraided`
-* `CochainComplex.KFlatMonoidal.derivedFunctorBraided`
+* `CochainComplex.KFlatMonoidal.mapHomotopyCategoryBraided`: the case of the homotopy categories.
+* `CochainComplex.KFlatMonoidal.kFlatLiftBraided`: the case of the K-flat objects.
+* `CochainComplex.KFlatMonoidal.derivedFunctorBraided`: the case of the derived categories.
+
+## References
+
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
 @[expose] public noncomputable section
@@ -73,16 +67,13 @@ variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [MonoidalCategory A]
           ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj L)).hom ≫
         Functor.LaxMonoidal.μ (F.mapHomologicalComplex (ComplexShape.up ℤ)) L K)
 
-/-- `F.mapHomologicalComplex`, braided by the hypothesis `hFβ`. -/
+/-- The functor on complexes is braided by `hFβ`. -/
 @[instance_reducible]
 def mapHomologicalComplexBraidedOf : (F.mapHomologicalComplex (ComplexShape.up ℤ)).Braided :=
   { toMonoidal := Functor.mapHomologicalComplexMonoidal F
     braided := hFβ }
 
-/-! ### The homotopy categories -/
-
-/-- **`F.mapHomotopyCategory : K(A) ⥤ K(B)` is braided**, for the symmetries induced by the
-symmetries of complexes, with the monoidal structure `mapHomotopyCategoryMonoidal`. -/
+/-- The functor `F.mapHomotopyCategory` is braided. -/
 @[instance_reducible]
 def mapHomotopyCategoryBraided : (F.mapHomotopyCategory (ComplexShape.up ℤ)).Braided :=
   letI := mapHomotopyCategoryLifting F
@@ -99,22 +90,17 @@ def mapHomotopyCategoryBraided : (F.mapHomotopyCategory (ComplexShape.up ℤ)).B
         (HomologicalComplex.homotopyEquivalences B (ComplexShape.up ℤ))
         (Iso.refl (homotopyUnit B))) : F.mapHomotopyCategoryLocalized.Braided)
 
-/-! ### The K-flat objects -/
-
 variable (hF : ∀ K : CochainComplex A ℤ,
   _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K →
     _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor B)
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K))
 
-/-- **The restriction of `F.mapHomotopyCategory` to the K-flat objects is braided**, the K-flat
-objects being full braided subcategories on both sides. -/
+/-- The functor `kFlatLift F hF` is braided. -/
 @[instance_reducible]
 def kFlatLiftBraided : (kFlatLift F hF).Braided :=
   letI := mapHomotopyCategoryBraided F hFβ
   { toMonoidal := kFlatLiftMonoidal F hF
     braided := (ObjectProperty.liftLaxBraided _ _ _).braided }
-
-/-! ### The derived categories -/
 
 variable [HasDerivedCategory.{w} A] [HasDerivedCategory.{w'} B]
   (hresA : ∀ G : CochainComplex A ℤ, ∃ (P : CochainComplex A ℤ) (f : P ⟶ G),
@@ -124,9 +110,7 @@ variable [HasDerivedCategory.{w} A] [HasDerivedCategory.{w'} B]
   (Φ : DerivedCategory A ⥤ DerivedCategory B)
   (e : kFlatQ (curriedTensor A) ⋙ Φ ≅ kFlatLift F hF ⋙ kFlatQ (curriedTensor B))
 
-/-- **A functor `Φ : D(A) ⥤ D(B)` computed on K-flat objects by `F` is braided** when `F` is
-braided on complexes, for the monoidal structure `derivedFunctorMonoidal` and the symmetries
-`derivedSymmetric` induced by the symmetries of complexes. -/
+/-- A functor `Φ : D(A) ⥤ D(B)` that is `F` on K-flat complexes is braided. -/
 @[instance_reducible]
 def derivedFunctorBraided :
     @Functor.Braided _ _ (derivedMonoidal A hresA) (derivedSymmetric A hresA).toBraidedCategory
@@ -148,5 +132,3 @@ def derivedFunctorBraided :
       (derivedFunctorLocalized hresA hresB Φ).Braided)
 
 end CochainComplex.KFlatMonoidal
-
-end

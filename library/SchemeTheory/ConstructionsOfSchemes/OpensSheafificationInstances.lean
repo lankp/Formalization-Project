@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/OpensSheafificationInstances.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -12,31 +12,17 @@ public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.AlgebraicGeometry.Scheme
 
 /-!
-# Sheafification for the Zariski site of opens of a scheme
+# Sheafification on the opens of a scheme
 
-The site of opens of a scheme is essentially small, so abelian-group-valued presheaves on it
-sheafify, and its weak equivalences are the locally bijective maps. Instance search does not find
-either fact on its own, because the smallness goes through
-`CategoryTheory.EssentiallySmall`; both are one line from
-`CategoryTheory.hasSheafifyEssentiallySmallSite` and
-`CategoryTheory.GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall`.
+The site of opens of a scheme is essentially small. So presheaves of abelian groups on it have
+sheafifications, and the weak equivalences are the locally bijective maps. Both are local instances:
+a module that needs them says so by `attribute [local instance]`.
 
-## Main declarations
+## Main results
 
-* `DCAG.OpensSheafification.hasSheafifyOpens`
-* `DCAG.OpensSheafification.wEqualsLocallyBijectiveOpens`
-
-## Implementation notes
-
-The two one-liners were restated as `local instance` in five modules of the tree, under three
-names. They are declared here once, and `attribute [local instance]` seats them where they are
-needed -- which is how the library already shares such facts (see
-`DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian`). They are deliberately NOT global
-instances: each is about one site and one target category, and the modules that need them say so
-explicitly.
-
-The five modules that restated them have import closures from 207 to 1,404 modules; this one has
-the handful of Mathlib files the two proofs use, so each of them gains only this module.
+* `DCAG.OpensSheafification.hasSheafifyOpens`: presheaves of abelian groups have sheafifications.
+* `DCAG.OpensSheafification.wEqualsLocallyBijectiveOpens`: the weak equivalences are the locally
+  bijective maps.
 -/
 
 @[expose] public section
@@ -47,13 +33,13 @@ universe u
 
 namespace DCAG.OpensSheafification
 
-/-- Abelian-group-valued presheaves on the opens of a scheme sheafify. -/
+/-- Presheaves of abelian groups on the opens of a scheme have sheafifications. -/
 noncomputable local instance hasSheafifyOpens (X : Scheme.{u}) :
     HasSheafify (Opens.grothendieckTopology ↥X) AddCommGrpCat.{u} :=
   hasSheafifyEssentiallySmallSite _ _
 
-/-- On the opens of a scheme, the weak equivalences of abelian-group-valued presheaves are the
-locally bijective maps. -/
+/-- The weak equivalences of presheaves of abelian groups on the opens of a scheme are the locally
+bijective maps. -/
 noncomputable local instance wEqualsLocallyBijectiveOpens (X : Scheme.{u}) :
     (Opens.grothendieckTopology ↥X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _

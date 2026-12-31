@@ -2,46 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisRightDerived.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ModulePushforwardGlobalSections
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackInjectives
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesGlobalSections
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisPushforwardTag
+public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 public import Preliminaries.Categories.Abelian.PointwiseBiproductFunctor
-public import Preliminaries.Categories.Abelian.RightDerivedPostcompose
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedExactFunctor
 public import Preliminaries.DerivedCategories.DerivedFunctorLongExactVanishing
+public import Preliminaries.DerivedCategories.InternalHomComplex
 public import Preliminaries.DerivedCategories.RightDerivedBiprod
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
 public import Preliminaries.MoreOnAlgebra.CompositeCollapse
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
 
 /-!
-# Mayer–Vietoris for the right derived functors of global sections
+# Mayer–Vietoris for the cohomology of an algebraic space
 
-Let `(U ⊆ W, j_V : V ⟶ W)` be an elementary distinguished square of algebraic spaces over a
-scheme `S` and let `P = U ×_W V`.  For a sheaf of `𝒪_W`-modules `F` the cohomology groups
-`Hⁿ(W, F)`, `Hⁿ(U, F|_U)`, `Hⁿ(V, F|_V)` and `Hⁿ(P, F|_P)` — the right derived functors of
-global sections — sit in the Mayer–Vietoris long exact sequence
-
-`⋯ ⟶ Hⁿ(U, F) ⊕ Hⁿ(V, F) ⟶ Hⁿ(P, F) ⟶ Hⁿ⁺¹(W, F) ⟶ Hⁿ⁺¹(U, F) ⊕ Hⁿ⁺¹(V, F) ⟶ ⋯`
-
-of [Stacks, Tag 0CRS].  In particular `Hⁿ⁺¹(W, F) = 0` as soon as `Hⁿ⁺¹(U, F|_U)`,
-`Hⁿ⁺¹(V, F|_V)` and `Hⁿ(P, F|_P)` vanish.
-
-The sequence is obtained directly in the language of `CategoryTheory.Functor.rightDerived`.  For
-an additive functor `Γ` and a natural short exact sequence
-
-`0 ⟶ M ⟶ Φ_U M ⊕ Φ_V M ⟶ Φ_P M ⟶ 0`
-
-of endofunctors of an abelian category, the sequence stays short exact after applying `Γ` at an
-injective `M`, because it splits there; so the long exact sequence of right derived functors of
-a short complex of functors that is short exact on injectives applies to
-`Γ ⟶ (Φ_U ⊞ Φ_V) ⋙ Γ ⟶ Φ_P ⋙ Γ`.  For an elementary distinguished square the natural sequence
-is part (1) of [Stacks, Tag 08GW] with `Φ_Y = j_{Y,*}((-)|_Y)`, and the right derived functors of
-`F ↦ Γ(W, j_{Y,*}F|_Y)` are those of `Γ(Y, -)` at `F|_Y`, because restriction along an étale
-morphism is exact and preserves injectives ([Stacks, Tag 03F3]) and `Γ(W, j_{Y,*} -) = Γ(Y, -)`.
+Let `(U ⊆ W, V ⟶ W)` be an elementary distinguished square of algebraic spaces and `P = U ×_W V`.
+If `Hⁿ⁺¹(U, F|_U)`, `Hⁿ⁺¹(V, F|_V)` and `Hⁿ(P, F|_P)` vanish, for an `𝒪_W`-module `F`, then
+`Hⁿ⁺¹(W, F)` vanishes.
 
 ## Main definitions
 
@@ -50,18 +37,14 @@ morphism is exact and preserves injectives ([Stacks, Tag 03F3]) and `Γ(W, j_{Y,
 
 ## Main results
 
-* `CategoryTheory.PushforwardMayerVietoris.isZero_rightDerived_succ_of_natural_shortExact`:
-  for a natural short exact sequence `0 ⟶ M ⟶ Φ_U M ⊕ Φ_V M ⟶ Φ_P M ⟶ 0`, `Rⁿ⁺¹Γ(X) = 0` as
-  soon as `Rⁿ⁺¹(Φ_U ⋙ Γ)(X)`, `Rⁿ⁺¹(Φ_V ⋙ Γ)(X)` and `Rⁿ(Φ_P ⋙ Γ)(X)` vanish.
-* `AlgebraicGeometry.Space.isZero_rightDerived_globalSectionsAb_succ_of_eds`: for an elementary
-  distinguished square, `Hⁿ⁺¹(W, F) = 0` as soon as `Hⁿ⁺¹(U, F|_U)`, `Hⁿ⁺¹(V, F|_V)` and
-  `Hⁿ(P, F|_P)` vanish.
+* `CategoryTheory.PushforwardMayerVietoris.isZero_rightDerived_succ_of_natural_shortExact`
+* `AlgebraicGeometry.Space.isZero_rightDerived_globalSectionsAb_succ_of_eds`
 
 ## References
 
-* [Stacks Project, Tag 0CRS](https://stacks.math.columbia.edu/tag/0CRS)
-* [Stacks Project, Tag 08GW](https://stacks.math.columbia.edu/tag/08GW)
 * [Stacks Project, Tag 03F3](https://stacks.math.columbia.edu/tag/03F3)
+* [Stacks Project, Tag 08GW](https://stacks.math.columbia.edu/tag/08GW)
+* [Stacks Project, Tag 0CRS](https://stacks.math.columbia.edu/tag/0CRS)
 -/
 
 @[expose] public noncomputable section
@@ -105,8 +88,8 @@ variable [HasInjectiveResolutions A] (Γ : A ⥤ B) [Γ.Additive] [ΦU.Additive]
 
 omit [HasInjectiveResolutions A] [ΦU.Additive] [ΦV.Additive] [ΦP.Additive] in
 include hzero in
-/-- After whiskering by `Γ`, the composite of `(η_U, η_V) : 𝟭 ⟶ Φ_U ⊞ Φ_V` with
-`(c_U, -c_V) : Φ_U ⊞ Φ_V ⟶ Φ_P` is zero. -/
+/-- The composite of `(η_U, η_V) : 𝟭 ⟶ Φ_U ⊞ Φ_V` with `(c_U, -c_V) : Φ_U ⊞ Φ_V ⟶ Φ_P`, followed by
+`Γ`, is zero. -/
 theorem whiskerRight_biprodLift_comp_biprodDiff :
     Functor.whiskerRight (Functor.pointwiseBiprod.lift ΦU ΦV ηU ηV) Γ ≫
       Functor.whiskerRight (Functor.pointwiseBiprod.desc ΦU ΦV cU (-cV)) Γ = 0 := by
@@ -117,16 +100,16 @@ theorem whiskerRight_biprodLift_comp_biprodDiff :
 
 omit [HasInjectiveResolutions A] [ΦU.Additive] [ΦV.Additive] [ΦP.Additive] in
 include hSES in
-/-- At an injective object the Mayer–Vietoris sequence splits, so it stays short exact after
-applying any additive functor. -/
+/-- The Mayer–Vietoris sequence at an injective object stays short exact under an additive functor.
+-/
 theorem shortExact_whiskerRight_of_injective (X : A) [Injective X] :
     (NatTrans.appShortComplex (Functor.whiskerRight (Functor.pointwiseBiprod.lift ΦU ΦV ηU ηV) Γ)
       (Functor.whiskerRight (Functor.pointwiseBiprod.desc ΦU ΦV cU (-cV)) Γ)
       (whiskerRight_biprodLift_comp_biprodDiff ηU ηV cU cV Γ hzero) X).ShortExact :=
   ((hSES X).splittingOfInjective.map Γ).shortExact
 
-/-- The higher right derived functors of `(Φ_U ⊞ Φ_V) ⋙ Γ` vanish where those of `Φ_U ⋙ Γ` and
-of `Φ_V ⋙ Γ` do. -/
+/-- If the `n`-th right derived functors of `Φ_U ⋙ Γ` and `Φ_V ⋙ Γ` vanish at `X`, then so does that
+of `(Φ_U ⊞ Φ_V) ⋙ Γ`. -/
 theorem isZero_rightDerived_pointwiseBiprod_comp (X : A) (n : ℕ)
     (hU : IsZero (((ΦU ⋙ Γ).rightDerived n).obj X))
     (hV : IsZero (((ΦV ⋙ Γ).rightDerived n).obj X)) :
@@ -135,7 +118,7 @@ theorem isZero_rightDerived_pointwiseBiprod_comp (X : A) (n : ℕ)
       Functor.whiskerRight (Functor.pointwiseBiprod.desc ΦU ΦV (0 : ΦU ⟶ ΦV) (𝟙 ΦV)) Γ = 0 := by
     rw [← Functor.whiskerRight_comp, pointwiseBiprod_lift_comp_desc]
     simp
-  refine isZero_rightDerived_of_isZero_of_isZero _ _ hz (fun Y _ => ?_) X n hU hV
+  refine isZero_rightDerived_of_isZero_of_isZero _ _ hz (fun Y _ ↦ ?_) X n hU hV
   let s : (ShortComplex.mk (biprod.lift (𝟙 (ΦU.obj Y)) 0 : ΦU.obj Y ⟶ ΦU.obj Y ⊞ ΦV.obj Y)
       (biprod.desc 0 (𝟙 (ΦV.obj Y))) (by simp)).Splitting :=
     { r := biprod.fst
@@ -145,7 +128,7 @@ theorem isZero_rightDerived_pointwiseBiprod_comp (X : A) (n : ℕ)
       id := by ext <;> simp }
   exact (s.map Γ).shortExact
 
-/-- `Rⁿ` of the whiskering by `Γ` is functorial in the natural transformation. -/
+/-- The map that a natural transformation gives on `Rⁿ(- ⋙ Γ)` respects composition. -/
 private theorem rightDerived_whiskerRight_comp {F G H : A ⥤ A} [F.Additive] [G.Additive]
     [H.Additive] (a : F ⟶ G) (b : G ⟶ H) (n : ℕ) :
     NatTrans.rightDerived (Functor.whiskerRight (a ≫ b) Γ) n =
@@ -154,10 +137,9 @@ private theorem rightDerived_whiskerRight_comp {F G H : A ⥤ A} [F.Additive] [G
   rw [Functor.whiskerRight_comp, NatTrans.rightDerived_comp]
 
 include hSES in
-/-- **Mayer–Vietoris vanishing.**  For a natural short exact sequence
-`0 ⟶ M ⟶ Φ_U M ⊕ Φ_V M ⟶ Φ_P M ⟶ 0` and an additive functor `Γ`, `Rⁿ⁺¹Γ(X) = 0` as soon as
+/-- Let `0 ⟶ M ⟶ Φ_U M ⊕ Φ_V M ⟶ Φ_P M ⟶ 0` be natural and exact, and `Γ` additive.  If
 `Rⁿ⁺¹(Φ_U ⋙ Γ)(X)` and `Rⁿ⁺¹(Φ_V ⋙ Γ)(X)` vanish and `Rⁿ(Φ_V ⋙ Γ)(X) ⟶ Rⁿ(Φ_P ⋙ Γ)(X)` is
-onto. -/
+surjective, then `Rⁿ⁺¹Γ(X) = 0`. -/
 theorem isZero_rightDerived_succ_of_natural_shortExact_of_epi (X : A) (n : ℕ)
     (hU : IsZero (((ΦU ⋙ Γ).rightDerived (n + 1)).obj X))
     (hV : IsZero (((ΦV ⋙ Γ).rightDerived (n + 1)).obj X))
@@ -167,7 +149,7 @@ theorem isZero_rightDerived_succ_of_natural_shortExact_of_epi (X : A) (n : ℕ)
     (Functor.whiskerRight (Functor.pointwiseBiprod.lift ΦU ΦV ηU ηV) Γ)
     (Functor.whiskerRight (Functor.pointwiseBiprod.desc ΦU ΦV cU (-cV)) Γ)
     (whiskerRight_biprodLift_comp_biprodDiff ηU ηV cU cV Γ hzero)
-    (fun Y _ => shortExact_whiskerRight_of_injective ηU ηV cU cV Γ hzero hSES Y) X n
+    (fun Y _ ↦ shortExact_whiskerRight_of_injective ηU ηV cU cV Γ hzero hSES Y) X n
     (isZero_rightDerived_pointwiseBiprod_comp Γ X (n + 1) hU hV) (by
       have hc : NatTrans.rightDerived (Functor.whiskerRight cV Γ) n =
           NatTrans.rightDerived (Functor.whiskerRight
@@ -182,15 +164,15 @@ theorem isZero_rightDerived_succ_of_natural_shortExact_of_epi (X : A) (n : ℕ)
   exact h
 
 include hSES in
-/-- **Mayer–Vietoris vanishing, vanishing form.**  `Rⁿ⁺¹Γ(X) = 0` as soon as
-`Rⁿ⁺¹(Φ_U ⋙ Γ)(X)`, `Rⁿ⁺¹(Φ_V ⋙ Γ)(X)` and `Rⁿ(Φ_P ⋙ Γ)(X)` vanish. -/
+/-- Let `0 ⟶ M ⟶ Φ_U M ⊕ Φ_V M ⟶ Φ_P M ⟶ 0` be natural and exact, and `Γ` additive.  If
+`Rⁿ⁺¹(Φ_U ⋙ Γ)(X)`, `Rⁿ⁺¹(Φ_V ⋙ Γ)(X)` and `Rⁿ(Φ_P ⋙ Γ)(X)` vanish, then `Rⁿ⁺¹Γ(X) = 0`. -/
 theorem isZero_rightDerived_succ_of_natural_shortExact (X : A) (n : ℕ)
     (hU : IsZero (((ΦU ⋙ Γ).rightDerived (n + 1)).obj X))
     (hV : IsZero (((ΦV ⋙ Γ).rightDerived (n + 1)).obj X))
     (hP : IsZero (((ΦP ⋙ Γ).rightDerived n).obj X)) :
     IsZero ((Γ.rightDerived (n + 1)).obj X) :=
   isZero_rightDerived_succ_of_natural_shortExact_of_epi ηU ηV cU cV Γ hzero hSES X n hU hV
-    ⟨fun _ _ _ => hP.eq_of_src _ _⟩
+    ⟨fun _ _ _ ↦ hP.eq_of_src _ _⟩
 
 end Abstract
 
@@ -216,15 +198,14 @@ attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modu
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Cohomology of a restriction, read on the ambient space -/
+/-! ### Cohomology of a restriction -/
 
 section Restriction
 
 variable {Y W : AlgebraicSpaces B S hS} (j : Y ⟶ W) (hj : IsEtale B S hS j.hom)
 
-/-- **Cohomology of a restriction, read on the ambient space.**  For an étale morphism
-`j : Y ⟶ W` the right derived functors of `F ↦ Γ(W, j_*(F|_Y))` are the cohomology of the
-restriction: `Rⁿ(Γ(W, j_*(-)|_Y))(F) ≅ Hⁿ(Y, F|_Y)`. -/
+/-- Let `j : Y ⟶ W` be étale.  The right derived functors of `F ↦ Γ(W, j_*(F|_Y))` are the
+cohomology of the restriction: `Rⁿ(Γ(W, j_*(-)|_Y))(F) ≅ Hⁿ(Y, F|_Y)`. -/
 def rightDerivedGlobalSectionsAbRestrictPushIso (F : Modules.{u, u} B S hS W.1 W.2) (n : ℕ) :
     (((etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS j) ⋙
         globalSectionsAb B S hS W).rightDerived n).obj F ≅
@@ -236,7 +217,7 @@ def rightDerivedGlobalSectionsAbRestrictPushIso (F : Modules.{u, u} B S hS W.1 W
         (globalSectionsModulePushforwardIso B S hS j)) n).app F ≪≫
     DCAG.RightDerivedComp.objIso (etaleModulePullback.{u, u} B S hS j hj)
       (injectiveResolution F)
-      (fun m hm => Functor.isZero_rightDerived_of_exact _ F m hm) (globalSectionsAb B S hS Y) n
+      (fun m hm ↦ Functor.isZero_rightDerived_of_exact _ F m hm) (globalSectionsAb B S hS Y) n
 
 end Restriction
 
@@ -248,11 +229,9 @@ variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
-/-- **Mayer–Vietoris vanishing for an elementary distinguished square.**  Let
-`(U ⊆ W, j_V : V ⟶ W)` be an elementary distinguished square with intersection
-`P = U ×_W V` and let `F` be an `𝒪_W`-module.  Then `Hⁿ⁺¹(W, F) = 0` as soon as the right
-derived functors of `Γ(W, j_{Y,*}(-)|_Y)` vanish at `F` in degree `n + 1` for `Y = U, V` and in
-degree `n` for `Y = P`. -/
+/-- Let `(U ⊆ W, V ⟶ W)` be an elementary distinguished square, `P = U ×_W V` and `F` an
+`𝒪_W`-module.  If the right derived functors of `Γ(W, j_{Y,*}(-)|_Y)` vanish at `F` in degree `n +
+1` for `Y = U, V` and in degree `n` for `Y = P`, then `Hⁿ⁺¹(W, F) = 0`. -/
 theorem isZero_rightDerived_globalSectionsAb_succ_of_eds (F : Modules.{u, u} B S hS W.1 W.2)
     (n : ℕ)
     (hU : IsZero (((edsRestrictPushOpen B S hS hsq ⋙ globalSectionsAb B S hS W).rightDerived

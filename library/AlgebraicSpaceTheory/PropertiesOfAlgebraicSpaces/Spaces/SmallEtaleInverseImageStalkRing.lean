@@ -2,103 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleInverseImageStalkRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import Mathlib.CategoryTheory.Sites.Point.Comap
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleInverseImageStalk
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
-public import Mathlib.CategoryTheory.Adjunction.Mates
-public import Mathlib.CategoryTheory.Sites.Point.Comap
+public import Mathlib.CategoryTheory.Limits.Final.Type
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsEpiFullyFaithful
 public import Preliminaries.ModulesOnSites.Sheaf.ToposRingImageComposition
 public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoiRing
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
 import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
 
 /-!
-# Fibres of the inverse image of a sheaf of rings on the small étale site
+# The stalks of the inverse image of a sheaf of rings
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` and let `x` be a geometric
-point of `X`, with image `f ∘ x`.  The fibre at `x` of the inverse image along the canonical
-morphism of small étale ringed topoi of Stacks 03G8 of a sheaf of commutative rings on the small
-étale site of `Y` is the fibre of that sheaf at `f ∘ x`:
-```
-(f⁻¹ G)_x ≅ G_{f ∘ x},
-```
-naturally in `G`.  This is the sheaf-of-rings form of Stacks 04K2, part (4), whose form for
-sheaves of sets is `AlgebraicGeometry.Space.smallEtaleInverseImageStalkIso`; it is what makes the
-structure map of the morphism of ringed topoi comparable, fibre by fibre, with the canonical
-homomorphism of étale local rings of Stacks 04NG.
-
-The comparison is not an instance of Mathlib's
-`CategoryTheory.GrothendieckTopology.Point.sheafFiberComapIso`: the morphism of topoi of
-Stacks 03G8 is not presented by a functor between the two small étale sites, because a morphism
-of algebraic spaces does not pull étale scheme charts of the target back to étale charts of the
-source.  The route is therefore through the spaces-étale sites of Stacks 03G0, where base change
-along an arbitrary morphism of algebraic spaces is available, and the only handle on the direct
-image is `AlgebraicGeometry.Space.smallEtaleRingedToposHom_pushforward`, which compares it with
-that base change.
+Let $f : X → Y$ be a morphism of algebraic spaces over $S$, $x$ a geometric point of $X$ and $y$ its
+image in $Y$. For a sheaf $G$ of commutative rings on the small étale site of $Y$ the stalk of
+$f^{-1}G$ at $x$ is the stalk of $G$ at $y$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleRingedToposHom_pushforwardRing`: the comparison of
-  `AlgebraicGeometry.Space.smallEtaleRingedToposHom_pushforward` for sheaves of commutative
-  rings.
-* `AlgebraicGeometry.Space.spacesBaseChangeSkyscraperRingIso`: the direct image of sheaves of
-  commutative rings along base change carries the spaces-étale skyscraper at `x` to the one at
-  `f ∘ x`.
-* `AlgebraicGeometry.Space.smallEtaleSkyscraperRingIso`: the direct image of sheaves of
-  commutative rings along the morphism of Stacks 03G8 carries the small étale skyscraper at `x`
-  to the one at `f ∘ x`.
-* `AlgebraicGeometry.Space.smallEtaleInverseImageFiberRingIso`: the fibre comparison this file
-  exists for.
-* `CategoryTheory.GrothendieckTopology.Point.presheafFiberIsoOfFiberIso` and
-  `...sheafFiberIsoOfFiberIso`: the fibre functors of two points of a site with isomorphic fibre
-  functors are isomorphic, at any category of coefficients.
+* `AlgebraicGeometry.Space.smallEtaleRingedToposHomPushforwardRing`: the direct image of sheaves of
+  rings on the small étale sites is the one on the sites of algebraic spaces.
+* `AlgebraicGeometry.Space.smallEtaleSkyscraperRingIso`: the direct image of the skyscraper sheaf at
+  $x$ is the skyscraper sheaf at $y$.
+* `AlgebraicGeometry.Space.smallEtaleInverseImageFiberRingIso`: the isomorphism $(f^{-1}G)_x ≅ G_y$.
 
 ## Main results
 
-* `CategoryTheory.GrothendieckTopology.Point.toPresheafFiber_presheafFiberIsoOfFiberIso` and
-  `...toPresheafFiber_presheafFiberIsoOfFiberIso_inv`: the comparison of fibre functors induced by
-  an isomorphism of fibre functors, on germs.
-* `CategoryTheory.GrothendieckTopology.Point.rightAdjointUniq_comap_skyscraper_hom_app_π` and
-  `...comapSkyscraperPushforward_hom_app_π`: the projections of the skyscraper comparison
-  obtained by *uniqueness of right adjoints* from an isomorphism of fibre functors — the form
-  `AlgebraicGeometry.Space.spacesBaseChangeSkyscraperRingIso` takes.  They are the projections of
-  the reindexing comparison, so that comparison has a formula on sections too.
-* `AlgebraicGeometry.Space.spacesBaseChangeSkyscraperRingIso_hom_app_π`: that formula for the
-  base-change comparison itself.
-* `AlgebraicGeometry.Space.smallEtaleRingedToposHom_pushforwardRing_forget`: forgetting the ring
-  operations in the ring-level direct-image comparison gives back the set-level comparison it was
-  built from.  Five of its six factors are the identity on underlying sheaves of sets and the
-  sixth is that comparison, transported; the per-factor statements are
-  `AlgebraicGeometry.Space.pushforwardRingTail1_forget` and
-  `...pushforwardRingTail«i»_forget`.
-
-## Implementation notes
-
-The fibre comparison is the right-adjoint transpose of the skyscraper comparison, so it is the
-canonical comparison and not an arbitrary isomorphism of the two functors; that is the reason the
-skyscraper statement is proved first and the fibre statement is obtained from it by
-`CategoryTheory.conjugateIsoEquiv`.
-
-The skyscraper comparison splices three identifications.  Over the comparison functor of
-Stacks 03G1 nothing has to be done: the fibre functor of
-`AlgebraicGeometry.Space.etaleSitePoint` is the spaces-étale fibre functor restricted along that
-comparison *on the nose*, so the small étale skyscraper is the restriction of the spaces-étale
-skyscraper by `CategoryTheory.Iso.refl`.  Over base change the identification is the transpose of
-`AlgebraicGeometry.Space.spacesBaseChangeFiberIso`, by uniqueness of right adjoints.  The middle
-step is the ring-level form of
-`AlgebraicGeometry.Space.smallEtaleRingedToposHom_pushforward`, assembled from
-`DCAG.Sheaves.ToposPullback.restrictionCommRingNatIso`,
-`...pullbackCommRingSheafFunctorComp` and `...pullbackCommRingSheafFunctorIsoOfNatIso`: each of
-the four functors in sight transports the ring operations along its set-level form, so the
-set-level comparison transports too.
-
-`Point.presheafFiberIsoOfFiberIso` is
-`AlgebraicGeometry.CategoryOfElements.presheafColimIsoOfNatIso` with the coefficients left
-arbitrary rather than taken in `Type (u + 1)`, which is what the ring-valued case needs.
+* `AlgebraicGeometry.Space.smallEtaleRingedToposHomPushforwardRing_forget`: on sheaves of sets the
+  comparison of direct images is the one for sheaves of sets.
+* `AlgebraicGeometry.Space.spacesBaseChangeSkyscraperRingIso_hom_app_π`: the factors of the
+  isomorphism of skyscraper sheaves.
 
 ## References
 
@@ -114,20 +54,7 @@ open DCAG.Sheaves.ToposPullback DCAG.Sheaves.ToposPushforward
 
 universe w v v' uC uD uA vA u
 
-/-! ### The direct image of a skyscraper, with its projections computed
-
-A skyscraper sheaf is a product of copies of one object indexed by the fibre of a point, and the
-direct image along a continuous functor of sites is restriction, so the direct image of a
-skyscraper is again such a product — indexed by the fibre functor restricted along the functor of
-sites.  An isomorphism of that restricted fibre functor with the fibre functor of a point of the
-source site therefore identifies the two skyscrapers *by a reindexing of products*, and every
-projection of the resulting isomorphism is a projection.
-
-This is what makes the identification usable in germ computations: the transpose of the same
-isomorphism across `CategoryTheory.GrothendieckTopology.Point.skyscraperSheafAdjunction` — which
-is how `AlgebraicGeometry.Space.spacesBaseChangeSkyscraperRingIso` obtains it, by uniqueness of
-right adjoints — is pinned only up to that uniqueness and has no formula on sections.
--/
+/-! ### The direct image of a skyscraper sheaf -/
 
 namespace CategoryTheory.GrothendieckTopology.Point
 
@@ -137,20 +64,9 @@ variable {C : Type uC} [Category.{v} C] {D : Type uD} [Category.{v'} D]
     (Φ : Point.{w} K) (Ψ : Point.{w} J) (u : C ⥤ D) [u.IsContinuous J K]
     (e : u ⋙ Φ.fiber ≅ Ψ.fiber)
 
-/-- **The transpose skyscraper comparison on sections.**  The comparison of the direct image of
-the skyscraper at a point of the target site with the skyscraper at a point of the source site,
-*obtained by uniqueness of right adjoints* from the induced comparison of fibre functors, has the
-same projections as the reindexing comparison
-`CategoryTheory.GrothendieckTopology.Point.skyscraperPushforwardIso`: the component at a lift `y`
-of the point of the source site is the component at the lift the isomorphism of fibre functors
-assigns to it.
-
-This is what gives the comparison used by
-`AlgebraicGeometry.Space.spacesBaseChangeSkyscraperRingIso` a formula on sections.  The right
-adjoint of the fibre functor of a point is the skyscraper functor, so a map into a skyscraper is
-determined by its transpose
-(`CategoryTheory.GrothendieckTopology.Point.skyscraperPresheafHomEquiv_app_π`); the transpose of
-this one is the counit of the composite adjunction, which evaluates a germ at its own index. -/
+/-- Let `u` be a morphism of sites and `e` an isomorphism of the fibre functors of a point `Φ` along
+`u` and of a point `Ψ`. The isomorphism of the skyscraper sheaves given by uniqueness of right
+adjoints has at a lift `y` the factor at the image of `y` under `e`. -/
 theorem rightAdjointUniq_comap_skyscraper_hom_app_π [HasColimitsOfSize.{w, w} A]
     (Φ : Point.{w} K) (Ψ : Point.{w} J) (u : C ⥤ D) [u.IsContinuous J K] [RepresentablyFlat u]
     (hcover : CoverPreserving J K u) (e : u ⋙ Φ.fiber ≅ Ψ.fiber)
@@ -159,8 +75,8 @@ theorem rightAdjointUniq_comap_skyscraper_hom_app_π [HasColimitsOfSize.{w, w} A
           ((Φ.comap u hcover).skyscraperSheafAdjunction.ofNatIsoLeft
             (sheafFiberIsoOfFiberIso (Φ.comap u hcover) Ψ e))
           Ψ.skyscraperSheafAdjunction).hom.app M).hom.app (Opposite.op V) ≫
-        Pi.π (fun _ : Ψ.fiber.obj V => M) y =
-      Pi.π (fun _ : Φ.fiber.obj (u.obj V) => M) (e.inv.app V y) := by
+        Pi.π (fun _ : Ψ.fiber.obj V ↦ M) y =
+      Pi.π (fun _ : Φ.fiber.obj (u.obj V) ↦ M) (e.inv.app V y) := by
   set adjc := (Φ.comap u hcover).skyscraperSheafAdjunction (A := A) with hadjc
   set eB := sheafFiberIsoOfFiberIso (Φ.comap u hcover) Ψ e (A := A) with heB
   set adj1 := adjc.ofNatIsoLeft eB with hadj1
@@ -181,23 +97,18 @@ theorem rightAdjointUniq_comap_skyscraper_hom_app_π [HasColimitsOfSize.{w, w} A
       (𝟙 ((Φ.comap u hcover).skyscraperPresheaf M)) := rfl
   refine Eq.trans (Ψ.skyscraperPresheafHomEquiv_app_π (P := S.obj) (M := M)
     (adj1.counit.app M) V y) ?_
-  refine Eq.trans (congrArg (fun t => Ψ.toPresheafFiber V y S.obj ≫ t) hc) ?_
+  refine Eq.trans (congrArg (fun t ↦ Ψ.toPresheafFiber V y S.obj ≫ t) hc) ?_
   refine Eq.trans (Category.assoc _ _ _).symm ?_
-  refine Eq.trans (congrArg (fun t => t ≫ adjc.counit.app M) h3) ?_
+  refine Eq.trans (congrArg (fun t ↦ t ≫ adjc.counit.app M) h3) ?_
   refine Eq.trans (congrArg
-    (fun t => (Φ.comap u hcover).toPresheafFiber V (e.inv.app V y) S.obj ≫ t) h4) ?_
+    (fun t ↦ (Φ.comap u hcover).toPresheafFiber V (e.inv.app V y) S.obj ≫ t) h4) ?_
   refine Eq.trans ((Φ.comap u hcover).toPresheafFiber_skyscraperPresheafHomEquiv_symm
     (𝟙 ((Φ.comap u hcover).skyscraperPresheaf M)) V (e.inv.app V y)) ?_
   exact Category.id_comp _
 
-/-- **The whole base-change skyscraper comparison on sections.**  Splicing Mathlib's
-identification of the direct image of a skyscraper along a continuous functor with the
-skyscraper of the comapped point — which is `CategoryTheory.Iso.refl` — with the transpose
-comparison of `...rightAdjointUniq_comap_skyscraper_hom_app_π` gives a comparison whose
-projections are projections.
-
-This is the shape `AlgebraicGeometry.Space.spacesBaseChangeSkyscraperRingIso` has, so it
-computes that comparison on sections. -/
+/-- Let `u` be a morphism of sites and `e` an isomorphism of the fibre functors of a point `Φ` along
+`u` and of a point `Ψ`. The isomorphism from the direct image of the skyscraper sheaf at `Φ` to the
+skyscraper sheaf at `Ψ` has at a lift `y` the factor at the image of `y` under `e`. -/
 theorem comapSkyscraperPushforward_hom_app_π [HasColimitsOfSize.{w, w} A]
     (Φ : Point.{w} K) (Ψ : Point.{w} J) (u : C ⥤ D) [u.IsContinuous J K] [RepresentablyFlat u]
     (hcover : CoverPreserving J K u) (e : u ⋙ Φ.fiber ≅ Ψ.fiber)
@@ -207,8 +118,8 @@ theorem comapSkyscraperPushforward_hom_app_π [HasColimitsOfSize.{w, w} A]
             ((Φ.comap u hcover).skyscraperSheafAdjunction.ofNatIsoLeft
               (sheafFiberIsoOfFiberIso (Φ.comap u hcover) Ψ e))
             Ψ.skyscraperSheafAdjunction).hom.app M).hom.app (Opposite.op V) ≫
-        Pi.π (fun _ : Ψ.fiber.obj V => M) y =
-      Pi.π (fun _ : Φ.fiber.obj (u.obj V) => M) (e.inv.app V y) := by
+        Pi.π (fun _ : Ψ.fiber.obj V ↦ M) y =
+      Pi.π (fun _ : Φ.fiber.obj (u.obj V) ↦ M) (e.inv.app V y) := by
   have h : (Φ.skyscraperSheafFunctorCompSheafPushforwardContinuous u hcover A ≪≫
         Adjunction.rightAdjointUniq
           ((Φ.comap u hcover).skyscraperSheafAdjunction.ofNatIsoLeft
@@ -228,19 +139,9 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
-/-! ### The ring-level direct-image comparison, factor by factor
+/-! ### The direct image of sheaves of rings -/
 
-The comparison below is a chain of six isomorphisms, and its content on underlying sheaves of
-sets is that five of them are the identity there and the sixth is the set-level comparison.
-Reading that off the chain means splitting `(sheafCompose _ (forget CommRingCat)).map` across a
-composite, and `CategoryTheory.Functor.map_comp` splits a six-fold composite only once: the goal
-is not type-correct at `implicit` transparency, so the abstraction needed for the remaining
-splits cannot be formed.  The chain is therefore built as nested *two*-factor composites, each
-with its own `_forget` lemma, which is the shape
-`AlgebraicGeometry.Space.smallEtaleRingedToposHom_representableRing_forget` already handles.
--/
-
-/-- A functor sends a composite to `e` if it sends the factors to `c` and `d` with `c ≫ d = e`. -/
+/-- A functor sends `a ≫ b` to `e` if it sends `a` to `c` and `b` to `d` and `c ≫ d = e`. -/
 private theorem map_comp_eq_of_eq {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
     {X Y Z : C} {a : X ⟶ Y} {b : Y ⟶ Z} {c : F.obj X ⟶ F.obj Y} {d : F.obj Y ⟶ F.obj Z}
     {e : F.obj X ⟶ F.obj Z} (ha : F.map a = c) (hb : F.map b = d) (h : c ≫ d = e) :
@@ -252,9 +153,8 @@ section PushforwardRingFactors
 variable [(spacesBaseChange B S hS f).functor.IsContinuous
     (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)]
 
-/-- The last factor of the ring-level direct-image comparison: restriction along the comparison
-functor of `Y`, transported to sheaves of commutative rings, *is* restriction of sheaves of
-commutative rings. -/
+/-- Restriction of sheaves of rings along the functor from étale charts to algebraic spaces étale
+over $Y$ is the functor on sheaves of rings given by the restriction of sheaves of sets. -/
 def pushforwardRingTail6 :
     (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous CommRingCat.{u}
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
@@ -271,7 +171,8 @@ def pushforwardRingTail6 :
       (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)
       (comparisonFunctor B S hS Y))
 
-/-- The last two factors. -/
+/-- The composite of the functors on sheaves of rings given by base change and by restriction to
+étale charts of $Y$ is the direct image on the site of algebraic spaces followed by restriction. -/
 def pushforwardRingTail5 :
     pullbackCommRingSheafFunctor.{u, u, u + 1, u + 1, u + 1, u + 1}
           (SpacesEtale.topology B S hS Y)
@@ -291,7 +192,8 @@ def pushforwardRingTail5 :
         (spacesBaseChange B S hS f).functor) _ ≪≫
     pushforwardRingTail6 B S hS f
 
-/-- The last three factors. -/
+/-- The functor on sheaves of rings given by base change followed by restriction to étale charts of
+$Y$ is the direct image on the site of algebraic spaces followed by restriction. -/
 def pushforwardRingTail4 :
     pullbackCommRingSheafFunctor.{u, u, u, u + 1, u + 1, u + 1}
         (SmallEtale.topology B S hS Y.1)
@@ -311,7 +213,9 @@ def pushforwardRingTail4 :
         (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y))).symm ≪≫
     pushforwardRingTail5 B S hS f
 
-/-- The last four factors; the first of them is the set-level comparison, transported. -/
+/-- The functor on sheaves of rings given by restriction to étale charts of $X$ followed by the
+direct image of sheaves of sets is the direct image on the site of algebraic spaces followed by
+restriction. -/
 def pushforwardRingTail3 :
     pullbackCommRingSheafFunctor.{u, u, u, u + 1, u + 1, u + 1}
         (SmallEtale.topology B S hS Y.1)
@@ -323,10 +227,11 @@ def pushforwardRingTail3 :
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous CommRingCat.{u}
           (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) :=
   pullbackCommRingSheafFunctorIsoOfNatIso.{u, u, u, u + 1, u + 1, u + 1} _
-      (smallEtaleRingedToposHom_pushforward B S hS f) ≪≫
+      (smallEtaleRingedToposHomPushforwardIso B S hS f) ≪≫
     pushforwardRingTail4 B S hS f
 
-/-- On underlying sheaves of sets the last factor is the identity. -/
+/-- The isomorphism `AlgebraicGeometry.Space.pushforwardRingTail6` is the identity on sheaves of
+sets. -/
 theorem pushforwardRingTail6_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
     (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
@@ -335,8 +240,8 @@ theorem pushforwardRingTail6_forget
     (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)
     (comparisonFunctor B S hS Y) _
 
-/-- The fifth factor is the identity on underlying sheaves of sets: it is restriction along the
-comparison functor of `Y` of a comparison that is already the identity there. -/
+/-- The first factor of `AlgebraicGeometry.Space.pushforwardRingTail5` is the identity on sheaves of
+sets. -/
 private theorem pushforwardRingFactor5_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
     (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
@@ -360,8 +265,8 @@ private theorem pushforwardRingFactor5_forget
     underlyingRingSheaf_map_restrictionCommRingNatIso_hom]
   exact CategoryTheory.Functor.map_id _ _
 
-/-- The fourth factor is the identity on underlying sheaves of sets: it is the inverse of a
-comparison of iterated inverse images, and that comparison is the identity there. -/
+/-- The first factor of `AlgebraicGeometry.Space.pushforwardRingTail4` is the identity on sheaves of
+sets. -/
 private theorem pushforwardRingFactor4_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
     (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
@@ -383,7 +288,8 @@ private theorem pushforwardRingFactor4_forget
 
 omit [(spacesBaseChange B S hS f).functor.IsContinuous
   (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)] in
-/-- The second factor is the identity on underlying sheaves of sets. -/
+/-- The second factor of `AlgebraicGeometry.Space.pushforwardRingTail1` is the identity on sheaves
+of sets. -/
 private theorem pushforwardRingFactor2_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
     (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
@@ -398,7 +304,8 @@ private theorem pushforwardRingFactor2_forget
       (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))
     (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward H
 
-/-- On underlying sheaves of sets the last two factors are the identity. -/
+/-- The isomorphism `AlgebraicGeometry.Space.pushforwardRingTail5` is the identity on sheaves of
+sets. -/
 theorem pushforwardRingTail5_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
     (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
@@ -406,7 +313,8 @@ theorem pushforwardRingTail5_forget
   exact map_comp_eq_of_eq _ (pushforwardRingFactor5_forget B S hS f H)
     (pushforwardRingTail6_forget B S hS f H) (Category.comp_id _)
 
-/-- On underlying sheaves of sets the last three factors are the identity. -/
+/-- The isomorphism `AlgebraicGeometry.Space.pushforwardRingTail4` is the identity on sheaves of
+sets. -/
 theorem pushforwardRingTail4_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
     (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
@@ -414,29 +322,24 @@ theorem pushforwardRingTail4_forget
   exact map_comp_eq_of_eq _ (pushforwardRingFactor4_forget B S hS f H)
     (pushforwardRingTail5_forget B S hS f H) (Category.comp_id _)
 
-/-- On underlying sheaves of sets the last four factors are the set-level comparison. -/
+/-- The isomorphism `AlgebraicGeometry.Space.pushforwardRingTail3` is on sheaves of sets the
+comparison of the direct images of sheaves of sets. -/
 theorem pushforwardRingTail3_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
     (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
         ((pushforwardRingTail3 B S hS f).hom.app H) =
-      (smallEtaleRingedToposHom_pushforward B S hS f).hom.app
+      (smallEtaleRingedToposHomPushforwardIso B S hS f).hom.app
         (DCAG.underlyingRingSheaf (SpacesEtale.topology B S hS X) H) := by
   exact map_comp_eq_of_eq _
     (underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom.{u, u, u, u + 1,
       u + 1, u + 1} (SmallEtale.topology B S hS Y.1) H
-      (smallEtaleRingedToposHom_pushforward B S hS f))
+      (smallEtaleRingedToposHomPushforwardIso B S hS f))
     (pushforwardRingTail4_forget B S hS f H) (Category.comp_id _)
 
 end PushforwardRingFactors
 
-/-- The first two factors of the ring-level direct-image comparison, grouped.
-
-They are grouped because the straddle their `_forget` statements would otherwise create cannot be
-composed: the first factor converts restriction along the comparison functor of `X` into an
-inverse image of sheaves of commutative rings *underneath* the direct image, so the middle object
-of `factor₁ ≫ factor₂` is two `DCAG.Sheaves.ToposPullback.pullbackCommRingSheaf` layers deep,
-and identifying it with either endpoint's set-level form exhausts the elaborator.  Grouped, both
-endpoints of the pair are one layer deep and reduce cheaply to the same sheaf of sets. -/
+/-- Restriction of sheaves of rings to étale charts of $X$ followed by the direct image of sheaves
+of rings is the functor given by the same functors on sheaves of sets. -/
 def pushforwardRingTail1 :
     (comparisonFunctor B S hS X).sheafPushforwardContinuous CommRingCat.{u}
           (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) ⋙
@@ -456,13 +359,9 @@ def pushforwardRingTail1 :
         (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
 
-/-- **Stacks 03G8 for sheaves of commutative rings.** Restriction to the small étale site
-followed by the direct image of sheaves of commutative rings along the canonical morphism of
-small étale ringed topoi agrees with base change on the spaces-étale sites followed by
-restriction on the target.  This is
-`AlgebraicGeometry.Space.smallEtaleRingedToposHom_pushforward` with the ring operations carried
-along: each of the four functors transports them from its set-level form. -/
-def smallEtaleRingedToposHom_pushforwardRing :
+/-- The direct image of sheaves of rings on the small étale sites is the one on the sites of
+algebraic spaces. -/
+def smallEtaleRingedToposHomPushforwardRing :
     letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
     (comparisonFunctor B S hS X).sheafPushforwardContinuous CommRingCat.{u}
         (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) ⋙
@@ -474,13 +373,8 @@ def smallEtaleRingedToposHom_pushforwardRing :
   letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
   exact pushforwardRingTail1 B S hS f ≪≫ pushforwardRingTail3 B S hS f
 
-/-- The first factor is the identity on underlying sheaves of sets: it is the direct image of a
-comparison that is already the identity there.
-
-The right-hand side is written at the set level — `𝟙` of the restriction of the underlying sheaf
-of sets — rather than as `𝟙 _`.  The two ring-level endpoints of the comparison are only
-definitionally equal, through `DCAG.Sheaves.ToposPullback.pullbackCommRingSheaf` against
-restriction, and asking the elaborator to identify them exhausts its budget. -/
+/-- The first factor of `AlgebraicGeometry.Space.pushforwardRingTail1` is the identity on sheaves of
+sets. -/
 private theorem pushforwardRingFactor1_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
     (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
@@ -508,7 +402,8 @@ private theorem pushforwardRingFactor1_forget
   rw [h1]
   exact CategoryTheory.Functor.map_id _ _
 
-/-- On underlying sheaves of sets the first two factors, grouped, are the identity. -/
+/-- The isomorphism `AlgebraicGeometry.Space.pushforwardRingTail1` is the identity on sheaves of
+sets. -/
 theorem pushforwardRingTail1_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
     (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
@@ -516,31 +411,22 @@ theorem pushforwardRingTail1_forget
   exact map_comp_eq_of_eq _ (pushforwardRingFactor1_forget B S hS f H)
     (pushforwardRingFactor2_forget B S hS f H) (Category.comp_id _)
 
-/-- **The ring-level direct-image comparison on underlying sheaves of sets.**  Forgetting the
-ring operations in `AlgebraicGeometry.Space.smallEtaleRingedToposHom_pushforwardRing` gives back
-the set-level comparison `AlgebraicGeometry.Space.smallEtaleRingedToposHom_pushforward` it was
-built from: of its six factors, five are the identity on underlying sheaves of sets and the sixth
-is that comparison, transported.
-
-This is what lets the sections formula for the set-level comparison — ultimately
-`AlgebraicGeometry.Space.ranChartCone_π_pushforward_comparison` — be applied to the ring-level
-one. -/
-theorem smallEtaleRingedToposHom_pushforwardRing_forget
+/-- The comparison of the direct images of sheaves of rings is on the underlying sheaves of sets the
+comparison of the direct images of sheaves of sets. -/
+theorem smallEtaleRingedToposHomPushforwardRing_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
     letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
     (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
-        ((smallEtaleRingedToposHom_pushforwardRing B S hS f).hom.app H) =
-      (smallEtaleRingedToposHom_pushforward B S hS f).hom.app
+        ((smallEtaleRingedToposHomPushforwardRing B S hS f).hom.app H) =
+      (smallEtaleRingedToposHomPushforwardIso B S hS f).hom.app
         (DCAG.underlyingRingSheaf (SpacesEtale.topology B S hS X) H) := by
   exact map_comp_eq_of_eq _ (pushforwardRingTail1_forget B S hS f H)
     (pushforwardRingTail3_forget B S hS f H) (Category.id_comp _)
 
 variable (x : GeometricPoint B S hS X.1)
 
-/-- The small étale skyscraper at a geometric point is the restriction along the comparison
-functor of Stacks 03G1 of the spaces-étale skyscraper at the same point.  Nothing is to be
-proved: the fibre functor of `AlgebraicGeometry.Space.etaleSitePoint` is the spaces-étale fibre
-functor restricted along the comparison, so the two skyscrapers are the same functor. -/
+/-- The skyscraper sheaf of rings at $x$ on the small étale site is the restriction of the one on
+the site of algebraic spaces étale over $X$. -/
 def chartSkyscraperRingIso :
     (etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor (A := CommRingCat.{u}) ≅
       (spacesEtaleSitePoint x).skyscraperSheafFunctor ⋙
@@ -548,10 +434,8 @@ def chartSkyscraperRingIso :
           (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) :=
   Iso.refl _
 
-/-- The direct image of sheaves of commutative rings along base change of algebraic spaces étale
-over the target carries the spaces-étale skyscraper at a geometric point `x` of the source to the
-spaces-étale skyscraper at the image point.  It is the transpose of
-`AlgebraicGeometry.Space.spacesBaseChangeFiberIso`, by uniqueness of right adjoints. -/
+/-- On the sites of algebraic spaces étale over $X$ and $Y$, the direct image of the skyscraper
+sheaf of rings at $x$ is the skyscraper sheaf at $y$. -/
 def spacesBaseChangeSkyscraperRingIso :
     letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
     (spacesEtaleSitePoint x).skyscraperSheafFunctor (A := CommRingCat.{u}) ⋙
@@ -564,8 +448,8 @@ def spacesBaseChangeSkyscraperRingIso :
   set Py := spacesEtaleSitePoint (geometricPointMap f.hom x) with hPy
   haveI : PreservesLimitsOfShape (Discrete PEmpty.{1}) u :=
     Functor.preservesLimitsOfShape_pempty_of_isTerminal u
-      (SpacesEtale.isTerminal_idObj B S hS Y)
-      (isTerminal_spacesBaseChange_idObj B S hS f)
+      (SpacesEtale.isTerminalFinal B S hS Y)
+      (isTerminalSpacesBaseChangeIdObj B S hS f)
   letI : HasFiniteLimits (SpacesEtale B S hS Y) := hasFiniteLimits_of_hasTerminal_and_pullbacks
   letI : PreservesFiniteLimits u := preservesFiniteLimits_of_preservesTerminal_and_pullbacks u
   letI : RepresentablyFlat u := flat_of_preservesFiniteLimits u
@@ -581,9 +465,8 @@ def spacesBaseChangeSkyscraperRingIso :
         (Point.sheafFiberIsoOfFiberIso (Px.comap u hcover) Py efib))
       Py.skyscraperSheafAdjunction
 
-/-- The direct image of sheaves of commutative rings along the canonical morphism of small étale
-ringed topoi of Stacks 03G8 carries the small étale skyscraper at a geometric point `x` of the
-source to the small étale skyscraper at the image point. -/
+/-- The direct image along $f$ of the skyscraper sheaf of rings at $x$ is the skyscraper sheaf at
+the image $y$ of $x$. -/
 def smallEtaleSkyscraperRingIso :
     (etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor (A := CommRingCat.{u}) ⋙
         (smallEtaleRingedToposHom B S hS f).toToposHom.pushforwardRing ≅
@@ -591,18 +474,13 @@ def smallEtaleSkyscraperRingIso :
   letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
   exact Functor.isoWhiskerRight (chartSkyscraperRingIso B S hS x) _ ≪≫
     Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft _ (smallEtaleRingedToposHom_pushforwardRing B S hS f) ≪≫
+    Functor.isoWhiskerLeft _ (smallEtaleRingedToposHomPushforwardRing B S hS f) ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight (spacesBaseChangeSkyscraperRingIso B S hS f x) _ ≪≫
     (chartSkyscraperRingIso B S hS (geometricPointMap f.hom x)).symm
 
-/-- **Stacks 04K2, part (4), for sheaves of commutative rings.** The fibre at a geometric point
-`x` of `X` of the inverse image along the canonical morphism of small étale ringed topoi of
-Stacks 03G8 of a sheaf of commutative rings on the small étale site of `Y` is the fibre of that
-sheaf at the image point `f ∘ x`, naturally in the sheaf.
-
-It is the right-adjoint transpose of
-`AlgebraicGeometry.Space.smallEtaleSkyscraperRingIso`, so it is the canonical comparison. -/
+/-- For a sheaf of commutative rings $G$ on the small étale site of $Y$, the stalk of $f^{-1}G$ at a
+geometric point $x$ is the stalk of $G$ at the image of $x$. -/
 def smallEtaleInverseImageFiberRingIso :
     (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).sheafFiber
         (A := CommRingCat.{u}) ≅
@@ -614,28 +492,23 @@ def smallEtaleInverseImageFiberRingIso :
       (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafAdjunction).symm
     (smallEtaleSkyscraperRingIso B S hS f x)
 
-/-- **The base-change skyscraper comparison on sections.**  Over an algebraic space `V` étale
-over `Y` and at a lift `v` of the image point `f ∘ x`, the component of
-`AlgebraicGeometry.Space.spacesBaseChangeSkyscraperRingIso` is the projection to the lift of `x`
-into `X ×_Y V` that the cartesian square of Stacks 03G2, part (1) assigns to `v`.
-
-Although the comparison is obtained by uniqueness of right adjoints, and so is pinned only by
-that uniqueness, its projections are projections:
-`CategoryTheory.GrothendieckTopology.Point.comapSkyscraperPushforward_hom_app_π`. -/
+/-- The factors of the isomorphism from the direct image of the skyscraper sheaf of rings at $x$ to
+the skyscraper sheaf at $y$, for an algebraic space $V$ étale over $Y$: a lift of $y$ to $V$
+corresponds to a lift of $x$ to $X ×_Y V$. -/
 theorem spacesBaseChangeSkyscraperRingIso_hom_app_π (M : CommRingCat.{u})
     (V : SpacesEtale B S hS Y)
     (v : (spacesEtaleSitePoint (geometricPointMap f.hom x)).fiber.obj V) :
     letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
     ((spacesBaseChangeSkyscraperRingIso B S hS f x).hom.app M).hom.app (Opposite.op V) ≫
-        Pi.π (fun _ : (spacesEtaleSitePoint (geometricPointMap f.hom x)).fiber.obj V => M) v =
+        Pi.π (fun _ : (spacesEtaleSitePoint (geometricPointMap f.hom x)).fiber.obj V ↦ M) v =
       Pi.π (fun _ : (spacesEtaleSitePoint x).fiber.obj
-        ((spacesBaseChange B S hS f).functor.obj V) => M)
+        ((spacesBaseChange B S hS f).functor.obj V) ↦ M)
         ((spacesBaseChangeFiberIso B S hS f x).inv.app V v) := by
   have := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
   have : PreservesLimitsOfShape (Discrete PEmpty.{1}) (spacesBaseChange B S hS f).functor :=
     Functor.preservesLimitsOfShape_pempty_of_isTerminal _
-      (SpacesEtale.isTerminal_idObj B S hS Y)
-      (isTerminal_spacesBaseChange_idObj B S hS f)
+      (SpacesEtale.isTerminalFinal B S hS Y)
+      (isTerminalSpacesBaseChangeIdObj B S hS f)
   have : HasFiniteLimits (SpacesEtale B S hS Y) := hasFiniteLimits_of_hasTerminal_and_pullbacks
   have : PreservesFiniteLimits (spacesBaseChange B S hS f).functor :=
     preservesFiniteLimits_of_preservesTerminal_and_pullbacks _

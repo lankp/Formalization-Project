@@ -2,167 +2,120 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedCategory/CohomologyOnAnOpenSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
-public import Preliminaries.DerivedCategories.DerivedCategory.Basic
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.SheavesOfModules.Exactness
+public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
+public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
 public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjectiveLocalization
-public import Preliminaries.Injectives.KInjective.FunctorialResolution
-public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
-public import Preliminaries.ModulesOnSites.Colimits
 public import Preliminaries.ModulesOnSites.GrothendieckAbelian
-public import Preliminaries.SheavesOfModules.Exactness
-public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZeroExact
 import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Cohomology of an open subspace
 
-Let `X` be a ringed space and `U` an open subspace. For `K` in the unbounded derived
-category `D(O_X)` we have `H^p(U, K) = H^p(U, K|_U)`: restricting an object of the derived
-category to an open subspace does not change its cohomology over that open.
-
-The proof is the universal property of the right derived functor, applied twice. Sections
-over `U` factor as restriction to `U` followed by global sections on the open subspace
-`U` -- that is `sectionsRestrictionIso`, an isomorphism of underived functors, since both
-sides evaluate the sheaf at `U` and only the ring acting on the result differs, by the
-identity. Deriving the two sides gives two right derived functors of one and the same
-functor on the homotopy category, hence a canonical isomorphism between them, provided the
-comparison transformation is invertible. It is checked to be invertible on K-injective
-complexes, where each of the two derived units is invertible separately -- for the inner
-one because restriction to an open subspace preserves K-injectivity (Tag 08BS) -- and
-K-injective complexes suffice, because every complex of modules on a ringed space admits a
-quasi-isomorphism into one (Tag 079P, the category of modules being Grothendieck abelian).
+For $K \in D(\mathcal O_X)$ and an open subset $U \subseteq X$ there is an isomorphism $H^p(U, K)
+\cong H^p(U, K|_U)$, functorial in $K$.  The sections over $U$ are the restriction to $U$ followed
+by the global sections, and restriction to $U$ preserves K-injective complexes.
 
 ## Main definitions
 
-* `DCAG.Cohomology.OpenSubspace.sectionsOnOpen`: sections over an open `U`, with the
-  module structure forgotten.
-* `DCAG.Cohomology.OpenSubspace.sectionsOnOpenSubspace`: global sections on the open
-  subspace `U`, with the module structure forgotten.
-* `DCAG.Cohomology.OpenSubspace.derivedSectionsOnOpen`: unbounded derived sections over
-  an open.
-* `DCAG.Cohomology.OpenSubspace.derivedRestriction`: unbounded derived restriction to an
-  open subspace.
-* `DCAG.Cohomology.OpenSubspace.derivedSectionsOnOpenSubspace`: unbounded derived global
-  sections on the open subspace.
+* `DCAG.Cohomology.OpenSubspace.derivedSectionsOnOpen`: the functor $R\Gamma(U, -)$ on $D(\mathcal
+  O_X)$.
+* `DCAG.Cohomology.OpenSubspace.derivedRestriction`: the restriction $D(\mathcal O_X) \to D(\mathcal
+  O_U)$.
+* `DCAG.Cohomology.OpenSubspace.derivedSectionsOnOpenSubspace`: the functor $R\Gamma(U, -)$ on
+  $D(\mathcal O_U)$.
+* `DCAG.Cohomology.OpenSubspace.cohomologyOnOpenIsoRestriction`: the isomorphism $H^p(U, K) \cong
+  H^p(U, K|_U)$.
 
 ## Main results
 
-* `DCAG.Cohomology.OpenSubspace.cohomologyOnOpenIsoRestriction` (Tag 0D5V): degree-`p`
-  cohomology over an open agrees naturally with degree-`p` cohomology after restriction to
-  that open subspace.
-* `DCAG.Cohomology.Localization.rightDerived_of_kInjectives` and
-  `DCAG.Cohomology.Localization.derivedUnit_isIsoOnKInjective`: the two
-  reduction-to-K-injectives steps, stated for an arbitrary Grothendieck abelian category.
-
-## Implementation notes
-
-The natural module structures on sections are forgotten, so that the two derived functors
-being compared land in `D(AddCommGrpCat)`. The result is stated, for each degree, as a
-natural isomorphism of cohomology functors: its component at `K` is precisely the
-identification `H^p(U, K) = H^p(U, K|_U)` of the source, while the functor-level statement
-also records its naturality in `K`.
-
-The three total right derived functors exist by
-`DCAG.Cohomology.Localization.hasRightDerivedFunctorOfGrothendieck`, the categories of modules
-involved being Grothendieck abelian.
-`DCAG.Cohomology.Localization.rightDerived_of_kInjectives` exhibits the composite along the
-other side of the square as a right derived functor, inside the proof.
-
-The three derived categories involved — those of `O`-modules, of `O|_U`-modules and of
-abelian groups — are taken at arbitrary, independently chosen `HasDerivedCategory`
-instances. Nothing below needs a particular model: the only inputs are the universal
-property of a right derived functor and the fact that every complex of modules on a ringed
-space admits a quasi-isomorphism into a K-injective one. Choosing the standard model here
-instead would bake it into the types of `derivedSectionsOnOpen` and of the comparison
-itself, and a statement proved at the standard model says nothing about the locally small
-model of Tag 079Q, which is where the morphisms of `D(O_X)` are small enough for derived
-limits and Brown representability.
-
-`sectionsRestrictionIso` is built with `eqToIso` on the equality of opens
-`(TopCat.Presheaf.imF U).obj ⊤ = U`, because the two functors agree on the nose once that
-equality is used; its naturality is then `CategoryTheory.eqToHom_naturality` for the
-corresponding family of maps on sections.
+* `DCAG.Cohomology.OpenSubspace.hasRightDerivedFunctor_of_moduleKInjectives`: every functor on the
+  homotopy category of sheaves of modules has a right derived functor.
 
 ## References
 
 * [Stacks Project, Tag 0D5V](https://stacks.math.columbia.edu/tag/0D5V)
-* [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
-* [Stacks Project, Tag 08BS](https://stacks.math.columbia.edu/tag/08BS)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TopologicalSpace
+open DCAG.Topology (openSubspace)
 open ExtensionByZeroModules
 
 universe wX wU wG u v₁ v₂
 
 namespace DCAG.Cohomology.OpenSubspace
 
-/-- Sections of a sheaf of modules over `U`, with the module structure forgotten. -/
-public abbrev sectionsOnOpen {X : TopCat.{u}}
+/-- The abelian group of sections over $U$ of a sheaf of modules.  It is reducible, as are the
+functors below, so that the instances for composites of functors apply. -/
+abbrev sectionsOnOpen {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X) :
     SheafOfModules.{u} O ⥤ AddCommGrpCat.{u} :=
   SheafOfModules.evaluation O (op U) ⋙
     forget₂ (ModuleCat.{u} (O.obj.obj (op U))) AddCommGrpCat.{u}
 
-/-- Global sections on the open subspace `U`, with the module structure forgotten. -/
-public abbrev sectionsOnOpenSubspace {X : TopCat.{u}}
+/-- The abelian group of global sections of a sheaf of modules on $U$. -/
+abbrev sectionsOnOpenSubspace {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X) :
     SheafOfModules.{u} (resRing U O) ⥤ AddCommGrpCat.{u} :=
   SheafOfModules.evaluation (resRing U O) (op ⊤) ⋙
     forget₂ (ModuleCat.{u} ((resRing U O).obj.obj (op ⊤))) AddCommGrpCat.{u}
 
-/-- Sections over `U`, with the module structure forgotten, form an additive functor. -/
-public instance sectionsOnOpen_additive {X : TopCat.{u}}
+/-- The functor of sections over $U$ is additive. -/
+instance sectionsOnOpen_additive {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X) :
     (sectionsOnOpen O U).Additive where
   map_add := rfl
 
-/-- Global sections on the open subspace `U`, with the module structure forgotten, form an
-additive functor. -/
-public instance sectionsOnOpenSubspace_additive {X : TopCat.{u}}
+/-- The functor of global sections on $U$ is additive. -/
+instance sectionsOnOpenSubspace_additive {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X) :
     (sectionsOnOpenSubspace O U).Additive where
   map_add := rfl
 
-/-- The homotopy-category functor whose right derived functor is sections over `U`. -/
-public abbrev homotopySectionsOnOpen {X : TopCat.{u}}
+/-- The functor $K \mapsto \Gamma(U, K)$ from the homotopy category of $\mathcal O_X$-modules to
+$D(\mathrm{Ab})$. -/
+abbrev homotopySectionsOnOpen {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X)
     [HasDerivedCategory.{wG} AddCommGrpCat.{u}] :
     HomotopyCategory (SheafOfModules.{u} O) (ComplexShape.up ℤ) ⥤
       DerivedCategory AddCommGrpCat.{u} :=
   (sectionsOnOpen O U).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- The homotopy-category functor whose right derived functor is restriction to `U`. -/
-public abbrev homotopyRestriction {X : TopCat.{u}}
+/-- The functor $K \mapsto K|_U$ from the homotopy category of $\mathcal O_X$-modules to $D(\mathcal
+O_U)$. -/
+abbrev homotopyRestriction {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X)
     [HasDerivedCategory.{wU} (SheafOfModules.{u} (resRing U O))] :
     HomotopyCategory (SheafOfModules.{u} O) (ComplexShape.up ℤ) ⥤
       DerivedCategory (SheafOfModules.{u} (resRing U O)) :=
   (jStar U O).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- The homotopy-category functor whose right derived functor is global sections on `U`. -/
-public abbrev homotopySectionsOnOpenSubspace {X : TopCat.{u}}
+/-- The functor $K \mapsto \Gamma(U, K)$ from the homotopy category of $\mathcal O_U$-modules to
+$D(\mathrm{Ab})$. -/
+abbrev homotopySectionsOnOpenSubspace {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X)
     [HasDerivedCategory.{wG} AddCommGrpCat.{u}] :
     HomotopyCategory (SheafOfModules.{u} (resRing U O)) (ComplexShape.up ℤ) ⥤
       DerivedCategory AddCommGrpCat.{u} :=
   (sectionsOnOpenSubspace O U).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- **Every functor out of the homotopy category of `O`-modules on a space has a total right
-derived functor.** Sheaves of `O`-modules are Grothendieck abelian, so every complex of them
-receives a quasi-isomorphism from a K-injective one, and that is all the existence of the total
-right derived functor needs. -/
-public theorem hasRightDerivedFunctor_of_moduleKInjectives {X : TopCat.{u}}
+/-- Every functor on the homotopy category of sheaves of modules has a right derived functor with
+respect to the quasi-isomorphisms: there are enough K-injective complexes. -/
+theorem hasRightDerivedFunctor_of_moduleKInjectives {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
     {C : Type v₁} [Category.{v₂} C]
     (S : HomotopyCategory (SheafOfModules.{u} O) (ComplexShape.up ℤ) ⥤ C) :
@@ -177,8 +130,8 @@ public theorem hasRightDerivedFunctor_of_moduleKInjectives {X : TopCat.{u}}
       (DCAG.Cohomology.Localization.enoughKInjectives (C := SheafOfModules.{u} O))).1
   exact Functor.hasRightDerivedFunctor_of_hasPointwiseRightDerivedFunctor S _
 
-/-- Unbounded derived sections over `U`. -/
-public abbrev derivedSectionsOnOpen {X : TopCat.{u}}
+/-- The functor $R\Gamma(U, -)$ on $D(\mathcal O_X)$. -/
+abbrev derivedSectionsOnOpen {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X)
     [HasDerivedCategory.{wX} (SheafOfModules.{u} O)]
     [HasDerivedCategory.{wG} AddCommGrpCat.{u}] :
@@ -186,8 +139,8 @@ public abbrev derivedSectionsOnOpen {X : TopCat.{u}}
   (homotopySectionsOnOpen O U).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} O) (ComplexShape.up ℤ))
 
-/-- Unbounded derived restriction to `U`. -/
-public abbrev derivedRestriction {X : TopCat.{u}}
+/-- The restriction $D(\mathcal O_X) \to D(\mathcal O_U)$. -/
+abbrev derivedRestriction {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X)
     [HasDerivedCategory.{wX} (SheafOfModules.{u} O)]
     [HasDerivedCategory.{wU} (SheafOfModules.{u} (resRing U O))] :
@@ -196,8 +149,8 @@ public abbrev derivedRestriction {X : TopCat.{u}}
   (homotopyRestriction O U).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} O) (ComplexShape.up ℤ))
 
-/-- Unbounded derived global sections on the open subspace `U`. -/
-public abbrev derivedSectionsOnOpenSubspace {X : TopCat.{u}}
+/-- The functor $R\Gamma(U, -)$ on $D(\mathcal O_U)$. -/
+abbrev derivedSectionsOnOpenSubspace {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X)
     [HasDerivedCategory.{wU} (SheafOfModules.{u} (resRing U O))]
     [HasDerivedCategory.{wG} AddCommGrpCat.{u}] :
@@ -205,115 +158,86 @@ public abbrev derivedSectionsOnOpenSubspace {X : TopCat.{u}}
   (homotopySectionsOnOpenSubspace O U).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (resRing U O)) (ComplexShape.up ℤ))
 
-/-- Sections over `U` agree with restriction to the open subspace `U` followed by its global
-sections, both with the module structure forgotten. -/
-noncomputable def sectionsRestrictionIso {X : TopCat.{u}}
+/-- The sections over $U$ are the global sections of the restriction to $U$. -/
+def sectionsRestrictionIso {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X) :
     sectionsOnOpen O U ≅ jStar U O ⋙ sectionsOnOpenSubspace O U := by
-  have hU : (TopCat.Presheaf.imF U).obj (⊤ : Opens (Topology.openSubspace U)) = U := by
+  have hU : (TopCat.Presheaf.imF U).obj (⊤ : Opens (openSubspace U)) = U := by
     apply Opens.ext
     change (Subtype.val '' Set.univ : Set X) = (U : Set X)
     rw [Set.image_univ, Subtype.range_coe]
-  refine NatIso.ofComponents (fun M => ?_) ?_
-  · let V : Opens X := (TopCat.Presheaf.imF U).obj (⊤ : Opens (Topology.openSubspace U))
-    have eU : (forget₂ (ModuleCat.{u} (O.obj.obj (op U))) AddCommGrpCat.{u}).obj
-        (M.val.obj (op U)) = (forget₂ (ModuleCat.{u} (O.obj.obj (op V)))
-        AddCommGrpCat.{u}).obj (M.val.obj (op V)) :=
-      congrArg (fun W : Opens X => (forget₂ (ModuleCat.{u} (O.obj.obj (op W)))
-        AddCommGrpCat.{u}).obj (M.val.obj (op W))) hU.symm
-    have hsc :
-        (forget₂ (ModuleCat.{u} ((resRing U O).obj.obj (op (⊤ : Opens (Topology.openSubspace U)))))
-          AddCommGrpCat.{u}).obj (((jStar U O).obj M).val.obj
-            (op (⊤ : Opens (Topology.openSubspace U)))) =
-        (forget₂ (ModuleCat.{u} ((resRing U O).obj.obj
-          (op (⊤ : Opens (Topology.openSubspace U))))) AddCommGrpCat.{u}).obj
-          ((ModuleCat.restrictScalars ((𝟙 (resRing U O) : resRing U O ⟶
-            resRing U O).hom.app (op (⊤ : Opens (Topology.openSubspace U)))).hom).obj
-              (M.val.obj (op V))) := by rfl
-    apply eqToIso
-    dsimp [sectionsOnOpen, sectionsOnOpenSubspace, ExtensionByZeroModules.jStar,
-      SheafOfModules.pushforward, SheafOfModules.evaluation, SheafOfModules.forget,
-      PresheafOfModules.pushforward, PresheafOfModules.restrictScalars,
-      PresheafOfModules.restrictScalarsObj, PresheafOfModules.pushforward₀,
-      PresheafOfModules.pushforward₀Obj, PresheafOfModules.evaluation_obj,
-      Functor.sheafPushforwardContinuous_obj_obj_obj]
-    exact eU.trans hsc
-  · intro M N f
-    let z : ∀ V : Opens X,
-        (forget₂ (ModuleCat.{u} (O.obj.obj (op V))) AddCommGrpCat.{u}).obj
-            ((ModuleCat.restrictScalars (RingHom.id _)).obj (M.val.obj (op V))) ⟶
-          (forget₂ (ModuleCat.{u} (O.obj.obj (op V))) AddCommGrpCat.{u}).obj
-            ((ModuleCat.restrictScalars (RingHom.id _)).obj (N.val.obj (op V))) :=
-      fun V => (forget₂ (ModuleCat.{u} (O.obj.obj (op V))) AddCommGrpCat.{u}).map
-        ((ModuleCat.restrictScalars (RingHom.id _)).map (f.val.app (op V)))
-    convert CategoryTheory.eqToHom_naturality z hU.symm using 1 <;> rfl
+  refine NatIso.ofComponents (fun M ↦ eqToIso (congrArg (fun W : Opens X ↦
+    (forget₂ (ModuleCat.{u} (O.obj.obj (op W))) AddCommGrpCat.{u}).obj (M.val.obj (op W)))
+      hU.symm)) (fun {M N} f ↦ ?_)
+  exact eqToHom_naturality (fun V : Opens X ↦ (forget₂ (ModuleCat.{u} (O.obj.obj (op V)))
+    AddCommGrpCat.{u}).map (f.val.app (op V))) hU.symm
 
-open DCAG.Cohomology.Localization (enoughKInjectives derivedUnit_isIsoOnKInjective
-  natTrans_isIso_of_kInjectives rightDerived_of_kInjectives)
+open DCAG.Cohomology.Localization (derivedUnit_isIsoOnKInjective rightDerived_of_kInjectives)
 
-/-- Degree-`p` cohomology over an open agrees naturally with degree-`p` cohomology after
-restriction to that open.  The component at `K` is the isomorphism
-`H^p(U, K) ≅ H^p(U, K|_U)`. -/
-@[stacks 0D5V "`H^p(U, K) ≅ H^p(U, K|_U)`, natural in `K` in `D(O_X)`, for every open `U` of a \
-ringed space `X` and every degree `p`"]
-public noncomputable def cohomologyOnOpenIsoRestriction {X : TopCat.{u}}
-    (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X)
-    [HasDerivedCategory.{wX} (SheafOfModules.{u} O)]
-    [HasDerivedCategory.{wU} (SheafOfModules.{u} (resRing U O))]
-    [HasDerivedCategory.{wG} AddCommGrpCat.{u}] (p : ℤ) :
+section Comparison
+
+variable {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X)
+  [HasDerivedCategory.{wX} (SheafOfModules.{u} O)]
+  [HasDerivedCategory.{wU} (SheafOfModules.{u} (resRing U O))]
+  [HasDerivedCategory.{wG} AddCommGrpCat.{u}]
+
+/-- The morphism $\Gamma(U, K) \to R\Gamma(U, K|_U)$, for $K$ in the homotopy category. -/
+def sectionsOnOpenToDerivedRestriction :
+    homotopySectionsOnOpen O U ⟶
+      DerivedCategory.Qh ⋙ derivedRestriction O U ⋙ derivedSectionsOnOpenSubspace O U :=
+  (Functor.isoWhiskerRight (Functor.mapHomotopyCategoryCompIso (sectionsRestrictionIso O U).symm
+      (ComplexShape.up ℤ)).symm DerivedCategory.Qh ≪≫ Functor.associator _ _ _).hom ≫
+    Functor.whiskerLeft ((jStar U O).mapHomotopyCategory (ComplexShape.up ℤ))
+      ((homotopySectionsOnOpenSubspace O U).totalRightDerivedUnit DerivedCategory.Qh
+        (HomotopyCategory.quasiIso (SheafOfModules.{u} (resRing U O)) (ComplexShape.up ℤ))) ≫
+    (Functor.associator _ DerivedCategory.Qh (derivedSectionsOnOpenSubspace O U)).inv ≫
+    Functor.whiskerRight ((homotopyRestriction O U).totalRightDerivedUnit DerivedCategory.Qh
+      (HomotopyCategory.quasiIso (SheafOfModules.{u} O) (ComplexShape.up ℤ)))
+        (derivedSectionsOnOpenSubspace O U) ≫
+    (Functor.associator _ _ _).hom
+
+/-- For a K-injective complex $I$ the morphism $\Gamma(U, I) \to R\Gamma(U, I|_U)$ is an
+isomorphism. -/
+theorem isIso_sectionsOnOpenToDerivedRestriction_app (I : CochainComplex (SheafOfModules.{u} O) ℤ)
+    [I.IsKInjective] :
+    IsIso ((sectionsOnOpenToDerivedRestriction O U).app
+      ((HomotopyCategory.quotient (SheafOfModules.{u} O) (ComplexShape.up ℤ)).obj I)) := by
+  let I' : CochainComplex (SheafOfModules.{u} (resRing U O)) ℤ :=
+    ((jStar U O).mapHomologicalComplex (ComplexShape.up ℤ)).obj I
+  have : I'.IsKInjective := inferInstance
+  have := derivedUnit_isIsoOnKInjective (homotopyRestriction O U) (derivedRestriction O U)
+    ((homotopyRestriction O U).totalRightDerivedUnit DerivedCategory.Qh _) I
+  have : IsIso (((homotopySectionsOnOpenSubspace O U).totalRightDerivedUnit DerivedCategory.Qh
+      (HomotopyCategory.quasiIso (SheafOfModules.{u} (resRing U O)) (ComplexShape.up ℤ))).app
+        (((jStar U O).mapHomotopyCategory (ComplexShape.up ℤ)).obj
+          ((HomotopyCategory.quotient (SheafOfModules.{u} O) (ComplexShape.up ℤ)).obj I))) :=
+    derivedUnit_isIsoOnKInjective (homotopySectionsOnOpenSubspace O U)
+      (derivedSectionsOnOpenSubspace O U) _ I'
+  dsimp [sectionsOnOpenToDerivedRestriction]
+  infer_instance
+
+/-- For $K \in D(\mathcal O_X)$ there is an isomorphism $H^p(U, K) \cong H^p(U, K|_U)$, functorial
+in $K$. -/
+@[stacks 0D5V]
+def cohomologyOnOpenIsoRestriction (p : ℤ) :
     derivedSectionsOnOpen O U ⋙ DerivedCategory.homologyFunctor AddCommGrpCat.{u} p ≅
       derivedRestriction O U ⋙ derivedSectionsOnOpenSubspace O U ⋙
         DerivedCategory.homologyFunctor AddCommGrpCat.{u} p :=
-  by
-    let c := ComplexShape.up ℤ
-    let jHC := (jStar U O).mapHomotopyCategory c
-    let qX : HomotopyCategory (SheafOfModules.{u} O) c ⥤
-        DerivedCategory (SheafOfModules.{u} O) := DerivedCategory.Qh
-    let qU : HomotopyCategory (SheafOfModules.{u} (resRing U O)) c ⥤
-        DerivedCategory (SheafOfModules.{u} (resRing U O)) := DerivedCategory.Qh
-    let qAb : HomotopyCategory AddCommGrpCat.{u} c ⥤
-        DerivedCategory AddCommGrpCat.{u} := DerivedCategory.Qh
-    let γU := (homotopySectionsOnOpenSubspace O U).totalRightDerivedUnit qU
-      (HomotopyCategory.quasiIso (SheafOfModules.{u} (resRing U O)) c)
-    let γR := (homotopyRestriction O U).totalRightDerivedUnit qX
-      (HomotopyCategory.quasiIso (SheafOfModules.{u} O) c)
-    let hs := (Functor.mapHomotopyCategoryCompIso (sectionsRestrictionIso O U).symm c).symm
-    let hsec : homotopySectionsOnOpen O U ≅ jHC ⋙ homotopySectionsOnOpenSubspace O U := by
-      change (sectionsOnOpen O U).mapHomotopyCategory c ⋙ qAb ≅
-        jHC ⋙ ((sectionsOnOpenSubspace O U).mapHomotopyCategory c ⋙ qAb)
-      exact Functor.isoWhiskerRight hs qAb ≪≫ Functor.associator _ _ _
-    let α : homotopySectionsOnOpen O U ⟶
-        qX ⋙ (derivedRestriction O U ⋙ derivedSectionsOnOpenSubspace O U) :=
-      hsec.hom ≫
-        Functor.whiskerLeft jHC γU ≫
-        (Functor.associator jHC qU (derivedSectionsOnOpenSubspace O U)).inv ≫
-        Functor.whiskerRight γR (derivedSectionsOnOpenSubspace O U) ≫
-        (Functor.associator _ _ _).hom
-    have hα : ∀ (I : CochainComplex (SheafOfModules.{u} O) ℤ) [I.IsKInjective],
-        IsIso (α.app ((HomotopyCategory.quotient (SheafOfModules.{u} O) c).obj I)) := by
-      intro I hI
-      let I' : CochainComplex (SheafOfModules.{u} (resRing U O)) ℤ :=
-        ((jStar U O).mapHomologicalComplex c).obj I
-      let _ : I'.IsKInjective := inferInstance
-      let _ := derivedUnit_isIsoOnKInjective (homotopyRestriction O U)
-        (derivedRestriction O U) γR I
-      let _ := derivedUnit_isIsoOnKInjective (homotopySectionsOnOpenSubspace O U)
-        (derivedSectionsOnOpenSubspace O U) γU I'
-      have hU' : IsIso (γU.app (jHC.obj
-          ((HomotopyCategory.quotient (SheafOfModules.{u} O) c).obj I))) := by
-        change IsIso (γU.app
-          ((HomotopyCategory.quotient (SheafOfModules.{u} (resRing U O)) c).obj I'))
-        infer_instance
-      let _ := hU'
-      dsimp [α]
-      infer_instance
-    letI := rightDerived_of_kInjectives (homotopySectionsOnOpen O U)
-      (derivedRestriction O U ⋙ derivedSectionsOnOpenSubspace O U) α hα
-    let e := Functor.rightDerivedNatIso (derivedSectionsOnOpen O U)
+  haveI := rightDerived_of_kInjectives (homotopySectionsOnOpen O U)
+    (derivedRestriction O U ⋙ derivedSectionsOnOpenSubspace O U)
+    (sectionsOnOpenToDerivedRestriction O U)
+    fun I _ ↦ isIso_sectionsOnOpenToDerivedRestriction_app O U I
+  Functor.isoWhiskerRight
+    (Functor.rightDerivedNatIso (derivedSectionsOnOpen O U)
       (derivedRestriction O U ⋙ derivedSectionsOnOpenSubspace O U)
-      ((homotopySectionsOnOpen O U).totalRightDerivedUnit qX
-        (HomotopyCategory.quasiIso (SheafOfModules.{u} O) c)) α
-      (HomotopyCategory.quasiIso (SheafOfModules.{u} O) c) (Iso.refl _)
-    exact Functor.isoWhiskerRight e (DerivedCategory.homologyFunctor AddCommGrpCat.{u} p)
+      ((homotopySectionsOnOpen O U).totalRightDerivedUnit DerivedCategory.Qh
+        (HomotopyCategory.quasiIso (SheafOfModules.{u} O) (ComplexShape.up ℤ)))
+      (sectionsOnOpenToDerivedRestriction O U)
+      (HomotopyCategory.quasiIso (SheafOfModules.{u} O) (ComplexShape.up ℤ)) (Iso.refl _))
+    (DerivedCategory.homologyFunctor AddCommGrpCat.{u} p)
+
+end Comparison
 
 end DCAG.Cohomology.OpenSubspace
+
+end

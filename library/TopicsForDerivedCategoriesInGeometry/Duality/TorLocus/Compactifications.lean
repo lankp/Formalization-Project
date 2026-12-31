@@ -11,7 +11,7 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ImmersionDenseOpenInSchemeTheoreticImage
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperPermanence
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationCancellation
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurfaceTransfer.DominatingNormalizationReduction
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.NoetherianOfProper
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactOpenSubspace
 public import TopicsForDerivedCategoriesInGeometry.Duality.Domination
 public import TopicsForDerivedCategoriesInGeometry.Duality.TorLocus.ProjectiveBundleEmbedding
@@ -154,8 +154,8 @@ is open in `X''`, over `X`, and in `X'`, where its inverse image in `X''` is `V`
 closed in the projective bundle of a module of finite presentation over `Z`, and `q` and `q'` are
 projective over affine schemes. -/
 theorem exists_compactifications {X Z : AlgebraicSpaces B S hS}
-    (hX : IsNoetherian B S hS B.contains_terminal X.1) (hN :
-      IsNoetherian B S hS B.contains_terminal Z.1) (g : X ⟶ Z)
+    (hX : IsNoetherian B S hS X.1) (hN :
+      IsNoetherian B S hS Z.1) (g : X ⟶ Z)
     (hg : IsProper B S hS g.hom) (T : BigFppfOver B S hS)
     [Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj T)] (α : representedSpace T ⟶ X)
     (hα : IsFiniteType B S hS α.hom) :
@@ -176,13 +176,12 @@ theorem exists_compactifications {X Z : AlgebraicSpaces B S hS}
   have hπ₂ : IsProper B S hS π₂.hom := isProper_projectiveBundleπ Z E₂ hE₂ hb₂ inferInstance
   obtain ⟨X'', X', i, c, c', g', hi, hd, hc, hc', hig, hic, hgc⟩ :=
     exists_closures δ (δ ≫ r) r rfl hδ hδr (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS
-      B.contains_terminal
         R.2 (representedSpace T).2
-          (AlgebraicGeometry.Space.isNoetherian_of_isProper B.contains_terminal R.2 X.2 hX _ hρ) _
+          (AlgebraicGeometry.Space.isNoetherian_of_isProper R.2 X.2 hX _ hρ) _
           hδ)
-      (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS B.contains_terminal P₂.2
+      (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS P₂.2
         (representedSpace T).2
-        (AlgebraicGeometry.Space.isNoetherian_of_isProper B.contains_terminal P₂.2 Z.2 hN π₂.hom
+        (AlgebraicGeometry.Space.isNoetherian_of_isProper P₂.2 Z.2 hN π₂.hom
           hπ₂) _ hδr)
   have hq' : IsProper B S hS (c ≫ ρ).hom := isProper_comp' B S hS _ _ R.2 X.2
     (isProper_of_isClosedImmersion B S hS X''.2 R.2 _ hc) hρ

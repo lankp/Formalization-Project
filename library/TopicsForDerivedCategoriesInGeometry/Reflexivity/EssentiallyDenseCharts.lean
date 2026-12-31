@@ -5,7 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedHigherDirectImageQuasicoherent
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.GlobalFunctionsColimit
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedBaseChangeSquare
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.BaseChangeMorphisms
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.EssentiallyDense
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.PullPush.Basic
@@ -193,8 +194,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -316,6 +315,7 @@ theorem tfae_isIso_theta_isIso_upperTimesXi_torIndep
         IsIso (xiQc
           (commSq_of_isPullback sq)),
         TorIndep p.hom q.hom] := by
+  rw [xiQc_eq]
   tfae_have 1 ↔ 2 := DCAG.Mates.isIso_theta_iff_isIso_upperTimesXi (commSq_of_isPullback sq)
   tfae_have 1 → 3 := torIndep_of_isIso_theta sq
   tfae_have 3 → 1 := isIso_theta_of_torIndep sq
@@ -335,8 +335,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

@@ -2,49 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NagataCompactification/SeparatedPushoutAlongChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.ElementaryDistinguishedSquareGluing
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.SeparatedElementarySquarePushout
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.OffDiagonalChart
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FibreDegreeStratification
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedQuasiFiniteEtaleDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange
+public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.ElementaryDistinguishedSquareGluing
 
 /-!
-# The separated pushout of the repaired gluing step of Stacks 0F4B
+# Separated pushouts along an open immersion and an étale morphism
 
-Let `Y` be an algebraic space, `U` and `N` algebraic spaces separated over `Y`, `j : U₁ ⟶ N` an
-open immersion and `f : U₁ ⟶ U` a separated étale morphism over `Y`. Stacks 0DVJ glues `U` and `N`
-along `U₁` to an algebraic space `W = U ⊔_{U₁} N`, in which `U` is open and `N ⟶ W` is étale and
-an isomorphism over the complement of `U`. The square is cartesian, so the corrected form of
-Stacks 0F45 applies: `W` is separated over `Y` as soon as
-
-* the graph `U₁ ⟶ U ×_Y N` is a closed morphism, and
-* for every closed set `K` of points of `U₁ ×_U U₁` off the diagonal, the image of `K` in
-  `N ×_Y N` is closed.
-
-For the chart `N` of `AlgebraicGeometry.Space.exists_isProper_offDiagonal_chart`, an open
-subspace of a modification `X'` of the compactification of `U₁`, both conditions hold: the first
-because the graph `V ⟶ U ×_Y X'` of the proper `ψ : V ⟶ U` is proper and `N` meets `V` only in
-`U₁`, the second because `N ×_Y N` is the open part of `X' ×_Y X'` with both coordinates in `N`.
-This gives the space `W₁` of the repaired proof of Stacks 0F4B.
+Let `U` and `N` be separated over `Y`, `j : U₁ ⟶ N` an open immersion and `f : U₁ ⟶ U` a separated
+étale morphism over `Y`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_isSeparated_isPushout_of_isClosedMap_offDiagonal`: the
-  separated pushout.
-* `AlgebraicGeometry.Space.isClosedMorphism_pullbackLift_openSubspaceOfPoints` and
-  `AlgebraicGeometry.Space.isClosed_image_pullbackMap_openSubspaceOfPoints`: the two conditions
-  for an open subspace given by a set of points.
-* `AlgebraicGeometry.Space.exists_isSeparated_pushout_offDiagonal_chart`: the separated space
-  `W₁ = U ⊔_{U₁} N`.
-* `AlgebraicGeometry.Space.exists_isSeparated_pushout_of_isOpenImmersion`: the separated space
-  `W₂`, glued along an open immersion.
+* `AlgebraicGeometry.Space.exists_isSeparated_isPushout_of_isClosedMap_offDiagonal`: the pushout `W
+  = U ⊔_{U₁} N` is separated over `Y` if `U₁ ⟶ U ×_Y N` is closed and the closed sets of points of
+  `U₁ ×_U U₁` off the diagonal have closed image in `N ×_Y N`
+* `AlgebraicGeometry.Space.isClosedMorphism_pullbackLift_openSubspaceOfPoints`,
+  `AlgebraicGeometry.Space.isClosed_image_pullbackMap_openSubspaceOfPoints`: the two conditions for
+  an open subspace given by a set of points
+* `AlgebraicGeometry.Space.exists_isSeparated_pushout_offDiagonal_chart`,
+  `AlgebraicGeometry.Space.exists_isSeparated_pushout_of_isOpenImmersion`: the separated pushouts
+  for a proper extension of an étale morphism and of an open immersion
 
 ## References
 
@@ -65,13 +48,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
-/-- **Gluing along an étale map and an open immersion gives a separated space** (Stacks 0DVJ and
-the corrected Stacks 0F45). Let `U` and `N` be separated over `Y`, `j : U₁ ⟶ N` an open immersion
-and `f : U₁ ⟶ U` a separated étale morphism with `f ≫ q_U = j ≫ q_N`. If the graph
-`U₁ ⟶ U ×_Y N` is closed and the image in `N ×_Y N` of every closed set of points of `U₁ ×_U U₁`
-off the diagonal is closed, then the pushout `W = U ⊔_{U₁} N` of Stacks 0DVJ is separated over
-`Y`. The square `U₁ ⟶ N ⟶ W ⟵ U ⟵ U₁` is an elementary distinguished square, a pushout of
-algebraic spaces and a pullback. -/
+/-- Let `U` and `N` be separated over `Y`, `j : U₁ ⟶ N` an open immersion and `f : U₁ ⟶ U` a
+separated étale morphism over `Y`.  If `U₁ ⟶ U ×_Y N` is closed and the image in `N ×_Y N` of every
+closed set of points of `U₁ ×_U U₁` off the diagonal is closed, then there is a pushout `W = U
+⊔_{U₁} N` of algebraic spaces which is separated over `Y`.  Its square is an elementary
+distinguished square and cartesian. -/
 theorem exists_isSeparated_isPushout_of_isClosedMap_offDiagonal {Y U N : AlgebraicSpaces B S hS}
     {U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hU₁ : IsAlgebraicSpace B S hS U₁) {j : U₁ ⟶ N.obj}
     (hj : IsOpenImmersion B S hS j) {f : U₁ ⟶ U.obj} (hf : IsEtale B S hS f)
@@ -94,35 +75,28 @@ theorem exists_isSeparated_isPushout_of_isClosedMap_offDiagonal {Y U N : Algebra
   have ht : t.hom ≫ (Subfunctor.range j).ι = j := Subfunctor.toRange_ι j
   have hV' : IsOpenSubspace B S hS (Subfunctor.range j) :=
     isOpenSubspace_subfunctorRange B S hS hU₁ hj
+  have hte : IsEtale B S hS (t.inv ≫ f) := isEtale_comp B S hS (isEtale_of_isIso B S hS _) hf
+  have hts := isSeparated_comp B S hS _ _ (isSeparated_of_isIso B S hS t.inv) hfsep
   obtain ⟨W, Uw, e, fW, hsq, hP⟩ := exists_pushout_isElementaryDistinguishedSquare B S hS U N
-    (Subfunctor.range j) hV' (t.inv ≫ f) (isEtale_comp B S hS (isEtale_of_isIso B S hS _) hf)
-    (isSeparated_comp B S hS _ _ (isSeparated_of_isIso B S hS _) hfsep)
-  have hpb₀ := isPullback_of_isPushout_of_isEtale_of_isSeparated B S hS (Subfunctor.range j) hV'
-    (t.inv ≫ f) (isEtale_comp B S hS (isEtale_of_isIso B S hS _) hf)
-    (isSeparated_comp B S hS _ _ (isSeparated_of_isIso B S hS _) hfsep) hP
+    (Subfunctor.range j) hV' (t.inv ≫ f) hte hts
   have hpb : IsPullback j f fW.hom (e.hom ≫ Uw.ι) :=
-    hpb₀.of_iso t.symm (Iso.refl _) (Iso.refl _) (Iso.refl _)
-      (by simp [← ht]) (by simp) (by simp) (by simp)
-  -- the isomorphism of the two copies of `U₁` as algebraic spaces
+    (isPullback_of_isPushout_of_isEtale_of_isSeparated B S hS _ hV' _ hte hts hP).of_iso t.symm
+      (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simp [← ht]) (by simp) (by simp) (by simp)
   let T : (⟨U₁, hU₁⟩ : AlgebraicSpaces B S hS) ≅ ⟨(Subfunctor.range j).toFunctor, hV'.1⟩ :=
-    { hom := ObjectProperty.homMk t.hom
-      inv := ObjectProperty.homMk t.inv
-      hom_inv_id := by ext1; exact t.hom_inv_id
-      inv_hom_id := by ext1; exact t.inv_hom_id }
+    ObjectProperty.isoMk _ t
   have hP' : IsPushout (ObjectProperty.homMk j : (⟨U₁, hU₁⟩ : AlgebraicSpaces B S hS) ⟶ N)
       (ObjectProperty.homMk f : (⟨U₁, hU₁⟩ : AlgebraicSpaces B S hS) ⟶ U) fW
       (ObjectProperty.homMk (e.hom ≫ Uw.ι) : U ⟶ W) :=
     hP.of_iso T.symm (Iso.refl _) (Iso.refl _) (Iso.refl _)
       (by ext1; simp [T, ← ht]) (by ext1; simp [T]) (by simp) (by simp)
-  let gW : W ⟶ Y := hP'.desc (ObjectProperty.homMk qN) (ObjectProperty.homMk qU)
-    (by ext1; exact hcomm.symm)
-  have hgN : fW.hom ≫ gW.hom = qN := congrArg InducedCategory.Hom.hom
-    (hP'.inl_desc (ObjectProperty.homMk qN) (ObjectProperty.homMk qU) (by ext1; exact hcomm.symm))
+  have hc : (ObjectProperty.homMk j : (⟨U₁, hU₁⟩ : AlgebraicSpaces B S hS) ⟶ N) ≫
+      (ObjectProperty.homMk qN : N ⟶ Y) = ObjectProperty.homMk f ≫ ObjectProperty.homMk qU :=
+    ObjectProperty.hom_ext _ hcomm.symm
+  let gW : W ⟶ Y := hP'.desc _ _ hc
+  have hgN : fW.hom ≫ gW.hom = qN := congrArg InducedCategory.Hom.hom (hP'.inl_desc _ _ hc)
   have hgU : e.hom ≫ Uw.ι ≫ gW.hom = qU := by
     simpa only [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.homMk_hom,
-      Category.assoc] using congrArg InducedCategory.Hom.hom
-        (hP'.inr_desc (ObjectProperty.homMk qN) (ObjectProperty.homMk qU)
-          (by ext1; exact hcomm.symm))
+      Category.assoc] using congrArg InducedCategory.Hom.hom (hP'.inr_desc _ _ hc)
   exact ⟨W, Uw, e, fW, gW.hom, hsq, hpb, hP', hgU, hgN,
     isSeparated_of_isPullback_of_isClosedMap_offDiagonal Y.2 W.2 N.2 hU₁ U.2 hsq hpb hf gW.hom
       hgU hgN hqU hqN hcomm hUV hO⟩
@@ -133,15 +107,45 @@ section Bridge
 
 variable {X Y V U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Nset : Set (points B S hS X)}
 
-/-- An open immersion induces an open embedding on points. -/
-private theorem isOpenEmbedding_pointsMap_of_openImmersion {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {f : F ⟶ G} (hf : IsOpenImmersion B S hS f) : IsOpenEmbedding (pointsMap B S hS F f) :=
-  have : Mono f := mono_of_presheaf_isOpenImmersion hf
-  .of_continuous_injective_isOpenMap (continuous_pointsMap B S hS _)
-    (pointsMap_injective_of_mono B S hS _) (isOpenMap_pointsMap_of_isOpenImmersion B S hS _ hf)
+/-- A morphism to the open subspace on a set `N` of points sends points into `N`. -/
+private theorem pointsMap_comp_ι_openSubspaceOfPoints_mem {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (g : P ⟶ (openSubspaceOfPoints B S hS X Nset).toFunctor) (z : points B S hS P) :
+    pointsMap B S hS P (g ≫ (openSubspaceOfPoints B S hS X Nset).ι) z ∈ Nset := by
+  rw [pointsMap_comp_apply]
+  exact (range_pointsMap_ι_openSubspaceOfPoints B S hS Nset).subset ⟨_, rfl⟩
 
-/-- An open immersion into `X` whose points lie in `Nset` factors through the open immersion
-`openSubspaceOfPoints X Nset`. -/
+/-- Let `i ∘ k = Γ ∘ j` with `Γ` closed, `j` inducing and `i` an embedding, such that every `v` with
+`Γ v` in the image of `i` lies in the image of `j`.  Then `k` is closed. -/
+private theorem isClosedMap_of_comp_eq {α β γ δ : Type*} [TopologicalSpace α] [TopologicalSpace β]
+    [TopologicalSpace γ] [TopologicalSpace δ] {Γ : β → δ} {j : α → β} {k : α → γ} {i : γ → δ}
+    (hΓ : IsClosedMap Γ) (hj : IsInducing j) (hi : IsEmbedding i) (h : ∀ x, i (k x) = Γ (j x))
+    (hr : ∀ v z, Γ v = i z → v ∈ Set.range j) : IsClosedMap k := by
+  intro C hC
+  rw [hi.isInducing.isClosed_iff]
+  refine ⟨Γ '' closure (j '' C), hΓ _ isClosed_closure, Set.ext fun z ↦ ⟨?_, ?_⟩⟩
+  · rintro ⟨v, hv, hvz⟩
+    obtain ⟨x, rfl⟩ := hr v z hvz
+    refine ⟨x, ?_, hi.injective ((h x).trans hvz)⟩
+    rwa [← hC.closure_eq, hj.closure_eq_preimage_closure_image]
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨j x, subset_closure ⟨x, hx, rfl⟩, (h x).symm⟩
+
+/-- Let `ι` be an open embedding and `s` an open set.  The complement of the closure of `ι '' sᶜ`
+meets the image of `ι` in `ι '' s`. -/
+private theorem compl_closure_image_compl_inter_range {α β : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] {ι : α → β} (hι : IsOpenEmbedding ι) {s : Set α} (hs : IsOpen s) :
+    (closure (ι '' sᶜ))ᶜ ∩ Set.range ι = ι '' s := by
+  refine Set.Subset.antisymm ?_ ?_
+  · rintro _ ⟨hx, v, rfl⟩
+    by_contra hv
+    exact hx (subset_closure ⟨v, fun hvs ↦ hv ⟨v, hvs, rfl⟩, rfl⟩)
+  · rintro _ ⟨v, hv, rfl⟩
+    refine ⟨fun hy ↦ ?_, v, rfl⟩
+    obtain ⟨w, hw, hwv⟩ := (hι.closure_image_inter_range hs.isClosed_compl).subset ⟨hy, v, rfl⟩
+    exact hw (hι.injective hwv ▸ hv)
+
+/-- An open immersion into `X` whose points lie in `N` factors through an open immersion into the
+open subspace on `N`. -/
 private theorem exists_openImmersion_lift_openSubspaceOfPoints {e : U₁ ⟶ X}
     (he : IsOpenImmersion B S hS e) (hN : Set.range (pointsMap B S hS U₁ e) ⊆ Nset) :
     ∃ jN : U₁ ⟶ (openSubspaceOfPoints B S hS X Nset).toFunctor,
@@ -152,11 +156,9 @@ private theorem exists_openImmersion_lift_openSubspaceOfPoints {e : U₁ ⟶ X}
   exact isOpenImmersion_of_comp_mono B S hS _ (openSubspaceOfPoints B S hS X Nset).ι
     (by rwa [Subfunctor.lift_ι])
 
-/-- **The graph `U₁ ⟶ U ×_Y N` is closed.** Let `ψ : V ⟶ U` be proper, `ι : V ⟶ X` an open
-immersion over `Y` with `π : X ⟶ Y` separated, and `j : U₁ ⟶ V` an open immersion. Let `N` be the
-open subspace on a set of points of `X` which meets `V` only in `U₁`, and `j_N : U₁ ⟶ N` the
-factorization of `j ≫ ι`. Then `(j ≫ ψ, j_N) : U₁ ⟶ U ×_Y N` is a closed morphism: the graph
-`V ⟶ U ×_Y X` is proper, and the points of its image over `N` come from `U₁`. -/
+/-- Let `ψ : V ⟶ U` be proper, `ι : V ⟶ X` an open immersion over `Y` with `X` separated over `Y`,
+and `j : U₁ ⟶ V` an open immersion.  Let `N` be the open subspace on a set of points of `X` which
+meets `V` only in `U₁`.  Then `U₁ ⟶ U ×_Y N` is a closed morphism. -/
 theorem isClosedMorphism_pullbackLift_openSubspaceOfPoints (hV : IsAlgebraicSpace B S hS V)
     (hU : IsAlgebraicSpace B S hS U) (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) {ψ : V ⟶ U} {ι : V ⟶ X} {q : U ⟶ Y} {π : X ⟶ Y}
@@ -171,55 +173,33 @@ theorem isClosedMorphism_pullbackLift_openSubspaceOfPoints (hV : IsAlgebraicSpac
   have : Mono ι := mono_of_presheaf_isOpenImmersion hι
   have : Mono j := mono_of_presheaf_isOpenImmersion hj
   have hΓ := isProper_pullbackLift_of_isProper B S hS hV hU hX hY hψ hπ h
-  have hP : IsAlgebraicSpace B S hS (pullback q π) := isAlgebraicSpace_pullback B S hS q π hU hX hY
   have hΓcl : IsClosedMap (pointsMap B S hS V (pullback.lift ψ ι h)) :=
-    isClosedMap_pointsMap_of_pullback_fst_id B S hS _ (hΓ.2.2 _ hP (𝟙 _))
+    isClosedMap_pointsMap_of_pullback_fst_id B S hS _
+      (hΓ.2.2 _ (isAlgebraicSpace_pullback B S hS q π hU hX hY) (𝟙 _))
   let ιN := pullback.map q ((openSubspaceOfPoints B S hS X Nset).ι ≫ π) q π (𝟙 U)
     (openSubspaceOfPoints B S hS X Nset).ι (𝟙 Y) (by simp) (by simp)
   have hιN : IsOpenImmersion B S hS ιN := isOpenImmersion_snd_of_isPullback
     (isPullback_pullbackMap_snd (openSubspaceOfPoints B S hS X Nset).ι π q).flip
     (isOpenSubspace_openSubspaceOfPoints B S hS hX Nset hNo).2
-  have : Mono ιN := mono_of_presheaf_isOpenImmersion hιN
-  have hιNemb := isOpenEmbedding_pointsMap_of_openImmersion hιN
-  have hjemb := isOpenEmbedding_pointsMap_of_openImmersion hj
   have hfac : pullback.lift (j ≫ ψ) jN hcomm ≫ ιN = j ≫ pullback.lift ψ ι h := by
     apply pullback.hom_ext
     · rw [Category.assoc, pullback.lift_fst, Category.comp_id, Category.assoc, pullback.lift_fst,
         pullback.lift_fst]
     · rw [Category.assoc, pullback.lift_snd, ← Category.assoc, pullback.lift_snd, hjN,
         Category.assoc, pullback.lift_snd]
-  intro C hC
-  rw [hιNemb.isInducing.isClosed_iff]
-  refine ⟨pointsMap B S hS _ (pullback.lift ψ ι h) '' closure (pointsMap B S hS _ j '' C),
-    hΓcl _ isClosed_closure, ?_⟩
-  ext z
-  constructor
-  · rintro ⟨v, hv, hvz⟩
-    have hsnd : pointsMap B S hS _ (pullback.snd q π) (pointsMap B S hS _ ιN z) ∈ Nset := by
-      rw [← pointsMap_comp_apply, show ιN ≫ pullback.snd q π =
-          pullback.snd q ((openSubspaceOfPoints B S hS X Nset).ι ≫ π) ≫
-          (openSubspaceOfPoints B S hS X Nset).ι from pullback.lift_snd _ _ _,
-        pointsMap_comp_apply]
-      exact (range_pointsMap_ι_openSubspaceOfPoints B S hS Nset).subset ⟨_, rfl⟩
-    rw [← hvz, ← pointsMap_comp_apply, pullback.lift_snd] at hsnd
-    obtain ⟨x, hx⟩ := hN ⟨hsnd, v, rfl⟩
-    have hxv : pointsMap B S hS _ j x = v := pointsMap_injective_of_mono B S hS ι
-      (by rw [← pointsMap_comp_apply, hx])
-    have hxC : x ∈ C := by
-      rw [← hC.closure_eq, hjemb.isInducing.closure_eq_preimage_closure_image, Set.mem_preimage,
-        hxv]
-      exact hv
-    refine ⟨x, hxC, hιNemb.injective ?_⟩
-    rw [← pointsMap_comp_apply, hfac, pointsMap_comp_apply, hxv, hvz]
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨pointsMap B S hS _ j x, subset_closure ⟨x, hx, rfl⟩, ?_⟩
-    rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, hfac]
+  refine isClosedMap_of_comp_eq hΓcl (isOpenEmbedding_pointsMap B S hS _ hj).isInducing
+    (isOpenEmbedding_pointsMap B S hS _ hιN).isEmbedding
+    (fun x ↦ by rw [← pointsMap_comp_apply, hfac, pointsMap_comp_apply]) fun v z hvz ↦ ?_
+  have hsnd : pointsMap B S hS _ (pullback.snd q π) (pointsMap B S hS _ ιN z) ∈ Nset := by
+    rw [← pointsMap_comp_apply, pullback.lift_snd]
+    exact pointsMap_comp_ι_openSubspaceOfPoints_mem _ z
+  rw [← hvz, ← pointsMap_comp_apply, pullback.lift_snd] at hsnd
+  obtain ⟨x, hx⟩ := hN ⟨hsnd, v, rfl⟩
+  exact ⟨x, pointsMap_injective_of_mono B S hS ι (by rw [← pointsMap_comp_apply, hx])⟩
 
-/-- **Closed sets off the diagonal have closed image in `N ×_Y N`.** Let `N` be the open subspace
-on an open set of points of `X`, and `j_N : U₁ ⟶ N` a factorization of `e : U₁ ⟶ X`. If the image
-of a set `K` of points of `U₁ ×_U U₁` in `X ×_Y X` is closed among the points with both coordinates
-in `N`, then its image in `N ×_Y N` is closed: `N ×_Y N ⟶ X ×_Y X` is an open immersion whose
-points are those with both coordinates in `N`. -/
+/-- Let `N` be the open subspace on an open set of points of `X`, and `j_N : U₁ ⟶ N` a factorization
+of `e : U₁ ⟶ X`.  If the image of a set `K` of points of `U₁ ×_U U₁` in `X ×_Y X` is closed among
+the points with both coordinates in `N`, then its image in `N ×_Y N` is closed. -/
 theorem isClosed_image_pullbackMap_openSubspaceOfPoints (hX : IsAlgebraicSpace B S hS X)
     (hNo : IsOpen Nset) {π : X ⟶ Y} {f : U₁ ⟶ U} {e : U₁ ⟶ X} {q : U ⟶ Y}
     {jN : U₁ ⟶ (openSubspaceOfPoints B S hS X Nset).toFunctor}
@@ -240,20 +220,11 @@ theorem isClosed_image_pullbackMap_openSubspaceOfPoints (hX : IsAlgebraicSpace B
   have hιNN : IsOpenImmersion B S hS ιNN :=
     isOpenImmersion_pullbackMap_of_isOpenImmersion _ π
       (isOpenSubspace_openSubspaceOfPoints B S hS hX Nset hNo).2
-  have : Mono ιNN := mono_of_presheaf_isOpenImmersion hιNN
-  have hemb := isOpenEmbedding_pointsMap_of_openImmersion hιNN
+  have hemb := isOpenEmbedding_pointsMap B S hS _ hιNN
   let m := pullback.map f f ((openSubspaceOfPoints B S hS X Nset).ι ≫ π)
       ((openSubspaceOfPoints B S hS X Nset).ι ≫ π) jN jN q hcomm hcomm
-  have h₁ : (m ≫ ιNN) ≫ pullback.fst π π = pullback.fst f f ≫ e := by
-    simp [m, ιNN, ← hjN]
-  have h₂ : (m ≫ ιNN) ≫ pullback.snd π π = pullback.snd f f ≫ e := by
-    simp [m, ιNN, ← hjN]
-  have hNpts : ∀ {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-      (g : P ⟶ (openSubspaceOfPoints B S hS X Nset).toFunctor) (z : points B S hS P),
-      pointsMap B S hS P (g ≫ (openSubspaceOfPoints B S hS X Nset).ι) z ∈ Nset := by
-    intro P g z
-    rw [pointsMap_comp_apply]
-    exact (range_pointsMap_ι_openSubspaceOfPoints B S hS Nset).subset ⟨_, rfl⟩
+  have h₁ : (m ≫ ιNN) ≫ pullback.fst π π = pullback.fst f f ≫ e := by simp [m, ιNN, ← hjN]
+  have h₂ : (m ≫ ιNN) ≫ pullback.snd π π = pullback.snd f f ≫ e := by simp [m, ιNN, ← hjN]
   rw [hemb.isInducing.isClosed_iff]
   refine ⟨closure (pointsMap B S hS _ (m ≫ ιNN) '' K), isClosed_closure, ?_⟩
   ext z
@@ -262,14 +233,10 @@ theorem isClosed_image_pullbackMap_openSubspaceOfPoints (hX : IsAlgebraicSpace B
     have hmem := hK (m ≫ ιNN) h₁ h₂ ⟨hz, ?_, ?_⟩
     · obtain ⟨k, hk, hkz⟩ := hmem
       exact ⟨k, hk, hemb.injective (by rw [← pointsMap_comp_apply, hkz])⟩
-    · rw [Set.mem_preimage, ← pointsMap_comp_apply,
-        show ιNN ≫ pullback.fst π π = pullback.fst _ _ ≫ (openSubspaceOfPoints B S hS X Nset).ι
-          from pullback.lift_fst _ _ _]
-      exact hNpts _ z
-    · rw [Set.mem_preimage, ← pointsMap_comp_apply,
-        show ιNN ≫ pullback.snd π π = pullback.snd _ _ ≫ (openSubspaceOfPoints B S hS X Nset).ι
-          from pullback.lift_snd _ _ _]
-      exact hNpts _ z
+    · rw [Set.mem_preimage, ← pointsMap_comp_apply, pullback.lift_fst]
+      exact pointsMap_comp_ι_openSubspaceOfPoints_mem _ z
+    · rw [Set.mem_preimage, ← pointsMap_comp_apply, pullback.lift_snd]
+      exact pointsMap_comp_ι_openSubspaceOfPoints_mem _ z
   · rintro ⟨k, hk, rfl⟩
     exact subset_closure ⟨k, hk, by rw [pointsMap_comp_apply]⟩
 
@@ -282,15 +249,14 @@ section Gluing
 variable {X Y : AlgebraicSpaces B S hS} {π : X ⟶ Y} {V U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   {ι : V ⟶ X.1} {ψ : V ⟶ U} {q : U ⟶ Y.1} {j : U₁ ⟶ V}
 
-/-- **The separated space `W₁` of the repaired gluing step of Stacks 0F4B.** Let `π : X ⟶ Y` be
-proper over a Noetherian `Y`, `ι : V ⟶ X` an open immersion, `ψ : V ⟶ U` proper with
-`ψ ≫ q = ι ≫ π` and `q` separated, and `j : U₁ ⟶ V` an open immersion with `f = j ≫ ψ` separated,
-étale, and an isomorphism over the reduced closed subspace on a closed set `Z ⊆ |U|`. Then there
-are a proper `b : X' ⟶ X` with a lift `ι'` of `ι`, an open subspace `N` of `X'` containing `U₁`
-and the closure of `f⁻¹ Z` and meeting `V` only in `U₁`, and the pushout `W = U ⊔_{U₁} N` of
-Stacks 0DVJ, which is separated over `Y`. -/
-theorem exists_isSeparated_pushout_offDiagonal_chart (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hπ : IsProper B S hS π.hom) (hYN : IsNoetherian B S hS hZ Y.1)
+/-- Let `X` be proper over a Noetherian `Y`, `ι : V ⟶ X` an open immersion, `ψ : V ⟶ U` proper over
+`Y` with `U` separated over `Y`, and `j : U₁ ⟶ V` an open immersion such that `f = j ≫ ψ` is
+separated, étale, and an isomorphism over the reduced closed subspace on a closed `Z ⊆ |U|`.  Then
+there are a proper `b : X' ⟶ X` with a lift of `ι`, an open subspace `N` of `X'` which contains `U₁`
+and the closure of `f⁻¹ Z` and meets `V` only in `U₁`, and a pushout `W = U ⊔_{U₁} N` which is
+separated over `Y`. -/
+theorem exists_isSeparated_pushout_offDiagonal_chart
+    (hπ : IsProper B S hS π.hom) (hYN : IsNoetherian B S hS Y.1)
     (hV : IsAlgebraicSpace B S hS V) (hU : IsAlgebraicSpace B S hS U)
     (hU₁ : IsAlgebraicSpace B S hS U₁) (hψ : IsProper B S hS ψ) (hq : IsSeparated B S hS q)
     (hι : IsOpenImmersion B S hS ι) (hj : IsOpenImmersion B S hS j) (h : ψ ≫ q = ι ≫ π.hom)
@@ -314,7 +280,7 @@ theorem exists_isSeparated_pushout_offDiagonal_chart (hZ : B.Contains (⊤_ Sche
       fW ≫ g = (openSubspaceOfPoints B S hS X'.1 Nset).ι ≫ (b ≫ π).hom ∧
       IsSeparated B S hS g := by
   obtain ⟨X', b, ι', Nset, hb, hι', hι'o, hpre, hNo, hN₁, hN₂, hN₃, hN₄⟩ :=
-    exists_isProper_offDiagonal_chart hZ hπ hYN hV hU hU₁ hψ hι hj h hf Zs hZs hiso
+    exists_isProper_offDiagonal_chart hπ hYN hV hU hU₁ hψ hι hj h hf Zs hZs hiso
   have hπ' : IsProper B S hS (b ≫ π).hom := isProper_comp B S hS X'.2 X.2 Y.2 _ _ hb hπ
   have hNs := isOpenSubspace_openSubspaceOfPoints B S hS X'.2 Nset hNo
   obtain ⟨jN, hjN, hjNo⟩ := exists_openImmersion_lift_openSubspaceOfPoints
@@ -329,18 +295,15 @@ theorem exists_isSeparated_pushout_offDiagonal_chart (hZ : B.Contains (⊤_ Sche
       (isSeparated_comp B S hS _ _ (isSeparated_of_mono B S hS _ inferInstance) hπ'.1) hcomm
       (isClosedMorphism_pullbackLift_openSubspaceOfPoints hV hU X'.2 Y.2 hψ hπ'.1 hι'o h' hj hNo
         hN₂ hjN hcomm)
-      (fun K hK hKΔ => isClosed_image_pullbackMap_openSubspaceOfPoints X'.2 hNo hjN hcomm
+      (fun K hK hKΔ ↦ isClosed_image_pullbackMap_openSubspaceOfPoints X'.2 hNo hjN hcomm
         (hN₄ (b ≫ π) rfl · · · K hK hKΔ))
   exact ⟨X', b, ι', Nset, hNo, jN, W, Uw, e, fW.hom, g, hb, hι', hι'o, hpre, hjN, hN₂, hN₃, hsq,
     hpb, hgU, hgN, hg⟩
 
-/-- **The separated space `W₂` of the repaired gluing step of Stacks 0F4B.** Let `π : X ⟶ Y` be
-separated, `ι : V ⟶ X` an open immersion, `ψ : V ⟶ U` proper with `ψ ≫ q = ι ≫ π` and `q`
-separated, and `j : U₁ ⟶ V` an open immersion with `j ≫ ψ` an open immersion (the open `U₂ ⊆ U` of
-the source, extended to `V = V₂` by Stacks 0F4A). Let `N` be the open subspace of `X` off the
-closure of `V ∖ U₁`. Then the pushout `W = U ⊔_{U₁} N` of Stacks 0DVJ is separated over `Y`: the
-graph `U₁ ⟶ U ×_Y N` is closed because `N` meets `V` only in `U₁`, and `U₁ ×_U U₁` is its
-diagonal. -/
+/-- Let `X` be separated over `Y`, `ι : V ⟶ X` an open immersion, `ψ : V ⟶ U` proper over `Y` with
+`U` separated over `Y`, and `j : U₁ ⟶ V` an open immersion such that `j ≫ ψ` is one.  Let `N` be the
+open subspace of `X` off the closure of `V ∖ U₁`.  Then there is a pushout `W = U ⊔_{U₁} N` which is
+separated over `Y`. -/
 theorem exists_isSeparated_pushout_of_isOpenImmersion (hπ : IsSeparated B S hS π.hom)
     (hV : IsAlgebraicSpace B S hS V) (hU : IsAlgebraicSpace B S hS U)
     (hU₁ : IsAlgebraicSpace B S hS U₁) (hψ : IsProper B S hS ψ) (hq : IsSeparated B S hS q)
@@ -365,22 +328,12 @@ theorem exists_isSeparated_pushout_of_isOpenImmersion (hπ : IsSeparated B S hS 
   set Nset := (closure (pointsMap B S hS V ι '' (Set.range (pointsMap B S hS U₁ j))ᶜ))ᶜ
   have hNo : IsOpen Nset := isClosed_closure.isOpen_compl
   have hNs := isOpenSubspace_openSubspaceOfPoints B S hS X.2 Nset hNo
-  have hιinj := pointsMap_injective_of_mono B S hS ι
-  have hN₂ : Nset ∩ Set.range (pointsMap B S hS V ι) ⊆ Set.range (pointsMap B S hS U₁ (j ≫ ι)) := by
-    rintro _ ⟨hx, v, rfl⟩
-    by_contra hv
-    refine hx (subset_closure ⟨v, fun ⟨y, hy⟩ => hv ⟨y, ?_⟩, rfl⟩)
-    rw [pointsMap_comp_apply, hy]
-  have hN₁ : Set.range (pointsMap B S hS U₁ (j ≫ ι)) ⊆ Nset := by
-    have hjopen : IsOpen (Set.range (pointsMap B S hS U₁ j)) :=
-      (isOpenMap_pointsMap_of_isOpenImmersion B S hS _ hj).isOpen_range
-    have hιemb := isOpenEmbedding_pointsMap_of_openImmersion hι
-    rintro _ ⟨y, rfl⟩ hy
-    obtain ⟨v, hv, hve⟩ := (hιemb.closure_image_inter_range hjopen.isClosed_compl).subset
-      ⟨hy, pointsMap B S hS _ j y, by rw [pointsMap_comp_apply]⟩
-    exact hv ⟨y, hιinj (by rw [hve, pointsMap_comp_apply])⟩
+  have hN : Nset ∩ Set.range (pointsMap B S hS V ι) = Set.range (pointsMap B S hS U₁ (j ≫ ι)) := by
+    rw [pointsMap_comp, Set.range_comp]
+    exact compl_closure_image_compl_inter_range (isOpenEmbedding_pointsMap B S hS _ hι)
+      (isOpenEmbedding_pointsMap B S hS _ hj).isOpen_range
   obtain ⟨jN, hjN, hjNo⟩ := exists_openImmersion_lift_openSubspaceOfPoints
-    (isOpenImmersion_comp B S hS _ _ hj hι) hN₁
+    (isOpenImmersion_comp B S hS _ _ hj hι) (hN.ge.trans Set.inter_subset_left)
   have hcomm : (j ≫ ψ) ≫ q = jN ≫ (openSubspaceOfPoints B S hS X.1 Nset).ι ≫ π.hom := by
     rw [reassoc_of% hjN, Category.assoc, h]
   have : IsIso (pullback.diagonal (j ≫ ψ)) := (pullback.isIso_diagonal_iff _).2 inferInstance
@@ -390,9 +343,9 @@ theorem exists_isSeparated_pushout_of_isOpenImmersion (hπ : IsSeparated B S hS 
       (isSeparated_of_mono B S hS _ inferInstance) hq
       (isSeparated_comp B S hS _ _ (isSeparated_of_mono B S hS _ inferInstance) hπ) hcomm
       (isClosedMorphism_pullbackLift_openSubspaceOfPoints hV hU X.2 Y.2 hψ hπ hι h hj hNo
-        hN₂ hjN hcomm)
-      (fun K _ hKΔ => by
-        rw [show K = ∅ from Set.eq_empty_of_forall_notMem fun k hk => Set.disjoint_left.1 hKΔ hk
+        hN.subset hjN hcomm)
+      (fun K _ hKΔ ↦ by
+        rw [show K = ∅ from Set.eq_empty_of_forall_notMem fun k hk ↦ Set.disjoint_left.1 hKΔ hk
           ((pointsMap_surjective_of_isIso B S hS _) k), Set.image_empty]
         exact isClosed_empty)
   exact ⟨jN, W, Uw, e, fW.hom, g, hjN, hsq, hpb, hgU, hgN, hg⟩
@@ -400,5 +353,3 @@ theorem exists_isSeparated_pushout_of_isOpenImmersion (hπ : IsSeparated B S hS 
 end Gluing
 
 end AlgebraicGeometry.Space
-
-end

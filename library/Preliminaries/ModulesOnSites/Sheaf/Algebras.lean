@@ -2,51 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/Algebras.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf
 
 /-!
-# Bilinear maps of presheaves of modules and their extension along local bijections
+# Bilinear maps of presheaves of modules
 
-Let `R` be a presheaf of rings on a site `(C, J)`. A *bilinear map* of presheaves of
-`R`-modules `M`, `N` with values in `P` is a family of biadditive maps on sections
-`M(U) × N(U) ⟶ P(U)`, linear in each variable and compatible with the restriction maps.
-This is the sectionwise form of a morphism `M ⊗_p N ⟶ P`.
-
-The main result is that when the target `P` is a sheaf, a bilinear map does not see the
-difference between a presheaf and its associated sheaf in either variable: restriction along
-a morphism `α : M ⟶ M'` which is both locally injective and locally surjective is a bijection
-on bilinear maps into `P`. Equivalently, every bilinear map out of `M` extends uniquely to one
-out of `M'`.
+Let `R` be a presheaf of rings on a site. A bilinear map `M × N ⟶ P` of presheaves of `R`-modules is
+a family of bilinear maps on sections, compatible with restriction.
 
 ## Main definitions
 
-* `DCAG.BilinearMap` is a bilinear map of presheaves of modules, given on sections.
-* `DCAG.BilinearMap.flip` interchanges the two variables.
-* `DCAG.BilinearMap.compLeft` and `compRight` restrict a bilinear map along a morphism in
-  the first, respectively the second, variable.
-* `DCAG.BilinearMap.Factors` says that a bilinear map does not distinguish two sections with
-  the same image under a morphism in the first variable, and
-  `DCAG.BilinearMap.extendOfFactors` extends such a bilinear map along a locally surjective
-  morphism into a sheaf.
-* `DCAG.BilinearMap.extendVal` is the value of the extension of a bilinear map along a
-  locally bijective morphism, and `DCAG.BilinearMap.extend` bundles those values into a
-  bilinear map.
-
-## Main results
-
-* `DCAG.BilinearMap.compLeftEquiv` and `compRightEquiv`: restriction along a locally
-  bijective morphism is a bijection on bilinear maps into a sheaf, in the first and in the
-  second variable respectively.
-* `DCAG.BilinearMap.compLeft_injective`: for a locally surjective `α` and a separated `P`,
-  restriction along `α` in the first variable is injective on bilinear maps into `P`.
-* `DCAG.eq_of_forall_lift` and `DCAG.eq_of_forall_lift₂`: two sections of a separated
-  presheaf of modules agree as soon as they agree after restriction along the local lifts of
-  one, respectively two, given sections.
+* `DCAG.BilinearMap`: bilinear maps of presheaves of modules.
+* `DCAG.BilinearMap.compLeftEquiv`, `DCAG.BilinearMap.compRightEquiv`: a bilinear map into a sheaf
+  extends uniquely along a locally bijective morphism of either variable.
 
 ## References
 
@@ -65,9 +38,7 @@ namespace DCAG
 
 variable {C : Type u₁} [Category.{v} C] {J : GrothendieckTopology C} {R : Cᵒᵖ ⥤ RingCat.{u}}
 
-/-- An `R`-bilinear map of presheaves of `R`-modules, given on sections. The first two laws
-say that the map is linear in each variable, the last that it commutes with the restriction
-maps of the three presheaves. -/
+/-- An `R`-bilinear map of presheaves of `R`-modules, given on sections. -/
 structure BilinearMap (M : PresheafOfModules.{w₁} R) (N : PresheafOfModules.{w₂} R)
     (P : PresheafOfModules.{w₃} R) where
   /-- The biadditive map on sections over an object of the site. -/
@@ -99,8 +70,8 @@ variable (hP : Presheaf.IsSeparated J P.presheaf) (α : M ⟶ M')
   [PresheafOfModules.IsLocallySurjective J α]
 include hP
 
-/-- Two sections of a separated presheaf agree as soon as they agree after restriction along
-every local lift of a given section of `M'`. -/
+/-- Two sections of a separated presheaf are equal if they agree after restriction along every local
+lift of a given section of `M'`. -/
 lemma eq_of_forall_lift {X : Cᵒᵖ} (a : M'.obj X) (x y : P.obj X)
     (h : ∀ {Y : Cᵒᵖ} (f : X ⟶ Y) (m : M.obj Y), α.app Y m = M'.map f a →
       P.map f x = P.map f y) : x = y := by
@@ -124,8 +95,8 @@ namespace BilinearMap
 
 /-- A bilinear map is additive in its first variable. -/
 lemma map_add_left (β : BilinearMap M N P) (X : Cᵒᵖ) (x x' : M.obj X) (y : N.obj X) :
-    β.app X (x + x') y = β.app X x y + β.app X x' y := by
-  rw [map_add]; rfl
+    β.app X (x + x') y = β.app X x y + β.app X x' y :=
+  DFunLike.congr_fun (map_add (β.app X) x x') y
 
 /-- Two bilinear maps agreeing on all pairs of sections are equal. -/
 @[ext]
@@ -216,8 +187,8 @@ end
 
 variable [PresheafOfModules.IsLocallyInjective J α]
 
-/-- A bilinear map into a separated presheaf only depends on the image of its first argument
-under a locally injective morphism. -/
+/-- A bilinear map into a separated presheaf depends only on the image of its first argument under a
+locally injective morphism. -/
 lemma app_eq_of_isLocallyInjective (β : BilinearMap M N P) {X : Cᵒᵖ} (m m' : M.obj X)
     (hm : α.app X m = α.app X m') (y : N.obj X) : β.app X m y = β.app X m' y := by
   refine hP _ _ (Presheaf.equalizerSieve_mem J ((toPresheaf _).map α) m m' hm) _ _ ?_
@@ -227,8 +198,8 @@ lemma app_eq_of_isLocallyInjective (β : BilinearMap M N P) {X : Cᵒᵖ} (m m' 
 
 end Separated
 
-/-- `β` **factors through** `α` **in the first variable**: it does not distinguish two sections
-of `M` with the same image under `α`. -/
+/-- `β` factors through `α` in the first variable: it does not distinguish two sections of `M` with
+the same image under `α`. -/
 abbrev Factors (α : M ⟶ M') (β : BilinearMap M N P) : Prop :=
   ∀ (X : Cᵒᵖ) (m m' : M.obj X), α.app X m = α.app X m' →
     ∀ y : N.obj X, β.app X m y = β.app X m' y
@@ -245,12 +216,7 @@ variable (hP : Presheaf.IsSheaf J P.presheaf) (α : M ⟶ M')
   [PresheafOfModules.IsLocallySurjective J α]
 include hP
 
-/-- **Extension of a bilinear map along a locally surjective morphism through which it
-factors.** If `α : M ⟶ M'` is locally surjective, `P` is a sheaf and the bilinear map
-`β : M × N ⟶ P` does not distinguish two sections of `M` with the same image under `α` — that
-is the hypothesis `hfac : Factors α β` — then for every pair of sections `a` of `M'` and `b` of
-`N` over the same object there is a unique section of `P` whose restriction along each local
-lift `m` of `a` is `β m b`. -/
+/-- Extension of a bilinear map along a locally surjective morphism through which it factors. -/
 lemma existsUnique_extendOfFactors (β : BilinearMap M N P) (hfac : Factors α β)
     {X : Cᵒᵖ} (a : M'.obj X) (b : N.obj X) :
     ∃! x : P.obj X, ∀ {Y : Cᵒᵖ} (f : X ⟶ Y) (m : M.obj Y),
@@ -299,8 +265,7 @@ lemma map_extendValOfFactors (a : M'.obj X) (b : N.obj X) {Y : Cᵒᵖ} (f : X �
     P.map f (extendValOfFactors hP α β hfac a b) = β.app Y mm (N.map f b) :=
   (existsUnique_extendOfFactors hP α β hfac a b).choose_spec.1 f mm hm
 
-/-- `DCAG.BilinearMap.extendValOfFactors` is the only section of `P` with the property
-recorded by `DCAG.BilinearMap.map_extendValOfFactors`. -/
+/-- The extension of a value is unique. -/
 lemma eq_extendValOfFactors (a : M'.obj X) (b : N.obj X) (x : P.obj X)
     (hx : ∀ {Y : Cᵒᵖ} (f : X ⟶ Y) (mm : M.obj Y),
       α.app Y mm = M'.map f a → P.map f x = β.app Y mm (N.map f b)) :
@@ -317,7 +282,7 @@ lemma extendValOfFactors_app (m₀ : M.obj X) (b : N.obj X) :
   rw [β.naturality f]
   exact hfac _ _ mm ((naturality_apply α f m₀).trans hm.symm) _
 
-/-- `DCAG.BilinearMap.extendValOfFactors` is additive in its first argument. -/
+/-- The extension is additive in the first argument. -/
 lemma extendValOfFactors_add_left (a a' : M'.obj X) (b : N.obj X) :
     extendValOfFactors hP α β hfac (a + a') b =
       extendValOfFactors hP α β hfac a b + extendValOfFactors hP α β hfac a' b := by
@@ -331,20 +296,20 @@ lemma extendValOfFactors_add_left (a a' : M'.obj X) (b : N.obj X) :
     map_extendValOfFactors hP α β hfac a' b f mm' hm']
   exact β.map_add_left Y mm mm' (N.map f b)
 
-/-- `DCAG.BilinearMap.extendValOfFactors` is linear in its first argument. -/
+/-- The extension is linear in the first argument. -/
 lemma extendValOfFactors_smul_left (r : R.obj X) (a : M'.obj X) (b : N.obj X) :
     extendValOfFactors hP α β hfac (r • a) b = r • extendValOfFactors hP α β hfac a b := by
   refine eq_of_forall_lift hP.isSeparated α a _ _ ?_
   intro Y f mm hm
   have hmm : α.app Y (R.map f r • mm) = M'.map f (r • a) := by
-    rw [M'.map_smul, ← hm, _root_.map_smul]
-    rfl
+    rw [M'.map_smul, ← hm]
+    exact (_root_.map_smul ..)
   rw [map_extendValOfFactors hP α β hfac _ b f _ hmm,
     P.map_smul f r (extendValOfFactors hP α β hfac a b),
     map_extendValOfFactors hP α β hfac a b f mm hm]
   exact β.map_smul_left Y _ mm _
 
-/-- `DCAG.BilinearMap.extendValOfFactors` is additive in its second argument. -/
+/-- The extension is additive in the second argument. -/
 lemma extendValOfFactors_add_right (a : M'.obj X) (b b' : N.obj X) :
     extendValOfFactors hP α β hfac a (b + b') =
       extendValOfFactors hP α β hfac a b + extendValOfFactors hP α β hfac a b' := by
@@ -355,7 +320,7 @@ lemma extendValOfFactors_add_right (a : M'.obj X) (b b' : N.obj X) :
     map_extendValOfFactors hP α β hfac a b' f mm hm, map_add (ConcreteCategory.hom (N.map f))]
   exact map_add (β.app Y mm) _ _
 
-/-- `DCAG.BilinearMap.extendValOfFactors` is linear in its second argument. -/
+/-- The extension is linear in the second argument. -/
 lemma extendValOfFactors_smul_right (r : R.obj X) (a : M'.obj X) (b : N.obj X) :
     extendValOfFactors hP α β hfac a (r • b) = r • extendValOfFactors hP α β hfac a b := by
   refine eq_of_forall_lift hP.isSeparated α a _ _ ?_
@@ -375,8 +340,7 @@ lemma extendValOfFactors_naturality {Y : Cᵒᵖ} (f : X ⟶ Y) (a : M'.obj X) (
   rw [← P.map_comp_apply, map_extendValOfFactors hP α β hfac a b (f ≫ g) mm hm',
     map_extendValOfFactors hP α β hfac (X := Y) (M'.map f a) (N.map f b) g mm hm, N.map_comp_apply]
 
-/-- **The extension of a bilinear map along a locally surjective morphism through which it
-factors.** -/
+/-- The extension of a bilinear map along a locally surjective morphism through which it factors. -/
 noncomputable def extendOfFactors : BilinearMap M' N P where
   app X :=
     AddMonoidHom.mk' (fun a => AddMonoidHom.mk' (fun b => extendValOfFactors hP α β hfac a b)
@@ -421,7 +385,7 @@ lemma extendVal_app (m₀ : M.obj X) (b : N.obj X) :
     extendVal hP α β (α.app X m₀) b = β.app X m₀ b :=
   extendValOfFactors_app hP α β _ m₀ b
 
-/-- **The extension of a bilinear map along a locally bijective morphism.** -/
+/-- The extension of a bilinear map along a locally bijective morphism. -/
 noncomputable def extend : BilinearMap M' N P :=
   extendOfFactors hP α β (factors_of_isLocallyInjective hP.isSeparated α β)
 
@@ -443,10 +407,8 @@ section Equiv
 variable (hP : Presheaf.IsSheaf J P.presheaf)
 include hP
 
-/-- **Bilinear maps into a sheaf do not see a local bijection in the first variable.**
-Restriction along a locally injective and locally surjective morphism `α : M ⟶ M'` is a
-bijection from bilinear maps out of `M'` to bilinear maps out of `M`, when the target is a
-sheaf. -/
+/-- The bijection between bilinear maps `M' × N ⟶ P` and `M × N ⟶ P`, for a sheaf `P` and a locally
+bijective morphism `M ⟶ M'`. -/
 noncomputable def compLeftEquiv (α : M ⟶ M')
     [PresheafOfModules.IsLocallySurjective J α]
     [PresheafOfModules.IsLocallyInjective J α] :
@@ -463,7 +425,8 @@ lemma compLeftEquiv_apply (α : M ⟶ M')
     [PresheafOfModules.IsLocallyInjective J α] (β' : BilinearMap M' N P) :
     compLeftEquiv (N := N) hP α β' = β'.compLeft α := rfl
 
-/-- **Bilinear maps into a sheaf do not see a local bijection in the second variable.** -/
+/-- The bijection between bilinear maps `M × N' ⟶ P` and `M × N ⟶ P`, for a sheaf `P` and a locally
+bijective morphism `N ⟶ N'`. -/
 noncomputable def compRightEquiv (α : N ⟶ N')
     [PresheafOfModules.IsLocallySurjective J α]
     [PresheafOfModules.IsLocallyInjective J α] :

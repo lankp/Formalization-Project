@@ -28,15 +28,14 @@ its full subcategories `D_qc(X)`, `D^b_qc(X)`, `D^-_coh(X)`, `D^b_coh(X)`, `Perf
 The definitions are in
 `AlgebraicSpace/DerivedCategoriesOfSpaces/DerivedCategory/Defs.lean`, which this file
 imports; they are built from AxiomMath's (the import list
-`scripts/axiommath/spaces-imports.txt`), and each is compared with its source in
-`results/AXIOMMATH_MAP.md`, A.0 and A.3.  This file proves their first properties.
+`scripts/axiommath/spaces-imports.txt`).  This file proves their first properties.
 
 ## The model
 
 The base is fixed once and for all: `B : BigFppfSite.{u}` (Stacks 021R), a scheme `S`
 with `hS : B.Contains S`, and algebraic spaces are objects of `AlgebraicSpaces B S hS`
-(Stacks 025Y, 02X2).  `D X` is AxiomMath's canonical model of `D(𝒪_X)`
-(`results/AXIOMMATH_MAP.md`, A.0): the derived category, at `HasDerivedCategory.standard`, of the
+(Stacks 025Y, 02X2).  `D X` is AxiomMath's canonical model of `D(𝒪_X)`:
+the derived category, at `HasDerivedCategory.standard`, of the
 sheaves of modules over the structure sheaf of the small étale ringed topos of `X`.  It is
 written in the spelling `SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)` in
 which AxiomMath states `Lf^*`, `Rf_*`, `⊗^L` and `Lf^* ⊣ Rf_*`; it is definitionally the
@@ -114,7 +113,7 @@ theorem cohomologySupportedOn_iff_supp_subset (X : AlgebraicSpaces B S hS)
 
 /-- The scheme underlying `baseObject B S hS` is `S`, hence affine when `S` is. -/
 instance isAffine_baseObject (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    [IsAffine S] : IsAffine ((BigFppfOver.toScheme B S hS).obj (BigFppfOver.terminalObj B S hS)) :=
+    [IsAffine S] : IsAffine ((BigFppfOver.toScheme B S hS).obj (baseObject B S hS)) :=
   inferInstanceAs (IsAffine S)
 
 instance (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :

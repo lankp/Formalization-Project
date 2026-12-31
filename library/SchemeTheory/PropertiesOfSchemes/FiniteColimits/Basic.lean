@@ -2,53 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteColimits/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Basic.Finite.Sum
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Mathlib.CategoryTheory.Comma.StructuredArrow.Small
+public import Mathlib.AlgebraicGeometry.Modules.Presheaf
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
 public import Mathlib.CategoryTheory.ObjectProperty.FiniteLimits
-public import Mathlib.CategoryTheory.ObjectProperty.Ind
-public import Mathlib.CategoryTheory.ObjectProperty.Small
-public import Mathlib.CategoryTheory.Presentable.Directed
-public import Preliminaries.Categories.FilteredCardIndex.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
-public import Mathlib.CategoryTheory.ObjectProperty.ContainsZero
-public import Mathlib.CategoryTheory.ObjectProperty.FiniteProducts
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationCokernel
+public import Mathlib.CategoryTheory.Sites.EpiMono
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
 public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
 public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationCokernel
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 
 /-!
-# Finite presentation of sheaves of modules is closed under finite colimits
+# Finite colimits of modules of finite presentation
 
-The property `SheafOfModules.isFinitePresentation` of sheaves of modules on the site of opens
-of a topological space, and in particular of `𝒪_X`-modules on a scheme, is closed under finite
-colimits. Consequently the canonical diagram of finitely presented `𝒪_X`-modules over a fixed
-`𝒪_X`-module is filtered, as in [Stacks, Tag 01PJ].
+## Main definitions
+
+* `DCAG.QuasicoherentFiniteColimits.coprodPresentation`: the presentation of `M ⨿ N` given by
+  presentations of `M` and `N`
 
 ## Main results
 
-* `DCAG.QuasicoherentFiniteColimits.coprodPresentation`: a coproduct of two presentations of sheaves
-  of modules is a presentation of their coproduct, finite when both are finite.
-* `DCAG.QuasicoherentFiniteColimits.isFinitePresentation_coprod`: a coproduct of two finitely
-  presented sheaves of modules on an arbitrary site is finitely presented.
-* `DCAG.QuasicoherentFiniteColimits.isClosedUnderFiniteColimits_isFinitePresentation`: on the site
-  of
-  opens of a topological space, `SheafOfModules.isFinitePresentation` is closed under finite
+* `DCAG.QuasicoherentFiniteColimits.isFinitePresentation_coprod`: the coproduct of two modules of
+  finite presentation on a site is of finite presentation.
+* `DCAG.QuasicoherentFiniteColimits.isClosedUnderFiniteColimits_isFinitePresentation`: on a
+  topological space, and so on a scheme, modules of finite presentation are closed under finite
   colimits.
-* `DCAG.QuasicoherentFiniteColimits.isClosedUnderFiniteColimits_scheme`: the same for the
-  `𝒪_X`-modules
-  of a scheme, proposition (1) of [Stacks, Tag 01PJ].
 
 ## References
 
 * [Stacks Project, Tag 01PJ](https://stacks.math.columbia.edu/tag/01PJ)
-* [Stacks Project, Tag 01PK](https://stacks.math.columbia.edu/tag/01PK)
 * [Stacks Project, Tag 0H96](https://stacks.math.columbia.edu/tag/0H96)
 -/
 
@@ -62,22 +54,24 @@ namespace DCAG.QuasicoherentFiniteColimits
 
 section General
 
-variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasBinaryCoproducts C]
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 
-/-- The coproduct of two composable pairs with zero composites has zero composite. -/
+/-- The coproduct of two composites that are zero is zero. -/
 theorem coprod_map_comp_eq_zero {P₁ B₁ Q₁ P₂ B₂ Q₂ : C} {f₁ : P₁ ⟶ B₁} {g₁ : B₁ ⟶ Q₁}
-    {f₂ : P₂ ⟶ B₂} {g₂ : B₂ ⟶ Q₂} (h₁ : f₁ ≫ g₁ = 0) (h₂ : f₂ ≫ g₂ = 0) :
+    {f₂ : P₂ ⟶ B₂} {g₂ : B₂ ⟶ Q₂} [HasBinaryCoproduct P₁ P₂]
+    [HasBinaryCoproduct B₁ B₂] [HasBinaryCoproduct Q₁ Q₂] (h₁ : f₁ ≫ g₁ = 0) (h₂ : f₂ ≫ g₂ = 0) :
     coprod.map f₁ f₂ ≫ coprod.map g₁ g₂ = 0 := by
   apply coprod.hom_ext <;> simp [h₁, h₂]
 
-/-- The coproduct of two cokernel diagrams is a cokernel diagram. -/
+/-- The coproduct of two cokernels is a cokernel. -/
 noncomputable def isColimitCokernelCoforkCoprodMap {P₁ B₁ Q₁ P₂ B₂ Q₂ : C} {f₁ : P₁ ⟶ B₁}
     {g₁ : B₁ ⟶ Q₁} {f₂ : P₂ ⟶ B₂} {g₂ : B₂ ⟶ Q₂} {h₁ : f₁ ≫ g₁ = 0} {h₂ : f₂ ≫ g₂ = 0}
+    [HasBinaryCoproduct P₁ P₂] [HasBinaryCoproduct B₁ B₂] [HasBinaryCoproduct Q₁ Q₂]
     (c₁ : IsColimit (CokernelCofork.ofπ g₁ h₁)) (c₂ : IsColimit (CokernelCofork.ofπ g₂ h₂)) :
     IsColimit (CokernelCofork.ofπ (f := coprod.map f₁ f₂) (coprod.map g₁ g₂)
       (coprod_map_comp_eq_zero h₁ h₂)) := by
   refine CokernelCofork.IsColimit.ofπ _ _
-    (fun {T} t ht => coprod.desc
+    (fun {T} t ht ↦ coprod.desc
       (c₁.desc (CokernelCofork.ofπ (coprod.inl ≫ t) ?_))
       (c₂.desc (CokernelCofork.ofπ (coprod.inr ≫ t) ?_))) ?_ ?_
   · simpa using (coprod.inl : P₁ ⟶ P₁ ⨿ P₂) ≫= ht
@@ -102,6 +96,30 @@ noncomputable def isColimitCokernelCoforkCoprodMap {P₁ B₁ Q₁ P₂ B₂ Q�
         WalkingParallelPair.one).symm
       simpa using (coprod.inr : B₂ ⟶ B₁ ⨿ B₂) ≫= hm
 
+/-- The coproduct of two composites that are zero is zero, also when the coproducts of the sources
+and of the middle terms are replaced by isomorphic objects. -/
+theorem coprod_map_comp_eq_zero_of_iso {P₁ B₁ Q₁ P₂ B₂ Q₂ P B : C} {f₁ : P₁ ⟶ B₁} {g₁ : B₁ ⟶ Q₁}
+    {f₂ : P₂ ⟶ B₂} {g₂ : B₂ ⟶ Q₂} [HasBinaryCoproduct P₁ P₂] [HasBinaryCoproduct B₁ B₂]
+    [HasBinaryCoproduct Q₁ Q₂] (e : P₁ ⨿ P₂ ≅ P) (d : B₁ ⨿ B₂ ≅ B) (h₁ : f₁ ≫ g₁ = 0)
+    (h₂ : f₂ ≫ g₂ = 0) :
+    (e.inv ≫ coprod.map f₁ f₂ ≫ d.hom) ≫ d.inv ≫ coprod.map g₁ g₂ = 0 := by
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  rw [coprod_map_comp_eq_zero h₁ h₂, comp_zero]
+
+/-- The coproduct of two cokernels is a cokernel, also when the coproducts of the sources and of the
+middle terms are replaced by isomorphic objects. -/
+noncomputable def isColimitCokernelCoforkCoprodMapOfIso {P₁ B₁ Q₁ P₂ B₂ Q₂ P B : C} {f₁ : P₁ ⟶ B₁}
+    {g₁ : B₁ ⟶ Q₁} {f₂ : P₂ ⟶ B₂} {g₂ : B₂ ⟶ Q₂} {h₁ : f₁ ≫ g₁ = 0} {h₂ : f₂ ≫ g₂ = 0}
+    [HasBinaryCoproduct P₁ P₂] [HasBinaryCoproduct B₁ B₂] [HasBinaryCoproduct Q₁ Q₂]
+    (c₁ : IsColimit (CokernelCofork.ofπ g₁ h₁)) (c₂ : IsColimit (CokernelCofork.ofπ g₂ h₂))
+    (e : P₁ ⨿ P₂ ≅ P) (d : B₁ ⨿ B₂ ≅ B) :
+    IsColimit (CokernelCofork.ofπ (f := e.inv ≫ coprod.map f₁ f₂ ≫ d.hom)
+      (d.inv ≫ coprod.map g₁ g₂) (coprod_map_comp_eq_zero_of_iso e d h₁ h₂)) :=
+  CokernelCofork.isColimitOfIsColimitOfIff (isColimitCokernelCoforkCoprodMap c₁ c₂)
+    (e.inv ≫ coprod.map f₁ f₂ ≫ d.hom) d.symm fun W φ ↦ by
+      simp only [Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc]
+      exact ⟨fun h ↦ by rw [h, comp_zero], fun h ↦ (cancel_epi e.inv).1 (by simpa using h)⟩
+
 end General
 
 section Presentations
@@ -109,16 +127,13 @@ section Presentations
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
   [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- The two legs of a presentation of `M ⨿ N` built from presentations of `M` and of `N`:
-the free sheaf of modules on the sum of the two generator types maps onto `M ⨿ N`. -/
+/-- The map from the free module on the generators of `M` and `N` to `M ⨿ N`. -/
 noncomputable def coprodPresentationπ {M N : SheafOfModules.{w} R}
     (P : M.Presentation) (Q : N.Presentation) :
     free (R := R) (P.generators.I ⊕ Q.generators.I) ⟶ M ⨿ N :=
   (freeSumIso P.generators.I Q.generators.I).inv ≫ coprod.map P.generators.π Q.generators.π
 
-/-- The relations leg of the presentation of `M ⨿ N` built from presentations of `M` and of `N`:
-the free sheaf of modules on the sum of the two relation types maps to the free sheaf of modules
-on the sum of the two generator types. -/
+/-- The map from the free module on the relations of `M` and `N` to that on the generators. -/
 noncomputable def coprodPresentationRel {M N : SheafOfModules.{w} R}
     (P : M.Presentation) (Q : N.Presentation) :
     free (R := R) (P.relations.I ⊕ Q.relations.I) ⟶
@@ -128,37 +143,22 @@ noncomputable def coprodPresentationRel {M N : SheafOfModules.{w} R}
       ((freeHomEquiv _).symm Q.relations.s ≫ kernel.ι Q.generators.π) ≫
     (freeSumIso P.generators.I Q.generators.I).hom
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance synthesis for zero morphisms and coproducts of sheaves of modules is heavy
-/-- The relations leg composed with the generators leg of the presentation of `M ⨿ N` is
-zero. -/
+/-- The composite of `coprodPresentationRel` and `coprodPresentationπ` is zero. -/
 theorem coprodPresentationRel_comp_π {M N : SheafOfModules.{w} R}
     (P : M.Presentation) (Q : N.Presentation) :
-    coprodPresentationRel P Q ≫ coprodPresentationπ P Q = 0 := by
-  dsimp only [coprodPresentationRel, coprodPresentationπ]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  rw [coprod_map_comp_eq_zero (by simp) (by simp), comp_zero]
+    coprodPresentationRel P Q ≫ coprodPresentationπ P Q = 0 :=
+  coprod_map_comp_eq_zero_of_iso _ _ (by simp) (by simp)
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance synthesis for the cokernel and coproduct structure of sheaves of modules is heavy
-/-- The presentation of `M ⨿ N` built from presentations of `M` and of `N`: if `M` is the
-cokernel of a map `free ι₁ ⟶ free σ₁` and `N` the cokernel of `free ι₂ ⟶ free σ₂`, then `M ⨿ N`
-is the cokernel of the induced map `free (ι₁ ⊕ ι₂) ⟶ free (σ₁ ⊕ σ₂)`. -/
+/-- The presentation of `M ⨿ N` given by presentations of `M` and `N`: its generators and relations
+are those of the two together. -/
 noncomputable def coprodPresentation {M N : SheafOfModules.{w} R}
     (P : M.Presentation) (Q : N.Presentation) : (M ⨿ N).Presentation :=
   presentationOfIsCokernelFree (coprodPresentationRel P Q) (coprodPresentationπ P Q)
-    (coprodPresentationRel_comp_π P Q) <| by
-  refine CokernelCofork.isColimitOfIsColimitOfIff
-    (isColimitCokernelCoforkCoprodMap P.isColimit Q.isColimit)
-    (coprodPresentationRel P Q) (freeSumIso P.generators.I Q.generators.I).symm ?_
-  intro W φ
-  dsimp only [coprodPresentationRel, Iso.symm_hom]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  refine ⟨fun h => ?_, fun h => ?_⟩
-  · rw [h, comp_zero]
-  · exact (cancel_epi (freeSumIso P.relations.I Q.relations.I).inv).1 (by simpa using h)
+    (coprodPresentationRel_comp_π P Q)
+    (isColimitCokernelCoforkCoprodMapOfIso P.isColimit Q.isColimit
+      (freeSumIso P.relations.I Q.relations.I) (freeSumIso P.generators.I Q.generators.I))
 
-/-- A coproduct of two finite presentations is a finite presentation. -/
+/-- The presentation of `M ⨿ N` given by finite presentations is finite. -/
 instance coprodPresentation_isFinite {M N : SheafOfModules.{w} R}
     (P : M.Presentation) (Q : N.Presentation) [P.IsFinite] [Q.IsFinite] :
     (coprodPresentation P Q).IsFinite := by
@@ -169,8 +169,8 @@ instance coprodPresentation_isFinite {M N : SheafOfModules.{w} R}
   exact ⟨⟨inferInstanceAs (Finite (P.generators.I ⊕ Q.generators.I))⟩,
     ⟨inferInstanceAs (Finite (P.relations.I ⊕ Q.relations.I))⟩⟩
 
-/-- The image of a finite presentation under a colimit-preserving functor taking the unit sheaf
-to the unit sheaf is again finite. -/
+/-- The image of a finite presentation under a functor that preserves colimits and the unit is
+finite. -/
 theorem presentation_map_isFinite {D : Type u₂} [Category.{v₂} D] {K : GrothendieckTopology D}
     {S : Sheaf K RingCat.{w}} [HasSheafify K AddCommGrpCat.{w}]
     [K.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -194,7 +194,7 @@ variable {C : Type u} [Category.{v} C] [HasBinaryProducts C]
   [∀ V : C, HasSheafify (J.over V) AddCommGrpCat.{w}]
   [∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- A sheaf of modules with a global finite presentation is of finite presentation. -/
+/-- A module with a finite presentation is of finite presentation. -/
 theorem isFinitePresentation_of_presentation {M : SheafOfModules.{w} R}
     (P : M.Presentation) [P.IsFinite] : M.IsFinitePresentation := by
   refine IsFinitePresentation.mk ⟨P.quasicoherentData, ?_⟩
@@ -204,13 +204,12 @@ theorem isFinitePresentation_of_presentation {M : SheafOfModules.{w} R}
   dsimp only [Presentation.quasicoherentData]
   exact presentation_map_isFinite P (T := pushforward (𝟙 (R.over x))) (η := Iso.refl _)
 
-/-- A finite free sheaf of modules is of finite presentation. -/
+/-- A finite free module is of finite presentation. -/
 instance isFinitePresentation_free (I : Type w) [Finite I] :
     (free (R := R) I).IsFinitePresentation :=
   isFinitePresentation_of_presentation (DCAG.SheafOfModules.Site.freePresentation I)
 
-/-- Over an object of the site where both `M` and `N` carry a finite presentation, so does
-`M ⨿ N`. -/
+/-- If `M` and `N` have finite presentations over `U`, then so has `M ⨿ N`. -/
 theorem exists_finitePresentation_coprod_over (M N : SheafOfModules.{w} R) (U : C)
     (P : (M.over U).Presentation) [P.IsFinite] (Q : (N.over U).Presentation) [Q.IsFinite] :
     ∃ S : ((M ⨿ N).over U).Presentation, S.IsFinite := by
@@ -219,8 +218,8 @@ theorem exists_finitePresentation_coprod_over (M N : SheafOfModules.{w} R) (U : 
     DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits U
   exact ⟨(coprodPresentation P Q).ofIsIso (PreservesColimitPair.iso T M N).hom, inferInstance⟩
 
-/-- The objects of the site over which `M ⨿ N` carries a finite presentation cover the final
-object. -/
+/-- For `M` and `N` of finite presentation, the objects over which `M ⨿ N` has a finite presentation
+cover the final object. -/
 theorem coversTop_finitePresentation_coprod (M N : SheafOfModules.{w} R)
     [M.IsFinitePresentation] [N.IsFinitePresentation] :
     J.CoversTop (Subtype.val :
@@ -246,7 +245,7 @@ theorem coversTop_finitePresentation_coprod (M N : SheafOfModules.{w} R)
   exact (Sieve.mem_ofObjects_iff _ _).2
     ⟨⟨W, exists_finitePresentation_coprod_over M N W PW QW⟩, ⟨𝟙 W⟩⟩
 
-/-- A coproduct of two finitely presented sheaves of modules is finitely presented. -/
+/-- The coproduct of two modules of finite presentation is of finite presentation. -/
 instance isFinitePresentation_coprod (M N : SheafOfModules.{w} R)
     [M.IsFinitePresentation] [N.IsFinitePresentation] : (M ⨿ N).IsFinitePresentation := by
   classical
@@ -254,8 +253,8 @@ instance isFinitePresentation_coprod (M N : SheafOfModules.{w} R)
     ⟨{ I := { U : C // ∃ S : ((M ⨿ N).over U).Presentation, S.IsFinite }
        X := Subtype.val
        coversTop := coversTop_finitePresentation_coprod M N
-       presentation := fun i => i.2.choose },
-     QuasicoherentData.IsFinitePresentation.mk fun i => i.2.choose_spec⟩
+       presentation := fun i ↦ i.2.choose },
+     QuasicoherentData.IsFinitePresentation.mk fun i ↦ i.2.choose_spec⟩
 
 end Locality
 
@@ -266,7 +265,7 @@ open TopologicalSpace
 variable {X : Type u} [TopologicalSpace X]
   {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
 
-/-- The finitely presented sheaves of modules contain a zero object. -/
+/-- The zero module is of finite presentation. -/
 instance containsZero_isFinitePresentation :
     (SheafOfModules.isFinitePresentation R).ContainsZero := by
   refine ⟨cokernel (𝟙 (free (R := R) PUnit.{u + 1})), ?_, ?_⟩
@@ -274,7 +273,7 @@ instance containsZero_isFinitePresentation :
       (colimit.isColimit (parallelPair (𝟙 (free (R := R) PUnit.{u + 1})) 0))
   · exact DCAG.SheafOfModules.isFinitePresentation_cokernel (𝟙 _)
 
-/-- Finite presentation is closed under binary coproducts. -/
+/-- Modules of finite presentation are closed under binary coproducts. -/
 instance isClosedUnderBinaryCoproducts_isFinitePresentation :
     (SheafOfModules.isFinitePresentation R).IsClosedUnderBinaryCoproducts := by
   refine ObjectProperty.IsClosedUnderColimitsOfShape.mk' ?_
@@ -285,7 +284,7 @@ instance isClosedUnderBinaryCoproducts_isFinitePresentation :
     (HasColimit.isoOfNatIso (diagramIsoPair F)).symm
     (isFinitePresentation_coprod (F.obj ⟨WalkingPair.left⟩) (F.obj ⟨WalkingPair.right⟩))
 
-/-- Finite presentation is closed under coequalizers. -/
+/-- Modules of finite presentation are closed under coequalizers. -/
 instance isClosedUnderCoequalizers_isFinitePresentation :
     (SheafOfModules.isFinitePresentation R).IsClosedUnderColimitsOfShape
       WalkingParallelPair := by
@@ -304,31 +303,30 @@ instance isClosedUnderCoequalizers_isFinitePresentation :
       F.map WalkingParallelPairHom.right) 0))).symm.trans ?_
   exact (HasColimit.isoOfNatIso (diagramIsoParallelPair F)).symm
 
-/-- Finite presentation is closed under finite coproducts. -/
+/-- Modules of finite presentation are closed under finite coproducts. -/
 instance isClosedUnderFiniteCoproducts_isFinitePresentation :
     (SheafOfModules.isFinitePresentation R).IsClosedUnderFiniteCoproducts :=
   ObjectProperty.IsClosedUnderFiniteCoproducts.mk'
 
-/-- [Stacks, Tag 01PJ], proposition (1): the property of being a finitely presented sheaf of
-modules on the site of opens of a topological space is closed under finite colimits. -/
+/-- Modules of finite presentation on a topological space are closed under finite colimits ([Stacks,
+Tag 01PJ] (1)). -/
 instance isClosedUnderFiniteColimits_isFinitePresentation :
     (SheafOfModules.isFinitePresentation R).IsClosedUnderFiniteColimits := by
   have hA : HasColimitsOfShape WalkingParallelPair (SheafOfModules.{u} R) := inferInstance
   have h₁ : PreservesFiniteCoproducts (SheafOfModules.isFinitePresentation R).ι :=
-    ⟨fun _ => PreservesFiniteCoproducts.of_preserves_binary_and_initial _ _⟩
+    ⟨fun _ ↦ PreservesFiniteCoproducts.of_preserves_binary_and_initial _ _⟩
   have h₂ : HasFiniteColimits (SheafOfModules.isFinitePresentation R).FullSubcategory :=
     hasFiniteColimits_of_hasCoequalizers_and_finite_coproducts
   have h₃ : PreservesFiniteColimits (SheafOfModules.isFinitePresentation R).ι :=
     preservesFiniteColimits_of_preservesCoequalizers_and_finiteCoproducts _
-  exact ⟨fun _ _ _ => (SheafOfModules.isFinitePresentation R)
+  exact ⟨fun _ _ _ ↦ (SheafOfModules.isFinitePresentation R)
     |>.isClosedUnderColimitsOfShape_of_preservesColimitsOfShape_ι _⟩
 
 end Space
 
 section Scheme
 
-/-- [Stacks, Tag 01PJ], proposition (1), on a scheme: the property of being a finitely presented
-`𝒪_X`-module is closed under finite colimits. -/
+/-- Modules of finite presentation on a scheme are closed under finite colimits. -/
 instance isClosedUnderFiniteColimits_scheme (X : AlgebraicGeometry.Scheme.{u}) :
     (SheafOfModules.isFinitePresentation X.ringCatSheaf).IsClosedUnderFiniteColimits :=
   isClosedUnderFiniteColimits_isFinitePresentation
@@ -336,5 +334,3 @@ instance isClosedUnderFiniteColimits_scheme (X : AlgebraicGeometry.Scheme.{u}) :
 end Scheme
 
 end DCAG.QuasicoherentFiniteColimits
-
-end

@@ -2,25 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposPullbackUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ToposTerminalSections
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.ToposTerminalSections
 
 /-!
-# The pullback of the structure sheaf along a morphism of ringed topoi
+# The pullback of the structure sheaf
 
-Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi. The pullback of
-sheaves of modules `f^* = O_C ⊗_{f⁻¹O_D} f⁻¹(-)` of Stacks 03D6 part (2) carries the structure
-sheaf of the target to the structure sheaf of the source, i.e. `f^*O_D ≅ O_C`.
+Let `f : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi.
 
-## Main results
+## Main definitions
 
-* `DCAG.Sheaves.RingedToposModules.pullbackModulesObjUnitIso`: the pullback of the structure
-  sheaf of the target along a morphism of ringed topoi is the structure sheaf of the source.
+* `DCAG.Sheaves.RingedToposModules.pullbackModulesObjUnitIso`: the isomorphism `f^*O_D ≅ O_C`.
 -/
 
 @[expose] public section
@@ -31,11 +27,7 @@ universe w w' v u v' u'
 
 namespace CategoryTheory.Functor.CorepresentableBy
 
-/-- **The comparison morphism of two corepresenting objects, characterised.**  If `e` and `e'`
-corepresent one functor `F` by `Y` and `Y'`, then composing the comparison isomorphism
-`Y ≅ Y'` with a morphism `q : Y' ⟶ Z` is transporting `q` along the two bijections:
-
-`(e.uniqueUpToIso e').hom ≫ q = e.homEquiv.symm (e'.homEquiv q)`. -/
+/-- The comparison morphism of two corepresenting objects, characterised. -/
 @[ega "0 8.1.11" "partial"]
 theorem uniqueUpToIso_hom_comp {C : Type u} [Category.{v} C] {F : C ⥤ Type v} {Y Y' : C}
     (e : F.CorepresentableBy Y) (e' : F.CorepresentableBy Y') {Z : C} (q : Y' ⟶ Z) :
@@ -59,9 +51,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- Morphisms from the free sheaf of modules of rank one over `O_D` into the direct image of a
-sheaf of `O_C`-modules `N` are the global sections of `N`, i.e. the morphisms from the terminal
-sheaf into the underlying sheaf of sets of `N`. -/
+/-- The morphisms `O_D ⟶ f_*N` are the global sections of `N`. -/
 noncomputable def pushforwardModulesUnitHomEquiv (f : RingedToposHom X Y)
     (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ⟶
@@ -91,9 +81,7 @@ lemma pushforwardModulesUnitHomEquiv_comp (f : RingedToposHom X Y)
       (unitTerminalHomEquiv (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)
         ((pushforwardModules f).obj N) b))
 
-/-- The pullback of the free sheaf of modules of rank one over `O_D` corepresents the functor
-corepresented by the free sheaf of modules of rank one over `O_C`, through the adjunction of
-Stacks 03D7 and `pushforwardModulesUnitHomEquiv`. -/
+/-- The pullback of the structure sheaf of the target corepresents the global sections functor. -/
 noncomputable def pullbackModulesObjUnitCorepresentableBy (f : RingedToposHom X Y) :
     (coyoneda.obj
         (op (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))).CorepresentableBy
@@ -113,10 +101,7 @@ noncomputable def pullbackModulesObjUnitCorepresentableBy (f : RingedToposHom X 
           (pushforwardModulesUnitHomEquiv f N
             ((pullbackAdjPushforwardModules f).homEquiv _ N h)) q))
 
-/-- **The pullback of the structure sheaf is the structure sheaf**: for a morphism of ringed
-topoi `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` the pullback `f^*O_D = O_C ⊗_{f⁻¹O_D} f⁻¹O_D` of
-Stacks 03D6 part (2) is canonically isomorphic to `O_C`, both sheaves of modules being read as
-the free module of rank one over the respective structure sheaf. -/
+/-- The pullback of the structure sheaf is the structure sheaf: `f^*O_D ≅ O_C`. -/
 noncomputable def pullbackModulesObjUnitIso (f : RingedToposHom X Y) :
     SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ≅
       (f.pullbackModules).obj (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) :=
@@ -125,10 +110,8 @@ noncomputable def pullbackModulesObjUnitIso (f : RingedToposHom X Y) :
       (op (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))))
     (pullbackModulesObjUnitCorepresentableBy f)
 
-/-- **The inverse image of the structure sheaf, identified by its universal property**, for a
-morphism of ringed topoi: composing the comparison `1_{O_C} ⟶ f^*1_{O_D}` with a morphism out
-of `f^*1_{O_D}` gives the corepresentability bijection of
-`DCAG.Sheaves.RingedToposModules.pullbackModulesObjUnitCorepresentableBy`. -/
+/-- The composition of `O_C ⟶ f^*O_D` with a morphism out of `f^*O_D` is the morphism of the same
+global section. -/
 theorem pullbackModulesObjUnitIso_hom_comp (f : RingedToposHom X Y)
     (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (q : f.pullbackModules.obj

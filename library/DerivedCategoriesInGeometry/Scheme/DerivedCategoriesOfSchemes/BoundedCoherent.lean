@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
 public import SchemeTheory.CohomologyOfSchemes.Duality.ExtensionZeroCoherent.DeligneSystemHom
 

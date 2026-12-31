@@ -2,29 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/Limits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Descent along a directed inverse system of schemes
 
 A directed inverse system of quasi-compact and quasi-separated schemes with affine transition
-morphisms, together with a chosen limit and a chosen index, is the standing situation for
-descent along such a system.
+morphisms, together with a chosen limit and a chosen index, is the standing situation for descent
+along such a system.
 
 ## Main definitions
 
 * `AlgebraicGeometry.DescentSituation` is the standing situation for descent along a directed
   inverse system of schemes with affine transition morphisms.
-
-## Implementation notes
-
-The inverse system is represented by a functor from the opposite of the directed preorder. Its
-chosen limiting scheme, projections, and their naturality are bundled as a limit cone.
 
 ## References
 
@@ -36,13 +31,8 @@ chosen limiting scheme, projections, and their naturality are bundled as a limit
 universe v u
 
 open CategoryTheory CategoryTheory.Limits in
-/-- A directed inverse system of quasi-compact and quasi-separated schemes whose transition
-morphisms are affine, equipped with a chosen limit cone and a chosen index.
-
-The index universe `v` is not bounded here, so a large index preorder is admitted, whose
-categorical limit in `Scheme.{u}` need not be the limit of the source's directed set.
-Situation 086P, whose index is a set, is `AlgebraicGeometry.SmallDescentSituation`, which adds
-`Small.{u} I`. -/
+/-- A directed inverse system of quasi-compact and quasi-separated schemes with affine transition
+morphisms, with a chosen limit cone and a chosen index. The index universe is free. -/
 @[stacks 09RD, sga "6 IV 3.2"]
 structure AlgebraicGeometry.DescentSituation (I : Type v) [Preorder I]
     [IsDirected I (· ≤ ·)] where

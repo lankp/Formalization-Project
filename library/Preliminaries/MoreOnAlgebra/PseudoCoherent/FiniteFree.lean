@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/FiniteFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -21,9 +22,9 @@ representing it.
   pseudo-coherent, Stacks 064Q (4).
 -/
 
-open CategoryTheory CategoryTheory.Limits
-
 @[expose] public section
+
+open CategoryTheory CategoryTheory.Limits
 
 namespace DCAG.PseudoCoherence
 
@@ -31,9 +32,9 @@ universe v u
 
 variable {R : Type u} [Ring R] [HasDerivedCategory (ModuleCat.{v} R)]
 
-/-- **A finite free module is pseudo-coherent.** The complex concentrated in degree `0` with
+/-- A finite free module is pseudo-coherent. The complex concentrated in degree `0` with
 value `M` is a bounded complex of finite free `R`-modules representing `M` in `D(R)`. -/
-public theorem isModulePseudoCoherent_of_finite_free (M : Type v) [AddCommGroup M] [Module R M]
+theorem isModulePseudoCoherent_of_finite_free (M : Type v) [AddCommGroup M] [Module R M]
     [Module.Finite R M] [Module.Free R M] : IsModulePseudoCoherent (R := R) M := by
   classical
   let E := (CochainComplex.singleFunctor (ModuleCat.{v} R) 0).obj (ModuleCat.of R M)
@@ -52,5 +53,3 @@ public theorem isModulePseudoCoherent_of_finite_free (M : Type v) [AddCommGroup 
     exact ⟨inferInstance, inferInstance⟩
 
 end DCAG.PseudoCoherence
-
-end

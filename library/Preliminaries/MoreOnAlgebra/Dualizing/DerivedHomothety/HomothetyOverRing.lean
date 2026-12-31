@@ -2,52 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DerivedHomothety/HomothetyOverRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomothety.Homothety
-public import Preliminaries.MoreOnAlgebra.Dualizing.DualizingDerivedHom
 
 /-!
-# The derived homothety of the adjunction over a ring
+# The homothety of a dualizing complex and restriction of scalars
 
-The biduality criterion `Dualizing.isIso_dualizingBidualityMor` of [stacks 0A7C] is stated for
-`DCAG.DerivedHom.derivedHomAdjunctionOverRing`, the derived-Hom adjunction in which the
-ring universe and the module universe are independent. Its first hypothesis is invertibility of
-the derived homothety `A ⟶ RHom_A(ω, ω)` there, and
-`Dualizing.isIso_derivedHomothety_overRing` reduces that to the same statement for the
-model-level adjunction over `ULift A`, at the image of `ω` under the inverse of the scalar
-equivalence — because `derivedHomAdjunctionOverRing` is by construction the transport of the
-model-level adjunction along that equivalence.
-
-`Dualizing.isIso_derivedHomothety_of_isDualizingComplex` settles the model-level statement from a
-dualizing hypothesis, but over `ULift A` rather than over `A`. This file closes the gap by moving
-the dualizing data itself: the inverse of the scalar equivalence is restriction of scalars along
-the ring isomorphism `ULift A ≃+* A`, so it carries a bounded complex of injective `A`-modules to
-a bounded complex of injective `ULift A`-modules with the same terms, and it carries the scalar
-homothety to the scalar homothety. The only thing to check is that the resulting square commutes:
-restriction of scalars acts on cochains by applying the functor termwise
-(`Dualizing.endomorphismComplexRestrictScalarsMap`, an isomorphism because restriction along a
-ring isomorphism is an equivalence and hence bijective on cochains), the degree-zero sources are
-identified by the additive isomorphism induced by the ring isomorphism, and both composites send
-a scalar `a` to the cochain `a • 𝟙`.
+Let `ω` be a dualizing complex over a Noetherian ring `A`. The homothety `A ⟶ RHom_A(ω, ω)` is an
+isomorphism for the derived Hom of `A`-modules in any larger universe. This derived Hom is defined
+over `ULift A`, so the dualizing complex is restricted along the isomorphism `ULift A ≃ A`.
 
 ## Main definitions
 
-* `Dualizing.endomorphismComplexRestrictScalarsMap` — the comparison of lifted endomorphism
-  complexes induced by restriction of scalars along a ring homomorphism.
-* `Dualizing.liftedRingIsoHom` — the induced isomorphism of the degree-zero sources.
+* `Dualizing.endomorphismComplexRestrictScalarsMap`: the map of endomorphism complexes given by the
+  restriction of scalars.
+* `Dualizing.liftedRingIsoHom`: a ring isomorphism as an isomorphism of the groups in degree zero.
 
 ## Main results
 
-* `Dualizing.homothety_restrictScalars` — restriction of scalars along a ring isomorphism carries
-  the scalar homothety to the scalar homothety.
-* `Dualizing.quasiIso_homothety_restrictScalars` — hence the two scalar homotheties are
-  quasi-isomorphisms together.
-* `Dualizing.isIso_derivedHomothety_overRing_of_isDualizingComplex` — the derived homothety of
-  the adjunction of [stacks 0A63] at a dualizing complex is invertible. This is the first
-  hypothesis of the biduality criterion of [stacks 0A7C].
+* `Dualizing.homothety_restrictScalars`: the restriction of scalars commutes with the homotheties.
+* `Dualizing.isIso_derivedHomothety_overRing_of_isDualizingComplex`: the statement above.
 
 ## References
 
@@ -67,14 +45,11 @@ universe w x u v
 
 namespace Dualizing
 
-/-! ### Restriction of scalars along a ring isomorphism -/
-
 section RestrictScalars
 
 variable {R : Type w} {S : Type x} [CommRing R] [CommRing S] (e : S ≃+* R)
 
-/-- Restriction of scalars along a ring homomorphism acts on cochains termwise, and so induces a
-map of lifted endomorphism complexes. -/
+/-- The map from the endomorphism complex of `I` to that of its restriction of scalars along `e`. -/
 def endomorphismComplexRestrictScalarsMap (I : CochainComplex (ModuleCat.{max w x} R) ℤ) :
     liftedEndomorphismComplex I ⟶
       liftedEndomorphismComplex
@@ -94,8 +69,8 @@ def endomorphismComplexRestrictScalarsMap (I : CochainComplex (ModuleCat.{max w 
     exact ULift.ext (CochainComplex.HomComplex.δ_map n m z.down
       (ModuleCat.restrictScalars.{max w x} e.toRingHom))
 
-/-- Restriction of scalars along a ring *isomorphism* is an equivalence, hence bijective on
-cochains, so `Dualizing.endomorphismComplexRestrictScalarsMap` is an isomorphism. -/
+/-- For a ring isomorphism the map `Dualizing.endomorphismComplexRestrictScalarsMap` is an
+isomorphism. -/
 instance isIso_endomorphismComplexRestrictScalarsMap
     (I : CochainComplex (ModuleCat.{max w x} R) ℤ) :
     IsIso (endomorphismComplexRestrictScalarsMap e I) := by
@@ -109,8 +84,7 @@ instance isIso_endomorphismComplexRestrictScalarsMap
         Equiv.ulift.bijective
   exact HomologicalComplex.Hom.isIso_of_components _
 
-/-- The isomorphism of the degree-zero sources of the two scalar homotheties, induced by the ring
-isomorphism. -/
+/-- The map of additive groups given by the inverse of a ring isomorphism. -/
 def liftedRingIsoHom :
     AddCommGrpCat.of (ULift.{max w x} R) ⟶ AddCommGrpCat.of (ULift.{max w x} S) :=
   AddCommGrpCat.ofHom
@@ -118,17 +92,15 @@ def liftedRingIsoHom :
       map_zero' := by ext; simp
       map_add' := fun _ _ ↦ by ext; simp }
 
-/-- The map `Dualizing.liftedRingIsoHom e`, induced by the ring isomorphism `e`, is an
-isomorphism. -/
+/-- The map `Dualizing.liftedRingIsoHom` is an isomorphism. -/
 instance isIso_liftedRingIsoHom : IsIso (liftedRingIsoHom e) := by
   apply (ConcreteCategory.isIso_iff_bijective (liftedRingIsoHom e)).mpr
   refine ⟨fun a b hab ↦ ?_, fun b ↦ ⟨ULift.up (e b.down), ?_⟩⟩
   · exact ULift.ext (e.symm.injective (congrArg ULift.down hab))
   · exact ULift.ext (e.symm_apply_apply b.down)
 
-/-- Restriction of scalars along a ring isomorphism carries the scalar homothety to the scalar
-homothety: both composites send a scalar `a` to the cochain `a • 𝟙`, the two scalar actions
-agreeing through the ring isomorphism. -/
+/-- The restriction of scalars along a ring isomorphism takes the homothety of `I` to that of the
+restriction of `I`. -/
 theorem homothety_restrictScalars (I : CochainComplex (ModuleCat.{max w x} R) ℤ) :
     homothety I ≫ endomorphismComplexRestrictScalarsMap e I =
       ((CochainComplex.singleFunctor AddCommGrpCat 0).map (liftedRingIsoHom e)) ≫
@@ -157,8 +129,8 @@ theorem homothety_restrictScalars (I : CochainComplex (ModuleCat.{max w x} R) �
   change a.down • yR = e (e.symm a.down) • yR
   rw [e.apply_symm_apply]
 
-/-- The scalar homothety of a complex and the scalar homothety of its restriction along a ring
-isomorphism are quasi-isomorphisms together: the two differ by isomorphisms on both sides. -/
+/-- If the homothety of `I` is a quasi-isomorphism, then so is that of the restriction of `I` along
+a ring isomorphism. -/
 theorem quasiIso_homothety_restrictScalars (I : CochainComplex (ModuleCat.{max w x} R) ℤ)
     (hI : QuasiIso (homothety I)) :
     QuasiIso (homothety
@@ -172,19 +144,16 @@ theorem quasiIso_homothety_restrictScalars (I : CochainComplex (ModuleCat.{max w
 
 end RestrictScalars
 
-/-! ### The derived homothety at a dualizing complex -/
-
 section Transport
 
-/-- If `ω` is a dualizing complex over `R` and `e : S ≃+* R`, then the derived homothety of any
-model-level derived-Hom adjunction over `S` is invertible at the image of `ω` under restriction
-of scalars along `e`. -/
+/-- Let `ω` be a dualizing complex over `R` and `e : S ≃+* R`. The derived homothety of the
+restriction of `ω` to `S` is an isomorphism. -/
 theorem isIso_derivedHomothety_of_restrictScalars_isDualizingComplex
     {R : Type w} {S : Type (max w x)} [CommRing R] [CommRing S] [IsNoetherianRing R]
     (e : S ≃+* R) (d : DCAG.DerivedHom.DerivedHomData S)
     (ω : DerivedCategory (ModuleCat.{max w x} R)) (hω : IsDualizingComplex ω) :
     IsIso (derivedHomothety d.toDerivedHomAdjunction
-      (DerivedCategory.Q.obj (𝟙_ (CochainComplex.KFlatHomotopyTensor.C S))) d.tensorUnitLeft
+      (DerivedCategory.Q.obj (𝟙_ (DCAG.DerivedHom.Model.Complex S))) d.tensorUnitLeft
       ((ModuleCat.restrictScalars.{max w x} e.toRingHom).mapDerivedCategory.obj ω)) := by
   let Φ : ModuleCat.{max w x} R ⥤ ModuleCat.{max w x} S :=
     ModuleCat.restrictScalars.{max w x} e.toRingHom
@@ -211,9 +180,8 @@ section OverRing
 
 variable (A : Type u) [CommRing A] [IsNoetherianRing A]
 
-/-- **The first hypothesis of the biduality criterion of [stacks 0A7C], from the dualizing
-hypothesis of [stacks 0A7B].** The derived homothety `A ⟶ RHom_A(ω, ω)` of the adjunction of
-[stacks 0A63] is invertible when `ω` is a dualizing complex. -/
+/-- For a dualizing complex `ω` over `A` the derived homothety `A ⟶ RHom_A(ω, ω)` is an isomorphism.
+-/
 theorem isIso_derivedHomothety_overRing_of_isDualizingComplex
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :
     IsIso (derivedHomothety (derivedHomAdjunctionOverRing A) (derivedTensorUnit A)
@@ -225,5 +193,3 @@ theorem isIso_derivedHomothety_overRing_of_isDualizingComplex
 end OverRing
 
 end Dualizing
-
-end

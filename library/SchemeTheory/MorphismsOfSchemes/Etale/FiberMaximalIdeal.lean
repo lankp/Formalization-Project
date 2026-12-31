@@ -2,42 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Etale/FiberMaximalIdeal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.EtaleLocal.Fiber
 
 /-!
-# Maximal ideals in the local rings of a morphism with étale fibres
+# Maximal ideals of the local rings of a morphism with étale fibres
 
-Let `f : X ⟶ S` be a morphism of schemes whose fibres are disjoint unions of spectra of finite
-separable residue-field extensions. At every point of `X`, extending the maximal ideal of the
-corresponding local ring of `S` along the stalk map gives the maximal ideal.
-
-## Main results
-
-* `AlgebraicGeometry.map_maximalIdeal_eq_of_etale_fibers` identifies the extended maximal ideal
-  with the maximal ideal.
-
-## Implementation notes
-
-An étale scheme over a field is precisely a disjoint union of spectra of finite separable field
-extensions, so the hypothesis from the source is expressed by requiring every canonical fibre
-morphism to the spectrum of the residue field to be étale. The extension of the maximal ideal is
-written as `Ideal.map` along the canonical stalk map.
-
-The proof factors through the fibre: for a morphism to the spectrum of a field which is formally
-unramified and locally of finite type, every local ring of the source has zero maximal ideal.
-Transporting this back uses the local-spectrum correspondence
-`AlgebraicGeometry.SpecToEquivOfLocalRing`: the quotient of the local ring of `X` by the extended
-maximal ideal is a local ring receiving a map from the residue field of `S`, so its spectrum maps
-into the fibre, and the correspondence identifies the induced map on local rings at the closed
-point with the quotient map.
-
-## References
-
-* [Stacks Project, Tag 0345](https://stacks.math.columbia.edu/tag/0345)
+* `AlgebraicGeometry.map_maximalIdeal_eq_of_etale_fibers`: if every fibre of `f : X ⟶ S` is étale
+  over the residue field, the extension of the maximal ideal of `𝒪_{S,f(x)}` to `𝒪_{X,x}` is the
+  maximal ideal.
 -/
 
 @[expose] public section
@@ -48,8 +25,8 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-/-- Two opposite stalk comparison isomorphisms compose to the identity: the inverse of one is,
-by proof irrelevance, the forward map of the other. -/
+/-- The isomorphisms of stalks given by `Inseparable x y` and by `Inseparable y x` are inverse to
+each other. -/
 private lemma stalkCongr_hom_comp_stalkCongr_hom {Z : TopCat.{u}}
     (F : TopCat.Presheaf CommRingCat.{u} Z) {x y : Z}
     (e₁ : Inseparable x y) (e₂ : Inseparable y x) {W : CommRingCat.{u}}
@@ -78,6 +55,43 @@ private lemma maximalIdeal_stalk_eq_bot_of_unramified
   rw [← Algebra.FormallyUnramified.map_maximalIdeal (R := (Spec (.of K)).presheaf.stalk (g x)),
     hbase, Ideal.map_bot]
 
+/-- A local homomorphism `q : 𝒪_{X,x} ⟶ Q` whose composition with `𝒪_{S,f(x)} ⟶ 𝒪_{X,x}` factors
+through `κ(f(x))` gives a morphism from `Spec Q` to the fibre, which sends the closed point to `x`.
+-/
+private lemma exists_specHom_fiber {X S : Scheme.{u}} (f : X ⟶ S) (x : X) {Q : CommRingCat.{u}}
+    [IsLocalRing Q] (q : X.presheaf.stalk x ⟶ Q) [IsLocalHom q.hom] (b : S.residueField (f x) ⟶ Q)
+    (hb : S.residue (f x) ≫ b = f.stalkMap x ≫ q) :
+    ∃ t : Spec Q ⟶ f.fiber (f x), t ≫ f.fiberι (f x) = Spec.map q ≫ X.fromSpecStalk x ∧
+      t (IsLocalRing.closedPoint Q) = f.asFiber x := by
+  let t : Spec Q ⟶ f.fiber (f x) := pullback.lift
+    (Spec.map q ≫ X.fromSpecStalk x) (Spec.map b) (by
+      rw [Category.assoc, ← Scheme.SpecMap_stalkMap_fromSpecStalk,
+        ← Spec.map_comp_assoc, ← hb, Spec.map_comp_assoc]
+      rfl)
+  have ht : t ≫ f.fiberι (f x) = Spec.map q ≫ X.fromSpecStalk x := pullback.lift_fst ..
+  refine ⟨t, ht, (f.fiberι (f x)).isEmbedding.injective (Eq.trans ?_ (f.fiberι_asFiber x).symm)⟩
+  change (t ≫ f.fiberι (f x)) (IsLocalRing.closedPoint Q) = x
+  rw [ht]
+  exact (Scheme.Hom.comp_apply (Spec.map q) (X.fromSpecStalk x) _).trans
+    (by rw [Spec_closedPoint]; exact Scheme.fromSpecStalk_closedPoint)
+
+/-- If `t : Spec Q ⟶ F` followed by `j : F ⟶ X` is the morphism given by a local homomorphism
+`q : 𝒪_{X,x} ⟶ Q`, then `q` is the composition of the homomorphisms of local rings given by `j` and
+`t`. -/
+private lemma stalkCongr_comp_stalkMap_comp_stalkClosedPointTo {X F : Scheme.{u}} (j : F ⟶ X)
+    {x : X} {Q : CommRingCat.{u}} [IsLocalRing Q] (q : X.presheaf.stalk x ⟶ Q) [IsLocalHom q.hom]
+    (t : Spec Q ⟶ F) (ht : t ≫ j = Spec.map q ≫ X.fromSpecStalk x)
+    (hx : Inseparable x (j (t (IsLocalRing.closedPoint Q)))) :
+    (X.presheaf.stalkCongr hx).hom ≫ j.stalkMap (t (IsLocalRing.closedPoint Q)) ≫
+      Scheme.stalkClosedPointTo t = q := by
+  have he : SpecToEquivOfLocalRing X Q (t ≫ j) = ⟨x, q, inferInstance⟩ := by
+    rw [ht]
+    exact (SpecToEquivOfLocalRing X Q).apply_symm_apply ⟨x, q, inferInstance⟩
+  obtain ⟨h, he⟩ := SpecToEquivOfLocalRing_eq_iff.mp he
+  change Scheme.stalkClosedPointTo (t ≫ j) = _ at he
+  rw [← Scheme.stalkClosedPointTo_comp, he]
+  exact stalkCongr_hom_comp_stalkCongr_hom X.presheaf _ _ q
+
 /-- If the maximal ideal of the local ring of the fibre at a point vanishes, then the extended
 maximal ideal at that point is the maximal ideal. -/
 private lemma map_maximalIdeal_eq_of_maximalIdeal_fiber_stalk_eq_bot
@@ -99,46 +113,24 @@ private lemma map_maximalIdeal_eq_of_maximalIdeal_fiber_stalk_eq_bot
     (Ideal.Quotient.lift _ (q.hom.comp (f.stalkMap x).hom) fun _ ha =>
       Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem _ ha))
   have hb : S.residue (f x) ≫ b = f.stalkMap x ≫ q := by ext; rfl
-  let t : Spec Q ⟶ f.fiber (f x) := pullback.lift
-    (Spec.map q ≫ X.fromSpecStalk x) (Spec.map b) (by
-      rw [Category.assoc, ← Scheme.SpecMap_stalkMap_fromSpecStalk,
-        ← Spec.map_comp_assoc, ← hb, Spec.map_comp_assoc]
-      rfl)
-  have ht : t ≫ f.fiberι (f x) = Spec.map q ≫ X.fromSpecStalk x := pullback.lift_fst ..
+  obtain ⟨t, ht, hy⟩ := exists_specHom_fiber f x q b hb
   let y := t (IsLocalRing.closedPoint Q)
-  have hy : f.fiberι (f x) y = x := by
-    change (t ≫ f.fiberι (f x)) (IsLocalRing.closedPoint Q) = x
-    rw [ht]
-    exact (Scheme.Hom.comp_apply (Spec.map q) (X.fromSpecStalk x) _).trans
-      (by rw [Spec_closedPoint]; exact Scheme.fromSpecStalk_closedPoint)
-  have hxy : Inseparable x (f.fiberι (f x) y) := .of_eq hy.symm
-  let a : X.presheaf.stalk x ⟶ Q :=
-    (X.presheaf.stalkCongr hxy).hom ≫ (f.fiberι (f x)).stalkMap y ≫ Scheme.stalkClosedPointTo t
-  have haq : a = q := by
-    have he : SpecToEquivOfLocalRing X Q (t ≫ f.fiberι (f x)) = ⟨x, q, inferInstance⟩ := by
-      rw [ht]
-      exact (SpecToEquivOfLocalRing X Q).apply_symm_apply ⟨x, q, inferInstance⟩
-    obtain ⟨h, he⟩ := SpecToEquivOfLocalRing_eq_iff.mp he
-    change Scheme.stalkClosedPointTo (t ≫ f.fiberι (f x)) = _ at he
-    dsimp only [a]
-    rw [← Scheme.stalkClosedPointTo_comp, he]
-    exact stalkCongr_hom_comp_stalkCongr_hom X.presheaf _ _ q
-  have hy' : y = f.asFiber x :=
-    (f.fiberι (f x)).isEmbedding.injective (hy.trans (f.fiberι_asFiber x).symm)
+  have hxy : Inseparable x (f.fiberι (f x) y) :=
+    .of_eq ((f.fiberι_asFiber x).symm.trans (congrArg (f.fiberι (f x)) hy.symm))
   refine le_antisymm hI fun r hr => Ideal.Quotient.eq_zero_iff_mem.mp ?_
   change q.hom r = 0
-  rw [← haq]
+  rw [← stalkCongr_comp_stalkMap_comp_stalkClosedPointTo (f.fiberι (f x)) q t ht hxy]
   have hr' := IsLocalRing.map_maximalIdeal_le ((f.fiberι (f x)).stalkMap y).hom
     (Ideal.mem_map_of_mem _ (IsLocalRing.map_maximalIdeal_le
       (X.presheaf.stalkCongr hxy).hom.hom (Ideal.mem_map_of_mem _ hr)))
-  have hfy : IsLocalRing.maximalIdeal ((f.fiber (f x)).presheaf.stalk y) = ⊥ := hy'.symm ▸ hf
+  have hfy : IsLocalRing.maximalIdeal ((f.fiber (f x)).presheaf.stalk y) = ⊥ := by
+    rwa [show y = f.asFiber x from hy]
   rw [hfy, Ideal.mem_bot] at hr'
   change (Scheme.stalkClosedPointTo t).hom _ = 0
   exact (congrArg (Scheme.stalkClosedPointTo t).hom hr').trans (map_zero _)
 
-/-- If every fibre of a scheme morphism is a disjoint union of spectra of finite separable
-extensions of the relevant residue field, then extending the maximal ideal along the stalk map
-at any point gives the maximal ideal. -/
+/-- If every fibre of `f : X ⟶ S` is étale over the residue field, the extension of the maximal
+ideal of `𝒪_{S,f(x)}` along the stalk map at `x` is the maximal ideal of `𝒪_{X,x}`. -/
 public lemma map_maximalIdeal_eq_of_etale_fibers
     {X S : Scheme.{u}} (f : X ⟶ S)
     (hfib : ∀ s : S, Etale (f.fiberToSpecResidueField s)) (x : X) :

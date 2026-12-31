@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeDifferentialStalk/Scheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,32 +10,24 @@ public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalk.Sheafify
 public import SchemeTheory.MorphismsOfSchemes.Differentials.Relative
 
 /-!
-# The stalk of the sheaf of relative differentials of a morphism of schemes
+# Stalks of the relative differentials of a morphism of schemes
 
-**For a morphism of schemes `f : X ⟶ S` and a point `x` of `X`, the stalk at `x` of the sheaf of
-relative differentials of `f` is the module of Kähler differentials of the stalk of the structural
-map of `f` at `x`,** compatibly with universal differentials.
-
-This is Stacks Tag 01V0 read at a point, for the relative differentials of a morphism of schemes:
-the sheaf of relative differentials commutes with taking stalks.
+For a morphism `f : X ⟶ S` of schemes, the stalk at `x` of the sheaf of relative differentials is
+the module of Kähler differentials of `𝒪_{X,x}` over the stalk of `f⁻¹ 𝒪_S`.
 
 ## Main definitions
 
-* `DCAG.RelativeDifferentialStalk.relativeDifferentialsStalkLinearEquiv`: the identification.
+* `DCAG.RelativeDifferentialStalk.relativeDifferentialsStalkLinearEquiv`: the isomorphism.
 
 ## Main results
 
-* `DCAG.RelativeDifferentialStalk.relativeDifferentialsStalkLinearEquiv_germ_d`: the
-  identification carries the germ of the universal relative differential of a local section of the
-  structure sheaf to the universal differential of the germ of that section.
+* `DCAG.RelativeDifferentialStalk.relativeDifferentialsStalkLinearEquiv_germ_d`: it is compatible
+  with the universal derivations.
 
-## Implementation notes
+## References
 
-The base ring of the Kähler differentials is the stalk at `x` of the *inverse image*
-`f⁻¹𝒪_S`, which is where the structural map
-`AlgebraicGeometry.inverseImageStructureMap` of `f` lives.  The same identification over the
-stalk `𝒪_{S,f x}` of the structure sheaf of `S`, that is with `Ω[𝒪_{X,x}⁄𝒪_{S,f x}]`, is
-`DCAG.RelativeDifferentialStalkMap.relativeDifferentialsStalkKaehlerEquiv`.
+* [Stacks Project, Tag 01V0](https://stacks.math.columbia.edu/tag/01V0)
+* [Stacks Project, Tag 08TE](https://stacks.math.columbia.edu/tag/08TE)
 -/
 
 @[expose] public section
@@ -50,11 +42,7 @@ namespace DCAG.RelativeDifferentialStalk
 variable {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
   [DecidableEq (OrderDual (TopologicalSpace.OpenNhds x))]
 
-/-- The stalk of the sheaf of relative differentials of a morphism of schemes is a module over the
-stalk of the structure sheaf of the source.  This is the module structure of
-`Mathlib.Algebra.Category.ModuleCat.Stalk`, recorded at the `relativeDifferentials` spelling:
-instance search does not unfold `AlgebraicGeometry.Scheme.Hom.relativeDifferentials` and so does
-not see it. -/
+/-- The stalk of the sheaf of relative differentials as a module over the local ring. -/
 public noncomputable instance moduleStalkRelativeDifferentials :
     Module (ToType (X.sheaf.presheaf.stalk x))
       (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
@@ -63,8 +51,8 @@ public noncomputable instance moduleStalkRelativeDifferentials :
     (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
       (moduleOfDifferentials.{u, u, u} (inverseImageStructureMap f)).val.presheaf x)))
 
-/-- **The stalk of the sheaf of relative differentials of a morphism of schemes is the module of
-Kähler differentials of the stalk of its structural map.** -/
+/-- The stalk of the sheaf of relative differentials of a morphism of schemes is the module of
+Kähler differentials of `𝒪_{X,x}` over the stalk of `f⁻¹ 𝒪_S`. -/
 public noncomputable def relativeDifferentialsStalkLinearEquiv :
     letI := algebraStalk (inverseImageStructureMap f).hom x
     ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
@@ -76,7 +64,8 @@ public noncomputable def relativeDifferentialsStalkLinearEquiv :
   letI := algebraStalk (inverseImageStructureMap f).hom x
   exact stalkModuleOfDifferentialsKaehlerLinearEquiv (inverseImageStructureMap f) x
 
-/-- **The identification carries universal differentials to universal differentials.** -/
+/-- The isomorphism `relativeDifferentialsStalkLinearEquiv` sends the germ of the universal
+differential of a section to the universal differential of its germ. -/
 public theorem relativeDifferentialsStalkLinearEquiv_germ_d
     (i : OrderDual (TopologicalSpace.OpenNhds x)) (a : nhdRing X.sheaf.presheaf i) :
     letI := algebraStalk (inverseImageStructureMap f).hom x

@@ -8,7 +8,6 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.ProductWithGenerator.Defs
 public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.RingTheory.PrincipalIdealDomain
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedObjectProduct
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.ExtensionLocalization
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.ProductBaseChange
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.ProductFlatModule
@@ -17,6 +16,7 @@ import Mathlib.RingTheory.Flat.TorsionFree
 import Preliminaries.CommutativeAlgebra.LinearAlgebra.TensorProduct.FractionField
 import Preliminaries.DerivedCategories.DerivedCategory.Ext.BoundedBelowSplitting
 import Preliminaries.MoreOnAlgebra.KunnethTopDegree
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorBaseChange
 
 /-!
 # Lattices of generic cohomology under isomorphisms of derived tensor products

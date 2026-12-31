@@ -2,39 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/FinitePresentationApproximation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FinitePresentationApproximationSmall
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.RelativeApproximationEnlargement
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismToAffineScheme
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.RelativeApproximation
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.RelativeFinitePresentationApproximation
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.AbsoluteNoetherianApproximation.Main
 
 /-!
 # Approximation of a morphism of algebraic spaces by morphisms of finite presentation
 
-Stacks 09NS: let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` with `X`
-quasi-compact and quasi-separated and `Y` quasi-separated. Then `X = lim Xᵢ` is a limit of a
-directed inverse system of algebraic spaces `Xᵢ` of finite presentation over `Y` with affine
-transition morphisms over `Y`.
-
-The proof is the one of the Stacks project. The image of `X` lies in a quasi-compact open subspace
-`V` of `Y` (all viewed over `Spec ℤ`), and `X ⟶ V` is the limit of morphisms of quasi-separated
-algebraic spaces of finite type over `Spec ℤ` with affine transition morphisms (Stacks 0GS3);
-base changing the stages back to `Y` concludes
-(`AlgebraicGeometry.Space.exists_isLimit_finitePresentation_of_hasRelativeApproximation`).
-
-Stacks 0GS3 rests on absolute Noetherian approximation (Stacks 07SU), whose construction takes
-limits over index sets as large as an étale atlas, and such limits are computed in the big fppf
-site only below the cofinality of its size cutoff. The relative approximation is therefore built
-on an enlargement `B'` of the site `B` whose cutoff has cofinality above the cutoff of `B`, where
-every algebraic space coming from `B` has a small atlas, and descended to `B` along the fully
-faithful inverse image functor (Stacks 04W1): its stages are of finite type over `Spec ℤ`
-(`AlgebraicGeometry.Space.hasRelativeApproximation_of_changeBigSite`).
+Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S` with `X` quasi-compact and
+quasi-separated and `Y` quasi-separated. Then `X` is the limit of a directed system of algebraic
+spaces of finite presentation over `Y` with affine transition morphisms over `Y`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_isLimit_finitePresentation`: Stacks 09NS.
+* `AlgebraicGeometry.Space.exists_isLimit_finitePresentation`: let `f : X ⟶ Y` be a morphism of
+  algebraic spaces over a scheme `S`, with `X` quasi-compact and quasi-separated and `Y`
+  quasi-separated. Then `X` is the limit of a directed inverse system of algebraic spaces of finite
+  presentation over `Y` with affine transition morphisms over `Y`.
+* `AlgebraicGeometry.Space.hasRelativeApproximation_of_isQuasiCompactSpace`: a morphism `f : X ⟶ Y`
+  of quasi-compact and quasi-separated algebraic spaces over `Spec ℤ` is the limit of a directed
+  inverse system of morphisms of quasi-separated algebraic spaces of finite type over `Spec ℤ` with
+  affine transition morphisms.
 
 ## References
 
@@ -49,60 +43,57 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- **Relative approximation over `Spec ℤ`, on any big fppf site.** A morphism `f : X ⟶ Y` of
-quasi-compact quasi-separated algebraic spaces over `Spec ℤ` is the limit of a directed inverse
-system of morphisms of quasi-separated algebraic spaces of finite type over `Spec ℤ` with affine
-transition morphisms. It is built on an enlargement of the site on which `X` and `Y` have small
-atlases, and descended. -/
+/-- A morphism `f : X ⟶ Y` of quasi-compact and quasi-separated algebraic spaces over `Spec ℤ` is
+the limit of a directed inverse system of morphisms of quasi-separated algebraic spaces of finite
+type over `Spec ℤ` with affine transition morphisms. -/
 @[stacks 0GS3]
 theorem hasRelativeApproximation_of_isQuasiCompactSpace (B : BigFppfSite.{u})
-    (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u}
-    (f : X ⟶ Y) (hX : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ X)
-    (hY : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ Y)
-    (hXqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X)
-    (hYqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ Y)
-    (hXqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X)
-    (hYqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ Y) :
-    HasRelativeApproximation B hZ f := by
+    {X Y : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u}
+    (f : X ⟶ Y) (hX : IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal X)
+    (hY : IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal Y)
+    (hXqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal X)
+    (hYqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal Y)
+    (hXqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal X)
+    (hYqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal Y) :
+    HasRelativeApproximation B f := by
   classical
   obtain ⟨B', h, hcof⟩ := B.exists_isContained_lt_cof B.cutoff
-  let hZ' := largerContains h hZ
-  let cbs := changeBigSite B B' h (⊤_ Scheme.{u}) hZ
-  let XA : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ := ⟨X, hX⟩
-  let YA : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ := ⟨Y, hY⟩
+  let cbs := changeBigSite B B' h (⊤_ Scheme.{u}) B.contains_terminal
+  let XA : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal := ⟨X, hX⟩
+  let YA : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal := ⟨Y, hY⟩
   let fA : XA ⟶ YA := ObjectProperty.homMk f
   -- on the enlarged site, every algebraic space coming from `B` has a small atlas
-  have hsmall : ∀ (Z : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ),
-      IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ Z.obj →
-      IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ Z.obj →
-      HasSmallNoetherianApproximation B' (⊤_ Scheme.{u}) hZ' hZ' (cbs.obj Z).obj := by
+  have hsmall : ∀ (Z : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal),
+      IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal Z.obj →
+      IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal Z.obj →
+      HasSmallNoetherianApproximation B' (⊤_ Scheme.{u}) B'.contains_terminal (cbs.obj Z).obj := by
     intro Z hqc hqs
-    obtain ⟨U, -, q, -, -, hqs', hqe', -, -, -⟩ := exists_atlasKernelPair B (⊤_ Scheme.{u}) hZ Z
+    obtain ⟨U, -, q, -, -, hqs', hqe', -, -, -⟩ :=
+      exists_atlasKernelPair B (⊤_ Scheme.{u}) B.contains_terminal Z
     obtain ⟨-, -, -, q', hq's, hq'e, -, -⟩ :=
-      changeBigSite_atlas B B' h (⊤_ Scheme.{u}) hZ Z q hqs' hqe'
+      changeBigSite_atlas B B' h (⊤_ Scheme.{u}) B.contains_terminal Z q hqs' hqe'
     exact hasSmallNoetherianApproximation_of_etaleAtlas (cbs.obj Z).property
-      (changeBigSite_isQuasiCompactSpace B B' h (⊤_ Scheme.{u}) hZ Z hqc)
-      (changeBigSite_isAbsolutelyQuasiSeparated B B' h (⊤_ Scheme.{u}) hZ Z hqc hqs) _ q' hq's
-      ((isEtale_iff_presheaf_of_yoneda B' (⊤_ Scheme.{u}) hZ' q').mpr hq'e)
+      (Space.isQuasiCompactSpace_changeBigSite_obj B B' h (⊤_ Scheme.{u}) B.contains_terminal hqc)
+      (Space.isAbsolutelyQuasiSeparated_changeBigSite_obj B B' h (⊤_ Scheme.{u}) B.contains_terminal
+        hqc hqs) _ q'
+        hq's
+      ((isEtale_iff_presheaf_of_yoneda B' (⊤_ Scheme.{u}) B'.contains_terminal q').mpr hq'e)
       (lt_trans U.left.property hcof)
-  exact hasRelativeApproximation_of_changeBigSite B B' h hZ fA
-    (hasRelativeApproximation_of_hasSmallNoetherianApproximation B' hZ' (cbs.map fA).hom
-      (cbs.obj XA).property (hsmall XA hXqc hXqs) (hsmall YA hYqc hYqs))
+  exact hasRelativeApproximation_of_changeBigSite B B' h fA
+    (hasRelativeApproximation_of_hasSmallNoetherianApproximation B' (cbs.map fA).hom
+      (hsmall XA hXqc hXqs) (hsmall YA hYqc hYqs))
 
-/-- **Stacks 09NS.** Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`, with `X`
-quasi-compact and quasi-separated and `Y` quasi-separated. Then `X` is the limit of a directed
-inverse system of algebraic spaces `Xᵢ` of finite presentation over `Y`, with affine transition
-morphisms over `Y`: an inverse system `D` of algebraic spaces over `S` with morphisms
-`tᵢ : Xᵢ ⟶ Y` of finite presentation compatible with the affine transition morphisms, and a
-limit cone `X ⟶ Xᵢ` over `Y`. -/
+/-- Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`, with `X` quasi-compact and
+quasi-separated and `Y` quasi-separated. Then `X` is the limit of a directed inverse system of
+algebraic spaces of finite presentation over `Y` with affine transition morphisms over `Y`. -/
 @[stacks 09NS]
 theorem exists_isLimit_finitePresentation (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
+    (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
     (hXqc : IsQuasiCompactSpace B S hS X)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y) :
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS Y) :
     ∃ (I : Type (u + 1)) (_ : Preorder I) (_ : Nonempty I) (_ : IsDirectedOrder I)
       (D : Iᵒᵖ ⥤ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u))
       (t : D ⟶ (Functor.const Iᵒᵖ).obj Y) (p : (Functor.const Iᵒᵖ).obj X ⟶ D)
@@ -112,19 +103,20 @@ theorem exists_isLimit_finitePresentation (B : BigFppfSite.{u}) (S : Scheme.{u})
         (∀ i, IsFinitePresentation B S hS (t.app i)) ∧
         (∀ {i j : Iᵒᵖ} (g : i ⟶ j), IsAffineHom B S hS (D.map g)) := by
   classical
-  let k : B.obj hS ⟶ B.obj hZ := ⟨terminal.from S⟩
+  let k : B.obj hS ⟶ B.obj B.contains_terminal := ⟨terminal.from S⟩
   let L := OverShriek.relocalizePresheafFunctor k
-  have hXZ := isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ k X hX
-  have hYZ := isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ k Y hY
-  have hXZqc := isQuasiCompactSpace_relocalize B S hS hZ k hXqc
-  have hXZqs := isAbsolutelyQuasiSeparated_viewOverIntegers B S hS hZ X hXqs
-  have hYZqs := isAbsolutelyQuasiSeparated_viewOverIntegers B S hS hZ Y hYqs
+  have hXZ := isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS B.contains_terminal k X hX
+  have hYZ := isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS B.contains_terminal k Y hY
+  have hXZqc := isQuasiCompactSpace_relocalize B S hS B.contains_terminal k hXqc
+  have hXZqs := isAbsolutelyQuasiSeparated_viewOverIntegers B S hS X hXqs
+  have hYZqs := isAbsolutelyQuasiSeparated_viewOverIntegers B S hS Y hYqs
   obtain ⟨V, hV, ⟨fV, hfV⟩, hVqc⟩ :=
-    exists_quasiCompact_openSubspace_factor B (⊤_ Scheme.{u}) hZ hXZ hYZ hXZqc (L.map f)
-  have hVqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ V.toFunctor :=
-    isAbsolutelyQuasiSeparated_of_mono _ _ _ _ hV.1 V.ι inferInstance hYZqs
+    exists_quasiCompact_openSubspace_factor B (⊤_ Scheme.{u}) B.contains_terminal hXZ hYZ hXZqc
+      (L.map f)
+  have hVqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal V.toFunctor :=
+    isAbsolutelyQuasiSeparated_of_mono _ _ _ hV.1 V.ι inferInstance hYZqs
   exact exists_isLimit_finitePresentation_of_hasRelativeApproximation B S hS f hY hYqs V hV
-    hVqc fV hfV (hasRelativeApproximation_of_isQuasiCompactSpace B hZ fV hXZ hV.1 hXZqc hVqc
+    hVqc fV hfV (hasRelativeApproximation_of_isQuasiCompactSpace B fV hXZ hV.1 hXZqc hVqc
       hXZqs hVqs)
 
 end AlgebraicGeometry.Space

@@ -2,34 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/RegularImmersion/RelativeFlatness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
-public import Mathlib.RingTheory.Finiteness.Nakayama
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.QuasiRegular
 public import SchemeTheory.Divisors.AlgebraicGeometry.RegularImmersion.Basic
 public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import Preliminaries.CommutativeAlgebra.Flat.ShortExact
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.RegularIsQuasiRegular
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.QuotientByPrefix
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.FlatBaseChangeAndLocalConverse
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.SpreadToStandardOpen
 public import Preliminaries.CommutativeAlgebra.Sequence.Regular.Basic
+public import Preliminaries.CommutativeAlgebra.Flat.ShortExact
+public import Mathlib.RingTheory.Coalgebra.CoassocSimps
+public import Preliminaries.SheavesOfModules.Support
 public import Preliminaries.SheavesOfModules.SupportedSectionsSheaf
+public import SchemeTheory.Divisors.Immersion
 
 /-!
-# Flatness at a point of a relative quasi-regular immersion
+# The support of the quotient by the defining ideal of an immersion
 
-Let `f : X ⟶ S` be a morphism of schemes and `i : Z ⟶ X` a relative quasi-regular immersion
-over `S`.  At a point of the image of `i` whose local ring on `X` is Noetherian, `f` is flat.
-
-## References
-
-* [Stacks Project, Tag 063T](https://stacks.math.columbia.edu/tag/063T)
-* [Stacks Project, Tag 063G](https://stacks.math.columbia.edu/tag/063G)
+Let `i : Z ⟶ X` be a morphism of schemes. The image of `i` lies in the support of the quotient of
+`𝒪_X` by the defining ideal of `i`.
 -/
 
 @[expose] public section
@@ -48,8 +40,7 @@ namespace AlgebraicGeometry
 /-! ### The defining ideal near a point of the immersed scheme -/
 
 /-- Every point of the image of a morphism of schemes lies in the support of the quotient of the
-structure sheaf by the defining ideal of that morphism:  the unit section does not vanish
-there. -/
+structure sheaf by the defining ideal of that morphism. -/
 theorem mem_idealQuotientSupport_definingIdealOfHom {Z X : Scheme.{u}} (i : Z ⟶ X) (z : Z) :
     i z ∈ idealQuotientSupport X.toRingedSpace (definingIdealOfHom i) := by
   let J := definingIdealOfHom i

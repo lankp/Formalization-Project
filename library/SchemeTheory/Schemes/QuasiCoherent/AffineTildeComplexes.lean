@@ -2,62 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/QuasiCoherent/AffineTildeComplexes.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
-public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
 import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
 
 /-!
-# Stacks 01I9 on complexes, and the factorisation through the homotopy category
+# Complexes of associated sheaves
 
-Let `f : R ⟶ S` be a homomorphism of commutative rings. Degreewise, the pullback along `Spec f`
-of a complex of associated sheaves is the complex of sheaves associated to the extension of
-scalars,
-
-  `f^*(M̃^•) ≅ (S ⊗_R M^•)~`,
-
-which is [Stacks, Tag 01I9] — already available on single modules as
-`AlgebraicGeometry.pullbackTildeIso` — applied degreewise. This file also carries one generic
-fact about additive functors and homotopy categories, `mapHomologicalComplexCompFactors`.
-
-## Why these declarations live here and not with the comparison square they serve
-
-Both are inputs to the affine comparison square of [Stacks, Tag 08DW] part (2),
-`Lf^*(M̃^•) ≅ (S ⊗ᴸ_R M^•)~`, which the library proves twice: at the locally small model of the
-derived category in
-`Scheme/DerivedCategoriesOfSchemes/AffinePullbackComparison.lean`, and at
-`CategoryTheory.HasDerivedCategory.standard` in
-`Scheme/DerivedCategoriesOfSchemes/RelativeDescentStandardModel.lean`. Those two files
-*cannot* import one another: the first carries
-`Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`, whose `HasDerivedCategory` declarations
-are
-global instances, and the second fixes the standard model by a file-level
-`attribute [local instance]`, which a global instance would beat. Since
-`CategoryTheory.HasDerivedCategory` carries the localized category as *data*, almost every
-declaration of that comparison genuinely differs between the two files — the two `DerivedCategory`
-types are not equal, and at the locally small model the morphisms land in `Type u` where the
-standard model puts them in `Type (u + 1)`.
-
-The declarations below are the exception: neither mentions a derived category at all, so each is
-one declaration serving both developments rather than two. This module is therefore imported by
-both, and its own imports are confined to ones both files already had, so that
-`Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall` stays out of its closure and the
-standard-model file can import it.
+For a homomorphism `f : R ⟶ S` of commutative rings and a complex `M` of `R`-modules, the inverse
+image of the complex of associated sheaves is the complex of sheaves associated with `S ⊗[R] M`.
 
 ## Main definitions
 
-* `DCAG.DerivedPullback.mapHomologicalComplexCompFactors` — if a functor out of complexes
-  factors through the homotopy category, then so does its precomposition with a degreewise
-  additive functor.
-* `AlgebraicGeometry.tildePullbackComplexIso` — **[Stacks, Tag 01I9] on complexes.**
+* `DCAG.DerivedPullback.mapHomologicalComplexCompFactors`: a functor on complexes that factors
+  through the homotopy category does so after an additive functor.
+* `AlgebraicGeometry.tildePullbackComplexIso`: the isomorphism of complexes.
+
+## Implementation notes
+
+The module does not import the choice of derived category in
+`Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`: it is used with two choices.
 
 ## References
 
 * [Stacks Project, Tag 01I9](https://stacks.math.columbia.edu/tag/01I9)
-* [Stacks Project, Tag 08DW](https://stacks.math.columbia.edu/tag/08DW)
 -/
 
 @[expose] public noncomputable section
@@ -68,11 +43,8 @@ universe v₁ v₂ v₃ u₁ u₂ u₃ u
 
 namespace DCAG.DerivedPullback
 
-/-! ### A functor on complexes that factors through the homotopy category -/
-
-/-- If a functor `H` out of the category of complexes of `B` factors through the homotopy
-category, then so does `G^• ⋙ H` for any additive `G : A ⥤ B`, by the degreewise functor on
-homotopy categories. -/
+/-- If a functor `H` on complexes of `B` factors through the homotopy category, so does the
+composition of `G` on complexes with `H`, for an additive functor `G : A ⥤ B`. -/
 def mapHomologicalComplexCompFactors
     {A : Type u₁} [Category.{v₁} A] [Preadditive A]
     {B : Type u₂} [Category.{v₂} B] [Preadditive B]
@@ -92,17 +64,15 @@ end DCAG.DerivedPullback
 
 namespace AlgebraicGeometry
 
-/-! ### Stacks 01I9 on complexes -/
-
 variable (R S : CommRingCat.{u}) (f : R ⟶ S)
 
-/-- Extension of scalars is additive, being a left adjoint. -/
+/-- Extension of scalars is additive. -/
 local instance extendScalarsSpec_additive :
     (ModuleCat.extendScalars.{u, u, u} f.hom).Additive :=
   (ModuleCat.extendRestrictScalarsAdj.{u, u, u} f.hom).left_adjoint_additive
 
-/-- **Stacks 01I9 on complexes.** Degreewise, the pullback along `Spec f` of a complex of
-associated sheaves is the complex of sheaves associated to the extension of scalars. -/
+/-- The inverse image under `Spec f` of the complex of sheaves associated with `M` is the complex
+associated with `S ⊗[R] M` ([Stacks, Tag 01I9], degree by degree). -/
 @[ega "III 6.4.4"]
 def tildePullbackComplexIso :
     (tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
@@ -119,5 +89,3 @@ def tildePullbackComplexIso :
       (ComplexShape.up ℤ)).symm
 
 end AlgebraicGeometry
-
-end

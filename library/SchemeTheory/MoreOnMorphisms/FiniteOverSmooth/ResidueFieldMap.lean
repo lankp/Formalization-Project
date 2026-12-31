@@ -2,57 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/FiniteOverSmooth/ResidueFieldMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.MoreOnMorphisms.DeformationFiniteOrder.Diagram
 public import SchemeTheory.MoreOnMorphisms.Flatness.EtaleNeighborhood
-public import SchemeTheory.Schemes.BaseChange.Points
 public import SchemeTheory.Schemes.ResidueFieldMapPullback
 
 /-!
 # Residue fields along a fibre product
 
-Stacks 057K builds its étale neighbourhoods as fibre products, and has to know that the residue
-field extension it produces agrees with the one Stacks 052E gave. That means knowing when a
-projection of a fibre product induces an isomorphism on a residue field, and that the two
-resulting residue-field squares commute. Both are collected here.
+## Main definitions
+
+* `AlgebraicGeometry.pullbackPointOfIsIsoResidueFieldMap`: the unique point of `X ×_S Y` over points
+  `x` and `y` with the same image `s` such that `κ(s) ⟶ κ(y)` is an isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_residueFieldMap_of_isPreimmersion`: a preimmersion induces
-  isomorphisms on residue fields.
-* `AlgebraicGeometry.isIso_residueFieldMap_pullback_fst_of_right`: if one projection of a fibre
-  product induces an isomorphism on a residue field at a point, so does the other.
-* `AlgebraicGeometry.pullback_point_ext_of_isIso_residueFieldMap`: a point of a fibre product is
-  determined by its two images when the residue field of one of them is unchanged.
-* `AlgebraicGeometry.residueFieldMap_square`: the residue-field square attached to a pointed
-  commutative square of schemes commutes.
-* `AlgebraicGeometry.algebraMap_residueField_comp_specResidueFieldIso_inv`: the algebra map of a
-  residue field of `Spec κ(x)` is the residue field map of `Spec κ(x) ⟶ X`.
-
-## Main definitions
-
-* `AlgebraicGeometry.pullbackPointOfIsIsoResidueFieldMap` is the unique point of a fibre product
-  over a given pair of points lying over a common point of the base whose residue field extension
-  on the right is trivial, and
-  `AlgebraicGeometry.isPullbackPointOfIsIsoResidueFieldMap` is the same point in an arbitrary
-  cartesian square.
-
-## Implementation notes
-
-The criterion for a projection is proved for `pullback.snd` and transferred to `pullback.fst` by
-`CategoryTheory.Limits.pullbackSymmetry`. For `pullback.snd` the point is written in the
-classification of `AlgebraicGeometry.Scheme.Pullback.carrierEquiv`: the tensor product
-`κ(x) ⊗_{κ(s)} κ(y)` becomes `κ(y)` when `κ(s) ⟶ κ(x)` is an isomorphism, so `Spec` of it is a
-one-point scheme mapping isomorphically, and Tag 01JT identifies the residue field at the
-classified prime.
+* `AlgebraicGeometry.isIso_residueFieldMap_of_isPreimmersion`: a preimmersion induces isomorphisms
+  of residue fields.
+* `AlgebraicGeometry.isIso_residueFieldMap_pullback_fst_of_right`: if `Y ⟶ S` induces an isomorphism
+  of residue fields at the image of a point of `X ×_S Y`, so does `X ×_S Y ⟶ X` at this point.
+* `AlgebraicGeometry.pullback_point_ext_of_isIso_residueFieldMap`: such a point is determined by its
+  images in `X` and `Y`.
+* `AlgebraicGeometry.residueFieldMap_square`: the square of residue fields of a commutative square
+  of schemes with points commutes.
+* `AlgebraicGeometry.algebraMap_residueField_comp_specResidueFieldIso_inv`: the residue field map of
+  `Spec κ(x) ⟶ X`.
 
 ## References
 
-* [Stacks Project, Tag 01JT](https://stacks.math.columbia.edu/tag/01JT)
-* [Stacks Project, Tag 02LE](https://stacks.math.columbia.edu/tag/02LE)
+* [Stacks Project, Lemma 26.17.5 (Tag 01JT)](https://stacks.math.columbia.edu/tag/01JT)
+* [Stacks Project, Definition 37.35.1 (Tag 02LE)](https://stacks.math.columbia.edu/tag/02LE)
 -/
 
 @[expose] public noncomputable section
@@ -66,7 +47,7 @@ namespace AlgebraicGeometry
 /-- A preimmersion induces an isomorphism on residue fields, its stalk maps being surjective. -/
 theorem isIso_residueFieldMap_of_isPreimmersion {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsPreimmersion f] (x : X) : IsIso (f.residueFieldMap x) :=
-  DCAG.Thickenings.isIso_residueFieldMap_of_surjective_stalkMap f x
+  isIso_residueFieldMap_of_stalkMap_surjective f x
     (f.stalkMap_surjective x)
 
 /-- The structure map of the residue field of a point `q` of `Spec κ(x)`, read through
@@ -125,9 +106,7 @@ theorem residueFieldMap_square {X X' S S' : Scheme.{u}} (f : X ⟶ S) (f' : X' �
     ← Scheme.residueFieldMap_comp, Scheme.Hom.residueFieldMap_congr hc x']
   simp
 
-/-- The residue-field square of `AlgebraicGeometry.residueFieldMap_square` in the case where the
-chosen point of `S'` is the image of the chosen point of `X'`, where the transport along that
-equality disappears. -/
+/-- The square of residue fields of a commutative square of schemes with a point `x'` of `X'`. -/
 theorem residueFieldMap_square_of_eq {X X' S S' : Scheme.{u}} (f : X ⟶ S) (f' : X' ⟶ S')
     (g : X' ⟶ X) (e : S' ⟶ S) (hc : g ≫ f = f' ≫ e) (x' : X') (x : X) (s : S)
     (hx : g x' = x) (hs : e (f' x') = s) (hf : f x = s) :
@@ -163,9 +142,9 @@ theorem pullback_point_ext_of_isIso_residueFieldMap {X Y S : Scheme.{u}} (f : X 
   change @Eq (Spec T.tensor) _ _
   exact Subsingleton.elim _ _
 
-/-- A point of a fibre product is determined by its two images, in the form in which the two
-points are named together with the equality of their images in the base: the right-hand residue
-field extension at the named point is the one required to be trivial. -/
+/-- A point of a fibre product is determined by its two images, in the form in which the two points
+are named together with the equality of their images in the base: the right-hand residue field
+extension at the named point is the one required to be trivial. -/
 theorem pullback_point_eq_of_isIso_residueFieldMap {A B S : Scheme.{u}} (f : A ⟶ S) (g : B ⟶ S)
     (x : A) (y : B) (hxy : f x = g y)
     (hfield : IsIso ((S.residueFieldCongr hxy.symm).inv ≫ g.residueFieldMap y))
@@ -179,10 +158,7 @@ theorem pullback_point_eq_of_isIso_residueFieldMap {A B S : Scheme.{u}} (f : A �
 
 /-! ### Transporting a residue field map along an equation on points -/
 
-/-- The residue field map of `f` at `x` has source `κ(f x)`; composing it with
-`AlgebraicGeometry.Scheme.residueFieldCongr` transports it to a map out of `κ(s)` for any point
-`s` given with an equation `f x = s`. Those transported maps compose along a composition of
-morphisms. -/
+/-- The homomorphisms `κ(y) ⟶ κ(x)` for `f x = y` compose along a composition of morphisms. -/
 theorem residueFieldCongr_inv_residueFieldMap_comp {A B C : Scheme.{u}} (f : A ⟶ B) (g : B ⟶ C)
     (x : A) (y : B) (z : C) (hf : f x = y) (hg : g y = z) (hfg : (f ≫ g) x = z) :
     (C.residueFieldCongr hfg).inv ≫ (f ≫ g).residueFieldMap x =
@@ -192,8 +168,7 @@ theorem residueFieldCongr_inv_residueFieldMap_comp {A B C : Scheme.{u}} (f : A �
   subst hg
   simp [Scheme.residueFieldMap_comp]
 
-/-- The transported residue field map is unchanged when the morphism is replaced by an equal
-one. -/
+/-- The transported residue field map is unchanged when the morphism is replaced by an equal one. -/
 theorem residueFieldCongr_inv_residueFieldMap_eq_of_eq {X Y : Scheme.{u}} {g h : X ⟶ Y}
     (e : g = h) (x : X) (y : Y) (hg : g x = y) (hh : h x = y) :
     (Y.residueFieldCongr hg).inv ≫ g.residueFieldMap x =
@@ -244,9 +219,8 @@ theorem isIso_residueFieldMap_of_isPullback {P X Y S : Scheme.{u}} {i : P ⟶ X}
 
 /-! ### The unique point of a fibre product above a trivial residue field extension -/
 
-/-- The point of `X ×_S Y` determined by points `x : X` and `y : Y` lying over a common point of
-`S` whose residue field extension on the right is trivial. There is exactly one such point,
-because the tensor product classifying them is then `κ(x)`, a field. -/
+/-- The point of `X ×_S Y` determined by points `x : X` and `y : Y` lying over a common point of `S`
+whose residue field extension on the right is trivial. -/
 def pullbackPointOfIsIsoResidueFieldMap {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (x : X)
     (y : Y) (s : S) (hx : f x = s) (hy : g y = s)
     (hiso : IsIso ((S.residueFieldCongr hy).inv ≫ g.residueFieldMap y)) :
@@ -278,8 +252,8 @@ private theorem pullbackPointOfIsIsoResidueFieldMap_fst_snd {X Y S : Scheme.{u}}
     Subsingleton.elim _ _
   have hspecr : Spec.map T.tensorInr p = IsLocalRing.closedPoint (Y.residueField y) :=
     Subsingleton.elim _ _
-  have hl := congrArg (fun q : Spec T.tensor ⟶ X => q p) T.specTensorTo_fst
-  have hr := congrArg (fun q : Spec T.tensor ⟶ Y => q p) T.specTensorTo_snd
+  have hl := congrArg (fun q : Spec T.tensor ⟶ X ↦ q p) T.specTensorTo_fst
+  have hr := congrArg (fun q : Spec T.tensor ⟶ Y ↦ q p) T.specTensorTo_snd
   change pullback.fst f g (T.SpecTensorTo p) =
     X.fromSpecResidueField x (Spec.map T.tensorInl p) at hl
   change pullback.snd f g (T.SpecTensorTo p) =
@@ -345,5 +319,3 @@ theorem isPullbackPointOfIsIsoResidueFieldMap_snd {P X Y S : Scheme.{u}} {i : P 
     _ = y := pullbackPointOfIsIsoResidueFieldMap_snd f g x y s hx hy hiso
 
 end AlgebraicGeometry
-
-end

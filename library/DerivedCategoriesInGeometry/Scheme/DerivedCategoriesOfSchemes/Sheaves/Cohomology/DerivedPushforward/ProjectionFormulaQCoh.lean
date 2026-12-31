@@ -2,96 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/ProjectionFormulaQCoh.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDevissage
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AlgebraicGeometry.DerivedQCoh.Basic
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaQuasiCoherent
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RingedSpaceModulesAbelian
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaQCohCoproducts
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaQCohDevissage
 
 /-!
-# [Stacks, Tag 08EU]: the projection formula on `D_QCoh`
+# The projection formula for objects of `D_QCoh`
 
-Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of schemes, let
-`E ∈ D_QCoh(𝒪_X)` and let `K ∈ D_QCoh(𝒪_Y)`.  The projection-formula morphism of
-[Stacks, Tag 0B53],
-
-`Rf_*E ⊗^𝐋_{𝒪_Y} K ⟶ Rf_*(E ⊗^𝐋_{𝒪_X} Lf^*K)`,
-
-is an isomorphism.  That is the whole of [Stacks, Tag 08EU], at exactly the source's hypotheses.
+The projection formula [Stacks, Tag 08EU], with quasi-coherence of the cohomology sheaves stated as
+the property `DCAG.DerivedQCoh.IsDQCoh`.
 
 ## Main results
 
-* `isIso_projectionFormulaMap_of_isDQCoh`: **[Stacks, Tag 08EU].**
-
-## The five steps of the source's proof, and where each one lives
-
-* *"To check the map is an isomorphism we may work locally on `Y`.  Hence we reduce to the case
-  that `Y` is affine."* —
-  `ProjectionFormulaQCohLocalization.isIso_projectionFormulaMap_of_isDQCoh_of_affineBase`.
-* *"If the statement holds for each `K_i`, then it holds for `K = ⨁ K_i`"* —
-  `DCAG.Cohomology.ProjectionFormulaQCohCoproducts.isIso_projectionFormulaMap_sigma`, which
-  rests on [Stacks, Tag 08DZ] for `Rf_*`.
-* *"if the statement of the lemma holds for two of `K, L, M`, then it holds for the third"* —
-  `DCAG.Cohomology.ProjectionFormulaTriangles.isIso_projectionFormulaMap_triangle`.
-* *"The functor `~ : D(A) → D_QCoh(𝒪_Y)` is an equivalence … it suffices to prove `T` holds for
-  `A[k]`"* — `DCAG.DerivedQCoh.property_of_isDQCoh_of_isAffine`, from the equivalence of
-  [Stacks, Tag 06Z0] and the resolution of [Stacks, Tag 09PB].
-* *"the statement of the lemma is clear for shifts of the structure sheaf"* —
-  `DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_unitShift`,
-  which needs no hypothesis at all and holds for an arbitrary morphism of ringed spaces.
-
-`ProjectionFormulaQCohDevissage.isIso_projectionFormulaMap_of_isDQCoh_of_devissage` assembles
-the five; this file supplies its last two arguments, so that the theorem below carries no
-hypothesis the source does not state.
+* `DCAG.Cohomology.ProjectionFormulaQCoh.isIso_projectionFormulaMap_of_isDQCoh`: this statement.
 
 ## References
 
 * [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
-* [Stacks Project, Tag 0B53](https://stacks.math.columbia.edu/tag/0B53)
-* [Stacks Project, Tag 08DZ](https://stacks.math.columbia.edu/tag/08DZ)
-* [Stacks Project, Tag 09PB](https://stacks.math.columbia.edu/tag/09PB)
-* [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
 -/
 
 @[expose] public section
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
+open CategoryTheory AlgebraicGeometry AlgebraicGeometry.RingedSpace
 open DCAG.Cohomology.DerivedProjectionFormula
-open DCAG.DerivedTensor.RingedSite
 
 universe u
 
-noncomputable section
-
 namespace DCAG.Cohomology.ProjectionFormulaQCoh
 
-attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance] HasDerivedCategory.standard
+
 attribute [local instance] DCAG.Cohomology.ProjectionFormulaPerfect.hasSheafifyOpens
   DCAG.Cohomology.ProjectionFormulaPerfect.wEqualsLocallyBijectiveOpens
-attribute [local instance] DCAG.AssociatedSheaf.abelianModulesRingSheaf
+  DCAG.AssociatedSheaf.abelianModulesRingSheaf
 
-/-- **[Stacks, Tag 08EU].**  For a quasi-compact and quasi-separated morphism of schemes
-`f : X ⟶ Y`, an `E` in `D_QCoh(𝒪_X)` and a `K` in `D_QCoh(𝒪_Y)`, the projection-formula morphism
-of [Stacks, Tag 0B53]
-
-`Rf_*E ⊗^𝐋_{𝒪_Y} K ⟶ Rf_*(E ⊗^𝐋_{𝒪_X} Lf^*K)`
-
-is an isomorphism.
-
-The hypotheses are the source's and no others: quasi-compactness and quasi-separatedness of `f`,
-and quasi-coherence of the cohomology sheaves of `E` and of `K`.  No boundedness, no flatness,
-no perfectness, no affineness, no Noetherian or separatedness assumption, and no choice of model
-for either derived category beyond the one the whole file works in. -/
-@[stacks 08EU "the whole lemma: for a quasi-compact and quasi-separated morphism of schemes f : X \
-⟶ Y, E in D_QCoh(𝒪_X) and K in D_QCoh(𝒪_Y), the projection-formula morphism Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ \
-Lf^*K) of Tag 0B53 is invertible. The proof is the source's dévissage: locality on Y, the affine \
-equivalence D(A) ≌ D_QCoh(𝒪_Y) of Tag 06Z0 with the resolution of Tag 09PB, direct sums through \
-Tag 08DZ, two-out-of-three on distinguished triangles, and the shifts of the structure sheaf as \
-the base case"]
+/-- Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of schemes.  For `E` in
+`D_QCoh(𝒪_X)` and `K` in `D_QCoh(𝒪_Y)`, the map `Rf_* E ⊗ K ⟶ Rf_*(E ⊗ Lf^* K)` is an isomorphism
+([Stacks, Tag 08EU]). -/
 theorem isIso_projectionFormulaMap_of_isDQCoh {X Y : Scheme.{u}} (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f]
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)))
@@ -99,16 +51,7 @@ theorem isIso_projectionFormulaMap_of_isDQCoh {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hE : DCAG.DerivedQCoh.IsDQCoh (R := structureSheafRing X.toRingedSpace) E)
     (hK : DCAG.DerivedQCoh.IsDQCoh (R := structureSheafRing Y.toRingedSpace) K) :
     IsIso (projectionFormulaMap f.toLRSHom.toShHom E K) :=
-  ProjectionFormulaQCohDevissage.isIso_projectionFormulaMap_of_isDQCoh_of_devissage
-    (by
-      intro Y' hY' T hiso hsum htri hunit K' hK'
-      exact @DCAG.DerivedQCoh.property_of_isDQCoh_of_isAffine Y' hY' T hiso hsum htri hunit
-        K' hK')
-    (by
-      intro X' Y' f' hqc hqs E' hE' I Z hcop hZ h
-      exact @DCAG.Cohomology.ProjectionFormulaQCohCoproducts.isIso_projectionFormulaMap_sigma
-        X' Y' f' hqc hqs E' hE' I Z hcop hZ h)
-    f E K hE hK
+  isIso_projectionFormulaMap_quasiCoherent f E hE K hK
 
 /-- **[Stacks, Tag 08EU] in the `AlgebraicGeometry.Scheme.Modules` spelling**, with
 quasi-coherence of the cohomology sheaves written out rather than packaged as
@@ -129,7 +72,5 @@ theorem projectionFormulaMap_isIso_of_isQuasicoherent_homology
   @isIso_projectionFormulaMap_of_isDQCoh V W p hqc hqs E A hE hA
 
 end DCAG.Cohomology.ProjectionFormulaQCoh
-
-end
 
 end

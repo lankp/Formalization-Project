@@ -185,7 +185,7 @@ private theorem kFlatIso_naturality
 private noncomputable def generalIso
     (E F : DerivedCategory (DCAG.DerivedTensor.RingedSite.Modules R)) :
     ((tensorOfStalksD R x).obj E).obj F ⟶ ((stalkOfTensorD R x).obj E).obj F :=
-  (derivedTensorStalkIsoGeneral R x E F).hom
+  (derivedStalkTensorIso R x E F).hom
 
 private theorem generalIso_eq
     (E F : DerivedCategory (DCAG.DerivedTensor.RingedSite.Modules R)) :
@@ -222,12 +222,12 @@ private theorem generalIso_naturality
 private theorem commSq_generalIso_inv
     {E E' F F' : DerivedCategory (DCAG.DerivedTensor.RingedSite.Modules R)}
     (f : E ⟶ E') (g : F ⟶ F') :
-    CommSq (derivedTensorStalkIsoGeneral R x E F).inv
+    CommSq (derivedStalkTensorIso R x E F).inv
       ((stalkD R x).map
         (((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct R).tensor.map f).app F ≫
           ((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct R).tensor.obj E').map g))
       (((tensorOfStalksD R x).map f).app F ≫ ((tensorOfStalksD R x).obj E').map g)
-      (derivedTensorStalkIsoGeneral R x E' F').inv := by
+      (derivedStalkTensorIso R x E' F').inv := by
   rw [Functor.map_comp]
   exact (CommSq.mk ((Category.assoc _ _ _).trans (generalIso_naturality R x f g)).symm).horiz_inv
 
@@ -268,9 +268,9 @@ theorem derivedStalkTensorIso_hom_naturality {E E' F F' : DerivedCategory W.Modu
       (derivedStalkTensorIso W z E F).hom ≫
         ((localRingDerivedTensor W z).tensor.map ((derivedStalkFunctor z).map f)).app _ ≫
           ((localRingDerivedTensor W z).tensor.obj _).map ((derivedStalkFunctor z).map g) := by
-  let _ := DCAG.StalkTensor.commRing_stalk_ringSheaf W.sheaf z
+  let _ := DCAG.StalkTensor.commRingStalkRingSheaf W.sheaf z
   let e := ringCatStalkRingEquiv z
-  let sp := derivedStalkSpellingFunctorIsoAnyModel z
+  let sp := derivedStalkFunctorIsoRestrictScalars z
   let S' := (modulesRingCatStalkFunctor z).mapDerivedCategory
   let ρ := (ModuleCat.restrictScalars.{u, u, u} e.symm.toRingHom).mapDerivedCategory
   let β := CochainComplex.DerivedTensor.derivedBifunctorCanonicalTensorIso
@@ -281,14 +281,14 @@ theorem derivedStalkTensorIso_hom_naturality {E E' F F' : DerivedCategory W.Modu
     (((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct W.sheaf).tensor.map
           f).app F ≫ ((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct
             W.sheaf).tensor.obj E').map g)).symm
-  have s₂ : CommSq (DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkIsoGeneral
+  have s₂ : CommSq (DCAG.SheafOfModules.DerivedTensorStalk.derivedStalkTensorIso
       W.sheaf z E F).inv (S'.map
     (((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct W.sheaf).tensor.map
           f).app F ≫ ((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct
             W.sheaf).tensor.obj E').map g))
     ((((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct _).tensor.map (S'.map f)).app _ ≫
       ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct _).tensor.obj _).map (S'.map g)))
-    (DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkIsoGeneral
+    (DCAG.SheafOfModules.DerivedTensorStalk.derivedStalkTensorIso
       W.sheaf z E' F').inv :=
     DCAG.SheafOfModules.DerivedTensorStalk.commSq_generalIso_inv W.sheaf z f g
   have s₃ := commSq_app_app β.inv (S'.map f) (S'.map g)

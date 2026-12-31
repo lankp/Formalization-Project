@@ -2,55 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/ExteriorPowerVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
-public import Mathlib.Data.Set.PowersetCard
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
+public import Mathlib.CategoryTheory.Limits.Elements
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.ExteriorPowerFiniteFree
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexOfAStrictlyPerfectComplex
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomQuasiIso
 public import Preliminaries.DividedPowerAlgebra.Crystalline.BigSite.TrivialDividedPowers
+public import Preliminaries.DividedPowerAlgebra.Ring.Basic
+public import Preliminaries.ModulesOnSites.IdealSubsheaf
 public import Preliminaries.ModulesOnSites.Sheaf.FreeSheafStalkBasis
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.TensorExteriorSymmetricAlgebras
+public import Preliminaries.SitesAndSheaves.GlobalSections
+public import SchemeTheory.CohomologyOfSchemes.HigherDirectImage.Basic
 
 /-!
-# Exterior powers of a finite free sheaf of modules vanish above the rank
-
-Let `(C, O)` be a ringed site and let `F` be a sheaf of `O`-modules isomorphic to the free
-module on a finite index type `ι`. The degree-`n` exterior power of `F` is then free on the
-`n`-element subsets of `ι`, and there are no such subsets once `n` exceeds the cardinality of
-`ι`: the exterior power is a zero object in every degree above the rank.
-
-Together with the vanishing in negative degrees, which is part of the data of a package of
-exterior, symmetric and tensor algebras, this confines the nonvanishing exterior powers of `F`
-to the finitely many degrees `0, …, #ι`. That is the boundedness half of strict perfectness for
-a complex built out of the exterior powers of a finite free module — a Koszul complex, in
-particular — and the termwise half is recorded here as well, in the `ℤ`-indexed form such a
-complex uses.
-
-## Main results
-
-* `AlgebraicGeometry.RingedSite.isZero_exteriorPiece_of_card_lt`: **the exterior powers of a
-  finite free sheaf of modules vanish above the rank.**
-* `AlgebraicGeometry.RingedSite.isFiniteFreeSummand_exteriorPiece`: **every homogeneous piece
-  of the exterior algebra of a finite free sheaf of modules, in any integer degree, is a direct
-  summand of a finite free module.**
-
-## Implementation notes
-
-That the free module on an empty index type is a zero object is
-`SheafOfModules.isZero_free_of_isEmpty`, which is stated for an arbitrary sheaf of rings and is
-used here at the structure sheaf of the ringed site.
-
-The index type produced by the free description of the exterior power is `Set.powersetCard ι n`,
-the `n`-element finite subsets of `ι`; `Set.powersetCard.eq_empty_iff` is what turns the
-numerical hypothesis `#ι < n` into emptiness of that type. The linear order Mathlib's exterior
-basis needs is supplied by well-ordering `ι` inside the proof, so it does not appear in the
-statements.
-
-The termwise statement is given in integer degrees rather than natural ones because the Koszul
-complex is a `ℤ`-indexed complex: the negative degrees are settled by the vanishing which is
-part of the package of algebras, and the nonnegative ones reduce to the statement about
-`exteriorPower`.
+# Exterior powers of a finite free sheaf of modules
 -/
 
 @[expose] public noncomputable section
@@ -66,10 +38,7 @@ variable (X : RingedSite.{u, u, u})
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   {F : SheafOfModules.{u} (toRingCat X.J X.O)}
 
-/-- **The exterior powers of a finite free sheaf of modules vanish above the rank.** If `F` is
-isomorphic to the free module on a finite index type `ι`, then `⋀ⁿF` is a zero object for every
-integer `n` exceeding the cardinality of `ι`: the exterior power is free on the `n`-element
-subsets of `ι`, and there are none. -/
+/-- The exterior powers of a finite free sheaf of modules above its rank are zero. -/
 @[sga "6 VII 4.1" "special case"]
 theorem isZero_exteriorPiece_of_card_lt
     (A : SheafOfModules.TensorExteriorSymmetricAlgebras X.J F) (ι : Type u) [Finite ι]
@@ -77,7 +46,7 @@ theorem isZero_exteriorPiece_of_card_lt
     (hn : (Nat.card ι : ℤ) < n) :
     IsZero (A.exterior.piece n) := by
   classical
-  obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le (a := n) (by omega)
+  obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le (a := n) (by lia)
   let _ : LinearOrder ι := IsWellOrder.linearOrder WellOrderingRel
   have : IsEmpty ↥(Set.powersetCard ι m) :=
     Set.isEmpty_coe_sort.2 (Set.powersetCard.eq_empty_iff.2 (by exact_mod_cast hn))
@@ -86,9 +55,8 @@ theorem isZero_exteriorPiece_of_card_lt
       ↥(Set.powersetCard ι m))
     (DCAG.SheafOfModules.exteriorPowerFreeIsoOfIso X.J m A e)
 
-/-- **Every homogeneous piece of the exterior algebra of a finite free sheaf of modules is a
-direct summand of a finite free module.** In negative degrees the piece vanishes, and in
-nonnegative degrees it is the exterior power, which is itself free of finite rank. -/
+/-- The exterior powers of a finite free sheaf of modules are direct summands of finite free ones.
+-/
 theorem isFiniteFreeSummand_exteriorPiece
     (A : SheafOfModules.TensorExteriorSymmetricAlgebras X.J F) (ι : Type u) [Finite ι]
     (e : F ≅ SheafOfModules.free (R := toRingCat X.J X.O) ι) (n : ℤ) :
@@ -96,9 +64,7 @@ theorem isFiniteFreeSummand_exteriorPiece
   rcases lt_or_ge n 0 with hn | hn
   · exact IsFiniteFreeSummand.of_isZero X
       (DCAG.SheafOfModules.isZero_exteriorPiece_of_neg A hn)
-  · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le (a := n) (by omega)
+  · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le (a := n) (by lia)
     exact isFiniteFreeSummand_exteriorPower X A ι e m
 
 end AlgebraicGeometry.RingedSite
-
-end

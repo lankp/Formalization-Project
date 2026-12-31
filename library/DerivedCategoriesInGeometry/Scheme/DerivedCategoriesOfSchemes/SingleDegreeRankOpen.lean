@@ -1,88 +1,67 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/SingleDegreeRankOpen.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SingleDegreeOpen
-public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.Sheaf
-public import SchemeTheory.CohomologyOfSchemes.UniformVanishing.Basic
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
 public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
+public import Preliminaries.DerivedCategories.Dualizing.MapDerivedCategory
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
+public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.Sheaf
+public import SchemeTheory.CohomologyOfSchemes.AffineHigherDirectImage.Vanishing
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.CohomologyOfSchemes.UniformVanishing.Basic
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 
 /-!
-# The open subscheme on which a derived module is locally free of a given rank in a given degree
+# The open on which a derived module is locally free of a given rank in a given degree
 
-Let `X` be a scheme, `E` an object of the derived category of sheaves of modules on `X`, `i` an
-integer and `r` a natural number. An open `V ⊆ X` *carries `E` in degree `i` with rank `r`* when
-the cohomology sheaves of `E` vanish on `V` outside degree `i` and the degree-`i` one is finite
-locally free of rank `r` there; equivalently, when `E|_V` is isomorphic to a finite locally free
-module of rank `r` placed in degree `i`. That condition passes to smaller opens and is local, so
-the union `U` of all such opens is again one of them: it is the largest open subscheme of `X` on
-which `E` is a finite locally free module of rank `r` in degree `i`.
+Let `X` be a scheme, `E` an object of `D(𝒪_X)`, `i` an integer and `r` a natural number. An open
+`V ⊆ X` *carries `E` in degree `i` with rank `r`* if the cohomology sheaves of `E` vanish on `V`
+outside degree `i` and the degree-`i` one is finite locally free of rank `r` there. Equivalently,
+`E|_V` is isomorphic to a finite locally free module of rank `r` in degree `i`. The union of all
+such opens is the largest one, the open subscheme of [Stacks, Tag 0BDK].
 
-This is the open subscheme of [stacks 0BDK] together with the first of the two descriptions the
-tag gives of it, and the second description for open immersions. The tag itself, with the second
-description for an arbitrary morphism of schemes and the derived pullback, is
-`AlgebraicGeometry.Scheme.Modules.existsUnique_opens_singleDegreeRank_int`;
-the results here are steps of its proof, registered for the parts of the tag they state.
+For an arbitrary morphism of schemes the universal property is
+`AlgebraicGeometry.Scheme.Modules.existsUnique_opens_singleDegreeRank_int`.
 
 ## Main definitions
 
 * `AlgebraicGeometry.Scheme.Modules.IsSingleDegreeRank`: the condition on an open subscheme.
-* `AlgebraicGeometry.Scheme.Modules.singleDegreeRankOpen`: the open subscheme `U`, constructed as
-  the union of the opens satisfying that condition.
+* `AlgebraicGeometry.Scheme.Modules.singleDegreeRankOpen`: the union of the opens that satisfy the
+  condition.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.isSingleDegreeRank_iff`: the two readings of the condition on
-  an open — vanishing cohomology sheaves outside degree `i` with a locally free one in degree `i`,
-  and an isomorphism of `E|_V` with a locally free module placed in degree `i` — agree.
+* `AlgebraicGeometry.Scheme.Modules.isSingleDegreeRank_iff`: the condition says that `E|_V` is
+  isomorphic to a locally free module of rank `r` in degree `i`.
 * `AlgebraicGeometry.Scheme.Modules.isSingleDegreeRank_singleDegreeRankOpen`: the union `U`
   satisfies the condition, and
   `AlgebraicGeometry.Scheme.Modules.nonempty_iso_singleFunctor_restrict_iff_le`: an open satisfies
-  it exactly when it is contained in `U`. Together these say that `U` is the open subscheme
-  characterised by the condition.
-* `AlgebraicGeometry.Scheme.Modules.nonempty_iso_singleFunctor_restrict_singleDegreeRankOpen` and
+  it exactly when it is contained in `U`.
+* `AlgebraicGeometry.Scheme.Modules.nonempty_iso_singleFunctor_restrict_singleDegreeRankOpen`,
   `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFreeOfRank_homology_singleDegreeRankOpen`: on
   `U` the module `E` is its own degree-`i` cohomology sheaf placed in degree `i`, and that sheaf is
   finite locally free of rank `r`.
-* `AlgebraicGeometry.Scheme.Modules.factorsThrough_singleDegreeRankOpen_iff`: an open immersion
-  factors through `U` exactly when `E` restricted along it is a finite locally free module of rank
-  `r` placed in degree `i`.
-
-## Implementation notes
-
-The construction of `U` is a union of opens rather than a locus cut out by a pointwise condition,
-which is what makes it an open subscheme by definition and what makes the characterisation among
-opens a formality. That the union itself carries `E` in degree `i` with rank `r` is the locality
-of the two constituent conditions: vanishing of a sheaf of modules is local
-(`DCAG.AlgebraicGeometry.UniformVanishing.isZero_of_isZero_restrict`) and so is finite
-local freeness of a fixed rank
-(`AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFreeOfRank_of_iSup_eq_top`); both are applied to
-the cover of `U` by the preimages in `U` of the opens being united, and
-`AlgebraicGeometry.Scheme.Modules.restrictPreimageIso` identifies the two-step restriction with the
-one-step one.
-
-Restriction along an open immersion is exact, so no derived functor is needed: `E` restricted along
-an open immersion `f` is `CategoryTheory.Functor.mapDerivedCategory` of
-`AlgebraicGeometry.Scheme.Modules.restrictFunctor f`. For the same reason restriction commutes with
-the cohomology sheaves, which is what makes the two readings of the condition agree and what lets
-the condition be stated on the cohomology sheaves of `E` itself rather than on those of `E|_V`.
-
-The rank is a natural number here, where the source says "integers `i` and `r`"; for a negative
-`r` no open carries `E` with that rank and the asserted open subscheme is empty.
-
-Nothing below uses perfectness of `E`. The source needs it for the pointwise description of `U`
-through the Betti numbers of the derived fibres, and for the universal property along an arbitrary
-morphism; neither is proved here, and the open subscheme itself, the first description and the
-universal property for open immersions hold for every object of the derived category.
+* `AlgebraicGeometry.Scheme.Modules.factorsThrough_singleDegreeRankOpen_iff`: the universal
+  property for open immersions.
 
 ## References
 
-* [The Stacks Project, Lemma 36.31.3 (0BDK)](https://stacks.math.columbia.edu/tag/0BDK)
-* [The Stacks Project, Lemma 15.77.7 (0BCD)](https://stacks.math.columbia.edu/tag/0BCD)
+* [Stacks Project, Tag 0BDK](https://stacks.math.columbia.edu/tag/0BDK)
 -/
 
 @[expose] public noncomputable section
@@ -141,9 +120,9 @@ private theorem isZero_restrict_preimage_iff {X : Scheme.{u}} {V W : X.Opens} (h
     (F : X.Modules) :
     IsZero ((restrictFunctor (V.ι ⁻¹ᵁ W).ι).obj ((restrictFunctor V.ι).obj F)) ↔
       IsZero ((restrictFunctor W.ι).obj F) :=
-  ⟨fun hF => isZero_of_isZero_restrict_isIso (Scheme.Opens.isoOfLE h).hom
+  ⟨fun hF ↦ isZero_of_isZero_restrict_isIso (Scheme.Opens.isoOfLE h).hom
       (IsZero.of_iso hF (restrictPreimageIso h F).symm),
-    fun hF => IsZero.of_iso (Functor.map_isZero (restrictFunctor (Scheme.Opens.isoOfLE h).hom) hF)
+    fun hF ↦ IsZero.of_iso (Functor.map_isZero (restrictFunctor (Scheme.Opens.isoOfLE h).hom) hF)
       (restrictPreimageIso h F)⟩
 
 /-- For `W ≤ V`, a sheaf of modules is finite locally free of rank `r` on `W` exactly when its
@@ -155,9 +134,9 @@ private theorem isFiniteLocallyFreeOfRank_restrict_preimage_iff {X : Scheme.{u}}
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
         ((restrictFunctor W.ι).obj F) r := by
   rw [← isFiniteLocallyFreeOfRank_iff]
-  exact ⟨fun hF => isFiniteLocallyFreeOfRank_of_restrict_isIso (Scheme.Opens.isoOfLE h).hom
+  exact ⟨fun hF ↦ isFiniteLocallyFreeOfRank_of_restrict_isIso (Scheme.Opens.isoOfLE h).hom
       (hF.of_iso (restrictPreimageIso h F)),
-    fun hF => (hF.restrict (Scheme.Opens.isoOfLE h).hom).of_iso (restrictPreimageIso h F).symm⟩
+    fun hF ↦ (hF.restrict (Scheme.Opens.isoOfLE h).hom).of_iso (restrictPreimageIso h F).symm⟩
 
 /-! ### Cohomology of a module placed in a single degree -/
 
@@ -175,9 +154,9 @@ theorem isZero_homologyFunctor_singleFunctor_obj {C : Type t} [Category.{v} C] [
 
 variable {X : Scheme.{u}} (E : DerivedCategory X.Modules) (i : ℤ) (r : ℕ)
 
-/-- An open `V` of `X` carries the derived module `E` in degree `i` with rank `r` when the
-cohomology sheaves of `E` vanish on `V` in every degree other than `i` and the degree-`i` one is
-finite locally free of rank `r` on `V`. -/
+/-- An open `V` of `X` carries `E` in degree `i` with rank `r` if the cohomology sheaves of `E`
+vanish on `V` in every degree other than `i` and the degree-`i` one is finite locally free of rank
+`r` on `V`. -/
 def IsSingleDegreeRank (V : X.Opens) : Prop :=
   (∀ j : ℤ, j ≠ i → IsZero ((restrictFunctor V.ι).obj
       ((DerivedCategory.homologyFunctor X.Modules j).obj E))) ∧
@@ -187,7 +166,7 @@ def IsSingleDegreeRank (V : X.Opens) : Prop :=
 /-- Carrying `E` in degree `i` with rank `r` passes to smaller opens. -/
 theorem IsSingleDegreeRank.mono {V W : X.Opens} (hV : IsSingleDegreeRank E i r V) (h : W ≤ V) :
     IsSingleDegreeRank E i r W := by
-  exact ⟨fun j hj => (isZero_restrict_preimage_iff h _).1 (Functor.map_isZero _ (hV.1 j hj)),
+  exact ⟨fun j hj ↦ (isZero_restrict_preimage_iff h _).1 (Functor.map_isZero _ (hV.1 j hj)),
     (isFiniteLocallyFreeOfRank_restrict_preimage_iff h _ r).1
       (((isFiniteLocallyFreeOfRank_iff _ r).2 hV.2).restrict _)⟩
 
@@ -199,12 +178,12 @@ private theorem isFiniteLocallyFreeOfRank_homology_restrict {V : X.Opens}
       ((DerivedCategory.homologyFunctor V.toScheme.Modules i).obj
         ((restrictFunctor V.ι).mapDerivedCategory.obj E)) r :=
   isFiniteLocallyFreeOfRankSheaf_of_iso
-    ((homologyFunctor_mapDerivedCategory_restrictFunctor_iso V.ι i).app E).symm hV.2
+    ((homologyFunctorMapDerivedCategoryRestrictFunctorIso V.ι i).app E).symm hV.2
 
-/-- **Carrying `E` in degree `i` with rank `r` is being a locally free module of rank `r` placed in
-degree `i`.** On an open `V` of `X` the cohomology sheaves of `E` vanish outside degree `i` with a
-finite locally free degree-`i` one of rank `r` exactly when `E|_V` is isomorphic to a finite
-locally free module of rank `r` placed in degree `i`. -/
+/-- Carrying `E` in degree `i` with rank `r` is being a locally free module of rank `r` placed in
+degree `i`. On an open `V` of `X` the cohomology sheaves of `E` vanish outside degree `i` with a
+finite locally free degree-`i` one of rank `r` exactly when `E|_V` is isomorphic to a finite locally
+free module of rank `r` placed in degree `i`. -/
 theorem isSingleDegreeRank_iff (V : X.Opens) :
     IsSingleDegreeRank E i r V ↔
       ∃ M : V.toScheme.Modules,
@@ -218,16 +197,16 @@ theorem isSingleDegreeRank_iff (V : X.Opens) :
       nonempty_iso_singleFunctor_homologyFunctor_restrict V.ι E i hV.1⟩
     exact isFiniteLocallyFreeOfRank_homology_restrict E i r hV
   · rintro ⟨M, hM, ⟨e⟩⟩
-    refine ⟨fun j hj => ?_, ?_⟩
+    refine ⟨fun j hj ↦ ?_, ?_⟩
     · refine IsZero.of_iso ?_
-        ((homologyFunctor_mapDerivedCategory_restrictFunctor_iso V.ι j).app E).symm
+        ((homologyFunctorMapDerivedCategoryRestrictFunctorIso V.ι j).app E).symm
       exact IsZero.of_iso (isZero_homologyFunctor_singleFunctor_obj M hj)
         ((DerivedCategory.homologyFunctor V.toScheme.Modules j).mapIso e)
     · refine isFiniteLocallyFreeOfRankSheaf_of_iso
         (((DerivedCategory.homologyFunctor V.toScheme.Modules i).mapIso e ≪≫
             (DerivedCategory.singleFunctorCompHomologyFunctorIso
               V.toScheme.Modules i).app M).symm ≪≫
-          (homologyFunctor_mapDerivedCategory_restrictFunctor_iso V.ι i).app E) hM
+          (homologyFunctorMapDerivedCategoryRestrictFunctorIso V.ι i).app E) hM
 
 /-- Being a locally free module of rank `r` in degree `i` transports along a factorisation: if
 `h ≫ g = k` are open immersions and `E` restricted along `g` is a finite locally free module of
@@ -247,14 +226,15 @@ theorem nonempty_iso_singleFunctor_restrict_of_comp {Y Z : Scheme.{u}} (g : Y �
   refine ⟨(restrictFunctor h).obj M,
     (isFiniteLocallyFreeOfRank_iff _ r).1 (((isFiniteLocallyFreeOfRank_iff M r).2 hM).restrict h),
     ⟨?_⟩⟩
-  refine ((Functor.mapDerivedCategoryCompIsoOfCompIso (restrictFunctorComp h g).symm ≪≫
-      Functor.mapDerivedCategoryCongr (restrictFunctorCongr hk)).app E).symm ≪≫ ?_
+  refine (((Dualizing.mapDerivedCategoryCompNatIso _ _ _ (restrictFunctorComp h g).symm) ≪≫
+      DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
+        (restrictFunctorCongr hk)).app E).symm ≪≫ ?_
   exact (restrictFunctor h).mapDerivedCategory.mapIso e ≪≫
     ((restrictFunctor h).mapDerivedCategorySingleFunctor i).app M
 
 /-! ### The open subscheme -/
 
-/-- **The open subscheme of [stacks 0BDK].** The largest open subscheme of `X` on which the derived
+/-- The open subscheme of [stacks 0BDK]. The largest open subscheme of `X` on which the derived
 module `E` is a finite locally free module of rank `r` placed in degree `i`, constructed as the
 union of all the opens which carry `E` in degree `i` with rank `r`. -/
 def singleDegreeRankOpen : X.Opens :=
@@ -263,48 +243,46 @@ def singleDegreeRankOpen : X.Opens :=
 /-- An open carrying `E` in degree `i` with rank `r` is contained in `singleDegreeRankOpen`. -/
 theorem le_singleDegreeRankOpen {V : X.Opens} (hV : IsSingleDegreeRank E i r V) :
     V ≤ singleDegreeRankOpen E i r :=
-  le_iSup (fun W : {W : X.Opens // IsSingleDegreeRank E i r W} => (W : X.Opens)) ⟨V, hV⟩
+  le_iSup (fun W : {W : X.Opens // IsSingleDegreeRank E i r W} ↦ (W : X.Opens)) ⟨V, hV⟩
 
 /-- The opens carrying `E` in degree `i` with rank `r` cover `singleDegreeRankOpen` after
 restriction to it. -/
 theorem iSup_preimage_singleDegreeRankOpen :
     (⨆ V : {V : X.Opens // IsSingleDegreeRank E i r V},
         (singleDegreeRankOpen E i r).ι ⁻¹ᵁ (V : X.Opens)) = ⊤ := by
-  refine top_le_iff.1 fun y _ => ?_
+  refine top_le_iff.1 fun y _ ↦ ?_
   rw [TopologicalSpace.Opens.mem_iSup]
   have hy : (y.val : X) ∈
       (⨆ V : {V : X.Opens // IsSingleDegreeRank E i r V}, (V : X.Opens)) := y.2
   rw [TopologicalSpace.Opens.mem_iSup] at hy
   exact hy
 
-/-- **The open subscheme of [stacks 0BDK] carries `E` in degree `i` with rank `r`.** The cohomology
-sheaves of `E` vanish on it outside degree `i`, and the degree-`i` one is finite locally free of
-rank `r` there. -/
+/-- The open `singleDegreeRankOpen` carries `E` in degree `i` with rank `r`. -/
 theorem isSingleDegreeRank_singleDegreeRankOpen :
     IsSingleDegreeRank E i r (singleDegreeRankOpen E i r) := by
-  refine ⟨fun j hj => ?_, ?_⟩
+  refine ⟨fun j hj ↦ ?_, ?_⟩
   · refine DCAG.AlgebraicGeometry.UniformVanishing.isZero_of_isZero_restrict
-      (fun V : {V : X.Opens // IsSingleDegreeRank E i r V} =>
+      (fun V : {V : X.Opens // IsSingleDegreeRank E i r V} ↦
         (singleDegreeRankOpen E i r).ι ⁻¹ᵁ (V : X.Opens))
-      (iSup_preimage_singleDegreeRankOpen E i r) _ fun V => ?_
+      (iSup_preimage_singleDegreeRankOpen E i r) _ fun V ↦ ?_
     exact (isZero_restrict_preimage_iff (le_singleDegreeRankOpen E i r V.2) _).2 (V.2.1 j hj)
   · refine (isFiniteLocallyFreeOfRank_iff _ r).1
       (isFiniteLocallyFreeOfRank_of_iSup_eq_top
-        (fun V : {V : X.Opens // IsSingleDegreeRank E i r V} =>
+        (fun V : {V : X.Opens // IsSingleDegreeRank E i r V} ↦
           (singleDegreeRankOpen E i r).ι ⁻¹ᵁ (V : X.Opens))
-        (iSup_preimage_singleDegreeRankOpen E i r) fun V => ?_)
+        (iSup_preimage_singleDegreeRankOpen E i r) fun V ↦ ?_)
     exact (isFiniteLocallyFreeOfRank_restrict_preimage_iff
       (le_singleDegreeRankOpen E i r V.2) _ r).2 V.2.2
 
-/-- An open of `X` carries the derived module `E` in degree `i` with rank `r` exactly when it is
-contained in `singleDegreeRankOpen`. -/
+/-- An open of `X` carries `E` in degree `i` with rank `r` if and only if it is contained in
+`singleDegreeRankOpen`. -/
 theorem le_singleDegreeRankOpen_iff (V : X.Opens) :
     IsSingleDegreeRank E i r V ↔ V ≤ singleDegreeRankOpen E i r :=
   ⟨le_singleDegreeRankOpen E i r,
-    fun h => IsSingleDegreeRank.mono E i r (isSingleDegreeRank_singleDegreeRankOpen E i r) h⟩
+    fun h ↦ IsSingleDegreeRank.mono E i r (isSingleDegreeRank_singleDegreeRankOpen E i r) h⟩
 
-/-- **On the open subscheme of [stacks 0BDK] the derived module `E` is its own degree-`i`
-cohomology sheaf placed in degree `i`.** This is the first half of description (1) of the tag. -/
+/-- On `singleDegreeRankOpen` the object `E` is its degree-`i` cohomology sheaf placed in degree
+`i`. -/
 @[stacks 0BDK "the open description"]
 theorem nonempty_iso_singleFunctor_restrict_singleDegreeRankOpen :
     Nonempty ((restrictFunctor (singleDegreeRankOpen E i r).ι).mapDerivedCategory.obj E ≅
@@ -315,8 +293,8 @@ theorem nonempty_iso_singleFunctor_restrict_singleDegreeRankOpen :
   nonempty_iso_singleFunctor_homologyFunctor_restrict (singleDegreeRankOpen E i r).ι E i
     (isSingleDegreeRank_singleDegreeRankOpen E i r).1
 
-/-- **On the open subscheme of [stacks 0BDK] the degree-`i` cohomology sheaf of `E` is finite
-locally free of rank `r`.** This is the second half of description (1) of the tag. -/
+/-- On `singleDegreeRankOpen` the degree-`i` cohomology sheaf of `E` is finite locally free of rank
+`r`. -/
 @[stacks 0BDK "the open description"]
 theorem isFiniteLocallyFreeOfRank_homology_singleDegreeRankOpen :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
@@ -325,13 +303,9 @@ theorem isFiniteLocallyFreeOfRank_homology_singleDegreeRankOpen :
         ((restrictFunctor (singleDegreeRankOpen E i r).ι).mapDerivedCategory.obj E)) r :=
   isFiniteLocallyFreeOfRank_homology_restrict E i r (isSingleDegreeRank_singleDegreeRankOpen E i r)
 
-/-- **The universal property of the open subscheme of [stacks 0BDK], for open immersions.** An open
-immersion `f : Y ⟶ X` factors through `singleDegreeRankOpen` exactly when the restriction of `E`
-along `f` is isomorphic to a finite locally free module of rank `r` placed in degree `i`.
-
-This is description (2) of the tag for an open immersion, with the exact restriction functor along
-`f` in place of the derived pullback; the tag states it for an arbitrary morphism and the derived
-pullback. -/
+/-- An open immersion `f : Y ⟶ X` factors through `singleDegreeRankOpen` if and only if the
+restriction of `E` along `f` is isomorphic to a finite locally free module of rank `r` in degree
+`i`. -/
 @[stacks 0BDK "the universal property for open immersions, restriction for the derived pullback"]
 theorem factorsThrough_singleDegreeRankOpen_iff {Y : Scheme.{u}} (f : Y ⟶ X)
     [IsOpenImmersion f] :
@@ -361,5 +335,3 @@ theorem factorsThrough_singleDegreeRankOpen_iff {Y : Scheme.{u}} (f : Y ⟶ X)
       f.opensRange.ι (Scheme.Hom.isoOpensRange_inv_comp f)
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

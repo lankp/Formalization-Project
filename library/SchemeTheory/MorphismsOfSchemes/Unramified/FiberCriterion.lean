@@ -2,49 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Unramified/FiberCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.AlgebraicGeometry.Limits
+public import Mathlib.RingTheory.Etale.Finite
 public import SchemeTheory.Descent.EtaleLocal.Fiber
 public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
 public import SchemeTheory.MorphismsOfSchemes.Etale.FiberMaximalIdeal
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
 public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
+public import SchemeTheory.Schemes.Immersion.Monomorphism
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Unramified morphisms from their fibres
-
-A morphism whose fibres are disjoint unions of spectra of finite separable extensions of the
-corresponding residue fields is unramified when it is locally of finite type, and G-unramified
-when it is locally of finite presentation.
-
-The hypothesis says exactly that every fibre is étale over the residue field of its base point,
-so at each point of the source the residue-field extension is separable and the maximal ideal of
-the base local ring generates the maximal ideal upstairs. Those two facts are Mathlib's
-criterion for formal unramifiedness of a local homomorphism, and formal unramifiedness is local
-on prime spectra, so it propagates from the stalks to the morphism.
+# Unramified morphisms in terms of their fibres
 
 ## Main results
 
-* `AlgebraicGeometry.formallyUnramified_of_fibres` is the fibrewise criterion for formal
-  unramifiedness.
-* `AlgebraicGeometry.unramified_of_fibres` is the fibrewise criterion for unramifiedness.
-
-## Implementation notes
-
-The decomposition of each fibre is an isomorphism over the spectrum of the residue field. The
-structure maps on its components are those induced by the displayed algebra structures.
-
-The fibre hypothesis alone gives formal unramifiedness; the two conclusions differ only in the
-finiteness condition carried alongside it, which is `LocallyOfFiniteType` for unramifiedness and
-`LocallyOfFinitePresentation` for G-unramifiedness. Both are obtained from the conjunctive
-characterizations in
-`SchemeTheory.MorphismsOfSchemes.Unramified.Properties`. The formal-unramifiedness proof
-needs essential finite type of the stalk maps, so it is stated under `LocallyOfFiniteType`, which
-the finite-presentation case supplies by instance.
+* `AlgebraicGeometry.unramified_of_fibres`: a morphism locally of finite type whose fibres are
+  disjoint unions of spectra of finite separable field extensions is unramified.
+* `AlgebraicGeometry.formallyUnramified_of_fibres`: it is formally unramified.
 
 ## References
 
@@ -60,7 +42,7 @@ universe u
 namespace AlgebraicGeometry
 
 /-- A morphism locally of finite type whose fibres are disjoint unions of spectra of finite
-separable extensions of the corresponding residue fields is formally unramified. -/
+separable extensions of the residue fields is formally unramified. -/
 @[ega "IV 17.4.2" "Implication d′ ⇒ a", sga "3 XI 1.3" "(i) e) ⇒ a)"]
 public theorem formallyUnramified_of_fibres {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
     (h : ∀ s : S,
@@ -97,11 +79,9 @@ public theorem formallyUnramified_of_fibres {X S : Scheme.{u}} (f : X ⟶ S) [Lo
       (map_maximalIdeal_eq_of_etale_fibers f hfib x)
   exact HasRingHomProperty.of_stalkMap RingHom.FormallyUnramified.ofLocalizationPrime hstalk
 
-/-- A morphism locally of finite type whose fibres are disjoint unions of spectra of finite
-separable extensions of the corresponding residue fields is unramified. -/
-@[stacks 02G8 "part (2): a morphism locally of finite type all of whose fibres are disjoint
-unions of spectra of finite separable extensions of the residue field of the base point is
-unramified", ega "IV 17.4.2" "Implication d′ ⇒ a", sga "3 XI 1.3" "(i)(e)⇒(a)"]
+/-- **Stacks 02G8 (2).** A morphism locally of finite type whose fibres are disjoint unions of
+spectra of finite separable extensions of the residue fields is unramified. -/
+@[stacks 02G8 "(2)", ega "IV 17.4.2" "Implication d′ ⇒ a", sga "3 XI 1.3" "(i)(e)⇒(a)"]
 public theorem unramified_of_fibres {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
     (h : ∀ s : S,
       ∃ (I : Type u) (K : I → Type u) (_ : ∀ i, Field (K i))

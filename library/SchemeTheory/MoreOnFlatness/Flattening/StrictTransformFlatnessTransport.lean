@@ -2,64 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/StrictTransformFlatnessTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import SchemeTheory.Divisors.CompositeCentre
 public import SchemeTheory.Divisors.CompositionBlowUp
-public import SchemeTheory.Divisors.IsomorphismOffCenter.Basic
-public import SchemeTheory.Divisors.LocallyPrincipalComplementAffine
-public import SchemeTheory.Divisors.Quasicoherent
 public import SchemeTheory.Divisors.Transform.Flat
-public import SchemeTheory.Divisors.Transform.FlatBaseChange
+public import SchemeTheory.Divisors.Transform.InverseImageCentre
 public import SchemeTheory.MoreOnFlatness.Flattening.SupportedSectionsFlatPullback
-public import SchemeTheory.MoreOnFlatness.Morphisms.FlatMorphisms.EtaleBase
-public import SchemeTheory.MorphismsOfSchemes.Flat.IsoTransport
-public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.PullbackFlatness
 
 /-!
-# Moving flatness of a strict transform around
-
-This file collects the ways in which flatness of the strict transform of a quasi-coherent module
-over the blowup of the base is transported: along an isomorphism of the module, along an
-enlargement of the centre by a second factor, and along an étale localization of the base
-together with a flat localization of the source.
-
-The last of these is the mechanism by which the étale-local flattening statement
-[Stacks, Tag 0814] is checked pointwise. It rests on the fact that the strict transform commutes
-with flat pullback, which is `DCAG.SupportedQuotient` of
-`library/SchemeTheory/MoreOnFlatness/Flattening/SupportedSectionsFlatPullback.lean`: the open
-complement of the exceptional preimage has affine inclusion because the exceptional ideal is an
-effective Cartier divisor ([Stacks, Tag 07ZT]).
+# Flatness of strict transforms under changes of the module, the centre and the base
 
 ## Main results
 
-* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_of_isFlatOver`: a module flat over the base
-  has flat strict transform, for any centre. This is [Stacks, Tag 080F] part (2) plus
-  [Stacks, Tag 01U8].
-* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_mul`: if the strict transform in `I` is flat
-  then so is the strict transform in `I * J`, for every second centre `J`. This is the
-  combination of [Stacks, Tag 080A] and [Stacks, Tag 080I] with the previous item.
-* `AlgebraicGeometry.exists_isFlatOverAt_strictTransformSheaf_iff_of_etale`: for an étale base
-  change `e` and a compatible flat source change `j`, the strict transform of `j^* F` in `I·𝒪`
-  *is* the pullback of the strict transform of `F` in `I` along the induced morphism `k` of base
-  changes; in particular flatness of one at a point is flatness of the other at its image.
-  This is [Stacks, Tag 0805] plus [Stacks, Tag 05B9] plus [Stacks, Tag 02JZ].
-* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_restrict`: the case of an open immersion of
-  the base, which is the instance of the previous item used to shrink the base.
-
-## Implementation notes
-
-The strict transform used is `DCAG.StrictTransform.sheaf` at `b = AlgebraicGeometry.blowUpToBase`
-and `E = AlgebraicGeometry.exceptionalIdeal`, which is the vocabulary [Stacks, Tag 080F] and
-[Stacks, Tag 080I] are stated in. The parallel construction `DCAG.Blowup.strictTransformSheaf`
-is hard-wired to the other model of the blowup and is not used here.
-
-The support identity that [Stacks, Tag 080I] consumes for the composite centre `I * J` is
-`AlgebraicGeometry.supportSet_mul_eq_union_image_comap`, which lives with the rest of the
-composite-centre material in
-`library/SchemeTheory/Divisors/CompositeCentre.lean`.
+* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_of_isFlatOver`: the strict transform of a
+  module that is flat over the base is flat over the blowup.
+* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_mul`: if the strict transform with respect to
+  `I` is flat, then so is that with respect to `I * J`.
+* `AlgebraicGeometry.exists_isFlatOverAt_strictTransformSheaf_iff_of_etale`: flatness of the strict
+  transform at a point may be checked after an étale base change and a flat pullback of the source.
+* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_restrict`: if the strict transform is flat,
+  then so is its restriction to an open of the base.
 
 ## References
 
@@ -83,17 +49,8 @@ namespace AlgebraicGeometry
 
 variable {X S : Scheme.{u}}
 
-/-! ### Flat modules have flat strict transform -/
-
-/-- The pullback of a quasi-coherent module along a morphism of schemes is quasi-coherent. -/
-private instance isQuasicoherent_pullback_obj {Y Z : Scheme.{u}} (g : Y ⟶ Z) (F : Z.Modules)
-    [F.IsQuasicoherent] : ((Scheme.Modules.pullback g).obj F).IsQuasicoherent :=
-  @AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent _ _
-    g.toLRSHom.toShHom F ‹F.IsQuasicoherent›
-
-/-- **A module flat over the base has flat strict transform.** The strict transform of a module
-flat over `S` is its pullback to the base change ([Stacks, Tag 080F] part (2)), and flatness is
-stable under that base change ([Stacks, Tag 01U8]). -/
+/-- The strict transform of a quasi-coherent module that is flat over `S` is flat over the blowup of
+`S`. -/
 theorem isFlatOver_strictTransformSheaf_of_isFlatOver (f : X ⟶ S) (I : S.IdealSheafData)
     (F : X.Modules) [F.IsQuasicoherent] (hF : IsFlatOver f.toLRSHom.toShHom F) :
     IsFlatOver (pullback.snd f (blowUpToBase I)).toLRSHom.toShHom
@@ -105,11 +62,8 @@ theorem isFlatOver_strictTransformSheaf_of_isFlatOver (f : X ⟶ S) (I : S.Ideal
   exact fun x ↦ isFlatOverAt_of_moduleIso _ (@asIso _ _ _ _ _ hiso) x
     (modulePullback_isFlatOver (IsPullback.of_hasPullback f (blowUpToBase I)) Fm hF x)
 
-/-! ### Transport along isomorphisms -/
-
-/-- Flatness of a module over a base is unchanged by isomorphisms of both schemes and of the
-module: an isomorphism of the base is étale, so [Stacks, Tag 05B9] applies, and an isomorphism of
-the source is flat and surjective, so [Stacks, Tag 02JZ] applies. -/
+/-- Flatness of a module over a base is invariant under isomorphisms of both schemes and of the
+module. -/
 theorem isFlatOver_iff_of_schemeIsos {X T X' T' : Scheme.{u}} (g : X ⟶ T) (g' : X' ⟶ T')
     (eX : X ≅ X') (eT : T ≅ T') (hcomm : g ≫ eT.hom = eX.hom ≫ g')
     (G : X.Modules) (G' : X'.Modules) [G.IsQuasicoherent] [G'.IsQuasicoherent]
@@ -125,7 +79,7 @@ theorem isFlatOver_iff_of_schemeIsos {X T X' T' : Scheme.{u}} (g : X ⟶ T) (g' 
   exact (isFlatOver_comp_iff_of_etale g eT.hom G).symm.trans (hModule.trans
     (hcomm'.symm.trans (isFlatOver_iff_modulePullback_isFlatOver eX.hom g' G').symm))
 
-/-- Flatness of the strict transform depends on the module only up to isomorphism. -/
+/-- Flatness of the strict transform is invariant under isomorphisms of the module. -/
 theorem isFlatOver_strictTransformSheaf_of_iso (f : X ⟶ S) (I : S.IdealSheafData)
     {F G : X.Modules} (e : F ≅ G)
     (h : IsFlatOver (pullback.snd f (blowUpToBase I)).toLRSHom.toShHom
@@ -137,13 +91,9 @@ theorem isFlatOver_strictTransformSheaf_of_iso (f : X ⟶ S) (I : S.IdealSheafDa
       (DCAG.StrictTransform.exceptionalPreimage f (blowUpToBase I) (exceptionalIdeal I))
       ((Scheme.Modules.pullback (pullback.fst f (blowUpToBase I))).mapIso e)) x (h x)
 
-/-! ### Enlarging the centre -/
-
-/-- Flatness of the strict transform transports along an isomorphism of the two-step blowup with
-a one-step blowup in a centre with the right support. The first strict transform being flat over
-the first blowup, the second strict transform of it is its pullback ([Stacks, Tag 080F] part (2)),
-hence flat over the two-step blowup ([Stacks, Tag 01U8]); and [Stacks, Tag 080I] identifies that
-iterated strict transform with the one-step strict transform in the third centre. -/
+/-- Let the blowup in `K` be the composite of the blowups in `I` and `J`, where the closed subset of
+`K` is the union of that of `I` and the image of that of `J`.  If the strict transform of `F` with
+respect to `I` is flat, then so is that with respect to `K`. -/
 theorem isFlatOver_strictTransformSheaf_transport_comp (f : X ⟶ S) (I K : S.IdealSheafData)
     (J : (blowUp I).IdealSheafData)
     (hK : K.supportSet = I.supportSet ∪ (blowUpToBase I).base '' J.supportSet)
@@ -169,9 +119,8 @@ theorem isFlatOver_strictTransformSheaf_transport_comp (f : X ⟶ S) (I K : S.Id
     (DCAG.StrictTransform.sheaf f (blowUpToBase K) (exceptionalIdeal K) F) eQ.symm).mp
     (isFlatOver_strictTransformSheaf_of_isFlatOver f₁ J QI hflat)
 
-/-- **Enlarging the centre preserves flatness of the strict transform.** If the strict transform
-of `F` in the centre `I` is flat over the blowup of `S` in `I`, then for every second centre `J`
-the strict transform of `F` in `I * J` is flat over the blowup of `S` in `I * J`. -/
+/-- If the strict transform of `F` with respect to `I` is flat over the blowup in `I`, then that
+with respect to `I * J` is flat over the blowup in `I * J`. -/
 theorem isFlatOver_strictTransformSheaf_mul (f : X ⟶ S) (I J : S.IdealSheafData)
     (F : X.Modules) [F.IsQuasicoherent]
     (hflat : IsFlatOver (pullback.snd f (blowUpToBase I)).toLRSHom.toShHom
@@ -181,17 +130,9 @@ theorem isFlatOver_strictTransformSheaf_mul (f : X ⟶ S) (I J : S.IdealSheafDat
   isFlatOver_strictTransformSheaf_transport_comp f I (I * J) (J.comap (blowUpToBase I))
     (supportSet_mul_eq_union_image_comap I J) (blowUpMulIso I J) F hflat
 
-/-! ### Étale localization of the base -/
-
-/-- The inclusion of the inverse image of an open with affine inclusion has affine inclusion. -/
-theorem isAffineHom_preimage_ι {Y T : Scheme.{u}} (g : Y ⟶ T) (V : T.Opens) [IsAffineHom V.ι] :
-    IsAffineHom (g ⁻¹ᵁ V).ι :=
-  MorphismProperty.of_isPullback (P := @IsAffineHom) (isPullback_morphismRestrict g V)
-    inferInstance
-
-/-- For a morphism `k` of base changes lying over a morphism `b` of blowups compatible with `e`,
-the inverse image under `k` of the exceptional preimage downstairs is the exceptional preimage
-upstairs. -/
+/-- Let `k` be a morphism of base changes over a morphism of blowups that is compatible with
+`e : T ⟶ S`.  The inverse image under `k` of the inverse image of the exceptional divisor is the
+inverse image of the exceptional divisor. -/
 theorem preimage_compl_exceptionalComplement_eq_of_comp_snd {Y T : Scheme.{u}} (f : X ⟶ S)
     (f' : Y ⟶ T) (e : T ⟶ S) (I : S.IdealSheafData) (b : blowUp (I.comap e) ⟶ blowUp I)
     (hb : blowUpToBase (I.comap e) ≫ e = b ≫ blowUpToBase I)
@@ -218,9 +159,9 @@ theorem preimage_compl_exceptionalComplement_eq_of_comp_snd {Y T : Scheme.{u}} (
     e (blowUpToBase (I.comap e) (pullback.snd f' (blowUpToBase (I.comap e)) y)) ∈ I.support
   rw [h₁, h₂]
 
-/-- For a flat morphism `k` of base changes lying over the source change `j` and a morphism `b`
-of blowups compatible with `e`, the pullback along `k` of the strict transform of `F` in `I` is
-the strict transform of `j^* F` in `I·𝒪_T`. -/
+/-- Let `k` be a flat morphism of base changes over `j : Y ⟶ X` and over a morphism of blowups that
+is compatible with `e : T ⟶ S`.  The pullback along `k` of the strict transform of `F` is the strict
+transform of `j^* F`. -/
 theorem nonempty_pullback_strictTransformSheaf_iso_of_flat {Y T : Scheme.{u}} (f : X ⟶ S)
     (f' : Y ⟶ T) (e : T ⟶ S) (j : Y ⟶ X) (I : S.IdealSheafData) (F : X.Modules)
     [F.IsQuasicoherent] (b : blowUp (I.comap e) ⟶ blowUp I)
@@ -233,12 +174,6 @@ theorem nonempty_pullback_strictTransformSheaf_iso_of_flat {Y T : Scheme.{u}} (f
         (DCAG.StrictTransform.sheaf f (blowUpToBase I) (exceptionalIdeal I) F) ≅
       DCAG.StrictTransform.sheaf f' (blowUpToBase (I.comap e))
         (exceptionalIdeal (I.comap e)) ((Scheme.Modules.pullback j).obj F)) := by
-  have : IsAffineHom (Scheme.Opens.ι (exceptionalIdeal I).support.compl) :=
-    DCAG.Divisors.isAffineHom_compl_of_isEffectiveCartierDivisor _
-      (DCAG.Blowup.isEffectiveCartierDivisor_exceptionalIdeal I)
-  have : IsAffineHom (DCAG.StrictTransform.exceptionalComplement f (blowUpToBase I)
-      (exceptionalIdeal I)).ι :=
-    isAffineHom_preimage_ι (pullback.snd f (blowUpToBase I)) (exceptionalIdeal I).support.compl
   refine ⟨?_⟩
   change (Scheme.Modules.pullback k).obj (cokernel (supportedSectionsι
       (DCAG.StrictTransform.exceptionalPreimage f (blowUpToBase I) (exceptionalIdeal I))
@@ -252,31 +187,17 @@ theorem nonempty_pullback_strictTransformSheaf_iso_of_flat {Y T : Scheme.{u}} (f
     ((Scheme.Modules.pullbackComp k _).app F ≪≫ (Scheme.Modules.pullbackCongr hkp).app F ≪≫
       ((Scheme.Modules.pullbackComp _ j).app F).symm)
 
-/-- **The strict transform and an étale localization of the base.** Let `e : T ⟶ S` be étale, let
-`j : Y ⟶ X` be flat, and let `j ≫ f = f' ≫ e`. Then the base change of the blowup of `S` in `I`
-along `e` is the blowup of `T` in `I·𝒪_T` ([Stacks, Tag 0805]), and there is a canonical morphism
-`k` from the upstairs base change to the downstairs one making a cartesian square with `j`, such
-that
-
-* the strict transform of `j^* F` in `I·𝒪_T` is the pullback along `k` of the strict transform of
-  `F` in `I`, and
-* consequently flatness of the strict transform of `j^* F` in `I·𝒪_T` at a point `y` is exactly
-  flatness of the strict transform of `F` in `I` at `k(y)`.
-
-The identification of the two strict transforms is
-`DCAG.SupportedQuotient.flatPullbackSupportedSectionsCokernelIso`; the passage between the two
-bases is [Stacks, Tag 05B9] and the passage between the two sources is [Stacks, Tag 02JZ]. -/
-theorem exists_isFlatOverAt_strictTransformSheaf_iff_and_iso_of_etale {Y T : Scheme.{u}}
+/-- Let `e : T ⟶ S` be étale and `j : Y ⟶ X` flat with `j ≫ f = f' ≫ e`.  There is a morphism `k`
+from the base change of `f'` along the blowup of `T` in `I·𝒪_T` to the base change of `f` along the
+blowup of `S` in `I`, a base change of `j`, such that the strict transform of `j^* F` is flat at `y`
+if and only if that of `F` is flat at `k y`. -/
+theorem exists_isFlatOverAt_strictTransformSheaf_iff_of_etale {Y T : Scheme.{u}}
     (f : X ⟶ S) (f' : Y ⟶ T) (e : T ⟶ S) (j : Y ⟶ X) [Etale e] [Flat j] (hcomm : j ≫ f = f' ≫ e)
     (I : S.IdealSheafData) (F : X.Modules) [F.IsQuasicoherent] :
     ∃ k : DCAG.StrictTransform.baseChange f' (blowUpToBase (I.comap e)) ⟶
         DCAG.StrictTransform.baseChange f (blowUpToBase I),
       IsPullback (pullback.fst f' (blowUpToBase (I.comap e))) k j
         (pullback.fst f (blowUpToBase I)) ∧
-      Nonempty ((Scheme.Modules.pullback k).obj
-          (DCAG.StrictTransform.sheaf f (blowUpToBase I) (exceptionalIdeal I) F) ≅
-        DCAG.StrictTransform.sheaf f' (blowUpToBase (I.comap e))
-          (exceptionalIdeal (I.comap e)) ((Scheme.Modules.pullback j).obj F)) ∧
       ∀ y : DCAG.StrictTransform.baseChange f' (blowUpToBase (I.comap e)),
         IsFlatOverAt (pullback.snd f (blowUpToBase I)).toLRSHom.toShHom
             (DCAG.StrictTransform.sheaf f (blowUpToBase I) (exceptionalIdeal I) F) (k y) ↔
@@ -284,69 +205,34 @@ theorem exists_isFlatOverAt_strictTransformSheaf_iff_and_iso_of_etale {Y T : Sch
             (DCAG.StrictTransform.sheaf f' (blowUpToBase (I.comap e))
               (exceptionalIdeal (I.comap e))
               ((Scheme.Modules.pullback j).obj F)) y := by
-  set bI := blowUpToBase I
-  set bJ := blowUpToBase (I.comap e)
-  set p := pullback.fst f bI
-  set q := pullback.snd f bI
-  set p' := pullback.fst f' bJ
-  set q' := pullback.snd f' bJ
+  set q := pullback.snd f (blowUpToBase I)
+  set q' := pullback.snd f' (blowUpToBase (I.comap e))
   obtain ⟨b, hb⟩ := exists_isPullback_blowUpToBase_comap e I
-  have hkcomm : (p' ≫ j) ≫ f = (q' ≫ b) ≫ bI := by
-    calc (p' ≫ j) ≫ f = (p' ≫ f') ≫ e := by rw [Category.assoc, hcomm, Category.assoc]
-      _ = (q' ≫ bJ) ≫ e := by rw [pullback.condition]
-      _ = (q' ≫ b) ≫ bI := by rw [Category.assoc, hb.w, Category.assoc]
-  set k := pullback.lift (p' ≫ j) (q' ≫ b) hkcomm
-  have hkp : k ≫ p = p' ≫ j := pullback.lift_fst _ _ _
+  have hkcomm : (pullback.fst f' (blowUpToBase (I.comap e)) ≫ j) ≫ f =
+      (q' ≫ b) ≫ blowUpToBase I := by
+    rw [Category.assoc, hcomm, ← Category.assoc, pullback.condition, Category.assoc, hb.w,
+      Category.assoc]
+  set k := pullback.lift (pullback.fst f' (blowUpToBase (I.comap e)) ≫ j) (q' ≫ b) hkcomm
+  have hkp : k ≫ pullback.fst f (blowUpToBase I) =
+      pullback.fst f' (blowUpToBase (I.comap e)) ≫ j := pullback.lift_fst _ _ _
   have hkq : k ≫ q = q' ≫ b := pullback.lift_snd _ _ _
-  have hout : IsPullback p' (k ≫ q) (j ≫ f) bI := by
+  have hkpb : IsPullback (pullback.fst f' (blowUpToBase (I.comap e))) k j
+      (pullback.fst f (blowUpToBase I)) := by
+    refine .of_bot ?_ hkp.symm (.of_hasPullback f (blowUpToBase I))
     rw [hkq, hcomm]
-    exact (IsPullback.of_hasPullback f' bJ).paste_vert hb
-  have hkpb : IsPullback p' k j p := hout.of_bot hkp.symm (IsPullback.of_hasPullback f bI)
+    exact (IsPullback.of_hasPullback f' (blowUpToBase (I.comap e))).paste_vert hb
   have : Flat k := MorphismProperty.of_isPullback (P := @Flat) hkpb inferInstance
   have : Etale b := MorphismProperty.of_isPullback (P := @Etale) hb inferInstance
   obtain ⟨eQ⟩ := nonempty_pullback_strictTransformSheaf_iso_of_flat f f' e j I F b hb.w k hkp hkq
-  have : (DCAG.StrictTransform.sheaf f' bJ (exceptionalIdeal (I.comap e))
-      ((Scheme.Modules.pullback j).obj F)).IsQuasicoherent := inferInstance
-  refine ⟨k, hkpb, ⟨eQ⟩, fun y ↦ ?_⟩
-  have h₃ : IsFlatOverAt (k ≫ q).toLRSHom.toShHom
-        (DCAG.StrictTransform.sheaf f' bJ (exceptionalIdeal (I.comap e))
-          ((Scheme.Modules.pullback j).obj F)) y ↔
-      IsFlatOverAt q'.toLRSHom.toShHom
-        (DCAG.StrictTransform.sheaf f' bJ (exceptionalIdeal (I.comap e))
-          ((Scheme.Modules.pullback j).obj F)) y := by
-    rw [hkq]
-    exact isFlatOverAt_comp_iff_of_etale q' b _ y
-  exact (isFlatOverAt_iff_modulePullback_isFlatOverAt k q
-      (DCAG.StrictTransform.sheaf f bI (exceptionalIdeal I) F) y (Flat.stalkMap k y)).trans
-    ((isFlatOverAt_iff_of_moduleIso (k ≫ q).toLRSHom.toShHom eQ y).trans h₃)
+  refine ⟨k, hkpb, fun y ↦ (isFlatOverAt_iff_modulePullback_isFlatOverAt k q _ y
+    (Flat.stalkMap k y)).trans ((isFlatOverAt_iff_of_moduleIso (k ≫ q).toLRSHom.toShHom eQ y).trans
+      ?_)⟩
+  rw [hkq]
+  exact isFlatOverAt_comp_iff_of_etale q' b _ y
 
-/-- Let `j : Y ⟶ X` be flat and `e : T ⟶ S` étale, with `j ≫ f = f' ≫ e`. There is a morphism
-`k` from the base change of `f'` along the blowup of `T` in `I·𝒪_T` to the base change of `f`
-along the blowup of `S` in `I`, making a cartesian square with `j`, such that the strict
-transform of `j^* F` in `I·𝒪_T` is flat at a point `y` if and only if the strict transform of `F`
-in `I` is flat at `k(y)`. -/
-theorem exists_isFlatOverAt_strictTransformSheaf_iff_of_etale {Y T : Scheme.{u}} (f : X ⟶ S)
-    (f' : Y ⟶ T) (e : T ⟶ S) (j : Y ⟶ X) [Etale e] [Flat j] (hcomm : j ≫ f = f' ≫ e)
-    (I : S.IdealSheafData) (F : X.Modules) [F.IsQuasicoherent] :
-    ∃ k : DCAG.StrictTransform.baseChange f' (blowUpToBase (I.comap e)) ⟶
-        DCAG.StrictTransform.baseChange f (blowUpToBase I),
-      IsPullback (pullback.fst f' (blowUpToBase (I.comap e))) k j
-        (pullback.fst f (blowUpToBase I)) ∧
-      ∀ y : DCAG.StrictTransform.baseChange f' (blowUpToBase (I.comap e)),
-        IsFlatOverAt (pullback.snd f (blowUpToBase I)).toLRSHom.toShHom
-            (DCAG.StrictTransform.sheaf f (blowUpToBase I) (exceptionalIdeal I) F) (k y) ↔
-          IsFlatOverAt (pullback.snd f' (blowUpToBase (I.comap e))).toLRSHom.toShHom
-            (DCAG.StrictTransform.sheaf f' (blowUpToBase (I.comap e))
-              (exceptionalIdeal (I.comap e))
-              ((Scheme.Modules.pullback j).obj F)) y :=
-  (exists_isFlatOverAt_strictTransformSheaf_iff_and_iso_of_etale f f' e j hcomm I F).imp
-    fun _ h ↦ ⟨h.1, h.2.2⟩
-
-/-- **Shrinking the base.** If the strict transform of `F` in `I` is flat over the blowup of `S`
-in `I`, then over an open `V ⊆ S` the strict transform of the restricted module in the restricted
-centre is flat over the blowup of `V` in that centre. This is the instance of
-`AlgebraicGeometry.exists_isFlatOverAt_strictTransformSheaf_iff_of_etale` at the open immersion
-`V.ι`. -/
+/-- If the strict transform of `F` is flat over the blowup of `S` in `I`, then for every open `V` of
+`S` the strict transform of the restriction of `F` is flat over the blowup of `V` in the restriction
+of `I`. -/
 theorem isFlatOver_strictTransformSheaf_restrict (f : X ⟶ S) (I : S.IdealSheafData)
     (F : X.Modules) [F.IsQuasicoherent] (V : S.Opens)
     (h : IsFlatOver (pullback.snd f (blowUpToBase I)).toLRSHom.toShHom
@@ -355,10 +241,8 @@ theorem isFlatOver_strictTransformSheaf_restrict (f : X ⟶ S) (I : S.IdealSheaf
       (DCAG.StrictTransform.sheaf (f ∣_ V) (blowUpToBase (I.comap V.ι))
         (exceptionalIdeal (I.comap V.ι))
         ((Scheme.Modules.pullback (f ⁻¹ᵁ V).ι).obj F)) := by
-  obtain ⟨k, -, -, hk⟩ := exists_isFlatOverAt_strictTransformSheaf_iff_and_iso_of_etale f
-    (f ∣_ V) V.ι (f ⁻¹ᵁ V).ι (morphismRestrict_ι f V).symm I F
+  obtain ⟨k, -, hk⟩ := exists_isFlatOverAt_strictTransformSheaf_iff_of_etale f (f ∣_ V) V.ι
+    (f ⁻¹ᵁ V).ι (morphismRestrict_ι f V).symm I F
   exact fun y ↦ (hk y).mp (h (k y))
 
 end AlgebraicGeometry
-
-end

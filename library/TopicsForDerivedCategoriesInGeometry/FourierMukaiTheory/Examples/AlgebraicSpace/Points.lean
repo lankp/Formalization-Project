@@ -3,6 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
 import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjectExtensionAffine
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiAffineFromQuasiAffine
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
@@ -23,7 +28,7 @@ are satisfiable.  The witness is the spectrum of
 a field `k` (with `Spec k` in the site), over the base `Spec k`.
 
 An affine algebraic space is quasi-separated by AxiomMath's
-`isAbsolutelyQuasiSeparated_of_isAffineSpace` (Stacks 03JX, 03BS (3)).
+`IsAffineSpace.isAbsolutelyQuasiSeparated` (Stacks 03JX, 03BS (3)).
 
 ## Main results
 
@@ -65,7 +70,7 @@ abbrev specSpace : AlgebraicSpaces B (Spec (.of k)) hk :=
 theorem isAbsolutelyQuasiSeparated_specSpace
     :
     IsQuasiSeparatedSpace (specSpace k B hk) :=
-  isAbsolutelyQuasiSeparated_of_isAffineSpace B _ hk B.contains_terminal
+  IsAffineSpace.isAbsolutelyQuasiSeparated B _ hk
     ⟨fieldObject hk hk (𝟙 _), inferInstanceAs (IsAffine (Spec (.of k))), ⟨Iso.refl _⟩⟩
 
 /-- **Lemma 2.8, non-vacuity**: the point `[𝟙]` lies in the image of `𝟙 : Spec k ⟶ Spec k`, so the

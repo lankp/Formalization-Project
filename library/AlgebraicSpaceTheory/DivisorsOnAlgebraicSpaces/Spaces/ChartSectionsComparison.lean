@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartSectionsComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,72 +12,25 @@ public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSection
 /-!
 # Functoriality of the base change comparison on étale charts
 
-`AlgebraicGeometry.Space.sectionsBaseChange` attaches to a morphism `f : V ⟶ U` of étale charts
-of an algebraic space `F` and an `𝒪_F`-module `G` the comparison
-
-`𝒪_F(V) ⊗_{𝒪_F(U)} G(U) ⟶ G(V)`,
-
-and `AlgebraicGeometry.Space.IsCartesianOnAffineCharts` says that this comparison is bijective
-whenever both charts are affine.  That file constructs the comparison for a *fixed* module and a
-*fixed* chart morphism.  This file records how it varies: it is natural in the module, hence
-invariant under isomorphism of modules, and it is multiplicative in the chart morphism, so that
-bijectivity over `f : V ⟶ U` and over `g : W ⟶ V` gives bijectivity over `g ≫ f`.
-
-Both are needed before the comparison can be derived from quasi-coherence.  Naturality is what
-lets a quasi-coherent module be replaced by an isomorphic one with a global presentation, and
-multiplicativity is what lets the comparison be checked on a family of chart morphisms closed
-under composition rather than on every chart morphism separately.
+The base change comparison `𝒪_F(V) ⊗_{𝒪_F(U)} G(U) ⟶ G(V)` over a morphism `V ⟶ U` of étale charts
+of an algebraic space `F` is natural in the `𝒪_F`-module `G`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.chartRestrictLinear_smul` and
-  `AlgebraicGeometry.Space.chartRestrictLinear_comp`: restriction of sections along a chart
-  morphism is semilinear over restriction of functions, and is functorial in the chart morphism.
-* `AlgebraicGeometry.Space.app_sectionsBaseChange_of_commSq` and
-  `AlgebraicGeometry.Space.bijective_sectionsBaseChange_of_bijective_app`: the comparison is
-  natural in, and its bijectivity transfers along, a commuting square of maps on the sections
-  over the two charts — not necessarily the components of a morphism of `𝒪_F`-modules.
+  `AlgebraicGeometry.Space.chartRestrictLinear_comp`: restriction of sections is semilinear, and
+  functorial in the chart morphism.
 * `AlgebraicGeometry.Space.app_sectionsBaseChange`: the comparison is natural in the module.
-* `AlgebraicGeometry.Space.bijective_sectionsBaseChange_of_bijective` and
-  `AlgebraicGeometry.Space.IsCartesianOnAffineCharts.of_iso`: bijectivity of the comparison, and
-  being cartesian on affine charts, transfer along an isomorphism of `𝒪_F`-modules.
-* `AlgebraicGeometry.Space.bijective_lTensor_of_bijective`: a bijective linear map stays
-  bijective after tensoring on the left.
+* `AlgebraicGeometry.Space.IsCartesianOnAffineCharts.of_iso`: being cartesian on affine charts is
+  invariant under isomorphism.
 
 ## Implementation notes
 
-The three `AlgebraicGeometry.Space.chartAlgebra` structures attached to `f : V ⟶ U`,
-`g : W ⟶ V` and `g ≫ f` are `@[instance_reducible]` definitions rather than instances, so every
-statement below introduces the ones it needs by `letI`, as in
-`AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSections`.  The scalar tower relating
-them is the
-restriction law `AlgebraicGeometry.Space.chartRestrict_comp` read through
-`IsScalarTower.of_algebraMap_eq`, and it is what makes
-`TensorProduct.AlgebraTensorModule.cancelBaseChange` available for the composition statement.
-
 `AlgebraicGeometry.Space.chartRestrictLinear_smul` and
-`AlgebraicGeometry.Space.chartRestrictLinear_comp` are not conveniences.  `CategoryTheory.`
-`PresheafOfModules.map_smul` and `CategoryTheory.PresheafOfModules.map_comp_apply` state the same
-two facts with the codomain spelled as `(ModuleCat.restrictScalars _).obj (G.val.obj _)`, and
-instance search does not see the module structure of the sections through that functor
-application, so neither statement can be used where the ambient scalars are those of the smaller
-chart.  Restating them with the codomain `(G.val.obj _ : Type m)` of
-`AlgebraicGeometry.Space.chartRestrictLinear` fixes the scalars, and the restatements are proved
-from the Mathlib lemmas by `exact`, that is, by definitional unfolding alone.
-
-For the same reason the last step of `AlgebraicGeometry.Space.sectionsBaseChange_comp` goes
-through `smul_smul_comm_aux`, a scalar identity stated for an abstract module: the rewrite
-`rw [PresheafOfModules.map_smul]` fails its motive check on the goal there, the two sides being
-definitionally but not syntactically equal types.
-
-No `@[stacks]` attribute is claimed.  Deriving the comparison from quasi-coherence is
-Stacks 03DX(2); what that needs is Stacks 03DT (the fpqc sheaf condition for the cartesian
-presheaf of a module) together with flatness of the chart restrictions and a finite affine
-refinement of an étale covering of an affine chart, *not* Stacks 03DW — see the
-implementation notes of
-`AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSections`.  Nothing here proves either,
-and nothing
-here is a part of either statement.
+`AlgebraicGeometry.Space.chartRestrictLinear_comp` repeat Mathlib's
+`PresheafOfModules.map_smul` and `PresheafOfModules.map_comp_apply` with the sections over the
+smaller chart as codomain instead of their restriction of scalars, which hides the module structure
+from instance search.
 
 ## References
 
@@ -94,10 +48,7 @@ namespace AlgebraicGeometry.Space
 
 /-! ### Tensoring a bijection -/
 
-/-- A bijective linear map remains bijective after tensoring with a fixed module on the left.
-
-The inverse is the left tensor of the inverse linear map: `LinearMap.lTensor M h` underlies the
-linear equivalence `LinearEquiv.lTensor M (LinearEquiv.ofBijective h hh)`. -/
+/-- A bijective linear map remains bijective after tensoring with a module on the left. -/
 theorem bijective_lTensor_of_bijective {R : Type*} [CommRing R] (M : Type*) {N P : Type*}
     [AddCommGroup M] [AddCommGroup N] [AddCommGroup P] [Module R M] [Module R N] [Module R P]
     (h : N →ₗ[R] P) (hh : Function.Bijective h) :
@@ -115,12 +66,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Restriction of sections along a chart morphism -/
 
-/-- Restriction of sections along a chart morphism `g : W ⟶ V` is semilinear over restriction of
-regular functions along `g`.
-
-This is `CategoryTheory.PresheafOfModules.map_smul` with the codomain spelled as the sections
-over `W` rather than as their restriction of scalars along `g`, which is what makes the ambient
-`𝒪_F(W)`-module structure visible to instance search. -/
+/-- Restriction of sections along `g : W ⟶ V` is semilinear over the restriction of functions. -/
 theorem chartRestrictLinear_smul (G : Modules.{u, m} B S hS F hF)
     {V W : SmallEtale B S hS F} (g : W ⟶ V) (a : chartRing B S hS F hF V)
     (y : G.val.obj (op V)) :
@@ -128,8 +74,7 @@ theorem chartRestrictLinear_smul (G : Modules.{u, m} B S hS F hF)
       chartRestrict (hF := hF) g a • chartRestrictLinear G g y :=
   G.val.map_smul g.op a y
 
-/-- Restriction of sections is functorial in the chart morphism: restricting along `g ≫ f` is
-restricting along `f` and then along `g`. -/
+/-- Restriction of sections along `g ≫ f` is restriction along `f` and then along `g`. -/
 theorem chartRestrictLinear_comp (G : Modules.{u, m} B S hS F hF)
     {U V W : SmallEtale B S hS F} (f : V ⟶ U) (g : W ⟶ V) (x : G.val.obj (op U)) :
     chartRestrictLinear G (g ≫ f) x =
@@ -138,16 +83,11 @@ theorem chartRestrictLinear_comp (G : Modules.{u, m} B S hS F hF)
     CategoryTheory.op_comp]
   exact G.val.map_comp_apply f.op g.op x
 
-/-! ### Naturality of the comparison in a commuting square of section maps -/
+/-! ### Naturality of the comparison -/
 
-/-- **The base change comparison of Stacks 03DX(2) is natural in a commuting square of section
-maps.**  Let `φU` and `φV` be maps of the sections of two `𝒪_F`-modules over the charts `U` and
-`V` of a chart morphism `f : V ⟶ U` which commute with restriction along `f`.  Then they commute
-with the base change comparison over `f`, after tensoring `φU` with the functions on `V`.
-
-The two maps need not be the components of a morphism of `𝒪_F`-modules, which is what makes this
-usable for a morphism defined only on the restrictions to a slice; the proof uses nothing but
-the square and `chartRing B S hS F hF V`-linearity of `φV`. -/
+/-- Let `φU` and `φV` be maps between the sections of two `𝒪_F`-modules over the charts of
+`f : V ⟶ U` that commute with restriction along `f`. Then they commute with the base change
+comparisons over `f`. -/
 theorem app_sectionsBaseChange_of_commSq {G G' : Modules.{u, m} B S hS F hF}
     {U V : SmallEtale B S hS F} (f : V ⟶ U)
     (φU : G.val.obj (op U) ⟶ G'.val.obj (op U))
@@ -164,16 +104,11 @@ theorem app_sectionsBaseChange_of_commSq {G G' : Modules.{u, m} B S hS F hF}
   intro z
   induction z using TensorProduct.inductionOn with
   | tmul b x =>
-    rw [chartBaseChange_tmul, LinearMap.lTensor_tmul, chartBaseChange_tmul, map_smul, hsq]
+    rw [sectionsBaseChange_tmul, LinearMap.lTensor_tmul, sectionsBaseChange_tmul, map_smul, hsq]
   | add z w hz hw => rw [map_add, map_add, map_add, map_add, hz, hw]
 
-/-- **Bijectivity of the base change comparison transfers along a commuting square of bijective
-section maps.**  The hypotheses are those of
-`AlgebraicGeometry.Space.app_sectionsBaseChange_of_commSq` together with bijectivity of the two
-maps; no morphism of `𝒪_F`-modules is involved.
-
-`AlgebraicGeometry.Space.bijective_sectionsBaseChange_of_bijective` is the special case where
-the two maps are the components of an isomorphism of `𝒪_F`-modules. -/
+/-- If `φU` and `φV` are bijective and commute with restriction along `f : V ⟶ U`, bijectivity of
+the base change comparison over `f` passes from one module to the other. -/
 theorem bijective_sectionsBaseChange_of_bijective_app {G G' : Modules.{u, m} B S hS F hF}
     {U V : SmallEtale B S hS F} (f : V ⟶ U)
     (φU : G.val.obj (op U) ⟶ G'.val.obj (op U))
@@ -185,16 +120,10 @@ theorem bijective_sectionsBaseChange_of_bijective_app {G G' : Modules.{u, m} B S
     Function.Bijective (sectionsBaseChange G' f) := by
   let _ := chartAlgebra (hF := hF) f
   exact bijective_of_comp_eq_comp
-    (funext fun z => (app_sectionsBaseChange_of_commSq f φU φV hsq z).symm)
+    (funext fun z ↦ (app_sectionsBaseChange_of_commSq f φU φV hsq z).symm)
     (bijective_lTensor_of_bijective _ _ hU) hV hG
 
-/-! ### Naturality of the comparison in the module -/
-
-/-- A morphism `φ : G ⟶ G'` of `𝒪_F`-modules, evaluated over `U` and tensored with the functions
-on `V`, commutes with the base change comparison over a chart morphism `f : V ⟶ U`.
-
-This is the naturality of `AlgebraicGeometry.Space.sectionsBaseChange` in the module; it reduces,
-on a generator `b ⊗ x`, to the naturality of `φ` over `f`. -/
+/-- The base change comparison over `f : V ⟶ U` is natural in the `𝒪_F`-module. -/
 theorem app_sectionsBaseChange {G G' : Modules.{u, m} B S hS F hF} (φ : G ⟶ G')
     {U V : SmallEtale B S hS F} (f : V ⟶ U) :
     letI := chartAlgebra (hF := hF) f
@@ -208,13 +137,12 @@ theorem app_sectionsBaseChange {G G' : Modules.{u, m} B S hS F hF} (φ : G ⟶ G
 
 /-! ### Transfer along an isomorphism of modules -/
 
-/-- Two mutually inverse morphisms of `𝒪_F`-modules have mutually inverse sections maps over
+/-- If `φ ≫ ψ = 𝟙` for morphisms of `𝒪_F`-modules, the same holds for the maps of sections over
 every étale chart. -/
 theorem moduleHom_app_comp_eq_id {G G' : Modules.{u, m} B S hS F hF} (φ : G ⟶ G') (ψ : G' ⟶ G)
     (h : φ ≫ ψ = 𝟙 G) (U : SmallEtale B S hS F) :
-    (ψ.val.app (op U)).hom.comp (φ.val.app (op U)).hom = LinearMap.id := by
-  rw [← ModuleCat.hom_comp, ← PresheafOfModules.comp_app, ← SheafOfModules.comp_val, h]
-  rfl
+    (ψ.val.app (op U)).hom.comp (φ.val.app (op U)).hom = LinearMap.id :=
+  congrArg (fun α : G ⟶ G ↦ (α.val.app (op U)).hom) h
 
 /-- An isomorphism of `𝒪_F`-modules is bijective on the sections over every étale chart. -/
 theorem bijective_moduleHom_app {G G' : Modules.{u, m} B S hS F hF} (φ : G ⟶ G') (ψ : G' ⟶ G)
@@ -222,11 +150,11 @@ theorem bijective_moduleHom_app {G G' : Modules.{u, m} B S hS F hF} (φ : G ⟶ 
     Function.Bijective (φ.val.app (op U)) :=
   Function.bijective_iff_has_inverse.2
     ⟨ψ.val.app (op U),
-      fun x => congrArg (fun l => l x) (moduleHom_app_comp_eq_id φ ψ h₁ U),
-      fun x => congrArg (fun l => l x) (moduleHom_app_comp_eq_id ψ φ h₂ U)⟩
+      fun x ↦ congrArg (fun l ↦ l x) (moduleHom_app_comp_eq_id φ ψ h₁ U),
+      fun x ↦ congrArg (fun l ↦ l x) (moduleHom_app_comp_eq_id ψ φ h₂ U)⟩
 
-/-- Bijectivity of the base change comparison over a chart morphism transfers along an
-isomorphism of `𝒪_F`-modules. -/
+/-- Bijectivity of the base change comparison over a chart morphism is invariant under isomorphism
+of `𝒪_F`-modules. -/
 theorem bijective_sectionsBaseChange_of_bijective
     {G G' : Modules.{u, m} B S hS F hF} (φ : G ⟶ G') (ψ : G' ⟶ G)
     (h₁ : φ ≫ ψ = 𝟙 G) (h₂ : ψ ≫ φ = 𝟙 G') {U V : SmallEtale B S hS F} (f : V ⟶ U)
@@ -239,7 +167,7 @@ theorem bijective_sectionsBaseChange_of_bijective
 /-- Being cartesian on affine charts is invariant under isomorphism of `𝒪_F`-modules. -/
 theorem IsCartesianOnAffineCharts.of_iso {G G' : Modules.{u, m} B S hS F hF} (e : G ≅ G')
     (hG : IsCartesianOnAffineCharts G) : IsCartesianOnAffineCharts G' :=
-  fun U V hU hV f =>
+  fun U V hU hV f ↦
     bijective_sectionsBaseChange_of_bijective e.hom e.inv e.hom_inv_id e.inv_hom_id f
       (hG U V hU hV f)
 

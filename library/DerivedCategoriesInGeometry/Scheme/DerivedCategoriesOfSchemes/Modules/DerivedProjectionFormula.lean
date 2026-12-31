@@ -7,9 +7,13 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedIntegralTransform
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PullbackPushforwardDerivedTensor
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardTExactness
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaQuasiCoherent
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaLocalizationOnTheBase
 public import Preliminaries.CohomologyOnSites.LeftUnitShift
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BaseChangeCondition
+public import SchemeTheory.EtaleCohomology.DerivedEtale
 public import SchemeTheory.Schemes.Modules.PullbackTensorSecondVariable
 
 /-!
@@ -69,9 +73,9 @@ def derivedPullbackTensorRightHom (f : X ⟶ Y) (K : DerivedCategory (Sheaves Y)
 
 private lemma commShift_derivedPullbackTensorRightHom (f : X ⟶ Y) (K : DerivedCategory (Sheaves Y))
     (dY : (derivedTensor Y).CommShift₂Int) (dX : (derivedTensor X).CommShift₂Int)
-    (hY : dY = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int
+    (hY : dY = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensorCommShift₂Int
       Y.toRingedSpace.sheaf)
-    (hX : dX = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int
+    (hX : dX = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensorCommShift₂Int
       X.toRingedSpace.sheaf) :
     letI := dY.commShiftObj K
     letI := dX.commShiftObj ((derivedPullback f).obj K)
@@ -100,19 +104,19 @@ Stacks 0FPT). -/
 def derivedTensorUnitHom (X : Scheme.{u}) :
     (derivedTensor X).obj (structureSheaf X) ⟶ 𝟭 (DerivedCategory (Sheaves X)) :=
   DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.leftUnitTrans
-    (DCAG.RingedSpace.toRingedSite X.toRingedSpace)
+    (AlgebraicGeometry.RingedSpace.toRingedSite X.toRingedSpace)
     (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct X.toRingedSpace.sheaf)
 
 instance instIsIsoDerivedTensorUnitHom : IsIso (derivedTensorUnitHom X) :=
   have : ∀ K, IsIso ((derivedTensorUnitHom X).app K) := fun K ↦ by
     have h := DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.leftUnitTrans_app
-      (DCAG.RingedSpace.toRingedSite X.toRingedSpace)
+      (AlgebraicGeometry.RingedSpace.toRingedSite X.toRingedSpace)
       (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct X.toRingedSpace.sheaf) K
     exact (congrArg IsIso h).mpr (Iso.isIso_hom _)
   NatIso.isIso_of_isIso_app _
 
 private lemma commShift_derivedTensorUnitHom (d : (derivedTensor X).CommShift₂Int)
-    (hd : d = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int
+    (hd : d = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensorCommShift₂Int
       X.toRingedSpace.sheaf) :
     letI := d.commShiftObj (structureSheaf X)
     NatTrans.CommShift (derivedTensorUnitHom X) ℤ := by

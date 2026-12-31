@@ -2,70 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Localization/Glueing/FormalGlueingModuleProperties/MonoidalStructure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.CategoricalPullback
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Categorical.Basic
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Projective
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.LeftQuasiInverse
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.UnitIdeal
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.FormalGlueingCategory.GlueingDatum
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingCategory.Adjunction
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingComplex.Basic
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingComplex.Exact
-public import Preliminaries.CommutativeAlgebra.Cech.Substrate
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingFlatIsomorphism
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.IdealPowerTorsion
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Modules
-public import Preliminaries.SheavesOnSpaces.Glueing.Sheaf
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Basic
+public import Preliminaries.MoreOnAlgebra.Ideal.RelationsOfSequence
 public import Preliminaries.SheavesOnSpaces.Glueing.MapGluing
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.BaseChange
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.MainTheorem
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.QuotientBijective
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingModuleProperties.AdicCompletion
+public import Preliminaries.SheavesOnSpaces.Glueing.Sheaf
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Projective
+public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence
 
 /-!
 # Tensor products of module glueing data
 
 ## Main definitions
 
-* `FormalGlueing.LargeModuleMonoidalStructure`: the usual tensor product on a module category
-  whose objects may live in a larger universe than its ring.
-* `FormalGlueing.genericProjection`, `FormalGlueing.localProjection`: the component functors from
-  the category of glueing data.
+* `FormalGlueing.LargeModuleMonoidalStructure`: the tensor product on a category of modules whose
+  universe may be larger than that of the ring.
+* `FormalGlueing.genericProjection`, `FormalGlueing.localProjection`: the components of a glueing
+  datum, as functors.
 
 ## Implementation notes
 
-Mathlib currently installs the tensor-product monoidal structure on `ModuleCat.{u} R` only when
-`R : Type u`. `LargeModuleMonoidalStructure` states the same structure, together with its
-identification with the ordinary module tensor product, without imposing this artificial
-universe equality. Its symmetry is identified with the usual flip of tensor factors.
+Mathlib has the monoidal structure on `ModuleCat.{u} R` for `R : Type u` only.
 -/
-
-/-! ### Properties and tensor products under formal glueing -/
 
 @[expose] public section
 
+/-! ### Properties and tensor products under formal glueing -/
+
 namespace FormalGlueing
 
-universe u v w
+universe u v w w'
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open FormalGlueing
 
-/-- The usual symmetric tensor-product monoidal structure on modules, allowing the modules to
-live in a larger universe than the coefficient ring. The displayed isomorphisms specify its
-tensor and unit objects; the symmetry agrees with the ordinary tensor flip. The category fields
-supply all naturality and coherence laws. -/
-public structure LargeModuleMonoidalStructure (A : Type u) [CommRing A] where
+/-- The symmetric monoidal structure given by the tensor product on the modules in a universe that
+may be larger than that of the ring. -/
+structure LargeModuleMonoidalStructure (A : Type u) [CommRing A] where
   /-- The monoidal category structure on `ModuleCat A`. -/
   monoidal : MonoidalCategory (ModuleCat.{max u w} A)
   /-- The symmetric structure compatible with `monoidal`. -/
@@ -88,7 +65,7 @@ public structure LargeModuleMonoidalStructure (A : Type u) [CommRing A] where
     𝟙_ (ModuleCat.{max u w} A) ≅ ModuleCat.of A (ULift.{w, u} A)
 
 /-- Projection of a module glueing datum to its generic module. -/
-public noncomputable def genericProjection
+noncomputable def genericProjection
     {R : Type u} (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     {r : ℕ} (f : Fin r → R) (c : ModuleGlueingConstruction.{u, v, w} S f) :
     letI := c.category
@@ -101,7 +78,7 @@ public noncomputable def genericProjection
       map_comp := fun g h ↦ c.homEquiv_comp_generic g h }
 
 /-- Projection of a module glueing datum to one of its local modules. -/
-public noncomputable def localProjection
+noncomputable def localProjection
     {R : Type u} (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     {r : ℕ} (f : Fin r → R) (c : ModuleGlueingConstruction.{u, v, w} S f) (i : Fin r) :
     letI := c.category
@@ -245,9 +222,135 @@ private theorem moduleProperties_iff_faithfullyFlat_baseChange
   · intro h; let := h
     exact Module.Projective.of_projective_tensorProduct S
 
-set_option maxHeartbeats 2000000 in
--- Tensor coherence involves several nested scalar extensions and their module structures.
-set_option backward.isDefEq.respectTransparency false in
+section DistribBaseChange
+
+variable {R : Type*} (S : Type*) [CommRing R] [CommRing S] [Algebra R S]
+  {M M' N N' K : Type*} [AddCommGroup M] [Module R M] [AddCommGroup M'] [Module R M']
+  [AddCommGroup N] [Module R N] [AddCommGroup N'] [Module R N'] [AddCommGroup K] [Module R K]
+
+private theorem distribBaseChange_map_left (g : M →ₗ[R] M') (t : M ⊗[R] N) :
+    TensorProduct.map (g.baseChange S) LinearMap.id
+        (AlgebraTensorModule.distribBaseChange R S M N ((1 : S) ⊗ₜ[R] t)) =
+      AlgebraTensorModule.distribBaseChange R S M' N
+        ((1 : S) ⊗ₜ[R] TensorProduct.map g LinearMap.id t) := by
+  induction t using TensorProduct.inductionOn with
+  | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
+  | tmul m n => rfl
+
+private theorem distribBaseChange_map_right (g : N →ₗ[R] N') (t : M ⊗[R] N) :
+    TensorProduct.map LinearMap.id (g.baseChange S)
+        (AlgebraTensorModule.distribBaseChange R S M N ((1 : S) ⊗ₜ[R] t)) =
+      AlgebraTensorModule.distribBaseChange R S M N'
+        ((1 : S) ⊗ₜ[R] TensorProduct.map LinearMap.id g t) := by
+  induction t using TensorProduct.inductionOn with
+  | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
+  | tmul m n => rfl
+
+private theorem distribBaseChange_assoc (t : (M ⊗[R] N) ⊗[R] K) :
+    TensorProduct.assoc S (S ⊗[R] M) (S ⊗[R] N) (S ⊗[R] K)
+        ((AlgebraTensorModule.distribBaseChange R S M N).toLinearMap.rTensor (S ⊗[R] K)
+          (AlgebraTensorModule.distribBaseChange R S (M ⊗[R] N) K
+            ((1 : S) ⊗ₜ[R] t))) =
+      (AlgebraTensorModule.distribBaseChange R S N K).toLinearMap.lTensor (S ⊗[R] M)
+        (AlgebraTensorModule.distribBaseChange R S M (N ⊗[R] K)
+          ((1 : S) ⊗ₜ[R] TensorProduct.assoc R M N K t)) := by
+  induction t using TensorProduct.inductionOn with
+  | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
+  | tmul x k =>
+    induction x using TensorProduct.inductionOn with
+    | add x y hx hy =>
+      simp only [TensorProduct.add_tmul, TensorProduct.tmul_add, map_add, hx, hy]
+    | tmul m n => rfl
+
+private theorem baseChange_comm_comp_distribBaseChange_symm :
+    ((TensorProduct.comm R M N).toLinearMap.baseChange S).comp
+        (AlgebraTensorModule.distribBaseChange R S M N).symm.toLinearMap =
+      (AlgebraTensorModule.distribBaseChange R S N M).symm.toLinearMap.comp
+        (TensorProduct.comm S (S ⊗[R] M) (S ⊗[R] N)).toLinearMap := by
+  apply TensorProduct.ext'
+  intro x y
+  induction x using TensorProduct.inductionOn with
+  | add x x' hx hx' => simp only [TensorProduct.add_tmul, map_add, hx, hx']
+  | tmul a m =>
+    induction y using TensorProduct.inductionOn with
+    | add y y' hy hy' => simp only [TensorProduct.tmul_add, map_add, hy, hy']
+    | tmul b n =>
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe,
+        AlgebraTensorModule.distribBaseChange_symm_tmul, LinearMap.baseChange_tmul,
+        TensorProduct.comm_tmul, mul_comm]
+
+variable (R)
+
+/-- The base change of the unit, `S ⊗[R] R ≃ S`, in larger universes. -/
+private noncomputable def unitBaseChangeEquiv :
+    S ⊗[R] ULift.{w} R ≃ₗ[S] ULift.{w'} S :=
+  (AlgebraTensorModule.congr (LinearEquiv.refl S S) ULift.moduleEquiv).trans
+    ((AlgebraTensorModule.rid R S S).trans ULift.moduleEquiv.symm)
+
+private theorem unitBaseChangeEquiv_one_tmul_one :
+    unitBaseChangeEquiv.{w, w'} R S ((1 : S) ⊗ₜ[R] ULift.up (1 : R)) = ULift.up 1 :=
+  congrArg ULift.up (one_smul R (1 : S))
+
+end DistribBaseChange
+
+/-- The isomorphism `(S ⊗[R] M) ⊗[S] (S ⊗[R] N) ≅ S ⊗[R] (M ⊗[R] N)`. -/
+private noncomputable def extendScalarsTensorIso
+    {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S)
+    (M N : ModuleCat.{max u v w} R) :
+    letI := moduleMonoidal.{u, max v w} R
+    letI := moduleMonoidal.{v, max u w} S
+    (ModuleCat.extendScalars.{u, v, max u v w} f).obj M ⊗
+        (ModuleCat.extendScalars.{u, v, max u v w} f).obj N ≅
+      (ModuleCat.extendScalars.{u, v, max u v w} f).obj (M ⊗ N) :=
+  letI := f.toAlgebra
+  (AlgebraTensorModule.distribBaseChange R S M N).symm.toModuleIso
+
+private theorem extendScalarsTensorIso_inv_whiskerRight_associator
+    {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S)
+    (M N K : ModuleCat.{max u v w} R) (t : (M ⊗[R] N) ⊗[R] K) :
+    letI := moduleMonoidal.{u, max v w} R
+    letI := moduleMonoidal.{v, max u w} S
+    letI F := ModuleCat.extendScalars.{u, v, max u v w} f
+    letI := f.toAlgebra
+    ((extendScalarsTensorIso.{u, v, w} f (M ⊗ N) K).inv ≫
+        (extendScalarsTensorIso.{u, v, w} f M N).inv ▷ F.obj K ≫
+          (α_ (F.obj M) (F.obj N) (F.obj K)).hom).hom ((1 : S) ⊗ₜ[R] t) =
+      TensorProduct.assoc S (S ⊗[R] M) (S ⊗[R] N) (S ⊗[R] K)
+        ((AlgebraTensorModule.distribBaseChange R S M N).toLinearMap.rTensor (S ⊗[R] K)
+          (AlgebraTensorModule.distribBaseChange R S (M ⊗[R] N) K ((1 : S) ⊗ₜ[R] t))) :=
+  (rfl)
+
+private theorem map_associator_extendScalarsTensorIso_inv
+    {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S)
+    (M N K : ModuleCat.{max u v w} R) (t : (M ⊗[R] N) ⊗[R] K) :
+    letI := moduleMonoidal.{u, max v w} R
+    letI := moduleMonoidal.{v, max u w} S
+    letI F := ModuleCat.extendScalars.{u, v, max u v w} f
+    letI := f.toAlgebra
+    (F.map (α_ M N K).hom ≫ (extendScalarsTensorIso.{u, v, w} f M (N ⊗ K)).inv ≫
+        F.obj M ◁ (extendScalarsTensorIso.{u, v, w} f N K).inv).hom ((1 : S) ⊗ₜ[R] t) =
+      (AlgebraTensorModule.distribBaseChange R S N K).toLinearMap.lTensor (S ⊗[R] M)
+        (AlgebraTensorModule.distribBaseChange R S M (N ⊗[R] K)
+          ((1 : S) ⊗ₜ[R] TensorProduct.assoc R M N K t)) :=
+  (rfl)
+
+private theorem extendScalarsTensorIso_associativity
+    {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S)
+    (M N K : ModuleCat.{max u v w} R) :
+    letI := moduleMonoidal.{u, max v w} R
+    letI := moduleMonoidal.{v, max u w} S
+    letI F := ModuleCat.extendScalars.{u, v, max u v w} f
+    (extendScalarsTensorIso.{u, v, w} f (M ⊗ N) K).inv ≫
+        (extendScalarsTensorIso.{u, v, w} f M N).inv ▷ F.obj K ≫
+          (α_ (F.obj M) (F.obj N) (F.obj K)).hom =
+      F.map (α_ M N K).hom ≫ (extendScalarsTensorIso.{u, v, w} f M (N ⊗ K)).inv ≫
+        F.obj M ◁ (extendScalarsTensorIso.{u, v, w} f N K).inv :=
+  letI := f.toAlgebra
+  ModuleCat.ExtendScalars.hom_ext fun t ↦
+    (extendScalarsTensorIso_inv_whiskerRight_associator.{u, v, w} f M N K t).trans
+      ((distribBaseChange_assoc S t).trans
+        (map_associator_extendScalarsTensorIso_inv.{u, v, w} f M N K t).symm)
+
 @[instance_reducible]
 private noncomputable def scalarExtensionMonoidal
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S) :
@@ -257,69 +360,22 @@ private noncomputable def scalarExtensionMonoidal
   letI := moduleMonoidal.{u, max v w} R
   letI := moduleMonoidal.{v, max u w} S
   letI := f.toAlgebra
-  let unit : TensorProduct R S (ULift.{max v w} R) ≃ₗ[S] ULift.{max u w} S :=
-    (AlgebraTensorModule.congr (LinearEquiv.refl S S) ULift.moduleEquiv).trans
-      ((AlgebraTensorModule.rid R S S).trans ULift.moduleEquiv.symm)
   exact Functor.CoreMonoidal.toMonoidal
     (Functor.CoreMonoidal.mk'
-      (εIso := unit.symm.toModuleIso)
-      (μIso := fun M N ↦ (AlgebraTensorModule.distribBaseChange R S M N).symm.toModuleIso)
-      (μIso_inv_natural_left := fun {M M'} g N ↦ by
-        apply ModuleCat.ExtendScalars.hom_ext
-        intro t
-        change TensorProduct.map (g.hom.baseChange S) LinearMap.id
-            (AlgebraTensorModule.distribBaseChange R S M N ((1 : S) ⊗ₜ[R] t)) =
-          AlgebraTensorModule.distribBaseChange R S M' N
-            ((1 : S) ⊗ₜ[R] TensorProduct.map g.hom LinearMap.id t)
-        induction t using TensorProduct.inductionOn with
-        | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
-        | tmul m n => rfl)
-      (μIso_inv_natural_right := fun {N N'} M g ↦ by
-        apply ModuleCat.ExtendScalars.hom_ext
-        intro t
-        change TensorProduct.map LinearMap.id (g.hom.baseChange S)
-            (AlgebraTensorModule.distribBaseChange R S M N ((1 : S) ⊗ₜ[R] t)) =
-          AlgebraTensorModule.distribBaseChange R S M N'
-            ((1 : S) ⊗ₜ[R] TensorProduct.map LinearMap.id g.hom t)
-        induction t using TensorProduct.inductionOn with
-        | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
-        | tmul m n => rfl)
-      (oplax_associativity := fun M N K ↦ by
-        apply ModuleCat.ExtendScalars.hom_ext
-        intro t
-        change TensorProduct.assoc S (S ⊗[R] M) (S ⊗[R] N) (S ⊗[R] K)
-            (TensorProduct.map (AlgebraTensorModule.distribBaseChange R S M N).toLinearMap
-              LinearMap.id (AlgebraTensorModule.distribBaseChange R S (M ⊗[R] N) K
-                ((1 : S) ⊗ₜ[R] t))) =
-          TensorProduct.map LinearMap.id (AlgebraTensorModule.distribBaseChange R S N K).toLinearMap
-            (AlgebraTensorModule.distribBaseChange R S M (N ⊗[R] K)
-              ((1 : S) ⊗ₜ[R] TensorProduct.assoc R M N K t))
-        induction t using TensorProduct.inductionOn with
-        | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
-        | tmul x k =>
-          induction x using TensorProduct.inductionOn with
-          | add x y hx hy => simp only [TensorProduct.add_tmul, TensorProduct.tmul_add, map_add, hx,
-            hy]
-          | tmul m n => rfl)
-      (oplax_left_unitality := fun M ↦ by
-        apply ModuleCat.ExtendScalars.hom_ext
-        intro m
-        change (ULift.up (1 : S)) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m) =
-          (unit ((1 : S) ⊗ₜ[R] (ULift.up (1 : R)))) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m)
-        congr 1
-        change ULift.up (1 : S) = ULift.up ((1 : R) • (1 : S))
-        rw [one_smul])
-      (oplax_right_unitality := fun M ↦ by
-        apply ModuleCat.ExtendScalars.hom_ext
-        intro m
-        change ((1 : S) ⊗ₜ[R] m) ⊗ₜ[S] (ULift.up (1 : S)) =
-          ((1 : S) ⊗ₜ[R] m) ⊗ₜ[S] (unit ((1 : S) ⊗ₜ[R] (ULift.up (1 : R))))
-        congr 1
-        change ULift.up (1 : S) = ULift.up ((1 : R) • (1 : S))
-        rw [one_smul]))
+      (εIso := (unitBaseChangeEquiv.{max v w, max u w} R S).symm.toModuleIso)
+      (μIso := extendScalarsTensorIso.{u, v, w} f)
+      (μIso_inv_natural_left := fun g N ↦
+        ModuleCat.ExtendScalars.hom_ext fun t ↦ distribBaseChange_map_left S g.hom t)
+      (μIso_inv_natural_right := fun M g ↦
+        ModuleCat.ExtendScalars.hom_ext fun t ↦ distribBaseChange_map_right S g.hom t)
+      (oplax_associativity := extendScalarsTensorIso_associativity.{u, v, w} f)
+      (oplax_left_unitality := fun M ↦
+        ModuleCat.ExtendScalars.hom_ext fun m ↦
+          congrArg (· ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m)) (unitBaseChangeEquiv_one_tmul_one R S).symm)
+      (oplax_right_unitality := fun M ↦
+        ModuleCat.ExtendScalars.hom_ext fun m ↦
+          congrArg (((1 : S) ⊗ₜ[R] m) ⊗ₜ[S] ·) (unitBaseChangeEquiv_one_tmul_one R S).symm))
 
--- Normalize the two tensor flips through extension of scalars.
-set_option backward.isDefEq.respectTransparency false in
 @[instance_reducible]
 private noncomputable def scalarExtensionBraided
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S) :
@@ -333,24 +389,8 @@ private noncomputable def scalarExtensionBraided
   letI := moduleSymmetric.{u, max v w} R
   letI := moduleSymmetric.{v, max u w} S
   letI := f.toAlgebra
-  refine { __ := scalarExtensionMonoidal f, braided := ?_ }
-  intro M N
-  apply ModuleCat.hom_ext
-  change ((TensorProduct.comm R M N).toLinearMap.baseChange S).comp
-      (AlgebraTensorModule.distribBaseChange R S M N).symm.toLinearMap =
-    (AlgebraTensorModule.distribBaseChange R S N M).symm.toLinearMap.comp
-      (TensorProduct.comm S (S ⊗[R] M) (S ⊗[R] N)).toLinearMap
-  apply TensorProduct.ext'
-  intro x y
-  induction x using TensorProduct.inductionOn with
-  | add x x' hx hx' => simp only [TensorProduct.add_tmul, map_add, hx, hx']
-  | tmul a m =>
-    induction y using TensorProduct.inductionOn with
-    | add y y' hy hy' => simp only [TensorProduct.tmul_add, map_add, hy, hy']
-    | tmul b n =>
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe,
-        AlgebraTensorModule.distribBaseChange_symm_tmul, LinearMap.baseChange_tmul,
-        TensorProduct.comm_tmul, mul_comm]
+  exact { __ := scalarExtensionMonoidal f
+          braided := fun M N ↦ ModuleCat.hom_ext (baseChange_comm_comp_distribBaseChange_symm S) }
 
 private noncomputable def largeExtendScalarsEquiv
     {R : Type u} (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
@@ -363,7 +403,6 @@ private noncomputable def largeExtendScalarsEquiv
   exact AlgebraTensorModule.congr (show SR ≃ₗ[S] S from LinearEquiv.refl S S)
     (LinearEquiv.refl R M)
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def canonicalGenericIso
     {R : Type u} (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     {r : ℕ} (f : Fin r → R) :
@@ -377,10 +416,10 @@ private noncomputable def canonicalGenericIso
       apply LinearMap.ext
       intro t
       induction t using TensorProduct.inductionOn with
-      | add x y hx hy => simp only [map_add, hx, hy]
+      | add x y hx hy =>
+          exact (map_add _ _ _).trans ((congrArg₂ (· + ·) hx hy).trans (map_add _ _ _).symm)
       | tmul s m => rfl)
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def canonicalLocalIso
     {R : Type u} (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     {r : ℕ} (f : Fin r → R) (i : Fin r) :
@@ -551,7 +590,6 @@ private theorem moduleProperty_prodRing (k : Fin 4) (S T M N : Type*)
     (moduleProperty_restrictScalars k (S × T) S M hM)
     (moduleProperty_restrictScalars k (S × T) T N hN)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem eq_zero_of_glueing_baseChange
     {R : Type u} (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     {r : ℕ} (f : Fin r → R) (hflat : Module.Flat R S)
@@ -720,82 +758,68 @@ private theorem doubleTensor_hom_ext
 
 universe u₁ u₂ u₃ u₄
 
--- Tensor coherence involves several nested scalar extensions and their module structures.
-set_option backward.isDefEq.respectTransparency false in
+/-- Two linear maps on `T ⊗ (S ⊗ (M ⊗ N))` that agree on the elements `1 ⊗ (1 ⊗ (m ⊗ n))` are
+equal. -/
+private theorem doubleTensor_tensor_hom_ext
+    {R S T M N K : Type*} [CommRing R] [CommRing S] [CommRing T]
+    [Algebra R S] [Algebra S T] [AddCommGroup M] [Module R M]
+    [AddCommGroup N] [Module R N] [AddCommGroup K] [Module T K]
+    {φ ψ : T ⊗[S] (S ⊗[R] (M ⊗[R] N)) →ₗ[T] K}
+    (h : ∀ m n, φ ((1 : T) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] (m ⊗ₜ[R] n))) =
+      ψ ((1 : T) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] (m ⊗ₜ[R] n)))) : φ = ψ :=
+  doubleTensor_hom_ext fun z ↦ by
+    induction z using TensorProduct.inductionOn with
+    | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
+    | tmul m n => exact h m n
+
+/-- A transformation of composites of scalar extensions that is the identity on `1 ⊗ (1 ⊗ m)` is
+monoidal. -/
 private theorem scalarComparison_isMonoidal
     {R : Type u₁} {S : Type u₂} {T : Type u₃} {U : Type u₄}
     [CommRing R] [CommRing S] [CommRing T] [CommRing U]
     (a : R →+* S) (b : R →+* T) (c : S →+* U) (d : T →+* U)
     (τ : ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ u₃ u₄ w} a ⋙
         ModuleCat.extendScalars.{u₂, u₄, max u₁ u₂ u₃ u₄ w} c ⟶
-      ModuleCat.extendScalars.{u₁, u₃, max u₁ u₂ u₃ u₄ w} b ⋙ ModuleCat.extendScalars.{u₃, u₄, max
-        u₁ u₂ u₃ u₄ w} d)
+      ModuleCat.extendScalars.{u₁, u₃, max u₁ u₂ u₃ u₄ w} b ⋙
+        ModuleCat.extendScalars.{u₃, u₄, max u₁ u₂ u₃ u₄ w} d)
     (hτ : ∀ (M : ModuleCat.{max u₁ u₂ u₃ u₄ w} R) (m : M),
       τ.app M ((ModuleCat.extendRestrictScalarsAdj.{max u₁ u₂ u₃ u₄ w, u₂, u₄} c).unit.app _
         ((ModuleCat.extendRestrictScalarsAdj.{max u₁ u₂ u₃ u₄ w, u₁, u₂} a).unit.app M m)) =
       (ModuleCat.extendRestrictScalarsAdj.{max u₁ u₂ u₃ u₄ w, u₃, u₄} d).unit.app _
         ((ModuleCat.extendRestrictScalarsAdj.{max u₁ u₂ u₃ u₄ w, u₁, u₃} b).unit.app M m)) :
-    letI := moduleMonoidal.{u₁, max u₁ u₂ u₃ u₄ w} R
-    letI := moduleMonoidal.{u₂, max u₁ u₂ u₃ u₄ w} S
-    letI := moduleMonoidal.{u₃, max u₁ u₂ u₃ u₄ w} T
-    letI := moduleMonoidal.{u₄, max u₁ u₂ u₃ u₄ w} U
-    letI := scalarExtensionMonoidal.{u₁, u₂, max u₁ u₂ u₃ u₄ w} a
-    letI := scalarExtensionMonoidal.{u₁, u₃, max u₁ u₂ u₃ u₄ w} b
-    letI := scalarExtensionMonoidal.{u₂, u₄, max u₁ u₂ u₃ u₄ w} c
-    letI := scalarExtensionMonoidal.{u₃, u₄, max u₁ u₂ u₃ u₄ w} d
-    τ.IsMonoidal := by
-  let := moduleMonoidal.{u₁, max u₁ u₂ u₃ u₄ w} R
-  let := moduleMonoidal.{u₂, max u₁ u₂ u₃ u₄ w} S
-  let := moduleMonoidal.{u₃, max u₁ u₂ u₃ u₄ w} T
-  let := moduleMonoidal.{u₄, max u₁ u₂ u₃ u₄ w} U
-  let := scalarExtensionMonoidal.{u₁, u₂, max u₁ u₂ u₃ u₄ w} a
-  let := scalarExtensionMonoidal.{u₁, u₃, max u₁ u₂ u₃ u₄ w} b
-  let := scalarExtensionMonoidal.{u₂, u₄, max u₁ u₂ u₃ u₄ w} c
-  let := scalarExtensionMonoidal.{u₃, u₄, max u₁ u₂ u₃ u₄ w} d
+    (let _ := moduleMonoidal.{u₁, max u₁ u₂ u₃ u₄ w} R
+    let _ := moduleMonoidal.{u₂, max u₁ u₂ u₃ u₄ w} S
+    let _ := moduleMonoidal.{u₃, max u₁ u₂ u₃ u₄ w} T
+    let _ := moduleMonoidal.{u₄, max u₁ u₂ u₃ u₄ w} U
+    let _ := scalarExtensionMonoidal.{u₁, u₂, max u₁ u₂ u₃ u₄ w} a
+    let _ := scalarExtensionMonoidal.{u₁, u₃, max u₁ u₂ u₃ u₄ w} b
+    let _ := scalarExtensionMonoidal.{u₂, u₄, max u₁ u₂ u₃ u₄ w} c
+    let _ := scalarExtensionMonoidal.{u₃, u₄, max u₁ u₂ u₃ u₄ w} d
+    τ.IsMonoidal) := by
+  intro _ _ _ _ _ _ _ _
   let := a.toAlgebra
   let := b.toAlgebra
   let := c.toAlgebra
   let := d.toAlgebra
-  have hτ' (M : ModuleCat.{max u₁ u₂ u₃ u₄ w} R) (m : M) :
-      τ.app M ((1 : U) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m)) =
-        (1 : U) ⊗ₜ[T] ((1 : T) ⊗ₜ[R] m) := hτ M m
-  let F := ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ u₃ u₄ w} a ⋙ ModuleCat.extendScalars.{u₂, u₄,
-    max u₁ u₂ u₃ u₄ w} c
-  let G := ModuleCat.extendScalars.{u₁, u₃, max u₁ u₂ u₃ u₄ w} b ⋙ ModuleCat.extendScalars.{u₃, u₄,
-    max u₁ u₂ u₃ u₄ w} d
+  have hτ' (M : ModuleCat.{max u₁ u₂ u₃ u₄ w} R) (m : M) (x : U) :
+      τ.app M (x ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m)) = x ⊗ₜ[T] ((1 : T) ⊗ₜ[R] m) := by
+    obtain ⟨y, rfl⟩ : ∃ y, y * 1 = x := ⟨x, mul_one x⟩
+    exact (map_smul (τ.app M).hom y ((1 : U) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m))).trans
+      (congrArg (y • ·) (hτ M m))
   constructor
-  · apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro s
-    change τ.app (ModuleCat.of R (ULift.{max u₁ u₂ u₃ u₄ w} R))
-        (s.down ⊗ₜ[S] ((1 : S) ⊗ₜ[R] ULift.up (1 : R))) =
-      s.down ⊗ₜ[T] ((1 : T) ⊗ₜ[R] (ULift.up (1 : R) : ULift.{max u₁ u₂ u₃ u₄ w} R))
-    have h := congrArg (fun x ↦ s.down • x)
-      (hτ' (𝟙_ (ModuleCat.{max u₁ u₂ u₃ u₄ w} R)) (ULift.up (1 : R)))
-    rw [← map_smul] at h
-    change τ.app (ModuleCat.of R (ULift.{max u₁ u₂ u₃ u₄ w} R))
-        ((s.down * 1) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] ULift.up (1 : R))) =
-      (s.down * 1) ⊗ₜ[T] ((1 : T) ⊗ₜ[R]
-        (ULift.up (1 : R) : ULift.{max u₁ u₂ u₃ u₄ w} R)) at h
-    simpa only [mul_one] using h
+  · refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)
+    exact hτ' (𝟙_ (ModuleCat.{max u₁ u₂ u₃ u₄ w} R)) (ULift.up (1 : R)) s.down
   · intro M N
-    apply (cancel_epi (Functor.OplaxMonoidal.δ F M N)).mp
-    apply (cancel_mono (Functor.OplaxMonoidal.δ G M N)).mp
-    simp only [F, G, Category.assoc, Functor.Monoidal.δ_μ_assoc,
-      Functor.Monoidal.μ_δ, Category.comp_id]
-    apply ModuleCat.hom_ext
-    apply doubleTensor_hom_ext
-    intro z
-    induction z using TensorProduct.inductionOn with
-    | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
-    | tmul m n =>
-      change (Functor.OplaxMonoidal.δ G M N)
-          (τ.app (M ⊗ N) ((1 : U) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] (m ⊗ₜ[R] n)))) =
-        (τ.app M ((1 : U) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m))) ⊗ₜ[U]
-          (τ.app N ((1 : U) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] n)))
-      rw [hτ', hτ', hτ']
-      rfl
+    apply (cancel_epi (Functor.OplaxMonoidal.δ _ M N)).mp
+    apply (cancel_mono (Functor.OplaxMonoidal.δ _ M N)).mp
+    simp only [Category.assoc, Functor.Monoidal.δ_μ_assoc, Functor.Monoidal.μ_δ, Category.comp_id]
+    refine ModuleCat.hom_ext (doubleTensor_tensor_hom_ext fun m n ↦ ?_)
+    change (Functor.OplaxMonoidal.δ (ModuleCat.extendScalars.{u₁, u₃, max u₁ u₂ u₃ u₄ w} b ⋙
+        ModuleCat.extendScalars.{u₃, u₄, max u₁ u₂ u₃ u₄ w} d) M N)
+        (τ.app (M ⊗ N) ((1 : U) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] (m ⊗ₜ[R] n)))) =
+      (τ.app M ((1 : U) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] m))) ⊗ₜ[U]
+        (τ.app N ((1 : U) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] n)))
+    rw [hτ' M, hτ' N]
+    exact congrArg _ (hτ' (M ⊗ N) (m ⊗ₜ[R] n) 1)
 
 end FormalGlueing
-
-end

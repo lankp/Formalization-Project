@@ -1,19 +1,22 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/TensorBaseChange/ModelUnit.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.ModelComplex
 
 /-!
 # The model map and the comparison of a square of rings
 
-The model complex of a square of rings carries a map to `A' ⊗_A M`.  This file computes it on the
-summands of the total tensor complex, and shows that, read over `R₀`, it is the comparison
-`R' ⊗_R M ⟶ A' ⊗_A M` of the square precomposed with the augmentation of the resolution of `R'`.
+The map from the model complex to `A' ⊗_A M` is computed on the summands of the total tensor
+complex. Over `R₀` it is the comparison `R' ⊗_R M ⟶ A' ⊗_A M` of the square, precomposed with the
+augmentation of the resolution of `R'`.
 
 ## Main definitions
 
@@ -32,6 +35,14 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open scoped TensorProduct ChangeOfRings
 
 universe u
+
+/-- Extension of scalars along `φ`, on complexes. -/
+local notation "ext[" φ "]" =>
+  Functor.mapHomologicalComplex (ModuleCat.extendScalars φ) (ComplexShape.up ℤ)
+
+/-- Restriction of scalars along `φ`, on complexes. -/
+local notation "res[" φ "]" =>
+  Functor.mapHomologicalComplex (ModuleCat.restrictScalars φ) (ComplexShape.up ℤ)
 
 namespace RingTheory.TorIndependence
 
@@ -88,11 +99,10 @@ variable (F : CochainComplex (ModuleCat.{u} R₀) ℤ)
 
 /-- The restriction of the model complex to `R₀` is `(R₀ ⊗_R M) ⊗_{R₀} F`. -/
 def modelRestrictIso (M : CochainComplex (ModuleCat.{u} A) ℤ) :
-    ((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+    res[algebraMap R₀ B₀].obj
         (modelComplex A F M) ≅
       (baseModelFunctor R F).obj
-        (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) :=
+        (res[algebraMap R A].obj M) :=
   modelComplexRestrictIso M F
 
 /-- The model map, landing in `A' ⊗_A M` with the structure of `ModuleCat.extendScalars`. -/
@@ -116,13 +126,13 @@ def restrictScalarsSquareHom :
       ((ModuleCat.restrictScalars (algebraMap R' A')).obj X))
     (Y := (ModuleCat.restrictScalars (algebraMap R₀ B₀)).obj
       ((ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).obj X))
-    { toFun := fun x => x
-      map_add' := fun _ _ => rfl
-      map_smul' := fun r x => by
+    { toFun := fun x ↦ x
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun r x ↦ by
         have h : algebraMap R' A' (algebraMap R₀ R' r) =
             modelRingMap R A R' A' R₀ (algebraMap R₀ B₀ r) := by
           rw [Algebra.TensorProduct.right_algebraMap_apply, modelRingMap_tmul, map_one, one_mul]
-        exact congrArg (fun a : A' => a • (show X from x)) h }
+        exact congrArg (fun a : A' ↦ a • (show X from x)) h }
   naturality _ _ _ := rfl
 
 attribute [local instance] HasDerivedCategory.standard
@@ -155,12 +165,9 @@ theorem ι_modelRestrictIso_inv (M : CochainComplex (ModuleCat.{u} A) ℤ) (p q 
     (h : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = n) :
     (HomologicalComplex.ιMapBifunctor
         (((baseChangeFunctor R R₀).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-          (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj M))
+          (res[algebraMap R A].obj M))
         F (curriedTensor (ModuleCat.{u} R₀)) (ComplexShape.up ℤ) p q n h :
-        _ ⟶ ((baseModelFunctor R F).obj
-          (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj M)).X n) ≫
+        _ ⟶ ((baseModelFunctor R F).obj (res[algebraMap R A].obj M)).X n) ≫
       (modelRestrictIso F M).inv.f n =
     (modelBifunctorIso (M.X p) (F.X q)).inv ≫
       (ModuleCat.restrictScalars (algebraMap R₀ B₀)).map
@@ -180,7 +187,8 @@ abbrev modelUnitComponent :
     (baseChangeFunctor R₀ B₀).obj (F.X 0) ⟶ (baseChangeFunctor R₀ B₀).obj (ModuleCat.of R₀ R') :=
   (baseChangeFunctor R₀ B₀).map (ε.f 0)
 
-/-- **The model map on a summand of degree `(p, 0)`.** -/
+/-- On the summand of degree `(p, 0)`, the model map is the augmentation of `F` followed by the
+termwise map `modelTermMap`. -/
 theorem ι_modelMapE (M : CochainComplex (ModuleCat.{u} A) ℤ) (p : ℤ)
     (h : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, 0) = p) :
     HomologicalComplex.ιMapBifunctor M F modelBifunctor (ComplexShape.up ℤ) p 0 p h ≫
@@ -209,10 +217,10 @@ theorem ι_modelMapE (M : CochainComplex (ModuleCat.{u} A) ℤ) (p : ℤ)
       (modelTermMap (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀)).app (M.X p) ≫
         (Functor.isoWhiskerRight (baseChangeIsoExtendScalars A A')
           (ModuleCat.restrictScalars (modelRingMap R A R' A' R₀))).hom.app (M.X p) = _
-  rw [← Category.assoc, h1]
-  rfl
+  exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) h1)
 
-/-- **The comparison of the base model on a summand of degree `(p, 0)`.** -/
+/-- On the summand of degree `(p, 0)`, the comparison of the base model is the augmentation of `F`
+followed by `baseTensorIso`. -/
 theorem ι_baseModelComparison (X : CochainComplex (ModuleCat.{u} R) ℤ) (p : ℤ)
     (h : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, 0) = p) :
     (HomologicalComplex.ιMapBifunctor
@@ -233,8 +241,7 @@ theorem ι_baseModelComparison (X : CochainComplex (ModuleCat.{u} R) ℤ) (p : �
           (((baseChangeFunctor R R₀).mapHomologicalComplex (ComplexShape.up ℤ)).obj X)).f p)) ≫
       (baseTensorIso ≪≫ Functor.isoWhiskerRight (baseChangeIsoExtendScalars R R')
           (ModuleCat.restrictScalars (algebraMap R₀ R'))).hom.app (X.X p) ≫ 𝟙 _ = _
-  rw [h1, Category.comp_id]
-  rfl
+  exact (congrArg (· ≫ _) h1).trans (congrArg (_ ≫ ·) (Category.comp_id _))
 
 /-- On a summand of degree `(p, q)` with `q ≠ 0`, the comparison of the base model vanishes. -/
 theorem ι_baseModelComparison_eq_zero (X : CochainComplex (ModuleCat.{u} R) ℤ) (p q n : ℤ)
@@ -286,8 +293,8 @@ theorem ι_modelMapE_eq_zero (M : CochainComplex (ModuleCat.{u} A) ℤ) (p q n :
       (((baseChangeFunctor A B₀).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)
       (((baseChangeFunctor R₀ B₀).mapHomologicalComplex (ComplexShape.up ℤ)).obj F)
       (curriedTensor (ModuleCat.{u} B₀)) (ComplexShape.up ℤ) p q n h ≫ _ = _
-  rw [hc, reassoc_of% h1, zero_comp]
-  rfl
+  exact (congrArg (_ ≫ ·) hc).trans ((Category.assoc _ _ _).symm.trans
+    ((congrArg (· ≫ _) h1).trans zero_comp))
 
 /-- The comparison of the square sends `s ⊗ m` to `s ⊗ m`, with `s` viewed in `A'`. -/
 theorem squareTermComparison_tmul (X : ModuleCat.{u} A) (s : R')
@@ -340,8 +347,7 @@ theorem baseSideMap_tmul (X : ModuleCat.{u} A) (s : R₀)
         (baseTensorLinearEquiv (R := R) (R₀ := R₀) (R' := R')
           ((ModuleCat.restrictScalars (algebraMap R A)).obj X)
           ((s ⊗ₜ[R] y) ⊗ₜ[R₀] augmentation F ε w)) = _
-    rw [baseTensorLinearEquiv_tmul, TensorProduct.congr_tmul]
-    rfl
+    exact (congrArg _ (baseTensorLinearEquiv_tmul _ _ _ _)).trans (TensorProduct.congr_tmul _ _ _ _)
   change ((restrictScalarsSquareHom R A R' A' R₀).app
       ((ModuleCat.extendScalars (algebraMap A A')).obj X)).hom
         (((squareTermComparison R A R' A').app X).hom
@@ -349,8 +355,10 @@ theorem baseSideMap_tmul (X : ModuleCat.{u} A) (s : R₀)
             (ModuleCat.restrictScalars (algebraMap R₀ R'))).hom.app
               ((ModuleCat.restrictScalars (algebraMap R A)).obj X)).hom
             ((s ⊗ₜ[R] y) ⊗ₜ[R₀] augmentation F ε w))) = _
-  rw [e1, squareTermComparison_tmul]
-  rfl
+  let φ := ((restrictScalarsSquareHom R A R' A' R₀).app
+    ((ModuleCat.extendScalars (algebraMap A A')).obj X)).hom
+  exact (congrArg (fun z ↦ φ (((squareTermComparison R A R' A').app X).hom z)) e1).trans
+    (congrArg φ (squareTermComparison_tmul _ _ _))
 
 /-- `baseChangeSwap` sends `(c₁ ⊗ c₂) • ((a ⊗ r) ⊗ x)` to `(c₂ * r) ⊗ ((c₁ * a) • x)`. -/
 theorem baseChangeSwap_smul_tmul (X : ModuleCat.{u} A) (c₁ a : A) (c₂ r : R₀)
@@ -359,8 +367,10 @@ theorem baseChangeSwap_smul_tmul (X : ModuleCat.{u} A) (c₁ a : A) (c₂ r : R�
         ((c₁ ⊗ₜ[R] c₂) • ((a ⊗ₜ[R] r) ⊗ₜ[A] x)) =
       (c₂ * r) ⊗ₜ[R] (show (ModuleCat.restrictScalars (algebraMap R A)).obj X from
         (show X from (c₁ * a) • (show X from x))) := by
-  rw [TensorProduct.smul_tmul', smul_eq_mul, Algebra.TensorProduct.tmul_mul_tmul]
-  rfl
+  exact congrArg (baseChangeSwap (R := R) (A := A) (R₀ := R₀) _)
+    ((TensorProduct.smul_tmul' _ _ _).trans
+      (congrArg (· ⊗ₜ[A] x)
+        ((smul_eq_mul _ _).trans (Algebra.TensorProduct.tmul_mul_tmul c₁ a c₂ r))))
 
 /-- Maps out of `res (B₀ ⊗_A X ⊗_{B₀} B₀ ⊗_{R₀} W)` agree as soon as they agree on the
 elements `((a ⊗ r) ⊗ x) ⊗ ((c ⊗ s) ⊗ w)`. -/
@@ -371,7 +381,7 @@ theorem tensorBaseChange_hom_ext' {X : ModuleCat.{u} A} {W : ModuleCat.{u} R₀}
     (h : ∀ (a : A) (r : R₀) (x : X) (c : A) (s : R₀) (w : W),
       φ.hom (((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] ((c ⊗ₜ[R] s) ⊗ₜ[R₀] w)) =
         ψ.hom (((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] ((c ⊗ₜ[R] s) ⊗ₜ[R₀] w))) : φ = ψ := by
-  refine tensorBaseChange_hom_ext fun a r x b w => ?_
+  refine tensorBaseChange_hom_ext fun a r x b w ↦ ?_
   induction b using TensorProduct.inductionOn with
   | add b₁ b₂ h₁ h₂ =>
     have e : (((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] ((b₁ + b₂) ⊗ₜ[R₀] w) :
@@ -379,7 +389,7 @@ theorem tensorBaseChange_hom_ext' {X : ModuleCat.{u} A} {W : ModuleCat.{u} R₀}
           ((baseChangeFunctor A B₀).obj X ⊗ (baseChangeFunctor R₀ B₀).obj W)) =
         ((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] (b₁ ⊗ₜ[R₀] w) +
           ((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] (b₂ ⊗ₜ[R₀] w) :=
-      (congrArg (fun t : (baseChangeFunctor R₀ B₀).obj W => ((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] t)
+      (congrArg (fun t : (baseChangeFunctor R₀ B₀).obj W ↦ ((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] t)
         (TensorProduct.add_tmul b₁ b₂ w)).trans
         (TensorProduct.tmul_add _ _ _)
     rw [e]
@@ -411,7 +421,7 @@ theorem modelMapE_restrict_summand (M : CochainComplex (ModuleCat.{u} A) ℤ) (p
           ((squareTermComparison R A R' A').app (M.X p)) ≫
         (restrictScalarsSquareHom R A R' A' R₀).app
           ((ModuleCat.extendScalars (algebraMap A A')).obj (M.X p)) := by
-  refine tensorBaseChange_hom_ext' fun a r x c₁ c₂ w => ?_
+  refine tensorBaseChange_hom_ext' fun a r x c₁ c₂ w ↦ ?_
   change (TensorProduct.congr (algebraRestrictLinearEquiv A A') (LinearEquiv.refl A (M.X p)))
       (modelTermAdd (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) (M.X p)
         (((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] ((c₁ ⊗ₜ[R] c₂) ⊗ₜ[R₀] augmentation F ε w))) = _
@@ -421,7 +431,7 @@ theorem modelMapE_restrict_summand (M : CochainComplex (ModuleCat.{u} A) ℤ) (p
         ((ModuleCat.restrictScalars (algebraMap R A)).obj (M.X p))
         ((c₁ ⊗ₜ[R] c₂) • ((a ⊗ₜ[R] r) ⊗ₜ[A] x)) ⊗ₜ[R₀] w)
   refine Eq.trans ?_ (congrArg (fun t : R₀ ⊗[R] (ModuleCat.restrictScalars (algebraMap R A)).obj
-    (M.X p) => (baseSideMap (R := R) (A := A) (R' := R') (A' := A')
+    (M.X p) ↦ (baseSideMap (R := R) (A := A) (R' := R') (A' := A')
     (R₀ := R₀) F ε (M.X p)).hom (t ⊗ₜ[R₀] w))
     (baseChangeSwap_smul_tmul (R := R) (M.X p) c₁ a c₂ r x)).symm
   refine Eq.trans ?_ (baseSideMap_tmul (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) F ε
@@ -438,33 +448,32 @@ theorem modelMapE_restrict_summand (M : CochainComplex (ModuleCat.{u} A) ℤ) (p
   ring_nf
   rfl
 
-/-- **The model map, read over `R₀`, is the comparison of the square.** -/
+/-- Over `R₀`, the model map is the comparison of the base model followed by the comparison
+`R' ⊗_R M ⟶ A' ⊗_A M` of the square. -/
 theorem modelMapE_restrict (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     (modelRestrictIso F M).inv ≫
-        ((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).map (modelMapE (R := R) (A := A) (R' := R') (A' := A')
+        res[algebraMap R₀ B₀].map (modelMapE (R := R) (A := A) (R' := R') (A' := A')
             (R₀ := R₀) F ε M) =
       (baseModelComparison F ε).app
-          (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj M) ≫
-        ((ModuleCat.restrictScalars (algebraMap R₀ R')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).map
+          (res[algebraMap R A].obj M) ≫
+        res[algebraMap R₀ R'].map
             ((NatTrans.mapHomologicalComplex (squareTermComparison R A R' A')
               (ComplexShape.up ℤ)).app M) ≫
         (NatTrans.mapHomologicalComplex (restrictScalarsSquareHom R A R' A' R₀)
           (ComplexShape.up ℤ)).app
-            (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj M) := by
+            (ext[algebraMap A A'].obj M) := by
   ext n : 1
   apply HomologicalComplex.mapBifunctor.hom_ext
   intro p q hpq
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, HomologicalComplex.comp_f]
-  have hL := congrArg (fun t => t ≫
-      (((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).map (modelMapE (R := R) (A := A) (R' := R') (A' := A')
-        (R₀ := R₀) F ε M)).f n)
-    (ι_modelRestrictIso_inv (R := R) (A := A) (R₀ := R₀) F M p q n hpq)
-  refine (Category.assoc _ _ _).symm.trans (hL.trans ?_)
+  let r := (res[algebraMap R₀ R'].map ((NatTrans.mapHomologicalComplex
+      (squareTermComparison R A R' A') (ComplexShape.up ℤ)).app M)).f n ≫
+    ((NatTrans.mapHomologicalComplex (restrictScalarsSquareHom R A R' A' R₀)
+      (ComplexShape.up ℤ)).app (ext[algebraMap A A'].obj M)).f n
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (fun t ↦ t ≫
+    (res[algebraMap R₀ B₀].map (modelMapE (R := R) (A := A) (R' := R') (A' := A')
+      (R₀ := R₀) F ε M)).f n)
+    (ι_modelRestrictIso_inv (R := R) (A := A) (R₀ := R₀) F M p q n hpq)).trans ?_)
   change (modelBifunctorIso (M.X p) (F.X q)).inv ≫
     (ModuleCat.restrictScalars (algebraMap R₀ B₀)).map
       (HomologicalComplex.ιMapBifunctor M F modelBifunctor (ComplexShape.up ℤ) p q n hpq ≫
@@ -472,37 +481,15 @@ theorem modelMapE_restrict (M : CochainComplex (ModuleCat.{u} A) ℤ) :
   by_cases hq : q = 0
   · subst hq
     obtain rfl : n = p := by simpa using hpq.symm
-    have hR := congrArg (fun t => t ≫
-        (((ModuleCat.restrictScalars (algebraMap R₀ R')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).map
-            ((NatTrans.mapHomologicalComplex (squareTermComparison R A R' A')
-              (ComplexShape.up ℤ)).app M)).f n ≫
-        ((NatTrans.mapHomologicalComplex (restrictScalarsSquareHom R A R' A' R₀)
-          (ComplexShape.up ℤ)).app
-            (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj M)).f n)
-      (ι_baseModelComparison F ε
-        (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj M) n hpq)
-    refine Eq.trans ?_ ((Category.assoc _ _ _).symm.trans hR).symm
+    refine Eq.trans ?_ ((Category.assoc _ _ _).symm.trans (congrArg (fun t ↦ t ≫ r)
+      (ι_baseModelComparison F ε (res[algebraMap R A].obj M) n hpq))).symm
     rw [ι_modelMapE]
-    refine (congrArg (fun t => (modelBifunctorIso (M.X n) (F.X 0)).inv ≫ t)
+    refine (congrArg (fun t ↦ (modelBifunctorIso (M.X n) (F.X 0)).inv ≫ t)
       (modelMapE_restrict_summand (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀)
         F ε M n)).trans ((Iso.inv_hom_id_assoc _ _).trans ?_)
     exact (Category.assoc _ _ _).symm
-  · have hR := congrArg (fun t => t ≫
-        (((ModuleCat.restrictScalars (algebraMap R₀ R')).mapHomologicalComplex
-          (ComplexShape.up ℤ)).map
-            ((NatTrans.mapHomologicalComplex (squareTermComparison R A R' A')
-              (ComplexShape.up ℤ)).app M)).f n ≫
-        ((NatTrans.mapHomologicalComplex (restrictScalarsSquareHom R A R' A' R₀)
-          (ComplexShape.up ℤ)).app
-            (((ModuleCat.extendScalars (algebraMap A A')).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj M)).f n)
-      (ι_baseModelComparison_eq_zero F ε
-        (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) p q n hq hpq)
-    refine Eq.trans ?_ ((Category.assoc _ _ _).symm.trans hR).symm
+  · refine Eq.trans ?_ ((Category.assoc _ _ _).symm.trans (congrArg (fun t ↦ t ≫ r)
+      (ι_baseModelComparison_eq_zero F ε (res[algebraMap R A].obj M) p q n hq hpq))).symm
     rw [ι_modelMapE_eq_zero F ε M p q n hq hpq, Functor.map_zero, comp_zero, zero_comp]
 
 end RingTheory.TorIndependence

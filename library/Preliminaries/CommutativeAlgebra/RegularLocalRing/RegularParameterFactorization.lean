@@ -2,10 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/RegularLocalRing/RegularParameterFactorization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.DerivedCategories.Resolution.Syzygies
+public import Preliminaries.CommutativeAlgebra.RegularRing.Defs
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.TorAndNilpotentDescent
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.CategoryTheory.Abelian.Refinements
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
+public import Mathlib.Algebra.Module.StablyFree.FreeOfInvertible
+public import Mathlib.CategoryTheory.Abelian.Projective.Extend
+public import Mathlib.Order.Interval.Finset.Box
+public import Mathlib.RingTheory.Ideal.UFD
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Square
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
+public import Preliminaries.CommutativeAlgebra.Flat.SyzygyFreeLocus
+public import Preliminaries.CommutativeAlgebra.RegularRing.GlobalDimension
+public import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
+public import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
+public import Preliminaries.MoreOnAlgebra.Projective.Invertible
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Basic
 public import Preliminaries.CommutativeAlgebra.KrullDimension.SystemOfParameters.Defs
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
@@ -13,48 +35,14 @@ public import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Factoring a product of regular parameters in a regular local ring
-
-Let `(R, m)` be a regular local ring. An element `f` of `R` whose quotient `R / (f)` is again a
-regular local ring is a prime element, and so is every entry of a regular system of parameters of
-`R`. Since `R` is a unique factorization domain, a product `f₁ ⋯ f_k` of elements of the first kind
-which generates the same ideal as the product `h₁ ⋯ h_s` of an initial segment of a regular system
-of parameters must match that initial segment factor for factor: `k = s`, and after a permutation
-each `f_j` is an associate of `h_j`. Consequently `f₁, …, f_k` is itself an initial segment of a
-regular system of parameters of `R`, namely of `f₁, …, f_k, h_{s+1}, …, h_d`.
-
-The same conclusion is reached from a dimension count instead of a factorization: a list whose
-quotient is a regular local ring of dimension `dim R - k` is an initial segment of a regular system
-of parameters, because Stacks 00NR writes the ideal it generates as an initial segment of a minimal
-generating set of `m` of exactly that length.
+# Regular parameters are prime
 
 ## Main results
 
-* `IsRegularLocalRing.prime_of_isRegularLocalRing_quotient_span_singleton`: an element with regular
-  quotient is prime.
-* `IsRegularLocalRing.prime_of_mem_of_ofList_eq_maximalIdeal`: every entry of a regular system of
+* `IsRegularLocalRing.prime_of_isRegularLocalRing_quotient_span_singleton`: an element of a regular
+  local ring whose quotient is a regular local ring is prime.
+* `IsRegularLocalRing.prime_of_mem_of_ofList_eq_maximalIdeal`: every member of a regular system of
   parameters is prime.
-
-## Implementation notes
-
-A sequence is a `List`, as in `IsLocalRing.IsSystemOfParameters`, and the ideal it generates is
-`Ideal.ofList`. A *regular* system of parameters is the conjunction
-`IsLocalRing.IsSystemOfParameters rs ∧ Ideal.ofList rs = IsLocalRing.maximalIdeal R`, the composite
-that `library/Preliminaries/CommutativeAlgebra/KrullDimension/SystemOfParameters/Defs.lean` declines
-to name, so
-both conjuncts are carried explicitly.
-
-That an entry of a regular system of parameters is prime is read off from Stacks 00NQ applied to a
-permutation of the list bringing that entry to the front: the length-one initial quotient is a
-regular local ring, hence a domain, and the entry is a nonzerodivisor because the list is a regular
-sequence. Membership of the `fᵢ` in `m` is not assumed: it follows from regularity, hence
-nontriviality, of `R / (fᵢ)`.
-
-The matching of the two factorizations is `UniqueFactorizationMonoid.factors_unique`, which returns
-a `Multiset.Rel Associated`; `Ideal.ofList_eq_of_rel_associated` turns that into an equality of
-generated ideals, and the length comparison `Multiset.card_eq_card_of_rel` gives `k = s`. The
-completion of `f₁, …, f_k` to a regular system of parameters is then `hs.drop s`, which needs no
-further choice.
 -/
 
 @[expose] public section
@@ -105,5 +93,3 @@ theorem prime_of_mem_of_ofList_eq_maximalIdeal {xs : List R}
   exact prime_of_isRegularLocalRing_quotient_span_singleton hx0 hreg
 
 end IsRegularLocalRing
-
-end

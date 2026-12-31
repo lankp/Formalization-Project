@@ -7,14 +7,52 @@ module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismKernelIdeal
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.BaseRingTensorModuleFlat
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleFinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Defs
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.AnnihilatedByIdealPower
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforward
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MorphismKernelIdealShortExact
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CokernelCartesian
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardBaseScalars
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedPushforwardEtaleRestriction
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationSquareStep
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ClosedImmersionPushforward
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPushforwardCoherentProperSupport
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardShift
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.Noetherian.CoherentHomology
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentAffineSituation
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
 import Preliminaries.CohomologyOnSites.Modules.UnitEndGlobalSmul
-import Preliminaries.MoreOnAlgebra.Spaces.Perfect.PerfectDirectImageChart
+import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+import Preliminaries.ModulesOnSites.GlobalSmulFunctoriality
+import Preliminaries.ModulesOnSites.Sheaf.SheafTensorUnitIsoLeftNaturality
+import Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposId
+import Preliminaries.SheavesOnSpaces.RingedSpace.Thickening
+import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjMapDomain.EventualBijective
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import SchemeTheory.Divisors.AssociatedPoints.Vanishing
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.Divisors.NormInvertible.Recognition
+import SchemeTheory.Divisors.ReflexiveStalk.Basic
+import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 
 /-!
 # The cohomology of the structure sheaf of a closed subspace with acyclic ideal
@@ -53,15 +91,13 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y Z : AlgebraicSpaces B S hS}
   {U : BigFppfOver B S hS}
 
 /-- Let `h : Z ⟶ Y` be a closed immersion with ideal `I` and `H¹(Y, I) = 0`.  Every homomorphism
 `𝒪_Y ⟶ h_*𝒪_Z` lifts to an endomorphism of `𝒪_Y`. -/
-private theorem exists_comp_kernelIdealStructureProjection_eq (h : Z ⟶ Y)
+private theorem exists_comp_pushforwardStructureProjection_eq (h : Z ⟶ Y)
     (hh : IsClosedImmersion B S hS h.hom)
     (hK : Subsingleton (structureObj Y ⟶ ((DerivedCategory.singleFunctor
       (Space.Modules.{u, u} B S hS Y.1 Y.2) 0).obj
@@ -70,7 +106,7 @@ private theorem exists_comp_kernelIdealStructureProjection_eq (h : Z ⟶ Y)
       (SheafOfModules.unit (structureRingSheaf B S hS Z))) :
     ∃ t : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶
       SheafOfModules.unit (structureRingSheaf B S hS Y),
-      t ≫ kernelIdealStructureProjection B S hS h = a := by
+      t ≫ pushforwardStructureProjection B S hS h = a := by
   have hT := (kernelIdealShortComplex_shortExact B S hS h hh).singleTriangle_distinguished
   obtain ⟨t, ht⟩ := Triangle.coyoneda_exact₃ _ hT ((DerivedCategory.singleFunctor
     (Space.Modules.{u, u} B S hS Y.1 Y.2) 0).map a) (hK.elim _ _)
@@ -100,29 +136,30 @@ private theorem exists_eq_mulUnit (t : SheafOfModules.unit (structureRingSheaf B
 
 /-- Two global functions with the same multiplication on `𝒪_Y` agree. -/
 private theorem mulUnit_injective : Function.Injective (mulUnit (Y := Y)) := fun s s' h ↦
-  (unitEndEquiv _).injective ((unitEnd_eq_globalSmul _ s).trans
-    (h.trans (unitEnd_eq_globalSmul _ s').symm))
+  (unitEndEquiv (structureRingSheaf B S hS Y)).injective
+    ((unitEnd_eq_globalSmul (structureRingSheaf B S hS Y) s).trans
+      (h.trans (unitEnd_eq_globalSmul (structureRingSheaf B S hS Y) s').symm))
 
 /-- The map `𝒪_Y ⟶ h_*𝒪_Z` commutes with the multiplication by the elements of `A`. -/
-private theorem mulUnit_comp_kernelIdealStructureProjection (f : Y ⟶ schemeSpace U) (h : Z ⟶ Y)
+private theorem mulUnit_comp_pushforwardStructureProjection (f : Y ⟶ schemeSpace U) (h : Z ⟶ Y)
     (x : Γ((toScheme B S hS).obj U, ⊤)) :
-    mulUnit (globalFunctionsOfMap f x) ≫ kernelIdealStructureProjection B S hS h =
-      kernelIdealStructureProjection B S hS h ≫ (modulePushforward B S hS h).map
+    mulUnit (globalFunctionsOfMap f x) ≫ pushforwardStructureProjection B S hS h =
+      pushforwardStructureProjection B S hS h ≫ (modulePushforward B S hS h).map
         (mulUnit (globalFunctionsOfMap (h ≫ f) x)) :=
-  (comp_globalSmul _ _ _).symm.trans (congrArg (kernelIdealStructureProjection B S hS h ≫ ·)
+  (comp_globalSmul _ _ _).symm.trans (congrArg (pushforwardStructureProjection B S hS h ≫ ·)
     (modulePushforward_map_globalSmul_pullbackToGlobalFunctions B S hS h f _ x).symm)
 
 /-- For a closed immersion `h`, an endomorphism of `𝒪_Z` is determined by the composite of
 `𝒪_Y ⟶ h_*𝒪_Z` with its direct image. -/
-private theorem eq_of_kernelIdealStructureProjection_comp_eq (h : Z ⟶ Y)
+private theorem eq_of_pushforwardStructureProjection_comp_eq (h : Z ⟶ Y)
     (hh : IsClosedImmersion B S hS h.hom)
     {a b : SheafOfModules.unit (structureRingSheaf B S hS Z) ⟶
       SheafOfModules.unit (structureRingSheaf B S hS Z)}
-    (hab : kernelIdealStructureProjection B S hS h ≫ (modulePushforward B S hS h).map a =
-      kernelIdealStructureProjection B S hS h ≫ (modulePushforward B S hS h).map b) : a = b := by
-  have := epi_kernelIdealStructureProjection B S hS h hh
+    (hab : pushforwardStructureProjection B S hS h ≫ (modulePushforward B S hS h).map a =
+      pushforwardStructureProjection B S hS h ≫ (modulePushforward B S hS h).map b) : a = b := by
+  have := epi_pushforwardStructureProjection B S hS h hh
   exact (fullyFaithfulModulePushforward B S hS h hh).map_injective
-    ((cancel_epi (kernelIdealStructureProjection B S hS h)).1 hab)
+    ((cancel_epi (pushforwardStructureProjection B S hS h)).1 hab)
 
 /-- Let `f : Y ⟶ Spec A` be a morphism with `A ⟶ Γ(Y, 𝒪_Y)` surjective, and let `h : Z ⟶ Y` be a
 closed immersion such that every homomorphism `𝒪_Y ⟶ h_*𝒪_Z` lifts to an endomorphism of `𝒪_Y`.
@@ -134,15 +171,15 @@ private theorem surjective_globalFunctionsOfMap_comp_of_lift (f : Y ⟶ schemeSp
       (modulePushforward B S hS h).obj (SheafOfModules.unit (structureRingSheaf B S hS Z)),
       ∃ t : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶
         SheafOfModules.unit (structureRingSheaf B S hS Y),
-        t ≫ kernelIdealStructureProjection B S hS h = a) :
+        t ≫ pushforwardStructureProjection B S hS h = a) :
     Function.Surjective (globalFunctionsOfMap (h ≫ f)) := by
   intro y
   have hy := hl
-    (kernelIdealStructureProjection B S hS h ≫ (modulePushforward B S hS h).map (mulUnit y))
+    (pushforwardStructureProjection B S hS h ≫ (modulePushforward B S hS h).map (mulUnit y))
   exact hy.elim fun t ht ↦ (exists_eq_mulUnit t).elim fun s hs ↦ (hf s).elim fun x hx ↦
-    ⟨x, mulUnit_injective (eq_of_kernelIdealStructureProjection_comp_eq h hh
-      ((mulUnit_comp_kernelIdealStructureProjection f h x).symm.trans
-        ((congrArg (· ≫ kernelIdealStructureProjection B S hS h)
+    ⟨x, mulUnit_injective (eq_of_pushforwardStructureProjection_comp_eq h hh
+      ((mulUnit_comp_pushforwardStructureProjection f h x).symm.trans
+        ((congrArg (· ≫ pushforwardStructureProjection B S hS h)
           ((congrArg mulUnit hx).trans hs.symm)).trans ht)))⟩
 
 /-- Let `f : Y ⟶ Spec A` be a morphism with `A ⟶ Γ(Y, 𝒪_Y)` surjective, and let `h : Z ⟶ Y` be a
@@ -155,7 +192,7 @@ theorem surjective_globalFunctionsOfMap_comp (f : Y ⟶ schemeSpace U)
         (kernelIdealSheaf B S hS h).toSheafOfModules)⟦(1 : ℤ)⟧)) :
     Function.Surjective (globalFunctionsOfMap (h ≫ f)) :=
   surjective_globalFunctionsOfMap_comp_of_lift f hf h hh
-    (exists_comp_kernelIdealStructureProjection_eq h hh hK)
+    (exists_comp_pushforwardStructureProjection_eq h hh hK)
 
 /-- Let `h : Z ⟶ Y` be a closed immersion with ideal `I`, and let `i > 0` be such that
 `Hⁱ(Y, 𝒪_Y) = 0` and `Hⁱ⁺¹(Y, I) = 0`.  Then `Hⁱ(Z, 𝒪_Z) = 0`. -/

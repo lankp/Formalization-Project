@@ -9,6 +9,8 @@ module
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.MonoidAlgebra.Grading
 public import Mathlib.LinearAlgebra.ExteriorPower.Basic
+public import Preliminaries.CommutativeAlgebra.DeRham.PolynomialHomotopy
+public import Preliminaries.DividedPowerAlgebra.Crystalline.Differentials.Connection
 public import Preliminaries.Tags.StacksAttribute
 public import Mathlib.RingTheory.Derivation.Basic
 public import Mathlib.RingTheory.Kaehler.Basic

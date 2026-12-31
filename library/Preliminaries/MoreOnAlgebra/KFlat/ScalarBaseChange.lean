@@ -2,67 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/ScalarBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
+public import Preliminaries.MoreOnAlgebra.Homology.KFlat
 public import Preliminaries.MoreOnAlgebra.KFlat.LargeUniverse
+public import Preliminaries.MoreOnAlgebra.TensorComplex.MapSummand
+public import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.Tags.StacksAttribute
-
-@[expose] public noncomputable section
 
 /-!
 # K-flatness and scalar base change
 
-Let `φ : R → R'` be a homomorphism of commutative rings, `K` a complex of `R`-modules and `L` a
-complex of `R'`-modules, all modules living in one universe above both ring universes. The
-projection formula `V ⊗_{R'} (R' ⊗_R W) ≅ V ⊗_R W` holds for an `R'`-module `V` and an
-`R`-module `W`, and it is compatible with the Koszul differentials of the total complexes. So the
-underlying complex of `R`-modules of `L ⊗_{R'} (R' ⊗_R K)` is `L ⊗_R K`.
-
-Since restriction of scalars neither creates nor destroys acyclicity, that identification says
-that extension of scalars carries K-flat complexes of `R`-modules to K-flat complexes of
-`R'`-modules.
+Let `R → R'` be a homomorphism of commutative rings, `K` a complex of `R`-modules and `L` a complex
+of `R'`-modules.  Then `L ⊗_{R'} (R' ⊗_R K) ≅ L ⊗_R K` as complexes of `R`-modules, and `R' ⊗_R K`
+is K-flat if `K` is.
 
 ## Main definitions
 
 * `CochainComplex.KFlat.ScalarBaseChange.projectionFormulaIso`: the projection formula for one
   pair of modules.
-* `CochainComplex.KFlat.ScalarBaseChange.baseChange_tensor_isoX`: its degreewise form on the
+* `CochainComplex.KFlat.ScalarBaseChange.baseChangeTensorIsoX`: its degreewise form on the
   antidiagonal summands of a total complex.
-* `CochainComplex.KFlat.ScalarBaseChange.baseChange_tensor_iso`: the resulting isomorphism of
+* `CochainComplex.KFlat.ScalarBaseChange.baseChangeTensorIso`: the resulting isomorphism of
   total complexes.
 
 ## Main results
 
 * `CochainComplex.KFlat.ScalarBaseChange.kFlat_extendScalars`: extension of scalars preserves
   K-flatness.
-* `CochainComplex.KFlat.ScalarBaseChange.baseChange_tensor_iso_naturality`: the comparison of
+* `CochainComplex.KFlat.ScalarBaseChange.baseChangeTensorIso_naturality`: the comparison of
   total complexes is natural in the complex over `R`.
 * `CochainComplex.KFlat.ScalarBaseChange.projectionFormulaIso_natural_left` and
-  `..._natural_right`: the projection formula is natural in both module variables.
-
-## Implementation notes
-
-The two ring universes are independent and the module universe is independent of both, so the
-monoidal structures on the two module categories are the large-universe ones, with tensor units
-`ULift R` and `ULift R'`; they are pinned explicitly at each ring because instance synthesis
-cannot choose the extra universe argument on its own.
-
-The degreewise comparison is built from the fact that restriction of scalars preserves the
-coproduct of the antidiagonal summands, so a map out of the total degree-`n` object is
-determined by its restrictions to those summands. Compatibility with the differentials is then
-checked summand by summand, where the two signed partial differentials appear with the same
-Koszul signs on both sides.
+  `CochainComplex.KFlat.ScalarBaseChange.projectionFormulaIso_natural_right`: the projection formula
+  is natural in both module variables.
 
 ## References
 
 * [The Stacks Project, Tag 06Y6](https://stacks.math.columbia.edu/tag/06Y6)
 * [The Stacks Project, Tag 064K](https://stacks.math.columbia.edu/tag/064K)
 -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
@@ -79,23 +62,12 @@ private lemma ι_tleftCochain_map
       HomologicalComplex.HasMapBifunctor K L (curriedTensor C) (.up ℤ)]
     (N : CochainComplex C ℤ) {K L : CochainComplex C ℤ} (g : K ⟶ L)
     (i j n : ℤ) (h : i + j = n) :
-    HomologicalComplex.ιTensorObj N K i j n h ≫ ((TleftCochain N).map g).f n =
+    HomologicalComplex.ιTensorObj N K i j n h ≫ ((CochainComplex.tleftCochain N).map g).f n =
       (N.X i ◁ g.f j) ≫ HomologicalComplex.ιTensorObj N L i j n h := by
   change HomologicalComplex.ιMapBifunctor N K (curriedTensor C) (.up ℤ) i j n h ≫
     (HomologicalComplex.mapBifunctorMap (𝟙 N) g (curriedTensor C) (.up ℤ)).f n = _
   rw [HomologicalComplex.ι_mapBifunctorMap]
   simp
-
-/-- Restriction of scalars preserves and reflects acyclicity: in each degree the short complex
-whose exactness is at stake has the same underlying maps of abelian groups. -/
-lemma acyclic_restrictScalars_iff {R : Type uR} {A : Type uA}
-    [CommRing R] [CommRing A] (f : R →+* A)
-    (K : CochainComplex (ModuleCat.{max v uR uA} A) ℤ) :
-    ((restrictScalarsLarge f).obj K).Acyclic ↔ K.Acyclic := by
-  refine forall_congr' fun i => ?_
-  rw [HomologicalComplex.exactAt_iff, HomologicalComplex.exactAt_iff,
-    ShortComplex.moduleCat_exact_iff, ShortComplex.moduleCat_exact_iff]
-  rfl
 
 section ProjectionFormula
 
@@ -104,12 +76,13 @@ open scoped TensorProduct
 
 variable {R : Type uR} {R' : Type uA} [CommRing R] [CommRing R']
 
+-- The tensor products over the lifted module categories agree after unfolding.
 set_option backward.isDefEq.respectTransparency false
 
 /-- The projection formula `V ⊗_{R'} (R' ⊗_R W) ≅ V ⊗_R W` for a ring homomorphism
 `φ : R →+* R'`, an `R'`-module `V` and an `R`-module `W`, read as an isomorphism of
 `R`-modules. -/
-public noncomputable def projectionFormulaIso (φ : R →+* R') (V : ModuleCat.{max v uR uA} R') (W :
+noncomputable def projectionFormulaIso (φ : R →+* R') (V : ModuleCat.{max v uR uA} R') (W :
     ModuleCat.{max v uR uA} R) :
   letI : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R) :=
     ModuleCat.liftedModuleMonoidalStruct.{uR, max v uA};
@@ -140,17 +113,16 @@ public noncomputable def projectionFormulaIso (φ : R →+* R') (V : ModuleCat.{
     ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
   letI : Algebra R R' := φ.toAlgebra
   letI : Module R V := ((ModuleCat.restrictScalars.{max v uR uA} φ).obj V).isModule
-  letI : IsScalarTower R R' V := ⟨fun a b v => by
+  letI : IsScalarTower R R' V := ⟨fun a b v ↦ by
     change (φ a * b) • v = φ a • b • v
     rw [mul_smul]⟩
   let e2 : (V ⊗[R'] (R' ⊗[R] W)) ≃ₗ[R] (V ⊗[R] W) :=
     (TensorProduct.AlgebraTensorModule.cancelBaseChange R R' R' V W).restrictScalars R
   LinearEquiv.toModuleIso e2
 
--- The degreewise comparison is assembled from the preserved coproduct of tensor summands.
 /-- The degree-`n` component of the base-change comparison: on each antidiagonal summand it is
 the projection formula, and restriction of scalars preserves the coproduct of those summands. -/
-public noncomputable def baseChange_tensor_isoX (φ : R →+* R')
+noncomputable def baseChangeTensorIsoX (φ : R →+* R')
     (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ) (L : CochainComplex (ModuleCat.{max v uR uA}
       R') ℤ) (n : ℤ) :
   letI : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R) :=
@@ -180,64 +152,27 @@ public noncomputable def baseChange_tensor_isoX (φ : R →+* R')
     ModuleCat.liftedModuleMonoidal.{uA, max v uR};
   letI : MonoidalPreadditive (ModuleCat.{max v uR uA} R') :=
     ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
-  by
-  let p : ℤ × ℤ → ℤ := fun x => x.1 + x.2
-  let Z := ((GradedObject.mapBifunctor
-      (curriedTensor (ModuleCat.{max v uR uA} R')) ℤ ℤ).obj L.X).obj
-      ((extendScalarsLarge.{v, uR, uA} φ).obj K).X
-  have hcolim := isColimitOfPreserves (ModuleCat.restrictScalars.{max v uR uA} φ)
-    (Z.isColimitCofanMapObj p n)
-  let inv : ((HomologicalComplex.tensorObj ((restrictScalarsLarge.{v, uR, uA} φ).obj L) K).X n) ⟶
-      (((restrictScalarsLarge.{v, uR, uA} φ).obj
-        (HomologicalComplex.tensorObj L ((extendScalarsLarge.{v, uR, uA} φ).obj K))).X n) :=
-    GradedObject.Monoidal.tensorObjDesc (fun q pp h =>
+  { hom := GradedObject.Monoidal.mapTensorObjDesc (ModuleCat.restrictScalars.{max v uR uA} φ)
+      fun q pp h ↦ (projectionFormulaIso φ (L.X q) (K.X pp)).hom ≫
+        GradedObject.Monoidal.ιTensorObj ((restrictScalarsLarge.{v, uR, uA} φ).obj L).X K.X q pp n h
+    inv := GradedObject.Monoidal.tensorObjDesc
+      (X₁ := ((restrictScalarsLarge.{v, uR, uA} φ).obj L).X) fun q pp h ↦
       (projectionFormulaIso φ (L.X q) (K.X pp)).inv ≫
         (ModuleCat.restrictScalars.{max v uR uA} φ).map
-          (GradedObject.Monoidal.ιTensorObj L.X
-            ((extendScalarsLarge.{v, uR, uA} φ).obj K).X q pp n h))
-  let leg : (i : ↑(p ⁻¹' {n})) →
-      ((ModuleCat.restrictScalars.{max v uR uA} φ).obj (Z.mapObjFun p n i)) ⟶
-        ((HomologicalComplex.tensorObj ((restrictScalarsLarge.{v, uR, uA} φ).obj L) K).X n) :=
-    fun ⟨⟨q, pp⟩, (h : q + pp = n)⟩ =>
-      (projectionFormulaIso φ (L.X q) (K.X pp)).hom ≫
-        GradedObject.Monoidal.ιTensorObj ((restrictScalarsLarge.{v, uR, uA} φ).obj L).X K.X q pp n h
-  let tgt : Cocone (Discrete.functor (Z.mapObjFun p n) ⋙ ModuleCat.restrictScalars.{max v uR uA} φ)
-    :=
-    { pt := (HomologicalComplex.tensorObj ((restrictScalarsLarge.{v, uR, uA} φ).obj L) K).X n
-      ι := Discrete.natTrans (fun i => leg i.as) }
-  let hom := hcolim.desc tgt
-  have fac : ∀ (q pp : ℤ) (h : q + pp = n),
-      (ModuleCat.restrictScalars.{max v uR uA} φ).map
         (GradedObject.Monoidal.ιTensorObj L.X
-          ((extendScalarsLarge.{v, uR, uA} φ).obj K).X q pp n h) ≫ hom
-      = (projectionFormulaIso φ (L.X q) (K.X pp)).hom ≫
-        GradedObject.Monoidal.ιTensorObj
-          ((restrictScalarsLarge.{v, uR, uA} φ).obj L).X K.X q pp n h := by
-    intro q pp h
-    exact hcolim.fac tgt ⟨⟨(q, pp), h⟩⟩
-  have hinv : ∀ (q pp : ℤ) (h : q + pp = n),
-      GradedObject.Monoidal.ιTensorObj
-        ((restrictScalarsLarge.{v, uR, uA} φ).obj L).X K.X q pp n h ≫ inv
-      = (projectionFormulaIso φ (L.X q) (K.X pp)).inv ≫
-        (ModuleCat.restrictScalars.{max v uR uA} φ).map
-          (GradedObject.Monoidal.ιTensorObj L.X
-            ((extendScalarsLarge.{v, uR, uA} φ).obj K).X q pp n h) := by
-    intro q pp h
-    exact GradedObject.Monoidal.ι_tensorObjDesc _ q pp h
-  refine ⟨hom, inv, ?_, ?_⟩
-  · refine hcolim.hom_ext fun ⟨⟨q, pp⟩, (h : q + pp = n)⟩ => ?_
-    change (ModuleCat.restrictScalars.{max v uR uA} φ).map
-        (GradedObject.Monoidal.ιTensorObj L.X ((extendScalarsLarge.{v, uR, uA} φ).obj K).X q pp n h)
-        ≫ hom ≫ inv = _
-    rw [reassoc_of% fac q pp h, hinv q pp h, Iso.hom_inv_id_assoc]
-    exact (Category.comp_id _).symm
-  · exact GradedObject.Monoidal.tensorObj_ext _ _ fun q pp h => by
-      rw [reassoc_of% hinv q pp h, fac q pp h, Iso.inv_hom_id_assoc]
+          ((extendScalarsLarge.{v, uR, uA} φ).obj K).X q pp n h)
+    hom_inv_id := GradedObject.Monoidal.map_tensorObj_ext
+      (ModuleCat.restrictScalars.{max v uR uA} φ) fun q pp h ↦ by
+      rw [GradedObject.Monoidal.map_ιTensorObj_mapTensorObjDesc_assoc, Category.assoc,
+        GradedObject.Monoidal.ι_tensorObjDesc, Iso.hom_inv_id_assoc]
       exact (Category.comp_id _).symm
+    inv_hom_id := GradedObject.Monoidal.tensorObj_ext _ _ fun q pp h ↦ by
+      rw [← Category.assoc, GradedObject.Monoidal.ι_tensorObjDesc, Category.assoc,
+        GradedObject.Monoidal.map_ιTensorObj_mapTensorObjDesc, Iso.inv_hom_id_assoc]
+      exact (Category.comp_id _).symm }
 
--- Both sides are compared on a single antidiagonal summand of the total complex.
 /-- The inverse degreewise base-change comparison, read on an antidiagonal summand. -/
-public theorem baseChange_tensor_isoX_inv_ι (φ : R →+* R')
+theorem baseChangeTensorIsoX_inv_ι (φ : R →+* R')
     (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ) (L : CochainComplex (ModuleCat.{max v uR uA}
       R') ℤ) (n : ℤ)
     (q pp : ℤ) (h : q + pp = n) :
@@ -254,7 +189,7 @@ public theorem baseChange_tensor_isoX_inv_ι (φ : R →+* R')
   letI : MonoidalPreadditive (ModuleCat.{max v uR uA} R') :=
     ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
   GradedObject.Monoidal.ιTensorObj ((restrictScalarsLarge.{v, uR, uA} φ).obj L).X K.X q pp n h
-      ≫ (baseChange_tensor_isoX φ K L n).inv
+      ≫ (baseChangeTensorIsoX φ K L n).inv
       = (projectionFormulaIso φ (L.X q) (K.X pp)).inv ≫
         (ModuleCat.restrictScalars.{max v uR uA} φ).map
           (GradedObject.Monoidal.ιTensorObj L.X
@@ -272,15 +207,14 @@ public theorem baseChange_tensor_isoX_inv_ι (φ : R →+* R')
   let : MonoidalPreadditive (ModuleCat.{max v uR uA} R') :=
     ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
   by
-  exact GradedObject.Monoidal.ι_tensorObjDesc (fun q pp h =>
+  exact GradedObject.Monoidal.ι_tensorObjDesc (fun q pp h ↦
       (projectionFormulaIso φ (L.X q) (K.X pp)).inv ≫
         (ModuleCat.restrictScalars.{max v uR uA} φ).map
           (GradedObject.Monoidal.ιTensorObj L.X
             ((extendScalarsLarge.{v, uR, uA} φ).obj K).X q pp n h)) q pp h
 
--- The colimit-collapse identity is checked on every antidiagonal summand.
 /-- The degreewise base-change comparison, read on an antidiagonal summand. -/
-public theorem baseChange_tensor_isoX_hom_ι (φ : R →+* R')
+theorem baseChangeTensorIsoX_hom_ι (φ : R →+* R')
     (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ) (L : CochainComplex (ModuleCat.{max v uR uA}
       R') ℤ) (n : ℤ)
     (q pp : ℤ) (h : q + pp = n) :
@@ -298,30 +232,17 @@ public theorem baseChange_tensor_isoX_hom_ι (φ : R →+* R')
     ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
   (ModuleCat.restrictScalars.{max v uR uA} φ).map
         (GradedObject.Monoidal.ιTensorObj L.X ((extendScalarsLarge.{v, uR, uA} φ).obj K).X q pp n h)
-      ≫ (baseChange_tensor_isoX φ K L n).hom
+      ≫ (baseChangeTensorIsoX φ K L n).hom
       = (projectionFormulaIso φ (L.X q) (K.X pp)).hom ≫
         GradedObject.Monoidal.ιTensorObj
-          ((restrictScalarsLarge.{v, uR, uA} φ).obj L).X K.X q pp n h :=
-  let : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R) :=
-    ModuleCat.liftedModuleMonoidalStruct.{uR, max v uA};
-  let : MonoidalCategory (ModuleCat.{max v uR uA} R) :=
-    ModuleCat.liftedModuleMonoidal.{uR, max v uA};
-  let : MonoidalPreadditive (ModuleCat.{max v uR uA} R) :=
-    ModuleCat.liftedModuleMonoidalPreadditive.{uR, max v uA};
-  let : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R') :=
-    ModuleCat.liftedModuleMonoidalStruct.{uA, max v uR};
-  let : MonoidalCategory (ModuleCat.{max v uR uA} R') :=
-    ModuleCat.liftedModuleMonoidal.{uA, max v uR};
-  let : MonoidalPreadditive (ModuleCat.{max v uR uA} R') :=
-    ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
-  by
-  have hinv := baseChange_tensor_isoX_inv_ι φ K L n q pp h
-  have h2 := hinv =≫ (baseChange_tensor_isoX φ K L n).hom
+          ((restrictScalarsLarge.{v, uR, uA} φ).obj L).X K.X q pp n h := by
+  have hinv := baseChangeTensorIsoX_inv_ι φ K L n q pp h
+  have h2 := hinv =≫ (baseChangeTensorIsoX φ K L n).hom
   rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.assoc] at h2
   rw [h2, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
 
 /-- The projection formula is natural in the `R'`-module variable. -/
-public theorem projectionFormulaIso_natural_left (φ : R →+* R') {V V' : ModuleCat.{max v uR uA}
+theorem projectionFormulaIso_natural_left (φ : R →+* R') {V V' : ModuleCat.{max v uR uA}
     R'} (W : ModuleCat.{max v uR uA} R)
     (f : V ⟶ V') :
   letI : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R) :=
@@ -340,20 +261,7 @@ public theorem projectionFormulaIso_natural_left (φ : R →+* R') {V V' : Modul
     uA} φ).obj W)
         ≫ (projectionFormulaIso φ V' W).hom
       = (projectionFormulaIso φ V W).hom ≫ ((ModuleCat.restrictScalars.{max v uR uA} φ).map f ▷ W)
-        :=
-  let : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R) :=
-    ModuleCat.liftedModuleMonoidalStruct.{uR, max v uA};
-  let : MonoidalCategory (ModuleCat.{max v uR uA} R) :=
-    ModuleCat.liftedModuleMonoidal.{uR, max v uA};
-  let : MonoidalPreadditive (ModuleCat.{max v uR uA} R) :=
-    ModuleCat.liftedModuleMonoidalPreadditive.{uR, max v uA};
-  let : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R') :=
-    ModuleCat.liftedModuleMonoidalStruct.{uA, max v uR};
-  let : MonoidalCategory (ModuleCat.{max v uR uA} R') :=
-    ModuleCat.liftedModuleMonoidal.{uA, max v uR};
-  let : MonoidalPreadditive (ModuleCat.{max v uR uA} R') :=
-    ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
-  by
+        := by
   apply ModuleCat.hom_ext
   ext x
   induction x using TensorProduct.inductionOn with
@@ -368,7 +276,7 @@ public theorem projectionFormulaIso_natural_left (φ : R →+* R') {V V' : Modul
       rw [_root_.map_smul]
 
 /-- The projection formula is natural in the `R`-module variable. -/
-public theorem projectionFormulaIso_natural_right (φ : R →+* R') (V : ModuleCat.{max v uR uA} R')
+theorem projectionFormulaIso_natural_right (φ : R →+* R') (V : ModuleCat.{max v uR uA} R')
     {W W' : ModuleCat.{max v uR uA} R}
     (g : W ⟶ W') :
   letI : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R) :=
@@ -414,7 +322,7 @@ public theorem projectionFormulaIso_natural_right (φ : R →+* R') (V : ModuleC
 /-- The total differential of a tensor product of complexes, read on an antidiagonal summand as
 the sum of the two Koszul-signed partial differentials. -/
 @[sga "4 XVII 1.1.10" "(i)"]
-public theorem ι_tensorObj_d (A B : CochainComplex (ModuleCat.{max v uR} R) ℤ) (q pp i j : ℤ) (h :
+theorem ι_tensorObj_d (A B : CochainComplex (ModuleCat.{max v uR} R) ℤ) (q pp i j : ℤ) (h :
     q + pp = i) :
   letI : MonoidalCategoryStruct (ModuleCat.{max v uR} R) :=
     ModuleCat.liftedModuleMonoidalStruct.{uR, v};
@@ -445,9 +353,39 @@ public theorem ι_tensorObj_d (A B : CochainComplex (ModuleCat.{max v uR} R) ℤ
   rw [Preadditive.comp_add, HomologicalComplex.mapBifunctor.ι_D₁,
       HomologicalComplex.mapBifunctor.ι_D₂]
 
--- Compatibility with the differentials unfolds both signed partial differentials.
+/-- The degreewise base-change comparison on a summand of the total complex. -/
+private theorem map_ιMapBifunctor_comp_baseChangeTensorIsoX_hom (φ : R →+* R')
+    (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ)
+    (L : CochainComplex (ModuleCat.{max v uR uA} R') ℤ) (a b n : ℤ) (h : a + b = n) :
+  letI : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R) :=
+    ModuleCat.liftedModuleMonoidalStruct.{uR, max v uA};
+  letI : MonoidalCategory (ModuleCat.{max v uR uA} R) :=
+    ModuleCat.liftedModuleMonoidal.{uR, max v uA};
+  letI : MonoidalPreadditive (ModuleCat.{max v uR uA} R) :=
+    ModuleCat.liftedModuleMonoidalPreadditive.{uR, max v uA};
+  letI : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R') :=
+    ModuleCat.liftedModuleMonoidalStruct.{uA, max v uR};
+  letI : MonoidalCategory (ModuleCat.{max v uR uA} R') :=
+    ModuleCat.liftedModuleMonoidal.{uA, max v uR};
+  letI : MonoidalPreadditive (ModuleCat.{max v uR uA} R') :=
+    ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
+  (ModuleCat.restrictScalars.{max v uR uA} φ).map
+      (HomologicalComplex.ιMapBifunctor L ((extendScalarsLarge.{v, uR, uA} φ).obj K)
+        (curriedTensor (ModuleCat.{max v uR uA} R')) (ComplexShape.up ℤ) a b n h) ≫
+      (baseChangeTensorIsoX φ K L n).hom =
+    (projectionFormulaIso φ (L.X a) (K.X b)).hom ≫
+      HomologicalComplex.ιMapBifunctor ((restrictScalarsLarge.{v, uR, uA} φ).obj L) K
+        (curriedTensor (ModuleCat.{max v uR uA} R)) (ComplexShape.up ℤ) a b n h :=
+  baseChangeTensorIsoX_hom_ι φ K L n a b h
+
+/-- The differentials of the restriction of a complex. -/
+private theorem restrictScalarsLarge_obj_d (φ : R →+* R')
+    (M : CochainComplex (ModuleCat.{max v uR uA} R') ℤ) (i j : ℤ) :
+    ((restrictScalarsLarge.{v, uR, uA} φ).obj M).d i j =
+      (ModuleCat.restrictScalars.{max v uR uA} φ).map (M.d i j) := rfl
+
 /-- The degreewise base-change comparisons commute with the total differentials. -/
-public theorem baseChange_tensor_iso_comm (φ : R →+* R')
+theorem baseChangeTensorIso_comm (φ : R →+* R')
     (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ) (L : CochainComplex (ModuleCat.{max v uR uA}
       R') ℤ)
     (i j : ℤ) (hij : (ComplexShape.up ℤ).Rel i j) :
@@ -463,86 +401,38 @@ public theorem baseChange_tensor_iso_comm (φ : R →+* R')
     ModuleCat.liftedModuleMonoidal.{uA, max v uR};
   letI : MonoidalPreadditive (ModuleCat.{max v uR uA} R') :=
     ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
-  (baseChange_tensor_isoX φ K L i).hom ≫
+  (baseChangeTensorIsoX φ K L i).hom ≫
       (HomologicalComplex.tensorObj ((restrictScalarsLarge.{v, uR, uA} φ).obj L) K).d i j
       = ((restrictScalarsLarge.{v, uR, uA} φ).obj
         (HomologicalComplex.tensorObj L ((extendScalarsLarge.{v, uR, uA} φ).obj K))).d i j
-        ≫ (baseChange_tensor_isoX φ K L j).hom :=
-  let : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R) :=
-    ModuleCat.liftedModuleMonoidalStruct.{uR, max v uA};
-  let : MonoidalCategory (ModuleCat.{max v uR uA} R) :=
-    ModuleCat.liftedModuleMonoidal.{uR, max v uA};
-  let : MonoidalPreadditive (ModuleCat.{max v uR uA} R) :=
-    ModuleCat.liftedModuleMonoidalPreadditive.{uR, max v uA};
-  let : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R') :=
-    ModuleCat.liftedModuleMonoidalStruct.{uA, max v uR};
-  let : MonoidalCategory (ModuleCat.{max v uR uA} R') :=
-    ModuleCat.liftedModuleMonoidal.{uA, max v uR};
-  let : MonoidalPreadditive (ModuleCat.{max v uR uA} R') :=
-    ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
-  by
-  let p : ℤ × ℤ → ℤ := fun x => x.1 + x.2
-  let Z := ((CategoryTheory.GradedObject.mapBifunctor (curriedTensor (ModuleCat.{max v uR uA} R'))
-    ℤ ℤ).obj
-      L.X).obj
-      ((extendScalarsLarge.{v, uR, uA} φ).obj K).X
-  have hcolim := CategoryTheory.Limits.isColimitOfPreserves (ModuleCat.restrictScalars.{max v uR
-    uA} φ)
-    (Z.isColimitCofanMapObj p i)
-  apply hcolim.hom_ext
-  rintro ⟨⟨q, pp⟩, (h : q + pp = i)⟩
-  have hleg : ((ModuleCat.restrictScalars.{max v uR uA} φ).mapCocone (Z.cofanMapObj p i)).ι.app
-    ⟨⟨(q, pp), h⟩⟩
-      = (ModuleCat.restrictScalars.{max v uR uA} φ).map
-        (GradedObject.Monoidal.ιTensorObj L.X
-          ((extendScalarsLarge.{v, uR, uA} φ).obj K).X q pp i h) := rfl
-  rw [hleg]
-  rw [reassoc_of% baseChange_tensor_isoX_hom_ι φ K L i q pp h]
-  rw [ι_tensorObj_d.{uR, max v uA} ((restrictScalarsLarge.{v, uR, uA} φ).obj L) K q pp i j h]
-  have hdLHS : ((restrictScalarsLarge.{v, uR, uA} φ).obj
-    (HomologicalComplex.tensorObj L ((extendScalarsLarge.{v, uR, uA} φ).obj K))).d i j
-      = (ModuleCat.restrictScalars.{max v uR uA} φ).map
-        ((HomologicalComplex.tensorObj L ((extendScalarsLarge.{v, uR, uA} φ).obj K)).d i j) := rfl
-  rw [hdLHS, ← Functor.map_comp_assoc,
-    ι_tensorObj_d.{uA, max v uR} L ((extendScalarsLarge.{v, uR, uA} φ).obj K) q pp i j h,
-      Functor.map_add,
-    Preadditive.add_comp]
-  rw [Preadditive.comp_add]
+        ≫ (baseChangeTensorIsoX φ K L j).hom := by
+  refine GradedObject.Monoidal.map_tensorObj_ext (ModuleCat.restrictScalars.{max v uR uA} φ)
+    fun q pp h ↦ ?_
   have hij' : i + 1 = j := hij
-  have hq' : (ComplexShape.up ℤ).Rel q (q + 1) := by simp [ComplexShape.up_Rel]
-  have hpp' : (ComplexShape.up ℤ).Rel pp (pp + 1) := by simp [ComplexShape.up_Rel]
-  have hd1L : (q + 1) + pp = j := by omega
-  have hd2K : q + (pp + 1) = j := by omega
-  have key : ∀ (a b : ℤ) (hab : a + b = j),
-      (ModuleCat.restrictScalars.{max v uR uA} φ).map
-          (HomologicalComplex.ιMapBifunctor L ((extendScalarsLarge.{v, uR, uA} φ).obj K)
-            (curriedTensor (ModuleCat.{max v uR uA} R')) (ComplexShape.up ℤ) a b j hab) ≫
-        (baseChange_tensor_isoX φ K L j).hom =
-      (projectionFormulaIso φ (L.X a) (K.X b)).hom ≫
-        HomologicalComplex.ιMapBifunctor ((restrictScalarsLarge.{v, uR, uA} φ).obj L) K
-          (curriedTensor (ModuleCat.{max v uR uA} R)) (ComplexShape.up ℤ) a b j hab :=
-    baseChange_tensor_isoX_hom_ι φ K L j
+  have hq : (q + 1) + pp = j := by lia
+  have hp : q + (pp + 1) = j := by lia
+  rw [reassoc_of% baseChangeTensorIsoX_hom_ι φ K L i q pp h,
+    ι_tensorObj_d.{uR, max v uA} ((restrictScalarsLarge.{v, uR, uA} φ).obj L) K q pp i j h,
+    restrictScalarsLarge_obj_d,
+    ← Functor.map_comp_assoc, ι_tensorObj_d.{uA, max v uR} L _ q pp i j h, Functor.map_add,
+    Preadditive.add_comp, Preadditive.comp_add]
   congr 1
-  · rw [HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ hq' pp j hd1L,
-      HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ hq' pp j hd1L,
-      Linear.comp_units_smul, Functor.map_units_smul, Linear.units_smul_comp]
-    congr 1
-    rw [Functor.map_comp, Category.assoc, key, ← Category.assoc, ← Category.assoc]
-    congr 1
-    exact (projectionFormulaIso_natural_left φ (K.X pp) (L.d q (q + 1))).symm
-  · rw [HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ q hpp' j hd2K,
-      HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ q hpp' j hd2K,
-      Linear.comp_units_smul, Functor.map_units_smul, Linear.units_smul_comp]
-    congr 1
-    rw [Functor.map_comp, Category.assoc, key, ← Category.assoc, ← Category.assoc]
-    congr 1
-    exact (projectionFormulaIso_natural_right φ (L.X q) (K.d pp (pp + 1))).symm
+  · rw [HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ rfl pp j hq,
+      HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ rfl pp j hq,
+      Linear.comp_units_smul, Functor.map_units_smul, Linear.units_smul_comp, Functor.map_comp,
+      Category.assoc, map_ιMapBifunctor_comp_baseChangeTensorIsoX_hom φ K L (q + 1) pp j hq]
+    exact congr(_ • $((projectionFormulaIso_natural_left φ (K.X pp) (L.d q (q + 1))).symm =≫ _))
+  · rw [HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ q rfl j hp,
+      HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ q rfl j hp,
+      Linear.comp_units_smul, Functor.map_units_smul, Linear.units_smul_comp, Functor.map_comp,
+      Category.assoc, map_ιMapBifunctor_comp_baseChangeTensorIsoX_hom φ K L q (pp + 1) j hp]
+    exact congr(_ • $((projectionFormulaIso_natural_right φ (L.X q) (K.d pp (pp + 1))).symm =≫ _))
 
-set_option maxHeartbeats 2000000 in
--- Assembling the degreewise comparisons into a map of complexes.
+set_option maxHeartbeats 1000000 in
+-- Comparing the terms of the two total complexes unfolds two monoidal structures on modules.
 /-- The base-change comparison of total complexes: the underlying complex of `R`-modules of
 `L ⊗_{R'} (R' ⊗_R K)` is `L ⊗_R K`. -/
-public noncomputable def baseChange_tensor_iso (φ : R →+* R')
+noncomputable def baseChangeTensorIso (φ : R →+* R')
     (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ) (L : CochainComplex (ModuleCat.{max v uR uA}
       R') ℤ) :
   letI : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R) :=
@@ -573,13 +463,13 @@ public noncomputable def baseChange_tensor_iso (φ : R →+* R')
   letI : MonoidalPreadditive (ModuleCat.{max v uR uA} R') :=
     ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
   HomologicalComplex.Hom.isoOfComponents
-    (fun n => baseChange_tensor_isoX φ K L n)
-    (fun i j hij => baseChange_tensor_iso_comm φ K L i j hij)
+    (fun n ↦ baseChangeTensorIsoX φ K L n)
+    (fun i j hij ↦ baseChangeTensorIso_comm φ K L i j hij)
 
-set_option maxHeartbeats 2000000 in
--- Naturality is checked on the summands of the two total complexes.
+set_option maxHeartbeats 1000000 in
+-- Comparing the terms of the two total complexes unfolds two monoidal structures on modules.
 /-- The base-change comparison of total complexes is natural in the complex over `R`. -/
-public lemma baseChange_tensor_iso_naturality (φ : R →+* R')
+lemma baseChangeTensorIso_naturality (φ : R →+* R')
     {K K' : CochainComplex (ModuleCat.{max v uR uA} R) ℤ}
     (g : K ⟶ K') (L : CochainComplex (ModuleCat.{max v uR uA} R') ℤ) :
   letI : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R) :=
@@ -595,10 +485,10 @@ public lemma baseChange_tensor_iso_naturality (φ : R →+* R')
   letI : MonoidalPreadditive (ModuleCat.{max v uR uA} R') :=
     ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
   (restrictScalarsLarge.{v, uR, uA} φ).map
-        ((TleftCochain L).map ((extendScalarsLarge.{v, uR, uA} φ).map g)) ≫
-      (baseChange_tensor_iso φ K' L).hom =
-    (baseChange_tensor_iso φ K L).hom ≫
-      (TleftCochain ((restrictScalarsLarge.{v, uR, uA} φ).obj L)).map g := by
+        ((CochainComplex.tleftCochain L).map ((extendScalarsLarge.{v, uR, uA} φ).map g)) ≫
+      (baseChangeTensorIso φ K' L).hom =
+    (baseChangeTensorIso φ K L).hom ≫
+      (CochainComplex.tleftCochain ((restrictScalarsLarge.{v, uR, uA} φ).obj L)).map g := by
   let : MonoidalCategoryStruct (ModuleCat.{max v uR uA} R) :=
     ModuleCat.liftedModuleMonoidalStruct.{uR, max v uA};
   let : MonoidalCategory (ModuleCat.{max v uR uA} R) :=
@@ -611,45 +501,31 @@ public lemma baseChange_tensor_iso_naturality (φ : R →+* R')
     ModuleCat.liftedModuleMonoidal.{uA, max v uR};
   let : MonoidalPreadditive (ModuleCat.{max v uR uA} R') :=
     ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
-  ext n : 1
-  let p : ℤ × ℤ → ℤ := fun x => x.1 + x.2
-  let Z := ((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{max v uR uA} R')) ℤ ℤ).obj
-    L.X).obj ((extendScalarsLarge.{v, uR, uA} φ).obj K).X
-  apply (isColimitOfPreserves (ModuleCat.restrictScalars.{max v uR uA} φ)
-    (Z.isColimitCofanMapObj p n)).hom_ext
-  rintro ⟨⟨i, j⟩, (h : i + j = n)⟩
+  refine HomologicalComplex.hom_ext _ _ fun n ↦ GradedObject.Monoidal.map_tensorObj_ext
+    (ModuleCat.restrictScalars.{max v uR uA} φ) fun i j h ↦ ?_
   change (ModuleCat.restrictScalars.{max v uR uA} φ).map
       (GradedObject.Monoidal.ιTensorObj L.X ((extendScalarsLarge.{v, uR, uA} φ).obj K).X i j n h) ≫
-        ((ModuleCat.restrictScalars.{max v uR uA} φ).map (((TleftCochain L).map
+        ((ModuleCat.restrictScalars.{max v uR uA} φ).map (((CochainComplex.tleftCochain L).map
           ((extendScalarsLarge.{v, uR, uA} φ).map g)).f n) ≫
-          (baseChange_tensor_isoX φ K' L n).hom) =
-    (ModuleCat.restrictScalars.{max v uR uA} φ).map
-      (GradedObject.Monoidal.ιTensorObj L.X ((extendScalarsLarge.{v, uR, uA} φ).obj K).X i j n h) ≫
-        ((baseChange_tensor_isoX φ K L n).hom ≫
-          ((TleftCochain ((restrictScalarsLarge.{v, uR, uA} φ).obj L)).map g).f n)
-  rw [← Functor.map_comp_assoc]
-  erw [ι_tleftCochain_map]
-  erw [Functor.map_comp, Category.assoc, baseChange_tensor_isoX_hom_ι,
-    reassoc_of% baseChange_tensor_isoX_hom_ι]
-  erw [ι_tleftCochain_map]
-  change (ModuleCat.restrictScalars.{max v uR uA} φ).map
-      (L.X i ◁ (ModuleCat.extendScalars.{uR, uA, max v uR uA} φ).map (g.f j)) ≫
-        (projectionFormulaIso φ (L.X i) (K'.X j)).hom ≫ _ = _
-  rw [reassoc_of% projectionFormulaIso_natural_right]
-  rfl
+          (baseChangeTensorIsoX φ K' L n).hom) = _
+  refine (Functor.map_comp_assoc _ _ _ _).symm.trans
+    ((congrArg (fun k ↦ (ModuleCat.restrictScalars.{max v uR uA} φ).map k ≫ _)
+      (CochainComplex.ι_tleftCochain_map ..)).trans ?_)
+  refine (congrArg (· ≫ _) (Functor.map_comp ..)).trans ((Category.assoc _ _ _).trans
+    ((congrArg (_ ≫ ·) (baseChangeTensorIsoX_hom_ι ..)).trans ?_))
+  refine Eq.trans ?_ (((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
+    (baseChangeTensorIsoX_hom_ι φ K L n i j h))).trans (Category.assoc _ _ _)).symm
+  refine ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
+    (projectionFormulaIso_natural_right φ (L.X i) (g.f j)))).trans ((Category.assoc _ _ _).trans
+      (congrArg (_ ≫ ·) ?_))
+  exact (CochainComplex.ι_tleftCochain_map ((restrictScalarsLarge.{v, uR, uA} φ).obj L) g h).symm
 
-/-- **Stacks 06Y1.** Extension of scalars along `φ : R →+* R'` carries a K-flat complex of
+/-- Stacks 06Y1. Extension of scalars along `φ : R →+* R'` carries a K-flat complex of
 `R`-modules to a K-flat complex of `R'`-modules: tensoring over `R'` with the base change is,
 after restriction of scalars, tensoring over `R`, and restriction of scalars reflects
-acyclicity.
-
-The two rings inhabit independent universes `uR` and `uA`, as they do in the source, where they
-are related only by a ring map; the module universe `max v uR uA` is independent of both and
-large enough to hold the modules of either ring. `CochainComplex.kFlat_baseChange` in
-`Preliminaries.MoreOnAlgebra.KFlat.BaseChange` is the specialization of this statement to a single
-common universe. -/
+acyclicity. -/
 @[stacks 06Y1]
-public lemma kFlat_extendScalars (φ : R →+* R')
+lemma kFlat_extendScalars (φ : R →+* R')
     (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ)
     (hK : CochainComplex.KFlat.{uR, max v uA} K) :
     CochainComplex.KFlat.{uA, max v uR} ((extendScalarsLarge.{v, uR, uA} φ).obj K) := by
@@ -666,11 +542,10 @@ public lemma kFlat_extendScalars (φ : R →+* R')
   let : MonoidalPreadditive (ModuleCat.{max v uR uA} R') :=
     ModuleCat.liftedModuleMonoidalPreadditive.{uA, max v uR};
   intro L hL
-  exact (acyclic_restrictScalars_iff φ _).1 <| HomologicalComplex.Acyclic.of_iso
-    (baseChange_tensor_iso φ K L).symm (hK _ ((acyclic_restrictScalars_iff φ L).2 hL))
+  exact (CochainComplex.restrictScalarsLarge_acyclic_iff φ _).1 <| HomologicalComplex.Acyclic.of_iso
+    (baseChangeTensorIso φ K L).symm
+      (hK _ ((CochainComplex.restrictScalarsLarge_acyclic_iff φ L).2 hL))
 
 end ProjectionFormula
 
 end CochainComplex.KFlat.ScalarBaseChange
-
-end

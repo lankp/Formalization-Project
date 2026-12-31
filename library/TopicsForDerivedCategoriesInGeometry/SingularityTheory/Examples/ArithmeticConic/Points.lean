@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.GeometricPointNeighborhoodLift
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularLocus
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.Family
 

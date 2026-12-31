@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FibreDimension/Equidimensional.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -16,26 +17,17 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Equidimensional fibres and relative dimension
 
-A scheme locally of finite type over a field is equidimensional of dimension `d` exactly when its
-local dimension is `d` at every point: the local dimension at a point is the largest dimension of
-an irreducible component through that point (Tag 0A21), so constancy of the local dimension and
-equality of the dimensions of all the components determine each other.
-
-This gives the two stability properties of the relative dimension of Tag 02NJ used when a
-morphism is cut down to an open subscheme of its source or factored through an open subscheme of
-its target: the fibres only get replaced by open subspaces, respectively by homeomorphic copies.
+Let `Z` be locally of finite type over a field. If the local dimension of `Z` is the same at every
+point, then `Z` is equidimensional. A morphism of relative dimension `d` has relative dimension `d`
+on every open subscheme of its source.
 
 ## Main results
 
-* `AlgebraicGeometry.topologicalKrullDimAt_eq_of_equidimensional` and
-  `AlgebraicGeometry.equidimensional_of_topologicalKrullDimAt_eq` are the two directions of the
-  comparison for a scheme locally of finite type over a field.
-* `AlgebraicGeometry.topologicalKrullDimAt_fiber_eq_of_relativeDimension`: on an open subscheme
-  of constant relative dimension `d` the fibre has local dimension `d`.
-* `AlgebraicGeometry.RelativeDimension.comp_isOpenImmersion` and
-  `AlgebraicGeometry.RelativeDimension.of_comp_isOpenImmersion`: relative dimension is inherited
-  by the restriction of the source to an open subscheme and by a factorization through an open
-  subscheme of the target.
+* `AlgebraicGeometry.equidimensional_of_topologicalKrullDimAt_eq`: equidimensionality.
+* `AlgebraicGeometry.topologicalKrullDimAt_fiber_eq_of_relativeDimension`: the local dimension of
+  the fibres of a morphism of relative dimension `d` is `d`.
+* `AlgebraicGeometry.RelativeDimension.comp_isOpenImmersion`: restriction to an open subscheme of
+  the source.
 
 ## References
 
@@ -51,9 +43,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A scheme locally of finite type over a field whose local dimension is constant is
-equidimensional: at the generic point of a component the local dimension is the dimension of that
-component, since no other component contains it. -/
+/-- A scheme locally of finite type over a field whose local dimension is `d` at every point is
+equidimensional. -/
 public theorem equidimensional_of_topologicalKrullDimAt_eq (k : Type u) [Field k]
     (Z : Scheme.{u}) (q : Z ⟶ Spec (.of k)) [LocallyOfFiniteType q] {d : ℕ}
     (hd : ∀ z : Z, topologicalKrullDimAt Z z = (d : WithBot ℕ∞)) : Equidimensional Z := by
@@ -73,16 +64,16 @@ public theorem equidimensional_of_topologicalKrullDimAt_eq (k : Type u) [Field k
     exact hlocal.symm.trans (hd _)
   exact fun C hC D hD ↦ (hcomp C hC).trans (hcomp D hD).symm
 
-/-- The local dimension of a fibre, read at the point of the fibre determined by a point of the
-source lying over its base point. -/
+/-- The local dimension of a fibre at a point is the local dimension at the point of the fibre given
+by its image in the source. -/
 private theorem topologicalKrullDimAt_fiber_eq_cast {X S : Scheme.{u}} (f : X ⟶ S) {s : S}
     (w : f.fiber s) :
     topologicalKrullDimAt (f.fiber s) w =
       topologicalKrullDimAt (f.fiber (f (f.fiberι s w))) (f.asFiber (f.fiberι s w)) :=
   (Scheme.Hom.topologicalKrullDimAt_fiber_fiberι f s w).symm
 
-/-- If `f` has relative dimension `d`, the fibre through any point `x` of the source has local
-dimension `d` at `x`. -/
+/-- If `f` has relative dimension `d`, the fibre through a point `x` has local dimension `d` at `x`.
+-/
 private theorem topologicalKrullDimAt_fiber_eq_of_relativeDimension_aux {X S : Scheme.{u}}
     (f : X ⟶ S) [LocallyOfFiniteType f] {d : ℕ} (hf : RelativeDimension f d) (x : X) :
     topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) = (d : WithBot ℕ∞) := by
@@ -93,10 +84,8 @@ private theorem topologicalKrullDimAt_fiber_eq_of_relativeDimension_aux {X S : S
   exact topologicalKrullDimAt_eq_of_equidimensional (S.residueField (f x)) (f.fiber (f x))
     (f.fiberToSpecResidueField (f x)) heq hdim (f.asFiber x)
 
-/-- Relative dimension in the sense of Tag 02NJ is inherited by the restriction of the source to
-an open subscheme: the fibres of the restriction are open subspaces of the original fibres, so
-their local dimensions are unchanged, and a scheme over a field with constant local dimension `d`
-is equidimensional of dimension `d`. -/
+/-- The restriction of a morphism of relative dimension `d` to an open subscheme of the source has
+relative dimension `d`. -/
 public theorem RelativeDimension.comp_isOpenImmersion {U X S : Scheme.{u}} (j : U ⟶ X)
     [IsOpenImmersion j] (f : X ⟶ S) [LocallyOfFiniteType f] {d : ℕ}
     (hf : RelativeDimension f d) : RelativeDimension (j ≫ f) d := by
@@ -122,8 +111,8 @@ public theorem RelativeDimension.comp_isOpenImmersion {U X S : Scheme.{u}} (j : 
   have : Nonempty ((j ≫ f).fiber s) := hs
   exact iSup_const
 
-/-- On an open subscheme over which a morphism has relative dimension `d`, the fibre has local
-dimension exactly `d` at every point. -/
+/-- If a morphism has relative dimension `d` on an open subscheme, its fibres have local dimension
+`d` at the points of this subscheme. -/
 public theorem topologicalKrullDimAt_fiber_eq_of_relativeDimension {X S : Scheme.{u}}
     (f : X ⟶ S) [LocallyOfFiniteType f] (U : X.Opens) (d : ℕ)
     (hU : RelativeDimension (U.ι ≫ f) d) (x : X) (hx : x ∈ U) :

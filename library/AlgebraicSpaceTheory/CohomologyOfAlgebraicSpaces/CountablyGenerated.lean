@@ -9,11 +9,28 @@ public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineChar
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentChartSectionsFinite
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSubmoduleColimitNoetherian
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AffineSectionsOfColimit
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SmallEtaleCoveringSieves
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Thickening
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleSectionsInjective
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedAbsolute
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ShortExactQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSiteLimits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleStructureMorphism
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DualityRightAdjoint
+public import Preliminaries.CohomologyOnSites.Cech.ComplexOverTheTerminalSlice
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 public import Preliminaries.CommutativeAlgebra.Module.CountablyGenerated
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 
 /-!
 # Countably generated quasi-coherent modules on a Noetherian algebraic space
@@ -66,9 +83,6 @@ theorem IsCountablyGenerated.of_isCoherent {F : Modules.{u, u} B S hS X hX}
     have := moduleFinite_sections_of_isCoherent B S hS X hX F hF hV
     .of_finite _ _
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 /-- The sections of a subobject `A` of `F` over a chart, as sections of `F`, lie in those of a
 larger subobject. -/
 theorem range_arrow_val_app_mono {F : Modules.{u, u} B S hS X hX} {A C : Subobject F} (h : A ≤ C)
@@ -94,7 +108,7 @@ theorem chartSpan_le_range_arrow_val_app {F : Modules.{u, u} B S hS X hX} {T : S
 /-- A subobject of a quasi-coherent module on a Noetherian algebraic space which contains all the
 sections over an affine chart `V₀` covering the space is the whole module. -/
 theorem eq_top_of_range_arrow_val_app_eq_top
-    (hXn : IsNoetherian B S hS B.contains_terminal X) {F : Modules.{u, u} B S hS X hX}
+    (hXn : IsNoetherian B S hS X) {F : Modules.{u, u} B S hS X hX}
     (hF : F.IsQuasicoherentOnSite) {V₀ : SmallEtale B S hS X} (hV₀ : IsAffine (chartScheme V₀))
     (hcov : (SmallEtale.topology B S hS X).CoversTop fun _ : PUnit.{u + 2} ↦ V₀) (T : Subobject F)
     (hT : LinearMap.range (T.arrow.val.app (op V₀)).hom = ⊤) : T = ⊤ := by
@@ -109,7 +123,7 @@ theorem eq_top_of_range_arrow_val_app_eq_top
     rw [Sieve.pullback_comp]
     refine (SmallEtale.topology B S hS X).pullback_stable l ?_
     -- over the affine chart `A`, the section lies locally in the span of sections over `V₀`
-    obtain ⟨ι, hι, P, q, hP, hq⟩ := exists_finite_affine_cover_prod B.contains_terminal hXn.2.1 hA
+    obtain ⟨ι, hι, P, q, hP, hq⟩ := exists_finite_affine_cover_prod hXn.2.1 hA
       hV₀
     obtain ⟨M, -, hmem⟩ := exists_fg_mem_chartSpanSections F
       (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X hX F hF) hV₀ P q hP hq
@@ -128,17 +142,17 @@ increasing sequence of coherent submodules.**  The module is the filtered colimi
 submodules ([Stacks, Tag 07UV]), and countably many of them contain countably many generators of its
 sections over an affine étale presentation. -/
 theorem exists_monotone_isCoherent_forall_le_imp_eq_top
-    (hXn : IsNoetherian B S hS B.contains_terminal X) {F : Modules.{u, u} B S hS X hX}
+    (hXn : IsNoetherian B S hS X) {F : Modules.{u, u} B S hS X hX}
     (hF : IsCountablyGenerated F) :
     ∃ P : ℕ → Subobject F, Monotone P ∧
       (∀ n, coherentSubobjectProperty B S hS X hX F (P n)) ∧
         ∀ T : Subobject F, (∀ n, P n ≤ T) → T = ⊤ := by
   have := hF.isQuasicoherentOnSite
   obtain ⟨V₀, hV₀N, hsurj, -⟩ :=
-    exists_surjective_isNoetherianAffineChart B S hS B.contains_terminal ⟨X, hX⟩ hXn
+    exists_surjective_isNoetherianAffineChart B S hS ⟨X, hX⟩ hXn
   have hV₀ : IsAffine (chartScheme V₀) := hV₀N.1
   obtain ⟨hfil, ⟨hcol⟩⟩ :=
-    isFiltered_and_nonempty_isColimit_coherentSubobjectCocone B.contains_terminal hXn F
+    isFiltered_and_nonempty_isColimit_coherentSubobjectCocone hXn F
   -- each of the countably many generators lies in a coherent submodule `G n`
   obtain ⟨s, hs, hspan⟩ := hF.countablyGenerated V₀
   obtain ⟨f, hf⟩ := (hs.insert 0).exists_eq_range (Set.insert_nonempty 0 s)

@@ -5,13 +5,18 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.SimplicialSpaces.Sites.FlatIsomorphism
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReasonableDenseSchematicLocus
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackCompAssoc
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullback
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PseudoCoherent.BoundedAbove
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SheafHomPushforwardAmplitude
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.RelativeDualizingComplexUniqueness
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomBoundedBelow
-public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedAbove
+public import Preliminaries.DerivedCategories.DerivedCategory.LeftDerivedOfExactFunctor
 
 /-!
 # The derived internal Hom out of a pseudo-coherent object is bounded below
@@ -48,7 +53,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

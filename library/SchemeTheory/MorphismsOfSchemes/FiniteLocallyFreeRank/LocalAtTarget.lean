@@ -2,43 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFreeRank/LocalAtTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
 public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.Sheaf
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.LocalAtTarget
 
 /-!
-# Finite local freeness of a given rank is Zariski local on the base
-
-Being finite locally free of rank `r` is, like being finite locally free, a property of a
-morphism of schemes that can be checked on the members of any open cover of the target.
+# Finite locally free morphisms of a given rank
 
 ## Main definitions
 
-* `DCAG.Morphisms.IsFiniteLocallyFreeOfRank.property`: being finite locally free of rank `r`,
-  packaged as a `CategoryTheory.MorphismProperty`.
+* `DCAG.Morphisms.IsFiniteLocallyFreeOfRank.property`: the property of being finite locally free of
+  rank `r`.
 
 ## Main results
 
-* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_pointwise` restates the definition with the
-  pointwise form of finite local freeness of the direct image of the structure sheaf.
-* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_precomp`: precomposing with an isomorphism of
-  schemes preserves the rank of a finite locally free morphism.
-* `DCAG.Morphisms.IsFiniteLocallyFreeOfRank.property` respects isomorphisms and is Zariski
-  local at the target.
-
-## Implementation notes
-
-The rank is an explicit argument of `DCAG.Morphisms.IsFiniteLocallyFreeOfRank`, so the
-morphism property has to be named before the `CategoryTheory.MorphismProperty.RespectsIso` and
-`AlgebraicGeometry.IsZariskiLocalAtTarget` instances can be stated; that is the only reason
-`IsFiniteLocallyFreeOfRank.property` exists. The proofs are those of the corresponding
-statements for `DCAG.Morphisms.IsFiniteLocallyFree`, with the rank carried along: the direct
-image of the structure sheaf is unchanged by restricting over an open of the target
-(`DCAG.Morphisms.restrictPushforwardStructureSheafIso`), and along an isomorphism of the
-target it is the direct image of the structure sheaf of the composite.
+* `DCAG.Morphisms.IsFiniteLocallyFreeOfRank.property_isZariskiLocalAtTarget`: it is Zariski local on
+  the target.
 
 ## References
 
@@ -53,8 +37,8 @@ universe u
 
 namespace DCAG.Morphisms
 
-/-- The definition of the rank of a finite locally free morphism, with finite local freeness of
-the direct image of the structure sheaf in its pointwise form. -/
+/-- A morphism is finite locally free of rank `r` if and only if it is affine and the direct image
+of the structure sheaf is a finite locally free module of rank `r`. -/
 theorem isFiniteLocallyFreeOfRank_iff_pointwise {X S : Scheme.{u}} (f : X ⟶ S) (r : ℕ) :
     IsFiniteLocallyFreeOfRank f r ↔
       IsAffineHom f ∧
@@ -65,22 +49,22 @@ theorem isFiniteLocallyFreeOfRank_iff_pointwise {X S : Scheme.{u}} (f : X ⟶ S)
 def IsFiniteLocallyFreeOfRank.property (r : ℕ) : MorphismProperty Scheme.{u} :=
   fun _ _ f ↦ IsFiniteLocallyFreeOfRank f r
 
-/-- A morphism has `IsFiniteLocallyFreeOfRank.property r` if and only if it is finite locally free
-of rank `r`. -/
+/-- A morphism has the property `IsFiniteLocallyFreeOfRank.property r` if and only if it is finite
+locally free of rank `r`. -/
 @[simp]
 theorem IsFiniteLocallyFreeOfRank.property_iff {X S : Scheme.{u}} (f : X ⟶ S) (r : ℕ) :
     IsFiniteLocallyFreeOfRank.property r f ↔ IsFiniteLocallyFreeOfRank f r := Iff.rfl
 
-/-- A morphism with affine fibres whose direct image of the structure sheaf is isomorphic to a
-finite locally free module of rank `r` is finite locally free of rank `r`. -/
+/-- If the direct image of the structure sheaf under an affine morphism is isomorphic to a finite
+locally free module of rank `r`, the morphism is finite locally free of rank `r`. -/
 private theorem isFiniteLocallyFreeOfRank_of_iso {X S : Scheme.{u}} {r : ℕ} (g : X ⟶ S)
     [IsAffineHom g] {M : S.Modules} (E : M ≅ pushforwardStructureSheaf g)
     (hM : M.IsFiniteLocallyFreeOfRank r) : IsFiniteLocallyFreeOfRank g r :=
   (isFiniteLocallyFreeOfRank_iff_pointwise _ r).mpr
     ⟨inferInstance, Scheme.Modules.IsFiniteLocallyFreeOfRank.of_iso E hM⟩
 
-/-- Precomposing a finite locally free morphism of rank `r` with an isomorphism keeps it finite
-locally free of rank `r`. -/
+/-- An isomorphism followed by a finite locally free morphism of rank `r` is finite locally free of
+rank `r`. -/
 theorem isFiniteLocallyFreeOfRank_precomp {X X' S : Scheme.{u}} {r : ℕ} (e : X' ≅ X)
     (f : X ⟶ S) (h : IsFiniteLocallyFreeOfRank f r) : IsFiniteLocallyFreeOfRank (e.hom ≫ f) r := by
   have hA : IsAffineHom f := h.toIsAffineHom
@@ -92,8 +76,8 @@ theorem isFiniteLocallyFreeOfRank_precomp {X X' S : Scheme.{u}} {r : ℕ} (e : X
       (Scheme.Modules.pushforwardComp e.hom f).app (SheafOfModules.unit X'.ringCatSheaf)
   exact isFiniteLocallyFreeOfRank_of_iso _ E ((isFiniteLocallyFreeOfRank_iff_pointwise f r).mp h).2
 
-/-- Postcomposing a finite locally free morphism of rank `r` with an isomorphism keeps it finite
-locally free of rank `r`. -/
+/-- A finite locally free morphism of rank `r` followed by an isomorphism is finite locally free of
+rank `r`. -/
 public theorem isFiniteLocallyFreeOfRank_postcomp {X S S' : Scheme.{u}} {r : ℕ} (e : S ≅ S')
     (f : X ⟶ S) (h : IsFiniteLocallyFreeOfRank f r) : IsFiniteLocallyFreeOfRank (f ≫ e.hom) r := by
   have hA : IsAffineHom f := h.toIsAffineHom
@@ -101,15 +85,14 @@ public theorem isFiniteLocallyFreeOfRank_postcomp {X S S' : Scheme.{u}} {r : ℕ
     ((Scheme.Modules.pushforwardComp f e.hom).app (SheafOfModules.unit X.ringCatSheaf))
     (((isFiniteLocallyFreeOfRank_iff_pointwise f r).mp h).2.pushforward_of_iso e)
 
-/-- Being finite locally free of rank `r` is stable under composition with isomorphisms on either
-side. -/
+/-- Being finite locally free of rank `r` is invariant under isomorphisms. -/
 instance IsFiniteLocallyFreeOfRank.property_respectsIso (r : ℕ) :
     MorphismProperty.RespectsIso (IsFiniteLocallyFreeOfRank.property.{u} r) :=
   MorphismProperty.RespectsIso.mk _
     (fun e f h ↦ isFiniteLocallyFreeOfRank_precomp e f h)
     (fun e f h ↦ isFiniteLocallyFreeOfRank_postcomp e f h)
 
-/-- The restriction over an open of the target of a finite locally free morphism of rank `r` is
+/-- The restriction of a finite locally free morphism of rank `r` over an open of the target is
 finite locally free of rank `r`. -/
 private theorem isFiniteLocallyFreeOfRank_restrict {X S : Scheme.{u}} {r : ℕ} (f : X ⟶ S)
     (V : S.Opens) (h : IsFiniteLocallyFreeOfRank f r) : IsFiniteLocallyFreeOfRank (f ∣_ V) r := by
@@ -120,8 +103,8 @@ private theorem isFiniteLocallyFreeOfRank_restrict {X S : Scheme.{u}} {r : ℕ} 
       Scheme.Modules.IsFiniteLocallyFreeOfRank.of_iso
         (restrictPushforwardStructureSheafIso f V) (hM.restrict V.ι)⟩
 
-/-- A morphism whose restriction over each member of an open cover of the target is finite
-locally free of rank `r` is finite locally free of rank `r`. -/
+/-- A morphism that is finite locally free of rank `r` over the members of an open covering of the
+target is finite locally free of rank `r`. -/
 private theorem isFiniteLocallyFreeOfRank_of_iSup_eq_top {X S : Scheme.{u}} {r : ℕ} (f : X ⟶ S)
     {ι : Type u} (U : ι → S.Opens) (hU : iSup U = ⊤)
     (h : ∀ i, IsFiniteLocallyFreeOfRank (f ∣_ U i) r) : IsFiniteLocallyFreeOfRank f r := by

@@ -2,40 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/EmbeddedPoints/NowhereDense.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.Topology.Maps.Basic
 public import Mathlib.Topology.NoetherianSpace
 public import Mathlib.Topology.Sober
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Topology.GDelta.Basic
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Nowhere dense closed subsets and generic points
 
-Two topological facts about nowhere dense subsets, used to recognise when the support of a
-subsheaf is nowhere dense in the support of the ambient sheaf.
-
-The first says that a nowhere dense closed subset of a space misses the generic point of every
-irreducible component of any Noetherian open subspace: an irreducible component contains a
-nonempty open subset of the ambient space, and if the component were contained in the subset,
-that open subset would land in its interior.
-
-The second says that the closure of a point which is not the generic point of an irreducible
-component is nowhere dense: any point in the interior of the closure witnesses that the closure
-is maximal among irreducible closed subsets.
-
 ## Main results
 
-* `DCAG.AlgebraicGeometry.EmbeddedPoints.notMem_of_isGenericPoint_of_isNowhereDense`: the
-  generic point of an irreducible component of a Noetherian open subspace is not in a nowhere
-  dense closed subset.
-* `DCAG.AlgebraicGeometry.EmbeddedPoints.isNowhereDense_closure_singleton`: the closure of a
-  point which is not the generic point of an irreducible component is nowhere dense.
-* `DCAG.AlgebraicGeometry.EmbeddedPoints.isNowhereDense_setOf_mem_closure_singleton`: the same,
-  relative to a closed subspace containing the point.
+* `DCAG.AlgebraicGeometry.EmbeddedPoints.notMem_of_isGenericPoint_of_isNowhereDense`: a nowhere
+  dense closed subset does not contain the generic point of an irreducible component of a
+  Noetherian open subspace.
+* `DCAG.AlgebraicGeometry.EmbeddedPoints.isNowhereDense_closure_singleton`: the closure of a point
+  that is not the generic point of an irreducible component is nowhere dense.
+* `DCAG.AlgebraicGeometry.EmbeddedPoints.isNowhereDense_setOf_mem_closure_singleton`: the same in a
+  closed subspace.
 
 ## References
 
@@ -49,13 +36,8 @@ open TopologicalSpace
 
 namespace DCAG.AlgebraicGeometry.EmbeddedPoints
 
-/-- The image of the generic point of an irreducible component of a Noetherian space under an
-open embedding is not in a nowhere dense closed subset of the target.
-
-Were it in the subset, the whole component would be, since the component is the closure of the
-generic point and the preimage of the subset is closed. A Noetherian space has, inside every
-irreducible component, a nonempty open subset of the whole space, and the image of that subset is
-then a nonempty open subset of the closure of the nowhere dense subset. -/
+/-- An open embedding sends the generic point of an irreducible component of a Noetherian space
+outside every nowhere dense closed subset of the target. -/
 @[ega "0 2.1.4" "special case"]
 lemma notMem_of_isGenericPoint_of_isNowhereDense
     {S T : Type*} [TopologicalSpace S] [TopologicalSpace T]
@@ -95,19 +77,15 @@ lemma isNowhereDense_closure_singleton {Y : Type*} [TopologicalSpace Y] (x : Y)
     ⟨y, hsub (interior_subset hy), hy⟩
   exact hd.trans (closure_minimal (fun _ h ↦ interior_subset h.2) isClosed_closure)
 
-/-- Inside a closed subspace `S`, the trace of the closure of a point `x` of `S` is nowhere dense
-as soon as `x` is not the generic point of an irreducible component of `S`.
-
-The trace is the closure of `x` taken in `S`, because `S` is closed, and
-`DCAG.AlgebraicGeometry.EmbeddedPoints.isNowhereDense_closure_singleton` applies to it. -/
+/-- In a closed subspace `S`, the trace of the closure of a point `x` of `S` is nowhere dense if `x`
+is not the generic point of an irreducible component of `S`. -/
 lemma isNowhereDense_setOf_mem_closure_singleton {Y : Type*} [TopologicalSpace Y] (S : Set Y)
     (hS : IsClosed S) {x : Y} (hx : x ∈ S)
     (hng : ¬ ∃ Z ∈ irreducibleComponents S, IsGenericPoint x (Subtype.val '' Z)) :
     IsNowhereDense {y : S | (y : Y) ∈ closure ({x} : Set Y)} := by
   have hc : closure ({(⟨x, hx⟩ : S)} : Set S) = {y : S | (y : Y) ∈ closure ({x} : Set Y)} := by
-    rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image]
-    simp only [Set.image_singleton]
-    rfl
+    ext y
+    rw [closure_subtype, Set.image_singleton, Set.mem_ofPred_eq]
   rw [← hc]
   refine isNowhereDense_closure_singleton _ fun h ↦ hng ⟨_, h, ?_⟩
   refine isGenericPoint_def.mpr ?_

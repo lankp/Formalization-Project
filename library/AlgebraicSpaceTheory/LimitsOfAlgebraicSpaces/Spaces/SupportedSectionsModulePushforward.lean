@@ -2,36 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SupportedSectionsModulePushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SupportedSectionsPushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import all AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SupportedSectionsPushforward
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite
 
 /-!
-# Stacks 085B in the spelling of the direct image of Stacks 03LU
+# Direct images of supported sections
 
-`AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SupportedSectionsPushforward` identifies, for a
-morphism
-`f : X ⟶ Y` of algebraic spaces and a closed subset `T` of the points of `Y`, the direct image of
-the subsheaf of sections supported over `|f|⁻¹T` with the subsheaf of `f_*F` of sections
-supported on `T`, for the direct image attached to the morphism of ringed topoi of Stacks 03G8.
-This file states the same identification with the direct image spelled as
-`AlgebraicGeometry.Space.modulePushforward`, the direct image of Stacks 03LU.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces, `F` an `𝒪_X`-module and `T` a closed subset of
+the points of `Y`. The direct image of the submodule of sections of `F` supported on the inverse
+image of `T` is the submodule of sections of `f_*F` supported on `T`, for the direct image
+`AlgebraicGeometry.Space.modulePushforward`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.modulePushforward_supportedSectionsSubmodule_range_eq`.
-
-## Implementation notes
-
-The two spellings differ by a restriction of scalars, which changes no sections; the passage
-between them is `AlgebraicGeometry.Space.range_modulePushforward_map_val_app_eq` and
-`AlgebraicGeometry.Space.setOf_sectionSupportedIn_modulePushforward_eq`, both by `rfl`.
+* `AlgebraicGeometry.Space.modulePushforward_supportedSectionsSubmodule_range_eq`: [Stacks Project,
+  Tag 085B] for the direct image of [Stacks Project, Tag 03LU]. For a morphism `f : X ⟶ Y` of
+  algebraic spaces over `S`, a closed subset `T` of the points of `Y` and an `𝒪_X`-module `F`, the
+  direct image of the subsheaf of sections of `F` supported on `|f|⁻¹T` and the subsheaf of sections
+  of `f_*F` supported on `T` have the same image in `f_*F` over every chart.
 
 ## References
 
@@ -48,19 +42,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- **The two spellings of the direct image agree on the image of a morphism on the sections
-over a chart.**  `AlgebraicGeometry.Space.modulePushforward`, the direct image of Stacks 03LU,
-is the direct image attached to the morphism of ringed topoi of Stacks 03G8 followed by a
-restriction of scalars along the structure map; restriction of scalars changes the ring the
-sections are a module over and not the sections themselves, so the two images coincide on the
-nose.
-
-The two functors are also *equal*, by
-`AlgebraicGeometry.Space.pushforwardModules_eq_modulePushforward`, but that is an equality of
-functors, and rewriting with it abstracts a motive over a functor; the resulting term is
-rejected by the kernel budget.  This equation and
-`AlgebraicGeometry.Space.setOf_sectionSupportedIn_modulePushforward_eq` are the two places
-where the identification is needed, and each is small enough to hold by `rfl`. -/
+/-- The direct image `modulePushforward` of [Stacks Project, Tag 03LU] and the direct image of the
+morphism of ringed topoi of [Stacks Project, Tag 03G8] send a morphism of modules to morphisms with
+the same image on the sections over a chart. -/
 theorem range_modulePushforward_map_val_app_eq
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
@@ -70,9 +54,8 @@ theorem range_modulePushforward_map_val_app_eq
         (op W)) :=
   rfl
 
-/-- **The two spellings of the direct image agree on the support condition of Stacks 0859.**
-The condition is a statement about the underlying abelian sheaf of the module, which a
-restriction of scalars leaves alone. -/
+/-- The sections supported on `T` ([Stacks Project, Tag 0859]) of the direct image
+`modulePushforward` are those of the direct image of the morphism of ringed topoi. -/
 theorem setOf_sectionSupportedIn_modulePushforward_eq
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (T : Set (points B S hS Y.1))
@@ -85,20 +68,11 @@ theorem setOf_sectionSupportedIn_modulePushforward_eq
           (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F) W s} :=
   rfl
 
-/-- **Stacks 085B with the direct image spelled as the one of Stacks 03LU.**  For a morphism
+/-- [Stacks Project, Tag 085B] for the direct image of [Stacks Project, Tag 03LU]. For a morphism
 `f : X ⟶ Y` of algebraic spaces over `S`, a closed subset `T` of the points of `Y` and an
-`𝒪_X`-module `F`, the direct image `f_*` of Stacks 03LU of the subsheaf of sections supported
-over `|f|⁻¹T` is the subsheaf of `f_*F` of sections supported on `T`: the two canonical
-inclusions into `f_*F` have the same image over every étale chart of `Y`.
-
-This is the same identification as
-`AlgebraicGeometry.Space.pushforward_supportedSectionsSubmodule_range_eq`, which states it for
-the direct image attached to the morphism of ringed topoi of Stacks 03G8.  Both spellings are
-registered, because consumers of the tag are written against one or the other and the passage
-between them is not available downstream: it is cheap only at the two small equations above,
-which is why it is made here. -/
-@[stacks 085B "the identification of the two subsheaves of the direct image, with the direct \
-image spelled as the one of DCAG 03LU"]
+`𝒪_X`-module `F`, the direct image of the subsheaf of sections of `F` supported on `|f|⁻¹T` and the
+subsheaf of sections of `f_*F` supported on `T` have the same image in `f_*F` over every chart. -/
+@[stacks 085B "the equality of the two subsheaves of the direct image"]
 theorem modulePushforward_supportedSectionsSubmodule_range_eq
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)

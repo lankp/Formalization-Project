@@ -2,34 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedBoundedBelow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtLocalToGlobal
+public import Mathlib.CategoryTheory.Abelian.SerreClass.Localization
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCategorySections
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
+public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.DerivedCategories.Resolution.InjectiveResolution
 
 /-!
-# Derived internal Hom out of a bounded-above complex into a bounded-below one
+# Bounds for the derived internal Hom
 
-Let `X` be a ringed space, let `K` be an object of `D(𝒪_X)` vanishing in degrees above `d` and
-let `L` be an object of `D(𝒪_X)` vanishing in degrees below `b`. Then `RSheafHom(K, L)` vanishes
-in degrees below `b - d`.
-
-The bound is read on models: `K` is represented by a complex `P` concentrated in degrees `≤ d`
-and `L` by a K-injective complex `J` concentrated in degrees `≥ b`, and on those representatives
-the derived internal Hom is the internal Hom complex `SheafHom^•(P, J)`. Over any open `U` the
-degree-`n` sections of that complex are the degree-`n` morphisms from `P|_U` to `J|_U` in the
-derived category of the slice site, and those vanish for `n < b - d` by the two bounds; so the
-internal Hom complex has no cohomology below `b - d`.
+Let `K` and `L` be complexes on a ringed space.  If `K` has no cohomology above degree `d` and `L`
+has none below `b`, then `R𝓗om(K, L)` has none below `b - d`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.isGE_derivedSheafHom`: the bound `b - d`.
-* `DCAG.SheafOfModules.isBoundedBelow_derivedSheafHom`: the unquantified form, that
-  `RSheafHom(K, L)` is cohomologically bounded below when `K` is bounded above and `L` is
-  bounded below.
+* `DCAG.SheafOfModules.isGE_derivedSheafHom`: this statement.
+* `DCAG.SheafOfModules.isBoundedBelow_derivedSheafHom`: `R𝓗om(K, L)` is bounded below for `K`
+  bounded above and `L` bounded below.
 
 ## References
 
@@ -49,8 +45,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 
-/-- A cohomologically bounded-below object of `D(𝒪_X)` has a K-injective representative which
-vanishes in every degree below the same bound. -/
+/-- A complex without cohomology below degree `b` is represented by a K-injective complex that is
+zero below degree `b`. -/
 private theorem exists_isStrictlyGE_isKInjective_model
     [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -68,33 +64,31 @@ private theorem exists_isStrictlyGE_isKInjective_model
 variable [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The internal Hom complex out of a complex vanishing above `d` into a K-injective complex
-vanishing below `b` has no cohomology below `b - d`: over every open the degree-`n` sections
-compute the degree-`n` morphisms between the restrictions, and these vanish for `n < b - d`. -/
+/-- Let `P` be zero above degree `d`, and let `J` be K-injective and zero below degree `b`.  Then
+the complex `𝓗om(P, J)` has no cohomology below degree `b - d`. -/
 private theorem isGE_sheafHomComplex_of_isStrictlyLE_of_isStrictlyGE
     (P J : CochainComplex (StructureSheafModules Rc) ℤ) (d b : ℤ)
     [P.IsStrictlyLE d] [J.IsStrictlyGE b] [J.IsKInjective] :
     (sheafHomComplex Rc P J).obj.IsGE (b - d) := by
-  refine isGE_sheafHomComplex_of_locally_subsingleton Rc P J (b - d) (fun _ => True)
-    (fun _ U hU => ⟨U, hU, le_rfl, trivial⟩) fun U _ n hn => ?_
+  refine isGE_sheafHomComplex_of_locally_subsingleton Rc P J (b - d) (fun _ ↦ True)
+    (fun _ U hU ↦ ⟨U, hU, le_rfl, trivial⟩) fun U _ n hn ↦ ?_
   have hP : (restrictComplex Rc P U).IsStrictlyLE d :=
-    (CochainComplex.isStrictlyLE_iff _ _).2 fun i hi =>
+    (CochainComplex.isStrictlyLE_iff _ _).2 fun i hi ↦
       Functor.map_isZero (_root_.SheafOfModules.overFunctor (structureSheaf Rc) U)
         (P.isZero_of_isStrictlyLE d i hi)
   have hJ : (restrictComplex Rc J U).IsStrictlyGE b :=
-    (CochainComplex.isStrictlyGE_iff _ _).2 fun i hi =>
+    (CochainComplex.isStrictlyGE_iff _ _).2 fun i hi ↦
       Functor.map_isZero (_root_.SheafOfModules.overFunctor (structureSheaf Rc) U)
         (J.isZero_of_isStrictlyGE b i hi)
   have hA : (DerivedCategory.Q.obj (restrictComplex Rc P U)).IsLE d := inferInstance
   have hB : (DerivedCategory.Q.obj (restrictComplex Rc J U)).IsGE b := inferInstance
   have hBn : ((DerivedCategory.Q.obj (restrictComplex Rc J U))⟦n⟧).IsGE (b - n) :=
-    DerivedCategory.TStructure.t.isGE_shift _ b n (b - n) (by omega)
-  exact ⟨fun f g => (DerivedCategory.TStructure.t.zero f d (b - n) (by omega)).trans
-    (DerivedCategory.TStructure.t.zero g d (b - n) (by omega)).symm⟩
+    DerivedCategory.TStructure.t.isGE_shift _ b n (b - n) (by lia)
+  exact ⟨fun f g ↦ (DerivedCategory.TStructure.t.zero f d (b - n) (by lia)).trans
+    (DerivedCategory.TStructure.t.zero g d (b - n) (by lia)).symm⟩
 
-/-- **The derived internal Hom of a bounded-above complex into a bounded-below complex is
-bounded below.** If `K` vanishes in degrees above `d` and `L` vanishes in degrees below `b`,
-then `RSheafHom(K, L)` vanishes in degrees below `b - d`. -/
+/-- If `K` has no cohomology above degree `d` and `L` has none below `b`, then `R𝓗om(K, L)` has
+none below `b - d`. -/
 public theorem isGE_derivedSheafHom
     (K L : DerivedCategory (StructureSheafModules Rc)) (d b : ℤ)
     (hK : K.IsLE d) (hL : L.IsGE b) :
@@ -114,21 +108,19 @@ public theorem isGE_derivedSheafHom
     ((derivedSheafHom Rc).mapIso eP.op).app (DerivedCategory.Q.obj J) ≪≫
       ((derivedSheafHom Rc).obj (op K)).mapIso eJ
 
-/-- **The derived internal Hom of a bounded-above complex into a bounded-below complex is
-cohomologically bounded below.** If `K` is bounded above and `L` is bounded below, then
-`RSheafHom(K, L)` is bounded below, on an arbitrary ringed space. -/
-@[stacks 0D0C "the boundedness clause, on an arbitrary ringed space and with no coherence or \
-Noetherian hypothesis; the coherence clause is not carried"]
+/-- If `K` is bounded above and `L` is bounded below, then `R𝓗om(K, L)` is bounded below.  This is
+one assertion of [Stacks, Tag 0D0C], for any ringed space. -/
+@[stacks 0D0C "the bound"]
 public theorem isBoundedBelow_derivedSheafHom
     (K L : DerivedCategory (StructureSheafModules Rc))
     (hK : DerivedCategoryB.IsBoundedAbove K) (hL : DerivedCategoryB.IsBoundedBelow L) :
     DerivedCategoryB.IsBoundedBelow (((derivedSheafHom Rc).obj (op K)).obj L) := by
   obtain ⟨d, hd⟩ := hK
   obtain ⟨b, hb⟩ := hL
-  have hK' : K.IsLE (d + 1) := (DerivedCategory.isLE_iff K (d + 1)).mpr fun i hi =>
-    hd i (by omega)
+  have hK' : K.IsLE (d + 1) := (DerivedCategory.isLE_iff K (d + 1)).mpr fun i hi ↦
+    hd i (by lia)
   have hL' : L.IsGE b := (DerivedCategory.isGE_iff L b).mpr hb
-  exact ⟨b - (d + 1), fun i hi =>
+  exact ⟨b - (d + 1), fun i hi ↦
     (DerivedCategory.isGE_iff _ (b - (d + 1))).1
       (isGE_derivedSheafHom Rc K L (d + 1) b hK' hL') i hi⟩
 

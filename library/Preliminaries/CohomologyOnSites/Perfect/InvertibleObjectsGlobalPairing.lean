@@ -2,11 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsGlobalPairing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.InvertibleDerivedGlobalPairing
+public import Preliminaries.SheavesOfModules.AssociatedSheaf.TensorNaturality
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.GlobalPairing
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsAssociatedSheaf
 
 /-!
@@ -58,7 +59,7 @@ theorem gamma_finite_projective
   have : Module.Finite (GammaRing X) (freeG X n) :=
     inferInstanceAs (Module.Finite _ (ULift.{u} (Fin n) →₀ GammaRing X))
   have : Module.Projective (GammaRing X) (freeG X n) :=
-    inferInstanceAs (Module.Projective _ (ULift.{u} (Fin n) →₀ GammaRing X))
+    Module.Projective.of_basis (Finsupp.basisSingleOne (R := GammaRing X) (ι := ULift.{u} (Fin n)))
   exact ⟨Module.Finite.of_surjective σ.r.hom
       (Function.LeftInverse.surjective (fun m => LinearMap.congr_fun hσ m)),
     Module.Projective.of_split σ.i.hom σ.r.hom hσ⟩

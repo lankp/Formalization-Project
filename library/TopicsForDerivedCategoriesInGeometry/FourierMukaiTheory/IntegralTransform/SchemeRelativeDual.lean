@@ -44,8 +44,7 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
+  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W T : BigFppfOver B S hS}
 
@@ -175,7 +174,7 @@ theorem nonempty_pullQc_associatedQc_relativeDual_iso
   have : (pullQc e).IsEquivalence := isEquivalence_pullQc e
   have hs (U : BigFppfOver B S hS) [QuasiSeparatedSpace ((toScheme B S hS).obj U)] :
       IsQuasiSeparatedSpace (schemeSpace U) :=
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal U).2
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS U).2
       inferInstance
   have hq₀ : IsQcqsHom (schemeSpaceMap q) := isQcqsHom_of_qcqs _
     (isQuasiCompactSpace_yoneda_obj B S hS inferInstance) (hs W) (hs T)

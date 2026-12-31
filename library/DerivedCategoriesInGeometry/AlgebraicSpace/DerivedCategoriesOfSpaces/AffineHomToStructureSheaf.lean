@@ -2,30 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/AffineHomToStructureSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackUnitComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackEtale
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffinePerfectSections
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CoherentTorAmplitudePerfect
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullbackPerfect
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackUnitComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackEtale
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackId
-public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackSingleUnit
-public import Preliminaries.MoreOnAlgebra.Perfect.Characterizing
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsRingIso
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackUnit
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedModuleShift
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ExactEquivalence
 
 /-!
-# Morphisms from a perfect object of high Tor amplitude to the structure sheaf
+# The derived pullback along the identity
 
-Let `Y` be an affine algebraic space and `P` a perfect object of `D(𝒪_Y)` with Tor amplitude in
-`[a, b]`. Then every morphism `P ⟶ 𝒪_Y[-n]` vanishes for `n < a`. Over `Y = Spec A` the object
-`P` is represented by a complex of finite projective `A`-modules sitting in degrees `[a, b]`
-(Stacks 0658), which has no term in degree `n`.
+For an algebraic space `X` over a scheme `S`, the derived pullback along `𝟙_X` is the identity
+functor of `D(𝒪_X)`.
 
 ## Main results
 
@@ -40,8 +35,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck modules_abelian
+attribute [-instance] modules_abelian
 
 -- `SheafOfModules.hasBinBiprod`, universe-polymorphic in the module universe, gives a second
 -- route to the biproducts of sheaves of modules, and the derived tensor product of the small étale
@@ -69,7 +63,7 @@ def smallEtaleDerivedModulePullbackIdentityIso (X : AlgebraicSpaces B S hS) :
   smallEtaleDerivedModulePullbackIsoEtale B S hS (𝟙 X) h ≪≫
     DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
       (etaleModulePullbackIdIso B S hS h) ≪≫
-    DCAG.DerivedRingIso.mapDerivedCategoryIdIso
+    DCAG.Homology.mapDerivedCategoryIdIso
 
 end AlgebraicGeometry.Space
 

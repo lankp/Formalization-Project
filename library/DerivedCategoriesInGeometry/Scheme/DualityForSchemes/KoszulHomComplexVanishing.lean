@@ -2,73 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularSequence/KoszulHomComplexVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulQuotientAnnihilation
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulResolutionOfIdealSheaf
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplex
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedComposition
+public import Preliminaries.CohomologyOfSheaves.InternalHom.ExtFromStrictlyPerfectResolution
 public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexVanishingDifferential
 public import Preliminaries.DerivedCategories.ChainComplexAsCochainComplex
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.KoszulExteriorLocalBasis
-
-public import Preliminaries.CohomologyOfSheaves.InternalHom.ExtFromStrictlyPerfectResolution
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
+public import SchemeTheory.Descent.FpqcLocalAtTarget
+public import SchemeTheory.Divisors.ClosedComposition
+public import SchemeTheory.Divisors.FlatBaseChange
+public import SchemeTheory.Divisors.KoszulRegularIdealSheaf.Algebra
+public import SchemeTheory.Divisors.RegularOpenIndependence
+public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
+public import SchemeTheory.MorphismsOfSchemes.DiagonalConormal.AffineDiagonal
 
 /-!
-# The Hom complex from the Koszul complex into the quotient has vanishing differential
+# The Hom complex from the Koszul complex to the quotient has zero differential
 
-Let `X` be a topological space, `O♯` a sheaf of commutative rings on it, `φ : (O♯)ʳ ⟶ O♯` a
-morphism of sheaves of modules with ideal sheaf `I` its image, and `O_X = O♯/I` the quotient.
-The Koszul complex of `φ`, read as a cochain complex, is a resolution of `O_X`; this file proves
-that the internal Hom complex
-
-`SheafHom^•(⋀^{-•}((O♯)ʳ), O_X)`
-
-has **vanishing differential**. Its cohomology sheaves are therefore its terms, which is what
-turns the computation of the Ext sheaves of `O_X` by that resolution into a closed formula.
-
-The reason is the shape of the Koszul differential. The target is concentrated in degree zero,
-so by the Leibniz rule the differential of the Hom complex is precomposition with the
-differential of the Koszul complex. On the ordered exterior products of the tautological
-generators that differential is an alternating sum whose coefficients are the scalars `φ(e)`
-attached to those generators — and such a scalar annihilates every section of `O♯/I`. A section
-of an exterior power is, near every point, a combination of those ordered products, so the whole
-of the image of the Koszul differential is killed; the quotient is a sheaf, so the value
-vanishes outright.
+Let `O♯` be a sheaf of commutative rings on a space, `φ : (O♯)ʳ ⟶ O♯` a morphism of sheaves of
+modules with image `I`, and `K` its Koszul complex, read as a cochain complex. The coefficients of
+the Koszul differential lie in `I`, which annihilates `O♯/I`; so the differential of `SheafHom^•(K,
+O♯/I)` is zero.
 
 ## Main results
 
-* `DCAG.SheafOfModules.app_sum_smul` and `DCAG.SheafOfModules.app_sum_smul_eq_zero`: a
-  morphism of sheaves of modules distributes over a finite combination of sections, and kills
-  one as soon as it kills each of its terms.
-* `DCAG.RegularSequence.KoszulChainData.app_dNat_eq_zero`: **a morphism from an exterior
-  power of `(O♯)ʳ` into `O♯/I` kills the image of the Koszul differential.**
-* `DCAG.RegularSequence.KoszulChainData.app_chain_d_eq_zero`: the same for the differential of
-  the associated chain complex, in every integer degree.
-* `DCAG.RegularSequence.KoszulChainData.sheafHomComplex_d_eq_zero`: **the differential of the
-  internal Hom complex out of the Koszul cochain complex into `O♯/I` vanishes.**
-
-## Implementation notes
-
-The morphisms into which the Koszul differential is composed are morphisms of sheaves of
-modules on the *slice site* over an open set, because that is what a section of the internal Hom
-complex is. Nothing about the slice site is used beyond what every morphism of sheaves has: that
-it is linear on sections and commutes with restriction. So the argument is run on sections, with
-the slice-site arrow carried along as a parameter, rather than by restricting the Koszul data to
-the slice site — which would require a construction that is not available.
-
-The three index conventions in play are reconciled once each. The Koszul differential is given
-on exterior powers in natural degrees as
-`DCAG.RegularSequence.KoszulChainData.dNat`; the associated chain complex is `ℤ`-indexed, and
-its terms are only *equal* to the exterior powers, so the comparison carries `eqToHom`s, which
-are discharged by substituting the equalities (`app_dNat_eq_zero_transport`); and the Hom
-complex is cohomologically indexed, which is the reindexing `n ↦ -n` of
-`DCAG.ChainComplex.asCochain`, whose terms and differentials are definitionally those of the
-chain complex, so no transport is needed there.
+* `DCAG.RegularSequence.KoszulChainData.app_dNat_eq_zero`: a morphism from an exterior power of
+  `(O♯)ʳ` to `O♯/I` kills the image of the Koszul differential.
+* `DCAG.RegularSequence.KoszulChainData.app_chain_d_eq_zero`: the same in every integer degree of
+  the chain complex.
+* `DCAG.RegularSequence.KoszulChainData.sheafHomComplex_d_eq_zero`: the differential of
+  `SheafHom^•(K, O♯/I)` is zero.
 
 ## References
 
-* [Stacks Project, Tag 0622](https://stacks.math.columbia.edu/tag/0622)
-* [Stacks Project, Tag 08DM](https://stacks.math.columbia.edu/tag/08DM)
+* [Stacks Project, Tag 0BQY](https://stacks.math.columbia.edu/tag/0BQY)
 -/
 
 @[expose] public noncomputable section
@@ -84,20 +60,20 @@ namespace DCAG.SheafOfModules
 variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
   {M N : _root_.SheafOfModules.{u} R}
 
-/-- **A morphism of sheaves of modules distributes over a finite combination of sections.** -/
+/-- A morphism of sheaves of modules commutes with finite linear combinations of sections. -/
 theorem app_sum_smul (g : M ⟶ N) (W : Cᵒᵖ) {ι : Type} [Fintype ι] (c : ι → R.obj.obj W)
     (z : ι → M.val.obj W) :
     g.val.app W (∑ k, c k • z k) = ∑ k, c k • g.val.app W (z k) := by
   rw [map_sum]
-  exact Finset.sum_congr rfl fun k _ => map_smul _ _ _
+  exact Finset.sum_congr rfl fun k _ ↦ map_smul _ _ _
 
-/-- **A morphism of sheaves of modules kills a finite combination of sections as soon as it
-kills each of its terms.** -/
+/-- A morphism of sheaves of modules kills a finite linear combination of sections if it kills each
+term. -/
 theorem app_sum_smul_eq_zero (β : M ⟶ N) (W : Cᵒᵖ) {ι : Type} [Fintype ι] (c : ι → R.obj.obj W)
     (z : ι → M.val.obj W) (h : ∀ k, c k • β.val.app W (z k) = 0) :
     β.val.app W (∑ k, c k • z k) = 0 := by
   rw [app_sum_smul]
-  exact Finset.sum_eq_zero fun k _ => h k
+  exact Finset.sum_eq_zero fun k _ ↦ h k
 
 end DCAG.SheafOfModules
 
@@ -113,9 +89,7 @@ variable {X : TopCat.{u}} {Osharp : Sheaf (Opens.grothendieckTopology ↥X) Comm
     SheafOfModules.unit (toRingCat (Opens.grothendieckTopology ↥X) Osharp)}
   (K : KoszulChainData.{u, u, u} A φ)
 
-/-- **A morphism into `O♯/I` kills the Koszul differential of an ordered exterior product of
-tautological generators.** That differential is an alternating sum whose coefficients are
-multiples of the scalars attached by `φ`, and each of those annihilates the quotient. -/
+/-- A morphism to `O♯/I` kills the Koszul differential of a wedge of generators. -/
 theorem app_dNat_exteriorBasisSection_eq_zero (n : ℕ) (U W : Opens ↥X) (j : W ⟶ U)
     (β : (A.exteriorPower n).over U ⟶ (koszulQuotient φ).over U)
     (i : Fin (n + 1) → Fin r) :
@@ -123,22 +97,22 @@ theorem app_dNat_exteriorBasisSection_eq_zero (n : ℕ) (U W : Opens ↥X) (j : 
       ((K.dNat n).val.app (op W) (exteriorBasisSection A W (n + 1) i)) = 0 := by
   rw [dNat_exteriorBasisSection K n W i]
   exact app_sum_smul_eq_zero β (op (Over.mk j)) _ _
-    fun k => mul_unitScalar_smul_koszulQuotient_eq_zero φ (op W) _ _ _
+    fun k ↦ mul_unitScalar_smul_koszulQuotient_eq_zero φ (op W) _ _ _
 
-/-- **A morphism into `O♯/I` kills the Koszul differential of a combination of ordered exterior
-products.** -/
+/-- A morphism to `O♯/I` kills the Koszul differential of a linear combination of wedges of
+generators. -/
 theorem app_dNat_sum_eq_zero (n : ℕ) (U W : Opens ↥X) (j : W ⟶ U)
     (β : (A.exteriorPower n).over U ⟶ (koszulQuotient φ).over U)
     (a : ↑(Set.powersetCard (Fin r) (n + 1)) → Osharp.obj.obj (op W)) :
     β.val.app (op (Over.mk j)) ((K.dNat n).val.app (op W)
       (∑ t, a t • exteriorBasisSection A W (n + 1) (wedgeIndex (n + 1) t))) = 0 := by
   rw [app_sum_smul (K.dNat n) (op W) a _]
-  refine app_sum_smul_eq_zero β (op (Over.mk j)) a _ fun t => ?_
+  refine app_sum_smul_eq_zero β (op (Over.mk j)) a _ fun t ↦ ?_
   rw [app_dNat_exteriorBasisSection_eq_zero K n U W j β (wedgeIndex (n + 1) t)]
   exact smul_zero _
 
-/-- **A morphism into `O♯/I` kills the Koszul differential of a section after restriction to a
-neighbourhood on which that section is a combination of ordered exterior products.** -/
+/-- A morphism to `O♯/I` kills the Koszul differential of a section on every open set on which the
+section is a linear combination of wedges of generators. -/
 theorem app_dNat_restrict_eq_zero (n : ℕ) (U : Opens ↥X)
     (β : (A.exteriorPower n).over U ⟶ (koszulQuotient φ).over U)
     (V : Opens ↥X) (i : V ⟶ U) (y : (A.exteriorPower (n + 1)).val.obj (op V))
@@ -160,17 +134,15 @@ theorem app_dNat_restrict_eq_zero (n : ℕ) (U : Opens ↥X)
   rw [← hnatβ, hnatd, ha]
   exact app_dNat_sum_eq_zero K n U W (homOfLE hWV ≫ i) β a
 
-/-- **A morphism from an exterior power of `(O♯)ʳ` into `O♯/I` kills the image of the Koszul
-differential.** Every section of the exterior power is, near every point, a combination of
-ordered exterior products of the tautological generators, where the statement is the previous
-one; the quotient is a sheaf, so the value vanishes outright. -/
+/-- A morphism from an exterior power of `(O♯)ʳ` to `O♯/I` kills the image of the Koszul
+differential. -/
 theorem app_dNat_eq_zero (n : ℕ) (U : Opens ↥X)
     (β : (A.exteriorPower n).over U ⟶ (koszulQuotient φ).over U)
     (V : Opens ↥X) (i : V ⟶ U) (y : (A.exteriorPower (n + 1)).val.obj (op V)) :
     β.val.app (op (Over.mk i)) ((K.dNat n).val.app (op V) y) = 0 := by
   refine TopCat.Presheaf.section_ext
     (⟨(koszulQuotient φ).val.presheaf, (koszulQuotient φ).isSheaf⟩ :
-      TopCat.Sheaf AddCommGrpCat.{u} X) V _ 0 fun x hx => ?_
+      TopCat.Sheaf AddCommGrpCat.{u} X) V _ 0 fun x hx ↦ ?_
   obtain ⟨W, hWV, hxW, a, ha⟩ :=
     exists_restrict_eq_sum_smul_exteriorBasisSection A (n + 1) V hx y
   have hzero : (koszulQuotient φ).val.presheaf.map (homOfLE hWV).op
@@ -182,9 +154,7 @@ theorem app_dNat_eq_zero (n : ℕ) (U : Opens ↥X)
   rw [← hg]
   exact (map_zero _).symm
 
-/-- `DCAG.RegularSequence.KoszulChainData.app_dNat_eq_zero` with the source and target of the
-differential presented through equalities, so that the degree transports of the associated chain
-complex can be substituted away. -/
+/-- The statement of `app_dNat_eq_zero` for modules that are equal to the exterior powers. -/
 theorem app_dNat_eq_zero_transport (n : ℕ) (U : Opens ↥X)
     {M₀ M₁ : SheafOfModules.{u} (toRingCat (Opens.grothendieckTopology ↥X) Osharp)}
     (h₀ : M₀ = A.exteriorPower n) (h₁ : M₁ = A.exteriorPower (n + 1))
@@ -198,10 +168,8 @@ theorem app_dNat_eq_zero_transport (n : ℕ) (U : Opens ↥X)
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
   exact app_dNat_eq_zero K n U β V i y
 
-/-- **A morphism from a term of the Koszul chain complex into `O♯/I` kills the image of the
-differential coming into that term.** In negative degrees the term vanishes and there is nothing
-to prove; in nonnegative degrees this is the statement about the exterior powers, transported
-along the identification of the terms of the chain complex with them. -/
+/-- A morphism from a term of the Koszul chain complex to `O♯/I` kills the image of the differential
+into that term. -/
 theorem app_chain_d_eq_zero (U : Opens ↥X) (q q' : ℤ) (hq : q' = q + 1)
     (β : (K.chain.X q).over U ⟶ (koszulQuotient φ).over U)
     (V : Opens ↥X) (i : V ⟶ U) (y : (K.chain.X q').val.obj (op V)) :
@@ -211,7 +179,7 @@ theorem app_chain_d_eq_zero (U : Opens ↥X) (q q' : ℤ) (hq : q' = q + 1)
       DCAG.SheafOfModules.section_eq_zero_of_isZero (K.isZero_chain_X_of_neg hneg) (op V) _
     rw [h0]
     exact map_zero _
-  · obtain ⟨m, rfl⟩ : ∃ m : ℕ, q = ((m : ℕ) : ℤ) := ⟨q.toNat, by omega⟩
+  · obtain ⟨m, rfl⟩ : ∃ m : ℕ, q = ((m : ℕ) : ℤ) := ⟨q.toNat, by lia⟩
     obtain rfl : q' = ((m + 1 : ℕ) : ℤ) := by rw [hq]; push_cast; ring
     refine app_dNat_eq_zero_transport K m U (K.chain_X ((m : ℕ) : ℤ))
       (K.chain_X ((m + 1 : ℕ) : ℤ)) β _ ?_ V i y
@@ -225,10 +193,8 @@ attribute [local instance] HasDerivedCategory.standard
 variable [HasSheafify (Opens.grothendieckTopology ↥X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology ↥X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **The differential of the internal Hom complex out of the Koszul cochain complex into
-`O♯/I` vanishes.** The target is concentrated in degree zero, so by the Leibniz rule the
-differential is precomposition with the differential of the Koszul complex, and that is killed
-by every morphism into the quotient. -/
+/-- The differential of the internal Hom complex from the Koszul cochain complex to `O♯/I` is zero.
+-/
 theorem sheafHomComplex_d_eq_zero (n : ℤ) :
     (RingedSite.sheafHomComplex (DCAG.SheafOfModules.ringedSite Osharp)
         (asCochain K.chain)
@@ -236,11 +202,9 @@ theorem sheafHomComplex_d_eq_zero (n : ℤ) :
           (ComplexShape.up ℤ) 0).obj (koszulQuotient.{u, u, u} φ))).obj.d n (n + 1) = 0 := by
   refine RingedSite.SheafHomComplex.d_eq_zero_of_single
     (DCAG.SheafOfModules.ringedSite Osharp) (koszulQuotient.{u, u, u} φ) _
-    (fun U V i m p hp f y => ?_) n
-  exact app_chain_d_eq_zero K U (-(p + 1)) (-p) (by omega) _ V i y
+    (fun U V i m p hp f y ↦ ?_) n
+  exact app_chain_d_eq_zero K U (-(p + 1)) (-p) (by lia) _ V i y
 
 end HomComplex
 
 end DCAG.RegularSequence.KoszulChainData
-
-end

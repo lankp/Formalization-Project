@@ -2,26 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Regular/AscentAlongRegularRingHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.LocalProperties.Reduced
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-public import Preliminaries.CommutativeAlgebra.Depth.Dimension
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import Preliminaries.CommutativeAlgebra.Flat.NormalFibres
 public import Preliminaries.CommutativeAlgebra.Flat.ReducedFibres
-public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.Defs
-public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Defs
-import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Stability
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
-public import Preliminaries.CommutativeAlgebra.Serre.FlatAscent
 public import Preliminaries.MoreOnAlgebra.RegularRingHom
 public import Preliminaries.Tags.StacksAttribute
-
-open DCAG.Smooth.RegularRingAscent
-
-@[expose] public section
+import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Stability
 
 /-!
 # Ascending properties along regular ring maps
@@ -47,15 +39,17 @@ reduced, normal, regular or Cohen–Macaulay when `R` is.
 * [Stacks Project, Tag 0H7T](https://stacks.math.columbia.edu/tag/0H7T)
 -/
 
+@[expose] public section
+
+open DCAG.Smooth.RegularRingAscent
+
 /-! ### Reducedness -/
 
 section
 
 section
 
-set_option maxRecDepth 4096
-
-@[expose] public section
+section
 
 open scoped TensorProduct
 
@@ -78,8 +72,8 @@ private theorem isReduced_of_isGeometricallyRegular (k A : Type*) [Field k] [Com
 /-- If `f : R →+* S` is regular, `R` and `S` are Noetherian, and `R` is
 reduced, then `S` is reduced. -/
 @[stacks 07QK]
-public theorem isReduced_of_isRegularRingHom {R : Type u} {S : Type v} [CommRing R] [CommRing S]
-    (f : R →+* S) (hf : IsRegularRingHom f) [IsNoetherianRing R]
+theorem isReduced_of_isRegularRingHom {R : Type u} {S : Type v} [CommRing R] [CommRing S]
+    (f : R →+* S) (hf : RingHom.IsRegular f) [IsNoetherianRing R]
     [IsReduced R] : IsReduced S := by
   let : Algebra R S := f.toAlgebra
   have : Module.Flat R S := hf.1
@@ -107,13 +101,14 @@ section
 
 section
 
-@[expose] public section
+section
 
 universe u v
 
-/-- Let `R → S` be a regular map of Noetherian rings. If `R` is normal, then `S` is normal. -/
-@[stacks 0BFK, ega "IV 6.5.4" "(ii), regular fibres"]
-public theorem isNormalRing_of_flat_of_isGeometricallyRegular_fiber
+/-- Let `R → S` be a regular map of Noetherian rings. If `R` is normal, then `S` is normal. See
+also [EGA, IV 6.5.4]. -/
+@[stacks 0BFK]
+theorem isNormalRing_of_flat_of_isGeometricallyRegular_fiber
     (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     [IsNoetherianRing R] [IsNoetherianRing S] [Module.Flat R S]
     (hR : IsNormalRing R)
@@ -138,7 +133,7 @@ section
 
 section
 
-@[expose] public section
+section
 
 open IsLocalRing
 
@@ -154,8 +149,6 @@ lemma depth_eq_ringKrullDim_of_isRegularLocalRing (A : Type*) [CommRing A]
     (IsRegularLocalRing.isRegular_and_isRegularLocalRing_quotient_and_isMaximalCohenMacaulay A).2
   rw [Module.IsMaximalCohenMacaulay] at h
   exact_mod_cast h
-
-end
 
 end
 

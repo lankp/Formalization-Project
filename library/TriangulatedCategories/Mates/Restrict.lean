@@ -181,6 +181,13 @@ def pushIso {X Y Z : W.FullSubcategory} {f : X ⟶ Y} {g : Y ⟶ Z}
   NatIso.ofComponents (fun E ↦ ObjectProperty.isoMk _ (c.app E.obj))
     (fun φ ↦ ObjectProperty.hom_ext _ (c.hom.naturality φ.hom))
 
+/-- The components of `pushIso` are those of `c`. -/
+@[simp]
+theorem pushIso_hom_app_hom {X Y Z : W.FullSubcategory} {f : X ⟶ Y} {g : Y ⟶ Z}
+    (c : P.push (f.hom ≫ g.hom) ≅ P.push f.hom ⋙ P.push g.hom) (E) :
+    ((R.pushIso (f := f) (g := g) c).hom.app E).hom = c.hom.app E.obj :=
+  rfl
+
 /-- If `c` is conjugate to `L(f ≫ g)^* ≅ Lf^* Lg^*`, then so are their restrictions. -/
 theorem conjugateEquiv_restrict_pullComp_hom {X Y Z : W.FullSubcategory} (f : X ⟶ Y) (g : Y ⟶ Z)
     (c : P.push (f.hom ≫ g.hom) ≅ P.push f.hom ⋙ P.push g.hom)
@@ -224,7 +231,7 @@ lemma commSq_hom (sq : CommSq p' q' q p) : CommSq p'.hom q'.hom q.hom p.hom :=
 lemma lam_hom_app_hom (sq : CommSq p' q' q p) (E : (R.prop Z.obj).FullSubcategory) :
     ((R.restrict.toPullPushData.lam sq).hom.app E).hom =
       (P.toPullPushData.lam (commSq_hom sq)).hom.app E.obj := by
-  simp only [PullPushData.lam, Iso.trans_hom, Iso.symm_hom, eqToIso.hom, NatTrans.comp_app,
+  simp only [PullPushData.lam_hom, NatTrans.comp_app,
     eqToHom_app, ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.eqToHom_hom,
     pullComp_inv_app_hom, pullComp_hom_app_hom]
 

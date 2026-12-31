@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 import Mathlib.Algebra.Homology.DerivedCategory.Fractions
 import Preliminaries.Categories.Localization.LeftDerivedByResolutions

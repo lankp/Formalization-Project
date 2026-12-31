@@ -2,48 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/QuasiCoherentDerived/QcqsPerfectIsCompact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings,
+proofs.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.Affine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCompactGeneration
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerived.CompactAndPerfectLocallySmall
-public import Preliminaries.MoreOnAlgebra.Perfect.ModelIndependence
-public import Preliminaries.Tags.StacksAttribute
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexCoverCriterion
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import SchemeTheory.Divisors.Transform.PerfectComplexCharts
 
 /-!
-# A perfect object of `D_QCoh(𝒪_X)` is compact, for `X` quasi-compact and quasi-separated
+# Perfect objects of `D_QCoh(𝒪_X)` are compact
 
-Let `X` be a quasi-compact quasi-separated scheme and let `K` be an object of `D_QCoh(𝒪_X)` which
-is perfect as an object of `D(𝒪_X)`. Then `K` is a compact object of `D_QCoh(𝒪_X)`, with the
-direct sums tested over index types in the universe of `X`. The derived categories are the locally
-small `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`.
+Let `X` be a quasi-compact and quasi-separated scheme.  An object of `D_QCoh(𝒪_X)` that is perfect
+in `D(𝒪_X)` is compact in `D_QCoh(𝒪_X)`, for direct sums indexed by types of the universe of `X`:
+one implication of [Stacks, Tag 09M1].  The derived categories are the locally small ones.
 
 ## Main results
 
 * `DCAG.DerivedQCoh.isPerfect_derivedRestrict_of_isOpenImmersion_of_model`: restriction along an
-  arbitrary open immersion preserves perfectness, at an arbitrary chosen derived category.
-* `DCAG.Duality.QcqsPerfect.isCompactObject_of_step`: on a quasi-compact quasi-separated scheme
-  covered by a quasi-compact open and an affine open, an object of `D_QCoh` whose two restrictions
-  are compact is compact.
-* `DCAG.Duality.QcqsPerfect.isCompactObject_of_isPerfect`: on a quasi-compact quasi-separated
-  scheme, a perfect object of `D_QCoh(𝒪_X)` is compact.
+  open immersion preserves perfect objects, for every choice of the derived categories.
+* `DCAG.Duality.QcqsPerfect.isCompactObject_of_isPerfect`: perfect objects of `D_QCoh(𝒪_X)` are
+  compact.
 
 ## References
 
-* [The Stacks Project, Proposition 36.17.1 (09M1)](https://stacks.math.columbia.edu/tag/09M1)
-* [The Stacks Project, Theorem 36.15.3 (09IS)](https://stacks.math.columbia.edu/tag/09IS)
-* [The Stacks Project, Lemma 20.46.14 (09UA)](https://stacks.math.columbia.edu/tag/09UA)
-* [The Stacks Project, Lemma 36.4.5 (08DZ)](https://stacks.math.columbia.edu/tag/08DZ)
-* [The Stacks Project, Lemma 36.3.5 (06Z0)](https://stacks.math.columbia.edu/tag/06Z0)
+* [Stacks Project, Tag 09M1](https://stacks.math.columbia.edu/tag/09M1)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- The locally small models of derived categories, which are not global instances.
 attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
@@ -56,7 +46,7 @@ open DCAG.Duality.OpenImmersion (derivedRestrict)
 
 universe u
 
-/-! ### Perfectness of a restriction along an open immersion, at any chosen model -/
+/-! ### Restriction of perfect objects along an open immersion -/
 
 namespace DCAG.DerivedQCoh
 
@@ -64,9 +54,8 @@ section Standard
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- At the standard model, if a cochain complex `E` represents a perfect object then the
-restriction of `E` along an open immersion represents a perfect object. -/
-@[sga "6 I 4.18" "special case"]
+/-- If a complex of `𝒪_X`-modules is perfect in the standard derived category, so is its restriction
+along an open immersion. -/
 private theorem isPerfect_q_restrictComplex_of_isOpenImmersion {X U : Scheme.{u}} (j : U ⟶ X)
     [IsOpenImmersion j] (E : CochainComplex X.Modules ℤ)
     (hE : DCAG.Cohomology.PerfectComplexes.IsPerfect.{u, u, u + 1} (X := X.toRingedSpace)
@@ -85,10 +74,9 @@ section AnyModel
 
 universe w
 
-/-- Restriction along an arbitrary open immersion preserves perfectness, at an arbitrary chosen
-derived category. -/
-@[sga "6 I 4.18" "special case"]
-public theorem isPerfect_derivedRestrict_of_isOpenImmersion_of_model {X U : Scheme.{u}}
+/-- **Restriction along an open immersion preserves perfect objects**, for every choice of the
+derived categories.  See also [SGA 6, I, 4.18]. -/
+theorem isPerfect_derivedRestrict_of_isOpenImmersion_of_model {X U : Scheme.{u}}
     (j : U ⟶ X) [IsOpenImmersion j] [hX : HasDerivedCategory.{w} X.Modules]
     [hU : HasDerivedCategory.{w} U.Modules] (K : DerivedCategory X.Modules)
     (hK : @DCAG.Cohomology.PerfectComplexes.IsPerfect X.toRingedSpace hX K) :
@@ -110,14 +98,13 @@ end AnyModel
 
 end DCAG.DerivedQCoh
 
-/-! ### The dévissage -/
+/-! ### Induction on the number of affine opens -/
 
 namespace DCAG.Duality.QcqsPerfect
 
 open DCAG.Duality.OpenImmersion DCAG.Duality.QcqsGeneration
 
-/-- The restriction `DCAG.Duality.OpenImmersion.restrictedDerivedRestrict` of a perfect object of
-`D_QCoh(𝒪_X)` along an open immersion is perfect. -/
+/-- The restriction of a perfect object of `D_QCoh(𝒪_X)` along an open immersion is perfect. -/
 theorem isPerfect_obj_restrictedDerivedRestrict {X U : Scheme.{u}} (j : U ⟶ X)
     [IsOpenImmersion j] (K : DCAG.Duality.quasiCoherentDerivedCategory X)
     (hK : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) K.obj) :
@@ -127,62 +114,12 @@ theorem isPerfect_obj_restrictedDerivedRestrict {X U : Scheme.{u}} (j : U ⟶ X)
     ((restrictedDerivedRestrictCompιIso j).app K).symm
     (DCAG.DerivedQCoh.isPerfect_derivedRestrict_of_isOpenImmersion_of_model j K.obj hK)
 
-section Step
-
 open DCAG.Koszul.Truncation
 
-variable {Y : Scheme.{u}} [QuasiSeparatedSpace Y] [CompactSpace Y]
-  {U : Scheme.{u}} [CompactSpace U] (jU : U ⟶ Y) [IsOpenImmersion jU]
-  {A : Type u} [CommRing A] (jV : Spec (CommRingCat.of A) ⟶ Y) [IsOpenImmersion jV]
-  {r : ℕ} (f : Fin r → A) (iU : (openComplement f).toScheme ⟶ U) [IsOpenImmersion iU]
-  (hsq : IsPullback iU (openComplement f).ι jU jV)
-  (hcov : ∀ y : Y, (∃ x, jU x = y) ∨ (∃ x, jV x = y))
-
-include hsq hcov in
-/-- Let `Y` be a quasi-compact quasi-separated scheme covered by a quasi-compact open
-`j_U : U ⟶ Y` and an affine open `j_V : Spec A ⟶ Y` whose overlap is
-`D(f₁) ∪ … ∪ D(f_r) ⊆ Spec A`. An object of `D_QCoh(𝒪_Y)` whose restrictions to `U` and to
-`Spec A` are compact is compact. -/
-theorem isCompactObject_of_step (K : DCAG.Duality.quasiCoherentDerivedCategory Y)
-    (hKU : IsCompactObject.{u} ((restrictedDerivedRestrict jU).obj K))
-    (hKV : IsCompactObject.{u} ((restrictedDerivedRestrict jV).obj K)) :
-    IsCompactObject.{u} K := by
-  let adjU := restrictedDerivedRestrictAdjunction jU
-  let adjV := restrictedDerivedRestrictAdjunction jV
-  let : (DCAG.Duality.quasiCoherentDerivedPushforward jU
-      (DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs jU)).CommShift ℤ :=
-    adjU.rightAdjointCommShift ℤ
-  let : adjU.CommShift ℤ := adjU.commShift_of_leftAdjoint ℤ
-  let : (DCAG.Duality.quasiCoherentDerivedPushforward jV
-      (DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs jV)).CommShift ℤ :=
-    adjV.rightAdjointCommShift ℤ
-  have : (DCAG.Duality.quasiCoherentDerivedPushforward jU
-      (DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs jU)).Additive :=
-    adjU.right_adjoint_additive
-  have : (DCAG.Duality.quasiCoherentDerivedPushforward jV
-      (DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs jV)).Additive :=
-    adjV.right_adjoint_additive
-  have : ∀ α : Type u, PreservesColimitsOfShape (Discrete α)
-      (DCAG.Duality.quasiCoherentDerivedPushforward jU
-        (DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs jU)) :=
-    preservesColimitsOfShape_discrete_restrictedDerivedPushforward jU
-  have : ∀ α : Type u, PreservesColimitsOfShape (Discrete α)
-      (DCAG.Duality.quasiCoherentDerivedPushforward jV
-        (DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs jV)) :=
-    preservesColimitsOfShape_discrete_restrictedDerivedPushforward jV
-  exact isCompactObject_of_isCompactObject_restrict adjU adjV
-    (isIso_unit_of_isZero_restrict jU jV f iU hsq hcov) K hKU hKV
-
-end Step
-
-section Induction
-
-open DCAG.Koszul.Truncation
-
-/-- `DCAG.Duality.QcqsPerfect.isCompactObject_of_step` with the overlap given as an open of
-`Spec A` equal to `D(f₁) ∪ … ∪ D(f_r)`. -/
-theorem isCompactObject_of_step' {Y : Scheme.{u}} [QuasiSeparatedSpace Y] [CompactSpace Y]
-    {U : Scheme.{u}} [CompactSpace U] [QuasiSeparatedSpace U] (jU : U ⟶ Y) [IsOpenImmersion jU]
+/-- Compactness is local for a cover by `U` and `Spec A` whose overlap is an open `W` of `Spec A`
+equal to `D(f₁) ∪ … ∪ D(f_r)`. -/
+private theorem isCompactObject_of_eq_openComplement {Y : Scheme.{u}} [QuasiSeparatedSpace Y]
+    [CompactSpace Y] {U : Scheme.{u}} [CompactSpace U] (jU : U ⟶ Y) [IsOpenImmersion jU]
     {A : Type u} [CommRing A] (jV : Spec (CommRingCat.of A) ⟶ Y) [IsOpenImmersion jV]
     {r : ℕ} (f : Fin r → A) {W : (Spec (CommRingCat.of A)).Opens} (hW : W = openComplement f)
     (iU : W.toScheme ⟶ U) [IsOpenImmersion iU] (hsq : IsPullback iU W.ι jU jV)
@@ -192,13 +129,13 @@ theorem isCompactObject_of_step' {Y : Scheme.{u}} [QuasiSeparatedSpace Y] [Compa
     (hKV : IsCompactObject.{u} ((restrictedDerivedRestrict jV).obj K)) :
     IsCompactObject.{u} K := by
   subst hW
-  exact isCompactObject_of_step jU jV f iU hsq hcov K hKU hKV
+  exact isCompactObject_of_isCompactObject_restrictedDerivedRestrict jU jV f iU hsq hcov K hKU hKV
 
 /-- Let `Y` be a quasi-compact quasi-separated scheme covered by a quasi-compact open `U` and the
-image of an open immersion `Spec A ⟶ Y`, and suppose every perfect object of `D_QCoh(𝒪_U)` is
-compact. Then every perfect object of `D_QCoh(𝒪_Y)` is compact. -/
-theorem isCompactObject_of_cover {Y : Scheme.{u}} [QuasiSeparatedSpace Y] [CompactSpace Y]
-    (U : Y.Opens) (hUc : IsCompact (U : Set Y)) {A : Type u} [CommRing A]
+image of an open immersion `Spec A ⟶ Y`.  If the perfect objects of `D_QCoh(𝒪_U)` are compact, so
+are those of `D_QCoh(𝒪_Y)`. -/
+theorem isCompactObject_of_isPerfect_of_cover {Y : Scheme.{u}} [QuasiSeparatedSpace Y]
+    [CompactSpace Y] (U : Y.Opens) (hUc : IsCompact (U : Set Y)) {A : Type u} [CommRing A]
     (jV : Spec (CommRingCat.of A) ⟶ Y) [IsOpenImmersion jV]
     (hcov : ∀ y : Y, y ∈ U ∨ (∃ x, jV x = y))
     (hU : ∀ L : DCAG.Duality.quasiCoherentDerivedCategory U.toScheme,
@@ -208,39 +145,22 @@ theorem isCompactObject_of_cover {Y : Scheme.{u}} [QuasiSeparatedSpace Y] [Compa
     (hK : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := Y.toRingedSpace) K.obj) :
     IsCompactObject.{u} K := by
   have : CompactSpace U.toScheme := isCompact_iff_compactSpace.mp hUc
-  have : QuasiSeparatedSpace U.toScheme := U.ι.isOpenEmbedding.quasiSeparatedSpace
-  obtain ⟨s, hs⟩ := DCAG.AlgebraicGeometry.InductionPrinciple.exists_finset_basicOpen_of_isCompact
-    (isAffineOpen_top (Spec (CommRingCat.of A))) (jV.isCompact_preimage hUc) le_top
-  let e := s.equivFin
-  let f : Fin s.card → A := fun i ↦ (Scheme.ΓSpecIso (CommRingCat.of A)).hom (e.symm i)
-  have hW : jV ⁻¹ᵁ U = openComplement f := by
-    rw [hs]
-    refine le_antisymm (iSup₂_le fun g hg ↦ ?_) (iSup_le fun i ↦ ?_)
-    · refine le_trans (le_of_eq ?_) (le_iSup _ (e ⟨g, hg⟩))
-      congr 1
-      simp [f]
-    · refine le_trans (le_of_eq ?_)
-        (le_iSup₂ (f := fun g _ ↦ (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).1 (e.symm i).2)
-      congr 1
-      simp [f]
-  exact isCompactObject_of_step' U.ι jV f hW (jV ∣_ U) (isPullback_morphismRestrict jV U)
-    (fun y ↦ (hcov y).imp (fun hy ↦ ⟨⟨y, hy⟩, rfl⟩) id) K
+  obtain ⟨r, f, hW⟩ := exists_preimage_eq_openComplement jV U hUc
+  exact isCompactObject_of_eq_openComplement U.ι jV f hW (jV ∣_ U)
+    (isPullback_morphismRestrict jV U) (fun y ↦ (hcov y).imp (fun hy ↦ ⟨⟨y, hy⟩, rfl⟩) id) K
     (hU _ (isPerfect_obj_restrictedDerivedRestrict U.ι K hK))
     ((AlgebraicGeometry.isCompactObject_iff_isPerfect_spec_of_model (CommRingCat.of A) _).2
       (isPerfect_obj_restrictedDerivedRestrict jV K hK))
 
-/-- On a quasi-separated scheme covered by `n` affine opens, every perfect object of
-`D_QCoh(𝒪_Y)` is compact. -/
-theorem isCompactObject_of_affineCover : ∀ (n : ℕ) (Y : Scheme.{u})
+/-- On a quasi-separated scheme `Y` covered by `n` affine opens, perfect objects of `D_QCoh(𝒪_Y)`
+are compact. -/
+theorem isCompactObject_of_isPerfect_of_affineCover : ∀ (n : ℕ) (Y : Scheme.{u})
     [QuasiSeparatedSpace Y] (V : Fin n → Y.Opens), (∀ i, IsAffineOpen (V i)) →
     (⨆ i, V i) = ⊤ → ∀ K : DCAG.Duality.quasiCoherentDerivedCategory Y,
       DCAG.Cohomology.PerfectComplexes.IsPerfect (X := Y.toRingedSpace) K.obj →
         IsCompactObject.{u} K
   | 0, Y, _, V, _, hcov, K, _ => by
-      have : IsEmpty Y := ⟨fun y ↦ by
-        have hy : y ∈ (⊤ : Y.Opens) := trivial
-        rw [← hcov] at hy
-        simp at hy⟩
+      have : IsEmpty Y := ⟨fun y ↦ by simpa using (hcov ▸ trivial : y ∈ ⨆ i, V i)⟩
       have h0 : IsZero K.obj :=
         @DCAG.Duality.QcqsGeneration.isZero_of_isZero_derivedRestrict Y K.obj Empty
           (fun i ↦ i.elim) (fun i ↦ i.elim) (fun i ↦ i.elim)
@@ -249,65 +169,32 @@ theorem isCompactObject_of_affineCover : ∀ (n : ℕ) (Y : Scheme.{u})
         (CategoryTheory.ObjectProperty.isZero_fullSubcategory_of_isZero_obj h0).isoZero
         isCompactObject_zero'
   | n + 1, Y, _, V, hV, hcov, K, hK => by
-      have hcomp : ∀ (m : ℕ) (W : Fin m → Y.Opens), (∀ i, IsAffineOpen (W i)) →
-          IsCompact (((⨆ i, W i : Y.Opens)) : Set Y) := fun m W hW ↦ by
-        rw [TopologicalSpace.Opens.coe_iSup]
-        exact isCompact_iUnion fun i ↦ (hW i).isCompact
       have : CompactSpace Y := ⟨by
-        simpa only [hcov, TopologicalSpace.Opens.coe_top] using hcomp _ V hV⟩
+        rw [← TopologicalSpace.Opens.coe_top, ← hcov, TopologicalSpace.Opens.coe_iSup]
+        exact isCompact_iUnion fun i ↦ (hV i).isCompact⟩
       let U : Y.Opens := ⨆ i : Fin n, V i.castSucc
-      have hUc : IsCompact (U : Set Y) := hcomp _ _ fun i ↦ hV _
+      have hUc : IsCompact (U : Set Y) := by
+        rw [TopologicalSpace.Opens.coe_iSup]
+        exact isCompact_iUnion fun i ↦ (hV i.castSucc).isCompact
       have : QuasiSeparatedSpace U.toScheme := U.ι.isOpenEmbedding.quasiSeparatedSpace
-      have hIH : ∀ L : DCAG.Duality.quasiCoherentDerivedCategory U.toScheme,
-          DCAG.Cohomology.PerfectComplexes.IsPerfect (X := U.toScheme.toRingedSpace) L.obj →
-            IsCompactObject.{u} L :=
-        isCompactObject_of_affineCover n U.toScheme (fun i ↦ U.ι ⁻¹ᵁ V i.castSucc)
-          (fun i ↦ (hV i.castSucc).preimage_of_isOpenImmersion U.ι (by
-            rw [Scheme.Opens.opensRange_ι]
-            exact le_iSup (fun i : Fin n => V i.castSucc) i))
-          (by
-            rw [← Scheme.Hom.preimage_iSup]
-            exact Scheme.Opens.ι_preimage_self U)
-      refine isCompactObject_of_cover U hUc (A := Γ(Y, V (Fin.last n)))
-        (hV (Fin.last n)).fromSpec (fun y ↦ ?_) hIH K hK
-      have hy : y ∈ (⊤ : Y.Opens) := trivial
-      rw [← hcov, TopologicalSpace.Opens.mem_iSup] at hy
-      obtain ⟨i, hi⟩ := hy
-      refine Fin.lastCases
-        (motive := fun i ↦ y ∈ V i → y ∈ U ∨ ∃ x, (hV (Fin.last n)).fromSpec x = y)
-        (fun h ↦ Or.inr ?_) (fun j h ↦ Or.inl ?_) i hi
-      · rw [← Set.mem_range, (hV (Fin.last n)).range_fromSpec]
-        exact h
-      · exact (TopologicalSpace.Opens.mem_iSup.mpr ⟨j, h⟩ : y ∈ U)
-
-end Induction
+      obtain ⟨hVU, hU⟩ := isAffineOpen_preimage_ι_and_iSup_eq_top (fun i : Fin n ↦ V i.castSucc)
+        fun i ↦ hV i.castSucc
+      exact isCompactObject_of_isPerfect_of_cover U hUc (A := Γ(Y, V (Fin.last n)))
+        (hV (Fin.last n)).fromSpec (mem_iSup_castSucc_or_exists_fromSpec V hV hcov)
+        (isCompactObject_of_isPerfect_of_affineCover n U.toScheme _ hVU hU) K hK
 
 /-! ### Perfect objects are compact -/
 
-/-- Let `X` be a quasi-compact quasi-separated scheme and let `K` be an object of `D_QCoh(𝒪_X)`
-which is perfect as an object of `D(𝒪_X)`. Then `K` is a compact object of `D_QCoh(𝒪_X)`, with
-the direct sums tested over index types in the universe of `X`, at the locally small derived
-category `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`. -/
-@[stacks 09M1 "perfect implies compact, on a quasi-compact quasi-separated scheme, at the locally \
-small AlgebraicGeometry.Scheme.Modules.hasDerivedCategory. The opposite implication is not covered \
-here; for it on a general scheme see AlgebraicGeometry.isPerfect_of_isCompactObject, and for both \
-on an affine scheme see AlgebraicGeometry.isCompactObject_iff_isPerfect_spec_of_model"]
+/-- **Perfect objects are compact** ([Stacks, Tag 09M1], one implication): for a quasi-compact and
+quasi-separated scheme `X`, an object of `D_QCoh(𝒪_X)` that is perfect in `D(𝒪_X)` is compact, for
+direct sums indexed by types of the universe of `X`. -/
+@[stacks 09M1 "perfect implies compact"]
 theorem isCompactObject_of_isPerfect (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]
     (K : DCAG.Duality.quasiCoherentDerivedCategory X)
     (hK : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) K.obj) :
     IsCompactObject.{u} K := by
-  obtain ⟨s, hs, hX⟩ := (isCompact_iff_finite_and_eq_biUnion_affineOpens
-    (U := (⊤ : X.Opens))).mp (by rw [TopologicalSpace.Opens.coe_top]; exact isCompact_univ)
-  let t := hs.toFinset
-  let e := t.equivFin
-  refine isCompactObject_of_affineCover t.card X (fun i ↦ ((e.symm i).1 : X.Opens))
-    (fun i ↦ (e.symm i).1.2) ?_ K hK
-  rw [hX]
-  refine le_antisymm (iSup_le fun i ↦ ?_) (iSup₂_le fun W hW ↦ ?_)
-  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) ↦ (W : X.Opens)) (e.symm i).1
-      (hs.mem_toFinset.mp (e.symm i).2)
-  · exact (le_iSup (fun i ↦ ((e.symm i).1 : X.Opens)) (e ⟨W, hs.mem_toFinset.mpr hW⟩)).trans'
-      (by simp)
+  obtain ⟨n, V, hV, hX⟩ := exists_fin_affine_cover_of_isCompact (⊤ : X.Opens) isCompact_univ
+  exact isCompactObject_of_isPerfect_of_affineCover n X V hV hX K hK
 
 end DCAG.Duality.QcqsPerfect
 

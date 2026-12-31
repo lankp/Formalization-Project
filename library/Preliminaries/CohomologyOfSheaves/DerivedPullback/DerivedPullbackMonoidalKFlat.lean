@@ -2,26 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/DerivedPullbackMonoidalKFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorKFlat
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatMonoidalFunctorComparison
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackMonoidal
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackKFlatMonoidal
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComparison
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaUnitCoherence
+public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorComparison
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatMonoidalFunctorComparison
 
 /-!
-# The tensorator of derived pullback on K-flat complexes
+# The comparison of derived pullback and tensor product on K-flat complexes
 
-For a morphism of ringed spaces `f : X ⟶ Y` and K-flat complexes `K`, `L` of `𝒪_Y`-modules, the
-tensorator `Lf^*(QK ⊗ᴸ QL) ≅ Lf^*QK ⊗ᴸ Lf^*QL` of the monoidal structure
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal` is computed by the
-degreewise comparison of [Stacks, Tag 01CD]: at the standard model it is the comparison
-`DCAG.Cohomology.DerivedPullbackTensor.modelComparison` through which the isomorphism of
-[Stacks, Tag 079U] is constructed.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. For K-flat complexes `K` and `L` of
+`O_Y`-modules, the comparison `Lf^*(K ⊗^L L) ⟶ Lf^* K ⊗^L Lf^* L` of the monoidal structure of
+`Lf^*` is given by the isomorphism `f^*(K ⊗ L) ≅ f^* K ⊗ f^* L` of complexes. Hence it is the
+isomorphism `derivedPullbackTensorIso`.
+
+## Main results
+
+* `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal_δ_comp`: the comparison on
+  K-flat complexes.
+* `derivedPullbackCanonicalMonoidal_δ_eq_derivedPullbackTensorIso`:
+  the comparison is `derivedPullbackTensorIso`.
 
 ## References
 
@@ -57,12 +61,9 @@ attribute [local instance] hasDerivedCategoryModulesX hasDerivedCategoryModulesY
 /-! ### The tensorator on K-flat complexes -/
 
 attribute [local instance] CochainComplex.KFlatMonoidal.homotopyMonoidal in
-/-- **The tensorator of `Lf^*` on K-flat complexes** ([Stacks, Tag 079U]): for K-flat complexes
-`K`, `L` of `𝒪_Y`-modules, the oplax tensorator `Lf^*(QK ⊗ᴸ QL) ⟶ Lf^*QK ⊗ᴸ Lf^*QL` of
-`derivedPullbackCanonicalMonoidal`, followed by the comparisons `Lf^*QK ≅ Q(f^*K)` and the
-K-flat comparison of the derived tensor product on `X`, is the K-flat comparison on `Y` followed
-by `Lf^*Q(K ⊗ L) ≅ Q(f^*(K ⊗ L))` and the comparison of total tensor complexes of
-[Stacks, Tag 01CD]. -/
+/-- Let `K` and `L` be K-flat complexes of `O_Y`-modules. Under the isomorphisms `Lf^* M ≅ f^* M`
+for K-flat `M`, the comparison `Lf^*(K ⊗^L L) ⟶ Lf^* K ⊗^L Lf^* L` of
+`derivedPullbackCanonicalMonoidal` is the comparison `f^*(K ⊗ L) ⟶ f^* K ⊗ f^* L` of complexes. -/
 theorem derivedPullbackCanonicalMonoidal_δ_comp
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : KFlat (curriedTensor (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) K)
@@ -105,9 +106,9 @@ theorem derivedPullbackCanonicalMonoidal_δ_comp
     (DCAG.SheafOfModules.DerivedMonoidal.canonicalUnitIso Y.sheaf)
     (DCAG.SheafOfModules.DerivedMonoidal.monoidalTensorCanonicalIso X.sheaf)
     (DCAG.SheafOfModules.DerivedMonoidal.canonicalUnitIso X.sheaf)
-    (fun K L hK hL =>
+    (fun K L hK hL ↦
       (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct Y.sheaf).comparison K L hK hL)
-    (fun K L hK hL =>
+    (fun K L hK hL ↦
       (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct X.sheaf).comparison K L hK hL)
     (DCAG.SheafOfModules.DerivedMonoidal.monoidalTensorCanonicalIso_inv_app_app Y.sheaf)
     (DCAG.SheafOfModules.DerivedMonoidal.monoidalTensorCanonicalIso_hom_app_app X.sheaf)
@@ -140,7 +141,7 @@ private lemma comp_eq_of_comp_eq {C : Type*} [Category C] {S T₁ T₂ T₃ T₄
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The left comparison of [Stacks, Tag 079U] on a pair of K-flat complexes. -/
+/-- The morphism `leftComparison` at a pair of K-flat complexes. -/
 private lemma leftComparison_app_eq_aux
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : KFlat (curriedTensor (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) K)
@@ -153,12 +154,12 @@ private lemma leftComparison_app_eq_aux
           (DCAG.KFlat.modulePullback f) (kFlat_pullbackComplex f)
           (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
           (derivedPullbackKFlatIso f) (CochainComplex.KFlatMonoidal.kFlat_tensor _ hK hL) :=
-  congrArg (fun x => (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).map x ≫
+  congrArg (fun x ↦ (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).map x ≫
       (derivedPullbackNatTrans f).app _)
     ((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct Y.sheaf).toTensor_eq_comparison
       K L hK hL)
 
-/-- The right comparison of [Stacks, Tag 079U] at a pair of complexes, unfolded. -/
+/-- The morphism `rightComparison` at a pair of complexes, as a composite. -/
 private lemma rightComparison_app_eq_aux₁
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (rightComparison f).app (K, L) =
@@ -169,7 +170,7 @@ private lemma rightComparison_app_eq_aux₁
           ((pullbackComplex f).obj K) ((pullbackComplex f).obj L) ≫
         DerivedCategory.Q.map ((pullbackTensorComplexNatIso f).inv.app (K, L)) := rfl
 
-/-- The right comparison of [Stacks, Tag 079U] on a pair of K-flat complexes. -/
+/-- The morphism `rightComparison` at a pair of K-flat complexes. -/
 private lemma rightComparison_app_eq_aux
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : KFlat (curriedTensor (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) K)
@@ -190,15 +191,14 @@ private lemma rightComparison_app_eq_aux
           (kFlat_pullbackComplex f K hK) (kFlat_pullbackComplex f L hL)).hom ≫
         DerivedCategory.Q.map (Functor.LaxMonoidal.μ (pullbackComplex f) K L) :=
   (rightComparison_app_eq_aux₁ f K L).trans
-    (congrArg₂ (fun x y => _ ≫ x ≫ DerivedCategory.Q.map y)
+    (congrArg₂ (fun x y ↦ _ ≫ x ≫ DerivedCategory.Q.map y)
       ((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct
           X.sheaf).toTensor_eq_comparison
         _ _ (kFlat_pullbackComplex f K hK) (kFlat_pullbackComplex f L hL))
       (pullbackTensorComplexNatIso_inv_app_eq f (isComparisonTensorator_sheafTensor f) K L))
 
-/-- **At the standard model, the tensorator of `Lf^*` on a pair of K-flat complexes is the
-comparison `modelComparison`** through which the isomorphism of [Stacks, Tag 079U] is
-constructed. -/
+/-- For K-flat complexes `K` and `L`, the comparison of `derivedPullbackCanonicalMonoidal` is
+`modelComparison`. -/
 theorem derivedPullbackCanonicalMonoidal_δ_eq_modelComparison
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : KFlat (curriedTensor (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) K)
@@ -217,9 +217,20 @@ theorem derivedPullbackCanonicalMonoidal_δ_eq_modelComparison
         (Functor.Monoidal.δ_μ _ _ _)).trans (DerivedCategory.Q.map_id _)))).trans
       (leftComparison_app_eq_aux f K L hK hL).symm))
 
-/-- **[Stacks, Tag 079U]: at the standard model, the tensorator of the monoidal structure
-`derivedPullbackCanonicalMonoidal` of `Lf^*` is the comparison
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso`**, at every pair of objects. -/
+/-- Every object of `D(O_Y)` is isomorphic to the image of a K-flat complex. -/
+private lemma exists_kFlat_iso
+    (M : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) :
+    ∃ (P : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
+      (_ : KFlat (curriedTensor (RingedSpace.KFlatDerivedPullback.Modules Y)) P),
+      Nonempty (DerivedCategory.Q.obj P ≅ M) := by
+  obtain ⟨P, π, hP, hπ⟩ :=
+    DCAG.DerivedTensor.RingedSite.exists_kFlat_quasiIso Y.sheaf
+      (DerivedCategory.Q.objPreimage M)
+  have : IsIso (DerivedCategory.Q.map π) := (DerivedCategory.isIso_Q_map_iff_quasiIso _ π).2 hπ
+  exact ⟨P, hP, ⟨asIso (DerivedCategory.Q.map π) ≪≫ DerivedCategory.Q.objObjPreimageIso M⟩⟩
+
+/-- The comparison `Lf^*(K ⊗^L L) ⟶ Lf^* K ⊗^L Lf^* L` of the monoidal structure
+`derivedPullbackCanonicalMonoidal` is the isomorphism `derivedPullbackTensorIso`. -/
 theorem derivedPullbackCanonicalMonoidal_δ_eq_derivedPullbackTensorIso
     (K L : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) :
     @Functor.OplaxMonoidal.δ _ _
@@ -228,36 +239,26 @@ theorem derivedPullbackCanonicalMonoidal_δ_eq_derivedPullbackTensorIso
         (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
         (derivedPullbackCanonicalMonoidal f).toOplaxMonoidal K L =
       (derivedPullbackTensorIso f).hom.app (K, L) := by
-  have res : ∀ M : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y),
-      ∃ (P : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
-        (_ : KFlat (curriedTensor (RingedSpace.KFlatDerivedPullback.Modules Y)) P),
-        Nonempty (DerivedCategory.Q.obj P ≅ M) := by
-    intro M
-    obtain ⟨P, π, hP, hπ⟩ :=
-      DCAG.DerivedTensor.RingedSite.exists_kFlat_quasiIso Y.sheaf
-        (DerivedCategory.Q.objPreimage M)
-    have : IsIso (DerivedCategory.Q.map π) := (DerivedCategory.isIso_Q_map_iff_quasiIso _ π).2 hπ
-    exact ⟨P, hP, ⟨asIso (DerivedCategory.Q.map π) ≪≫ DerivedCategory.Q.objObjPreimageIso M⟩⟩
-  obtain ⟨P, hP, ⟨eK⟩⟩ := res K
-  obtain ⟨P', hP', ⟨eL⟩⟩ := res L
+  obtain ⟨P, hP, ⟨eK⟩⟩ := exists_kFlat_iso K
+  obtain ⟨P', hP', ⟨eL⟩⟩ := exists_kFlat_iso L
   refine eq_of_iso_of_natural (F := Functor.uncurry.obj
       (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf) ⋙
         DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
     (G := (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).prod
         (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f) ⋙
       Functor.uncurry.obj (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf))
-    (fun M => @Functor.OplaxMonoidal.δ _ _
+    (fun M ↦ @Functor.OplaxMonoidal.δ _ _
         (DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal Y.sheaf) _ _
         (DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal X.sheaf)
         (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
         (derivedPullbackCanonicalMonoidal f).toOplaxMonoidal M.1 M.2)
-    (fun M => (derivedPullbackTensorIso f).hom.app M)
-    (fun u => (@Functor.OplaxMonoidal.δ_natural _ _
+    (fun M ↦ (derivedPullbackTensorIso f).hom.app M)
+    (fun u ↦ (@Functor.OplaxMonoidal.δ_natural _ _
         (DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal Y.sheaf) _ _
         (DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal X.sheaf)
         (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
         (derivedPullbackCanonicalMonoidal f).toOplaxMonoidal _ _ _ _ u.1 u.2).symm)
-    (fun u => (derivedPullbackTensorIso f).hom.naturality u) (X := (DerivedCategory.Q.obj P,
+    (fun u ↦ (derivedPullbackTensorIso f).hom.naturality u) (X := (DerivedCategory.Q.obj P,
       DerivedCategory.Q.obj P')) (Y := (K, L)) (eK.prod eL) ?_
   exact (derivedPullbackCanonicalMonoidal_δ_eq_modelComparison f P P' hP hP').trans
     (DCAG.Cohomology.DerivedProjectionFormula.pullbackTensorComparison_app_q_of_kFlat

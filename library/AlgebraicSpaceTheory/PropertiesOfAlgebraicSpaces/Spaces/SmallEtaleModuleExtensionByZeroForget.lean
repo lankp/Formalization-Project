@@ -2,46 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModuleExtensionByZeroForget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZero
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAbelianExtensionByZeroStalk
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAbelianExtensionByZero
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtalePostcompSlice
 public import Preliminaries.ModulesOnSites.Sheaf.LowerShriekForgetLocalized
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackEssentiallySmall
 
 /-!
-# Extension by zero of modules and of abelian sheaves agree along an étale morphism of spaces
+# Extension by zero of modules and of abelian sheaves
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over a scheme `S`.  Extension by zero
-of `𝒪`-modules along `f` is `AlgebraicGeometry.Space.etaleModuleLowerShriek`, the left adjoint
-of étale restriction, and extension by zero of abelian sheaves is
-`AlgebraicGeometry.Space.abelianEtaleExtensionByZero`.  Forgetting the module structure does
-not commute with extension by zero for a general morphism of ringed sites, but Stacks 0798
-gives a criterion, and it applies here: every slice functor of postcomposition along an étale
-morphism is an equivalence, and the structure morphism of rings is the identity.  So the
-abelian sheaf underlying `f_!M` *is* the extension by zero of the abelian sheaf underlying `M`,
-and Equation 08GU on abelian sheaves computes the stalks of extension by zero of modules.
-The comparison is registered as an instance, so `CategoryTheory.asIso` produces the
-isomorphism of functors wherever it is wanted.
+Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`. The abelian sheaf underlying the
+extension by zero `f_! M` of an `𝒪_X`-module is the extension by zero of the abelian sheaf
+underlying `M`. This is Stacks 0798, whose condition holds since composition with `f` is an
+equivalence from the charts over a chart `W` of `X` to the charts over `W` as a chart of `Y`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_etaleLowerShriekForgetComparison`: **Stacks 0798** for
-  postcomposition along an étale morphism of algebraic spaces.
-
-## Implementation notes
-
-`AlgebraicGeometry.Space.etaleRingSheaf` is the structure sheaf of rings of the small étale
-site read with its Grothendieck topology written as `AlgebraicGeometry.Space.SmallEtale.topology`
-rather than as a projection of `AlgebraicGeometry.Space.smallEtaleRingedSite`.  The two are the
-same sheaf, but instance search does not unfold the projection, so the sheaves-of-modules API
-cannot find the continuity and adjointness instances it needs when the topology reaches it in
-projected form.  The two sheafification hypotheses are restated locally for the same reason:
-instance search commits to a sheafification instance at the wrong universe while the universe
-of the module sections is still a metavariable.
+* `AlgebraicGeometry.Space.isIso_etaleLowerShriekForgetComparison`: the comparison is an
+  isomorphism.
 
 ## References
 
@@ -60,30 +42,23 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
 
-/-- The structure sheaf of rings of the small étale site of an algebraic space, with its
-Grothendieck topology written as `AlgebraicGeometry.Space.SmallEtale.topology`. -/
-abbrev etaleRingSheaf (Z : AlgebraicSpaces B S hS) :
-    Sheaf (SmallEtale.topology B S hS Z.1) RingCat.{u} :=
-  (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)
-
-/-- **Stacks 0798** for postcomposition along an étale morphism of algebraic spaces: the
-comparison from extension by zero of the underlying abelian sheaf to the underlying abelian
-sheaf of extension by zero of modules is an isomorphism, because every slice functor of
-postcomposition is an equivalence and the structure morphism of rings is the identity. -/
+/-- For an étale morphism of algebraic spaces the comparison from the extension by zero of the
+underlying abelian sheaf to the abelian sheaf underlying the extension by zero of modules is an
+isomorphism. -/
 @[stacks 0798 "postcomposition along an étale morphism of algebraic spaces"]
 instance isIso_etaleLowerShriekForgetComparison (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     IsIso (DCAG.SheafOfModules.lowerShriekForgetComparison.{u, u}
       (smallEtalePostcomp B S hS f hf)
       (DCAG.SheafOfModules.structureMap (SmallEtale.topology B S hS X.1)
         (SmallEtale.topology B S hS Y.1) (smallEtalePostcomp B S hS f hf)
-        (etaleRingSheaf B S hS Y))) := by
+        (structureRingSheaf B S hS Y))) := by
   have hsheafify : HasWeakSheafify (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u} :=
     inferInstance
   have hbij : (SmallEtale.topology B S hS Y.1).WEqualsLocallyBijective AddCommGrpCat.{u} :=
     inferInstance
   exact DCAG.SheafOfModules.isIso_lowerShriekForgetComparison_of_sliceEquivalence
     (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
-    (smallEtalePostcomp B S hS f hf) (etaleRingSheaf B S hS Y)
+    (smallEtalePostcomp B S hS f hf) (structureRingSheaf B S hS Y)
 
 end AlgebraicGeometry.Space
 

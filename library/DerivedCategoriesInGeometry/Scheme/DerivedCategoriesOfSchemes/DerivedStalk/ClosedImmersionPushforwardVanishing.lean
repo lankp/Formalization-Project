@@ -7,7 +7,7 @@ Changed by Pat Lank: a part of the file; names of modules.
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
-public import Preliminaries.CohomologyOfSheaves.Perfect.DerivedStalk.ClosedImmersionPushforward
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ClosedEmbedding
 
 /-!
 # Derived stalks of a direct image off a closed immersion
@@ -84,7 +84,7 @@ theorem isZero_derivedStalk_derivedPushforward_of_notMemRange {Z X : Scheme.{u}}
       (isClosedEmbedding_base_toShHom i) K x hx)
     ((AlgebraicGeometry.SheafOfModules.derivedStalkFunctor
       (structureSheafRing X.toRingedSpace) x).mapIso
-      ((derivedPushforwardIsoMapDerivedCategoryOfSchemes i).app K))
+      ((derivedPushforwardIsoMapDerivedCategory i.toLRSHom.toShHom).app K))
 
 end Scheme
 

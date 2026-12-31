@@ -2,112 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SheafSymmetricAlgebra/Free.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerStalk
+public import Mathlib.Topology.Sheaves.Sheafify
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
 public import Preliminaries.ModulesOnSites.Sheaf.FreePowerSheafify
 public import Preliminaries.ModulesOnSites.Sheaf.SheafifyUnitIso
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Scheme
 public import SchemeTheory.ConstructionsOfSchemes.SymAlgebraQcohPieces.Basic
 public import SchemeTheory.MorphismsOfSchemes.AffineQcohEquivalence.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The symmetric algebra of a finite free module sheaf needs no sheafification
+# The symmetric algebra of a finite free module
 
-`AlgebraicGeometry.Scheme.Modules.symmetricAlgebra X E` is the degreewise sheafification of
-the sectionwise
-symmetric algebra of an `𝒪_X`-module `E`, and in general nothing is known about its sections.
-**For `E` finite free that sheafification is harmless**: the sectionwise degree-`k` piece of
-`Sym(𝒪_X^ι)` is already a sheaf, namely the free sheaf on the degree-`k` multidegrees, so the
-sheafification unit is an isomorphism and the sections of the degree-`k` piece over an open `U`
-are `Sym^k_{Γ(X, U)}(Γ(X, U)^ι)` on the nose.
-
-That is what makes the graded ring of homogeneous sections of `Sym(𝒪_X^ι)` over an affine open
-computable, which is the chart-level input of Tag 01OE.
+The presheaf `U ↦ Sym^k_{Γ(X, U)}(Γ(X, U)^ι)` on a scheme `X` is a sheaf for a finite set `ι`. So
+the sections of `Sym^k(𝒪_X^ι)` over every open `U` are `Sym^k_{Γ(X, U)}(Γ(X, U)^ι)`, compatibly with
+products and restriction.
 
 ## Main definitions
 
-* `DCAG.SymGraded.freePieceEquiv`: **the degreewise comparison**, the sheafification unit as a
-  linear equivalence `Sym^k_{Γ(X, U)}(Γ(𝒪_X^ι, U)) ≃ₗ Γ(Sym(𝒪_X^ι)ₖ, U)`.
-* `DCAG.SymGraded.freeSymGradedAlgebra`: `Sym(𝒪_X^ι)` as the input of the relative `Proj`
-  construction, unconditionally.
+* `freePieceEquiv`: the isomorphism from the `k`-th symmetric power of the sections of `𝒪_X^ι` over
+  `U` to the sections of `Sym^k(𝒪_X^ι)` over `U`.
+* `freeSymGradedAlgebra`: the quasi-coherent graded `𝒪_X`-algebra `Sym(𝒪_X^ι)`.
 
 ## Main results
 
-* `DCAG.SymGraded.isSheaf_symPow_free`: the sectionwise degree-`k` symmetric power of a finite
-  free module sheaf is a sheaf.
-* `DCAG.SymGraded.freePieceEquiv_one` and `DCAG.SymGraded.freePieceEquiv_mul`: the
-  comparison takes the unit to the unit and the sectionwise graded multiplication to the
-  multiplication of `Sym(𝒪_X^ι)`.
-* `DCAG.SymGraded.isQuasicoherent_freeModule` and
-  `DCAG.SymGraded.isQuasicoherentPieces_free`: a finite free module sheaf is quasi-coherent,
-  and so are the homogeneous pieces of its symmetric algebra.
-* `DCAG.SymGraded.resPiece_freePieceEquiv`: **the comparison is natural in the open**, that is,
-  it intertwines the restriction map of the sectionwise symmetric power with restriction of
-  homogeneous sections of `Sym(𝒪_X^ι)`.
-
-## Implementation notes
-
-`DCAG.SymGraded.siteGradedPiece F (k : ℤ)` and `PresheafOfModules.symPow k F` are **equal by
-`rfl`** for `k : ℕ` — both are `PresheafOfModules.ofPresheaf` of the sectionwise symmetric power
-with the semilinear restriction maps — which is what lets
-`DCAG.SheafOfModules.symPowFreeIso` be used on the pieces of `Sym(E)`. No bridge
-isomorphism is interposed.
-
-The sheaf condition is transported along that isomorphism from the free sheaf on the
-multidegrees. The sheaf-condition argument of `DCAG.SheafOfModules.symPowFreeIso` must be
-`X.ringCatSheaf.property`, the sheaf condition for the `RingCat`-valued composite, and not
-`X.sheaf.property`; with the latter the elaborator does not report a mismatch but spins to a
-`whnf` timeout.
-
-Multiplicativity is `DCAG.GradedAlgebra.sheafify_mul_unit` and the unit is
-`DCAG.GradedAlgebra.sheafify_one_eval`, so — exactly as in
-`StacksFrontier.AlgebraicGeometry.SheafSymmetricAlgebra.GlobalSections`, where the comparison was
-`AlgebraicGeometry.tilde.toOpen` instead of the sheafification unit — no induction over the
-symmetric algebra is needed.
+* `isSheaf_symPow_free`: the presheaf of `k`-th symmetric powers of a finite free module is a sheaf.
+* `freePieceEquiv_mul`: the isomorphisms `freePieceEquiv` carry products of symmetric powers to
+  products in `Sym(𝒪_X^ι)`.
+* `isQuasicoherent_freeModule`: a free module on a scheme is quasi-coherent.
+* `isQuasicoherentPieces_free`: the homogeneous parts of `Sym(𝒪_X^ι)` are quasi-coherent.
+* `resPiece_freePieceEquiv`: the isomorphisms `freePieceEquiv` commute with restriction.
 
 ## References
 
 * [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
 * [Stacks Project, Tag 01CK](https://stacks.math.columbia.edu/tag/01CK)
 * [Stacks Project, Tag 01OE](https://stacks.math.columbia.edu/tag/01OE)
-
-## Not done here
-
-**No tag is claimed.** What is here is the first two layers of the route to Tag 01OE that does
-*not* need Tag 01O3: since `DCAG.AlgebraicGeometry.RelativeProjGlue.relativeProj` is literally
-`CategoryTheory.Limits.colimit` of the chart functor, with `chart = colimit.ι` and
-`transition_comp_chart = colimit.w`, a cocone of charts gives a morphism
-`Proj_X(Sym 𝒪_X^{n+1}) ⟶ ℙⁿ_X` with no cofinality obstruction, and invertibility then follows
-from the affine case — `DCAG.SymGraded.projectiveBundleIsoProjectiveSpaceOverRing` — because
-being an isomorphism is local at the target. Three layers are still owed:
-
-* the chart-level graded ring isomorphism
-  `(freeSymGradedAlgebra ι).grading U ≅ᵍ DCAG.AlgebraicGeometry.ProjPolyChart.polyGrading
-  Γ(X, U) n` for an affine open `U`, assembled from `freePieceEquiv`, `freePieceEquiv_one`,
-  `freePieceEquiv_mul` and `SymPow.gradedMvPolynomialHom` exactly as
-  `DCAG.SymGraded.globalSectionsRingEquiv` is assembled in
-  `StacksFrontier/AlgebraicGeometry/SheafSymmetricAlgebra/GlobalSections.lean`;
-* its naturality in `U`, for which `DCAG.SheafOfModules.basisSymPowSections_map` and
-  `freeCoordBasis_map` are the inputs;
-* the cocone itself, as `Limits.pullback.lift (relativeProjToBase _) (colimit.desc _ _)` with the
-  square commuting by `terminal.hom_ext`, and the locality argument.
-
-**The obstacle in the first of those is not mathematical.** The same ring appears in three
-spellings that are definitionally equal but not syntactically interchangeable, so typeclass
-search for the module structures fails whenever a type is written by hand rather than inferred:
-`PresheafOfModules.symPow` puts its sections over
-`((sheafToPresheaf _ CommRingCat).obj X.sheaf ⋙ forget₂ CommRingCat RingCat).obj U`,
-`DCAG.SheafOfModules.freeCoordBasis` puts its basis over
-`(SheafOfModules.GradedAlgebra.ringSheafOfIsSheaf X.ringCatSheaf.property).obj.obj U`, and
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.sectionPieces` puts its sections
-over `Γ(X, U)`. That is why `DCAG.SymGraded.freePieceEquiv` below carries no type ascription —
-with one, the `Module` instance is not found. Whoever continues should settle on one spelling
-(`ringSheafOfIsSheaf X.ringCatSheaf.property`, the vocabulary `symPowFreeIso` and
-`freeCoordBasis` already share) and supply the bridges once, rather than meeting the clash
-declaration by declaration.
 -/
 
 @[expose] public noncomputable section
@@ -121,11 +58,10 @@ universe u
 
 variable {X : Scheme.{u}} (ι : Type u) [Finite ι]
 
-/-- The finite free module sheaf `𝒪_X^ι` on a scheme. -/
+/-- The free module `𝒪_X^ι` on a scheme. -/
 abbrev freeModule : X.Modules := SheafOfModules.free (R := X.ringCatSheaf) ι
 
-/-- **The sectionwise degree-`k` symmetric power of a finite free module sheaf is a sheaf**, being
-isomorphic to the free sheaf on the degree-`k` multidegrees. -/
+/-- The presheaf of `k`-th symmetric powers of a finite free module is a sheaf. -/
 theorem isSheaf_symPow_free (k : ℕ) :
     Presheaf.IsSheaf (Opens.grothendieckTopology X.carrier)
       (PresheafOfModules.symPow k (freeModule (X := X) ι).val).presheaf := by
@@ -134,14 +70,13 @@ theorem isSheaf_symPow_free (k : ℕ) :
       (DCAG.SheafOfModules.symPowFreeIso X.ringCatSheaf.property k))).mpr
     (SheafOfModules.free (R := X.ringCatSheaf) {d : ι →₀ ℕ | d.degree = k}).isSheaf
 
-/-- **The degreewise comparison.** The sheafification unit identifies the sectionwise degree-`k`
-symmetric power of `𝒪_X^ι` over an open with the sections of the degree-`k` piece of
-`Sym(𝒪_X^ι)`. -/
+/-- The isomorphism from the `k`-th symmetric power of the sections of `𝒪_X^ι` over `U` to the
+sections of `Sym^k(𝒪_X^ι)` over `U`. -/
 def freePieceEquiv (k : ℕ) (U : (Opens X.carrier)ᵒᵖ) :=
   PresheafOfModules.unitAppEquiv (𝟙 X.ringCatSheaf.obj) _ (isSheaf_symPow_free ι k) U
 
-/-- **The comparison takes the sectionwise graded multiplication to the multiplication of
-`Sym(𝒪_X^ι)`.** -/
+/-- The isomorphisms `freePieceEquiv` carry products of symmetric powers to products in
+`Sym(𝒪_X^ι)`. -/
 theorem freePieceEquiv_mul (i j : ℕ) (U : (Opens X.carrier)ᵒᵖ)
     (x : (siteGradedPiece (freeModule (X := X) ι).val (i : ℤ)).obj U)
     (y : (siteGradedPiece (freeModule (X := X) ι).val (j : ℤ)).obj U) :
@@ -150,34 +85,24 @@ theorem freePieceEquiv_mul (i j : ℕ) (U : (Opens X.carrier)ᵒᵖ)
         (freePieceEquiv ι i U x) (freePieceEquiv ι j U y) :=
   (symmetricAlgebra_mul_unit (freeModule (X := X) ι) (i : ℤ) (j : ℤ) U x y).symm
 
-/-! ### Quasi-coherence, and the bundle -/
+/-! ### Quasi-coherence -/
 
 omit [Finite ι] in
-/-- A finite free module sheaf is quasi-coherent. This is
-`DCAG.AlgebraicGeometry.AffineQcohEquivalence.isQuasicoherent_free`, made an instance. -/
+/-- A free module on a scheme is quasi-coherent. -/
 instance isQuasicoherent_freeModule : (freeModule (X := X) ι).IsQuasicoherent :=
-  DCAG.AlgebraicGeometry.AffineQcohEquivalence.isQuasicoherent_free ι
+  inferInstanceAs (SheafOfModules.free (R := X.ringCatSheaf) ι).IsQuasicoherent
 
 omit [Finite ι] in
-/-- **The homogeneous pieces of `Sym(𝒪_X^ι)` are quasi-coherent**, so the projective bundle of a
-finite free module sheaf is unconditional. -/
+/-- The homogeneous parts of `Sym(𝒪_X^ι)` are quasi-coherent. -/
 @[ega "II 4.1.1" "special case"]
 theorem isQuasicoherentPieces_free : IsQuasicoherentPieces (freeModule (X := X) ι) :=
   isQuasicoherentPieces_of_isQuasicoherent _
 
-/-- **`Sym(𝒪_X^ι)` as the input of the relative `Proj` construction.** -/
+/-- The quasi-coherent graded `𝒪_X`-algebra `Sym(𝒪_X^ι)`. -/
 abbrev freeSymGradedAlgebra : SheafGradedAlgebra X :=
   schemeSheafGradedAlgebra (freeModule (X := X) ι) (isQuasicoherentPieces_free ι)
 
-/-- **The degreewise comparison is natural in the open.** Restriction of homogeneous sections of
-`Sym(𝒪_X^ι)` along an inclusion of opens corresponds, under
-`DCAG.SymGraded.freePieceEquiv`, to the restriction map of the sectionwise degree-`k`
-symmetric power.
-
-This is naturality of the sheafification unit, and it must be stated and used in this applied
-form: `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.resPiece` and the
-restriction map of the sheafification are definitionally equal but not *cheaply* so, and both
-`rfl` and rewriting with `resPiece_apply` diverge on the equality of the two maps. -/
+/-- The isomorphisms `freePieceEquiv` commute with restriction. -/
 theorem resPiece_freePieceEquiv (k : ℕ) {U V : X.Opens} (h : U ≤ V)
     (x : (PresheafOfModules.symPow k (freeModule (X := X) ι).val).obj (op V)) :
     (freeSymGradedAlgebra ι).resPiece h k (freePieceEquiv ι k (op V) x) =

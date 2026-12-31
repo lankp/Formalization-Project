@@ -56,7 +56,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -85,7 +84,7 @@ theorem isZero_obj_of_isZero_obj_of_isEtale {T Z U : AlgebraicSpaces B S hS} {θ
     (h : ∀ M, IsZero (H₁.obj ((pushQc θ hθq.qc hθq.qs).obj M)) →
       IsZero (H₂.obj ((pushQc θ hθq.qc hθq.qs).obj M)))
     {F : (AlgebraicSpace.Dqc Z).FullSubcategory} (hF : IsZero (H₁.obj F)) : IsZero (H₂.obj F) := by
-  obtain ⟨DQ, adj, _, _⟩ := exists_isTriangulated_rightAdjoint_ι_qcohDerived B.contains_terminal Z
+  obtain ⟨DQ, adj, _, _⟩ := exists_isTriangulated_rightAdjoint_ι_qcohDerived Z
     hZqc hθq.tgtQs
   have : IsIso adj.unit := by
     have := (QcohDerived B S hS Z).full_ι
@@ -129,9 +128,9 @@ theorem isIso_pullQc_map_chi {V X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z) (hg 
     (k : V ⟶ X) (hk : IsQcqsHom k) (hZqc : IsQuasiCompactSpace B S hS Z.1)
     (hc : ∀ J : Type u, PreservesColimitsOfShape (Discrete J) (upperTimes g hg ⋙ pullQc k))
     (E F : (AlgebraicSpace.Dqc Z).FullSubcategory) : IsIso ((pullQc k).map (chi g hg E F)) := by
-  let H := quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs
+  let H := quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs hg.tgtQs
   have : H.IsTriangulated :=
-    (quasicoherentDualityAdjunction B.contains_terminal g hg.srcQc hg.srcQs
+    (quasicoherentDualityAdjunction g hg.srcQc hg.srcQs
       hg.tgtQs).isTriangulated_rightAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS k hk.qc hk.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS g hg.qc hg.qs).isTriangulated_leftAdjoint
@@ -186,9 +185,9 @@ theorem isZero_pullQc_upperTimes_iff_of_isEtale {T V X Z : AlgebraicSpaces B S h
     (z : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsZero ((pullQc k).obj ((upperTimes g hg).obj z)) ↔
       IsZero ((pullQc k).obj ((pullQc g).obj z)) := by
-  let H := quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs
+  let H := quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs hg.tgtQs
   have : H.IsTriangulated :=
-    (quasicoherentDualityAdjunction B.contains_terminal g hg.srcQc hg.srcQs
+    (quasicoherentDualityAdjunction g hg.srcQc hg.srcQs
       hg.tgtQs).isTriangulated_rightAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS k hk.qc hk.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS g hg.qc hg.qs).isTriangulated_leftAdjoint

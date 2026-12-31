@@ -5,13 +5,19 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerre
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedTensorPowersPerfect
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DqcFunctors.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Functors
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.Defs
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.DerivedTensorProductGeneral
+public import Preliminaries.CohomologyOnSites.DerivedPullback.BoundedAbovePreservation
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.DerivedTensorProduct
 public import Preliminaries.DerivedCategories.CompactObjects.ThickSubcategory
+public import Preliminaries.ModulesOnSites.Sheaf.ConstantSheafHom
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
 
 /-!
 # Perfect and pseudo-coherent objects are closed under the derived tensor product
@@ -52,8 +58,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 -- As in AxiomMath's `Spaces/Perfect/RelativelyPerfectDerivedTensor`: this instance reaches
 -- sheafification on a slice of the small étale site through universes that do not unify.
 attribute [-instance] DCAG.ConstantSheaf.hasWeakSheafify_addCommGrp_of_univLE
-attribute [local instance] RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
-  RingedSite.sliceRestrictionPreservesFiniteLimits
+attribute [local instance] RingedSite.sliceRestrictionPreservesFiniteLimits
   RingedSite.sliceRestrictionPreservesFiniteColimits
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -72,12 +77,12 @@ theorem perf_tensorObj {X : AlgebraicSpaces B S hS} {E E' : D B S hS X}
   Space.isPerfect_derivedTensorProductFunctor_obj_obj E E' hE hE'
 
 /-- Pseudo-coherent objects are closed under `⊗^L`: AxiomMath's
-`DCAG.SheafOfModules.DerivedTensorProduct.isPseudoCoherent_tensor_general` (Stacks 09J9) for the
+`DCAG.SheafOfModules.DerivedTensorProduct.isPseudoCoherent_tensor` (Stacks 09J9) for the
 small étale site of `X`. -/
 theorem isPseudoCoherent_tensorObj {X : AlgebraicSpaces B S hS} {E E' : D B S hS X}
     (hE : AlgebraicSpace.IsPseudoCoherent X E) (hE' : AlgebraicSpace.IsPseudoCoherent X E') :
     AlgebraicSpace.IsPseudoCoherent X (tensorObj E E') :=
-  DCAG.SheafOfModules.DerivedTensorProduct.isPseudoCoherent_tensor_general _
+  DCAG.SheafOfModules.DerivedTensorProduct.isPseudoCoherent_tensor _
     (smallEtaleDerivedTensorProduct B S hS X)
     (fun W ↦ DCAG.SheafOfModules.canonicalDerivedTensorProduct
       ((smallEtaleRingedSite B S hS X.1 X.2).over W)) _ _ hE hE'

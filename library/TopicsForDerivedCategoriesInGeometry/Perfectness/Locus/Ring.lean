@@ -5,11 +5,23 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Perfect.FibreCriterion.Basic
+public import Mathlib
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.ReductionModNonzerodivisor
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.TrivialIsoOfExact
+public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
+public import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
+public import Preliminaries.MoreOnAlgebra.Projective.Nakayama
+public import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Ext
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Local
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Defs
 public import Preliminaries.MoreOnAlgebra.DerivedTensorProduct.DerivedFibreKernel
 public import Preliminaries.MoreOnAlgebra.Perfect.BaseChange
-public import Preliminaries.MoreOnAlgebra.Perfect.Filtration
+public import Preliminaries.MoreOnAlgebra.Perfect.Basic
 public import Preliminaries.MoreOnAlgebra.Perfect.Local
-public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.PrincipalNeighbourhood
+public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative
 public import Preliminaries.MoreOnAlgebra.Perfect.Saturation
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTotalComp
 public import Preliminaries.MoreOnAlgebra.Tor.FlatDerivedExtensionScalars

@@ -145,7 +145,8 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek
   let ωt := RelativelyQuasiPerfect.dualizingQc f hf.isQcqsHom
   let α : ωt.obj ≅ ((upperShriek c hX.1 hX.2.1).obj
       (IntegralTransform.structureQcObj X)).obj :=
-    (Dqc Y).ι.mapIso (e.app (IntegralTransform.structureQcObj X))
+    (Dqc Y).ι.mapIso (eqToIso (RelativelyQuasiPerfect.dualizingQc_eq f hf.isQcqsHom) ≪≫
+      e.app (IntegralTransform.structureQcObj X))
   -- `f^×𝒪_X ∈ D^+_coh(Y)` (Lemma 5.15)
   have hωt : DplusCoh Y ωt.obj := dplusCoh_of_iso α.symm
     (DCAG.Duality.dplusCoh_upperShriek_obj hf c _ (structureQcObj_mem_dplusCoh hX))

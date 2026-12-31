@@ -79,7 +79,7 @@ theorem stage_le {K : Subring A} (hι : ∀ p, ι p ∈ K)
           · exact absurd ho (Nat.not_odd_iff_even.2 (he ▸ even_two_mul _))
         cases k with
         | zero => rw [γ.dpow_zero hpos]; exact one_mem _
-        | succ k => rw [h0, γ.dpow_zero_eq_zero k.succ_ne_zero]; exact zero_mem _
+        | succ k => rw [h0, dpow_zero_eq_zero γ k.succ_ne_zero]; exact zero_mem _
       · rw [γ.dpow_null hpos]
         exact zero_mem _
 

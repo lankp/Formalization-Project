@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/SmallModelDerivedInternalHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -13,41 +14,26 @@ public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategory
 public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
 
 /-!
-# The derived internal Hom of an essentially small ringed site
+# The derived internal Hom through a small model of the site
 
-Let `X` be a ringed site whose underlying category is essentially small, with morphisms and
-structure rings in `Type u` and objects possibly in a larger universe — the small étale ringed
-site of an algebraic space is the case in view. The derived internal Hom
-`AlgebraicGeometry.RingedSite.derivedSheafHomBifunctor` is constructed for ringed sites all of
-whose universes agree, so it does not apply to `X` directly. It applies to the small model
-`AlgebraicGeometry.RingedSite.smallModel X`, whose sheaves of modules are those of `X` by the
-Comparison Lemma; this file transports it back.
+Let `X` be a ringed site whose morphisms and structure sheaf lie in the universe `u` and whose
+category is essentially `u`-small. Its small model `smallModel X` is a ringed site in the universe
+`u` with an equivalent category of sheaves of modules, by the Comparison Lemma. This file transports
+the derived internal Hom of the small model to `X`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.toSmallModelDerived` and
-  `AlgebraicGeometry.RingedSite.fromSmallModelDerived` — the functors induced on derived
-  categories by the Comparison Lemma `Mod(𝒪_X) ≌ Mod(𝒪_model)`, and
-  `AlgebraicGeometry.RingedSite.fromToSmallModelDerivedIso`, the identification of their
-  composite with the identity.
-* `AlgebraicGeometry.RingedSite.smallModelDerivedSheafHom` — **the derived internal Hom
-  `R𝓗om_{𝒪_X}(-, -)` of `X`**: the derived internal Hom of the model, read through the two
-  functors.
+* `AlgebraicGeometry.RingedSite.toSmallModelDerived`,
+  `AlgebraicGeometry.RingedSite.fromSmallModelDerived`: the functors between the derived categories
+  of `X` and of its small model.
+* `AlgebraicGeometry.RingedSite.smallModelDerivedSheafHom`: the derived internal Hom `RSheafHom` of
+  `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.smallModelDerivedSheafHomStructureSheafIso` — `R𝓗om(𝒪_X, M) ≅ M`.
-* `AlgebraicGeometry.RingedSite.smallModelDerivedSheafHomHomologyIso` — the cohomology sheaves of
-  `R𝓗om_{𝒪_X}(A, B)` are the cohomology sheaves of the derived internal Hom of the model, read
-  back along the Comparison Lemma.
-
-## Implementation notes
-
-*The derived categories.* The derived category of `𝒪_X`-modules is an arbitrary
-`CategoryTheory.HasDerivedCategory` instance. The derived category of the model, which only ever
-appears inside the construction, is the standard one, `CategoryTheory.HasDerivedCategory.standard`,
-recorded once as `AlgebraicGeometry.RingedSite.smallModelHasDerivedCategory`: the computations of
-derived internal Hom out of free modules this construction is used with are stated there.
+* `AlgebraicGeometry.RingedSite.smallModelDerivedSheafHomStructureSheafIso`: `RSheafHom(O, M) ≅ M`.
+* `AlgebraicGeometry.RingedSite.smallModelDerivedSheafHomHomologyIso`: the cohomology sheaves of
+  `RSheafHom(A, B)`.
 
 ## References
 
@@ -59,6 +45,7 @@ derived internal Hom out of free modules this construction is used with are stat
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.DerivedCategoryComparisons
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 universe c u d
 
@@ -67,35 +54,35 @@ namespace AlgebraicGeometry.RingedSite
 variable (X : RingedSite.{c, u, u}) [EssentiallySmall.{u} X.C]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The derived category of the model is the standard one. -/
+/-- The derived category of the modules on the small model is the standard one. -/
 abbrev smallModelHasDerivedCategory :
     HasDerivedCategory (SheafOfModules.{u}
-      (DCAG.SheafOfModules.Tensor.ringSheaf (smallModel X).O)) :=
+      (ringSheaf (smallModel X).O)) :=
   HasDerivedCategory.standard _
 
 attribute [local instance] smallModelHasDerivedCategory
 
-/-- The Comparison Lemma is additive, being an equivalence of preadditive categories. -/
+/-- The equivalence between the modules on `X` and on its small model is additive. -/
 instance smallModelModulesEquiv_functor_additive : (smallModelModulesEquiv X).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
 
-variable [HasDerivedCategory.{d} (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
+variable [HasDerivedCategory.{d} (SheafOfModules.{u} (ringSheaf X.O))]
 
-/-- The functor `D(𝒪_X) ⥤ D(𝒪_model)` induced by the Comparison Lemma. -/
+/-- The functor from the derived category of `X` to that of its small model. -/
 abbrev toSmallModelDerived :
-    DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
+    DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) ⥤
       DerivedCategory (SheafOfModules.{u}
-        (DCAG.SheafOfModules.Tensor.ringSheaf (smallModel X).O)) :=
+        (ringSheaf (smallModel X).O)) :=
   (smallModelModulesEquiv X).functor.mapDerivedCategory
 
-/-- The functor `D(𝒪_model) ⥤ D(𝒪_X)` induced by the inverse of the Comparison Lemma. -/
+/-- The functor from the derived category of the small model to that of `X`. -/
 abbrev fromSmallModelDerived :
     DerivedCategory (SheafOfModules.{u}
-        (DCAG.SheafOfModules.Tensor.ringSheaf (smallModel X).O)) ⥤
-      DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :=
+        (ringSheaf (smallModel X).O)) ⥤
+      DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) :=
   (smallModelModulesEquiv X).inverse.mapDerivedCategory
 
-/-- Going to the model and back is the identity of `D(𝒪_X)`. -/
+/-- The composition of `toSmallModelDerived` and `fromSmallModelDerived` is the identity. -/
 def fromToSmallModelDerivedIso :
     toSmallModelDerived X ⋙ fromSmallModelDerived X ≅ 𝟭 _ :=
   (mapDerivedCategoryCompIso (smallModelModulesEquiv X).functor
@@ -103,48 +90,48 @@ def fromToSmallModelDerivedIso :
     mapDerivedCategoryIsoOfNatIso _ _ (smallModelModulesEquiv X).unitIso.symm ≪≫
     DCAG.Homology.mapDerivedCategoryIdIso
 
-/-- **The derived internal Hom `R𝓗om_{𝒪_X}(-, -)` of `X`**, contravariant in its source: the
-derived internal Hom of the small model, read through the Comparison Lemma. -/
+/-- The derived internal Hom `RSheafHom` of `X`, contravariant in the first variable: the derived
+internal Hom of the small model, transported to `X`. -/
 def smallModelDerivedSheafHom :
-    (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ⥤
-      DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
-        DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :=
+    (DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))ᵒᵖ ⥤
+      DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) ⥤
+        DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) :=
   (toSmallModelDerived X).op ⋙ derivedSheafHomBifunctor (smallModel X) ⋙
     (Functor.whiskeringLeft _ _ _).obj (toSmallModelDerived X) ⋙
       (Functor.whiskeringRight _ _ _).obj (fromSmallModelDerived X)
 
-/-- The Comparison Lemma carries the structure sheaf of `X` to the structure sheaf of the
-model. -/
+/-- The structure sheaf of `X` corresponds to the structure sheaf of the small model. -/
 def smallModelModulesEquivUnitIso :
     (smallModelModulesEquiv X).functor.obj
-        (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ≅
-      SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf (smallModel X).O) :=
+        (SheafOfModules.unit (ringSheaf X.O)) ≅
+      SheafOfModules.unit (ringSheaf (smallModel X).O) :=
   Iso.refl _
 
-/-- The functor to the model carries `𝒪_X[0]` to `𝒪_model[0]`. -/
+/-- In the derived categories the structure sheaf of `X` corresponds to the structure sheaf of the
+small model. -/
 def toSmallModelDerivedStructureSheafIso :
     (toSmallModelDerived X).obj ((DerivedCategory.singleFunctor _ 0).obj
-        (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ≅
+        (SheafOfModules.unit (ringSheaf X.O))) ≅
       derivedStructureSheaf (smallModel X) :=
   ((smallModelModulesEquiv X).functor.mapDerivedCategorySingleFunctor 0).app _ ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso (smallModelModulesEquivUnitIso X) ≪≫
     (DerivedCategory.singleFunctorIsoCompQ _ 0).app _
 
-/-- **`R𝓗om_{𝒪_X}(𝒪_X, M) ≅ M`.** -/
+/-- The isomorphism `RSheafHom(O, M) ≅ M`. -/
 def smallModelDerivedSheafHomStructureSheafIso
-    (M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
+    (M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :
     ((smallModelDerivedSheafHom X).obj (op ((DerivedCategory.singleFunctor _ 0).obj
-        (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))))).obj M ≅ M :=
+        (SheafOfModules.unit (ringSheaf X.O))))).obj M ≅ M :=
   (fromSmallModelDerived X).mapIso
       ((((derivedSheafHomBifunctor (smallModel X)).mapIso
         (toSmallModelDerivedStructureSheafIso X).op).app ((toSmallModelDerived X).obj M)).symm ≪≫
       derivedStructureSheafHomIso (smallModel X) _) ≪≫
     (fromToSmallModelDerivedIso X).app M
 
-/-- **The cohomology sheaves of `R𝓗om_{𝒪_X}(A, B)`** are those of the derived internal Hom of
-the model, read back along the Comparison Lemma. -/
+/-- The cohomology sheaves of `RSheafHom(A, B)` correspond to those of the derived internal Hom of
+the small model. -/
 def smallModelDerivedSheafHomHomologyIso (n : ℤ)
-    (A B : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
+    (A B : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :
     (DerivedCategory.homologyFunctor _ n).obj (((smallModelDerivedSheafHom X).obj (op A)).obj B) ≅
       (smallModelModulesEquiv X).inverse.obj ((DerivedCategory.homologyFunctor _ n).obj
         (((derivedSheafHomBifunctor (smallModel X)).obj

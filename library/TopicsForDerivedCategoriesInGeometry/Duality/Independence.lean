@@ -85,9 +85,9 @@ Stacks 0E55. -/
 theorem isQcqsHom_of_qcqs {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hYqs : IsQuasiSeparatedSpace Y) : IsQcqsHom f :=
-  ⟨hXqc, hXqs, hYqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hYqs hXqc
+  ⟨hXqc, hXqs, hYqs, isQuasiCompact_of_isQuasiCompactSpace B S hS Y.2 hYqs hXqc
     f.hom,
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.2 hXqs f.hom⟩
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS X.2 hXqs f.hom⟩
 
 /-- **A morphism of compactifications** `c₃ ⟶ c₁` of `f : Y ⟶ X`: a proper `q` between the
 compactifying spaces with `p₁ ∘ q = p₃` and with the square `(j₃, 𝟙_Y, q, j₁)` cartesian, i.e.
@@ -108,7 +108,7 @@ structure CompactificationHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
 quasi-separated, `Lj₃^* ∘ p₃^× ≅ Lj₁^* ∘ p₁^×` on all of `D_qc(X)`. -/
 def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     {c₃ c₁ : Compactification f} (φ : CompactificationHom c₃ c₁)
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hXN : IsNoetherian B S hS X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (hYqs : IsQuasiSeparatedSpace Y) :
     upperShriek c₃ hXN.1 hXN.2.1 ≅ upperShriek c₁ hXN.1 hXN.2.1 := by
   have hN₁ := BaseChange.isNoetherianSpace_of_isProperHom c₁.p hXN c₁.isProper_p
@@ -118,7 +118,7 @@ def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
   have hp₃ := c₃.isQcqsHom_p hXN.1 hXN.2.1
   have hqp : IsQcqsHom (φ.q ≫ c₁.p) := isQcqsHom_of_qcqs _ hN₃.1 hN₃.2.1 hXN.2.1
   have hj₁ : IsQuasiCompact B S hS c₁.j.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal c₁.space.2 hN₁.2.1 hYqc
+    isQuasiCompact_of_isQuasiCompactSpace B S hS c₁.space.2 hN₁.2.1 hYqc
       c₁.j.hom
   have hj₁f : IsFlat B S hS c₁.j.hom :=
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS c₁.isOpenImmersion_j)

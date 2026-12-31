@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Localization/Saturated/Closure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,52 +10,31 @@ public import Preliminaries.Categories.Localization.Saturated.Defs
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The smallest saturated multiplicative system containing a given one
+# The smallest saturated multiplicative system that contains a given one
 
-Let `W` be a multiplicative system on a category `C` and let `Q : C ⥤ W⁻¹C` be the
-localization functor. Consider the following classes of morphisms:
-
-* `W.invertedClosure`, written `Ŝ`, the morphisms `f` of `C` for which
-  `Q f` is an isomorphism;
-* `W.satClosure`, written `S'`, the morphisms `f` admitting `g` and `h` with
-  `W (f ≫ g)` and `W (h ≫ f)`.
-
-They coincide, that `W ≤ W.invertedClosure`, that `W.invertedClosure` is a
-saturated multiplicative system, and that it is the smallest one containing `W`; in
-particular `W.invertedClosure = W` when `W` is already saturated.
-
-The inclusion `W.satClosure ≤ W.invertedClosure` is formal: a morphism with a left and a
-right inverse in the localization is invertible there. The converse is where the calculus
-of fractions is used: writing the inverse of `Q f` as a fraction and cancelling produces
-the required partner of `f` in `W` — once on the left, using the left calculus, and once on
-the right, using the right one. That `W.invertedClosure` is again a multiplicative system is
-proved by the same device: an `invertedClosure`-morphism `s` has a `W`-partner `s ≫ p`, so
-an Ore square or a cancellation for `s` can be obtained from `W`'s own and transported back
-along `W ≤ W.invertedClosure`.
-
-Saturation — a multiplicative system satisfying MS4 — is `MorphismProperty.IsSaturated`. The
-weaker conjunction of MS1 and MS4 is `IsSaturatedMultiplicative` below; the minimality statement
-is proved for it as well, since MS4 is all that the argument uses.
+Let `W` be a multiplicative system on a category `C` with localization functor `Q : C ⥤ W⁻¹C`. The
+class `Ŝ` of the morphisms `f` such that `Q f` is an isomorphism is equal to the class `S'` of the
+morphisms `f` for which there are `g` and `h` with `f ≫ g` and `h ≫ f` in `W`. It is the smallest
+saturated multiplicative system that contains `W`.
 
 ## Main definitions
 
-* `CategoryTheory.MorphismProperty.invertedClosure`: the morphisms inverted by the localization.
-* `CategoryTheory.MorphismProperty.satClosure`: the morphisms with a `W`-partner on each side.
-* `CategoryTheory.MorphismProperty.IsSaturatedMultiplicative`: MS1 together with MS4.
+* `CategoryTheory.MorphismProperty.invertedClosure`: the class `Ŝ`
+* `CategoryTheory.MorphismProperty.satClosure`: the class `S'`
+* `CategoryTheory.MorphismProperty.IsSaturatedMultiplicative`: the conditions MS1 and MS4
 
 ## Main results
 
-* `CategoryTheory.MorphismProperty.invertedClosure_eq_satClosure`: `Ŝ = S'`.
-* `CategoryTheory.MorphismProperty.isSaturated_invertedClosure`: `Ŝ` is a saturated
-  multiplicative system.
-* `CategoryTheory.MorphismProperty.invertedClosure_le_of_isSaturated`: `Ŝ` is the smallest
-  saturated multiplicative system containing `W`.
-* `CategoryTheory.MorphismProperty.IsSaturated.invertedClosure_eq`: `Ŝ = W` when `W` is
-  saturated.
+* `CategoryTheory.MorphismProperty.invertedClosure_eq_satClosure`: `Ŝ = S'`
+* `CategoryTheory.MorphismProperty.isSaturated_invertedClosure`: `Ŝ` is a saturated multiplicative
+  system
+* `CategoryTheory.MorphismProperty.invertedClosure_le_of_isSaturated`: `Ŝ` is contained in every
+  saturated multiplicative system that contains `W`
+* `CategoryTheory.MorphismProperty.IsSaturated.invertedClosure_eq`: `Ŝ = W` if `W` is saturated
 
 ## References
 
-* [Stacks, Tag 05Q9](https://stacks.math.columbia.edu/tag/05Q9)
+* [Stacks Project, Tag 05Q9](https://stacks.math.columbia.edu/tag/05Q9)
 -/
 
 @[expose] public section
@@ -69,10 +48,7 @@ universe v u
 variable {C : Type u} [Category.{v} C]
 
 /-- A `MorphismProperty` `W` is multiplicative (MS1) and satisfies the saturation axiom
-MS4: whenever `f ≫ g ∈ W` and `g ≫ h ∈ W` for composable `f, g, h`, also `g ∈ W`.
-
-This is weaker than `IsSaturated`, which asks for a full multiplicative system, i.e. also the
-Ore and cancellation conditions MS2 and MS3. -/
+MS4: whenever `f ≫ g ∈ W` and `g ≫ h ∈ W` for composable `f, g, h`, also `g ∈ W`. -/
 structure IsSaturatedMultiplicative (W : MorphismProperty C) : Prop
     extends W.IsMultiplicative where
   /-- MS4: if `f ≫ g` and `g ≫ h` lie in `W`, so does `g`. -/
@@ -85,12 +61,12 @@ lemma IsSaturated.isSaturatedMultiplicative {W : MorphismProperty C} (hW : IsSat
     IsSaturatedMultiplicative W :=
   { hW.isMultiplicative with mem_of_comp_mem_comp := hW.mem_of_comp_mem_comp }
 
-/-- `Ŝ`: the morphisms of `C` that become isomorphisms in `W.Localization`. -/
+/-- The class of the morphisms of `C` that become isomorphisms in `W.Localization`. -/
 @[sga "4 XVII 5.5.4.1" "partial", sga "5 V 2.4.5" "more general"]
 def invertedClosure (W : MorphismProperty C) : MorphismProperty C :=
   (MorphismProperty.isomorphisms _).inverseImage W.Q
 
-/-- A morphism lies in `Ŝ` exactly when `Q` sends it to an isomorphism. -/
+/-- A morphism `f` lies in `W.invertedClosure` if and only if `Q f` is an isomorphism. -/
 lemma mem_invertedClosure_iff (W : MorphismProperty C) {X Y : C} (f : X ⟶ Y) :
     W.invertedClosure f ↔ IsIso (W.Q.map f) := by
   rw [invertedClosure, inverseImage_iff, isomorphisms.iff]
@@ -98,7 +74,7 @@ lemma mem_invertedClosure_iff (W : MorphismProperty C) {X Y : C} (f : X ⟶ Y) :
 /-- `S'`: the morphisms `f` admitting both a left witness `g` with `f ≫ g ∈ W` and a right
 witness `h` with `h ≫ f ∈ W`. -/
 def satClosure (W : MorphismProperty C) : MorphismProperty C :=
-  fun X Y f => (∃ (Z : C) (g : Y ⟶ Z), W (f ≫ g)) ∧ (∃ (T : C) (h : T ⟶ X), W (h ≫ f))
+  fun X Y f ↦ (∃ (Z : C) (g : Y ⟶ Z), W (f ≫ g)) ∧ (∃ (T : C) (h : T ⟶ X), W (h ≫ f))
 
 /-- A morphism with both a right- and a left-inverse is an isomorphism. -/
 private lemma isIso_of_left_and_right_inverse {D : Type*} [Category D]
@@ -172,19 +148,19 @@ private lemma exists_precomp_mem_of_isIso_Q_map
 variable (W : MorphismProperty C)
     [W.HasLeftCalculusOfFractions] [W.HasRightCalculusOfFractions]
 
-/-- `Ŝ = S'`: a morphism becomes invertible in the localization exactly
-when it has a `W`-partner on each side. -/
+/-- A morphism `f` becomes an isomorphism in the localization if and only if there are `g` and `h`
+with `f ≫ g` and `h ≫ f` in `W`. -/
 @[stacks 05Q9]
 theorem invertedClosure_eq_satClosure : W.invertedClosure = W.satClosure := by
   ext X Y f
-  exact ⟨fun hf => ⟨exists_postcomp_mem_of_isIso_Q_map W f hf,
+  exact ⟨fun hf ↦ ⟨exists_postcomp_mem_of_isIso_Q_map W f hf,
     exists_precomp_mem_of_isIso_Q_map W f hf⟩, isIso_Q_map_of_satClosure W f⟩
 
 omit [W.HasLeftCalculusOfFractions] [W.HasRightCalculusOfFractions] in
 /-- `W ≤ Ŝ`: every morphism of `W` is inverted by `Q`. -/
 @[stacks 05Q9]
 theorem le_invertedClosure : W ≤ W.invertedClosure :=
-  fun _ _ f hf => Localization.inverts W.Q W f hf
+  fun _ _ f hf ↦ Localization.inverts W.Q W f hf
 
 omit [W.HasLeftCalculusOfFractions] [W.HasRightCalculusOfFractions] in
 /-- `Ŝ` is multiplicative and satisfies MS4. -/
@@ -255,8 +231,8 @@ theorem hasRightCalculusOfFractions_invertedClosure :
       MorphismProperty.HasRightCalculusOfFractions.ext (W := W) f₁ f₂ (s ≫ p) hp hu
     exact ⟨X', t, le_invertedClosure W t ht, hft⟩
 
-/-- `Ŝ` is itself a saturated multiplicative system: it has a left and a right calculus of
-fractions and satisfies MS4. -/
+/-- The class of the morphisms that become isomorphisms in the localization is a saturated
+multiplicative system. -/
 @[stacks 05Q9]
 theorem isSaturated_invertedClosure : IsSaturated W.invertedClosure where
   hasLeftCalculusOfFractions := hasLeftCalculusOfFractions_invertedClosure W

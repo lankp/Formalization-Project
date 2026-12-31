@@ -2,111 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartTransitionCompatibility.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ChartIdealPowerFactorIso
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentHomColimitChartTransport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartHomEquivComponent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartPushBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.IdealComplementChartOpen
 public import Preliminaries.Categories.EqToHomAbsorption
 
 /-!
-# Transitions, slice objects and charts over a chart of the complement
-
-Let `X` be an algebraic space over a scheme `S` of a big fppf site `B`, let `ℐ ⊆ 𝒪_X` be a
-quasi-coherent sheaf of ideals, let `𝒢` be an `𝒪_X`-module and let `A` be an étale scheme chart
-of `X`.  This file supplies three identifications that the descent of the chart half of
-[Stacks, Tag 07UM] consumes and that nothing in the tree provides.
-
-The first is the compatibility of `AlgebraicGeometry.Space.chartPushFactor` with the transition
-maps of the two filtrations it compares: raising the exponent from `k` to `n` and then factoring
-is factoring and then raising the exponent.  With it the chart-level direct system
-`k ↦ Hom(ℐᵏ𝒢|_A, ℱ|_A)` and the direct system of the first display of [Stacks, Tag 01YB] on the
-chart's scheme are identified *as direct systems*, not merely degreewise — which is what step 3
-of [Stacks, Tag 07UM] needs, the transition maps being precomposition with monomorphisms and so
-not injective.
-
-The second is the identification of the two spellings of the object of the slice of the small
-étale site of `X` at `A` which a Zariski open `V` of the chart's scheme cuts out:
-`AlgebraicGeometry.Space.openChartOfComparisonOver`, at which the component formula
-`AlgebraicGeometry.Space.chartSectionsLinearEquiv_chartSchemeModuleHomEquiv_apply` is stated,
-and `Over.mk (openChartInclusion … A V)`, which is the shape the relocalization statements of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ChartPushBaseChange.lean` produce.
-
-The third is a restatement of the fact that an étale chart of `X` admitting a morphism to the
-chart of `X` underlying a chart of `U = X ∖ V(ℐ)` is itself the chart of `X` underlying a chart
-of `U`.
+# The inclusions `ℐⁿ𝒢 ⟶ ℐᵏ𝒢` at a chart
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartPushHomOfLE` is the chart restriction of the inclusion
-  `ℐⁿ𝒢 ⟶ ℐᵏ𝒢`, the transition map of the chart-level filtration.
+* `chartPushHomOfLE`: the restriction of `ℐⁿ𝒢 ⟶ ℐᵏ𝒢` to the scheme of a chart.
 
 ## Main results
 
-* `DCAG.CategoryTheory.over_ext` and `DCAG.CategoryTheory.over_ext_of_faithful`: two objects
-  of a slice category with equal sources and matching structural morphisms are equal, the second
-  testing the structural morphisms through a faithful functor.
-* `AlgebraicGeometry.Space.chartPushFactor_comp_idealPowSmulMap`: **the factorization of the
-  chart restriction of `ℐᵏ𝒢 ⟶ 𝒢` commutes with the transition maps of the two filtrations.**
-* `AlgebraicGeometry.Space.openChartOfComparisonOver_eq`: **the object of the slice at `A` cut
-  out by a Zariski open of the chart's scheme is the chart that open cuts out, with the inclusion
-  as its structural morphism.**
-* `AlgebraicGeometry.Space.exists_pc_eq_of_over`: **an étale chart of `X` over the chart of `X`
-  underlying a chart of `U = X ∖ V(ℐ)` is itself the chart of `X` underlying a chart of `U`.**
-
-## Implementation notes
-
-**The transition compatibility is proved by cancelling the inclusion of the subsheaf.**  Both
-sides are factorizations through `Iᵏ` times the chart restriction of `𝒢` of one and the same
-morphism, namely the chart restriction of `ℐⁿ𝒢 ⟶ 𝒢`, so composing with
-`DCAG.AlgebraicGeometry.IdealPowerColimit.submoduleι` — a monomorphism — reduces the statement
-to `AlgebraicGeometry.Space.chartPushFactor_comp_ι`,
-`DCAG.AlgebraicGeometry.IdealPower.idealPowerMultipleMap_comp_ι` and the functoriality of the
-pushforward applied to `AlgebraicGeometry.Space.idealPowModuleHomOfLE_comp_ι`.  Every equation is
-passed to a `congrArg` rather than rewritten: the two filtrations live in
-`AlgebraicGeometry.Scheme.Modules` and in `CategoryTheory.SheafOfModules`, whose `Category`
-instances are definitionally equal but not syntactically so, and a rewrite there reports a
-missing pattern.
-
-**The slice identification is tested through a faithful functor, and at the scheme level.**  The
-two objects have equal sources by
-`AlgebraicGeometry.Space.openChart_eq_chartLocalization_opensObj`, so the structural morphisms
-differ by a `CategoryTheory.eqToHom`, and that `eqToHom` is absorbed by
-`CategoryTheory.eqToHom_comp_of_refl` — which needs its source and target to be *definitionally*
-equal.  They are at the level of schemes, where the only discrepancy is
-`CategoryTheory.Functor.map_preimage` for the inclusion of the size-bounded category of schemes;
-one layer up, in the big fppf site, absorbing the same `eqToHom` exhausts the heartbeat budget.
-`DCAG.CategoryTheory.over_ext_of_faithful` therefore states the hypothesis with the faithful
-functor `SmallEtale.toOver … ⋙ BigFppfOver.toScheme …` already applied.
-
-**The component transport is made on a section.**  The sections of a module on the slice over the
-two spellings are modules over two different rings, so an equality of the two objects of the site
-does not give an equality of `CategoryTheory.ModuleCat` objects and there is no `eqToHom` to
-compose with.  `DCAG.SheafOfModules.val_app_hom_apply_congr` is therefore stated on an element,
-where both transports are `cast`s along equalities of types and `Eq.mpr` on the object equality
-finishes.
-
-**`AlgebraicGeometry.Space.exists_pc_eq_of_over` duplicates a `private` declaration.**  It is
-`exists_pc_eq` of
-`library/AlgebraicSpaceTheory/CohomologyOfAlgebraicSpaces/Spaces/CoherentHomColimitInjective.lean`,
-which is `private` there
-and therefore cannot be imported.  The public *equality*
-`AlgebraicGeometry.Space.exists_pc_eq_openChart` is a different statement: it produces a chart of
-`U` for a Zariski open of a chart's scheme lying off the support, whereas this produces one for an
-arbitrary chart of `X` over a chart of `U`.
-
-No declaration here carries a `stacks` tag: these are inputs to the reduction of [Stacks, Tag
-07UM] to a chart, not an assertion of any tag.
+* `CategoryTheory.over_ext`: equality of objects of a slice.
+* `chartPushFactor_comp_idealPowSmulMap`: `chartPushFactor` commutes with the inclusions.
+* `openChartOfComparisonOver_eq`: the object of the slice at an open of the chart's scheme.
 
 ## References
 
-* [Stacks Project, Tag 01YB](https://stacks.math.columbia.edu/tag/01YB)
-* [Stacks Project, Tag 03EC](https://stacks.math.columbia.edu/tag/03EC)
-* [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
-* [Stacks Project, Tag 07UM](https://stacks.math.columbia.edu/tag/07UM)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01YB, 07UM
 -/
 
 @[expose] public noncomputable section
@@ -119,10 +39,8 @@ namespace DCAG.CategoryTheory
 
 universe v₁ u₁ v₂ u₂
 
-/-- **Two objects of a slice category with equal sources and matching structural morphisms are
-equal.**  The structural morphisms are compared after the transport along the equality of the
-sources, which is all the comparison there is: the remaining field of a slice object lives in
-`PUnit`. -/
+/-- Two objects of a slice are equal if their sources are equal and their structure morphisms
+correspond. -/
 theorem over_ext {C : Type u₁} [Category.{v₁} C] {A : C}
     {U V : CategoryTheory.Over A} (h : U.left = V.left) (hw : U.hom = eqToHom h ≫ V.hom) :
     U = V := by
@@ -134,10 +52,8 @@ theorem over_ext {C : Type u₁} [Category.{v₁} C] {A : C}
     rw [hfg]
   exact key h U.hom V.hom hw
 
-/-- **`DCAG.CategoryTheory.over_ext` with the structural morphisms compared through a faithful
-functor.**  The point is *where* the transport is absorbed: an `eqToHom` between two objects that
-are only definitionally equal is absorbed by `CategoryTheory.eqToHom_comp_of_refl`, and whether
-that definitional check is affordable depends on the category it is made in. -/
+/-- Two objects of a slice are equal if their sources are equal and their structure morphisms
+correspond under a faithful functor. -/
 theorem over_ext_of_faithful {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     (Fu : C ⥤ D) [Fu.Faithful] {A : C} {U V : CategoryTheory.Over A}
     (h : U.left = V.left)
@@ -153,10 +69,9 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
-/-! ### The transition maps of the chart-level filtration -/
+/-! ### The inclusions `ℐⁿ𝒢 ⟶ ℐᵏ𝒢` at a chart -/
 
-/-- The chart restriction of the inclusion `ℐⁿ𝒢 ⟶ ℐᵏ𝒢`, which is the transition map of the
-direct system `k ↦ Hom(ℐᵏ𝒢|_A, ℱ|_A)` at the chart. -/
+/-- The restriction of the inclusion `ℐⁿ𝒢 ⟶ ℐᵏ𝒢` to the scheme of a chart. -/
 abbrev chartPushHomOfLE (I : IdealSheaves B S hS X.1 X.2)
     (G : Modules.{u, u} B S hS X.1 X.2) (A : SmallEtale B S hS X.1) {k n : ℕ} (h : k ≤ n) :
     chartPush B S hS X (idealPowModule I n G) A ⟶
@@ -164,13 +79,8 @@ abbrev chartPushHomOfLE (I : IdealSheaves B S hS X.1 X.2)
   (SheafOfModules.pushforward.{u} (chartComparisonRingMap B S hS X A)).map
     (idealPowModuleHomOfLE I G h)
 
-/-- **The factorization of the chart restriction of `ℐᵏ𝒢 ⟶ 𝒢` commutes with the transition maps
-of the two filtrations.**  Factoring at `n` and then lowering the exponent to `k` on the chart's
-scheme is lowering it on `X` and then factoring at `k`.
-
-This is what identifies the chart-level direct system `k ↦ Hom(ℐᵏ𝒢|_A, ℱ|_A)` with the direct
-system of the first display of [Stacks, Tag 01YB] on the chart's scheme *as a direct system*; the
-degreewise identification is `AlgebraicGeometry.Space.chartPushFactorIso`. -/
+/-- The morphisms `chartPushFactor` commute with the inclusions `ℐⁿ𝒢 ⟶ ℐᵏ𝒢` and `Iⁿ · 𝒢|_A ⟶ Iᵏ ·
+𝒢|_A`. -/
 theorem chartPushFactor_comp_idealPowSmulMap (I : IdealSheaves B S hS X.1 X.2)
     (hIc : IsCartesianOnAffineCharts I.toSheafOfModules)
     (G : Modules.{u, u} B S hS X.1 X.2)
@@ -201,16 +111,9 @@ theorem chartPushFactor_comp_idealPowSmulMap (I : IdealSheaves B S hS X.1 X.2)
       (idealSheafDataOfChart B S hS X I hIc A) k (chartPush B S hS X G A)))).mp ?_
   rw [Category.assoc, Category.assoc, hι, chartPushFactor_comp_ι, chartPushFactor_comp_ι, hmap]
 
-/-! ### The two spellings of the slice object cut out by a Zariski open -/
+/-! ### The object of the slice at an open of the chart's scheme -/
 
-/-- **The object of the slice of the small étale site of `X` at a chart which a Zariski open of
-the chart's scheme cuts out is the chart that open cuts out, with the inclusion as its structural
-morphism.**
-
-The sources agree by `AlgebraicGeometry.Space.openChart_eq_chartLocalization_opensObj`, and the
-structural morphisms agree after that transport: tested at the level of schemes, both are the
-inclusion of the open, one through `CategoryTheory.Functor.preimage` and the other through
-`CategoryTheory.yonedaEquiv`. -/
+/-- The object of the slice at a chart that belongs to an open of the chart's scheme. -/
 theorem openChartOfComparisonOver_eq (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens) :
     openChartOfComparisonOver B S hS X A V =
       Over.mk (openChartInclusion B S hS X.1 A V) := by
@@ -219,21 +122,7 @@ theorem openChartOfComparisonOver_eq (A : SmallEtale B S hS X.1) (V : (chartSche
     (openChart_eq_chartLocalization_opensObj B S hS X A V) ?_
   refine Eq.trans ?_ (CategoryTheory.eqToHom_comp_of_refl _ _).symm
   refine Eq.trans ?_ (toScheme_map_toOver_map_openChartInclusion B S hS X.1 A V).symm
-  exact congrArg (fun f => (BigFppfOver.toScheme B S hS).map f) (yonedaEquiv_yoneda_map _)
-
-/-! ### Charts of `X` lying over a chart of the complement -/
-
-/-- **An étale chart of `X` admitting a morphism to the chart of `X` underlying a chart of
-`U = X ∖ V(ℐ)` is itself the chart of `X` underlying a chart of `U`.**
-
-The structure morphism of the smaller chart factors through the subfunctor cut out by `U`,
-because it factors through the structure morphism of the larger one; the factored morphism is
-again a representable étale chart because the inclusion of `U` is a monomorphism.
-
-This is an alias of `exists_pc_eq` of
-`library/AlgebraicSpaceTheory/CohomologyOfAlgebraicSpaces/Spaces/CoherentHomColimitInjective.lean`.
--/
-alias exists_pc_eq_of_over := AlgebraicGeometry.Space.exists_pc_eq
+  exact congrArg (fun f ↦ (BigFppfOver.toScheme B S hS).map f) (yonedaEquiv_yoneda_map _)
 
 end AlgebraicGeometry.Space
 

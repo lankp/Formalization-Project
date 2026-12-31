@@ -96,8 +96,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -154,6 +152,23 @@ pullback of the morphism underlying `φ`. -/
     {E F : (Dqc Y).FullSubcategory} (φ : E ⟶ F) :
     ((pullQcP f).map φ).hom = ((tensorPullPushData B S hS).pull f).map φ.hom := rfl
 
+/-- `Lf^*` on `D_qc` commutes with the shifts. -/
+instance instCommShiftPullQcP {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
+    (pullQcP f).CommShift ℤ :=
+  inferInstanceAs ((pullQc f).CommShift ℤ)
+
+/-- `Lf^*` on `D_qc` is additive. -/
+instance instAdditivePullQcP {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
+    (pullQcP f).Additive where
+  map_add {_ _ φ ψ} := ObjectProperty.hom_ext _ ((pull f).map_add (f := φ.hom) (g := ψ.hom))
+
+/-- A morphism of `D_qc(Y)` becomes invertible under `Lf^* : D_qc(Y) ⥤ D_qc(X)` if and only if the
+morphism of `D(𝒪_Y)` underlying it becomes invertible under `Lf^*`. -/
+lemma isIso_pullQcP_map_iff {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+    {E F : (Dqc Y).FullSubcategory} (φ : E ⟶ F) :
+    IsIso ((pullQcP f).map φ) ↔ IsIso ((pull f).map φ.hom) :=
+  (isIso_iff_of_reflects_iso ((pullQcP f).map φ) (Dqc X).ι).symm
+
 /-- `Rf_* : D_qc(X) ⥤ D_qc(Y)` for `f` quasi-compact and quasi-separated (the restriction of
 `(tensorPullPushData B S hS).push f`). -/
 def pushQcP {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hqc : IsQuasiCompact B S hS f.hom)
@@ -173,6 +188,14 @@ morphism `φ` of `D_qc(X)`, is the derived pushforward of the morphism underlyin
     (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
     {E F : (Dqc X).FullSubcategory} (φ : E ⟶ F) :
     ((pushQcP f hqc hqs).map φ).hom = ((tensorPullPushData B S hS).push f).map φ.hom := rfl
+
+/-- For `f` quasi-compact and quasi-separated and `E ∈ D_qc(X)`, the object `Rf_*E` of `D_qc(Y)` is
+zero if and only if the derived pushforward of the object underlying `E` is zero. -/
+lemma isZero_pushQcP_obj_iff {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+    (hqc : IsQuasiCompact B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
+    (E : (Dqc X).FullSubcategory) :
+    IsZero ((pushQcP f hqc hqs).obj E) ↔ IsZero ((push f).obj E.obj) :=
+  ⟨fun h ↦ (Dqc Y).ι.map_isZero h, fun h ↦ IsZero.of_full_of_faithful_of_isZero (Dqc Y).ι _ h⟩
 
 /-- `Lf^* ⊣ Rf_*` on `D_qc`, with the unit and counit of the adjunction on `D(𝒪)`. -/
 def adjQc {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hqc : IsQuasiCompact B S hS f.hom)
@@ -432,8 +455,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

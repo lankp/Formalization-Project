@@ -2,54 +2,61 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/PushedForwardBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
+public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
+public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
+public import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+public import Preliminaries.ModulesOnSites.LocallyRingedSites.Morphisms
+public import Mathlib.CategoryTheory.LocallyCartesianClosed.Over
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Sites.Continuous.PullbackOfRepresentable
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ProjectionFormula
 
 /-!
-# A pushed-forward base change map, through the projection formula
+# The direct image of a base change map and the projection formula
 
-Consider a commutative square of categories
-
-```
-     Lf
-  S ---→ T
-Lg |     | Lg'
-   v     v
-  S' --→ T'
-     Lf'
-```
-
-all four functors having right adjoints, with bifunctors `A, B, A', B'` on the four corners and
-comparisons `αf, αf', αg, αg'` along the four functors, compatible around the square. Write
-`J = Rg(𝟙')` and `J' = Rg'(𝟙'')` for units `𝟙'` of `S'` and `𝟙''` of `T'`. Then `Rg` applied to
-the base change map `bc_K : Lg(Rf K) ⟶ Rf'(Lg' K)` is identified with the projection-formula map
-of `Lf ⊣ Rf` at `(K, J)`: the square
+Let `Lf : S ⥤ T`, `Lg : S ⥤ S'`, `Lg' : T ⥤ T'` and `Lf' : S' ⥤ T'` be the functors of a commutative
+square, with right adjoints, and let `A, B, A', B'` be bifunctors on `S, T, S', T'` with compatible
+comparisons along the four functors. Let `𝟙'` and `𝟙''` be units of `A'` and `B'`, and let
+`J = Rg 𝟙'` and `J' = Rg' 𝟙''`. Then `Rg` of the base change map `Lg(Rf K) ⟶ Rf'(Lg' K)` is given by
+the projection formula map of `f` at `(K, J)`:
 
 ```
-  A(Rf K, J) ----Φ----> Rg(Lg(Rf K)) --Rg bc_K--> Rg(Rf'(Lg' K)) --ψ--> Rf(Rg'(Lg' K))
-      |                                                                      ^
-      | projection formula of f                                              | Rf(Φ')
-      v                                                                      |
-  Rf(B(K, Lf J)) ---------------------Rf(B(1, τ))----------------------> Rf(B(K, J'))
+A(Rf K, J) ----Φ----> Rg(Lg(Rf K)) --------> Rg(Rf'(Lg' K)) ---ψ---> Rf(Rg'(Lg' K))
+    |                                                                      ^
+    | projection formula of f                                              | Rf(Φ')
+    v                                                                      |
+Rf(B(K, Lf J)) -----------------------Rf(B(K, τ))--------------------> Rf(B(K, J'))
 ```
 
-commutes, where `Φ` and `Φ'` are the projection-formula maps of `g` and `g'` at the unit,
-`τ : Lf J ⟶ J'` is the base change map of the transposed square at `𝟙'`, and `ψ` is the
-conjugate of the identification of the two composites around the square. This is the coherence
-behind the proof of [Stacks, Tag 08IB] over an affine base.
+Here `Φ` and `Φ'` are the projection formula maps of `g` and `g'` at the units, `τ : Lf J ⟶ J'` is
+the base change map of the transposed square at `𝟙'`, and `ψ` is the comparison of the composite
+right adjoints.
 
 ## Main definitions
 
-* `DCAG.CategoryTheory.BaseChange.unitProjection` — `Φ_M : A(M, Rg 𝟙') ⟶ Rg(Lg M)`.
-* `DCAG.CategoryTheory.BaseChange.pushforwardSquare` — `ψ : Rf' ⋙ Rg ⟶ Rg' ⋙ Rf`.
-* `DCAG.CategoryTheory.BaseChange.transposedUnitBaseChange` — `τ : Lf(Rg 𝟙') ⟶ Rg' 𝟙''`.
+* `DCAG.CategoryTheory.BaseChange.unitProjection`: the map `Φ_M : A(M, Rg 𝟙') ⟶ Rg(Lg M)`
+* `DCAG.CategoryTheory.BaseChange.pushforwardSquare`: the map `ψ : Rf' ⋙ Rg ⟶ Rg' ⋙ Rf`
+* `DCAG.CategoryTheory.BaseChange.transposedUnitBaseChange`: the map `τ : Lf(Rg 𝟙') ⟶ Rg' 𝟙''`
 
 ## Main results
 
-* `DCAG.CategoryTheory.BaseChange.unitProjection_comp_map_comp_pushforwardSquare` — the square.
+* `DCAG.CategoryTheory.BaseChange.unitProjection_comp_map_comp_pushforwardSquare`: the diagram
+  commutes
+
+## References
+
+* [Stacks Project, Tag 08IB](https://stacks.math.columbia.edu/tag/08IB)
 -/
 
 @[expose] public section
@@ -68,8 +75,8 @@ variable {S : Type*} {T : Type*} {S' : Type*} {T' : Type*}
   (adjf : Lf ⊣ Rf) (adjf' : Lf' ⊣ Rf') (adjg : Lg ⊣ Rg) (adjg' : Lg' ⊣ Rg')
   (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc)
 
-/-- **The comparison of the right adjoints of the two composites around the square**,
-`Rg ∘ Rf' ⟶ Rf ∘ Rg'`: the conjugate of the inverse identification `Lf ⋙ Lg' ⟶ Lg ⋙ Lf'`. -/
+/-- The natural transformation `Rf' ⋙ Rg ⟶ Rg' ⋙ Rf`: the conjugate of the isomorphism
+`Lf ⋙ Lg' ⟶ Lg ⋙ Lf'`. -/
 def pushforwardSquare : Rf' ⋙ Rg ⟶ Rg' ⋙ Rf :=
   conjugateEquiv (adjg.comp adjf') (adjf.comp adjg') (squareCompositeIso eg ef).inv
 
@@ -82,9 +89,8 @@ section Unit
 variable (A' : S' × S' ⥤ S') (A : S × S ⥤ S) (αg : A ⋙ Lg ⟶ Lg.prod Lg ⋙ A')
   (o' : S') (ρ' : Functor.prod' (𝟭 S') ((Functor.const S').obj o') ⋙ A' ⟶ 𝟭 S')
 
-/-- **The projection-formula map of `Lg ⊣ Rg` at the unit**, `A(M, Rg 𝟙') ⟶ Rg(Lg M)`: the
-adjoint transpose of the comparison `Lg(A(M, Rg 𝟙')) ⟶ A'(Lg M, Lg Rg 𝟙')` followed by the counit
-in the second factor and the unit constraint `A'(N, 𝟙') ⟶ N`. -/
+/-- The projection formula map `A(M, Rg 𝟙') ⟶ Rg(Lg M)` of `Lg ⊣ Rg` at the unit: the transpose of
+`Lg(A(M, Rg 𝟙')) ⟶ A'(Lg M, Lg Rg 𝟙') ⟶ A'(Lg M, 𝟙') ⟶ Lg M`. -/
 def unitProjection (M : S) : A.obj (M, Rg.obj o') ⟶ Rg.obj (Lg.obj M) :=
   adjg.homEquiv _ _ (αg.app (M, Rg.obj o') ≫ A'.map (𝟙 (Lg.obj M) ×ₘ adjg.counit.app o') ≫
     ρ'.app (Lg.obj M))
@@ -97,6 +103,14 @@ theorem homEquiv_symm_unitProjection (M : S) :
       αg.app (M, Rg.obj o') ≫ A'.map (𝟙 (Lg.obj M) ×ₘ adjg.counit.app o') ≫
         ρ'.app (Lg.obj M) :=
   Equiv.symm_apply_apply _ _
+
+/-- `Lg` of `Φ_M` followed by the counit is the comparison `Lg(A(M, Rg 𝟙')) ⟶ A'(Lg M, Lg Rg 𝟙')`
+followed by the counit in the second factor and the unit constraint. -/
+private theorem map_unitProjection_comp_counit (M : S) :
+    Lg.map (unitProjection adjg A' A αg o' ρ' M) ≫ adjg.counit.app (Lg.obj M) =
+      αg.app (M, Rg.obj o') ≫ A'.map (𝟙 (Lg.obj M) ×ₘ adjg.counit.app o') ≫
+        ρ'.app (Lg.obj M) := by
+  rw [← homEquiv_symm_unitProjection adjg A' A αg o' ρ' M, Adjunction.homEquiv_counit]
 
 /-- `Φ` is natural in its argument. -/
 theorem unitProjection_naturality {M M' : S} (h : M ⟶ M') :
@@ -143,6 +157,42 @@ theorem ext_of_comp_counit {X : S} {W : T'} (x y : X ⟶ Rf.obj (Rg'.obj W))
   apply (adjg'.homEquiv _ _).symm.injective
   simpa only [Adjunction.homEquiv_counit] using h
 
+/-- The adjunct of the left-hand composite of the square, with `Φ` and the base change map replaced
+by the maps that define them. -/
+private theorem lhs_adjunct_eq (K : T) :
+    Lg'.map (Lf.map (unitProjection adjg A' A αg o' ρ' (Rf.obj K) ≫
+        Rg.map (map adjf adjf' eg ef K) ≫
+          (pushforwardSquare adjf adjf' adjg adjg' eg ef).app (Lg'.obj K)) ≫
+        adjf.counit.app _) ≫ adjg'.counit.app (Lg'.obj K) =
+      (squareCompositeIso eg ef).inv.app (A.obj (Rf.obj K, Rg.obj o')) ≫
+        Lf'.map (αg.app (Rf.obj K, Rg.obj o')) ≫
+        Lf'.map (A'.map (𝟙 (Lg.obj (Rf.obj K)) ×ₘ adjg.counit.app o')) ≫
+        Lf'.map (ρ'.app (Lg.obj (Rf.obj K))) ≫
+        (squareCompositeIso eg ef).hom.app (Rf.obj K) ≫ Lg'.map (adjf.counit.app K) := by
+  let x := unitProjection adjg A' A αg o' ρ' (Rf.obj K) ≫ Rg.map (map adjf adjf' eg ef K)
+  have hψ : Lg'.map (Lf.map ((pushforwardSquare adjf adjf' adjg adjg' eg ef).app (Lg'.obj K))) ≫
+      Lg'.map (adjf.counit.app _) ≫ adjg'.counit.app (Lg'.obj K) =
+      (squareCompositeIso eg ef).inv.app _ ≫ Lf'.map (adjg.counit.app _) ≫ adjf'.counit.app _ := by
+    have h := conjugateEquiv_counit (adjg.comp adjf') (adjf.comp adjg')
+      (squareCompositeIso eg ef).inv (Lg'.obj K)
+    rwa [Adjunction.comp_counit_app, Adjunction.comp_counit_app] at h
+  have hx : Lg'.map (Lf.map x) ≫ (squareCompositeIso eg ef).inv.app _ =
+      (squareCompositeIso eg ef).inv.app _ ≫ Lf'.map (Lg.map x) :=
+    (squareCompositeIso eg ef).inv.naturality x
+  have h : Lg.map x ≫ adjg.counit.app (Rf'.obj (Lg'.obj K)) = (αg.app (Rf.obj K, Rg.obj o') ≫
+      A'.map (𝟙 (Lg.obj (Rf.obj K)) ×ₘ adjg.counit.app o') ≫ ρ'.app (Lg.obj (Rf.obj K))) ≫
+        map adjf adjf' eg ef K := by
+    rw [← map_unitProjection_comp_counit, Functor.map_comp, Category.assoc, Category.assoc]
+    exact congrArg (_ ≫ ·) (adjg.counit.naturality _)
+  calc _ = Lg'.map (Lf.map x) ≫
+        (Lg'.map (Lf.map ((pushforwardSquare adjf adjf' adjg adjg' eg ef).app (Lg'.obj K))) ≫
+          Lg'.map (adjf.counit.app _) ≫ adjg'.counit.app (Lg'.obj K)) := by
+        simp only [x, Functor.map_comp, Category.assoc]
+    _ = _ := by
+        rw [hψ, reassoc_of% hx, ← Functor.map_comp_assoc, h, Functor.map_comp, Category.assoc,
+          map_baseChangeMap_comp_counit]
+        simp only [Functor.map_comp, Category.assoc]
+
 /-- The adjunct of the left-hand composite of the square, under `Lf ⋙ Lg' ⊣ Rg' ⋙ Rf`. -/
 theorem lhs_adjunct (K : T)
     (hsq : TensorComparisonCompatible eg ef A A' B B' αf αf' αg αg' (Rf.obj K) (Rg.obj o'))
@@ -156,18 +206,6 @@ theorem lhs_adjunct (K : T)
         B'.map (Lg'.map (adjf.counit.app K) ×ₘ
           ((squareCompositeIso eg ef).inv.app (Rg.obj o') ≫ Lf'.map (adjg.counit.app o') ≫ u)) ≫
         ρ''.app (Lg'.obj K) := by
-  have hψ := conjugateEquiv_counit (adjg.comp adjf') (adjf.comp adjg')
-    (squareCompositeIso eg ef).inv (Lg'.obj K)
-  simp only [Adjunction.comp_counit_app, Functor.comp_map, Functor.comp_obj] at hψ
-  have hΦ : Lg.map (unitProjection adjg A' A αg o' ρ' (Rf.obj K)) ≫
-        adjg.counit.app (Lg.obj (Rf.obj K)) =
-      αg.app (Rf.obj K, (Rg.obj o')) ≫ A'.map (𝟙 (Lg.obj (Rf.obj K)) ×ₘ adjg.counit.app o') ≫
-        ρ'.app (Lg.obj (Rf.obj K)) := by
-    rw [← homEquiv_symm_unitProjection adjg A' A αg o' ρ' (Rf.obj K), Adjunction.homEquiv_counit]
-  have hbc := map_baseChangeMap_comp_counit adjf adjf' eg ef K
-  have hsqn := (squareCompositeIso eg ef).inv.naturality
-    (unitProjection adjg A' A αg o' ρ' (Rf.obj K) ≫ Rg.map (map adjf adjf' eg ef K))
-  simp only [Functor.comp_map] at hsqn
   have hαf' := αf'.naturality (X := (((Lg.obj (Rf.obj K)), Lg.obj (Rg.obj o')) : S' × S'))
     (Y := (((Lg.obj (Rf.obj K)), o') : S' × S')) (𝟙 (Lg.obj (Rf.obj K)) ×ₘ adjg.counit.app o')
   simp only [Functor.comp_map, Functor.prod_map] at hαf'
@@ -176,48 +214,40 @@ theorem lhs_adjunct (K : T)
   simp only [Functor.comp_map, Functor.prod'_map, Functor.id_map, Functor.const_obj_map,
     Functor.id_obj, Functor.comp_obj, Functor.prod'_obj, Functor.const_obj_obj] at hρ''
   rw [TensorComparisonCompatible] at hsq
-  calc _ = Lg'.map (Lf.map (unitProjection adjg A' A αg o' ρ' (Rf.obj K) ≫
-          Rg.map (map adjf adjf' eg ef K))) ≫
-        (Lg'.map (Lf.map ((pushforwardSquare adjf adjf' adjg adjg' eg ef).app (Lg'.obj K))) ≫
-          Lg'.map (adjf.counit.app _) ≫ adjg'.counit.app (Lg'.obj K)) := by
-        simp only [Functor.map_comp, Category.assoc]
-    _ = (squareCompositeIso eg ef).inv.app (A.obj (Rf.obj K, (Rg.obj o'))) ≫ Lf'.map (Lg.map
-          (unitProjection adjg A' A αg o' ρ' (Rf.obj K) ≫ Rg.map (map adjf adjf' eg ef K))) ≫
-        Lf'.map (adjg.counit.app (Rf'.obj (Lg'.obj K))) ≫ adjf'.counit.app (Lg'.obj K) := by
-        rw [show (pushforwardSquare adjf adjf' adjg adjg' eg ef) =
-          conjugateEquiv (adjg.comp adjf') (adjf.comp adjg') (squareCompositeIso eg ef).inv
-            from rfl, hψ, reassoc_of% hsqn]
-    _ = (squareCompositeIso eg ef).inv.app (A.obj (Rf.obj K, (Rg.obj o'))) ≫
-        Lf'.map (αg.app (Rf.obj K, (Rg.obj o'))) ≫
-        Lf'.map (A'.map (𝟙 (Lg.obj (Rf.obj K)) ×ₘ adjg.counit.app o')) ≫
-        Lf'.map (ρ'.app (Lg.obj (Rf.obj K))) ≫
-        (squareCompositeIso eg ef).hom.app (Rf.obj K) ≫ Lg'.map (adjf.counit.app K) := by
-        have h3 : Lg.map (unitProjection adjg A' A αg o' ρ' (Rf.obj K) ≫
-            Rg.map (map adjf adjf' eg ef K)) ≫ adjg.counit.app (Rf'.obj (Lg'.obj K)) =
-            (αg.app (Rf.obj K, (Rg.obj o')) ≫
-              A'.map (𝟙 (Lg.obj (Rf.obj K)) ×ₘ adjg.counit.app o') ≫
-              ρ'.app (Lg.obj (Rf.obj K))) ≫ map adjf adjf' eg ef K := by
-          rw [Functor.map_comp, Category.assoc, ← Functor.comp_map Rg Lg,
-            adjg.counit.naturality]
-          simp only [Functor.id_map, Functor.id_obj, ← Category.assoc, hΦ]
-        rw [← Functor.map_comp_assoc, h3, Functor.map_comp, Category.assoc, hbc]
-        simp only [Functor.map_comp, Category.assoc]
-    _ = _ := by
-        rw [← hunit (Lg.obj (Rf.obj K))]
-        simp only [Category.assoc]
-        rw [reassoc_of% hαf', ← hρ'']
-        have hsplit : B'.map (Lf'.map (𝟙 (Lg.obj (Rf.obj K))) ×ₘ Lf'.map (adjg.counit.app o')) ≫
-            B'.map (𝟙 (Lf'.obj (Lg.obj (Rf.obj K))) ×ₘ u) ≫
-            B'.map ((squareCompositeIso eg ef).hom.app (Rf.obj K) ≫
-              Lg'.map (adjf.counit.app K) ×ₘ 𝟙 o'') =
-            B'.map ((squareCompositeIso eg ef).hom.app (Rf.obj K) ×ₘ
-              (squareCompositeIso eg ef).hom.app (Rg.obj o')) ≫
-            B'.map (Lg'.map (adjf.counit.app K) ×ₘ
-              ((squareCompositeIso eg ef).inv.app (Rg.obj o') ≫ Lf'.map (adjg.counit.app o') ≫
-                u)) := by
-          simp only [← B'.map_comp, prod_comp, CategoryTheory.Functor.map_id, Category.id_comp,
-            Category.comp_id, Iso.hom_inv_id_app_assoc]
-        rw [reassoc_of% hsplit, reassoc_of% hsq, Iso.inv_hom_id_app_assoc]
+  rw [lhs_adjunct_eq]
+  rw [← hunit (Lg.obj (Rf.obj K))]
+  simp only [Category.assoc]
+  rw [reassoc_of% hαf', ← hρ'']
+  have hsplit : B'.map (Lf'.map (𝟙 (Lg.obj (Rf.obj K))) ×ₘ Lf'.map (adjg.counit.app o')) ≫
+      B'.map (𝟙 (Lf'.obj (Lg.obj (Rf.obj K))) ×ₘ u) ≫
+      B'.map ((squareCompositeIso eg ef).hom.app (Rf.obj K) ≫
+        Lg'.map (adjf.counit.app K) ×ₘ 𝟙 o'') =
+      B'.map ((squareCompositeIso eg ef).hom.app (Rf.obj K) ×ₘ
+        (squareCompositeIso eg ef).hom.app (Rg.obj o')) ≫
+      B'.map (Lg'.map (adjf.counit.app K) ×ₘ
+        ((squareCompositeIso eg ef).inv.app (Rg.obj o') ≫ Lf'.map (adjg.counit.app o') ≫
+          u)) := by
+    simp only [← B'.map_comp, prod_comp, CategoryTheory.Functor.map_id, Category.id_comp,
+      Category.comp_id, Iso.hom_inv_id_app_assoc]
+  rw [reassoc_of% hsplit, reassoc_of% hsq, Iso.inv_hom_id_app_assoc]
+
+/-- `Lg'` of `τ` followed by the counit is the identification of the two composites around the
+square at `Rg 𝟙'`, followed by the counit of `Lg ⊣ Rg` and the unit comparison. -/
+private theorem map_transposedUnitBaseChange_comp_counit :
+    Lg'.map (transposedUnitBaseChange adjg adjg' eg ef o' o'' u) ≫ adjg'.counit.app o'' =
+      (squareCompositeIso eg ef).inv.app (Rg.obj o') ≫ Lf'.map (adjg.counit.app o') ≫ u := by
+  rw [transposedUnitBaseChange, Functor.map_comp, Category.assoc, ← Functor.comp_map Rg' Lg',
+    adjg'.counit.naturality, Functor.id_map, ← Category.assoc,
+    map_baseChangeMap_comp_counit adjg adjg' ef eg o', Category.assoc]
+  rfl
+
+/-- The defining equation of `adjunctionTensorMap`, after a morphism out of its target. -/
+private theorem map_adjunctionTensorMap_comp_map_comp_counit (K : T) (J : S) {Z : T}
+    (f : B.obj (K, Lf.obj J) ⟶ Z) :
+    Lf.map (adjunctionTensorMap adjf A B αf K J ≫ Rf.map f) ≫ adjf.counit.app Z =
+      αf.app (Rf.obj K, J) ≫ B.map (adjf.counit.app K ×ₘ 𝟙 (Lf.obj J)) ≫ f := by
+  rw [Functor.map_comp, Category.assoc, ← Functor.comp_map Rf Lf, adjf.counit.naturality,
+    Functor.id_map, ← Category.assoc, map_adjunctionTensorMap_comp_counit, Category.assoc]
 
 /-- The adjunct of the right-hand composite of the square, under `Lf ⋙ Lg' ⊣ Rg' ⋙ Rf`. -/
 theorem rhs_adjunct (K : T) :
@@ -229,31 +259,12 @@ theorem rhs_adjunct (K : T) :
         B'.map (Lg'.map (adjf.counit.app K) ×ₘ
           ((squareCompositeIso eg ef).inv.app (Rg.obj o') ≫ Lf'.map (adjg.counit.app o') ≫ u)) ≫
         ρ''.app (Lg'.obj K) := by
-  have hΦ' : Lg'.map (unitProjection adjg' B' B αg' o'' ρ'' K) ≫ adjg'.counit.app (Lg'.obj K) =
-      αg'.app (K, Rg'.obj o'') ≫ B'.map (𝟙 (Lg'.obj K) ×ₘ adjg'.counit.app o'') ≫
-        ρ''.app (Lg'.obj K) := by
-    rw [← homEquiv_symm_unitProjection adjg' B' B αg' o'' ρ'' K, Adjunction.homEquiv_counit]
-  have hτ : Lg'.map (transposedUnitBaseChange adjg adjg' eg ef o' o'' u) ≫ adjg'.counit.app o'' =
-      (squareCompositeIso eg ef).inv.app (Rg.obj o') ≫ Lf'.map (adjg.counit.app o') ≫ u := by
-    rw [transposedUnitBaseChange, Functor.map_comp, Category.assoc, ← Functor.comp_map Rg' Lg',
-      adjg'.counit.naturality, Functor.id_map, ← Category.assoc,
-      map_baseChangeMap_comp_counit adjg adjg' ef eg o', Category.assoc]
-    rfl
   have hαg' := αg'.naturality (X := ((Lf.obj (Rf.obj K), Lf.obj (Rg.obj o')) : T × T))
     (Y := ((K, Rg'.obj o'') : T × T))
     (adjf.counit.app K ×ₘ transposedUnitBaseChange adjg adjg' eg ef o' o'' u)
   simp only [Functor.comp_map, Functor.prod_map] at hαg'
-  have hinner : Lf.map (adjunctionTensorMap adjf A B αf K (Rg.obj o') ≫
-      Rf.map (B.map (𝟙 K ×ₘ transposedUnitBaseChange adjg adjg' eg ef o' o'' u) ≫
-        unitProjection adjg' B' B αg' o'' ρ'' K)) ≫ adjf.counit.app _ =
-      αf.app (Rf.obj K, Rg.obj o') ≫ B.map (adjf.counit.app K ×ₘ 𝟙 (Lf.obj (Rg.obj o'))) ≫
-        B.map (𝟙 K ×ₘ transposedUnitBaseChange adjg adjg' eg ef o' o'' u) ≫
-        unitProjection adjg' B' B αg' o'' ρ'' K := by
-    rw [Functor.map_comp, Category.assoc, ← Functor.comp_map Rf Lf, adjf.counit.naturality,
-      Functor.id_map, ← Category.assoc, map_adjunctionTensorMap_comp_counit]
-    simp only [Category.assoc]
-  rw [hinner]
-  simp only [Functor.map_comp, Category.assoc, hΦ']
+  rw [map_adjunctionTensorMap_comp_map_comp_counit]
+  simp only [Functor.map_comp, Category.assoc, map_unitProjection_comp_counit]
   have hB : B.map (adjf.counit.app K ×ₘ 𝟙 (Lf.obj (Rg.obj o'))) ≫
       B.map (𝟙 K ×ₘ transposedUnitBaseChange adjg adjg' eg ef o' o'' u) =
       B.map (adjf.counit.app K ×ₘ transposedUnitBaseChange adjg adjg' eg ef o' o'' u) := by
@@ -269,13 +280,13 @@ theorem rhs_adjunct (K : T) :
     rw [← bifunctor_map_comp_both]
     congr 2
     · exact Category.comp_id _
-  rw [← Functor.map_comp_assoc Lg' (B.map _), hB, reassoc_of% hαg', reassoc_of% hB', hτ]
+  rw [← Functor.map_comp_assoc Lg' (B.map _), hB, reassoc_of% hαg', reassoc_of% hB',
+    map_transposedUnitBaseChange_comp_counit]
 
-/-- **The pushed-forward base change map, through the projection formula.** `Φ`, then `Rg` of the
-base change map, then the comparison `ψ` of the right adjoints, is the projection-formula map of
-`Lf ⊣ Rf` at `(K, J)`, followed by `τ` in the second factor and `Φ'`. The inputs are the
-compatibility of the four comparisons around the square at `(Rf K, J)` and the unit
-compatibility of the comparison along `Lf'`. -/
+/-- The composite of `Φ`, of `Rg` of the base change map and of `ψ` is the projection formula map of
+`Lf ⊣ Rf` at `(K, J)` followed by `τ` in the second factor and by `Φ'`, if the comparisons are
+compatible around the square at `(Rf K, J)` and the comparison along `Lf'` is compatible with the
+units. -/
 theorem unitProjection_comp_map_comp_pushforwardSquare (K : T)
     (hsq : TensorComparisonCompatible eg ef A A' B B' αf αf' αg αg' (Rf.obj K) (Rg.obj o'))
     (hunit : ∀ X : S', αf'.app (X, o') ≫ B'.map (𝟙 (Lf'.obj X) ×ₘ u) ≫ ρ''.app (Lf'.obj X) =

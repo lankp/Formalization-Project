@@ -1,67 +1,22 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/LimitApproxClose/CompatibleFamily.lean,
 StacksFrontier/AlgebraicGeometry/LimitApproxClose/SpecCone.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.LimitsOfSchemes.CompatibleFamily
 public import SchemeTheory.LimitsOfSchemes.LimitApproxFinish.StageLimits
+public import SchemeTheory.LimitsOfSchemes.StageColimit
 
 /-!
-# The spectrum of the ring being added is the inverse limit of the spectra of the subalgebras
+# Charting families and the spectrum of a colimit of subalgebras
 
-The affine open being added in the one-affine-open step of Tag 07RN is `Spec B`, and the system
-of models of it is the diagram of spectra of the distinguished subalgebras,
-`DCAG.StageSubalgebra.specDiagram`.  This file produces the cone from `Spec B` over that
-diagram and shows it limiting, from the colimit of `DCAG.StageSubalgebra.ringCocone`.
-
-This is the hypothesis `hY` of `AlgebraicGeometry.isLimitGluePairFunctorCone`.
-
-## Main definitions
-
-* `DCAG.StageSubalgebra.specDiagramCone` is the cone, its legs being the spectra of the legs of
-  `DCAG.StageSubalgebra.ringCocone`.  Naturality is the naturality of that cocone, read
-  backwards through `AlgebraicGeometry.Spec.map_comp`.
-
-## Main results
-
-* `DCAG.StageSubalgebra.isLimitSpecDiagramCone` is the limiting property:
-  `AlgebraicGeometry.isLimitSpecMapCone` applied to the colimit, whiskered along the equivalence
-  `CategoryTheory.orderDualEquivalence`, and compared with the cone above by
-  `CategoryTheory.Limits.Cone.ext` at the identity.
-
-## Implementation notes
-
-`AlgebraicGeometry.isLimitSpecMapCone` produces a cone indexed by the **opposite** of the index
-of pairs, while the structure recording the conclusion of Tag 07RN wants the **order dual**.
-Mathlib's `CategoryTheory.orderDualEquivalence` identifies the order dual of a preorder with its
-opposite, and `CategoryTheory.Limits.IsLimit.whiskerEquivalence` transports a limit along an
-equivalence with **no finality or initiality hypothesis**.  The diagram obtained by whiskering is
-the diagram of spectra on the nose: both send a pair to the spectrum of its subalgebra and a
-morphism to the spectrum of the inclusion, the two inclusions differing only in which proof of
-the same inequality they name.
-
-The stages, the rings and the index of pairs share the universe `u`, which is what
-`AlgebraicGeometry.isLimitSpecMapCone` requires of the index of the colimit it consumes — the
-spectrum functor preserves limits of shape `K` with `K` and its homs in the universe of the
-schemes.
-
-* The whiskered diagram and `DCAG.StageSubalgebra.specDiagram` agree definitionally, the
-  transition morphisms differing only by which proof of the stage inequality is named, which is
-  proof-irrelevant.  The comparison is therefore `CategoryTheory.Limits.Cone.ext` at
-  `CategoryTheory.Iso.refl` and the leg condition is closed without rewriting.
-
-* The naturality of the cocone is taken from `CategoryTheory.Limits.Cocone.w` and **not** from
-  `CategoryTheory.NatTrans.naturality`: the latter carries a trailing identity whose object is
-  the cocone's own vertex, written through a `def`, and `Category.comp_id` then fails to match it
-  at the transparency `rw` uses.  `Cocone.w` states the same thing already trimmed.
-
-## References
-
-* [Stacks Project, Tag 07RN](https://stacks.math.columbia.edu/tag/07RN)
-* [Stacks Project, Tag 01Z7](https://stacks.math.columbia.edu/tag/01Z7)
+A family of elements at the first stage of a diagram of rings is transported to all stages. With a
+family of elements of a ring `B` over the colimit it gives a compatible family of the fibre
+products. If `B` is the colimit of the distinguished subalgebras over the index of pairs, `Spec B`
+is the inverse limit of their spectra.
 -/
 
 @[expose] public section
@@ -70,14 +25,69 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
 universe u
 
+namespace DCAG
+
+/-! ### Compatible lifts from one stage below all others -/
+
+section Transported
+
+variable {K : Type u} [Preorder K] (F : K ⥤ CommRingCat.{u}) (k₀ : K) (hk₀ : ∀ k : K, k₀ ≤ k)
+  {n : ℕ} (f₀ : Fin n → F.obj k₀)
+
+/-- A family at one stage, transported to every stage above it. -/
+def transportedFam (k : K) (l : Fin n) : F.obj k := F.map (homOfLE (hk₀ k)) (f₀ l)
+
+/-- The transported family is compatible with the transition maps. -/
+lemma map_transportedFam {k k' : K} (u : k ⟶ k') (l : Fin n) :
+    F.map u (transportedFam F k₀ hk₀ f₀ k l) = transportedFam F k₀ hk₀ f₀ k' l := by
+  rw [transportedFam, transportedFam, ← ConcreteCategory.comp_apply, ← F.map_comp,
+    Subsingleton.elim (homOfLE (hk₀ k) ≫ u) (homOfLE (hk₀ k'))]
+
+/-- The transported family has the same image in the colimit as the original one. -/
+lemma app_transportedFam {R : CommRingCat.{u}} (τ : F ⟶ (Functor.const K).obj R) (k : K)
+    (l : Fin n) : τ.app k (transportedFam F k₀ hk₀ f₀ k l) = τ.app k₀ (f₀ l) := by
+  rw [transportedFam]
+  exact FibreProduct.app_naturality F τ (homOfLE (hk₀ k)) (f₀ l)
+
+end Transported
+
+/-! ### The charting family of the fibre products -/
+
+namespace FibreProduct
+
+variable {K : Type u} [Category.{u} K] (F : K ⥤ CommRingCat.{u}) {R : CommRingCat.{u}}
+  (τ : F ⟶ (Functor.const K).obj R) {B : CommRingCat.{u}} (s : B ⟶ R) {n : ℕ} (g : Fin n → B)
+  (f : ∀ k : K, Fin n → F.obj k) (hf : ∀ (k : K) (l : Fin n), τ.app k (f k l) = s (g l))
+
+/-- The family of the fibre products `B ×_R R_k` made of a family of `B` and lifts of its images to
+the stages. -/
+def famMk (k : K) (l : Fin n) : obj s (τ.app k) := mk s (τ.app k) (g l) (f k l) (hf k l).symm
+
+/-- The first component of the charting family is the stage-independent element. -/
+@[simp]
+lemma fst_famMk (k : K) (l : Fin n) : fst s (τ.app k) (famMk F τ s g f hf k l) = g l := rfl
+
+/-- The second component of the charting family is the lift at that stage. -/
+@[simp]
+lemma snd_famMk (k : K) (l : Fin n) : snd s (τ.app k) (famMk F τ s g f hf k l) = f k l := rfl
+
+/-- The family `famMk` is compatible with the transition maps if the lifts are. -/
+lemma diagramMap_famMk (hcomp : ∀ {k k' : K} (u : k ⟶ k') (l : Fin n), F.map u (f k l) = f k' l)
+    {k k' : K} (u : k ⟶ k') (l : Fin n) :
+    diagramMap F τ s u (famMk F τ s g f hf k l) = famMk F τ s g f hf k' l :=
+  ext s (τ.app k') rfl (hcomp u l)
+
+end FibreProduct
+
+end DCAG
+
 namespace DCAG.StageSubalgebra
 
 variable {K : Type u} [Preorder K] {F : K ⥤ CommRingCat.{u}} {B : CommRingCat.{u}}
   (τ : F ⟶ (Functor.const K).obj B) (P : ∀ k : K, Subalgebra ℤ (F.obj k) → Prop)
 
-/-- **The cone from the spectrum of the ring being added over the spectra of the distinguished
-subalgebras.**  Its legs are the spectra of the legs of
-`DCAG.StageSubalgebra.ringCocone`. -/
+/-- The cone from `Spec B` over the spectra of the distinguished subalgebras, with legs the spectra
+of the legs of `DCAG.StageSubalgebra.ringCocone`. -/
 noncomputable def specDiagramCone :
     (Functor.const (StageSubalgebra F P)ᵒᵈ).obj (Spec B) ⟶ specDiagram F P where
   app j := Spec.map ((ringCocone (P := P) τ).ι.app (OrderDual.ofDual j))
@@ -87,20 +97,15 @@ noncomputable def specDiagramCone :
       ((ringCocone (P := P) τ).w (homOfLE (leOfHom u)))).symm.trans
       (Spec.map_comp _ _)
 
-/-- The leg of the cone at a distinguished subalgebra is the spectrum of the corresponding leg
-of `DCAG.StageSubalgebra.ringCocone`. -/
+/-- The leg of the cone at a distinguished subalgebra is the spectrum of the corresponding leg of
+`DCAG.StageSubalgebra.ringCocone`. -/
 @[simp]
 lemma specDiagramCone_app (j : (StageSubalgebra F P)ᵒᵈ) :
     (specDiagramCone τ P).app j =
       Spec.map ((ringCocone (P := P) τ).ι.app (OrderDual.ofDual j)) := rfl
 
-/-- **The spectrum of the ring being added is the inverse limit of the spectra of the
-distinguished subalgebras.**  This is the hypothesis `hY` of step (iii).
-
-`AlgebraicGeometry.isLimitSpecMapCone` gives the limit over the *opposite* of the
-index of pairs; `CategoryTheory.orderDualEquivalence` and
-`CategoryTheory.Limits.IsLimit.whiskerEquivalence` carry it to the order dual with no finality
-hypothesis, the reindexing being an equivalence. -/
+/-- If `ringCocone τ` is a colimit cocone, `Spec B` is the inverse limit of the spectra of the
+distinguished subalgebras. -/
 noncomputable def isLimitSpecDiagramCone (hc : IsColimit (ringCocone (P := P) τ)) :
     IsLimit (Cone.mk (Spec B) (specDiagramCone τ P)) :=
   IsLimit.ofIsoLimit

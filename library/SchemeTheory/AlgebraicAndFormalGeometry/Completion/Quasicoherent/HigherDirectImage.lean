@@ -2,35 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FormalGeometry/Completion/Quasicoherent/HigherDirectImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+public import Preliminaries.CohomologyOfSheaves.CechAndResolutions.KInjectiveRestriction
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
+public import Preliminaries.CohomologyOfSheaves.MayerVietorisHgroup.Basic
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
+public import Preliminaries.DerivedCategories.ShortComplex.MapHomologyPi
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
+public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
 public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.Quasicoherent.IdealPowerMultiple
 public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.Quasicoherent.ReesGradedModule
+public import SchemeTheory.AlgebraicAndFormalGeometry.IdealPowerQuotient
 public import SchemeTheory.CohomologyOfSchemes.HigherDirectImageQcqs.Qcqs
 
 /-!
-# Quasi-coherence of the graded sum of the higher direct images of the ideal-power multiples
-
-Let `f : X ⟶ Y` be a morphism of schemes, `F` a quasi-coherent `𝒪_X`-module and `I` a
-quasi-coherent sheaf of ideals on `Y`. [Stacks, Tag 02O9] considers, for a cohomological degree
-`p`, the graded module
-`M = ⨁_{n ≥ 0} R ᵖ f_* (I ⁿ F)`
-over the Rees algebra `A = ⨁_{n ≥ 0} I ⁿ`, and asserts that it is quasi-coherent and of finite
-type. This file proves the quasi-coherence, for `f` quasi-compact and quasi-separated, `F`
-quasi-coherent and every degree `p : ℤ`.
+# Higher direct images of `I ^ n F` are quasi-coherent
 
 ## Main results
 
-* `DCAG.Algebraization.isQuasicoherent_higherDirectImage_idealPowerMultiple` — the same for a
-  single summand, registered as an instance.
+* `DCAG.Algebraization.isQuasicoherent_higherDirectImage_idealPowerMultiple`: `R^p f_*(I ^ n F)` is
+  quasi-coherent.
 
 ## References
 
 * [Stacks Project, Tag 02O9](https://stacks.math.columbia.edu/tag/02O9)
 * [Stacks Project, Tag 01XJ](https://stacks.math.columbia.edu/tag/01XJ)
-* [Stacks Project, Tag 02O7](https://stacks.math.columbia.edu/tag/02O7)
 -/
 
 @[expose] public section
@@ -45,16 +52,9 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.Algebraization
 
-/-- The subsheaf `I ⁿ F` of a quasi-coherent sheaf of modules is quasi-coherent. -/
-public instance isQuasicoherent_idealPowerMultiple {X : Scheme.{u}} (I : X.IdealSheafData)
-    (n : ℕ) (F : X.Modules) [F.IsQuasicoherent] :
-    (idealPowerMultiple I n F).toSheafOfModules.IsQuasicoherent :=
-  idealPowerMultiple_isQuasicoherent I n F
-
-/-- **Stacks Project, Tag 02O9**, one summand. For a quasi-compact and quasi-separated
-morphism `f : X ⟶ Y`, a quasi-coherent `𝒪_X`-module `F` and a quasi-coherent sheaf of ideals
-`I` on `Y`, the higher direct image `R ᵖ f_* (I ⁿ F)` is quasi-coherent. -/
-public instance isQuasicoherent_higherDirectImage_idealPowerMultiple {X Y : Scheme.{u}}
+/-- Let `f : X ⟶ Y` be quasi-compact and quasi-separated, `F` quasi-coherent on `X`, and `I` an
+ideal sheaf on `Y`. Then `R^p f_*(I ^ n F)` is quasi-coherent. -/
+instance isQuasicoherent_higherDirectImage_idealPowerMultiple {X Y : Scheme.{u}}
     (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f] (F : X.Modules) [F.IsQuasicoherent]
     (I : Y.IdealSheafData) (n : ℕ) (p : ℤ) :
     (((Scheme.Modules.pushforward f).rightDerivedPlus p).obj
@@ -63,7 +63,5 @@ public instance isQuasicoherent_higherDirectImage_idealPowerMultiple {X Y : Sche
     (idealPowerMultiple (I.comap f) n F).toSheafOfModules p
 
 end DCAG.Algebraization
-
-end
 
 end

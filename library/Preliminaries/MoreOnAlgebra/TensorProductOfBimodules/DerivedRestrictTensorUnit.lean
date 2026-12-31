@@ -105,6 +105,13 @@ def derivedBimoduleCompUnitIso :
   haveI := isIso_liftNatTrans_derivedBimoduleCompUnitComparison hμi hμe θ hδ hP
   asIso (DerivedCategory.liftNatTrans (derivedBimoduleCompUnitComparison hμi hμe θ hδ))
 
+/-- The unit isomorphism does not depend on the element of `P` that corresponds to `1`. -/
+lemma derivedBimoduleCompUnitIso_congr {δ' : ((mapCochainComplex i₁).obj P).X 0}
+    (hδ' : θ.hom.f 0 δ' = singleMk (show C₂ from 1)) (h : δ = δ') :
+    derivedBimoduleCompUnitIso hμi hμe θ hδ hP = derivedBimoduleCompUnitIso hμi hμe θ hδ' hP := by
+  subst h
+  rfl
+
 /-- On a complex `M`, the unit isomorphism is the canonical morphism to `P ⊗_B M` followed by the
 unit isomorphism of complexes. -/
 lemma derivedBimoduleCompUnitIso_hom_app_Q (M : CochainComplex (ModuleCat.{u} C₂) ℤ) :

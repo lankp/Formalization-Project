@@ -2,35 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FamilyEffectivityGlobalPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import Mathlib.LinearAlgebra.Matrix.Rank
 public import SchemeTheory.Descent.FamilyEffectivityGlobalProjection
 
 /-!
-# Every component of the datum is a base change of the glued scheme
+# The components of a descent datum as base changes of the glued scheme
 
-Let `𝒰 = {X i ⟶ S}` be a covering family of a scheme `S` for the fpqc topology and let `D` be a
-descent datum relative to `𝒰` whose restriction to every affine open of `S` is effective. The
-schemes charting the restricted data over the affine opens of `S` glue to a scheme `X` over `S`,
-and each component of `D` projects onto `X` (`AlgebraicGeometry.DescentData.globalProj`). Those
-projections exhibit every component of `D` as the base change of `X` along the corresponding
-member of the family.
+Let `D` be a descent datum for an fpqc covering family with target `S` whose restrictions to the
+affine opens of `S` are effective.  The components of `D` are the base changes of the scheme glued
+from the charts of these restrictions.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.affinePreimageCover`: the open cover of a scheme over `S` by the
+* `AlgebraicGeometry.Scheme.affinePreimageCover`: the open covering of a scheme over `S` by the
   preimages of the affine opens of `S`.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.fst_comp_globalProj`: the projection onto the glued scheme, read
-  on the part of a component lying over an affine open of the base through the chosen fibre
-  product, is the projection of the chosen chart followed by that chart's inclusion into the
-  glued scheme.
-* `AlgebraicGeometry.DescentData.isPullback_globalProj`: every component of the datum is the
-  base change of the glued scheme along the corresponding member of the family.
+* `AlgebraicGeometry.DescentData.isPullback_globalProj`: the components are base changes.
 
 ## References
 
@@ -48,7 +42,7 @@ namespace AlgebraicGeometry
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace MorphismOfSchemeFamilies
 
-/-- The open cover of a scheme over `S` by the preimages of the affine opens of `S`. -/
+/-- The open covering of a scheme over `S` by the preimages of the affine opens of `S`. -/
 def Scheme.affinePreimageCover {S T : Scheme.{u}} (g : T ⟶ S) : T.OpenCover where
   I₀ := S.affineOpens
   X U := (g ⁻¹ᵁ U.1).toScheme
@@ -64,7 +58,7 @@ namespace DescentData
 
 variable {S : Scheme.{u}}
 
-section Step7
+section GlobalPullback
 
 attribute [local implicit_reducible] MorphismOfSchemeFamilies.ofRestrictBase
   MorphismOfSchemeFamilies.pulledBackDatum
@@ -77,8 +71,8 @@ variable {𝒰 : PreZeroHypercover.{u} S}
   (c : ∀ U : S.affineOpens, (affineChart D hD U).base.left ⟶ X)
   (hcres : ∀ {V U : S.affineOpens} (h : V.1 ≤ U.1), res h𝒰 D hD h ≫ c U = c V)
 
-/-- The projection onto the glued scheme, read on the part of the component lying over an
-affine open of the base through the chosen fibre product. -/
+/-- The projection to the glued scheme, on a component of the restriction to an affine open `U`,
+is the projection of the chart over `U` followed by `c U`. -/
 @[reassoc]
 lemma fst_comp_globalProj (U : S.affineOpens) (i : 𝒰.I₀) :
     pullback.fst (D.obj i).hom (((𝒰.f i) ⁻¹ᵁ U.1).ι) ≫ globalProj h𝒰 D hD c hcres i =
@@ -88,8 +82,7 @@ lemma fst_comp_globalProj (U : S.affineOpens) (i : 𝒰.I₀) :
   exact ι_globalProj h𝒰 D hD c hcres U i
 
 include hcres hD h𝒰 p in
-/-- Every component of the datum is the base change of the glued scheme along the corresponding
-member of the family. -/
+/-- Every component of the descent datum is the base change of the glued scheme. -/
 lemma isPullback_globalProj
     (hc : ∀ U : S.affineOpens, IsPullback (affineChart D hD U).base.hom (c U) U.1.ι p)
     (i : 𝒰.I₀) :
@@ -103,7 +96,7 @@ lemma isPullback_globalProj
     exact (((affineChart D hD U).isPullback i).flip).paste_vert (hc U)
   exact h1
 
-end Step7
+end GlobalPullback
 
 end DescentData
 

@@ -2,119 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModuleCompIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesCompIso
+public import Mathlib.CategoryTheory.Adjunction.Additive
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStructureMapComp
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackModuleNatIso
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullback
-public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Composition of the direct and inverse image of modules on algebraic spaces
-
-Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of algebraic spaces over a scheme `S` contained in a
-big fppf site `B`.  Stacks 03LU attaches to each morphism the adjoint pair
-
-`f^* : Mod(𝒪_Y) ⟶ Mod(𝒪_X)`, `f_* : Mod(𝒪_X) ⟶ Mod(𝒪_Y)`
-
-on the modules of the small étale sites.  This file supplies the comparison of the functors of a
-composite with the composite of the functors, in both directions:
-
-`f_*(-) ⋙ g_*(-) ≅ (f ≫ g)_*(-)` and `g^*(-) ⋙ f^*(-) ≅ (f ≫ g)^*(-)`.
-
-The morphism of ringed topoi attached to a composite of morphisms of algebraic spaces is *not*
-the composite of the two morphisms of ringed topoi — Stacks 03G8's compatibility with composition
-compares the two by the cartesian comparison of the direct images — so neither comparison is a
-definitional identity.
+# The composite of two morphisms of small étale ringed topoi
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.compRingedToposHom`: the composite of the morphisms of small étale
-  ringed topoi of `f` and of `g`, named, with the ringed topoi of its source, middle and target
-  written out.
-* `AlgebraicGeometry.Space.modulePullbackCompIso`: its adjunction mate, the comparison of a
-  composite of inverse images of modules with the inverse image along the composite morphism.
-
-## Main results
-
-* `AlgebraicGeometry.Space.pushforwardModules_eq_modulePushforward`: the direct image of
-  modules of the morphism of small étale ringed topoi of `f` is
-  `AlgebraicGeometry.Space.modulePushforward`, the functor that carries the Stacks 03LU
-  direct-image tag.  So the comparison above is a comparison of *that* functor.
+* `AlgebraicGeometry.Space.compRingedToposHom`: the composite of the morphisms of small étale ringed
+  topoi of `f : X ⟶ Y` and `g : Y ⟶ Z`.
 
 ## Implementation notes
 
-The direct-image comparison is the composite of two general facts.  First the composition
-law for the direct image of modules along a composite *morphism of ringed topoi*,
-`AlgebraicGeometry.RingedToposHom.pushforwardModulesCompIso`, which is the identity on underlying
-sheaves of sets.  Then the transport
-`AlgebraicGeometry.RingedToposHom.pushforwardModulesIsoOfPushforwardIso` of the direct image of
-modules along a comparison of the direct images of sheaves of sets, applied to the three
-ingredients assembled in
-`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePushforwardComp.lean`: the geometric
-comparison `AlgebraicGeometry.Space.compToposPushforwardIso`, the ring-level comparison
-`compStructureRingMap` it induces, and the ring-level composition law `structureRingMap_comp`.
-
-That assembly was previously recorded as out of reach: applying the transport at
-`k = (smallEtaleRingedToposHom g).comp (smallEtaleRingedToposHom f)` sent the elaborator into an
-`isDefEq` that does not terminate at twenty times the default heartbeat budget.  **The obstruction
-was the anonymous `comp`, not the transport.**  `AlgebraicGeometry.RingedToposHom.comp` leaves its
-source, middle and target ringed topoi implicit, so each occurrence of the anonymous composite
-re-synthesizes them together with their six `GrothendieckTopology.HasSheafCompose` instances;
-reconciling two such syntheses makes the unifier reduce `smallEtaleRingedTopos` and then the
-comparison equivalence of Stacks 03G1, whose inverse is a `Functor.objPreimage`, i.e. a
-`Classical.choose`, and that reduction does not terminate.  Naming the composite, with its three
-ringed topoi written out in the declared type — `compRingedToposHom` below — pins them once, and
-the transport then applies with no reduction at all.  **No raised heartbeat budget is needed**, and
-no `set_option` appears in this file.
-
-The inverse-image comparison is the adjunction mate of the direct-image one, by
-`CategoryTheory.Adjunction.leftAdjointCompIso`.  The adjunction it uses is Stacks 03D7 for the
-*two-field* morphism of ringed topoi of Stacks 01D3 part (2),
-`AlgebraicGeometry.RingedToposHom.pullbackAdjPushforwardModules`, whose right adjoint is the
-direct image `AlgebraicGeometry.RingedToposHom.pushforwardModules` that this file's comparison is
-stated for.  It is written out rather than given a name of its own for a morphism of algebraic
-spaces: `AlgebraicGeometry.Space.modulePullbackAdjunction`
-(`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePullback.lean`) is
-the same adjunction
-with the *four-field* development's direct image as its right adjoint, and a second name for the
-two-field form would be duplication of a general result already stated at the right generality.
-
-The module universe is the universe `u` of the structure rings, not a free one, for the reason
-recorded in the implementation notes of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ModuleDirectImage.lean`: the direct
-image of modules
-applies
-the direct image of sheaves of *sets* to the sheaf underlying the module, and on the small étale
-site of an algebraic space that direct image is available only at `Type u`.
-
-What Stacks 03LU asks for beyond this file is the *normalization* of the direct-image comparison
-against the cartesian geometric comparison of Stacks 03G8 after forgetting module structures, and
-the associativity coherence of the two comparisons.  The normalization is within reach of the
-underlying-sheaf identities of the two ingredients.  The associativity coherence is proved:
-the coherence of the geometric comparison of Stacks 03G2, part (3), is
-`AlgebraicGeometry.Space.smallToposMorphism_comp_assoc`
-(`StacksFrontier/AlgebraicGeometry/Spaces/SpacesBaseChangeAssoc.lean`) and, in the `Type u`
-presentation these comparisons are built from,
-`AlgebraicGeometry.Space.smallToposMorphismTypeU_comp_assoc`
-(`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePushforwardAssoc.lean`); at the level of
-modules it is `AlgebraicGeometry.Space.modulePushforwardCompIso_assoc`
-(`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePushforwardCompIsoAssoc.lean`), stated for
-`AlgebraicGeometry.Space.modulePushforwardCompIso` rather than for the presentation of this
-file.  Together with `AlgebraicGeometry.Space.modulePushforwardIdIso` it makes
-`AlgebraicGeometry.Space.ModulePushforwardCoherence` inhabited with no hypothesis, by
-`AlgebraicGeometry.Space.modulePushforwardCoherence`.
+The composite has a name of its own, since the implicit ringed topoi of
+`AlgebraicGeometry.RingedToposHom.comp` are expensive to infer.
 
 ## References
 
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03D6](https://stacks.math.columbia.edu/tag/03D6)
-* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
+* [Stacks Project, Tag 01D3](https://stacks.math.columbia.edu/tag/01D3)
 -/
 
 @[expose] public section
@@ -129,12 +45,7 @@ universe u
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y Z : AlgebraicSpaces B S hS}
 
-/-- The composite of the morphisms of small étale ringed topoi of `f : X ⟶ Y` and `g : Y ⟶ Z`, in
-the sense of Stacks 01D3, part (3).
-
-The point of naming it is the declared type: `AlgebraicGeometry.RingedToposHom.comp` leaves the
-source, middle and target ringed topoi implicit, and re-synthesizing them at each use site is what
-makes the direct-image transport below diverge.  See the implementation notes of this file. -/
+/-- The composite of the morphisms of small étale ringed topoi of `f : X ⟶ Y` and `g : Y ⟶ Z`. -/
 noncomputable def compRingedToposHom (f : X ⟶ Y) (g : Y ⟶ Z) :
     RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Z) :=
   RingedToposHom.comp (X := smallEtaleRingedTopos B S hS X)

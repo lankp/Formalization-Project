@@ -2,38 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CoherentDevissage/IntegralGenericWitness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.ChowHomologyAndChernClasses.CoherentCycle.ClosedSubscheme
 public import SchemeTheory.CohomologyOfSchemes.GenericStalkCriterion
-public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.CohomologyOfSchemes.HigherRank.Basic
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import SchemeTheory.Divisors.ReflexiveExtensionGate.Basic
+public import SchemeTheory.Divisors.TwistedSheaf.PushforwardTwist
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
 
 /-!
-# The generic test objects of [Stacks, Tag 01YI] on an integral scheme
+# Dévissage on an integral scheme
 
-[Stacks, Tag 01YI] reduces a property `P` of coherent modules to the two-out-of-three condition
-in short exact sequences together with one *test object* per integral closed subscheme: a
-coherent module supported exactly on that subscheme whose stalk at the generic point is killed by
-the maximal ideal and has length one there. This file constructs those test objects when the
-ambient scheme is integral: for an integral closed subscheme `i : Z ⟶ X` whose range is all of
-`X` the test object is `𝒪_X`, and when the range of `i` is a proper closed subset it is `i_*𝒪_Z`.
-The resulting induction principle has as its only inputs `P` on the structure sheaf and `P` on
-everything supported in a proper closed subset.
+Let `X` be an integral Noetherian scheme and `P` a property of coherent modules such that, if two
+modules of a short exact sequence have `P`, then so does the third.  If the structure sheaf and all
+modules with support in a proper closed subset have `P`, then every coherent module has `P`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.CoherentDevissage.property_of_isCoherent_of_isIntegral`: on a
-  nonempty integral Noetherian scheme a property of coherent modules satisfying
-  two-out-of-three, holding on every module supported in a proper closed subset, and holding on
-  `𝒪_X`, holds on every coherent module.
+* `property_of_isCoherent_of_isIntegral`: this statement.
 
 ## References
 
-* [Stacks Project, Tag 01YI](https://stacks.math.columbia.edu/tag/01YI)
-* [Stacks Project, Tag 01Y1](https://stacks.math.columbia.edu/tag/01Y1)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 01YI
 -/
 
 @[expose] public section
@@ -48,8 +43,7 @@ namespace DCAG.AlgebraicGeometry.CoherentDevissage
 
 /-! ### The local ring at the generic point of an integral scheme -/
 
-/-- The maximal ideal of the local ring of an integral scheme at its generic point is zero. -/
-@[ega "I 8.2.1" "partial"]
+/-- The local ring of an integral scheme at its generic point has maximal ideal zero. -/
 private theorem maximalIdeal_stalk_eq_bot {X : Scheme.{u}} [IsIntegral X] (ξ : X)
     (hξ : IsGenericPoint ξ (Set.univ : Set X)) :
     IsLocalRing.maximalIdeal (X.presheaf.stalk ξ) = ⊥ := by
@@ -59,20 +53,19 @@ private theorem maximalIdeal_stalk_eq_bot {X : Scheme.{u}} [IsIntegral X] (ξ : 
     exact Field.toIsField X.functionField
   exact IsLocalRing.isField_iff_maximalIdeal_eq.mp hfield
 
-/-- A local ring whose maximal ideal is zero is a simple module over itself. -/
+/-- A local ring with maximal ideal zero is a simple module over itself. -/
 private theorem isSimpleModule_self_of_maximalIdeal_eq_bot (R : Type u) [CommRing R]
     [IsLocalRing R] (h : IsLocalRing.maximalIdeal R = ⊥) : IsSimpleModule R R := by
-  have hnt : (⊥ : Submodule R R) ≠ (⊤ : Submodule R R) := fun hbt =>
+  have hnt : (⊥ : Submodule R R) ≠ (⊤ : Submodule R R) := fun hbt ↦
     one_ne_zero ((Submodule.mem_bot R).mp (hbt ▸ Submodule.mem_top (x := (1 : R))))
   have : Nontrivial (Submodule R R) := ⟨⊥, ⊤, hnt⟩
-  refine (isSimpleModule_iff R R).mpr (IsSimpleOrder.of_forall_eq_top fun I hI => ?_)
+  refine (isSimpleModule_iff R R).mpr (IsSimpleOrder.of_forall_eq_top fun I hI ↦ ?_)
   by_contra htop
   exact hI (le_bot_iff.mp (h ▸ IsLocalRing.le_maximalIdeal htop))
 
-/-! ### The test object on the whole space: the structure sheaf -/
+/-! ### The structure sheaf at the generic point -/
 
-/-- **The stalk of `𝒪_X` at the generic point of an integral scheme is killed by the maximal
-ideal.** -/
+/-- The maximal ideal kills the stalk of `𝒪_X` at the generic point of an integral scheme. -/
 private theorem stalkKilledByMaximalIdeal_unit {X : Scheme.{u}} [IsIntegral X] (ξ : X)
     (hξ : IsGenericPoint ξ (Set.univ : Set X)) :
     DCAG.ClosedImmersion.StalkKilledByMaximalIdeal (SheafOfModules.unit X.ringCatSheaf) ξ := by
@@ -85,8 +78,7 @@ private theorem stalkKilledByMaximalIdeal_unit {X : Scheme.{u}} [IsIntegral X] (
   have ha0 : a = 0 := (Submodule.mem_bot _).mp (maximalIdeal_stalk_eq_bot ξ hξ ▸ ha)
   rw [ha0, zero_smul]
 
-/-- **The stalk of `𝒪_X` at the generic point of an integral scheme has length one.** -/
-@[ega "IV 3.2.1" "a) ⇒ c)"]
+/-- The stalk of `𝒪_X` at the generic point of an integral scheme has length one. -/
 private theorem length_stalk_unit_eq_one {X : Scheme.{u}} [IsIntegral X] (ξ : X)
     (hξ : IsGenericPoint ξ (Set.univ : Set X)) :
     letI : Module (X.presheaf.stalk ξ)
@@ -102,15 +94,15 @@ private theorem length_stalk_unit_eq_one {X : Scheme.{u}} [IsIntegral X] (ξ : X
   exact (AlgebraicGeometry.structureSheafStalkLinearEquiv X ξ).length_eq.trans
     (Module.length_eq_one _ _)
 
-/-- **The support of `𝒪_X` is everything.** -/
+/-- The support of `𝒪_X` is `X`. -/
 private theorem supp_unit_eq_univ (X : Scheme.{u}) :
     SheafOfModules.supp (SheafOfModules.unit X.ringCatSheaf) = (Set.univ : Set X) :=
   Set.eq_univ_of_forall (AlgebraicGeometry.mem_supp_structureSheaf X)
 
-/-! ### The test object on a proper closed subscheme: the direct image of its structure sheaf -/
+/-! ### The structure sheaf of an integral closed subscheme -/
 
-/-- The kernel of the map of local rings induced by a closed immersion of an integral scheme, at
-the generic point, is the maximal ideal. -/
+/-- For an integral closed subscheme, the kernel of the homomorphism of local rings at the generic
+point is the maximal ideal. -/
 private theorem ker_stalkMap_eq_maximalIdeal {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] [IsIntegral Z] (z : Z)
     (hz : IsGenericPoint z (Set.univ : Set Z)) :
@@ -123,8 +115,8 @@ private theorem ker_stalkMap_eq_maximalIdeal {Z X : Scheme.{u}} (i : Z ⟶ X)
     exact Ideal.comap_isMaximal_of_surjective _ (i.stalkMap_surjective z) (K := ⊥) (H := hbot)
   exact IsLocalRing.eq_maximalIdeal hkerMax
 
-/-- **The stalk of `i_*𝒪_Z` at the generic point of an integral closed subscheme is killed by the
-maximal ideal.** -/
+/-- The maximal ideal kills the stalk of `i_* 𝒪_Z` at the generic point of an integral closed
+subscheme `Z`. -/
 private theorem stalkKilledByMaximalIdeal_pushforward_unit {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] [IsIntegral Z] (z : Z)
     (hz : IsGenericPoint z (Set.univ : Set Z)) :
@@ -144,8 +136,8 @@ private theorem stalkKilledByMaximalIdeal_pushforward_unit {Z X : Scheme.{u}} (i
     ((DCAG.Chow.structureSheafStalkComparison_smul i z a s).trans
       ((mul_eq_zero_of_left ha0 _).trans hzero.symm))
 
-/-- **The stalk of `i_*𝒪_Z` at the generic point of an integral closed subscheme has length
-one.** -/
+/-- The stalk of `i_* 𝒪_Z` at the generic point of an integral closed subscheme `Z` has length one.
+-/
 private theorem length_stalk_pushforward_unit_eq_one {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] [IsIntegral Z] (z : Z)
     (hz : IsGenericPoint z (Set.univ : Set Z)) :
@@ -169,19 +161,17 @@ private theorem length_stalk_pushforward_unit_eq_one {Z X : Scheme.{u}} (i : Z �
   have : IsSimpleModule (X.presheaf.stalk (i z)) (Z.presheaf.stalk z) :=
     (LinearMap.isSimpleModule_iff_of_bijective
       (σ := (i.stalkMap z).hom)
-      (l := { toFun := id, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl })
+      (l := { toFun := id, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl })
       Function.bijective_id).mpr inferInstance
   exact (DCAG.Chow.length_stalk_pushforwardStructureSheaf i z hi).trans
     (Module.length_eq_one _ _)
 
-/-! ### [Stacks, Tag 01YI] on an integral scheme -/
+/-! ### Dévissage -/
 
-/-- **Dévissage on an integral Noetherian scheme.** Let `X` be an integral Noetherian scheme and
-let `P` be a property of coherent `𝒪_X`-modules such that two out of three in a short exact
-sequence of coherent modules force the third, such that `P` holds on every module supported in a
-proper closed subset of `X`, and such that `P 𝒪_X` holds. Then `P` holds on every coherent
-`𝒪_X`-module. -/
-public theorem property_of_isCoherent_of_isIntegral (X : Scheme.{u}) [IsNoetherian X]
+/-- Let `X` be an integral Noetherian scheme and `P` a property of coherent modules such that, if
+two modules of a short exact sequence have `P`, then so does the third.  If `𝒪_X` and all coherent
+modules with support in a proper closed subset have `P`, then every coherent module has `P`. -/
+theorem property_of_isCoherent_of_isIntegral (X : Scheme.{u}) [IsNoetherian X]
     [IsIntegral X] (P : X.Modules → Prop)
     (hexact : ∀ S : ShortComplex X.Modules, S.ShortExact →
       _root_.SheafOfModules.IsCoherent S.X₁ → _root_.SheafOfModules.IsCoherent S.X₂ →
@@ -199,7 +189,7 @@ public theorem property_of_isCoherent_of_isIntegral (X : Scheme.{u}) [IsNoetheri
   by_cases hrange : Set.range i.base = (Set.univ : Set X)
   · have hξ' : IsGenericPoint ξ (Set.univ : Set X) := hrange ▸ hξ
     exact ⟨SheafOfModules.unit X.ringCatSheaf,
-      DCAG.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_unit,
+      DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent _,
       (supp_unit_eq_univ X).trans hrange.symm,
       stalkKilledByMaximalIdeal_unit ξ hξ',
       length_stalk_unit_eq_one ξ hξ', hunit⟩
@@ -216,7 +206,5 @@ public theorem property_of_isCoherent_of_isIntegral (X : Scheme.{u}) [IsNoetheri
       hproper _ (Set.range i.base) hclosed hrange hsupp.le⟩
 
 end DCAG.AlgebraicGeometry.CoherentDevissage
-
-end
 
 end

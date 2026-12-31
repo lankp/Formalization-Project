@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FlatMorphisms/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.TorAndNilpotentDescent
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.FibreCriteria
+public import Mathlib.CategoryTheory.Abelian.Refinements
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Mathlib.AlgebraicGeometry.Limits
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
@@ -23,25 +27,15 @@ public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjun
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Flatness of modules after base change
+# Base change of flat modules
 
-Pulling a quasi-coherent module back along a base change preserves flatness over the base,
-both at an individual point and globally.
+The pullback of a quasi-coherent module flat over the base to a base change is flat over the new
+base.
 
 ## Main results
 
-* `AlgebraicGeometry.modulePullback_isFlatOverAt` states preservation of flatness at a point
-  under base change.
-* `AlgebraicGeometry.modulePullback_isFlatOver` states preservation of flatness over the whole
-  base.
-
-## Implementation notes
-
-The base-changed scheme is presented by an arbitrary pullback square rather than by Mathlib's
-chosen pullback object. The map to the original scheme is the map along which the module is
-pulled back, while the map to the new base is the new structural morphism. Flatness is expressed
-using the stalkwise predicates `AlgebraicGeometry.IsFlatOverAt` and
-`AlgebraicGeometry.IsFlatOver`.
+* `AlgebraicGeometry.modulePullback_isFlatOverAt`: flatness at a point.
+* `AlgebraicGeometry.modulePullback_isFlatOver`: flatness everywhere.
 
 ## References
 
@@ -57,16 +51,58 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Pulling back along a composite of morphisms of schemes agrees with pulling back
-successively, for the pullback of sheaves of modules on the underlying ringed spaces. -/
+/-- Pullback of modules along `g` followed by pullback along `f` is pullback along `f ≫ g`. -/
 private noncomputable def schemeModulePullbackComp {X Y Z : Scheme.{u}}
     (f : X ⟶ Y) (g : Y ⟶ Z) :
     modulePullback g.toLRSHom.toShHom ⋙ modulePullback f.toLRSHom.toShHom ≅
       modulePullback (f ≫ g).toLRSHom.toShHom :=
   Scheme.Modules.pullbackComp f g
 
-/-- Flatness over the base at a point is preserved by pullback along the first projection of
-Mathlib's chosen pullback of schemes. -/
+/-- Let `C` be a localization of `A ⊗[R] B`, compatibly with the maps from `A` and `B`. If an
+`A`-module `M` is flat over `R`, its base change `N` to `C` is flat over `B`. -/
+private theorem flat_isBaseChange_of_isLocalization {R A B C M N : Type u} [CommRing R] [CommRing A]
+    [CommRing B] [CommRing C] [Algebra R A] [Algebra R B] [Algebra A C] [Algebra B C]
+    [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
+    [AddCommGroup N] [Module A N] [Module B N] [Module C N] [IsScalarTower A C N]
+    [IsScalarTower B C N]
+    (φ : TensorProduct R A B →+* C)
+    (hleft : φ.comp Algebra.TensorProduct.includeLeftRingHom = algebraMap A C)
+    (hright : φ.comp Algebra.TensorProduct.includeRight.toRingHom = algebraMap B C)
+    (W : Submonoid (TensorProduct R A B)) (hW : letI := φ.toAlgebra; IsLocalization W C)
+    [Module.Flat R M] (h : M →ₗ[A] N) (hh : IsBaseChange C h) : Module.Flat B N := by
+  let : Algebra B (TensorProduct R A B) := Algebra.TensorProduct.rightAlgebra
+  let : Algebra (TensorProduct R A B) C := φ.toAlgebra
+  have : IsLocalization W C := hW
+  have : IsScalarTower A (TensorProduct R A B) C := IsScalarTower.of_algebraMap_eq' hleft.symm
+  have : IsScalarTower B (TensorProduct R A B) C := IsScalarTower.of_algebraMap_eq' hright.symm
+  exact (Module.Flat.baseChange_and_of_flat_baseChange_of_isPushout_of_isLocalization R
+    (R' := B) W h hh).1 inferInstance
+
+/-- The stalk of a pulled back module is the base change of the stalk of the module. -/
+private theorem exists_isBaseChange_modulePullback_stalk {X' X : Scheme.{u}} (p : X' ⟶ X)
+    (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) (t : X') :
+    let M := TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf (p.base t)
+    let P := TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
+      ((modulePullback p.toLRSHom.toShHom).obj F).val.presheaf t
+    letI : Algebra (X.presheaf.stalk (p.base t)) (X'.presheaf.stalk t) :=
+      (p.stalkMap t).hom.toAlgebra
+    letI : Module (X.presheaf.stalk (p.base t)) P := Module.compHom P (p.stalkMap t).hom
+    haveI : IsScalarTower (X.presheaf.stalk (p.base t)) (X'.presheaf.stalk t) P :=
+      IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+    ∃ h : M →ₗ[X.presheaf.stalk (p.base t)] P, IsBaseChange (X'.presheaf.stalk t) h := by
+  intro M P
+  let : Algebra (X.presheaf.stalk (p.base t)) (X'.presheaf.stalk t) := (p.stalkMap t).hom.toAlgebra
+  let : Module (X.presheaf.stalk (p.base t)) P := Module.compHom P (p.stalkMap t).hom
+  have : IsScalarTower (X.presheaf.stalk (p.base t)) (X'.presheaf.stalk t) P :=
+    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  let e : TensorProduct (X.presheaf.stalk (p.base t)) (X'.presheaf.stalk t) M
+      ≃ₗ[X'.presheaf.stalk t] P :=
+    (Classical.choose (exists_modulePullbackStalkLinearEquiv p.toLRSHom.toShHom F t)).symm
+  exact ⟨(e.restrictScalars (X.presheaf.stalk (p.base t))).toLinearMap ∘ₗ TensorProduct.mk _ _ M 1,
+    IsBaseChange.of_equiv e fun _ => rfl⟩
+
+/-- If `F` is flat over `S` at the image of `t` in `X`, its pullback to `X ×_S S'` is flat over `S'`
+at `t`. -/
 private theorem pullback_module_flatOverAt
     {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S)
     (t : (Limits.pullback f g).carrier)
@@ -78,95 +114,36 @@ private theorem pullback_module_flatOverAt
   let pX : Limits.pullback f g ⟶ X := Limits.pullback.fst f g
   let pY : Limits.pullback f g ⟶ S' := Limits.pullback.snd f g
   let x := pX.base t
-  let y := pY.base t
   let hxy : (pX ≫ f).base t = (pY ≫ g).base t :=
     congrArg (fun k : Limits.pullback f g ⟶ S => k.base t) Limits.pullback.condition
-  let s := (pX ≫ f).base t
-  let R := S.presheaf.stalk s
+  let R := S.presheaf.stalk ((pX ≫ f).base t)
   let A := X.presheaf.stalk x
-  let B := S'.presheaf.stalk y
+  let B := S'.presheaf.stalk (pY.base t)
   let C := (Limits.pullback f g).presheaf.stalk t
   let : Algebra R A := (f.stalkMap x).hom.toAlgebra
   let : Algebra R B :=
-    ((eqToHom (congrArg S.presheaf.stalk hxy)) ≫ g.stalkMap y).hom.toAlgebra
+    ((eqToHom (congrArg S.presheaf.stalk hxy)) ≫ g.stalkMap (pY.base t)).hom.toAlgebra
   obtain ⟨φ, hleft, hright, W, hlocal⟩ :=
     AlgebraicGeometry.BaseChangeStalk.pullback_stalk_isLocalization f g t
-  let T := TensorProduct R A B
-  let : Algebra A T := Algebra.TensorProduct.leftAlgebra
-  let : Algebra B T := Algebra.TensorProduct.rightAlgebra
-  let : Algebra R T := inferInstance
-  let : IsScalarTower R A T := inferInstance
-  let : IsScalarTower R B T := inferInstance
-  let : Algebra T C := φ.toAlgebra
-  let : IsLocalization W C := hlocal
   let : Algebra A C := (pX.stalkMap t).hom.toAlgebra
   let : Algebra B C := (pY.stalkMap t).hom.toAlgebra
-  let : IsScalarTower A T C := IsScalarTower.of_algebraMap_eq' (by
-    change (pX.stalkMap t).hom = φ.comp Algebra.TensorProduct.includeLeftRingHom
-    exact hleft.symm)
-  let : IsScalarTower B T C := IsScalarTower.of_algebraMap_eq' (by
-    change (pY.stalkMap t).hom = φ.comp Algebra.TensorProduct.includeRight.toRingHom
-    exact hright.symm)
-  let : Algebra R C := ((algebraMap A C).comp (algebraMap R A)).toAlgebra
-  let : IsScalarTower R A C := IsScalarTower.of_algebraMap_eq' rfl
-  let : IsScalarTower R B C := IsScalarTower.of_algebraMap_eq' (by
-    ext z
-    change (algebraMap A C) ((algebraMap R A) z) =
-      (algebraMap B C) ((algebraMap R B) z)
-    change (pX.stalkMap t).hom ((f.stalkMap x).hom z) =
-      (pY.stalkMap t).hom (((eqToHom (congrArg S.presheaf.stalk hxy) ≫
-        g.stalkMap y).hom) z)
-    have heq := Scheme.Hom.stalkMap_congr_hom (pX ≫ f) (pY ≫ g)
-      Limits.pullback.condition t
-    rw [stalkCongr_of_eq S.presheaf hxy] at heq
-    rw [Scheme.Hom.stalkMap_comp, Scheme.Hom.stalkMap_comp] at heq
-    exact DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp heq) z)
-  let Mpre : PresheafOfModules
-      (X.presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u}) := F.val
-  let M := TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) Mpre.presheaf x
-  let : Module A M := inferInstance
+  let M := TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) F.val.presheaf x
   let : Module R M := Module.compHom M (f.stalkMap x).hom
-  let : IsScalarTower R A M := by
-    apply IsScalarTower.of_algebraMap_smul
-    intro r m
-    rfl
-  have hFM : Module.Flat R M := hF
-  let N := TensorProduct A C M
-  let : Module C N := inferInstance
-  let : Module B N := Module.compHom N (algebraMap B C)
-  let : Module R N := Module.compHom N (algebraMap R C)
-  let : IsScalarTower A C N := inferInstance
-  let : IsScalarTower B C N := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-  let : IsScalarTower R C N := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-  have hTower : IsScalarTower B C N := inferInstance
-  let baseMap : M →ₗ[A] N := (TensorProduct.mk A C M) 1
-  have hbase : IsBaseChange C baseMap := TensorProduct.isBaseChange A M C
-  have hmain := @Module.Flat.baseChange_and_of_flat_baseChange_of_isPushout_of_isLocalization
-    R A B T C M N
-    inferInstance inferInstance inferInstance inferInstance inferInstance
-    inferInstance inferInstance inferInstance inferInstance inferInstance
-    inferInstance inferInstance inferInstance
-    inferInstance inferInstance inferInstance inferInstance inferInstance
-    inferInstance inferInstance inferInstance inferInstance
-    inferInstance inferInstance inferInstance inferInstance inferInstance hTower
-    W inferInstance baseMap hbase
-  have hN : Module.Flat B N := hmain.1 hFM
-  let e := Classical.choose
-    (RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv
-      pX.toLRSHom.toShHom F t)
-  let Ppre : PresheafOfModules
-      ((pullback f g).presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u}) :=
-    ((modulePullback pX.toLRSHom.toShHom).obj F).val
-  let P := TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) Ppre.presheaf t
-  let : Module C P := inferInstance
-  let : Module B P := Module.compHom P (pY.stalkMap t).hom
-  let : IsScalarTower B C P := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-  change Module.Flat B
-    (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) Ppre.presheaf t)
-  exact (Module.Flat.equiv_iff (e.restrictScalars B)).mpr hN
+  have : IsScalarTower R A M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  have : Module.Flat R M := hF
+  obtain ⟨h, hh⟩ := exists_isBaseChange_modulePullback_stalk pX F t
+  let P := TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
+    ((modulePullback pX.toLRSHom.toShHom).obj F).val.presheaf t
+  let : Module A P := Module.compHom P (algebraMap A C)
+  let : Module B P := Module.compHom P (algebraMap B C)
+  have : IsScalarTower A C P := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  have : IsScalarTower B C P := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  change Module.Flat B P
+  exact flat_isBaseChange_of_isLocalization (R := R) (A := A) (B := B) (C := C) φ hleft hright W
+    hlocal h hh
 
-/-- The pullback of a quasi-coherent module which is flat over the base at the image of a point is
-flat over the new base at that point. -/
+/-- **Stacks 01U8.** In a cartesian square `X' = X ×_S S'`, the pullback to `X'` of a quasi-coherent
+module on `X` that is flat over `S` at the image of `x'` is flat over `S'` at `x'`. -/
 @[stacks 01U8 "flatness at a point",
   ega "IV 2.1.4" "pointwise statement",
   sga "3 V 7.4" "(i) base change"]
@@ -208,7 +185,8 @@ public lemma modulePullback_isFlatOverAt
     simpa only [hfst, Functor.comp_obj] using ecomp
   exact isFlatOverAt_of_moduleIso f'.toLRSHom.toShHom ecomp' x' hflatAt
 
-/-- The pullback of a quasi-coherent module flat over the base is flat over the new base. -/
+/-- **Stacks 01U8.** In a cartesian square `X' = X ×_S S'`, the pullback to `X'` of a quasi-coherent
+module on `X` flat over `S` is flat over `S'`. -/
 @[stacks 01U8 "global flatness", ega "IV 2.1.4" "global module case"]
 public lemma modulePullback_isFlatOver
     {X S S' X' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S}

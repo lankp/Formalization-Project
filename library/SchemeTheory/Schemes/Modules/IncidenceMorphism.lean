@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import SchemeTheory.Schemes.Modules.DualPullback
-import SchemeTheory.ChowHomologyAndChernClasses.MinusAdamsOperator
+import SchemeTheory.ChowHomologyAndChernClasses.Modules.DualExactPairing
 
 /-!
 # The incidence morphism of two quotients

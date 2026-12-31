@@ -2,71 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FiniteLocallyFree/Norm.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.Topology.Sheaves.SheafCondition.Sites
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.BaseChange
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeOfRank
 public import Preliminaries.CommutativeAlgebra.Norm.Projective
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.BaseChange
 import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.RankSections
-public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
 
 /-!
 # The norm of a finite locally free morphism
 
-Following Stacks Section 0BCX, a *norm of degree `d`* for a finite morphism `π : X ⟶ Y` is a
-multiplicative map of sheaves `Norm_π : π_* 𝒪_X ⟶ 𝒪_Y` such that the composite with `π^♯` is
-`g ↦ g ^ d`, and such that the norm of a section vanishing at a point of `X` vanishes at its
-image in `Y`.
-
-Stacks Tag 0BD2 constructs such a norm for every finite locally free morphism of degree
-`d ≥ 1`: on an affine open `V` of `Y` over which `π_* 𝒪_X` is free, a section `f` of `𝒪_X` over
-`π ⁻¹ V` gives an endomorphism of that free module by multiplication, and `Norm_π(f)` is its
-determinant. Because the pushforward is only *locally* free, the construction here uses the
-determinant of a finite projective module, `Algebra.projectiveNorm`, which needs no basis
-and therefore glues directly.
+A norm for a morphism of schemes `π : X ⟶ Y` is a multiplicative map of sheaves `π_* 𝒪_X ⟶ 𝒪_Y` for
+which the norm of a function that vanishes at `x` vanishes at `π x`. For a finite locally free
+morphism, the determinant of multiplication is one.
 
 ## Main definitions
 
-* `DCAG.Norm.MorphismNormMap` is a multiplicative map of sheaves preserving pointwise
-  vanishing, i.e. the unnamed notion of Stacks Section 0BCX without the degree condition.
-* `DCAG.Norm.IsDeterminantNorm` says that a norm map is given by the determinant of
-  multiplication on every affine open trivialising the algebra, and
-  `DCAG.Norm.DeterminantNorm` bundles that with the degree condition at every constant rank.
-* `DCAG.Norm.affineLocalNorm` is the norm on an affine open, and `DCAG.Norm.normApp` is its
-  extension to all opens.
+* `DCAG.Norm.MorphismNormMap`: a norm for a morphism.
+* `DCAG.Norm.affineLocalNorm`: the determinant over an affine open of `Y`.
+* `DCAG.Norm.normApp`: its extension to all opens.
 
 ## Main results
 
-* `DCAG.Norm.finiteLocallyFreeNormOfRank` specialises it to a norm of degree `d` for a
-  morphism of positive constant rank `d`, which is Stacks Tag 0BD2.
-* `DCAG.Norm.module_finite_and_projective_sections` and
-  `DCAG.Norm.rankAtStalk_sections`: the sections of `𝒪_X` over `π ⁻¹ V`, for `V` an affine
-  open of `Y`, are a finite projective `Γ(Y, V)`-algebra, of rank the degree of `π`.
-
-## Implementation notes
-
-The norm is built on affine opens and extended by
-`TopCat.Sheaf.restrictHomEquivHom` along the basis of affine opens, since the target of the
-norm is a sheaf of commutative monoids. Multiplicativity is therefore automatic, and the
-extension is characterised on affine opens by `DCAG.Norm.normApp_affine`; every statement
-about `normApp` on a general open is reduced to affine opens by
-`DCAG.Norm.section_eq_of_affine_restrictions`.
-
-Compatibility with base change is proved first on a pair of affine opens, where the relevant
-square of rings is a pushout — Mathlib's `AlgebraicGeometry.isIso_pushoutSection_of_isAffineOpen`
-— so that the algebraic base-change formula `Algebra.projectiveNorm_baseChange` applies.
-The functoriality in the two opens is written with `AlgebraicGeometry.Scheme.Hom.appLE`, because
-the two inverse-image opens are only propositionally equal.
-
-Restriction compatibility of `affineLocalNorm` is the base-change statement for the identity
-square, which avoids a second gluing argument.
+* `DCAG.Norm.module_finite_and_projective_sections`, `DCAG.Norm.rankAtStalk_sections`: over an
+  affine open the sections of `π_* 𝒪_X` are a finite projective module whose rank is the degree of
+  `π`.
 
 ## References
 
@@ -86,9 +48,8 @@ namespace DCAG.Norm
 
 /-! ### Norms of a morphism of schemes, after Stacks Section 0BCX -/
 
-/-- A multiplicative map from the direct image of the source's structure sheaf to the target's
-structure sheaf, compatible with restriction and preserving vanishing in residue fields. No
-degree is specified, which allows determinant norms of varying or zero rank. -/
+/-- A multiplicative map from the direct image of the structure sheaf of `X` to the structure sheaf
+of `Y`, compatible with restriction and with vanishing in residue fields. -/
 structure MorphismNormMap {X Y : Scheme.{u}} (f : X ⟶ Y) where
   /-- The norm on sections over an open subset of the target. -/
   app (U : Y.Opens) : Γ(X, f ⁻¹ᵁ U) →* Γ(Y, U)
@@ -237,10 +198,8 @@ def normApp {X Y : Scheme.{u}} (f : X ⟶ Y) [DCAG.Morphisms.IsFiniteLocallyFree
 /-- On an affine open `U`, `normApp f U` agrees with `affineLocalNorm f U`. -/
 theorem normApp_affine {X Y : Scheme.{u}} (f : X ⟶ Y)
     [DCAG.Morphisms.IsFiniteLocallyFree f] (U : Y.affineOpens)
-    (s : Γ(X, f ⁻¹ᵁ U.1)) : normApp f U.1 s = affineLocalNorm f U s := by
-  unfold normApp
-  rw [normPresheafMap_affine]
-  rfl
+    (s : Γ(X, f ⁻¹ᵁ U.1)) : normApp f U.1 s = affineLocalNorm f U s :=
+  ConcreteCategory.congr_hom (normPresheafMap_affine f U) s
 
 /-- The norm `normApp f` commutes with restriction along an inclusion of opens `V ⟶ U`. -/
 theorem normApp_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -288,9 +247,7 @@ itself at that point. -/
 theorem evaluation_restrict {X : Scheme.{u}} {U V : X.Opens}
     (i : V ⟶ U) (x : X) (hx : x ∈ V) (s : Γ(X, U)) :
     X.evaluation V x hx (X.presheaf.map i.op s) = X.evaluation U x (i.le hx) s := by
-  change (X.presheaf.germ V x hx ≫ X.residue x) (X.presheaf.map i.op s) = _
-  rw [← ConcreteCategory.comp_apply, ← Category.assoc, TopCat.Presheaf.germ_res]
-  rfl
+  exact congrArg (X.residue x) (TopCat.Presheaf.germ_res_apply X.presheaf i x hx s)
 
 /-- If a section `s` over `f ⁻¹ᵁ U` vanishes at a point `x`, then its norm `normApp f U s` vanishes
 at `f x`. -/

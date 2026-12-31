@@ -2,78 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QuasicoherentBasicOpen/LocalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.Basic
 
 /-!
-# Sections of a quasi-coherent module over an affine open are detected locally
+# Membership in submodules of sections over an affine open is local
 
-Let `F` be a quasi-coherent `𝒪_X`-module on a scheme `X` and let `U` be an affine open. A
-submodule `C ⊆ Γ(F, U)` is then closed under a local membership test: if a section `t` agrees,
-after restriction to a basic open around each point of `U`, with the restriction of some element
-of `C` — up to a power of the defining function — then `t` itself lies in `C`.
-
-This is the local-to-global step that every argument computing `Γ(F, U)` from local data needs,
-and the two statements below are its two independent forms: the one above, which runs through
-the localization of Tag 01P7 and takes its local input as an equality of restrictions, and
-`AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen`, which takes its local input as an
-epimorphism of quasi-coherent modules and runs through the equivalence between modules over a
-ring and quasi-coherent modules on its spectrum.
-
-## Main results
-
-* `Submodule.mem_of_span_eq_top_of_exists_pow_smul_mem`: the algebraic form, with no geometry —
-  a family generating the unit ideal, each of whose members has a power carrying `x` into a
-  submodule, carries `x` into that submodule.
-* `AlgebraicGeometry.mem_of_locally_pow_smul_restrict_mem` and
-  `AlgebraicGeometry.mem_of_locally_restrict_mem`: **the local membership test for the sections
-  over an affine open**, with and without a power of the defining function.
-* `AlgebraicGeometry.mem_of_locally_mem_span_restrict`: **the span form of that test** — the
-  section lies, around each point, in the span of the restrictions of the submodule. This is the
-  form a local-generation argument produces, since it leaves the denominators uncleared.
-* `AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen`: **an epimorphism of quasi-coherent
-  modules is surjective on the sections over an affine open.**
+Let `F` be a quasi-coherent module on a scheme `X`, `U` an affine open and `C` a submodule of
+`Γ(F, U)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.basicOpenSaturation`: the sections over a basic open that a power of the
-  defining function carries into a submodule of the sections over the affine open. It is the
-  device the span form runs through: the span of the restrictions is contained in it.
+* `AlgebraicGeometry.basicOpenSaturation`: the sections over the basic open of `g` that a power of
+  `g` maps to the restriction of an element of `C`.
 
-## Implementation notes
+## Main results
 
-**The algebraic lemma takes no uniform exponent.** The exponent produced by the localization is
-one per member of the covering family, and extracting a uniform one would need the family to be
-finite. It is not needed: an ideal containing a power of each member of a family that spans the
-unit ideal has radical `⊤`, hence is `⊤` by `Ideal.radical_eq_top`. That is why the index type
-of `Submodule.mem_of_span_eq_top_of_exists_pow_smul_mem` is arbitrary.
-
-**The two forms are genuinely independent, and neither needs cohomology.** The localization form
-rests on `AlgebraicGeometry.isLocalizedModule_restrict_basicOpen` — the module half of Tag 01P7
-— together with `IsAffineOpen.self_le_iSup_basicOpen_iff`; the epimorphism form rests on
-`AlgebraicGeometry.tildeEquiv` and the fact that a faithful functor reflects epimorphisms. In
-particular surjectivity of `Γ(-, U)` on an epimorphism of quasi-coherent modules over an affine
-open needs no vanishing theorem: the equivalence carries the epimorphism to an epimorphism of
-modules over `Γ(X, U)`, which is a surjection.
-
-**`surjective_app_of_epi_of_isAffineOpen` duplicates a private declaration.** The same statement
-is `AlgebraicGeometry.epi_app_of_isAffineOpen`, `private` in
-`SchemeTheory.MoreOnMorphisms.RelativeFinitePresentation.Operations`,
-where it is used for the middle term of a short exact sequence. A private declaration cannot be
-consumed, and that file belongs to another development; the statement is general infrastructure,
-so it is re-derived here under a public name. A dedup pass should delete the private copy and
-import this one.
-
-**No `@[stacks]` attribute.** Tag 01P7 is the comparison of a quasi-coherent module with the
-module of its sections on an affine, and its module half is already carried by
-`AlgebraicGeometry.isLocalizedModule_restrict_basicOpen` in
-`DCAG.AlgebraicGeometry.F3b.QuasicoherentBasicOpen.Basic`. Nothing here is a tag's
-content: these are the two local-to-global criteria that statement feeds.
+* `AlgebraicGeometry.mem_of_locally_pow_smul_restrict_mem` and
+  `AlgebraicGeometry.mem_of_locally_mem_span_restrict`: a section over `U` lies in `C` if it does so
+  locally, up to powers of the functions, or in the span of the restrictions.
+* `AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen`: an epimorphism of quasi-coherent
+  modules is surjective on sections over an affine open.
+* `Submodule.mem_of_span_eq_top_of_exists_pow_smul_mem`: the algebraic form.
 
 ## References
 
@@ -87,17 +41,14 @@ open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 
 universe u
 
-/-- **Local-to-global for membership in a submodule.** If a family `s` of scalars spans the unit
-ideal and some power of each `s i` carries `x` into a submodule `C`, then `x ∈ C`.
-
-The exponents are allowed to vary with `i`: the ideal generated by the powers has the same
-radical as the one generated by the family, hence is again `⊤`. -/
+/-- Let the family `s` generate the unit ideal. If for every `i` some `s i ^ n • x` lies in the
+submodule `C`, then so does `x`. -/
 theorem Submodule.mem_of_span_eq_top_of_exists_pow_smul_mem {R M : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] (C : Submodule R M) {ι : Type*} (s : ι → R)
     (hs : Ideal.span (Set.range s) = ⊤) (x : M)
     (H : ∀ i, ∃ n : ℕ, s i ^ n • x ∈ C) : x ∈ C := by
   choose n hn using H
-  refine C.mem_of_span_top_of_smul_mem (Set.range fun i => s i ^ n i) ?_ x ?_
+  refine C.mem_of_span_top_of_smul_mem (Set.range fun i ↦ s i ^ n i) ?_ x ?_
   · rw [← Ideal.radical_eq_top, eq_top_iff, ← hs, Ideal.span_le]
     rintro a ⟨i, rfl⟩
     exact ⟨n i, Ideal.subset_span ⟨i, rfl⟩⟩
@@ -108,20 +59,15 @@ namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}}
 
-/-- **The local membership test for the sections over an affine open.** Let `F` be
-quasi-coherent, let `U` be affine and let `C` be a submodule of `Γ(F, U)`. If around every point
-of `U` there is a basic open on which some `g`-power multiple of `t` restricts to the
-restriction of an element of `C`, then `t ∈ C`.
-
-The power is what makes the statement usable: a local description of `t` over a basic open
-produces denominators, and clearing them is exactly multiplying by a power of `g`. -/
+/-- Let `C` be a submodule of the sections of a quasi-coherent module over an affine open `U`. A
+section `t` lies in `C` if every point of `U` has a neighbourhood `X.basicOpen g` on which some `g ^
+N • t` agrees with an element of `C`. -/
 theorem mem_of_locally_pow_smul_restrict_mem (F : X.Modules) [F.IsQuasicoherent]
     {U : X.Opens} (hU : IsAffineOpen U) (C : Submodule Γ(X, U) Γ(F, U)) (t : Γ(F, U))
     (h : ∀ x ∈ U, ∃ g : Γ(X, U), x ∈ X.basicOpen g ∧ ∃ N : ℕ, ∃ c ∈ C,
       F.presheaf.map (homOfLE (X.basicOpen_le g)).op (g ^ N • t) =
         F.presheaf.map (homOfLE (X.basicOpen_le g)).op c) :
     t ∈ C := by
-  classical
   set s : Set Γ(X, U) := {g : Γ(X, U) | ∃ N : ℕ, ∃ c ∈ C,
     F.presheaf.map (homOfLE (X.basicOpen_le g)).op (g ^ N • t) =
       F.presheaf.map (homOfLE (X.basicOpen_le g)).op c}
@@ -130,7 +76,7 @@ theorem mem_of_locally_pow_smul_restrict_mem (F : X.Modules) [F.IsQuasicoherent]
     intro y hy
     obtain ⟨g, hmem, hg⟩ := h y hy
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, hg⟩, hmem⟩
-  refine C.mem_of_span_eq_top_of_exists_pow_smul_mem (fun g : s => (g : Γ(X, U))) ?_ t ?_
+  refine C.mem_of_span_eq_top_of_exists_pow_smul_mem (fun g : s ↦ (g : Γ(X, U))) ?_ t ?_
   · simpa using hspan
   · rintro ⟨g, N, c, hcC, hres⟩
     have : IsLocalization (Submonoid.powers g) Γ(X, X.basicOpen g) :=
@@ -138,27 +84,22 @@ theorem mem_of_locally_pow_smul_restrict_mem (F : X.Modules) [F.IsQuasicoherent]
     let : Module Γ(X, U) Γ(F, X.basicOpen g) :=
       Module.compHom _ (algebraMap Γ(X, U) Γ(X, X.basicOpen g))
     have : IsScalarTower Γ(X, U) Γ(X, X.basicOpen g) Γ(F, X.basicOpen g) :=
-      IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+      IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
     let ρ : Γ(F, U) →ₗ[Γ(X, U)] Γ(F, X.basicOpen g) :=
       { toFun a := F.presheaf.map (homOfLE (X.basicOpen_le g)).op a
         map_add' a b := map_add _ a b
         map_smul' r a := Scheme.Modules.map_smul F (homOfLE (X.basicOpen_le g)) r a }
     have hloc : IsLocalizedModule (Submonoid.powers g) ρ :=
-      isLocalizedModule_restrict_basicOpen F hU g ρ fun _ => rfl
+      isLocalizedModule_restrict_basicOpen F hU g ρ fun _ ↦ rfl
     have hρ : ρ (g ^ N • t) = ρ c := hres
-    obtain ⟨d, hd⟩ := (IsLocalizedModule.eq_iff_exists (S := Submonoid.powers g) ρ).mp hρ
-    obtain ⟨k, hk⟩ := d.2
+    obtain ⟨⟨_, k, rfl⟩, hd⟩ :=
+      (IsLocalizedModule.eq_iff_exists (S := Submonoid.powers g) ρ).mp hρ
+    replace hd : g ^ k • g ^ N • t = g ^ k • c := hd
     refine ⟨k + N, ?_⟩
-    have hgk : (g : Γ(X, U)) ^ k = (d : Γ(X, U)) := hk
-    have h2 : (g : Γ(X, U)) ^ k • (g ^ N • t) = (g : Γ(X, U)) ^ k • c := by
-      rw [hgk]
-      exact hd
-    rw [pow_add, mul_smul, h2]
+    rw [pow_add, mul_smul, hd]
     exact C.smul_mem _ hcC
 
-/-- Restriction to a basic open is semilinear over the restriction of the functions: the
-scalar action of `Γ(X, U)` on the sections over `X.basicOpen g` goes through
-`algebraMap`. -/
+/-- Restriction of sections to a basic open is semilinear. -/
 theorem smul_restrict_basicOpen (F : X.Modules) {U : X.Opens} (g : Γ(X, U)) (r : Γ(X, U))
     (x : Γ(F, U)) :
     (algebraMap Γ(X, U) Γ(X, X.basicOpen g)) r •
@@ -166,13 +107,8 @@ theorem smul_restrict_basicOpen (F : X.Modules) {U : X.Opens} (g : Γ(X, U)) (r 
       F.presheaf.map (homOfLE (X.basicOpen_le g)).op (r • x) :=
   (Scheme.Modules.map_smul F (homOfLE (X.basicOpen_le g)) r x).symm
 
-/-- **The `g`-saturation of a submodule of the sections over an affine open**: the sections over
-`X.basicOpen g` that some power of `g` carries into the image of `C`.
-
-That this is a submodule over `Γ(X, X.basicOpen g)` — and not merely over `Γ(X, U)` — is where
-affineness enters: a function on the basic open is a fraction with a power of `g` for its
-denominator, by `IsAffineOpen.isLocalization_basicOpen`, so multiplying a saturated section by
-it stays saturated. -/
+/-- The submodule of the sections over `X.basicOpen g` that some power of `g` maps to the
+restriction of an element of `C`. -/
 def basicOpenSaturation (F : X.Modules) {U : X.Opens} (hU : IsAffineOpen U)
     (C : Submodule Γ(X, U) Γ(F, U)) (g : Γ(X, U)) :
     Submodule Γ(X, X.basicOpen g) Γ(F, X.basicOpen g) where
@@ -203,12 +139,9 @@ def basicOpenSaturation (F : X.Modules) {U : X.Opens} (hU : IsAffineOpen U)
       ring
     rw [← smul_restrict_basicOpen, ← hu, smul_smul, smul_smul, hcalc]
 
-/-- **The span form of the local membership test, and the form a local-generation argument
-wants.** A submodule of the sections over an affine open contains every section that lies, around
-each point, in the `Γ(X, X.basicOpen g)`-span of the restrictions of that submodule.
-
-The denominators a local description produces need not be cleared by the caller: a section over
-the basic open is a `Γ(X, X.basicOpen g)`-multiple of a restriction, and `g` is a unit there. -/
+/-- Let `C` be a submodule of the sections of a quasi-coherent module over an affine open `U`. A
+section lies in `C` if every point of `U` has a neighbourhood `X.basicOpen g` on which it lies in
+the span of the restrictions of `C`. -/
 theorem mem_of_locally_mem_span_restrict (F : X.Modules) [F.IsQuasicoherent]
     {U : X.Opens} (hU : IsAffineOpen U) (C : Submodule Γ(X, U) Γ(F, U)) (t : Γ(F, U))
     (h : ∀ x ∈ U, ∃ g : Γ(X, U), x ∈ X.basicOpen g ∧
@@ -216,7 +149,7 @@ theorem mem_of_locally_mem_span_restrict (F : X.Modules) [F.IsQuasicoherent]
         Submodule.span Γ(X, X.basicOpen g)
           (F.presheaf.map (homOfLE (X.basicOpen_le g)).op '' C)) :
     t ∈ C := by
-  refine mem_of_locally_pow_smul_restrict_mem F hU C t fun x hx => ?_
+  refine mem_of_locally_pow_smul_restrict_mem F hU C t fun x hx ↦ ?_
   obtain ⟨g, hmem, hspan⟩ := h x hx
   have hle : Submodule.span Γ(X, X.basicOpen g)
       (F.presheaf.map (homOfLE (X.basicOpen_le g)).op '' C) ≤ basicOpenSaturation F hU C g := by
@@ -227,11 +160,7 @@ theorem mem_of_locally_mem_span_restrict (F : X.Modules) [F.IsQuasicoherent]
   refine ⟨g, hmem, N, c, hc, ?_⟩
   rw [← hNc, ← smul_restrict_basicOpen, map_pow]
 
-/-- **An epimorphism of quasi-coherent modules is surjective on the sections over an affine
-open.** No vanishing theorem is involved: restricted to the spectrum of `Γ(X, U)` the
-epimorphism lies in the full subcategory of quasi-coherent modules, which
-`AlgebraicGeometry.tildeEquiv` identifies with the modules over `Γ(X, U)`, and an equivalence
-carries it to an epimorphism of modules, which is a surjection. -/
+/-- An epimorphism of quasi-coherent modules is surjective on sections over an affine open. -/
 theorem surjective_app_of_epi_of_isAffineOpen {M N : X.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent] (φ : M ⟶ N) [Epi φ]
     {U : X.Opens} (hU : IsAffineOpen U) :
@@ -244,7 +173,7 @@ theorem surjective_app_of_epi_of_isAffineOpen {M N : X.Modules}
   let qN : P.FullSubcategory := ⟨N.restrict f, by infer_instance⟩
   let φq : qM ⟶ qN := ⟨φ₂⟩
   have hEpiQ : Epi φq :=
-    ⟨fun a b hab => ObjectProperty.hom_ext _ ((cancel_epi φ₂).mp (congrArg (fun k => k.hom) hab))⟩
+    ⟨fun a b hab ↦ ObjectProperty.hom_ext _ ((cancel_epi φ₂).mp (congrArg (fun k ↦ k.hom) hab))⟩
   have hEpiΓ :
       Epi ((AlgebraicGeometry.tildeEquiv (R := CommRingCat.of Γ(X, U))).inverse.map φq) :=
     inferInstance
@@ -261,5 +190,3 @@ theorem surjective_app_of_epi_of_isAffineOpen {M N : X.Modules}
   simp
 
 end AlgebraicGeometry
-
-end

@@ -2,80 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Modules/GlobalSectionsAndPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackUnit
-public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsCorepresentable
 public import Preliminaries.CohomologyOnSites.DerivedPushforward.AdditivityOfDirectAndInverseImage
 
 /-!
-# Global sections are unchanged by a pushforward of modules
+# Global sections of the direct image of a sheaf of modules
 
-Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi. Global sections of a
-sheaf of `O_C`-modules `N` are the same thing as global sections of its pushforward `f_*N`:
+Let `f : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi and `N` a sheaf of
+`O_C`-modules. Then `Γ(D, f_* N) ≅ Γ(C, N)`, as modules over `Γ(D, O_D)`. Here `Γ(D, O_D)` acts on
+`Γ(C, N)` through the homomorphism to `Γ(C, O_C)` that `f` induces.
 
-`Γ(D, f_*N) = Γ(C, N)`.
-
-The two sides are modules over different rings — `Γ(D, O_D)` and `Γ(C, O_C)` — so the comparison
-is an isomorphism after restricting scalars along the ring map
-`globalSectionsRingHom f : Γ(D, O_D) ⟶ Γ(C, O_C)` induced by the structure morphism. The
-resulting natural isomorphism `globalSectionsPushforwardIso` is the factorisation
-`Γ(C, -) = Γ(D, -) ∘ f_*` of the functor of global sections, which is what makes the Leray
-spectral sequence of a morphism of ringed topoi a Grothendieck spectral sequence.
+Both sides are morphisms from the sheaf of rings, and `f^* O_D ≅ O_C`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.SiteModules.unitEnd` and `unitEndEquiv`: a compatible family of sections of
-  a sheaf of rings `R`, read as an endomorphism of the free sheaf of `R`-modules of rank one, and
-  the bijection between the two.
-* `DCAG.Cohomology.SiteModules.globalSectionsRingHom`: the ring map
-  `Γ(D, O_D) ⟶ Γ(C, O_C)` induced on global sections by the structure morphism of a morphism of
-  ringed topoi.
+* `DCAG.Cohomology.SiteModules.unitEnd`, `DCAG.Cohomology.SiteModules.unitEndEquiv`: the bijection
+  between the global sections of a sheaf of rings `R` and the endomorphisms of the `R`-module `R`.
+* `DCAG.Cohomology.SiteModules.globalSectionsRingHom`: the homomorphism `Γ(D, O_D) ⟶ Γ(C, O_C)`.
 * `DCAG.Cohomology.SiteModules.globalSectionsPushforwardEquiv`: the bijection
-  `Γ(D, f_*N) ≃ Γ(C, N)`.
-
-## Main results
-
-* `DCAG.Cohomology.SiteModules.globalSectionsPushforwardIso`: **global sections are unchanged by
-  a pushforward**, as an isomorphism of functors
-  `f_* ⋙ Γ(D, -) ≅ Γ(C, -) ⋙ restrictScalars (Γ(D, O_D) ⟶ Γ(C, O_C))`.
-* `DCAG.Cohomology.SiteModules.globalSectionsPushforwardIsoGeneral`: the same, for ringed
-  topoi whose object universes differ.
-* The pushforward of sheaves of modules along a morphism of ringed topoi is additive by
-  `DCAG.Sheaves.RingedToposModules.additive_pushforwardModules`, and the direct image of
-  Stacks 03D1 by `DCAG.Sheaves.ToposPushforward.additive_pushforwardModuleFunctor`; both are
-  instances of the file `AdditivityOfDirectAndInverseImage.lean` in
-  `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/`.
-
-## Implementation notes
-
-The pushforward along a morphism of topoi is an abstract right adjoint, so `Γ(D, f_*N)` has no
-description in terms of sections of `N`; the whole comparison is therefore made through hom-sets
-out of the free module of rank one, which is what `Mathlib`'s `SheafOfModules.unitHomEquiv`
-identifies with global sections. Scalar multiplication by a global section of `R` corresponds
-under that identification to precomposition with the endomorphism `unitEnd` of the free module of
-rank one, and composition of such endomorphisms corresponds to multiplication of scalars. That is
-what produces the ring map on global sections: it is the endomorphism of the free `O_C`-module of
-rank one obtained by transporting `unitEnd` across the pullback of the free `O_D`-module of rank
-one, which is the free `O_C`-module of rank one by
-`DCAG.Sheaves.RingedToposModules.pullbackModulesObjUnitIso`.
-
-Additivity of the comparison is additivity of the adjunction bijection, which needs the
-pushforward of modules to be an additive functor. That is proved here from the single
-computation that the underlying morphism of sheaves of sets of a sum of morphisms of sheaves of
-modules is the sum transported along the addition morphism of the target.
-
-The object universes of the two sites and the two module universes are independent for the ring
-map `globalSectionsRingHom` and for the bijection `globalSectionsPushforwardEquiv`. The
-isomorphism of functors forces `max u' w' = max u w`, because restriction of scalars does not
-change the module universe. `globalSectionsPushforwardIsoGeneral` states it at the universes
-`C ∈ Type (max u t)`, `D ∈ Type (max u s)` with sections in `Type (max w t s)`, which covers ringed
-topoi of different object universes, and `globalSectionsPushforwardIso` is its case of equal
-object and module universes, the universes of the morphisms of the two sites remaining
-independent in both.
+  `Γ(D, f_* N) ≃ Γ(C, N)`.
+* `DCAG.Cohomology.SiteModules.globalSectionsPushforwardIso`: the isomorphism of functors
+  `Γ(D, f_* -) ≅ Γ(C, -)`.
 
 ## References
 
@@ -99,9 +53,8 @@ section Unit
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (R : Sheaf J RingCat.{w})
 
-/-- Multiplication on the right by a compatible family of sections of a sheaf of rings `R`, as an
-endomorphism of the free sheaf of `R`-modules of rank one. Right multiplication is used because
-it is the one that is `R`-linear without assuming `R` commutative. -/
+/-- The right multiplication by a global section of `R`, as an endomorphism of the `R`-module
+`R`. -/
 def unitEnd (a : RingCat.sectionsSubring R.obj) :
     SheafOfModules.unit R ⟶ SheafOfModules.unit R :=
   ⟨{ app Z := ModuleCat.ofHom
@@ -115,27 +68,24 @@ def unitEnd (a : RingCat.sectionsSubring R.obj) :
       rw [one_mul, map_one, one_mul]
       exact (a.2 g).symm }⟩
 
-/-- On local sections, `unitEnd` is right multiplication by the local scalar. -/
+/-- The endomorphism `unitEnd` on sections. -/
 lemma unitEnd_app_apply (a : RingCat.sectionsSubring R.obj) (Z : Cᵒᵖ) (x : R.obj.obj Z) :
     (unitEnd R a).val.app Z x = x * a.1 Z := rfl
 
-/-- The compatible family of sections of `R` attached to an endomorphism of the free sheaf of
-`R`-modules of rank one: its value at the unit section. -/
+/-- The value at `1` of an endomorphism of the `R`-module `R`, as a global section of `R`. -/
 def unitEndSection (h : SheafOfModules.unit R ⟶ SheafOfModules.unit R) :
     RingCat.sectionsSubring R.obj :=
-  ⟨fun Z => h.val.app Z (1 : R.obj.obj Z), by
+  ⟨fun Z ↦ h.val.app Z (1 : R.obj.obj Z), by
     intro Z Z' g
     exact (PresheafOfModules.naturality_apply h.val g (1 : R.obj.obj Z)).symm.trans
       (congrArg (h.val.app Z') ((R.obj.map g).hom.map_one))⟩
 
-/-- **The global sections of a sheaf of rings are the endomorphisms of the free module of rank
-one**: a scalar acts by multiplication, and an endomorphism is determined by its value at the
-unit section. -/
+/-- The global sections of `R` are the endomorphisms of the `R`-module `R`. -/
 def unitEndEquiv :
     (RingCat.sectionsSubring R.obj) ≃ (SheafOfModules.unit R ⟶ SheafOfModules.unit R) where
   toFun := unitEnd R
   invFun := unitEndSection R
-  left_inv a := Subtype.ext (funext fun Z => one_mul (a.1 Z))
+  left_inv a := Subtype.ext (funext fun Z ↦ one_mul (a.1 Z))
   right_inv h := by
     apply SheafOfModules.hom_ext
     apply PresheafOfModules.hom_ext
@@ -145,95 +95,72 @@ def unitEndEquiv :
     change (1 : R.obj.obj Z) * (unitEndSection R h).1 Z = (unitEndSection R h).1 Z
     exact one_mul _
 
-/-- Two endomorphisms of the free module of rank one agreeing at the unit sections are equal. -/
+/-- Two endomorphisms of the `R`-module `R` with the same value at `1` are equal. -/
 private theorem unitEnd_ext {h h' : SheafOfModules.unit R ⟶ SheafOfModules.unit R}
     (H : ∀ Z, h.val.app Z (1 : R.obj.obj Z) = h'.val.app Z (1 : R.obj.obj Z)) :
     h = h' := by
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun Z ↦ ?_)
   exact ModuleCat.hom_ext (LinearMap.ext_ring (H Z))
 
-/-- The unit scalar acts as the identity. -/
+/-- The multiplication by `1` is the identity. -/
 lemma unitEnd_one : unitEnd R 1 = 𝟙 _ :=
-  unitEnd_ext R fun Z => by exact one_mul (1 : R.obj.obj Z)
+  unitEnd_ext R fun Z ↦ one_mul (1 : R.obj.obj Z)
 
-/-- The zero scalar acts as the zero endomorphism. -/
+/-- The multiplication by `0` is zero. -/
 lemma unitEnd_zero : unitEnd R 0 = 0 :=
-  unitEnd_ext R fun Z => by exact mul_zero (1 : R.obj.obj Z)
+  unitEnd_ext R fun Z ↦ mul_zero (1 : R.obj.obj Z)
 
-/-- A product of scalars acts as the composite of the two multiplications. -/
+/-- The right multiplication by `a * b` is the composition of those by `a` and by `b`. -/
 lemma unitEnd_mul (a b : RingCat.sectionsSubring R.obj) :
     unitEnd R (a * b) = unitEnd R a ≫ unitEnd R b := by
-  refine unitEnd_ext R fun Z => ?_
-  change (1 : R.obj.obj Z) * (a * b).1 Z = (1 * a.1 Z) * b.1 Z
-  rw [one_mul, one_mul]
-  rfl
+  refine unitEnd_ext R fun Z ↦ ?_
+  exact (mul_assoc (1 : R.obj.obj Z) (a.1 Z) (b.1 Z)).symm
 
-/-- A sum of scalars acts as the sum of the two multiplications. -/
+/-- The multiplication by `a + b` is the sum of those by `a` and by `b`. -/
 lemma unitEnd_add (a b : RingCat.sectionsSubring R.obj) :
     unitEnd R (a + b) = unitEnd R a + unitEnd R b := by
-  refine unitEnd_ext R fun Z => ?_
-  change (1 : R.obj.obj Z) * (a + b).1 Z = 1 * a.1 Z + 1 * b.1 Z
-  rw [one_mul, one_mul, one_mul]
-  rfl
+  refine unitEnd_ext R fun Z ↦ ?_
+  exact mul_add (1 : R.obj.obj Z) (a.1 Z) (b.1 Z)
 
-/-- The endomorphism attached to the scalar attached to an endomorphism is the endomorphism. -/
+/-- An endomorphism is the multiplication by its value at `1`. -/
 lemma unitEnd_unitEndSection (h : SheafOfModules.unit R ⟶ SheafOfModules.unit R) :
     unitEnd R (unitEndSection R h) = h := (unitEndEquiv R).right_inv h
 
-/-- The scalar attached to multiplication by a scalar is that scalar. -/
+/-- The value at `1` of the multiplication by `a` is `a`. -/
 lemma unitEndSection_unitEnd (a : RingCat.sectionsSubring R.obj) :
     unitEndSection R (unitEnd R a) = a := (unitEndEquiv R).left_inv a
 
-/-- The identity endomorphism corresponds to the unit scalar. -/
+/-- The value at `1` of the identity is `1`. -/
 lemma unitEndSection_id : unitEndSection R (𝟙 _) = 1 := by
-  rw [← unitEnd_one R, unitEndSection_unitEnd]
+  rfl
 
-/-- The zero endomorphism corresponds to the zero scalar. -/
-lemma unitEndSection_zero : unitEndSection R 0 = 0 := by
-  rw [← unitEnd_zero R, unitEndSection_unitEnd]
+/-- The value at `1` of the zero endomorphism is `0`. -/
+lemma unitEndSection_zero : unitEndSection R 0 = 0 :=
+  rfl
 
-/-- Composition of endomorphisms of the free module of rank one is multiplication of the
-corresponding scalars. -/
+/-- The value at `1` of a composition is the product of the values. -/
 lemma unitEndSection_comp (h k : SheafOfModules.unit R ⟶ SheafOfModules.unit R) :
     unitEndSection R (h ≫ k) = unitEndSection R h * unitEndSection R k := by
   have e := unitEnd_mul R (unitEndSection R h) (unitEndSection R k)
   rw [unitEnd_unitEndSection, unitEnd_unitEndSection] at e
   rw [← e, unitEndSection_unitEnd]
 
-/-- Addition of endomorphisms of the free module of rank one is addition of the corresponding
-scalars. -/
+/-- The value at `1` of a sum is the sum of the values. -/
 lemma unitEndSection_add (h k : SheafOfModules.unit R ⟶ SheafOfModules.unit R) :
-    unitEndSection R (h + k) = unitEndSection R h + unitEndSection R k := by
-  have e := unitEnd_add R (unitEndSection R h) (unitEndSection R k)
-  rw [unitEnd_unitEndSection, unitEnd_unitEndSection] at e
-  rw [← e, unitEndSection_unitEnd]
+    unitEndSection R (h + k) = unitEndSection R h + unitEndSection R k :=
+  rfl
 
-/-- **Scalar multiplication on global sections is precomposition with `unitEnd`**: under the
-identification of `Γ(C, M)` with the morphisms out of the free module of rank one, multiplying a
-global section by a global scalar is precomposing with multiplication by that scalar. -/
+/-- Under `Hom(R, M) = Γ(C, M)`, the composition of `unitEnd R a` with a morphism is the multiple by
+`a`. -/
 lemma unitHomEquiv_unitEnd_comp {M : SheafOfModules.{w} R}
     (a : RingCat.sectionsSubring R.obj) (b : SheafOfModules.unit R ⟶ M) :
     SheafOfModules.unitHomEquiv M (unitEnd R a ≫ b) = a • SheafOfModules.unitHomEquiv M b := by
   apply Subtype.ext
   funext Z
-  refine Eq.trans (congrArg (fun x : R.obj.obj Z => b.val.app Z x) ?_)
+  refine Eq.trans (congrArg (fun x : R.obj.obj Z ↦ b.val.app Z x) ?_)
     ((b.val.app Z).hom.map_smul (a.1 Z) (1 : R.obj.obj Z))
   change (1 : R.obj.obj Z) * a.1 Z = a.1 Z • (1 : R.obj.obj Z)
   rw [smul_eq_mul, one_mul, mul_one]
-
-/-- The identification of `Γ(C, M)` with the morphisms out of the free module of rank one is
-additive. -/
-lemma unitHomEquiv_add {M : SheafOfModules.{w} R} (b c : SheafOfModules.unit R ⟶ M) :
-    SheafOfModules.unitHomEquiv M (b + c) =
-      SheafOfModules.unitHomEquiv M b + SheafOfModules.unitHomEquiv M c :=
-  Subtype.ext (funext fun _ => rfl)
-
-/-- The identification of the morphisms out of the free module of rank one with `Γ(C, M)` is
-additive. -/
-lemma unitHomEquiv_symm_add {M : SheafOfModules.{w} R} (s t : M.sections) :
-    (SheafOfModules.unitHomEquiv M).symm (s + t) =
-      (SheafOfModules.unitHomEquiv M).symm s + (SheafOfModules.unitHomEquiv M).symm t :=
-  (AddEquiv.mk (SheafOfModules.unitHomEquiv M) (unitHomEquiv_add R)).symm.map_add s t
 
 end Unit
 
@@ -252,14 +179,11 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
 variable [HasWeakSheafify X.J AddCommGrpCat.{w}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- The pullback of sheaves of modules along a morphism of ringed topoi is additive, being left
-adjoint to the additive pushforward. -/
+/-- The inverse image of sheaves of modules along a morphism of ringed topoi is additive. -/
 instance pullbackModules_additive : (f.pullbackModules).Additive :=
   (pullbackAdjPushforwardModules f).left_adjoint_additive
 
-/-- **Morphisms out of the free module of rank one are unchanged by a pushforward**: by the
-adjunction of Stacks 03D7 they are morphisms out of the pullback of the free `O_D`-module of rank
-one, which is the free `O_C`-module of rank one. -/
+/-- The bijection between the morphisms `O_D ⟶ f_* N` and the morphisms `O_C ⟶ N`. -/
 def pushforwardUnitHomEquiv (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ⟶
         (pushforwardModules f).obj N) ≃
@@ -267,8 +191,8 @@ def pushforwardUnitHomEquiv (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.
   ((pullbackAdjPushforwardModules f).homEquiv _ N).symm.trans
     (pullbackModulesObjUnitIso f).symm.homFromEquiv
 
-/-- `pushforwardUnitHomEquiv` is the adjunct morphism read on the free `O_C`-module of rank
-one. -/
+/-- The bijection `pushforwardUnitHomEquiv` is that of the adjunction, composed with
+`O_C ≅ f^* O_D`. -/
 lemma pushforwardUnitHomEquiv_apply
     (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (b : SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ⟶
@@ -276,8 +200,8 @@ lemma pushforwardUnitHomEquiv_apply
     pushforwardUnitHomEquiv f N b = (pullbackModulesObjUnitIso f).hom ≫
       ((pullbackAdjPushforwardModules f).homEquiv _ N).symm b := rfl
 
-/-- Multiplication by a global section of `O_D`, transported to an endomorphism of the free
-`O_C`-module of rank one through the pullback of the free `O_D`-module of rank one. -/
+/-- The endomorphism of `O_C` that corresponds to the inverse image of the multiplication by a
+global section of `O_D`. -/
 def pushforwardUnitEndMap
     (a : RingCat.sectionsSubring (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj) :
     SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⟶
@@ -286,8 +210,7 @@ def pushforwardUnitEndMap
     (f.pullbackModules).map (unitEnd (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) a) ≫
       (pullbackModulesObjUnitIso f).inv
 
-/-- `pushforwardUnitHomEquiv` turns precomposition with multiplication by a global section of
-`O_D` into precomposition with its transported endomorphism. -/
+/-- The bijection `pushforwardUnitHomEquiv` on the composition with a multiplication. -/
 lemma pushforwardUnitHomEquiv_unitEnd_comp
     (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (a : RingCat.sectionsSubring (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj)
@@ -299,7 +222,7 @@ lemma pushforwardUnitHomEquiv_unitEnd_comp
     Adjunction.homEquiv_naturality_left_symm]
   simp
 
-/-- `pushforwardUnitHomEquiv` is additive, the two adjoint functors being additive. -/
+/-- The bijection `pushforwardUnitHomEquiv` is additive. -/
 lemma pushforwardUnitHomEquiv_add
     (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (b b' : SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ⟶
@@ -309,7 +232,7 @@ lemma pushforwardUnitHomEquiv_add
   rw [pushforwardUnitHomEquiv_apply, pushforwardUnitHomEquiv_apply,
     pushforwardUnitHomEquiv_apply, Adjunction.homAddEquiv_symm_add, Preadditive.comp_add]
 
-/-- `pushforwardUnitHomEquiv` is natural in the sheaf of modules. -/
+/-- The bijection `pushforwardUnitHomEquiv` is natural in the sheaf of modules. -/
 lemma pushforwardUnitHomEquiv_comp
     {N N' : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)}
     (q : N ⟶ N')
@@ -320,8 +243,7 @@ lemma pushforwardUnitHomEquiv_comp
   rw [pushforwardUnitHomEquiv_apply, pushforwardUnitHomEquiv_apply,
     Adjunction.homEquiv_naturality_right_symm, Category.assoc]
 
-/-- The morphism from the free `O_D`-module of rank one to the pushforward of the free
-`O_C`-module of rank one that corresponds to the identity. -/
+/-- The morphism `O_D ⟶ f_* O_C` that corresponds to the identity of `O_C`. -/
 def pushforwardUnitSection :
     SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ⟶
       (pushforwardModules f).obj
@@ -329,8 +251,8 @@ def pushforwardUnitSection :
   (pushforwardUnitHomEquiv f
     (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).symm (𝟙 _)
 
-/-- The transported multiplication is the image of multiplication by the scalar on the canonical
-morphism `pushforwardUnitSection`. This presentation makes its additivity visible. -/
+/-- The endomorphism `pushforwardUnitEndMap f a` corresponds to the composition of the
+multiplication by `a` with `O_D ⟶ f_* O_C`. -/
 lemma pushforwardUnitEndMap_eq
     (a : RingCat.sectionsSubring (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj) :
     pushforwardUnitEndMap f a =
@@ -339,7 +261,7 @@ lemma pushforwardUnitEndMap_eq
   rw [pushforwardUnitHomEquiv_unitEnd_comp, pushforwardUnitSection, Equiv.apply_symm_apply,
     Category.comp_id]
 
-/-- The transported multiplication is additive in the scalar. -/
+/-- The endomorphism `pushforwardUnitEndMap` is additive in the global section. -/
 lemma pushforwardUnitEndMap_add
     (a b : RingCat.sectionsSubring (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj) :
     pushforwardUnitEndMap f (a + b) =
@@ -347,18 +269,17 @@ lemma pushforwardUnitEndMap_add
   rw [pushforwardUnitEndMap_eq, pushforwardUnitEndMap_eq, pushforwardUnitEndMap_eq,
     unitEnd_add, Preadditive.add_comp, pushforwardUnitHomEquiv_add]
 
-/-- The transported multiplication by the zero scalar is zero. -/
+/-- The endomorphism `pushforwardUnitEndMap` for `0` is zero. -/
 lemma pushforwardUnitEndMap_zero : pushforwardUnitEndMap f 0 = 0 := by
   rw [pushforwardUnitEndMap, unitEnd_zero, Functor.map_zero]
   simp
 
-/-- The transported multiplication by the unit scalar is the identity. -/
+/-- The endomorphism `pushforwardUnitEndMap` for `1` is the identity. -/
 lemma pushforwardUnitEndMap_one : pushforwardUnitEndMap f 1 = 𝟙 _ := by
   rw [pushforwardUnitEndMap, unitEnd_one, CategoryTheory.Functor.map_id, Category.id_comp,
     Iso.hom_inv_id]
 
-/-- The transported multiplication by a product of scalars is the composite of the two
-transported multiplications. -/
+/-- The endomorphism `pushforwardUnitEndMap` for a product is the composition. -/
 lemma pushforwardUnitEndMap_mul
     (a b : RingCat.sectionsSubring (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj) :
     pushforwardUnitEndMap f (a * b) =
@@ -367,9 +288,7 @@ lemma pushforwardUnitEndMap_mul
     CategoryTheory.Functor.map_comp]
   simp
 
-/-- **The ring map `Γ(D, O_D) ⟶ Γ(C, O_C)` induced by a morphism of ringed topoi**: a global
-section of `O_D` acts on the free `O_D`-module of rank one, and its action is transported to the
-free `O_C`-module of rank one, where it is again multiplication by a global section. -/
+/-- The homomorphism `Γ(D, O_D) ⟶ Γ(C, O_C)` that a morphism of ringed topoi induces. -/
 def globalSectionsRingHom :
     RingCat.sectionsSubring (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj →+*
       RingCat.sectionsSubring (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj where
@@ -379,24 +298,22 @@ def globalSectionsRingHom :
   map_zero' := by rw [pushforwardUnitEndMap_zero, unitEndSection_zero]
   map_add' a b := by rw [pushforwardUnitEndMap_add, unitEndSection_add]
 
-/-- Multiplication by the image of a scalar under `globalSectionsRingHom` is the transported
-multiplication. -/
+/-- The multiplication by the image of `a` in `Γ(C, O_C)` is `pushforwardUnitEndMap f a`. -/
 lemma unitEnd_globalSectionsRingHom
     (a : RingCat.sectionsSubring (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj) :
     unitEnd (DCAG.SheafOfModules.Tensor.ringSheaf X.O) (globalSectionsRingHom f a) =
       pushforwardUnitEndMap f a :=
   unitEnd_unitEndSection _ _
 
-/-- **Global sections are unchanged by a pushforward**: `Γ(D, f_*N) ≃ Γ(C, N)`, obtained by
-reading both sides as morphisms out of the free module of rank one. -/
+/-- The bijection `Γ(D, f_* N) ≃ Γ(C, N)`. -/
 def globalSectionsPushforwardEquiv
     (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     ((pushforwardModules f).obj N).sections ≃ N.sections :=
   (SheafOfModules.unitHomEquiv ((pushforwardModules f).obj N)).symm.trans
     ((pushforwardUnitHomEquiv f N).trans (SheafOfModules.unitHomEquiv N))
 
-/-- `globalSectionsPushforwardEquiv` is the comparison of hom-sets out of the free module of rank
-one, read on global sections. -/
+/-- The bijection `globalSectionsPushforwardEquiv` in terms of morphisms from the sheaves of
+rings. -/
 lemma globalSectionsPushforwardEquiv_apply
     (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (s : ((pushforwardModules f).obj N).sections) :
@@ -404,18 +321,20 @@ lemma globalSectionsPushforwardEquiv_apply
       SheafOfModules.unitHomEquiv N (pushforwardUnitHomEquiv f N
         ((SheafOfModules.unitHomEquiv ((pushforwardModules f).obj N)).symm s)) := rfl
 
-/-- The comparison of global sections is additive. -/
+/-- The bijection `globalSectionsPushforwardEquiv` is additive. -/
 lemma globalSectionsPushforwardEquiv_add
     (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (s t : ((pushforwardModules f).obj N).sections) :
     globalSectionsPushforwardEquiv f N (s + t) =
       globalSectionsPushforwardEquiv f N s + globalSectionsPushforwardEquiv f N t := by
   rw [globalSectionsPushforwardEquiv_apply, globalSectionsPushforwardEquiv_apply,
-    globalSectionsPushforwardEquiv_apply, unitHomEquiv_symm_add, pushforwardUnitHomEquiv_add,
-    unitHomEquiv_add]
+    globalSectionsPushforwardEquiv_apply]
+  refine (congrArg (fun b ↦ N.unitHomEquiv (pushforwardUnitHomEquiv f N b))
+    ((unitSectionsAddEquiv _ _).symm.map_add s t)).trans ?_
+  rw [pushforwardUnitHomEquiv_add]
+  exact (unitSectionsAddEquiv _ N).map_add _ _
 
-/-- The comparison of global sections carries the action of a global section of `O_D` to the
-action of its image in `Γ(C, O_C)`. -/
+/-- The bijection `globalSectionsPushforwardEquiv` is linear along `Γ(D, O_D) ⟶ Γ(C, O_C)`. -/
 lemma globalSectionsPushforwardEquiv_smul
     (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (a : RingCat.sectionsSubring (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj)
@@ -436,7 +355,7 @@ lemma globalSectionsPushforwardEquiv_smul
     pushforwardUnitHomEquiv_unitEnd_comp, ← unitEnd_globalSectionsRingHom,
     unitHomEquiv_unitEnd_comp]
 
-/-- The comparison of global sections is natural in the sheaf of modules. -/
+/-- The bijection `globalSectionsPushforwardEquiv` is natural in the sheaf of modules. -/
 lemma globalSectionsPushforwardEquiv_naturality
     {N N' : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)} (q : N ⟶ N')
     (s : ((pushforwardModules f).obj N).sections) :
@@ -447,106 +366,7 @@ lemma globalSectionsPushforwardEquiv_naturality
     ← SheafOfModules.unitHomEquiv_symm_comp, pushforwardUnitHomEquiv_comp,
     SheafOfModules.unitHomEquiv_comp_apply]
 
-/-- The inverse comparison of global sections is additive. -/
-lemma globalSectionsPushforwardEquiv_symm_add
-    (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (s t : N.sections) :
-    (globalSectionsPushforwardEquiv f N).symm (s + t) =
-      (globalSectionsPushforwardEquiv f N).symm s +
-        (globalSectionsPushforwardEquiv f N).symm t :=
-  (AddEquiv.mk (globalSectionsPushforwardEquiv f N)
-    (globalSectionsPushforwardEquiv_add f N)).symm.map_add s t
-
-/-- The inverse comparison of global sections carries the action of the image of a global section
-of `O_D` to the action of that global section. -/
-lemma globalSectionsPushforwardEquiv_symm_smul
-    (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
-    (a : RingCat.sectionsSubring (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj)
-    (t : N.sections) :
-    letI := sectionsModule (DCAG.SheafOfModules.Tensor.ringSheaf X.O) N
-    letI := sectionsModule (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)
-      ((pushforwardModules f).obj N)
-    (globalSectionsPushforwardEquiv f N).symm (globalSectionsRingHom f a • t) =
-      a • (globalSectionsPushforwardEquiv f N).symm t :=
-  let := sectionsModule (DCAG.SheafOfModules.Tensor.ringSheaf X.O) N
-  let := sectionsModule (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ((pushforwardModules f).obj N)
-  (globalSectionsPushforwardEquiv f N).injective (by
-    rw [Equiv.apply_symm_apply, globalSectionsPushforwardEquiv_smul, Equiv.apply_symm_apply])
-
 end RingedTopos
-
-/-! ### The factorisation `Γ(C, -) = Γ(D, -) ∘ f_*`
-
-The two functors take values in `ModuleCat.{max u w}` and `ModuleCat.{max u' w'}` for the object
-universes `u`, `u'` and the section universes `w`, `w'` of the two ringed topoi, and restriction of
-scalars does not change the module universe, so the isomorphism needs `max u w = max u' w'`. It is
-stated first at the universes `C ∈ Type (max u t)`, `D ∈ Type (max u s)`, sections in
-`Type (max w t s)`, where both module universes are `max u w t s`; this covers the ringed topoi of
-different object universes, such as a crystalline topos over a Zariski topos. The case `t = s = 0`
-is the classical one of equal object and section universes. -/
-
-section GlobalSectionsIsoGeneral
-
-universe t s
-
-variable {X : RingedTopos.{v, max u t, max w t s}} {Y : RingedTopos.{v', max u s, max w t s}}
-  [X.J.HasSheafCompose (forget₂ CommRingCat.{max w t s} RingCat.{max w t s})]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{max w t s} RingCat.{max w t s})]
-  [X.J.HasSheafCompose (forget RingCat.{max w t s})]
-  [Y.J.HasSheafCompose (forget RingCat.{max w t s})]
-  [X.J.HasSheafCompose (forget AddCommGrpCat.{max w t s})]
-  [Y.J.HasSheafCompose (forget AddCommGrpCat.{max w t s})]
-  [HasWeakSheafify X.J AddCommGrpCat.{max w t s}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{max w t s}]
-  (f : RingedToposHom X Y)
-
-set_option linter.checkUnivs false in
-/-- The comparison `Γ(D, f_*N) ≅ Γ(C, N)` of global sections as `Γ(D, O_D)`-modules, the right
-hand side taken with scalars restricted along `globalSectionsRingHom f`, for ringed topoi whose
-object universes may differ. -/
-def globalSectionsPushforwardIsoAppGeneral
-    (N : SheafOfModules.{max w t s} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
-    (pushforwardModules f ⋙
-        globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj N ≅
-      (globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⋙
-        ModuleCat.restrictScalars (globalSectionsRingHom f)).obj N where
-  hom := ModuleCat.ofHom
-    (X := (pushforwardModules f ⋙
-      globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj N)
-    (Y := (globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⋙
-      ModuleCat.restrictScalars (globalSectionsRingHom f)).obj N)
-    { toFun := globalSectionsPushforwardEquiv f N
-      map_add' := globalSectionsPushforwardEquiv_add f N
-      map_smul' := globalSectionsPushforwardEquiv_smul f N }
-  inv := ModuleCat.ofHom
-    (X := (globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⋙
-      ModuleCat.restrictScalars (globalSectionsRingHom f)).obj N)
-    (Y := (pushforwardModules f ⋙
-      globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj N)
-    { toFun := (globalSectionsPushforwardEquiv f N).symm
-      map_add' := globalSectionsPushforwardEquiv_symm_add f N
-      map_smul' := globalSectionsPushforwardEquiv_symm_smul f N }
-  hom_inv_id := by
-    refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)
-    exact (globalSectionsPushforwardEquiv f N).symm_apply_apply s
-  inv_hom_id := by
-    refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)
-    exact (globalSectionsPushforwardEquiv f N).apply_symm_apply s
-
-set_option linter.checkUnivs false in
-/-- **Global sections of modules are unchanged by a pushforward along a morphism of ringed
-topoi**, as an isomorphism of functors, for ringed topoi whose object universes may differ:
-`Γ(C, -) = Γ(D, -) ∘ f_*` after restricting scalars along the induced ring map
-`Γ(D, O_D) ⟶ Γ(C, O_C)` on global sections. -/
-def globalSectionsPushforwardIsoGeneral :
-    pushforwardModules f ⋙ globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ≅
-      globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⋙
-        ModuleCat.restrictScalars (globalSectionsRingHom f) :=
-  NatIso.ofComponents (globalSectionsPushforwardIsoAppGeneral.{w, v, u, v', t, s} f)
-    (fun {N N'} q ↦ by
-      refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)
-      exact globalSectionsPushforwardEquiv_naturality f q s)
-
-end GlobalSectionsIsoGeneral
 
 section GlobalSectionsIso
 
@@ -560,17 +380,23 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u, w}}
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (f : RingedToposHom X Y)
 
-/-- **Global sections of modules are unchanged by a pushforward along a morphism of ringed
-topoi**, as an isomorphism of functors: `Γ(C, -) = Γ(D, -) ∘ f_*` after restricting scalars along
-the induced ring map `Γ(D, O_D) ⟶ Γ(C, O_C)` on global sections. This is the factorisation of
-`Γ(C, -)` that makes the Leray spectral sequence of Stacks 0732 a Grothendieck spectral
-sequence. It is `globalSectionsPushforwardIsoGeneral` with equal object and section
-universes. -/
+/-- The isomorphism `Γ(D, f_* -) ≅ Γ(C, -)` of functors from sheaves of `O_C`-modules to modules
+over `Γ(D, O_D)`. -/
 def globalSectionsPushforwardIso :
     pushforwardModules f ⋙ globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ≅
       globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⋙
         ModuleCat.restrictScalars (globalSectionsRingHom f) :=
-  globalSectionsPushforwardIsoGeneral.{w, v, u, v', 0, 0} f
+  NatIso.ofComponents
+    (fun N ↦ LinearEquiv.toModuleIso
+      ({ globalSectionsPushforwardEquiv f N with
+          map_add' := globalSectionsPushforwardEquiv_add f N
+          map_smul' := globalSectionsPushforwardEquiv_smul f N } :
+        (pushforwardModules f ⋙
+            globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj N
+          ≃ₗ[RingCat.sectionsSubring (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj]
+        (globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⋙
+          ModuleCat.restrictScalars (globalSectionsRingHom f)).obj N))
+    (fun q ↦ ModuleCat.hom_ext (LinearMap.ext (globalSectionsPushforwardEquiv_naturality f q)))
 
 end GlobalSectionsIso
 

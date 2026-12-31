@@ -2,32 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/SeparatedRepresentable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionPoints
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representable
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseSchematicLocus
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.AlgebraicSpace
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.Diagonal
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.FppfSheaf
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.SeparatedClosed
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representable
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
-public import Mathlib.CategoryTheory.Comma.StructuredArrow.Basic
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Flat
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Open
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RationalMapDomainOfDefinition
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RationalMaps
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SeparatedEqualizer
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionPoints
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenComplement
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteSeparatedRepresentable
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RationalFunctions
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsPullback
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteSeparatedRepresentable
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
+public import Mathlib.CategoryTheory.Comma.StructuredArrow.Basic
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The finite part of a separated flat morphism locally of finite presentation

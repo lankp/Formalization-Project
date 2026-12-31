@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Preliminaries.ModulesOnSites.DoubleDegrees.Defs
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Scheme
 

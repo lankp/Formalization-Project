@@ -2,28 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CofilteredLimits/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import Mathlib.AlgebraicGeometry.RelativeGluing
-public import Mathlib.CategoryTheory.Filtered.Final
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
-public import Mathlib.CategoryTheory.Limits.Preserves.Over
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Existence of cofiltered limits of schemes with affine transition morphisms
 
-A cofiltered diagram of schemes whose transition morphisms are affine has a limit in the
-category of schemes. Over each affine open `U` of a base scheme `S`, the limit of the affine
-schemes `F k ×_S U` exists, and these local limits glue to a limit of `F`.
+A cofiltered diagram of schemes whose transition morphisms are affine has a limit in the category of
+schemes. Over each affine open `U` of a base scheme `S`, the limit of the affine schemes `F k ×_S U`
+exists, and these local limits glue to a limit of `F`.
 
 ## Main results
 
-* `AlgebraicGeometry.hasLimit_of_isCofiltered_of_isAffineHom`: a cofiltered diagram of schemes
-  with affine transition morphisms has a limit.
+* `AlgebraicGeometry.hasLimit_of_isCofiltered_of_isAffineHom`: a cofiltered diagram of schemes with
+  affine transition morphisms has a limit.
+
+## References
+
+* [Stacks Project, Tag 01YX](https://stacks.math.columbia.edu/tag/01YX)
 -/
 
 @[expose] public section
@@ -68,8 +70,8 @@ noncomputable def pbMap (U : S.affineOpens) {k l : K} (f : k ⟶ l) :
   pullback.lift (pullback.fst _ _ ≫ F.map f) (pullback.snd _ _) (by
     rw [Category.assoc, hp f, pullback.condition])
 
-/-- The first projection of `F l ×_S U` composed with `pbMap` is the first projection of
-`F k ×_S U` followed by `F.map f`. -/
+/-- The first projection of `F l ×_S U` composed with `pbMap` is the first projection of `F k ×_S U`
+followed by `F.map f`. -/
 @[reassoc (attr := simp)]
 lemma pbMap_fst (U : S.affineOpens) {k l : K} (f : k ⟶ l) :
     pbMap p hp U f ≫ pullback.fst _ _ = pullback.fst _ _ ≫ F.map f :=
@@ -192,14 +194,14 @@ lemma pbLift_pbπ (U : S.affineOpens) {Z : Scheme.{u}}
     pbLift p hp U q hq ≫ pbπ p hp U k = q k :=
   limit.lift_π _ _
 
-/-- The family `pbπ U k ≫ pbRes h k` is compatible with the transition morphisms of the
-diagram `k ↦ F k ×_S V`. -/
+/-- The family `pbπ U k ≫ pbRes h k` is compatible with the transition morphisms of the diagram
+`k ↦ F k ×_S V`. -/
 lemma pbResLimit_aux {U V : S.affineOpens} (h : U ≤ V) {k l : K} (f : k ⟶ l) :
     (pbπ p hp U k ≫ pbRes p h k) ≫ pbMap p hp V f = pbπ p hp U l ≫ pbRes p h l := by
   rw [Category.assoc, pbRes_pbMap p hp h f, ← Category.assoc, pbMap_pbπ]
 
-/-- The transition morphism `lim_k (F k ×_S U) ⟶ lim_k (F k ×_S V)` for affine opens
-`U ≤ V` of `S`. -/
+/-- The transition morphism `lim_k (F k ×_S U) ⟶ lim_k (F k ×_S V)` for affine opens `U ≤ V` of
+`S`. -/
 noncomputable def pbResLimit {U V : S.affineOpens} (h : U ≤ V) :
     limit (pbDiagram p hp U) ⟶ limit (pbDiagram p hp V) :=
   pbLift p hp V (fun k ↦ pbπ p hp U k ≫ pbRes p h k) (pbResLimit_aux p hp h)
@@ -230,8 +232,8 @@ variable [IsCofiltered K]
 
 include hp
 
-/-- For `K` cofiltered, the composite of `pbπ U k` with the projection to `U` does not depend
-on `k`. -/
+/-- For `K` cofiltered, the composite of `pbπ U k` with the projection to `U` does not depend on
+`k`. -/
 lemma pbπ_snd_eq (U : S.affineOpens) (k l : K) :
     pbπ p hp U k ≫ pullback.snd _ _ = pbπ p hp U l ≫ pullback.snd _ _ := by
   refine eq_of_forall_map (fun k ↦ pbπ p hp U k ≫ pullback.snd _ _) (fun f ↦ ?_) k l
@@ -248,8 +250,7 @@ lemma pbπ_snd (U : S.affineOpens) (k : K) :
     pbπ p hp U k ≫ pullback.snd _ _ = pbLimitHom p hp U :=
   pbπ_snd_eq p hp U k _
 
-/-- The structure morphisms `pbLimitHom` commute with `pbResLimit h` and the inclusion
-`U ⟶ V`. -/
+/-- The structure morphisms `pbLimitHom` commute with `pbResLimit h` and the inclusion `U ⟶ V`. -/
 @[reassoc (attr := simp)]
 lemma pbResLimit_pbLimitHom {U V : S.affineOpens} (h : U ≤ V) :
     pbResLimit p hp h ≫ pbLimitHom p hp V = pbLimitHom p hp U ≫ S.homOfLE h := by
@@ -263,8 +264,8 @@ noncomputable def pbρ (U : S.affineOpens) (k : K) :
     limit (pbDiagram p hp U) ⟶ F.obj k :=
   pbπ p hp U k ≫ pullback.fst _ _
 
-/-- The projection `pbρ U k` followed by `p k` equals `pbLimitHom U` followed by the inclusion
-of `U` into `S`. -/
+/-- The projection `pbρ U k` followed by `p k` equals `pbLimitHom U` followed by the inclusion of
+`U` into `S`. -/
 @[reassoc (attr := simp)]
 lemma pbρ_comp (U : S.affineOpens) (k : K) :
     pbρ p hp U k ≫ p k = pbLimitHom p hp U ≫ U.1.ι := by
@@ -340,8 +341,8 @@ lemma pbUniv_pbLimitHom (U : S.affineOpens) {Z : Scheme.{u}} (r : ∀ k, Z ⟶ F
 
 /-! ### The squares over an inclusion of affine opens are pullbacks -/
 
-/-- For affine opens `U ≤ V` of `S`, the square relating `lim (F ×_S U)` and `lim (F ×_S V)`
-over `U ⟶ V` is a pullback square. -/
+/-- For affine opens `U ≤ V` of `S`, the square relating `lim (F ×_S U)` and `lim (F ×_S V)` over
+`U ⟶ V` is a pullback square. -/
 lemma isPullback_pbResLimit {U V : S.affineOpens} (h : U ≤ V) :
     IsPullback (pbResLimit p hp h) (pbLimitHom p hp U) (pbLimitHom p hp V) (S.homOfLE h) := by
   have key : ∀ (s : PullbackCone (pbLimitHom p hp V) (S.homOfLE h)) (k : K),
@@ -359,8 +360,8 @@ lemma isPullback_pbResLimit {U V : S.affineOpens} (h : U ≤ V) :
 /-- The poset of affine opens of `S` is a thin quiver. -/
 local instance isThin_affineOpens : Quiver.IsThin S.affineOpens := fun _ _ ↦ inferInstance
 
-/-- The relative gluing datum over the cover of `S` by all of its affine opens, which assigns
-to an affine open `U` the scheme `lim_k (F k ×_S U)`. -/
+/-- The relative gluing datum over the cover of `S` by all of its affine opens, which assigns to an
+affine open `U` the scheme `lim_k (F k ×_S U)`. -/
 noncomputable def gluingData : Scheme.Cover.RelativeGluingData S.directedAffineCover where
   functor := pbLimitFunctor p hp
   natTrans :=
@@ -379,20 +380,19 @@ lemma pbResLimit_gluedι {U V : S.affineOpens} (h : U ≤ V) :
     pbResLimit p hp h ≫ gluedι p hp V = gluedι p hp U :=
   colimit.w (gluingData p hp).functor (homOfLE h)
 
-/-- The inclusion of `lim_k (F k ×_S U)` into the glued scheme is the base change of `U ⊆ S`
-along the structure morphism of the glued scheme. -/
+/-- The inclusion of `lim_k (F k ×_S U)` into the glued scheme is the base change of `U ⊆ S` along
+the structure morphism of the glued scheme. -/
 lemma isPullback_gluedι (U : S.affineOpens) :
     IsPullback (pbLimitHom p hp U) (gluedι p hp U) U.1.ι (gluingData p hp).toBase :=
   (gluingData p hp).isPullback_natTrans_ι_toBase U
 
-/-- Two morphisms out of the glued scheme that agree after every inclusion `gluedι U` are
-equal. -/
+/-- Two morphisms out of the glued scheme that agree after every inclusion `gluedι U` are equal. -/
 lemma gluedι_hom_ext {Z : Scheme.{u}} {a b : (gluingData p hp).glued ⟶ Z}
     (w : ∀ U, gluedι p hp U ≫ a = gluedι p hp U ≫ b) : a = b :=
   (gluingData p hp).cover.hom_ext a b w
 
-/-- The projections `pbρ U k` are compatible with the transition morphisms of the open cover of
-the glued scheme. -/
+/-- The projections `pbρ U k` are compatible with the transition morphisms of the open cover of the
+glued scheme. -/
 lemma gluedπ_aux (k : K) {U V : S.affineOpens} (h : U ⟶ V) :
     (gluingData p hp).cover.trans h ≫ pbρ p hp V k = pbρ p hp U k :=
   pbResLimit_pbρ p hp (leOfHom h) k
@@ -415,8 +415,8 @@ lemma gluedπ_map {k l : K} (f : k ⟶ l) : gluedπ p hp k ≫ F.map f = gluedπ
   refine gluedι_hom_ext p hp fun U ↦ ?_
   rw [← Category.assoc, gluedι_gluedπ, pbρ_map, gluedι_gluedπ]
 
-/-- The projection `gluedπ k` followed by `p k` is the structure morphism of the glued scheme
-to `S`. -/
+/-- The projection `gluedπ k` followed by `p k` is the structure morphism of the glued scheme to
+`S`. -/
 @[reassoc]
 lemma gluedπ_comp (k : K) : gluedπ p hp k ≫ p k = (gluingData p hp).toBase := by
   refine gluedι_hom_ext p hp fun U ↦ ?_
@@ -488,8 +488,8 @@ lemma coneCoverTrans_fst {U V : S.affineOpens} (h : U ≤ V) :
     coneCoverTrans p s h ≫ coneCoverFst p s V = coneCoverFst p s U := by
   simp [coneCoverTrans, coneCoverFst]
 
-/-- The transition morphism `coneCoverTrans h` commutes with the projections to the affine opens
-and the inclusion `U ⟶ V`. -/
+/-- The transition morphism `coneCoverTrans h` commutes with the projections to the affine opens and
+the inclusion `U ⟶ V`. -/
 @[reassoc (attr := simp)]
 lemma coneCoverTrans_snd {U V : S.affineOpens} (h : U ≤ V) :
     coneCoverTrans p s h ≫ coneCoverSnd p s V = coneCoverSnd p s U ≫ S.homOfLE h := by
@@ -498,8 +498,8 @@ lemma coneCoverTrans_snd {U V : S.affineOpens} (h : U ≤ V) :
 end ConeCover
 
 omit hp [∀ k, IsAffineHom (p k)] in
-/-- The restrictions of the cone `s` to a member of the cone cover are compatible with the
-morphisms of `F`. -/
+/-- The restrictions of the cone `s` to a member of the cone cover are compatible with the morphisms
+of `F`. -/
 lemma coneLocal_hr (s : Cone F) (U : S.affineOpens) {k l : K} (f : k ⟶ l) :
     (coneCoverFst p s U ≫ s.π.app k) ≫ F.map f = coneCoverFst p s U ≫ s.π.app l := by
   rw [Category.assoc, s.w f]
@@ -529,8 +529,8 @@ lemma coneLocal_pbLimitHom (s : Cone F) (U : S.affineOpens) :
     coneLocal p hp s U ≫ pbLimitHom p hp U = coneCoverSnd p s U :=
   pbUniv_pbLimitHom p hp U _ _ (coneLocal_hr p s U) (coneLocal_ht p hp s U)
 
-/-- The morphisms `coneLocal s U ≫ gluedι U` are compatible with the transition morphisms of
-the cone cover. -/
+/-- The morphisms `coneLocal s U ≫ gluedι U` are compatible with the transition morphisms of the
+cone cover. -/
 lemma coneDesc_aux (s : Cone F) {U V : S.affineOpens} (h : U ⟶ V) :
     coneCoverTrans p s (leOfHom h) ≫ (coneLocal p hp s V ≫ gluedι p hp V)
       = coneLocal p hp s U ≫ gluedι p hp U := by
@@ -594,12 +594,8 @@ lemma hasLimit_of_isAffineHom_of_isCofiltered : HasLimit F :=
 end CofilteredLimit
 
 open CofilteredLimit in
-/-- **Limits of inverse systems with affine transition morphisms.** A cofiltered diagram of
-schemes whose transition morphisms are affine has a limit in the category of schemes.
-
-The limit is constructed by gluing, over the affine opens `U` of a fixed stage `D i₀`, the
-affine schemes `lim_j (D j ×_{D i₀} U)`; see
-`AlgebraicGeometry.CofilteredLimit.hasLimit_of_isAffineHom_of_isCofiltered`. -/
+/-- A cofiltered diagram of schemes whose transition morphisms are affine has a limit in the
+category of schemes. -/
 @[stacks 01YX "existence", instance, sga "4 VII 5.1" "existence of lim"]
 theorem hasLimit_of_isCofiltered_of_isAffineHom
     {I : Type u} [Category.{u} I] [IsCofiltered I] (D : I ⥤ Scheme.{u})
@@ -612,20 +608,13 @@ theorem hasLimit_of_isCofiltered_of_isAffineHom
         rw [← D.map_comp, Over.w f])
   exact Functor.Initial.hasLimit_of_comp (Over.forget i₀)
 
-/-! ### The remaining assertions of tag 01YX
-
-Parts (1) and (2) of the Stacks lemma -- that every limit projection is affine, and that the
-inverse image of an open subscheme under a projection is the limit of the corresponding inverse
-images -- are already proved in Mathlib, for an arbitrary limiting cone. -/
+/-! ### Affine projections -/
 
 add_to_stacks 01YX "part (1)" AlgebraicGeometry.isAffineHom_π_app
 add_to_ega "IV 8.13.4" "partial" AlgebraicGeometry.isAffineHom_π_app
 add_to_stacks 01YX "part (2)" AlgebraicGeometry.isLimitOpensCone
 
-/-! ### Section 01YV
-
-Lemma 01YX is the construction of the limit that section 01YV announces, together with the two
-properties of it that the section records. -/
+/-! ### Opens and points of a limit -/
 
 add_to_stacks 01YV "the construction of the limit of an inverse system of schemes whose \
 transition morphisms are affine (Lemma 01YX)"

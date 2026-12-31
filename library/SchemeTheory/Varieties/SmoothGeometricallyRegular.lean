@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.Varieties.OneDimensional.SmoothNormalizationPurelyInseparable
 public import SchemeTheory.Varieties.Smooth.GeometricallyRegularNormal

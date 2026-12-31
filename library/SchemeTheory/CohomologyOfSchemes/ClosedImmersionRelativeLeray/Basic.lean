@@ -2,57 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedImmersionRelativeLeray/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.AffineBase
-public import SchemeTheory.CohomologyOfSchemes.DerivedPushforward.Basic
-public import Preliminaries.DerivedCategories.ClosedImmersionCohomology.DerivedCollapse
-public import SchemeTheory.CohomologyOfSchemes.Coherence
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforwardRelative
-public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
+public import Mathlib.CategoryTheory.Subterminal
 public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasquePushforwardVanishing
-public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictModules
+public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
+public import Preliminaries.DerivedCategories.ClosedImmersionCohomology.DerivedCollapse
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Convergence
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.AffineBase
+public import SchemeTheory.CohomologyOfSchemes.Coherence
+public import SchemeTheory.CohomologyOfSchemes.DerivedPushforward.Basic
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.Relative
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 /-!
-# Higher direct images along a composite whose first factor is a closed immersion
+# Higher direct images along a composite with a closed immersion
 
-Let `i : Z ⟶ X` be a closed immersion of schemes and `f : X ⟶ S` an arbitrary morphism. For
-every sheaf of modules `G` on `Z` and every degree `n`,
+Let `i : Z ⟶ X` be a closed immersion and `f : X ⟶ S` a morphism of schemes.  Then
+`Rⁿ (i ≫ f)_* G ≅ Rⁿ f_* (i_* G)` for every module `G` on `Z`, since `i_*` is exact and takes
+injective modules to acyclic ones.
 
-`Rⁿ (i ≫ f)_* G ≅ Rⁿ f_* (i_* G)`,
+## Main definitions
 
-naturally in `G`. This is the degenerate case of the relative Leray spectral sequence
-([Stacks, Tag 01F6]) in which the inner morphism contributes only in degree `0`, as used in the
-proof of [Stacks, Tag 02O5]: *"as `Z → X` is a closed immersion … hence by the relative Leray
-spectral sequence we will have `R^p f_* F = R^p g_* G` for `p > 0` and `f_* F = g_* G`"*.
-
-The pushforward `i_*` of an injective sheaf of modules is flasque for any morphism `i`
-([Stacks, Tag 01EX] part (2)), hence right acyclic for `f_*` ([Stacks, Tag 09T0]), and `i_*` is
-exact when `i` is a closed immersion.
+* `rightDerivedPushforwardCompIso`, `rightDerivedPushforwardObjIso`: the isomorphism.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ClosedImmersionRelativeLeray.isFlasque_toSheaf_modulePushforward`:
-  the abelian sheaf underlying the pushforward of an injective sheaf of modules along a morphism
-  of ringed spaces is flasque.
-* `…ClosedImmersionRelativeLeray.rightAcyclic_pushforward_pushforward_obj_of_injective`:
-  `i_* I` is right acyclic for `f_*` when `I` is injective, for arbitrary `i` and `f`.
-* `…ClosedImmersionRelativeLeray.rightDerivedPushforwardCompIso`: the isomorphism of functors
-  `Rⁿ (i ≫ f)_* ≅ i_* ⋙ Rⁿ f_*` for `i` a closed immersion.
-* `…ClosedImmersionRelativeLeray.forall_isCoherent_rightDerived_pushforward_iff`: for `i` a
-  closed immersion, every `Rⁿ (i ≫ f)_* G` is coherent if and only if every `Rⁿ f_* (i_* G)` is.
+* `rightAcyclic_pushforward_pushforward_obj_of_injective`: direct images of injective modules are
+  acyclic.
+* `isCoherent_rightDerived_pushforward_iff`, `isZero_rightDerived_pushforward_iff`: coherence and
+  vanishing along `i ≫ f` and `f`.
 
 ## References
 
-* [Stacks Project, Tag 01EA](https://stacks.math.columbia.edu/tag/01EA)
-* [Stacks Project, Tag 01EX](https://stacks.math.columbia.edu/tag/01EX)
-* [Stacks Project, Tag 01F6](https://stacks.math.columbia.edu/tag/01F6)
-* [Stacks Project, Tag 02O5](https://stacks.math.columbia.edu/tag/02O5)
-* [Stacks Project, Tag 09T0](https://stacks.math.columbia.edu/tag/09T0)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01F6, 02O5
 -/
 
 @[expose] public section
@@ -68,11 +63,9 @@ namespace DCAG.AlgebraicGeometry.ClosedImmersionRelativeLeray
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
-/-! ### The pushforward of an injective module is flasque, hence acyclic -/
+/-! ### Direct images of injective modules -/
 
-/-- **The pushforward of an injective sheaf of modules is flasque.** For any morphism of ringed
-spaces `f : X ⟶ Y` and any injective `I`, the abelian sheaf underlying `f_* I` has surjective
-restriction maps. -/
+/-- The direct image of an injective module along a morphism of ringed spaces is flasque. -/
 theorem isFlasque_toSheaf_modulePushforward
     {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (f : X ⟶ Y)
     (I : SheafOfModules.{u} (structureSheafRing X)) (hI : Injective I) :
@@ -85,7 +78,7 @@ theorem isFlasque_toSheaf_modulePushforward
   intro s
   have hY : V.unop ≤ U.unop := leOfHom m.unop
   have hX : ((RingedSpaceModuleAdjunction.opensMap f).obj V.unop) ≤
-      ((RingedSpaceModuleAdjunction.opensMap f).obj U.unop) := fun x hx => hY hx
+      ((RingedSpaceModuleAdjunction.opensMap f).obj U.unop) := fun x hx ↦ hY hx
   obtain ⟨t, ht⟩ := (@DCAG.Cohomology.InjectiveRestriction.injective_restriction_surjective
     _ _ (structureSheafRing X) I hI _ _ hX) s
   refine ⟨t, ?_⟩
@@ -94,10 +87,8 @@ theorem isFlasque_toSheaf_modulePushforward
   simpa [RingedSpaceModuleAdjunction.modulePushforward,
     RingedSpaceModuleAdjunction.structureSheafHom] using ht
 
-/-- **The pushforward of an injective module is right acyclic for a further pushforward.** For
-morphisms of schemes `i : Z ⟶ X` and `f : X ⟶ S` and an injective `I` on `Z`, the module `i_* I`
-is right acyclic for `f_*`: all its positive higher direct images along `f` vanish. -/
-@[ega "0 12.2.4" "special case"]
+/-- Let `i : Z ⟶ X` and `f : X ⟶ S` be morphisms of schemes.  If `I` is an injective module on `Z`,
+then `i_* I` is acyclic for `f_*`. -/
 theorem rightAcyclic_pushforward_pushforward_obj_of_injective {Z X S : AlgebraicGeometry.Scheme.{u}}
     (i : Z ⟶ X) (f : X ⟶ S) (I : Z.Modules) (hI : Injective I) :
     (AlgebraicGeometry.Scheme.Modules.pushforward f).rightAcyclic
@@ -112,10 +103,9 @@ theorem rightAcyclic_pushforward_pushforward_obj_of_injective {Z X S : Algebraic
         (DCAG.Cohomology.AffineBase.asRingedSpaceHom i) I hI)
       (n : ℤ) (by exact_mod_cast hn)
 
-/-! ### The higher direct images of a composite through a closed immersion -/
+/-! ### Higher direct images of the composite -/
 
-/-- **`Rⁿ (i ≫ f)_* ≅ i_* ⋙ Rⁿ f_*` for a closed immersion `i`.** The degenerate relative
-Leray comparison, as an isomorphism of functors `Z.Modules ⥤ S.Modules`, for every `n`. -/
+/-- The isomorphism `Rⁿ (i ≫ f)_* ≅ Rⁿ f_* ∘ i_*` of functors, for a closed immersion `i`. -/
 noncomputable def rightDerivedPushforwardCompIso {Z X S : AlgebraicGeometry.Scheme.{u}}
     (i : Z ⟶ X) (f : X ⟶ S) [AlgebraicGeometry.IsClosedImmersion i] (n : ℕ) :
     (AlgebraicGeometry.Scheme.Modules.pushforward (i ≫ f)).rightDerived n ≅
@@ -126,9 +116,9 @@ noncomputable def rightDerivedPushforwardCompIso {Z X S : AlgebraicGeometry.Sche
     DCAG.Cohomology.AcyclicCollapse.rightDerivedCompIsoOfAcyclic
       (AlgebraicGeometry.Scheme.Modules.pushforward i)
       (AlgebraicGeometry.Scheme.Modules.pushforward f)
-      (fun I hI => rightAcyclic_pushforward_pushforward_obj_of_injective i f I hI) n
+      (fun I hI ↦ rightAcyclic_pushforward_pushforward_obj_of_injective i f I hI) n
 
-/-- **`Rⁿ (i ≫ f)_* G ≅ Rⁿ f_* (i_* G)`**, the comparison at a fixed module. -/
+/-- The isomorphism `Rⁿ (i ≫ f)_* G ≅ Rⁿ f_* (i_* G)`, for a closed immersion `i`. -/
 noncomputable def rightDerivedPushforwardObjIso {Z X S : AlgebraicGeometry.Scheme.{u}}
     (i : Z ⟶ X) (f : X ⟶ S) [AlgebraicGeometry.IsClosedImmersion i] (G : Z.Modules) (n : ℕ) :
     ((AlgebraicGeometry.Scheme.Modules.pushforward (i ≫ f)).rightDerived n).obj G ≅
@@ -136,16 +126,15 @@ noncomputable def rightDerivedPushforwardObjIso {Z X S : AlgebraicGeometry.Schem
         ((AlgebraicGeometry.Scheme.Modules.pushforward i).obj G) :=
   (rightDerivedPushforwardCompIso i f n).app G
 
-/-- Coherence of a module on a scheme is invariant under isomorphism. -/
+/-- Isomorphic modules are coherent at the same time. -/
 private theorem isCoherent_iff_of_iso {S : AlgebraicGeometry.Scheme.{u}} {M N : S.Modules}
     (e : M ≅ N) : M.IsCoherent ↔ N.IsCoherent :=
-  ⟨fun h => have := h
+  ⟨fun h ↦ have := h
     DCAG.AlgebraicGeometry.CoherentDevissage.isCoherent_of_iso (R := S.ringCatSheaf) e.symm,
-   fun h => have := h
+   fun h ↦ have := h
     DCAG.AlgebraicGeometry.CoherentDevissage.isCoherent_of_iso (R := S.ringCatSheaf) e⟩
 
-/-- **Coherence transports across the comparison.** `Rⁿ f_* (i_* G)` is coherent if and only if
-`Rⁿ (i ≫ f)_* G` is. -/
+/-- The module `Rⁿ f_* (i_* G)` is coherent if and only if `Rⁿ (i ≫ f)_* G` is. -/
 theorem isCoherent_rightDerived_pushforward_iff {Z X S : AlgebraicGeometry.Scheme.{u}}
     (i : Z ⟶ X) (f : X ⟶ S) [AlgebraicGeometry.IsClosedImmersion i] (G : Z.Modules) (n : ℕ) :
     (((AlgebraicGeometry.Scheme.Modules.pushforward f).rightDerived n).obj
@@ -154,30 +143,25 @@ theorem isCoherent_rightDerived_pushforward_iff {Z X S : AlgebraicGeometry.Schem
         G).IsCoherent :=
   isCoherent_iff_of_iso (rightDerivedPushforwardObjIso i f G n).symm
 
-/-- **Vanishing transports across the comparison.** `Rⁿ f_* (i_* G)` vanishes if and only if
-`Rⁿ (i ≫ f)_* G` does. -/
+/-- The module `Rⁿ f_* (i_* G)` is zero if and only if `Rⁿ (i ≫ f)_* G` is. -/
 theorem isZero_rightDerived_pushforward_iff {Z X S : AlgebraicGeometry.Scheme.{u}}
     (i : Z ⟶ X) (f : X ⟶ S) [AlgebraicGeometry.IsClosedImmersion i] (G : Z.Modules) (n : ℕ) :
     IsZero (((AlgebraicGeometry.Scheme.Modules.pushforward f).rightDerived n).obj
         ((AlgebraicGeometry.Scheme.Modules.pushforward i).obj G)) ↔
       IsZero (((AlgebraicGeometry.Scheme.Modules.pushforward (i ≫ f)).rightDerived n).obj G) :=
-  ⟨fun h => h.of_iso (rightDerivedPushforwardObjIso i f G n),
-   fun h => h.of_iso (rightDerivedPushforwardObjIso i f G n).symm⟩
+  ⟨fun h ↦ h.of_iso (rightDerivedPushforwardObjIso i f G n),
+   fun h ↦ h.of_iso (rightDerivedPushforwardObjIso i f G n).symm⟩
 
-/-! ### Coherence of the higher direct images -/
+/-! ### Coherence and vanishing -/
 
-/-- Write `P` for the property of a module that all of its higher direct images along a given
-morphism are coherent. For `i : Z ⟶ X` a closed immersion and `f : X ⟶ S` arbitrary, `P` holds for
-`G` along `i ≫ f` if and only if it holds for `i_* G` along `f`. -/
+/-- All `Rⁿ f_* (i_* G)` are coherent if and only if all `Rⁿ (i ≫ f)_* G` are. -/
 theorem forall_isCoherent_rightDerived_pushforward_iff {Z X S : AlgebraicGeometry.Scheme.{u}}
     (i : Z ⟶ X) (f : X ⟶ S) [AlgebraicGeometry.IsClosedImmersion i] (G : Z.Modules) :
     (∀ n : ℕ, (((AlgebraicGeometry.Scheme.Modules.pushforward f).rightDerived n).obj
         ((AlgebraicGeometry.Scheme.Modules.pushforward i).obj G)).IsCoherent) ↔
       (∀ n : ℕ, (((AlgebraicGeometry.Scheme.Modules.pushforward (i ≫ f)).rightDerived n).obj
         G).IsCoherent) :=
-  ⟨fun h n => (isCoherent_rightDerived_pushforward_iff i f G n).1 (h n),
-   fun h n => (isCoherent_rightDerived_pushforward_iff i f G n).2 (h n)⟩
+  ⟨fun h n ↦ (isCoherent_rightDerived_pushforward_iff i f G n).1 (h n),
+   fun h n ↦ (isCoherent_rightDerived_pushforward_iff i f G n).2 (h n)⟩
 
 end DCAG.AlgebraicGeometry.ClosedImmersionRelativeLeray
-
-end

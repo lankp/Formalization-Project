@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Smooth/DifferentialsRank.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CommutativeAlgebra.Kaehler.BaseChange
 public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalkMap.StandardSmooth
 import Preliminaries.Tags.EgaSgaAttribute
@@ -13,32 +14,13 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # The rank of the differentials of a smooth morphism
 
-For a smooth morphism of schemes, the rank at a point of the sheaf of relative differentials
-equals the local dimension at that point of the scheme-theoretic fibre through it.
-
-## Main results
-
-* `AlgebraicGeometry.finrank_stalk_relativeDifferentials_eq_fiberDimensionAt` identifies the rank
-  at a point of the stalk of the sheaf of relative differentials with the local fibre dimension.
-
-## Implementation notes
-
-The rank at a point is the `Module.finrank` of the stalk of the sheaf of relative differentials
-over the stalk of the structure sheaf of the source; it is coerced into `WithBot ℕ∞`, the
-codomain of the local topological Krull dimension. The point of the fibre over the image
-determined by the point itself is `AlgebraicGeometry.Scheme.Hom.asFiber`.
-
-Smoothness produces affine charts on which the map of coordinate rings is standard smooth, hence
-carries a submersive presentation. Both sides are computed from that presentation: the stalk of
-the differentials is the module of Kähler differentials of the stalk map, which is a localization
-of the Kähler differentials of the chart and therefore free on the complement of the image of the
-presentation's index map; and the local fibre dimension is the same cardinality.
+* `AlgebraicGeometry.finrank_stalk_relativeDifferentials_eq_fiberDimensionAt`: the rank at a point
+  of the sheaf of relative differentials of a smooth morphism is the local dimension of the fibre at
+  this point.
 
 ## References
 
 * [Stacks Project, Tag 02G1](https://stacks.math.columbia.edu/tag/02G1)
-* [Stacks Project, Tag 01V0](https://stacks.math.columbia.edu/tag/01V0)
-* [Stacks Project, Tag 00RT](https://stacks.math.columbia.edu/tag/00RT)
 -/
 
 @[expose] public section
@@ -50,9 +32,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- For a submersive presentation of `B` over `A`, the Kähler differentials of a localization
-`B'` of `B` at a prime, taken relative to a localization `A₀` of `A`, are free of rank the
-dimension of the presentation. -/
+/-- For a submersive presentation of `B` over `A`, the differentials of the localization of `B` at a
+prime over a localization of `A` have the dimension of the presentation as rank. -/
 private lemma finrank_kaehlerDifferential_localization
     {A B B' : Type u} [CommRing A] [CommRing B] [CommRing B'] [Algebra A B] [Algebra B B']
     [Algebra A B'] [IsScalarTower A B B'] (T : Submonoid A) (A₀ : Type u) [CommRing A₀]
@@ -62,17 +43,15 @@ private lemma finrank_kaehlerDifferential_localization
     Module.finrank B' Ω[B'⁄A₀] = P.dimension := by
   classical
   have : IsLocalRing B' := IsLocalization.AtPrime.isLocalRing (R := B) (S := B') q
-  have : IsLocalizedModule q.primeCompl (KaehlerDifferential.map A A B B') :=
-    omega_localization_total A B q.primeCompl B'
   let b : Module.Basis ((Set.range P.map)ᶜ : Set ι) B' Ω[B'⁄A] :=
     P.basisKaehler.ofIsLocalizedModule B' q.primeCompl (KaehlerDifferential.map A A B B')
   let e : Ω[B'⁄A] ≃ₗ[B'] Ω[B'⁄A₀] :=
     LinearEquiv.ofBijective (KaehlerDifferential.map A A₀ B' B')
-      (omega_localization_base A B' T A₀)
+      (bijective_map_of_isLocalization_base A B' T A₀)
   exact (Module.finrank_eq_nat_card_basis (b.map e)).trans (natCard_compl_range_map P)
 
-/-- **Stacks Project, Tag 02G1.** For a smooth morphism of schemes, the rank at a point of the
-sheaf of relative differentials is the local dimension of the fibre at that point. -/
+/-- **Stacks 02G1.** For a smooth morphism of schemes, the rank at a point of the sheaf of relative
+differentials is the local dimension of the fibre at this point. -/
 @[stacks 02G1 "differentials_rank_eq_fibre_dimension",
   ega "IV 17.10.2" "rank_x = dim_x f",
   sga "3 XI 1.9" "rank = fiber dimension",
@@ -100,26 +79,20 @@ theorem finrank_stalk_relativeDifferentials_eq_fiberDimensionAt {X S : Scheme.{u
   let algA₀B₀ : Algebra A₀ B₀ := algebraStalkMap f x
   let algAB₀ : Algebra A B₀ := ((algebraMap A₀ B₀).comp (algebraMap A A₀)).toAlgebra
   have : IsScalarTower A A₀ B₀ := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have hcompat : f.appLE U V hVU ≫ X.presheaf.germ V x hxV =
-      S.presheaf.germ U (f x) hxU ≫ f.stalkMap x := by
-    rw [Scheme.Hom.appLE, Category.assoc, X.presheaf.germ_res (homOfLE hVU) x hxV]
-    exact (Scheme.Hom.germ_stalkMap f U x hxU).symm
   have : IsScalarTower A B B₀ := by
-    refine IsScalarTower.of_algebraMap_eq fun a => ?_
-    change (f.stalkMap x).hom ((S.presheaf.germ U (f x) hxU).hom a) = _
-    exact DFunLike.congr_fun (congrArg CommRingCat.Hom.hom hcompat.symm) a
+    refine IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom
+      (show S.presheaf.germ U (f x) hxU ≫ f.stalkMap x =
+        f.appLE U V hVU ≫ X.presheaf.germ V x hxV from ?_))
+    rw [Scheme.Hom.appLE, Category.assoc, X.presheaf.germ_res (homOfLE hVU) x hxV]
+    exact Scheme.Hom.germ_stalkMap f U x hxU
   have : IsLocalization.AtPrime A₀ p.asIdeal := hU.isLocalization_stalk ⟨f x, hxU⟩
   have : IsLocalization.AtPrime B₀ q.asIdeal := hV.isLocalization_stalk ⟨x, hxV⟩
-  have hsm : Algebra.IsStandardSmooth A B := hstd.toAlgebra
-  obtain ⟨ι, σ, _, _, ⟨P⟩⟩ := hsm.out
+  obtain ⟨ι, σ, _, _, ⟨P⟩⟩ := (hstd.toAlgebra : Algebra.IsStandardSmooth A B).out
   have hdim := fiberDimensionAt_eq_of_submersivePresentation f x ⟨V, hV⟩ ⟨U, hU⟩ hxV hVU rfl P
   have hrank : Module.finrank B₀ Ω[B₀⁄A₀] = P.dimension :=
     finrank_kaehlerDifferential_localization (q := q.asIdeal) p.asIdeal.primeCompl A₀ P
-  have hstalk : Module.finrank B₀
-      (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
-        (Scheme.Hom.relativeDifferentials f).val.presheaf x)) = Module.finrank B₀ Ω[B₀⁄A₀] :=
-    (relativeDifferentialsStalkKaehlerEquiv f x).finrank_eq
-  rw [hdim, hstalk, hrank]
-  rfl
+  rw [hdim]
+  exact congrArg (fun n : ℕ => (n : WithBot ℕ∞))
+    ((relativeDifferentialsStalkKaehlerEquiv f x).finrank_eq.trans hrank)
 
 end AlgebraicGeometry

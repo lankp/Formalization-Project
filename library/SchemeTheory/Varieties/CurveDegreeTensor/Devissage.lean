@@ -2,57 +2,76 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CurveDegreeTensor/Devissage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionEuler.Basic
-public import SchemeTheory.CohomologyOfSchemes.IdealPushforwardCriterion
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.Categories.Abelian.InjectiveResolutionLift
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
+public import Preliminaries.ModulesOnSites.Sheaf.TensorProductRightExact
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerStalk
+public import Preliminaries.SheavesOfModules.Sheaves.ClosedImmersion.AbelianExact
+public import Preliminaries.SheavesOfModules.TensorAndDuals.InternalHom
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
+public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjRepresentsF1.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistMono.Assembly
+public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Basic
+public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.Basic
+public import SchemeTheory.MorphismsOfSchemes.ExternalTensorPullback.Basic
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
+public import SchemeTheory.MorphismsOfSchemes.PowerFamilyBridge.Ample
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.HProjective
 public import SchemeTheory.Varieties.ComponentDegreeReduction.Basic
 public import SchemeTheory.Varieties.CurveDegreeTensor.Cohomological
-public import SchemeTheory.MorphismsOfSchemes.ExternalTensorPullback.Basic
+public import SchemeTheory.Varieties.EulerChar.AdditivityUnconditional
 public import SchemeTheory.Varieties.IrreducibleComponentSubscheme.Basic
-public import SchemeTheory.Varieties.TensorEulerZeroDim.FiniteRank
-public import Preliminaries.ModulesOnSites.Sheaf.TensorProductRightExact
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The degree of a tensor product on a proper scheme of dimension at most one
 
-For `ℰ` and `𝒱` locally free of constant finite ranks `n` and `m` on a scheme `X` proper of
-dimension at most one over a field `k`,
+Let `ℰ` and `𝒱` be finite locally free modules of constant ranks `n` and `m` on a scheme `X` proper
+of dimension at most one over a field. Then
 
 `deg(ℰ ⊗ 𝒱) = m · deg(ℰ) + n · deg(𝒱)`.
 
-More generally, for every coherent `𝒪_X`-module `ℱ`,
+More generally, every coherent `𝒪_X`-module `ℱ` satisfies the tensor Euler identity
 
-`χ((ℰ ⊗ 𝒱) ⊗ ℱ) + nm·χ(ℱ) = m·χ(ℰ ⊗ ℱ) + n·χ(𝒱 ⊗ ℱ)`.  (⋆)
+`χ((ℰ ⊗ 𝒱) ⊗ ℱ) + nm · χ(ℱ) = m · χ(ℰ ⊗ ℱ) + n · χ(𝒱 ⊗ ℱ)`.
 
 ## Main results
 
-The elided prefix throughout is `AlgebraicGeometry`.
-
-* `isCurve_of_topologicalKrullDim_eq_one`: a proper integral scheme of dimension one over a field
-  is a curve over it.
-* `eulerCharacteristic_tensorSheaf_add_of_shortExact_of_isProper`: additivity of `χ(X, 𝒲 ⊗ −)` on
-  a proper scheme over a field, for `𝒲` finite locally free of constant rank.
-* `eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_isCurve` and
-  `eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_supp_le_zero`: the identity (⋆) on a proper
-  curve, and for a module with zero-dimensional support on any proper scheme.
-* `eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_pushforward`: (⋆) at the direct image of a
-  coherent module from an integral closed subscheme.
-* `eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_isCoherent`: (⋆) for every coherent module.
-* `curveDegree_tensorSheaf_eq_add_of_topologicalKrullDim_le_one`:
-  `deg(ℰ ⊗ 𝒱) = m · deg(ℰ) + n · deg(𝒱)`.
+* `AlgebraicGeometry.isCurve_of_topologicalKrullDim_eq_one`: a proper integral scheme of dimension
+  one over a field is a curve.
+* `AlgebraicGeometry.eulerCharacteristic_tensorSheaf_add_of_shortExact_of_isProper`: additivity of
+  `χ(X, 𝒲 ⊗ -)` for `𝒲` finite locally free of constant rank.
+* `AlgebraicGeometry.eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_isCurve`: the tensor Euler
+  identity on a proper curve.
+* `AlgebraicGeometry.eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_supp_le_zero`: the tensor
+  Euler identity for a module with support of dimension at most zero on a proper scheme.
+* `AlgebraicGeometry.eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_pushforward`: the tensor
+  Euler identity for the direct image of a coherent module on an integral closed subscheme.
+* `AlgebraicGeometry.eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_isCoherent`: the tensor
+  Euler identity for every coherent module.
+* `AlgebraicGeometry.curveDegree_tensorSheaf_eq_add_of_topologicalKrullDim_le_one`: the degree of a
+  tensor product.
 
 ## References
 
 * [Stacks Project, Tag 0AYX](https://stacks.math.columbia.edu/tag/0AYX)
 * [Stacks Project, Tag 0AYV](https://stacks.math.columbia.edu/tag/0AYV)
-* [Stacks Project, Tag 0AYW](https://stacks.math.columbia.edu/tag/0AYW)
 * [Stacks Project, Tag 0AYT](https://stacks.math.columbia.edu/tag/0AYT)
-* [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 01Y1](https://stacks.math.columbia.edu/tag/01Y1)
 * [Stacks Project, Tag 01YG](https://stacks.math.columbia.edu/tag/01YG)
 * [Stacks Project, Tag 02O6](https://stacks.math.columbia.edu/tag/02O6)
 * [Stacks Project, Tag 08AA](https://stacks.math.columbia.edu/tag/08AA)
@@ -64,11 +83,17 @@ open CategoryTheory CategoryTheory.Limits TopologicalSpace
 
 universe u
 
+/-- The tensor product of two sheaves of modules on the scheme `X`. -/
+local macro:70 E:term:70 " ⊗ₘ[" X:term "] " F:term:71 : term =>
+  `(((DCAG.SheafOfModules.Tensor.sheafTensor
+    ⟨(AlgebraicGeometry.Scheme.toLocallyRingedSpace $X).toRingedSpace.presheaf,
+      (AlgebraicGeometry.Scheme.toLocallyRingedSpace $X).toRingedSpace.IsSheaf⟩).obj $E).obj $F)
+
 namespace AlgebraicGeometry
 
 /-! ### Integral curves, and additivity of `χ(X, 𝒲 ⊗ −)` -/
 
-/-- **A proper integral scheme of dimension one over a field is a curve over that field.** -/
+/-- A proper integral scheme of dimension one over a field is a curve over that field. -/
 theorem isCurve_of_topologicalKrullDim_eq_one (k : Type u) [Field k] {Z : Scheme.{u}}
     (g : Z ⟶ Spec (.of k))
     [IsIntegral Z] [IsProper g] (h : topologicalKrullDim Z = 1) : IsCurve k g :=
@@ -78,219 +103,109 @@ theorem isCurve_of_topologicalKrullDim_eq_one (k : Type u) [Field k] {Z : Scheme
        toLocallyOfFiniteType := inferInstance
        toQuasiCompact := inferInstance }, h⟩
 
-/-- **Additivity of `χ(X, 𝒲 ⊗ −)` along a short exact sequence of coherent modules on a proper
-scheme over a field**, for `𝒲` finite locally free of constant rank. -/
+/-- Let `𝒲` be a finite locally free module of constant rank on a proper scheme `X` over a field,
+and let `0 ⟶ ℱ₁ ⟶ ℱ₂ ⟶ ℱ₃ ⟶ 0` be a short exact sequence of coherent modules. Then `χ(X, 𝒲 ⊗ ℱ₂) =
+χ(X, 𝒲 ⊗ ℱ₁) + χ(X, 𝒲 ⊗ ℱ₃)`. -/
 theorem eulerCharacteristic_tensorSheaf_add_of_shortExact_of_isProper (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (W : X.Modules) (r : ℕ) [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} W r]
     (S : ShortComplex X.Modules) (hS : S.ShortExact)
     (h₁ : SheafOfModules.IsCoherent S.X₁) (h₂ : SheafOfModules.IsCoherent S.X₂)
     (h₃ : SheafOfModules.IsCoherent S.X₃)
-    (c₁ : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (W)).obj (S.X₁))))
-    (c₂ : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (W)).obj (S.X₂))))
-    (c₃ : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (W)).obj (S.X₃)))) :
-    @eulerCharacteristic k _ X f _
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-            ((X.toRingedSpace)).IsSheaf⟩).obj (W)).obj (S.X₂))) c₂ =
-      @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (W)).obj (S.X₁))) c₁ +
-        @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (W)).obj (S.X₃))) c₃ := by
+    (c₁ : SheafOfModules.IsCoherent (W ⊗ₘ[X] S.X₁))
+    (c₂ : SheafOfModules.IsCoherent (W ⊗ₘ[X] S.X₂))
+    (c₃ : SheafOfModules.IsCoherent (W ⊗ₘ[X] S.X₃)) :
+    @eulerCharacteristic k _ X f _ (W ⊗ₘ[X] S.X₂) c₂ =
+      @eulerCharacteristic k _ X f _ (W ⊗ₘ[X] S.X₁) c₁ +
+        @eulerCharacteristic k _ X f _ (W ⊗ₘ[X] S.X₃) c₃ := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have hW : SheafOfModules.IsCoherent W := isCoherent_of_isFiniteLocallyFreeOfRank W r
   have hfl :=
-    @DCAG.InvertibleLocallyFree.finiteLocallyFree_isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank
-      _ _ _ X.presheaf X.ringCatSheaf.2 _ _ W r (by assumption)
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree
+      (R := X.ringCatSheaf) W r
   have hflat : SheafOfModules.IsFlat
       (C := TopologicalSpace.Opens X.toTopCat)
       (J := Opens.grothendieckTopology X.toTopCat) (O := X.sheaf) W :=
     @Scheme.Modules.isFlat_of_isFiniteLocallyFree X W hfl
   obtain ⟨hz, hse⟩ :=
     DCAG.SheafOfModules.sheafTensorRight_shortExact_of_flat_factor S W hS hflat
-  let d₁ := @SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace S.X₁ W h₁ hW
-  let d₂ := @SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace S.X₂ W h₂ hW
-  let d₃ := @SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace S.X₃ W h₃ hW
-  have hχ := @eulerCharacteristic_add_of_shortExact_of_finiteDimensional k _ X f _ _ hse
-    d₁ d₂ d₃
-    (forall_finiteDimensional_cohomologyOverField_of_isProper k f _ d₁)
-    (forall_finiteDimensional_cohomologyOverField_of_isProper k f _ d₃)
-  exact (@eulerCharacteristic_tensorSheaf_comm k _ X f _ S.X₂ W h₂ hW).symm.trans <| hχ.trans <|
-    congrArg₂ (· + ·) (@eulerCharacteristic_tensorSheaf_comm k _ X f _ S.X₁ W h₁ hW)
-      (@eulerCharacteristic_tensorSheaf_comm k _ X f _ S.X₃ W h₃ hW)
+  have hχ := @eulerCharacteristic_add_of_shortExact k _ X f _ _ hse
+    (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace S.X₁ W h₁ hW)
+    (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace S.X₂ W h₂ hW)
+    (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace S.X₃ W h₃ hW)
+  exact (eulerCharacteristic_tensorSheaf_comm k f S.X₂ W).symm.trans <| hχ.trans <|
+    congrArg₂ (· + ·) (eulerCharacteristic_tensorSheaf_comm k f S.X₁ W)
+      (eulerCharacteristic_tensorSheaf_comm k f S.X₃ W)
 
 /-! ### The tensor Euler identity in dimension one and in dimension zero -/
 
-/-- **The tensor Euler identity on a proper curve.** For `ℰ` and `𝒱` finite locally free of
-constant ranks `n` and `m` and `ℱ` coherent on a proper curve over a field,
+/-- On a proper curve over a field, `χ(ℰ ⊗ 𝒢) = r · deg(ℰ) + n · χ(𝒢)` for `ℰ` finite locally free
+of constant rank `n` and `𝒢` coherent of rank `r` at the generic point. -/
+private theorem eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add (k : Type u)
+    [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsCurve k f] [IsProper f]
+    (hdim : topologicalKrullDim X ≤ 1) (E G : X.Modules) (n : ℕ)
+    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E n]
+    (hG : SheafOfModules.IsCoherent G) (hEG : SheafOfModules.IsCoherent (E ⊗ₘ[X] G)) :
+    @eulerCharacteristic k _ X f _ (E ⊗ₘ[X] G) hEG =
+      (Scheme.Modules.fiberRank G (genericPoint X) : ℤ) * curveDegree k f hdim E n +
+        (n : ℤ) * eulerCharacteristic k f G :=
+  (exists_eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add
+    k f E n
+    G).choose_spec
 
-`χ((ℰ ⊗ 𝒱) ⊗ ℱ) + nm·χ(ℱ) = m·χ(ℰ ⊗ ℱ) + n·χ(𝒱 ⊗ ℱ)`. -/
+/-- The tensor Euler identity on a proper curve over a field. For `ℰ` and `𝒱` finite locally free of
+constant ranks `n` and `m` and `𝒢` coherent, `χ((ℰ ⊗ 𝒱) ⊗ 𝒢) + nm · χ(𝒢) = m · χ(ℰ ⊗ 𝒢) + n · χ(𝒱 ⊗
+𝒢)`. -/
 theorem eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_isCurve (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     [IsCurve k f] [IsProper f] (E V G : X.Modules) (n m : ℕ)
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E n]
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} V m]
     (hG : SheafOfModules.IsCoherent G)
-    (hEG : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (G))))
-    (hVG : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj (G))))
-    (hEVG : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj
-          (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))).obj (G)))) :
-    @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj
-              (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))).obj (G)))
-          hEVG +
+    (hEG : SheafOfModules.IsCoherent (E ⊗ₘ[X] G))
+    (hVG : SheafOfModules.IsCoherent (V ⊗ₘ[X] G))
+    (hEVG : SheafOfModules.IsCoherent ((E ⊗ₘ[X] V) ⊗ₘ[X] G)) :
+    @eulerCharacteristic k _ X f _ ((E ⊗ₘ[X] V) ⊗ₘ[X] G) hEVG +
         ((n * m : ℕ) : ℤ) * @eulerCharacteristic k _ X f _ G hG =
-      (m : ℤ) * @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (G))) hEG +
-        (n : ℤ) * @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj (G))) hVG := by
-  have hdim : topologicalKrullDim X ≤ 1 :=
-    le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f))
-  let hEV : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))) (n * m) :=
+      (m : ℤ) * @eulerCharacteristic k _ X f _ (E ⊗ₘ[X] G) hEG +
+        (n : ℤ) * @eulerCharacteristic k _ X f _ (V ⊗ₘ[X] G) hVG := by
+  have hdim : topologicalKrullDim X ≤ 1 := (IsCurve.topologicalKrullDim_eq_one (f := f)).le
+  have hEV : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (E ⊗ₘ[X] V) (n * m) :=
     SheafOfModules.isFiniteLocallyFreeOfRank_tensorSheaf X E V n m
-  let := hG
-  obtain ⟨hT1, h1⟩ :=
-    @exists_eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add_of_finiteDimensional
-      k _ X f _ _ ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V)))
-      (n * m) hEV
-      (fun G' _ _ _ _ hG' p =>
-        forall_finiteDimensional_cohomologyOverField_of_isProper k f G' hG' p)
-      (fun p => forall_finiteDimensional_cohomologyOverField_of_isProper k f _
-        (SheafOfModules.isCoherent_of_isFiniteLocallyFreeOfRank_of_isCurve k f _ 1) p)
-      G hG
-  obtain ⟨hT2, h2⟩ :=
-    @exists_eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add_of_finiteDimensional
-      k _ X f _ _ E n _
-      (fun G' _ _ _ _ hG' p =>
-        forall_finiteDimensional_cohomologyOverField_of_isProper k f G' hG' p)
-      (fun p => forall_finiteDimensional_cohomologyOverField_of_isProper k f _
-        (SheafOfModules.isCoherent_of_isFiniteLocallyFreeOfRank_of_isCurve k f _ 1) p)
-      G hG
-  obtain ⟨hT3, h3⟩ :=
-    @exists_eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add_of_finiteDimensional
-      k _ X f _ _ V m _
-      (fun G' _ _ _ _ hG' p =>
-        forall_finiteDimensional_cohomologyOverField_of_isProper k f G' hG' p)
-      (fun p => forall_finiteDimensional_cohomologyOverField_of_isProper k f _
-        (SheafOfModules.isCoherent_of_isFiniteLocallyFreeOfRank_of_isCurve k f _ 1) p)
-      G hG
-  have hdeg : @curveDegree k _ X f _ hdim
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))) (n * m) hEV =
-      (m : ℤ) * curveDegree k f hdim E n + (n : ℤ) * curveDegree k f hdim V m :=
-    curveDegree_tensorSheaf_eq_add k f hdim E V n m
-  have h1' : @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (((((DCAG.SheafOfModules.Tensor.sheafTensor
-              ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))).obj
-              (G)))
-          hEVG =
-        (Scheme.Modules.fiberRank G (genericPoint X) : ℤ) *
-            @curveDegree k _ X f _ hdim
-              ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-                  ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V)))
-              (n * m) hEV +
-          ((n * m : ℕ) : ℤ) * @eulerCharacteristic k _ X f _ G hG := h1
-  have h2' : @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (G))) hEG =
-        (Scheme.Modules.fiberRank G (genericPoint X) : ℤ) * @curveDegree k _ X f _ hdim E n ‹_› +
-          (n : ℤ) * @eulerCharacteristic k _ X f _ G hG := h2
-  have h3' : @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj (G))) hVG =
-        (Scheme.Modules.fiberRank G (genericPoint X) : ℤ) * @curveDegree k _ X f _ hdim V m ‹_› +
-          (m : ℤ) * @eulerCharacteristic k _ X f _ G hG := h3
-  rw [h1', h2', h3', hdeg]
+  rw [@eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add k _ X f _ _ hdim
+      (E ⊗ₘ[X] V) G (n * m) hEV hG hEVG,
+    eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add k f hdim E G n hG hEG,
+    eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add k f hdim V G m hG hVG,
+    curveDegree_tensorSheaf_eq_add k f hdim E V n m]
   push_cast
   ring
 
-/-- **The tensor Euler identity for a coherent module with zero-dimensional support**, on any
-proper scheme over a field and with no dimension hypothesis on the scheme:
-
-`χ((ℰ ⊗ 𝒱) ⊗ 𝒢) + nm·χ(𝒢) = m·χ(ℰ ⊗ 𝒢) + n·χ(𝒱 ⊗ 𝒢)`. -/
-theorem eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_supp_le_zero (k : Type u) [Field k]
+/-- The tensor Euler identity for a coherent module `𝒢` with support of dimension at most zero on a
+proper scheme over a field. For `ℰ` and `𝒱` finite locally free of constant ranks `n` and `m`, `χ((ℰ
+⊗ 𝒱) ⊗ 𝒢) + nm · χ(𝒢) = m · χ(ℰ ⊗ 𝒢) + n · χ(𝒱 ⊗ 𝒢)`. -/
+theorem eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_supp_le_zero (k : Type u)
+    [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     [IsProper f] (E V G : X.Modules) (n m : ℕ)
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E n]
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} V m]
     (hG : SheafOfModules.IsCoherent G)
     (hsupp : topologicalKrullDim (_root_.SheafOfModules.supp G) ≤ 0)
-    (hEG : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (G))))
-    (hVG : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj (G))))
-    (hEVG : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj
-          (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))).obj (G)))) :
-    @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj
-              (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))).obj (G)))
-          hEVG +
+    (hEG : SheafOfModules.IsCoherent (E ⊗ₘ[X] G))
+    (hVG : SheafOfModules.IsCoherent (V ⊗ₘ[X] G))
+    (hEVG : SheafOfModules.IsCoherent ((E ⊗ₘ[X] V) ⊗ₘ[X] G)) :
+    @eulerCharacteristic k _ X f _ ((E ⊗ₘ[X] V) ⊗ₘ[X] G) hEVG +
         ((n * m : ℕ) : ℤ) * @eulerCharacteristic k _ X f _ G hG =
-      (m : ℤ) * @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (G))) hEG +
-        (n : ℤ) * @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj (G))) hVG := by
-  let hEV : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))) (n * m) :=
-    SheafOfModules.isFiniteLocallyFreeOfRank_tensorSheaf X E V n m
-  obtain ⟨hT1, h1⟩ :=
-    @exists_eulerCharacteristic_tensorSheaf_eq_mul_of_isFiniteLocallyFreeOfRank X k _ f _
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))) G (n * m)
-      hEV hG hsupp
-  obtain ⟨hT2, h2⟩ :=
-    @exists_eulerCharacteristic_tensorSheaf_eq_mul_of_isFiniteLocallyFreeOfRank X k _ f _ E G n
-      ‹_› hG hsupp
-  obtain ⟨hT3, h3⟩ :=
-    @exists_eulerCharacteristic_tensorSheaf_eq_mul_of_isFiniteLocallyFreeOfRank X k _ f _ V G m
-      ‹_› hG hsupp
-  have h1' : @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (((((DCAG.SheafOfModules.Tensor.sheafTensor
-              ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))).obj
-              (G)))
-          hEVG = ((n * m : ℕ) : ℤ) * @eulerCharacteristic k _ X f _ G hG := h1
-  have h2' : @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (G))) hEG =
-        (n : ℤ) * @eulerCharacteristic k _ X f _ G hG := h2
-  have h3' : @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj (G))) hVG =
-        (m : ℤ) * @eulerCharacteristic k _ X f _ G hG := h3
-  rw [h1', h2', h3']
+      (m : ℤ) * @eulerCharacteristic k _ X f _ (E ⊗ₘ[X] G) hEG +
+        (n : ℤ) * @eulerCharacteristic k _ X f _ (V ⊗ₘ[X] G) hVG := by
+  have h (W : X.Modules) (r : ℕ) (hW : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} W r)
+      (hWG : SheafOfModules.IsCoherent (W ⊗ₘ[X] G)) :
+      @eulerCharacteristic k _ X f _ (W ⊗ₘ[X] G) hWG =
+        (r : ℤ) * @eulerCharacteristic k _ X f _ G hG :=
+    (exists_eulerCharacteristic_tensorSheaf_eq_mul_of_isFiniteLocallyFreeOfRank
+      k f W G r hsupp).choose_spec
+  rw [h _ _ (SheafOfModules.isFiniteLocallyFreeOfRank_tensorSheaf X E V n m) hEVG,
+    h E n ‹_› hEG, h V m ‹_› hVG]
   push_cast
   ring
 
@@ -302,15 +217,57 @@ private theorem isCoherent_and_isCoherent_and_isCoherent_tensorSheaf (X : Scheme
     [IsLocallyNoetherian X] (E V : X.Modules) (n m : ℕ)
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E n]
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} V m] :
-    SheafOfModules.IsCoherent E ∧ SheafOfModules.IsCoherent V ∧ SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))) :=
+    SheafOfModules.IsCoherent E ∧ SheafOfModules.IsCoherent V ∧
+      SheafOfModules.IsCoherent (E ⊗ₘ[X] V) :=
   ⟨isCoherent_of_isFiniteLocallyFreeOfRank E n, isCoherent_of_isFiniteLocallyFreeOfRank V m,
     @isCoherent_of_isFiniteLocallyFreeOfRank X _ _ (n * m)
       (SheafOfModules.isFiniteLocallyFreeOfRank_tensorSheaf X E V n m)⟩
 
-/-- **The tensor Euler identity at a module pushed forward from an integral closed subscheme** of
-a proper scheme of dimension at most one over a field. -/
+/-- The tensor Euler identity on a scheme proper over a field, integral and of dimension at most
+one. -/
+private theorem eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_isIntegral (k : Type u)
+    [Field k] {Z : Scheme.{u}} (g : Z ⟶ Spec (.of k)) [IsProper g] [IsIntegral Z]
+    (hdim : topologicalKrullDim Z ≤ 1) (E V G : Z.Modules) (n m : ℕ)
+    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E n]
+    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} V m]
+    (hG : SheafOfModules.IsCoherent G)
+    (hEG : SheafOfModules.IsCoherent (E ⊗ₘ[Z] G))
+    (hVG : SheafOfModules.IsCoherent (V ⊗ₘ[Z] G))
+    (hEVG : SheafOfModules.IsCoherent ((E ⊗ₘ[Z] V) ⊗ₘ[Z] G)) :
+    @eulerCharacteristic k _ Z g _ ((E ⊗ₘ[Z] V) ⊗ₘ[Z] G) hEVG +
+        ((n * m : ℕ) : ℤ) * @eulerCharacteristic k _ Z g _ G hG =
+      (m : ℤ) * @eulerCharacteristic k _ Z g _ (E ⊗ₘ[Z] G) hEG +
+        (n : ℤ) * @eulerCharacteristic k _ Z g _ (V ⊗ₘ[Z] G) hVG := by
+  by_cases hc : topologicalKrullDim Z = 1
+  · have := isCurve_of_topologicalKrullDim_eq_one k g hc
+    exact eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_isCurve k g E V G n m hG hEG hVG hEVG
+  · have h0 : topologicalKrullDim Z ≤ 0 :=
+      DCAG.ComponentIntersection.le_zero_of_lt_one (lt_of_le_of_ne hdim hc)
+    exact eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_supp_le_zero k g E V
+      G n m hG
+      (Topology.IsInducing.subtypeVal.topologicalKrullDim_le.trans h0) hEG hVG hEVG
+
+/-- The projection formula for Euler characteristics: `χ(X, ℰ ⊗ i_* 𝒢) = χ(Z, i^* ℰ ⊗ 𝒢)` for a
+closed immersion `i : Z ⟶ X` and coherent `ℰ` and `𝒢`. -/
+private theorem eulerCharacteristic_tensorSheaf_pushforward (k : Type u) [Field k]
+    {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] [IsLocallyNoetherian X] (i : Z ⟶ X)
+    [IsClosedImmersion i] (E : X.Modules) (G : Z.Modules)
+    (hG : SheafOfModules.IsCoherent G) (hE : SheafOfModules.IsCoherent E)
+    (hF : SheafOfModules.IsCoherent ((Scheme.Modules.pushforward i).obj G))
+    (hEp : SheafOfModules.IsCoherent ((Scheme.Modules.pullback i).obj E))
+    (hEF : SheafOfModules.IsCoherent (E ⊗ₘ[X] ((Scheme.Modules.pushforward i).obj G)))
+    (hEG : SheafOfModules.IsCoherent (((Scheme.Modules.pullback i).obj E) ⊗ₘ[Z] G)) :
+    @eulerCharacteristic k _ X f _ (E ⊗ₘ[X] ((Scheme.Modules.pushforward i).obj G)) hEF =
+      @eulerCharacteristic k _ Z (i ≫ f) _ (((Scheme.Modules.pullback i).obj E) ⊗ₘ[Z] G) hEG :=
+  (eulerCharacteristic_tensorSheaf_comm k f E ((Scheme.Modules.pushforward i).obj G)).trans
+    ((eulerCharacteristic_tensorSheaf_pushforward_of_isClosedImmersion k i f G E hG hE hF
+        hEp).trans
+      (eulerCharacteristic_tensorSheaf_comm k (i ≫ f) G ((Scheme.Modules.pullback i).obj E)))
+
+/-- The tensor Euler identity for a direct image. Let `X` be a proper scheme of dimension at most
+one over a field, let `i : Z ⟶ X` be a closed immersion with `Z` integral, let `𝒢` be a coherent
+`𝒪_Z`-module and put `ℱ = i_*𝒢`. For `ℰ` and `𝒱` finite locally free on `X` of constant ranks `n`
+and `m`, `χ((ℰ ⊗ 𝒱) ⊗ ℱ) + nm · χ(ℱ) = m · χ(ℰ ⊗ ℱ) + n · χ(𝒱 ⊗ ℱ)`. -/
 theorem eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_pushforward (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdimX : topologicalKrullDim X ≤ 1) (E V : X.Modules) (n m : ℕ)
@@ -319,288 +276,131 @@ theorem eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_pushforward (k : Type
     {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] [IsIntegral Z]
     (G : Z.Modules) (hG : SheafOfModules.IsCoherent G)
     (hF : SheafOfModules.IsCoherent ((Scheme.Modules.pushforward i).obj G))
-    (hEF : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (((Scheme.Modules.pushforward i).obj G)))))
-    (hVF : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj (((Scheme.Modules.pushforward i).obj G)))))
+    (hEF : SheafOfModules.IsCoherent (E ⊗ₘ[X] ((Scheme.Modules.pushforward i).obj G)))
+    (hVF : SheafOfModules.IsCoherent (V ⊗ₘ[X] ((Scheme.Modules.pushforward i).obj G)))
     (hEVF : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj
-          (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))).obj
-          (((Scheme.Modules.pushforward i).obj G))))) :
+      ((E ⊗ₘ[X] V) ⊗ₘ[X] ((Scheme.Modules.pushforward i).obj G))) :
     @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj
-              (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))).obj
-              (((Scheme.Modules.pushforward i).obj G)))) hEVF +
+          ((E ⊗ₘ[X] V) ⊗ₘ[X] ((Scheme.Modules.pushforward i).obj G)) hEVF +
         ((n * m : ℕ) : ℤ) * @eulerCharacteristic k _ X f _
           ((Scheme.Modules.pushforward i).obj G) hF =
       (m : ℤ) * @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj
-              (((Scheme.Modules.pushforward i).obj G)))) hEF +
+          (E ⊗ₘ[X] ((Scheme.Modules.pushforward i).obj G)) hEF +
         (n : ℤ) * @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj
-              (((Scheme.Modules.pushforward i).obj G)))) hVF := by
-  have hXLN : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have hZLN : IsLocallyNoetherian Z := isLocallyNoetherian_of_isClosedImmersion i
-  have hproper : IsProper (i ≫ f) := inferInstance
+          (V ⊗ₘ[X] ((Scheme.Modules.pushforward i).obj G)) hVF := by
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
+  have : IsLocallyNoetherian Z := AlgebraicGeometry.LocallyOfFiniteType.isLocallyNoetherian i
   have hdimZ : topologicalKrullDim Z ≤ 1 :=
-    le_trans (IsClosedImmersion.isClosedEmbedding i).isInducing.topologicalKrullDim_le hdimX
-  let hEV : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))) (n * m) :=
-    SheafOfModules.isFiniteLocallyFreeOfRank_tensorSheaf X E V n m
-  let hEp : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      ((Scheme.Modules.pullback i).obj E) n := isFiniteLocallyFreeOfRank_pullback i E n
-  let hVp : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      ((Scheme.Modules.pullback i).obj V) m := isFiniteLocallyFreeOfRank_pullback i V m
-  obtain ⟨hEpc, hVpc, -⟩ := isCoherent_and_isCoherent_and_isCoherent_tensorSheaf Z
+    i.isClosedEmbedding.isInducing.topologicalKrullDim_le.trans hdimX
+  have := isFiniteLocallyFreeOfRank_pullback i E n
+  have := isFiniteLocallyFreeOfRank_pullback i V m
+  let e := DCAG.ExternalTensorPullback.schemePullbackTensorIso i E V
+  obtain ⟨hEp, hVp, hEVp⟩ := isCoherent_and_isCoherent_and_isCoherent_tensorSheaf Z
     ((Scheme.Modules.pullback i).obj E) ((Scheme.Modules.pullback i).obj V) n m
-  obtain ⟨hEc, hVc, hEVc⟩ := isCoherent_and_isCoherent_and_isCoherent_tensorSheaf X E V n m
-  have hEVpc : SheafOfModules.IsCoherent
-      ((Scheme.Modules.pullback i).obj
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-            ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V)))) :=
-    @isCoherent_of_isFiniteLocallyFreeOfRank Z hZLN _ (n * m)
-      (@isFiniteLocallyFreeOfRank_pullback Z X i
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-            ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))) (n * m)
-        hEV)
-  have hZid : @eulerCharacteristic k _ Z (i ≫ f) hproper
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((Z.toRingedSpace)).presheaf,
-              ((Z.toRingedSpace)).IsSheaf⟩).obj (((((DCAG.SheafOfModules.Tensor.sheafTensor
-              ⟨((Z.toRingedSpace)).presheaf, ((Z.toRingedSpace)).IsSheaf⟩).obj
-              (((Scheme.Modules.pullback i).obj E))).obj (((Scheme.Modules.pullback i).obj
-              V)))))).obj (G)))
-          (@SheafOfModules.tensorSheaf_isCoherent Z.toRingedSpace _ G
-            (@SheafOfModules.tensorSheaf_isCoherent Z.toRingedSpace _ _ hEpc hVpc) hG) +
-        ((n * m : ℕ) : ℤ) * @eulerCharacteristic k _ Z (i ≫ f) hproper G hG =
-      (m : ℤ) * @eulerCharacteristic k _ Z (i ≫ f) hproper
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((Z.toRingedSpace)).presheaf,
-              ((Z.toRingedSpace)).IsSheaf⟩).obj (((Scheme.Modules.pullback i).obj E))).obj (G)))
-          (@SheafOfModules.tensorSheaf_isCoherent Z.toRingedSpace _ G hEpc hG) +
-        (n : ℤ) * @eulerCharacteristic k _ Z (i ≫ f) hproper
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((Z.toRingedSpace)).presheaf,
-              ((Z.toRingedSpace)).IsSheaf⟩).obj (((Scheme.Modules.pullback i).obj V))).obj (G)))
-          (@SheafOfModules.tensorSheaf_isCoherent Z.toRingedSpace _ G hVpc hG) := by
-    by_cases hc : topologicalKrullDim Z = 1
-    · have hcurve : IsCurve k (i ≫ f) :=
-        @isCurve_of_topologicalKrullDim_eq_one k _ Z (i ≫ f) ‹_› hproper hc
-      exact @eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_isCurve k _ Z (i ≫ f) hcurve
-        hproper _ _ G n m hEp hVp hG _ _ _
-    · have h0 : topologicalKrullDim Z ≤ 0 :=
-        DCAG.ComponentIntersection.le_zero_of_lt_one (lt_of_le_of_ne hdimZ hc)
-      have hsupp : topologicalKrullDim (_root_.SheafOfModules.supp G) ≤ 0 :=
-        le_trans Topology.IsInducing.subtypeVal.topologicalKrullDim_le h0
-      exact @eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_supp_le_zero k _ Z (i ≫ f)
-        hproper _ _ G n m hEp hVp hG hsupp _ _ _
-  have t4 : @eulerCharacteristic k _ X f _ ((Scheme.Modules.pushforward i).obj G) hF =
-      @eulerCharacteristic k _ Z (i ≫ f) hproper G hG :=
-    eulerCharacteristic_pushforward_of_isClosedImmersion k i f G hG hF
-  have t2 : @eulerCharacteristic k _ X f _
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-            ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (((Scheme.Modules.pushforward i).obj G))))
-            hEF =
-      @eulerCharacteristic k _ Z (i ≫ f) hproper
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((Z.toRingedSpace)).presheaf,
-            ((Z.toRingedSpace)).IsSheaf⟩).obj (((Scheme.Modules.pullback i).obj E))).obj (G)))
-        (@SheafOfModules.tensorSheaf_isCoherent Z.toRingedSpace _ G hEpc hG) :=
-    (@eulerCharacteristic_tensorSheaf_comm k _ X f _ E ((Scheme.Modules.pushforward i).obj G)
-        hEc hF).trans
-      ((eulerCharacteristic_tensorSheaf_pushforward_of_isClosedImmersion k i f G E hG hEc hF
-          hEpc).trans
-        (@eulerCharacteristic_tensorSheaf_comm k _ Z (i ≫ f) hproper G
-          ((Scheme.Modules.pullback i).obj E) hG hEpc))
-  have t3 : @eulerCharacteristic k _ X f _
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-            ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj (((Scheme.Modules.pushforward i).obj G))))
-            hVF =
-      @eulerCharacteristic k _ Z (i ≫ f) hproper
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((Z.toRingedSpace)).presheaf,
-            ((Z.toRingedSpace)).IsSheaf⟩).obj (((Scheme.Modules.pullback i).obj V))).obj (G)))
-        (@SheafOfModules.tensorSheaf_isCoherent Z.toRingedSpace _ G hVpc hG) :=
-    (@eulerCharacteristic_tensorSheaf_comm k _ X f _ V ((Scheme.Modules.pushforward i).obj G)
-        hVc hF).trans
-      ((eulerCharacteristic_tensorSheaf_pushforward_of_isClosedImmersion k i f G V hG hVc hF
-          hVpc).trans
-        (@eulerCharacteristic_tensorSheaf_comm k _ Z (i ≫ f) hproper G
-          ((Scheme.Modules.pullback i).obj V) hG hVpc))
-  have t1 : @eulerCharacteristic k _ X f _
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-            ((X.toRingedSpace)).IsSheaf⟩).obj (((((DCAG.SheafOfModules.Tensor.sheafTensor
-            ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))).obj
-            (((Scheme.Modules.pushforward i).obj G)))) hEVF =
-      @eulerCharacteristic k _ Z (i ≫ f) hproper
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((Z.toRingedSpace)).presheaf,
-            ((Z.toRingedSpace)).IsSheaf⟩).obj (((((DCAG.SheafOfModules.Tensor.sheafTensor
-            ⟨((Z.toRingedSpace)).presheaf, ((Z.toRingedSpace)).IsSheaf⟩).obj
-            (((Scheme.Modules.pullback i).obj E))).obj (((Scheme.Modules.pullback i).obj V)))))).obj
-            (G)))
-        (@SheafOfModules.tensorSheaf_isCoherent Z.toRingedSpace _ G
-          (@SheafOfModules.tensorSheaf_isCoherent Z.toRingedSpace _ _ hEpc hVpc) hG) :=
-    (@eulerCharacteristic_tensorSheaf_comm k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V)))
-          ((Scheme.Modules.pushforward i).obj G) hEVc hF).trans
-      ((eulerCharacteristic_tensorSheaf_pushforward_of_isClosedImmersion k i f G
-            ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-                ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))) hG hEVc
-            hF hEVpc).trans
-        ((@eulerCharacteristic_tensorSheaf_comm k _ Z (i ≫ f) hproper G
-              ((Scheme.Modules.pullback i).obj
-                ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-                    ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))
-              hG hEVpc).trans
-          (@eulerCharacteristic_eq_of_iso k _ Z (i ≫ f) hproper _ _
-            (@SheafOfModules.tensorSheaf_isCoherent Z.toRingedSpace _ G hEVpc hG)
-            (@SheafOfModules.tensorSheaf_isCoherent Z.toRingedSpace _ G
-              (@SheafOfModules.tensorSheaf_isCoherent Z.toRingedSpace _ _ hEpc hVpc) hG)
-            (DCAG.ExternalTensorPullback.tensorSheafMapIso
-              (DCAG.ExternalTensorPullback.schemePullbackTensorIso i E V) (Iso.refl G)))))
-  rwa [t1, t2, t3, t4]
+  obtain ⟨hE, hV, hEV⟩ := isCoherent_and_isCoherent_and_isCoherent_tensorSheaf X E V n m
+  have hEVp' : SheafOfModules.IsCoherent ((Scheme.Modules.pullback i).obj (E ⊗ₘ[X] V)) :=
+    @isCoherent_of_isFiniteLocallyFreeOfRank Z _ _ (n * m)
+      (@isFiniteLocallyFreeOfRank_pullback Z X i _ (n * m)
+        (SheafOfModules.isFiniteLocallyFreeOfRank_tensorSheaf X E V n m))
+  have hc {F : Z.Modules} (h : SheafOfModules.IsCoherent F) :
+      SheafOfModules.IsCoherent (F ⊗ₘ[Z] G) :=
+    @SheafOfModules.tensorSheaf_isCoherent Z.toRingedSpace F G h hG
+  rw [eulerCharacteristic_tensorSheaf_pushforward k f i E G hG hE hF hEp hEF (hc hEp),
+    eulerCharacteristic_tensorSheaf_pushforward k f i V G hG hV hF hVp hVF (hc hVp),
+    eulerCharacteristic_tensorSheaf_pushforward k f i _ G hG hEV hF hEVp' hEVF (hc hEVp'),
+    eulerCharacteristic_pushforward_of_isClosedImmersion k i f G hG hF,
+    @eulerCharacteristic_eq_of_iso k _ Z (i ≫ f) _ _ _ (hc hEVp') (hc hEVp)
+      (DCAG.ExternalTensorPullback.tensorSheafMapIso e (Iso.refl G))]
+  exact eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_isIntegral k (i ≫ f) hdimZ _ _ G n m
+    hG _ _ _
 
-/-- **The tensor Euler identity for every coherent module**, on a proper scheme of dimension at
-most one over a field:
+/-- The tensor Euler identity at the module `F`, whenever the modules in it are coherent. -/
+private def TensorEulerIdentity (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
+    [IsProper f] (E V : X.Modules) (n m : ℕ) (F : X.Modules) : Prop :=
+  ∀ (hF : SheafOfModules.IsCoherent F) (hEF : SheafOfModules.IsCoherent (E ⊗ₘ[X] F))
+    (hVF : SheafOfModules.IsCoherent (V ⊗ₘ[X] F))
+    (hEVF : SheafOfModules.IsCoherent ((E ⊗ₘ[X] V) ⊗ₘ[X] F)),
+    @eulerCharacteristic k _ X f _ ((E ⊗ₘ[X] V) ⊗ₘ[X] F) hEVF +
+        ((n * m : ℕ) : ℤ) * @eulerCharacteristic k _ X f _ F hF =
+      (m : ℤ) * @eulerCharacteristic k _ X f _ (E ⊗ₘ[X] F) hEF +
+        (n : ℤ) * @eulerCharacteristic k _ X f _ (V ⊗ₘ[X] F) hVF
 
-`χ((ℰ ⊗ 𝒱) ⊗ ℱ) + nm·χ(ℱ) = m·χ(ℰ ⊗ ℱ) + n·χ(𝒱 ⊗ ℱ)`. -/
-@[sga "6 X 4.4" "special case"]
+private theorem tensorEulerIdentity_of_isZero (k : Type u) [Field k] {X : Scheme.{u}}
+    (f : X ⟶ Spec (.of k)) [IsProper f] (E V : X.Modules) (n m : ℕ) {F : X.Modules}
+    (hz : IsZero F) : TensorEulerIdentity k f E V n m F := by
+  intro hF hEF hVF hEVF
+  have hzero (W : X.Modules) (hW : SheafOfModules.IsCoherent (W ⊗ₘ[X] F)) :
+      @eulerCharacteristic k _ X f _ (W ⊗ₘ[X] F) hW = 0 := by
+    refine eulerCharacteristic_eq_zero_of_isZero k f _ hW (IsZero.of_iso ?_
+      (DCAG.SheafOfModules.TensorPresentations.tensorSheafSwap X.toRingedSpace W F))
+    have := DCAG.SheafOfModules.TensorLocalProperties.preservesZeroMorphisms_tensorSheafLeft
+      (Opens.grothendieckTopology ↥X) X.sheaf W
+    exact (DCAG.SheafOfModules.TensorLocalProperties.tensorSheafLeft
+      (Opens.grothendieckTopology ↥X) X.sheaf W).map_isZero hz
+  rw [hzero _ hEF, hzero _ hVF, hzero _ hEVF, eulerCharacteristic_eq_zero_of_isZero k f _ hF hz]
+  ring
+
+private theorem tensorEulerIdentity_of_shortExact (k : Type u) [Field k] {X : Scheme.{u}}
+    (f : X ⟶ Spec (.of k)) [IsProper f] (E V : X.Modules) (n m : ℕ)
+    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E n]
+    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} V m]
+    (S : ShortComplex X.Modules) (hS : S.ShortExact)
+    (h₁ : SheafOfModules.IsCoherent S.X₁) (h₃ : SheafOfModules.IsCoherent S.X₃)
+    (H₁ : TensorEulerIdentity k f E V n m S.X₁) (H₃ : TensorEulerIdentity k f E V n m S.X₃) :
+    TensorEulerIdentity k f E V n m S.X₂ := by
+  intro h₂ hE₂ hV₂ hEV₂
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
+  obtain ⟨hE, hV, hEV⟩ := isCoherent_and_isCoherent_and_isCoherent_tensorSheaf X E V n m
+  have hc {W F : X.Modules} (hW : SheafOfModules.IsCoherent W) (hF : SheafOfModules.IsCoherent F) :
+      SheafOfModules.IsCoherent (W ⊗ₘ[X] F) :=
+    @SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace W F hW hF
+  have e₁ := H₁ h₁ (hc hE h₁) (hc hV h₁) (hc hEV h₁)
+  have e₃ := H₃ h₃ (hc hE h₃) (hc hV h₃) (hc hEV h₃)
+  rw [@eulerCharacteristic_tensorSheaf_add_of_shortExact_of_isProper k _ X f _ (E ⊗ₘ[X] V) (n * m)
+      (SheafOfModules.isFiniteLocallyFreeOfRank_tensorSheaf X E V n m) S hS h₁ h₂ h₃
+      (hc hEV h₁) hEV₂ (hc hEV h₃),
+    eulerCharacteristic_tensorSheaf_add_of_shortExact_of_isProper k f E n S hS h₁ h₂ h₃
+      (hc hE h₁) hE₂ (hc hE h₃),
+    eulerCharacteristic_tensorSheaf_add_of_shortExact_of_isProper k f V m S hS h₁ h₂ h₃
+      (hc hV h₁) hV₂ (hc hV h₃),
+    eulerCharacteristic_add_of_shortExact k f hS]
+  linarith [e₁, e₃]
+
+/-- The tensor Euler identity for a coherent module `ℱ` on a proper scheme of dimension at most one
+over a field. For `ℰ` and `𝒱` finite locally free of constant ranks `n` and `m`, `χ((ℰ ⊗ 𝒱) ⊗ ℱ) +
+nm · χ(ℱ) = m · χ(ℰ ⊗ ℱ) + n · χ(𝒱 ⊗ ℱ)`. -/
 theorem eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_isCoherent (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdimX : topologicalKrullDim X ≤ 1) (E V : X.Modules) (n m : ℕ)
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E n]
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} V m]
     (F : X.Modules) (hF : SheafOfModules.IsCoherent F)
-    (hEF : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (F))))
-    (hVF : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj (F))))
-    (hEVF : SheafOfModules.IsCoherent
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj
-          (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))).obj (F)))) :
-    @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj
-              (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))).obj (F)))
-          hEVF +
+    (hEF : SheafOfModules.IsCoherent (E ⊗ₘ[X] F))
+    (hVF : SheafOfModules.IsCoherent (V ⊗ₘ[X] F))
+    (hEVF : SheafOfModules.IsCoherent ((E ⊗ₘ[X] V) ⊗ₘ[X] F)) :
+    @eulerCharacteristic k _ X f _ ((E ⊗ₘ[X] V) ⊗ₘ[X] F) hEVF +
         ((n * m : ℕ) : ℤ) * @eulerCharacteristic k _ X f _ F hF =
-      (m : ℤ) * @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (F))) hEF +
-        (n : ℤ) * @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj (F))) hVF := by
-  have hXN : IsNoetherian X :=
+      (m : ℤ) * @eulerCharacteristic k _ X f _ (E ⊗ₘ[X] F) hEF +
+        (n : ℤ) * @eulerCharacteristic k _ X f _ (V ⊗ₘ[X] F) hVF := by
+  have : IsNoetherian X :=
     DCAG.AlgebraicGeometry.ComponentDegrees.isNoetherian_of_isProper_over_field k f
-  have hXLN : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  let hEV : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))) (n * m) :=
-    SheafOfModules.isFiniteLocallyFreeOfRank_tensorSheaf X E V n m
-  obtain ⟨hEc, hVc, hEVc⟩ := isCoherent_and_isCoherent_and_isCoherent_tensorSheaf X E V n m
   refine DCAG.AlgebraicGeometry.CoherentDevissage.property_of_isCoherent X
-    (fun F' => ∀ (hF' : _root_.SheafOfModules.IsCoherent F')
-      (hEF' : _root_.SheafOfModules.IsCoherent
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-            ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (F'))))
-      (hVF' : _root_.SheafOfModules.IsCoherent
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-            ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj (F'))))
-      (hEVF' : _root_.SheafOfModules.IsCoherent
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-            ((X.toRingedSpace)).IsSheaf⟩).obj (((((DCAG.SheafOfModules.Tensor.sheafTensor
-            ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))))).obj
-            (F')))),
-      @eulerCharacteristic k _ X f _
-            ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-                ((X.toRingedSpace)).IsSheaf⟩).obj (((((DCAG.SheafOfModules.Tensor.sheafTensor
-                ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj
-                (V))))).obj (F')))
-            hEVF' +
-          ((n * m : ℕ) : ℤ) * @eulerCharacteristic k _ X f _ F' hF' =
-        (m : ℤ) * @eulerCharacteristic k _ X f _
-            ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-                ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (F'))) hEF' +
-          (n : ℤ) * @eulerCharacteristic k _ X f _
-            ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-                ((X.toRingedSpace)).IsSheaf⟩).obj (V)).obj (F'))) hVF')
-    ?_ ?_ ?_ F hF hF hEF hVF hEVF
-  · intro hF' hEF' hVF' hEVF'
-    have hz : IsZero (⊤_ X.Modules) := IsTerminal.isZero terminalIsTerminal
-    have hzero : ∀ (W : X.Modules) (hW : SheafOfModules.IsCoherent
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-            ((X.toRingedSpace)).IsSheaf⟩).obj (W)).obj ((⊤_ X.Modules))))),
-        @eulerCharacteristic k _ X f _
-          ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-              ((X.toRingedSpace)).IsSheaf⟩).obj (W)).obj ((⊤_ X.Modules)))) hW = 0 := by
-      intro W hW
-      refine eulerCharacteristic_eq_zero_of_isZero k f _ hW (IsZero.of_iso ?_
-        (DCAG.SheafOfModules.TensorPresentations.tensorSheafSwap X.toRingedSpace W
-          (⊤_ X.Modules)))
-      have := DCAG.SheafOfModules.TensorLocalProperties.preservesZeroMorphisms_tensorSheafLeft
-        (Opens.grothendieckTopology ↥X) X.sheaf W
-      exact (DCAG.SheafOfModules.TensorLocalProperties.tensorSheafLeft
-        (Opens.grothendieckTopology ↥X) X.sheaf W).map_isZero hz
-    rw [hzero _ hEF', hzero _ hVF', hzero _ hEVF',
-      eulerCharacteristic_eq_zero_of_isZero k f _ hF' hz]
-    ring
-  · intro S hS h1 h2 h3 hP1 hP3 hF' hEF' hVF' hEVF'
-    have a1 := @eulerCharacteristic_tensorSheaf_add_of_shortExact_of_isProper k _ X f _
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))) (n * m) hEV
-      S hS h1 h2 h3
-      (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace _ S.X₁ hEVc h1)
-      hEVF'
-      (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace _ S.X₃ hEVc h3)
-    have a2 := @eulerCharacteristic_tensorSheaf_add_of_shortExact_of_isProper k _ X f _ E n ‹_›
-      S hS h1 h2 h3
-      (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace _ S.X₁ hEc h1) hEF'
-      (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace _ S.X₃ hEc h3)
-    have a3 := @eulerCharacteristic_tensorSheaf_add_of_shortExact_of_isProper k _ X f _ V m ‹_›
-      S hS h1 h2 h3
-      (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace _ S.X₁ hVc h1) hVF'
-      (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace _ S.X₃ hVc h3)
-    have a4 : @eulerCharacteristic k _ X f _ S.X₂ hF' =
-        @eulerCharacteristic k _ X f _ S.X₁ h1 + @eulerCharacteristic k _ X f _ S.X₃ h3 :=
-      @eulerCharacteristic_add_of_shortExact_of_finiteDimensional k _ X f _ _ hS h1 hF' h3
-        (forall_finiteDimensional_cohomologyOverField_of_isProper k f _ h1)
-        (forall_finiteDimensional_cohomologyOverField_of_isProper k f _ h3)
-    have e1 := hP1 h1
-      (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace _ S.X₁ hEc h1)
-      (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace _ S.X₁ hVc h1)
-      (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace _ S.X₁ hEVc h1)
-    have e3 := hP3 h3
-      (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace _ S.X₃ hEc h3)
-      (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace _ S.X₃ hVc h3)
-      (@SheafOfModules.tensorSheaf_isCoherent X.toRingedSpace _ S.X₃ hEVc h3)
-    rw [a1, a2, a3, a4]
-    linarith [e1, e3]
-  · intro Z i hi hZint I hI hF' hEF' hVF' hEVF'
-    have hZLN : IsLocallyNoetherian Z := isLocallyNoetherian_of_isClosedImmersion i
-    have hmono : Mono I.ι := SheafOfModules.Submodule.instMonoι I
-    have hGc : _root_.SheafOfModules.IsCoherent I.toSheafOfModules :=
-      @DCAG.AlgebraicGeometry.CoherentSubquotients.isCoherent_of_mono Z hZLN
-        (SheafOfModules.unit Z.ringCatSheaf) I.toSheafOfModules
-        (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent Z) hI I.ι hmono
-    exact eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_pushforward k f hdimX E V n m i
-      I.toSheafOfModules hGc hF' hEF' hVF' hEVF'
+    (TensorEulerIdentity k f E V n m)
+    (tensorEulerIdentity_of_isZero k f E V n m (IsTerminal.isZero terminalIsTerminal))
+    (fun S hS h₁ _ h₃ ↦ tensorEulerIdentity_of_shortExact k f E V n m S hS h₁ h₃)
+    (fun {Z} i _ _ I hI ↦ ?_) F hF hF hEF hVF hEVF
+  have : IsLocallyNoetherian Z := AlgebraicGeometry.LocallyOfFiniteType.isLocallyNoetherian i
+  have hmono : Mono I.ι := SheafOfModules.Submodule.instMonoι I
+  exact eulerCharacteristic_tensorSheaf_tensorSheaf_add_of_pushforward k f hdimX E V n m i
+    I.toSheafOfModules (@DCAG.AlgebraicGeometry.CoherentSubquotients.isCoherent_of_mono Z _
+      (SheafOfModules.unit Z.ringCatSheaf) I.toSheafOfModules
+      (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent Z) hI I.ι hmono)
 
 /-! ### [Stacks, Tag 0AYX] -/
 
-/-- For `ℰ` and `𝒱` finite locally free of constant ranks `n` and `m` on a scheme `X` proper of
-dimension at most one over a field `k`,
-
-`deg(ℰ ⊗ 𝒱) = m · deg(ℰ) + n · deg(𝒱)`. -/
+/-- **[Stacks, Tag 0AYX]** Let `ℰ` and `𝒱` be finite locally free modules of constant ranks `n` and
+`m` on a scheme proper of dimension at most one over a field. Then `deg(ℰ ⊗ 𝒱) = m · deg(ℰ) + n ·
+deg(𝒱)`. -/
 @[stacks 0AYX]
 theorem curveDegree_tensorSheaf_eq_add_of_topologicalKrullDim_le_one (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
@@ -608,13 +408,11 @@ theorem curveDegree_tensorSheaf_eq_add_of_topologicalKrullDim_le_one (k : Type u
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E n]
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} V m] :
     @curveDegree k _ X f _ hdim
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-            ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))) (n * m)
+        (E ⊗ₘ[X] V) (n * m)
         (SheafOfModules.isFiniteLocallyFreeOfRank_tensorSheaf X E V n m) =
       (m : ℤ) * curveDegree k f hdim E n + (n : ℤ) * curveDegree k f hdim V m := by
   let hEV : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X.toRingedSpace)).presheaf,
-          ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (V))) (n * m) :=
+      (E ⊗ₘ[X] V) (n * m) :=
     SheafOfModules.isFiniteLocallyFreeOfRank_tensorSheaf X E V n m
   have hXLN : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have hO : SheafOfModules.IsCoherent (SheafOfModules.unit X.ringCatSheaf) :=
@@ -635,5 +433,3 @@ theorem curveDegree_tensorSheaf_eq_add_of_topologicalKrullDim_le_one (k : Type u
   linarith [key]
 
 end AlgebraicGeometry
-
-end

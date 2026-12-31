@@ -2,47 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/RelativelyPerfect/Colimit/RingColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ExtensionScalars
+import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.DirectedModel
 import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ExtensionScalars
 
 /-!
-# Elements over a filtered colimit of rings
+# Elements and modules over a filtered colimit of rings
 
-Preservation of exact colimits by homology, and descent of elements, finite families of
-elements and their relations, and finite presentation along the stages of a filtered colimit of
-`R₀`-algebras and of their base changes `Rᵢ ⊗[R₀] A₀`.
+Let `R` be the colimit of a filtered diagram of `R₀`-algebras `R_i`, and `A₀` a flat `R₀`-algebra.
+Put `A_i = R_i ⊗ A₀` and `A = R ⊗ A₀`. Elements of `A`, their relations, and finitely presented
+modules over `A` with their maps come from some `A_i`.
 
-This is part 2 of 10 of `StacksFrontier.Homology.RelativelyPerfect.Colimit`.
+The index category has any size: it is replaced by a directed order `K` with a final functor
+`G : K ⥤ I`.
+
+## References
+
+* [Stacks Project, Tag 05N7](https://stacks.math.columbia.edu/tag/05N7)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits ZeroObject
-open CochainComplex.DerivedExtensionScalars
-open DCAG.TorAmplitude
+open CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct
-
-open DCAG.HomologyColimit
 
 namespace PseudoCoherence
 
-open DCAG.RelativelyPerfect (finite_homCochain_support homCochainBaseChange
-    homCochainBaseChange_bijective homCochainBaseChange_tmul homCochainExtendScalars
-    homCochainRestrict homComplexBaseChange linearMap_isBaseChange_of_finiteFree)
-
 universe uI uJ uR uA uM
 
-attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] CochainComplex.DerivedTensor.instAdditiveModuleCatExtensionScalars
-  CochainComplex.DerivedTensor.instIsLeftAdjointModuleCatExtensionScalars
-
-/-- The comparison map from a directed colimit of algebras is bijective as soon as every element
-of the target comes from a stage and every element of a stage that vanishes in the target already
-vanishes at a later stage. This is the form in which the 05N7 hypothesis is verified. -/
+/-- The map from a directed colimit of algebras to `R` is bijective if every element of `R` comes
+from some term and every element of a term that is zero in `R` is zero in a later term. -/
 private theorem directLimit_algebra_lift_bijective.{w, u, v}
     {J : Type w} [Preorder J] [Nonempty J] [IsDirectedOrder J] {A : Type u} [CommRing A]
     {S : J → Type v} [∀ j, CommRing (S j)] [∀ j, Algebra A (S j)]
@@ -65,8 +58,7 @@ private theorem directLimit_algebra_lift_bijective.{w, u, v}
     exact ⟨DirectLimit.Algebra.of S f j s,
       DirectLimit.Algebra.lift_of (G := S) (f := f) R g hf j s⟩
 
-/-- A filtered category with independently sized objects and morphisms has a directed
-partially ordered final model. -/
+/-- A filtered category of any size has a final functor from a directed order. -/
 private theorem exists_directed_final (I : Type uI) [Category.{uJ} I] [IsFiltered I] :
     ∃ (J : Type (max uI uJ)) (_ : PartialOrder J) (_ : IsDirected J (· ≤ ·))
       (_ : Nonempty J) (G : J ⥤ I), G.Final := by
@@ -75,56 +67,58 @@ private theorem exists_directed_final (I : Type uI) [Category.{uJ} I] [IsFiltere
   obtain ⟨J, _, _, _, G, _⟩ := IsFiltered.exists_directed (AsSmall.{0} I)
   exact ⟨J, inferInstance, inferInstance, inferInstance, G ⋙ e.inverse, inferInstance⟩
 
-/-- Forgetting the algebra structure preserves a connected colimit, without any relation
-between the universe of the base ring and the universe of its algebras. -/
-private def isColimit_forget₂_commAlgCat
+/-- A cocone of rings under a diagram of algebras whose structure maps agree is a cocone of
+algebras. -/
+private def algebraCoconeOfRingCocone {R : Type*} [CommRing R] {J : Type*} [Category* J]
+    {F : J ⥤ CommAlgCat.{uR} R} (s : Cocone (F ⋙ forget₂ (CommAlgCat.{uR} R) CommRingCat))
+    (a : R →+* s.pt) (ha : ∀ j, (s.ι.app j).hom.comp (algebraMap R (F.obj j)) = a) : Cocone F :=
+  letI := a.toAlgebra
+  { pt := CommAlgCat.of R s.pt
+    ι :=
+      { app := fun j ↦ CommAlgCat.ofHom
+          { __ := (s.ι.app j).hom
+            commutes' := fun r ↦ RingHom.congr_fun (ha j) r }
+        naturality := fun i j f ↦ by
+          ext x
+          exact congrArg (fun q ↦ q.hom x) (s.w f) } }
+
+/-- The structure maps of a cocone of rings under a connected diagram of algebras agree. -/
+private theorem exists_comp_algebraMap_eq {R : Type*} [CommRing R] {J : Type*} [Category* J]
+    [IsConnected J] {F : J ⥤ CommAlgCat.{uR} R}
+    (s : Cocone (F ⋙ forget₂ (CommAlgCat.{uR} R) CommRingCat)) :
+    ∃ a : R →+* s.pt, ∀ j, (s.ι.app j).hom.comp (algebraMap R (F.obj j)) = a := by
+  refine constant_of_preserves_morphisms' _ fun i j f ↦ ?_
+  ext r
+  change (s.ι.app i).hom (algebraMap R (F.obj i) r) = (s.ι.app j).hom (algebraMap R (F.obj j) r)
+  have hw := congrArg (fun q ↦ q.hom (algebraMap R (F.obj i) r)) (s.w f)
+  simpa using hw.symm
+
+/-- A colimit of algebras over a connected category is a colimit of rings. -/
+private def isColimitForgetCommAlgCat
     {R : Type*} [CommRing R] {J : Type*} [Category* J] [IsConnected J]
     {F : J ⥤ CommAlgCat.{uR} R} {c : Cocone F} (hc : IsColimit c) :
     IsColimit ((forget₂ (CommAlgCat.{uR} R) CommRingCat).mapCocone c) := by
-  classical
   refine IsColimit.ofExistsUnique fun s ↦ ?_
-  obtain ⟨a, ha⟩ := constant_of_preserves_morphisms' (α := R →+* s.pt)
-    (fun j ↦ (s.ι.app j).hom.comp (algebraMap R (F.obj j))) (by
-      intro i j f
-      ext r
-      change (s.ι.app i).hom (algebraMap R (F.obj i) r) =
-        (s.ι.app j).hom (algebraMap R (F.obj j) r)
-      have hw := congrArg (fun q ↦ q.hom (algebraMap R (F.obj i) r)) (s.w f)
-      simpa using hw.symm)
-  let : Algebra R s.pt := a.toAlgebra
-  let s' : Cocone F :=
-    { pt := CommAlgCat.of R s.pt
-      ι :=
-        { app := fun j ↦ CommAlgCat.ofHom
-            { __ := (s.ι.app j).hom
-              commutes' := fun r ↦ RingHom.congr_fun (ha j) r }
-          naturality := fun i j f ↦ by
-            ext x
-            exact congrArg (fun q ↦ q.hom x) (s.w f) } }
-  refine ⟨CommRingCat.ofHom (hc.desc s').hom.toRingHom, ?_, ?_⟩
-  · intro j
-    ext x
+  obtain ⟨a, ha⟩ := exists_comp_algebraMap_eq s
+  let s' := algebraCoconeOfRingCocone s a ha
+  refine ⟨CommRingCat.ofHom (hc.desc s').hom.toRingHom, fun j ↦ ?_, fun m hm ↦ ?_⟩
+  · ext x
     exact congrArg (fun q ↦ q.hom x) (hc.fac s' j)
-  · intro m hm
-    let m' : c.pt ⟶ s'.pt := CommAlgCat.ofHom
-      { __ := m.hom
-        commutes' := fun r ↦ by
-          let j : J := Classical.arbitrary J
-          change m.hom (algebraMap R c.pt r) = a r
-          calc
-            _ = m.hom ((c.ι.app j).hom (algebraMap R (F.obj j) r)) := by
-              rw [AlgHom.commutes]
-              rfl
-            _ = (s.ι.app j).hom (algebraMap R (F.obj j) r) :=
-              congrArg (fun q ↦ q.hom (algebraMap R (F.obj j) r)) (hm j)
-            _ = a r := RingHom.congr_fun (ha j) r }
-    have he : m' = hc.desc s' := hc.uniq s' m' (fun j ↦ by
+  · have hr (r : R) : m.hom (algebraMap R c.pt r) = a r := by
+      let j : J := Classical.arbitrary J
+      refine (congrArg m.hom ((c.ι.app j).hom.commutes r).symm).trans ?_
+      rw [← ha j]
+      exact congrArg (fun q ↦ q.hom (algebraMap R (F.obj j) r)) (hm j)
+    let m' : c.pt ⟶ s'.pt :=
+      letI := a.toAlgebra
+      CommAlgCat.ofHom { __ := m.hom, commutes' := hr }
+    have he : m' = hc.desc s' := hc.uniq s' m' fun j ↦ by
       ext x
-      exact congrArg (fun q ↦ q.hom x) (hm j))
+      exact congrArg (fun q ↦ q.hom x) (hm j)
     exact congrArg (fun q ↦ CommRingCat.ofHom q.hom.toRingHom) he
 
-/-- The lifted ring-colimit hypothesis also describes the colimit of underlying sets. -/
-private def isColimit_underlying_ulift {R₀ : Type uR} [CommRing R₀]
+/-- A colimit of algebras over a filtered category is a colimit of sets. -/
+private def isColimitForgetULift {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{uR} R₀} {c : Cocone F}
     (hc : IsColimit ((CommAlgCat.uliftFunctor.{max uI uJ, uR, uR} R₀).mapCocone c)) :
@@ -135,18 +129,18 @@ private def isColimit_underlying_ulift {R₀ : Type uR} [CommRing R₀]
       (forget CommRingCat.{max uI uJ uR}) :=
     preservesFilteredColimitsOfSize_of_univLE.{max uI uJ uR, max uI uJ uR} _
   exact isColimitOfPreserves (forget CommRingCat.{max uI uJ uR})
-    (isColimit_forget₂_commAlgCat hc)
+    (isColimitForgetCommAlgCat hc)
 
-/-- Every element of the colimit ring comes from a stage, even for large index categories. -/
+/-- Every element of `R` comes from some `R_i`. -/
 private theorem exists_stage_element {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{uR} R₀} {c : Cocone F}
     (hc : IsColimit ((CommAlgCat.uliftFunctor.{max uI uJ, uR, uR} R₀).mapCocone c))
     (x : c.pt) : ∃ i y, (c.ι.app i).hom y = x := by
-  obtain ⟨i, y, hy⟩ := Types.jointly_surjective _ (isColimit_underlying_ulift hc) (ULift.up x)
+  obtain ⟨i, y, hy⟩ := Types.jointly_surjective _ (isColimitForgetULift hc) (ULift.up x)
   exact ⟨i, y.down, congrArg ULift.down hy⟩
 
-/-- Equality in the colimit ring holds at a common later stage. -/
+/-- Two elements of `R_i` and `R_j` agree in `R` if and only if they agree in some `R_k`. -/
 private theorem stage_elements_eq_iff {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{uR} R₀} {c : Cocone F}
@@ -154,7 +148,7 @@ private theorem stage_elements_eq_iff {R₀ : Type uR} [CommRing R₀]
     {i j : I} (x : F.obj i) (y : F.obj j) :
     (c.ι.app i).hom x = (c.ι.app j).hom y ↔
       ∃ (k : I) (f : i ⟶ k) (g : j ⟶ k), (F.map f).hom x = (F.map g).hom y := by
-  have h := Types.FilteredColimit.isColimit_eq_iff _ (isColimit_underlying_ulift hc)
+  have h := Types.FilteredColimit.isColimit_eq_iff _ (isColimitForgetULift hc)
     (xi := ULift.up x) (xj := ULift.up y)
   change (ULift.up ((c.ι.app i).hom x) : ULift.{max uI uJ} c.pt) =
       ULift.up ((c.ι.app j).hom y) ↔
@@ -163,7 +157,7 @@ private theorem stage_elements_eq_iff {R₀ : Type uR} [CommRing R₀]
         ULift.up ((F.map g).hom y) at h
   simpa only [ULift.up.injEq] using h
 
-/-- Equality between two elements from one stage holds after one further transition. -/
+/-- Two elements of `R_i` agree in `R` if and only if they agree in some `R_j`. -/
 private theorem stage_elements_eq_iff' {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{uR} R₀} {c : Cocone F}
@@ -171,7 +165,7 @@ private theorem stage_elements_eq_iff' {R₀ : Type uR} [CommRing R₀]
     {i : I} (x y : F.obj i) :
     (c.ι.app i).hom x = (c.ι.app i).hom y ↔
       ∃ (j : I) (f : i ⟶ j), (F.map f).hom x = (F.map f).hom y := by
-  have h := Types.FilteredColimit.isColimit_eq_iff' (isColimit_underlying_ulift hc)
+  have h := Types.FilteredColimit.isColimit_eq_iff' (isColimitForgetULift hc)
     (ULift.up x) (ULift.up y)
   change (ULift.up ((c.ι.app i).hom x) : ULift.{max uI uJ} c.pt) =
       ULift.up ((c.ι.app i).hom y) ↔
@@ -180,7 +174,7 @@ private theorem stage_elements_eq_iff' {R₀ : Type uR} [CommRing R₀]
         ULift.up ((F.map f).hom y) at h
   simpa only [ULift.up.injEq] using h
 
-/-- A finite family of equalities in the colimit holds after one transition. -/
+/-- Finitely many equalities in `R` between elements of `R_i` hold in some `R_j`. -/
 private theorem exists_stage_finite_equalities {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{uR} R₀} {c : Cocone F}
@@ -188,7 +182,6 @@ private theorem exists_stage_finite_equalities {R₀ : Type uR} [CommRing R₀]
     {σ : Type*} [Finite σ] {i : I} (x y : σ → F.obj i)
     (h : ∀ a, (c.ι.app i).hom (x a) = (c.ι.app i).hom (y a)) :
     ∃ (j : I) (f : i ⟶ j), ∀ a, (F.map f).hom (x a) = (F.map f).hom (y a) := by
-  classical
   let := Fintype.ofFinite σ
   choose j f hf using fun a ↦ (stage_elements_eq_iff' hc (x a) (y a)).mp (h a)
   let s := IsFiltered.cocone (Discrete.functor fun a ↦ Under.mk (f a))
@@ -197,7 +190,7 @@ private theorem exists_stage_finite_equalities {R₀ : Type uR} [CommRing R₀]
   rw [← hw, F.map_comp]
   exact congrArg (fun z ↦ (F.map (s.ι.app ⟨a⟩).right).hom z) (hf a)
 
-/-- The transition maps are compatible with the maps to the limit algebra. -/
+/-- The composition `A_i → A_j → A` is `A_i → A`. -/
 private theorem stageToLimitMap_comp_stageMap {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] {F : I ⥤ CommAlgCat.{uR} R₀} (c : Cocone F)
     (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀] {i j : I} (f : i ⟶ j)
@@ -208,7 +201,7 @@ private theorem stageToLimitMap_comp_stageMap {R₀ : Type uR} [CommRing R₀]
     all_goals simp [stageToLimitMap, stageMap]
   exact RingHom.congr_fun this y
 
-/-- Every element of `R ⊗[R₀] A₀` comes from a stage. -/
+/-- Every element of `A` comes from some `A_i`. -/
 private theorem exists_stage_tensor_element {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     (c : Cocone F) (hc : ∀ x : c.pt, ∃ i y, (c.ι.app i).hom y = x)
@@ -225,8 +218,17 @@ private theorem exists_stage_tensor_element {R₀ : Type uR} [CommRing R₀]
       stageMap F A₀ (IsFiltered.rightToMax i j) w, ?_⟩
     rw [map_add, stageToLimitMap_comp_stageMap, stageToLimitMap_comp_stageMap]
 
-/-- The transition maps of the stage algebras over a directed model `G : K ⥤ I` of the index
-category. -/
+/-- A diagram of algebras over an order is a directed system. -/
+private theorem directedSystem_commAlgCat {R₀ : Type*} [CommRing R₀] {K : Type*} [Preorder K]
+    (F : K ⥤ CommAlgCat.{uR} R₀) :
+    DirectedSystem (fun k ↦ F.obj k) fun _ _ h ↦ ⇑(F.map (homOfLE h)).hom where
+  map_self k x := by
+    change (F.map (𝟙 k)).hom x = x
+    simp
+  map_map _ _ _ h h' x := by
+    rw [← CommAlgCat.comp_apply, ← F.map_comp, homOfLE_comp]
+
+/-- The homomorphisms `A_i → A_j` over the directed order `K`. -/
 private def stageDirectedMap {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] (F : I ⥤ CommAlgCat.{uR} R₀)
     (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀]
@@ -234,13 +236,14 @@ private def stageDirectedMap {R₀ : Type uR} [CommRing R₀]
     stageAlgebra F A₀ (G.obj j) →ₐ[R₀] stageAlgebra F A₀ (G.obj k) :=
   Algebra.TensorProduct.map (F.map (G.map (homOfLE h))).hom (AlgHom.id R₀ A₀)
 
+/-- `stageDirectedMap` is `stageMap`. -/
 private theorem stageDirectedMap_apply {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] (F : I ⥤ CommAlgCat.{uR} R₀)
     (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀]
     {K : Type*} [PartialOrder K] (G : K ⥤ I) (j k : K) (h : j ≤ k) (y) :
     stageDirectedMap F A₀ G j k h y = stageMap F A₀ (G.map (homOfLE h)) y := rfl
 
-/-- The maps between stage algebras are functorial. -/
+/-- The homomorphisms `A_i → A_j` are functorial. -/
 private theorem stageMap_comp {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] (F : I ⥤ CommAlgCat.{uR} R₀)
     (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀] {a b d : I} (u : a ⟶ b) (v : b ⟶ d)
@@ -250,7 +253,7 @@ private theorem stageMap_comp {R₀ : Type uR} [CommRing R₀]
   | tmul x a => simp [stageMap, Algebra.TensorProduct.map_tmul]
   | add z w hz hw => simp only [map_add, hz, hw]
 
-/-- The stage algebras over a directed model form a directed system. -/
+/-- The rings `A_i` over the directed order `K` form a directed system. -/
 private theorem stageDirectedSystem {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] (F : I ⥤ CommAlgCat.{uR} R₀)
     (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀]
@@ -259,19 +262,16 @@ private theorem stageDirectedSystem {R₀ : Type uR} [CommRing R₀]
       fun j k h ↦ ⇑(stageDirectedMap F A₀ G j k h) where
   map_self j y := by
     rw [stageDirectedMap_apply]
-    have : G.map (homOfLE (le_refl j)) = 𝟙 _ := by
-      rw [show homOfLE (le_refl j) = 𝟙 j from rfl, G.map_id]
-    rw [this]
+    rw [show G.map (homOfLE (le_refl j)) = 𝟙 _ from G.map_id j]
     induction y using TensorProduct.inductionOn with
     | tmul x a => simp [stageMap]
     | add y z hy hz => simp only [map_add, hy, hz]
   map_map {i j k} hij hjk y := by
     simp only [stageDirectedMap_apply]
-    rw [← stageMap_comp, ← G.map_comp]
-    rfl
+    rw [← stageMap_comp, ← G.map_comp, homOfLE_comp]
 
-/-- An element of a stage algebra that vanishes in the limit algebra vanishes at a later stage,
-provided finite families of stage elements have this property. Uses flatness of `A₀`. -/
+/-- An element of `A_i` that is zero in `A` is zero in some `A_j`, if finite families of elements of
+`R_i` have this property. -/
 private theorem exists_stage_tensor_eq_zero {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] {F : I ⥤ CommAlgCat.{uR} R₀} (c : Cocone F)
     (A₀ : Type uA) [CommRing A₀] [Algebra R₀ A₀] [Module.Flat R₀ A₀] {i : I}
@@ -302,7 +302,7 @@ private theorem exists_stage_tensor_eq_zero {R₀ : Type uR} [CommRing R₀]
   simp only [map_sum, map_smul] at this
   rw [this, TensorProduct.zero_tmul]
 
-/-- An element of a stage algebra that vanishes in the limit algebra vanishes at a later stage. -/
+/-- An element of `A_i` that is zero in `A` is zero in some `A_j`. -/
 private theorem exists_stage_tensor_eq_zero_of_isColimit {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{uR} R₀} {c : Cocone F}
@@ -315,8 +315,8 @@ private theorem exists_stage_tensor_eq_zero_of_isColimit {R₀ : Type uR} [CommR
     (fun a ↦ by rw [hx a, map_zero])
   exact ⟨j, f, fun a ↦ by rw [hf a, map_zero]⟩
 
-set_option backward.isDefEq.respectTransparency false in
-private def isColimit_stageUnderCocone_forget {R₀ : Type uR} [CommRing R₀]
+/-- The set `A` is the colimit of the sets `A_i`. -/
+private def isColimitForgetStageUnderCocone {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{uR} R₀} {c : Cocone F}
     (hc : IsColimit ((CommAlgCat.uliftFunctor.{max uI uJ, uR, uR} R₀).mapCocone c))
@@ -336,8 +336,7 @@ private def isColimit_stageUnderCocone_forget {R₀ : Type uR} [CommRing R₀]
     change stageMap F A₀ f x = stageMap F A₀ f y
     exact sub_eq_zero.mp (by simpa only [map_sub] using hf)
 
-/-- Along a final functor from a directed order, parallel maps into an image object become
-equal further along. -/
+/-- Two parallel morphisms into `G k` agree after a morphism `G k → G k'`. -/
 private theorem final_exists_coeq_le {I : Type uI} [Category.{uJ} I] {K : Type*}
     [PartialOrder K] [IsDirectedOrder K] [Nonempty K] (G : K ⥤ I) [G.Final] {i : I} {k : K}
     (s s' : i ⟶ G.obj k) : ∃ (k' : K) (h : k ≤ k'),
@@ -345,7 +344,7 @@ private theorem final_exists_coeq_le {I : Type uI} [Category.{uJ} I] {K : Type*}
   obtain ⟨k', t, ht⟩ := Functor.Final.exists_coeq G s s'
   exact ⟨k', leOfHom t, by rwa [show homOfLE (leOfHom t) = t from rfl]⟩
 
-/-- Over a directed final model, every element of `R ⊗[R₀] A₀` comes from a stage. -/
+/-- Every element of `A` comes from some `A_i` with `i` in `K`. -/
 private theorem exists_directed_stage_tensor_element {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
@@ -358,8 +357,7 @@ private theorem exists_directed_stage_tensor_element {R₀ : Type uR} [CommRing 
   obtain ⟨k, ⟨t⟩⟩ := ((Functor.final_iff_of_isFiltered G).1 inferInstance).1 i
   exact ⟨k, stageMap F A₀ t y, stageToLimitMap_comp_stageMap c A₀ t y⟩
 
-/-- Over a directed final model, an element of a stage algebra vanishing in `R ⊗[R₀] A₀`
-vanishes at a later stage. -/
+/-- An element of `A_i` that is zero in `A` is zero in some `A_j` with `j` in `K`. -/
 private theorem exists_directed_stage_tensor_eq_zero {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
@@ -374,13 +372,12 @@ private theorem exists_directed_stage_tensor_eq_zero {R₀ : Type uR} [CommRing 
   obtain ⟨k', h', he⟩ := final_exists_coeq_le G (f ≫ t ≫ G.map (homOfLE hk₂))
     (G.map (homOfLE hk₁))
   refine ⟨k', hk₁.trans h', ?_⟩
-  have hmap : G.map (homOfLE (hk₁.trans h')) = G.map (homOfLE hk₁) ≫ G.map (homOfLE h') := by
-    rw [← G.map_comp]; rfl
+  have hmap : G.map (homOfLE (hk₁.trans h')) = G.map (homOfLE hk₁) ≫ G.map (homOfLE h') :=
+    G.map_comp (homOfLE hk₁) (homOfLE h')
   rw [stageDirectedMap_apply, hmap, ← he]
   simp only [Category.assoc, stageMap_comp F A₀ f, hf, map_zero]
 
-/-- Over a directed final model, `R ⊗[R₀] A₀` is the directed colimit of the stage algebras:
-the comparison map from `DirectLimit` is bijective. This is the hypothesis of 05N7. -/
+/-- The ring `A` is the directed colimit of the `A_i` over `K`. -/
 private theorem stage_directLimit_lift_bijective {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
@@ -397,8 +394,7 @@ private theorem stage_directLimit_lift_bijective {R₀ : Type uR} [CommRing R₀
     (fun x ↦ exists_directed_stage_tensor_element hc A₀ G x)
     (fun k y hy ↦ exists_directed_stage_tensor_eq_zero hc A₀ G y hy)
 
-/-- A finitely presented module over `R ⊗[R₀] A₀` is the base change of a finitely presented
-module over some stage algebra (Stacks 05N7, applied to a directed final model of `I`). -/
+/-- A finitely presented module over `A` is the base change of one over some `A_i` (Stacks 05N7). -/
 private theorem exists_directed_stage_finitePresentation_baseChange {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
@@ -427,15 +423,14 @@ private theorem exists_directed_stage_finitePresentation_baseChange {R₀ : Type
   obtain ⟨k, Mk, _, _, hfp, ⟨e⟩⟩ := h1 M
   exact ⟨k, Mk, inferInstance, inferInstance, hfp, ⟨e⟩⟩
 
-/-- The upper set of a directed order is directed. -/
+/-- The elements above a given one in a directed order are directed. -/
 private theorem isDirectedOrder_upperSet {K : Type*} [PartialOrder K] [IsDirectedOrder K]
     (k : K) : IsDirectedOrder {l : K // k ≤ l} := by
   refine ⟨fun a b ↦ ?_⟩
   obtain ⟨m, ha, hb⟩ := directed_of (· ≤ ·) a.1 b.1
   exact ⟨⟨m, a.2.trans ha⟩, ha, hb⟩
 
-/-- Stacks 05N7 relative to the stage algebra `Aₖ`: over the stages above `k`, the algebra
-`R ⊗[R₀] A₀` is the directed colimit of the `Aₗ`, as `Aₖ`-algebras. -/
+/-- The algebra `A` over `A_k` is the directed colimit of the `A_l` with `l` above `k`. -/
 private theorem stage_above_directLimit_lift_bijective {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
@@ -492,9 +487,8 @@ private theorem stage_above_directLimit_lift_bijective {R₀ : Type uR} [CommRin
   · obtain ⟨m, hlm, hm⟩ := exists_directed_stage_tensor_eq_zero hc A₀ G y hy
     exact ⟨⟨m, l.2.trans hlm⟩, hlm, hm⟩
 
-/-- Stacks 05N7 applied to the stages above `k`, as algebras over the stage algebra `Aₖ`:
-finitely presented modules, maps between base changes, and equalities of base-changed maps
-over `R ⊗[R₀] A₀` all descend to some stage above `k`. -/
+/-- A map over `A` between base changes of modules over `A_k`, the first finitely presented, comes
+from some `A_l`, and two maps over `A_k` that agree over `A` agree over some `A_l` (Stacks 05N7). -/
 private theorem stage_above_finitePresentation_baseChange.{uM', uN'} {R₀ : Type uR}
     [CommRing R₀] {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
@@ -558,5 +552,3 @@ private theorem stage_above_finitePresentation_baseChange.{uM', uN'} {R₀ : Typ
     h05N7.2.2 M N u u' h⟩
 
 end PseudoCoherence
-
-end

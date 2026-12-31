@@ -2,21 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartDerivedSectionsComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedChartSections
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.ChartDerivedSectionsRepresented
 
 /-!
 # Derived sections over an affine étale chart, naturally
 
 Let `U` be an affine étale chart of an algebraic space `X`, with `u : h_U ⟶ X` the chart morphism.
-`AlgebraicGeometry.Space.nonempty_derivedSections_iso_representedAffineDerivedSections` identifies
-`RΓ(U, K)` with `RΓ(h_U, u^*K)` for each `K`. This file builds the identification as a natural
-isomorphism of functors on `D(𝒪_X)`: the comparison `RΓ(U, -) ⟶ RΓ(h_U, u^*(-))` induced, by the
-universal property of the right derived functor `RΓ(U, -)`, by the sections over the self chart
-(`selfChartSectionsIso`), and its invertibility.
+The comparison `RΓ(U, -) ⟶ RΓ(h_U, u^*(-))` induced by the sections over the self chart is a natural
+isomorphism of functors on `D(𝒪_X)`.
 
 ## Main definitions
 
@@ -36,8 +34,6 @@ universal property of the right derived functor `RΓ(U, -)`, by the sections ove
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
@@ -196,8 +192,6 @@ instance isIso_chartDerivedSectionsComparison : IsIso (chartDerivedSectionsCompa
     ((representedAffineSections B S hS T).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh) DerivedCategory.Qh (representedAffineDerivedSections B S hS T)
     (Functor.totalRightDerivedUnit _ _ _) _ hJ
-  have : IsIso ((chartSectionsHomotopyUnit X U).app
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) := h₂
   have : IsIso ((chartSectionsHomotopyComparison X U).app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) :=
     IsIso.comp_isIso' (Iso.isIso_inv ((chartSectionsHomotopySelfChartIso X U).app _))

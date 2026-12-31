@@ -2,67 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Size/Cutoff.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; reduced to the declarations that this library needs; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; corrected; reduced to the
+declarations that this library needs; names of modules. It was changed by Pat Lank in 2026.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-import Mathlib.AlgebraicGeometry.Morphisms.Proper
-import Mathlib.AlgebraicGeometry.QuasiAffine
-import Preliminaries.SetTheory.Affine
-public import Preliminaries.SetTheory.Basic
 public import Preliminaries.SetTheory.Cardinal.SizeBound
-import Preliminaries.SetTheory.FiniteType
 public import Preliminaries.SetTheory.Monomorphism
-public import Preliminaries.SetTheory.OpenCover
 public import Preliminaries.SetTheory.Pullback
+import Mathlib.AlgebraicGeometry.Morphisms.Proper
+import Preliminaries.SetTheory.Affine
 
 /-!
-# The category of schemes cut off at a cardinal
+# Constructions with schemes of bounded size
 
-For a set `S₀` of schemes, Stacks 000J chooses a limit ordinal `α` such that the full
-subcategory `Sch_α ⊆ Sch` of schemes lying in `V_α` contains `S₀`, is closed under passing to
-any scheme of size at most `Bound(size S)` for `S ∈ Sch_α`, and computes countable limits and
-colimits as they are computed in `Sch`. Stacks 000R lists further constructions under which
-`Sch_α` is closed.
-
-Here `Sch_α` is modelled by the cardinal invariant `AlgebraicGeometry.Scheme.size`: a scheme `S`
-is an object of `Sch_κ` when `size S < κ`. Since `size` is an isomorphism invariant
-(`Scheme.size_congr`), "there exists `S' ∈ Ob(Sch_α)` with `T ≅ S'`" becomes `size T < κ`, and
-since `Sch_κ` is a full subcategory of `Sch`, a limit formed in `Sch` whose size is below `κ` is
-a limit in `Sch_κ`. The comparison of countable limits and colimits in items (3) and (4) of 000J
-needs a cardinal chosen with more care, `AlgebraicGeometry.IsBigSchemeCutoff`, and is in
-`Preliminaries.SetTheory.CutoffLimits`.
-The conditions on `κ` used here are `ℵ₀ < κ`, `Cardinal.IsStrongPrelimit κ` (closure
-under `Bound`) and `ℵ₀ < κ.ord.cof` (closure under countable suprema); each result assumes only
-the ones it uses.
+For a cardinal `κ` write `Sch_κ` for the category of schemes of size below `κ`. It is closed under
+the constructions of [Stacks, Tag 000R], for `κ` an uncountable strong limit cardinal, and of
+uncountable cofinality for (2).
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.size_pullback_lt`: `Sch_κ` is closed under fibre products.
-* `AlgebraicGeometry.Scheme.size_sigmaObj_lt`: `Sch_κ` is closed under at most countable
-  coproducts.
+* `AlgebraicGeometry.Scheme.size_pullback_lt`: fibre products.
+* `AlgebraicGeometry.Scheme.size_sigmaObj_lt`: countable coproducts.
 * `AlgebraicGeometry.Scheme.size_lt_of_isOpenImmersion`,
-  `AlgebraicGeometry.Scheme.size_lt_of_isClosedImmersion`: the source of an open or closed
-  immersion into an object of `Sch_κ` lies in `Sch_κ`.
-* `AlgebraicGeometry.Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact`: the same for
-  finite type morphisms.
-* `AlgebraicGeometry.Scheme.size_lt_of_openCover`: a scheme with an open covering whose index
-  type and members are bounded by `size(T) ^ ℵ₀` for some `T ∈ Sch_κ` lies in `Sch_κ`.
-* `AlgebraicGeometry.Scheme.size_lt_of_locallyOfFiniteType_of_affineCover`: the source of a
-  morphism locally of finite type into an object of `Sch_κ`, with a small affine open covering,
-  lies in `Sch_κ`.
+  `AlgebraicGeometry.Scheme.size_lt_of_isClosedImmersion`: open and closed subschemes.
+* `AlgebraicGeometry.Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact`: schemes of finite type.
+* `AlgebraicGeometry.Scheme.size_lt_of_openCover`: schemes with a small open covering.
+* `AlgebraicGeometry.Scheme.size_lt_of_locallyOfFiniteType_of_affineCover`: schemes locally of
+  finite type with a small affine covering.
 * `AlgebraicGeometry.Scheme.size_lt_of_mono_quasiCompact`,
-  `AlgebraicGeometry.Scheme.size_lt_of_mono_locallyOfFinitePresentation`: the same for
-  quasi-compact monomorphisms and monomorphisms locally of finite presentation.
-* `AlgebraicGeometry.Scheme.size_lt_of_isAffine_of_mk_le`,
-  `AlgebraicGeometry.Scheme.size_Spec_lt_of_mk_le`: an affine scheme whose ring has cardinality
-  at most `size(T) ^ ℵ₀` for some `T ∈ Sch_κ` lies in `Sch_κ`.
-* `AlgebraicGeometry.Scheme.size_Spec_lt_of_finiteType`,
-  `AlgebraicGeometry.Scheme.size_Spec_lt_of_isLocalization`,
-  `AlgebraicGeometry.Scheme.size_Spec_lt_of_subring`: for `Spec R` in `Sch_κ`, the spectra of a
-  finite type `R`-algebra, of a localization of `R` and of a subring of `R` lie in `Sch_κ`.
+  `AlgebraicGeometry.Scheme.size_lt_of_mono_locallyOfFinitePresentation`: sources of monomorphisms.
+* `AlgebraicGeometry.Scheme.size_Spec`: the size of `Spec R`, with the bounds for finite type
+  algebras, localizations and subrings after it.
 
 ## References
 
@@ -72,11 +43,9 @@ the ones it uses.
 
 @[expose] public section
 
-open Cardinal Ordinal
+open Cardinal CategoryTheory CategoryTheory.Limits Ordinal
 
 universe u
-
-open CategoryTheory CategoryTheory.Limits Cardinal
 
 namespace AlgebraicGeometry
 
@@ -84,8 +53,7 @@ variable {κ : Cardinal.{u}}
 
 /-! ### (1) Fibre products -/
 
-/-- The fibre product of two objects of `Sch_κ` over any base, which need not lie in `Sch_κ`, is
-again an object of `Sch_κ`. -/
+/-- The fibre product of two objects of `Sch_κ` over any scheme is an object of `Sch_κ`. -/
 @[stacks 000R "(1)"]
 theorem Scheme.size_pullback_lt {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
     (hX : X.size < κ) (hY : Y.size < κ) : (pullback f g).size < κ :=
@@ -93,23 +61,17 @@ theorem Scheme.size_pullback_lt {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
 
 /-! ### (2) Countable coproducts -/
 
-/-- If `κ` is uncountable of uncountable cofinality, the coproduct of an at most countable family
-of objects of `Sch_κ` is again an object of `Sch_κ`. -/
+/-- Let `κ` be uncountable of uncountable cofinality. A countable coproduct of objects of `Sch_κ`
+is an object of `Sch_κ`. -/
 @[stacks 000R "(2)"]
 theorem Scheme.size_sigmaObj_lt (hκ : ℵ₀ < κ) (hcof : ℵ₀ < κ.ord.cof) {ι : Type u}
     (hι : #ι ≤ ℵ₀) (Y : ι → Scheme.{u}) (hY : ∀ i, (Y i).size < κ) : (∐ Y).size < κ :=
   (schemeSize_coproduct_le Y (max ℵ₀ (⨆ i, (Y i).size)) (le_max_left _ _)
-    (hι.trans (le_max_left _ _)) fun j =>
+    (hι.trans (le_max_left _ _)) fun j ↦
       (le_ciSup Cardinal.bddAbove_of_small j).trans (le_max_right _ _)).trans_lt
     (max_lt hκ (iSup_lt_of_lt_cof_ord (hι.trans_lt hcof) hY))
 
 /-! ### (8) Monomorphisms, and the immersions (3), (4) -/
-
-/-- The morphism from the spectrum of a residue field is quasi-compact. -/
-instance quasiCompact_fromSpecResidueField (X : Scheme.{u}) (x : X) :
-    QuasiCompact (X.fromSpecResidueField x) :=
-  quasiCompact_iff_forall_isAffineOpen.mpr fun W _ =>
-    (Set.toFinite (X.fromSpecResidueField x ⁻¹' (W : Set X))).isCompact
 
 /-- The source of a quasi-compact monomorphism into an object of `Sch_κ` is an object of
 `Sch_κ`. -/
@@ -139,9 +101,8 @@ theorem Scheme.size_lt_of_isClosedImmersion {T S : Scheme.{u}} (f : T ⟶ S)
 
 /-! ### (6) Small open coverings -/
 
-/-- Let `S` be a scheme with an open covering `S = ⋃ i, U i` and let `T` be an object of `Sch_κ`
-such that the index type and every member of the covering are bounded by `size(T) ^ ℵ₀`. Then `S`
-is an object of `Sch_κ`. -/
+/-- Let `S` have an open covering whose index set and members have size at most `size(T) ^ ℵ₀`,
+for some object `T` of `Sch_κ`. Then `S` is an object of `Sch_κ`. -/
 @[stacks 000R "(6)"]
 theorem Scheme.size_lt_of_openCover (hκ : ℵ₀ < κ) (hsl : Cardinal.IsStrongPrelimit κ)
     {S : Scheme.{u}} {I : Type u} [Nonempty I] (U : I → S.Opens) (hcov : ⨆ i, U i = ⊤)
@@ -152,21 +113,20 @@ theorem Scheme.size_lt_of_openCover (hκ : ℵ₀ < κ) (hsl : Cardinal.IsStrong
 
 /-! ### (5) Finite type morphisms -/
 
-/-- If `f : X ⟶ S` is locally of finite type and quasi-compact, then `size X ≤ size S`. -/
+/-- A scheme of finite type over `S` has size at most that of `S`. -/
 theorem Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [QuasiCompact f] : X.size ≤ S.size := by
   have : Nonempty S.affineOpens := ⟨⟨⊥, isAffineOpen_bot S⟩⟩
   have hcov : ⨆ V : S.affineOpens, f ⁻¹ᵁ V.1 = ⊤ :=
     f.iSup_preimage_eq_top (iSup_affineOpens_eq_top S)
-  refine (Scheme.size_le_of_iSup_eq_top (fun V : S.affineOpens => f ⁻¹ᵁ V.1) hcov).trans
-    (max_le (Scheme.mk_affineOpens_le_size S) (ciSup_le' fun V => ?_))
+  refine (Scheme.size_le_of_iSup_eq_top (fun V : S.affineOpens ↦ f ⁻¹ᵁ V.1) hcov).trans
+    (max_le (Scheme.mk_affineOpens_le_size S) (ciSup_le' fun V ↦ ?_))
   have : IsAffine (↑V.1 : Scheme.{u}) := V.2
   have : CompactSpace (↑(f ⁻¹ᵁ V.1) : Scheme.{u}) :=
     QuasiCompact.compactSpace_of_compactSpace (f ∣_ V.1)
   exact (Scheme.size_le_of_locallyOfFiniteType (f ∣_ V.1)).trans (Scheme.size_coe_opens_le S V.1)
 
-/-- The source of a finite type morphism (locally of finite type and quasi-compact) into an object
-of `Sch_κ` is an object of `Sch_κ`. -/
+/-- A scheme of finite type over an object of `Sch_κ` is an object of `Sch_κ`. -/
 @[stacks 000R "(5)"]
 theorem Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact {T S : Scheme.{u}} (f : T ⟶ S)
     [LocallyOfFiniteType f] [QuasiCompact f] (hS : S.size < κ) : T.size < κ :=
@@ -174,23 +134,22 @@ theorem Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact {T S : Scheme.{u}}
 
 /-! ### (7) Morphisms locally of finite type with a small affine covering -/
 
-/-- Let `f : T ⟶ S` be locally of finite type with `S` an object of `Sch_κ`, and suppose `T` has an
-affine open covering indexed by a type of cardinality at most `size(S) ^ ℵ₀`. Then `T` is an object
-of `Sch_κ`. -/
+/-- Let `T` be locally of finite type over an object `S` of `Sch_κ`, with an affine open covering
+by at most `size(S) ^ ℵ₀` members. Then `T` is an object of `Sch_κ`. -/
 @[stacks 000R "(7)"]
 theorem Scheme.size_lt_of_locallyOfFiniteType_of_affineCover (hκ : ℵ₀ < κ)
     (hsl : Cardinal.IsStrongPrelimit κ) {T S : Scheme.{u}} (f : T ⟶ S)
     [LocallyOfFiniteType f] {I : Type u} [Nonempty I] (V : I → T.affineOpens)
     (hcov : ⨆ i, (V i).1 = ⊤) (hI : #I ≤ S.size ^ ℵ₀) (hS : S.size < κ) : T.size < κ := by
-  refine Scheme.size_lt_of_openCover hκ hsl (fun i => (V i).1) hcov hS hI fun i => ?_
+  refine Scheme.size_lt_of_openCover hκ hsl (fun i ↦ (V i).1) hcov hS hI fun i ↦ ?_
   have : IsAffine (↑(V i).1 : Scheme.{u}) := (V i).2
   exact (Scheme.size_le_of_locallyOfFiniteType ((V i).1.ι ≫ f)).trans
     (self_le_power _ one_le_aleph0)
 
 /-! ### (9) Affine schemes and cardinality of rings -/
 
-/-- An affine scheme `S` whose ring of global sections has cardinality at most
-`Bound(size T) = size(T) ^ ℵ₀` for some object `T` of `Sch_κ` is itself an object of `Sch_κ`. -/
+/-- An affine scheme whose ring of global sections has cardinality at most `size(T) ^ ℵ₀`, for
+some object `T` of `Sch_κ`, is an object of `Sch_κ`. -/
 @[stacks 000R "(9)"]
 theorem Scheme.size_lt_of_isAffine_of_mk_le (hκ : ℵ₀ < κ)
     (hsl : Cardinal.IsStrongPrelimit κ) {S T : Scheme.{u}} [IsAffine S] (hT : T.size < κ)
@@ -198,12 +157,11 @@ theorem Scheme.size_lt_of_isAffine_of_mk_le (hκ : ℵ₀ < κ)
   (Scheme.size_of_isAffine S).trans_lt
     (max_lt hκ (h.trans_lt (power_aleph0_lt_of_isStrongPrelimit hκ hsl hT)))
 
-/-- The ring of global sections of `Spec R` has the same cardinality as `R`. -/
+/-- The ring of global sections of `Spec R` has the cardinality of `R`. -/
 private theorem mk_Γ_Spec (R : CommRingCat.{u}) : Cardinal.mk Γ(Spec R, ⊤) = Cardinal.mk R :=
   mk_congr (Scheme.ΓSpecIso R).commRingCatIsoToRingEquiv.toEquiv
 
-/-- If `#R ≤ Bound(size T) = size(T) ^ ℵ₀` for some object `T` of `Sch_κ`, then `Spec R` is an
-object of `Sch_κ`. -/
+/-- If `#R ≤ size(T) ^ ℵ₀` for some object `T` of `Sch_κ`, then `Spec R` is an object of `Sch_κ`. -/
 @[stacks 000R "(9)"]
 theorem Scheme.size_Spec_lt_of_mk_le (hκ : ℵ₀ < κ) (hsl : Cardinal.IsStrongPrelimit κ)
     (R : CommRingCat.{u}) {T : Scheme.{u}} (hT : T.size < κ)
@@ -211,12 +169,12 @@ theorem Scheme.size_Spec_lt_of_mk_le (hκ : ℵ₀ < κ) (hsl : Cardinal.IsStron
   Scheme.size_lt_of_isAffine_of_mk_le hκ hsl hT
     (mk_Γ_Spec R ▸ h)
 
-/-- The size of the spectrum of a ring `R` is `max {ℵ₀, #R}`. -/
+/-- The size of `Spec R` is `max ℵ₀ #R`. -/
 theorem Scheme.size_Spec (R : CommRingCat.{u}) :
     (Spec R).size = max ℵ₀ (Cardinal.mk R) := by
   rw [Scheme.size_of_isAffine, mk_Γ_Spec]
 
-/-- If `Spec R` is an object of `Sch_κ` and `#A ≤ max {ℵ₀, #R}`, then `Spec A` is an object of
+/-- If `Spec R` is an object of `Sch_κ` and `#A ≤ max ℵ₀ #R`, then `Spec A` is an object of
 `Sch_κ`. -/
 theorem Scheme.size_Spec_lt_of_mk_le_max (hκ : ℵ₀ < κ) (hsl : Cardinal.IsStrongPrelimit κ)
     {R A : Type u} [CommRing R] [CommRing A]
@@ -225,8 +183,8 @@ theorem Scheme.size_Spec_lt_of_mk_le_max (hκ : ℵ₀ < κ) (hsl : Cardinal.IsS
   Scheme.size_Spec_lt_of_mk_le hκ hsl _ hR
     (h.trans ((Scheme.size_Spec _).symm.trans_le (self_le_power _ one_le_aleph0)))
 
-/-- For an object `Spec R` of `Sch_κ` and a finite type `R`-algebra `A`, the scheme `Spec A` is an
-object of `Sch_κ`. -/
+/-- If `Spec R` is an object of `Sch_κ` and `A` is an `R`-algebra of finite type, then `Spec A` is
+an object of `Sch_κ`. -/
 @[stacks 000R "(9)(b)"]
 theorem Scheme.size_Spec_lt_of_finiteType (hκ : ℵ₀ < κ)
     (hsl : Cardinal.IsStrongPrelimit κ) (R A : Type u) [CommRing R] [CommRing A]
@@ -234,8 +192,8 @@ theorem Scheme.size_Spec_lt_of_finiteType (hκ : ℵ₀ < κ)
     (Spec (CommRingCat.of A)).size < κ :=
   Scheme.size_Spec_lt_of_mk_le_max hκ hsl hR (mk_le_of_algebra_finiteType R A)
 
-/-- For an object `Spec R` of `Sch_κ` and a localization `A` of `R` at a submonoid, the scheme
-`Spec A` is an object of `Sch_κ`. -/
+/-- If `Spec R` is an object of `Sch_κ` and `A` is a localization of `R`, then `Spec A` is an
+object of `Sch_κ`. -/
 @[stacks 000R "(9)(c)"]
 theorem Scheme.size_Spec_lt_of_isLocalization (hκ : ℵ₀ < κ)
     (hsl : Cardinal.IsStrongPrelimit κ) {R : Type u} [CommRing R] (M : Submonoid R)
@@ -243,8 +201,8 @@ theorem Scheme.size_Spec_lt_of_isLocalization (hκ : ℵ₀ < κ)
     (hR : (Spec (CommRingCat.of R)).size < κ) : (Spec (CommRingCat.of A)).size < κ :=
   Scheme.size_Spec_lt_of_mk_le_max hκ hsl hR (mk_le_of_isLocalization M A)
 
-/-- For an object `Spec R` of `Sch_κ` and a subring `R' ⊆ R`, the scheme `Spec R'` is an object of
-`Sch_κ`. -/
+/-- If `Spec R` is an object of `Sch_κ` and `R'` is a subring of `R`, then `Spec R'` is an object
+of `Sch_κ`. -/
 @[stacks 000R "(9)(e)"]
 theorem Scheme.size_Spec_lt_of_subring (hκ : ℵ₀ < κ) (hsl : Cardinal.IsStrongPrelimit κ)
     {R : Type u} [CommRing R] (R' : Subring R)

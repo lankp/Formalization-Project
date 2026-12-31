@@ -5,10 +5,24 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperExtFinite
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperModuleCohomologyFiniteAffine
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.AnnihilatedByIdealPower
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CokernelCartesian
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedGlobalSectionsAtModel
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ProperExtFiniteOverAffineObject
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ObjectRingHom
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSeparator
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModelLinear
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModelSlices
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationQcqs
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.Noetherian.CoherentHomology
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorHomAdjunction
+public import Preliminaries.DerivedCategories.DerivedCategory.LinearStructures
+public import Preliminaries.ModulesOnSites.Sheaf.InternalHomSiteEquivalence
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjMapDomain.EventualBijective
 
 /-!
 # The linear structure on the modules of an algebraic space over a ring: definitions
@@ -32,8 +46,6 @@ open CategoryTheory
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] ModuleCat.hasDerivedCategory

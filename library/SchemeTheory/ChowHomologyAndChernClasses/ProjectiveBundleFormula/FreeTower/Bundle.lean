@@ -2,63 +2,88 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Chow/ProjectiveBundleFormula/FreeTower/Bundle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundleFormula.FreeTower.IntegralModel
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.ProjectiveSpaceTwist
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleSplitting.TautologicalMap
-public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.Sheaf
-public import SchemeTheory.MorphismsOfSchemes.Projective.BaseChange
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpace.StandardAffineChart
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.ProjectiveSpaceMorphism
+public import Preliminaries.DifferentialGradedSheaves.DeRham.Complex.ExteriorAlgebraComparison
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorAlgebraPullbackIso
+public import Preliminaries.SheavesOfModules.DeRham.Complex.DifferentialForms
+public import SchemeTheory.ChowHomologyAndChernClasses.ClopenDecomposition
+public import SchemeTheory.ChowHomologyAndChernClasses.CohenMacaulay
+public import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
+public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
+public import SchemeTheory.ChowHomologyAndChernClasses.GenericFibre
+public import SchemeTheory.ChowHomologyAndChernClasses.JacobsonDimension
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.PullbackStalk
+public import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
 public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundleFormula.FreeTower.ChartSection
-public import SchemeTheory.ConstructionsOfSchemes.SymGenDegreeOne.Basic
-public import SchemeTheory.Schemes.PullbackSections.Affine
+public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundleFormula.FreeTower.IntegralModel
+public import SchemeTheory.ChowHomologyAndChernClasses.SchemeTheoreticImage
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+public import SchemeTheory.CohomologyOfSchemes.HypersurfaceCohomology
+public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.IdealSheafResolution
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceZero
 public import SchemeTheory.ConstructionsOfSchemes.ProjInvertibleLocus.Locality
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleSplitting.TautologicalMap
+public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.ProjectiveSpaceTwist
+public import SchemeTheory.ConstructionsOfSchemes.SymGenDegreeOne.Basic
+public import SchemeTheory.DeRhamCohomology.DeRham.ProjectiveSpaceZero
+public import SchemeTheory.Divisors.CartierCentre
+public import SchemeTheory.Divisors.EffectiveCartier.UFDExtensionInvertibleGlobal
+public import SchemeTheory.Divisors.ProjectiveBundle.Proper
+public import SchemeTheory.Divisors.ProjectiveBundle.TautologicalRankTwo
+public import SchemeTheory.EtaleMorphismsOfSchemes.NeighborhoodStalkFiber
+public import SchemeTheory.MoreOnMorphisms.BaseChangeFiberMap
+public import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.ResidueFieldMap
+public import SchemeTheory.MoreOnMorphisms.Smooth.LiftTorsor
+public import SchemeTheory.MorphismsOfSchemes.ConstructibleAssociatedPointsLocus
+public import SchemeTheory.MorphismsOfSchemes.Differentials.BaseChange
+public import SchemeTheory.MorphismsOfSchemes.Differentials.FormallyUnramified
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFinite
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.ResidueFieldDegree
+public import SchemeTheory.MorphismsOfSchemes.NagataNormalization.Basic
+public import SchemeTheory.MorphismsOfSchemes.Projective.BaseChange
+public import SchemeTheory.MorphismsOfSchemes.RecoveryCatenary.Local
+public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSheafQuasicoherent
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.MorphismsOfSchemes.Valuative.GermInjective
+public import SchemeTheory.PropertiesOfSchemes.TensorStalkGenerators
+public import SchemeTheory.Schemes.Glueing.ProjectiveLinePoints
+public import SchemeTheory.Varieties.Curve.SectionDegree
 
 /-!
-# The projective bundle of a free module is a projective tower
+# The projective bundle of a free module
 
-Let `U` be a scheme and `P = 𝐏(𝒪_U^{n+1}) = Proj_U(Sym(𝒪_U^{n+1}))` with its projection
-`π : P ⟶ U` and its twist `𝒪_P(1)`, the degree-one piece of the canonical twist datum of
-Tag 01NR. This file proves that `(π, 𝒪_P(1))` is a projective tower of fibre dimension `n`
-(`DCAG.Chow.IsProjectiveTower`), which is the input the projective space bundle formula
-[Stacks, Tag 02TX] needs about a trivial bundle.
-
-The route is a comparison with the integral model. Tag 01OE identifies `P` with
-`ℙⁿ_U = U ×_ℤ ℙⁿ_ℤ` over `U`, by the morphism `DCAG.SymGraded.projectiveBundleToIntegralModel`
-to `ℙⁿ_ℤ`; so `P` is the base change of `ℙⁿ_ℤ ⟶ Spec ℤ` along `U ⟶ Spec ℤ`, and the integral
-model is a projective tower (`DCAG.Chow.FreeTower.isProjectiveTower_projectiveSpaceAtUniverse`).
-What remains is the module half of Tag 01OE: `𝒪_P(1)` is the pullback of the integral `𝒪(1)`.
-That is proved here through Tag 01NE: the homogeneous coordinates `ψ₁(Tᵢ)` of the twist datum
-and the pulled-back coordinates agree after pullback along every projective-spectrum chart over
-an affine open of `U` (`DCAG.Chow.FreeTower.isTautologicalOn_chart_of_map`), and such local
-agreement on an open cover glues
-(`DCAG.Chow.FreeTower.exists_iso_pullback_of_isTautologicalOn`).
+The projective bundle of `𝒪_U^{n+1}` is the base change of `ℙⁿ_ℤ`, and its twist `𝒪(1)` with the
+coordinates is the pullback of `𝒪(1)` on `ℙⁿ_ℤ`.
 
 ## Main definitions
 
-* `DCAG.Chow.FreeTower.coordPiece`: the coordinates of `𝒪_U^{n+1}` as sections of `Sym¹`.
-* `DCAG.Chow.FreeTower.bundleCoord`: the homogeneous coordinates of `P`, global sections of
-  `𝒪_P(1)`.
+* `DCAG.Chow.FreeTower.coordPiece`: the `i`-th coordinate of `𝒪_U^{n+1}`, as a section of
+  `Sym¹(𝒪_U^{n+1})` over an open.
+* `DCAG.Chow.FreeTower.bundleCoord`: the homogeneous coordinates of the projective bundle of
+  `𝒪_U^{n+1}`: the images of the coordinates of `𝒪_U^{n+1}` under the degree-one homogeneous-section
+  map of the canonical twist datum, global sections of `𝒪(1)`.
 
 ## Main results
 
-* `DCAG.Chow.FreeTower.exists_tautologicalTwist_iso_pullback`: **`𝒪_P(1)` is the pullback of
-  the integral `𝒪(1)`** along `projectiveBundleToIntegralModel`, with the homogeneous
-  coordinates going to the pulled-back coordinates. This is
-  `DCAG.SymGraded.HasFreeBundleTwistOne`, over an arbitrary base.
-* `DCAG.Chow.FreeTower.isPullback_projectiveBundleToIntegralModel`: `P` is the base change of
-  the integral model.
+* `DCAG.Chow.FreeTower.isInvertibleModule_tautologicalTwist`: the twist of the bundle is invertible,
+  in the spelling of the ampleness theory.
+* `DCAG.Chow.FreeTower.isTautologicalOn_chart`: on a chart, the twist of the bundle is the pullback
+  of the integral `𝒪(1)`, compatibly with the coordinates: the chart identification of the canonical
+  twist datum carries the coordinates to the sections attached to the homogeneous coordinates, and
+  so does the twist comparison of `Proj.map` of those coordinates.
+* `DCAG.Chow.FreeTower.isPullback_projectiveBundleToIntegralModel`: the projective bundle of
+  `𝒪_U^{n+1}` is the base change of the integral model of `ℙⁿ`.
+* `DCAG.Chow.FreeTower.exists_tautologicalTwist_iso_pullback`: the twist of the projective bundle of
+  `𝒪_U^{n+1}` is the pullback of the integral `𝒪(1)`, with the coordinates going to the coordinates.
 
 ## References
 
-* [Stacks Project, Tag 02TX](https://stacks.math.columbia.edu/tag/02TX)
 * [Stacks Project, Tag 01OE](https://stacks.math.columbia.edu/tag/01OE)
 * [Stacks Project, Tag 01NE](https://stacks.math.columbia.edu/tag/01NE)
-* [Stacks Project, Tag 01NR](https://stacks.math.columbia.edu/tag/01NR)
 -/
 
 @[expose] public noncomputable section
@@ -66,7 +91,6 @@ agreement on an open cover glues
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open DCAG.AlgebraicGeometry.RelativeProjBridge DCAG.AlgebraicGeometry.RelativeProj
 open DCAG.SymGraded DCAG.AmpleProjectiveImmersion DCAG.TwistPullbackPinned
-open DCAG.AlgebraicGeometry.RelativeProjTwists DCAG.AlgebraicGeometry.ProjTwistSections
 open Opposite
 
 universe u
@@ -97,7 +121,7 @@ theorem of_coordPiece (W : U.Opens) (i : Fin (n + 1)) :
 theorem resPiece_coordPiece {W V : U.Opens} (h : W ≤ V) (i : Fin (n + 1)) :
     (freeSymGradedAlgebra (X := U) (coordIndex.{u} n)).resPiece h 1 (coordPiece U n V i) =
       coordPiece U n W i := by
-  apply DirectSum.of_injective (β := fun k =>
+  apply DirectSum.of_injective (β := fun k ↦
     (freeSymGradedAlgebra (X := U) (coordIndex.{u} n)).sectionPieces W k) 1
   rw [← SheafGradedAlgebra.resRingHom_of, of_coordPiece', of_coordPiece',
     resRingHom_chartSectionsRingEquiv_X]
@@ -114,7 +138,7 @@ def bundleCoord (i : Fin (n + 1)) :
 
 /-- The degree-one twist of a chart of the bundle is invertible. -/
 theorem isInvertible_twistingSheaf_chart (W : U.Opens) (hW : IsAffineOpen W) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible
+    DCAG.SheafOfModules.IsInvertible
       (AlgebraicGeometry.Proj
         ((freeSymGradedAlgebra (X := U) (coordIndex.{u} n)).grading W)).presheaf
       (AlgebraicGeometry.Proj
@@ -126,7 +150,7 @@ theorem isInvertible_twistingSheaf_chart (W : U.Opens) (hW : IsAffineOpen W) :
       have h := adjoin_grading_one_eq_top (freeModule (X := U) (coordIndex.{u} n)) W
         (isQuasicoherentPieces_free (X := U) (coordIndex.{u} n)) hW
       have hs : (Set.range fun f : (freeSymGradedAlgebra (X := U) (coordIndex.{u} n)).grading W 1
-          => (f : (freeSymGradedAlgebra (X := U) (coordIndex.{u} n)).sectionRing W)) =
+          ↦ (f : (freeSymGradedAlgebra (X := U) (coordIndex.{u} n)).sectionRing W)) =
           ((freeSymGradedAlgebra (X := U) (coordIndex.{u} n)).grading W 1 : Set _) :=
         Subtype.range_coe
       rw [hs]
@@ -139,10 +163,10 @@ instance isInvertibleModule_tautologicalTwist :
         (isQuasicoherentPieces_free (X := U) (coordIndex.{u} n))) :=
   DCAG.ProjectiveBundleSplitting.isInvertible_tautologicalTwist _ _
 
-/-- **On a chart, the twist of the bundle is the pullback of the integral `𝒪(1)`**, compatibly
-with the coordinates: the chart identification of the canonical twist datum carries the
-coordinates to the sections attached to the homogeneous coordinates, and so does the twist
-comparison of `Proj.map` of those coordinates. -/
+/-- On a chart, the twist of the bundle is the pullback of the integral `𝒪(1)`, compatibly with the
+coordinates: the chart identification of the canonical twist datum carries the coordinates to the
+sections attached to the homogeneous coordinates, and so does the twist comparison of `Proj.map` of
+those coordinates. -/
 theorem isTautologicalOn_chart (W : U.Opens) (hW : IsAffineOpen W) :
     letI := (projectiveBundleTwistData (freeModule (X := U) (coordIndex.{u} n))
       (isQuasicoherentPieces_free (X := U) (coordIndex.{u} n))).chartData.chart_isOpenImmersion
@@ -157,7 +181,7 @@ theorem isTautologicalOn_chart (W : U.Opens) (hW : IsAffineOpen W) :
   exact isTautologicalOn_chart_of_map _ W hW (chartCoordHom n W)
     (irrelevant_le_map_chartCoordHom n W) (projectiveBundleToIntegralModel (X := U) n)
     (chart_comp_projectiveBundleToIntegralModel n W hW).symm (coordPiece U n ⊤)
-    (fun i => by rw [resPiece_coordPiece, of_coordPiece])
+    (fun i ↦ by rw [resPiece_coordPiece, of_coordPiece])
 
 /-- The projective bundle of `𝒪_U^{n+1}` is the base change of the integral model of `ℙⁿ`. -/
 theorem isPullback_projectiveBundleToIntegralModel :
@@ -172,9 +196,8 @@ theorem isPullback_projectiveBundleToIntegralModel :
     simp [Iso.eq_inv_comp, projectiveBundleIsoProjectiveSpace_hom_comp_toIntegralAtUniverse,
       projectiveBundleIsoProjectiveSpace_hom_comp_fst]
 
-/-- **The twist of the projective bundle of `𝒪_U^{n+1}` is the pullback of the integral
-`𝒪(1)`**, with the coordinates going to the coordinates: this is the module half of
-[Stacks, Tag 01OE], `DCAG.SymGraded.HasFreeBundleTwistOne`, over an arbitrary base. -/
+/-- The twist of the projective bundle of `𝒪_U^{n+1}` is the pullback of the integral `𝒪(1)`, with
+the coordinates going to the coordinates. -/
 theorem exists_tautologicalTwist_iso_pullback :
     ∃ β : DCAG.ProjectiveBundleSplitting.tautologicalTwist
         (freeModule (X := U) (coordIndex.{u} n))
@@ -183,7 +206,7 @@ theorem exists_tautologicalTwist_iso_pullback :
         (twistingSheafAtUniverse.{u} n),
       ∀ i, Scheme.Modules.Hom.app β.hom ⊤ (bundleCoord U n i) =
         pullbackCoordSection (projectiveBundleToIntegralModel (X := U) n) i := by
-  refine exists_iso_pullback_of_isTautologicalOn fun x => ?_
+  refine exists_iso_pullback_of_isTautologicalOn fun x ↦ ?_
   obtain ⟨W, hW, hxW, -⟩ := AlgebraicGeometry.exists_isAffineOpen_mem_and_subset
     (X := U) (x := (relativeProj (schemeSheafGradedAlgebra (freeModule (X := U)
       (coordIndex.{u} n)) (isQuasicoherentPieces_free (X := U) (coordIndex.{u} n)))).toBase.base x)
@@ -201,5 +224,3 @@ theorem exists_tautologicalTwist_iso_pullback :
   exact ⟨y, hy⟩
 
 end DCAG.Chow.FreeTower
-
-end

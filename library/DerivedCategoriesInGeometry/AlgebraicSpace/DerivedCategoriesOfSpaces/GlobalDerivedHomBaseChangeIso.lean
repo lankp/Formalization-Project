@@ -2,42 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/GlobalDerivedHomBaseChangeIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.GlobalDerivedHomBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactYoneda
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedSheafHomQuasicoherent
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedTensorHomDiagonal
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.GlobalDerivedHomBaseChange
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleLeftTensorHomDiagonal
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleModelPseudoCoherent
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtalePushforwardStructureFiniteTorDimension
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Quot.PolarizedFamiliesForget
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorDualGlobalFunctoriality
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorHomDiagonalLeftTensor
 
 /-!
-# Stacks 0E4S: derived Hom commutes with Tor independent affine base change
+# Base change of the derived Hom of a pseudo-coherent complex
 
-Let `g : S' ⟶ S` be a morphism of affine schemes, `S = Spec R`, `S' = Spec R'`, and let
-`X' = X ×_S S'` for a quasi-compact and quasi-separated algebraic space `X` over `S` Tor
-independent of `S'`. For `M`, `K ∈ D(𝒪_X)` the canonical map
-
-`RHom_X(M, K) ⊗^L_R R' ⟶ RHom_{X'}(L(g')^*M, L(g')^*K)`
-
-of `AlgebraicGeometry.Space.globalDerivedHomBaseChangeMap` is an isomorphism when (1) `M` is
-perfect and `K ∈ D_QCoh(𝒪_X)`, or (2) `M` is pseudo-coherent, `K ∈ D^+_QCoh(𝒪_X)` and `R'` has
-finite Tor dimension over `R`. The proof is the one of the source: `R𝓗om(M, K) ∈ D_QCoh` by
-Stacks 0A8A; the map is `RΓ(X', -)` of the map of Stacks 08JF after the base change of `RΓ`
-(Stacks 08IR), `R(g')_*` of which is, by Stacks 08IJ and the compatibility of Stacks 07A4 with the
-associators, the tensor–Hom diagonal at `R(g')_*𝒪_{X'}`; that diagonal is invertible by
-Stacks 0E4Q, in case (2) because `R(g')_*𝒪_{X'} = Lf^*g_*𝒪_{S'}` has finite Tor dimension
-(Stacks 08IR, 08E9, 08HF, 08H5).
+Let `g : S' ⟶ S` be a morphism of affine schemes with rings `R ⟶ R'` and `X` a quasi-compact
+quasi-separated algebraic space over `S` that is Tor independent of `S'`. There is a map
+`RHom(M, K) ⊗ R' ⟶ RHom(L(g')^* M, L(g')^* K)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_globalDerivedHomBaseChangeMap_of_isPseudoCoherent`:
-  Stacks 0E4S (2).
+* `AlgebraicGeometry.Space.isIso_globalDerivedHomBaseChangeMap_of_isPseudoCoherent`: the map is an
+  isomorphism if `M` is pseudo-coherent, `K` bounded below with quasi-coherent cohomology and `R'`
+  of finite Tor dimension over `R`.
 
 ## References
 
@@ -60,8 +51,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -76,8 +65,7 @@ variable {X X' : AlgebraicSpaces B S hS} (g : U' ⟶ U)
   (f : X ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
   (f' : X' ⟶ ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩) (g' : X' ⟶ X)
 
-/-- **The base change `g'` of a morphism of affine schemes is quasi-compact and
-quasi-separated.** -/
+/-- The base change of a morphism of affine schemes is quasi-compact and quasi-separated. -/
 theorem isQuasiCompact_isQuasiSeparated_of_isPullback_affine
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g)) :
     IsQuasiCompact B S hS g'.hom ∧ IsQuasiSeparated B S hS g'.hom := by
@@ -90,11 +78,10 @@ theorem isQuasiCompact_isQuasiSeparated_of_isPullback_affine
   exact ⟨isQuasiCompact_of_isPullback B S hS sqh.flip hgqc,
     isQuasiSeparated_of_isPullback B S hS sqh.flip hgqs⟩
 
-/-- **Stacks 0E4S, case (2).** Let `g : S' ⟶ S` be a morphism of affine schemes, `R = Γ(S, 𝒪)`,
-`R' = Γ(S', 𝒪)`, and let `X' = X ×_S S'` for `f : X ⟶ S` quasi-compact and quasi-separated with
-`X` and `S'` Tor independent over `S`. If `R'` has finite Tor dimension over `R`, then for
-`M ∈ D(𝒪_X)` pseudo-coherent and `K ∈ D^+_QCoh(𝒪_X)` the canonical map
-`RHom_X(M, K) ⊗^L_R R' ⟶ RHom_{X'}(L(g')^*M, L(g')^*K)` is an isomorphism. -/
+/-- Let `g : S' ⟶ S` be a morphism of affine schemes with rings `R ⟶ R'` of finite Tor dimension,
+and `X` quasi-compact and quasi-separated over `S` and Tor independent of `S'`. For `M` in `D(𝒪_X)`
+pseudo-coherent and `K` in `D^+_QCoh(𝒪_X)`, the map `RHom(M, K) ⊗ R' ⟶ RHom(L(g')^* M, L(g')^* K)`
+is an isomorphism. -/
 @[stacks 0E4S "case (2): M pseudo-coherent, K in D^+_QCoh, R' of finite tor dimension over R"]
 theorem isIso_globalDerivedHomBaseChangeMap_of_isPseudoCoherent
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))

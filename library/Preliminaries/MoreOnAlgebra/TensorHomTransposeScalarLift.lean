@@ -2,43 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorHomTransposeScalarLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ChangeOfRingsTensorHomTranspose
+public import Preliminaries.MoreOnAlgebra.KFlatKInjectiveJoin
+public import Preliminaries.MoreOnAlgebra.HomRestrictScalarsComponent
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ChangeOfRingsTranspose
 public import Preliminaries.MoreOnAlgebra.TensorCovariantKFlatLift
 
 /-!
-# The keystone's change-of-rings map as a [stacks 0A63] transpose
-
-At the scalar lift `f' : ULift R →+* ULift A` of a ring map and the scalar lift `K₀` of a K-flat
-complex `L`, the localization of the chain-level map
-`DCAG.DerivedHom.BaseChange.homComplexChangeOfRingsMap f' K₀ J I q` is a composite of
-[stacks 0A63] transposes and the K-flat and K-injective comparisons. This is
-`Preliminaries.MoreOnAlgebra.HomComplex.RHom.ChangeOfRingsTensorHomTranspose`, stated for rings of
-one
-universe, at the rings `ULift R` and `ULift A` of the universe `max uR uA uM`, with the
-K-flatness of the Hom-source given by `DCAG.DerivedHom.BaseChange.kFlat_scalarLift`.
-
-Substituted into `DCAG.DerivedHom.BaseChange.derivedHomChangeOfRingsModelIso_hom_scalarLift`, it
-removes the last factor of the `ν` side of the keystone that is not a unit, a counit, a
-localization comparison or a K-flat description. The keystone equation `ν ≫ μ' = 𝟙` of
-`Dualizing.tensorBaseChangeMor_eq_iff_section_comp` is not proved here.
+# The change-of-rings map of [stacks 0E1W] as a [stacks 0A63] transpose
 
 ## Main results
 
 * `DCAG.DerivedHom.BaseChange.Q_map_homComplexChangeOfRingsMap_scalarLift`: the localized
-  change-of-rings map at the keystone's data, as a [stacks 0A63] transpose.
-
-## Implementation notes
-
-The complex `J` is left arbitrary. In the keystone it is a K-injective resolution of the scalar
-lift of `A ⊗_R (K ⊗_R L)`, supplied by
-`DCAG.DerivedHom.BaseChange.exists_tensorKFlatKInjectiveLift`.
-
-No `@[stacks]` attribute is placed here: this file only rewrites one factor of an open
-obligation, and covers no tag.
+  change-of-rings map at a K-flat complex, as a [stacks 0A63] transpose.
 
 ## References
 
@@ -60,12 +40,11 @@ universe uR uA uM
 
 namespace DCAG.DerivedHom.BaseChange
 
-/-- **The keystone's change-of-rings map as a [stacks 0A63] transpose.** At the scalar lift `f'`
+/-- At the scalar lift `f'`
 of `f` and the scalar lift `K₀` of a K-flat complex `L`, for any complex `J`, any K-injective `I`
 and any `q`, the localization of `homComplexChangeOfRingsMap f' K₀ J I q` is the inverse
 [stacks 0A63] transpose of the K-flat comparison followed by `Q W`, followed by the K-injective
-Hom comparison. This is `DCAG.DerivedHom.BaseChangeIso.Q_map_homComplexChangeOfRingsMap_eq` at
-these data. -/
+Hom comparison. -/
 theorem Q_map_homComplexChangeOfRingsMap_scalarLift
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
     (L : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ)
@@ -102,5 +81,3 @@ theorem Q_map_homComplexChangeOfRingsMap_scalarLift
     f' K₀ J I q (kFlat_scalarLift.{uR, max uR uA uM} R L hL)
 
 end DCAG.DerivedHom.BaseChange
-
-end

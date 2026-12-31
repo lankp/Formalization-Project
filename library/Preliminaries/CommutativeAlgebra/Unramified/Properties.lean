@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Unramified/Properties.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -44,10 +45,6 @@ is of finite presentation with `Ω_{S/R} = 0`.
 
 universe u v w
 
-@[expose] public section
-
-end
-
 namespace DCAG.Unramified.PermanenceProperties
 
 open Algebra TensorProduct
@@ -65,8 +62,8 @@ private theorem isUnramifiedAt_iff_subsingleton_localizedModule (q : Ideal S) [q
     ← Algebra.unramifiedLocus_eq_compl_support]
   exact Iff.rfl
 
-/-- For an algebra of finite type the fibre of the differentials at a prime `q` vanishes exactly
-when their stalk does: `Ω[S⁄R]` is a finite `S`-module, so this is Nakayama's lemma. -/
+/-- Let `S` be of finite type over `R` and `q` a prime of `S`. Then `(Ω_{S/R})_q = 0` if and only if
+`Ω_{S/R} ⊗_S κ(q) = 0`. -/
 private theorem subsingleton_localizedModule_iff_subsingleton_fiber [Algebra.FiniteType R S]
     (q : Ideal S) [q.IsPrime] :
     Subsingleton (LocalizedModule q.primeCompl Ω[S⁄R]) ↔ Subsingleton (q.Fiber Ω[S⁄R]) := by
@@ -75,13 +72,8 @@ private theorem subsingleton_localizedModule_iff_subsingleton_fiber [Algebra.Fin
     Module.mem_support_iff_nontrivial_residueField_tensorProduct (⟨q, ‹_›⟩ : PrimeSpectrum S),
     not_nontrivial_iff_subsingleton]
 
-/-- **The conclusion shared by items (6)–(9).** Unramifiedness at `q` produces a `g ∉ q` with
-`R → S_g` unramified, and G-unramified when `S` is of finite presentation, the localization being
-of finite presentation over `S`.
-
-Unramifiedness at `q` is a hypothesis *given* finite type rather than an outright one because in
-items (7)–(9) the vanishing of a fibre of the differentials only gives the vanishing of the stalk
-once `Ω[S⁄R]` is known to be a finite module. -/
+/-- If `S` is of finite type over `R` and unramified at `q`, then `R → S_g` is unramified for some
+`g ∉ q`, and G-unramified if `S` is of finite presentation. -/
 private theorem exists_away_of_isUnramifiedAt (q : Ideal S) [q.IsPrime]
     (hq : Algebra.FiniteType R S → Algebra.IsUnramifiedAt R q) :
     (Algebra.FiniteType R S → ∃ g ∉ q, Algebra.Unramified R (Localization.Away g)) ∧
@@ -97,8 +89,8 @@ private theorem exists_away_of_isUnramifiedAt (q : Ideal S) [q.IsPrime]
     IsLocalization.Away.finitePresentation g
   exact ⟨g, hgq, hg, .trans R S (Localization.Away g)⟩
 
-/-- **Formal unramifiedness is local on the target**: if `s ⊆ S` generates the unit ideal and
-`R → S_g` is formally unramified for every `g ∈ s`, then so is `R → S`. -/
+/-- If `s ⊆ S` generates the unit ideal and `R → S_g` is formally unramified for every `g ∈ s`, then
+so is `R → S`. -/
 private theorem formallyUnramified_of_span_eq_top {s : Set S} (hs : Ideal.span s = ⊤)
     (H : ∀ g ∈ s, Algebra.FormallyUnramified R (Localization.Away g)) :
     Algebra.FormallyUnramified R S := by
@@ -116,15 +108,16 @@ section Span
 
 variable {R : Type*} [CommRing R] {S : Type*} [CommRing S] [Algebra R S]
 
-/-- **Being unramified is local on the target** (Stacks 00UV (10), the `unramified` version). -/
+/-- If `s ⊆ S` generates the unit ideal and `R → S_g` is unramified for every `g ∈ s`, then so is
+`R → S`. -/
 private theorem unramified_of_span_eq_top {s : Set S} (hs : Ideal.span s = ⊤)
     (H : ∀ g ∈ s, Algebra.Unramified R (Localization.Away g)) : Algebra.Unramified R S where
   formallyUnramified :=
     formallyUnramified_of_span_eq_top hs fun g hg ↦ (H g hg).formallyUnramified
   finiteType := Algebra.FiniteType.of_span_eq_top_target s hs fun g hg ↦ (H g hg).finiteType
 
-/-- **Being G-unramified is local on the target** (Stacks 00UV (10), the `G-unramified`
-version). -/
+/-- If `s ⊆ S` generates the unit ideal and `R → S_g` is G-unramified for every `g ∈ s`, then so is
+`R → S`. -/
 private theorem gUnramified_of_span_eq_top {s : Set S} (hs : Ideal.span s = ⊤)
     (H : ∀ g ∈ s, Algebra.GUnramified R (Localization.Away g)) : Algebra.GUnramified R S where
   formallyUnramified :=
@@ -132,8 +125,8 @@ private theorem gUnramified_of_span_eq_top {s : Set S} (hs : Ideal.span s = ⊤)
   finitePresentation :=
     Algebra.FinitePresentation.of_span_eq_top_target s hs fun g hg ↦ (H g hg).finitePresentation
 
-/-- **A property met outside every prime generates the unit ideal**: this turns the pointwise
-hypothesis of item (11) into the covering hypothesis of item (10). -/
+/-- If every prime of `S` avoids an element with the property `P`, these elements generate the unit
+ideal. -/
 private theorem span_setOf_eq_top {P : S → Prop} (H : ∀ q : Ideal S, q.IsPrime → ∃ g ∉ q, P g) :
     Ideal.span {g | P g} = ⊤ := by
   by_contra hne
@@ -147,10 +140,8 @@ section Fibre
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- **The fibre of a module at a prime is detected after base change.** If `T` is an `S`-algebra,
-`q` a prime of `T` and `q'` the prime of `S` under it, then the fibre of `T ⊗[S] M` at `q` is
-`κ(q) ⊗_{κ(q')} (κ(q') ⊗_S M)`, and `κ(q)` is a field extension of `κ(q')`, hence faithfully flat;
-so the fibre of `M` at `q'` vanishes as soon as that of `T ⊗[S] M` at `q` does. -/
+/-- Let `T` be an `S`-algebra, `q` a prime of `T` over the prime `q'` of `S`, and `M` an `S`-module.
+If `κ(q) ⊗_T (T ⊗_S M) = 0`, then `κ(q') ⊗_S M = 0`. -/
 private theorem subsingleton_fiber_comap_of_subsingleton_fiber_baseChange
     {S T : Type*} [CommRing S] [CommRing T] [Algebra S T]
     (M : Type*) [AddCommGroup M] [Module S M] (q : Ideal T) [q.IsPrime]
@@ -173,14 +164,8 @@ private theorem subsingleton_fiber_comap_of_subsingleton_fiber_baseChange
   exact Module.FaithfullyFlat.lTensor_reflects_triviality
     (R := q'.ResidueField) (M := q.ResidueField) (q'.Fiber M)
 
-/-- **Items (8) and (9).** If `q` is a prime of the fibre `κ(𝔭) ⊗_R S` and the fibre at `q` of
-`Ω[κ(𝔭) ⊗_R S⁄κ(𝔭)]` vanishes, then `R → S` is unramified at the prime of `S` under `q`.
-
-This is the source's argument: the base change identity
-`Ω[κ(𝔭) ⊗_R S⁄κ(𝔭)] = (κ(𝔭) ⊗_R S) ⊗_S Ω[S⁄R]`
-(`KaehlerDifferential.tensorKaehlerEquiv`, for the pushout square `R → κ(𝔭)`,
-`S → κ(𝔭) ⊗_R S`) identifies the two `κ(q)`-vector spaces of items (7) and (9) up to the field
-extension `κ(q)/κ(q ∩ S)`, which is faithfully flat. -/
+/-- If `q` is a prime of the fibre `κ(𝔭) ⊗_R S` and the fibre at `q` of `Ω[κ(𝔭) ⊗_R S⁄κ(𝔭)]`
+vanishes, then `R → S` is unramified at the prime of `S` under `q`. -/
 private theorem isUnramifiedAt_comap_includeRight_of_subsingleton_fiber {R : Type*} [CommRing R]
     {S : Type*} [CommRing S] [Algebra R S] [Algebra.FiniteType R S] (p : Ideal R) [p.IsPrime]
     (q : Ideal (p.Fiber S)) [q.IsPrime]
@@ -213,9 +198,8 @@ private theorem one_tmul_eq_zero_of_le {n : N} {B B' : Subalgebra R₀ R} (hB : 
     (h : (1 : B) ⊗ₜ[R₀] n = 0) : (1 : B') ⊗ₜ[R₀] n = 0 := by
   simpa using congrArg (LinearMap.rTensor N (Subalgebra.inclusion hB).toLinearMap) h
 
-/-- **Vanishing in a tensor product is witnessed by finitely many scalars.** If `1 ⊗ n` vanishes
-in `R ⊗[R₀] N` then it already vanishes over the `R₀`-subalgebra of `R` generated by a finite
-set. -/
+/-- If `1 ⊗ n = 0` in `R ⊗[R₀] N`, this already holds over the `R₀`-subalgebra of `R` generated by
+some finite set. -/
 private theorem exists_finset_one_tmul_eq_zero {n : N} (h : (1 : R) ⊗ₜ[R₀] n = 0) :
     ∃ s : Finset R, (1 : Algebra.adjoin R₀ (s : Set R)) ⊗ₜ[R₀] n = 0 := by
   classical
@@ -233,12 +217,8 @@ private theorem exists_finset_one_tmul_eq_zero {n : N} (h : (1 : R) ⊗ₜ[R₀]
   simp only [map_zero, LinearMap.rTensor_tmul] at h2
   exact h2
 
-/-- **A tensor product dies once a generating set of the right factor does.** If `N` is generated
-over an `R₀`-algebra `S₀` by a set `t` and `1 ⊗ n` vanishes in `B ⊗[R₀] N` for every `n ∈ t`, then
-`B ⊗[R₀] N` vanishes.
-
-The set of `n` with `1 ⊗ n = 0` is an `S₀`-submodule of `N` although `B ⊗[R₀] N` need carry no
-`S₀`-action: multiplication by `c : S₀` on `N` is `R₀`-linear, so it acts on the tensor product. -/
+/-- If `N` is generated over an `R₀`-algebra `S₀` by a set `t` and `1 ⊗ n` vanishes in `B ⊗[R₀] N`
+for every `n ∈ t`, then `B ⊗[R₀] N` vanishes. -/
 private theorem subsingleton_tensor_of_span_eq_top {S₀ : Type*} [CommRing S₀] [Algebra R₀ S₀]
     [Module S₀ N] [IsScalarTower R₀ S₀ N] {B : Type*} [CommRing B] [Algebra R₀ B] {t : Set N}
     (ht : Submodule.span S₀ t = ⊤) (h : ∀ n ∈ t, (1 : B) ⊗ₜ[R₀] n = 0) :
@@ -265,9 +245,8 @@ private theorem subsingleton_tensor_of_span_eq_top {S₀ : Type*} [CommRing S₀
         rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one], key n, smul_zero]
   | add x y hx hy => rw [hx, hy, add_zero]
 
-/-- **Enlarging the ring of scalars kills a finite module.** If `N` is a finite module over an
-`R₀`-algebra `S₀` and `R ⊗[R₀] N` vanishes, then `B ⊗[R₀] N` already vanishes for some
-`R₀`-subalgebra `B` of `R` of finite type. -/
+/-- If `N` is a finite module over an `R₀`-algebra `S₀` and `R ⊗[R₀] N` vanishes, then `B ⊗[R₀] N`
+already vanishes for some `R₀`-subalgebra `B` of `R` of finite type. -/
 private theorem exists_fg_subsingleton_tensor {S₀ : Type*} [CommRing S₀] [Algebra R₀ S₀]
     [Module S₀ N] [IsScalarTower R₀ S₀ N] [Module.Finite S₀ N]
     (h : Subsingleton (R ⊗[R₀] N)) :
@@ -280,9 +259,7 @@ private theorem exists_fg_subsingleton_tensor {S₀ : Type*} [CommRing S₀] [Al
     subsingleton_tensor_of_span_eq_top ht fun n hn ↦ one_tmul_eq_zero_of_le
       (Algebra.adjoin_mono (by exact_mod_cast Finset.subset_biUnion_of_mem s hn)) (hs n)⟩
 
-/-- **Base change of differentials.** The differentials of `R ⊗[R₀] S₀` over `R` are the base
-change of the differentials of `S₀` over `R₀`; in particular one vanishes exactly when the other
-does. -/
+/-- `Ω_{(R ⊗ S₀)/R} = 0` if and only if `R ⊗[R₀] Ω_{S₀/R₀} = 0`. -/
 private theorem subsingleton_kaehlerDifferential_tensor_iff (R₀ R S₀ : Type*) [CommRing R₀]
     [CommRing R] [CommRing S₀] [Algebra R₀ R] [Algebra R₀ S₀] :
     Subsingleton Ω[(R ⊗[R₀] S₀)⁄R] ↔ Subsingleton (R ⊗[R₀] Ω[S₀⁄R₀]) :=
@@ -292,16 +269,8 @@ private theorem subsingleton_kaehlerDifferential_tensor_iff (R₀ R S₀ : Type*
     Algebra.IsPushout.cancelBaseChange R₀ R S₀ (R ⊗[R₀] S₀) Ω[S₀⁄R₀]
   (e₁.toEquiv.symm.trans e₂.toEquiv).subsingleton_congr
 
-/-- **Item (12).** A G-unramified algebra is a base change of a G-unramified algebra over a
-`ℤ`-subalgebra of the base of finite type.
-
-Mathlib's `Algebra.Presentation.Core` supplies the `ℤ`-subalgebra `R₀` generated by the
-coefficients of the relations of a finite presentation of `S`, a model `S₀` of finite presentation
-over `R₀`, and the isomorphism `S ≃ₐ[R] R ⊗[R₀] S₀`. What is left is to enlarge `R₀` so that the
-model becomes formally unramified. That is a statement about one finite module rather than about
-polynomials: with `N = Ω[S₀⁄R₀]`, base change of differentials turns the hypothesis into
-`R ⊗[R₀] N = 0`, and each of the finitely many generators of `N` already dies over a subalgebra
-of `R` generated by finitely many elements. -/
+/-- A G-unramified algebra is a base change of a G-unramified algebra over a `ℤ`-subalgebra of the
+base of finite type. -/
 private theorem exists_finiteType_int_baseChange_of_gUnramified {R : Type u} [CommRing R]
     {S : Type v} [CommRing S] [Algebra R S] (h : Algebra.GUnramified R S) :
     ∃ (R₀ : Subring R) (S₀ : Type u) (_ : CommRing S₀) (_ : Algebra R₀ S₀),
@@ -331,9 +300,8 @@ end Descent
 
 section Jacobian
 
-/-- **The differentials of a quotient vanish exactly when the cotangent map is onto.** For a
-surjection `A → B` of `R`-algebras the sequence `I/I² → B ⊗[A] Ω[A⁄R] → Ω[B⁄R] → 0` is exact, so
-`Ω[B⁄R]` vanishes if and only if the first map already hits everything. -/
+/-- Let `A → B` be a surjection of `R`-algebras with kernel `I`. Then `Ω_{B/R} = 0` if and only if
+`I/I² → B ⊗_A Ω_{A/R}` is surjective. -/
 private theorem subsingleton_kaehlerDifferential_iff_range_kerCotangentToTensor_eq_top
     (R A B : Type*) [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
     [Algebra A B] [IsScalarTower R A B] (h : Function.Surjective (algebraMap A B)) :
@@ -344,8 +312,7 @@ private theorem subsingleton_kaehlerDifferential_iff_range_kerCotangentToTensor_
   refine ⟨fun _ ↦ LinearMap.ext fun _ ↦ Subsingleton.elim _ _, fun h0 ↦ ⟨fun x y ↦ ?_⟩⟩
   obtain ⟨x', rfl⟩ := KaehlerDifferential.mapBaseChange_surjective R A B h x
   obtain ⟨y', rfl⟩ := KaehlerDifferential.mapBaseChange_surjective R A B h y
-  rw [h0]
-  rfl
+  simp [h0]
 
 /-- The `d x_k` span the base change of the differentials of a polynomial ring to a quotient `B` of
 it — and span it already over the polynomial ring, the map to `B` being onto. -/
@@ -374,9 +341,8 @@ private theorem mvPolynomialBasis_baseChange_repr_one_tmul_D {R : Type*} [CommRi
   rw [Module.Basis.baseChange_repr_tmul, KaehlerDifferential.mvPolynomialBasis_repr_apply,
     Algebra.smul_def, mul_one, Ideal.Quotient.algebraMap_eq]
 
-/-- **The Jacobian criterion, one polynomial at a time.** For `A = R[σ]` and an ideal `I` of `A`,
-the element `1 ⊗ d f` of `(A ⧸ I) ⊗[A] Ω[A⁄R]` vanishes exactly when every partial derivative of
-`f` lies in `I`, because `Ω[A⁄R]` is free on the `d x_k`. -/
+/-- Let `A = R[σ]` and `I` an ideal of `A`. The element `1 ⊗ df` of `(A ⧸ I) ⊗[A] Ω[A⁄R]` vanishes
+if and only if every partial derivative of `f` lies in `I`. -/
 private theorem one_tmul_D_eq_zero_iff_pderiv_mem {R : Type*} [CommRing R] {σ : Type*}
     (I : Ideal (MvPolynomial σ R)) (f : MvPolynomial σ R) :
     (1 : MvPolynomial σ R ⧸ I) ⊗ₜ[MvPolynomial σ R]
@@ -394,9 +360,8 @@ private theorem one_tmul_D_eq_zero_iff_pderiv_mem {R : Type*} [CommRing R] {σ :
       Ideal.Quotient.eq_zero_iff_mem]
     exact h k
 
-/-- **Vanishing differentials produce the relations of the Jacobian criterion.** If `Ω[(A ⧸ I)⁄R]`
-vanishes then every `a : A` differs, modulo `I` and up to first order, from an element of `I`:
-there is a `g ∈ I` with `1 ⊗ d(g - a) = 0` in `(A ⧸ I) ⊗[A] Ω[A⁄R]`. -/
+/-- If `Ω[(A ⧸ I)⁄R]` vanishes then every `a : A` differs, modulo `I` and up to first order, from an
+element of `I`: there is a `g ∈ I` with `1 ⊗ d(g - a) = 0` in `(A ⧸ I) ⊗[A] Ω[A⁄R]`. -/
 private theorem exists_mem_one_tmul_D_sub_eq_zero {R A : Type*} [CommRing R] [CommRing A]
     [Algebra R A] (I : Ideal A) (h : Subsingleton Ω[(A ⧸ I)⁄R]) (a : A) :
     ∃ g ∈ I, (1 : A ⧸ I) ⊗ₜ[A] KaehlerDifferential.D R A (g - a) = 0 := by
@@ -410,10 +375,8 @@ private theorem exists_mem_one_tmul_D_sub_eq_zero {R A : Type*} [CommRing R] [Co
   rw [map_sub, TensorProduct.tmul_sub, sub_eq_zero, ← hξ,
     KaehlerDifferential.kerCotangentToTensor_toCotangent]
 
-/-- **The Jacobian criterion for vanishing differentials.** If an ideal `J` of `R[σ]` contains, for
-every variable `x_i`, an element `g_i` together with all the partial derivatives of `g_i - x_i`,
-then `Ω[(R[σ] ⧸ J)⁄R]` vanishes: the class of `g_i` in `J/J²` maps to `1 ⊗ d(g_i)`, which by the
-Jacobian criterion equals `1 ⊗ d x_i`, and the `1 ⊗ d x_i` span the base change of `Ω[R[σ]⁄R]`. -/
+/-- If an ideal `J` of `R[σ]` contains, for every variable `x_i`, an element `g_i` together with all
+the partial derivatives of `g_i - x_i`, then `Ω[(R[σ] ⧸ J)⁄R]` vanishes. -/
 private theorem subsingleton_kaehlerDifferential_quotient_of_forall_pderiv_mem {R : Type*}
     [CommRing R] {σ : Type*} (J : Ideal (MvPolynomial σ R)) (g : σ → MvPolynomial σ R)
     (hgJ : ∀ i, g i ∈ J)
@@ -430,14 +393,7 @@ private theorem subsingleton_kaehlerDifferential_quotient_of_forall_pderiv_mem {
   · simpa [Ideal.Quotient.algebraMap_eq, RingHom.mem_ker] using hgJ i
   · rwa [KaehlerDifferential.kerCotangentToTensor_toCotangent]
 
-/-- **An unramified algebra is a quotient of a G-unramified one.** This is the only step of item
-(13) that goes beyond item (12), and it is where the source's Jacobian identity is used.
-
-Write `S = A ⧸ I` with `A = R[x_1, …, x_n]`. Vanishing of `Ω[S⁄R]` gives for every `i` an element
-`g_i ∈ I` with `1 ⊗ d(g_i - x_i) = 0` in `S ⊗[A] Ω[A⁄R]`, that is, with all partial derivatives of
-`g_i - x_i` in `I`. Quotienting `A` by the ideal `J` generated by the `g_i` together with those
-finitely many partial derivatives gives a finitely presented `R`-algebra which still surjects onto
-`S`, and whose differentials vanish by the Jacobian criterion. -/
+/-- An unramified algebra is a quotient of a G-unramified one. -/
 private theorem exists_gUnramified_surjective_of_unramified {R : Type u} [CommRing R]
     {S : Type v} [CommRing S] [Algebra R S] (h : Algebra.Unramified R S) :
     ∃ (S' : Type u) (_ : CommRing S') (_ : Algebra R S') (f : S' →ₐ[R] S),
@@ -474,9 +430,8 @@ private theorem exists_gUnramified_surjective_of_unramified {R : Type u} [CommRi
   obtain ⟨y, rfl⟩ := hφ x
   exact ⟨Ideal.Quotient.mk J y, rfl⟩
 
-/-- **Item (13).** An unramified algebra is a quotient of a base change of an unramified algebra
-over a `ℤ`-subalgebra of the base of finite type: combine
-`exists_gUnramified_surjective_of_unramified` with item (12). -/
+/-- An unramified algebra is a quotient of a base change of an unramified algebra over a
+`ℤ`-subalgebra of the base of finite type. -/
 private theorem exists_finiteType_int_surjective_of_unramified {R : Type u} [CommRing R]
     {S : Type v} [CommRing S] [Algebra R S] (h : Algebra.Unramified R S) :
     ∃ (R₀ : Subring R) (S₀ : Type u) (_ : CommRing S₀) (_ : Algebra R₀ S₀)
@@ -491,19 +446,12 @@ private theorem exists_finiteType_int_surjective_of_unramified {R : Type u} [Com
 
 end Jacobian
 
-/-- **Stacks 00UV.** Properties of unramified and G-unramified ring maps: (1) base change,
-(2) composition, (3) a principal localization, (4) a quotient, (5) an étale map, (6)–(9) four
-criteria at a prime in terms of the vanishing of the differentials, (10) descent along a principal
-open cover, (11) unramifiedness at every prime, (12)–(13) descent to a finite type `ℤ`-algebra.
-Each item has a version for `Algebra.Unramified` and one for `Algebra.GUnramified`, the source's
-"resp.", differing only in whether the finiteness condition is finite type or finite
-presentation. -/
-@[stacks 00UV "All thirteen items, both variants of each, as one conjunction in the source's
-order; item `n` is the `n`-th conjunct and its `(resp. G-unramified)` reading is that conjunct's
-second component. The conjuncts share the universe variables `u`, `v`, `w`, and each item is
-exported under its own name; a proof should cite those names. Items (8) and (9) quantify over a
-prime of the fibre `κ(𝔭) ⊗_R S` rather than over a prime of `S` lying over `𝔭`."]
-public theorem _root_.Algebra.unramified_and_gUnramified_properties :
+/-- **Stacks 00UV.** Properties of unramified and of G-unramified ring maps: (1) base change, (2)
+composition, (3) principal localizations, (4) quotients, (5) étale maps, (6)–(9) criteria at a prime
+by the vanishing of the differentials, (10) descent along a principal open cover, (11) the condition
+at every prime, (12)–(13) descent to a `ℤ`-algebra of finite type. -/
+@[stacks 00UV]
+theorem _root_.Algebra.unramified_and_gUnramified_properties :
     -- (1) base change
     (∀ {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S] (R' : Type w)
         [CommRing R'] [Algebra R R'], (Unramified R S → Unramified R' (R' ⊗[R] S)) ∧
@@ -629,43 +577,25 @@ public theorem _root_.Algebra.unramified_and_gUnramified_properties :
 
 end DCAG.Unramified.PermanenceProperties
 
-@[expose] public section
-
 open Algebra TensorProduct
 
-/-- **The composition of G-unramified ring maps is G-unramified** (Stacks 00UV (2)); item (2) of
-`Algebra.unramified_and_gUnramified_properties`. This is `Algebra.Unramified.comp`, whose statement
-is the other half of the item, with finite type replaced by finite presentation. -/
-@[stacks 00UV "Item (2), the `G-unramified` version, exported from
-`Algebra.unramified_and_gUnramified_properties`; the `unramified` version is Mathlib's
-`Algebra.Unramified.comp`.",
+/-- The composition of G-unramified ring maps is G-unramified. -/
+@[stacks 00UV "(2)",
   ega "IV 17.3.3" "(ii) unramified, affine",
   ega "IV 17.1.3" "(ii) unram., affine", sga "1 I 3.5" "(ii), affine case"]
-public theorem Algebra.GUnramified.comp (R : Type u) [CommRing R] (A : Type v) [CommRing A]
+theorem Algebra.GUnramified.comp (R : Type u) [CommRing R] (A : Type v) [CommRing A]
     [Algebra R A] (B : Type w) [CommRing B] [Algebra R B] [Algebra A B] [IsScalarTower R A B]
     [GUnramified R A] [GUnramified A B] : GUnramified R B :=
-  (unramified_and_gUnramified_properties.{u, v, w}.2.1 (R := R) (S := A) (T := B)).2
-    ‹GUnramified R A› ‹GUnramified A B›
+  ⟨FormallyUnramified.comp R A B, FinitePresentation.trans R A B⟩
 
-/-- **A principal localization `R → R_r` is G-unramified** (Stacks 00UV (3)), stated for an
-arbitrary model `A` of `R_r`; item (3) of `Algebra.unramified_and_gUnramified_properties`. This is
-`Algebra.Unramified.of_isLocalization_Away`, whose statement is the other half of the item, with
-finite type replaced by finite presentation. -/
-@[stacks 00UV "Item (3), the `G-unramified` version, exported from
-`Algebra.unramified_and_gUnramified_properties`; the `unramified` version is Mathlib's
-`Algebra.Unramified.of_isLocalization_Away`."]
-public theorem Algebra.GUnramified.of_isLocalization_Away {R : Type u} [CommRing R] {A : Type v}
+/-- A principal localization `R → R_r` is G-unramified. -/
+@[stacks 00UV "(3)"]
+theorem Algebra.GUnramified.of_isLocalization_Away {R : Type u} [CommRing R] {A : Type v}
     [CommRing A] [Algebra R A] (r : R) [IsLocalization.Away r A] : GUnramified R A :=
   (unramified_and_gUnramified_properties.{u, v, 0}.2.2.1 r A).1
 
-/-- **An étale ring map is G-unramified** (Stacks 00UV (5)); item (5) of
-`Algebra.unramified_and_gUnramified_properties`. This is `Algebra.Etale.instUnramified`, whose
-statement is the other half of the item, with finite type replaced by finite presentation. -/
-@[stacks 00UV "Item (5), the `G-unramified` version, exported from
-`Algebra.unramified_and_gUnramified_properties`; the `unramified` version is Mathlib's
-`Algebra.Etale.instUnramified`."]
-public theorem Algebra.GUnramified.of_etale {R : Type u} [CommRing R] {S : Type v} [CommRing S]
+/-- An étale ring map is G-unramified. -/
+@[stacks 00UV "(5)"]
+theorem Algebra.GUnramified.of_etale {R : Type u} [CommRing R] {S : Type v} [CommRing S]
     [Algebra R S] [Etale R S] : GUnramified R S :=
   (unramified_and_gUnramified_properties.{u, v, 0}.2.2.2.2.1 (R := R) (S := S)).1
-
-end

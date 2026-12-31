@@ -2,39 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SiteEquivalenceTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
-public import Mathlib.CategoryTheory.Sites.Equivalence
 
 /-!
-# Transporting sheaves of modules along an equivalence of sites
-
-An equivalence of sites `e : C' ≌ C` which is continuous in both directions carries a sheaf of
-rings `R` on `C` to its direct image on `C'`, and identifies the categories of sheaves of modules
-over the two. This file holds that transport, with the two underlying categories allowed to live
-in *different* universes.
-
-The universe independence is the reason this is its own module. The same-universe specialisations
-are what the finite-presentation and quasi-coherence arguments of
-`library/SchemeTheory/TopologiesOnSchemes/QuasicoherentSiteEquivalence.lean` need — those go
-through the internal Hom sheaf, which is an endofunctor of the module category only when the two
-sites share a universe pair — while the construction itself needs no such restriction. Keeping
-the construction here lets both the same-universe development and the universe-independent one
-use the same declarations instead of each carrying its own copy.
+# Sheaves of modules on equivalent sites
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.reindexRing`: the sheaf of rings transported along `e`, i.e. its direct
-  image under `e.functor`.
-* `DCAG.SheafOfModules.reindexBackSharp`: the structure map of the inverse transport, the
-  counit of `e` identifying `R` with the direct image under `e.inverse` of `reindexRing`.
-* `DCAG.SheafOfModules.reindexEquivalence`: **transporting along an equivalence of sites is an
-  equivalence of the categories of sheaves of modules.** Its functor is the direct image along
-  `e.functor` with the identity structure map, its inverse the direct image along `e.inverse`
-  with structure map `reindexBackSharp`.
+* `DCAG.SheafOfModules.reindexEquivalence`: an equivalence of sites induces an equivalence of the
+  categories of sheaves of modules.
 -/
 
 @[expose] public section
@@ -63,8 +43,8 @@ def reindexBackSharp : R ⟶ (e.inverse.sheafPushforwardContinuous RingCat.{w} J
     (reindexRing J' e R) :=
   ObjectProperty.homMk (Functor.whiskerRight (NatTrans.op e.counit) R.obj)
 
-/-- **Transporting along an equivalence of sites is an equivalence of the categories of sheaves
-of modules.** The two underlying categories may live in different universes. -/
+/-- Transporting along an equivalence of sites is an equivalence of the categories of sheaves of
+modules. -/
 noncomputable def reindexEquivalence :
     SheafOfModules.{m} R ≌ SheafOfModules.{m} (reindexRing J' e R) :=
   SheafOfModules.pushforwardPushforwardEquivalence (J := J') (K := J)

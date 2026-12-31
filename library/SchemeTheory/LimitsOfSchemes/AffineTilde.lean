@@ -2,64 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ModuleLimits/AffineTilde.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
 public import SchemeTheory.LimitsOfSchemes.AlgebraicGeometry.ModuleLimits.Basic
 
 /-!
 # Quasi-coherent modules on an affine scheme as modules over its global sections
 
-For an affine scheme `X` this file identifies modules of finite presentation on `X` with finitely
-presented `Γ(X, ⊤)`-modules: a fully faithful functor
-`DCAG.AlgebraicGeometry.AffineTilde.tildeOf X : ModuleCat Γ(X, ⊤) ⥤ X.Modules`, the statement
-that every module of finite presentation is in its image, and its compatibility with pullback
-along a morphism of affine schemes.
-
-Mathlib has all three for `X = Spec R`: `AlgebraicGeometry.tilde.functor R` is fully faithful,
-`AlgebraicGeometry.Scheme.Modules.isIso_fromTildeΓ_of_isQuasicoherent` recognises its image, and
-the pullback compatibility is `DCAG.AlgebraicGeometry.SectionsColimit.tildePullbackIso`. Here
-they are transported from `Spec Γ(X, ⊤)` to `X` along `AlgebraicGeometry.Scheme.isoSpec`.
+For an affine scheme `X`, modules of finite presentation on `X` are the modules associated to
+finitely presented `Γ(X, ⊤)`-modules, compatibly with pullback.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.pullbackEquivOfIso`: pullback along an isomorphism of schemes
-  is an equivalence of module categories.
-* `DCAG.AlgebraicGeometry.AffineTilde.tildeOf`: `M ↦ M~`, read on an affine scheme rather than
-  on a spectrum.
-* `DCAG.AlgebraicGeometry.AffineTilde.tildeOfPullbackIso`: `f^*(M~) ≅ (Γ(X) ⊗ M)~` for a
-  morphism `f` of affine schemes, naturally in `M`.
-* `DCAG.AlgebraicGeometry.AffineTilde.tildeOfPullbackIsoApp`: the same, one module at a time and
-  with no composite of functors in its type.
+* `AlgebraicGeometry.Scheme.Modules.pullbackEquivOfIso`: pullback along an isomorphism is an
+  equivalence.
+* `DCAG.AlgebraicGeometry.AffineTilde.tildeOf`: the functor `M ↦ M~` on an affine scheme.
+* `DCAG.AlgebraicGeometry.AffineTilde.tildeOfPullbackIso`: `f^*(M~) ≅ (Γ(X) ⊗ M)~`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.isEquivalence_pullback_of_isIso`: pullback along an
-  isomorphism of schemes is an equivalence.
-* `DCAG.AlgebraicGeometry.AffineTilde.exists_iso_tildeOf`: every module of finite presentation
-  on an affine scheme is `M~` for a finitely presented module of global sections.
-
-## Implementation notes
-
-`tildeOf X` is `tilde.functor Γ(X, ⊤)` followed by pullback along `X.isoSpec.hom`.  Full
-faithfulness is therefore inherited: the first factor is fully faithful in Mathlib and the second
-is an equivalence.  That `pullback f` is an equivalence for `f` an isomorphism is not in Mathlib
-and is not found by instance search, since `AlgebraicGeometry.Scheme.Modules.pullback` is defined
-as a left adjoint; it is supplied here by exhibiting the quasi-inverse `pullback f⁻¹` and the two
-unit and counit isomorphisms as composites of `pullbackComp`, `pullbackCongr` and `pullbackId`,
-with `CategoryTheory.Equivalence.mk` repairing the unit so that no triangle identity has to be
-checked by hand.
-
-The pullback compatibility is assembled from Mathlib's `pullbackComp`, the naturality of
-`AlgebraicGeometry.Scheme.isoSpec` and `tildePullbackIso`.  It is *not* proved compatible with
-composition of morphisms of affine schemes: that coherence would be a statement about
-`tildePullbackIso`, which is constructed by uniqueness of left adjoints, and is not available.
-
-## References
-
-* [Stacks Project, Tag 01PC](https://stacks.math.columbia.edu/tag/01PC)
+* `DCAG.AlgebraicGeometry.AffineTilde.exists_iso_tildeOf`: a module of finite presentation is `M~`
+  for a finitely presented `M`.
 -/
 
 @[expose] public section
@@ -91,8 +57,8 @@ namespace DCAG.AlgebraicGeometry.AffineTilde
 
 open Scheme.Modules
 
-/-- The module associated to a module of global sections, on an affine scheme rather than on a
-spectrum: `tilde.functor Γ(X, ⊤)` transported along `AlgebraicGeometry.Scheme.isoSpec`. -/
+/-- The module associated to a module of global sections of an affine scheme:
+`tilde.functor Γ(X, ⊤)` transported along `AlgebraicGeometry.Scheme.isoSpec`. -/
 noncomputable def tildeOf (X : Scheme.{u}) [IsAffine X] : ModuleCat.{u} Γ(X, ⊤) ⥤ X.Modules :=
   tilde.functor Γ(X, ⊤) ⋙ Scheme.Modules.pullback X.isoSpec.hom
 
@@ -119,16 +85,15 @@ noncomputable def tildeOfPullbackIso {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y
       (Scheme.Hom.appTop f)) (Scheme.Modules.pullback X.isoSpec.hom) ≪≫
     Functor.associator _ _ _
 
-/-- The component of `tildeOfPullbackIso` at a module `M`: `f^*(M~) ≅ (Γ(X) ⊗ M)~`, with the
-source and target written without a composite of functors. -/
+/-- The component `f^*(M~) ≅ (Γ(X) ⊗ M)~` of `tildeOfPullbackIso` at a module `M`. -/
 noncomputable def tildeOfPullbackIsoApp {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y] (f : X ⟶ Y)
     (M : ModuleCat.{u} Γ(Y, ⊤)) :
     (Scheme.Modules.pullback f).obj ((tildeOf Y).obj M) ≅
       (tildeOf X).obj ((ModuleCat.extendScalars (Scheme.Hom.appTop f).hom).obj M) :=
   (tildeOfPullbackIso f).app M
 
-/-- Every sheaf of modules of finite presentation on an affine scheme is the module associated to
-a finitely presented module of global sections. -/
+/-- Every sheaf of modules of finite presentation on an affine scheme is the module associated to a
+finitely presented module of global sections. -/
 theorem exists_iso_tildeOf (X : Scheme.{u}) [IsAffine X] (F : X.Modules)
     [F.IsFinitePresentation] :
     ∃ M : ModuleCat.{u} Γ(X, ⊤), Module.FinitePresentation Γ(X, ⊤) M ∧
@@ -151,5 +116,3 @@ theorem exists_iso_tildeOf (X : Scheme.{u}) [IsAffine X] (F : X.Modules)
     (pullbackEquivOfIso X.isoSpec).counitIso.app F
 
 end DCAG.AlgebraicGeometry.AffineTilde
-
-end

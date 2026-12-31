@@ -2,16 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/CoverRepresentatives.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangeMap
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangePasting
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CoverStep
 
 /-!
-# Pulling a base-change datum back along a square of morphisms
+# Pulling a datum for the derived base change map back along a square
 
 Let `K` be an object of `D(𝒪_X)`, `K'` one of `D(𝒪_{X'})` and `φ : L(g')^*K ⟶ K'`.  A commutative
 square
@@ -27,11 +26,11 @@ X' --g'---> X
 pulls the datum `(K, K', φ)` back to the datum `(Lj^*K, L(j')^*K', φ_j)` on `Z`, where `φ_j` is
 `L(g_Z)^*Lj^*K ≅ L(g_Z ≫ j)^*K = L(j' ≫ g')^*K ≅ L(j')^*L(g')^*K` followed by `L(j')^*φ`.  Pulling
 back along two stacked squares agrees with pulling back along the outer rectangle, up to the
-composition isomorphisms of Stacks 0D5S.
+composition isomorphisms of [Stacks, Tag 0D5S].
 
 ## Main definitions
 
-* `DCAG.Cohomology.BaseChangeCover.pullDatum`: the pulled-back datum `φ_j`.
+* `DCAG.Cohomology.BaseChangeCover.pullDatum`: the pulled-back morphism `φ_j`.
 
 ## Main results
 
@@ -41,7 +40,6 @@ composition isomorphisms of Stacks 0D5S.
 ## References
 
 * [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
-* [Stacks Project, Tag 0DJ9](https://stacks.math.columbia.edu/tag/0DJ9)
 -/
 
 @[expose] public noncomputable section
@@ -50,8 +48,8 @@ open CategoryTheory
 
 namespace DCAG.Cohomology.BaseChangeCover
 
-/-- Cancelling three epimorphisms in front of two composites given by a factorization. -/
-theorem paste_datum {C : Type*} [Category* C] {P Q R₁ S₁ T₁ V₁ W₁ : C}
+/-- Two composites agree if they do so after the isomorphisms `ci`, `d2` and `d1`. -/
+private theorem comp_eq_comp_of_isIso_comp {C : Type*} [Category* C] {P Q R₁ S₁ T₁ V₁ W₁ : C}
     (m₁ : P ⟶ Q) (DR : R₁ ⟶ Q) (d1 : S₁ ⟶ P) (d2 : T₁ ⟶ S₁) (ci : R₁ ⟶ T₁)
     [IsIso d1] [IsIso d2] [IsIso ci] (hp : DR = ci ≫ d2 ≫ d1 ≫ m₁)
     (pR : Q ⟶ V₁) (Lφr : R₁ ⟶ V₁) (hR : DR ≫ pR = Lφr)
@@ -77,7 +75,8 @@ section Datum
 variable {Z' Z X' X : RingedSpace.{u, u}} (gZ : Z' ⟶ Z) (j' : Z' ⟶ X') (j : Z ⟶ X)
   (g' : X' ⟶ X) (w : gZ ≫ j = j' ≫ g')
 
-/-- **The datum pulled back along a commutative square.** -/
+/-- **The datum pulled back along a commutative square**: the morphism
+`L(g_Z)^*Lj^*K ⟶ L(j')^*K'` attached to `φ : L(g')^*K ⟶ K'`. -/
 def pullDatum (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
     (K' : DerivedCategory (SheafOfModules.{u} (structureSheafRing X')))
     (φ : (derivedPullback g').obj K ⟶ K') :
@@ -85,7 +84,7 @@ def pullDatum (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
   (derivedPullbackCompIsoCanonical gZ j).hom.app K ≫
     (derivedPullbackCompIsoLeft gZ j' j g' w).inv.app K ≫ (derivedPullback j').map φ
 
-/-- `pullDatum`, unfolded. -/
+/-- `pullDatum` is the comparison of the two iterated derived pullbacks followed by `L(j')^*φ`. -/
 theorem pullDatum_eq (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
     (K' : DerivedCategory (SheafOfModules.{u} (structureSheafRing X')))
     (φ : (derivedPullback g').obj K ⟶ K') :
@@ -133,14 +132,14 @@ theorem pullDatum_comp (K : DerivedCategory (SheafOfModules.{u} (structureSheafR
       pullDatum gW e' e gZ w₁ ((derivedPullback j).obj K) ((derivedPullback j').obj K')
           (pullDatum gZ j' j g' w₂ K K' φ) ≫
         (derivedPullbackCompIsoCanonical e' j').hom.app K' := by
-  have hp := congrArg (fun t => NatTrans.app t K)
+  have hp := congrArg (fun t ↦ NatTrans.app t K)
     (derivedPullbackSquare_paste gW e' e gZ j' j g' w₁ w₂ (comp_square gW e' e gZ j' j g' w₁ w₂))
   simp only [TwoSquare.whiskerRight, TwoSquare.whiskerLeft, TwoSquare.vComp, NatTrans.comp_app,
     Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.associator_hom_app,
     Functor.associator_inv_app, Category.id_comp, Category.assoc] at hp
   have hn := (derivedPullbackCompIsoCanonical e' j').hom.naturality φ
   simp only [Functor.comp_map] at hn
-  exact paste_datum
+  exact comp_eq_comp_of_isIso_comp
     (P := (derivedPullback gW).obj ((derivedPullback e).obj ((derivedPullback j).obj K)))
     ((derivedPullback gW).map ((derivedPullbackCompIsoCanonical e j).hom.app K))
     ((derivedPullbackSquare gW (e' ≫ j') (e ≫ j) g'
@@ -162,19 +161,15 @@ theorem pullDatum_comp (K : DerivedCategory (SheafOfModules.{u} (structureSheafR
 
 end Paste
 
-/-- Invertibility of a composite is unchanged by composing with isomorphisms on both sides of a
-commuting square. -/
+/-- If the vertical morphisms of a commuting square are invertible, then one horizontal morphism is
+invertible exactly when the other is. -/
 theorem isIso_iff_of_comm {C : Type*} [Category* C] {P₀ P₁ Q₀ Q₂ : C}
     (x : P₀ ⟶ Q₀) (u : P₀ ⟶ P₁) (y : P₁ ⟶ Q₂) (v : Q₀ ⟶ Q₂) [IsIso u] [IsIso v]
     (h : x ≫ v = u ≫ y) : IsIso x ↔ IsIso y := by
-  refine ⟨fun _ => ?_, fun _ => ?_⟩
-  · rw [show y = inv u ≫ x ≫ v by rw [h, IsIso.inv_hom_id_assoc]]
-    infer_instance
-  · rw [show x = u ≫ y ≫ inv v by rw [← reassoc_of% h, IsIso.hom_inv_id, Category.comp_id]]
-    infer_instance
+  rw [← isIso_comp_right_iff x v, h, isIso_comp_left_iff]
 
-/-- A naturality square glued to a commuting square. -/
-theorem chase_of_naturality {C : Type*} [Category* C] {X₀ X₁ X₂ X₃ Y₀ Y₁ : C}
+/-- Two commuting squares with the common side `RLu` glued to one. -/
+theorem comp_comp_eq_comp_comp_of_comm {C : Type*} [Category* C] {X₀ X₁ X₂ X₃ Y₀ Y₁ : C}
     (b : X₀ ⟶ X₁) (Rφ : X₁ ⟶ X₂) (Ru' : X₂ ⟶ X₃) (Lu : X₀ ⟶ Y₀) (b₂ : Y₀ ⟶ Y₁)
     (Rg : Y₁ ⟶ X₃) (RLu : X₁ ⟶ Y₁) (hn : Lu ≫ b₂ = b ≫ RLu) (hu : RLu ≫ Rg = Rφ ≫ Ru') :
     (b ≫ Rφ) ≫ Ru' = Lu ≫ b₂ ≫ Rg := by

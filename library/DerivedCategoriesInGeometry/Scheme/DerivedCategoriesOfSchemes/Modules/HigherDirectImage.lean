@@ -5,8 +5,19 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Sites.Continuous.PullbackOfRepresentable
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedProjectionFormula
-import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDirectImage
+public import Preliminaries.Categories.Adjunction.MateOfInvertibleCounit
+public import Preliminaries.Categories.Monoidal.InternalHomTransfer
+public import Preliminaries.ModulesOnSites.LocallyRingedSites.Morphisms
+public import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
+public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
+public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.OpenImmersions
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePushforwardQuasiCoherence
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Coherator.QuasiCoherentDerivedPushforward
 import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorSingleRightDerived
 
 /-!
@@ -69,7 +80,7 @@ private theorem nonempty_structureSheaf_iso_derivedPushforward (h : ∀ U : X.Op
   let 𝒪 : DerivedCategory (Sheaves Y) :=
     (DerivedCategory.singleFunctor (Sheaves Y) 0).obj (SheafOfModules.unit _)
   let E := (derivedPushforward f).obj 𝒪
-  have hGE : E.IsGE 0 := isGE_derivedPushforward_obj_modules f 𝒪 0 <|
+  have hGE : E.IsGE 0 := AlgebraicGeometry.isGE_derivedPushforward_obj f 𝒪 0 <|
     inferInstanceAs (((DerivedCategory.singleFunctor (Sheaves Y) 0).obj _).IsGE 0)
   have hLE : E.IsLE 0 := (DerivedCategory.isLE_iff _ _).2 fun i hi ↦ by
     lift i to ℕ using hi.le

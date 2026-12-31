@@ -2,71 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SegreProdIso/ChartPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.SegreProdIso.AwayGeom
-public import SchemeTheory.ConstructionsOfSchemes.SegreGlue.Glue
 public import Mathlib.AlgebraicGeometry.Limits
+public import SchemeTheory.ConstructionsOfSchemes.SegreGlue.Glue
+public import SchemeTheory.ConstructionsOfSchemes.SegreProdIso.AwayGeom
 
 /-!
 # The standard chart of the Segre product is the product of the two standard charts
 
-On the chart `D₊(x_i y_j)` the two glued Segre projections land in the standard opens `D₊(x_i)`
-and `D₊(y_j)` of the two factors.  This file produces those two factored morphisms and proves that
-they exhibit `D₊(x_i y_j)` as the *product* of `D₊(x_i)` and `D₊(y_j)`, i.e. as the fibre product
-over the terminal scheme.
-
-That is the chart-level half of Stacks Tag 01WD.  Its content is entirely ring-theoretic and
-already paid for: the three standard opens are affine, with coordinate rings the degree-zero
-homogeneous localisations, and
-`DCAG.AlgebraicGeometry.SegreChartProduct.segreChartTensorIso_chartMapLeft` together with its
-mirror image says that the Segre chart ring is the tensor product of the two chart rings *with the
-two chart maps as its structure maps*.  `AlgebraicGeometry.pullbackSpecIso` turns that tensor
-product into a fibre product of affine schemes.
+The two Segre projections exhibit the standard chart `D₊(x_i y_j)` as the product of `D₊(x_i)` and
+`D₊(y_j)` over the terminal scheme.
 
 ## Main definitions
 
 * `DCAG.AlgebraicGeometry.SegreProdIso.chartProjLeft` and
-  `DCAG.AlgebraicGeometry.SegreProdIso.chartProjRight`: the two glued Segre projections on the
-  chart `D₊(x_i y_j)`, factored through the standard opens of the two factors.
+  `DCAG.AlgebraicGeometry.SegreProdIso.chartProjRight`: the Segre projections `D₊(x_i y_j) ⟶
+  D₊(x_i)` and `D₊(x_i y_j) ⟶ D₊(y_j)`.
 
 ## Main results
 
 * `DCAG.AlgebraicGeometry.SegreProdIso.chartProjLeft_ι` and
-  `DCAG.AlgebraicGeometry.SegreProdIso.chartProjRight_ι`: those two morphisms really are the
-  glued projections restricted to the chart.
-
-* `DCAG.AlgebraicGeometry.SegreProdIso.isPullback_SpecMap_includeRingHom`:
-  `AlgebraicGeometry.pullbackSpecIso` for the two chart rings, read as a pullback square.
-
-* `DCAG.AlgebraicGeometry.SegreProdIso.isPullback_chartProj`: the chart is the product of the two
-  standard opens.
-
-## Implementation notes
-
-The base of the fibre product is taken to be the terminal scheme `⊤_ Scheme`, not
-`Spec (ULift ℤ)`.  The two are canonically isomorphic by
-`AlgebraicGeometry.specULiftZIsTerminal`, and stating the result over `⊤_ Scheme` makes the two
-compatibility conditions that `CategoryTheory.IsPullback.of_iso` asks about the *cospan* hold by
-`CategoryTheory.Limits.terminal.hom_ext`, with no identification of structure morphisms to check.
-In particular `AlgebraicGeometry.Proj.awayι_toSpecZero` is not needed: the degree-zero part of the
-grading never has to be identified with the coefficient ring.
-
-Everything is stated for the concrete coefficient ring `ULift ℤ` and the concrete index types
-`Fin (n + 1)`, `Fin (m + 1)`, because `AlgebraicGeometry.pullbackSpecIso` needs its three rings in
-one universe: at a general index type `X : Type v` the chart rings live in `Type (max u v)` while
-the coefficient ring lives in `Type u`.
-
-Both gradings are definitions rather than instances in this development; as in
-`library/SchemeTheory/ConstructionsOfSchemes/SegreChartProduct/Prod.lean` they are supplied here as
-file-local instances, which is legitimate because the two `GradedAlgebra` definitions concerned
-are the only candidates and are the ones the glued projections use.
-
-The standard opens are written out rather than abbreviated, because `rw` does not see through a
-reducible definition and every step of the comparison is a `rw` against a Mathlib lemma stated
-about `AlgebraicGeometry.Proj.basicOpen`.
+  `DCAG.AlgebraicGeometry.SegreProdIso.chartProjRight_ι`: these are the restrictions of the Segre
+  projections.
+* `DCAG.AlgebraicGeometry.SegreProdIso.isPullback_SpecMap_includeRingHom`: The spectrum of the
+  tensor product of the two chart rings is the fibre product of their spectra over `Spec (ULift ℤ)`.
+* `DCAG.AlgebraicGeometry.SegreProdIso.isPullback_chartProj`: The projections exhibit `D₊(x_i y_j)`
+  as the fibre product of `D₊(x_i)` and `D₊(y_j)` over the terminal scheme.
 
 ## References
 
@@ -94,11 +59,9 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable (n m : ℕ) (p : Fin (n + 1) × Fin (m + 1))
 
-/-- **The projection to the first factor on a standard chart.**  The glued Segre projection
-`DCAG.AlgebraicGeometry.SegreGlue.projLeftGlued` carries `D₊(x_i y_j)` into `D₊(x_i)`; this is
-that morphism of open subschemes, read through the two affine charts as `Spec` of
+/-- The projection `D₊(x_i y_j) ⟶ D₊(x_i)` to the first factor on a standard chart, given by
 `DCAG.AlgebraicGeometry.SegreChartProduct.chartMapLeft`. -/
-public def chartProjLeft :
+def chartProjLeft :
     (AlgebraicGeometry.Proj.basicOpen (grading (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)))
         (genSub (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p)).toScheme ⟶
       (AlgebraicGeometry.Proj.basicOpen
@@ -114,9 +77,8 @@ public def chartProjLeft :
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ)) (MvPolynomial.X p.1)
       (X_mem (ULift.{u} ℤ) (Fin (n + 1)) p.1) one_pos).inv
 
-/-- **The projection to the second factor on a standard chart**, the mirror image of
-`DCAG.AlgebraicGeometry.SegreProdIso.chartProjLeft`. -/
-public def chartProjRight :
+/-- The projection to the second factor on a standard chart. -/
+def chartProjRight :
     (AlgebraicGeometry.Proj.basicOpen (grading (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)))
         (genSub (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p)).toScheme ⟶
       (AlgebraicGeometry.Proj.basicOpen
@@ -156,8 +118,8 @@ private theorem basicOpenIsoSpec_awayCongr_map_ι {A B : Type u} {σ τ : Type*}
   rw [AlgebraicGeometry.Proj.basicOpenIsoSpec_inv_ι, basicOpenToSpec_awayCongr_assoc ℬ hsub, hR,
     mapAwayHom]
 
-/-- **`chartProjLeft` is the glued projection on the chart.** -/
-public theorem chartProjLeft_ι :
+/-- `chartProjLeft` is the glued projection on the chart. -/
+theorem chartProjLeft_ι :
     chartProjLeft.{u} n m p ≫
         (AlgebraicGeometry.Proj.basicOpen
           (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ))
@@ -169,8 +131,8 @@ public theorem chartProjLeft_ι :
     (substLeftGraded_X (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.2 p.1) _
     (ι_projLeftGlued (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p)
 
-/-- **`chartProjRight` is the glued projection on the chart.** -/
-public theorem chartProjRight_ι :
+/-- `chartProjRight` is the glued projection on the chart. -/
+theorem chartProjRight_ι :
     chartProjRight.{u} n m p ≫
         (AlgebraicGeometry.Proj.basicOpen
           (MvPolynomial.homogeneousSubmodule (Fin (m + 1)) (ULift.{u} ℤ))
@@ -184,10 +146,9 @@ public theorem chartProjRight_ι :
 
 /-! ### The chart is the product of the two standard opens -/
 
-/-- `Spec` of the tensor product of the two chart rings is the fibre product of their `Spec`s over
-`Spec (ULift ℤ)`.  This is `AlgebraicGeometry.pullbackSpecIso` read as a pullback square; the
-commutativity of the square is free because `Spec (ULift ℤ)` is terminal. -/
-public theorem isPullback_SpecMap_includeRingHom :
+/-- The spectrum of the tensor product of the two chart rings is the fibre product of their spectra
+over `Spec (ULift ℤ)`. -/
+theorem isPullback_SpecMap_includeRingHom :
     IsPullback
       (Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom
         (R := ULift.{u} ℤ)
@@ -208,11 +169,33 @@ public theorem isPullback_SpecMap_includeRingHom :
     (AlgebraicGeometry.pullbackSpecIso_inv_fst _ _ _)
     (AlgebraicGeometry.pullbackSpecIso_inv_snd _ _ _)
 
-/-- **The standard chart of the Segre product is the product of the two standard opens.**  The two
-morphisms `DCAG.AlgebraicGeometry.SegreProdIso.chartProjLeft` and
-`DCAG.AlgebraicGeometry.SegreProdIso.chartProjRight` exhibit `D₊(x_i y_j)` as the fibre product
-of `D₊(x_i)` and `D₊(y_j)` over the terminal scheme. -/
-public theorem isPullback_chartProj :
+/-- In the chart coordinates the left chart map is the inclusion of the left tensor factor. -/
+private theorem includeLeftRingHom_comp_chartIso :
+    (Algebra.TensorProduct.includeLeftRingHom (R := ULift.{u} ℤ)
+        (A := MvPolynomial {k : Fin (n + 1) // k ≠ p.1} (ULift.{u} ℤ))
+        (B := MvPolynomial {l : Fin (m + 1) // l ≠ p.2} (ULift.{u} ℤ))).comp
+        (chartIso (ULift.{u} ℤ) p.1).toRingHom =
+      (segreChartTensorIso (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.1 p.2).toRingHom.comp
+        (chartMapLeft (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.1 p.2) :=
+  RingHom.ext fun z ↦ by
+    simpa using
+      (segreChartTensorIso_chartMapLeft (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.1 p.2 z).symm
+
+/-- In the chart coordinates the right chart map is the inclusion of the right tensor factor. -/
+private theorem includeRight_comp_chartIso :
+    (Algebra.TensorProduct.includeRight (R := ULift.{u} ℤ)
+        (A := MvPolynomial {k : Fin (n + 1) // k ≠ p.1} (ULift.{u} ℤ))
+        (B := MvPolynomial {l : Fin (m + 1) // l ≠ p.2} (ULift.{u} ℤ))).toRingHom.comp
+        (chartIso (ULift.{u} ℤ) p.2).toRingHom =
+      (segreChartTensorIso (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.1 p.2).toRingHom.comp
+        (chartMapRight (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.1 p.2) :=
+  RingHom.ext fun z ↦ by
+    simpa using
+      (segreChartTensorIso_chartMapRight (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.1 p.2 z).symm
+
+/-- The projections exhibit `D₊(x_i y_j)` as the fibre product of `D₊(x_i)` and `D₊(y_j)` over the
+terminal scheme. -/
+theorem isPullback_chartProj :
     IsPullback (chartProjLeft.{u} n m p) (chartProjRight.{u} n m p)
       (terminal.from (AlgebraicGeometry.Proj.basicOpen
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ))
@@ -222,27 +205,6 @@ public theorem isPullback_chartProj :
         (MvPolynomial.X p.2)).toScheme) := by
   have hterm : IsIso (terminal.from (Spec (CommRingCat.of (ULift.{u} ℤ)))) :=
     isIso_of_isTerminal specULiftZIsTerminal terminalIsTerminal _
-  have hringL : (Algebra.TensorProduct.includeLeftRingHom
-        (R := ULift.{u} ℤ)
-        (A := MvPolynomial {k : Fin (n + 1) // k ≠ p.1} (ULift.{u} ℤ))
-        (B := MvPolynomial {l : Fin (m + 1) // l ≠ p.2} (ULift.{u} ℤ))).comp
-        (chartIso (ULift.{u} ℤ) p.1).toRingHom =
-      (segreChartTensorIso (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.1 p.2).toRingHom.comp
-        (chartMapLeft (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.1 p.2) := by
-    refine RingHom.ext fun z => ?_
-    simpa using
-      (segreChartTensorIso_chartMapLeft (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.1 p.2 z).symm
-  have hringR : (Algebra.TensorProduct.includeRight
-        (R := ULift.{u} ℤ)
-        (A := MvPolynomial {k : Fin (n + 1) // k ≠ p.1} (ULift.{u} ℤ))
-        (B := MvPolynomial {l : Fin (m + 1) // l ≠ p.2} (ULift.{u} ℤ))).toRingHom.comp
-        (chartIso (ULift.{u} ℤ) p.2).toRingHom =
-      (segreChartTensorIso (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.1 p.2).toRingHom.comp
-        (chartMapRight (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.1 p.2) := by
-    refine RingHom.ext fun z => ?_
-    simpa using
-      (segreChartTensorIso_chartMapRight (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1))
-        p.1 p.2 z).symm
   refine (isPullback_SpecMap_includeRingHom.{u} n m p).of_iso
     (specIsoOfRingEquiv (segreChartTensorIso (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) p.1 p.2) ≪≫
       (AlgebraicGeometry.Proj.basicOpenIsoSpec
@@ -263,15 +225,13 @@ public theorem isPullback_chartProj :
       Category.assoc, Iso.inv_hom_id_assoc]
     simp only [← Category.assoc]
     rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp,
-      hringL]
+      includeLeftRingHom_comp_chartIso]
   · simp only [Iso.trans_hom, Iso.symm_hom, specIsoOfRingEquiv_hom, chartProjRight,
       Category.assoc, Iso.inv_hom_id_assoc]
     simp only [← Category.assoc]
     rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp,
-      hringR]
+      includeRight_comp_chartIso]
 
 end Chart
 
 end DCAG.AlgebraicGeometry.SegreProdIso
-
-end

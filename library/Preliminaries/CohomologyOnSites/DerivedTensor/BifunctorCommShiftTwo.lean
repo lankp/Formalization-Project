@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/BifunctorCommShiftTwo.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -407,7 +407,7 @@ instance derivedTensorBifunctor_isTriangulated_obj
 
 /-! ### Exactness in the first variable, at the canonical structure -/
 
-attribute [local instance] kFlatQ_isLocalization kFlatQuasiIso_hasLeftCalculusOfFractions
+attribute [local instance] kFlatQuasiIso_hasLeftCalculusOfFractions
   kFlatQ_mapArrow_essSurj
 
 /-- For each object `M` of `D(Mod(O))`, the functor `- ⊗^L_O M` is triangulated, for the
@@ -454,7 +454,7 @@ instance derivedTensorBifunctor_isTriangulated_flipObj
             (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))
             (ComplexShape.up ℤ)).inverseImage (kFlatComplexes X).ι)
           ((kFlatTensorToDerived X).flip.obj B)
-          (kFlatQ.{c, u, d} X ⋙
+          (kFlatQ.{c, u, u, d} X.O ⋙
             (derivedTensorBifunctor X).flip.obj (DerivedCategory.Q.obj B)) :=
         ⟨(Functor.associator _ _ _).symm ≪≫
           Functor.isoWhiskerRight
@@ -495,7 +495,7 @@ instance derivedTensorBifunctor_isTriangulated_flipObj
               (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))
               (ComplexShape.up ℤ)).inverseImage (kFlatComplexes X).ι)
             ((kFlatTensorToDerived X).flip.obj B)
-            (kFlatQ.{c, u, d} X ⋙
+            (kFlatQ.{c, u, u, d} X.O ⋙
               (derivedTensorBifunctor X).flip.obj (DerivedCategory.Q.obj B))).hom =
           (Functor.associator _ _ _).inv ≫
             Functor.whiskerRight
@@ -543,7 +543,7 @@ instance derivedTensorBifunctor_isTriangulated_flipObj
               (ComplexShape.up ℤ)).inverseImage (kFlatComplexes X).ι)
             ((kFlatTensorToDerived X).flip.obj B)
             ((kFlatTensorToDerived X).flip.obj B)
-            (kFlatQ.{c, u, d} X ⋙
+            (kFlatQ.{c, u, u, d} X.O ⋙
               (derivedTensorBifunctor X).flip.obj (DerivedCategory.Q.obj B))
             ((kFlatObjects.{c, u, u} X.O).ι ⋙
               DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhiR
@@ -563,7 +563,7 @@ instance derivedTensorBifunctor_isTriangulated_flipObj
                   (ComplexShape.up ℤ)).inverseImage (kFlatComplexes X).ι)
                 ((kFlatTensorToDerived X).flip.obj B)
                 ((kFlatTensorToDerived X).flip.obj B)
-                (kFlatQ.{c, u, d} X ⋙
+                (kFlatQ.{c, u, u, d} X.O ⋙
                   (derivedTensorBifunctor X).flip.obj (DerivedCategory.Q.obj B))
                 ((kFlatObjects.{c, u, u} X.O).ι ⋙
                   DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhiR
@@ -576,7 +576,7 @@ instance derivedTensorBifunctor_isTriangulated_flipObj
                 (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))
                 (ComplexShape.up ℤ)).inverseImage (kFlatComplexes X).ι)
               ((kFlatTensorToDerived X).flip.obj B)
-              (kFlatQ.{c, u, d} X ⋙
+              (kFlatQ.{c, u, u, d} X.O ⋙
                 (derivedTensorBifunctor X).flip.obj (DerivedCategory.Q.obj B))).hom ≫
             (Localization.Lifting.iso
               (ObjectProperty.complexSubcategoryQuotient (kFlatObjects.{c, u, u} X.O))
@@ -600,7 +600,7 @@ instance derivedTensorBifunctor_isTriangulated_flipObj
             (ComplexShape.up ℤ)).inverseImage (kFlatComplexes X).ι)
           ((kFlatTensorToDerived X).flip.obj B)
           ((kFlatTensorToDerived X).flip.obj B)
-          (kFlatQ.{c, u, d} X ⋙
+          (kFlatQ.{c, u, u, d} X.O ⋙
             (derivedTensorBifunctor X).flip.obj (DerivedCategory.Q.obj B))
           ((kFlatObjects.{c, u, u} X.O).ι ⋙
             DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhiR

@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Catenary/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
 public import Preliminaries.Topology.Dimension.Catenary
@@ -36,16 +38,12 @@ have the same length.
 
 universe u
 
-/-- Every finite-type `R`-algebra `C`, in the universe of `R`, has catenary prime spectrum. This
-is the second clause of Stacks Definition 00NL only, with no Noetherian condition on `R`; the
-source's notion is `Ring.IsUniversallyCatenaryNoetherian`, and
-`Ring.isUniversallyCatenaryNoetherian_iff_isNoetherianRing_and_isUniversallyCatenary` compares
-the two. -/
+/-- The prime spectrum of every `R`-algebra of finite type, in the universe of `R`, is a catenary
+space. The ring `R` need not be Noetherian; the notion of Stacks 00NL is
+`Ring.IsUniversallyCatenaryNoetherian`. -/
 def IsUniversallyCatenary (R : Type u) [CommRing R] : Prop :=
   ∀ (C : Type u) [CommRing C] [Algebra R C],
     Algebra.FiniteType R C → IrreducibleClosedsCodim.IsCatenarySpace (PrimeSpectrum C)
-
-@[expose] public section
 
 open TopologicalSpace
 
@@ -77,15 +75,15 @@ theorem isCatenaryOrder_of_orderIso {P Q : Type*} [PartialOrder P] [PartialOrder
   obtain ⟨hb, hm⟩ := hP (e.symm x) (e.symm y) (by simpa using hxy)
   refine ⟨?_, ?_⟩
   · obtain ⟨n, hn⟩ := hb
-    refine ⟨n, fun q hqhead hqlast => ?_⟩
-    have := hn (q.map e.symm (fun {a b} h => e.symm.lt_iff_lt.mpr h)) ?_ ?_
+    refine ⟨n, fun q hqhead hqlast ↦ ?_⟩
+    have := hn (q.map e.symm (fun {a b} h ↦ e.symm.lt_iff_lt.mpr h)) ?_ ?_
     · simpa using this
     · simp [LTSeries.head_map, hqhead]
     · simp [LTSeries.last_map, hqlast]
   · intro p q hphead hplast hqhead hqlast
     let f : SetRel.Hom {(a, b) : Q × Q | a ⋖ b} {(a, b) : P × P | a ⋖ b} :=
-      { toFun := fun w => e.symm w
-        map_rel' := fun {a b} h => (apply_covBy_apply_iff e.symm).mpr h }
+      { toFun := fun w ↦ e.symm w
+        map_rel' := fun {a b} h ↦ (apply_covBy_apply_iff e.symm).mpr h }
     have hpm := hm (p.map f) (q.map f) ?_ ?_ ?_ ?_
     · simpa using hpm
     · rw [RelSeries.head_map, hphead]; rfl
@@ -100,17 +98,17 @@ private theorem isCatenaryOrder_orderDual_of {P : Type*} [PartialOrder P]
   obtain ⟨hb, hm⟩ := hd (OrderDual.ofDual y) (OrderDual.ofDual x) (by exact hxy)
   refine ⟨?_, ?_⟩
   · obtain ⟨n, hn⟩ := hb
-    refine ⟨n, fun q hqhead hqlast => ?_⟩
-    have hh := hn (q.reverse.map { toFun := fun w => OrderDual.ofDual w, map_rel' := fun {a b} h
-        => h }) ?_ ?_
+    refine ⟨n, fun q hqhead hqlast ↦ ?_⟩
+    have hh := hn (q.reverse.map { toFun := fun w ↦ OrderDual.ofDual w, map_rel' := fun {a b} h
+        ↦ h }) ?_ ?_
     · simpa using hh
     · rw [RelSeries.head_map, RelSeries.head_reverse, hqlast]; rfl
     · rw [RelSeries.last_map, RelSeries.last_reverse, hqhead]; rfl
   · intro p q hphead hplast hqhead hqlast
     have hpm := hm
-      (p.reverse.map { toFun := fun w => OrderDual.ofDual w, map_rel' := fun {a b} h =>
+      (p.reverse.map { toFun := fun w ↦ OrderDual.ofDual w, map_rel' := fun {a b} h ↦
           toDual_covBy_toDual_iff.mp h })
-      (q.reverse.map { toFun := fun w => OrderDual.ofDual w, map_rel' := fun {a b} h =>
+      (q.reverse.map { toFun := fun w ↦ OrderDual.ofDual w, map_rel' := fun {a b} h ↦
           toDual_covBy_toDual_iff.mp h }) ?_ ?_ ?_ ?_
     · simpa using hpm
     · rw [RelSeries.head_map, RelSeries.head_reverse, hplast]; rfl
@@ -121,7 +119,7 @@ private theorem isCatenaryOrder_orderDual_of {P : Type*} [PartialOrder P]
 /-- `IsCatenaryOrder` is self-dual: a partial order is catenary iff its order dual is. -/
 theorem isCatenaryOrder_orderDual_iff {P : Type*} [PartialOrder P] :
     IsCatenaryOrder Pᵒᵈ ↔ IsCatenaryOrder P :=
-  ⟨fun hd => isCatenaryOrder_orderDual_of (P := Pᵒᵈ) hd, isCatenaryOrder_orderDual_of⟩
+  ⟨fun hd ↦ isCatenaryOrder_orderDual_of (P := Pᵒᵈ) hd, isCatenaryOrder_orderDual_of⟩
 
 /-- A commutative ring `R` is catenary if and only if the poset of irreducible closed subsets of
 `PrimeSpectrum R` is a catenary order. -/
@@ -129,12 +127,10 @@ theorem isCatenaryOrder_orderDual_iff {P : Type*} [PartialOrder P] :
 theorem isCatenaryRing_iff_isCatenarySpace_primeSpectrum (R : Type*) [CommRing R] :
     IsCatenaryRing R ↔ IsCatenaryOrder (IrreducibleCloseds (PrimeSpectrum R)) :=
   let e := PrimeSpectrum.pointsEquivIrreducibleCloseds R
-  ⟨fun h => isCatenaryOrder_orderDual_iff.mp (isCatenaryOrder_of_orderIso e h),
-    fun h => isCatenaryOrder_of_orderIso e.symm (isCatenaryOrder_orderDual_iff.mpr h)⟩
+  ⟨fun h ↦ isCatenaryOrder_orderDual_iff.mp (isCatenaryOrder_of_orderIso e h),
+    fun h ↦ isCatenaryOrder_of_orderIso e.symm (isCatenaryOrder_orderDual_iff.mpr h)⟩
 
 end Catenary
-
-@[expose] public section
 
 /-- A `PrimeChain p q` is a finite strictly increasing chain of prime ideals
 `p = p_0 ⊊ p_1 ⊊ ... ⊊ p_e = q`, encoded as an `LTSeries` on `PrimeSpectrum R`
@@ -164,8 +160,4 @@ def IsMaximal (c : PrimeChain R p q) : Prop :=
 
 end PrimeChain
 
-@[expose] public section
-
 open Order TopologicalSpace
-
-@[expose] public section

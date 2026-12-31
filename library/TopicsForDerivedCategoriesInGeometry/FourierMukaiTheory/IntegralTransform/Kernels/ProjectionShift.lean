@@ -13,9 +13,9 @@ public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import Mathlib.CategoryTheory.Shift.CommShift
 public import Mathlib.CategoryTheory.Shift.CommShiftTwo
 public import Preliminaries.Categories.Shift.DetectingCommShift
-public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackTensorFlipCommShift
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackTensorCommShift
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
-public import Preliminaries.CohomologyOnSites.Monoidal.DerivedTensorReseatConstraints
+public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalMonoidalStructure
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorComparisonOneVariable
 public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidal
 public import Preliminaries.MoreOnAlgebra.TotalComplexTransportShift

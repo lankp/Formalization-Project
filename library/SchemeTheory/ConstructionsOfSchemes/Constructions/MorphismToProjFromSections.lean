@@ -2,78 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/MorphismToProjFromSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjAwayLift
 public import SchemeTheory.ConstructionsOfSchemes.MorphismsIntoProj
 
 /-!
 # The chart morphism into a standard open of `Proj`
 
-Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring, let `f ∈ 𝒜 d` with `d > 0`, and let `X` be a scheme
-with an open `U`. The projective standard open `D₊(f) ⊆ Proj 𝒜` is affine, with ring of sections
-the degree-zero localization `A_{(f)}`
-(`AlgebraicGeometry.Proj.basicOpenIsoSpec`), so a morphism `U ⟶ D₊(f)` is the same thing as a
-ring map `A_{(f)} →+* Γ(X, U)`. This file turns such a ring map — presented as the degreewise
-family `DCAG.MorphismToProj.HomogeneousRatios` of the sibling file — into the morphism, and
-records its effect on sections.
-
-This is step 1 of the proof of [Stacks, Tag 01N8] with its module-theoretic input abstracted
-away. There `U` is the nonvanishing locus `Y_{ψ(f)}` of the section `ψ(f)` of the invertible
-sheaf `L`, and the family of ratios is `a ↦ ψ(a) / ψ(f) ^ n`, well defined because a nonvanishing
-section trivializes an invertible sheaf ([Stacks, Tag 01CY]). Nothing about `L` is needed to build
-the morphism once that family is in hand, which is why the two halves are separated.
+Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring, let `f ∈ 𝒜 d` with `d > 0`, and let `X` be a scheme with
+an open `U`. A ring map `A_{(f)} →+* Γ(X, U)`, given by a family
+`DCAG.MorphismToProj.HomogeneousRatios`, determines a morphism `U ⟶ D₊(f)` ([Stacks, Tag 01N8],
+first step).
 
 ## Main definitions
 
-* `DCAG.MorphismToProj.HomogeneousRatios.toSpecAway`: the morphism `U ⟶ Spec A_{(f)}`, namely
-  `U ⟶ Spec Γ(X, U)` followed by `Spec` of the ring map.
-* `DCAG.MorphismToProj.HomogeneousRatios.chart`: **the chart morphism `U ⟶ D₊(f)`.**
-* `DCAG.MorphismToProj.HomogeneousRatios.chartToProj`: the same morphism read into `Proj 𝒜`,
-  through the open immersion `AlgebraicGeometry.Proj.awayι`.
+* `DCAG.MorphismToProj.HomogeneousRatios.toSpecAway`: The morphism `U ⟶ Spec A_{(f)}` of a family of
+  homogeneous ratios: the canonical morphism `U ⟶ Spec Γ(X, U)` followed by `Spec` of the induced
+  ring map.
+* `DCAG.MorphismToProj.HomogeneousRatios.chart`: The chart morphism `U ⟶ D₊(f)` of a family of
+  homogeneous ratios.
+* `DCAG.MorphismToProj.HomogeneousRatios.chartToProj`: The chart morphism as a morphism to `Proj 𝒜`.
 
 ## Main results
 
-* `DCAG.MorphismToProj.HomogeneousRatios.chart_ι`: the chart morphism followed by the inclusion
-  of `D₊(f)` is `chartToProj`, so it does factor through the standard open. This is the clause
-  of [Stacks, Tag 01N8] that pins down *which* morphism has been built.
-* `DCAG.MorphismToProj.HomogeneousRatios.toDegreeOpen`: the chart morphism read into the
-  degree `d` open `U_d`, which is the target the pair of [Stacks, Tag 01N8] is indexed by, with
-  `DCAG.MorphismToProj.HomogeneousRatios.toProj_toDegreeOpen` identifying the two readings.
-* `DCAG.MorphismToProj.HomogeneousRatios.toSpecAway_appTop`: the effect of `toSpecAway` on
-  global sections is the ring map, up to the canonical isomorphisms. With
-  `DCAG.ProjGlobalSectionsAppTop.away_ringHom_ext` this is what identifies a competing morphism
-  with this one.
-* `DCAG.MorphismToProj.HomogeneousRatios.homOfLE_toSpecAway`: **two charts whose ring maps are
-  compatible with restriction agree on the smaller open.** This is the input the gluing step of
-  [Stacks, Tag 01N8] consumes.
-
-## Implementation notes
-
-**Why the target is `Spec A_{(f)}` and not `D₊(f)` from the start.** The identification of `D₊(f)`
-with `Spec A_{(f)}` needs `f` homogeneous of positive degree, and it is Mathlib's
-`AlgebraicGeometry.Proj.basicOpenIsoSpec`; its inverse composed with the inclusion of the standard
-open is exactly `AlgebraicGeometry.Proj.awayι`. Factoring the construction through
-`Spec A_{(f)}` therefore lets `chart_ι` be a definitional unfolding rather than a computation, and
-it is the shape in which Mathlib's own `AlgebraicGeometry.Proj.toBasicOpenOfGlobalSections` is
-built.
-
-**No hypothesis relating `U` to `f` is needed here.** In the source, `U` is the nonvanishing locus
-of `ψ(f)` and the equality `φ ⁻¹ᵁ D₊(f) = Y_{ψ(f)}` is part of the conclusion. That equality is a
-statement about the *glued* morphism on all of `Y`, not about one chart; on a single chart there is
-nothing to say, because the chart morphism lands in `D₊(f)` by construction
-(`chartToProj_base_mem`). Accordingly this file assumes nothing about `U`, and the sheaf-theoretic
-hypotheses enter only when the family of ratios is produced.
-
-**The degreewise form of the compatibility square.** Where this file is consumed, the square of
-[Stacks, Tag 01N8] is to be stated degreewise — one equation for each `n` and each homogeneous
-`x` of Veronese degree `n` — rather than as a single equality of graded ring maps. The two are the
-same statement: a graded ring map is its family of components, so equality of two such maps
-unfolds definitionally to equality in every degree, and the source itself writes the square
-degreewise in its uniqueness argument. No reformulation is being asserted.
+* `DCAG.MorphismToProj.HomogeneousRatios.chart_ι`: The chart morphism factors the morphism into
+  `Proj 𝒜` through `D₊(f)`.
+* `DCAG.MorphismToProj.HomogeneousRatios.toDegreeOpen`: The chart morphism `U ⟶ D₊(f)` as a morphism
+  to `U_d`.
+* `DCAG.MorphismToProj.HomogeneousRatios.toSpecAway_appTop`: On global sections the morphism
+  `toSpecAway` is the ring map `lift`.
+* `DCAG.MorphismToProj.HomogeneousRatios.homOfLE_toSpecAway`: If `U'` is an open in `U` and the ring
+  map of `R'` is that of `R` followed by restriction of sections, then the morphism of `R'` is the
+  restriction of that of `R`.
 
 ## References
 
@@ -94,27 +62,24 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
   {𝒜 : ℕ → σ} [GradedRing 𝒜] {d : ℕ} {f : A} {hf : f ∈ 𝒜 d}
   {X : Scheme.{u}} {U : X.Opens} (R : HomogeneousRatios 𝒜 hf ↥Γ(X, U)) (hd : 0 < d)
 
-/-- The morphism `U ⟶ Spec A_{(f)}` attached to a family of homogeneous ratios: the canonical
-morphism `U ⟶ Spec Γ(X, U)` followed by `Spec` of the induced ring map. -/
+/-- The morphism `U ⟶ Spec A_{(f)}` of a family of homogeneous ratios: the canonical morphism `U ⟶
+Spec Γ(X, U)` followed by `Spec` of the induced ring map. -/
 def toSpecAway : U.toScheme ⟶ Spec (CommRingCat.of (Away 𝒜 f)) :=
   U.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (R.lift hd))
 
-/-- **The chart morphism `U ⟶ D₊(f)`** attached to a family of homogeneous ratios, through the
-identification of the standard open `D₊(f)` with `Spec A_{(f)}`. -/
+/-- The chart morphism `U ⟶ D₊(f)` of a family of homogeneous ratios. -/
 def chart : U.toScheme ⟶ (Proj.basicOpen 𝒜 f).toScheme :=
   R.toSpecAway hd ≫ (Proj.basicOpenIsoSpec 𝒜 f hf hd).inv
 
-/-- The chart morphism read as a morphism into `Proj 𝒜`. -/
+/-- The chart morphism as a morphism to `Proj 𝒜`. -/
 def chartToProj : U.toScheme ⟶ Proj 𝒜 :=
   R.toSpecAway hd ≫ Proj.awayι 𝒜 f hf hd
 
-/-- **The chart morphism factors the morphism into `Proj 𝒜` through `D₊(f)`.** -/
+/-- The chart morphism factors the morphism into `Proj 𝒜` through `D₊(f)`. -/
 @[reassoc] theorem chart_ι : R.chart hd ≫ (Proj.basicOpen 𝒜 f).ι = R.chartToProj hd := by
   rw [chart, chartToProj, Category.assoc, Proj.basicOpenIsoSpec_inv_ι]
 
-/-- **The effect of the chart morphism on global sections is the given ring map.** Composed with
-the canonical isomorphism `Γ(Spec A_{(f)}, ⊤) ≅ A_{(f)}` and with the identification of
-`Γ(U.toScheme, ⊤)` with `Γ(X, U)`, the map `Scheme.Hom.appTop` of `toSpecAway` is `lift`. -/
+/-- On global sections the morphism `toSpecAway` is the ring map `lift`. -/
 theorem toSpecAway_appTop :
     (Scheme.ΓSpecIso (CommRingCat.of (Away 𝒜 f))).inv ≫ (R.toSpecAway hd).appTop
       = CommRingCat.ofHom (R.lift hd) ≫ U.topIso.inv := by
@@ -123,9 +88,7 @@ theorem toSpecAway_appTop :
 
 /-! ### Alignment with the uniqueness half -/
 
-/-- **The chart morphism read as a morphism into `U_d`.** The standard open `D₊(f)` of a
-homogeneous `f` of degree `d` lies in the degree `d` open `U_d`, so the chart morphism factors
-through `U_d`. This is the target the pair of Stacks Tag 01N8 is indexed by. -/
+/-- The chart morphism `U ⟶ D₊(f)` as a morphism to `U_d`. -/
 def toDegreeOpen :
     U.toScheme ⟶ (AlgebraicGeometry.Proj.degreeOpen 𝒜 d).toScheme :=
   R.chart hd ≫ (AlgebraicGeometry.Proj 𝒜).homOfLE
@@ -141,17 +104,8 @@ theorem toProj_toDegreeOpen :
 
 /-! ### Compatibility with restriction -/
 
-/-- **Charts built from ring maps compatible with restriction agree on the smaller open.** If `U'`
-is an open inside `U` and the ring map of `R'` is the ring map of `R` followed by restriction of
-sections, then the morphism of `R'` is the morphism of `R` restricted along the inclusion.
-
-This is the compatibility that lets the charts of [Stacks, Tag 01N8] be glued: for two elements
-`f, f'` of `S_d` the two charts, restricted to the overlap `Y_{ψ(f)} ⊓ Y_{ψ(f')}`, are built from
-restrictions of the ratio families, so this reduces their agreement there to an identity of ring
-maps out of `A_{(f)}` — which `DCAG.ProjGlobalSectionsAppTop.away_ringHom_ext` checks on the
-fractions `a / f ^ n` alone. The whole proof is
-`AlgebraicGeometry.Scheme.Opens.toSpecΓ_SpecMap_presheaf_map`, the naturality of `U ⟶ Spec Γ(X, U)`
-in `U`. -/
+/-- If `U'` is an open in `U` and the ring map of `R'` is that of `R` followed by restriction of
+sections, then the morphism of `R'` is the restriction of that of `R`. -/
 theorem homOfLE_toSpecAway {U' : X.Opens} (h : U' ≤ U)
     (R' : HomogeneousRatios 𝒜 hf ↥Γ(X, U'))
     (hlift : R'.lift hd
@@ -162,5 +116,3 @@ theorem homOfLE_toSpecAway {U' : X.Opens} (h : U' ≤ U)
     hlift, CommRingCat.ofHom_comp, CommRingCat.ofHom_hom]
 
 end DCAG.MorphismToProj.HomogeneousRatios
-
-end

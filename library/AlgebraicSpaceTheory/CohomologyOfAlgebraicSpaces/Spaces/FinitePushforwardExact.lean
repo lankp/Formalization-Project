@@ -2,71 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FinitePushforwardExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralUniversallyClosed
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteCriteriaRepresentable03ZQ
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardPreservesEpi
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.RepresentedIntegralPushforwardEpi
-import Preliminaries.Tags.EgaSgaAttribute
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Finite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteCriteriaRepresentable03ZQ
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralUniversallyClosed
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardPreservesEpi
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleToposMorphism
+public import Mathlib.AlgebraicGeometry.Morphisms.FlatRank
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.AlgebraicGeometry.Sites.Representability
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Limits.Types.ColimitTypeFiltered
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
+public import Preliminaries.ModulesOnSites.Sites.Topos.AbelianPushforwardExact
 
 /-!
-# Stacks 0A4K for a finite morphism of algebraic spaces
-
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`.  Stacks 0A4K says that for `f` *integral* — "integral (for example finite)" — the
-direct image on the abelian sheaves of the small étale sites is exact and its positive-degree
-higher direct images vanish.  Both conclusions are proved here **for `f` finite**, with the
-finiteness as the only hypothesis.
-
-## Main results
-
-* this module's exactness results use `AlgebraicGeometry.Space.IsFinite.isIntegralHom` of
-  `AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralUniversallyClosed` — a finite
-  morphism is
-  integral.
-* `AlgebraicGeometry.Space.smallEtalePushforward_preservesEpimorphisms_of_isFinite` is
-  **Stacks 04C2, part (1), for a finite morphism of algebraic spaces**: the small étale direct
-  image of sheaves of sets transforms surjections into surjections.
-
-## Implementation notes
-
-**The finite case and the integral case.**  The reduction
-`AlgebraicGeometry.Space.smallEtalePushforward_preservesEpimorphisms_of_etaleCover` replaces `f`
-by its base change along a scheme atlas of `Y`, and
-`AlgebraicGeometry.Space.representedSmallEtalePushforward_preservesEpimorphisms` settles that
-base change once its *source* is representable too.  Representability of the source is supplied
-here by `AlgebraicGeometry.Space.relativelyRepresentable_of_isFinite`, which is Stacks 03ZQ,
-condition (2) implies condition (1), **for finite morphisms**.  The same reduction runs for an
-integral morphism, with `AlgebraicGeometry.Space.isIntegralHom_iff_representable` in place of
-that witness, and the integral case of Stacks 0A4K — the full statement of the tag — is
-`AlgebraicGeometry.Space.smallEtaleAbelianPushforward_exact_of_isIntegralHom` and
-`AlgebraicGeometry.Space.smallEtaleAbelianPushforward_rightDerivedPlus_isZero_of_isIntegralHom`
-in `StacksFrontier.AlgebraicGeometry.Spaces.IntegralPushforwardExact`.  The declarations below
-keep the finite hypothesis under which they were proved; nothing here narrows "integral"
-silently.
-
-**The representable base change is taken from the representability witness, not from a chosen
-fibre product.**  `AlgebraicGeometry.Space.relativelyRepresentable_of_isFinite` applied to the
-atlas `a : yoneda.obj T ⟶ Y` already produces an object `P` of the site, a morphism `s : P ⟶ T`
-and a Cartesian square over `f` and `a`.  Using that square rather than
-`CategoryTheory.Limits.pullback f a` makes the base change *literally* the represented morphism
-`yoneda.map s`, so no transport along an isomorphism of algebraic spaces is needed and
-`AlgebraicGeometry.Space.SmallEtale.congr` does not appear.
-
-**Integrality of the representing morphism of schemes** is read off the represented base changes
-of `yoneda.map s` at the identity square `CategoryTheory.IsPullback.id_horiz`, which is the only
-place where the second component of `CategoryTheory.MorphismProperty.relative` is used.
+# The direct image along a finite morphism preserves surjections
 
 ## References
 
-* [Stacks Project, Tag 0A4K](https://stacks.math.columbia.edu/tag/0A4K)
 * [Stacks Project, Tag 04C2](https://stacks.math.columbia.edu/tag/04C2)
-* [Stacks Project, Tag 03ZQ](https://stacks.math.columbia.edu/tag/03ZQ)
-* [Stacks Project, Tag 03ZP](https://stacks.math.columbia.edu/tag/03ZP)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
 -/
 
 @[expose] public section
@@ -81,18 +43,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Stacks 04C2, part (1), for a finite morphism of algebraic spaces.** The small étale
-direct image of sheaves of sets along a finite morphism of algebraic spaces over `S` transforms
-surjections into surjections.
-
-A scheme atlas `a : yoneda.obj T ⟶ Y` of the target is chosen, and the base change of `f` along
-it is taken from the representability witness of
-`AlgebraicGeometry.Space.relativelyRepresentable_of_isFinite`: that produces an object `P` of
-the site, a morphism `s : P ⟶ T` and a Cartesian square exhibiting `yoneda.map s` as the base
-change.  Its underlying morphism of schemes is finite, hence integral, so
-`AlgebraicGeometry.Space.representedSmallEtalePushforward_preservesEpimorphisms` applies, and
-`AlgebraicGeometry.Space.smallEtalePushforward_preservesEpimorphisms_of_etaleCover` carries the
-conclusion back to `f`. -/
+/-- The direct image of sheaves of sets on small étale sites along a finite morphism preserves
+epimorphisms. -/
 theorem smallEtalePushforward_preservesEpimorphisms_of_isFinite
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsFinite B S hS f.hom) :
     Functor.PreservesEpimorphisms (smallToposMorphism B S hS f).pushforward := by
@@ -127,5 +79,3 @@ theorem smallEtalePushforward_preservesEpimorphisms_of_isFinite
     (representedSmallEtalePushforward_preservesEpimorphisms B S hS s hsrep hintS)
 
 end AlgebraicGeometry.Space
-
-end

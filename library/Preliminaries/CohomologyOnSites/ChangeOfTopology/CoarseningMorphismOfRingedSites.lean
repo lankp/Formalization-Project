@@ -1,219 +1,157 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/CoarseningMorphismOfRingedSites.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/CoarseningMorphismOfRingedSites.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/CoarseningDerivedEquivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; the statements on the morphism of
+ringed sites of two files; docstrings.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.Unique
-public import Preliminaries.SitesAndSheaves.MorphismOfSites
-public import Preliminaries.ModulesOnSites.CoarserTopology
-public import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+public import AlgebraicSpaceTheory.SimplicialSpaces.Sites.FlatIsomorphism
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.PullbackPushforwardAdjunction
+public import Preliminaries.CohomologyOnSites.ChangeOfTopology.WeakSerreAcrossTopologies
 public import Preliminaries.CohomologyOnSites.DerivedPushforward.AdjunctionForRingedTopoi
-public import Preliminaries.CohomologyOnSites.HigherDirectImage.ModuleHigherDirectImageSheafification
+public import Preliminaries.ModulesOnSites.CoarserTopology
+public import Preliminaries.ModulesOnSites.FlatMorphisms.PullbackExactness
+public import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+public import Preliminaries.SitesAndSheaves.PushforwardFullyFaithful
 
 /-!
-# Coarsening a topology as a morphism of ringed sites
+# The morphism of ringed sites to a coarser topology
 
-Let `(C, J, 𝒪)` be a ringed site and let `J' ≤ J` be a coarser topology on `C`. Then `𝒪` is a
-sheaf for `J'` as well, so `(C, J', 𝒪)` is again a ringed site, and the identity functor of `C`
-presents a morphism of ringed sites
-
-`ε : (C_J, 𝒪) ⟶ (C_{J'}, 𝒪)`
-
-whose structure map is the identity. This file builds `ε`, identifies its direct and inverse
-images of sheaves of modules with `SheafOfModules.ofLE` and `SheafOfModules.sheafifyOfLE`, and
-uses the universal property of the derived direct image `Rε_*` in the `SheafOfModules.ofLE`
-spelling, which is the one in which the higher direct images of a coarsening are computed.
+Let `(C, J, O)` be a ringed site and `J' ≤ J` a coarser topology on `C`. Then `O` is a sheaf for
+`J'`, and the identity of `C` defines a morphism of ringed sites `ε : (C, J, O) ⟶ (C, J', O)`. Its
+direct image `ε_*` reads a sheaf of modules for `J` as one for `J'`, its inverse image `ε^*` is the
+sheafification for `J`, and it is flat.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.isMorphismOfSites_id_of_le`: the identity functor is a morphism of
-  sites from a topology to any coarser one.
-* `AlgebraicGeometry.RingedSite.coarseningHom`: the morphism of ringed sites `ε`.
-* `AlgebraicGeometry.RingedSite.pushforwardToposCoarseningHomIso`: `ε_*` is
-  `SheafOfModules.ofLE`.
-* `AlgebraicGeometry.RingedSite.pullbackToposCoarseningHomIso`: `ε^*` is
-  `SheafOfModules.sheafifyOfLE`.
+* `AlgebraicGeometry.RingedSite.coarseningHom`: the morphism `ε`.
+* `AlgebraicGeometry.RingedSite.pushforwardToposCoarseningHomIso`,
+  `AlgebraicGeometry.RingedSite.pullbackToposCoarseningHomIso`: its direct and inverse image.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.preservesFiniteLimits_pullbackTopos_coarseningHom` and
-  `preservesFiniteColimits_pullbackTopos_coarseningHom`: `ε^*` is exact, so the derived pullback
-  `Lε^*` exists
-  (`AlgebraicGeometry.RingedSite.hasLeftDerivedFunctor_pullbackOnHomotopy_coarseningHom`).
-* `DCAG.Cohomology.CompareTopologies.isZero_homology_derivedPushforwardCoarsening_obj`:
-  `Hᵖ(Rε_*(M[0])) = 0` whenever the cohomology `H^p_J(U, M)` vanishes on a family of objects
-  which `J'`-covers every object of `C`.
-
-## Implementation notes
-
-The two coherence isomorphisms which separate `ε_*` from `SheafOfModules.ofLE` — restriction
-along `Functor.op (𝟭 C)` on the site, and restriction of scalars along the identity of the
-presheaf of rings — are both the identity: `Functor.op (𝟭 C)` is the identity functor of `Cᵒᵖ`
-and restriction of scalars along an identity ring map does not change a module. So the two
-functors have the same values on the nose and the comparison is the identity natural
-transformation. The two `rfl` lemmas `pushforwardTopos_coarseningHom_obj_val` and
-`pushforwardTopos_coarseningHom_map_val` record this.
-
-The inverse image is not definitional: `AlgebraicGeometry.RingedToposSiteHom.pullbackTopos` is a
-*chosen* left adjoint of the direct image, so it is identified with
-`SheafOfModules.sheafifyOfLE` by uniqueness of left adjoints, transported along the direct-image
-comparison.
+* `AlgebraicGeometry.RingedSite.isFlatMapULift_fSharp_auxHomH_coarseningHom`: `ε` is flat.
 
 ## References
 
-* [Stacks Project, Tag 00X1](https://stacks.math.columbia.edu/tag/00X1)
-* [Stacks Project, Tag 03AD](https://stacks.math.columbia.edu/tag/03AD)
-* [Stacks Project, Tag 072W](https://stacks.math.columbia.edu/tag/072W)
-* [Stacks Project, Tag 07A6](https://stacks.math.columbia.edu/tag/07A6)
+* [Stacks Project, Tag 07A8](https://stacks.math.columbia.edu/tag/07A8)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open DCAG.Cohomology.DerivedPullbackPushforwardAdjunction
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 universe u
 
-namespace CategoryTheory.Functor
-
 attribute [local instance] reflectsLimits_of_reflectsIsomorphisms in
-/-- **The identity functor is a morphism of sites from a topology to any coarser one.** It is
-continuous because a `J'`-covering sieve is a `J`-covering sieve, and the functor it induces on
-sheaves of sets is left exact because the identity functor is representably flat. -/
-theorem isMorphismOfSites_id_of_le {C : Type u} [SmallCategory C]
-    (J J' : GrothendieckTopology C) (h : J' ≤ J) :
-    (𝟭 C).IsMorphismOfSites J' J := by
+/-- The identity functor is a morphism of sites from a topology to a coarser one. -/
+theorem CategoryTheory.Functor.isMorphismOfSites_id_of_le {C : Type u} [SmallCategory C]
+    (J J' : GrothendieckTopology C) (h : J' ≤ J) : (𝟭 C).IsMorphismOfSites J' J := by
   have := Functor.isContinuous_id_of_le J' J h
   rw [Functor.isMorphismOfSites_iff_preservesFiniteLimits]
   exact Functor.sheafPullbackConstruction.preservesFiniteLimits (𝟭 C) (Type u) J' J
 
-end CategoryTheory.Functor
-
 namespace AlgebraicGeometry.RingedSite
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
+  AlgebraicGeometry.SheafOfModules.isRightAdjoint_sheafPushforwardContinuous_commRingCat
 
 variable (S : RingedSite.{u, u, u}) {J' : GrothendieckTopology S.C} (h : J' ≤ S.J)
 
-/-- **The comparison morphism of ringed sites of a topology and a coarser one.** The underlying
-functor is the identity of `C`, which is a morphism of sites from `J'` to `J`, and the structure
-map is the identity of `𝒪`, which is a sheaf for both topologies. -/
+/-- The morphism of ringed sites `ε : (C, J, O) ⟶ (C, J', O)` for a coarser topology `J'`. -/
 def coarseningHom : RingedSite.Hom S (S.ofLe h) where
   u := 𝟭 S.C
   isMorphismOfSites := Functor.isMorphismOfSites_id_of_le S.J J' h
   fsharp := 𝟙 _
 
-/-- The underlying functor of `ε` is the identity functor of `C`. -/
+/-- The functor of categories of `ε` is the identity. -/
 @[simp]
 theorem coarseningHom_u : (S.coarseningHom h).u = 𝟭 S.C := rfl
 
-/-- **`ε_*` is `SheafOfModules.ofLE`.** Both read a `J`-sheaf of modules as a `J'`-sheaf of
-modules with the same underlying presheaf of modules: the direct image inserts restriction along
-`Functor.op (𝟭 C)` and restriction of scalars along the identity of the presheaf of rings, and
-both of those are the identity. -/
+/-- The direct image `ε_*` reads a sheaf of modules for `J` as one for `J'`. -/
 def pushforwardToposCoarseningHomIso :
     (S.coarseningHom h).toRingedToposSiteHom.pushforwardTopos ≅
-      SheafOfModules.ofLE.{u, u, u, u} h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) :=
+      SheafOfModules.ofLE.{u, u, u, u} h (ringSheaf S.O) :=
   Iso.refl _
 
-section Pullback
+/-- The functor `ε_*` is additive. -/
+instance additive_pushforwardTopos_coarseningHom :
+    (S.coarseningHom h).toRingedToposSiteHom.pushforwardTopos.Additive :=
+  DCAG.Cohomology.ModuleHigherDirectImage.additive_ofLE.{u, u, u, u} h (ringSheaf S.O)
+
+/-- If every object of `C` has a `J'`-covering by objects `U` with `H^p(U, M) = 0`, then
+`R^p ε_* M = 0`. -/
+theorem isZero_rightDerived_pushforwardTopos_coarseningHom_obj
+    [HasSheafify S.J AddCommGrpCat.{u}] [S.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [HasSheafify J' AddCommGrpCat.{u}] [J'.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [EnoughInjectives (SheafOfModules.{u} (ringSheaf S.O))]
+    [J'.HasSheafCompose (forget AddCommGrpCat.{u})] (p : ℕ)
+    (M : SheafOfModules.{u} (ringSheaf S.O)) (B : Set S.C)
+    (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
+    (hvan : ∀ U : S.C, B U →
+      IsZero (DCAG.Cohomology.moduleCohomology (ringSheaf S.O) U p M)) :
+    IsZero (((S.coarseningHom h).toRingedToposSiteHom.pushforwardTopos.rightDerived p).obj M) :=
+  DCAG.Cohomology.ModuleHigherDirectImage.isZero_rightDerived_ofLE_obj.{u, u, u, u} h
+    (ringSheaf S.O) p M B hB hvan
+
+/-- The morphism `ε^{-1} O ⟶ O` is an isomorphism. -/
+theorem isIso_fSharp_auxHomH_coarseningHom :
+    IsIso (DCAG.PullbackFactorization.auxHomH
+      (S.coarseningHom h).toRingedToposSiteHom).fSharp := by
+  have : (𝟭 S.C).IsContinuous J' S.J := Functor.isContinuous_id_of_le J' S.J h
+  let adj := (𝟭 S.C).sheafAdjunctionContinuous CommRingCat.{u} J' S.J
+  have : IsIso adj.counit := Functor.isIso_counit_of_fullyFaithful_leftAdjoint CommRingCat.{u}
+    (𝟭 S.C) Adjunction.id J' S.J _
+  have h' : (DCAG.PullbackFactorization.auxHomH
+      (S.coarseningHom h).toRingedToposSiteHom).fSharp = adj.counit.app S.O := by
+    change (adj.homEquiv _ _).symm (𝟙 _) = _
+    rw [Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id, Category.id_comp]
+  rw [h']
+  exact NatIso.isIso_app_of_isIso _ _
+
+/-- The morphism `ε` is flat. -/
+theorem isFlatMapULift_fSharp_auxHomH_coarseningHom :
+    SheafOfModules.IsFlatMapULift.{u, u, u} (DCAG.PullbackFactorization.auxHomH
+      (S.coarseningHom h).toRingedToposSiteHom).fSharp :=
+  have := S.isIso_fSharp_auxHomH_coarseningHom h
+  SheafOfModules.isFlatMap_of_isIso ((AlgebraicGeometry.SheafOfModules.sheafULift _).map
+    (DCAG.PullbackFactorization.auxHomH (S.coarseningHom h).toRingedToposSiteHom).fSharp)
 
 variable [HasSheafify S.J AddCommGrpCat.{u}] [S.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **`ε^*` is `SheafOfModules.sheafifyOfLE`**, the `J`-sheafification of the underlying presheaf
-of modules. The inverse image is a chosen left adjoint of `ε_*`, and `SheafOfModules.ofLE` has
-`SheafOfModules.sheafifyOfLE` as a left adjoint, so the two agree by uniqueness of left
-adjoints. -/
+/-- The inverse image `ε^*` is the sheafification for `J`. -/
 def pullbackToposCoarseningHomIso :
     (S.coarseningHom h).toRingedToposSiteHom.pullbackTopos ≅
-      SheafOfModules.sheafifyOfLE.{u, u, u, u} h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) :=
+      SheafOfModules.sheafifyOfLE.{u, u, u, u} h (ringSheaf S.O) :=
   Adjunction.leftAdjointUniq
     (S.coarseningHom h).toRingedToposSiteHom.pullbackPushforwardAdjunctionTopos
-    ((SheafOfModules.sheafifyOfLEAdjunction.{u, u, u, u} h
-        (DCAG.SheafOfModules.Tensor.ringSheaf S.O)).ofNatIsoRight
+    ((SheafOfModules.sheafifyOfLEAdjunction.{u, u, u, u} h (ringSheaf S.O)).ofNatIsoRight
       (S.pushforwardToposCoarseningHomIso h).symm)
 
-/-- `ε^*` preserves finite limits: it forgets to the underlying presheaf of modules and then
-`J`-sheafifies, and both steps are left exact. -/
+/-- The functor `ε^*` preserves finite limits. -/
 instance preservesFiniteLimits_pullbackTopos_coarseningHom :
-    PreservesFiniteLimits (S.coarseningHom h).toRingedToposSiteHom.pullbackTopos := by
-  refine @preservesFiniteLimits_of_natIso _ _ _ _ _ _
-    (S.pullbackToposCoarseningHomIso h).symm ?_
-  have : PreservesFiniteLimits
-      (SheafOfModules.forgetOfLE.{u, u, u, u} h (DCAG.SheafOfModules.Tensor.ringSheaf S.O)) :=
-    inferInstanceAs (PreservesFiniteLimits
-      (SheafOfModules.forget.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf S.O).ofLE h)))
-  exact comp_preservesFiniteLimits
-    (SheafOfModules.forgetOfLE.{u, u, u, u} h (DCAG.SheafOfModules.Tensor.ringSheaf S.O))
-    (PresheafOfModules.sheafification.{u} (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf S.O).obj))
+    PreservesFiniteLimits (S.coarseningHom h).toRingedToposSiteHom.pullbackTopos :=
+  @preservesFiniteLimits_of_natIso _ _ _ _ _ _ (S.pullbackToposCoarseningHomIso h).symm
+    (DCAG.Cohomology.CompareTopologies.preservesFiniteLimits_pullback h (ringSheaf S.O))
 
-/-- `ε^*` preserves finite colimits, being a left adjoint. -/
+/-- The functor `ε^*` preserves finite colimits. -/
 instance preservesFiniteColimits_pullbackTopos_coarseningHom :
     PreservesFiniteColimits (S.coarseningHom h).toRingedToposSiteHom.pullbackTopos :=
-  have : PreservesColimitsOfSize.{0, 0}
-      (S.coarseningHom h).toRingedToposSiteHom.pullbackTopos :=
-    Adjunction.leftAdjoint_preservesColimits
-      (S.coarseningHom h).toRingedToposSiteHom.pullbackPushforwardAdjunctionTopos
-  inferInstance
+  (S.coarseningHom h).toRingedToposSiteHom.pullbackTopos_preservesFiniteColimits
 
-/-- **The derived pullback `Lε^*` exists**, because `ε^*` is exact. -/
+/-- The derived functor `Lε^*` exists. -/
 theorem hasLeftDerivedFunctor_pullbackOnHomotopy_coarseningHom
-    [HasDerivedCategory
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.ringedTopos.O))] :
+    [HasDerivedCategory (SheafOfModules.{u} (ringSheaf S.ringedTopos.O))] :
     (pullbackOnHomotopy.{u} (S.coarseningHom h).toRingedToposSiteHom).HasLeftDerivedFunctor
-      (HomotopyCategory.quasiIso
-        (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf S.O).ofLE h))
+      (HomotopyCategory.quasiIso (SheafOfModules.{u} (ringSheaf (S.ofLe h).ringedTopos.O))
         (ComplexShape.up ℤ)) :=
-  pullbackOnHomotopy_hasLeftDerivedFunctor_of_exact.{u}
-    (S.coarseningHom h).toRingedToposSiteHom
-
-end Pullback
+  pullbackOnHomotopy_hasLeftDerivedFunctor_of_exact.{u} (S.coarseningHom h).toRingedToposSiteHom
 
 end AlgebraicGeometry.RingedSite
-
-namespace DCAG.Cohomology.CompareTopologies
-
-attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-
-variable (S : RingedSite.{u, u, u}) {J' : GrothendieckTopology S.C} (h : J' ≤ S.J)
-  [HasSheafify S.J AddCommGrpCat.{u}] [S.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify J' AddCommGrpCat.{u}] [J'.WEqualsLocallyBijective AddCommGrpCat.{u}]
-
-variable [EnoughInjectives (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.O))]
-  [J'.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{u})]
-
-/-- **`Hᵖ(Rε_*(M[0])) = 0` for the coarsening morphism `ε` of ringed sites.** If every object of
-`C` has a `J'`-covering by members of a family `B` and the cohomology `H^p_J(U, M)` vanishes for
-every `U` in `B`, then the degree-`p` cohomology of `Rε_*` applied to `M` placed in degree `0`
-vanishes. No positivity of `p` is needed. -/
-theorem isZero_homology_derivedPushforwardCoarsening_obj (p : ℕ)
-    (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.O)) (B : Set S.C)
-    (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : S.C, B U →
-      IsZero (DCAG.Cohomology.moduleCohomology
-        (DCAG.SheafOfModules.Tensor.ringSheaf S.O) U p M)) :
-    IsZero ((DerivedCategory.homologyFunctor
-        (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf S.O).ofLE h)) (p : ℤ)).obj
-      ((derivedPushforward.{u} (S.coarseningHom h).toRingedToposSiteHom).obj
-        ((DerivedCategory.singleFunctor
-          (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.O)) 0).obj M))) := by
-  have := SheafOfModules.isGrothendieckAbelianU (DCAG.SheafOfModules.Tensor.ringSheaf S.O)
-  exact @ModuleHigherDirectImage.isZero_homology_derivedPushforward_singleFunctor_obj
-    S.C _ S.J J' h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) _ _ _ _ _ _ _ _ _
-    (derivedPushforward.{u} (S.coarseningHom h).toRingedToposSiteHom)
-    (derivedPushforwardUnit.{u} (S.coarseningHom h).toRingedToposSiteHom)
-    (@Functor.instIsRightDerivedFunctorTotalRightDerivedTotalRightDerivedUnit _ _ _ _ _ _
-      (pushforwardOnHomotopy.{u} (S.coarseningHom h).toRingedToposSiteHom)
-      (DerivedCategory.Qh (C := SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.O)))
-      (HomotopyCategory.quasiIso (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.O))
-        (ComplexShape.up ℤ))
-      DerivedCategory.instIsLocalizationHomotopyCategoryIntUpQhQuasiIso
-      (pushforward_hasRightDerivedFunctor (S.coarseningHom h).toRingedToposSiteHom)) p M B hB hvan
-
-end DCAG.Cohomology.CompareTopologies
 
 end

@@ -2,66 +2,62 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/IdealSupportIrreducible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissage
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentNoetherian
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentStalkLocalProperties
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentStructureSheaf
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSubquotientNoetherian
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RegularSections
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedMinimalSupport
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedVanishingConverse
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.IdealZeroLocus
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportClosedFiniteType
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSectionsKernel
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsOnSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedBasicOpenNonempty
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupport
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupportSections
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StalkIndependenceOfGeometricPoint
+public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
+public import Preliminaries.CommutativeAlgebra.Smooth.Normal
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.DepthRegularityAndFibres
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import SchemeTheory.Descent.SchemeProperty.ReducedSmoothLocal
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import SchemeTheory.Varieties.Geometrically.Reduced
 
 /-!
 # The support of a nonzero sheaf of ideals on a reduced irreducible algebraic space
 
-Let `Z` be an algebraic space over a scheme `S` which is étale-locally reduced and whose space
-of points is irreducible, and let `I ⊆ 𝒪_Z` be a nonzero sheaf of ideals of finite type on the
-small étale site.  Then the support of `I` is all of `|Z|`.
+Let `X` be a reduced algebraic space with irreducible space of points. The support of a nonzero
+sheaf of ideals of finite type is the whole of `X`: it is closed and contains the open locus where
+the ideal is the unit ideal.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.idealUnitLocus_subset_supportOfSheaf`: the unit locus of a sheaf of
-  ideals, the set of points lying on a chart over which it is the whole structure sheaf, is
-  contained in its support.
-* `AlgebraicGeometry.Space.isReduced_chartScheme`: every étale chart of an étale-locally
-  reduced algebraic space is a reduced scheme, and
-  `AlgebraicGeometry.Space.isUnit_chartRestrict_basicOpenChart`: a regular function on a chart
-  restricts to a unit on the chart cut out by its non-vanishing locus, with no affineness
-  hypothesis.
-* `AlgebraicGeometry.Space.idealUnitLocus_nonempty_of_exists_section_ne_zero` and
-  `AlgebraicGeometry.Space.idealUnitLocus_nonempty_of_ne_bot`: on a reduced algebraic space the
-  unit locus of a nonzero sheaf of ideals is nonempty.
-* `AlgebraicGeometry.Space.dense_supportOfSheaf_of_exists_section_ne_zero`: on a reduced
-  algebraic space with irreducible space of points the support of a nonzero sheaf of ideals is
-  dense.
-* `AlgebraicGeometry.Space.supportOfSheaf_eq_univ_of_ne_bot`: **the support of a nonzero sheaf
-  of ideals of finite type on a reduced algebraic space with irreducible space of points is
-  everything.**
-* `AlgebraicGeometry.Space.supportOfSheaf_quasicoherentIdeal_eq_univ` and
-  `AlgebraicGeometry.Space.supportOfSheaf_quasicoherentIdeal_closedSubspace_eq_univ`: the same
-  statement for a `AlgebraicGeometry.Space.QuasicoherentIdeals` on a locally Noetherian space,
-  and for a quasi-coherent sheaf of ideals on a reduced closed subspace with irreducible space
-  of points.
-* `SheafOfModules.Submodule.toSubmodule_bot` and `SheafOfModules.Submodule.obj_eq_bot`: the
-  bottom submodule of a sheaf of modules is the zero family of submodules.
-* `SheafOfModules.Submodule.mono_ι_via_forget`: the inclusion of a submodule of a sheaf of
-  modules is a monomorphism.
+  ideals lies in its support.
+* `AlgebraicGeometry.Space.idealUnitLocus_nonempty_of_ne_bot`: on a reduced algebraic space the unit
+  locus of a nonzero sheaf of ideals is nonempty.
+* `AlgebraicGeometry.Space.supportOfSheaf_eq_univ_of_ne_bot`: the statement above.
+* `AlgebraicGeometry.Space.supportOfSheaf_quasicoherentIdeal_eq_univ`,
+  `AlgebraicGeometry.Space.supportOfSheaf_quasicoherentIdeal_closedSubspace_eq_univ`: the case of
+  quasi-coherent sheaves of ideals on a locally Noetherian algebraic space, and on a closed
+  subspace.
 
 ## References
 
-* [Stacks Project, Tag 08AN](https://stacks.math.columbia.edu/tag/08AN)
-* [Stacks Project, Tag 07US](https://stacks.math.columbia.edu/tag/07US)
 * [Stacks Project, Tag 03E8](https://stacks.math.columbia.edu/tag/03E8)
 * [Stacks Project, Tag 04KA](https://stacks.math.columbia.edu/tag/04KA)
+* [Stacks Project, Tag 08AN](https://stacks.math.columbia.edu/tag/08AN)
 -/
 
 @[expose] public section
@@ -72,7 +68,7 @@ universe u
 
 namespace SheafOfModules.Submodule
 
-/-- The bottom submodule of a sheaf of modules is the zero family of submodules. -/
+/-- The zero submodule of a sheaf of modules is zero as a presheaf. -/
 theorem toSubmodule_bot {C : Type*} [Category* C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{u}} (M : SheafOfModules.{u} R) :
     (⊥ : M.Submodule).toSubmodule = ⊥ := by
@@ -90,12 +86,7 @@ theorem toSubmodule_bot {C : Type*} [Category* C] {J : GrothendieckTopology C}
         simpa using hzero }
   exact le_antisymm (SheafOfModules.Submodule.le_iff.1 (bot_le (a := N))) bot_le
 
-/-- The inclusion of a submodule of a sheaf of modules is a monomorphism. -/
-theorem mono_ι_via_forget {C : Type*} [Category* C] {J : GrothendieckTopology C}
-    {R : Sheaf J RingCat.{u}} {M : SheafOfModules.{u} R} (N : M.Submodule) : Mono N.ι :=
-  (SheafOfModules.forget R).mono_of_mono_map (inferInstanceAs (Mono N.toSubmodule.ι))
-
-/-- The bottom submodule of a sheaf of modules has no nonzero section over any object. -/
+/-- The sections of the zero submodule are zero. -/
 theorem obj_eq_bot {C : Type*} [Category* C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{u}} (M : SheafOfModules.{u} R) (V : Cᵒᵖ) :
     (⊥ : M.Submodule).obj V = ⊥ :=
@@ -110,9 +101,7 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
-/-! ### A chart with a point has a nonzero ring of regular functions -/
-
-/-- The regular functions on an étale chart which has a point do not form the zero ring. -/
+/-- The ring of functions on a chart with a point is nonzero. -/
 private theorem one_ne_zero_chartRing_of_point (V : SmallEtale B S hS X.1)
     (w : chartScheme V) : (1 : (structureRingSheaf B S hS X).obj.obj (op V)) ≠ 0 := by
   intro h
@@ -120,17 +109,14 @@ private theorem one_ne_zero_chartRing_of_point (V : SmallEtale B S hS X.1)
   have h2 := congrArg ((chartScheme V).presheaf.germ ⊤ w trivial) h'
   simp at h2
 
-/-- A sheaf of ideals containing a section which is a unit over a chart is the whole structure
-sheaf there. -/
+/-- A sheaf of ideals with a section that is a unit is the unit ideal over the chart. -/
 theorem unit_obj_eq_top_of_isUnit
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     {V : (SmallEtale B S hS X.1)ᵒᵖ} {t : (structureRingSheaf B S hS X).obj.obj V}
     (ht : SheafOfModules.unitOf t ∈ I.obj V) (hu : IsUnit t) : I.obj V = ⊤ :=
   Ideal.eq_top_of_isUnit_mem (I.obj V) ht hu
 
-/-! ### The unit locus is contained in the support -/
-
-/-- **The unit locus of a sheaf of ideals is contained in its support.** -/
+/-- The unit locus of a sheaf of ideals lies in its support. -/
 theorem idealUnitLocus_subset_supportOfSheaf
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) :
     idealUnitLocus B S hS X I ⊆
@@ -145,18 +131,14 @@ theorem idealUnitLocus_subset_supportOfSheaf
   exact one_ne_zero_chartRing_of_point B S hS X W (pointsToScheme B S hS _ z)
     ((PresheafOfModules.unit_map_one _ g.op).symm.trans (congrArg Subtype.val hzero))
 
-/-! ### A nonzero sheaf of ideals has a nonempty unit locus -/
-
-/-- Every étale chart of an étale-locally reduced algebraic space is a reduced scheme, by
-Stacks 03E8. -/
+/-- The scheme of an étale chart of a reduced algebraic space is reduced. -/
 theorem isReduced_chartScheme
-    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y))
+    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsReduced Y))
     (V : SmallEtale B S hS X.1) : IsReduced (chartScheme V) :=
-  (exists_atlas_iff_forall_etale B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y) X.2).mp hred
+  (exists_atlas_iff_forall_etale B S hS X.1 (fun Y : Scheme.{u} ↦ IsReduced Y) X.2).mp hred
     V.obj.left V.obj.hom V.property
 
-/-- **The restriction of a regular function to the étale chart cut out by its non-vanishing
-locus is a unit.** -/
+/-- A function on a chart is a unit on its nonvanishing locus. -/
 theorem isUnit_chartRestrict_basicOpenChart (V : SmallEtale B S hS X.1)
     (t : (structureRingSheaf B S hS X).obj.obj (op V)) :
     IsUnit (chartRestrict (hF := X.2)
@@ -164,10 +146,10 @@ theorem isUnit_chartRestrict_basicOpenChart (V : SmallEtale B S hS X.1)
   rw [chartRestrict_eq_appTop, toScheme_map_toOver_map_openChartInclusion]
   exact isUnit_appTop_basicOpen (chartScheme V) t
 
-/-- **On a reduced algebraic space a sheaf of ideals with a nonzero section has a nonempty unit
-locus.** -/
+/-- On a reduced algebraic space, a sheaf of ideals with a nonzero section has nonempty unit
+locus. -/
 theorem idealUnitLocus_nonempty_of_exists_section_ne_zero
-    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y))
+    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsReduced Y))
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (V : SmallEtale B S hS X.1) (t : (structureRingSheaf B S hS X).obj.obj (op V))
     (ht : SheafOfModules.unitOf t ∈ I.obj (op V)) (ht0 : t ≠ 0) :
@@ -186,8 +168,7 @@ theorem idealUnitLocus_nonempty_of_exists_section_ne_zero
     ((SmallEtale.toOver B S hS X.1).obj W) (⟨c, hc⟩ : (O : Type u))
   exact ⟨_, W, htop, p, rfl⟩
 
-/-- A sheaf of ideals which is not the zero sheaf of ideals has a nonzero section over some
-chart. -/
+/-- A nonzero sheaf of ideals has a nonzero section over some chart. -/
 theorem exists_section_ne_zero_of_ne_bot
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) (hI : I ≠ ⊥) :
     ∃ (V : SmallEtale B S hS X.1) (t : (structureRingSheaf B S hS X).obj.obj (op V)),
@@ -198,20 +179,18 @@ theorem exists_section_ne_zero_of_ne_bot
   rw [SheafOfModules.Submodule.obj_eq_bot]
   exact fun s hs ↦ (_root_.Submodule.mem_bot _).2 (of_not_not fun hs0 ↦ hcon ⟨V.unop, s, hs, hs0⟩)
 
-/-- **On a reduced algebraic space the unit locus of a nonzero sheaf of ideals is nonempty.** -/
+/-- On a reduced algebraic space, a nonzero sheaf of ideals has nonempty unit locus. -/
 theorem idealUnitLocus_nonempty_of_ne_bot
-    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y))
+    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsReduced Y))
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) (hI : I ≠ ⊥) :
     (idealUnitLocus B S hS X I).Nonempty := by
   obtain ⟨V, t, ht, ht0⟩ := exists_section_ne_zero_of_ne_bot B S hS X I hI
   exact idealUnitLocus_nonempty_of_exists_section_ne_zero B S hS X hred I V t ht ht0
 
-/-! ### Density, and the support of a nonzero sheaf of ideals of finite type -/
-
-/-- **On a reduced algebraic space with irreducible space of points the support of a nonzero
-sheaf of ideals is dense.** -/
+/-- On a reduced algebraic space with irreducible space of points, the support of a sheaf of ideals
+with a nonzero section is dense. -/
 theorem dense_supportOfSheaf_of_exists_section_ne_zero
-    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y))
+    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsReduced Y))
     (hirr : IrreducibleSpace (points B S hS X.1))
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (V : SmallEtale B S hS X.1) (t : (structureRingSheaf B S hS X).obj.obj (op V))
@@ -222,10 +201,10 @@ theorem dense_supportOfSheaf_of_exists_section_ne_zero
     (idealUnitLocus_nonempty_of_exists_section_ne_zero B S hS X hred I V t ht ht0)).mono
     (idealUnitLocus_subset_supportOfSheaf B S hS X I)
 
-/-- **The support of a nonzero sheaf of ideals of finite type on a reduced algebraic space with
-irreducible space of points is everything.** -/
+/-- On a reduced algebraic space with irreducible space of points, the support of a sheaf of ideals
+of finite type with a nonzero section is the whole space. -/
 theorem supportOfSheaf_eq_univ_of_exists_section_ne_zero
-    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y))
+    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsReduced Y))
     (hirr : IrreducibleSpace (points B S hS X.1))
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hft : SheafOfModules.IsFiniteTypeOnSite I.toSheafOfModules)
@@ -239,10 +218,10 @@ theorem supportOfSheaf_eq_univ_of_exists_section_ne_zero
   exact hclosed.closure_eq ▸
     (dense_supportOfSheaf_of_exists_section_ne_zero B S hS X hred hirr I V t ht ht0).closure_eq
 
-/-- **The support of a nonzero sheaf of ideals of finite type on a reduced algebraic space with
-irreducible space of points is everything.** -/
+/-- On a reduced algebraic space with irreducible space of points, the support of a nonzero sheaf of
+ideals of finite type is the whole space. -/
 theorem supportOfSheaf_eq_univ_of_ne_bot
-    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y))
+    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsReduced Y))
     (hirr : IrreducibleSpace (points B S hS X.1))
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hft : SheafOfModules.IsFiniteTypeOnSite I.toSheafOfModules) (hI : I ≠ ⊥) :
@@ -251,26 +230,23 @@ theorem supportOfSheaf_eq_univ_of_ne_bot
   obtain ⟨V, t, ht, ht0⟩ := exists_section_ne_zero_of_ne_bot B S hS X I hI
   exact supportOfSheaf_eq_univ_of_exists_section_ne_zero B S hS X hred hirr I hft V t ht ht0
 
-/-! ### Quasi-coherent sheaves of ideals -/
-
-/-- A quasi-coherent sheaf of ideals on a locally Noetherian algebraic space is of finite type
-on the small étale site. -/
+/-- A quasi-coherent sheaf of ideals on a locally Noetherian algebraic space is of finite type. -/
 theorem isFiniteTypeOnSite_quasicoherentIdeal
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
     (I : QuasicoherentIdeals B S hS X) :
     SheafOfModules.IsFiniteTypeOnSite I.1.toSheafOfModules := by
   have hcoh : IsCoherent B S hS X.1 X.2 I.1.toSheafOfModules :=
     @isCoherent_of_mono_of_isQuasicoherentOnSite B S hS X.1 X.2 ⟨hN⟩ _ _ I.1.ι
-      (SheafOfModules.Submodule.mono_ι_via_forget I.1) I.2
+      (SheafOfModules.Submodule.instMonoι I.1) I.2
       (@isCoherent_structureSheaf B S hS X.1 X.2 ⟨hN⟩)
   exact @isFiniteTypeOnSite_of_isCoherentOnSite B S hS X I.1.toSheafOfModules
     hcoh.toIsCoherentOnSite
 
-/-- **The support of a nonzero quasi-coherent sheaf of ideals on a locally Noetherian, reduced
-algebraic space with irreducible space of points is everything.** -/
+/-- On a locally Noetherian reduced algebraic space with irreducible space of points, the support of
+a nonzero quasi-coherent sheaf of ideals is the whole space. -/
 theorem supportOfSheaf_quasicoherentIdeal_eq_univ
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
-    (hred : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsReduced V))
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (hred : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsReduced V))
     (hirr : IrreducibleSpace (points B S hS X.1))
     (I : QuasicoherentIdeals B S hS X) (hI : I.1 ≠ ⊥) :
     supportOfSheaf B S hS X.1
@@ -278,27 +254,18 @@ theorem supportOfSheaf_quasicoherentIdeal_eq_univ
   supportOfSheaf_eq_univ_of_ne_bot B S hS X hred hirr I.1
     (isFiniteTypeOnSite_quasicoherentIdeal B S hS X hN I) hI
 
-/-! ### Quasi-coherent sheaves of ideals on a closed subspace -/
-
-section ClosedSubspace
-
 variable {W : AlgebraicSpaces B S hS}
 
-/-- Let `Z ⊆ W` be a closed subspace of an algebraic space which is reduced with irreducible
-space of points and locally Noetherian. Then the support of a nonzero quasi-coherent sheaf of
-ideals `I ⊆ 𝒪_Z` is the whole of `|Z|`. -/
+/-- Let `Z` be a closed subspace that is locally Noetherian and reduced with irreducible space of
+points. The support of a nonzero quasi-coherent sheaf of ideals on `Z` is the whole of `Z`. -/
 theorem supportOfSheaf_quasicoherentIdeal_closedSubspace_eq_univ {Z : Subfunctor W.1}
     (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z)
     (hN : HasEtaleLocalProperty B S hS Z.toFunctor
-      (fun V : Scheme.{u} => IsLocallyNoetherian V))
+      (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
     (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ)) (hI : I.1 ≠ ⊥) :
     supportOfSheaf B S hS Z.toFunctor
       ((SheafOfModules.toSheaf _).obj I.1.toSheafOfModules) = Set.univ :=
   supportOfSheaf_quasicoherentIdeal_eq_univ B S hS (closedSubfunctorSpace B S hS hZ) hN
     hint.1 hint.2 I hI
 
-end ClosedSubspace
-
 end AlgebraicGeometry.Space
-
-end

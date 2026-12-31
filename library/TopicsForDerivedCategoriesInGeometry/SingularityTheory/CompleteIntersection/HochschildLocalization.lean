@@ -179,8 +179,7 @@ theorem eq_localizedMorphism {n : ℤ} (x : diagonal k R ⟶ (diagonal k R)⟦n�
       (totalDerivedExtensionScalarsAdjunction (tensorSquareMap k R S)).homEquiv _ _
         (diagonalExtendHom k R S ≫ z) =
         diagonalSquareMap k R S ≫ (tensorRestrict k R S).mapDerivedCategory.map z := by
-    rw [Adjunction.homEquiv_naturality_right]
-    exact congrArg (· ≫ _) ((Equiv.eq_symm_apply _).1 (Adjunction.homEquiv_counit ..).symm)
+    rw [Adjunction.homEquiv_naturality_right, homEquiv_diagonalExtendHom]
   rw [← cancel_epi (diagonalExtendHom k R S)]
   exact ((totalDerivedExtensionScalarsAdjunction (tensorSquareMap k R S)).homEquiv _ _).injective
     ((key y).trans (h'.trans (key _).symm))

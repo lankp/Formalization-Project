@@ -7,32 +7,19 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
 public import SchemeTheory.CohomologyOfSchemes.Coherent.Depth
-public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
 public import SchemeTheory.PropertiesOfSchemes.FiberRank.LocallyFree
 public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
 public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
 public import SchemeTheory.Divisors.Reflexive.ExtensionChain.StalkCriterion
 public import Preliminaries.MoreOnAlgebra.Reflexive
-public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationStalk
 public import Preliminaries.SheavesOfModules.InternalHomCoherent.LocalKernel
 public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
 public import SchemeTheory.Varieties.FiberRank.GenericPoint
 public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DepthCoheight
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.GoodElement
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DimensionDrop
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.RegularSequenceExtension
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.DimensionCriterion
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.Depth
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.ReesExchange
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.LocalRingMap
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.MaximalCohenMacaulay
-public import Preliminaries.CommutativeAlgebra.Depth.Dimension
-public import Preliminaries.CommutativeAlgebra.Depth.ShortExact
 
 /-!
 # Cohen–Macaulay coherent modules on a regular scheme

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/FunctorTensorIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,22 +11,10 @@ public import Mathlib.CategoryTheory.Products.Basic
 public import Mathlib.CategoryTheory.Functor.Currying
 
 /-!
-# The tensor comparison of a monoidal functor, on prescribed bifunctors
+# The tensor comparison of a monoidal functor for given bifunctors
 
-Let `F : C ⥤ D` be a monoidal functor, and let `T_C` and `T_D` be bifunctors isomorphic to the
-tensor products of `C` and `D`. Then the oplax tensorator of `F`, conjugated by these
-isomorphisms, is a natural isomorphism `F(T_C(Q, P)) ≅ T_D(F Q, F P)` of functors on `C × C`.
-
-## Main definitions
-
-* `CategoryTheory.Functor.Monoidal.swapTensorIso`: the natural isomorphism
-  `F(T_C(Q, P)) ≅ T_D(F Q, F P)` of functors of `(P, Q) ∈ C × C`.
-
-## Main results
-
-* `CategoryTheory.Functor.Monoidal.swapTensorIso_hom_app`: the component of `swapTensorIso` at
-  `(P, Q)` is `F(eC) ≫ δ F Q P ≫ eD⁻¹`.
--/
+Let `F : C ⥤ D` be a monoidal functor, and `T_C`, `T_D` bifunctors isomorphic to the tensor products
+of `C` and `D`. Then `F(T_C(Q, P)) ≅ T_D(F Q, F P)`, naturally on `C × C`. -/
 
 @[expose] public noncomputable section
 
@@ -66,10 +54,9 @@ lemma swapTensorIsoApp_naturality {P P' Q Q' : C} (p : P ⟶ P') (q : Q ⟶ Q') 
     reassoc_of% hC₁, F.map_comp_assoc, F.map_comp_assoc, ← δ_natural_right_assoc,
     ← δ_natural_left_assoc]
 
-/-- **The tensor comparison of a monoidal functor on prescribed bifunctors**: the oplax
-tensorator `δ` of `F`, conjugated by `eC : T_C ≅ curriedTensor C` and
-`eD : T_D ≅ curriedTensor D`, as a natural isomorphism `F(T_C(Q, P)) ≅ T_D(F Q, F P)` of functors
-of `(P, Q) ∈ C × C`. -/
+/-- The oplax tensorator of `F`, conjugated by `eC : T_C ≅ curriedTensor C` and
+`eD : T_D ≅ curriedTensor D`, as a natural isomorphism `F(T_C(Q, P)) ≅ T_D(F Q, F P)` in
+`(P, Q) ∈ C × C`. -/
 def swapTensorIso :
     Prod.swap C C ⋙ Functor.uncurry.obj TC ⋙ F ≅
       F.prod F ⋙ Prod.swap D D ⋙ Functor.uncurry.obj TD :=

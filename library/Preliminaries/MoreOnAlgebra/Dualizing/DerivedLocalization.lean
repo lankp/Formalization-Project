@@ -2,10 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DerivedLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 public import Mathlib.Algebra.Category.ModuleCat.Localization
 public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Preliminaries.DerivedCategories.Dualizing.MapDerivedCategory
@@ -15,26 +18,18 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 /-!
 # Derived extension of scalars to a localization
 
-Extension of scalars along `R → T⁻¹R` is the localization functor on `R`-modules, and
-localization is flat, so that functor is exact. Any model of its total left derived functor is
-therefore isomorphic to the functor induced on derived categories by localization of modules.
+Let `T` be a multiplicative subset of a commutative ring `R`. Extension of scalars along `R → T⁻¹R`
+is the localization of modules, which is exact. So its left derived functor is the functor induced
+by the localization on derived categories.
 
 ## Main definitions
 
-* `Dualizing.extendScalarsTensorIso`: extension of scalars along `algebraMap R S` sends `M` to
+* `Dualizing.extendScalarsTensorIso`: the isomorphism of the extension of scalars of `M` with
   `S ⊗[R] M`.
-* `Dualizing.extendScalarsIsoLocalizedModuleFunctor`: extension of scalars along
-  `R → T⁻¹R` is isomorphic to localization of modules at `T`.
-* `Dualizing.localizationDerivedNatIso`: a model of total derived extension of scalars along
-  `R → T⁻¹R` is isomorphic, as a functor, to the functor induced on derived categories by
-  localization of modules at `T`.
-* `Dualizing.localizationDerivedIso`: that isomorphism read at an object of the derived
-  category.
-
-## Main results
-
-* `Dualizing.extendScalarsTensorIso_hom_tmul`: `Dualizing.extendScalarsTensorIso` sends
-  `s ⊗ₜ m` to `s ⊗ₜ m`.
+* `Dualizing.extendScalarsIsoLocalizedModuleFunctor`: the isomorphism of the extension of scalars
+  along `R → T⁻¹R` with the localization.
+* `Dualizing.localizationDerivedNatIso`, `Dualizing.localizationDerivedIso`: the isomorphism of the
+  derived functors, and its value on an object.
 -/
 
 @[expose] public noncomputable section
@@ -46,8 +41,7 @@ namespace Dualizing
 
 universe u v wR wA
 
-/-- Extension of scalars along `algebraMap R S` sends `M` to the base change `S ⊗[R] M`, with its
-`S`-module structure. -/
+/-- The extension of scalars of `M` along `algebraMap R S` is `S ⊗[R] M`. -/
 def extendScalarsTensorIso {R : Type u} [CommRing R] (S : Type u) [CommRing S]
     [Algebra R S] (M : ModuleCat.{max u v} R) :
     (ModuleCat.extendScalars.{u, u, max u v} (algebraMap R S)).obj M ≅
@@ -57,7 +51,7 @@ def extendScalarsTensorIso {R : Type u} [CommRing R] (S : Type u) [CommRing S]
     ⟨fun r s t ↦ mul_left_comm (algebraMap R S r) s (t : S)⟩
   let e : ((ModuleCat.restrictScalars (algebraMap R S)).obj (ModuleCat.of S S)) ≃ₗ[R] S :=
     { AddEquiv.refl S with
-      map_smul' := fun r (s : S) => (Algebra.smul_def r s).symm }
+      map_smul' := fun r (s : S) ↦ (Algebra.smul_def r s).symm }
   let E := TensorProduct.congr e (LinearEquiv.refl R M)
   refine LinearEquiv.toModuleIso { E.toAddEquiv with map_smul' := ?_ }
   intro s x
@@ -67,18 +61,15 @@ def extendScalarsTensorIso {R : Type u} [CommRing R] (S : Type u) [CommRing S]
   | tmul a m =>
     change S at a
     change E ((s * a) ⊗ₜ[R, algebraMap R S] m) = s • E (a ⊗ₜ[R, algebraMap R S] m)
-    simp only [E]
-    rfl
+    exact (TensorProduct.smul_tmul' s a m).symm
 
-/-- `Dualizing.extendScalarsTensorIso` sends `s ⊗ₜ m` to `s ⊗ₜ m`. -/
+/-- The isomorphism `Dualizing.extendScalarsTensorIso` takes `s ⊗ₜ m` to `s ⊗ₜ m`. -/
 theorem extendScalarsTensorIso_hom_tmul {R : Type u} [CommRing R] (S : Type u)
     [CommRing S] [Algebra R S] (M : ModuleCat.{max u v} R) (s : S) (m : M) :
-    (extendScalarsTensorIso.{u, v} S M).hom (s ⊗ₜ[R, algebraMap R S] m) = s ⊗ₜ[R] m := by
-  simp [extendScalarsTensorIso]
-  rfl
+    (extendScalarsTensorIso.{u, v} S M).hom (s ⊗ₜ[R, algebraMap R S] m) = s ⊗ₜ[R] m :=
+  TensorProduct.congr_tmul _ _ _ _
 
-/-- Extension of scalars along `R → T⁻¹R` is isomorphic, as a functor, to localization of modules
-at `T`. -/
+/-- The extension of scalars along `R → T⁻¹R` is the localization of modules at `T`. -/
 def extendScalarsIsoLocalizedModuleFunctor {R : Type u} [CommRing R] (T : Submonoid R) :
     ModuleCat.extendScalars.{u, u, max u v} (algebraMap R (Localization T)) ≅
       ModuleCat.localizedModuleFunctor.{max u v} T := by
@@ -86,7 +77,7 @@ def extendScalarsIsoLocalizedModuleFunctor {R : Type u} [CommRing R] (T : Submon
   let E (M : ModuleCat.{max u v} R) :=
     (IsLocalizedModule.isBaseChange T S (M.localizedModuleMkLinearMap T)).equiv
   refine NatIso.ofComponents
-    (fun M => extendScalarsTensorIso.{u, v} S M ≪≫ (E M).toModuleIso) ?_
+    (fun M ↦ extendScalarsTensorIso.{u, v} S M ≪≫ (E M).toModuleIso) ?_
   intro M N f
   apply ModuleCat.ExtendScalars.hom_ext
   intro m
@@ -99,8 +90,8 @@ def extendScalarsIsoLocalizedModuleFunctor {R : Type u} [CommRing R] (T : Submon
   exact (IsLocalizedModule.map_apply T (M.localizedModuleMkLinearMap T)
     (N.localizedModuleMkLinearMap T) f.hom m).symm
 
-/-- Any model of total derived extension of scalars along `R → T⁻¹R` is isomorphic, as a functor,
-to the functor induced on derived categories by localization of modules at `T`. -/
+/-- A left derived functor of the extension of scalars along `R → T⁻¹R` is isomorphic to the functor
+that the localization at `T` induces on derived categories. -/
 def localizationDerivedNatIso {R : Type u} [CommRing R] (T : Submonoid R)
     [HasDerivedCategory.{wR} (ModuleCat.{max u v} R)]
     [HasDerivedCategory.{wA} (ModuleCat.{max u v} (Localization T))]
@@ -113,7 +104,7 @@ def localizationDerivedNatIso {R : Type u} [CommRing R] (T : Submonoid R)
   let W := HomologicalComplex.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ)
   letI : F.Additive := (ModuleCat.extendRestrictScalarsAdj f).left_adjoint_additive
   letI : PreservesFiniteLimits F :=
-    extendScalars_preservesFiniteLimits_of_flat' f
+    ModuleCat.extendScalars_preservesFiniteLimits_of_flat' f
       (RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat (Localization T) T))
   letI : PreservesColimitsOfSize.{0, 0} F :=
     (ModuleCat.extendRestrictScalarsAdj f).leftAdjoint_preservesColimits
@@ -127,11 +118,10 @@ def localizationDerivedNatIso {R : Type u} [CommRing R] (T : Submonoid R)
     Functor.leftDerivedUnique (LF := F.mapDerivedCategory) (LF' := D.functor)
       (α := F.mapDerivedCategoryFactors.hom) (α'₂ := comparison) (W := W)
   exact eFD.symm ≪≫
-    mapDerivedCategoryNatIso F G (extendScalarsIsoLocalizedModuleFunctor.{u, v} T)
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso F G
+      (extendScalarsIsoLocalizedModuleFunctor.{u, v} T)
 
-/-- Any model of total derived extension of scalars along `R → T⁻¹R` agrees, at every object of
-the derived category, with the functor induced on derived categories by localization of modules
-at `T`. -/
+/-- The value of `Dualizing.localizationDerivedNatIso` on an object of the derived category. -/
 def localizationDerivedIso {R : Type u} [CommRing R] (T : Submonoid R)
     [HasDerivedCategory.{wR} (ModuleCat.{max u v} R)]
     [HasDerivedCategory.{wA} (ModuleCat.{max u v} (Localization T))]
@@ -143,5 +133,3 @@ def localizationDerivedIso {R : Type u} [CommRing R] (T : Submonoid R)
   (localizationDerivedNatIso.{u, v} T D).app K
 
 end Dualizing
-
-end

@@ -8,17 +8,10 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedCoherentComplexes
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedPullbackSupport
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Perfect.HomClosedPoints
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.ClosedImmersionKernel
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.PointTransformation
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtensionZeroCoherent.BoundedCoherentTriangulated
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Dualizing
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RegularConnected
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.StandardModelMonoidalClosed
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageDuality
-public import Preliminaries.CohomologyOfSheaves.TorAmplitude.BoundedFlatRepresentative
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
-public import SchemeTheory.Divisors.RegularSectionExistence
-public import SchemeTheory.Descent.SchemeProperty.Regular
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Bridge.Basic
 public import SchemeTheory.Schemes.ResidueField
 
 /-!
@@ -153,7 +146,7 @@ theorem notMem_derivedSupp_dual {R : Std Y} (hR : boundedCoherentDerived Y R) {y
         (@WeakSerre.isWeakSerre_of_isWeakSerreClass _ _ _ _ (isWeakSerreClass_coherentModules _))
           (a + j)
           (boundedCoherentDerived_single
-            DCAG.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_unit).2))
+            (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent _)).2))
       (h _)
     let s := shiftFunctorAdd' (Std (Spec (Y.residueField y))) (-j) (a + j) a (by lia)
     have hf : (shiftFunctor (Std (Spec (Y.residueField y))) (a + j)).Faithful := inferInstance

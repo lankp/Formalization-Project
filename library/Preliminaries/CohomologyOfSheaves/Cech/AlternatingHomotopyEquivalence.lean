@@ -2,14 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/Cech/AlternatingHomotopyEquivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.Algebra.Homology.Homotopy
-public import Mathlib.GroupTheory.FreeAbelianGroup
 public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComplex
-public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingCochainGroups
 public import Preliminaries.CohomologyOfSheaves.Cech.ChainHomotopy
 import Preliminaries.Tags.StacksAttribute
 
@@ -22,18 +20,12 @@ projection `π` from the usual Čech cochains onto the alternating ones, and `c`
 inclusion of the ordered cochains back; the composite `c ∘ π` is an endomorphism of the usual
 Čech complex which is the identity on the alternating subcomplex.
 
-That endomorphism is homotopic to the identity, and that is the content of this file. The
-homotopy is built where it is visible: over each open `V`, the formal tuples whose
-intersections contain `V` span a chain complex, the "supported chains" over `V`, and coning at
-a vertex of a tuple contracts the cycles of that complex. Applied recursively to the
-difference between the identity and signed sorting, coning produces a chain homotopy which is
-compatible with restriction of `V`; pairing the resulting formal chains against sections of
-`F` turns it into a homotopy of Čech cochains. Nothing is assumed about the family `U`: it
-need not cover anything.
+That endomorphism is homotopic to the identity.  Nothing is assumed about the family `U`.
 
 ## Main definitions
 
 * `DCAG.Cech.cechComparisonProjection`: the endomorphism `c ∘ π` of the usual Čech complex.
+* `DCAG.Cech.cechComplexToAlternating`: the same as a map to the alternating Čech complex.
 
 ## Main results
 
@@ -41,27 +33,6 @@ need not cover anything.
 * `DCAG.Cech.alternatingCechInclusion_homotopyEquivalence`: the canonical inclusion of the
   alternating Čech complex into the usual one is a homotopy equivalence, with `c ∘ π` as a
   homotopy inverse.
-
-## Implementation notes
-
-The usual and alternating Čech complexes, and the inclusion of the second into the first, are
-the explicit models `DCAG.Cech.cechComplex`, `DCAG.Cech.alternatingCechComplex` and
-`DCAG.Cech.alternatingCechInclusion` of Tag 01FH; the cochain-level operations `cechD`, `c`,
-`pi` and `alternatingSubgroup` are those of Tag 01FJ.
-
-The homotopy equivalence is asserted for the inclusion into that explicit model, and not for
-its composite with a comparison isomorphism to Mathlib's `CategoryTheory.cechComplexFunctor`.
-Tag 01FH supplies the degreewise comparison `DCAG.Cech.cechComplexObjIso`, and
-`DCAG.Cech.cechComplexIso` -- in
-`Preliminaries.CohomologyOfSheaves.Cech.ComplexComparison`, which imports this file's
-dependencies rather than this file -- assembles those comparisons into an isomorphism of
-complexes. Being a homotopy equivalence is invariant under composition with an isomorphism of
-complexes, so the statement for the composite follows from the one proved here.
-
-The chain-level constructions are stated for the "probe" presheaf as well as for `F`: a
-presheaf whose sections over `W` are the functions on the proofs that `V ≤ W`. Evaluating the
-universal supported chain against it recovers a formal chain from its pairings, which is how
-identities between formal chains are deduced from identities between Čech cochains.
 
 ## References
 
@@ -81,25 +52,19 @@ universe u v w
 variable {X : TopCat.{u}} {I : Type v} [LinearOrder I]
   (U : I → Opens X) (F : TopCat.Presheaf Ab.{w} X)
 
-
 /-- The comparison `c` from ordered to usual Čech cochains, composed with the
 projection `π` from usual to ordered cochains. -/
 noncomputable def cechComparisonProjection :
     cechComplex U F ⟶ cechComplex U F :=
   CochainComplex.ofHom
-    (fun p => AddCommGrpCat.ofHom
-      ((CechCochains.c U F p).comp (CechCochains.pi U F p)))
-    (fun p => by
+    (fun p ↦ AddCommGrpCat.ofHom
+      ((CechCochains.ofOrd U F p).comp (CechCochains.toOrd U F p)))
+    (fun p ↦ by
       apply AddCommGrpCat.hom_ext
       apply AddMonoidHom.ext
       intro s
       simp only [cechComplex_d]
-      change CechCochains.cechD U F p
-          (CechCochains.c U F p (CechCochains.pi U F p s)) =
-        CechCochains.c U F (p + 1)
-          (CechCochains.pi U F (p + 1) (CechCochains.cechD U F p s))
-      rw [← CechCochains.c_chainMap U F p (CechCochains.pi U F p s)]
-      congr 1)
+      exact (CechCochains.ofOrd_ordD U F p (CechCochains.toOrd U F p s)).symm)
 
 private noncomputable def cochainHomotopyComponent (i j : ℕ) :
     (cechComplex U F).X i ⟶ (cechComplex U F).X j :=
@@ -118,7 +83,7 @@ theorem cechComparisonProjection_homotopic_id :
       (𝟙 (cechComplex U F))) := by
   refine ⟨Homotopy.symm
     { hom := cochainHomotopyComponent U F
-      zero := fun _ _ h => dite_eq_right h
+      zero := fun _ _ h ↦ dite_eq_right h
       comm := ?_ }⟩
   intro i
   rw [Homotopy.dNext_cochainComplex, cochainHomotopyComponent_succ]
@@ -130,7 +95,7 @@ theorem cechComparisonProjection_homotopic_id :
     apply AddMonoidHom.ext
     intro s
     change s = cochainHomotopy U F 0 (CechCochains.cechD U F 0 s) +
-      CechCochains.c U F 0 (CechCochains.pi U F 0 s)
+      CechCochains.ofOrd U F 0 (CechCochains.toOrd U F 0 s)
     rw [cochainHomotopy_zero, zero_add, comparison_zero]
   | succ p =>
     rw [Homotopy.prevD_succ_cochainComplex, cochainHomotopyComponent_succ]
@@ -140,8 +105,23 @@ theorem cechComparisonProjection_homotopic_id :
     intro s
     change s = cochainHomotopy U F (p + 1) (CechCochains.cechD U F (p + 1) s) +
       CechCochains.cechD U F p (cochainHomotopy U F p s) +
-        CechCochains.c U F (p + 1) (CechCochains.pi U F (p + 1) s)
+        CechCochains.ofOrd U F (p + 1) (CechCochains.toOrd U F (p + 1) s)
     rw [cochainHomotopy_identity, sub_add_cancel]
+
+/-- The projection `c ∘ π` as a map from the Čech complex to the alternating Čech complex. -/
+noncomputable def cechComplexToAlternating : cechComplex U F ⟶ alternatingCechComplex U F :=
+  CochainComplex.ofHom
+    (fun p ↦ AddCommGrpCat.ofHom
+      (((CechCochains.ofOrd U F p).comp (CechCochains.toOrd U F p)).codRestrict
+        (CechCochains.alternatingSubgroup U F p)
+        (fun s ↦ CechCochains.isAlternating_ofOrd U F p (CechCochains.toOrd U F p s))))
+    (fun p ↦ by
+      apply AddCommGrpCat.hom_ext
+      apply AddMonoidHom.ext
+      intro s
+      apply Subtype.ext
+      simp only [alternatingCechComplex_d, cechComplex_d]
+      exact (CechCochains.ofOrd_ordD U F p (CechCochains.toOrd U F p s)).symm)
 
 /-- The canonical inclusion of alternating Čech cochains into the usual Čech complex is a
 homotopy equivalence: the signed-sorting projection is a homotopy inverse. -/
@@ -150,27 +130,9 @@ theorem alternatingCechInclusion_homotopyEquivalence
     (G : TopCat.Presheaf Ab.{max v w} X) :
     (HomologicalComplex.homotopyEquivalences AddCommGrpCat (ComplexShape.up ℕ))
       (alternatingCechInclusion U G) := by
-  let q : cechComplex U G ⟶ alternatingCechComplex U G :=
-    CochainComplex.ofHom
-      (fun p => AddCommGrpCat.ofHom
-        (((CechCochains.c U G p).comp (CechCochains.pi U G p)).codRestrict
-          (CechCochains.alternatingSubgroup U G p)
-          (fun s => CechCochains.c_isAlternating U G p (CechCochains.pi U G p s))))
-      (fun p => by
-        apply AddCommGrpCat.hom_ext
-        apply AddMonoidHom.ext
-        intro s
-        apply Subtype.ext
-        simp only [alternatingCechComplex_d, cechComplex_d]
-        change CechCochains.cechD U G p
-            (CechCochains.c U G p (CechCochains.pi U G p s)) =
-          CechCochains.c U G (p + 1)
-            (CechCochains.pi U G (p + 1) (CechCochains.cechD U G p s))
-        rw [← CechCochains.c_chainMap U G p (CechCochains.pi U G p s)]
-        congr 1)
   let e : HomotopyEquiv (alternatingCechComplex U G) (cechComplex U G) :=
     { hom := alternatingCechInclusion U G
-      inv := q
+      inv := cechComplexToAlternating U G
       homotopyHomInvId := Homotopy.ofEq (by
         apply HomologicalComplex.Hom.ext
         funext p
@@ -178,8 +140,8 @@ theorem alternatingCechInclusion_homotopyEquivalence
         apply AddMonoidHom.ext
         intro s
         apply Subtype.ext
-        change CechCochains.c U G p (CechCochains.pi U G p s.1) = s.1
-        exact CechCochains.c_pi_of_isAlternating U G p s.1 s.2)
+        change CechCochains.ofOrd U G p (CechCochains.toOrd U G p s.1) = s.1
+        exact CechCochains.ofOrd_toOrd_of_isAlternating U G p s.1 s.2)
       homotopyInvHomId := by
         convert (cechComparisonProjection_homotopic_id U G).some using 1
         apply HomologicalComplex.Hom.ext

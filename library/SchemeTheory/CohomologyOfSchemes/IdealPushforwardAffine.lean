@@ -2,59 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Cohomology/IdealPushforwardAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Preliminaries.Tags.StacksAttribute
-import SchemeTheory.Divisors.EffectiveCartierAffineLocal
-public import SchemeTheory.GroupoidSchemes.IdealSheafComap
 public import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MoreOnMorphisms.CohenMacaulaySlice.Comap
+import SchemeTheory.Divisors.EffectiveCartierAffineLocal
 
 /-!
-# Projecting an ideal through an affine morphism
+# Multiples of direct images along affine morphisms
 
-For an affine morphism of schemes `f : Y ⟶ X`, a quasi-coherent `𝒪_Y`-module `F` and a
-quasi-coherent ideal sheaf `I` on `X`, multiplying the pushforward `f₊ F` by `I` agrees with
-pushing forward the product of `F` by the inverse-image ideal `f⁻¹ I`:
-`I · f₊ F = f₊ ((f⁻¹ I) · F)`.
+Let `f : Y ⟶ X` be an affine morphism, `F` a quasi-coherent `𝒪_Y`-module and `I` a quasi-coherent
+ideal of `X`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.AffineIdealPushforward.pushforwardIdealMultipleSections` is the
-  ideal multiple of the pushforward module on an affine open.
-* `DCAG.AlgebraicGeometry.AffineIdealPushforward.pullbackIdealMultiplePushforwardSections`
-  is the pushforward, on the same affine open, of the multiple by the inverse-image ideal.
+* `DCAG.AlgebraicGeometry.AffineIdealPushforward.pushforwardIdealMultipleSections`: the sections of
+  `I · f_* F` over an affine open.
+* `DCAG.AlgebraicGeometry.AffineIdealPushforward.pullbackIdealMultiplePushforwardSections`: the
+  sections of `f_* ((f⁻¹ I) · F)` over an affine open.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.AffineIdealPushforward.ideal_smul_pushforward_sections_eq`
-  identifies these two submodules sectionwise on every affine open. This is the affine-local
-  computation of [Stacks, Tag 01YP]; the tag, as an equality of subsheaves of `f₊ F`, is
-  `DCAG.AlgebraicGeometry.PushforwardIdealSubsheaf.idealPowSmul_pushforward_eq`.
-
-## Implementation notes
-
-Mathlib represents a quasi-coherent ideal sheaf by `AlgebraicGeometry.Scheme.IdealSheafData`,
-whose data are its ideals on affine opens. This file proves the equality of the two sets of
-sections over every affine open; the upgrade to an equality of subsheaves, using that affine opens
-form a basis, is made in `library/SchemeTheory/CohomologyOfSchemes/SheafPushforward/Basic.lean`. The
-right-hand side is transported along the canonical identification of sections of a pushforward
-with sections over the inverse image, which is available because `f` is affine and hence
-`f ⁻¹ᵁ U` is affine.
-
-The mathematical core is `ideal_comap_affine`: for an affine morphism the inverse-image ideal
-sheaf is computed on affine opens by `Ideal.map` along `f.app U`. That in turn reduces, via the
-affine-local description of `Scheme.IdealSheafData.comap`, to
-`DCAG.IdealSheaf.ideal_comap_top_of_isAffine`, which is the same computation on global
-sections for a morphism of affine schemes.
-
-Once the two ideals are identified, the equality of section submodules is the restriction-of-
-scalars identity `Submodule.restrictScalars_map_smul_eq` for the ring map `f.app U`.
+* `DCAG.AlgebraicGeometry.AffineIdealPushforward.ideal_smul_pushforward_sections_eq`: the two
+  submodules are equal.
 
 ## References
 
@@ -77,7 +52,7 @@ section
 
 open CategoryTheory.Limits
 
-/-- Transporting `Scheme.Hom.appLE` along equalities of the opens involved. -/
+/-- The homomorphisms `Scheme.Hom.appLE` for equal opens are equal. -/
 private theorem appLE_hom_heq {X Y : Scheme.{u}} (f : Y ⟶ X)
     {U U' : X.Opens} {V V' : Y.Opens} (e : V ≤ f ⁻¹ᵁ U)
     (hU : U = U') (hV : V = V') :
@@ -86,21 +61,20 @@ private theorem appLE_hom_heq {X Y : Scheme.{u}} (f : Y ⟶ X)
   cases hV
   rfl
 
-/-- The top-open map of a restricted morphism is the map on the open it was restricted to. -/
+/-- The homomorphism of global sections of the restriction `f ∣_ U` is `f.app U`. -/
 private theorem morphismRestrict_appTop_heq {X Y : Scheme.{u}} (f : Y ⟶ X)
     (U : X.affineOpens) :
     HEq ((f ∣_ U.1).appTop).hom (f.app U.1).hom := by
   have h1 : HEq ((f ∣_ U.1).appTop).hom
       (f.appLE (U.1.ι ''ᵁ ⊤) ((f ⁻¹ᵁ U.1).ι ''ᵁ ⊤)
-        (image_morphismRestrict_preimage f U.1 ⊤).le).hom := by
-    rw [morphismRestrict_appTop]
-    rfl
+        (image_morphismRestrict_preimage f U.1 ⊤).le).hom :=
+    heq_of_eq (congrArg CommRingCat.Hom.hom (morphismRestrict_appTop f U.1))
   simpa [Scheme.Hom.appLE] using h1.trans
     (appLE_hom_heq f (image_morphismRestrict_preimage f U.1 ⊤).le
       (Scheme.Opens.ι_image_top U.1) (Scheme.Opens.ι_image_top (f ⁻¹ᵁ U.1)))
 
-/-- For an affine morphism, the inverse-image ideal sheaf on the preimage of an affine open is
-the `Ideal.map` along `f.app U` of the ideal on that open. -/
+/-- Over the preimage of an affine open `U` along an affine morphism, the inverse image of the ideal
+`I` is the ideal generated by `I(U)`. -/
 private theorem ideal_comap_affine {X Y : Scheme.{u}} (f : Y ⟶ X)
     [IsAffineHom f] (I : X.IdealSheafData) (U : X.affineOpens) :
     (I.comap f).ideal ⟨f ⁻¹ᵁ U.1, U.2.preimage f⟩ =
@@ -125,18 +99,16 @@ end
 
 variable {X Y : Scheme.{u}}
 
-/-- On an affine open `U ⊆ X`, the sections of `I · f₊ F ⊆ f₊ F`. -/
+/-- The sections of `I · f_* F` over an affine open `U`, as a submodule of the sections of `f_* F`.
+-/
 def pushforwardIdealMultipleSections (f : Y ⟶ X) (I : X.IdealSheafData)
     (F : Y.Modules) (U : X.affineOpens) :
     Set Γ((Scheme.Modules.pushforward f).obj F, U) :=
   ↑(I.ideal U •
     (⊤ : Submodule Γ(X, U) Γ((Scheme.Modules.pushforward f).obj F, U)))
 
-/-- On an affine open `U ⊆ X`, the sections of `f₊((f⁻¹ I) · F)`, viewed inside the sections of
-`f₊ F`.
-
-The affine hypothesis ensures that `f ⁻¹ᵁ U` is affine, so the pulled-back ideal sheaf can be
-evaluated there. -/
+/-- The sections of `f_* ((f⁻¹ I) · F)` over an affine open `U`, as a submodule of the sections of
+`f_* F`. -/
 def pullbackIdealMultiplePushforwardSections (f : Y ⟶ X) [IsAffineHom f]
     (I : X.IdealSheafData) (F : Y.Modules) (U : X.affineOpens) :
     Set Γ((Scheme.Modules.pushforward f).obj F, U) :=
@@ -145,15 +117,8 @@ def pullbackIdealMultiplePushforwardSections (f : Y ⟶ X) [IsAffineHom f]
       (I.comap f).ideal ⟨f ⁻¹ᵁ U, U.2.preimage f⟩ •
         (⊤ : Submodule Γ(Y, f ⁻¹ᵁ U) Γ(F, f ⁻¹ᵁ U)) }
 
-/-- **The affine-local computation behind [Stacks, Tag 01YP].** If `f : Y ⟶ X` is affine and
-`U ⊆ X` is an affine open, then the submodule `I(U) · Γ(f₊ F, U)` of `Γ(f₊ F, U)` equals the
-submodule `(f⁻¹ I)(f ⁻¹ᵁ U) · Γ(F, f ⁻¹ᵁ U)`, transported along `Γ(f₊ F, U) = Γ(F, f ⁻¹ᵁ U)`.
-
-This is an identity between two sets of sections defined by formula, the source's
-`I(M_A) = ((IB)M)_A`; it is not by itself a statement about subsheaves. The tag itself, the
-equality of subsheaves `𝒥 · f₊ℱ = f₊((f⁻¹𝒥) · ℱ)` of `f₊ℱ`, is
-`DCAG.AlgebraicGeometry.PushforwardIdealSubsheaf.idealPowSmul_pushforward_eq`, which is
-deduced from this one. -/
+/-- Let `f` be affine and `U` an affine open of `X`.  Then `I(U) · Γ(f_* F, U) = (f⁻¹ I)(f⁻¹ U) ·
+Γ(F, f⁻¹ U)` as submodules of `Γ(f_* F, U)`. -/
 theorem ideal_smul_pushforward_sections_eq (f : Y ⟶ X) [IsAffineHom f]
     (I : X.IdealSheafData) (F : Y.Modules) [F.IsQuasicoherent]
     (U : X.affineOpens) :

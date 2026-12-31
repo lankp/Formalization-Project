@@ -47,8 +47,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (U : BigFppfOver B S hS)
   [IsAffine ((toScheme B S hS).obj U)]
@@ -101,8 +99,8 @@ private theorem supp_subset_zeroLocusPoints_span_singleton_iff (r : Γ((toScheme
       ∀ i : ℤ, Subsingleton (LocalizedModule (Submonoid.powers r)
         ((DerivedCategory.homologyFunctor (ModuleCat.{u} _) i).obj M)) := by
   let V := ((toScheme B S hS).obj U).basicOpen r
-  let g := opensObjectι B S hS U V
-  have : IsAffine ((toScheme B S hS).obj (opensObject B S hS U V)) :=
+  let g := openSiteObjectHom B S hS U V
+  have : IsAffine ((toScheme B S hS).obj (openSiteObject B S hS U V)) :=
     inferInstanceAs (IsAffine V.toScheme)
   have hg := Γ_restrict_isLocalization ((toScheme B S hS).obj U) r
   have hj : Space.IsOpenImmersion B S hS (schemeSpaceMap g).hom :=
@@ -168,12 +166,12 @@ theorem supp_subset_zeroLocusPoints_maximalIdeal_iff
     (coh_associated_iff U _).1 ((coh (space U)).prop_of_iso
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS (space U).1
         (space U).2) i).mapIso e.symm ≪≫ homologyIso U M i) (hE.2 i))
-  rw [isIPowerTorsion_iff_support_subset _ _ _ (IsNoetherian.noetherian _),
+  rw [Module.isIPowerTorsion_iff_support_subset _ _ _ (IsNoetherian.noetherian _),
     PrimeSpectrum.zeroLocus_eq_singleton]
   refine ⟨isFiniteLength_of_support_subset, fun h ↦ ?_⟩
   obtain _ | _ := subsingleton_or_nontrivial ((DerivedCategory.homologyFunctor
       (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤)) i).obj M)
   · exact (Module.support_eq_empty_iff.2 inferInstance).le.trans (Set.empty_subset _)
-  · exact (support_of_isFiniteLength h).le
+  · exact (support_eq_closedPoint_of_isFiniteLength h).le
 
 end DCAG.AlgebraicSpace.Affine

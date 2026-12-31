@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
 public import Preliminaries.CommutativeAlgebra.Homology.ProjectiveDimension.Localization

@@ -92,8 +92,8 @@ lemma extendScalarsDiagonalModuleHom_mk (x : R ⊗[k] R) (a : diagonalModule k P
     extendScalarsDiagonalModuleHom P (ExtendScalars.mk (extensionTensorMap P) x a) =
       x • (diagonalModuleEquiv k R).symm
         (algebraMap P.Ring R (diagonalModuleEquiv k P.Ring a)) :=
-  ExtendScalars.homEquiv_symm_mk _ (diagonalModuleMap (IsScalarTower.toAlgHom k P.Ring R))
-    x a
+  (ExtendScalars.homEquiv_symm_mk _ (diagonalModuleMap (IsScalarTower.toAlgHom k P.Ring R))
+    x a).trans (congrArg (x • ·) (diagonalModuleMap_apply _ a))
 
 /-- For a presentation `A → R` of `k`-algebras, the homomorphism `A ⊗[k] A → R ⊗[k] R` is
 surjective. -/
@@ -105,10 +105,13 @@ instance instIsIsoExtendScalarsDiagonalModuleHom : IsIso (extendScalarsDiagonalM
   refine ExtendScalars.isIso_homEquiv_symm_of_surjective _ (extensionTensorMap_surjective P)
     (diagonalModuleMap (IsScalarTower.toAlgHom k P.Ring R)) (fun m ↦ ?_) fun a ha ↦ ?_
   · obtain ⟨a, ha⟩ := P.algebraMap_surjective (diagonalModuleEquiv k R m)
-    exact ⟨(diagonalModuleEquiv k P.Ring).symm a,
-      (diagonalModuleEquiv k R).symm_apply_eq.2 ha⟩
+    refine ⟨(diagonalModuleEquiv k P.Ring).symm a, (diagonalModuleMap_apply _ _).trans
+      ((diagonalModuleEquiv k R).symm_apply_eq.2 ?_)⟩
+    rwa [AddEquiv.apply_symm_apply]
   · have h : algebraMap P.Ring R (diagonalModuleEquiv k P.Ring a) = 0 :=
-      (diagonalModuleEquiv k R).symm.injective (ha.trans (map_zero _).symm)
+      (diagonalModuleEquiv k R).symm.injective
+        (((diagonalModuleMap_apply (IsScalarTower.toAlgHom k P.Ring R) a).symm.trans ha).trans
+          (map_zero _).symm)
     refine ⟨diagonalModuleEquiv k P.Ring a ⊗ₜ[k] 1, (diagonalModuleEquiv k P.Ring).symm 1, ?_, ?_⟩
     · rw [extensionTensorMap_tmul, h, TensorProduct.zero_tmul]
     · apply (diagonalModuleEquiv k P.Ring).injective

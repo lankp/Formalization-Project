@@ -2,19 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/FaithfullyFlat/Projective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-import Preliminaries.CommutativeAlgebra.DirectSum.ProjectiveCountablyGenerated
 import Mathlib.Tactic.ReduceModChar
-import Mathlib.SetTheory.ZFC.PSet
 import Mathlib.RingTheory.WittVector.IsPoly
-import Mathlib.RingTheory.Coalgebra.CoassocSimps
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.SetTheory.ZFC.PSet
+public import Preliminaries.CommutativeAlgebra.DirectSum.ProjectiveCountablyGenerated
+public import Preliminaries.Tags.StacksAttribute
 
 public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.CountablyGeneratedProjective
 public import Preliminaries.CommutativeAlgebra.RingTheory.Module.CountablyGenerated
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Faithfully flat descent of projectivity
@@ -61,11 +62,6 @@ private lemma projective_of_linearEquiv {R : Type*} [Ring R] {A B : Type*} [AddC
     Module.Projective R B :=
   Module.Projective.of_split (R := R) (P := B) (M := A) e.symm.toLinearMap e.toLinearMap
     (LinearMap.ext fun _ ↦ by simp)
-
-/-- An `iSup` over a set, read as an `iSup` over its coercion to a type. -/
-private lemma iSup_coe_set {α : Type*} [CompleteLattice α] {ι : Type*} (f : ι → α) (K : Set ι) :
-    (⨆ i : ↥K, f i) = ⨆ i ∈ K, f i := by
-  rw [iSup_subtype]
 
 /-- A set of submodules which is independent and sums to `⊤` is an internal direct sum. -/
 private lemma isInternal_of_sSupIndep {R : Type*} [Ring R] {M : Type*} [AddCommGroup M]
@@ -224,8 +220,8 @@ private lemma range_baseChange {N : Type*} [AddCommGroup N] [Module R N] (f : N 
     rintro _ ⟨m, ⟨x, rfl⟩, rfl⟩
     exact ⟨1 ⊗ₜ[R] x, by simp⟩
 
-/-- Flat base change of a quotient of nested submodules: for `p ≤ q` submodules of `M` and `S`
-flat over `R`, base change carries `↥q ⧸ p.submoduleOf q` to
+/-- Flat base change of a quotient of nested submodules: for `p ≤ q` submodules of `M` and `S` flat
+over `R`, base change carries `↥q ⧸ p.submoduleOf q` to
 `↥(q.baseChange S) ⧸ (p.baseChange S).submoduleOf (q.baseChange S)`. -/
 private lemma nonempty_baseChange_quotient_equiv [Module.Flat R S] {p q : Submodule R M}
     (hpq : p ≤ q) :
@@ -355,10 +351,10 @@ section Main
 variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
   {S : Type w} [CommRing S] [Algebra R S]
 
-/-- The capture step: given a submodule `p` whose base change is a subsum of the decomposition
-`Q` of `S ⊗[R] M` into countably generated summands, and an element `x`, there is a countably
-generated projective submodule `C` disjoint from `p` with `x ∈ p ⊔ C`, and the base change of
-`p ⊔ C` is again a subsum of `Q`. -/
+/-- Let `S ⊗[R] M` be the direct sum of countably generated modules `Q i`, let the base change of
+`p ≤ M` be a sum of some of them and let `x ∈ M`. There is a countably generated projective `C ≤ M`,
+disjoint from `p`, with `x ∈ p ⊔ C`, such that the base change of `p ⊔ C` is a sum of some of the
+`Q i`. -/
 private lemma exists_projective_disjoint_of_baseChange_eq_iSup [Module.FaithfullyFlat R S]
     [Module.Projective S (S ⊗[R] M)] {I : Type*} [DecidableEq I]
     {Q : I → Submodule S (S ⊗[R] M)} [DirectSum.Decomposition Q] (hQ : DirectSum.IsInternal Q)
@@ -367,7 +363,6 @@ private lemma exists_projective_disjoint_of_baseChange_eq_iSup [Module.Faithfull
     ∃ C : Submodule R M, Disjoint p C ∧ x ∈ p ⊔ C ∧
       (Module.CountablyGenerated R ↥C ∧ Module.Projective R ↥C) ∧
       ∃ K : Set I, (p ⊔ C).baseChange S = ⨆ i ∈ K, Q i := by
-  -- Capture `x` in a good countably generated submodule (Lemma 05A8).
   obtain ⟨N', I', ⟨t, ht, htspan⟩, hxN', hN'⟩ :=
     exists_countablyGenerated_baseChange_eq_iSup_of_internal_directSum
       (R := R) (S := S) (M := M) Q hQ hQcg (Submodule.span R {x})
@@ -375,7 +370,7 @@ private lemma exists_projective_disjoint_of_baseChange_eq_iSup [Module.Faithfull
   set q := p ⊔ N' with hq
   have hpq : p ≤ q := le_sup_left
   have hqgood : q.baseChange S = ⨆ i ∈ (J ∪ I'), Q i := by
-    rw [hq, baseChange_sup, hJ, hN', iSup_coe_set, iSup_union]
+    rw [hq, baseChange_sup, hJ, hN', iSup_subtype'', iSup_union]
   have htq : t ⊆ q := by
     rw [hq]
     exact fun y hy ↦ Submodule.mem_sup_right (htspan ▸ Submodule.subset_span hy)
@@ -393,14 +388,13 @@ private lemma exists_projective_disjoint_of_baseChange_eq_iSup [Module.Faithfull
   rw [hCsup, hq]
   exact Submodule.mem_sup_right (hxN' (Submodule.mem_span_singleton_self x))
 
-/-- The heart of the descent: if `S ⊗[R] M` is projective over `S` for a faithfully flat
-`R`-algebra `S`, then `M` is the internal direct sum of projective `R`-submodules. -/
+/-- If `S ⊗[R] M` is projective over `S` for a faithfully flat `R`-algebra `S`, then `M` is the
+internal direct sum of projective `R`-submodules. -/
 private theorem exists_sSupIndep_projective_of_projective_baseChange
     [Module.FaithfullyFlat R S] [Module.Projective S (S ⊗[R] M)] :
     ∃ 𝒩 : Set (Submodule R M), sSupIndep 𝒩 ∧ sSup 𝒩 = ⊤ ∧
       ∀ N ∈ 𝒩, Module.Projective R ↥N := by
   classical
-  -- Kaplansky's theorem (058Y) for the projective `S`-module `S ⊗[R] M`.
   obtain ⟨𝒬, h𝒬ind, h𝒬top, h𝒬⟩ :=
     Submodule.exists_sSupIndep_countable_span_projective_of_projective
       (R := S) (M := S ⊗[R] M)
@@ -424,26 +418,21 @@ private theorem exists_sSupIndep_projective_of_projective_baseChange
   obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hne)
   obtain ⟨C, hCdisj, hxC, hC, hgood⟩ := exists_projective_disjoint_of_baseChange_eq_iSup
     hQinternal hQtop (fun i ↦ (h𝒬 _ i.2).1) hJ x
-  have hCnotmem : C ∉ 𝒩 := fun hC ↦ hx (sup_le le_rfl (le_sSup hC) hxC)
   have hins : insert C 𝒩 ∈ 𝒞 := by
     refine ⟨sSupIndep_insert_of_disjoint hind hCdisj.symm, ?_, ?_⟩
     · rintro N (rfl | hN)
       exacts [hC, hmem N hN]
     · rwa [sSup_insert, sup_comm]
-  exact hCnotmem (hmax hins (Set.subset_insert _ _) (Set.mem_insert _ _))
+  exact hx (sup_le le_rfl (le_sSup (hmax hins (Set.subset_insert _ _) (Set.mem_insert _ _))) hxC)
 
 end Main
 
-/-- **Stacks 05A9.** Let `R → S` be a faithfully flat ring map and let `M` be an `R`-module. If
-the `S`-module `S ⊗_R M` is projective, then `M` is projective. This is the projective analogue of
-`Module.Flat.of_flat_tensorProduct`, and it assumes no finiteness of `M`. -/
-@[stacks 05A9 "The source's `M ⊗_R S` is written `S ⊗[R] M`, Mathlib's order for a base change and
-  the one used by `Module.Flat.of_flat_tensorProduct`. The finite case is 058S and the countably
-  generated case is 05A6; neither hypothesis appears here.",
-  sga "3 VIB 11.8.2",
-  sga "3 VIB 11.8.1" "(ii)",
-  sga "3 VIB 11.9.1" "(iii) ⇒ (ii), final step"]
-public theorem _root_.Module.Projective.of_projective_tensorProduct {R : Type*} [CommRing R]
+/-- Let `R → S` be a faithfully flat ring map and let `M` be an `R`-module. If the `S`-module
+`S ⊗_R M` is projective, then `M` is projective. This is the projective analogue of
+`Module.Flat.of_flat_tensorProduct`, and it assumes no finiteness of `M`. See also
+[SGA, 3 VIB 11.8.1]. -/
+@[stacks 05A9, sga "3 VIB 11.8.2"]
+theorem _root_.Module.Projective.of_projective_tensorProduct {R : Type*} [CommRing R]
     {M : Type*}
     [AddCommGroup M] [Module R M] (S : Type*) [CommRing S] [Algebra R S]
     [Module.FaithfullyFlat R S] [Module.Projective S (S ⊗[R] M)] :
@@ -456,9 +445,3 @@ public theorem _root_.Module.Projective.of_projective_tensorProduct {R : Type*} 
   exact projective_of_linearEquiv (LinearEquiv.ofBijective (DirectSum.coeLinearMap _) hinternal)
 
 end DCAG.Projective.FaithfullyFlatDescent
-
-namespace Module
-
-end Module
-
-end

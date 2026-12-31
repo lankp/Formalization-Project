@@ -2,35 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/IntGradedExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Module.Submodule.Lattice
 
 /-!
-# A family of submodules indexed by `ℕ`, extended to `ℤ`
-
-An algebra concentrated in nonnegative degrees is graded by `ℤ` once its family of homogeneous
-pieces is extended by the zero submodule in negative degrees. The extension is by the zero
-*submodule* of the same algebra rather than by a zero module, so that the graded multiplication
-is the algebra's multiplication in every degree.
-
-Two facts about the extension are used wherever it appears: in a negative degree it is the zero
-submodule, and so an element lying in a negative degree is zero.
+# Families of submodules indexed by the integers
 
 ## Main definitions
 
-* `DCAG.IntGraded.extend`: the extension of a family `ℕ → Submodule R A` to `ℤ → Submodule R A`
-  by the zero submodule.
-
-## Main results
-
-* `DCAG.IntGraded.extend_natCast`: in a nonnegative degree `n` the extension is `P n`.
-* `DCAG.IntGraded.extend_eq_bot_of_neg`: in a negative degree the extension is the zero
-  submodule.
-* `DCAG.IntGraded.eq_zero_of_mem_extend_of_neg`: an element of the extension in a negative
-  degree is zero.
+* `DCAG.IntGraded.extend`: the extension by zero to `ℤ` of a family of submodules indexed by `ℕ`.
 -/
 
 @[expose] public section

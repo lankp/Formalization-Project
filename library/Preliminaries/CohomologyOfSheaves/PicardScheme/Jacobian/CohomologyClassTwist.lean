@@ -2,39 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Jacobian/CohomologyClassTwist.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.FibreSectionsBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatDegreeZeroDirectImage
+public import Preliminaries.Categories.Monoidal.InternalHomTransfer
+public import Preliminaries.CohomologyOnSites.DerivedTensor.CanonicalBifunctorComparison
+public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackUnit
 public import SchemeTheory.CohomologyOfSchemes.ProjectionFormulaInvertible.Basic
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyTrivialInvertible.Basic
-public import Preliminaries.SheavesOfModules.PicardScheme.PicardLocallyTrivial
 public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.CohomologyOpenSubfunctor
+public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.FibreSectionsBaseChange
 
 /-!
-# Twisting a class with invertible direct image so that the direct image is trivial
+# Twisting a Picard class to trivialize its direct image
 
-Let `π : Y ⟶ T` be proper, flat and of finite presentation and `c` a Picard class of `Y` whose
-representative `ℳ` has `Rπ_*ℳ` an invertible module `𝒩` placed in degree zero. For `n = -[𝒩]`
-the representative `ℒ` of `c + π^*n` has `π_*ℒ ≅ 𝒪_T`, by the projection formula for an invertible
-module ([Stacks, Tag 01E8]); and over every affine open of `T` on which `n` is trivial, `ℒ` has no
-higher cohomology. Consequently the section `e(1)` of `ℒ` restricts to a generator of
-`H⁰(Y_t, ℒ_t)`, which is one-dimensional, on every fibre, and `ℒ_t` has no higher cohomology.
-
-This is the first step of the proof of the claim in [Stacks, Tag 0B9X], where the section is the
-one corresponding to the adjunction map `π^*𝒩 ⟶ ℳ`.
+Let `π : Y ⟶ T` be proper, flat and of finite presentation, and `c` a Picard class of `Y` with
+representative `ℳ` such that `Rπ_* ℳ` is an invertible module `𝒩` in degree zero. Let `n = -[𝒩]`.
+The representative `ℒ` of `c + π^* n` has `π_* ℒ ≅ 𝒪_T` by the projection formula
+([Stacks, Tag 01E8]), and no higher cohomology over every affine open on which `n` is trivial. So
+the section of `ℒ` that corresponds to `1` is not zero on any fibre, and `H⁰` of every fibre has
+dimension one. This is the first step of the proof of [Stacks, Tag 0B9X].
 
 ## Main results
 
-* `AlgebraicGeometry.exists_iso_unit_pushforward_picardRepresentative`: the twist.
-* `AlgebraicGeometry.subsingleton_rightDerived_pullback_ι`: no higher cohomology over affine
-  opens on which the twist is trivial.
-* `AlgebraicGeometry.pullbackGlobalSections_fiberι_ne_zero_of_iso` and
-  `AlgebraicGeometry.cohomologyOverField_fiber_of_iso`: the fibres.
-
-No Stacks tag is attached.
+* `AlgebraicGeometry.exists_iso_unit_pushforward_picardRepresentative`: the class `n` exists.
+* `AlgebraicGeometry.subsingleton_rightDerived_pullback_ι`: the vanishing over affine opens on which
+  `n` is trivial.
+* `AlgebraicGeometry.pullbackGlobalSections_fiberι_ne_zero_of_iso`,
+  `AlgebraicGeometry.cohomologyOverField_fiber_of_iso`: the section and the cohomology of the
+  fibres.
 
 ## References
 
@@ -55,8 +52,8 @@ namespace AlgebraicGeometry
 
 variable {Y T : Scheme.{u}} (π : Y ⟶ T)
 
-/-- The direct image of a module whose derived direct image is a finite locally free module of
-rank one in degree zero is invertible. -/
+/-- If the derived direct image of a module is a finite locally free module of rank one in degree
+zero, then its direct image is invertible. -/
 theorem exists_pushforward_iso_of_hasDerivedPushforwardRank {M : Y.Modules}
     (h : HasDerivedPushforwardRank π M 0 1) :
     ∃ (N : T.Modules) (_hN : DCAG.SheafOfModules.IsInvertible T.presheaf
@@ -66,10 +63,69 @@ theorem exists_pushforward_iso_of_hasDerivedPushforwardRank {M : Y.Modules}
   exact ⟨N, DCAG.RingedSpace.isInvertible_of_isFiniteLocallyFreeOfRank_one T.toRingedSpace N,
     ⟨pushforwardIsoOfIsoSingle e⟩⟩
 
+/-- An invertible module `𝒩` tensored with the representative of `-[𝒩]` is `𝒪_T`. -/
+private theorem nonempty_tensor_picardRepresentative_neg_iso (N : T.Modules)
+    (hN : DCAG.SheafOfModules.IsInvertible T.presheaf
+      (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) N) :
+    Nonempty (((DCAG.SheafOfModules.Tensor.sheafTensor
+      ⟨T.toRingedSpace.presheaf, T.toRingedSpace.IsSheaf⟩).obj N).obj
+        (DCAG.Picard.picardRepresentative T.toRingedSpace
+          (-DCAG.SheafOfModules.picardClass T.presheaf
+            (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) N hN)).obj ≅
+      SheafOfModules.unit T.ringCatSheaf) := by
+  set n := -DCAG.SheafOfModules.picardClass T.presheaf
+    (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) N hN
+  set N' := (DCAG.Picard.picardRepresentative T.toRingedSpace n).obj
+  have hN' : DCAG.SheafOfModules.IsInvertible T.presheaf
+      (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) N' :=
+    (DCAG.Picard.picardRepresentative T.toRingedSpace n).property
+  have hNN' := DCAG.SheafOfModules.tensorProduct_isInvertible T.presheaf
+    (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) N N'
+  refine (DCAG.SheafOfModules.picardClass_eq_zero_iff _ _ _ hNN').1 ?_
+  refine (DCAG.SheafOfModules.picardClass_tensorSheaf T.presheaf
+    (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) N N' hN hN' hNN').symm.trans ?_
+  change _ + DCAG.SheafOfModules.picardClass _ _ N' hN' = 0
+  rw [DCAG.Picard.classOf_picardRepresentative T.toRingedSpace n]
+  exact add_neg_cancel _
+
 open DCAG.Picard in
-/-- **Twisting by a class from the base makes the direct image trivial.** If `Rπ_*ℳ` is an
-invertible module `𝒩` placed in degree zero, then for `n = -[𝒩]` the direct image of the chosen
-representative of `[ℳ] + π^*n` is isomorphic to `𝒪_T`. -/
+/-- The representative of `c + π^* n` is the tensor product of the representative of `c` and the
+inverse image of the representative of `n`. -/
+private theorem nonempty_picardRepresentative_add_iso (c : ofScheme Y) (n : ofScheme T) :
+    Nonempty ((DCAG.Picard.picardRepresentative Y.toRingedSpace (c + schemePullbackClass π n)).obj ≅
+      ((DCAG.SheafOfModules.Tensor.sheafTensor
+        ⟨Y.toRingedSpace.presheaf, Y.toRingedSpace.IsSheaf⟩).obj
+          (DCAG.Picard.picardRepresentative Y.toRingedSpace c).obj).obj
+        ((DCAG.RingedSpace.pullbackFunctor π.toLRSHom.toShHom).obj
+          (DCAG.Picard.picardRepresentative T.toRingedSpace n).obj)) := by
+  set M := (DCAG.Picard.picardRepresentative Y.toRingedSpace c).obj
+  set N' := (DCAG.Picard.picardRepresentative T.toRingedSpace n).obj
+  have hN' := (DCAG.Picard.picardRepresentative T.toRingedSpace n).property
+  have hM : DCAG.SheafOfModules.IsInvertible Y.presheaf
+      (DCAG.RingedSpace.structureIsSheaf Y.toRingedSpace) M :=
+    (DCAG.Picard.picardRepresentative Y.toRingedSpace c).property
+  have hpN' : DCAG.SheafOfModules.IsInvertible Y.presheaf
+      (DCAG.RingedSpace.structureIsSheaf Y.toRingedSpace)
+      ((DCAG.RingedSpace.pullbackFunctor π.toLRSHom.toShHom).obj N') :=
+    DCAG.RingedSpace.modulePullback_isInvertible_of π.toLRSHom.toShHom N' hN'
+  have hMN' := DCAG.SheafOfModules.tensorProduct_isInvertible Y.presheaf
+    (DCAG.RingedSpace.structureIsSheaf Y.toRingedSpace) M
+    ((DCAG.RingedSpace.pullbackFunctor π.toLRSHom.toShHom).obj N')
+  refine (DCAG.SheafOfModules.picardClass_eq_iff _ _ _ _ (DCAG.Picard.picardRepresentative
+    Y.toRingedSpace (c + schemePullbackClass π n)).property hMN').1 ?_
+  refine (classOf_picardRepresentative Y.toRingedSpace _).trans (Eq.trans ?_
+    (DCAG.SheafOfModules.picardClass_tensorSheaf Y.presheaf
+      (DCAG.RingedSpace.structureIsSheaf Y.toRingedSpace) M _ hM hpN' hMN'))
+  rw [← pullbackClass_classOf π.toLRSHom.toShHom N' hN']
+  change c + schemePullbackClass π n = _ + pullbackClass π.toLRSHom.toShHom
+    (DCAG.SheafOfModules.picardClass _ _ _
+      (DCAG.Picard.picardRepresentative T.toRingedSpace n).property)
+  rw [classOf_picardRepresentative, classOf_picardRepresentative]
+
+open DCAG.Picard in
+/-- If `Rπ_* ℳ` is an invertible module in degree zero for the representative `ℳ` of a class `c`,
+then there is a class `n` of `T` such that the direct image of the representative of `c + π^* n` is
+`𝒪_T`. -/
 theorem exists_iso_unit_pushforward_picardRepresentative (c : ofScheme Y)
     (hc : HasDerivedPushforwardRank π (DCAG.Picard.picardRepresentative _ c).obj 0 1) :
     ∃ n : ofScheme T, Nonempty ((SheafOfModules.unit T.ringCatSheaf : T.Modules) ≅
@@ -78,62 +134,21 @@ theorem exists_iso_unit_pushforward_picardRepresentative (c : ofScheme Y)
   obtain ⟨N, hN, ⟨eπ⟩⟩ := exists_pushforward_iso_of_hasDerivedPushforwardRank π hc
   set n : ofScheme T := -DCAG.SheafOfModules.picardClass T.presheaf
     (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) N hN
-  refine ⟨n, ?_⟩
-  set M := (DCAG.Picard.picardRepresentative Y.toRingedSpace c).obj
-  set N' := (DCAG.Picard.picardRepresentative T.toRingedSpace n).obj
-  have hN' := (DCAG.Picard.picardRepresentative T.toRingedSpace n).property
-  have hM := (DCAG.Picard.picardRepresentative Y.toRingedSpace c).property
-  have : DCAG.SheafOfModules.IsInvertible T.presheaf
-      (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) N' := hN'
-  have : DCAG.SheafOfModules.IsInvertible T.presheaf
-      (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) N := hN
-  have : DCAG.SheafOfModules.IsInvertible Y.presheaf
-      (DCAG.RingedSpace.structureIsSheaf Y.toRingedSpace) M := hM
-  -- `𝒩 ⊗ 𝒩' ≅ 𝒪_T`
-  have hNN' := DCAG.SheafOfModules.tensorProduct_isInvertible T.presheaf
-    (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) N N'
-  have hcl : DCAG.SheafOfModules.picardClass T.presheaf
-      (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) _ hNN' = 0 := by
-    refine (DCAG.SheafOfModules.picardClass_tensorSheaf T.presheaf
-      (DCAG.RingedSpace.structureIsSheaf T.toRingedSpace) N N' hN hN' hNN').symm.trans ?_
-    have := classOf_picardRepresentative T.toRingedSpace n
-    change _ + DCAG.SheafOfModules.picardClass _ _ N' hN' = 0
-    rw [this]
-    exact add_neg_cancel _
-  obtain ⟨i4⟩ := (DCAG.SheafOfModules.picardClass_eq_zero_iff _ _ _ hNN').1 hcl
-  -- `ℒ ≅ ℳ ⊗ π^*𝒩'`
-  set L := (DCAG.Picard.picardRepresentative Y.toRingedSpace (c + schemePullbackClass π n)).obj
-  have hL :=
-    (DCAG.Picard.picardRepresentative Y.toRingedSpace (c + schemePullbackClass π n)).property
-  have hpN' := DCAG.RingedSpace.modulePullback_isInvertible_of π.toLRSHom.toShHom N' hN'
-  have : DCAG.SheafOfModules.IsInvertible Y.presheaf
-      (DCAG.RingedSpace.structureIsSheaf Y.toRingedSpace)
-      ((DCAG.RingedSpace.pullbackFunctor π.toLRSHom.toShHom).obj N') := hpN'
-  have hMN' := DCAG.SheafOfModules.tensorProduct_isInvertible Y.presheaf
-    (DCAG.RingedSpace.structureIsSheaf Y.toRingedSpace) M
-    ((DCAG.RingedSpace.pullbackFunctor π.toLRSHom.toShHom).obj N')
-  have hcl' : DCAG.SheafOfModules.picardClass Y.presheaf
-      (DCAG.RingedSpace.structureIsSheaf Y.toRingedSpace) L hL =
-      DCAG.SheafOfModules.picardClass Y.presheaf
-      (DCAG.RingedSpace.structureIsSheaf Y.toRingedSpace) _ hMN' := by
-    refine (classOf_picardRepresentative Y.toRingedSpace _).trans ?_
-    refine Eq.trans ?_ (DCAG.SheafOfModules.picardClass_tensorSheaf Y.presheaf
-      (DCAG.RingedSpace.structureIsSheaf Y.toRingedSpace) M _ hM hpN' hMN')
-    rw [← pullbackClass_classOf π.toLRSHom.toShHom N' hN']
-    change c + schemePullbackClass π n = _ + pullbackClass π.toLRSHom.toShHom
-      (DCAG.SheafOfModules.picardClass _ _ _
-        (DCAG.Picard.picardRepresentative T.toRingedSpace n).property)
-    rw [classOf_picardRepresentative, classOf_picardRepresentative]
-  obtain ⟨i1⟩ := (DCAG.SheafOfModules.picardClass_eq_iff _ _ _ _ hL hMN').1 hcl'
+  obtain ⟨i4⟩ := nonempty_tensor_picardRepresentative_neg_iso N hN
+  obtain ⟨i1⟩ := nonempty_picardRepresentative_add_iso π c n
+  let N' := (DCAG.Picard.picardRepresentative T.toRingedSpace n).obj
   have : DCAG.SheafOfModules.IsInvertible T.toRingedSpace.sheaf.obj
-      (DCAG.RingedSpace.structureRingSheaf T.toRingedSpace).property N' := hN'
-  have i2 := DCAG.ProjectionFormula.projectionFormulaIso π.toLRSHom.toShHom M N'
+      (DCAG.RingedSpace.structureRingSheaf T.toRingedSpace).property N' :=
+    (DCAG.Picard.picardRepresentative T.toRingedSpace n).property
+  have i2 := DCAG.ProjectionFormula.projectionFormulaIso π.toLRSHom.toShHom
+    (DCAG.Picard.picardRepresentative Y.toRingedSpace c).obj N'
   have i3 := ((DCAG.SheafOfModules.Tensor.sheafTensor
     ⟨T.toRingedSpace.presheaf, T.toRingedSpace.IsSheaf⟩).mapIso eπ).app N'
-  exact ⟨i4.symm ≪≫ i3.symm ≪≫ i2 ≪≫ (Scheme.Modules.pushforward π).mapIso i1.symm⟩
+  exact ⟨n, ⟨i4.symm ≪≫ i3.symm ≪≫ i2 ≪≫ (Scheme.Modules.pushforward π).mapIso i1.symm⟩⟩
 
 open DCAG.Picard in
-/-- **An affine open on which a class of the base is trivial**, around any point. -/
+/-- Every point of `T` has an affine open neighbourhood on which a given Picard class of `T` is
+trivial. -/
 theorem exists_isAffineOpen_schemePullbackClass_eq_zero (n : ofScheme T) (t : T) :
     ∃ V : T.Opens, IsAffineOpen V ∧ t ∈ V ∧ schemePullbackClass V.ι n = 0 := by
   obtain ⟨U, htU, hU⟩ := exists_mem_schemePullbackClass_eq_zero n t
@@ -143,12 +158,10 @@ theorem exists_isAffineOpen_schemePullbackClass_eq_zero (n : ofScheme T) (t : T)
   exact map_zero (schemePullbackClassHom (T.homOfLE hVU))
 
 open DCAG.Picard in
-/-- **No higher cohomology over a trivializing affine open.** If `Rπ_*ℳ` is a module placed in
-degree zero, `π` is proper and of finite presentation, `ℳ` is the representative of `c` and `V` is
-an affine open of `T` on which `n` is trivial, then the representative of `c + π^*n` has no higher
-cohomology on `π⁻¹(V)`. -/
-theorem subsingleton_rightDerived_pullback_ι [Flat π] [IsProper π] (hfp : FinitePresentation π)
-    (c : ofScheme Y)
+/-- Let `π` be proper, let `Rπ_* ℳ` be a module in degree zero for the representative `ℳ` of `c`,
+and let `V` be an affine open of `T` on which `n` is trivial. Then
+the representative of `c + π^* n` has no higher cohomology on `π⁻¹(V)`. -/
+theorem subsingleton_rightDerived_pullback_ι [IsProper π] (c : ofScheme Y)
     (hc : HasDerivedPushforwardRank π (DCAG.Picard.picardRepresentative _ c).obj 0 1)
     (n : ofScheme T) {V : T.Opens} (hV : IsAffineOpen V) (hn : schemePullbackClass V.ι n = 0)
     (p : ℕ) (hp : 0 < p) :
@@ -159,15 +172,13 @@ theorem subsingleton_rightDerived_pullback_ι [Flat π] [IsProper π] (hfp : Fin
   set M : Y.Modules := (DCAG.Picard.picardRepresentative Y.toRingedSpace c).obj
   have hM : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M :=
     (DCAG.Picard.picardRepresentative Y.toRingedSpace c).property
-  obtain ⟨hMfp, hMflat⟩ := isFinitePresentation_and_isFlatOver_of_isInvertible π M hM
   obtain ⟨e'⟩ := nonempty_iso_single_of_isOpenImmersion π V.ι (π ∣_ V) (π ⁻¹ᵁ V).ι
-    (isPullback_morphismRestrict π V).flip hfp M hMfp hMflat eN
+    (isPullback_morphismRestrict π V).flip M eN
   have : IsAffine V.toScheme := hV
   have : SheafOfModules.IsQuasicoherent M := DCAG.Picard.isQuasicoherent_of_isInvertible M hM
   have : ((Scheme.Modules.pullback (π ⁻¹ᵁ V).ι).obj M).IsQuasicoherent :=
-    DCAG.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback _ M
+    AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback _ M
   have hvanM := subsingleton_rightDerived_of_iso_single e' p hp
-  -- the two pulled-back classes agree
   have hcl : schemePullbackClass (π ⁻¹ᵁ V).ι (c + schemePullbackClass π n) =
       schemePullbackClass (π ⁻¹ᵁ V).ι c := by
     rw [schemePullbackClass_add, schemePullbackClass_comp, ← morphismRestrict_ι,
@@ -181,8 +192,8 @@ theorem subsingleton_rightDerived_pullback_ι [Flat π] [IsProper π] (hfp : Fin
   exact ModuleCat.subsingleton_of_isZero ((@ModuleCat.isZero_of_subsingleton _ _ _ hvanM).of_iso
     (((AlgebraicGeometry.moduleGlobalSections (π ⁻¹ᵁ V)).rightDerived p).mapIso (e1 ≪≫ e2.symm)))
 
-/-- The inverse of an isomorphism `𝒪_T ≅ π_*ℒ` sends the restriction to `V` of the image of `1`
-to `1`. -/
+/-- The inverse of an isomorphism `𝒪_T ≅ π_* ℒ` sends the restriction to `V` of the image of `1` to
+`1`. -/
 private theorem unit_inv_app_pushforward_hom_app_one (L : Y.Modules)
     (e : (SheafOfModules.unit T.ringCatSheaf : T.Modules) ≅ (Scheme.Modules.pushforward π).obj L)
     (V : T.Opens) :
@@ -198,8 +209,8 @@ private theorem unit_inv_app_pushforward_hom_app_one (L : Y.Modules)
   rw [h1, map_one]
   exact congr(Scheme.Modules.Hom.app $(Iso.hom_inv_id e) V (1 : Γ(T, V)))
 
-/-- **The section `e(1)` of a module with `𝒪_T ≅ π_*ℒ` is nonzero on every fibre**, as soon as
-every point of `T` has an affine neighbourhood over which `ℒ` has no higher cohomology. -/
+/-- Let `e : 𝒪_T ≅ π_* ℒ`, and let every point of `T` have an affine neighbourhood over which `ℒ`
+has no higher cohomology. Then the section `e(1)` of `ℒ` is not zero on any fibre. -/
 theorem pullbackGlobalSections_fiberι_ne_zero_of_iso [IsProper π] [Flat π] (L : Y.Modules)
     (hL : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L)
     (e : (SheafOfModules.unit T.ringCatSheaf : T.Modules) ≅ (Scheme.Modules.pushforward π).obj L)
@@ -211,12 +222,11 @@ theorem pullbackGlobalSections_fiberι_ne_zero_of_iso [IsProper π] [Flat π] (L
       (Scheme.Modules.Hom.app e.hom ⊤ (1 : Γ(T, ⊤))) ≠ 0 := by
   obtain ⟨V, hV, htV, hv⟩ := hvan t
   refine pullbackGlobalSections_fiberι_ne_zero π hV L hL hv _
-    (Scheme.Modules.Hom.app e.inv V).hom (fun a z => Scheme.Modules.Hom.app_smul e.inv a z) ?_ t htV
+    (Scheme.Modules.Hom.app e.inv V).hom (fun a z ↦ Scheme.Modules.Hom.app_smul e.inv a z) ?_ t htV
   exact unit_inv_app_pushforward_hom_app_one π L e V
 
-/-- **The cohomology of the fibres of a module with `𝒪_T ≅ π_*ℒ`**, under the hypotheses of
-`pullbackGlobalSections_fiberι_ne_zero_of_iso`: no higher cohomology, and one-dimensional global
-sections. -/
+/-- Under the assumptions of `pullbackGlobalSections_fiberι_ne_zero_of_iso`, `ℒ` has no higher
+cohomology on the fibres, and its global sections on every fibre have dimension one. -/
 theorem cohomologyOverField_fiber_of_iso [IsProper π] [Flat π] (L : Y.Modules)
     (hL : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L)
     (e : (SheafOfModules.unit T.ringCatSheaf : T.Modules) ≅ (Scheme.Modules.pushforward π).obj L)
@@ -231,10 +241,10 @@ theorem cohomologyOverField_fiber_of_iso [IsProper π] [Flat π] (L : Y.Modules)
   obtain ⟨V, hV, htV, hv⟩ := hvan t
   refine cohomologyOverField_fiber_of_bijective π hV L hL hv
     (Scheme.Modules.Hom.app e.hom ⊤ (1 : Γ(T, ⊤)))
-    (Scheme.Modules.Hom.app e.inv V).hom (fun a z => Scheme.Modules.Hom.app_smul e.inv a z) ?_
+    (Scheme.Modules.Hom.app e.inv V).hom (fun a z ↦ Scheme.Modules.Hom.app_smul e.inv a z) ?_
     (Function.bijective_iff_has_inverse.2 ⟨Scheme.Modules.Hom.app e.hom V,
-      fun y => congr(Scheme.Modules.Hom.app $(Iso.inv_hom_id e) V y),
-      fun x => congr(Scheme.Modules.Hom.app $(Iso.hom_inv_id e) V x)⟩) t htV
+      fun y ↦ congr(Scheme.Modules.Hom.app $(Iso.inv_hom_id e) V y),
+      fun x ↦ congr(Scheme.Modules.Hom.app $(Iso.hom_inv_id e) V x)⟩) t htV
   exact unit_inv_app_pushforward_hom_app_one π L e V
 
 end AlgebraicGeometry

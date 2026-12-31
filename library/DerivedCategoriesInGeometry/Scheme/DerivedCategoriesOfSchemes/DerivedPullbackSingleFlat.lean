@@ -10,7 +10,6 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Quas
 public import Mathlib.Algebra.Homology.HomotopyCategory.SingleFunctors
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.KFlatResolvingDatum
 public import Preliminaries.CohomologyOfSheaves.KFlat.OnARingedSpace
-public import Preliminaries.CohomologyOfSheaves.Perfect.DerivedStalk.DerivedPullback
 public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
 
 /-!

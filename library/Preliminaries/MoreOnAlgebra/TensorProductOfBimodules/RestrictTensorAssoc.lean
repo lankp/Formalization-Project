@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.RestrictScalarsLaxTensorProjectionLeft
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.RestrictScalarsLaxTensor
 public import Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.RestrictTensorChange
 public import Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.TensorOver
 

@@ -2,14 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/FinitePresentation/ColimitsII/FaithfullyFlatModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Specialization.Lifting
 public import Preliminaries.CommutativeAlgebra.Sequence.RegularLocus
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.FiniteTypeModel
 public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.DirectedModel
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.UniverseTransport
+public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.FiniteTypeModel
 public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
 public import Preliminaries.CommutativeAlgebra.FinitePresentation.FiniteTypeSystem
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Specialization
@@ -28,42 +28,20 @@ public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocus
 public import Preliminaries.CommutativeAlgebra.QuasiFinite.Locus
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.DimensionCriterion
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.Depth
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.ReesExchange
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.LocalRingMap
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Faithfully flat models of ring maps of finite presentation
 
-This file proves Lemma 034Y, on spreading out faithfully flat ring maps of finite presentation.
-
-
-**Lemma 034Y.** Let `R → A → B` be ring maps with `A → B` faithfully flat of finite presentation.
-Then `A → B` is the base change of a faithfully flat ring map `A₀ → B₀` of finite presentation,
-with `A₀` of finite presentation over `R`. The proof first treats `R = ℤ`. Write `A` as the
-directed union of its finite type `ℤ`-subalgebras `A_λ` containing a subring `A_{λ₀}` over which
-`A → B` is defined by a finite type algebra `B_{λ₀}`, and put `B_λ = A_λ ⊗_{A_{λ₀}} B_{λ₀}`, so
-that `B = A ⊗_{A_λ} B_λ` for every `λ` (Lemma 00R1). Flatness of `B` over `A` gives a stage `λ`
-at which `B_λ` is flat over `A_λ` (Lemma 02JO). The image `U` of `Spec(B_λ) → Spec(A_λ)` is open
-(Proposition 00I1), say with complement `V(I)`. Since `Spec(B) → Spec(A)` is surjective
-(Lemma 00HQ) and every prime of `A` maps into `U`, the ideal `IA` is the unit ideal; a relation
-`∑ fᵢ rᵢ = 1` with `fᵢ ∈ I`, `rᵢ ∈ A` lives in some `A_μ ⊇ A_λ`, and then every prime of `A_μ`
-maps into `U`. As the image of a base change is the preimage of the image,
-`Spec(B_μ) → Spec(A_μ)` is surjective, and `B_μ` is faithfully flat over `A_μ`. For general `R`
-
 ## Main results
 
-* `Algebra.exists_faithfullyFlat_finitePresentation_model`: Lemma 034Y.
-* `Algebra.FiniteTypeSystem.exists_faithfullyFlat_stage`: in the system of Lemma 00R1 a faithfully
-  flat algebra has a faithfully flat stage.
+* `Algebra.exists_faithfullyFlat_finitePresentation_model`: let `R → A → B` be ring maps with
+  `A → B` faithfully flat of finite presentation. Then `A → B` is the base change of a faithfully
+  flat ring map `A₀ → B₀` of finite presentation, with `A₀` of finite presentation over `R`.
+* `Algebra.FiniteTypeSystem.exists_faithfullyFlat_stage`: if the colimit of a system of finite type
+  models is faithfully flat, so is some stage.
 * `PrimeSpectrum.mem_range_comap_of_isPushout`: the image of `Spec` of a base change contains the
   preimage of the image.
-
-## Implementation notes
-
-In Lemma 034Y the commutative diagram is the data `R → A₀ → A` with `IsScalarTower R A₀ A` and
-`A₀ → B₀ → B`, `A₀ → A → B` through a common `A₀ → B`, and `B = A ⊗_{A₀} B₀` is
-`Algebra.IsPushout A₀ A B₀ B`.
 
 ## References
 
@@ -90,8 +68,9 @@ theorem PrimeSpectrum.mem_range_comap_of_isPushout {R S R' S' : Type*} [CommRing
   set p : Ideal R := p'.asIdeal.comap (algebraMap R R')
   let _ : Algebra p.ResidueField p'.asIdeal.ResidueField :=
     (Ideal.ResidueField.map p p'.asIdeal (algebraMap R R') rfl).toAlgebra
+  let _ : Module p.ResidueField p'.asIdeal.ResidueField := Algebra.toModule
   have : IsScalarTower R p.ResidueField p'.asIdeal.ResidueField :=
-    .of_algebraMap_eq fun x => by
+    .of_algebraMap_eq fun x ↦ by
       rw [RingHom.algebraMap_toAlgebra, Ideal.ResidueField.map_algebraMap,
         ← IsScalarTower.algebraMap_apply]
   have hp : Nontrivial (p.ResidueField ⊗[R] S) :=
@@ -126,25 +105,54 @@ theorem algebraMap_base_ring_comp (i : Index R₀) :
       (algebraMap A B).comp (algebraMap (Base R₀ i) A) := by
   rw [← IsScalarTower.algebraMap_eq, ← IsScalarTower.algebraMap_eq]
 
-/-- **A flat stage of the system.** If `B` is flat over `A`, then `S_λ` is flat over `R_λ` for
-some `λ`. -/
+/-- If `B` is flat over `A`, then `S_λ` is flat over `R_λ` for some `λ`. -/
 theorem exists_flat_stage_self [Module.Flat A B] : ∃ i, Module.Flat (Base R₀ i) (Ring R₀ S₀ i) := by
   have e (C M : Type u) [CommRing C] [CommRing M] [Algebra S₀ M] [Algebra C M] :
       M ⊗[S₀] S₀ ≃ₗ[C] M :=
-    (_root_.TensorProduct.rid S₀ M).toAddEquiv.toLinearEquiv fun a x => by
+    (_root_.TensorProduct.rid S₀ M).toAddEquiv.toLinearEquiv fun a x ↦ by
       induction x using TensorProduct.inductionOn with
       | tmul m s =>
         simp only [TensorProduct.smul_tmul', LinearEquiv.coe_toAddEquiv]
         simp [Algebra.smul_def, mul_left_comm]
       | add x y hx hy => simp_all [smul_add]
-  obtain ⟨i, hi⟩ := exists_flat_stage R₀ S₀ S₀ (S := B) fun q => by
+  obtain ⟨i, hi⟩ := exists_flat_stage R₀ S₀ S₀ (S := B) fun q ↦ by
     have : Module.Flat A (Localization.AtPrime q.asIdeal) := Module.Flat.trans A B _
     exact Module.Flat.of_linearEquiv (e A (Localization.AtPrime q.asIdeal))
   exact ⟨i, Module.Flat.of_linearEquiv (e (Base R₀ i) (Ring R₀ S₀ i)).symm⟩
 
+/-- An ideal of `R_i` that generates the unit ideal of `A` generates the unit ideal of `R_j` for
+some `j ≥ i`. -/
+private theorem exists_fact_le_map_eq_top (i : Index R₀) (I : Ideal (Base R₀ i))
+    (hI : I.map (algebraMap (Base R₀ i) A) = ⊤) :
+    ∃ (j : Index R₀) (_ : Fact (i ≤ j)), I.map (algebraMap (Base R₀ i) (Base R₀ j)) = ⊤ := by
+  classical
+  obtain ⟨n, c, x, hx⟩ := Submodule.mem_span_set'.mp (hI ▸ Submodule.mem_top (x := (1 : A)))
+  choose x' hx'I hx' using fun k ↦ (x k).2
+  choose k d hd using fun m ↦ base_jointly_surjective R₀ (c m)
+  obtain ⟨j, hj⟩ := (insert i (Finset.univ.image k)).exists_le
+  have hkj (m : Fin n) : k m ≤ j :=
+    hj _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ m)))
+  have : Fact (i ≤ j) := ⟨hj i (Finset.mem_insert_self _ _)⟩
+  refine ⟨j, this, (Ideal.eq_top_iff_one _).mpr ?_⟩
+  have hsum : ∑ m, baseMap R₀ (hkj m) (d m) * algebraMap (Base R₀ i) (Base R₀ j) (x' m) = 1 := by
+    apply algebraMap_base_injective R₀ j
+    rw [map_one, ← hx, map_sum]
+    refine Finset.sum_congr rfl fun m _ ↦ ?_
+    rw [smul_eq_mul, ← hx', ← hd m]
+    exact map_mul ..
+  exact hsum ▸ Ideal.sum_mem _ fun m _ ↦ Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (hx'I m))
+
+/-- If no prime of `A` pulls back to a prime of `R` that contains `I`, then `I A = A`. -/
+private theorem map_eq_top_of_forall_notMem_zeroLocus {R A : Type*} [CommRing R] [CommRing A]
+    [Algebra R A] (I : Ideal R)
+    (h : ∀ m, PrimeSpectrum.comap (algebraMap R A) m ∉ PrimeSpectrum.zeroLocus I) :
+    I.map (algebraMap R A) = ⊤ := by
+  by_contra hne
+  obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hne
+  exact h ⟨m, hm.isPrime⟩ (Ideal.map_le_iff_le_comap.mp hle)
+
 variable (B) in
-/-- **A faithfully flat stage of the system.** If `B` is faithfully flat over `A`, then `S_λ` is
-faithfully flat over `R_λ` for some `λ`. -/
+/-- If `B` is faithfully flat over `A`, then `S_λ` is faithfully flat over `R_λ` for some `λ`. -/
 theorem exists_faithfullyFlat_stage [Module.FaithfullyFlat A B] :
     ∃ i, Module.FaithfullyFlat (Base R₀ i) (Ring R₀ S₀ i) := by
   obtain ⟨i, hi⟩ := exists_flat_stage_self R₀ S₀ (B := B)
@@ -158,41 +166,19 @@ theorem exists_faithfullyFlat_stage [Module.FaithfullyFlat A B] :
   have hZ : PrimeSpectrum.zeroLocus I = Uᶜ := by
     rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure, hU.isClosed_compl.closure_eq]
   have hI : I.map (algebraMap (Base R₀ i) A) = ⊤ := by
-    by_contra hne
-    obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hne
-    obtain ⟨Q, hQ⟩ := PrimeSpectrum.comap_surjective_of_faithfullyFlat (A := A) (B := B)
-      ⟨m, hm.isPrime⟩
-    have h1 : PrimeSpectrum.comap (algebraMap (Base R₀ i) A) ⟨m, hm.isPrime⟩ ∈
-        PrimeSpectrum.zeroLocus I := Ideal.map_le_iff_le_comap.mp hle
-    rw [hZ] at h1
-    refine h1 ⟨PrimeSpectrum.comap (algebraMap (Ring R₀ S₀ i) B) Q, ?_⟩
-    rw [← hQ, ← PrimeSpectrum.comap_comp_apply, ← PrimeSpectrum.comap_comp_apply,
+    refine map_eq_top_of_forall_notMem_zeroLocus I fun m hm ↦ ?_
+    obtain ⟨Q, rfl⟩ := PrimeSpectrum.comap_surjective_of_faithfullyFlat (A := A) (B := B) m
+    rw [hZ] at hm
+    refine hm ⟨PrimeSpectrum.comap (algebraMap (Ring R₀ S₀ i) B) Q, ?_⟩
+    rw [← PrimeSpectrum.comap_comp_apply, ← PrimeSpectrum.comap_comp_apply,
       algebraMap_base_ring_comp]
-  classical
-  obtain ⟨n, c, x, hx⟩ := Submodule.mem_span_set'.mp (hI ▸ Submodule.mem_top (x := (1 : A)))
-  choose x' hx'I hx' using fun k => (x k).2
-  choose k d hd using fun m => base_jointly_surjective R₀ (c m)
-  obtain ⟨j, hj⟩ := (insert i (Finset.univ.image k)).exists_le
-  have hij : i ≤ j := hj i (Finset.mem_insert_self _ _)
-  have hkj (m : Fin n) : k m ≤ j :=
-    hj _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ m)))
-  have : Fact (i ≤ j) := ⟨hij⟩
-  have hIj : I.map (algebraMap (Base R₀ i) (Base R₀ j)) = ⊤ := by
-    refine (Ideal.eq_top_iff_one _).mpr ?_
-    have hsum : ∑ m, baseMap R₀ (hkj m) (d m) * algebraMap (Base R₀ i) (Base R₀ j) (x' m) = 1 := by
-      apply algebraMap_base_injective R₀ j
-      rw [map_one, ← hx, map_sum]
-      refine Finset.sum_congr rfl fun m _ => ?_
-      rw [map_mul, smul_eq_mul, ← hx', ← hd m]
-      rfl
-    rw [← hsum]
-    exact Ideal.sum_mem _ fun m _ => Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (hx'I m))
+  obtain ⟨j, _, hIj⟩ := exists_fact_le_map_eq_top R₀ i I hI
   have : Module.Flat (Base R₀ j) (Ring R₀ S₀ j) :=
     Module.Flat.isBaseChange (Base R₀ i) (Base R₀ j) (Ring R₀ S₀ i) (Ring R₀ S₀ j)
       (ringMap_isPushout R₀ S₀ (i := i) (j := j)).out
   have : Algebra.IsPushout (Base R₀ i) (Ring R₀ S₀ i) (Base R₀ j) (Ring R₀ S₀ j) :=
     (ringMap_isPushout R₀ S₀ (i := i) (j := j)).symm
-  refine ⟨j, Module.FaithfullyFlat.of_comap_surjective fun p => ?_⟩
+  refine ⟨j, Module.FaithfullyFlat.of_comap_surjective fun p ↦ ?_⟩
   refine PrimeSpectrum.mem_range_comap_of_isPushout (R := Base R₀ i) (S := Ring R₀ S₀ i) p ?_
   by_contra hp
   rw [← Set.mem_compl_iff, ← hZ] at hp
@@ -221,13 +207,26 @@ theorem Algebra.exists_faithfullyFlat_finitePresentation_model_int {A B : Type u
     Algebra.FinitePresentation.of_finiteType.mp inferInstance, ringToRing_isPushout R₀ S₀ i⟩
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
+/-- If `R` and `S` are algebras over `Z` that map to a `Z`-algebra `A`, then `R ⊗ S` maps to `A`. -/
+private theorem exists_algebra_tensorProduct (Z R S A : Type*) [CommRing Z] [CommRing R]
+    [CommRing S] [CommRing A] [Algebra Z R] [Algebra Z S] [Algebra Z A] [Algebra R A] [Algebra S A]
+    [IsScalarTower Z R A] [IsScalarTower Z S A] :
+    ∃ _ : Algebra (R ⊗[Z] S) A, IsScalarTower R (R ⊗[Z] S) A ∧ IsScalarTower S (R ⊗[Z] S) A := by
+  let φ : R ⊗[Z] S →ₐ[Z] A := Algebra.TensorProduct.productMap
+    (IsScalarTower.toAlgHom Z R A) (IsScalarTower.toAlgHom Z S A)
+  let _ : Algebra (R ⊗[Z] S) A := φ.toRingHom.toAlgebra
+  refine ⟨inferInstance, .of_algebraMap_eq fun r ↦ ?_, .of_algebraMap_eq fun s ↦ ?_⟩
+  · change algebraMap R A r = φ (r ⊗ₜ[Z] 1)
+    simp [φ]
+  · change algebraMap S A s = φ (1 ⊗ₜ[Z] s)
+    simp [φ]
+
+attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- **Stacks 034Y.** Let `R → A → B` be ring maps with `A → B` faithfully flat of finite
 presentation. Then there are an `R`-algebra `A₀` of finite presentation and a faithfully flat
 `A₀`-algebra `B₀` of finite presentation, with maps `A₀ → A` of `R`-algebras and `B₀ → B`
 compatible with `A₀ → B₀` and `A → B`, such that `B = A ⊗_{A₀} B₀`. -/
-@[stacks 034Y "The diagram is the data `R → A₀ → A` with `IsScalarTower R A₀ A` (the left square)
-and `A₀ → B₀ → B`, `A₀ → A → B` through a common `A₀ → B` (the right square); `B = A ⊗_{A₀} B₀` is
-`Algebra.IsPushout A₀ A B₀ B`. The rings `A₀`, `B₀` live in the universe of `R`, `A` and `B`."]
+@[stacks 034Y]
 theorem Algebra.exists_faithfullyFlat_finitePresentation_model {R : Type v} {A B : Type u}
     [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra A B] [Module.FaithfullyFlat A B]
     [Algebra.FinitePresentation A B] :
@@ -240,38 +239,14 @@ theorem Algebra.exists_faithfullyFlat_finitePresentation_model {R : Type v} {A B
     Algebra.exists_faithfullyFlat_finitePresentation_model_int (A := A) (B := B)
   let A₀ := R ⊗[ℤ] A'
   let B₀ := A₀ ⊗[A'] B'
-  let φ : A₀ →ₐ[ℤ] A :=
-    Algebra.TensorProduct.productMap (algebraMap R A).toIntAlgHom (algebraMap A' A).toIntAlgHom
-  let _ : Algebra A₀ A := φ.toRingHom.toAlgebra
-  have : @IsScalarTower R A₀ A Algebra.toSMul Algebra.toSMul Algebra.toSMul :=
-      .of_algebraMap_eq fun r => by
-    change algebraMap R A r = φ (r ⊗ₜ[ℤ] 1)
-    rw [Algebra.TensorProduct.productMap_apply_tmul]
-    simp
-  have : IsScalarTower A' A₀ A := .of_algebraMap_eq fun a => by
-    change algebraMap A' A a = φ (1 ⊗ₜ[ℤ] a)
-    rw [Algebra.TensorProduct.productMap_apply_tmul]
-    simp
+  obtain ⟨_, _, _⟩ := exists_algebra_tensorProduct ℤ R A' A
   let _ : Algebra A₀ B := ((algebraMap A B).comp (algebraMap A₀ A)).toAlgebra
-  have : IsScalarTower A₀ A B := .of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower A' A₀ B := .of_algebraMap_eq fun a => by
+  have : IsScalarTower A₀ A B := .of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower A' A₀ B := .of_algebraMap_eq fun a ↦ by
     rw [IsScalarTower.algebraMap_apply A' A B, IsScalarTower.algebraMap_apply A' A₀ A,
       ← IsScalarTower.algebraMap_apply A₀ A B]
-  let ψ : B₀ →ₐ[A'] B :=
-    Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom A' A₀ B)
-      (IsScalarTower.toAlgHom A' B' B)
-  let _ : Algebra B₀ B := ψ.toRingHom.toAlgebra
-  have : @IsScalarTower A₀ B₀ B Algebra.toSMul Algebra.toSMul Algebra.toSMul :=
-      .of_algebraMap_eq fun x => by
-    change algebraMap A₀ B x = ψ (x ⊗ₜ[A'] 1)
-    rw [Algebra.TensorProduct.productMap_apply_tmul]
-    simp
+  obtain ⟨_, _, _⟩ := exists_algebra_tensorProduct A' A₀ B' B
   have : IsScalarTower A' B₀ B := .to₁₃₄ A' A₀ B₀ B
-  have : @IsScalarTower B' B₀ B Algebra.toSMul Algebra.toSMul Algebra.toSMul :=
-      .of_algebraMap_eq fun b => by
-    change algebraMap B' B b = ψ (1 ⊗ₜ[A'] b)
-    rw [Algebra.TensorProduct.productMap_apply_tmul]
-    simp
   refine ⟨A₀, B₀, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, ?_⟩

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/HomTotal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,55 +12,25 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.DGCategory
 public import Preliminaries.DifferentialGradedAlgebra.Module.Shift
 
 /-!
-# The graded module of homogeneous maps between differential graded modules
+# The graded module of homogeneous maps
 
-For right differential graded `A`-modules `L` and `M`, the homogeneous right `A`-linear maps
-`L → M` of all degrees assemble into the graded `R`-module
-`Hom^•(L, M) = ⨁_{n} Hom^n(L, M)`, carrying the differential of the differential graded category
-of differential graded modules summand by summand. This file builds that total module and its
-differential, and records how it interacts with reindexing of degrees and with shifting the
-target.
-
-The right action of a differential graded algebra on `Hom^•(L, M)` exists only when `L` carries a
-compatible left action, so it is not part of this file; what is here is the underlying graded
-`R`-module with its differential, which is what every such construction starts from.
+For right differential graded `A`-modules `L` and `M`, the homogeneous right `A`-linear maps of all
+degrees form the graded `R`-module `Hom^•(L, M) = ⨁_n Hom^n(L, M)`, with the differential of the
+differential graded category of differential graded modules.
 
 ## Main definitions
 
-* `DifferentialGradedModule.homogeneousMapDifferentialₗ`: the differential on degree-`n`
-  homogeneous maps, as an `R`-linear map.
-* `DifferentialGradedModule.HomTotal`: the total module `⨁_n Hom^n(L, M)`.
-* `DifferentialGradedModule.homTotalDifferential`: its differential.
-* `DifferentialGradedModule.homogeneousMapCongr`: reindexing homogeneous maps along an equality
-  of degrees.
-* `DifferentialGradedModule.homogeneousMapShiftEquiv`: a degree-`n` homogeneous map into `M[k]`
-  is a degree-`n + k` homogeneous map into `M`.
+* `DifferentialGradedModule.HomTotal`: the module `⨁_n Hom^n(L, M)`
+* `DifferentialGradedModule.homTotalDifferential`: its differential
+* `DifferentialGradedModule.homogeneousMapCongr`: a change of the degree along an equality
+* `DifferentialGradedModule.homogeneousMapShiftEquiv`: the isomorphism
+  `Hom^n(L, M[k]) ≅ Hom^{n+k}(L, M)`
 
 ## Main results
 
-* `DifferentialGradedModule.homTotalDifferential_of` and
-  `DifferentialGradedModule.homTotalDifferential_mem`: the differential acts summandwise and
-  raises the degree by one.
-* `DifferentialGradedModule.homTotalDifferential_comp_self`: it squares to zero.
-* `DifferentialGradedModule.homogeneousMapShiftEquiv_differential`: shifting the target
-  multiplies the differential of a homogeneous map by `(-1)^k`.
-
-## Implementation notes
-
-The grading of `HomTotal A L M` is the tautological grading `DirectSum.rangeGrading` of a direct
-sum by the ranges of its summand inclusions, so no separate family of submodules is introduced
-here.
-
-`homogeneousMapCongr` transports along an equality of degrees without changing the underlying
-linear map, which is what lets the Leibniz computations be stated as equations in a single
-degree; `homogeneousMapCongr_heq` is the form in which it feeds
-`DirectSum.of_eq_of_gradedMonoid_eq`.
-
-The differential of `Hom^n(L, M[k])` differs from that of `Hom^{n+k}(L, M)` by the single factor
-`(-1)^k` coming from the differential of the shift, with no dependence on `n`: the two signs
-`(-1)^n` and `(-1)^{n+k}` attached to the two terms of the graded commutator differ by exactly
-that factor, which is `DifferentialGraded.gradedSign_add` together with the fact that the sign
-squares to one.
+* `DifferentialGradedModule.homTotalDifferential_comp_self`: the differential has square zero
+* `DifferentialGradedModule.homogeneousMapShiftEquiv_differential`: under
+  `Hom^n(L, M[k]) ≅ Hom^{n+k}(L, M)` the differentials agree up to the sign `(-1)^k`
 
 ## References
 
@@ -91,7 +62,7 @@ def homogeneousMapDifferentialₗ {L M : DifferentialGradedModule A} (n : ℤ) :
 /-- The total module `Hom^•(L, M) = ⨁_n Hom^n(L, M)` of homogeneous right `A`-linear maps from
 `L` to `M`. -/
 abbrev HomTotal (L M : DifferentialGradedModule A) : Type u :=
-  DirectSum ℤ fun n => HomogeneousMap A L M n
+  DirectSum ℤ fun n ↦ HomogeneousMap A L M n
 
 variable {A}
 
@@ -99,30 +70,30 @@ variable {A}
 applied summand by summand. -/
 def homTotalDifferential (L M : DifferentialGradedModule A) :
     HomTotal A L M →ₗ[R] HomTotal A L M :=
-  DirectSum.toModule R ℤ _ fun n =>
-    (DirectSum.lof R ℤ (fun n => HomogeneousMap A L M n) (n + 1)).comp
+  DirectSum.toModule R ℤ _ fun n ↦
+    (DirectSum.lof R ℤ (fun n ↦ HomogeneousMap A L M n) (n + 1)).comp
       (homogeneousMapDifferentialₗ A n)
 
 /-- On the summand of degree `n`, the differential of `Hom^•(L, M)` is the differential of
 `Hom^n(L, M)`, landing in the summand of degree `n + 1`. -/
 @[simp] theorem homTotalDifferential_of {L M : DifferentialGradedModule A} (n : ℤ)
     (f : HomogeneousMap A L M n) :
-    homTotalDifferential L M (DirectSum.of (fun n => HomogeneousMap A L M n) n f) =
-      DirectSum.of (fun n => HomogeneousMap A L M n) (n + 1) (homogeneousMapDifferential A f) := by
-  change (DirectSum.toModule R ℤ (HomTotal A L M) fun i =>
-      (DirectSum.lof R ℤ (fun j => HomogeneousMap A L M j) (i + 1)).comp
+    homTotalDifferential L M (DirectSum.of (fun n ↦ HomogeneousMap A L M n) n f) =
+      DirectSum.of (fun n ↦ HomogeneousMap A L M n) (n + 1) (homogeneousMapDifferential A f) := by
+  change (DirectSum.toModule R ℤ (HomTotal A L M) fun i ↦
+      (DirectSum.lof R ℤ (fun j ↦ HomogeneousMap A L M j) (i + 1)).comp
         (homogeneousMapDifferentialₗ A i))
-      (DirectSum.lof R ℤ (fun i => HomogeneousMap A L M i) n f) = _
-  rw [DirectSum.toModule_lof R (φ := fun i =>
-    (DirectSum.lof R ℤ (fun j => HomogeneousMap A L M j) (i + 1)).comp
+      (DirectSum.lof R ℤ (fun i ↦ HomogeneousMap A L M i) n f) = _
+  rw [DirectSum.toModule_lof R (φ := fun i ↦
+    (DirectSum.lof R ℤ (fun j ↦ HomogeneousMap A L M j) (i + 1)).comp
       (homogeneousMapDifferentialₗ A i)) n f]
   rfl
 
 /-- The differential of `Hom^•(L, M)` raises the degree by one. -/
 theorem homTotalDifferential_mem {L M : DifferentialGradedModule A} (n : ℤ)
-    (x : HomTotal A L M) (hx : x ∈ DirectSum.rangeGrading R (fun n => HomogeneousMap A L M n) n) :
+    (x : HomTotal A L M) (hx : x ∈ DirectSum.rangeGrading R (fun n ↦ HomogeneousMap A L M n) n) :
     homTotalDifferential L M x ∈
-      DirectSum.rangeGrading R (fun n => HomogeneousMap A L M n) (n + 1) := by
+      DirectSum.rangeGrading R (fun n ↦ HomogeneousMap A L M n) (n + 1) := by
   rcases hx with ⟨f, rfl⟩
   refine ⟨homogeneousMapDifferential A f, ?_⟩
   rw [DirectSum.lof_eq_of, DirectSum.lof_eq_of, homTotalDifferential_of]
@@ -136,8 +107,6 @@ theorem homTotalDifferential_comp_self (L M : DifferentialGradedModule A) :
     show homogeneousMapDifferential A (homogeneousMapDifferential A f) = 0 from
       (dgCategory A).d_d f]
   simp
-
-/-! ### Reindexing the degree -/
 
 /-- Homogeneous maps of equal degrees are identified, without changing the underlying linear
 map. -/
@@ -155,7 +124,7 @@ def homogeneousMapCongr {L M : DifferentialGradedModule A} {m n : ℤ} (h : m = 
     (f : HomogeneousMap A L M m) : (homogeneousMapCongr h f : L.M →ₗ[R] M.M) = f.1 := rfl
 
 /-- Two homogeneous maps of equal degrees with the same underlying linear map are heterogeneously
-equal. This is the form `DirectSum.of_eq_of_gradedMonoid_eq` consumes. -/
+equal. -/
 theorem homogeneousMap_heq_of_val_eq {L M : DifferentialGradedModule A} {m n : ℤ} (h : m = n)
     (f : HomogeneousMap A L M m) (g : HomogeneousMap A L M n) (hv : f.1 = g.1) : HEq f g := by
   cases h
@@ -165,28 +134,26 @@ theorem homogeneousMap_heq_of_val_eq {L M : DifferentialGradedModule A} {m n : �
 scalar multiplication. -/
 theorem homogeneousMap_intCast_smul {L M : DifferentialGradedModule A} {n : ℤ} (z : ℤ)
     (f : HomogeneousMap A L M n) : (z : R) • f = z • f :=
-  Subtype.ext <| LinearMap.ext fun x => Int.cast_smul_eq_zsmul R z (f.1 x)
-
-/-! ### Shifting the target -/
+  Subtype.ext <| LinearMap.ext fun x ↦ Int.cast_smul_eq_zsmul R z (f.1 x)
 
 private theorem gradedSign_mul_self (k : ℤ) :
     DifferentialGraded.gradedSign R k * DifferentialGraded.gradedSign R k = 1 := by
   rw [DifferentialGraded.gradedSign, ← pow_add, ← two_mul, pow_mul]
   simp
 
-/-- A degree-`n` homogeneous map into the shift `M[k]` is exactly a degree-`n + k` homogeneous
-map into `M`, by the same underlying linear map. -/
+/-- The homogeneous maps `L → M[k]` of degree `n` are the homogeneous maps `L → M` of degree
+`n + k`. -/
 def homogeneousMapShiftEquiv {L M : DifferentialGradedModule A} (k n : ℤ) :
     HomogeneousMap A L (shift M k) n ≃ₗ[R] HomogeneousMap A L M (n + k) where
   toFun f :=
     ⟨f.1, by
-      refine ⟨fun i x hx => ?_, fun a x => f.2.2 a x⟩
+      refine ⟨fun i x hx ↦ ?_, fun a x ↦ f.2.2 a x⟩
       have h := f.2.1 i x hx
       change f.1 x ∈ M.grading (i + n + k) at h
       simpa only [add_assoc] using h⟩
   invFun f :=
     ⟨f.1, by
-      refine ⟨fun i x hx => ?_, fun a x => f.2.2 a x⟩
+      refine ⟨fun i x hx ↦ ?_, fun a x ↦ f.2.2 a x⟩
       have h := f.2.1 i x hx
       change f.1 x ∈ (shift M k).grading (i + n)
       simpa only [shift_grading, add_assoc] using h⟩
@@ -210,7 +177,7 @@ homogeneous map into the unshifted module, times the sign `(-1)^k` of the shift.
 theorem homogeneousMapShiftEquiv_differential {L M : DifferentialGradedModule A} (k n : ℤ)
     (f : HomogeneousMap A L (shift M k) n) :
     homogeneousMapShiftEquiv k (n + 1) (homogeneousMapDifferential A f) =
-      homogeneousMapCongr (show n + k + 1 = n + 1 + k by omega)
+      homogeneousMapCongr (show n + k + 1 = n + 1 + k by lia)
         (DifferentialGraded.gradedSign R k •
           homogeneousMapDifferential A (homogeneousMapShiftEquiv k n f)) := by
   apply Subtype.ext

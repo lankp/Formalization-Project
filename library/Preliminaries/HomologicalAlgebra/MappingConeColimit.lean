@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
+public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexHomotopy
 public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 public import Preliminaries.Categories.Limits.FunctorCategory.ShortExactColimit
 public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexQuasiIso

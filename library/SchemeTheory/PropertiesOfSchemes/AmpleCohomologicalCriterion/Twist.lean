@@ -2,36 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmpleCohomologicalCriterion/Twist.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.SheavesOfModules.ProjTwistFunctor.TensorExact
 public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.TensorPower
-public import SchemeTheory.PropertiesOfSchemes.AmpleWire.Basic
 
 /-!
-# Tensoring by an invertible module on a scheme is exact
-
-For a scheme `X` and an invertible `𝒪_X`-module `N`, tensoring on the right by `N` is an
-autoequivalence of the category of `𝒪_X`-modules, and hence carries short exact sequences to
-short exact sequences. In particular, for subobjects `I' ≤ I` of an `𝒪_X`-module, the sequence
-`0 → I' ⊗ N → I ⊗ N → (I/I') ⊗ N → 0` is short exact, as used in the proof of [Stacks, Tag 0B5P].
+# The tensor product with an invertible module is exact
 
 ## Main results
 
-* `DCAG.AmpleCohomologicalCriterion.additive_tensorRight`, `preservesZeroMorphisms_tensorRight`
-  and `isEquivalence_tensorRight`: tensoring on the right by an `𝒪_X`-module is additive and
-  preserves zero morphisms, and it is an equivalence when the module is invertible.
-* `DCAG.AmpleCohomologicalCriterion.shortExact_map_tensorRight`: **tensoring a short exact
-  sequence of `𝒪_X`-modules by an invertible module is short exact.**
+* `DCAG.AmpleCohomologicalCriterion.isEquivalence_tensorRight`: `- ⊗ N` is an equivalence for an
+  invertible module `N` on a scheme.
+* `DCAG.AmpleCohomologicalCriterion.shortExact_map_tensorRight`: it preserves short exact sequences.
 
 ## Implementation notes
 
-The category of `𝒪_X`-modules is written as
-`SheafOfModules (DCAG.SheafOfModules.Tensor.ringSheaf ⟨X.presheaf, _⟩)`, with the sheaf
-condition `DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X`; this is the category the
-bifunctor `DCAG.SheafOfModules.Tensor.sheafTensor` acts on.
+The category of modules is written with `DCAG.SheafOfModules.Tensor.ringSheaf`, on which
+`DCAG.SheafOfModules.Tensor.sheafTensor` is defined.
 
 ## References
 
@@ -48,7 +39,7 @@ universe u
 
 namespace DCAG.AmpleCohomologicalCriterion
 
-/-- Tensoring on the right by a fixed `𝒪_X`-module on a scheme is additive. -/
+/-- The functor `- ⊗ N` on modules on a scheme is additive. -/
 instance additive_tensorRight (X : Scheme.{u}) (N : X.Modules) :
     Functor.Additive
       (C := SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
@@ -59,7 +50,7 @@ instance additive_tensorRight (X : Scheme.{u}) (N : X.Modules) :
           (isSheaf_structureRingPresheaf X)⟩).flip.obj N) :=
   DCAG.ProjTwistFunctor.additive_tensorRightFunctor _ _ N
 
-/-- Tensoring on the right by a fixed `𝒪_X`-module preserves zero morphisms. -/
+/-- The functor `- ⊗ N` on modules on a scheme preserves zero morphisms. -/
 instance preservesZeroMorphisms_tensorRight (X : Scheme.{u}) (N : X.Modules) :
     Functor.PreservesZeroMorphisms
       (C := SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
@@ -70,8 +61,7 @@ instance preservesZeroMorphisms_tensorRight (X : Scheme.{u}) (N : X.Modules) :
           (isSheaf_structureRingPresheaf X)⟩).flip.obj N) :=
   inferInstance
 
-/-- **Tensoring on the right by an invertible `𝒪_X`-module is an autoequivalence of
-`X.Modules`.** -/
+/-- The functor `- ⊗ N` on modules on a scheme is an equivalence if `N` is invertible. -/
 instance isEquivalence_tensorRight (X : Scheme.{u}) (N : X.Modules)
     [DCAG.Ample.IsInvertibleModule X N] :
     ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -79,8 +69,8 @@ instance isEquivalence_tensorRight (X : Scheme.{u}) (N : X.Modules)
         (isSheaf_structureRingPresheaf X)⟩).flip.obj N).IsEquivalence :=
   DCAG.RelativeVeryAmple.isEquivalence_tensorRightFunctor_of_isInvertibleModule X N
 
-/-- **Tensoring a short exact sequence of `𝒪_X`-modules by an invertible module is short
-exact.** -/
+/-- The functor `- ⊗ N` preserves short exact sequences of modules on a scheme if `N` is
+invertible. -/
 theorem shortExact_map_tensorRight (X : Scheme.{u}) (N : X.Modules)
     [DCAG.Ample.IsInvertibleModule X N]
     {S : ShortComplex
@@ -94,5 +84,3 @@ theorem shortExact_map_tensorRight (X : Scheme.{u}) (N : X.Modules)
     (isSheaf_structureRingPresheaf X) N hS
 
 end DCAG.AmpleCohomologicalCriterion
-
-end

@@ -2,72 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleStalkPullbackRingMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.StalkPullbackAtAPointPair
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleInverseImageFiberGerm
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleInverseImageFiberType
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullback
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.RingedSite
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStalkStructureMap
 
 /-!
-# The fibre of the structure map on sheaves of sets, as a transpose
+# The map of structure sheaves on fibres of sheaves of sets
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` and let `x` be a geometric
-point of `X`.  The fibre comparison of Stacks 04K2, part (4) for sheaves of sets,
-`AlgebraicGeometry.Space.smallEtaleInverseImageFiberIso`, followed by the fibre at `x` of the
-inverse-image form `f⁻¹𝒪_Y ⟶ 𝒪_X` of the structure map of Stacks 03G8, is a homomorphism
-`(𝒪_Y)_{f ∘ x} ⟶ (𝒪_X)_x` of the structure-sheaf fibres, read on sheaves of sets.
-
-This file identifies that composite as a *transpose*: it is the adjunct, across the skyscraper
-adjunction at the image point, of the structure map followed by the direct image of germ
-formation at `x` and the skyscraper comparison of Stacks 03G8.  That is the form in which the
-composite can be computed on germs, since the skyscraper adjunction reads germs off the
-components of a map into a skyscraper:
-`CategoryTheory.GrothendieckTopology.Point`'s
-`toPresheafFiber_comp_skyscraperSheafAdjunction_homEquiv_symm`.
+Let $f : X → Y$ be a morphism of algebraic spaces over $S$, $x$ a geometric point of $X$ and $y$ its
+image in $Y$. The map $𝒪_{Y,y} → (f^{-1}𝒪_Y)_x → 𝒪_{X,x}$ of fibres of sheaves of sets is adjoint to
+the composite of $f^♯$ and the map from $f_*𝒪_X$ to the skyscraper sheaf at $y$ with value
+$𝒪_{X,x}$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleStructureSetSheaf`: the sheaf of sets underlying the
-  structure sheaf of the small étale ringed topos.
-* `AlgebraicGeometry.Space.smallEtaleStructureSetUnit`: germ formation at `x`, read as a map
-  into the skyscraper with value the fibre.
-* `AlgebraicGeometry.Space.smallEtaleStructureSetSkyscraperHom`: the map out of the structure
-  sheaf of `Y` whose transpose the composite is.
+* `AlgebraicGeometry.Space.smallEtaleStructureSetSheaf`: the sheaf of sets underlying the structure
+  sheaf.
+* `AlgebraicGeometry.Space.smallEtaleStructureSetSkyscraperHom`: the map from $𝒪_Y$ to the
+  skyscraper sheaf at $y$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.fiberIso_comp_setFSharpInverseImage`: the composite is that
-  transpose.
-* `AlgebraicGeometry.Space.setFSharp_eq_forgetRing_fSharp`: the direct-image form of the
-  structure map does not depend on whether the ring operations are forgotten in one step or in
-  two.
-
-## Implementation notes
-
-The transpose identity is `CategoryTheory.Adjunction.conjugate_comp` for the composite
-adjunction `f⁻¹ ⊣ f_*` followed by the skyscraper adjunction at `x`, which is what makes the
-fibre comparison the *conjugate* of the skyscraper comparison rather than an arbitrary
-isomorphism of the two functors.  Its three object arguments are supplied explicitly: left to
-unification, solving `f_*(?B) =?= (sheafCompose (forget RingCat)).obj (pushforwardRingSheaf …)`
-is a higher-order problem that exhausts the heartbeat budget, whereas with `A`, `B` and `M`
-given the proof elaborates in a few seconds.
-
-The passage between the two forgetful readings of the structure map is proved by exhibiting
-both as the adjunct of one and the same map of sheaves of sets: the ring-level one by
-`AlgebraicGeometry.RingedToposHom.ringSheafMap_ringFsharp` and the commutative-ring-level one by
-`AlgebraicGeometry.RingedToposHom.fSharpInverseImage_forget_homEquiv`; the two inverse-image
-forms agree on the nose, since `forget₂ CommRingCat RingCat` followed by `forget RingCat` is
-`forget CommRingCat`.
+* `AlgebraicGeometry.Space.fiberIso_comp_setFSharpInverseImage`: the map of fibres is adjoint to the
+  map to the skyscraper sheaf.
+* `AlgebraicGeometry.Space.setFSharp_eq_forgetRing_fSharp`: the two forms of $f^♯$ on sheaves of
+  sets agree.
 
 ## References
 
 * [Stacks Project, Tag 04K2](https://stacks.math.columbia.edu/tag/04K2)
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 04NG](https://stacks.math.columbia.edu/tag/04NG)
 -/
 
 @[expose] public section
@@ -83,28 +52,21 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The structure sheaf of the small étale ringed topos of an algebraic space, as a sheaf of
-(not necessarily commutative) rings. -/
-abbrev smallEtaleStructureRingSheaf (Z : AlgebraicSpaces B S hS) :
-    Sheaf (SmallEtale.topology B S hS Z.1) RingCat.{u} :=
-  DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Z).O
-
-/-- The sheaf of sets underlying the structure sheaf of the small étale ringed topos of an
-algebraic space. -/
+/-- The sheaf of sets underlying the structure sheaf of the small étale ringed topos. -/
 abbrev smallEtaleStructureSetSheaf (Z : AlgebraicSpaces B S hS) :
     Sheaf (SmallEtale.topology B S hS Z.1) (Type u) :=
   (sheafCompose (SmallEtale.topology B S hS Z.1) (forget RingCat.{u})).obj
-    (smallEtaleStructureRingSheaf B S hS Z)
+    (ringedToposStructureRingSheaf B S hS Z)
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
 
-/-- The fibre at `x` of the sheaf of sets underlying the structure sheaf of `X`. -/
+/-- The fibre $𝒪_{X,x}$ at $x$ of the sheaf of sets underlying the structure sheaf. -/
 abbrev smallEtaleStructureSetFiber :=
   ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := Type u)).obj
     (smallEtaleStructureSetSheaf B S hS X)
 
-/-- The unit of the skyscraper adjunction at `x` at the sheaf of sets underlying the structure
-sheaf: germ formation at `x`, read as a map into the skyscraper with value the fibre. -/
+/-- The map from $𝒪_X$ to the skyscraper sheaf at $x$ with value $𝒪_{X,x}$ that takes germs at $x$.
+-/
 abbrev smallEtaleStructureSetUnit :
     smallEtaleStructureSetSheaf B S hS X ⟶
       (etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor.obj
@@ -112,10 +74,8 @@ abbrev smallEtaleStructureSetUnit :
   ((etaleSitePoint B S hS X.1 x X.2).skyscraperSheafAdjunction (A := Type u)).homEquiv
     (smallEtaleStructureSetSheaf B S hS X) (smallEtaleStructureSetFiber B S hS x) (𝟙 _)
 
-/-- The map out of the structure sheaf of `Y` whose transpose across the skyscraper adjunction
-at the image point is the fibre comparison followed by the fibre of the structure map: the
-structure map of Stacks 03G8 on sheaves of sets, the direct image of germ formation at `x`, and
-the skyscraper comparison of Stacks 03G8. -/
+/-- The map from $𝒪_Y$ to the skyscraper sheaf at $y$ with value $𝒪_{X,x}$: $f^♯$, followed by the
+direct image of taking germs at $x$. -/
 abbrev smallEtaleStructureSetSkyscraperHom :
     smallEtaleStructureSetSheaf B S hS Y ⟶
       (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafFunctor.obj
@@ -126,13 +86,8 @@ abbrev smallEtaleStructureSetSkyscraperHom :
       (smallEtaleStructureSetUnit B S hS x) ≫
     (smallEtaleSkyscraperIso B S hS f x).hom.app (smallEtaleStructureSetFiber B S hS x)
 
-/-- The fibre comparison of Stacks 04K2, part (4) for sheaves of sets, followed by the fibre at
-`x` of the inverse-image form of the structure map of Stacks 03G8, is the transpose across the
-skyscraper adjunction at the image point of
-`AlgebraicGeometry.Space.smallEtaleStructureSetSkyscraperHom`.
-
-This is the whole use made of the fact that the fibre comparison is the *conjugate* of the
-skyscraper comparison rather than an arbitrary isomorphism of the two functors. -/
+/-- The map $𝒪_{Y,y} → (f^{-1}𝒪_Y)_x → 𝒪_{X,x}$ is adjoint to the map from $𝒪_Y$ to the skyscraper
+sheaf at $y$ with value $𝒪_{X,x}$. -/
 theorem fiberIso_comp_setFSharpInverseImage :
     (smallEtaleInverseImageFiberIso B S hS f x).hom.app
           (smallEtaleStructureSetSheaf B S hS Y) ≫
@@ -164,14 +119,8 @@ theorem fiberIso_comp_setFSharpInverseImage :
   rw [hadj, Category.comp_id] at hcc
   exact hcc
 
-/-- The structure map of Stacks 03G8 read on sheaves of sets does not depend on whether the ring
-operations are forgotten in one step or in two: the direct-image form of the structure map of the
-four-field morphism of ringed topoi, with the ring operations forgotten, is the direct-image form
-of the structure map with the commutative-ring operations forgotten.
-
-Both are the adjunct of one and the same map of sheaves of sets, by
-`AlgebraicGeometry.RingedToposHom.ringSheafMap_ringFsharp` on one side and
-`AlgebraicGeometry.RingedToposHom.fSharpInverseImage_forget_homEquiv` on the other. -/
+/-- The map of sheaves of sets underlying $f^♯$ is the same for the morphism of ringed topoi and for
+its form on sheaves of rings. -/
 theorem setFSharp_eq_forgetRing_fSharp :
     (sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
         (smallEtaleRingedToposModulesHom B S hS f).fSharp =

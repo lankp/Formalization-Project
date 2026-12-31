@@ -2,66 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartSchemeModuleHomEquivComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeModuleHomEquiv
 
 /-!
-# The Hom-set transport of a chart restriction is multiplicative
-
-Let `X` be an algebraic space over a scheme `S` of a big fppf site `B`, let `A` be an étale scheme
-chart of `X` and let `M`, `L`, `N` be quasi-coherent `𝒪_X`-modules.
-`AlgebraicGeometry.Space.chartSchemeModuleHomEquiv` identifies morphisms of the restrictions to
-the slice of the small étale site of `X` at `A` with morphisms of the chart restrictions on the
-chart's scheme.  This file proves that the identification carries a composite to the composite of
-the identifications, and specializes that to precomposition with a morphism of quasi-coherent
-`𝒪_X`-modules.
-
-That specialization is what turns the degreewise identifications
-`AlgebraicGeometry.Space.chartIdealPowHomEquiv` of the direct system `k ↦ Hom(ℐᵏ𝒢|_A, ℱ|_A)` with
-the direct system of the first display of [Stacks, Tag 01YB] on the chart's scheme into an
-identification *of direct systems*: the transition maps on both sides are precomposition with a
-monomorphism, hence not injective, so an agreement which holds in the colimit does not hold at
-the degree a given `k` names.
+# `chartSchemeModuleHomEquiv` is compatible with composition
 
 ## Main results
 
-* `AlgebraicGeometry.Space.chartSmallEtaleRestrictionHomEquiv_comp`,
-  `AlgebraicGeometry.Space.chartSmallEtaleQcohHomEquiv_symm_comp`,
-  `AlgebraicGeometry.Space.chartSchemeQcohHomEquiv_comp` and
-  `AlgebraicGeometry.Space.chartSchemeModuleObjHomEquiv_comp`: each of the four legs of the
-  transport carries a composite to a composite.
-* `AlgebraicGeometry.Space.chartSchemeModuleHomEquiv_comp`: **the Hom-set transport of the chart
-  restriction carries a composite to the composite of the transports.**
-* `AlgebraicGeometry.Space.chartSchemeModuleHomEquiv_overFunctor_map_comp`: **the naturality of
-  the Hom-set transport under precomposition with a morphism of quasi-coherent `𝒪_X`-modules.**
-
-## Implementation notes
-
-**Every leg is the Hom-set bijection of a fully faithful functor, and that is the whole content.**
-Three of the four legs are `CategoryTheory.Functor.FullyFaithful.homEquiv` in the forward
-direction, where the bijection *is* the action on morphisms and
-`CategoryTheory.Functor.map_comp` applies verbatim; the remaining one,
-`AlgebraicGeometry.Space.chartSmallEtaleQcohHomEquiv`, is used backwards, and there the
-multiplicativity is `CategoryTheory.Functor.FullyFaithful.preimage_comp`.  No naturality square
-of any of the four equivalences is needed, and none is used.
-
-**The three objects of the middle leg are supplied by name.**  The sources and targets of
-`CategoryTheory.Functor.FullyFaithful.preimage_comp` are implicit and are not determined by the
-two morphisms, whose types are stated at the definitionally equal spelling
-`AlgebraicGeometry.Space.chartSmallEtaleRestriction` rather than as values of the inclusion of the
-full subcategory.
-
-No declaration here carries a `stacks` tag: this is an input to the reduction of
-[Stacks, Tag 07UM] to a chart, not an assertion of any tag.
+* `chartSchemeModuleHomEquiv_comp`: it carries composites to composites.
+* `chartSchemeModuleHomEquiv_overFunctor_map_comp`: it is natural in the source.
 
 ## References
 
-* [Stacks Project, Tag 01YB](https://stacks.math.columbia.edu/tag/01YB)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 07UM](https://stacks.math.columbia.edu/tag/07UM)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03DX, 03ED, 07UM
 -/
 
 @[expose] public noncomputable section
@@ -78,11 +38,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hM : M.IsQuasicoherentOnSite) (hL : L.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite)
 
-/-! ### The four legs -/
+/-! ### The four factors -/
 
-/-- The restriction to the small étale site of a chart carries a composite to a composite: it is
-the action on morphisms of the functor of
-`AlgebraicGeometry.Space.chartModuleReindexEquivalence`. -/
+/-- The equivalence `chartSmallEtaleRestrictionHomEquiv` carries composites to composites. -/
 theorem chartSmallEtaleRestrictionHomEquiv_comp (A : SmallEtale B S hS X.1)
     (u : M.over A ⟶ L.over A) (α : L.over A ⟶ N.over A) :
     chartSmallEtaleRestrictionHomEquiv B S hS X M N A (u ≫ α) =
@@ -90,9 +48,7 @@ theorem chartSmallEtaleRestrictionHomEquiv_comp (A : SmallEtale B S hS X.1)
         chartSmallEtaleRestrictionHomEquiv B S hS X L N A α :=
   (chartModuleReindexEquivalence B S hS X A).functor.map_comp u α
 
-/-- The passage from a morphism of the restrictions to the small étale site of a chart to a
-morphism of the quasi-coherent restrictions carries a composite to a composite: it is
-`CategoryTheory.Functor.preimage` along the inclusion of a full subcategory. -/
+/-- The inverse of `chartSmallEtaleQcohHomEquiv` carries composites to composites. -/
 theorem chartSmallEtaleQcohHomEquiv_symm_comp (A : SmallEtale B S hS X.1)
     (a : chartSmallEtaleRestriction B S hS X M A ⟶ chartSmallEtaleRestriction B S hS X L A)
     (b : chartSmallEtaleRestriction B S hS X L A ⟶ chartSmallEtaleRestriction B S hS X N A) :
@@ -104,8 +60,7 @@ theorem chartSmallEtaleQcohHomEquiv_symm_comp (A : SmallEtale B S hS X.1)
       (X := chartSmallEtaleQcoh B S hS X M hM A) (Y := chartSmallEtaleQcoh B S hS X L hL A)
       (Z := chartSmallEtaleQcoh B S hS X N hN A) a b
 
-/-- Descent, Proposition 03DX (2) and the representable case of Stacks 03ED carry a composite to a
-composite: the leg is the action on morphisms of the inverse of an equivalence. -/
+/-- The equivalence `chartSchemeQcohHomEquiv` carries composites to composites. -/
 theorem chartSchemeQcohHomEquiv_comp (A : SmallEtale B S hS X.1)
     (a : chartSmallEtaleQcoh B S hS X M hM A ⟶ chartSmallEtaleQcoh B S hS X L hL A)
     (b : chartSmallEtaleQcoh B S hS X L hL A ⟶ chartSmallEtaleQcoh B S hS X N hN A) :
@@ -115,8 +70,7 @@ theorem chartSchemeQcohHomEquiv_comp (A : SmallEtale B S hS X.1)
   (representedQuasicoherentSchemeEquivalence B S hS
     ((SmallEtale.toOver B S hS X.1).obj A)).inverse.map_comp a b
 
-/-- The inclusion of the quasi-coherent modules on the chart's scheme carries a composite to a
-composite. -/
+/-- The equivalence `chartSchemeModuleObjHomEquiv` carries composites to composites. -/
 theorem chartSchemeModuleObjHomEquiv_comp (A : SmallEtale B S hS X.1)
     (a : chartSchemeQcoh B S hS X M hM A ⟶ chartSchemeQcoh B S hS X L hL A)
     (b : chartSchemeQcoh B S hS X L hL A ⟶ chartSchemeQcoh B S hS X N hN A) :
@@ -125,10 +79,9 @@ theorem chartSchemeModuleObjHomEquiv_comp (A : SmallEtale B S hS X.1)
         chartSchemeModuleObjHomEquiv B S hS X L N hL hN A b :=
   (SheafOfModules.isQuasicoherent (chartScheme A).ringCatSheaf).ι.map_comp a b
 
-/-! ### The transport -/
+/-! ### The equivalence -/
 
-/-- **The Hom-set transport of the chart restriction carries a composite to the composite of the
-transports.**  Each of its four legs does, and the transport is their composite. -/
+/-- The equivalence `chartSchemeModuleHomEquiv` carries composites to composites. -/
 theorem chartSchemeModuleHomEquiv_comp (A : SmallEtale B S hS X.1)
     (u : M.over A ⟶ L.over A) (α : L.over A ⟶ N.over A) :
     chartSchemeModuleHomEquiv B S hS X M N hM hN A (u ≫ α) =
@@ -145,20 +98,13 @@ theorem chartSchemeModuleHomEquiv_comp (A : SmallEtale B S hS X.1)
           chartSchemeModuleObjHomEquiv B S hS X M N hM hN A
             (chartSchemeQcohHomEquiv B S hS X M N hM hN A z))
         (chartSmallEtaleQcohHomEquiv_symm_comp B S hS X M L N hM hL hN A _ _)).trans
-      ((congrArg (fun z : chartSchemeQcoh B S hS X M hM A ⟶ chartSchemeQcoh B S hS X N hN A =>
+      ((congrArg (fun z : chartSchemeQcoh B S hS X M hM A ⟶ chartSchemeQcoh B S hS X N hN A ↦
             chartSchemeModuleObjHomEquiv B S hS X M N hM hN A z)
           (chartSchemeQcohHomEquiv_comp B S hS X M L N hM hL hN A _ _)).trans
         (chartSchemeModuleObjHomEquiv_comp B S hS X M L N hM hL hN A _ _)))
 
-/-- **The naturality of the Hom-set transport of the chart restriction under precomposition with a
-morphism of quasi-coherent `𝒪_X`-modules.**  Restricting `u : M ⟶ L` to the slice at a chart,
-precomposing with it and transporting is transporting and then precomposing with the chart
-restriction of `u`.
-
-This is `AlgebraicGeometry.Space.chartSchemeModuleHomEquiv_comp` with the first factor coming from
-a global morphism, where `AlgebraicGeometry.Space.chartSchemeModuleHomEquiv_restrictionFunctor_map`
-identifies its transport with the action of
-`AlgebraicGeometry.Space.chartSchemeModuleFunctor` on morphisms. -/
+/-- The equivalence `chartSchemeModuleHomEquiv` is natural in the source, for morphisms of
+quasi-coherent `𝒪_X`-modules. -/
 theorem chartSchemeModuleHomEquiv_overFunctor_map_comp (A : SmallEtale B S hS X.1)
     {M' L' : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (u : M' ⟶ L')

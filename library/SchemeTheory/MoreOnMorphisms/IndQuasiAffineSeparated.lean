@@ -2,37 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/WeaklyEtale/IndQuasiAffineSeparated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import SchemeTheory.MoreOnMorphisms.IndQuasiAffine
 public import SchemeTheory.MoreOnMorphisms.Morphisms.Affine.QuasiAffineQuasiFinite
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A separated quasi-finite morphism of schemes is ind-quasi-affine
+# Separated and quasi-finite morphisms are ind-quasi-affine
 
-A separated locally quasi-finite morphism of schemes is ind-quasi-affine. Here "locally
-quasi-finite" is the notion of Stacks 02NG, which includes being locally of finite type; in
-Mathlib's vocabulary that is `AlgebraicGeometry.LocallyQuasiFinite` together with
-`AlgebraicGeometry.LocallyOfFiniteType`. Mathlib's `AlgebraicGeometry.LocallyQuasiFinite` alone
-does not imply local finite type: `Spec ℚ ⟶ Spec ℤ` satisfies it.
+A morphism is locally quasi-finite in the sense of [Stacks, Tag 01TD] if it satisfies Mathlib's
+`AlgebraicGeometry.LocallyQuasiFinite` and is locally of finite type; the first does not imply the
+second, by `Spec ℚ ⟶ Spec ℤ`.
 
 ## Main results
 
-* `AlgebraicGeometry.isQuasiAffine_of_isSeparated_of_locallyQuasiFinite`: a quasi-compact
-  scheme which is separated and quasi-finite over an affine scheme is quasi-affine.
-* `AlgebraicGeometry.isIndQuasiAffineHom_of_isSeparated_of_locallyQuasiFinite`: a separated
-  quasi-finite morphism of schemes is ind-quasi-affine.
+* `AlgebraicGeometry.isQuasiAffine_of_isSeparated_of_locallyQuasiFinite`: a quasi-compact scheme
+  that is separated and quasi-finite over an affine scheme is quasi-affine.
+* `AlgebraicGeometry.isIndQuasiAffineHom_of_isSeparated_of_locallyQuasiFinite`: a separated and
+  locally quasi-finite morphism is ind-quasi-affine.
 
 ## References
 
 * [Stacks Project, Tag 0AP9](https://stacks.math.columbia.edu/tag/0AP9)
-* [Stacks Project, Tag 0AP6](https://stacks.math.columbia.edu/tag/0AP6)
-* [Stacks Project, Tag 02LR](https://stacks.math.columbia.edu/tag/02LR)
-* [Stacks Project, Tag 02NG](https://stacks.math.columbia.edu/tag/02NG)
-* [Stacks Project, Tag 0BCK](https://stacks.math.columbia.edu/tag/0BCK)
 -/
 
 @[expose] public section
@@ -43,11 +37,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A quasi-compact scheme which is separated and quasi-finite over an affine scheme is
-quasi-affine. -/
-@[ega "IV 18.12.12" "Affine target",
-  ega "IV 8.11.2" "special case",
-  sga "1 VIII 6.2" "special case"]
+/-- A quasi-compact scheme that is separated and quasi-finite over an affine scheme is quasi-affine.
+See also [EGA IV, 8.11.2], [EGA IV, 18.12.12], [SGA 1, VIII 6.2]. -/
 theorem isQuasiAffine_of_isSeparated_of_locallyQuasiFinite {X Y : Scheme.{u}} (g : X ⟶ Y)
     [IsAffine Y] [CompactSpace X] [IsSeparated g] [LocallyQuasiFinite g]
     [LocallyOfFiniteType g] : Scheme.IsQuasiAffine X := by
@@ -59,7 +50,7 @@ theorem isQuasiAffine_of_isSeparated_of_locallyQuasiFinite {X Y : Scheme.{u}} (g
     (isQuasiAffineHom_of_locallyQuasiFinite g).isQuasiAffine_preimage ⊤ (isAffineOpen_top Y)
   exact Scheme.IsQuasiAffine.of_isImmersion X.topIso.inv
 
-/-- A separated morphism of schemes which is locally quasi-finite and locally of finite type is
+/-- A separated morphism that is locally quasi-finite and locally of finite type is
 ind-quasi-affine. -/
 @[stacks 0AP9]
 instance isIndQuasiAffineHom_of_isSeparated_of_locallyQuasiFinite {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -71,5 +62,3 @@ instance isIndQuasiAffineHom_of_isSeparated_of_locallyQuasiFinite {X Y : Scheme.
   exact isQuasiAffine_of_isSeparated_of_locallyQuasiFinite (W.ι ≫ f ∣_ U)
 
 end AlgebraicGeometry
-
-end

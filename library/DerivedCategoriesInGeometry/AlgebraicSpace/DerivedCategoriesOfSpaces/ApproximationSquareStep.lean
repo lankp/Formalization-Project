@@ -2,42 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ApproximationSquareStep.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedTriangulated
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentExtensions
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationAmplitudeBound
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisGlueingTag
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportTriangles
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationInductionStep
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ElementaryDistinguishedSquareCover
-public import Preliminaries.CohomologyOnSites.Perfect.DistinguishedTrianglesGeneral
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CommonLemmas
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisGlueingTag
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardOfSupportedPerfect
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportTriangles
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedLiftTransport
 
 /-!
-# The induction step of Stacks 08HN
+# Approximation on an elementary distinguished square: the induction step
 
 Let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished square with `V` affine and `U ×_X V`
-quasi-compact, let `T ⊆ |X|` be closed with quasi-compact open complement, and let `E` be an
-object of `D_QCoh(𝒪_X)` with `Hⁱ(E)|_U = 0` for `i > t`.  Given an approximation `α : P ⟶ E|_U`
-of `(T ∩ |U|, E|_U, t)`, the source produces a perfect `R` supported on `T` with a morphism
-`R ⟶ E` whose restriction to `U` is `P ⊕ P[1] ⟶ P ⟶ E|_U`:
-
-* on `V`, Stacks 08EK and 08EH give a perfect `Q` supported on `j^{-1}T` with
-  `Q|_{U ×_X V} ≅ (P ⊕ P[1])|_{U ×_X V}` and a morphism `Q ⟶ E|_V` lifting the composite
-  (`AlgebraicGeometry.Space.supportedLiftProperty_edsSnd`);
-* Stacks 08HB glues `P ⊕ P[1]` and `Q` to `R` and the two morphisms to `R ⟶ E`.
-
-In a distinguished triangle `R ⟶ E ⟶ E' ⟶ R[1]` the object `E'` then has `Hⁱ(E')|_U = 0` for
-`i ≥ t`, which is what makes the induction on `t` run.
+quasi-compact, let `T ⊆ |X|` be closed with quasi-compact open complement, and let `E` be an object
+of `D_QCoh(𝒪_X)` with `Hⁱ(E)|_U = 0` for `i > t`.  An approximation of `E|_U` in degree `t` gives a
+morphism `R ⟶ E` from a perfect object supported on `T` whose cone `E'` has `Hⁱ(E')|_U = 0` for
+`i ≥ t`.
 
 ## Main results
 
+* `AlgebraicGeometry.Space.exists_glued_approximation`
 * `AlgebraicGeometry.Space.exists_approximation_step`
 
 ## References
 
-* [Stacks Project, Tag 08HN](https://stacks.math.columbia.edu/tag/08HN)
 * [Stacks Project, Tag 08HB](https://stacks.math.columbia.edu/tag/08HB)
+* [Stacks Project, Tag 08HN](https://stacks.math.columbia.edu/tag/08HN)
 -/
 
 @[expose] public noncomputable section
@@ -50,8 +47,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
   smallEtaleRingedSite_wEqualsLocallyBijective_over
@@ -60,8 +55,7 @@ section Generic
 
 variable (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-/-- `P ⊕ P[1]` is perfect when `P` is: the binary biproduct triangle is distinguished, and
-perfectness is stable under shifts and two-out-of-three (Stacks 08G9). -/
+/-- If `P` is perfect, then so is `P ⊕ P[1]`. -/
 theorem isPerfect_biprod_shift (P : DerivedCategory (Modules.{u, u} B S hS F hF))
     (hP : (smallEtaleRingedSite B S hS F hF).IsPerfect P) :
     (smallEtaleRingedSite B S hS F hF).IsPerfect (P ⊞ P⟦(1 : ℤ)⟧) :=
@@ -69,12 +63,11 @@ theorem isPerfect_biprod_shift (P : DerivedCategory (Modules.{u, u} B S hS F hF)
     (binaryBiproductTriangle_distinguished _ _) hP
     (RingedSite.isPerfect_shift_general _ hP 1)
 
-/-- Support on `T` is stable under the shift by one: `P ⟶ 0 ⟶ P[1] ⟶ P[1]` is distinguished,
-so `Hⁱ(P[1])` is supported where `Hⁱ⁺¹(P)` is. -/
+/-- If `P` is supported on `T`, then so is `P[1]`. -/
 theorem cohomologySupportedOn_shift_one (T : Set (points B S hS F))
     (P : DerivedCategory (Modules.{u, u} B S hS F hF))
     (hP : CohomologySupportedOn B S hS F hF T P) :
-    CohomologySupportedOn B S hS F hF T (P⟦(1 : ℤ)⟧) := fun i x hx => by
+    CohomologySupportedOn B S hS F hF T (P⟦(1 : ℤ)⟧) := fun i x hx ↦ by
   have h := supportOfSheaf_homology_obj₃_subset B S hS F hF (contractibleTriangle P).rotate
     (rot_of_distTriang _ (contractible_distinguished P)) i hx
   rcases h with h | h
@@ -88,7 +81,7 @@ theorem cohomologySupportedOn_shift_one (T : Set (points B S hS F))
     exact absurd h (Set.notMem_empty x)
   · exact hP (i + 1) h
 
-/-- `P ⊕ P[1]` is supported on `T` when `P` is. -/
+/-- If `P` is supported on `T`, then so is `P ⊕ P[1]`. -/
 theorem cohomologySupportedOn_biprod_shift (T : Set (points B S hS F))
     (P : DerivedCategory (Modules.{u, u} B S hS F hF))
     (hP : CohomologySupportedOn B S hS F hF T P) :
@@ -99,19 +92,16 @@ theorem cohomologySupportedOn_biprod_shift (T : Set (points B S hS F))
     (binaryBiproductTriangle P (P⟦(1 : ℤ)⟧)) h2 hP h1
   exact h3
 
-/-- Quasi-coherence on the small étale site of an algebraic space, as a weak Serre subcategory in
-the five-term form. -/
+/-- The quasi-coherent modules on the small étale site of an algebraic space form a weak Serre
+subcategory. -/
 theorem isWeakSerre_quasicoherentSheaves_smallEtaleRingedSite :
     WeakSerre.IsWeakSerre (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))) := by
+      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))) :=
   have := isWeakSerreClass_quasicoherentSheaves B S hS ⟨F, hF⟩
-  refine ⟨inferInstance, ObjectProperty.exists_prop_of_isWeakSerreClass _,
-    fun E h₀ h₁ h₃ h₄ => ?_⟩
-  exact ObjectProperty.prop_mid_of_exact₄ (ObjectProperty.prop_obj₂_of_exact _)
-    E.zero₀ E.zero₁ E.zero₂ E.exact₁ E.exact₂ E.exact₃ h₀ h₁ h₃ h₄
+  isWeakSerre_quasicoherentSheaves B S hS F hF
 
-/-- In a distinguished triangle of `D(𝒪_F)` whose first two vertices have quasi-coherent
-cohomology, so does the third. -/
+/-- If two vertices of a distinguished triangle of `D(𝒪_F)`, the first and the second, have
+quasi-coherent cohomology, then so has the third. -/
 theorem derivedCategoryB_quasicoherent_obj₃
     (Tri : Triangle (DerivedCategory (Modules.{u, u} B S hS F hF)))
     (hTri : Tri ∈ distTriang (DerivedCategory (Modules.{u, u} B S hS F hF)))
@@ -153,9 +143,8 @@ private theorem mem_supportOfSheaf_homology_mapDerivedCategory_iff {X Y : Algebr
     (((etaleModulePullback B S hS f hf).mapDerivedCategoryHomologyIso i).app F)) y).trans
     (Set.ext_iff.1 (supportOfSheaf_toSheaf_etaleModulePullback B S hS f hf _) y)
 
-/-- **Support on an elementary distinguished square is tested on its two members**: an object
-of `D(𝒪_X)` whose restrictions to `U` and to `V` are supported over `T` is supported on `T`,
-the points of `U` and of `V` covering those of `X`. -/
+/-- An object of `D(𝒪_X)` whose restrictions to the members `U` and `V` of an elementary
+distinguished square are supported over `T` is supported on `T`. -/
 theorem cohomologySupportedOn_of_edsRestrict (T : Set (points B S hS W.1))
     (F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (hU : CohomologySupportedOn B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2
@@ -170,23 +159,15 @@ theorem cohomologySupportedOn_of_edsRestrict (T : Set (points B S hS W.1))
   · exact hU i ((mem_supportOfSheaf_homology_mapDerivedCategory_iff B S hS _ _ _ i y).2 hx)
   · exact hV i ((mem_supportOfSheaf_homology_mapDerivedCategory_iff B S hS _ _ _ i y).2 hx)
 
-/-- Support is invariant under isomorphism in the derived category. -/
+/-- Support on `T` passes along an isomorphism in the derived category. -/
 theorem cohomologySupportedOn_of_iso' {Y : AlgebraicSpaces B S hS} {T : Set (points B S hS Y.1)}
     {K L : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)} (e : K ≅ L)
     (hK : CohomologySupportedOn B S hS Y.1 Y.2 T K) : CohomologySupportedOn B S hS Y.1 Y.2 T L :=
-  fun i => (supportOfSheaf_eq_of_iso B S hS Y
+  fun i ↦ (supportOfSheaf_eq_of_iso B S hS Y
     ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).mapIso e)).ge.trans (hK i)
 
-/-- Perfectness is invariant under isomorphism in the derived category. -/
-theorem isPerfect_of_iso' {Y : AlgebraicSpaces B S hS}
-    {K L : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)} (e : K ≅ L)
-    (hK : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect L := by
-  obtain ⟨E, hE, ⟨i⟩⟩ := hK
-  exact ⟨E, hE, ⟨i ≪≫ e⟩⟩
-
-/-- An additive functor commuting with the shift carries `P ⊕ P[1]` to `F P ⊕ (F P)[1]`,
-compatibly with the first projection. -/
+/-- The isomorphism `F(P ⊕ P[1]) ≅ F P ⊕ (F P)[1]` for an additive functor `F` that commutes with
+the shift. -/
 def mapBiprodShiftIso {C D : Type*} [Category C] [Category D] [Preadditive C] [Preadditive D]
     [HasBinaryBiproducts C] [HasBinaryBiproducts D] [HasShift C ℤ] [HasShift D ℤ]
     (Fn : C ⥤ D) [Fn.Additive] [Fn.CommShift ℤ] (P : C) :
@@ -194,8 +175,7 @@ def mapBiprodShiftIso {C D : Type*} [Category C] [Category D] [Preadditive C] [P
   haveI : PreservesBinaryBiproducts Fn := preservesBinaryBiproducts_of_preservesBiproducts Fn
   Fn.mapBiprod _ _ ≪≫ biprod.mapIso (Iso.refl _) ((Fn.commShiftIso (1 : ℤ)).app P)
 
-/-- The isomorphism `mapBiprodShiftIso Fn P`, followed by the first projection of
-`Fn P ⊕ (Fn P)[1]`, is the image under `Fn` of the first projection of `P ⊕ P[1]`. -/
+/-- The isomorphism `mapBiprodShiftIso` respects the first projections. -/
 theorem mapBiprodShiftIso_hom_fst {C D : Type*} [Category C] [Category D] [Preadditive C]
     [Preadditive D] [HasBinaryBiproducts C] [HasBinaryBiproducts D] [HasShift C ℤ]
     [HasShift D ℤ] (Fn : C ⥤ D) [Fn.Additive] [Fn.CommShift ℤ] (P : C) :
@@ -203,11 +183,25 @@ theorem mapBiprodShiftIso_hom_fst {C D : Type*} [Category C] [Category D] [Pread
   simp only [mapBiprodShiftIso, Iso.trans_hom, Functor.mapBiprod_hom, biprod.mapIso_hom,
     Iso.refl_hom, Category.assoc, biprod.map_fst, Category.comp_id, biprod.lift_fst]
 
-/-- **The gluing of the step of Stacks 08HN.**  Given a perfect `P` on `U` supported over `T` and
-`α : P ⟶ E|_U`, there are a perfect `R` on `X` supported on `T`, an isomorphism
-`f : R|_U ≅ P ⊕ P[1]` and `φ : R ⟶ E` with `φ|_U = f ≫ pr₁ ≫ α`.  On `V` this is the supported
-lifting property of `U ×_X V ⟶ V` (Stacks 08EK and 08EH); the two halves are glued by
-Stacks 08HB. -/
+/-- If an object `P` of `D(𝒪_U)` is supported on the preimage of `T`, then its restriction to `U ×_X
+V` is supported on the preimage of the preimage of `T` in `V`. -/
+private theorem cohomologySupportedOn_edsRestrictFst (T : Set (points B S hS W.1))
+    (P : DerivedCategory (Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2))
+    (hPT : CohomologySupportedOn B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2
+      (pointsMap B S hS (edsOpen B S hS hsq).1 (edsOpenHom B S hS hsq).hom ⁻¹' T) P) :
+    CohomologySupportedOn B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2
+      (pointsMap B S hS (edsInter B S hS hsq).1 (edsSnd B S hS hsq).hom ⁻¹'
+        (pointsMap B S hS (edsEtale B S hS hsq).1 (edsEtaleHom B S hS hsq).hom ⁻¹' T))
+      ((edsRestrictFst B S hS hsq).mapDerivedCategory.obj P) := by
+  have h := cohomologySupportedOn_etaleModulePullback B S hS (edsFst B S hS hsq)
+    (isEtale_edsFst B S hS hsq) _ P hPT
+  have hsq' : (edsFst B S hS hsq).hom ≫ (edsOpenHom B S hS hsq).hom =
+      (edsSnd B S hS hsq).hom ≫ (edsEtaleHom B S hS hsq).hom := pullback.condition
+  rwa [← Set.preimage_comp, ← pointsMap_comp, hsq', pointsMap_comp, Set.preimage_comp] at h
+
+/-- Let `P` be a perfect object on `U` supported over `T`, and `α : P ⟶ E|_U`.  There are a perfect
+object `R` on `X` supported on `T`, an isomorphism `f : R|_U ≅ P ⊕ P[1]` and a morphism `φ : R ⟶ E`
+with `φ|_U = f ≫ pr₁ ≫ α`. -/
 theorem exists_glued_approximation (T : Set (points B S hS W.1))
     (hlift : SupportedLiftProperty B S hS (edsSnd B S hS hsq) (isEtale_edsSnd B S hS hsq)
       (pointsMap B S hS (edsEtale B S hS hsq).1 (edsEtaleHom B S hS hsq).hom ⁻¹' T))
@@ -224,25 +218,16 @@ theorem exists_glued_approximation (T : Set (points B S hS W.1))
       (edsRestrictOpen B S hS hsq).mapDerivedCategory.map φ = f.hom ≫ biprod.fst ≫ α := by
   let Fst := (edsRestrictFst B S hS hsq).mapDerivedCategory
   let Snd := (edsRestrictSnd B S hS hsq).mapDerivedCategory
-  let PI := Fst.obj P
-  have hPI : (smallEtaleRingedSite B S hS (edsInter B S hS hsq).1
-      (edsInter B S hS hsq).2).IsPerfect PI :=
-    isPerfect_etaleModulePullback_standard B S hS (edsFst B S hS hsq)
-      (isEtale_edsFst B S hS hsq) P hP
-  have hsq' : (edsFst B S hS hsq).hom ≫ (edsOpenHom B S hS hsq).hom =
-      (edsSnd B S hS hsq).hom ≫ (edsEtaleHom B S hS hsq).hom := pullback.condition
-  have hPIZ : CohomologySupportedOn B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2
-      (pointsMap B S hS (edsInter B S hS hsq).1 (edsSnd B S hS hsq).hom ⁻¹'
-        (pointsMap B S hS (edsEtale B S hS hsq).1 (edsEtaleHom B S hS hsq).hom ⁻¹' T)) PI := by
-    have h := cohomologySupportedOn_etaleModulePullback B S hS (edsFst B S hS hsq)
-      (isEtale_edsFst B S hS hsq) _ P hPT
-    rwa [← Set.preimage_comp, ← pointsMap_comp, hsq', pointsMap_comp, Set.preimage_comp] at h
   let G := (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj E.obj
   have hG := derivedQuasicoherent_etaleModulePullback B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq) E.obj E.property
-  let α' : PI ⟶ Snd.obj G := Fst.map α ≫ (edsDerivedRestrictCompOpen B S hS hsq).hom.app E.obj ≫
-    (edsDerivedRestrictCompEtale B S hS hsq).inv.app E.obj
-  obtain ⟨Q, hQ, hQT, c, b, hcb⟩ := hlift PI hPI hPIZ G hG α'
+  let α' : Fst.obj P ⟶ Snd.obj G := Fst.map α ≫
+    (edsDerivedRestrictCompOpen B S hS hsq).hom.app E.obj ≫
+      (edsDerivedRestrictCompEtale B S hS hsq).inv.app E.obj
+  obtain ⟨Q, hQ, hQT, c, b, hcb⟩ := hlift _
+    (isPerfect_etaleModulePullback_standard B S hS (edsFst B S hS hsq)
+      (isEtale_edsFst B S hS hsq) P hP)
+    (cohomologySupportedOn_edsRestrictFst B S hS hsq T P hPT) G hG α'
   let cA := mapBiprodShiftIso Fst P ≪≫ c
   obtain ⟨R, f, g, -, hglue⟩ := exists_glued_object_and_hom B S hS hsq (P ⊞ P⟦(1 : ℤ)⟧) Q cA
   have hab : Fst.map (biprod.fst ≫ α) ≫ (edsDerivedRestrictCompOpen B S hS hsq).hom.app E.obj =
@@ -254,15 +239,15 @@ theorem exists_glued_approximation (T : Set (points B S hS W.1))
   obtain ⟨φ, hφU, hφV⟩ := hglue E.obj (biprod.fst ≫ α) b hab
   refine ⟨R, φ, f, ?_, ?_, hφU⟩
   · exact isPerfect_of_isPerfect_edsRestrict B S hS hsq R
-      (isPerfect_of_iso' B S hS f.symm (isPerfect_biprod_shift B S hS _ _ P hP))
-      (isPerfect_of_iso' B S hS g.symm hQ)
+      (RingedSite.IsPerfect.of_iso _ (isPerfect_biprod_shift B S hS _ _ P hP) f.symm)
+      (RingedSite.IsPerfect.of_iso _ hQ g.symm)
   · exact cohomologySupportedOn_of_edsRestrict B S hS hsq T R
       (cohomologySupportedOn_of_iso' B S hS f.symm
         (cohomologySupportedOn_biprod_shift B S hS _ _ _ P hPT))
       (cohomologySupportedOn_of_iso' B S hS g.symm hQT)
 
-/-- The cohomology of `P ⊕ P[1]` vanishes in degree `j` as soon as that of `P` vanishes in
-degrees `j` and `j + 1`. -/
+/-- If the cohomology of `P` vanishes in the degrees `j` and `j + 1`, then that of `P ⊕ P[1]`
+vanishes in degree `j`. -/
 theorem isZero_homology_biprod_shift {Y : AlgebraicSpaces B S hS}
     (P : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) (j : ℤ)
     (h₀ : IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) j).obj P))
@@ -280,7 +265,7 @@ theorem isZero_homology_biprod_shift {Y : AlgebraicSpaces B S hS}
     (binaryBiproductTriangle_distinguished P (P⟦(1 : ℤ)⟧)) j
   exact hex.isZero_X₂ (h₀.eq_of_src _ _) (hsh.eq_of_tgt _ _)
 
-/-- If `α` is surjective on `Hⁱ`, so is `A ≅ P ⊕ P[1] ⟶ P ⟶ E`. -/
+/-- If `α : P ⟶ E` is surjective on `Hⁱ`, then so is the composite `A ≅ P ⊕ P[1] ⟶ P ⟶ E`. -/
 theorem epi_homologyFunctor_map_iso_fst_comp {C : Type*} [Category C] [Abelian C]
     [HasDerivedCategory C] {A P E : DerivedCategory C} (f : A ≅ P ⊞ P⟦(1 : ℤ)⟧) (α : P ⟶ E)
     (i : ℤ) (hα : Epi ((DerivedCategory.homologyFunctor C i).map α)) :
@@ -292,17 +277,62 @@ theorem epi_homologyFunctor_map_iso_fst_comp {C : Type*} [Category C] [Abelian C
   rw [Functor.map_comp, Functor.map_comp]
   infer_instance
 
-/-- **The induction step of Stacks 08HN.**  Let `T ⊆ |X|` be closed with the supported lifting
-property for `U ×_X V ⟶ V` at `j^{-1}T`, and let `r_U` be the integer of Stacks 08HJ for
-`(U, T ∩ |U|)`.  Let `r ≥ r_U + r'` and let `E` be `(m - r)`-pseudo-coherent with `Hⁱ(E)`
-supported on `T` for `i ≥ m - r` and `Hⁱ(E)|_U = 0` for `i > t`, where `t > m - r'`.  Then `E`
-sits in a distinguished triangle `R ⟶ E ⟶ E' ⟶ R[1]` with `R` perfect and supported on `T`, `E'`
-again `(m - r)`-pseudo-coherent and supported on `T` from degree `m - r` on, and
-`Hⁱ(E')|_U = 0` for `i ≥ t`.
+/-- If the cohomology of `E` in degrees `≥ t + 1` is supported on the complement of `U`, then
+`Hʲ(E|_U) = 0` for `j > t`. -/
+private theorem isZero_homology_edsRestrictOpen
+    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) (t : ℤ)
+    (hE : CohomologySupportedOnFrom B S hS W.1 W.2 (edsComplementPoints B S hS Uo) (t + 1) E)
+    (j : ℤ) (hj : t < j) :
+    IsZero ((DerivedCategory.homologyFunctor _ j).obj
+      ((edsRestrictOpen B S hS hsq).mapDerivedCategory.obj E)) := by
+  refine IsZero.of_iso ?_ (((edsRestrictOpen B S hS hsq).mapDerivedCategoryHomologyIso j).app E)
+  refine (isZero_etaleModulePullback_iff_disjoint_supportOfSheaf B S hS
+    (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq) _).2 ?_
+  exact Set.disjoint_left.2 fun x hx hx' ↦ hE j (by lia) hx hx'
 
-The approximation of `E|_U` is taken at the degree `t`, where the source writes `m`: the
-surjectivity it needs is on `Hᵗ`, and `E|_U` is `(t - r_U)`-pseudo-coherent because
-`t - r_U > m - r`. -/
+/-- Let `R ⟶ E ⟶ Z` be part of a distinguished triangle in `D(𝒪_X)` whose first map restricts on `U`
+to `P ⊞ P[1] ⟶ P ⟶ E|_U`, and suppose that `α : P ⟶ E|_U` is an isomorphism on cohomology in degrees
+above `t` and an epimorphism in degree `t`.  If the cohomology of `E` in degrees `≥ t + 1` is
+supported on the complement of `U`, then that of `Z` in degrees `≥ t` is. -/
+private theorem cohomologySupportedOnFrom_obj₃_of_glued {t : ℤ}
+    {R E Z : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)} {φ : R ⟶ E} {g : E ⟶ Z}
+    {h : Z ⟶ R⟦(1 : ℤ)⟧}
+    (hTri : Triangle.mk φ g h ∈ distTriang (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)))
+    (hE : CohomologySupportedOnFrom B S hS W.1 W.2 (edsComplementPoints B S hS Uo) (t + 1) E)
+    {P : DerivedCategory (Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2)}
+    {α : P ⟶ (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj E}
+    (hαiso : ∀ i : ℤ, t < i → IsIso ((DerivedCategory.homologyFunctor _ i).map α))
+    (hαepi : Epi ((DerivedCategory.homologyFunctor _ t).map α))
+    (f : (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj R ≅ P ⊞ P⟦(1 : ℤ)⟧)
+    (hφ : (edsRestrictOpen B S hS hsq).mapDerivedCategory.map φ = f.hom ≫ biprod.fst ≫ α) :
+    CohomologySupportedOnFrom B S hS W.1 W.2 (edsComplementPoints B S hS Uo) t Z := by
+  have hP0 : ∀ j : ℤ, t < j → IsZero ((DerivedCategory.homologyFunctor _ j).obj P) := fun j hj ↦
+    (isZero_homology_edsRestrictOpen B S hS hsq E t hE j hj).of_iso
+      (@asIso _ _ _ _ _ (hαiso j hj))
+  refine cohomologySupportedOnFrom_compl_range_of_isZero B S hS (edsOpenHom B S hS hsq)
+    (isEtale_edsOpenHom B S hS hsq) t Z fun i hi ↦ ?_
+  refine IsZero.of_iso ?_
+    (((edsRestrictOpen B S hS hsq).mapDerivedCategoryHomologyIso i).app Z).symm
+  have hTriO := (edsRestrictOpen B S hS hsq).mapDerivedCategory.map_distinguished _ hTri
+  have hR0 := (isZero_homology_biprod_shift B S hS P (i + 1) (hP0 _ (by lia))
+    (hP0 _ (by lia))).of_iso ((DerivedCategory.homologyFunctor _ (i + 1)).mapIso f)
+  have hαi : Epi ((DerivedCategory.homologyFunctor _ i).map α) := by
+    rcases eq_or_lt_of_le hi with rfl | hlt
+    · exact hαepi
+    · exact @IsIso.epi_of_iso _ _ _ _ _ (hαiso i hlt)
+  have hepi : Epi ((DerivedCategory.homologyFunctor _ i).map
+      ((edsRestrictOpen B S hS hsq).mapDerivedCategory.map φ)) := by
+    rw [hφ]
+    exact epi_homologyFunctor_map_iso_fst_comp f α i hαi
+  exact (DerivedCategory.HomologySequence.exact₃ _ hTriO i (i + 1)).isZero_X₂
+    ((DerivedCategory.HomologySequence.exact₂ _ hTriO i).epi_f_iff.1 hepi) (hR0.eq_of_tgt _ _)
+
+/-- Let `T ⊆ |X|` be closed such that `U ×_X V ⟶ V` has the supported lifting property at `j^{-1}T`,
+and let approximation hold on `U` for `T ∩ |U|` with the integer `r_U`.  Let `r ≥ r_U + r'`, let `E`
+be `(m - r)`-pseudo-coherent with cohomology supported on `T` from degree `m - r` on, and let
+`Hⁱ(E)|_U = 0` for `i > t`, where `t > m - r'`.  Then there is a distinguished triangle `R ⟶ E ⟶ E'
+⟶ R[1]` with `R` perfect and supported on `T`, `E'` again `(m - r)`-pseudo-coherent with cohomology
+supported on `T` from degree `m - r` on, and `Hⁱ(E')|_U = 0` for `i ≥ t`. -/
 theorem exists_approximation_step (T : Set (points B S hS W.1))
     (hlift : SupportedLiftProperty B S hS (edsSnd B S hS hsq) (isEtale_edsSnd B S hS hsq)
       (pointsMap B S hS (edsEtale B S hS hsq).1 (edsEtaleHom B S hS hsq).hom ⁻¹' T))
@@ -334,25 +364,14 @@ theorem exists_approximation_step (T : Set (points B S hS W.1))
         E.obj = Tri.obj₂ ∧ E'.obj = Tri.obj₃ ∧
         IsApproximationObject B S hS W.1 W.2 T r m E' ∧
         CohomologySupportedOnFrom B S hS W.1 W.2 (edsComplementPoints B S hS Uo) t E'.obj := by
-  let O := (edsRestrictOpen B S hS hsq).mapDerivedCategory
   let EU := (quasicoherentDerivedEtalePullback B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq)).obj E
   have hpc : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1
       (edsOpen B S hS hsq).2).IsPseudoCoherentFrom EU.obj (t - rU) :=
     isPseudoCoherentFrom_of_le B S hS _ _ (isPseudoCoherentFrom_etaleModulePullback B S hS
-      (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq) E.obj (m - r) hE.1) (by omega)
-  have hsupp : ∀ i : ℤ, t - rU ≤ i →
-      supportOfSheaf B S hS (edsOpen B S hS hsq).1
-        ((SheafOfModules.toSheaf
-            ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-              (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2).O))).obj
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS (edsOpen B S hS hsq).1
-            (edsOpen B S hS hsq).2) i).obj EU.obj)) ⊆
-        pointsMap B S hS (edsOpen B S hS hsq).1 (edsOpenHom B S hS hsq).hom ⁻¹' T := by
-    intro i hi p hp
-    have hp'' := (mem_supportOfSheaf_homology_mapDerivedCategory_iff B S hS _ _ _ i p).1 hp
-    exact hE.2 i (by omega) hp''
-  obtain ⟨P, hP, hPT, α, hαiso, hαepi⟩ := hrU EU t hpc hsupp
+      (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq) E.obj (m - r) hE.1) (by lia)
+  obtain ⟨P, hP, hPT, α, hαiso, hαepi⟩ := hrU EU t hpc fun i hi p hp ↦ hE.2 i (by lia)
+    ((mem_supportOfSheaf_homology_mapDerivedCategory_iff B S hS _ _ _ i p).1 hp)
   obtain ⟨R, φ, f, hR, hRT, hφ⟩ :=
     exists_glued_approximation B S hS hsq T hlift E P hP hPT α
   obtain ⟨Z, g, h, hTri⟩ := distinguished_cocone_triangle φ
@@ -360,43 +379,15 @@ theorem exists_approximation_step (T : Set (points B S hS W.1))
     (RingedSite.isPseudoCoherent_of_isPerfect_general _ hR)
   have hZq := derivedCategoryB_quasicoherent_obj₃ B S hS W.1 W.2 (Triangle.mk φ g h) hTri hRq
     E.property
-  refine ⟨Triangle.mk φ g h, ⟨Z, hZq⟩, hTri, hR, hRT, rfl, rfl, ⟨?_, ?_⟩, ?_⟩
-  · exact RingedSite.isPseudoCoherentFrom_of_distinguished_one_general _ (m - r)
+  refine ⟨Triangle.mk φ g h, ⟨Z, hZq⟩, hTri, hR, hRT, rfl, rfl, ⟨?_, ?_⟩,
+    cohomologySupportedOnFrom_obj₃_of_glued B S hS hsq hTri hamp hαiso hαepi f hφ⟩
+  · exact RingedSite.isPseudoCoherentFrom_of_distinguished_one _ (m - r)
       (Triangle.mk φ g h) hTri
       (RingedSite.isPseudoCoherentFrom_of_isPerfect_anyModuleUniverse _ hR _) hE.1
   · intro i hi x hx
     rcases supportOfSheaf_homology_obj₃_subset B S hS W.1 W.2 _ hTri i hx with h' | h'
     · exact hE.2 i hi h'
     · exact hRT (i + 1) h'
-  · -- the amplitude over `U` drops
-    have hEU0 : ∀ j : ℤ, t < j → IsZero ((DerivedCategory.homologyFunctor _ j).obj EU.obj) := by
-      intro j hj
-      refine IsZero.of_iso ?_ (((edsRestrictOpen B S hS hsq).mapDerivedCategoryHomologyIso j).app
-        E.obj)
-      refine (isZero_etaleModulePullback_iff_disjoint_supportOfSheaf B S hS
-        (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq) _).2 ?_
-      exact Set.disjoint_left.2 fun x hx hx' => hamp j (by omega) hx hx'
-    have hP0 : ∀ j : ℤ, t < j → IsZero ((DerivedCategory.homologyFunctor _ j).obj P) :=
-      fun j hj => (hEU0 j hj).of_iso (@asIso _ _ _ _ _ (hαiso j hj))
-    refine cohomologySupportedOnFrom_compl_range_of_isZero B S hS (edsOpenHom B S hS hsq)
-      (isEtale_edsOpenHom B S hS hsq) t Z fun i hi => ?_
-    refine IsZero.of_iso ?_
-      (((edsRestrictOpen B S hS hsq).mapDerivedCategoryHomologyIso i).app Z).symm
-    have hTriO := O.map_distinguished _ hTri
-    have hR0 : IsZero ((DerivedCategory.homologyFunctor _ (i + 1)).obj (O.obj R)) :=
-      (isZero_homology_biprod_shift B S hS P (i + 1) (hP0 _ (by omega))
-        (hP0 _ (by omega))).of_iso ((DerivedCategory.homologyFunctor _ (i + 1)).mapIso f)
-    have hαi : Epi ((DerivedCategory.homologyFunctor _ i).map α) := by
-      rcases eq_or_lt_of_le hi with rfl | hlt
-      · exact hαepi
-      · exact @IsIso.epi_of_iso _ _ _ _ _ (hαiso i hlt)
-    have hepi : Epi ((DerivedCategory.homologyFunctor _ i).map (O.map φ)) := by
-      rw [hφ]
-      exact epi_homologyFunctor_map_iso_fst_comp f α i hαi
-    have hex₂ := DerivedCategory.HomologySequence.exact₂ _ hTriO i
-    have hex₃ := DerivedCategory.HomologySequence.exact₃ _ hTriO i (i + 1)
-    have hg0 := hex₂.epi_f_iff.1 hepi
-    exact hex₃.isZero_X₂ hg0 (hR0.eq_of_tgt _ _)
 
 end Square
 

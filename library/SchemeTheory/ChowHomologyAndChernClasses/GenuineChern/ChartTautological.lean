@@ -2,29 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Chow/GenuineChern/ChartTautological.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.GenuineChern.PullbackExt
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjDegreeOne.Tautological
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleSplitting.TautologicalMap
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjDegreeOne.Epi
 
 /-!
-# The tautological map of a projective bundle, read on a chart
+# The tautological map of a projective bundle on a chart
 
 Let `ℰ` be a module on a scheme `X` with quasi-coherent symmetric powers, `π : 𝐏(ℰ) ⟶ X` its
-projective bundle and `π^*ℰ ⟶ 𝒪(1)` the tautological map. Over an affine open `U` of `X`:
-
-* the tautological map sends the pullback `π^*x` of a section `x ∈ Γ(U, ℰ)` to the value of the
-  degree-one homogeneous-section map `ψ₁` at the degree-one element `x` of `Γ(U, Sym ℰ)`;
-* under the chart identification of `𝒪(1)` on `Proj Γ(U, Sym ℰ)` with the twisting sheaf, that
-  value is the global section of `𝒪(1)` attached to `x`.
+projective bundle and `π^*ℰ ⟶ 𝒪(1)` the tautological map. Over an affine open of `X` the map sends
+the pullback of a section of `ℰ` to the section of `𝒪(1)` given by an element of degree one.
 
 ## Main results
 
 * `DCAG.Chow.GenuineChern.unitSection_pullback_map`: naturality of pulled-back sections.
-* `DCAG.Chow.GenuineChern.tautologicalMap_unitSection`.
-* `DCAG.Chow.GenuineChern.chartIso_inv_degreeSection`.
+* `DCAG.Chow.GenuineChern.tautologicalMap_unitSection`: the tautological map on a pulled-back
+  section is the degree-one homogeneous-section map at the corresponding degree-one element of
+  `Sym ℰ`.
+* `DCAG.Chow.GenuineChern.chartIso_inv_degreeSection`: the chart identification carries the global
+  section of `𝒪(1)` attached to a degree-one element to the restriction of the homogeneous-section
+  map.
 -/
 
 @[expose] public noncomputable section
@@ -32,43 +33,41 @@ projective bundle and `π^*ℰ ⟶ 𝒪(1)` the tautological map. Over an affine
 open CategoryTheory AlgebraicGeometry Opposite TopologicalSpace
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.AlgebraicGeometry.RelativeProjDegreeOne DCAG.AlgebraicGeometry.RelativeProj
-open DCAG.AlgebraicGeometry.ProjTwistSections DCAG.SymGraded
+open DCAG.SymGraded
 
 universe u
 
 namespace DCAG.Chow.GenuineChern
 
-/-- **Naturality of pulled-back sections.** -/
+/-- Naturality of pulled-back sections. -/
 theorem unitSection_pullback_map {X Y : Scheme.{u}} (f : X ⟶ Y) {M N : Y.Modules} (φ : M ⟶ N)
     (U : Y.Opens) (x : Γ(M, U)) :
     ((Scheme.Modules.pullback f).map φ).val.app (op (f ⁻¹ᵁ U)) (unitSection f M U x) =
       unitSection f N U (φ.val.app (op U) x) :=
   congrArg
-    (fun ρ : M ⟶ (Scheme.Modules.pushforward f).obj ((Scheme.Modules.pullback f).obj N) =>
+    (fun ρ : M ⟶ (Scheme.Modules.pushforward f).obj ((Scheme.Modules.pullback f).obj N) ↦
       ρ.val.app (op U) x)
     ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.naturality φ).symm
 
 variable {X : Scheme.{u}} (E : X.Modules) (hqc : IsQuasicoherentPieces E)
 
-/-- **The tautological map on a pulled-back section** is the degree-one homogeneous-section map
-at the corresponding degree-one element of `Sym ℰ`. -/
+/-- The tautological map on a pulled-back section is the degree-one homogeneous-section map at the
+corresponding degree-one element of `Sym ℰ`. -/
 theorem tautologicalMap_unitSection (U : X.Opens) (x : Γ(E, U)) :
     (DCAG.ProjectiveBundleSplitting.tautologicalMap E hqc).val.app
         (op ((relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ U))
         (unitSection (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase E U x) =
       ((projectiveBundleTwistData E hqc).ψ 1).val.app (op U)
         ((Scheme.Modules.symmetricAlgebraGen X E).val.app (op U) x) :=
-  (congrArg (fun w =>
+  (congrArg (fun w ↦
       (DCAG.ProjectiveBundleSplitting.tautologicalTwistMap E hqc 1).val.app
         (op ((relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ U)) w)
       (unitSection_pullback_map _ (Scheme.Modules.symmetricAlgebraGen X E) U x)).trans
     (app_homEquiv_symm _ _ U _)
 
 variable {E hqc} in
-/-- **The chart identification carries the global section of `𝒪(1)` attached to a degree-one
-element to the restriction of the homogeneous-section map.** This is the field
-`RelativeProjTwists.TwistData.ψ_chart` with the transport along `ChartData.chart_range`
-discharged. -/
+/-- The chart identification carries the global section of `𝒪(1)` attached to a degree-one element
+to the restriction of the homogeneous-section map. -/
 theorem chartIso_inv_degreeSection (U : X.Opens) (hU : IsAffineOpen U)
     (a : (schemeSheafGradedAlgebra E hqc).sectionPieces U 1)
     (h : (relativeProj (schemeSheafGradedAlgebra E hqc)).chart U hU ''ᵁ ⊤ ≤
@@ -83,7 +82,7 @@ theorem chartIso_inv_degreeSection (U : X.Opens) (hU : IsAffineOpen U)
   let := (projectiveBundleTwistData E hqc).chartData.chart_isOpenImmersion U hU
   refine Eq.trans ?_ (map_eqRec ((projectiveBundleTwistData E hqc).chartData.chart_range U hU)
     (((projectiveBundleTwistData E hqc).ψ 1).val.app (op U) a) le_rfl h)
-  refine Eq.trans ?_ (congrArg (fun w =>
+  refine Eq.trans ?_ (congrArg (fun w ↦
     ((projectiveBundleTwistData E hqc).algebra.piece ((1 : ℕ) : ℤ)).val.map
       (homOfLE (le_refl ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart U hU ''ᵁ ⊤))).op w)
     ((projectiveBundleTwistData E hqc).ψ_chart U hU 1 a))
@@ -92,5 +91,3 @@ theorem chartIso_inv_degreeSection (U : X.Opens) (hU : IsAffineOpen U)
   rfl
 
 end DCAG.Chow.GenuineChern
-
-end

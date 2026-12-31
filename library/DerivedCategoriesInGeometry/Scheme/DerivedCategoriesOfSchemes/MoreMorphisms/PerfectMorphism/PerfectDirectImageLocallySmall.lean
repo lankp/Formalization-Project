@@ -2,37 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/PerfectMorphism/PerfectDirectImageLocallySmall.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.MoreMorphisms.PerfectMorphism.MayerVietorisTorDimension
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentPushforwardLocallySmall
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.UniformBoundAnyModel
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Derived direct image along a perfect proper morphism preserves perfectness, at the locally
-small model
+# The derived direct image of a perfect complex, for the locally small derived categories
 
-[Stacks, Tag 0B6G] says that for a perfect proper morphism `f : X ⟶ S` with `S` Noetherian,
-`Rf_*` carries perfect objects of `D(𝒪_X)` to perfect objects of `D(𝒪_S)`. It is proved at
-`HasDerivedCategory.standard` as
-`DCAG.AlgebraicGeometry.PerfectProperDirectImage.isPerfect_derivedPushforward_of_isPerfect`;
-this file transports it to the locally small model
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`, at which
-`DCAG.Duality.derivedPushforward` and the duality statements live.
+Let `f : X ⟶ S` be a perfect proper morphism to a Noetherian scheme.  Then `Rf_*` carries perfect
+objects of `D(𝒪_X)` to perfect objects of `D(𝒪_S)` ([Stacks, Tag 0B6G]), also for the locally small
+derived categories.
 
-Perfectness of the object represented by a complex does not depend on the model
-(`DCAG.Cohomology.PerfectComplexes.isPerfect_Q_transfer`), and at either model `Rf_*` of the
-object represented by `K` is represented by `f_*I` for a K-injective resolution `K ⟶ I`.
+## Main results
 
-No `@[stacks]` attribute: the tag is registered at the standard model.
+* `DCAG.Cohomology.PerfectComplexes.isPerfect_Q_transfer`: perfectness of the object given by a
+  complex does not depend on the choice of the derived category.
+* `isPerfect_derivedPushforward_of_isPerfect_locallySmall`, in the namespace
+  `DCAG.AlgebraicGeometry.PerfectProperDirectImage`: `Rf_*` preserves perfect objects.
+
+## References
+
+* [Stacks Project, Tag 0B6G](https://stacks.math.columbia.edu/tag/0B6G)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- The locally small models of derived categories, which are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -44,8 +41,8 @@ universe w w' u
 
 namespace DCAG.Cohomology.PerfectComplexes
 
-/-- **Perfectness of the object represented by a complex does not depend on the choice of
-derived category.** -/
+/-- Perfectness of the object given by a complex does not depend on the choice of the derived
+category. -/
 theorem isPerfect_Q_transfer {X : RingedSpace.{u, u}}
     (inst₁ : HasDerivedCategory.{w} (StrictlyPerfect.OXMod.{u, u} X))
     (inst₂ : HasDerivedCategory.{w'} (StrictlyPerfect.OXMod.{u, u} X))
@@ -63,10 +60,9 @@ open DCAG.Cohomology.PerfectComplexes DCAG.Cohomology.PerfectComplexTriangles
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- **[Stacks, Tag 0B6G] at the locally small model.** For a perfect proper morphism
-`f : X ⟶ S` with `S` Noetherian, `Rf_*` carries a perfect object of the locally small `D(𝒪_X)`
-to a perfect object of `D(𝒪_S)`. -/
-@[sga "6 IV 3.3.2" "3.3.2.3, special case"]
+/-- **`Rf_*` preserves perfect objects** of the locally small derived categories, for a perfect
+proper morphism `f : X ⟶ S` to a Noetherian scheme.  See also [Stacks, Tag 0B6G] and
+[SGA 6, IV, 3.3.2]. -/
 theorem isPerfect_derivedPushforward_of_isPerfect_locallySmall [IsNoetherian S] [Perfect f]
     [IsProper f] (E : DerivedCategory X.Modules)
     (hE : IsPerfect (X := X.toRingedSpace) E) :

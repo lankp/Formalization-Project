@@ -2,32 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteTypeSubmodule/KernelGlue.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
-public import SchemeTheory.Schemes.QcohLimits.Basic
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeExtension
-public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
-public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Restrict
-public import Mathlib.Topology.Sheaves.LocallySurjective
-public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
-public import SchemeTheory.Divisors.ZeroSchemeExactSequence
-public import Preliminaries.CohomologyOfSheaves.RestrictExact
 public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjectAffine
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Locality
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentLocal
+public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import SchemeTheory.Divisors.ZeroSchemeRegular
+public import SchemeTheory.Divisors.ZeroSchemeExactSequence
+public import SchemeTheory.CohomologyOfSchemes.FiniteDirectImageCoherent.Basic
+public import Preliminaries.SheavesOfModules.ClosedPushforward.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardRightExact
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Mathlib.CategoryTheory.Limits.SmallComplete
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
 
 /-!
-# The two-chart case of the finite type extension lemma
+# Sections of a zero module
 
+## Main results
+
+* `DCAG.AlgebraicGeometry.FiniteTypeSubmodule.subsingleton_sections_of_isZero`: a zero module has
+  zero sections.
 -/
 
 @[expose] public section
@@ -38,35 +41,14 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.FiniteTypeSubmodule
 
-/-! ### Two generalities about kernels and cokernels -/
-
-section Generalities
-
-variable {C : Type*} [Category C] [Limits.HasZeroMorphisms C]
-
-/-- The cokernel of an epimorphism is a zero object. -/
-theorem isZero_cokernel_of_epi [HasZeroObject C] {A B : C} (g : A ⟶ B) [Epi g] [HasCokernel g] :
-    IsZero (cokernel g) := by
-  have hπ : cokernel.π g = 0 := by
-    rw [← cancel_epi g, cokernel.condition, comp_zero]
-  have hid : 𝟙 (cokernel g) = 0 := by
-    rw [← cancel_epi (cokernel.π g), Category.comp_id, hπ, comp_zero]
-  exact IsZero.of_iso (isZero_zero C) ((idZeroEquivIsoZero _) hid)
-
-end Generalities
-
-/-! ### Sections of a module which vanishes on an open -/
-
-/-- The sections of a zero module over any open vanish. -/
+/-- The sections of a zero module over an open are zero. -/
 theorem subsingleton_sections_of_isZero {X : Scheme.{u}} {M : X.Modules} (h : IsZero M)
     (U : X.Opens) : Subsingleton Γ(M, U) := by
   have hid : Scheme.Modules.Hom.app (𝟙 M) U = Scheme.Modules.Hom.app (0 : M ⟶ M) U :=
-    congrArg (fun φ : M ⟶ M => Scheme.Modules.Hom.app φ U) (h.eq_zero_of_tgt (𝟙 M))
+    congrArg (fun φ : M ⟶ M ↦ Scheme.Modules.Hom.app φ U) (h.eq_zero_of_tgt (𝟙 M))
   have hzero : ∀ z : Γ(M, U), z = 0 := by
     intro z
-    simpa using congrArg (fun k : Γ(M, U) ⟶ Γ(M, U) => k.hom z) hid
-  exact ⟨fun x y => by rw [hzero x, hzero y]⟩
+    simpa using congrArg (fun k : Γ(M, U) ⟶ Γ(M, U) ↦ k.hom z) hid
+  exact ⟨fun x y ↦ by rw [hzero x, hzero y]⟩
 
 end DCAG.AlgebraicGeometry.FiniteTypeSubmodule
-
-end

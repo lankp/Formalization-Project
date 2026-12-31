@@ -2,45 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DirectSum/ParityOperator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.DirectSum.Decomposition
-public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Algebra.Ring.NegOnePow
 
 /-!
 # The parity operator of an integer grading
 
-Let `M` be a module with an internal `ℤ`-grading `ℳ : ℤ → Submodule R M`. Its *parity
-operator* is the linear endomorphism acting on the degree-`n` piece as multiplication by the
-Koszul sign `(-1)^n`. It is the device by which a degree-dependent sign in a graded
-construction can be absorbed into a single globally defined linear map, so that the
-construction itself needs no reference to the decomposition.
-
 ## Main definitions
 
-* `DirectSum.gradedProjection`: the projection of a graded module onto one of its graded
-  pieces, as a linear endomorphism.
-* `DirectSum.parity`: the parity operator of an integer grading.
+* `DirectSum.gradedProjection`: the projection of a graded module onto the part of degree `i`.
+* `DirectSum.parity`: the endomorphism that is multiplication by `(-1)^n` in degree `n`.
 
 ## Main results
 
-* `DirectSum.gradedProjection_of_mem_same` and `DirectSum.gradedProjection_of_mem_ne`: the
-  projection fixes its own graded piece and kills the others.
-* `DirectSum.parity_apply_of_mem`: the parity operator multiplies a homogeneous element of
-  degree `n` by `(-1)^n`.
-* `DirectSum.parity_mem`: the parity operator preserves each graded piece.
-* `DirectSum.linearMap_ext_of_mem`: two linear maps out of a graded module agree as soon as
-  they agree on homogeneous elements. This is how every identity involving the parity operator
-  below is proved, and it is what clients need in order to reason about it.
-
-## Implementation notes
-
-The operator is built as `DirectSum.toModule` of the signed inclusions of the graded pieces,
-precomposed with `DirectSum.decomposeLinearEquiv`; `parity_apply_of_mem` is then the only
-property of that construction a client should use.
+* `DirectSum.linearMap_ext_of_mem`: linear maps that agree on homogeneous elements are equal.
 -/
 
 @[expose] public noncomputable section
@@ -61,32 +40,31 @@ theorem linearMap_ext_of_mem {ι : Type*} [DecidableEq ι] (ℳ : ι → Submodu
       ((DirectSum.decompose ℳ x) i : M)) = x :=
     DirectSum.sum_support_decompose ℳ x
   rw [← hsum, map_sum, map_sum]
-  exact Finset.sum_congr rfl fun i _ => h i _ ((DirectSum.decompose ℳ x) i).2
+  exact Finset.sum_congr rfl fun i _ ↦ h i _ ((DirectSum.decompose ℳ x) i).2
 
 section Projection
 
 variable {ι : Type*} [DecidableEq ι] (ℳ : ι → Submodule R M) [DirectSum.Decomposition ℳ]
 
-/-- The projection of a graded module onto its degree-`i` piece, as a linear endomorphism of
-the module. -/
+/-- The projection of a graded module onto the part of degree `i`, as an endomorphism. -/
 def gradedProjection (i : ι) : M →ₗ[R] M :=
-  (ℳ i).subtype ∘ₗ (DirectSum.component R ι (fun j => ℳ j) i) ∘ₗ
+  (ℳ i).subtype ∘ₗ (DirectSum.component R ι (fun j ↦ ℳ j) i) ∘ₗ
     (DirectSum.decomposeLinearEquiv ℳ).toLinearMap
 
-/-- The projection computes the degree-`i` component of the decomposition. -/
+/-- The projection is the component of degree `i`. -/
 theorem gradedProjection_apply (i : ι) (x : M) :
     gradedProjection ℳ i x = (DirectSum.decompose ℳ x i : M) := rfl
 
-/-- The projection onto the degree-`i` piece lands in that piece. -/
+/-- The projection has values in the part of degree `i`. -/
 theorem gradedProjection_mem (i : ι) (x : M) : gradedProjection ℳ i x ∈ ℳ i :=
   (DirectSum.decompose ℳ x i).2
 
-/-- The projection onto the degree-`i` piece fixes that piece. -/
+/-- The projection fixes the elements of degree `i`. -/
 theorem gradedProjection_of_mem_same {i : ι} {x : M} (hx : x ∈ ℳ i) :
     gradedProjection ℳ i x = x := by
   rw [gradedProjection_apply, DirectSum.decompose_of_mem_same ℳ hx]
 
-/-- The projection onto the degree-`i` piece kills every other piece. -/
+/-- The projection vanishes on the elements of other degrees. -/
 theorem gradedProjection_of_mem_ne {i j : ι} {x : M} (hx : x ∈ ℳ j) (hij : j ≠ i) :
     gradedProjection ℳ i x = 0 := by
   rw [gradedProjection_apply, DirectSum.decompose_of_mem_ne ℳ hx hij]
@@ -95,11 +73,10 @@ end Projection
 
 variable (ℳ : ℤ → Submodule R M) [DirectSum.Decomposition ℳ]
 
-/-- The parity operator of an integer grading: multiplication by the Koszul sign `(-1)^n` on
-the degree-`n` piece. -/
+/-- The parity operator of an integer grading: multiplication by `(-1)^n` in degree `n`. -/
 def parity : M →ₗ[R] M :=
   (DirectSum.toModule R ℤ M
-      (fun n => ((n.negOnePow : ℤ) • ((ℳ n).subtype : ℳ n →ₗ[R] M))))
+      (fun n ↦ ((n.negOnePow : ℤ) • ((ℳ n).subtype : ℳ n →ₗ[R] M))))
     ∘ₗ (DirectSum.decomposeLinearEquiv ℳ).toLinearMap
 
 /-- The parity operator multiplies a homogeneous element of degree `n` by `(-1)^n`. -/
@@ -108,16 +85,13 @@ theorem parity_apply_of_mem {n : ℤ} {x : M} (hx : x ∈ ℳ n) :
   classical
   rw [parity, LinearMap.comp_apply, LinearEquiv.coe_coe,
     DirectSum.decomposeLinearEquiv_apply, DirectSum.decompose_of_mem ℳ hx]
-  rw [show (DirectSum.of (fun i => ℳ i) n ⟨x, hx⟩)
-      = DirectSum.lof R ℤ (fun i => ℳ i) n ⟨x, hx⟩ from rfl]
-  rw [DirectSum.toModule_lof]
-  rfl
+  rw [show (DirectSum.of (fun i ↦ ℳ i) n ⟨x, hx⟩)
+      = DirectSum.lof R ℤ (fun i ↦ ℳ i) n ⟨x, hx⟩ from rfl]
+  simp [DirectSum.toModule_lof]
 
-/-- The parity operator preserves each graded piece. -/
+/-- The parity operator preserves the grading. -/
 theorem parity_mem {n : ℤ} {x : M} (hx : x ∈ ℳ n) : parity ℳ x ∈ ℳ n := by
   rw [parity_apply_of_mem ℳ hx]
   exact zsmul_mem hx _
 
 end DirectSum
-
-end

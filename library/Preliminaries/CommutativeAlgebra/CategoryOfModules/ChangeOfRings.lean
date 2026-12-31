@@ -56,9 +56,7 @@ import. -/
 instance instAdditiveExtendScalars : (extendScalars.{u, u, u} f).Additive :=
   (extendRestrictScalarsAdj f).left_adjoint_additive
 
-/-- Extension of scalars preserves projective objects.  AxiomMath proves this as a private
-lemma of `Preliminaries.MoreOnAlgebra.Tor.ChangeOfRingsSystem`, which the modules on Mathlib alone
-cannot import. -/
+/-- Extension of scalars preserves projective objects. -/
 instance instPreservesProjectiveObjectsExtendScalars :
     (extendScalars.{u, u, u} f).PreservesProjectiveObjects :=
   Functor.preservesProjectiveObjects_of_adjunction_of_preservesEpimorphisms

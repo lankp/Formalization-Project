@@ -6,41 +6,11 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Mathlib
-public import Mathlib.Algebra.Category.ModuleCat.Biproducts
-public import Mathlib.Algebra.Homology.HomologicalComplexBiprod
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-public import Mathlib.LinearAlgebra.Matrix.Permutation
-public import Mathlib.RingTheory.Extension.Presentation.Submersive
-public import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
-public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Defs
-public import Preliminaries.CommutativeAlgebra.Matrix.CommSemiring
-public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.BoundedFreeComplex
 public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.TrivialIsoOfExact
 public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.ReductionModNonzerodivisor
-public import Preliminaries.MoreOnAlgebra.Projective.Nakayama
-public import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
-public import Preliminaries.MoreOnAlgebra.Perfect.Basic
-public import Preliminaries.MoreOnAlgebra.Perfect.Defs
 public import Preliminaries.MoreOnAlgebra.Perfect.FibreCriterion.FibreCohomologyVanishing
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.ConcreteCategory
-public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
-public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
-public import Mathlib.RingTheory.LocalRing.Module
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Mathlib.RingTheory.Localization.Away.Basic
-public import Mathlib.RingTheory.Smooth.Local
-public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
 public import Preliminaries.MoreOnAlgebra.Perfect.Lifting
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Characterization
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 
 /-!
 # Minimal representatives: splitting off elementary complexes
@@ -94,30 +64,6 @@ private theorem homotopyEquivOfDerivedIso
   exact ⟨HomotopyCategory.homotopyEquivOfIso
     { hom := f, inv := g, hom_inv_id := hfg, inv_hom_id := hgf }⟩
 
-private theorem restrictScalars_preservesEpimorphisms
-    {R : Type u} {S : Type u} [CommRing R] [CommRing S] (f : R →+* S) :
-    (ModuleCat.restrictScalars.{max v u, u, u} f).PreservesEpimorphisms :=
-  ⟨fun g hg => (ModuleCat.epi_iff_surjective _).mpr
-    ((ModuleCat.epi_iff_surjective g).mp hg)⟩
-
-private theorem projective_extendScalars
-    {R : Type u} {S : Type u} [CommRing R] [CommRing S] (f : R →+* S)
-    (P : ModuleCat.{max v u} R) (hprojective : Projective P) :
-    Projective ((ModuleCat.extendScalars.{u, u, max v u} f).obj P) := by
-  let := restrictScalars_preservesEpimorphisms.{u, v} f
-  exact (ModuleCat.extendRestrictScalarsAdj f).map_projective P hprojective
-
-private theorem finite_extendScalars
-    {R : Type u} {S : Type u} [CommRing R] [CommRing S] (f : R →+* S)
-    (P : ModuleCat.{max v u} R) (hfinite : Module.Finite R P) :
-    Module.Finite S ((ModuleCat.extendScalars.{u, u, max v u} f).obj P) := by
-  let : Module.Finite R P := hfinite
-  let : Algebra R S := f.toAlgebra
-  have heq : (inferInstance : Module R S) = Module.compHom S f :=
-    Module.ext' _ _ (by intro r s; rfl)
-  cases heq
-  exact Module.Finite.base_change R S P
-
 private lemma isIso_of_isIso_reduction
     {R : Type u} [CommRing R] (I : Ideal R)
     (hI : ∀ x ∈ I, IsUnit (1 + x))
@@ -127,17 +73,17 @@ private lemma isIso_of_isIso_reduction
     (f : M ⟶ N) [IsIso ((ModuleCat.extendScalars (Ideal.Quotient.mk I)).map f)] :
     IsIso f := by
   rw [ConcreteCategory.isIso_iff_bijective]
-  apply lift_iso_of_quot_iso I hI f.hom
+  apply LinearMap.bijective_of_inducedQuot_bijective I hI f.hom
   let eM := TensorProduct.quotTensorEquivQuotSMul M I
   let eN := TensorProduct.quotTensorEquivQuotSMul N I
-  have h : inducedQuot I f.hom =
+  have h : LinearMap.inducedQuot I f.hom =
       eN.toLinearMap ∘ₗ
         ((f.hom.baseChange (R ⧸ I)).restrictScalars R) ∘ₗ
           eM.symm.toLinearMap := by
     apply LinearMap.ext
     intro x
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    simp [eM, eN, inducedQuot]
+    simp [eM, eN, LinearMap.inducedQuot]
   rw [h]
   have ht : Function.Bijective (f.hom.baseChange (R ⧸ I)) :=
     (ConcreteCategory.isIso_iff_bijective

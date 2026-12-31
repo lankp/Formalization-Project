@@ -2,54 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/MemberQuasicoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.EtaleCanonicalDescent
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.FullnessViaSigmaSite
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.HomDescent
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.PairChartNaturality
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleMorphism
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
-# Quasi-coherence descends along the charts of the members of an étale family
-
-Let `X` be an algebraic space over a scheme `S` and let `(f i : Y i ⟶ X)` be a family of
-algebraic spaces étale over `X` whose charts are cover dense in the small étale site of `X`, for
-instance a Zariski covering.  An `𝒪_X`-module all of whose étale restrictions to the members of
-the family are quasi-coherent is quasi-coherent.
-
-This is the clause of Stacks 03M0 relating conditions (1) and (2),
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_etaleModulePullback_iff`, for a *family* of étale
-morphisms instead of a single surjective one: no coproduct of the members is formed, and the
-single surjective morphism of that statement is replaced by cover density of the charts of the
-members, which is what a covering supplies.
-
-All names below are in the namespace `AlgebraicGeometry.Space.QuasiCoherentDescent`.
+# Quasi-coherence is local for étale coverings
 
 ## Main results
 
-* `AlgebraicGeometry.Space.QuasiCoherentDescent`
-  `.isQuasicoherentOnSite_of_forall_etaleModulePullback`:
-  **an `𝒪_X`-module whose étale restriction to every member of the family is quasi-coherent is
-  quasi-coherent.**
-
-## Implementation notes
-
-The proof is the converse direction of
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_etaleModulePullback_iff` with the covering of the
-final object it uses replaced by cover density.  Quasi-coherence is tested by
-`DCAG.SheafOfModules.isQuasicoherentOnSite_iff_exists_cover_hasGlobalPresentation` on the
-charts of `X` carrying a global presentation; over a chart of `X` the sieve of the morphisms
-factoring through a chart of a member is covering, and over such a morphism the quasi-coherence
-of the étale restriction supplies a covering of the corresponding chart of the member on whose
-members a global presentation exists, which
-`AlgebraicGeometry.Space.hasGlobalPresentation_over_postcomp_iff` carries back to the composite
-charts of `X`.
-
-## References
-
-* [Stacks Project, Tag 03M0](https://stacks.math.columbia.edu/tag/03M0)
-* [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
-* [Stacks Project, Tag 04W6](https://stacks.math.columbia.edu/tag/04W6)
+`isQuasicoherentOnSite_of_forall_etaleModulePullback`, in the namespace
+`AlgebraicGeometry.Space.QuasiCoherentDescent`: a module whose restrictions to the members of an
+étale covering are quasi-coherent is quasi-coherent.
 -/
 
 @[expose] public noncomputable section
@@ -68,16 +41,15 @@ section CoverDense
 
 variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
 
-/-- **AN `𝒪_X`-MODULE WHOSE ÉTALE RESTRICTION TO EVERY MEMBER OF THE FAMILY IS QUASI-COHERENT IS
-QUASI-COHERENT.**  This is the clause of Stacks 03M0 relating conditions (1) and (2) for a family
-of étale morphisms whose charts are cover dense, in place of a single surjective one. -/
+/-- If the site of the charts of the `fᵢ` is dense in the small étale site of `X`, then a module on
+`X` whose étale restrictions to the `Yᵢ` are quasi-coherent is quasi-coherent. -/
 theorem isQuasicoherentOnSite_of_forall_etaleModulePullback
     (M : Modules.{u, u} B S hS X.1 X.2)
     (h : ∀ i, ((etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M).IsQuasicoherentOnSite) :
     M.IsQuasicoherentOnSite := by
   refine (DCAG.SheafOfModules.isQuasicoherentOnSite_iff_exists_cover_hasGlobalPresentation
     M).2 ⟨{Z : (smallEtaleRingedSite B S hS X.1 X.2).C // (M.over Z).HasGlobalPresentation},
-      fun z => z.1, fun W => ?_, fun z => z.2⟩
+      fun z ↦ z.1, fun W ↦ ?_, fun z ↦ z.2⟩
   refine (smallEtaleRingedSite B S hS X.1 X.2).J.transitive
     ((memberFunctor B S hS Yi f hf).is_cover_of_isCoverDense
       (SmallEtale.topology B S hS X.1) W) _ ?_
@@ -90,7 +62,7 @@ theorem isQuasicoherentOnSite_of_forall_etaleModulePullback
   have hle : Sieve.functorPushforward (ringedSitePostcomp B S hS (f p.1) (hf p.1))
       (Sieve.ofArrows W₁ g₁) ≤
       Sieve.ofObjects (fun z : {Z : (smallEtaleRingedSite B S hS X.1 X.2).C //
-        (M.over Z).HasGlobalPresentation} => z.1)
+        (M.over Z).HasGlobalPresentation} ↦ z.1)
         ((ringedSitePostcomp B S hS (f p.1) (hf p.1)).obj
           ((SmallEtale.postcompOverInverse B S hS (f p.1) (hf p.1) p.2).obj
             (Over.mk a)).left) := by

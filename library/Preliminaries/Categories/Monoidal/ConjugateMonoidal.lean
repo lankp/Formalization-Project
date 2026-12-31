@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/ConjugateMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,26 +13,8 @@ public import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
 /-!
 # Conjugate natural transformations and monoidal structures
 
-Let `L₁ ⊣ R₁` and `L₂ ⊣ R₂` be two adjunctions between monoidal categories in which the left
-adjoints are oplax monoidal, the right adjoints lax monoidal, and the structures are compatible
-with the adjunctions (`CategoryTheory.Adjunction.IsMonoidal`). A natural transformation
-`τ : R₁ ⟶ R₂` and its conjugate `σ : L₂ ⟶ L₁` determine each other. This file proves that if `τ`
-is monoidal then `σ` is compatible with the two oplax structures: `σ` commutes with the counit
-morphisms `η` and with the comparison morphisms `δ`. When both left adjoints are strong monoidal
-this says that `σ` is a monoidal natural transformation.
-
-This is the form in which monoidality of a comparison of left adjoints is proved in practice: the
-left adjoints are typically sheafified Kan extensions, about which nothing can be computed
-directly, while the right adjoints are restrictions, for which the corresponding identity is a
-computation with sections.
-
-## Main results
-
-* `CategoryTheory.NatTrans.isMonoidal_of_η_of_δ`: between strong monoidal functors, a natural
-  transformation commuting with `η` and `δ` is monoidal; conversely
-  `CategoryTheory.NatTrans.IsMonoidal.app_tensor_comp_δ` and
-  `CategoryTheory.NatTrans.IsMonoidal.app_unit_comp_η`.
--/
+Transformations of strong monoidal functors are monoidal if and only if they commute with the
+counits `η` and the comparison morphisms `δ` of the oplax structures. -/
 
 @[expose] public section
 

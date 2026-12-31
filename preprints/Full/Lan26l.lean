@@ -17,7 +17,8 @@ import Preliminaries.ModulesOnSites.DoubleDegrees.Defs
 import SchemeTheory.Schemes.Modules.GradedModuleOfOperators.Defs
 import Preliminaries.ModulesOnSites.Sheaf.GradedFiniteType
 import SchemeTheory.PropertiesOfSchemes.AmpleWire.Basic
-import Preliminaries.CohomologyOfSheaves.BaseChange.TorIndependence.DerivedStalk
+import Preliminaries.CohomologyOfSheaves.BaseChange.DerivedStalk
+import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorScalarEquivalence
 import Preliminaries.DerivedCategories.DerivedGlobalSections
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtensionZeroCoherent.BoundedCoherentTriangulated
 import SchemeTheory.CohomologyOfSchemes.Duality.ExtensionZeroCoherent.DeligneSystemHom

@@ -2,37 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/AssociatedPoints/Reduced.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Properties
-public import Mathlib.AlgebraicGeometry.Stalk
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.LinearEquiv
 public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
-public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
 
 /-!
 # Weakly associated points of a reduced scheme
 
-The weakly associated points of a reduced scheme are precisely the generic points of its
-irreducible components.
-
 ## Main results
 
-* `AlgebraicGeometry.weaklyAssociatedPointsOfScheme_eq_genericPoints` identifies the weakly
-  associated points of a reduced scheme with `AlgebraicGeometry.genericPoints`.
-
-## Implementation notes
-
-`AlgebraicGeometry.genericPoints X` is Mathlib's set of generic points of the irreducible
-components of `X`. Both sides are computed pointwise: at a point of a reduced scheme the local
-ring is a field exactly when the point is generic in a component, and the weakly associated
-primes of a reduced ring are its minimal primes (Stacks tag 0EMA), which over a local ring
-means the maximal ideal is the only prime.
-
-The stalk of the structure sheaf, viewed as a module over itself, is identified with the local
-ring by `AlgebraicGeometry.structureSheafStalkLinearEquiv`.
+* `AlgebraicGeometry.weaklyAssociatedPointsOfScheme_eq_genericPoints`: the weakly associated points
+  of a reduced scheme are the generic points of its irreducible components.
 
 ## References
 
@@ -52,7 +37,7 @@ ring is a field. -/
 @[ega "IV 20.1.3.1" "partial", ega "IV 5.8.4" "special case", sga "3 VIA 2.5.4" "partial"]
 private lemma mem_genericPoints_iff_isField_stalk (X : Scheme.{u}) [IsReduced X] (x : X) :
     x ∈ genericPoints X ↔ IsField (X.presheaf.stalk x) := by
-  refine ⟨fun hx => isField_stalk_of_closure_mem_irreducibleComponents X x hx, fun hx => ?_⟩
+  refine ⟨fun hx ↦ isField_stalk_of_closure_mem_irreducibleComponents X x hx, fun hx ↦ ?_⟩
   have : Subsingleton (Spec (X.presheaf.stalk x)) :=
     PrimeSpectrum.subsingleton_iff_isField_of_isReduced.mpr hx
   have hmin : ∀ y : X, y ⤳ x → y = x := by
@@ -66,8 +51,8 @@ private lemma mem_genericPoints_iff_isField_stalk (X : Scheme.{u}) [IsReduced X]
     (genericPoints.isGenericPoint_ofComponent C).symm ▸ mem_irreducibleComponent
   simpa [hmin η.1 hηx] using η.2
 
-/-- **Stacks Project, Tag 0EME.** The weakly associated points of a reduced scheme are exactly
-the generic points of its irreducible components. -/
+/-- The weakly associated points of a reduced scheme are exactly the generic points of its
+irreducible components. -/
 @[stacks 0EME]
 theorem weaklyAssociatedPointsOfScheme_eq_genericPoints (X : Scheme.{u}) [IsReduced X] :
     DCAG.Divisors.schemeWeaklyAssociatedPoints X = genericPoints X := by
@@ -77,11 +62,11 @@ theorem weaklyAssociatedPointsOfScheme_eq_genericPoints (X : Scheme.{u}) [IsRedu
       IsLocalRing.maximalIdeal (X.presheaf.stalk x) ∈
         weaklyAssociatedPrimes (X.presheaf.stalk x) (X.presheaf.stalk x) from
     LinearEquiv.isWeaklyAssociatedPrime_iff (structureSheafStalkLinearEquiv X x)
-      (IsLocalRing.maximalIdeal (X.presheaf.stalk x)), weakAss_eq_minimalPrimes0EMA]
+      (IsLocalRing.maximalIdeal (X.presheaf.stalk x)), weaklyAssociatedPrimes_eq_minimalPrimes]
   constructor
   · intro hm
     rw [← PrimeSpectrum.subsingleton_iff_isField_of_isReduced]
-    refine ⟨fun p q => PrimeSpectrum.ext ?_⟩
+    refine ⟨fun p q ↦ PrimeSpectrum.ext ?_⟩
     have h (p : PrimeSpectrum (X.presheaf.stalk x)) :
         p.asIdeal = IsLocalRing.maximalIdeal (X.presheaf.stalk x) :=
       le_antisymm (IsLocalRing.le_maximalIdeal p.2.ne_top)

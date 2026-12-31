@@ -2,42 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ResolutionsAndBounds/ExternalTensorAffinePiece.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeGeneration
+public import Preliminaries.ModulesOnSites.Presheaf.WellPowered
 public import SchemeTheory.CohomologyOfSchemes.Coherent.HomColimit.GlobalSections
-public import SchemeTheory.CohomologyOfSchemes.DerivedVarieties.ExternalTensor.Basic
 public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.IdealPowPullback
 
 /-!
-# One affine piece of the resolution of a module on a product
+# Sections over a product of opens
 
-Let `X` and `Y` be schemes over `S`, both locally Noetherian and with the resolution property,
-with `X ×_S Y` Noetherian, and let `F` be a quasi-coherent `𝒪_{X ×_S Y}`-module. For opens
-`U ⊆ X` and `V ⊆ Y` let `𝓙 = pr₁^*𝓘 · pr₂^*𝓘'` be the product of the vanishing ideal sheaves of
-the complements of `U` and of `V`, so that `V(𝓙) = X ×_S Y ∖ U ×_S V`.
-
-Given a section `s` of `F` over `U ×_S V` this file produces an integer `n`, finite locally free
-modules `𝓔` on `X` and `𝓖` on `Y`, an epimorphism `𝓔 ⊠ 𝓖 ⟶ 𝓙ⁿ` and a morphism `𝓙ⁿ ⟶ F`
-carrying the unit section of `𝓙ⁿ` over `U ×_S V` to `s`.
+Let `X` and `Y` be locally Noetherian schemes over `S` with the resolution property, `X ×_S Y`
+Noetherian, and `F` a quasi-coherent module on `X ×_S Y`.  For opens `U ⊆ X` and `V ⊆ Y` let
+`𝓙 = pr₁^* 𝓘 · pr₂^* 𝓘'` be the product of the ideals of their complements.  A section of `F` over
+`U ×_S V` extends to a homomorphism `𝓙ⁿ ⟶ F`, and `𝓙ⁿ` is a quotient of `𝓔 ⊠ 𝓖` for finite locally
+free modules `𝓔` and `𝓖`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.IdealSheafData.support_compl_externalProduct_complementIdeal`: the
-  open complement of `V(𝓙)` is `U ×_S V`, for `𝓙` the product of the vanishing ideal sheaves of
-  the complements of `U` and of `V`.
-* `AlgebraicGeometry.exists_epi_externalTensorProduct_hom_app_oneSection`: a section of `F` over
-  the complement of `V(𝓙)` is the image of the unit section under a morphism `𝓙ⁿ ⟶ F`, and `𝓙ⁿ`
-  is a quotient of an external tensor product of finite locally free modules.
-* `AlgebraicGeometry.exists_epi_externalTensorProduct_hom_app_eq_of_opens`: the same with the
-  complement of `V(𝓙)` written as `U ×_S V`.
+* `exists_epi_externalTensorProduct_hom_app_eq_of_opens`: this statement.
 
 ## References
 
-* [Stacks Project, Tag 0FZ0](https://stacks.math.columbia.edu/tag/0FZ0)
-* [Stacks Project, Tag 01YB](https://stacks.math.columbia.edu/tag/01YB)
-* [Stacks Project, Tag 0F86](https://stacks.math.columbia.edu/tag/0F86)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0FZ0
 -/
 
 @[expose] public section
@@ -53,8 +44,7 @@ noncomputable section
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
-/-- **The open complement of `V(𝓙)` is `U ×_S V`**, for `𝓙 = pr₁^*𝓘 · pr₂^*𝓘'` the product of
-the vanishing ideal sheaves of the complements of `U ⊆ X` and of `V ⊆ Y`. -/
+/-- The complement of the support of `𝓙` is `U ×_S V`. -/
 theorem support_compl_externalProduct_complementIdeal {X Y S : Scheme.{u}} (f : X ⟶ S)
     (g : Y ⟶ S) (U : X.Opens) (V : Y.Opens) :
     ((externalProduct f g (complementIdeal U) (complementIdeal V)).support.compl :
@@ -69,12 +59,9 @@ namespace AlgebraicGeometry
 
 variable {X Y S : Scheme.{u}}
 
-/-- Let `X` and `Y` be locally Noetherian schemes over `S` with the resolution property, let
-`X ×_S Y` be Noetherian, let `F` be a quasi-coherent `𝒪_{X ×_S Y}`-module and let `𝓘`, `𝓘'` be
-quasi-coherent sheaves of ideals on `X` and on `Y`. Every section `s` of `F` over the open
-complement of `V(𝓙)`, `𝓙 = pr₁^*𝓘 · pr₂^*𝓘'`, is the image of the unit section of `𝓙ⁿ` under a
-morphism `𝓙ⁿ ⟶ F`, for an `n` for which `𝓙ⁿ` is a quotient of `𝓔 ⊠ 𝓖` with `𝓔` finite locally
-free on `X` and `𝓖` finite locally free on `Y`. -/
+/-- Every section `s` of `F` over the complement of the support of `𝓙 = pr₁^* 𝓘 · pr₂^* 𝓘'` is
+`ψ(1)` for a homomorphism `ψ : 𝓙ⁿ ⟶ F`, where `𝓙ⁿ` is a quotient of `𝓔 ⊠ 𝓖` for finite locally free
+modules `𝓔` and `𝓖`. -/
 theorem exists_epi_externalTensorProduct_hom_app_oneSection (f : X ⟶ S) (g : Y ⟶ S)
     [IsLocallyNoetherian X] [HasResolutionProperty X]
     [IsLocallyNoetherian Y] [HasResolutionProperty Y] [IsNoetherian (pullback f g)]
@@ -100,9 +87,8 @@ theorem exists_epi_externalTensorProduct_hom_app_oneSection (f : X ⟶ S) (g : Y
     externalTensorProductMap f g e e' ≫ externalTensorIdealPowMul f g I I' n, ?_, ψ, hψ⟩
   exact @epi_comp _ _ _ _ _ _ hmap _ (epi_externalTensorIdealPowMul f g I I' n)
 
-/-- `exists_epi_externalTensorProduct_hom_app_oneSection` with the section given over any open
-`W` identified with the complement of `V(𝓙)` and with the unit section replaced by the existence
-of a preimage. -/
+/-- The same statement for a section over an open that is equal to the complement of the support of
+`𝓙`. -/
 theorem exists_epi_externalTensorProduct_hom_app_eq (f : X ⟶ S) (g : Y ⟶ S)
     [IsLocallyNoetherian X] [HasResolutionProperty X]
     [IsLocallyNoetherian Y] [HasResolutionProperty Y] [IsNoetherian (pullback f g)]
@@ -123,10 +109,8 @@ theorem exists_epi_externalTensorProduct_hom_app_eq (f : X ⟶ S) (g : Y ⟶ S)
     exists_epi_externalTensorProduct_hom_app_oneSection f g I I' F s
   exact ⟨n, E, G, hE, hG, ε, hε, ψ, oneSection _ n, hψ⟩
 
-/-- For opens `U ⊆ X` and `V ⊆ Y` and `𝓙` the product of the vanishing ideal sheaves of their
-complements, every section of `F` over `U ×_S V = pr₁⁻¹ U ⊓ pr₂⁻¹ V` is the image of a section
-of `𝓙ⁿ` under a morphism `𝓙ⁿ ⟶ F`, for an `n` for which `𝓙ⁿ` is a quotient of an external
-tensor product of finite locally free modules. -/
+/-- Every section of `F` over `U ×_S V` is the image of a section of `𝓙ⁿ` under a homomorphism
+`𝓙ⁿ ⟶ F`, where `𝓙ⁿ` is a quotient of `𝓔 ⊠ 𝓖` for finite locally free modules `𝓔` and `𝓖`. -/
 theorem exists_epi_externalTensorProduct_hom_app_eq_of_opens (f : X ⟶ S) (g : Y ⟶ S)
     [IsLocallyNoetherian X] [HasResolutionProperty X]
     [IsLocallyNoetherian Y] [HasResolutionProperty Y] [IsNoetherian (pullback f g)]
@@ -151,7 +135,5 @@ theorem exists_epi_externalTensorProduct_hom_app_eq_of_opens (f : X ⟶ S) (g : 
     (Scheme.IdealSheafData.support_compl_externalProduct_complementIdeal f g U V) s
 
 end AlgebraicGeometry
-
-end
 
 end

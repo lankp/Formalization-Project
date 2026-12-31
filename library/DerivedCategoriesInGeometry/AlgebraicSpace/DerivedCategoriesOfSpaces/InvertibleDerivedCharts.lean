@@ -5,11 +5,22 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.PicardFunctor
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.BaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.InvertibleModule
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionFinitePresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DualizingUniqueness.ChartBridge
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DualizingUniqueness.ChartShift
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DualizingUniqueness.Model
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackInvertible
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardIdIso
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InvertibleDerived
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualizingComplexEtaleCharts
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingComplexLocalShift
+public import Preliminaries.Categories.Functor.ConjugateHom
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BraidingNatIso
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomShift
 public import Preliminaries.DerivedCategories.Functors.SingleFunctorExactFunctor
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import SchemeTheory.Schemes.Modules.PicardTransport
 
 /-!
@@ -54,8 +65,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
@@ -177,7 +186,7 @@ theorem isInvertibleModuleShiftOnChart_iff (E : DerivedModules B S hS X.1 X.2)
   let G := SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
     (smallEtaleModelRingedSite B S hS X.1 X.2).O) V
   let Φ := (modulesEquivModelModules B S hS X.1 X.2).functor
-  have := additive_modulesEquivModelModules_functor B S hS X.1 X.2
+  have := modulesEquivModelModules_functor_additive B S hS X.1 X.2
   let c := (smallEtaleModelEquivalence B S hS X.1).functor.obj V
   let : Abelian (SheafOfModules.{u} ((structureRingSheaf B S hS X).over c)) :=
     SheafOfModules.instAbelian _
@@ -210,7 +219,7 @@ theorem IsInvertibleModuleShiftOnChart.of_hom {E : DerivedModules B S hS X.1 X.2
   obtain ⟨n, L, hL, ⟨e⟩⟩ := h
   let q := (SmallEtale.toOver B S hS X.1).map g
   have hq : IsEtale B S hS (representedSpaceMap B S hS q).hom :=
-    isEtale_schemeSpaceMap B S hS _ q (SmallEtale.etale_map B S hS X.1 g)
+    isEtale_schemeSpaceMap B S hS _ q (etale_toScheme_toOver_map B S hS X.1 g)
   have hw : yoneda.map q ≫ c.obj.hom = c'.obj.hom := CostructuredArrow.w g.hom
   have hχ : IsEtale B S hS (yoneda.map q ≫ c.obj.hom) := hw ▸ isEtale_chartToSpace B S hS X c'
   have hres : ∀ (a b : yoneda.obj c'.obj.left ⟶ X.1) (ha : IsEtale B S hS a)
@@ -231,9 +240,7 @@ theorem IsInvertibleModuleShiftOnChart.of_hom {E : DerivedModules B S hS X.1 X.2
         hq).mapDerivedCategorySingleFunctor n).app L⟩⟩
   have : IsInvertibleModule (chartSpace B S hS X c')
       ((modulePullback B S hS (representedSpaceMap B S hS q)).obj L) :=
-    DCAG.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _
-      (isInvertible_modulePullback_obj B S hS (representedSpaceMap B S hS q) L
-        (DCAG.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L hL))
+    isInvertible_modulePullback_obj B S hS (representedSpaceMap B S hS q) L hL
   exact DCAG.SheafOfModules.isInvertible_of_iso _ _
     ((modulePullbackIsoEtaleModulePullback B S hS (representedSpaceMap B S hS q) hq).app L)
 

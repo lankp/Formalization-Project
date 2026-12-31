@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import TriangulatedCategories.WeakApproximability.Characterizations
 public import TriangulatedCategories.WeakApproximability.GluedTExact
 public import TriangulatedCategories.WeakApproximability.Recollement
 
@@ -58,6 +59,7 @@ variable (R : Recollement DZ D DU) (tZ : TStructure DZ) (tU : TStructure DU)
 `j^*Y ∈ D_U^{≥1}` vanish. -/
 lemma eq_zero_of_gluedLe {X Y : D} (f : X ⟶ Y) (hX : gluedLe R.iStar R.jStar tZ tU 0 X)
     (hZ : tZ.ge 1 (R.iShriek.obj Y)) (hU : tU.ge 1 (R.jStar.obj Y)) : f = 0 := by
+  rw [gluedLe_iff] at hX
   have h₁ : R.jShriekAdj.counit.app X ≫ f = 0 := by
     apply (R.jShriekAdj.homEquiv _ _).injective
     rw [tU.zero' (R.jShriekAdj.homEquiv _ _ (R.jShriekAdj.counit.app X ≫ f)) hX.2 hU,
@@ -119,7 +121,7 @@ lemma exists_glued_triangle (A : D) :
   have hiB : IsIso (R.iShriek.map O.m₁) :=
     (Triangle.isZero₃_iff_isIso₁ _ (R.iShriek.map_distinguished _ O.mem)).1
       (R.iShriek_jUpper_isZero U₁)
-  exact ⟨X, B, ⟨(tZ.le 0).prop_of_iso eX.symm hZ₀,
+  exact ⟨X, B, gluedLe_iff.mpr ⟨(tZ.le 0).prop_of_iso eX.symm hZ₀,
       (tU.le 0).prop_of_iso (eY.symm ≪≫ (asIso (R.jStar.map x)).symm) hU₀⟩,
     ⟨(tZ.ge 1).prop_of_iso (asIso (R.iLowerAdj.unit.app Z₁) ≪≫ asIso (R.iShriek.map O.m₁)) hZ₁,
       (tU.ge 1).prop_of_iso
@@ -134,19 +136,22 @@ def gluedTStructure : TStructure D where
   le n := gluedLe R.iStar R.jStar tZ tU n
   ge n := fun E ↦ tZ.ge n (R.iShriek.obj E) ∧ tU.ge n (R.jStar.obj E)
   le_isClosedUnderIsomorphisms n :=
-    ⟨fun e h ↦ ⟨(tZ.le n).prop_of_iso (R.iStar.mapIso e) h.1,
-      (tU.le n).prop_of_iso (R.jStar.mapIso e) h.2⟩⟩
+    ⟨fun e h ↦ gluedLe_iff.mpr ⟨(tZ.le n).prop_of_iso (R.iStar.mapIso e) (gluedLe_iff.mp h).1,
+      (tU.le n).prop_of_iso (R.jStar.mapIso e) (gluedLe_iff.mp h).2⟩⟩
   ge_isClosedUnderIsomorphisms n :=
     ⟨fun e h ↦ ⟨(tZ.ge n).prop_of_iso (R.iShriek.mapIso e) h.1,
       (tU.ge n).prop_of_iso (R.jStar.mapIso e) h.2⟩⟩
-  le_shift n a n' h X hX :=
-    ⟨(tZ.le n').prop_of_iso ((R.iStar.commShiftIso a).app X).symm (tZ.le_shift n a n' h _ hX.1),
-      (tU.le n').prop_of_iso ((R.jStar.commShiftIso a).app X).symm (tU.le_shift n a n' h _ hX.2)⟩
+  le_shift n a n' h X hX := gluedLe_iff.mpr
+    ⟨(tZ.le n').prop_of_iso ((R.iStar.commShiftIso a).app X).symm
+        (tZ.le_shift n a n' h _ (gluedLe_iff.mp hX).1),
+      (tU.le n').prop_of_iso ((R.jStar.commShiftIso a).app X).symm
+        (tU.le_shift n a n' h _ (gluedLe_iff.mp hX).2)⟩
   ge_shift n a n' h X hX :=
     ⟨(tZ.ge n').prop_of_iso ((R.iShriek.commShiftIso a).app X).symm (tZ.ge_shift n a n' h _ hX.1),
       (tU.ge n').prop_of_iso ((R.jStar.commShiftIso a).app X).symm (tU.ge_shift n a n' h _ hX.2)⟩
   zero' _ _ f hX hY := R.eq_zero_of_gluedLe tZ tU f hX hY.1 hY.2
-  le_zero_le _ h := ⟨tZ.le_zero_le _ h.1, tU.le_zero_le _ h.2⟩
+  le_zero_le _ h := gluedLe_iff.mpr
+    ⟨tZ.le_zero_le _ (gluedLe_iff.mp h).1, tU.le_zero_le _ (gluedLe_iff.mp h).2⟩
   ge_one_le _ h := ⟨tZ.ge_one_le _ h.1, tU.ge_one_le _ h.2⟩
   exists_triangle_zero_one := R.exists_glued_triangle tZ tU
 

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Geometrically/ConnectedFiniteSeparable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
@@ -17,22 +18,12 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Geometric connectedness and finite separable extensions
 
-A scheme over a field is geometrically connected exactly when it remains connected after
-base change to every finite separable extension of the field.
+A scheme over a field is geometrically connected if and only if its base changes to all finite
+separable extensions of the field are connected.
 
 ## Main results
 
-* `AlgebraicGeometry.geometricallyConnected_iff_forall_finite_separable` characterizes geometric
-  connectedness using finite separable field extensions.
-
-## Implementation notes
-
-A scheme over `k` is represented by its structure morphism `f : X ⟶ Spec k`, and its base
-change to `k'` is represented by the pullback of `f` along `Spec k' ⟶ Spec k`. Connectedness of
-the base change to a separable closure is deduced from connectedness at every finite level: the
-comparison morphisms down to the finite levels are integral, universally open and surjective, so
-they are closed and open maps, and every quasi-compact open descends to a finite level by
-Tag 04KU.
+* `AlgebraicGeometry.geometricallyConnected_iff_forall_finite_separable`: the statement above.
 
 ## References
 
@@ -41,14 +32,14 @@ Tag 04KU.
 
 @[expose] public section
 
-open CategoryTheory Limits
+open CategoryTheory Limits CommRingCat
 
 namespace AlgebraicGeometry
 
 universe u
 
-/-- A space mapping onto a family of connected spaces by open and closed maps, such that every
-open neighbourhood contains a whole fibre of some member, is connected. -/
+/-- Let `p i : Y → Z i` be open and closed maps to connected spaces. If every neighbourhood of every
+point `x` of `Y` contains the fibre of some `p i` through `x`, then `Y` is connected. -/
 private lemma connectedSpace_of_finite_level_fibers {Y : Type*} [TopologicalSpace Y]
     (I : Type*) (Z : I → Type*) [∀ i, TopologicalSpace (Z i)]
     [∀ i, ConnectedSpace (Z i)] (p : ∀ i, Y → Z i)
@@ -70,133 +61,91 @@ private lemma connectedSpace_of_finite_level_fibers {Y : Type*} [TopologicalSpac
   · obtain ⟨y, hy, hxy⟩ : p i x ∈ p i '' Uᶜ := hfull.symm ▸ Set.mem_univ _
     exact (hy (hfiber y hxy)).elim
 
-/-- The comparison morphism from the base change to a separable closure down to the base change
-to a finite intermediate extension. -/
-private noncomputable def finiteLevelMap {k K : Type u} [Field k] [Field K]
-    [Algebra k K] [IsSepClosure k K] {X : Scheme.{u}}
-    (f : X ⟶ Spec (.of k)) (E : IntermediateField k K) :
-    pullback f (spectrumMap k K) ⟶ pullback f (spectrumMap k E) := by
-  let y : Spec (.of K) ⟶ Spec (.of E) :=
-    Spec.map (CommRingCat.ofHom E.val.toRingHom)
-  let gE := spectrumMap k E
-  have hy : spectrumMap k K = y ≫ gE := by
-    dsimp [spectrumMap, y, gE]
-    rw [← Spec.map_comp]
-    congr 1
-  let e : pullback f (spectrumMap k K) ≅
-      pullback (pullback.snd f gE) y :=
-    pullback.congrHom rfl hy ≪≫ (pullbackLeftPullbackSndIso f gE y).symm
-  exact e.hom ≫ pullback.fst (pullback.snd f gE) y
+section FiniteLevel
 
-/-- The comparison morphism to a finite level is integral. -/
-private lemma finiteLevelMap_isIntegralHom {k K : Type u} [Field k] [Field K]
-    [Algebra k K] [IsSepClosure k K] {X : Scheme.{u}}
-    (f : X ⟶ Spec (.of k)) (E : IntermediateField k K) :
+variable {k K : Type u} [Field k] [Field K] [Algebra k K] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
+
+/-- The morphism from the base change of `X` to `K` to its base change to an intermediate field. -/
+private noncomputable def finiteLevelMap (E : IntermediateField k K) :
+    pullback f (Spec.map (ofHom (algebraMap k K))) ⟶
+      pullback f (Spec.map (ofHom (algebraMap k E))) :=
+  (iteratedBaseChangeIso f _ _ _ (specMap_algebraMap_comp k E K)).inv ≫ pullback.fst _ _
+
+private instance (E : IntermediateField k K) : UniversallyOpen (finiteLevelMap f E) := by
+  unfold finiteLevelMap
+  infer_instance
+
+private instance (E : IntermediateField k K) : Surjective (finiteLevelMap f E) := by
+  unfold finiteLevelMap
+  infer_instance
+
+private instance [Algebra.IsAlgebraic k K] (E : IntermediateField k K) :
     IsIntegralHom (finiteLevelMap f E) := by
-  unfold finiteLevelMap
-  let y : Spec (.of K) ⟶ Spec (.of E) :=
-    Spec.map (CommRingCat.ofHom E.val.toRingHom)
-  let : IsIntegralHom y := by
-    dsimp [y]
-    rw [IsIntegralHom.SpecMap_iff]
-    exact algebraMap_isIntegral_iff.mpr (Algebra.IsIntegral.tower_top k)
-  infer_instance
-
-/-- The comparison morphism to a finite level is universally open. -/
-private lemma finiteLevelMap_universallyOpen {k K : Type u} [Field k] [Field K]
-    [Algebra k K] [IsSepClosure k K] {X : Scheme.{u}}
-    (f : X ⟶ Spec (.of k)) (E : IntermediateField k K) :
-    UniversallyOpen (finiteLevelMap f E) := by
+  have : IsIntegralHom (Spec.map (ofHom (algebraMap E K))) :=
+    IsIntegralHom.SpecMap_iff.mpr
+      (algebraMap_isIntegral_iff.mpr (Algebra.IsIntegral.tower_top k))
   unfold finiteLevelMap
   infer_instance
 
-/-- The comparison morphism to a finite level is surjective. -/
-private lemma finiteLevelMap_surjective {k K : Type u} [Field k] [Field K]
-    [Algebra k K] [IsSepClosure k K] {X : Scheme.{u}}
-    (f : X ⟶ Spec (.of k)) (E : IntermediateField k K) :
-    Surjective (finiteLevelMap f E) := by
-  unfold finiteLevelMap
-  infer_instance
+/-- The morphism between the base changes is compatible with the projections to `X`. -/
+private lemma finiteLevelMap_fst (E : IntermediateField k K) :
+    finiteLevelMap f E ≫ pullback.fst f _ = pullback.fst f _ := by
+  rw [finiteLevelMap, Category.assoc, Iso.inv_comp_eq, iteratedBaseChangeIso_fst]
 
-/-- The comparison morphism to a finite level commutes with the projections to `X`. -/
-private lemma finiteLevelMap_fst {k K : Type u} [Field k] [Field K]
-    [Algebra k K] [IsSepClosure k K] {X : Scheme.{u}}
-    (f : X ⟶ Spec (.of k)) (E : IntermediateField k K) :
-    finiteLevelMap f E ≫ pullback.fst f (spectrumMap k E) =
-      pullback.fst f (spectrumMap k K) := by
-  unfold finiteLevelMap
-  simp only [Iso.trans_hom, Iso.symm_hom, CategoryTheory.Category.assoc,
-    pullbackLeftPullbackSndIso_inv_fst, pullback.congrHom_hom, pullback.map,
-    pullback.lift_fst, CategoryTheory.Category.comp_id]
+/-- The morphism between the base changes is compatible with the projections to the spectra. -/
+private lemma finiteLevelMap_snd (E : IntermediateField k K) :
+    finiteLevelMap f E ≫ pullback.snd f _ =
+      pullback.snd f _ ≫ Spec.map (ofHom (algebraMap E K)) := by
+  rw [finiteLevelMap, Category.assoc, Iso.inv_comp_eq, iteratedBaseChangeIso_snd_assoc,
+    pullback.condition]
 
-/-- The comparison morphism to a finite level acts on the second projection through the
-inclusion of the intermediate field. -/
-private lemma finiteLevelMap_snd {k K : Type u} [Field k] [Field K]
-    [Algebra k K] [IsSepClosure k K] {X : Scheme.{u}}
-    (f : X ⟶ Spec (.of k)) (E : IntermediateField k K) :
-    finiteLevelMap f E ≫ pullback.snd f (spectrumMap k E) =
-      pullback.snd f (spectrumMap k K) ≫
-        Spec.map (CommRingCat.ofHom E.val.toRingHom) := by
-  unfold finiteLevelMap
-  simp only [Iso.trans_hom, Iso.symm_hom, CategoryTheory.Category.assoc,
-    pullbackLeftPullbackSndIso_inv_fst_snd, pullback.congrHom_hom, pullback.map,
-    pullback.lift_snd_assoc, CategoryTheory.Category.comp_id]
+/-- A neighbourhood of a point `x` of the base change to an algebraic extension contains the fibre
+through `x` over the base change to some finite subextension. -/
+private lemma exists_finiteLevelMap_fiber_subset [Algebra.IsAlgebraic k K]
+    {U : Set (pullback f (Spec.map (ofHom (algebraMap k K))) : Scheme.{u})} (hU : IsOpen U)
+    {x : (pullback f (Spec.map (ofHom (algebraMap k K))) : Scheme.{u})} (hx : x ∈ U) :
+    ∃ E : IntermediateField k K, FiniteDimensional k E ∧
+      ∀ y, finiteLevelMap f E y = finiteLevelMap f E x → y ∈ U := by
+  obtain ⟨W, hWcompact, hWopen, hxW, hWU⟩ :=
+    PrespectralSpace.exists_isCompact_and_isOpen_between
+      (isCompact_singleton (x := x)) hU (Set.singleton_subset_iff.mpr hx)
+  obtain ⟨E, hE, V', _, q, hqfst, hqsnd, hV⟩ :=
+    exists_finite_subextension_descending_isCompact_open X f ⟨W, hWopen⟩ hWcompact
+  have hq : q = finiteLevelMap f E := pullback.hom_ext
+    (hqfst.trans (finiteLevelMap_fst f E).symm) (hqsnd.trans (finiteLevelMap_snd f E).symm)
+  have hmem (z) : z ∈ W ↔ finiteLevelMap f E z ∈ V' := by
+    rw [← hq]
+    exact Set.ext_iff.mp (congrArg SetLike.coe hV) z
+  exact ⟨E, hE, fun y hy ↦ hWU ((hmem y).mpr (hy ▸ (hmem x).mp (hxW rfl)))⟩
 
-/-- Connectedness at every finite separable level gives connectedness of the base change to a
-separable closure. -/
-private lemma connectedSpace_separableClosure {k K : Type u} [Field k] [Field K]
-    [Algebra k K] [IsSepClosure k K] {X : Scheme.{u}}
-    (f : X ⟶ Spec (.of k))
+/-- If the base changes of `X` to all finite separable extensions of `k` are connected, then so is
+its base change to a separable closure. -/
+private lemma connectedSpace_separableClosure [IsSepClosure k K]
     (h : ∀ (k' : Type u) [Field k'] [Algebra k k'] [FiniteDimensional k k']
       [Algebra.IsSeparable k k'],
-      ConnectedSpace ↥(pullback f (spectrumMap k k'))) :
-    ConnectedSpace ↥(pullback f (spectrumMap k K)) := by
-  let I := {E : IntermediateField k K // FiniteDimensional k E}
-  let Z : I → Type u := fun i ↦ ↥(pullback f (spectrumMap k i.1))
-  let p : ∀ i : I, ↥(pullback f (spectrumMap k K)) → Z i :=
-    fun i ↦ (finiteLevelMap f i.1).base
-  have : ∀ i : I, ConnectedSpace (Z i) := by
-    intro i
-    let : FiniteDimensional k i.1 := i.2
-    let : Algebra.IsSeparable k i.1 :=
-      Algebra.isSeparable_tower_bot_of_isSeparable k i.1 K
-    exact h i.1
-  have : Nonempty ↥(pullback f (spectrumMap k K)) := by
-    obtain ⟨y⟩ : Nonempty (Z ⟨⊥, inferInstance⟩) := inferInstance
-    have := finiteLevelMap_surjective (K := K) f ⊥
-    exact ⟨((finiteLevelMap f ⊥).surjective y).choose⟩
-  apply connectedSpace_of_finite_level_fibers I Z p
-  · exact fun i ↦ have := finiteLevelMap_universallyOpen f i.1; (finiteLevelMap f i.1).isOpenMap
-  · exact fun i ↦ have := finiteLevelMap_isIntegralHom f i.1; (finiteLevelMap f i.1).isClosedMap
-  · intro U hU x hx
-    obtain ⟨W, hWcompact, hWopen, hxW, hWU⟩ :=
-      PrespectralSpace.exists_isCompact_and_isOpen_between
-        (isCompact_singleton (x := x)) hU (Set.singleton_subset_iff.mpr hx)
-    let V : (pullback f (spectrumMap k K)).Opens := ⟨W, hWopen⟩
-    obtain ⟨E, hE, V', _, q, hqfst, hqsnd, hV⟩ :=
-      exists_finite_subextension_descending_isCompact_open
-        X f V hWcompact
-    have hq : q = finiteLevelMap f E := by
-      apply pullback.hom_ext
-      · simpa only [finiteLevelMap_fst] using hqfst
-      · simpa only [finiteLevelMap_snd,
-          show Spec.map (CommRingCat.ofHom E.val.toRingHom) =
-            Spec.map (CommRingCat.ofHom E.val) from rfl] using hqsnd
-    refine ⟨⟨E, hE⟩, ?_⟩
-    intro y hy
-    have hmem : ∀ z : ↥(pullback f (spectrumMap k K)),
-        z ∈ W ↔ (finiteLevelMap f E) z ∈ V' := by
-      intro z
-      have hz := congrArg (fun O : (pullback f (spectrumMap k K)).Opens =>
-        z ∈ O) hV
-      simpa [V, hq] using hz
-    change (finiteLevelMap f E) y = (finiteLevelMap f E) x at hy
-    exact hWU ((hmem y).mpr (hy ▸ (hmem x).mp (Set.singleton_subset_iff.mp hxW)))
+      ConnectedSpace (pullback f (Spec.map (ofHom (algebraMap k k'))) : Scheme.{u})) :
+    ConnectedSpace (pullback f (Spec.map (ofHom (algebraMap k K))) : Scheme.{u}) := by
+  have (E : {E : IntermediateField k K // FiniteDimensional k E}) :
+      ConnectedSpace (pullback f (Spec.map (ofHom (algebraMap k E.1))) : Scheme.{u}) :=
+    have := E.2
+    have := Algebra.isSeparable_tower_bot_of_isSeparable k E.1 K
+    h E.1
+  have : Nonempty (pullback f (Spec.map (ofHom (algebraMap k K))) : Scheme.{u}) :=
+    have := this ⟨⊥, inferInstance⟩
+    (finiteLevelMap f ⊥).surjective.nonempty
+  refine connectedSpace_of_finite_level_fibers
+    {E : IntermediateField k K // FiniteDimensional k E} _ (fun E ↦ finiteLevelMap f E.1)
+    (fun E ↦ (finiteLevelMap f E.1).isOpenMap) (fun E ↦ (finiteLevelMap f E.1).isClosedMap)
+    fun U hU x hx ↦ ?_
+  obtain ⟨E, hE, hEU⟩ := exists_finiteLevelMap_fiber_subset f hU hx
+  exact ⟨⟨E, hE⟩, hEU⟩
 
-/-- A scheme over a field is geometrically connected if and only if its base change to every
-finite separable extension is connected. -/
+end FiniteLevel
+
+/-- A scheme over a field is geometrically connected if and only if its base changes to all finite
+separable extensions are connected. -/
 @[stacks 0389, ega "IV 8.4.5" "more general", ega "IV 4.5.17" "more general"]
-public theorem geometricallyConnected_iff_forall_finite_separable
+theorem geometricallyConnected_iff_forall_finite_separable
     {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) :
     GeometricallyConnected f ↔

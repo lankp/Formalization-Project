@@ -2,11 +2,10 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/NatTransIsMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.Divisors.ProjectiveBundleConormal.SourceInverseLine
 public import Mathlib.CategoryTheory.Localization.Monoidal.Functor
 public import Mathlib.CategoryTheory.Monoidal.Subcategory
 public import Preliminaries.Categories.Monoidal.ReseatFunctor
@@ -27,6 +26,8 @@ Three criteria for a natural transformation between lax monoidal functors to be 
 
 ## Main results
 
+* `CategoryTheory.MonoidalCategory.reseat_tensorHom`: the tensor product of two morphisms in a
+  re-seated monoidal structure
 * `CategoryTheory.NatTrans.IsMonoidal.of_whiskerLeft`
 * `CategoryTheory.NatTrans.IsMonoidal.of_comp_lifting`
 * `CategoryTheory.NatTrans.IsMonoidal.reseat_comp`
@@ -37,6 +38,17 @@ Three criteria for a natural transformation between lax monoidal functors to be 
 namespace CategoryTheory
 
 open MonoidalCategory Functor.LaxMonoidal
+
+/-- The tensor product of two morphisms in a re-seated monoidal structure is the given one,
+conjugated by `reseatIso`. -/
+theorem MonoidalCategory.reseat_tensorHom {C : Type*} [Category* C] [MonoidalCategory C]
+    {T : C ⥤ C ⥤ C} {U : C} (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) {X X' Y Y' : C} (f : X ⟶ X')
+    (g : Y ⟶ Y') :
+    @MonoidalCategoryStruct.tensorHom C _ (reseat e ε).toMonoidalCategoryStruct _ _ _ _ f g =
+      (reseatIso e X Y).inv ≫ (f ⊗ₘ g) ≫ (reseatIso e X' Y').hom := by
+  change (T.map f).app Y ≫ (T.obj X').map g = _
+  rw [reseat_whiskerRight e f Y, reseat_whiskerLeft e X' g, tensorHom_def]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
 
 namespace NatTrans.IsMonoidal
 
@@ -53,8 +65,8 @@ lemma tensor_of_iso {A B : D ⥤ E} [A.LaxMonoidal] [B.LaxMonoidal] (τ : A ⟶ 
     reassoc_of% h, ← μ_natural, tensorHom_comp_tensorHom_assoc, tensorHom_comp_tensorHom_assoc,
     τ.naturality, τ.naturality]
 
-/-- **A transformation is monoidal if it is so after whiskering with a strong monoidal,
-essentially surjective functor.** -/
+/-- A transformation is monoidal if it is so after whiskering with a strong monoidal,
+essentially surjective functor. -/
 theorem of_whiskerLeft (L : C ⥤ D) [L.Monoidal] [L.EssSurj] {A B : D ⥤ E}
     [A.LaxMonoidal] [B.LaxMonoidal] (τ : A ⟶ B) [h : IsMonoidal (Functor.whiskerLeft L τ)] :
     IsMonoidal τ where
@@ -70,7 +82,7 @@ theorem of_whiskerLeft (L : C ⥤ D) [L.Monoidal] [L.EssSurj] {A B : D ⥤ E}
       Category.assoc] at h₁
     rwa [← cancel_mono (B.map (μ L _ _)), Category.assoc, Category.assoc, ← τ.naturality]
 
-/-- **Pseudofunctoriality of lifted monoidal structures.** Let `L₁ : C₁ ⥤ D₁` be strong monoidal
+/-- Let `L₁ : C₁ ⥤ D₁` be strong monoidal
 and essentially surjective, and let `Φ₁ : D₁ ⥤ D₂`, `Φ₂ : D₂ ⥤ D₃`, `Φ₁₂ : D₁ ⥤ D₃` lift along
 `L₁, L₂, L₃` to `G₁, G₂, G₁₂` by monoidal isomorphisms `e₁, e₂, e₁₂`. A transformation
 `c : Φ₁ ⋙ Φ₂ ⟶ Φ₁₂` which on the image of `L₁` is the monoidal transformation
@@ -134,7 +146,7 @@ variable {C D E : Type*} [Category* C] [Category* D] [Category* E]
   [MonoidalCategory C] [MonoidalCategory D] [MonoidalCategory E]
   {T₁ : C ⥤ C ⥤ C} {U₁ : C} {T₂ : D ⥤ D ⥤ D} {U₂ : D} {T₃ : E ⥤ E ⥤ E} {U₃ : E}
 
-/-- **A monoidal transformation out of a composite stays monoidal after re-seating** the monoidal
+/-- A monoidal transformation out of a composite stays monoidal after re-seating the monoidal
 structures of the three categories, each functor carrying `reseatFunctorMonoidal`. -/
 theorem reseat_comp (F : C ⥤ D) (G : D ⥤ E) (H : C ⥤ E) [F.Monoidal] [G.Monoidal]
     [H.Monoidal] (τ : F ⋙ G ⟶ H) [hτ : IsMonoidal τ] (e₁ : curriedTensor C ≅ T₁) (ε₁ : 𝟙_ C ≅ U₁)

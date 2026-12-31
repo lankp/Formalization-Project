@@ -2,72 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/GluedChartPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.ChartLocalRefinement
 
 /-!
-# The chart comparisons of a glued module as comparisons of inverse images
+# A glued sheaf and its inverse images on a covering
 
-A `DCAG.SheafOfModules.ModulesGlueData` compares its glued module with the `i`-th chart module
-by `...ModulesGlueData.chartIso`, an isomorphism of the **restriction** of the glued module along
-the `i`-th chart with that chart module, and the relation between two such comparisons is
-`...ModulesGlueData.ofChartIso_restrictFunctor_map_chartAdjunct`, an equation of morphisms of
-restrictions over an open of the base. A construction whose local data are morphisms of **inverse
-images** — the glueing of the map `ψ` of a quadruple in step (1) of the proof of Tag 01NV — needs
-both in the inverse-image vocabulary. This file makes the two crossings.
-
-## The two crossings
-
-`...ModulesGlueData.gluedPullbackIso` is the first: `chartIso` read across
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`, which is the comparison of the
-restriction along an open immersion with the inverse image.
-
-The second is `...RelativeProjQcohSheaf.refineChartIso_trans_chartWitness`: over a common
-refinement of two charts the two identifications differ by
-`...RelativeProjQcohSheaf.Quadruple.chartWitness`. The conversion in both directions is
-`...ModuleHomGlue.ofPullbackChart`, which is injective; what has to be proved is that it carries
-`...RelativeProjQcohSheaf.refineChartIso` of `gluedPullbackIso` to the restriction of the
-transposed comparison `...ModulesGlueData.chartAdjunct`, and that is
-`...ModulesGlueData.ofPullbackChart_refineChartIso_gluedPullbackIso`. Its two halves are
-`...ModuleHomGlue.ofPullbackChart_refineChartIso`, whose content is the pseudofunctoriality of
-`restrictFunctorIsoPullback` in the form `...ModuleHomGlue.isoPullback_congr_comp`, and
-`...ModulesGlueData.restrictFunctor_map_chartAdjunct_comp_restrictPushforwardIso`, which is the
-adjunction triangle of `chartAdjunct` read over a smaller open through two naturality squares.
+Sheaves of modules on the members `Y_i` of an open covering of `S` with a glueing datum give a sheaf
+on `S`. The isomorphisms of its inverse images on `Y_i` with the given sheaves are compatible on the
+intersections. For the invertible sheaves of quadruples that are strictly equivalent on the
+intersections, the isomorphisms differ by those of the strict equivalences.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.ModulesGlueData.gluedPullbackIso`: **the comparison of the glued module
-  with a chart module, as a comparison of inverse images.**
+* `DCAG.SheafOfModules.ModulesGlueData.gluedPullbackIso`: the isomorphism of the inverse image of
+  the glued sheaf on `Y_i` with the given sheaf.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ModuleHomGlue.isoPullback_congr_comp`: the contraction of an iterated
-  inverse image, read on restrictions, is the comparison of the iterated restriction.
-* `...ModuleHomGlue.ofPullbackChart_refineChartIso` and
-  `...ModuleHomGlue.ofPullbackChart_injective`.
-* `...ModulesGlueData.restrictFunctor_map_chartAdjunct_comp_restrictPushforwardIso` and
-  `...ModulesGlueData.ofPullbackChart_refineChartIso_gluedPullbackIso`.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.refineChartIso_trans_chartWitness`: **the two
-  identifications of the glued module of a family of quadruples with the chart modules over a
-  common refinement of two charts differ by `...Quadruple.chartWitness`**, as an equation of
-  isomorphisms of inverse images. This is the second of the two vocabulary crossings that stood
-  between the glueing tools and the local data of the glueing of `ψ`.
-
-## Implementation notes
-
-Every collapse is an `exact` against a helper stated in a bare category with every object and
-morphism free, and every application of `ofPullbackChart` names its two liftings: left to
-unification the elaborator unfolds `AlgebraicGeometry.chartOpenLift` to
-`AlgebraicGeometry.IsOpenImmersion.lift` and then fails to find `IsOpenImmersion` for the
-unfolded term.
-
-## No tag is claimed
-
-Nothing here states a clause of a tag; the file translates two comparisons this repository
-already has between two spellings of the inverse image.
+* `DCAG.AlgebraicGeometry.ModuleHomGlue.isoPullback_congr_comp`: the restriction and the inverse
+  image along a composite of open immersions.
+* `DCAG.AlgebraicGeometry.ModuleHomGlue.ofPullbackChart_injective`: a morphism of inverse images is
+  determined by the morphism of restrictions.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.refineChartIso_trans_chartWitness`: the statement
+  for quadruples.
 
 ## References
 
@@ -89,15 +51,14 @@ namespace DCAG.AlgebraicGeometry.ModuleHomGlue
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentComposition
 
-/-- Cancelling an inverse on the right of a composite, stated in a bare category with every
-object and morphism free. -/
+/-- If `i ∘ x = y` and `j` is a left inverse of `i`, then `x = j ∘ y`. -/
 private theorem rightCancelInv {C : Type*} [Category C] {X Y Z : C}
     (x : X ⟶ Y) (i : Y ⟶ Z) (j : Z ⟶ Y) (y : X ⟶ Z)
     (hij : i ≫ j = CategoryStruct.id Y) (h : x ≫ i = y) : x = y ≫ j := by
   rw [← h, Category.assoc, hij, Category.comp_id]
 
-/-- Collapsing two naturality squares and a triangle, stated in a bare category with every object
-and morphism free. -/
+/-- A composite of four morphisms rewritten with two commutative squares and a commutative
+triangle. -/
 private theorem naturalityCollapse {C : Type*} [Category C] {X₁ X₂ X₃ X₄ Y₁ Y₂ Y₃ : C}
     (fb : X₁ ⟶ X₂) (cg : X₂ ⟶ X₃) (cp : X₃ ⟶ X₄) (fkc : X₄ ⟶ Y₃)
     (cg' : X₁ ⟶ Y₁) (fkg : Y₁ ⟶ X₃) (cp' : Y₁ ⟶ Y₂) (fkfi : Y₂ ⟶ X₄) (fkchart : Y₂ ⟶ Y₃)
@@ -105,8 +66,7 @@ private theorem naturalityCollapse {C : Type*} [Category C] {X₁ X₂ X₃ X₄
     fb ≫ cg ≫ cp ≫ fkc = cg' ≫ cp' ≫ fkchart := by
   rw [← Category.assoc, h1, Category.assoc, ← Category.assoc fkg, h2, Category.assoc, h3]
 
-/-- Moving a naturality square out of a four-fold composite, stated in a bare category with every
-object and morphism free. -/
+/-- A composite of morphisms rewritten with one commutative square. -/
 private theorem reassocNat {C : Type*} [Category C] {X A B D E F G : C}
     (ib : X ⟶ A) (cg : A ⟶ B) (cc : B ⟶ D) (fke : D ⟶ E) (ikn : E ⟶ F)
     (ikm : D ⟶ G) (fkre : G ⟶ F) (h : fke ≫ ikn = ikm ≫ fkre) :
@@ -114,8 +74,7 @@ private theorem reassocNat {C : Type*} [Category C] {X A B D E F G : C}
   simp only [Category.assoc]
   rw [h]
 
-/-- Inserting a cancelling pair into a four-fold composite and collapsing it against a given
-identity, stated in a bare category with every object and morphism free. -/
+/-- A composite of morphisms rewritten with a pair of morphisms whose composite is the identity. -/
 private theorem insertUnitCollapse {C : Type*} [Category C] {X A B B' D E F G : C}
     (ib : X ⟶ A) (cg : A ⟶ B) (cc : B ⟶ D) (ikm : D ⟶ E)
     (u : E ⟶ F) (v : F ⟶ E) (w : E ⟶ G) (p : X ⟶ B') (q : B' ⟶ F) (t : F ⟶ G)
@@ -125,20 +84,17 @@ private theorem insertUnitCollapse {C : Type*} [Category C] {X A B B' D E F G : 
   rw [rightCancelInv (ib ≫ cg ≫ cc ≫ ikm) u v _ huv (by simpa only [Category.assoc] using hA)]
   simp only [Category.assoc, ht]
 
-/-! ### The comparison between restriction and inverse image over a refinement -/
+/-! ### Restriction and inverse image along a composite -/
 
 section Refine
 
 variable {T Z₁ Z : Scheme.{u}} (g : Z₁ ⟶ T) [IsOpenImmersion g] (k : Z ⟶ Z₁)
   [IsOpenImmersion k] {b : Z ⟶ T} [IsOpenImmersion b] (hk : k ≫ g = b)
 
-/-- **The contraction of an iterated inverse image, read on restrictions, is the comparison
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorComp` of the iterated restriction.** Both ends
-of the five-fold composite are the comparison
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`, and the identity is the
-pseudofunctoriality of that comparison in the form
-`...ModuleHomGlue.isoPullback_inv_comp_restrictFunctorComp_inv`. -/
-public theorem isoPullback_congr_comp (M : T.Modules) :
+/-- For a composite `b` of open immersions, the isomorphism of the restriction with the inverse
+image along `b`, followed by the isomorphisms for the two immersions, is the isomorphism of the
+restriction along `b` with the iterated restriction. -/
+theorem isoPullback_congr_comp (M : T.Modules) :
     (Scheme.Modules.restrictFunctorIsoPullback b).hom.app M ≫
           (Scheme.Modules.pullbackCongr hk).inv.app M ≫
           (Scheme.Modules.pullbackComp k g).inv.app M ≫
@@ -150,14 +106,13 @@ public theorem isoPullback_congr_comp (M : T.Modules) :
         (Scheme.Modules.restrictFunctorComp k g).hom.app M := by
   subst hk
   have hpc : (Scheme.Modules.pullbackCongr (rfl : k ≫ g = k ≫ g)).inv.app M =
-      CategoryStruct.id ((Scheme.Modules.pullback (k ≫ g)).obj M) := by
-    rw [pullbackCongr_rfl]
-    rfl
+      CategoryStruct.id ((Scheme.Modules.pullback (k ≫ g)).obj M) :=
+    congrArg (fun i : Scheme.Modules.pullback (k ≫ g) ≅ Scheme.Modules.pullback (k ≫ g) ↦
+      i.inv.app M) pullbackCongr_rfl
   have hrc : (Scheme.Modules.restrictFunctorCongr (rfl : k ≫ g = k ≫ g)).inv.app M =
-      CategoryStruct.id (Scheme.Modules.restrict M (k ≫ g)) := by
-    rw [show Scheme.Modules.restrictFunctorCongr (rfl : k ≫ g = k ≫ g) = Iso.refl _ from
-      Iso.ext (ModuleLimits.restrictFunctorCongr_rfl _)]
-    rfl
+      CategoryStruct.id (Scheme.Modules.restrict M (k ≫ g)) :=
+    congrArg (fun i ↦ i.inv.app M) (show Scheme.Modules.restrictFunctorCongr
+      (rfl : k ≫ g = k ≫ g) = Iso.refl _ from Iso.ext (ModuleLimits.restrictFunctorCongr_rfl _))
   rw [hpc, hrc, Category.id_comp, Category.id_comp]
   have key' : (Scheme.Modules.restrictFunctorIsoPullback k).inv.app
           ((Scheme.Modules.pullback g).obj M) ≫
@@ -174,11 +129,10 @@ public theorem isoPullback_congr_comp (M : T.Modules) :
 
 end Refine
 
-/-- **The identification of the inverse image of the chart module over a refinement, read on
-restrictions.** `...RelativeProjQcohSheaf.refineChartIso` is the comparison
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorComp` of the iterated restriction followed by
-the restriction of the given identification. -/
-public theorem ofPullbackChart_refineChartIso {T Z₁ Z : Scheme.{u}} (g : Z₁ ⟶ T)
+/-- Let `b` be the composite of open immersions `k` and `g` and let `g^*M ≅ N`. The isomorphism
+`b^*M ≅ k^*N`, as a morphism of restrictions, is the isomorphism with the iterated restriction
+followed by the restriction along `k` of the given one. -/
+theorem ofPullbackChart_refineChartIso {T Z₁ Z : Scheme.{u}} (g : Z₁ ⟶ T)
     [IsOpenImmersion g] (k : Z ⟶ Z₁) [IsOpenImmersion k] {b : Z ⟶ T} [IsOpenImmersion b]
     (hk : k ≫ g = b) (M : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
     [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) M]
@@ -200,7 +154,7 @@ public theorem ofPullbackChart_refineChartIso {T Z₁ Z : Scheme.{u}} (g : Z₁ 
           (Scheme.Modules.pullbackComp k g).inv.app M ≫
           (Scheme.Modules.pullback k).map e.hom) ≫
         (Scheme.Modules.restrictFunctorIsoPullback k).inv.app N :=
-    congrArg (fun z => (Scheme.Modules.restrictFunctorIsoPullback b).hom.app M ≫
+    congrArg (fun z ↦ (Scheme.Modules.restrictFunctorIsoPullback b).hom.app M ≫
       ((Scheme.Modules.pullbackCongr hk).inv.app M ≫ z ≫
         (Scheme.Modules.pullback k).map e.hom) ≫
       (Scheme.Modules.restrictFunctorIsoPullback k).inv.app N) hcc
@@ -220,9 +174,9 @@ public theorem ofPullbackChart_refineChartIso {T Z₁ Z : Scheme.{u}} (g : Z₁ 
     (isoPullback_congr_comp g k hk M)
     ((Scheme.Modules.restrictFunctor k).map_comp _ _).symm
 
-/-- The conversion of a comparison of inverse images into one of restrictions is injective, being
-conjugation by isomorphisms. -/
-public theorem ofPullbackChart_injective {W Y Z : Scheme.{u}} {p : W ⟶ Y} [IsOpenImmersion p]
+/-- A morphism of inverse images along open immersions is determined by the morphism of restrictions
+that it gives. -/
+theorem ofPullbackChart_injective {W Y Z : Scheme.{u}} {p : W ⟶ Y} [IsOpenImmersion p]
     {p' : W ⟶ Z} [IsOpenImmersion p'] {N : Y.Modules} {M : Z.Modules}
     {φ₁ φ₂ : (Scheme.Modules.pullback p).obj N ⟶ (Scheme.Modules.pullback p').obj M}
     (h : ofPullbackChart φ₁ = ofPullbackChart φ₂) : φ₁ = φ₂ := by
@@ -240,25 +194,14 @@ open AlgebraicGeometry DCAG.AlgebraicGeometry.ModuleHomGlue
 variable {S : Scheme.{u}} {ι : Type u} {Y : ι → Scheme.{u}} {f : ∀ i, Y i ⟶ S}
   [∀ i, IsOpenImmersion (f i)]
 
-/-- **The comparison of the glued module with a chart module, as a comparison of inverse
-images.** This is `DCAG.SheafOfModules.ModulesGlueData.chartIso`, which is stated for
-`AlgebraicGeometry.Scheme.Modules.restrict`, carried across
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`. It is the identification a
-construction whose local data are morphisms of inverse images consumes. -/
+/-- The isomorphism of the inverse image of the glued sheaf on `Y_i` with the given sheaf. -/
 def gluedPullbackIso (D : ModulesGlueData S f) (i : ι) :
     (Scheme.Modules.pullback (f i)).obj D.glued ≅ D.mod i :=
   ((Scheme.Modules.restrictFunctorIsoPullback (f i)).app D.glued).symm ≪≫ D.chartIso i
 
-/-- **The restriction to a smaller open of the base of the transposed comparison
-`DCAG.SheafOfModules.ModulesGlueData.chartAdjunct`, followed by the comparison of the
-pushforward with the chart module there, is the comparison
-`DCAG.SheafOfModules.ModulesGlueData.chartIso` restricted along the lifting.**
-
-This is the adjunction triangle `...ModulesGlueData.restrictFunctor_map_chartAdjunct` read over
-a smaller open: the two naturality squares of
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorCongr` and
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorComp` move the transposed comparison past the
-two comparisons of restrictions, and the triangle closes what is left. -/
+/-- Let `b` be the composite of `k : Z ⟶ Y_i` with the morphism to `S`. The restriction along `b` of
+the morphism from the glued sheaf to the direct image of the sheaf on `Y_i` is, up to the
+isomorphisms of restrictions, the restriction along `k` of the isomorphism on `Y_i`. -/
 theorem restrictFunctor_map_chartAdjunct_comp_restrictPushforwardIso (D : ModulesGlueData S f)
     (i : ι) {Z : Scheme.{u}} (k : Z ⟶ Y i) [IsOpenImmersion k] {b : Z ⟶ S} [IsOpenImmersion b]
     (hk : k ≫ f i = b) :
@@ -283,11 +226,9 @@ theorem restrictFunctor_map_chartAdjunct_comp_restrictPushforwardIso (D : Module
     hnat1 hnat2 htri
 
 
-/-- **The identification of the inverse image of the glued module with a chart module, read over
-a refinement of the chart, is the restriction of the transposed comparison.** This is
-`...ModuleHomGlue.ofPullbackChart_refineChartIso` at
-`...ModulesGlueData.gluedPullbackIso` together with
-`...ModulesGlueData.restrictFunctor_map_chartAdjunct_comp_restrictPushforwardIso`. -/
+/-- Let `b` be the composite of `k : Z ⟶ Y_i` with the morphism to `S`. The isomorphism of the
+inverse image of the glued sheaf along `b` with that of the sheaf on `Y_i` along `k`, as a morphism
+of restrictions, is the restriction of the morphism from the glued sheaf to the direct image. -/
 theorem ofPullbackChart_refineChartIso_gluedPullbackIso (D : ModulesGlueData S f)
     [DCAG.SheafOfModules.IsInvertible S.toRingedSpace.presheaf
       (DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.isSheafStruct S) D.glued]
@@ -302,7 +243,7 @@ theorem ofPullbackChart_refineChartIso_gluedPullbackIso (D : ModulesGlueData S f
       D.gluedPullbackIso i = D.chartIso i := by
     rw [gluedPullbackIso, ← Iso.trans_assoc, Iso.self_symm_id, Iso.refl_trans]
   refine (ofPullbackChart_refineChartIso (f i) k hk D.glued (D.gluedPullbackIso i)).trans ?_
-  refine Eq.trans (congrArg (fun z => (Scheme.Modules.restrictFunctorCongr hk).inv.app D.glued ≫
+  refine Eq.trans (congrArg (fun z ↦ (Scheme.Modules.restrictFunctorCongr hk).inv.app D.glued ≫
       (Scheme.Modules.restrictFunctorComp k (f i)).hom.app D.glued ≫
       (Scheme.Modules.restrictFunctor k).map (Iso.hom z)) hself) ?_
   exact (D.restrictFunctor_map_chartAdjunct_comp_restrictPushforwardIso i k hk).symm
@@ -316,17 +257,59 @@ open DCAG.SheafOfModules DCAG.AlgebraicGeometry.ModuleHomGlue
 variable {T S : Scheme.{u}}
   {A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)} {d : ℤ}
 
-/-- **The second vocabulary crossing: the two identifications of the glued module with the chart
-modules over a common refinement of two charts differ by `...Quadruple.chartWitness`.**
+/-- On an open contained in `W_i` and `W_j`, the isomorphism of the strict equivalence of `P_i` and
+`P_j`, as a morphism of restrictions, is the restriction of the one in the glueing datum. -/
+private theorem ofPullbackChart_chartWitness
+    (f : T ⟶ S) {ι : Type u} (W : ι → T.Opens) (P : (a : ι) → Quadruple ((W a).ι ≫ f) A d)
+    (hP : ∀ a b, Quadruple.StrictlyEquivalentOver (overlapBase_eq f W a b)
+      ((P a).pullback (T.homOfLE (inf_le_left : W a ⊓ W b ≤ W a)))
+      ((P b).pullback (T.homOfLE (inf_le_right : W a ⊓ W b ≤ W b))))
+    (i j : ι) {V : T.Opens} (hV : V ≤ chartOverlap (fun a ↦ (W a).ι) i j) :
+    ofPullbackChart (p := chartOpenLift ((W i).ι) (hV.trans inf_le_left))
+      (p' := chartOpenLift ((W j).ι) (hV.trans inf_le_right))
+      ((Quadruple.chartWitness f W P hP i j
+      (chartOpenLift ((W i).ι) (hV.trans inf_le_left))
+      (chartOpenLift ((W j).ι) (hV.trans inf_le_right))
+      (by rw [chartOpenLift_fac, chartOpenLift_fac])).hom) =
+    chartModuleRestrict (fun a ↦ (W a).ι) (fun a ↦ (P a).L) hV
+      (ModulesGlueData.ofChartPullbackIsoFamily _ _ (chartGlueIso f W P hP) i j).hom :=
+  (congrArg (ofPullbackChart (p := chartOpenLift ((W i).ι) (hV.trans inf_le_left))
+        (p' := chartOpenLift ((W j).ι) (hV.trans inf_le_right)) (N := (P i).L) (M := (P j).L))
+      (chartPullbackRestrict_chartWitness f W P hP hV i j inf_le_left inf_le_right).symm).trans
+    ((chartModuleRestrict_ofPullbackChart (fun a ↦ (W a).ι) (fun a ↦ (P a).L) hV
+          ((chartGlueIso f W P hP i j).hom)).symm.trans
+      (congrArg (chartModuleRestrict (fun a ↦ (W a).ι) (fun a ↦ (P a).L) hV)
+        (ModulesGlueData.ofChartPullbackIsoFamily_hom (fun a ↦ (W a).ι) (fun a ↦ (P a).L)
+          (chartGlueIso f W P hP) i j).symm))
 
-`...RelativeProjQcohSheaf.quadrupleGlueData_restrictFunctor_map_chartAdjunct` says this for the
-transposed comparisons `...ModulesGlueData.chartAdjunct`, as an equation of morphisms of
-restrictions over an open of `T`; here it is read for the identifications of *inverse images*
-along the two morphisms out of the refinement, which is the form
-`...RelativeProjQcohSheaf.localApp_chartLocalApp_eq` consumes. The conversion is
-`...ModuleHomGlue.ofPullbackChart`, which is injective, together with
-`...ModulesGlueData.ofPullbackChart_refineChartIso_gluedPullbackIso` on each side and
-`...RelativeProjQcohSheaf.chartPullbackRestrict_chartWitness` on the comparison. -/
+/-- On an open contained in `W_i` and `W_j`, the morphisms from the glued sheaf to the direct images
+of the invertible sheaves of `P_i` and `P_j` correspond under the isomorphism in the glueing
+datum. -/
+private theorem restrictFunctor_map_chartAdjunct_comp_chartModuleRestrict
+    (f : T ⟶ S) {ι : Type u} (W : ι → T.Opens) (P : (a : ι) → Quadruple ((W a).ι ≫ f) A d)
+    (hP : ∀ a b, Quadruple.StrictlyEquivalentOver (overlapBase_eq f W a b)
+      ((P a).pullback (T.homOfLE (inf_le_left : W a ⊓ W b ≤ W a)))
+      ((P b).pullback (T.homOfLE (inf_le_right : W a ⊓ W b ≤ W b))))
+    (i j : ι) {V : T.Opens} (hV : V ≤ chartOverlap (fun a ↦ (W a).ι) i j) :
+    (Scheme.Modules.restrictFunctor V.ι).map
+        ((quadrupleGlueData f W P hP).chartAdjunct i) ≫
+      (restrictPushforwardIso ((W i).ι) (chartOpenLift ((W i).ι) (hV.trans inf_le_left))
+        (chartOpenLift_fac _ _) ((P i).L)).hom ≫
+      chartModuleRestrict (fun a ↦ (W a).ι) (fun a ↦ (P a).L) hV
+        (ModulesGlueData.ofChartPullbackIsoFamily _ _ (chartGlueIso f W P hP) i j).hom ≫
+      (restrictPushforwardIso ((W j).ι) (chartOpenLift ((W j).ι) (hV.trans inf_le_right))
+        (chartOpenLift_fac _ _) ((P j).L)).inv =
+    (Scheme.Modules.restrictFunctor V.ι).map
+      ((quadrupleGlueData f W P hP).chartAdjunct j) :=
+  Eq.trans (congrArg (fun z ↦ (Scheme.Modules.restrictFunctor V.ι).map
+      ((quadrupleGlueData f W P hP).chartAdjunct i) ≫ z)
+    (restrictLocal_ofChartIsoHom (fun a ↦ (W a).ι) (fun a ↦ (P a).L) i j
+      (ModulesGlueData.ofChartPullbackIsoFamily _ _ (chartGlueIso f W P hP) i j) hV).symm)
+    (quadrupleGlueData_restrictFunctor_map_chartAdjunct f W P hP i j hV)
+
+/-- On an open contained in `W_i` and `W_j`, the isomorphism of the glued sheaf with the invertible
+sheaf of `P_i`, followed by that of the strict equivalence of `P_i` and `P_j`, is the isomorphism
+with the invertible sheaf of `P_j`. -/
 theorem refineChartIso_trans_chartWitness (f : T ⟶ S) {ι : Type u} (W : ι → T.Opens)
     (P : (a : ι) → Quadruple ((W a).ι ≫ f) A d)
     (hP : ∀ a b, Quadruple.StrictlyEquivalentOver (overlapBase_eq f W a b)
@@ -334,7 +317,7 @@ theorem refineChartIso_trans_chartWitness (f : T ⟶ S) {ι : Type u} (W : ι �
       ((P b).pullback (T.homOfLE (inf_le_right : W a ⊓ W b ≤ W b))))
     [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T)
       (quadrupleGlueData f W P hP).glued]
-    (i j : ι) {V : T.Opens} (hV : V ≤ chartOverlap (fun a => (W a).ι) i j) :
+    (i j : ι) {V : T.Opens} (hV : V ≤ chartOverlap (fun a ↦ (W a).ι) i j) :
     refineChartIso ((W i).ι) (chartOpenLift ((W i).ι) (hV.trans inf_le_left))
           (chartOpenLift_fac _ _) (quadrupleGlueData f W P hP).glued
           ((quadrupleGlueData f W P hP).gluedPullbackIso i) ≪≫
@@ -351,55 +334,26 @@ theorem refineChartIso_trans_chartWitness (f : T ⟶ S) {ι : Type u} (W : ι �
     (chartOpenLift ((W i).ι) (hV.trans inf_le_left)) (chartOpenLift_fac _ _)
   have h2 := (quadrupleGlueData f W P hP).ofPullbackChart_refineChartIso_gluedPullbackIso j
     (chartOpenLift ((W j).ι) (hV.trans inf_le_right)) (chartOpenLift_fac _ _)
-  have hb : ofPullbackChart (p := chartOpenLift ((W i).ι) (hV.trans inf_le_left))
-        (p' := chartOpenLift ((W j).ι) (hV.trans inf_le_right))
-        ((Quadruple.chartWitness f W P hP i j
-        (chartOpenLift ((W i).ι) (hV.trans inf_le_left))
-        (chartOpenLift ((W j).ι) (hV.trans inf_le_right))
-        (by rw [chartOpenLift_fac, chartOpenLift_fac])).hom) =
-      chartModuleRestrict (fun a => (W a).ι) (fun a => (P a).L) hV
-        (ModulesGlueData.ofChartPullbackIsoFamily _ _ (chartGlueIso f W P hP) i j).hom :=
-    (congrArg (ofPullbackChart (p := chartOpenLift ((W i).ι) (hV.trans inf_le_left))
-          (p' := chartOpenLift ((W j).ι) (hV.trans inf_le_right)) (N := (P i).L) (M := (P j).L))
-        (chartPullbackRestrict_chartWitness f W P hP hV i j inf_le_left inf_le_right).symm).trans
-      ((chartModuleRestrict_ofPullbackChart (fun a => (W a).ι) (fun a => (P a).L) hV
-            ((chartGlueIso f W P hP i j).hom)).symm.trans
-        (congrArg (chartModuleRestrict (fun a => (W a).ι) (fun a => (P a).L) hV)
-          (ModulesGlueData.ofChartPullbackIsoFamily_hom (fun a => (W a).ι) (fun a => (P a).L)
-            (chartGlueIso f W P hP) i j).symm))
-  have hglue : (Scheme.Modules.restrictFunctor V.ι).map
-          ((quadrupleGlueData f W P hP).chartAdjunct i) ≫
-        (restrictPushforwardIso ((W i).ι) (chartOpenLift ((W i).ι) (hV.trans inf_le_left))
-          (chartOpenLift_fac _ _) ((P i).L)).hom ≫
-        chartModuleRestrict (fun a => (W a).ι) (fun a => (P a).L) hV
-          (ModulesGlueData.ofChartPullbackIsoFamily _ _ (chartGlueIso f W P hP) i j).hom ≫
-        (restrictPushforwardIso ((W j).ι) (chartOpenLift ((W j).ι) (hV.trans inf_le_right))
-          (chartOpenLift_fac _ _) ((P j).L)).inv =
-      (Scheme.Modules.restrictFunctor V.ι).map
-        ((quadrupleGlueData f W P hP).chartAdjunct j) :=
-    Eq.trans (congrArg (fun z => (Scheme.Modules.restrictFunctor V.ι).map
-        ((quadrupleGlueData f W P hP).chartAdjunct i) ≫ z)
-      (restrictLocal_ofChartIsoHom (fun a => (W a).ι) (fun a => (P a).L) i j
-        (ModulesGlueData.ofChartPullbackIsoFamily _ _ (chartGlueIso f W P hP) i j) hV).symm)
-      (quadrupleGlueData_restrictFunctor_map_chartAdjunct f W P hP i j hV)
   refine (ofPullbackChart_comp (p := V.ι)
     (p' := chartOpenLift ((W i).ι) (hV.trans inf_le_left))
     (p'' := chartOpenLift ((W j).ι) (hV.trans inf_le_right)) _ _).trans ?_
-  refine Eq.trans (congrArg (fun z => z ≫ ofPullbackChart
+  refine Eq.trans (congrArg (fun z ↦ z ≫ ofPullbackChart
     (p := chartOpenLift ((W i).ι) (hV.trans inf_le_left))
     (p' := chartOpenLift ((W j).ι) (hV.trans inf_le_right))
     ((Quadruple.chartWitness f W P hP i j
       (chartOpenLift ((W i).ι) (hV.trans inf_le_left))
       (chartOpenLift ((W j).ι) (hV.trans inf_le_right))
       (by rw [chartOpenLift_fac, chartOpenLift_fac])).hom)) h1) ?_
-  refine Eq.trans (congrArg (fun z =>
+  refine Eq.trans (congrArg (fun z ↦
     ((Scheme.Modules.restrictFunctor V.ι).map ((quadrupleGlueData f W P hP).chartAdjunct i) ≫
       (restrictPushforwardIso ((W i).ι) (chartOpenLift ((W i).ι) (hV.trans inf_le_left))
-        (chartOpenLift_fac _ _) ((P i).L)).hom) ≫ z) hb) ?_
+        (chartOpenLift_fac _ _) ((P i).L)).hom) ≫ z)
+    (ofPullbackChart_chartWitness f W P hP i j hV)) ?_
   exact (rightCancelInv _ _ _ _
     ((restrictPushforwardIso ((W j).ι) (chartOpenLift ((W j).ι) (hV.trans inf_le_right))
       (chartOpenLift_fac _ _) ((P j).L)).inv_hom_id)
-    (((Category.assoc _ _ _).trans (Category.assoc _ _ _)).trans hglue)).trans h2.symm
+    (((Category.assoc _ _ _).trans (Category.assoc _ _ _)).trans
+      (restrictFunctor_map_chartAdjunct_comp_chartModuleRestrict f W P hP i j hV))).trans h2.symm
 
 end DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 

@@ -2,64 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjTripleStructureMorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Categories.Monoidal.TensorPow
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjUniversal
 public import SchemeTheory.PropertiesOfSchemes.SectionRingProjMorphism.ToSpecZero
-public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
-# The structure morphism recovered from the degree-zero part of a triple
+# The structure morphism from the part of degree zero of a triple
 
 Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring, `X = Proj(A)`, let `d ≥ 1`, let `Y` be a scheme, `L` an
-invertible `𝒪_Y`-module and `ψ : A^{(d)} ⟶ Γ_*(Y, L)` a graded ring map. [Stacks, Tag 01N8]
-attaches to such a triple a morphism `φ : Y ⟶ U_d ⊆ X`. This file constructs the ring map
-`A_0 → Γ(Y, 𝒪_Y)` given by the degree-zero part of `ψ` divided by the unit section of `L^{⊗ 0}`,
-and proves that `φ` followed by the structure morphism `X → Spec(A_0)` is the morphism this ring
-map determines through the affine adjunction of [Stacks, Tag 01I1]. Over an affine base
-`S = Spec(R)` this is the compatibility with `φ` of the structure morphism `Y → S` recovered in
-the proof of [Stacks, Tag 01NU].
+invertible `𝒪_Y`-module and `ψ : A^{(d)} ⟶ Γ_*(Y, L)` a graded ring map, with the morphism `φ : Y ⟶
+U_d ⊆ X` of [Stacks, Tag 01N8]. The part of degree zero of `ψ`, divided by the unit section of `L^{⊗
+0}`, is a ring map `A_0 → Γ(Y, 𝒪_Y)`, and the morphism `Y ⟶ Spec(A_0)` that it determines is `φ`
+followed by the structure morphism of `X`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.unitGlobal`: **the unit section of
-  `L^{⊗ 0}`**, the global section of the monoidal unit attached to its identity.
-* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.divUnit`: division by the unit section,
-  the identification `Γ(L^{⊗ 0}, W) ≅ Γ(Y, W)`.
-* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.degreeZeroHom`: **the ring map
-  `A_0 ⟶ Γ(Y, 𝒪_Y)` of a triple**, the degree-zero component of `ψ` divided by the unit section.
+* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.unitGlobal`: The unit section `1` of `L^{⊗
+  0}`.
+* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.divUnit`: Division by the unit section, the
+  identification `Γ(L^{⊗ 0}, W) ≅ Γ(Y, W)` of [Stacks, Tag 01CY] at the nowhere-vanishing section
+  `1`.
+* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.degreeZeroHom`: The ring map `A_0 ⟶ Γ(Y, 𝒪_Y)`
+  of a triple with `ψ(1) = 1`: the component of `ψ` in degree zero divided by the unit section of
+  `L^{⊗ 0}`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.toSpecZero_appLE`: the structure morphism
-  `Proj(A) ⟶ Spec(A_0)` of Mathlib's `AlgebraicGeometry.Proj.toSpecZero`, read on sections over a
-  standard open `D₊(g)` of a homogeneous `g` of positive degree, is the inclusion
-  `A_0 → A_{(g)}` of the degree-zero part into the degree-zero localization.
-* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.toProj_comp_toSpecZero`: **the morphism
-  classified by a triple is compatible with the structure morphism to `Spec(A_0)`**: for a pair
-  `(φ, α)` compatible with `ψ`, the composite of `φ : Y ⟶ X` with `Proj(A) ⟶ Spec(A_0)` is the
-  morphism `Y ⟶ Spec(A_0)` that the ring map `degreeZeroHom` determines.
-* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.toProj_comp_toSpecZero_over_affine`: the
-  same over an affine base: for `S` affine and `c` a ring map `Γ(S, 𝒪_S) → A_0`, the composite of
-  `φ` with `X → Spec(A_0) → S` is the morphism `Y → S` that `c` followed by `degreeZeroHom`
-  determines through the affine adjunction of [Stacks, Tag 01I1].
-* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.comp_eq_of_appTop_eq`: the same read
-  against a morphism `q : Y ⟶ S` presented by its effect on global sections.
-
-## Implementation notes
-
-`DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections` does not require `ψ(1) = 1`, but
-a triple's `ψ` is a homomorphism of graded rings, so the unit axiom is carried as the explicit
-hypothesis `hone`: every element of `A_{0 · d}` whose underlying element of `A` is `1` is carried
-to the unit section. Without it the degree-zero component is a possibly non-unital ring map.
-
-The degree-zero piece of the Veronese regrading is `A_{0 · d}`, not `A_0`; the two exponents are
-equal but not definitionally so, and `zeroVeronese` is the resulting transport. It is defined by
-rewriting the membership proof rather than through an `eqToHom`, so that it commutes with the
-ring operations by `rfl`.
+* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.toSpecZero_appLE`: The structure morphism
+  `Proj A ⟶ Spec A_0` on sections over the standard open `D₊(g)` is the inclusion of the degree-zero
+  part of `A` into the degree-zero localization `A_{(g)}`, followed by the identification of
+  `A_{(g)}` with `Γ(Proj A, D₊(g))`.
+* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.toProj_comp_toSpecZero`: Let `(φ, α)` be a
+  pair compatible with `ψ`. The morphism `φ : Y ⟶ Proj A` followed by `Proj A ⟶ Spec A_0` is the
+  morphism given by the ring map `A_0 ⟶ Γ(Y, 𝒪_Y)` of the triple.
+* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.toProj_comp_toSpecZero_over_affine`: Let `S`
+  be an affine scheme and `c : Γ(S, 𝒪_S) ⟶ A_0` a ring map. The morphism `φ` classified by the
+  triple, followed by `Proj A ⟶ Spec A_0 ⟶ S`, is the morphism given by the ring map `Γ(S, 𝒪_S) →
+  A_0 → Γ(Y, 𝒪_Y)`.
+* `DCAG.AlgebraicGeometry.ProjTripleStructureMorphism.comp_eq_of_appTop_eq`: If a morphism `q : Y ⟶
+  S` into an affine scheme induces `c` followed by `degreeZeroHom` on global sections, then the
+  morphism classified by the triple, followed by `Proj A ⟶ Spec A_0 ⟶ S`, is `q`.
 
 ## References
 
@@ -82,7 +69,7 @@ open DCAG.AlgebraicGeometry.ProjChartFromRatios
 open DCAG.AlgebraicGeometry.ProjSectionsUnique (Pair eq_of_smul_restrict_eq)
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 open DCAG.SectionProduct (globalSection)
-open DCAG.SectionRingProjMorphism.ToSpecZero (resTop_top unitSec nvOpen_unitSec mul_unitSec)
+open DCAG.SectionRingProjMorphism.ToSpecZero (resTop_top unitSec nvOpen_unitSec mul_unitSec_right)
 open DCAG.TensorPowerTrivialize (resTop trivEquiv)
 
 universe u w
@@ -103,19 +90,17 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 
 /-! ### The unit section of the zeroth tensor power -/
 
-/-- **The unit section `1` of `L^{⊗ 0}`.** The zeroth tensor power of `L` is the monoidal unit of
-`Y.Modules`, that is, the structure sheaf, and this is the global section attached to its
-identity. -/
+/-- The unit section `1` of `L^{⊗ 0}`. -/
 abbrev unitGlobal (L : Y.Modules) : Γ(tensorPow L 0, ⊤) :=
   globalSection Y (tensorPow L 0) (unitSec L)
 
-/-- **The unit section vanishes nowhere**, so every open lies inside its nonvanishing open. -/
+/-- The unit section vanishes nowhere. -/
 theorem le_nonvanishingOpen_unitGlobal (W : Y.Opens) :
     W ≤ nonvanishingOpen Y (tensorPow L 0) (unitGlobal L) :=
   le_top.trans (nvOpen_unitSec L).ge
 
-/-- **Division by the unit section**, the identification `Γ(L^{⊗ 0}, W) ≅ Γ(Y, W)` of [Stacks,
-Tag 01CY] at the nowhere-vanishing section `1`. -/
+/-- Division by the unit section, the identification `Γ(L^{⊗ 0}, W) ≅ Γ(Y, W)` of [Stacks, Tag 01CY]
+at the nowhere-vanishing section `1`. -/
 abbrev divUnit {W : Y.Opens} (x : Γ(tensorPow L 0, W)) : Γ(Y, W) :=
   (trivEquiv (tensorPow L 0) (unitGlobal L) (le_nonvanishingOpen_unitGlobal W)).symm x
 
@@ -132,52 +117,39 @@ theorem divUnit_eq_of_smul {W : Y.Opens} {x : Γ(tensorPow L 0, W)} {c : Γ(Y, W
     (le_nonvanishingOpen_unitGlobal W) (divUnit_smul x).symm h
 
 omit [DCAG.Ample.IsInvertibleModule Y L] in
-/-- Restricting a global section to `⊤` changes nothing. -/
-theorem resTop_eq_self {M : Y.Modules} (u : Γ(M, ⊤)) : resTop M u ⊤ = u := resTop_top u
-
-/-- Division by the unit section sends `0` to `0`. -/
-@[simp] theorem divUnit_zero {W : Y.Opens} :
-    divUnit (0 : Γ(tensorPow L 0, W)) = 0 := map_zero _
-
-/-- Division by the unit section is additive. -/
-@[simp] theorem divUnit_add {W : Y.Opens} (x y : Γ(tensorPow L 0, W)) :
-    divUnit (x + y) = divUnit x + divUnit y := map_add _ _ _
-
-omit [DCAG.Ample.IsInvertibleModule Y L] in
-/-- **The unit section is idempotent** for the product of global sections of the tensor
-powers. -/
-theorem mulSections_unitGlobal_self :
-    mulSections L (unitGlobal L) (unitGlobal L) = unitGlobal L := by
-  rw [show unitGlobal L = globalSection Y (tensorPow L 0) (unitSec L) from rfl,
-    mulSections_globalSection, mul_unitSec]
+/-- The unit section is a right unit for the product of global sections of the tensor powers. -/
+theorem mulSections_unitGlobal_right {n : ℕ} (x : Γ(tensorPow L n, ⊤)) :
+    mulSections L x (unitGlobal L) = x := by
+  conv_lhs => rw [← globalSection_secOf L x]
+  refine (mulSections_globalSection L (secOf L x) (unitSec L)).trans ?_
+  rw [mul_unitSec_right]
+  exact globalSection_secOf L x
 
 /-- The defining identity of the ratio by the unit section, over `⊤`. -/
 theorem divUnit_resTop_top (x : Γ(tensorPow L 0, ⊤)) :
     resTop (tensorPow L 0) x ⊤
       = divUnit x • resTop (tensorPow L 0) (unitGlobal L) ⊤ := by
-  rw [resTop_eq_self, resTop_eq_self]
-  exact (divUnit_smul x).symm.trans (congrArg _ (resTop_eq_self (unitGlobal L)))
+  rw [resTop_top, resTop_top]
+  exact (divUnit_smul x).symm.trans (congrArg _ (resTop_top (unitGlobal L)))
 
-/-- **Division by the unit section is multiplicative**: the product of global sections of
-`L^{⊗ 0}` becomes the product of functions. -/
+/-- Division by the unit section is multiplicative: the product of global sections of `L^{⊗ 0}`
+becomes the product of functions. -/
 theorem divUnit_mulSections (s t : Γ(tensorPow L 0, ⊤)) :
     divUnit (mulSections L s t) = divUnit s * divUnit t := by
   have h1 := resTop_mulSections_smul_right L s (divUnit_resTop_top t)
   have h2 := resTop_mulSections_smul_left L (unitGlobal L) (divUnit_resTop_top s)
-  rw [resTop_eq_self, resTop_eq_self] at h1 h2
+  rw [resTop_top, resTop_top] at h1 h2
   refine divUnit_eq_of_smul ?_
-  rw [h1, h2, mulSections_unitGlobal_self, resTop_eq_self, smul_smul, mul_comm]
+  rw [h1, h2, mulSections_unitGlobal_right, resTop_top, smul_smul, mul_comm]
 
 /-- Division of the unit section by itself is `1`. -/
 theorem divUnit_unitGlobal : divUnit (unitGlobal L) = 1 := by
   refine divUnit_eq_of_smul ?_
-  rw [resTop_eq_self, one_smul]
+  rw [resTop_top, one_smul]
 
 /-! ### The degree-zero part of a triple -/
 
-/-- **A degree-zero homogeneous element read in degree `0 · d` of the Veronese regrading**, where
-the degree-zero component of a triple is defined. The two exponents `0` and `0 · d` are equal but
-not definitionally so. -/
+/-- A homogeneous element of degree zero, as an element of degree `0 · d`. -/
 def zeroVeronese (d : ℕ) (z : 𝒜 0) : 𝒜 (0 * d) :=
   ⟨(z : A), by rw [Nat.zero_mul]; exact z.2⟩
 
@@ -186,24 +158,22 @@ omit [CommRing A] [AddSubgroupClass σ A] [GradedRing 𝒜] in
 @[simp] theorem coe_zeroVeronese (d : ℕ) (z : 𝒜 0) :
     ((zeroVeronese 𝒜 d z : 𝒜 (0 * d)) : A) = (z : A) := rfl
 
-/-- **The ring map `A_0 ⟶ Γ(Y, 𝒪_Y)` of a triple**: the degree-zero component of `ψ`, with values
-in the global sections of `L^{⊗ 0}`, divided by the unit section. The hypothesis `hone` is the unit
-condition of the graded ring map `ψ`. -/
+/-- The ring map `A_0 ⟶ Γ(Y, 𝒪_Y)` of a triple with `ψ(1) = 1`: the component of `ψ` in degree zero
+divided by the unit section of `L^{⊗ 0}`. -/
 def degreeZeroHom (ψ : VeroneseSections 𝒜 d L)
     (hone : ∀ a : 𝒜 (0 * d), (a : A) = 1 → ψ.toFun 0 a = unitGlobal L) :
     (𝒜 0) →+* Γ(Y, ⊤) where
   toFun z := divUnit (ψ.toFun 0 (zeroVeronese 𝒜 d z))
-  map_zero' := (congrArg divUnit (map_zero (ψ.toFun 0))).trans divUnit_zero
+  map_zero' := (congrArg divUnit (map_zero (ψ.toFun 0))).trans (map_zero _)
   map_add' z z' := (congrArg divUnit (map_add (ψ.toFun 0) (zeroVeronese 𝒜 d z)
-    (zeroVeronese 𝒜 d z'))).trans (divUnit_add _ _)
+    (zeroVeronese 𝒜 d z'))).trans (map_add _ _ _)
   map_one' := (congrArg divUnit (hone _ rfl)).trans divUnit_unitGlobal
   map_mul' z z' := by
     change divUnit (ψ.toFun 0 (zeroVeronese 𝒜 d (z * z'))) = _
     rw [ψ.map_mul 0 0 (zeroVeronese 𝒜 d z) (zeroVeronese 𝒜 d z') (zeroVeronese 𝒜 d (z * z')) rfl,
       divUnit_mulSections]
 
-/-- **The degree-zero part of `ψ`, as the defining identity.** The degree-zero component of `ψ`
-is the ring map times the unit section. -/
+/-- The component of `ψ` in degree zero is `degreeZeroHom` times the unit section. -/
 theorem toFun_zero_eq_smul (ψ : VeroneseSections 𝒜 d L)
     (hone : ∀ a : 𝒜 (0 * d), (a : A) = 1 → ψ.toFun 0 a = unitGlobal L) (z : 𝒜 0) :
     ψ.toFun 0 (zeroVeronese 𝒜 d z)
@@ -211,7 +181,7 @@ theorem toFun_zero_eq_smul (ψ : VeroneseSections 𝒜 d L)
   (divUnit_smul (ψ.toFun 0 (zeroVeronese 𝒜 d z))).symm
 
 omit [DCAG.Ample.IsInvertibleModule Y L] in
-/-- **`ψ` carries the zeroth power of an element of `A_d` to the unit section.** -/
+/-- `ψ` sends the zeroth power of an element of `A_d` to the unit section. -/
 theorem pow_zero_eq_unitGlobal (ψ : VeroneseSections 𝒜 d L)
     (hone : ∀ a : 𝒜 (0 * d), (a : A) = 1 → ψ.toFun 0 a = unitGlobal L) {g : A}
     (hg : g ∈ 𝒜 d) : ψ.pow hg 0 = unitGlobal L :=
@@ -223,9 +193,9 @@ section ToSpecZero
 
 variable {m : ℕ} {g : A}
 
-/-- **The structure morphism of `Proj A` on the standard open of a homogeneous `g` of positive
-degree** is `Spec` of the inclusion of the degree-zero part of `A` into the degree-zero
-localization `A_{(g)}`, composed with the identification of `D₊(g)` with `Spec A_{(g)}`. -/
+/-- The structure morphism of `Proj A` on the standard open of a homogeneous `g` of positive degree
+is `Spec` of the inclusion of the degree-zero part of `A` into the degree-zero localization
+`A_{(g)}`, composed with the identification of `D₊(g)` with `Spec A_{(g)}`. -/
 theorem ι_basicOpen_comp_toSpecZero (hg : g ∈ 𝒜 m) (hm : 0 < m) :
     (Proj.basicOpen 𝒜 g).ι ≫ Proj.toSpecZero 𝒜 =
       Proj.basicOpenToSpec 𝒜 g ≫
@@ -235,7 +205,7 @@ theorem ι_basicOpen_comp_toSpecZero (hg : g ∈ 𝒜 m) (hm : 0 < m) :
   have hι := (Iso.inv_comp_eq _).mp h
   rwa [Proj.basicOpenIsoSpec_hom 𝒜 g hg hm] at hι
 
-/-- **A degree-zero element, read in `A_{(g)}`, is the fraction `z / g^0`.** -/
+/-- The image in `A_{(g)}` of an element `z` of degree zero is the fraction `z / g^0`. -/
 theorem fromZeroRingHom_eq_awayMk (hg : g ∈ 𝒜 m) (z : 𝒜 0) (hz : (z : A) ∈ 𝒜 (0 • m)) :
     fromZeroRingHom 𝒜 (Submonoid.powers g) z = Away.mk 𝒜 hg 0 (z : A) hz := by
   apply HomogeneousLocalization.val_injective
@@ -246,13 +216,11 @@ end ToSpecZero
 
 /-! ### Sections over an open and over its restriction -/
 
-/-- An open of the source of a morphism lies inside the preimage of the whole target. -/
+/-- An open of the source of a morphism lies inside the inverse image of the whole target. -/
 theorem le_preimage_top {X Z : Scheme.{u}} (k : X ⟶ Z) (U : X.Opens) : U ≤ k ⁻¹ᵁ ⊤ :=
   le_top.trans (Scheme.Hom.preimage_top k).ge
 
-/-- **Reading a morphism on sections over an open, and reading it over the restriction of the
-source to that open, agree.** The two differ by the identification `Γ(X, U) ≅ Γ(U, ⊤)` of the
-sections of `X` over `U` with the global sections of the open subscheme. -/
+/-- A morphism on sections over an open is its restriction to this open on global sections. -/
 theorem appLE_comp_topIso_inv {X Z : Scheme.{u}} (k : X ⟶ Z) (U : X.Opens) :
     k.appLE ⊤ U (le_preimage_top k U) ≫ U.topIso.inv = k.appTop ≫ U.ι.appTop :=
   Scheme.Hom.appLE_map (f := k) (le_preimage_top k U) ((eqToHom (Scheme.Opens.ι_image_top U)).op)
@@ -261,9 +229,9 @@ section ToSpecZeroSections
 
 variable {m : ℕ} {g : A}
 
-/-- **The structure morphism `Proj A ⟶ Spec A_0` on sections over the standard open `D₊(g)`** is
-the inclusion of the degree-zero part of `A` into the degree-zero localization `A_{(g)}`,
-followed by the identification of `A_{(g)}` with `Γ(Proj A, D₊(g))`. -/
+/-- The structure morphism `Proj A ⟶ Spec A_0` on sections over the standard open `D₊(g)` is the
+inclusion of the degree-zero part of `A` into the degree-zero localization `A_{(g)}`, followed by
+the identification of `A_{(g)}` with `Γ(Proj A, D₊(g))`. -/
 theorem toSpecZero_appLE (hg : g ∈ 𝒜 m) (hm : 0 < m) :
     (Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv ≫
         (Proj.toSpecZero 𝒜).appLE ⊤ (Proj.basicOpen 𝒜 g)
@@ -271,7 +239,7 @@ theorem toSpecZero_appLE (hg : g ∈ 𝒜 m) (hm : 0 < m) :
       = CommRingCat.ofHom (fromZeroRingHom 𝒜 (Submonoid.powers g)) ≫
           Proj.awayToSection 𝒜 g := by
   have hcomp := congrArg
-    (fun k : (Proj.basicOpen 𝒜 g).toScheme ⟶ Spec (CommRingCat.of (𝒜 0)) => k.appTop)
+    (fun k : (Proj.basicOpen 𝒜 g).toScheme ⟶ Spec (CommRingCat.of (𝒜 0)) ↦ k.appTop)
     (ι_basicOpen_comp_toSpecZero 𝒜 hg hm)
   simp only [Scheme.Hom.comp_appTop, Proj.basicOpenToSpec_app_top] at hcomp
   rw [← cancel_mono ((Proj.basicOpen 𝒜 g).topIso.inv), Category.assoc,
@@ -296,9 +264,8 @@ section Compatibility
 variable (ψ : VeroneseSections 𝒜 d L)
   (hone : ∀ a : 𝒜 (0 * d), (a : A) = 1 → ψ.toFun 0 a = unitGlobal L)
 
-/-- **The degree-zero clause of the compatibility of [Stacks, Tag 01N8].** On the nonvanishing
-open `Y_{ψ(f)}`, which is the preimage of `D₊(f)`, the morphism `φ` carries the degree-zero
-fraction `z / 1` to the restriction of `degreeZeroHom z`. -/
+/-- On `Y_{ψ(f)}`, the inverse image of `D₊(f)`, the morphism `φ` sends the fraction `z / 1` of
+degree zero to the restriction of `degreeZeroHom z`. -/
 theorem appLE_awayToSection_zero {p : Pair 𝒜 L d} (hp : IsCompatible 𝒜 ψ p) (f : 𝒜 d)
     (z : 𝒜 0) (hz : (z : A) ∈ 𝒜 (0 • d)) :
     (toProj 𝒜 p.1).appLE (Proj.basicOpen 𝒜 (f : A))
@@ -323,32 +290,25 @@ theorem appLE_awayToSection_zero {p : Pair 𝒜 L d} (hp : IsCompatible 𝒜 ψ 
   exact eq_of_smul_restrict_eq (tensorPow L 0) (unitGlobal L)
     (le_nonvanishingOpen_unitGlobal _) hcl hres
 
-/-- **The morphism classified by a triple is compatible with the structure morphism of
-`Proj A`.** For a pair `(φ, α)` compatible with `ψ` in the sense of [Stacks, Tag 01N8], the
-composite of `φ : Y ⟶ Proj A` with the structure morphism `Proj A ⟶ Spec A_0` is the morphism
-`Y ⟶ Spec A_0` that the degree-zero ring map `A_0 ⟶ Γ(Y, 𝒪_Y)` of the triple determines through
-the affine adjunction of [Stacks, Tag 01I1]. -/
+/-- The morphism `Y ⟶ Spec R` given by a ring map `R ⟶ Γ(Y, 𝒪_Y)` induces this map on global
+sections. -/
+private theorem ΓSpecIso_inv_comp_toSpecΓ_appTop {R : CommRingCat.{u}} (φ : R ⟶ Γ(Y, ⊤)) :
+    (Scheme.ΓSpecIso R).inv ≫ (Y.toSpecΓ ≫ Spec.map φ).appTop = φ := by
+  rw [Scheme.Hom.comp_appTop, ← Category.assoc, ← Scheme.ΓSpecIso_inv_naturality,
+    Category.assoc, Scheme.toSpecΓ_appTop, Iso.inv_hom_id, Category.comp_id]
+
+/-- Let `(φ, α)` be a pair compatible with `ψ`. The morphism `φ : Y ⟶ Proj A` followed by `Proj A ⟶
+Spec A_0` is the morphism given by the ring map `A_0 ⟶ Γ(Y, 𝒪_Y)` of the triple. -/
 theorem toProj_comp_toSpecZero (hd : 0 < d)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤)
     {p : Pair 𝒜 L d} (hp : IsCompatible 𝒜 ψ p) :
     toProj 𝒜 p.1 ≫ Proj.toSpecZero 𝒜
       = Y.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (degreeZeroHom 𝒜 ψ hone)) := by
-  have hrhs : (Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv ≫
-      (Y.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (degreeZeroHom 𝒜 ψ hone))).appTop
-      = CommRingCat.ofHom (degreeZeroHom 𝒜 ψ hone) := by
-    rw [Scheme.Hom.comp_appTop, ← Category.assoc, ← Scheme.ΓSpecIso_inv_naturality,
-      Category.assoc, Scheme.toSpecΓ_appTop, Iso.inv_hom_id, Category.comp_id]
-  refine AlgebraicGeometry.ext_to_Spec ?_
-  change (Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv ≫
-      (toProj 𝒜 p.1 ≫ Proj.toSpecZero 𝒜).appTop
-    = (Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv ≫
-      (Y.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (degreeZeroHom 𝒜 ψ hone))).appTop
-  rw [hrhs]
-  refine CommRingCat.hom_ext (RingHom.ext fun z => ?_)
+  refine AlgebraicGeometry.ext_to_Spec (Eq.trans ?_ (ΓSpecIso_inv_comp_toSpecΓ_appTop _).symm)
+  refine CommRingCat.hom_ext (RingHom.ext fun z ↦ ?_)
   refine TopCat.Sheaf.eq_of_locally_eq' Y.sheaf
-    (fun f : 𝒜 d => nonvanishingOpen Y L (psiSection 𝒜 ψ f)) ⊤
-    (fun _ => homOfLE le_top) hgen.ge _ _ (fun f => ?_)
-  have hz : (z : A) ∈ 𝒜 (0 • d) := by simp
+    (fun f : 𝒜 d ↦ nonvanishingOpen Y L (psiSection 𝒜 ψ f)) ⊤
+    (fun _ ↦ homOfLE le_top) hgen.ge _ _ (fun f ↦ ?_)
   have hstep : (Proj.toSpecZero 𝒜).appLE ⊤ (Proj.basicOpen 𝒜 (f : A))
           (le_preimage_top (Proj.toSpecZero 𝒜) (Proj.basicOpen 𝒜 (f : A))) ≫
         (toProj 𝒜 p.1).appLE (Proj.basicOpen 𝒜 (f : A))
@@ -372,14 +332,12 @@ theorem toProj_comp_toSpecZero (hd : 0 < d)
         ((Proj.toSpecZero 𝒜).appLE ⊤ (Proj.basicOpen 𝒜 (f : A))
           (le_preimage_top (Proj.toSpecZero 𝒜) (Proj.basicOpen 𝒜 (f : A)))
           ((Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv z)) = _
-  rw [toSpecZero_appLE_apply 𝒜 f.2 hd z, fromZeroRingHom_eq_awayMk 𝒜 f.2 z hz]
-  exact appLE_awayToSection_zero 𝒜 ψ hone hp f z hz
+  rw [toSpecZero_appLE_apply 𝒜 f.2 hd z, fromZeroRingHom_eq_awayMk 𝒜 f.2 z (by simp)]
+  exact appLE_awayToSection_zero 𝒜 ψ hone hp f z _
 
-/-- **The structure morphism recovered from the degree-zero part of a triple, over an affine
-base.** Let `S` be an affine scheme and `c : Γ(S, 𝒪_S) ⟶ A_0` a ring map. Then the morphism `φ`
-classified by the triple, followed by `Proj A ⟶ Spec A_0 ⟶ S`, is the morphism `Y ⟶ S` that the
-composite ring map `Γ(S, 𝒪_S) → A_0 → Γ(Y, 𝒪_Y)` determines through the affine adjunction of
-[Stacks, Tag 01I1], namely `Y ⟶ Spec Γ(Y, 𝒪_Y) ⟶ Spec Γ(S, 𝒪_S) ≅ S`. -/
+/-- Let `S` be an affine scheme and `c : Γ(S, 𝒪_S) ⟶ A_0` a ring map. The morphism `φ` classified by
+the triple, followed by `Proj A ⟶ Spec A_0 ⟶ S`, is the morphism given by the ring map `Γ(S, 𝒪_S) →
+A_0 → Γ(Y, 𝒪_Y)`. -/
 theorem toProj_comp_toSpecZero_over_affine (hd : 0 < d)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤)
     {p : Pair 𝒜 L d} (hp : IsCompatible 𝒜 ψ p) {S : Scheme.{u}} [IsAffine S]
@@ -406,5 +364,3 @@ theorem comp_eq_of_appTop_eq (hd : 0 < d)
 end Compatibility
 
 end DCAG.AlgebraicGeometry.ProjTripleStructureMorphism
-
-end

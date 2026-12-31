@@ -6,16 +6,69 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FormalFunctionsGeometricStalk
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IsoInvariance
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforwardExactness
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforwardRightExact
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportTriangulated
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardExactSequence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedModules
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedOfExactFunctor
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Basic
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.FlatTensorProduct
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
+public import Preliminaries.DerivedCategories.DerivedCategory.HigherDerivedFunctors
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MorphismsOfSchemes.Birational.DenseOpenIso
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Bounded
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPushforwardCoherentProperSupport
 import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.StandardTStructure
+import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceWeakSerre
+import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+import Preliminaries.DerivedCategories.DerivedCategory.BoundedCohomologicalDimensionPlus
 import Preliminaries.DerivedCategories.FinitelyBuilt
+import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+import SchemeTheory.ConstructionsOfSchemes.ModuleHomGlue.Pullback
+import SchemeTheory.ConstructionsOfSchemes.Morphism.Twist
+import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+import SchemeTheory.Divisors.NormInvertible.Recognition
+import SchemeTheory.Divisors.ReflexiveStalk.Basic
+import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 
 /-!
 # Modules placed in one degree
@@ -55,8 +108,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
@@ -121,7 +172,6 @@ end DCAG.DirectImageLocalization
 
 namespace DCAG.Examples.Elliptic
 
-
 variable (g : X ⟶ Y)
 
 /-- **`Rg_*(M[0]) ≅ (g_*M)[0]` for a closed immersion**, naturally in the module `M`: `g_*` is
@@ -135,7 +185,7 @@ def singlePushIso (hg : IsClosedImmersion B S hS g.hom) :
   have := isRightAdjoint_modulePushforward B S hS g
   have := hasInjectiveResolutions_modules B S hS X.1 X.2
   exact Functor.isoWhiskerLeft _ (smallEtaleDerivedModulePushforwardIso B S hS g ≪≫
-    DCAG.Homology.rightDerivedIsoMapDerivedCategory (modulePushforward B S hS g) _
+    Functor.rightDerivedIsoMapDerivedCategory (modulePushforward B S hS g) _
       (Functor.totalRightDerivedUnit _ _ _)) ≪≫
     (modulePushforward B S hS g).mapDerivedCategorySingleFunctor 0
 

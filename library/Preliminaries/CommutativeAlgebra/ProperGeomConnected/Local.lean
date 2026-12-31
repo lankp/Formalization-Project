@@ -2,30 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProperGeomConnected/Local.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Ideal.GoingUp
 public import Mathlib.RingTheory.KrullDimension.Zero
-public import Mathlib.RingTheory.PrincipalIdealDomain
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.RingTheory.RamificationInertia.Ramification
 
 /-!
-# Algebras integral over a field with no nontrivial idempotents
+# Integral algebras over a field
 
-Let `K` be a field and let `A` be a `K`-algebra which is integral over `K`. Then `A` has Krull
-dimension at most `0`, i.e. every prime of `A` is maximal. If moreover `A` is nontrivial and its
-only idempotents are `0` and `1`, then `A` is a local ring, so that `Spec A` is a single point.
+Let `A` be an integral algebra over a field.
 
 ## Main results
 
-* `DCAG.RingTheory.IntegralOverField.krullDimLE_zero`: an algebra integral over a field has
-  Krull dimension at most `0`.
-* `DCAG.RingTheory.IntegralOverField.isUnit_or_isNilpotent`: if the only idempotents of `A` are
-  `0` and `1`, every element of `A` is a unit or nilpotent.
-* `DCAG.RingTheory.IntegralOverField.isLocalRing_and_krullDimLE_zero`: such an `A`, if
-  nontrivial, is local of dimension `0`, hence has a one-point spectrum.
+In the namespace `DCAG.RingTheory.IntegralOverField`:
+
+* `krullDimLE_zero`: `A` has dimension at most `0`.
+* `isUnit_or_isNilpotent`: if `0` and `1` are the only idempotents, then every element is a unit or
+  nilpotent.
+* `isLocalRing_and_krullDimLE_zero`: then `A`, if not zero, is a local ring.
 
 ## References
 
@@ -72,50 +68,24 @@ field `K` is either a unit or nilpotent. -/
 theorem isUnit_or_isNilpotent (hidem : ∀ e : A, IsIdempotentElem e → e = 0 ∨ e = 1) {x : A}
     (hx : IsIntegral K x) : IsUnit x ∨ IsNilpotent x := by
   obtain ⟨p, hpm, hpx⟩ := hx
-  have hp : p ≠ 0 := hpm.ne_zero
   by_cases h0 : p.coeff 0 = 0
-  · have hmpos : 0 < p.rootMultiplicity 0 := (rootMultiplicity_pos hp).mpr (by
-      simpa [IsRoot, ← coeff_zero_eq_eval_zero] using h0)
-    obtain ⟨m, q, hmpos, hpq, hq0⟩ :
-        ∃ (m : ℕ) (q : K[X]), 0 < m ∧ X ^ m * q = p ∧ q.eval 0 ≠ 0 := by
-      refine ⟨p.rootMultiplicity 0, p /ₘ (X - C (0 : K)) ^ p.rootMultiplicity 0, hmpos, ?_,
-        eval_divByMonic_pow_rootMultiplicity_ne_zero 0 hp⟩
-      simpa using p.pow_mul_divByMonic_rootMultiplicity_eq 0
-    have hXq : ¬ (X : K[X]) ∣ q := by
-      rw [Polynomial.X_dvd_iff]
-      simpa [coeff_zero_eq_eval_zero] using hq0
-    have hcop : IsCoprime ((X : K[X]) ^ m) q :=
-      (Polynomial.prime_X.coprime_iff_not_dvd.mpr hXq).pow_left
-    obtain ⟨u, v, huv⟩ := hcop
-    have key : x ^ m * aeval x q = 0 := by
-      have h : aeval x (X ^ m * q) = 0 := by rw [hpq]; exact hpx
-      simpa using h
-    have hed : aeval x u * x ^ m + aeval x v * aeval x q = 1 := by
-      have h : aeval x (u * X ^ m + v * q) = 1 := by rw [huv]; simp
-      simpa using h
-    have hmul : (aeval x u * x ^ m) * (aeval x v * aeval x q) = 0 := by
-      have h : (aeval x u * x ^ m) * (aeval x v * aeval x q)
-          = (aeval x u * aeval x v) * (x ^ m * aeval x q) := by ring
-      rw [h, key, mul_zero]
-    have hidem_e : IsIdempotentElem (aeval x u * x ^ m) := by
-      have h := congrArg (fun z ↦ (aeval x u * x ^ m) * z) hed
-      simp only [mul_add, mul_one] at h
-      rw [hmul, add_zero] at h
-      exact h
-    obtain he | he := hidem (aeval x u * x ^ m) hidem_e
-    · right
-      obtain ⟨w, hw⟩ : ∃ w, aeval x q * w = 1 := by
-        rw [he, zero_add] at hed
-        exact ⟨aeval x v, by rw [mul_comm]; exact hed⟩
-      refine ⟨m, ?_⟩
-      have h2 : x ^ m * aeval x q * w = 0 := by rw [key, zero_mul]
-      rwa [mul_assoc, hw, mul_one] at h2
-    · left
-      have hu : IsUnit (x ^ m) := IsUnit.of_mul_eq_one _ (by rw [mul_comm]; exact he)
-      obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
-      rw [pow_succ, mul_comm] at hu
-      exact isUnit_of_mul_isUnit_left hu
-  · exact Or.inl (isUnit_of_coeff_zero_ne_zero hpx (by simpa using h0))
+  swap
+  · exact Or.inl (isUnit_of_coeff_zero_ne_zero hpx h0)
+  have hm : 0 < p.rootMultiplicity 0 := (rootMultiplicity_pos hpm.ne_zero).mpr (by
+    simpa [IsRoot, ← coeff_zero_eq_eval_zero] using h0)
+  obtain ⟨q, hpq, hq⟩ := exists_eq_pow_rootMultiplicity_mul_and_not_dvd p hpm.ne_zero 0
+  generalize p.rootMultiplicity 0 = m at hm hpq
+  rw [C_0, sub_zero] at hpq hq
+  obtain ⟨u, v, huv⟩ := (prime_X.coprime_iff_not_dvd.mpr hq).pow_left (m := m)
+  have hxq : x ^ m * aeval x q = 0 := by
+    simpa [hpq] using (aeval_def x p).trans hpx
+  have h1 : aeval x u * x ^ m + aeval x v * aeval x q = 1 := by
+    simpa using congrArg (aeval x) huv
+  obtain he | he := hidem (aeval x u * x ^ m) (by
+    rw [IsIdempotentElem]
+    linear_combination (aeval x u * x ^ m) * h1 - (aeval x u * aeval x v) * hxq)
+  · exact Or.inr ⟨m, by linear_combination (-x ^ m) * h1 + x ^ m * he + aeval x v * hxq⟩
+  · exact Or.inl ((isUnit_pow_iff hm.ne').mp (.of_mul_eq_one_right _ he))
 
 /-- A nontrivial algebra integral over a field whose only idempotents are `0` and `1` is a local
 ring of Krull dimension `0`;  equivalently, its spectrum is a single point. -/

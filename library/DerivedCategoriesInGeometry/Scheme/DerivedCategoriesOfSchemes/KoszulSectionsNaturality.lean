@@ -2,12 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/KoszulSectionsNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.KoszulCohomologyComparison
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsOverAnObjectNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomLocalization
+public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 
 /-!
 # Naturality of the identification of sections with morphisms from the structure sheaf
@@ -24,16 +28,6 @@ on degree-zero hypercohomology over `U`.
 * `Koszul.DerivedSystem.sectionsEquivOfUnion_naturality`: the same statement over the union
   `U = D(f₁) ∪ ⋯ ∪ D(f_r)` of the basic opens of a finite sequence of elements of a ring.
 
-## Implementation notes
-
-The identification is a composite of four steps: transport along the comparison of the two
-models of derived restriction to an open, the morphism-group isomorphism induced by the
-equivalence between the slice-site and the open-subspace model of `O_U`-modules, the
-identification of hypercohomology of a derived internal Hom with a morphism group, and the
-identification of the derived internal Hom out of the structure sheaf with the identity.  The
-first two are isolated as statements about an arbitrary natural isomorphism and an arbitrary
-fully faithful functor, and the last two as a statement about an arbitrary ringed site; this
-keeps the rewrites type-correct without relaxing the transparency used for unification.
 -/
 
 @[expose] public noncomputable section
@@ -111,6 +105,55 @@ variable (Y : RingedSite.{u, u, u}) (V : Y.C)
   [PreservesFiniteLimits (SheafOfModules.overFunctor.{u} (ringSheaf Y.O) V)]
   [PreservesFiniteColimits (SheafOfModules.overFunctor.{u} (ringSheaf Y.O) V)]
 
+omit [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
+  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
+  [∀ (K₁ K₂ : HomologicalComplex
+      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} Y.O))
+      (ComplexShape.up ℤ)),
+    HomologicalComplex.HasMapBifunctor K₁ K₂
+      (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)]
+  [PreservesFiniteLimits (SheafOfModules.overFunctor.{u} (ringSheaf Y.O) V)]
+  [PreservesFiniteColimits (SheafOfModules.overFunctor.{u} (ringSheaf Y.O) V)] in
+/-- The identification of the hypercohomology of `R𝓗om(O, E)` over `V` with that of `E` is natural
+in `E`. -/
+private lemma sectionsHomNatIso_naturality
+    (E E' : DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O))) (g : E ⟶ E') :
+    (DCAG.Cohomology.Localization.derivedSectionsOverObject Y V ⋙
+          DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          ((Functor.uncurry.obj (RingedSite.derivedSheafHomBifunctor Y)).map
+            (((𝟙 (RingedSite.derivedStructureSheaf Y)).op, g) :
+              ((op (RingedSite.derivedStructureSheaf Y), E) :
+                (DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O)))ᵒᵖ ×
+                  DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O))) ⟶
+              (op (RingedSite.derivedStructureSheaf Y), E'))) ≫
+        (DCAG.Cohomology.Localization.derivedSectionsOverObject Y V ⋙
+          DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          ((RingedSite.derivedStructureSheafHomNatIso Y).app E').hom =
+      (DCAG.Cohomology.Localization.derivedSectionsOverObject Y V ⋙
+          DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          ((RingedSite.derivedStructureSheafHomNatIso Y).app E).hom ≫
+        (DCAG.Cohomology.Localization.derivedSectionsOverObject Y V ⋙
+          DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map g := by
+  have hu : (Functor.uncurry.obj (RingedSite.derivedSheafHomBifunctor Y)).map
+        (((𝟙 (RingedSite.derivedStructureSheaf Y)).op, g) :
+          ((op (RingedSite.derivedStructureSheaf Y), E) :
+            (DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O)))ᵒᵖ ×
+              DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O))) ⟶
+          (op (RingedSite.derivedStructureSheaf Y), E')) =
+      ((RingedSite.derivedSheafHomBifunctor Y).obj
+        (op (RingedSite.derivedStructureSheaf Y))).map g := by
+    simp
+  simp only [Iso.app_hom, ← Functor.map_comp, hu]
+  congr 1
+  exact (RingedSite.derivedStructureSheafHomNatIso Y).hom.naturality g
+
+omit [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
+  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
+  [∀ (K₁ K₂ : HomologicalComplex
+      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} Y.O))
+      (ComplexShape.up ℤ)),
+    HomologicalComplex.HasMapBifunctor K₁ K₂
+      (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)] in
 /-- Reading a morphism `O|_V ⟶ E|_V` of `D(O|_V)` as a degree-zero hypercohomology class over an
 object `V` of a ringed site commutes with postcomposing by the restriction of `g : E ⟶ E'`. -/
 private lemma ringedSiteStep (E E' : DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O)))
@@ -143,36 +186,8 @@ private lemma ringedSiteStep (E E' : DerivedCategory (SheafOfModules.{u} (ringSh
       c ≫ (SheafOfModules.overFunctor.{u} (ringSheaf Y.O) V).mapDerivedCategory.map g := by
     rw [AddEquiv.apply_symm_apply, CategoryTheory.Functor.map_id, Category.id_comp]
   have hsections := (AddEquiv.eq_symm_apply _).mpr (hnat.trans hmor)
-  have hcomp : (DCAG.Cohomology.Localization.derivedSectionsOverObject Y V ⋙
-          DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
-          ((Functor.uncurry.obj (RingedSite.derivedSheafHomBifunctor Y)).map
-            (((𝟙 (RingedSite.derivedStructureSheaf Y)).op, g) :
-              ((op (RingedSite.derivedStructureSheaf Y), E) :
-                (DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O)))ᵒᵖ ×
-                  DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O))) ⟶
-              (op (RingedSite.derivedStructureSheaf Y), E'))) ≫
-        ((DCAG.Cohomology.Localization.derivedSectionsOverObject Y V ⋙
-          DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).mapIso
-            ((RingedSite.derivedStructureSheafHomNatIso Y).app E')).hom =
-      ((DCAG.Cohomology.Localization.derivedSectionsOverObject Y V ⋙
-            DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).mapIso
-          ((RingedSite.derivedStructureSheafHomNatIso Y).app E)).hom ≫
-        (DCAG.Cohomology.Localization.derivedSectionsOverObject Y V ⋙
-          DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map g := by
-    have hu : (Functor.uncurry.obj (RingedSite.derivedSheafHomBifunctor Y)).map
-          (((𝟙 (RingedSite.derivedStructureSheaf Y)).op, g) :
-            ((op (RingedSite.derivedStructureSheaf Y), E) :
-              (DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O)))ᵒᵖ ×
-                DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O))) ⟶
-            (op (RingedSite.derivedStructureSheaf Y), E')) =
-        ((RingedSite.derivedSheafHomBifunctor Y).obj
-          (op (RingedSite.derivedStructureSheaf Y))).map g := by
-      simp
-    simp only [Functor.mapIso_hom, Iso.app_hom, ← Functor.map_comp, hu]
-    congr 1
-    exact (RingedSite.derivedStructureSheafHomNatIso Y).hom.naturality g
   rw [← hsections]
-  exact ConcreteCategory.congr_hom hcomp _
+  exact ConcreteCategory.congr_hom (sectionsHomNatIso_naturality Y V E E' g) _
 
 end RingedSiteStep
 
@@ -188,8 +203,8 @@ attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorA
 attribute [local instance] hasMapBifunctorSheafTensor preservesFiniteLimitsOver
   preservesFiniteColimitsOver
 
-/-- **The identification of sections over `U` with morphisms out of `O_U` is natural in the
-module.** Postcomposing a morphism `O_U ⟶ E|_U` of `D(O_U)` with the restriction of
+/-- The identification of sections over `U` with morphisms out of `O_U` is natural in the
+module. Postcomposing a morphism `O_U ⟶ E|_U` of `D(O_U)` with the restriction of
 `g : E ⟶ E'` corresponds to the map induced by `g` on degree-zero hypercohomology over `U`. -/
 theorem sectionsEquiv_naturality (E E' : DerivedCategory (StructureSheafModules Rc)) (g : E ⟶ E')
     (a : (derivedRestriction (structureSheaf Rc) U).obj
@@ -213,8 +228,8 @@ end Sections
 
 variable {A : CommRingCat.{u}} {r : ℕ}
 
-/-- **Sections as morphisms out of `O_U` are natural in the module, for the union
-`U = D(f₁) ∪ ⋯ ∪ D(f_r)`.** Postcomposing `O_U ⟶ E|_U` with the restriction of `g : E ⟶ E'`
+/-- Sections as morphisms out of `O_U` are natural in the module, for the union
+`U = D(f₁) ∪ ⋯ ∪ D(f_r)`. Postcomposing `O_U ⟶ E|_U` with the restriction of `g : E ⟶ E'`
 corresponds to the map induced by `g` on degree-zero hypercohomology over `U`. -/
 theorem sectionsEquivOfUnion_naturality (f : Fin r → A)
     (E E' : derivedCat A) (g : E ⟶ E')
@@ -224,5 +239,3 @@ theorem sectionsEquivOfUnion_naturality (f : Fin r → A)
   sectionsEquiv_naturality (Spec A).sheaf (unionOfBasicOpens f) E E' g a
 
 end Koszul.DerivedSystem
-
-end

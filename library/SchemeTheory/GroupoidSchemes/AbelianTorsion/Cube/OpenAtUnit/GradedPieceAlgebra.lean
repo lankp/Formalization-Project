@@ -2,13 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianTorsion/Cube/OpenAtUnit/GradedPieceAlgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.Flat.EquationalCriterion
-public import Mathlib.RingTheory.Flat.Stability
-public import Mathlib.RingTheory.Ideal.Maps
 
 /-!
 # The graded pieces `Iⁿ⁺¹M / Iⁿ⁺²M` of a flat module
@@ -45,51 +43,51 @@ section Base
 
 variable {M : Type*} [AddCommGroup M] [Module R M]
 
-/-- **Injectivity, over the base ring.** If `M` is flat and `∑ aₖ rₖ ∈ Iⁿ⁺²` forces `aₖ ∈ I`,
+/-- Injectivity, over the base ring. If `M` is flat and `∑ aₖ rₖ ∈ Iⁿ⁺²` forces `aₖ ∈ I`,
 then `∑ rₖ xₖ ∈ Iⁿ⁺²M` forces `xₖ ∈ IM`. -/
 theorem mem_smul_top_of_sum_smul_mem_base [Flat R M]
     (hind : ∀ a : Fin d → R, ∑ k, a k * r k ∈ I ^ (n + 2) → ∀ k, a k ∈ I)
     (x : Fin d → M) (hx : ∑ k, r k • x k ∈ I ^ (n + 2) • (⊤ : Submodule R M)) (k : Fin d) :
     x k ∈ I • (⊤ : Submodule R M) := by
   classical
-  have hx' : ∑ k, r k • x k ∈ (I ^ (n + 2)) • Submodule.span R (Set.range (fun m : M => m)) := by
+  have hx' : ∑ k, r k • x k ∈ (I ^ (n + 2)) • Submodule.span R (Set.range (fun m : M ↦ m)) := by
     rwa [Set.range_id', Submodule.span_univ]
   obtain ⟨c, hc, hsum⟩ :=
-    (Submodule.mem_ideal_smul_span_iff_exists_sum (I ^ (n + 2)) (fun m : M => m) _).1 hx'
+    (Submodule.mem_ideal_smul_span_iff_exists_sum (I ^ (n + 2)) (fun m : M ↦ m) _).1 hx'
   -- the relation `∑ rₖ xₖ - ∑ c(m) m = 0`, indexed by `Fin d ⊕ c.support`
-  have hrel : ∑ i, Sum.elim r (fun m : c.support => -c m.1) i •
-      Sum.elim x (fun m : c.support => m.1) i = 0 := by
+  have hrel : ∑ i, Sum.elim r (fun m : c.support ↦ -c m.1) i •
+      Sum.elim x (fun m : c.support ↦ m.1) i = 0 := by
     rw [Fintype.sum_sum_type]
     simp only [Sum.elim_inl, Sum.elim_inr, neg_smul, Finset.sum_neg_distrib]
     rw [← hsum, Finsupp.sum, ← Finset.sum_coe_sort c.support]
     exact add_neg_cancel _
   obtain ⟨l, a, z, hy, hf⟩ := Flat.isTrivialRelation_of_sum_smul_eq_zero hrel
-  have hmem : ∀ j, a (Sum.inl k) j ∈ I := fun j => by
+  have hmem : ∀ j, a (Sum.inl k) j ∈ I := fun j ↦ by
     have h := hf j
     rw [Fintype.sum_sum_type] at h
     simp only [Sum.elim_inl, Sum.elim_inr, neg_mul, Finset.sum_neg_distrib] at h
-    refine hind (fun k' => a (Sum.inl k') j) ?_ k
+    refine hind (fun k' ↦ a (Sum.inl k') j) ?_ k
     have h' : ∑ k', r k' * a (Sum.inl k') j = ∑ m : c.support, c m.1 * a (Sum.inr m) j :=
       eq_of_sub_eq_zero (by rw [sub_eq_add_neg]; exact h)
     simp_rw [mul_comm (a _ j)]
     rw [h']
-    exact Submodule.sum_mem _ fun m _ => Ideal.mul_mem_right _ _ (hc m.1)
+    exact Submodule.sum_mem _ fun m _ ↦ Ideal.mul_mem_right _ _ (hc m.1)
   rw [show x k = _ from hy (Sum.inl k)]
-  exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem_smul (hmem j) Submodule.mem_top
+  exact Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem_smul (hmem j) Submodule.mem_top
 
-/-- **Surjectivity, over the base ring.** If the `rₖ` generate `Iⁿ⁺¹` modulo `Iⁿ⁺²`, every
+/-- Surjectivity, over the base ring. If the `rₖ` generate `Iⁿ⁺¹` modulo `Iⁿ⁺²`, every
 element of `Iⁿ⁺¹M` is `∑ rₖ xₖ` modulo `Iⁿ⁺²M`. -/
 theorem exists_sub_sum_smul_mem_base
     (hspan : I ^ (n + 1) ≤ Ideal.span (Set.range r) ⊔ I ^ (n + 2))
     (y : M) (hy : y ∈ I ^ (n + 1) • (⊤ : Submodule R M)) :
     ∃ x : Fin d → M, y - ∑ k, r k • x k ∈ I ^ (n + 2) • (⊤ : Submodule R M) := by
   classical
-  let P : M → Prop := fun y => ∃ x : Fin d → M,
+  let P : M → Prop := fun y ↦ ∃ x : Fin d → M,
     y - ∑ k, r k • x k ∈ I ^ (n + 2) • (⊤ : Submodule R M)
-  refine Submodule.smul_induction_on hy (p := P) (fun a ha m _ => ?_) (fun y₁ y₂ h₁ h₂ => ?_)
+  refine Submodule.smul_induction_on hy (p := P) (fun a ha m _ ↦ ?_) (fun y₁ y₂ h₁ h₂ ↦ ?_)
   · obtain ⟨b, hb, t, ht, rfl⟩ := Submodule.mem_sup.1 (hspan ha)
     obtain ⟨g, rfl⟩ := (Ideal.mem_span_range_iff_exists_fun).1 hb
-    refine ⟨fun k => g k • m, ?_⟩
+    refine ⟨fun k ↦ g k • m, ?_⟩
     have : (∑ k, g k * r k + t) • m - ∑ k, r k • g k • m = t • m := by
       rw [add_smul, Finset.sum_smul]
       simp_rw [smul_smul, mul_comm (r _)]
@@ -124,7 +122,7 @@ private theorem mem_pow_map_smul_top_iff (m : ℕ) (x : M) :
     x ∈ (I.map (algebraMap R A)) ^ m • (⊤ : Submodule A M) ↔ x ∈ I ^ m • (⊤ : Submodule R M) := by
   rw [← restrictScalars_pow_map_smul_top I (A := A) m, Submodule.restrictScalars_mem]
 
-/-- **Injectivity.** For `M` flat over `R`, `∑ rₖ xₖ ∈ (I A)ⁿ⁺²M` forces `xₖ ∈ (I A)M`. -/
+/-- Injectivity. For `M` flat over `R`, `∑ rₖ xₖ ∈ (I A)ⁿ⁺²M` forces `xₖ ∈ (I A)M`. -/
 theorem mem_smul_top_of_sum_smul_mem [Flat R M]
     (hind : ∀ a : Fin d → R, ∑ k, a k * r k ∈ I ^ (n + 2) → ∀ k, a k ∈ I)
     (x : Fin d → M)
@@ -135,7 +133,7 @@ theorem mem_smul_top_of_sum_smul_mem [Flat R M]
     ((mem_pow_map_smul_top_iff I (n + 2) _).1 (by simpa only [algebraMap_smul] using hx)) k
   simpa only [pow_one] using (mem_pow_map_smul_top_iff (A := A) I 1 _).2 (by rwa [pow_one])
 
-/-- **Surjectivity.** If the `rₖ` generate `Iⁿ⁺¹` modulo `Iⁿ⁺²`, every element of `(I A)ⁿ⁺¹M` is
+/-- Surjectivity. If the `rₖ` generate `Iⁿ⁺¹` modulo `Iⁿ⁺²`, every element of `(I A)ⁿ⁺¹M` is
 `∑ rₖ xₖ` modulo `(I A)ⁿ⁺²M`. -/
 theorem exists_sub_sum_smul_mem
     (hspan : I ^ (n + 1) ≤ Ideal.span (Set.range r) ⊔ I ^ (n + 2))

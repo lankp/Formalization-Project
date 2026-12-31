@@ -2,107 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SliceAssociatedModuleEssSurjFromChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartSchemeModuleComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartSurjectivityFromEssSurj
+public import Preliminaries.CohomologyOnSites.Cech.DegreeZeroAndSheafCondition
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineChartSurjectivityFromCech
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartCechVanishing
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeModuleHomEquiv
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAssociatedModuleSheafCondition
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleLocalBijectivity
 
 /-!
-# Essential surjectivity of `M ↦ Mᵃ` on the slice at an affine chart
+# Quasi-coherent modules on the slice at an affine chart
 
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B` and let `W` be
-an étale chart of `X` whose underlying scheme `T` is affine.  The slice of the small étale site
-of `X` at `W` carries two constructions of the associated module of a quasi-coherent
-`𝒪_T`-module `G`:
+Let `X` be an algebraic space over `S` and let `W` be an étale chart of `X` whose scheme `T` is
+affine.  The restriction of a quasi-coherent `𝒪_X`-module to the slice of the small étale site at
+`W` is the module `Mᵃ` of Stacks 03DU of a quasi-coherent `𝒪_T`-module `M`.  Hence the higher Čech
+cohomology of the module vanishes on finite affine coverings of `W` (Stacks 03FJ), and an
+epimorphism with quasi-coherent kernel is surjective on the sections over `W` (Stacks 03DW).
 
-* `AlgebraicGeometry.Space.SmallEtale.sliceAssociatedModule`, the module `Mᵃ` of
-  [Stacks, Tag 03DU] built *by its sections* — `DCAG.Sites.siteAssociatedModule` of the
-  presheaf of pullback sections of Tag 03DS, restricted along the slice projection;
-* `AlgebraicGeometry.SmallEtale.associatedModule` on the small étale site of the scheme `T`,
-  built as the *pullback* `CategoryTheory.SheafOfModules.pullback` along the morphism of ringed
-  sites `(T_étale, 𝒪) → (T_Zar, 𝒪_T)`, read across the comparison of [Stacks, Tag 04M0].
+## Main definitions
 
-**This file identifies them, and thereby discharges the essential-surjectivity clause of
-Descent, Proposition 03DX (2) on that slice.**  The identification is what the implementation
-notes of `StacksFrontier/AlgebraicGeometry/Spaces/SliceAssociatedModuleEssSurj.lean` recorded as
-the one missing step; with it, the module on the chart's scheme produced by
-`AlgebraicGeometry.Space.exists_isQuasicoherent_iso_over_of_isAffine` — which comes out as a
-*pullback* `Gᵃ` — is an `Mᵃ` in the slice's sections spelling.
-
-Three proved inputs compose, and nothing is granted:
-
-* `AlgebraicGeometry.Space.exists_isQuasicoherent_iso_over_of_isAffine`: the restriction of a
-  quasi-coherent `𝒪_X`-module to the small étale site of an affine chart is
-  `AlgebraicGeometry.Space.representedAssociatedModule` of a quasi-coherent module on the
-  chart's scheme;
-* [Stacks, Tag 070S] part (2), `AlgebraicGeometry.SmallEtale.sectionsComparisonSheafifiesToIso`
-  and `AlgebraicGeometry.SmallEtale.isIso_sheafification_map_sectionsComparison`: on the small
-  étale site of a *scheme* the pullback description of `Gᵃ` is the sections description.  It is
-  assembled here at the level of sheaves of modules, as
-  `AlgebraicGeometry.SmallEtale.associatedModuleIsoSectionsSheafOfModules`;
-* `AlgebraicGeometry.Space.chartModuleReindexEquivalence` and
-  `AlgebraicGeometry.Space.representedSmallEtaleModuleEquivalence`: reindexing along the two
-  comparisons of Tag 04M0 are equivalences of the categories of sheaves of modules, so an
-  isomorphism established upstairs descends to the slice.
+* `AlgebraicGeometry.SmallEtale.associatedModulePresheafIso'`: on the small étale site of a scheme,
+  the presheaf of abelian groups of the associated module is that of the pullback sections.
 
 ## Main results
 
-* `DCAG.Sites.pushforward_associatedModulePresheaf` and
-  `DCAG.Sites.pushforward_siteAssociatedModule`: reading the presheaf of modules of Tag 03DS
-  along a functor of sites of schemes over `T` gives the presheaf of modules of Tag 03DS at the
-  composite functor — on the nose.
-* `AlgebraicGeometry.SmallEtale.sectionsSheafOfModules` and
-  `AlgebraicGeometry.SmallEtale.associatedModuleIsoSectionsSheafOfModules`: **Tag 070S (2) at
-  the level of sheaves of modules on the small étale site of a scheme.**
-* `AlgebraicGeometry.Space.chartLocalization_comp_sliceToOver`: the two readings of the slice at
-  a chart as a site of schemes over the chart's scheme agree.
-* `AlgebraicGeometry.Space.chartModuleReindex_sliceAssociatedModule`: **the identification of
-  the slice construction of `Gᵃ` with the sections sheaf on the small étale site of the chart's
-  scheme.**
-* `AlgebraicGeometry.Space.exists_sliceAssociatedModule_iso_of_isQuasicoherentOnSite`: **the
-  essential-surjectivity clause of Descent, Proposition 03DX (2) on the slice at an affine
-  chart, with no hypothesis** — the hypothesis `hEss` of
-  `AlgebraicGeometry.Space.SmallEtale.isCartesianOnAffineCharts_of_essSurj` and of
-  `AlgebraicGeometry.Space.surjective_val_app_of_epi_of_kernel_isCartesian_of_essSurj`.
-* `AlgebraicGeometry.Space.surjective_val_app_of_epi_of_kernel_isCartesian`:
-  **the uniform form of Descent, Proposition 03DW on the small étale site of an algebraic space,
-  with no hypothesis.**
-
-## Implementation notes
-
-The identification cannot be a single `rfl`.  Elaborating it directly exhausts the heartbeat
-budget, and the kernel exhausts its own budget on the `CategoryTheory.SheafOfModules` wrapper, so
-the proof is split into three pieces each of which is cheap at its own level of abstraction:
-`DCAG.Sites.pushforward_associatedModulePresheaf` is the one real `rfl` and is stated at
-abstract sites, a scheme and a quasi-coherent module;
-`AlgebraicGeometry.Space.chartModuleReindexEquivalence_functor_obj_val` and
-`AlgebraicGeometry.Space.representedSmallEtaleModuleEquivalence_functor_obj_val` project the
-reindexing equivalences onto presheaf-level pushforwards at an *abstract* module, so that the
-presheaf of Tag 03DS is never unfolded; and `DCAG.SheafOfModules.eq_of_val_eq` lifts the
-resulting equality of presheaves of modules to the sheaves, the sheaf condition being a
-proposition.
-
-The two composites to `CategoryTheory.Over T` are equal but not definitionally equal: equality of
-functors from pointwise agreement is `CategoryTheory.Functor.hext`, which is function
-extensionality, so the comparison needs that propositional equality.  Rewriting with it is
-refused — the type `CategoryTheory.PresheafOfModules (DCAG.Sites.structurePresheaf T _)`
-depends on the functor and the motive is not type correct.  The way through is
-`DCAG.Sites.associatedModulePresheaf_heq_of_eq`, a heterogeneous congruence proved by `subst`:
-at the point of use both sides have already been seen to live in one type, so `eq_of_heq`
-applies.
-
-No `@[stacks]` attribute is claimed here.  Tag 03DX (2) is an equivalence of categories and only
-its essential-surjectivity clause is proved, on one slice of one site; Tag 070S quantifies over
-five topologies and two sites, and its small étale part (2) is registered already at
-`AlgebraicGeometry.SmallEtale.sectionsComparisonSheafifiesToIso`; Tag 04M0 is registered at
-`AlgebraicGeometry.Space.smallEtaleEquivalenceOverChart`; and Tag 03DW, whose uniform form is
-discharged here, is a statement about every epimorphism of modules on every algebraic space,
-which is more than the one shape this file proves.
+* `AlgebraicGeometry.Space.chartModuleReindex_sliceAssociatedModule`: the module `Mᵃ` on the slice
+  is the one on the small étale site of `T`.
+* `AlgebraicGeometry.Space.exists_sliceAssociatedModule_iso_of_isQuasicoherentOnSite`: essential
+  surjectivity of `M ↦ Mᵃ`.
+* `AlgebraicGeometry.Space.isZero_cechCohomology_of_isQuasicoherentOnSite`: the vanishing.
+* `AlgebraicGeometry.Space.surjective_val_app_of_epi_of_kernel_isCartesian`: surjectivity on the
+  sections over affine charts.
 
 ## References
 
@@ -117,14 +50,13 @@ which is more than the one shape this file proves.
 
 @[expose] public noncomputable section
 
-open CategoryTheory Opposite
+open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u v' u' w m
 
 namespace DCAG.SheafOfModules
 
-/-- Two sheaves of modules with the same underlying presheaf of modules are equal: the sheaf
-condition is a proposition. -/
+/-- Two sheaves of modules with the same presheaf of modules are equal. -/
 theorem eq_of_val_eq {C : Type u'} [Category.{v'} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} {M N : _root_.SheafOfModules.{m} R} (h : M.val = N.val) :
     M = N := by
@@ -143,9 +75,9 @@ variable (T : Scheme.{u}) (G : T.Modules) [G.IsQuasicoherent]
     {C : Type (u + 1)} [Category.{u} C] (toOver : C ⥤ Over T)
     {C' : Type (u + 1)} [Category.{u} C'] (v : C' ⥤ C)
 
-/-- **The restriction of the presheaf of modules `Gᵃ` along a functor of sites of schemes.**
-Reading `Gᵃ` on the source site, with the identity comparison of structure presheaves, gives
-`Gᵃ` formed at the composite functor to the schemes over `T`. -/
+omit [G.IsQuasicoherent] in
+/-- The restriction of the presheaf of modules `Gᵃ` along a functor `v` is `Gᵃ` formed with the
+composite of `v` and the functor to the schemes over `T`. -/
 theorem pushforward_associatedModulePresheaf :
     (PresheafOfModules.pushforward.{u}
         (𝟙 (v.op ⋙ structurePresheaf T toOver))).obj
@@ -153,11 +85,8 @@ theorem pushforward_associatedModulePresheaf :
       associatedModulePresheaf T G (v ⋙ toOver) :=
   rfl
 
-/-- **The presheaf of modules `Gᵃ` depends only on the functor to the schemes over `T`.**  Two
-equal functors give the same presheaf of modules, heterogeneously: the type
-`CategoryTheory.PresheafOfModules (structurePresheaf T _)` depends on the functor, so the
-statement cannot be a plain equality, and `Eq.mpr` on the structure presheaf is exactly what the
-consumers do not want to carry. -/
+omit [G.IsQuasicoherent] in
+/-- Equal functors to the schemes over `T` give the same presheaf of modules `Gᵃ`. -/
 theorem associatedModulePresheaf_heq_of_eq {w w' : C' ⥤ Over T} (hw : w = w') :
     HEq (associatedModulePresheaf T G w) (associatedModulePresheaf T G w') := by
   subst hw
@@ -170,21 +99,14 @@ namespace AlgebraicGeometry.SmallEtale
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : S.Modules) [F.IsQuasicoherent]
 
-/-- **`Fᵃ` on the small étale site of a scheme, read by its sections.**  The pullback-sections
-presheaf of modules of Tag 03DS on the small étale site, with the sheaf condition of Tag 03DT
-there; no sheafification occurs. -/
-def sectionsSheafOfModules : SheafOfModules.{u} (structureSheaf B S hS) :=
-  ⟨sectionsPresheafOfModules B S hS F, isSheaf_sectionsPresheafOfModules B S hS F⟩
-
-/-- **Stacks 070S (2) at the level of sheaves of modules.**  The associated module of a
-quasi-coherent `𝒪_S`-module on the small étale site of `S` — the pullback along the morphism of
-ringed sites `(S_étale, 𝒪) → (S_Zar, 𝒪_S)` — is the pullback-sections sheaf of Tag 03DS. -/
-def associatedModuleIsoSectionsSheafOfModules :
-    (associatedModule B S hS).obj F ≅ sectionsSheafOfModules B S hS F :=
-  (associatedModuleSheafificationIso B S hS).app F ≪≫
-    @asIso _ _ _ _ _ (isIso_sheafification_map_sectionsComparison B S hS F) ≪≫
-      (asIso ((PresheafOfModules.sheafificationAdjunction
-        (𝟙 (structureSheaf B S hS).obj)).counit)).app (sectionsSheafOfModules B S hS F)
+/-- The presheaf of abelian groups of `Fᵃ` on the small étale site of `S` is the presheaf of
+pullback sections of Stacks 03DS. -/
+def associatedModulePresheafIso' :
+    ((associatedModule B S hS).obj F).val.presheaf ≅
+      DCAG.Sites.associatedPresheaf S F (toOver B S hS) :=
+  (sheafToPresheaf (topology B S hS) AddCommGrpCat.{u}).mapIso
+    ((SheafOfModules.toSheaf (structureSheaf B S hS)).mapIso
+      (associatedModuleIsoSectionsSheaf B S hS F))
 
 end AlgebraicGeometry.SmallEtale
 
@@ -193,19 +115,18 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.1)
 
-/-- The two readings of the slice at a chart as a site of schemes over the chart's
-scheme agree. -/
+/-- The two functors from the small étale site of a chart to the schemes over its scheme are equal:
+the one through the slice, and the one through the small étale site of the scheme. -/
 theorem chartLocalization_comp_sliceToOver :
     (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).functor ⋙
       SmallEtale.sliceToOver B S hS X.1 W =
     (representedSmallEtaleEquivalence B S hS ((SmallEtale.toOver B S hS X.1).obj W)).functor ⋙
       _root_.AlgebraicGeometry.SmallEtale.toOver (associatedBigEtaleSite B) (chartScheme W)
         ((SmallEtale.toOver B S hS X.1).obj W).left.property :=
-  Functor.hext (fun _ => rfl) (fun _ _ _ => HEq.rfl)
+  Functor.hext (fun _ ↦ rfl) (fun _ _ _ ↦ HEq.rfl)
 
-/-- Reading a module on the slice at a chart across the comparison of Tag 04M0 restricts its
-presheaf of modules along the comparison functor, with the identity comparison of structure
-presheaves. -/
+/-- The presheaf of modules of a module on the slice at a chart, read on the small étale site of the
+chart, is the restriction along the comparison functor. -/
 theorem chartModuleReindexEquivalence_functor_obj_val
     (Q : SheafOfModules.{u} ((structureRingSheaf B S hS X).over W)) :
     ((chartModuleReindexEquivalence B S hS X W).functor.obj Q).val =
@@ -215,9 +136,8 @@ theorem chartModuleReindexEquivalence_functor_obj_val
             (SmallEtale.sliceToOver B S hS X.1 W)))).obj Q.val :=
   rfl
 
-/-- Reading a module on the small étale site of the scheme underlying an object of the big fppf
-site across the comparison with the small étale site of the represented algebraic space
-restricts its presheaf of modules along the comparison functor. -/
+/-- The presheaf of modules of a module on the small étale site of a scheme, read on that of the
+algebraic space it represents, is the restriction along the comparison functor. -/
 theorem representedSmallEtaleModuleEquivalence_functor_obj_val
     (U : BigFppfOver B S hS)
     (P : SheafOfModules.{u} (representedSchemeStructureSheaf B S hS U)) :
@@ -229,15 +149,8 @@ theorem representedSmallEtaleModuleEquivalence_functor_obj_val
               ((BigFppfOver.toScheme B S hS).obj U) U.left.property)))).obj P.val :=
   rfl
 
-/-- **The two constructions of `Gᵃ` at an étale chart agree.**  Reading the module `Gᵃ` of
-Tag 03DU formed on the slice of the small étale site of `X` at the chart `W` across the
-comparison of Tag 04M0 gives the pullback-sections sheaf of `G` on the small étale site of the
-chart's scheme, read across the comparison of the small étale site of the represented algebraic
-space with that of the scheme.
-
-Both are the presheaf of modules of Tag 03DS restricted along a functor to the schemes over the
-chart's scheme, and the two functors agree by
-`AlgebraicGeometry.Space.chartLocalization_comp_sliceToOver`. -/
+/-- On the small étale site of the chart `W`, the module `Gᵃ` of the slice at `W` is the module `Gᵃ`
+of the small étale site of the scheme of `W`. -/
 theorem chartModuleReindex_sliceAssociatedModule (G : (chartScheme W).Modules)
     [G.IsQuasicoherent] :
     (chartModuleReindexEquivalence B S hS X W).functor.obj
@@ -245,7 +158,7 @@ theorem chartModuleReindex_sliceAssociatedModule (G : (chartScheme W).Modules)
           (SmallEtale.isSheaf_sliceAssociatedPresheaf_of_isQuasicoherent B S hS X.1 W G)) =
       (representedSmallEtaleModuleEquivalence B S hS
           ((SmallEtale.toOver B S hS X.1).obj W)).functor.obj
-        (_root_.AlgebraicGeometry.SmallEtale.sectionsSheafOfModules (associatedBigEtaleSite B)
+        (_root_.AlgebraicGeometry.SmallEtale.associatedSectionsSheaf (associatedBigEtaleSite B)
           (chartScheme W) ((SmallEtale.toOver B S hS X.1).obj W).left.property G) := by
   refine DCAG.SheafOfModules.eq_of_val_eq
     ((chartModuleReindexEquivalence_functor_obj_val B S hS X W
@@ -262,24 +175,12 @@ theorem chartModuleReindex_sliceAssociatedModule (G : (chartScheme W).Modules)
         (representedSmallEtaleEquivalence B S hS
           ((SmallEtale.toOver B S hS X.1).obj W)).functor).symm.trans
       (representedSmallEtaleModuleEquivalence_functor_obj_val B S hS _
-        (_root_.AlgebraicGeometry.SmallEtale.sectionsSheafOfModules (associatedBigEtaleSite B)
+        (_root_.AlgebraicGeometry.SmallEtale.associatedSectionsSheaf (associatedBigEtaleSite B)
           (chartScheme W) ((SmallEtale.toOver B S hS X.1).obj W).left.property G)).symm))))
 
-/-- **The essential-surjectivity clause of Descent, Proposition 03DX (2) on the slice of the
-small étale site of an algebraic space at an affine chart, with no hypothesis.**
-
-The restriction of a quasi-coherent `𝒪_X`-module to the slice at an étale chart whose underlying
-scheme is affine is isomorphic to the module `Mᵃ` of [Stacks, Tag 03DU] of a quasi-coherent
-module on that scheme.  This is the hypothesis `hEss` of
-`AlgebraicGeometry.Space.SmallEtale.isCartesianOnAffineCharts_of_essSurj`, at one chart.
-
-The quasi-coherent module on the chart's scheme is the one produced by
-`AlgebraicGeometry.Space.exists_isQuasicoherent_iso_over_of_isAffine`; Tag 070S (2) turns the
-pullback description of its associated module on the small étale site of that scheme into the
-sections description, and
-`AlgebraicGeometry.Space.chartModuleReindex_sliceAssociatedModule` identifies that with the
-slice construction.  Reindexing along the comparison of Tag 04M0 is an equivalence of module
-categories, so the isomorphism descends. -/
+/-- The restriction of a quasi-coherent `𝒪_X`-module to the slice at an affine étale chart is
+isomorphic to the module `Mᵃ` of a quasi-coherent module `M` on the scheme of the chart.  This is
+the essential surjectivity in Stacks 03DX (2), on the slice. -/
 theorem exists_sliceAssociatedModule_iso_of_isQuasicoherentOnSite
     (K : Modules.{u, u} B S hS X.1 X.2) (hK : K.IsQuasicoherentOnSite)
     (hW : IsAffine (chartScheme W)) :
@@ -296,29 +197,48 @@ theorem exists_sliceAssociatedModule_iso_of_isQuasicoherentOnSite
   exact eqToIso (chartModuleReindex_sliceAssociatedModule B S hS X W G) ≪≫
     (representedSmallEtaleModuleEquivalence B S hS
         ((SmallEtale.toOver B S hS X.1).obj W)).functor.mapIso
-      (_root_.AlgebraicGeometry.SmallEtale.associatedModuleIsoSectionsSheafOfModules
+      (_root_.AlgebraicGeometry.SmallEtale.associatedModuleIsoSectionsSheaf
         (associatedBigEtaleSite B) (chartScheme W)
         ((SmallEtale.toOver B S hS X.1).obj W).left.property G).symm ≪≫ e
 
-/-- **The uniform form of Descent, Proposition 03DW on the small étale site of an algebraic
-space, with no hypothesis.**
+/-- Let `K` be a quasi-coherent `𝒪_F`-module and let `W` be an affine étale chart of `F`.  The Čech
+cohomology of `K` in positive degrees vanishes for every finite covering family of `W` by affine
+charts.  This is the vanishing in Stacks 03FJ on the small étale site of `F`. -/
+theorem isZero_cechCohomology_of_isQuasicoherentOnSite
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hF : IsAlgebraicSpace B S hS F}
+    (K : Modules.{u, u} B S hS F hF)
+    (hK : K.IsQuasicoherentOnSite) (W : SmallEtale B S hS F)
+    [IsAffine (chartScheme W)] (E : PreZeroHypercover.{u} W) (hfin : Finite E.I₀)
+    (haff : ∀ i, IsAffine (chartScheme (E.X i)))
+    (hcov : E.sieve₀ ∈ SmallEtale.topology B S hS F W)
+    [∀ (n : ℕ) (i : Fin (n + 1) → E.I₀),
+      HasProduct (fun a ↦ Over.mk (E.f (i a)))]
+    (p : ℕ) (hp : 0 < p) :
+    IsZero (DCAG.CechSite.cechCohomology E
+      ((sheafToPresheaf (SmallEtale.topology B S hS F) AddCommGrpCat.{u}).obj
+        ((SheafOfModules.toSheaf
+          (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).obj K))
+      p) :=
+  SmallEtale.isZero_cechCohomology_succ_of_essSurj_at B S hS F W ‹_› E hfin haff hcov K
+    (exists_sliceAssociatedModule_iso_of_isQuasicoherentOnSite B S hS ⟨F, hF⟩ W K hK ‹_›) p hp
 
-An epimorphism of `𝒪_X`-modules whose kernel is cartesian on affine charts is surjective on the
-sections over every affine étale chart.  This is
-`AlgebraicGeometry.Space.surjective_val_app_of_epi_of_kernel_isCartesian_of_essSurj` with its
-`hEss` discharged by
-`AlgebraicGeometry.Space.exists_sliceAssociatedModule_iso_of_isQuasicoherentOnSite`: a module
-cartesian on affine charts is quasi-coherent on the site, by
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_of_isCartesianOnAffineCharts`. -/
+/-- An epimorphism of `𝒪_X`-modules whose kernel is cartesian on affine charts is surjective on the
+sections over every affine étale chart.  This is Stacks 03DW for the first cohomology, on the small
+étale site of `X`. -/
 theorem surjective_val_app_of_epi_of_kernel_isCartesian
     {P Q : Modules.{u, u} B S hS X.1 X.2} (q : P ⟶ Q) (hq : Epi q)
     (hk : IsCartesianOnAffineCharts (CategoryTheory.Limits.kernel q))
     (V : SmallEtale B S hS X.1)
     (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
     Function.Surjective (q.val.app (op V)) :=
-  surjective_val_app_of_epi_of_kernel_isCartesian_of_essSurj (hF := X.2)
-    (fun Y hY K hK => exists_sliceAssociatedModule_iso_of_isQuasicoherentOnSite B S hS X Y K
-      (isQuasicoherentOnSite_of_isCartesianOnAffineCharts K hK) hY) q hq hk V hV
+  surjective_val_app_of_epi_of_kernel_isCartesian_univ (hF := X.2)
+    (fun K hK W hW E hfin haff hcov ↦
+      have : IsAffine (chartScheme W) := hW
+      have : HasFiniteLimits (Over W) := hasFiniteLimits_of_hasTerminal_and_pullbacks
+      isZero_cechCohomology_of_isQuasicoherentOnSite K
+        (isQuasicoherentOnSite_of_isCartesianOnAffineCharts K hK) W E hfin haff hcov 1
+        Nat.one_pos) q hq hk V hV
 
 end AlgebraicGeometry.Space
 

@@ -2,82 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/ProjectionFormula.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnconditional
+public import Preliminaries.Categories.Adjunction.ProjectionFormulaMap
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComparison
-public import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
-public import Preliminaries.SheavesOfModules.Duality.AffineProjectionFormula
 
 /-!
-# The derived projection-formula map on a ringed space
+# The derived projection morphism on a ringed space
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces, `E ∈ D(𝒪_X)` and
-`K ∈ D(𝒪_Y)`.  There is a canonical morphism
-
-`Rf_*E ⊗^L_{𝒪_Y} K ⟶ Rf_*(E ⊗^L_{𝒪_X} Lf^*K)`,
-
-the adjoint transpose of
-
-`Lf^*(Rf_*E ⊗^L_{𝒪_Y} K) ≅ Lf^*Rf_*E ⊗^L_{𝒪_X} Lf^*K ⟶ E ⊗^L_{𝒪_X} Lf^*K`,
-
-where the first map is the derived pullback-tensor comparison and the second is the counit of
-`Lf^* ⊣ Rf_*` tensored with the identity of `Lf^*K`.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. For `E` in `D(O_X)` and `K` in
+`D(O_Y)` there is a canonical morphism `Rf_* E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^* K)`. It corresponds to
+`Lf^*(Rf_* E ⊗^L K) ≅ Lf^* Rf_* E ⊗^L Lf^* K ⟶ E ⊗^L Lf^* K`, given by the counit of `Lf^* ⊣ Rf_*`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedProjectionFormula.PullbackTensorComparison`: the type of the
-  derived pullback-tensor comparison, a morphism of bifunctors
-  `(- ⊗^L_{𝒪_Y} -) ⋙ Lf^* ⟶ (Lf^* × Lf^*) ⋙ (- ⊗^L_{𝒪_X} -)`, and
-  `DCAG.Cohomology.DerivedProjectionFormula.pullbackTensorComparison`, the comparison of
-  Stacks 079U read at that type.
-* `DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap`: the derived
-  projection-formula morphism.
+* `DCAG.Cohomology.DerivedProjectionFormula.pullbackTensorComparison`: the morphism
+  `Lf^*(K ⊗^L L) ⟶ Lf^* K ⊗^L Lf^* L`.
+* `DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap`: the projection morphism.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap_eq`: the morphism is the
-  abstract adjunction-tensor morphism of
-  `CategoryTheory.adjunctionTensorMap` for `Lf^* ⊣ Rf_*`.
-* `DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap_natural_left` and
-  `DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap_natural_right`: the
-  morphism is natural in `E` and in `K`, for arbitrary derived modules and with no
-  finiteness or flatness hypothesis.
-
-## Implementation notes
-
-*The adjunction and the derived tensor products are the repository's own.*  The adjunction is
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction`, Stacks 079W for an
-arbitrary morphism of ringed spaces, and the two derived tensor products are
-`DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor` of Stacks 06YU at the ringed
-sites of opens of `X` and of `Y`.  All of the formal content of the construction is the
-abstract `CategoryTheory.adjunctionTensorMap`, which is stated for
-an adjunction `L ⊣ R` with binary functors on the two categories and a morphism of bifunctors
-`A ⋙ L ⟶ (L × L) ⋙ B`; the declarations below are its instance at `Lf^* ⊣ Rf_*`, so nothing
-is reproved here.
-
-*The pullback-tensor comparison is the repository's own.*  The comparison
-`Lf^*(K ⊗^L L) ⟶ Lf^*K ⊗^L Lf^*L` of bifunctors on `D(𝒪_Y) × D(𝒪_Y)` is Stacks 079U, and it
-is `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso`, the descent of the
-value on K-flat representatives along the two K-flat localizations of `D(𝒪_Y)`.  It is the
-bifunctorial statement and not merely a family of isomorphisms, which is what the
-construction needs: it evaluates the comparison at the pair `(Rf_*E, K)`, whose left entry is
-an arbitrary object of `D(𝒪_Y)`.
-
-*The four sheafification binders.*  `HasSheafify` and `WEqualsLocallyBijective` for
-`AddCommGrpCat.{u}` on the two sites of opens are the binders the derived tensor product of
-Stacks 06YU is stated under.  Both are `Prop`s and both are inhabited for every ringed space,
-by `DCAG.AssociatedSheaf.hasModuleSheafify` and
-`DCAG.AssociatedSheaf.moduleSheafifyWEqualsLocallyBijective`, so they are not a weakening.
+* `DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap_natural_left`,
+  `DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap_natural_right`: it is natural in
+  `E` and in `K`.
 
 ## References
 
 * [Stacks Project, Tag 0B53](https://stacks.math.columbia.edu/tag/0B53)
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 -/
 
 @[expose] public section
@@ -144,9 +98,8 @@ variable [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The derived pullback-tensor comparison of Stacks 079U, as a morphism of bifunctors on
-`D(𝒪_Y) × D(𝒪_Y)`: a map `Lf^*(K ⊗^L_{𝒪_Y} L) ⟶ Lf^*K ⊗^L_{𝒪_X} Lf^*L` natural in `K` and
-in `L`. -/
+/-- The type of natural morphisms `Lf^*(K ⊗^L L) ⟶ Lf^* K ⊗^L Lf^* L`. It is reducible since it only
+abbreviates a type of natural transformations. -/
 abbrev PullbackTensorComparison :=
   Functor.uncurry.obj
       (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf) ⋙
@@ -156,20 +109,15 @@ abbrev PullbackTensorComparison :=
       Functor.uncurry.obj
         (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf)
 
-/-- **The derived pullback-tensor comparison of Stacks 079U**, as a morphism of bifunctors on
-`D(𝒪_Y) × D(𝒪_Y)`: the canonical isomorphism
-`Lf^*(K ⊗^L_{𝒪_Y} L) ≅ Lf^*K ⊗^L_{𝒪_X} Lf^*L`, read as a morphism. -/
+/-- The canonical morphism `Lf^*(K ⊗^L L) ⟶ Lf^* K ⊗^L Lf^* L`, natural in `K` and `L`. It is
+reducible since it only abbreviates a component of `derivedPullbackTensorIso`. -/
 abbrev pullbackTensorComparison : PullbackTensorComparison f :=
   (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso f).hom
 
-/-- **The derived projection-formula morphism**
-`Rf_*E ⊗^L_{𝒪_Y} K ⟶ Rf_*(E ⊗^L_{𝒪_X} Lf^*K)`: the adjoint transpose of the derived
-pullback-tensor comparison of Stacks 079U followed by the counit of `Lf^* ⊣ Rf_*` in the left
-tensor factor.  It is defined for an arbitrary morphism of ringed spaces and arbitrary
-`E ∈ D(𝒪_X)` and `K ∈ D(𝒪_Y)`, with no finiteness or flatness hypothesis, as in the source.
-Its counterpart on the quasi-coherent derived categories of a morphism of schemes, with the
-tensor factors in the order of Stacks 08EU, is `DCAG.Duality.projectionFormulaMap`. -/
-@[stacks 0B53 "the map, for an arbitrary morphism of ringed spaces"]
+/-- Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. For `E` in `D(O_X)` and `K` in
+`D(O_Y)`, this is the canonical morphism `Rf_* E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^* K)`. See
+[Stacks, Tag 0B53]. -/
+@[stacks 0B53 "the morphism"]
 def projectionFormulaMap
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) :
@@ -202,7 +150,7 @@ theorem projectionFormulaMap_eq
   rfl
 
 /-- The derived projection-formula morphism is natural in the derived module on the source. -/
-@[stacks 0B53 "naturality in the source complex"]
+@[stacks 0B53 "natural in the first variable"]
 theorem projectionFormulaMap_natural_left
     {E E' : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))}
     (e : E ⟶ E')
@@ -221,7 +169,7 @@ theorem projectionFormulaMap_natural_left
     (pullbackTensorComparison f) e K
 
 /-- The derived projection-formula morphism is natural in the derived module on the target. -/
-@[stacks 0B53 "naturality in the target complex"]
+@[stacks 0B53 "natural in the second variable"]
 theorem projectionFormulaMap_natural_right
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
     {K K' : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))}

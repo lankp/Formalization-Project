@@ -2,44 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/TwistedDirectSums.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Divisors.TwistDegreeOne
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.GlobalSections
+public import Preliminaries.CohomologyOfSheaves.DerivedCategory.CohomologyPresheafSheafification
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.LerayForDerivedSections
+public import Preliminaries.CohomologyOfSheaves.RingedSpace.DerivedPushforward
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.CohomologyOfSheaves.ToRingedSite
+public import Preliminaries.DerivedCategories.DerivedAcyclic.BoundedBelowComparison
+public import Preliminaries.DerivedCategories.DerivedCategory.PostcomposedTotalRightDerived
 public import Preliminaries.DerivedCategories.DerivedGlobalSections
+public import Preliminaries.DerivedCategories.Duality.DerivedAmplitude.UpperBounds
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationHomology
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
+public import Preliminaries.ModulesOnSites.Sheaf.UngradedAlgebras
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.CohomologyOfSchemes.AlgebraicGeometry.Cohomology.UniformVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.Coherent.AffineDiagonal
+public import SchemeTheory.CohomologyOfSchemes.CoherentDevissage.Ideals
+public import SchemeTheory.CohomologyOfSchemes.DerivedSections
+public import SchemeTheory.CohomologyOfSchemes.TotalDirectImage.PreimageSectionsVanishing
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
+public import SchemeTheory.Divisors.AlgebraicGeometry.Blowup.Basic
+public import SchemeTheory.Divisors.TwistDegreeOne
+public import SchemeTheory.LimitsOfSchemes.BaseChangeVanishing
+public import SchemeTheory.LimitsOfSchemes.CohomologyLinear
 public import SchemeTheory.LimitsOfSchemes.EilenbergWattsHypotheses
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasiCompactCoproductSections
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.MoreOnFlatness.PureModules.Purity
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
+public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
 
 /-!
-# Direct sums of a sheaf with no higher cohomology
+# The twisting sheaves on an affine blowup
 
-Let `X` be a quasi-compact quasi-separated scheme and let `ℱ` be an `𝒪_X`-module whose
-cohomology vanishes in positive degrees. Cohomology of such an `X` commutes with arbitrary
-direct sums, so the same vanishing holds for `⨁_{j ∈ J} ℱ`, and therefore every such direct sum
-is right acyclic for `Γ(X, -)`, with global sections `⨁_{j ∈ J} Γ(X, ℱ)`.
+Let `I` be an ideal of a ring `A`. The blowup of `Spec A` in `I` is quasi-separated, and it carries
+the twisting sheaves `𝒪(q)`.
 
-On the blowup `X = Proj(⨁_{n ≥ 0} Iⁿ)` of an affine scheme `Spec A` in an ideal `I` this applies
-to the twists `𝒪_X(q)`: for `q` above the threshold of [Stacks, Tag 0AG7] the twist has no
-higher cohomology, so every direct sum of copies of `𝒪_X(q)` is right acyclic for `Γ(X, -)`, and
-the identification of [Stacks, Tag 0AG6] turns the resulting module of sections into a direct
-sum of copies of `Iⁿ`.
+## Main definitions
 
-## Implementation notes
-
-The vanishing hypothesis is stated for the `ℤ`-indexed `CategoryTheory.Functor.rightDerivedPlus`,
-which is the indexing `CategoryTheory.Functor.rightAcyclic` is defined against, while the
-preservation of direct sums is available for the `ℕ`-indexed
-`CategoryTheory.Functor.rightDerived`; `DCAG.DerivedIndexing.rightDerivedIso` carries the
-statement between the two.
-
-The two topological hypotheses of the direct-sum theorem are already discharged for a scheme, so
-quasi-compactness and quasi-separatedness of the space are the only hypotheses here. For the
-affine blowup both are available: quasi-compactness because the blowup of a Noetherian affine
-scheme is proper over its base, and quasi-separatedness because it is separated over an affine
-base.
+* `DCAG.Blowup.blowUpTwist`: the twisting sheaf `𝒪(q)` on the blowup.
 
 ## References
 
@@ -52,23 +60,19 @@ base.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
-open AlgebraicGeometry DCAG.AlgebraicGeometry.TopDegreeBaseChange
+open AlgebraicGeometry
 
 universe u
 
 namespace DCAG.Blowup
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
 variable {A : Type u} [CommRing A] (I : Ideal A)
 
-/-- **The affine blowup is quasi-separated**: it is separated over an affine, hence
-quasi-separated, base. -/
+/-- The blowup of an affine scheme is quasi-separated. -/
 instance quasiSeparatedSpace_blowUpSpec : QuasiSeparatedSpace (blowUpSpec I) :=
   quasiSeparatedSpace_of_quasiSeparated (toSpec I)
 
-/-- The twist `𝒪_X(q)` on the affine blowup `X = Proj(⨁_{n ≥ 0} Iⁿ)`, with its type declared at
-`X.Modules`. -/
+/-- The twisting sheaf `𝒪(q)` on the blowup of `Spec A` in `I`. -/
 abbrev blowUpTwist (q : ℤ) : (blowUpSpec I).Modules :=
   AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf (reesGrading I) q
 

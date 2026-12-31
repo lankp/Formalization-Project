@@ -75,6 +75,14 @@ lemma extensionTensorLeft_tmul (a : P.Ring) (r : R) :
     extensionTensorLeft P (a ⊗ₜ[k] r) = algebraMap P.Ring R a ⊗ₜ[k] r :=
   rfl
 
+/-- The square of `A → A ⊗[k] R` and `R → R ⊗[k] R` is a pushout square. -/
+lemma isPushout_extensionTensorLeft :
+    IsPushout
+      (CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R))
+      (CommRingCat.ofHom (algebraMap P.Ring R)) (CommRingCat.ofHom (extensionTensorLeft P))
+      (CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R)) :=
+  CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R)
+
 /-- For a presentation `A → R` of `k`-algebras, the composite `A ⊗[k] A → A ⊗[k] R → R ⊗[k] R` is
 the tensor square of `A → R`. -/
 lemma extensionTensorLeft_comp_extensionTensorRight :
@@ -88,6 +96,16 @@ lemma extensionTensorLeft_comp_extensionTensorRight :
 surjective. -/
 lemma extensionTensorRight_surjective : Function.Surjective (extensionTensorRight P) :=
   TensorProduct.map_surjective Function.surjective_id P.algebraMap_surjective
+
+/-- For a presentation `A → R` of `k`-algebras, the homomorphism `A ⊗[k] A → A ⊗[k] R` is the base
+change of `A → R` along the second inclusion `A → A ⊗[k] A`. -/
+lemma isPushout_extensionTensorRight :
+    IsPushout (CommRingCat.ofHom
+        (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := P.Ring)).toRingHom)
+      (CommRingCat.ofHom (algebraMap P.Ring R)) (CommRingCat.ofHom (extensionTensorRight P))
+      (CommRingCat.ofHom
+        (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := R)).toRingHom) :=
+  CommRingCat.isPushout_includeRight_map k P.Ring (IsScalarTower.toAlgHom k P.Ring R)
 
 /-- The ring `R` as a module over `A ⊗[k] R`, for an extension `A → R`: `A` acts through
 `A → R` and `R` by multiplication. -/
@@ -145,9 +163,9 @@ def extensionBarResolution [Module.Projective k P.Ring] :
   quasiIso := by
     have := quasiIso_extendScalars_map_barResolutionAugmentation
       (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := P.Ring)).toRingHom
-      (IsScalarTower.toAlgHom k P.Ring R).toRingHom (extensionTensorRight P)
+      (algebraMap P.Ring R) (extensionTensorRight P)
       (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := R)).toRingHom
-      (CommRingCat.isPushout_includeRight_map k P.Ring (IsScalarTower.toAlgHom k P.Ring R))
+      (isPushout_extensionTensorRight P)
       (diagonalModule k P.Ring)
     exact (quasiIso_iff_comp_right _ _).2 this
 

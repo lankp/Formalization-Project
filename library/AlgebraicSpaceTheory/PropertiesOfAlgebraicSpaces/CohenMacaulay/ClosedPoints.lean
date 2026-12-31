@@ -146,7 +146,7 @@ theorem isOpen_isCohenMacaulayAt (hf : IsLocallyOfFiniteType B S hS f.hom) :
   obtain ⟨g, hg⟩ := exists_locallyOfFiniteType hf ha
   have hN := hasEtaleLocalProperty_isLocallyNoetherian hf
   have h (y) := isCohenMacaulayAt_iff_of_chartPoint hN ha (chartPoint_pointsToScheme B S hS U a y)
-  refine ⟨_, ?_, isOpenMap_pointsMap_of_etale B S hS X.2 U a ha _
+  refine ⟨_, ?_, AlgebraicGeometry.Space.isOpenMap_pointsMap_of_presheafEtale B S hS a ha _
     ((isOpen_isMaximalCohenMacaulay_stalk g).preimage (schemePointsHomeomorph B S hS U).continuous),
     ⟨y, (h y).1 hx, rfl⟩⟩
   rintro _ ⟨z, hz, rfl⟩
@@ -187,7 +187,7 @@ theorem isGreatest_localRingDepth_dimension [Nonempty (Pts X)] (hX : IsDecentSpa
   · obtain ⟨U, a, hU, hs, ha⟩ :=
       (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hXc
     replace ha := (isEtale_iff_presheaf_of_yoneda B S hS a).1 ha
-    have hs := (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U a).1 hs
+    have hs := (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U a).1 hs
     obtain ⟨g, hg⟩ := exists_locallyOfFiniteType hf ha
     have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) :=
       LocallyOfFiniteType.isLocallyNoetherian g

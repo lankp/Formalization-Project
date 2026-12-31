@@ -2,41 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Coherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.Coherent.Basic
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Module
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Pseudo-coherence over Noetherian and coherent rings
+# Pseudo-coherence over Noetherian rings
 
-Let `R` be a ring and let `K` be an object of the derived category `D(R)`. When `R` is
-Noetherian, `m`-pseudo-coherence of `K` says exactly that the cohomology of `K` vanishes in all
-sufficiently large degrees and that `Hⁱ(K)` is a finite `R`-module for every `i ≥ m`;
-pseudo-coherence says the same with finiteness in every degree; and a module is pseudo-coherent
-exactly when it is finite. When `R` is a coherent commutative ring and the cohomology of `K`
-vanishes in all sufficiently large degrees, `m`-pseudo-coherence says exactly that `Hᵐ(K)` is
-finite and `Hⁱ(K)` is coherent — equivalently finitely presented — for every `i > m`, and
-pseudo-coherence says exactly that every cohomology module of `K` is coherent.
+An object of `D(R)`, for `R` Noetherian, is pseudo-coherent if and only if its cohomology is bounded
+above and finite in every degree ([stacks 066E]).
 
 ## Main results
 
 * `DCAG.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology`: the three
   Noetherian characterizations of pseudo-coherence, Stacks 066E.
-
-## Implementation notes
-
-Complexes are represented by objects of the derived category, and membership in the
-bounded-above derived category is expressed by eventual vanishing of the homology objects.
-In both characterizations the interesting direction is reduced to Stacks 066B, so the work is
-to show that each individual cohomology module is pseudo-coherent in the relevant degree. That
-is done once, by a syzygy induction over a class of modules which consists of finite modules
-and is closed under kernels of finite free covers: finite modules over a Noetherian ring for
-Stacks 066E, coherent modules over a coherent ring for Stacks 0EWZ. Rings are commutative in
-Stacks 0EWZ, following the convention of Stacks 05CX.
 
 ## References
 
@@ -48,12 +30,8 @@ Stacks 0EWZ, following the convention of Stacks 05CX.
 
 -- Needed so that the `singleFunctor` and `HomologicalComplex.sc` normalisations below close
 -- by `rfl`.
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory CategoryTheory.Limits
 
--- We use the standard construction of the derived category of an abelian category, which
--- supplies the triangulated structure and the cohomology functors `Hⁱ`.
 attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.PseudoCoherence
@@ -104,7 +82,7 @@ private theorem modulePseudoCoherentFrom_neg_natCast {R : Type u} [Ring R] [Smal
     have hS : S.ShortExact := ⟨ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel p)⟩
     apply _root_.PseudoCoherence.isPseudoCoherent_of_distinguished_one (-(↑(n + 1)))
       hS.singleTriangle hS.singleTriangle_distinguished
-    · rw [show -(↑(n + 1) : ℤ) + 1 = -(n : ℤ) by omega]
+    · rw [show -(↑(n + 1) : ℤ) + 1 = -(n : ℤ) by lia]
       exact ih (kernel p) (hkernel M N p hM hNfin hNfree)
     · exact modulePseudoCoherentFrom_finiteFree N _
 
@@ -115,7 +93,7 @@ private theorem modulePseudoCoherentFrom_of_pos {R : Type u} [Ring R]
     IsModulePseudoCoherentFrom (R := R) M m :=
   isPseudoCoherentFrom_of_homology_isZero
     ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj (ModuleCat.of R M)) m
-    fun i hi => DerivedCategory.isZero_of_isLE _ 0 i (by omega)
+    fun i hi ↦ DerivedCategory.isZero_of_isLE _ 0 i (by lia)
 
 /-- An object with bounded-above cohomology is `n`-pseudo-coherent as soon as `Hⁱ` is
 `(n - i)`-pseudo-coherent for every `i ≥ n`; below `n` this is automatic. -/
@@ -126,10 +104,10 @@ private theorem pseudoCoherentFrom_of_forall_le {R : Type u} [Ring R] [Small.{v}
     (n : ℤ) (h : ∀ i : ℤ, n ≤ i → IsModulePseudoCoherentFrom (R := R)
       ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj K) (n - i)) :
     IsPseudoCoherentFrom K n :=
-  (pseudoCoherentFrom_and_pseudoCoherent_of_boundedAbove_cohomology K hK).1 n fun i => by
+  (pseudoCoherentFrom_and_pseudoCoherent_of_boundedAbove_cohomology K hK).1 n fun i ↦ by
     by_cases hi : n ≤ i
     · exact h i hi
-    · exact modulePseudoCoherentFrom_of_pos _ (n - i) (by omega)
+    · exact modulePseudoCoherentFrom_of_pos _ (n - i) (by lia)
 
 /-- The target of an epimorphism from a finite module is finite. -/
 private theorem finite_of_epi {R : Type u} [Ring R] {A B : ModuleCat.{v} R}
@@ -144,11 +122,8 @@ private theorem finite_of_mono {R : Type u} [Ring R] [IsNoetherianRing R] {A B :
 /-! ### Pseudo-coherence over a Noetherian ring -/
 
 /-- Over a Noetherian ring, the cohomology of a cochain complex in a degree whose term is
-finite is finite.
-
-Published rather than sealed: five further modules had each re-declared this, and this is the
-most general of the six statements -- the others all assume `CommRing`. -/
-public theorem finite_homology_of_finite_X {R : Type u} [Ring R] [IsNoetherianRing R]
+finite is finite. -/
+theorem finite_homology_of_finite_X {R : Type u} [Ring R] [IsNoetherianRing R]
     (E : CochainComplex (ModuleCat.{v} R) ℤ) (i : ℤ) [Module.Finite R (E.X i)] :
     Module.Finite R
       ((HomologicalComplex.homologyFunctor (ModuleCat.{v} R)
@@ -170,19 +145,18 @@ private theorem finite_homology_of_isBoundedFiniteFree {R : Type u} [Ring R]
   exact Module.Finite.equiv (bridgeIso E i).symm.toLinearEquiv
 
 /-- Over a Noetherian ring, a finite module is `(-n)`-pseudo-coherent for every natural number
-`n`: the syzygies of a finite module are finite. -/
-@[sga "6 I 5.0" "partial"]
+`n`: the syzygies of a finite module are finite. See also [SGA, 6 I 5.0]. -/
 private theorem modulePseudoCoherentFrom_neg_natCast_of_finite {R : Type u} [Ring R]
     [IsNoetherianRing R] [Small.{v} R] (n : ℕ) (M : ModuleCat.{v} R) [Module.Finite R M] :
     IsModulePseudoCoherentFrom (R := R) M (-(n : ℤ)) := by
-  refine modulePseudoCoherentFrom_neg_natCast (Q := fun N => Module.Finite R N)
-    (fun _ h => h) ?_ n M inferInstance
+  refine modulePseudoCoherentFrom_neg_natCast (Q := fun N ↦ Module.Finite R N)
+    (fun _ h ↦ h) ?_ n M inferInstance
   intro _ N p _ hN _
   have := hN
   exact finite_of_mono (kernel.ι p)
 
-/-- Over a Noetherian ring, a module is pseudo-coherent exactly when it is finite. -/
-@[sga "6 I 5.0" "more general"]
+/-- Over a Noetherian ring, a module is pseudo-coherent exactly when it is finite. See also
+[SGA, 6 I 5.0]. -/
 private theorem modulePseudoCoherent_iff_finite {R : Type u} [Ring R] [IsNoetherianRing R]
     [Small.{v} R] (M : Type v) [AddCommGroup M] [Module R M] :
     IsModulePseudoCoherent (R := R) M ↔ Module.Finite R M := by
@@ -194,9 +168,9 @@ private theorem modulePseudoCoherent_iff_finite {R : Type u} [Ring R] [IsNoether
   · intro hM
     have := hM
     refine (pseudoCoherent_iff_all ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj
-      (ModuleCat.of R M))).2 fun m => ?_
+      (ModuleCat.of R M))).2 fun m ↦ ?_
     exact IsPseudoCoherentFrom.mono
-      (modulePseudoCoherentFrom_neg_natCast_of_finite (-m).toNat (ModuleCat.of R M)) (by omega)
+      (modulePseudoCoherentFrom_neg_natCast_of_finite (-m).toNat (ModuleCat.of R M)) (by lia)
 
 /-- Over a Noetherian ring, pseudo-coherence from degree `n` means bounded-above cohomology which
 is finite in degrees at least `n`. -/
@@ -227,14 +201,14 @@ private theorem pseudoCoherentFrom_iff_boundedAbove_finite_homology_of_noetheria
         exact Module.Finite.equiv
           (asIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map α)).toLinearEquiv
   · rintro ⟨hbounded, hfinite⟩
-    refine pseudoCoherentFrom_of_forall_le K hbounded n fun i hi => ?_
+    refine pseudoCoherentFrom_of_forall_le K hbounded n fun i hi ↦ ?_
     have hp := (modulePseudoCoherent_iff_finite (R := R)
       ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj K)).2 (hfinite i hi)
     exact (pseudoCoherent_iff_all
       ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj
         ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj K))).1 hp (n - i)
 
-/-- **Stacks 066E.** Over a Noetherian ring, pseudo-coherence from degree `m` means
+/-- Stacks 066E. Over a Noetherian ring, pseudo-coherence from degree `m` means
 bounded-above finite homology in degrees at least `m`; pseudo-coherence means bounded-above
 finite homology in all degrees; and pseudo-coherence of a module is equivalent to its
 finiteness. -/

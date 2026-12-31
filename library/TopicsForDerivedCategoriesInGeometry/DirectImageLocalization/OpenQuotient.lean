@@ -60,8 +60,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback isClosedUnderIsomorphisms_dbCohSupported
 
@@ -82,7 +80,7 @@ theorem exists_dbCohSupported_inter_fac (hW : IsNoetherianSpace W) {Z T : Set (P
     noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS W.1 W.2 hW.1 hW.2.2
   obtain ⟨⟨⟨m, hm⟩, -⟩, -⟩ := (BaseChange.dbCoh_iff_of_isNoetherian hW k).1 hk.1
   obtain ⟨I, u, hI, hu, h⟩ := exists_isPerfect_comp_tensor_eq_zero_of_cohomologySupportedOn
-    B S hS W hW.1 hW.2.1 T hT (TopologicalSpace.NoetherianSpace.isCompact _) ha.1.1.2 hk.1.1.2 δ
+    B S hS W hW.1 hW.2.1 T hT (TopologicalSpace.NoetherianSpace.isCompact _) hk.1.1.2 δ
     ((cohomologySupportedOn_iff_supp_subset W T k).2 hk.2) (.inr ⟨ha.1.2, m, hm⟩)
   obtain ⟨C, v, w, hC⟩ := distinguished_cocone_triangle u
   have hCp : Perf W C := (Perf W).ext_of_isTriangulatedClosed₃ _ hC hI (isPerfect_unit W)

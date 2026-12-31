@@ -2,90 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/TensorUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensor
 public import Preliminaries.CohomologyOfSheaves.KFlat.Defs
+public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensor
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorSingleSecondFactor
-public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorBoundedAbove
-import Preliminaries.Tags.StacksAttribute
 
-/-! # Tensoring with the structure sheaf on a ringed site
+/-!
+# The structure sheaf is the unit of the tensor product
 
-Let `(C, O)` be a ringed site. The structure sheaf, viewed as a sheaf of modules over itself,
-is the unit of the tensor product of Stacks 06YM: `F ⊗_O O ≅ F` naturally in `F`. This file
-records that isomorphism and the three consequences a derived-category client needs: the
-termwise complex `p ↦ K^p ⊗_O O` is `K`, the complex `O[0]` is K-flat, and the total tensor
-complex `Tot(K ⊗_O O[0])` is `K`.
+Let `(C, O)` be a ringed site.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.sheafTensorUnitNatIso`: `- ⊗_O O ≅ id`, the right unitor read off the
-  bifunctor `DCAG.SheafOfModules.Tensor.sheafTensor`.
-* `DCAG.SheafOfModules.rowComplexUnitIso`: the termwise complex `p ↦ K^p ⊗_O O` is `K`.
-* `DCAG.SheafOfModules.tensorComplexUnitIso`: `Tot(K ⊗_O O[0]) ≅ K`.
-* `DCAG.SheafOfModules.sheafTensorUnitNatIsoFreeSections`,
-  `DCAG.SheafOfModules.rowComplexUnitIsoFreeSections` and
-  `DCAG.SheafOfModules.tensorComplexUnitIsoFreeSections`: the same three isomorphisms with the
-  universe of the sections free.
+* `DCAG.SheafOfModules.sheafTensorUnitNatIsoFreeSections`: the isomorphism `F ⊗ O ≅ F`, natural in
+  the sheaf of modules `F`.
+* `DCAG.SheafOfModules.tensorComplexUnitIsoFreeSections`: the isomorphism `K ⊗ O[0] ≅ K` for a
+  complex `K`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.isKFlat_single_unit`: the structure sheaf placed in degree zero is a
-  K-flat complex.
+* `DCAG.SheafOfModules.isKFlat_single_unit`: the complex `O[0]` is K-flat.
 
 ## Implementation notes
 
-Nothing here is new mathematics; the point is to connect two existing constructions. The
-monoidal structure on `Mod(O)` whose curried tensor product *is*
-  `DCAG.SheafOfModules.Tensor.sheafTensor`
-and whose unit *is* `SheafOfModules.unit` is
-`SheafOfModules.monoidalCategorySheafTensor`, and
-`SheafOfModules.curriedTensor_sheafTensor` and `SheafOfModules.tensorUnit_sheafTensor` are the
-two equalities that let Mathlib's `rightUnitorNatIso` be read as a statement about
-`sheafTensor`. So `sheafTensorUnitNatIso` is `rightUnitorNatIso` transported along an
-`eqToIso` between two functors that are *equal*, not merely isomorphic.
-
-K-flatness of `O[0]` is then `CochainComplex.KFlatBifunctor.kFlat_single_of_exact` (the base
-case of Stacks 06YQ), whose hypothesis is that the termwise complex against `O` carries acyclic
-complexes to acyclic complexes — which `rowComplexUnitIso` turns into a tautology. Going
-through that lemma rather than through flatness of `O` and the bounded-above criterion avoids
-needing the flatness of the unit as a separate input.
-
-`tensorComplexUnitIso` is `CochainComplex.KFlatBifunctor.totalSingleIso`, the single-row
-comparison for an arbitrary additive bifunctor, specialised to `⊗_O`; no total-complex
-bookkeeping is redone here.
-
-**Universes.** `sheafTensorUnitNatIso` reads the unitor off the re-seated monoidal structure of
-`library/Preliminaries/ModulesOnSites/Sheaf/MonoidalSheafTensor.lean`, which needs the
-sections of the structure sheaf in `max u v`, `u` and `v` being the object and morphism
-universes of the site: that structure is localized along sheafification from the monoidal
-structure on presheaves of modules, and the monoidality of the localizing class is proved there
-through the internal hom, which lives in `max u v`.
-
-The unit law itself does **not** need the localization, and
-`sheafTensorUnitNatIsoFreeSections` states it at a free sections universe `w`: the value of
-`- ⊗_O O` at `F` is the sheafification of `F.val ⊗_{pre} O`, the right unitor of *presheaves* of
-modules identifies `F.val ⊗_{pre} O` with `F.val`, and the counit of the sheafification
-adjunction identifies the sheafification of `F.val` with `F`. Both of those are available at a
-free `w` (`DCAG.SheafOfModules.Tensor.ringSheafPresheafMonoidalCategory` and the counit of
-`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`, the sealed sheafification that
-`DCAG.SheafOfModules.Tensor.sheafTensor` ends with), and so are
-`DCAG.SheafOfModules.Tensor.sheafTensor` and the K-flatness predicate. The free-universe forms
-are what the Tor-amplitude development consumes; `isKFlat_single_unit` is stated at the free
-universe outright, there being no monoidal-structure form of it to keep.
-
-DEDUP OWED: `DCAG.SheafOfModules.tensorSheafUnitRightIso`
-(`library/Preliminaries/ModulesOnSites/Sheaf/TensorUnitSections.lean`) is the same
-isomorphism at the `structureSheaf` spelling of the sheaf of rings, also at a free sections
-universe and with formulas on local sections; the two should be merged onto one declaration.
-`SheafOfModules.rightUnitor_sheafTensor_eq`
-(`library/Preliminaries/ModulesOnSites/Sheaf/MonoidalSheafTensorUnitors.lean`) identifies it
-with the re-seated unitor, hence with `sheafTensorUnitNatIso`, at `w = max u v`; that is the
-comparison the merge needs, and it is why the two isomorphisms here are not two different
-unitors.
+The declarations without the suffix `FreeSections` use the monoidal structure on sheaves of modules
+and need sections in the universe `max u v` of the site. Those with it hold for every universe.
 
 ## References
 
@@ -107,11 +52,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 attribute [local instance] _root_.SheafOfModules.monoidalCategorySheafTensor
 
-/-- Tensoring on the right with the structure sheaf is, as a functor, the right-unitor functor
-of the monoidal structure on `Mod(O)` re-seated on `DCAG.SheafOfModules.Tensor.sheafTensor`. The
-  two sides
-are equal, not merely isomorphic, by
-`SheafOfModules.curriedTensor_sheafTensor` and `SheafOfModules.tensorUnit_sheafTensor`. -/
+/-- The functor `- ⊗ O` is the tensor product with the unit of the monoidal structure. -/
 lemma sheafTensor_flip_obj_unit_eq :
     (DCAG.SheafOfModules.Tensor.sheafTensor R).flip.obj
         (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf R)) =
@@ -120,8 +61,7 @@ lemma sheafTensor_flip_obj_unit_eq :
   rw [← _root_.SheafOfModules.curriedTensor_sheafTensor R,
     ← _root_.SheafOfModules.tensorUnit_sheafTensor R]
 
-/-- **The structure sheaf is the unit of `⊗_O`:** `F ⊗_O O ≅ F`, naturally in the sheaf of
-modules `F`. -/
+/-- The isomorphism `F ⊗ O ≅ F`, natural in the sheaf of modules `F`. -/
 def sheafTensorUnitNatIso :
     (DCAG.SheafOfModules.Tensor.sheafTensor R).flip.obj
         (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf R)) ≅
@@ -137,7 +77,7 @@ variable [(DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, max u v, max u v} R)
       (ComplexShape.up ℤ)]
 
 open CochainComplex.KFlatBifunctor in
-/-- The termwise complex `p ↦ K^p ⊗_O O` is `K`. -/
+/-- The complex `p ↦ K^p ⊗ O` is `K`. -/
 def rowComplexUnitIso
     (K : CochainComplex (_root_.SheafOfModules.{max u v}
       (DCAG.SheafOfModules.Tensor.ringSheaf R)) ℤ) :
@@ -146,10 +86,7 @@ def rowComplexUnitIso
   (NatIso.mapHomologicalComplex (sheafTensorUnitNatIso R) (ComplexShape.up ℤ)).app K ≪≫
     (Functor.mapHomologicalComplexIdIso _ (ComplexShape.up ℤ)).app K
 
-/-- **The total tensor complex of `K` with the structure sheaf in degree zero is `K`.** The
-double complex is concentrated in the row zero, where it is the termwise complex
-(`CochainComplex.KFlatBifunctor.totalSingleIso`), and that termwise complex is `K` by
-`rowComplexUnitIso`. -/
+/-- The isomorphism `K ⊗ O[0] ≅ K` for a complex `K`. -/
 def tensorComplexUnitIso
     (K : CochainComplex (_root_.SheafOfModules.{max u v}
       (DCAG.SheafOfModules.Tensor.ringSheaf R)) ℤ) :
@@ -169,13 +106,7 @@ variable (S : Sheaf J CommRingCat.{w}) [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] DCAG.SheafOfModules.Tensor.ringSheafPresheafMonoidalCategory
 
-/-- **The structure sheaf is the unit of `⊗_O`, at one sheaf of modules and with the universe of
-the sections free:** `F ⊗_O O ≅ F`.
-
-`F ⊗_O O` is the sheafification of `F.val ⊗_{pre} O`, which is `F.val` by the right unitor of
-presheaves of modules, and the sheafification of `F.val` is `F` by the counit of the
-sheafification adjunction. Neither step uses the monoidal structure on sheaves of modules, which
-is where the pin `w = max u v` of `DCAG.SheafOfModules.sheafTensorUnitNatIso` comes from. -/
+/-- The isomorphism `F ⊗ O ≅ F`, for sections in an arbitrary universe. -/
 def sheafTensorUnitIsoFreeSections
     (F : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf S)) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor S).flip.obj
@@ -186,9 +117,7 @@ def sheafTensorUnitIsoFreeSections
 
 omit [HasWeakSheafify J AddCommGrpCat.{max u v}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}] in
-/-- `DCAG.SheafOfModules.sheafTensorUnitIsoFreeSections` is natural in the sheaf of modules:
-its two factors are, by the naturality of the presheaf right unitor and of the sheafification
-counit. -/
+/-- The isomorphism `F ⊗ O ≅ F` is natural in the sheaf of modules `F`. -/
 theorem sheafTensorUnitIsoFreeSections_naturality
     {F G : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf S)} (f : F ⟶ G) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor S).flip.obj
@@ -205,11 +134,7 @@ theorem sheafTensorUnitIsoFreeSections_naturality
     ((DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction S).counit_naturality f)).trans
       (Category.assoc _ _ _).symm
 
-/-- **The structure sheaf is the unit of `⊗_O`, with the universe of the sections free:**
-`F ⊗_O O ≅ F`, naturally in the sheaf of modules `F`.
-
-This is `DCAG.SheafOfModules.sheafTensorUnitNatIso` with the pin `w = max u v` lifted; see the
-implementation notes. -/
+/-- The natural isomorphism `- ⊗ O ≅ 𝟭`, for sections in an arbitrary universe. -/
 def sheafTensorUnitNatIsoFreeSections :
     (DCAG.SheafOfModules.Tensor.sheafTensor S).flip.obj
         (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf S)) ≅
@@ -217,9 +142,6 @@ def sheafTensorUnitNatIsoFreeSections :
   NatIso.ofComponents (sheafTensorUnitIsoFreeSections S)
     (sheafTensorUnitIsoFreeSections_naturality S)
 
--- `Mod(O)` is abelian at a free sections universe only under `HasSheafify`; at `max u v`
--- Mathlib's size-restricted instance supplies it, which is why the pinned statements above need
--- `HasWeakSheafify` alone.
 variable [HasSheafify J AddCommGrpCat.{w}]
   [(DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} S).Additive]
   [∀ M, ((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} S).obj M).Additive]
@@ -229,7 +151,7 @@ variable [HasSheafify J AddCommGrpCat.{w}]
       (ComplexShape.up ℤ)]
 
 open CochainComplex.KFlatBifunctor in
-/-- The termwise complex `p ↦ K^p ⊗_O O` is `K`, with the universe of the sections free. -/
+/-- The complex `p ↦ K^p ⊗ O` is `K`, for sections in an arbitrary universe. -/
 def rowComplexUnitIsoFreeSections
     (K : CochainComplex (_root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf S)) ℤ) :
@@ -242,9 +164,7 @@ def rowComplexUnitIsoFreeSections
 omit [HasWeakSheafify J AddCommGrpCat.{max u v}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}] in
 open CochainComplex.KFlatBifunctor in
-/-- **The structure sheaf placed in degree zero is a K-flat complex.** By the base case of
-Stacks 06YQ it suffices that `K ↦ K ⊗_O O` carry acyclic complexes to acyclic complexes, and
-that functor is the identity by `rowComplexUnitIsoFreeSections`. -/
+/-- The complex `O[0]` is K-flat. -/
 theorem isKFlat_single_unit :
     IsKFlat S ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj
       (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf S))) :=
@@ -252,8 +172,7 @@ theorem isKFlat_single_unit :
     (fun G hG n =>
       HomologicalComplex.ExactAt.of_iso (hG n) (rowComplexUnitIsoFreeSections S G).symm)
 
-/-- **The total tensor complex of `K` with the structure sheaf in degree zero is `K`**, with the
-universe of the sections free. -/
+/-- The isomorphism `K ⊗ O[0] ≅ K` for a complex `K`, for sections in an arbitrary universe. -/
 def tensorComplexUnitIsoFreeSections
     (K : CochainComplex (_root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf S)) ℤ) :

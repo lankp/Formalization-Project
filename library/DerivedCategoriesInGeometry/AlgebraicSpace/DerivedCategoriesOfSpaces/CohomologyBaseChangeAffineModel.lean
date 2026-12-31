@@ -2,15 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/CohomologyBaseChangeAffineModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAffineDerivedBaseChangeCompExact
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffinePerfectSections
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullbackPerfect
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PullbackStructureSheafComp
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangeSheafHom
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.GlobalDerivedHomBaseChange
-public import Preliminaries.CohomologyOnSites.DerivedTensor.InterfaceShiftedUnit
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedBaseChangeComp
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeComp
 
 /-!
 # Cohomology and base change over an affine base: a finite projective model
@@ -46,7 +47,8 @@ universe u
 
 namespace DCAG.CategoryTheory.BaseChange
 
-/-- Bookkeeping for the composition of comparisons of derived with degreewise pullbacks. -/
+/-- An identity of composites of natural transformations, the form in which the comparisons of
+derived with degreewise pullbacks compose. -/
 theorem comparison_comp_assemble {C D : Type*} [Category* C] [Category* D] (L : C ⥤ D)
     {A B C₁ E : C} {F T Z P Bc Cc : D} (x₁ : A ⟶ B) (ℓ₁ : B ⟶ C₁) (y₁ : C₁ ≅ E)
     (ℓ₂ : L.obj C₁ ⟶ F) (y₂ : F ⟶ T) (z : T ⟶ Z) (c₀ : L.obj A ⟶ P) (xc : P ⟶ Bc)
@@ -61,9 +63,6 @@ theorem comparison_comp_assemble {C D : Type*} [Category* C] [Category* D] (L : 
 end DCAG.CategoryTheory.BaseChange
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 

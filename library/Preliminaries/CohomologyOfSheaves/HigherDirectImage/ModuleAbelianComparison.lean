@@ -2,53 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/HigherDirectImage/ModuleAbelianComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Preliminaries.CohomologyOnSites.HigherDirectImage.ModulePushforwardComparison
 
 /-!
 # Higher direct images of a module on a scheme and of its underlying abelian sheaf
 
-Let `f : X ⟶ Y` be a morphism of schemes. A sheaf of `𝒪_X`-modules has higher direct images
-computed in two ways: push forward in sheaves of modules and derive there, forgetting the module
-structure only at the end, or forget to a sheaf of abelian groups on the small Zariski site of `X`
-first and derive the direct image of abelian sheaves. This file records that the two agree,
-
-`R^p f_*^mod (-) ⋙ forget ≅ forget ⋙ R^p f_*^ab (-)`,
-
-for an arbitrary morphism of schemes and every `p`.
-
-Nothing is proved here. `AlgebraicGeometry.Scheme.Modules.pushforward f` is by definition
-`SheafOfModules.pushforward f.toRingCatSheafHom`, the direct image of sheaves of modules along
-the continuous functor `Opens.map f.base` between the small Zariski sites of `Y` and `X`, so the
-site-level comparison
-`DCAG.Cohomology.SiteModulePushforward.rightDerivedPushforwardToSheafIso` applies on the nose.
-This module is the instantiation, so that a consumer working with schemes does not have to
-produce the site data.
+For a morphism of schemes `f : X ⟶ Y` and a sheaf of `𝒪_X`-modules, the abelian sheaf underlying
+the higher direct image of the module is the higher direct image of the underlying abelian sheaf.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.HigherDirectImage.rightDerivedPushforwardToSheafIso`: the comparison
-  above, for a morphism of schemes.
-
-## Implementation notes
-
-The abelian direct image is spelled as the direct image of abelian sheaves along the continuous
-functor `Opens.map f.base` between the Grothendieck topologies of open covers of `Y` and of `X`.
-That is the same functor as the one appearing in
-`DCAG.Cohomology.ModulePushforwardComparison.rightDerived_modulePushforward_forget_iso`, the
-ringed-space form of the same comparison ([Stacks, Tag 01F1] part (2)); a morphism of schemes is
-in particular a morphism of ringed spaces, but the module categories are spelled through
-`AlgebraicGeometry.Scheme.Modules` rather than through `RingedSpace`, which is why the
-instantiation is recorded separately.
-
-No stacks attribute is attached: [Stacks, Tag 01F1] part (2) is stated for ringed spaces and is
-already carried by the declaration just named, and [Stacks, Tag 0D6J] part (3), the site-level
-statement, is about `Rf_*` of an unbounded complex rather than the `ℕ`-indexed `R^p f_*` of a
-single module.
+* `DCAG.AlgebraicGeometry.HigherDirectImage.rightDerivedPushforwardToSheafIso`: this comparison,
+  naturally in the module.
 
 ## References
 
@@ -68,14 +40,10 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-/-- **The higher direct images of a sheaf of modules on a scheme and of its underlying abelian
-sheaf agree.** Deriving `Scheme.Modules.pushforward f` and then forgetting the module structure
-is, naturally in the module, forgetting first and then deriving the direct image of abelian
-sheaves along `Opens.map f.base`.
-
-This is `DCAG.Cohomology.SiteModulePushforward.rightDerivedPushforwardToSheafIso` at the small
-Zariski sites of `Y` and `X`, the continuous functor `Opens.map f.base` and the morphism of
-structure sheaves `f.toRingCatSheafHom`. -/
+/-- The abelian sheaf underlying `R^p f_*` of a sheaf of modules on a scheme is `R^p f_*` of the
+underlying abelian sheaf, naturally in the module. It is
+`DCAG.Cohomology.SiteModulePushforward.rightDerivedPushforwardToSheafIso` for the small Zariski
+sites. -/
 def rightDerivedPushforwardToSheafIso (p : ℕ) :
     (Scheme.Modules.pushforward f).rightDerived p ⋙
         SheafOfModules.toSheaf.{u} Y.ringCatSheaf ≅

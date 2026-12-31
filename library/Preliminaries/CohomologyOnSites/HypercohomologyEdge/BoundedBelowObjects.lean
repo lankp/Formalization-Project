@@ -2,86 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/HypercohomologyEdge/BoundedBelowObjects.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.SingleSheaf
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.TruncationTowerConstancy
-import Preliminaries.Tags.StacksAttribute
 
-/-! # The hypercohomology edge morphism on a bounded below object
+/-!
+# The hypercohomology edge morphism at bounded below objects
 
 Let `(C, O)` be a ringed site, `U` an object of `C` and `K` an object of the unbounded derived
-category of `O`-modules whose cohomology sheaves have no higher cohomology over `U`. This file
-proves that the edge morphism
-
-`H^q(U, τ_{≥ a}K) ⟶ Γ(U, H^q(τ_{≥ a}K))`
-
-of `DCAG.Cohomology.HypercohomologyEdge.hypercohomologyEdge` is an isomorphism, for every
-truncation level `a` and every degree `q`. This is the bounded below case of Stacks 0BKZ, and it
-is one of the two halves of that tag: the other is the passage from a bounded below object to an
-arbitrary one through the derived limit of the truncation tower.
-
-The proof is an induction on `q - a` which peels one cohomology sheaf off the bottom at a time.
-For `q < a` there is nothing to prove, both sides being zero by left t-exactness of derived
-sections and by the truncation. For `q ≥ a` the comparison triangle of two truncation levels,
-`DCAG.TruncationLevel.exists_distTriang_truncGE`, presents `τ_{≥ a}K` between the one-step
-interval truncation `τ_{< a + 1}(τ_{≥ a}K)`, which is the cohomology sheaf `H^a(K)` placed in
-degree `a`, and `τ_{≥ a + 1}K`:
-
-* in the lowest degree `q = a` the third vertex `τ_{≥ a + 1}K` has no cohomology in degrees `a`
-  and `a - 1`, and neither have its derived sections, by left t-exactness; so the first map of the
-  triangle is inverted by degree-`a` cohomology on both sides of the edge morphism and the claim
-  is the degenerate case
-  `DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_single` at the single sheaf
-  `H^a(K)`;
-* in a higher degree `q > a` the first vertex has no cohomology in degrees `q` and `q + 1`,
-  because it is concentrated in degree `a`, and neither have its derived sections, which is where
-  the acyclicity hypothesis enters through
-  `DCAG.Cohomology.HypercohomologyEdge.isZero_homology_derivedSections_truncLTGE`; so the second
-  map of the triangle is inverted by degree-`q` cohomology on both sides and the claim follows
-  from the same claim one level up, at `τ_{≥ a + 1}K`.
-
-Both steps are the same move: in a naturality square of the edge morphism whose two vertical maps
-are invertible, one horizontal map is invertible exactly when the other is. That is recorded
-separately as `DCAG.NatTransSquare.isIso_app_of_isIso_app_cod` and its companion.
+category of `O`-modules. If the cohomology sheaves of `K` have no higher cohomology over `U`, then
+the edge morphism `H^q(U, τ_{≥ a}K) ⟶ Γ(U, H^q(τ_{≥ a}K))` is an isomorphism for all `a` and `q`.
+For `q = a` this holds without a hypothesis on `K`.
 
 ## Main results
 
-* `DCAG.NatTransSquare.isIso_app_of_isIso_app_cod`,
-  `DCAG.NatTransSquare.isIso_app_of_isIso_app_dom`: transport of invertibility of a natural
-  transformation along a morphism inverted by both functors.
-* `DCAG.NatTransSquare.isIso_map_of_isIso_app`: the remaining face of the same square, reading
-  invertibility of the image of a morphism off invertibility of the transformation at both ends.
-* `DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_truncLTGE`: the edge
-  morphism is invertible at a one-step interval truncation, in its own degree.
-* `DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_truncGE_self` and
-  `DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_of_isGE_self`: **the
-  bottom-degree case, with no acyclicity hypothesis at all** -- `H^a(U, K) ≅ Γ(U, H^a(K))` for `K`
-  with no cohomology below degree `a`.  This is the `q = a` case of the two statements below,
-  separated out because its proof is the base case of their induction and consumes nothing from
-  the acyclicity hypothesis `hK`.
-* `DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_truncGE`: **the bounded
-  below case of Tag 0BKZ**, stated at a truncation `τ_{≥ a}K`.
-
-## Implementation notes
-
-The acyclicity hypothesis is needed over the single object `U` only, and is phrased with
-`CategoryTheory.Functor.rightDerived` of evaluation at `U`, which is the form the statement of
-Tag 0BKZ uses. The hypothesis of the tag over a whole covering collection is what the other half
-of its proof consumes.
-
-The statement is given at `τ_{≥ a}K` rather than under the hypothesis `K.IsGE a`, because that is
-the form in which the terms of the truncation tower `DCAG.DerivedLimit.truncGETower` arrive at
-the assembly; the hypothesis form is derived from it at the end of the file. Note also that the
-acyclicity hypothesis is about the cohomology sheaves of `K` itself, which is what makes the
-induction step available: the cohomology sheaves of `τ_{≥ a}K` in the degrees the truncation keeps
-are those of `K`, so the hypothesis is never weakened as the induction climbs.
-
-Exactness of derived sections is `DCAG.DerivedFunctor.isTriangulated_of_isRightDerivedFunctor`,
-whose conclusion is typeable only under the shift-commutation datum attached to the unit; that
-datum is therefore bound before the instance is introduced.
+* `DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_truncGE_self`: the case
+  `q = a`.
+* `DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_truncGE`: all degrees.
 
 ## References
 
@@ -97,9 +38,8 @@ namespace DCAG.NatTransSquare
 
 variable {D : Type*} [Category* D] {E : Type*} [Category* E] {F G : D ⥤ E}
 
-/-- If both functors invert a morphism `f : X ⟶ Y`, then a natural transformation between them
-which is invertible at `Y` is invertible at `X`: the naturality square exhibits the component at
-`X` as a factor of an invertible composite whose other factor is invertible. -/
+/-- Let two functors map `f : X ⟶ Y` to isomorphisms. If a natural transformation between them is an
+isomorphism at `Y`, then it is one at `X`. -/
 lemma isIso_app_of_isIso_app_cod (α : F ⟶ G) {X Y : D} (f : X ⟶ Y)
     (hF : IsIso (F.map f)) (hG : IsIso (G.map f)) (h : IsIso (α.app Y)) :
     IsIso (α.app X) := by
@@ -107,8 +47,8 @@ lemma isIso_app_of_isIso_app_cod (α : F ⟶ G) {X Y : D} (f : X ⟶ Y)
   rw [α.naturality f] at this
   exact IsIso.of_isIso_comp_right (α.app X) (G.map f)
 
-/-- If both functors invert a morphism `f : X ⟶ Y`, then a natural transformation between them
-which is invertible at `X` is invertible at `Y`. -/
+/-- Let two functors map `f : X ⟶ Y` to isomorphisms. If a natural transformation between them is an
+isomorphism at `X`, then it is one at `Y`. -/
 lemma isIso_app_of_isIso_app_dom (α : F ⟶ G) {X Y : D} (f : X ⟶ Y)
     (hF : IsIso (F.map f)) (hG : IsIso (G.map f)) (h : IsIso (α.app X)) :
     IsIso (α.app Y) := by
@@ -116,8 +56,8 @@ lemma isIso_app_of_isIso_app_dom (α : F ⟶ G) {X Y : D} (f : X ⟶ Y)
   rw [← α.naturality f] at this
   exact IsIso.of_isIso_comp_left (F.map f) (α.app Y)
 
-/-- If a natural transformation is invertible at both ends of a morphism `f : X ⟶ Y` and the
-target functor inverts `f`, then so does the source functor. -/
+/-- Let a natural transformation `F ⟶ G` be an isomorphism at `X` and at `Y`. If `G` maps
+`f : X ⟶ Y` to an isomorphism, then so does `F`. -/
 lemma isIso_map_of_isIso_app (α : F ⟶ G) {X Y : D} (f : X ⟶ Y)
     (hX : IsIso (α.app X)) (hY : IsIso (α.app Y)) (hG : IsIso (G.map f)) :
     IsIso (F.map f) := by
@@ -144,10 +84,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 attribute [local instance] evaluation_additive
 
 omit [EnoughInjectives (SheafOfModules.{wModule} O)] in
-/-- **Transport of the edge morphism along a comparison.** If a morphism `f` of the derived
-category is inverted by degree-`q` hypercohomology over `U` and by the degree-`q` cohomology
-sheaf, then the edge morphism is invertible at the source of `f` exactly when it is invertible at
-its target. -/
+/-- Let `f : X ⟶ Y` induce isomorphisms on `H^q(U, -)` and on the cohomology sheaves of degree `q`.
+Then the edge morphism in degree `q` is an isomorphism at `X` if and only if it is one at `Y`. -/
 lemma isIso_hypercohomologyEdge_app_iff_of_isIso_map (U : C) (q : ℤ)
     {X Y : DerivedCategory (SheafOfModules.{wModule} O)} (f : X ⟶ Y)
     (hsec : IsIso ((DerivedCategory.homologyFunctor
@@ -165,9 +103,7 @@ lemma isIso_hypercohomologyEdge_app_iff_of_isIso_map (U : C) (q : ℤ)
 
 omit [IsGrothendieckAbelian.{g} (SheafOfModules.{wModule} O)]
   [EnoughInjectives (SheafOfModules.{wModule} O)] in
-/-- A one-step interval truncation has no cohomology above its own degree. This is Mathlib's
-instance for `τ_{< b}(τ_{≥ a}K)` read at `b = a + 1`, where the bound `b - 1` is not syntactically
-`a`. -/
+/-- The object `τ_{< a + 1}(τ_{≥ a}K)` has no cohomology in degrees `> a`. -/
 lemma isLE_truncLTGE (K : DerivedCategory (SheafOfModules.{wModule} O)) (a : ℤ) :
     DerivedCategory.TStructure.t.IsLE
       ((DerivedCategory.TStructure.t.truncLTGE a (a + 1)).obj K) a := by
@@ -175,10 +111,7 @@ lemma isLE_truncLTGE (K : DerivedCategory (SheafOfModules.{wModule} O)) (a : ℤ
     ((DerivedCategory.TStructure.t.truncLTGE a (a + 1)).obj K) (a + 1 - 1) := inferInstance
   simpa using h
 
-/-- **The edge morphism at a one-step interval truncation.** In its own degree `a` the edge
-morphism is invertible at `τ_{< a + 1}(τ_{≥ a}K)`, with no hypothesis on `K`: that object is the
-cohomology sheaf `H^a(K)` placed in degree `a`, where the degenerate case
-`DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_single` applies. -/
+/-- The edge morphism in degree `a` is an isomorphism at `τ_{< a + 1}(τ_{≥ a}K)`. -/
 lemma isIso_hypercohomologyEdge_app_truncLTGE (U : C)
     (K : DerivedCategory (SheafOfModules.{wModule} O)) (a : ℤ) :
     IsIso ((hypercohomologyEdge O U a).app
@@ -188,9 +121,7 @@ lemma isIso_hypercohomologyEdge_app_truncLTGE (U : C)
     (Functor.map_isIso _ _) (Functor.map_isIso _ _)
     (isIso_hypercohomologyEdge_app_single O U _ a)
 
-/-- Below the truncation level the edge morphism is a map between zero objects: its source
-vanishes by left t-exactness of derived sections and its target because the truncation has no
-cohomology there. -/
+/-- The edge morphism in a degree `q < a` is an isomorphism at `τ_{≥ a}K`: both sides are zero. -/
 lemma isIso_hypercohomologyEdge_app_truncGE_of_lt (U : C)
     (K : DerivedCategory (SheafOfModules.{wModule} O)) (a q : ℤ) (hq : q < a) :
     IsIso ((hypercohomologyEdge O U q).app
@@ -206,52 +137,33 @@ lemma isIso_hypercohomologyEdge_app_truncGE_of_lt (U : C)
     Functor.map_isZero _ (DerivedCategory.isZero_of_isGE _ a q hq)
   exact ⟨0, hsrc.eq_of_src _ _, htgt.eq_of_src _ _⟩
 
-/-- **The edge morphism at the truncation level itself, with no acyclicity hypothesis.**  In the
-degree `a` of the truncation the edge morphism is invertible at `τ_{≥ a}K` for every `K`: the
-comparison triangle of the levels `a` and `a + 1` has third vertex `τ_{≥ a + 1}K`, which has no
-cohomology in degrees `a` and `a - 1`, and whose derived sections likewise have none there by left
-t-exactness alone.  So its first map is inverted by degree-`a` cohomology on both sides of the edge
-morphism, and the claim is the degenerate case
-`DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_truncLTGE` at the one-step
-interval truncation.
-
-This is the lowest degree of
-`DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_truncGE`, and the only one
-whose proof consumes nothing from the acyclicity of the cohomology sheaves of `K` over `U`; it is
-stated separately because the identification `H^a(U, K) ≅ Γ(U, H^a(K))` at the bottom degree of a
-bounded below object is wanted unconditionally. -/
+/-- The edge morphism in degree `a` is an isomorphism at `τ_{≥ a}K`, for every `K`. -/
 theorem isIso_hypercohomologyEdge_app_truncGE_self (U : C)
     (K : DerivedCategory (SheafOfModules.{wModule} O)) (a : ℤ) :
     IsIso ((hypercohomologyEdge O U a).app
       ((DerivedCategory.TStructure.t.truncGE a).obj K)) := by
-  let _ := Functor.IsRightDerivedFunctor.commShift (derivedSections O U) (derivedSectionsUnit O U)
-    (HomotopyCategory.quasiIso (SheafOfModules.{wModule} O) (ComplexShape.up ℤ)) ℤ
-  have htri : (derivedSections O U).IsTriangulated :=
-    DCAG.DerivedFunctor.isTriangulated_of_isRightDerivedFunctor
-      DCAG.Cohomology.Localization.enoughKInjectives (homotopySections O U)
-      (derivedSections O U) (derivedSectionsUnit O U)
+  obtain ⟨_, _⟩ := exists_isTriangulated_derivedSections O U
   obtain ⟨δ, hδ⟩ := DCAG.TruncationLevel.exists_distTriang_truncGE
-    DerivedCategory.TStructure.t a (a + 1) (by omega) K
-  have hsheaf := DCAG.TruncationLevel.isIso_homologyMap_mor₁ _ hδ a
+    DerivedCategory.TStructure.t a (a + 1) (by lia) K
+  have hsheaf := DerivedCategory.isIso_homologyMap_mor₁ _ hδ a
     (DerivedCategory.isZero_of_isGE
-      ((DerivedCategory.TStructure.t.truncGE (a + 1)).obj K) (a + 1) a (by omega))
+      ((DerivedCategory.TStructure.t.truncGE (a + 1)).obj K) (a + 1) a (by lia))
     (DerivedCategory.isZero_of_isGE
-      ((DerivedCategory.TStructure.t.truncGE (a + 1)).obj K) (a + 1) (a - 1) (by omega))
-  have hsec := DCAG.TruncationLevel.isIso_homologyMap_mor₁ _
+      ((DerivedCategory.TStructure.t.truncGE (a + 1)).obj K) (a + 1) (a - 1) (by lia))
+  have hsec := DerivedCategory.isIso_homologyMap_mor₁ _
     ((derivedSections O U).map_distinguished _ hδ) a
     (DCAG.DerivedFunctor.isZero_homology_totalRightDerived_obj
       (SheafOfModules.evaluation O (.op U))
-      ((DerivedCategory.TStructure.t.truncGE (a + 1)).obj K) (a + 1) a (by omega))
+      ((DerivedCategory.TStructure.t.truncGE (a + 1)).obj K) (a + 1) a (by lia))
     (DCAG.DerivedFunctor.isZero_homology_totalRightDerived_obj
       (SheafOfModules.evaluation O (.op U))
-      ((DerivedCategory.TStructure.t.truncGE (a + 1)).obj K) (a + 1) (a - 1) (by omega))
+      ((DerivedCategory.TStructure.t.truncGE (a + 1)).obj K) (a + 1) (a - 1) (by lia))
   exact (isIso_hypercohomologyEdge_app_iff_of_isIso_map O U a
     ((DerivedCategory.TStructure.t.truncLTι (a + 1)).app
       ((DerivedCategory.TStructure.t.truncGE a).obj K)) hsec hsheaf).1
     (isIso_hypercohomologyEdge_app_truncLTGE O U K a)
 
-/-- The induction behind `isIso_hypercohomologyEdge_app_truncGE`, on the number of cohomology
-sheaves between the truncation level and the degree. -/
+/-- The case `q = a + n` of `isIso_hypercohomologyEdge_app_truncGE`. -/
 private lemma isIso_hypercohomologyEdge_app_truncGE_aux (U : C)
     (K : DerivedCategory (SheafOfModules.{wModule} O))
     (hK : ∀ (q : ℤ) (p : ℕ), 0 < p →
@@ -260,12 +172,7 @@ private lemma isIso_hypercohomologyEdge_app_truncGE_aux (U : C)
     ∀ (n : ℕ) (a q : ℤ), q = a + n →
       IsIso ((hypercohomologyEdge O U q).app
         ((DerivedCategory.TStructure.t.truncGE a).obj K)) := by
-  let _ := Functor.IsRightDerivedFunctor.commShift (derivedSections O U) (derivedSectionsUnit O U)
-    (HomotopyCategory.quasiIso (SheafOfModules.{wModule} O) (ComplexShape.up ℤ)) ℤ
-  have htri : (derivedSections O U).IsTriangulated :=
-    DCAG.DerivedFunctor.isTriangulated_of_isRightDerivedFunctor
-      DCAG.Cohomology.Localization.enoughKInjectives (homotopySections O U)
-      (derivedSections O U) (derivedSectionsUnit O U)
+  obtain ⟨_, _⟩ := exists_isTriangulated_derivedSections O U
   intro n
   induction n with
   | zero =>
@@ -275,24 +182,24 @@ private lemma isIso_hypercohomologyEdge_app_truncGE_aux (U : C)
   | succ n ih =>
     intro a q hq
     obtain ⟨δ, hδ⟩ := DCAG.TruncationLevel.exists_distTriang_truncGE
-      DerivedCategory.TStructure.t a (a + 1) (by omega) K
+      DerivedCategory.TStructure.t a (a + 1) (by lia) K
     have hLE := isLE_truncLTGE O K a
-    have hsheaf := DCAG.TruncationLevel.isIso_homologyMap_mor₂ _ hδ q
+    have hsheaf := DerivedCategory.isIso_homologyMap_mor₂ _ hδ q
       (DerivedCategory.isZero_of_isLE
-        ((DerivedCategory.TStructure.t.truncLTGE a (a + 1)).obj K) a q (by omega))
+        ((DerivedCategory.TStructure.t.truncLTGE a (a + 1)).obj K) a q (by lia))
       (DerivedCategory.isZero_of_isLE
-        ((DerivedCategory.TStructure.t.truncLTGE a (a + 1)).obj K) a (q + 1) (by omega))
-    have hsec := DCAG.TruncationLevel.isIso_homologyMap_mor₂ _
+        ((DerivedCategory.TStructure.t.truncLTGE a (a + 1)).obj K) a (q + 1) (by lia))
+    have hsec := DerivedCategory.isIso_homologyMap_mor₂ _
       ((derivedSections O U).map_distinguished _ hδ) q
-      (isZero_homology_derivedSections_truncLTGE O U K a (a + 1) rfl (hK a) q (by omega))
-      (isZero_homology_derivedSections_truncLTGE O U K a (a + 1) rfl (hK a) (q + 1) (by omega))
+      (isZero_homology_derivedSections_truncLTGE O U K a (a + 1) rfl (hK a) q (by lia))
+      (isZero_homology_derivedSections_truncLTGE O U K a (a + 1) rfl (hK a) (q + 1) (by lia))
     exact (isIso_hypercohomologyEdge_app_iff_of_isIso_map O U q
-      ((DerivedCategory.TStructure.t.natTransTruncGEOfLE a (a + 1) (by omega)).app K)
-      hsec hsheaf).2 (ih (a + 1) q (by omega))
+      ((DerivedCategory.TStructure.t.natTransTruncGEOfLE a (a + 1) (by lia)).app K)
+      hsec hsheaf).2 (ih (a + 1) q (by lia))
 
-/-- **The bounded below case of Tag 0BKZ.** If the cohomology sheaves of `K` have no higher
-cohomology over `U`, then the hypercohomology edge morphism is invertible at every truncation
-`τ_{≥ a}K` from below, in every degree. -/
+/-- If the cohomology sheaves of `K` have no higher cohomology over `U`, then the edge morphism is
+an isomorphism at `τ_{≥ a}K` in every degree. This is the bounded below case of [Stacks, Tag
+0BKZ]. -/
 theorem isIso_hypercohomologyEdge_app_truncGE (U : C)
     (K : DerivedCategory (SheafOfModules.{wModule} O))
     (hK : ∀ (q : ℤ) (p : ℕ), 0 < p →
@@ -303,7 +210,7 @@ theorem isIso_hypercohomologyEdge_app_truncGE (U : C)
       ((DerivedCategory.TStructure.t.truncGE a).obj K)) := by
   rcases lt_or_ge q a with hq | hq
   · exact isIso_hypercohomologyEdge_app_truncGE_of_lt O U K a q hq
-  · exact isIso_hypercohomologyEdge_app_truncGE_aux O U K hK (q - a).toNat a q (by omega)
+  · exact isIso_hypercohomologyEdge_app_truncGE_aux O U K hK (q - a).toNat a q (by lia)
 
 end DCAG.Cohomology.HypercohomologyEdge
 

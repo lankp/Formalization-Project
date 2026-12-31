@@ -2,89 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/LerayForDerivedSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionUnconditional
-public import Preliminaries.ModulesOnSites.Sheaf.Abelian
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Derived sections of an unbounded derived pushforward
+# Derived sections of a derived pushforward
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces and let `V ⊆ Y` be open.  Sections
-over `V` of a direct image are sections over the inverse image, `Γ(V, f_* ℱ) = Γ(f⁻¹ V, ℱ)`, and
-this holds on the nose once the right-hand side is read as a `Γ(V, 𝒪_Y)`-module by restriction of
-scalars along `f^♯`: `pushforwardPreimageSectionsIso` is the identity.  Deriving the two sides
-produces the *Leray comparison*
-
-`R Γ(f⁻¹ V, -) ⟶ R Γ(V, -) ∘ Rf_*`,
-
-the unique transformation whose composite with the right-derived unit of `Γ(f⁻¹ V, -)` is the
-transformation assembled from the units of `R Γ(V, -)` and `Rf_*`.  This file proves it
-invertible, with **no hypothesis on `f`**, which is [Stacks, Tag 0D5W]: at `V = ⊤` it says that
-`R Γ(Y, -) ∘ Rf_*` and `R Γ(X, -)` agree as functors `D(𝒪_X) ⥤ D(Γ(Y, 𝒪_Y))`.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. Let `V` be an open subset of `Y`. The
+sections of `f_* F` over `V` are the sections of `F` over `f⁻¹(V)`. Correspondingly
+`RΓ(f⁻¹(V), -) ≅ RΓ(V, Rf_*(-))` on `D(O_X)`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedSectionsLeray.sectionsOverOpen` — sections over an open `U ⊆ X`, as
-  `Γ(U, 𝒪_X)`-modules.
-* `DCAG.Cohomology.DerivedSectionsLeray.preimageSections` — sections over `f⁻¹ V`, as
-  `Γ(V, 𝒪_Y)`-modules.
-* `DCAG.Cohomology.DerivedSectionsLeray.derivedSectionsOverOpen` and
-  `DCAG.Cohomology.DerivedSectionsLeray.derivedPreimageSections` — their unbounded total right
-  derived functors, with their units.
-* `DCAG.Cohomology.DerivedSectionsLeray.lerayUnit` and
-  `DCAG.Cohomology.DerivedSectionsLeray.lerayComparison` — the canonical transformation
-  `Γ(f⁻¹ V, -) ⟶ Qh ⋙ (Rf_* ⋙ RΓ(V, -))` and the comparison of derived functors it induces.
-* `DCAG.Cohomology.DerivedSectionsLeray.derivedSectionsPushforwardIso` — the resulting natural
-  isomorphism.
+* `DCAG.Cohomology.DerivedSectionsLeray.derivedSectionsOverOpen`: the functor
+  `RΓ(U, -) : D(O_X) ⥤ D(Γ(U, O_X))`.
+* `DCAG.Cohomology.DerivedSectionsLeray.derivedPreimageSections`: the functor
+  `RΓ(f⁻¹(V), -) : D(O_X) ⥤ D(Γ(V, O_Y))`.
+* `DCAG.Cohomology.DerivedSectionsLeray.lerayComparison`: the comparison
+  `RΓ(f⁻¹(V), -) ⟶ RΓ(V, Rf_*(-))`.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedSectionsLeray.isIso_lerayComparison` — **Tag 0D5W over an open**: the
-  Leray comparison is an isomorphism.
-
-## Implementation notes
-
-*Where the content sits.*  By the universal property of `RΓ(f⁻¹ V, -)` the comparison is
-invertible as soon as `lerayUnit` is invertible at every K-injective complex `ℐ` of
-`𝒪_X`-modules, and there its outer two factors are invertible for free — the first is a component
-of an isomorphism and the third is the image of the unit of `Rf_*`, which a K-injective complex
-computes.  So everything reduces to one statement: *the unit of `RΓ(V, -)` is invertible at
-`f_* ℐ`*.  This is `isIso_derivedSectionsOverOpenUnit_app_pushforward`, and it is proved from the
-unconditional composition formula
-`DCAG.Cohomology.DerivedPushforwardComposition.pushforwardComputesDerived` (Tag 0D5T) rather
-than from preservation of K-injectivity, which direct image genuinely fails: for the closed
-immersion `i : Spec k ⟶ Spec k[x]/(x²)` the complex `k` in degree `0` is K-injective on the
-source while `i_* k = k` is not an injective `k[x]/(x²)`-module.
-
-*The space that turns sections into a pushforward.*  Tag 0D5T applies to a composite
-`X ⟶ Y ⟶ Z`, so `Γ(V, -)` must be exhibited as a direct image followed by an exact functor.  The
-source takes `Z` to be a singleton ringed space with `Γ(Z, 𝒪_Z) = Γ(Y, 𝒪_Y)`, which gives the
-global statement, and then deduces the statement over an open from Tag 08FE.  Here both are
-obtained at once by taking `Z` to be the *Sierpiński space* — `ULift Prop` with the topology whose
-proper nonempty open is `{True}` — carrying the direct image of `𝒪_Y` along the map classifying
-`V`.  Then `openClassifierPoint`, that one proper open, pulls back to `V`, so
-`openClassifierSectionsIso` is the identity: `Γ(V, -)` *is* the direct image along
-`toOpenClassifier` followed by sections over `openClassifierPoint`.  Sections over an open with at
-most one point are exact, because a covering sieve of such an open must contain the open itself,
-so local surjectivity there is surjectivity; that is
-`preservesEpimorphisms_evaluation_of_subsingleton`.  With `V = ⊤` the classifying map is constant
-and `Z` is a singleton up to the empty open, recovering the source's argument.
-
-*No instance baggage.*  The three right derived functors exist unconditionally, because sheaves of
-modules on a ringed space form a Grothendieck abelian category and so every complex admits a
-quasi-isomorphism into a K-injective one
-(`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.exists_quasiIso_isKInjective`, Tag 079P).
-They are therefore supplied as instances here and appear in no statement as a hypothesis.
+* `DCAG.Cohomology.DerivedSectionsLeray.isIso_lerayComparison`: the comparison is an isomorphism.
 
 ## References
 
 * [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
-* [Stacks Project, Tag 0D5T](https://stacks.math.columbia.edu/tag/0D5T)
 * [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
 -/
 
@@ -103,10 +50,10 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-! ### Sections over an open, and over the inverse image of an open -/
+/-! ### Sections over an open and over its inverse image -/
 
-/-- **Sections over an open.**  Sections over `U ⊆ X` of a sheaf of `𝒪_X`-modules, as a module
-over the ring `Γ(U, 𝒪_X)` of functions on `U`. -/
+/-- The sections over `U` of a sheaf of `O_X`-modules, as a module over `Γ(U, O_X)`. It is reducible
+since it only abbreviates an evaluation functor. -/
 abbrev sectionsOverOpen (X : RingedSpace.{u, u}) (U : Opens X.carrier) :
     SheafOfModules.{u} (structureSheafRing X) ⥤
       ModuleCat.{u} ((structureSheafRing X).obj.obj (op U)) :=
@@ -120,10 +67,8 @@ instance sectionsOverOpen_additive (X : RingedSpace.{u, u}) (U : Opens X.carrier
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) (V : Opens Y.carrier)
 
-/-- **Sections over the inverse image of an open.**  Sections over `f⁻¹ V` of a sheaf of
-`𝒪_X`-modules, regarded as a module over `Γ(V, 𝒪_Y)` by restriction of scalars along
-`f^♯ : Γ(V, 𝒪_Y) ⟶ Γ(f⁻¹ V, 𝒪_X)`.  This is the target in which Tag 0D5W compares derived
-sections on `X` with derived sections on `Y`. -/
+/-- The sections over `f⁻¹(V)` of a sheaf of `O_X`-modules, as a module over `Γ(V, O_Y)`. It is
+reducible since it only abbreviates a composite of functors. -/
 abbrev preimageSections :
     SheafOfModules.{u} (structureSheafRing X) ⥤
       ModuleCat.{u} ((structureSheafRing Y).obj.obj (op V)) :=
@@ -134,26 +79,24 @@ abbrev preimageSections :
 instance preimageSections_additive : (preimageSections f V).Additive where
   map_add := rfl
 
-/-! ### The two unbounded right derived functors -/
+/-! ### The derived functors -/
 
-/-- Sections over `U ⊆ X` read on the homotopy category of cochain complexes of `𝒪_X`-modules,
-with values in `D(Γ(U, 𝒪_X))`.  Its right derived functor is `derivedSectionsOverOpen`. -/
+/-- The sections over `U` on the homotopy category of complexes of `O_X`-modules, with values in
+`D(Γ(U, O_X))`. It is reducible since it only abbreviates a composite of functors. -/
 abbrev homotopySectionsOverOpen (X : RingedSpace.{u, u}) (U : Opens X.carrier) :
     HomotopyCategory (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ) ⥤
       DerivedCategory (ModuleCat.{u} ((structureSheafRing X).obj.obj (op U))) :=
   (sectionsOverOpen X U).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- Sections over `f⁻¹ V` read on the homotopy category of cochain complexes of `𝒪_X`-modules,
-with values in `D(Γ(V, 𝒪_Y))`. -/
+/-- The sections over `f⁻¹(V)` on the homotopy category of complexes of `O_X`-modules, with values
+in `D(Γ(V, O_Y))`. It is reducible since it only abbreviates a composite of functors. -/
 abbrev homotopyPreimageSections :
     HomotopyCategory (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ) ⥤
       DerivedCategory (ModuleCat.{u} ((structureSheafRing Y).obj.obj (op V))) :=
   (preimageSections f V).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- K-injective resolutions compute every right derived functor out of the homotopy category of
-complexes of modules on a ringed space, pointwise.  This is Tag 079P, through the K-injective
-resolutions of `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.exists_quasiIso_isKInjective`
-and Mathlib's criterion for a pointwise right derived functor along them. -/
+/-- Each functor on the homotopy category of complexes of modules on a ringed space has a pointwise
+right derived functor. It is computed by K-injective resolutions. See [Stacks, Tag 079P]. -/
 instance moduleSheaves_hasPointwiseRightDerivedFunctor (Z : RingedSpace.{u, u}) {H : Type (u + 1)}
     [Category.{u + 1} H]
     (F : HomotopyCategory (SheafOfModules.{u} (structureSheafRing Z)) (ComplexShape.up ℤ) ⥤ H) :
@@ -171,43 +114,45 @@ instance moduleSheaves_hasRightDerivedFunctor (Z : RingedSpace.{u, u}) {H : Type
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Z)) (ComplexShape.up ℤ)) :=
   Functor.hasRightDerivedFunctor_of_hasPointwiseRightDerivedFunctor _ _
 
-/-- **Unbounded derived sections over an open** `RΓ(U, -) : D(𝒪_X) ⥤ D(Γ(U, 𝒪_X))`. -/
+/-- The derived sections `RΓ(U, -) : D(O_X) ⥤ D(Γ(U, O_X))` over an open subset. It is reducible
+since it only abbreviates a right derived functor. -/
 abbrev derivedSectionsOverOpen (X : RingedSpace.{u, u}) (U : Opens X.carrier) :
     DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
       DerivedCategory (ModuleCat.{u} ((structureSheafRing X).obj.obj (op U))) :=
   (homotopySectionsOverOpen X U).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ))
 
-/-- The canonical comparison from termwise sections over `U` to their right derived functor. -/
+/-- The canonical morphism from the sections over `U` to the derived sections. It is reducible since
+it only abbreviates the unit of a derived functor. -/
 abbrev derivedSectionsOverOpenUnit (X : RingedSpace.{u, u}) (U : Opens X.carrier) :
     homotopySectionsOverOpen X U ⟶ DerivedCategory.Qh ⋙ derivedSectionsOverOpen X U :=
   (homotopySectionsOverOpen X U).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ))
 
-/-- **Unbounded derived sections over an inverse image**
-`RΓ(f⁻¹ V, -) : D(𝒪_X) ⥤ D(Γ(V, 𝒪_Y))`. -/
+/-- The derived sections `RΓ(f⁻¹(V), -) : D(O_X) ⥤ D(Γ(V, O_Y))`. It is reducible since it only
+abbreviates a right derived functor. -/
 abbrev derivedPreimageSections :
     DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
       DerivedCategory (ModuleCat.{u} ((structureSheafRing Y).obj.obj (op V))) :=
   (homotopyPreimageSections f V).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ))
 
-/-- The canonical comparison from termwise sections over `f⁻¹ V` to their right derived
-functor. -/
+/-- The canonical morphism from the sections over `f⁻¹(V)` to the derived sections. It is reducible
+since it only abbreviates the unit of a derived functor. -/
 abbrev derivedPreimageSectionsUnit :
     homotopyPreimageSections f V ⟶ DerivedCategory.Qh ⋙ derivedPreimageSections f V :=
   (homotopyPreimageSections f V).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ))
 
-/-! ### Sections over an open as a direct image to the Sierpiński space -/
+/-! ### Sections as a direct image to the Sierpiński space -/
 
 /-- The classifying map of an open `V ⊆ Y`: the continuous map to the Sierpiński space sending a
 point to the proposition that it lies in `V`. -/
 private def openClassifierMap (Y : RingedSpace.{u, u}) (V : Opens Y.carrier) :
     Y.carrier ⟶ TopCat.of (ULift.{u} Prop) :=
-  TopCat.ofHom ⟨fun y => ⟨y ∈ V⟩, continuous_uliftUp.comp (continuous_Prop.mpr V.isOpen)⟩
+  TopCat.ofHom ⟨fun y ↦ ⟨y ∈ V⟩, continuous_uliftUp.comp (continuous_Prop.mpr V.isOpen)⟩
 
-/-- The Sierpiński space carrying the direct image of `𝒪_Y` along the classifying map of `V`. -/
+/-- The Sierpiński space with the direct image of `O_Y` along the morphism given by `V`. -/
 private def openClassifierSpace (Y : RingedSpace.{u, u}) (V : Opens Y.carrier) :
     RingedSpace.{u, u} where
   carrier := TopCat.of (ULift.{u} Prop)
@@ -227,17 +172,17 @@ private def openClassifierPoint (Y : RingedSpace.{u, u}) (V : Opens Y.carrier) :
 
 private lemma openClassifierPoint_eq {Y : RingedSpace.{u, u}} {V : Opens Y.carrier}
     (p : openClassifierPoint Y V) : p = ⟨⟨True⟩, trivial⟩ :=
-  Subtype.ext <| ULift.ext <| propext ⟨fun _ => trivial, fun _ => p.property⟩
+  Subtype.ext <| ULift.ext <| propext ⟨fun _ ↦ trivial, fun _ ↦ p.property⟩
 
 private instance (Y : RingedSpace.{u, u}) (V : Opens Y.carrier) :
     Subsingleton (openClassifierPoint Y V) :=
-  ⟨fun a b => openClassifierPoint_eq a |>.trans (openClassifierPoint_eq b).symm⟩
+  ⟨fun a b ↦ openClassifierPoint_eq a |>.trans (openClassifierPoint_eq b).symm⟩
 
 private instance (Y : RingedSpace.{u, u}) (V : Opens Y.carrier) :
     Nonempty (openClassifierPoint Y V) := ⟨⟨⟨True⟩, trivial⟩⟩
 
-/-- **Sections over an open with at most one point are exact**: taking sections over such an open
-preserves epimorphisms of sheaves of modules. -/
+/-- The functor of sections over an open subset with exactly one point preserves epimorphisms of
+sheaves of modules. -/
 private theorem preservesEpimorphisms_evaluation_of_subsingleton {Z : RingedSpace.{u, u}}
     (W : Opens Z.carrier) [Subsingleton W] [Nonempty W] :
     (SheafOfModules.evaluation.{u} (structureSheafRing Z) (op W)).PreservesEpimorphisms where
@@ -249,7 +194,7 @@ private theorem preservesEpimorphisms_evaluation_of_subsingleton {Z : RingedSpac
     obtain ⟨x, hx⟩ := ‹Nonempty W›
     obtain ⟨U, i, ⟨s, hs⟩, hxU⟩ := Presheaf.imageSieve_mem (Opens.grothendieckTopology Z.carrier)
       ((SheafOfModules.toSheaf.{u} (structureSheafRing Z)).map φ).hom t x hx
-    have hUW : U = W := le_antisymm (leOfHom i) fun y hy => by
+    have hUW : U = W := le_antisymm (leOfHom i) fun y hy ↦ by
       obtain rfl : y = x := congrArg Subtype.val (Subsingleton.elim (⟨y, hy⟩ : W) ⟨x, hx⟩)
       exact hxU
     subst U
@@ -258,7 +203,8 @@ private theorem preservesEpimorphisms_evaluation_of_subsingleton {Z : RingedSpac
       change φ.val.app (op W) s = t
       rwa [op_id, (((SheafOfModules.toSheaf.{u} (structureSheafRing Z)).obj N).obj).map_id] at hs⟩
 
-/-- Sections over the proper open of the Sierpiński space attached to `V ⊆ Y`. -/
+/-- The sections over the open point of the Sierpiński space attached to `V`. It is reducible since
+it only abbreviates `sectionsOverOpen`. -/
 private abbrev openClassifierSections (Y : RingedSpace.{u, u}) (V : Opens Y.carrier) :
     SheafOfModules.{u} (structureSheafRing (openClassifierSpace Y V)) ⥤
       ModuleCat.{u} ((structureSheafRing Y).obj.obj (op V)) :=
@@ -278,7 +224,7 @@ private instance openClassifierSections_preservesHomology
     (Y : RingedSpace.{u, u}) (V : Opens Y.carrier) :
     (openClassifierSections Y V).PreservesHomology :=
   have : ∀ {M N : SheafOfModules.{u} (structureSheafRing (openClassifierSpace Y V))} (φ : M ⟶ N),
-      PreservesLimit (parallelPair φ 0) (openClassifierSections Y V) := fun {_ _} φ =>
+      PreservesLimit (parallelPair φ 0) (openClassifierSections Y V) := fun {_ _} φ ↦
     show PreservesLimit (parallelPair φ 0)
       (sectionsOverOpen (openClassifierSpace Y V) (openClassifierPoint Y V)) from inferInstance
   Functor.preservesHomology_of_preservesEpis_and_kernels _
@@ -293,8 +239,8 @@ private instance openClassifierSections_preservesFiniteLimits
     PreservesFiniteLimits (openClassifierSections Y V) :=
   Functor.preservesFiniteLimits_of_preservesHomology _
 
-/-- **Sections over `V` are a direct image followed by sections over a point.**  The proper open
-of the Sierpiński space pulls back to `V`, so the two functors are equal on the nose. -/
+/-- Let `g` be the morphism from `Y` to the Sierpiński space given by `V`. The sections over `V` are
+the sections of the direct image along `g` over the open point. -/
 private def openClassifierSectionsIso (Y : RingedSpace.{u, u}) (V : Opens Y.carrier) :
     modulePushforward (toOpenClassifier Y V) ⋙ openClassifierSections Y V ≅
       sectionsOverOpen Y V :=
@@ -312,8 +258,8 @@ private def openClassifierHomotopyIso (Y : RingedSpace.{u, u}) (V : Opens Y.carr
       ((modulePushforward (toOpenClassifier Y V)).mapHomotopyCategory (ComplexShape.up ℤ))
       (openClassifierSections Y V).mapDerivedCategoryFactorsh.symm
 
-/-- The comparison exhibiting `Rg_*` followed by sections over a point as a right derived functor
-of sections over `V`, where `g` classifies `V`. -/
+/-- The canonical morphism from the sections over `V` to `Rg_*` followed by the sections over the
+open point. -/
 private def openClassifierDerivedUnit (Y : RingedSpace.{u, u}) (V : Opens Y.carrier) :
     homotopySectionsOverOpen Y V ⟶ DerivedCategory.Qh ⋙
       (derivedPushforward (toOpenClassifier Y V) ⋙
@@ -339,18 +285,19 @@ private theorem isRightDerivedFunctor_openClassifier
       (openClassifierDerivedUnit Y V)
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ)) :=
   isRightDerivedFunctor_of_isIso_app_isKInjective.{u, u + 1, u + 1, u + 1, u + 1, u + 1}
-    _ (exists_quasiIso_isKInjective Y) DerivedCategory.Qh _ _ fun J hJ =>
+    _ (exists_quasiIso_isKInjective Y) DerivedCategory.Qh _ _ fun J hJ ↦
       isIso_openClassifierDerivedUnit_app Y V _
         (isIso_derivedPushforwardUnit_app_of_isKInjective (toOpenClassifier Y V) J hJ)
 
-/-- **The unit of `RΓ(V, -)` is invertible at the direct image of a K-injective complex.** -/
+/-- For a K-injective complex `I` of `O_X`-modules, the morphism `Γ(V, f_* I) ⟶ RΓ(V, f_* I)` is an
+isomorphism. -/
 private theorem isIso_derivedSectionsOverOpenUnit_app_pushforward
     (I : CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ) (hI : I.IsKInjective) :
     IsIso ((derivedSectionsOverOpenUnit Y V).app
       (((modulePushforward f).mapHomotopyCategory (ComplexShape.up ℤ)).obj
         ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing X))
           (ComplexShape.up ℤ)).obj I))) := by
-  have hfac := fun K => (derivedSectionsOverOpen Y V).rightDerived_fac_app
+  have hfac := fun K ↦ (derivedSectionsOverOpen Y V).rightDerived_fac_app
     (derivedSectionsOverOpenUnit Y V)
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ)) _
     (openClassifierDerivedUnit Y V) K
@@ -368,16 +315,13 @@ private theorem isIso_derivedSectionsOverOpenUnit_app_pushforward
 
 /-! ### The Leray comparison -/
 
-/-- **Sections of a direct image are sections on the inverse image.**  The identification
-`Γ(V, f_* ℱ) = Γ(f⁻¹ V, ℱ)` of `Γ(V, 𝒪_Y)`-modules, which holds on the nose: it is the identity
-natural transformation. -/
+/-- The equality `Γ(V, f_* F) = Γ(f⁻¹(V), F)` of `Γ(V, O_Y)`-modules, as an isomorphism of
+functors. -/
 def pushforwardPreimageSectionsIso :
     modulePushforward f ⋙ sectionsOverOpen Y V ≅ preimageSections f V :=
   Iso.refl _
 
-/-- The canonical transformation from termwise sections over `f⁻¹ V` to the composite of the two
-chosen derived functors: the identification `Γ(V, f_* -) = Γ(f⁻¹ V, -)`, followed by the unit of
-`RΓ(V, -)` and then the unit of `Rf_*`. -/
+/-- The canonical morphism from `Γ(f⁻¹(V), -) = Γ(V, f_*(-))` to `RΓ(V, Rf_*(-))`. -/
 def lerayUnit :
     homotopyPreimageSections f V ⟶
       DerivedCategory.Qh ⋙ (derivedPushforward f ⋙ derivedSectionsOverOpen Y V) :=
@@ -388,20 +332,17 @@ def lerayUnit :
       (derivedSectionsOverOpenUnit Y V) ≫
     Functor.whiskerRight (derivedPushforwardUnit f) (derivedSectionsOverOpen Y V)
 
-/-- **The Leray comparison** `RΓ(f⁻¹ V, -) ⟶ RΓ(V, -) ∘ Rf_*`, the transformation induced by
-`lerayUnit` through the universal property of the right derived functor of sections over `f⁻¹ V`.
-By `lerayComparison_fac` its composite with `derivedPreimageSectionsUnit` is `lerayUnit`, and by
-`lerayComparison_ext` that equation determines it. -/
+/-- The comparison `RΓ(f⁻¹(V), -) ⟶ RΓ(V, Rf_*(-))`. It is given by `lerayUnit` and the universal
+property of the derived functor. -/
 def lerayComparison :
     derivedPreimageSections f V ⟶ derivedPushforward f ⋙ derivedSectionsOverOpen Y V :=
   (derivedPreimageSections f V).rightDerivedDesc (derivedPreimageSectionsUnit f V)
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) _
     (lerayUnit f V)
 
-/-- **Stacks 0D5W, over an open.**  For a morphism `f : X ⟶ Y` of ringed spaces and an open
-`V ⊆ Y`, derived sections over `V` after derived pushforward along `f` agree with derived sections
-over `f⁻¹ V`, as functors `D(𝒪_X) ⥤ D(Γ(V, 𝒪_Y))`: the canonical Leray comparison is an
-isomorphism, with no hypothesis on `f`. -/
+/-- Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. For each open subset `V` of `Y`,
+the comparison `RΓ(f⁻¹(V), -) ⟶ RΓ(V, Rf_*(-))` of functors `D(O_X) ⥤ D(Γ(V, O_Y))` is an
+isomorphism. See [Stacks, Tag 0D5W]. -/
 @[stacks 0D5W "over an open"]
 theorem isIso_lerayComparison : IsIso (lerayComparison f V) := by
   have hderived : (derivedPushforward f ⋙ derivedSectionsOverOpen Y V).IsRightDerivedFunctor
@@ -409,7 +350,7 @@ theorem isIso_lerayComparison : IsIso (lerayComparison f V) := by
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X))
         (ComplexShape.up ℤ)) := by
     refine isRightDerivedFunctor_of_isIso_app_isKInjective.{u, u + 1, u + 1, u + 1, u + 1, u + 1}
-      _ (exists_quasiIso_isKInjective X) DerivedCategory.Qh _ _ fun I hI => ?_
+      _ (exists_quasiIso_isKInjective X) DerivedCategory.Qh _ _ fun I hI ↦ ?_
     have h₂ := isIso_derivedSectionsOverOpenUnit_app_pushforward f V I hI
     have h₃ := isIso_derivedPushforwardUnit_app_of_isKInjective f I hI
     change IsIso (DerivedCategory.Qh.map _ ≫ (derivedSectionsOverOpenUnit Y V).app _ ≫

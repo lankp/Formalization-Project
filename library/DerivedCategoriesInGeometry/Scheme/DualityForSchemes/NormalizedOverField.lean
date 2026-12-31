@@ -5,13 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.NormalizedOnOpensOfShriek
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.ClosedImmersionNormalizedStalk
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.NormalizedDualizingComplexNagataCharts
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.RegularShiftedInvertible
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.DualizingModuleOverFieldNagata
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedSingleSelfField
-public import Mathlib.AlgebraicGeometry.FunctionField
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The dualizing complex of a scheme over a field is normalized at the closed points

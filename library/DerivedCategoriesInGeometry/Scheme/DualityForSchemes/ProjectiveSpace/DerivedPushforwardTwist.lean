@@ -1,48 +1,60 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpace/DerivedPushforwardTwist.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.UniformBoundAnyModel
-public import Preliminaries.CohomologyOfSheaves.Perfect.SupportClosedSubset.AugmentationInvertedByDerivedFunctor
-public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.PushforwardAndRestriction
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
-public import SchemeTheory.CohomologyOfSchemes.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.TopDegreeVanishing
-public import SchemeTheory.CohomologyOfSchemes.MiddleVanishing
+public import Preliminaries.CohomologyOfSheaves.DerivedFunctors.BoundedBelowComparison
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
 public import SchemeTheory.CohomologyOfSchemes.Trace
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjAmple.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjRepresentsF1.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Basic
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.LimitsOfSchemes.TopDegreeFiniteType.Basic
+public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.Basic
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.Varieties.FreeStalkBasis.BiprodPowStalk
 
 /-!
-# `Rf_*` of the twists `𝒪(d)`, `-n-1 ≤ d ≤ -1`, on `ℙⁿ_S`, at any model of `D(𝒪)`
+# The derived direct images of the twists `𝒪(d)`, `-n-1 ≤ d ≤ -1`, on `ℙⁿ_S`
 
-Let `S` be a scheme, `n = m + 1 ≥ 1` and `f : ℙⁿ_S ⟶ S` the structure morphism. For the
-unbounded derived direct image `DCAG.Duality.derivedPushforward f`, at an arbitrary model of the
-two derived categories:
-
-* `Rf_*(𝒪(-n-1)[0]) ≅ 𝒪_S[-n]`, i.e. `Rf_*(𝒪(-n-1)[n]) ≅ 𝒪_S`: the higher direct images of
-  `𝒪(-n-1)` vanish outside degree `n` and the trace identifies the degree-`n` one with `𝒪_S`;
-* `Rf_*(𝒪(d)[0]) = 0` for `-n ≤ d ≤ -1`.
-
-These are the two facts about `Rf_*` that the proof of [Stacks, Tag 0A9W] starts from.
+Let `S` be a scheme, `n ≥ 1` and `f : ℙⁿ_S ⟶ S` the structure morphism. For every choice of the two
+derived categories, `Rf_*(𝒪(-n-1)[0]) ≅ 𝒪_S[-n]` and `Rf_*(𝒪(d)[0]) = 0` for `-n ≤ d ≤ -1`. This is
+a step of [Stacks, Tag 0A9W].
 
 ## Main results
 
-* `DCAG.Duality.nonempty_homology_derivedPushforward_iso_rightDerived` — at any model, the
-  degree-`q` cohomology of `Rf_*(M[0])` is `R^q f_* M` (Mathlib's model-free derived functor), for
-  any morphism of schemes and any module.
-* `DCAG.Duality.ProjectiveSpace.isZero_derivedPushforward_twistOver` — `Rf_*(𝒪(d)[0]) = 0` for
+* `DCAG.Duality.nonempty_homology_derivedPushforward_iso_rightDerived`: the degree-`q` cohomology
+  of `Rf_*(M[0])` is `R^q f_* M`, for every morphism of schemes and every module.
+* `DCAG.Duality.ProjectiveSpace.isZero_derivedPushforward_twistOver`: `Rf_*(𝒪(d)[0]) = 0` for
   `-n ≤ d ≤ -1`.
-* `DCAG.Duality.ProjectiveSpace.nonempty_derivedPushforward_dualizingTwist_iso` —
+* `DCAG.Duality.ProjectiveSpace.nonempty_derivedPushforward_dualizingTwist_iso`:
   `Rf_*(𝒪(-n-1)[0]) ≅ 𝒪_S[-n]`.
-* `DCAG.Duality.ProjectiveSpace.nonempty_derivedPushforward_twistOver_zero_iso` —
+* `DCAG.Duality.ProjectiveSpace.nonempty_derivedPushforward_twistOver_zero_iso`:
   `Rf_*(𝒪[0]) ≅ 𝒪_S[0]`.
 
 ## References
 
-* [Stacks Project, Tag 0A9W](https://stacks.math.columbia.edu/tag/0A9W)
 * [Stacks Project, Tag 01XW](https://stacks.math.columbia.edu/tag/01XW)
+* [Stacks Project, Tag 0A9W](https://stacks.math.columbia.edu/tag/0A9W)
 -/
 
 @[expose] public noncomputable section
@@ -67,16 +79,16 @@ private theorem nonempty_derivedPushforward_single_iso (M : X.Modules) :
   have hE : ((DerivedCategory.Plus.singleFunctor X.Modules 0).obj M).obj.IsGE 0 := by
     change ((DerivedCategory.singleFunctor X.Modules 0).obj M).IsGE 0
     infer_instance
-  exact DCAG.Perfect.CechAugmentation.nonempty_obj_iso_rightDerivedFunctorPlus
+  exact CategoryTheory.Functor.nonempty_obj_iso_rightDerivedFunctorPlus
     (Scheme.Modules.pushforward f) (derivedPushforward.{w} f) (derivedPushforwardUnit.{w} f)
-    (fun I hI => isIso_derivedPushforwardUnit_app_of_isKInjective.{w} f I hI)
+    (fun I hI ↦ isIso_derivedPushforwardUnit_app_of_isKInjective.{w} f I hI)
     ((DerivedCategory.Plus.singleFunctor X.Modules 0).obj M) 0 hE
 
-/-- **The cohomology of `Rf_*(M[0])` is the higher direct image, at any model.** For a morphism
-of schemes `f`, a module `M` and `q ≥ 0`, the degree-`q` cohomology sheaf of
-`DCAG.Duality.derivedPushforward f` applied to `M[0]` is `R^q f_* M`, Mathlib's `ℕ`-indexed
-right derived functor of the direct image — which is built from injective resolutions and so
-does not depend on the chosen model. -/
+/-- The cohomology of `Rf_*(M[0])` is the higher direct image, at any model. For a morphism of
+schemes `f`, a module `M` and `q ≥ 0`, the degree-`q` cohomology sheaf of
+`DCAG.Duality.derivedPushforward f` applied to `M[0]` is `R^q f_* M`, Mathlib's `ℕ`-indexed right
+derived functor of the direct image — which is built from injective resolutions and so does not
+depend on the chosen model. -/
 theorem nonempty_homology_derivedPushforward_iso_rightDerived (M : X.Modules) (q : ℕ) :
     Nonempty ((DerivedCategory.homologyFunctor Y.Modules (q : ℤ)).obj
         ((derivedPushforward.{w} f).obj ((DerivedCategory.singleFunctor X.Modules 0).obj M)) ≅
@@ -104,8 +116,8 @@ attribute [local instance 2000] HasDerivedCategory.standard
 
 variable (m : ℕ) (S : Scheme.{u})
 
-/-- `R^q f_* 𝒪(d)` for `ℙⁿ_S`, in Mathlib's model-free `ℕ`-indexing, vanishes when the bounded
-below right derived functor at the standard model vanishes in degree `q`. -/
+/-- The module `R^q f_* 𝒪(d)` on `ℙⁿ_S` vanishes if the right derived functor on bounded-below
+complexes vanishes in degree `q`. -/
 theorem isZero_rightDerived_of_isZero_rightDerivedPlus (d : ℤ) (q : ℕ)
     (h : IsZero (((Scheme.Modules.pushforward (projectiveSpaceOver (m + 1) S ↘ S)).rightDerivedPlus
       (q : ℤ)).obj (twistOver (m + 1) S d))) :
@@ -139,14 +151,14 @@ theorem isZero_homology_derivedPushforward_twistOver_of_isZero (d : ℤ) (q : �
       (structureMorphism m S) (twistOver (m + 1) S d) k
     exact IsZero.of_iso (h k rfl) e
 
-/-- **`Rf_*(𝒪(d)[0]) = 0` for `-n ≤ d ≤ -1`**, at any model: every higher direct image of such a
-twist vanishes ([Stacks, Tag 01XW]). -/
+/-- `Rf_*(𝒪(d)[0]) = 0` for `-n ≤ d ≤ -1`, at any model: every higher direct image of such a twist
+vanishes [Stacks, Tag 01XW]. -/
 theorem isZero_derivedPushforward_twistOver {d : ℤ} (hd₁ : -((m + 1 : ℕ) : ℤ) ≤ d)
     (hd₂ : d < 0) :
     IsZero ((derivedPushforward.{w} (structureMorphism m S)).obj
       ((DerivedCategory.singleFunctor _ 0).obj (twistOver (m + 1) S d))) :=
-  DCAG.Cohomology.PushforwardRestriction.isZero_derived_of_homology_isZero _ fun q =>
-    isZero_homology_derivedPushforward_twistOver_of_isZero m S d q fun k _ =>
+  (DerivedCategory.isZero_iff_forall_isZero_homology _).2 fun q ↦
+    isZero_homology_derivedPushforward_twistOver_of_isZero m S d q fun k _ ↦
       DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.isZero_push_twistOver_of_acyclic
         m S k hd₁ hd₂
 
@@ -157,7 +169,7 @@ theorem isZero_homology_derivedPushforward_dualizingTwist (q : ℤ)
       ((derivedPushforward.{w} (structureMorphism m S)).obj
         ((DerivedCategory.singleFunctor _ 0).obj
           (twistOver (m + 1) S (-((m + 1 : ℕ) : ℤ) - 1))))) := by
-  refine isZero_homology_derivedPushforward_twistOver_of_isZero m S _ q fun k hk => ?_
+  refine isZero_homology_derivedPushforward_twistOver_of_isZero m S _ q fun k hk ↦ ?_
   subst hk
   refine isZero_rightDerived_of_isZero_rightDerivedPlus m S _ k ?_
   let := HasDerivedCategory.standard (projectiveSpaceOver (m + 1) S).Modules
@@ -165,8 +177,8 @@ theorem isZero_homology_derivedPushforward_dualizingTwist (q : ℤ)
   by_cases hk0 : k = 0
   · subst hk0
     open DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.MiddleVanishing in
-    exact isZero_rightDerivedPlus_pushforward_twistOver_zero_of_neg (m + 1) (by omega) S _
-      (by omega)
+    exact isZero_rightDerivedPlus_pushforward_twistOver_zero_of_neg (m + 1) (by lia) S _
+      (by lia)
   · open DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.MiddleVanishing in
     exact isZero_rightDerivedPlus_pushforward_twistOver_of_ne (m + 1) S _ (k : ℤ)
       (by exact_mod_cast hk0) hq
@@ -177,17 +189,16 @@ private theorem nonempty_iso_singleFunctor_of_homology {C : Type*} [Category C] 
     (h : ∀ i, i ≠ n → IsZero ((DerivedCategory.homologyFunctor C i).obj K))
     (t : (DerivedCategory.homologyFunctor C n).obj K ≅ A) :
     Nonempty (K ≅ (DerivedCategory.singleFunctor C n).obj A) := by
-  have : K.IsGE n := (DerivedCategory.isGE_iff K _).2 fun i hi => h i (by omega)
-  have : K.IsLE n := (DerivedCategory.isLE_iff K _).2 fun i hi => h i (by omega)
+  have : K.IsGE n := (DerivedCategory.isGE_iff K _).2 fun i hi ↦ h i (by lia)
+  have : K.IsLE n := (DerivedCategory.isLE_iff K _).2 fun i hi ↦ h i (by lia)
   obtain ⟨Y, ⟨e⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE K n
   exact ⟨e ≪≫ (DerivedCategory.singleFunctor C _).mapIso
     (((DerivedCategory.singleFunctorCompHomologyFunctorIso C n).app Y).symm ≪≫
       (DerivedCategory.homologyFunctor C n).mapIso e.symm ≪≫ t)⟩
 
-/-- **`Rf_*(𝒪(-n-1)[0]) ≅ 𝒪_S[-n]`**, at any model: the higher direct images of `𝒪(-n-1)`
-vanish outside degree `n`, and the trace of
-`DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.trace` identifies the degree-`n` one
-with `𝒪_S`. -/
+/-- `Rf_*(𝒪(-n-1)[0]) ≅ 𝒪_S[-n]`, at any model: the higher direct images of `𝒪(-n-1)` vanish outside
+degree `n`, and the trace of `DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.trace`
+identifies the degree-`n` one with `𝒪_S`. -/
 theorem nonempty_derivedPushforward_dualizingTwist_iso :
     Nonempty ((derivedPushforward.{w} (structureMorphism m S)).obj
         ((DerivedCategory.singleFunctor _ 0).obj
@@ -197,7 +208,7 @@ theorem nonempty_derivedPushforward_dualizingTwist_iso :
   obtain ⟨t⟩ := nonempty_homology_derivedPushforward_iso_rightDerived.{w}
     (structureMorphism m S) (twistOver (m + 1) S (-((m + 1 : ℕ) : ℤ) - 1)) (m + 1)
   exact nonempty_iso_singleFunctor_of_homology _ _ _
-    (fun i hi => isZero_homology_derivedPushforward_dualizingTwist m S i hi)
+    (fun i hi ↦ isZero_homology_derivedPushforward_dualizingTwist m S i hi)
     (t ≪≫ DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.trace m S)
 
 /-- Away from degree `0`, the cohomology of `Rf_*(𝒪[0])` vanishes. -/
@@ -205,7 +216,7 @@ theorem isZero_homology_derivedPushforward_twistOver_zero (q : ℤ) (hq : q ≠ 
     IsZero ((DerivedCategory.homologyFunctor S.Modules q).obj
       ((derivedPushforward.{w} (structureMorphism m S)).obj
         ((DerivedCategory.singleFunctor _ 0).obj (twistOver (m + 1) S 0)))) := by
-  refine isZero_homology_derivedPushforward_twistOver_of_isZero m S _ q fun k hk => ?_
+  refine isZero_homology_derivedPushforward_twistOver_of_isZero m S _ q fun k hk ↦ ?_
   subst hk
   refine isZero_rightDerived_of_isZero_rightDerivedPlus m S _ k ?_
   let := HasDerivedCategory.standard (projectiveSpaceOver (m + 1) S).Modules
@@ -213,13 +224,13 @@ theorem isZero_homology_derivedPushforward_twistOver_zero (q : ℤ) (hq : q ≠ 
   by_cases hkn : (k : ℤ) = ((m + 1 : ℕ) : ℤ)
   · rw [hkn]
     open DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage in
-    exact isZero_rightDerivedPlus_pushforward_twistOver_top_of_lt m S (by omega)
+    exact isZero_rightDerivedPlus_pushforward_twistOver_top_of_lt m S (by lia)
   · open DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.MiddleVanishing in
     exact isZero_rightDerivedPlus_pushforward_twistOver_of_ne (m + 1) S _ (k : ℤ)
       (by exact_mod_cast hq) hkn
 
-/-- **`Rf_*(𝒪_{ℙⁿ_S}(0)[0]) ≅ 𝒪_S[0]`**, at any model: the higher direct images of the structure
-sheaf of projective space vanish and its direct image is `𝒪_S`
+/-- `Rf_*(𝒪_{ℙⁿ_S}(0)[0]) ≅ 𝒪_S[0]`, at any model: the higher direct images of the structure sheaf
+of projective space vanish and its direct image is `𝒪_S`
 (`DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.pushZeroTwistIso`). -/
 theorem nonempty_derivedPushforward_twistOver_zero_iso :
     Nonempty ((derivedPushforward.{w} (structureMorphism m S)).obj
@@ -228,7 +239,7 @@ theorem nonempty_derivedPushforward_twistOver_zero_iso :
   obtain ⟨t⟩ := nonempty_homology_derivedPushforward_iso_rightDerived.{w}
     (structureMorphism m S) (twistOver (m + 1) S 0) 0
   exact nonempty_iso_singleFunctor_of_homology _ _ _
-    (fun i hi => isZero_homology_derivedPushforward_twistOver_zero m S i hi)
+    (fun i hi ↦ isZero_homology_derivedPushforward_twistOver_zero m S i hi)
     (t ≪≫ DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage.pushZeroTwistIso m S)
 
 end AnyModel
@@ -236,5 +247,3 @@ end AnyModel
 end ProjectiveSpace
 
 end DCAG.Duality
-
-end

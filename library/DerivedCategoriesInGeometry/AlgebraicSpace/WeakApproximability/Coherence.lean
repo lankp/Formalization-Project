@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DualityRightAdjoint
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.NonVacuity
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.PseudoCoherent
@@ -77,7 +79,7 @@ closed with quasi-compact complement, then `D_{qc,S}(X)` is **coherent** in the 
 
 The proofs use `satisfiesStandardWA_of_qcqs`, the Noetherian clauses of Lemma 5.9
 (`standardMinusC_iff_of_isNoetherian`), Stacks 09SR
-(AxiomMath's `ObjectProperty.triangEnvelope_singleton_eq_isCompactObject_of_locallySmall`) and
+(AxiomMath's `Pretriangulated.triangEnvelope_eq_isCompactObject_of_locallySmall`) and
 AxiomMath's `DCAG.SheafOfModules.isCoherentOnSite_of_iso` and
 `DCAG.SheafOfModules.isCoherentOnSite_zero`.
 
@@ -178,14 +180,14 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShi
 `t`-structure of weak approximation data: the compact objects lie in the thick closure of the
 generator (Stacks 09SR), which is bounded above, and an object of `𝒯^-_c` is an extension of an
 object of `𝒯^{≤ -1}` by a compact object.  Stacks 09SR is AxiomMath's
-`triangEnvelope_singleton_eq_isCompactObject_of_locallySmall`. -/
+`triangEnvelope_eq_isCompactObject_of_locallySmall`. -/
 theorem minusC_le_minus (W : WeakApproximationData.{w} C) :
     minusC W.t (fun D ↦ IsCompactObject.{w} D) ≤ W.t.minus := by
   intro Y hY
   obtain ⟨D, F, f, g, h, hT, hD, hF⟩ := minusC_iff.1 hY 1 one_pos
   have : IsCompactObject.{w} W.G :=
     (CategoricalPreliminaries.isCompactObject_iff_isCompactAb W.G).2 W.G_compact
-  have hG := ObjectProperty.triangEnvelope_singleton_eq_isCompactObject_of_locallySmall.{w} W.G
+  have hG := Pretriangulated.triangEnvelope_eq_isCompactObject_of_locallySmall.{w} W.G this
     ((CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff W.G).2 W.G_isZeroDetecting)
   have hle : (ObjectProperty.singleton W.G).triangEnvelope ≤ W.t.minus :=
     ((ObjectProperty.singleton W.G).triangEnvelope_le_iff).2
@@ -204,7 +206,7 @@ theorem isCoherent_of_restricts (W : WeakApproximationData.{w} C)
       minusC t₀ (fun D ↦ IsCompactObject.{w} D) ((t₀.truncLE n).obj Y) ∧
         minusC t₀ (fun D ↦ IsCompactObject.{w} D) ((t₀.truncGE n).obj Y)) :
     IsCoherent.{w} C := by
-  refine ⟨(isWeaklyApproximable_iff C).2 ⟨W⟩, fun t ht ↦ ?_⟩
+  refine isCoherent_iff.mpr ⟨(isWeaklyApproximable_iff C).2 ⟨W⟩, fun t ht ↦ ?_⟩
   have hequiv : TStructureEquivalent t t₀ := hW ▸ tStructureEquivalent_of_inPreferredClass W ht
   obtain ⟨N₀, hN₀, hle⟩ := exists_le_le_of_tStructureEquivalent hequiv
   have hmC := minusC_eq_of_tStructureEquivalent (fun D ↦ IsCompactObject.{w} D) hequiv
@@ -212,7 +214,7 @@ theorem isCoherent_of_restricts (W : WeakApproximationData.{w} C)
   refine ⟨2 * N₀ + 1, by lia, fun Y hY ↦ ?_⟩
   rw [hmC] at hY
   have hT := t₀.triangleLEGE_distinguished (N₀ - 1) N₀ (by lia) Y
-  refine ⟨_, _, _, _, _, hT, ?_, ?_, ⟨?_, ?_⟩, ?_⟩
+  refine ⟨_, _, _, _, _, hT, ?_, ?_, boundedC_iff.mpr ⟨?_, ?_⟩, ?_⟩
   · rw [hmC]
     exact (hres Y hY (N₀ - 1)).1
   · have h₁ : t₀.le (N₀ - 1) ((t₀.truncLE (N₀ - 1)).obj Y) :=
@@ -233,9 +235,6 @@ end Preferred
 /-! ### Over algebraic spaces -/
 
 open _root_.AlgebraicGeometry AlgebraicGeometry.Space
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 -- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -313,7 +312,7 @@ theorem coherent_homology_truncLE_truncGE
 the standard truncations of an object of `𝒯^-_c` lie in `𝒯^-_c` (Lemma 5.9,
 `standardMinusC_iff_of_isNoetherian`, and `coherent_homology_truncLE_truncGE`). -/
 theorem standardMinusC_trunc
-    (hN : IsNoetherian B S hS B.contains_terminal X.1)
+    (hN : IsNoetherian B S hS X.1)
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) (Y : DqcZ X T) (hY : standardMinusC X T Y)
     (n : ℤ) :
     standardMinusC X T (((standardTStructure X T).truncLE n).obj Y) ∧
@@ -401,7 +400,7 @@ $\mathcal{T}:=D_{\operatorname{qc},S}(X)$. […] If $X$ is Noetherian, $\mathcal
 D^?_{\operatorname{coh},S}(X)$ for $?\in \{-,b\}$. -/
 @[paper LP26 "lem:characterize_T-_c" "(second claim)"]
 theorem minusC_boundedC_iff_coherent_of_inPreferredClass
-    (hN : IsNoetherian B S hS B.contains_terminal X.1) (h : SatisfiesStandardWA X) (hT : IsClosed T)
+    (hN : IsNoetherian B S hS X.1) (h : SatisfiesStandardWA X) (hT : IsClosed T)
     (hTc : _root_.IsCompact Tᶜ) (t : TStructure (DqcZ X T))
     (ht : InPreferredClass.{u} t) (E : DqcZ X T) :
     (minusC t (fun D ↦ IsCompactObject.{u} D) E ↔
@@ -442,7 +441,7 @@ $D_{\operatorname{qc},S}(X)$ is coherent. -/
 @[paper LP26 "cor:weak_approx_spaces" "(third claim)"]
 theorem isCoherent_dqcZ_of_isNoetherianSpace
     (X : AlgebraicSpaces B S hS)
-    (hN : IsNoetherian B S hS B.contains_terminal X.1) (T : Set (points B S hS X.1))
+    (hN : IsNoetherian B S hS X.1) (T : Set (points B S hS X.1))
     (hT : IsClosed T)
     (hTc : _root_.IsCompact Tᶜ) :
     IsCoherent.{u} (DqcZ X T) := by
@@ -471,13 +470,12 @@ its preferred class is not empty: it contains the standard
 vacuous. -/
 theorem isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity
     [IsAffine S] [IsLocallyNoetherian S] :
-    ∃ X : AlgebraicSpaces B S hS, X = AlgebraicSpace.baseSpace B S hS ∧ IsNoetherian B S hS
-      B.contains_terminal X.1 ∧
+    ∃ X : AlgebraicSpaces B S hS, X = AlgebraicSpace.baseSpace B S hS ∧ IsNoetherian B S hS X.1 ∧
       IsClosed (Set.univ : Set (points B S hS X.1)) ∧
       _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ ∧
       IsCoherent.{u} (DqcZ X Set.univ) ∧
           InPreferredClass.{u} (standardTStructure X Set.univ) := by
-  have hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1 :=
+  have hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1 :=
     AlgebraicSpace.isNoetherianSpace_baseSpace B S hS
   have hcl : IsClosed (Set.univ : Set (points B S hS (AlgebraicSpace.baseSpace B S hS).1)) :=
     isClosed_univ
@@ -504,9 +502,6 @@ namespace DCAG.WeakApproximability
 open DCAG.AlgebraicSpace
 
 universe u
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard
   AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -552,7 +547,7 @@ theorem minusC_boundedC_eq_standard_of_qcqs
 `Spec ℤ`, and over it the algebraic space `Spec ℤ` is Noetherian and `D_qc(Spec ℤ)` is coherent. -/
 theorem exists_isCoherent_dqcZ_int :
     ∃ (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) (X : AlgebraicSpaces B _ hS),
-      X = baseSpace B _ hS ∧ IsNoetherian B _ hS B.contains_terminal X.1 ∧
+      X = baseSpace B _ hS ∧ IsNoetherian B _ hS X.1 ∧
         IsCoherent.{0} (DqcZ X Set.univ) := by
   obtain ⟨B, hS⟩ := BigFppfSite.exists_contains (Spec (.of ℤ))
   obtain ⟨X, hX, hN, -, -, hC, -⟩ := isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity (hS := hS)

@@ -13,6 +13,7 @@ public import Mathlib.RingTheory.PiTensorProduct
 public import Mathlib.RingTheory.Regular.RegularSequence
 public import Preliminaries.DerivedCategories.Functors.TwoStepTriangleExactFunctor
 public import Preliminaries.Tags.Attribute
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeSquareMap
 
 /-!
@@ -56,7 +57,7 @@ In the namespace `DCAG.CompleteIntersection`, with the names of the theorems on 
 ## Implementation notes
 
 Projective dimension, tensor powers and weakly regular sequences are imported for the statements of
-Remark 4.3 and Theorem 4.7 in `Preprints/Spaces/Lan26l.lean`.
+Remark 4.3 and Theorem 4.7 in `preprints/Spaces/Lan26l.lean`.
 
 ## References
 

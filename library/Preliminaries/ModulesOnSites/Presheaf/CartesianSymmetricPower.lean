@@ -2,23 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/CartesianSymmetricPower.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Preliminaries.CommutativeAlgebra.SymmetricPower.BaseChange
 public import Preliminaries.ModulesOnSites.Presheaf.CartesianRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Sectionwise
 
 /-!
-# Symmetric powers of a cartesian presheaf of modules are cartesian
+# Symmetric powers of a cartesian presheaf of modules
 
 Let `O` be a presheaf of commutative rings on a category `C` and `F` a presheaf of modules over
 it.  For a morphism `f : X ⟶ Y` of `Cᵒᵖ`, `F` is *cartesian over `f`* when the base-change
 comparison `O(Y) ⊗_{O(X)} F(X) ⟶ F(Y)` (`DCAG.PresheafOfModules.restrictionBaseChange`) is an
 isomorphism.  This file proves that **the presheaf of sectionwise symmetric powers
 `PresheafOfModules.symPowInt n F` is then cartesian over `f` in every integer degree `n`**: the
-formation of `Symⁿ` commutes with base change (`SymmetricAlgebra.symmetricPowerBaseChange`), and
+formation of `Symⁿ` commutes with base change (`SymPow.baseChangeEquiv`), and
 the comparison of `Symⁿ F` is `Symⁿ` of the comparison of `F` followed by that isomorphism.
 
 It also records that being cartesian over `f` transfers along a morphism of presheaves of modules
@@ -28,16 +31,7 @@ some objects of the site.
 
 ## Main results
 
-* `DCAG.PresheafOfModules.isIso_restrictionBaseChange_iff_of_bijective_app`.
-* `DCAG.PresheafOfModules.isIso_restrictionBaseChange_symPowInt`.
-
-## Implementation notes
-
-The comparison of `Symⁿ F` is identified with the composite on the whole symmetric algebra
-rather than degreewise: both are, after the coercion to `Sym_{O(Y)}(F(Y))`, the scalar `a` times
-a ring homomorphism `Sym_{O(X)}(F(X)) →+* Sym_{O(Y)}(F(Y))` applied to `x`, and two such ring
-homomorphisms agree as soon as they agree on the base ring and on degree-one generators
-(`SymPow.ringHom_ext`).
+* `DCAG.PresheafOfModules.isIso_restrictionBaseChange_symPowInt`: this statement.
 
 ## References
 
@@ -55,8 +49,8 @@ namespace DCAG.PresheafOfModules
 
 variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
 
-/-- **Being cartesian over `f` transfers along a morphism of presheaves of modules which is
-bijective on the sections over the source and the target of `f`.** -/
+/-- Being cartesian over `f` transfers along a morphism of presheaves of modules which is bijective
+on the sections over the source and the target of `f`. -/
 theorem isIso_restrictionBaseChange_iff_of_bijective_app
     {M N : PresheafOfModules.{max w a} (O ⋙ forget₂ CommRingCat RingCat)}
     (g : M ⟶ N) {X Y : Cᵒᵖ} (f : X ⟶ Y)
@@ -110,7 +104,7 @@ base-change isomorphism of the symmetric algebra. -/
 noncomputable def symBaseChangeRingHom (e : A ⊗[R] M →ₗ[A] N) :
     SymmetricAlgebra R M →+* SymmetricAlgebra A N :=
   ((SymmetricAlgebra.mapₛₗ (RingHom.id A) e).comp
-    (SymmetricAlgebra.symmetricAlgebraBaseChange R A M).symm.toRingEquiv.toRingHom).comp
+    (SymPow.symAlgBaseChangeEquiv A M).toRingEquiv.toRingHom).comp
     (Algebra.TensorProduct.includeRight (R := R) (A := A)
       (B := SymmetricAlgebra R M)).toRingHom
 
@@ -121,30 +115,24 @@ theorem symBaseChangeRingHom_eq_mapₛₗ (e : A ⊗[R] M →ₗ[A] N) (u : M �
   refine SymmetricAlgebra.ringHom_ext (fun r => ?_) (fun m => ?_)
   · rw [SymmetricAlgebra.mapₛₗ_algebraMap]
     change SymmetricAlgebra.mapₛₗ (RingHom.id A) e
-        ((SymmetricAlgebra.symmetricAlgebraBaseChange R A M).symm
+        ((SymPow.symAlgBaseChangeEquiv A M)
           ((1 : A) ⊗ₜ algebraMap R (SymmetricAlgebra R M) r)) = _
     have h : (1 : A) ⊗ₜ[R] algebraMap R (SymmetricAlgebra R M) r =
-        algebraMap A (A ⊗[R] SymmetricAlgebra R M) (algebraMap R A r) := by
-      rw [Algebra.TensorProduct.algebraMap_apply,
-        Algebra.algebraMap_eq_smul_one (A := SymmetricAlgebra R M) r,
-        Algebra.algebraMap_eq_smul_one (A := A) r,
-        TensorProduct.tmul_smul, TensorProduct.smul_tmul']
-      rfl
-    rw [h, AlgEquiv.commutes, SymmetricAlgebra.mapₛₗ_algebraMap]
-    rfl
+        algebraMap A (A ⊗[R] SymmetricAlgebra R M) (algebraMap R A r) :=
+      (Algebra.TensorProduct.tmul_one_eq_one_tmul r).symm
+    rw [h, AlgEquiv.commutes]
+    exact (SymmetricAlgebra.mapₛₗ_algebraMap ..)
   · change SymmetricAlgebra.mapₛₗ (RingHom.id A) e
-        ((SymmetricAlgebra.symmetricAlgebraBaseChange R A M).symm
+        ((SymPow.symAlgBaseChangeEquiv A M)
           ((1 : A) ⊗ₜ SymmetricAlgebra.ι R M m)) = _
-    rw [SymmetricAlgebra.symmetricAlgebraBaseChange_symm_tmul_ι, SymmetricAlgebra.mapₛₗ_ι,
+    rw [SymPow.symAlgBaseChangeEquiv_one_tmul_ι, SymmetricAlgebra.mapₛₗ_ι,
       SymmetricAlgebra.mapₛₗ_ι, he]
 
-/-- **The base-change comparison of the `n`-th symmetric power**, `A ⊗_R Symⁿ_R(M) ⟶ Symⁿ_A(N)`,
-built from a comparison `e : A ⊗_R M ⟶ N`: the base-change isomorphism of symmetric powers
-followed by `Symⁿ(e)`. -/
+/-- The map `A ⊗_R Symⁿ_R(M) ⟶ Symⁿ_A(N)` of an `A`-linear map `e : A ⊗_R M ⟶ N`. -/
 noncomputable def symPowBaseChangeHom (n : ℕ) (e : A ⊗[R] M →ₗ[A] N) :
     A ⊗[R] symmetricPower n R M →ₗ[A] symmetricPower n A N :=
   (symMapₛₗ n (RingHom.id A) e).comp
-    (SymmetricAlgebra.symmetricPowerBaseChange R A M n).toLinearMap
+    (SymPow.baseChangeEquiv A M n).toLinearMap
 
 /-- The comparison of the `n`-th symmetric power on a pure tensor, read in `Sym_A(N)`. -/
 theorem coe_symPowBaseChangeHom_tmul (n : ℕ) (e : A ⊗[R] M →ₗ[A] N)
@@ -154,7 +142,7 @@ theorem coe_symPowBaseChangeHom_tmul (n : ℕ) (e : A ⊗[R] M →ₗ[A] N)
       a • SymmetricAlgebra.mapₛₗ (algebraMap R A) u (x : SymmetricAlgebra R M) := by
   have h1 : (symPowBaseChangeHom n e (a ⊗ₜ x) : SymmetricAlgebra A N) =
       SymmetricAlgebra.mapₛₗ (RingHom.id A) e
-        ((SymmetricAlgebra.symmetricAlgebraBaseChange R A M).symm
+        ((SymPow.symAlgBaseChangeEquiv A M)
           (a ⊗ₜ (x : SymmetricAlgebra R M))) := rfl
   rw [h1, TensorProduct.tmul_eq_smul_one_tmul, map_smul, Algebra.smul_def, map_mul,
     SymmetricAlgebra.mapₛₗ_algebraMap, RingHom.id_apply, ← Algebra.smul_def]
@@ -164,7 +152,7 @@ theorem coe_symPowBaseChangeHom_tmul (n : ℕ) (e : A ⊗[R] M →ₗ[A] N)
 theorem bijective_symPowBaseChangeHom (n : ℕ) (e : A ⊗[R] M →ₗ[A] N)
     (he : Function.Bijective e) : Function.Bijective (symPowBaseChangeHom n e) :=
   (bijective_symMapₛₗ_of_linearEquiv n (LinearEquiv.ofBijective e he)).comp
-    (SymmetricAlgebra.symmetricPowerBaseChange R A M n).bijective
+    (SymPow.baseChangeEquiv A M n).bijective
 
 end BaseChangeComparison
 
@@ -187,6 +175,16 @@ private noncomputable def symPowIntObjEquiv (k : ℕ)
   left_inv _ := rfl
   right_inv _ := rfl
 
+/-- The comparison `restrictionBaseChange F f` as an `O(Y)`-linear map. -/
+private noncomputable def restrictionBaseChangeLinear
+    (F : PresheafOfModules.{max w a} (O ⋙ forget₂ CommRingCat RingCat)) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
+    letI := (O.map f).hom.toAlgebra
+    (O.obj Y) ⊗[O.obj X] (F.obj X) →ₗ[O.obj Y] F.obj Y :=
+  letI := (O.map f).hom.toAlgebra
+  { toFun := fun z => restrictionBaseChange F f z
+    map_add' := fun z z' => map_add (restrictionBaseChange F f).hom z z'
+    map_smul' := fun c z => (restrictionBaseChange F f).hom.map_smul c z }
+
 /-- The comparison of the presheaf of `k`-th symmetric powers of `F` is bijective when `F` is
 cartesian over `f`. -/
 private theorem bijective_restrictionBaseChange_symPowInt_ofNat (k : ℕ)
@@ -194,20 +192,10 @@ private theorem bijective_restrictionBaseChange_symPowInt_ofNat (k : ℕ)
     {X Y : Cᵒᵖ} (f : X ⟶ Y) [IsIso (restrictionBaseChange F f)] :
     Function.Bijective (restrictionBaseChange (PresheafOfModules.symPowInt (Int.ofNat k) F) f) := by
   let : Algebra (O.obj X) (O.obj Y) := (O.map f).hom.toAlgebra
-  let e : (O.obj Y) ⊗[O.obj X] (F.obj X) →ₗ[O.obj Y] F.obj Y :=
-    { toFun := fun z => restrictionBaseChange F f z
-      map_add' := fun z z' => map_add (restrictionBaseChange F f).hom z z'
-      map_smul' := fun c z => (restrictionBaseChange F f).hom.map_smul c z }
+  let e := restrictionBaseChangeLinear F f
   have he : Function.Bijective e :=
     (ConcreteCategory.isIso_iff_bijective (restrictionBaseChange F f)).1 inferInstance
-  let Φ : (O.obj Y) ⊗[O.obj X] ((PresheafOfModules.symPowInt (Int.ofNat k) F).obj X)
-      →ₗ[O.obj Y] ((PresheafOfModules.symPowInt (Int.ofNat k) F).obj Y) :=
-    { toFun := fun z => restrictionBaseChange (PresheafOfModules.symPowInt (Int.ofNat k) F) f z
-      map_add' := fun z z' =>
-        map_add (restrictionBaseChange (PresheafOfModules.symPowInt (Int.ofNat k) F) f).hom z z'
-      map_smul' := fun c z =>
-        (restrictionBaseChange (PresheafOfModules.symPowInt (Int.ofNat k) F) f).hom.map_smul
-          c z }
+  let Φ := restrictionBaseChangeLinear (PresheafOfModules.symPowInt (Int.ofNat k) F) f
   let ιX := symPowIntObjEquiv k F X
   let ιY := symPowIntObjEquiv k F Y
   let Ψ := (ιY.symm.toLinearMap.comp (SymPow.symPowBaseChangeHom k e)).comp
@@ -249,8 +237,8 @@ private theorem bijective_restrictionBaseChange_symPowInt_negSucc (k : ℕ)
     | tmul c x => rw [hs X x 0]; exact TensorProduct.tmul_zero _ _
   exact ⟨fun z z' _ => (hz z).trans (hz z').symm, fun y => ⟨0, hs Y _ _⟩⟩
 
-/-- **The presheaf of sectionwise symmetric powers of a presheaf of modules cartesian over `f` is
-cartesian over `f`**, in every integer degree. -/
+/-- The presheaf of sectionwise symmetric powers of a presheaf of modules cartesian over `f` is
+cartesian over `f`, in every integer degree. -/
 theorem isIso_restrictionBaseChange_symPowInt (n : ℤ)
     (F : PresheafOfModules.{max w a} (O ⋙ forget₂ CommRingCat RingCat))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) [IsIso (restrictionBaseChange F f)] :

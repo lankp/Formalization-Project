@@ -5,10 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Functions
+public import Preliminaries.CommutativeAlgebra.Localization.Glueing.IdealPowerTorsion
+public import Preliminaries.MoreOnAlgebra.IPowerTorsion.Resolution
 public import Mathlib.Algebra.Category.Ring.Epi
 public import Preliminaries.MoreOnAlgebra.DerivedTensorProduct.DerivedExtensionScalarsAdjunction
 public import Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.RetractBaseChange
-public import Preliminaries.MoreOnAlgebra.Tor.FlatExtendRestrictCounitComplex
+public import Preliminaries.MoreOnAlgebra.Tor.FlatDerivedExtensionScalars
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.OperatorRestriction
 
 /-!
@@ -80,6 +83,21 @@ bimodule `R` to the diagonal bimodule `S`, adjoint to `R → S`. -/
 def diagonalExtendHom : (bimoduleExtend k R S).obj (diagonal k R) ⟶ diagonal k S :=
   (bimoduleExtend k R S).map (diagonalSquareMap k R S) ≫
     (totalDerivedExtensionScalarsAdjunction (tensorSquareMap k R S)).counit.app (diagonal k S)
+
+/-- The morphism `diagonalExtendHom` is the extension of scalars of `R → S` followed by the counit
+of the adjunction between derived extension and restriction of scalars. -/
+lemma diagonalExtendHom_eq_map_comp_counit :
+    diagonalExtendHom k R S = (bimoduleExtend k R S).map (diagonalSquareMap k R S) ≫
+      (totalDerivedExtensionScalarsAdjunction (tensorSquareMap k R S)).counit.app
+        (diagonal k S) :=
+  rfl
+
+/-- The transpose of `diagonalExtendHom` is `R → S`. -/
+lemma homEquiv_diagonalExtendHom :
+    (totalDerivedExtensionScalarsAdjunction (tensorSquareMap k R S)).homEquiv _ _
+        (diagonalExtendHom k R S) =
+      diagonalSquareMap k R S :=
+  (Equiv.eq_symm_apply _).1 (Adjunction.homEquiv_counit ..).symm
 
 /-! ### Flat epimorphisms -/
 
@@ -164,11 +182,12 @@ lemma unit_comp_diagonalComplexExtendIso :
   let j := HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (diagonalModule k R)
   let r : R := diagonalModuleEquiv k R (j.hom x)
   have hx : x = singleMk (ρ := diagonalModule k R) ((diagonalModuleEquiv k R).symm r) :=
-    (congrArg (fun q ↦ q x) j.hom_inv_id).symm
+    (congrArg (fun q ↦ q x) j.hom_inv_id).symm.trans (singleMk_eq _).symm
   have h₁ := extendRetractComplexIso_hom_f_mk (isPushout_tensorSquareMap k (R := R) S) r
   have h₂ := diagonalComplexSquareMap_f_zero_singleMk k R S r
   rw [hx]
-  exact h₁.trans h₂.symm
+  exact (congrArg ((diagonalComplexExtendIso k R S).hom.f 0)
+    (ModuleCat.ExtendScalars.unit_app_apply (tensorSquareMap k R S) _)).trans (h₁.trans h₂.symm)
 
 /-- The diagram chase in the proof of `diagonalExtendHom_eq`. -/
 private lemma diagonalExtendHom_eq_diagram {𝒟 𝒟' : Type*} [Category* 𝒟] [Category* 𝒟'] (H : 𝒟' ⥤ 𝒟)

@@ -114,7 +114,7 @@ def diagonalBarResolution [Module.Projective k A] : ProjectiveResolution (diagon
 resolution of the diagonal bimodule relative to the second inclusion `A → A ⊗[k] A`. -/
 lemma diagonalBarResolution_complex [Module.Projective k A] :
     (diagonalBarResolution k A).complex = ModuleCat.barResolution ι₂ (diagonalModule k A) :=
-  rfl
+  ModuleCat.barProjectiveResolution_complex ι₂ (diagonalModule k A)
 
 /-- For `A` projective over `k`, the augmentation of the two-sided bar resolution of `A` is the
 augmentation of the bar resolution of the diagonal bimodule relative to the second inclusion
@@ -122,7 +122,7 @@ augmentation of the bar resolution of the diagonal bimodule relative to the seco
 lemma diagonalBarResolution_π [Module.Projective k A] :
     (diagonalBarResolution k A).π =
       ModuleCat.barResolutionAugmentation ι₂ (diagonalModule k A) :=
-  rfl
+  ModuleCat.barProjectiveResolution_π ι₂ (diagonalModule k A)
 
 /-- **Remark 4.3** (`rmk:bar_notation`), the terms of the bar resolution are free: the terms of the
 two-sided bar resolution of `A` are free `A ⊗[k] A`-modules if `A` is free over `k`, for example if
@@ -137,7 +137,7 @@ theorem free_diagonalBarResolution_X [Module.Free k A] (n : ℕ) :
       (ModuleCat.of (A ⊗[k] A) (A ⊗[k] A))) := .of_equiv (tensorCommRestrictIncludeRight k A)
   haveI : Module.Free A ((ModuleCat.restrictScalars.{u, u, u} ι₂).obj (diagonalModule k A)) :=
     .of_equiv (restrictIncludeRightDiagonalModuleIso k A).toLinearEquiv.symm
-  ModuleCat.free_barResolution_X ι₂ (diagonalModule k A) n
+  diagonalBarResolution_complex k A ▸ ModuleCat.free_barResolution_X ι₂ (diagonalModule k A) n
 
 /-! ### Elements in low degrees -/
 

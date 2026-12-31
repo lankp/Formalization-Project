@@ -9,14 +9,23 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Coho
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedGlobalSectionsToSpecGamma
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTildeEquivalence.Basic
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DirectImageInDerivedCategory
-public import Preliminaries.CohomologyOfSheaves.DerivedCategory.UnderlyingAbelianSheafRightDerived
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.HomologyComparisonCriteria
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowNaturalTransformations
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorSingleRightDerived
+public import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelpers
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreNatTransDevissage
 public import Preliminaries.DerivedCategories.Duality.AffineVanishing.UpperBounds
+public import Preliminaries.DerivedCategories.Duality.RightAdjointLemmas.DerivedAdjunction
 public import Preliminaries.DerivedCategories.Functors.RightDerivedPlusAdditive
 public import Preliminaries.HomologicalAlgebra.AbutsToVanishing
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.QuasiCoherentExtension
 public import SchemeTheory.Schemes.ModuleGlobalSections
 
 /-!
@@ -89,9 +98,10 @@ theorem nonempty_iso_page_two_hypercohomologySpectralSequence (K : DerivedCatego
   obtain ⟨e⟩ := hypercohomologySpectralSequence_e₂ X.toRingedSpace K p q
   let T := (hypercohomologySpectralSequence X.toRingedSpace K).truncation
   have := T.isRightDerived
-  exact ⟨e ≪≫ DCAG.Cohomology.UnderlyingAbelianSheaf.homologyDerivedSectionsSingleIsoRightDerived
-    (structureSheafRing X.toRingedSpace) ⊤ T.RΓ T.α
-      ((DerivedCategory.homologyFunctor X.Modules q).obj K) p⟩
+  exact ⟨e ≪≫ (DCAG.DerivedFunctor.singleCompDerivedCompHomologyIsoRightDerived
+    (SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op ⊤)) T.RΓ T.α
+      (DCAG.Injectives.exists_quasiIso_isKInjective_of_isGrothendieckAbelian _) p).app
+        ((DerivedCategory.homologyFunctor X.Modules q).obj K)⟩
 
 variable (RΓ : DerivedCategory X.Modules ⥤ DerivedCategory (ModuleCat.{u} Γ(X, ⊤)))
   (α : (Scheme.Modules.globalSections X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙

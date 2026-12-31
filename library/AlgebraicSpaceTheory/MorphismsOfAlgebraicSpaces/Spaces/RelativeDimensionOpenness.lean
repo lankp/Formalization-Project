@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeDimensionOpenness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,23 +12,15 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointTopol
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
 
 /-!
-# The locus of bounded relative dimension of a morphism of algebraic spaces is open
-
-For a morphism `f : X ⟶ Y` of algebraic spaces which is locally of finite type and an integer
-`n ≥ 0`, the set of points of `|X|` at which the relative dimension of `f` is at most `n` is
-open.
+# The locus of bounded relative dimension is open
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpen_setOf_hasRelativeDimensionAt_le`: the set of points of the
-  source at which the relative dimension is at most `n` is open.
+* `AlgebraicGeometry.Space.isOpen_setOf_hasRelativeDimensionAt_le`: **Stacks 04NT**.
 
 ## References
 
 * [Stacks Project, Tag 02FZ](https://stacks.math.columbia.edu/tag/02FZ)
-* [Stacks Project, Tag 02X1](https://stacks.math.columbia.edu/tag/02X1)
-* [Stacks Project, Tag 03BX](https://stacks.math.columbia.edu/tag/03BX)
-* [Stacks Project, Tag 04NM](https://stacks.math.columbia.edu/tag/04NM)
 * [Stacks Project, Tag 04NT](https://stacks.math.columbia.edu/tag/04NT)
 -/
 
@@ -40,8 +32,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- For a value of `WithBot ℕ∞` which is at least `0`, being the image of some `d : ℕ∞` with
-`d ≤ m` is the inequality `≤ m`. -/
+/-- An element `v ≥ 0` of `WithBot ℕ∞` is at most `m` if and only if it is some `d ≤ m` in `ℕ∞`. -/
 private theorem exists_coe_le_iff_le {v : WithBot ℕ∞} (hv : 0 ≤ v) (m : ℕ∞) :
     (∃ d : ℕ∞, d ≤ m ∧ v = (d : WithBot ℕ∞)) ↔ v ≤ (m : WithBot ℕ∞) := by
   refine ⟨fun ⟨d, hdm, h⟩ ↦ h ▸ WithBot.coe_le_coe.mpr hdm, fun hvm ↦ ?_⟩
@@ -55,8 +46,8 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- For a morphism of algebraic spaces over `S` which is locally of finite type, the set of
-points of the source at which the relative dimension is at most `n` is open. -/
+/-- **Stacks 04NT.** For a morphism locally of finite type the points of the source at which the
+relative dimension is at most `n` form an open set. -/
 @[stacks 04NT]
 theorem isOpen_setOf_hasRelativeDimensionAt_le (hF : IsAlgebraicSpace B S hS F)
     (hG : IsAlgebraicSpace B S hS G) (f : F ⟶ G) (hf : IsLocallyOfFiniteType B S hS f)

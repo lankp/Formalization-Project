@@ -2,46 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianTorsion/Cube/OpenAtUnit/GradedPiece.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.GroupoidSchemes.AbelianTorsion.Cube.OpenAtUnit.GradedPieceAlgebra
-public import SchemeTheory.GroupoidSchemes.AbelianTorsion.Cube.OpenAtUnit.LiftingCriterion
-public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.AdicQuotientDerivedLimit
-public import SchemeTheory.AlgebraicAndFormalGeometry.FormalPullback
+public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Convergence
+public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
 public import SchemeTheory.AlgebraicAndFormalGeometry.CoherentAdicSystem.Cokernel
 public import SchemeTheory.AlgebraicAndFormalGeometry.CoherentAdicSystem.GradedSplitting
-public import Preliminaries.CohomologyOnSites.CohomologyGlobalSectionScalar.Basic
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.LocalSections
-public import SchemeTheory.AlgebraicAndFormalGeometry.AdicInverseSystem.Sections
-public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.IdealPowerQuasicoherent
-public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.Quasicoherent.HigherDirectImage
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
-public import Preliminaries.HomologicalAlgebra.Homology.ShortComplex.ShortExact
-public import SchemeTheory.AlgebraicAndFormalGeometry.AdicArtinRees
+public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.AdicQuotientDerivedLimit
+public import SchemeTheory.AlgebraicAndFormalGeometry.FormalPullback
+public import SchemeTheory.CohomologyOfSchemes.GlobalSectionScalar
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
+public import SchemeTheory.GroupoidSchemes.AbelianTorsion.Cube.OpenAtUnit.GradedPieceAlgebra
+public import SchemeTheory.PropertiesOfSchemes.CardinalGeneration.Basic
+public import SchemeTheory.PropertiesOfSchemes.FreeSections
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.QuasiCoherentExtension
+public import SchemeTheory.Varieties.EulerCharAdditivity.Basic
 
 /-!
 # The graded piece `Iⁿ⁺¹ℱ / Iⁿ⁺²ℱ` of a module flat over the base
 
 Let `g : X ⟶ Spec R` be a morphism of schemes, `I ⊆ R` an ideal and `ℱ` a quasi-coherent
 `𝒪_X`-module whose sections over every affine open are flat `R`-modules. Choose
-`r₁, …, r_d ∈ Iⁿ⁺¹` whose images form a basis of `Iⁿ⁺¹ / Iⁿ⁺²` over `R / I` (in the sense of
-`DCAG.CubeOpenAtUnit.mem_smul_top_of_sum_smul_mem`). Then the sequence
-
-`0 → (ℱ / Iℱ)ᵈ → ℱ / Iⁿ⁺²ℱ → ℱ / Iⁿ⁺¹ℱ → 0`,
-
-whose first map is `(xₖ) ↦ ∑ rₖ xₖ`, is short exact.
+`r₁, …, r_d ∈ Iⁿ⁺¹` whose images form a basis of `Iⁿ⁺¹ / Iⁿ⁺²` over `R / I`. Then
+`(xₖ) ↦ ∑ rₖ xₖ` is an isomorphism `(ℱ / Iℱ)ᵈ ≅ Iⁿ⁺¹ℱ / Iⁿ⁺²ℱ`.
 
 ## Main definitions
 
 * `DCAG.CubeOpenAtUnit.quo`: `ℱ / Iᵏℱ` for the ideal sheaf `I · 𝒪_X`.
 * `DCAG.CubeOpenAtUnit.mulMap`: multiplication by `rₖ`, `ℱ / Iℱ ⟶ ℱ / Iⁿ⁺²ℱ`.
-* `DCAG.CubeOpenAtUnit.gradedShortComplex`: the sequence above.
+* `DCAG.CubeOpenAtUnit.gradedDesc`: the map `(ℱ / Iℱ)ᵈ ⟶ Iⁿ⁺¹ℱ / Iⁿ⁺²ℱ`.
 
 ## Main results
 
-* `DCAG.CubeOpenAtUnit.gradedShortComplex_shortExact`: it is short exact.
+* `DCAG.CubeOpenAtUnit.isIso_gradedDesc`: it is an isomorphism.
 -/
 
 @[expose] public noncomputable section
@@ -52,15 +52,11 @@ open DCAG.Cohomology.FormalFunctions (baseIdealSheaf)
 open DCAG.Coherent (baseSectionHom baseIdealSheaf_ideal_eq_map)
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
+  CategoryTheory.Abelian.hasFiniteBiproducts
 
 universe u
 
 namespace DCAG.CubeOpenAtUnit
-
-/-- `𝒪_X`-modules have finite biproducts (`X.Modules` is abelian); a local instance, as in
-`library/SchemeTheory/CohomologyOfSchemes/CohomologyFinitenessResolution/Basic.lean`. -/
-local instance hasFiniteBiproducts_modules (X : Scheme.{u}) : HasFiniteBiproducts X.Modules :=
-  HasFiniteBiproducts.of_hasFiniteProducts
 
 /-! ### Generalities on morphisms of modules on a scheme -/
 
@@ -77,7 +73,7 @@ theorem hom_ext_affine {M N : X.Modules} (φ ψ : M ⟶ N)
     (h : ∀ U : X.affineOpens, φ.app U.1 = ψ.app U.1) : φ = ψ := by
   apply (Scheme.Modules.toPresheaf X).map_injective
   let N' : TopCat.Sheaf AddCommGrpCat X := ⟨N.presheaf, N.isSheaf⟩
-  exact TopCat.Sheaf.hom_ext M.presheaf N' (B := fun U : X.affineOpens => U.1)
+  exact TopCat.Sheaf.hom_ext M.presheaf N' (B := fun U : X.affineOpens ↦ U.1)
     (by simpa only [Subtype.range_coe_subtype, Set.ofPred_mem_eq] using X.isBasis_affineOpens)
     h
 
@@ -94,21 +90,21 @@ theorem sum_app_apply {M N : X.Modules} {ι : Type*} (s : Finset ι) (φ : ι �
 /-- A section of a finite biproduct is the sum of its components. -/
 theorem biproduct_app_eq_sum {d : ℕ} (f : Fin d → X.Modules) (U : X.Opens) (y : Γ(⨁ f, U)) :
     y = ∑ i, (biproduct.ι f i).app U ((biproduct.π f i).app U y) := by
-  have h := congrArg (fun φ => φ.app U y) (biproduct.total (f := f))
+  have h := congrArg (fun φ ↦ φ.app U y) (biproduct.total (f := f))
   simp only [sum_app_apply, comp_app_apply] at h
   exact h.symm
 
 /-- The components of a sum of sections of the summands of a biproduct. -/
 theorem biproduct_π_app_sum {d : ℕ} (Q : X.Modules) (U : X.Opens) (z : Fin d → Γ(Q, U))
     (j : Fin d) :
-    (biproduct.π (fun _ : Fin d => Q) j).app U
-      (∑ i, (biproduct.ι (fun _ : Fin d => Q) i).app U (z i)) = z j := by
+    (biproduct.π (fun _ : Fin d ↦ Q) j).app U
+      (∑ i, (biproduct.ι (fun _ : Fin d ↦ Q) i).app U (z i)) = z j := by
   rw [map_sum, Finset.sum_eq_single j]
-  · rw [← comp_app_apply, biproduct.ι_π_self]
-    rfl
+  · rw [← comp_app_apply, biproduct.ι_π_self, Scheme.Modules.Hom.id_app,
+      ConcreteCategory.id_apply]
   · intro i _ hij
-    rw [← comp_app_apply, biproduct.ι_π_ne _ hij]
-    rfl
+    rw [← comp_app_apply, biproduct.ι_π_ne _ hij, Scheme.Modules.Hom.zero_app]
+    exact AddMonoidHom.zero_apply _
   · simp
 
 end General
@@ -170,7 +166,7 @@ theorem baseSectionHom_mem_pow (U : X.Opens) {a : R} {m : ℕ} (ha : a ∈ I ^ m
 /-- Multiplication by an element `a` of `Iᵐ` kills `ℱ / Iᵐℱ`: `a · ℱ ⊆ Iᵐℱ`. -/
 theorem globalSmul_comp_quoπ_eq_zero {a : R} {m : ℕ} (ha : a ∈ I ^ m) :
     AlgebraicGeometry.globalSmul (baseTop g a) G ≫ quoπ g I G m = 0 := by
-  refine hom_ext_affine _ _ fun U => ?_
+  refine hom_ext_affine _ _ fun U ↦ ?_
   ext y
   change (AlgebraicGeometry.globalSmul (baseTop g a) G ≫ quoπ g I G m).app U.1 y = 0
   rw [globalSmul_comp_quoπ_app, quoπ_app_eq_zero_iff]
@@ -178,13 +174,13 @@ theorem globalSmul_comp_quoπ_eq_zero {a : R} {m : ℕ} (ha : a ∈ I ^ m) :
 
 variable {n : ℕ}
 
-/-- **Multiplication by `a ∈ Iⁿ⁺¹`**, `ℱ / Iℱ ⟶ ℱ / Iⁿ⁺²ℱ`: well defined because
+/-- Multiplication by `a ∈ Iⁿ⁺¹`, `ℱ / Iℱ ⟶ ℱ / Iⁿ⁺²ℱ`: well defined because
 `a · Iℱ ⊆ Iⁿ⁺²ℱ`. -/
 def mulMap {a : R} (ha : a ∈ I ^ (n + 1)) : quo g I G 1 ⟶ quo g I G (n + 2) :=
   cokernel.desc (C := X.Modules) (idealPowerMultiple (baseIdealSheaf R I g) 1 G).ι
     (AlgebraicGeometry.globalSmul (baseTop g a) G ≫ quoπ g I G (n + 2)) (by
       refine DCAG.Coherent.idealPowerMultiple_ι_comp_eq_zero_of_app_smul _ _ _
-        fun U b hb y => ?_
+        fun U b hb y ↦ ?_
       change (quoπ g I G (n + 2)).app U.1
         ((AlgebraicGeometry.globalSmul (baseTop g a) G).app U.1 (b • y)) = 0
       rw [AlgebraicGeometry.globalSmul_app, restrictTop_baseTop, quoπ_app_eq_zero_iff, smul_smul]
@@ -227,22 +223,106 @@ theorem mulKer_ι {a : R} (ha : a ∈ I ^ (n + 1)) :
 
 variable {d : ℕ} (r : Fin d → R) (hr : ∀ k, r k ∈ I ^ (n + 1))
 
-/-- **The graded piece as a direct sum.** The map `(ℱ / Iℱ)ᵈ ⟶ Iⁿ⁺¹ℱ / Iⁿ⁺²ℱ`,
+/-- The graded piece as a direct sum. The map `(ℱ / Iℱ)ᵈ ⟶ Iⁿ⁺¹ℱ / Iⁿ⁺²ℱ`,
 `(xₖ) ↦ ∑ rₖ xₖ`. -/
-def gradedDesc : (⨁ fun _ : Fin d => quo g I G 1) ⟶ gradedKer g I G n :=
-  biproduct.desc fun k => mulKer g I G (hr k)
+def gradedDesc : (⨁ fun _ : Fin d ↦ quo g I G 1) ⟶ gradedKer g I G n :=
+  biproduct.desc fun k ↦ mulKer g I G (hr k)
 
 /-- The value of `gradedDesc` on a section is the sum of `mulKer` applied to its components. -/
-theorem gradedDesc_app (U : X.Opens) (w : Γ(⨁ fun _ : Fin d => quo g I G 1, U)) :
+theorem gradedDesc_app (U : X.Opens) (w : Γ(⨁ fun _ : Fin d ↦ quo g I G 1, U)) :
     (gradedDesc g I G r hr).app U w =
       ∑ k, (mulKer g I G (hr k)).app U
-        ((biproduct.π (fun _ : Fin d => quo g I G 1) k).app U w) := by
+        ((biproduct.π (fun _ : Fin d ↦ quo g I G 1) k).app U w) := by
   conv_lhs => rw [biproduct_app_eq_sum _ U w]
   rw [map_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [← comp_app_apply, gradedDesc, biproduct.ι_desc]
 
-/-- **The graded piece of a flat module is a direct sum of copies of `ℱ / Iℱ`.** If the sections
+/-- On the element of `(ℱ / Iℱ)ᵈ` with components the classes of the `yₖ`, the map `gradedDesc`
+takes the class of `∑ rₖ yₖ` as its value in `ℱ / Iⁿ⁺²ℱ`. -/
+private theorem kernelι_gradedDesc_app_sum (U : X.Opens) (y : Fin d → Γ(G, U)) :
+    (kernel.ι (C := X.Modules) (quoDrop g I G (n + 1))).app U ((gradedDesc g I G r hr).app U
+      (∑ k, (biproduct.ι (fun _ : Fin d ↦ quo g I G 1) k).app U ((quoπ g I G 1).app U (y k)))) =
+    (quoπ g I G (n + 2)).app U (∑ k, baseSectionHom R g U (r k) • y k) := by
+  rw [gradedDesc_app, map_sum, map_sum]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [biproduct_π_app_sum, ← comp_app_apply, mulKer_ι, mulMap_app_quoπ_app]
+
+section
+
+variable (U : X.affineOpens)
+
+omit [G.IsQuasicoherent] in
+/-- If `Γ(ℱ, U)` is flat over `R` and the `rₖ` are independent in `Iⁿ⁺¹ / Iⁿ⁺²`, a relation
+`∑ rₖ yₖ ∈ Iⁿ⁺²Γ(ℱ, U)` has all `yₖ ∈ IΓ(ℱ, U)`. -/
+private theorem mem_smul_top_of_sum_baseSectionHom_smul_mem
+    (hflat : (baseSectionHom R g U.1).Flat) [Module.Flat Γ(X, U.1) Γ(G, U.1)]
+    (hind : ∀ a : Fin d → R, ∑ k, a k * r k ∈ I ^ (n + 2) → ∀ k, a k ∈ I)
+    (y : Fin d → Γ(G, U.1)) (hy : ∑ k, baseSectionHom R g U.1 (r k) • y k ∈
+      (I.map (baseSectionHom R g U.1)) ^ (n + 2) • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1)))
+    (k : Fin d) :
+    y k ∈ I.map (baseSectionHom R g U.1) • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1)) := by
+  let : Algebra R Γ(X, U.1) := (baseSectionHom R g U.1).toAlgebra
+  let : Module R Γ(G, U.1) := Module.compHom Γ(G, U.1) (baseSectionHom R g U.1)
+  have : IsScalarTower R Γ(X, U.1) Γ(G, U.1) :=
+    ⟨fun a b m ↦ mul_smul (baseSectionHom R g U.1 a) b m⟩
+  have : Module.Flat R Γ(X, U.1) := hflat
+  have : Module.Flat R Γ(G, U.1) := Module.Flat.trans R Γ(X, U.1) Γ(G, U.1)
+  exact mem_smul_top_of_sum_smul_mem I n r hind y hy k
+
+omit [G.IsQuasicoherent] in
+/-- If the `rₖ` generate `Iⁿ⁺¹` modulo `Iⁿ⁺²`, every element of `Iⁿ⁺¹Γ(ℱ, U)` is `∑ rₖ xₖ` modulo
+`Iⁿ⁺²Γ(ℱ, U)`. -/
+private theorem exists_sub_sum_baseSectionHom_smul_mem
+    (hspan : I ^ (n + 1) ≤ Ideal.span (Set.range r) ⊔ I ^ (n + 2)) (y : Γ(G, U.1))
+    (hy : y ∈ (I.map (baseSectionHom R g U.1)) ^ (n + 1) •
+      (⊤ : Submodule Γ(X, U.1) Γ(G, U.1))) :
+    ∃ x : Fin d → Γ(G, U.1), y - ∑ k, baseSectionHom R g U.1 (r k) • x k ∈
+      (I.map (baseSectionHom R g U.1)) ^ (n + 2) • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1)) := by
+  let : Algebra R Γ(X, U.1) := (baseSectionHom R g U.1).toAlgebra
+  let : Module R Γ(G, U.1) := Module.compHom Γ(G, U.1) (baseSectionHom R g U.1)
+  have : IsScalarTower R Γ(X, U.1) Γ(G, U.1) :=
+    ⟨fun a b m ↦ mul_smul (baseSectionHom R g U.1 a) b m⟩
+  exact exists_sub_sum_smul_mem I n r hspan y hy
+
+/-- The map `gradedDesc` is injective on the sections over an affine open. -/
+private theorem injective_gradedDesc_app
+    (hflat : (baseSectionHom R g U.1).Flat) [Module.Flat Γ(X, U.1) Γ(G, U.1)]
+    (hind : ∀ a : Fin d → R, ∑ k, a k * r k ∈ I ^ (n + 2) → ∀ k, a k ∈ I) :
+    Function.Injective ((gradedDesc g I G r hr).app U.1) := by
+  refine (injective_iff_map_eq_zero _).2 fun w hw ↦ ?_
+  choose y hy using fun k ↦ surjective_quoπ_app g I G 1 U
+    ((biproduct.π (fun _ : Fin d ↦ quo g I G 1) k).app U.1 w)
+  have hw' := biproduct_app_eq_sum (fun _ : Fin d ↦ quo g I G 1) U.1 w
+  simp only [← hy] at hw'
+  have h0 := kernelι_gradedDesc_app_sum g I G r hr U.1 y
+  rw [← hw', hw, map_zero, eq_comm, quoπ_app_eq_zero_iff] at h0
+  have hk (k) : (quoπ g I G 1).app U.1 (y k) = 0 := by
+    rw [quoπ_app_eq_zero_iff, pow_one]
+    exact mem_smul_top_of_sum_baseSectionHom_smul_mem g I G r U hflat hind y h0 k
+  simpa only [hk, map_zero, Finset.sum_const_zero] using hw'
+
+/-- The map `gradedDesc` is surjective on the sections over an affine open. -/
+private theorem surjective_gradedDesc_app
+    (hspan : I ^ (n + 1) ≤ Ideal.span (Set.range r) ⊔ I ^ (n + 2)) :
+    Function.Surjective ((gradedDesc g I G r hr).app U.1) := by
+  intro z
+  have hι : Function.Injective ((kernel.ι (C := X.Modules) (quoDrop g I G (n + 1))).app U.1) :=
+    DCAG.AlgebraicGeometry.CardinalGeneration.injective_app_of_mono _ U.1
+  obtain ⟨y, hy⟩ := surjective_quoπ_app g I G (n + 2) U
+    ((kernel.ι (C := X.Modules) (quoDrop g I G (n + 1))).app U.1 z)
+  have hdrop : (quoπ g I G (n + 1)).app U.1 y = 0 := by
+    rw [← quoπ_quoDrop, comp_app_apply, hy, ← comp_app_apply, kernel.condition,
+      Scheme.Modules.Hom.zero_app]
+    exact AddMonoidHom.zero_apply _
+  rw [quoπ_app_eq_zero_iff] at hdrop
+  obtain ⟨x, hx⟩ := exists_sub_sum_baseSectionHom_smul_mem g I G r U hspan y hdrop
+  refine ⟨_, hι ((kernelι_gradedDesc_app_sum g I G r hr U.1 x).trans ?_)⟩
+  rwa [← hy, eq_comm, ← sub_eq_zero, ← map_sub, quoπ_app_eq_zero_iff]
+
+end
+
+/-- The graded piece of a flat module is a direct sum of copies of `ℱ / Iℱ`. If the sections
 of `ℱ` over every affine open are flat over `R`, and the `rₖ ∈ Iⁿ⁺¹` form a basis of
 `Iⁿ⁺¹ / Iⁿ⁺²` over `R / I`, the map `(ℱ / Iℱ)ᵈ ⟶ Iⁿ⁺¹ℱ / Iⁿ⁺²ℱ`, `(xₖ) ↦ ∑ rₖ xₖ`, is an
 isomorphism. -/
@@ -252,53 +332,10 @@ theorem isIso_gradedDesc
     (hspan : I ^ (n + 1) ≤ Ideal.span (Set.range r) ⊔ I ^ (n + 2))
     (hind : ∀ a : Fin d → R, ∑ k, a k * r k ∈ I ^ (n + 2) → ∀ k, a k ∈ I) :
     IsIso (gradedDesc g I G r hr) := by
-  refine isIso_of_affine_sections_bijective _ fun U => ?_
-  change Function.Bijective ((gradedDesc g I G r hr).app U.1)
-  let A := Γ(X, U.1)
-  let φU := baseSectionHom R g U.1
-  let : Algebra R A := φU.toAlgebra
-  let : Module R Γ(G, U.1) := Module.compHom Γ(G, U.1) φU
-  have : IsScalarTower R A Γ(G, U.1) := ⟨fun a b m => by
-    change (φU a * b) • m = φU a • b • m
-    rw [mul_smul]⟩
-  have : Module.Flat R A := (hflat U).1
-  have : Module.Flat A Γ(G, U.1) := (hflat U).2
-  have : Module.Flat R Γ(G, U.1) := Module.Flat.trans R A Γ(G, U.1)
-  have hπι : Function.Injective ((kernel.ι (C := X.Modules) (quoDrop g I G (n + 1))).app U.1) :=
-    DCAG.Algebraization.app_injective_of_mono _ inferInstance U.1
-  let P := fun _ : Fin d => quo g I G 1
-  -- the element of the biproduct with components the classes of `y k`
-  let σ (y : Fin d → Γ(G, U.1)) : Γ(⨁ P, U.1) :=
-    ∑ k, (biproduct.ι P k).app U.1 ((quoπ g I G 1).app U.1 (y k))
-  -- the value of `gradedDesc` composed with the kernel inclusion
-  have hval (y : Fin d → Γ(G, U.1)) :
-      (kernel.ι (C := X.Modules) (quoDrop g I G (n + 1))).app U.1
-          ((gradedDesc g I G r hr).app U.1 (σ y)) =
-        (quoπ g I G (n + 2)).app U.1 (∑ k, algebraMap R A (r k) • y k) := by
-    rw [gradedDesc_app, map_sum, map_sum]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [biproduct_π_app_sum, ← comp_app_apply, mulKer_ι, mulMap_app_quoπ_app]
-    rfl
-  refine ⟨(injective_iff_map_eq_zero _).2 fun w hw => ?_, fun z => ?_⟩
-  · choose y hy using fun k => surjective_quoπ_app g I G 1 U ((biproduct.π P k).app U.1 w)
-    have hw' : w = σ y := by
-      conv_lhs => rw [biproduct_app_eq_sum P U.1 w]
-      simp only [σ, hy]
-    have h0 := hval y
-    rw [← hw', hw, map_zero, eq_comm, quoπ_app_eq_zero_iff] at h0
-    have hk : ∀ k, (quoπ g I G 1).app U.1 (y k) = 0 := fun k => by
-      rw [quoπ_app_eq_zero_iff, pow_one]
-      exact mem_smul_top_of_sum_smul_mem I n r hind y h0 k
-    simp only [hw', σ, hk, map_zero, Finset.sum_const_zero]
-  · obtain ⟨y, hy⟩ := surjective_quoπ_app g I G (n + 2) U
-      ((kernel.ι (C := X.Modules) (quoDrop g I G (n + 1))).app U.1 z)
-    have hdrop : (quoπ g I G (n + 1)).app U.1 y = 0 := by
-      rw [← quoπ_quoDrop, comp_app_apply, hy, ← comp_app_apply, kernel.condition]
-      rfl
-    rw [quoπ_app_eq_zero_iff] at hdrop
-    obtain ⟨x, hx⟩ := exists_sub_sum_smul_mem I n r hspan y hdrop
-    refine ⟨σ x, hπι ?_⟩
-    rwa [hval, ← hy, eq_comm, ← sub_eq_zero, ← map_sub, quoπ_app_eq_zero_iff]
+  refine isIso_of_affine_sections_bijective _ fun U ↦ ?_
+  have := (hflat U).2
+  exact ⟨injective_gradedDesc_app g I G r hr U (hflat U).1 hind,
+    surjective_gradedDesc_app g I G r hr U hspan⟩
 
 end DCAG.CubeOpenAtUnit
 

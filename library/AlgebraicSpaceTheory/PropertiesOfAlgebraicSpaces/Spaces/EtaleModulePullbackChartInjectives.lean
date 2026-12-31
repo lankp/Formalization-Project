@@ -2,78 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleModulePullbackChartInjectives.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullback
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartEquivalenceClosure
-public import Preliminaries.CohomologyOnSites.Localization.RestrictionPreservesInjectivesEssentiallySmall
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Restriction of modules to an étale chart preserves injectives
+# Modules on the localization at an étale chart
 
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B`, and let `W` be
-an étale scheme chart of `X`.  Pullback of `𝒪_X`-modules along the structure morphism of `W` is
-restriction of sheaves of modules to the localization of the small étale site of `X` at `W`,
-read through the comparison equivalence of Stacks 04M0.  Restriction to a localized site
-preserves injective objects (Stacks 03F3, part (1)), and so does an equivalence; therefore
-pullback along the structure morphism of a chart carries injective `𝒪_X`-modules to injective
-`𝒪_W`-modules.
+## Main definitions
+
+* `AlgebraicGeometry.Space.chartLocalizationModuleEquivalence`: the `𝒪_X`-modules on the
+  localization at an étale chart `W` are the `𝒪_W`-modules on the small étale site of `W`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SmallEtale.coverPreserving_chartLocalizationInverse` and
-  `AlgebraicGeometry.Space.SmallEtale.isContinuous_chartLocalizationInverse`: the inverse of the
-  comparison equivalence of Stacks 04M0 is cover preserving, hence continuous, for the
-  localization of the small étale topology at the chart and the small étale topology of the
-  chart.
-* `AlgebraicGeometry.Space.chartLocalizationModuleEquivalence`: the `𝒪_X`-modules on the
-  localized site and the `𝒪_W`-modules on the small étale site of the chart are equivalent.
-
-## Implementation notes
-
-The proof is a factorization.  By `AlgebraicGeometry.Space.chartLocalization_comp_forget` the
-functor of sites along which the pullback restricts sections is the comparison functor of
-Stacks 04M0 followed by the projection of the slice, so the pullback is the composite of
-`SheafOfModules.overFunctor` with restriction along the comparison equivalence.  No change of
-scalars occurs on either leg, and `SheafOfModules.pushforwardComp` is
-`CategoryTheory.Iso.refl`, so the composite and the pullback agree on the nose; the agreement is
-used one module at a time, which is why the main theorem is proved from the constructor of
-`CategoryTheory.Functor.PreservesInjectiveObjects` rather than by composing the two
-preservation statements — comparing the two *functors* exhausts the definitional unfolder.
-The first factor preserves injectives by
-`DCAG.Cohomology.Localization.preservesInjectiveObjects_overFunctor_of_essentiallySmall`,
-instantiated at the small étale site of `X`, whose objects lie one universe above its morphisms;
-the second is an equivalence by `SheafOfModules.pushforwardPushforwardEquivalence`, whose two
-coherence conditions hold on the nose since the unit and the counit of the comparison are the
-identity on underlying objects of the big fppf site, which is all that the structure sheaf of
-global regular functions sees.
-
-`SheafOfModules.pushforwardPushforwardEquivalence` needs continuity of *both* functors of the
-comparison equivalence.  Only continuity of the comparison functor itself is available, so
-cover preservation of the inverse is proved here, by checking it on the generating families of
-the localized topology: a covering family of the slice is a covering family of charts after
-forgetting the structure morphism, and the inverse comparison leaves the underlying objects of
-the big fppf site unchanged.  Continuity then follows from representable flatness of a right
-adjoint.
-
-As elsewhere in this directory, the hypotheses of the general statements have to be restated at
-the reduced spelling of the site: instance search does not unfold the projections of
-`AlgebraicGeometry.Space.smallEtaleRingedSite`, nor the passage from
-`AlgebraicGeometry.Space.chartSpace` to the represented presheaf.  The chart of
-`AlgebraicGeometry.Space.chartLocalizationModuleEquivalence` is taken in the underlying category
-of the ringed site rather than in `AlgebraicGeometry.Space.SmallEtale` for the same kind of
-reason: the objects of `CategoryTheory.Over W` live in the maximum of the two universes of the
-site, and stating the slice over an object of the latter collapses that maximum, after which the
-`CategoryTheory.Category` instance of the slice is no longer matched.
+* `AlgebraicGeometry.Space.SmallEtale.isEquivalence_chartLocalizationInverse`: the functor from the
+  localization at a chart to the étale site of the chart is an equivalence.
+* `AlgebraicGeometry.Space.SmallEtale.isContinuous_chartLocalizationInverse`: the functor from the
+  localization at a chart to the étale site of the chart is continuous.
 
 ## References
 
-* [Stacks Project, Tag 03F3](https://stacks.math.columbia.edu/tag/03F3)
-* [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 * [Stacks Project, Tag 03LX](https://stacks.math.columbia.edu/tag/03LX)
+* [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
 @[expose] public section
@@ -90,77 +46,7 @@ namespace SmallEtale
 
 variable (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (X : SmallEtale B S hS F)
 
-/-- The inverse of the comparison functor of Stacks 04M0 is an equivalence of categories. -/
-instance isEquivalence_chartLocalizationInverse :
-    (chartLocalizationInverse B S hS F X).IsEquivalence :=
-  (chartLocalizationEquivalence B S hS F X).isEquivalence_inverse
-
-/-- The inverse of the comparison functor of Stacks 04M0 is cover preserving for the
-localization of the small étale topology of `F` at the chart `X` and the small étale topology of
-the chart: a covering family of the slice is a covering family of étale charts of `F` after
-forgetting the structure morphism to `X`, and the inverse comparison leaves the underlying
-objects of the big fppf site of `S` unchanged. -/
-theorem coverPreserving_chartLocalizationInverse :
-    CoverPreserving ((topology B S hS F).over X)
-      (topology B S hS (yoneda.obj ((toOver B S hS F).obj X)))
-      (chartLocalizationInverse B S hS F X) := by
-  rw [over_topology_eq B S hS F X]
-  refine coverPreserving_of_generators (chartLocalizationInverse B S hS F X) _ _ ?_
-  intro A R hR
-  change R.map (Over.forget X) ∈ precoverage B S hS F ((Over.forget X).obj A) at hR
-  obtain ⟨E, hEeq, hE⟩ := (mem_precoverage_iff B S hS F
-    (X := (Over.forget X).obj A) (R := R.map (Over.forget X))).mp hR
-  have hΨscheme : chartLocalizationInverse B S hS F X ⋙
-      toSchemes B S hS (yoneda.obj ((toOver B S hS F).obj X)) =
-      Over.forget X ⋙ toSchemes B S hS F :=
-    Functor.hext (fun _ => rfl) (fun _ _ _ => HEq.rfl)
-  let E' : PreZeroHypercover.{u + 1} A :=
-    { I₀ := E.I₀
-      X i := Over.mk (E.f i ≫ A.hom)
-      f i := Over.homMk (E.f i) (by simp) }
-  have hsub : E'.presieve₀ ≤ R := by
-    intro Z f hf
-    obtain ⟨i⟩ := hf
-    have hi : (R.map (Over.forget X)) (E.f i) := by
-      rw [hEeq]
-      exact E.presieve₀_f i
-    obtain ⟨T, hT, g, hg, hfac⟩ := Presieve.map_iff.mp hi
-    obtain ⟨T₀, tHom, rfl⟩ := T.mk_surjective
-    obtain rfl : T₀ = E.X i := by simpa using hT
-    have hglef : g.left = E.f i := by simpa using hfac
-    obtain rfl : tHom = E.f i ≫ A.hom := by simpa [hglef] using (Over.w g).symm
-    simpa [(Over.OverMorphism.ext hglef : g = E'.f i)] using hg
-  have hE' : (E'.map (chartLocalizationInverse B S hS F X)).presieve₀ ∈
-      precoverage B S hS (yoneda.obj ((toOver B S hS F).obj X))
-        ((chartLocalizationInverse B S hS F X).obj A) := by
-    refine (mem_precoverage_iff B S hS (yoneda.obj ((toOver B S hS F).obj X))
-      (X := (chartLocalizationInverse B S hS F X).obj A)
-      (R := (E'.map (chartLocalizationInverse B S hS F X)).presieve₀)).2
-      ⟨E'.map (chartLocalizationInverse B S hS F X), rfl, ?_⟩
-    have hmap : (E'.map (chartLocalizationInverse B S hS F X)).map
-        (toSchemes B S hS (yoneda.obj ((toOver B S hS F).obj X))) =
-        E.map (toSchemes B S hS F) := by
-      change E'.map (chartLocalizationInverse B S hS F X ⋙
-        toSchemes B S hS (yoneda.obj ((toOver B S hS F).obj X))) = _
-      cases hΨscheme
-      rfl
-    change B.etaleCovering ⟨(toSchemes B S hS (yoneda.obj ((toOver B S hS F).obj X))).obj
-        ((chartLocalizationInverse B S hS F X).obj A),
-      (E'.map (chartLocalizationInverse B S hS F X)).map
-        (toSchemes B S hS (yoneda.obj ((toOver B S hS F).obj X)))⟩
-    rw [hmap]
-    exact hE
-  have hle : Sieve.generate (E'.presieve₀.map (chartLocalizationInverse B S hS F X)) ≤
-      Sieve.generate (R.map (chartLocalizationInverse B S hS F X)) := by
-    rw [Sieve.generate_map_eq_functorPushforward, Sieve.generate_map_eq_functorPushforward]
-    exact Sieve.functorPushforward_monotone _ A (Sieve.generate_mono hsub)
-  rw [← Sieve.generate_map_eq_functorPushforward]
-  refine GrothendieckTopology.superset_covering _ hle ?_
-  simpa [PreZeroHypercover.presieve₀_map] using (Precoverage.generate_mem_toGrothendieck hE')
-
-/-- The inverse of the comparison functor of Stacks 04M0 is continuous for the localization of
-the small étale topology of `F` at the chart and the small étale topology of the chart, so
-restriction along it carries sheaves to sheaves. -/
+/-- The functor from the localization at a chart to the étale site of the chart is continuous. -/
 instance isContinuous_chartLocalizationInverse :
     (chartLocalizationInverse B S hS F X).IsContinuous
       ((topology B S hS F).over X)
@@ -174,24 +60,15 @@ end SmallEtale
 
 variable (X : AlgebraicSpaces B S hS)
 
-/-- `AlgebraicGeometry.Space.SmallEtale.isContinuous_chartLocalizationInverse` phrased for the
-algebraic space `AlgebraicGeometry.Space.chartSpace` represented by the chart, which is the form
-typeclass search can use: the two statements are definitionally equal, but the passage from
-`chartSpace B S hS X W` to the represented presheaf unfolds
-`AlgebraicGeometry.Space.chartOver`, which instance search does not do. -/
+/-- The statement of `isContinuous_chartLocalizationInverse` for the algebraic space of a chart. -/
 instance isContinuous_chartLocalizationInverse_chartSpace (W : SmallEtale B S hS X.1) :
     (SmallEtale.chartLocalizationInverse B S hS X.1 W).IsContinuous
       ((SmallEtale.topology B S hS X.1).over W)
       (SmallEtale.topology B S hS (chartSpace B S hS X W).1) :=
   SmallEtale.isContinuous_chartLocalizationInverse B S hS X.1 W
 
-/-- The comparison equivalence of Stacks 04M0 at an étale scheme chart `W` of `X`, read on
-sheaves of modules: the `𝒪_X`-modules on the localization of the small étale site of `X` at `W`
-are the `𝒪_W`-modules on the small étale site of the chart.
-
-Both functors are restriction of sections along the comparison functors, with no change of
-scalars: the structure sheaf of global regular functions only sees the underlying object of the
-big fppf site of `S`, which the comparison leaves unchanged. -/
+/-- The `𝒪_X`-modules on the localization at an étale chart `W` are the `𝒪_W`-modules on the small
+étale site of `W`. -/
 noncomputable def chartLocalizationModuleEquivalence
     (W : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     SheafOfModules.{u}

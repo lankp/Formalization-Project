@@ -2,118 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackStrictUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorCoherence
 
 /-!
-# The two monoidal structures on `f^*` have the same unit
-
-Let `f : X ⟶ Y` be a morphism of ringed spaces. The pullback of sheaves of modules carries two
-`CategoryTheory.Functor.Monoidal` structures in this repository, and the implementation notes of
-`Preliminaries.ModulesOnSites.Sheaf.PullbackTensorCoherence` and
-`Preliminaries.ModulesOnSites.Sheaf.PullbackCompMonoidal` record the comparison of the
-two as an **open dedup**:
-
-* `DCAG.PullbackTensorCoherence.pullbackComparisonMonoidal`, whose tensorator is the inverse of
-  the comparison `f^*(A ⊗ B) ⟶ f^*A ⊗ f^*B` of Tag 01CD and whose unit morphism is the inverse of
-  the structure-sheaf comparison `DCAG.PullbackTensorCoherence.pullbackUnitComparison`;
-* `DCAG.PullbackGradedAlgebra.pullbackStrictMonoidal`, obtained by transporting
-  `DCAG.PullbackMonoidalSheaf.pullbackMonoidal` — the lift of the objectwise presheaf-level
-  pullback along sheafification, by
-  `CategoryTheory.Localization.Monoidal.functorMonoidalOfComp` — across the identity functors
-  relating the localized and the strict spellings of the tensor product of Tag 01CA.
-
-This file closes the **unit** half of that dedup: the two unit morphisms agree. Nothing here
-compares the two tensorators, which remains open.
-
-The point is that both unit morphisms are adjoint transposes of the *same* presheaf-level datum,
-so no tensorator and no section of a sheafification has to be computed. Writing `L` for
-sheafification, `P` for the presheaf-level pullback and `θ : L ⋙ f^* ≅ P ⋙ L` for Mathlib's
-`SheafOfModules.sheafificationCompPullback`, the formula
-`CategoryTheory.Localization.Monoidal.functorMonoidalOfComp_ε` makes the oplax unit of
-`pullbackStrictMonoidal` the composite
-
-    f^*(𝒪_Y) --f^*(ε_L)⁻¹--> f^*(L 𝟙) --θ--> L (P 𝟙) --L(η_P)--> L 𝟙 --ε_L--> 𝒪_X,
-
-and each of the four factors is characterised by an adjunction: `θ` by
-`CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app`, the two copies of `ε_L` by the triangle
-identity of the sheafification adjunction, and `η_P` by
-`CategoryTheory.Adjunction.leftAdjointOplaxMonoidal_η`, which identifies its transpose with
-`PresheafOfModules.pushforwardEpsilon`. The structure-sheaf comparison
-`SheafOfModules.pullbackObjUnitToUnit` is by definition the transpose of
-`SheafOfModules.unitToPushforwardObjUnit`, and the two presheaf-level data agree because both are
-`φ` on local sections.
-
-## Main definitions
-
-* `DCAG.PullbackStrictUnit.sheafAdj`: the sheafification adjunction for the structure sheaf of a
-  ringed space, ascribed at the spelling of the category of presheaves of modules that the
-  monoidal structure is stated for.
-* `DCAG.PullbackStrictUnit.adj1` and `adj2`: the two adjunctions whose left adjoints Mathlib's
-  `SheafOfModules.sheafificationCompPullback` compares.
-* `DCAG.PullbackStrictUnit.epsLoc`, `etaLoc`, `epsStrict` and `etaStrict`: the unit and counit
-  morphisms of the two monoidal structures, each ascribed at the `SheafOfModules.unit` spelling of
-  the monoidal unit.
-
-## Main results
-
-* `DCAG.PullbackStrictUnit.eta_pullbackFunctor`: **the oplax unit of
-  `DCAG.PullbackGradedAlgebra.pullbackStrictMonoidal` is the structure-sheaf comparison
-  `DCAG.PullbackTensorCoherence.pullbackUnitComparison` of Tag 01CD.**
-* `DCAG.PullbackStrictUnit.epsilon_pullbackFunctor`: **its lax unit is the inverse of that
-  comparison**, i.e. the unit morphism of
-  `DCAG.PullbackTensorCoherence.pullbackComparisonMonoidal`.
-* `DCAG.PullbackStrictUnit.pullbackOne_eq`: **the global unit of `f^*A` is the inverse of the
-  structure-sheaf comparison followed by the pullback of the unit of `A`.** This is what a
-  consumer of `DCAG.PullbackGradedAlgebra.pullbackOne` needs: a formula for it in terms of the
-  comparison of Tag 01CD, hence one that transports along an iterated pullback by
-  `DCAG.PullbackCompMonoidal.comparison_unit`.
-
-## Implementation notes
-
-Two spellings of the category of presheaves of modules on a ringed space occur: the index
-`(DCAG.RingedSpace.structureRingSheaf Z).obj`, which the sheafification adjunction is stated
-for, and `Z.presheaf ⋙ forget₂ CommRingCat RingCat`, at which the monoidal structure of
-Mathlib's presheaves of modules is found by instance search. They are equal by `rfl` and not
-syntactically equal, so a goal mixing them is not type-correct at `implicit` transparency and
-`rw` refuses it. The cure prescribed in this directory is applied: `sheafAdj` and `forgetRestrict`
-are `def`s with an **ascribed** type at the second spelling, every statement below is written with
-them, and the crossing happens inside a proof given by `:=`. For the same reason every proof here
-is a term built from `Eq.trans` and `congrArg` rather than a `rw` or `simp` call.
-
-The unit object of the two monoidal structures is `SheafOfModules.unit` in both cases — the
-tensor unit of `CategoryTheory.Localization.Monoidal.LocalizedMonoidal` is the target of the
-chosen isomorphism `DCAG.PullbackMonoidalSheaf.sheafifyUnitIso`, and the inducing data
-`DCAG.SheafOfModules.Strict.inducingFunctorData` has `Iso.refl` as its unit comparison — but
-`𝟙_` does not reduce to it at `implicit` transparency either, which is why `epsLoc`, `etaLoc`,
-`epsStrict` and `etaStrict` are ascribed at `SheafOfModules.unit`.
-
-The counit of `DCAG.SheafOfModules.SliceRestriction.fromLocalizedMonoidalMonoidal` is produced
-by `CategoryTheory.Functor.Monoidal.ofLaxMonoidal`, so it is an `inv`, whose definition the module
-system does not expose; the transport of the counit from the localized to the strict structure
-therefore goes through the lax unit, where no `inv` appears, and concludes with
-`CategoryTheory.Functor.Monoidal.ε_η`.
-
-## Not done here
-
-* **The two tensorators are not compared.** The remaining half of the dedup is the identification
-  of the tensorator of `pullbackStrictMonoidal` with the inverse of
-  `DCAG.PullbackTensorCoherence.pullbackTensorComparison`, which
-  `DCAG.PullbackMonoidalSheaf.pullbackMonoidal_mu` pins only at a pair of sheafified presheaves
-  and in terms of the tensorator of sheafification.
-* Nothing is said about the braiding, nor about the monoidal structure of a composite of two
-  pullbacks beyond what `DCAG.PullbackCompMonoidal` proves.
-* No `@[stacks]` attribute: Tags 01CA and 01CD are carried by the two monoidal structures being
-  compared, and the comparison of two formalisations of one tag is not itself a numbered result.
+# The unit of the monoidal structures on the pullback of modules
 
 ## References
 
-* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
 * [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 0096](https://stacks.math.columbia.edu/tag/0096)
 -/
 
 @[expose] public noncomputable section
@@ -133,39 +34,33 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 /-! ### The adjunctions -/
 
-/-- The right adjoint of sheafification of modules on a ringed space, ascribed so that its target
-is the category of presheaves of modules at the spelling `Z.presheaf ⋙ forget₂ _ _` of the
-structure ring presheaf, which is the one the monoidal structure is found at. -/
+/-- The functor from sheaves to presheaves of modules on a ringed space. -/
 def forgetRestrict (Z : RingedSpace.{u, u}) :
     SheafOfModules.{u} (structureRingSheaf Z) ⥤
       PresheafOfModules.{u} (Z.presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u}) :=
   SheafOfModules.forget (structureRingSheaf Z) ⋙
     PresheafOfModules.restrictScalars (𝟙 (structureRingSheaf Z).obj)
 
-/-- The sheafification adjunction for modules on a ringed space, ascribed at `forgetRestrict`. -/
+/-- The adjunction of sheafification on a ringed space. -/
 def sheafAdj (Z : RingedSpace.{u, u}) : sheafifyFunctor Z ⊣ forgetRestrict Z :=
   PresheafOfModules.sheafificationAdjunction (𝟙 (structureRingSheaf Z).obj)
 
-/-- The structure morphism of a morphism of ringed spaces, at the type the presheaf-level
-pullback expects. -/
+/-- The morphism `O_Y ⟶ f_* O_X`. -/
 abbrev structureHom (f : X ⟶ Y) := DCAG.PullbackMonoidal.structurePresheafHom f
 
-/-- The presheaf-level pullback along a morphism of ringed spaces. -/
+/-- The pullback of presheaves of modules. -/
 abbrev presPullback (f : X ⟶ Y) := PresheafOfModules.pullback.{u} (structureHom f)
 
-/-- The unit object of the objectwise monoidal structure on presheaves of modules on a ringed
-space: the structure ring presheaf, as a module over itself. -/
+/-- The presheaf `O_Z` as a module. -/
 abbrev presUnit (Z : RingedSpace.{u, u}) :
     PresheafOfModules.{u} (Z.presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u}) := 𝟙_ _
 
-/-- Sheafification on `Y` followed by the sheaf-level pullback, as a left adjoint. This is the
-first of the two adjunctions that `SheafOfModules.sheafificationCompPullback` compares. -/
+/-- The adjunction of sheafification followed by the pullback of sheaves. -/
 def adj1 (f : X ⟶ Y) :
     sheafifyFunctor Y ⋙ pullbackFunctor f ⊣ pushforwardFunctor f ⋙ forgetRestrict Y :=
   (sheafAdj Y).comp (SheafOfModules.pullbackPushforwardAdjunction (structureSheafHom f))
 
-/-- The presheaf-level pullback followed by sheafification on `X`, as a left adjoint. This is the
-second of the two adjunctions that `SheafOfModules.sheafificationCompPullback` compares. -/
+/-- The adjunction of the pullback of presheaves followed by sheafification. -/
 def adj2 (f : X ⟶ Y) :
     presPullback f ⋙ sheafifyFunctor X ⊣
       forgetRestrict X ⋙ PresheafOfModules.pushforward.{u} (structureHom f) :=
@@ -173,9 +68,7 @@ def adj2 (f : X ⟶ Y) :
 
 /-! ### The presheaf level -/
 
-/-- **The transpose of the oplax unit of the presheaf-level pullback is the unit map of the
-presheaf-level pushforward.** This is `CategoryTheory.Adjunction.leftAdjointOplaxMonoidal_η`, which
-*defines* the oplax unit as that transpose. -/
+/-- The adjoint of `f^* O_Y ⟶ O_X` of presheaves is `O_Y ⟶ f_* O_X`. -/
 theorem homEquiv_eta :
     (PresheafOfModules.pullbackPushforwardAdjunction (structureHom f)).unit.app (presUnit Y) ≫
         (PresheafOfModules.pushforward.{u} (structureHom f)).map (η (presPullback f)) =
@@ -183,13 +76,11 @@ theorem homEquiv_eta :
   (Adjunction.homEquiv_apply _ _ _ _).symm.trans
     (Equiv.apply_symm_apply _ (ε (PresheafOfModules.pushforward.{u} (structureHom f))))
 
-/-- **The unit map of the presheaf-level pushforward is the presheaf underlying the
-structure-sheaf datum `SheafOfModules.unitToPushforwardObjUnit`.** Both are the structure
-morphism `φ` of `f` on local sections. -/
+/-- The morphism `O_Y ⟶ f_* O_X` of presheaves is that of sheaves. -/
 theorem pushforwardEpsilon_eq :
     PresheafOfModules.pushforwardEpsilon (structureHom f) =
       (forgetRestrict Y).map (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f)) := by
-  refine PresheafOfModules.hom_ext fun U => ModuleCat.hom_ext (LinearMap.ext fun a => ?_)
+  refine PresheafOfModules.hom_ext fun U ↦ ModuleCat.hom_ext (LinearMap.ext fun a ↦ ?_)
   refine Eq.trans (PresheafOfModules.pushforwardEpsilon_app_apply (structureHom f) U a) ?_
   exact (SheafOfModules.unitToPushforwardObjUnit_val_app_apply (structureSheafHom f) a).symm
 
@@ -197,13 +88,10 @@ theorem pushforwardEpsilon_eq :
 private theorem comp_map_comp_of_eq {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
     {W : D} {X Y Z : C} {a : W ⟶ F.obj X} {g : X ⟶ Y} (h : Y ⟶ Z) {b : W ⟶ F.obj Y}
     (H : a ≫ F.map g = b) : a ≫ F.map (g ≫ h) = b ≫ F.map h :=
-  (congrArg (fun z => a ≫ z) (F.map_comp g h)).trans
-    ((Category.assoc _ _ _).symm.trans (congrArg (fun z => z ≫ F.map h) H))
+  (congrArg (fun z ↦ a ≫ z) (F.map_comp g h)).trans
+    ((Category.assoc _ _ _).symm.trans (congrArg (fun z ↦ z ≫ F.map h) H))
 
-/-- The sheafification unit at `P 𝟙`, followed by the oplax unit of the presheaf-level pullback
-read through sheafification and the comparison of the sheafified unit with
-`SheafOfModules.unit`, is the oplax unit of the presheaf-level pullback. This is the naturality of
-the sheafification unit together with the triangle identity on `X`. -/
+/-- The sheafification of `f^* O_Y ⟶ O_X` restricts to that of presheaves. -/
 theorem unit_comp_map_eta :
     (sheafAdj X).unit.app ((presPullback f).obj (presUnit Y)) ≫
       (forgetRestrict X).map
@@ -219,10 +107,9 @@ theorem unit_comp_map_eta :
     (sheafAdj X).right_triangle_components (SheafOfModules.unit (structureRingSheaf X))
   (comp_map_comp_of_eq (forgetRestrict X) (sheafifyUnitIso X).hom h2).trans
     ((Category.assoc _ _ _).trans
-      ((congrArg (fun z => η (presPullback f) ≫ z) h3).trans (Category.comp_id _)))
+      ((congrArg (fun z ↦ η (presPullback f) ≫ z) h3).trans (Category.comp_id _)))
 
-/-- The transpose along `adj2` of the unit datum of the presheaf-level pullback composed with
-sheafification: it is the unit map of the presheaf-level pushforward. -/
+/-- The adjoint of the sheafified `f^* O_Y ⟶ O_X` of presheaves is `O_Y ⟶ f_* O_X`. -/
 theorem adj2_unit_comp :
     (adj2 f).unit.app (presUnit Y) ≫
         (forgetRestrict X ⋙ PresheafOfModules.pushforward.{u} (structureHom f)).map
@@ -239,27 +126,22 @@ theorem adj2_unit_comp :
           ((sheafifyFunctor X).map (η (presPullback f)) ≫ (sheafifyUnitIso X).hom)) =
       (PresheafOfModules.pushforward.{u} (structureHom f)).map (η (presPullback f)) :=
     (Functor.map_comp _ _ _).symm.trans (congrArg
-      (fun z => (PresheafOfModules.pushforward.{u} (structureHom f)).map z) (unit_comp_map_eta f))
-  ((congrArg (fun z => z ≫ (forgetRestrict X ⋙
+      (fun z ↦ (PresheafOfModules.pushforward.{u} (structureHom f)).map z) (unit_comp_map_eta f))
+  ((congrArg (fun z ↦ z ≫ (forgetRestrict X ⋙
           PresheafOfModules.pushforward.{u} (structureHom f)).map
         ((sheafifyFunctor X).map (η (presPullback f)) ≫ (sheafifyUnitIso X).hom)) hu).trans
     ((Category.assoc _ _ _).trans
-      ((congrArg (fun z => (PresheafOfModules.pullbackPushforwardAdjunction
+      ((congrArg (fun z ↦ (PresheafOfModules.pullbackPushforwardAdjunction
           (structureHom f)).unit.app (presUnit Y) ≫ z) hcomp).trans (homEquiv_eta f))))
 
-/-- The transpose along `adj1` of the structure-sheaf comparison, read at the sheafified unit: it
-is the presheaf underlying `SheafOfModules.unitToPushforwardObjUnit`. -/
-theorem adj1_unit_comp :
-    (adj1 f).unit.app (presUnit Y) ≫
-        (pushforwardFunctor f ⋙ forgetRestrict Y).map
-          ((pullbackFunctor f).map ((sheafifyUnitIso Y).hom) ≫
-            DCAG.PullbackAlgebra.unitComparison f) =
-      (forgetRestrict Y).map (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f)) :=
-  have hu : (adj1 f).unit.app (presUnit Y) =
-      (sheafAdj Y).unit.app (presUnit Y) ≫ (forgetRestrict Y).map
-        ((SheafOfModules.pullbackPushforwardAdjunction (structureSheafHom f)).unit.app
-          ((sheafifyFunctor Y).obj (presUnit Y))) :=
-    Adjunction.comp_unit_app _ _ _
+/-- The adjoint of `f^* O_Y ⟶ O_X`, after the sheafification of `O_Y`. -/
+private theorem unit_app_comp_map_unitComparison :
+    (SheafOfModules.pullbackPushforwardAdjunction (structureSheafHom f)).unit.app
+          ((sheafifyFunctor Y).obj (presUnit Y)) ≫
+        (pushforwardFunctor f).map ((pullbackFunctor f).map ((sheafifyUnitIso Y).hom) ≫
+          DCAG.PullbackAlgebra.unitComparison f) =
+      (sheafifyUnitIso Y).hom ≫
+        SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f) :=
   have hnat : (SheafOfModules.pullbackPushforwardAdjunction (structureSheafHom f)).unit.app
           ((sheafifyFunctor Y).obj (presUnit Y)) ≫
         (pushforwardFunctor f).map ((pullbackFunctor f).map ((sheafifyUnitIso Y).hom)) =
@@ -275,17 +157,24 @@ theorem adj1_unit_comp :
     (Adjunction.homEquiv_apply _ _ _ _).symm.trans
       (SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit
         (structureSheafHom f))
+  (comp_map_comp_of_eq (pushforwardFunctor f) _ hnat).trans
+    ((Category.assoc _ _ _).trans (congrArg (fun z ↦ (sheafifyUnitIso Y).hom ≫ z) htrans))
+
+/-- The adjoint of `f^* O_Y ⟶ O_X` of sheaves is `O_Y ⟶ f_* O_X`. -/
+theorem adj1_unit_comp :
+    (adj1 f).unit.app (presUnit Y) ≫
+        (pushforwardFunctor f ⋙ forgetRestrict Y).map
+          ((pullbackFunctor f).map ((sheafifyUnitIso Y).hom) ≫
+            DCAG.PullbackAlgebra.unitComparison f) =
+      (forgetRestrict Y).map (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f)) :=
+  have hu : (adj1 f).unit.app (presUnit Y) =
+      (sheafAdj Y).unit.app (presUnit Y) ≫ (forgetRestrict Y).map
+        ((SheafOfModules.pullbackPushforwardAdjunction (structureSheafHom f)).unit.app
+          ((sheafifyFunctor Y).obj (presUnit Y))) :=
+    Adjunction.comp_unit_app _ _ _
   have htri : (sheafAdj Y).unit.app (presUnit Y) ≫
         (forgetRestrict Y).map ((sheafifyUnitIso Y).hom) = CategoryStruct.id (presUnit Y) :=
     (sheafAdj Y).right_triangle_components (SheafOfModules.unit (structureRingSheaf Y))
-  have hinner : (SheafOfModules.pullbackPushforwardAdjunction (structureSheafHom f)).unit.app
-          ((sheafifyFunctor Y).obj (presUnit Y)) ≫
-        (pushforwardFunctor f).map ((pullbackFunctor f).map ((sheafifyUnitIso Y).hom) ≫
-          DCAG.PullbackAlgebra.unitComparison f) =
-      (sheafifyUnitIso Y).hom ≫
-        SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f) :=
-    (comp_map_comp_of_eq (pushforwardFunctor f) _ hnat).trans
-      ((Category.assoc _ _ _).trans (congrArg (fun z => (sheafifyUnitIso Y).hom ≫ z) htrans))
   have htail : (sheafAdj Y).unit.app (presUnit Y) ≫
         (forgetRestrict Y).map ((sheafifyUnitIso Y).hom ≫
           SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f)) =
@@ -305,12 +194,12 @@ theorem adj1_unit_comp :
           ((sheafifyFunctor Y).obj (presUnit Y)))
         ((pushforwardFunctor f).map ((pullbackFunctor f).map ((sheafifyUnitIso Y).hom) ≫
           DCAG.PullbackAlgebra.unitComparison f))).symm.trans
-      (congrArg (fun z => (forgetRestrict Y).map z) hinner)
-  (congrArg (fun z => z ≫ (pushforwardFunctor f ⋙ forgetRestrict Y).map
+      (congrArg (fun z ↦ (forgetRestrict Y).map z) (unit_app_comp_map_unitComparison f))
+  (congrArg (fun z ↦ z ≫ (pushforwardFunctor f ⋙ forgetRestrict Y).map
         ((pullbackFunctor f).map ((sheafifyUnitIso Y).hom) ≫
           DCAG.PullbackAlgebra.unitComparison f)) hu).trans
     ((Category.assoc _ _ _).trans
-      ((congrArg (fun z => (sheafAdj Y).unit.app (presUnit Y) ≫ z) hmid).trans htail))
+      ((congrArg (fun z ↦ (sheafAdj Y).unit.app (presUnit Y) ≫ z) hmid).trans htail))
 
 /-! ### The localized monoidal structure -/
 
@@ -322,29 +211,24 @@ attribute [local instance] DCAG.PullbackMonoidalSheaf.sheafifiedPresheafPullback
 attribute [local instance] DCAG.PullbackMonoidalSheaf.pullbackMonoidal
 attribute [local instance] DCAG.PullbackMonoidal.presheafPullbackMonoidal
 
-/-- The oplax unit of `DCAG.PullbackMonoidalSheaf.pullbackMonoidal`, ascribed at the
-`SheafOfModules.unit` spelling of the monoidal unit. -/
+/-- The morphism `f^* O_Y ⟶ O_X` of the localized monoidal structure. -/
 def etaLoc (f : X ⟶ Y) :
     (pullbackFunctor f).obj (SheafOfModules.unit (structureRingSheaf Y)) ⟶
       SheafOfModules.unit (structureRingSheaf X) :=
   η (pullbackFunctor f)
 
-/-- The lax unit of `DCAG.PullbackMonoidalSheaf.pullbackMonoidal`, ascribed at the
-`SheafOfModules.unit` spelling of the monoidal unit. -/
+/-- The morphism `O_X ⟶ f^* O_Y` of the localized monoidal structure. -/
 def epsLoc (f : X ⟶ Y) :
     SheafOfModules.unit (structureRingSheaf X) ⟶
       (pullbackFunctor f).obj (SheafOfModules.unit (structureRingSheaf Y)) :=
   ε (pullbackFunctor f)
 
-/-- The lax and oplax units of the localized structure are inverse, in the other order. -/
+/-- `epsLoc` is inverse to `etaLoc`. -/
 theorem etaLoc_epsLoc : etaLoc f ≫ epsLoc f =
     CategoryStruct.id ((pullbackFunctor f).obj (SheafOfModules.unit (structureRingSheaf Y))) :=
   Functor.Monoidal.η_ε (pullbackFunctor f)
 
-/-- **The oplax unit of the localized monoidal structure on `f^*` is the structure-sheaf
-comparison.** Both are transposes of `SheafOfModules.unitToPushforwardObjUnit`: the four factors
-of `CategoryTheory.Localization.Monoidal.functorMonoidalOfComp_ε` transpose to the unit map of
-the presheaf-level pushforward, and so does the structure-sheaf comparison. -/
+/-- `etaLoc` is the morphism `f^* O_Y ⟶ O_X` of sheaves of modules. -/
 theorem etaLoc_eq : etaLoc f = DCAG.PullbackAlgebra.unitComparison f :=
   have hfactor : etaLoc f =
       (pullbackFunctor f).map ((sheafifyUnitIso Y).inv) ≫
@@ -374,7 +258,7 @@ theorem etaLoc_eq : etaLoc f = DCAG.PullbackAlgebra.unitComparison f :=
         ((hLHS.trans ((pushforwardEpsilon_eq f).trans (adj1_unit_comp f).symm)).trans
           (Adjunction.homEquiv_apply _ _ _ _).symm))
   hfactor.trans
-    ((congrArg (fun z => (pullbackFunctor f).map ((sheafifyUnitIso Y).inv) ≫ z) hcontract).trans
+    ((congrArg (fun z ↦ (pullbackFunctor f).map ((sheafifyUnitIso Y).inv) ≫ z) hcontract).trans
       (Iso.inv_hom_id_assoc ((pullbackFunctor f).mapIso (sheafifyUnitIso Y)) _))
 
 end Localized
@@ -386,89 +270,72 @@ section Strict
 attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
 attribute [local instance] DCAG.PullbackGradedAlgebra.pullbackStrictMonoidal
 
-/-- The lax unit of `DCAG.PullbackGradedAlgebra.pullbackStrictMonoidal`, ascribed at the
-`SheafOfModules.unit` spelling of the monoidal unit. -/
+/-- The morphism `O_X ⟶ f^* O_Y` of the strict monoidal structure. -/
 def epsStrict (f : X ⟶ Y) :
     SheafOfModules.unit (structureRingSheaf X) ⟶
       (pullbackFunctor f).obj (SheafOfModules.unit (structureRingSheaf Y)) :=
   ε (pullbackFunctor f)
 
-/-- The oplax unit of `DCAG.PullbackGradedAlgebra.pullbackStrictMonoidal`, ascribed at the
-`SheafOfModules.unit` spelling of the monoidal unit. -/
+/-- The morphism `f^* O_Y ⟶ O_X` of the strict monoidal structure. -/
 def etaStrict (f : X ⟶ Y) :
     (pullbackFunctor f).obj (SheafOfModules.unit (structureRingSheaf Y)) ⟶
       SheafOfModules.unit (structureRingSheaf X) :=
   η (pullbackFunctor f)
 
-/-- **The lax units of the two monoidal structures agree.** The strict structure is the localized
-one transported across two identity functors, whose own unit comparisons are
-`CategoryTheory.Iso.refl`, so the only difference is a `f^*(𝟙)` to be removed. -/
+/-- The morphisms `O_X ⟶ f^* O_Y` of the two structures agree. -/
 theorem epsStrict_eq : epsStrict f = epsLoc f :=
   (show epsStrict f = epsLoc f ≫ (pullbackFunctor f).map
       (CategoryStruct.id (SheafOfModules.unit (structureRingSheaf Y))) from rfl).trans
-    ((congrArg (fun z => epsLoc f ≫ z)
+    ((congrArg (fun z ↦ epsLoc f ≫ z)
         (CategoryTheory.Functor.map_id (pullbackFunctor f)
           (SheafOfModules.unit (structureRingSheaf Y)))).trans (Category.comp_id _))
 
-/-- **The oplax units of the two monoidal structures agree.** Read off `epsStrict_eq` through the
-two inverse relations, which avoids the `inv` in the counit of
-`DCAG.SheafOfModules.SliceRestriction.fromLocalizedMonoidalMonoidal`. -/
+/-- The morphisms `f^* O_Y ⟶ O_X` of the two structures agree. -/
 theorem etaStrict_eq : etaStrict f = etaLoc f :=
   have hεη : epsStrict f ≫ etaStrict f =
       CategoryStruct.id (SheafOfModules.unit (structureRingSheaf X)) :=
     Functor.Monoidal.ε_η (pullbackFunctor f)
   (Category.id_comp (etaStrict f)).symm.trans
-    ((congrArg (fun z => z ≫ etaStrict f) (etaLoc_epsLoc f).symm).trans
+    ((congrArg (fun z ↦ z ≫ etaStrict f) (etaLoc_epsLoc f).symm).trans
       ((Category.assoc _ _ _).trans
-        ((congrArg (fun z => etaLoc f ≫ z)
-            ((congrArg (fun z => z ≫ etaStrict f) (epsStrict_eq f).symm).trans hεη)).trans
+        ((congrArg (fun z ↦ etaLoc f ≫ z)
+            ((congrArg (fun z ↦ z ≫ etaStrict f) (epsStrict_eq f).symm).trans hεη)).trans
           (Category.comp_id _))))
 
-/-- **The oplax unit of the strict monoidal structure on `f^*` is the structure-sheaf comparison
-of Tag 01CD.** This is the unit half of the dedup between
-`DCAG.PullbackGradedAlgebra.pullbackStrictMonoidal` and
-`DCAG.PullbackTensorCoherence.pullbackComparisonMonoidal`. -/
+/-- The morphism `f^* O_Y ⟶ O_X` of the monoidal functor `f^*` is `pullbackUnitComparison`. -/
 theorem eta_pullbackFunctor :
     η (pullbackFunctor f) = DCAG.PullbackTensorCoherence.pullbackUnitComparison f :=
   (etaStrict_eq f).trans (etaLoc_eq f)
 
-/-- **The lax unit of the strict monoidal structure on `f^*` is the inverse of the
-structure-sheaf comparison of Tag 01CD**, i.e. it is the unit morphism of
-`DCAG.PullbackTensorCoherence.pullbackComparisonMonoidal`. -/
+/-- The morphism `O_X ⟶ f^* O_Y` of the monoidal functor `f^*` is the inverse of
+`pullbackUnitComparison`. -/
 theorem epsilon_pullbackFunctor :
     ε (pullbackFunctor f) =
       inv (DCAG.PullbackTensorCoherence.pullbackUnitComparison f) :=
   IsIso.eq_inv_of_hom_inv_id
-    ((congrArg (fun z => z ≫ ε (pullbackFunctor f)) (eta_pullbackFunctor f).symm).trans
+    ((congrArg (fun z ↦ z ≫ ε (pullbackFunctor f)) (eta_pullbackFunctor f).symm).trans
       (Functor.Monoidal.η_ε (pullbackFunctor f)))
 
-/-- **The global unit of `f^*A` is the inverse of the structure-sheaf comparison of Tag 01CD
-followed by the pullback of the global unit of `A`.** This is the formula a consumer of
-`DCAG.PullbackGradedAlgebra.pullbackOne` needs in order to transport it along an iterated
-pullback, since `DCAG.PullbackCompMonoidal.comparison_unit` is stated for the comparison of
-Tag 01CD. -/
+/-- The unit of `f^* A` is the pullback of that of `A`, after `O_X ≅ f^* O_Y`. -/
 theorem pullbackOne_eq
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf Y)) :
     DCAG.PullbackGradedAlgebra.pullbackOne f A =
       inv (DCAG.PullbackTensorCoherence.pullbackUnitComparison f) ≫
         (pullbackFunctor f).map (SheafOfModules.GradedAlgebra.oneHom A) :=
-  congrArg (fun z => z ≫ (pullbackFunctor f).map
+  congrArg (fun z ↦ z ≫ (pullbackFunctor f).map
     (SheafOfModules.GradedAlgebra.oneHom A)) (epsilon_pullbackFunctor f)
 
-/-- **`pullbackOne_eq` with the structure-sheaf comparison moved to the other side**: the
-comparison followed by the global unit of `f^*A` is the pullback of the global unit of `A`. This
-is the `inv`-free form, and the one a computation with an iterated pullback uses. -/
+/-- The isomorphism `f^* O_Y ≅ O_X` followed by the unit of `f^* A` is the pullback of the unit of
+`A`. -/
 theorem pullbackUnitComparison_comp_pullbackOne
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf Y)) :
     DCAG.PullbackTensorCoherence.pullbackUnitComparison f ≫
         DCAG.PullbackGradedAlgebra.pullbackOne f A =
       (pullbackFunctor f).map (SheafOfModules.GradedAlgebra.oneHom A) :=
-  (congrArg (fun z => DCAG.PullbackTensorCoherence.pullbackUnitComparison f ≫ z)
+  (congrArg (fun z ↦ DCAG.PullbackTensorCoherence.pullbackUnitComparison f ≫ z)
       (pullbackOne_eq f A)).trans
     (IsIso.hom_inv_id_assoc (DCAG.PullbackTensorCoherence.pullbackUnitComparison f) _)
 
 end Strict
 
 end DCAG.PullbackStrictUnit
-
-end

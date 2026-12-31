@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveBundle/LocalSectionCanonical.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -10,56 +11,18 @@ public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.LocalSectionM
 public import SchemeTheory.ConstructionsOfSchemes.SymmetricDehomogenize.UnitScaling
 
 /-!
-# The local section of a projective bundle does not depend on the trivialization
+# The local section of a projective bundle is independent of the trivialization
 
-`DCAG.RelativeProj.localSection` is built from an invertible quotient `q : F ⟶ L` and a
-trivialization `e` of `L` over an affine open `V`. A trivialization is never canonical: it is an
-isomorphism of `L|_V` with the structure sheaf, and `L|_V` has as many of those as `Γ(V, 𝒪)` has
-units. **This file shows that the local section is the same for all of them**, so it is a
-function of `(V, q)` alone — which is what a gluing argument needs, since two members of a cover
-carry unrelated trivializations and their restrictions to the overlap must be compared there.
-
-## The two steps
-
-1. **The difference is a unit.** Two trivializations differ by an automorphism `α` of the
-   structure sheaf of `V`, and `DCAG.AlgebraicGeometry.ProjF1Dehomogenization.eq_unitMulBy`
-   identifies `α` as multiplication by a global function, invertible by
-   `unitOfUnitIso`. Transporting that across the restriction/pushforward adjunction —
-   `CategoryTheory.Adjunction.homEquiv_naturality_right`, the adjunction being Mathlib's
-   `AlgebraicGeometry.Scheme.Modules.restrictAdjunction` — turns it into the statement that the
-   two `κ`s of `DCAG.RelativeProj.trivializedQuotientHom` differ by
-   `pushforwardUnitMulBy`. That is
-   `DCAG.RelativeProj.exists_unit_trivializedQuotientHom`.
-2. **A unit rescaling of `κ` does not move the classified morphism.** This is
-   `DCAG.SymmetricDehomogenize.fromOfGlobalSections_dehomogenize_congr_mulBy`, which is
-   residue item (R2) of [Stacks, Tag 01NE] fed with the degreewise rescaling of the
-   dehomogenization.
+Let `ℱ` be a quasi-coherent sheaf on a scheme `X`, `q : ℱ ⟶ ℒ` a morphism and `V` an affine open.
+Two isomorphisms of `ℒ|_V` with the structure sheaf differ by a unit on `V`, and a unit does not
+change the morphism to `Proj`. Hence the section of `ℙ(ℱ)` over `V` given by `q` does not depend on
+the isomorphism.
 
 ## Main results
 
-* `DCAG.RelativeProj.exists_unit_trivializedQuotientHom`: two trivializations of one quotient
-  give `κ`s differing by multiplication by a global unit of `V`.
-* `DCAG.RelativeProj.localChartMap_congr` and `DCAG.RelativeProj.localSection_congr`:
-  **the morphism into the chart, and the local section of `π : 𝐏(F) ⟶ X` over `V`, do not depend
-  on the trivialization.**
-
-## Implementation notes
-
-The surjectivity of `q` on sections over `V` appears twice in the statements, once for each
-trivialization, rather than once: it is a `Prop` and plays no part in the comparison, and leaving
-both occurrences free lets a caller that has two different proofs of it — which a gluing argument
-restricting from two cover members does — apply the lemma without transporting one along the
-other.
-
-`fromOfGlobalSections_congr_fun` is the dependent-rewrite bookkeeping: the irrelevant-ideal
-hypothesis of `AlgebraicGeometry.Proj.fromOfGlobalSections` mentions the ring map, so replacing
-the ring map by an equal one has to carry the hypothesis along. It is `subst` followed by proof
-irrelevance.
-
-No `@[stacks]` attribute is attached. Tag 0B3V is the bijection between the sections of `π` and
-the invertible quotients of `F`; independence of a local construction from a choice is not a
-covering part of it. What remains of the gluing for the bijection is the restriction
-compatibility of the local section.
+* `DCAG.RelativeProj.exists_unit_trivializedQuotientHom`: the maps `ℱ|_V ⟶ 𝒪_V` given by two
+  isomorphisms differ by a unit.
+* `DCAG.RelativeProj.localSection_congr`: the section over `V` does not depend on the isomorphism.
 
 ## References
 
@@ -85,11 +48,9 @@ namespace DCAG.RelativeProj
 variable {X : Scheme.{u}} {F L : X.Modules} [F.IsQuasicoherent] (V : X.Opens) (q : F ⟶ L)
 
 omit [F.IsQuasicoherent] in
-/-- **Two trivializations of one quotient give `κ`s differing by multiplication by a global unit
-of `V`.** The two trivializations differ by an automorphism of the structure sheaf of `V`, which
-is multiplication by a global unit; transposing across the restriction/pushforward adjunction
-turns that into the statement below. -/
-public theorem exists_unit_trivializedQuotientHom
+/-- The maps `ℱ|_V ⟶ 𝒪_V` given by `q` and two isomorphisms of `ℒ|_V` with the structure sheaf
+differ by a unit on `V`. -/
+theorem exists_unit_trivializedQuotientHom
     (e e' : L.over V ≅ SheafOfModules.unit (X.ringCatSheaf.over V)) :
     ∃ w : Γ(V.toScheme, ⊤)ˣ, trivializedQuotientHom V q e' =
       trivializedQuotientHom V q e ≫
@@ -114,9 +75,7 @@ public theorem exists_unit_trivializedQuotientHom
           (eq_unitMulBy ((restrictIsoUnitOfOverIsoUnit V L e).symm ≪≫
             restrictIsoUnitOfOverIsoUnit V L e').hom))))
 
-/-- Replacing the ring map by an equal one does not change the morphism to `Proj` it classifies.
-The irrelevant-ideal hypothesis mentions the ring map, so it has to be carried along; once the
-two maps are identified the two hypotheses are proofs of the same `Prop`. -/
+/-- Equal homomorphisms give the same morphism to `Proj`. -/
 private theorem fromOfGlobalSections_congr_fun
     {f f' : (schemeSheafGradedAlgebra F
         (isQuasicoherentPieces_of_isQuasicoherent F)).sectionRing V →+* Γ(V.toScheme, ⊤)}
@@ -130,8 +89,9 @@ private theorem fromOfGlobalSections_congr_fun
   subst h
   rfl
 
-/-- **The morphism into the chart of `𝐏(F)` over `V` does not depend on the trivialization.** -/
-public theorem localChartMap_congr
+/-- The morphism from `V` to the chart of `ℙ(ℱ)` does not depend on the isomorphism of `ℒ|_V` with
+the structure sheaf. -/
+theorem localChartMap_congr
     (e e' : L.over V ≅ SheafOfModules.unit (X.ringCatSheaf.over V))
     (hq hq' : Function.Surjective (q.val.app (op V))) :
     localChartMap V q e hq = localChartMap V q e' hq' := by
@@ -141,7 +101,7 @@ public theorem localChartMap_congr
         (trivializedQuotientHom V q e ≫
           pushforwardUnitMulBy V.ι ((w : Γ(V.toScheme, ⊤)ˣ) : Γ(V.toScheme, ⊤)))
         V (preimageSelfTopRingHom V) (isQuasicoherentPieces_of_isQuasicoherent F) :=
-    congrArg (fun κ => DCAG.SymmetricDehomogenize.dehomogenize V.ι F κ V
+    congrArg (fun κ ↦ DCAG.SymmetricDehomogenize.dehomogenize V.ι F κ V
       (preimageSelfTopRingHom V) (isQuasicoherentPieces_of_isQuasicoherent F)) hw
   calc localChartMap V q e hq
       = AlgebraicGeometry.Proj.fromOfGlobalSections _
@@ -156,10 +116,9 @@ public theorem localChartMap_congr
           (map_irrelevant_localDehomogenize_eq_top V q e hq) _
     _ = localChartMap V q e' hq' := fromOfGlobalSections_congr_fun V _ _ hdeh.symm
 
-/-- **The local section of `π : 𝐏(F) ⟶ X` over `V` does not depend on the trivialization**, so it
-is a function of `V` and of the quotient alone. This is what lets local sections built on two
-members of a cover be compared on their overlap. -/
-public theorem localSection_congr (hV : IsAffineOpen V)
+/-- The section of `ℙ(ℱ)` over `V` does not depend on the isomorphism of `ℒ|_V` with the structure
+sheaf. -/
+theorem localSection_congr (hV : IsAffineOpen V)
     (e e' : L.over V ≅ SheafOfModules.unit (X.ringCatSheaf.over V))
     (hq hq' : Function.Surjective (q.val.app (op V))) :
     localSection V q e hV hq = localSection V q e' hV hq' :=

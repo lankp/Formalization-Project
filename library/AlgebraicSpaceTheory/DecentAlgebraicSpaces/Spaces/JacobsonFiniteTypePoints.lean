@@ -2,95 +2,59 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/JacobsonFiniteTypePoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.AlgebraicGeometry.Spaces.Decent.ClosedPoints
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresCardinality
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DimensionZeroOverField
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import SchemeTheory.Descent.LocalProperties.Jacobson
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Jacobson
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Specializations
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.Dimension
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.PointsOfFiniteType
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsPullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsOfPullback
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Descent.LocalProperties.Jacobson
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.PropertiesOfSchemes.JacobsonPuncturedSpectrum.Basic
 
 /-!
 # Finite type points of a decent Jacobson algebraic space
 
-Let `X` be a decent Jacobson algebraic space over a scheme `S`. The set `X_{ft-pts}` of finite
-type points of `X` is then exactly the set of closed points of `|X|`. This is **Stacks 0BA5**,
-the algebraic-space counterpart of the equivalence of conditions (1) and (2) of Stacks 01TB
-for schemes.
+The points of finite type of a decent Jacobson algebraic space `X` are the closed points of `|X|`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isFiniteTypePoint_iff_isClosed_singleton`: a point of a decent
-  Jacobson algebraic space is a finite type point exactly when it is a closed point of `|X|`.
-* `AlgebraicGeometry.Space.finiteTypePoints_eq_setOf_isClosed_singleton`: the same statement
-  as the equality of the two subsets of `|X|`.
-* `AlgebraicGeometry.Space.isClosed_singleton_of_isFiniteTypePoint_pointsMap`: above a finite
-  type point of a Jacobson algebraic space, *every* point of an étale chart by a Jacobson
-  scheme is closed.
-
-## Implementation notes
-
-The source statement is an equality of two subsets of `|X|`, and that is the form of
-`AlgebraicGeometry.Space.finiteTypePoints_eq_setOf_isClosed_singleton`; it matches the
-scheme-level `AlgebraicGeometry.jacobsonSpace_finiteTypePoints_tfae`, whose condition (2) is
-written the same way. The pointwise `Iff` is stated as well, because the inclusions are proved
-at a point and the two forms are interchangeable by `Set.ext`.
-
-The Jacobson condition on `X` is written out as the existence of a surjective étale atlas by a
-Jacobson scheme, which is the source's definition and the form that
-`AlgebraicGeometry.Space.exists_jacobson_atlas_of_isLocallyOfFiniteType` — Stacks 0BA3 — and
-`AlgebraicGeometry.Space.exists_isClosed_pointsToScheme_of_isFiniteTypePoint` —
-Stacks 0BA4 — consume. The same atlas serves both inclusions. Decency is
-`AlgebraicGeometry.Space.IsDecentSpace`, condition (4) of Stacks 03JV, and it enters only
-through condition `(α)` of Stacks 03JX, by
-`AlgebraicGeometry.Space.hasFiniteChartFibersAtEveryPoint_of_isDecentSpace`.
-
-That a closed point of `|X|` is a finite type point is read off any surjective étale chart: a
-specialization of a point of the chart above a closed point of `|X|` again lies above that
-point, so Stacks 03K5 identifies the two, the chart point is closed and Stacks 06EF applies.
-
-For the converse the quasi-compact monomorphic representative of the source proof is replaced
-by the chart fibre statement
-`AlgebraicGeometry.Space.isClosed_singleton_of_isFiniteTypePoint_pointsMap`, whose proof is the
-source's: a finite type point is represented by a morphism `Spec k ⟶ X` locally of finite type,
-the base change of the chart along it is a scheme étale over `Spec k` and therefore discrete,
-every point of the chart above the given point is the image of a point of that base change, and
-the base change is locally of finite type over the chart, so those images are closed because the
-chart is Jacobson. Discreteness replaces the source's description of an étale scheme over a
-field as a disjoint union of spectra of fields: étale morphisms are locally quasi-finite
-(Stacks 03II) and local quasi-finiteness over a one-point base is discreteness of the source.
-A specialization in `|X|` of the finite type point then lifts to the chart by Stacks 03K2 and
-lands on a closed point, so it is trivial.
-
-The passage between a point of a chart and the corresponding point of the representing scheme is
-clause (1) of Stacks 03BX, in the form
-`AlgebraicGeometry.Space.isClosed_singleton_iff_isClosed_singleton_pointsToScheme`.
+* `AlgebraicGeometry.Space.isClosed_singleton_of_isFiniteTypePoint_pointsMap`: in an étale chart by
+  a Jacobson scheme, the points over a point of finite type are closed.
+* `AlgebraicGeometry.Space.isClosed_singleton_of_isClosed_singleton_pointsMap`: in an étale chart of
+  a decent algebraic space, the points over a closed point are closed.
+* `AlgebraicGeometry.Space.finiteTypePoints_eq_setOf_isClosed_singleton`: the points of finite type
+  of a decent Jacobson algebraic space are its closed points (Stacks 0BA5).
 
 ## References
 
-* [Stacks Project, Tag 01TB](https://stacks.math.columbia.edu/tag/01TB)
-* [Stacks Project, Tag 03BX](https://stacks.math.columbia.edu/tag/03BX)
-* [Stacks Project, Tag 03II](https://stacks.math.columbia.edu/tag/03II)
-* [Stacks Project, Tag 03JV](https://stacks.math.columbia.edu/tag/03JV)
-* [Stacks Project, Tag 03JX](https://stacks.math.columbia.edu/tag/03JX)
 * [Stacks Project, Tag 03K2](https://stacks.math.columbia.edu/tag/03K2)
 * [Stacks Project, Tag 03K5](https://stacks.math.columbia.edu/tag/03K5)
 * [Stacks Project, Tag 06EF](https://stacks.math.columbia.edu/tag/06EF)
-* [Stacks Project, Tag 06EG](https://stacks.math.columbia.edu/tag/06EG)
-* [Stacks Project, Tag 0BA3](https://stacks.math.columbia.edu/tag/0BA3)
-* [Stacks Project, Tag 0BA4](https://stacks.math.columbia.edu/tag/0BA4)
 * [Stacks Project, Tag 0BA5](https://stacks.math.columbia.edu/tag/0BA5)
 -/
 
@@ -106,9 +70,15 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Let `X` be an algebraic space over `S` and let `φ : h_U ⟶ X` be an étale chart of `X` by a
-Jacobson scheme. Every point of the chart above a finite type point of `X` is a closed point of
-the chart. -/
+/-- An étale scheme over the spectrum of a field is discrete. -/
+private theorem discreteTopology_of_etale {X Y : Scheme.{u}} [Subsingleton Y] (f : X ⟶ Y)
+    [Etale f] : DiscreteTopology X :=
+  have h := locallyQuasiFinite_of_etale f
+  have := h.1
+  (locallyQuasiFinite_iff_discreteTopology_of_subsingleton f).1 h.2
+
+/-- Let `φ : U ⟶ X` be an étale morphism from a Jacobson scheme to an algebraic space.  The points
+of `U` over a point of finite type of `X` are closed. -/
 theorem isClosed_singleton_of_isFiniteTypePoint_pointsMap
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X}
@@ -121,44 +91,42 @@ theorem isClosed_singleton_of_isFiniteTypePoint_pointsMap
     (hu : pointsMap B S hS (yoneda.obj U) φ u = x) :
     IsClosed ({u} : Set (points B S hS (yoneda.obj U))) := by
   obtain ⟨p, hpx, hplft⟩ := hx
-  set A : BigFppfOver B S hS := p.siteObject B S hS X with hA
-  set η : yoneda.obj A ⟶ X := yonedaEquiv.symm p.value with hη
-  -- The base change of the chart along the locally finite type representative of `x`.
-  have hrep : yoneda.relativelyRepresentable η :=
-    (Functor.relativelyRepresentable.diag_iff (F := yoneda) (X := X)).mp
-      hX.diagonal_representable η
-  obtain ⟨R, r, s, hsq⟩ : ∃ (R : BigFppfOver B S hS) (r : R ⟶ A) (s : R ⟶ U),
-      IsPullback (yoneda.map r) (yoneda.map s) η φ := by
-    refine ⟨hrep.pullback φ, yoneda.preimage (hrep.fst φ), hrep.snd φ, ?_⟩
-    rw [yoneda.map_preimage]
-    exact hrep.isPullback φ
-  have hrEtale : Etale ((BigFppfOver.toScheme B S hS).map r) :=
-    hφetale.property η (yoneda.map s) r hsq.flip
-  have hsLft : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map s) :=
-    hplft R U (yoneda.map r) φ s
-      ((presheaf_yoneda_map_etale_iff B S hS r).2 hrEtale) hφetale hsq.w.symm
-  -- The base change is étale over the spectrum of a field, hence discrete.
-  have _ : Subsingleton ((BigFppfOver.toScheme B S hS).obj A) := by
-    change Subsingleton (Spec (CommRingCat.of p.carrier)); infer_instance
-  have _ : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map r) :=
-    (locallyQuasiFinite_of_etale ((BigFppfOver.toScheme B S hS).map r)).1
-  have _ : DiscreteTopology ((BigFppfOver.toScheme B S hS).obj R) :=
-    (locallyQuasiFinite_iff_discreteTopology_of_subsingleton
-      ((BigFppfOver.toScheme B S hS).map r)).mp
-      (locallyQuasiFinite_of_etale ((BigFppfOver.toScheme B S hS).map r)).2
-  -- The given point of the chart is the image of a point of the base change.
-  obtain ⟨z₀, -⟩ := surjective_pointsToScheme B S hS A (IsLocalRing.closedPoint p.carrier)
-  obtain ⟨w, -, hwu⟩ := exists_point_of_isPullback_presheaf B S hS hsq z₀ u
-    ((FieldValuedPoint.pointsMap_eq_class B S hS p z₀).trans (hpx.trans hu.symm))
-  -- A closed point of the base change has closed image in the Jacobson chart.
-  rw [isClosed_singleton_iff_isClosed_singleton_pointsToScheme, ← hwu,
-    pointsToScheme_pointsMap]
-  exact ((BigFppfOver.toScheme B S hS).map s).closedPoints_subset_preimage_closedPoints
+  let A := p.siteObject B S hS X
+  let η : yoneda.obj A ⟶ X := yonedaEquiv.symm p.value
+  have hη := Functor.relativelyRepresentable.of_diag hX.diagonal_representable η
+  let r := yoneda.preimage (hη.fst φ)
+  have h : IsPullback (yoneda.map r) (yoneda.map (hη.snd φ)) η φ := by
+    simpa [r] using hη.isPullback φ
+  have : Etale ((BigFppfOver.toScheme B S hS).map r) := hφetale.property η _ r h.flip
+  have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map (hη.snd φ)) :=
+    hplft _ U _ φ _ ((presheaf_yoneda_map_etale_iff B S hS r).2 this) hφetale h.w.symm
+  have : Subsingleton ((BigFppfOver.toScheme B S hS).obj A) :=
+    inferInstanceAs (Subsingleton (Spec (.of p.carrier)))
+  have := discreteTopology_of_etale ((BigFppfOver.toScheme B S hS).map r)
+  obtain ⟨z, -⟩ := surjective_pointsToScheme B S hS A (IsLocalRing.closedPoint p.carrier)
+  obtain ⟨w, -, rfl⟩ := exists_points_of_isPullback B S hS h z u
+    ((FieldValuedPoint.pointsMap_eq_class B S hS p z).trans (hpx.trans hu.symm))
+  rw [isClosed_singleton_iff_isClosed_singleton_pointsToScheme, pointsToScheme_pointsMap_yoneda]
+  exact ((BigFppfOver.toScheme B S hS).map (hη.snd φ)).closedPoints_subset_preimage_closedPoints
     (isClosed_discrete _)
 
-/-- **Stacks 0BA5**, pointwise. Let `X` be a decent Jacobson algebraic space over `S`, the
-Jacobson condition being written as the existence of a surjective étale atlas by a Jacobson
-scheme. A point of `X` is a finite type point exactly when it is a closed point of `|X|`. -/
+/-- Let `φ : U ⟶ X` be an étale morphism from a scheme to a decent algebraic space.  The points of
+`U` over a closed point of `X` are closed. -/
+theorem isClosed_singleton_of_isClosed_singleton_pointsMap
+    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
+    (hdec : IsDecentSpace B S hS X) {U : BigFppfOver B S hS} {φ : yoneda.obj U ⟶ X}
+    (hφ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf φ) {u : points B S hS (yoneda.obj U)}
+    (hu : IsClosed ({pointsMap B S hS (yoneda.obj U) φ u} : Set (points B S hS X))) :
+    IsClosed ({u} : Set (points B S hS (yoneda.obj U))) := by
+  refine isClosed_of_closure_subset fun v hv ↦ ?_
+  have huv : u ⤳ v := specializes_iff_mem_closure.2 hv
+  exact eq_of_specializes_of_pointsMap_eq_of_hasFiniteChartFibers B S hS hX
+    (hasFiniteChartFibersAtEveryPoint_of_isDecentSpace B S hS hdec) U φ hφ v u
+    ((huv.map (continuous_pointsMap B S hS φ)).mem_closed hu rfl) huv
+
+/-- **Stacks 0BA5**, at a point.  A point of a decent Jacobson algebraic space `X` is of finite type
+if and only if it is a closed point of `|X|`. -/
 @[stacks 0BA5 "pointwise form"]
 theorem isFiniteTypePoint_iff_isClosed_singleton
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
@@ -172,44 +140,27 @@ theorem isFiniteTypePoint_iff_isClosed_singleton
       JacobsonSpace ((BigFppfOver.toScheme B S hS).obj U))
     (x : points B S hS X) :
     IsFiniteTypePoint B S hS X x ↔ IsClosed ({x} : Set (points B S hS X)) := by
-  obtain ⟨U, φ, hφsurj, hφetale, hUJac⟩ := hJac
-  have hα : HasFiniteChartFibersAtEveryPoint B S hS X :=
-    hasFiniteChartFibersAtEveryPoint_of_isDecentSpace B S hS hdec
-  have hφEtale : IsEtale B S hS φ := (isEtale_iff_presheaf_of_yoneda B S hS φ).2 hφetale
-  have hsurj : Function.Surjective (pointsMap B S hS (yoneda.obj U) φ) :=
-    (surjective_iff_surjective_pointsMap B S hS X hX U φ).1 hφsurj
-  constructor
-  · -- A finite type point is closed: a specialization of it lifts to a closed chart point.
-    intro hx
-    refine isClosed_of_closure_subset fun y hy ↦ ?_
-    obtain ⟨w, hwy⟩ := hsurj y
-    obtain ⟨u, huw, hux⟩ := exists_specializes_pointsMap_eq_of_isEtale B S hS hX
-      (specializes_iff_mem_closure.2 hy) (hα x) U φ hφetale w hwy
-    have huclosed : IsClosed ({u} : Set (points B S hS (yoneda.obj U))) :=
-      isClosed_singleton_of_isFiniteTypePoint_pointsMap B S hS hX hφetale hUJac hx u hux
-    have hweq : w = u := huw.mem_closed huclosed rfl
-    rw [Set.mem_singleton_iff, ← hwy, hweq, hux]
-  · -- A closed point has closed points above it in the chart, so it is of finite type.
-    intro hx
-    obtain ⟨u, hux⟩ := hsurj x
-    have huclosed : IsClosed ({u} : Set (points B S hS (yoneda.obj U))) := by
-      refine isClosed_of_closure_subset fun v hv ↦ ?_
-      have hspec : u ⤳ v := specializes_iff_mem_closure.2 hv
-      have hvx : pointsMap B S hS (yoneda.obj U) φ v = x :=
-        (hspec.map (continuous_pointsMap B S hS φ)).mem_closed hx hux
-      rw [Set.mem_singleton_iff]
-      exact eq_of_specializes_of_pointsMap_eq_of_hasFiniteChartFibers B S hS hX hα U φ hφetale
-        v u (by rw [hvx, hux]) hspec
-    refine (isFiniteTypePoint_iff_exists_isClosed_etaleChart B S hS X hX x).2
-      ⟨U, φ, schemePointRepresentative B S hS U (pointsToScheme B S hS U u), hφEtale,
-        ?_, ?_⟩
-    · rw [schemePointRepresentative_point B S hS U (pointsToScheme B S hS U u)]
-      exact (isClosed_singleton_iff_isClosed_singleton_pointsToScheme B S hS U u).1 huclosed
-    · rwa [class_schemePointRepresentative_pointsToScheme B S hS U u]
+  obtain ⟨U, φ, hφsurj, hφ, hU⟩ := hJac
+  have hsurj := (presheafSurjective_iff_isSurjective_yoneda B S hS X hX U φ).1 hφsurj
+  refine ⟨fun hx ↦ isClosed_of_closure_subset fun y hy ↦ ?_, fun hx ↦ ?_⟩
+  · obtain ⟨w, rfl⟩ := hsurj y
+    obtain ⟨u, huw, rfl⟩ := exists_specializes_pointsMap_eq_of_isEtale B S hS
+      (specializes_iff_mem_closure.2 hy)
+      (hasFiniteChartFibersAtEveryPoint_of_isDecentSpace B S hS hdec x) U φ hφ w rfl
+    rw [huw.mem_closed
+      (isClosed_singleton_of_isFiniteTypePoint_pointsMap B S hS hX hφ hU hx u rfl) rfl]
+    rfl
+  · obtain ⟨u, rfl⟩ := hsurj x
+    refine (isFiniteTypePoint_iff_exists_isClosed_etaleChart B S hS X hX _).2
+      ⟨U, φ, schemePointRepresentative B S hS U (pointsToScheme B S hS U u),
+        (isEtale_iff_presheaf_of_yoneda B S hS φ).2 hφ, ?_, ?_⟩
+    · rw [schemePointRepresentative_point,
+        ← isClosed_singleton_iff_isClosed_singleton_pointsToScheme]
+      exact isClosed_singleton_of_isClosed_singleton_pointsMap B S hS hX hdec hφ hx
+    · rw [class_schemePointRepresentative_pointsToScheme]
 
-/-- **Stacks 0BA5.** Let `X` be a decent Jacobson algebraic space over `S`, the Jacobson
-condition being written as the existence of a surjective étale atlas by a Jacobson scheme.
-Then `X_{ft-pts} ⊂ |X|` is the set of closed points. -/
+/-- **Stacks 0BA5**.  The points of finite type of a decent Jacobson algebraic space `X` are the
+closed points of `|X|`. -/
 @[stacks 0BA5]
 theorem finiteTypePoints_eq_setOf_isClosed_singleton
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)

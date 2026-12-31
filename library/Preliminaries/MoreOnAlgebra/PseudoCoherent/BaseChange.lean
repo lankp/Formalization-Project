@@ -2,29 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.AB
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Preliminaries.CohomologyOnSites.DerivedTensor.KFlatResolutionInstances
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
 public import Mathlib.CategoryTheory.Adjunction.Additive
-public import Mathlib.CategoryTheory.Functor.Derived.RightDerivedCommShift
-public import Mathlib.CategoryTheory.Shift.Opposite
-public import Mathlib.RingTheory.TensorProduct.Finite
-public import Mathlib.RingTheory.TensorProduct.Free
-public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorsOnDerivedCategories
-public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncLEResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncGEResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.PCellularComplexes
 public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.LeftDerivedFunctor
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Pseudo-coherence under derived base change
@@ -33,10 +23,6 @@ Derived extension of scalars along a homomorphism `f : R → A` of commutative r
 both `m`-pseudo-coherent and pseudo-coherent objects of the derived category (Stacks 0650). This
 holds for the canonical functor `derivedExtensionScalars f`, with the source ring, the target
 ring and the module carrier in three independent universes.
-
-The same holds for any triangulated functor `baseChange : D(A) ⥤ D(B)` equipped with a
-comparison map to termwise extension of scalars that makes it a total left derived functor of
-extension of scalars.
 
 ## Main definitions
 
@@ -58,17 +44,6 @@ extension of scalars.
 * `DCAG.PseudoCoherence.baseChange_preserves_pseudoCoherent`: such a functor, if it is
   triangulated, preserves pseudo-coherence.
 
-## Implementation notes
-
-Both alternatives of the source's "respectively" statement are combined into a conjunction.
-
-`derivedExtensionScalars f` is the exact universe lift followed by the unbounded derived
-extension-of-scalars functor of Stacks 064H. Exact universe lifting preserves finite free
-approximations, so no size hypothesis on the rings is needed.
-
-Extension of scalars is only right exact, so `Functor.mapDerivedCategory`, which needs an exact
-functor, does not apply, and a total left derived functor is used instead.
-
 ## References
 
 * [Stacks Project, Tag 0650](https://stacks.math.columbia.edu/tag/0650)
@@ -82,15 +57,8 @@ namespace DCAG.PseudoCoherence
 
 universe u v w uR uA wR wA
 
--- This file is not yet migrated to `[HasDerivedCategory _]` arguments (pending a later batch of
--- that migration): its declarations about derived categories, among them `extendScalarsDerived`
--- with its counit and the statements about `IsPseudoCoherent` and `IsPseudoCoherentFrom`, are
--- made at the standard model that this local instance supplies. The exception is
--- `derivedExtensionScalars`, which takes its models as instance arguments.
+-- The derived categories are the standard ones, except in `derivedExtensionScalars`.
 attribute [local instance] HasDerivedCategory.standard
-
-set_option maxRecDepth 4096
-set_option backward.isDefEq.respectTransparency false
 
 /-! ### A total left derived functor commutes with the shift -/
 
@@ -113,7 +81,7 @@ public noncomputable def leftDerivedCommShift : LF.CommShift M := by
   let LFo := OppositeShift.functor M LF
   let αo : Fo ⟶ Lo ⋙ LFo := NatTrans.op α
   have : Lo.IsLocalization Wo := inferInstanceAs (L.op.IsLocalization W.op)
-  have : Wo.IsCompatibleWithShift M := ⟨fun b => by
+  have : Wo.IsCompatibleWithShift M := ⟨fun b ↦ by
     ext X Y f
     exact MorphismProperty.IsCompatibleWithShift.iff W f.unop b⟩
   have := Functor.IsLeftDerivedFunctor.isRightKanExtension LF α W
@@ -131,15 +99,14 @@ public lemma leftDerivedCommShift_compatibility :
   let LFo := OppositeShift.functor M LF
   let αo : Fo ⟶ Lo ⋙ LFo := NatTrans.op α
   have : Lo.IsLocalization Wo := inferInstanceAs (L.op.IsLocalization W.op)
-  have : Wo.IsCompatibleWithShift M := ⟨fun b => by
+  have : Wo.IsCompatibleWithShift M := ⟨fun b ↦ by
     ext X Y f
     exact MorphismProperty.IsCompatibleWithShift.iff W f.unop b⟩
   have := Functor.IsLeftDerivedFunctor.isRightKanExtension LF α W
   have : LFo.IsRightDerivedFunctor αo Wo := ⟨isLeftKanExtension_op LF α⟩
   let : LFo.CommShift M := Functor.IsRightDerivedFunctor.commShift LFo αo Wo M
   let := leftDerivedCommShift LF α W M
-  constructor
-  intro b
+  refine ⟨fun b ↦ ?_⟩
   ext X
   have h : ((LF.commShiftIso b).inv.app (L.obj X) ≫
         LF.map ((L.commShiftIso b).inv.app X)) ≫ α.app (X⟦b⟧) =
@@ -163,36 +130,6 @@ end Shift
 
 variable {A : Type u} [CommRing A]
 
-private instance hasExactColimitsOfShapeNat :
-    HasExactColimitsOfShape ℕ (ModuleCat.{u} A) :=
-  letI : AB5OfSize.{0, 0, u, u + 1} AddCommGrpCat.{u} :=
-    AB5OfSize_of_univLE.{0, 0, u, u} AddCommGrpCat.{u}
-  HasExactColimitsOfShape.domain_of_functor ℕ
-    (forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u})
-
-/-- The projective modules, as a class of objects of `ModuleCat A`. -/
-private abbrev projectiveObjects (A : Type u) [CommRing A] :
-    ObjectProperty (ModuleCat.{u} A) :=
-  fun X => Projective X
-
-private instance : (projectiveObjects A).ContainsZero :=
-  ⟨ModuleCat.of A (Fin 0 → A), ModuleCat.isZero_of_subsingleton _, inferInstance⟩
-
-set_option maxHeartbeats 2000000 in
--- Instance search for `Projective (X ⊞ Y)` unfolds the `ModuleCat` biproduct, which is slow.
-/-- The class of projective modules is closed under binary biproducts. -/
-private lemma projectiveObjects_biprod (X Y : ModuleCat.{u} A)
-    (hX : projectiveObjects A X) (hY : projectiveObjects A Y) :
-    projectiveObjects A (X ⊞ Y) := by
-  have := hX
-  have := hY
-  exact inferInstanceAs (Projective (X ⊞ Y))
-
-/-- Every module is a quotient of a projective module. -/
-private lemma projectiveObjects_cover (X : ModuleCat.{u} A) :
-    ∃ (Y : ModuleCat.{u} A) (_ : projectiveObjects A Y) (p : Y ⟶ X), Epi p :=
-  ⟨Projective.over X, inferInstance, Projective.π X, inferInstance⟩
-
 /-- An object of `D^{≤ a}(A)` is represented by a complex of projective modules vanishing in
 degrees above `a`: this is Stacks 05T7 for the class of projective modules. -/
 private lemma exists_projective_representative
@@ -202,7 +139,7 @@ private lemma exists_projective_representative
         Nonempty (K ≅ DerivedCategory.Q.obj P) := by
   obtain ⟨L, e, hL⟩ := ‹K.IsLE a›
   obtain ⟨P, g, hq, hP, hPa⟩ := (CochainComplex.exists_quasiIso_prop
-    (projectiveObjects A) projectiveObjects_cover a).2 L
+    (TorAmplitude.projectiveObjects A) TorAmplitude.projectiveObjects_cover a).2 L
   have := hq
   exact ⟨P, hP, hPa, ⟨e ≪≫ (asIso (DerivedCategory.Q.map g)).symm⟩⟩
 
@@ -210,6 +147,7 @@ private lemma exists_projective_representative
 
 variable {B : Type u} [CommRing B]
 
+/-- Extension of scalars is a left adjoint. -/
 private noncomputable instance isLeftAdjoint_extendScalars (f : A →+* B) :
     (ModuleCat.extendScalars.{u, u, u} f).IsLeftAdjoint :=
   (ModuleCat.extendRestrictScalarsAdj.{u, u, u} f).isLeftAdjoint
@@ -253,8 +191,9 @@ private instance hasPointwiseLeftDerivedFunctor_extendScalars (f : A →+* B) :
     (extendScalarsHomotopy f).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso (ModuleCat.{u} A) (ComplexShape.up ℤ)) :=
   CategoryTheory.Functor.hasPointwiseLeftDerivedFunctor_of_acyclic_mapHomologicalComplex
-    _ (projectiveObjects A) projectiveObjects_biprod projectiveObjects_cover
-    (fun a L hLE hP hac => acyclic_extendScalars_of_projective f a L hLE hP hac)
+    _ (TorAmplitude.projectiveObjects A) TorAmplitude.projectiveObjects_biprod
+      TorAmplitude.projectiveObjects_cover
+    (fun a L hLE hP hac ↦ acyclic_extendScalars_of_projective f a L hLE hP hac)
 
 /-- The total left derived functor of extension of scalars, on the derived category. -/
 public noncomputable def extendScalarsDerived (f : A →+* B) :
@@ -268,6 +207,7 @@ private noncomputable def extendScalarsDerivedCounitHomotopy (f : A →+* B) :
   (extendScalarsHomotopy f).totalLeftDerivedCounit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (ModuleCat.{u} A) (ComplexShape.up ℤ))
 
+/-- The derived extension of scalars is the left derived functor on the homotopy category. -/
 private instance isLeftDerivedFunctor_extendScalarsDerivedCounitHomotopy (f : A →+* B) :
     (extendScalarsDerived f).IsLeftDerivedFunctor (extendScalarsDerivedCounitHomotopy f)
       (HomotopyCategory.quasiIso (ModuleCat.{u} A) (ComplexShape.up ℤ)) := by
@@ -442,7 +382,7 @@ private lemma cone_isLE_of_approximation {R : Type uR} [CommRing R]
   refine ⟨C, β, γ, hT, ?_⟩
   rw [DerivedCategory.isLE_iff]
   intro i hi
-  have hi' : m ≤ i := by omega
+  have hi' : m ≤ i := by lia
   have hαepi : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map α) := by
     rcases hi'.eq_or_lt with rfl | hlt
     · exact hepi
@@ -452,7 +392,7 @@ private lemma cone_isLE_of_approximation {R : Type uR} [CommRing R]
   have hδα : DerivedCategory.HomologySequence.δ T i (i + 1) rfl = 0 := by
     apply (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff
       T hT i (i + 1) rfl).1
-    exact @IsIso.mono_of_iso _ _ _ _ _ (hiso (i + 1) (by omega))
+    exact @IsIso.mono_of_iso _ _ _ _ _ (hiso (i + 1) (by lia))
   exact (DerivedCategory.HomologySequence.exact₃ T hT i (i + 1) rfl).isZero_of_both_zeros
     hβ hδα
 
@@ -468,16 +408,16 @@ private lemma approximation_of_triangle_isLE {R : Type uR} [CommRing R]
   · intro i hi
     have hepi : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map T.mor₁) := by
       rw [DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff T hT i]
-      exact (DerivedCategory.isZero_of_isLE T.obj₃ (m - 1) i (by omega)).eq_of_tgt _ _
+      exact (DerivedCategory.isZero_of_isLE T.obj₃ (m - 1) i (by lia)).eq_of_tgt _ _
     have hmono : Mono ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map T.mor₁) := by
       rw [DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff
-        T hT (i - 1) i (by omega)]
-      exact (DerivedCategory.isZero_of_isLE T.obj₃ (m - 1) (i - 1) (by omega)).eq_of_src _ _
+        T hT (i - 1) i (by lia)]
+      exact (DerivedCategory.isZero_of_isLE T.obj₃ (m - 1) (i - 1) (by lia)).eq_of_src _ _
     have := hmono
     have := hepi
     exact isIso_of_mono_of_epi _
   · rw [DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff T hT m]
-    exact (DerivedCategory.isZero_of_isLE T.obj₃ (m - 1) m (by omega)).eq_of_tgt _ _
+    exact (DerivedCategory.isZero_of_isLE T.obj₃ (m - 1) m (by lia)).eq_of_tgt _ _
 
 /-! ### Preservation of pseudo-coherence -/
 
@@ -485,7 +425,6 @@ private lemma approximation_of_triangle_isLE {R : Type uR} [CommRing R]
 complex of finite free modules. -/
 private lemma isBoundedFiniteFree_mapHomologicalComplex {R : Type uR} {S : Type uA}
     [CommRing R] [CommRing S] (f : R →+* S)
-    [(ModuleCat.extendScalars.{uR, uA, w} f).IsLeftAdjoint]
     {E : CochainComplex (ModuleCat.{w} R) ℤ} (hE : IsBoundedFiniteFree E) :
     IsBoundedFiniteFree
       (((ModuleCat.extendScalars.{uR, uA, w} f).mapHomologicalComplex
@@ -493,7 +432,7 @@ private lemma isBoundedFiniteFree_mapHomologicalComplex {R : Type uR} {S : Type 
   let : Algebra R S := ((algebraMap S S).comp f).toAlgebra
   obtain ⟨a, ha⟩ := hE.lowerBound
   obtain ⟨b, hb⟩ := hE.upperBound
-  refine ⟨⟨a, ?_⟩, ⟨b, ?_⟩, fun i => ?_⟩
+  refine ⟨⟨a, ?_⟩, ⟨b, ?_⟩, fun i ↦ ?_⟩
   · rw [CochainComplex.isStrictlyGE_iff]
     intro i hi
     exact Functor.map_isZero (ModuleCat.extendScalars.{uR, uA, w} f)
@@ -539,7 +478,7 @@ private lemma preserves_pseudoCoherent_of_model {R : Type uR} {S : Type uA} [Com
     have : (F.mapTriangle.obj (Triangle.mk α β γ)).obj₃.IsLE (m - 1) := hLE C (m - 1) hcone
     obtain ⟨hiso', hepi'⟩ :=
       approximation_of_triangle_isLE (F.map_distinguished _ hT) (m := m)
-    refine ⟨E', hE', e.hom ≫ F.map α, fun i hi => ?_, ?_⟩
+    refine ⟨E', hE', e.hom ≫ F.map α, fun i hi ↦ ?_, ?_⟩
     · have : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} S) i).map (F.map α)) :=
         hiso' i hi
       rw [Functor.map_comp]
@@ -547,7 +486,7 @@ private lemma preserves_pseudoCoherent_of_model {R : Type uR} {S : Type uA} [Com
     · have : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} S) m).map (F.map α)) := hepi'
       rw [Functor.map_comp]
       infer_instance
-  exact ⟨hfrom, fun hK => (pseudoCoherent_iff_all (F.obj K)).2 fun m =>
+  exact ⟨hfrom, fun hK ↦ (pseudoCoherent_iff_all (F.obj K)).2 fun m ↦
     hfrom m ((pseudoCoherent_iff_all K).1 hK m)⟩
 
 /-- Let `f : A → B` be a homomorphism of commutative rings and let `baseChange` be a triangulated
@@ -566,7 +505,7 @@ public theorem baseChange_preserves_pseudoCoherent (f : A →+* B)
         IsPseudoCoherentFrom (baseChange.obj K) m) ∧
       (IsPseudoCoherent K → IsPseudoCoherent (baseChange.obj K)) := by
   refine preserves_pseudoCoherent_of_model baseChange
-    (fun C b _ => isLE_baseChange_obj f comparison isLeftDerived C b) (fun E hE => ?_) K
+    (fun C b _ ↦ isLE_baseChange_obj f comparison isLeftDerived C b) (fun E hE ↦ ?_) K
   obtain ⟨b, hb⟩ := hE.upperBound
   have := hb
   have := projective_X_of_isBoundedFiniteFree hE
@@ -579,12 +518,9 @@ public theorem baseChange_preserves_pseudoCoherent (f : A →+* B)
 open CochainComplex.DerivedExtensionScalars in
 /-- Derived extension of scalars along `f : R →+* A` for a source ring, a target ring and a
 module carrier in three independent universes. The exact universe lift raising the carrier above
-both ring universes is performed inside the construction, so no size hypothesis is needed.
-
-The derived categories of `R`-modules and of `A`-modules are taken at arbitrary models, given as
-instance arguments; the intermediate derived category `DerivedCategory (ModuleCat.{max uA uR v} R)`
-of the universe lift uses the standard model. -/
-@[expose, sga "6 I 2.16.1" "a), special case"] public noncomputable def derivedExtensionScalars
+both ring universes is performed inside the construction, so no size hypothesis is needed. See also
+[SGA, 6 I 2.16.1]. -/
+@[expose] public noncomputable def derivedExtensionScalars
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
     [HasDerivedCategory.{wR} (ModuleCat.{v} R)]
     [HasDerivedCategory.{wA} (ModuleCat.{max uA uR v} A)] :

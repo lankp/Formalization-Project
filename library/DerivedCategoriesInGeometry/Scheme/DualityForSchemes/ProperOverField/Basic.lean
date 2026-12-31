@@ -2,41 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProperOverField/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCompactGeneration
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.ProperOverLocalBase
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingModule
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Basic
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekDualizingComplexOfCharts
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStructureSheaf
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Complexes.TensorInvertible
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedSingleSelfField
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.FlatAlgebraBaseChange
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.MoreOnAlgebra.ComparisonMateDualizing
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.Homology.ExtIso
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import SchemeTheory.ResolutionOfSurfaces.Duality.ExceptionalDualizingSheafIdentification
 
 /-!
-# The dualizing complex of a proper scheme over a field
+# The dualizing complex of a proper scheme over a field: affine charts
 
-Let `X` be a proper scheme over a field `k` with structure morphism `f : X ⟶ Spec k`, and let
-`ω_X^• = a(𝒪_{Spec k})` be the value on `𝒪_{Spec k}[0]` of the right adjoint `a` of
-`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_{Spec k})` ([Stacks, Tag 0A9E]); this is
-`DCAG.Duality.relativeDualizingComplex`, and `ω_X = H^{-dim X}(ω_X^•)` is
-`DCAG.Duality.relativeDualizingModule`. This file proves parts (1)–(4) of
-[Stacks, Tag 0FVV] together with the assertion that `ω_X^•` is a dualizing complex, from the
-affine chart description of `a(𝒪_{Spec k})`.
+Let `f : X ⟶ Spec k` be proper, `k` a field, and let `ω_X^• = a(𝒪_{Spec k})` be the value of the
+right adjoint `a` of `Rf_*` on `D_QCoh`. Over every affine open `U` the complex `ω_X^•|_U` is given
+by the algebraic upper shriek of `k → Γ(X, U)`; so `ω_X^•` is a dualizing complex, normalized at the
+closed points.
 
 ## Main results
 
-* `DCAG.Duality.ProperOverField.isDualizingComplex_of_charts` and the companions for the four
-  parts.
+* `DCAG.Duality.ProperOverField.hasCharts`: the description on the affine charts.
+* `DCAG.Duality.ProperOverField.isDualizingComplex`: `ω_X^•` is a dualizing complex.
+* `DCAG.Duality.ProperOverField.associatedShiftFunction_eq_zero`: it is normalized at the closed
+  points.
+* `DCAG.Duality.ProperOverField.vanishing_and_support`: the cohomology sheaves and their supports.
+
+## References
+
+* [Stacks Project, Tag 0FVV](https://stacks.math.columbia.edu/tag/0FVV)
+* [Stacks Project, Tag 0BV2](https://stacks.math.columbia.edu/tag/0BV2)
+* [Stacks Project, Tag 0AWN](https://stacks.math.columbia.edu/tag/0AWN)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+-- The locally small models of the derived categories.
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory
 
@@ -63,9 +72,9 @@ section Charts
 
 variable {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
 
-/-- The affine chart condition on `ω_X^•` ([Stacks, Tag 0BV2] for `a(𝒪_{Spec k})`): over every
-affine `U ⊆ X` and for every polynomial presentation of `Γ(Spec k, ⊤) → Γ(X, U)`, `ω_X^•|_U` is the
-associated sheaf of the algebraic upper shriek of `Γ(Spec k, ⊤)[0]`. -/
+/-- The affine chart condition on `ω_X^•` ([Stacks, Tag 0BV2]): over every affine `U ⊆ X` and for
+every polynomial presentation of `Γ(Spec k, ⊤) → Γ(X, U)`, the complex `ω_X^•|_U` is the associated
+sheaf of the algebraic upper shriek of `Γ(Spec k, ⊤)[0]`. -/
 abbrev HasCharts : Prop :=
   HasTopCharts f
     (@DerivedCategory.singleFunctor (ModuleCat.{u} Γ(Spec (.of k), ⊤)) _ _
@@ -74,10 +83,7 @@ abbrev HasCharts : Prop :=
     (relativeDualizingComplex f (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
       (DerivedPushforward.derivedStructureSheaf (Spec (.of k)))).obj
 
-/-- **The chart description of `ω_X^•`**, from [Stacks, Tag 0BV2] for `𝒪_{Spec k}`
-(`DCAG.Duality.upperShriekStructureSheafCharts`) at the compactification `X̄ = X`, transported
-along `DCAG.Duality.upperShriekProperIso` and from the locally small to the standard model of
-`D(𝒪_U)`. -/
+/-- The complex `ω_X^•` satisfies the affine chart condition ([Stacks, Tag 0BV2]). -/
 theorem hasCharts : HasCharts f := by
   have : IsProper (ftsHomToBase f).left := ‹IsProper f›
   intro U hU p
@@ -92,25 +98,25 @@ theorem hasCharts : HasCharts f := by
     (hd₂ := HasDerivedCategory.standard (ModuleCat.{u} Γ(X, U)))
     (tilde.functor Γ(X, U) ⋙ Scheme.Modules.restrictFunctor hU.isoSpec.hom) _ _ e
 
-variable {f} [IsLocallyNoetherian X]
+variable [IsLocallyNoetherian X]
 
-/-- `ω_X^•` is a dualizing complex, given its chart description. -/
-theorem isDualizingComplex_of_charts (hchart : HasCharts f) :
+/-- The complex `ω_X^•` is a dualizing complex. -/
+theorem isDualizingComplex :
     IsDualizingComplex (relativeDualizingComplex f
       (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
       (DerivedPushforward.derivedStructureSheaf (Spec (.of k)))).obj :=
   isDualizingComplex_of_hasTopCharts f
-    (Dualizing.isNormalizedDualizingComplex_single_self_of_isField isField_globalSections).1 hchart
+    (Dualizing.isNormalizedDualizingComplex_single_self_of_isField isField_globalSections).1
+    (hasCharts f)
 
-/-- `ω_X^•` is normalized at the closed points, given its chart description. -/
-theorem associatedShiftFunction_eq_zero_of_charts (hchart : HasCharts f) (x : X)
-    (hx : IsClosed ({x} : Set X)) :
+/-- The complex `ω_X^•` is normalized at the closed points. -/
+theorem associatedShiftFunction_eq_zero (x : X) (hx : IsClosed ({x} : Set X)) :
     associatedShiftFunction (relativeDualizingComplex f
       (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
       (DerivedPushforward.derivedStructureSheaf (Spec (.of k)))).obj x = 0 :=
   associatedShiftFunction_eq_zero_of_hasTopCharts f
     (Dualizing.isNormalizedDualizingComplex_single_self_of_isField isField_globalSections)
-    hchart x hx
+    (hasCharts f) x hx
 
 section CompactSpace
 
@@ -119,11 +125,10 @@ variable [CompactSpace X]
 /-- A compact locally Noetherian scheme is Noetherian. -/
 private instance isNoetherian_of_compactSpace : AlgebraicGeometry.IsNoetherian X := ⟨⟩
 
-/-- The four conclusions of [Stacks, Tag 0AWN] for `ω_X^•`, given its chart description:
-cohomology in degrees `-dim X, …, 0` only, supports of dimension at most `-i`, and the first
-cohomology sheaf `ω_X` coherent with property `(S₂)`, supported on the top-dimensional
-components. -/
-theorem vanishing_and_support_of_charts (hchart : HasCharts f) :
+/-- The cohomology sheaves `H^i` of `ω_X^•` vanish unless `-dim X ≤ i ≤ 0`, the support of `H^i` has
+dimension at most `-i`, and `ω_X = H^{-dim X}(ω_X^•)` is coherent, has property `(S₂)`, and is
+supported on the irreducible components of dimension `dim X` ([Stacks, Tag 0AWN]). -/
+theorem vanishing_and_support :
     letI : AlgebraicGeometry.IsNoetherian X := ⟨⟩
     let ω := (relativeDualizingComplex f (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
       (DerivedPushforward.derivedStructureSheaf (Spec (.of k)))).obj
@@ -142,11 +147,11 @@ theorem vanishing_and_support_of_charts (hchart : HasCharts f) :
         (DerivedPushforward.derivedStructureSheaf (Spec (.of k)))) =
       ⋃₀ {C ∈ irreducibleComponents X | topologicalKrullDim C = topologicalKrullDim X} :=
   vanishing_and_support_of_hasTopCharts f
-    (Dualizing.isNormalizedDualizingComplex_single_self_of_isField isField_globalSections) hchart
+    (Dualizing.isNormalizedDualizingComplex_single_self_of_isField isField_globalSections)
+    (hasCharts f)
 
-/-- The cohomology sheaves of `ω_X^•` vanish below degree `-dim X`, given its chart description;
-this is the input of part (6) of [Stacks, Tag 0FVV]. -/
-theorem isZero_homology_of_lt_of_charts (hchart : HasCharts f) :
+/-- The cohomology sheaves of `ω_X^•` vanish below degree `-dim X`. -/
+theorem isZero_homology_of_lt :
     ∀ j < -(ENat.toNat ((topologicalKrullDim X).getD 0) : ℤ),
       Limits.IsZero ((DerivedCategory.homologyFunctor X.Modules j).obj
         (relativeDualizingComplex f (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
@@ -154,7 +159,7 @@ theorem isZero_homology_of_lt_of_charts (hchart : HasCharts f) :
   intro j hj
   by_contra hne
   have := mem_Icc_of_not_isZero_homology_of_associatedShiftFunction_eq_zero
-    (isDualizingComplex_of_charts hchart) (associatedShiftFunction_eq_zero_of_charts hchart) j hne
+    (isDualizingComplex f) (associatedShiftFunction_eq_zero f) j hne
   exact absurd this.1 (not_le.mpr hj)
 
 end CompactSpace
@@ -162,5 +167,3 @@ end CompactSpace
 end Charts
 
 end DCAG.Duality.ProperOverField
-
-end

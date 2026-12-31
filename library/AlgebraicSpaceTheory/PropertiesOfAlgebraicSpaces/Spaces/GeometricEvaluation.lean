@@ -2,45 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GeometricEvaluation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricPoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleNeighborhoodBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.TorIndependence
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 
 /-!
-# Evaluation of germs at a geometric point of an algebraic space
+# The value of a germ at a geometric point of an algebraic space
 
-A geometric point `x̄` of a presheaf `F` on the big fppf site of `S` is a section of `F` over the
-spectrum of an algebraically closed field `Ω`.  A regular function on a small étale
-neighbourhood of `x̄` can be pulled back along the chosen lift of `x̄` to that neighbourhood and
-so has a *value* in `Ω`; the values of a function and of its restriction to a refinement agree,
-so this assignment factors through the étale local ring `𝒪_{F, x̄}`.
-
-This is `AlgebraicGeometry.Space.geometricEval`, the evaluation at `x̄`. It is compatible with
-the homomorphisms of étale local rings induced by a morphism `f : F ⟶ H`: evaluating a germ over
-`H` at `f(x̄)` is the same as evaluating its image over `F` at `x̄`.
+Let $\bar x$ be a geometric point of an algebraic space with field $k$. A function on an étale
+neighbourhood of $\bar x$ has a value in $k$. These values define a ring map $\mathcal O_{\bar x}
+\to k$ from the étale local ring.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.geometricEval`: the evaluation of germs at a geometric point.
+* `AlgebraicGeometry.Space.geometricEvalApp`: the value of a function on an étale neighbourhood.
+* `AlgebraicGeometry.Space.geometricEval`: the ring map $\mathcal O_{\bar x} \to k$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.geometricEval_etaleLocalRingGerm`: its value on the germ of a regular
-  function on a small étale neighbourhood.
-* `AlgebraicGeometry.Space.geometricEval_isEtaleLocalRingMap_germ`: the triangle of evaluations
-  over a morphism of algebraic spaces commutes on the germ of a regular function over any
-  commuting square of pointed charts.
+* `AlgebraicGeometry.Space.geometricEval_etaleLocalRingGerm`: the value of a germ.
+* `AlgebraicGeometry.Space.geometricEval_isEtaleLocalRingMap_germ`: the compatibility with the maps
+  of étale local rings.
 
 ## References
 
-* [Stacks Project, Tag 04KG](https://stacks.math.columbia.edu/tag/04KG)
-* [Stacks Project, Tag 04NG](https://stacks.math.columbia.edu/tag/04NG)
 * [Stacks Project, Tag 04HX](https://stacks.math.columbia.edu/tag/04HX)
+* [Stacks Project, Tag 04KG](https://stacks.math.columbia.edu/tag/04KG)
 -/
 
 @[expose] public noncomputable section
@@ -54,17 +52,14 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 
-/-- The value in the field of a geometric point of a global regular function on the chart of a
-small étale neighbourhood: pull the function back along the chosen lift and read it in the
-field through `AlgebraicGeometry.Scheme.ΓSpecIso`. -/
+/-- The value at a geometric point of a function on an étale neighbourhood. -/
 @[sga "3 I 4.3.3.1" "special case"]
 def geometricEvalApp {x : GeometricPoint B S hS F} (N : SmallEtaleNeighborhood x) :
     ((structurePresheaf B S hS F).obj (op N.chart)) →+* x.val.carrier :=
   (Scheme.ΓSpecIso (CommRingCat.of x.val.carrier)).hom.hom.comp
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map N.point).op).hom
 
-/-- Taking global sections of the schemes underlying a composite of morphisms of the big fppf site
-over `S` gives the composite of the maps on global sections, in the opposite order. -/
+/-- The pullback of global functions along a composite is the composite of the pullbacks. -/
 private theorem Γ_map_toScheme_comp {X Y Z : BigFppfOver B S hS} (a : X ⟶ Y) (b : Y ⟶ Z)
     (c : X ⟶ Z) (h : a ≫ b = c) :
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map b).op) ≫
@@ -72,8 +67,7 @@ private theorem Γ_map_toScheme_comp {X Y Z : BigFppfOver B S hS} (a : X ⟶ Y) 
       Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map c).op := by
   rw [← Scheme.Γ.map_comp, ← op_comp, ← (BigFppfOver.toScheme B S hS).map_comp, h]
 
-/-- Values at a geometric point are unchanged by restriction to a refinement of the
-neighbourhood. -/
+/-- The value at a geometric point does not change under restriction to a smaller neighbourhood. -/
 theorem geometricEvalApp_comp {x : GeometricPoint B S hS F} {N M : SmallEtaleNeighborhood x}
     (k : M ⟶ N) :
     (geometricEvalApp B S hS F M).comp
@@ -84,30 +78,27 @@ theorem geometricEvalApp_comp {x : GeometricPoint B S hS F} {N M : SmallEtaleNei
   exact congrArg (Scheme.ΓSpecIso (CommRingCat.of x.val.carrier)).hom.hom
     (DFunLike.congr_fun (congrArg CommRingCat.Hom.hom hG) a)
 
-/-- The cocone on the diagram of sections over the small étale neighbourhoods of a geometric
-point whose component at a neighbourhood is evaluation of a global function at the point. -/
+/-- The values at a geometric point as a cocone on the functions on its étale neighbourhoods. -/
 def geometricEvalCocone (x : GeometricPoint B S hS F) :
     Cocone (SmallEtaleNeighborhood.sections (x := x) (liftedStructurePresheaf B S hS F)) where
   pt := CommRingCat.of (ULift.{u + 1} x.val.carrier)
   ι :=
-    { app := fun N => CommRingCat.ofHom (geometricEvalApp B S hS F N.unop).ulift
-      naturality := fun N M k => by
+    { app := fun N ↦ CommRingCat.ofHom (geometricEvalApp B S hS F N.unop).ulift
+      naturality := fun N M k ↦ by
         apply CommRingCat.hom_ext
-        refine RingHom.ext fun a => ?_
+        refine RingHom.ext fun a ↦ ?_
         refine ULift.ext ?_
         exact DFunLike.congr_fun (geometricEvalApp_comp B S hS F k.unop) a.down }
 
-/-- **Evaluation of germs at a geometric point.**  The homomorphism from the étale local ring of
-`F` at `x̄` to the field of `x̄` sending the germ of a regular function on a small étale
-neighbourhood to its value at the chosen lift of `x̄`. -/
+/-- The ring map from the étale local ring of a geometric point to its field ([Stacks, Tag 04HX]).
+-/
 @[stacks 04HX "the geometric evaluation map, for an algebraic space"]
 def geometricEval (x : GeometricPoint B S hS F) :
     ↥(etaleLocalRing B S hS F x) →+* x.val.carrier :=
   ULift.ringEquiv.toRingHom.comp
     (colimit.desc _ (geometricEvalCocone B S hS F x)).hom
 
-/-- Evaluation at a geometric point sends the germ of a regular function on a small étale
-neighbourhood to its value at the chosen lift of the point. -/
+/-- The value of the germ of a function at a geometric point is the value of the function. -/
 theorem geometricEval_etaleLocalRingGerm (x : GeometricPoint B S hS F)
     (N : SmallEtaleNeighborhood x)
     (a : (structurePresheaf B S hS F).obj (op N.chart)) :
@@ -119,14 +110,10 @@ theorem geometricEval_etaleLocalRingGerm (x : GeometricPoint B S hS F)
   change ULift.ringEquiv ((colimit.desc _ (geometricEvalCocone B S hS F x)).hom
     ((colimit.ι (SmallEtaleNeighborhood.sections
       (liftedStructurePresheaf B S hS F)) (op N)).hom (ULift.up a))) = _
-  rw [h]
-  rfl
+  exact congrArg ULift.ringEquiv h
 
-/-- **The triangle of geometric evaluations commutes on a germ.** Let `φ` be a homomorphism of
-étale local rings induced by `f : F ⟶ H` at `x̄`, in the sense of
-`AlgebraicGeometry.Space.IsEtaleLocalRingMap`, and let a commuting square of pointed étale charts
-over `f` be given. Then evaluating the germ at `f(x̄)` of a regular function on the chart of `H`
-is the same as evaluating its image under `φ` at `x̄`. -/
+/-- Let $f \colon F \to H$ be a morphism and $\bar x$ a geometric point of $F$. The value at $f(\bar
+x)$ of a germ is the value at $\bar x$ of its image under the map of étale local rings. -/
 theorem geometricEval_isEtaleLocalRingMap_germ {H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : F ⟶ H) (x : GeometricPoint B S hS F)
     {φ : ↥(etaleLocalRing B S hS H (geometricPointMap f x)) →+* ↥(etaleLocalRing B S hS F x)}
@@ -151,5 +138,3 @@ theorem geometricEval_isEtaleLocalRingMap_germ {H : (BigFppfOver B S hS)ᵒᵖ �
       (DFunLike.congr_fun (congrArg CommRingCat.Hom.hom hG) a))
 
 end AlgebraicGeometry.Space
-
-end

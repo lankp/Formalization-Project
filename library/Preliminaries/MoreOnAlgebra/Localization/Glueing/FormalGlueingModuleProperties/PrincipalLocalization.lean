@@ -2,80 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Localization/Glueing/FormalGlueingModuleProperties/PrincipalLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.CategoricalPullback
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Categorical.Basic
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Projective
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.LeftQuasiInverse
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.UnitIdeal
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.FormalGlueingCategory.GlueingDatum
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingCategory.Adjunction
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingComplex.Basic
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingComplex.Exact
-public import Preliminaries.CommutativeAlgebra.Cech.Substrate
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingFlatIsomorphism
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.IdealPowerTorsion
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Modules
-public import Preliminaries.SheavesOnSpaces.Glueing.Sheaf
-public import Preliminaries.SheavesOnSpaces.Glueing.MapGluing
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.BaseChange
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.MainTheorem
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.QuotientBijective
+public import Preliminaries.MoreOnAlgebra.Localization.Glueing.ExtendScalarsComp
+public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Formal glueing along a principal localization, and the properties it detects
+# Formal glueing along a principal localization
 
-This file specializes formal glueing to a single element and records what it preserves.
-
-Let `R → S` be flat and `f : R`. If the map is an isomorphism modulo the principal ideal `(f)`,
-then the category of `R`-modules is equivalent to the category of an `S`-module together with an
-`R[1/f]`-module identified over `S[1/f]`. For a Noetherian ring `R` this applies to the `f`-adic
-completion of `R`, so a finitely generated `R`-module is equivalent to a finitely generated module
-over the completion together with a finitely generated module over `R[1/f]`, compatibly identified
-after localizing the completion at `f`.
-
-Finally, formal glueing detects finite generation, finite presentation, flatness and projectivity
-on the generic and local pieces, its tensor product is computed piecewise, and the equivalence
-therefore induces an equivalence on commutative algebra objects.
-
-This file treats the principal localization; the adic completion, the tensor products and the
-detected properties are in the sibling files `AdicCompletion`, `MonoidalStructure` and
-`Properties`.
+Let `R → S` be a flat map of commutative rings and let `f : R` be such that `R / f ≅ S / fS`.  Then
+an `R`-module is the same as an `S`-module and an `R[1 / f]`-module with an isomorphism between
+their extensions of scalars to `S[1 / f]`.
 
 ## Main definitions
 
-* `FormalGlueing.PrincipalModuleGlueingData`: the category of triples consisting of an
-  `S`-module, an `R[1/f]`-module, and an `S[1/f]`-linear comparison isomorphism.
+* `FormalGlueing.PrincipalModuleGlueingData`: the category of these triples, a categorical
+  pullback of categories of modules.
 
 ## Main results
 
-* `FormalGlueing.exists_canonicalModuleGlueingEquivalence`: for a principal localization the
-  canonical functor is an equivalence of categories.
-
-## Implementation notes
-
-The fiber product of module categories is modeled by `CategoricalPullback`. Extension of scalars
-along `R[1/f] → S[1/f]` makes its structural isomorphism genuinely `S[1/f]`-linear, and the
-structural isomorphism of the canonical functor is characterized on pure tensors, which also pins
-the canonical equality of the two ways to extend scalars from `R` to `S[1/f]`.
+* `FormalGlueing.exists_canonicalModuleGlueingEquivalence`: extension of scalars to `S` and to
+  `R[1 / f]` is an equivalence from `R`-modules to these triples.
 
 ## References
 
 * [Stacks Project, Tag 05ES](https://stacks.math.columbia.edu/tag/05ES)
 -/
-
-/-! ### Formal glueing of modules along a principal localization -/
-
-section
 
 @[expose] public section
 
@@ -86,7 +43,7 @@ universe u v w
 open CategoryTheory CategoryTheory.Limits
 
 /-- The canonical map `R[1/f] → S[1/f]` induced by a ring map `R → S`. -/
-public noncomputable abbrev principalLocalizationMap
+noncomputable abbrev principalLocalizationMap
     (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S] (f : R) :
     Localization.Away f →+* Localization.Away (algebraMap R S f) :=
   IsLocalization.Away.map (Localization.Away f)
@@ -94,25 +51,16 @@ public noncomputable abbrev principalLocalizationMap
 
 /-- The category of an `S`-module, an `R[1/f]`-module, and an `S[1/f]`-linear isomorphism
 between their scalar extensions. -/
-public noncomputable abbrev PrincipalModuleGlueingData
+noncomputable abbrev PrincipalModuleGlueingData
     (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S] (f : R) :=
   CategoricalPullback
     (ModuleCat.extendScalars.{v, v, w}
       (algebraMap S (Localization.Away (algebraMap R S f))))
     (ModuleCat.extendScalars.{u, v, w} (principalLocalizationMap R S f))
 
-end FormalGlueing
-end
-
-end
-
-section
-
-namespace FormalGlueing
-
-open CategoryTheory CategoryTheory.Limits TensorProduct
+open TensorProduct
 open scoped ChangeOfRings
-universe u v w
+
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 4096
 
@@ -122,6 +70,12 @@ private theorem restrictScalarsTower {R A : Type*} [CommRing R] [CommRing A]
   IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
 attribute [local instance] restrictScalarsTower
 
+private noncomputable def extendScalarsEquiv {A : Type*} (B : Type*) [CommRing A] [CommRing B]
+    [Algebra A B] (M : ModuleCat A) :
+    (ModuleCat.extendScalars (algebraMap A B)).obj M ≃ₗ[B] B ⊗[A] M :=
+  let N := (ModuleCat.restrictScalars (algebraMap A B)).obj (ModuleCat.of B B)
+  AlgebraTensorModule.congr (show N ≃ₗ[B] B from LinearEquiv.refl B B) (LinearEquiv.refl A M)
+
 private theorem eqToIso_extendScalars_tmul
     {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     {a b : R →+* S} (h : a = b) (M : ModuleCat.{max u v w} R) (s : S) (m : M) :
@@ -129,6 +83,14 @@ private theorem eqToIso_extendScalars_tmul
       (s ⊗ₜ[R,a] m) = s ⊗ₜ[R,b] m := by
   subst b
   rfl
+
+/-- `ModuleGlueing.extendScalarsComp f g` sends `1 ⊗ m` to `1 ⊗ (1 ⊗ m)`. -/
+private theorem extendScalarsComp_hom_app_one_tmul.{t, u₁, u₂, u₃}
+    {R₁ : Type u₁} {R₂ : Type u₂} {R₃ : Type u₃} [CommRing R₁] [CommRing R₂] [CommRing R₃]
+    (f : R₁ →+* R₂) (g : R₂ →+* R₃) (M : ModuleCat.{max t u₂ u₃} R₁) (m : M) :
+    (ModuleGlueing.extendScalarsComp.{t} f g).hom.app M ((1 : R₃) ⊗ₜ[R₁,g.comp f] m) =
+      (1 : R₃) ⊗ₜ[R₂,g] ((1 : R₂) ⊗ₜ[R₁,f] m) :=
+  ConcreteCategory.congr_hom (ModuleGlueing.homEquiv_extendScalarsComp.{t} f g M) m
 
 section Square
 variable {R : Type u} {S : Type v} {A : Type u} {B : Type v}
@@ -148,14 +110,14 @@ private theorem squareComparison_one_tmul (M : ModuleCat.{max u v w} R) (m : M) 
       (1 : B) ⊗ₜ[A,d] ((1 : A) ⊗ₜ[R,b] m) := by
   have hi : (ModuleGlueing.extendScalarsComp.{max u v w} a c).inv.app M
       ((1 : B) ⊗ₜ[S,c] ((1 : S) ⊗ₜ[R,a] m)) = (1 : B) ⊗ₜ[R,c.comp a] m := by
-    rw [← ModuleGlueing.extendScalarsComp_hom_app_one_tmul.{max u v w} a c M m]
+    rw [← extendScalarsComp_hom_app_one_tmul.{max u v w} a c M m]
     exact ConcreteCategory.congr_hom
       ((ModuleGlueing.extendScalarsComp.{max u v w} a c).hom_inv_id_app M) _
   change (ModuleGlueing.extendScalarsComp.{max u v w} b d).hom.app M
     ((eqToIso (congrArg (ModuleCat.extendScalars.{u, v, max u v w}) h)).hom.app M
       ((ModuleGlueing.extendScalarsComp.{max u v w} a c).inv.app M _)) = _
   rw [hi, eqToIso_extendScalars_tmul h M (1 : B) m,
-    ModuleGlueing.extendScalarsComp_hom_app_one_tmul]
+    extendScalarsComp_hom_app_one_tmul]
 end Square
 
 private noncomputable def restrictLinearEquiv
@@ -167,7 +129,6 @@ private noncomputable def restrictLinearEquiv
   letI : IsScalarTower A B M := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   exact e.restrictScalars A
 
-open FormalGlueing
 variable {R : Type u} (S : Type v) [CommRing R] [CommRing S] [Algebra R S] (f : R)
 
 private noncomputable abbrev localizationAlgebra :
@@ -189,7 +150,7 @@ private theorem localizationTower :
     IsScalarTower R (Localization.Away f) (Localization.Away (algebraMap R S f)) := by
   refine IsScalarTower.of_algebraMap_eq fun x ↦ ?_
   exact (IsScalarTower.algebraMap_apply R S _ x).trans
-    (congrArg (fun h : R →+* Localization.Away (algebraMap R S f) => h x)
+    (congrArg (fun h : R →+* Localization.Away (algebraMap R S f) ↦ h x)
       (localizationMap_comm S f))
 attribute [local instance] localizationTower
 
@@ -209,11 +170,11 @@ private noncomputable def overlapToTensor
     (ModuleCat.restrictScalars (algebraMap S (Localization.Away (algebraMap R S f)))).obj
       ((ModuleCat.extendScalars (algebraMap (Localization.Away f)
         (Localization.Away (algebraMap R S f)))).obj N) ≃ₗ[S]
-      S ⊗[R] (restrictFromAway (fun _ : Fin 1 => f) 0 N) :=
+      S ⊗[R] (restrictFromAway (fun _ : Fin 1 ↦ f) 0 N) :=
   (restrictLinearEquiv S (extendScalarsEquiv (Localization.Away (algebraMap R S f)) N)).trans
     (Algebra.IsPushout.cancelBaseChange R S (Localization.Away f)
       (Localization.Away (algebraMap R S f))
-      (restrictFromAway (fun _ : Fin 1 => f) 0 N))
+      (restrictFromAway (fun _ : Fin 1 ↦ f) 0 N))
 
 private noncomputable def genericToOverlap (M : ModuleCat.{max u v w} S) :
     LocalizedModule.Away (algebraMap R S f) M ≃ₗ[S]
@@ -227,7 +188,7 @@ private noncomputable def genericToOverlap (M : ModuleCat.{max u v w} S) :
 private noncomputable def pullbackAlpha
     (X : PrincipalModuleGlueingData.{u, v, max u v w} R S f) :
     LocalizedModule.Away (algebraMap R S f) X.fst ≃ₗ[S]
-      S ⊗[R] (restrictFromAway (fun _ : Fin 1 => f) 0 X.snd) :=
+      S ⊗[R] (restrictFromAway (fun _ : Fin 1 ↦ f) 0 X.snd) :=
   (genericToOverlap S f X.fst).trans
     (((ModuleCat.restrictScalars (algebraMap S
       (Localization.Away (algebraMap R S f)))).mapIso X.iso).toLinearEquiv.trans
@@ -246,23 +207,23 @@ private theorem overlapToTensor_one_tmul
     (N : ModuleCat.{max u v w} (Localization.Away f)) (n : N) :
     overlapToTensor S f N
       ((1 : Localization.Away (algebraMap R S f)) ⊗ₜ[Localization.Away f,algebraMap _ _] n) =
-      (1 : S) ⊗ₜ[R] (show restrictFromAway (fun _ : Fin 1 => f) 0 N from n) := by
+      (1 : S) ⊗ₜ[R] (show restrictFromAway (fun _ : Fin 1 ↦ f) 0 N from n) := by
   change Algebra.IsPushout.cancelBaseChange R S (Localization.Away f)
-    (Localization.Away (algebraMap R S f)) (restrictFromAway (fun _ : Fin 1 => f) 0 N)
-    (1 ⊗ₜ[Localization.Away f] (show restrictFromAway (fun _ : Fin 1 => f) 0 N from n)) = _
+    (Localization.Away (algebraMap R S f)) (restrictFromAway (fun _ : Fin 1 ↦ f) 0 N)
+    (1 ⊗ₜ[Localization.Away f] (show restrictFromAway (fun _ : Fin 1 ↦ f) 0 N from n)) = _
   exact Algebra.IsPushout.cancelBaseChange_tmul R S (Localization.Away f)
-    (Localization.Away (algebraMap R S f)) (restrictFromAway (fun _ : Fin 1 => f) 0 N) n
+    (Localization.Away (algebraMap R S f)) (restrictFromAway (fun _ : Fin 1 ↦ f) 0 N) n
 
 private theorem overlapToTensor_symm_tmul
     (N : ModuleCat.{max u v w} (Localization.Away f))
-    (s : S) (n : restrictFromAway (fun _ : Fin 1 => f) 0 N) :
+    (s : S) (n : restrictFromAway (fun _ : Fin 1 ↦ f) 0 N) :
     (overlapToTensor S f N).symm (s ⊗ₜ[R] n) =
       (algebraMap S (Localization.Away (algebraMap R S f)) s) ⊗ₜ[Localization.Away f,algebraMap _ _]
         (show N from n) := by
   change (extendScalarsEquiv _ N).symm
     ((Algebra.IsPushout.cancelBaseChange R S (Localization.Away f)
       (Localization.Away (algebraMap R S f))
-      (restrictFromAway (fun _ : Fin 1 => f) 0 N)).symm (s ⊗ₜ[R] n)) = _
+      (restrictFromAway (fun _ : Fin 1 ↦ f) 0 N)).symm (s ⊗ₜ[R] n)) = _
   rw [Algebra.IsPushout.cancelBaseChange_symm_tmul]
   rfl
 
@@ -304,9 +265,9 @@ private theorem cechModCongr_refl {r : ℕ} (f : Fin r → R)
 private noncomputable def singletonDatum (M : ModuleCat.{max u v w} S)
     (N : ModuleCat.{max u v w} (Localization.Away f))
     (a : LocalizedModule.Away (algebraMap R S f) M ≃ₗ[S]
-      S ⊗[R] (restrictFromAway (fun _ : Fin 1 => f) 0 N)) :
-    ModuleGlueingDatum.{u, v, w} S (fun _ : Fin 1 => f)
-      (localizationComparisons (fun _ : Fin 1 => f)) where
+      S ⊗[R] (restrictFromAway (fun _ : Fin 1 ↦ f) 0 N)) :
+    ModuleGlueingDatum.{u, v, w} S (fun _ : Fin 1 ↦ f)
+      (localizationComparisons (fun _ : Fin 1 ↦ f)) where
   generic := M
   localPiece _ := N
   alpha _ := a
@@ -330,9 +291,9 @@ private noncomputable def singletonMap
     {M M' : ModuleCat.{max u v w} S}
     {N N' : ModuleCat.{max u v w} (Localization.Away f)}
     (a : LocalizedModule.Away (algebraMap R S f) M ≃ₗ[S]
-      S ⊗[R] (restrictFromAway (fun _ : Fin 1 => f) 0 N))
+      S ⊗[R] (restrictFromAway (fun _ : Fin 1 ↦ f) 0 N))
     (b : LocalizedModule.Away (algebraMap R S f) M' ≃ₗ[S]
-      S ⊗[R] (restrictFromAway (fun _ : Fin 1 => f) 0 N'))
+      S ⊗[R] (restrictFromAway (fun _ : Fin 1 ↦ f) 0 N'))
     (p : M ⟶ M') (q : N ⟶ N')
     (h : ∀ m : M, b (LocalizedModule.mkLinearMap _ _ (p m)) =
       TensorProduct.map LinearMap.id
@@ -345,16 +306,16 @@ private noncomputable def singletonMap
   alphaIJ_compatibility i j m := by
     cases Fin.fin_one_eq_zero i
     cases Fin.fin_one_eq_zero j
-    exact (localizedMap_mk (fun _ : Fin 1 => f) {0}
+    exact (localizedMap_mk (fun _ : Fin 1 ↦ f) {0}
       (((ModuleCat.restrictScalars (algebraMap R (Localization.Away f))).map q).hom) m).symm
 
 private noncomputable def pullbackToGlue :
     PrincipalModuleGlueingData.{u, v, max u v w} R S f ⥤
-      ModuleGlueingDatum.{u, v, w} S (fun _ : Fin 1 => f)
-        (localizationComparisons (fun _ : Fin 1 => f)) where
+      ModuleGlueingDatum.{u, v, w} S (fun _ : Fin 1 ↦ f)
+        (localizationComparisons (fun _ : Fin 1 ↦ f)) where
   obj X := singletonDatum S f X.fst X.snd (pullbackAlpha S f X)
   map {X Y} g := singletonMap S f (pullbackAlpha S f X) (pullbackAlpha S f Y)
-    g.fst g.snd (fun m => by
+    g.fst g.snd (fun m ↦ by
       rw [pullbackAlpha_mk, pullbackAlpha_mk, ← overlapToTensor_naturality]
       apply congrArg (overlapToTensor S f Y.snd)
       exact ConcreteCategory.congr_hom g.w
@@ -366,7 +327,7 @@ private theorem pullbackToGlue_faithful : (pullbackToGlue.{u, v, w} S f).Faithfu
   map_injective {X Y} g h e := by
     apply CategoricalPullback.hom_ext
     · exact congrArg ModuleGlueingMap.generic e
-    · exact congrArg (fun q => ModuleGlueingMap.localPiece q 0) e
+    · exact congrArg (fun q ↦ ModuleGlueingMap.localPiece q 0) e
 
 private theorem pullbackToGlue_full : (pullbackToGlue.{u, v, w} S f).Full where
   map_surjective {X Y} g := by
@@ -412,13 +373,13 @@ private noncomputable abbrev canonicalPullbackFunctor :
 
 private noncomputable def localExtensionEquiv (M : ModuleCat.{w} R) :
     (ModuleCat.extendScalars (algebraMap R (Localization.Away f))).obj M ≃ₗ[Localization.Away f]
-      canonicalLocalPiece (fun _ : Fin 1 => f) M 0 :=
+      canonicalLocalPiece (fun _ : Fin 1 ↦ f) M 0 :=
   (extendScalarsEquiv (Localization.Away f) M).trans
     (LocalizedModule.equivTensorProduct (Submonoid.powers f) M).symm
 
 private theorem localExtensionEquiv_one_tmul (M : ModuleCat.{w} R) (m : M) :
     localExtensionEquiv f M ((1 : Localization.Away f) ⊗ₜ[R,algebraMap R _] m) =
-      canonicalLocalMk (fun _ : Fin 1 => f) M 0 m := by
+      canonicalLocalMk (fun _ : Fin 1 ↦ f) M 0 m := by
   change (LocalizedModule.equivTensorProduct _ M).symm (1 ⊗ₜ[R] m) = _
   rw [LocalizedModule.equivTensorProduct_symm_apply_tmul_one]
   rfl
@@ -432,72 +393,73 @@ private theorem pullbackAlpha_canonical_one_tmul (M : ModuleCat.{max u v w} R) (
     pullbackAlpha S f ((canonicalPullbackFunctor S f).obj M)
       (LocalizedModule.mkLinearMap _ _ ((1 : S) ⊗ₜ[R,algebraMap R S] m)) =
     (1 : S) ⊗ₜ[R]
-      (show restrictFromAway (fun _ : Fin 1 => f) 0
+      (show restrictFromAway (fun _ : Fin 1 ↦ f) 0
         ((ModuleCat.extendScalars (algebraMap R (Localization.Away f))).obj M) from
         (1 : Localization.Away f) ⊗ₜ[R,algebraMap R _] m) := by
   rw [pullbackAlpha_mk]
   change overlapToTensor S f _ ((canonicalPullbackComparison S f).hom.app M _) = _
   rw [squareComparison_one_tmul, overlapToTensor_one_tmul]
 
-set_option maxHeartbeats 800000 in
--- Elaborating the two scalar-restriction compatibility diagrams needs a larger budget.
+private theorem pullbackAlpha_canonical_tmul (M : ModuleCat.{max u v w} R) (s : S) (m : M) :
+    pullbackAlpha S f ((canonicalPullbackFunctor S f).obj M)
+      (LocalizedModule.mkLinearMap _ _ ((extendScalarsEquiv S M).symm (s ⊗ₜ[R] m))) =
+    s ⊗ₜ[R]
+      (show restrictFromAway (fun _ : Fin 1 ↦ f) 0
+        ((ModuleCat.extendScalars (algebraMap R (Localization.Away f))).obj M) from
+        (1 : Localization.Away f) ⊗ₜ[R,algebraMap R _] m) := by
+  have hs : (extendScalarsEquiv S M).symm (s ⊗ₜ[R] m) =
+      s • (extendScalarsEquiv S M).symm ((1 : S) ⊗ₜ[R] m) := by
+    rw [← map_smul, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
+  rw [hs]
+  refine ((congrArg _ (map_smul _ s _)).trans (map_smul _ s _)).trans
+    ((congrArg (s • ·) (pullbackAlpha_canonical_one_tmul S f M m)).trans ?_)
+  rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
+
 private noncomputable def canonicalDatumComparison (M : ModuleCat.{max u v w} R) :
     (pullbackToGlue S f).obj ((canonicalPullbackFunctor S f).obj M) ⟶
-      canonicalDatum S (fun _ : Fin 1 => f) M where
+      canonicalDatum S (fun _ : Fin 1 ↦ f) M where
   generic := ModuleCat.ofHom (extendScalarsEquiv S M).toLinearMap
   localPiece i := ModuleCat.ofHom (localExtensionEquiv f M).toLinearMap
   alpha_compatibility i m := by
     cases Fin.fin_one_eq_zero i
-    let e := extendScalarsEquiv S M
-    obtain ⟨z, rfl⟩ := e.symm.surjective m
+    obtain ⟨z, rfl⟩ := (extendScalarsEquiv S M).symm.surjective m
     induction z using TensorProduct.inductionOn with
     | tmul s m =>
-      change canonicalAlpha S (fun _ : Fin 1 => f) M 0
-        (LocalizedModule.mkLinearMap _ _ (e (e.symm (s ⊗ₜ[R] m)))) = _
-      rw [LinearEquiv.apply_symm_apply, canonicalAlpha_mk]
-      have hs : e.symm (s ⊗ₜ[R] m) = s • e.symm ((1 : S) ⊗ₜ[R] m) := by
-        rw [← map_smul, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-      change _ = TensorProduct.map LinearMap.id _
-        (pullbackAlpha S f ((canonicalPullbackFunctor S f).obj M)
-          (LocalizedModule.mkLinearMap _ _ (e.symm (s ⊗ₜ[R] m))))
-      rw [hs, map_smul, map_smul]
-      change _ = TensorProduct.map LinearMap.id _
-        (s • pullbackAlpha S f ((canonicalPullbackFunctor S f).obj M)
-          (LocalizedModule.mkLinearMap _ _ ((1 : S) ⊗ₜ[R,algebraMap R S] m)))
-      rw [pullbackAlpha_canonical_one_tmul]
-      simp only [TensorProduct.smul_tmul', smul_eq_mul, mul_one, TensorProduct.map_tmul,
-        LinearMap.id_apply]
+      refine (congrArg (fun z ↦ canonicalAlpha S (fun _ : Fin 1 ↦ f) M 0
+        (LocalizedModule.mkLinearMap _ _ z)) (LinearEquiv.apply_symm_apply _ _)).trans ?_
+      refine (canonicalAlpha_mk S (fun _ : Fin 1 ↦ f) M 0 s m).trans (Eq.trans ?_
+        (congrArg (TensorProduct.map LinearMap.id _)
+          (pullbackAlpha_canonical_tmul S f M s m)).symm)
       exact congrArg (TensorProduct.mk R S _ s) (localExtensionEquiv_one_tmul f M m).symm
     | add z z' hz hz' => simpa only [map_add] using congrArg₂ (· + ·) hz hz'
   alphaIJ_compatibility i j m := by
     cases Fin.fin_one_eq_zero i
     cases Fin.fin_one_eq_zero j
-    change canonicalAlphaIJ (fun _ : Fin 1 => f) M 0 0 _ = _
+    change canonicalAlphaIJ (fun _ : Fin 1 ↦ f) M 0 0 _ = _
     rw [canonicalAlphaIJ_self]
-    exact (localizedMap_mk (fun _ : Fin 1 => f) {0}
+    exact (localizedMap_mk (fun _ : Fin 1 ↦ f) {0}
       (((ModuleCat.restrictScalars (algebraMap R (Localization.Away f))).map
         (ModuleCat.ofHom (localExtensionEquiv f M).toLinearMap)).hom) m).symm
 
--- The inverse compares tensor products with several restricted scalar structures.
 private theorem localExtensionEquiv_naturality
     {M N : ModuleCat.{w} R} (g : M ⟶ N) :
     (ModuleCat.extendScalars (algebraMap R (Localization.Away f))).map g ≫
       ModuleCat.ofHom (localExtensionEquiv f N).toLinearMap =
     ModuleCat.ofHom (localExtensionEquiv f M).toLinearMap ≫
-      canonicalLocalMap (fun _ : Fin 1 => f) g 0 := by
+      canonicalLocalMap (fun _ : Fin 1 ↦ f) g 0 := by
   apply ModuleCat.ExtendScalars.hom_ext
   intro m
   change localExtensionEquiv f N
     ((1 : Localization.Away f) ⊗ₜ[R,algebraMap R _] (g m)) =
-    canonicalLocalMap (fun _ : Fin 1 => f) g 0
+    canonicalLocalMap (fun _ : Fin 1 ↦ f) g 0
       (localExtensionEquiv f M ((1 : Localization.Away f) ⊗ₜ[R,algebraMap R _] m))
   rw [localExtensionEquiv_one_tmul, localExtensionEquiv_one_tmul, canonicalLocalMap_mk]
 
 private noncomputable def canonicalComparison :
     canonicalPullbackFunctor.{u, v, w} S f ⋙ pullbackToGlue.{u, v, w} S f ≅
-      canonicalFunctor.{u, v, w} S (fun _ : Fin 1 => f) := by
+      canonicalFunctor.{u, v, w} S (fun _ : Fin 1 ↦ f) := by
   let t : canonicalPullbackFunctor.{u, v, w} S f ⋙ pullbackToGlue.{u, v, w} S f ⟶
-      canonicalFunctor.{u, v, w} S (fun _ : Fin 1 => f) :=
+      canonicalFunctor.{u, v, w} S (fun _ : Fin 1 ↦ f) :=
     { app := canonicalDatumComparison S f
       naturality := by
         intro M N g
@@ -508,9 +470,9 @@ private noncomputable def canonicalComparison :
         · funext i
           cases Fin.fin_one_eq_zero i
           exact localExtensionEquiv_naturality f g }
-  have ht : ∀ M, IsIso (t.app M) := fun M =>
-    glueingMap_isIso_of_bijective S (fun _ : Fin 1 => f) (canonicalDatumComparison S f M)
-      (extendScalarsEquiv S M).bijective (fun _ => (localExtensionEquiv f M).bijective)
+  have ht : ∀ M, IsIso (t.app M) := fun M ↦
+    glueingMap_isIso_of_bijective S (fun _ : Fin 1 ↦ f) (canonicalDatumComparison S f M)
+      (extendScalarsEquiv S M).bijective (fun _ ↦ (localExtensionEquiv f M).bijective)
   letI : IsIso t := (NatTrans.isIso_iff_isIso_app t).2 ht
   exact asIso t
 
@@ -520,9 +482,9 @@ private theorem canonicalPullbackFunctor_isEquivalence (hflat : Module.Flat R S)
         (algebraMap R S) Ideal.le_comap_map)) :
     (canonicalPullbackFunctor.{u, v, w} S f).IsEquivalence := by
   obtain ⟨e, he, _⟩ := FormalGlueing.canonicalFunctor_sections_areQuasiInverse.{u, v, w}
-    R S (r := 1) (fun _ : Fin 1 => f) hflat (by rwa [Set.range_const])
-  have hc : (canonicalFunctor.{u, v, w} S (fun _ : Fin 1 => f)).IsEquivalence := by
-    change e.functor = canonicalFunctor.{u, v, w} S (fun _ : Fin 1 => f) at he
+    R S (r := 1) (fun _ : Fin 1 ↦ f) hflat (by rwa [Set.range_const])
+  have hc : (canonicalFunctor.{u, v, w} S (fun _ : Fin 1 ↦ f)).IsEquivalence := by
+    change e.functor = canonicalFunctor.{u, v, w} S (fun _ : Fin 1 ↦ f) at he
     rw [← he]
     infer_instance
   have : (canonicalPullbackFunctor.{u, v, w} S f ⋙ pullbackToGlue.{u, v, w} S f).IsEquivalence :=
@@ -537,11 +499,11 @@ private theorem canonicalPullbackFunctor_isEquivalence (hflat : Module.Flat R S)
     (pullbackToGlue.{u, v, w} S f)
   exact {}
 
-/-- **Stacks 05ES.** For a flat ring map inducing an isomorphism modulo `(f)`, the canonical
-functor from modules over the source to pairs of modules identified after localization is an
-equivalence of categories. -/
+/-- Let `R → S` be flat and an isomorphism modulo `(f)`.  Then extension of scalars to `S` and to
+`R[1 / f]`, with the comparison that sends `1 ⊗ (1 ⊗ m)` to `1 ⊗ (1 ⊗ m)`, is an equivalence from
+`R`-modules to the pairs of modules identified over `S[1 / f]`. -/
 @[stacks 05ES]
-public theorem exists_canonicalModuleGlueingEquivalence
+theorem exists_canonicalModuleGlueingEquivalence
     (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     (f : R) (hflat : Module.Flat R S)
     (hq : Function.Bijective
@@ -581,6 +543,3 @@ public theorem exists_canonicalModuleGlueingEquivalence
   · exact canonicalPullbackFunctor_isEquivalence S f hflat hq
 
 end FormalGlueing
-
-
-end

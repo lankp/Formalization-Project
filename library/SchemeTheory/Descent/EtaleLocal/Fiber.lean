@@ -2,51 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/EtaleLocal/Fiber.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
+public import Mathlib.AlgebraicGeometry.Sites.EtalePoint
 public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Fibres of étale morphisms
 
-Let `f : X ⟶ S` be a morphism of schemes whose fibres are disjoint unions of spectra of
-finite separable residue-field extensions. At every point of `X` the induced residue field
-extension is finite and separable. Consequently, in a commutative square of schemes whose
-vertical arrows are étale, the induced morphism between the fibres over a point and its image
-is again étale.
-
 ## Main definitions
 
-* `AlgebraicGeometry.fiberMap` is the canonical morphism between the two fibres in a
-  commutative square.
+* `AlgebraicGeometry.fiberMap`: the morphism of fibres of a commutative square of schemes.
 
 ## Main results
 
-* `AlgebraicGeometry.LocallyQuasiFinite.of_etale` says that an étale morphism is locally
-  quasi-finite.
-* `AlgebraicGeometry.finite_residueField_of_etale_fibers` gives finiteness of the
-  residue-field extension.
-* `AlgebraicGeometry.isSeparable_residueField_of_etale_fibers` gives separability of that
-  extension.
-* `AlgebraicGeometry.etale_fiberMap` says that the morphism of fibres is étale when both
-  vertical arrows are étale.
-
-## Implementation notes
-
-An étale scheme over a field is precisely a disjoint union of spectra of finite separable
-field extensions, with the isomorphism respecting the morphism to the spectrum of that field.
-The hypothesis from the source is therefore expressed by requiring every canonical fibre
-morphism to the spectrum of the residue field to be étale. Finiteness and separability are
-stated separately, both for the algebra structure induced by the canonical residue-field map.
-The morphism of fibres is expressed by the canonical map between the two pullbacks defining
-the scheme-theoretic fibres, so the construction also records its natural dependence on the
-commutative square and on the residue field map induced at the chosen point.
+* `AlgebraicGeometry.LocallyQuasiFinite.of_etale`: étale morphisms are locally quasi-finite.
+* `AlgebraicGeometry.finite_residueField_of_etale_fibers`,
+  `AlgebraicGeometry.isSeparable_residueField_of_etale_fibers`: if all fibres are étale, then the
+  extensions of residue fields are finite and separable.
+* `AlgebraicGeometry.etale_fiberMap`: the morphism of fibres is étale if the vertical morphisms of
+  the square are.
 
 ## References
 
@@ -61,8 +40,7 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-/-- An étale morphism of schemes is locally quasi-finite: on an affine pair the induced ring
-map is étale, hence formally unramified and free, so quasi-finite. -/
+/-- An étale morphism of schemes is locally quasi-finite. -/
 @[ega "IV 17.4.3" "étale morphisms"]
 instance LocallyQuasiFinite.of_etale {X S : Scheme.{u}} (f : X ⟶ S)
     [Etale f] : LocallyQuasiFinite f := by
@@ -106,18 +84,17 @@ private lemma residueField_finite_separable_of_etale_fibers
   exact ⟨Algebra.FormallyUnramified.finite_of_free _ _,
     Algebra.FormallyUnramified.isSeparable _ _⟩
 
-/-- Under the same fibre hypothesis, the residue field at a point of the source is finite over
-the residue field at its image. -/
-public lemma finite_residueField_of_etale_fibers
+/-- If the fibres of `f` are étale, then the residue field of `x` is finite over that of `f x`. -/
+lemma finite_residueField_of_etale_fibers
     {X S : Scheme.{u}} (f : X ⟶ S)
     (hfib : ∀ s : S, Etale (f.fiberToSpecResidueField s)) (x : X) :
     letI := (f.residueFieldMap x).hom.toAlgebra
     Module.Finite (S.residueField (f x)) (X.residueField x) :=
   (residueField_finite_separable_of_etale_fibers f hfib x).1
 
-/-- Under the same fibre hypothesis, the residue field at a point of the source is separable
-over the residue field at its image. -/
-public lemma isSeparable_residueField_of_etale_fibers
+/-- If the fibres of `f` are étale, then the residue field of `x` is separable over that of
+`f x`. -/
+lemma isSeparable_residueField_of_etale_fibers
     {X S : Scheme.{u}} (f : X ⟶ S)
     (hfib : ∀ s : S, Etale (f.fiberToSpecResidueField s)) (x : X) :
     letI := (f.residueFieldMap x).hom.toAlgebra
@@ -128,16 +105,10 @@ section FiberMap
 
 variable {U' U V' V : Scheme.{u}}
 
-/-- The canonical morphism from a fibre to the spectrum of the residue field is étale. -/
-private lemma etale_fiberToSpecResidueField {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale f] (y : Y) :
-    Etale (f.fiberToSpecResidueField y) := by
-  change Etale (Limits.pullback.snd f (Y.fromSpecResidueField y))
-  infer_instance
-
+/-- An étale morphism is étale on the spectra of the residue fields. -/
 lemma etale_residueFieldMap {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale f]
     (x : X) : Etale (Spec.map (f.residueFieldMap x)) := by
-  have hfib : ∀ y : Y, Etale (f.fiberToSpecResidueField y) :=
-    etale_fiberToSpecResidueField f
+  have hfib : ∀ y : Y, Etale (f.fiberToSpecResidueField y) := fun _ ↦ inferInstance
   let := (f.residueFieldMap x).hom.toAlgebra
   have : Module.Finite (Y.residueField (f x)) (X.residueField x) :=
     finite_residueField_of_etale_fibers f hfib x
@@ -151,23 +122,23 @@ lemma etale_residueFieldMap {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale f]
 
 private lemma etale_asFiberHom {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale f]
     (x : X) : Etale (f.asFiberHom x) := by
-  have := etale_fiberToSpecResidueField f (f x)
+  have : Etale (f.fiberToSpecResidueField (f x)) := inferInstance
   have hcomp : Etale (f.asFiberHom x ≫ f.fiberToSpecResidueField (f x)) := by
     rw [f.asFiberHom_fiberToSpecResidueField]
     exact etale_residueFieldMap f x
   exact Etale.of_comp (f := f.asFiberHom x) (g := f.fiberToSpecResidueField (f x))
 
-/-- The canonical morphism from the fibre over `v'` in a commutative square to
-the fibre over its image in the bottom row. -/
-public noncomputable def fiberMap (f' : U' ⟶ V') (g' : U' ⟶ U)
+/-- The morphism from the fibre of `f'` over `v'` to the fibre of `f` over `g v'`, for a commutative
+square. -/
+noncomputable def fiberMap (f' : U' ⟶ V') (g' : U' ⟶ U)
     (g : V' ⟶ V) (f : U ⟶ V) (h : g' ≫ f = f' ≫ g) (v' : V') :
     f'.fiber v' ⟶ f.fiber (g v') :=
   pullback.map _ _ _ _ g' (Spec.map (g.residueFieldMap v')) g h.symm (by simp)
 
-/-- **Stacks Project, Tag 04NI.** The morphism between corresponding fibres in
-a commutative square with étale vertical arrows is étale. -/
+/-- In a commutative square of schemes with étale vertical morphisms, the morphism of fibres is
+étale. -/
 @[stacks 04NI]
-public lemma etale_fiberMap (f' : U' ⟶ V') (g' : U' ⟶ U)
+lemma etale_fiberMap (f' : U' ⟶ V') (g' : U' ⟶ U)
     (g : V' ⟶ V) (f : U ⟶ V) (h : g' ≫ f = f' ≫ g) (v' : V')
     [Etale g'] [Etale g] : Etale (fiberMap f' g' g f h v') := by
   have : MorphismProperty.IsStableUnderComposition (@Etale : MorphismProperty Scheme.{u}) :=
@@ -192,5 +163,3 @@ public lemma etale_fiberMap (f' : U' ⟶ V') (g' : U' ⟶ U)
 end FiberMap
 
 end AlgebraicGeometry
-
-end

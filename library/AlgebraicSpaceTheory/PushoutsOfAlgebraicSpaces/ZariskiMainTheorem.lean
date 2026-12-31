@@ -2,73 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NagataCompactification/ZariskiMainTheorem.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.RelativeLocalCriteria
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.ZariskiMainTheoremFiniteFactorization
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SeparationAxioms
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteAffineProper
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactEtaleLocalTarget
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedCriteria
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedQuasiFiniteEtaleDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedVariants
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.ProperPullbackSquare
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.OpenSubobject
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.QuasiFiniteFactorization
+public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.HasCompactification
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Permanence
-public import Preliminaries.SetTheory.Cutoff
-public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.ProjectiveSpaceImmersion
+public import Preliminaries.DerivedCategories.ComponentIso
+public import SchemeTheory.Descent.EtaleLocal.Properties
 
 /-!
 # Compactifications from Zariski's main theorem
 
-Let `p : P ⟶ Y` be a proper morphism of algebraic spaces over `S`, with `Y` quasi-compact and
-quasi-separated, and let `m : U ⟶ P` be a quasi-compact monomorphism which is locally of finite
-type. Then `m` is separated and quasi-finite (Stacks 0463), and Zariski's main theorem (Stacks
-082K) factors it as a quasi-compact open immersion followed by a finite morphism `Y' ⟶ P`. A
-finite morphism is proper (Stacks 04NZ), so `Y' ⟶ P ⟶ Y` is proper (Stacks 04XY) and `U ⊆ Y'`
-is a compactification of `m ≫ p`.
-
-Two cases of this are used in the proof of Nagata's compactification theorem for algebraic
-spaces.
-
-* If `u : U ⟶ Y` and `t : Y ⟶ T` are such that `u ≫ t` has a compactification `U ⊆ Ȳ`, and `t`
-  is quasi-separated, then `U ⟶ Y ×_T Ȳ` is such an `m` for the projection `Y ×_T Ȳ ⟶ Y`, which
-  is proper by Stacks 04WP. In the source this is applied with `U ⟶ X` étale, `X` separated of
-  finite type over `Y`, and `T = Spec ℤ`.
-* If `V` is an affine scheme locally of finite type over `S`, it immerses into a projective
-  space `ℙⁿ_S`, and for any `v : V ⟶ Y` the morphism `V ⟶ Y ×_S ℙⁿ_S` is such an `m`.
-
 ## Main results
 
-* `AlgebraicGeometry.Space.HasCompactification.of_mono_of_isProper`: the general statement.
-* `AlgebraicGeometry.Space.hasCompactification_yoneda_of_isAffine`: an affine scheme locally of
-  finite type over `S` has a compactification over any quasi-compact quasi-separated algebraic
-  space it maps to.
-
-## Implementation notes
-
-Zariski's main theorem for algebraic spaces, Stacks 082K, is
-`AlgebraicGeometry.Space.exists_isOpenImmersion_isFinite_comp_eq_of_isQuasiFinite`, which
-rests on Stacks 09YA: an integral morphism to a quasi-compact and quasi-separated algebraic
-space is a directed limit of finite morphisms of finite presentation.
-Quasi-separatedness of an algebraic space is the absolute notion of Stacks 03BS, part (3),
-whence the containment `hZ` of `Spec ℤ` in the site.
-
-The étale hypothesis of the source plays no role in the argument and is not assumed.
+* `AlgebraicGeometry.Space.HasCompactification.of_mono_of_isProper`: a quasi-compact monomorphism
+  locally of finite type into an algebraic space proper over `Y` gives a morphism to `Y` with a
+  compactification
+* `AlgebraicGeometry.Space.hasCompactification_yoneda_of_isAffine`: a morphism from an affine scheme
+  locally of finite type over `S` to a quasi-compact and quasi-separated algebraic space has a
+  compactification
 
 ## References
 
 * [Stacks Project, Tag 0F4D](https://stacks.math.columbia.edu/tag/0F4D)
 * [Stacks Project, Tag 082K](https://stacks.math.columbia.edu/tag/082K)
-* [Stacks Project, Tag 09YA](https://stacks.math.columbia.edu/tag/09YA)
 * [Stacks Project, Tag 0463](https://stacks.math.columbia.edu/tag/0463)
-* [Stacks Project, Tag 04NZ](https://stacks.math.columbia.edu/tag/04NZ)
-* [Stacks Project, Tag 04XY](https://stacks.math.columbia.edu/tag/04XY)
-* [Stacks Project, Tag 04WP](https://stacks.math.columbia.edu/tag/04WP)
 -/
 
 @[expose] public section
@@ -94,27 +57,23 @@ private theorem mono_and_isLocallyOfFiniteType_of_comp_isImmersion
 
 namespace HasCompactification
 
-/-- **A quasi-compact monomorphism locally of finite type into a proper space is
-compactifiable.** Let `p : P ⟶ Y` be proper, with `Y` quasi-compact and quasi-separated, and let
-`m : U ⟶ P` be a quasi-compact monomorphism which is locally of finite type. Then `m` is
-separated and quasi-finite (Stacks 0463), so by Zariski's main theorem (Stacks 082K) it factors
-as a quasi-compact open immersion followed by a finite, hence proper, morphism to `P`; composing
-with `p` gives a compactification of `m ≫ p`. -/
-theorem of_mono_of_isProper (hZ : B.Contains (⊤_ Scheme.{u}))
+/-- Let `p : P ⟶ Y` be proper, with `Y` quasi-compact and quasi-separated, and `m : U ⟶ P` a
+quasi-compact monomorphism which is locally of finite type.  Then `m ≫ p` has a compactification. -/
+theorem of_mono_of_isProper
     {U P Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hU : IsAlgebraicSpace B S hS U)
     (hP : IsAlgebraicSpace B S hS P) (hY : IsAlgebraicSpace B S hS Y)
-    (hYqc : IsQuasiCompactSpace B S hS Y) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y)
+    (hYqc : IsQuasiCompactSpace B S hS Y) (hYqs : IsAbsolutelyQuasiSeparated B S hS Y)
     (m : U ⟶ P) (p : P ⟶ Y) [Mono m] (hmlft : IsLocallyOfFiniteType B S hS m)
     (hmqc : IsQuasiCompact B S hS m) (hp : IsProper B S hS p) :
     HasCompactification B S hS (m ≫ p) := by
   have hPqc : IsQuasiCompactSpace B S hS P :=
     isQuasiCompactSpace_source_of_isQuasiCompact B S hS hY hYqc hp.2.1.2
-  have hPqs : IsAbsolutelyQuasiSeparated B S hS hZ P :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hP hYqs
+  have hPqs : IsAbsolutelyQuasiSeparated B S hS P :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hP hYqs
       (isQuasiSeparated_of_isSeparated B S hS hp.1)
   obtain ⟨T', j', π, hT', hj', hj'qc, hπ, hfac⟩ :=
     exists_isOpenImmersion_isFinite_comp_eq_of_isQuasiFinite m hU hP
-      ⟨isLocallyQuasiFinite_of_mono B S hS hU hP m inferInstance hmlft, hmqc⟩
+      ⟨isLocallyQuasiFinite_of_mono B S hS m inferInstance hmlft, hmqc⟩
       (isSeparated_of_mono (B := B) (S := S) (hS := hS) m inferInstance) hPqc hPqs
   have hπp : IsProper B S hS π := ((isFinite_iff_isAffineHom_and_isProper B S hS hT' hP π).mp hπ).2
   refine of_eq ?_ (of_isOpenImmersion_isProper j' (π ≫ p) hT' hj' hj'qc
@@ -123,35 +82,36 @@ theorem of_mono_of_isProper (hZ : B.Contains (⊤_ Scheme.{u}))
 
 end HasCompactification
 
-/-- **An affine scheme locally of finite type over `S` is compactifiable over any quasi-compact
-quasi-separated algebraic space it maps to.** Let `V` be an object of the site with affine
-underlying scheme whose structure morphism to `S` is locally of finite type, and let
-`v : V ⟶ Y` be a morphism to a quasi-compact and quasi-separated algebraic space. Then `V`
-immerses into a projective space `ℙⁿ_S`, and the morphism `V ⟶ Y ×_S ℙⁿ_S` is a quasi-compact
-monomorphism locally of finite type into a space proper over `Y`, so
-`AlgebraicGeometry.Space.HasCompactification.of_mono_of_isProper` applies. -/
-theorem hasCompactification_yoneda_of_isAffine (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
-    (hYqc : IsQuasiCompactSpace B S hS Y) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y)
-    (V : BigFppfOver B S hS) (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
-    (hVft : LocallyOfFiniteType (B.inclusion.map V.hom)) (v : yoneda.obj V ⟶ Y) :
-    HasCompactification B S hS v := by
+/-- An affine scheme locally of finite type over `S` has an immersion into a scheme proper over `S`.
+-/
+private theorem exists_isImmersion_isProper_of_isAffine (V : BigFppfOver B S hS)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
+    (hVft : LocallyOfFiniteType (B.inclusion.map V.hom)) :
+    ∃ (P T : BigFppfOver B S hS) (i : V ⟶ P) (π : P ⟶ T), IsImmersion B S hS (yoneda.map i) ∧
+      IsProper B S hS (yoneda.map π) ∧ Nonempty (IsTerminal (yoneda.obj T)) := by
   have : IsAffine (B.inclusion.obj V.left) := hV
   obtain ⟨n, ι, hι, hιf⟩ := exists_immersion_projectiveSpace (B.inclusion.map V.hom)
   have hPS : B.Contains (ProjectiveSpace n S) :=
     Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (ProjectiveSpace n S ↘ S) hS
   let P : BigFppfOver B S hS := siteObject B S hS hPS (ProjectiveSpace n S ↘ S)
   let T : BigFppfOver B S hS := Over.mk (𝟙 (B.obj hS))
-  have hT : IsTerminal (yoneda.obj T) :=
-    (Over.mkIdTerminal (X := B.obj hS)).isTerminalObj yoneda _
   let i : V ⟶ P := Over.homMk (ObjectProperty.homMk ι) (B.inclusion.map_injective hιf)
   let π : P ⟶ T := Over.homMk P.hom (Category.comp_id _)
-  have hι' : IsImmersion B S hS (yoneda.map i) := by
-    have := inverseImage_isStableUnderBaseChange B S hS
-      (P := @AlgebraicGeometry.IsImmersion.{u}) inferInstance
-    exact MorphismProperty.relative_map (F := yoneda) hι
-  have hπ : IsProper B S hS (yoneda.map π) :=
-    isProper_yoneda_map B S hS π (ProjectiveSpace.instIsProperOver n S)
+  refine ⟨P, T, i, π, ?_, isProper_yoneda_map B S hS π (ProjectiveSpace.instIsProperOver n S),
+    ⟨(Over.mkIdTerminal (X := B.obj hS)).isTerminalObj yoneda _⟩⟩
+  have := inverseImage_isStableUnderBaseChange B S hS
+    (P := @AlgebraicGeometry.IsImmersion.{u}) inferInstance
+  exact MorphismProperty.relative_map (F := yoneda) hι
+
+/-- Let `V` be an affine scheme locally of finite type over `S`, and `v : V ⟶ Y` a morphism to a
+quasi-compact and quasi-separated algebraic space.  Then `v` has a compactification. -/
+theorem hasCompactification_yoneda_of_isAffine
+    {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
+    (hYqc : IsQuasiCompactSpace B S hS Y) (hYqs : IsAbsolutelyQuasiSeparated B S hS Y)
+    (V : BigFppfOver B S hS) (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
+    (hVft : LocallyOfFiniteType (B.inclusion.map V.hom)) (v : yoneda.obj V ⟶ Y) :
+    HasCompactification B S hS v := by
+  obtain ⟨P, T, i, π, hι', hπ, ⟨hT⟩⟩ := exists_isImmersion_isProper_of_isAffine V hV hVft
   have hYP : IsAlgebraicSpace B S hS (pullback (hT.from Y) (yoneda.map π)) :=
     isAlgebraicSpace_pullback B S hS _ _ hY (isAlgebraicSpace_yoneda B S hS P)
       (isAlgebraicSpace_yoneda B S hS T)
@@ -165,15 +125,13 @@ theorem hasCompactification_yoneda_of_isAffine (hZ : B.Contains (⊤_ Scheme.{u}
   have hVa : IsAlgebraicSpace B S hS (yoneda.obj V) := isAlgebraicSpace_yoneda B S hS V
   obtain ⟨hmmono, hmlft⟩ := mono_and_isLocallyOfFiniteType_of_comp_isImmersion hVa hYP
     (isAlgebraicSpace_yoneda B S hS P) m _ (hmsnd ▸ hι')
-  have hYPqs : IsAbsolutelyQuasiSeparated B S hS hZ (pullback (hT.from Y) (yoneda.map π)) :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hYP hYqs
+  have hYPqs : IsAbsolutelyQuasiSeparated B S hS (pullback (hT.from Y) (yoneda.map π)) :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hYP hYqs
       (isQuasiSeparated_of_isSeparated B S hS hfst.1)
   have hmqc : IsQuasiCompact B S hS m :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ hYP hYPqs
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hYP hYPqs
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS V hV) m
   exact HasCompactification.of_eq hmfst
-    (HasCompactification.of_mono_of_isProper hZ hVa hYP hY hYqc hYqs m _ hmlft hmqc hfst)
+    (HasCompactification.of_mono_of_isProper hVa hYP hY hYqc hYqs m _ hmlft hmqc hfst)
 
 end AlgebraicGeometry.Space
-
-end

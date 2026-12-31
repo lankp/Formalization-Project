@@ -2,44 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/InternalHomPresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.DifferentialGradedAlgebra.Module.InternalHom
 public import Preliminaries.Tags.StacksAttribute
 
-/-! # Presentations of the internal hom are canonically isomorphic
+/-! # Presentations of the internal Hom
 
-The internal hom `Hom^•_B(N, P)` of Tag 0FQR is characterized, not named: it is presented by a
-`DifferentialGradedModule.HomModuleData`, which records a right differential graded `A`-module
-together with identifications of its graded pieces with the homogeneous right-`B`-linear maps
-`N → P`. Any two such presentations are therefore canonically isomorphic, by the isomorphism
-that matches the two identifications, and that isomorphism is the unique one doing so.
+The internal Hom `Hom^•_B(N, P)` is given by a right differential graded `A`-module together with
+isomorphisms between its graded pieces and the homogeneous `B`-linear maps `N → P`. Two such
+presentations are isomorphic.
 
 ## Main definitions
 
-* `DifferentialGradedModule.HomModuleData.compare`: the canonical isomorphism between the
-  modules of two presentations of `Hom^•_B(N, P)`.
-
-## Main results
-
-* `DifferentialGradedModule.homogeneousMap_ext`: a homogeneous right-`B`-linear map is
-  determined by its values on homogeneous elements.
-* `DifferentialGradedModule.HomModuleData.compare_unique`: the comparison isomorphism is the
-  only homomorphism with that property.
-
-## Implementation notes
-
-The comparison is assembled from its graded pieces with `DirectSum.toModule`, as elsewhere in
-this directory; `DifferentialGradedModule.HomModuleData.compareHom_apply_grading` is the
-degreewise formula, proved first and used to discharge every other obligation by
-`DirectSum.Decomposition.inductionOn`.
-
-Compatibility with the right `A`-action is where `DifferentialGradedModule.homogeneousMap_ext`
-is needed: the `map_smul` field of a presentation records the action only through the *values* of
-the associated homogeneous maps on homogeneous elements of `N`, so recovering an equality of
-homogeneous maps from it requires knowing that those values determine the map.
+* `DifferentialGradedModule.HomModuleData.compare`: the isomorphism between the modules of
+  two presentations
 
 ## References
 
@@ -56,16 +36,6 @@ namespace DifferentialGradedModule
 
 variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra R}
   {N P : DifferentialGradedModule B} {L : BimoduleStructure A B N}
-
-/-- A homogeneous right-`B`-linear map out of `N` is determined by its values on homogeneous
-elements of `N`. -/
-theorem homogeneousMap_ext {n : ℤ} {f g : HomogeneousMap B N P n}
-    (h : ∀ (p : ℤ) (x : N.grading p), f.1 x = g.1 x) : f = g := by
-  refine Subtype.ext (LinearMap.ext fun x => ?_)
-  induction x using DirectSum.Decomposition.inductionOn N.grading with
-  | zero => simp
-  | @homogeneous p x => exact h p x
-  | add x y hx hy => rw [map_add, map_add, hx, hy]
 
 namespace HomModuleData
 
@@ -91,7 +61,7 @@ private theorem compareGraded_eq_of_homogeneousEquiv_eq {n : ℤ} (f : H.module.
 /-- The underlying linear map of the comparison, assembled from its graded pieces. -/
 def compareLinearMap : H.module.M →ₗ[R] H'.module.M :=
   (DirectSum.toModule R ℤ H'.module.M
-      (fun n => (H'.module.grading n).subtype ∘ₗ compareGraded H H' n)).comp
+      (fun n ↦ (H'.module.grading n).subtype ∘ₗ compareGraded H H' n)).comp
     (DirectSum.decomposeLinearEquiv H.module.grading).toLinearMap
 
 /-- On a homogeneous element of degree `n`, the comparison map is its graded piece in degree
@@ -99,7 +69,7 @@ def compareLinearMap : H.module.M →ₗ[R] H'.module.M :=
 theorem compareLinearMap_apply_grading (n : ℤ) (f : H.module.grading n) :
     compareLinearMap H H' (f : H.module.M) = (compareGraded H H' n f : H'.module.M) := by
   have hdec : DirectSum.decomposeLinearEquiv H.module.grading (f : H.module.M) =
-      DirectSum.lof R ℤ (fun i => H.module.grading i) n f := by simp
+      DirectSum.lof R ℤ (fun i ↦ H.module.grading i) n f := by simp
   simp only [compareLinearMap, LinearMap.comp_apply, LinearEquiv.coe_coe, hdec,
     DirectSum.toModule_lof, Submodule.coe_subtype]
 
@@ -125,8 +95,7 @@ theorem compareLinearMap_d (x : H.module.M) :
           congrArg Subtype.val <| compareGraded_eq_of_homogeneousEquiv_eq H H' _ _ <| by
             rw [H.map_d, H'.map_d, homogeneousEquiv_compareGraded]
       _ = H'.module.d (compareLinearMap H H' (f : H.module.M)) := by
-          rw [compareLinearMap_apply_grading]
-          rfl
+          exact congrArg H'.module.d (compareLinearMap_apply_grading H H' n f).symm
   | add x y hx hy => simp only [map_add, hx, hy]
 
 /-- The comparison map is compatible with the right `A`-actions. -/
@@ -161,9 +130,8 @@ theorem compareLinearMap_op_smul (x : H.module.M) (a : A.A) :
   | add a b ha hb =>
     rw [MulOpposite.op_add, add_smul, map_add, ha, hb, add_smul]
 
-/-- The homomorphism of differential graded `A`-modules comparing two presentations of the
-internal hom `Hom^•_B(N, P)`: it matches the two identifications of the graded pieces with
-homogeneous right-`B`-linear maps. -/
+/-- The homomorphism between two presentations of `Hom^•_B(N, P)` under which corresponding elements
+are the same homogeneous map. -/
 def compareHom : H.module ⟶ H'.module where
   toFun := compareLinearMap H H'
   map_smul x a := compareLinearMap_op_smul H H' x a
@@ -176,8 +144,7 @@ degree `n`. -/
     (compareHom H H').toFun (f : H.module.M) = (compareGraded H H' n f : H'.module.M) :=
   compareLinearMap_apply_grading H H' n f
 
-/-- The characterizing property of the comparison: it matches the identifications of the graded
-pieces with homogeneous right-`B`-linear maps `N → P`. -/
+/-- An element and its image under `compareHom` are the same homogeneous map `N → P`. -/
 theorem compareHom_homogeneousEquiv (n : ℤ) (f : H.module.grading n) :
     H'.homogeneousEquiv n ⟨(compareHom H H').toFun (f : H.module.M),
         (compareHom H H').map_grading n _ f.property⟩ =
@@ -194,7 +161,7 @@ theorem compareHom_unique (φ : H.module ⟶ H'.module)
       H'.homogeneousEquiv n ⟨φ.toFun (f : H.module.M), φ.map_grading n _ f.property⟩ =
         H.homogeneousEquiv n f) :
     φ = compareHom H H' := by
-  refine Hom.ext (LinearMap.ext fun x => ?_)
+  refine Hom.ext (LinearMap.ext fun x ↦ ?_)
   induction x using DirectSum.Decomposition.inductionOn H.module.grading with
   | zero => simp
   | @homogeneous n f =>
@@ -204,7 +171,7 @@ theorem compareHom_unique (φ : H.module ⟶ H'.module)
 
 /-- The comparison homomorphism of a presentation with itself is the identity. -/
 @[simp] theorem compareHom_self : compareHom H H = 𝟙 H.module :=
-  (compareHom_unique H H (𝟙 H.module) fun _ _ => by congr 1).symm
+  (compareHom_unique H H (𝟙 H.module) fun _ _ ↦ by congr 1).symm
 
 /-- The comparison homomorphisms compose: comparing `H` with `H'` and then `H'` with `H''` is
 comparing `H` with `H''`. -/
@@ -220,8 +187,7 @@ theorem compareHom_comp (H'' : HomModuleData A B N P L) :
           (compareHom_apply_grading H H' n f)).trans (compareHom_apply_grading H' H'' n _)),
     homogeneousEquiv_compareGraded, homogeneousEquiv_compareGraded]
 
-/-- **Stacks 0FQR.** Any two presentations of the internal hom `Hom^•_B(N, P)` have canonically
-isomorphic underlying differential graded `A`-modules. -/
+/-- Two presentations of the internal hom `Hom^•_B(N, P)` are isomorphic. -/
 def compare : H.module ≅ H'.module where
   hom := compareHom H H'
   inv := compareHom H' H

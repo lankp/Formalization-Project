@@ -2,117 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/HProjective/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpace
+public import SchemeTheory.MorphismsOfSchemes.Proper.Projective
 
 /-!
-# H-projective and H-quasi-projective morphisms, and the formal half of Stacks Tag 087S
+# H-quasi-projective morphisms
 
-Stacks Tag 087S says that over a base carrying an ample invertible sheaf every projective
-morphism is H-projective and every quasi-projective morphism is H-quasi-projective. This file
-sets up the two target predicates over the repository's `ℙⁿ_S` and proves everything in
-the source's argument that does not need the projective bundle — which is the whole
-of the argument's *shape*, and no part of its geometric input.
-
-## The two predicates
-
-`DCAG.HProjective.IsHProjective` and `DCAG.HProjective.IsHQuasiProjective` are Tag 0C61's
-`IsProjectiveMorphism` and Tag 01VW's `IsHQuasiProjective` with Tag 01NF's relative projective
-space spelled by its library name `AlgebraicGeometry.projectiveSpaceOver` and nothing else changed.
-Those statements write the structure morphism of `ℙⁿ_S` in two different ways —
-`projectiveSpaceOver n S ↘ S` in the H-projective predicate and `CategoryTheory.Limits.pullback.fst
-(terminal.from S) (terminal.from (AlgebraicGeometry.projectiveSpaceAtUniverse n))` in the
-H-quasi-projective one — and `DCAG.HProjective.over_projectiveSpaceOver` records that these are
-the same morphism, by `rfl`, so that one spelling serves both.
-
-## Separatedness, which is the one non-formal input that *is* available
-
-`DCAG.HProjective.isSeparated_over` is the separatedness of `ℙⁿ_S` over `S`. It is Stacks Tag
-01MC — separatedness of `Proj` of a graded ring, which Mathlib carries as
-`AlgebraicGeometry.Scheme.IsSeparated (Proj 𝒜)` — transported along the base change that defines
-`ℙⁿ_S`. **This is strictly weaker than the separatedness of `S` that the source's proof opens with,
-and it is what the argument actually consumes**: the source appeals to Properties Lemma 28.27.11
-(Tag 01Q1) and Constructions Lemma 27.8.8 (Tag 01MC) to make `S` itself separated, but it needs
-that only in order to apply Morphisms Lemma 29.44.12 (Tag 07RM). The quasi-compactness cancellation
-inside the argument needs only `ℙⁿ_S ⟶ S` to be quasi-separated, and that comes from Tag 01MC by
-base change with no reference to `S` and no reference to ampleness. Tag 01Q1 is not available in
-this repository — `library/SchemeTheory/PropertiesOfSchemes/AmpleTheory/Basic.lean` records that the
-`Proj Γ_*(X, L)` route does not exist at this pin — so this is the stronger statement of the two to
-have.
+A morphism is H-quasi-projective if it factors through a quasi-compact immersion into a projective
+space over the base.
 
 ## Main definitions
 
-* `DCAG.HProjective.IsHProjective`: H-projectivity, a closed immersion into `ℙⁿ_S` over `S`.
-* `DCAG.HProjective.IsHQuasiProjective`: H-quasi-projectivity, a quasi-compact immersion into
-  `ℙⁿ_S` over `S`.
-* `DCAG.HProjective.HasHProjectiveClosedImmersion`,
-  `DCAG.HProjective.HasHProjectiveImmersion`: factorisation through an *arbitrary* H-projective
-  `S`-scheme, which is the form in which the source's reduction step is stated here; see the
-  implementation notes.
+* `AlgebraicGeometry.IsHQuasiProjective`: H-quasi-projective morphisms.
 
 ## Main results
 
-* `DCAG.HProjective.isSeparated_over`,
-  `DCAG.HProjective.isSeparated_projectiveSpaceAtUniverse`: `ℙⁿ_S` is separated over `S`, and the
-  integral model is separated. Stacks Tag 01MC.
-* `DCAG.HProjective.isHProjective_over`: `ℙⁿ_S ⟶ S` is itself H-projective, which is what makes
-  the two equivalences above equivalences rather than implications.
-
-## Implementation notes
-
-**The projective bundle is generalised away, as in
-`library/SchemeTheory/MorphismsOfSchemes/RelativeVeryAmple/Basic.lean`.** Tag 01W8's `IsProjective`
-asserts a closed immersion over `S` into `𝐏(E)` for a finite-type quasi-coherent `E`, and
-Tag 01OB's projective bundle has no unconditional form at this pin:
-`DCAG.ProjectiveBundle.projectiveBundle` is relative to a `DCAG.ProjectiveBundle.Situation`,
-whose relative-`Proj` axioms are unproved, and which rests on a symmetric algebra of a sheaf of
-modules that is itself not constructed. The only property of the bundle
-the source's reduction uses is that it is *some* `S`-scheme that the given closed immersion lands
-in, so the reduction is stated over an arbitrary `S`-scheme instead, and is then independent of
-how the bundle is eventually built.
-
-**`IsHProjective` and `IsHQuasiProjective` are `def`s, not `abbrev`s**, matching
-Tag 0C61's `IsProjectiveMorphism` (a `def`) rather than Tag 01VW's `IsHQuasiProjective` (an
-`abbrev`). The existential data is reached through the lemmas below instead of by projection, so
-no consumer depends on the unfolding.
-
-**The structure morphism is written `↘ S` throughout.** `AlgebraicGeometry.projectiveSpaceOver`
-is an `abbrev` for a `CategoryTheory.Limits.pullback`, and its
-`AlgebraicGeometry.Scheme.CanonicallyOver` instance has `hom := pullback.fst _ _`, so `↘` is the
-first projection by `rfl`. Writing `↘` rather than `pullback.fst` keeps the pullback out of the
-statements, where it would otherwise invite instance search to unfold it.
+* `DCAG.HProjective.isSeparated_over`: projective space is separated over its base.
+* `AlgebraicGeometry.IsProjectiveMorphism.isHQuasiProjective_comp`: a quasi-compact composite of an
+  immersion and an H-projective morphism is H-quasi-projective.
 
 ## References
 
-* [Stacks Project, Tag 087S](https://stacks.math.columbia.edu/tag/087S)
 * [Stacks Project, Tag 01MC](https://stacks.math.columbia.edu/tag/01MC)
-* [Stacks Project, Tag 0C61](https://stacks.math.columbia.edu/tag/0C61)
 * [Stacks Project, Tag 01VW](https://stacks.math.columbia.edu/tag/01VW)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 universe u
 
 namespace DCAG.HProjective
 
-/-! ### Separatedness of relative projective space -/
-
-/-- **The integral model of projective space is separated.** This is Stacks Tag 01MC,
-separatedness of `Proj` of a graded ring, at the polynomial ring in `n + 1` variables with its
-grading by total degree.
-
-The grading instance is supplied locally, exactly as in the definition of
-`AlgebraicGeometry.projectiveSpaceAtUniverse`, because `MvPolynomial.gradedAlgebra` is not a
-global instance; without it Mathlib's instance has nothing to match. -/
+/-- Projective space over the integers is separated. -/
 instance isSeparated_projectiveSpaceAtUniverse (n : ℕ) :
     Scheme.IsSeparated (projectiveSpaceAtUniverse.{u} n) := by
   let : GradedAlgebra (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ)) :=
@@ -120,90 +48,53 @@ instance isSeparated_projectiveSpaceAtUniverse (n : ℕ) :
   exact inferInstanceAs (Scheme.IsSeparated
     (Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ))))
 
-/-- The canonical structure morphism of `ℙⁿ_S` is the first projection of the pullback defining
-it. The two spellings both occur in the statements of Tags 0C61 and 01VW; they are the same morphism
-by `rfl`. -/
+/-- The structure morphism of `ℙⁿ_S` is the first projection of the fibre product. -/
 theorem over_projectiveSpaceOver (n : ℕ) (S : Scheme.{u}) :
     (projectiveSpaceOver n S ↘ S) =
       pullback.fst (terminal.from S) (terminal.from (projectiveSpaceAtUniverse.{u} n)) :=
   rfl
 
-/-- **`ℙⁿ_S` is separated over `S`.** Stacks Tag 01MC, transported along the base change from the
-integers that defines `AlgebraicGeometry.projectiveSpaceOver`. -/
+/-- Projective space is separated over its base. -/
 @[stacks 01NH "separated"]
 instance isSeparated_over (n : ℕ) (S : Scheme.{u}) :
-    IsSeparated (projectiveSpaceOver n S ↘ S) := by
-  change IsSeparated (pullback.fst (terminal.from S)
-    (terminal.from (projectiveSpaceAtUniverse.{u} n)))
-  infer_instance
-
-/-! ### The two predicates -/
-
-/-- **H-projectivity**: a closed immersion into some relative projective space over the base,
-compatible with the structure morphisms. This is Tag 0C61's `IsProjectiveMorphism`, with the
-relative projective space spelled by its library name. -/
-def IsHProjective {X S : Scheme.{u}} (f : X ⟶ S) : Prop :=
-  ∃ (n : ℕ) (i : X ⟶ projectiveSpaceOver n S),
-    IsClosedImmersion i ∧ i ≫ (projectiveSpaceOver n S ↘ S) = f
-
-/-- **H-quasi-projectivity**: a quasi-compact immersion into some relative projective space over
-the base, compatible with the structure morphisms. This is Tag 01VW's `IsHQuasiProjective`, with
-the relative projective space spelled by its library name. -/
-def IsHQuasiProjective {X S : Scheme.{u}} (f : X ⟶ S) : Prop :=
-  ∃ (n : ℕ) (i : X ⟶ projectiveSpaceOver n S),
-    IsImmersion i ∧ QuasiCompact i ∧ i ≫ (projectiveSpaceOver n S ↘ S) = f
-
-/-- The structure morphism of `ℙⁿ_S` is H-projective: the identity is a closed immersion over
-`S`. Recorded because it is what turns the two reductions below into equivalences. -/
-theorem isHProjective_over (n : ℕ) (S : Scheme.{u}) :
-    IsHProjective (projectiveSpaceOver n S ↘ S) :=
-  ⟨n, 𝟙 _, inferInstance, Category.id_comp _⟩
-
-/-! ### The reduction step -/
-
-/-- The same with the closed immersion weakened to an immersion. Tag 07RM's conclusion — an open
-immersion followed by a projective morphism — is an instance of this once the projective
-morphism is known H-projective. -/
-def HasHProjectiveImmersion {X S : Scheme.{u}} (f : X ⟶ S) : Prop :=
-  ∃ (P : Scheme.{u}) (p : P ⟶ S) (i : X ⟶ P),
-    IsImmersion i ∧ i ≫ p = f ∧ IsHProjective p
-
-/-- **A closed immersion into an H-projective `S`-scheme is H-projective.** The composite of the
-given closed immersion with the one into `ℙⁿ_S` is a closed immersion, and the structure
-morphisms compose. -/
-theorem IsHProjective.comp_isClosedImmersion {X S P : Scheme.{u}} (i : X ⟶ P)
-    [IsClosedImmersion i] {p : P ⟶ S} (hp : IsHProjective p) : IsHProjective (i ≫ p) := by
-  obtain ⟨n, j, hj, hjp⟩ := hp
-  have := hj
-  exact ⟨n, i ≫ j, inferInstance, by rw [Category.assoc, hjp]⟩
-
-/-! ### H-quasi-projectivity -/
-
-/-- **An immersion into an H-projective `S`-scheme with quasi-compact structure morphism is
-H-quasi-projective.** The composite with the closed immersion into `ℙⁿ_S` is an immersion, and it
-is quasi-compact because `f` is and `ℙⁿ_S ⟶ S` is separated, hence quasi-separated:
-`AlgebraicGeometry.QuasiCompact.of_comp` cancels the structure morphism. -/
-theorem isHQuasiProjective_of_hasHProjectiveImmersion {X S : Scheme.{u}} {f : X ⟶ S}
-    (hf : QuasiCompact f) (h : HasHProjectiveImmersion f) : IsHQuasiProjective f := by
-  obtain ⟨P, p, i, hi, hip, n, j, hj, hjp⟩ := h
-  have := hi
-  have := hj
-  have heq : (i ≫ j) ≫ (projectiveSpaceOver n S ↘ S) = f := by
-    rw [Category.assoc, hjp, hip]
-  have : QuasiCompact ((i ≫ j) ≫ (projectiveSpaceOver n S ↘ S)) := by rw [heq]; exact hf
-  exact ⟨n, i ≫ j, inferInstance,
-    QuasiCompact.of_comp (i ≫ j) (projectiveSpaceOver n S ↘ S), heq⟩
-
-/-- **The factorisation Tag 07RM produces, turned into H-quasi-projectivity.** An immersion `j`
-over `S` onto an H-projective morphism `p`, with `j ≫ p` quasi-compact, makes `j ≫ p`
-H-quasi-projective. Stated separately from
-`DCAG.HProjective.isHQuasiProjective_of_hasHProjectiveImmersion` because this is the shape a
-factorisation is produced in, with no existential to introduce. -/
-theorem isHQuasiProjective_comp_of_isHProjective {X S X' : Scheme.{u}} (j : X ⟶ X')
-    [IsImmersion j] {p : X' ⟶ S} (hp : IsHProjective p) (hqc : QuasiCompact (j ≫ p)) :
-    IsHQuasiProjective (j ≫ p) :=
-  isHQuasiProjective_of_hasHProjectiveImmersion hqc ⟨X', p, j, ‹_›, rfl, hp⟩
+    IsSeparated (projectiveSpaceOver n S ↘ S) :=
+  inferInstanceAs (IsSeparated (pullback.fst (terminal.from S)
+    (terminal.from (projectiveSpaceAtUniverse.{u} n))))
 
 end DCAG.HProjective
 
-end
+namespace AlgebraicGeometry
+
+variable {X S : Scheme.{u}}
+
+/-- A morphism `f : X ⟶ S` is H-quasi-projective if there is a quasi-compact immersion of `X` into
+some projective space `ℙⁿ_S` over `S`. -/
+@[stacks 01VW "H-quasi-projective"]
+def IsHQuasiProjective (f : X ⟶ S) : Prop :=
+  ∃ (n : ℕ) (i : X ⟶ projectiveSpaceOver n S),
+    IsImmersion i ∧ QuasiCompact i ∧ i ≫ (projectiveSpaceOver n S ↘ S) = f
+
+/-- The structure morphism of `ℙⁿ_S` is H-projective. -/
+theorem isProjectiveMorphism_projectiveSpaceOver (n : ℕ) (S : Scheme.{u}) :
+    IsProjectiveMorphism (projectiveSpaceOver n S ↘ S) :=
+  ⟨n, 𝟙 _, inferInstance, Category.id_comp _⟩
+
+namespace IsProjectiveMorphism
+
+/-- The composite of a closed immersion and an H-projective morphism is H-projective. -/
+theorem comp_isClosedImmersion {P : Scheme.{u}} (i : X ⟶ P) [IsClosedImmersion i] {p : P ⟶ S}
+    (hp : IsProjectiveMorphism p) : IsProjectiveMorphism (i ≫ p) := by
+  obtain ⟨n, j, hj, hjp⟩ := hp
+  exact ⟨n, i ≫ j, inferInstance, by rw [Category.assoc, hjp]⟩
+
+/-- The composite of an immersion and an H-projective morphism is H-quasi-projective if it is
+quasi-compact. -/
+theorem isHQuasiProjective_comp {X' : Scheme.{u}} (j : X ⟶ X') [IsImmersion j] {p : X' ⟶ S}
+    (hp : IsProjectiveMorphism p) (hqc : QuasiCompact (j ≫ p)) : IsHQuasiProjective (j ≫ p) := by
+  obtain ⟨n, i, hi, rfl⟩ := hp
+  rw [← Category.assoc] at hqc ⊢
+  exact ⟨n, j ≫ i, inferInstance, QuasiCompact.of_comp _ (projectiveSpaceOver n S ↘ S), rfl⟩
+
+end IsProjectiveMorphism
+
+end AlgebraicGeometry

@@ -73,6 +73,16 @@ def mapHomologicalComplexCompHom (P : CochainComplex C₁ ℤ) :
   f i := e.app (P.X i)
   comm' i j _ := (e.naturality (P.d i j)).symm
 
+omit [HasDerivedCategory C₁] [HasDerivedCategory C₂] [HasDerivedCategory C₃]
+  [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+  [PreservesFiniteLimits G] [PreservesFiniteColimits G]
+  [PreservesFiniteLimits H] [PreservesFiniteColimits H] in
+/-- In degree $i$ the morphism of complexes $G(F(P)) \to H(P)$ is $e$ at $P^i$. -/
+@[simp]
+theorem mapHomologicalComplexCompHom_f (P : CochainComplex C₁ ℤ) (i : ℤ) :
+    (mapHomologicalComplexCompHom e P).f i = e.app (P.X i) :=
+  rfl
+
 /-- For a complex $P$ representing $K$, the morphism $G(F(K)) \to H(K)$ induced by $e$ is the class
 of the morphism of complexes $G(F(P)) \to H(P)$. -/
 theorem mapDerivedCategoryModelIso_hom_comp_compHom {P : CochainComplex C₁ ℤ}

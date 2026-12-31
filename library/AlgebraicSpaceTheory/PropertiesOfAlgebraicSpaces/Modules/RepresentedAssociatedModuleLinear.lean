@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.SheafOfDifferentialsSchemeComparisonMapTranspose
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RepresentedAssociatedModule
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Modules.ModulesLinearOver
 public import SchemeTheory.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
 
@@ -92,7 +92,7 @@ theorem linear_representedAssociatedModule :
     modulesLinearOver k p (schemeSpaceMap q)
   let G : Modules.{u, u} B S hS (yoneda.obj T) (schemeSpace T).property ⥤
       ((BigFppfOver.toScheme B S hS).obj T).Modules :=
-    (representedModuleSiteEquivalence B S hS T).inverse ⋙
+    (representedModuleEquivalence B S hS T).inverse ⋙
       AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj T) T.left.property
   have : G.Linear k := by

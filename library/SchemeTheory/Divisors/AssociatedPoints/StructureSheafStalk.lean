@@ -2,37 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/AssociatedPoints/StructureSheafStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import SchemeTheory.Divisors.AssociatedPoints
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Sheafify
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyFreeRank
 public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
+public import SchemeTheory.PropertiesOfSchemes.Stalk
 
 /-!
-# The stalk of the structure sheaf as a module over itself
-
-The stalk at `x` of the structure sheaf of a scheme, viewed as an `𝒪_X`-module, is the local
-ring `𝒪_{X, x}` itself.
+# The stalks of the structure sheaf as a module
 
 ## Main definitions
 
-* `AlgebraicGeometry.structureSheafModule` is the structure sheaf read as a module over itself.
-* `AlgebraicGeometry.structureSheafStalkLinearEquiv` is that identification, as a linear
-  equivalence over `𝒪_{X, x}`.
-
-## Implementation notes
-
-The underlying presheaf of modules of `SheafOfModules.unit X.ringCatSheaf` is the free module
-of rank one, whose stalk is identified with the stalk of the sheaf of rings by
-`LocallyFreeRank.unitStalkLEquiv`. That identification is stated for the `RingCat`-valued
-presheaf obtained from `X.presheaf` by forgetting commutativity, so the scalars have to be
-transported along `SemilinearStalk.commStalkRingEquiv`.
-
-The compatibility of that transport with the two scalar actions on a stalk is
-`SemilinearStalk.comm_smul_eq`, which is used as it stands.
+* `AlgebraicGeometry.structureSheafModule`: the structure sheaf as a module over itself.
+* `AlgebraicGeometry.structureSheafStalkLinearEquiv`: its stalk at `x` is `𝒪_{X, x}`.
 
 ## References
 

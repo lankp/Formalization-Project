@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/GorensteinSchemes/DualizingInvertible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Sites.Continuous.PullbackOfRepresentable
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDualizingPair
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.GlobalInvertible
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.OverEquivInvertible
@@ -13,57 +14,42 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSch
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.StructureSheafDualizing
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingModelSliceSite
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.GorensteinRingDualizing
-public import Preliminaries.CohomologyOnSites.InternalHom.SliceDerivedSheafHomTransposeIsIso
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ExtensionByZeroDerivedAdjunction
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOnSites.InternalHom.InvertibleDerivedSheafHomCounitOnASite
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
+public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
+public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.TensorBifunctorIsoGeneral
+import Preliminaries.ModulesOnSites.ExtensionByZeroUnitIso
 
 /-!
 # A scheme is Gorenstein exactly when its dualizing complex is invertible
 
-Let `X` be a locally Noetherian scheme with a dualizing complex `ω_X^•`
-(`DCAG.Duality.IsDualizingComplex`, [Stacks, Tag 0A87]). This file proves
-[Stacks, Tag 0BFQ], clause (1)(a):
-
-**`X` is Gorenstein ⟺ `ω_X^•` is an invertible object of `D(𝒪_X)`.**
-
-The direction "invertible ⟹ Gorenstein" is
-`DCAG.Duality.isGorenstein_of_isInvertible_dualizingComplex`. The converse follows the
-source's proof, "looking affine locally":
-
-* *Over an affine open `U`.* `A = Γ(X, U)` is a Noetherian Gorenstein ring and `ω_X^•|_U` is the
-  complex associated to a dualizing complex `ω_A` over `A`. By [Stacks, Tag 0DW9] (2) the ring
-  `A` in degree zero is a dualizing complex too, so by the affine case of [Stacks, Tag 0ATP] the
-  two complexes associated to `A[0]` and to `ω_A` on `Spec A` differ by an invertible object;
-  the first being the unit, `ω̃_A` is invertible
-  (`DCAG.Duality.isInvertible_derivedTilde_of_isGorensteinRing`). Restriction along
-  `U ≅ Spec A` and the equivalence of the slice site with the open subscheme carry this to the
-  restriction of `ω_X^•` to the slice site over `U`
-  (`DCAG.Duality.isInvertible_restrictD_of_isGorenstein`).
-* *Glueing.* Invertibility in `D(𝒪_X)` is local on a covering by opens,
-  `DCAG.Cohomology.SliceDerivedSheafHom.isInvertible_of_isInvertible_restriction`, through
-  the mate of the slice tensor comparison being an isomorphism.
+Let `X` be a locally Noetherian scheme with a dualizing complex `K`.  Then `X` is Gorenstein if and
+only if `K` is an invertible object of `D(𝒪_X)`.  Over an affine open `U` of a Gorenstein scheme,
+`K` is the complex associated to a dualizing complex over the Gorenstein ring `Γ(X, U)`, and this
+complex is invertible.
 
 ## Main results
 
+* `DCAG.Duality.isInvertible_derivedTilde_of_isGorensteinRing`: the complex associated to a
+  dualizing complex over a Noetherian Gorenstein ring is invertible.
+* `DCAG.Duality.isInvertible_restrictD_of_isGorenstein`: the restriction of a dualizing complex to
+  the slice site over an affine open is invertible.
 * `DCAG.Duality.isInvertible_dualizingComplex_of_isGorenstein`: the dualizing complex of a
   Gorenstein scheme is invertible.
-* `DCAG.Duality.isGorenstein_iff_isInvertible_dualizingComplex`:
-  **[Stacks, Tag 0BFQ], clause (1)(a).**
-
-## Implementation notes
-
-The model of `D(𝒪_X)` is `HasDerivedCategory.standard`, the localization of the homotopy
-category at the quasi-isomorphisms; the derived internal hom, the tensor–hom bijection of
-[Stacks, Tag 08J8] and the locality of invertibility are stated at that model. The monoidal
-structure is the one of [Stacks, Tag 0FPT], `AlgebraicGeometry.Scheme.Modules.derivedMonoidal`,
-for which the direction "invertible ⟹ Gorenstein" is stated as well.
+* `DCAG.Duality.isGorenstein_iff_isInvertible_dualizingComplex`: the equivalence.
 
 ## References
 
-* [Stacks Project, Tag 0A87](https://stacks.math.columbia.edu/tag/0A87)
-* [Stacks Project, Tag 0ATP](https://stacks.math.columbia.edu/tag/0ATP)
 * [Stacks Project, Tag 0BFQ](https://stacks.math.columbia.edu/tag/0BFQ)
-* [Stacks Project, Tag 0DW9](https://stacks.math.columbia.edu/tag/0DW9)
-* [Stacks Project, Tag 0FPG](https://stacks.math.columbia.edu/tag/0FPG)
-* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
 @[expose] public noncomputable section
@@ -77,8 +63,8 @@ namespace DCAG.Duality
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- Invertibility is preserved when passing to a braided monoidal structure with an isomorphic
-tensor bifunctor and an isomorphic unit. -/
+/-- An invertible object stays invertible for a braided monoidal structure with an isomorphic tensor
+bifunctor and an isomorphic unit. -/
 private theorem isInvertible_of_curriedTensor_iso {C : Type*} [Category C]
     (M M' : MonoidalCategory C) (B : @BraidedCategory C _ M')
     (e : @curriedTensor C _ M ≅ @curriedTensor C _ M')
@@ -86,16 +72,13 @@ private theorem isInvertible_of_curriedTensor_iso {C : Type*} [Category C]
     {K : C} (h : @MonoidalCategory.IsInvertible _ _ M K) :
     @MonoidalCategory.IsInvertible _ _ M' K :=
   @MonoidalCategory.isInvertible_of_tensorComparison_of_braided _ _ M _ _ M' B (𝟭 _)
-    (fun A B => (e.app A).app B) u _ h
+    (fun A B ↦ (e.app A).app B) u _ h
 
 /-! ### The affine case -/
 
-/-- **The complex associated to a dualizing complex over a Noetherian Gorenstein ring is an
-invertible object of `D(𝒪_{Spec R})`.** By [Stacks, Tag 0DW9] (2), `R` in degree zero is a
-dualizing complex as well, so by the affine case of [Stacks, Tag 0ATP],
-`DCAG.Duality.exists_isInvertible_tensor_iso_derivedTildeStandard`, `ω̃ ≅ R̃[0] ⊗ L` for an
-invertible `L`; and `R̃[0]` is the unit. -/
-public theorem isInvertible_derivedTilde_of_isGorensteinRing (R : CommRingCat.{u})
+/-- **The complex associated to a dualizing complex over a Noetherian Gorenstein ring `R` is an
+invertible object of `D(𝒪_{Spec R})`.** -/
+theorem isInvertible_derivedTilde_of_isGorensteinRing (R : CommRingCat.{u})
     [IsNoetherianRing R]
     [HasSheafify (Opens.grothendieckTopology (Spec R)) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology (Spec R)).WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -121,7 +104,7 @@ public theorem isInvertible_derivedTilde_of_isGorensteinRing (R : CommRingCat.{u
     ((tilde.functor R).mapDerivedCategorySingleFunctor 0).app (ModuleCat.of (R : Type u) R) ≪≫
       (DerivedCategory.singleFunctor
         (DCAG.SheafOfModules.StructureSheafModules (Spec R).sheaf) 0).mapIso tildeSelf
-  exact Dualizing.isInvertible_of_iso
+  exact MonoidalCategory.isInvertible_of_iso
     ((λ_ L).symm ≪≫ MonoidalCategory.whiskerRightIso eU.symm L ≪≫ e) hL
 
 /-! ### The restriction to the slice site over an affine open -/
@@ -130,17 +113,25 @@ section Scheme
 
 variable {X : Scheme.{u}}
 
-/-- **On a Gorenstein scheme the restriction of a dualizing complex to the slice site over an
-affine open is invertible.** The dualizing model `ω` over `Γ(X, U)` of
-[Stacks, Tag 0A87] has invertible associated complex on `Spec Γ(X, U)`
-(`DCAG.Duality.isInvertible_derivedTilde_of_isGorensteinRing`), and invertibility is carried
-along restriction to `U ≅ Spec Γ(X, U)`
-(`DCAG.SheafOfModules.PullbackIsoTensor.isInvertible_restrictFunctor`) and reflected along
-the equivalence of the slice site with the open subscheme
-(`DCAG.SheafOfModules.OverEquivTensor.isInvertible_of_isInvertible_overEquiv`), the monoidal
-structures of [Stacks, Tag 0FPT] and their re-seatings onto the derived tensor product being
-compared by `CategoryTheory.MonoidalCategory.isInvertible_of_tensorComparison_of_braided`. -/
-public theorem isInvertible_restrictD_of_isGorenstein [AlgebraicGeometry.IsGorenstein X]
+/-- The complex on `Spec Γ(X, U)` associated to a dualizing complex over `Γ(X, U)` is invertible for
+the monoidal structure of [Stacks, Tag 0FPT], for an affine open `U` of a Gorenstein scheme `X`. -/
+private theorem isInvertible_derivedTilde_sections [AlgebraicGeometry.IsGorenstein X]
+    (U : X.Opens) (hU : IsAffineOpen U) [IsNoetherianRing Γ(X, U)]
+    {ω : DerivedCategory (ModuleCat.{u} Γ(X, U))} (hω : Dualizing.IsDualizingComplex ω) :
+    @MonoidalCategory.IsInvertible _ _
+      (DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal (Spec Γ(X, U)).sheaf)
+      ((derivedTildeStructureSheafModules Γ(X, U)).obj ω) :=
+  isInvertible_of_curriedTensor_iso
+    (DCAG.SheafOfModules.derivedMonoidalStructure (Spec Γ(X, U)).sheaf) _
+    (DCAG.SheafOfModules.DerivedMonoidal.derivedSymmetric
+      (Spec Γ(X, U)).sheaf).toBraidedCategory
+    (DCAG.SheafOfModules.derivedTensorMonoidalIso (Spec Γ(X, U)).sheaf).symm
+    (DCAG.SheafOfModules.DerivedMonoidal.canonicalUnitIso (Spec Γ(X, U)).sheaf).symm
+    (isInvertible_derivedTilde_of_isGorensteinRing Γ(X, U) (isGorensteinRing_sections U hU) hω)
+
+/-- **The restriction of a dualizing complex of a Gorenstein scheme to the slice site over an affine
+open is invertible.** -/
+theorem isInvertible_restrictD_of_isGorenstein [AlgebraicGeometry.IsGorenstein X]
     (K : DerivedCategory X.Modules) (hK : IsDualizingComplex K) (U : X.Opens)
     (hU : IsAffineOpen U) :
     letI := RingedSite.derivedTensorMonoidal
@@ -153,29 +144,15 @@ public theorem isInvertible_restrictD_of_isGorenstein [AlgebraicGeometry.IsGoren
   let : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   obtain ⟨ω, hω, ⟨e⟩⟩ :=
     exists_isDualizingComplex_iso_overFunctor_of_isDualizingComplex U K hU hK
-  have h := isInvertible_derivedTilde_of_isGorensteinRing Γ(X, U)
-    (isGorensteinRing_sections U hU) hω
-  -- the reseated structure on `Spec Γ(U)` back to the structure of 0FPT
-  have h1 : @MonoidalCategory.IsInvertible _ _
-      (DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal (Spec Γ(X, U)).sheaf)
-      ((derivedTildeStructureSheafModules Γ(X, U)).obj ω) :=
-    isInvertible_of_curriedTensor_iso
-      (DCAG.SheafOfModules.derivedMonoidalStructure (Spec Γ(X, U)).sheaf) _
-      (DCAG.SheafOfModules.DerivedMonoidal.derivedSymmetric
-        (Spec Γ(X, U)).sheaf).toBraidedCategory
-      (DCAG.SheafOfModules.derivedTensorMonoidalIso (Spec Γ(X, U)).sheaf).symm
-      (DCAG.SheafOfModules.DerivedMonoidal.canonicalUnitIso (Spec Γ(X, U)).sheaf).symm h
-  -- restriction along `U ≅ Spec Γ(U)`
-  have h2 := DCAG.SheafOfModules.PullbackIsoTensor.isInvertible_restrictFunctor hU.isoSpec.hom
-    ((derivedTildeStructureSheafModules Γ(X, U)).obj ω) h1
-  -- the slice site
-  have h3 := @Dualizing.isInvertible_of_iso _ _
+  have h1 := DCAG.SheafOfModules.PullbackIsoTensor.isInvertible_restrictFunctor hU.isoSpec.hom
+    ((derivedTildeStructureSheafModules Γ(X, U)).obj ω) (isInvertible_derivedTilde_sections U hU hω)
+  have h2 := @MonoidalCategory.isInvertible_of_iso _ _
     (DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal
       (DCAG.SheafOfModules.OverEquivTensor.openRingSheaf X U)) _ _
     (((DCAG.Cohomology.PerfectComplexTriangles.mapDerivedCategoryCompIso
       (tilde.functor Γ(X, U)) (Scheme.Modules.restrictFunctor hU.isoSpec.hom)).app ω).symm ≪≫
-        e.symm) h2
-  have h4 := DCAG.SheafOfModules.OverEquivTensor.isInvertible_of_isInvertible_overEquiv X U _ h3
+        e.symm) h1
+  have h3 := DCAG.SheafOfModules.OverEquivTensor.isInvertible_of_isInvertible_overEquiv X U _ h2
   exact isInvertible_of_curriedTensor_iso _ _
       (RingedSite.derivedTensorSymmetric
         ((DCAG.SheafOfModules.ringedSite X.sheaf).over U)).toBraidedCategory
@@ -185,25 +162,19 @@ public theorem isInvertible_restrictD_of_isGorenstein [AlgebraicGeometry.IsGoren
           (DCAG.SheafOfModules.canonicalDerivedTensorProduct
             ((DCAG.SheafOfModules.ringedSite X.sheaf).over U))))
       (DCAG.SheafOfModules.DerivedMonoidal.canonicalUnitIso
-        (DCAG.SheafOfModules.OverEquivTensor.sliceRingSheaf X U)) h4
+        (DCAG.SheafOfModules.OverEquivTensor.sliceRingSheaf X U)) h3
 
-/-- **The dualizing complex of a Gorenstein scheme is an invertible object of `D(𝒪_X)`.** Its
-restriction to the slice site over every affine open is invertible
-(`DCAG.Duality.isInvertible_restrictD_of_isGorenstein`), the affine opens cover `X`, and
-invertibility is local
-(`DCAG.Cohomology.SliceDerivedSheafHom.isInvertible_of_isInvertible_restriction`); the
-re-seated monoidal structure the glueing is stated at is then compared with the one of
-[Stacks, Tag 0FPT]. -/
-public theorem isInvertible_dualizingComplex_of_isGorenstein [AlgebraicGeometry.IsGorenstein X]
+/-- **A dualizing complex of a Gorenstein scheme `X` is an invertible object of `D(𝒪_X)`.** -/
+theorem isInvertible_dualizingComplex_of_isGorenstein [AlgebraicGeometry.IsGorenstein X]
     (K : DerivedCategory X.Modules) (hK : IsDualizingComplex K) :
     letI := Scheme.Modules.derivedMonoidal X
     MonoidalCategory.IsInvertible K := by
   have hY : (DCAG.SheafOfModules.ringedSite X.sheaf).J.CoversTop
-      (fun V : X.affineOpens => (V : X.Opens)) :=
+      (fun V : X.affineOpens ↦ (V : X.Opens)) :=
     (Opens.coversTop_iff _ _).2 (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top X))
   have h := DCAG.Cohomology.SliceDerivedSheafHom.isInvertible_of_isInvertible_restriction
     (DCAG.SheafOfModules.ringedSite X.sheaf) hY K
-    (fun V => isInvertible_restrictD_of_isGorenstein K hK V V.2)
+    (fun V ↦ isInvertible_restrictD_of_isGorenstein K hK V V.2)
   exact isInvertible_of_curriedTensor_iso
       (RingedSite.derivedTensorMonoidal (DCAG.SheafOfModules.ringedSite X.sheaf)) _
       (Scheme.Modules.derivedSymmetric X).toBraidedCategory
@@ -213,16 +184,15 @@ public theorem isInvertible_dualizingComplex_of_isGorenstein [AlgebraicGeometry.
             (DCAG.SheafOfModules.ringedSite X.sheaf)))).symm
       (DCAG.SheafOfModules.DerivedMonoidal.canonicalUnitIso X.sheaf).symm h
 
-/-- **Stacks Project, Tag 0BFQ, clause (1)(a).** A locally Noetherian scheme `X` carrying a
-dualizing complex `ω_X^•` is Gorenstein if and only if `ω_X^•` is an invertible object of
-`D(𝒪_X)`. -/
-@[stacks 0BFQ "(1)(a): X is Gorenstein iff its dualizing complex is invertible in D(O_X)"]
-public theorem isGorenstein_iff_isInvertible_dualizingComplex [IsLocallyNoetherian X]
+/-- **A locally Noetherian scheme with a dualizing complex `K` is Gorenstein if and only if `K` is
+an invertible object of `D(𝒪_X)`** [Stacks, Tag 0BFQ (1)(a)]. -/
+@[stacks 0BFQ "part (1)(a)"]
+theorem isGorenstein_iff_isInvertible_dualizingComplex [IsLocallyNoetherian X]
     (K : DerivedCategory X.Modules) (hK : IsDualizingComplex K) :
     AlgebraicGeometry.IsGorenstein X ↔
       letI := Scheme.Modules.derivedMonoidal X
       MonoidalCategory.IsInvertible K :=
-  ⟨fun _ => isInvertible_dualizingComplex_of_isGorenstein K hK,
+  ⟨fun _ ↦ isInvertible_dualizingComplex_of_isGorenstein K hK,
     isGorenstein_of_isInvertible_dualizingComplex K hK⟩
 
 end Scheme

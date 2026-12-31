@@ -2,36 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ElementaryDistinguishedSquareSubmodules.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules and docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.ElementaryDistinguishedSquareLiftCounts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSubmoduleGerms
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietoris
 
 /-!
-# Glueing submodules across an elementary distinguished square
+# Glueing submodules along an elementary distinguished square
 
-Let `(U ⊆ W, f : V ⟶ W)` be an elementary distinguished square of algebraic spaces (Stacks 08GM)
-and `ℱ` an `𝒪_W`-module.  Given submodules `𝒢 ⊆ ℱ|_U` and `𝒩 ⊆ ℱ|_V` which agree over
-`U ×_W V` — in the chartwise sense that restriction along a morphism of charts of `W` between a
-chart of `U` and a chart of `V`, in either direction, carries one into the other — this file
-produces a submodule of `ℱ` restricting to `𝒢` on `U` and to `𝒩` on `V`.
+Let `(U₀ ⊆ W, V ⟶ W)` be an elementary distinguished square of algebraic spaces, `U ⊇ U₀` an open
+subspace and `ℱ` an `𝒪_W`-module.  Submodules `𝒢 ⊆ ℱ|_U` and `𝒩 ⊆ ℱ|_V` that agree over `U ×_W V`
+are the restrictions of one submodule of `ℱ`.
 
-The content is that no further compatibility is needed: a submodule of `ℱ|_V` is in general not
-the restriction of a submodule of `ℱ`, because the two pullbacks of it to `V ×_W V` need not
-agree, and the square guarantees that they do.  This is checked at the geometric points of `W`,
-through the germ sets of
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSubmoduleGerms`: a geometric
-point outside `U` has exactly one lift to `V` (Stacks 08GM, the étale morphism is an isomorphism
-over the reduced complement of `U`), and at a geometric point of `U` the germ set of `𝒩` at any
-lift is the germ set of `𝒢`, both being the germ set of the common restriction to `U ×_W V`.
+## Main definitions
+
+* `AlgebraicGeometry.Space.EdsGermAgree`: the agreement of `𝒢` and `𝒩`, at geometric points.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.etaleGermSet_edsEtaleHom_subset`: the germ set of `𝒩` at a geometric
-  point of `W` does not depend on the lift to `V`.
+* `AlgebraicGeometry.Space.etaleGermSet_edsEtaleHom_subset`: the germs of `𝒩` at a geometric point
+  of `W` do not depend on the lift to `V`.
 * `AlgebraicGeometry.Space.exists_etaleSubmodule_eds_glue`: the glueing.
+
+## Implementation notes
+
+The two pullbacks of `𝒩` to `V ×_W V` agree, which is checked at geometric points.  A geometric
+point outside `U` has exactly one lift to `V`.  At a geometric point of `U` the germs of `𝒩` at any
+lift are those of `𝒢`.
 
 ## References
 
@@ -76,8 +76,8 @@ variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   {NV : ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq)).obj F).Submodule}
 
-/-- The germ-set form of the agreement of `𝒢` and `𝒩` over `U ×_W V`: at every geometric point
-of `W` lifting to both, the two germ sets agree. -/
+/-- The submodules `𝒢` and `𝒩` agree over `U ×_W V`: they have the same germs at every geometric
+point of `W` that lifts to `U` and to `V`. -/
 def EdsGermAgree (G : ((etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS U hU)
     (isEtale_openSubspaceHom B S hS U hU)).obj F).Submodule)
     (NV : ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -89,9 +89,8 @@ def EdsGermAgree (G : ((etaleModulePullback.{u, u} B S hS (openSubspaceHom B S h
       etaleGermSet B S hS _ (isEtale_openSubspaceHom B S hS U hU) G u
 
 include hUoU in
-/-- **The germ set of `𝒩` does not depend on the lift.**  Outside `U` the lift to `V` is unique,
-the point lying outside `Uo` (Stacks 08GM); inside, every germ set of `𝒩` is the germ set of
-`𝒢`. -/
+/-- The germs of `𝒩` at a geometric point of `W` do not depend on the lift to `V`.  Outside `U`
+there is only one lift (Stacks 08GM), and in `U` the germs are those of `𝒢`. -/
 theorem etaleGermSet_edsEtaleHom_subset (h : EdsGermAgree B S hS hsq U hU G NV)
     {x : GeometricPoint B S hS W.1}
     (t₁ t₂ : GeometricPointLift B S hS (edsEtaleHom B S hS hsq).hom x) :
@@ -100,7 +99,7 @@ theorem etaleGermSet_edsEtaleHom_subset (h : EdsGermAgree B S hS hsq U hU G NV)
   by_cases hx : x.image ∈ Set.range (pointsMap B S hS U.toFunctor U.ι)
   · obtain ⟨u⟩ := (nonempty_geometricPointLift_ι_iff_mem_range_pointsMap B S hS W.2 U hU x).2 hx
     rw [h x t₁ u, h x t₂ u]
-  · have hxo : x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) := fun hmem => hx <| by
+  · have hxo : x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) := fun hmem ↦ hx <| by
       obtain ⟨u⟩ := (nonempty_geometricPointLift_ι_iff_mem_range_pointsMap B S hS W.2 Uo
         hsq.isOpenSubspace x).2 hmem
       exact (nonempty_geometricPointLift_ι_iff_mem_range_pointsMap B S hS W.2 U hU x).1
@@ -109,17 +108,18 @@ theorem etaleGermSet_edsEtaleHom_subset (h : EdsGermAgree B S hS hsq U hU G NV)
       subsingleton_geometricPointLift_of_notMem_range_pointsMap B S hS W.2 Uo fV hsq x hxo
     rw [Subsingleton.elim t₂ t₁]
 
-/-- The two members: the open subspace `U` at `true` and the étale algebraic space at `false`. -/
+/-- The two members of the covering of `W`: the open subspace `U` at `true` and the étale space
+`V` at `false`. -/
 def edsMember : ULift.{u} Bool → AlgebraicSpaces B S hS
   | ⟨true⟩ => openSubspaceSpace B S hS U hU
   | ⟨false⟩ => edsEtale B S hS hsq
 
-/-- The morphisms from the two members to the ambient space. -/
+/-- The morphisms from the two members to `W`. -/
 def edsMemberHom : ∀ b, edsMember B S hS hsq U hU b ⟶ W
   | ⟨true⟩ => openSubspaceHom B S hS U hU
   | ⟨false⟩ => edsEtaleHom B S hS hsq
 
-/-- The morphisms from the two members to the ambient space are étale. -/
+/-- The morphisms from the two members to `W` are étale. -/
 theorem isEtale_edsMemberHom : ∀ b, IsEtale B S hS (edsMemberHom B S hS hsq U hU b).hom
   | ⟨true⟩ => isEtale_openSubspaceHom B S hS U hU
   | ⟨false⟩ => isEtale_edsEtaleHom B S hS hsq
@@ -132,7 +132,7 @@ def edsMemberSubmodule : ∀ b, ((etaleModulePullback.{u, u} B S hS (edsMemberHo
   | ⟨false⟩ => NV
 
 include hUoU in
-/-- **The two submodules form a compatible family.** -/
+/-- The two submodules form a compatible family. -/
 theorem edsMemberSubmodule_compatible (h : EdsGermAgree B S hS hsq U hU G NV) :
     EtaleSubmoduleFamily.Compatible B S hS (edsMember B S hS hsq U hU)
       (edsMemberHom B S hS hsq U hU) (isEtale_edsMemberHom B S hS hsq U hU)
@@ -140,24 +140,23 @@ theorem edsMemberSubmodule_compatible (h : EdsGermAgree B S hS hsq U hU G NV) :
   rintro ⟨_ | _⟩ ⟨_ | _⟩ V V' φ n hn
   · exact map_mem_of_etaleGermSet_subset B S hS _ (isEtale_edsEtaleHom B S hS hsq) _
       (isEtale_edsEtaleHom B S hS hsq) NV NV
-      (fun x t t' => etaleGermSet_edsEtaleHom_subset B S hS hsq U hU hUoU h t t') V V' φ n hn
+      (fun x t t' ↦ etaleGermSet_edsEtaleHom_subset B S hS hsq U hU hUoU h t t') V V' φ n hn
   · exact map_mem_of_etaleGermSet_subset B S hS _ (isEtale_edsEtaleHom B S hS hsq) _
       (isEtale_openSubspaceHom B S hS U hU) NV G
-      (fun x t t' => (h x t t').ge) V V' φ n hn
+      (fun x t t' ↦ (h x t t').ge) V V' φ n hn
   · exact map_mem_of_etaleGermSet_subset B S hS _ (isEtale_openSubspaceHom B S hS U hU) _
       (isEtale_edsEtaleHom B S hS hsq) G NV
-      (fun x t t' => (h x t' t).le) V V' φ n hn
+      (fun x t t' ↦ (h x t' t).le) V V' φ n hn
   · refine map_mem_of_etaleGermSet_subset B S hS _ (isEtale_openSubspaceHom B S hS U hU) _
-      (isEtale_openSubspaceHom B S hS U hU) G G (fun x t t' => ?_) V V' φ n hn
+      (isEtale_openSubspaceHom B S hS U hU) G G (fun x t t' ↦ ?_) V V' φ n hn
     have : Subsingleton (GeometricPointLift B S hS (openSubspaceHom B S hS U hU).hom x) :=
       subsingleton_geometricPointLift_of_mono B S hS U.ι inferInstance x
     rw [Subsingleton.elim t' t]
 
 include hUoU in
-/-- **Glueing submodules across an elementary distinguished square.**  Let `(Uo ⊆ W, f : V ⟶ W)`
-be an elementary distinguished square and `U ⊇ Uo` an open subspace.  Submodules `𝒢 ⊆ ℱ|_U` and
-`𝒩 ⊆ ℱ|_V` whose germ sets agree at every geometric point lifting to both are the restrictions
-of one submodule of `ℱ`. -/
+/-- Let `(U₀ ⊆ W, V ⟶ W)` be an elementary distinguished square and `U ⊇ U₀` an open
+subspace.  Submodules `𝒢 ⊆ ℱ|_U` and `𝒩 ⊆ ℱ|_V` with the same germs at every geometric point that
+lifts to both are the restrictions of one submodule of `ℱ`. -/
 theorem exists_etaleSubmodule_eds_glue (h : EdsGermAgree B S hS hsq U hU G NV) :
     ∃ N : F.Submodule,
       etaleSubmoduleRestrict B S hS _ (isEtale_openSubspaceHom B S hS U hU) N = G ∧

@@ -2,46 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteAffineProper.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Diagonal
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineHomTfae
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineHomTfaeComplete
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFiniteTfae
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedCriteria
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedRepresentable
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedPermanence
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyClosed
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.MorphismsOfSchemes.Descent.EtaleLocal.FiniteTypeLocalAtSource
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A finite morphism of algebraic spaces is an affine proper morphism
+# Finite morphisms are the affine proper morphisms
 
-For morphisms of schemes, finiteness is the conjunction of properness and affineness
-(`AlgebraicGeometry.IsFinite.iff_isProper_and_isAffineHom`). The same holds for morphisms of
-algebraic spaces over a scheme `S`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.presheaf_isProper_iff`: a representable morphism of algebraic spaces
-  is proper exactly when each of its represented base changes is a proper morphism of schemes.
-* `AlgebraicGeometry.Space.isProper_yoneda_map`: the Yoneda image of a proper morphism of the
-  site is a proper morphism of algebraic spaces.
-* `AlgebraicGeometry.Space.isFinite_iff_isAffineHom_and_isProper`: a morphism of algebraic
-  spaces is finite exactly when it is affine and proper.
-
-## Implementation notes
-
-Properness of a morphism of algebraic spaces, `AlgebraicGeometry.Space.IsProper`, is
-separatedness together with being of finite type and universally closed, whereas Mathlib's
-`AlgebraicGeometry.IsProper` asks for separatedness, universal closedness and local finite type.
-The quasi-compactness half of finite type follows from universal closedness
-(`AlgebraicGeometry.Space.isQuasiCompact_of_universallyClosed`), so no quasi-compactness
-hypothesis appears.
+A representable morphism of algebraic spaces is proper if and only if its base changes along schemes
+are proper. A morphism of algebraic spaces is finite if and only if it is affine and proper.
 
 ## References
 
@@ -67,12 +43,10 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Properness on the represented base changes -/
+/-! ### Properness of representable morphisms -/
 
-/-- **Properness of a representable morphism of algebraic spaces, read on its represented base
-changes.** A relatively representable morphism `f` of algebraic spaces over `S` is proper
-exactly when, for every represented base change of `f`, the corresponding morphism of schemes is
-proper. -/
+/-- A representable morphism of algebraic spaces is proper if and only if its base changes along
+schemes are proper morphisms of schemes. -/
 theorem presheaf_isProper_iff {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
     (hf : yoneda.relativelyRepresentable f) :
@@ -84,33 +58,21 @@ theorem presheaf_isProper_iff {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f :
   have hlft := holdsOnEveryEtaleChart_iff_relative B S hS
     (@_root_.AlgebraicGeometry.LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u})
     _root_.AlgebraicGeometry.LocallyOfFiniteType.isEtaleLocalOnSourceAndTarget hX hY f hf
-  have huc := (presheaf_universallyClosed_iff B S hS hX hY hf).symm
+  have huc := (presheaf_universallyClosed_iff B S hS hf).symm
+  have hiff {A C : Scheme.{u}} (q : A ⟶ C) := _root_.AlgebraicGeometry.isProper_iff (f := q)
   constructor
   · intro hp
-    refine ⟨hf, fun U V g fst snd hpb ↦ ?_⟩
-    exact (_root_.AlgebraicGeometry.isProper_iff (f := (BigFppfOver.toScheme B S hS).map snd)).mpr
+    exact ⟨hf, fun U V g fst snd hpb ↦ (hiff _).mpr
       ⟨(hsep.mp hp.1).property g fst snd hpb, (huc.mp hp.2.2).property g fst snd hpb,
-        (hlft.mp hp.2.1.1).property g fst snd hpb⟩
+        (hlft.mp hp.2.1.1).property g fst snd hpb⟩⟩
   · intro hp
-    have hparts : ∀ ⦃U V : BigFppfOver B S hS⦄ (g : yoneda.obj U ⟶ Y)
-        (fst : yoneda.obj V ⟶ X) (snd : V ⟶ U),
-        IsPullback fst (yoneda.map snd) f g →
-        _root_.AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map snd) ∧
-          _root_.AlgebraicGeometry.UniversallyClosed
-            ((BigFppfOver.toScheme B S hS).map snd) ∧
-          _root_.AlgebraicGeometry.LocallyOfFiniteType
-            ((BigFppfOver.toScheme B S hS).map snd) :=
-      fun _ _ g fst snd hpb ↦ (_root_.AlgebraicGeometry.isProper_iff
-        (f := (BigFppfOver.toScheme B S hS).map snd)).mp (hp.property g fst snd hpb)
-    simp only [forall_and] at hparts
-    have hsep' := hsep.mpr ⟨hf, hparts.1⟩
-    have huc' := huc.mpr ⟨hf, hparts.2.1⟩
-    have hlft' := hlft.mpr ⟨hf, hparts.2.2⟩
-    exact ⟨hsep', ⟨hlft', isQuasiCompact_of_universallyClosed B S hS hX hY f huc'⟩, huc'⟩
+    have huc' := huc.mpr
+      ⟨hf, fun _ _ g fst snd hpb ↦ ((hiff _).mp (hp.property g fst snd hpb)).2.1⟩
+    exact ⟨hsep.mpr ⟨hf, fun _ _ g fst snd hpb ↦ ((hiff _).mp (hp.property g fst snd hpb)).1⟩,
+      ⟨hlft.mpr ⟨hf, fun _ _ g fst snd hpb ↦ ((hiff _).mp (hp.property g fst snd hpb)).2.2⟩,
+        isQuasiCompact_of_universallyClosed B S hS hX hY f huc'⟩, huc'⟩
 
-/-- **The Yoneda image of a proper morphism of the site is a proper morphism of algebraic
-spaces.** If `f : U ⟶ V` is a morphism of the site whose underlying morphism of schemes is
-proper, then `yoneda.map f` is a proper morphism of algebraic spaces. -/
+/-- A proper morphism of schemes is a proper morphism of algebraic spaces. -/
 theorem isProper_yoneda_map {U V : BigFppfOver B S hS} (f : U ⟶ V)
     (hf : _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map f)) :
     IsProper B S hS (yoneda.map f) := by
@@ -129,9 +91,9 @@ theorem isProper_yoneda_map {U V : BigFppfOver B S hS} (f : U ⟶ V)
       (@_root_.AlgebraicGeometry.IsProper.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))).mpr hf
 
-/-! ### Finite is affine and proper -/
+/-! ### Finite morphisms -/
 
-/-- A morphism of algebraic spaces over `S` is finite exactly when it is affine and proper. -/
+/-- A morphism of algebraic spaces is finite if and only if it is affine and proper. -/
 @[stacks 04NZ, ega "III 4.4.2" "a) <=> b)"]
 theorem isFinite_iff_isAffineHom_and_isProper {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) :

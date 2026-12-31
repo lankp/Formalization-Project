@@ -5,7 +5,20 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleCharts
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeSpaceMapComp
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ElementaryEtaleNeighborhood
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.RelationFibers
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.EtaleCharts
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IsoInvariance
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.LocalProperties.EtaleLocalList
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.MonomorphismPoints
+public import Preliminaries.SitesAndSheaves.Density
+public import SchemeTheory.Descent.Germs.FiberDimension
+public import SchemeTheory.EtaleCohomology.PullbackStalk.SitePoint
+public import SchemeTheory.EtaleCohomology.StalkEquivalence.FieldFiber
+public import SchemeTheory.MoreOnMorphisms.Fibres
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.UniversallyBoundedBaseChange
+public import SchemeTheory.MorphismsOfSchemes.Limits.DescendingMorphisms.EtaleUnramified
 
 /-!
 # Gorenstein morphisms of algebraic spaces on étale charts

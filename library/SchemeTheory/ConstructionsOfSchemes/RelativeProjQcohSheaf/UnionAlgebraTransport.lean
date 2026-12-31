@@ -2,39 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/UnionAlgebraTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.ChartClassScale
 
 /-!
-# The transport of the union `F` of the display 01NX along an isomorphism of graded algebras
+# Isomorphic graded algebras have isomorphic functors of quadruples
 
-Let `X` be a scheme and `Φ : 𝒜 ⟶ ℬ` a unital homomorphism of graded `𝒪_X`-algebras all of whose
-components are isomorphisms.  Then the functors of quadruples of `(X, 𝒜)` and of `(X, ℬ)` agree.
-At a fixed degree this is `...RelativeProjQcohSheaf.Fd.algebraTransportEquiv`; this file proves
-it for the **union** `F = ⋃_{d ≥ 1} F_d` of the display 01NX, which the library did not have.
+Let `F` be the functor of equivalence classes of quadruples of positive degree for a graded algebra
+on a scheme `X`. A homomorphism `Φ : 𝒜 ⟶ ℬ` of graded algebras with invertible components gives an
+isomorphism of the functors `F` for `ℬ` and for `𝒜`.
 
-Unlike the base change of `...RelativeProjQcohSheaf.F.baseChangeUp`, no converse is needed:
-the inverse map is the transport along `...RelativeProjQcohSheaf.unitalHomInverse`, so only the
-forward descent to the quotient is required in each direction.  That descent needs the transport
-to match both relations `...RelativeProjQcohSheaf.UnionRel` generates — strict equivalence inside
-a degree, by `...RelativeProjQcohSheaf.Quadruple.strictlyEquivalent_algebraTransport_iff`, and
-the equivalence of Tag 01NW across degrees, by
-`...RelativeProjQcohSheaf.Quadruple.CompatibleAt.algebraTransport`.  Both were already proved;
-the second had not been stated in the `Quadruple.Equivalent` spelling the union's relation uses.
+## Main definitions
 
-This is the second of the two comparisons that a functor of quadruples over a *varying* base
-needs — the other being `...RelativeProjQcohSheaf.F.baseChangePullbackIso` — because a change of
-base scheme produces the base-changed algebra `g^*𝒜` only up to isomorphism, not on the nose.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F.algebraTransportEquiv`: the bijection on the
+  elements over `T`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F.algebraTransportIso`: the isomorphism of functors.
 
-Everything is unconditional: no positivity of the degree, no quasi-compactness of the test
-scheme.
+## Main results
+
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F.algebraTransport_pullback`: the bijection is
+  natural in `T`.
 
 ## References
 
-* [Stacks Project, Section 01NS](https://stacks.math.columbia.edu/tag/01NS)
+* [Stacks Project, Tag 01NS](https://stacks.math.columbia.edu/tag/01NS)
 * [Stacks Project, Tag 01NW](https://stacks.math.columbia.edu/tag/01NW)
 * [Stacks Project, Tag 01NX](https://stacks.math.columbia.edu/tag/01NX)
 -/
@@ -48,7 +43,7 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 
-/-! ### A comparison of Tag 01NW survives the transport -/
+/-! ### Equivalent quadruples -/
 
 namespace Quadruple
 
@@ -56,10 +51,7 @@ variable {X T : Scheme.{u}}
   {A B : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf X.toRingedSpace)}
   {d d' : ℤ} {f : T ⟶ X}
 
-/-- **The equivalence of [Stacks, Section 01NS] across degrees survives the transport along an
-isomorphism of graded algebras**, in the spelling the union's relation uses.  Equivalence *is* a
-comparison at the common multiple `d d'` of the two degrees, so this is
-`...RelativeProjQcohSheaf.Quadruple.CompatibleAt.algebraTransport` read at `(d', d)`. -/
+/-- Equivalent quadruples for `ℬ` give equivalent quadruples for `𝒜`. -/
 theorem Equivalent.algebraTransport (Φ : SheafOfModules.GradedAlgebra.UnitalHom A B)
     (hiso : ∀ n : ℤ, IsIso (Φ.app n)) {P : Quadruple f B d} {Q : Quadruple f B d'}
     (he : Equivalent P Q) :
@@ -68,7 +60,7 @@ theorem Equivalent.algebraTransport (Φ : SheafOfModules.GradedAlgebra.UnitalHom
 
 end Quadruple
 
-/-! ### The union `F`, transported -/
+/-! ### The functor `F` -/
 
 section FLevel
 
@@ -76,16 +68,14 @@ variable {X : Scheme.{u}}
   {A B : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf X.toRingedSpace)}
   (Φ : SheafOfModules.GradedAlgebra.UnitalHom A B) (h : ∀ n : ℤ, IsIso (Φ.app n))
 
-/-- **The map `F(T)` for `ℬ` to `F(T)` for `𝒜`** along a unital homomorphism all of whose
-components are isomorphisms: the point of a quadruple of positive degree is sent to the point of
-its transport, of the same degree.  Well defined because the transport matches both relations the
-union's `...RelativeProjQcohSheaf.UnionRel` generates. -/
+/-- The map from `F(T)` for `ℬ` to `F(T)` for `𝒜` given by a homomorphism `Φ : 𝒜 ⟶ ℬ` with
+invertible components. -/
 def F.algebraTransport {T : Scheme.{u}} (ξ : F B T) : F A T :=
   ⟨ξ.1,
     Quot.lift
-      (fun P : PositiveQuadruple ξ.1 B =>
+      (fun P : PositiveQuadruple ξ.1 B ↦
         Quot.mk (UnionRel (f := ξ.1) (A := A)) ⟨P.1, Quadruple.algebraTransport Φ h P.2⟩)
-      (fun _ _ hrel => by
+      (fun _ _ hrel ↦ by
         cases hrel with
         | strict hs =>
             exact Quot.sound (UnionRel.strict
@@ -95,20 +85,19 @@ def F.algebraTransport {T : Scheme.{u}} (ξ : F B T) : F A T :=
               (Quadruple.Equivalent.algebraTransport Φ h he)))
       ξ.2⟩
 
-/-- The morphism to the base recorded by a point of the union is unchanged by the transport. -/
+/-- The map does not change the morphism to `X`. -/
 @[simp] theorem F.algebraTransport_fst {T : Scheme.{u}} (ξ : F B T) :
     (F.algebraTransport Φ h ξ).1 = ξ.1 := rfl
 
-/-- The transport sends the point of a quadruple to the point of its transport, of the same
-degree. -/
+/-- The map sends the class of a quadruple for `ℬ` to the class of the quadruple for `𝒜` that `Φ`
+gives. -/
 @[simp] theorem F.algebraTransport_mk {T : Scheme.{u}} (f : T ⟶ X) {d : ℤ} (hd : 0 < d)
     (P : Quadruple f B d) :
     F.algebraTransport Φ h (F.mk f hd P) =
       F.mk f hd (Quadruple.algebraTransport Φ h P) := rfl
 
-/-- **The unions `F(T)` for `𝒜` and for `ℬ` correspond bijectively** along a unital homomorphism
-`Φ : 𝒜 ⟶ ℬ` all of whose components are isomorphisms.  The inverse is the transport along
-`...RelativeProjQcohSheaf.unitalHomInverse`. -/
+/-- The bijection of `F(T)` for `ℬ` with `F(T)` for `𝒜` given by a homomorphism `Φ : 𝒜 ⟶ ℬ` with
+invertible components. -/
 def F.algebraTransportEquiv (T : Scheme.{u}) : F B T ≃ F A T where
   toFun ξ := F.algebraTransport Φ h ξ
   invFun ξ :=
@@ -118,7 +107,7 @@ def F.algebraTransportEquiv (T : Scheme.{u}) : F B T ≃ F A T where
     induction q using Quot.ind with
     | _ P =>
         exact congrArg
-          (fun R : Quadruple f B P.1.1 =>
+          (fun R : Quadruple f B P.1.1 ↦
             (⟨f, Quot.mk (UnionRel (f := f) (A := B)) ⟨P.1, R⟩⟩ : F B T))
           (Quadruple.algebraTransport_inverse_algebraTransport Φ h P.2)
   right_inv ξ := by
@@ -126,46 +115,43 @@ def F.algebraTransportEquiv (T : Scheme.{u}) : F B T ≃ F A T where
     induction q using Quot.ind with
     | _ P =>
         exact congrArg
-          (fun R : Quadruple f A P.1.1 =>
+          (fun R : Quadruple f A P.1.1 ↦
             (⟨f, Quot.mk (UnionRel (f := f) (A := A)) ⟨P.1, R⟩⟩ : F A T))
           (Quadruple.algebraTransport_algebraTransport_inverse Φ h P.2)
 
-/-- The bijection is `...RelativeProjQcohSheaf.F.algebraTransport` on an element. -/
+/-- This bijection is the map given by `Φ`. -/
 @[simp] theorem F.algebraTransportEquiv_apply (T : Scheme.{u}) (ξ : F B T) :
     F.algebraTransportEquiv Φ h T ξ = F.algebraTransport Φ h ξ := rfl
 
-/-- **The bijection of the unions commutes with the pullback along a morphism of test schemes**,
-so it is natural in the test scheme. -/
+/-- The map given by `Φ` is natural in `T`. -/
 theorem F.algebraTransport_pullback {T T' : Scheme.{u}} (g : T' ⟶ T) (ξ : F B T) :
     F.algebraTransport Φ h (F.pullback g ξ) = F.pullback g (F.algebraTransport Φ h ξ) := by
   obtain ⟨f, q⟩ := ξ
   induction q using Quot.ind with
   | _ P =>
       exact (congrArg
-        (fun R : Quadruple (g ≫ f) A P.1.1 =>
+        (fun R : Quadruple (g ≫ f) A P.1.1 ↦
           (⟨g ≫ f, Quot.mk (UnionRel (f := g ≫ f) (A := A)) ⟨P.1, R⟩⟩ : F A T'))
         (Quadruple.algebraTransport_pullback Φ h P.2 g)).symm
 
-/-- **The natural transformation of the functors of the display 01NX induced by a unital
-homomorphism** all of whose components are isomorphisms: on a test scheme it is
-`...RelativeProjQcohSheaf.F.algebraTransport`, and naturality is
-`...RelativeProjQcohSheaf.F.algebraTransport_pullback`. -/
+/-- The natural transformation from the functor `F` for `ℬ` to that for `𝒜` given by `Φ`. -/
 def F.algebraTransportNat : F.functor B ⟶ F.functor A where
   app _T := TypeCat.ofHom (F.algebraTransport Φ h)
-  naturality _ _ φ := TypeCat.homEquiv.injective (funext fun ξ =>
+  naturality _ _ φ := TypeCat.homEquiv.injective (funext fun ξ ↦
     F.algebraTransport_pullback Φ h φ.unop ξ)
 
-/-- The components of the natural transformation. -/
+/-- The components of this natural transformation are the maps given by `Φ`. -/
 @[simp] theorem F.algebraTransportNat_app (T : Scheme.{u}ᵒᵖ) (ξ : F B T.unop) :
     (F.algebraTransportNat Φ h).app T ξ = F.algebraTransport Φ h ξ := rfl
 
-/-- The natural transformation is an isomorphism, its components being bijections. -/
+/-- This natural transformation is an isomorphism. -/
 instance F.isIso_algebraTransportNat : IsIso (F.algebraTransportNat Φ h) := by
-  have : ∀ T : Scheme.{u}ᵒᵖ, IsIso ((F.algebraTransportNat Φ h).app T) := fun T =>
+  have : ∀ T : Scheme.{u}ᵒᵖ, IsIso ((F.algebraTransportNat Φ h).app T) := fun T ↦
     (isIso_iff_bijective _).mpr (F.algebraTransportEquiv Φ h T.unop).bijective
   exact NatIso.isIso_of_isIso_app _
 
-/-- **The functors of the display 01NX of two isomorphic graded algebras are isomorphic.** -/
+/-- The isomorphism of the functors `F` for `ℬ` and for `𝒜` given by a homomorphism `Φ : 𝒜 ⟶ ℬ` with
+invertible components. -/
 def F.algebraTransportIso : F.functor B ≅ F.functor A :=
   asIso (F.algebraTransportNat Φ h)
 

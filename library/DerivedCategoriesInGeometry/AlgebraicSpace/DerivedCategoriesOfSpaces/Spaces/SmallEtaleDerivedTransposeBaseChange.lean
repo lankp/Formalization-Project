@@ -2,16 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedTransposeBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineDerivedModulePushforwardSingle
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChangeUnderived
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleEtaleBaseChangeUnitSquare
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleBaseChangeComparison
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedBaseChange
+public import Preliminaries.Categories.Adjunction.MateOfUnitSquare
+public import Preliminaries.ModulesOnSites.Sheaf.FlatUnit
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardEssentialSurjectivity
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import SchemeTheory.Schemes.TopoiBridge.ClosedImmersion
 
 /-!
 # The base change map at the structure sheaf along an affine morphism
@@ -23,13 +27,10 @@ X' --g'--> X
 v          v
 Y' --g---> Y
 ```
-be a commutative square of algebraic spaces with `g` and `g'` affine.  The base change map of the
-transposed square, `Lf^*Rg_*𝒪_{Y'} ⟶ Rg'_*L(f')^*𝒪_{Y'}`, is computed by the underived base
-change map `f^*g_*𝒪_{Y'} ⟶ g'_*(f')^*𝒪_{Y'}`: the derived direct images along the affine
-morphisms are computed by the underived ones on quasi-coherent modules placed in degree `0`, and
-`L(f')^*𝒪_{Y'} = (f')^*𝒪_{Y'}` because `𝒪_{Y'}` is flat.  The one remaining derived pullback,
-`Lf^*(g_*𝒪_{Y'})`, is computed by `f^*` exactly when `X` and `Y'` are Tor independent over `Y`,
-which is the input of the proof of Stacks 08IR.
+be a commutative square of algebraic spaces with `g` and `g'` affine. The base change map of the
+transposed square, `Lf^*Rg_*𝒪_{Y'} ⟶ Rg'_*L(f')^*𝒪_{Y'}`, is invertible as soon as the comparison
+`Lf^*(g_*𝒪_{Y'}) ⟶ f^*(g_*𝒪_{Y'})` and the underived base change map
+`f^*g_*𝒪_{Y'} ⟶ g'_*(f')^*𝒪_{Y'}` are.
 
 ## Main results
 
@@ -66,9 +67,6 @@ theorem isIso_map_eqToIso_left {T : Sort*} (Λ : T → (A ⥤ B')) {t₁ t₂ : 
 end DCAG.CategoryTheory.BaseChange
 
 universe u
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -131,13 +129,12 @@ theorem smallEtaleModuleKFlat_structureHomotopy (Y' : AlgebraicSpaces B S hS) :
   refine @smallEtaleModuleKFlat_of_isStrictlyLE B S hS Y'
     ((CochainComplex.singleFunctor _ 0).obj
       (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y'))) 0 inferInstance
-    (fun i => ?_)
+    (fun i ↦ ?_)
   by_cases h : i = 0
   · subst h
     exact DCAG.SheafOfModules.FlatRetract.isFlat_of_iso _
       (HomologicalComplex.singleObjXSelf _ _ _).symm
-      (DCAG.SheafOfModules.DerivedTensorProduct.isFlat_unit
-        (Y := smallEtaleRingedSite B S hS Y'.1 Y'.2))
+      (DCAG.SheafOfModules.isFlat_unit (smallEtaleRingedSite B S hS Y'.1 Y'.2).O)
   · exact isFlat_of_isZero B S hS (HomologicalComplex.isZero_single_obj_X _ _ _ _ h)
 
 /-- The unit of `AlgebraicGeometry.Space.derivedModulePushforward` is the unit of the total right
@@ -175,6 +172,33 @@ theorem isIso_totalRightDerivedUnit_app_structureHomotopy (hg : IsAffineHom B S 
   exact isIso_totalRightDerivedUnit_app_single B S hS g hg _
     (SheafOfModules.isQuasicoherentOnSite_unit _)
 
+/-- For `g' : X' ⟶ X` affine and `f' : X' ⟶ Y'`, the unit of the total right derived direct image
+along `g'` is invertible at the pullback of `𝒪_{Y'}[0]` along `f'`. -/
+private theorem isIso_totalRightDerivedUnit_app_pullback_structureHomotopy
+    (hg' : IsAffineHom B S hS g'.hom) :
+    IsIso (((pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS X')
+      (Y := smallEtaleRingedTopos B S hS X)
+      (smallEtaleRingedToposHom B S hS g')).totalRightDerivedUnit
+        DerivedCategory.Qh (sourceQuasiIso (smallEtaleRingedTopos B S hS X'))).app
+          ((smallEtalePullbackMapHomotopy B S hS f').obj (structureHomotopy B S hS Y'))) := by
+  let O' : Modules.{u, u} B S hS Y'.1 Y'.2 :=
+    SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y')
+  let F' := DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+    (X := smallEtaleRingedTopos B S hS X')
+    (Y := smallEtaleRingedTopos B S hS Y') (smallEtaleRingedToposHom B S hS f').toModulesHom
+  let P : Modules.{u, u} B S hS X'.1 X'.2 := F'.obj O'
+  have hP : P.IsQuasicoherentOnSite :=
+    SheafOfModules.IsQuasicoherentOnSite.of_iso
+      ((pullbackModulesIsoModulePullback B S hS f').app O').symm
+      (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f' O'
+        (SheafOfModules.isQuasicoherentOnSite_unit _))
+  let e : (smallEtalePullbackMapHomotopy B S hS f').obj (structureHomotopy B S hS Y') ≅
+      (HomotopyCategory.singleFunctor (Modules.{u, u} B S hS X'.1 X'.2) 0).obj P :=
+    (HomotopyCategory.quotient _ _).mapIso
+      ((HomologicalComplex.singleMapHomologicalComplex F' (ComplexShape.up ℤ) 0).app O')
+  exact @isIso_app_of_iso_of_isIso_app _ _ _ _ _ _ _ _ _ e
+    (isIso_totalRightDerivedUnit_app_single B S hS g' hg' P hP)
+
 /-- The base change map of the transposed square at `𝒪_{Y'}[0]`, read on the homotopy category,
 through the underived one.  For
 a commutative square `g' ≫ f = f' ≫ g` with `g` and `g'` affine, the base change map
@@ -193,46 +217,20 @@ theorem isIso_transposeBaseChangeMap_structureHomotopy_of_isIso (w : g' ≫ f = 
       (smallEtaleDerivedModulePullbackCompIso B S hS f' g ≪≫
         eqToIso (congrArg (fun f ↦ smallEtaleDerivedModulePullback B S hS f) w.symm))
       (DerivedCategory.Qh.obj (structureHomotopy B S hS Y'))) := by
-  let uf := (pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS Y')
-    (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS g)).totalRightDerivedUnit
-      DerivedCategory.Qh (sourceQuasiIso (smallEtaleRingedTopos B S hS Y'))
-  let uf' := (pushforwardOnHomotopy (X := smallEtaleRingedTopos B S hS X')
-    (Y := smallEtaleRingedTopos B S hS X)
-    (smallEtaleRingedToposHom B S hS g')).totalRightDerivedUnit
-      DerivedCategory.Qh (sourceQuasiIso (smallEtaleRingedTopos B S hS X'))
-  let O' : Modules.{u, u} B S hS Y'.1 Y'.2 :=
-    SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y')
-  have hO' : O'.IsQuasicoherentOnSite := SheafOfModules.isQuasicoherentOnSite_unit _
-  have h₁ : IsIso (uf.app (structureHomotopy B S hS Y')) :=
-    isIso_totalRightDerivedUnit_app_structureHomotopy B S hS g hg
+  have h₁ := isIso_totalRightDerivedUnit_app_structureHomotopy B S hS g hg
   have h₂ := isIso_smallEtaleDerivedModulePullbackComparison_app B S hS f'
     (structureHomotopy B S hS Y') (smallEtaleModuleKFlat_structureHomotopy B S hS Y')
-  let F' := DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
-    (X := smallEtaleRingedTopos B S hS X')
-    (Y := smallEtaleRingedTopos B S hS Y') (smallEtaleRingedToposHom B S hS f').toModulesHom
-  let P : Modules.{u, u} B S hS X'.1 X'.2 := F'.obj O'
-  have hP : P.IsQuasicoherentOnSite :=
-    SheafOfModules.IsQuasicoherentOnSite.of_iso
-      ((pullbackModulesIsoModulePullback B S hS f').app O').symm
-      (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f' O' hO')
-  have h₅ : IsIso (uf'.app ((smallEtalePullbackMapHomotopy B S hS f').obj
-      (structureHomotopy B S hS Y'))) := by
-    have h' := isIso_totalRightDerivedUnit_app_single B S hS g' hg' P hP
-    let e : (smallEtalePullbackMapHomotopy B S hS f').obj (structureHomotopy B S hS Y') ≅
-        (HomotopyCategory.singleFunctor (Modules.{u, u} B S hS X'.1 X'.2) 0).obj P :=
-      (HomotopyCategory.quotient _ _).mapIso
-        ((HomologicalComplex.singleMapHomologicalComplex F' (ComplexShape.up ℤ) 0).app O')
-    exact @isIso_app_of_iso_of_isIso_app _ _ _ _ _ _ uf' _ _ e h'
+  have h₅ := isIso_totalRightDerivedUnit_app_pullback_structureHomotopy B S hS f' g' hg'
   have h₄' := h₄
   unfold smallEtaleUnderivedBaseChangeMap at h₄'
   rw [smallEtaleUnderivedPullbackSquareIso_eq, smallEtaleUnderivedPullbackCongr] at h₄'
-  have key := DCAG.CategoryTheory.BaseChange.isIso_map_of_isIso_twoSquare_eq
+  exact DCAG.CategoryTheory.BaseChange.isIso_map_of_isIso_twoSquare_eq
     (smallEtaleMapHomotopyAdjunction B S hS g) (smallEtaleMapHomotopyAdjunction B S hS g')
     (smallEtaleDerivedModuleAdjunction B S hS g) (smallEtaleDerivedModuleAdjunction B S hS g')
     (smallEtaleDerivedModulePullbackComparison B S hS g)
     (smallEtaleDerivedModulePullbackComparison B S hS g')
     (smallEtaleDerivedModulePullbackComparison B S hS f)
-    (smallEtaleDerivedModulePullbackComparison B S hS f') uf uf'
+    (smallEtaleDerivedModulePullbackComparison B S hS f') _ _
     (fun f ↦ smallEtaleDerivedModulePullback B S hS f) (smallEtalePullbackMapHomotopy B S hS)
     (fun f ↦ smallEtaleDerivedModulePullbackComparison B S hS f) w.symm
     (smallEtaleDerivedModulePullbackCompIso B S hS g' f)
@@ -244,7 +242,6 @@ theorem isIso_transposeBaseChangeMap_structureHomotopy_of_isIso (w : g' ≫ f = 
     (smallEtaleDerivedModulePullbackCompIso_hom_app_comparison B S hS g' f)
     (smallEtaleDerivedModulePullbackCompIso_hom_app_comparison B S hS f' g)
     (structureHomotopy B S hS Y') h₁ h₂ h₃ h₄' h₅
-  exact key
 
 /-- **The base change map of the transposed square at `𝒪_{Y'}` through the underived one.**  For
 a commutative square `g' ≫ f = f' ≫ g` with `g` and `g'` affine, the base change map
@@ -281,7 +278,7 @@ theorem isIso_smallEtaleUnderivedBaseChangeMap_structureHomotopy (w : g' ≫ f =
   have := RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHomComp B S hS f' g)
   have := RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHomComp B S hS g' f)
   have hK := DCAG.CategoryTheory.BaseChange.isIso_map_mapHomotopyCategory_quotient_obj
-    (fun k : X' ⟶ Y => DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+    (fun k : X' ⟶ Y ↦ DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
         (X := smallEtaleRingedTopos B S hS X') (Y := smallEtaleRingedTopos B S hS Y)
         (smallEtaleRingedToposHom B S hS k).toModulesHom) w
     (RingedToposHom.pullbackAdjPushforwardModules (X := smallEtaleRingedTopos B S hS X)
@@ -293,7 +290,7 @@ theorem isIso_smallEtaleUnderivedBaseChangeMap_structureHomotopy (w : g' ≫ f =
     (RingedToposHom.pullbackModulesCompIso (smallEtaleRingedToposHom B S hS g')
         (smallEtaleRingedToposHom B S hS f)).symm (pullbackModulesCompTransport B S hS g' f)
     ((CochainComplex.singleFunctor _ 0).obj
-      (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X))) (fun n => by
+      (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X))) (fun n ↦ by
         by_cases hn : n = 0
         · subst hn
           have h' := isIso_smallEtaleModuleBaseChangeMap_of_isIso_moduleBaseChangeMap_app

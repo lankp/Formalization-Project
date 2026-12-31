@@ -2,38 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/InternalHomSheafUnitEvaluation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.InternalHom.InternalHomSheafAsSheafHom
 public import Preliminaries.CohomologyOfSheaves.InternalHom.InternalHomSheafFromStructureSheaf
-public import Preliminaries.ModulesOnSites.Sheaf.SheafHomPrecomposition
 
 /-!
-# The trivialised internal Hom sheaf, evaluated on a section
+# The internal Hom sheaf out of a trivial module on sections
 
-`DCAG.SheafOfModules.internalHomSheafIsoOfIsoUnit` identifies `Hom_{O_X}(F, G)` with `G` for `F`
-trivialised by an isomorphism `e : F ≅ O_X`. This file computes it on sections: **the
-identification evaluates a homomorphism at the image of the unit section.** A section of
-`Hom_{O_X}(F, G)` over `U` is a natural family of maps out of `F` restricted over `U`; the
-identification returns its value, at the identity object of the slice site, on `e.inv` of the unit
-section.
+Let `e : F ≅ O_X` be an isomorphism of modules on a ringed space. The isomorphism of the internal
+Hom sheaf of `F` and `G` with `G` sends a homomorphism to its value at the section `e⁻¹(1)`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.internalHomSheafIsoOfIsoUnit_hom_val_app`: the identification evaluates a
-  homomorphism at the image of the unit section.
-* `DCAG.SheafOfModules.over_val_app_id`: at the identity object of the slice site, a restricted
-  morphism acts as the morphism.
-* `DCAG.SheafOfModules.eqToHom_over_val_app`: a type-level transport of sections is the
-  sheaf-level transport applied.
-
-## Implementation notes
-
-The unit section is taken at the identity object of the slice site, where
-`AlgebraicGeometry.RingedSite.unitOverHomEquiv` reads a morphism off and where
-`DCAG.SheafOfModules.unitOverAddEquiv_symm_app_one_top` puts a section back.
+* `DCAG.SheafOfModules.internalHomSheafIsoOfIsoUnit_hom_val_app`: the statement above.
 
 ## References
 
@@ -54,10 +38,8 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   (G : SheafOfModules.{u} (structureSheaf Rc))
   {F : SheafOfModules.{u} (structureSheaf Rc)}
 
-/-- **The trivialised internal Hom sheaf evaluates a homomorphism at the image of the unit
-section.** For `e : F ≅ O_X` and a section `s` of `Hom_{O_X}(F, G)` over `U`, the section of `G`
-that `internalHomSheafIsoOfIsoUnit` attaches to `s` is the value of `s` on `e.inv` of the unit
-section, taken at the identity object of the slice site over `U`. -/
+/-- Let `e : F ≅ O_X`. The isomorphism of the internal Hom sheaf of `F` and `G` with `G` sends a
+homomorphism `s` over `U` to its value at the section `e⁻¹(1)` over `U`. -/
 theorem internalHomSheafIsoOfIsoUnit_hom_val_app
     (e : F ≅ SheafOfModules.unit (structureSheaf Rc)) (U : Opens ↥X)
     (s : (RingedSite.internalHomSheaf (ringedSite Rc) F G).val.obj (op U)) :
@@ -68,19 +50,18 @@ theorem internalHomSheafIsoOfIsoUnit_hom_val_app
   exact (AddEquiv.symm_apply_eq (unitOverAddEquiv Rc G U)).1
     (SheafHom.isPrecomp_precomp e.inv (internalHomSheafHom Rc F G) (unitSheafHom Rc G) U s)
 
-/-- **At the identity object of the slice site, the restriction of a morphism acts as the
-morphism.** -/
+/-- The restriction of a morphism to the slice site over `U` acts on the sections over `U` as the
+morphism. -/
 theorem over_val_app_id {F' G' : SheafOfModules.{u} (structureSheaf Rc)} (ψ : F' ⟶ G')
     (U : Opens ↥X) (m : (F'.over U).val.obj (op (Over.mk (𝟙 U)))) :
     (ψ.over U).val.app (op (Over.mk (𝟙 U))) m = ψ.val.app (op U) m := rfl
 
-/-- **A type-level transport of sections is the sheaf-level transport applied to the section.**
-For an equality `h : M = N` of sheaves of modules, transporting a section along the induced
-equality of section *types* agrees with applying the morphism `eqToHom h`. -/
+/-- For equal sheaves of modules `M` and `N`, the morphism `eqToHom` acts on sections by the
+equality of the types of sections. -/
 theorem eqToHom_over_val_app {M N : SheafOfModules.{u} (structureSheaf Rc)} (h : M = N)
     (U : Opens ↥X) (W : (CategoryTheory.Over U)ᵒᵖ) (z : (M.over U).val.obj W) :
     ((eqToHom h).over U).val.app W z =
-      eqToHom (congrArg (fun Z : SheafOfModules.{u} (structureSheaf Rc) =>
+      eqToHom (congrArg (fun Z : SheafOfModules.{u} (structureSheaf Rc) ↦
         (Z.over U).val.obj W) h) z := by
   subst h
   rfl

@@ -64,8 +64,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -209,8 +207,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -237,9 +233,9 @@ theorem isRelativelyPerfect_of_isQuasiPerfect
       RelativelyPerfect.IsRelativelyPerfect f E :=
   isRelativelyPerfect_of_isQuasiPerfect_of_isQcqsHom
     f
-    ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXqs
+    ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXqs
       hYqc f.hom,
-        isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2 hYqs
+        isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2 hYqs
           f.hom⟩ hXqc hEpc
             hEb hQ
 

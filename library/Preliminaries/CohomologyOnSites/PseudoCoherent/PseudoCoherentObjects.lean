@@ -2,60 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/PseudoCoherent/PseudoCoherentObjects.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Preliminaries.CohomologyOnSites.Slice.RestrictionOfComplexes
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.ConeOfAMorphism
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectComplexes
 import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Pseudo-coherent complexes on a ringed site
 
-Let `(C, O)` be a ringed site, let `E` be a complex of `O`-modules and fix `m : ℤ`. The complex
-`E` is *`m`-pseudo-coherent* when every object `U` of `C` admits a covering `{V → U}` such that
-over each `V` there is a strictly perfect complex `P` of `O|_V`-modules together with a map
-`α : P ⟶ E|_V` which is an isomorphism on cohomology in every degree `> m` and an epimorphism
-on cohomology in degree `m`. It is *pseudo-coherent* when it is `m`-pseudo-coherent for every
-`m`. An object of `D(O)` is (`m`-)pseudo-coherent when it is represented by an
-(`m`-)pseudo-coherent complex.
+Let `(C, O)` be a ringed site and `m` an integer. This file defines the `m`-pseudo-coherent
+complexes of `O`-modules and the `m`-pseudo-coherent objects of `D(O)`, and the pseudo-coherent
+ones, which are those for all `m`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.IsPseudoCoherentComplexFrom`: `m`-pseudo-coherence of a
-  complex of `O`-modules, part (1) of the source definition.
-* `AlgebraicGeometry.RingedSite.IsPseudoCoherentComplex`: pseudo-coherence of a complex of
-  `O`-modules, part (2).
-* `AlgebraicGeometry.RingedSite.IsPseudoCoherentFrom` and
-  `AlgebraicGeometry.RingedSite.IsPseudoCoherent`: the two clauses of part (3), the
-  corresponding properties of an object of `D(O)`.
+* `AlgebraicGeometry.RingedSite.IsPseudoCoherentComplexFrom`,
+  `AlgebraicGeometry.RingedSite.IsPseudoCoherentComplex`: for complexes.
+* `AlgebraicGeometry.RingedSite.IsPseudoCoherentFrom`,
+  `AlgebraicGeometry.RingedSite.IsPseudoCoherent`: for objects of `D(O)`.
 
 ## Implementation notes
 
-A covering family `{V → U}` is represented by a presieve on `U` whose generated sieve is a
-covering sieve, and the strictly perfect approximation is demanded on the arrows of that
-presieve. Strict perfectness is `IsStrictlyPerfect`, the predicate carrying Stacks 08FL, taken
-over the
-restricted structure sheaf `O|_V`; restriction of complexes is the degreewise
-`AlgebraicGeometry.RingedSite.restrictComplex`. No second notion of strict perfectness or of
-restriction is introduced.
-
-`IsStrictlyPerfect` carries the universe of the sections of the structure sheaf and that of
-the sections of the modules as independent parameters, and this file keeps both free, as it
-keeps free the universes of the objects and the morphisms of the site and of the derived
-category. The small étale ringed site of an algebraic space over `Scheme.{u}` has its
-structure rings in `Type u`, so a ring universe fixed at `Type` would not reach it.
-
-The two derived-category clauses ask for a representative in the strong sense of an
-isomorphism in `D(O)` with the image of a complex under the localisation functor, rather than
-merely for a quasi-isomorphic complex.
-
-The instances on the slices of the topology are hypothesised in `∀`-form over the objects of
-the site, since the predicates range over all objects of `C`; the local instances below make
-them available to instance search inside the statements.
+A covering is a presieve that generates a covering sieve. The universe of the modules is independent
+of that of the rings.
 
 ## References
 
@@ -65,6 +39,7 @@ them available to instance search inside the statements.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 universe u v w m d
 
@@ -77,52 +52,52 @@ variable [∀ U : X.C, HasWeakSheafify (X.J.over U) AddCommGrpCat.{w}]
 variable [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
 variable [∀ U : X.C, (X.J.over U).HasSheafCompose (forget₂ RingCat.{w} AddCommGrpCat.{w})]
 
-/-- **Stacks 08FT, part (1).** A complex `E` of `O`-modules is `m`-*pseudo-coherent* if every
-object `U` of the site admits a covering `{V → U}` over each member of which there are a
-strictly perfect complex `P` of `O|_V`-modules and a map `P ⟶ E|_V` inducing isomorphisms on
-cohomology in every degree `> m` and an epimorphism on cohomology in degree `m`. -/
+/-- **Tag 08FT, part (1).** A complex `E` of `O`-modules is `m`-*pseudo-coherent* if every object
+`U` has a covering by objects `V` with a strictly perfect complex `P` of `O|_V`-modules and a
+morphism `P ⟶ E|_V` that is an isomorphism on cohomology in the degrees `> m` and an epimorphism in
+the degree `m`. -/
 @[stacks 08FT "part (1)"]
 noncomputable def IsPseudoCoherentComplexFrom
-    (E : CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (E : CochainComplex (SheafOfModules.{m} (ringSheaf X.O)) ℤ)
     (m : ℤ) : Prop :=
   ∀ U : X.C, ∃ S : Presieve U, (Sieve.generate S ∈ X.J U) ∧
     ∀ ⦃V : X.C⦄ (f : V ⟶ U), S f →
       ∃ P : CochainComplex
-          (SheafOfModules.{m} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V)) ℤ,
-        IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V) P ∧
+          (SheafOfModules.{m} ((ringSheaf X.O).over V)) ℤ,
+        IsStrictlyPerfect ((ringSheaf X.O).over V) P ∧
         ∃ α : P ⟶ X.restrictComplex E V,
           (∀ j : ℤ, m < j → IsIso (HomologicalComplex.homologyMap α j)) ∧
           Epi (HomologicalComplex.homologyMap α m)
 
-/-- **Stacks 08FT, part (2).** A complex of `O`-modules is *pseudo-coherent* if it is
-`m`-pseudo-coherent for every integer `m`. -/
+/-- **Tag 08FT, part (2).** A complex is *pseudo-coherent* if it is `m`-pseudo-coherent for every
+`m`. -/
 @[stacks 08FT "part (2)"]
 noncomputable def IsPseudoCoherentComplex
-    (E : CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    (E : CochainComplex (SheafOfModules.{m} (ringSheaf X.O)) ℤ) :
     Prop :=
   ∀ m : ℤ, X.IsPseudoCoherentComplexFrom E m
 
 variable [HasSheafify X.J AddCommGrpCat.{m}]
 variable [X.J.WEqualsLocallyBijective AddCommGrpCat.{m}]
 
-/-- **Stacks 08FT, part (3), first clause.** An object of `D(O)` is `m`-*pseudo-coherent* if
-it is isomorphic to the image of an `m`-pseudo-coherent complex. -/
+/-- **Tag 08FT, part (3).** An object of `D(O)` is `m`-*pseudo-coherent* if an `m`-pseudo-coherent
+complex represents it. -/
 @[stacks 08FT "part (3), m-pseudo-coherent"]
 noncomputable def IsPseudoCoherentFrom
-    [HasDerivedCategory.{d} (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
-    (E : DerivedCategory (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+    [HasDerivedCategory.{d} (SheafOfModules.{m} (ringSheaf X.O))]
+    (E : DerivedCategory (SheafOfModules.{m} (ringSheaf X.O)))
     (m : ℤ) : Prop :=
-  ∃ K : CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ,
+  ∃ K : CochainComplex (SheafOfModules.{m} (ringSheaf X.O)) ℤ,
     X.IsPseudoCoherentComplexFrom K m ∧ Nonempty (DerivedCategory.Q.obj K ≅ E)
 
-/-- **Stacks 08FT, part (3), second clause.** An object of `D(O)` is *pseudo-coherent* if it
-is isomorphic to the image of a pseudo-coherent complex. -/
+/-- **Tag 08FT, part (3).** An object of `D(O)` is *pseudo-coherent* if a pseudo-coherent complex
+represents it. -/
 @[stacks 08FT "part (3), pseudo-coherent"]
 noncomputable def IsPseudoCoherent
-    [HasDerivedCategory.{d} (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
-    (E : DerivedCategory (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
+    [HasDerivedCategory.{d} (SheafOfModules.{m} (ringSheaf X.O))]
+    (E : DerivedCategory (SheafOfModules.{m} (ringSheaf X.O))) :
     Prop :=
-  ∃ K : CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ,
+  ∃ K : CochainComplex (SheafOfModules.{m} (ringSheaf X.O)) ℤ,
     X.IsPseudoCoherentComplex K ∧ Nonempty (DerivedCategory.Q.obj K ≅ E)
 
 end AlgebraicGeometry.RingedSite

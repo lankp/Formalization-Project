@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FiniteTypePoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -15,41 +16,23 @@ public import Mathlib.RingTheory.Spectrum.Prime.Topology
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Morphisms of finite type, and finite type points
+# Morphisms of finite type at a point, and finite type points
 
-A morphism of schemes is of finite type at a point if, on suitable affine open
-neighbourhoods of that point and its image, the induced ring homomorphism is of finite
-type. It is locally of finite type if this holds at every point, and it is of finite type
-if in addition it is quasi-compact. A point of a scheme is a *finite type point* when the
-canonical morphism from the spectrum of its residue field to the scheme is of finite type.
-
-A closed point is a finite type point, and on an affine scheme it is a maximal ideal whose
-residue field is a finite module. These are the three consequences of closedness that the
-converse direction of [Stacks, Tag 07YM] draws on: that tag asserts `(1) ⇒ (2)` only at a
-closed point, and uses closedness exactly to make the residue field finite over the ring.
-
-Mathlib's `AlgebraicGeometry.LocallyOfFiniteType` uses the equivalent affine-local
-characterization requiring finite type for every compatible pair of affine opens.
-Following Mathlib's convention, a morphism of finite type is represented by the two
-assumptions `AlgebraicGeometry.LocallyOfFiniteType` and `AlgebraicGeometry.QuasiCompact`
-rather than by a duplicate bundled predicate; the definition of a finite type point uses
-the same representation. The canonical morphism from a residue field is
-`AlgebraicGeometry.Scheme.fromSpecResidueField`.
+A morphism of schemes is of finite type at a point if the ring map induced on suitable affine open
+neighbourhoods of the point and of its image is of finite type. A point `s` of a scheme `S` is a
+*finite type point* if the morphism `Spec κ(s) ⟶ S` is of finite type. As in Mathlib, a morphism of
+finite type is one with the two properties `AlgebraicGeometry.LocallyOfFiniteType` and
+`AlgebraicGeometry.QuasiCompact`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.finiteTypeAt` says that a scheme morphism is of finite type at a
-  point.
-* `AlgebraicGeometry.LocallyOfFiniteType` (Mathlib) expresses that a morphism is locally
-  of finite type; together with `AlgebraicGeometry.QuasiCompact` it expresses finite type.
-* `AlgebraicGeometry.IsFiniteTypePoint` expresses that a point is a finite type point.
+* `AlgebraicGeometry.finiteTypeAt`: a morphism of schemes is of finite type at a point.
+* `AlgebraicGeometry.IsFiniteTypePoint`: a point is a finite type point.
 
 ## References
 
 * [Stacks Project, Tag 01T1](https://stacks.math.columbia.edu/tag/01T1)
 * [Stacks Project, Tag 02J1](https://stacks.math.columbia.edu/tag/02J1)
-* [Stacks Project, Tag 01TB](https://stacks.math.columbia.edu/tag/01TB)
-* [Stacks Project, Tag 07YM](https://stacks.math.columbia.edu/tag/07YM)
 -/
 
 @[expose] public section
@@ -67,9 +50,7 @@ def finiteTypeAt {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) : Prop :=
   ∃ (U : Y.affineOpens) (V : X.affineOpens) (_ : x ∈ V.1) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
     (f.appLE U V hVU).hom.FiniteType
 
-/-- A morphism locally of finite type is of finite type at every point: an affine open of the
-target around the image, and an affine open of the source inside its preimage around the point,
-exhibit the finite-type ring map. -/
+/-- A morphism locally of finite type is of finite type at every point. -/
 theorem finiteTypeAt_of_locallyOfFiniteType {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] (x : X) : finiteTypeAt f x := by
   obtain ⟨-, ⟨U, hU, rfl⟩, hxU, -⟩ :=

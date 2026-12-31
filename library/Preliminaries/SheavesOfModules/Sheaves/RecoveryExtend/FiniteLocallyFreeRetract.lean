@@ -2,59 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/RecoveryExtend/FiniteLocallyFreeRetract.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.Algebra.Module.Projective
-public import Mathlib.LinearAlgebra.Finsupp.VectorSpace
-public import Mathlib.RingTheory.LocalRing.Module
-public import Mathlib.Topology.Sheaves.Module
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
-public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.Topology.Sheaves.Sheafify
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyFreeRank
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
 public import Preliminaries.SheavesOfModules.LocallyFree
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
 
 /-!
-# Direct summands of finite locally free sheaves of modules
+# Direct summands of finite locally free modules
 
-On a ringed space whose structure-sheaf stalks are local rings, a direct summand of a finite
-locally free sheaf of modules is again finite locally free.
+## Main definitions
+
+* `DCAG.SheafOfModules.presentationOfRetractFree`: a presentation of a retract of a free module.
 
 ## Main results
 
-* `DCAG.SheafOfModules.isFiniteLocallyFree_of_retract`: a retract of a finite locally free
-  sheaf of modules is finite locally free when every stalk of the structure sheaf is a local
-  ring.
-* `DCAG.SheafOfModules.presentationOfRetractFree`: a retract of a free sheaf of modules is
-  presented by the complementary idempotent; with a finite index type that presentation is
-  finite, so such a retract is of finite presentation.
-
-## Implementation notes
-
-A direct summand is recorded by a categorical `Retract`, whose section followed by its
-retraction is the identity.
-
-Two models of the restriction of a sheaf of modules to an open set occur. A
-`SheafOfModules.LocalGeneratorsData` trivialises `F.over U` on the slice site over `U`, while
-`LocallyFreeRank.Trivialization`, and with it the stalk computation
-`LocallyFreeRank.Trivialization.stalk_linearEquiv_finsupp`, is stated for
-`LocallyFreeRank.restrictMod`, the pushforward along the open-inclusion functor
-`Opens U ⥤ Opens X`. `TopologicalSpace.Opens.sheafOfModulesEquivOver` is the equivalence
-between the two, and `SheafOfModules.mapFreeIso` carries free sheaves to free sheaves across
-it, so a trivialisation in the second model is built from a free presentation in the first by
-`trivializationOfFreeIso`. No comparison of ranks is needed, because the generators of a
-finite-type local generators datum are already indexed by a finite type.
-
-Scalars are a second bookkeeping layer: the stalk computation is over the stalk of the sheaf
-of commutative rings, whereas a sheaf of modules lives over the underlying sheaf of rings.
-The two stalks are identified by `SemilinearStalk.commStalkRingEquiv`, compatibly with the
-two actions by `SemilinearStalk.comm_smul_eq`, and a linear equivalence onto
-a free module is transported along that identification by `linearEquivOfRingEquiv`, which is
-pure module theory and mentions no sheaf.
+* `DCAG.SheafOfModules.isFiniteLocallyFree_of_retract`: on a space whose stalks are local rings, a
+  direct summand of a finite locally free module is finite locally free.
 
 ## References
 
@@ -69,8 +39,7 @@ universe u
 
 namespace DCAG.SheafOfModules
 
-/-- Transport of a linear equivalence onto a free module along a ring equivalence of the
-scalars whose two actions on the source agree. -/
+/-- An isomorphism with a free module along an isomorphism of the rings. -/
 private noncomputable def linearEquivOfRingEquiv
     {S K M ι : Type u} [Ring S] [Ring K] [AddCommGroup M] [Module S M] [Module K M]
     (eR : S ≃+* K) (hscalar : ∀ (s : S) (m : M), eR s • m = s • m)
@@ -99,10 +68,7 @@ private noncomputable def linearEquivOfRingEquiv
         simp }
   exact e'.trans (Finsupp.mapRange.linearEquiv (α := ι) ce)
 
-/-- A trivialisation of `F` on an open set where `F` is free: the isomorphism
-`free I ≅ F.over U` on the slice site over `U` is transported to the site `Opens U` by
-`TopologicalSpace.Opens.sheafOfModulesEquivOver`, which carries the free sheaf to the free
-sheaf on the same index type. -/
+/-- A trivialization of `F` over `U` from an isomorphism of its restriction with a free module. -/
 private noncomputable def trivializationOfFreeIso
     {X : TopCat.{u}} {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
     {F : _root_.SheafOfModules.{u} R} (U : Opens X) (I : Type u)
@@ -116,8 +82,8 @@ private noncomputable def trivializationOfFreeIso
       (show (U.sheafOfModulesEquivOver R).functor.obj (F.over U) ≅
         LocallyFreeRank.restrictMod X U R F from Iso.refl _)).symm
 
-/-- Where a sheaf of modules is free on an open set, its stalk is free on the same index
-type over the stalk of the sheaf of commutative rings. -/
+/-- If the restriction of a module to `U` is free on `I`, then so are its stalks at the points of
+`U`. -/
 private lemma exists_stalk_linearEquiv_of_freeIso
     {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
     (H : _root_.SheafOfModules.{u} (LocallyFreeRank.toRingSheaf X O))
@@ -129,7 +95,7 @@ private lemma exists_stalk_linearEquiv_of_freeIso
   LocallyFreeRank.Trivialization.stalk_linearEquiv_finsupp X O H x hx
     (trivializationOfFreeIso U I e)
 
-/-- The stalk maps of a retract of sheaves of modules split the stalk. -/
+/-- A retraction of modules is a retraction on stalks. -/
 private lemma stalkLMap_comp_eq_id
     {X : TopCat.{u}} {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
     {F H : _root_.SheafOfModules.{u} R}
@@ -152,7 +118,7 @@ private lemma stalkLMap_comp_eq_id
       ((PresheafOfModules.toPresheaf R.obj).obj F.val)) (x := m)
   exact hEval.symm.trans (hm.trans hId)
 
-/-- A retract of a free sheaf of modules is presented by the complementary idempotent. -/
+/-- A presentation of a retract of a free module. -/
 noncomputable def presentationOfRetractFree
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{u}} [HasSheafify J AddCommGrpCat.{u}]
@@ -172,8 +138,7 @@ noncomputable def presentationOfRetractFree
       (fun k _ m hm ↦ by
         rw [← Category.id_comp m, ← hir, Category.assoc, hm])
 
-/-- The presentation of a retract of a free sheaf of modules on a *finite* index type is
-finite: both its generators and its relations are indexed by that type. -/
+/-- The presentation of a retract of a finite free module is finite. -/
 instance presentationOfRetractFree_isFinite
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{u}} [HasSheafify J AddCommGrpCat.{u}]
@@ -184,7 +149,7 @@ instance presentationOfRetractFree_isFinite
   isFiniteType_generators := ⟨inferInstanceAs (Finite I)⟩
   isFiniteType_relations := ⟨inferInstanceAs (Finite I)⟩
 
-/-- A retract of a finite locally free sheaf of modules is finitely presented. -/
+/-- A retract of a finite locally free module is of finite presentation. -/
 private lemma isFinitePresentation_of_retract
     {X : TopCat.{u}} {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
     {F H : _root_.SheafOfModules.{u} R}
@@ -212,8 +177,25 @@ private lemma isFinitePresentation_of_retract
   have : Finite (q.generators j).I := (hqf.isFiniteType j).finite
   infer_instance
 
-/-- The stalk of a retract of a finite locally free sheaf of modules is a finite free module
-over the stalk of the underlying sheaf of rings. -/
+/-- A retract of a free module of finite rank over a local ring is free of finite rank. -/
+private lemma exists_free_of_retract {S M N ι : Type u} [CommRing S] [IsLocalRing S]
+    [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N] [Finite ι]
+    (e : M ≃ₗ[S] (ι →₀ S)) (i : N →ₗ[S] M) (r : M →ₗ[S] N) (h : r ∘ₗ i = LinearMap.id) :
+    ∃ n : ℕ, Nonempty (N ≃ₗ[S] (ULift.{u} (Fin n) →₀ S)) := by
+  let b := (Finsupp.basisSingleOne (R := S) (ι := ι)).map e.symm
+  have : Module.Free S M := Module.Free.of_basis b
+  have : Module.Finite S M := Module.Finite.of_basis b
+  have : Module.Flat S N := Module.Flat.of_retract i r h
+  have : Module.Finite S N := Module.Finite.of_surjective r fun y ↦
+    ⟨i y, LinearMap.congr_fun h y⟩
+  have : Module.Free S N := Module.free_of_flat_of_isLocalRing
+  let c := Module.Free.chooseBasis S N
+  have : Finite (Module.Free.ChooseBasisIndex S N) := Module.Finite.finite_basis c
+  let _ : Fintype (Module.Free.ChooseBasisIndex S N) := Fintype.ofFinite _
+  exact ⟨_, ⟨c.repr.trans ((Finsupp.domLCongr (Fintype.equivFin _)).trans
+    (Finsupp.domLCongr Equiv.ulift.symm))⟩⟩
+
+/-- The stalks of a retract of a finite locally free module are free of finite rank. -/
 private lemma exists_free_stalk_of_retract
     {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
     {F H : _root_.SheafOfModules.{u} (LocallyFreeRank.toRingSheaf X O)}
@@ -227,7 +209,6 @@ private lemma exists_free_stalk_of_retract
           (LocallyFreeRank.toRingSheaf X O).obj x)]
         (ULift.{u} (Fin n) →₀ ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
           (LocallyFreeRank.toRingSheaf X O).obj x))) := by
-  classical
   let S := ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
     (LocallyFreeRank.toRingSheaf X O).obj x)
   let K := ToType (TopCat.Presheaf.stalk O.obj x)
@@ -243,38 +224,17 @@ private lemma exists_free_stalk_of_retract
   have hiso : IsIso (q.generators j).π := hq.isIso j
   obtain ⟨eH⟩ := exists_stalk_linearEquiv_of_freeIso O H (q.X j) (q.generators j).I
     (asIso (q.generators j).π) x hxj
-  have eH' : ToType (TopCat.Presheaf.stalk H.val.presheaf x) ≃ₗ[S]
+  have e : ToType (TopCat.Presheaf.stalk H.val.presheaf x) ≃ₗ[S]
       ((q.generators j).I →₀ S) :=
-    linearEquivOfRingEquiv eR
-      (fun s m ↦ SemilinearStalk.comm_smul_eq O.obj x H.val s m) eH
-  let bH := (Finsupp.basisSingleOne (R := S) (ι := (q.generators j).I)).map eH'.symm
-  have : Module.Free S (ToType (TopCat.Presheaf.stalk H.val.presheaf x)) :=
-    Module.Free.of_basis bH
-  have : Module.Finite S (ToType (TopCat.Presheaf.stalk H.val.presheaf x)) :=
-    Module.Finite.of_basis bH
-  let iS := LocallyFreeRank.stalkLMap i.val x
-  let rS := LocallyFreeRank.stalkLMap r.val x
-  have hsplit : rS.comp iS = LinearMap.id := stalkLMap_comp_eq_id i r hir x
-  have hsurj : Function.Surjective rS := fun y ↦
-    ⟨iS y, congrArg (fun f : _ →ₗ[S] _ ↦ f y) hsplit⟩
-  have : Module.Projective S (ToType (TopCat.Presheaf.stalk F.val.presheaf x)) :=
-    Module.Projective.of_split iS rS hsplit
-  have : Module.Flat S (ToType (TopCat.Presheaf.stalk F.val.presheaf x)) :=
-    Module.Flat.of_retract iS rS hsplit
-  have : Module.Finite S (ToType (TopCat.Presheaf.stalk F.val.presheaf x)) :=
-    Module.Finite.of_surjective rS hsurj
-  have : Module.Free S (ToType (TopCat.Presheaf.stalk F.val.presheaf x)) :=
-    Module.free_of_flat_of_isLocalRing
-  let b := Module.Free.chooseBasis S (ToType (TopCat.Presheaf.stalk F.val.presheaf x))
-  have : Finite (Module.Free.ChooseBasisIndex S
-      (ToType (TopCat.Presheaf.stalk F.val.presheaf x))) := Module.Finite.finite_basis b
-  let _ : Fintype (Module.Free.ChooseBasisIndex S
-    (ToType (TopCat.Presheaf.stalk F.val.presheaf x))) := Fintype.ofFinite _
-  exact ⟨_, ⟨b.repr.trans ((Finsupp.domLCongr (Fintype.equivFin _)).trans
-    (Finsupp.domLCongr Equiv.ulift.symm))⟩⟩
+    linearEquivOfRingEquiv eR (fun s m ↦ SemilinearStalk.comm_smul_eq O.obj x H.val s m) eH
+  let i' := LocallyFreeRank.stalkLMap i.val x
+  let r' := LocallyFreeRank.stalkLMap r.val x
+  have h : r'.comp i' = LinearMap.id := stalkLMap_comp_eq_id i r hir x
+  exact exists_free_of_retract e i' r' h
 
-/-- Pushing the canonical generating sections of a free sheaf of modules along an isomorphism
-gives generating sections whose own projection is an isomorphism. -/
+
+
+/-- The generating sections that an isomorphism `free I ≅ F` gives are a basis. -/
 private lemma isIso_ofEpi_free_generatingSections_π
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
     [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -286,8 +246,8 @@ private lemma isIso_ofEpi_free_generatingSections_π
   rw [_root_.SheafOfModules.GeneratingSections.ofEpi_π]
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ h₁ ‹IsIso p›
 
-/-- Pushing the canonical generating sections of a free sheaf of modules on a finite index type
-along an epimorphism gives generating sections of finite type. -/
+/-- The generating sections that an epimorphism from a finite free module gives are finitely many.
+-/
 private lemma isFiniteType_ofEpi_free_generatingSections
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
     [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -296,7 +256,7 @@ private lemma isFiniteType_ofEpi_free_generatingSections
     ((_root_.SheafOfModules.free.generatingSections I).ofEpi p).IsFiniteType :=
   ⟨inferInstanceAs (Finite I)⟩
 
-/-- The local generators datum assembled from free charts around every point. -/
+/-- Local generators from bases near every point. -/
 private noncomputable def freeChartsData
     {X : TopCat.{u}} {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
     (F : _root_.SheafOfModules.{u} R) (U : X → Opens X) (n : X → ℕ)
@@ -311,8 +271,7 @@ private noncomputable def freeChartsData
     (_root_.SheafOfModules.free.generatingSections
       (ULift.{u} (Fin (n x)))).ofEpi (he x).some.inv
 
-/-- A sheaf of modules that is free of finite rank on an open neighbourhood of every point is
-finite locally free. -/
+/-- A module that has a finite basis near every point is finite locally free. -/
 private lemma isFiniteLocallyFree_of_free_charts
     {X : TopCat.{u}} {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
     (F : _root_.SheafOfModules.{u} R) (U : X → Opens X) (n : X → ℕ)
@@ -325,8 +284,8 @@ private lemma isFiniteLocallyFree_of_free_charts
       { isIso := fun x ↦ isIso_ofEpi_free_generatingSections_π _ (he x).some.inv },
       { isFiniteType := fun x ↦ isFiniteType_ofEpi_free_generatingSections _ (he x).some.inv }⟩
 
-/-- **Stacks Project, Tag 0BCI.** A direct summand of a finite locally free sheaf of modules
-on a ringed space whose structure-sheaf stalks are local rings is finite locally free. -/
+/-- On a space whose stalks are local rings, a direct summand of a finite locally free module is
+finite locally free. -/
 @[stacks 0BCI, sga "6 I 2.15.1" "ringed space case"]
 theorem isFiniteLocallyFree_of_retract
     {X : TopCat.{u}} {O : TopCat.Sheaf CommRingCat.{u} X}

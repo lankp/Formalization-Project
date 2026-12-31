@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineQcohPushforward/Colimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -14,48 +15,19 @@ public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
 /-!
 # Quasi-coherent modules are closed under colimits
 
-Let `X` be a scheme.  This file proves that the quasi-coherent `𝒪_X`-modules are closed under
-colimits of any shape `K` for which the categories of modules over the rings of sections of the
-affine opens of `X` have colimits of shape `K`.  In particular a cokernel of a morphism of
-quasi-coherent modules is quasi-coherent, and a coproduct of quasi-coherent modules is
-quasi-coherent.
+A colimit of quasi-coherent modules on a scheme is quasi-coherent, for every shape `K` for which the
+categories of modules over rings have colimits.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_of_isColimit_spec` is the
-  affine case over a spectrum.
-* `DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_of_restrict_affineOpens` is
-  the locality of quasi-coherence in the form needed here.
-* `DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_of_isColimit`: the point of a
-  colimit cocone of quasi-coherent modules on an arbitrary scheme is quasi-coherent, recorded
-  also as the instance
-  `DCAG.AlgebraicGeometry.QuasicoherentColimits.isClosedUnderColimitsOfShape`.
-* `DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel` and
-  `DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_sigma` are the two
-  specializations that the quasi-coherence theory of a sheaf of algebras uses.
+* `DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_of_isColimit`, with the instances
+  `isClosedUnderColimitsOfShape`, `isQuasicoherent_cokernel` and `isQuasicoherent_sigma`
+* `DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_of_restrict_affineOpens`: a module
+  is quasi-coherent if its restrictions to the affine opens are.
 
-## Implementation notes
+## References
 
-The affine case is the whole content, and it is a formal consequence of the structure of
-`AlgebraicGeometry.tildeEquiv`.  Quasi-coherence on `Spec R` is the essential image of `~` by
-`AlgebraicGeometry.essImage_tilde`, so `tildeEquiv` identifies `ModuleCat R` with the full
-subcategory of quasi-coherent modules; a diagram of quasi-coherent modules is therefore
-isomorphic to `G ⋙ tilde.functor R` for a diagram `G` of modules, and `~`, being a left
-adjoint, carries a colimit of `G` to a colimit of that diagram.  The resulting colimit is in
-the image of `~`, hence quasi-coherent.
-
-The passage from the affine case to an arbitrary scheme uses that `restrictFunctor` is a left
-adjoint, hence preserves colimits, together with the locality of quasi-coherence.  The locality
-statement in the form needed here is assembled from
-`DCAG.AlgebraicGeometry.AffinePushforward.isQuasicoherent_of_presentations` and
-`DCAG.AlgebraicGeometry.AffinePushforward.nonempty_presentation_of_isoSpec`: the former wants
-presentations of the restrictions of the module to the members of an open covering, and on an
-affine open the latter manufactures one out of quasi-coherence.
-
-No hypothesis of the form `HasColimitsOfShape K X.Modules` is imposed; the statements are about
-a colimit cocone that is given, or about `colimit` under a `HasColimit` hypothesis.  What is
-assumed is `HasColimitsOfShape K (ModuleCat R)` for the rings `R` that occur, which for the two
-shapes used downstream, `WalkingParallelPair` and `Discrete I` with `I : Type u`, is automatic.
+* [Stacks Project, Tag 01ID](https://stacks.math.columbia.edu/tag/01ID)
 -/
 
 @[expose] public section
@@ -165,7 +137,7 @@ end Scheme
 /-! ### The two specializations -/
 
 /-- A cokernel of a morphism of quasi-coherent modules is quasi-coherent. -/
-@[stacks 01LB "cokernel"]
+@[stacks 01IC "cokernel, for every scheme", ega "I 4.1.1" "cokernel", stacks 01LB "cokernel"]
 instance isQuasicoherent_cokernel {X : Scheme.{u}} {M N : X.Modules} (φ : M ⟶ N)
     [M.IsQuasicoherent] [N.IsQuasicoherent] : (cokernel φ).IsQuasicoherent :=
   isQuasicoherent_colimit (parallelPair φ 0) fun k ↦ by
@@ -181,5 +153,3 @@ instance isQuasicoherent_sigma {X : Scheme.{u}} {I : Type u} (M : I → X.Module
     (inferInstance : (M i.as).IsQuasicoherent)
 
 end DCAG.AlgebraicGeometry.QuasicoherentColimits
-
-end

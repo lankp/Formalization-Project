@@ -2,78 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/ExactPushforwardCounit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnconditional
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.PullbackPushforwardAdjunction
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.FiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
+public import Preliminaries.MoreOnAlgebra.KFlat.Iso
 public import Preliminaries.SheavesOfModules.ClosedImmersion.DerivedPushforwardComparison
+public import Preliminaries.SheavesOnSpaces.RingedSpace.StalkModulePullback
 
 /-!
-# The derived counit of `Lf^* ⊣ Rf_*` when pushforward is exact
+# The derived pushforward along a morphism with exact pushforward
 
-Let `f : X ⟶ Y` be a morphism of ringed spaces whose pushforward of sheaves of modules is
-exact — the case of a closed immersion, Tag 08KS.  The derived adjunction
-`Lf^* ⊣ Rf_*` of Tag 079W is built by Maltsiniotis' theorem out of the homotopy-category
-adjunction, so its counit is a right-derived descent and is described only through the
-factorization `derivedAdjunction_counit_fac`, which computes not the counit but the counit
-precomposed with the derived pullback of the comparison `Qh ∘ f_* ⟶ Rf_* ∘ Qh`.
-
-This file removes that precomposition.  When `f_*` is exact the comparison is invertible at
-*every* object of the homotopy category, not merely at the K-injective ones, so the
-factorization can be solved and the derived counit is computed at every object of the form
-`Qh.obj K`.
-
-## Main definitions
-
-There are no new definitions.
+Let `f : X ⟶ Y` be a morphism of ringed spaces whose pushforward of sheaves of modules is exact.
+Then `Rf_*` is computed by `f_*` on every complex.
 
 ## Main results
 
-* `DCAG.Cohomology.ExactPushforwardAdjunction.isIso_derivedPushforwardUnit_app`: for an exact
-  pushforward the comparison `Qh (f_* K) ⟶ Rf_* (Qh K)` is invertible at every object of the
-  homotopy category.
-
-## Implementation notes
-
-*Why exactness makes the comparison invertible everywhere.*  Invertibility of
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardUnit` is known
-only on K-injective complexes, by
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces`'s
-`isIso_derivedPushforwardUnit_app_of_isKInjective`,
-which is what a right derived functor computed by K-injective resolutions gives.  For an exact
-functor there is a second model of the total right derived functor, the functor
-`Functor.mapDerivedCategory` it induces on derived categories directly, and
-`DCAG.ClosedImmersion.mapDerivedCategoryIsoTotalRightDerived_fac_app` exhibits the comparison
-of the chosen model as a composite of two components of isomorphisms of functors.  No resolution
-of `K` is involved, so no hypothesis on `K` survives.
-
-*Why this is stated at `Qh.obj K` and not at a general object.*  Every object of the derived
-category is isomorphic to `Qh.obj K` for some `K`, `DerivedCategory.Qh` being a localization
-functor, and the counit is natural; but the isomorphism is not canonical, so a statement at a
-general object would have to quantify over a chosen representative.  The form below is the one
-`derivedAdjunction_counit_fac` has and the one consumers that start from a cochain complex
-need.
-
-*What this does not do.*  It computes the derived counit in terms of the *underived* counit of
-`f^* ⊣ f_*` and the derived pullback comparison.  Carrying that computation through a stalk
-functor needs the compatibility of the stalk formula for an underived pullback
-(`DCAG.ModuleSkyscraper.pullbackStalkIso`) with the underived counit.  That compatibility is
-`DCAG.ModuleSkyscraper.extendScalars_map_pushStalkMap_comp_counit`, the mate of the stalk
-formula of Tag 0098 under `f^* ⊣ f_*`: its right-hand side is `pullbackStalkIso` followed by the
-stalk of the counit, which is exactly the composite this computation meets.  It is not reached by
-unfolding `pullbackStalkIso`, which is constructed by conjugating
-`DCAG.ModuleSkyscraper.pushSkyIso` across the two *skyscraper* adjunctions, so nothing in that
-construction mentions `RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction`; the mate
-lemma supplies it instead.  What carrying the computation to the derived category still needs is
-the derived counit of an exact pushforward, computed here, together with the derived form of the
-stalk of a pushforward, `AlgebraicGeometry.derivedPushStalkFunctorIso`.
+* `DCAG.Cohomology.ExactPushforwardAdjunction.isIso_derivedPushforwardUnit_app`: the comparison
+  `f_* K ⟶ Rf_* K` is an isomorphism.
 
 ## References
 
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
 * [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
-* [Stacks Project, Tag 0E2K](https://stacks.math.columbia.edu/tag/0E2K)
 -/
 
 @[expose] public section
@@ -92,19 +47,8 @@ attribute [local instance] HasDerivedCategory.standard
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [PreservesFiniteColimits (modulePushforward f)]
 
-/-- **For an exact pushforward the derived-pushforward comparison is invertible everywhere.**
-The canonical map `Qh (f_* K) ⟶ Rf_* (Qh K)` out of the homotopy category is an isomorphism at
-every object `K`, with no K-injectivity hypothesis.
-
-The functor `(f_*).mapDerivedCategory` induced on derived categories is a second model of the
-same total right derived functor, and
-`DCAG.ClosedImmersion.mapDerivedCategoryIsoTotalRightDerived_fac_app` writes the comparison of
-the chosen model as the composite of a component of `Functor.mapDerivedCategoryFactorsh` with a
-component of the comparison of the two models.  Both are components of isomorphisms of
-functors.
-
-It is an instance so that `CategoryTheory.inv` of the derived pullback of the comparison
-elaborates in the statement of `derivedAdjunction_counit_app_eq`. -/
+/-- If the pushforward of sheaves of modules along `f` is exact, then the comparison
+`f_* K ⟶ Rf_* K` is an isomorphism for every complex `K`. -/
 instance isIso_derivedPushforwardUnit_app
     (K : HomotopyCategory (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) :
     IsIso ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardUnit f).app K) := by

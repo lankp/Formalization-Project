@@ -7,6 +7,8 @@ module
 
 public import TriangulatedCategories.Generation.CompactObjects
 public import TriangulatedCategories.WeakApproximability.GeneratorBridge
+import TriangulatedCategories.Basic
+import TriangulatedCategories.WeakApproximability.Characterizations
 
 /-!
 # The localizing closure and zero detection
@@ -54,31 +56,35 @@ variable (P : CategoryTheory.ObjectProperty C)
 
 /-- A class `P` of objects is contained in its localizing closure. -/
 lemma le_localizingClosure : P ≤ localizingClosure.{w} P :=
-  fun _ hX _ _ _ _ hPQ ↦ hPQ _ hX
+  fun _ hX ↦ localizingClosure_iff.2 fun _ _ _ _ hPQ ↦ hPQ _ hX
 
 /-- `localizingClosure P` lies in every localizing property containing `P`. -/
 lemma localizingClosure_le (Q : CategoryTheory.ObjectProperty C) [Q.IsTriangulated]
     [Q.IsClosedUnderIsomorphisms] [∀ (J : Type w), Q.IsClosedUnderColimitsOfShape (Discrete J)]
     (hPQ : P ≤ Q) : localizingClosure.{w} P ≤ Q :=
-  fun _ hX ↦ hX Q inferInstance inferInstance (fun _ ↦ inferInstance) hPQ
+  fun _ hX ↦ localizingClosure_iff.1 hX Q inferInstance inferInstance (fun _ ↦ inferInstance) hPQ
 
 instance : (localizingClosure.{w} P).IsClosedUnderIsomorphisms where
-  of_iso e hX Q hQ hQiso hQcolim hPQ := Q.prop_of_iso e (hX Q hQ hQiso hQcolim hPQ)
+  of_iso e hX := localizingClosure_iff.2 fun Q hQ hQiso hQcolim hPQ ↦
+    Q.prop_of_iso e (localizingClosure_iff.1 hX Q hQ hQiso hQcolim hPQ)
 
 instance (J : Type w) : (localizingClosure.{w} P).IsClosedUnderColimitsOfShape (Discrete J) where
   colimitsOfShape_le := by
-    rintro X ⟨h⟩ Q hQ hQiso hQcolim hPQ
-    exact Q.prop_of_isColimit h.isColimit (fun j ↦ h.prop_diag_obj j Q hQ hQiso hQcolim hPQ)
+    rintro X ⟨h⟩
+    exact localizingClosure_iff.2 fun Q hQ hQiso hQcolim hPQ ↦ Q.prop_of_isColimit h.isColimit
+      fun j ↦ localizingClosure_iff.1 (h.prop_diag_obj j) Q hQ hQiso hQcolim hPQ
 
 instance : (localizingClosure.{w} P).IsTriangulated where
-  exists_zero := ⟨0, isZero_zero C, fun Q hQ hQiso _ _ ↦ by
+  exists_zero := ⟨0, isZero_zero C, localizingClosure_iff.2 fun Q hQ hQiso _ _ ↦ by
     obtain ⟨Z, hZ, hQZ⟩ := hQ.exists_zero
     exact Q.prop_of_iso (hZ.iso (isZero_zero C)) hQZ⟩
-  isStableUnderShiftBy n := ⟨fun X hX Q hQ hQiso hQcolim hPQ ↦
-    Q.le_shift n X (hX Q hQ hQiso hQcolim hPQ)⟩
-  ext₂' T hT h₁ h₃ := ⟨T.obj₂, fun Q hQ hQiso hQcolim hPQ ↦ by
-    have h := Q.ext_of_isTriangulatedClosed₂' T hT (h₁ Q hQ hQiso hQcolim hPQ)
-      (h₃ Q hQ hQiso hQcolim hPQ)
+  isStableUnderShiftBy n := ⟨fun X hX ↦ localizingClosure_iff.2
+    fun Q hQ hQiso hQcolim hPQ ↦
+      Q.le_shift n X (localizingClosure_iff.1 hX Q hQ hQiso hQcolim hPQ)⟩
+  ext₂' T hT h₁ h₃ := ⟨T.obj₂, localizingClosure_iff.2 fun Q hQ hQiso hQcolim hPQ ↦ by
+    have h := Q.ext_of_isTriangulatedClosed₂' T hT
+      (localizingClosure_iff.1 h₁ Q hQ hQiso hQcolim hPQ)
+      (localizingClosure_iff.1 h₃ Q hQ hQiso hQcolim hPQ)
     rwa [Q.isoClosure_eq_self] at h, ⟨Iso.refl _⟩⟩
 
 /-- `P` generates by shifts, cones and `w`-small coproducts (`⟨P⟩‾ = T`, in the
@@ -90,10 +96,11 @@ lemma isLocalizingGenerator_iff_localizingClosure_eq_top :
   · intro h
     ext X
     simp only [Pi.top_apply, Prop.top_eq_true, iff_true]
-    exact fun Q hQ hQiso hQcolim hPQ ↦ h Q hQ hQiso hQcolim hPQ X
-  · intro h Q hQ hQiso hQcolim hPQ X
+    exact localizingClosure_iff.2 fun Q hQ hQiso hQcolim hPQ ↦
+      isLocalizingGenerator_iff.1 h Q hQ hQiso hQcolim hPQ X
+  · refine fun h ↦ isLocalizingGenerator_iff.2 fun Q hQ hQiso hQcolim hPQ X ↦ ?_
     have hX : localizingClosure.{w} P X := by rw [h]; trivial
-    exact hX Q hQ hQiso hQcolim hPQ
+    exact localizingClosure_iff.1 hX Q hQ hQiso hQcolim hPQ
 
 end ObjectProperty
 
@@ -105,7 +112,7 @@ closure of `G`. -/
 theorem isZeroDetecting_of_isLocalizingGenerator {G : C}
     (hL : ObjectProperty.IsLocalizingGenerator.{w} (ObjectProperty.singleton G)) :
     IsZeroDetecting G := by
-  intro E hE
+  refine isZeroDetecting_iff.2 fun {E} hE ↦ ?_
   have hL' : ObjectProperty.IsLocalizingGenerator.{w}
       ((ObjectProperty.singleton G).shiftClosure ℤ) :=
     hL.mono ((ObjectProperty.singleton G).le_shiftClosure (A := ℤ))

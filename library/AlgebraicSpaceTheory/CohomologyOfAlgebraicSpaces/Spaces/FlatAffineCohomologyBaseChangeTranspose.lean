@@ -2,52 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatAffineCohomologyBaseChangeTranspose.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeBLinear
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeCanonical
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeIso
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeUnitEquation
 public import Preliminaries.MoreOnAlgebra.CompositeCollapseComparison
 
 /-!
-# The transpose of the affine base change isomorphism
-
-For a cartesian square
-
-```
-X' --g'--> X
- |         |
- f'        f
- v         v
-Y' --g-->  Y
-```
-
-with `Y = Spec(A)` and `Y' = Spec(B)` affine and `g` flat, this file computes the chosen
-isomorphism `AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyBaseChangeIso` on the
-pure tensors `h ⊗ 1`, that is, its transpose across the adjunction between extension and
-restriction of scalars.
-
-## Main results
-
-* `AlgebraicGeometry.Space.BaseChangeDiagram.naturalCohomologyPushforwardIso_eq`: the two
-  spellings of the Leray collapse `H^i(X', 𝓕') ≅ H^i(X, g'_*𝓕')` agree.
-* `AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyPullbackOverBase_hom_apply`: the
-  pullback map on cohomology, read over `A`, on an element.
-* `AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyBaseChangeIso_hom_tmul_one`: the
-  value of the chosen isomorphism at `h ⊗ 1` is the pullback map on cohomology at `h`.
-* `AlgebraicGeometry.Space.BaseChangeDiagram.baseChartBaseRingHom_algebraMap`: the coordinate-ring
-  map `A ⟶ B` of the two charts agrees with the comparison `Γ(Y, 𝒪_Y) ⟶ Γ(Y', 𝒪_{Y'})`.
+# The flat base change isomorphism on the elements `h ⊗ 1`
 
 ## References
 
 * [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
-* [Stacks Project, Tag 073J](https://stacks.math.columbia.edu/tag/073J)
-* [Stacks Project, Tag 0732](https://stacks.math.columbia.edu/tag/0732)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
 open DCAG.Cohomology.SiteModules
@@ -57,8 +30,6 @@ open DCAG.TensorByBaseModule hiding ringSheaf
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
-
-noncomputable section
 
 universe u v
 
@@ -70,37 +41,11 @@ namespace BaseChangeDiagram
 
 variable (D : BaseChangeDiagram B S hS)
 
-/-! ### The two spellings of the collapse -/
-
-/-- For `g` flat and `Y`, `Y'` affine, the two spellings of the Leray collapse
-`H^i(X', 𝓕') ≅ H^i(X, g'_*𝓕')` agree:
-`AlgebraicGeometry.Space.BaseChangeDiagram.naturalCohomologyPushforwardIso`, built from
-`DCAG.RightDerivedComp.objIso`, equals
-`AlgebraicGeometry.Space.BaseChangeDiagram.cohomologyPushforwardIso`, built from
-`DCAG.RightDerivedComp.objIsoOfAcyclicImage`. -/
-theorem naturalCohomologyPushforwardIso_eq (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ) :
-    D.naturalCohomologyPushforwardIso hg hY hY' i = D.cohomologyPushforwardIso hg hY hY' i := by
-  have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have := enoughInjectives_modules B S hS D.X.1 D.X.2
-  have := preservesInjectiveObjects_modulePushforward_of_isFlat B S hS D.g' (D.isFlat_g' hg)
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.X.1 D.X.2
-  refine congrArg (fun e =>
-    ((derivedGlobalSectionsPushforwardIso B S hS D.g' i).app D.pulledBack).symm ≪≫ e) ?_
-  exact DCAG.RightDerivedComp.objIso_eq_objIsoOfAcyclicImage
-    (modulePushforward B S hS D.g')
-    (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O))
-    (fun n hn => D.isZero_rightDerived_pushforward_pulledBack
-      (D.relativelyRepresentable_g' hY hY') (D.isAffineHom_g' hY hY') n hn)
-    (acyclicPushforwardOfInjective_of_isFlat B S hS D.g' (D.isFlat_g' hg)) i
 
 /-! ### The pullback map on cohomology, on elements -/
 
-/-- The pullback map `AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyPullbackOverBase`,
-read over `A`, sends `h` to the derived global sections of the unit of `(g')^* ⊣ g'_*` applied to
-`h`, followed by the inverse of the collapse `H^i(X', 𝓕') ≅ H^i(X, g'_*𝓕')` and by the
-reassociation of the two restrictions of scalars. -/
+/-- The pullback `H^i(X, 𝓕) ⟶ H^i(X', 𝓕')` is induced by the unit `𝓕 ⟶ g'_* 𝓕'`, followed by
+`H^i(X, g'_* 𝓕') ≅ H^i(X', 𝓕')`. -/
 theorem affineCohomologyPullbackOverBase_hom_apply (hg : IsFlat B S hS D.g.hom)
     (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ)
     (h : have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
@@ -131,17 +76,13 @@ theorem affineCohomologyPullbackOverBase_hom_apply (hg : IsFlat B S hS D.g.hom)
   rw [cohomologyPullbackMap_eq] at hdef
   exact (DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hdef) h).symm
 
-/-! ### The transpose of the chosen isomorphism -/
+/-! ### The isomorphism on the elements `h ⊗ 1` -/
 
 variable (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom]
   (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom]
 
-/-- For `g` flat, `f` quasi-compact and quasi-separated, and affine charts `V₀`, `V₀'` of `Y`,
-`Y'`, the chosen `A`-linear isomorphism
-`AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyBaseChangeIso` sends `h ⊗ 1` to
-`H^i(X, −)` of the unit of `(g')^* ⊣ g'_*` at `h`, followed by the inverse of the collapse and by
-the reassociation of the restrictions of scalars. -/
-theorem affineCohomologyBaseChangeIso_hom_tmul_one (hZ : B.Contains (⊤_ Scheme.{u}))
+/-- The isomorphism `H^i(X, 𝓕) ⊗_A B ≅ H^i(X', 𝓕')` takes `h ⊗ 1` to the pullback of `h`. -/
+theorem affineCohomologyBaseChangeIso_hom_tmul_one
     (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
     (hqs : IsQuasiSeparated B S hS D.f.hom)
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ)
@@ -151,7 +92,7 @@ theorem affineCohomologyBaseChangeIso_hom_tmul_one (hZ : B.Contains (⊤_ Scheme
     have := enoughInjectives_modules B S hS D.X.1 D.X.2
     letI hY : IsAffineSpace B S hS D.Y.1 := isAffineSpace_of_isIso_chart B S hS D.Y V₀
     letI hY' : IsAffineSpace B S hS D.Y'.1 := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
-    (D.affineCohomologyBaseChangeIso hZ hg hqc hqs V₀ V₀' i).hom.hom
+    (D.affineCohomologyBaseChangeIso hg hqc hqs V₀ V₀' i).hom.hom
         (h ⊗ₜ[baseChartRing B S hS D.Y V₀] (1 : baseChartRing B S hS D.Y' V₀')) =
       (D.restrictScalarsSquareIso.hom.app
           (((globalSectionsFunctor.{u + 1, u, u, u}
@@ -167,26 +108,26 @@ theorem affineCohomologyBaseChangeIso_hom_tmul_one (hZ : B.Contains (⊤_ Scheme
   have hY : IsAffineSpace B S hS D.Y.1 := isAffineSpace_of_isIso_chart B S hS D.Y V₀
   have hY' : IsAffineSpace B S hS D.Y'.1 := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
   have hg' : yoneda.relativelyRepresentable D.g'.hom := D.relativelyRepresentable_g' hY hY'
-  have hiso : (D.tensorOneMap V₀ V₀' (isTerminal_of_isIso_chart B S hS D.Y V₀) ≫
-        (D.pushforwardTensorChartIso hg' V₀ V₀' (isTerminal_of_isIso_chart B S hS D.Y V₀)).hom) ≫
+  have hiso : (D.tensorOneMap V₀ V₀' (isTerminalOfIsIsoChart B S hS D.Y V₀) ≫
+        (D.pushforwardTensorChartIso hg' V₀ V₀' (isTerminalOfIsIsoChart B S hS D.Y V₀)).hom) ≫
       ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).inv =
       (modulePullbackAdjunction B S hS D.g').unit.app D.F :=
     (Iso.comp_inv_eq _).2
       (D.tensorOneMap_comp_pushforwardTensorChartIso hg' V₀ V₀'
-        (isTerminal_of_isIso_chart B S hS D.Y V₀))
-  have key := congrArg (fun m => ModuleCat.Hom.hom m
+        (isTerminalOfIsIsoChart B S hS D.Y V₀))
+  have key := congrArg (fun m ↦ ModuleCat.Hom.hom m
       (h ⊗ₜ[baseChartRing B S hS D.Y V₀] (1 : baseChartRing B S hS D.Y V₀)))
-    (D.spanHom_comp_affineCohomologyBaseChangeIso_hom V₀ V₀' hZ hg hqc hqs i)
+    (D.spanHom_comp_affineCohomologyBaseChangeIso_hom V₀ V₀' hg hqc hqs i)
   refine Eq.trans ?_ (Eq.trans key ?_)
-  · exact congrArg (fun z => (D.affineCohomologyBaseChangeIso hZ hg hqc hqs V₀ V₀' i).hom.hom
+  · exact congrArg (fun z ↦ (D.affineCohomologyBaseChangeIso hg hqc hqs V₀ V₀' i).hom.hom
       (h ⊗ₜ[baseChartRing B S hS D.Y V₀] z)) (one_smul _ _).symm
   · have hPhi := (((cohomologyFunctorOverBaseChart B S hS D.f
-          (isTerminal_of_isIso_chart B S hS D.Y V₀) i).map_comp
-        (D.tensorOneMap V₀ V₀' (isTerminal_of_isIso_chart B S hS D.Y V₀) ≫
-          (D.pushforwardTensorChartIso hg' V₀ V₀' (isTerminal_of_isIso_chart B S hS D.Y V₀)).hom)
+          (isTerminalOfIsIsoChart B S hS D.Y V₀) i).map_comp
+        (D.tensorOneMap V₀ V₀' (isTerminalOfIsIsoChart B S hS D.Y V₀) ≫
+          (D.pushforwardTensorChartIso hg' V₀ V₀' (isTerminalOfIsIsoChart B S hS D.Y V₀)).hom)
         ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).inv).symm.trans
       (congrArg (cohomologyFunctorOverBaseChart B S hS D.f
-        (isTerminal_of_isIso_chart B S hS D.Y V₀) i).map hiso))
+        (isTerminalOfIsIsoChart B S hS D.Y V₀) i).map hiso))
     have hPhih := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hPhi)
       ((TensorProduct.rid (baseChartRing B S hS D.Y V₀)
         (D.affineCohomologyOverBaseChart V₀ i)).toModuleIso.hom.hom
@@ -195,24 +136,21 @@ theorem affineCohomologyBaseChangeIso_hom_tmul_one (hZ : B.Contains (⊤_ Scheme
         (D.affineCohomologyOverBaseChart V₀ i)).toModuleIso.hom.hom
           (h ⊗ₜ[baseChartRing B S hS D.Y V₀] (1 : baseChartRing B S hS D.Y V₀)) = h :=
       (TensorProduct.rid_tmul h (1 : baseChartRing B S hS D.Y V₀)).trans (one_smul _ h)
-    refine Eq.trans (congrArg (fun y => ModuleCat.Hom.hom
-        ((baseChartRestrictScalars B S hS D.Y (isTerminal_of_isIso_chart B S hS D.Y V₀)).map
+    refine Eq.trans (congrArg (fun y ↦ ModuleCat.Hom.hom
+        ((baseChartRestrictScalars B S hS D.Y (isTerminalOfIsIsoChart B S hS D.Y V₀)).map
           (D.restrictScalarsSquareIso.hom.app
             (((globalSectionsFunctor.{u + 1, u, u, u}
               (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived
                 i).obj D.pulledBack)))
         (ModuleCat.Hom.hom ((globalSectionsRestrictScalars B S hS D.f ⋙
-            baseChartRestrictScalars B S hS D.Y (isTerminal_of_isIso_chart B S hS D.Y V₀)).map
+            baseChartRestrictScalars B S hS D.Y (isTerminalOfIsIsoChart B S hS D.Y V₀)).map
           (D.cohomologyPushforwardIso hg hY hY' i).inv) y)) hPhih) ?_
     exact congrArg _ (congrArg _ (congrArg _ hr))
 
-/-! ### The chart spelling and the global spelling of the ring map `A ⟶ B` -/
+/-! ### The homomorphism `A ⟶ B` -/
 
 omit [IsIso V₀'.obj.hom] in
-/-- For terminal charts `V₀`, `V₀'` of `Y`, `Y'`, reading the image of `a : A` in `B` as a
-global regular function on `Y'` by the chart equivalence there gives the same global function as
-reading `a` as a global function on `Y` by the chart equivalence at `Y` and carrying it along the
-comparison `Γ(Y, 𝒪_Y) ⟶ Γ(Y', 𝒪_{Y'})`. -/
+/-- The homomorphisms `A ⟶ B ⟶ Γ(Y', 𝒪_{Y'})` and `A ⟶ Γ(Y, 𝒪_Y) ⟶ Γ(Y', 𝒪_{Y'})` are equal. -/
 theorem baseChartBaseRingHom_algebraMap (hV₀ : IsTerminal V₀) (hV₀' : IsTerminal V₀')
     (a : baseChartRing B S hS D.Y V₀) :
     letI := baseChartAlgebra B S hS D.g V₀ V₀'
@@ -226,7 +164,3 @@ theorem baseChartBaseRingHom_algebraMap (hV₀ : IsTerminal V₀) (hV₀' : IsTe
 end BaseChangeDiagram
 
 end AlgebraicGeometry.Space
-
-end
-
-end

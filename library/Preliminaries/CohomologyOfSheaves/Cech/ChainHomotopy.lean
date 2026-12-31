@@ -2,23 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/Cech/ChainHomotopy.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.GroupTheory.FreeAbelianGroup
-public import Mathlib.SetTheory.Cardinal.Finite
 public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingCochainGroups
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Logic.Function.CompTypeclasses
+import Mathlib.Tactic.Abel
 
 /-!
 # A chain homotopy for the ordered Čech comparison
 
 Let `U : I → Opens X` be a family of opens of a topological space indexed by a linearly ordered
-type, and `F` a presheaf of abelian groups on `X`. The composite `c ∘ π` of the projection
-`CechCochains.pi` onto ordered cochains with the comparison `CechCochains.c` is homotopic to the
-identity on Čech cochains. The homotopy is built on chains: over an open `V`, the free abelian
-group on tuples whose intersection contains `V`, with face and boundary maps, the signed sorting
-projection and the cone on an index `x` with `V ≤ U x`.
+type, and `F` a presheaf of abelian groups on `X`.  The projection `CechCochains.toOrd` onto ordered
+cochains, followed by the comparison map `CechCochains.ofOrd`, is homotopic to the identity on Čech
+cochains.  The homotopy is built on chains: over an open `V`, the free abelian group on tuples whose
+intersection contains `V`, with face and boundary maps, the signed sorting projection and the cone
+on an index `x` with `V ≤ U x`.
 
 ## Main definitions
 
@@ -64,14 +67,14 @@ def face {V : Opens X} {p : ℕ} (t : SupportedTuple U V (p + 1))
 /-- The boundary map on supported chains, `∂ t = ∑ⱼ (-1) ^ j • face t j`. -/
 def boundary (V : Opens X) (p : ℕ) :
     SupportedChain U V (p + 1) →+ SupportedChain U V p :=
-  FreeAbelianGroup.lift fun t =>
+  FreeAbelianGroup.lift fun t ↦
     ∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) • FreeAbelianGroup.of (face U t j)
 
 /-- The signed sorting projection on supported chains: an injective tuple `t` is sent to
 `sgn σ • (t ∘ σ)`, where `σ = Tuple.sort t`, and a tuple with a repeated index to `0`. -/
 noncomputable def projection (V : Opens X) (p : ℕ) :
     SupportedChain U V p →+ SupportedChain U V p :=
-  FreeAbelianGroup.lift fun t =>
+  FreeAbelianGroup.lift fun t ↦
     if Function.Injective t.1 then
       (Equiv.Perm.sign (Tuple.sort t.1) : ℤ) • FreeAbelianGroup.of
         ⟨t.1 ∘ Tuple.sort t.1, by simpa only [CechCochains.inter_comp_perm] using t.2⟩
@@ -81,13 +84,13 @@ noncomputable def projection (V : Opens X) (p : ℕ) :
 identity on underlying tuples. -/
 def chainMap {V W : Opens X} (h : V ≤ W) (p : ℕ) :
     SupportedChain U W p →+ SupportedChain U V p :=
-  FreeAbelianGroup.lift fun t => FreeAbelianGroup.of ⟨t.1, h.trans t.2⟩
+  FreeAbelianGroup.lift fun t ↦ FreeAbelianGroup.of ⟨t.1, h.trans t.2⟩
 
 /-- The evaluation of a cochain `s` on chains supported over `V`: a tuple `t` is sent to the
 restriction of `s t` to `V`. -/
 def chainEval (V : Opens X) (p : ℕ) (s : CechCochains.Cochain U F p) :
     SupportedChain U V p →+ F.obj (op V) :=
-  FreeAbelianGroup.lift fun t => CechCochains.restr F t.2 (s t.1)
+  FreeAbelianGroup.lift fun t ↦ CechCochains.restr F t.2 (s t.1)
 
 /-- The presheaf whose sections over `W` are the functions from proofs of `V ≤ W` to `A`, with
 restriction given by precomposition. -/
@@ -95,15 +98,15 @@ def probePresheaf (V : Opens X) (A : Type*) [AddCommGroup A] :
     TopCat.Presheaf Ab X where
   obj W := AddCommGrpCat.of (PLift (V ≤ W.unop) → A)
   map f := AddCommGrpCat.ofHom
-    { toFun := fun s h => s ⟨h.down.trans (leOfHom f.unop)⟩
+    { toFun := fun s h ↦ s ⟨h.down.trans (leOfHom f.unop)⟩
       map_zero' := rfl
-      map_add' := fun _ _ => rfl }
+      map_add' := fun _ _ ↦ rfl }
 
 /-- The cochain with values in `probePresheaf V (SupportedChain U V p)` whose value at a tuple `t`
 is the generator `t` of `SupportedChain U V p`, wherever `t` is supported over `V`. -/
 def probeCochain (V : Opens X) (p : ℕ) :
     CechCochains.Cochain U (probePresheaf (X := X) V (SupportedChain U V p)) p :=
-  fun t h => FreeAbelianGroup.of ⟨t, h.down⟩
+  fun t h ↦ FreeAbelianGroup.of ⟨t, h.down⟩
 
 /-- Two composites of additive maps out of a free abelian group agree if they agree on
 generators. -/
@@ -127,39 +130,27 @@ theorem eval_boundary (V : Opens X) (p : ℕ) (s : CechCochains.Cochain U F p)
   apply FreeAbelianGroup.lift_ext
   intro t
   simp only [AddMonoidHom.comp_apply, boundary, chainEval, FreeAbelianGroup.lift_apply_of,
-    map_sum, map_zsmul, CechCochains.cechD, AddMonoidHom.coe_mk]
-  change (∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
-    CechCochains.restr F (face U t j).2 (s (face U t j).1)) =
-    CechCochains.restr F t.2 (∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
-      CechCochains.restr F (CechCochains.inter_le_omit U t.1 j) (s (t.1 ∘ j.succAbove)))
-  rw [map_sum]
-  simp only [map_zsmul]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [CechCochains.restr_restr]
-  rfl
+    map_sum, map_zsmul, CechCochains.cechD_apply, CechCochains.restr_restr]
+  exact Finset.sum_congr rfl fun _ _ ↦ rfl
 
 /-- Evaluating a cochain on the sorting projection of a chain is evaluating `c (π s)`:
 `⟨s, projection a⟩ = ⟨c (π s), a⟩`. -/
 theorem eval_projection (V : Opens X) (p : ℕ) (s : CechCochains.Cochain U F p)
     (a : SupportedChain U V p) :
     chainEval U F V p s (projection U V p a) =
-      chainEval U F V p (CechCochains.c U F p (CechCochains.pi U F p s)) a := by
+      chainEval U F V p (CechCochains.ofOrd U F p (CechCochains.toOrd U F p s)) a := by
   classical
   suffices (chainEval U F V p s).comp (projection U V p) =
-      chainEval U F V p (CechCochains.c U F p (CechCochains.pi U F p s)) from
+      chainEval U F V p (CechCochains.ofOrd U F p (CechCochains.toOrd U F p s)) from
     DFunLike.congr_fun this a
   apply FreeAbelianGroup.lift_ext
   intro t
   simp only [AddMonoidHom.comp_apply, projection, chainEval, FreeAbelianGroup.lift_apply_of]
   by_cases ht : Function.Injective t.1
   · rw [ite_eq_left ht, map_zsmul, FreeAbelianGroup.lift_apply_of,
-      CechCochains.c_apply_injective _ _ _ _ ht, map_zsmul]
-    congr 1
-    change CechCochains.restr F _ (s _) = CechCochains.restr F _ (F.map _ (s _))
-    simp only [CechCochains.restr, ← CategoryTheory.comp_apply, ← F.map_comp]
-    rfl
-  · rw [ite_eq_right ht, map_zero, CechCochains.c_apply_not_injective _ _ _ _ ht, map_zero]
+      CechCochains.ofOrd_apply_of_strictMono _ _ _ _ _ (CechCochains.strictMono_sort _ ht),
+      map_zsmul, CechCochains.toOrd_apply, CechCochains.restr_restr]
+  · rw [ite_eq_right ht, map_zero, CechCochains.ofOrd_apply_of_not_injective _ _ _ _ ht, map_zero]
 
 omit [LinearOrder I] in
 /-- Evaluating the probe cochain on a chain `a` supported over `V`, at `V` itself, returns `a`. -/
@@ -185,8 +176,7 @@ theorem boundary_boundary (V : Opens X) (p : ℕ)
     apply FreeAbelianGroup.lift_ext
     intro t
     simp [chainEval, CechCochains.Cochain.zero_apply]
-  rw [this]
-  rfl
+  exact congrFun (DFunLike.congr_fun this a) _
 
 /-- The boundary map commutes with the sorting projection. -/
 theorem boundary_projection (V : Opens X) (p : ℕ)
@@ -194,9 +184,8 @@ theorem boundary_projection (V : Opens X) (p : ℕ)
     boundary U V p (projection U V (p + 1) a) =
       projection U V p (boundary U V p a) := by
   rw [← eval_probe U V p (boundary U V p _), eval_boundary, eval_projection,
-    ← eval_probe U V p (projection U V p _), eval_projection, eval_boundary]
-  rw [← CechCochains.c_chainMap U _ p _]
-  rfl
+    ← eval_probe U V p (projection U V p _), eval_projection, eval_boundary,
+    CechCochains.toOrd_cechD, CechCochains.ofOrd_ordD]
 
 /-- In degree `0` the sorting projection is the identity. -/
 theorem projection_zero (V : Opens X) (a : SupportedChain U V 0) :
@@ -204,25 +193,25 @@ theorem projection_zero (V : Opens X) (a : SupportedChain U V 0) :
   suffices projection U V 0 = AddMonoidHom.id _ from DFunLike.congr_fun this a
   apply FreeAbelianGroup.lift_ext
   intro t
-  have hi : Function.Injective t.1 := fun _ _ _ => Fin.ext (by omega)
+  have hi : Function.Injective t.1 := fun _ _ _ ↦ Fin.ext (by lia)
   have hs : Tuple.sort t.1 = 1 := by
     apply Equiv.ext
     intro j
     apply Fin.ext
-    omega
+    lia
   simp [projection, hi, hs]
 
 /-- The tuple `(x, t₀, …, tₚ)` obtained from a supported tuple `t` by prepending an index `x`
 with `V ≤ U x`. -/
 def coneTuple {V : Opens X} (x : I) (hx : V ≤ U x) {p : ℕ}
     (t : SupportedTuple U V p) : SupportedTuple U V (p + 1) :=
-  ⟨Fin.cons x t.1, le_iInf fun j => Fin.cases hx
-    (fun k => t.2.trans (iInf_le _ k)) j⟩
+  ⟨Fin.cons x t.1, le_iInf fun j ↦ Fin.cases hx
+    (fun k ↦ t.2.trans (iInf_le _ k)) j⟩
 
 /-- The cone operator on supported chains with apex `x`, sending a tuple `t` to `coneTuple x t`. -/
 def cone {V : Opens X} (x : I) (hx : V ≤ U x) (p : ℕ) :
     SupportedChain U V p →+ SupportedChain U V (p + 1) :=
-  FreeAbelianGroup.lift fun t => FreeAbelianGroup.of (coneTuple U x hx t)
+  FreeAbelianGroup.lift fun t ↦ FreeAbelianGroup.of (coneTuple U x hx t)
 
 omit [LinearOrder I] in
 /-- The `0`-th face of `coneTuple x t` is `t`. -/
@@ -266,7 +255,7 @@ theorem chainMap_boundary {V W : Opens X} (h : V ≤ W) (p : ℕ)
   intro t
   simp only [chainMap, boundary, FreeAbelianGroup.lift_apply_of,
     map_sum, map_zsmul]
-  rfl
+  exact Finset.sum_congr rfl fun _ _ ↦ rfl
 
 /-- `chainMap` commutes with the sorting projection. -/
 theorem chainMap_projection {V W : Opens X} (h : V ≤ W) (p : ℕ)
@@ -288,7 +277,7 @@ theorem chainMap_cone {V W : Opens X} (h : V ≤ W) (x : I) (hx : W ≤ U x)
   apply comp_apply_eq_of_forall_of
   intro t
   simp only [chainMap, cone, FreeAbelianGroup.lift_apply_of]
-  rfl
+  exact congrArg FreeAbelianGroup.of (Subtype.ext rfl)
 
 omit [LinearOrder I] in
 /-- For `V ≤ W`, evaluating a cochain on `chainMap h a` over `V` is restricting to `V` its
@@ -308,7 +297,7 @@ zero in degree `0`, and in degree `p + 1` sends a tuple `t` to the cone with ape
 noncomputable def chainHomotopy (V : Opens X) :
     (p : ℕ) → (SupportedChain U V p →+ SupportedChain U V (p + 1))
   | 0 => 0
-  | p + 1 => FreeAbelianGroup.lift fun t =>
+  | p + 1 => FreeAbelianGroup.lift fun t ↦
       cone U (t.1 0) (t.2.trans (iInf_le _ 0)) (p + 1)
         (FreeAbelianGroup.of t - projection U V (p + 1) (FreeAbelianGroup.of t) -
           chainHomotopy V p (boundary U V p (FreeAbelianGroup.of t)))
@@ -414,7 +403,7 @@ def chainPairing (V : Opens X) (p : ℕ) :
 `t` is the evaluation of `s`, over `U_t`, on `chainHomotopy t`. -/
 noncomputable def cochainHomotopy (p : ℕ) :
     CechCochains.Cochain U F (p + 1) →+ CechCochains.Cochain U F p :=
-  AddMonoidHom.pi fun t =>
+  AddMonoidHom.pi fun t ↦
     (AddMonoidHom.eval (chainHomotopy U (CechCochains.inter U t) p
       (FreeAbelianGroup.of ⟨t, le_rfl⟩))).comp
         (chainPairing U F (CechCochains.inter U t) (p + 1))
@@ -443,15 +432,14 @@ theorem eval_homotopy (V : Opens X) (p : ℕ)
   apply FreeAbelianGroup.lift_ext
   intro t
   simp only [chainEval_of, AddMonoidHom.comp_apply]
-  rw [cochainHomotopy_apply, ← eval_chainMap, chainMap_homotopy]
-  rfl
+  rw [cochainHomotopy_apply, ← eval_chainMap, chainMap_homotopy, chainMap_of]
 
 /-- `cochainHomotopy` is a homotopy between `c ∘ π` and the identity on Čech cochains: in
 positive degree, `h d + d h = id - c ∘ π`. -/
 theorem cochainHomotopy_identity (p : ℕ) (s : CechCochains.Cochain U F (p + 1)) :
     cochainHomotopy U F (p + 1) (CechCochains.cechD U F (p + 1) s) +
         CechCochains.cechD U F p (cochainHomotopy U F p s) =
-      s - CechCochains.c U F (p + 1) (CechCochains.pi U F (p + 1) s) := by
+      s - CechCochains.ofOrd U F (p + 1) (CechCochains.toOrd U F (p + 1) s) := by
   funext t
   have h := congrArg (chainEval U F (CechCochains.inter U t) (p + 1) s)
     (chainHomotopy_identity U (CechCochains.inter U t) p
@@ -462,7 +450,7 @@ theorem cochainHomotopy_identity (p : ℕ) (s : CechCochains.Cochain U F (p + 1)
 
 /-- In degree `0`, `c (π s) = s` for every Čech cochain `s`. -/
 theorem comparison_zero (s : CechCochains.Cochain U F 0) :
-    CechCochains.c U F 0 (CechCochains.pi U F 0 s) = s := by
+    CechCochains.ofOrd U F 0 (CechCochains.toOrd U F 0 s) = s := by
   funext t
   have h := eval_projection U F (CechCochains.inter U t) 0 s
     (FreeAbelianGroup.of ⟨t, le_rfl⟩)

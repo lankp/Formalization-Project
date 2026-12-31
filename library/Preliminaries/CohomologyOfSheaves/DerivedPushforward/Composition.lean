@@ -2,68 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/Composition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.PullbackPushforwardAdjunction
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.Injectives.KInjective.Enlargement
 public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-public import Preliminaries.Tags.StacksAttribute
-
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
 
 /-!
-# Composition of derived pushforwards along morphisms of ringed spaces
+# Composition of derived pushforwards
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` and `g : (Y, 𝒪_Y) ⟶ (Z, 𝒪_Z)` be morphisms of ringed spaces.
-Write `Rf_*`, `Rg_*` and `R(f ≫ g)_*` for right derived functors of the three degreewise
-pushforwards followed by localization, each presented by a functor on derived categories
-together with its canonical comparison and an `IsRightDerivedFunctor` instance.  The ordinary
-pushforward-composition isomorphism and the universal property of `R(f ≫ g)_*` produce a
-canonical comparison
-
-`R(f ≫ g)_* ⟶ Rf_* ⋙ Rg_*`
-
-and the assertion that it is invertible is the composition formula for derived pushforward.
-
-The comparison is invertible exactly when the degreewise pushforward `f_*` carries K-injective
-complexes of `𝒪_X`-modules to complexes that compute `Rg_*`.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of ringed spaces. Write `Rf_*`, `Rg_*` and `R(f ≫ g)_*`
+for right derived functors of the degreewise pushforwards. The universal property of `R(f ≫ g)_*`
+gives a canonical comparison `R(f ≫ g)_* ⟶ Rf_* ⋙ Rg_*`. It is an isomorphism if and only if `f_*`
+carries K-injective complexes to complexes on which `g_*` computes `Rg_*`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedPushforwardComposition.pushforwardToDerivedCategory` is degreewise
-  pushforward on the homotopy category, followed by localization to the derived category.
-* `DCAG.Cohomology.DerivedPushforwardComposition.derivedPushforwardCompUnit` is the comparison
-  from degreewise pushforward along `f ≫ g` to the composite of the two derived pushforwards.
-* `DCAG.Cohomology.DerivedPushforwardComposition.derivedPushforwardComparison` is the induced
-  canonical comparison `R(f ≫ g)_* ⟶ Rf_* ⋙ Rg_*`.
-* `DCAG.Cohomology.DerivedPushforwardComposition.PushforwardComputesDerived` is the property that
-  `g_* (f_* I) ⟶ Rg_* (f_* I)` is invertible for every K-injective complex `I` of `𝒪_X`-modules.
+* `DCAG.Cohomology.DerivedPushforwardComposition.derivedPushforwardComparison`: the comparison.
+* `DCAG.Cohomology.DerivedPushforwardComposition.PushforwardComputesDerived`: the condition on
+  `f_*`.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedPushforwardComposition.isRightDerivedFunctor_comp`: under
-  `PushforwardComputesDerived`, the composite `Rf_* ⋙ Rg_*` together with
-  `derivedPushforwardCompUnit` is a right derived functor of degreewise pushforward along `f ≫ g`.
-* `DCAG.Cohomology.DerivedPushforwardComposition.isIso_derivedPushforwardComparison`: under
-  `PushforwardComputesDerived`, the canonical comparison is an isomorphism.
 * `DCAG.Cohomology.DerivedPushforwardComposition.isIso_derivedPushforwardComparison_iff`: the
-  converse too, so that `PushforwardComputesDerived` is equivalent to the composition formula.
+  criterion.
 
 ## References
 
 * [Stacks Project, Tag 0D5T](https://stacks.math.columbia.edu/tag/0D5T)
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
 -/
 
 @[expose] public section
 
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open RingedSpaceModuleAdjunction
 
@@ -74,7 +56,7 @@ export RingedSpaceModuleAdjunction (ModuleSheaves)
 universe u wX wY wZ
 
 /-- Degreewise pushforward on the unbounded homotopy category, followed by localization to the
-derived category.  A right derived functor of this functor is a derived pushforward `Rf_*`. -/
+derived category. It is reducible since it only abbreviates a composite of functors. -/
 noncomputable abbrev pushforwardToDerivedCategory
     {X Y : RingedSpace.{u, u}} [HasDerivedCategory.{wY} (ModuleSheaves Y)]
     (f : X ⟶ Y) :
@@ -82,11 +64,8 @@ noncomputable abbrev pushforwardToDerivedCategory
       DerivedCategory (ModuleSheaves Y) :=
   (modulePushforward f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- The comparison from degreewise pushforward along `f ≫ g` to the composite of the derived
-pushforwards along `f` and `g`.
-
-It is the pushforward-composition isomorphism, followed by the comparison for `Rg_*` and then
-by the comparison for `Rf_*`, in that order. -/
+/-- The comparison from degreewise pushforward along `f ≫ g` to `Rf_* ⋙ Rg_*`: the isomorphism
+`(f ≫ g)_* ≅ f_* ⋙ g_*`, then the comparison for `Rg_*`, then the one for `Rf_*`. -/
 noncomputable def derivedPushforwardCompUnit {X Y Z : RingedSpace.{u, u}}
     [HasDerivedCategory.{wX} (ModuleSheaves X)]
     [HasDerivedCategory.{wY} (ModuleSheaves Y)]
@@ -104,8 +83,8 @@ noncomputable def derivedPushforwardCompUnit {X Y Z : RingedSpace.{u, u}}
       ((modulePushforward f).mapHomotopyCategory (ComplexShape.up ℤ)) αg ≫
     Functor.whiskerRight αf Rg
 
-/-- The value of `derivedPushforwardCompUnit` at an object of the homotopy category, written out as
-a composite of three maps. -/
+/-- The value of `derivedPushforwardCompUnit` at an object of the homotopy category is a composite
+of three morphisms. -/
 theorem derivedPushforwardCompUnit_app {X Y Z : RingedSpace.{u, u}}
     [HasDerivedCategory.{wX} (ModuleSheaves X)]
     [HasDerivedCategory.{wY} (ModuleSheaves Y)]
@@ -124,9 +103,9 @@ theorem derivedPushforwardCompUnit_app {X Y Z : RingedSpace.{u, u}}
         Rg.map (αf.app K) :=
   rfl
 
-/-- The property that degreewise pushforward along `f` carries the K-injective complexes of
-`𝒪_X`-modules to complexes computing the derived pushforward along `g`: the comparison
-`g_* (f_* I) ⟶ Rg_* (f_* I)` is invertible for every K-injective `I`. -/
+/-- The condition that the comparison `g_*(f_* I) ⟶ Rg_*(f_* I)` is an isomorphism for every
+K-injective complex `I` of `O_X`-modules. It is reducible since it only abbreviates this
+statement. -/
 abbrev PushforwardComputesDerived {X Y Z : RingedSpace.{u, u}}
     [HasDerivedCategory.{wY} (ModuleSheaves Y)]
     [HasDerivedCategory.{wZ} (ModuleSheaves Z)]
@@ -185,10 +164,8 @@ theorem isIso_app_of_isKInjective
         (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.exists_quasiIso_isKInjective X)).2
     DerivedCategory.Qh Rf αf I hI
 
-/-- **The composite of two derived pushforwards is a derived pushforward along the composite.**
-Under `PushforwardComputesDerived`, the composite `Rf_* ⋙ Rg_*`, with the comparison
-`derivedPushforwardCompUnit`, is a right derived functor of degreewise pushforward along `f ≫ g`.
--/
+/-- If `f_*` carries K-injective complexes to complexes on which `g_*` computes `Rg_*`, then
+`Rf_* ⋙ Rg_*` is a right derived functor of degreewise pushforward along `f ≫ g`. -/
 theorem isRightDerivedFunctor_comp
     [Rf.IsRightDerivedFunctor αf
       (HomotopyCategory.quasiIso (ModuleSheaves X) (ComplexShape.up ℤ))]
@@ -200,15 +177,14 @@ theorem isRightDerivedFunctor_comp
       u, wZ, wX, u + 1, u + 1, u + 1}
     (pushforwardToDerivedCategory (f ≫ g))
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.exists_quasiIso_isKInjective X)
-    DerivedCategory.Qh _ _ fun I hI => ?_
+    DerivedCategory.Qh _ _ fun I hI ↦ ?_
   rw [derivedPushforwardCompUnit_app]
   have h₂ := h I hI
   have h₃ := isIso_app_of_isKInjective f Rf αf I hI
   infer_instance
 
-/-- **The composition formula.** Under `PushforwardComputesDerived`, the canonical comparison from
-a derived pushforward along `f ≫ g` to the composite of derived pushforwards along `f` and `g` is
-an isomorphism. -/
+/-- If `f_*` carries K-injective complexes to complexes on which `g_*` computes `Rg_*`, then the
+comparison `R(f ≫ g)_* ⟶ Rf_* ⋙ Rg_*` is an isomorphism. -/
 theorem isIso_derivedPushforwardComparison
     [Rf.IsRightDerivedFunctor αf
       (HomotopyCategory.quasiIso (ModuleSheaves X) (ComplexShape.up ℤ))]
@@ -231,7 +207,7 @@ theorem isIso_derivedPushforwardComparison_iff
       (HomotopyCategory.quasiIso (ModuleSheaves X) (ComplexShape.up ℤ))] :
     IsIso (derivedPushforwardComparison f g Rf Rg Rgf αf αg αgf) ↔
       PushforwardComputesDerived f g Rg αg := by
-  refine ⟨fun hiso I hI => ?_, isIso_derivedPushforwardComparison f g Rf Rg Rgf αf αg αgf⟩
+  refine ⟨fun hiso I hI ↦ ?_, isIso_derivedPushforwardComparison f g Rf Rg Rgf αf αg αgf⟩
   have hgf := isIso_app_of_isKInjective (f ≫ g) Rgf αgf I hI
   have h₃ := isIso_app_of_isKInjective f Rf αf I hI
   have hfac := Functor.rightDerived_fac_app Rgf αgf

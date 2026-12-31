@@ -1,63 +1,28 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
+StacksFrontier/AlgebraicGeometry/LimitMorphismAt/Situation.lean,
 StacksFrontier/AlgebraicGeometry/GoodDiagramLimit/Reduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.BaseChange
-public import SchemeTheory.LimitsOfSchemes.LimitMorphismAt.Situation
 public import SchemeTheory.MorphismsOfSchemes.LimitMorphismAt.ImageSystem
 
 /-!
-# The limit assertion of a good diagram, reduced to one statement about kernels
+# The image system of a good diagram and the base changes of its model
 
-Fix a good diagram for `X ⟶ S` over the stage `S_i`, as in
-`library/SchemeTheory/LimitsOfSchemes/LimitMorphismAt/Situation.lean`, and let `X_{i'}` be the
-inverse system of scheme-theoretic images of `X` in the base changes `S_{i'} ×_{S_i} W` of the
-model, as in `library/SchemeTheory/MorphismsOfSchemes/LimitMorphismAt/ImageSystem.lean`. Stacks 0CNQ
-asserts that the canonical cone from `X` to that system is a limit cone.
-
-This file proves that assertion *equivalent* to a single statement with no limits, no cones and
-no functors in it: that the quasi-coherent ideal of `X` inside `S ×_{S_i} W` is detected by the
-images at the stages.
+Fix a good diagram for `X ⟶ S` over the stage `S_i` and let `X_{i'}` be the scheme-theoretic images
+of `X` in the base changes `S_{i'} ×_{S_i} W` of the model.
 
 ## Main definitions
 
-* `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.KerDetectedOnStages`: for every
-  morphism `w` into `S ×_{S_i} W` whose composite with each projection to `S_{i'} ×_{S_i} W`
-  kills the ideal of `X_{i'}`, the morphism `w` already kills the ideal of `X`.
-
-## Main results
-
-* `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.isLimit_imageCone_of_kerDetected` and
-  `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.kerDetectedOnStages_of_isLimit`: the
-  two implications, assembled in
-  `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.nonempty_isLimit_imageCone_iff`.
-* `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.stageConeIsLimit`: the base changes
-  `S_{i'} ×_{S_i} W` of the model are an inverse system with limit `S ×_{S_i} W`.
-* `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.induced_comp_stageProj`: the stage map
-  of `library/SchemeTheory/MorphismsOfSchemes/LimitMorphismAt/ImageSystem.lean` is the closed
-  immersion `X ⟶ S ×_{S_i} W` followed by a projection of that limit.
-
-## Implementation notes
-
-The system `GoodDiagram.stageSystem` is `AlgebraicGeometry.baseChangeDiagram` of the model with
-its objects spelled as the pullbacks `GoodDiagram.stageTarget` and its morphisms as
-`GoodDiagram.stageTargetMap`, so that `rw` works on both. The objects of
-`AlgebraicGeometry.baseChangeDiagram` are not reducibly these pullbacks, and neither are the
-vertex and objects of `GoodDiagram.imageCone` and `GoodDiagram.imageSystem`; for the same reason
-the legs `GoodDiagram.imageConeπ` and `GoodDiagram.coneOfKerπ` are definitions with their types
-written out.
-
-The equivalence uses none of the hypotheses `QuasiSeparated f`, `LocallyOfFiniteType f`,
-`QuasiCompact f` of Stacks 0CNQ, and the index type lives in a universe `v` independent of the
-scheme universe `u`.
-
-## References
-
-* [Stacks Project, Tag 0CNQ](https://stacks.math.columbia.edu/tag/0CNQ).
+* `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.stageConeIsLimit`: the `S_{i'} ×_{S_i} W`
+  have limit `S ×_{S_i} W`.
+* `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.ambientLift`: the morphism to
+  `S ×_{S_i} W` from the vertex of a cone on the system of the `X_{i'}`.
 -/
 
 @[expose] public section
@@ -65,6 +30,44 @@ scheme universe `u`.
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe v u
+
+namespace AlgebraicGeometry
+
+namespace LimitNoetherianSituation
+
+variable {I : Type v} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
+
+/-- The scheme `S_i` at a stage of the system. -/
+abbrev stage (D : LimitNoetherianSituation.{v, u} I) (i : I) : Scheme.{u} :=
+  D.system.obj (op i)
+
+/-- The projection `S ⟶ S_i` from the limit to a stage. -/
+abbrev proj (D : LimitNoetherianSituation.{v, u} I) (i : I) : D.limitScheme ⟶ D.stage i :=
+  D.limitCone.π.app (op i)
+
+namespace GoodDiagram
+
+variable {D : LimitNoetherianSituation.{v, u} I} {X : Scheme.{u}} {f : X ⟶ D.limitScheme}
+
+attribute [instance] GoodDiagram.locallyOfFiniteType GoodDiagram.quasiCompact
+  GoodDiagram.isClosedImmersion
+
+/-- The first projection of the induced morphism `X ⟶ S ×_{S_i} W` of a good diagram is `f`. -/
+lemma induced_fst (G : GoodDiagram D f) :
+    G.induced ≫ pullback.fst (D.proj G.index) G.modelMap = f :=
+  pullback.lift_fst _ _ _
+
+/-- The second projection of the induced morphism `X ⟶ S ×_{S_i} W` of a good diagram is the
+morphism `X ⟶ W` to the model. -/
+lemma induced_snd (G : GoodDiagram D f) :
+    G.induced ≫ pullback.snd (D.proj G.index) G.modelMap = G.toModel :=
+  pullback.lift_snd _ _ _
+
+end GoodDiagram
+
+end LimitNoetherianSituation
+
+end AlgebraicGeometry
 
 namespace AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram
 
@@ -75,8 +78,7 @@ variable {I : Type v} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
 /-- The model of a good diagram, viewed as a scheme over the stage it is defined over. -/
 abbrev modelOver : Over (D.stage G.index) := Over.mk G.modelMap
 
-/-- The inverse system of base changes `S_{i'} ×_{S_i} W` of the model of a good diagram, with
-objects `GoodDiagram.stageTarget` and transition morphisms `GoodDiagram.stageTargetMap`. -/
+/-- The inverse system of base changes `S_{i'} ×_{S_i} W` of the model of a good diagram. -/
 noncomputable abbrev stageSystem : Over (op G.index) ⥤ Scheme.{u} where
   obj j := G.stageTarget j
   map a := G.stageTargetMap a
@@ -99,8 +101,8 @@ lemma stageProj_fst (j : Over (op G.index)) :
       pullback.fst (D.proj G.index) G.modelMap ≫ D.limitCone.π.app j.left :=
   pullback.lift_fst _ _ _
 
-/-- The second component of the projection `S ×_{S_i} W ⟶ S_{i'} ×_{S_i} W` is the second
-projection to `W`. -/
+/-- The second component of the projection `S ×_{S_i} W ⟶ S_{i'} ×_{S_i} W` is the second projection
+to `W`. -/
 @[simp]
 lemma stageProj_snd (j : Over (op G.index)) :
     G.stageProj j ≫ pullback.snd (D.system.map j.hom) G.modelMap =
@@ -129,9 +131,7 @@ noncomputable def stageCone : Cone G.stageSystem where
 @[simp]
 lemma stageCone_π_app (j : Over (op G.index)) : G.stageCone.π.app j = G.stageProj j := rfl
 
-/-- `S ×_{S_i} W` is the limit of the base changes `S_{i'} ×_{S_i} W` of the model: it is the base
-change to the limit `S` of the model over the stage `S_i`, and base change preserves the cofiltered
-limit of the system. -/
+/-- `S ×_{S_i} W` is the limit of the base changes `S_{i'} ×_{S_i} W` of the model. -/
 noncomputable def stageConeIsLimit : IsLimit G.stageCone :=
   baseChangeConeIsLimit D.system D.isLimit (op G.index) G.modelOver
 
@@ -149,9 +149,6 @@ lemma induced_comp_stageProj (j : Over (op G.index)) :
   pullback.hom_ext
     (by rw [Category.assoc, G.stageProj_fst, ← Category.assoc, G.induced_fst, G.stageMap_fst])
     (by rw [Category.assoc, G.stageProj_snd, G.induced_snd, G.stageMap_snd])
-
-/-- The morphism `X ⟶ S ×_{S_i} W` of a good diagram is a closed immersion. -/
-instance isClosedImmersion_induced : IsClosedImmersion G.induced := G.isClosedImmersion
 
 /-- The closed embeddings of the scheme-theoretic images into the base changes of the model, as a
 natural transformation from the image system to the system of base changes. -/
@@ -210,14 +207,6 @@ lemma ambientLift_comp_stageProj (c : Cone G.imageSystem) (j : Over (op G.index)
     G.ambientLift c ≫ G.stageProj j = c.π.app j ≫ G.imageSystemι.app j :=
   G.stageConeIsLimit.fac (G.ambientCone c) j
 
-/-- The quasi-coherent ideal of `X` inside `S ×_{S_i} W` is detected by the scheme-theoretic
-images at the stages: a morphism into `S ×_{S_i} W` whose composite with the projection to each
-`S_{i'} ×_{S_i} W` kills the ideal of the image `X_{i'}` already kills the ideal of `X`. -/
-def KerDetectedOnStages : Prop :=
-  ∀ {Z : Scheme.{u}} (w : Z ⟶ pullback (D.proj G.index) G.modelMap),
-    (∀ j : Over (op G.index), (G.stageMap j).ker ≤ (w ≫ G.stageProj j).ker) →
-      G.induced.ker ≤ w.ker
-
 /-- The comparison morphism `GoodDiagram.ambientLift c` followed by the projection to a stage kills
 the ideal of the image at that stage. -/
 lemma ker_le_ker_ambientLift_comp_stageProj (c : Cone G.imageSystem) (j : Over (op G.index)) :
@@ -225,52 +214,14 @@ lemma ker_le_ker_ambientLift_comp_stageProj (c : Cone G.imageSystem) (j : Over (
   rw [G.ambientLift_comp_stageProj c j]
   exact (G.ker_imageSystemι_app j).symm.le.trans (Scheme.Hom.le_ker_comp (c.π.app j) _)
 
-/-- The morphism from the vertex of a cone on the image system to `X`, obtained by lifting the
-comparison morphism into `S ×_{S_i} W` through the closed immersion `X ⟶ S ×_{S_i} W`. -/
-noncomputable def kerLift (H : G.KerDetectedOnStages) (c : Cone G.imageSystem) : c.pt ⟶ X :=
-  @IsClosedImmersion.lift _ _ _ G.induced (G.ambientLift c) G.isClosedImmersion
-    (H (G.ambientLift c) (G.ker_le_ker_ambientLift_comp_stageProj c))
-
-/-- The morphism `GoodDiagram.kerLift H c` followed by the closed immersion `X ⟶ S ×_{S_i} W` is
-the comparison morphism `GoodDiagram.ambientLift c`. -/
-@[simp]
-lemma kerLift_comp_induced (H : G.KerDetectedOnStages) (c : Cone G.imageSystem) :
-    G.kerLift H c ≫ G.induced = G.ambientLift c :=
-  IsClosedImmersion.lift_fac _ _ _
-
-/-- The morphism `GoodDiagram.kerLift H c` followed by the leg of the canonical cone at a stage is
-the leg of `c` at that stage. -/
-lemma kerLift_fac (H : G.KerDetectedOnStages) (c : Cone G.imageSystem) (j : Over (op G.index)) :
-    G.kerLift H c ≫ G.imageConeπ j = c.π.app j := by
-  rw [← cancel_mono (G.imageSystemι.app j), Category.assoc,
-    G.imageConeπ_comp_imageSystemι j, ← G.induced_comp_stageProj j, ← Category.assoc,
-    G.kerLift_comp_induced H c, G.ambientLift_comp_stageProj c j]
-
-/-- A morphism `m` into `X` followed by `X ⟶ S ×_{S_i} W` is `w` as soon as their composites with
-the projections to the stages agree, `m` being followed by the legs of the canonical cone. -/
-private lemma comp_induced_eq_of_comp_imageConeπ {Z : Scheme.{u}} (m : Z ⟶ X)
+/-- A morphism `m` into `X` followed by `X ⟶ S ×_{S_i} W` is `w` if their composites with the
+projections to the stages agree. -/
+lemma comp_induced_eq_of_comp_imageConeπ {Z : Scheme.{u}} (m : Z ⟶ X)
     (w : Z ⟶ pullback (D.proj G.index) G.modelMap)
     (h : ∀ j : Over (op G.index), (m ≫ G.imageConeπ j) ≫ G.imageSystemι.app j = w ≫ G.stageProj j) :
     m ≫ G.induced = w := by
   refine G.hom_ext_stageProj fun j ↦ ?_
   rw [Category.assoc, G.induced_comp_stageProj j, ← G.imageConeπ_comp_imageSystemι j,
     ← Category.assoc, h j]
-
-/-- A morphism to `X` whose composites with the legs of the canonical cone are the legs of `c` is
-`GoodDiagram.kerLift H c`. -/
-lemma kerLift_uniq (H : G.KerDetectedOnStages) (c : Cone G.imageSystem) {m : c.pt ⟶ X}
-    (hm : ∀ j : Over (op G.index), m ≫ G.imageConeπ j = c.π.app j) :
-    m = G.kerLift H c := by
-  rw [← cancel_mono G.induced, G.kerLift_comp_induced H c]
-  exact G.comp_induced_eq_of_comp_imageConeπ m _ fun j ↦ by
-    rw [hm j, G.ambientLift_comp_stageProj c j]
-
-/-- If the ideal of `X` in `S ×_{S_i} W` is detected on the stages, then `X`
-is the limit of the inverse system of its scheme-theoretic images. -/
-noncomputable def isLimit_imageCone_of_kerDetected (H : G.KerDetectedOnStages) :
-    IsLimit G.imageCone where
-  lift c := G.kerLift H c
-  fac c j := G.kerLift_fac H c j
-  uniq c _ hm := G.kerLift_uniq H c hm
 
 end AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram

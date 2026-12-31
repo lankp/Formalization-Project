@@ -2,29 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/OpenSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The schematic locus of an algebraic space
 
-The schematic locus of a presheaf `F` on the big fppf site over `S` is the supremum, in the
-complete lattice of subfunctors of `F`, of the open subspaces of `F` which are represented by a
-scheme over `S`; every such open subspace is contained in it (Stacks 03JH).
-
 ## Main definitions
 
-* `AlgebraicGeometry.Space.schematicLocus` is the supremum, in the complete lattice of
-  subfunctors, of the open subspaces which are represented by a scheme over `S`.
+* `AlgebraicGeometry.Space.schematicLocus`: the supremum of the open subspaces of `F` represented by
+  a scheme over `S`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.le_schematicLocus`: every representable open subspace is contained
-  in the schematic locus.
+* `AlgebraicGeometry.Space.le_schematicLocus`: it contains every open subspace represented by a
+  scheme.
 
 ## References
 
@@ -41,14 +36,13 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The schematic locus of `F`: the union of all open subspaces of `F` which are represented
-by a scheme over `S`. -/
+/-- The schematic locus of `F`: the union of all open subspaces of `F` represented by a scheme over
+`S`. -/
 @[stacks 03JH "schematic locus"]
 def schematicLocus (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) : Subfunctor F :=
   sSup {G : Subfunctor F | IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable}
 
-/-- Every open subspace which is represented by a scheme over `S` is contained in the
-schematic locus. -/
+/-- Every open subspace represented by a scheme over `S` is contained in the schematic locus. -/
 @[stacks 03JH "maximality"]
 theorem le_schematicLocus (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (G : Subfunctor F)
     (hG : IsOpenSubspace B S hS G) (hGrep : G.toFunctor.IsRepresentable) :

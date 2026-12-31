@@ -2,59 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/EulerChar/AdditivityUnconditional.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; proofs, docstrings.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Varieties.TwistedSheaf.ZeroDimensionalTensor
+public import SchemeTheory.Varieties.FreeStalkBasis.BiprodPowStalk
+public import SchemeTheory.Varieties.CurveTensorEulerUnit.Symmetry
+public import SchemeTheory.PropertiesOfSchemes.IdealPowerAnnihilator
+public import SchemeTheory.LimitsOfSchemes.TopDegreeFiniteType.Basic
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.Divisors.TorsionQuasicoherent.Basic
+public import SchemeTheory.Divisors.NormAmple.Nonvanishing
+public import SchemeTheory.Divisors.AlgebraicGeometry.RegularImmersion.Basic
+public import SchemeTheory.Descent.SectionUniverseLiftColimits
+public import SchemeTheory.ConstructionsOfSchemes.ProjAmple.Basic
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.CohomologyOfSchemes.HigherRank.Basic
+public import Preliminaries.SheavesOfModules.InvertiblePullbackFlat.SectionGenerator
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerStalk
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Mathlib.CategoryTheory.Limits.Indization.Category
+public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.ShortExact
 public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.OverFieldProper
 public import SchemeTheory.Varieties.CurveEulerBridge.Basic
-public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.ShortExact
-public import SchemeTheory.Varieties.TwistedSheaf.EmptySupport
 public import SchemeTheory.Varieties.EulerChar.ProperVanishing
+public import SchemeTheory.Varieties.TwistedSheaf.EmptySupport
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Additivity of the Euler characteristic on a proper scheme over a field, with no hypothesis
+# Additivity of the Euler characteristic on a proper scheme over a field
 
-For a short exact sequence `0 ⟶ ℱ₁ ⟶ ℱ₂ ⟶ ℱ₃ ⟶ 0` of coherent modules on a scheme `X` proper
-over a field `k`, `χ(X, ℱ₂) = χ(X, ℱ₁) + χ(X, ℱ₃)`. This is [Stacks, Tag 08AA], and this file
-is where it is stated with no hypothesis beyond the source's own.
-
-`StacksFrontier/AlgebraicGeometry/Variety/EulerChar/CoherentFiniteness.lean` carries the same
-conclusion against the named `Prop` `AlgebraicGeometry.CohomologyFiniteDimensionalOverField`,
-which is [Stacks, Tag 02O6] over a field base. That `Prop` is now a theorem —
-`AlgebraicGeometry.finiteDimensional_cohomologyOverField_of_isProper`, the
-`cohomologyOverField` spelling of the unconditional
-`AlgebraicGeometry.ProperCoherenceWitness.moduleFinite_cohomology` — so the hypothesis is
-discharged here and the tag is attached to the result.
+For a short exact sequence `0 ⟶ ℱ₁ ⟶ ℱ₂ ⟶ ℱ₃ ⟶ 0` of coherent modules on a scheme `X` proper over a
+field, `χ(X, ℱ₂) = χ(X, ℱ₁) + χ(X, ℱ₃)`.
 
 ## Main results
 
-* `AlgebraicGeometry.cohomologyFiniteDimensionalOverField_of_isProper`:
-  `AlgebraicGeometry.CohomologyFiniteDimensionalOverField` holds. No hypothesis.
-* `AlgebraicGeometry.eulerCharacteristic_add_of_shortExact`: **[Stacks, Tag 08AA]**, the
-  additivity of the Euler characteristic along a short exact sequence of coherent modules on a
-  scheme proper over a field. No hypothesis.
-
-## Implementation notes
-
-**Why the discharge is not performed in
-`StacksFrontier/AlgebraicGeometry/Variety/EulerChar/CoherentFiniteness.lean` itself.** The proof of
-[Stacks, Tag 02O6] is a large development — Chow's lemma, the dévissage, and the coherence of
-the higher direct images under a projective morphism — and importing it into that file enlarges
-the import closure of
-`StacksFrontier/AlgebraicGeometry/Variety/EulerChar/ProperPushforward.lean`, where the elaboration
-of the Leray spectral sequence of a morphism of schemes then picks different universe
-instantiations and fails. Stating the discharged form in a separate file leaves that closure
-alone. The named `Prop` and the conditional statements that still use it, namely the
-[Stacks, Tag 0AYS] forms, stay where they are.
-
-**The coherence predicate** is the root `SheafOfModules.IsCoherent` of
-`library/Preliminaries/SheavesOfModules/Coherent.lean`, which is what `F.IsCoherent` means for
-`F : X.Modules`,
-and which is the predicate both
-`AlgebraicGeometry.CohomologyFiniteDimensionalOverField` and
-`AlgebraicGeometry.finiteDimensional_cohomologyOverField_of_isProper` are stated with.
+* `AlgebraicGeometry.eulerCharacteristic_add_of_shortExact`: the additivity of the Euler
+  characteristic.
 
 ## References
 
@@ -70,24 +64,22 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-- **[Stacks, Tag 08AA].** For a short exact sequence `0 ⟶ ℱ₁ ⟶ ℱ₂ ⟶ ℱ₃ ⟶ 0` of coherent
-modules on a scheme proper over a field, `χ(X, ℱ₂) = χ(X, ℱ₁) + χ(X, ℱ₃)`.
-
-The finiteness input [Stacks, Tag 02O6], which
-`StacksFrontier/AlgebraicGeometry/Variety/EulerChar/CoherentFiniteness.lean` carried as an explicit
-hypothesis `hfin : CohomologyFiniteDimensionalOverField`, is supplied here by
-`AlgebraicGeometry.finiteDimensional_cohomologyOverField_of_isProper`; the vanishing input
-[Stacks, Tag 01XJ] is discharged inside
-`AlgebraicGeometry.eulerCharacteristic_add_of_shortExact_of_finiteDimensional'`. -/
+/-- **Additivity of the Euler characteristic.** For a short exact sequence `0 ⟶ ℱ₁ ⟶ ℱ₂ ⟶ ℱ₃ ⟶ 0` of
+coherent modules on a scheme `X` proper over a field, `χ(X, ℱ₂) = χ(X, ℱ₁) + χ(X, ℱ₃)`. -/
 @[stacks 08AA, ega "III 2.5.2" "special case"]
-public theorem eulerCharacteristic_add_of_shortExact (k : Type u) [Field k] {X : Scheme.{u}}
+theorem eulerCharacteristic_add_of_shortExact (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] {S : ShortComplex X.Modules} (hS : S.ShortExact)
     [S.X₁.IsCoherent] [S.X₂.IsCoherent] [S.X₃.IsCoherent] :
     eulerCharacteristic k f S.X₂ =
       eulerCharacteristic k f S.X₁ + eulerCharacteristic k f S.X₃ :=
-  eulerCharacteristic_add_of_shortExact_of_finiteDimensional' k f hS
-    (fun n _ => finiteDimensional_cohomologyOverField_of_isProper k f S.X₁ n)
-    fun n _ => finiteDimensional_cohomologyOverField_of_isProper k f S.X₃ n
+  have : S.X₁.IsQuasicoherent := SheafOfModules.isQuasicoherent_of_isCoherent S.X₁
+  have : S.X₃.IsQuasicoherent := SheafOfModules.isQuasicoherent_of_isCoherent S.X₃
+  eulerCharacteristic_add_of_shortExact_of_outer k f hS
+    (minimalAffineCoverCardinality (⊤ : X.Opens))
+    (fun n _ ↦ finiteDimensional_cohomologyOverField_of_isProper k f S.X₁ n)
+    (fun n _ ↦ finiteDimensional_cohomologyOverField_of_isProper k f S.X₃ n)
+    (fun n hn ↦ isZero_cohomologyOverField_of_affineCoverNum_le k f S.X₁ n hn)
+    fun n hn ↦ isZero_cohomologyOverField_of_affineCoverNum_le k f S.X₃ n hn
 
 end AlgebraicGeometry
 

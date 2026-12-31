@@ -60,7 +60,7 @@ theorem preimage_fibreInclusionSnd_eq_singleton [IsIntegral Y₁] {y : Y₁}
       ∀ (C : Scheme.{u}) (i : C ⟶ Y₁) [IsClosedImmersion i] [IsCurve k (i ≫ f₁)],
       y ∈ Set.range i → (∀ c, Dualizing.IsGorensteinLocalRing (Y₁.presheaf.stalk (i c))) →
       ∀ (N : C.Modules)
-        [AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N],
+        [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N],
       Nonempty ((dpull i).obj
           ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
         (DerivedCategory.singleFunctor C.Modules 0).obj N) →
@@ -102,7 +102,7 @@ theorem mem_pointLocusFst_of_forall_degree_ne_zero [IsIntegral Y₁] {y : Y₁}
       ∀ (C : Scheme.{u}) (i : C ⟶ Y₁) [IsClosedImmersion i] [IsCurve k (i ≫ f₁)],
       y ∈ Set.range i → (∀ c, Dualizing.IsGorensteinLocalRing (Y₁.presheaf.stalk (i c))) →
       ∀ (N : C.Modules)
-        [AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N],
+        [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N],
       Nonempty ((dpull i).obj
           ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
         (DerivedCategory.singleFunctor C.Modules 0).obj N) →

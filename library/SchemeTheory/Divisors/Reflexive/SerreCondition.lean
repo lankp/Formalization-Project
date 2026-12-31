@@ -12,7 +12,6 @@ public import SchemeTheory.Divisors.Reflexive.DoubleDual
 
 import Preliminaries.CommutativeAlgebra.UnitsNormalProper.Hartogs
 import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomSlice
-import Preliminaries.SheavesOfModules.ProperMapping.CoherenceClosure
 import SchemeTheory.CohomologyOfSchemes.Coherent.CohenMacaulayRegular
 import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
 import SchemeTheory.Divisors.AssociatedPoints.Depth
@@ -71,11 +70,10 @@ variable {X : Scheme.{u}}
 scheme is coherent. -/
 theorem isCoherent_dualSheaf [IsLocallyNoetherian X] (F : X.Modules) [hF : F.IsCoherent] :
     (dualSheaf F).IsCoherent := by
-  have : F.IsFinitePresentation := isFinitePresentation_of_isCoherent F
-  exact ProperMapping.isCoherent_of_stacks
-      (@DCAG.SheafOfModules.sheafHom_isCoherent X.carrier X.presheaf
-        X.ringCatSheaf.property F (SheafOfModules.unit X.ringCatSheaf)
-        ‹_› (ProperMapping.stacksIsCoherent CoherentOfFiniteType.isCoherent_unit))
+  have : F.IsFinitePresentation := SheafOfModules.isFinitePresentation_of_isCoherent F
+  exact @DCAG.SheafOfModules.sheafHom_isCoherent X.carrier X.presheaf
+    X.ringCatSheaf.property F (SheafOfModules.unit X.ringCatSheaf)
+    ‹_› (CoherenceCriteria.structureSheaf_isCoherent X)
 
 /-- A coherent module that satisfies `(S₂)` and is supported everywhere has depth at least two at
 the points of codimension at least two, and at least one at the points of codimension one. -/
@@ -139,10 +137,10 @@ reflexive. -/
 theorem isReflexive_of_sheafHasPropertySk_two [IsLocallyNoetherian X] [IsIntegral X] [IsNormal X]
     (F : X.Modules) [F.IsCoherent] (hF : SheafHasPropertySk X F 2)
     (hsupp : _root_.SheafOfModules.supp F = Set.univ) : IsReflexive F := by
-  have : F.IsFinitePresentation := isFinitePresentation_of_isCoherent F
+  have : F.IsFinitePresentation := SheafOfModules.isFinitePresentation_of_isCoherent F
   have := isCoherent_dualSheaf F
   have := isCoherent_dualSheaf (dualSheaf F)
-  have : (dualSheaf F).IsFinitePresentation := isFinitePresentation_of_isCoherent _
+  have : (dualSheaf F).IsFinitePresentation := SheafOfModules.isFinitePresentation_of_isCoherent _
   obtain ⟨_, _⟩ := CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent F
   have : (dualSheaf (dualSheaf F)).IsQuasicoherent :=
     (CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent _).1

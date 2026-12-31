@@ -3,6 +3,22 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupIsomorphismOffCentre
 import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Affine
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.Conservative
@@ -68,9 +84,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The identity of an algebraic space is quasi-compact, quasi-separated, étale, flat, surjective,
@@ -119,8 +132,7 @@ theorem nonVacuity_isRelativelyPerfect (T₀ : BigFppfOver B S hS)
   have hXqc : IsQuasiCompactSpace B S hS X.1 :=
     isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hT₀).1
   have hXqs : IsQuasiSeparatedSpace X :=
-    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS)
-      B.contains_terminal T₀ hT₀
+    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS) T₀ hT₀
   obtain ⟨hqc, hqs, hét, hfl, hsurj, hoi, hafi⟩ := id_properties X
   have h0 : IsRelativelyPerfect (𝟙 X) (0 : D B S hS X) :=
     isRelativelyPerfect_of_isZero _ (isZero_zero _)
@@ -145,7 +157,7 @@ theorem nonVacuity_isRelativelyPerfect (T₀ : BigFppfOver B S hS)
   -- Theorem 4.8: the affine `X` is separated
   exact isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated
     (𝟙 X) hXqc
-    (Space.isAbsolutelySeparated_of_isAffineSpace B S hS B.contains_terminal
+    (Space.isAbsolutelySeparated_of_isAffineSpace B S hS
       ⟨T₀, hT₀, ⟨Iso.refl _⟩⟩) hqc hD0
 
 end DCAG.Examples

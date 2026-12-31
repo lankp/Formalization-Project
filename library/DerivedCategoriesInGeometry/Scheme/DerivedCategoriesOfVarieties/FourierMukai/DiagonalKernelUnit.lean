@@ -397,7 +397,8 @@ def convolutionDiagonalKernelIso [IsSeparated g] [Flat f]
     fourierMukaiConvolution f g g K (diagonalKernel g) ≅ K :=
   (dpush (fourierMukaiPr13 f g g)).mapIso
       ((DerivedTensorProduct.tensorFlipSlotIso
-            (DCAG.RingedSpace.toRingedSite (fourierMukaiTripleProduct f g g).toRingedSpace)
+            (AlgebraicGeometry.RingedSpace.toRingedSite
+              (fourierMukaiTripleProduct f g g).toRingedSpace)
             (canonicalDerivedTensorProduct (fourierMukaiTripleProduct f g g).toRingedSpace.sheaf)
             ((dpull (fourierMukaiPr23 f g g)).obj (diagonalKernel g))).symm.app
           ((dpull (fourierMukaiPr12 f g g)).obj K) ≪≫

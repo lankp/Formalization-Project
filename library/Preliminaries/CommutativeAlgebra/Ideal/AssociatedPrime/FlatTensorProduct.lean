@@ -2,13 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ideal/AssociatedPrime/FlatTensorProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.FlatBaseChange
 public import Preliminaries.CommutativeAlgebra.Ideal.RelativeAssassin
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Associated primes of a flat tensor product
@@ -36,28 +35,11 @@ namespace DCAG.AssociatedPrimes.FibreRings
 
 universe u v w x
 
-/-- Restriction of scalars along `R → S` contracts an associated prime of an `S`-module to an
-associated prime of the same module over `R`. -/
-@[ega "IV 3.1.10.1" "Contraction inclusion"]
-private theorem comap_mem_associatedPrimes {R : Type u} {S : Type v} [CommRing R] [CommRing S]
-    [Algebra R S] {X : Type*} [AddCommGroup X] [Module S X] [Module R X] [IsScalarTower R S X]
-    {q : Ideal S} (hq : q ∈ associatedPrimes S X) :
-    q.comap (algebraMap R S) ∈ associatedPrimes R X := by
-  obtain ⟨hqp, z, hz⟩ := hq
-  refine ⟨hqp.comap _, z, ?_⟩
-  have hcolon : (⊥ : Submodule R X).colon {z}
-      = ((⊥ : Submodule S X).colon {z}).comap (algebraMap R S) := by
-    ext r
-    simp [Ideal.mem_comap, Submodule.mem_colon_singleton, algebraMap_smul]
-  rw [hcolon, ← Ideal.comap_radical, ← hz]
-
 section ResidueField
 
 variable {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S]
 
-/-- A prime of a ring receiving the residue field `κ(𝔭)` contracts to `𝔭` along
-`R → κ(𝔭) → A`: it contracts to a prime of a field, hence to `(0)`, whose preimage in `R` is the
-kernel `𝔭` of `R → κ(𝔭)`. -/
+/-- A prime of a ring `A` over the residue field `κ(𝔭)` contracts to `𝔭` in `R`. -/
 private theorem comap_comp_algebraMap_residueField (p : Ideal R) [p.IsPrime] {A : Type*}
     [CommRing A] (f : p.ResidueField →+* A) (Q : Ideal A) [Q.IsPrime] :
     Q.comap (f.comp (algebraMap R p.ResidueField)) = p := by
@@ -66,7 +48,7 @@ private theorem comap_comp_algebraMap_residueField (p : Ideal R) [p.IsPrime] {A 
 
 /-- A prime of the fibre ring `S ⊗_R κ(𝔭)` contracts to `𝔭` in `R`: the structure map
 `R → S ⊗_R κ(𝔭)` is both `R → S → S ⊗_R κ(𝔭)` and `R → κ(𝔭) → S ⊗_R κ(𝔭)`. -/
-public theorem comap_comap_algebraMap_fibre (p : Ideal R) [p.IsPrime]
+theorem comap_comap_algebraMap_fibre (p : Ideal R) [p.IsPrime]
     (Q : Ideal (S ⊗[R] p.ResidueField)) [Q.IsPrime] :
     (Q.comap (algebraMap S (S ⊗[R] p.ResidueField))).comap (algebraMap R S) = p := by
   rw [Ideal.comap_comap, ← IsScalarTower.algebraMap_eq,
@@ -147,23 +129,12 @@ private theorem associatedPrimes_quot_subset [Module.Flat R N] (I : Ideal R)
     associatedPrimes S (N ⧸ (I.map (algebraMap R S) • (⊤ : Submodule S N))) ⊆
       associatedPrimes S (N ⊗[R] M) := by
   have hker := ker_mk_flip (S := S) (N := N) I φ hφ
-  exact fun q hq => hq.map_of_injective
+  exact fun q hq ↦ hq.map_of_injective
     ((I.map (algebraMap R S) • (⊤ : Submodule S N)).liftQ _ hker.ge)
     (injective_liftQ_of_ker_eq hker)
 
-/-- A prime that *is* the annihilator of an `m ∈ M` (the reading of Tag 00LA) comes with an
-injection `R ⧸ I → M`, namely `r ↦ r • m`. Unlike
-`isAssociatedPrime_iff_exists_injective_linearMap` this needs no hypothesis on `R`. -/
-private theorem exists_injective_of_colon_eq {I : Ideal R} {m : M}
-    (hm : (⊥ : Submodule R M).colon {m} = I) :
-    ∃ φ : (R ⧸ I) →ₗ[R] M, Function.Injective φ := by
-  have hker : LinearMap.ker (LinearMap.toSpanSingleton R M m) = I := by
-    rw [← hm]; ext r; simp [LinearMap.toSpanSingleton, Submodule.mem_colon_singleton]
-  exact ⟨I.liftQ _ hker.ge,
-    injective_liftQ_of_ker_eq hker⟩
-
-/-- Tag 05GB (1) and (4): the fibre-ring description `A'` of the relative assassin agrees with the
-description `A_fin` by the modules `N / 𝔭N`, for `N` flat over `R`. -/
+/-- The fibre-ring description `A'` of the relative assassin agrees with the description `A_fin` by
+the modules `N / 𝔭N`, for `N` flat over `R`. -/
 private theorem fibreImage_eq_quot [Module.Flat R N] :
     {q : PrimeSpectrum S | ∃ Q : PrimeSpectrum
         (S ⊗[R] (PrimeSpectrum.comap (algebraMap R S) q).asIdeal.ResidueField),
@@ -178,7 +149,7 @@ private theorem fibreImage_eq_quot [Module.Flat R N] :
   obtain ⟨e0, -, -, h4, -⟩ := Module.relativeAssassin_comparison R S N rfl rfl rfl rfl rfl rfl
   exact e0.symm.trans (h4 inferInstance).1
 
-/-- Tag 05GB (5): over a Noetherian `R` and for `N` flat over `R`, the fibre-ring description `A'`
+/-- Over a Noetherian `R` and for `N` flat over `R`, the fibre-ring description `A'`
 of the relative assassin agrees with the description `B_fin` by the modules `N ⊗_R M'` for finite
 `M'`. -/
 private theorem fibreImage_eq_tensorFinite [Module.Flat R N] (hR : IsNoetherianRing R) :
@@ -232,18 +203,12 @@ private theorem image_subset_of_injective [Module.Flat R N] (p : PrimeSpectrum R
   rw [Set.mem_ofPred_eq, hp] at h1
   exact associatedPrimes_quot_subset p.asIdeal φ hφ h1
 
-/-- The radical analogue of Stacks Tag 05C2. Let `R → S` be a ring map, let `M` be an `R`-module
-and let `N` be an `S`-module which is flat as an `R`-module. Viewing `Spec(S ⊗_R κ(𝔭))` as a
-subset of `Spec(S)` (Tag 00E6), we have
-`Ass_S(N ⊗_R M) ⊇ ⋃_{𝔭 ∈ Ass_R(M)} Ass_{S ⊗_R κ(𝔭)}(N ⊗_R κ(𝔭))`,
-and this inclusion is an equality if `R` is Noetherian. Here `Ass_S` and `Ass_{S ⊗_R κ(𝔭)}` are
-Mathlib's `associatedPrimes`, the primes equal to the *radical* of the annihilator of an element,
-which differs from the `Ass` of Tag 00LA over a non-Noetherian ring; the index set of the first
-assertion is the set of Tag 00LA, and that of the second Mathlib's `associatedPrimes R M`, which
-agrees with it over the Noetherian `R`. Tag 05C2 itself, with the annihilator `Ass` of Tag 00LA on
-every side, is `assStacks_tensorProduct_of_flat_fiberRing`. -/
+/-- Let `M` be an `R`-module and `N` an `S`-module that is flat over `R`. Then
+`⋃_{𝔭 ∈ Ass_R(M)} Ass_{S ⊗ κ(𝔭)}(N ⊗ κ(𝔭)) ⊆ Ass_S(N ⊗ M)` in `Spec S`, with equality if `R` is
+Noetherian. Here `Ass` is Mathlib's `associatedPrimes`, except in the index set of the inclusion,
+which consists of the primes that are the annihilator of an element. -/
 @[ega "IV 3.3.1" "affine case", ega "IV 3.3.6" "affine case, X = S"]
-public theorem _root_.associatedPrimes.tensorProduct_of_flat_fiberRing {R S M N : Type*}
+theorem _root_.associatedPrimes.tensorProduct_of_flat_fiberRing {R S M N : Type*}
     [CommRing R]
     [CommRing S] [Algebra R S] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module S N]
     [Module R N] [IsScalarTower R S N] [Module.Flat R N] :
@@ -258,18 +223,19 @@ public theorem _root_.associatedPrimes.tensorProduct_of_flat_fiberRing {R S M N 
           PrimeSpectrum.comap (algebraMap S (S ⊗[R] p.asIdeal.ResidueField)) ''
             {Q | Q.asIdeal ∈ associatedPrimes (S ⊗[R] p.asIdeal.ResidueField)
               ((S ⊗[R] p.asIdeal.ResidueField) ⊗[S] N)}) := by
-  refine ⟨Set.iUnion₂_subset fun p hp => ?_, fun hR => ?_⟩
+  refine ⟨Set.iUnion₂_subset fun p hp ↦ ?_, fun hR ↦ ?_⟩
   · obtain ⟨m, hm⟩ := hp
-    obtain ⟨φ, hφ⟩ := exists_injective_of_colon_eq hm
+    obtain ⟨φ, hφ⟩ := FlatBaseChange.exists_injective_of_colon_eq hm
     exact image_subset_of_injective p φ hφ
   · have := hR
-    refine Set.Subset.antisymm (fun q hq => ?_) (Set.iUnion₂_subset fun p hp => ?_)
+    refine Set.Subset.antisymm (fun q hq ↦ ?_) (Set.iUnion₂_subset fun p hp ↦ ?_)
     · obtain ⟨M₀, hM₀, hq₀⟩ := exists_fg_mem_associatedPrimes (M := M) hq
       have : Module.Finite R ↥M₀ := Module.Finite.iff_fg.mpr hM₀
       obtain ⟨Q, hQ, hQq⟩ := (Set.ext_iff.mp (fibreImage_eq_tensorFinite hR) q).mpr
         (exists_finite_mem_associatedPrimes (S := S) (N := N) hq₀)
       have hcontr : (PrimeSpectrum.comap (algebraMap R S) q).asIdeal ∈
-          associatedPrimes R (N ⊗[R] ↥M₀) := comap_mem_associatedPrimes hq₀
+          associatedPrimes R (N ⊗[R] ↥M₀) :=
+        FlatBaseChange.comap_mem_associatedPrimes hq₀
       exact Set.mem_biUnion
         (associatedPrimes.subset_of_injective (f := M₀.subtype) (Submodule.injective_subtype _)
           (FlatBaseChange.associatedPrimes_tensorProduct_subset_of_flat hcontr))
@@ -279,6 +245,3 @@ public theorem _root_.associatedPrimes.tensorProduct_of_flat_fiberRing {R S M N 
       exact image_subset_of_injective p φ hφ
 
 end DCAG.AssociatedPrimes.FibreRings
-
-open TensorProduct
-

@@ -2,38 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleFiniteTypeDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
+public import Preliminaries.ModulesOnSites.GrothendieckAbelian
 public import SchemeTheory.CohomologyOfSchemes.Coherent.IdealSheafFiniteTypeBridge
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleAffineFiniteTypeSections
-
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleLocalBijectivity
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleOpenCoverQuasicoherence
 
-public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeOnSiteKernel
-
 /-!
-# Finite type descends along `ε` for a quasi-coherent module
+# Modules whose associated module is of finite type
 
-Let `S` be a scheme contained in a big étale site and let
-`ε : (S_étale, 𝒪) ⟶ (S_Zar, 𝒪_S)` be the morphism of ringed sites of [Stacks, Tag 08H7]. A
-quasi-coherent `𝒪_S`-module `𝓕` whose associated module `ε^*𝓕` is of finite type on the small
-étale site is itself of finite type. This is the converse of [Stacks, Tag 08HD] for a
-quasi-coherent module; the tag itself is stated for an arbitrary `𝒪_S`-module.
+A quasi-coherent module `𝓕` on a scheme `S` is of finite type if its associated module on the small
+étale site is.
 
 ## Main results
 
-* `DCAG.module_finite_compHom_of_surjective`: finiteness of a module descends along a
-  surjective ring map, for the restriction of scalars `Module.compHom`.
-* `AlgebraicGeometry.SmallEtale.module_finite_sections_affineOpen_of_isFiniteTypeOnSite`: for a
-  quasi-coherent `𝓕` with `ε^*𝓕` of finite type, the sections of `𝓕` over an affine open form a
-  finite module.
-* `AlgebraicGeometry.SmallEtale.isFiniteType_of_isFiniteTypeOnSite_associatedModule` and
-  `AlgebraicGeometry.SmallEtale.isFiniteTypeOnSite_of_isFiniteTypeOnSite_associatedModule`: a
-  quasi-coherent `𝓕` with `ε^*𝓕` of finite type is of finite type, in Mathlib's finite-type
-  condition and in the categorical one of [Stacks, Tag 03DL] (5).
+* `AlgebraicGeometry.SmallEtale.module_finite_sections_affineOpen_of_isFiniteTypeOnSite`: the
+  sections of `𝓕` over an affine open form a finite module.
+* `AlgebraicGeometry.SmallEtale.isFiniteType_of_isFiniteTypeOnSite_associatedModule`: `𝓕` is of
+  finite type.
 
 ## References
 
@@ -50,28 +43,19 @@ universe u
 
 namespace DCAG
 
-/-- If `f : R →+* T` is surjective and `M` is a finite `T`-module, then `M` is a finite `R`-module
-for the restriction of scalars along `f`. -/
+/-- A finite module over `T` is finite over `R` for a surjective ring homomorphism `R ⟶ T`. -/
 theorem module_finite_compHom_of_surjective {R T M : Type u} [Ring R] [Ring T]
     [AddCommGroup M] (inst : Module T M) (f : R →+* T) (hf : Function.Surjective f)
     (h : @Module.Finite T M _ _ inst) :
     letI := inst
     @Module.Finite R M _ _ (Module.compHom M f) := by
-  classical
   let := inst
-  have h := h
+  let : Module R T := Module.compHom T f
   let : Module R M := Module.compHom M f
-  obtain ⟨n, s, hs⟩ := Module.Finite.exists_fin (R := T) (M := M)
-  refine Module.Finite.of_surjective (Fintype.linearCombination R s) fun x ↦ ?_
-  have hx : x ∈ Submodule.span T (Set.range s) := hs.ge Submodule.mem_top
-  rw [← Fintype.range_linearCombination] at hx
-  obtain ⟨c, hc⟩ := hx
-  obtain ⟨r, hr⟩ := hf.hasRightInverse
-  refine ⟨fun i ↦ r (c i), ?_⟩
-  rw [Fintype.linearCombination_apply, ← hc, Fintype.linearCombination_apply]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  change f (r (c i)) • s i = c i • s i
-  rw [hr (c i)]
+  have : IsScalarTower R T M := ⟨fun r t m ↦ mul_smul (f r) t m⟩
+  have : Module.Finite R T :=
+    .of_surjective (⟨⟨f, map_add f⟩, fun r s ↦ map_mul f r s⟩ : R →ₗ[R] T) hf
+  exact Module.Finite.trans T M
 
 end DCAG
 
@@ -79,8 +63,8 @@ namespace AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The sections of a quasi-coherent module over an affine open form a finite module, as soon as
-its associated module is of finite type on the small étale site. -/
+/-- If the associated module of a quasi-coherent module `𝓕` on the small étale site is of finite
+type, then the sections of `𝓕` over an affine open form a finite module. -/
 theorem module_finite_sections_affineOpen_of_isFiniteTypeOnSite
     (F : S.Modules) (hF : SheafOfModules.IsQuasicoherent (R := S.ringCatSheaf) F)
     (hft : _root_.SheafOfModules.IsFiniteTypeOnSite ((associatedModule B S hS).obj F))
@@ -107,8 +91,8 @@ theorem module_finite_sections_affineOpen_of_isFiniteTypeOnSite
     (ConcreteCategory.bijective_of_isIso e.inv).2 :
       Module.Finite (S.ringCatSheaf.obj.obj (op U)) (F.val.obj (op U)))
 
-/-- A quasi-coherent `𝒪_S`-module whose associated module on the small étale site is of finite
-type is of finite type, in Mathlib's finite-type condition. -/
+/-- If the associated module of a quasi-coherent module on the small étale site is of finite
+type, then the module is of finite type. -/
 theorem isFiniteType_of_isFiniteTypeOnSite_associatedModule (F : S.Modules) [F.IsQuasicoherent]
     (hft : _root_.SheafOfModules.IsFiniteTypeOnSite ((associatedModule B S hS).obj F)) :
     _root_.SheafOfModules.IsFiniteType F :=

@@ -2,18 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/ShortExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-import Mathlib.RingTheory.Smooth.Quotient
-import Mathlib.RingTheory.WittVector.IsPoly
-import Mathlib.RingTheory.AdicCompletion.Exactness
-public import Mathlib.RingTheory.AdicCompletion.Functoriality
-
+public import Preliminaries.CommutativeAlgebra.Localization.Ideal
+public import Preliminaries.CommutativeAlgebra.Flat.FibrewiseCriterionEssFPBase
+public import Preliminaries.CommutativeAlgebra.Flat.FibreCriterionNilpotent
 public import Preliminaries.CommutativeAlgebra.Module.Projective.NilpotentIdeal
 public import Preliminaries.CommutativeAlgebra.Module.ReduceModIdealExact
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
+import Mathlib.RingTheory.Smooth.Quotient
 
 /-!
 # Adic completion of short exact sequences
@@ -111,7 +111,7 @@ private lemma transitionMap_self {A : Type*} [AddCommGroup A] [Module R A] {a : 
 /-- The zeroth reduction is trivial. -/
 private lemma subsingleton_quotient_pow_zero {A : Type*} [AddCommGroup A] [Module R A] :
     Subsingleton (A ⧸ (I ^ 0 • ⊤ : Submodule R A)) := by
-  refine ⟨fun a b => ?_⟩
+  refine ⟨fun a b ↦ ?_⟩
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ a
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ b
   rw [Submodule.Quotient.eq, pow_zero, Ideal.one_eq_top, Submodule.top_smul]
@@ -142,15 +142,6 @@ variable {R : Type u} [CommRing R] (I : Ideal R) {K : Type v} {P : Type w} {M : 
 variable [AddCommGroup K] [Module R K] [AddCommGroup P] [Module R P] [AddCommGroup M] [Module R M]
 variable {f : K →ₗ[R] P} {g : P →ₗ[R] M}
 
-/-- Flatness of `M` makes each reduction `M/IⁿM` flat over `R ⧸ Iⁿ`. -/
-private lemma flat_quotient_pow [Module.Flat R M] (n : ℕ) :
-    Module.Flat (R ⧸ I ^ n) (M ⧸ (I ^ n • ⊤ : Submodule R M)) := by
-  have := Module.Flat.baseChange R (R ⧸ I ^ n) M
-  exact Module.Flat.of_linearEquiv
-    (LinearEquiv.extendScalarsOfSurjective (R := R) (S := R ⧸ I ^ n)
-      (by rw [Ideal.Quotient.algebraMap_eq]; exact Ideal.Quotient.mk_surjective)
-      (TensorProduct.quotTensorEquivQuotSMul M (I ^ n))).symm
-
 /-- Each reduction `M/IⁿM` is projective over `R ⧸ Iⁿ`. This is Stacks 05CG applied to the ring
 `R ⧸ Iⁿ` and the nilpotent ideal generated there by `I`. -/
 private lemma projective_quotient_pow [Module.Flat R M]
@@ -161,75 +152,24 @@ private lemma projective_quotient_pow [Module.Flat R M]
     have := Module.Free.of_subsingleton (R ⧸ I ^ 0) (M ⧸ (I ^ 0 • ⊤ : Submodule R M))
     infer_instance
   have hIn : I ^ n ≤ I := Ideal.pow_le_self hn.ne'
-  have hnpow : (I ^ n • ⊤ : Submodule R M) ≤ (I • ⊤ : Submodule R M) :=
-    Submodule.smul_mono_left hIn
   set J : Ideal (R ⧸ I ^ n) := I.map (Ideal.Quotient.mk (I ^ n)) with hJ
-  have hnil : IsNilpotent J := ⟨n, by rw [hJ, ← Ideal.map_pow]; simp⟩
-  have : Module.Flat (R ⧸ I ^ n) (M ⧸ (I ^ n • ⊤ : Submodule R M)) := flat_quotient_pow I n
-  refine Module.Flat.projective_of_isNilpotent_of_projective_quotient_smul_top hnil ?_
-  have hsmulR : ∀ (r : R)
-      (z : (M ⧸ (I ^ n • ⊤ : Submodule R M)) ⧸
-        (J • ⊤ : Submodule (R ⧸ I ^ n) (M ⧸ (I ^ n • ⊤ : Submodule R M)))),
-      Ideal.Quotient.mk (I ^ n) r • z = r • z := by
-    intro r z
-    exact algebraMap_smul (R ⧸ I ^ n) r z
-  set π : M →ₗ[R] (M ⧸ (I ^ n • ⊤ : Submodule R M)) ⧸
-      (J • ⊤ : Submodule (R ⧸ I ^ n) (M ⧸ (I ^ n • ⊤ : Submodule R M))) :=
-    LinearMap.restrictScalars R (Submodule.mkQ _) ∘ₗ (I ^ n • ⊤ : Submodule R M).mkQ with hπdef
-  have hπ : Function.Surjective π := by
-    intro z
-    obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ z
-    obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-    exact ⟨x, rfl⟩
-  have hmk : ∀ (r : R) (x : M),
-      (Submodule.Quotient.mk (r • x) : M ⧸ (I ^ n • ⊤ : Submodule R M)) =
-        Ideal.Quotient.mk (I ^ n) r • Submodule.Quotient.mk x :=
-    fun r x => (mk_smul_eq_smul (I ^ n) r (Submodule.Quotient.mk x)).symm
-  have hrep : ∀ w ∈ (J • ⊤ : Submodule (R ⧸ I ^ n) (M ⧸ (I ^ n • ⊤ : Submodule R M))),
-      ∃ z ∈ (I • ⊤ : Submodule R M),
-        (Submodule.Quotient.mk z : M ⧸ (I ^ n • ⊤ : Submodule R M)) = w := by
-    intro w hw
-    refine Submodule.smul_induction_on hw ?_ ?_
-    · intro j hj y _
-      obtain ⟨r, hr, rfl⟩ :=
-        (Ideal.mem_map_iff_of_surjective _ Ideal.Quotient.mk_surjective).1 hj
-      obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-      exact ⟨r • x, Submodule.smul_mem_smul hr Submodule.mem_top, hmk r x⟩
-    · rintro a b ⟨z₁, h₁, rfl⟩ ⟨z₂, h₂, rfl⟩
-      exact ⟨z₁ + z₂, add_mem h₁ h₂, by rw [Submodule.Quotient.mk_add]⟩
-  have hmem : ∀ z : M, (Submodule.Quotient.mk z : M ⧸ (I ^ n • ⊤ : Submodule R M)) ∈
-      (J • ⊤ : Submodule (R ⧸ I ^ n) (M ⧸ (I ^ n • ⊤ : Submodule R M))) ↔
-      z ∈ (I • ⊤ : Submodule R M) := by
-    intro z
-    refine ⟨fun h => ?_, fun h => ?_⟩
-    · obtain ⟨z', hz', hzz'⟩ := hrep _ h
-      have hsub : z - z' ∈ (I ^ n • ⊤ : Submodule R M) := by
-        rw [← Submodule.Quotient.eq]
-        exact hzz'.symm
-      simpa using add_mem (hnpow hsub) hz'
-    · refine Submodule.smul_induction_on h ?_ ?_
-      · intro r hr x _
-        rw [hmk]
-        exact Submodule.smul_mem_smul (Ideal.mem_map_of_mem _ hr) Submodule.mem_top
-      · intro a b ha hb
-        rw [Submodule.Quotient.mk_add]
-        exact add_mem ha hb
-  have hker : LinearMap.ker π = (I • ⊤ : Submodule R M) := by
-    ext z
-    rw [LinearMap.mem_ker]
-    change (Submodule.Quotient.mk (Submodule.Quotient.mk z) : _) = 0 ↔ _
-    rw [Submodule.Quotient.mk_eq_zero]
-    exact hmem z
-  set φ := (Submodule.quotEquivOfEq _ _ hker.symm).trans (π.quotKerEquivOfSurjective hπ)
-    with hφdef
+  have := Module.Flat.quotient_smul_top (P := M) (I ^ n)
+  refine Module.Flat.projective_of_isNilpotent_of_projective_quotient_smul_top (I := J)
+    ⟨n, by rw [hJ, ← Ideal.map_pow]; simp⟩ ?_
+  -- `(M ⧸ IⁿM) ⧸ J (M ⧸ IⁿM)` is `M ⧸ IM`.
+  have h : ((I • ⊤ : Submodule R M).map (I ^ n • ⊤ : Submodule R M).mkQ) =
+      (J • ⊤ : Submodule (R ⧸ I ^ n) (M ⧸ (I ^ n • ⊤ : Submodule R M))).restrictScalars R := by
+    have h := Ideal.smul_restrictScalars I
+      (⊤ : Submodule (R ⧸ I ^ n) (M ⧸ (I ^ n • ⊤ : Submodule R M)))
+    rw [Ideal.Quotient.algebraMap_eq] at h
+    rw [Submodule.map_smul'', Submodule.map_top, Submodule.range_mkQ, h,
+      Submodule.restrictScalars_top]
+  let φ := (Submodule.quotientQuotientEquivQuotient _ _ (Submodule.smul_mono_left hIn)).symm.trans
+    ((Submodule.quotEquivOfEq _ _ h).trans (Submodule.Quotient.restrictScalarsEquiv R _))
   refine projective_of_ringEquiv (DoubleQuot.quotQuotEquivQuotOfLE hIn).symm φ.toAddEquiv ?_ hM
   intro a x
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective a
-  rw [mk_smul_eq_smul, DoubleQuot.quotQuotEquivQuotOfLE_symm_mk]
-  change φ (r • x) = _
-  rw [φ.map_smul]
-  change _ = Ideal.Quotient.mk _ (Ideal.Quotient.mk (I ^ n) r) • φ x
-  rw [mk_smul_eq_smul, hsmulR]
+  exact φ.map_smul r x
 
 /-- Flatness of `M` in the form `IⁿP ∩ K = IⁿK`: if `f z` lies in `J • P` then `z` lies in
 `J • K`, for every ideal `J`. -/
@@ -254,8 +194,23 @@ private lemma reduceModIdeal_injective [Module.Flat R M] (hf : Function.Injectiv
   rw [Submodule.Quotient.eq]
   exact mem_smul_top_of_apply_mem hf hfg hg (I ^ n) (by rwa [map_sub])
 
-/-- The inductive step of the source's construction: a splitting of `P/IⁿP → M/IⁿM` lifts to a
-splitting of `P/Iⁿ⁺¹P → M/Iⁿ⁺¹M` reducing to it. -/
+/-- For a splitting `s` of `P/IⁿP → M/IⁿM`, the preimage of its range in `P` maps onto `M`. -/
+private lemma surjective_comp_subtype_comap_range (hg : Function.Surjective g) (n : ℕ)
+    (s : (M ⧸ (I ^ n • ⊤ : Submodule R M)) →ₗ[R] P ⧸ (I ^ n • ⊤ : Submodule R P))
+    (hs : ∀ x, LinearMap.reduceModIdeal (I ^ n) g (s x) = x) :
+    Function.Surjective
+      (g ∘ₗ ((LinearMap.range s).comap (I ^ n • ⊤ : Submodule R P).mkQ).subtype) := by
+  intro y
+  obtain ⟨p, hp⟩ := Submodule.Quotient.mk_surjective _ (s (Submodule.Quotient.mk y))
+  have h : g p - y ∈ (I ^ n • ⊤ : Submodule R P).map g := by
+    rw [Submodule.map_smul'', Submodule.map_top, LinearMap.range_eq_top.2 hg,
+      ← Submodule.Quotient.eq, ← LinearMap.reduceModIdeal_apply (I := I ^ n) g p, hp, hs]
+  obtain ⟨q, hq, hgq⟩ := h
+  refine ⟨⟨p - q, Submodule.Quotient.mk y, ?_⟩, by simp [hgq]⟩
+  rw [map_sub, Submodule.mkQ_apply, Submodule.mkQ_apply, hp,
+    (Submodule.Quotient.mk_eq_zero _).2 hq, sub_zero]
+
+/-- A splitting of `P/IⁿP → M/IⁿM` lifts to a splitting of `P/Iⁿ⁺¹P → M/Iⁿ⁺¹M` reducing to it. -/
 private lemma exists_splitting_succ (hg : Function.Surjective g)
     (hproj : ∀ n : ℕ, Module.Projective (R ⧸ I ^ n) (M ⧸ (I ^ n • ⊤ : Submodule R M)))
     (n : ℕ) (s : (M ⧸ (I ^ n • ⊤ : Submodule R M)) →ₗ[R] P ⧸ (I ^ n • ⊤ : Submodule R P))
@@ -264,59 +219,24 @@ private lemma exists_splitting_succ (hg : Function.Surjective g)
       (∀ x, LinearMap.reduceModIdeal (I ^ (n + 1)) g (t x) = x) ∧
       ∀ x, AdicCompletion.transitionMap I P (Nat.le_succ n) (t x) =
         s (AdicCompletion.transitionMap I M (Nat.le_succ n) x) := by
-  classical
-  set P₁ : Submodule R P :=
-    Submodule.comap (I ^ n • (⊤ : Submodule R P)).mkQ (LinearMap.range s) with hP₁
-  have hmemP₁ : ∀ q : P, q ∈ P₁ ↔
-      Submodule.Quotient.mk (p := (I ^ n • ⊤ : Submodule R P)) q ∈ LinearMap.range s :=
-    fun _ => Iff.rfl
-  have hsurj : Function.Surjective (g ∘ₗ P₁.subtype) := by
-    intro y
-    obtain ⟨p, hp⟩ := Submodule.Quotient.mk_surjective (I ^ n • (⊤ : Submodule R P))
-      (s (Submodule.Quotient.mk y))
-    have hgp : g p - y ∈ (I ^ n • ⊤ : Submodule R M) := by
-      rw [← Submodule.Quotient.eq, ← LinearMap.reduceModIdeal_apply (I := I ^ n) g p, hp, hs]
-    have hmap : g p - y ∈ Submodule.map g (I ^ n • (⊤ : Submodule R P)) := by
-      rwa [Submodule.map_smul'', Submodule.map_top, LinearMap.range_eq_top.2 hg]
-    obtain ⟨q, hq, hgq⟩ := hmap
-    refine ⟨⟨p - q, ?_⟩, ?_⟩
-    · rw [hmemP₁, Submodule.Quotient.mk_sub, (Submodule.Quotient.mk_eq_zero _).2 hq, sub_zero]
-      exact ⟨_, hp.symm⟩
-    · simp only [LinearMap.comp_apply, Submodule.subtype_apply, map_sub, hgq]
-      abel
+  let P₁ := (LinearMap.range s).comap (I ^ n • ⊤ : Submodule R P).mkQ
   have := hproj (n + 1)
   obtain ⟨u, hu⟩ := Module.projective_lifting_property
-    (LinearMap.reduceModIdeal (I ^ (n + 1)) (g ∘ₗ P₁.subtype))
-    (LinearMap.id (R := R ⧸ I ^ (n + 1)) (M := M ⧸ (I ^ (n + 1) • ⊤ : Submodule R M)))
-    (reduceModIdeal_surjective (I ^ (n + 1)) hsurj)
-  set ι := LinearMap.reduceModIdeal (I ^ (n + 1)) P₁.subtype with hι
-  have hgι : ∀ z, LinearMap.reduceModIdeal (I ^ (n + 1)) g (ι z) =
-      LinearMap.reduceModIdeal (I ^ (n + 1)) (g ∘ₗ P₁.subtype) z := fun z => by
-    rw [hι, reduceModIdeal_comp]
-  have hrange : ∀ z, AdicCompletion.transitionMap I P (Nat.le_succ n) (ι z) ∈
+    (LinearMap.reduceModIdeal (I ^ (n + 1)) (g ∘ₗ P₁.subtype)) LinearMap.id
+    (reduceModIdeal_surjective _ (surjective_comp_subtype_comap_range I hg n s hs))
+  let ι := LinearMap.reduceModIdeal (I ^ (n + 1)) P₁.subtype
+  have hrange (z) : AdicCompletion.transitionMap I P (Nat.le_succ n) (ι z) ∈
       LinearMap.range s := by
-    intro z
     obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective _ z
-    have hz : AdicCompletion.transitionMap I P (Nat.le_succ n) (ι (Submodule.Quotient.mk p)) =
-        Submodule.Quotient.mk (p : P) := rfl
-    rw [hz]
-    exact (hmemP₁ _).1 p.2
-  have e1 : ∀ x, LinearMap.reduceModIdeal (I ^ (n + 1)) g (ι (u x)) = x := fun x => by
-    rw [hgι]
-    exact LinearMap.congr_fun hu x
-  refine ⟨LinearMap.restrictScalars R (ι ∘ₗ u), e1, fun x => ?_⟩
-  · obtain ⟨m, hm⟩ := hrange (u x)
-    have key : m = AdicCompletion.transitionMap I M (Nat.le_succ n) x := by
-      calc m = LinearMap.reduceModIdeal (I ^ n) g (s m) := (hs m).symm
-        _ = LinearMap.reduceModIdeal (I ^ n) g
-              (AdicCompletion.transitionMap I P (Nat.le_succ n) (ι (u x))) := by rw [hm]
-        _ = AdicCompletion.transitionMap I M (Nat.le_succ n)
-              (LinearMap.reduceModIdeal (I ^ (n + 1)) g (ι (u x))) :=
-            (transitionMap_reduceModIdeal I g (Nat.le_succ n) _).symm
-        _ = _ := by rw [e1 x]
-    rw [LinearMap.restrictScalars_apply, LinearMap.comp_apply, ← hm, key]
+    exact p.2
+  have hι (x) : LinearMap.reduceModIdeal (I ^ (n + 1)) g (ι (u x)) = x :=
+    (reduceModIdeal_comp _ _ _ _).trans (LinearMap.congr_fun hu x)
+  refine ⟨LinearMap.restrictScalars R (ι ∘ₗ u), hι, fun x ↦ ?_⟩
+  obtain ⟨m, hm⟩ := hrange (u x)
+  rw [LinearMap.restrictScalars_apply, LinearMap.comp_apply, ← hm, ← hs m, hm,
+    ← transitionMap_reduceModIdeal, hι]
 
-/-- The source's compatible system of splittings `sₙ : M/IⁿM → P/IⁿP`. -/
+/-- The compatible system of splittings `sₙ : M/IⁿM → P/IⁿP`. -/
 private lemma exists_compatible_splittings (hg : Function.Surjective g)
     (hproj : ∀ n : ℕ, Module.Projective (R ⧸ I ^ n) (M ⧸ (I ^ n • ⊤ : Submodule R M))) :
     ∃ s : (n : ℕ) → (M ⧸ (I ^ n • ⊤ : Submodule R M)) →ₗ[R] P ⧸ (I ^ n • ⊤ : Submodule R P),
@@ -327,7 +247,7 @@ private lemma exists_compatible_splittings (hg : Function.Surjective g)
   have h0 : ∀ x, LinearMap.reduceModIdeal (I ^ 0) g
       ((0 : (M ⧸ (I ^ 0 • ⊤ : Submodule R M)) →ₗ[R] P ⧸ (I ^ 0 • ⊤ : Submodule R P)) x) = x := by
     have := subsingleton_quotient_pow_zero (R := R) (A := M) I
-    exact fun x => Subsingleton.elim _ _
+    exact fun x ↦ Subsingleton.elim _ _
   have hstep : ∀ (n : ℕ) (s : {s : (M ⧸ (I ^ n • ⊤ : Submodule R M)) →ₗ[R]
         P ⧸ (I ^ n • ⊤ : Submodule R P) //
         ∀ x, LinearMap.reduceModIdeal (I ^ n) g (s x) = x}),
@@ -342,10 +262,10 @@ private lemma exists_compatible_splittings (hg : Function.Surjective g)
   choose F hF using hstep
   set σ : (n : ℕ) → {s : (M ⧸ (I ^ n • ⊤ : Submodule R M)) →ₗ[R]
       P ⧸ (I ^ n • ⊤ : Submodule R P) // ∀ x, LinearMap.reduceModIdeal (I ^ n) g (s x) = x} :=
-    fun n => Nat.rec ⟨0, h0⟩ (fun k ih => F k ih) n with hσ
+    fun n ↦ Nat.rec ⟨0, h0⟩ (fun k ih ↦ F k ih) n with hσ
   have hσsucc : ∀ n x, AdicCompletion.transitionMap I P (Nat.le_succ n) ((σ (n + 1)).1 x) =
-      (σ n).1 (AdicCompletion.transitionMap I M (Nat.le_succ n) x) := fun n => hF n (σ n)
-  refine ⟨fun n => (σ n).1, fun n => (σ n).2, ?_⟩
+      (σ n).1 (AdicCompletion.transitionMap I M (Nat.le_succ n) x) := fun n ↦ hF n (σ n)
+  refine ⟨fun n ↦ (σ n).1, fun n ↦ (σ n).2, ?_⟩
   intro m n hmn
   induction n, hmn using Nat.le_induction with
   | base => intro x; rw [transitionMap_self, transitionMap_self]
@@ -356,11 +276,8 @@ private lemma exists_compatible_splittings (hg : Function.Surjective g)
 
 end Main
 
-/-- Completion preserves a short exact sequence whose quotient is flat. This is the exactness
-part of Stacks Tag 0315 (3); unlike `AdicCompletion.map_splitExact_of_projective_quotient_smul_top`
-below it does not assume that the reduction of the
-quotient is projective, because no splitting is asserted. -/
-public theorem shortExact_solution {R : Type u} [CommRing R]
+/-- Completion preserves a short exact sequence whose quotient is flat. -/
+theorem map_shortExact_of_flat {R : Type u} [CommRing R]
     (I : Ideal R) {K : Type v} {P : Type w} {M : Type t} [AddCommGroup K] [Module R K]
     [AddCommGroup P] [Module R P] [AddCommGroup M] [Module R M] [Module.Flat R M]
     {f : K →ₗ[R] P} {g : P →ₗ[R] M} (hf : Function.Injective f)
@@ -373,13 +290,13 @@ public theorem shortExact_solution {R : Type u} [CommRing R]
     reduceModIdeal_injective I hf hfg hg
   refine ⟨?_, ?_, AdicCompletion.map_surjective I hg⟩
   · intro x y hxy
-    refine AdicCompletion.ext fun n => hinj n ?_
-    simpa only [AdicCompletion.map_val_apply] using congrArg (fun z => z.val n) hxy
-  · refine fun y => ⟨fun hy => ?_, ?_⟩
-    · have hyn : ∀ n, LinearMap.reduceModIdeal (I ^ n) g (y.val n) = 0 := fun n => by
+    refine AdicCompletion.ext fun n ↦ hinj n ?_
+    simpa only [AdicCompletion.map_val_apply] using congrArg (fun z ↦ z.val n) hxy
+  · refine fun y ↦ ⟨fun hy ↦ ?_, ?_⟩
+    · have hyn : ∀ n, LinearMap.reduceModIdeal (I ^ n) g (y.val n) = 0 := fun n ↦ by
         simpa only [AdicCompletion.map_val_apply, AdicCompletion.val_zero_apply] using
-          congrArg (fun z => z.val n) hy
-      choose c hc using fun n =>
+          congrArg (fun z ↦ z.val n) hy
+      choose c hc using fun n ↦
         (LinearMap.reduceModIdeal_exact (I ^ n) f g hfg hg (y.val n)).1 (hyn n)
       have hcompat : ∀ {m n : ℕ} (hmn : m ≤ n),
           AdicCompletion.transitionMap I K hmn (c n) = c m := by
@@ -387,22 +304,18 @@ public theorem shortExact_solution {R : Type u} [CommRing R]
         refine hinj m ?_
         rw [← transitionMap_reduceModIdeal, hc, hc]
         exact y.2 hmn
-      refine ⟨(⟨c, hcompat⟩ : AdicCompletion I K), AdicCompletion.ext fun n => ?_⟩
+      refine ⟨(⟨c, hcompat⟩ : AdicCompletion I K), AdicCompletion.ext fun n ↦ ?_⟩
       exact (AdicCompletion.map_val_apply I f _).trans (hc n)
     · rintro ⟨x, rfl⟩
-      refine AdicCompletion.ext fun n => ?_
+      refine AdicCompletion.ext fun n ↦ ?_
       rw [AdicCompletion.map_val_apply, AdicCompletion.map_val_apply, reduceModIdeal_comp,
         hfg.linearMap_comp_eq_zero]
       simp
 
-/-- **Stacks 05D3.** Let `R` be a ring, let `I ⊆ R` be an ideal and let `0 → K → P → M → 0` be a
-short exact sequence of `R`-modules, given by `f : K →ₗ[R] P` injective, `g : P →ₗ[R] M`
-surjective and `Function.Exact f g`. If `M` is flat over `R` and `M/IM` is a projective
-`R ⧸ I`-module, then the sequence of `I`-adic completions `0 → K^∧ → P^∧ → M^∧ → 0` is split
-exact: `map I f` is injective, `map I f` and `map I g` are exact, and `map I g` has an
-`R^∧`-linear right inverse. -/
+/-- Let `0 → K → P → M → 0` be a short exact sequence of `R`-modules. If `M` is flat over `R` and
+`M/IM` is projective over `R/I`, then the sequence of `I`-adic completions is split exact. -/
 @[stacks 05D3, ega "0 7.3.1" "special case"]
-public theorem _root_.AdicCompletion.map_splitExact_of_projective_quotient_smul_top {R : Type u}
+theorem _root_.AdicCompletion.map_splitExact_of_projective_quotient_smul_top {R : Type u}
     [CommRing R]
     (I : Ideal R) {K : Type v} {P : Type w} {M : Type t} [AddCommGroup K] [Module R K]
     [AddCommGroup P] [Module R P] [AddCommGroup M] [Module R M] [Module.Flat R M]
@@ -413,22 +326,22 @@ public theorem _root_.AdicCompletion.map_splitExact_of_projective_quotient_smul_
       Function.Exact (AdicCompletion.map I f) (AdicCompletion.map I g) ∧
       ∃ s : AdicCompletion I M →ₗ[AdicCompletion I R] AdicCompletion I P,
         AdicCompletion.map I g ∘ₗ s = LinearMap.id := by
-  obtain ⟨hinj, hex, -⟩ := shortExact_solution I hf hfg hg
+  obtain ⟨hinj, hex, -⟩ := map_shortExact_of_flat I hf hfg hg
   refine ⟨hinj, hex, ?_⟩
   obtain ⟨s, hs1, hs2⟩ := exists_compatible_splittings I hg
     (projective_quotient_pow I hM)
-  refine ⟨{ toFun := fun x => ⟨fun n => s n (x.val n), fun {m n} hmn => ?_⟩
-            map_add' := fun x y => ?_
-            map_smul' := fun r x => ?_ }, ?_⟩
+  refine ⟨{ toFun := fun x ↦ ⟨fun n ↦ s n (x.val n), fun {m n} hmn ↦ ?_⟩
+            map_add' := fun x y ↦ ?_
+            map_smul' := fun r x ↦ ?_ }, ?_⟩
   · rw [hs2 m n hmn]
     exact congrArg _ (x.2 hmn)
-  · exact AdicCompletion.ext fun n => by
+  · exact AdicCompletion.ext fun n ↦ by
       simp only [AdicCompletion.val_add_apply]
       exact map_add _ _ _
-  · refine AdicCompletion.ext fun n => ?_
+  · refine AdicCompletion.ext fun n ↦ ?_
     simp only [AdicCompletion.smul_eval, RingHom.id_apply]
     exact smul_reduce (I ^ n) (s n) (r.val n) (x.val n)
-  · refine LinearMap.ext fun x => AdicCompletion.ext fun n => ?_
+  · refine LinearMap.ext fun x ↦ AdicCompletion.ext fun n ↦ ?_
     rw [LinearMap.comp_apply, AdicCompletion.map_val_apply, LinearMap.id_apply]
     exact hs1 n (x.val n)
 
@@ -444,19 +357,3 @@ add_to_ega "0 7.2.12" "special case" AdicCompletion.ofTensorProduct_surjective_o
 add_to_ega "0 7.3.3" "partial" AdicCompletion.ofTensorProduct_surjective_of_finite
 
 end AdicCompletion
-
-@[expose] public section
-
-namespace AdicCompletion
-
-end AdicCompletion
-
-end
-
-@[expose] public section
-
-end
-
-@[expose] public section
-
-end

@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CohenMacaulay.Source
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleLocalRingMap
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.StrictHenselization
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtPoint
 public import Preliminaries.CommutativeAlgebra.Henselian.CompletionStrictHenselization

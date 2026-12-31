@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RegularLocalRings
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EulerCharacteristic.Defs
 public import Preliminaries.Categories.ObjectProperty.RetractDense.Defs
@@ -63,8 +64,6 @@ open DCAG.IntegralTransform.Elliptic
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

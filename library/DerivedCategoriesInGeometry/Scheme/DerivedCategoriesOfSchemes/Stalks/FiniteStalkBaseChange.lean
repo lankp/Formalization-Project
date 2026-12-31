@@ -5,12 +5,13 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.BaseChange.TorIndependence.DerivedStalk
 public import SchemeTheory.CohomologyOfSchemes.Duality.ExtensionZeroCoherent.DeligneSystemHom
 
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Morphisms.Support.TestModuleStalk
 import Preliminaries.DerivedCategories.PseudoCoherentNakayamaModels
 import Preliminaries.DerivedCategories.PseudoCoherentNoetherianModels
+public import Preliminaries.CohomologyOfSheaves.BaseChange.DerivedStalk
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
 
 /-!
 # Finiteness of the derived extension of scalars of a stalk

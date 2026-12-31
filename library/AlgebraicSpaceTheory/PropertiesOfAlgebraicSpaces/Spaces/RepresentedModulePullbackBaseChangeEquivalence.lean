@@ -2,30 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedModulePullbackBaseChangeEquivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedModulePullbackBaseChange
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleMorphismBaseChange
-public import SchemeTheory.Descent.AssociatedModulePullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardChartComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedQuasicoherent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
-import all AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedModulePullbackBaseChange
 
 /-!
-# Pullback of modules across the small étale site of a represented space
-
-For a morphism `g : T' ⟶ T` in the big fppf site over `S`, the equivalence between modules on the
-small étale site of the scheme underlying `T` and modules on the small étale site of the algebraic
-space `yoneda.obj T` intertwines the two pullbacks of modules along `g`.
+# Pullbacks of modules on the small étale sites of schemes and of algebraic spaces
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.representedSmallEtaleModuleEquivalencePullbackIso`: the natural
-  isomorphism between the two composites of an equivalence with a pullback along `g`.
+* `AlgebraicGeometry.Space.representedSmallEtaleModuleEquivalencePullbackIso`: the equivalence of
+  the modules on the small étale sites of a scheme $T$ and of $h_T$ commutes with pullbacks.
 -/
 
 @[expose] public section
@@ -46,10 +43,8 @@ section Represented
 variable {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
   (hg : yoneda.relativelyRepresentable (yoneda.map g))
 
-/-! ### The inverse image of modules across the identification of the sites -/
-
-/-- The equivalence between modules on the small étale site of the scheme underlying `T` and
-modules on the small étale site of `yoneda.obj T` intertwines the two pullbacks along `g`. -/
+/-- For a morphism $g \colon T' \to T$ of schemes, the equivalences of the modules on the small
+étale sites of $T$ and $h_T$ and of $T'$ and $h_{T'}$ commute with the pullbacks along $g$. -/
 noncomputable def representedSmallEtaleModuleEquivalencePullbackIso :
     (representedSmallEtaleModuleEquivalence B S hS T).functor ⋙
         modulePullback B S hS (representedSpaceMap B S hS g) ≅
@@ -68,5 +63,3 @@ noncomputable def representedSmallEtaleModuleEquivalencePullbackIso :
 end Represented
 
 end AlgebraicGeometry.Space
-
-end

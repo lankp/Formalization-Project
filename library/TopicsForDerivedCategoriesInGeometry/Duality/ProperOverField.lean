@@ -52,8 +52,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -124,7 +122,7 @@ theorem isNoethSepFpHom_of_isProperHom_fieldSpace {f : X ⟶ AlgebraicSpace.fiel
     (hf : IsProperHom f) : IsNoethSepFpHom f :=
   have hk' := isNoetherianSpace_fieldSpace (hS := hS) (hk := hk) (σ := σ)
   isNoethSepFpHom_of_isProperHom
-    (isNoetherian_of_isFiniteType_of_isQuasiSeparated B.contains_terminal X.2
+    (isNoetherian_of_isFiniteType_of_isQuasiSeparated X.2
       (AlgebraicSpace.fieldSpace hS hk σ).2 f.hom hf.2.1
         (isQuasiSeparated_of_isSeparated B S hS hf.1) hk') hk' hf
 

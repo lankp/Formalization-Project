@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToSheafColimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -10,16 +10,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import Mathlib.CategoryTheory.Adjunction.FullyFaithfulLimits
 
 /-!
-# Forgetting the module structure of a colimit of sheaves of modules
-
-Let `R` be a sheaf of rings on a site `(𝒞, K)`. Forgetting the module structure of a sheaf of
-`R`-modules, `SheafOfModules.toSheaf R : Mod(R) ⥤ Ab(𝒞, K)`, preserves colimits of every shape
-for which abelian groups have them.
-
-## Main results
-
-* `SheafOfModules.preservesColimitsOfShape_toSheaf`: the underlying abelian sheaf of a colimit
-  of sheaves of modules is the colimit of the underlying abelian sheaves.
+# The underlying abelian sheaf of a colimit of sheaves of modules
 -/
 
 @[expose] public noncomputable section
@@ -33,9 +24,8 @@ namespace SheafOfModules
 variable {C : Type u} [Category.{v} C] {K : GrothendieckTopology C} (R : Sheaf K RingCat.{w})
   [HasWeakSheafify K AddCommGrpCat.{w}] [K.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- For a shape `J` for which presheaves
-of `R`-modules have colimits, the underlying abelian sheaf of a `J`-indexed colimit of sheaves of
-`R`-modules is the colimit of the underlying abelian sheaves. -/
+/-- The functor from sheaves of `R`-modules to abelian sheaves preserves colimits of shape `J` if
+abelian groups have them. -/
 theorem preservesColimitsOfShape_toSheaf {J : Type u₂} [Category.{v₂} J]
     [HasColimitsOfShape J AddCommGrpCat.{w}] :
     PreservesColimitsOfShape J (SheafOfModules.toSheaf.{w} R) := by
@@ -55,5 +45,3 @@ theorem preservesColimitsOfShape_toSheaf {J : Type u₂} [Category.{v₂} J]
     (𝟙 R.obj)).preservesColimitsOfShape_iff _ J).2 hcomp
 
 end SheafOfModules
-
-end

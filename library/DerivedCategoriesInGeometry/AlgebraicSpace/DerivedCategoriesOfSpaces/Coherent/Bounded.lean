@@ -5,9 +5,20 @@ Authors: Pat Lank
 -/
 module
 
+import SchemeTheory.Divisors.ReflexiveStalk.Basic
+import SchemeTheory.Divisors.NormInvertible.Recognition
+import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+import SchemeTheory.ConstructionsOfSchemes.Morphism.Twist
+import SchemeTheory.ConstructionsOfSchemes.ModuleHomGlue.Pullback
+import Preliminaries.SitesAndSheaves.Simplicial.AbelianLowerShriek.Exact
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurfaceTransfer.DominatingNormalizationReduction
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.NoetherianOfProper
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Basic
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Bounded
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPushforwardCoherentProperSupport
@@ -59,8 +70,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -70,7 +79,6 @@ namespace DCAG.Duality
 attribute [local instance 20000] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 attribute [local instance 100] HasDerivedCategory.standard
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 
 /-- `coh X` (quasi-coherent and coherent on the small étale site) is AxiomMath's `IsCoherent`. -/
 theorem coh_iff_isCoherent (X : AlgebraicSpaces B S hS)
@@ -131,12 +139,12 @@ theorem dbCoh_iff_of_isNoetherian {X : AlgebraicSpaces B S hS}
     DbCoh X E ↔ DbCohC X E := by
   constructor
   · rintro ⟨hb, hpc⟩
-    exact ⟨hb.1, ((Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal X hX
+    exact ⟨hb.1, ((Space.isPseudoCoherent_iff_isCoherent_homology X hX
       ⟨E, hb.2⟩).1 hpc).2⟩
   · intro h
     have hq : Dqc X E := fun i ↦ (h.2 i).toIsQuasicoherentOnSite
     exact ⟨⟨h.1, hq⟩,
-      (Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal X hX ⟨E, hq⟩).2
+      (Space.isPseudoCoherent_iff_isCoherent_homology X hX ⟨E, hq⟩).2
         ⟨h.1.2, h.2⟩⟩
 
 end
@@ -159,11 +167,10 @@ theorem dbCoh_push_of_isProper
     (hX : IsNoetherianSpace X) (hf : IsProperHom f)
     {M : D B S hS Y} (hM : DbCoh Y M) : DbCoh X ((push f).obj M) := by
   have hY : IsNoetherianSpace Y :=
-    AlgebraicGeometry.Space.isNoetherian_of_isProper B.contains_terminal Y.2 X.2 hX f.hom hf
+    AlgebraicGeometry.Space.isNoetherian_of_isProper Y.2 X.2 hX f.hom hf
   have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
   have hMc := (dbCoh_iff_of_isNoetherian hY M).1 hM
-  have hR := Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport B S hS
-    B.contains_terminal f
+  have hR := Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport B S hS f
     hf.2.1.1 hX M hMc fun i ↦ by
     have : SheafOfModules.IsCoherentOnSite
         ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj M) :=

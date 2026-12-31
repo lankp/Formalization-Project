@@ -2,17 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/Duals.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; corrected; names of modules. It was
+changed by Pat Lank in 2026.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforward
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
 public import Preliminaries.ModulesOnSites.Presheaf.SheafInternalHomFirstVariable
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomRestriction
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorDual
-public import Preliminaries.CohomologyOnSites.InternalHom.MonoidalClosedComparison
+public import Preliminaries.CohomologyOnSites.InternalHom.HomComplex
+public import Preliminaries.ModulesOnSites.Sheaf.TensorHomAdjunction
 public import Preliminaries.CohomologyOnSites.Perfect.LocalModels
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.ConeOfAMorphism
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectComplexes
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexIntoASingleComplex
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexOfAStrictlyPerfectComplex
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomFiniteFree
@@ -59,12 +64,12 @@ The dual of a finite free module is computed through the monoidal closed structu
 of modules rather than through the explicit internal Hom presheaf: `Hom_O(-, O)` is
 `MonoidalClosed.internalHom` in its first variable at the unit, which turns the coproduct
 `O^{⊕n}` into the product of the duals, and
-`AlgebraicGeometry.RingedSite.ihomIsoInternalHomSheaf` identifies that with the internal Hom
+`DCAG.SheafOfModules.InternalHom.ihomIsoInternalHom` identifies that with the internal Hom
 sheaf of Stacks 03EM. A direct summand is a retract, so applying a contravariant functor to a
 retract of `O^{⊕n}` suffices.
 
 The identification of the dual with its local model uses Stacks 08JB for the restriction of a
-derived internal Hom to a slice (`AlgebraicGeometry.RingedSite.derivedHomRestriction`) and
+derived internal Hom to a slice (`AlgebraicGeometry.RingedSite.derivedHomRestrictionIso`) and
 Stacks 08JH for the comparison of the derived internal Hom out of a strictly perfect complex
 with the ordinary internal Hom complex
 (`AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison`), taken at the derived internal
@@ -180,7 +185,7 @@ private def unitDualIsoInternalHomSheaf
     (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     (unitDualFunctor X).obj (op M) ≅
       internalHomSheaf X M (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :=
-  ihomIsoInternalHomSheaf X M _
+  DCAG.SheafOfModules.InternalHom.ihomIsoInternalHom X.O M _
 
 /-- **The dual of a direct summand of a finite free module is again one.** If `M` is a retract
 of `O^{⊕n}`, applying the contravariant functor `Hom_O(-, O)` makes `Hom_O(M, O)` a retract of
@@ -308,7 +313,7 @@ theorem isPerfect_derivedDual
     ((derivedSheafHomBifunctor (X.over V)).obj
         (op ((SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
           V).mapDerivedCategory.obj K))).mapIso b.symm ≪≫
-    ((derivedHomRestriction X V).iso K (derivedStructureSheaf X)).symm
+    (derivedHomRestrictionIso X V K (derivedStructureSheaf X)).symm
 
 end Perfect
 

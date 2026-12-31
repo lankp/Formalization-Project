@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Dominant/GenericPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,41 +13,18 @@ public import Mathlib.AlgebraicGeometry.Properties
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Dominance and generic points
-
-A scheme is a sober space, so each of its irreducible components has a generic point, and the
-closure of the set of all such points is the whole scheme. Dominance of a morphism can therefore
-be tested on generic points alone, and this file records the three forms that test takes.
-
-The quasi-compact case is the sharp one: a quasi-compact morphism is dominant as soon as its
-image *contains* the generic points of the target, with no closure needed. The key geometric
-input is that a generic point outside the image of a quasi-compact morphism can be separated
-from that image by an open neighbourhood with empty inverse image; this is proved by passing to
-an affine neighbourhood, where the generic point becomes a minimal prime and minimal primes in
-the closure of the image of a ring map are hit by that map.
-
-Without quasi-compactness one still has the test over a source with finitely many irreducible
-components, and dominance transports that finiteness to the target.
+# Quasi-compact dominant morphisms and generic points
 
 ## Main results
 
-* `AlgebraicGeometry.exists_open_nhds_disjoint_range_of_quasiCompact`: a generic point missing
-  the image of a quasi-compact morphism has an open neighbourhood with empty inverse image.
+* `AlgebraicGeometry.exists_open_nhds_disjoint_range_of_quasiCompact`: a generic point outside the
+  image of a quasi-compact morphism has an open neighbourhood with empty preimage.
 * `AlgebraicGeometry.isDominant_iff_genericPoints_subset_range`: a quasi-compact morphism is
-  dominant exactly when its image contains the generic points of the target.
-
-## Implementation notes
-
-Mathlib's `genericPoints S` is the set of generic points of the irreducible components of `S`,
-so inclusion in the range of the underlying map states the condition without choosing a generic
-point for each component. Where a choice is wanted instead, an irreducible component is treated
-as an element of `irreducibleComponents S` and its generic point is the canonical point supplied
-by sobriety.
+  dominant if and only if its image contains the generic points of the target.
 
 ## References
 
 * [Stacks Project, Tag 01RL](https://stacks.math.columbia.edu/tag/01RL)
-* [Stacks Project, Tag 01RM](https://stacks.math.columbia.edu/tag/01RM)
 * [Stacks Project, Tag 02NE](https://stacks.math.columbia.edu/tag/02NE)
 -/
 
@@ -58,13 +36,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Separating a generic point from the image of a quasi-compact morphism -/
-
 section QuasiCompact
 
-/-- A minimal prime in the closure of the image of `PrimeSpectrum.comap` lies in that image:
-the closure condition puts it in the zero locus of the kernel, where minimality lets it be
-lifted. -/
+/-- A minimal prime in the closure of the image of `Spec B ⟶ Spec A` lies in the image. -/
 private theorem minPoint_range {A B : Type*} [CommRing A] [CommRing B]
     (φ : A →+* B) (p : PrimeSpectrum A)
     (hp : p.asIdeal ∈ minimalPrimes A)
@@ -74,19 +48,17 @@ private theorem minPoint_range {A B : Type*} [CommRing A] [CommRing B]
   have hmin : p.asIdeal ∈ (RingHom.ker φ).minimalPrimes := by
     simp only [Set.mem_ofPred, Ideal.IsMinimalPrime] at hp ⊢
     exact ⟨⟨hp.1.1, (PrimeSpectrum.mem_zeroLocus p _).mp hcl⟩,
-      fun q hq hqle => hp.2 ⟨hq.1, bot_le⟩ hqle⟩
+      fun q hq hqle ↦ hp.2 ⟨hq.1, bot_le⟩ hqle⟩
   obtain ⟨q, hq, _, hqeq⟩ := Ideal.exists_comap_eq_of_mem_minimalPrimes φ p.asIdeal hmin
   exact ⟨⟨q, hq⟩, PrimeSpectrum.ext hqeq⟩
 
-/-- An irreducible component contained in the closure of a point is that closure: the closure is
-irreducible and the component is maximal. -/
+/-- An irreducible component contained in the closure of a point is the closure. -/
 private theorem closure_singleton_eq_of_subset {S : Type*} [TopologicalSpace S]
     {T : Set S} (hT : T ∈ irreducibleComponents S) {y : S} (h : T ⊆ closure ({y} : Set S)) :
     closure ({y} : Set S) = T :=
   (hT.2 isIrreducible_singleton.closure h).antisymm h
 
-/-- A generic point of an irreducible component specializing from a point is that point: both
-closures are irreducible and maximal, hence equal. -/
+/-- If a generic point lies in the closure of `y`, then it is `y`. -/
 private theorem eq_of_genericPoint_mem_closure_singleton {S : Type*} [TopologicalSpace S]
     [T0Space S] {η y : S} (hη : η ∈ genericPoints S)
     (hy : η ∈ closure ({y} : Set S)) : y = η := by
@@ -98,7 +70,7 @@ private theorem eq_of_genericPoint_mem_closure_singleton {S : Type*} [Topologica
   exact (inseparable_iff_specializes_and.2 ⟨specializes_iff_mem_closure.mpr hy,
     specializes_iff_mem_closure.mpr (hsub' (subset_closure (Set.mem_singleton y)))⟩).eq
 
-/-- A generic point of an irreducible component admits no proper generalization. -/
+/-- A generic point has no proper generalization. -/
 private theorem stableUnderGeneralization_singleton_of_mem_genericPoints {S : Type*}
     [TopologicalSpace S] [T0Space S] {η : S} (hη : η ∈ genericPoints S) :
     StableUnderGeneralization ({η} : Set S) := by
@@ -107,8 +79,7 @@ private theorem stableUnderGeneralization_singleton_of_mem_genericPoints {S : Ty
   exact Set.mem_singleton_iff.mpr
     (eq_of_genericPoint_mem_closure_singleton hη (specializes_iff_mem_closure.mp hy))
 
-/-- The spectral form of `minPoint_range`, for a morphism of affine schemes presented as
-`Spec.map` of a ring map. -/
+/-- A minimal prime in the closure of the image of `Spec B ⟶ Spec A` lies in the image. -/
 private theorem specMap_minPoint_range {A B : CommRingCat} (φ : A ⟶ B)
     (p : Spec A) (hp : p.asIdeal ∈ minimalPrimes A)
     (hcl : p ∈ closure (Set.range (Spec.map φ))) :
@@ -117,8 +88,7 @@ private theorem specMap_minPoint_range {A B : CommRingCat} (φ : A ⟶ B)
     closure (Set.range (PrimeSpectrum.comap φ.hom)) at hcl
   exact minPoint_range φ.hom p hp hcl
 
-/-- A generic point of the target lying in an affine open corresponds to a minimal prime of the
-ring of sections. -/
+/-- A generic point in an affine open `U` is a minimal prime of `Γ(S, U)`. -/
 private theorem isoSpec_mem_minimalPrimes_of_mem_genericPoints {S : Scheme} {U : S.Opens}
     (hU : IsAffineOpen U) {η : S} (hη : η ∈ genericPoints S) (hηU : η ∈ U) :
     (hU.isoSpec.hom ⟨η, hηU⟩).asIdeal ∈ minimalPrimes Γ(S, U) := by
@@ -137,17 +107,16 @@ private theorem isoSpec_mem_minimalPrimes_of_mem_genericPoints {S : Scheme} {U :
     simpa [p] using hyEtaU
   exact PrimeSpectrum.stableUnderGeneralization_singleton.mp hpStable
 
-/-- Over an affine open `U`, a point of `U` given by a minimal prime of `Γ(S, U)` that lies in
-the closure of the image of a morphism from an affine scheme lies in that image. -/
+/-- Let `U` be an affine open and `l : Spec R ⟶ U` a morphism. A minimal prime of `Γ(S, U)` in the
+closure of the image of `l` lies in the image. -/
 private theorem mem_range_of_mem_closure_of_isAffineOpen {S : Scheme} {U : S.Opens}
     (hU : IsAffineOpen U) {R : CommRingCat} (l : Spec R ⟶ (↑U : Scheme)) (y : (↑U : Scheme))
     (hy : (hU.isoSpec.hom y).asIdeal ∈ minimalPrimes Γ(S, U))
     (hcl : y ∈ closure (Set.range l)) : y ∈ Set.range l := by
   let p : Spec Γ(S, U) := hU.isoSpec.hom y
   let hAffine : Spec R ⟶ Spec Γ(S, U) := l ≫ hU.isoSpec.hom
-  have hAffineRange : Set.range hAffine = hU.isoSpec.hom '' Set.range l := by
-    rw [← Set.range_comp]
-    rfl
+  have hAffineRange : Set.range hAffine = hU.isoSpec.hom '' Set.range l :=
+    Set.range_comp hU.isoSpec.hom l
   have hpCl : p ∈ closure (Set.range hAffine) := by
     rw [hAffineRange]
     exact (image_closure_subset_closure_image
@@ -161,13 +130,15 @@ private theorem mem_range_of_mem_closure_of_isAffineOpen {S : Scheme} {U : S.Ope
   change Scheme.homeoOfIso hU.isoSpec (l x) = Scheme.homeoOfIso hU.isoSpec y
   rwa [Scheme.homeoOfIso_apply]
 
-/-- A generic point of an irreducible component of the target lying in the closure of the image
-of a quasi-compact morphism already lies in that image.
+/-- Let `l` be a morphism to an open `U` of `S`. A point of `U` in the closure in `S` of the image
+of `l` lies in the closure in `U` of the image. -/
+private theorem mem_closure_range_of_comp_ι {T S : Scheme} {U : S.Opens} (l : T ⟶ U.toScheme)
+    {η : S} (hηU : η ∈ U) (hη : η ∈ closure (Set.range (l ≫ U.ι))) :
+    (⟨η, hηU⟩ : U.toScheme) ∈ closure (Set.range l) := by
+  rw [U.ι.isOpenEmbedding.toIsEmbedding.closure_eq_preimage_closure_image, ← Set.range_comp]
+  exact hη
 
-The point is pulled into an affine open `U` of the target, where it is a minimal prime of
-`Γ(S, U)` because it admits no proper generalization. Quasi-compactness makes the inverse image
-of `U` the image of an affine scheme, so the situation becomes a ring map whose image has the
-minimal prime in its closure, and `minPoint_range` applies. -/
+/-- A generic point in the closure of the image of a quasi-compact morphism lies in the image. -/
 private theorem qc_genericPoint_mem_range_of_mem_closure
     {X S : Scheme} (f : X ⟶ S) [QuasiCompact f]
     (η : S) (hη : η ∈ genericPoints S)
@@ -191,45 +162,31 @@ private theorem qc_genericPoint_mem_range_of_mem_closure
     exact U.isOpen.closure_inter ⟨hηcl, hηU⟩
   have hsub : Set.range h ⊆ Set.range U.ι := by
     rw [hrange]
-    exact fun z hz => ⟨⟨z, hz.2⟩, rfl⟩
+    exact fun z hz ↦ ⟨⟨z, hz.2⟩, rfl⟩
   let l : Spec R ⟶ (↑U : Scheme) := IsOpenImmersion.lift U.ι h hsub
   have hlift : l ≫ U.ι = h := IsOpenImmersion.lift_fac U.ι h hsub
-  have hImage : U.ι '' Set.range l = Set.range h := by
-    rw [← Set.range_comp]
-    change Set.range (l ≫ U.ι) = Set.range h
-    rw [hlift]
-  have hηUcl : (⟨η, hηU⟩ : (↑U : Scheme)) ∈ closure (Set.range l) := by
-    rw [U.ι.isOpenEmbedding.toIsEmbedding.closure_eq_preimage_closure_image]
-    change U.ι ⟨η, hηU⟩ ∈ closure (U.ι '' Set.range l)
-    rwa [hImage]
   obtain ⟨x, hx⟩ := mem_range_of_mem_closure_of_isAffineOpen hU l ⟨η, hηU⟩
-    (isoSpec_mem_minimalPrimes_of_mem_genericPoints hU hη hηU) hηUcl
-  refine ⟨g x, ?_⟩
-  calc
-    f (g x) = h x := rfl
-    _ = (l ≫ U.ι) x := by rw [hlift]
-    _ = U.ι (l x) := rfl
-    _ = U.ι ⟨η, hηU⟩ := congrArg U.ι hx
-    _ = η := rfl
+    (isoSpec_mem_minimalPrimes_of_mem_genericPoints hU hη hηU)
+    (mem_closure_range_of_comp_ι l hηU (hlift ▸ hηhcl))
+  exact ⟨g x, (congr($hlift x)).symm.trans (congrArg U.ι hx)⟩
 
-/-- **Stacks Project, Tag 02NE.** If a generic point of an irreducible
-component is not in the image of a quasi-compact morphism of schemes, it has
-an open neighbourhood with empty inverse image. -/
+/-- A generic point outside the image of a quasi-compact morphism has an open neighbourhood with
+empty preimage ([Stacks, Tag 02NE]). -/
 @[stacks 02NE, ega "IV 9.7.5.1" "more general"]
 theorem exists_open_nhds_disjoint_range_of_quasiCompact
     {X S : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f]
     (η : S) (hη : η ∈ genericPoints S) (hηf : η ∉ Set.range f) :
     ∃ V : S.Opens, η ∈ V ∧ f ⁻¹ᵁ V = ⊥ := by
   let V : S.Opens := ⟨(closure (Set.range f))ᶜ, isClosed_closure.isOpen_compl⟩
-  refine ⟨V, fun hηcl => hηf (qc_genericPoint_mem_range_of_mem_closure f η hη hηcl), ?_⟩
+  refine ⟨V, fun hηcl ↦ hηf (qc_genericPoint_mem_range_of_mem_closure f η hη hηcl), ?_⟩
   rw [eq_bot_iff]
   intro x hx
   have hxV : f x ∉ closure (Set.range f) := by
     simpa [Scheme.Hom.mem_preimage, V, Set.mem_compl_iff] using hx
   exact (hxV (subset_closure ⟨x, rfl⟩)).elim
 
-/-- **Stacks Project, Tag 01RL.** A quasi-compact morphism of schemes is dominant if and only if
-its image contains every generic point of an irreducible component of the target. -/
+/-- A quasi-compact morphism is dominant if and only if its image contains the generic points of the
+target ([Stacks, Tag 01RL]). -/
 @[stacks 01RL, ega "IV 1.1.5" "a) <=> b)", ega "I 6.6.5"]
 theorem isDominant_iff_genericPoints_subset_range {X S : Scheme.{u}} (f : X ⟶ S)
     [QuasiCompact f] :
@@ -241,7 +198,7 @@ theorem isDominant_iff_genericPoints_subset_range {X S : Scheme.{u}} (f : X ⟶ 
     obtain ⟨V, hV, hVpre⟩ := exists_open_nhds_disjoint_range_of_quasiCompact f η hη hηf
     obtain ⟨_, hx, y, rfl⟩ := hf.inter_open_nonempty V V.2 ⟨η, hV⟩
     simpa [hVpre] using (show y ∈ f ⁻¹ᵁ V from hx)
-  · exact fun hf => (dense_iff_closure_eq.mpr genericPoints.closure).mono hf
+  · exact fun hf ↦ (dense_iff_closure_eq.mpr genericPoints.closure).mono hf
 
 end QuasiCompact
 

@@ -2,46 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartStalkTensorFibreInverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedMinimalSupport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineSectionDescent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestriction
 
 /-!
-# The inverse of the comparison map of Stacks 05VP, over the fibre at the point
+# The inverse of the comparison map of Tag 05VP
 
-Let `X` be an algebraic space over a scheme `S`, let `F` be a quasi-coherent `𝒪_X`-module and
-let `x̄` be a geometric point with small étale neighbourhood `V`. Fix a Zariski open `W` of the
-chart of `V` whose étale chart is affine and which contains the point under the chosen lift.
-`AlgebraicGeometry.Space.affineSectionDesc` attaches a germ into the base-changed Zariski stalk
-to every section over an affine neighbourhood lying over the one `W` defines. This file extends
-that to *every* small étale neighbourhood by choosing an affine refinement which lies over it,
-shows the choice does not matter, and descends the resulting family to the stalk.
-
-It also defines the comparison map of Stacks 05VP over the fibre
-`AlgebraicGeometry.Space.etalePointFiber` rather than over the étale local ring.
+Let $F$ be a quasi-coherent $𝒪_X$-module, let $V$ be a small étale neighbourhood of a geometric
+point $x̄$ with chart $U$ and point $u$, and let $W ∋ u$ be an affine open of $U$. This file
+constructs a map $F_{x̄} → F_u ⊗_{𝒪_{U,u}} 𝒪_{X,x̄}$. A section over a small étale neighbourhood is
+restricted to an affine one that maps to $W$, where `AlgebraicGeometry.Space.affineSectionDesc`
+applies.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.affineOverNbhd`, with
-  `AlgebraicGeometry.Space.affineOverHom` and `AlgebraicGeometry.Space.affineOverChart`, is a
-  chosen affine refinement of a small étale neighbourhood lying over the fixed one.
-* `AlgebraicGeometry.Space.inverseFamily` is the resulting family of germ maps, one for each
-  neighbourhood, and `AlgebraicGeometry.Space.chartStalkTensorFibreInverse` its descent to the
-  stalk.
-* `AlgebraicGeometry.Space.chartStalkTensorFibreComparison` is the comparison map of Stacks 05VP
-  formed over the fibre.
+* `AlgebraicGeometry.Space.chartStalkTensorFibreInverse`: the map above.
+* `AlgebraicGeometry.Space.chartStalkTensorFibreComparison`: the canonical map in the other
+  direction, over the fibre of the structure sheaf.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.affineSectionDesc_eq_of_over`: the germ attached to a section over a
-  neighbourhood does not depend on which affine refinement over the fixed neighbourhood is used.
-* `AlgebraicGeometry.Space.inverseFamily_w` and
-  `AlgebraicGeometry.Space.chartStalkTensorFibreInverse_germ`: the family is compatible with
-  restriction, and its descent sends a germ to the family's value.
-* `AlgebraicGeometry.Space.chartStalkTensorFibreComparison_germ`: the fibre-level comparison map
-  sends `1 ⊗ (germ of s)` to the germ of `s` at the geometric point.
+* `AlgebraicGeometry.Space.affineSectionDesc_eq_of_over`: the element given by a section does not
+  depend on the affine neighbourhood.
+* `AlgebraicGeometry.Space.chartStalkTensorFibreInverse_germ`,
+  `AlgebraicGeometry.Space.chartStalkTensorFibreComparison_germ`: the values of the two maps on
+  germs.
 
 ## References
 
@@ -60,8 +50,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
 
-/-- Restriction of sections along two successive morphisms of small étale neighbourhoods is
-restriction along their composite. -/
+/-- Restriction of sections along two morphisms of small étale neighbourhoods is restriction along
+the composite. -/
 theorem map_comp_apply_neighborhood {x : GeometricPoint B S hS X}
     (F : Modules.{u, u} B S hS X hX) {N M P : SmallEtaleNeighborhood x}
     (f : N ⟶ M) (g : M ⟶ P) (s : F.val.obj (op P.chart)) :
@@ -71,8 +61,8 @@ theorem map_comp_apply_neighborhood {x : GeometricPoint B S hS X}
   exact ConcreteCategory.congr_hom (F.val.presheaf.map_comp g.hom.op f.hom.op).symm s
 
 include hX in
-/-- Every small étale neighbourhood of a geometric point is refined by one with affine chart
-which also lies over a fixed neighbourhood. -/
+/-- Each small étale neighbourhood of a geometric point is refined by an affine one that also maps
+to the neighbourhood given by an open $W$ of a chart. -/
 theorem exists_affineNeighborhoodOver {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (W : (etaleChartScheme B S hS V.chart).Opens)
     (hw : chartPoint B S hS X V ∈ W) (N : SmallEtaleNeighborhood x) :
@@ -86,38 +76,38 @@ theorem exists_affineNeighborhoodOver {x : GeometricPoint B S hS X}
   exact ⟨M, g ≫ a, g ≫ b, hMaff⟩
 
 include hX in
-/-- A chosen affine refinement of a small étale neighbourhood lying over the neighbourhood
-defined by a Zariski open of the chart. -/
+/-- An affine small étale neighbourhood that refines a given one and maps to the neighbourhood given
+by an open $W$ of a chart. -/
 noncomputable def affineOverNbhd {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (W : (etaleChartScheme B S hS V.chart).Opens)
     (hw : chartPoint B S hS X V ∈ W) (N : SmallEtaleNeighborhood x) :
     SmallEtaleNeighborhood x :=
   (exists_affineNeighborhoodOver B S hS hX V W hw N).choose
 
-/-- The chosen refinement maps to the neighbourhood it refines. -/
+/-- The morphism from `AlgebraicGeometry.Space.affineOverNbhd` to the given small étale
+neighbourhood. -/
 noncomputable def affineOverHom {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (W : (etaleChartScheme B S hS V.chart).Opens)
     (hw : chartPoint B S hS X V ∈ W) (N : SmallEtaleNeighborhood x) :
     affineOverNbhd B S hS hX V W hw N ⟶ N :=
   (exists_affineNeighborhoodOver B S hS hX V W hw N).choose_spec.choose
 
-/-- The chosen refinement lies over the neighbourhood defined by the Zariski open. -/
+/-- The morphism from `AlgebraicGeometry.Space.affineOverNbhd` to the neighbourhood given by $W$. -/
 noncomputable def affineOverChart {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (W : (etaleChartScheme B S hS V.chart).Opens)
     (hw : chartPoint B S hS X V ∈ W) (N : SmallEtaleNeighborhood x) :
     affineOverNbhd B S hS hX V W hw N ⟶ chartOpenNeighborhood B S hS V W hw :=
   (exists_affineNeighborhoodOver B S hS hX V W hw N).choose_spec.choose_spec.choose
 
-/-- The chart of the chosen refinement is affine. -/
+/-- The chart of `AlgebraicGeometry.Space.affineOverNbhd` is affine. -/
 theorem affineOverNbhd_isAffine {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (W : (etaleChartScheme B S hS V.chart).Opens)
     (hw : chartPoint B S hS X V ∈ W) (N : SmallEtaleNeighborhood x) :
     IsAffine (chartScheme (affineOverNbhd B S hS hX V W hw N).chart) :=
   (exists_affineNeighborhoodOver B S hS hX V W hw N).choose_spec.choose_spec.choose_spec
 
-/-- **The germ of a section does not depend on the affine refinement used to compute it.** Two
-affine neighbourhoods over the fixed one, each mapping to a neighbourhood `N`, give the same
-germ for a section over `N`. -/
+/-- Two affine small étale neighbourhoods over $W$ that map to a neighbourhood `N` give the same
+element of $F_u ⊗_{𝒪_{U,u}} 𝒪_{X,x̄}$ for a section over `N`. -/
 theorem affineSectionDesc_eq_of_over {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX)
     [F.IsQuasicoherentOnSite]
@@ -140,7 +130,7 @@ theorem affineSectionDesc_eq_of_over {x : GeometricPoint B S hS X}
     simp only [Category.assoc, hq]
   have h2 : (g ≫ r ≫ q ≫ p) ≫ k = (g ≫ r ≫ q ≫ p') ≫ k' := by
     simp only [Category.assoc]
-    simpa only [Category.assoc] using congrArg (fun m => g ≫ m) hr
+    simpa only [Category.assoc] using congrArg (fun m ↦ g ≫ m) hr
   have e1 := affineSectionDesc_map B S hS hX V F W hw hW
     ((g ≫ r ≫ q ≫ p) ≫ φ) hTaff φ hM (g ≫ r ≫ q ≫ p) rfl (F.val.map k.hom.op s)
   have e2 := affineSectionDesc_map B S hS hX V F W hw hW
@@ -148,8 +138,8 @@ theorem affineSectionDesc_eq_of_over {x : GeometricPoint B S hS X}
   refine Eq.trans e1.symm (Eq.trans ?_ e2)
   rw [map_comp_apply_neighborhood, map_comp_apply_neighborhood, h1, h2]
 
-/-- The germ into the base-changed Zariski stalk of a section over an arbitrary small étale
-neighbourhood, computed on the chosen affine refinement. -/
+/-- The map from the sections of $F$ over a small étale neighbourhood to $F_u ⊗_{𝒪_{U,u}} 𝒪_{X,x̄}$,
+defined on an affine refinement over $W$. -/
 noncomputable def inverseFamily {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX)
     [F.IsQuasicoherentOnSite]
@@ -162,7 +152,7 @@ noncomputable def inverseFamily {x : GeometricPoint B S hS X}
         (affineOverNbhd_isAffine B S hS hX V W hw ⟨U, y.1, y.2⟩)).toAddMonoidHom.comp
     (F.val.map (affineOverHom B S hS hX V W hw ⟨U, y.1, y.2⟩).hom.op).hom.toAddMonoidHom
 
-/-- The family of germ maps is compatible with restriction to a smaller neighbourhood. -/
+/-- The maps `AlgebraicGeometry.Space.inverseFamily` are compatible with restriction. -/
 theorem inverseFamily_w {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX)
     [F.IsQuasicoherentOnSite]
@@ -187,9 +177,8 @@ theorem inverseFamily_w {x : GeometricPoint B S hS X}
     (affineOverChart B S hS hX V W hw N') (affineOverNbhd_isAffine B S hS hX V W hw N')
     (affineOverHom B S hS hX V W hw N') s
 
-/-- **The inverse of the comparison map of Stacks 05VP, over the fibre at the point.** The
-descent of `AlgebraicGeometry.Space.inverseFamily` to the stalk of `F` at the geometric
-point. -/
+/-- The map $F_{x̄} → F_u ⊗_{𝒪_{U,u}} 𝒪_{X,x̄}$ given by the maps
+`AlgebraicGeometry.Space.inverseFamily`. -/
 noncomputable def chartStalkTensorFibreInverse {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX)
     [F.IsQuasicoherentOnSite]
@@ -201,7 +190,8 @@ noncomputable def chartStalkTensorFibreInverse {x : GeometricPoint B S hS X}
     (smallEtaleRingedTopos B S hS ⟨X, hX⟩).O F
     (inverseFamily B S hS hX V F W hw hW) (inverseFamily_w B S hS hX V F W hw hW)
 
-/-- The descent sends the germ of a section to the value of the family on that section. -/
+/-- The map `AlgebraicGeometry.Space.chartStalkTensorFibreInverse` sends the germ of a section to
+its value under `AlgebraicGeometry.Space.inverseFamily`. -/
 theorem chartStalkTensorFibreInverse_germ {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX)
     [F.IsQuasicoherentOnSite]
@@ -217,65 +207,17 @@ theorem chartStalkTensorFibreInverse_germ {x : GeometricPoint B S hS X}
     (smallEtaleRingedTopos B S hS ⟨X, hX⟩).O F
     (inverseFamily B S hS hX V F W hw hW) (inverseFamily_w B S hS hX V F W hw hW) U y t
 
-/-- The semilinear map from the Zariski stalk to the stalk at the geometric point, over the
-fibre of the structure sheaf rather than over the étale local ring, together with its value on
-germs. -/
-noncomputable def chartZariskiToGeometricFibreData {x : GeometricPoint B S hS X}
-    (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX) :
-    { Ψ : ↥(chartZariskiModuleStalkLarge B S hS hX V F) →ₛₗ[
-          chartZariskiFiberToEtaleFiber B S hS hX V]
-        ↥(geometricModuleStalkLarge B S hS hX x F) //
-      ∀ (W : (etaleChartScheme B S hS V.chart).Opens) (hw : chartPoint B S hS X V ∈ W)
-        (s : F.val.obj (op ((chartOpens B S hS V.chart).obj W))),
-        Ψ (chartZariskiSectionGermLarge B S hS hX V F W hw s) =
-          DCAG.moduleStalkLargeGerm (etaleSitePoint B S hS X x hX)
-            (smallEtaleRingedTopos B S hS ⟨X, hX⟩).O F
-            ((chartOpens B S hS V.chart).obj W)
-            ⟨(chartOpenNeighborhood B S hS V W hw).point,
-              (chartOpenNeighborhood B S hS V W hw).point_comp⟩ s } := by
-  let Y := etaleChartScheme B S hS V.chart
-  let J := Opens.grothendieckTopology Y
-  let M₀ := chartRestrictionPresheaf B S hS hX F V.chart
-  let MU := restrictToChart B S hS hX F V.chart
-  let OU : Sheaf J CommRingCat.{u} := Y.sheaf
-  let pZ : J.Point.{u} := chartZariskiPoint B S hS X V
-  letI : HasSheafify J AddCommGrpCat.{u} :=
-    hasSheafifyEssentiallySmallSite.{_, _, _, _, u} _ _
-  letI : J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{_, _, _, _, u} _
-  let unit : M₀.presheaf ⟶ MU.val.presheaf := CategoryTheory.toSheafify J M₀.presheaf
-  haveI : Presheaf.IsLocallySurjective J unit :=
-    (inferInstance : Presheaf.IsLocallySurjective J (CategoryTheory.toSheafify J M₀.presheaf))
-  haveI : Presheaf.IsLocallyInjective J unit :=
-    (inferInstance : Presheaf.IsLocallyInjective J (CategoryTheory.toSheafify J M₀.presheaf))
-  let unitMod : M₀ ⟶ (PresheafOfModules.restrictScalars (𝟙 Y.ringCatSheaf.obj)).obj MU.val :=
-    PresheafOfModules.toSheafify _ unit
-  have hψ : ∀ (Z : (Opens Y)ᵒᵖ) (a : Y.ringCatSheaf.obj.obj Z) (t : M₀.obj Z),
-      unit.app Z (a • t) = a • unit.app Z t :=
-    fun Z a t => (unitMod.app Z).hom.map_smul a t
-  let Ψ₀ := DCAG.moduleStalkLargeDescOfLocallyBijective pZ OU MU unit
-    (chartOpenGeometricGerm B S hS hX V F) (chartOpenGeometricGerm_w B S hS hX V F)
-  have hΨ₀ := DCAG.moduleStalkLargeDescOfLocallyBijective_smul pZ OU MU unit
-    (chartOpenGeometricGerm B S hS hX V F) (chartOpenGeometricGerm_w B S hS hX V F)
-    (chartZariskiFiberToEtaleFiber B S hS hX V) hψ
-    (chartOpenGeometricGerm_smul B S hS hX V F)
-  have hgerm := DCAG.moduleStalkLargeDescOfLocallyBijective_germ pZ OU MU unit
-    (chartOpenGeometricGerm B S hS hX V F) (chartOpenGeometricGerm_w B S hS hX V F)
-  exact ⟨{ toFun := Ψ₀, map_add' := map_add Ψ₀, map_smul' := hΨ₀ },
-    fun W hw s => hgerm W ⟨⟨hw⟩⟩ (ULift.up s)⟩
-
-/-- The comparison map of Stacks 05VP formed over the fibre of the structure sheaf at the point
-of the small étale site. -/
+/-- The canonical map $F_u ⊗_{𝒪_{U,u}} 𝒪_{X,x̄} → F_{x̄}$ over the fibre of the structure sheaf at
+the point of the small étale site. -/
 noncomputable def chartStalkTensorFibreComparison {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX) :
     chartZariskiFibreTensor B S hS hX V F ⟶ geometricModuleStalkLarge B S hS hX x F :=
   baseChangeLiftHom (chartZariskiFiberToEtaleFiber B S hS hX V)
-    (chartZariskiModuleStalkLarge B S hS hX V F)
-    (geometricModuleStalkLarge B S hS hX x F)
-    (chartZariskiToGeometricFibreData B S hS hX V F).1
+    (chartZariskiModuleStalkLarge B S hS hX V F) (geometricModuleStalkLarge B S hS hX x F)
+    (chartZariskiToGeometricStalk B S hS hX V F)
 
-/-- The fibre-level comparison map sends the base change of the Zariski germ of a section to
-the germ of the same section at the geometric point. -/
+/-- The canonical map sends $1 ⊗ s_u$ to $s_{x̄}$, for a section $s$ of $F$ over an open of the
+chart that contains $u$. -/
 theorem chartStalkTensorFibreComparison_germ {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X hX)
     (W : (etaleChartScheme B S hS V.chart).Opens) (hw : chartPoint B S hS X V ∈ W)
@@ -285,13 +227,11 @@ theorem chartStalkTensorFibreComparison_germ {x : GeometricPoint B S hS X}
       DCAG.moduleStalkLargeGerm (etaleSitePoint B S hS X x hX)
         (smallEtaleRingedTopos B S hS ⟨X, hX⟩).O F ((chartOpens B S hS V.chart).obj W)
         ⟨(chartOpenNeighborhood B S hS V W hw).point,
-          (chartOpenNeighborhood B S hS V W hw).point_comp⟩ s := by
-  refine Eq.trans (baseChangeLift_tmul (chartZariskiFiberToEtaleFiber B S hS hX V)
-    (chartZariskiModuleStalkLarge B S hS hX V F)
-    (chartZariskiToGeometricFibreData B S hS hX V F).1 1
-    (chartZariskiSectionGermLarge B S hS hX V F W hw s)) ?_
-  refine Eq.trans (one_smul _ _) ?_
-  exact (chartZariskiToGeometricFibreData B S hS hX V F).2 W hw s
+          (chartOpenNeighborhood B S hS V W hw).point_comp⟩ s :=
+  (baseChangeLift_tmul (chartZariskiFiberToEtaleFiber B S hS hX V)
+    (chartZariskiModuleStalkLarge B S hS hX V F) (chartZariskiToGeometricStalk B S hS hX V F) 1
+    (chartZariskiSectionGermLarge B S hS hX V F W hw s)).trans <|
+    (one_smul _ _).trans (chartZariskiToGeometricStalk_germ B S hS hX V F W hw s)
 
 end AlgebraicGeometry.Space
 

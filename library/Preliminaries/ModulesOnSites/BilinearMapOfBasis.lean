@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Module.MinimalAxioms
+public import Mathlib.Order.CompletePartialOrder
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedDegreeColimits
 public import Preliminaries.SheavesOnSpaces.Basis.ModuleHomOnBasis
 

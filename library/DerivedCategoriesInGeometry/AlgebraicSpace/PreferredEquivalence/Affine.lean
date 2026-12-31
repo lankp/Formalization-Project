@@ -76,8 +76,9 @@ theorem isZero_of_forall_supportedKoszul_shift_hom_eq_zero
     exact DerivedCategory.TStructure.t.le_monotone (by lia) _
       (DerivedCategory.TStructure.t.le_shift 0 (-n) n (by lia) _
         ((DerivedCategory.TStructure.t.le_iff_isLE _ _).2 hF'))
-  · have hK : homZeroLeft (F.obj⟦-n⟧) (derivedKoszul f) :=
-      (homZeroLeft_shift_iff _ _ n).1 (homZeroLeft_shift_obj P (h n hn))
+  · have hK : homZeroLeft (F.obj⟦-n⟧) (derivedKoszul f) := by
+      rw [← supportedKoszul_obj]
+      exact (homZeroLeft_shift_iff _ _ n).1 (homZeroLeft_shift_obj P (h n hn))
     obtain ⟨e, a, b, rfl⟩ :=
       exists_derivedKoszul_pow_factorization f (P.le_shift (-n) _ F.property) s
     rw [homZeroLeft_iff.1 (derivedKoszul_pow_mem _ hK e) b, comp_zero]
@@ -144,8 +145,6 @@ open DCAG.AlgebraicSpace DCAG.WeakApproximability
 
 open _root_.AlgebraicGeometry AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- the standard model of the derived category, above AxiomMath's global instances
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -168,9 +167,7 @@ theorem inPreferredClass_standardTStructure_of_dqcSupported
   let e := (toDqcSupported X T).asEquivalence
   let : e.functor.CommShift ℤ := (inferInstance : (toDqcSupported X T).CommShift ℤ)
   have : e.functor.IsTriangulated := (inferInstance : (toDqcSupported X T).IsTriangulated)
-  have : e.functor.Additive := ⟨fun {E F f g} ↦ by
-    ext
-    exact (ιZ X T).map_add⟩
+  have : e.functor.Additive := (inferInstance : (toDqcSupported X T).Additive)
   let := e.commShiftInverse ℤ
   have := e.commShift_of_functor ℤ
   have : e.inverse.IsTriangulated := e.toAdjunction.isTriangulated_rightAdjoint
@@ -180,8 +177,10 @@ theorem inPreferredClass_standardTStructure_of_dqcSupported
   apply DCAG.WeakApproximability.TStructure.ext_le_zero
   funext Y
   apply propext
-  rw [standardTStructure_le_iff_ιZ]
-  exact (ht ((toDqcSupported X T).obj Y)).symm
+  rw [standardTStructure_le_iff_ιZ, transportTStructure_le]
+  have h := ht ((toDqcSupported X T).obj Y)
+  rw [toDqcSupported_obj_obj] at h
+  exact h.symm
 
 variable (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 
@@ -199,8 +198,7 @@ theorem stdInPreferredClass_space
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) : StdInPreferredClass (Affine.space U) T := by
   refine stdInPreferredClass_of_inPreferredClass (Affine.space U)
     (isQuasiCompact_yoneda_of_compact B S hS U inferInstance)
-    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS
-      B.contains_terminal U
+    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS U
       inferInstance) T hT hTc ?_
   obtain ⟨I, hI, rfl⟩ := exists_fg_eq_zeroLocusPoints U T hT hTc
   obtain ⟨r, f, rfl⟩ := Submodule.fg_iff_exists_fin_generating_family.1 hI
@@ -208,6 +206,7 @@ theorem stdInPreferredClass_space
   exact inPreferredClass_standardTStructure_of_dqcSupported (Affine.space U) _
     (inPreferredClass_transport e
       (DCAG.PreferredEquivalence.Affine.inPreferredClass_powerTorsionStandardTStructure f))
-    he
+    fun Y ↦ (transportTStructure_le e _ 0 Y).trans <|
+      (iff_of_eq (Affine.powerTorsionStandardTStructure_le _ _ hI _ 0)).trans (he Y)
 
 end DCAG.PreferredEquivalence

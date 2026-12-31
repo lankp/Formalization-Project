@@ -2,15 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPushforward/Construction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedDegreeColimits
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
 public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushforward.BilinearMultiplication
+public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushforward.Specification
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
 
 /-!
 # Pushforward of a graded algebra

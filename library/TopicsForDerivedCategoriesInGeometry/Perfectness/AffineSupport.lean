@@ -44,8 +44,6 @@ open DCAG.AlgebraicSpace DCAG.AlgebraicSpace.DerivedNakayama
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- **Derived fibres at the primes that contain the annihilator**: let `N` be a bounded object of
 `D(R)` with finitely generated cohomology.  At a prime `p` that contains the annihilator of the
@@ -94,7 +92,7 @@ variable [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)]
 /-- The space of an affine object of the site with Noetherian ring is Noetherian. -/
 theorem isNoetherianSpace_yonedaSpace :
     IsNoetherianSpace (AlgebraicGeometry.yonedaSpace B S hS T) :=
-  isNoetherian_yoneda_of_isAffine B S hS (T := T) B.contains_terminal
+  isNoetherian_yoneda_of_isAffine B S hS (T := T)
 
 /-- The derived sections of an object of `D^b_coh(T)` have finitely generated cohomology. -/
 theorem fgHomology_sections {K : D B S hS (AlgebraicGeometry.yonedaSpace B S hS T)}
@@ -137,7 +135,7 @@ theorem not_isZero_pull_residueHom_of_supp_subset
   have hsupp {E : D B S hS (AlgebraicGeometry.yonedaSpace B S hS T)} (hE : DbCoh _ E) :
       supp _ E = AlgebraicSpace.derivedFibreSupport _ E :=
     supp_eq_derivedFibreSupport _ hX E hE.1.2 fun j ↦
-      ⟨hE.1.2 j, ((isPseudoCoherent_iff_of_isNoetherian B S hS _ _ B.contains_terminal hX E
+      ⟨hE.1.2 j, ((isPseudoCoherent_iff_of_isNoetherian B S hS _ _ hX E
         hE.1.2).1 hE.2).2 j⟩
   have h₁ : x.point ∈ supp _ P := hKP (by rw [hsupp hK]; exact ⟨x, rfl, hKp⟩)
   rw [hsupp hP, AlgebraicSpace.derivedFibreSupport_eq P hP.1.2] at h₁

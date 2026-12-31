@@ -2,160 +2,229 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Cech/DegreeZeroAndSheafCondition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.Abelian
-public import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
-public import Mathlib.Algebra.Homology.ShortComplex.Ab
-public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-public import Mathlib.CategoryTheory.Sites.Sheaf
 public import Mathlib.CategoryTheory.Sites.Whiskering
-public import Preliminaries.SitesAndSheaves.Hypercover.ZeroOver
-public import Preliminaries.CohomologyOnSites.Cech.ComplexOfAFamily
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.Cech.ComplexAlongACoefficientFunctor
 
 /-!
-# Degree-zero Čech cohomology and the sheaf condition
+# The Čech complex in degree zero
 
-Stacks 03AN characterises abelian sheaves by their degree-zero Čech cohomology: an abelian
-presheaf on a site is a sheaf exactly when, for every covering family, restriction from
-sections over the covered object to the degree-zero Čech cohomology of the family is
-bijective.
+Let `{U_i ⟶ X}` be a covering and let `F` be a sheaf of abelian groups. A cochain of degree zero of
+the Čech complex is a family of sections over the `U_i`, and it is a cocycle if and only if the
+sections agree on the `U_i ×_X U_j`. So the cocycles of degree zero are the sections of `F` over
+`X`.
 
-Degree-zero Čech cohomology is presented here as the additive group of matching families,
-`PreZeroHypercover.IsMatching` cut out inside the product of the sections over the members of
-the family. That presentation needs no fibre products at all, and the sheaf condition in
-that form is Mathlib's; the comparison `cechCohomologyZeroEquiv` identifies it with the
-degree-zero homology of the Čech complex of Stacks 03AM whenever the products forming that
-complex exist, so the criterion also holds in the Čech-complex formulation.
+## Main definitions
 
-## Implementation notes
+* `DCAG.CechSite.cechAugmentation`: the morphism from `F(X)` to the Čech cochains of degree zero.
 
-Covering families in the criterion are indexed in `Type (max u v)`, which is large enough to
-represent every covering sieve on a category `Category.{v, u}`. The comparison with the Čech
-complex goes through the kernel of the degree-zero differential: a cochain in degree zero is
-a family of sections indexed by singletons, and the singleton iterated fibre product is
-canonically isomorphic to the member itself, which is what `singletonProjection` records; the
-differential vanishes on such a cochain exactly when the family is matching.
+## Main results
+
+* `DCAG.CechSite.cechAugmentation_injective` and `DCAG.CechSite.exists_cechAugmentation_eq`: if `F`
+  is a sheaf, then the augmentation is injective and its image is the group of cocycles.
 
 ## References
 
-* [Stacks Project, Tag 03AN](https://stacks.math.columbia.edu/tag/03AN)
 * [Stacks Project, Tag 03AM](https://stacks.math.columbia.edu/tag/03AM)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
-universe a w v u
+universe a w v v' u u'
 
 namespace DCAG.CechSite
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-variable {C : Type u} [Category.{v} C]
+variable {C : Type u} [Category.{v} C] {X : C} (E : PreZeroHypercover.{w} X)
+  [∀ (n : ℕ) (i : Fin (n + 1) → E.I₀), HasProduct (fun a ↦ Over.mk (E.f (i a)))]
 
-section
+section General
 
-/-- A product of abelian groups is the group of families: `Pi.π` assembles into an additive
-equivalence with the dependent function type. -/
-public noncomputable def productAddEquiv {ι : Type w} (G : ι → AddCommGrpCat.{a})
-    [HasProduct G] : (∏ᶜ G : AddCommGrpCat.{a}) ≃+ ∀ i, G i := by
-  let f : (∏ᶜ G : AddCommGrpCat.{a}) →+ ∀ i, G i :=
-    { toFun := fun x i ↦ Pi.π G i x
-      map_zero' := funext fun _ ↦ map_zero _
-      map_add' := fun _ _ ↦ funext fun _ ↦ map_add _ _ _ }
-  refine AddEquiv.ofBijective f ⟨fun x y h ↦ ?_, fun s ↦ ?_⟩
-  · change (fun i ↦ Pi.π G i x) = (fun i ↦ Pi.π G i y) at h
-    have hh : AddCommGrpCat.ofHom (uliftZMultiplesHom _ x) =
-        AddCommGrpCat.ofHom (uliftZMultiplesHom _ y) := by
-      refine Pi.hom_ext _ _ fun i ↦ ?_
-      ext n
-      change Pi.π G i (n.down • x) = Pi.π G i (n.down • y)
-      simpa only [map_zsmul] using congrArg (fun z ↦ n.down • z) (congrFun h i)
-    have hh' := ConcreteCategory.congr_hom hh (ULift.up (1 : ℤ))
-    change (1 : ℤ) • x = (1 : ℤ) • y at hh'
-    simpa using hh'
-  · refine ⟨Pi.lift (fun i ↦ AddCommGrpCat.ofHom (uliftZMultiplesHom _ (s i)))
-      (ULift.up (1 : ℤ)), ?_⟩
-    ext i
-    change Pi.π G i (Pi.lift (fun j ↦ AddCommGrpCat.ofHom
-      (uliftZMultiplesHom _ (s j))) (ULift.up (1 : ℤ))) = _
-    rw [← ConcreteCategory.comp_apply, Pi.lift_comp_π]
-    change (1 : ℤ) • s i = s i
-    exact one_zsmul _
+variable {A : Type u'} [Category.{v'} A] [HasProducts.{w} A] [Preadditive A] (F : Cᵒᵖ ⥤ A)
 
-/-- The projection from the iterated fibre product over a one-element family to its single
-member. It is an isomorphism, by `singletonProjection_isIso`. -/
-public noncomputable abbrev singletonProjection {X : C} (E : PreZeroHypercover.{w} X)
-    (i : E.I₀) :
-    (∏ᶜ (fun _ : Fin 1 ↦ Over.mk (E.f i)) : Over X) ⟶ Over.mk (E.f i) :=
-  Pi.π _ 0
+/-- The projection of the Čech cochains of degree `n` to the factor of the indices `i`. -/
+def cechComplexπ (n : ℕ) (i : Fin (n + 1) → E.I₀) :
+    (cechComplex E F).X n ⟶ F.obj (op (∏ᶜ fun k ↦ Over.mk (E.f (i k))).left) :=
+  Pi.π (fun i : Fin (n + 1) → E.I₀ ↦ F.obj (op (∏ᶜ fun k ↦ Over.mk (E.f (i k))).left)) i
 
-/-- The projection out of a one-fold product is an isomorphism. -/
-public lemma singletonProjection_isIso {X : C}
-    (E : PreZeroHypercover.{w} X) (i : E.I₀) : IsIso (singletonProjection E i) := by
-  change IsIso ((productUniqueIso (fun _ : Fin 1 ↦ Over.mk (E.f i))).hom)
-  infer_instance
+variable {E F} in
+/-- Two morphisms to the Čech cochains of degree `n` that agree in every factor are equal. -/
+theorem cechComplex_hom_ext {n : ℕ} {B : A} {f g : B ⟶ (cechComplex E F).X n}
+    (h : ∀ i, f ≫ cechComplexπ E F n i = g ≫ cechComplexπ E F n i) : f = g :=
+  Pi.hom_ext _ _ h
 
-attribute [local instance] singletonProjection_isIso
+/-- The differential of the Čech complex is the alternating sum of the restrictions. -/
+theorem cechComplex_d_comp_π (n : ℕ) (i : Fin (n + 2) → E.I₀) :
+    (cechComplex E F).d n (n + 1) ≫ cechComplexπ E F (n + 1) i =
+      ∑ j : Fin (n + 2), (-1 : ℤ) ^ (j : ℕ) • (cechComplexπ E F n (i ∘ j.succAbove) ≫
+        F.map ((cechFormalCoproductMap E j.succAbove).φ i).left.op) := by
+  refine (congrArg (· ≫ _) (alternatingCofaceMapComplex_obj_d _ n)).trans ?_
+  refine (Preadditive.sum_comp _ _ _).trans (Finset.sum_congr rfl fun j _ ↦ ?_)
+  exact (Preadditive.zsmul_comp _ _ _).trans (congrArg _ (Pi.lift_comp_π _ i))
 
-/-- Restricting along `g.left` and then `f.left` is the identity when `f ≫ g = 𝟙 _`. -/
-private theorem map_left_op_map_left_op_apply {X : C} (F : Cᵒᵖ ⥤ AddCommGrpCat.{a})
-    {A B : Over X} (f : A ⟶ B) (g : B ⟶ A) (h : f ≫ g = 𝟙 A) (x : F.obj (op A.left)) :
-    F.map f.left.op (F.map g.left.op x) = x := by
-  rw [← Functor.map_comp_apply, ← op_comp, ← Over.comp_left, h, Over.id_left, op_id, F.map_id]
-  rfl
+variable {F} in
+/-- In every factor the morphism of Čech complexes induced by `η` is `η`. -/
+theorem cechComplexFunctor_map_f_comp_π {G : Cᵒᵖ ⥤ A} (η : F ⟶ G) (n : ℕ)
+    (i : Fin (n + 1) → E.I₀) :
+    ((cechComplexFunctor E).map η).f n ≫ cechComplexπ E G n i =
+      cechComplexπ E F n i ≫ η.app _ :=
+  Pi.map_π (fun i : Fin (n + 1) → E.I₀ ↦ η.app (op (∏ᶜ fun k ↦ Over.mk (E.f (i k))).left)) i
 
-section Comparison
+/-- The morphism from `F(X)` to the Čech cochains of degree zero, given by the restrictions. -/
+def cechAugmentation : F.obj (op X) ⟶ (cechComplex E F).X 0 :=
+  Pi.lift fun i : Fin 1 → E.I₀ ↦ F.map (∏ᶜ fun k ↦ Over.mk (E.f (i k))).hom.op
 
-variable {X : C} (E : PreZeroHypercover.{w} X)
-    [HasProducts.{w} AddCommGrpCat.{a}]
-    [∀ (n : ℕ) (i : Fin (n + 1) → E.I₀), HasProduct (fun j ↦ Over.mk (E.f (i j)))]
-    (F : Cᵒᵖ ⥤ AddCommGrpCat.{a})
+/-- The factor of index `i` of the augmentation is the restriction. -/
+theorem cechAugmentation_comp_π (i : Fin 1 → E.I₀) :
+    cechAugmentation E F ≫ cechComplexπ E F 0 i = F.map (∏ᶜ fun k ↦ Over.mk (E.f (i k))).hom.op :=
+  Pi.lift_comp_π _ _
 
-/-- The factor of the degree-`n` term of the Čech complex indexed by `k`: the sections of the
-presheaf over the iterated fibre product of the members `E.X (k j)`. -/
-public noncomputable abbrev cochainFactor (n : ℕ) (k : Fin (n + 1) → E.I₀) :=
-  F.obj (op ((∏ᶜ (fun j ↦ Over.mk (E.f (k j))) : Over X).left))
+variable {F} in
+/-- The augmentation is natural in the presheaf. -/
+theorem cechAugmentation_naturality {G : Cᵒᵖ ⥤ A} (η : F ⟶ G) :
+    cechAugmentation E F ≫ ((cechComplexFunctor E).map η).f 0 =
+      η.app (op X) ≫ cechAugmentation E G :=
+  cechComplex_hom_ext fun i ↦ by
+    rw [Category.assoc, cechComplexFunctor_map_f_comp_π, ← Category.assoc,
+      cechAugmentation_comp_π, Category.assoc, cechAugmentation_comp_π, η.naturality]
 
-/-- The degree-zero Čech cochain attached to a family of sections of the members of `E`,
-restricting the section indexed by `k 0` along the singleton projection. -/
-public noncomputable def familyToCochain :
-    (∀ i, F.obj (op (E.X i))) →+ (cechComplex E F).X 0 :=
-  (productAddEquiv (cochainFactor E F 0)).symm.toAddMonoidHom.comp
-    (AddMonoidHom.pi fun k ↦
-      (F.map (Pi.π (fun j : Fin 1 ↦ Over.mk (E.f (k j))) 0).left.op).hom.comp
-        (Pi.evalAddMonoidHom _ (k 0)))
+/-- The image of the augmentation consists of cocycles. -/
+@[reassoc]
+theorem cechAugmentation_comp_d : cechAugmentation E F ≫ (cechComplex E F).d 0 1 = 0 :=
+  cechComplex_hom_ext fun i ↦ by
+    have h (j : Fin 2) : cechAugmentation E F ≫ cechComplexπ E F 0 (i ∘ j.succAbove) ≫
+        F.map ((cechFormalCoproductMap E j.succAbove).φ i).left.op =
+          F.map (∏ᶜ fun k ↦ Over.mk (E.f (i k))).hom.op := by
+      rw [← Category.assoc, cechAugmentation_comp_π, ← F.map_comp, ← op_comp]
+      exact congrArg (fun f ↦ F.map f.op) (Over.w ((cechFormalCoproductMap E j.succAbove).φ i))
+    rw [Category.assoc, cechComplex_d_comp_π, zero_comp, Fin.sum_univ_two, Preadditive.comp_add,
+      Preadditive.comp_zsmul, Preadditive.comp_zsmul, h, h]
+    simp
 
-/-- The components of `familyToCochain`. -/
-public lemma familyToCochain_π (s : ∀ i, F.obj (op (E.X i)))
-    (k : Fin 1 → E.I₀) :
-    Pi.π (cochainFactor E F 0) k (familyToCochain E F s) =
-      F.map (Pi.π (fun j : Fin 1 ↦ Over.mk (E.f (k j))) 0).left.op (s (k 0)) :=
-  congrFun ((productAddEquiv (cochainFactor E F 0)).apply_symm_apply _) k
+end General
 
-/-- The family of sections underlying a degree-zero Čech cochain, obtained by transporting
-the component at the singleton `{i}` back along the singleton projection. -/
-public noncomputable def cochainToFamily :
-    ((cechComplex E F).X 0 : Type a) →+ ∀ i, F.obj (op (E.X i)) :=
-  AddMonoidHom.pi fun i ↦
-    (F.map (inv (singletonProjection E i)).left.op).hom.comp
-      (Pi.π (cochainFactor E F 0) (fun _ ↦ i)).hom
+section Sheaf
 
-/-- `cochainToFamily` is a right inverse of `familyToCochain`. -/
-public lemma familyToCochain_cochainToFamily (x : (cechComplex E F).X 0) :
-    familyToCochain E F (cochainToFamily E F x) = x := by
-  apply (productAddEquiv (cochainFactor E F 0)).injective
-  ext k
-  change Pi.π (cochainFactor E F 0) k (familyToCochain E F (cochainToFamily E F x)) = _
-  rw [familyToCochain_π]
-  obtain ⟨i, rfl⟩ : ∃ i, k = fun _ ↦ i := ⟨k 0, funext fun j ↦ congrArg k (Fin.eq_zero j)⟩
-  exact map_left_op_map_left_op_apply F _ _ (IsIso.hom_inv_id _) _
+omit [∀ (n : ℕ) (i : Fin (n + 1) → E.I₀), HasProduct (fun a ↦ Over.mk (E.f (i a)))] in
+private theorem isSheafFor_forget {J : GrothendieckTopology C}
+    {F : Cᵒᵖ ⥤ AddCommGrpCat.{a}} (hF : Presheaf.IsSheaf J F) (hE : E.sieve₀ ∈ J X) :
+    (Presieve.ofArrows E.X E.f).IsSheafFor (F ⋙ forget AddCommGrpCat.{a}) :=
+  (Presieve.isSheafFor_iff_generate _).2 ((isSheaf_iff_isSheaf_of_type _ _).1
+    (GrothendieckTopology.HasSheafCompose.isSheaf (F := forget AddCommGrpCat.{a}) F hF) _ hE)
 
-end Comparison
+/-- The morphism from `U_i` to the fibre product with the one factor `U_i`. -/
+private def toSingle (i : E.I₀) : E.X i ⟶ (∏ᶜ fun _ : Fin 1 ↦ Over.mk (E.f i)).left :=
+  (Pi.lift fun _ ↦ 𝟙 (Over.mk (E.f i))).left
 
-end
+private theorem toSingle_comp_hom (i : E.I₀) :
+    toSingle E i ≫ (∏ᶜ fun _ : Fin 1 ↦ Over.mk (E.f i)).hom = E.f i :=
+  Over.w _
+
+private theorem π_comp_toSingle (i : E.I₀) :
+    (Pi.π (fun _ : Fin 1 ↦ Over.mk (E.f i)) 0).left ≫ toSingle E i = 𝟙 _ := by
+  refine congrArg (·.left) (Pi.hom_ext (Pi.π (fun _ : Fin 1 ↦ Over.mk (E.f i)) 0 ≫
+    Pi.lift fun _ ↦ 𝟙 (Over.mk (E.f i))) (𝟙 _) fun k ↦ ?_)
+  simp [Fin.fin_one_eq_zero k]
+
+private theorem map_op_map_op_apply (F : Cᵒᵖ ⥤ AddCommGrpCat.{a}) {U V W : C} (f : U ⟶ V)
+    (g : V ⟶ W) (x : F.obj (op W)) : F.map f.op (F.map g.op x) = F.map (f ≫ g).op x := by
+  rw [← ConcreteCategory.comp_apply, ← F.map_comp, ← op_comp]
+
+variable [HasProducts.{w} AddCommGrpCat.{a}] {J : GrothendieckTopology C}
+  {F : Cᵒᵖ ⥤ AddCommGrpCat.{a}}
+
+variable {E} in
+/-- Two cochains with the same components are equal. -/
+theorem cechComplex_ext {n : ℕ} {c c' : (cechComplex E F).X n}
+    (h : ∀ i, cechComplexπ E F n i c = cechComplexπ E F n i c') : c = c' := by
+  have : PreservesLimit (Discrete.functor fun i : Fin (n + 1) → E.I₀ ↦
+      F.obj (op (∏ᶜ fun k ↦ Over.mk (E.f (i k))).left)) (forget AddCommGrpCat.{a}) :=
+    preservesLimit_of_natIso _ AddCommGrpCat.coyonedaObjIsoForget
+  exact Concrete.limit_ext _ c c' fun i ↦ h i.as
+
+variable (F) in
+/-- Each family of sections over the fibre products is a cochain. -/
+theorem exists_cechComplexπ_eq (n : ℕ)
+    (x : ∀ i : Fin (n + 1) → E.I₀, F.obj (op (∏ᶜ fun k ↦ Over.mk (E.f (i k))).left)) :
+    ∃ c : (cechComplex E F).X n, ∀ i, cechComplexπ E F n i c = x i := by
+  let f := fun i ↦ AddCommGrpCat.ofHom (uliftZMultiplesHom _ (x i))
+  refine ⟨Pi.lift f (ULift.up 1), fun i ↦ ?_⟩
+  exact (ConcreteCategory.congr_hom (Pi.lift_comp_π f i) (ULift.up 1)).trans (one_zsmul _)
+
+/-- The sections over the `U_i` that a cochain of degree zero gives. -/
+private def familyOf (c : (cechComplex E F).X 0) (i : E.I₀) : F.obj (op (E.X i)) :=
+  F.map (toSingle E i).op (cechComplexπ E F 0 (fun _ ↦ i) c)
+
+private theorem cechComplexπ_apply (c : (cechComplex E F).X 0) (i : Fin 1 → E.I₀) :
+    cechComplexπ E F 0 i c =
+      F.map (Pi.π (fun k ↦ Over.mk (E.f (i k))) 0).left.op (familyOf E c (i 0)) := by
+  obtain ⟨i, rfl⟩ : ∃ j, i = fun _ ↦ j := ⟨i 0, funext fun k ↦ congrArg i (Fin.fin_one_eq_zero k)⟩
+  rw [familyOf, map_op_map_op_apply, π_comp_toSingle]
+  simp
+
+private theorem familyOf_cechAugmentation (u : F.obj (op X)) (i : E.I₀) :
+    familyOf E (cechAugmentation E F u) i = F.map (E.f i).op u :=
+  (congrArg (F.map (toSingle E i).op) (ConcreteCategory.congr_hom
+    (cechAugmentation_comp_π E F fun _ ↦ i) u)).trans
+      ((map_op_map_op_apply F _ _ u).trans (by rw [toSingle_comp_hom]))
+
+/-- If `F` is a sheaf, then the augmentation is injective. -/
+theorem cechAugmentation_injective (hF : Presheaf.IsSheaf J F) (hE : E.sieve₀ ∈ J X) :
+    Function.Injective (cechAugmentation E F) := fun u u' h ↦
+  (isSheafFor_forget E hF hE).isSeparatedFor.ext fun _ _ ⟨i⟩ ↦
+    (familyOf_cechAugmentation E u i).symm.trans
+      ((congrArg (familyOf E · i) h).trans (familyOf_cechAugmentation E u' i))
+
+/-- The components of a cocycle agree on the fibre products `U_i ×_X U_j`. -/
+private theorem familyOf_compatible {c : (cechComplex E F).X 0}
+    (hc : (cechComplex E F).d 0 1 c = 0) (i : Fin 2 → E.I₀) :
+    F.map (Pi.π (fun k ↦ Over.mk (E.f (i k))) 1).left.op (familyOf E c (i 1)) =
+      F.map (Pi.π (fun k ↦ Over.mk (E.f (i k))) 0).left.op (familyOf E c (i 0)) := by
+  have h (j : Fin 2) : F.map ((cechFormalCoproductMap E j.succAbove).φ i).left.op
+      (cechComplexπ E F 0 (i ∘ j.succAbove) c) =
+        F.map (Pi.π (fun k ↦ Over.mk (E.f (i k))) (j.succAbove 0)).left.op
+          (familyOf E c (i (j.succAbove 0))) := by
+    rw [cechComplexπ_apply, map_op_map_op_apply]
+    exact congrArg (fun f ↦ F.map f.left.op (familyOf E c (i (j.succAbove 0))))
+      (cechFormalCoproductMap_φ_comp_π E j.succAbove i 0)
+  have hd : (cechComplex E F).d 0 1 ≫ cechComplexπ E F 1 i =
+      cechComplexπ E F 0 (i ∘ Fin.succAbove 0) ≫
+          F.map ((cechFormalCoproductMap E (Fin.succAbove 0)).φ i).left.op -
+        cechComplexπ E F 0 (i ∘ Fin.succAbove 1) ≫
+          F.map ((cechFormalCoproductMap E (Fin.succAbove 1)).φ i).left.op :=
+    (cechComplex_d_comp_π E F 0 i).trans (by simp [Fin.sum_univ_two, sub_eq_add_neg])
+  have hd := (ConcreteCategory.congr_hom hd c).symm.trans
+    ((congrArg (cechComplexπ E F 1 i) hc).trans (map_zero _))
+  exact (h 0).symm.trans ((sub_eq_zero.1 hd).trans (h 1))
+
+/-- If `F` is a sheaf, then each cocycle of degree zero is the image of a section over `X`. -/
+theorem exists_cechAugmentation_eq (hF : Presheaf.IsSheaf J F) (hE : E.sieve₀ ∈ J X)
+    (c : (cechComplex E F).X 0) (hc : (cechComplex E F).d 0 1 c = 0) :
+    ∃ u, cechAugmentation E F u = c := by
+  obtain ⟨u, hu, -⟩ := (Presieve.isSheafFor_arrows_iff _ _).1 (isSheafFor_forget E hF hE)
+    (familyOf E c) fun i j W f g hfg ↦ by
+      let p : ∀ k, Over.mk (f ≫ E.f i) ⟶ Over.mk (E.f ((![i, j] : Fin 2 → E.I₀) k)) :=
+        Fin.cons (Over.homMk f) (Fin.cons (Over.homMk g hfg.symm) finZeroElim)
+      let v := Pi.lift p
+      have hf : v.left ≫ (Pi.π (fun k ↦ Over.mk (E.f ((![i, j] : Fin 2 → E.I₀) k))) 0).left = f :=
+        congrArg (·.left) (Pi.lift_comp_π p 0)
+      have hg : v.left ≫ (Pi.π (fun k ↦ Over.mk (E.f ((![i, j] : Fin 2 → E.I₀) k))) 1).left = g :=
+        congrArg (·.left) (Pi.lift_comp_π p 1)
+      have h := congrArg (F.map v.left.op) (familyOf_compatible E hc ![i, j])
+      rw [map_op_map_op_apply, map_op_map_op_apply, hf, hg] at h
+      exact h.symm
+  refine ⟨u, cechComplex_ext fun i ↦ ?_⟩
+  refine (ConcreteCategory.congr_hom (cechAugmentation_comp_π E F i) u).trans
+    (Eq.trans ?_ (cechComplexπ_apply E c i).symm)
+  rw [← hu]
+  exact (congrArg (fun f : _ ⟶ X ↦ F.map f.op u)
+    (Over.w (Pi.π (fun k ↦ Over.mk (E.f (i k))) 0)).symm).trans
+    (map_op_map_op_apply F _ _ u).symm
+
+end Sheaf
 
 end DCAG.CechSite

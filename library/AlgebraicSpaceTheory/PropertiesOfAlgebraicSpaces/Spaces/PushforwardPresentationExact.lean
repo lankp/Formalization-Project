@@ -2,62 +2,62 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PushforwardPresentationExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSheafConditionOneElement
+public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp
-public import Mathlib.CategoryTheory.Limits.Constructions.BinaryProducts
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-public import Mathlib.CategoryTheory.Monad.Products
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSheafConditionOneElement
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullback
 
 /-!
-# The left exact sequence of an étale presentation, on sections over a chart
+# The direct image and an étale presentation
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`, let `U → X` be a surjective étale morphism from a scheme, and put `R = U ×_X U` with its
-two projections `t, s : R → U`. For every sheaf `P` on the spaces-étale site `X_{spaces,étale}`,
-with values in an arbitrary category, and every object `W` of that site,
+## Main definitions
 
-`P(W) → P(W ×_X U) ⇉ P(W ×_X R)`
-
-is an equalizer diagram, functorially in `W`. For a sheaf of sets `G` on `X_{étale}`, taking
-`W = V ×_Y X` for the étale scheme charts `V` of `Y` gives the exact sequence of presheaves
-
-`0 → f_*G → (V ↦ G(V ×_Y U)) → (V ↦ G(V ×_Y R))`
-
-on `Y_{étale}`, whose first term is the direct image itself. The direct image of `𝒪_X`-modules
-along `f` is a right adjoint and an additive functor.
+* `AlgebraicGeometry.Space.isLimitForkOfSurjectiveSingleton`: the sections of a sheaf over `W` are
+  the equalizer of those over `Z` and `Z ×_W Z`, for a surjective morphism `Z ⟶ W`.
+* `AlgebraicGeometry.Space.isLimitForkOfEtalePresentation`: the sections of a sheaf over `W` are the
+  equalizer of those over the products of `W` with `U` and with `U ×_X U`, for a surjective chart
+  `U`.
+* `AlgebraicGeometry.Space.isLimitForkChartBaseChange`: the sections of a sheaf over `V ×_Y X` are
+  the equalizer of those over `V ×_Y U` and `V ×_Y R`.
+* `AlgebraicGeometry.Space.chartBaseChangeFunctor`: the functor from the charts of `Y` to the étale
+  spaces over `X` that sends `V` to `V ×_Y X`.
+* `AlgebraicGeometry.Space.isLimitForkChartBaseChangePresheaf`: the presheaf `V ↦ P(V ×_Y X)` is the
+  equalizer of `V ↦ P(V ×_Y U)` and `V ↦ P(V ×_Y R)`.
+* `AlgebraicGeometry.Space.isLimitForkDirectImage`: the direct image of a sheaf of sets is the
+  equalizer of those of its restrictions to `U` and `R`.
 
 ## Main results
 
-* `CategoryTheory.Limits.isPullback_lift_of_isTerminal`: in a category with a terminal object,
-  if `Z` is a product `W × U` and `Z₂` is a product `Z × U`, then `Z₂` is the fibre product
-  `Z ×_W Z` of the projection `Z → W` with itself.
-* `AlgebraicGeometry.Space.SpacesEtale.isCovering_singleton_of_isSurjective`: a one-element
-  family of the spaces-étale site whose morphism is surjective on points is a covering family.
-* `AlgebraicGeometry.Space.isLimitForkOfSurjectiveSingleton`: the sheaf condition for a
-  one-element covering of the spaces-étale site given by a surjective morphism.
-* `AlgebraicGeometry.Space.isSurjective_of_isPullback_isTerminal`: the projection `W ×_X U → W`
-  is surjective when `U → X` is.
-* `AlgebraicGeometry.Space.isLimitForkOfEtalePresentation`: `P(W) → P(W ×_X U) ⇉ P(W ×_X R)` is
-  an equalizer diagram.
-* `AlgebraicGeometry.Space.isLimitForkDirectImage`: the exact sequence
-  `0 → f_*G → (V ↦ G(V ×_Y U)) → (V ↦ G(V ×_Y R))` of presheaves on `Y_{étale}`.
-* `AlgebraicGeometry.Space.modulePushforward_additive`: the direct image of `𝒪_X`-modules is an
-  additive functor.
+* `CategoryTheory.Limits.isPullback_lift_of_isTerminal`: if `Z = W × U` and `Z₂ = Z × U`, then `Z₂ =
+  Z ×_W Z`.
+* `AlgebraicGeometry.Space.SpacesEtale.toSpaces_map_from_idObj`: the morphism from an étale space
+  over `X` to the terminal object is its structure morphism.
+* `AlgebraicGeometry.Space.SpacesEtale.instHasBinaryProducts`: the site of étale spaces over `X` has
+  binary products.
+* `AlgebraicGeometry.Space.SpacesEtale.isCovering_singleton_of_isSurjective`: a surjective morphism
+  of étale spaces over `X` is a covering.
+* `AlgebraicGeometry.Space.isSurjective_of_isPullback_isTerminal`: if `U ⟶ X` is surjective, then so
+  is the projection `W ×_X U ⟶ W`.
+* `AlgebraicGeometry.Space.fork_condition_prod`: the two restrictions from `P(W)` to `P(R ⨯ W)` are
+  equal.
+* `AlgebraicGeometry.Space.fork_condition_chartBaseChange`: the equality of `fork_condition_prod`,
+  for presheaves on the charts of `Y`.
+* `AlgebraicGeometry.Space.moduleSheaf_modulePushforward`: the direct image of modules is the direct
+  image on the underlying sheaves of sets.
+* `AlgebraicGeometry.Space.isRightAdjoint_modulePushforward`: the direct image of modules along a
+  morphism of algebraic spaces is a right adjoint.
+* `AlgebraicGeometry.Space.modulePushforward_additive`: the direct image of modules along a morphism
+  of algebraic spaces is additive.
 
 ## References
 
-* [Stacks Project, Tag 03M8](https://stacks.math.columbia.edu/tag/03M8)
 * [Stacks Project, Tag 03H7](https://stacks.math.columbia.edu/tag/03H7)
-* [Stacks Project, Tag 03G0](https://stacks.math.columbia.edu/tag/03G0)
-* [Stacks Project, Tag 03G1](https://stacks.math.columbia.edu/tag/03G1)
-* [Stacks Project, Tag 03MH](https://stacks.math.columbia.edu/tag/03MH)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
+* [Stacks Project, Tag 03M8](https://stacks.math.columbia.edu/tag/03M8)
 -/
 
 @[expose] public section
@@ -72,10 +72,7 @@ universe v u
 
 variable {C : Type u} [Category.{v} C]
 
-/-- Let `T` be a terminal object, let `Z` be a product `W × U` with projections `π` and `ρ`,
-and let `Z₂` be a product `Z × U` with projections `a` and `b`. Then `a`, together with the
-morphism `Z₂ ⟶ Z` whose components are `a ≫ π` and `b`, exhibits `Z₂` as the fibre product
-`Z ×_W Z` of `π` with itself. -/
+/-- If `Z = W × U` and `Z₂ = Z × U`, then `Z₂ = Z ×_W Z`. -/
 theorem isPullback_lift_of_isTerminal {T W U Z Z₂ : C} (hT : IsTerminal T)
     {π : Z ⟶ W} {ρ : Z ⟶ U} {a : Z₂ ⟶ Z} {b : Z₂ ⟶ U}
     (hZ : IsPullback π ρ (hT.from W) (hT.from U))
@@ -106,31 +103,20 @@ namespace SpacesEtale
 
 variable {X : AlgebraicSpaces B S hS}
 
-/-- The morphism of algebraic spaces underlying the unique morphism from an object of the
-spaces-étale site of `X` to the terminal object is the structure morphism of that object. -/
+/-- The morphism from an étale space over `X` to the terminal object is its structure morphism. -/
 theorem toSpaces_map_from_idObj (W : SpacesEtale B S hS X) :
-    (SpacesEtale.toSpaces B S hS X).map ((isTerminal_idObj B S hS X).from W) = W.1.hom := by
-  change W.obj.hom ≫ inv (𝟙 X) = W.1.hom
-  simp
+    (SpacesEtale.toSpaces B S hS X).map ((isTerminalFinal B S hS X).from W) = W.1.hom :=
+  (Category.comp_id _).symm.trans (Over.w ((isTerminalFinal B S hS X).from W).hom)
 
-/-- The spaces-étale site of `X` has binary products. -/
+/-- The site of étale spaces over `X` has binary products. -/
 instance instHasBinaryProducts : HasBinaryProducts (SpacesEtale B S hS X) :=
   hasBinaryProducts_of_hasTerminal_and_pullbacks _
 
-/-- A single morphism of the spaces-étale site of `X` whose underlying morphism of algebraic
-spaces is surjective on points is a covering family. -/
+/-- A surjective morphism of étale spaces over `X` is a covering. -/
 theorem isCovering_singleton_of_isSurjective {W Z : SpacesEtale B S hS X} (g : Z ⟶ W)
     (hg : IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map g).hom) :
-    IsCovering B S hS X ⟨W, PreZeroHypercover.singleton.{u + 1} g⟩ := fun x =>
+    IsCovering B S hS X ⟨W, PreZeroHypercover.singleton.{u + 1} g⟩ := fun x ↦
   ⟨default, (hg x).choose, (hg x).choose_spec⟩
-
-/-- A one-element covering family of the spaces-étale site generates a covering sieve. -/
-theorem generate_singleton_mem_topology {W Z : SpacesEtale B S hS X} (g : Z ⟶ W)
-    (hg : IsCovering B S hS X ⟨W, PreZeroHypercover.singleton.{u + 1} g⟩) :
-    Sieve.generate (Presieve.singleton g) ∈ topology B S hS X W := by
-  rw [show Presieve.singleton g = (PreZeroHypercover.singleton.{u + 1} g).presieve₀ from
-    (PreZeroHypercover.presieve₀_singleton g).symm]
-  exact Precoverage.generate_mem_toGrothendieck ⟨_, rfl, hg⟩
 
 end SpacesEtale
 
@@ -138,10 +124,8 @@ end SpacesEtale
 
 variable {X Y : AlgebraicSpaces B S hS} {A : Type w} [Category.{w'} A]
 
-/-- The sheaf condition for a one-element covering of the spaces-étale site of `X` presented by a
-surjective morphism `g : Z ⟶ W`, with a presentation `p, q` of the fibre product `Z ×_W Z`: for
-every sheaf `P`, with values in an arbitrary category, the fork `P(W) → P(Z) ⇉ P(Z ×_W Z)` is a
-limit. -/
+/-- The sections of a sheaf over `W` are the equalizer of those over `Z` and `Z ×_W Z`, for a
+surjective morphism `Z ⟶ W`. -/
 noncomputable def isLimitForkOfSurjectiveSingleton (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P)
     {W Z Z₂ : SpacesEtale B S hS X} {g : Z ⟶ W} {p q : Z₂ ⟶ Z}
@@ -153,79 +137,64 @@ noncomputable def isLimitForkOfSurjectiveSingleton (P : (SpacesEtale B S hS X)�
     (SpacesEtale.generate_singleton_mem_topology B S hS g
       (SpacesEtale.isCovering_singleton_of_isSurjective B S hS g hg)) w
 
-/-- If `U → X` is surjective and `Z` is the product `W ×_X U` in the spaces-étale site of `X`,
-then the projection `Z ⟶ W` is surjective on points. -/
+/-- If `U ⟶ X` is surjective, then so is the projection `W ×_X U ⟶ W`. -/
 theorem isSurjective_of_isPullback_isTerminal {U : SmallEtale B S hS X.1}
     (hU : IsSurjective B S hS U.1.hom) {W Z : SpacesEtale B S hS X}
     {π : Z ⟶ W} {ρ : Z ⟶ (comparisonFunctor B S hS X).obj U}
-    (hZ : IsPullback π ρ ((SpacesEtale.isTerminal_idObj B S hS X).from W)
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
+    (hZ : IsPullback π ρ ((SpacesEtale.isTerminalFinal B S hS X).from W)
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
     IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map π).hom := by
   refine surjective_pointsMap_of_isPullback B S hS
     (AlgebraicSpaces.isPullback_hom B S hS (hZ.flip.map (SpacesEtale.toSpaces B S hS X))) ?_
-  rw [congrArg (fun k => k.hom)
+  rw [congrArg (fun k ↦ k.hom)
     (SpacesEtale.toSpaces_map_from_idObj B S hS ((comparisonFunctor B S hS X).obj U))]
   exact hU
 
 /-! ### The equalizer diagram of an étale presentation -/
 
-/-- Let `U` be an étale scheme chart of `X` whose structure morphism is surjective, let `R` be an
-étale scheme chart with two morphisms `t, s : R ⟶ U` exhibiting it as `U ×_X U`, let `W` be any
-object of the spaces-étale site of `X`, let `Z` be the product `W ×_X U` with projections `π` and
-`ρ`, and let `Z₂` be the fibre product of `ρ` with `t`, with projections `p` and `c`; so `Z₂` is
-`W ×_X R`. Let `q : Z₂ ⟶ Z` be the morphism with components `p ≫ π` and `c ≫ s`. Then for
-every sheaf `P` on the spaces-étale site of `X`, with values in an arbitrary category,
-
-`P(W) → P(Z) ⇉ P(Z₂)`
-
-is an equalizer diagram, the two parallel arrows being restriction along `p` and along `q`. -/
+/-- The sections of a sheaf over `W` are the equalizer of those over the products of `W` with `U`
+and with `U ×_X U`, for a surjective chart `U`. -/
 noncomputable def isLimitForkOfEtalePresentation (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P)
     {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U)))
     {W Z Z₂ : SpacesEtale B S hS X} {π : Z ⟶ W} {ρ : Z ⟶ (comparisonFunctor B S hS X).obj U}
     {p q : Z₂ ⟶ Z} {c : Z₂ ⟶ (comparisonFunctor B S hS X).obj R}
-    (hZ : IsPullback π ρ ((SpacesEtale.isTerminal_idObj B S hS X).from W)
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)))
+    (hZ : IsPullback π ρ ((SpacesEtale.isTerminalFinal B S hS X).from W)
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U)))
     (hZ₂ : IsPullback p c ρ ((comparisonFunctor B S hS X).map t))
     (hq₁ : q ≫ π = p ≫ π) (hq₂ : q ≫ ρ = c ≫ (comparisonFunctor B S hS X).map s)
     (w : P.map π.op ≫ P.map p.op = P.map π.op ≫ P.map q.op) :
     IsLimit (Fork.ofι (P.map π.op) w) := by
   have hprod : IsPullback p (c ≫ (comparisonFunctor B S hS X).map s)
-      ((SpacesEtale.isTerminal_idObj B S hS X).from Z)
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)) := by
+      ((SpacesEtale.isTerminalFinal B S hS X).from Z)
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U)) := by
     have h := (hZ₂.flip.paste_horiz hR.flip).flip
-    rwa [show ρ ≫ (SpacesEtale.isTerminal_idObj B S hS X).from
+    rwa [show ρ ≫ (SpacesEtale.isTerminalFinal B S hS X).from
       ((comparisonFunctor B S hS X).obj U) =
-        (SpacesEtale.isTerminal_idObj B S hS X).from Z from
-      (SpacesEtale.isTerminal_idObj B S hS X).hom_ext _ _] at h
+        (SpacesEtale.isTerminalFinal B S hS X).from Z from
+      (SpacesEtale.isTerminalFinal B S hS X).hom_ext _ _] at h
   have hq : q = hZ.lift (p ≫ π) (c ≫ (comparisonFunctor B S hS X).map s)
-      ((SpacesEtale.isTerminal_idObj B S hS X).hom_ext _ _) := by
+      ((SpacesEtale.isTerminalFinal B S hS X).hom_ext _ _) := by
     refine hZ.hom_ext ?_ ?_
     · rw [hq₁, hZ.lift_fst]
     · rw [hq₂, hZ.lift_snd]
   subst hq
   exact isLimitForkOfSurjectiveSingleton B S hS P hP
     (isSurjective_of_isPullback_isTerminal B S hS hU hZ)
-    (isPullback_lift_of_isTerminal (SpacesEtale.isTerminal_idObj B S hS X) hZ hprod) w
+    (isPullback_lift_of_isTerminal (SpacesEtale.isTerminalFinal B S hS X) hZ hprod) w
 
 /-! ### The equalizer diagram for the chosen binary products, and its functoriality -/
 
-/-- For the chosen binary products of the spaces-étale site: for every sheaf `P` and every
-object `W`, the fork
-
-`P(W) → P(U ⨯ W) ⇉ P(R ⨯ W)`
-
-is a limit, the two parallel arrows being restriction along `prod.map t (𝟙 W)` and along
-`prod.map s (𝟙 W)`. -/
+/-- The statement of `isLimitForkOfEtalePresentation` for the chosen products. -/
 noncomputable def isLimitForkProdOfEtalePresentation (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P)
     {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U)))
     (W : SpacesEtale B S hS X)
     (w : P.map (prod.snd : (comparisonFunctor B S hS X).obj U ⨯ W ⟶ W).op ≫
           P.map (prod.map ((comparisonFunctor B S hS X).map t) (𝟙 W)).op =
@@ -236,12 +205,11 @@ noncomputable def isLimitForkProdOfEtalePresentation (P : (SpacesEtale B S hS X)
   isLimitForkOfEtalePresentation B S hS P hP hU hR
     ((IsPullback.of_isLimit_binaryFan_of_isTerminal
       (prodIsProd ((comparisonFunctor B S hS X).obj U) W)
-      (SpacesEtale.isTerminal_idObj B S hS X)).flip)
+      (SpacesEtale.isTerminalFinal B S hS X)).flip)
     (IsPullback.of_prod_fst_with_id ((comparisonFunctor B S hS X).map t) W).flip
     (by simp) (by simp) w
 
-/-- Restricting along the projection `U ⨯ W ⟶ W` and then along `prod.map t (𝟙 W)` or along
-`prod.map s (𝟙 W)` gives the same map. -/
+/-- The two restrictions from `P(W)` to `P(R ⨯ W)` are equal. -/
 theorem fork_condition_prod (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
     {U R : SmallEtale B S hS X.1} (t s : R ⟶ U) (W : SpacesEtale B S hS X) :
     P.map (prod.snd : (comparisonFunctor B S hS X).obj U ⨯ W ⟶ W).op ≫
@@ -252,19 +220,14 @@ theorem fork_condition_prod (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
 
 /-! ### Sections of the direct image over a chart -/
 
-/-- For an étale scheme chart `V` of `Y`, a surjective étale scheme chart `U` of `X` and
-`R = U ×_X U`, the sequence of sections
-
-`P(V ×_Y X) → P(V ×_Y U) ⇉ P(V ×_Y R)`
-
-of a sheaf `P` on the spaces-étale site of `X` is an equalizer diagram, the two parallel arrows
-being restriction along `t` and along `s`. -/
+/-- The sections of a sheaf over `V ×_Y X` are the equalizer of those over `V ×_Y U` and `V ×_Y R`.
+-/
 noncomputable def isLimitForkChartBaseChange (f : X ⟶ Y) (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P)
     {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U)))
     (V : SmallEtale B S hS Y.1)
     (w : P.map (prod.snd : (comparisonFunctor B S hS X).obj U ⨯
             chartBaseChange B S hS f V ⟶ chartBaseChange B S hS f V).op ≫
@@ -280,15 +243,12 @@ noncomputable def isLimitForkChartBaseChange (f : X ⟶ Y) (P : (SpacesEtale B S
 
 /-! ### The sequence on the small étale site of the target -/
 
-/-- Base change of the étale scheme charts of `Y` to the spaces-étale site of `X`, as a functor:
-it sends an étale scheme chart `V` of `Y` to the object `V ×_Y X`, which is
-`AlgebraicGeometry.Space.chartBaseChange`. -/
+/-- The functor from the charts of `Y` to the étale spaces over `X` that sends `V` to `V ×_Y X`. -/
 noncomputable abbrev chartBaseChangeFunctor (f : X ⟶ Y) :
     SmallEtale B S hS Y.1 ⥤ SpacesEtale B S hS X :=
   comparisonFunctor B S hS Y ⋙ (spacesBaseChange B S hS f).functor
 
-/-- The equality of `AlgebraicGeometry.Space.fork_condition_prod` at every base-changed chart
-`V ×_Y X`, as an equality of morphisms of presheaves on the small étale site of `Y`. -/
+/-- The equality of `fork_condition_prod`, for presheaves on the charts of `Y`. -/
 theorem fork_condition_chartBaseChange (f : X ⟶ Y) (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
     {U R : SmallEtale B S hS X.1} (t s : R ⟶ U) :
     (Functor.whiskerLeft (chartBaseChangeFunctor B S hS f).op
@@ -308,54 +268,40 @@ theorem fork_condition_chartBaseChange (f : X ⟶ Y) (P : (SpacesEtale B S hS X)
   ext k
   exact fork_condition_prod B S hS P t s (chartBaseChange B S hS f k.unop)
 
-/-- For a sheaf `P` on the spaces-étale site of `X`, a surjective étale scheme chart `U` of `X`
-and `R = U ×_X U` with its two projections `t, s`, the fork of presheaves on the small étale
-site of `Y`
-
-`V ↦ P(V ×_Y X)` → `V ↦ P(V ×_Y U)` ⇉ `V ↦ P(V ×_Y R)`
-
-is a limit, the two parallel arrows being restriction along `t` and along `s`. -/
+/-- The presheaf `V ↦ P(V ×_Y X)` is the equalizer of `V ↦ P(V ×_Y U)` and `V ↦ P(V ×_Y R)`. -/
 noncomputable def isLimitForkChartBaseChangePresheaf (f : X ⟶ Y)
     (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P)
     {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
     IsLimit (Fork.ofι (Functor.whiskerLeft (chartBaseChangeFunctor B S hS f).op
       (Functor.whiskerRight
         (NatTrans.op ((prodComonad ((comparisonFunctor B S hS X).obj U)).ε)) P :
         P ⟶ (prod.functor.obj ((comparisonFunctor B S hS X).obj U)).op ⋙ P))
       (fork_condition_chartBaseChange B S hS f P t s)) := by
-  refine evaluationJointlyReflectsLimits _ (fun k => ?_)
+  refine evaluationJointlyReflectsLimits _ (fun k ↦ ?_)
   refine (isLimitMapConeForkEquiv ((evaluation (SmallEtale B S hS Y.1)ᵒᵖ A).obj k)
     (fork_condition_chartBaseChange B S hS f P t s)).symm ?_
   exact isLimitForkChartBaseChange B S hS f P hP hU hR k.unop
-    (congrArg (fun φ => NatTrans.app φ k) (fork_condition_chartBaseChange B S hS f P t s))
+    (congrArg (fun φ ↦ NatTrans.app φ k) (fork_condition_chartBaseChange B S hS f P t s))
 
-/-- The sheaf of sets underlying the direct image of modules along `f` is the direct image of
-the sheaf of sets underlying the module. -/
+/-- The direct image of modules is the direct image on the underlying sheaves of sets. -/
 theorem moduleSheaf_modulePushforward (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) :
     Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS Y)
         ((modulePushforward B S hS f).obj F) =
       (smallEtaleDirectImage B S hS f).obj
         (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) F) := rfl
 
-/-- Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S`, let `U` be a surjective étale
-scheme chart of `X`, let `R = U ×_X U` with its two projections `t, s : R ⟶ U`, and let `G` be a
-sheaf of sets on the small étale site of `X`. Then the sequence of presheaves on the small
-étale site of `Y`
-
-`0 → f_*G → (V ↦ G(V ×_Y U)) → (V ↦ G(V ×_Y R))`,
-
-whose second arrow is the difference of restriction along `t` and along `s`, is exact: the fork
-is a limit. -/
+/-- The direct image of a sheaf of sets is the equalizer of those of its restrictions to `U` and
+`R`. -/
 noncomputable def isLimitForkDirectImage (f : X ⟶ Y)
     (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
-      ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))
+      ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
     IsLimit (Fork.ofι (Functor.whiskerLeft (chartBaseChangeFunctor B S hS f).op
         (Functor.whiskerRight
             (NatTrans.op ((prodComonad ((comparisonFunctor B S hS X).obj U)).ε))
@@ -373,19 +319,12 @@ noncomputable def isLimitForkDirectImage (f : X ⟶ Y)
 
 /-! ### The direct image of modules is a right adjoint -/
 
-/-- The direct image of `𝒪`-modules along a morphism of algebraic spaces is a right adjoint. -/
+/-- The direct image of modules along a morphism of algebraic spaces is a right adjoint. -/
 instance isRightAdjoint_modulePushforward (f : X ⟶ Y) :
     (modulePushforward B S hS f).IsRightAdjoint :=
   (modulePullbackAdjunction B S hS f).isRightAdjoint
 
-/-- The direct image of `𝒪`-modules along a morphism of algebraic spaces is an additive
-functor.
-
-Stacks 03LU does not state additivity, so this instance carries no tag; the clauses of 03LU are
-registered on `AlgebraicGeometry.Space.modulePushforward`,
-`AlgebraicGeometry.Space.modulePullback`, `AlgebraicGeometry.Space.modulePullbackAdjunction`,
-`AlgebraicGeometry.Space.modulePushforwardCompIso` and
-`AlgebraicGeometry.Space.modulePullbackCompIso`. -/
+/-- The direct image of modules along a morphism of algebraic spaces is additive. -/
 instance modulePushforward_additive (f : X ⟶ Y) :
     (modulePushforward B S hS f).Additive :=
   Functor.additive_of_preserves_binary_products _

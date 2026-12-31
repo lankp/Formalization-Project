@@ -242,7 +242,7 @@ DCAG.BaseChange.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigFppfSite) (
                 (AlgebraicGeometry.Space.smallEtaleRingedSite B S hS X.obj ⋯).IsPseudoCoherent E.obj.obj
 @DCAG.WeakApproximability.standardMinusC_iff_of_isNoetherian : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
-  AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
+  AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
     ∀ (T : Set (AlgebraicGeometry.Space.points B S hS X.obj)),
       IsClosed T →
         IsCompact Tᶜ →
@@ -254,7 +254,7 @@ DCAG.BaseChange.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigFppfSite) (
                     ((DerivedCategory.homologyFunctor (AlgebraicGeometry.Space.Modules B S hS X.obj ⋯) i).obj E.obj.obj)
 @DCAG.WeakApproximability.standardBoundedC_iff_of_isNoetherian : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
-  AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
+  AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
     ∀ (T : Set (AlgebraicGeometry.Space.points B S hS X.obj)),
       IsClosed T →
         IsCompact Tᶜ →
@@ -266,7 +266,7 @@ DCAG.BaseChange.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigFppfSite) (
                     ((DerivedCategory.homologyFunctor (AlgebraicGeometry.Space.Modules B S hS X.obj ⋯) i).obj E.obj.obj)
 @DCAG.WeakApproximability.exists_standardMinusC_iff_derivedCategoryBMinus_coh : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
-  AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
+  AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
     ∀ (T : Set (AlgebraicGeometry.Space.points B S hS X.obj)),
       IsClosed T →
         IsCompact Tᶜ →
@@ -277,7 +277,7 @@ DCAG.BaseChange.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigFppfSite) (
 @DCAG.WeakApproximability.exists_standardBoundedC_iff_derivedCategoryBBounded_coh : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
-  AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
+  AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
     ∀ (T : Set (AlgebraicGeometry.Space.points B S hS X.obj)),
       IsClosed T →
         IsCompact Tᶜ →
@@ -294,7 +294,7 @@ DCAG.BaseChange.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigFppfSite) (
     DCAG.AlgebraicSpace.IsQuasiSeparatedSpace X →
       AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS Uo.toFunctor →
         AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS V →
-          AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ V →
+          AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS V →
             DCAG.WeakApproximability.SatisfiesWA (AlgebraicGeometry.Space.edsOpen B S hS hsq) →
               DCAG.WeakApproximability.SatisfiesWA (AlgebraicGeometry.Space.edsEtale B S hS hsq) →
                 DCAG.WeakApproximability.SatisfiesWA X
@@ -327,7 +327,7 @@ DCAG.BaseChange.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigFppfSite) (
   {Uo : CategoryTheory.Subfunctor X.obj} {fV : V ⟶ X.obj}
   (hsq : AlgebraicGeometry.Space.IsElementaryDistinguishedSquare B S hS ⋯ Uo fV)
   (hXqs : DCAG.AlgebraicSpace.IsQuasiSeparatedSpace X) (hVqc : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS V)
-  (hVqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ V)
+  (hVqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS V)
   (W : Set (AlgebraicGeometry.Space.points B S hS X.obj)) (hW : IsClosed W),
   W ⊆ (Set.range (AlgebraicGeometry.Space.pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ →
     CategoryTheory.IsIso (DCAG.WeakApproximability.edsAdj hsq hXqs hVqc hVqs W hW).unit ∧
@@ -346,7 +346,7 @@ DCAG.BaseChange.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigFppfSite) (
   {Uo : CategoryTheory.Subfunctor X.obj} {fV : V ⟶ X.obj}
   (hsq : AlgebraicGeometry.Space.IsElementaryDistinguishedSquare B S hS ⋯ Uo fV)
   (hXqs : DCAG.AlgebraicSpace.IsQuasiSeparatedSpace X) (hVqc : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS V)
-  (hVqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ V)
+  (hVqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS V)
   (W : Set (AlgebraicGeometry.Space.points B S hS X.obj)) (hW : IsClosed W),
   W ⊆ (Set.range (AlgebraicGeometry.Space.pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ →
     (∀ (E : DCAG.AlgebraicSpace.DqcZ X W),
@@ -379,10 +379,10 @@ DCAG.WeakApproximability.exists_bigFppfSite_isAffine_nonempty_terminalObj : ∃ 
   ∃ (hS : B.Contains (AlgebraicGeometry.Spec ↧ℤ)),
     AlgebraicGeometry.IsAffine
         ((AlgebraicGeometry.BigFppfOver.toScheme B (AlgebraicGeometry.Spec ↧ℤ) hS).obj
-          (AlgebraicGeometry.BigFppfOver.terminalObj B (AlgebraicGeometry.Spec ↧ℤ) hS)) ∧
+          (DCAG.AlgebraicSpace.baseObject B (AlgebraicGeometry.Spec ↧ℤ) hS)) ∧
       Nonempty
         ↥((AlgebraicGeometry.BigFppfOver.toScheme B (AlgebraicGeometry.Spec ↧ℤ) hS).obj
-            (AlgebraicGeometry.BigFppfOver.terminalObj B (AlgebraicGeometry.Spec ↧ℤ) hS))
+            (DCAG.AlgebraicSpace.baseObject B (AlgebraicGeometry.Spec ↧ℤ) hS))
 @DCAG.WeakApproximability.satisfiesStandardWA_of_isElementaryDistinguishedSquare : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {X : AlgebraicGeometry.AlgebraicSpaces B S hS}
   {V : CategoryTheory.Functor (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ (Type u_1)}
@@ -392,7 +392,7 @@ DCAG.WeakApproximability.exists_bigFppfSite_isAffine_nonempty_terminalObj : ∃ 
     DCAG.AlgebraicSpace.IsQuasiSeparatedSpace X →
       AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS Uo.toFunctor →
         AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS V →
-          AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ V →
+          AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS V →
             DCAG.WeakApproximability.SatisfiesStandardWA (AlgebraicGeometry.Space.edsOpen B S hS hsq) →
               DCAG.WeakApproximability.SatisfiesStandardWA (AlgebraicGeometry.Space.edsEtale B S hS hsq) →
                 DCAG.WeakApproximability.SatisfiesStandardWA X
@@ -434,7 +434,7 @@ DCAG.WeakApproximability.exists_bigFppfSite_isAffine_nonempty_terminalObj : ∃ 
                             ∀ (f : G' ⟶ (CategoryTheory.shiftFunctor (DCAG.AlgebraicSpace.DqcZ X T) n).obj G'), f = 0)
 @DCAG.WeakApproximability.isCoherent_dqcZ_of_isNoetherianSpace : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
-  AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
+  AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
     ∀ (T : Set (AlgebraicGeometry.Space.points B S hS X.obj)),
       IsClosed T → IsCompact Tᶜ → DCAG.WeakApproximability.IsCoherent (DCAG.AlgebraicSpace.DqcZ X T)
 @DCAG.WeakApproximability.isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity : ∀ {B : AlgebraicGeometry.BigFppfSite}
@@ -442,7 +442,7 @@ DCAG.WeakApproximability.exists_bigFppfSite_isAffine_nonempty_terminalObj : ∃ 
   [AlgebraicGeometry.IsLocallyNoetherian S],
   ∃ X,
     X = DCAG.AlgebraicSpace.baseSpace B S hS ∧
-      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj ∧
+      AlgebraicGeometry.Space.IsNoetherian B S hS X.obj ∧
         IsClosed Set.univ ∧
           IsCompact Set.univᶜ ∧
             DCAG.WeakApproximability.IsCoherent (DCAG.AlgebraicSpace.DqcZ X Set.univ) ∧
@@ -451,7 +451,7 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   ∃ (hS : B.Contains (AlgebraicGeometry.Spec ↧ℤ)),
     ∃ X,
       X = DCAG.AlgebraicSpace.baseSpace B (AlgebraicGeometry.Spec ↧ℤ) hS ∧
-        AlgebraicGeometry.Space.IsNoetherian B (AlgebraicGeometry.Spec ↧ℤ) hS ⋯ X.obj ∧
+        AlgebraicGeometry.Space.IsNoetherian B (AlgebraicGeometry.Spec ↧ℤ) hS X.obj ∧
           DCAG.WeakApproximability.IsCoherent (DCAG.AlgebraicSpace.DqcZ X Set.univ)
 @DCAG.WeakApproximability.inPreferredClass_standardTStructure : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS)
@@ -685,7 +685,7 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
                     (((AlgebraicGeometry.Space.smallEtaleDerivedSheafHom B S hS X).obj (Opposite.op K)).obj L))
 @DCAG.AlgebraicSpace.isPseudoCoherent_smallEtaleDerivedSheafHom : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
-  AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
+  AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
     ∀ (K L : DerivedCategory (AlgebraicGeometry.Space.Modules B S hS X.obj ⋯)),
       (AlgebraicGeometry.Space.smallEtaleRingedSite B S hS X.obj ⋯).IsPseudoCoherent K →
         ∀ (b : ℤ),
@@ -933,9 +933,9 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X.obj →
     DCAG.AlgebraicSpace.IsQuasiSeparatedSpace X →
       AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS Uo.toFunctor →
-        AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ Uo.toFunctor →
+        AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS Uo.toFunctor →
           AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS V →
-            AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ V →
+            AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS V →
               DCAG.PreferredEquivalence.PEC (AlgebraicGeometry.Space.edsOpen B S hS hsq) →
                 DCAG.PreferredEquivalence.PEC (AlgebraicGeometry.Space.edsEtale B S hS hsq) →
                   DCAG.PreferredEquivalence.PEC X
@@ -1229,7 +1229,7 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   {Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X.obj →
-    AlgebraicGeometry.Space.IsAbsolutelySeparated B S hS ⋯ X.obj →
+    AlgebraicGeometry.Space.IsAbsolutelySeparated B S hS X.obj →
       AlgebraicGeometry.Space.IsQuasiCompact B S hS f.hom →
         ∀ {E : DCAG.AlgebraicSpace.D B S hS Y},
           DCAG.AlgebraicSpace.Dqc Y E →
@@ -1360,9 +1360,9 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   (sq : CategoryTheory.IsPullback u f g (AlgebraicGeometry.Space.representedSpaceMap B S hS v₀)),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
     ∀ (hg : DCAG.Duality.IsQcqsHom g),
-      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ (CategoryTheory.yoneda.obj U) →
+      AlgebraicGeometry.Space.IsNoetherian B S hS (CategoryTheory.yoneda.obj U) →
         ∀ (hYqc : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (CategoryTheory.yoneda.obj U'))
-          (hYqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ (CategoryTheory.yoneda.obj U'))
+          (hYqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS (CategoryTheory.yoneda.obj U'))
           (hv : AlgebraicGeometry.Space.IsFlat B S hS (AlgebraicGeometry.Space.representedSpaceMap B S hS v₀).hom)
           (E : (DCAG.AlgebraicSpace.Dqc { obj := CategoryTheory.yoneda.obj U, property := ⋯ }).FullSubcategory),
           DerivedCategoryB.IsBoundedBelow E.obj →
@@ -1760,8 +1760,8 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {W X Y Z : AlgebraicGeometry.AlgebraicSpaces B S hS} {u : W ⟶ X}
   {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : CategoryTheory.IsPullback u f g v) (hg : DCAG.Duality.IsQcqsHom g),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
-    AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
-      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Z.obj →
+    AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
+      AlgebraicGeometry.Space.IsNoetherian B S hS Z.obj →
         AlgebraicGeometry.Space.IsOpenImmersion B S hS v.hom →
           AlgebraicGeometry.Space.IsQuasiCompact B S hS v.hom →
             ∀ (hYqc : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS Y.obj)
@@ -1773,8 +1773,8 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {W X Y Z : AlgebraicGeometry.AlgebraicSpaces B S hS} {u : W ⟶ X}
   {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : CategoryTheory.IsPullback u f g v) (hg : DCAG.Duality.IsQcqsHom g),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
-    AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
-      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Z.obj →
+    AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
+      AlgebraicGeometry.Space.IsNoetherian B S hS Z.obj →
         AlgebraicGeometry.Space.IsOpenImmersion B S hS v.hom →
           AlgebraicGeometry.Space.IsQuasiCompact B S hS v.hom →
             ∀ (hYqc : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS Y.obj)
@@ -1789,8 +1789,8 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {W X Y Z : AlgebraicGeometry.AlgebraicSpaces B S hS} {u : W ⟶ X}
   {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : CategoryTheory.IsPullback u f g v) (hg : DCAG.Duality.IsQcqsHom g),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
-    AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
-      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Z.obj →
+    AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
+      AlgebraicGeometry.Space.IsNoetherian B S hS Z.obj →
         AlgebraicGeometry.Space.IsOpenImmersion B S hS v.hom →
           AlgebraicGeometry.Space.IsQuasiCompact B S hS v.hom →
             ∀ (hYqc : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS Y.obj)
@@ -1805,7 +1805,7 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
         {f : Y ⟶ X} →
           {c₃ c₁ : DCAG.Duality.Compactification f} →
             DCAG.Duality.CompactificationHom c₃ c₁ →
-              (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj) →
+              (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj) →
                 AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS Y.obj →
                   DCAG.AlgebraicSpace.IsQuasiSeparatedSpace Y →
                     (DCAG.Duality.upperShriek c₃ ⋯ ⋯ ≅ DCAG.Duality.upperShriek c₁ ⋯ ⋯)
@@ -1816,7 +1816,7 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
     ∃ c₃, Nonempty (DCAG.Duality.CompactificationHom c₃ c₁) ∧ Nonempty (DCAG.Duality.CompactificationHom c₃ c₂)
 @DCAG.Duality.nonempty_upperShriek_iso : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Y ⟶ X}
-  (c₁ c₂ : DCAG.Duality.Compactification f) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj),
+  (c₁ c₂ : DCAG.Duality.Compactification f) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj),
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS Y.obj →
     DCAG.AlgebraicSpace.IsQuasiSeparatedSpace Y →
       Nonempty (DCAG.Duality.upperShriek c₁ ⋯ ⋯ ≅ DCAG.Duality.upperShriek c₂ ⋯ ⋯)
@@ -1824,9 +1824,9 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {W X Y Z : AlgebraicGeometry.AlgebraicSpaces B S hS} {u : W ⟶ X}
   {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : CategoryTheory.IsPullback u f g v) (hg : DCAG.Duality.IsQcqsHom g),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
-    AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
-      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Z.obj →
-        ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj),
+    AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
+      AlgebraicGeometry.Space.IsNoetherian B S hS Z.obj →
+        ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj),
           AlgebraicGeometry.Space.IsEtale B S hS v.hom →
             DCAG.AlgebraicSpace.IsQuasiAffineHom v →
               ∀ (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom) (E : (DCAG.AlgebraicSpace.Dqc Z).FullSubcategory),
@@ -1839,14 +1839,14 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
         {f : Z ⟶ Y} →
           {g : Y ⟶ X} →
             (D : DCAG.Duality.RhoData f g) →
-              (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj) →
-                (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj) →
+              (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj) →
+                (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj) →
                   DCAG.Duality.upperShriek D.comp ⋯ ⋯ ⟶
                     (DCAG.Duality.upperShriek D.c₂ ⋯ ⋯).comp (DCAG.Duality.upperShriek D.c₁ ⋯ ⋯)
 @DCAG.Duality.isIso_rho_app_of_dplusQc : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {Z Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X}
-  (D : DCAG.Duality.RhoData f g) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj)
-  (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj) (E : (DCAG.AlgebraicSpace.Dqc X).FullSubcategory),
+  (D : DCAG.Duality.RhoData f g) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj)
+  (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj) (E : (DCAG.AlgebraicSpace.Dqc X).FullSubcategory),
   DCAG.AlgebraicSpace.DplusQc X E.obj → CategoryTheory.IsIso ((DCAG.Duality.rho D hXN hYN).app E)
 @DCAG.Duality.shriekBaseChange : {B : AlgebraicGeometry.BigFppfSite} →
   {S : AlgebraicGeometry.Scheme} →
@@ -1858,8 +1858,8 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
               {f' : Y' ⟶ X'} →
                 (sq : CategoryTheory.IsPullback u f' f v) →
                   (c : DCAG.Duality.Compactification f) →
-                    (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj) →
-                      (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X'.obj) →
+                    (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj) →
+                      (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS X'.obj) →
                         AlgebraicGeometry.Space.IsFlat B S hS v.hom →
                           ((DCAG.Duality.upperShriek c ⋯ ⋯).comp (DCAG.AlgebraicSpace.pullQc u) ⟶
                             (DCAG.AlgebraicSpace.pullQc v).comp
@@ -1867,8 +1867,8 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
 @DCAG.Duality.isIso_shriekBaseChange_app_of_isEtale : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {Y X X' Y' : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Y ⟶ X}
   {v : X' ⟶ X} {u : Y' ⟶ Y} {f' : Y' ⟶ X'} (sq : CategoryTheory.IsPullback u f' f v)
-  (c : DCAG.Duality.Compactification f) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj)
-  (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X'.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom),
+  (c : DCAG.Duality.Compactification f) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj)
+  (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS X'.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom),
   AlgebraicGeometry.Space.IsEtale B S hS v.hom →
     DCAG.AlgebraicSpace.IsQuasiAffineHom v →
       ∀ (E : (DCAG.AlgebraicSpace.Dqc X).FullSubcategory),
@@ -1877,8 +1877,8 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
 @DCAG.Duality.isIso_shriekBaseChange_app_of_isOpenImmersion : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {Y X X' Y' : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Y ⟶ X}
   {v : X' ⟶ X} {u : Y' ⟶ Y} {f' : Y' ⟶ X'} (sq : CategoryTheory.IsPullback u f' f v)
-  (c : DCAG.Duality.Compactification f) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj)
-  (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X'.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom),
+  (c : DCAG.Duality.Compactification f) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj)
+  (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS X'.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom),
   AlgebraicGeometry.Space.IsOpenImmersion B S hS v.hom →
     AlgebraicGeometry.Space.IsQuasiCompact B S hS v.hom →
       ∀ (E : (DCAG.AlgebraicSpace.Dqc X).FullSubcategory),
@@ -1953,8 +1953,8 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
                         CategoryTheory.IsIso ((DCAG.Duality.upperTimesBaseChange sq hg hYqc hYqs hvf).app E)
 @DCAG.Duality.isIso_rho_app_of_isProper : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {Z Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X}
-  (D : DCAG.Duality.RhoData f g) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj)
-  (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj),
+  (D : DCAG.Duality.RhoData f g) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj)
+  (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
     ∀ (E : (DCAG.AlgebraicSpace.Dqc X).FullSubcategory), CategoryTheory.IsIso ((DCAG.Duality.rho D hXN hYN).app E)
 @DCAG.Mates.torIndependent_of_isZero_homology : ∀ {R A C : Type u_1} [inst : CommRing R] [inst_1 : CommRing A]
@@ -2097,8 +2097,8 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
                   ((DCAG.AlgebraicSpace.pullQc k).map ((DCAG.Duality.upperTimesBaseChange sq hg hYqc hYqs hvf).app E))
 @DCAG.Duality.isIso_rho_app_of_isProper_comp : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {Z Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X}
-  (D : DCAG.Duality.RhoData f g) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj)
-  (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj),
+  (D : DCAG.Duality.RhoData f g) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj)
+  (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj),
   AlgebraicGeometry.Space.IsProper B S hS (CategoryTheory.CategoryStruct.comp f g).hom →
     ∀ (E : (DCAG.AlgebraicSpace.Dqc X).FullSubcategory), CategoryTheory.IsIso ((DCAG.Duality.rho D hXN hYN).app E)
 @DCAG.Mates.nonempty_chartData : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
@@ -2193,7 +2193,7 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
     {hS : B.Contains S} →
       {V Y : AlgebraicGeometry.AlgebraicSpaces B S hS} →
         {t : V ⟶ Y} →
-          (hVN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ V.obj) →
+          (hVN : AlgebraicGeometry.Space.IsNoetherian B S hS V.obj) →
             (c : DCAG.Duality.Compactification t) →
               AlgebraicGeometry.Space.IsEtale B S hS t.hom →
                 ((DCAG.Duality.upperShriek (DCAG.Duality.compactificationBaseChange ⋯ c) ⋯ ⋯).comp
@@ -2562,8 +2562,7 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (T : AlgebraicGeometry.BigFppfOver B S hS)
   (N : ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T).Modules),
   SheafOfModules.IsQuasicoherent N →
-    (CategoryTheory.Limits.IsZero
-        ((AlgebraicGeometry.Space.representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T).obj N) ↔
+    (CategoryTheory.Limits.IsZero ((AlgebraicGeometry.Space.representedZariskiModulePullback B S hS T).obj N) ↔
       CategoryTheory.Limits.IsZero N)
 @DCAG.Duality.coh_iff_isCoherent : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS)
@@ -2575,7 +2574,7 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   (N : ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T).Modules),
   SheafOfModules.IsQuasicoherent N →
     (DCAG.AlgebraicSpace.coh (AlgebraicGeometry.Space.representedSpace T)
-        ((AlgebraicGeometry.Space.representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T).obj N) ↔
+        ((AlgebraicGeometry.Space.representedZariskiModulePullback B S hS T).obj N) ↔
       SheafOfModules.IsCoherent N)
 @DCAG.Duality.coh_of_iso : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   {X : AlgebraicGeometry.AlgebraicSpaces B S hS} {M M' : AlgebraicGeometry.Space.Modules B S hS X.obj ⋯} (e : M ≅ M'),
@@ -2596,9 +2595,9 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   [AlgebraicGeometry.IsNoetherian ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T)]
   [AlgebraicGeometry.IsProper ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map g)]
   (hXqc : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (CategoryTheory.yoneda.obj T'))
-  (hXqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ (CategoryTheory.yoneda.obj T')),
+  (hXqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS (CategoryTheory.yoneda.obj T')),
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (CategoryTheory.yoneda.obj T) →
-    ∀ (hYqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ (CategoryTheory.yoneda.obj T))
+    ∀ (hYqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS (CategoryTheory.yoneda.obj T))
       (E :
         AlgebraicGeometry.Space.QuasicoherentDerivedCategory B S hS (AlgebraicGeometry.Space.representedSpace T).obj ⋯),
       DCAG.AlgebraicSpace.DplusCoh (AlgebraicGeometry.Space.representedSpace T) E.obj →
@@ -2634,7 +2633,7 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
         ((DCAG.Duality.upperShriek c hUqc hUqs).obj E).obj
 @DCAG.Duality.dplusQc_upperShriek : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : DCAG.Duality.Compactification f)
-  (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj) (E : (DCAG.AlgebraicSpace.Dqc X).FullSubcategory),
+  (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj) (E : (DCAG.AlgebraicSpace.Dqc X).FullSubcategory),
   DCAG.AlgebraicSpace.DplusQc X E.obj → DCAG.AlgebraicSpace.DplusQc Y ((DCAG.Duality.upperShriek c ⋯ ⋯).obj E).obj
 @DCAG.Duality.exists_affine_surjective_chart : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
@@ -2644,12 +2643,12 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
         AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj U.obj.left)
 @DCAG.Duality.exists_noetherian_chart : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
-  AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
+  AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
     ∃ U,
       AlgebraicGeometry.Space.IsSurjective B S hS U.obj.hom ∧
         AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj U.obj.left) ∧
           AlgebraicGeometry.IsNoetherian ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj U.obj.left) ∧
-            AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ (AlgebraicGeometry.Space.chartSpace B S hS X U).obj ∧
+            AlgebraicGeometry.Space.IsNoetherian B S hS (AlgebraicGeometry.Space.chartSpace B S hS X U).obj ∧
               DCAG.AlgebraicSpace.IsQuasiAffineHom (AlgebraicGeometry.Space.chartToSpace B S hS X U)
 @DCAG.Duality.nonempty_compactification_p_comp_j : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {Z Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X}
@@ -2663,15 +2662,15 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   {TU : AlgebraicGeometry.BigFppfOver B S hS} {f' : Y' ⟶ AlgebraicGeometry.Space.representedSpace TU}
   [AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj TU)]
   [AlgebraicGeometry.IsNoetherian ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj TU)]
-  (hUN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ (AlgebraicGeometry.Space.representedSpace TU).obj)
-  (hY'N : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y'.obj),
+  (hUN : AlgebraicGeometry.Space.IsNoetherian B S hS (AlgebraicGeometry.Space.representedSpace TU).obj)
+  (hY'N : AlgebraicGeometry.Space.IsNoetherian B S hS Y'.obj),
   AlgebraicGeometry.Space.IsLocallyOfFiniteType B S hS f'.hom →
     ∀ (cB : DCAG.Duality.Compactification f')
       (F : (DCAG.AlgebraicSpace.Dqc (AlgebraicGeometry.Space.representedSpace TU)).FullSubcategory),
       DCAG.AlgebraicSpace.DplusCoh (AlgebraicGeometry.Space.representedSpace TU) F.obj →
         ∀ (Ut : AlgebraicGeometry.Space.SmallEtale B S hS Y'.obj)
           [AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj Ut.obj.left)],
-          AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ (AlgebraicGeometry.Space.chartSpace B S hS Y' Ut).obj →
+          AlgebraicGeometry.Space.IsNoetherian B S hS (AlgebraicGeometry.Space.chartSpace B S hS Y' Ut).obj →
             ∃ ct,
               DCAG.AlgebraicSpace.DplusCoh (AlgebraicGeometry.Space.chartSpace B S hS Y' Ut)
                 ((DCAG.Duality.upperShriek ct ⋯ ⋯).obj ((DCAG.Duality.upperShriek cB ⋯ ⋯).obj F)).obj
@@ -2680,8 +2679,8 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   {TU : AlgebraicGeometry.BigFppfOver B S hS} {f' : Y' ⟶ AlgebraicGeometry.Space.representedSpace TU}
   [AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj TU)]
   [AlgebraicGeometry.IsNoetherian ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj TU)]
-  (hUN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ (AlgebraicGeometry.Space.representedSpace TU).obj),
-  AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y'.obj →
+  (hUN : AlgebraicGeometry.Space.IsNoetherian B S hS (AlgebraicGeometry.Space.representedSpace TU).obj),
+  AlgebraicGeometry.Space.IsNoetherian B S hS Y'.obj →
     AlgebraicGeometry.Space.IsLocallyOfFiniteType B S hS f'.hom →
       ∀ (cB : DCAG.Duality.Compactification f')
         (F : (DCAG.AlgebraicSpace.Dqc (AlgebraicGeometry.Space.representedSpace TU)).FullSubcategory),
@@ -2821,9 +2820,9 @@ DCAG.WeakApproximability.exists_isCoherent_dqcZ_int : ∃ B,
   {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : CategoryTheory.IsPullback u f g v) (hg : DCAG.Duality.IsQcqsHom g),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
     AlgebraicGeometry.Space.IsPerfect B S hS g.hom →
-      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
-        AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Z.obj →
-          ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj),
+      AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
+        AlgebraicGeometry.Space.IsNoetherian B S hS Z.obj →
+          ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj),
             AlgebraicGeometry.Space.IsEtale B S hS v.hom →
               DCAG.AlgebraicSpace.IsQuasiAffineHom v →
                 ∀ (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom) (E : (DCAG.AlgebraicSpace.Dqc Z).FullSubcategory),
@@ -2908,7 +2907,7 @@ DCAG.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt : ∀ (B : A
 @DCAG.Openness.derivedCategoryBMinus_totalRightDerived_modulePushforward : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : X ⟶ Y),
   AlgebraicGeometry.Space.IsProper B S hS f.hom →
-    AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj →
+    AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj →
       ∀ (E : DerivedCategory (AlgebraicGeometry.Space.Modules B S hS X.obj ⋯)),
         DerivedCategoryB.derivedCategoryBMinus (AlgebraicGeometry.Space.isCoherent B S hS X.obj ⋯) E →
           DerivedCategoryB.derivedCategoryBMinus (AlgebraicGeometry.Space.isCoherent B S hS Y.obj ⋯)
@@ -2927,7 +2926,7 @@ DCAG.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt : ∀ (B : A
   CategoryTheory.IsPullback u f g v →
     ∀ (hg : DCAG.Duality.IsQcqsHom g),
       AlgebraicGeometry.Space.IsFlat B S hS v.hom →
-        AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj →
+        AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj →
           AlgebraicGeometry.Space.IsProper B S hS f.hom →
             AlgebraicGeometry.Space.IsPerfect B S hS f.hom →
               ∀ (c : AlgebraicGeometry.Space.QuasicoherentDerivedCategory B S hS X.obj ⋯),
@@ -2938,9 +2937,9 @@ DCAG.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt : ∀ (B : A
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {W X Y Z : AlgebraicGeometry.AlgebraicSpaces B S hS} {u : W ⟶ X}
   {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : CategoryTheory.IsPullback u f g v) (hg : DCAG.Duality.IsQcqsHom g),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
-    AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
-      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Z.obj →
-        ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj),
+    AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
+      AlgebraicGeometry.Space.IsNoetherian B S hS Z.obj →
+        ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj),
           AlgebraicGeometry.Space.IsOpenImmersion B S hS v.hom →
             AlgebraicGeometry.Space.IsQuasiCompact B S hS v.hom →
               ∀ (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom),
@@ -3102,10 +3101,9 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {W X Y Z : AlgebraicGeometry.AlgebraicSpaces B S hS} {u : W ⟶ X}
   {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : CategoryTheory.IsPullback u f g v) (hg : DCAG.Duality.IsQcqsHom g),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
-    AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
-      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Z.obj →
-        ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj)
-          (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom),
+    AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
+      AlgebraicGeometry.Space.IsNoetherian B S hS Z.obj →
+        ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom),
           AlgebraicGeometry.Space.IsPerfect B S hS f.hom →
             ∀ (E : (DCAG.AlgebraicSpace.Dqc Z).FullSubcategory),
               CategoryTheory.IsIso ((DCAG.Duality.upperTimesBaseChange sq hg ⋯ ⋯ hvf).app E)
@@ -3113,17 +3111,17 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {W X Y Z : AlgebraicGeometry.AlgebraicSpaces B S hS} {u : W ⟶ X}
   {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : CategoryTheory.IsPullback u f g v) (hg : DCAG.Duality.IsQcqsHom g),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
-    AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
-      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Z.obj →
-        ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj)
-          (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom) (E : (DCAG.AlgebraicSpace.Dqc Z).FullSubcategory),
+    AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
+      AlgebraicGeometry.Space.IsNoetherian B S hS Z.obj →
+        ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom)
+          (E : (DCAG.AlgebraicSpace.Dqc Z).FullSubcategory),
           DCAG.AlgebraicSpace.DplusQc Z E.obj →
             CategoryTheory.IsIso ((DCAG.Duality.upperTimesBaseChange sq hg ⋯ ⋯ hvf).app E)
 @DCAG.Duality.isIso_shriekBaseChange_app_of_isFlat : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {Y X X' Y' : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Y ⟶ X}
   {v : X' ⟶ X} {u : Y' ⟶ Y} {f' : Y' ⟶ X'} (sq : CategoryTheory.IsPullback u f' f v)
-  (c : DCAG.Duality.Compactification f) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj)
-  (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X'.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom)
+  (c : DCAG.Duality.Compactification f) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj)
+  (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS X'.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom)
   (E : (DCAG.AlgebraicSpace.Dqc X).FullSubcategory),
   DCAG.AlgebraicSpace.DplusQc X E.obj → CategoryTheory.IsIso ((DCAG.Duality.shriekBaseChange sq c hXN hX'N hvf).app E)
 @DCAG.Duality.isIso_pullQc_map_upperTimesBaseChange_app : ∀ {B : AlgebraicGeometry.BigFppfSite}
@@ -3133,10 +3131,10 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
   CategoryTheory.IsPullback u' e f v' →
     ∀ (hg : DCAG.Duality.IsQcqsHom g),
       AlgebraicGeometry.Space.IsProper B S hS g.hom →
-        AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
-          AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Z.obj →
-            ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj),
-              AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ V.obj →
+        AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
+          AlgebraicGeometry.Space.IsNoetherian B S hS Z.obj →
+            ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj),
+              AlgebraicGeometry.Space.IsNoetherian B S hS V.obj →
                 ∀ (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom),
                   AlgebraicGeometry.Space.IsFlat B S hS v'.hom →
                     AlgebraicGeometry.Space.IsPerfect B S hS e.hom →
@@ -3149,7 +3147,7 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
   (hg : DCAG.Duality.IsQcqsHom g),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
     AlgebraicGeometry.Space.IsPerfect B S hS g.hom →
-      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj →
+      AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj →
         ∀ (J : Type u_1),
           CategoryTheory.Limits.PreservesColimitsOfShape (CategoryTheory.Discrete J) (DCAG.Duality.upperTimes g hg)
 @DCAG.Duality.preservesCoproducts_upperTimes_comp_pullQc_of_isPerfect : ∀ {B : AlgebraicGeometry.BigFppfSite}
@@ -3162,10 +3160,10 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
           ∀ (hip : DCAG.Duality.IsQcqsHom (CategoryTheory.CategoryStruct.comp i p)),
             AlgebraicGeometry.Space.IsProper B S hS i.hom →
               AlgebraicGeometry.Space.IsProper B S hS p.hom →
-                AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ W.obj →
-                  AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ P.obj →
-                    AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ V.obj →
-                      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj →
+                AlgebraicGeometry.Space.IsNoetherian B S hS W.obj →
+                  AlgebraicGeometry.Space.IsNoetherian B S hS P.obj →
+                    AlgebraicGeometry.Space.IsNoetherian B S hS V.obj →
+                      AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj →
                         AlgebraicGeometry.Space.IsFlat B S hS s.hom →
                           AlgebraicGeometry.Space.IsPerfect B S hS p.hom →
                             AlgebraicGeometry.Space.IsPerfect B S hS i'.hom →
@@ -3199,7 +3197,7 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
 @DCAG.AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (T : AlgebraicGeometry.BigFppfOver B S hS)
   [AlgebraicGeometry.IsNoetherian ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T)],
-  AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ (CategoryTheory.yoneda.obj T)
+  AlgebraicGeometry.Space.IsNoetherian B S hS (CategoryTheory.yoneda.obj T)
 @DCAG.Duality.reflectsIsomorphisms_pullQc : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {V V' : AlgebraicGeometry.AlgebraicSpaces B S hS} (t : V' ⟶ V),
   AlgebraicGeometry.Space.IsFlat B S hS t.hom →
@@ -3298,8 +3296,8 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
   {hS : B.Contains S} {W X Y Z W₀ R : AlgebraicGeometry.AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z}
   {v : Y ⟶ Z} (sq : CategoryTheory.IsPullback u f g v) (hg : DCAG.Duality.IsQcqsHom g),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
-    AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Z.obj →
-      ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom)
+    AlgebraicGeometry.Space.IsNoetherian B S hS Z.obj →
+      ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom)
         (ι : W₀ ⟶ W),
         AlgebraicGeometry.Space.IsOpenImmersion B S hS ι.hom →
           AlgebraicGeometry.Space.HasFiniteTorDimension (CategoryTheory.CategoryStruct.comp ι f) →
@@ -3315,17 +3313,16 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
                         (DCAG.AlgebraicSpace.pullQc (CategoryTheory.CategoryStruct.comp ρ ι)))
 @DCAG.Duality.isIso_rho_app_of_hasFiniteTorDimension : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {Z Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Z ⟶ Y}
-  {g : Y ⟶ X} (D : DCAG.Duality.RhoData f g) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj)
-  (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj),
+  {g : Y ⟶ X} (D : DCAG.Duality.RhoData f g) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj)
+  (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj),
   AlgebraicGeometry.Space.HasFiniteTorDimension f →
     ∀ (E : (DCAG.AlgebraicSpace.Dqc X).FullSubcategory), CategoryTheory.IsIso ((DCAG.Duality.rho D hXN hYN).app E)
 @DCAG.Duality.isIso_pullQc_map_shriekBaseChange_app_of_hasFiniteTorDimension : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {Y X X' Y' : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Y ⟶ X}
   {v : X' ⟶ X} {u : Y' ⟶ Y} {f' : Y' ⟶ X'} (sq : CategoryTheory.IsPullback u f' f v)
   (c : DCAG.Duality.Compactification f) {W₀ : AlgebraicGeometry.AlgebraicSpaces B S hS}
-  (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj)
-  (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X'.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom)
-  (ι : W₀ ⟶ Y'),
+  (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj) (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS X'.obj)
+  (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom) (ι : W₀ ⟶ Y'),
   AlgebraicGeometry.Space.IsOpenImmersion B S hS ι.hom →
     AlgebraicGeometry.Space.HasFiniteTorDimension (CategoryTheory.CategoryStruct.comp ι f') →
       ∀ (E : (DCAG.AlgebraicSpace.Dqc X).FullSubcategory),
@@ -3365,8 +3362,8 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
 @DCAG.Duality.isIso_shriekBaseChange_app_of_isFlat_of_hasFiniteTorDimension : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {Y X X' Y' : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Y ⟶ X}
   {v : X' ⟶ X} {u : Y' ⟶ Y} {f' : Y' ⟶ X'} (sq : CategoryTheory.IsPullback u f' f v)
-  (c : DCAG.Duality.Compactification f) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj)
-  (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X'.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom),
+  (c : DCAG.Duality.Compactification f) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj)
+  (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS X'.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom),
   AlgebraicGeometry.Space.HasFiniteTorDimension f' →
     ∀ (E : (DCAG.AlgebraicSpace.Dqc X).FullSubcategory),
       CategoryTheory.IsIso ((DCAG.Duality.shriekBaseChange sq c hXN hX'N hvf).app E)
@@ -3384,23 +3381,23 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
         (hT₂ : AlgebraicGeometry.Space.TorIndependent ⋯ ⋯ ⋯ f.hom g₂.hom)
         (E : AlgebraicGeometry.Space.QuasicoherentDerivedCategory B S hS X.obj ⋯),
         CategoryTheory.IsIso
-            ((AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointBaseChangeMap ⋯ sq₁ hYqc hYqs hXqs hX'qc hX'qs
+            ((AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointBaseChangeMap sq₁ hYqc hYqs hXqs hX'qc hX'qs
                   hT₁).app
               E) →
           CategoryTheory.IsIso
-            ((AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointBaseChangeMap ⋯ sq₂ hYqc hYqs hXqs hX'qc hX'qs
+            ((AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointBaseChangeMap sq₂ hYqc hYqs hXqs hX'qc hX'qs
                   hT₂).app
               E)
 @DCAG.BaseChange.isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   {X Y X' Y' : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
-  (sq : CategoryTheory.IsPullback g' f' f g) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj)
-  (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X'.obj) (hf : AlgebraicGeometry.Space.IsProper B S hS f.hom)
+  (sq : CategoryTheory.IsPullback g' f' f g) (hXN : AlgebraicGeometry.Space.IsNoetherian B S hS X.obj)
+  (hX'N : AlgebraicGeometry.Space.IsNoetherian B S hS X'.obj) (hf : AlgebraicGeometry.Space.IsProper B S hS f.hom)
   (hfl : AlgebraicGeometry.Space.IsFlat B S hS f.hom),
   AlgebraicGeometry.Space.IsFinitePresentation B S hS f.hom →
     ∀ (E : AlgebraicGeometry.Space.QuasicoherentDerivedCategory B S hS X.obj ⋯),
       CategoryTheory.IsIso
-        ((AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointBaseChangeMap ⋯ sq ⋯ ⋯ ⋯ ⋯ ⋯ ⋯).app E)
+        ((AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointBaseChangeMap sq ⋯ ⋯ ⋯ ⋯ ⋯ ⋯).app E)
 @DCAG.BaseChange.rightAdjointBaseChange_map_eq_mateEquiv_inv : ∀ {DX : Type u_5} {DY : Type u_6} {DX' : Type u_7}
   {DY' : Type u_8} [inst : CategoryTheory.Category.{u_1, u_5} DX] [inst_1 : CategoryTheory.Category.{u_2, u_6} DY]
   [inst_2 : CategoryTheory.Category.{u_3, u_7} DX'] [inst_3 : CategoryTheory.Category.{u_4, u_8} DY']
@@ -3413,14 +3410,14 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
 @DCAG.BaseChange.theta_eq_squareBaseChange : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {X' X Z' Z : DCAG.Mates.Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
   (sq : CategoryTheory.IsPullback q'.hom p'.hom p.hom q.hom),
-  DCAG.Mates.dqcPullPushData.theta ⋯ = AlgebraicGeometry.Space.squareBaseChange ⋯ sq ⋯ ⋯ ⋯ ⋯ ⋯
+  DCAG.Mates.dqcPullPushData.theta ⋯ = AlgebraicGeometry.Space.squareBaseChange sq ⋯ ⋯ ⋯ ⋯ ⋯
 @DCAG.BaseChange.upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {X' X Z' Z : DCAG.Mates.Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z}
   {p' : X' ⟶ Z'} {q' : X' ⟶ X} (sq : CategoryTheory.IsPullback q'.hom p'.hom p.hom q.hom)
   (hθ : CategoryTheory.IsIso (DCAG.Mates.dqcPullPushData.theta ⋯))
   (hTor : AlgebraicGeometry.Space.TorIndependent ⋯ ⋯ ⋯ p.hom.hom q.hom.hom),
   DCAG.BaseChange.upperTimesBeta sq hθ =
-    AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointBaseChangeMap ⋯ sq ⋯ ⋯ ⋯ ⋯ ⋯ hTor
+    AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointBaseChangeMap sq ⋯ ⋯ ⋯ ⋯ ⋯ hTor
 @DCAG.BaseChange.isIso_upperTimesBeta_app_iff : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {X' X Z' Z : DCAG.Mates.Sp B S hS} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
   (sq : CategoryTheory.IsPullback q'.hom p'.hom p.hom q.hom)
@@ -3429,12 +3426,12 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
   (E : (DCAG.AlgebraicSpace.Dqc Z.obj).FullSubcategory),
   CategoryTheory.IsIso ((DCAG.BaseChange.upperTimesBeta sq hθ).app E) ↔
     CategoryTheory.IsIso
-      ((AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointBaseChangeMap ⋯ sq ⋯ ⋯ ⋯ ⋯ ⋯ hTor).app E)
+      ((AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointBaseChangeMap sq ⋯ ⋯ ⋯ ⋯ ⋯ hTor).app E)
 @DCAG.BaseChange.isIso_upperTimesBeta_app_of_isProper : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {Y X X' Y' : DCAG.Mates.Sp B S hS} {f : Y ⟶ X} {g : X' ⟶ X}
   {f' : Y' ⟶ X'} {g' : Y' ⟶ Y} (sq : CategoryTheory.IsPullback g'.hom f'.hom f.hom g.hom),
-  AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj.obj →
-    AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X'.obj.obj →
+  AlgebraicGeometry.Space.IsNoetherian B S hS X.obj.obj →
+    AlgebraicGeometry.Space.IsNoetherian B S hS X'.obj.obj →
       AlgebraicGeometry.Space.IsProper B S hS f.hom.hom →
         AlgebraicGeometry.Space.IsFlat B S hS f.hom.hom →
           AlgebraicGeometry.Space.IsFinitePresentation B S hS f.hom.hom →
@@ -3448,7 +3445,7 @@ DCAG.Perfectness.isPseudoCoherent_sections_and_isGE : ∀ (B : AlgebraicGeometry
   (hTor : AlgebraicGeometry.Space.TorIndependent ⋯ ⋯ ⋯ f.hom.hom g.hom.hom),
   DCAG.BaseChange.betaStructure sq hθ =
     CategoryTheory.CategoryStruct.comp
-      ((AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointBaseChangeMap ⋯ sq ⋯ ⋯ ⋯ ⋯ ⋯ hTor).app
+      ((AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointBaseChangeMap sq ⋯ ⋯ ⋯ ⋯ ⋯ hTor).app
         (DCAG.IntegralTransform.structureQcObj X.obj))
       ((DCAG.Mates.upperTimes f').map (DCAG.BaseChange.pullStructureQcIso g.hom).hom)
 @DCAG.Invariance.isZero_homology_of_forall_hom_structureDerived_shift_eq_zero : ∀ {B : AlgebraicGeometry.BigFppfSite}
@@ -4268,17 +4265,17 @@ DCAG.Examples.surjective_fSharp_app : ∀ (B : AlgebraicGeometry.BigFppfSite) (S
           {W : AlgebraicGeometry.BigFppfOver B S hS} →
             (π : W ⟶ AlgebraicGeometry.Space.FieldValuedPoint.siteObject B S hS X.obj x) →
               (hXqc : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (CategoryTheory.yoneda.obj W)) →
-                (hXqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ (CategoryTheory.yoneda.obj W)) →
+                (hXqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS (CategoryTheory.yoneda.obj W)) →
                   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS
                       (CategoryTheory.yoneda.obj (AlgebraicGeometry.Space.FieldValuedPoint.siteObject B S hS X.obj x)) →
                     (hYqs :
-                        AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯
+                        AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS
                           (CategoryTheory.yoneda.obj
                             (AlgebraicGeometry.Space.FieldValuedPoint.siteObject B S hS X.obj x))) →
                       DCAG.Examples.Elliptic.IsGenusOneCurve ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map π) →
                         [AlgebraicGeometry.IsProper ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map π)] →
                           [AlgebraicGeometry.IsGorenstein ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj W)] →
-                            ((AlgebraicGeometry.Space.quasicoherentDerivedRightAdjoint ⋯
+                            ((AlgebraicGeometry.Space.quasicoherentDerivedRightAdjoint
                                       (AlgebraicGeometry.schemeSpaceMap π) hXqc hXqs hYqs).obj
                                   (AlgebraicGeometry.Space.derivedStructureSheaf B S hS
                                     (AlgebraicGeometry.schemeSpace
@@ -4641,17 +4638,16 @@ DCAG.BaseChange.isRelativelyPerfect_of_isQuasiPerfect : ∀ (B : AlgebraicGeomet
                   ((DCAG.AlgebraicSpace.qcHom adjY E).obj ((DCAG.Duality.upperTimes f hf).obj P)))
 @DCAG.Duality.isPerfect_iff_hasFiniteTorDimension : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : X ⟶ Y),
-  AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj →
+  AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj →
     AlgebraicGeometry.Space.IsLocallyOfFiniteType B S hS f.hom →
       (AlgebraicGeometry.Space.IsPerfect B S hS f.hom ↔ AlgebraicGeometry.Space.HasFiniteTorDimension f)
 @DCAG.Duality.isIso_upperTimesBaseChange_app_of_isFlat_of_hasFiniteTorDimension : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {W X Y Z : AlgebraicGeometry.AlgebraicSpaces B S hS} {u : W ⟶ X}
   {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : CategoryTheory.IsPullback u f g v) (hg : DCAG.Duality.IsQcqsHom g),
   AlgebraicGeometry.Space.IsProper B S hS g.hom →
-    AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ X.obj →
-      AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Z.obj →
-        ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS ⋯ Y.obj)
-          (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom),
+    AlgebraicGeometry.Space.IsNoetherian B S hS X.obj →
+      AlgebraicGeometry.Space.IsNoetherian B S hS Z.obj →
+        ∀ (hYN : AlgebraicGeometry.Space.IsNoetherian B S hS Y.obj) (hvf : AlgebraicGeometry.Space.IsFlat B S hS v.hom),
           AlgebraicGeometry.Space.HasFiniteTorDimension f →
             ∀ (E : (DCAG.AlgebraicSpace.Dqc Z).FullSubcategory),
               CategoryTheory.IsIso ((DCAG.Duality.upperTimesBaseChange sq hg ⋯ ⋯ hvf).app E)
@@ -6048,7 +6044,7 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
       CategoryTheory.CategoryStruct.comp (CategoryTheory.CategoryStruct.comp φ.hom hE.pointLocusSnd.ι) f₂ =
         CategoryTheory.CategoryStruct.comp hE.pointLocusFst.ι f₁),
       ∃ L s,
-        AlgebraicGeometry.SheafOfModules.IsInvertible (↑hE.pointLocusFst).presheaf ⋯ L ∧
+        DCAG.SheafOfModules.IsInvertible (↑hE.pointLocusFst).presheaf ⋯ L ∧
           Nonempty
               ((AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
                 (AlgebraicGeometry.dpush
@@ -6102,7 +6098,7 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
           [inst_6 : AlgebraicGeometry.IsCurve k (CategoryTheory.CategoryStruct.comp i f₁)],
           (∀ (c : ↥C),
               (DCAG.FieldKernels.fibreInclusionSnd f₁ f₂ hy') (i c) ∈ AlgebraicGeometry.Scheme.Modules.derivedSupp E) →
-            ∀ (N : C.Modules) [inst_7 : AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf ⋯ N]
+            ∀ (N : C.Modules) [inst_7 : DCAG.SheafOfModules.IsInvertible C.presheaf ⋯ N]
               (e :
                 (AlgebraicGeometry.dpull i).obj
                     ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁)) ≅
@@ -6204,7 +6200,7 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
           [inst_6 : AlgebraicGeometry.IsCurve k (CategoryTheory.CategoryStruct.comp i f₁)],
           y ∈ Set.range ⇑i →
             (∀ (c : ↥C), Dualizing.IsGorensteinLocalRing ↑(Y₁.presheaf.stalk (i c))) →
-              ∀ (N : C.Modules) [inst_7 : AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf ⋯ N],
+              ∀ (N : C.Modules) [inst_7 : DCAG.SheafOfModules.IsInvertible C.presheaf ⋯ N],
                 Nonempty
                     ((AlgebraicGeometry.dpull i).obj
                         ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f₁)) ≅
@@ -6477,7 +6473,7 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
     TopologicalSpace.Equidimensional ↥Y₁ →
       AlgebraicGeometry.IsCohenMacaulay Y₂ →
         TopologicalSpace.Equidimensional ↥Y₂ →
-          AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf ⋯ L →
+          DCAG.SheafOfModules.IsInvertible U.presheaf ⋯ L →
             ∀
               (e :
                 (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
@@ -6560,7 +6556,7 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
     TopologicalSpace.Equidimensional ↥Y₁ →
       AlgebraicGeometry.IsCohenMacaulay Y₂ →
         TopologicalSpace.Equidimensional ↥Y₂ →
-          AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf ⋯ L →
+          DCAG.SheafOfModules.IsInvertible U.presheaf ⋯ L →
             ∀
               (e :
                 (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
@@ -6639,7 +6635,7 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
   [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f] [inst_3 : AlgebraicGeometry.QuasiCompact f]
   [inst_4 : AlgebraicGeometry.IsLocallyNoetherian Z] [AlgebraicGeometry.IsIntegral Z],
   ∃ L,
-    AlgebraicGeometry.SheafOfModules.IsInvertible (↑(DCAG.FieldKernels.fieldGorensteinLocus f)).presheaf ⋯ L ∧
+    DCAG.SheafOfModules.IsInvertible (↑(DCAG.FieldKernels.fieldGorensteinLocus f)).presheaf ⋯ L ∧
       Nonempty
           ((AlgebraicGeometry.Scheme.Modules.derivedPullbackModules (DCAG.FieldKernels.fieldGorensteinLocus f).ι).obj
               ((DerivedCategory.singleFunctor Z.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f)) ≅
@@ -6658,7 +6654,7 @@ AlgebraicGeometry.Scheme.trdeg_functionField_eq : ∀ (k : Type u_1) [inst : Fie
   [inst_4 : AlgebraicGeometry.IsLocallyNoetherian Z] [AlgebraicGeometry.IsIntegral Z] (i : C ⟶ Z),
   (∀ (c : ↥C), Dualizing.IsGorensteinLocalRing ↑(Z.presheaf.stalk (i c))) →
     ∃ N,
-      AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf ⋯ N ∧
+      DCAG.SheafOfModules.IsInvertible C.presheaf ⋯ N ∧
         Nonempty
           ((AlgebraicGeometry.dpull i).obj
               ((DerivedCategory.singleFunctor Z.Modules 0).obj (DCAG.FieldKernels.dualizingSheaf f)) ≅
@@ -6671,10 +6667,10 @@ DCAG.FieldKernels.exists_isPartnerKernel_isNormal_not_isNormal : ∀ (k : Type u
           ∃ E,
             ∃ (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E),
               (AlgebraicGeometry.IsVariety k f₁ ∧
-                  DCAG.HProjective.IsHProjective f₁ ∧
+                  AlgebraicGeometry.IsProjectiveMorphism f₁ ∧
                     topologicalKrullDim ↥Y₁ = 2 ∧ AlgebraicGeometry.Scheme.IsLocalCompleteIntersectionOver k f₁) ∧
                 (AlgebraicGeometry.IsVariety k f₂ ∧
-                    DCAG.HProjective.IsHProjective f₂ ∧
+                    AlgebraicGeometry.IsProjectiveMorphism f₂ ∧
                       topologicalKrullDim ↥Y₂ = 2 ∧ AlgebraicGeometry.Scheme.IsLocalCompleteIntersectionOver k f₂) ∧
                   AlgebraicGeometry.IsNormal Y₁ ∧ ¬AlgebraicGeometry.IsNormal Y₂ ∧ (↑hE.pointLocusFst).Nonempty
 DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : ∀ (k : Type u_1) [inst : Field k]
@@ -6686,7 +6682,7 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
           AlgebraicGeometry.IsVariety k f₁),
           ∃ E,
             ∃ (hE : DCAG.FieldKernels.IsPartnerKernel f₁ f₂ E),
-              DCAG.HProjective.IsHProjective f₁ ∧
+              AlgebraicGeometry.IsProjectiveMorphism f₁ ∧
                 topologicalKrullDim ↥Y₁ = 2 ∧
                   AlgebraicGeometry.IsNormal Y₁ ∧
                     AlgebraicGeometry.Scheme.IsLocalCompleteIntersectionOver k f₁ ∧
@@ -6738,7 +6734,7 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
     Dense ↑hE.pointLocusFst ∧
       Dense ↑hE.pointLocusSnd ∧
         ∃ φ L,
-          ∃ (_ : AlgebraicGeometry.SheafOfModules.IsInvertible (↑hE.pointLocusFst).presheaf ⋯ L),
+          ∃ (_ : DCAG.SheafOfModules.IsInvertible (↑hE.pointLocusFst).presheaf ⋯ L),
             ∃ m,
               Nonempty
                   ((AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
@@ -6792,7 +6788,7 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
             ∃ g,
               ∃ (w : CategoryTheory.CategoryStruct.comp g b = a),
                 ∃ L s,
-                  AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf ⋯ L ∧
+                  DCAG.SheafOfModules.IsInvertible Z.presheaf ⋯ L ∧
                     (∀ (z : { z // IsClosed {z} }), g ↑z = y z ∧ s ↑z = m z) ∧
                       Nonempty
                         (E ≅
@@ -6813,7 +6809,7 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
             (CategoryTheory.Limits.pullback.snd b (DCAG.FieldKernels.fieldExtensionMap k k')) =
           CategoryTheory.Limits.pullback.snd a (DCAG.FieldKernels.fieldExtensionMap k k'))
       (L' : (CategoryTheory.Limits.pullback a (DCAG.FieldKernels.fieldExtensionMap k k')).Modules),
-      AlgebraicGeometry.SheafOfModules.IsInvertible
+      DCAG.SheafOfModules.IsInvertible
           (CategoryTheory.Limits.pullback a (DCAG.FieldKernels.fieldExtensionMap k k')).presheaf ⋯ L' →
         ∀ (m : ℤ),
           Nonempty
@@ -6835,7 +6831,7 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
                 ∃ L,
                   CategoryTheory.Over.Hom.left ((DCAG.Toric.fieldExtension k').map (CategoryTheory.Over.homMk g w)) =
                       g' ∧
-                    AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf ⋯ L ∧
+                    DCAG.SheafOfModules.IsInvertible Z.presheaf ⋯ L ∧
                       Nonempty
                         (E ≅
                           (AlgebraicGeometry.derivedPushforwardModules
@@ -7133,7 +7129,7 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
     TopologicalSpace.Equidimensional ↥Y₁ →
       AlgebraicGeometry.IsCohenMacaulay Y₂ →
         TopologicalSpace.Equidimensional ↥Y₂ →
-          AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf ⋯ L →
+          DCAG.SheafOfModules.IsInvertible U.presheaf ⋯ L →
             ∀
               (e :
                 (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
@@ -7186,7 +7182,7 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
   [AlgebraicGeometry.IsOpenImmersion i]
   (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁) {L : U.Modules}
   {s : LocallyConstant ↥U ℤ},
-  AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf ⋯ L →
+  DCAG.SheafOfModules.IsInvertible U.presheaf ⋯ L →
     ∀
       (e :
         (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅
@@ -7371,7 +7367,7 @@ DCAG.FieldKernels.exists_isPartnerKernel_not_hasPseudoRationalSingularities : �
   (w : CategoryTheory.CategoryStruct.comp φ f₂ = CategoryTheory.CategoryStruct.comp i f₁) {L : U.Modules}
   {s : LocallyConstant ↥U ℤ},
   AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback f₁ f₂) E →
-    AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf ⋯ L →
+    DCAG.SheafOfModules.IsInvertible U.presheaf ⋯ L →
       ∀
         (e :
           (AlgebraicGeometry.dpull (DCAG.FieldKernels.baseChangeInclusion f₁ f₂ i)).obj E ≅

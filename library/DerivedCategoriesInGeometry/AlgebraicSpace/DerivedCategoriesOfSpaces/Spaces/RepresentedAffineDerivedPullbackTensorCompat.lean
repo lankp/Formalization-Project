@@ -2,12 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffineDerivedPullbackTensorCompat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedPullbackTensorChain
-public import Preliminaries.CohomologyOnSites.DerivedPullback.FlatTensorComplexGeneral
+public import Preliminaries.CohomologyOnSites.DerivedPullback.FlatTensorComplex
 public meta import Preliminaries.HomologicalAlgebra.HEqCongr
 
 /-!
@@ -15,10 +16,9 @@ public meta import Preliminaries.HomologicalAlgebra.HEqCongr
 
 For a morphism of ringed topoi `f : X ⟶ Y` and functors `G : Mod(A) ⥤ Mod(𝒪_Y)`,
 `G' : Mod(A') ⥤ Mod(𝒪_X)` with `G ⋙ f^* ≅ (A' ⊗_A -) ⋙ G'`, whose derived functors `Φ`, `Φ'` are
-related by an isomorphism `β : Lf^* Φ ≅ Φ'(- ⊗ᴸ_A A')` computed degreewise on complexes, the
-derived pullback of `Φ(K)` is computed by the degreewise pullback of `G K` when `G K` is K-flat
-with flat terms. This is the input from which Stacks 07A4 is compared with `β` on affine
-representables.
+related by an isomorphism `β : Lf^* Φ ≅ Φ'(- ⊗ᴸ_A A')` computed degreewise on complexes, the derived
+pullback of `Φ(K)` is computed by the degreewise pullback of `G K` when `G K` is K-flat with flat
+terms, and Stacks 07A4 is compatible with `β` up to a unit of `A'`.
 
 ## Main results
 
@@ -38,9 +38,6 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 universe u c c'
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace DCAG.Generic
@@ -55,8 +52,8 @@ theorem inv_inv_comp_eq_of_comp_eq {C : Type*} {_ : Category C} {X Y Z T S R : C
       rw [h]
       simp
 
-/-- The bookkeeping of the left-hand composite of the compatibility of Stacks 07A4 with a base
-change isomorphism, for arbitrary morphisms. -/
+/-- The identity of composites behind the left-hand side of the compatibility of Stacks 07A4 with a
+base change isomorphism, for arbitrary morphisms. -/
 theorem left_chain_eq {C : Type*} {_ : Category C}
     {o₀ o₁ o₂ o₃ o₄ o₅ o₆ o₇ o₈ p₁ p₂ p₃ p₄ : C}
     (a : o₀ ⟶ o₁) (b : o₁ ⟶ o₂) (c : o₂ ⟶ o₃) (d : o₃ ⟶ o₄) (e : o₄ ⟶ o₅) (fi : o₅ ⟶ o₆)
@@ -70,8 +67,8 @@ theorem left_chain_eq {C : Type*} {_ : Category C}
     lc, e2, hQ]
   simp only [Category.assoc]
 
-/-- The bookkeeping of the right-hand composite of the compatibility of Stacks 07A4 with a base
-change isomorphism, for arbitrary morphisms. -/
+/-- The identity of composites behind the right-hand side of the compatibility of Stacks 07A4 with a
+base change isomorphism, for arbitrary morphisms. -/
 theorem right_chain_eq {C : Type*} {_ : Category C}
     {o₀ o₁ o₂ o₃ o₄ o₅ o₆ o₇ o₈ q₁ q₂ q₃ q₄ q₅ q₆ q₇ q₈ q₉ q₁₀ q₁₁ : C}
     (A07 : o₀ ⟶ o₁) (bP : o₁ ⟶ o₂) (bN : o₂ ⟶ o₃) (B1DD : o₃ ⟶ o₄) (PhiDc : o₄ ⟶ o₆)
@@ -133,8 +130,8 @@ theorem map_inv_hom_assoc {C D : Type*} {_ : Category C} {_ : Category D} (F : C
     {X₁ X₂ : C} (e : X₁ ≅ X₂) {W : D} (x : F.obj X₁ ⟶ W) : F.map e.hom ≫ F.map e.inv ≫ x = x := by
   rw [← F.map_comp_assoc, Iso.hom_inv_id, F.map_id, Category.id_comp]
 
-/-- The bookkeeping of the compatibility of Stacks 07A4 with a base change isomorphism: the two
-composites, after an isomorphism `Dd`, agree up to a central endomorphism. -/
+/-- The identity of composites behind the compatibility of Stacks 07A4 with a base change
+isomorphism: the two composites, after an isomorphism `Dd`, agree up to a central endomorphism. -/
 theorem final_chain_eq {C : Type*} {_ : Category C}
     {o₀ o₁ o₂ o₃ o₄ s₁ s₂ s₃ p₁ p₂ p₃ p₄ p₅ : C}
     (l₁ : o₀ ⟶ o₁) (l₂ : o₁ ⟶ o₂) (l₃ : o₂ ⟶ o₃) (r₁ : o₀ ⟶ s₁) (r₂ : s₁ ⟶ s₂) (r₃ : s₂ ⟶ s₃)
@@ -213,9 +210,8 @@ theorem extensionTensorIso_inv_app_comparison {A A' : Type u} [CommRing A] [Comm
         (kFlat_mapCochainComplex φ P hP) (kFlat_mapCochainComplex φ N hN)).hom := rfl
   have t3 : DerivedCategory.Q.map e.hom =
       (DerivedCategory.Q.mapIso (CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P
-          N)).hom := by
-    rw [heμ]
-    rfl
+          N)).hom :=
+    congrArg DerivedCategory.Q.map heμ
   rw [t1, t3] at heq
   exact DCAG.Generic.inv_inv_comp_eq_of_comp_eq
     ((extensionTensorIso φ).iso.app (DerivedCategory.Q.obj P, DerivedCategory.Q.obj N))
@@ -262,6 +258,35 @@ abbrev compQFactors {A : Type u} [CommRing A] {W : Type*} [Category W] [Abelian 
     DerivedCategory.Q ⋙ Φ ≅ G.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=
   fac ≪≫ Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (DerivedCategory.quotientCompQhIso _)
+
+/-- The inverse of `compQFactors fac` is that of `fac` after the inverse of
+`Qh(quotient K) ≅ Q K`. -/
+theorem compQFactors_inv_app {A : Type u} [CommRing A] {W : Type*} [Category W] [Abelian W]
+    [HasDerivedCategory W] {G : ModuleCat.{u} A ⥤ W} [G.Additive]
+    {Φ : DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory W}
+    (fac : DerivedCategory.Q ⋙ Φ ≅ (G.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+      HomotopyCategory.quotient _ _) ⋙ DerivedCategory.Qh)
+    (K : CochainComplex (ModuleCat.{u} A) ℤ) :
+    (compQFactors fac).inv.app K =
+      (DerivedCategory.quotientCompQhIso W).inv.app
+        ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫ fac.inv.app K := by
+  simp [compQFactors]
+
+/-- The inverse of `compQFactors fac`, followed by `fac`, is the inverse of
+`Qh(quotient K) ≅ Q K`, under any functor. -/
+theorem map_compQFactors_inv_app_comp_map_hom_app {A : Type u} [CommRing A] {W : Type*}
+    [Category W] [Abelian W] [HasDerivedCategory W] {E : Type*} [Category E]
+    (L : DerivedCategory W ⥤ E) {G : ModuleCat.{u} A ⥤ W} [G.Additive]
+    {Φ : DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory W}
+    (fac : DerivedCategory.Q ⋙ Φ ≅ (G.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+      HomotopyCategory.quotient _ _) ⋙ DerivedCategory.Qh)
+    (K : CochainComplex (ModuleCat.{u} A) ℤ) :
+    L.map ((compQFactors fac).inv.app K) ≫ L.map (fac.hom.app K) =
+      L.map ((DerivedCategory.quotientCompQhIso W).inv.app
+        ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) := by
+  rw [← L.map_comp]
+  congr 1
+  simp [compQFactors]
 
 /-- **The derived pullback of `Φ(QK)` is computed by the degreewise pullback of `G K`**, through
 the base change isomorphism `β`, for `G K` K-flat with flat terms. -/
@@ -332,36 +357,15 @@ theorem derivedPullback_compQFactors_flatPullbackIso {A A' : Type u} [CommRing A
           (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))).app
           ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)).inv = 𝟙 _ from
       Iso.hom_inv_id ((DerivedCategory.quotientCompQhIso _).app _)]
-  refine Eq.trans (congrArg (· ≫ _) ((DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullback
-    f).map_id _)) ?_
-  refine Eq.trans (Category.id_comp _) ?_
-  calc _ = (DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullbackComparison f).app
-          ((HomotopyCategory.quotient _ _).obj
-              ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) ≫
-        (DerivedCategory.quotientCompQhIso
-          (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).hom.app
-          (((f.toModulesHom.pullbackModules).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) ≫
-        DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso r (ComplexShape.up ℤ) ≪≫
-          (Functor.mapHomologicalComplexCompIso (Iso.refl
-            (ModuleCat.extendScalars.{u, u, u} φ ⋙ G')) (ComplexShape.up ℤ)).symm).hom.app K) := by
-        rw [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, CategoryTheory.Functor.map_comp]
-        rfl
-    _ = (DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullbackComparison f).app
-          ((HomotopyCategory.quotient _ _).obj
-              ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) ≫
-        DerivedCategory.Qh.map ((DCAG.Homology.homotopyEdgeIso r).hom.app K) ≫
-        (DerivedCategory.quotientCompQhIso
-            (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O)))).hom.app
-          ((G'.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-            (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj K)) :=
-        congrArg (_ ≫ ·) (DerivedCategory.quotientCompQhIso_hom_naturality
-          ((Functor.mapHomologicalComplexCompIso r (ComplexShape.up ℤ) ≪≫
-            (Functor.mapHomologicalComplexCompIso (Iso.refl
-              (ModuleCat.extendScalars.{u, u, u} φ ⋙ G'))
-                  (ComplexShape.up ℤ)).symm).hom.app K)).symm
-    _ = _ := by rw [Iso.inv_hom_id_app_assoc]
+  refine Eq.trans ((congrArg (· ≫ _) ((derivedPullback f).map_id _)).trans (Category.id_comp _)) ?_
+  refine Eq.trans ?_ ((congrArg ((derivedPullbackComparison f).app
+    ((HomotopyCategory.quotient _ _).obj ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) ≫ ·)
+    (DerivedCategory.quotientCompQhIso_hom_naturality
+      ((Functor.mapHomologicalComplexCompIso r (ComplexShape.up ℤ) ≪≫
+        (Functor.mapHomologicalComplexCompIso (Iso.refl (ModuleCat.extendScalars.{u, u, u} φ ⋙ G'))
+          (ComplexShape.up ℤ)).symm).hom.app K)).symm).trans ?_)
+  · exact congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (DerivedCategory.Q.map_comp _ _).symm)
+  · exact congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (Iso.inv_hom_id_app_assoc fac' _ _).symm)
 
 /-- The derived pullback of `Q(s)` followed by the comparison `Lf^* ⟶ f^*`, for a chain map `s`
 out of a K-flat complex with flat terms, through the computation of Stacks 06YY. -/
@@ -416,7 +420,7 @@ theorem derivedPullback_map_Q_comparison
       _ = _ := by
           rw [← reassoc_of% hd, Iso.hom_inv_id_app]
           exact (Category.comp_id _).symm
-  exact (congrArg (fun x => _ ≫ _ ≫ x) key).trans (DCAG.Generic.assoc_three_two _ _ _ _ _).symm
+  exact (congrArg (fun x ↦ _ ≫ _ ≫ x) key).trans (DCAG.Generic.assoc_three_two _ _ _ _ _).symm
 
 /-- **Stacks 07A4 at K-flat complexes with flat terms, against its two halves**: followed by the
 computation of `Lf^*` in each factor and the K-flat comparison, it is the K-flat comparison
@@ -447,7 +451,7 @@ theorem derivedPullbackTensorIso_hom_app_comp_comparison
           (HomologicalComplex.mapBifunctor K L (DCAG.SheafOfModules.Tensor.sheafTensor Y.O)
               (ComplexShape.up ℤ))
           (DCAG.SheafOfModules.kFlat_tensorComplex Y.O hK hL)
-          (isFlat_tensorComplex_X_general Y.O K L hflatK hflatL)).hom ≫
+          (isFlat_tensorComplex_X Y.O K L hflatK hflatL)).hom ≫
         DerivedCategory.Q.map
           (DCAG.Cohomology.DerivedPullbackOfToposHom.pullbackTensorTotalComplexIso f
               K L).hom := by
@@ -580,6 +584,84 @@ theorem Q_map_pullbackTensorTotalChain (P N : CochainComplex (ModuleCat.{u} A) �
       (congrArg (· ≫ _) hch))).trans
     ((DerivedCategory.Q.map_comp _ _).trans (congrArg (_ ≫ ·) (DerivedCategory.Q.map_comp _ _)))
 
+omit [(ModuleCat.extendScalars φ ⋙ G').Additive] in
+/-- The part of `derivedPullbackTensorCompat_left` after `Φ(P ⊗ N)`:
+`Lf^*Φ(P ⊗ N) ≅ Φ'(D(P ⊗ N)) ≅ Φ'(D P ⊗ D N)`, followed by the comparisons `D P ⟶ P ⊗ A'` and
+`D N ⟶ N ⊗ A'`, read through the degreewise extension of scalars. -/
+theorem map_extensionTensorIso_inv_comp_map_extensionComparison
+    (hβ : ∀ K : CochainComplex (ModuleCat.{u} A) ℤ,
+      β.hom.app (DerivedCategory.Q.obj K) ≫ Φ'.map
+          ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+              φ).comparison.app K) =
+        (DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullback f).map (fac.hom.app K) ≫
+          (DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullbackComparison f).app
+            ((HomotopyCategory.quotient _ _).obj
+                ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) ≫
+          DerivedCategory.Qh.map ((DCAG.Homology.homotopyEdgeIso r).hom.app K) ≫
+          fac'.inv.app (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj K))
+    (P N : CochainComplex (ModuleCat.{u} A) ℤ) (hP : P.KFlat) (hN : N.KFlat) :
+    β.hom.app (DerivedCategory.Q.obj (P ⊗ N)) ≫
+    Φ'.map ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+        φ).functor.map ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A).comparison
+        P N hP hN).inv) ≫
+    Φ'.map ((RingTheory.TorIndependence.extensionTensorIso φ).iso.inv.app
+        (DerivedCategory.Q.obj P, DerivedCategory.Q.obj N)) ≫
+    Φ'.map (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').tensor.map
+        ((RingTheory.TorIndependence.extensionComparison φ).app P)).app
+        ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+            φ).functor.obj (DerivedCategory.Q.obj N)) ≫
+      ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').tensor.obj
+          (DerivedCategory.Q.obj (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj P))).map
+                  ((RingTheory.TorIndependence.extensionComparison φ).app N)) =
+    (DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullback f).map (fac.hom.app (P ⊗ N)) ≫
+      (DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullbackComparison f).app
+        ((HomotopyCategory.quotient _ _).obj
+            ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj (P ⊗ N))) ≫
+      DerivedCategory.Qh.map ((DCAG.Homology.homotopyEdgeIso r).hom.app (P ⊗ N)) ≫
+      fac'.inv.app (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj (P ⊗ N)) ≫
+      Φ'.map (DerivedCategory.Q.map (CochainComplex.ExtendScalars.extendScalarsMonoidalIso
+          φ P N).inv) ≫
+      Φ'.map ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').comparison
+          (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+              P) (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
+                  (ComplexShape.up ℤ)).obj N)
+        (RingTheory.TorIndependence.kFlat_mapCochainComplex φ P hP)
+        (RingTheory.TorIndependence.kFlat_mapCochainComplex φ N hN)).inv := by
+  have := RingTheory.TorIndependence.isIso_extensionComparison_app φ P hP
+  have := RingTheory.TorIndependence.isIso_extensionComparison_app φ N hN
+  have := RingTheory.TorIndependence.isIso_extensionComparison_app φ (P ⊗ N)
+    (CochainComplex.DerivedTensor.isKFlat_tensor.{u, u} P N hP hN)
+  have h := congrArg (fun x ↦ β.hom.app (DerivedCategory.Q.obj (P ⊗ N)) ≫ Φ'.map x)
+    (RingTheory.TorIndependence.extensionTensorIso_inv_app_comparison φ P N hP hN)
+  refine (congrArg (β.hom.app _ ≫ ·)
+    ((Φ'.map_comp _ _).trans (congrArg (Φ'.map _ ≫ ·) (Φ'.map_comp _ _))).symm).trans (h.trans ?_)
+  rw [Φ'.map_comp, Φ'.map_comp]
+  exact ((Category.assoc _ _ _).symm.trans
+    (congrArg (· ≫ (Φ'.map _ ≫ Φ'.map _)) (hβ (P ⊗ N)))).trans
+      (DCAG.Generic.assoc_four_two _ _ _ _ _ _)
+
+omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)]
+  [(ModuleCat.extendScalars.{u, u, u} φ ⋙ G').Additive] in
+/-- The comparison `Qh(f^*G K) ≅ Qh(G'(K ⊗ A'))` followed by the inverse of
+`(P ⊗ A') ⊗ (N ⊗ A') ≅ (P ⊗ N) ⊗ A'` is the image of a map of complexes. -/
+theorem Qh_map_homotopyEdgeIso_hom_app_comp (P N : CochainComplex (ModuleCat.{u} A) ℤ) :
+    DerivedCategory.Qh.map ((DCAG.Homology.homotopyEdgeIso r).hom.app (P ⊗ N)) ≫
+    DerivedCategory.Qh.map ((HomotopyCategory.quotient _ _).map
+      ((G'.mapHomologicalComplex (ComplexShape.up ℤ)).map
+        (CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P N).inv)) =
+    DerivedCategory.Qh.map ((HomotopyCategory.quotient _ _).map
+      ((Functor.mapHomologicalComplexCompIso r (ComplexShape.up ℤ) ≪≫
+        (Functor.mapHomologicalComplexCompIso
+            (Iso.refl ((ModuleCat.extendScalars.{u, u, u} φ) ⋙ G'))
+            (ComplexShape.up ℤ)).symm).hom.app (P ⊗ N) ≫
+      (G'.mapHomologicalComplex (ComplexShape.up ℤ)).map
+        (CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P N).inv)) := by
+  rw [← DerivedCategory.Qh.map_comp, DCAG.Homology.homotopyEdgeIso_hom_app]
+  exact congrArg DerivedCategory.Qh.map ((HomotopyCategory.quotient _ _).map_comp _ _).symm
 /-- **The left-hand composite of the compatibility of Stacks 07A4 with `β`**, at K-flat complexes
 with flat terms: `Lf^*(Φ P ⊗ Φ N) ≅ Lf^*Φ(P ⊗ N) ≅ Φ'(D(P ⊗ N)) ≅ Φ'(D P ⊗ D N)`, read through
 the degreewise pullback of the total complex and the comparison through extension of scalars. -/
@@ -669,109 +751,8 @@ theorem derivedPullbackTensorCompat_left
     ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A).comparison P N hP hN).inv
   simp only [Functor.comp_map] at hnat
   rw [reassoc_of% hnat]
-  have tail : β.hom.app (DerivedCategory.Q.obj (P ⊗ N)) ≫
-      Φ'.map ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-          φ).functor.map ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A).comparison
-          P N hP hN).inv) ≫
-      Φ'.map ((RingTheory.TorIndependence.extensionTensorIso φ).iso.inv.app
-          (DerivedCategory.Q.obj P, DerivedCategory.Q.obj N)) ≫
-      Φ'.map (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').tensor.map
-          ((RingTheory.TorIndependence.extensionComparison φ).app P)).app
-          ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-              φ).functor.obj (DerivedCategory.Q.obj N)) ≫
-        ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').tensor.obj
-            (DerivedCategory.Q.obj (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj P))).map
-                    ((RingTheory.TorIndependence.extensionComparison φ).app N)) =
-      (DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullback f).map (fac.hom.app (P ⊗ N)) ≫
-        (DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullbackComparison f).app
-          ((HomotopyCategory.quotient _ _).obj
-              ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj (P ⊗ N))) ≫
-        DerivedCategory.Qh.map ((DCAG.Homology.homotopyEdgeIso r).hom.app (P ⊗ N)) ≫
-        fac'.inv.app (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj (P ⊗ N)) ≫
-        Φ'.map (DerivedCategory.Q.map (CochainComplex.ExtendScalars.extendScalarsMonoidalIso
-            φ P N).inv) ≫
-        Φ'.map ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').comparison
-            (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                P) (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-                    (ComplexShape.up ℤ)).obj N)
-          (RingTheory.TorIndependence.kFlat_mapCochainComplex φ P hP)
-          (RingTheory.TorIndependence.kFlat_mapCochainComplex φ N hN)).inv := by
-    calc _ = β.hom.app (DerivedCategory.Q.obj (P ⊗ N)) ≫
-          Φ'.map ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-              φ).functor.map ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-                  A).comparison P N hP hN).inv ≫
-            (RingTheory.TorIndependence.extensionTensorIso φ).iso.inv.app
-                (DerivedCategory.Q.obj P, DerivedCategory.Q.obj N) ≫
-            (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').tensor.map
-                ((RingTheory.TorIndependence.extensionComparison φ).app P)).app
-                ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-                    φ).functor.obj (DerivedCategory.Q.obj N)) ≫
-              ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').tensor.obj
-                  (DerivedCategory.Q.obj
-                      (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-                          (ComplexShape.up ℤ)).obj P))).map
-                ((RingTheory.TorIndependence.extensionComparison φ).app N))) :=
-          congrArg (β.hom.app _ ≫ ·)
-            ((Φ'.map_comp _ _).trans (congrArg (Φ'.map _ ≫ ·) (Φ'.map_comp _ _))).symm
-      _ = β.hom.app (DerivedCategory.Q.obj (P ⊗ N)) ≫
-          Φ'.map ((RingTheory.TorIndependence.extensionComparison φ).app (P ⊗ N) ≫
-            DerivedCategory.Q.map
-              (CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P N).inv ≫
-            ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').comparison _ _
-                (RingTheory.TorIndependence.kFlat_mapCochainComplex φ P hP)
-              (RingTheory.TorIndependence.kFlat_mapCochainComplex φ N hN)).inv) :=
-          congrArg (fun x => β.hom.app (DerivedCategory.Q.obj (P ⊗ N)) ≫ Φ'.map x)
-            (RingTheory.TorIndependence.extensionTensorIso_inv_app_comparison φ P N hP hN)
-      _ = _ := by
-          rw [Φ'.map_comp, Φ'.map_comp]
-          exact ((Category.assoc _ _ _).symm.trans
-            (congrArg (· ≫ (Φ'.map _ ≫ Φ'.map _)) (hβ (P ⊗ N)))).trans
-            (DCAG.Generic.assoc_four_two _ _ _ _ _ _)
-  refine Eq.trans (congrArg (fun x => _ ≫ _ ≫ x) tail) ?_
-  have e1 : fac'.inv.app (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj (P ⊗ N)) ≫
-      Φ'.map (DerivedCategory.Q.map (CochainComplex.ExtendScalars.extendScalarsMonoidalIso
-          φ P N).inv) =
-      DerivedCategory.Qh.map ((HomotopyCategory.quotient _ _).map
-        ((G'.mapHomologicalComplex (ComplexShape.up ℤ)).map
-          (CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P N).inv)) ≫
-      fac'.inv.app (HomologicalComplex.mapBifunctor
-          (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
-          (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj N)
-          (curriedTensor (ModuleCat.{u} A')) (ComplexShape.up ℤ)) :=
-    (fac'.inv.naturality (CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P N).inv).symm
-  have e2 : (compQFactors fac').inv.app (HomologicalComplex.mapBifunctor
-      (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
-      (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj N)
-      (curriedTensor (ModuleCat.{u} A')) (ComplexShape.up ℤ)) =
-      (DerivedCategory.quotientCompQhIso
-          (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O)))).inv.app
-              ((G'.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                  (HomologicalComplex.mapBifunctor
-                      (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-                          (ComplexShape.up ℤ)).obj P)
-                              (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-                                  (ComplexShape.up ℤ)).obj N) (curriedTensor (ModuleCat.{u} A'))
-                                      (ComplexShape.up ℤ))) ≫
-        fac'.inv.app (HomologicalComplex.mapBifunctor
-            (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-                P) (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-                    (ComplexShape.up ℤ)).obj N) (curriedTensor (ModuleCat.{u} A'))
-                        (ComplexShape.up ℤ)) := by
-    simp [compQFactors]
-  have e3 : (DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullback f).map
-      ((compQFactors fac).inv.app (P ⊗ N)) ≫
-      (DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullback f).map (fac.hom.app (P ⊗ N)) =
-      (DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullback f).map
-          ((DerivedCategory.quotientCompQhIso
-              (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)
-                  Y.O)))).inv.app
-        ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj (P ⊗ N))) := by
-    rw [← Functor.map_comp]
-    congr 1
-    simp [compQFactors]
+  refine Eq.trans (congrArg (fun x ↦ _ ≫ _ ≫ x)
+    (map_extensionTensorIso_inv_comp_map_extensionComparison f φ fac fac' r β hβ P N hP hN)) ?_
   have lc := derivedPullback_map_Q_comparison f (t P N).inv
     ((Functor.mapHomologicalComplexCompIso r (ComplexShape.up ℤ) ≪≫
       (Functor.mapHomologicalComplexCompIso (Iso.refl ((ModuleCat.extendScalars.{u, u, u} φ) ⋙ G'))
@@ -779,22 +760,32 @@ theorem derivedPullbackTensorCompat_left
       (G'.mapHomologicalComplex (ComplexShape.up ℤ)).map
           (CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P N).inv)
     hT hTf
-  have e4 : DerivedCategory.Qh.map ((DCAG.Homology.homotopyEdgeIso r).hom.app (P ⊗ N)) ≫
-      DerivedCategory.Qh.map ((HomotopyCategory.quotient _ _).map
-        ((G'.mapHomologicalComplex (ComplexShape.up ℤ)).map
-          (CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P N).inv)) =
-      DerivedCategory.Qh.map ((HomotopyCategory.quotient _ _).map
-        ((Functor.mapHomologicalComplexCompIso r (ComplexShape.up ℤ) ≪≫
-          (Functor.mapHomologicalComplexCompIso
-              (Iso.refl ((ModuleCat.extendScalars.{u, u, u} φ) ⋙ G'))
-              (ComplexShape.up ℤ)).symm).hom.app (P ⊗ N) ≫
-        (G'.mapHomologicalComplex (ComplexShape.up ℤ)).map
-          (CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P N).inv)) := by
-    rw [← DerivedCategory.Qh.map_comp, DCAG.Homology.homotopyEdgeIso_hom_app]
-    exact congrArg DerivedCategory.Qh.map ((HomotopyCategory.quotient _ _).map_comp _ _).symm
-  exact DCAG.Generic.left_chain_eq _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ e1 e3 e4
+  have e₁ := (fac'.inv.naturality
+    (CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P N).inv).symm
+  exact DCAG.Generic.left_chain_eq _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ e₁
+    (map_compQFactors_inv_app_comp_map_hom_app _ fac _)
+    (Qh_map_homotopyEdgeIso_hom_app_comp f φ r P N)
     (eq_of_heq (HEq.trans (by heq_congr) (HEq.trans (heq_of_eq lc) (by heq_congr))))
-    (Q_map_pullbackExtensionTotalChain f φ r P N (t P N).inv) e2
+    (Q_map_pullbackExtensionTotalChain f φ r P N (t P N).inv) (compQFactors_inv_app fac' _)
+
+omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)]
+  [(ModuleCat.extendScalars.{u, u, u} φ).Additive] in
+/-- For K-flat `P` and `N`, the map `D P ⊗ D N ⟶ (P ⊗ A') ⊗ (N ⊗ A')` induced by the comparisons is
+an isomorphism, and so is its image under `Φ'`. -/
+theorem isIso_map_tensor_map_extensionComparison {D : Type*} [Category D]
+    (Φ' : DerivedCategory (ModuleCat.{u} A') ⥤ D) (P N : CochainComplex (ModuleCat.{u} A) ℤ)
+    (hP : P.KFlat) (hN : N.KFlat) :
+    IsIso (Φ'.map (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').tensor.map
+        ((RingTheory.TorIndependence.extensionComparison φ).app P)).app
+          ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+            φ).functor.obj (DerivedCategory.Q.obj N)) ≫
+      ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').tensor.obj
+        (DerivedCategory.Q.obj (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj P))).map
+        ((RingTheory.TorIndependence.extensionComparison φ).app N))) := by
+  have := RingTheory.TorIndependence.isIso_extensionComparison_app φ P hP
+  have := RingTheory.TorIndependence.isIso_extensionComparison_app φ N hN
+  exact Functor.map_isIso _ (_ ≫ _)
 
 /-- **The right-hand composite of the compatibility of Stacks 07A4 with `β`**, at K-flat complexes
 with flat terms: `Lf^*(Φ P ⊗ Φ N) ≅ Lf^*Φ P ⊗ Lf^*Φ N ≅ Φ' D P ⊗ Φ' D N ≅ Φ'(D P ⊗ D N)`, read
@@ -913,45 +904,22 @@ theorem derivedPullbackTensorCompat_right
       ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj N) hNk hNf
   exact DCAG.Generic.right_chain_eq _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
     (Φ'.map_comp _ _)
-    (NatTrans.congr_app (B1'.hom.naturality
-        ((RingTheory.TorIndependence.extensionComparison φ).app P))
-            ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-                φ).functor.obj (DerivedCategory.Q.obj N)))
-    ((B1'.hom.app (DerivedCategory.Q.obj
-        (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-            P))).naturality ((RingTheory.TorIndependence.extensionComparison φ).app N))
-    (hB1' (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
-        (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj N) hEP hEN)
+    (NatTrans.congr_app
+      (B1'.hom.naturality ((RingTheory.TorIndependence.extensionComparison φ).app P)) _)
+    ((B1'.hom.app _).naturality ((RingTheory.TorIndependence.extensionComparison φ).app N))
+    (hB1' _ _ hEP hEN)
     (DCAG.Generic.bifunctor_interleave_eq TX.tensor _ _ _ _ _ _ _ _ _ _ _ _
       (derivedPullback_compQFactors_flatPullbackIso f φ fac fac' r β hβ P hPk hPf).symm
       (derivedPullback_compQFactors_flatPullbackIso f φ fac fac' r β hβ N hNk hNf).symm)
-    ((DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso f TX TY).hom.naturality
+    ((derivedPullbackTensorIso f TX TY).hom.naturality
       ((((compQFactors fac).hom.app P, (compQFactors fac).hom.app N)) :
         ((Φ.obj (DerivedCategory.Q.obj P), Φ.obj (DerivedCategory.Q.obj N)) : _ × _) ⟶
-            (DerivedCategory.Q.obj ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj P),
-                DerivedCategory.Q.obj ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj N)))).symm
-    (TX.comparison_naturality ((Functor.mapHomologicalComplexCompIso r (ComplexShape.up ℤ) ≪≫
-        (Functor.mapHomologicalComplexCompIso
-            (Iso.refl ((ModuleCat.extendScalars.{u, u, u} φ) ⋙ G'))
-            (ComplexShape.up ℤ)).symm).hom.app P)
-                ((Functor.mapHomologicalComplexCompIso r (ComplexShape.up ℤ) ≪≫
-                    (Functor.mapHomologicalComplexCompIso
-                        (Iso.refl ((ModuleCat.extendScalars.{u, u, u} φ) ⋙ G'))
-                        (ComplexShape.up ℤ)).symm).hom.app N) hpP
-                            (hGk' (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-                                (ComplexShape.up ℤ)).obj P) hEP) hpN
-      (hGk' (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj N) hEN))
-    (derivedPullbackTensorIso_hom_app_comp_comparison f TX TY
-        ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
-        ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj N) hPk hNk hPf hNf)
+          (DerivedCategory.Q.obj ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj P),
+            DerivedCategory.Q.obj ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj N)))).symm
+    (TX.comparison_naturality _ _ hpP (hGk' _ hEP) hpN (hGk' _ hEN))
+    (derivedPullbackTensorIso_hom_app_comp_comparison f TX TY _ _ hPk hNk hPf hNf)
     (eq_of_heq (HEq.trans (by heq_congr) (HEq.trans (heq_of_eq
-      (Q_map_pullbackTensorTotalChain f φ r t P N
-          (t' (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-              P) (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-                  (ComplexShape.up ℤ)).obj N))))
-      (by heq_congr))))
+      (Q_map_pullbackTensorTotalChain f φ r t P N (t' _ _))) (by heq_congr))))
 
 /-- **Stacks 07A4 on affine representables is compatible with the base change isomorphism `β`,
 up to a unit.** There is a unit `c : A'` such that for all K-flat complexes `P`, `N` of `A`-modules
@@ -1082,18 +1050,18 @@ theorem exists_derivedPullbackTensorCompat
                           u} φ).functor.obj (DerivedCategory.Q.obj N)) := by
   obtain ⟨c, hcu, hc⟩ := exists_pullbackTensorTotalChain_eq f φ r τ hτr hτl τ' hτr' hτl' hG'
     t ht
-        (fun P N => t' (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
+        (fun P N ↦ t' (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj P)
       (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj N))
-          (fun P N => ht' P N)
-    (fun P N => CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P N)
-    (fun P N p q n h =>
+          (fun P N ↦ ht' P N)
+    (fun P N ↦ CochainComplex.ExtendScalars.extendScalarsMonoidalIso φ P N)
+    (fun P N p q n h ↦
       CochainComplex.ExtendScalars.extendScalars_map_ι_extendScalarsMonoidalIso_inv φ P N p q n h)
-  refine ⟨c, hcu, fun P N hP hN hPf hNf => ?_⟩
+  refine ⟨c, hcu, fun P N hP hN hPf hNf ↦ ?_⟩
   obtain ⟨hPk, hPfl⟩ := hGkf P hP hPf
   obtain ⟨hNk, hNfl⟩ := hGkf N hN hNf
   have hT := DCAG.SheafOfModules.kFlat_tensorComplex Y.O hPk hNk
-  have hTf := isFlat_tensorComplex_X_general Y.O
+  have hTf := isFlat_tensorComplex_X Y.O
       ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
       ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj N) hPfl hNfl
   have H1 := derivedPullbackTensorCompat_left (f := f) (φ := φ) (fac := fac) (fac' := fac') (r := r)
@@ -1102,28 +1070,8 @@ theorem exists_derivedPullbackTensorCompat
       (fac' := fac') (r := r)
     (β := β) (TX := TX) (TY := TY) (t := t) (hGk := hGk) hβ B1' t' hGk' hB1' P N hP hN hPk hPfl
     hNk hNfl hT hTf
-  have := RingTheory.TorIndependence.isIso_extensionComparison_app φ P hP
-  have := RingTheory.TorIndependence.isIso_extensionComparison_app φ N hN
-  have : IsIso (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').tensor.map
-      ((RingTheory.TorIndependence.extensionComparison φ).app P)).app
-          ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-              φ).functor.obj (DerivedCategory.Q.obj N))) :=
-    NatIso.isIso_app_of_isIso _ _
-  have : IsIso (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').tensor.obj
-      (DerivedCategory.Q.obj (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj P))).map
-              ((RingTheory.TorIndependence.extensionComparison φ).app N)) :=
-    Functor.map_isIso _ _
-  have hDd : IsIso (Φ'.map (((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-      A').tensor.map ((RingTheory.TorIndependence.extensionComparison φ).app P)).app
-          ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-              φ).functor.obj (DerivedCategory.Q.obj N)) ≫
-      ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct A').tensor.obj
-          (DerivedCategory.Q.obj (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj P))).map
-                  ((RingTheory.TorIndependence.extensionComparison φ).app N))) :=
-    Functor.map_isIso _ _
-  have hC := congrArg (fun x => DerivedCategory.Q.map
+  have hDd := isIso_map_tensor_map_extensionComparison φ Φ' P N hP hN
+  have hC := congrArg (fun x ↦ DerivedCategory.Q.map
     (((f.toModulesHom.pullbackModules).mapHomologicalComplex (ComplexShape.up ℤ)).map
       (t P N).inv ≫ x)) (hc P N)
   exact DCAG.Generic.final_chain_eq _ _ _ _ _ _ _ _ _ hDd _ _ _ _ _ _ _ _ _ H1 H2
@@ -1243,12 +1191,12 @@ theorem exists_representedAffineDerivedPullbackTensorCompat :
                 (DerivedCategory.Q.obj P))).app
           ((representedAffineDerivedExtension B S hS g₀).functor.obj (DerivedCategory.Q.obj N)) :=
   DCAG.Sheaves.DerivedPullback.exists_derivedPullbackTensorCompat.{u, u + 1, u + 1}
-      (f := (smallEtaleRingedToposHom B S hS (representedSpaceMap B S hS g₀)))
+    (f := smallEtaleRingedToposHom B S hS (representedSpaceMap B S hS g₀))
     (φ := (representedAffineCommRingCatHom B S hS g₀).hom)
     (fac := representedAffineToposDerivedFactors B S hS U)
     (fac' := representedAffineToposDerivedFactors B S hS U')
     (r := representedAffineToposPullbackIso B S hS g₀)
-        (β := (representedAffineToposDerivedBaseChangeIso B S hS g₀))
+    (β := representedAffineToposDerivedBaseChangeIso B S hS g₀)
     (TX := smallEtaleDerivedTensorProduct B S hS ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩)
     (TY := smallEtaleDerivedTensorProduct B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
     (B1 := representedAffineDerivedTensorBifunctorIso B S hS U)
@@ -1261,18 +1209,16 @@ theorem exists_representedAffineDerivedPullbackTensorCompat :
     (isKFlat_representedAffineToposAssociated B S hS U')
     (representedAffineDerivedTensorBifunctorIso_hom_app_app_eq B S hS U')
     (representedAffineToposTensorIso B S hS U)
-    (fun M _ _ g => representedAffineToposTensorIso_hom_naturality_right B S hS U M g)
-    (fun g N => representedAffineToposTensorIso_hom_naturality_left B S hS U g N)
+    (fun M _ _ g ↦ representedAffineToposTensorIso_hom_naturality_right B S hS U M g)
+    (fun g N ↦ representedAffineToposTensorIso_hom_naturality_left B S hS U g N)
     (representedAffineToposTensorIso B S hS U')
-    (fun M _ _ g => representedAffineToposTensorIso_hom_naturality_right B S hS U' M g)
-    (fun g N => representedAffineToposTensorIso_hom_naturality_left B S hS U' g N)
+    (fun M _ _ g ↦ representedAffineToposTensorIso_hom_naturality_right B S hS U' M g)
+    (fun g N ↦ representedAffineToposTensorIso_hom_naturality_left B S hS U' g N)
     (representedAffineToposAssociatedFullyFaithful B S hS U')
-    (fun _ _ p q n h => CategoryTheory.Functor.ι_mapBifunctorTotalIso_hom _ _ _ _ _ _ _ _ _
-        _ _ _ p q n h)
-    (fun _ _ p q n h => CategoryTheory.Functor.ι_mapBifunctorTotalIso_hom _ _ _ _ _ _ _ _ _
-        _ _ _ p q n h)
-    (fun P hP hPf => ⟨isKFlat_representedAffineToposAssociated B S hS U P hP,
-      fun i => have := hPf i; isFlat_representedAffineAssociated_obj B S hS U (P.X i)⟩)
+    (fun _ _ p q n h ↦ Functor.ι_mapBifunctorTotalIso_hom _ _ _ _ _ _ _ _ _ _ _ _ p q n h)
+    (fun _ _ p q n h ↦ Functor.ι_mapBifunctorTotalIso_hom _ _ _ _ _ _ _ _ _ _ _ _ p q n h)
+    (fun P hP hPf ↦ ⟨isKFlat_representedAffineToposAssociated B S hS U P hP,
+      fun i ↦ have := hPf i; isFlat_representedAffineAssociated_obj B S hS U (P.X i)⟩)
 
 end ConcreteCompat
 

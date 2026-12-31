@@ -2,40 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/CartierCentre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.ClassifyingMorphism
 
 /-!
-# Blowing up an effective Cartier divisor
+# The blowup in an effective Cartier divisor
 
-[Stacks, Tag 0807]: if the centre of a blowup is already an effective Cartier divisor, the
-blowup morphism is an isomorphism.
-
-This is a corollary of the universal property [Stacks, Tag 0806]
-(`DCAG.Blowup.isTerminal_blowUp`): when `I` itself is an effective Cartier divisor, the
-identity of `X` is an object of the category `C` of schemes over `X` on which the inverse image
-of the centre is an effective Cartier divisor, and the blowup is a final object of `C`, so the
-unique morphism `X ⟶ Bl_I X` over `X` is inverse to the blowup morphism.
+The blowup of a scheme in an effective Cartier divisor is an isomorphism.
 
 ## Main results
 
-* `DCAG.Blowup.isIso_blowUpToBase_of_isEffectiveCartierDivisor`: **[Stacks, Tag 0807]**.
-  Unconditional.
-
-## Implementation notes
-
-The tag says "the blowup is the identity"; what is proved here is that its structure morphism is
-an isomorphism, which is the same statement for schemes over `X` and is how the Stacks Project
-uses it — in particular in the proof of [Stacks, Tag 080H] part (1), where it is applied to the
-inverse image of a divisor on the blowup of a different centre.
-
-Morphisms of `DCAG.Blowup.CartierOver` are `CategoryTheory.InducedCategory.Hom`, so the
-morphism over `X` given by the blowup morphism is `CategoryTheory.InducedCategory.homMk` of a
-`CategoryTheory.Over.homMk`, and the two triangles are read off with
-`CategoryTheory.Over.w` and the uniqueness half of finality.
+* `DCAG.Blowup.isIso_blowUpToBase_of_isEffectiveCartierDivisor`
 
 ## References
 
@@ -51,15 +32,9 @@ universe u
 
 namespace DCAG.Blowup
 
-/-- **[Stacks, Tag 0807].** Blowing up a scheme in an effective Cartier divisor does not change
-it: the blowup morphism is an isomorphism.
-
-The identity of `X` lies in the category `C` of [Stacks, Tag 0806] precisely because `I` is an
-effective Cartier divisor, and the blowup is a final object of `C`
-(`DCAG.Blowup.isTerminal_blowUp`), so the classifying morphism of the identity is a two-sided
-inverse of the blowup morphism. -/
+/-- The blowup of a scheme in an effective Cartier divisor is an isomorphism. -/
 @[stacks 0807]
-public theorem isIso_blowUpToBase_of_isEffectiveCartierDivisor {X : Scheme.{u}}
+theorem isIso_blowUpToBase_of_isEffectiveCartierDivisor {X : Scheme.{u}}
     (I : X.IdealSheafData) (hI : DCAG.Divisors.IsEffectiveCartierDivisor I) :
     IsIso (AlgebraicGeometry.blowUpToBase I) := by
   classical
@@ -72,7 +47,7 @@ public theorem isIso_blowUpToBase_of_isEffectiveCartierDivisor {X : Scheme.{u}}
   let g : Y ⟶ T := hT.from Y
   let f : T ⟶ Y :=
     InducedCategory.homMk (Over.homMk (AlgebraicGeometry.blowUpToBase I) (by simp [T, Y]))
-  exact ⟨⟨g.hom.left, congrArg (fun k : T ⟶ T => k.hom.left) (hT.hom_ext (f ≫ g) (𝟙 T)),
+  exact ⟨⟨g.hom.left, congrArg (fun k : T ⟶ T ↦ k.hom.left) (hT.hom_ext (f ≫ g) (𝟙 T)),
     Over.w g.hom⟩⟩
 
 end DCAG.Blowup

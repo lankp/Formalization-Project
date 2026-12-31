@@ -2,82 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ReesProjChartAway.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Divisors.ReesProjChartBridge
-public import SchemeTheory.Divisors.BlowUpChartCover.Cartier
 public import SchemeTheory.ConstructionsOfSchemes.HomogeneousAwayMapCriteria.Basic
+public import SchemeTheory.Divisors.BlowUpChartCover.Cartier
+public import SchemeTheory.Divisors.CartierAffineLocalConverse.Basic
+public import SchemeTheory.Divisors.ReesProjChartBridge
+public import SchemeTheory.PropertiesOfSchemes.InvertibleRankOneScheme.Basic
 
 /-!
-# The standard affine blowup chart as a degree-one `Proj` chart on the sheaf substrate
+# The chart of the blowup as a chart of the relative `Proj`
 
-`DCAG.BlowUpChartCover.chart I U a` is the standard affine chart of the blowup of `X` in `I`
-attached to an affine open `U` of the base and a section `a` of `I` on it: it is `Spec` of the
-affine blowup algebra `Γ(X, U)[I/a]`, mapped into `Bl_I(X)`. It is built out of
-`AlgebraicGeometry.reesSituation`, the spelling of the Rees algebra out of which the blowup is
-glued.
-
-The results about closed subschemes of a relative `Proj` — Tags 0801, 0802 and 0803 — are
-instead stated on the `SheafGradedAlgebra` substrate, for the relative `Proj` of
-`DCAG.Blowup.reesSheafGradedAlgebra I`. To read one of them on a standard affine chart one
-needs the chart presented on *that* substrate: as the degree-one chart
-`AlgebraicGeometry.Proj.awayι` attached to the image of `a` in the sheaf-substrate graded ring
-of sections.
-
-This file supplies that presentation. The degree-one element is the image of
-`AlgebraicGeometry.reesDegreeOne` under the graded comparison
-`DCAG.Blowup.reesChartGradedInv` of `ReesProjChartBridge.lean`, its away-localization is
-identified with `Γ(X, U)[I/a]`, and the two charts agree under that identification.
+Let `I` be an ideal sheaf on a scheme `X` and `a` a section of `I` over an affine open `U`. The
+chart `Spec Γ(X, U)[I/a]` of the blowup is the chart of the relative `Proj` of the Rees algebra
+given by `a` in degree one.
 
 ## Main definitions
 
-* `DCAG.Blowup.chartSite`: an affine open of the base, as an object of the small affine
-  Zariski site.
-* `DCAG.Blowup.reesSheafDegreeOne`: the section `a`, read as a degree-one element of the
-  sheaf-substrate graded ring of sections of the Rees algebra over `U`.
-* `DCAG.Blowup.chartAwayEquiv`: the identification of the degree-zero away-localization at
-  that element with the affine blowup algebra `Γ(X, U)[I/a]`.
-* `DCAG.Blowup.awayChart`: the standard chart of the blowup, built on the sheaf substrate.
+* `DCAG.Blowup.reesSheafDegreeOne`: the element of degree one given by `a`.
+* `DCAG.Blowup.chartAwayEquiv`: the isomorphism of the ring of fractions of degree zero with `Γ(X,
+  U)[I/a]`.
+* `DCAG.Blowup.awayChart`: the chart of the relative `Proj`.
 
 ## Main results
 
-* `DCAG.Blowup.bijective_awayMap_reesChartGradedInv`: the graded comparison induces a
-  bijection of the away-localizations at `a`.
-* `DCAG.Blowup.chart_eq_specMap_awayι`: the standard affine chart of
-  `BlowUpChartCover.chart` factors as `Spec` of the blowup-algebra identification, followed by
-  the degree-one `Proj` chart of `AlgebraicGeometry.reesSituation` and the relative-`Proj`
-  chart over `U`.
-* `DCAG.Blowup.specMap_chartAwayEquiv_awayChart`: **the standard affine blowup chart factors
-  through the degree-one `Proj` chart of the relative `Proj` of the Rees algebra on the
-  `SheafGradedAlgebra` substrate.**
-
-## Implementation notes
-
-Writing `A` for `DCAG.Blowup.reesSheafGradedAlgebra I` and `𝒞` for `A.toGradedAlgebra`, the
-bijectivity of `HomogeneousLocalization.Away.map (reesChartGradedInv I (chartSite U)) a⁽¹⁾` is
-not deduced from the fact that the graded comparison is an isomorphism — `Away.map` is not
-packaged as a functor on graded ring isomorphisms — but from the two elementwise criteria of
-`library/SchemeTheory/ConstructionsOfSchemes/HomogeneousAwayMapCriteria/Basic.lean`, each of which
-the
-two-sided inverse `DCAG.Blowup.reesChartGradedHom` discharges with the trivial witness
-`k = 0`.
-
-The two sides of the main result are compared after factoring each through the *same* morphism
-`Proj.awayι` of `AlgebraicGeometry.reesSituation` composed with
-`DCAG.RelativeProj.Situation.relativeProjChart`: on the `BlowUpChartCover` side by unfolding
-`AlgebraicGeometry.affineBlowupStandardOpenIso` and applying Mathlib's
-`AlgebraicGeometry.Proj.basicOpenIsoSpec_inv_ι`, and on the sheaf-substrate side by the chart
-lemma `DCAG.Blowup.chart_reesProjBlowUpIso_hom` together with Mathlib's
-`AlgebraicGeometry.Proj.awayι_comp_map`. What is left is an equality of two ring maps, which is
-the computation rule `DCAG.Blowup.chartAwayEquiv_awayMap`.
-
-## Not done here
-
-No Stacks tag is claimed. The charts themselves are Tag 0804 and are tagged where they are
-built; the comparison of two presentations of one chart is not a labelled assertion of the
-source.
+* `DCAG.Blowup.specMap_chartAwayEquiv_awayChart`
 
 ## References
 
@@ -97,31 +49,27 @@ namespace DCAG.Blowup
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens) (a : I.ideal U)
 
-/-! ### The affine open as a site object, and the degree-one element on the sheaf substrate -/
+/-! ### The element of degree one -/
 
-/-- An affine open of the base, packaged as an object of the small affine Zariski site: the
-index of the charts of the relative `Proj` on the `SheafGradedAlgebra` substrate. -/
-public abbrev chartSite : X.AffineZariskiSite := ⟨U.1, show IsAffineOpen U.1 from U.2⟩
+/-- An affine open of `X` as an object of the affine Zariski site. -/
+abbrev chartSite : X.AffineZariskiSite := ⟨U.1, show IsAffineOpen U.1 from U.2⟩
 
-/-- **The section `a`, as a degree-one element of the sheaf-substrate graded ring of sections**
-of the Rees algebra over `U`: the image of `AlgebraicGeometry.reesDegreeOne` under the graded
-comparison of the two spellings of the Rees algebra's sections. -/
-public def reesSheafDegreeOne :
+/-- The element of degree one of the Rees algebra over `U` given by `a`. -/
+def reesSheafDegreeOne :
     ((reesSheafGradedAlgebra I).toGradedAlgebra).ring (chartSite U) :=
   reesChartGradedInv I (chartSite U) (AlgebraicGeometry.reesDegreeOne I U a).1
 
-/-- The degree-one element of the sheaf substrate is homogeneous of degree one. -/
-public theorem reesSheafDegreeOne_mem :
+/-- The element `reesSheafDegreeOne I U a` has degree one. -/
+theorem reesSheafDegreeOne_mem :
     reesSheafDegreeOne I U a ∈
       ((reesSheafGradedAlgebra I).toGradedAlgebra).grading (chartSite U) 1 :=
   Graded.map_mem _ (AlgebraicGeometry.reesDegreeOne I U a).2
 
-/-! ### The induced map of away-localizations is bijective -/
+/-! ### The ring of the chart -/
 
-/-- **The graded comparison induces a bijection of the away-localizations at `a`.** Both
-criteria of `library/SchemeTheory/ConstructionsOfSchemes/HomogeneousAwayMapCriteria/Basic.lean` are
-discharged with the trivial witness, because the comparison has a two-sided inverse. -/
-public theorem bijective_awayMap_reesChartGradedInv :
+/-- The isomorphism of the two models of the Rees algebra over `U` gives a bijection of the rings of
+fractions. -/
+theorem bijective_awayMap_reesChartGradedInv :
     Function.Bijective (HomogeneousLocalization.Away.map (reesChartGradedInv I (chartSite U))
       (AlgebraicGeometry.reesDegreeOne I U a).1) := by
   constructor
@@ -138,10 +86,9 @@ public theorem bijective_awayMap_reesChartGradedInv :
       by simpa only [zero_add] using Graded.map_mem (reesChartGradedHom I (chartSite U)) hb,
       by simpa only [pow_zero, one_mul] using reesChartGradedInv_hom_apply I (chartSite U) b⟩
 
-/-- **The away-localization of the sheaf substrate at the degree-one element is the affine
-blowup algebra** `Γ(X, U)[I/a]`: the graded comparison identifies it with the away-localization
-of `AlgebraicGeometry.reesSituation`, which is the blowup algebra by [Stacks, Tag 0804]. -/
-public def chartAwayEquiv :
+/-- The ring of fractions of degree zero of the Rees algebra over `U` with denominators the powers
+of `a` is `Γ(X, U)[I/a]`. -/
+def chartAwayEquiv :
     HomogeneousLocalization.Away
         (((reesSheafGradedAlgebra I).toGradedAlgebra).grading (chartSite U))
         (reesSheafDegreeOne I U a) ≃+*
@@ -149,9 +96,8 @@ public def chartAwayEquiv :
   (RingEquiv.ofBijective _ (bijective_awayMap_reesChartGradedInv I U a)).symm.trans
     (AlgebraicGeometry.reesToAffineBlowupEquiv I U a)
 
-/-- The identification of the away-localization with the blowup algebra undoes the map induced
-by the graded comparison. -/
-public theorem chartAwayEquiv_awayMap
+/-- The isomorphism `chartAwayEquiv` is compatible with `reesToAffineBlowupEquiv`. -/
+theorem chartAwayEquiv_awayMap
     (z : HomogeneousLocalization.Away
       ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.1)
       (AlgebraicGeometry.reesDegreeOne I U a).1) :
@@ -161,12 +107,10 @@ public theorem chartAwayEquiv_awayMap
   congrArg (AlgebraicGeometry.reesToAffineBlowupEquiv I U a)
     ((RingEquiv.ofBijective _ (bijective_awayMap_reesChartGradedInv I U a)).symm_apply_apply z)
 
-/-! ### The chart on the sheaf substrate -/
+/-! ### The chart -/
 
-/-- **The standard affine chart of the blowup, built on the `SheafGradedAlgebra` substrate**:
-the degree-one `Proj` chart at `DCAG.Blowup.reesSheafDegreeOne`, followed by the chart of the
-relative `Proj` over `U` and the identification of that relative `Proj` with the blowup. -/
-public def awayChart :
+/-- The chart of the blowup given by `a`, as a chart of the relative `Proj` of the Rees algebra. -/
+def awayChart :
     Spec (.of (HomogeneousLocalization.Away
         (((reesSheafGradedAlgebra I).toGradedAlgebra).grading (chartSite U))
         (reesSheafDegreeOne I U a))) ⟶ AlgebraicGeometry.blowUp I :=
@@ -176,10 +120,9 @@ public def awayChart :
         (chartSite U).toOpens (isAffineOpen_toOpens (chartSite U)) ≫
       (DCAG.Blowup.reesProjBlowUpIso I).hom
 
-/-- **The standard affine blowup chart, factored through the degree-one `Proj` chart of
-`AlgebraicGeometry.reesSituation`.** This is `DCAG.BlowUpChartCover.chart` with the
-identification of [Stacks, Tag 0804] moved onto the ring side. -/
-public theorem chart_eq_specMap_awayι :
+/-- The chart `Spec Γ(X, U)[I/a]` of the blowup is the chart of the relative `Proj` of
+`reesSituation I` given by `a`. -/
+theorem chart_eq_specMap_awayι :
     DCAG.BlowUpChartCover.chart I U a =
       Spec.map (CommRingCat.ofHom
           (AlgebraicGeometry.reesToAffineBlowupEquiv I U a).toRingHom) ≫
@@ -194,12 +137,11 @@ public theorem chart_eq_specMap_awayι :
   simp only [AlgebraicGeometry.affineBlowupStandardOpenIso, Iso.trans_hom, Functor.mapIso_hom,
     Iso.op_hom, Iso.symm_hom, Scheme.Spec_map, Category.assoc,
     RingEquiv.toCommRingCatIso_hom]
-  rw [← Category.assoc (Proj.basicOpenIsoSpec _ _ _ _).inv, Proj.basicOpenIsoSpec_inv_ι]
-  rfl
+  exact congrArg (_ ≫ ·) ((Category.assoc _ _ _).symm.trans
+    (congrArg (· ≫ _) (Proj.basicOpenIsoSpec_inv_ι _ _ _ _)))
 
-/-- The chart on the sheaf substrate, factored through the degree-one `Proj` chart of
-`AlgebraicGeometry.reesSituation`. -/
-public theorem awayChart_eq_specMap_awayι :
+/-- The chart `awayChart` is the chart of the relative `Proj` of `reesSituation I` given by `a`. -/
+theorem awayChart_eq_specMap_awayι :
     awayChart I U a =
       Spec.map (CommRingCat.ofHom (HomogeneousLocalization.Away.map
           (reesChartGradedInv I (chartSite U))
@@ -219,9 +161,9 @@ public theorem awayChart_eq_specMap_awayι :
     (irrelevant_le_map_reesChartGradedInv I (chartSite U)) Nat.one_pos _
     (AlgebraicGeometry.reesDegreeOne I U a).2
 
-/-- **The standard affine blowup chart factors through the degree-one `Proj` chart of the
-relative `Proj` of the Rees algebra on the `SheafGradedAlgebra` substrate.** -/
-public theorem specMap_chartAwayEquiv_awayChart :
+/-- Under the isomorphism `chartAwayEquiv`, the chart `awayChart` is the chart `Spec Γ(X, U)[I/a]`
+of the blowup. -/
+theorem specMap_chartAwayEquiv_awayChart :
     Spec.map (CommRingCat.ofHom (chartAwayEquiv I U a).toRingHom) ≫ awayChart I U a =
       DCAG.BlowUpChartCover.chart I U a := by
   have key : CommRingCat.ofHom (HomogeneousLocalization.Away.map

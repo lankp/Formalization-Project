@@ -65,6 +65,12 @@ def sectionsToChart {R : CommRingCat.{u}} (j : Spec R ⟶ X) [IsOpenImmersion j]
     N.val.obj (op ⊤) →+ (sectionsChart j).obj N :=
   (N.presheaf.map (homOfLE (le_top : j ''ᵁ ⊤ ≤ ⊤)).op).hom
 
+/-- `sectionsToChart j N` sends a section $s$ of $N$ over $X$ to its restriction to the image of
+$j$. -/
+theorem sectionsToChart_apply {R : CommRingCat.{u}} (j : Spec R ⟶ X) [IsOpenImmersion j]
+    (N : X.Modules) (s : N.val.obj (op ⊤)) :
+    sectionsToChart j N s = N.presheaf.map (homOfLE (le_top : j ''ᵁ ⊤ ≤ ⊤)).op s := rfl
+
 /-- The restriction of sections is natural in the module. -/
 theorem sectionsToChart_naturality {R : CommRingCat.{u}} (j : Spec R ⟶ X) [IsOpenImmersion j]
     {N N' : X.Modules} (f : N ⟶ N') (s : N.val.obj (op ⊤)) :
@@ -124,8 +130,10 @@ omit hI in
 theorem cocycleOfGlobalCycle_v_app (c : (globalHomComplex A I).cycles q) (p p' : ℤ)
     (hp : p + q = p') (V : X.Opens) (x : (A.X p).val.obj (op V)) :
     ((cocycleOfGlobalCycle q c : Cochain A I q).v p p' hp).val.app (op V) x =
-      localHom q ⊤ ((globalHomComplex A I).iCycles q c) p p' hp (homOfLE le_top) x :=
-  RingedSite.cocycleOfSection_v_app (ringedSite X.sheaf) (T := (⊤ : Opens X.toTopCat))
+      localHom q ⊤ ((globalHomComplex A I).iCycles q c) p p' hp (homOfLE le_top) x := by
+  refine Eq.trans ?_ (localHom_eq q ⊤ ((globalHomComplex A I).iCycles q c) p p' hp
+    (homOfLE le_top) x).symm
+  exact RingedSite.cocycleOfSection_v_app (ringedSite X.sheaf) (T := (⊤ : Opens X.toTopCat))
     isTerminalTop (RingHom.id Γ(X, ⊤)) A I q c p p' hp V x
 
 variable {R : CommRingCat.{u}} (j : Spec R ⟶ X) [IsOpenImmersion j]
@@ -179,7 +187,7 @@ theorem restrictFunctor_map_homOfGlobalCycle (c : (globalHomComplex A I).cycles 
         ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.commShiftIso q).hom.app F =
       homRestrictOfCocycle eA eI R j q
         ((sectionsComplex R j (homComplex A I)).homologyπ q c') := by
-  rw [homRestrictOfCocycle_homologyπ]
+  rw [homRestrictOfCocycle_homologyπ, restrictComplexIso_eq, restrictComplexIso_eq]
   refine Functor.mapDerivedCategory_map_classHom_comp_commShiftIso eA eI q
     (Cocycle.equivHomShift.symm (cocycleOfGlobalCycle q c))
     (Cocycle.equivHomShift.symm (cocycleOfCycle R j q A I c')) fun i ↦ ?_
@@ -191,6 +199,7 @@ theorem restrictFunctor_map_homOfGlobalCycle (c : (globalHomComplex A I).cycles 
   ext x
   have h3 := cocycleOfGlobalCycle_v_app q c i (i + q) rfl (j ''ᵁ V) x
   have h4 := cocycleComponent_app q j c' i (i + q) rfl V x
+  rw [cocycleComponent_eq] at h4
   have h5 := localHom_restrict q (homOfLE (le_top : j ''ᵁ ⊤ ≤ ⊤))
     ((globalHomComplex A I).iCycles q c) i (i + q) rfl (j.opensFunctor.map (homOfLE le_top)) x
   refine h3.trans (h5.trans (Eq.trans ?_ h4.symm))
@@ -219,8 +228,8 @@ theorem homOfGlobalCycle_eq_zero (c : (globalHomComplex A I).cycles q)
   have h := RingedSite.homOfHomologySections_homologyπ (ringedSite X.sheaf)
     (T := (⊤ : Opens X.toTopCat)) isTerminalTop (RingHom.id Γ(X, ⊤)) A I q c
   have h0 : RingedSite.homOfHomologySections (ringedSite X.sheaf) (T := (⊤ : Opens X.toTopCat))
-      isTerminalTop (RingHom.id Γ(X, ⊤)) A I q 0 = 0 := by
-    simp [RingedSite.homOfHomologySections]
+      isTerminalTop (RingHom.id Γ(X, ⊤)) A I q 0 = 0 :=
+    RingedSite.homOfHomologySections_zero (ringedSite X.sheaf) isTerminalTop _ A I q
   rw [homOfGlobalCycle]
   refine (whisker_eq _ (eq_whisker (h.symm.trans ((congrArg _ hc).trans h0)) _)).trans ?_
   exact (whisker_eq _ zero_comp).trans comp_zero
@@ -234,6 +243,7 @@ which it defines, is an isomorphism. -/
 theorem isIso_homologyComparison_of_isIso_localToGlobalEdge
     (hAI : CochainComplex.IsKInjective (homComplex A I)) (hedge : IsIso (localToGlobalEdge E F q)) :
     IsIso (homologyComparison (siteGlobalSections X) (homComplex A I) q) := by
+  rw [localToGlobalEdge_eq] at hedge
   let T := (DCAG.Cohomology.FilteredComplex.hypercohomologySpectralSequence X.toRingedSpace
     (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F)).truncation
   have h := isIso_homologyComparison_of_isIso_homologyRightDerivedGlobalSectionsEdge X T.RΓ T.α
@@ -263,7 +273,8 @@ theorem exists_bijective_sheafExtSectionOfGlobalCycle
   refine ⟨g.hom.toAddMonoidHom, (ConcreteCategory.isIso_iff_bijective g).1 hg, fun c ↦ ?_⟩
   have h1 := ConcreteCategory.congr_hom
     (homologyπ_comp_homologyComparison (siteGlobalSections X) (homComplex A I) q) c
-  have h2 : cyclesToSheafExt eA eI q = (homComplex A I).homologyπ q ≫ θ.hom := rfl
+  have h2 : cyclesToSheafExt eA eI q = (homComplex A I).homologyπ q ≫ θ.hom :=
+    cyclesToSheafExt_eq eA eI q
   rw [sheafExtSectionOfGlobalCycle, h2]
   exact congrArg ((siteGlobalSections X).map θ.hom) h1
 

@@ -53,9 +53,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Let `F` restrict to equivalences `P → Q` and `P' → Q'` with `P' ⊆ P`.  If `Q ⊆ Q'`, then
@@ -141,6 +138,7 @@ theorem nonempty_transformOver_boxObj_iso (hqc : IsQuasiCompact B S hS f₁.hom)
     (isQuasiSeparated_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq) hqs)
     ((pull p).obj (tensorObj E G₁))
     (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS p _ hEG) G₂ hG₂
+  rw [spanTransform_obj]
   exact ⟨(push q).mapIso
       (((smallEtaleDerivedTensorProduct B S hS _).associatorGeneral _ _ _).symm ≪≫
         ((tensor _).mapIso (AlgebraicSpace.pullTensorIso p E G₁).symm).app _) ≪≫
@@ -166,7 +164,7 @@ theorem perf_transformOver_boxObj_obj
       RelativelyQuasiPerfect.isPseudoCoherent_tensorObj hE.isPseudoCoherent
         (Perfectness.perf_le_dbCoh hY₁.1 _ hP₁).isPseudoCoherent⟩
   obtain ⟨e⟩ := nonempty_transformOver_boxObj_iso f₁ f₂ hf₁.2.1.2
-    (IntegralTransform.isQuasiSeparated_of_isProper hf₁) hfl₁ hE.1.2
+    (IntegralTransform.isQuasiSeparated_of_isProper hf₁) hfl₁ hE.dqc
     (qcohDerived_of_isPerfect_derivedCategoryB Y₁ G₁ hP₁)
     (qcohDerived_of_isPerfect_derivedCategoryB Y₂ G₂ hP₂)
   have hpush := (Perfectness.dbCoh_le_perf_of_isRegularSpace hS'.1 hreg) _
@@ -198,6 +196,7 @@ theorem perf_transformOver_obj_of_perf
   obtain ⟨hWqc, hWqs⟩ := pullback_isQcqs f₁ f₂ hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1 hY₂.2.1
   -- the transform with kernel the generator
   have hbox := perf_transformOver_boxObj_obj f₂ hS' hreg hf₁ hfl₁ hP₁ hP₂ hE
+  rw [spanTransform_obj] at hbox
   -- the kernels with perfect transform of `E` form a thick subcategory
   let F := (tensor _).obj ((pull (pullback.fst f₁ f₂)).obj E) ⋙ push (pullback.snd f₁ f₂)
   have : (Perf Y₂).IsStableUnderRetracts := perfectProperty_isStableUnderRetracts Y₂
@@ -207,6 +206,7 @@ theorem perf_transformOver_obj_of_perf
   have hle : (ObjectProperty.singleton (boxObj f₁ f₂ G₁ G₂)).triangEnvelope ≤
       (Perf Y₂).inverseImage F :=
     (ObjectProperty.triangEnvelope_le_iff _).2 (ObjectProperty.singleton_le_iff.2 hbox)
+  rw [spanTransform_obj]
   exact hle _ (perf_le_triangEnvelope_of_isCompactGeneratorQc hWqc hWqs hG _ hK)
 
 /-- Let `f₁`, `f₂` be proper over a regular Noetherian `S'`, with `f₁` flat.  If an object

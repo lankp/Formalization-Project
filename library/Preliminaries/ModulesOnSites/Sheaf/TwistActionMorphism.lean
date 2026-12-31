@@ -2,75 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TwistActionMorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TwistSectionRing
 import all Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TwistSectionRing
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Multiplication by a global section of a tensor power, as a morphism of sheaves
-
-Let `O` be a sheaf of commutative rings on a site with a terminal object and let `L` be an
-invertible `O`-module in the sense of [Stacks, Tag 01CS], so that the integer tensor powers
-`L^{⊗ n}` of [Stacks, Tag 01CU] are available. A global section `s` of `L^{⊗ n}` multiplies the
-twist `F ⊗ L^{⊗ j}` of an arbitrary `O`-module `F` into the twist `F ⊗ L^{⊗ (n + j)}`. This
-file packages that multiplication as a **morphism of sheaves**
-`F ⊗ L^{⊗ j} ⟶ F ⊗ L^{⊗ (n + j)}` and proves the laws it satisfies: multiplying by the unit
-section is the reindexing comparison, multiplying by a product of two sections is multiplying
-by each in turn, and multiplication is additive in the multiplying section.
-
-The underlying morphism of a *morphism* `O ⟶ L^{⊗ n}` is
-`DCAG.SheafOfModules.twistActionHom`, built with the graded structures in
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/TwistSectionRing.lean`. The laws
-here are laws
-about morphisms, so any additive functor out of the category of `O`-modules carries them along;
-applying the right derived functors of sections turns them into the graded module structure on
-`⨁_{j} H^p(U, F ⊗ L^{⊗ j})` in every cohomological degree `p`, which is done in
-`library/SchemeTheory/CohomologyOfSchemes/TwistedCohomologyLocalization/GradedModule.lean`.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.TwistAction.actionOf`: multiplication by a global section of
-  `L^{⊗ n}`, that is `DCAG.SheafOfModules.twistActionHom` applied to the morphism
-  `O ⟶ L^{⊗ n}` the section determines.
-
-## Main results
-
-* `DCAG.SheafOfModules.TwistAction.actionOf_assoc`: **multiplying by a product of two
-  sections is multiplying by each in turn**, up to the reindexing comparison that moves the
-  bracketing of the three degrees.
-* `DCAG.SheafOfModules.TwistAction.actionOf_one`: **multiplying by the unit section is the
-  reindexing comparison** `L^{⊗ j} ≅ L^{⊗ (0 + j)}`.
-* `DCAG.SheafOfModules.TwistAction.actionOf_add` and
-  `DCAG.SheafOfModules.TwistAction.actionOf_zero`: multiplication by a global section is
-  additive in that section.
-* `DCAG.SheafOfModules.TwistAction.actionOf_sectionRingMul`: the associativity law for a
-  product taken in the graded section ring, which is graded by the natural numbers while the
-  twists are indexed by the integers.
-
-## Implementation notes
-
-The laws are proved by evaluating both sides on sections, which is legitimate because a
-morphism out of a sheaf tensor product is determined by its values on the sections determined
-by pairs of sections. The structural isomorphisms of the sheaf tensor product are not the
-constraints of a monoidal category instance, so no coherence theorem applies to them; what is
-available instead are their formulas on sections,
-`DCAG.SheafOfModules.tensorSections_associatorAt` and its companions.
-
-`DCAG.SheafOfModules.TwistAction.twistActionHom_congr` is what makes the section-level laws
-follow from the morphism-level ones: a morphism out of the structure sheaf is determined by its
-value on the unit section over the terminal object, because its value over any other object is
-the restriction of that one. It is therefore enough to compare values at the terminal object,
-and no uniqueness statement about the morphism is needed.
+# Multiplication of twists by global sections
 
 ## References
 
 * [Stacks Project, Tag 01CV](https://stacks.math.columbia.edu/tag/01CV)
-* [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
-* [Stacks Project, Tag 01CS](https://stacks.math.columbia.edu/tag/01CS)
 -/
 
 @[expose] public noncomputable section
@@ -95,9 +42,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 /-! ### Multiplication by a global section -/
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}] in
-/-- **The value of a morphism out of the structure sheaf on the unit section over any object is
-the restriction of its value over the terminal object.** The unit section restricts to the unit
-section, so this is naturality of the morphism. -/
+/-- The value of a morphism from `O` on `1` over `U` is the restriction of its global value. -/
 theorem unitHom_app_eq_map
     (M : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
     (f : SheafOfModules.unit (TensorSheafification.structureSheaf O hO) ⟶ M) (U : Cᵒᵖ) :
@@ -105,7 +50,7 @@ theorem unitHom_app_eq_map
       M.val.map (terminal.from U.unop).op (f.val.app (op (⊤_ C)) (1 : O.obj (op (⊤_ C)))) :=
   (PresheafOfModules.sections_property (M.val.unitHomEquiv f.val) (terminal.from U.unop).op).symm
 
-/-- **Multiplication by a global section of `L^{⊗ n}` depends only on that section.** -/
+/-- Multiplication by a section of `L^{⊗ n}` depends only on the section. -/
 theorem twistActionHom_congr
     (L F : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
     [IsInvertible O hO L] (n j : ℤ)
@@ -119,8 +64,7 @@ theorem twistActionHom_congr
   rw [twistActionHom_pure, twistActionHom_pure]
   rw [unitHom_app_eq_map O hO _ s U, unitHom_app_eq_map O hO _ s' U, h]
 
-/-- **Multiplication of the twist `F ⊗ L^{⊗ j}` by a global section of `L^{⊗ n}`**, as a
-morphism of sheaves of modules. -/
+/-- Multiplication by a global section of `L^{⊗ n}`, from `F ⊗ L^{⊗ j}` to `F ⊗ L^{⊗ (n + j)}`. -/
 def actionOf
     (L F : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
     [IsInvertible O hO L] (n j : ℤ)
@@ -133,8 +77,7 @@ def actionOf
           (F)).obj ((TensorPower.tensorPower O hO L (n + j)))) :=
   twistActionHom O hO L F n j (globalSectionHom O hO _ s)
 
-/-- **Multiplying by a product of two global sections is multiplying by each in turn**, up to
-the reindexing comparison that moves the bracketing of the three degrees. -/
+/-- Multiplication by a product is multiplication by each factor. -/
 theorem actionOf_assoc
     (L F : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
     [IsInvertible O hO L] (n m j : ℤ)
@@ -153,7 +96,7 @@ theorem actionOf_assoc
   rw [hcongr, twistActionHom_assoc]
   rfl
 
-/-- **Multiplying by the unit global section is the reindexing comparison.** -/
+/-- Multiplication by `1` is the isomorphism of equal degrees. -/
 theorem actionOf_one
     (L F : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
     [IsInvertible O hO L] (j : ℤ) :
@@ -255,7 +198,7 @@ theorem globalSectionHom_app
       M.val.map (terminal.from U.unop).op s := by
   rw [unitHom_app_eq_map, globalSectionHom_apply]
 
-/-- **Multiplication by a global section is additive in that section.** -/
+/-- Multiplication by `s` is additive in `s`. -/
 theorem actionOf_add
     (L F : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
     [IsInvertible O hO L] (n j : ℤ)
@@ -280,14 +223,14 @@ theorem actionOf_add
       (TensorPower.tensorPower O hO L n).val.map (terminal.from U.unop).op s +
         (TensorPower.tensorPower O hO L n).val.map (terminal.from U.unop).op s' :=
     map_add _ _ _
-  refine Eq.trans (congrArg (fun z =>
+  refine Eq.trans (congrArg (fun z ↦
     tensorSectionsAt O hO U F (TensorPower.tensorPower O hO L (n + j)) x
       (tensorPowerMulSectionAt O hO U L n j z y)) hm) ?_
   exact (congrArg (tensorSectionsAt O hO U F (TensorPower.tensorPower O hO L (n + j)) x)
       (tensorPowerMulSectionAt_add_left O hO U L n j _ _ y)).trans
     (tensorSectionsAt_add_right O hO U F (TensorPower.tensorPower O hO L (n + j)) x _ _)
 
-/-- **Multiplication by the zero global section is the zero morphism.** -/
+/-- Multiplication by zero is zero. -/
 theorem actionOf_zero
     (L F : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
     [IsInvertible O hO L] (n j : ℤ) :
@@ -301,7 +244,7 @@ theorem actionOf_zero
   rw [twistActionHom_pure, globalSectionHom_app]
   have hm : (TensorPower.tensorPower O hO L n).val.map (terminal.from U.unop).op
       (0 : (TensorPower.tensorPower O hO L n).val.obj (op (⊤_ C))) = 0 := map_zero _
-  refine Eq.trans (congrArg (fun z =>
+  refine Eq.trans (congrArg (fun z ↦
     tensorSectionsAt O hO U F (TensorPower.tensorPower O hO L (n + j)) x
       (tensorPowerMulSectionAt O hO U L n j z y)) hm) ?_
   refine (congrArg (tensorSectionsAt O hO U F (TensorPower.tensorPower O hO L (n + j)) x)
@@ -348,8 +291,7 @@ theorem reindexTwist_comp
   subst h₂
   rw [tensorProductIso_reindex_hom_of_eq, Category.comp_id]
 
-/-- **Multiplication by a reindexed global section** is multiplication by the section followed by
-the reindexing comparison of the twists. -/
+/-- Multiplication by `s` respects equalities of degrees. -/
 theorem actionOf_reindex
     (L F : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
     [IsInvertible O hO L] {n n' : ℤ} (hn : n = n') (j : ℤ) (hj : n + j = n' + j)
@@ -374,10 +316,8 @@ theorem sectionRingMul_eq
       (TensorPower.tensorPowerReindex O hO L (Int.natCast_add n m).symm).hom.val.app
         (op (⊤_ C)) (tensorPowerMulSectionAt O hO (op (⊤_ C)) L (n : ℤ) (m : ℤ) s t) := rfl
 
-/-- **Multiplying by a product in the graded section ring is multiplying by each factor in
-turn**, up to the reindexing comparison between the two spellings of the total degree. This is
-the form in which the coherence enters the graded module structure, whose ring is graded by the
-natural numbers while the twists are indexed by the integers. -/
+/-- Multiplication by a product in the ring of sections of the `L^{⊗ n}` is multiplication by each
+factor. -/
 @[ega "0 5.4.6" "partial"]
 theorem actionOf_sectionRingMul
     (L F : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
@@ -394,5 +334,3 @@ theorem actionOf_sectionRingMul
     actionOf_assoc, Category.assoc, Category.assoc, reindexTwist_comp]
 
 end DCAG.SheafOfModules.TwistAction
-
-end

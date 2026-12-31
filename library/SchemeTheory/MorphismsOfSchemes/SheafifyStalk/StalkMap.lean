@@ -2,105 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SheafifyStalk/StalkMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic
 public import SchemeTheory.MorphismsOfSchemes.Affine.Over
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The stalk of the sheaf inverse image, against the stalk map of a morphism
+# Stalks of inverse images and stalk maps
 
-`DCAG.SheafifyStalk.stalkSheafPullbackIso` identifies the stalk `(f⁻¹F)_x` of the sheaf
-inverse image with the stalk `F_{f(x)}`.  **This file shows that identification is compatible
-with adjunction**: a morphism `φ : f⁻¹F ⟶ G` of sheaves and its adjoint
-`ψ : F ⟶ f_*G` induce the same map `F_{f(x)} ⟶ G_x`, the first through the identification and
-the second through `TopCat.Presheaf.stalkPushforward`.
-
-At the structure sheaf of a morphism of schemes this is the statement that
-`DCAG.SheafifyStalk.stalkInverseImageStructureSheafIso` carries the stalk of the structural
-map `g⁻¹ 𝒪_S ⟶ 𝒪_T` to `AlgebraicGeometry.Scheme.Hom.stalkMap`, which is what the module
-docstring of `SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic` records as missing and what
-`SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalk.Scheme` needs in order to rewrite
-the base ring of its Kähler differentials from `(f⁻¹𝒪_S)_x` to `𝒪_{S, f x}`.
+Let `f : X ⟶ Y` be a continuous map, `F` a sheaf on `Y`, `G` a sheaf on `X`, and `φ : f⁻¹F ⟶ G` a
+morphism with adjoint `ψ : F ⟶ f_* G`. Under the isomorphism `(f⁻¹F)_x ≅ F_{f(x)}`, the stalk of `φ`
+is the map `F_{f(x)} ⟶ G_x` given by `ψ`. For a morphism of schemes and the structure sheaves this
+map is the stalk map.
 
 ## Main results
 
-* `DCAG.SheafifyStalk.stalkSheafPullbackIso_inv_comp`: the compatibility, in general.  For
-  `φ : f⁻¹F ⟶ G`,
-  `(stalkSheafPullbackIso f F x).inv ≫ (φ_x) = (ψ_{f x}) ≫ stalkPushforward f G x`
-  where `ψ` is the adjoint of `φ`.
-* `DCAG.SheafifyStalk.stalkInverseImageStructureSheafIso_inv_comp`: its instance at the
-  structural map of a morphism of schemes, where the right-hand side *is*
-  `AlgebraicGeometry.Scheme.Hom.stalkMap`.
-* `DCAG.SheafifyStalk.stalkMap_hom_eq_comp`: the same equation between the underlying ring
-  homomorphisms, which is the form the two algebra structures on `𝒪_{T,t}` are compared in.
-
-## Route and why
-
-Three reductions, each removing one of the three comparisons that
-`DCAG.SheafifyStalk.stalkSheafPullbackIso` is built from.
-
-* `DCAG.SheafifyStalk.stalkPullbackHom_comp` is the compatibility at the level of
-  *presheaves*: it is `Mathlib`'s definition of `TopCat.Presheaf.stalkPullbackHom` as a stalk of
-  the presheaf-level unit followed by `stalkPushforward`, together with the naturality of
-  `stalkPushforward` proved in
-  `SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic`.  No sheaves are involved.
-* `DCAG.SheafifyStalk.sheafPullbackPushforwardAdjunction_unit_hom` descends the unit of the
-  *sheaf*-level adjunction to presheaves: it is the presheaf-level unit, followed by the unit of
-  sheafification, followed by `TopCat.Sheaf.pullbackIso`.  This is where all the work is.
-  `TopCat.Sheaf.pullback` is a chosen left adjoint and `TopCat.Sheaf.pullbackIso` compares it
-  with the construction by sheafifying the presheaf inverse image; the comparison is
-  `CategoryTheory.Adjunction.leftAdjointUniq`, so
-  `CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app` transports the unit along it, and
-  what is left is to read the unit of the constructed adjunction on underlying presheaves.
-  That constructed adjunction is a composite of the left Kan extension adjunction with the
-  sheafification adjunction, restricted along the fully faithful inclusion of sheaves into
-  presheaves, so its unit is computed by
-  `CategoryTheory.Adjunction.map_restrictFullyFaithful_unit_app` and
-  `CategoryTheory.Adjunction.comp_unit_app`.
-* `DCAG.SheafifyStalk.stalkSheafPullbackIso_inv_eq` then rewrites the inverse of the stalk
-  comparison as the stalk of that sheaf-level unit followed by `stalkPushforward`, and the
-  general compatibility follows from `stalkPushforward` naturality once more.
-
-## Transparency gotchas
-
-* `TopCat.Sheaf C X` is a `def` with a derived `Category` instance, distinct as a constant from
-  the `CategoryTheory.Sheaf` instance it is derived from, and
-  `CategoryTheory.Functor.sheafPullbackConstruction.sheafPullback` is a `def` whose unfolding
-  `rw` and `simp` will not perform.  So the identity morphisms that
-  `CategoryTheory.Adjunction.map_restrictFullyFaithful_unit_app` leaves behind — it is applied
-  with both of its comparison isomorphisms equal to `Iso.refl` — cannot be removed by
-  `Category.comp_id` as a rewrite: the object of the trailing identity and the codomain of the
-  morphism before it are definitionally equal and not syntactically equal.  They are removed in
-  term mode instead, where the elaborator checks definitional equality at default transparency.
-* `TopCat.Presheaf.stalk` is a `def`, so the germ lemmas are stated at a spelling that the
-  stalk of a functorial construction does not have; it is made implicitly reducible for the
-  sections that rewrite with them, exactly as in
-  `SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic`.
-
-## What is *not* here
-
-The compatibility below is stated for `AlgebraicGeometry.inverseImageStructureMap`, the
-structural map used by `AlgebraicGeometry.Scheme.Hom.relativeDifferentials`.  The copy of that
-definition in `SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.Basic` is a different
-constant with the same body, so the general statement
-`DCAG.SheafifyStalk.stalkSheafPullbackIso_inv_comp` applies to it but
-`DCAG.SheafifyStalk.stalkInverseImageStructureSheafIso_inv_comp` is not stated at it.
-
-No `stacks` attribute is attached.  This is one of the three pieces that the module docstring of
-`SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic` lists as missing for the
-`algebraPullback_isQuasicoherent` clause of [Stacks, Tag 01SA]; the other two — naturality of
-the stalk comparison in the sheaf, and the stalk of the presheaf-level extension of scalars —
-are still missing, and the statement of Tag 01SA is a single unqualified tag on a nine-field
-structure.
-
-## References
-
-* [Stacks Project, Tag 01SA](https://stacks.math.columbia.edu/tag/01SA)
-* [Stacks Project, Tag 01V9](https://stacks.math.columbia.edu/tag/01V9)
+* `DCAG.SheafifyStalk.stalkSheafPullbackIso_inv_comp`: the statement for sheaves.
+* `DCAG.SheafifyStalk.stalkInverseImageStructureSheafIso_inv_comp`: the statement for structure
+  sheaves.
+* `DCAG.SheafifyStalk.stalkMap_hom_eq_comp`: the same for the ring maps.
 -/
 
 @[expose] public section
@@ -122,13 +45,8 @@ attribute [local implicit_reducible] TopCat.Presheaf.stalk
 
 variable (C : Type u) [Category.{v} C] [HasColimits.{v} C] {X Y : TopCat.{v}}
 
-/-- **The presheaf-level stalk comparison is compatible with adjunction.**  For a morphism
-`η : f⁻¹P ⟶ Q` of presheaves, the composite of `TopCat.Presheaf.stalkPullbackHom` with the stalk
-of `η` is the stalk of the adjoint of `η` followed by `TopCat.Presheaf.stalkPushforward`.
-
-Both sides are the stalk of the presheaf-level unit followed by `stalkPushforward`, so this is
-the naturality of `stalkPushforward` in the presheaf
-(`DCAG.SheafifyStalk.stalkPushforward_naturality`). -/
+/-- For a morphism `η : f⁻¹P ⟶ Q` of presheaves, the map `P_{f(x)} ⟶ (f⁻¹P)_x` followed by the stalk
+of `η` is the map `P_{f(x)} ⟶ Q_x` given by the adjoint of `η`. -/
 public theorem stalkPullbackHom_comp (f : X ⟶ Y) {P : Y.Presheaf C} {Q : X.Presheaf C}
     (η : (TopCat.Presheaf.pullback C f).obj P ⟶ Q) (x : X) :
     stalkPullbackHom C f P x ≫ (stalkFunctor C x).map η =
@@ -148,10 +66,8 @@ variable [HasLimits A] [PreservesLimits (CategoryTheory.forget A)]
 variable [PreservesFilteredColimits (CategoryTheory.forget A)]
 variable [(CategoryTheory.forget A).ReflectsIsomorphisms]
 
-/-- `TopCat.Sheaf.pullbackIso`, the comparison of the sheaf inverse image with the
-sheafification of the presheaf inverse image, is the comparison of two left adjoints of
-pushforward.  This holds by `rfl` and is recorded because
-`CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app` is stated at the second spelling. -/
+/-- The isomorphism between the inverse image of sheaves and the sheafification of the inverse image
+of presheaves is the one between two left adjoints of the direct image. -/
 public theorem pullbackIso_eq_leftAdjointUniq (f : X ⟶ Y) :
     TopCat.Sheaf.pullbackIso A f =
       Adjunction.leftAdjointUniq (TopCat.Sheaf.pullbackPushforwardAdjunction A f)
@@ -161,17 +77,9 @@ public theorem pullbackIso_eq_leftAdjointUniq (f : X ⟶ Y) :
 
 set_option synthInstance.maxHeartbeats 400000 in
 -- instance search for sheafification and the Kan extension adjunction on `Opens` sheaves
-/-- **The unit of the constructed inverse-image adjunction, on underlying presheaves.**  The
-adjunction obtained by sheafifying the presheaf inverse image has unit the presheaf-level unit
-followed by the unit of sheafification.
 
-The constructed adjunction is `CategoryTheory.Adjunction.restrictFullyFaithful` applied to the
-composite of the left Kan extension adjunction with the sheafification adjunction, so this is
-`CategoryTheory.Adjunction.map_restrictFullyFaithful_unit_app` followed by
-`CategoryTheory.Adjunction.comp_unit_app`.  The two comparison isomorphisms of the restriction
-are `Iso.refl`, and the identities they leave behind are cancelled in term mode: as rewrites
-`Category.comp_id` does not apply, because the object of the trailing identity is only
-definitionally the codomain of the morphism it follows. -/
+/-- The unit of the adjunction for the sheafified inverse image is the unit for presheaves followed
+by the morphism to the sheafification. -/
 public theorem sheafPullbackConstruction_unit_hom (f : X ⟶ Y) (F : TopCat.Sheaf A Y) :
     ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (Opens.map f) A
         (Opens.grothendieckTopology (Y : Type v))
@@ -196,14 +104,10 @@ public theorem sheafPullbackConstruction_unit_hom (f : X ⟶ Y) (F : TopCat.Shea
 
 set_option synthInstance.maxHeartbeats 400000 in
 -- instance search for sheafification and the Kan extension adjunction on `Opens` sheaves
-/-- **The unit of the inverse-image/pushforward adjunction on sheaves, read on underlying
-presheaves.**  It is the presheaf-level unit, then the unit of sheafification, then the
-comparison `TopCat.Sheaf.pullbackIso` of the sheaf inverse image with that sheafification.
 
-The sheaf inverse image is a *chosen* left adjoint, so its unit is pinned down only up to the
-comparison of left adjoints; `CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app` is what
-transports the unit of the constructed adjunction
-(`DCAG.SheafifyStalk.sheafPullbackConstruction_unit_hom`) along that comparison. -/
+/-- The unit of the adjunction between inverse and direct image of sheaves is, on presheaves, the
+unit for presheaves followed by the morphism to the sheafification and its isomorphism with the
+inverse image of sheaves. -/
 public theorem sheafPullbackPushforwardAdjunction_unit_hom (f : X ⟶ Y) (F : TopCat.Sheaf A Y) :
     ((TopCat.Sheaf.pullbackPushforwardAdjunction A f).unit.app F).hom =
       (TopCat.Presheaf.pullbackPushforwardAdjunction A f).unit.app F.presheaf ≫
@@ -254,16 +158,8 @@ variable [HasLimits A] [PreservesLimits (CategoryTheory.forget A)]
 variable [PreservesFilteredColimits (CategoryTheory.forget A)]
 variable [(CategoryTheory.forget A).ReflectsIsomorphisms]
 
-/-- **The inverse of the stalk comparison of the sheaf inverse image is the stalk of the unit of
-the adjunction, followed by `TopCat.Presheaf.stalkPushforward`** — that is, it has exactly the
-shape of `AlgebraicGeometry.PresheafedSpace.Hom.stalkMap`.
-
-This replaces the three-fold composite of
-`DCAG.SheafifyStalk.stalkSheafPullbackIso_inv` by a single map built from the sheaf-level
-unit: the sheafification comparison is absorbed by
-`DCAG.SheafifyStalk.sheafPullbackPushforwardAdjunction_unit_hom` and the presheaf-level
-comparison by `DCAG.SheafifyStalk.stalkPullbackHom_comp`. -/
-@[ega "0 3.7.2" "more general"]
+/-- The inverse of `(f⁻¹F)_x ≅ F_{f(x)}` is the map `F_{f(x)} ⟶ (f⁻¹F)_x` given by the unit `F ⟶ f_*
+f⁻¹F`. -/
 public theorem stalkSheafPullbackIso_inv_eq (f : X ⟶ Y) (F : TopCat.Sheaf A Y) (x : X) :
     (stalkSheafPullbackIso A f F x).inv =
       (stalkFunctor A (f x)).map
@@ -284,15 +180,8 @@ public theorem stalkSheafPullbackIso_inv_eq (f : X ⟶ Y) (F : TopCat.Sheaf A Y)
     ((Adjunction.homEquiv_unit _ _ _ _).trans
       (sheafPullbackPushforwardAdjunction_unit_hom A f F).symm)
 
-/-- **The stalk comparison of the sheaf inverse image is compatible with adjunction.**  For a
-morphism `φ : f⁻¹F ⟶ G` of sheaves with adjoint `ψ : F ⟶ f_*G`, the map `F_{f(x)} ⟶ G_x`
-obtained by inverting the comparison `(f⁻¹F)_x ≅ F_{f(x)}` and taking the stalk of `φ` is the
-stalk of `ψ` followed by `TopCat.Presheaf.stalkPushforward`.
-
-The right-hand side is the formula defining `AlgebraicGeometry.PresheafedSpace.Hom.stalkMap`, so
-at the structure sheaves of a morphism of schemes this says that the comparison carries the stalk
-of the structural map to `AlgebraicGeometry.Scheme.Hom.stalkMap`. -/
-@[ega "0 3.7.2" "more general"]
+/-- For a morphism `φ : f⁻¹F ⟶ G` of sheaves, the isomorphism `F_{f(x)} ≅ (f⁻¹F)_x` followed by the
+stalk of `φ` is the map `F_{f(x)} ⟶ G_x` given by the adjoint of `φ`. -/
 public theorem stalkSheafPullbackIso_inv_comp (f : X ⟶ Y) {F : TopCat.Sheaf A Y}
     {G : TopCat.Sheaf A X} (φ : (TopCat.Sheaf.pullback A f).obj F ⟶ G) (x : X) :
     (stalkSheafPullbackIso A f F x).inv ≫ (stalkFunctor A x).map φ.hom =
@@ -326,14 +215,8 @@ attribute [local implicit_reducible] TopCat.Presheaf.stalk
 
 variable {T S : Scheme.{u}} (g : T ⟶ S)
 
-/-- **The identification `(g⁻¹𝒪_S)_t ≅ 𝒪_{S,g(t)}` carries the stalk of the structural map of
-`g` to `g`'s stalk map.**
-
-This is `DCAG.SheafifyStalk.stalkSheafPullbackIso_inv_comp` at the structure sheaf: the
-adjoint of `AlgebraicGeometry.inverseImageStructureMap g` is the comorphism `g.c` by
-construction, and the stalk of `g.c` followed by `TopCat.Presheaf.stalkPushforward` *is*
-`AlgebraicGeometry.Scheme.Hom.stalkMap g t`. -/
-@[ega "0 3.7.2" "special case"]
+/-- For a morphism of schemes `g`, the isomorphism `𝒪_{S,g(t)} ≅ (g⁻¹𝒪_S)_t` followed by the stalk
+of `g⁻¹𝒪_S ⟶ 𝒪_T` is the stalk map of `g`. -/
 public theorem stalkInverseImageStructureSheafIso_inv_comp (t : T) :
     (stalkInverseImageStructureSheafIso g t).inv ≫
         (stalkFunctor CommRingCat.{u} t).map
@@ -346,11 +229,8 @@ public theorem stalkInverseImageStructureSheafIso_inv_comp (t : T) :
     Equiv.apply_symm_apply _ _] at h
   exact h
 
-/-- **`AlgebraicGeometry.Scheme.Hom.stalkMap` factors through the stalk of the inverse image of
-the structure sheaf.**  The form of
-`DCAG.SheafifyStalk.stalkInverseImageStructureSheafIso_inv_comp` with the isomorphism moved to
-the other side: `g`'s stalk map is the comparison `𝒪_{S,g(t)} ≅ (g⁻¹𝒪_S)_t` followed by the
-stalk of the structural map. -/
+/-- For a morphism of schemes `g`, the isomorphism `(g⁻¹𝒪_S)_t ≅ 𝒪_{S,g(t)}` followed by the stalk
+map of `g` is the stalk of `g⁻¹𝒪_S ⟶ 𝒪_T`. -/
 public theorem stalkInverseImageStructureSheafIso_hom_comp_stalkMap (t : T) :
     (stalkInverseImageStructureSheafIso g t).hom ≫ g.stalkMap t =
       (stalkFunctor CommRingCat.{u} t).map
@@ -359,17 +239,8 @@ public theorem stalkInverseImageStructureSheafIso_hom_comp_stalkMap (t : T) :
     (stalkInverseImageStructureSheafIso_inv_comp g t).symm).trans ?_
   exact Iso.hom_inv_id_assoc _ _
 
-/-- **The two algebra structures on `𝒪_{T,t}` agree.**  The ring homomorphism `g.stalkMap t`,
-which makes `𝒪_{T,t}` an algebra over `𝒪_{S,g(t)}`, is the ring homomorphism induced by the
-structural map `g⁻¹ 𝒪_S ⟶ 𝒪_T`, which makes it an algebra over `(g⁻¹𝒪_S)_t`, precomposed with
-the isomorphism of those two base rings.
-
-This is the form of `DCAG.SheafifyStalk.stalkInverseImageStructureSheafIso_inv_comp` that the
-Kähler differentials of
-`DCAG.RelativeDifferentialStalk.relativeDifferentialsStalkLinearEquiv` consume: that
-equivalence has `(g⁻¹𝒪_S)_t` for its base ring through
-`DCAG.RelativeDifferentialStalk.algebraStalk`, which is the right-hand factor below read as
-an algebra structure. -/
+/-- The ring map `𝒪_{S,g(t)} → 𝒪_{T,t}` is the composite of the isomorphism `𝒪_{S,g(t)} ≅
+(g⁻¹𝒪_S)_t` and the stalk of `g⁻¹𝒪_S ⟶ 𝒪_T`. -/
 public theorem stalkMap_hom_eq_comp (t : T) :
     (g.stalkMap t).hom =
       ((stalkFunctor CommRingCat.{u} t).map

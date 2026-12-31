@@ -2,10 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/OpenArrowSubgroupoid.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Descent.PullbackFullyFaithful.GluingAction
+public import SchemeTheory.Descent.Scheme.SingleMorphism
+public import SchemeTheory.GroupoidSchemes.Stabilizer.Equivariant.ActionGroupoid
+public import SchemeTheory.GroupoidSchemes.Stabilizer.OverPullbackLeft
+public import SchemeTheory.Schemes.Points.FieldValued
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.SchemeSplittings
 public import SchemeTheory.GroupoidSchemes.InvariantOpenSubgroupoid
 

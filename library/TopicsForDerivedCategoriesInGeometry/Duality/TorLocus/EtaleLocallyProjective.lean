@@ -46,7 +46,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -99,11 +98,11 @@ theorem exists_isPullback_projectiveSpace {n : ℕ} {T T' : BigFppfOver B S hS}
 space. -/
 theorem IsEtaleLocallyProjective.of_isPullback {X X' Z Z' : AlgebraicSpaces B S hS} {a : X' ⟶ X}
     {g' : X' ⟶ Z'} {g : X ⟶ Z} {b : Z' ⟶ Z} (h : IsEtaleLocallyProjective g)
-    (sq : IsPullback a g' g b) (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
-    (hZ'N : Space.IsNoetherian B S hS B.contains_terminal Z'.1) : IsEtaleLocallyProjective g' := by
+    (sq : IsPullback a g' g b) (hZN : Space.IsNoetherian B S hS Z.1)
+    (hZ'N : Space.IsNoetherian B S hS Z'.1) : IsEtaleLocallyProjective g' := by
   obtain ⟨n, T, _, θ, X₁, θX, j, hθ, hθs, sqθ, hj⟩ := h
-  have hTN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
-    isNoetherian_of_isEtale_of_isAffineSpace B S hS B.contains_terminal (representedSpace T).2 Z.2
+  have hTN : Space.IsNoetherian B S hS (representedSpace T).1 :=
+    isNoetherian_of_isEtale_of_isAffineSpace B S hS (representedSpace T).2 Z.2
       θ.hom hθ
       ⟨T, inferInstance, ⟨Iso.refl _⟩⟩ hZN.2.2
   have sqR := IsPullback.of_hasPullback θ b
@@ -148,8 +147,8 @@ in some `ℙⁿ_T`. -/
 theorem isZero_pullQc_pullQc_upperTimes_iff_of_isEtale {U W X Y Z X₁ : AlgebraicSpaces B S hS}
     {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} {r : U ⟶ W} (sq : IsPullback u f g v)
     (hg : IsQcqsHom g) (hgp : Space.IsProper B S hS g.hom)
-    (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
-    (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
+    (hZN : Space.IsNoetherian B S hS Z.1)
+    (hYN : Space.IsNoetherian B S hS Y.1)
     (hvf : Space.IsFlat B S hS v.hom) (hr : Space.IsOpenImmersion B S hS r.hom)
     (hrf : HasFiniteTorDimension (r ≫ f)) {n : ℕ} {T : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] {θ : representedSpace T ⟶ Z}
@@ -160,8 +159,8 @@ theorem isZero_pullQc_pullQc_upperTimes_iff_of_isEtale {U W X Y Z X₁ : Algebra
     (z : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsZero ((pullQc r).obj ((pullQc u).obj ((upperTimes g hg).obj z))) ↔
       IsZero ((pullQc r).obj ((pullQc u).obj ((pullQc g).obj z))) := by
-  have hTN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
-    isNoetherian_of_isEtale_of_isAffineSpace B S hS B.contains_terminal (representedSpace T).2 Z.2
+  have hTN : Space.IsNoetherian B S hS (representedSpace T).1 :=
+    isNoetherian_of_isEtale_of_isAffineSpace B S hS (representedSpace T).2 Z.2
       θ.hom hθ
       ⟨T, inferInstance, ⟨Iso.refl _⟩⟩ hZN.2.2
   have hθq := isQcqsHom_of_qcqs θ hTN.1 hTN.2.1 hZN.2.1
@@ -189,8 +188,8 @@ the same objects as `Lr^*Lu^*Lg^*`. -/
 theorem IsEtaleLocallyProjective.baseChange {U W X Y Z : AlgebraicSpaces B S hS}
     {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} {r : U ⟶ W} (sq : IsPullback u f g v)
     (hg : IsQcqsHom g) (hgp : Space.IsProper B S hS g.hom)
-    (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
-    (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
+    (hZN : Space.IsNoetherian B S hS Z.1)
+    (hYN : Space.IsNoetherian B S hS Y.1)
     (hvf : Space.IsFlat B S hS v.hom) (hr : Space.IsOpenImmersion B S hS r.hom)
     (hrf : HasFiniteTorDimension (r ≫ f)) (h : IsEtaleLocallyProjective g) :
     (∀ E, IsIso ((pullQc r).map ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E))) ∧
@@ -199,8 +198,8 @@ theorem IsEtaleLocallyProjective.baseChange {U W X Y Z : AlgebraicSpaces B S hS}
       ∀ z, IsZero ((pullQc r).obj ((pullQc u).obj ((upperTimes g hg).obj z))) ↔
         IsZero ((pullQc r).obj ((pullQc u).obj ((pullQc g).obj z))) := by
   obtain ⟨n, T, _, θ, X₁, θX, j, hθ, hθs, sqθ, hj⟩ := h
-  have hTN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
-    isNoetherian_of_isEtale_of_isAffineSpace B S hS B.contains_terminal (representedSpace T).2 Z.2
+  have hTN : Space.IsNoetherian B S hS (representedSpace T).1 :=
+    isNoetherian_of_isEtale_of_isAffineSpace B S hS (representedSpace T).2 Z.2
       θ.hom hθ
       ⟨T, inferInstance, ⟨Iso.refl _⟩⟩ hZN.2.2
   have hq := isSmooth_isProper_projectiveSpaceSiteHom n T
@@ -216,7 +215,7 @@ an open subspace on which `g` has finite Tor-dimension.  Then `Lr^*g^×` and `Lr
 objects of `D_qc(Z)`. -/
 theorem IsEtaleLocallyProjective.isZero_pullQc_upperTimes_iff {U X Z : AlgebraicSpaces B S hS}
     {g : X ⟶ Z} {r : U ⟶ X} (hg : IsQcqsHom g) (hgp : Space.IsProper B S hS g.hom)
-    (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
+    (hZN : Space.IsNoetherian B S hS Z.1)
     (hr : Space.IsOpenImmersion B S hS r.hom)
     (hrf : HasFiniteTorDimension (r ≫ g)) (h : IsEtaleLocallyProjective g)
     (z : (AlgebraicSpace.Dqc Z).FullSubcategory) :

@@ -2,14 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/FiniteFlatQuotient/DescendedOperations.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Sites.Canonical
 public import Mathlib.CategoryTheory.Sites.EffectiveEpimorphic
-public import Mathlib.CategoryTheory.Sites.Subcanonical
-public import SchemeTheory.GroupoidSchemes.OverField.GroupoidOfEquivalenceRelation
 public import SchemeTheory.GroupoidSchemes.Stabilizer.Evaluation
+import SchemeTheory.GroupoidSchemes.Stabilizer.Compose
 
 /-!
 # Descending the structure morphisms of a groupoid scheme along a quotient of its objects
@@ -44,32 +44,17 @@ This is the second half of the fourth conclusion of Tag 04S4: the first half pro
 
 ## Main results
 
-* `AlgebraicGeometry.evaluation_fullyFaithful_of_isPullback`: **a morphism of groupoid schemes
+* `AlgebraicGeometry.evaluation_fullyFaithful_of_isPullback`: a morphism of groupoid schemes
   whose square of arrow schemes over the pairs of objects is cartesian is fully faithful on the
-  generalized points of every test scheme**, that is, exhibits its source as the restriction of
+  generalized points of every test scheme, that is, exhibits its source as the restriction of
   its target.
 * `AlgebraicGeometry.exists_local_arrow`, `AlgebraicGeometry.exists_local_pair` and
   `AlgebraicGeometry.exists_local_triple`: a generalized point of `A`, a composable pair of
   them, or a composable triple, lifts to `R` after a covering of the test object.
-* `AlgebraicGeometry.exists_descendedOperations`: **the three structure morphisms descend.**
-* `AlgebraicGeometry.DescendedOperations.exists_groupoid`: **the descended data form a groupoid
-  scheme on `Q`, and `G` is its restriction along `q`**: the square of arrow schemes over the
+* `AlgebraicGeometry.exists_descendedOperations`: the three structure morphisms descend.
+* `AlgebraicGeometry.DescendedOperations.exists_groupoid`: the descended data form a groupoid
+  scheme on `Q`, and `G` is its restriction along `q`: the square of arrow schemes over the
   pairs of objects is cartesian, and so `G` is fully faithful on generalized points.
-
-## Implementation notes
-
-Nothing here uses descent of schemes: `q` is an effective epimorphism because the topology is
-subcanonical, and so are `r` and the induced map on composable pairs, because a point of `A`,
-a composable pair of them or a composable triple lifts to `R` locally — which is where the
-cartesian square is used.  Each descended morphism is then
-`CategoryTheory.EffectiveEpi.desc` of the corresponding morphism of `G`, and each of the eleven
-groupoid axioms is checked after pulling back along a covering on which the points involved come
-from `R`, where it is the corresponding axiom of `G`.
-
-The invariance hypotheses of `AlgebraicGeometry.exists_descendedOperations` are exactly what the
-quotient has to supply: two identity arrows with the same image in `Q` have the same image in
-`A`, and two arrows with the same image in `A` have inverses, and composites with a second such
-pair, with the same image in `A`.
 
 ## References
 
@@ -131,7 +116,7 @@ lemma evaluation_fullyFaithful_of_isPullback {S : Scheme.{u}}
       GroupoidScheme.EvaluationHom.ext (h.lift_fst _ _ _)⟩
     · simpa using congrArg (· ≫ prod.snd) (h.lift_snd a.arrow (prod.lift y x) w)
     · simpa using congrArg (· ≫ prod.fst) (h.lift_snd a.arrow (prod.lift y x) w)⟩
-  have : (F.evaluation T).Faithful := ⟨fun {_ _} a b hab =>
+  have : (F.evaluation T).Faithful := ⟨fun {_ _} a b hab ↦
     evaluationHom_eq_of_image_eq h a b (congrArg GroupoidScheme.EvaluationHom.arrow hab)⟩
   exact ⟨Functor.FullyFaithful.ofFullyFaithful (F.evaluation T)⟩
 
@@ -308,6 +293,59 @@ structure DescendedOperations {S : Scheme.{u}} (G : GroupoidScheme S)
     (w : f ≫ G.source = g ≫ G.target) (w' : (f ≫ r) ≫ s = (g ≫ r) ≫ t),
     G.compose f g w ≫ r = pullback.lift (f ≫ r) (g ≫ r) w' ≫ comp
 
+/-- Given the cartesian square of arrow schemes, if `q` is a singleton cover then so is `r`. -/
+lemma arrow_singletonCover {S : Scheme.{u}} {G : GroupoidScheme S}
+    {Q A : Over S} {q : G.objects ⟶ Q} {r : G.arrows ⟶ A} {s t : A ⟶ Q}
+    (hp : IsPullback r (prod.lift G.target G.source) (prod.lift t s) (prod.map q q))
+    {J : GrothendieckTopology (Over S)} (hq : SingletonCover J q) : SingletonCover J r := by
+  obtain ⟨W, p, f, hp', hf⟩ := exists_local_arrow hp hq (𝟙 A)
+  exact SingletonCover.of_comp f r (by simpa [hf] using hp')
+
+/-- In the cartesian square of arrow schemes, `r` carries composable arrows of `G` to pairs of
+points of `A` which are composable for `s` and `t`. -/
+private noncomputable abbrev composablesMap {S : Scheme.{u}} {G : GroupoidScheme S}
+    {Q A : Over S} {q : G.objects ⟶ Q} {r : G.arrows ⟶ A} {s t : A ⟶ Q}
+    (hp : IsPullback r (prod.lift G.target G.source) (prod.lift t s) (prod.map q q)) :
+    pullback G.source G.target ⟶ pullback s t :=
+  pullback.map G.source G.target s t r r q (comp_source_eq_of_isPullback hp).symm
+    (comp_target_eq_of_isPullback hp).symm
+
+/-- Given the cartesian square of arrow schemes, if `q` is a singleton cover then so is the map of
+composable pairs. -/
+private lemma composablesMap_singletonCover {S : Scheme.{u}} {G : GroupoidScheme S}
+    {Q A : Over S} {q : G.objects ⟶ Q} {r : G.arrows ⟶ A} {s t : A ⟶ Q}
+    (hp : IsPullback r (prod.lift G.target G.source) (prod.lift t s) (prod.map q q))
+    {J : GrothendieckTopology (Over S)} (hq : SingletonCover J q) :
+    SingletonCover J (composablesMap hp) := by
+  obtain ⟨W, p, f, g, hp', hfg, hf, hg⟩ :=
+    exists_local_pair hp hq (pullback.fst s t) (pullback.snd s t) pullback.condition
+  have hz : pullback.lift f g hfg ≫ composablesMap hp = p := by
+    apply pullback.hom_ext <;> simp [hf, hg]
+  exact SingletonCover.of_comp (pullback.lift f g hfg) _ (by simpa [hz] using hp')
+
+/-- If composition is invariant under `r`, two composable pairs with the same image have composites
+with the same image. -/
+private lemma comp_eq_of_comp_composablesMap_eq {S : Scheme.{u}} {G : GroupoidScheme S}
+    {Q A : Over S} {q : G.objects ⟶ Q} {r : G.arrows ⟶ A} {s t : A ⟶ Q}
+    (hp : IsPullback r (prod.lift G.target G.source) (prod.lift t s) (prod.map q q))
+    (hcomp : ∀ {T : Over S} (a b c d : T ⟶ G.arrows)
+      (w : a ≫ G.source = b ≫ G.target) (w' : c ≫ G.source = d ≫ G.target),
+      a ≫ r = c ≫ r → b ≫ r = d ≫ r → G.compose a b w ≫ r = G.compose c d w' ≫ r)
+    {T : Over S} (a b : T ⟶ pullback G.source G.target)
+    (hab : a ≫ composablesMap hp = b ≫ composablesMap hp) :
+    a ≫ G.comp ≫ r = b ≫ G.comp ≫ r := by
+  have h₁ : (a ≫ pullback.fst _ _) ≫ r = (b ≫ pullback.fst _ _) ≫ r := by
+    simpa [pullback.map] using congrArg (· ≫ pullback.fst s t) hab
+  have h₂ : (a ≫ pullback.snd _ _) ≫ r = (b ≫ pullback.snd _ _) ≫ r := by
+    simpa [pullback.map] using congrArg (· ≫ pullback.snd s t) hab
+  have hw (c : T ⟶ pullback G.source G.target) :
+      (c ≫ pullback.fst _ _) ≫ G.source = (c ≫ pullback.snd _ _) ≫ G.target := by
+    simp [Category.assoc, pullback.condition]
+  have he (c : T ⟶ pullback G.source G.target) :
+      pullback.lift (c ≫ pullback.fst _ _) (c ≫ pullback.snd _ _) (hw c) = c := by
+    apply pullback.hom_ext <;> simp
+  simpa [GroupoidScheme.compose, he, Category.assoc] using hcomp _ _ _ _ (hw a) (hw b) h₁ h₂
+
 /-- Given the cartesian square of arrow schemes and a singleton cover `q` for a subcanonical
 topology, if the identity, the inverse and the composition of `G` are invariant under `q` and `r`,
 then they descend to `Q` and `A`. -/
@@ -324,51 +362,21 @@ lemma exists_descendedOperations {S : Scheme.{u}} {G : GroupoidScheme S}
       a ≫ r = c ≫ r → b ≫ r = d ≫ r → G.compose a b w ≫ r = G.compose c d w' ≫ r) :
     Nonempty (DescendedOperations G q r s t) := by
   have : EffectiveEpi q := hq.effectiveEpi
-  have hr : SingletonCover J r := by
-    obtain ⟨W, p, f, hp', hf⟩ := exists_local_arrow hp hq (𝟙 A)
-    exact SingletonCover.of_comp f r (by simpa [hf] using hp')
-  have : EffectiveEpi r := hr.effectiveEpi
-  let m : pullback G.source G.target ⟶ pullback s t :=
-    pullback.map G.source G.target s t r r q (comp_source_eq_of_isPullback hp).symm
-      (comp_target_eq_of_isPullback hp).symm
-  have hm : SingletonCover J m := by
-    obtain ⟨W, p, f, g, hp', hfg, hf, hg⟩ :=
-      exists_local_pair hp hq (pullback.fst s t) (pullback.snd s t) pullback.condition
-    let z := pullback.lift f g hfg
-    have hz : z ≫ m = p := by
-      apply pullback.hom_ext <;> simp [z, m, pullback.map, hf, hg]
-    exact SingletonCover.of_comp z m (by simpa [hz] using hp')
-  have : EffectiveEpi m := hm.effectiveEpi
-  have hc : ∀ {T : Over S} (a b : T ⟶ pullback G.source G.target), a ≫ m = b ≫ m →
-      a ≫ G.comp ≫ r = b ≫ G.comp ≫ r := by
-    intro T a b hab
-    have h₁ : (a ≫ pullback.fst _ _) ≫ r = (b ≫ pullback.fst _ _) ≫ r := by
-      simpa [m, pullback.map] using congrArg (· ≫ pullback.fst s t) hab
-    have h₂ : (a ≫ pullback.snd _ _) ≫ r = (b ≫ pullback.snd _ _) ≫ r := by
-      simpa [m, pullback.map] using congrArg (· ≫ pullback.snd s t) hab
-    have ha : (a ≫ pullback.fst _ _) ≫ G.source = (a ≫ pullback.snd _ _) ≫ G.target := by
-      simp [Category.assoc, pullback.condition]
-    have hb : (b ≫ pullback.fst _ _) ≫ G.source = (b ≫ pullback.snd _ _) ≫ G.target := by
-      simp [Category.assoc, pullback.condition]
-    have he₁ : pullback.lift (a ≫ pullback.fst _ _) (a ≫ pullback.snd _ _) ha = a := by
-      apply pullback.hom_ext <;> simp
-    have he₂ : pullback.lift (b ≫ pullback.fst _ _) (b ≫ pullback.snd _ _) hb = b := by
-      apply pullback.hom_ext <;> simp
-    simpa [GroupoidScheme.compose, he₁, he₂, Category.assoc] using
-      hcomp _ _ _ _ ha hb h₁ h₂
-  let c := EffectiveEpi.desc m (G.comp ≫ r) hc
-  have hc' : m ≫ c = G.comp ≫ r := EffectiveEpi.fac _ _ _
+  have : EffectiveEpi r := (arrow_singletonCover hp hq).effectiveEpi
+  have : EffectiveEpi (composablesMap hp) := (composablesMap_singletonCover hp hq).effectiveEpi
+  have hc {T : Over S} (a b : T ⟶ pullback G.source G.target)
+      (hab : a ≫ composablesMap hp = b ≫ composablesMap hp) :
+      a ≫ G.comp ≫ r = b ≫ G.comp ≫ r := comp_eq_of_comp_composablesMap_eq hp hcomp a b hab
   refine ⟨{ identity := EffectiveEpi.desc q (G.identity ≫ r) hident
             inverse := EffectiveEpi.desc r (G.inverse ≫ r) hinv
-            comp := c
+            comp := EffectiveEpi.desc (composablesMap hp) (G.comp ≫ r) hc
             identity_map := EffectiveEpi.fac _ _ _
             inverse_map := EffectiveEpi.fac _ _ _
-            comp_map := ?_ }⟩
-  intro T f g w w'
-  have h : pullback.lift f g w ≫ m = pullback.lift (f ≫ r) (g ≫ r) w' := by
-    apply pullback.hom_ext <;> simp [m, pullback.map]
-  dsimp only [GroupoidScheme.compose]
-  rw [Category.assoc, ← hc', ← Category.assoc, h]
+            comp_map := fun f g w w' ↦ ?_ }⟩
+  have h : pullback.lift f g w ≫ composablesMap hp = pullback.lift (f ≫ r) (g ≫ r) w' := by
+    apply pullback.hom_ext <;> simp
+  rw [GroupoidScheme.compose, Category.assoc, ← h, Category.assoc]
+  exact congrArg (pullback.lift f g w ≫ ·) (EffectiveEpi.fac (composablesMap hp) _ hc).symm
 
 /-- Precomposing `pullback.lift a b w ≫ c` with `p` gives
 `pullback.lift (p ≫ a) (p ≫ b) w' ≫ c`. -/
@@ -393,13 +401,25 @@ lemma DescendedOperations.local_comp {S : Scheme.{u}} {G : GroupoidScheme S}
   rw [pullback_comp_precomp D.comp p a b w hw]
   simpa only [hf, hg] using (D.comp_map f g w' (by rwa [hf, hg])).symm
 
-/-- Given the cartesian square of arrow schemes, if `q` is a singleton cover then so is `r`. -/
-lemma arrow_singletonCover {S : Scheme.{u}} {G : GroupoidScheme S}
+/-- The descended composite of `(a, b)` has the source of `b` and the target of `a`. -/
+private lemma DescendedOperations.comp_source_target {S : Scheme.{u}} {G : GroupoidScheme S}
     {Q A : Over S} {q : G.objects ⟶ Q} {r : G.arrows ⟶ A} {s t : A ⟶ Q}
+    (D : DescendedOperations G q r s t)
     (hp : IsPullback r (prod.lift G.target G.source) (prod.lift t s) (prod.map q q))
-    {J : GrothendieckTopology (Over S)} (hq : SingletonCover J q) : SingletonCover J r := by
-  obtain ⟨W, p, f, hp', hf⟩ := exists_local_arrow hp hq (𝟙 A)
-  exact SingletonCover.of_comp f r (by simpa [hf] using hp')
+    {J : GrothendieckTopology (Over S)} [J.Subcanonical] (hq : SingletonCover J q) :
+    D.comp ≫ s = pullback.snd s t ≫ s ∧ D.comp ≫ t = pullback.fst s t ≫ t := by
+  have hs := comp_source_eq_of_isPullback hp
+  have ht := comp_target_eq_of_isPullback hp
+  obtain ⟨W, p, f, g, hp', w, hf, hg⟩ := exists_local_pair hp hq
+    (pullback.fst s t) (pullback.snd s t) pullback.condition
+  have : EffectiveEpi p := hp'.effectiveEpi
+  have hc : p ≫ D.comp = G.compose f g w ≫ r := by
+    simpa only [pullback.lift_fst_snd, Category.id_comp] using
+      D.local_comp p _ _ f g pullback.condition w hf hg
+  refine ⟨(cancel_epi p).mp ?_, (cancel_epi p).mp ?_⟩
+  · rw [reassoc_of% hc, hs, reassoc_of% groupoidCompose_source G f g w, ← hs, reassoc_of% hg]
+  · rw [reassoc_of% hc, ht,
+      reassoc_of% groupoidCompose_target G f g w, ← ht, reassoc_of% hf]
 
 /-- The descended identity, inverse and composition are compatible with `s` and `t`: the
 identity is a section of both, the inverse exchanges them, and the composite of `(a, b)` has the
@@ -416,7 +436,7 @@ lemma DescendedOperations.structure_maps {S : Scheme.{u}} {G : GroupoidScheme S}
   have ht := comp_target_eq_of_isPullback hp
   have : EffectiveEpi q := hq.effectiveEpi
   have : EffectiveEpi r := (arrow_singletonCover hp hq).effectiveEpi
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, D.comp_source_target hp hq⟩
   · apply (cancel_epi q).mp
     simp only [reassoc_of% D.identity_map, hs, reassoc_of% G.source_identity, Category.comp_id]
   · apply (cancel_epi q).mp
@@ -425,24 +445,6 @@ lemma DescendedOperations.structure_maps {S : Scheme.{u}} {G : GroupoidScheme S}
     simp only [reassoc_of% D.inverse_map, hs, ht, reassoc_of% G.source_inverse]
   · apply (cancel_epi r).mp
     simp only [reassoc_of% D.inverse_map, hs, ht, reassoc_of% G.target_inverse]
-  all_goals
-    obtain ⟨W, p, f, g, hp', w, hf, hg⟩ := exists_local_pair hp hq
-      (pullback.fst s t) (pullback.snd s t) pullback.condition
-    have : EffectiveEpi p := hp'.effectiveEpi
-    have hc : p ≫ D.comp = G.compose f g w ≫ r := by
-      simpa only [pullback.lift_fst_snd, Category.id_comp] using
-        D.local_comp p _ _ f g pullback.condition w hf hg
-    apply (cancel_epi p).mp
-  · calc
-      p ≫ D.comp ≫ s = G.compose f g w ≫ r ≫ s := by rw [reassoc_of% hc]
-      _ = g ≫ r ≫ s := by
-        simp [GroupoidScheme.compose, Category.assoc, hs, reassoc_of% G.source_comp]
-      _ = p ≫ pullback.snd s t ≫ s := by rw [reassoc_of% hg]
-  · calc
-      p ≫ D.comp ≫ t = G.compose f g w ≫ r ≫ t := by rw [reassoc_of% hc]
-      _ = f ≫ r ≫ t := by
-        simp [GroupoidScheme.compose, Category.assoc, ht, reassoc_of% G.target_comp]
-      _ = p ≫ pullback.fst s t ≫ t := by rw [reassoc_of% hf]
 
 /-- To prove two morphisms out of `T` equal, one may lift `a : T ⟶ A` to `R` locally on `T`. -/
 private lemma eq_of_local_arrow {S : Scheme.{u}} {G : GroupoidScheme S}
@@ -486,7 +488,7 @@ private lemma DescendedOperations.left_identity {S : Scheme.{u}} {G : GroupoidSc
     {J : GrothendieckTopology (Over S)} [J.Subcanonical] (hq : SingletonCover J q)
     {T : Over S} (a : T ⟶ A) (w : (a ≫ t ≫ D.identity) ≫ s = a ≫ t) :
     pullback.lift (a ≫ t ≫ D.identity) a w ≫ D.comp = a := by
-  refine eq_of_local_arrow hp hq a _ _ fun p f hf => ?_
+  refine eq_of_local_arrow hp hq a _ _ fun p f hf ↦ ?_
   have wf : (f ≫ G.target ≫ G.identity) ≫ G.source = f ≫ G.target := by
     simp [Category.assoc, G.source_identity]
   rw [D.local_comp p _ a (f ≫ G.target ≫ G.identity) f w wf
@@ -501,7 +503,7 @@ private lemma DescendedOperations.right_identity {S : Scheme.{u}} {G : GroupoidS
     {J : GrothendieckTopology (Over S)} [J.Subcanonical] (hq : SingletonCover J q)
     {T : Over S} (a : T ⟶ A) (w : a ≫ s = (a ≫ s ≫ D.identity) ≫ t) :
     pullback.lift a (a ≫ s ≫ D.identity) w ≫ D.comp = a := by
-  refine eq_of_local_arrow hp hq a _ _ fun p f hf => ?_
+  refine eq_of_local_arrow hp hq a _ _ fun p f hf ↦ ?_
   have wf : f ≫ G.source = (f ≫ G.source ≫ G.identity) ≫ G.target := by
     simp [Category.assoc, G.target_identity]
   rw [D.local_comp p a _ f (f ≫ G.source ≫ G.identity) w wf hf
@@ -525,7 +527,7 @@ private lemma DescendedOperations.left_inverse {S : Scheme.{u}} {G : GroupoidSch
     {J : GrothendieckTopology (Over S)} [J.Subcanonical] (hq : SingletonCover J q)
     {T : Over S} (a : T ⟶ A) (w : (a ≫ D.inverse) ≫ s = a ≫ t) :
     pullback.lift (a ≫ D.inverse) a w ≫ D.comp = a ≫ s ≫ D.identity := by
-  refine eq_of_local_arrow hp hq a _ _ fun p f hf => ?_
+  refine eq_of_local_arrow hp hq a _ _ fun p f hf ↦ ?_
   have wf : (f ≫ G.inverse) ≫ G.source = f ≫ G.target := by
     simp [Category.assoc, G.source_inverse]
   rw [D.local_comp p _ a (f ≫ G.inverse) f w wf (D.inverse_comp p a f hf) hf]
@@ -540,7 +542,7 @@ private lemma DescendedOperations.right_inverse {S : Scheme.{u}} {G : GroupoidSc
     {J : GrothendieckTopology (Over S)} [J.Subcanonical] (hq : SingletonCover J q)
     {T : Over S} (a : T ⟶ A) (w : a ≫ s = (a ≫ D.inverse) ≫ t) :
     pullback.lift a (a ≫ D.inverse) w ≫ D.comp = a ≫ t ≫ D.identity := by
-  refine eq_of_local_arrow hp hq a _ _ fun p f hf => ?_
+  refine eq_of_local_arrow hp hq a _ _ fun p f hf ↦ ?_
   have wf : f ≫ G.source = (f ≫ G.inverse) ≫ G.target := by
     simp [Category.assoc, G.target_inverse]
   rw [D.local_comp p a _ f (f ≫ G.inverse) w wf hf (D.inverse_comp p a f hf)]

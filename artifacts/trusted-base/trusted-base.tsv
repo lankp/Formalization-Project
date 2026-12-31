@@ -37,6 +37,7 @@ DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCate
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	DCAG.AlgebraicSpace.pullPushAdj	-
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	DCAG.AlgebraicSpace.push	-
 DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs	def	DCAG.AlgebraicSpace.qcoh	-
+DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedSupport.Defs	def	AlgebraicGeometry.Scheme.Modules.derivedSupp	-
 Preliminaries.Categories.Adjunction.BarResolution	def	CategoryTheory.Adjunction.barAugmentation	-
 Preliminaries.Categories.Adjunction.BarResolution	def	CategoryTheory.Adjunction.barComplex	-
 Preliminaries.Categories.Adjunction.BarResolution	def	CategoryTheory.Adjunction.barCounit	-

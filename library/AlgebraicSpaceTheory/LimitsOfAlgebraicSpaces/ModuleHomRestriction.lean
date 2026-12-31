@@ -1,39 +1,54 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Limits/ModuleHomRestriction.lean
+StacksFrontier/AlgebraicGeometry/Spaces/Limits/ModuleHomRestriction.lean and
+StacksFrontier/AlgebraicGeometry/Spaces/Limits/ModuleHomRestrictionTwoSided.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; two files joined and revised.
 -/
 module
 
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.Canonical
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.SingleMorphismHomDescent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardCompIsoAssoc
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.HomTransport
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.LocalOnSource.SchemeCoverings
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.MemberEffectivity
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.MemberPerMemberIsoDirect
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.RepresentedZariskiModuleBase
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportFlatPullback
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.CoherentSituation
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.InvertibleModule
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.ModulePullbackAlongIso
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackFlatExact
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportMonoEpi
+import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringAtlas
+import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.FppfCoverings
+import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.FpqcCoverings
+import Preliminaries.Categories.Functor.ConjugateHom
+import SchemeTheory.PicardSchemesOfCurves.Group
 
 /-!
-# Restricting morphisms of inverse images along morphisms over a base
+# Restriction of morphisms between inverse images of modules
 
-Let `Z` be an algebraic space and `M`, `N` two `𝒪_Z`-modules.  For an algebraic space `P` with a
-morphism `p : P ⟶ Z`, a morphism `p^*M ⟶ p^*N` can be restricted along any `g : Q ⟶ P` to a
-morphism `q^*M ⟶ q^*N`, where `q = g ≫ p`, through the comparisons of iterated inverse images of
-Stacks 03LU.  This file records that restriction and its calculus: it is functorial in `g`, it
-carries the inverse image of a morphism `M ⟶ N` to the inverse image of that morphism, it is
-injective along a surjective étale morphism, and a morphism over `Q` descends along a surjective
-étale relatively representable `g` as soon as its two restrictions to every pair of morphisms
-into `Q` with equal composites to `P` agree.
+Let `M` be a module on an algebraic space `Z₁` and `N` a module on `Z₂`.  A morphism
+`x : p^*M ⟶ p'^*N` on an algebraic space `P` restricts along `g : Q ⟶ P` to a morphism
+`(g ≫ p)^*M ⟶ (g ≫ p')^*N`.  Restriction is functorial in `g`, and morphisms descend along an étale
+covering if their restrictions to the test spaces of its fibre square agree.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.moduleHomRestrict`: the restriction.
+* `AlgebraicGeometry.Space.moduleHomRestrict`: the restriction of a morphism.
+* `AlgebraicGeometry.Space.moduleHomFlatten`: a morphism `a^*(f₁^*M) ⟶ b^*(f₂^*N)` as a morphism
+  `(a ≫ f₁)^*M ⟶ (b ≫ f₂)^*N`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.moduleHomRestrict_homRestrict`: functoriality.
-* `AlgebraicGeometry.Space.moduleHomRestrict_map`: restriction of an inverse image.
-* `AlgebraicGeometry.Space.moduleHomRestrict_injective`: injectivity along a morphism with
-  faithful inverse image.
-* `AlgebraicGeometry.Space.exists_homRestrict_eq_of_descent`: descent along a surjective étale
-  relatively representable morphism.
+* `AlgebraicGeometry.Space.moduleHomRestrict_moduleHomRestrict`: functoriality.
+* `AlgebraicGeometry.Space.exists_moduleHomRestrict_eq`: descent along an étale covering.
 
 ## References
 
@@ -52,304 +67,251 @@ namespace AlgebraicGeometry.Space
 open QuasiCoherentDescent
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable {Z : AlgebraicSpaces B S hS} (M N : Modules.{u, u} B S hS Z.1 Z.2)
+  {Z₁ Z₂ Z₃ V P Q R : AlgebraicSpaces B S hS}
+  {M : Modules.{u, u} B S hS Z₁.1 Z₁.2} {N : Modules.{u, u} B S hS Z₂.1 Z₂.2}
+  {K : Modules.{u, u} B S hS Z₃.1 Z₃.2}
 
-/-- The restriction of a morphism `p^*M ⟶ p^*N` along `g : Q ⟶ P`, as a morphism
-`q^*M ⟶ q^*N` for `q = g ≫ p`. -/
-noncomputable def moduleHomRestrict {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P) (p : P ⟶ Z)
-    (q : Q ⟶ Z) (h : g ≫ p = q)
-    (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
-    (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q).obj N :=
+/-- The restriction of a morphism `p^*M ⟶ p'^*N` along `g : Q ⟶ P`, as a morphism `q^*M ⟶ q'^*N`
+for `q = g ≫ p` and `q' = g ≫ p'`. -/
+noncomputable def moduleHomRestrict (g : Q ⟶ P) {p : P ⟶ Z₁} {p' : P ⟶ Z₂} {q : Q ⟶ Z₁}
+    {q' : Q ⟶ Z₂} (h : g ≫ p = q) (h' : g ≫ p' = q')
+    (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p').obj N) :
+    (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q').obj N :=
   (pullbackComparison B S hS g p q h M).hom ≫ (modulePullback B S hS g).map x ≫
-    (pullbackComparison B S hS g p q h N).inv
+    (pullbackComparison B S hS g p' q' h' N).inv
 
-variable {M N}
-
-/-- At the composite itself the restriction is conjugation by the comparison of Stacks 03LU. -/
-theorem moduleHomRestrict_rfl {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P) (p : P ⟶ Z)
+/-- The restriction of a morphism between inverse images along one morphism is `homTransport`. -/
+theorem moduleHomRestrict_eq_homTransport {N : Modules.{u, u} B S hS Z₁.1 Z₁.2} (g : Q ⟶ P)
+    {p : P ⟶ Z₁} {q : Q ⟶ Z₁} (h : g ≫ p = q)
     (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
-    moduleHomRestrict M N g p (g ≫ p) rfl x =
-      (modulePullbackCompIso B S hS g p).inv.app M ≫ (modulePullback B S hS g).map x ≫
-        (modulePullbackCompIso B S hS g p).hom.app N := by
-  simp only [moduleHomRestrict, pullbackComparison_rfl]
-  rfl
+    moduleHomRestrict g h h x = homTransport M N g h x := rfl
 
-/-- **Restriction is functorial.** -/
-theorem moduleHomRestrict_homRestrict {P Q R : AlgebraicSpaces B S hS} (g : Q ⟶ P) (g' : R ⟶ Q)
-    (p : P ⟶ Z) (q : Q ⟶ Z) (r : R ⟶ Z) (h : g ≫ p = q) (h' : g' ≫ q = r)
-    (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
-    moduleHomRestrict M N g' q r h' (moduleHomRestrict M N g p q h x) =
-      moduleHomRestrict M N (g' ≫ g) p r (by rw [Category.assoc, h, h']) x := by
-  subst h h'
-  rw [moduleHomRestrict_rfl, moduleHomRestrict_rfl]
-  change _ = moduleHomRestrict M N (g' ≫ g) p ((g' ≫ g) ≫ p) rfl x
-  rw [moduleHomRestrict_rfl]
-  have hM := (modulePullbackCompIsoAssoc B S hS).inv_app g' g p M
-  have hN := (modulePullbackCompIsoAssoc B S hS).hom_app g' g p N
-  simp only [Functor.map_comp, Category.assoc]
-  rw [reassoc_of% hM, hN]
-  have hnat := (modulePullbackCompIso B S hS g' g).hom.naturality x
-  simp only [Functor.comp_map] at hnat
-  rw [reassoc_of% hnat, Iso.inv_hom_id_app_assoc]
+/-- Two morphisms have equal inverse images along `f ≫ g` if and only if their iterated inverse
+images are equal. -/
+theorem modulePullback_map_map_eq_iff (f : Q ⟶ P) (g : P ⟶ Z₁) {k : Q ⟶ Z₁} (hk : f ≫ g = k)
+    {N : Modules.{u, u} B S hS Z₁.1 Z₁.2} {x y : M ⟶ N} :
+    (modulePullback B S hS f).map ((modulePullback B S hS g).map x) =
+        (modulePullback B S hS f).map ((modulePullback B S hS g).map y) ↔
+      (modulePullback B S hS k).map x = (modulePullback B S hS k).map y := by
+  subst hk
+  exact ⟨DCAG.AlgebraicGeometry.ModuleLimits.map_eq_of_natIso (modulePullbackCompIso B S hS f g),
+    DCAG.AlgebraicGeometry.ModuleLimits.map_eq_of_natIso (modulePullbackCompIso B S hS f g).symm⟩
 
-/-- **Restriction of an inverse image is the inverse image.** -/
-theorem moduleHomRestrict_map {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P) (p : P ⟶ Z) (q : Q ⟶ Z)
+section Restrict
+
+variable {p : P ⟶ Z₁} {p' : P ⟶ Z₂} {p'' : P ⟶ Z₃}
+
+/-- Restriction is compatible with composition. -/
+theorem moduleHomRestrict_comp (g : Q ⟶ P) {q : Q ⟶ Z₁} {q' : Q ⟶ Z₂} {q'' : Q ⟶ Z₃}
+    (h : g ≫ p = q) (h' : g ≫ p' = q') (h'' : g ≫ p'' = q'')
+    (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p').obj N)
+    (y : (modulePullback B S hS p').obj N ⟶ (modulePullback B S hS p'').obj K) :
+    moduleHomRestrict g h h'' (x ≫ y) =
+      moduleHomRestrict g h h' x ≫ moduleHomRestrict g h' h'' y := by
+  simp [moduleHomRestrict]
+
+/-- The restriction of the identity is the identity. -/
+@[simp]
+theorem moduleHomRestrict_id (g : Q ⟶ P) {q : Q ⟶ Z₁} (h : g ≫ p = q) :
+    moduleHomRestrict g h h (𝟙 ((modulePullback B S hS p).obj M)) = 𝟙 _ := by
+  simp [moduleHomRestrict]
+
+/-- The restriction of an isomorphism. -/
+@[simps]
+noncomputable def moduleIsoRestrict (g : Q ⟶ P) {q : Q ⟶ Z₁} {q' : Q ⟶ Z₂} (h : g ≫ p = q)
+    (h' : g ≫ p' = q') (x : (modulePullback B S hS p).obj M ≅ (modulePullback B S hS p').obj N) :
+    (modulePullback B S hS q).obj M ≅ (modulePullback B S hS q').obj N where
+  hom := moduleHomRestrict g h h' x.hom
+  inv := moduleHomRestrict g h' h x.inv
+  hom_inv_id := by rw [← moduleHomRestrict_comp, x.hom_inv_id, moduleHomRestrict_id]
+  inv_hom_id := by rw [← moduleHomRestrict_comp, x.inv_hom_id, moduleHomRestrict_id]
+
+/-- The restriction of the inverse image of a morphism is its inverse image. -/
+@[simp]
+theorem moduleHomRestrict_map {N : Modules.{u, u} B S hS Z₁.1 Z₁.2} (g : Q ⟶ P) {q : Q ⟶ Z₁}
     (h : g ≫ p = q) (χ : M ⟶ N) :
-    moduleHomRestrict M N g p q h ((modulePullback B S hS p).map χ) =
-      (modulePullback B S hS q).map χ := by
-  subst h
-  rw [moduleHomRestrict_rfl]
-  have := (modulePullbackCompIso B S hS g p).hom.naturality χ
-  simp only [Functor.comp_map] at this
-  rw [this, Iso.inv_hom_id_app_assoc]
+    moduleHomRestrict g h h ((modulePullback B S hS p).map χ) = (modulePullback B S hS q).map χ :=
+  homTransport_map g h χ
 
-/-- Restriction is conjugation by the comparison of Stacks 03LU followed by the transport along
-the equality of the composite. -/
-theorem moduleHomRestrict_eq_compIso {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P) (p : P ⟶ Z)
-    (q : Q ⟶ Z) (h : g ≫ p = q)
-    (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
-    moduleHomRestrict M N g p q h x =
-      (modulePullbackCompIso B S hS g p ≪≫ eqToIso (congrArg (modulePullback B S hS) h)).inv.app
-          M ≫ (modulePullback B S hS g).map x ≫
-        (modulePullbackCompIso B S hS g p ≪≫ eqToIso (congrArg (modulePullback B S hS) h)).hom.app
-          N := by
-  subst h
-  rw [moduleHomRestrict_rfl]
+/-- Two morphisms have equal restrictions along `g` if and only if their inverse images along `g`
+are equal. -/
+theorem moduleHomRestrict_inj (g : Q ⟶ P) {q : Q ⟶ Z₁} {q' : Q ⟶ Z₂} (h : g ≫ p = q)
+    (h' : g ≫ p' = q')
+    {x y : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p').obj N} :
+    moduleHomRestrict g h h' x = moduleHomRestrict g h h' y ↔
+      (modulePullback B S hS g).map x = (modulePullback B S hS g).map y := by
+  rw [moduleHomRestrict, moduleHomRestrict, Iso.cancel_iso_hom_left, Iso.cancel_iso_inv_right]
+
+/-- Restriction is functorial. -/
+theorem moduleHomRestrict_moduleHomRestrict (g : Q ⟶ P) (g' : R ⟶ Q) {k : R ⟶ P} (hk : g' ≫ g = k)
+    {q : Q ⟶ Z₁} {q' : Q ⟶ Z₂} {r : R ⟶ Z₁} {r' : R ⟶ Z₂} (h : g ≫ p = q) (h' : g ≫ p' = q')
+    (hr : g' ≫ q = r) (hr' : g' ≫ q' = r')
+    (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p').obj N) :
+    moduleHomRestrict g' hr hr' (moduleHomRestrict g h h' x) =
+      moduleHomRestrict k (by rw [← hk, Category.assoc, h, hr])
+        (by rw [← hk, Category.assoc, h', hr']) x := by
+  subst hk h h' hr hr'
+  have hM := pullbackComparison_trans_hom B S hS g' g p _ rfl _ rfl _ rfl (Category.assoc _ _ _) M
+  have hN := pullbackComparison_trans_inv B S hS g' g p' _ rfl _ rfl _ rfl (Category.assoc _ _ _) N
+  have hx := pullbackComparison_inv_naturality B S hS g' g _ rfl x
+  simp only [moduleHomRestrict, Functor.map_comp, Category.assoc]
+  rw [reassoc_of% hM, hN, reassoc_of% hx, Iso.hom_inv_id_assoc]
+
+/-- Restriction along the identity is the identity. -/
+@[simp]
+theorem moduleHomRestrict_id_left (h : 𝟙 P ≫ p = p) (h' : 𝟙 P ≫ p' = p')
+    (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p').obj N) :
+    moduleHomRestrict (𝟙 P) h h' x = x := by
+  have := faithful_modulePullback_of_isIso (𝟙 P)
+  exact (modulePullback B S hS (𝟙 P)).map_injective <| (moduleHomRestrict_inj (𝟙 P) h h').1 <|
+    moduleHomRestrict_moduleHomRestrict (𝟙 P) (𝟙 P) (Category.comp_id _) h h' h h' x
+
+/-- The restriction along `s` of the comparison `(f ≫ v)^*M ⟶ f^*(v^*M)` is the comparison for
+`s ≫ f`. -/
+theorem moduleHomRestrict_pullbackComparison_hom (f : P ⟶ V) (v : V ⟶ Z₁) (hfp : f ≫ v = p)
+    (s : Q ⟶ P) {t : Q ⟶ V} (ht : s ≫ f = t) {q : Q ⟶ Z₁} (hq : s ≫ p = q) (hq' : t ≫ v = q) :
+    moduleHomRestrict s hq ht (pullbackComparison B S hS f v p hfp M).hom =
+      (pullbackComparison B S hS t v q hq' M).hom := by
+  subst hfp ht hq
+  have h := pullbackComparison_trans_hom B S hS s f v _ rfl _ rfl _ rfl hq' M
+  rw [moduleHomRestrict, reassoc_of% h, Iso.hom_inv_id, Category.comp_id]
+
+/-- The restriction along `s` of the comparison `f^*(v^*M) ⟶ (f ≫ v)^*M` is the comparison for
+`s ≫ f`. -/
+theorem moduleHomRestrict_pullbackComparison_inv (f : P ⟶ V) (v : V ⟶ Z₁) (hfp : f ≫ v = p)
+    (s : Q ⟶ P) {t : Q ⟶ V} (ht : s ≫ f = t) {q : Q ⟶ Z₁} (hq : s ≫ p = q) (hq' : t ≫ v = q) :
+    moduleHomRestrict s ht hq (pullbackComparison B S hS f v p hfp M).inv =
+      (pullbackComparison B S hS t v q hq' M).inv :=
+  congrArg Iso.inv (Iso.ext (moduleHomRestrict_pullbackComparison_hom f v hfp s ht hq hq') :
+    moduleIsoRestrict s hq ht (pullbackComparison B S hS f v p hfp M) = _)
+
+end Restrict
+
+/-! ### Iterated inverse images -/
+
+/-- The morphisms `a^*(f₁^*M) ⟶ b^*(f₂^*N)` correspond to the morphisms
+`(a ≫ f₁)^*M ⟶ (b ≫ f₂)^*N`. -/
+noncomputable def moduleHomFlatten {a b : P ⟶ V} {f₁ : V ⟶ Z₁} {f₂ : V ⟶ Z₂} {p : P ⟶ Z₁}
+    {p' : P ⟶ Z₂} (h : a ≫ f₁ = p) (h' : b ≫ f₂ = p') :
+    ((modulePullback B S hS a).obj ((modulePullback B S hS f₁).obj M) ⟶
+      (modulePullback B S hS b).obj ((modulePullback B S hS f₂).obj N)) ≃
+    ((modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p').obj N) :=
+  (pullbackComparison B S hS a f₁ p h M).symm.homCongr (pullbackComparison B S hS b f₂ p' h' N).symm
+
+section Flatten
+
+variable {a b : P ⟶ V} {f₁ : V ⟶ Z₁} {f₂ : V ⟶ Z₂} {p : P ⟶ Z₁} {p' : P ⟶ Z₂} (h : a ≫ f₁ = p)
+  (h' : b ≫ f₂ = p')
+
+/-- `moduleHomFlatten` as a composition. -/
+theorem moduleHomFlatten_apply
+    (x : (modulePullback B S hS a).obj ((modulePullback B S hS f₁).obj M) ⟶
+      (modulePullback B S hS b).obj ((modulePullback B S hS f₂).obj N)) :
+    moduleHomFlatten h h' x = (pullbackComparison B S hS a f₁ p h M).hom ≫ x ≫
+      (pullbackComparison B S hS b f₂ p' h' N).inv := rfl
+
+/-- `moduleHomFlatten` of an inverse image is a restriction. -/
+theorem moduleHomFlatten_map (h' : a ≫ f₂ = p')
+    (x : (modulePullback B S hS f₁).obj M ⟶ (modulePullback B S hS f₂).obj N) :
+    moduleHomFlatten h h' ((modulePullback B S hS a).map x) = moduleHomRestrict a h h' x := rfl
+
+/-- `moduleHomFlatten` of the identity is the identity. -/
+@[simp]
+theorem moduleHomFlatten_id :
+    moduleHomFlatten h h (𝟙 ((modulePullback B S hS a).obj ((modulePullback B S hS f₁).obj M))) =
+      𝟙 _ := by
+  simp [moduleHomFlatten_apply]
+
+/-- `moduleHomFlatten` is compatible with composition. -/
+theorem moduleHomFlatten_comp {c : P ⟶ V} {f₃ : V ⟶ Z₃} {p'' : P ⟶ Z₃} (h'' : c ≫ f₃ = p'')
+    (x : (modulePullback B S hS a).obj ((modulePullback B S hS f₁).obj M) ⟶
+      (modulePullback B S hS b).obj ((modulePullback B S hS f₂).obj N))
+    (y : (modulePullback B S hS b).obj ((modulePullback B S hS f₂).obj N) ⟶
+      (modulePullback B S hS c).obj ((modulePullback B S hS f₃).obj K)) :
+    moduleHomFlatten h h'' (x ≫ y) = moduleHomFlatten h h' x ≫ moduleHomFlatten h' h'' y := by
+  simp [moduleHomFlatten_apply]
+
+/-- `moduleHomFlatten` commutes with restriction. -/
+theorem moduleHomRestrict_moduleHomFlatten (s : Q ⟶ P) {qa qb : Q ⟶ V} (ha : s ≫ a = qa)
+    (hb : s ≫ b = qb) {q : Q ⟶ Z₁} {q' : Q ⟶ Z₂} (hq : s ≫ p = q) (hq' : s ≫ p' = q')
+    (hqa : qa ≫ f₁ = q) (hqb : qb ≫ f₂ = q')
+    (x : (modulePullback B S hS a).obj ((modulePullback B S hS f₁).obj M) ⟶
+      (modulePullback B S hS b).obj ((modulePullback B S hS f₂).obj N)) :
+    moduleHomRestrict s hq hq' (moduleHomFlatten h h' x) =
+      moduleHomFlatten hqa hqb (moduleHomRestrict s ha hb x) := by
+  rw [moduleHomFlatten_apply, moduleHomFlatten_apply, moduleHomRestrict_comp s hq ha hq',
+    moduleHomRestrict_comp s ha hb hq', moduleHomRestrict_pullbackComparison_hom a f₁ h s ha hq hqa,
+    moduleHomRestrict_pullbackComparison_inv b f₂ h' s hb hq' hqb]
+
+/-- `moduleHomFlatten` of the canonical comparison `a^*(f^*M) ≅ b^*(f^*M)` is the identity. -/
+@[simp]
+theorem moduleHomFlatten_canonicalComparison (a b : P ⟶ V) (f : V ⟶ Z₁) (h : a ≫ f = b ≫ f) :
+    moduleHomFlatten rfl h.symm (canonicalComparison a b f f h M).hom = 𝟙 _ := by
+  rw [moduleHomFlatten_apply, canonicalComparison_hom_eq_pullbackComparison]
   simp
 
-/-- Two restrictions agree exactly when the two inverse images agree. -/
-theorem moduleHomRestrict_eq_iff {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P) (p : P ⟶ Z) (q : Q ⟶ Z)
-    (h : g ≫ p = q)
-    (x y : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
-    moduleHomRestrict M N g p q h x = moduleHomRestrict M N g p q h y ↔
-      (modulePullback B S hS g).map x = (modulePullback B S hS g).map y := by
-  unfold moduleHomRestrict
-  rw [Iso.cancel_iso_hom_left, Iso.cancel_iso_inv_right]
+end Flatten
 
-/-- Restriction depends on the morphism along which it is taken only through its value. -/
-theorem moduleHomRestrict_congr {P Q : AlgebraicSpaces B S hS} {g g' : Q ⟶ P} (e : g = g')
-    (p : P ⟶ Z) (q : Q ⟶ Z) (h : g ≫ p = q)
-    (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
-    moduleHomRestrict M N g p q h x = moduleHomRestrict M N g' p q (e ▸ h) x := by
-  subst e
-  rfl
+/-! ### Descent along an étale covering -/
 
-/-- **Restriction along a morphism with faithful inverse image is injective.** -/
-theorem moduleHomRestrict_injective {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P) (p : P ⟶ Z)
-    (q : Q ⟶ Z) (h : g ≫ p = q) [(modulePullback B S hS g).Faithful]
-    {x y : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N}
-    (hxy : moduleHomRestrict M N g p q h x = moduleHomRestrict M N g p q h y) : x = y := by
-  apply (modulePullback B S hS g).map_injective
-  simpa [moduleHomRestrict] using hxy
+section Descent
 
-/-- Conjugating a morphism by two pairs of isomorphisms with common targets. -/
-private theorem comp_trans_symm_iff {C : Type*} [Category C] {A A' B B' Y Y' : C}
-    (ya : A ⟶ A') (yb : B ⟶ B') (α : A ≅ Y) (α' : A' ≅ Y') (β : B ≅ Y) (β' : B' ≅ Y') :
-    ya ≫ (α' ≪≫ β'.symm).hom = (α ≪≫ β.symm).hom ≫ yb ↔
-      α.inv ≫ ya ≫ α'.hom = β.inv ≫ yb ≫ β'.hom := by
-  simp only [Iso.trans_hom, Iso.symm_hom]
-  rw [← Category.assoc, Iso.comp_inv_eq, Iso.inv_comp_eq]
-  simp only [Category.assoc]
+variable {U X : AlgebraicSpaces B S hS} {g : U ⟶ X} {p : X ⟶ Z₁} {p' : X ⟶ Z₂}
 
-/-- The comparison of an inverse image along a morphism given up to an equality is the transport
-along that equality followed by the comparison at the composite. -/
-theorem pullbackComparison_eq_trans {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ A)
-    (v : T ⟶ A) (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.1 A.2) :
-    pullbackComparison B S hS g p v hv M =
-      eqToIso (congrArg (fun q : T ⟶ A => (modulePullback B S hS q).obj M) hv.symm) ≪≫
-        pullbackComparison B S hS g p (g ≫ p) rfl M := by
-  subst hv
-  exact (Iso.refl_trans _).symm
+/-- Restriction along an étale covering is injective. -/
+theorem moduleHomRestrict_injective
+    (hg : IsEtaleCovering B S hS (fun _ : Unit ↦ U.1) (fun _ ↦ g.hom)) {q : U ⟶ Z₁} {q' : U ⟶ Z₂}
+    (h : g ≫ p = q) (h' : g ≫ p' = q') :
+    Function.Injective (moduleHomRestrict (M := M) (N := N) g h h') := fun x y hxy ↦
+  modulePullback_map_injective_of_isEtaleCovering B S hS (fun _ : Unit ↦ U) (fun _ ↦ g) hg x y
+    fun _ ↦ (moduleHomRestrict_inj g h h').1 hxy
 
-/-- **The descent condition of Stacks 04W3 for one morphism, read through restriction.**  A
-morphism `y : g^*M ⟶ g^*N` is intertwined by the canonical comparison of Stacks 04W5 at a pair
-`a, b` with `a ≫ g = b ≫ g` exactly when its two restrictions along `a` and `b` agree. -/
-theorem map_comp_canonicalComparison_iff {P Q T : AlgebraicSpaces B S hS} (g : Q ⟶ P)
-    {M N : Modules.{u, u} B S hS P.1 P.2}
-    (y : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
-    (a b : T ⟶ Q) (hab : a ≫ g = b ≫ g) :
-    (modulePullback B S hS a).map y ≫ (canonicalComparison a b g g hab N).hom =
-        (canonicalComparison a b g g hab M).hom ≫ (modulePullback B S hS b).map y ↔
-      moduleHomRestrict M N a g (a ≫ g) rfl y = moduleHomRestrict M N b g (a ≫ g) hab.symm y := by
-  have hc : ∀ X : Modules.{u, u} B S hS P.1 P.2, canonicalComparison a b g g hab X =
-      (pullbackComparison B S hS a g (a ≫ g) rfl X).symm ≪≫
-        (pullbackComparison B S hS b g (a ≫ g) hab.symm X).symm.symm := fun X => by
-    rw [Iso.symm_symm_eq, pullbackComparison_eq_trans b g (a ≫ g) hab.symm X,
-      canonicalComparison]
-  rw [hc M, hc N]
-  exact comp_trans_symm_iff _ _ _ _ _ _
+/-- A morphism on an étale covering `U ⟶ X` whose restrictions along all `a`, `b : T ⟶ U` that are
+equal over `X` agree is the restriction of a morphism on `X`. -/
+theorem exists_moduleHomRestrict_eq
+    (hg : IsEtaleCovering B S hS (fun _ : Unit ↦ U.1) (fun _ ↦ g.hom)) {q : U ⟶ Z₁} {q' : U ⟶ Z₂}
+    (h : g ≫ p = q) (h' : g ≫ p' = q')
+    (y : (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q').obj N)
+    (hy : ∀ (T : AlgebraicSpaces B S hS) (a b : T ⟶ U) (r : T ⟶ Z₁) (r' : T ⟶ Z₂)
+      (ha : a ≫ q = r) (ha' : a ≫ q' = r') (hb : b ≫ q = r) (hb' : b ≫ q' = r'), a ≫ g = b ≫ g →
+      moduleHomRestrict a ha ha' y = moduleHomRestrict b hb hb' y) :
+    ∃ x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p').obj N,
+      moduleHomRestrict g h h' x = y := by
+  obtain ⟨x, hx⟩ := exists_modulePullback_map_eq_of_dominated B S hS g (hg.etale ()) hg
+    ((moduleHomFlatten h h').symm y) fun T a b hab ↦ by
+      rw [map_comp_canonicalComparison_iff, ← moduleHomRestrict_eq_homTransport,
+        ← moduleHomRestrict_eq_homTransport]
+      have ha {Z : AlgebraicSpaces B S hS} {f : X ⟶ Z} {k : U ⟶ Z} (hk : g ≫ f = k) :
+          (a ≫ g) ≫ f = a ≫ k := by rw [Category.assoc, hk]
+      have hb {Z : AlgebraicSpaces B S hS} {f : X ⟶ Z} {k : U ⟶ Z} (hk : g ≫ f = k) :
+          b ≫ k = a ≫ k := by rw [← hk, ← Category.assoc, ← hab, Category.assoc]
+      apply (moduleHomFlatten (ha h) (ha h')).injective
+      rw [← moduleHomRestrict_moduleHomFlatten h h' a rfl rfl rfl rfl,
+        ← moduleHomRestrict_moduleHomFlatten h h' b hab.symm hab.symm (hb h) (hb h'),
+        Equiv.apply_symm_apply]
+      exact hy T a b _ _ rfl rfl (hb h) (hb h') hab
+  exact ⟨x, by rw [← moduleHomFlatten_map h h', hx, Equiv.apply_symm_apply]⟩
 
-variable (B S hS) in
-/-- **Descent of a morphism of inverse images along a surjective étale relatively representable
-morphism.**  A morphism `y : g^*M ⟶ g^*N` whose two restrictions to every pair of morphisms
-into `Q` with equal composites to `P` agree is the inverse image of a morphism `M ⟶ N`. -/
-theorem exists_modulePullback_map_eq_of_homRestrict {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P)
-    (hg : IsEtale B S hS g.hom) (hrep : yoneda.relativelyRepresentable g.hom)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Q.1) (fun _ => g.hom))
-    {M N : Modules.{u, u} B S hS P.1 P.2}
-    (y : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
-    (hy : ∀ (T : AlgebraicSpaces B S hS) (a b : T ⟶ Q) (hab : a ≫ g = b ≫ g),
-      moduleHomRestrict M N a g (a ≫ g) rfl y = moduleHomRestrict M N b g (a ≫ g) hab.symm y) :
-    ∃ x : M ⟶ N, (modulePullback B S hS g).map x = y :=
-  exists_modulePullback_map_eq_of_dominated B S hS g hg hrep hcov y
-    fun T a b hab => (map_comp_canonicalComparison_iff g y a b hab).2 (hy T a b hab)
+/-- An isomorphism on an étale covering `U ⟶ X` whose restrictions along all `a`, `b : T ⟶ U` that
+are equal over `X` agree comes from an isomorphism on `X`. -/
+theorem nonempty_iso_of_moduleIsoRestrict_eq
+    (hg : IsEtaleCovering B S hS (fun _ : Unit ↦ U.1) (fun _ ↦ g.hom)) {q : U ⟶ Z₁} {q' : U ⟶ Z₂}
+    (h : g ≫ p = q) (h' : g ≫ p' = q')
+    (y : (modulePullback B S hS q).obj M ≅ (modulePullback B S hS q').obj N)
+    (hy : ∀ (T : AlgebraicSpaces B S hS) (a b : T ⟶ U) (r : T ⟶ Z₁) (r' : T ⟶ Z₂)
+      (ha : a ≫ q = r) (ha' : a ≫ q' = r') (hb : b ≫ q = r) (hb' : b ≫ q' = r'), a ≫ g = b ≫ g →
+      moduleHomRestrict a ha ha' y.hom = moduleHomRestrict b hb hb' y.hom) :
+    Nonempty ((modulePullback B S hS p).obj M ≅ (modulePullback B S hS p').obj N) := by
+  obtain ⟨x, hx⟩ := exists_moduleHomRestrict_eq hg h h' y.hom hy
+  obtain ⟨x', hx'⟩ := exists_moduleHomRestrict_eq hg h' h y.inv
+    fun T a b r' r ha' ha hb' hb hab ↦ congrArg Iso.inv
+      (Iso.ext (hy T a b r r' ha ha' hb hb' hab) :
+        moduleIsoRestrict a ha ha' y = moduleIsoRestrict b hb hb' y)
+  refine ⟨⟨x, x', moduleHomRestrict_injective hg h h ?_, moduleHomRestrict_injective hg h' h' ?_⟩⟩
+  · rw [moduleHomRestrict_comp g h h' h, hx, hx', y.hom_inv_id, moduleHomRestrict_id]
+  · rw [moduleHomRestrict_comp g h' h h', hx, hx', y.inv_hom_id, moduleHomRestrict_id]
 
-/-- Restrictions to two morphisms factoring through a pair with equal restrictions agree. -/
-private theorem moduleHomRestrict_eq_of_factor_aux {Q R T : AlgebraicSpaces B S hS} (q : Q ⟶ Z)
-    (y : (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q).obj N)
-    (P₁ P₂ : R ⟶ Q) (tg : R ⟶ Z) (h₁ : P₁ ≫ q = tg) (h₂ : P₂ ≫ q = tg)
-    (hK : moduleHomRestrict M N P₁ q tg h₁ y = moduleHomRestrict M N P₂ q tg h₂ y)
-    (v : T ⟶ R) (a b : T ⟶ Q) (hva : v ≫ P₁ = a) (hvb : v ≫ P₂ = b) (t' : T ⟶ Z)
-    (ha : a ≫ q = t') (hb : b ≫ q = t') :
-    moduleHomRestrict M N a q t' ha y = moduleHomRestrict M N b q t' hb y := by
-  subst hva hvb
-  have e1 := moduleHomRestrict_homRestrict P₁ v q tg t' h₁ (by rw [← h₁, ← Category.assoc, ha]) y
-  have e2 := moduleHomRestrict_homRestrict P₂ v q tg t' h₂ (by rw [← h₂, ← Category.assoc, hb]) y
-  rw [← e1, ← e2, hK]
-
-/-- Conjugation of a morphism between iterated inverse images along `r` and `f` into a morphism
-between the inverse images along `r ≫ f`. -/
-noncomputable def homConj {V P : AlgebraicSpaces B S hS} (f : V ⟶ Z) (r : P ⟶ V)
-    (x : (modulePullback B S hS r).obj ((modulePullback B S hS f).obj M) ⟶
-      (modulePullback B S hS r).obj ((modulePullback B S hS f).obj N)) :
-    (modulePullback B S hS (r ≫ f)).obj M ⟶ (modulePullback B S hS (r ≫ f)).obj N :=
-  (modulePullbackCompIso B S hS r f).inv.app M ≫ x ≫ (modulePullbackCompIso B S hS r f).hom.app N
-
-/-- The inverse of `homConj`. -/
-noncomputable def homConjInv {V P : AlgebraicSpaces B S hS} (f : V ⟶ Z) (r : P ⟶ V)
-    (y : (modulePullback B S hS (r ≫ f)).obj M ⟶ (modulePullback B S hS (r ≫ f)).obj N) :
-    (modulePullback B S hS r).obj ((modulePullback B S hS f).obj M) ⟶
-      (modulePullback B S hS r).obj ((modulePullback B S hS f).obj N) :=
-  (modulePullbackCompIso B S hS r f).hom.app M ≫ y ≫ (modulePullbackCompIso B S hS r f).inv.app N
-
-/-- `homConj` is a left inverse of `homConjInv`. -/
-theorem homConj_homConjInv {V P : AlgebraicSpaces B S hS} (f : V ⟶ Z) (r : P ⟶ V)
-    (y : (modulePullback B S hS (r ≫ f)).obj M ⟶ (modulePullback B S hS (r ≫ f)).obj N) :
-    homConj f r (homConjInv f r y) = y := by
-  simp [homConj, homConjInv]
-
-/-- `homConjInv` is a left inverse of `homConj`. -/
-theorem homConjInv_homConj {V P : AlgebraicSpaces B S hS} (f : V ⟶ Z) (r : P ⟶ V)
-    (x : (modulePullback B S hS r).obj ((modulePullback B S hS f).obj M) ⟶
-      (modulePullback B S hS r).obj ((modulePullback B S hS f).obj N)) :
-    homConjInv f r (homConj f r x) = x := by
-  simp [homConj, homConjInv]
-
-/-- `homConj` is injective. -/
-theorem homConj_injective {V P : AlgebraicSpaces B S hS} (f : V ⟶ Z) (r : P ⟶ V)
-    {x x' : (modulePullback B S hS r).obj ((modulePullback B S hS f).obj M) ⟶
-      (modulePullback B S hS r).obj ((modulePullback B S hS f).obj N)}
-    (h : homConj f r x = homConj f r x') : x = x' := by
-  rw [← homConjInv_homConj f r x, h, homConjInv_homConj]
-
-/-- Restriction along `r` of a morphism over `p`, as `homConj` of its inverse image. -/
-theorem moduleHomRestrict_eq_homConj {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P) (p : P ⟶ Z)
-    (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
-    moduleHomRestrict M N g p (g ≫ p) rfl x = homConj p g ((modulePullback B S hS g).map x) := by
-  rw [moduleHomRestrict_rfl]
-  rfl
-
-/-- **Restriction commutes with `homConj`.** -/
-theorem homConj_homRestrict {V P Q : AlgebraicSpaces B S hS} (f : V ⟶ Z) (r : P ⟶ V)
-    (s : Q ⟶ P)
-    (x : (modulePullback B S hS r).obj ((modulePullback B S hS f).obj M) ⟶
-      (modulePullback B S hS r).obj ((modulePullback B S hS f).obj N)) :
-    homConj f (s ≫ r) (moduleHomRestrict ((modulePullback B S hS f).obj M)
-        ((modulePullback B S hS f).obj N) s r (s ≫ r) rfl x) =
-      moduleHomRestrict M N s (r ≫ f) ((s ≫ r) ≫ f) (Category.assoc _ _ _).symm
-        (homConj f r x) := by
-  rw [moduleHomRestrict_rfl]
-  change _ = moduleHomRestrict M N s (r ≫ f) (s ≫ r ≫ f) rfl (homConj f r x)
-  rw [moduleHomRestrict_rfl]
-  have hM := (modulePullbackCompIsoAssoc B S hS).inv_app s r f M
-  have hN := (modulePullbackCompIsoAssoc B S hS).hom_app s r f N
-  simp only [homConj, Functor.map_comp, Category.assoc]
-  rw [reassoc_of% hM, hN]
-
-/-- **Restriction commutes with `homConj`**, with the target of the inner restriction given up to
-an equality. -/
-theorem homConj_homRestrict' {V P Q : AlgebraicSpaces B S hS} (f : V ⟶ Z) (r : P ⟶ V)
-    (s : Q ⟶ P) (q : Q ⟶ V) (hq : s ≫ r = q)
-    (x : (modulePullback B S hS r).obj ((modulePullback B S hS f).obj M) ⟶
-      (modulePullback B S hS r).obj ((modulePullback B S hS f).obj N)) :
-    homConj f q (moduleHomRestrict ((modulePullback B S hS f).obj M)
-        ((modulePullback B S hS f).obj N) s r q hq x) =
-      moduleHomRestrict M N s (r ≫ f) (q ≫ f) (by rw [← hq, Category.assoc]) (homConj f r x) := by
-  subst hq
-  exact homConj_homRestrict f r s x
-
-/-- **Changing the base of a restriction.**  A morphism over `t` with modules pulled back along
-`f` whose restriction along `s` is (the conjugate of) a given `χ` yields a morphism over any
-`wl = t ≫ f` with modules on the base of `f` whose restriction along `s` is `χ`. -/
-theorem exists_homRestrict_eq_of_homRestrict_eq_homConjInv {V P Q : AlgebraicSpaces B S hS}
-    (f : V ⟶ Z) (t : P ⟶ V) (s : Q ⟶ P) (π : Q ⟶ V) (hπ : s ≫ t = π) (wl : P ⟶ Z)
-    (hwl : t ≫ f = wl)
-    (ψ' : (modulePullback B S hS t).obj ((modulePullback B S hS f).obj M) ⟶
-      (modulePullback B S hS t).obj ((modulePullback B S hS f).obj N))
-    (χ : (modulePullback B S hS (π ≫ f)).obj M ⟶ (modulePullback B S hS (π ≫ f)).obj N)
-    (h : moduleHomRestrict ((modulePullback B S hS f).obj M) ((modulePullback B S hS f).obj N)
-      s t π hπ ψ' = homConjInv f π χ) :
-    ∃ ψ : (modulePullback B S hS wl).obj M ⟶ (modulePullback B S hS wl).obj N,
-      moduleHomRestrict M N s wl (π ≫ f) (by rw [← hwl, ← hπ, Category.assoc]) ψ = χ := by
-  subst hwl
-  refine ⟨homConj f t ψ', (homConj_homRestrict' f t s π hπ ψ').symm.trans ?_⟩
-  rw [h, homConj_homConjInv]
-
-/-- Restriction along a composite whose second factor is given up to an equality. -/
-theorem moduleHomRestrict_homRestrict' {P Q R : AlgebraicSpaces B S hS} (g : Q ⟶ P) (g' : R ⟶ Q)
-    (k : R ⟶ P) (hk : g' ≫ g = k) (p : P ⟶ Z) (q : Q ⟶ Z) (r : R ⟶ Z) (h : g ≫ p = q)
-    (h' : g' ≫ q = r)
-    (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
-    moduleHomRestrict M N g' q r h' (moduleHomRestrict M N g p q h x) =
-      moduleHomRestrict M N k p r (by rw [← hk, Category.assoc, h, h']) x := by
-  subst hk
-  exact moduleHomRestrict_homRestrict g g' p q r h h' x
-
-variable (B S hS) in
-/-- **Descent of a morphism of inverse images along a surjective étale relatively representable
-morphism, over an arbitrary base.** -/
-theorem exists_homRestrict_eq_of_descent {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P)
-    (hg : IsEtale B S hS g.hom) (hrep : yoneda.relativelyRepresentable g.hom)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Q.1) (fun _ => g.hom)) (p : P ⟶ Z)
-    (y : (modulePullback B S hS (g ≫ p)).obj M ⟶ (modulePullback B S hS (g ≫ p)).obj N)
-    (hy : ∀ (T : AlgebraicSpaces B S hS) (a b : T ⟶ Q) (hab : a ≫ g = b ≫ g),
-      moduleHomRestrict M N a (g ≫ p) ((a ≫ g) ≫ p) (Category.assoc _ _ _).symm y =
-        moduleHomRestrict M N b (g ≫ p) ((a ≫ g) ≫ p)
-          (by rw [← Category.assoc, hab]) y) :
-    ∃ x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N,
-      moduleHomRestrict M N g p (g ≫ p) rfl x = y := by
-  obtain ⟨x, hx⟩ := exists_modulePullback_map_eq_of_homRestrict B S hS g hg hrep hcov
-    (homConjInv p g y) (fun T a b hab => by
-      apply homConj_injective p (a ≫ g)
-      rw [homConj_homRestrict p g a, homConj_homRestrict' p g b (a ≫ g) hab.symm,
-        homConj_homConjInv]
-      exact hy T a b hab)
-  exact ⟨x, by rw [moduleHomRestrict_eq_homConj, hx, homConj_homConjInv]⟩
-
-/-- **Restrictions to two morphisms factoring through a pair with equal restrictions agree.** -/
-theorem moduleHomRestrict_eq_of_factor {Q R T : AlgebraicSpaces B S hS} (q : Q ⟶ Z)
-    (y : (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q).obj N)
-    (P₁ P₂ : R ⟶ Q) (tg : R ⟶ Z) (h₁ : P₁ ≫ q = tg) (h₂ : P₂ ≫ q = tg)
-    (hK : moduleHomRestrict M N P₁ q tg h₁ y = moduleHomRestrict M N P₂ q tg h₂ y)
-    (v : T ⟶ R) (a b : T ⟶ Q) (hva : v ≫ P₁ = a) (hvb : v ≫ P₂ = b) (t' : T ⟶ Z)
-    (ha : a ≫ q = t') (hb : b ≫ q = t') :
-    moduleHomRestrict M N a q t' ha y = moduleHomRestrict M N b q t' hb y :=
-  moduleHomRestrict_eq_of_factor_aux q y P₁ P₂ tg h₁ h₂ hK v a b hva hvb t' ha hb
-
-/-- **Restriction through a factorization.**  If `ψ` restricts along `s` to the restriction `χ`
-of `y` along `ell`, then restricting `ψ` along `μ ≫ s` is restricting `y` along `μ ≫ ell`. -/
-theorem moduleHomRestrict_eq_of_factor_through {P Q L T : AlgebraicSpaces B S hS} (p : P ⟶ Z)
-    (y : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N)
-    (ell : L ⟶ P) (v : L ⟶ Z) (hv : ell ≫ p = v) (cl : Q ⟶ Z) (s : L ⟶ Q) (hs : s ≫ cl = v)
-    (ψ : (modulePullback B S hS cl).obj M ⟶ (modulePullback B S hS cl).obj N)
-    (hψ : moduleHomRestrict M N s cl v hs ψ = moduleHomRestrict M N ell p v hv y)
-    (μ : T ⟶ L) (k : T ⟶ Q) (hk : μ ≫ s = k) (F : T ⟶ P) (hF : μ ≫ ell = F) (tg : T ⟶ Z)
-    (h₁ : k ≫ cl = tg) (h₂ : F ≫ p = tg) :
-    moduleHomRestrict M N k cl tg h₁ ψ = moduleHomRestrict M N F p tg h₂ y := by
-  subst hk hF
-  have e1 := moduleHomRestrict_homRestrict s μ cl v tg hs (by rw [← hs, ← Category.assoc, h₁]) ψ
-  have e2 := moduleHomRestrict_homRestrict ell μ p v tg hv (by rw [← hv, ← Category.assoc, h₂]) y
-  rw [← e1, ← e2, hψ]
+end Descent
 
 end AlgebraicGeometry.Space
 

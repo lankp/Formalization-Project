@@ -2,53 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjStalkGlobalSections/SheafMapIsIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.ConstructionsOfSchemes.ProjStalkGlobalSections.EventuallyBijectiveStalk
-public import SchemeTheory.ConstructionsOfSchemes.ProjSheafFunctoriality.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
+public import SchemeTheory.ConstructionsOfSchemes.ProjStalkGlobalSections.EventuallyBijectiveStalk
 
 /-!
-# The associated-sheaf morphism is an isomorphism when eventually bijective
+# Maps of graded modules bijective in large degrees induce isomorphisms of sheaves
 
-Let `S = ⨁_{n ≥ 0} 𝒮 n` be a nonnegatively graded ring and let `φ : M →ₗ[S] N` be a
-degree-preserving linear map of `ℤ`-graded `S`-modules, with `M` and `N` in the *same* universe
-as `S` (so that `associatedModuleSheaf 𝒮 𝒨 : SheafOfModules.{u} O`, matching the forced single
-universe of `AlgebraicGeometry.SheafOfModules.stalkMap`). If `φ` restricts to a bijection on
-homogeneous components in every sufficiently large degree, then
-`DCAG.AlgebraicGeometry.ProjSheafFunctoriality.associatedModuleSheafMap 𝒮 𝒨 𝒩 φ hφ : M̃ ⟶ Ñ`
-is an isomorphism of the associated sheaves. This follows from the bijectivity of
-`DCAG.AlgebraicGeometry.ProjStalkGlobalSections.bijOn_degreeZeroModuleAt_of_eventually_bijective`
-on stalks, via `AlgebraicGeometry.SheafOfModules.isIso_iff_bijective_stalkMap`.
+Let `S` be a nonnegatively graded ring and `φ : M →ₗ[S] N` a degree-preserving map of `ℤ`-graded
+modules which is bijective in all sufficiently large degrees. The morphism `M̃ ⟶ Ñ` on `Proj(S)` is
+an isomorphism.
 
 ## Main results
 
-* `stalkMap_associatedModuleSheafMap_eval`: under the identification of the stalk
-  `associatedModuleSheafStalk` with `AlgebraicGeometry.SheafOfModules.stalkObj`, the stalk map of
-  `associatedModuleSheafMap` agrees with `LocalizedModule.map` through the evaluation maps into the
-  ambient fibers.
-* `isIso_associatedModuleSheafMap_of_eventually_bijective`: if `φ` is bijective on homogeneous
-  components in all sufficiently large degrees, then `associatedModuleSheafMap 𝒮 𝒨 𝒩 φ hφ` is an
-  isomorphism.
-
-## Implementation notes
-
-The identification of `AlgebraicGeometry.SheafOfModules.stalkObj O x (associatedModuleSheaf 𝒮 𝒨)`
-with `associatedModuleSheafStalk 𝒮 𝒨 x` is definitional: both unfold to
-`colimit ((OpenNhds.inclusion x).op ⋙ (associatedModuleSheaf 𝒮 𝒨).val.presheaf)`, the former
-through `TopCat.Presheaf.stalk`, `TopCat.Presheaf.stalkFunctor` and the defining equation
-`colim.obj F = colimit F` of the colimit functor, the latter by its own definition. Likewise
-`TopCat.Presheaf.germ` and `associatedModuleSheafGerm` both unfold to
-`colimit.ι (...) (op ⟨U, hx⟩)` applied to the section, so they agree on the nose. The general
-stalk-map formula `AlgebraicGeometry.SheafOfModules.stalkMap_germ` thus composes directly with the
-germ lemmas for `associatedModuleSheafGerm`, without any intervening `eqToHom` or transport.
-
-The modules `M` and `N` lie in the universe of `S`, so that `SheafOfModules.{max u v}` becomes
-`SheafOfModules.{u}`, the only universe at which `AlgebraicGeometry.SheafOfModules.stalkMap` is
-defined.
+* `stalkMap_associatedModuleSheafMap_eval`: the value of the image of a germ under the stalk map of
+  `M̃ ⟶ Ñ` is the image of its value under the localization of `φ`.
+* `isIso_associatedModuleSheafMap_of_eventually_bijective`: if `φ` is bijective in all sufficiently
+  large degrees, the morphism `M̃ ⟶ Ñ` is an isomorphism.
 
 ## References
 
@@ -80,10 +54,8 @@ variable {S M N : Type u} {σ : Type w}
   [SetLike.GradedSMul 𝒮 𝒩]
 
 omit [Decomposition 𝒨] [Decomposition 𝒩] in
-/-- **The stalk map of `associatedModuleSheafMap` is the localization of `φ`, read through the
-evaluation maps into the ambient fibers.** Evaluating the stalk map at any stalk element and
-pushing the result into the ambient fiber of `N` agrees with applying `φ`'s localization to the
-evaluation of that element in the ambient fiber of `M`. -/
+/-- The value of the image of a germ under the stalk map of `M̃ ⟶ Ñ` is the image of its value under
+the localization of `φ`. -/
 theorem stalkMap_associatedModuleSheafMap_eval (φ : M →ₗ[S] N)
     (hφ : ∀ i (m : M), m ∈ 𝒨 i → φ m ∈ 𝒩 i) (x : ProjectiveSpectrum.top 𝒮)
     (z : associatedModuleSheafStalk 𝒮 𝒨 x) :
@@ -103,12 +75,10 @@ theorem stalkMap_associatedModuleSheafMap_eval (φ : M →ₗ[S] N)
         ((associatedModuleSheafMap 𝒮 𝒨 𝒩 φ hφ).val.app (op U) s) :=
     AlgebraicGeometry.SheafOfModules.stalkMap_germ _ x _ U hx s
   rw [hstalk, associatedModuleSheafStalkEval_germ, associatedModuleSheafStalkEval_germ]
-  rfl
+  exact associatedModuleSheafMap_val_app_apply 𝒮 𝒨 𝒩 φ hφ U s ⟨x, hx⟩
 
-/-- **Isomorphy of the associated-sheaf morphism from eventual bijectivity.** If a
-degree-preserving linear map `φ : M →ₗ[S] N` of graded `S`-modules in the same universe as
-`S` restricts to a bijection on homogeneous components in every sufficiently large degree, the
-induced morphism of associated sheaves on `Proj(S)` is an isomorphism. -/
+/-- If `φ` is bijective in all sufficiently large degrees, the morphism `M̃ ⟶ Ñ` is an isomorphism.
+-/
 theorem isIso_associatedModuleSheafMap_of_eventually_bijective
     (φ : M →ₗ[S] N) (hφ : ∀ i (m : M), m ∈ 𝒨 i → φ m ∈ 𝒩 i) {N₀ : ℤ}
     (hinj : ∀ j : ℤ, N₀ ≤ j → ∀ m : M, m ∈ 𝒨 j → φ m = 0 → m = 0)

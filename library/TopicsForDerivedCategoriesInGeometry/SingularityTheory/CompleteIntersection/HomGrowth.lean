@@ -5,9 +5,50 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Quotients.AlgebraicQuotient
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ResidualSpaceExistence
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.LocalOnSource.SchemeCoverings
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.MemberSiteDatumSheaf
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.PullbackComparison
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.SingleMorphismHomDescent
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupFlatBaseChange
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupRelativeProj
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjProper
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.RestrictionComparison
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.EquivalenceRelationGroupoid
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.GroupoidRestriction.Restrict
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Quotients.ChartRelation
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SubalgebraChartSections
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportFlatPullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AlgebraSheafChartCartesian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AlgebraSheafRingSheaf
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartPushBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionCoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeRestrictionIdChart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackFlatExact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiModulePullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportMonoEpi
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringBaseChange
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.FppfCoverings
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDiagonalEquivalence
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedLocallyFreeComplexes.Defs
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedLocallyFreeComplexes.FiniteLocallyFreeBiproduct
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ComparisonAffine
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentComplex.LocallyFiniteCohomology
 public import Preliminaries.CommutativeAlgebra.PolynomialGrowth.RealConstants
+public import Preliminaries.CommutativeAlgebra.TensorProduct.BaseRingAddEquiv
 public import Preliminaries.ModulesOnSites.HalveGradedModule
+public import Preliminaries.ModulesOnSites.Spaces.FiniteLocallyFreeSiteComparison
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.SymmetricAlgebraGrowth
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.BaseChangeCompAlgebra
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjSituation.BaseChangeComposition
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleCoveringFpqc
+public import SchemeTheory.Descent.Modules.FiniteLocallyFreeDescent.Fpqc
+public import SchemeTheory.GroupoidSchemes.QuotientSheaf.BigSitePullbackSquare
+public import SchemeTheory.MoreOnFlatness.WeaklyAssociatedTensorPullback
+public import SchemeTheory.MorphismsOfSchemes.Affine.RelativeSpecCriterion
+public import SchemeTheory.MorphismsOfSchemes.RelativeSpecOpenRestriction.GeneralBaseChange
+public import SchemeTheory.Schemes.PullbackSections.Stalk
 public import SchemeTheory.Varieties.TwistedSheaf.Dimension
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.HomDimensionBound
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SheafExtFiniteType
@@ -65,17 +106,21 @@ theorem exists_isBigO_finrank_cohomologyOverField_sheafExt :
         (cohomologyOverField k f (sheafExtModule E F (2 * m + e)) p) : ℝ)) =O[atTop]
           fun m : ℕ ↦ (m : ℝ) ^ N := by
   have := isCoherent_hochschildSheaf f
-  have : (hochschildSheaf f).IsQuasicoherent := isQuasicoherent_of_isCoherent _
+  have : (hochschildSheaf f).IsQuasicoherent := SheafOfModules.isQuasicoherent_of_isCoherent _
   have : (hochschildSheaf f).IsFiniteType :=
     (DCAG.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent _).2
   obtain ⟨N, hN⟩ :=
     exists_isBigO_finrank_cohomologyOverField_piece_symmetricAlgebra k f (hochschildSheaf f)
   have := isFiniteType_sheafExtGradedModule f E F hE hF h
-  exact ⟨N, fun p e ↦
-    have (n : ℤ) : (((sheafExtGradedModule f E F hE hF).halve e).piece n).IsQuasicoherent :=
-      isQuasicoherent_sheafExtGradedModule_piece f E F hE hF (2 * n + e)
-    have := (sheafExtGradedModule f E F hE hF).isFiniteType_halve e
-    hN ((sheafExtGradedModule f E F hE hF).halve e) p⟩
+  refine ⟨N, fun p e ↦ ?_⟩
+  have (n : ℤ) : (((sheafExtGradedModule f E F hE hF).halve e).piece n).IsQuasicoherent := by
+    rw [SheafOfModules.GradedModule.halve_piece]
+    exact isQuasicoherent_sheafExtGradedModule_piece f E F hE hF (2 * n + e)
+  have := (sheafExtGradedModule f E F hE hF).isFiniteType_halve e
+  exact (hN ((sheafExtGradedModule f E F hE hF).halve e) p).congr_left fun m ↦
+    congrArg (fun M ↦ (Module.finrank k (cohomologyOverField k f M p) : ℝ))
+      ((SheafOfModules.GradedModule.halve_piece _ e m).trans
+        (sheafExtGradedModule_piece f E F hE hF (2 * m + e)))
 
 include hE hF h in
 /-- **Theorem 5.5** (`thm:global_growth`).  Let $X$ be a proper scheme over a field $k$ and $E, F

@@ -2,17 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/KFlatRepresentative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.KFlat.Basic
-public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.FlatResolution
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Termwise
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # One-sided Tor amplitude and K-flat representatives
@@ -29,34 +24,6 @@ complex of flat modules concentrated in degrees at least `a`. This is Stacks 0BY
   equivalence for an arbitrary certified derived tensor bifunctor. The endpoint above is this
   helper instantiated at the canonical bifunctor.
 
-## Implementation notes
-
-Tor amplitude in `[a, ∞]` is spelled out directly as the vanishing, below `a`, of the cohomology
-of `K ⊗ᴸ M[0]` for every module `M`; there is no interval to hand to
-`DCAG.TorAmplitude.HasTorAmplitude` of Stacks 0652, which is indexed by a finite `[a, b]`.
-
-The argument is carried out for an arbitrary
-`CochainComplex.DerivedTensor.DerivedTensorProduct R`, the certified bifunctor of Stacks 064M and
-0BYI, rather than for the certified triple of Stacks 0652. The reason is that 0652's certificate
-constrains the bifunctor only through its comparison with *termwise* tensoring by a module, and
-that comparison is known to be invertible only at a K-projective complex or at a complex which is
-bounded **above** with flat terms
-(`DCAG.TorAmplitude.isIso_comparison_app_of_isKProjective` and
-`isIso_comparison_app_of_flat`). The representative produced here is bounded **below**, so neither
-applies. A `DerivedTensorProduct` instead carries a comparison at every pair of K-flat complexes,
-which is exactly what the representative supplies; the module in the second variable is resolved
-by a bounded above complex of projectives, which is K-flat, and K-flatness of the representative
-is what lets that resolution be undone again.
-
-Everything is stated over `CochainComplex.KFlat`, which since the collapse of the former
-`DerivedTensorProduct.comparison` is itself stated over `CochainComplex.KFlat`, as are the
-Tor-amplitude layer's own K-flat helpers, so the whole argument lives at a single universe. The
-`KFlatLarge` onto it is the two-universe predicate itself, so no transport across
-`CochainComplex.KFlat`, which is that predicate itself.
-
-`tensorSingleIso` below is the value at a single complex of
-`DCAG.Homology.TorAmplitude.Comparison.termwiseTensorSingleIso`.
-
 ## References
 
 * [Stacks Project, Tag 0BYL](https://stacks.math.columbia.edu/tag/0BYL)
@@ -70,20 +37,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-set_option backward.isDefEq.respectTransparency false
-
 variable {R : Type u} [CommRing R]
-
-/-! ### Termwise tensoring versus tensoring with a module in degree zero -/
-
-/-- Termwise tensoring by `M` is naturally isomorphic to the total tensor product with `M`
-placed in cohomological degree `0`. -/
-private noncomputable def tensorSingleIso (M : ModuleCat.{u} R)
-    (K : CochainComplex (ModuleCat.{u} R) ℤ) :
-    DCAG.TorAmplitude.Termwise.tensorComplex K M ≅
-      (tensorRight ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M)).obj K :=
-  letI := tensorSingleInclusion_isIso (R := R) M K
-  asIso (tensorSingleInclusion M K)
 
 /-! ### Computing the derived tensor product at a K-flat complex -/
 
@@ -118,10 +72,10 @@ private theorem isZero_derivedTensor_iff_termwise_of_kFlat
         ((T.tensor.mapIso e).app _ ≪≫ ((T.tensor.obj (DerivedCategory.Q.obj E)).mapIso eP).symm ≪≫
           T.comparison E P hE hPKF) ≪≫
       (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) i).app ((tensorLeft E).obj P) ≪≫
-      asIso (HomologicalComplex.homologyMap ((tensorLeft E).map π) i) ≪≫
+      isoOfQuasiIsoAt ((tensorLeft E).map π) i ≪≫
       ((HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) i).mapIso
-        (tensorSingleIso M E)).symm
-  exact ⟨fun h => h.of_iso iso.symm, fun h => h.of_iso iso⟩
+        ((termwiseTensorSingleIso M).app E)).symm
+  exact ⟨fun h ↦ h.of_iso iso.symm, fun h ↦ h.of_iso iso⟩
 
 /-! ### Stacks 0BYL -/
 
@@ -211,16 +165,7 @@ private theorem kFlat_truncGE (E : CochainComplex (ModuleCat.{u} R) ℤ)
   exact KFlatTwoOutOfThree.kFlat_X₃ S hS hf (CochainComplex.KFlat.kFlat_of_flat S.X₁ a) hE
 
 /-- An object `K` of `D(R)` has Tor amplitude in `[a, ∞]` if and only if it is represented by a
-K-flat complex of flat modules concentrated in degrees at least `a`.
-
-This is the helper quantified over an *arbitrary* certified derived tensor bifunctor `T` in the
-sense of Stacks 064M, and it is **not** the Stacks 0BYL endpoint: a statement of the form
-`∀ T, P T` does not assert `P` of the canonical derived tensor product. The endpoint is
-`DCAG.TorAmplitude.hasTorAmplitudeAbove_iff_exists_kFlat_flat_representative_canonical`,
-which instantiates this helper at
-`CochainComplex.DerivedTensor.canonicalDerivedTensorProduct` (Stacks 0BYI).
-
-See the module docstring for why the certified triple of Stacks 0652 is not used here. -/
+K-flat complex of flat modules concentrated in degrees at least `a`. -/
 public theorem hasTorAmplitudeAbove_iff_exists_kFlat_flat_representative
     (T : CochainComplex.DerivedTensor.DerivedTensorProduct R)
     (K : DerivedCategory (ModuleCat.{u} R)) (a : ℤ) :
@@ -247,7 +192,7 @@ public theorem hasTorAmplitudeAbove_iff_exists_kFlat_flat_representative
       intro M i hi
       exact (isZero_derivedTensor_iff_termwise_of_kFlat T K P hP e M i).mp (h M i hi)
     have : Module.Flat R (P.opcycles a) :=
-      flat_opcycles_of_termwise_vanishing P a (fun M => ht M (a - 1) (by omega))
+      flat_opcycles_of_termwise_vanishing P a (fun M ↦ ht M (a - 1) (by lia))
     have : P.IsGE a := isGE_of_termwise_vanishing P a ht
     exact ⟨P.truncGE a, kFlat_truncGE P hP a, flat_truncGE P a, inferInstance,
       ⟨e ≪≫ asIso (DerivedCategory.Q.map (P.πTruncGE a))⟩⟩
@@ -255,19 +200,11 @@ public theorem hasTorAmplitudeAbove_iff_exists_kFlat_flat_representative
     exact (isZero_derivedTensor_iff_termwise_of_kFlat T K E hE e M i).mpr
       (isZero_termwise_homology_of_isStrictlyGE E a M i hi)
 
-/-- **Stacks 0BYL.** An object `K` of `D(R)` has Tor amplitude in `[a, ∞]` — that is, the derived
+/-- Stacks 0BYL. An object `K` of `D(R)` has Tor amplitude in `[a, ∞]` — that is, the derived
 tensor product of `K` with any module `M` placed in cohomological degree zero has vanishing
 cohomology in all degrees below `a` — if and only if `K` is represented by a K-flat complex of
-flat modules concentrated in degrees at least `a`.
-
-The derived tensor product here is *the* canonical one,
-`CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R` of Stacks 0BYI, so the statement
-is an assertion about a specific bifunctor rather than a claim quantified over certificates.
-It is obtained by instantiating
-`DCAG.TorAmplitude.hasTorAmplitudeAbove_iff_exists_kFlat_flat_representative`, which
-proves the equivalence for an arbitrary certified derived tensor bifunctor, at that canonical
-choice. -/
-@[stacks 0BYL, sga "4 XVII 4.1.9" "ring case, one-sided"]
+flat modules concentrated in degrees at least `a`. See also [SGA, 4 XVII 4.1.9]. -/
+@[stacks 0BYL]
 public theorem hasTorAmplitudeAbove_iff_exists_kFlat_flat_representative_canonical
     (K : DerivedCategory (ModuleCat.{u} R)) (a : ℤ) :
     (∀ (M : ModuleCat.{u} R) (i : ℤ), i < a →

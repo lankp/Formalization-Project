@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.PerfectComposition
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.PerfectMorphism
 public import TopicsForDerivedCategoriesInGeometry.Duality.TorLocus.CompactificationSquares
 public import TopicsForDerivedCategoriesInGeometry.Duality.TorLocus.EtaleLocallyProjective
 
@@ -51,7 +51,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -60,11 +59,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 type to a Noetherian algebraic space, has finite Tor-dimension. -/
 theorem hasFiniteTorDimension_comp_of_isEtale {U V Y : AlgebraicSpaces B S hS} (s : U ⟶ V)
     (k : V ⟶ Y) (hs : Space.IsEtale B S hS s.hom) (hYN :
-      Space.IsNoetherian B S hS B.contains_terminal Y.1)
+      Space.IsNoetherian B S hS Y.1)
     (hkf : IsLocallyOfFiniteType B S hS k.hom) (hk : HasFiniteTorDimension k) :
     HasFiniteTorDimension (s ≫ k) :=
-  hasFiniteTorDimension_of_isPerfect _ (isPerfect_comp B S hS
-    (perfect_isEtaleLocalOnSourceAndTarget inferInstance) U.2 V.2 Y.2 _ _
+  hasFiniteTorDimension_of_isPerfect _ (isPerfect_comp B S hS U.2 V.2 Y.2 _ _
     (isPerfect_of_isFlat_of_isLocallyOfFinitePresentation s (isFlat_of_isEtale B S hS hs)
       (isLocallyOfFinitePresentation_of_isEtale B S hS hs))
     (isPerfect_of_hasFiniteTorDimension k hYN hkf hk))
@@ -72,8 +70,8 @@ theorem hasFiniteTorDimension_comp_of_isEtale {U V Y : AlgebraicSpaces B S hS} (
 variable {V W₀ W X Y Z X₂ X₁ : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z}
   {v : Y ⟶ Z} {g' : X₂ ⟶ X₁} {q : X₁ ⟶ Z} {q' : X₂ ⟶ X} {i₀ : V ⟶ X₂}
   (sq : IsPullback u f g v) (hg : IsQcqsHom g) (hgp : Space.IsProper B S hS g.hom)
-  (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
-  (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
+  (hZN : Space.IsNoetherian B S hS Z.1)
+  (hYN : Space.IsNoetherian B S hS Y.1)
   (hvf : Space.IsFlat B S hS v.hom) (ι : W₀ ⟶ W) (hι : Space.IsOpenImmersion B S hS ι.hom)
   (hιf : HasFiniteTorDimension (ι ≫ f))
   (hc : g' ≫ q = q' ≫ g) (sqV : IsPullback i₀ (𝟙 V) g' (i₀ ≫ g'))

@@ -2,82 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FinitePresentationChartRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ElementaryEtaleNeighborhood
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FinitePresentationChartSections
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.FlatModuleLocusOpen
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.FlatLocusGeometricPoint
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionSections
-public import Preliminaries.CohomologyOfSheaves.FinitePresentationDegreeMinusOne
-public import Preliminaries.MoreOnAlgebra.FinitePresentation.Transport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeModuleSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingNoetherian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalk
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
+public import Preliminaries.CohomologyOfSheaves.FinitePresentation
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.FiniteType
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.VanishingCohomology
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import Preliminaries.SheavesOfModules.Divisors.IdealSheafSections.DualBasisOne
+public import SchemeTheory.Descent.LocalProperties.CohenMacaulay
+public import SchemeTheory.LimitsOfSchemes.TopDegreeFiniteType.Basic
+public import SchemeTheory.MoreOnMorphisms.FibreStalk
+public import SchemeTheory.MoreOnMorphisms.Fibres
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 public import SchemeTheory.PropertiesOfSchemes.FinitePresentationFromAffine
 
 /-!
-# The chartwise reading of finite presentation, from the reading on the site
+# Finite presentation of the restriction of a module to a scheme chart
 
-Finite presentation of a module on an algebraic space is recorded in this tree twice: on the
-small étale site, as `SheafOfModules.IsFinitePresentationOnSite`, the categorical form of
-Stacks 03DL (7); and *chartwise*, as `AlgebraicGeometry.Space.IsFinitePresentationOnCharts`, a
-property of the restriction `AlgebraicGeometry.Space.restrictToChart` of the module to every
-étale scheme chart.  The chartwise form is what the scheme-level results consume, and nothing in
-the tree passed from the site form to it.  This file supplies that passage, for a quasi-coherent
-module and at **every** étale scheme chart.
+The restriction to an étale scheme chart of a quasi-coherent module of finite presentation on an
+algebraic space is of finite presentation (Stacks 03DL (7), Stacks 01XZ).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.moduleFinitePresentation_sections_chartRestrictionSheaf`: the sections
-  of the chart restriction over an affine Zariski open of the chart's scheme form a finitely
-  presented module over the functions on that open.
-* `AlgebraicGeometry.Space.isFinitePresentation_restrictToChart`: the restriction of a
-  quasi-coherent module of finite presentation on the small étale site to an étale scheme chart
-  is **of finite presentation** on the Zariski site of that chart's scheme.
-
-## Implementation notes
-
-The passage is not formal: the chartwise condition is Zariski-local on the chart's scheme while
-finite presentation on the site is local in the étale topology.  It is assembled from three
-library statements, and it avoids any étale-to-Zariski descent of the *sheaf* condition — in
-particular it does not need the half of Stacks 08HD which the implementation notes of
-`library/SchemeTheory/Descent/AssociatedModule/SmallEtaleFiniteType.lean` record as
-open.  This is the route that
-`AlgebraicGeometry.Space.isFiniteType_restrictToChart` takes for finite type:
-
-* the chart restriction needs no sheafification
-  (`AlgebraicGeometry.Space.restrictToChartIsoChartRestrictionSheaf`) and its sections over a
-  Zariski open `V` of the chart's scheme are the sections of the module over the étale chart
-  that `V` cuts out (`AlgebraicGeometry.Space.chartRestrictionSheaf_obj`, which holds by `rfl`),
-  the scalars being carried along `AlgebraicGeometry.Scheme.Opens.topIso`;
-* for `V` affine that étale chart is affine, and the sections of a quasi-coherent module of
-  finite presentation over an affine étale chart form a finitely presented module over the
-  functions on it, which is
-  `AlgebraicGeometry.Space.module_finitePresentation_sections_of_isFinitePresentationOnSite` —
-  this is where the faithfully flat descent happens, and it is the one step with content;
-* a quasi-coherent module on a scheme whose sections over the members of an affine open covering
-  are finitely presented is of finite presentation, which is (5) ⇒ (3) of Stacks 01XZ,
-  `DCAG.AlgebraicGeometry.FinitePresentationLocal.isFinitePresentation_of_affineCover`.
-
-**Why the change of scalars needs an isomorphism and not just a surjection.**  For finite type
-the corresponding step transports `Module.Finite` across the semilinear surjection `ULift.up`,
-and restriction of scalars along a surjective ring map preserves `Module.Finite`.  It does *not*
-preserve `Module.FinitePresentation`, which also needs the kernel of the surjection to be
-finitely generated.  What is used here instead is that the comparison
-`AlgebraicGeometry.Space.chartRestrictionRingHom` is, at a Zariski open `V`, the inverse of
-`AlgebraicGeometry.Scheme.Opens.topIso` on the nose, hence an *isomorphism*, so
-`finitePresentation_of_ringEquiv` of
-`library/Preliminaries/MoreOnAlgebra/FinitePresentation/Transport.lean` applies to the
-`topIso`-semilinear
-additive equivalence `ULift.up`.
-
-The covering of the chart's scheme is the family of all of its affine opens,
-`AlgebraicGeometry.iSup_affineOpens_eq_top`; no quasi-compactness is needed, the criterion of
-Stacks 01XZ taking an arbitrary affine open covering.
-
-No declaration here carries a `stacks` tag.  This is the chartwise reading of a hypothesis — an
-input to the tags that consume `AlgebraicGeometry.Space.restrictToChart`, among them Stacks 0CVZ,
-Stacks 05WV and Stacks 0DLR — and not an assertion of any tag of its own.  In particular it is
-*not* Stacks 060Q, which is about local projectivity and is proved in
-`StacksFrontier/AlgebraicGeometry/Spaces/LocallyProjectiveEtaleChart.lean`.
+* `AlgebraicGeometry.Space.moduleFinitePresentation_sections_chartRestrictionSheaf`: its sections
+  over an affine open of the chart are finitely presented.
+* `AlgebraicGeometry.Space.isFinitePresentation_restrictToChart`: it is of finite presentation.
 
 ## References
 
@@ -97,14 +79,9 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
-/-- **The sections of the chart restriction over an affine Zariski open of the chart's scheme
-form a finitely presented module.**  They are the sections of the module over the étale chart
-that open cuts out, which is an affine chart, and over an affine chart the sections of a
-quasi-coherent module of finite presentation form a finitely presented module over the functions
-on the chart.
-
-The scalars of the two readings differ by `AlgebraicGeometry.Scheme.Opens.topIso`, along which
-`ULift.up` is a semilinear additive equivalence. -/
+/-- Let `M` be a quasi-coherent module of finite presentation on `X` and `A` an étale scheme chart.
+The sections of the restriction of `M` to `A` over an affine open `V` form a finitely presented
+module over the functions on `V`. -/
 theorem moduleFinitePresentation_sections_chartRestrictionSheaf
     (M : Modules.{u, u} B S hS X.1 X.2) (hqc : M.IsQuasicoherentOnSite)
     (hfp : SheafOfModules.IsFinitePresentationOnSite M)
@@ -118,24 +95,19 @@ theorem moduleFinitePresentation_sections_chartRestrictionSheaf
       (M.val.obj (Opposite.op ((chartOpens B S hS A).obj V.1)) : Type u) :=
     module_finitePresentation_sections_of_isFinitePresentationOnSite M hqc hfp
       ((chartOpens B S hS A).obj V.1) V.2
-  refine finitePresentation_of_ringEquiv _ _ V.1.topIso.commRingCatIsoToRingEquiv _ _
-    ({ toFun := fun m => ULift.up m
-       invFun := fun y => y.down
-       left_inv := fun _ => rfl
-       right_inv := fun _ => rfl
-       map_add' := fun _ _ => rfl } :
+  refine Module.FinitePresentation.of_ringEquiv _ _ V.1.topIso.commRingCatIsoToRingEquiv _ _
+    ({ toFun := fun m ↦ ULift.up m
+       invFun := fun y ↦ y.down
+       left_inv := fun _ ↦ rfl
+       right_inv := fun _ ↦ rfl
+       map_add' := fun _ _ ↦ rfl } :
       (M.val.obj (Opposite.op ((chartOpens B S hS A).obj V.1)) : Type u) ≃+
         (Γ(chartRestrictionSheaf B S hS X M A, V.1) : Type u))
-    (fun r m => congrArg ULift.up (congrArg (fun y => y • m)
+    (fun r m ↦ congrArg ULift.up (congrArg (fun y ↦ y • m)
       (ConcreteCategory.congr_hom V.1.topIso.hom_inv_id r).symm)) ‹_›
 
-/-- **The restriction to an étale scheme chart of a quasi-coherent module of finite presentation
-on the small étale site is of finite presentation** on the Zariski site of the chart's scheme.
-
-The restriction needs no sheafification, so it is
-`AlgebraicGeometry.Space.chartRestrictionSheaf`, which is quasi-coherent and whose sections over
-every affine open of the chart's scheme are finitely presented; (5) ⇒ (3) of Stacks 01XZ
-concludes. -/
+/-- The restriction to an étale scheme chart of a quasi-coherent module of finite presentation is of
+finite presentation. -/
 theorem isFinitePresentation_restrictToChart (M : Modules.{u, u} B S hS X.1 X.2)
     (hqc : M.IsQuasicoherentOnSite) (hfp : SheafOfModules.IsFinitePresentationOnSite M)
     (A : SmallEtale B S hS X.1) :
@@ -144,12 +116,10 @@ theorem isFinitePresentation_restrictToChart (M : Modules.{u, u} B S hS X.1 X.2)
     isQuasicoherent_chartRestrictionSheaf B S hS X M hqc A
   refine SheafOfModules.IsFinitePresentation.of_iso
     (DCAG.AlgebraicGeometry.FinitePresentationLocal.isFinitePresentation_of_affineCover
-      (chartRestrictionSheaf B S hS X M A) (fun V : (chartScheme A).affineOpens => V.1)
+      (chartRestrictionSheaf B S hS X M A) (fun V : (chartScheme A).affineOpens ↦ V.1)
       (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top (chartScheme A)))
-      (fun V => V.2)
-      (fun V => moduleFinitePresentation_sections_chartRestrictionSheaf B S hS X M hqc hfp A V))
+      (fun V ↦ V.2)
+      (fun V ↦ moduleFinitePresentation_sections_chartRestrictionSheaf B S hS X M hqc hfp A V))
     (restrictToChartIsoChartRestrictionSheaf B S hS X M A).symm
 
 end AlgebraicGeometry.Space
-
-end

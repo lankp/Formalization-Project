@@ -2,40 +2,69 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Equidimensional/FlatLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.KrullDimension.NonZeroDivisors
-public import Preliminaries.CommutativeAlgebra.Catenary.Basic
-public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Preliminaries.Topology.Dimension.Equidimensional
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Algebra.Order.Star.Int
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.RingTheory.KrullDimension.NonZeroDivisors
+
+/-!
+# The coheight of a prime is the dimension of its quotient
+
+## Main results
+
+* `PrimeSpectrum.coheight_eq_ringKrullDim_quotient`: the coheight of `P` is the Krull dimension of
+  `R ⧸ P`.
+-/
 
 @[expose] public section
 
-/-!
-# Stacks Tag 0AW4 (Lemma 15.111.3)
-
-Let `A → B` be a flat local map of Noetherian local rings with `B` catenary and
-`Spec(B)` equidimensional. Then (1) `Spec(B / pB)` is equidimensional for every
-prime `p ⊆ A`, and (2) `A` is catenary and `Spec(A)` is equidimensional.
-
-## Proof outline
-
-Catenarity of `Spec B` makes `coheight` drop by exactly one along covering pairs, and with
-equidimensionality this gives `height Q + coheight Q = dim B` for every prime `Q` of `B`. A prime
-`Q` minimal over `pB` lies over `p` by going down, and has `height Q = height p` by the height
-formula for flat maps (`Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown`), which gives (1).
-Comparing the height formula at the closed points for `A → B` and for `A ⧸ p → B ⧸ pB` gives
-`height p + dim (A ⧸ p) = dim A`; applied to `A ⧸ p` this shows `p ↦ dim (A ⧸ p)` is a dimension
-function, so `A` is catenary (Stacks 02IA), and applied to minimal primes that `A` is
-equidimensional.
--/
-
-/-- The coheight of a prime `P` equals the Krull dimension of the quotient
-`R ⧸ P`. -/
-lemma coheight_eq_ringKrullDim_quotient {R : Type*} [CommRing R] (P : PrimeSpectrum R) :
+/-- The coheight of a prime `P` is the Krull dimension of `R ⧸ P`. -/
+lemma PrimeSpectrum.coheight_eq_ringKrullDim_quotient {R : Type*} [CommRing R]
+    (P : PrimeSpectrum R) :
     (Order.coheight P : WithBot ℕ∞) = ringKrullDim (R ⧸ P.asIdeal) := by
-  rw [ringKrullDim_quotient, Order.coheight_eq_krullDim_Ici]
-  rfl
+  rw [Order.coheight_eq_krullDim_Ici]
+  exact (ringKrullDim_quotient _).symm

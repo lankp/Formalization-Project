@@ -2,58 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/Artinian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.FGModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Injective
-public import Mathlib.Algebra.Category.ModuleCat.Subobject
-public import Mathlib.CategoryTheory.Limits.Preserves.Finite
-public import Mathlib.LinearAlgebra.BilinearMap
-public import Mathlib.LinearAlgebra.Dual.Defs
-public import Mathlib.LinearAlgebra.Isomorphisms
-public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Localization
+public import Mathlib.Algebra.Category.ModuleCat.Products
+public import Mathlib.Algebra.Polynomial.Module.TensorProduct
+public import Mathlib.RingTheory.Congruence.Hom
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
+public import Mathlib.RingTheory.LocalProperties.Reduced
+public import Preliminaries.MoreOnAlgebra.Module.Injective.Polynomial
 public import Mathlib.RingTheory.HopkinsLevitzki
-public import Mathlib.RingTheory.Length
-public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-public import Mathlib.RingTheory.SimpleModule.Basic
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Basic.Existence
-public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Basic.IndecomposableInjective
-public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Basic.DirectSumDecomposition
+public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Existence
 
 /-!
 # Matlis duality over an Artinian local ring
 
-Let `R` be an Artinian local ring with residue field `κ`, and let `E` be an injective hull of `κ`
-as an `R`-module.  Taking `R`-linear maps into `E` is an exact, length-preserving duality on
-finite `R`-modules: the length of `Hom_R(M, E)` equals the length of `M`, the hull `E` itself is a
-finite `R`-module, every finite module is canonically identified with its double `E`-dual, and the
-scalar action identifies `R` with `End_R(E)`.  Packaged categorically, `Hom_R(-, E)` is an
-anti-equivalence of the category of finitely generated `R`-modules with itself which preserves
-finite limits and finite colimits.
-
-Throughout, the maximal ideal and residue field of `R` are Mathlib's `IsLocalRing.maximalIdeal R`
-and `IsLocalRing.ResidueField R`, and the injective hull is presented by the chosen essential
-monomorphism `i : κ ⟶ E` in `ModuleCat R`.
+Let `R` be an Artinian local ring and `E` an injective hull of its residue field. Then
+`M ↦ Hom(M, E)` preserves the length of finite modules, every finite module is isomorphic to its
+double dual, and `R` is the endomorphism ring of `E`.
 
 ## Main results
 
-* `Dualizing.length_linearMap_eq` — taking linear maps into `E` preserves the length of a finite
-  module.
-* `Dualizing.finite_of_isInjectiveHull_residueField` — `E` is a finite `R`-module.
-* `Dualizing.evaluation_bijective_of_isInjectiveHull` — a finite module is canonically identified
-  with its double `E`-dual.
-* `Dualizing.algebraMap_end_bijective_of_isInjectiveHull` — the canonical map `R → End_R(E)` is
-  bijective.
+* `Dualizing.length_linearMap_eq`: the length of `Hom(M, E)` is the length of `M`.
+* `Dualizing.finite_of_isInjectiveHull_residueField`: the module `E` is finite.
+* `Dualizing.evaluation_bijective_of_isInjectiveHull`: the map `M ⟶ Hom(Hom(M, E), E)` is bijective.
+* `Dualizing.algebraMap_end_bijective_of_isInjectiveHull`: the map `R ⟶ End(E)` is bijective.
 
 ## References
 
 * [Stacks Project, Tag 08YX](https://stacks.math.columbia.edu/tag/08YX)
 * [Stacks Project, Tag 08YY](https://stacks.math.columbia.edu/tag/08YY)
-* [Stacks Project, Tag 08YZ](https://stacks.math.columbia.edu/tag/08YZ)
 -/
 
 @[expose] public section
@@ -64,19 +46,27 @@ universe u v
 
 namespace Dualizing
 
-/-- Under the order isomorphism between subobjects of a module and its submodules, the subobject
-of a monomorphism corresponds to the range of that monomorphism. -/
-public lemma subobjectModule_mk_eq_range {R : Type u} [Ring R] {M N : ModuleCat.{v} R}
+/-- The submodule given by the subobject of a monomorphism is the range of the monomorphism. -/
+lemma subobjectModule_mk_eq_range {R : Type u} [Ring R] {M N : ModuleCat.{v} R}
     (i : M ⟶ N) [Mono i] :
     ModuleCat.subobjectModule N (Subobject.mk i) = LinearMap.range i.hom := by
   change LinearMap.range ((Subobject.mk i).arrow.hom) = LinearMap.range i.hom
-  have h := congrArg (fun f => LinearMap.range f.hom)
+  have h := congrArg (fun f ↦ LinearMap.range f.hom)
     (Subobject.underlyingIso_hom_comp_eq_mk i)
   rw [← h]
   change (i.hom ∘ₗ (Subobject.underlyingIso i).hom.hom).range = i.hom.range
   exact (Subobject.underlyingIso i).toLinearEquiv.range_comp i.hom
 
-/-- The linear map underlying the chosen monomorphism from the residue field is injective. -/
+/-- Let `i : M ⟶ E` be an injective hull. A nonzero submodule of `E` meets the range of `i`. -/
+theorem inf_range_ne_bot_of_isInjectiveHull {R : Type u} [Ring R] {M E : ModuleCat.{v} R}
+    {i : M ⟶ E} [Mono i] (hi : Module.IsInjectiveHull i) (N : Submodule R E) (hN : N ≠ ⊥) :
+    N ⊓ LinearMap.range i.hom ≠ ⊥ := by
+  let e := ModuleCat.subobjectModule E
+  refine fun h ↦ hi.2 (e.symm N) (fun h' ↦ hN ((e.symm_apply_eq.mp h').trans e.map_bot))
+    (e.injective ?_)
+  rw [e.map_inf, e.map_bot, e.apply_symm_apply, ← h, ← subobjectModule_mk_eq_range i]
+
+/-- A monomorphism from the residue field is injective. -/
 private lemma hom_injective {R : Type u} [CommRing R] [IsLocalRing R] {E : Type u}
     [AddCommGroup E] [Module R E]
     (i : ModuleCat.of R (IsLocalRing.ResidueField R) ⟶ ModuleCat.of R E) [Mono i] :
@@ -90,25 +80,12 @@ variable (E : Type u) [AddCommGroup E] [Module R E]
 variable (i : ModuleCat.of R (IsLocalRing.ResidueField R) ⟶ ModuleCat.of R E) [Mono i]
 
 omit [IsArtinianRing R] in
-private lemma essential_range (hi : Module.IsInjectiveHull i)
-    (N : Submodule R E) (hN : N ≠ ⊥) : N ⊓ LinearMap.range i.hom ≠ ⊥ := by
-  let e := ModuleCat.subobjectModule (ModuleCat.of R E)
-  have hS : e.symm N ≠ ⊥ := fun h => hN (by rw [← e.apply_symm_apply N, h, e.map_bot])
-  have h := hi.2 (e.symm N) hS
-  intro hz
-  apply h
-  apply e.injective
-  rw [e.map_inf, e.map_bot, e.apply_symm_apply]
-  change N ⊓ (ModuleCat.subobjectModule (ModuleCat.of R E)) (Subobject.mk i) = ⊥
-  rw [subobjectModule_mk_eq_range i]
-  exact hz
-
-omit [IsArtinianRing R] in
 private lemma residueField_isSimpleModule :
     IsSimpleModule R (IsLocalRing.ResidueField R) :=
   (isSimpleModule_iff_isCoatom).2
     (Ideal.isMaximal_def.mp (IsLocalRing.maximalIdeal.isMaximal R))
 
+/-- The residue field is isomorphic to its image in `E`. -/
 private noncomputable def residueRangeEquiv :
     IsLocalRing.ResidueField R ≃ₗ[R] LinearMap.range i.hom :=
   LinearEquiv.ofInjective i.hom (hom_injective i)
@@ -136,11 +113,12 @@ private lemma range_le_hull (hi : Module.IsInjectiveHull i)
     isSimpleModule_iff_isAtom.mp (range_isSimpleModule_of_ne_zero R f hf)
   have hiatom : IsAtom (LinearMap.range i.hom) :=
     isSimpleModule_iff_isAtom.mp (range_isSimpleModule R E i)
-  have hmeet := essential_range R E i hi (LinearMap.range f)
-    (fun h => hf (LinearMap.range_eq_bot.mp h))
+  have hmeet := inf_range_ne_bot_of_isInjectiveHull hi (LinearMap.range f)
+    (fun h ↦ hf (LinearMap.range_eq_bot.mp h))
   exact le_of_eq (((hfatom.le_iff_eq hmeet).mp inf_le_left).symm.trans
     ((hiatom.le_iff_eq hmeet).mp inf_le_right))
 
+/-- Evaluation at `1` of endomorphisms of the residue field. -/
 private noncomputable def endEvalOne :
     (IsLocalRing.ResidueField R →ₗ[R] IsLocalRing.ResidueField R) →ₗ[R]
       IsLocalRing.ResidueField R where
@@ -157,7 +135,7 @@ private lemma endEvalOne_bijective : Function.Bijective (endEvalOne R) := by
     have hx : IsLocalRing.residue R r = r • (1 : IsLocalRing.ResidueField R) := by
       simp [Algebra.smul_def, IsLocalRing.ResidueField.algebraMap_eq]
     rw [hx, map_smul, map_smul]
-    exact congrArg (fun y : IsLocalRing.ResidueField R => r • y) h
+    exact congrArg (fun y : IsLocalRing.ResidueField R ↦ r • y) h
   · intro x
     exact ⟨LinearMap.mulLeft R x, by simp [endEvalOne]⟩
 
@@ -170,11 +148,11 @@ private lemma compRight_hull_bijective (hi : Module.IsInjectiveHull i) :
   constructor
   · intro f g h
     ext x
-    exact hom_injective i (congrArg (fun q : IsLocalRing.ResidueField R →ₗ[R] E => q x) h)
+    exact hom_injective i (congrArg (fun q : IsLocalRing.ResidueField R →ₗ[R] E ↦ q x) h)
   · intro f
     let c : IsLocalRing.ResidueField R →ₗ[R] LinearMap.range i.hom :=
       f.codRestrict (LinearMap.range i.hom)
-        (fun x => range_le_hull R E i hi f (LinearMap.mem_range_self f x))
+        (fun x ↦ range_le_hull R E i hi f (LinearMap.mem_range_self f x))
     let g : IsLocalRing.ResidueField R →ₗ[R] IsLocalRing.ResidueField R :=
       (residueRangeEquiv R E i).symm.toLinearMap.comp c
     refine ⟨g, ?_⟩
@@ -247,7 +225,7 @@ private lemma length_hom_eq_add (hi : Module.IsInjectiveHull i)
         simpa [g, LinearMap.lcomp_apply'] using ha
       have hker : N ≤ LinearMap.ker a := by
         intro x hx
-        have hx' := congrArg (fun q : N →ₗ[R] E => q ⟨x, hx⟩) hzero
+        have hx' := congrArg (fun q : N →ₗ[R] E ↦ q ⟨x, hx⟩) hzero
         simpa using hx'
       refine ⟨N.liftQ a hker, ?_⟩
       ext x
@@ -273,19 +251,17 @@ private lemma length_hom_eq_of_finiteLength (hi : Module.IsInjectiveHull i)
         N.subtype_injective N.mkQ_surjective (LinearMap.exact_subtype_mkQ N)
       rw [h₁, h₂, ih, add_comm, ← h₃]
 
-/-- **Stacks Project, Tag 08YX.** Taking linear maps into an injective hull of
-the residue field preserves the length of a finite module. -/
+/-- The length of `Hom(M, E)` is the length of `M` for a finite module `M`. -/
 @[stacks 08YX "length equality"]
-public lemma length_linearMap_eq (hi : Module.IsInjectiveHull i)
+lemma length_linearMap_eq (hi : Module.IsInjectiveHull i)
     (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M] :
     Module.length R (M →ₗ[R] E) = Module.length R M :=
   length_hom_eq_of_finiteLength R E i hi
     (isFiniteLength_iff_isNoetherian_isArtinian.mpr ⟨inferInstance, inferInstance⟩)
 
-/-- **Stacks Project, Tag 08YX.** An injective hull of the residue field of an
-Artinian local ring is finite over the ring. -/
+/-- An injective hull of the residue field of an Artinian local ring is a finite module. -/
 @[stacks 08YX "finiteness of the injective hull"]
-public lemma finite_of_isInjectiveHull_residueField
+lemma finite_of_isInjectiveHull_residueField
     (hi : Module.IsInjectiveHull i) : Module.Finite R E := by
   have h : Module.length R E = Module.length R R := by
     rw [← (LinearMap.ringLmapEquivSelf R R E).length_eq]
@@ -298,57 +274,42 @@ end LengthDuality
 
 section Evaluation
 
-private lemma separates_points
-    (R : Type u) [CommRing R] [IsLocalRing R]
-    (E : Type u) [AddCommGroup E] [Module R E]
-    (i : ModuleCat.of R (IsLocalRing.ResidueField R) ⟶ ModuleCat.of R E)
-    [Mono i]
-    (hinj : Injective (ModuleCat.of R E))
-    (M : Type v) [AddCommGroup M] [Module R M]
-    (x : M) (hx : x ≠ 0) :
-    ∃ f : M →ₗ[R] E, f x ≠ 0 := by
-  let f : R →ₗ[R] M := LinearMap.toSpanSingleton R M x
+/-- A nonzero element `x` is sent to `1` by a linear map from `R ∙ x` to the residue field. -/
+private lemma exists_linearMap_residueField_apply_eq_one (R : Type u) [CommRing R] [IsLocalRing R]
+    {M : Type v} [AddCommGroup M] [Module R M] {x : M} (hx : x ≠ 0) :
+    ∃ q : LinearMap.range (LinearMap.toSpanSingleton R M x) →ₗ[R] IsLocalRing.ResidueField R,
+      ∀ h, q ⟨x, h⟩ = 1 := by
+  let f := LinearMap.toSpanSingleton R M x
   let g : R →ₗ[R] IsLocalRing.ResidueField R := Algebra.linearMap R _
-  have hproper : LinearMap.ker f ≠ ⊤ := by
-    intro h
-    have : f 1 = 0 := (LinearMap.mem_ker).mp (h ▸ Submodule.mem_top)
-    exact hx (by simpa [f] using this)
-  have hker : LinearMap.ker f ≤ LinearMap.ker g := by
-    intro r hr
-    change g r = 0
-    change algebraMap R (IsLocalRing.ResidueField R) r = 0
-    rw [IsLocalRing.ResidueField.algebraMap_eq]
-    exact (IsLocalRing.residue_eq_zero_iff r).mpr
-      (IsLocalRing.le_maximalIdeal hproper hr)
-  let q : LinearMap.range f →ₗ[R] IsLocalRing.ResidueField R :=
-    (LinearMap.ker f).liftQ g hker ∘ₗ f.quotKerEquivRange.symm.toLinearMap
-  let j : LinearMap.range f →ₗ[R] M := (LinearMap.range f).subtype
-  have : Module.Injective R E := (Module.injective_iff_injective_object R E).mpr hinj
-  obtain ⟨h, hh⟩ := Module.Injective.extension_property R E _ _ j
-    (Submodule.subtype_injective _) (i.hom ∘ₗ q)
-  refine ⟨h, ?_⟩
-  have hf : f 1 = x := by simp [f]
-  have hq : q ⟨x, hf ▸ LinearMap.mem_range_self f 1⟩ = 1 := by
-    calc
-      q ⟨x, hf ▸ LinearMap.mem_range_self f 1⟩ = g 1 := by
-        simp only [q, LinearMap.comp_apply]
-        change (LinearMap.ker f).liftQ g hker
-          (f.quotKerEquivRange.symm ⟨x, hf ▸ LinearMap.mem_range_self f 1⟩) = g 1
-        rw [show f.quotKerEquivRange.symm ⟨x, hf ▸ LinearMap.mem_range_self f 1⟩ =
-          (LinearMap.ker f).mkQ 1 by simp [← hf]]
-        exact Submodule.liftQ_apply (LinearMap.ker f) g 1
-      _ = 1 := by simp [g]
-  have := LinearMap.congr_fun hh ⟨x, hf ▸ LinearMap.mem_range_self f 1⟩
-  have hi : i.hom (1 : IsLocalRing.ResidueField R) ≠ 0 := fun hz =>
-    one_ne_zero (hom_injective i (by simpa using hz))
-  simp only [LinearMap.comp_apply, hq] at this
-  exact fun hz => hi (this ▸ hz)
+  have hproper : LinearMap.ker f ≠ ⊤ := fun h ↦ hx (by
+    simpa [f] using LinearMap.mem_ker.mp (h ▸ Submodule.mem_top : (1 : R) ∈ LinearMap.ker f))
+  have hker : LinearMap.ker f ≤ LinearMap.ker g := fun r hr ↦
+    (IsLocalRing.residue_eq_zero_iff r).mpr (IsLocalRing.le_maximalIdeal hproper hr)
+  refine ⟨(LinearMap.ker f).liftQ g hker ∘ₗ f.quotKerEquivRange.symm.toLinearMap, fun h ↦ ?_⟩
+  have h' : f.quotKerEquivRange.symm ⟨x, h⟩ = (LinearMap.ker f).mkQ 1 :=
+    f.quotKerEquivRange.symm_apply_eq.mpr (Subtype.ext
+      ((one_smul R x).symm.trans (f.quotKerEquivRange_apply_mk 1).symm))
+  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, h', Submodule.mkQ_apply, Submodule.liftQ_apply]
+  simp [g]
 
-/-- **Stacks Project, Tag 08YY.** Evaluation into an injective hull of the
-residue field identifies every finite module over an Artinian local ring with
-its double dual. -/
+/-- Linear maps to an injective module that contains the residue field separate points. -/
+private lemma separates_points (R : Type u) [CommRing R] [IsLocalRing R]
+    (E : Type u) [AddCommGroup E] [Module R E]
+    (i : ModuleCat.of R (IsLocalRing.ResidueField R) ⟶ ModuleCat.of R E) [Mono i]
+    (hinj : Injective (ModuleCat.of R E)) (M : Type v) [AddCommGroup M] [Module R M]
+    (x : M) (hx : x ≠ 0) : ∃ f : M →ₗ[R] E, f x ≠ 0 := by
+  obtain ⟨q, hq⟩ := exists_linearMap_residueField_apply_eq_one R hx
+  have : Module.Injective R E := (Module.injective_iff_injective_object R E).mpr hinj
+  obtain ⟨h, hh⟩ := Module.Injective.extension_property R E _ _
+    (LinearMap.range (LinearMap.toSpanSingleton R M x)).subtype
+    (Submodule.subtype_injective _) (i.hom ∘ₗ q)
+  have hxf : x ∈ LinearMap.range (LinearMap.toSpanSingleton R M x) := ⟨1, one_smul R x⟩
+  have hx' : h x = i.hom 1 := (LinearMap.congr_fun hh ⟨x, hxf⟩).trans (congrArg i.hom (hq hxf))
+  exact ⟨h, fun hz ↦ one_ne_zero (hom_injective i ((hx'.symm.trans hz).trans (map_zero _).symm))⟩
+
+/-- The evaluation map `M ⟶ Hom(Hom(M, E), E)` is bijective for a finite module `M`. -/
 @[stacks 08YY "the evaluation map"]
-public theorem evaluation_bijective_of_isInjectiveHull
+theorem evaluation_bijective_of_isInjectiveHull
     (R : Type u) [CommRing R] [IsArtinianRing R] [IsLocalRing R]
     (E : Type u) [AddCommGroup E] [Module R E]
     (i : ModuleCat.of R (IsLocalRing.ResidueField R) ⟶ ModuleCat.of R E)
@@ -383,11 +344,9 @@ public theorem evaluation_bijective_of_isInjectiveHull
     exact (not_lt_of_ge (by rw [heq, ← hlen])) hl
   exact ⟨he, hs⟩
 
-/-- **Stacks Project, Tag 08YY.** The canonical scalar-action map from an
-Artinian local ring to the endomorphism ring of an injective hull of its
-residue field is bijective. -/
+/-- The map `R ⟶ End(E)` given by multiplication is bijective. -/
 @[stacks 08YY "the endomorphism ring"]
-public theorem algebraMap_end_bijective_of_isInjectiveHull
+theorem algebraMap_end_bijective_of_isInjectiveHull
     (R : Type u) [CommRing R] [IsArtinianRing R] [IsLocalRing R]
     (E : Type u) [AddCommGroup E] [Module R E]
     (i : ModuleCat.of R (IsLocalRing.ResidueField R) ⟶ ModuleCat.of R E)
@@ -400,7 +359,7 @@ public theorem algebraMap_end_bijective_of_isInjectiveHull
     apply ht.1
     apply LinearMap.ext
     intro g
-    have h := congrArg (fun z : Module.End R E => z (e g)) hab
+    have h := congrArg (fun z : Module.End R E ↦ z (e g)) hab
     have hga : g a = a • e g := by simpa [e] using (g.map_smul a (1 : R))
     have hgb : g b = b • e g := by simpa [e] using (g.map_smul b (1 : R))
     simpa [Module.algebraMap_end_apply, hga, hgb] using h

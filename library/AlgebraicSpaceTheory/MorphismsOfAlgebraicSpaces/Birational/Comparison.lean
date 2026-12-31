@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.OpenSubobject
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.BirationalIsoOverDenseOpen
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericPointsFiniteComponents
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Basic

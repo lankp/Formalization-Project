@@ -2,58 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SheafHomPushforwardAmplitude.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedModulePushforwardLeftTExact
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardSheafHomHomotopyColimit
 public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackTriangulated
-public import Preliminaries.DerivedCategories.DerivedCategory.LeftDerivedOfExactFunctor
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomBoundedBelow
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardSheafHomHomotopyColimit
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedModulePushforwardLeftTExact
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackAmplitude
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomBoundedBelow
+public import Preliminaries.CohomologyOnSites.KFlat.ChosenResolution
+public import Preliminaries.DerivedCategories.DerivedCategory.LeftDerivedOfExactFunctor
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreNatTransDevissage
+public import Preliminaries.ModulesOnSites.DerivedCountableCoproducts
+public import Preliminaries.ModulesOnSites.Sites.OverMapComp
+public import SchemeTheory.Descent.AssociatedModule.GlobalGenerators
+public import SchemeTheory.LimitsOfSchemes.DerivedPullbackTopDegree
 
 /-!
-# An amplitude bound for `R𝓗om`, and `Lg^*` of a derived colimit, on algebraic spaces
-
-The proof of [Stacks, Tag 0DKY] compares the terms of the inverse system
-`n ↦ R𝓗om(Kₙ, E)` through the cones `Cₙ` of the transition maps of a system `(Kₙ)` of
-approximations of a pseudo-coherent object: each `Cₙ` lies in `D^{≤ -n-1}` and `E` lies in
-`D^{≥ a}`, so `R𝓗om(Cₙ, E)` lies in `D^{≥ a + n + 1}`. This file proves the bound behind that
-step on an arbitrary algebraic space, and that the derived pullback along any morphism of
-algebraic spaces carries derived colimits to derived colimits, which is how the source's
-formula is carried to an arbitrary base change.
+# A lower bound for the derived internal Hom
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isGE_smallEtaleDerivedSheafHom`: if `K ∈ D^{≤ d}(𝒪_X)` and
-  `E ∈ D^{≥ b}(𝒪_X)` then `R𝓗om(K, E) ∈ D^{≥ b - d}(𝒪_X)`.
-* `AlgebraicGeometry.Space.hasCoproducts_derivedCategory_ringedToposStructureRingSheaf`: countable
-  direct sums in `D(𝒪_X)` in the spelling over the small étale ringed topos.
-
-## Implementation notes
-
-`Lg^*` is triangulated (`AlgebraicGeometry.Space.isTriangulated_smallEtaleDerivedModulePullback`)
-and a left adjoint (`AlgebraicGeometry.Space.smallEtaleDerivedModuleAdjunction`), so it preserves
-direct sums, and `CategoryTheory.Pretriangulated.IsHomotopyColimit.map` applies. That lemma is
-stated over the structure sheaf of the small étale ringed topos, the spelling of `Lg^*`.
-
-The bound is `AlgebraicGeometry.RingedSite.isGE_derivedSheafHom` on the equi-universe model of
-the small étale site, transported along the exact equivalence of module categories
-`AlgebraicGeometry.Space.modulesEquivModelModules`, which preserves cohomology sheaves in both
-directions.
+* `AlgebraicGeometry.Space.isGE_smallEtaleDerivedSheafHom`: if `K` is in degrees `≤ d` and `E` in
+  degrees `≥ b`, then `RHom(K, E)` is in degrees `≥ b - d`.
+* `AlgebraicGeometry.Space.hasCoproducts_derivedCategory_ringedToposStructureRingSheaf`: the derived
+  category of modules on an algebraic space has countable direct sums.
 
 ## References
 
 * [Stacks Project, Tag 0DKY](https://stacks.math.columbia.edu/tag/0DKY)
+* [Stacks Project, Tag 07D9](https://stacks.math.columbia.edu/tag/07D9)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -61,12 +45,12 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance 2000] abelian_ringedToposStructureRingSheafModules
+attribute [local instance 2000] abelianSmallEtaleModules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- `D(𝒪_X)`, in the spelling over the structure sheaf of the small étale ringed topos at which
-`Lf^*` and `R𝓗om` are stated, has countable direct sums ([Stacks, Tag 07D9]). -/
+/-- The derived category of modules on the small étale topos of an algebraic space has countable
+direct sums. -/
 instance hasCoproducts_derivedCategory_ringedToposStructureRingSheaf
     (X : AlgebraicSpaces B S hS) :
     HasCoproducts.{0}
@@ -75,9 +59,8 @@ instance hasCoproducts_derivedCategory_ringedToposStructureRingSheaf
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- **The derived internal Hom of a bounded-above object into a bounded-below object is bounded
-below** on an algebraic space: if `K ∈ D^{≤ d}(𝒪_X)` and `E ∈ D^{≥ b}(𝒪_X)`, then
-`R𝓗om(K, E) ∈ D^{≥ b - d}(𝒪_X)`. -/
+/-- If `K` is in degrees `≤ d` and `E` in degrees `≥ b`, then `RHom(K, E)` is in degrees `≥ b - d`.
+-/
 theorem isGE_smallEtaleDerivedSheafHom (K E : derivedModules B S hS X) (d b : ℤ)
     (hK : K.IsLE d) (hE : E.IsGE b) :
     (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj E).IsGE (b - d) := by

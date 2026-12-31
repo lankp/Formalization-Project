@@ -5,7 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SimplicialSpaces.EtaleSubsites
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedSpace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleStructureSheaf
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.Basic
 public import TriangulatedCategories.StacksBridges
 
@@ -89,9 +90,6 @@ open AlgebraicGeometry AlgebraicGeometry.Space DCAG.WeakApproximability
 namespace DCAG.AlgebraicSpace
 
 universe u
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard
   AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -334,8 +332,7 @@ theorem nonVacuity_affine_univ
       IsClosed (Set.univ : Set (points B S hS (representedSpace T₀).1)) ∧
       _root_.IsCompact (Set.univ : Set (points B S hS (representedSpace T₀).1))ᶜ := by
   refine ⟨isQuasiCompact_yoneda_of_compact B S hS T₀ inferInstance,
-    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS)
-      B.contains_terminal T₀ hT₀,
+    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS) T₀ hT₀,
       isClosed_univ, ?_⟩
   rw [Set.compl_univ]
   exact isCompact_empty

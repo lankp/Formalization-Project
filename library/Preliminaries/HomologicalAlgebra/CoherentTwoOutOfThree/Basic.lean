@@ -2,72 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CoherentTwoOutOfThree/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
+public import Mathlib.Topology.Sheaves.Abelian
+public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Basic
-public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
-public import Preliminaries.SheavesOfModules.LocalCohomology.ImprovingCoherentModules.KernelCokernel
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentWeakSerre
 
 /-!
-# Two out of three along a long exact sequence, and the second step of [Stacks, Tag 02O5]
-
-Let `E` be a cohomological `δ`-functor from an abelian category `𝒜` to an abelian category `ℬ`
-([Stacks, Tag 010Q], `CategoryTheory.DeltaFunctor`) and let `P` be a weak Serre subcategory of
-`ℬ` ([Stacks, Tag 0754], `CategoryTheory.ObjectProperty.IsWeakSerreClass`). For a short exact
-sequence `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` of `𝒜`, write `Q(Xᵢ)` for *"`Eⁿ(Xᵢ)` lies in `P` for every
-`n`"*. Then `Q` holds for any one of the three terms as soon as it holds for the other two:
-each `Eⁿ(Xᵢ)` is the middle term of a five term exact subsequence of
-
-`0 ⟶ E⁰(X₁) ⟶ E⁰(X₂) ⟶ E⁰(X₃) ⟶ E¹(X₁) ⟶ E¹(X₂) ⟶ ⋯`
-
-whose other four terms are among the hypotheses, and `P.prop_obj₂_of_exact` is exactly the
-defining property of a weak Serre subcategory in [Stacks, Tag 02MO] (2).
-
-Specialised to `E = R ⁱ f_*` and `P =` coherence (a weak Serre subcategory by
-`SheafOfModules.coherentModules_isWeakSerreClass`, [Stacks, Tag 01BY] (5)), this is the second
-paragraph of the proof of [Stacks, Tag 02O5].
+# Coherent modules as a weak Serre subcategory
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.CoherentTwoOutOfThree.isWeakSerreClass_isCoherent`: coherence as a
-  weak Serre subcategory of `X.Modules`.
-
-## Implementation notes
-
-This file does not prove [Stacks, Tag 02O5]: every statement assumes coherence of the higher
-direct images for two of the three terms of a short exact sequence and concludes it for the
-third, so no tag is registered here.
-
-The degree-zero cases are not instances of the five term argument: `E⁰(X₁)` is a kernel of
-`E⁰(X₂) ⟶ E⁰(X₃)` by `mono_map_f`, and for `E⁰(X₂)` the sequence is padded on the left by the
-zero object, which `P` contains.
-
-`AlgebraicGeometry.Scheme.Modules` is a definition for `SheafOfModules X.ringCatSheaf` with its
-own `Category` and `Abelian` instances, and instance search does not find
-`SheafOfModules.coherentModules_isWeakSerreClass` at `X.Modules`;
-`isWeakSerreClass_isCoherent` is the same term with the `X.Modules` type declared.
-
-The coherence predicate is `_root_.SheafOfModules.IsCoherent` ([Stacks, Tag 01BV]), bridged to
-`DCAG.SheafOfModules.IsCoherent` by `SheafOfModules.isCoherent_iff`.
-
-Only the existence of a `δ` making the long sequence exact is used, so the `δ`-functor is built
-inside the proofs and the statements mention only `Functor.rightDerived`.
+* `DCAG.AlgebraicGeometry.CoherentTwoOutOfThree.isWeakSerreClass_isCoherent`: the coherent modules
+  on a scheme form a weak Serre subcategory.
 
 ## References
 
-* [Stacks Project, Tag 010Q](https://stacks.math.columbia.edu/tag/010Q)
 * [Stacks Project, Tag 01BY](https://stacks.math.columbia.edu/tag/01BY)
-* [Stacks Project, Tag 01Y0](https://stacks.math.columbia.edu/tag/01Y0)
-* [Stacks Project, Tag 01Y1](https://stacks.math.columbia.edu/tag/01Y1)
-* [Stacks Project, Tag 02MO](https://stacks.math.columbia.edu/tag/02MO)
-* [Stacks Project, Tag 02O5](https://stacks.math.columbia.edu/tag/02O5)
-* [Stacks Project, Tag 0754](https://stacks.math.columbia.edu/tag/0754)
 -/
 
 @[expose] public section
@@ -79,15 +71,11 @@ universe v v' u u'
 
 namespace DCAG.AlgebraicGeometry.CoherentTwoOutOfThree
 
-attribute [local instance] HasDerivedCategory.standard
-
-/-- Coherent modules form a weak Serre subcategory of `X.Modules`. -/
+/-- The coherent modules on a scheme form a weak Serre subcategory. -/
 @[sga "6 IV 2.4" "special case"]
 instance isWeakSerreClass_isCoherent (X : AlgebraicGeometry.Scheme.{u}) :
     ObjectProperty.IsWeakSerreClass
-      (fun M : X.Modules => _root_.SheafOfModules.IsCoherent M) :=
-  _root_.SheafOfModules.coherentModules_isWeakSerreClass
+      (fun M : X.Modules ↦ _root_.SheafOfModules.IsCoherent M) :=
+  _root_.DCAG.SheafOfModules.coherentModules_isWeakSerreClass
 
 end DCAG.AlgebraicGeometry.CoherentTwoOutOfThree
-
-end

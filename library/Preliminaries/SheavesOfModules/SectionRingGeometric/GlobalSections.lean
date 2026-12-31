@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SectionRingGeometric/GlobalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,86 +13,24 @@ public import SchemeTheory.PropertiesOfSchemes.SectionRingGeometric.Basic
 public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
-# Honest global sections as the carrier of the section ring
-
-`library/Preliminaries/SheavesOfModules/GradedSections/Monoidal.lean` builds the graded ring
-`Γ_*(L) = ⨁_{n ≥ 0} (𝟙_ C ⟶ L ^⊗ n)` on morphisms out of the monoidal unit, which is the right
-carrier for an arbitrary monoidal category but not the one Stacks Tag 01CV and its consumers use:
-they work with the module of global sections `Γ(L ^⊗ n, ⊤)`. This file identifies the two for
-sheaves of modules, additively, and transports the commutative ring structure to the honest
-global sections.
-
-**Why they agree, and why it is not a triviality.** The monoidal unit of `SheafOfModules` is the
-sheafification of the presheaf unit and so is the structure sheaf
-(`AlgebraicGeometry.SheafOfModules.unitIso`), and Mathlib's
-`SheafOfModules.unitHomEquiv` identifies morphisms out of the free rank-one sheaf with the type of
-*sections* of `F`, that is, with the restriction-compatible families `(s_U)_{U}`. That type is not
-`Γ(F, ⊤)` for a general site: it is the limit of `F` over the whole site. The two agree exactly
-because the site of opens has a terminal object, and `sectionsEquivObj` is that step, stated for
-an arbitrary terminal object of an arbitrary site.
+# Global sections as the section ring
 
 ## Main definitions
 
-* `DCAG.SectionRingGeometric.homAddEquivOfIso`: precomposition with an isomorphism, as an
-  additive isomorphism of hom groups.
-* `DCAG.SectionRingGeometric.sectionsEquivObj`: for a presheaf of modules on a site with a
-  terminal object, the type of sections is the module of sections over that object.
-* `DCAG.SectionRingGeometric.unitHomAddEquiv`: `(unit 𝒪 ⟶ F) ≃+ Γ(F, ⊤)`.
-* `DCAG.SectionRingGeometric.tensorUnitHomAddEquiv`: **`(𝟙_ ⟶ F) ≃+ Γ(F, ⊤)`**, the carrier
-  comparison.
-
-## Implementation notes
-
-**The additivity is definitional.** Every one of the three bijections composed here is additive by
-`rfl`: the hom groups of `SheafOfModules` are the hom groups of the underlying presheaves of
-modules (`SheafOfModules.add_val`), those are sectionwise (`PresheafOfModules.add_app`), and
-Mathlib's unit correspondence is evaluation at `1`, which is additive on the nose. So no
-compatibility has to be checked by hand, and the `map_add'` fields below are `rfl`.
-
-**Why the transported ring structure is stated and not unfolded.** The multiplication on
-`⨁ Γ(L ^⊗ n, ⊤)` is the transport of the one on `Γ_*(L)` along the comparison, so by
-construction it is the product of Stacks Tag 01CV read on honest sections; it is *not* given here
-by a formula on sections. Supplying such a formula would mean computing the monoidality
-isomorphism of sheafification on sections, which this repository does not have (see the "what is
-not done" of `library/Preliminaries/SheavesOfModules/SheafInternalHom/Basic.lean`).
-
-**Universes and local instances.** As in the sibling file: polymorphic in the site universes and
-the module universe where it can be, monomorphic in `u` for schemes, and the monoidal and braided
-structures on `SheafOfModules` are reintroduced with a local-instance attribute in every section
-whose statement mentions `𝟙_`.
+* `DCAG.SectionRingGeometric.homAddEquivOfIso`: Precomposition with an isomorphism, as an additive
+  isomorphism of hom groups.
+* `DCAG.SectionRingGeometric.sectionsEquivObj`: on a site with a terminal object, the sections of a
+  presheaf of modules are the sections over that object.
+* `DCAG.SectionRingGeometric.unitHomAddEquiv`: morphisms out of the free rank-one sheaf of modules
+  are global sections, additively, on a site with a terminal object.
+* `DCAG.SectionRingGeometric.tensorUnitHomAddEquiv`: the carrier comparison.
+* `DCAG.SectionRingGeometric.schemeGlobalSectionsAddEquiv`: `Γ(F, ⊤)` is the group of morphisms out
+  of the monoidal unit, for an `𝒪_X`-module on a scheme: the site of opens has `⊤` as a terminal
+  object.
 
 ## References
 
 * [Stacks Project, Tag 01CV](https://stacks.math.columbia.edu/tag/01CV)
-
-## What is not done
-
-**The one clause of Stacks Tag 01CV that is still open, precisely.** The carrier produced here is
-the direct sum of the honest global sections of the nonnegative tensor powers, which is the
-carrier the source and this repository's consumers ask for, and it carries a commutative graded
-ring structure. What is *not* produced is the identification of that product with the explicit
-one: the composite that tensors two global sections pointwise, pushes the result through the
-sheafification unit, and applies the addition isomorphism of Stacks Tag 01CU. That identification
-needs the monoidality isomorphism of sheafification evaluated on sections, and this repository has
-it only abstractly. At this Mathlib pin that isomorphism *is*
-`CategoryTheory.Localization.Monoidal.μ`, a component of a `Lifting₂.iso`, and its entire API is
-naturality in each argument plus three structural coherences — there is no component formula
-anywhere in `Mathlib/CategoryTheory/`, `Mathlib/CategoryTheory/Sites/Monoidal.lean` has nothing
-section-level, and `SheafOfModules` has no monoidal structure in Mathlib at all.
-
-**Computing with a product of sections does not need that clause first.** In particular the
-multiplicativity of the nonvanishing loci, `X_{st} = X_s ∩ X_t`, does not.
-Surjectivity of a stalk map is stable under composition with isomorphisms, so the geometric
-statement needs only that the comparison *is* invertible, never its value on sections — and
-`X_{st} = X_s ∩ X_t` is proved on exactly that observation, as
-`DCAG.SectionProduct.nonvanishingLocus_mul`
-(`library/SchemeTheory/PropertiesOfSchemes/SectionProduct/Basic.lean`). What remains open is the
-identification of the transported product with the explicit composite, and nothing else.
-
-No Stacks attribute is attached to anything here.
-
-Nothing is said about negative degrees, and the graded module `Γ_*(X, L, F)` of Stacks Tag 01CV
-is still not constructed.
 -/
 
 @[expose] public section
@@ -119,10 +58,8 @@ section Sections
 
 variable {C : Type u} [Category.{v} C] {R : Cᵒᵖ ⥤ RingCat.{w}}
 
-/-- **On a site with a terminal object, the sections of a presheaf of modules are the sections
-over that object.** A restriction-compatible family is determined by its value at the terminal
-object, because every object receives a unique morphism to it. Without a terminal object the type
-of sections is the limit over the whole site and there is nothing to compare it to. -/
+/-- On a site with a terminal object, the sections of a presheaf of modules are the sections over
+that object. -/
 noncomputable def sectionsEquivObj {T : C} (hT : IsTerminal T) (M : PresheafOfModules.{w} R) :
     M.sections ≃ M.obj (op T) where
   toFun s := s.val (op T)
@@ -136,8 +73,7 @@ noncomputable def sectionsEquivObj {T : C} (hT : IsTerminal T) (M : PresheafOfMo
   right_inv m := by
     have h : (hT.from (op T).unop).op = 𝟙 (op T) := Quiver.Hom.unop_inj (hT.hom_ext _ _)
     refine (M.congr_map_apply h m).trans ?_
-    simp
-    rfl
+    exact ConcreteCategory.congr_hom (M.map_id (op T)) m
 
 end Sections
 
@@ -145,8 +81,8 @@ section Unit
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
 
-/-- **Morphisms out of the free rank-one sheaf of modules are global sections**, additively, on a
-site with a terminal object. -/
+/-- Morphisms out of the free rank-one sheaf of modules are global sections, additively, on a site
+with a terminal object. -/
 noncomputable def unitHomAddEquiv {T : C} (hT : IsTerminal T) (F : SheafOfModules.{w} R) :
     (SheafOfModules.unit R ⟶ F) ≃+ F.val.obj (op T) where
   toEquiv := F.unitHomEquiv.trans (sectionsEquivObj hT F.val)
@@ -166,10 +102,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SheafInternalHom.isMonoidal_localIso
   DCAG.SheafInternalHom.isLocalization_sheafify DCAG.SheafInternalHom.monoidalCategory
 
-/-- **The carrier comparison.** Morphisms out of the monoidal unit of `SheafOfModules` are the
-honest global sections. The monoidal unit is the structure sheaf by
-`AlgebraicGeometry.SheafOfModules.unitIso`, and morphisms out of the structure sheaf are global
-sections by `unitHomAddEquiv`. -/
+/-- The carrier comparison. -/
 noncomputable def tensorUnitHomAddEquiv {T : C} (hT : IsTerminal T)
     (F : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪)) :
     (𝟙_ (SheafOfModules.{w} (structureSheaf 𝒪 h𝒪)) ⟶ F) ≃+ F.val.obj (op T) :=
@@ -194,9 +127,8 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable (X : Scheme.{u})
 
-/-- **`Γ(F, ⊤)` is the group of morphisms out of the monoidal unit**, for an `𝒪_X`-module on a
-scheme: the site of opens has `⊤` as a terminal object. This is the carrier comparison in the
-vocabulary of the tagged statements. -/
+/-- `Γ(F, ⊤)` is the group of morphisms out of the monoidal unit, for an `𝒪_X`-module on a scheme:
+the site of opens has `⊤` as a terminal object. -/
 noncomputable def schemeGlobalSectionsAddEquiv (F : X.Modules) :
     (𝟙_ X.Modules ⟶ F) ≃+ Γ(F, ⊤) :=
   tensorUnitHomAddEquiv X.presheaf (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X)

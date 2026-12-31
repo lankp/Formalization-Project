@@ -2,16 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Relative/Noetherian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Defs
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Presentation
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
-
-@[expose] public section
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Presentation
 
 /-!
 # Relative pseudo-coherence over a Noetherian base
@@ -27,18 +26,12 @@ exactly when it is finite.
 * `PseudoCoherence.relativePseudoCoherent_iff_boundedAbove_finite_homology` (Stacks 067F): the
   three characterizations of relative pseudo-coherence over a Noetherian base.
 
-## Implementation notes
-
-The proof works with one polynomial presentation at a time, reducing to Stacks 066E over the
-polynomial algebra, which is Noetherian when the base is; Stacks 065H makes the answer
-independent of the presentation. Complexes are represented by objects of the derived category,
-and membership in the bounded-above derived category is expressed by eventual vanishing of
-homology objects.
-
 ## References
 
 * [The Stacks Project, Lemma 15.82.15 (067F)](https://stacks.math.columbia.edu/tag/067F)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open DCAG.PseudoCoherence
@@ -65,10 +58,36 @@ private lemma finite_restrict_iff_of_finite
 
 private lemma isZero_restrictScalars_iff
     {S T : Type*} [CommRing S] [CommRing T] (f : S →+* T) (N : ModuleCat T) :
-    IsZero ((ModuleCat.restrictScalars f).obj N) ↔ IsZero N := by
-  rw [ModuleCat.isZero_iff_subsingleton, ModuleCat.isZero_iff_subsingleton]
-  rfl
+    IsZero ((ModuleCat.restrictScalars f).obj N) ↔ IsZero N :=
+  ModuleCat.isZero_iff_subsingleton.trans (ModuleCat.isZero_iff_subsingleton (M := N)).symm
 
+/-- The cohomology of a restriction of scalars is zero exactly when the cohomology is. -/
+private lemma isZero_homology_restrictScalars_iff
+    {P A : Type u} [CommRing P] [CommRing A] (f : P →+* A)
+    (K : DerivedCategory (ModuleCat.{u} A)) (i : ℤ) :
+    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} P) i).obj
+      ((ModuleCat.restrictScalars.{u} f).mapDerivedCategory.obj K)) ↔
+      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) := by
+  exact ((mapDerivedCategoryCompHomologyFunctorIso
+    (ModuleCat.restrictScalars.{u} f) i).app K).isZero_iff.trans (isZero_restrictScalars_iff f _)
+
+/-- The cohomology of a restriction of scalars along a surjection is finite exactly when the
+cohomology is. -/
+private lemma finite_homology_restrictScalars_iff
+    {P A : Type u} [CommRing P] [CommRing A] (f : P →+* A) (hf : Function.Surjective f)
+    (K : DerivedCategory (ModuleCat.{u} A)) (i : ℤ) :
+    Module.Finite P ((DerivedCategory.homologyFunctor (ModuleCat.{u} P) i).obj
+      ((ModuleCat.restrictScalars.{u} f).mapDerivedCategory.obj K)) ↔
+      Module.Finite A ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) := by
+  let : Module P ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) := Module.compHom _ f
+  exact (Module.Finite.equiv_iff ((mapDerivedCategoryCompHomologyFunctorIso
+    (ModuleCat.restrictScalars.{u} f) i).app K).toLinearEquiv).trans
+      (finite_restrict_iff_of_finite
+        (N := (DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) f
+        (RingHom.Finite.of_surjective _ hf))
+
+/-- For a finite-type algebra over a Noetherian ring, `m`-pseudo-coherence relative to the base is
+`m`-pseudo-coherence. -/
 private lemma relativePseudoCoherentFrom_iff
     {R : Type u} {A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     [IsNoetherianRing R] [Algebra.FiniteType R A]
@@ -76,58 +95,26 @@ private lemma relativePseudoCoherentFrom_iff
     IsRelativelyPseudoCoherentFrom (R := R) K m ↔ IsPseudoCoherentFrom K m := by
   obtain ⟨n, α, hα⟩ :=
     (Algebra.FiniteType.iff_quotient_mvPolynomial'' (R := R) (S := A)).mp inferInstance
-  let P := MvPolynomial (Fin n) R
-  let : Algebra P A := α.toRingHom.toAlgebra
-  let F := ModuleCat.restrictScalars.{u} α.toRingHom
-  let KR := F.mapDerivedCategory.obj K
-  let eH (i : ℤ) :
-      (DerivedCategory.homologyFunctor (ModuleCat.{u} P) i).obj KR ≅
-        F.obj ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) :=
-    (_root_.DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso F i).app K
-  have hfin (i : ℤ) :
-      Module.Finite P ((DerivedCategory.homologyFunctor
-        (ModuleCat.{u} P) i).obj KR) ↔
-      Module.Finite A ((DerivedCategory.homologyFunctor
-        (ModuleCat.{u} A) i).obj K) := by
-    let : Module P ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) :=
-      Module.compHom _ α.toRingHom
-    exact (Module.Finite.equiv_iff (eH i).toLinearEquiv).trans
-      (finite_restrict_iff_of_finite (N := (DerivedCategory.homologyFunctor
-        (ModuleCat.{u} A) i).obj K) α.toRingHom (RingHom.Finite.of_surjective _ hα))
-  have hzero (i : ℤ) :
-      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} P) i).obj KR) ↔
-      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj K) := by
-    rw [(eH i).isZero_iff, isZero_restrictScalars_iff]
-  have hrelKR : IsRelativelyPseudoCoherentFrom (R := R) K m ↔
-      IsPseudoCoherentFrom KR m :=
+  have := Algebra.FiniteType.isNoetherianRing R A
+  let KR := (ModuleCat.restrictScalars.{u} α.toRingHom).mapDerivedCategory.obj K
+  have hrelKR : IsRelativelyPseudoCoherentFrom (R := R) K m ↔ IsPseudoCoherentFrom KR m :=
     ⟨fun h ↦ h n α hα, fun h ↦
       (isPseudoCoherentFrom_polynomialPresentation_independent.{u, u, u} K m).1.mp ⟨n, α, hα, h⟩⟩
-  have hn := (pseudoCoherent_iff_boundedAbove_finite_homology KR m
-    (F.obj ((DerivedCategory.homologyFunctor
-      (ModuleCat.{u} A) 0).obj K))).1
-  have hc :
-      ((∃ b : ℤ, ∀ i : ℤ, b < i →
-          IsZero ((DerivedCategory.homologyFunctor
-            (ModuleCat.{u} P) i).obj KR)) ∧
-        ∀ i : ℤ, m ≤ i → Module.Finite P ((DerivedCategory.homologyFunctor
-          (ModuleCat.{u} P) i).obj KR)) ↔
-      ((∃ b : ℤ, ∀ i : ℤ, b < i →
-          IsZero ((DerivedCategory.homologyFunctor
-            (ModuleCat.{u} A) i).obj K)) ∧
-        ∀ i : ℤ, m ≤ i → Module.Finite A ((DerivedCategory.homologyFunctor
-          (ModuleCat.{u} A) i).obj K)) :=
-    and_congr (exists_congr fun _ ↦ forall₂_congr fun i _ ↦ hzero i)
-      (forall₂_congr fun i _ ↦ hfin i)
-  have := Algebra.FiniteType.isNoetherianRing R A
-  exact hrelKR.trans (hn.trans (hc.trans (pseudoCoherent_iff_boundedAbove_finite_homology K m
-    ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).obj K)).1.symm))
+  rw [hrelKR, (pseudoCoherent_iff_boundedAbove_finite_homology KR m
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} _) 0).obj KR)).1,
+    (pseudoCoherent_iff_boundedAbove_finite_homology K m
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).obj K)).1]
+  exact and_congr
+    (exists_congr fun _ ↦ forall₂_congr fun i _ ↦
+      isZero_homology_restrictScalars_iff α.toRingHom K i)
+    (forall₂_congr fun i _ ↦ finite_homology_restrictScalars_iff α.toRingHom hα K i)
 
-/-- **Stacks 067F.** For a finite-type algebra over a Noetherian ring, relative
+/-- Stacks 067F. For a finite-type algebra over a Noetherian ring, relative
 pseudo-coherence from degree `m` means bounded-above finite homology in degrees at least `m`;
 relative pseudo-coherence means bounded-above finite homology in every degree; and relative
 pseudo-coherence of a module is equivalent to its finiteness. -/
 @[stacks 067F]
-public theorem relativePseudoCoherent_iff_boundedAbove_finite_homology
+theorem relativePseudoCoherent_iff_boundedAbove_finite_homology
     {R : Type u} {A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     [IsNoetherianRing R] [Algebra.FiniteType R A]
     (K : DerivedCategory (ModuleCat.{u} A)) (m : ℤ)

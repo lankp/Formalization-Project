@@ -2,83 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectionFormulaFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Preliminaries.SheavesOfModules.Duality.ProjectionFormulaUnit
-public import SchemeTheory.LimitsOfSchemes.EilenbergWatts
 public import SchemeTheory.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
-import all SchemeTheory.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Localization
-public import Mathlib.Algebra.Colimit.TensorProduct
-public import Mathlib.CategoryTheory.Adjunction.FullyFaithfulLimits
-public import Mathlib.CategoryTheory.Linear.Yoneda
-public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.Order.CompletePartialOrder
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
-public import Preliminaries.ModulesOnSites.Flat
+public import SchemeTheory.LimitsOfSchemes.EilenbergWatts
 
 /-!
-# The projection formula at a coproduct, and at a free module
+# The projection formula for a free module
 
-Let `h : T ⟶ S` be a morphism of schemes and `G` a sheaf of `𝒪_T`-modules.  The
-projection-formula morphism of `Preliminaries.SheavesOfModules.Duality.AffineProjectionFormula`,
-
-`h_*G ⊗_{𝒪_S} H ⟶ h_*(G ⊗_{𝒪_T} h^*H)`,
-
-is natural in `H`, and this file records both sides as functors of `H` and the morphism as a
-natural transformation between them.  The point of doing so is the dévissage step: both
-functors carry a coproduct cofan to a colimit cofan when `h` is quasi-compact, so the
-projection formula holds at a coproduct as soon as it holds at each summand.  Combined with the
-unconditional case `H = 𝒪_S` of
-`DCAG.AlgebraicGeometry.ProjectionFormula.isIso_projectionFormulaMap_unit`, that gives the
-projection formula for every free module `𝒪_S^{(ι)}`.
+Let `h : T ⟶ S` be a morphism of schemes and `G` a sheaf of `𝒪_T`-modules.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjectionFormula.tensorPushforwardFunctor`: the source
-  `H ↦ h_*G ⊗_{𝒪_S} H`.
+* `DCAG.AlgebraicGeometry.ProjectionFormula.tensorPushforwardFunctor`: the source `H ↦ h_*G ⊗ H` of
+  the projection formula, as a functor.
 * `DCAG.AlgebraicGeometry.ProjectionFormula.pullbackTensorPushforwardFunctor`: the target
-  `H ↦ h_*(G ⊗_{𝒪_T} h^*H)`.
-* `DCAG.AlgebraicGeometry.ProjectionFormula.projectionFormulaNatTrans`: the
-  projection-formula morphism as a natural transformation between the two.
+  `H ↦ h_*(G ⊗ h^*H)` of the projection formula, as a functor.
+* `DCAG.AlgebraicGeometry.ProjectionFormula.projectionFormulaNatTrans`: the map
+  `h_*G ⊗ H ⟶ h_*(G ⊗ h^*H)` of the projection formula, as a natural transformation in `H`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjectionFormula.isIso_projectionFormulaMap_of_isColimit_cofan`:
-  the dévissage step.  For a quasi-compact `h`, if the projection-formula morphism is
-  invertible at each member of a family, it is invertible at the coproduct.
-* `DCAG.AlgebraicGeometry.ProjectionFormula.isIso_projectionFormulaMap_free`: the projection
-  formula for a free module on the target, for every quasi-compact `h` and every `G`.
-
-## Implementation notes
-
-The two colimit-preservation facts are quoted rather than reproved.  Tensoring with a fixed
-sheaf of modules preserves all colimits — Tag 05NB,
-`DCAG.SheafOfModules.TensorColimits.tensorLeft_preservesColimits` — and at the ringed-space
-site its functor agrees with `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf` in the
-  second argument on the nose, so
-no transport is needed.  The pushforward of a quasi-compact morphism of schemes preserves
-coproducts, which is `AlgebraicGeometry.schemePushforward_preservesCoproducts`; that
-declaration is `private`, so it is reached by `import all` and used only inside proofs.  It is
-stated for `AlgebraicGeometry.Scheme.Modules.pushforward`, which is
-`RingedSpaceModuleAdjunction.modulePushforward` on the structure morphism definitionally, so it
-applies to the spelling used here directly.
-
-The dévissage itself is `CategoryTheory.NatTrans.isIso_app_of_isColimit_cofan`, which is
-already available and is not reproved here.
-
-Quasi-compactness, not affineness, is what the coproduct step needs, and no quasi-coherence
-hypothesis appears: the results below are therefore stated for an arbitrary quasi-compact
-morphism and an arbitrary `G`.  An affine morphism is quasi-compact, so they specialize to the
-setting of Stacks 0FZE.
+* `DCAG.AlgebraicGeometry.ProjectionFormula.isIso_projectionFormulaMap_of_isColimit_cofan`: let `h`
+  be quasi-compact; if the map of the projection formula is an isomorphism for each member of a
+  family of modules, then it is one for the coproduct.
+* `DCAG.AlgebraicGeometry.ProjectionFormula.isIso_projectionFormulaMap_free`: for a quasi-compact
+  morphism `h`, the map of the projection formula is an isomorphism for every free module.
 
 ## References
 
-* [Stacks Project, Tag 0FZE](https://stacks.math.columbia.edu/tag/0FZE)
 * [Stacks Project, Tag 05NB](https://stacks.math.columbia.edu/tag/05NB)
+* [Stacks Project, Tag 0FZE](https://stacks.math.columbia.edu/tag/0FZE)
 -/
 
 @[expose] public noncomputable section
@@ -94,10 +52,7 @@ universe u
 
 variable {T S : Scheme.{u}} (h : T ⟶ S)
 
-/-! ### The two sides as functors of the module on the target -/
-
-/-- The source of the projection-formula morphism, as a functor of the module on the target:
-`H ↦ h_*G ⊗_{𝒪_S} H`. -/
+/-- The source `H ↦ h_*G ⊗ H` of the projection formula, as a functor. -/
 def tensorPushforwardFunctor (G : SheafOfModules.{u} (structureSheafRing T.toRingedSpace)) :
     SheafOfModules.{u} (structureSheafRing S.toRingedSpace) ⥤
       SheafOfModules.{u} (structureSheafRing S.toRingedSpace) :=
@@ -105,8 +60,7 @@ def tensorPushforwardFunctor (G : SheafOfModules.{u} (structureSheafRing T.toRin
     (J := (Opens.grothendieckTopology S.carrier))
     (S.toRingedSpace.sheaf)).obj ((modulePushforward h.toLRSHom.toShHom).obj G)
 
-/-- The target of the projection-formula morphism, as a functor of the module on the target:
-`H ↦ h_*(G ⊗_{𝒪_T} h^*H)`. -/
+/-- The target `H ↦ h_*(G ⊗ h^*H)` of the projection formula, as a functor. -/
 def pullbackTensorPushforwardFunctor (G : SheafOfModules.{u} (structureSheafRing T.toRingedSpace)) :
     SheafOfModules.{u} (structureSheafRing S.toRingedSpace) ⥤
       SheafOfModules.{u} (structureSheafRing S.toRingedSpace) :=
@@ -135,7 +89,7 @@ lemma pullbackTensorPushforwardFunctor_obj
           (G)).obj (((modulePullback h.toLRSHom.toShHom).obj H)))) :=
   rfl
 
-/-- Tensoring on the left with a fixed `A` acts on `k` as the uncurried tensor on `(𝟙 A, k)`. -/
+/-- The functor `A ⊗ -` maps `k` to `𝟙 A ⊗ k`. -/
 private lemma sheafTensor_obj_map_eq_uncurry_map (X : Scheme.{u})
     (A : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     {F F' : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)} (k : F ⟶ F') :
@@ -169,7 +123,8 @@ lemma pullbackTensorPushforwardFunctor_map
   congrArg (modulePushforward h.toLRSHom.toShHom).map
     (sheafTensor_obj_map_eq_uncurry_map T G _)
 
-/-- The projection-formula morphism as a natural transformation in the module on the target. -/
+/-- The map `h_*G ⊗ H ⟶ h_*(G ⊗ h^*H)` of the projection formula, as a natural transformation in
+`H`. -/
 def projectionFormulaNatTrans (G : SheafOfModules.{u} (structureSheafRing T.toRingedSpace)) :
     tensorPushforwardFunctor h G ⟶ pullbackTensorPushforwardFunctor h G where
   app H := projectionFormulaMap h G H
@@ -186,33 +141,20 @@ lemma projectionFormulaNatTrans_app (G : SheafOfModules.{u} (structureSheafRing 
     (projectionFormulaNatTrans h G).app H = projectionFormulaMap h G H :=
   rfl
 
-/-! ### Both sides preserve coproducts -/
-
-/-- Tensoring preserves coproducts, so the source functor does: this is Tag 05NB at the
-ringed-space site. -/
+/-- The functor `H ↦ h_*G ⊗ H` preserves coproducts. -/
 lemma preservesColimitsOfShape_tensorPushforwardFunctor
     (G : SheafOfModules.{u} (structureSheafRing T.toRingedSpace)) (ι : Type u) :
     PreservesColimitsOfShape (Discrete ι) (tensorPushforwardFunctor h G) :=
   (tensorLeft_preservesColimits (Opens.grothendieckTopology S.carrier) S.toRingedSpace.sheaf
     ((modulePushforward h.toLRSHom.toShHom).obj G)).preservesColimitsOfShape
 
-/-- The pushforward along a quasi-compact morphism of schemes preserves coproducts of sheaves
-of modules.  This is `AlgebraicGeometry.schemePushforward_preservesCoproducts`, which is
-`private`, restated for the `RingedSpaceModuleAdjunction.modulePushforward` spelling that the
-projection-formula morphism uses; the two agree definitionally. -/
+/-- The direct image of modules along a quasi-compact morphism of schemes preserves coproducts. -/
 lemma preservesColimitsOfShape_modulePushforward [QuasiCompact h] (ι : Type u) :
     PreservesColimitsOfShape (Discrete ι) (modulePushforward h.toLRSHom.toShHom) :=
-  _root_.AlgebraicGeometry.schemePushforward_preservesCoproducts h ι
+  _root_.AlgebraicGeometry.preservesColimitsOfShape_discrete_pushforward h ι
 
-/-- The target functor carries a colimit cocone of a discrete diagram to a colimit cocone: the
-pullback is a left adjoint, tensoring is Tag 05NB, and the pushforward of a quasi-compact
-morphism preserves coproducts.
-
-The three witnesses are applied through their fields rather than through
-`CategoryTheory.Limits.isColimitOfPreserves`, which takes them as instance arguments: instance
-search does not see past the two spellings `AlgebraicGeometry.Scheme.Modules.pushforward` and
-`RingedSpaceModuleAdjunction.modulePushforward` of the pushforward, nor past the two spellings
-of the ring of scalars that `tensorLeft` uses. -/
+/-- For a quasi-compact morphism `h`, the functor `H ↦ h_*(G ⊗ h^*H)` carries a colimit cocone of a
+discrete diagram to a colimit cocone. -/
 def isColimitMapCoconePullbackTensorPushforwardFunctor [QuasiCompact h]
     (G : SheafOfModules.{u} (structureSheafRing T.toRingedSpace)) {ι : Type u}
     {Z : Discrete ι ⥤ SheafOfModules.{u} (structureSheafRing S.toRingedSpace)} {c : Cocone Z}
@@ -232,11 +174,8 @@ def isColimitMapCoconePullbackTensorPushforwardFunctor [QuasiCompact h]
     (hten.preservesColimit.preserves
       (hpull.preservesColimit.preserves hc).some).some).some
 
-/-! ### The dévissage step, and the free case -/
-
-/-- **The dévissage step for Stacks Tag 0FZE.**  For a quasi-compact morphism of schemes, if the
-projection-formula morphism is invertible at every member of a family of modules on the target,
-then it is invertible at the coproduct of the family. -/
+/-- Let `h` be quasi-compact. If the map of the projection formula is an isomorphism for each member
+of a family of modules, then it is one for the coproduct. -/
 lemma isIso_projectionFormulaMap_of_isColimit_cofan [QuasiCompact h]
     (G : SheafOfModules.{u} (structureSheafRing T.toRingedSpace)) {ι : Type u}
     {f : ι → SheafOfModules.{u} (structureSheafRing S.toRingedSpace)} (c : Cofan f)
@@ -248,18 +187,14 @@ lemma isIso_projectionFormulaMap_of_isColimit_cofan [QuasiCompact h]
       ι).preservesColimit.preserves hc).some
     (isColimitMapCoconePullbackTensorPushforwardFunctor h G hc) hf
 
-/-- **The projection formula for a free module on the target.**  For every quasi-compact
-morphism of schemes `h : T ⟶ S`, every sheaf of `𝒪_T`-modules `G` and every family of copies of
-`𝒪_S`, the projection-formula morphism is invertible at the coproduct — with no affineness and
-no quasi-coherence.  This is the base case of the dévissage in `H` for Stacks 0FZE. -/
+/-- For a quasi-compact morphism `h`, the map of the projection formula is an isomorphism for every
+free module. -/
 lemma isIso_projectionFormulaMap_free [QuasiCompact h]
     (G : SheafOfModules.{u} (structureSheafRing T.toRingedSpace)) {ι : Type u}
-    (c : Cofan (fun _ : ι => SheafOfModules.unit (structureSheafRing S.toRingedSpace)))
+    (c : Cofan (fun _ : ι ↦ SheafOfModules.unit (structureSheafRing S.toRingedSpace)))
     (hc : IsColimit c) :
     IsIso (projectionFormulaMap h G c.pt) :=
-  isIso_projectionFormulaMap_of_isColimit_cofan h G c hc fun _ =>
+  isIso_projectionFormulaMap_of_isColimit_cofan h G c hc fun _ ↦
     isIso_projectionFormulaMap_unit h G
 
 end DCAG.AlgebraicGeometry.ProjectionFormula
-
-end

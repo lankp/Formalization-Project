@@ -2,24 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/Ring/FinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Order.DirectedInverseSystem
-
-import Preliminaries.CommutativeAlgebra.ColimitPresentation.Canonical
-import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.FinitePresentation
+public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Category.CommAlgCat.FiniteType
+public import Mathlib.Algebra.Category.Ring.FinitePresentation
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.CategoryTheory.ObjectProperty.Ind
-import Mathlib.CategoryTheory.Presentable.StrongGenerator
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
-import Mathlib.Algebra.Category.Ring.FinitePresentation
-import Mathlib.Algebra.Category.CommAlgCat.FiniteType
-import Mathlib.CategoryTheory.Comma.LocallySmall
-public import Mathlib.RingTheory.FinitePresentation
-public import Mathlib.Algebra.Category.Ring.Basic
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.CategoryTheory.Presentable.StrongGenerator
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.FinitePresentation
+public import Preliminaries.CommutativeAlgebra.ColimitPresentation.Canonical
 
 /-!
 # Algebras of finite presentation in the category of algebras
@@ -89,9 +118,9 @@ maps `G l → colim_l G l`. -/
 private def directLimitCocone : Cocone (directLimitDiagram (R := R) G f) :=
   coconeOfCompatible G f (DirectLimit.Algebra.of G f) fun _ _ h x ↦ DirectLimit.Algebra.of_f h x
 
-/-- **The direct limit of a directed system of `R`-algebras is a colimit of the corresponding
-diagram of rings**: the universal property of `DirectLimit` is the universal property of the
-colimit, and `DirectLimit.induction` is the uniqueness clause. -/
+/-- The direct limit of a directed system of `R`-algebras is a colimit of the corresponding diagram
+of rings: the universal property of `DirectLimit` is the universal property of the colimit, and
+`DirectLimit.induction` is the uniqueness clause. -/
 private def isColimitDirectLimitCocone : IsColimit (directLimitCocone G f) where
   desc t := CommRingCat.ofHom <| DirectLimit.Ring.lift G f ↑t.pt (fun l ↦ (t.ι.app l).hom)
     fun _ _ h x ↦ congr($(t.w (homOfLE h)).hom x)
@@ -122,10 +151,10 @@ private def isColimitUnderCoconeOfCompatible
 
 end DirectedSystem
 
-/-- **A retract of an algebra of finite presentation is of finite presentation.** If `σ : A → T`
-is a map of `R`-algebras admitting an `R`-algebra retraction `π : T → A`, and `T` is of finite
-presentation over `R`, then so is `A`. This is Algebra, Lemma 00F4 (4) followed by (2). -/
-public theorem finitePresentation_of_retract {R A T : Type*} [CommRing R] [CommRing A]
+/-- If `σ : A → T` is a map of `R`-algebras admitting an `R`-algebra retraction `π : T → A`, and `T`
+is of finite presentation over `R`, then so is `A`. This is Algebra, Lemma 00F4 (4) followed by
+(2). -/
+theorem finitePresentation_of_retract {R A T : Type*} [CommRing R] [CommRing A]
     [CommRing T] [Algebra R A] [Algebra R T] [Algebra.FinitePresentation R T]
     (σ : A →ₐ[R] T) (π : T →ₐ[R] A) (h : ∀ a, π (σ a) = a) :
     Algebra.FinitePresentation R A := by
@@ -140,19 +169,11 @@ public theorem finitePresentation_of_retract {R A T : Type*} [CommRing R] [CommR
     Subsingleton.elim (π.comp (Algebra.ofId R T)) (Algebra.ofId R A) ▸ hπ.comp hT
   exact RingHom.finitePresentation_algebraMap.mp key
 
-/-- **Algebras of finite presentation are the finitely presentable objects.** For an
-`R`-algebra `S`, the following are equivalent: `S` is of finite presentation over `R`; `S` is a
-finitely presentable object of the category `Under R` of `R`-algebras, that is
-`colim_λ Homᵣ(S, A_λ) → Homᵣ(S, colim_λ A_λ)` is bijective for every filtered system of
-`R`-algebras; and every `R`-algebra map from `S` to the colimit of a directed system of
-`R`-algebras factors through one of its members, that is the same comparison map is
-merely surjective. -/
-@[ega "IV 8.14.2.2" "more general",
-  ega "IV 8.8.2.3" "f.p. => bijective",
-  ega "IV 8.8.2.1" "f.p. case: bijective",
-  ega "IV 8.13.1" "affine case, bijective",
-  ega "IV 8.14.2" "X, S affine"]
-public theorem _root_.CommRingCat.isFinitelyPresentable_under_tfae {R : CommRingCat.{u}}
+/-- For an `R`-algebra `S` the following are equivalent: `S` is of finite presentation; `S` is a
+finitely presentable object of the category of `R`-algebras; every map from `S` to the colimit of a
+directed system of `R`-algebras factors through a stage. See also [EGA, IV 8.8.2.1],
+[EGA, IV 8.13.1], [EGA, IV 8.14.2.2], [EGA, IV 8.8.2.3], [EGA, IV 8.14.2]. -/
+theorem _root_.CommRingCat.isFinitelyPresentable_under_tfae {R : CommRingCat.{u}}
     (S : Under R) :
     List.TFAE
       [ S.hom.hom.FinitePresentation,
@@ -169,7 +190,6 @@ public theorem _root_.CommRingCat.isFinitelyPresentable_under_tfae {R : CommRing
     let _ : Algebra ↑R ↑S.right := S.hom.hom.toAlgebra
     obtain ⟨Λ, _, _, _, G, _, _, f, _, g, hg, hFP, -, hbij⟩ :=
       Algebra.exists_directedSystem_finitePresentation_lift_bijective ↑R ↑S.right
-    -- item (3) applied to the system of Lemma 00QN factors the identity of `S` through `G l`
     obtain ⟨l, σ, hσ⟩ := h3 Λ _ _ (isColimitUnderCoconeOfCompatible G f g hg hbij)
       (Under.homMk (𝟙 ↑S.right) (by ext x; rfl))
     have := hFP l
@@ -182,26 +202,19 @@ end DCAG.AlgebraCategory.Presentability
 
 open CategoryTheory Limits
 
-namespace CommRingCat
-
-end CommRingCat
-
 open CategoryTheory Cardinal
 
 attribute [local instance] Cardinal.fact_isRegular_aleph0
 
 namespace DCAG.AlgebraCategory.IndFactorization
 
-/-- **Lemma 00QO.** An `R`-algebra is a finitely presentable object of the category of
-`R`-algebras if and only if it is of finite presentation over `R`. -/
+/-- An `R`-algebra is a finitely presentable object of the category of `R`-algebras if and only if
+it is of finite presentation over `R`. -/
 private lemma isFinitelyPresentable_under_iff {R : CommRingCat.{u}} (S : Under R) :
     IsFinitelyPresentable.{u} S ↔ S.hom.hom.FinitePresentation :=
   (CommRingCat.isFinitelyPresentable_under_tfae S).out 2 1
 
-/-- The `R`-algebras of finite type over `R` are essentially small: such an algebra is a
-quotient of some `MvPolynomial (Fin n) R`, hence isomorphic as an `R`-algebra to a member of
-the small skeleton `FGAlgCatSkeleton R` of finitely generated `R`-algebras. -/
-@[ega "IV 18.6.1" "partial"]
+/-- The `R`-algebras of finite type form an essentially small class. See also [EGA, IV 18.6.1]. -/
 lemma essentiallySmall_finiteType (R : CommRingCat.{u}) :
     ObjectProperty.EssentiallySmall.{u} (fun B : Under R ↦ B.hom.hom.FiniteType) := by
   refine ⟨ObjectProperty.ofObj (fun T : FGAlgCatSkeleton R ↦
@@ -212,13 +225,8 @@ lemma essentiallySmall_finiteType (R : CommRingCat.{u}) :
   ext x
   simp [he]
 
-/-- The category `Under R` of `R`-algebras is finitely accessible: it has filtered colimits,
-and the `R`-algebras of finite presentation over `R` form an essentially small family of
-finitely presentable objects which generates `Under R` under filtered colimits.
-
-This is Lemma `0BUF` for the density and filteredness, Lemma `00QO` for the presentability, and
-`essentiallySmall_finiteType` for the smallness. -/
-private lemma isFinitelyAccessibleCategory_under (R : CommRingCat.{u}) :
+/-- The category of `R`-algebras is finitely accessible. -/
+instance isFinitelyAccessibleCategory_under (R : CommRingCat.{u}) :
     IsFinitelyAccessibleCategory.{u} (Under R) := by
   have : ObjectProperty.EssentiallySmall.{u}
       (fun B : Under R ↦ B.hom.hom.FinitePresentation) :=
@@ -238,15 +246,11 @@ private lemma isFinitelyAccessibleCategory_under (R : CommRingCat.{u}) :
   exact { toHasCardinalFilteredGenerator :=
     (IsCardinalFilteredGenerator.of_isDense_ι _ ℵ₀ hle).hasCardinalFilteredGenerator }
 
-/-- **Criterion for being a filtered colimit of algebras of a given family.** Let `R → Λ` be a
-ring map and let `E` be a family of `R`-algebras of finite presentation over `R`. Then `Λ` is a
-filtered colimit of members of `E` if and only if every `R`-algebra map `A → Λ` with `A` of
-finite presentation over `R` factors as `A → B → Λ` with `B` in `E`. -/
-@[stacks 07C3 "The family `𝓔` is an `E : ObjectProperty (Under R)` on the category `Under R` of
-`R`-algebras, and \"`Λ` is a filtered colimit of members of `𝓔`\" is Mathlib's
-`ObjectProperty.ind.{u} E Λ`. `E` is not assumed small; the source's set-theoretic hypothesis is
-only a smallness device."]
-public theorem _root_.CommRingCat.ind_under_iff_exists_factorization {R : CommRingCat.{u}}
+/-- Let `R → Λ` be a ring map and let `E` be a family of `R`-algebras of finite presentation over
+`R`. Then `Λ` is a filtered colimit of members of `E` if and only if every `R`-algebra map `A → Λ`
+with `A` of finite presentation over `R` factors as `A → B → Λ` with `B` in `E`. -/
+@[stacks 07C3]
+theorem _root_.CommRingCat.ind_under_iff_exists_factorization {R : CommRingCat.{u}}
     (Λ : Under R)
     {E : ObjectProperty (Under R)} (hE : E ≤ fun B : Under R ↦ B.hom.hom.FinitePresentation) :
     ObjectProperty.ind.{u} E Λ ↔
@@ -259,9 +263,3 @@ public theorem _root_.CommRingCat.ind_under_iff_exists_factorization {R : CommRi
     fun h _ g hZ ↦ h _ ((isFinitelyPresentable_under_iff _).1 hZ) g⟩
 
 end DCAG.AlgebraCategory.IndFactorization
-
-open CategoryTheory Limits
-
-namespace CommRingCat
-
-end CommRingCat

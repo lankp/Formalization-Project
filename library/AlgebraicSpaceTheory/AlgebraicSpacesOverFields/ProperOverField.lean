@@ -5,6 +5,34 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.Descent.AffineFlatChartCandidate
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
+public import Preliminaries.CohomologyOnSites.Cech.ComplexOverTheTerminalSlice
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSiteLimits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentChartSchemeNonAffine
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageQuasicoherent
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperRepresentableDirectImageCoherence
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FiniteType
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteLocallyFreeFiniteFlat
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOpenRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteDirectImageChartFiniteness
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageUniformBound
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Dimension.Charts
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
@@ -47,8 +75,8 @@ theorem isDecentSpace_and_isQuasiCompactSpace_and_isLocallyOfFiniteType
   have hA : IsAffine ((BigFppfOver.toScheme B S hS).obj (fieldObject hS hk σ)) :=
     inferInstanceAs (IsAffine (Spec (.of k)))
   exact ⟨isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS Y.1 Y.2
-      (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal Y.2
-        (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal _ hA)
+      (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS Y.2
+        (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS _ hA)
         (isQuasiCompact_of_isClosedImmersion' B S hS hf.1)),
     isQuasiCompactSpace_of_isQuasiCompact B S hS (fieldSpace hS hk σ).2
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hA) f.hom hf.2.1.2, hf.2.1.1⟩
@@ -59,7 +87,7 @@ theorem isNoetherianSpace_fieldSpace :
   have hA : IsAffine ((BigFppfOver.toScheme B S hS).obj (fieldObject hS hk σ)) :=
     inferInstanceAs (IsAffine (Spec (.of k)))
   ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hA,
-    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal _ hA,
+    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS _ hA,
     hasEtaleLocalProperty_of_representable B S hS _
       (fun W : Scheme.{u} ↦ IsLocallyNoetherian W) _ (Iso.refl _)
       (inferInstanceAs (IsLocallyNoetherian (Spec (.of k))))⟩

@@ -68,8 +68,10 @@ theorem isIso_pullQc_map_qcHomMapLeft [(pullQc v).CommShift ℤ] [(pullQc v).IsT
   let := adjZ.rightAdjointCommShift ℤ
   have := adjZ.commShift_of_leftAdjoint ℤ
   have := adjZ.isTriangulated_rightAdjoint
-  exact (Triangle.isZero₃_iff_isIso₁ _
-    ((qcHomFlip QZ E ⋙ pullQc v).map_distinguished _ (op_distinguished T hT))).1 h₁
+  have h : IsZero ((qcHomFlip QZ E ⋙ pullQc v).obj (op T.obj₁)) := by
+    rwa [Functor.comp_obj, qcHomFlip_obj adjZ]
+  exact (isIso_map_qcHomMapLeft_iff adjZ (pullQc v) T.mor₂ E).mpr ((Triangle.isZero₃_iff_isIso₁ _
+    ((qcHomFlip QZ E ⋙ pullQc v).map_distinguished _ (op_distinguished T hT))).1 h)
 
 /-- The comparison map `Lv^*𝐑𝓗om(K, E) ⟶ 𝐑𝓗om(Lv^*K, Lv^*E)` is an isomorphism if it is one for a
 `G` with a map `α : G ⟶ K` inverted by `Lv^*` and by `Lv^*𝐑𝓗om(-, E)`. -/
@@ -80,7 +82,7 @@ theorem isIso_qcHomPullbackMap_of_isIso_map {G K : (AlgebraicSpace.Dqc Z).FullSu
     (hG : IsIso (qcHomPullbackMap v adjZ adjY G E)) :
     IsIso (qcHomPullbackMap v adjZ adjY K E) := by
   have : IsIso (qcHomMapLeft adjY ((pullQc v).map α) ((pullQc v).obj E)) :=
-    inferInstanceAs (IsIso ((qcHomFlip QY _).map ((pullQc v).map α).op))
+    isIso_qcHomMapLeft adjY _ _
   have h := qcHomPullbackMap_naturality_left adjZ adjY v α E
   exact IsIso.of_isIso_fac_right h.symm
 
@@ -107,7 +109,7 @@ instance instIsClosedUnderIsomorphismsPseudoCoherentPlus :
 instance instIsTriangulatedPseudoCoherentPlus : (pseudoCoherentPlus Z).IsTriangulated where
   exists_zero :=
     have h := (isZero_iff_isZero_obj (0 : (AlgebraicSpace.Dqc Z).FullSubcategory)).1 (isZero_zero _)
-    ⟨0, isZero_zero _, RingedSite.isPseudoCoherent_of_isZero_general _ _ h,
+    ⟨0, isZero_zero _, RingedSite.isPseudoCoherent_of_isZero _ _ h,
       (DerivedCategoryB.isBoundedBelow_iff_exists_isGE _).2 ⟨0, (DerivedCategory.isGE_iff _ _).2
         fun _ _ ↦ Functor.map_isZero _ h⟩⟩
   isStableUnderShiftBy n := ⟨fun K hK ↦
@@ -118,7 +120,7 @@ instance instIsTriangulatedPseudoCoherentPlus : (pseudoCoherentPlus Z).IsTriangu
       DerivedCategoryB.isBoundedBelow_of_iso e.symm (DerivedCategoryB.isBoundedBelow_shift _ hK.2)⟩⟩
   toIsTriangulatedClosed₂ := .mk' fun _ hT h₁ h₃ ↦
     have hT' := (AlgebraicSpace.Dqc Z).ι.map_distinguished _ hT
-    ⟨(RingedSite.isPseudoCoherent_of_distinguished_general
+    ⟨(RingedSite.isPseudoCoherent_of_distinguished
         (smallEtaleRingedSite B S hS Z.1 Z.2) _ hT').2.1 h₁.1 h₃.1,
       DerivedCategoryB.isBoundedBelow_mem_obj₂_of_distinguished _ hT' h₁.2 h₃.2⟩
 
@@ -138,9 +140,9 @@ theorem isIso_qcHomPullbackMap_of_isOpenImmersion (hYqc : IsQuasiCompactSpace B 
     (P : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (hP : pseudoCoherentPlus Z P) (hPv : AlgebraicSpace.Perf Y ((pull v).obj P.obj))
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) : IsIso (qcHomPullbackMap v adjZ adjY P E) := by
-  have hvqc := isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Z.2 hZqs hYqc v.hom
+  have hvqc := isQuasiCompact_of_isQuasiCompactSpace B S hS Z.2 hZqs hYqc v.hom
   have hYqs : IsQuasiSeparatedSpace Y :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal Y.2 hZqs
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS Y.2 hZqs
       (isQuasiSeparated_of_isOpenImmersion v hv)
   have : (quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) v).IsTriangulated :=
     (openAdj v hv hvqc).isTriangulated_leftAdjoint
@@ -163,9 +165,10 @@ theorem isIso_qcHomPullbackMap_of_isOpenImmersion (hYqc : IsQuasiCompactSpace B 
       (isZero_pullQc_qcHom_of_isZero_pullQc v hvf adjZ adjY K hK.1 ⟨hK.2, K.property⟩ hKv E))
     (isIso_qcHomPullbackMap_of_perf v adjZ adjY G E hGp)
   let r : Retract P (P ⊞ P⟦(1 : ℤ)⟧) := ⟨biprod.inl, biprod.fst, biprod.inl_fst⟩
-  exact (MorphismProperty.isomorphisms _).of_retract
-    (NatTrans.retractArrowApp (qcHomPullbackNatTrans adjZ adjY v E) r.op)
-    (by rw [MorphismProperty.isomorphisms.iff, qcHomPullbackNatTrans_app]; exact h)
+  exact (isIso_qcHomPullbackNatTrans_app_iff adjZ adjY v P E).mp
+    ((MorphismProperty.isomorphisms _).of_retract
+      (NatTrans.retractArrowApp (qcHomPullbackNatTrans adjZ adjY v E) r.op)
+      ((isIso_qcHomPullbackNatTrans_app_iff adjZ adjY v _ E).mpr h))
 
 end Lift
 

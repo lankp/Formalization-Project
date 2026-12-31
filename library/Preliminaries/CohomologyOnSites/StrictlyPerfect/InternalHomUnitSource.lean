@@ -2,65 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/InternalHomUnitSource.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; docstrings; shorter proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.InternalHomTermwiseSplit
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.InternalHom.Bifunctor
+public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexTerms
+public import Preliminaries.CohomologyOnSites.InternalHom.TermwiseSplitShortExact
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexOfAStrictlyPerfectComplex
+public import Preliminaries.SitesAndSheaves.GlobalSections
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The internal Hom complex out of a trivialised single term
+# The internal Hom complex out of the structure sheaf in one degree
 
-Let `(C, O)` be a ringed site and let `E` be a complex of `O`-modules concentrated in a single
-degree `k`, with `E^k` isomorphic to the structure sheaf `O`. This file identifies the internal
-Hom complex `SheafHom(E, F)` of Stacks 0A8Z with the shift `F[k]` of the target, degreewise and
-compatibly with the differentials, and deduces that
-
-`SheafHom(E, F) ⟶ SheafHom(E, G)`
-
-is a quasi-isomorphism whenever `F ⟶ G` is one. This is the base case of Stacks 08JH: the
-general strictly perfect source is reduced to it by finite direct sums, retracts and the stupid
-filtration.
-
-The identification is evaluation at the unit section. A degree-`n` section of `SheafHom(E, F)`
-over `U` is a degree-`n` cochain `E|_U ⟶ F|_U`; since `E` is concentrated in degree `k` the
-cochain is just its `(k, k+n)` component, a morphism `E^k|_U ⟶ F^{k+n}|_U`; and a morphism out
-of `O|_U` is determined by the image of `1`. That chain of bijections is
-`unitOverHomEquiv`, `cochainSingleSourceEquiv` and `SheafHomComplex.sectionsIso`, and the
-morphism of sheaves of modules realising it is `homUnitEvaluation`.
+Let `(C, O)` be a ringed site and `E` a complex of `O`-modules whose only term is `E^k ≅ O`, for
+example `O[-k]`. The evaluation at the section `1` gives isomorphisms `SheafHom(E, F)^n ≅ F^{k+n}`
+that are natural in `F` and compatible with the differentials. So `SheafHom(E, -)` preserves
+quasi-isomorphisms.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.unitOverHomEquiv`: a morphism of `O|_U`-modules out of the
-  restricted structure sheaf is the image of the unit section.
-* `AlgebraicGeometry.RingedSite.homUnitEvaluation` and
-  `AlgebraicGeometry.RingedSite.homUnitEvaluationIso`: evaluation of the internal Hom complex at
-  a trivialisation of the single nonzero term of the source.
+* `AlgebraicGeometry.RingedSite.homUnitEvaluation`: the evaluation.
+* `AlgebraicGeometry.RingedSite.homUnitEvaluationIso`: the isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.homUnitEvaluation_isIso`,
-  `AlgebraicGeometry.RingedSite.homUnitEvaluation_d` and
-  `AlgebraicGeometry.RingedSite.homUnitEvaluation_naturality`: it is an isomorphism, compatible
-  with the differentials, and natural in the target.
-* `AlgebraicGeometry.RingedSite.homMap_quasiIso_of_unit`: the base case of Stacks 08JH.
-
-## Implementation notes
-
-The internal Hom complex of Stacks 0A8Z is produced by `Classical.choice`, so its terms are
-opaque; every statement below is proved through the characterising data `sectionsIso`,
-`restrict_natural` and `smul_natural` of `AlgebraicGeometry.RingedSite.SheafHomComplex`, and
-through `sectionsIso_homMap_v` for the induced maps. Nothing inspects the construction.
-
-The compatibility with the differentials is the one place where a `rw` has to be made on a goal
-that is not type-correct at `implicit` transparency, because a section `s` of the `n`-th term is
-not *reducibly* a section of the complex of sections. The cure used is the one the repository
-prescribes: the cochain identity coming from `CochainComplex.HomComplex.δ_v` is stated once for
-an arbitrary cochain (`key`) and then applied, rather than rewritten in place.
-
-No hypothesis on `E` beyond `E^p = 0` for `p ≠ k`, `d^k = 0` and `E^k ≅ O` is used; in
-particular the statements apply verbatim to `(HomologicalComplex.single _ _ k).obj O`.
+* `AlgebraicGeometry.RingedSite.homMap_quasiIso_of_unit`
 
 ## References
 
@@ -71,57 +41,16 @@ particular the statements apply verbatim to `(HomologicalComplex.single _ _ k).o
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CochainComplex.HomComplex
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 universe u
 
 namespace AlgebraicGeometry.RingedSite
 
 variable (X : RingedSite.{u, u, u})
-/-- A morphism of `O|_U`-modules out of the restriction of the structure sheaf is determined by
-the image of the unit section. -/
-def unitOverHomEquiv (B : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
-    (U : X.C) :
-    ((SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).over U ⟶ B.over U) ≃
-      B.val.obj (op U) where
-  toFun φ := (φ.val.app (op (Over.mk (𝟙 U))))
-    (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
-  invFun b := (B.over U).unitHomEquiv.symm
-    ((B.over U).val.sectionsMk (fun V => B.val.map V.unop.hom.op b) (by
-      intro V W g
-      change B.val.map g.unop.left.op (B.val.map V.unop.hom.op b) = B.val.map W.unop.hom.op b
-      rw [← PresheafOfModules.map_comp_apply]
-      have hg : V.unop.hom.op ≫ g.unop.left.op = W.unop.hom.op :=
-        congrArg Quiver.Hom.op (Over.w g.unop)
-      rw [hg]))
-  left_inv φ := by
-    apply (B.over U).unitHomEquiv.injective
-    rw [Equiv.apply_symm_apply]
-    apply PresheafOfModules.sections_ext
-    intro V
-    have h := PresheafOfModules.naturality_apply φ.val
-      (show V.unop ⟶ Over.mk (𝟙 U) from Over.homMk V.unop.hom (by simp)).op
-      (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
-    change B.val.map V.unop.hom.op
-      (φ.val.app (op (Over.mk (𝟙 U)))
-        (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))) =
-      φ.val.app V (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op V.unop.left))
-    change φ.val.app V ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map V.unop.hom.op
-        (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))) =
-      B.val.map V.unop.hom.op
-        (φ.val.app (op (Over.mk (𝟙 U)))
-          (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))) at h
-    rw [map_one] at h
-    exact h.symm
-  right_inv b := by
-    change ((B.over U).unitHomEquiv ((B.over U).unitHomEquiv.symm _)).val
-      (op (Over.mk (𝟙 U))) = b
-    rw [Equiv.apply_symm_apply]
-    change B.val.map (𝟙 U).op b = b
-    rw [op_id, B.val.map_id]
-    rfl
 
-/-- A degree-`n` cochain out of a complex concentrated in degree `k` is the same thing as a
-single morphism `E^k ⟶ F^{k+n}`. -/
+/-- Let `E` be a complex whose only term is `E^k`. A cochain of degree `n` from `E` to `F` is a
+morphism `E^k ⟶ F^{k+n}`. -/
 private def cochainSingleSourceEquiv {A : Type*} [Category A] [Preadditive A]
     (E F : CochainComplex A ℤ) (k n : ℤ) (hE : ∀ p, p ≠ k → IsZero (E.X p)) :
     Cochain E F n ≃ (E.X k ⟶ F.X (k + n)) where
@@ -136,58 +65,66 @@ private def cochainSingleSourceEquiv {A : Type*} [Category A] [Preadditive A]
     · exact (hE p hp).eq_of_src _ _
   right_inv f := Cochain.single_v f n rfl
 
-variable {E F : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+variable {E F : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
 
-/-- Evaluation of the internal Hom complex at a trivialisation of a single term of the source.
+/-- The cochain on `U` that a section of `SheafHom(E, F)^n` over `U` gives. -/
+abbrev sectionCochain {n : ℤ} {U : X.C} (s : ((sheafHomComplex X E F).obj.X n).val.obj (op U)) :
+    Cochain (restrictComplex X E U) (restrictComplex X F U) n :=
+  AddCommGrpCat.Hom.hom (((sheafHomComplex X E F).sectionsIso U).hom.f n) s
 
-If `E^k ≅ O`, a degree-`n` section of `SheafHom(E, F)` over `U` has a `(k, k+n)` component, a
-morphism `E^k|_U ⟶ F^{k+n}|_U`, and evaluating it at the image of the unit section gives a
-section of `F^{k+n}` over `U`. -/
-def homUnitEvaluation (k n : ℤ)
-    (e : E.X k ≅ SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
+variable {X} in
+/-- The section over `U` that corresponds to `1` under an isomorphism `A ≅ O`. -/
+abbrev unitSection {A : SheafOfModules.{u} (ringSheaf X.O)}
+    (e : A ≅ SheafOfModules.unit (ringSheaf X.O)) (U : X.Cᵒᵖ) : A.val.obj U :=
+  e.inv.val.app U (1 : (ringSheaf X.O).obj.obj U)
+
+variable {X} in
+/-- The sections that correspond to `1` are restrictions of each other. -/
+lemma map_unitSection {A : SheafOfModules.{u} (ringSheaf X.O)}
+    (e : A ≅ SheafOfModules.unit (ringSheaf X.O)) {U V : X.Cᵒᵖ} (f : U ⟶ V) :
+    A.val.map f (unitSection e U) = unitSection e V :=
+  (A.unitHomEquiv e.inv).property f
+
+/-- The value of the component `E^k|_U ⟶ F^{k+n}|_U` of a section at a section over `U` is
+compatible with restrictions. -/
+lemma sectionCochain_v_map {n k : ℤ} {U V : X.Cᵒᵖ} (f : U ⟶ V)
+    (s : ((sheafHomComplex X E F).obj.X n).val.obj U) (x : (E.X k).val.obj U) :
+    ((sectionCochain X (E := E) (F := F) (n := n) (U := V.unop)
+      (((sheafHomComplex X E F).obj.X n).val.map f s)).v k (k + n) rfl).val.app
+        (op (Over.mk (𝟙 V.unop))) ((E.X k).val.map f x) =
+      (F.X (k + n)).val.map f
+        (((sectionCochain X s).v k (k + n) rfl).val.app (op (Over.mk (𝟙 U.unop))) x) := by
+  have h₁ := PresheafOfModules.naturality_apply ((sectionCochain X s).v k (k + n) rfl).val
+    (Over.homMk (U := Over.mk f.unop) (V := Over.mk (𝟙 U.unop)) f.unop (by simp)).op x
+  have h₂ := (sheafHomComplex X E F).restrict_natural f.unop n k (k + n) rfl s (𝟙 V.unop)
+    ((E.X k).val.map f x)
+  rw [Category.id_comp] at h₂
+  exact h₂.symm.trans h₁
+
+/-- Let `E^k ≅ O`. The morphism `SheafHom(E, F)^n ⟶ F^{k+n}` that evaluates the component
+`E^k ⟶ F^{k+n}` at the section of `E^k` that corresponds to `1`. -/
+def homUnitEvaluation (k n : ℤ) (e : E.X k ≅ SheafOfModules.unit (ringSheaf X.O)) :
     (sheafHomComplex X E F).obj.X n ⟶ F.X (k + n) where
   val :=
-    { app := fun U => ModuleCat.ofHom
-        { toFun := fun s =>
-            (((AddCommGrpCat.Hom.hom (((sheafHomComplex X E F).sectionsIso U.unop).hom.f n)
-              s).v k (k + n) rfl).val.app (op (Over.mk (𝟙 U.unop))))
-                (e.inv.val.app U (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U))
-          map_add' := fun a b =>
-            congrArg
-              (fun c : Cochain (restrictComplex X E U.unop) (restrictComplex X F U.unop) n =>
-                (c.v k (k + n) rfl).val.app (op (Over.mk (𝟙 U.unop)))
-                  (e.inv.val.app U (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U)))
-              (map_add (AddCommGrpCat.Hom.hom
+    { app U := ModuleCat.ofHom
+        { toFun s := ((sectionCochain X s).v k (k + n) rfl).val.app (op (Over.mk (𝟙 U.unop)))
+            (unitSection e U)
+          map_add' a b := congrArg
+            (fun c : Cochain (restrictComplex X E U.unop) (restrictComplex X F U.unop) n ↦
+              (c.v k (k + n) rfl).val.app (op (Over.mk (𝟙 U.unop))) (unitSection e U))
+            (map_add (AddCommGrpCat.Hom.hom
                 (((sheafHomComplex X E F).sectionsIso U.unop).hom.f n)) a b)
-          map_smul' := by
-            intro r s
-            have h := (sheafHomComplex X E F).smul_natural U.unop r n k (k + n)
-              rfl s (𝟙 U.unop)
-              (e.inv.val.app U (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U))
-            rw [op_id, (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map_id] at h
+          map_smul' r s := by
+            have h := (sheafHomComplex X E F).smul_natural U.unop r n k (k + n) rfl s (𝟙 U.unop)
+              (unitSection e U)
+            rw [op_id, (ringSheaf X.O).obj.map_id] at h
             exact h }
-      naturality := by
-        intro U V f
-        refine ModuleCat.hom_ext (LinearMap.ext fun s => ?_)
-        have he := PresheafOfModules.naturality_apply e.inv.val f
-          (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U)
-        change e.inv.val.app V ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map f 1) = _ at he
-        rw [map_one] at he
-        have hφ := PresheafOfModules.naturality_apply
-          (((AddCommGrpCat.Hom.hom (((sheafHomComplex X E F).sectionsIso U.unop).hom.f n)
-            s).v k (k + n) rfl).val)
-          (Over.homMk (U := Over.mk f.unop) (V := Over.mk (𝟙 U.unop)) f.unop (by simp)).op
-          (e.inv.val.app U (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U))
-        have hr := (sheafHomComplex X E F).restrict_natural f.unop n k (k + n)
-          rfl s (𝟙 V.unop)
-          (e.inv.val.app V (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj V))
-        rw [Category.id_comp] at hr
-        exact hr.symm.trans (he ▸ hφ) }
+      naturality {U V} f := ModuleCat.hom_ext (LinearMap.ext fun s ↦
+        (congrArg _ (map_unitSection e f).symm).trans (sectionCochain_v_map X f s _)) }
 
-/-- If `E` is concentrated in degree `k` and `E^k ≅ O`, then `homUnitEvaluation` is an
-isomorphism. -/
+/-- If `E^k ≅ O` is the only term of `E`, then the evaluation is an isomorphism. -/
 theorem homUnitEvaluation_isIso (k n : ℤ)
-    (e : E.X k ≅ SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    (e : E.X k ≅ SheafOfModules.unit (ringSheaf X.O))
     (hE : ∀ p, p ≠ k → IsZero (E.X p)) :
     IsIso (homUnitEvaluation X (F := F) k n e) := by
   let t := homUnitEvaluation X (F := F) k n e
@@ -197,82 +134,60 @@ theorem homUnitEvaluation_isIso (k n : ℤ)
       ((sheafHomComplex X E F).sectionsIso U.unop) n).addCommGroupIsoToAddEquiv.toEquiv
     let e₂ := cochainSingleSourceEquiv (restrictComplex X E U.unop)
       (restrictComplex X F U.unop) k n
-      (fun p hp => (SheafOfModules.overFunctor
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U.unop).map_isZero (hE p hp))
+      (fun p hp ↦ (SheafOfModules.overFunctor (ringSheaf X.O) U.unop).map_isZero (hE p hp))
     let e₃ := Iso.homCongr
-      ((SheafOfModules.overFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U.unop).mapIso e)
+      ((SheafOfModules.overFunctor (ringSheaf X.O) U.unop).mapIso e)
         (Iso.refl ((F.X (k + n)).over U.unop))
     exact ((e₁.trans e₂).trans (e₃.trans (unitOverHomEquiv X (F.X (k + n)) U.unop))).bijective
-  have : IsIso ((SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).map t) :=
-    (PresheafOfModules.isoMk (fun U => asIso (t.val.app U))
-      fun _ _ g => t.val.naturality g).isIso_hom
-  let := (SheafOfModules.fullyFaithfulForget.{u}
-    (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).reflectsIsomorphisms
-  exact isIso_of_reflects_iso t (SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+  have : IsIso ((SheafOfModules.forget (ringSheaf X.O)).map t) :=
+    (PresheafOfModules.isoMk (fun U ↦ asIso (t.val.app U))
+      fun _ _ g ↦ t.val.naturality g).isIso_hom
+  have := (SheafOfModules.fullyFaithfulForget.{u} (ringSheaf X.O)).reflectsIsomorphisms
+  exact isIso_of_reflects_iso t (SheafOfModules.forget (ringSheaf X.O))
 
-/-- `homUnitEvaluation` is compatible with the differentials when the differential leaving the
-degree `k` term of the source vanishes. -/
+/-- If `d^k = 0` in `E`, then the evaluation is compatible with the differentials. -/
 theorem homUnitEvaluation_d (k n m : ℤ) (hnm : n + 1 = m)
-    (e : E.X k ≅ SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    (e : E.X k ≅ SheafOfModules.unit (ringSheaf X.O))
     (hd : E.d k (k + 1) = 0) :
     (sheafHomComplex X E F).obj.d n m ≫ homUnitEvaluation X (F := F) k m e =
       homUnitEvaluation X (F := F) k n e ≫ F.d (k + n) (k + m) := by
   ext U s
-  have hc : AddCommGrpCat.Hom.hom (((sheafHomComplex X E F).sectionsIso U.unop).hom.f m)
-        (((sheafHomComplex X E F).obj.d n m).val.app U s) =
-      CochainComplex.HomComplex.δ n m
-        (AddCommGrpCat.Hom.hom (((sheafHomComplex X E F).sectionsIso U.unop).hom.f n) s) :=
-    (congrArg (fun z => AddCommGrpCat.Hom.hom z s)
+  have hs : sectionCochain X (((sheafHomComplex X E F).obj.d n m).val.app U s) =
+      δ n m (sectionCochain X s) :=
+    (congrArg (fun z ↦ AddCommGrpCat.Hom.hom z s)
       (((sheafHomComplex X E F).sectionsIso U.unop).hom.comm n m)).symm
-  have hdU : (restrictComplex X E U.unop).d k (k + 1) = 0 := by
-    change (SheafOfModules.overFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U.unop).map
-      (E.d k (k + 1)) = 0
-    rw [hd, Functor.map_zero]
-  have key : ∀ z : CochainComplex.HomComplex.Cochain (restrictComplex X E U.unop)
-        (restrictComplex X F U.unop) n,
-      (CochainComplex.HomComplex.δ n m z).v k (k + m) rfl =
-        z.v k (k + n) rfl ≫ (restrictComplex X F U.unop).d (k + n) (k + m) := by
-    intro z
-    rw [CochainComplex.HomComplex.δ_v n m hnm z k (k + m) rfl (k + n) (k + 1) (by omega) rfl,
-      hdU, zero_comp, smul_zero, add_zero]
-  change (((AddCommGrpCat.Hom.hom (((sheafHomComplex X E F).sectionsIso U.unop).hom.f m)
-    (((sheafHomComplex X E F).obj.d n m).val.app U s)).v k (k + m) rfl).val.app
-      (op (Over.mk (𝟙 U.unop))))
-    (e.inv.val.app U (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U)) = _
-  rw [hc]
-  exact congrArg (fun φ : (restrictComplex X E U.unop).X k ⟶ _ =>
-    φ.val.app (op (Over.mk (𝟙 U.unop)))
-      (e.inv.val.app U (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U))) (key _)
+  have hd' : (restrictComplex X E U.unop).d k (k + 1) = 0 :=
+    (congrArg _ hd).trans (Functor.map_zero (SheafOfModules.overFunctor (ringSheaf X.O) U.unop) _ _)
+  have hv : (δ n m (sectionCochain X s)).v k (k + m) rfl =
+      (sectionCochain X s).v k (k + n) rfl ≫ (restrictComplex X F U.unop).d (k + n) (k + m) := by
+    rw [δ_v n m hnm _ k (k + m) rfl (k + n) (k + 1) (by lia) rfl, hd', zero_comp, smul_zero,
+      add_zero]
+  exact congrArg (fun φ : (restrictComplex X E U.unop).X k ⟶ _ ↦
+    φ.val.app (op (Over.mk (𝟙 U.unop))) (unitSection e U))
+      ((congrArg (fun c : Cochain _ _ m ↦ c.v k (k + m) rfl) hs).trans hv)
 
-/-- `homUnitEvaluation` is natural in the target complex. -/
+/-- The evaluation is natural in `F`. -/
 theorem homUnitEvaluation_naturality
-    {G : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {G : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (f : F ⟶ G) (k n : ℤ)
-    (e : E.X k ≅ SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
+    (e : E.X k ≅ SheafOfModules.unit (ringSheaf X.O)) :
     (homMap X (𝟙 E) f).f n ≫ homUnitEvaluation X (F := G) k n e =
       homUnitEvaluation X (F := F) k n e ≫ f.f (k + n) := by
   ext U s
-  have h := sectionsIso_homMap_v X (𝟙 E) f U.unop n k (k + n) rfl s
-  change (((AddCommGrpCat.Hom.hom
-    (((sheafHomComplex X E G).sectionsIso U.unop).hom.f n)
-      (((homMap X (𝟙 E) f).f n).val.app U s)).v k (k + n) rfl).val.app
-        (op (Over.mk (𝟙 U.unop))))
-      (e.inv.val.app U (1 : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U)) = _
-  rw [h]
-  rfl
+  exact congrArg (fun φ : (restrictComplex X E U.unop).X k ⟶ _ ↦
+    φ.val.app (op (Over.mk (𝟙 U.unop))) (unitSection e U))
+      (sectionsIso_homMap_v X (𝟙 E) f U.unop n k (k + n) rfl s)
 
-/-- The evaluation isomorphism `SheafHom(E, F)^n ≅ F^{k+n}` for a source concentrated in degree
-`k` with `E^k ≅ O`. -/
+/-- The isomorphism `SheafHom(E, F)^n ≅ F^{k+n}` if `E^k ≅ O` is the only term of `E`. -/
 def homUnitEvaluationIso (k n : ℤ)
-    (e : E.X k ≅ SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    (e : E.X k ≅ SheafOfModules.unit (ringSheaf X.O))
     (hE : ∀ p, p ≠ k → IsZero (E.X p)) :
     (sheafHomComplex X E F).obj.X n ≅ F.X (k + n) :=
   @asIso _ _ _ _ (homUnitEvaluation X (F := F) k n e) (homUnitEvaluation_isIso X k n e hE)
 
-/-- The three-term truncations of the internal Hom complex out of a source concentrated in
-degree `k` with `E^k ≅ O` are isomorphic to those of the target, shifted by `k`. -/
+/-- The three-term parts of `SheafHom(E, F)` are those of `F`, shifted by `k`. -/
 def homUnitShortComplexIso (k i n j : ℤ) (hi : i + 1 = n) (hj : n + 1 = j)
-    (e : E.X k ≅ SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    (e : E.X k ≅ SheafOfModules.unit (ringSheaf X.O))
     (hd : E.d k (k + 1) = 0) (hE : ∀ p, p ≠ k → IsZero (E.X p)) :
     ((sheafHomComplex X E F).obj.sc' i n j) ≅ F.sc' (k + i) (k + n) (k + j) :=
   ShortComplex.isoMk (homUnitEvaluationIso X k i e hE) (homUnitEvaluationIso X k n e hE)
@@ -280,29 +195,27 @@ def homUnitShortComplexIso (k i n j : ℤ) (hi : i + 1 = n) (hj : n + 1 = j)
     (homUnitEvaluation_d X k i n hi e hd).symm
     (homUnitEvaluation_d X k n j hj e hd).symm
 
-/-- **The single-term unit case.** If `E` is concentrated in degree `k` with `E^k ≅ O`, then the
-internal Hom complex out of `E` carries a quasi-isomorphism of targets to a
-quasi-isomorphism. -/
+/-- Let `E^k ≅ O` be the only term of `E`, and let `F ⟶ G` be a quasi-isomorphism. Then
+`SheafHom(E, F) ⟶ SheafHom(E, G)` is a quasi-isomorphism. -/
 theorem homMap_quasiIso_of_unit
-    {G : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {G : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (f : F ⟶ G) [QuasiIso f] (k : ℤ)
-    (e : E.X k ≅ SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    (e : E.X k ≅ SheafOfModules.unit (ringSheaf X.O))
     (hd : E.d k (k + 1) = 0) (hE : ∀ p, p ≠ k → IsZero (E.X p)) :
     QuasiIso (homMap X (𝟙 E) f) := by
-  refine ⟨fun n => ?_⟩
+  refine ⟨fun n ↦ ?_⟩
   rw [quasiIsoAt_iff' _ (n - 1) n (n + 1) (by simp) (by simp)]
   have hf : ShortComplex.QuasiIso
       ((HomologicalComplex.shortComplexFunctor' _ _ (k + (n - 1)) (k + n)
         (k + (n + 1))).map f) :=
     (quasiIsoAt_iff' f (k + (n - 1)) (k + n) (k + (n + 1))
-      (by simp; omega) (by simp; omega)).1 inferInstance
+      (by simp; lia) (by simp; lia)).1 inferInstance
   refine (ShortComplex.quasiIso_iff_of_arrow_mk_iso _ _ (Arrow.isoMk
-    (homUnitShortComplexIso X (F := F) k (n - 1) n (n + 1) (by omega) rfl e hd hE)
-    (homUnitShortComplexIso X (F := G) k (n - 1) n (n + 1) (by omega) rfl e hd hE) ?_)).2 hf
+    (homUnitShortComplexIso X (F := F) k (n - 1) n (n + 1) (by lia) rfl e hd hE)
+    (homUnitShortComplexIso X (F := G) k (n - 1) n (n + 1) (by lia) rfl e hd hE) ?_)).2 hf
   exact ShortComplex.hom_ext _ _ (homUnitEvaluation_naturality X f k (n - 1) e).symm
     (homUnitEvaluation_naturality X f k n e).symm
     (homUnitEvaluation_naturality X f k (n + 1) e).symm
-
 
 end AlgebraicGeometry.RingedSite
 

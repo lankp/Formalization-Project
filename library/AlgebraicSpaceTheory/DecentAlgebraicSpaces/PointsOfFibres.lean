@@ -2,28 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Decent/PointsOfFibres.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Points in a fibre of a cartesian diagram of algebraic spaces
+# Points of a fibre product of algebraic spaces
 
-Fix a scheme `S`. A cartesian square of algebraic spaces over `S` consists of four presheaves
-on the big fppf site of `S`, each an algebraic space, together with four morphisms making the
-square cartesian. Two points of its lower-left and upper-right corners lying over the same
-point of the lower-right corner then determine a subset of the points of the upper-left
-corner: those mapping to both of them.
+Let `W = X ×_Y Z` be a fibre product of algebraic spaces over a scheme `S`, and let `x` and `z` be
+points of `X` and `Z` with the same image in `Y`. The points of `W` above `x` and `z` form a subset
+of `|W|`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.PointsFibresDiagram` is a cartesian square of algebraic spaces.
-* `AlgebraicGeometry.Space.fibrePoints` is the set of points of the upper-left corner lying
-  over two prescribed points of the lower-left and upper-right corners.
+* `AlgebraicGeometry.Space.PointsFibresDiagram`: a cartesian square of algebraic spaces
+* `AlgebraicGeometry.Space.fibrePoints`: the set of the points of `W` above `x` and `z`
 
 ## References
 
@@ -39,7 +34,8 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- A cartesian diagram of algebraic spaces `W → Z`, `W → X`, `X → Y` and `Z → Y` over `S`. -/
+/-- A cartesian square of algebraic spaces over `S` with the morphisms `W ⟶ Z`, `W ⟶ X`, `X ⟶ Y` and
+`Z ⟶ Y`. -/
 @[stacks 0AC1]
 structure PointsFibresDiagram (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) where
   /-- The upper left corner of the square. -/
@@ -69,8 +65,8 @@ structure PointsFibresDiagram (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Con
   /-- The displayed square is cartesian. -/
   isPullback : IsPullback p q f g
 
-/-- The points of `W` mapping to the specified points `x` of `X` and `z` of `Z`, which have the
-same image in `Y`, in a cartesian diagram. -/
+/-- The set of the points of `W = X ×_Y Z` above a point `x` of `X` and a point `z` of `Z` that have
+the same image in `Y`. -/
 @[stacks 0AC2]
 def fibrePoints {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (D : PointsFibresDiagram B S hS) (x : points B S hS D.X) (z : points B S hS D.Z)

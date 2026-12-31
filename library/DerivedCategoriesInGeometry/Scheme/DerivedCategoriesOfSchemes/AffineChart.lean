@@ -2,42 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/AffineChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.Constructions
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Cartesian affine-open charts for a base-change square of schemes
 
-Let
-
-```
-X' --g'--> X
-|          |
-f'         f
-v          v
-S' --g---> S
-```
-
-be a cartesian diagram of schemes. Conditions (2) and (3) of Stacks 0DJ8 quantify over the
-data of affine opens `U ⊆ X` and `V' ⊆ S'` both mapping into an affine open `V ⊆ S`, together
-with `U' = V' ×_V U`. This module packages that data as a structure and proves the two facts
-about it that the source proof uses without comment: that `U'` really is an open of `X'`, and
-that every point of `X'` lies in such a `U'`.
-
-Nothing here mentions a derived category, so none of it depends on a choice of model for the
-derived category of sheaves of modules.
+Let `X' = X ×_S S'` for morphisms of schemes `f : X ⟶ S` and `g : S' ⟶ S`. A chart consists of
+affine opens `U ⊆ X` and `V' ⊆ S'` that map into an affine open `V ⊆ S`, and of `U' = V' ×_V U`.
+These are the data of conditions (2) and (3) of [Stacks, Tag 0DJ8]. Every such `U'` is an open of
+`X'`.
 
 ## Main definitions
 
 * `AlgebraicGeometry.BaseChangeChart`: a Cartesian affine-open chart — the quadruple
-  `U, V, V', U'` of Stacks 0DJ8 (2), presented by its four coordinate rings, the three open
+  `U, V, V', U'` of [Stacks, Tag 0DJ8] (2), presented by its four coordinate rings, the three open
   immersions from their spectra, the four induced ring maps and the pushout square
   `𝒪_{X'}(U') = 𝒪_X(U) ⊗_{𝒪_S(V)} 𝒪_{S'}(V')` that expresses `U' = V' ×_V U`.
 * `AlgebraicGeometry.BaseChangeChart.ofAffineOpens`: the chart built from affine opens
@@ -50,20 +34,9 @@ derived category of sheaves of modules.
   square is cartesian this is automatic, `U'` being the base change of `U ⊆ X` and `V' ⊆ S'`
   over `V ⊆ S`.
 
-## Implementation notes
-
-A chart records `U ⊆ X`, `V ⊆ S`, `V' ⊆ S'` as open immersions from affine schemes rather than
-as affine opens, because the ring maps and the pushout square are what the cohomological
-statements of Stacks 0DJ8 consume. `BaseChangeChart.ofAffineOpens` is the translation from the
-affine-open presentation, and `exists_baseChangeChart_covering` goes through it.
-
-The pushout square `IsPushout a b c d` is `𝒪_{X'}(U') = 𝒪_X(U) ⊗_{𝒪_S(V)} 𝒪_{S'}(V')`, which
-is the ring-level form of `U' = V' ×_V U`; `isPullback_SpecMap_of_isPushout` converts it back to
-a pullback of affine schemes, and that is how `isOpenImmersion_incU'` is proved.
-
 ## References
 
-* [Stacks Project, Tag 0DJ8](https://stacks.math.columbia.edu/tag/0DJ8)
+* [Stacks, Tag 0DJ8](https://stacks.math.columbia.edu/tag/0DJ8)
 -/
 
 @[expose] public noncomputable section
@@ -75,8 +48,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **A Cartesian affine-open chart for a base-change square of schemes.** This is the
-quadruple `U, V, V', U'` of Stacks 0DJ8 (2): affine opens `U ⊆ X` and `V' ⊆ S'` both mapping
+/-- A Cartesian affine-open chart for a base-change square of schemes. This is the
+quadruple `U, V, V', U'` of [Stacks, Tag 0DJ8] (2): affine opens `U ⊆ X` and `V' ⊆ S'` both mapping
 into an affine open `V ⊆ S`, together with `U' = V' ×_V U`, the last expressed by the pushout
 square of coordinate rings. -/
 @[stacks 0DJ8 "the Cartesian affine-open chart quantified over in (2) and (3)"]
@@ -128,7 +101,7 @@ namespace BaseChangeChart
 variable {X X' S S' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S} {f' : X' ⟶ S'}
   {g' : X' ⟶ X}
 
-/-- **`U'` is an open of `X'`.** The structure imposes no open-immersion hypothesis on
+/-- `U'` is an open of `X'`. The structure imposes no open-immersion hypothesis on
 `Spec 𝒪_{X'}(U') ⟶ X'`: once the outer square is cartesian the chart data determine that
 morphism uniquely, and it is then automatically an open immersion, being the base change of
 `U ⊆ X` and `V' ⊆ S'` over `V ⊆ S`. -/
@@ -159,7 +132,37 @@ public theorem isOpenImmersion_incU' (sq : IsPullback g' f' f g)
   dsimp only [q]
   infer_instance
 
-/-- **The chart on given affine opens.** For affine opens `U ⊆ X`, `V ⊆ S`, `V' ⊆ S'` with
+/-- Affine opens `V ⊆ S`, `U ⊆ X` and `V' ⊆ S'` with `f(U) ⊆ V` and `g(V') ⊆ V`, and a pushout of
+their coordinate rings, form a chart. Its morphism to `X'` is the one into the cartesian square. -/
+@[simps]
+public def ofIsPushout (sq : IsPullback g' f' f g) {R A R' A' : CommRingCat.{u}}
+    (incV : Spec R ⟶ S) (incU : Spec A ⟶ X) (incV' : Spec R' ⟶ S') [IsOpenImmersion incV]
+    [IsOpenImmersion incU] [IsOpenImmersion incV'] {a : R ⟶ A} {b : R ⟶ R'} {c : A ⟶ A'}
+    {d : R' ⟶ A'} (wU : incU ≫ f = Spec.map a ≫ incV) (wV' : incV' ≫ g = Spec.map b ≫ incV)
+    (h : IsPushout a b c d) : BaseChangeChart f g f' g' where
+  R := R
+  A := A
+  R' := R'
+  A' := A'
+  incV := incV
+  incU := incU
+  incV' := incV'
+  incU' := sq.lift (Spec.map c ≫ incU) (Spec.map d ≫ incV') (by
+    rw [Category.assoc, Category.assoc, wU, wV', ← Spec.map_comp_assoc, ← Spec.map_comp_assoc, h.w])
+  isOpenImmersion_incV := inferInstance
+  isOpenImmersion_incU := inferInstance
+  isOpenImmersion_incV' := inferInstance
+  a := a
+  b := b
+  c := c
+  d := d
+  wU := wU
+  wV' := wV'
+  wU'U := sq.lift_fst _ _ _
+  wU'V' := sq.lift_snd _ _ _
+  isPushout := h
+
+/-- The chart on given affine opens. For affine opens `U ⊆ X`, `V ⊆ S`, `V' ⊆ S'` with
 `f(U) ⊆ V` and `g(V') ⊆ V`, the coordinate rings and the tensor product
 `𝒪_X(U) ⊗_{𝒪_S(V)} 𝒪_{S'}(V')` form a chart, its `U'` being the canonical open
 `V' ×_V U` of `X'`. -/
@@ -168,57 +171,13 @@ public def ofAffineOpens (sq : IsPullback g' f' f g)
     (U : X.Opens) (V : S.Opens) (V' : S'.Opens)
     (hU : IsAffineOpen U) (hV : IsAffineOpen V) (hV' : IsAffineOpen V')
     (hUV : U ≤ f ⁻¹ᵁ V) (hV'V : V' ≤ g ⁻¹ᵁ V) : BaseChangeChart f g f' g' := by
-  let R : CommRingCat := CommRingCat.of Γ(S, V)
-  let A : CommRingCat := CommRingCat.of Γ(X, U)
-  let R' : CommRingCat := CommRingCat.of Γ(S', V')
-  let a : R ⟶ A := f.appLE V U hUV
-  let b : R ⟶ R' := g.appLE V V' hV'V
-  letI : Algebra Γ(S, V) Γ(X, U) := a.hom.toAlgebra
-  letI : Algebra Γ(S, V) Γ(S', V') := b.hom.toAlgebra
-  let A' : CommRingCat := CommRingCat.of (Γ(X, U) ⊗[Γ(S, V)] Γ(S', V'))
-  let c : A ⟶ A' := CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom
-  let d : R' ⟶ A' := CommRingCat.ofHom Algebra.TensorProduct.includeRight.toRingHom
-  let incU : Spec A ⟶ X := hU.fromSpec
-  let incV : Spec R ⟶ S := hV.fromSpec
-  let incV' : Spec R' ⟶ S' := hV'.fromSpec
-  let α := Spec.map (CommRingCat.ofHom (algebraMap Γ(S, V) Γ(X, U)))
-  let β := Spec.map (CommRingCat.ofHom (algebraMap Γ(S, V) Γ(S', V')))
-  let e := pullbackSpecIso Γ(S, V) Γ(X, U) Γ(S', V')
-  have hefst : e.inv ≫ pullback.fst α β = Spec.map c :=
-    pullbackSpecIso_inv_fst Γ(S, V) Γ(X, U) Γ(S', V')
-  have hesnd : e.inv ≫ pullback.snd α β = Spec.map d :=
-    pullbackSpecIso_inv_snd Γ(S, V) Γ(X, U) Γ(S', V')
-  have hwU : α ≫ incV = incU ≫ f := IsAffineOpen.SpecMap_appLE_fromSpec f hV hU hUV
-  have hwV' : β ≫ incV = incV' ≫ g := IsAffineOpen.SpecMap_appLE_fromSpec g hV hV' hV'V
-  let q : pullback α β ⟶ pullback f g := pullback.map α β f g incU incV' incV hwU hwV'
-  have hqf : q ≫ pullback.fst f g = pullback.fst α β ≫ incU := by
-    dsimp only [q, pullback.map]
-    rw [pullback.lift_fst]
-  have hqg : q ≫ pullback.snd f g = pullback.snd α β ≫ incV' := by
-    dsimp only [q, pullback.map]
-    rw [pullback.lift_snd]
-  let incU' : Spec A' ⟶ X' := e.inv ≫ q ≫ sq.isoPullback.inv
-  refine ⟨R, A, R', A', incV, incU, incV', incU', hV.isOpenImmersion_fromSpec,
-    hU.isOpenImmersion_fromSpec, hV'.isOpenImmersion_fromSpec, a, b, c, d,
-    ?_, ?_, ?_, ?_, ?_⟩
-  · exact (IsAffineOpen.SpecMap_appLE_fromSpec f hV hU hUV).symm
-  · exact (IsAffineOpen.SpecMap_appLE_fromSpec g hV hV' hV'V).symm
-  · dsimp only [incU']
-    calc
-      e.inv ≫ q ≫ sq.isoPullback.inv ≫ g' = e.inv ≫ q ≫ pullback.fst f g := by
-        simp [sq.isoPullback_inv_fst]
-      _ = e.inv ≫ pullback.fst α β ≫ incU := by rw [hqf]
-      _ = Spec.map c ≫ incU := by rw [← Category.assoc, hefst]
-  · dsimp only [incU']
-    calc
-      e.inv ≫ q ≫ sq.isoPullback.inv ≫ f' = e.inv ≫ q ≫ pullback.snd f g := by
-        simp [sq.isoPullback_inv_snd]
-      _ = e.inv ≫ pullback.snd α β ≫ incV' := by rw [hqg]
-      _ = Spec.map d ≫ incV' := by rw [← Category.assoc, hesnd]
-  · exact CommRingCat.isPushout_tensorProduct Γ(S, V) Γ(X, U) Γ(S', V')
+  letI : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
+  letI : Algebra Γ(S, V) Γ(S', V') := (g.appLE V V' hV'V).hom.toAlgebra
+  exact ofIsPushout sq hV.fromSpec hU.fromSpec hV'.fromSpec
+    (IsAffineOpen.SpecMap_appLE_fromSpec f hV hU hUV).symm
+    (IsAffineOpen.SpecMap_appLE_fromSpec g hV hV' hV'V).symm
+    (CommRingCat.isPushout_tensorProduct Γ(S, V) Γ(X, U) Γ(S', V'))
 
 end BaseChangeChart
 
 end AlgebraicGeometry
-
-end

@@ -410,18 +410,11 @@ It needs the full AxiomMath build.
 #print axioms DCAG.RelativeProj.isProjective_projectiveBundleToBase
 -- (`library/Preliminaries/CohomologyOnSites/DerivedSheafHomModel.lean`):
 #print axioms AlgebraicGeometry.RingedSite.derivedSheafHomModelIso
-#print axioms AlgebraicGeometry.RingedSite.derivedSheafHomModelIso_trans
-#print axioms AlgebraicGeometry.RingedSite.siteEquivDerivedSheafHomIso_hom_eq_modelIso
-#print axioms AlgebraicGeometry.RingedSite.siteEquivDerivedSheafHomIso_hom_comp_modelIso
-#print axioms AlgebraicGeometry.RingedSite.derivedHomRestriction_hom_comp_modelIso
-#print axioms AlgebraicGeometry.RingedSite.sliceEquivTransportComplexMap
-#print axioms AlgebraicGeometry.RingedSite.sliceEquivTransportComplexMap_apply
-#print axioms AlgebraicGeometry.RingedSite.sliceEquivTransportDerivedSheafHomIso_hom_comp_modelIso
-#print axioms AlgebraicGeometry.RingedSite.transportComplexMapOfEq
-#print axioms AlgebraicGeometry.RingedSite.sectionOfEq
-#print axioms AlgebraicGeometry.RingedSite.transportComplexMapOfEq_apply
-#print axioms AlgebraicGeometry.RingedSite.transportDerivedSheafHomIsoOfEq
-#print axioms AlgebraicGeometry.RingedSite.transportDerivedSheafHomIsoOfEq_hom_comp_modelIso
+#print axioms AlgebraicGeometry.RingedSite.pushforwardDerivedSheafHomIso_eq_modelIso
+#print axioms AlgebraicGeometry.RingedSite.pushforwardDerivedSheafHomIso_hom_comp_modelIso
+#print axioms AlgebraicGeometry.RingedSite.derivedHomRestrictionIso_hom_comp_modelIso
+#print axioms AlgebraicGeometry.RingedSite.pushforwardSheafHomComplexIso
+#print axioms AlgebraicGeometry.RingedSite.pushforwardSheafHomComplexIso_apply
 -- (`library/Preliminaries/MoreOnAlgebra/Ext/HomFlatBaseChange.lean`):
 #print axioms DCAG.DerivedHom.BaseChangeIso.homologyZeroEquiv
 #print axioms DCAG.DerivedHom.BaseChangeIso.homologyZeroEquiv_apply

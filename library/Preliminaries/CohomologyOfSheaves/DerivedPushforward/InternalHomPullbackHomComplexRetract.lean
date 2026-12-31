@@ -2,67 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/InternalHomPullbackHomComplexRetract.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackHomComplexMap
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackDevissage
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
-public import Preliminaries.CohomologyOnSites.InternalHom.CurryHomEquivMiddleDinaturality
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackDevissage
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackHomComplexMap
+public import Preliminaries.CohomologyOnSites.InternalHom.CurryingHomEquiv
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
+public import Preliminaries.ModulesOnSites.GrothendieckAbelian
 
 /-!
-# The cochain-level comparison of Hom complexes: Tag 08J8, naturality, retracts and split sums
+# The comparison of pullback and internal Hom complexes is natural in the first argument
 
-Let `h : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces.
-`DCAG.Cohomology.DerivedInternalHomPullback.pullbackHomComplexMap` is the canonical map of
-complexes
-
-`h^*𝓗om^•_{𝒪_Y}(E, F) ⟶ 𝓗om^•_{𝒪_X}(h^*E, h^*F)`
-
-at the internal Hom complex of Tag 0A8Z.  This file equips it with everything the abstract
-transpose construction of Tag 08I3 can give once **all four clauses of Tag 08J8 hold at the
-cochain level**, which they now do: the two source clauses are
-`curryHomEquivPair_naturality_source` and the two internal-hom clauses are
-`AlgebraicGeometry.RingedSite.curryHomEquiv_dinaturality` of
-`Preliminaries.CohomologyOnSites.InternalHom.CurryHomEquivMiddleDinaturality`.
+Let `h : X ⟶ Y` be a morphism of ringed spaces. The morphism
+`h^* SheafHom(E, F) ⟶ SheafHom(h^* E, h^* F)` is natural in `E`. Hence it is an isomorphism at a
+retract of a complex at which it is one. Its source and target are additive functors of `E`.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedInternalHomPullback.curryHomEquivPair_dinaturality`: Tag 08J8 in its
-  internal-hom variable, in the shape `Transpose.TensorHomEquivDinatural` is stated at.
 * `DCAG.Cohomology.DerivedInternalHomPullback.pullbackHomComplexMap_naturality_source`: the
-  comparison is natural in its first argument, for an arbitrary morphism of complexes.
-* `DCAG.Cohomology.DerivedInternalHomPullback.isIso_pullbackHomComplexMap_of_retract`:
-  invertibility of the comparison passes to a retract of its first argument.
-
-## Why this is the shape Tag 0GM7 clause (1) needs
-
-Clause (1) is local on `Y`, and perfectness (Stacks 08CM) gives a strictly perfect model only
-locally.  Invertibility of a morphism of `D(𝒪_Y)` has no restriction compatibility in this
-development, whereas quasi-isomorphy of a morphism of **complexes** does, by
-`AlgebraicGeometry.RingedSite.quasiIso_of_coversTop`.  So the dévissage of the comparison has to
-be run on the complexes, and that is what the four cochain-level clauses of Tag 08J8 unlock: the
-transfer lemmas below are the cochain-level counterparts of
-`…InternalHomPullbackDevissage.isIso_derivedPullbackSheafHomMap_of_retract_singleUnit` and
-`…InternalHomPullbackFiniteFree.isIso_derivedPullbackSheafHomMap_of_splitSum_singleUnit`, and
-unlike those they cost nothing beyond additivity and so remain available after restriction to an
-open.
-
-## Nothing here is tagged
-
-These are steps of the proof of Tag 0GM7, not clauses of it; the published map is the derived one,
-which already carries the registration of Tag 08I3.  The three existing registrations of
-Tag 0GM7 are untouched and no clause of it is proved or weakened here.
+  naturality.
+* `DCAG.Cohomology.DerivedInternalHomPullback.isIso_pullbackHomComplexMap_of_retract`: the statement
+  on retracts.
 
 ## References
 
-* [Stacks Project, Tag 0GM7](https://stacks.math.columbia.edu/tag/0GM7)
 * [Stacks Project, Tag 08I3](https://stacks.math.columbia.edu/tag/08I3)
-* [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
-* [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
-* [Stacks Project, Tag 0A90](https://stacks.math.columbia.edu/tag/0A90)
 -/
 
 @[expose] public noncomputable section
@@ -78,7 +46,7 @@ universe u
 attribute [local instance_reducible] DCAG.KFlat.modulePullback
   CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
 
-/-! ### Tag 08J8 in its internal-hom variable, at the cochain level -/
+/-! ### Naturality of the bijection in the internal hom -/
 
 section Dinaturality
 
@@ -88,39 +56,32 @@ attribute [local instance 10000] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafT
   DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
   DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
 
-/-- **Tag 08J8 in its internal-hom variable, for the cochain-level currying bijection of
-Tag 0A90**, in the shape `Transpose.TensorHomEquivDinatural` is stated at: the transpose of `ψ`
-postcomposed with the map induced by `φ : B' ⟶ B` is the transpose of `ψ` precomposed with
-`1 ⊗ φ`.
-
-It is `AlgebraicGeometry.RingedSite.curryHomEquiv_dinaturality` with the curried spelling of the
-total tensor complex traded for the uncurried one by `uncurry_map_id_mkHom`.  The map the
-internal Hom bifunctor of Tag 0A8Z induces from `φ` is `homMap φ (𝟙 C)` by definition of
-`AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor`, which is why no bridge is needed on that
-side. -/
+/-- Let `φ : B' ⟶ B` be a morphism of complexes. Under the bijection of morphisms
+`A ⟶ SheafHom(B, C)` and `Tot(A ⊗ B) ⟶ C`, the composition with `SheafHom(φ, C)` corresponds to the
+composition with `1 ⊗ φ`. -/
 theorem curryHomEquivPair_dinaturality
     (A B B' C : CochainComplex
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ)
     (φ : B' ⟶ B)
     (ψ : A ⟶ ((AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-      (AlgebraicGeometry.RingedSpace.ringedSite Z)).obj (op B)).obj C) :
+      (AlgebraicGeometry.RingedSpace.toRingedSite Z)).obj (op B)).obj C) :
     AlgebraicGeometry.RingedSite.curryHomEquivPair
-        (AlgebraicGeometry.RingedSpace.ringedSite Z) A B' C
+        (AlgebraicGeometry.RingedSpace.toRingedSite Z) A B' C
         (ψ ≫ ((AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-          (AlgebraicGeometry.RingedSpace.ringedSite Z)).map φ.op).app C) =
+          (AlgebraicGeometry.RingedSpace.toRingedSite Z)).map φ.op).app C) =
       (totalComplexPair
           (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z).sheaf)).map (𝟙 A ×ₘ φ) ≫
         AlgebraicGeometry.RingedSite.curryHomEquivPair
-          (AlgebraicGeometry.RingedSpace.ringedSite Z) A B C ψ := by
+          (AlgebraicGeometry.RingedSpace.toRingedSite Z) A B C ψ := by
   rw [uncurry_map_id_mkHom
     ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z).sheaf).map₂HomologicalComplexReg
       (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)) A φ]
   exact AlgebraicGeometry.RingedSite.curryHomEquiv_dinaturality
-    (AlgebraicGeometry.RingedSpace.ringedSite Z) A C φ ψ
+    (AlgebraicGeometry.RingedSpace.toRingedSite Z) A C φ ψ
 
 end Dinaturality
 
-/-! ### Naturality, retracts and split sums of the first argument -/
+/-! ### Naturality in the first argument -/
 
 section Transfer
 
@@ -130,15 +91,7 @@ attribute [local instance 10000] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafT
   DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
   DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor
 
-/-- **The cochain-level comparison is natural in its first argument**, for an arbitrary morphism
-`φ : E' ⟶ E` of complexes of `𝒪_Y`-modules and arbitrary `F`:
-
-`h^*𝓗om^•(φ, 1) ≫ cmp_{E'} = cmp_E ≫ 𝓗om^•(h^*φ, 1)`.
-
-This is `Transpose.homComparison_naturality_source` at the Tag 0A8Z data, with all four clauses
-of Tag 08J8 supplied at the cochain level — the two source ones by
-`curryHomEquivPair_naturality_source` and the two internal-hom ones by
-`curryHomEquivPair_dinaturality`.  No hypothesis on `φ`, `E`, `E'` or `F`. -/
+/-- The morphism `h^* SheafHom(E, F) ⟶ SheafHom(h^* E, h^* F)` is natural in `E`. -/
 theorem pullbackHomComplexMap_naturality_source
     {E E' : CochainComplex
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ} (φ : E' ⟶ E)
@@ -146,33 +99,29 @@ theorem pullbackHomComplexMap_naturality_source
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (pullbackComplex h).map
           (((AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-            (AlgebraicGeometry.RingedSpace.ringedSite Y)).map φ.op).app F) ≫
+            (AlgebraicGeometry.RingedSpace.toRingedSite Y)).map φ.op).app F) ≫
         pullbackHomComplexMap h E' F =
       pullbackHomComplexMap h E F ≫
         ((AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-          (AlgebraicGeometry.RingedSpace.ringedSite X)).map
+          (AlgebraicGeometry.RingedSpace.toRingedSite X)).map
             ((pullbackComplex h).map φ).op).app ((pullbackComplex h).obj F) :=
   Transpose.homComparison_naturality_source (pullbackComplex h)
     (AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-      (AlgebraicGeometry.RingedSpace.ringedSite Y))
+      (AlgebraicGeometry.RingedSpace.toRingedSite Y))
     (AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-      (AlgebraicGeometry.RingedSpace.ringedSite X))
+      (AlgebraicGeometry.RingedSpace.toRingedSite X))
     (totalComplexPair (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Y).sheaf))
     (totalComplexPair (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (X).sheaf))
     (AlgebraicGeometry.RingedSite.curryHomEquivPair
-      (AlgebraicGeometry.RingedSpace.ringedSite Y))
+      (AlgebraicGeometry.RingedSpace.toRingedSite Y))
     (AlgebraicGeometry.RingedSite.curryHomEquivPair
-      (AlgebraicGeometry.RingedSpace.ringedSite X))
+      (AlgebraicGeometry.RingedSpace.toRingedSite X))
     (pullbackTensorComplexNatIso h)
     (curryHomEquivPair_naturality_source Y) (curryHomEquivPair_dinaturality Y)
     (curryHomEquivPair_naturality_source X) (curryHomEquivPair_dinaturality X) φ F
 
-/-- **Invertibility of the cochain-level comparison passes to a retract of its first argument.**
-If `E'` is a retract of `E` — so `E' ⟶ E ⟶ E'` is the identity — and the comparison at `E` is
-invertible, then so is the comparison at `E'`.
-
-Only the naturality of the comparison in its first argument is used: no shift, no triangulated
-structure, no hypothesis on `F`. -/
+/-- If `E'` is a retract of `E` and the morphism `h^* SheafHom(E, F) ⟶ SheafHom(h^* E, h^* F)` is an
+isomorphism, then so is the morphism for `E'`. -/
 theorem isIso_pullbackHomComplexMap_of_retract
     (F : CochainComplex
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
@@ -183,66 +132,58 @@ theorem isIso_pullbackHomComplexMap_of_retract
     IsIso (pullbackHomComplexMap h E' F) :=
   Transpose.isIso_homComparison_of_retract (pullbackComplex h)
     (AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-      (AlgebraicGeometry.RingedSpace.ringedSite Y))
+      (AlgebraicGeometry.RingedSpace.toRingedSite Y))
     (AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-      (AlgebraicGeometry.RingedSpace.ringedSite X))
+      (AlgebraicGeometry.RingedSpace.toRingedSite X))
     (totalComplexPair (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Y).sheaf))
     (totalComplexPair (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (X).sheaf))
     (AlgebraicGeometry.RingedSite.curryHomEquivPair
-      (AlgebraicGeometry.RingedSpace.ringedSite Y))
+      (AlgebraicGeometry.RingedSpace.toRingedSite Y))
     (AlgebraicGeometry.RingedSite.curryHomEquivPair
-      (AlgebraicGeometry.RingedSpace.ringedSite X))
+      (AlgebraicGeometry.RingedSpace.toRingedSite X))
     (pullbackTensorComplexNatIso h)
     (curryHomEquivPair_naturality_source Y) (curryHomEquivPair_dinaturality Y)
     (curryHomEquivPair_naturality_source X) (curryHomEquivPair_dinaturality X) F i r hir hE
 
-/-- **The internal Hom complex of Tag 0A8Z is additive in its contravariant variable.**  The flip
-acts on a morphism of `(Comp(Mod 𝒪_Z))ᵒᵖ` by `AlgebraicGeometry.RingedSite.homMap` at its unop and
-an identity, and that is additive in the morphism of sources by
-`AlgebraicGeometry.RingedSite.homMap_add_left`. -/
+/-- The internal Hom complex is an additive functor of its first argument. -/
 theorem additive_sheafHomComplexFlip (Z : RingedSpace.{u, u})
     (F : CochainComplex
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :
     ((AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-      (AlgebraicGeometry.RingedSpace.ringedSite Z)).flip.obj F).Additive where
+      (AlgebraicGeometry.RingedSpace.toRingedSite Z)).flip.obj F).Additive where
   map_add {K L f g} := by
-    change AlgebraicGeometry.RingedSite.homMap (AlgebraicGeometry.RingedSpace.ringedSite Z)
+    change AlgebraicGeometry.RingedSite.homMap (AlgebraicGeometry.RingedSpace.toRingedSite Z)
         (f + g).unop (𝟙 F) =
-      AlgebraicGeometry.RingedSite.homMap (AlgebraicGeometry.RingedSpace.ringedSite Z)
+      AlgebraicGeometry.RingedSite.homMap (AlgebraicGeometry.RingedSpace.toRingedSite Z)
           f.unop (𝟙 F) +
-        AlgebraicGeometry.RingedSite.homMap (AlgebraicGeometry.RingedSpace.ringedSite Z)
+        AlgebraicGeometry.RingedSite.homMap (AlgebraicGeometry.RingedSpace.toRingedSite Z)
           g.unop (𝟙 F)
     rw [unop_add, AlgebraicGeometry.RingedSite.homMap_add_left]
 
-/-- The left-hand side of the cochain-level comparison, read as a functor of its first argument,
-is additive: the internal Hom complex in its contravariant variable followed by the degreewise
-pullback, which is `CategoryTheory.Functor.mapHomologicalComplex` of an additive functor. -/
+/-- The functor `E ↦ h^* SheafHom(E, F)` is additive. -/
 theorem additive_comparisonSourceFunctorComplex
     (F : CochainComplex
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (Transpose.comparisonSourceFunctor (pullbackComplex h)
       (AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-        (AlgebraicGeometry.RingedSpace.ringedSite Y)) F).Additive :=
+        (AlgebraicGeometry.RingedSpace.toRingedSite Y)) F).Additive :=
   have := additive_sheafHomComplexFlip Y F
   inferInstanceAs
     (((AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-      (AlgebraicGeometry.RingedSpace.ringedSite Y)).flip.obj F ⋙ pullbackComplex h).Additive)
+      (AlgebraicGeometry.RingedSpace.toRingedSite Y)).flip.obj F ⋙ pullbackComplex h).Additive)
 
-/-- The right-hand side of the cochain-level comparison, read as a functor of its first argument,
-is additive: the opposite of the degreewise pullback, additive by Mathlib's
-`CategoryTheory.Functor.op_additive`, followed by the internal Hom complex in its contravariant
-variable. -/
+/-- The functor `E ↦ SheafHom(h^* E, h^* F)` is additive. -/
 theorem additive_comparisonTargetFunctorComplex
     (F : CochainComplex
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (Transpose.comparisonTargetFunctor (pullbackComplex h)
       (AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-        (AlgebraicGeometry.RingedSpace.ringedSite X)) F).Additive :=
+        (AlgebraicGeometry.RingedSpace.toRingedSite X)) F).Additive :=
   have := additive_sheafHomComplexFlip X ((pullbackComplex h).obj F)
   inferInstanceAs
     (((pullbackComplex h).op ⋙
       (AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-        (AlgebraicGeometry.RingedSpace.ringedSite X)).flip.obj
+        (AlgebraicGeometry.RingedSpace.toRingedSite X)).flip.obj
           ((pullbackComplex h).obj F)).Additive)
 
 end Transfer

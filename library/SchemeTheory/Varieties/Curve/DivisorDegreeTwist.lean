@@ -2,58 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Curve/DivisorDegreeTwist.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.ZeroSchemePullback.Basic
-public import SchemeTheory.Divisors.IdealSheafSections
-public import SchemeTheory.Divisors.RegularSectionIntegral
-public import SchemeTheory.Varieties.CurveDegreeTensor.Devissage
-public import SchemeTheory.Divisors.ZeroSchemeCanonicalSection
-public import SchemeTheory.Varieties.EulerCharAdditivity.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
-public import SchemeTheory.Varieties.EulerCharIso.Basic
-public import SchemeTheory.Varieties.EulerCharIso.SchemeIso
-public import Preliminaries.CohomologyOfSheaves.Perfect.ProperFlatFamily.UniversalDirectImage
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.StructureSheaf
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
 public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
-public import SchemeTheory.PropertiesOfSchemes.QuasiAffineNonvanishing.Basic
+public import SchemeTheory.ChowHomologyAndChernClasses.ZeroScheme.Pullback
+public import SchemeTheory.Divisors.EffectiveCartier.CodimensionOne
+public import SchemeTheory.Divisors.ZeroSchemeCanonicalSection
+public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
 public import SchemeTheory.Varieties.Curve.SectionDegree
+public import SchemeTheory.Varieties.CurveDegreeTensor.Devissage
 
 /-!
-# The degree of `𝒪_X(D)` through its canonical section, and the symmetry of `D ∩ D'`
+# The degree of an invertible module with a regular section
 
-Let `k` be a field, let `X` be proper of dimension at most one over `k` and let `D ⊆ X` be an
-effective Cartier divisor. This file computes `deg(𝒪_X(D)) = dim_k Γ(D, 𝒪_D)` by way of the
-zero scheme of the canonical section `1_D`, and develops the restriction of a canonical section
-to a second closed subscheme together with the symmetry of the scheme-theoretic intersection
-`D ∩ D'`.
-
-This file states no part of [Stacks, Tag 0AYY]: all three of its assertions are stated together,
-and carry the tag, as `AlgebraicGeometry.isFinite_and_curveDegree_tensorSheaf_invertibleSheaf`.
+Let `X` be a proper scheme of dimension at most one over a field `k`. The degree of invertible
+modules on `X` is additive for the tensor product. The degree of an invertible module with a regular
+global section is the dimension of the ring of global sections of its zero scheme; in particular
+`deg(𝒪_X(D)) = dim_k Γ(D, 𝒪_D)` for an effective Cartier divisor `D`.
 
 ## Main results
 
-The elided prefix throughout is `AlgebraicGeometry`.
+The elided prefix is `AlgebraicGeometry`.
 
-* `invertibleCurveDegree_tensorSheaf_eq_add`: the invertible case of [Stacks, Tag 0AYX],
+* `invertibleCurveDegree_tensorSheaf_eq_add_of_topologicalKrullDim_le_one`:
   `deg(ℒ ⊗ ℳ) = deg(ℒ) + deg(ℳ)`.
-* `invertibleCurveDegree_eq_finrank_cohomologyOverField_zero_unit_zeroScheme`: for a regular
-  global section `s` of an invertible module `ℒ`, `deg(ℒ) = dim_k H⁰(Z(s), 𝒪_{Z(s)})`.
+* `invertibleCurveDegree_eq_finrank_cohomologyOverField_zero_unit_zeroScheme`:
+  `deg(ℒ) = dim_k H⁰(Z(s), 𝒪_{Z(s)})` for a regular global section `s` of `ℒ`.
+* `invertibleCurveDegree_invertibleSheaf_eq_finrank_cohomologyOverField_zero`:
+  `deg(𝒪_X(D)) = dim_k H⁰(D, 𝒪_D)`.
 * `invertibleCurveDegree_invertibleSheaf_eq_finrank_globalSections`:
   `deg(𝒪_X(D)) = dim_k Γ(D, 𝒪_D)`.
+* `curveDegree_invertibleSheaf_eq_finrank_globalSections`: the same for `𝒪_X(D)` as a finite locally
+  free module of rank one.
 
 ## References
 
-* [Stacks Project, Tag 0AYY](https://stacks.math.columbia.edu/tag/0AYY)
-* [Stacks Project, Tag 0AYX](https://stacks.math.columbia.edu/tag/0AYX)
-* [Stacks Project, Tag 0AYR](https://stacks.math.columbia.edu/tag/0AYR)
-* [Stacks Project, Tag 0C6K](https://stacks.math.columbia.edu/tag/0C6K)
 * [Stacks Project, Tag 01WX](https://stacks.math.columbia.edu/tag/01WX)
-* [Stacks Project, Tag 01X0](https://stacks.math.columbia.edu/tag/01X0)
-* [Stacks Project, Tag 08AA](https://stacks.math.columbia.edu/tag/08AA)
-* [Stacks Project, Tag 02OQ](https://stacks.math.columbia.edu/tag/02OQ)
+* [Stacks Project, Tag 0AYX](https://stacks.math.columbia.edu/tag/0AYX)
+* [Stacks Project, Tag 0AYY](https://stacks.math.columbia.edu/tag/0AYY)
 -/
 
 @[expose] public noncomputable section
@@ -70,13 +61,13 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
 /-! ### The invertible case of Tag 0AYX -/
 
-/-- **The invertible case of [Stacks, Tag 0AYX]**, `deg(ℒ ⊗ ℳ) = deg(ℒ) + deg(ℳ)` for
-invertible modules on a scheme proper of dimension at most one over a field. -/
-theorem invertibleCurveDegree_tensorSheaf_eq_add [IsProper f]
+/-- Let `ℒ` and `ℳ` be invertible modules on a proper scheme of dimension at most one over a field.
+Then `deg(ℒ ⊗ ℳ) = deg(ℒ) + deg(ℳ)`. This is the invertible case of [Stacks, Tag 0AYX]. -/
+theorem invertibleCurveDegree_tensorSheaf_eq_add_of_topologicalKrullDim_le_one [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L M : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-    [hM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
-    [hLM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    [hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hM : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
+    [hLM : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
       ((((DCAG.SheafOfModules.Tensor.sheafTensor
         ⟨(X.toRingedSpace).presheaf, (X.toRingedSpace).IsSheaf⟩).obj (L)).obj (M)))] :
     invertibleCurveDegree k f hdim ((((DCAG.SheafOfModules.Tensor.sheafTensor
@@ -91,13 +82,12 @@ theorem invertibleCurveDegree_tensorSheaf_eq_add [IsProper f]
 
 /-! ### The degree of an invertible module through its zero scheme -/
 
-/-- **The degree of an invertible module with a regular global section is the dimension of the
-global sections of the structure sheaf of the zero scheme of that section**,
-`deg(ℒ) = dim_k H⁰(Z(s), 𝒪_{Z(s)})`, for an invertible module on a scheme proper of dimension at
-most one over a field. -/
+/-- Let `ℒ` be an invertible module on a proper scheme of dimension at most one over a field `k`,
+and let `s` be a regular global section of `ℒ` with zero scheme `Z(s)`. Then `deg(ℒ) = dim_k
+H⁰(Z(s), 𝒪_{Z(s)})`. -/
 theorem invertibleCurveDegree_eq_finrank_cohomologyOverField_zero_unit_zeroScheme [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
+    [hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
     (hreg : IsRegularSection X.sheaf.obj X.ringCatSheaf.property s) :
     @invertibleCurveDegree k _ X f _ hdim L hL =
       (Module.finrank k (cohomologyOverField k
@@ -106,12 +96,12 @@ theorem invertibleCurveDegree_eq_finrank_cohomologyOverField_zero_unit_zeroSchem
           (zeroScheme X L (s.eval (op ⊤))).subscheme.ringCatSheaf) 0) : ℤ) := by
   obtain ⟨e⟩ := nonempty_pullback_zeroScheme_iso_unit_of_isRegularSection k f hdim L s hreg
   rw [invertibleCurveDegree_eq_finrank_cohomologyOverField_zero_zeroScheme_of_isRegularSection k f
-      hdim L s hreg (forall_finiteDimensional_cohomologyOverField_unit k f),
+      hdim L s hreg,
     finrank_cohomologyOverField_eq_of_iso k
       ((zeroScheme X L (s.eval (op ⊤))).subschemeι ≫ f) e 0]
 
-/-- **The degree of `𝒪_X(D)` is the dimension of `H⁰(D, 𝒪_D)`** for an effective Cartier divisor
-`D` on a scheme proper of dimension at most one over a field. -/
+/-- Let `D` be an effective Cartier divisor on a proper scheme `X` of dimension at most one over a
+field `k`. Then `deg(𝒪_X(D)) = dim_k H⁰(D, 𝒪_D)`. -/
 theorem invertibleCurveDegree_invertibleSheaf_eq_finrank_cohomologyOverField_zero [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (D : X.IdealSheafData)
     [hD : DCAG.Divisors.IsEffectiveCartierDivisor D] :
@@ -123,9 +113,9 @@ theorem invertibleCurveDegree_invertibleSheaf_eq_finrank_cohomologyOverField_zer
     (DCAG.Divisors.isRegularSection_canonicalSections D)
   rwa [DCAG.Divisors.zeroScheme_canonicalSections D] at key
 
-/-- **The rank-one case of the second assertion of [Stacks, Tag 0AYY]**,
-`deg(𝒪_X(D)) = deg(D)`, the degree of the divisor being the dimension `dim_k Γ(D, 𝒪_D)` of its
-ring of global sections, which is the rank at which `D ⟶ Spec(k)` is finite locally free. -/
+/-- Let `D` be an effective Cartier divisor on a proper scheme `X` of dimension at most one over a
+field `k`. Then the degree of the invertible module `𝒪_X(D)` is the degree `dim_k Γ(D, 𝒪_D)` of `D`
+over `k`. See also [Stacks, Tag 0AYY]. -/
 theorem invertibleCurveDegree_invertibleSheaf_eq_finrank_globalSections [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (D : X.IdealSheafData)
     [hD : DCAG.Divisors.IsEffectiveCartierDivisor D] :
@@ -139,6 +129,44 @@ theorem invertibleCurveDegree_invertibleSheaf_eq_finrank_globalSections [IsPrope
   exact congrArg _
     (finrank_cohomologyOverField_zero_unit_eq_finrank_globalSections k (D.subschemeι ≫ f))
 
-end AlgebraicGeometry
+section Divisor
 
-end
+variable [IsProper f] (hdim : topologicalKrullDim X ≤ 1) (D : X.IdealSheafData)
+  [IsEffectiveCartierDivisor D]
+
+/-! ### The module `𝒪_X(D)` as a finite locally free module -/
+
+/-- The sheaf `𝒪_X(D)` of an effective Cartier divisor `D` is finite locally free of rank one. See
+also [Stacks, Tag 01WX]. -/
+theorem isFiniteLocallyFreeOfRank_one_invertibleSheaf :
+    SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (R := X.ringCatSheaf)
+      (DCAG.Divisors.invertibleSheaf' D) 1 :=
+  have : DCAG.Ample.IsInvertibleModule X (DCAG.Divisors.invertibleSheaf' D) :=
+    DCAG.Divisors.invertibleSheaf_isInvertible D
+  DCAG.InvertibleRankOneScheme.isFiniteLocallyFreeOfRank_one_of_isInvertibleModule X _
+
+/-- The ideal sheaf `𝒪_X(-D)` of an effective Cartier divisor `D` is finite locally free of rank
+one. -/
+theorem isFiniteLocallyFreeOfRank_one_negativeTwist :
+    SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (R := X.ringCatSheaf)
+      (DCAG.Divisors.negativeTwist' D) 1 :=
+  have : DCAG.Ample.IsInvertibleModule X (DCAG.Divisors.negativeTwist' D) :=
+    DCAG.Divisors.isInvertible_negativeTwist D
+  DCAG.InvertibleRankOneScheme.isFiniteLocallyFreeOfRank_one_of_isInvertibleModule X _
+
+/-- Let `D` be an effective Cartier divisor on a proper scheme `X` of dimension at most one over a
+field `k`. Then the degree of `𝒪_X(D)`, as a finite locally free sheaf of rank one, is `dim_k Γ(D,
+𝒪_D)`. See also [Stacks, Tag 0AYY]. -/
+theorem curveDegree_invertibleSheaf_eq_finrank_globalSections :
+    letI : Algebra k Γ(D.subscheme, ⊤) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ (D.subschemeι ≫ f).appTop).hom.toAlgebra
+    @curveDegree k _ X f _ hdim (DCAG.Divisors.invertibleSheaf' D) 1
+        (isFiniteLocallyFreeOfRank_one_invertibleSheaf D) =
+      (Module.finrank k Γ(D.subscheme, ⊤) : ℤ) := by
+  have := isFiniteLocallyFreeOfRank_one_invertibleSheaf D
+  exact (invertibleCurveDegree_eq_curveDegree_one k f hdim _).symm.trans
+    (invertibleCurveDegree_invertibleSheaf_eq_finrank_globalSections k f hdim D)
+
+end Divisor
+
+end AlgebraicGeometry

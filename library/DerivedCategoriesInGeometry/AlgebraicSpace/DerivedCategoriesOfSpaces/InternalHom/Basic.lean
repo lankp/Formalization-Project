@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerre
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedSheafHomQuasicoherent
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DqcFunctors.Defs
@@ -100,8 +101,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 def coherator
     (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
     (hqs : IsQuasiSeparatedSpace X) : D B S hS X ⥤ (Dqc X).FullSubcategory :=
-  haveI : (Dqc X).ι.IsLeftAdjoint := AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived
-    B.contains_terminal X hqc
+  haveI : (Dqc X).ι.IsLeftAdjoint := AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived X hqc
     hqs
   (Dqc X).ι.rightAdjoint
 
@@ -110,8 +110,7 @@ def coheratorAdj
     (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
     (hqs : IsQuasiSeparatedSpace X) :
     (Dqc X).ι ⊣ coherator X hqc hqs :=
-  haveI : (Dqc X).ι.IsLeftAdjoint := AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived
-    B.contains_terminal X hqc
+  haveI : (Dqc X).ι.IsLeftAdjoint := AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived X hqc
     hqs
   Adjunction.ofIsLeftAdjoint (Dqc X).ι
 

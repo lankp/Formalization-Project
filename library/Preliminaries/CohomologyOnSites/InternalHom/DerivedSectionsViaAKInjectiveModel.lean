@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedSectionsViaAKInjectiveModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -12,65 +12,33 @@ public import Preliminaries.CohomologyOnSites.InternalHom.IntoAKInjectiveComplex
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Derived sections of the derived internal Hom, on a K-injective internal Hom complex
+# Derived sections of the derived internal Hom on models
 
-Let `(C, O)` be a ringed site, let `A` be a complex of `O`-modules and let `I` be a K-injective
-complex of `O`-modules. If the internal Hom complex `SheafHom(A, I)` is itself K-injective, then
-the degree-zero hypercohomology of the derived internal Hom `RSheafHom(A, I)` over an object `U`
-of the site is the group of morphisms `A|_U ⟶ I|_U` in the derived category of `O|_U`-modules,
-and its degree-zero global hypercohomology is the group of morphisms `A ⟶ I` in the derived
-category of `O`-modules.
+Let `(C, O)` be a ringed site, `A` a complex of `O`-modules and `I` a K-injective one such that
+`SheafHom(A, I)` is K-injective. Then `H⁰(U, RSheafHom(A, I)) ≅ Hom_{D(O_U)}(A|_U, I|_U)` for
+`U ∈ C`, and `H⁰(C, RSheafHom(A, I)) ≅ Hom_{D(O)}(A, I)`.
 
-Both identifications are the composite of three comparisons:
+## Main definitions
 
-1. a K-injective target computes the derived internal Hom, so `RSheafHom(A, I)` is the class of
-   `SheafHom(A, I)` (`AlgebraicGeometry.RingedSite.derivedSheafHomComparison`, Stacks 0A97);
-2. sections compute derived sections on a K-injective complex, applied to `SheafHom(A, I)`
-   (`DCAG.Cohomology.ModuleSections.sectionsKInjectiveIso` and
-   `DCAG.Cohomology.ModuleSections.globalSectionsKInjectiveIso`, Stacks 07A5);
-3. the degree-zero cohomology of the complex of sections of the internal Hom complex into a
-   K-injective complex is the group of derived-category morphisms
-   (`AlgebraicGeometry.RingedSite.sheafHomSectionHomologyEquivDerivedCategoryHom` and
-   `AlgebraicGeometry.RingedSite.sheafHomGlobalHomologyEquivDerivedCategoryHom`, Stacks 0A94).
-
-## Main results
-
-* `AlgebraicGeometry.RingedSite.derivedSheafHomSectionsEquivOfKInjectiveHom`: the local
-  identification.
-* `AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquivOfKInjectiveHom`: the global
-  identification.
-
-## Implementation notes
-
-**This is not Stacks 08JA, and nothing here carries that tag.** Stacks 08JA asserts the two
-identifications for arbitrary objects `L`, `M` of `D(O)`, and deduces them from the case treated
-here by choosing a K-injective representative `I` of `M` and a *K-flat* representative `A` of
-`L`, for which `SheafHom(A, I)` is K-injective by Stacks 0A96. That K-injectivity is the one
-input of 08JA which is not available: it is proved in the source from the currying isomorphism
-`SheafHom(K, SheafHom(A, I)) = SheafHom(Tot(K ⊗ A), I)` of Stacks 0A90 (2), which is not
-formalized — `DCAG.Ch21.Sec34.HomComplexTensorCurrying` supplies only part (1) of
-Stacks 0A90, the functoriality of the internal Hom complex. So the K-injectivity of
-`SheafHom(A, I)` is carried here as a hypothesis, where discharging it by Stacks 0A96 together
-with a K-flat resolution (`DCAG.SheafOfModules.exists_kFlat_quasiIso`, Stacks 06YS) and the
-naturality of the three comparisons above is exactly what remains of 08JA.
-
-The source of each identification is the degree-zero cohomology of an object of the derived
-category of abelian groups, read through `DerivedCategory.homologyFunctor`; its target is a
-group of morphisms, and the comparison is stated as an additive equivalence rather than a
-bijection, as in Stacks 0A94. The restrictions `A|_U` and `I|_U` are the degreewise restrictions
-`AlgebraicGeometry.RingedSite.restrictComplex`, again as in Stacks 0A94.
+* `AlgebraicGeometry.RingedSite.derivedSheafHomSectionsHomologyIso`,
+  `AlgebraicGeometry.RingedSite.derivedHomGlobalSectionsComparison`: the isomorphisms
+  `H⁰(U, RSheafHom(A, I)) ≅ H⁰(Γ(U, SheafHom(A, I)))` and
+  `H⁰(C, RSheafHom(A, I)) ≅ H⁰(Γ(C, SheafHom(A, I)))`.
+* `AlgebraicGeometry.RingedSite.derivedSheafHomSectionsEquivOfKInjectiveHom`,
+  `AlgebraicGeometry.RingedSite.derivedSheafHomGlobalSectionsEquivOfKInjectiveHom`: the two
+  isomorphisms.
 
 ## References
 
-* [Stacks Project, Tag 0A94](https://stacks.math.columbia.edu/tag/0A94)
-* [Stacks Project, Tag 0A97](https://stacks.math.columbia.edu/tag/0A97)
 * [Stacks Project, Tag 08JA](https://stacks.math.columbia.edu/tag/08JA)
+* [Stacks Project, Tag 0A94](https://stacks.math.columbia.edu/tag/0A94)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open DCAG.Cohomology.ModuleSections
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 namespace AlgebraicGeometry.RingedSite
 
@@ -80,12 +48,68 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable (X : RingedSite.{u, u, u})
 
-/-- **Stacks 08JA over an object, on a K-injective internal Hom complex.** If `I` is K-injective
-and the internal Hom complex `SheafHom(A, I)` is K-injective, then the degree-zero
-hypercohomology over `U` of the derived internal Hom of the classes of `A` and `I` is the group
-of morphisms `A|_U ⟶ I|_U` in the derived category of `O|_U`-modules. -/
-noncomputable def derivedSheafHomSectionsEquivOfKInjectiveHom (U : X.C)
-    (A I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+/-- The isomorphism `H⁰(U, RSheafHom(A, I)) ≅ H⁰(Γ(U, SheafHom(A, I)))` for `I` and
+`SheafHom(A, I)` K-injective. -/
+def derivedSheafHomSectionsHomologyIso (U : X.C)
+    (A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+    [I.IsKInjective] [((sheafHomComplex X A I).obj).IsKInjective] :
+    (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+        ((DCAG.Cohomology.Localization.derivedSectionsOverObject X U).obj
+          (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A))).obj
+            (DerivedCategory.Q.obj I))) ≅
+      (sectionComplex X (sheafHomComplex X A I).obj U).homology 0 :=
+  (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).mapIso
+      ((DCAG.Cohomology.Localization.derivedSectionsOverObject X U).mapIso
+          (derivedSheafHomComparison X A I) ≪≫
+        (sectionsKInjectiveIso X U ((sheafHomComplex X A I).obj)).symm) ≪≫
+    (DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).app
+      (sectionComplex X (sheafHomComplex X A I).obj U)
+
+/-- `derivedSheafHomSectionsHomologyIso` is the composite of the maps induced by
+`RSheafHom(A, I) ≅ SheafHom(A, I)` and `Γ(U, SheafHom(A, I)) ≅ RΓ(U, SheafHom(A, I))`. -/
+theorem derivedSheafHomSectionsHomologyIso_hom (U : X.C)
+    (A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+    [I.IsKInjective] [((sheafHomComplex X A I).obj).IsKInjective] :
+    (derivedSheafHomSectionsHomologyIso X U A I).hom =
+      (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          ((DCAG.Cohomology.Localization.derivedSectionsOverObject X U).map
+              (derivedSheafHomComparison X A I).hom ≫
+            (sectionsKInjectiveIso X U ((sheafHomComplex X A I).obj)).inv) ≫
+        (DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).hom.app
+          (sectionComplex X (sheafHomComplex X A I).obj U) := rfl
+
+/-- The isomorphism `H⁰(C, RSheafHom(A, I)) ≅ H⁰(Γ(C, SheafHom(A, I)))` for `I` and
+`SheafHom(A, I)` K-injective. -/
+def derivedHomGlobalSectionsComparison
+    (A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+    [I.IsKInjective] [((sheafHomComplex X A I).obj).IsKInjective] :
+    (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+        ((derivedModuleGlobalSections X).obj
+          (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A))).obj
+            (DerivedCategory.Q.obj I))) ≅
+      (globalSectionsComplex X (sheafHomComplex X A I).obj).homology 0 :=
+  (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).mapIso
+      ((derivedModuleGlobalSections X).mapIso (derivedSheafHomComparison X A I) ≪≫
+        (globalSectionsKInjectiveIso X ((sheafHomComplex X A I).obj)).symm) ≪≫
+    (DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).app
+      (globalSectionsComplex X (sheafHomComplex X A I).obj)
+
+/-- `derivedHomGlobalSectionsComparison` is the composite of the maps induced by
+`RSheafHom(A, I) ≅ SheafHom(A, I)` and `Γ(C, SheafHom(A, I)) ≅ RΓ(C, SheafHom(A, I))`. -/
+theorem derivedHomGlobalSectionsComparison_hom
+    (A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+    [I.IsKInjective] [((sheafHomComplex X A I).obj).IsKInjective] :
+    (derivedHomGlobalSectionsComparison X A I).hom =
+      (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          ((derivedModuleGlobalSections X).map (derivedSheafHomComparison X A I).hom ≫
+            (globalSectionsKInjectiveIso X ((sheafHomComplex X A I).obj)).inv) ≫
+        (DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).hom.app
+          (globalSectionsComplex X (sheafHomComplex X A I).obj) := rfl
+
+/-- The isomorphism `H⁰(U, RSheafHom(A, I)) ≅ Hom(A|_U, I|_U)` for `I` and `SheafHom(A, I)`
+K-injective. -/
+def derivedSheafHomSectionsEquivOfKInjectiveHom (U : X.C)
+    (A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     [I.IsKInjective] [((sheafHomComplex X A I).obj).IsKInjective] :
     ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
         ((DCAG.Cohomology.Localization.derivedSectionsOverObject X U).obj
@@ -93,34 +117,50 @@ noncomputable def derivedSheafHomSectionsEquivOfKInjectiveHom (U : X.C)
             (DerivedCategory.Q.obj I))) : Type u) ≃+
       (DerivedCategory.Q.obj (restrictComplex X A U) ⟶
         DerivedCategory.Q.obj (restrictComplex X I U)) :=
-  (((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).mapIso
-        ((DCAG.Cohomology.Localization.derivedSectionsOverObject X U).mapIso
-            (derivedSheafHomComparison X A I) ≪≫
-          (sectionsKInjectiveIso X U ((sheafHomComplex X A I).obj)).symm) ≪≫
-      (DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).app
-        (sectionComplex X (sheafHomComplex X A I).obj U)).addCommGroupIsoToAddEquiv).trans
+  (derivedSheafHomSectionsHomologyIso X U A I).addCommGroupIsoToAddEquiv.trans
     (sheafHomSectionHomologyEquivDerivedCategoryHom X A I U)
+
+/-- The isomorphism `H⁰(U, RSheafHom(A, I)) ≅ Hom(A|_U, I|_U)` is the composite of
+`H⁰(U, RSheafHom(A, I)) ≅ H⁰(Γ(U, SheafHom(A, I)))` with
+`H⁰(Γ(U, SheafHom(A, I))) ≅ Hom(A|_U, I|_U)`. -/
+theorem derivedSheafHomSectionsEquivOfKInjectiveHom_apply (U : X.C)
+    (A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+    [I.IsKInjective] [((sheafHomComplex X A I).obj).IsKInjective]
+    (x : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      ((DCAG.Cohomology.Localization.derivedSectionsOverObject X U).obj
+        (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A))).obj
+          (DerivedCategory.Q.obj I))) : Type u)) :
+    derivedSheafHomSectionsEquivOfKInjectiveHom X U A I x =
+      sheafHomSectionHomologyEquivDerivedCategoryHom X A I U
+        ((derivedSheafHomSectionsHomologyIso X U A I).hom x) := rfl
 
 variable [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **Stacks 08JA globally, on a K-injective internal Hom complex.** If `I` is K-injective and
-the internal Hom complex `SheafHom(A, I)` is K-injective, then the degree-zero global
-hypercohomology of the derived internal Hom of the classes of `A` and `I` is the group of
-morphisms `A ⟶ I` in the derived category of `O`-modules. -/
-noncomputable def derivedSheafHomGlobalSectionsEquivOfKInjectiveHom
-    (A I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+/-- The isomorphism `H⁰(C, RSheafHom(A, I)) ≅ Hom(A, I)` for `I` and `SheafHom(A, I)` K-injective.
+-/
+def derivedSheafHomGlobalSectionsEquivOfKInjectiveHom
+    (A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     [I.IsKInjective] [((sheafHomComplex X A I).obj).IsKInjective] :
     ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
         ((derivedModuleGlobalSections X).obj
           (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A))).obj
             (DerivedCategory.Q.obj I))) : Type u) ≃+
       (DerivedCategory.Q.obj A ⟶ DerivedCategory.Q.obj I) :=
-  (((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).mapIso
-        ((derivedModuleGlobalSections X).mapIso (derivedSheafHomComparison X A I) ≪≫
-          (globalSectionsKInjectiveIso X ((sheafHomComplex X A I).obj)).symm) ≪≫
-      (DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} 0).app
-        (globalSectionsComplex X (sheafHomComplex X A I).obj)).addCommGroupIsoToAddEquiv).trans
+  (derivedHomGlobalSectionsComparison X A I).addCommGroupIsoToAddEquiv.trans
     (sheafHomGlobalHomologyEquivDerivedCategoryHom X A I)
+
+/-- The isomorphism `H⁰(C, RSheafHom(A, I)) ≅ Hom(A, I)` is the composite of
+`H⁰(C, RSheafHom(A, I)) ≅ H⁰(Γ(C, SheafHom(A, I)))` with `H⁰(Γ(C, SheafHom(A, I))) ≅ Hom(A, I)`. -/
+theorem derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_eq_comparison
+    (A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+    [I.IsKInjective] [((sheafHomComplex X A I).obj).IsKInjective]
+    (x : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      ((derivedModuleGlobalSections X).obj
+        (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj A))).obj
+          (DerivedCategory.Q.obj I))) : Type u)) :
+    derivedSheafHomGlobalSectionsEquivOfKInjectiveHom X A I x =
+      sheafHomGlobalHomologyEquivDerivedCategoryHom X A I
+        ((derivedHomGlobalSectionsComparison X A I).hom x) := rfl
 
 end AlgebraicGeometry.RingedSite
 

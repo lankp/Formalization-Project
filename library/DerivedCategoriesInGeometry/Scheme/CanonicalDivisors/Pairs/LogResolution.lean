@@ -9,6 +9,8 @@ public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.CrepantDiviso
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Discrepancy.Restrict
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.Defs
 public import SchemeTheory.MorphismsOfSchemes.Birational.LogResolution.Defs
+import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.EtaleFpqcLocalAtTarget
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
 import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.CrepantDivisor.Basic
 import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.CrepantDivisor.LogResolution
 import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Discrepancy.StrictNormalCrossings
@@ -141,18 +143,19 @@ theorem IsLogResolution.isKltPair_morphismRestrict (hW : IsExcellentScheme W) (H
   have : IsNoetherian (h ⁻¹ᵁ U).toScheme := {}
   have hω' := isDualizingComplex_pullbackQCoh_of_isOpenImmersion U.ι hω
   have hΔ₁ := isRatCartier_logCanonicalDivisor_pullback U.ι hω hω' s h₁ hΔ
-  have hB (y) : crepantDivisor (h ∣_ U) (hb.restrict U) hω' (s.pullback U.ι) hΔ₁ y =
+  have hB (y) : crepantDivisor (h ∣_ U) (hb.morphismRestrict U) hω' (s.pullback U.ι) hΔ₁ y =
       crepantDivisor h hb hω s hΔ ((h ⁻¹ᵁ U).ι y) := by
     rw [crepantDivisor_apply, crepantDivisor_apply,
       discrepancy_morphismRestrict h hb U hω s h₁ hΔ y]
   refine isKltPair_of_isRegular (hW.restrict U) hω' (s.pullback U.ι) (fun x hx ↦ ?_) (fun x ↦ ?_)
-    hΔ₁ (h ∣_ U) (hb.restrict U) ?_ ?_ fun y ↦ ?_
+    hΔ₁ (h ∣_ U) (hb.morphismRestrict U) ?_ ?_ fun y ↦ ?_
   · rw [Function.mem_support, h₁] at hx
     exact (coheight_apply_of_isIso_stalkMap U.ι x).symm.trans (H.isWeilDivisor hx)
   · rw [h₁]
     exact H.nonneg _
   · exact isRegular_of_etale (h ⁻¹ᵁ U).ι hh.isRegular
-  · have e : (crepantDivisor (h ∣_ U) (hb.restrict U) hω' (s.pullback U.ι) hΔ₁).closedSupport =
+  · have e : (crepantDivisor (h ∣_ U) (hb.morphismRestrict U) hω' (s.pullback U.ι)
+        hΔ₁).closedSupport =
         (crepantDivisor h hb hω s hΔ).closedSupport.preimage (h ⁻¹ᵁ U).ι.continuous := by
       refine Closeds.ext (.trans (congrArg closure ?_)
         ((h ⁻¹ᵁ U).ι.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage

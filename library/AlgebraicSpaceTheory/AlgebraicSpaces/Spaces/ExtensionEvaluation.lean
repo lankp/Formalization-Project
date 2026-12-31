@@ -2,176 +2,112 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ExtensionEvaluation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import Mathlib.CategoryTheory.Sites.Subcanonical
-public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
 public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
 public import Preliminaries.SitesAndSheaves.Localization.Relocalize
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Subcanonical
 
 /-!
-# Evaluation of the extension along a change of base scheme (Stacks 03I4 (1))
+# The extension of a sheaf along a change of base scheme
 
-Let `g : S ⟶ S'` be a morphism of a big fppf site and let `j` be the corresponding localization
-functor from the big fppf site of `S` to that of `S'`. For a sheaf `F` on the site of `S` and a
-scheme `T'` over `S'`, Stacks 03I4 part (1) evaluates the extension by
-`j_!F(T'/S') = ∐_{φ : T' ⟶ S} F(T' →φ S)`, the coproduct over the factorizations of the structure
-morphism of `T'` through `S`.
+Let `g : S ⟶ S'` be a morphism of a big fppf site.  The presheaf-level extension of a sheaf `F` on
+the big fppf site of `S` sends `T'` over `S'` to `∐_{φ : T' ⟶ S} F(T' →φ S)`, the coproduct over the
+factorizations of the structure morphism of `T'` through `S`.  It is a sheaf, and extension is left
+adjoint to restriction along `Over.map g`.
 
-The right-hand side is `CategoryTheory.OverShriek.relocalizePresheafFunctor g`, so the content of
-the lemma is that the canonical comparison map out of that presheaf is an isomorphism; stating it
-that way records the identification naturally in `T'`, rather than as a bijection for each `T'`
-separately.
+## Main definitions
+
+* `AlgebraicGeometry.relocalizeSheafFunctor`: the extension as a functor on sheaves.
+* `AlgebraicGeometry.relocalizeSheafAdjunction`: it is left adjoint to restriction.
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_relocalizeOfRestricted`: **Stacks 03I4 (1)**.
-
-## Implementation notes
-
-The extension functor is taken to be an arbitrary left adjoint `L` of restriction along
-`CategoryTheory.Over.map g`, since adjoints are unique up to canonical isomorphism; the claim is
-that the map `OverShriek.relocalizeOfRestricted g` obtained from the unit of that adjunction by the
-presheaf-level adjunction `CategoryTheory.OverShriek.relocalizeAdjunction` is an isomorphism.
-
-The proof does not sheafify. The presheaf `relocalizePresheafFunctor g |>.obj F` is already a
-sheaf: it is isomorphic to the coproduct presheaf of Stacks 03CD for the twice-localized site
-`(Sch/S')/(S → S')`, whose sheaf condition is `CategoryTheory.OverShriek.isSheaf_presheaf`
-together with subcanonicity of the big fppf topology
-(`AlgebraicGeometry.BigFppfSite.subcanonical_topology`). Being a sheaf, it is a candidate value of
-`L`, and the comparison map is an isomorphism because the corresponding map of sheaves is inverse
-to the one produced by the universal property of `L` — a two-line calculation with
-`CategoryTheory.OverShriek.relocalizeToRestricted_relocalizeOfRestricted`.
+* `AlgebraicGeometry.isSheaf_relocalizePresheafFunctor`: the extension of a sheaf is a sheaf.
+* `AlgebraicGeometry.isIso_relocalizeOfRestricted`: the formula for the extension.
 
 ## References
 
 * [Stacks Project, Tag 03I4](https://stacks.math.columbia.edu/tag/03I4)
+* [Stacks Project, Tag 03I5](https://stacks.math.columbia.edu/tag/03I5)
 -/
 
 @[expose] public section
 
-open CategoryTheory CategoryTheory.Limits Opposite
+open CategoryTheory CategoryTheory.Limits
 
 universe u
 
 namespace AlgebraicGeometry
 
-/-- The sections of the coproduct presheaf of Stacks 03CD for the twice-localized site
-`(Sch/S')/(S → S')` over an `S'`-scheme `A` are the pairs of a factorization `A.left ⟶ S` of the
-structure morphism of `A` and a section of `F` over it: the sections of
-`CategoryTheory.OverShriek.relocalizePresheafFunctor g |>.obj F` over `A`. -/
-private def relocalizeCoproductEquiv
-    (B : BigFppfSite.{u}) (S S' : B.Schemes) (g : S ⟶ S')
-    (F : Sheaf (B.topology.over S) (Type u))
-    [hcont : ((Over.mk g).iteratedSliceForward).IsContinuous
-      ((B.topology.over S').over (Over.mk g)) (B.topology.over S)]
-    (A : Over S') :
-    (OverShriek.presheaf (U := Over.mk g)
-      (((Over.mk g).iteratedSliceForward.sheafPushforwardContinuous (Type u)
-        ((B.topology.over S').over (Over.mk g)) (B.topology.over S)).obj F).obj).obj (op A) ≃
-      ((OverShriek.relocalizePresheafFunctor g).obj F.obj).obj (op A) := by
-  dsimp [OverShriek.presheaf, OverShriek.relocalizePresheafFunctor,
-    OverShriek.fiberFunctor, OverShriek.fiber, OverShriek.presheafFunctorToOver,
-    OverShriek.presheafToYoneda]
-  change (Σ φ : A ⟶ Over.mk g, F.obj.obj (op (Over.mk φ.left))) ≃
-    {p : Σ ψ : A.left ⟶ S, F.obj.obj (op (Over.mk ψ)) // p.1 ≫ g = A.hom}
-  exact {
-    toFun := fun x => ⟨⟨x.1.left, x.2⟩, x.1.w⟩
-    invFun := fun x => ⟨Over.homMk x.1.1 x.2, x.1.2⟩
-    left_inv := by
-      rintro ⟨φ, s⟩
-      congr 1
-    right_inv := by
-      rintro ⟨⟨ψ, s⟩, h⟩
-      apply Subtype.ext
-      congr 1 }
+variable (B : BigFppfSite.{u}) (S S' : B.Schemes) (g : S ⟶ S')
 
-/-- `AlgebraicGeometry.relocalizeCoproductEquiv`, as an isomorphism of presheaves on the big fppf
-site of `S'`. -/
-private def relocalizeCoproductIso
-    (B : BigFppfSite.{u}) (S S' : B.Schemes) (g : S ⟶ S')
-    (F : Sheaf (B.topology.over S) (Type u))
-    [hcont : ((Over.mk g).iteratedSliceForward).IsContinuous
-      ((B.topology.over S').over (Over.mk g)) (B.topology.over S)] :
-    OverShriek.presheaf (U := Over.mk g)
-      (((Over.mk g).iteratedSliceForward.sheafPushforwardContinuous (Type u)
-        ((B.topology.over S').over (Over.mk g)) (B.topology.over S)).obj F).obj ≅
-      (OverShriek.relocalizePresheafFunctor g).obj F.obj :=
-  NatIso.ofComponents (fun A => (relocalizeCoproductEquiv B S S' g F A.unop).toIso)
-    (by
-      intro A A' f
-      ext p
-      rcases p with ⟨φ, s⟩
-      rfl)
+/-- The presheaf-level extension of a sheaf on the big fppf site of `S` along `g : S ⟶ S'` is a
+sheaf on the big fppf site of `S'`. -/
+theorem isSheaf_relocalizePresheafFunctor (F : Sheaf (B.topology.over S) (Type u)) :
+    Presheaf.IsSheaf (B.topology.over S')
+      ((OverShriek.relocalizePresheafFunctor g).obj F.obj) := by
+  have _ : B.topology.Subcanonical := BigFppfSite.subcanonical_topology B
+  have hy (X : B.Schemes) : Presieve.IsSheaf B.topology (yoneda.obj X) :=
+    GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _
+  have hover {P} (h : Presheaf.IsSheaf B.topology P) :=
+    (isSheaf_iff_isSheaf_of_type _ _).1
+      (Sheaf.over (⟨P, h⟩ : Sheaf B.topology (Type u)) S').property
+  rw [isSheaf_iff_isSheaf_of_type]
+  refine OverShriek.isSheaf_fiber (𝟙 (yoneda.obj S'))
+    (OverShriek.presheafToYoneda F.obj ≫ yoneda.map g)
+    (hover ((isSheaf_iff_isSheaf_of_type _ _).2
+      (OverShriek.isSheaf_presheaf B.topology F.obj (hy S)
+        ((isSheaf_iff_isSheaf_of_type _ F.obj).1 F.property))))
+    (hover ((isSheaf_iff_isSheaf_of_type _ _).2 (hy S'))).isSeparated
 
-/-- **Stacks 03I4 (1).** For a morphism `g : S ⟶ S'` of a big fppf site and a sheaf `F` on the big
-fppf site of `S`, the canonical map from the presheaf of pairs of a factorization `T' → S → S'` and
-a section of `F` over it to the extension `j_!F` is an isomorphism. -/
+/-- The extension of sheaves along `g : S ⟶ S'`, from the big fppf site of `S` to that of `S'`. -/
+noncomputable def relocalizeSheafFunctor :
+    Sheaf (B.topology.over S) (Type u) ⥤ Sheaf (B.topology.over S') (Type u) where
+  obj F := ⟨(OverShriek.relocalizePresheafFunctor g).obj F.obj,
+    isSheaf_relocalizePresheafFunctor B S S' g F⟩
+  map f := ObjectProperty.homMk ((OverShriek.relocalizePresheafFunctor g).map f.hom)
+  map_id F := by ext; rfl
+  map_comp f h := by ext; rfl
+
+/-- The extension of sheaves along `g` is left adjoint to restriction along `Over.map g`. -/
+noncomputable def relocalizeSheafAdjunction :
+    relocalizeSheafFunctor B S S' g ⊣
+      (Over.map g).sheafPushforwardContinuous (Type u)
+        (B.topology.over S) (B.topology.over S') :=
+  Adjunction.mkOfHomEquiv
+    { homEquiv := fun _ _ ↦
+        { toFun := fun f ↦ ObjectProperty.homMk (OverShriek.relocalizeToRestricted g f.hom)
+          invFun := fun f ↦ ObjectProperty.homMk (OverShriek.relocalizeOfRestricted g f.hom)
+          left_inv := fun f ↦ Sheaf.hom_ext
+            (OverShriek.relocalizeOfRestricted_relocalizeToRestricted g f.hom)
+          right_inv := fun f ↦ Sheaf.hom_ext
+            (OverShriek.relocalizeToRestricted_relocalizeOfRestricted g f.hom) }
+      homEquiv_naturality_left_symm := fun _ _ ↦ rfl
+      homEquiv_naturality_right := fun _ _ ↦ rfl }
+
+/-- **Part (1) of [Stacks, Tag 03I4].** Let `g : S ⟶ S'` be a morphism of a big fppf site and let
+`L` be left adjoint to restriction of sheaves along `Over.map g`.  For a sheaf `F` on the big fppf
+site of `S`, the canonical map to `L F` from the presheaf
+`T' ↦ ∐_{φ : T' ⟶ S} F(T' →φ S)` is an isomorphism. -/
 @[stacks 03I4 "extension_evaluation"]
 theorem isIso_relocalizeOfRestricted
-    (B : BigFppfSite.{u}) (S S' : B.Schemes) (g : S ⟶ S')
-    {L : Sheaf (B.topology.over S) (Type u) ⥤
-      Sheaf (B.topology.over S') (Type u)}
+    {L : Sheaf (B.topology.over S) (Type u) ⥤ Sheaf (B.topology.over S') (Type u)}
     (adj : L ⊣ (Over.map g).sheafPushforwardContinuous (Type u)
       (B.topology.over S) (B.topology.over S'))
     (F : Sheaf (B.topology.over S) (Type u)) :
     IsIso (OverShriek.relocalizeOfRestricted g (adj.unit.app F).hom) := by
-  classical
-  let U : Over S' := Over.mk g
-  let J := B.topology.over S'
-  let K := J.over U
-  let _ : U.iteratedSliceForward.IsContinuous K (B.topology.over S) :=
-    show (Over.mk g).iteratedSliceForward.IsContinuous
-      ((B.topology.over S').over (Over.mk g)) (B.topology.over (Over.mk g).left) from inferInstance
-  let G : Sheaf K (Type u) :=
-    (U.iteratedSliceForward.sheafPushforwardContinuous (Type u) K
-      (B.topology.over S)).obj F
-  have hU : Presieve.IsSheaf J (yoneda.obj U) := by
-    let _ : B.topology.Subcanonical := BigFppfSite.subcanonical_topology B
-    let _ : J.Subcanonical := inferInstance
-    exact GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable (yoneda.obj U)
-  let P := (OverShriek.relocalizePresheafFunctor g).obj F.obj
-  have hP : Presheaf.IsSheaf J P :=
-    (isSheaf_iff_isSheaf_of_type J P).2 <|
-      Presieve.isSheaf_iso J (relocalizeCoproductIso B S S' g F) <|
-        OverShriek.isSheaf_presheaf J G.obj hU ((isSheaf_iff_isSheaf_of_type K G.obj).1 G.property)
-  let ShP : Sheaf J (Type u) := ⟨P, hP⟩
-  let R := (Over.map g).sheafPushforwardContinuous (Type u)
-    (B.topology.over S) (B.topology.over S')
-  let β : F.obj ⟶ (OverShriek.relocalizeRestrict g).obj ((L.obj F).obj) := (adj.unit.app F).hom
-  let a : ShP ⟶ L.obj F :=
-    ObjectProperty.homMk (OverShriek.relocalizeOfRestricted g β)
-  let u' : F ⟶ R.obj ShP :=
-    ObjectProperty.homMk ((OverShriek.relocalizeAdjunction g).unit.app F.obj)
-  let b : L.obj F ⟶ ShP := (adj.homEquiv F ShP).symm u'
-  have hbdef : (adj.homEquiv F ShP) b = u' := (adj.homEquiv F ShP).apply_symm_apply u'
-  have hb : β ≫ Functor.whiskerLeft (Over.map g).op b.hom =
-      (OverShriek.relocalizeAdjunction g).unit.app F.obj := by
-    have h := hbdef
-    rw [Adjunction.homEquiv_unit] at h
-    exact Sheaf.hom_ext_iff.1 h
-  have hβ : OverShriek.relocalizeToRestricted g (OverShriek.relocalizeOfRestricted g β) = β :=
-    OverShriek.relocalizeToRestricted_relocalizeOfRestricted g _
-  have hu : u' ≫ R.map a = adj.unit.app F := Sheaf.hom_ext hβ
-  refine (ObjectProperty.isIso_hom_iff a).2 ⟨b, ?_, ?_⟩
-  · refine Sheaf.hom_ext ?_
-    rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.id_hom]
-    refine (OverShriek.relocalizeAdjunction g).homEquiv F.obj ShP.obj |>.injective ?_
-    rw [(OverShriek.relocalizeAdjunction g).homEquiv_naturality_right,
-      (OverShriek.relocalizeAdjunction g).homEquiv_id]
-    change OverShriek.relocalizeToRestricted g
-        (OverShriek.relocalizeOfRestricted g β) ≫
-          Functor.whiskerLeft (Over.map g).op b.hom = _
-    rw [hβ]
-    exact hb
-  · refine (adj.homEquiv F (L.obj F)).injective ?_
-    rw [adj.homEquiv_id, adj.homEquiv_naturality_right, hbdef]
-    exact hu
+  let adj₀ := relocalizeSheafAdjunction B S S' g
+  let e := adj₀.leftAdjointUniq adj
+  have h : (adj.unit.app F).hom = OverShriek.relocalizeToRestricted g (e.hom.app F).hom :=
+    congrArg (·.hom) ((adj₀.unit_leftAdjointUniq_hom_app adj F).symm.trans
+      (adj₀.homEquiv_unit _ _ _).symm)
+  rw [h]
+  exact (OverShriek.relocalizeOfRestricted_relocalizeToRestricted g (e.hom.app F).hom).symm ▸
+    inferInstanceAs (IsIso ((sheafToPresheaf _ _).map (e.hom.app F)))
 
 end AlgebraicGeometry
-
-end

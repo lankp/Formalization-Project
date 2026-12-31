@@ -2,106 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpaceBaseChange/CechComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.InjectiveVanishing
 public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
 public import Preliminaries.SitesAndSheaves.CechComplexComparison
-public import SchemeTheory.CohomologyOfSchemes.ProjectiveSpaceBaseChange.CechDegreewise
+public import SchemeTheory.CohomologyOfSchemes.ProjectiveCohomology.Basic
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
 
 /-!
-# The Čech complex of a cover under base change
+# The Čech complex of a covering under base change
 
-Let
-
-```
-Y --p--> X
-|        |
-k        iX
-v        v
-T --q--> S
-```
-
-be a cartesian square of schemes with `S` and `T` affine, let `F` be a quasi-coherent
-`𝒪_X`-module and let `U : ι → X.Opens` be a finite cover of `X` all of whose nonempty finite
-intersections are affine. This file identifies the Čech complex of the preimage cover of
-`p^* F` with the base change of the Čech complex of `U` and `F`:
-
-  `Č(p⁻¹U, p^* F) ≅ Γ(T, ⊤) ⊗_{Γ(S, ⊤)} Č(U, F)`
-
-as cochain complexes of `Γ(T, ⊤)`-modules, and specialises that to the standard charts of
-projective space. It is the sentence *"we have the following relation between the Čech
-complexes"* in the proof of [Stacks, Tag 02KH] part (2), at the level of complexes rather than
-degreewise.
-
-No flatness is used. Flatness of `q` enters only when homology is taken; what is proved here is
-an isomorphism of complexes, for which additivity of the two change-of-rings functors is all
-that is needed.
+Let `Y = X ×_S T` with projections `p : Y ⟶ X` and `k : Y ⟶ T`, where `S` and `T` are affine.  Let
+`F` be a quasi-coherent `𝒪_X`-module and `U` a finite covering of `X` whose finite intersections are
+affine.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.SectionsBaseChange.baseRestrictScalars` and
-  `baseExtendScalars`: the two change-of-rings functors on global sections of the structure
-  sheaves, whose composite is `- ↦ Γ(T, ⊤) ⊗_{Γ(S, ⊤)} -` read on a `Γ(X, ⊤)`-module.
-* `DCAG.AlgebraicGeometry.SectionsBaseChange.rescaleSource` and `rescaleTarget`: the two
-  identity-on-carriers rescalings reconciling the Čech coefficient module with the scalar
-  structure the degreewise comparison is stated for.
-* `DCAG.AlgebraicGeometry.SectionsBaseChange.degreewiseIso`: the degreewise comparison
-  packaged as an isomorphism of `Γ(T, ⊤)`-modules.
-* `DCAG.AlgebraicGeometry.SectionsBaseChange.comparisonDeg`: the comparison at one nonempty
-  tuple of members of the cover, in the shape the generic assembly consumes.
+* `DCAG.AlgebraicGeometry.SectionsBaseChange.comparisonDeg`: the isomorphism of the base change of
+  the sections of `F` over an intersection of members of `U` with the sections of `p^* F` over the
+  preimage.
+* `DCAG.AlgebraicGeometry.SectionsBaseChange.cechBaseChangeIso`: the isomorphism of the base change
+  of the Čech complex of `F` and `U` with the Čech complex of `p^* F` and the preimages.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.SectionsBaseChange.flat_appLE_Spec_map` and
-  `preservesHomology_baseChange`: over affine bases the change-of-rings functor is exact as soon
-  as the ring map is flat — the step at which flatness enters, a layer after the comparison.
-* `DCAG.AlgebraicGeometry.SectionsBaseChange.comparisonDeg_comm`: **the comparisons commute
-  with the reindexing maps**, hence with the Čech differentials.
-* `DCAG.AlgebraicGeometry.SectionsBaseChange.cechBaseChangeIso` and
-  `cechBaseChangeIsoOfPreimage`: **the isomorphism of Čech cochain complexes.**
-
-## Implementation notes
-
-**The scalar structures and why two rescalings are needed.** The coefficient object of the Čech
-complex of [Stacks, Tag 01EP] over an open `W` of `X` is the sections `Γ(F, W)` as a module over
-`Γ(X, ⊤)`, i.e. the native `Γ(X, W)`-module restricted along `Γ(X, ⊤) ⟶ Γ(X, W)`. Restricting
-that further along `iX` on global sections composes a *second* `Module.compHom`, whereas the
-degreewise comparison
-`DCAG.AlgebraicGeometry.SectionsBaseChange.sectionsBaseChangeMap` is stated for
-`DCAG.AlgebraicGeometry.SectionsBaseChange.baseModule`, which is *one* `Module.compHom`, along
-`iX.appLE ⊤ W`. The two actions agree pointwise — that is
-`AlgebraicGeometry.Scheme.Hom.appLE_map` — but the instances are not definitionally equal, so the
-two tensor products are different types and the degreewise map cannot be used directly. The
-reconciliation is Mathlib's `ModuleCat.restrictScalarsComp'App`, whose components are the
-identity on carriers, applied with exactly that equation; on the source side it is then pushed
-through `ModuleCat.extendScalars`. Both rescalings are identity on elements by `rfl`, which is
-why `comparisonDeg_hom_tmul` holds by `rfl` and the compatibility reduces to one application of
-`pullbackUnitSections_naturality`.
-
-**Only nonempty tuples.** The generic assembly asks for the comparison at tuples
-`Fin (m + 1) → ι` only. That restriction is essential here and not a convenience: the comparison
-at the empty tuple would be base change on the sections over the whole of `X`, which is the
-*conclusion* of the argument, and the affineness hypothesis that makes the degreewise comparison
-an isomorphism is available precisely for nonempty intersections.
-
-**The cover upstairs.** It is the preimage cover, which covers `Y` because the preimage of `⊤`
-is `⊤` — no surjectivity of `p` is needed. `cechBaseChangeIsoOfPreimage` takes the second cover
-as a parameter together with a memberwise identification with the preimage cover, so that a
-consumer whose second cover is *equal but not syntactically* the preimage cover — the standard
-charts of projective space, by
-`DCAG.ProjectiveCohomology.preimage_chartAtUniverse` — can use it without transporting
-anything: the two covering hypotheses are propositions and so are identified by proof
-irrelevance once the covers are.
+* `DCAG.AlgebraicGeometry.SectionsBaseChange.preservesHomology_baseChange`: base change along a flat
+  homomorphism preserves homology.
 
 ## References
 
 * [Stacks Project, Tag 02KG](https://stacks.math.columbia.edu/tag/02KG)
 * [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
-* [Stacks Project, Tag 01EP](https://stacks.math.columbia.edu/tag/01EP)
-* [Stacks Project, Tag 01XD](https://stacks.math.columbia.edu/tag/01XD)
 -/
 
 @[expose] public noncomputable section
@@ -120,45 +57,30 @@ variable {S T X Y : Scheme.{u}} {q : T ⟶ S} {iX : X ⟶ S} {p : Y ⟶ X} {k : 
 
 /-! ### The two change-of-rings functors -/
 
-/-- Restriction of scalars from `Γ(X, ⊤)` to `Γ(S, ⊤)` along a morphism `iX : X ⟶ S`. -/
+/-- The restriction of scalars from `Γ(X, ⊤)` to `Γ(S, ⊤)`. -/
 public abbrev baseRestrictScalars (iX : X ⟶ S) :
     ModuleCat.{u} Γ(X, ⊤) ⥤ ModuleCat.{u} Γ(S, ⊤) :=
   ModuleCat.restrictScalars (iX.appLE ⊤ ⊤ (le_preimage_top iX ⊤)).hom
 
-/-- Extension of scalars from `Γ(S, ⊤)` to `Γ(T, ⊤)` along a morphism `q : T ⟶ S`. -/
+/-- The extension of scalars from `Γ(S, ⊤)` to `Γ(T, ⊤)`. -/
 public abbrev baseExtendScalars (q : T ⟶ S) :
     ModuleCat.{u} Γ(S, ⊤) ⥤ ModuleCat.{u} Γ(T, ⊤) :=
   ModuleCat.extendScalars (q.appLE ⊤ ⊤ (le_preimage_top q ⊤)).hom
 
-/-- **Over affine bases the extension of scalars is the ring map itself**, as far as flatness is
-concerned: `(Spec.map φ).appLE ⊤ ⊤` is `φ` conjugated by the two units of the `Γ`–`Spec`
-adjunction, so it is flat as soon as `φ` is. This is what makes the homology step of the Čech
-comparison over an affine base cost nothing beyond flatness of the ring map. -/
+/-- The homomorphism of global sections of `Spec φ` is flat if `φ` is flat. -/
 public theorem flat_appLE_Spec_map {A B : CommRingCat.{u}} (φ : A ⟶ B)
     (hφ : RingHom.Flat φ.hom) :
-    RingHom.Flat ((Spec.map φ).appLE ⊤ ⊤ (le_preimage_top (Spec.map φ) ⊤)).hom := by
-  rw [(Spec.map φ).appLE_congr (le_preimage_top (Spec.map φ) ⊤) rfl
-    ((Spec.map φ).preimage_top).symm (fun g => RingHom.Flat g.hom),
-    Scheme.Hom.appLE_eq_app]
-  have h1 : (Spec.map φ).app (⊤ : (Spec A).Opens)
-      = (Scheme.ΓSpecIso A).hom ≫ φ ≫ (Scheme.ΓSpecIso B).inv := by
-    rw [← Category.assoc, ← Scheme.ΓSpecIso_naturality, Category.assoc,
-      Iso.hom_inv_id, Category.comp_id]
-  have hiso : ∀ {C D : CommRingCat.{u}} (e : C ⟶ D) [IsIso e], RingHom.Flat e.hom := fun e =>
-    RingHom.Flat.of_bijective ((ConcreteCategory.isIso_iff_bijective _).1 inferInstance)
-  rw [h1]
-  exact ((hiso (Scheme.ΓSpecIso A).hom).comp hφ).comp (hiso (Scheme.ΓSpecIso B).inv)
+    RingHom.Flat ((Spec.map φ).appLE ⊤ ⊤ (le_preimage_top (Spec.map φ) ⊤)).hom :=
+  have : Flat (Spec.map φ) := Flat.SpecMap_iff.mpr hφ
+  Flat.flat_appLE _ (isAffineOpen_top _) (isAffineOpen_top _) _
 
-/-- **The change-of-rings functor the comparison uses preserves homology when the base ring map
-is flat.** Restriction of scalars has both adjoints, so it is exact unconditionally; extension
-of scalars is right exact unconditionally and left exact under flatness
-(`extendScalars_preservesFiniteLimits_of_flat'`). This is the step at which flatness
-enters: the isomorphism of Čech complexes below needs none. -/
+/-- The functor `Γ(T, ⊤) ⊗_{Γ(S, ⊤)} -` on `Γ(X, ⊤)`-modules preserves homology if `Γ(S, ⊤) ⟶ Γ(T,
+⊤)` is flat. -/
 public theorem preservesHomology_baseChange (iX : X ⟶ S) (q : T ⟶ S)
     (hq : RingHom.Flat (q.appLE ⊤ ⊤ (le_preimage_top q ⊤)).hom) :
     (baseRestrictScalars iX ⋙ baseExtendScalars q).PreservesHomology := by
   have h1 : Limits.PreservesFiniteLimits (baseExtendScalars q) :=
-    extendScalars_preservesFiniteLimits_of_flat'.{u, u} _ hq
+    ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, u} _ hq
   have : Limits.PreservesFiniteLimits (baseRestrictScalars iX ⋙ baseExtendScalars q) :=
     inferInstance
   have : Limits.PreservesFiniteColimits (baseRestrictScalars iX ⋙ baseExtendScalars q) :=
@@ -167,10 +89,7 @@ public theorem preservesHomology_baseChange (iX : X ⟶ S) (q : T ⟶ S)
 
 /-! ### Reconciling the two scalar structures -/
 
-/-- **The rescaling downstairs.** The Čech coefficient module over an open `Z.left` of `X`,
-restricted along `iX` on global sections, carries the same `Γ(S, ⊤)`-action as
-`DCAG.AlgebraicGeometry.SectionsBaseChange.baseModule`; this is the identity-on-carriers
-isomorphism between the two, from `AlgebraicGeometry.Scheme.Hom.appLE_map`. -/
+/-- The two structures of a `Γ(S, ⊤)`-module on the sections of `F` over an open of `X` agree. -/
 public def rescaleSource (iX : X ⟶ S) (F : X.Modules) (Z : Over (⊤ : X.Opens)) :
     letI := baseModule iX F Z.left
     (baseRestrictScalars iX).obj ((sectionsPresheaf (⊤ : X.Opens) F).obj (op Z)) ≅
@@ -186,15 +105,14 @@ public def rescaleSource (iX : X ⟶ S) (F : X.Modules) (Z : Over (⊤ : X.Opens
         (Scheme.Hom.appLE_map iX (le_preimage_top iX ⊤) (homOfLE (leOfHom Z.hom)).op).symm)
     (ModuleCat.of Γ(X, Z.left) Γ(F, Z.left))).symm
 
-/-- The isomorphism `rescaleSource` is the identity on underlying sections. -/
+/-- The isomorphism `rescaleSource` is the identity on sections. -/
 @[simp]
 public theorem rescaleSource_hom_apply (iX : X ⟶ S) (F : X.Modules) (Z : Over (⊤ : X.Opens))
     (a : Γ(F, Z.left)) :
     letI := baseModule iX F Z.left
     (rescaleSource iX F Z).hom a = a := rfl
 
-/-- **The rescaling upstairs**, the same statement for a morphism `k : Y ⟶ T` and a module on
-`Y`, read in the direction the assembly uses. -/
+/-- The two structures of a `Γ(T, ⊤)`-module on the sections of `G` over an open of `Y` agree. -/
 public def rescaleTarget (k : Y ⟶ T) (G : Y.Modules) (Z : Over (⊤ : Y.Opens)) :
     letI := baseModule k G Z.left
     ModuleCat.of Γ(T, ⊤) Γ(G, Z.left) ≅
@@ -210,16 +128,14 @@ public def rescaleTarget (k : Y ⟶ T) (G : Y.Modules) (Z : Over (⊤ : Y.Opens)
         (Scheme.Hom.appLE_map k (le_preimage_top k ⊤) (homOfLE (leOfHom Z.hom)).op).symm)
     (ModuleCat.of Γ(Y, Z.left) Γ(G, Z.left))
 
-/-- The isomorphism `rescaleTarget` is the identity on underlying sections. -/
+/-- The isomorphism `rescaleTarget` is the identity on sections. -/
 @[simp]
 public theorem rescaleTarget_hom_apply (k : Y ⟶ T) (G : Y.Modules) (Z : Over (⊤ : Y.Opens))
     (a : Γ(G, Z.left)) :
     letI := baseModule k G Z.left
     (rescaleTarget k G Z).hom a = a := rfl
 
-/-- **Sections over two equal opens**, as an isomorphism of `Γ(T, ⊤)`-modules for the base
-scalar structures: restriction along the equality, which is invertible because the two
-restrictions compose to restriction along an identity. -/
+/-- The isomorphism of `Γ(T, ⊤)`-modules of the sections over two equal opens. -/
 public def baseSectionsEq (k : Y ⟶ T) (G : Y.Modules) {V V' : Y.Opens} (hV : V = V') :
     letI := baseModule k G V
     letI := baseModule k G V'
@@ -231,7 +147,7 @@ public def baseSectionsEq (k : Y ⟶ T) (G : Y.Modules) {V V' : Y.Opens} (hV : V
     hom_inv_id := by subst hV; ext a; simp [baseResHom]
     inv_hom_id := by subst hV; ext a; simp [baseResHom] }
 
-/-- The forward map of `baseSectionsEq hV` is restriction of sections from `V` to `V'`. -/
+/-- The isomorphism `baseSectionsEq hV` is the restriction of sections. -/
 @[simp]
 public theorem baseSectionsEq_hom_apply (k : Y ⟶ T) (G : Y.Modules) {V V' : Y.Opens}
     (hV : V = V') (a : Γ(G, V)) :
@@ -241,9 +157,7 @@ public theorem baseSectionsEq_hom_apply (k : Y ⟶ T) (G : Y.Modules) {V V' : Y.
 
 /-! ### The degreewise comparison, as an isomorphism of modules -/
 
-/-- **The degreewise comparison over an affine open, as an isomorphism of `Γ(T, ⊤)`-modules.**
-This is `DCAG.AlgebraicGeometry.SectionsBaseChange.sectionsBaseChangeMap` together with its
-bijectivity; no flatness is involved. -/
+/-- For an affine open `W`, the isomorphism `Γ(T, ⊤) ⊗_{Γ(S, ⊤)} Γ(F, W) ≅ Γ(p^* F, p⁻¹W)`. -/
 public def degreewiseIso (H : IsPullback p k iX q) [IsAffine S] [IsAffine T] (F : X.Modules)
     [F.IsQuasicoherent] {W : X.Opens} (hW : IsAffineOpen W) :
     letI := baseModule iX F W
@@ -262,14 +176,13 @@ public def degreewiseIso (H : IsPullback p k iX q) [IsAffine S] [IsAffine T] (F 
 
 section Cover
 
-/-- The preimages of the members of a covering of `X` cover `Y`, in the orientation
-`DCAG.Cohomology.CechSheaf.cechComplex` asks for. -/
+/-- The preimages of the members of a covering of `X` cover `Y`. -/
 public theorem top_eq_iSup_preimage {ι : Type u} (U : ι → X.Opens)
     (hU : (⊤ : X.Opens) = ⨆ i, U i) (p : Y ⟶ X) : (⊤ : Y.Opens) = ⨆ i, p ⁻¹ᵁ U i :=
   (p.iSup_preimage_eq_top hU.symm).symm
 
-/-- A nonempty intersection of members of the covering, viewed in the slice over `⊤`, is affine
-as soon as the finite intersections of the covering are. -/
+/-- The products of members of the covering in the category of opens are affine if the finite
+intersections are. -/
 public theorem isAffineOpen_inter_coverObject {ι : Type u} (U : ι → X.Opens)
     (hU : (⊤ : X.Opens) = ⨆ i, U i)
     (hUaff : ∀ {m : ℕ} (x : Fin (m + 1) → ι), IsAffineOpen (⨅ a, U (x a)))
@@ -278,8 +191,7 @@ public theorem isAffineOpen_inter_coverObject {ι : Type u} (U : ι → X.Opens)
   rw [inter_coverObject_left, inter_eq_iInf]
   exact hUaff x
 
-/-- **The preimage of an intersection of members is the corresponding intersection of the
-preimages.** -/
+/-- The preimage of an intersection of members is the intersection of the preimages. -/
 public theorem preimage_inter_coverObject {ι : Type u} (U : ι → X.Opens)
     (hU : (⊤ : X.Opens) = ⨆ i, U i) (p : Y ⟶ X) {m : ℕ} (x : Fin (m + 1) → ι) :
     p ⁻¹ᵁ (inter (coverObject U hU) x).left =
@@ -293,11 +205,8 @@ end Cover
 
 variable (H : IsPullback p k iX q)
 
-/-- **The comparison at a nonempty tuple of members of the covering**, in the shape the generic
-assembly `DCAG.CategoryTheory.CechComplex.cechComparisonIsoOfAdditive` consumes: the
-affine base-change isomorphism, bracketed by the two identity-on-carriers rescalings and by the
-transport along the identification of the preimage of an intersection with the intersection of
-the preimages. -/
+/-- For members `U_{x 0}, …, U_{x m}` of the covering with intersection `W`, the isomorphism `Γ(T,
+⊤) ⊗_{Γ(S, ⊤)} Γ(F, W) ≅ Γ(p^* F, p⁻¹W)`. -/
 public def comparisonDeg [IsAffine S] [IsAffine T] (F : X.Modules) [F.IsQuasicoherent]
     {ι : Type u} (U : ι → X.Opens) (hU : (⊤ : X.Opens) = ⨆ i, U i)
     (hUaff : ∀ {m : ℕ} (x : Fin (m + 1) → ι), IsAffineOpen (⨅ a, U (x a)))
@@ -313,11 +222,8 @@ public def comparisonDeg [IsAffine S] [IsAffine T] (F : X.Modules) [F.IsQuasicoh
       (preimage_inter_coverObject U hU p x) ≪≫
     rescaleTarget k ((Scheme.Modules.pullback p).obj F) _
 
-/-- **The comparisons commute with the reindexing maps.** The Čech differential is an
-alternating sum of restrictions, so this is the compatibility that makes the family of
-comparisons a map of Čech complexes. It is one application of
-`DCAG.AlgebraicGeometry.SectionsBaseChange.pullbackUnitSections_naturality`: the two
-rescalings and the transport are restrictions of sections, and restrictions compose. -/
+/-- The isomorphisms `comparisonDeg` are compatible with the restrictions to smaller intersections.
+-/
 public theorem comparisonDeg_comm [IsAffine S] [IsAffine T] (F : X.Modules)
     [F.IsQuasicoherent] {ι : Type u} (U : ι → X.Opens) (hU : (⊤ : X.Opens) = ⨆ i, U i)
     (hUaff : ∀ {m : ℕ} (x : Fin (m + 1) → ι), IsAffineOpen (⨅ a, U (x a)))
@@ -360,15 +266,8 @@ public theorem comparisonDeg_comm [IsAffine S] [IsAffine T] (F : X.Modules)
 
 /-! ### The comparison of Čech complexes -/
 
-/-- **The Čech complex of the preimage cover is the base change of the Čech complex.** For a
-cartesian square with affine base, a quasi-coherent `F` and a finite cover of `X` whose nonempty
-finite intersections are affine, the Čech complex of the preimage cover of `p^* F` is the base
-change along `Γ(S, ⊤) ⟶ Γ(T, ⊤)` of the Čech complex of `U` and `F`.
-
-This is the sentence *"we have the following relation between the Čech complexes"* in the proof
-of [Stacks, Tag 02KH] part (2). It needs no flatness: only additivity of the two
-change-of-rings functors, through which the degree-`n` terms — products over
-`Fin (n + 1) → ι` — are preserved. -/
+/-- The Čech complex of `p^* F` and the preimages `p⁻¹(U i)` is the base change along `Γ(S, ⊤) ⟶
+Γ(T, ⊤)` of the Čech complex of `F` and `U`. -/
 public def cechBaseChangeIso [IsAffine S] [IsAffine T] (F : X.Modules) [F.IsQuasicoherent]
     {ι : Type u} [Finite ι] (U : ι → X.Opens) (hU : (⊤ : X.Opens) = ⨆ i, U i)
     (hUaff : ∀ {m : ℕ} (x : Fin (m + 1) → ι), IsAffineOpen (⨅ a, U (x a))) :
@@ -382,9 +281,8 @@ public def cechBaseChangeIso [IsAffine S] [IsAffine T] (F : X.Modules) [F.IsQuas
     (fun x => comparisonDeg H F U hU hUaff x)
     (fun x h => comparisonDeg_comm H F U hU hUaff x h)
 
-/-- **The comparison of Čech complexes, for a second cover identified memberwise with the
-preimage cover.** The two covering hypotheses are propositions, so once the covers are
-identified nothing further has to be transported. -/
+/-- The isomorphism `cechBaseChangeIso` for a covering of `Y` whose members are equal to the
+preimages. -/
 public def cechBaseChangeIsoOfPreimage [IsAffine S] [IsAffine T] (F : X.Modules)
     [F.IsQuasicoherent] {ι : Type u} [Finite ι] (U : ι → X.Opens)
     (hU : (⊤ : X.Opens) = ⨆ i, U i)

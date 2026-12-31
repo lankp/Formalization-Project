@@ -2,39 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TensorFinitePresentation/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import Preliminaries.SheavesOfModules.TensorCoherence.Basic
-public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Tensor products of finitely presented sheaves of modules
-
-The tensor product of two sheaves of modules of finite presentation on a ringed space is of
-finite presentation. If `F` has a finite presentation over each `U` of an open cover and `G` over
-each `V` of another, then over `U ⊓ V` the tensor product of the restricted presentations is a
-finite presentation of `(F ⊗ G)|_{U ⊓ V}`, and the opens `U ⊓ V` cover.
+# Tensor products of modules of finite presentation
 
 ## Main definitions
 
-* `AlgebraicGeometry.SheafOfModules.tensorPresentationOver`: a presentation of
-  `(F ⊗_{𝒪_X} G)|_U` obtained from presentations of `F|_U` and of `G|_U`.
-* `AlgebraicGeometry.SheafOfModules.tensorPresentationOverInf`: the same over `U ⊓ V`, from a
-  presentation of `F|_U` and one of `G|_V`.
+* `AlgebraicGeometry.SheafOfModules.tensorPresentationOver`: the presentation of `(F ⊗ G)|_U` given
+  by presentations of `F|_U` and `G|_U`.
+* `AlgebraicGeometry.SheafOfModules.tensorPresentationOverInf`: the presentation of
+  `(F ⊗ G)|_{U ∩ V}` given by presentations of `F|_U` and `G|_V`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.TensorProduct.tensorPresentation_isFinite`: the tensor product of two
-  finite presentations is finite.
-* `AlgebraicGeometry.SheafOfModules.tensorPresentationOver_isFinite` and
-  `AlgebraicGeometry.SheafOfModules.tensorPresentationOverInf_isFinite`: the same for the two
-  restricted versions.
 * `AlgebraicGeometry.SheafOfModules.tensorSheaf_isFinitePresentation`: the tensor product of two
-  sheaves of modules of finite presentation on a ringed space is of finite presentation.
+  modules of finite presentation on a ringed space is of finite presentation ([Stacks, Tag 01CE]).
 
 ## References
 
@@ -92,17 +81,16 @@ instance isIso_tensorRestrictionIso_inv :
     IsIso (AlgebraicGeometry.tensorRestrictionIso X F G U).inv :=
   (AlgebraicGeometry.tensorRestrictionIso X F G U).isIso_inv
 
-/-- A presentation of `(F ⊗_{𝒪_X} G)|_U` built from presentations of `F|_U` and of `G|_U`, by
-transporting their tensor presentation along `AlgebraicGeometry.tensorRestrictionIso`. -/
+/-- The presentation of `(F ⊗ G)|_U` given by presentations of `F|_U` and `G|_U`. -/
 noncomputable def tensorPresentationOver
     (P : (F.over U).Presentation) (Q : (G.over U).Presentation) :
-    (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj
-      (G))).over U).Presentation :=
+    (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj F).obj
+      G)).over U).Presentation :=
   (tensorPresentation (DCAG.SheafOfModules.TensorOver.OU (X := X) U)
     (DCAG.SheafOfModules.TensorOver.hOU U) P Q).ofIsIso
       (AlgebraicGeometry.tensorRestrictionIso X F G U).inv
 
-/-- The presentation `tensorPresentationOver X F G U P Q` is finite when `P` and `Q` are. -/
+/-- The presentation of `(F ⊗ G)|_U` given by two finite presentations is finite. -/
 theorem tensorPresentationOver_isFinite
     (P : (F.over U).Presentation) (Q : (G.over U).Presentation)
     [hP : P.IsFinite] [hQ : Q.IsFinite] :
@@ -115,25 +103,35 @@ theorem tensorPresentationOver_isFinite
     (tensorPresentation_isFinite (DCAG.SheafOfModules.TensorOver.OU (X := X) U)
       (DCAG.SheafOfModules.TensorOver.hOU U) P Q (hP := hP) (hQ := hQ))
 
-/-- A presentation of `(F ⊗_{𝒪_X} G)|_{U ⊓ V}` built from a presentation of `F|_U` and one of
-`G|_V`: restrict each to the intersection, then tensor. -/
+/-- The presentation of `(F ⊗ G)|_{U ∩ V}` given by presentations of `F|_U` and `G|_V`. -/
 noncomputable def tensorPresentationOverInf (V : Opens X.carrier)
     (P : (F.over U).Presentation) (Q : (G.over V).Presentation) :
-    (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj
-      (G))).over (U ⊓ V)).Presentation :=
+    (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj F).obj
+      G)).over (U ⊓ V)).Presentation :=
   tensorPresentationOver X F G (U ⊓ V)
     (DCAG.SheafOfModules.LocalKernel.presentationOver (M := F) (homOfLE inf_le_left) P)
     (DCAG.SheafOfModules.LocalKernel.presentationOver (M := G) (homOfLE inf_le_right) Q)
 
-/-- The presentation `tensorPresentationOverInf X F G U V P Q` is finite when `P` and `Q` are. -/
+/-- The presentation of `(F ⊗ G)|_{U ∩ V}` given by two finite presentations is finite. -/
 theorem tensorPresentationOverInf_isFinite (V : Opens X.carrier)
     (P : (F.over U).Presentation) (Q : (G.over V).Presentation)
     [P.IsFinite] [Q.IsFinite] :
     (tensorPresentationOverInf X F G U V P Q).IsFinite :=
   tensorPresentationOver_isFinite X F G (U ⊓ V) _ _
 
-/-- The tensor product of two finitely presented modules on a ringed space is of finite
-presentation. -/
+/-- The intersections of the members of two covers form a cover. -/
+private lemma coversTop_inf {X : Type u} [TopologicalSpace X] {I J : Type*} {U : I → Opens X}
+    {V : J → Opens X} (hU : (Opens.grothendieckTopology X).CoversTop U)
+    (hV : (Opens.grothendieckTopology X).CoversTop V) :
+    (Opens.grothendieckTopology X).CoversTop fun ij : I × J ↦ U ij.1 ⊓ V ij.2 := by
+  rw [Opens.coversTop_iff] at hU hV ⊢
+  refine top_unique fun x hx ↦ ?_
+  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hU.iSup_eq_top.ge hx)
+  obtain ⟨j, hj⟩ := Opens.mem_iSup.mp (hV.iSup_eq_top.ge hx)
+  exact Opens.mem_iSup.2 ⟨(i, j), hi, hj⟩
+
+/-- The tensor product of two modules of finite presentation on a ringed space is of finite
+presentation ([Stacks, Tag 01CE]). -/
 @[stacks 01CE "tensor_finite_presentation", instance]
 theorem tensorSheaf_isFinitePresentation (X : AlgebraicGeometry.RingedSpace.{u, u})
     (F G : _root_.SheafOfModules.{u}
@@ -141,47 +139,23 @@ theorem tensorSheaf_isFinitePresentation (X : AlgebraicGeometry.RingedSpace.{u, 
     [_root_.SheafOfModules.IsFinitePresentation.{u, u, u} F]
     [_root_.SheafOfModules.IsFinitePresentation.{u, u, u} G] :
     _root_.SheafOfModules.IsFinitePresentation.{u, u, u}
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj
+      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj F).obj
         (G))) := by
-  obtain ⟨qF, hqF⟩ :
-      ∃ q : _root_.SheafOfModules.QuasicoherentData.{u, u, u, u} F,
-        q.IsFinitePresentation :=
-    _root_.SheafOfModules.IsFinitePresentation.exists_quasicoherentData F
-  obtain ⟨qG, hqG⟩ :
-      ∃ q : _root_.SheafOfModules.QuasicoherentData.{u, u, u, u} G,
-        q.IsFinitePresentation :=
-    _root_.SheafOfModules.IsFinitePresentation.exists_quasicoherentData G
-  let J := Opens.grothendieckTopology X.carrier
-  have hF : TopologicalSpace.IsOpenCover qF.X :=
-    (Opens.coversTop_iff X.carrier qF.X).mp qF.coversTop
-  have hG : TopologicalSpace.IsOpenCover qG.X :=
-    (Opens.coversTop_iff X.carrier qG.X).mp qG.coversTop
-  have hPair : J.CoversTop (fun ij : qF.I × qG.I => qF.X ij.1 ⊓ qG.X ij.2) := by
-    rw [Opens.coversTop_iff X.carrier]
-    apply top_unique
-    rintro x -
-    obtain ⟨i, hi⟩ := Set.mem_iUnion.mp
-      (by simp [hF.iSup_set_eq_univ] : x ∈ ⋃ i, (qF.X i : Set X.carrier))
-    obtain ⟨j, hj⟩ := Set.mem_iUnion.mp
-      (by simp [hG.iSup_set_eq_univ] : x ∈ ⋃ j, (qG.X j : Set X.carrier))
-    exact Opens.mem_iSup.2 ⟨(i, j), hi, hj⟩
-  let qT : ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-      (F)).obj (G))).QuasicoherentData :=
+  obtain ⟨qF, hqF⟩ :=
+    _root_.SheafOfModules.IsFinitePresentation.exists_quasicoherentData.{u, u, u} F
+  obtain ⟨qG, hqG⟩ :=
+    _root_.SheafOfModules.IsFinitePresentation.exists_quasicoherentData.{u, u, u} G
+  let q : ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj
+      F).obj G)).QuasicoherentData :=
     { I := qF.I × qG.I
       X ij := qF.X ij.1 ⊓ qG.X ij.2
-      coversTop := hPair
-      presentation := fun ij =>
-        tensorPresentationOverInf X F G (qF.X ij.1) (qG.X ij.2)
-          (qF.presentation ij.1) (qG.presentation ij.2) }
-  have hqT : qT.IsFinitePresentation := by
-    constructor
-    intro ij
-    have := hqF.isFinite_presentation ij.1
-    have := hqG.isFinite_presentation ij.2
-    exact tensorPresentationOverInf_isFinite X F G (qF.X ij.1) (qG.X ij.2)
-      (qF.presentation ij.1) (qG.presentation ij.2)
-  exact ⟨qT, hqT⟩
+      coversTop := coversTop_inf qF.coversTop qG.coversTop
+      presentation ij := tensorPresentationOverInf X F G (qF.X ij.1) (qG.X ij.2)
+        (qF.presentation ij.1) (qG.presentation ij.2) }
+  refine ⟨q, ⟨fun ij ↦ ?_⟩⟩
+  have := hqF.isFinite_presentation ij.1
+  have := hqG.isFinite_presentation ij.2
+  exact tensorPresentationOverInf_isFinite X F G (qF.X ij.1) (qG.X ij.2)
+    (qF.presentation ij.1) (qG.presentation ij.2)
 
 end AlgebraicGeometry.SheafOfModules
-
-end

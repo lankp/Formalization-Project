@@ -60,7 +60,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -76,7 +75,7 @@ theorem prop_of_forall_pushQc_of_isEtale {T Z : AlgebraicSpaces B S hS} {θ : T 
     (h : ∀ M : Space.QuasicoherentDerivedCategory.{u, u} B S hS T.1 T.2,
       P ((quasicoherentDerivedPushforward B S hS θ hθq.qc hθq.qs).obj M))
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2) : P E := by
-  obtain ⟨DQ, adj, _, _⟩ := exists_isTriangulated_rightAdjoint_ι_qcohDerived B.contains_terminal Z
+  obtain ⟨DQ, adj, _, _⟩ := exists_isTriangulated_rightAdjoint_ι_qcohDerived Z
     hZqc hθq.tgtQs
   have : IsIso adj.unit := by
     have := (QcohDerived B S hS Z).full_ι
@@ -184,20 +183,20 @@ theorem isIso_pullQc_map_upperTimesBaseChange_app_tensor_of_isEtale (sq : IsPull
   have := (quasicoherentDerivedModuleAdjunction B S hS r hr.qc hr.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS u hu.qc hu.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS v hv'.qc hv'.qs).isTriangulated_leftAdjoint
-  have : (quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs
+  have : (quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs
     hg.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction B.contains_terminal g hg.srcQc hg.srcQs
+    (quasicoherentDualityAdjunction g hg.srcQc hg.srcQs
       hg.tgtQs).isTriangulated_rightAdjoint
-  have : (quasicoherentDerivedRightAdjoint B.contains_terminal f hf.srcQc hf.srcQs
+  have : (quasicoherentDerivedRightAdjoint f hf.srcQc hf.srcQs
     hf.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction B.contains_terminal f hf.srcQc hf.srcQs
+    (quasicoherentDualityAdjunction f hf.srcQc hf.srcQs
       hf.tgtQs).isTriangulated_rightAdjoint
   have := isTriangulated_tensorQcBi_flip_obj Z F
   let tF := (quasicoherentDerivedTensor B S hS Z).flip.obj F
-  let G₁ := (quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs ⋙
+  let G₁ := (quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs hg.tgtQs ⋙
     quasicoherentDerivedModulePullback u) ⋙ quasicoherentDerivedModulePullback r
   let G₂ := (quasicoherentDerivedModulePullback v ⋙
-    quasicoherentDerivedRightAdjoint B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs) ⋙
+    quasicoherentDerivedRightAdjoint f hf.srcQc hf.srcQs hf.tgtQs) ⋙
       quasicoherentDerivedModulePullback r
   let φ : G₁ ⟶ G₂ := Functor.whiskerRight (upperTimesBaseChange sq hg hYqc hYqs hv) (pullQc r)
   have : (tF ⋙ G₁).IsTriangulated := inferInstance
@@ -278,10 +277,10 @@ theorem preservesCoproducts_upperTimes_comp_pullQc_of_isEtale (hg : IsQcqsHom g)
       (Space.QuasicoherentDerivedCategory.{u, u} B S hS V.1 V.2) :=
     hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS V.1 V.2 J
   have := hC Z; have := hC X; have := hC W
-  let H := quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs
+  let H := quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs hg.tgtQs
   let K := quasicoherentDerivedModulePullback k
   have : H.IsTriangulated :=
-    (quasicoherentDualityAdjunction B.contains_terminal g hg.srcQc hg.srcQs
+    (quasicoherentDualityAdjunction g hg.srcQc hg.srcQs
       hg.tgtQs).isTriangulated_rightAdjoint
   have : K.IsTriangulated :=
     (quasicoherentDerivedModuleAdjunction B S hS k hk.qc hk.qs).isTriangulated_leftAdjoint
@@ -317,22 +316,21 @@ section Factorization
 variable {T U W X Y Z X₁ P : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z}
   {v : Y ⟶ Z} {r : U ⟶ W} {θ : T ⟶ Z} {θX : X₁ ⟶ X} {j : X₁ ⟶ P} {q : P ⟶ T}
   (sq : IsPullback u f g v) (hg : IsQcqsHom g) (hgp : Space.IsProper B S hS g.hom)
-  (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
-  (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
+  (hZN : Space.IsNoetherian B S hS Z.1)
+  (hYN : Space.IsNoetherian B S hS Y.1)
   (hvf : Space.IsFlat B S hS v.hom) (hr : Space.IsOpenImmersion B S hS r.hom)
-  (hrf : HasFiniteTorDimension (r ≫ f)) (hTN : Space.IsNoetherian B S hS B.contains_terminal T.1)
+  (hrf : HasFiniteTorDimension (r ≫ f)) (hTN : Space.IsNoetherian B S hS T.1)
   (hθ : Space.IsEtale B S hS θ.hom) (hθs : IsSurjective B S hS θ.hom)
   (sqθ : IsPullback θX (j ≫ q) g θ) (hj : Space.IsClosedImmersion B S hS j.hom)
   (hqp : Space.IsProper B S hS q.hom) (hqs : Space.IsSmooth B S hS q.hom)
 
 include sq hgp hYN hr in
 /-- An open subspace of `W = X ×_Z Y`, for `g : X ⟶ Z` proper and `Y` Noetherian, is Noetherian. -/
-theorem isNoetherian_of_isOpenImmersion_of_isPullback : Space.IsNoetherian B S hS
-    B.contains_terminal U.1 :=
+theorem isNoetherian_of_isOpenImmersion_of_isPullback : Space.IsNoetherian B S hS U.1 :=
   have hWN := BaseChange.isNoetherianSpace_of_isProperHom f hYN
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp)
-  isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS B.contains_terminal U.2 W.2 r.hom hr
-    (isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS B.contains_terminal W.2 U.2 hWN r.hom
+  isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS U.2 W.2 r.hom hr
+    (isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS W.2 U.2 hWN r.hom
       (isImmersion_of_isOpenImmersion B S hS hr)) hWN
 
 include sq hgp hZN hYN hvf hr hrf hTN hθ hθs sqθ hj hqp hqs

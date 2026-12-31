@@ -2,72 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeDifferentialStalk/Kaehler.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.RelativeDifferentialStalk.Diagram
 
 /-!
-# The colimit of the sectionwise differentials is the differentials of the stalks
+# The colimit of the differentials over the neighbourhoods of a point
 
-Let `φ : O₁ ⟶ O₂` be a morphism of presheaves of commutative rings on a topological space `X`
-and let `x : X`.  **This file identifies the colimit, over the open neighbourhoods of `x`, of the
-modules of Kähler differentials of the sections of `φ` with the module of Kähler differentials of
-the stalk map of `φ` at `x`.**
-
-This is the Kähler-differential half of the computation of the stalk of the sheaf of relative
-differentials: the stalk of a presheaf is the colimit over the neighbourhoods of the point, so
-once the colimit of the sectionwise differentials is known to be `Ω` of the stalks, the remaining
-work is purely the identification of the stalk with that colimit.
+Let `φ : O₁ ⟶ O₂` be a morphism of presheaves of commutative rings on `X` and `x : X`. The colimit
+of the Kähler differentials of `φ` over the open neighbourhoods of `x` is the module of
+differentials of the map of stalks.
 
 ## Main definitions
 
-* `DCAG.RelativeDifferentialStalk.omegaColimStalkEquiv`: the comparison, as a linear
-  equivalence over the colimit ring.
-* `DCAG.RelativeDifferentialStalk.omegaColimStalkLinearEquiv`: the same comparison read as a
-  linear equivalence over the stalk of `O₂`, which is the form a statement about the stalk of a
-  sheaf of modules needs.
+* `DCAG.RelativeDifferentialStalk.omegaColimStalkEquiv`: this isomorphism, linear over the colimit
+  of the rings.
 
 ## Main results
 
-* `DCAG.RelativeDifferentialStalk.omegaColimStalkEquiv_ofΩ_D`: the comparison carries the class
-  of the differential of a section over a neighbourhood of `x` to the differential of its germ.
-  This is what pins the comparison down; without it the equivalence says only that the two
-  modules are abstractly isomorphic.
+* `DCAG.RelativeDifferentialStalk.omegaColimStalkEquiv_ofΩ_D`: it maps the class of `d a` to the
+  differential of the germ of `a`.
 
 ## Implementation notes
 
-Three transports are composed.
-
-*The colimit of differentials is the differentials of the colimit.*  This is Stacks Tag 031G,
-available as `AlgebraicGeometry.SheafOfModules.omegaColimLinearEquiv`; its hypotheses are the
-compatibility of the system and the directedness of the transition maps of `O₂`, both supplied by
-`Preliminaries.CommutativeAlgebra.RelativeDifferentialStalk.Diagram`.
-
-*The colimit rings are the stalks.*  This is
-`AlgebraicGeometry.SheafOfModules.presheafStalkRingDirectLimitIso`, and the transport of Kähler
-differentials along the resulting pair of ring isomorphisms is
-`AlgebraicGeometry.SheafOfModules.kaehlerDifferentialRingEquiv`, whose commuting-square hypothesis
-is `DCAG.RelativeDifferentialStalk.stalkRingEquiv_uinf`.
-
-*The scalars are transferred.*  The composite of the first two is linear over the colimit ring
-`DCAG.KaehlerDifferential.Colimit.Sinf`;
-  `AlgebraicGeometry.SheafOfModules.linearEquivOfRingEquivScalars` reads it as
-a linear equivalence over the stalk of `O₂` instead.  Both module structures in play on the target
-are, by construction, the stalk action read through the ring isomorphism, so the hypotheses of
-that transfer hold by definition on the right; on the left the module structure over the stalk is
-*defined* to be the colimit action read backwards through the ring isomorphism, which is what
-makes the same hypothesis hold there.
-
-Every module structure involved has to be named explicitly in the statements.
-  `DCAG.KaehlerDifferential.Colimit.Sinf`
-and `DCAG.KaehlerDifferential.Colimit.OmegaColim` are reducible definitions over
-  `Ring.DirectLimit` and
-`Module.DirectLimit`, and the actions on them — `DCAG.KaehlerDifferential.Colimit.alginf`,
-`DCAG.KaehlerDifferential.Colimit.omegaColimModule` — are definitions rather than instances, so
-  instance search finds
-none of them.
+The module structures are definitions and not instances, so the statements name them.
 -/
 
 @[expose] public section
@@ -83,13 +44,13 @@ variable {X : TopCat.{u}} {O₁ O₂ : X.Presheaf CommRingCat.{u}} (φ : O₁ �
   [DecidableEq (OrderDual (TopologicalSpace.OpenNhds x))]
 
 /-- The algebra structure on the stalk of `O₂` over the stalk of `O₁` induced by `φ`. -/
-public noncomputable abbrev algebraStalk :
+noncomputable abbrev algebraStalk :
     Algebra (ToType (O₁.stalk x)) (ToType (O₂.stalk x)) :=
   ((TopCat.Presheaf.stalkFunctor CommRingCat.{u} x).map φ).hom.toAlgebra
 
 /-- The module structure over the colimit ring on the Kähler differentials of the stalk map,
 obtained by reading the stalk action through the identification of the colimit with the stalk. -/
-public noncomputable abbrev moduleSinfOmegaStalk :
+noncomputable abbrev moduleSinfOmegaStalk :
     letI := algebraStalk φ x
     Module (DCAG.KaehlerDifferential.Colimit.Sinf (trans O₂ (x := x)))
       (KaehlerDifferential (ToType (O₁.stalk x)) (ToType (O₂.stalk x))) := by
@@ -97,7 +58,7 @@ public noncomputable abbrev moduleSinfOmegaStalk :
   exact Module.compHom _ (stalkRingEquiv O₂ x).toRingHom
 
 /-- The module structure over the colimit ring on the colimit of the sectionwise differentials. -/
-public noncomputable abbrev moduleSinfOmegaColim :
+noncomputable abbrev moduleSinfOmegaColim :
     letI := algebraNhd φ x
     Module (DCAG.KaehlerDifferential.Colimit.Sinf (trans O₂ (x := x)))
       (DCAG.KaehlerDifferential.Colimit.OmegaColim (trans O₁) (trans O₂) (isCompatible φ x)) := by
@@ -105,9 +66,9 @@ public noncomputable abbrev moduleSinfOmegaColim :
   exact DCAG.KaehlerDifferential.Colimit.omegaColimModule (trans O₁) (trans O₂) (isCompatible φ x)
     (directedSystem O₂ x)
 
-/-- **The colimit of the sectionwise Kähler differentials is the Kähler differentials of the
-stalks**, as a linear equivalence over the colimit ring. -/
-public noncomputable def omegaColimStalkEquiv :
+/-- The colimit of the sectionwise Kähler differentials is the module of Kähler differentials of the
+stalks. -/
+noncomputable def omegaColimStalkEquiv :
     letI := algebraNhd φ x
     letI := algebraStalk φ x
     letI := moduleSinfOmegaColim φ x
@@ -128,7 +89,7 @@ public noncomputable def omegaColimStalkEquiv :
 
 /-- `DCAG.RelativeDifferentialStalk.omegaColimStalkEquiv` is the composite of Stacks Tag 031G
 with the transport along the two identifications of the colimit rings with the stalks. -/
-public theorem omegaColimStalkEquiv_apply
+theorem omegaColimStalkEquiv_apply
     (z : letI := algebraNhd φ x
       DCAG.KaehlerDifferential.Colimit.OmegaColim (trans O₁) (trans O₂) (isCompatible φ x)) :
     letI := algebraNhd φ x
@@ -143,13 +104,9 @@ public theorem omegaColimStalkEquiv_apply
           (directedSystem O₂ x) z) :=
   rfl
 
-/-- **The comparison carries sectionwise differentials to differentials of germs.** The class in
-the colimit of the differential of a section of `O₂` over a neighbourhood of `x` goes to the
-differential of the germ of that section.
-
-This is what pins the comparison down: without it the equivalence says only that the two modules
-are abstractly isomorphic. -/
-public theorem omegaColimStalkEquiv_ofΩ_D (i : OrderDual (TopologicalSpace.OpenNhds x))
+/-- The isomorphism maps the class of `d a`, for a section `a` near `x`, to the differential of the
+germ of `a`. -/
+theorem omegaColimStalkEquiv_ofΩ_D (i : OrderDual (TopologicalSpace.OpenNhds x))
     (a : nhdRing O₂ i) :
     letI := algebraNhd φ x
     letI := algebraStalk φ x
@@ -172,11 +129,10 @@ public theorem omegaColimStalkEquiv_ofΩ_D (i : OrderDual (TopologicalSpace.Open
       KaehlerDifferential.D (DCAG.KaehlerDifferential.Colimit.Rinf (trans O₁ (x := x)))
         (DCAG.KaehlerDifferential.Colimit.Sinf (trans O₂ (x := x)))
         (Ring.DirectLimit.of _ _ i a) := by
-    change DCAG.KaehlerDifferential.Colimit.Theta (trans O₁) (trans O₂) (isCompatible φ x) _ = _
+    change DCAG.KaehlerDifferential.Colimit.colimitComparison (trans O₁) (trans O₂)
+      (isCompatible φ x) _ = _
     rw [omegaColimTheta_ofΩ]
     exact DCAG.KaehlerDifferential.Colimit.sqMap_D _ _ _ _ _ _ _ a
   rw [h₁, kaehlerDifferentialRingEquiv_D, stalkRingEquiv_of]
 
 end DCAG.RelativeDifferentialStalk
-
-end

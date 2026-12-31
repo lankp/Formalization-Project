@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NormalizationBaseChange/Normal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -16,57 +17,21 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Varieties.Geometrically.NormalTFAE
 
 /-!
-# Normality of the normalization of a scheme
+# The normalization of a scheme is normal
 
-Let `X` be a scheme whose quasi-compact opens have finitely many irreducible components. Its
-normalization `X.normalizationScheme hX` is a normal scheme, the normalization morphism carries
-generic points of irreducible components to generic points of irreducible components, and for a
-normal `X` the normalization morphism is an isomorphism. Separately, a normal scheme over a field
-stays normal after base change along a separable extension of the ground field.
+Let `X` be a scheme whose quasi-compact opens have finitely many irreducible components.
 
 ## Main results
 
 * `AlgebraicGeometry.Scheme.isNormal_normalizationScheme`: the normalization of `X` is normal.
-* `AlgebraicGeometry.Scheme.normalization_mem_genericPoints`: the normalization morphism carries
-  generic points of irreducible components to generic points of irreducible components.  This is
-  the hypothesis under which the universal property of the normalization (Tag 035Q part (4))
-  applies to the normalization morphism itself.
-
-Two statements of independent interest are proved along the way:
-`AlgebraicGeometry.mem_genericPoints_of_forall_comap_minimalPrimes` reduces the generic-point
-condition on a morphism to a condition on minimal primes of affine charts, and
-`AlgebraicGeometry.comap_mem_minimalPrimes_of_map_nonZeroDivisors` is the ring-level statement it
-is applied to.
-
-## Implementation notes
-
-Everything is checked on the open cover of the normalization by the preimages of the affine opens
-of `X`. Over an affine open `U = Spec A` the normalization is `Spec` of the integral closure `A'`
-of `A` in its total ring of fractions
-(`AlgebraicGeometry.preimageNormalizationIsoSpecIntegralClosure`), and that integral closure is a
-normal ring whenever `A` is reduced with finitely many minimal primes
-(`isNormalRing_integralClosure_fractionRing_of_finite_minimalPrimes`). The reduction to a reduced
-`X` is `AlgebraicGeometry.Scheme.exists_normalizationScheme_iso_reduction`.
-
-For the generic points the point is that `A → A'` carries non-zerodivisors to non-zerodivisors:
-a non-zerodivisor of `A` becomes a unit in the total ring of fractions, hence a non-zerodivisor in
-the subring `A'`. In a reduced ring the non-zerodivisors are exactly the elements lying in no
-minimal prime, so a minimal prime of `A'` meets no non-zerodivisor of `A`, and prime avoidance
-over the finitely many minimal primes of `A` then puts its contraction inside — hence equal to —
-one of them. The statement for a general `X` is transported from the reduced case along the
-reduction isomorphism, using that the closed immersion of the reduction is a homeomorphism.
-
-For a normal `X` the map `A → A'` is bijective, because a normal ring is integrally closed in its
-total ring of fractions (Tag 034M, in the form
-`IsNormalRing.exists_algebraMap_eq_of_isIntegral`), so the normalization morphism is an
-isomorphism locally on the target.
+* `AlgebraicGeometry.Scheme.normalization_mem_genericPoints`: the normalization morphism sends
+  generic points to generic points.
+* `AlgebraicGeometry.comap_mem_minimalPrimes_of_map_nonZeroDivisors`: preimages of minimal primes
+  under a homomorphism of reduced rings that preserves nonzerodivisors.
 
 ## References
 
 * [Stacks Project, Tag 035Q](https://stacks.math.columbia.edu/tag/035Q)
-* [Stacks Project, Tag 035P](https://stacks.math.columbia.edu/tag/035P)
-* [Stacks Project, Tag 0C3M](https://stacks.math.columbia.edu/tag/0C3M)
-* [Stacks Project, Tag 0H7D](https://stacks.math.columbia.edu/tag/0H7D)
 -/
 
 @[expose] public section
@@ -96,8 +61,8 @@ namespace Scheme
 
 /-! ### Normality of the normalization -/
 
-/-- The normalization of a reduced scheme whose quasi-compact opens have finitely many
-irreducible components is normal. -/
+/-- The normalization of a reduced scheme whose quasi-compact opens have finitely many irreducible
+components is normal. -/
 @[ega "II 6.3.8" "partial"]
 theorem isNormal_normalizationScheme_of_isReduced (X : Scheme.{u}) [IsReduced X]
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) :
@@ -122,8 +87,7 @@ theorem isNormal_normalizationScheme_of_isReduced (X : Scheme.{u}) [IsReduced X]
       (preimageNormalizationIsoSpecIntegralClosure hX V.1 hV.isoSpec.symm)
 
 /-- The normalization of a scheme whose quasi-compact opens have finitely many irreducible
-components is a normal scheme.  This is half of **Stacks Project, Tag 035Q** part (1); the tag
-is withheld because the disjoint-union statement of part (1) is not proved here. -/
+components is normal (compare Stacks 035Q (1)). -/
 @[ega "II 6.3.6" "special case"]
 theorem isNormal_normalizationScheme (X : Scheme.{u})
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) :
@@ -140,9 +104,8 @@ end Scheme
 
 /-! ### Generic points of the normalization -/
 
-/-- A morphism of schemes carries generic points to generic points as soon as it does so, at the
-level of minimal primes, on affine charts around every point of the source.  This is the converse
-of the chart-level reading of the generic-point hypothesis used for Tag 035Q part (4). -/
+/-- A morphism sends generic points to generic points if, on affine opens around every point of the
+source, the preimages of minimal primes are minimal primes. -/
 theorem mem_genericPoints_of_forall_comap_minimalPrimes {X Z : Scheme.{u}} (f : Z ⟶ X)
     (h : ∀ z : Z, ∃ (U : X.Opens) (V : Z.Opens) (_hU : IsAffineOpen U) (_hV : IsAffineOpen V)
       (hVU : V ≤ f ⁻¹ᵁ U), z ∈ V ∧
@@ -173,12 +136,9 @@ theorem mem_genericPoints_of_forall_comap_minimalPrimes {X Z : Scheme.{u}} (f : 
   rw [← hval]
   exact ξ.1.2
 
-/-- A ring map between reduced rings carrying non-zerodivisors to non-zerodivisors pulls minimal
-primes back to minimal primes, provided the source has only finitely many minimal primes.
-
-This is what makes the normalization morphism carry generic points to generic points: on an affine
-chart it is the inclusion of a ring into its integral closure inside the total ring of fractions,
-and a non-zerodivisor becomes a unit there. -/
+/-- Let `φ : A → C` be a homomorphism of reduced rings that sends nonzerodivisors to
+nonzerodivisors, and let `A` have finitely many minimal primes. The preimage of a minimal prime of
+`C` is a minimal prime of `A`. -/
 theorem comap_mem_minimalPrimes_of_map_nonZeroDivisors {A C : Type u} [CommRing A] [CommRing C]
     [_root_.IsReduced A] [_root_.IsReduced C] (φ : A →+* C) (hA : (minimalPrimes A).Finite)
     (hreg : ∀ s ∈ nonZeroDivisors A, φ s ∈ nonZeroDivisors C)
@@ -202,10 +162,9 @@ theorem comap_mem_minimalPrimes_of_map_nonZeroDivisors {A C : Type u} [CommRing 
   have hge : p ≤ q.comap φ := hpmin.2 ⟨hp, bot_le⟩ hle
   exact le_antisymm hle hge ▸ hpmin
 
-/-- If, over an affine open `U`, every non-zerodivisor of `Γ(X, U)` becomes a unit in
-`Γ(Y, g ⁻¹ᵁ U)`, then the relative normalization of `X` in `Y` carries non-zerodivisors to
-non-zerodivisors over `U`: on that chart the normalization is the inclusion of `Γ(X, U)` into its
-integral closure inside `Γ(Y, g ⁻¹ᵁ U)`. -/
+/-- Let `g : Y ⟶ X` be quasi-compact and quasi-separated and `U` an affine open of `X`. If all
+nonzerodivisors of `Γ(X, U)` are units in `Γ(Y, g⁻¹(U))`, they are nonzerodivisors on the
+normalization of `X` in `Y`. -/
 theorem fromNormalization_app_mem_nonZeroDivisors {Y X : Scheme.{u}} (g : Y ⟶ X)
     [QuasiCompact g] [QuasiSeparated g] (U : X.Opens) (hU : IsAffineOpen U)
     (hunit : ∀ t ∈ nonZeroDivisors Γ(X, U), IsUnit ((g.app U).hom t))
@@ -239,9 +198,8 @@ theorem fromNormalization_app_mem_nonZeroDivisors {Y X : Scheme.{u}} (g : Y ⟶ 
     rw [hcomp]
     exact hregC
 
-/-- Over an affine open of a reduced scheme, every non-zerodivisor of the ring of sections becomes
-a unit in the sections of the generic-point residue spectrum: those sections are the total ring of
-fractions. -/
+/-- Let `X` be reduced. A nonzerodivisor of the ring of an affine open is a unit in the sections of
+the disjoint union of the spectra of the residue fields at the generic points. -/
 theorem isUnit_app_fromGenericPointResidueFields {X : Scheme.{u}} [IsReduced X]
     (hX : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
     (U : X.Opens) (hU : IsAffineOpen U) {s : Γ(X, U)} (hs : s ∈ nonZeroDivisors Γ(X, U)) :
@@ -264,8 +222,7 @@ theorem isUnit_app_fromGenericPointResidueFields {X : Scheme.{u}} [IsReduced X]
 
 namespace Scheme
 
-/-- For a reduced scheme, the normalization morphism carries generic points of irreducible
-components to generic points of irreducible components. -/
+/-- For a reduced scheme, the normalization morphism sends generic points to generic points. -/
 theorem normalization_mem_genericPoints_of_isReduced {X : Scheme.{u}} [IsReduced X]
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
     {z : X.normalizationScheme hX} (hz : z ∈ genericPoints (X.normalizationScheme hX)) :
@@ -294,13 +251,12 @@ theorem normalization_mem_genericPoints_of_isReduced {X : Scheme.{u}} [IsReduced
 
 end Scheme
 
-/-- Generic points of irreducible components transfer along an isomorphism of schemes. -/
+/-- An isomorphism of schemes sends generic points to generic points. -/
 theorem mem_genericPoints_of_iso {A B : Scheme.{u}} (e : A ≅ B) {a : A}
     (ha : a ∈ genericPoints A) : e.hom a ∈ genericPoints B :=
   mem_genericPoints_of_generalizingMap e.hom.isOpenEmbedding.generalizingMap ha
 
-/-- The closed immersion of the reduction is a homeomorphism, so it carries generic points of
-irreducible components to generic points of irreducible components. -/
+/-- The closed immersion of the reduction sends generic points to generic points. -/
 theorem mem_genericPoints_subschemeι_nilradical (X : Scheme.{u})
     {x : X.nilradical.subscheme} (hx : x ∈ genericPoints X.nilradical.subscheme) :
     X.nilradical.subschemeι x ∈ genericPoints X := by
@@ -313,9 +269,8 @@ theorem mem_genericPoints_subschemeι_nilradical (X : Scheme.{u})
 
 namespace Scheme
 
-/-- The normalization morphism carries generic points of irreducible components to generic points
-of irreducible components.  This is the hypothesis under which Tag 035Q part (4) applies to the
-normalization morphism itself. -/
+/-- The normalization morphism sends generic points of irreducible components to generic points of
+irreducible components. -/
 theorem normalization_mem_genericPoints (X : Scheme.{u})
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
     {z : X.normalizationScheme hX} (hz : z ∈ genericPoints (X.normalizationScheme hX)) :

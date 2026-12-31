@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProperSupportCoherent/ExtFinitenessUnconditional.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
@@ -12,74 +12,33 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ExtF
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ExtFinitenessLeray
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ExtFinitenessLinear
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SchemeCoherentDerivedHom
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCategorySections
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorDualGlobalFunctoriality
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomLocalization
 public import Preliminaries.DerivedCategories.DerivedHomologyLinear
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
 
 /-!
-# Finiteness of the Ext modules on a proper scheme over the base ring
+# Finiteness of Ext on a proper scheme
 
-Let `A` be a Noetherian ring, let `X` be a scheme proper over `A`, let `K` be an object of
-`D^-_Coh(𝒪_X)` and let `L` be an object of `D^+_Coh(𝒪_X)`. [Stacks, Tag 0D0D] asserts that the
-`A`-modules `Ext^n_{𝒪_X}(K, L)` are finite for every `n`. This file proves that.
-
-The proof is the source's:
-
-`Ext^n_{𝒪_X}(K, L) = Hom_{D(𝒪_X)}(K, L⟦n⟧) = H^0(X, R𝓗om(K, L⟦n⟧))`,
-
-by [Stacks, Tag 08DK]; `R𝓗om(K, L⟦n⟧)` lies in `D^+_Coh(𝒪_X)` by [Stacks, Tag 0D0C]; derived
-global sections over `A` factor through the derived direct image by [Stacks, Tag 0D5W], and
-`Rf_* R𝓗om(K, L⟦n⟧)` lies in `D^+_Coh(𝒪_{Spec A})` by [Stacks, Tag 0D0B]; and on the affine
-base the degree-zero cohomology of derived global sections is the global sections of the
-degree-zero cohomology sheaf ([Stacks, Tag 06Z0]), which is a finite `A`-module because that
-sheaf is coherent.
+Let `X` be a scheme proper over a Noetherian ring `A`, `K ∈ D⁻_Coh(𝒪_X)` and `L ∈ D⁺_Coh(𝒪_X)`. Then
+the `A`-modules `Extⁿ(K, L)` are finite.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProperSupportCoherent.extAddEquiv` and
-  `DCAG.AlgebraicGeometry.ProperSupportCoherent.extAddEquiv_map_smul`: **[Stacks, Tag 08DK]
-  over the base ring** — `Hom_{D(𝒪_X)}(K, M)` is the degree-zero cohomology of
-  `RΓ(X, R𝓗om(K, M))` as an `A`-module.
-* `…ProperSupportCoherent.moduleFinite_homologyZero_derivedGlobalSections_of_proper`:
-  for `H` in `D^+_Coh(𝒪_X)` with `X` proper over `A`, the `A`-module `H^0(X, H)` is finite.
-* `DCAG.AlgebraicGeometry.ProperSupportCoherent.moduleFinite_ext_of_proper`:
-  **[Stacks, Tag 0D0D]**.
+In the namespace `DCAG.AlgebraicGeometry.ProperSupportCoherent`:
 
-## Implementation notes
-
-**Where the `A`-module structure comes from.** `Ext^n_{𝒪_X}(K, L)` is
-`DerivedCategory.Ext K L n`, that is `Hom_{D(𝒪_X)}(K, L⟦n⟧)`, and its `A`-module structure is the
-one of the canonical `A`-linear structure `AlgebraicGeometry.modulesLinear` on `𝒪_X`-modules,
-induced by the structure morphism `X ⟶ Spec A`. Making [Stacks, Tag 08DK] an isomorphism of
-`A`-modules rather than merely of abelian groups is the content of
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/ExtFinitenessLinear.lean`:
-the derived
-internal Hom and derived global sections both carry multiplication by a base scalar to
-multiplication by that scalar, so the identification of Tag 08DK — which is natural in the
-second variable — carries the scalar action on one side to the scalar action on the other. The
-passage between the abelian-group-valued hypercohomology in which Tag 08DK is stated and the
-`A`-module-valued derived global sections is
-`Scheme/DerivedCategoriesOfSchemes/ExtFinitenessGlobalSectionsForget.lean`.
-
-**Why the proper support hypothesis of [Stacks, Tag 0D0B] is free here.** That tag asks the
-support of every cohomology sheaf of the complex to be proper over the base. For `X` proper over
-`A` every closed subscheme of `X` is proper over `A`, since a closed immersion is proper and
-properness is stable under composition, so the hypothesis is discharged by instance search.
-
-**The derived-category model.** Everything runs at `CategoryTheory.HasDerivedCategory.standard`,
-pinned at a priority high enough to displace the locally small model: the import cone of
-[Stacks, Tag 0D0B] passes through Chow's lemma, which contributes a competing
-`HasDerivedCategory` instance, and at the other model the statements of the inputs are about a
-different category.
+* `extAddEquiv_map_smul`: the isomorphism `H⁰(RΓ(X, R𝓗om(K, M))) ≅ Hom(K, M)` is `A`-linear.
+* `moduleFinite_homologyZero_derivedGlobalSections_of_proper`: `H⁰(RΓ(X, H))` is a finite `A`-module
+  for `H ∈ D⁺_Coh(𝒪_X)`.
+* `moduleFinite_ext_of_proper`: [Stacks, Tag 0D0D].
 
 ## References
 
 * [Stacks Project, Tag 0D0D](https://stacks.math.columbia.edu/tag/0D0D)
-* [Stacks Project, Tag 0D0C](https://stacks.math.columbia.edu/tag/0D0C)
-* [Stacks Project, Tag 0D0B](https://stacks.math.columbia.edu/tag/0D0B)
 * [Stacks Project, Tag 08DK](https://stacks.math.columbia.edu/tag/08DK)
+* [Stacks Project, Tag 0D0C](https://stacks.math.columbia.edu/tag/0D0C)
 * [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
+* [Stacks Project, Tag 0D0B](https://stacks.math.columbia.edu/tag/0D0B)
 * [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
 -/
 
@@ -98,12 +57,12 @@ variable {A : Type u} [CommRing A] (X : Over (Spec (CommRingCat.of A)))
 
 /-! ### `D^+_Coh` is stable under the shift -/
 
-/-- The shift of an object of `D^+_Coh(𝒪_X)` is an object of `D^+_Coh(𝒪_X)`. -/
+/-- The subcategory `D⁺_Coh(𝒪_Y)` is stable under shifts. -/
 theorem derivedCategoryBPlus_isCoherent_shift {Y : Scheme.{u}}
     (L : DerivedCategory Y.Modules)
-    (hL : DerivedCategoryB.derivedCategoryBPlus (fun M : Y.Modules => M.IsCoherent) L) (n : ℤ) :
-    DerivedCategoryB.derivedCategoryBPlus (fun M : Y.Modules => M.IsCoherent) (L⟦n⟧) := by
-  refine ⟨DerivedCategoryB.isBoundedBelow_shift n hL.1, fun i => ?_⟩
+    (hL : DerivedCategoryB.derivedCategoryBPlus (fun M : Y.Modules ↦ M.IsCoherent) L) (n : ℤ) :
+    DerivedCategoryB.derivedCategoryBPlus (fun M : Y.Modules ↦ M.IsCoherent) (L⟦n⟧) := by
+  refine ⟨DerivedCategoryB.isBoundedBelow_shift n hL.1, fun i ↦ ?_⟩
   have e : (DerivedCategory.homologyFunctor Y.Modules i).obj (L⟦n⟧) ≅
       (DerivedCategory.homologyFunctor Y.Modules (n + i)).obj L :=
     ((DerivedCategory.homologyFunctor Y.Modules 0).shiftIso n i (n + i) rfl).app L
@@ -111,15 +70,7 @@ theorem derivedCategoryBPlus_isCoherent_shift {Y : Scheme.{u}}
 
 /-! ### The `A`-module `H^0(X, R𝓗om(K, -))` -/
 
-/-- `H^0(X, R𝓗om(K, -))` as a functor valued in `A`-modules: the derived internal Hom out of
-`K`, followed by `A`-linear derived global sections and degree-zero cohomology.
-
-It carries multiplication by a base scalar to multiplication by that scalar, each of its three
-factors doing so; that is the `hsmul` step inside `extAddEquiv_map_smul`, the one place it is
-needed, and `AlgebraicGeometry.derivedSheafHomFunctor_map_smul_id` of
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/ExtFinitenessLinear.lean` is
-the clause of
-it that is not formal. -/
+/-- The functor `M ↦ H⁰(RΓ(X, R𝓗om(K, M)))` with values in `A`-modules. -/
 def extModuleFunctor (K : DerivedCategory X.left.Modules) :
     DerivedCategory X.left.Modules ⥤ ModuleCat.{u} A :=
   _root_.AlgebraicGeometry.derivedSheafHomFunctor X K ⋙
@@ -127,9 +78,7 @@ def extModuleFunctor (K : DerivedCategory X.left.Modules) :
 
 /-! ### Stacks 08DK over the base ring -/
 
-/-- The identification of [Stacks, Tag 08DK] on a scheme, as an isomorphism of abelian groups
-between the degree-zero cohomology of `RΓ(X, R𝓗om(K, M))` over `A`, with its scalars forgotten,
-and `Hom_{D(𝒪_X)}(K, M)`. -/
+/-- The isomorphism of groups `H⁰(RΓ(X, R𝓗om(K, M))) ≅ Hom(K, M)` ([Stacks, Tag 08DK]). -/
 def extAddEquiv (K M : DerivedCategory X.left.Modules) :
     ((extModuleFunctor X K).obj M : Type u) ≃+ (K ⟶ M) :=
   ((homologyZeroForgetIso X.hom
@@ -137,7 +86,7 @@ def extAddEquiv (K M : DerivedCategory X.left.Modules) :
         M)).addCommGroupIsoToAddEquiv).trans
     (DCAG.SheafOfModules.derivedSheafHomGlobalSectionsEquiv X.left.sheaf K M)
 
-/-- Transfer of module finiteness along an additive bijection compatible with the scalars. -/
+/-- Finiteness of a module transfers along an isomorphism of groups compatible with the scalars. -/
 private theorem moduleFinite_of_addEquiv {R : Type*} [Ring R] {M N : Type*}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] (e : M ≃+ N)
     (h : ∀ (r : R) (m : M), e (r • m) = r • e m) (hM : Module.Finite R M) :
@@ -145,9 +94,7 @@ private theorem moduleFinite_of_addEquiv {R : Type*} [Ring R] {M N : Type*}
   let := hM
   Module.Finite.equiv ({ __ := e, map_smul' := h } : M ≃ₗ[R] N)
 
-/-- The comparison of `A`-linear with abelian-group-valued degree-zero hypercohomology is
-natural: it carries the map induced by an endomorphism of the complex to the map induced by that
-endomorphism. This is the naturality of `homologyZeroForgetNatIso`, read on elements. -/
+/-- The isomorphism `homologyZeroForgetIso` is compatible with endomorphisms. -/
 private theorem homologyZeroForget_naturality_apply (H : DerivedCategory X.left.Modules)
     (φ : H ⟶ H) (x : (DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).obj
       ((derivedGlobalSectionsOver X.hom).obj H)) :
@@ -166,31 +113,27 @@ private theorem homologyZeroForget_naturality_apply (H : DerivedCategory X.left.
         ((derivedModuleGlobalSections (DCAG.SheafOfModules.ringedSite X.left.sheaf) ⋙
           DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map φ) x)
 
-/-- **[Stacks, Tag 08DK] over the base ring.** The identification of `Hom_{D(𝒪_X)}(K, M)` with
-the degree-zero cohomology of `RΓ(X, R𝓗om(K, M))` carries the action of a base scalar to the
-action of that scalar.
+/-- Multiplication by `a ∈ A` on `M` induces multiplication by `a` on `H⁰(RΓ(X, R𝓗om(K, M)))`. -/
+private theorem extModuleFunctor_map_smul_id_apply (K M : DerivedCategory X.left.Modules) (a : A)
+    (x : (extModuleFunctor X K).obj M) :
+    letI : Linear A X.left.Modules := modulesLinear A X
+    ((extModuleFunctor X K).map (a • 𝟙 M)) x = a • x := by
+  let : Linear A X.left.Modules := modulesLinear A X
+  have h : (derivedGlobalSectionsOver X.hom).map
+      ((_root_.AlgebraicGeometry.derivedSheafHomFunctor X K).map (a • 𝟙 M)) = a • 𝟙 _ := by
+    rw [_root_.AlgebraicGeometry.derivedSheafHomFunctor_map_smul_id,
+      _root_.AlgebraicGeometry.derivedGlobalSectionsOver_map_smul_id]
+  have hfun : (extModuleFunctor X K).map (a • 𝟙 M) = a • 𝟙 _ :=
+    (congrArg (DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map h).trans
+      ((Functor.Linear.map_smul _ _).trans (congrArg (a • ·) (CategoryTheory.Functor.map_id _ _)))
+  exact ConcreteCategory.congr_hom hfun x
 
-The underlying identification of abelian groups is Tag 08DK. It is `A`-linear because the
-identification is natural in the second variable, because `R𝓗om(K, -)` and `RΓ(X, -)` both carry
-multiplication by a base scalar to multiplication by that scalar, and because the scalar action
-on `Hom_{D(𝒪_X)}(K, M)` is postcomposition with multiplication by the scalar on `M`. -/
+/-- The isomorphism `H⁰(RΓ(X, R𝓗om(K, M))) ≅ Hom(K, M)` is `A`-linear. -/
 theorem extAddEquiv_map_smul (K M : DerivedCategory X.left.Modules) (a : A)
     (x : (extModuleFunctor X K).obj M) :
     letI : Linear A X.left.Modules := modulesLinear A X
     extAddEquiv X K M (a • x) = a • extAddEquiv X K M x := by
   let : Linear A X.left.Modules := modulesLinear A X
-  have hsmul : ((extModuleFunctor X K).map (a • 𝟙 M)) x = a • x := by
-    have hfun : (extModuleFunctor X K).map (a • 𝟙 M) =
-        a • 𝟙 ((extModuleFunctor X K).obj M) := by
-      change (DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
-          ((derivedGlobalSectionsOver X.hom).map
-            ((_root_.AlgebraicGeometry.derivedSheafHomFunctor X K).map (a • 𝟙 M))) = _
-      rw [_root_.AlgebraicGeometry.derivedSheafHomFunctor_map_smul_id,
-        _root_.AlgebraicGeometry.derivedGlobalSectionsOver_map_smul_id,
-        Functor.Linear.map_smul, CategoryTheory.Functor.map_id]
-      rfl
-    rw [hfun]
-    rfl
   have key := homologyZeroForget_naturality_apply X
     ((_root_.AlgebraicGeometry.derivedSheafHomFunctor X K).obj M)
     (((DCAG.SheafOfModules.derivedSheafHom X.left.sheaf).obj (op K)).map (a • 𝟙 M)) x
@@ -202,30 +145,25 @@ theorem extAddEquiv_map_smul (K M : DerivedCategory X.left.Modules) (a : A)
             (((DCAG.SheafOfModules.derivedSheafHom X.left.sheaf).obj (op K)).map (a • 𝟙 M))))
         ((homologyZeroForgetIso X.hom
           ((_root_.AlgebraicGeometry.derivedSheafHomFunctor X K).obj M)).hom x) :=
-    (congrArg (fun y => (homologyZeroForgetIso X.hom
-      ((_root_.AlgebraicGeometry.derivedSheafHomFunctor X K).obj M)).hom y) hsmul).symm.trans key
+    (congrArg (fun y ↦ (homologyZeroForgetIso X.hom
+      ((_root_.AlgebraicGeometry.derivedSheafHomFunctor X K).obj M)).hom y)
+        (extModuleFunctor_map_smul_id_apply X K M a x)).symm.trans key
   have h08DK := DCAG.SheafOfModules.derivedSheafHomGlobalSectionsEquiv_naturality_target
     X.left.sheaf K (a • 𝟙 M)
     ((homologyZeroForgetIso X.hom
       ((_root_.AlgebraicGeometry.derivedSheafHomFunctor X K).obj M)).hom x)
-  have hlast : ∀ g : K ⟶ M, g ≫ (a • 𝟙 M) = a • g := fun g => by
+  have hlast : ∀ g : K ⟶ M, g ≫ (a • 𝟙 M) = a • g := fun g ↦ by
     rw [Linear.comp_smul, Category.comp_id]
-  exact (congrArg (fun y => DCAG.SheafOfModules.derivedSheafHomGlobalSectionsEquiv
+  exact (congrArg (fun y ↦ DCAG.SheafOfModules.derivedSheafHomGlobalSectionsEquiv
     X.left.sheaf K M y) key2).trans (h08DK.trans (hlast _))
 
 /-! ### Finiteness of the degree-zero hypercohomology of a bounded below coherent complex -/
 
-/-- **The degree-zero hypercohomology of an object of `D^+_Coh(𝒪_X)` on a scheme proper over a
-Noetherian ring is a finite module over that ring.** Derived global sections over `A` factor
-through the derived direct image ([Stacks, Tag 0D5W]), which carries `D^+_Coh(𝒪_X)` into
-`D^+_Coh(𝒪_{Spec A})` ([Stacks, Tag 0D0B]); on the affine base the degree-zero cohomology of
-derived global sections is the global sections of the degree-zero cohomology sheaf
-([Stacks, Tag 06Z0]), and a coherent module on the spectrum of a Noetherian ring has finite
-global sections. -/
-@[ega "III 3.2.3" "more general", ega "III 6.2.5" "special case"]
+/-- If `X` is proper over a Noetherian ring `A` and `H ∈ D⁺_Coh(𝒪_X)`, then `H⁰(RΓ(X, H))` is a
+finite `A`-module. See also [EGA, III 3.2.3], [EGA, III 6.2.5]. -/
 theorem moduleFinite_homologyZero_derivedGlobalSections_of_proper [IsNoetherianRing A]
     [IsProper X.hom] (H : DerivedCategory X.left.Modules)
-    (hH : DerivedCategoryB.derivedCategoryBPlus (fun M : X.left.Modules => M.IsCoherent) H) :
+    (hH : DerivedCategoryB.derivedCategoryBPlus (fun M : X.left.Modules ↦ M.IsCoherent) H) :
     Module.Finite A ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).obj
       ((derivedGlobalSectionsOver X.hom).obj H)) := by
   have : IsLocallyNoetherian (Spec (CommRingCat.of A)) := inferInstance
@@ -239,7 +177,7 @@ theorem moduleFinite_homologyZero_derivedGlobalSections_of_proper [IsNoetherianR
   have hpush := derivedCategoryBPlus_derivedPushforward_of_properSupp X.hom H hH hsupp
   have hfin := moduleFinite_homologyZero_derivedGlobalSections
     ((derivedPushforwardModules X.hom).obj H)
-    (fun i => have := hpush.2 i
+    (fun i ↦ have := hpush.2 i
       (CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent _).1) (hpush.2 0)
   have hfin' : Module.Finite A ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).obj
       ((derivedPushforwardModules X.hom ⋙
@@ -252,25 +190,16 @@ theorem moduleFinite_homologyZero_derivedGlobalSections_of_proper [IsNoetherianR
 
 /-! ### Stacks 0D0D -/
 
-/-- **Stacks Project, Tag 0D0D.** Let `A` be a Noetherian ring, let `X` be a scheme proper over
-`A`, let `K` be an object of `D^-_Coh(𝒪_X)` and let `L` be an object of `D^+_Coh(𝒪_X)`. Then the
-`A`-module `Ext^n_{𝒪_X}(K, L)` is finite, for every `n`, the `A`-action being the canonical one
-induced by the structure morphism `X ⟶ Spec A`.
-
-`Ext^n_{𝒪_X}(K, L)` is `Hom_{D(𝒪_X)}(K, L⟦n⟧)`, which is the degree-zero cohomology of
-`RΓ(X, R𝓗om(K, L⟦n⟧))` as an `A`-module by `extLinearEquiv`, that is by [Stacks, Tag 08DK];
-`R𝓗om(K, L⟦n⟧)` is an object of `D^+_Coh(𝒪_X)` by [Stacks, Tag 0D0C], the shift of `L` being one
-by `derivedCategoryBPlus_isCoherent_shift`; and
-`moduleFinite_homologyZero_derivedGlobalSections_of_proper` makes the degree-zero
-hypercohomology of such an object a finite `A`-module. -/
+/-- **[Stacks, Tag 0D0D].** Let `A` be a Noetherian ring, `X` a scheme proper over `A`, `K ∈
+D⁻_Coh(𝒪_X)` and `L ∈ D⁺_Coh(𝒪_X)`. Then the `A`-module `Extⁿ(K, L)` is finite for every `n`. -/
 @[stacks 0D0D]
 theorem moduleFinite_ext_of_proper {A : Type u} [CommRing A] [IsNoetherianRing A]
     (X : Over (Spec (CommRingCat.of A))) [IsProper X.hom]
     (K L : DerivedCategory X.left.Modules)
     (hK : DerivedCategoryB.derivedCategoryBMinus
-      (fun M : X.left.Modules => M.IsCoherent) K)
+      (fun M : X.left.Modules ↦ M.IsCoherent) K)
     (hL : DerivedCategoryB.derivedCategoryBPlus
-      (fun M : X.left.Modules => M.IsCoherent) L)
+      (fun M : X.left.Modules ↦ M.IsCoherent) L)
     (n : ℤ) :
     letI : Linear A X.left.Modules := modulesLinear A X
     Module.Finite A (DerivedCategory.Ext K L n) := by
@@ -278,19 +207,17 @@ theorem moduleFinite_ext_of_proper {A : Type u} [CommRing A] [IsNoetherianRing A
   have : IsLocallyNoetherian X.left := LocallyOfFiniteType.isLocallyNoetherian X.hom
   have hM := derivedCategoryBPlus_isCoherent_shift L hL n
   have hH : DerivedCategoryB.derivedCategoryBPlus
-      (fun M : X.left.Modules => M.IsCoherent)
+      (fun M : X.left.Modules ↦ M.IsCoherent)
       ((_root_.AlgebraicGeometry.derivedSheafHomFunctor X K).obj (L⟦n⟧)) := by
-    have e : (fun M : X.left.Modules => M.IsCoherent) =
+    have e : (fun M : X.left.Modules ↦ M.IsCoherent) =
         DCAG.SheafOfModules.coherentModules X.left.ringCatSheaf :=
-      CoherentAbelian.coherentModules_eq
+      rfl
     rw [e] at hK hM ⊢
     exact _root_.AlgebraicGeometry.derivedCategoryBPlus_isCoherent_derivedSheafHom X.left
       K (L⟦n⟧) hK hM
   have hfin := moduleFinite_homologyZero_derivedGlobalSections_of_proper X
     ((_root_.AlgebraicGeometry.derivedSheafHomFunctor X K).obj (L⟦n⟧)) hH
   exact moduleFinite_of_addEquiv (extAddEquiv X K (L⟦n⟧))
-    (fun a x => extAddEquiv_map_smul X K (L⟦n⟧) a x) hfin
+    (fun a x ↦ extAddEquiv_map_smul X K (L⟦n⟧) a x) hfin
 
 end DCAG.AlgebraicGeometry.ProperSupportCoherent
-
-end

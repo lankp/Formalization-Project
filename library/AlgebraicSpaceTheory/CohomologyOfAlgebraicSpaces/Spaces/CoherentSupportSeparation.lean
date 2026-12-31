@@ -2,70 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CoherentSupportSeparation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentAbelian
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSubquotientNoetherian
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseSchematicLocus
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingClosedSubspaces
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealGeometricStalk
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedGlobalSections
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ChartBasicOpenLocalization
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CoherentAdicSystem
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.AnnihilatedByIdealPower
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceFromQuasicoherentIdeal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtPoint
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOpenNeighborhood
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EmptyOpenSubspace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartSchemePoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactOpenSubspace
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsOnSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedIdealSheafOfClosedSet
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupportSections
-public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+public import Preliminaries.DividedPowerAlgebra.Crystalline.BigSite.TrivialDividedPowers
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.MoreOnAlgebra.Fitting.Rank
+public import SchemeTheory.Divisors.Groupoids.FittingIdealSheaf
 
 /-!
-# Separating the support of a coherent module on an algebraic space into two closed pieces
+# Decomposition of a coherent module along its support
 
-Let `X` be a Noetherian algebraic space over a scheme `S` and let `F` be a coherent
-`𝒪_X`-module whose support is a union `Z ∪ Z'` of two closed subsets of `|X|`.  Then `F` is an
-extension of coherent modules supported on the two pieces.
+Let `F` be a coherent module on a Noetherian algebraic space whose support is a union `Z ∪ Z'` of
+closed subsets.  Then `F` is an extension of a module with support in `Z` by a module with support
+in `Z'`: the submodule of sections with support in `Z'`, and the quotient.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.mem_supportedSectionsSubmodule_of_range_subset_compl`: over a chart
-  whose image misses `Z`, every section of `F` is supported in `Z'`.
-* `AlgebraicGeometry.Space.subsingleton_cokernel_val_obj_of_forall_mem`: the quotient of a
-  module by a submodule containing all sections over every chart below a given one has no
-  sections over that chart.
-* `AlgebraicGeometry.Space.supportOfSheaf_cokernel_supportedSections_subset`: the quotient of
-  `F` by the subsheaf of sections supported in `Z'` is supported in `Z`.
-* `AlgebraicGeometry.Space.exists_shortExact_coherent_supportOfSheaf_subset`: **Stacks 07UP** —
-  a coherent module whose support is a union of two closed subsets is an extension of a
-  coherent module supported on one of them by a coherent module supported on the other.
-
-## Implementation notes
-
-The submodule exhibited is the canonical one: `𝒢' ⊆ F` is the subsheaf of sections supported
-in `Z'`, `AlgebraicGeometry.Space.supportedSectionsSubmodule` of Stacks 0859.  Its support lies
-in `Z'` with no hypothesis, by
-`AlgebraicGeometry.Space.supportOfSheaf_supportedSectionsSubmodule_subset`.
-
-That the quotient is supported in `Z` is where the hypothesis on the support of `F` enters, and
-it needs no sheaf of ideals acting on `F`: over a chart whose image misses `Z` the support of
-any section of `F` lies in the preimage of `Supp F = Z ∪ Z'`, hence in the preimage of `Z'`, so
-every section is already a section of `𝒢'` and the quotient has no sections there.  The charts
-on which that applies are exactly the charts carrying the unit ideal of the sheaf of ideals
-cutting out `Z`, which is what
-`AlgebraicGeometry.Space.supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton` consumes;
-the sheaf of ideals is `AlgebraicGeometry.Space.reducedIdealSheaf`.
-
-The module universe is pinned to the universe of the schemes because that is where the
-`𝒪_X`-modules are abelian, hence where the cokernel of the inclusion exists.
+* `supportOfSheaf_cokernel_supportedSections_subset`: the quotient has support in `Z`.
+* `exists_shortExact_coherent_supportOfSheaf_subset`: the exact sequence.
 
 ## References
 
-* [Stacks Project, Tag 07UP](https://stacks.math.columbia.edu/tag/07UP)
-* [Stacks Project, Tag 0859](https://stacks.math.columbia.edu/tag/0859)
-* [Stacks Project, Tag 07UD](https://stacks.math.columbia.edu/tag/07UD)
-* [Stacks Project, Tag 07UC](https://stacks.math.columbia.edu/tag/07UC)
-* [Stacks Project, Tag 03EA](https://stacks.math.columbia.edu/tag/03EA)
-* [Stacks Project, Tag 03BZ](https://stacks.math.columbia.edu/tag/03BZ)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03BZ, 03EA, 07UC, 07UD, 07UP
 -/
 
 @[expose] public noncomputable section
@@ -82,9 +61,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 
 /-! ### The support of a section lies over the support of the module -/
 
-/-- **The support of a section over a chart lies in the preimage of the support of the
-module.**  The support of the module is the union of the images of the supports of all its
-sections. -/
+/-- The support of a section over a chart lies in the preimage of the support of the module. -/
 theorem supportOfSection_subset_preimage_supportOfSheaf (F : Modules.{u, u} B S hS X.1 X.2)
     (W : SmallEtale B S hS X.1) (s : F.val.obj (op W)) :
     supportOfSection B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 F) W s ⊆
@@ -98,9 +75,8 @@ theorem supportOfSection_subset_preimage_supportOfSheaf (F : Modules.{u, u} B S 
 
 /-! ### Sections over a chart missing one piece of the support -/
 
-/-- **Over a chart whose image misses `Z`, every section of `F` is supported in `Z'`.**  The
-support of a section lies in the preimage of `Supp F = Z ∪ Z'`, and the preimage of `Z` is
-empty because the image of the chart misses `Z`. -/
+/-- If `Supp F = Z ∪ Z'`, then over a chart whose image misses `Z` every section of `F` has support
+in `Z'`. -/
 theorem mem_supportedSectionsSubmodule_of_range_subset_compl
     (F : Modules.{u, u} B S hS X.1 X.2) (Z Z' : Set (points B S hS X.1))
     (hF : supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 F) = Z ∪ Z')
@@ -119,10 +95,8 @@ theorem mem_supportedSectionsSubmodule_of_range_subset_compl
 
 /-! ### The quotient has no sections where the submodule is everything -/
 
-/-- **The quotient of a module by a submodule which contains every section over every chart
-below a given one has no sections over that chart.**  A section of the quotient is locally the
-image of a section of the module, which lies in the submodule and therefore dies in the
-quotient; the quotient is a sheaf, so the section itself is zero. -/
+/-- If a submodule contains all sections over every chart above `W`, then the quotient has no
+nonzero section over `W`. -/
 theorem subsingleton_cokernel_val_obj_of_forall_mem (F : Modules.{u, u} B S hS X.1 X.2)
     (N : F.Submodule) (W : SmallEtale B S hS X.1)
     (h : ∀ (W' : SmallEtale B S hS X.1), (W' ⟶ W) →
@@ -142,14 +116,12 @@ theorem subsingleton_cokernel_val_obj_of_forall_mem (F : Modules.{u, u} B S hS X
       (cokernel_π_app_eq_zero_iff B S hS X.1 X.2 N (op Y) s).2 (h Y f s)
     rw [map_zero]
     exact hs.symm.trans hz
-  exact ⟨fun a b => by rw [hzero a, hzero b]⟩
+  exact ⟨fun a b ↦ by rw [hzero a, hzero b]⟩
 
 /-! ### The support of the quotient -/
 
-/-- **The quotient of `F` by the subsheaf of sections supported in `Z'` is supported in `Z`.**
-A chart carrying the unit ideal of the sheaf of ideals cutting out `Z` has image missing `Z`,
-and so does every chart below it; over such charts every section of `F` is supported in `Z'`,
-so the quotient has no sections there. -/
+/-- If `Supp F = Z ∪ Z'` with `Z` closed, then the quotient of `F` by the sections with support in
+`Z'` has support in `Z`. -/
 theorem supportOfSheaf_cokernel_supportedSections_subset
     (F : Modules.{u, u} B S hS X.1 X.2) (Z Z' : Set (points B S hS X.1)) (hZ : IsClosed Z)
     (hF : supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 F) = Z ∪ Z') :
@@ -159,8 +131,8 @@ theorem supportOfSheaf_cokernel_supportedSections_subset
   have hI := idealZeroLocus_reducedIdealSheaf B S hS X Z hZ
   rw [← hI]
   refine supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton B S hS X _
-    (reducedIdealSheaf B S hS X Z hZ) fun V hV W g => ?_
-  refine subsingleton_cokernel_val_obj_of_forall_mem B S hS X F _ W fun W' g' s => ?_
+    (reducedIdealSheaf B S hS X Z hZ) fun V hV W g ↦ ?_
+  refine subsingleton_cokernel_val_obj_of_forall_mem B S hS X F _ W fun W' g' s ↦ ?_
   refine mem_supportedSectionsSubmodule_of_range_subset_compl B S hS X F Z Z' hF W' ?_ s
   intro x hx
   rw [← hI, Set.mem_compl_iff, mem_idealZeroLocus_iff]
@@ -170,21 +142,13 @@ theorem supportOfSheaf_cokernel_supportedSections_subset
     ⟨pointsMap B S hS _ (yoneda.map ((SmallEtale.toOver B S hS X.1).map (g' ≫ g))) y,
       (pointsMap_chart_hom B S hS X.1 (g' ≫ g) y).trans hy⟩
 
-/-! ### Stacks 07UP -/
+/-! ### The exact sequence -/
 
-/-- **Stacks 07UP.** Let `X` be a Noetherian algebraic space over a scheme `S` and let `F` be a
-coherent `𝒪_X`-module whose support is the union `Z ∪ Z'` of two closed subsets of `|X|`.  Then
-there is a short exact sequence `0 → 𝒢' → F → 𝒢 → 0` of coherent `𝒪_X`-modules with `𝒢'`
-supported in `Z'` and `𝒢` supported in `Z`.
-
-The sequence produced is the canonical one: `𝒢'` is the subsheaf of sections of `F` supported
-in `Z'` and `𝒢` is the quotient of `F` by it.  Quasi-coherence of `𝒢'` is part (3) of
-Stacks 0859, whose hypotheses hold because the complement of `Z'` is an open subspace of `X`
-and its inclusion is quasi-compact, `X` being Noetherian; `𝒢'` is then coherent by Stacks 07UD
-and `𝒢` by Stacks 07UC. -/
+/-- Let `F` be a coherent module on a Noetherian algebraic space `X` whose support is the union `Z ∪
+Z'` of two closed subsets of `|X|`.  Then there is an exact sequence `0 → 𝒢' → F → 𝒢 → 0` of
+coherent modules with `𝒢'` supported in `Z'` and `𝒢` in `Z`. -/
 @[stacks 07UP]
-theorem exists_shortExact_coherent_supportOfSheaf_subset
-    (hTop : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hTop X.1)
+theorem exists_shortExact_coherent_supportOfSheaf_subset (hN : IsNoetherian B S hS X.1)
     (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
     (Z Z' : Set (points B S hS X.1)) (hZ : IsClosed Z) (hZ' : IsClosed Z')
     (hsupp : supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 F) = Z ∪ Z') :
@@ -194,12 +158,12 @@ theorem exists_shortExact_coherent_supportOfSheaf_subset
         supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 G') ⊆ Z' ∧
         supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 G) ⊆ Z := by
   have : Fact (HasEtaleLocalProperty B S hS X.1
-    (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hN.2.2⟩
+    (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) := ⟨hN.2.2⟩
   have hO : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS X.1 Z'ᶜ) :=
     isOpenSubspace_openSubspaceOfPoints B S hS X.2 Z'ᶜ hZ'.isOpen_compl
   have hqc := isQuasicoherentOnSite_supportedSectionsSubmodule B S hS X.2 F
     hF.toIsQuasicoherentOnSite hZ' hO (range_pointsMap_ι_openSubspaceOfPoints B S hS Z'ᶜ)
-    (isQuasiCompact_ι_of_isNoetherian B S hS hTop X.2 hN hO)
+    (isQuasiCompact_ι_of_isNoetherian B S hS X.2 hN hO)
   have hG' := isCoherent_of_mono_of_isQuasicoherentOnSite B S hS X.1 X.2
     (supportedSectionsSubmodule B S hS X.1 X.2 Z' F).ι hqc hF
   exact ⟨(supportedSectionsSubmodule B S hS X.1 X.2 Z' F).toSheafOfModules,

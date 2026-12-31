@@ -2,49 +2,131 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/SiblingFunctors/CoherentDecomposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.SiblingFunctors.Decomposition
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.PointSheaf
-public import SchemeTheory.MorphismsOfSchemes.DevissageNoetherian.Support
-public import Preliminaries.SheavesOfModules.ProperMapping.CoherenceClosure
-public import SchemeTheory.CohomologyOfSchemes.Coherence
-public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
-public import Preliminaries.SheavesOfModules.StalkAcyclic
-public import Preliminaries.Topology.Dimension.DimensionLEOne
-public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeFiniteFree
-public import SchemeTheory.CohomologyOfSchemes.DerivedVarieties.Orlov.SkyscraperUnit
-public import SchemeTheory.Divisors.AssociatedPointsMono.Basic
-public import SchemeTheory.PropertiesOfSchemes.StalkSupport
-public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DeducingFullyFaithfulness.ResidueFieldSkyscraperCoherent
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.SiblingFunctors.BoundedFunctorTriangulated
+public import Preliminaries.Categories.Abelian.DeltaFunctor.FilteredColimit
+public import Preliminaries.Categories.Localization.NatTransMapDerivedCategory
+public import Preliminaries.Categories.TwoFibreProductOver
+public import Preliminaries.CohomologyOfSheaves.BaseChange.DerivedStalk
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExtensionByZeroBaseChangeDerived
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ClosedEmbeddingProjectionFormulaComplexes
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackInvertibility
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.SectionsOnASubsingletonSpace
+public import Preliminaries.CohomologyOfSheaves.FilteredColimits.SectionsOverAQuasiCompactOpen
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedRestrictionToOpens
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorHomDiagonalStrictlyPerfect
+public import Preliminaries.CohomologyOfSheaves.InternalHom.InternalHomSheafUnitEvaluation
+public import Preliminaries.CohomologyOfSheaves.InternalHom.StrictlyPerfectHomRepresentation
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.ClosedSupportPerfect
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Triangles
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.RingedSiteComparison
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatCokernel
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ExtensionByZeroDerivedAdjunction
+public import Preliminaries.CohomologyOnSites.DerivedTensor.RightUnitorNaturality
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.FilteredColimits
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
+public import Preliminaries.CohomologyOnSites.InternalHom.TensorHomInterchangeRestriction
+public import Preliminaries.CohomologyOnSites.KFlat.RestrictionToSlice
+public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjects
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomFiniteFree
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Basic
+public import Preliminaries.CommutativeAlgebra.KrullDimension.Module
+public import Preliminaries.CommutativeAlgebra.Length.Finiteness
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategoryBounded
+public import Preliminaries.DerivedCategories.Embedding.ExtendMap
+public import Preliminaries.DerivedCategories.HomotopyCategory.AdjunctionComparison
+public import Preliminaries.Injectives.DerivedCategory.DerivedLimit
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
+public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
+public import Preliminaries.ModulesOnSites.Sheaf.FlatUnit
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalTypesUnderComparison
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleEquivalence
+public import Preliminaries.ModulesOnSites.Sheaf.IsIsoLocalCriterion
 public import Preliminaries.ModulesOnSites.Sheaf.KoszulStalkComplexIso
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-public import SchemeTheory.PropertiesOfSchemes.TensorStalkGenerators
+public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposEquivalencePullback
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesCompIso
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackUnit
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceFiniteFamilies
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafWorldBridge
-public import Preliminaries.SheavesOfModules.Divisors.TensorPower
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerMultiplication
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleCompare
-public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
-public import SchemeTheory.Divisors.ZeroSchemeData
+public import Preliminaries.ModulesOnSites.Sheaf.ToposCommRingForget
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleRestriction
+public import Preliminaries.ModulesOnSites.Sheaf.ToposRingImageComposition
+public import Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSiteOfPresentation
+public import Preliminaries.MoreOnAlgebra.AscentAlongRegularRingHom
+public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomDuality.ExtComparison
+public import Preliminaries.MoreOnAlgebra.Dualizing.ExtRegularElement
+public import Preliminaries.MoreOnAlgebra.Dualizing.Gorenstein
+public import Preliminaries.MoreOnAlgebra.Dualizing.OverField
+public import Preliminaries.MoreOnAlgebra.Dualizing.ResidueFieldShift
+public import Preliminaries.MoreOnAlgebra.Ideal.RelationsOfSequence
+public import Preliminaries.MoreOnAlgebra.KFlat.ProjectiveResolution
+public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingFlatIsomorphism
+public import Preliminaries.MoreOnAlgebra.Module.Injective.Polynomial
+public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.DirectSum
+public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Indecomposable
+public import Preliminaries.MoreOnAlgebra.Perfect.Duality.TensorHom
+public import Preliminaries.MoreOnAlgebra.Perfect.Regular
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleTensor
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
+public import Preliminaries.SheavesOfModules.UnitStalk
+public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
+public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
+public import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality
+public import Preliminaries.SitesAndSheaves.Topos.ToposMorphismDefs
+public import Preliminaries.Topology.Bases.QuasiCompactOpens
+public import Preliminaries.Topology.Dimension.DimensionLEOne
+public import SchemeTheory.ChowHomologyAndChernClasses.CoherentCycle.Support
+public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeIso.Affine
+public import SchemeTheory.CohomologyOfSchemes.ClosedPushforward.Coherent
+public import SchemeTheory.CohomologyOfSchemes.ColimitsHigherDirect.HigherDirectImage
+public import SchemeTheory.CohomologyOfSchemes.DerivedVarieties.Orlov.SkyscraperUnit
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.AffineDegreeZero.Modules
+public import SchemeTheory.CohomologyOfSchemes.RelativeCech.Basic
+public import SchemeTheory.Descent.AssociatedModule.FullOnFree
+public import SchemeTheory.Descent.AssociatedModule.FullyFaithful
+public import SchemeTheory.Descent.AssociatedModule.GlobalGenerators
+public import SchemeTheory.Descent.AssociatedModule.UnitFree
+public import SchemeTheory.Descent.FlatBaseChangeComparison
+public import SchemeTheory.Descent.Stacks.Quasicoherent.Descent.AssociatedModuleColimits
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
 public import SchemeTheory.GroupoidSchemes.CoherentColimit
+public import SchemeTheory.GroupoidSchemes.Modules.CoherentPullbackPushforward
+public import SchemeTheory.GroupoidSchemes.Stabilizer.OverPullbackLeft
+public import SchemeTheory.MoreOnGroupoidSchemes.GroupoidInverse
+public import SchemeTheory.MorphismsOfSchemes.Differentials.ExternalTensorProduct
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
+public import SchemeTheory.PropertiesOfSchemes.AlgebraFibreProductQcoh.Basic
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjectColimit
+public import SchemeTheory.PropertiesOfSchemes.StalkSupport
+public import SchemeTheory.PropertiesOfSchemes.TensorStalkGenerators
+public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeFiniteFree
+public import SchemeTheory.TopologiesOnSchemes.Fppf.SieveToFamily
+public import SchemeTheory.Varieties.ClosedCoverGlue.Basic
 public import SchemeTheory.Varieties.ComponentMultiplicity.Basic
 
 /-!
-# The coherent modules on a Noetherian scheme split along its isolated points
+# Modules supported at a closed point
 
-Let `X` be a scheme whose underlying space is Noetherian. A point `x` of `X` is *isolated* if
-`{x}` is open and closed; there are finitely many of them, each one being an irreducible
-component of `X`, and together they form an open and closed subset `X₀` of `X`. Every coherent
-`𝒪_X`-module `𝓕` is the direct sum of its extension by zero from the complement `X₁` of `X₀` and
-of its extensions by zero from the isolated points, and there are no nonzero morphisms between
-coherent modules supported on disjoint open and closed subsets. This is the decomposition
-`X = X₁ ⊔ ∐_{x ∈ X₀} {x}` of the proof of [Stacks, Tag 0G0C], as an orthogonal decomposition of
-the abelian category `Coh(𝒪_X)` (`AlgebraicGeometry.OrthogonalDecomposition`).
+## Main results
 
-When `X` is reduced the local ring at an isolated point is a field, so the coherent modules
-supported at an isolated point form a semisimple category: every epimorphism between them splits.
+* `AlgebraicGeometry.isIso_stalkSkyscraperAdjunction_unit_app`: a module supported at a closed point
+  is the skyscraper of its stalk.
 
 ## References
 
@@ -61,13 +143,11 @@ namespace AlgebraicGeometry
 
 open ExtensionByZeroModules
 
-/-! ### Modules supported at an isolated point -/
-
 section IsolatedPoint
 
 open DCAG.AlgebraicGeometry.DerivedVarieties.Orlov in
-/-- **A module supported at a closed point `x` is the skyscraper of its stalk**: the unit of the
-stalk-skyscraper adjunction is an isomorphism. -/
+/-- A module supported at a closed point `x` is the skyscraper of its stalk: the unit of the
+adjunction between the stalk and the skyscraper is an isomorphism. -/
 lemma isIso_stalkSkyscraperAdjunction_unit_app {X : Scheme.{u}} (x : X)
     (hx : IsClosed ({x} : Set X)) (M : SheafOfModules.{u} X.ringCatSheaf)
     (hM : SheafOfModules.supp M ⊆ {x}) :
@@ -80,20 +160,19 @@ lemma isIso_stalkSkyscraperAdjunction_unit_app {X : Scheme.{u}} (x : X)
     exact IsIso.of_isIso_fac_right
       ((SheafOfModules.stalkSkyscraperAdjunction X.ringCatSheaf y).left_triangle_components M)
   · have h0 : IsZero ((SheafOfModules.stalkFunctor X.ringCatSheaf y).obj M) :=
-      (Scheme.Modules.notMem_supp_iff_isZero_stalk M y).mp fun h => hy (hM h)
+      (Scheme.Modules.notMem_supp_iff_isZero_stalk M y).mp fun h ↦ hy (hM h)
     have h1 := isZero_stalkFunctor_skyscraperObj_of_ne X x hx hy
       ((SheafOfModules.stalkFunctor X.ringCatSheaf x).obj M)
     exact h0.isIso h1 _
 
 end IsolatedPoint
 
-/-! ### The decomposition of `Coh(𝒪_X)` -/
-
 section Decomposition
 
 attribute [local instance 100000] CoherentAbelian.coherentModulesAbelian
 
-/-- The finite biproducts of `Coh(𝒪_X)`, from its abelian structure. -/
+/-- The category of coherent modules has finite biproducts. It is an abbreviation, so that instance
+search sees the biproducts of the abelian structure. -/
 abbrev cohHasFiniteBiproducts (X : Scheme.{u}) :
     HasFiniteBiproducts (SheafOfModules.CoherentModules X.ringCatSheaf) :=
   Abelian.hasFiniteBiproducts
@@ -101,5 +180,3 @@ abbrev cohHasFiniteBiproducts (X : Scheme.{u}) :
 end Decomposition
 
 end AlgebraicGeometry
-
-end

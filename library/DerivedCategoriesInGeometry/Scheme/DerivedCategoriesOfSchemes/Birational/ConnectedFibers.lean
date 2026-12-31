@@ -5,6 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.MoreMorphisms.SteinFactorization.NormalBase
 public import SchemeTheory.Divisors.GenericFunctions.GenericPoints
 public import SchemeTheory.MorphismsOfSchemes.Birational.StrictTransform.Basic

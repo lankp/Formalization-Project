@@ -5,7 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleCompare
+public import Mathlib.RingTheory.Flat.LocallyFree
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOneLocal
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
 public import Preliminaries.SheavesOfModules.InvertibleTrivialization.Basic
 public import Preliminaries.SheavesOfModules.SheafDescent.Basic
 public import SchemeTheory.Divisors.DivisorSheaf.Basic
@@ -57,11 +60,11 @@ theorem Scheme.Modules.isInvertibleModule_iff_exists_bijective_smul {M : W.Modul
         Function.Bijective fun c : Γ(W, V) ↦ c • M.presheaf.map (homOfLE hVU).op a := by
   constructor
   · intro h x
-    have := (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ M).mpr h
+    have : DCAG.SheafOfModules.IsInvertible W.toRingedSpace.presheaf
+      (structureSheafRing W.toRingedSpace).property M := h
     exact DCAG.SheafOfModules.exists_bijective_smul_of_isInvertible (X := W.toRingedSpace) M x
   · intro h
     choose U hxU a ha using h
-    refine (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ M).mp ?_
     refine DCAG.SheafDescent.isInvertible_of_trivialization W.toRingedSpace.presheaf
       (structureSheafRing W.toRingedSpace).property M ((Opens.coversTop_iff _ U).mpr
         (.mk (eq_top_iff.mpr fun x _ ↦ Opens.mem_iSup.mpr ⟨x, hxU x⟩))) fun x ↦ ?_

@@ -2,81 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CompleteIntersection/RingMap/Criteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.MvPolynomial.Equiv
-public import Mathlib.Algebra.MvPolynomial.PDeriv
-public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
-public import Mathlib.RingTheory.Etale.Kaehler
-public import Mathlib.RingTheory.Extension.Presentation.Basic
-public import Mathlib.RingTheory.FiniteType
-public import Mathlib.RingTheory.Finiteness.FiniteTypeLocal
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Mathlib.RingTheory.KrullDimension.Field
 public import Mathlib.RingTheory.KrullDimension.Polynomial
-public import Mathlib.RingTheory.LocalProperties.Submodule
-public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
-public import Mathlib.RingTheory.Localization.Algebra
-public import Mathlib.RingTheory.Localization.Away.Basic
-public import Mathlib.RingTheory.Localization.BaseChange
-public import Mathlib.RingTheory.Localization.Ideal
-public import Mathlib.RingTheory.MvPolynomial.Localization
-public import Mathlib.RingTheory.Regular.RegularSequence
-public import Mathlib.RingTheory.RingHom.Flat
-public import Mathlib.RingTheory.Smooth.Quotient
-public meta import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.FiberAtPrime
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Equidimensional
-public import Mathlib.RingTheory.KrullDimension.Module
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
-public import Preliminaries.CommutativeAlgebra.Serre.Reduced
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.GoodElement
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DimensionDrop
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.RegularSequenceExtension
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.MvPolynomial
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.AtPrime.LocalCriterion
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.AtPrime.GlobalFromLocal
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.AtPrime.Criterion
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Basic
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Defs
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.LocalRing
-public import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Defs
+public import Preliminaries.CommutativeAlgebra.Flat.NormalFibres
 public import Preliminaries.CommutativeAlgebra.Flat.RegularSequenceOverBase
-public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularAppend
-public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularQuotient
-public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
-public import Preliminaries.MoreOnAlgebra.Concatenation.GeneratorIndependence
-public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Defs
-public import Preliminaries.MoreOnAlgebra.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.FlatQuotient
-public import Preliminaries.MoreOnAlgebra.H1BaseChange
-public import Preliminaries.MoreOnAlgebra.Localization
-public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Quasiregular
-public import Preliminaries.MoreOnAlgebra.Regular
-public import Preliminaries.CommutativeAlgebra.KrullDimension.BaseChange
-public import Preliminaries.MoreOnAlgebra.Ideal
-public import Preliminaries.CommutativeAlgebra.Sequence.Regular.Basic
-public import Preliminaries.CommutativeAlgebra.Syntomic.Defs
 public import Preliminaries.CommutativeAlgebra.Syntomic.SyntomicAt
-public import Preliminaries.Topology.Dimension.Equidimensional
+public import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Defs
+public import Preliminaries.MoreOnAlgebra.FlatQuotient
+public import Preliminaries.MoreOnAlgebra.Localization
+public import Preliminaries.Tags.StacksAttribute
 import Preliminaries.MoreOnAlgebra.H1RegularRingEquiv
-
-@[expose] public section
+public meta import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Criteria for a ring map to be a local complete intersection
 
 Two criteria for `RingHom.IsLocalCompleteIntersection`, and the characterization of syntomic ring
 maps that the second one yields. The first is that the property is local on the target: it may be
-checked after localizing at every member of a finite family generating the unit ideal. The second
-identifies the relations of a relative global complete intersection presentation
-`S = R[x₁, …, x_n] / (f₁, …, f_c)` (Definition 00SP,
-`Algebra.IsRelativeGlobalCompleteIntersection`) as Koszul-regular, which is what makes the
-syntomic ring maps precisely the flat local complete intersections.
+checked after localizing at every member of a finite family generating the unit ideal.
 
 ## Main results
 
@@ -88,77 +35,14 @@ syntomic ring maps precisely the flat local complete intersections.
 * `RingHom.syntomic_iff_flat_and_isLocalCompleteIntersection`: a ring homomorphism is syntomic
   exactly when it is flat and a local complete intersection.
 
-## Implementation notes
-
-The two halves are kept in separate `section`s, `LocalOnTarget` and `SyntomicCriterion`, each
-carrying its own universe variables, `open`s and options.
-
-### Locality on the target (tag 07D1)
-
-The family `g₁, ..., gₘ` is represented by a function `g : Fin m → S`, and generation of the unit
-ideal by `Ideal.span (Set.range g) = ⊤`. Each `S_{g_j}` is the canonical localization
-`Localization.Away (g j)`.
-
-The finite-type half of the conclusion is local on the target already in Mathlib
-(`Algebra.FiniteType.of_span_eq_top_target`). For the Koszul-regularity half, choose any finite
-presentation `p : R[x₁, …, x_n] → S`, which exists once finite type is known, and fix a prime `q`
-of `R[x₁, …, x_n]` containing `I = ker p`. Lifting the `g j` to polynomials `h j` along `p`, some
-`h j` avoids `q`, because the `g j` generate the unit ideal and so cannot all lie in the prime
-`(q)·p`. Localizing that variable away turns `p` into a presentation
-`R[x₁, …, x_n][T] → S_{g j}` of the localized algebra, whose kernel `J` is Koszul-regular by
-hypothesis together with `RingHom.isKoszulRegularIdeal_ker_of_surjective_mvPolynomial` (tag 07CZ),
-which makes Koszul-regularity of a presentation ideal independent of the presentation.
-
-Descending from `J` back to `I` is the substance of the argument, and is carried out by
-`exists_koszulRegular_of_map_presentation_away`. The ideal `J` contains the localization relation
-`t = C h * T - 1` and maps onto the extension of `I`, so it suffices to move `t` to the front of a
-local Koszul-regular generating sequence for `J` and divide it out. That `t` really does occur
-with a unit coefficient is detected by a derivation: `∂/∂T` kills none of the relation, and
-extends from `R[x₁, …, x_n][T]` to any of its localizations because those are formally étale
-(`Algebra.FormallyEtale.of_isLocalization`), so it can be evaluated in the residue field of the
-prime at hand. Reordering the generators is then
-`Koszul.regularity_of_generators_of_eq_span_range` (tag 066A) and dividing `t` out is
-`Koszul.koszulRegular_quotient_of_koszulRegular_append` (tag 068M). Flat base change
-(`KoszulC.isKoszulRegular_baseChange`, tag 062H) transports Koszul-regularity along the
-localization maps that appear along the way, and the various localizations away from different
-elements are identified through `IsLocalization.Away.mul_of_associated`.
-
-### Koszul-regular relations and the syntomic criterion (tags 07D2, 07D3)
-
-Koszul regularity of the relations is checked one maximal ideal of `R[xᵢ]` at a time
-(`isKoszulRegular_of_forall_atPrime`); flat base change of Koszul homology
-(`KoszulC.homology_baseChange_linearEquiv`) makes that local check sufficient. At a maximal ideal
-`q` not containing the relation ideal some `f_j` becomes a unit, and wedge multiplication by the
-corresponding basis vector contracts the Koszul complex (`isKoszulRegular_of_isUnit`). At a
-maximal ideal containing the relation ideal the fibre dimension condition of the presentation is
-used instead: the fibre ring of `(R[xᵢ])_q` over the residue field of `p = q ∩ R` is a
-localization of `κ(p)[xᵢ]` (the `Fibre` section builds that identification by hand, as
-`ψ : κ(p)[xᵢ] → F`), where Cohen–Macaulayness of polynomial rings over a field turns the
-dimension bound into regularity of the relations (Stacks 00R9); flatness of
-`(R[xᵢ])_q` over `R_p` together with essential finite presentation then lifts regularity from the
-fibre to the local ring, and `Koszul.isKoszulRegularOn_and_isKoszulRegular_of_regular` (Stacks
-062F) converts it to Koszul regularity.
-
-The polynomial variables may be indexed by any finite type. The relations remain indexed by
-`Fin c`, matching the finite-sequence representation used by the Koszul complex.
-
-For the characterization of syntomic ring maps, the two implications are proved separately. A
-flat local complete intersection is of finite presentation (a Koszul-regular ideal is locally
-generated by a finite sequence, hence finitely generated) and its fibres over the residue fields
-of the base are local complete intersections, because a locally `H₁`-regular ideal with flat
-quotient stays locally `H₁`-regular after arbitrary base change (Stacks 0CEP) and, over a field,
-a polynomial presentation with locally `H₁`-regular kernel is a local complete intersection
-(via Stacks 09CC in the local ring at a prime of the presentation). Conversely a syntomic ring
-map is, in a principal neighborhood of every prime, a relative global complete intersection
-(Stacks tag 00SY), and `RingHom.isLocalCompleteIntersection_of_localization_away` (Stacks 07D1)
-glues the resulting local complete intersections.
-
 ## References
 
 * [Stacks Project, Tag 07D1](https://stacks.math.columbia.edu/tag/07D1)
 * [Stacks Project, Tag 07D2](https://stacks.math.columbia.edu/tag/07D2)
 * [Stacks Project, Tag 07D3](https://stacks.math.columbia.edu/tag/07D3)
 -/
+
+@[expose] public section
 
 namespace RingHom
 
@@ -168,8 +52,6 @@ universe u v w x
 
 open CategoryTheory
 open scoped TensorProduct
-
-set_option maxRecDepth 4096
 
 /-- Finite type is local on the target: it is enough to check it after localizing away from each
 member of a family generating the unit ideal. -/
@@ -193,7 +75,8 @@ private theorem exists_coeff_notMem_of_derivation
     (f c : ι → A) (t : A) (ht : t = ∑ i, c i * f i)
     (hf : ∀ i, algebraMap A K (f i) = 0) (hD : D t ≠ 0) :
     ∃ i, algebraMap A K (c i) ≠ 0 := by
-  by_contra! h
+  by_contra h
+  push Not at h
   apply hD
   rw [ht, map_sum]
   apply Finset.sum_eq_zero
@@ -315,7 +198,7 @@ private theorem exists_koszulRegular_of_isLocalizationAway
   have he : e.toRingHom.comp (algebraMap R S) =
       algebraMap R (Localization.Away a) := by ext; exact e.commutes _
   rw [← he, ← Ideal.map_map, hI, Ideal.map_span, ← Set.range_comp]
-  rfl
+  simp [Set.range]
 
 /-- Every element of a localization is associated to the image of an element of the base ring. -/
 private theorem exists_integer_associated_of_isLocalization
@@ -396,8 +279,8 @@ private theorem exists_koszulRegular_append_localization_of_derivation
       (fun j ↦ φ (f j)) (fun j ↦ φ (c j)) (φ t) hrel i hunit
       (Koszul.isKoszulRegular_map_of_flat f hf)
     refine ⟨c i, hi, r, g, hg, ?_⟩
-    rw [hspan, Ideal.map_span, ← Set.range_comp]
-    rfl
+    rw [hspan, Ideal.map_span]
+    exact congrArg Ideal.span (Set.range_comp _ _)
 
 /-- For a local complete intersection, the kernel of any finite polynomial presentation is
 Koszul-regular. -/
@@ -422,7 +305,7 @@ private theorem isKoszulRegularIdeal_ker_mvPolynomial_mvPolynomial
   let e := MvPolynomial.sumAlgEquiv R ι κ
   have hreg := isKoszulRegularIdeal_ker_of_isLocalCompleteIntersection
     (p.comp e.toAlgHom) (hp.comp e.surjective) h
-  have hmap := isKoszulRegularIdeal_map_ringEquiv' e.toRingEquiv hreg
+  have hmap := isKoszulRegularIdeal_map_ringEquiv e.toRingEquiv hreg
   change Ideal.IsKoszulRegular
     ((RingHom.ker (p.toRingHom.comp e.toRingEquiv.toRingHom)).map e.toRingEquiv.toRingHom) at hmap
   rwa [← RingHom.comap_ker,
@@ -462,7 +345,7 @@ private theorem isKoszulRegular_singleton_C_mul_X_sub_one
   let e := MvPolynomial.uniqueAlgEquiv R Unit
   have ht : e t = Polynomial.C h * Polynomial.X - 1 := by
     simp [e, t, MvPolynomial.uniqueAlgEquiv_apply]
-  have hreg : IsRegular (e t) := by
+  have hreg : _root_.IsRegular (e t) := by
     apply isRegular_iff_mem_nonZeroDivisors.mpr
     apply Polynomial.mem_nonZeroDivisors_of_coeff_mem 0
     simpa [ht] using (isUnit_neg_one : IsUnit (-1 : R)).mem_nonZeroDivisors
@@ -485,7 +368,8 @@ private theorem exists_notMem_of_span_range_eq_top
     (h : ι → R) (hh : ∀ i, f (h i) = g i) : ∃ i, h i ∉ p.asIdeal := by
   have hprime : (p.asIdeal.map f).IsPrime := Ideal.map_isPrime_of_surjective hf hp
   have hex : ∃ i, g i ∉ p.asIdeal.map f := by
-    by_contra! hn
+    by_contra hn
+    push Not at hn
     apply hprime.ne_top
     apply top_unique
     rw [← hspan, Ideal.span_le]
@@ -495,6 +379,207 @@ private theorem exists_notMem_of_span_range_eq_top
   refine ⟨i, fun hmem ↦ hi ?_⟩
   rw [← hh i]
   exact Ideal.mem_map_of_mem f hmem
+
+/-- The image of the ideal generated by `x` and `g` is generated by the image of `g` if `x` maps to
+zero. -/
+private theorem map_span_range_append_singleton {R S : Type*} [CommRing R] [CommRing S]
+    (ψ : R →+* S) {x : R} (hx : ψ x = 0) {r : ℕ} (g : Fin r → R) :
+    (Ideal.span (Set.range (Fin.append (fun _ : Fin 1 ↦ x) g))).map ψ =
+      Ideal.span (Set.range fun j ↦ ψ (g j)) := by
+  rw [Ideal.map_span, ← Set.range_comp]
+  refine le_antisymm (Ideal.span_le.2 ?_) (Ideal.span_le.2 ?_) <;> rintro _ ⟨j, rfl⟩
+  · induction j using Fin.addCases with
+    | left j => simp [Fin.append_left, hx]
+    | right j => exact Ideal.subset_span ⟨j, by simp⟩
+  · exact Ideal.subset_span ⟨Fin.natAdd 1 j, by simp⟩
+
+/-- Generators of the ideal of the localized presentation that contain `t` give Koszul-regular
+generators after a further localization. -/
+private theorem exists_koszulRegular_generators_away {P : Type u} [CommRing P] {I : Ideal P}
+    {q : PrimeSpectrum P} {h : P} (hh : h ∉ q.asIdeal)
+    {α : MvPolynomial Unit P →ₐ[P] Localization.Away h} {J : Ideal (MvPolynomial Unit P)}
+    (hmap : J.map α.toRingHom = I.map (algebraMap P (Localization.Away h)))
+    {s : MvPolynomial Unit P} {r : ℕ} {f : Fin r → Localization.Away s}
+    (hspan : J.map (algebraMap (MvPolynomial Unit P) (Localization.Away s)) =
+      Ideal.span (Set.range f))
+    {t : MvPolynomial Unit P} {c : Localization.Away s} {r' : ℕ} {g : Fin r' → Localization.Away c}
+    {w : MvPolynomial Unit P} [IsLocalization.Away w (Localization.Away c)]
+    (hwQ : w ∉ (q.asIdeal.map (algebraMap P (Localization.Away h))).comap α.toRingHom)
+    (hgspan : Ideal.span (Set.range (Fin.append (fun _ : Fin 1 ↦
+      algebraMap (MvPolynomial Unit P) (Localization.Away c) t) g)) =
+        (Ideal.span (Set.range f)).map (algebraMap (Localization.Away s) (Localization.Away c)))
+    (hg : Koszul.IsKoszulRegular (Fin.append (fun _ : Fin 1 ↦
+      algebraMap (MvPolynomial Unit P) (Localization.Away c) t) g))
+    (hψ : Function.Surjective (IsLocalization.Away.map (Localization.Away c)
+      (Localization.Away (α w)) α.toRingHom w))
+    (hψker : RingHom.ker (IsLocalization.Away.map (Localization.Away c)
+      (Localization.Away (α w)) α.toRingHom w) =
+        Ideal.span {(algebraMap (MvPolynomial Unit P) (Localization.Away c) t)})
+    (ht' : Koszul.IsKoszulRegular (fun _ : Fin 1 ↦
+      algebraMap (MvPolynomial Unit P) (Localization.Away c) t)) :
+    ∃ b : P, b ∉ q.asIdeal ∧
+      ∃ (r : ℕ) (f : Fin r → Localization.Away b), Koszul.IsKoszulRegular f ∧
+        I.map (algebraMap P (Localization.Away b)) = Ideal.span (Set.range f) := by
+  let A : Type (max u 0) := MvPolynomial Unit P
+  let Ph : Type u := Localization.Away h
+  let Lc : Type u := Localization.Away c
+  let Pw : Type u := Localization.Away (α w)
+  let ψ : Lc →+* Pw := IsLocalization.Away.map Lc Pw α.toRingHom w
+  have hψker' : RingHom.ker ψ =
+      Ideal.span (Set.range (fun _ : Fin 1 ↦ algebraMap A Lc t)) :=
+    hψker.trans (by rw [Set.range_const])
+  have hreg := isKoszulRegular_map_of_ker_eq_span ψ hψ _ g hψker' ht' hg
+  have hJL : J.map (algebraMap A Lc) =
+      Ideal.span (Set.range (Fin.append (fun _ : Fin 1 ↦ algebraMap A Lc t) g)) := by
+    rw [hgspan, ← hspan, Ideal.map_map, ← IsScalarTower.algebraMap_eq]
+  have hψcomp : ψ.comp (algebraMap A Lc) = (algebraMap Ph Pw).comp α.toRingHom :=
+    IsLocalization.map_comp _
+  have hIPw : I.map (algebraMap P Pw) = Ideal.span (Set.range (fun j ↦ ψ (g j))) := by
+    have h1 : I.map (algebraMap P Pw) = (J.map (algebraMap A Lc)).map ψ := by
+      rw [Ideal.map_map, hψcomp, ← Ideal.map_map, hmap, Ideal.map_map,
+        ← IsScalarTower.algebraMap_eq]
+    rw [h1, hJL]
+    refine map_span_range_append_singleton ψ ?_ g
+    exact RingHom.mem_ker.1 (hψker.ge (Ideal.mem_span_singleton_self _))
+  obtain ⟨b, hb, f', hf', hspan'⟩ :=
+    exists_koszulRegular_of_associated_away h I q hh (s := α w) hwQ _ hreg hIPw
+  exact ⟨b, hb, r', f', hf', hspan'⟩
+
+open MvPolynomial in
+/-- If `h * T - 1` generates the kernel of `P[T] → P_h`, its image generates the kernel of the map
+of the localizations at `w` and the image of `w`. -/
+private theorem ker_eq_span_algebraMap {P : Type u} [CommRing P] {h : P}
+    {α : (MvPolynomial Unit P) →ₐ[P] (Localization.Away h)}
+    (hker : RingHom.ker α.toRingHom = Ideal.span {C h * X () - 1}) {s : MvPolynomial Unit P}
+    (c : Localization.Away s) (w : MvPolynomial Unit P)
+    [IsLocalization.Away w (Localization.Away c)] :
+    RingHom.ker (IsLocalization.Away.map (Localization.Away c) (Localization.Away (α w))
+      α.toRingHom w) =
+        Ideal.span {algebraMap (MvPolynomial Unit P) (Localization.Away c) (C h * X () - 1)} := by
+  let Lc : Type u := Localization.Away c
+  let Pw : Type u := Localization.Away (α w)
+  have := IsLocalization.ker_map (M := Submonoid.powers w) (S := Lc) Pw α.toRingHom
+    (Submonoid.map_powers α.toRingHom w)
+  change RingHom.ker (IsLocalization.map Pw α.toRingHom _) = _
+  rw [this, hker, Ideal.map_span, Set.image_singleton]
+
+open MvPolynomial in
+/-- A derivation that extends `∂/∂T` to a localization of `P[T]` does not vanish at `h * T - 1` in
+the residue field of a prime that does not contain `h`. -/
+private theorem derivation_algebraMap_ne_zero {P : Type u} [CommRing P] {h : P}
+    {Q : PrimeSpectrum (MvPolynomial Unit P)} (hCh : (C h : (MvPolynomial Unit P)) ∉ Q.asIdeal)
+    (s : MvPolynomial Unit P)
+    [(Ideal.map (algebraMap (MvPolynomial Unit P) (Localization.Away s)) Q.asIdeal).IsPrime]
+    (hQs : Ideal.comap (algebraMap (MvPolynomial Unit P) (Localization.Away s)) (Ideal.map
+      (algebraMap (MvPolynomial Unit P) (Localization.Away s)) Q.asIdeal) = Q.asIdeal)
+    {D : Derivation P (Localization.Away s) (Q.asIdeal.map (algebraMap (MvPolynomial Unit P)
+      (Localization.Away s))).ResidueField}
+    (hD : ∀ (x : (MvPolynomial Unit P)), D ((algebraMap (MvPolynomial Unit P) (Localization.Away
+      s)) x) = ((Algebra.linearMap (MvPolynomial Unit P) (Q.asIdeal.map (algebraMap (MvPolynomial
+      Unit P) (Localization.Away s))).ResidueField).compDer (pderiv ())) x) :
+    D (algebraMap (MvPolynomial Unit P) (Localization.Away s) (C h * X () - 1)) ≠ 0 := by
+  let A : Type (max u 0) := MvPolynomial Unit P
+  let As : Type u := Localization.Away s
+  let Qs : Ideal As := Q.asIdeal.map (algebraMap A As)
+  let K : Type u := Qs.ResidueField
+  let D0 : Derivation P A K := (Algebra.linearMap A K).compDer (pderiv ())
+  let t : A := C h * X () - 1
+  rw [hD]
+  have h0 : D0 t = algebraMap A K (C h) := by
+    simp only [D0, t, Derivation.coe_comp, LinearMap.coe_comp, Function.comp_apply, map_sub,
+      Derivation.map_one_eq_zero, sub_zero]
+    have hp : pderiv () (C h * X () : A) = C h := by
+      rw [pderiv_C_mul, pderiv_X_self, mul_one]
+    exact congrArg (algebraMap A K) hp
+  rw [h0, IsScalarTower.algebraMap_apply A As K, Ne, Ideal.algebraMap_residueField_eq_zero,
+    ← Ideal.mem_comap, hQs]
+  exact hCh
+
+/-- Generators of the extension of `J` vanish in a residue field of a prime that contains `J`. -/
+private theorem algebraMap_eq_zero_of_span_eq_map {P : Type u} [CommRing P]
+    {J : Ideal (MvPolynomial Unit P)} {Q : PrimeSpectrum (MvPolynomial Unit P)}
+    (hJQ : J ≤ Q.asIdeal) {s : MvPolynomial Unit P} {r : ℕ} {f : Fin r → Localization.Away s}
+    (hspan : Ideal.map (algebraMap (MvPolynomial Unit P) (Localization.Away s)) J = Ideal.span
+      (Set.range f))
+    [(Ideal.map (algebraMap (MvPolynomial Unit P) (Localization.Away s)) Q.asIdeal).IsPrime]
+    (i : Fin r) :
+    algebraMap (Localization.Away s)
+      (Q.asIdeal.map (algebraMap (MvPolynomial Unit P) (Localization.Away s))).ResidueField (f i)
+      = 0 := by
+  let A : Type (max u 0) := MvPolynomial Unit P
+  let As : Type u := Localization.Away s
+  let Qs : Ideal As := Q.asIdeal.map (algebraMap A As)
+  rw [Ideal.algebraMap_residueField_eq_zero]
+  have : f i ∈ J.map (algebraMap A As) := hspan ▸ Ideal.subset_span ⟨i, rfl⟩
+  exact Ideal.map_mono hJQ this
+
+open MvPolynomial in
+/-- The constant polynomial `C h` lies outside a prime `Q` over `q` if `h` lies outside `q`. -/
+private theorem C_notMem_of_comap_eq {P : Type u} [CommRing P] {q : PrimeSpectrum P} {h : P}
+    (hh : h ∉ q.asIdeal)
+    (hq'c : Ideal.comap (algebraMap P (Localization.Away h)) (Ideal.map (algebraMap P
+      (Localization.Away h)) q.asIdeal) = q.asIdeal) :
+    (C h : (MvPolynomial Unit P)) ∉
+      (q.asIdeal.map (algebraMap P (Localization.Away h))).comap (MvPolynomial.aeval
+        (fun _ ↦ IsLocalization.Away.invSelf h) :
+          MvPolynomial Unit P →ₐ[P] Localization.Away h).toRingHom := by
+  let A : Type (max u 0) := MvPolynomial Unit P
+  let Ph : Type u := Localization.Away h
+  let α : A →ₐ[P] Ph := MvPolynomial.aeval (fun _ ↦ IsLocalization.Away.invSelf h)
+  let q' : Ideal Ph := q.asIdeal.map (algebraMap P Ph)
+  intro hmem
+  apply hh
+  rw [← hq'c]
+  change algebraMap P Ph h ∈ q'
+  have hmem' : α (C h) ∈ q' := hmem
+  rwa [MvPolynomial.aeval_C] at hmem'
+
+open MvPolynomial in
+/-- Let `Q` contain an ideal `J` that contains `h * T - 1`, but not `h`. Koszul-regular generators
+of `J` near `Q` may be chosen to begin with `h * T - 1`. -/
+private theorem exists_koszulRegular_append_away {P : Type u} [CommRing P] {h : P}
+    {J : Ideal (MvPolynomial Unit P)} (hJt : C h * X () - 1 ∈ J)
+    {Q : PrimeSpectrum (MvPolynomial Unit P)} (hC : C h ∉ Q.asIdeal) (hJQ : J ≤ Q.asIdeal)
+    {s : MvPolynomial Unit P} (hs : s ∉ Q.asIdeal) {r : ℕ} {f : Fin r → Localization.Away s}
+    (hf : Koszul.IsKoszulRegular f)
+    (hspan : J.map (algebraMap (MvPolynomial Unit P) (Localization.Away s)) =
+      Ideal.span (Set.range f)) :
+    ∃ (c : Localization.Away s) (w : MvPolynomial Unit P) (r' : ℕ)
+      (g : Fin r' → Localization.Away c), w ∉ Q.asIdeal ∧
+      IsLocalization.Away w (Localization.Away c) ∧
+      Koszul.IsKoszulRegular (Fin.append (fun _ : Fin 1 ↦
+        algebraMap (MvPolynomial Unit P) (Localization.Away c) (C h * X () - 1)) g) ∧
+      Ideal.span (Set.range (Fin.append (fun _ : Fin 1 ↦
+        algebraMap (MvPolynomial Unit P) (Localization.Away c) (C h * X () - 1)) g)) =
+        (Ideal.span (Set.range f)).map
+          (algebraMap (Localization.Away s) (Localization.Away c)) := by
+  classical
+  let A := MvPolynomial Unit P
+  let As := Localization.Away s
+  let Qs : Ideal As := Q.asIdeal.map (algebraMap A As)
+  obtain ⟨_, hQs⟩ := isPrime_map_and_comap_away As hs (p := Q.asIdeal)
+  let K := Qs.ResidueField
+  let D0 : Derivation P A K := (Algebra.linearMap A K).compDer (pderiv ())
+  have : Algebra.FormallyEtale A As := Algebra.FormallyEtale.of_isLocalization (Submonoid.powers s)
+  obtain ⟨D, hD⟩ := exists_derivation_of_formallyEtale (R := P) (A := A) (B := As) (K := K) D0
+  let t : A := C h * X () - 1
+  have htmem : algebraMap A As t ∈ Ideal.span (Set.range f) := by
+    rw [← hspan]; exact Ideal.mem_map_of_mem _ hJt
+  obtain ⟨c, hc, r', g, hg, hgspan⟩ :=
+    exists_koszulRegular_append_localization_of_derivation f hf _ htmem D
+      (algebraMap_eq_zero_of_span_eq_map hJQ hspan)
+      (derivation_algebraMap_ne_zero hC s hQs hD)
+  obtain ⟨c0, hc0⟩ := exists_integer_associated_of_isLocalization (Submonoid.powers s) c
+  have hc0Q : c0 ∉ Q.asIdeal :=
+    notMem_of_associated_algebraMap hc0 fun hm ↦ hc (Ideal.algebraMap_residueField_eq_zero.mpr hm)
+  let w := s * c0
+  have hwQ : w ∉ Q.asIdeal := fun hmem ↦ (Q.isPrime.mem_or_mem hmem).elim hs hc0Q
+  have : IsLocalization.Away w (Localization.Away c) :=
+    IsLocalization.Away.mul_of_associated s c0 c hc0
+  have htc : algebraMap As (Localization.Away c) (algebraMap A As t) = algebraMap A _ t :=
+    (IsScalarTower.algebraMap_apply A As (Localization.Away c) t).symm
+  rw [htc] at hg hgspan
+  exact ⟨c, w, r', g, hwQ, this, hg, hgspan⟩
 
 open MvPolynomial in
 /-- If `J ⊆ P[T]` is Koszul-regular, contains `h * T - 1`, and maps to the extension of `I` in
@@ -509,7 +594,6 @@ private theorem exists_koszulRegular_of_map_presentation_away
     ∃ b : P, b ∉ q.asIdeal ∧
       ∃ (r : ℕ) (f : Fin r → Localization.Away b), Koszul.IsKoszulRegular f ∧
         I.map (algebraMap P (Localization.Away b)) = Ideal.span (Set.range f) := by
-  classical
   let A := MvPolynomial Unit P
   let Ph := Localization.Away h
   let α : A →ₐ[P] Ph := MvPolynomial.aeval (fun _ ↦ IsLocalization.Away.invSelf h)
@@ -524,110 +608,29 @@ private theorem exists_koszulRegular_of_map_presentation_away
     refine le_trans (Ideal.le_comap_map (f := α.toRingHom)) (Ideal.comap_mono ?_)
     rw [hmap]
     exact Ideal.map_mono hIq
-  have hCh : (C h : A) ∉ Q.asIdeal := by
-    intro hmem
-    apply hh
-    rw [← hq'c]
-    change algebraMap P Ph h ∈ q'
-    have hmem' : α (C h) ∈ q' := hmem
-    rwa [MvPolynomial.aeval_C] at hmem'
   obtain ⟨s, hs, r, f, hf, hspan⟩ := hJ Q hJQ
-  let As := Localization.Away s
-  let Qs : Ideal As := Q.asIdeal.map (algebraMap A As)
-  obtain ⟨_, hQs⟩ := isPrime_map_and_comap_away As hs (p := Q.asIdeal)
-  let K := Qs.ResidueField
-  let D0 : Derivation P A K := (Algebra.linearMap A K).compDer (pderiv ())
-  have : Algebra.FormallyEtale A As := Algebra.FormallyEtale.of_isLocalization (Submonoid.powers s)
-  obtain ⟨D, hD⟩ := exists_derivation_of_formallyEtale (R := P) (A := A) (B := As) (K := K) D0
   let t : A := C h * X () - 1
-  have htmem : algebraMap A As t ∈ Ideal.span (Set.range f) := by
-    rw [← hspan]; exact Ideal.mem_map_of_mem _ hJt
-  have hzero : ∀ i, algebraMap As K (f i) = 0 := by
-    intro i
-    rw [Ideal.algebraMap_residueField_eq_zero]
-    have : f i ∈ J.map (algebraMap A As) := hspan ▸ Ideal.subset_span ⟨i, rfl⟩
-    exact Ideal.map_mono hJQ this
-  have hDt : D (algebraMap A As t) ≠ 0 := by
-    rw [hD]
-    have h0 : D0 t = algebraMap A K (C h) := by
-      simp only [D0, t, Derivation.coe_comp, LinearMap.coe_comp, Function.comp_apply, map_sub,
-        Derivation.map_one_eq_zero, sub_zero]
-      have hp : pderiv () (C h * X () : A) = C h := by
-        rw [pderiv_C_mul, pderiv_X_self, mul_one]
-      exact congrArg (algebraMap A K) hp
-    rw [h0, IsScalarTower.algebraMap_apply A As K, Ne, Ideal.algebraMap_residueField_eq_zero,
-      ← Ideal.mem_comap, hQs]
-    exact hCh
-  obtain ⟨c, hc, r', g, hg, hgspan⟩ :=
-    exists_koszulRegular_append_localization_of_derivation f hf _ htmem D hzero hDt
-  obtain ⟨c0, hc0⟩ := exists_integer_associated_of_isLocalization (Submonoid.powers s) c
-  have hc0Q : c0 ∉ Q.asIdeal :=
-    notMem_of_associated_algebraMap hc0 fun hm ↦ hc (Ideal.algebraMap_residueField_eq_zero.mpr hm)
-  let w := s * c0
-  have hwQ : w ∉ Q.asIdeal := fun hmem ↦ (Q.isPrime.mem_or_mem hmem).elim hs hc0Q
-  have : IsLocalization.Away w (Localization.Away c) :=
-    IsLocalization.Away.mul_of_associated s c0 c hc0
+  obtain ⟨c, w, r', g, hwQ, _, hg, hgspan⟩ := exists_koszulRegular_append_away hJt
+    (C_notMem_of_comap_eq hh hq'c) hJQ hs hf hspan
   let Lc := Localization.Away c
   let Pw := Localization.Away (α w)
   let ψ : Lc →+* Pw := IsLocalization.Away.map Lc Pw α.toRingHom w
   have hψ : Function.Surjective ψ :=
     IsLocalization.Away.mapₐ_surjective_of_surjective (Aₚ := Lc) (Bₚ := Pw) (f := α) w hα
-  have hψker : RingHom.ker ψ = Ideal.span {algebraMap A Lc t} := by
-    have := IsLocalization.ker_map (M := Submonoid.powers w) (S := Lc) Pw α.toRingHom
-      (Submonoid.map_powers α.toRingHom w)
-    change RingHom.ker (IsLocalization.map Pw α.toRingHom _) = _
-    rw [this, hker, Ideal.map_span, Set.image_singleton]
   have ht' : Koszul.IsKoszulRegular (fun _ : Fin 1 ↦ algebraMap A Lc t) :=
     Koszul.isKoszulRegular_map_of_flat (fun _ : Fin 1 ↦ t)
       (isKoszulRegular_singleton_C_mul_X_sub_one h)
-  have htc : algebraMap As Lc (algebraMap A As t) = algebraMap A Lc t :=
-    (IsScalarTower.algebraMap_apply A As Lc t).symm
-  rw [htc] at hg hgspan
-  have hψker' : RingHom.ker ψ =
-      Ideal.span (Set.range (fun _ : Fin 1 ↦ algebraMap A Lc t)) := by
-    rw [hψker, Set.range_const]
-  have hreg := isKoszulRegular_map_of_ker_eq_span' ψ hψ _ g hψker' ht' hg
-  have hJL : J.map (algebraMap A Lc) =
-      Ideal.span (Set.range (Fin.append (fun _ : Fin 1 ↦ algebraMap A Lc t) g)) := by
-    rw [hgspan, ← hspan, Ideal.map_map, ← IsScalarTower.algebraMap_eq]
-  have hψcomp : ψ.comp (algebraMap A Lc) = (algebraMap Ph Pw).comp α.toRingHom :=
-    IsLocalization.map_comp _
-  have hIPw : I.map (algebraMap P Pw) = Ideal.span (Set.range (fun j ↦ ψ (g j))) := by
-    have h1 : I.map (algebraMap P Pw) = (J.map (algebraMap A Lc)).map ψ := by
-      rw [Ideal.map_map, hψcomp, ← Ideal.map_map, hmap, Ideal.map_map,
-        ← IsScalarTower.algebraMap_eq]
-    rw [h1, hJL, Ideal.map_span, ← Set.range_comp]
-    apply le_antisymm
-    · rw [Ideal.span_le]
-      rintro _ ⟨j, rfl⟩
-      induction j using Fin.addCases with
-      | left j =>
-        have : ψ (algebraMap A Lc t) = 0 := by
-          rw [← RingHom.mem_ker, hψker]; exact Ideal.mem_span_singleton_self _
-        simp [Fin.append_left, this]
-      | right j => exact Ideal.subset_span ⟨j, by simp⟩
-    · rw [Ideal.span_le]
-      rintro _ ⟨j, rfl⟩
-      exact Ideal.subset_span ⟨Fin.natAdd 1 j, by simp⟩
-  obtain ⟨b, hb, f', hf', hspan'⟩ :=
-    exists_koszulRegular_of_associated_away h I q hh (s := α w) hwQ _ hreg hIPw
-  exact ⟨b, hb, r', f', hf', hspan'⟩
+  exact exists_koszulRegular_generators_away hh hmap hspan hwQ hgspan hg hψ
+    (ker_eq_span_algebraMap hker c w) ht'
 
-/-- **Stacks 07D1.** If finitely many elements `g j` generate the unit ideal of `S` and every
-composite from `R` to the localization `S_{g j}` is a local complete intersection, then the
-original ring homomorphism `R → S` is a local complete intersection. -/
-@[stacks 07D1]
-public theorem isLocalCompleteIntersection_of_localization_away
-    {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S)
-    {m : ℕ} (g : Fin m → S) (hspan : Ideal.span (Set.range g) = ⊤)
+/-- The kernel of a presentation is a Koszul-regular ideal if the ring map is a local complete
+intersection on a cover by basic open sets. -/
+private theorem ker_isKoszulRegular_of_localization_away {R : Type u} {S : Type v} [CommRing R]
+    [CommRing S] [Algebra R S] {m : ℕ} {g : Fin m → S} (hspan : Ideal.span (Set.range g) = ⊤)
     (hlocal : ∀ j, RingHom.IsLocalCompleteIntersection
-      ((algebraMap S (Localization.Away (g j))).comp f)) :
-    RingHom.IsLocalCompleteIntersection f := by
-  have hft : f.FiniteType := finiteType_of_localization_away f g hspan (fun j ↦ (hlocal j).1)
-  refine ⟨hft, ?_⟩
-  let := f.toAlgebra
-  obtain ⟨n, p, hp⟩ := Algebra.FiniteType.iff_quotient_mvPolynomial''.mp hft
-  refine ⟨n, p, hp, ?_⟩
+      ((algebraMap S (Localization.Away (g j))).comp (algebraMap R S)))
+    {n : ℕ} {p : MvPolynomial (Fin n) R →ₐ[R] S} (hp : Function.Surjective p) :
+    (ker p.toRingHom).IsKoszulRegular := by
   choose h hh using fun j ↦ hp (g j)
   intro q hq
   obtain ⟨j, hj⟩ := exists_notMem_of_span_range_eq_top p.toRingHom hp q hq _ hspan h hh
@@ -659,6 +662,23 @@ public theorem isLocalCompleteIntersection_of_localization_away
   exact exists_koszulRegular_of_map_presentation_away (RingHom.ker p.toRingHom) q hq (h j) hj
     _ hJ hJt (map_ker_localization_presentation p (h j))
 
+/-- Stacks 07D1. If finitely many elements `g j` generate the unit ideal of `S` and every
+composite from `R` to the localization `S_{g j}` is a local complete intersection, then the
+original ring homomorphism `R → S` is a local complete intersection. -/
+@[stacks 07D1]
+theorem isLocalCompleteIntersection_of_localization_away
+    {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S)
+    {m : ℕ} (g : Fin m → S) (hspan : Ideal.span (Set.range g) = ⊤)
+    (hlocal : ∀ j, RingHom.IsLocalCompleteIntersection
+      ((algebraMap S (Localization.Away (g j))).comp f)) :
+    RingHom.IsLocalCompleteIntersection f := by
+  have hft : f.FiniteType := finiteType_of_localization_away f g hspan (fun j ↦ (hlocal j).1)
+  refine ⟨hft, ?_⟩
+  let := f.toAlgebra
+  obtain ⟨n, p, hp⟩ := Algebra.FiniteType.iff_quotient_mvPolynomial''.mp hft
+  refine ⟨n, p, hp, ?_⟩
+  exact ker_isKoszulRegular_of_localization_away hspan hlocal hp
+
 end LocalOnTarget
 
 section SyntomicCriterion
@@ -683,11 +703,11 @@ private lemma isRegular_of_ringKrullDim_le {k : Type*} [Field k] {ι : Type*} [_
   have hk :
     ∀ (p : Ideal k) [p.IsPrime],
       Module.IsMaximalCohenMacaulay (Localization.AtPrime p) (Localization.AtPrime p) :=
-    fun _ _ => isMaximalCohenMacaulay_self_of_isField _ (IsArtinianRing.isField_of_isDomain _)
+    fun _ _ ↦ isMaximalCohenMacaulay_self_of_isField _ (IsArtinianRing.isField_of_isDomain _)
   have hS :
     ∀ (p : Ideal (MvPolynomial ι k)) [p.IsPrime],
       Module.IsMaximalCohenMacaulay (Localization.AtPrime p) (Localization.AtPrime p) :=
-    fun p _ =>
+    fun p _ ↦
     Module.IsMaximalCohenMacaulay.of_isLocalization_atPrime_mvPolynomial hk p
       (Localization.AtPrime p)
   have hd : ringKrullDim (MvPolynomial ι k) = ((Nat.card ι : ℕ) : WithBot ℕ∞) := by
@@ -696,7 +716,7 @@ private lemma isRegular_of_ringKrullDim_le {k : Type*} [Field k] {ι : Type*} [_
   have hlen : (List.ofFn f).length = c := List.length_ofFn
   have hne : Ideal.ofList (List.ofFn f) ≠ ⊤ := by
     rw [Ideal.ofList_ofFn]
-    exact fun h => Ideal.IsPrime.ne_top ‹q.IsPrime› (top_le_iff.mp (h ▸ hq))
+    exact fun h ↦ Ideal.IsPrime.ne_top ‹q.IsPrime› (top_le_iff.mp (h ▸ hq))
   refine
     (Module.IsMaximalCohenMacaulay.ringKrullDim_quotient_add_length_eq_and_isRegular (k := k) hS
           (TopologicalSpace.Equidimensional.of_preirreducibleSpace _) (Nat.card ι) hd
@@ -817,9 +837,36 @@ private lemma nontrivial_fiber_of_prime_over_relations
 
 /-! ### Essential finite presentation of a localized polynomial algebra -/
 
+/-- Let `B` be a finitely presented `A`-algebra that is a localization of `P`, and let `L` be a
+further localization of `P`. Then `L` is essentially of finite presentation over `A`. -/
+private theorem essentiallyOfFinitePresentation_of_isLocalization {A : Type u}
+    {B L : Type (max u v)} {P : Type*} [CommRing A] [CommRing B] [CommRing L] [CommRing P]
+    [Algebra A B] [Algebra B L] [Algebra P B] [Algebra P L] [IsScalarTower P B L]
+    [Algebra.FinitePresentation A B] {M N : Submonoid P} (hM : M ≤ N) [IsLocalization M B]
+    [IsLocalization N L] {f : A →+* L} (hf : ∀ a, f a = algebraMap B L (algebraMap A B a)) :
+    f.EssentiallyOfFinitePresentation := by
+  let := f.toAlgebra
+  exact ⟨B, inferInstance, inferInstance, inferInstance, IsScalarTower.of_algebraMap_eq hf,
+    inferInstance, N.map (algebraMap P B), IsLocalization.isLocalization_of_submonoid_le B L M N hM⟩
+
+/-- The structure map of an algebra `L` over `R[x]` factors through `R'[x]` if `L` is compatibly an
+algebra over `R'`. -/
+private theorem eval₂Hom_comp_map_algebraMap {R R' L ι : Type*} [CommRing R] [CommRing R']
+    [CommRing L] [Algebra R R'] [Algebra R L] [Algebra R' L] [Algebra (MvPolynomial ι R) L]
+    [IsScalarTower R R' L] [IsScalarTower R (MvPolynomial ι R) L] :
+    (MvPolynomial.eval₂Hom (algebraMap R' L)
+      (fun i ↦ algebraMap (MvPolynomial ι R) L (X i))).comp (MvPolynomial.map (algebraMap R R')) =
+        algebraMap (MvPolynomial ι R) L := by
+  apply MvPolynomial.ringHom_ext
+  · intro r
+    rw [RingHom.comp_apply, MvPolynomial.map_C, MvPolynomial.eval₂Hom_C,
+      ← MvPolynomial.algebraMap_eq, ← IsScalarTower.algebraMap_apply R (MvPolynomial ι R) L,
+      ← IsScalarTower.algebraMap_apply R R' L]
+  · intro i
+    rw [RingHom.comp_apply, MvPolynomial.map_X, MvPolynomial.eval₂Hom_X']
+
 /-- A local polynomial algebra is essentially of finite presentation over the corresponding
-localization of its coefficient ring. -/
-@[ega "IV 1.3.10" "special case"]
+localization of its coefficient ring. See also [EGA, IV 1.3.10]. -/
 private lemma essentiallyOfFinitePresentation_atPrime_mvPolynomial
     {R : Type*} [CommRing R] {ι : Type*} [_root_.Finite ι]
     (q : Ideal (MvPolynomial ι R)) [q.IsPrime] :
@@ -842,51 +889,18 @@ private lemma essentiallyOfFinitePresentation_atPrime_mvPolynomial
   have hloc : IsLocalization M (MvPolynomial ι (Localization.AtPrime p)) := inferInstance
   let ψ : MvPolynomial ι (Localization.AtPrime p) →+* Localization.AtPrime q :=
     MvPolynomial.eval₂Hom (algebraMap (Localization.AtPrime p) (Localization.AtPrime q))
-      (fun i => algebraMap (MvPolynomial ι R) (Localization.AtPrime q) (X i))
+      (fun i ↦ algebraMap (MvPolynomial ι R) (Localization.AtPrime q) (X i))
   let : Algebra (MvPolynomial ι (Localization.AtPrime p)) (Localization.AtPrime q) :=
-    RingHom.toAlgebra' ψ (fun _ _ => mul_comm _ _)
+    RingHom.toAlgebra' ψ (fun _ _ ↦ mul_comm _ _)
   have : IsScalarTower (MvPolynomial ι R) (MvPolynomial ι (Localization.AtPrime p))
-      (Localization.AtPrime q) := by
-    apply IsScalarTower.of_algebraMap_eq
-    intro x
-    change (algebraMap (MvPolynomial ι R) (Localization.AtPrime q)) x =
-      ψ ((algebraMap (MvPolynomial ι R) (MvPolynomial ι (Localization.AtPrime p))) x)
-    have h : ψ.comp (algebraMap (MvPolynomial ι R)
-        (MvPolynomial ι (Localization.AtPrime p))) =
-        algebraMap (MvPolynomial ι R) (Localization.AtPrime q) := by
-      apply MvPolynomial.ringHom_ext
-      · intro r
-        simp only [RingHom.comp_apply, MvPolynomial.algebraMap_def, MvPolynomial.map_C,
-          ψ, MvPolynomial.eval₂Hom_C]
-        rw [← MvPolynomial.algebraMap_eq,
-          ← IsScalarTower.algebraMap_apply R (MvPolynomial ι R) (Localization.AtPrime q)]
-        exact (IsScalarTower.algebraMap_apply R (Localization.AtPrime p)
-          (Localization.AtPrime q) r).symm
-      · intro i
-        simp only [RingHom.comp_apply, MvPolynomial.algebraMap_def,
-          MvPolynomial.map_X, ψ, MvPolynomial.eval₂Hom_X']
-    exact (RingHom.congr_fun h x).symm
-  have : IsScalarTower (Localization.AtPrime p) (MvPolynomial ι (Localization.AtPrime p))
-      (Localization.AtPrime q) := by
-    apply IsScalarTower.of_algebraMap_eq
-    intro x
-    rw [MvPolynomial.algebraMap_eq,
-      RingHom.algebraMap_toAlgebra' ψ (fun _ _ => mul_comm _ _)]
-    exact (MvPolynomial.eval₂Hom_C _ _ x).symm
-  have : IsLocalization (q.primeCompl.map
-      (algebraMap (MvPolynomial ι R) (MvPolynomial ι (Localization.AtPrime p))))
       (Localization.AtPrime q) :=
-    IsLocalization.isLocalization_of_submonoid_le
-      (MvPolynomial ι (Localization.AtPrime p)) (Localization.AtPrime q) M q.primeCompl hM
-  change ∃ (A : Type _), ∃ (_ : CommRing A) (_ : Algebra (Localization.AtPrime p) A)
-    (_ : Algebra A (Localization.AtPrime q))
-    (_ : IsScalarTower (Localization.AtPrime p) A (Localization.AtPrime q))
-    (_ : Algebra.FinitePresentation (Localization.AtPrime p) A) (T : Submonoid A),
-    IsLocalization T (Localization.AtPrime q)
-  exact ⟨MvPolynomial ι (Localization.AtPrime p), inferInstance, inferInstance,
-    inferInstance, inferInstance, inferInstance,
-    q.primeCompl.map (algebraMap (MvPolynomial ι R)
-      (MvPolynomial ι (Localization.AtPrime p))), inferInstance⟩
+    IsScalarTower.of_algebraMap_eq fun x ↦
+      (RingHom.congr_fun (eval₂Hom_comp_map_algebraMap (R := R) (R' := Localization.AtPrime p)
+        (L := Localization.AtPrime q) (ι := ι)) x).symm
+  refine essentiallyOfFinitePresentation_of_isLocalization
+    (B := MvPolynomial ι (Localization.AtPrime p)) (N := q.primeCompl) hM fun x ↦ ?_
+  rw [MvPolynomial.algebraMap_eq, RingHom.algebraMap_toAlgebra' ψ (fun _ _ ↦ mul_comm _ _)]
+  exact (MvPolynomial.eval₂Hom_C _ _ x).symm
 
 /-! ### Regularity at a prime over an arbitrary base -/
 
@@ -902,7 +916,7 @@ private lemma isRegular_quotient_smul_top
   have hregA : RingTheory.Sequence.IsRegular (A ⧸ J) fs :=
     ((AddEquiv.refl (A ⧸ J)).isRegular_congr <|
       List.forall₂_map_left_iff.mpr <|
-        List.forall₂_same.mpr fun r _ => algebraMap_smul (A ⧸ J) r).mp h
+        List.forall₂_same.mpr fun r _ ↦ algebraMap_smul (A ⧸ J) r).mp h
   exact (e.isRegular_congr fs).mpr hregA
 
 open MvPolynomial.FiberAtPrime (mk residueMap basePrime algebra isLocalization
@@ -977,7 +991,7 @@ private lemma isKoszulRegular_of_isUnit {A : Type*} [CommRing A] {c : ℕ}
   have hv : ExteriorAlgebra.ι A v ∈ ⋀[A]^1 (Fin c → A) := Koszul.ι_mem_one v
   have hmul : ExteriorAlgebra.ι A v * (x : ExteriorAlgebra A (Fin c → A)) ∈
       ⋀[A]^(n + 2) (Fin c → A) := by
-    simpa only [show 1 + (n + 1) = n + 2 by omega] using
+    simpa only [show 1 + (n + 1) = n + 2 by lia] using
       (SetLike.mul_mem_graded hv x.property)
   let y : ⋀[A]^(n + 2) (Fin c → A) :=
     ⟨(↑u⁻¹ : A) • (ExteriorAlgebra.ι A v * (x : ExteriorAlgebra A (Fin c → A))),
@@ -993,50 +1007,22 @@ private lemma isKoszulRegular_of_isUnit {A : Type*} [CommRing A] {c : ℕ}
   change (↑u⁻¹ : A) • (Koszul.seqDual f v • (x : ExteriorAlgebra A (Fin c → A))) = x
   simp [v, Koszul.seqDual_single, smul_smul, ← hu]
 
-/-- Koszul regularity can be checked after localization at every maximal ideal. -/
-private lemma isKoszulRegular_of_forall_atPrime {A : Type*} [CommRing A] {c : ℕ}
-    (f : Fin c → A)
-    (h : ∀ (q : Ideal A) [q.IsMaximal],
-      Koszul.IsKoszulRegular (fun j => algebraMap A (Localization.AtPrime q) (f j))) :
-    Koszul.IsKoszulRegular f := by
-  apply (Koszul.isKoszulRegularOn_self_iff f).mp
-  intro i hi
-  rw [ModuleCat.isZero_iff_subsingleton]
-  let H := (Koszul.seqComplexTensor f A).homology i
-  refine Module.subsingleton_of_localization_maximal
-    (fun q [q.IsMaximal] => Localization.AtPrime q ⊗[A] H)
-    (fun q [q.IsMaximal] => TensorProduct.mk A (Localization.AtPrime q) H 1) ?_
-  intro q hq
-  let L := Localization.AtPrime q
-  let g : Fin c → L := fun j => algebraMap A L (f j)
-  have hL : Koszul.IsKoszulRegular g := h q
-  have hOnL : Koszul.IsKoszulRegularOn g L :=
-    (Koszul.isKoszulRegularOn_self_iff g).mpr hL
-  have hCoeff : Limits.IsZero ((Koszul.seqComplexTensor g (L ⊗[A] A)).homology i) := by
-    let e : (L ⊗[A] A) ≃ₗ[L] L := AlgebraTensorModule.rid A L L
-    exact (hOnL i hi).of_iso
-      ((HomologicalComplex.homologyFunctor _ _ i).mapIso (Koszul.seqComplexTensorCongr g e))
-  obtain ⟨e⟩ := KoszulC.homology_baseChange_linearEquiv (S := L) f A i
-  have : Subsingleton ((Koszul.seqComplexTensor g (L ⊗[A] A)).homology i) :=
-    (ModuleCat.isZero_iff_subsingleton).mp hCoeff
-  exact e.symm.toEquiv.subsingleton
-
 /-- The relations in a polynomial presentation of a relative global complete intersection form a
 Koszul-regular sequence in the polynomial ring. -/
 @[stacks 07D2]
-public theorem isKoszulRegular_relation_of_isRelativeGlobalCompleteIntersection
+theorem isKoszulRegular_relation_of_isRelativeGlobalCompleteIntersection
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S]
     {ι : Type w} [_root_.Finite ι] {c : ℕ} (P : Algebra.Presentation R S ι (Fin c))
     (hP : P.IsRelativeGlobalCompleteIntersection) :
     Koszul.IsKoszulRegular P.relation := by
-  refine isKoszulRegular_of_forall_atPrime P.relation ?_
+  refine Koszul.isKoszulRegular_of_forall_localization_maximal P.relation ?_
   intro q hq
   have : q.IsPrime := hq.isPrime
   by_cases hrel : Ideal.span (Set.range P.relation) ≤ q
   · have hreg := relation_regular_at_prime P hP q hrel
     exact (Koszul.isKoszulRegularOn_and_isKoszulRegular_of_regular
       (M := Localization.AtPrime q)
-      (f := fun j => algebraMap (MvPolynomial ι R) (Localization.AtPrime q) (P.relation j))).2.2
+      (f := fun j ↦ algebraMap (MvPolynomial ι R) (Localization.AtPrime q) (P.relation j))).2.2
       (by simpa only [List.map_ofFn, Function.comp_def] using hreg)
   · have hj : ∃ j, P.relation j ∉ q := by
       by_contra hn
@@ -1059,7 +1045,7 @@ private theorem fg_of_localization_away_at_primes
       ∃ g : R, g ∉ p.asIdeal ∧ (I.map (algebraMap R (Localization.Away g))).FG) :
     I.FG := by
   let t : Set R := {g | (I.map (algebraMap R (Localization.Away g))).FG}
-  apply Ideal.fg_of_localizationSpan t _ (fun g => g.property)
+  apply Ideal.fg_of_localizationSpan t _ (fun g ↦ g.property)
   by_contra ht
   obtain ⟨m, hm, htm⟩ := Ideal.exists_le_maximal (Ideal.span t) ht
   have := hm
@@ -1097,46 +1083,6 @@ private theorem finitePresentation_of_isLocalCompleteIntersection
 
 /-! ### Transport of Koszul regularity along flat maps and ring isomorphisms -/
 
-/-- Changing the coefficient module preserves Koszul homology, including across universes. -/
-theorem seqComplexTensor_homology_congr
-    {A M N : Type*} [CommRing A] [AddCommGroup M] [Module A M]
-    [AddCommGroup N] [Module A N] {c : ℕ} (f : Fin c → A) (e : M ≃ₗ[A] N) (i : ℕ) :
-    Nonempty ((Koszul.seqComplexTensor f M).homology i ≃ₗ[A]
-      (Koszul.seqComplexTensor f N).homology i) := by
-  apply KoszulC.homologyTransport_of_degreewiseEquiv
-    (fun n => TensorProduct.congr (LinearEquiv.refl A (⋀[A]^n (Fin c → A))) e) _ i
-  intro n m
-  by_cases h : m + 1 = n
-  · subst n
-    rw [Koszul.seqComplexTensor_d, Koszul.seqComplexTensor_d]
-    intro x
-    change (TensorProduct.map LinearMap.id e.toLinearMap)
-        ((LinearMap.rTensor M (Koszul.d (Koszul.seqDual f) m)) x) =
-      (LinearMap.rTensor N (Koszul.d (Koszul.seqDual f) m))
-        ((TensorProduct.map LinearMap.id e.toLinearMap) x)
-    induction x using TensorProduct.inductionOn with
-    | tmul x y => rfl
-    | add x y hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
-  · rw [HomologicalComplex.shape _ n m h, HomologicalComplex.shape _ n m h]
-    intro x
-    exact (TensorProduct.congr (LinearEquiv.refl A _) e).map_zero
-
-/-- Flat extension of scalars preserves Koszul regularity of a sequence in the ring. -/
-theorem isKoszulRegular_algebraMap
-    {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] [Module.Flat R S]
-    {r : ℕ} (f : Fin r → R) (hf : Koszul.IsKoszulRegular f) :
-    Koszul.IsKoszulRegular (fun i => algebraMap R S (f i)) := by
-  have h := KoszulC.isKoszulRegular_baseChange (S := S) f R
-    ((Koszul.isKoszulRegularOn_self_iff f).2 hf)
-  apply (Koszul.isKoszulRegularOn_self_iff _).1
-  intro i hi
-  obtain ⟨e⟩ := seqComplexTensor_homology_congr (fun j => algebraMap R S (f j))
-    (TensorProduct.AlgebraTensorModule.rid R S S) i
-  have hz := h i hi
-  rw [ModuleCat.isZero_iff_subsingleton] at hz ⊢
-  have := hz
-  exact e.symm.toEquiv.subsingleton
-
 /-- Ring isomorphisms preserve locally H₁-regular ideals. -/
 private theorem isH1RegularIdeal_map_ringEquiv
     {R S : Type*} [CommRing R] [CommRing S] (e : R ≃+* S) (I : Ideal R)
@@ -1149,7 +1095,7 @@ private theorem isH1RegularIdeal_map_ringEquiv
     (M := Submonoid.powers g) (T := Submonoid.powers (e g))
     (Localization.Away g) (Localization.Away (e g)) e
     (Submonoid.map_powers e.toMonoidHom g)
-  refine ⟨e g, hg, r, (fun i => e' (f i)), isH1Regular_map_ringEquiv e' f hf, ?_⟩
+  refine ⟨e g, hg, r, (fun i ↦ e' (f i)), Koszul.isH1Regular_map_ringEquiv e' f hf, ?_⟩
   have he : e'.toRingHom.comp (algebraMap R (Localization.Away g)) =
       (algebraMap S (Localization.Away (e g))).comp e.toRingHom := by
     ext x
@@ -1157,8 +1103,8 @@ private theorem isH1RegularIdeal_map_ringEquiv
       (M := Submonoid.powers g) (T := Submonoid.powers (e g))
       (S := Localization.Away g) (Q := Localization.Away (e g)) (j := e)
       (Submonoid.map_powers e.toMonoidHom g) x
-  rw [Ideal.map_map, ← he, ← Ideal.map_map, hspan, Ideal.map_span, ← Set.range_comp]
-  rfl
+  rw [Ideal.map_map, ← he, ← Ideal.map_map, hspan, Ideal.map_span]
+  exact congrArg Ideal.span (Set.range_comp _ _).symm
 
 /-- An ideal generated by a Koszul-regular sequence is Koszul-regular locally. -/
 theorem isKoszulRegularIdeal_span
@@ -1167,10 +1113,10 @@ theorem isKoszulRegularIdeal_span
     Ideal.IsKoszulRegular (Ideal.span (Set.range f)) := by
   intro p _
   refine ⟨1, p.isPrime.one_notMem, r,
-    (fun i => algebraMap R (Localization.Away (1 : R)) (f i)),
+    (fun i ↦ algebraMap R (Localization.Away (1 : R)) (f i)),
     isKoszulRegular_algebraMap f hf, ?_⟩
   rw [Ideal.map_span, ← Set.range_comp]
-  rfl
+  simp [Set.range]
 
 /-! ### Local complete intersections assembled from principal neighborhoods -/
 
@@ -1207,7 +1153,7 @@ private theorem isLocalCompleteIntersection_of_forall_exists_away
     obtain ⟨g, hgm, hg⟩ := h ⟨m, inferInstance⟩
     exact hgm (htm (Ideal.subset_span hg))
   obtain ⟨s, hs, hspan⟩ := (Ideal.span_eq_top_iff_finite t).mp ht
-  let g : Fin s.card → S := fun i => (s.equivFin.symm i).val
+  let g : Fin s.card → S := fun i ↦ (s.equivFin.symm i).val
   have hg : Set.range g = (s : Set S) := by
     ext x
     constructor
@@ -1216,7 +1162,7 @@ private theorem isLocalCompleteIntersection_of_forall_exists_away
     · intro hx
       exact ⟨s.equivFin ⟨x, hx⟩, by simp [g]⟩
   exact isLocalCompleteIntersection_of_localization_away f g
-    (hg ▸ hspan) (fun i => hs (hg ▸ Set.mem_range_self i))
+    (hg ▸ hspan) (fun i ↦ hs (hg ▸ Set.mem_range_self i))
 
 /-! ### The fibres of a flat local complete intersection -/
 
@@ -1237,11 +1183,11 @@ private theorem exists_isRegular_of_isH1RegularIdeal
   let := IsLocalization.localization_isScalarTower_of_submonoid_le A B _ _ hle
   have := IsLocalization.isLocalization_of_submonoid_le A B _ _ hle
   have : Module.Flat A B := IsLocalization.flat B (p.primeCompl.map (algebraMap R A))
-  let f' : Fin r → B := fun i => algebraMap A B (f i)
+  let f' : Fin r → B := fun i ↦ algebraMap A B (f i)
   have hspan' : Ideal.span (Set.range f') = I.map (algebraMap R B) := by
     rw [IsScalarTower.algebraMap_eq R A B, ← Ideal.map_map, hspan,
-      Ideal.map_span, ← Set.range_comp]
-    rfl
+      Ideal.map_span]
+    exact congrArg Ideal.span (Set.range_comp _ _)
   have hmem (i : Fin r) : f' i ∈ IsLocalRing.maximalIdeal B := by
     have h := Ideal.map_mono hp (f := algebraMap R B)
     rw [IsLocalization.AtPrime.map_eq_maximalIdeal p B] at h
@@ -1261,7 +1207,7 @@ private theorem isLocalCompleteIntersection_of_isH1RegularIdeal
     (hP : Ideal.IsH1Regular P.ker) :
     _root_.IsLocalCompleteIntersection k S := by
   let t : Set S := {g | _root_.IsGlobalCompleteIntersection k (Localization.Away g)}
-  refine ⟨t, ?_, fun g hg => hg⟩
+  refine ⟨t, ?_, fun g hg ↦ hg⟩
   by_contra ht
   obtain ⟨q, hq, htq⟩ := Ideal.exists_le_maximal (Ideal.span t) ht
   have := hq
@@ -1283,20 +1229,21 @@ private theorem flat_localization_quotient
   have : Module.Flat (B ⧸ I) Q :=
     IsLocalization.flat Q (Algebra.algebraMapSubmonoid (B ⧸ I) (Submonoid.powers g))
   have : IsScalarTower R (B ⧸ I) Q :=
-    IsScalarTower.of_algebraMap_eq (fun r => rfl)
+    IsScalarTower.of_algebraMap_eq (fun r ↦ rfl)
   exact Module.Flat.trans R (B ⧸ I) Q
 
-/-- Arbitrary base change preserves locally H₁-regular ideals with flat quotient. -/
-private theorem isH1RegularIdeal_baseChange
-    {R B K : Type*} [CommRing R] [CommRing B] [CommRing K]
-    [Algebra R B] [Algebra R K] (I : Ideal B) [Module.Flat R (B ⧸ I)]
-    (hI : Ideal.IsH1Regular I) :
-    Ideal.IsH1Regular
-      (I.map (Algebra.TensorProduct.includeRight (R := R) (A := K))) := by
-  intro p hp
+/-- An `H₁`-regular ideal has, near each prime of the base change, `H₁`-regular generators after a
+localization. -/
+private theorem exists_isH1Regular_generators_away_baseChange {R B K : Type*} [CommRing R]
+    [CommRing B] [CommRing K] [Algebra R B] [Algebra R K] {I : Ideal B} [Module.Flat R (B ⧸ I)]
+    (hI : Ideal.IsH1Regular I) {p : PrimeSpectrum (K ⊗[R] B)}
+    (hIq : I ≤ (PrimeSpectrum.comap Algebra.TensorProduct.includeRight.toRingHom p).asIdeal) :
+    ∃ g ∉ p.asIdeal,
+      ∃ (r : ℕ) (f : Fin r → Localization.Away g), Koszul.IsH1Regular f ∧
+        (I.map (Algebra.TensorProduct.includeRight : B →ₐ[R] K ⊗[R] B).toRingHom).map
+          (algebraMap (K ⊗[R] B) (Localization.Away g)) = Ideal.span (Set.range f) := by
   let inc : B →+* K ⊗[R] B := Algebra.TensorProduct.includeRight.toRingHom
   let q : PrimeSpectrum B := PrimeSpectrum.comap inc p
-  have hIq : I ≤ q.asIdeal := (Ideal.map_le_iff_le_comap).mp hp
   obtain ⟨g, hg, r, f, hf, hspan⟩ := hI q hIq
   let A := Localization.Away g
   let T := K ⊗[R] B
@@ -1310,8 +1257,8 @@ private theorem isH1RegularIdeal_baseChange
   have hreg :=
     (Koszul.quasiRegular_and_h1Regular_baseChange_of_quotient_flat
       (A := R) (A' := K) f hflat).2 hf
-  let f' : Fin r → L := fun i => e (KoszulH1.fp (A := R) (A' := K) f i)
-  refine ⟨inc g, hg, r, f', isH1Regular_map_ringEquiv e _ hreg, ?_⟩
+  let f' : Fin r → L := fun i ↦ e (KoszulH1.fp (A := R) (A' := K) f i)
+  refine ⟨inc g, hg, r, f', Koszul.isH1Regular_map_ringEquiv e _ hreg, ?_⟩
   let j : A →+* L := e.toRingHom.comp
     (Algebra.TensorProduct.includeLeft (R := R) (S := R) (A := A) (B := K)).toRingHom
   have hj : j.comp (algebraMap B A) = (algebraMap T L).comp inc := by
@@ -1322,8 +1269,21 @@ private theorem isH1RegularIdeal_baseChange
     exact IsLocalization.Away.tensorProductEquivTMulRight_tmul
       (R := R) (S := K) (g := g) (B := A) (x := 1) (a := x)
   change Ideal.map (algebraMap T L) (Ideal.map inc I) = _
-  rw [Ideal.map_map, ← hj, ← Ideal.map_map, hspan, Ideal.map_span, ← Set.range_comp]
-  rfl
+  rw [Ideal.map_map, ← hj, ← Ideal.map_map, hspan, Ideal.map_span]
+  exact congrArg Ideal.span (Set.range_comp _ _).symm
+
+/-- Arbitrary base change preserves locally H₁-regular ideals with flat quotient. -/
+private theorem isH1RegularIdeal_baseChange
+    {R B K : Type*} [CommRing R] [CommRing B] [CommRing K]
+    [Algebra R B] [Algebra R K] (I : Ideal B) [Module.Flat R (B ⧸ I)]
+    (hI : Ideal.IsH1Regular I) :
+    Ideal.IsH1Regular
+      (I.map (Algebra.TensorProduct.includeRight (R := R) (A := K))) := by
+  intro p hp
+  let inc : B →+* K ⊗[R] B := Algebra.TensorProduct.includeRight.toRingHom
+  let q : PrimeSpectrum B := PrimeSpectrum.comap inc p
+  have hIq : I ≤ q.asIdeal := (Ideal.map_le_iff_le_comap).mp hp
+  exact exists_isH1Regular_generators_away_baseChange hI hIq
 
 /-- Base change of a polynomial presentation carries its kernel to the new kernel. -/
 private theorem map_ker_baseChange
@@ -1370,7 +1330,7 @@ private theorem isLocalCompleteIntersection_baseChange_field
   rw [← he] at ht
   have hreg := isH1RegularIdeal_map_ringEquiv e.toRingEquiv _ ht
   have he' : e.toRingHom.comp e.symm.toRingHom = RingHom.id _ :=
-    RingHom.ext fun x => e.apply_symm_apply x
+    RingHom.ext fun x ↦ e.apply_symm_apply x
   rwa [Ideal.map_map, he', Ideal.map_id] at hreg
 
 /-! ### Syntomicity -/
@@ -1384,7 +1344,7 @@ private theorem syntomic_of_flat_and_isLocalCompleteIntersection
   let := f.toAlgebra
   have : Module.Flat R S := hflat
   have := finitePresentation_of_isLocalCompleteIntersection f hlci
-  refine ⟨inferInstance, inferInstance, fun p _ => ?_⟩
+  refine ⟨inferInstance, inferInstance, fun p _ ↦ ?_⟩
   exact isLocalCompleteIntersection_baseChange_field hlci
 
 /-- Relative global complete intersection neighborhoods imply the ring-map property. -/
@@ -1401,7 +1361,7 @@ private theorem isLocalCompleteIntersection_of_relative_neighborhoods
   exact isLocalCompleteIntersection_of_isRelativeGlobalCompleteIntersection hreg
 
 /-- Syntomicity is preserved by an isomorphism of algebras. -/
-public theorem syntomic_of_algEquiv
+theorem syntomic_of_algEquiv
     {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
     [Algebra R S] [Algebra R T] (e : S ≃ₐ[R] T) [Algebra.Syntomic R S] :
     Algebra.Syntomic R T where
@@ -1413,10 +1373,10 @@ public theorem syntomic_of_algEquiv
         p.ResidueField) e)
       (Algebra.Syntomic.isLocalCompleteIntersection_fiber p)
 
-/-- **Stacks 07D3.** A ring homomorphism is syntomic if and only if it is flat and a local
+/-- Stacks 07D3. A ring homomorphism is syntomic if and only if it is flat and a local
 complete intersection. -/
 @[stacks 07D3]
-public theorem syntomic_iff_flat_and_isLocalCompleteIntersection
+theorem syntomic_iff_flat_and_isLocalCompleteIntersection
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S) :
     letI := f.toAlgebra
     Algebra.Syntomic R S ↔ f.Flat ∧ RingHom.IsLocalCompleteIntersection f := by
@@ -1437,5 +1397,3 @@ public theorem syntomic_iff_flat_and_isLocalCompleteIntersection
 end SyntomicCriterion
 
 end RingHom
-
-end

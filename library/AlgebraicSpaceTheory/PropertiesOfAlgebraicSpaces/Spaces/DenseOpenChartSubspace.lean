@@ -2,63 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DenseOpenChartSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ChartBasicOpenLocalization
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ImmersionPointEmbedding
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
-public import Preliminaries.Categories.SubfunctorFactor
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupport
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
 
 /-!
-# Dense open subspaces cut out by Zariski opens of an étale chart
+# Open subspaces cut out by a chart
 
-Let `F` be a presheaf on the big fppf site of a scheme `S` and let `C` be an étale chart of
-`F` whose chart morphism `φ : yoneda.obj U ⟶ F` is an open immersion of presheaves.  The
-image of `φ` is then an open subspace of `F`, and the Zariski opens of the scheme `U` give a
-supply of smaller open subspaces, the étale charts `AlgebraicGeometry.Space.openChart`.
-
-This file is the bookkeeping that lets one pass between the three descriptions of such an
-open piece — a subfunctor of `F`, a point set of `|F|`, and a Zariski open of the chart
-scheme — and in particular transfers *density* between them in both directions.  It is used
-to shrink a chart so that it lands inside a prescribed dense open subspace, the standard
-manoeuvre when extending a rational construction over a dense open.
+Let `C` be an étale chart of `F` whose morphism `φ : U ⟶ F` is an open immersion.  The image of `φ`
+is an open subspace of `F`, and a morphism from a scheme to `F` factors through `φ` if it does so on
+points.  The points of the chart given by a Zariski open of `U` are computed.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartRange` is the subfunctor of `F` cut out by an étale chart,
-  namely the range of its chart morphism.
+* `AlgebraicGeometry.Space.chartRange`: the image of a chart, as a subfunctor of `F`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpenSubspace_chartRange` and
-  `AlgebraicGeometry.Space.range_pointsMap_ι_chartRange`: the range of an open immersion
-  chart is an open subspace, with the expected point set.
-* `AlgebraicGeometry.Space.exists_lift_of_range_pointsMap_subset` and
-  `AlgebraicGeometry.Space.exists_hom_of_range_pointsMap_subset`: a morphism from a
-  representable presheaf factors through an open subspace, respectively through an open
-  immersion chart, as soon as it does so on point sets.
-* `AlgebraicGeometry.Space.range_pointsMap_openChart`: the point set of a Zariski-open chart,
-  as the image of the preimage of the open under the comparison map to the chart scheme.
-
-## Implementation notes
-
-Every declaration here takes the étale chart `C` (or a morphism out of a representable
-presheaf) as an explicit argument, and that argument already determines the ambient site data
-`B`, `S`, `hS` and the presheaf `F`; those four are therefore left implicit, as they are for
-`AlgebraicGeometry.Space.chartScheme`.
-
-The hypothesis that the chart morphism is an open immersion is spelled
-`AlgebraicGeometry.Space.IsOpenImmersion`, which unfolds to the relative-representability
-property `MorphismProperty.presheaf` of the inverse image of
-`AlgebraicGeometry.IsOpenImmersion` along `AlgebraicGeometry.BigFppfOver.toScheme`; this is
-exactly the shape carried by
-`AlgebraicGeometry.Space.CodimensionZeroPresentation.presheaf_isOpenImmersion_chart`.  No
-hypothesis that `F` itself is an algebraic space is needed anywhere: the source of a chart
-morphism is representable, hence an algebraic space, and that is all that
-`AlgebraicGeometry.Space.isOpenSubspace_subfunctorRange` asks for.
+* `AlgebraicGeometry.Space.exists_hom_of_range_pointsMap_subset`: factorization through a chart
+  that is an open immersion.
+* `AlgebraicGeometry.Space.range_pointsMap_openChart`: the points of the chart of a Zariski open.
 
 ## References
 
@@ -82,22 +52,18 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### The open subspace cut out by a chart -/
 
-/-- The subfunctor of `F` cut out by an étale chart `C`: the range of the chart morphism
-`yoneda.obj C.obj.left ⟶ F`.  When the chart morphism is an open immersion this is an open
-subspace of `F`, by `AlgebraicGeometry.Space.isOpenSubspace_chartRange`. -/
+/-- The image of the morphism of an étale chart, as a subfunctor of `F`. -/
 def chartRange (C : SmallEtale B S hS F) : Subfunctor F :=
   Subfunctor.range C.1.hom
 
-/-- **The image of an open immersion chart is an open subspace.**  The source of the chart
-morphism is representable, hence an algebraic space, so this is
-`AlgebraicGeometry.Space.isOpenSubspace_subfunctorRange`. -/
+/-- The image of a chart that is an open immersion is an open subspace. -/
 theorem isOpenSubspace_chartRange (C : SmallEtale B S hS F)
     (hC : IsOpenImmersion B S hS C.1.hom) :
     IsOpenSubspace B S hS (chartRange C) :=
   isOpenSubspace_subfunctorRange B S hS (isAlgebraicSpace_yoneda B S hS _) hC
 
-/-- **The point set of the open subspace cut out by a chart** is the image of the point map
-of the chart morphism. -/
+/-- The points of the image of a chart that is an open immersion are the image of the points of the
+chart. -/
 theorem range_pointsMap_ι_chartRange (C : SmallEtale B S hS F)
     (hC : IsOpenImmersion B S hS C.1.hom) :
     Set.range (pointsMap B S hS (chartRange C).toFunctor (chartRange C).ι) =
@@ -107,13 +73,7 @@ theorem range_pointsMap_ι_chartRange (C : SmallEtale B S hS F)
 
 /-! ### Factoring a morphism through an open subspace -/
 
-/-- **A morphism from a representable presheaf factors through an open subspace as soon as it
-does so on point sets.**
-
-The subspace `AlgebraicGeometry.Space.openSubspaceOfPoints` cut out by the point set of the
-morphism contains its range, and is contained in `W` by
-`AlgebraicGeometry.Space.le_of_range_pointsMap_ι_subset`, since its own point set is that
-point set. -/
+/-- A morphism from a scheme to `F` factors through an open subspace if it does so on points. -/
 theorem exists_lift_of_range_pointsMap_subset {A : BigFppfOver B S hS} (q : yoneda.obj A ⟶ F)
     {W : Subfunctor F} (hW : IsOpenSubspace B S hS W)
     (h : Set.range (pointsMap B S hS (yoneda.obj A) q) ⊆
@@ -125,14 +85,8 @@ theorem exists_lift_of_range_pointsMap_subset {A : BigFppfOver B S hS} (q : yone
   ⟨Subfunctor.lift q ((range_le_openSubspaceOfPoints_range_pointsMap q).trans hle),
     Subfunctor.lift_ι _ _⟩
 
-/-- **A morphism from a representable presheaf factors through an open immersion chart as
-soon as it does so on point sets.**
-
-The chart cuts out the open subspace `AlgebraicGeometry.Space.chartRange`, with point set the
-image of the chart morphism, so
-`AlgebraicGeometry.Space.exists_lift_of_range_pointsMap_subset` factors the morphism through
-that subspace, and a section of the subspace over `A` is by definition a morphism
-`A ⟶ C.obj.left` composing to the given one. -/
+/-- A morphism from a scheme to `F` factors through a chart that is an open immersion if it does so
+on points. -/
 theorem exists_hom_of_range_pointsMap_subset (C : SmallEtale B S hS F)
     (hC : IsOpenImmersion B S hS C.1.hom) {A : BigFppfOver B S hS} (k : yoneda.obj A ⟶ F)
     (h : Set.range (pointsMap B S hS (yoneda.obj A) k) ⊆
@@ -150,9 +104,7 @@ theorem exists_hom_of_range_pointsMap_subset (C : SmallEtale B S hS F)
 
 /-! ### Zariski opens of a chart -/
 
-/-- **The point set of the inclusion of a Zariski open of an object of the big fppf site of
-`S`**: under the comparison bijection of `AlgebraicGeometry.Space.pointsToScheme` it is the
-open itself. -/
+/-- The points of an open `O` of a scheme `A` are the points of `A` that lie in `O`. -/
 theorem range_pointsMap_yoneda_map_openSubHom (A : BigFppfOver B S hS)
     (O : ((BigFppfOver.toScheme B S hS).obj A).Opens) :
     Set.range (pointsMap B S hS (yoneda.obj (openSub A O)) (yoneda.map (openSubHom A O))) =
@@ -165,12 +117,12 @@ theorem range_pointsMap_yoneda_map_openSubHom (A : BigFppfOver B S hS)
   · rintro y ⟨w, rfl⟩
     rw [Set.mem_preimage, pointsToScheme_pointsMap_yoneda, ← hrange]
     exact Set.mem_range_self _
-  · refine mem_range_pointsMap_yoneda_map B S hS (openSubHom A O) w ?_
+  · refine exists_pointsMap_yonedaMap_eq_of_mem_range B S hS (openSubHom A O) w ?_
     rw [hrange]
     exact hw
 
-/-- **The point set of a Zariski-open chart** is the image, under the point map of the
-ambient chart, of the preimage of the open in the point space of the chart scheme. -/
+/-- The points of the chart given by a Zariski open `O` of a chart `C` are the images of the points
+of `C` that lie in `O`. -/
 theorem range_pointsMap_openChart (C : SmallEtale B S hS F) (O : (chartScheme C).Opens) :
     Set.range (pointsMap B S hS (yoneda.obj (openChart B S hS F C O).obj.left)
         (openChart B S hS F C O).1.hom) =
@@ -181,5 +133,3 @@ theorem range_pointsMap_openChart (C : SmallEtale B S hS F) (O : (chartScheme C)
   rw [pointsMap_comp, Set.range_comp, range_pointsMap_yoneda_map_openSubHom]
 
 end AlgebraicGeometry.Space
-
-end

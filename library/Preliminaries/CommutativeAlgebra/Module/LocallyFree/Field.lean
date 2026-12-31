@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Module/LocallyFree/Field.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,25 +12,9 @@ public import Mathlib.RingTheory.Localization.Module
 public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
 
 /-!
-# Finite locally free modules of a given rank over a field
+# Finite locally free modules over a field
 
-Over a field, a module is finite locally free of rank `r` precisely when it is finite dimensional
-of dimension `r`. In one direction the covering family may be taken to consist of the single unit
-`1`, so that no localization occurs at all; in the other direction any member of the covering
-family which is nonzero is already invertible, and localizing at it changes neither the module nor
-its dimension.
-
-## Main results
-
-* `Module.IsFiniteLocallyFreeOfRank.finite_and_finrank_eq`: a module which is finite locally free
-  of rank `r` over a field is finite dimensional of dimension `r`.
-* `Module.isFiniteLocallyFreeOfRank_of_finrank_eq`: a finite dimensional module of dimension `r`
-  over a field is finite locally free of rank `r`.
-
-The equivalence of the two conditions is
-`Module.isFiniteLocallyFreeOfRank_iff_finrank_eq` in
-`SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.Field`, which states it with independent
-universes for the field and the module; it is not restated here.
+A module over a field is finite locally free of rank `r` if and only if it has dimension `r`.
 
 ## References
 
@@ -43,45 +27,29 @@ universe u
 
 namespace Module
 
-/-- A module which is finite locally free of rank `r` over a field is finite dimensional of
-dimension `r`. -/
+/-- A module over a field that is finite locally free of rank `r` is finite dimensional of dimension
+`r`. -/
 theorem IsFiniteLocallyFreeOfRank.finite_and_finrank_eq {K M : Type u} [Field K]
     [AddCommGroup M] [Module K M] {r : ℕ} (h : Module.IsFiniteLocallyFreeOfRank K M r) :
     Module.Finite K M ∧ Module.finrank K M = r := by
-  classical
   obtain ⟨ι, f, hspan, hbasis⟩ := h
-  have hfin : Module.Finite K M := by
-    refine Module.Finite.of_localizationSpan (Set.range f) hspan ?_
-    rintro ⟨g, ⟨i, rfl⟩⟩
-    exact Module.Finite.of_basis (hbasis i).some
-  have hnonzero : ∃ i, f i ≠ 0 := by
-    by_contra hn
-    push Not at hn
-    have hz : Ideal.span (Set.range f) = (⊥ : Ideal K) :=
-      Ideal.span_eq_bot.mpr (by rintro x ⟨i, rfl⟩; exact hn i)
-    exact (show (⊤ : Ideal K) ≠ ⊥ from top_ne_bot) (hspan.symm.trans hz)
-  obtain ⟨i, hi⟩ := hnonzero
-  have hp : Submonoid.powers (f i) ≤ nonZeroDivisors K := by
-    intro x hx
-    obtain ⟨j, hj⟩ := (Submonoid.mem_powers_iff x (f i)).mp hx
-    exact mem_nonZeroDivisors_iff_ne_zero.mpr (hj ▸ pow_ne_zero j hi)
-  have : Nontrivial (Localization.Away (f i)) :=
-    (IsLocalization.injective (Localization.Away (f i)) hp).nontrivial
-  obtain ⟨b⟩ := hbasis i
-  have h₁ : Module.finrank (Localization.Away (f i))
-      (LocalizedModule (Submonoid.powers (f i)) M) = r := by
-    simpa using Module.finrank_eq_card_basis b
-  have h₂ : Module.finrank K (LocalizedModule (Submonoid.powers (f i)) M) =
-      Module.finrank K M :=
-    IsLocalizedModule.finrank_eq (Submonoid.powers (f i)) (LocalizedModule.mkLinearMap _ M) hp
-  have h₃ : Module.finrank (Localization.Away (f i))
-      (LocalizedModule (Submonoid.powers (f i)) M) =
-      Module.finrank K (LocalizedModule (Submonoid.powers (f i)) M) :=
-    IsLocalization.finrank_eq (Localization.Away (f i)) (Submonoid.powers (f i)) hp
-  exact ⟨hfin, h₂.symm.trans (h₃.symm.trans h₁)⟩
+  refine ⟨.of_localizationSpan (Set.range f) hspan ?_, ?_⟩
+  · rintro ⟨_, i, rfl⟩
+    exact .of_basis (hbasis i).some
+  · obtain ⟨i, hi⟩ : ∃ i, f i ≠ 0 := by
+      by_contra h
+      push Not at h
+      exact top_ne_bot (hspan.symm.trans (Ideal.span_eq_bot.2 (by rintro _ ⟨i, rfl⟩; exact h i)))
+    have hp : Submonoid.powers (f i) ≤ nonZeroDivisors K :=
+      powers_le_nonZeroDivisors_of_noZeroDivisors hi
+    have : Nontrivial (Localization.Away (f i)) :=
+      (IsLocalization.injective (Localization.Away (f i)) hp).nontrivial
+    rw [← IsLocalizedModule.finrank_eq (Submonoid.powers (f i))
+        (LocalizedModule.mkLinearMap (.powers (f i)) M) hp,
+      ← IsLocalization.finrank_eq (Localization.Away (f i)) (Submonoid.powers (f i)) hp]
+    simpa using Module.finrank_eq_card_basis (hbasis i).some
 
-/-- A finite dimensional module of dimension `r` over a field is finite locally free of rank `r`:
-the covering family consisting of the single element `1` already trivializes it. -/
+/-- A vector space of finite dimension `r` is finite locally free of rank `r`. -/
 theorem isFiniteLocallyFreeOfRank_of_finrank_eq {K M : Type u} [Field K] [AddCommGroup M]
     [Module K M] [Module.Finite K M] {r : ℕ} (h : Module.finrank K M = r) :
     Module.IsFiniteLocallyFreeOfRank K M r := by
@@ -93,5 +61,3 @@ theorem isFiniteLocallyFreeOfRank_of_finrank_eq {K M : Type u} [Field K] [AddCom
       (LocalizedModule.mkLinearMap (Submonoid.powers (1 : K)) M)
 
 end Module
-
-end

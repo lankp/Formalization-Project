@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Limits/CofilteredSliceLimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,23 +10,17 @@ public import Mathlib.CategoryTheory.Filtered.Final
 public import Preliminaries.Topology.Spectral.LimitNonempty
 
 /-!
-# Cofiltered limits of spectral spaces indexed by a slice category
+# Points of a cofiltered limit from a slice category
 
-Let `J` be a cofiltered category, `F : J ⥤ TopCat` a diagram and `j : J` an object. The slice
-category `Over j` is again cofiltered (`CategoryTheory.IsCofiltered.over`), and the forgetful
-functor `Over.forget j` is initial, so a compatible family indexed by `Over j` is the same thing as
-a compatible family indexed by all of `J`.
+Let `J` be a cofiltered category, `F : J ⥤ TopCat` a diagram and `j` an object of `J`.
 
 ## Main results
 
-* `SpectralLimits.eq_of_over_compatible`: for a family `y` of points `y B ∈ F(B.left)` compatible
-  along all morphisms of `Over j`, the point `F.map u (y (Over.mk v))` of `F.obj m` does not
-  depend on the pair `(u : n ⟶ m, v : n ⟶ j)`.
-* `SpectralLimits.exists_mem_limitSet_of_over_compatible`: such a family is the restriction to
-  `Over j` of a point of `limitSet F`.
-* `SpectralLimits.nonempty_limitSet_inter_over`: a compatible system of nonempty constructibly
-  closed subsets `Z B ⊆ F(B.left)` indexed only by the slice `Over j` already has a point of
-  `limitSet F` meeting every `Z B`.
+* `SpectralLimits.exists_mem_limitSet_of_over_compatible`: a compatible family of points indexed
+  by `Over j` extends to a point of the limit of `F`.
+* `SpectralLimits.nonempty_limitSet_inter_over`: for a diagram of spectral spaces, a compatible
+  system of nonempty subsets closed in the constructible topology, indexed by `Over j`, contains a
+  point of the limit.
 -/
 
 @[expose] public section
@@ -40,10 +34,8 @@ namespace SpectralLimits
 
 variable {J : Type v} [Category.{v'} J] [IsCofiltered J]
 
-/-- A family `y` of points indexed by the slice category `Over j` and compatible along all
-morphisms of `Over j` determines a well-defined point of `F.obj m` for every `m : J`: the point
-`F.map u (y (Over.mk v))` is independent of the choice of the object `n` and the pair of morphisms
-`u : n ⟶ m`, `v : n ⟶ j`. -/
+/-- Let `y` be a compatible family of points indexed by `Over j`. For `u : n ⟶ m` and `v : n ⟶ j`
+the point `F(u)(y_v)` of `F(m)` does not depend on `n`, `u` and `v`. -/
 theorem eq_of_over_compatible {j : J} (F : J ⥤ TopCat.{w}) (y : ∀ B : Over j, F.obj B.left)
     (hy : ∀ {B B' : Over j} (f : B' ⟶ B), F.map f.left (y B') = y B)
     {m n n' : J} (u : n ⟶ m) (v : n ⟶ j) (u' : n' ⟶ m) (v' : n' ⟶ j) :
@@ -56,9 +48,7 @@ theorem eq_of_over_compatible {j : J} (F : J ⥤ TopCat.{w}) (y : ∀ B : Over j
   rw [← h, ← h']
   simpa using congrArg (fun w : q ⟶ m ↦ F.map w (y (Over.mk (a ≫ v)))) hu
 
-/-- A compatible family of points indexed by the slice category `Over j` extends to a compatible
-family indexed by all of `J`, that is, to a point of `limitSet F` whose `B.left`-coordinate is
-`y B` for every `B : Over j`. -/
+/-- A compatible family of points indexed by `Over j` extends to a point of the limit of `F`. -/
 theorem exists_mem_limitSet_of_over_compatible {j : J} (F : J ⥤ TopCat.{w})
     (y : ∀ B : Over j, F.obj B.left)
     (hy : ∀ {B B' : Over j} (f : B' ⟶ B), F.map f.left (y B') = y B) :
@@ -69,17 +59,17 @@ theorem exists_mem_limitSet_of_over_compatible {j : J} (F : J ⥤ TopCat.{w})
   refine ⟨fun m ↦ F.map (IsCofiltered.minToLeft m j)
     (y (Over.mk (IsCofiltered.minToRight m j))), ?_, ?_⟩
   · intro n m c
-    dsimp only
-    rw [key m (IsCofiltered.minToLeft n j ≫ c) (IsCofiltered.minToRight n j), F.map_comp]
-    rfl
+    have h := key m (IsCofiltered.minToLeft n j ≫ c) (IsCofiltered.minToRight n j)
+    rw [F.map_comp] at h
+    exact h.symm
   · intro B
-    dsimp only
-    rw [key B.left (𝟙 B.left) B.hom, F.map_id]
-    rfl
+    have h := key B.left (𝟙 B.left) B.hom
+    rw [F.map_id] at h
+    exact h
 
-/-- For a spectral diagram `F : J ⥤ TopCat` over a cofiltered `J` and an object `j : J`, a
-compatible system of nonempty constructibly closed subsets indexed by the slice category `Over j`
-already produces a point of `limitSet F` lying in every member of the system. -/
+/-- Let `F` be a diagram of spectral spaces with spectral maps. A compatible system of nonempty
+subsets `Z B ⊆ F(B.left)` closed in the constructible topology, indexed by `Over j`, contains a
+point of the limit. -/
 theorem nonempty_limitSet_inter_over {F : J ⥤ TopCat.{w}} (hF : IsSpectralDiagram F) (j : J)
     (Z : ∀ B : Over j, Set (F.obj B.left)) (hZ_ne : ∀ B, (Z B).Nonempty)
     (hZ_cl : ∀ B, @IsClosed (F.obj B.left) (constructibleTopology (F.obj B.left)) (Z B))

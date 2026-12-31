@@ -2,43 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FibreDimension/UpperSemicontinuity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyClosed
-public import Mathlib.Topology.Semicontinuity.Basic
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.Basic
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
 
 /-!
 # Upper semicontinuity of the dimension of the fibres of a universally closed morphism
 
-For a universally closed morphism locally of finite type the dimension of the fibres is an upper
-semicontinuous function on the base: the locus where it is at most a given bound is open.
-
-The proof is the source's. The locus in the source where the fibre has local dimension more than
-`n` is closed (Tag 02FZ); a point of the base lies in its image exactly when the fibre over that
-point has dimension more than `n`, and the image of a closed set is closed because the morphism is
-closed. The remaining levels of the codomain are the level `⊥`, whose complement is the image of
-the whole source, and the level `⊤`, below which the locus is the union of the loci for the
-natural numbers.
+The dimension of the fibres of a universally closed morphism locally of finite type is upper
+semicontinuous on the base, because the points of the source where the local dimension of the fibre
+is greater than `n` form a closed subset.
 
 ## Main results
 
-* `AlgebraicGeometry.upperSemicontinuous_fiberDimension` is **Stacks Tag 0D4I**.
-
-## Implementation notes
-
-The hypothesis is weaker than the source's properness: only universal closedness and local finite
-type are used, so the separatedness and the quasi-compactness in properness are dropped. The
-source's statement follows, since a proper morphism has both of these properties.
+* `AlgebraicGeometry.upperSemicontinuous_fiberDimension` (Tag 0D4I)
 
 ## References
 
-* [Stacks Project, Tag 0D4I](https://stacks.math.columbia.edu/tag/0D4I)
-* [Stacks Project, Tag 02FZ](https://stacks.math.columbia.edu/tag/02FZ)
+* [Stacks Project, Lemma 37.30.5 (Tag 0D4I)](https://stacks.math.columbia.edu/tag/0D4I)
+* [Stacks Project, Lemma 29.29.4 (Tag 02FZ)](https://stacks.math.columbia.edu/tag/02FZ)
 -/
 
 @[expose] public section
@@ -49,9 +36,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- For a universally closed morphism locally of finite type, the locus in the base where the
-fibre has dimension at most `n` is open: its complement is the image of the closed locus in the
-source where the fibre has local dimension more than `n`. -/
+/-- For a universally closed morphism locally of finite type, the locus in the base where the fibre
+has dimension at most `n` is open: its complement is the image of the closed locus in the source
+where the fibre has local dimension more than `n`. -/
 @[ega "IV 13.1.5" "closedness of {y"]
 private lemma isOpen_setOf_fiberDimension_le {X Y : Scheme.{u}} (f : X ⟶ Y)
     [UniversallyClosed f] [LocallyOfFiniteType f] (n : ℕ) :
@@ -65,8 +52,8 @@ private lemma isOpen_setOf_fiberDimension_le {X Y : Scheme.{u}} (f : X ⟶ Y)
     aesop
   simpa only [← heq, Set.compl_ofPred, not_not] using (f.isClosedMap s hs).isOpen_compl
 
-/-- The locus where the fibre dimension is finite is the union of the loci where it is at most
-`n`, hence open. -/
+/-- The locus where the fibre dimension is finite is the union of the loci where it is at most `n`,
+hence open. -/
 private lemma isOpen_setOf_fiberDimension_lt_top {X Y : Scheme.{u}} (f : X ⟶ Y)
     [UniversallyClosed f] [LocallyOfFiniteType f] :
     IsOpen (f.fiberDimension ⁻¹' Set.Iio (⊤ : WithBot ℕ∞)) := by
@@ -101,11 +88,10 @@ private lemma isOpen_setOf_fiberDimension_lt_zero {X Y : Scheme.{u}} (f : X ⟶ 
   rw [heq]
   exact f.isClosedMap.isClosed_range.isOpen_compl
 
-/-- **Stacks Project, Tag 0D4I.** The dimension-of-fibres function of a universally closed
-morphism of schemes locally of finite type is upper semicontinuous. In particular this holds for
-a proper morphism, which is the source's statement. -/
+/-- The dimension-of-fibres function of a universally closed morphism of schemes locally of finite
+type is upper semicontinuous. -/
 @[stacks 0D4I, ega "IV 13.1.5" "universally closed"]
-public lemma upperSemicontinuous_fiberDimension {X Y : Scheme.{u}} (f : X ⟶ Y)
+lemma upperSemicontinuous_fiberDimension {X Y : Scheme.{u}} (f : X ⟶ Y)
     [UniversallyClosed f] [LocallyOfFiniteType f] :
     UpperSemicontinuous f.fiberDimension := by
   rw [upperSemicontinuous_iff_isOpen_preimage]
@@ -131,5 +117,3 @@ public lemma upperSemicontinuous_fiberDimension {X Y : Scheme.{u}} (f : X ⟶ Y)
         exact isOpen_setOf_fiberDimension_le f n
 
 end AlgebraicGeometry
-
-end

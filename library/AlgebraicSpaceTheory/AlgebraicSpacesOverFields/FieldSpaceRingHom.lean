@@ -85,7 +85,7 @@ theorem nonempty_globalSections_fieldSpace_linearEquiv [Algebra k L]
               (SheafOfModules.unit (structureRingSheaf B S hS (fieldSpace hS hL τ)))) ≃ₗ[k] L) := by
   let e₁ := globalSectionsUnitLinearEquiv (structureRingSheaf B S hS (fieldSpace hS hL τ))
   let e₂ := (globalSectionsChartRingEquiv B S hS (fieldSpace hS hL τ)
-    (isTerminal_of_isIso_chart B S hS _ (schemeSpaceSelfChart (fieldObject hS hL τ)))).trans
+    (isTerminalOfIsIsoChart B S hS _ (schemeSpaceSelfChart (fieldObject hS hL τ)))).trans
       (Scheme.ΓSpecIso (.of L)).commRingCatIsoToRingEquiv
   refine ⟨{ e₁.toAddEquiv.trans e₂.toAddEquiv with
     map_smul' := fun c s ↦ ?_ }⟩

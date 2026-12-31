@@ -2,27 +2,59 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorPresentations.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Algebra.Homology.ExactSequence
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+public import Mathlib.Geometry.RingedSpace.Basic
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
-public import Preliminaries.Categories.Functor.Bifunctor
-public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 
 /-!
 # Presentations of tensor products of sheaves of modules
 
-The relations of a tensor product presentation come from the relations in either factor.
-The construction uses the native curried sheaf tensor directly. Right exactness in each
-variable follows from preservation of finite colimits; the two presentations are combined
-by a generic exactness lemma in an abelian category.
+Let `F` and `G` be sheaves of modules with presentations.
+
+## Main definitions
+
+* The tensor product `F ⊗ G` has a presentation whose generators are the pairs of generators of `F`
+  and `G`.
+* `DCAG.SheafOfModules.TensorPresentations.tensorSheafSwapOnSite`: the braiding of the tensor
+  product sheaf.
 -/
 
 @[expose] public section
@@ -113,9 +145,7 @@ variable {C : Type u₁} [Category.{v} C] {J : GrothendieckTopology C}
 
 variable {𝒪} in
 /-- Naturality of the braiding of presheaves of modules over `𝒪`, with the tensor products of
-morphisms written `PresheafOfModules.tensorHom`, as in `sheafTensor`, instead of `⊗ₘ`. The two
-spellings agree only after unfolding; stating this once keeps that unfolding out of the
-sheafified composites below. -/
+morphisms written `PresheafOfModules.tensorHom`, as in `sheafTensor`, instead of `⊗ₘ`. -/
 private lemma braiding_naturality_tensorHom
     {F F' G G' : PresheafOfModules.{w} (𝒪 ⋙ forget₂ CommRingCat RingCat)} (f : F ⟶ F')
     (g : G ⟶ G') :
@@ -123,13 +153,8 @@ private lemma braiding_naturality_tensorHom
       (β_ F G).hom ≫ PresheafOfModules.tensorHom g f :=
   BraidedCategory.braiding_naturality f g
 
-/-- The braiding of the tensor product sheaf on a site: the image under the sealed
-`Tensor.sheafification`, the last factor of `sheafTensor`, of the braiding of the underlying
-presheaves of modules. The braiding is taken in
-`PresheafOfModules (𝒪 ⋙ forget₂ CommRingCat RingCat)`, where the symmetric monoidal structure of
-Mathlib is an instance. Taken at the type of `F.val`, its monoidal structure would have to be
-found at the category instance of the source of `Tensor.sheafification`, indexed by
-`Tensor.ringSheaf`, a definition that instance search does not unfold. -/
+/-- The braiding of the tensor product sheaf, the sheafification of the braiding of presheaves of
+modules. -/
 private noncomputable def tensorSheafSwapOnSite
     (F G : SheafOfModules.{w} (TensorSheafification.structureSheaf 𝒪 h𝒪)) :
     ((sheafTensor.{u₁, v, w, w, w}
@@ -177,8 +202,7 @@ private lemma preservesFiniteColimits_tensorRight
   exact preservesFiniteColimits_of_natIso comparison.symm
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-/-- The presentation of a tensor product obtained from two presentations, on an arbitrary
-site. The two relation maps are the maps in the separate variables of the native bifunctor. -/
+/-- The presentation of a tensor product obtained from two presentations, on an arbitrary site. -/
 lemma exact_tensorSheaf_presentations_on_site
     {F₂ F₁ F G₂ G₁ G : SheafOfModules.{w} (TensorSheafification.structureSheaf 𝒪 h𝒪)}
     (f₂ : F₂ ⟶ F₁) (f₁ : F₁ ⟶ F) (g₂ : G₂ ⟶ G₁) (g₁ : G₁ ⟶ G)
@@ -275,9 +299,7 @@ section RingedSpace
 
 variable (X : AlgebraicGeometry.RingedSpace.{u, u})
 
-/-- The braiding of the tensor product of two sheaves of modules on a ringed space is the image
-of the braiding on their underlying presheaves under the sealed sheafification
-`DCAG.SheafOfModules.Tensor.sheafification`, the last factor of `sheafTensor`. -/
+/-- The braiding of the tensor product of sheaves of modules on a ringed space. -/
 noncomputable def tensorSheafSwap
     (F G : SheafOfModules.{u} (Tensor.ringSheaf X.sheaf)) :
     ((sheafTensor X.sheaf).obj F).obj G ≅ ((sheafTensor X.sheaf).obj G).obj F :=

@@ -2,45 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleRestrictModuleFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
 public import Preliminaries.ModulesOnSites.Sheaf.ModuleTypesUnderEquivalence
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleCounit
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardFullyFaithful.PullbackModuleFunctor
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposEquivalencePullback
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackModulesComp
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackFiniteType
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackPresentationAssembly
+public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
+public import Preliminaries.SheavesOfModules.Divisors.IdealSheafSections.DualBasisOne
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleFinitePresentation
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleQuasicoherentTransfer
 
 /-!
-# Finite presentation across the restriction to the small Zariski site
+# Finite presentation of quasi-coherent modules on the small étale site
 
-Let `S` be a scheme in a big étale site `B`.  The associated-module functor `𝓕 ↦ 𝓕^a` of
-Stacks 03DU and its right adjoint, restriction along the inclusion of the small Zariski site of
-`S`, restrict to mutually inverse equivalences between the quasi-coherent modules on `S` and the
-quasi-coherent `𝒪`-modules on `S_étale`; the counit `(restrictModule 𝒢)^a ⟶ 𝒢` is the
-isomorphism witnessing one half of that.  Combining it with Stacks 05VG for clause (7) of
-Stacks 03DL reads finite presentation of a quasi-coherent module on `S_étale` off its
-restriction to the small Zariski site of `S`.
+A quasi-coherent module on the small étale site of a scheme `S` is of finite presentation if and
+only if its restriction to the small Zariski site is.
 
 ## Main results
 
-* `AlgebraicGeometry.SmallEtale.isFinitePresentation_restrictModule_iff`: **a quasi-coherent
-  `𝒪`-module on `S_étale` is of finite presentation exactly when its restriction to the small
-  Zariski site of `S` is.**
-
-## Implementation notes
-
-The counit, as an isomorphism, is `AlgebraicGeometry.SmallEtale.counitIso`; the name
-`AlgebraicGeometry.SmallEtale.associatedModuleRestrictModuleIso` is kept as an alias of it.  Its
-quasi-coherence hypothesis on the restriction is discharged by
-`AlgebraicGeometry.SmallEtale.isQuasicoherent_restrictModule`, so quasi-coherence of the module
-on `S_étale` is the only hypothesis left.
+* `AlgebraicGeometry.SmallEtale.isFinitePresentation_restrictModule_iff`: finite presentation is
+  detected on the small Zariski site.
 
 ## References
 
-* [Stacks Project, Tag 05VG](https://stacks.math.columbia.edu/tag/05VG)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
+* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
+* [Stacks Project, Tag 05VG](https://stacks.math.columbia.edu/tag/05VG)
 -/
 
 @[expose] public section
@@ -55,17 +52,8 @@ namespace SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-noncomputable alias associatedModuleRestrictModuleIso := AlgebraicGeometry.SmallEtale.counitIso
-
-/-- **Finite presentation of a quasi-coherent module on `S_étale` is finite presentation of its
-restriction to the small Zariski site of `S`.**
-
-Stacks 05VG for clause (7) of Stacks 03DL,
-`AlgebraicGeometry.SmallEtale.isFinitePresentation_associatedModule_iff`, applied to the
-restriction — which is quasi-coherent by
-`AlgebraicGeometry.SmallEtale.isQuasicoherent_restrictModule` — compares finite presentation of
-the restriction with finite presentation of the module associated with it, and the counit
-identifies that associated module with the original one. -/
+/-- A quasi-coherent module on the small étale site of `S` is of finite presentation if and only
+if its restriction to the small Zariski site is. -/
 theorem isFinitePresentation_restrictModule_iff
     (G : SheafOfModules.{u} (structureSheaf B S hS)) (hG : G.IsQuasicoherentOnSite) :
     SheafOfModules.IsFinitePresentation (R := S.ringCatSheaf)
@@ -74,9 +62,9 @@ theorem isFinitePresentation_restrictModule_iff
   rw [isFinitePresentation_associatedModule_iff B S hS ((restrictModule B S hS).obj G)
     (isQuasicoherent_restrictModule B S hS G hG)]
   exact ⟨fun h ↦ DCAG.SheafOfModules.Intrinsic.isFinitePresentation_of_iso
-      (associatedModuleRestrictModuleIso B S hS G hG) h,
+      (counitIso B S hS G hG) h,
     fun h ↦ DCAG.SheafOfModules.Intrinsic.isFinitePresentation_of_iso
-      (associatedModuleRestrictModuleIso B S hS G hG).symm h⟩
+      (counitIso B S hS G hG).symm h⟩
 
 end SmallEtale
 

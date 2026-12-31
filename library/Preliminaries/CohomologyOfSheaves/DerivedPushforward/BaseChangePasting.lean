@@ -2,121 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/BaseChangePasting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangeMap
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionAssociativity
-import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Pasting of derived base change maps
 
-Two commutative squares of ringed spaces sharing an edge paste to a rectangle, and the derived
-base change map of Tag 08HY for the rectangle is the composite of the base change maps of the two
-squares.  Both arrangements are proved here.
-
-Stacked vertically,
-
-```
-X' --k--> X
-|f'       |f
-Y' --l--> Y
-|g'       |g
-Z' --m--> Z
-```
-
-the two base change maps compose through the composition isomorphisms of Tag 079W for derived
-pushforward along `f ≫ g` and along `f' ≫ g'`.  This is Tag 0ATL.
-
-Placed side by side,
-
-```
-X'' --g'--> X' --g--> X
-|f''        |f'       |f
-Y'' --h'--> Y' --h--> Y
-```
-
-they compose through the composition isomorphisms of Tag 0D5S for derived pullback along
-`h' ≫ h` and along `g' ≫ g`.  This is Tag 0ATM.
+Two commutative squares of ringed spaces with a common edge form a rectangle. The derived base
+change map of the rectangle is the composite of the ones of the two squares, both for vertical and
+for horizontal pasting.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedBaseChange.derivedPullbackSquare_paste`: the comparison of iterated
-  derived pullbacks around the outer rectangle is the vertical composite of the comparisons for
-  the two squares, whiskered with the composition isomorphisms of Tag 0D5S.  This is the
-  geometric input, and it is the first pasting statement of its kind here.
-* `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeSquare_paste`: the same for the derived
-  base change morphisms of functors, as an identity of 2-squares.
-* `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_comp`: **Tag 0ATL**, the identity at
-  an object of the unbounded derived category.
-* `DCAG.Cohomology.DerivedBaseChange.derivedPullbackSquare_hpaste`: for two horizontally
-  composable squares, the comparison of iterated derived pullbacks around the outer rectangle is
-  the horizontal composite of the comparisons for the two squares, whiskered at the top and at
-  the bottom with the composition isomorphisms of Tag 0D5S.
-* `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeSquare_hpaste`: the same for the derived
-  base change morphisms of functors, as an identity of 2-squares.
-* `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_comp_horizontal`: **Tag 0ATM**, the
-  identity at an object of the unbounded derived category.
-
-## Route
-
-For the vertical pasting, the derived base change morphism is the mate of
-`derivedPullbackSquare` under the two derived adjunctions of Tag 079W, so the statement about
-base change maps is Mathlib's
-`CategoryTheory.mateEquiv_hcomp` — mates turn vertical composition of squares of left adjoints
-into horizontal composition of squares of right adjoints — once the derived adjunction for
-`f ≫ g` has been traded for the composite of the derived adjunctions for `f` and for `g`.  That
-trade is `CategoryTheory.mateEquiv_conjugateEquiv_vcomp` and
-`CategoryTheory.conjugateEquiv_mateEquiv_vcomp`, which replace a whiskering of a 2-square by a
-whiskering of its mate with the conjugate transformation; the two conjugates in question are
-computed by `conjugateEquiv_derivedPullbackCompIsoCanonical_inv` of
-`DCAG.Cohomology.DerivedPushforwardAssociativity` and, in the other direction, by
-`conjugateEquiv_derivedPullbackCompIsoCanonical_hom` below.
-
-`derivedPullbackSquare_paste` is the one step with genuine content.  Both bracketings of the
-threefold iterated derived pullback around the rectangle are compared with the derived pullback
-along the common composite, and the two comparisons agree by the cocycle identity
-`DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackCompIsoCanonical_assoc` of Tag
-0D5S, used three times.  Unlike on the derived pushforward side, transports along equalities of
-morphisms do appear: `derivedPullbackCompIsoLeft` carries one for each square, and the identity
-holds because the three transports compose.
-
-The horizontal pasting needs no such trade of adjunctions: horizontal composition of 2-squares
-shares the middle vertical leg instead of composing it, so the three derived adjunctions along
-`f`, `f'` and `f''` enter unchanged and the mate step is Mathlib's
-`CategoryTheory.mateEquiv_vcomp` together with `mateEquiv_whiskerTopBottom`, which says that
-whiskering a 2-square at its top and bottom — the two legs the mates correspondence carries over
-unchanged — whiskers its mate at the right and at the left.  Again the content is on the derived
-pullback side, in `derivedPullbackSquare_hpaste`: the cocycle identity of Tag 0D5S for
-`f'' ≫ h' ≫ h`, for `g' ≫ f' ≫ h` and for `g' ≫ g ≫ f`, and the two transports along the
-commutativity of the squares contracting into the transport for the rectangle.
-
-## Implementation notes
-
-*Why the chase is hoisted.*  Every morphism occurring in the component identity is a derived
-functor evaluated on an unbounded derived category, and reassociating such a composite inside
-the goal exhausts the elaborator: the object between two neighbouring factors is spelled as a
-composite functor applied to an object on one side and as the iterated application on the other.
-The abstract chase lemmas therefore carry out the whole rearrangement with every subterm a
-variable, and the unifier reconciles the two spellings at the application site.
-
-*Why the transports are read at a complex.*  `derivedPullbackCompIsoLeft` is built from
-`eqToIso (congrArg derivedPullback _)`, a transport between two *functors*, and
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback` is a reducible abbreviation
-over a total derived functor: deciding such an equality of functors makes the kernel unfold the
-abbreviation, and one occurrence exhausts its budget.  `eqToIso_derivedPullback_hom_app` turns
-each transport into an `eqToHom` between objects of the derived category once and for all, and
-the chase then runs on objects, where the comparison is immediate.
+* `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_comp`: the vertical pasting.
+* `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_comp_horizontal`: the horizontal pasting.
 
 ## References
 
 * [Stacks Project, Tag 0ATL](https://stacks.math.columbia.edu/tag/0ATL)
 * [Stacks Project, Tag 0ATM](https://stacks.math.columbia.edu/tag/0ATM)
-* [Stacks Project, Tag 08HY](https://stacks.math.columbia.edu/tag/08HY)
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
-* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
 -/
 
 @[expose] public section
@@ -161,16 +69,13 @@ private theorem twoSquare_paste_of_app {A B C D E F : Type*} [Category A] [Categ
     TwoSquare.mk Tl Lo Ro Bu ((ego₁ ≫ ego₂) ≫ efo) =
       ((TwoSquare.mk Tl Ll Rl Tu ((eg₂₁ ≫ eg₂₂) ≫ ef₂) ≫ᵥ
         TwoSquare.mk Tu Lu Ru Bu ((eg₁₁ ≫ eg₁₂) ≫ ef₁)).whiskerLeft cL).whiskerRight cR := by
-  refine NatTrans.ext (funext fun M => ?_)
+  refine NatTrans.ext (funext fun M ↦ ?_)
   have hM := h M
   rw [← hd₀ M, ← hd₂ M, ← hd₁ (Ll.obj M)] at hM
   simpa [TwoSquare.vComp, TwoSquare.whiskerLeft, TwoSquare.whiskerRight,
     Category.assoc] using hM
 
-/-- Reading an identity `A ≫ B = C ≫ D` with `A` and `D` invertible as `A⁻¹ ≫ C = B ≫ D⁻¹`.
-
-Stated on variables: the morphisms it is applied to are components of comparison isomorphisms
-between composites of derived functors, and the rearrangement is unaffordable in place. -/
+/-- If `A ≫ B = C ≫ D` and `A`, `D` are isomorphisms, then `A⁻¹ ≫ C = B ≫ D⁻¹`. -/
 private theorem inv_comp_eq_comp_inv {E : Type*} [Category E] {V₁ V₂ V₃ V₄ : E} {A : V₁ ⟶ V₂}
     {A' : V₂ ⟶ V₁} {B : V₂ ⟶ V₃} {C : V₁ ⟶ V₄} {D : V₄ ⟶ V₃} {D' : V₃ ⟶ V₄}
     (hA : A' ≫ A = 𝟙 V₂) (hD : D ≫ D' = 𝟙 V₄) (h : A ≫ B = C ≫ D) :
@@ -181,8 +86,7 @@ private theorem inv_comp_eq_comp_inv {E : Type*} [Category E] {V₁ V₂ V₃ V�
     _ = (A' ≫ A) ≫ B ≫ D' := by simp only [Category.assoc]
     _ = B ≫ D' := by rw [hA, Category.id_comp]
 
-/-- **The upper-square half of the component chase**: the cocycle identity for the upper
-square's horizontal composite, read against the transport of its identification. -/
+/-- The first of five steps of the computation for vertical pasting, for morphisms of a category. -/
 private theorem paste_chase_upper {E : Type*} [Category E] {O₃ O₄ O₅ O₆ N₃ Cm : E}
     {v : O₃ ⟶ O₄} {w : O₄ ⟶ O₅} {τ₁ : O₅ ⟶ O₆} {x : O₆ ⟶ N₃} {x' : O₅ ⟶ Cm}
     {σ₁ : Cm ⟶ N₃} {z₂ : O₃ ⟶ Cm}
@@ -191,30 +95,28 @@ private theorem paste_chase_upper {E : Type*} [Category E] {O₃ O₄ O₅ O₆ 
   rw [G₂, ← G₃]
   simp only [Category.assoc]
 
-/-- **Pushing the upper half forward past the lower square's transport.** -/
+/-- The second step: a morphism moves past the identification for the lower square. -/
 private theorem paste_chase_push {E : Type*} [Category E] {O₂ O₃ N₂ N₃ Cm : E} {τ₂ : O₂ ⟶ O₃}
     {q : O₃ ⟶ N₃} {z₁ : O₂ ⟶ N₂} {z₂ : O₃ ⟶ Cm} {σ₂ : N₂ ⟶ Cm} {σ₁ : Cm ⟶ N₃}
     (G₄ : τ₂ ≫ z₂ = z₁ ≫ σ₂) (hq : q = z₂ ≫ σ₁) :
     τ₂ ≫ q = z₁ ≫ σ₂ ≫ σ₁ := by
   rw [hq, ← Category.assoc τ₂ z₂ σ₁, G₄, Category.assoc]
 
-/-- **Contracting the two transports into the transport for the rectangle.** -/
+/-- The third step: the two identifications compose to the one for the rectangle. -/
 private theorem paste_chase_trans {E : Type*} [Category E] {O₂ N₂ N₃ Cm : E} {s : O₂ ⟶ N₃}
     {z₁ : O₂ ⟶ N₂} {σ₂ : N₂ ⟶ Cm} {σ₁ : Cm ⟶ N₃} {τ : N₂ ⟶ N₃}
     (G₅ : σ₂ ≫ σ₁ = τ) (h : s = z₁ ≫ σ₂ ≫ σ₁) :
     s = z₁ ≫ τ := by
   rw [h, ← G₅]
 
-/-- **Prepending the lower square's cocycle identity.** -/
+/-- The fourth step: the composition isomorphism for the lower square. -/
 private theorem paste_chase_head {E : Type*} [Category E] {O₀ O₁ O₂ N₂ N₃ : E} {p : O₁ ⟶ O₀}
     {u : O₁ ⟶ O₂} {y : O₀ ⟶ N₂} {z₁ : O₂ ⟶ N₂} {τ : N₂ ⟶ N₃} {s : O₂ ⟶ N₃}
     (G₁ : p ≫ y = u ≫ z₁) (h : s = z₁ ≫ τ) :
     u ≫ s = p ≫ y ≫ τ := by
   rw [h, ← Category.assoc u z₁ τ, ← G₁, Category.assoc]
 
-/-- **The outer half of the component chase**: the inner identity, cancelled against the
-comparison for `f' ≫ g'` on the left and read through the cocycle identity for the rectangle's
-left leg on the right. -/
+/-- The last step: the composition isomorphism for the left edge of the rectangle. -/
 private theorem paste_chase_outer {E : Type*} [Category E]
     {O₀ O₁ O₂ O₃ O₄ O₅ O₆ O₇ O₈ N₂ N₃ : E} {cRinv : O₀ ⟶ O₁} {p : O₁ ⟶ O₀} {u : O₁ ⟶ O₂}
     {τ₂ : O₂ ⟶ O₃} {v : O₃ ⟶ O₄} {w : O₄ ⟶ O₅} {τ₁ : O₅ ⟶ O₆} {x : O₆ ⟶ N₃}
@@ -247,17 +149,12 @@ private theorem compIsoCanonical_inv_map_comp_assoc (f : X ⟶ Y) (g : Y ⟶ Z) 
   exact map_inv_comp_cancel (derivedPullback f)
     (Iso.inv_hom_id_app (derivedPullbackCompIsoCanonical g h) M) _
 
-/-- **The transport of derived pullback along an equality of morphisms, read at a complex.**
-
-`derivedPullback` is a reducible abbreviation over a total derived functor, and the kernel cannot
-decide an equality of two such functors along an equality of morphisms inside its budget: it
-unfolds the abbreviation.  At a complex the two objects are compared instead, which is immediate.
-Every transport below is therefore an `eqToHom` between objects, and this is the only place where
-the functor-level transport appears. -/
+/-- The isomorphism of the derived pullbacks along equal morphisms is, at each object, the one given
+by the equality of objects. -/
 private theorem eqToIso_derivedPullback_hom_app {A C : RingedSpace.{u, u}} {a b : A ⟶ C}
     (e : a = b) (M : DerivedCategory (SheafOfModules.{u} (structureSheafRing C))) :
-    (eqToIso (congrArg (fun q : A ⟶ C => derivedPullback q) e)).hom.app M =
-      eqToHom (congrArg (fun q : A ⟶ C => (derivedPullback q).obj M) e) := by
+    (eqToIso (congrArg (fun q : A ⟶ C ↦ derivedPullback q) e)).hom.app M =
+      eqToHom (congrArg (fun q : A ⟶ C ↦ (derivedPullback q).obj M) e) := by
   subst e
   simp
 
@@ -267,11 +164,11 @@ private theorem compIsoCanonical_hom_app_congr_right {A B C : RingedSpace.{u, u}
     {b b' : B ⟶ C} (e : b = b')
     (M : DerivedCategory (SheafOfModules.{u} (structureSheafRing C))) :
     (derivedPullback a).map
-          (eqToHom (congrArg (fun q : B ⟶ C => (derivedPullback q).obj M) e)) ≫
+          (eqToHom (congrArg (fun q : B ⟶ C ↦ (derivedPullback q).obj M) e)) ≫
         (derivedPullbackCompIsoCanonical a b').hom.app M =
       (derivedPullbackCompIsoCanonical a b).hom.app M ≫
-        eqToHom (congrArg (fun q : A ⟶ C => (derivedPullback q).obj M)
-          (congrArg (fun q : B ⟶ C => a ≫ q) e)) := by
+        eqToHom (congrArg (fun q : A ⟶ C ↦ (derivedPullback q).obj M)
+          (congrArg (fun q : B ⟶ C ↦ a ≫ q) e)) := by
   subst e
   simp
 
@@ -280,11 +177,11 @@ morphisms. -/
 private theorem compIsoCanonical_hom_app_congr_left {A B C : RingedSpace.{u, u}}
     {a a' : A ⟶ B} (e : a = a') (c : B ⟶ C)
     (M : DerivedCategory (SheafOfModules.{u} (structureSheafRing C))) :
-    eqToHom (congrArg (fun q : A ⟶ B => (derivedPullback q).obj ((derivedPullback c).obj M)) e) ≫
+    eqToHom (congrArg (fun q : A ⟶ B ↦ (derivedPullback q).obj ((derivedPullback c).obj M)) e) ≫
         (derivedPullbackCompIsoCanonical a' c).hom.app M =
       (derivedPullbackCompIsoCanonical a c).hom.app M ≫
-        eqToHom (congrArg (fun q : A ⟶ C => (derivedPullback q).obj M)
-          (congrArg (fun q : A ⟶ B => q ≫ c) e)) := by
+        eqToHom (congrArg (fun q : A ⟶ C ↦ (derivedPullback q).obj M)
+          (congrArg (fun q : A ⟶ B ↦ q ≫ c) e)) := by
   subst e
   simp
 
@@ -293,17 +190,14 @@ along the composed equality. -/
 private theorem eqToHom_derivedPullback_obj_trans {A C : RingedSpace.{u, u}}
     {a b c : A ⟶ C} (e₁ : a = b) (e₂ : b = c) (e : a = c)
     (M : DerivedCategory (SheafOfModules.{u} (structureSheafRing C))) :
-    eqToHom (congrArg (fun q : A ⟶ C => (derivedPullback q).obj M) e₁) ≫
-        eqToHom (congrArg (fun q : A ⟶ C => (derivedPullback q).obj M) e₂) =
-      eqToHom (congrArg (fun q : A ⟶ C => (derivedPullback q).obj M) e) := by
+    eqToHom (congrArg (fun q : A ⟶ C ↦ (derivedPullback q).obj M) e₁) ≫
+        eqToHom (congrArg (fun q : A ⟶ C ↦ (derivedPullback q).obj M) e₂) =
+      eqToHom (congrArg (fun q : A ⟶ C ↦ (derivedPullback q).obj M) e) := by
   subst e₁
   subst e₂
   simp
 
-/-- The comparison of two iterated derived pullbacks, as a 2-square, with the two identifications
-left as variables.  Unfolding it with the identifications instantiated confronts the kernel with
-a component of a comparison of derived functors and exhausts its budget; here the reduction stops
-at a variable. -/
+/-- The isomorphism of two iterated derived pullbacks, as a square of functors. -/
 private theorem mate_pullbackSquare_eq_mk {X' X S' S : RingedSpace.{u, u}}
     {Lf : DerivedCategory (SheafOfModules.{u} (structureSheafRing S)) ⥤
       DerivedCategory (SheafOfModules.{u} (structureSheafRing X))}
@@ -325,7 +219,7 @@ private theorem derivedPullbackCompIsoLeft_eq {X' X S' S : RingedSpace.{u, u}} (
     (f' : X' ⟶ S') (f : X ⟶ S) (g : S' ⟶ S) (sq : g' ≫ f = f' ≫ g) :
     derivedPullbackCompIsoLeft g' f' f g sq =
       derivedPullbackCompIsoCanonical f' g ≪≫
-        eqToIso (congrArg (fun q : X' ⟶ S => derivedPullback q) sq.symm) :=
+        eqToIso (congrArg (fun q : X' ⟶ S ↦ derivedPullback q) sq.symm) :=
   rfl
 
 /-- The comparison down the left and along the bottom, split into the composition isomorphism of
@@ -334,7 +228,7 @@ private theorem derivedPullbackCompIsoLeft_hom {X' X S' S : RingedSpace.{u, u}} 
     (f' : X' ⟶ S') (f : X ⟶ S) (g : S' ⟶ S) (sq : g' ≫ f = f' ≫ g) :
     (derivedPullbackCompIsoLeft g' f' f g sq).hom =
       (derivedPullbackCompIsoCanonical f' g).hom ≫
-        (eqToIso (congrArg (fun q : X' ⟶ S => derivedPullback q) sq.symm)).hom := by
+        (eqToIso (congrArg (fun q : X' ⟶ S ↦ derivedPullback q) sq.symm)).hom := by
   rw [derivedPullbackCompIsoLeft_eq, Iso.trans_hom]
 
 /-- The comparison of iterated derived pullbacks around a commutative square, as a 2-square on
@@ -345,7 +239,7 @@ private theorem derivedPullbackSquare_eq_mk {X' X S' S : RingedSpace.{u, u}} (g'
     (f' : X' ⟶ S') (f : X ⟶ S) (g : S' ⟶ S) (sq : g' ≫ f = f' ≫ g) :
     derivedPullbackSquare g' f' f g sq =
       TwoSquare.mk _ _ _ _ (((derivedPullbackCompIsoCanonical f' g).hom ≫
-          (eqToIso (congrArg (fun q : X' ⟶ S => derivedPullback q) sq.symm)).hom) ≫
+          (eqToIso (congrArg (fun q : X' ⟶ S ↦ derivedPullback q) sq.symm)).hom) ≫
         (derivedPullbackCompIsoCanonical g' f).inv) := by
   rw [← derivedPullbackCompIsoLeft_hom]
   exact mate_pullbackSquare_eq_mk _ _
@@ -360,29 +254,17 @@ theorem comp_square (sq₁ : k ≫ f = f' ≫ l) (sq₂ : l ≫ g = g' ≫ m) :
     k ≫ f ≫ g = (f' ≫ g') ≫ m := by
   simp only [Category.assoc, reassoc_of% sq₁, sq₂]
 
-/-- **The component identity behind the pasting of two derived pullback squares.**
-
-The comparison around the outer rectangle, at a complex, factors as the inverse comparison for
-`f' ≫ g'`, the derived pullback along `f'` of the lower square's comparison, the upper square's
-comparison, and the derived pullback along `k` of the comparison for `f ≫ g`.  Everything is
-routed through the five abstract chase lemmas above, whose inputs are the cocycle identity of
-Tag 0D5S at the three bracketings and the three transports.
-
-Split into five steps on purpose, each carrying the accumulated composite as a variable with its
-type written out.  Every junction of the chain identifies an object spelled as a composite
-functor applied to a complex on one side and as the iterated application on the other, and the
-kernel has to reconcile the two spellings; a declaration can afford about five of those, and the
-whole chase has twenty. -/
+/-- The part of `derivedPullbackSquare_paste_app` that concerns the upper square. -/
 private theorem derivedPullbackSquare_paste_upper (sq₁ : k ≫ f = f' ≫ l)
     (M : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z))) :
     (derivedPullback f').map ((derivedPullbackCompIsoCanonical l g).inv.app M) ≫
         (derivedPullbackCompIsoCanonical f' l).hom.app ((derivedPullback g).obj M) ≫
-        eqToHom (congrArg (fun r : X' ⟶ Y =>
+        eqToHom (congrArg (fun r : X' ⟶ Y ↦
           (derivedPullback r).obj ((derivedPullback g).obj M)) sq₁.symm) ≫
         (derivedPullbackCompIsoCanonical (k ≫ f) g).hom.app M =
       (derivedPullbackCompIsoCanonical f' (l ≫ g)).hom.app M ≫
-        eqToHom (congrArg (fun r : X' ⟶ Z => (derivedPullback r).obj M)
-          (congrArg (fun r : X' ⟶ Y => r ≫ g) sq₁.symm)) :=
+        eqToHom (congrArg (fun r : X' ⟶ Z ↦ (derivedPullback r).obj M)
+          (congrArg (fun r : X' ⟶ Y ↦ r ≫ g) sq₁.symm)) :=
   paste_chase_upper (compIsoCanonical_hom_app_congr_left sq₁.symm g M)
     (compIsoCanonical_inv_map_comp_assoc f' l g M)
 
@@ -392,15 +274,15 @@ private theorem derivedPullbackSquare_paste_push (sq₁ : k ≫ f = f' ≫ l)
     {q : (derivedPullback f').obj ((derivedPullback (l ≫ g)).obj M) ⟶
       (derivedPullback ((k ≫ f) ≫ g)).obj M}
     (hq : q = (derivedPullbackCompIsoCanonical f' (l ≫ g)).hom.app M ≫
-      eqToHom (congrArg (fun r : X' ⟶ Z => (derivedPullback r).obj M)
-        (congrArg (fun r : X' ⟶ Y => r ≫ g) sq₁.symm))) :
+      eqToHom (congrArg (fun r : X' ⟶ Z ↦ (derivedPullback r).obj M)
+        (congrArg (fun r : X' ⟶ Y ↦ r ≫ g) sq₁.symm))) :
     (derivedPullback f').map
-          (eqToHom (congrArg (fun r : Y' ⟶ Z => (derivedPullback r).obj M) sq₂.symm)) ≫ q =
+          (eqToHom (congrArg (fun r : Y' ⟶ Z ↦ (derivedPullback r).obj M) sq₂.symm)) ≫ q =
       (derivedPullbackCompIsoCanonical f' (g' ≫ m)).hom.app M ≫
-        eqToHom (congrArg (fun r : X' ⟶ Z => (derivedPullback r).obj M)
-          (congrArg (fun r : Y' ⟶ Z => f' ≫ r) sq₂.symm)) ≫
-        eqToHom (congrArg (fun r : X' ⟶ Z => (derivedPullback r).obj M)
-          (congrArg (fun r : X' ⟶ Y => r ≫ g) sq₁.symm)) :=
+        eqToHom (congrArg (fun r : X' ⟶ Z ↦ (derivedPullback r).obj M)
+          (congrArg (fun r : Y' ⟶ Z ↦ f' ≫ r) sq₂.symm)) ≫
+        eqToHom (congrArg (fun r : X' ⟶ Z ↦ (derivedPullback r).obj M)
+          (congrArg (fun r : X' ⟶ Y ↦ r ≫ g) sq₁.symm)) :=
   paste_chase_push (compIsoCanonical_hom_app_congr_right f' sq₂.symm M) hq
 
 /-- The two transports contracted into the transport along the commutativity of the
@@ -411,15 +293,15 @@ private theorem derivedPullbackSquare_paste_trans (sq₁ : k ≫ f = f' ≫ l)
     {s : (derivedPullback f').obj ((derivedPullback (g' ≫ m)).obj M) ⟶
       (derivedPullback ((k ≫ f) ≫ g)).obj M}
     (h : s = (derivedPullbackCompIsoCanonical f' (g' ≫ m)).hom.app M ≫
-      eqToHom (congrArg (fun r : X' ⟶ Z => (derivedPullback r).obj M)
-        (congrArg (fun r : Y' ⟶ Z => f' ≫ r) sq₂.symm)) ≫
-      eqToHom (congrArg (fun r : X' ⟶ Z => (derivedPullback r).obj M)
-        (congrArg (fun r : X' ⟶ Y => r ≫ g) sq₁.symm))) :
+      eqToHom (congrArg (fun r : X' ⟶ Z ↦ (derivedPullback r).obj M)
+        (congrArg (fun r : Y' ⟶ Z ↦ f' ≫ r) sq₂.symm)) ≫
+      eqToHom (congrArg (fun r : X' ⟶ Z ↦ (derivedPullback r).obj M)
+        (congrArg (fun r : X' ⟶ Y ↦ r ≫ g) sq₁.symm))) :
     s = (derivedPullbackCompIsoCanonical f' (g' ≫ m)).hom.app M ≫
-      eqToHom (congrArg (fun r : X' ⟶ Z => (derivedPullback r).obj M) sq.symm) :=
+      eqToHom (congrArg (fun r : X' ⟶ Z ↦ (derivedPullback r).obj M) sq.symm) :=
   paste_chase_trans
-    (eqToHom_derivedPullback_obj_trans (congrArg (fun r : Y' ⟶ Z => f' ≫ r) sq₂.symm)
-      (congrArg (fun r : X' ⟶ Y => r ≫ g) sq₁.symm) sq.symm M) h
+    (eqToHom_derivedPullback_obj_trans (congrArg (fun r : Y' ⟶ Z ↦ f' ≫ r) sq₂.symm)
+      (congrArg (fun r : X' ⟶ Y ↦ r ≫ g) sq₁.symm) sq.symm M) h
 
 /-- The lower square's cocycle identity prepended. -/
 private theorem derivedPullbackSquare_paste_mid (sq : k ≫ f ≫ g = (f' ≫ g') ≫ m)
@@ -427,27 +309,28 @@ private theorem derivedPullbackSquare_paste_mid (sq : k ≫ f ≫ g = (f' ≫ g'
     {s : (derivedPullback f').obj ((derivedPullback (g' ≫ m)).obj M) ⟶
       (derivedPullback ((k ≫ f) ≫ g)).obj M}
     (h : s = (derivedPullbackCompIsoCanonical f' (g' ≫ m)).hom.app M ≫
-      eqToHom (congrArg (fun r : X' ⟶ Z => (derivedPullback r).obj M) sq.symm)) :
+      eqToHom (congrArg (fun r : X' ⟶ Z ↦ (derivedPullback r).obj M) sq.symm)) :
     (derivedPullback f').map ((derivedPullbackCompIsoCanonical g' m).hom.app M) ≫ s =
       (derivedPullbackCompIsoCanonical f' g').hom.app ((derivedPullback m).obj M) ≫
         (derivedPullbackCompIsoCanonical (f' ≫ g') m).hom.app M ≫
-        eqToHom (congrArg (fun r : X' ⟶ Z => (derivedPullback r).obj M) sq.symm) :=
+        eqToHom (congrArg (fun r : X' ⟶ Z ↦ (derivedPullback r).obj M) sq.symm) :=
   paste_chase_head (derivedPullbackCompIsoCanonical_assoc_app f' g' m M) h
 
-/-- **The component identity behind the pasting of two derived pullback squares.** -/
+/-- At each object, the isomorphism of iterated derived pullbacks for a vertical rectangle is the
+composite of the ones for the two squares. -/
 private theorem derivedPullbackSquare_paste_app (sq₁ : k ≫ f = f' ≫ l) (sq₂ : l ≫ g = g' ≫ m)
     (sq : k ≫ f ≫ g = (f' ≫ g') ≫ m)
     (M : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z))) :
     (derivedPullbackCompIsoCanonical (f' ≫ g') m).hom.app M ≫
-        eqToHom (congrArg (fun r : X' ⟶ Z => (derivedPullback r).obj M) sq.symm) ≫
+        eqToHom (congrArg (fun r : X' ⟶ Z ↦ (derivedPullback r).obj M) sq.symm) ≫
         (derivedPullbackCompIsoCanonical k (f ≫ g)).inv.app M =
       (derivedPullbackCompIsoCanonical f' g').inv.app ((derivedPullback m).obj M) ≫
         (derivedPullback f').map ((derivedPullbackCompIsoCanonical g' m).hom.app M) ≫
         (derivedPullback f').map
-          (eqToHom (congrArg (fun r : Y' ⟶ Z => (derivedPullback r).obj M) sq₂.symm)) ≫
+          (eqToHom (congrArg (fun r : Y' ⟶ Z ↦ (derivedPullback r).obj M) sq₂.symm)) ≫
         (derivedPullback f').map ((derivedPullbackCompIsoCanonical l g).inv.app M) ≫
         (derivedPullbackCompIsoCanonical f' l).hom.app ((derivedPullback g).obj M) ≫
-        eqToHom (congrArg (fun r : X' ⟶ Y =>
+        eqToHom (congrArg (fun r : X' ⟶ Y ↦
           (derivedPullback r).obj ((derivedPullback g).obj M)) sq₁.symm) ≫
         (derivedPullbackCompIsoCanonical k f).inv.app ((derivedPullback g).obj M) ≫
         (derivedPullback k).map ((derivedPullbackCompIsoCanonical f g).hom.app M) :=
@@ -460,16 +343,8 @@ private theorem derivedPullbackSquare_paste_app (sq₁ : k ≫ f = f' ≫ l) (sq
         (derivedPullbackSquare_paste_push k f' f l g' g m sq₁ sq₂ M
           (derivedPullbackSquare_paste_upper k f' f l g sq₁ M))))
 
-/-- **Pasting of the comparisons of iterated derived pullbacks.**  For two vertically composable
-commutative squares of ringed spaces, the comparison of the two iterated derived pullbacks
-around the outer rectangle is the vertical composite of the comparisons for the two squares,
-whiskered with the composition isomorphisms of Tag 0D5S for `f ≫ g` and for `f' ≫ g'`.
-
-This is the geometric input to Tag 0ATL, stated for reuse: it says that the two-dimensional
-datum attached to a rectangle of ringed spaces is determined by the data of its two squares,
-and the only ingredient is the cocycle identity
-`DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackCompIsoCanonical_assoc` of
-Tag 0D5S, applied to the three ways the rectangle's threefold composite can be bracketed. -/
+/-- For two vertically composable commutative squares of ringed spaces, the isomorphism of iterated
+derived pullbacks for the rectangle is the vertical composite of the ones for the squares. -/
 theorem derivedPullbackSquare_paste (sq₁ : k ≫ f = f' ≫ l) (sq₂ : l ≫ g = g' ≫ m)
     (sq : k ≫ f ≫ g = (f' ≫ g') ≫ m) :
     derivedPullbackSquare k (f' ≫ g') (f ≫ g) m sq =
@@ -480,20 +355,20 @@ theorem derivedPullbackSquare_paste (sq₁ : k ≫ f = f' ≫ l) (sq₂ : l ≫ 
   rw [derivedPullbackSquare_eq_mk k (f' ≫ g') (f ≫ g) m, derivedPullbackSquare_eq_mk l g' g m,
     derivedPullbackSquare_eq_mk k f' f l]
   exact twoSquare_paste_of_app (derivedPullbackCompIsoCanonical (f' ≫ g') m).hom
-    (eqToIso (congrArg (fun q : X' ⟶ Z => derivedPullback q) sq.symm)).hom
+    (eqToIso (congrArg (fun q : X' ⟶ Z ↦ derivedPullback q) sq.symm)).hom
     (derivedPullbackCompIsoCanonical k (f ≫ g)).inv
     (derivedPullbackCompIsoCanonical g' m).hom
-    (eqToIso (congrArg (fun q : Y' ⟶ Z => derivedPullback q) sq₂.symm)).hom
+    (eqToIso (congrArg (fun q : Y' ⟶ Z ↦ derivedPullback q) sq₂.symm)).hom
     (derivedPullbackCompIsoCanonical l g).inv (derivedPullbackCompIsoCanonical f' l).hom
-    (eqToIso (congrArg (fun q : X' ⟶ Y => derivedPullback q) sq₁.symm)).hom
+    (eqToIso (congrArg (fun q : X' ⟶ Y ↦ derivedPullback q) sq₁.symm)).hom
     (derivedPullbackCompIsoCanonical k f).inv (derivedPullbackCompIsoCanonical f g).hom
     (derivedPullbackCompIsoCanonical f' g').inv
-    (fun M => eqToHom (congrArg (fun r : X' ⟶ Z => (derivedPullback r).obj M) sq.symm))
-    (fun M => eqToIso_derivedPullback_hom_app sq.symm M)
-    (fun M => eqToHom (congrArg (fun r : Y' ⟶ Z => (derivedPullback r).obj M) sq₂.symm))
-    (fun M => eqToIso_derivedPullback_hom_app sq₂.symm M)
-    (fun N => eqToHom (congrArg (fun r : X' ⟶ Y => (derivedPullback r).obj N) sq₁.symm))
-    (fun N => eqToIso_derivedPullback_hom_app sq₁.symm N)
+    (fun M ↦ eqToHom (congrArg (fun r : X' ⟶ Z ↦ (derivedPullback r).obj M) sq.symm))
+    (fun M ↦ eqToIso_derivedPullback_hom_app sq.symm M)
+    (fun M ↦ eqToHom (congrArg (fun r : Y' ⟶ Z ↦ (derivedPullback r).obj M) sq₂.symm))
+    (fun M ↦ eqToIso_derivedPullback_hom_app sq₂.symm M)
+    (fun N ↦ eqToHom (congrArg (fun r : X' ⟶ Y ↦ (derivedPullback r).obj N) sq₁.symm))
+    (fun N ↦ eqToIso_derivedPullback_hom_app sq₁.symm N)
     (derivedPullbackSquare_paste_app k f' f l g' g m sq₁ sq₂ sq)
 
 /-! ### Pasting of the derived base change morphism -/
@@ -506,12 +381,8 @@ private theorem derivedBaseChangeMap_eq_app {X' X S' S : RingedSpace.{u, u}} (g'
       (derivedBaseChangeSquare g' f' f g sq).app K :=
   rfl
 
-/-- **The conjugate of the composition isomorphism for derived pullback, in the direction that
-produces the inverse composition isomorphism for derived pushforward.**
-
-This is the statement dual to `conjugateEquiv_derivedPullbackCompIsoCanonical_inv` of
-`DCAG.Cohomology.DerivedPushforwardAssociativity`, and it is what replaces the derived
-adjunction for `f ≫ g` by the composite of the derived adjunctions in the top leg of a mate. -/
+/-- The isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` corresponds under the adjunctions to the inverse of
+`Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*`. -/
 theorem conjugateEquiv_derivedPullbackCompIsoCanonical_hom (f : X ⟶ Y) (g : Y ⟶ Z) :
     conjugateEquiv (derivedAdjunction (f ≫ g))
         ((derivedAdjunction g).comp (derivedAdjunction f))
@@ -524,18 +395,9 @@ theorem conjugateEquiv_derivedPullbackCompIsoCanonical_hom (f : X ⟶ Y) (g : Y 
   rw [conjugateEquiv_derivedPullbackCompIsoCanonical_inv] at h
   exact (Iso.comp_hom_eq_id _).1 h
 
-/-- **Pasting of mates, with every functor and adjunction a variable.**
-
-If an outer 2-square is the vertical composite of two inner ones whiskered with comparisons `cL`,
-`cR` of the two composite legs, then its mate is the horizontal composite of the two inner mates
-whiskered with the conjugates `dL`, `dR` of those comparisons.  This is Mathlib's
-`CategoryTheory.mateEquiv_hcomp` with the two adjunctions of the outer square traded for the
-composite adjunctions by `CategoryTheory.mateEquiv_conjugateEquiv_vcomp` and
-`CategoryTheory.conjugateEquiv_mateEquiv_vcomp`.
-
-Kept on variables: run on the derived pullbacks and pushforwards of six ringed spaces at once,
-the rewrites confront the unifier with four total derived functors per step and do not
-terminate. -/
+/-- If a square of functors is the vertical composite of two squares, up to transformations of the
+two composite edges, then its mate is the horizontal composite of the mates, up to the conjugate
+transformations. -/
 private theorem mate_twoSquare_paste {A B C D E F : Type*} [Category A] [Category B] [Category C]
     [Category D] [Category E] [Category F]
     {Tl : A ⥤ B} {Ll : A ⥤ C} {Rl : B ⥤ D} {Tu : C ⥤ D} {Lu : C ⥤ E} {Ru : D ⥤ F}
@@ -556,13 +418,9 @@ private theorem mate_twoSquare_paste {A B C D E F : Type*} [Category A] [Categor
   rw [mateEquiv_conjugateEquiv_vcomp adjLo (adjRl.comp adjRu) adjRo,
     conjugateEquiv_mateEquiv_vcomp adjLo (adjLl.comp adjLu) (adjRl.comp adjRu), mateEquiv_hcomp]
 
-/-- **Pasting of the derived base change morphisms of functors.**  For two vertically composable
-commutative squares of ringed spaces, the derived base change 2-square of the outer rectangle is
-the horizontal composite of the 2-squares of the two squares, whiskered with the composition
-isomorphisms of Tag 079W for derived pushforward along `f ≫ g` and along `f' ≫ g'`.
-
-Stated for reuse: this is Tag 0ATL as an identity of morphisms of functors, so it carries the
-naturality of all four factors in the complex. -/
+/-- For two vertically composable commutative squares of ringed spaces, the derived base change
+transformation of the rectangle is the composite of the ones of the squares, under the isomorphisms
+`Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*`. -/
 theorem derivedBaseChangeSquare_paste (sq₁ : k ≫ f = f' ≫ l) (sq₂ : l ≫ g = g' ≫ m)
     (sq : k ≫ f ≫ g = (f' ≫ g') ≫ m) :
     derivedBaseChangeSquare k (f' ≫ g') (f ≫ g) m sq =
@@ -583,15 +441,9 @@ theorem derivedBaseChangeSquare_paste (sq₁ : k ≫ f = f' ≫ l) (sq₂ : l �
     (conjugateEquiv_derivedPullbackCompIsoCanonical_hom f g)
     (conjugateEquiv_derivedPullbackCompIsoCanonical_inv f' g')
 
-/-- **Tag 0ATL.**  Derived base change for an outer rectangle is the composite of derived base
-change for its two constituent squares.
-
-For two vertically composable commutative squares of ringed spaces, the composite of the derived
-pullback along the lower horizontal morphism of the inverse composition isomorphism of Tag 079W,
-the derived base change map of the lower square, the derived pushforward along the upper
-square's right-hand vertical of the derived base change map of the upper square, and the
-composition isomorphism of Tag 079W for the rectangle's left-hand verticals, is the derived base
-change map of the rectangle. -/
+/-- For two vertically composable commutative squares of ringed spaces, the derived base change map
+of the rectangle is the composite of the ones of the lower and of the upper square. See
+[Stacks, Tag 0ATL]. -/
 @[stacks 0ATL]
 theorem derivedBaseChangeMap_comp (sq₁ : k ≫ f = f' ≫ l) (sq₂ : l ≫ g = g' ≫ m)
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
@@ -628,23 +480,19 @@ private theorem mateEquiv_eq_of_counit {A B C D : Type*} [Category A] [Category 
     (h : ∀ d, L₂.map (β.app d) ≫ adj₂.counit.app (H.obj d) =
       α.app (R₁.obj d) ≫ H.map (adj₁.counit.app d)) :
     mateEquiv adj₁ adj₂ α = β := by
-  refine NatTrans.ext (funext fun d => ?_)
+  refine NatTrans.ext (funext fun d ↦ ?_)
   apply (adj₂.homEquiv _ _).symm.injective
   rw [Adjunction.homEquiv_counit, Adjunction.homEquiv_counit, mateEquiv_counit, h d]
 
-/-- **Whiskering a 2-square at the top and at the bottom whiskers its mate at the right and at
-the left.**
-
-The top and the bottom are the two legs of a square that the mates correspondence carries over
-unchanged, so — unlike for the left and right legs, where a conjugate transformation intervenes —
-the whiskered transformations are reused verbatim. -/
+/-- The mate of a square of functors, composed with transformations of its top and bottom edge, is
+the mate composed with these transformations. -/
 private theorem mateEquiv_whiskerTopBottom {A B C D : Type*} [Category A] [Category B]
     [Category C] [Category D] {G G' : A ⥤ C} {H H' : B ⥤ D} {L₁ : A ⥤ B} {R₁ : B ⥤ A}
     {L₂ : C ⥤ D} {R₂ : D ⥤ C} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (w : TwoSquare G' L₁ L₂ H')
     (cT : G ⟶ G') (cB : H' ⟶ H) :
     mateEquiv adj₁ adj₂ ((w.whiskerTop cT).whiskerBottom cB) =
       ((mateEquiv adj₁ adj₂ w).whiskerRight cT).whiskerLeft cB := by
-  refine mateEquiv_eq_of_counit adj₁ adj₂ _ _ fun d => ?_
+  refine mateEquiv_eq_of_counit adj₁ adj₂ _ _ fun d ↦ ?_
   have hw := mateEquiv_counit adj₁ adj₂ w d
   have hc := adj₂.counit_naturality (cB.app d)
   have hb := cB.naturality (adj₁.counit.app d)
@@ -654,11 +502,8 @@ private theorem mateEquiv_whiskerTopBottom {A B C D : Type*} [Category A] [Categ
     Functor.whiskerRight_app, Functor.map_comp, Category.assoc]
   rw [hc, reassoc_of% hw, hb]
 
-/-- Horizontal pasting of 2-squares, reduced to one identity of morphisms at each object.
-
-An identity between an outer 2-square and the horizontal composite of two inner ones, whiskered
-at the top and at the bottom with comparisons of the two composite legs, is componentwise exactly
-the factorization of the outer square's component into the eight factors on the right. -/
+/-- A square of functors is the horizontal composite of two squares, up to transformations of the
+top and bottom edge, if this holds at each object. -/
 private theorem twoSquare_hpaste_of_app {A B C D E F : Type*} [Category A] [Category B]
     [Category C] [Category D] [Category E] [Category F]
     {Tr : A ⥤ B} {Lr : A ⥤ C} {Rr : B ⥤ D} {Br : C ⥤ D} {Tl : B ⥤ E} {Rl : E ⥤ F} {Bl : D ⥤ F}
@@ -676,19 +521,13 @@ private theorem twoSquare_hpaste_of_app {A B C D E F : Type*} [Category A] [Cate
     TwoSquare.mk To Lr Rl Bo ((ego₁ ≫ ego₂) ≫ efo) =
       ((TwoSquare.mk Tr Lr Rr Br ((egr₁ ≫ egr₂) ≫ efr) ≫ₕ
         TwoSquare.mk Tl Rr Rl Bl ((egl₁ ≫ egl₂) ≫ efl)).whiskerTop cT).whiskerBottom cB := by
-  refine NatTrans.ext (funext fun M => ?_)
+  refine NatTrans.ext (funext fun M ↦ ?_)
   have hM := h M
   rw [← hd₀ M, ← hdr M, ← hdl (Tr.obj M)] at hM
   simpa [TwoSquare.hComp, TwoSquare.whiskerTop, TwoSquare.whiskerBottom,
     Category.assoc] using hM
 
-/-- **The component chase for horizontal pasting**, with every object and morphism a variable.
-
-Reading the chain from `A₁` to `A₈`: the two identifications of threefold iterated derived
-pullbacks are absorbed by the cocycle identity of Tag 0D5S at the head (`H₁`) and at the tail
-(`H₅`), the two cocycle identities for the inner squares' legs (`H₂`, `H₃`) move the transports
-of the squares' commutativity to the right, and `H₆` contracts the two transports into the
-transport along the commutativity of the rectangle. -/
+/-- The computation for horizontal pasting, for morphisms of a category. -/
 private theorem hpaste_chase {E : Type*} [Category E]
     {O₁ O₂ O₃ O₄ O₅ O₆ O₇ O₈ O₉ N₁ N₂ N₃ : E}
     {A₁ : O₁ ⟶ O₂} {A₂ : O₂ ⟶ O₃} {A₃ : O₃ ⟶ O₄} {A₄ : O₄ ⟶ O₅} {A₅ : O₅ ⟶ O₆}
@@ -720,26 +559,22 @@ theorem hcomp_square (sq₁ : g ≫ f = f' ≫ h) (sq₂ : g' ≫ f' = f'' ≫ h
     (g' ≫ g) ≫ f = f'' ≫ h' ≫ h := by
   simp only [Category.assoc, sq₁, reassoc_of% sq₂]
 
-/-- **The component identity behind the horizontal pasting of two derived pullback squares.**
-
-The comparison around the outer rectangle, at a complex, factors into the derived pullback along
-`f''` of the comparison for `h' ≫ h`, the lower square's comparison, the upper square's
-comparison pushed forward along `g'`, and the comparison for `g' ≫ g`.  The only inputs are the
-cocycle identity of Tag 0D5S at the three bracketings involved and the three transports. -/
+/-- At each object, the isomorphism of iterated derived pullbacks for a horizontal rectangle is the
+composite of the ones for the two squares. -/
 private theorem derivedPullbackSquare_hpaste_app (sq₁ : g ≫ f = f' ≫ h)
     (sq₂ : g' ≫ f' = f'' ≫ h') (sq : (g' ≫ g) ≫ f = f'' ≫ h' ≫ h)
     (M : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) :
     (derivedPullbackCompIsoCanonical f'' (h' ≫ h)).hom.app M ≫
-        eqToHom (congrArg (fun r : X'' ⟶ Y => (derivedPullback r).obj M) sq.symm) ≫
+        eqToHom (congrArg (fun r : X'' ⟶ Y ↦ (derivedPullback r).obj M) sq.symm) ≫
         (derivedPullbackCompIsoCanonical (g' ≫ g) f).inv.app M =
       (derivedPullback f'').map ((derivedPullbackCompIsoCanonical h' h).inv.app M) ≫
         (derivedPullbackCompIsoCanonical f'' h').hom.app ((derivedPullback h).obj M) ≫
-        eqToHom (congrArg (fun r : X'' ⟶ Y' =>
+        eqToHom (congrArg (fun r : X'' ⟶ Y' ↦
           (derivedPullback r).obj ((derivedPullback h).obj M)) sq₂.symm) ≫
         (derivedPullbackCompIsoCanonical g' f').inv.app ((derivedPullback h).obj M) ≫
         (derivedPullback g').map ((derivedPullbackCompIsoCanonical f' h).hom.app M) ≫
         (derivedPullback g').map
-          (eqToHom (congrArg (fun r : X' ⟶ Y => (derivedPullback r).obj M) sq₁.symm)) ≫
+          (eqToHom (congrArg (fun r : X' ⟶ Y ↦ (derivedPullback r).obj M) sq₁.symm)) ≫
         (derivedPullback g').map ((derivedPullbackCompIsoCanonical g f).inv.app M) ≫
         (derivedPullbackCompIsoCanonical g' g).hom.app ((derivedPullback f).obj M) :=
   hpaste_chase (compIsoCanonical_inv_map_comp_assoc f'' h' h M)
@@ -748,19 +583,13 @@ private theorem derivedPullbackSquare_hpaste_app (sq₁ : g ≫ f = f' ≫ h)
     (Iso.inv_hom_id_app (derivedPullbackCompIsoCanonical g' f') _)
     (compIsoCanonical_hom_app_congr_right g' sq₁.symm M)
     (compIsoCanonical_inv_map_comp_assoc g' g f M)
-    (eqToHom_derivedPullback_obj_trans (congrArg (fun r : X'' ⟶ Y' => r ≫ h) sq₂.symm)
-      (congrArg (fun r : X' ⟶ Y => g' ≫ r) sq₁.symm) sq.symm M)
+    (eqToHom_derivedPullback_obj_trans (congrArg (fun r : X'' ⟶ Y' ↦ r ≫ h) sq₂.symm)
+      (congrArg (fun r : X' ⟶ Y ↦ g' ≫ r) sq₁.symm) sq.symm M)
     (Iso.hom_inv_id_app (derivedPullbackCompIsoCanonical (g' ≫ g) f) M)
 
-/-- **Horizontal pasting of the comparisons of iterated derived pullbacks.**  For two
-horizontally composable commutative squares of ringed spaces, the comparison of the two iterated
-derived pullbacks around the outer rectangle is the horizontal composite of the comparisons for
-the two squares, whiskered at the top and at the bottom with the composition isomorphisms of Tag
-0D5S for `h' ≫ h` and for `g' ≫ g`.
-
-This is the geometric input to Tag 0ATM; the only ingredient is the cocycle identity
-`DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackCompIsoCanonical_assoc` of
-Tag 0D5S, applied to the three ways the rectangle's threefold composites can be bracketed. -/
+/-- For two horizontally composable commutative squares of ringed spaces, the isomorphism of
+iterated derived pullbacks for the rectangle is the horizontal composite of the ones for the
+squares. -/
 theorem derivedPullbackSquare_hpaste (sq₁ : g ≫ f = f' ≫ h) (sq₂ : g' ≫ f' = f'' ≫ h')
     (sq : (g' ≫ g) ≫ f = f'' ≫ h' ≫ h) :
     derivedPullbackSquare (g' ≫ g) f'' f (h' ≫ h) sq =
@@ -771,37 +600,28 @@ theorem derivedPullbackSquare_hpaste (sq₁ : g ≫ f = f' ≫ h) (sq₂ : g' �
   rw [derivedPullbackSquare_eq_mk (g' ≫ g) f'' f (h' ≫ h), derivedPullbackSquare_eq_mk g f' f h,
     derivedPullbackSquare_eq_mk g' f'' f' h']
   exact twoSquare_hpaste_of_app (derivedPullbackCompIsoCanonical f'' (h' ≫ h)).hom
-    (eqToIso (congrArg (fun q : X'' ⟶ Y => derivedPullback q) sq.symm)).hom
+    (eqToIso (congrArg (fun q : X'' ⟶ Y ↦ derivedPullback q) sq.symm)).hom
     (derivedPullbackCompIsoCanonical (g' ≫ g) f).inv
     (derivedPullbackCompIsoCanonical f' h).hom
-    (eqToIso (congrArg (fun q : X' ⟶ Y => derivedPullback q) sq₁.symm)).hom
+    (eqToIso (congrArg (fun q : X' ⟶ Y ↦ derivedPullback q) sq₁.symm)).hom
     (derivedPullbackCompIsoCanonical g f).inv
     (derivedPullbackCompIsoCanonical f'' h').hom
-    (eqToIso (congrArg (fun q : X'' ⟶ Y' => derivedPullback q) sq₂.symm)).hom
+    (eqToIso (congrArg (fun q : X'' ⟶ Y' ↦ derivedPullback q) sq₂.symm)).hom
     (derivedPullbackCompIsoCanonical g' f').inv
     (derivedPullbackCompIsoCanonical h' h).inv (derivedPullbackCompIsoCanonical g' g).hom
-    (fun M => eqToHom (congrArg (fun r : X'' ⟶ Y => (derivedPullback r).obj M) sq.symm))
-    (fun M => eqToIso_derivedPullback_hom_app sq.symm M)
-    (fun M => eqToHom (congrArg (fun r : X' ⟶ Y => (derivedPullback r).obj M) sq₁.symm))
-    (fun M => eqToIso_derivedPullback_hom_app sq₁.symm M)
-    (fun N => eqToHom (congrArg (fun r : X'' ⟶ Y' => (derivedPullback r).obj N) sq₂.symm))
-    (fun N => eqToIso_derivedPullback_hom_app sq₂.symm N)
+    (fun M ↦ eqToHom (congrArg (fun r : X'' ⟶ Y ↦ (derivedPullback r).obj M) sq.symm))
+    (fun M ↦ eqToIso_derivedPullback_hom_app sq.symm M)
+    (fun M ↦ eqToHom (congrArg (fun r : X' ⟶ Y ↦ (derivedPullback r).obj M) sq₁.symm))
+    (fun M ↦ eqToIso_derivedPullback_hom_app sq₁.symm M)
+    (fun N ↦ eqToHom (congrArg (fun r : X'' ⟶ Y' ↦ (derivedPullback r).obj N) sq₂.symm))
+    (fun N ↦ eqToIso_derivedPullback_hom_app sq₂.symm N)
     (derivedPullbackSquare_hpaste_app g' g f'' f' f h' h sq₁ sq₂ sq)
 
 /-! #### Horizontal pasting of the derived base change morphism -/
 
-/-- **Horizontal pasting of mates, with every functor and adjunction a variable.**
-
-If an outer 2-square is the horizontal composite of two inner ones whiskered at the top and at
-the bottom with comparisons `cT`, `cB` of the two composite legs, then its mate is the vertical
-composite of the two inner mates whiskered at the right and at the left with the same two
-comparisons.  This is `CategoryTheory.mateEquiv_vcomp` together with
-`mateEquiv_whiskerTopBottom`; no adjunction has to be traded for a composite, because horizontal
-composition shares the middle vertical leg rather than composing it.
-
-Kept on variables: run on the derived pullbacks and pushforwards of six ringed spaces at once,
-the rewrites confront the unifier with four total derived functors per step and do not
-terminate. -/
+/-- If a square of functors is the horizontal composite of two squares, up to transformations of the
+top and bottom edge, then its mate is the vertical composite of the mates, up to the same
+transformations. -/
 private theorem mate_twoSquare_hpaste {A B C D E F : Type*} [Category A] [Category B]
     [Category C] [Category D] [Category E] [Category F]
     {G₁ : A ⥤ C} {G₂ : C ⥤ E} {H₁ : B ⥤ D} {H₂ : D ⥤ F} {Go : A ⥤ E} {Ho : B ⥤ F}
@@ -816,13 +636,9 @@ private theorem mate_twoSquare_hpaste {A B C D E F : Type*} [Category A] [Catego
   rw [mateEquiv_whiskerTopBottom adj₁ adj₃ (Sr ≫ₕ Sl) cT cB,
     mateEquiv_vcomp adj₁ adj₂ adj₃ Sr Sl]
 
-/-- **Horizontal pasting of the derived base change morphisms of functors.**  For two
-horizontally composable commutative squares of ringed spaces, the derived base change 2-square of
-the outer rectangle is the vertical composite of the 2-squares of the two squares, whiskered with
-the composition isomorphisms of Tag 0D5S for derived pullback along `h' ≫ h` and along `g' ≫ g`.
-
-Stated for reuse: this is Tag 0ATM as an identity of morphisms of functors, so it carries the
-naturality of all four factors in the complex. -/
+/-- For two horizontally composable commutative squares of ringed spaces, the derived base change
+transformation of the rectangle is the composite of the ones of the squares, under the isomorphisms
+`Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*`. -/
 theorem derivedBaseChangeSquare_hpaste (sq₁ : g ≫ f = f' ≫ h) (sq₂ : g' ≫ f' = f'' ≫ h')
     (sq : (g' ≫ g) ≫ f = f'' ≫ h' ≫ h) :
     derivedBaseChangeSquare (g' ≫ g) f'' f (h' ≫ h) sq =
@@ -840,14 +656,9 @@ theorem derivedBaseChangeSquare_hpaste (sq₁ : g ≫ f = f' ≫ h) (sq₂ : g' 
     (derivedPullbackCompIsoCanonical h' h).inv (derivedPullbackCompIsoCanonical g' g).hom
     (derivedPullbackSquare_hpaste g' g f'' f' f h' h sq₁ sq₂ sq)
 
-/-- **Tag 0ATM.**  Derived base change for an outer rectangle is the composite of derived base
-change for its two constituent squares.
-
-For two horizontally composable commutative squares of ringed spaces, the composite of the
-inverse composition isomorphism of Tag 0D5S for `h' ≫ h`, the derived pullback along `h'` of the
-derived base change map of the right-hand square, the derived base change map of the left-hand
-square, and the derived pushforward along `f''` of the composition isomorphism of Tag 0D5S for
-`g' ≫ g`, is the derived base change map of the rectangle. -/
+/-- For two horizontally composable commutative squares of ringed spaces, the derived base change
+map of the rectangle is the composite of the ones of the right-hand and of the left-hand square. See
+[Stacks, Tag 0ATM]. -/
 @[stacks 0ATM]
 theorem derivedBaseChangeMap_comp_horizontal (sq₁ : g ≫ f = f' ≫ h)
     (sq₂ : g' ≫ f' = f'' ≫ h')

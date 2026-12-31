@@ -2,13 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/EssentiallySmallDerivedDualAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingHomEquivNaturality
 public import Preliminaries.CohomologyOnSites.Perfect.EssentiallySmallDerivedDual
 public import Preliminaries.CohomologyOnSites.Perfect.EssentiallySmallTensorPerfect
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryTargetNaturality
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -164,7 +166,7 @@ def smallModelKFlatTensorRightIso
           (smallModelDerivedEquivalence X).functor ≅
       DCAG.SheafOfModules.kFlatComplexQ X ⋙ (smallModelDerivedEquivalence X).functor ⋙
         (DCAG.SheafOfModules.derivedTensorBifunctor
-          (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X)).flip.obj
+          (AlgebraicGeometry.RingedSite.denseRestrictSmall X)).flip.obj
           ((smallModelDerivedEquivalence X).functor.obj (DerivedCategory.Q.obj L)) :=
   let R := DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexMod (smallTopology X)
     (equivSmallModel.{u} X.C).symm X.O
@@ -173,7 +175,7 @@ def smallModelKFlatTensorRightIso
     R.functor.mapDerivedCategoryFactors.symm
   let Lift : (DCAG.SheafOfModules.kFlatComplexes X).FullSubcategory ⥤
       (DCAG.SheafOfModules.kFlatComplexes
-        (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X)).FullSubcategory :=
+        (AlgebraicGeometry.RingedSite.denseRestrictSmall X)).FullSubcategory :=
     ObjectProperty.lift _ ((DCAG.SheafOfModules.kFlatComplexes X).ι ⋙ Φc) fun A =>
       DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.kFlat_reindexMod_map (smallTopology X)
         (equivSmallModel.{u} X.C).symm X.O A.obj A.2
@@ -181,7 +183,7 @@ def smallModelKFlatTensorRightIso
         (DCAG.SheafOfModules.Tensor.tensorComplex X.O).flip.obj L ⋙ Φc ≅
       (DCAG.SheafOfModules.kFlatComplexes X).ι ⋙ Φc ⋙
         (DCAG.SheafOfModules.Tensor.tensorComplex
-          (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O).flip.obj (Φc.obj L) :=
+          (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O).flip.obj (Φc.obj L) :=
     NatIso.ofComponents (fun A =>
       DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexModTensorComplexIso
         (smallTopology X) (equivSmallModel.{u} X.C).symm X.O A.obj L)
@@ -197,15 +199,15 @@ def smallModelKFlatTensorRightIso
       (DCAG.SheafOfModules.Tensor.tensorComplex X.O).flip.obj L) fac.symm ≪≫
     Functor.isoWhiskerRight e3 DerivedCategory.Q ≪≫
     (Functor.isoWhiskerLeft Lift (kFlatComplexQTensorRightIso
-      (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X) (Φc.obj L))).symm ≪≫
+      (AlgebraicGeometry.RingedSite.denseRestrictSmall X) (Φc.obj L))).symm ≪≫
     Functor.isoWhiskerRight (Functor.isoWhiskerLeft (DCAG.SheafOfModules.kFlatComplexes X).ι fac)
       ((DCAG.SheafOfModules.derivedTensorBifunctor
-        (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X)).flip.obj
+        (AlgebraicGeometry.RingedSite.denseRestrictSmall X)).flip.obj
           (DerivedCategory.Q.obj (Φc.obj L))) ≪≫
     Functor.isoWhiskerLeft (DCAG.SheafOfModules.kFlatComplexQ X ⋙
       (smallModelDerivedEquivalence X).functor)
       ((DCAG.SheafOfModules.derivedTensorBifunctor
-        (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X)).flip.mapIso (fac.app L))
+        (AlgebraicGeometry.RingedSite.denseRestrictSmall X)).flip.mapIso (fac.app L))
 
 /-- **Restriction to the small model commutes with the derived tensor product with a fixed
 object**, on the derived tensor bifunctor of Stacks 06YU: `Φ(M ⊗^𝐋 Q L) ≅ Φ M ⊗^𝐋 Φ(Q L)`,
@@ -218,7 +220,7 @@ def smallModelDerivedTensorBifunctorRightIso
         (smallModelDerivedEquivalence X).functor ≅
       (smallModelDerivedEquivalence X).functor ⋙
         (DCAG.SheafOfModules.derivedTensorBifunctor
-          (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X)).flip.obj
+          (AlgebraicGeometry.RingedSite.denseRestrictSmall X)).flip.obj
           ((smallModelDerivedEquivalence X).functor.obj (DerivedCategory.Q.obj L)) :=
   (Localization.whiskeringLeftFunctor' (DCAG.SheafOfModules.kFlatComplexQ X)
     (DCAG.SheafOfModules.kFlatComplexQuasiIso X) _).preimageIso
@@ -233,7 +235,7 @@ def smallModelDerivedTensorFlipIso
         (smallModelDerivedEquivalence X).functor ≅
       (smallModelDerivedEquivalence X).functor ⋙
         (DCAG.SheafOfModules.derivedTensorProductFunctor
-          (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X)).flip.obj
+          (AlgebraicGeometry.RingedSite.denseRestrictSmall X)).flip.obj
           ((smallModelDerivedEquivalence X).functor.obj K) :=
   let e := DerivedCategory.Q.objObjPreimageIso K
   Functor.isoWhiskerRight
@@ -243,17 +245,17 @@ def smallModelDerivedTensorFlipIso
     smallModelDerivedTensorBifunctorRightIso X (DerivedCategory.Q.objPreimage K) ≪≫
     Functor.isoWhiskerLeft _
       ((DCAG.SheafOfModules.derivedTensorBifunctor
-          (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X)).flip.mapIso
+          (AlgebraicGeometry.RingedSite.denseRestrictSmall X)).flip.mapIso
           ((smallModelDerivedEquivalence X).functor.mapIso e) ≪≫
         eqToIso (congrArg (fun T => T.flip.obj ((smallModelDerivedEquivalence X).functor.obj K))
           (DCAG.SheafOfModules.canonicalDerivedTensorProduct_tensor
-            (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X)).symm))
+            (AlgebraicGeometry.RingedSite.denseRestrictSmall X)).symm))
 
 /-- Restriction to the small model carries the structure sheaf `𝒪` in degree zero to the
 structure sheaf of the small model in degree zero. -/
 def smallModelDerivedEquivalenceStructureSheafIso :
     (smallModelDerivedEquivalence X).functor.obj (derivedStructureSheaf X) ≅
-      derivedStructureSheaf (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X) :=
+      derivedStructureSheaf (AlgebraicGeometry.RingedSite.denseRestrictSmall X) :=
   (smallModelModulesEquivalence X).functor.mapDerivedCategoryFactors.app _ ≪≫
     DerivedCategory.Q.mapIso
       ((HomologicalComplex.singleMapHomologicalComplex (smallModelModulesEquivalence X).functor

@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Adjunction.Whiskering
 public import Mathlib.Tactic.TFAE
 public import TriangulatedCategories.Defs
 public import TriangulatedCategories.Mates.Basic
+import TriangulatedCategories.Basic
 
 /-!
 # The calculus of mates for functors
@@ -230,7 +231,7 @@ theorem mate_eq_iff_unitSquare (adj : F ⊣ G) (adj' : F' ⊣ G')
 theorem unitSquare_iff_homLadder (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
     UnitSquare adj adj' α β ↔ HomLadder adj adj' α β := by
-  rw [unitSquare_iff_app, HomLadder]
+  rw [unitSquare_iff_app, homLadder_iff]
   constructor
   · intro h c d f
     rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, G'.map_comp,

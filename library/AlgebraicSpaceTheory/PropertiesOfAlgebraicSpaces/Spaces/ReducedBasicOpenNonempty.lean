@@ -2,24 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ReducedBasicOpenNonempty.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Properties
 
 /-!
-# The non-vanishing locus of a nonzero function on a reduced scheme
+# The nonvanishing locus of a function on a reduced scheme
 
-On a reduced scheme a global regular function whose non-vanishing locus is empty is zero, so
-a nonzero function has a nonempty non-vanishing locus. Mathlib has the two halves of this —
-`AlgebraicGeometry.eq_zero_of_basicOpen_eq_bot` and
-`TopologicalSpace.Opens.not_nonempty_iff_eq_bot` — but not the combination, which several
-files in the algebraic-spaces development need.
+## Main results
 
-This is a statement about schemes alone; it lives in `AlgebraicGeometry` rather than
-`AlgebraicGeometry.Space`, and in a module of its own so that the files needing it do not
-have to import each other's closures to get it.
+* `AlgebraicGeometry.nonempty_basicOpen_of_ne_zero`: a nonzero function on a reduced scheme has
+  nonempty nonvanishing locus.
 -/
 
 @[expose] public section
@@ -30,13 +26,11 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The non-vanishing locus of a nonzero global regular function on a reduced scheme is
-nonempty. -/
-public theorem nonempty_basicOpen_of_ne_zero (Y : Scheme.{u}) [IsReduced Y] {r : Γ(Y, ⊤)}
+/-- The nonvanishing locus of a nonzero function on a reduced scheme is nonempty.  This is a form of
+Mathlib's `AlgebraicGeometry.basicOpen_eq_bot_iff`. -/
+theorem nonempty_basicOpen_of_ne_zero (Y : Scheme.{u}) [IsReduced Y] {r : Γ(Y, ⊤)}
     (hr : r ≠ 0) : ((Y.basicOpen r : Y.Opens) : Set Y).Nonempty := by
   by_contra hn
   exact hr (eq_zero_of_basicOpen_eq_bot r ((Opens.not_nonempty_iff_eq_bot _).mp hn))
 
 end AlgebraicGeometry
-
-end

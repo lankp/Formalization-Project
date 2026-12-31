@@ -211,8 +211,10 @@ theorem preservesColimitsOfShape_iff [HasCoproducts.{w} C]
       IsZero Y) :
     (∀ J : Type w, PreservesColimitsOfShape (Discrete J) G) ↔
       ∀ A : C, IsCompactAb.{w} A → IsCompactAb.{w} (F.obj A) :=
-  preservesColimitsOfShape_iff_of_isStableUnderShift adj (P := compactObjectProperty.{w} C)
-    (fun _ hA ↦ hA) fun Y hY ↦ hgen Y fun _ hA g ↦ hY g hA
+  (preservesColimitsOfShape_iff_of_isStableUnderShift adj (P := compactObjectProperty.{w} C)
+    (fun _ hA ↦ compactObjectProperty_iff.1 hA) fun Y hY ↦ hgen Y fun _ hA g ↦
+      hY g (compactObjectProperty_iff.2 hA)).trans
+    (forall_congr' fun _ ↦ imp_congr_left compactObjectProperty_iff)
 
 end Pretriangulated
 
@@ -236,7 +238,8 @@ theorem preservesColimitsOfShape_iff_of_singlyCompactlyGenerated {C D : Type u�
     (∀ J : Type v, PreservesColimitsOfShape (Discrete J) G) ↔
       ∀ A : C, IsCompactAb.{v} A → IsCompactAb.{v} (F.obj A) :=
   preservesColimitsOfShape_iff adj fun _ h ↦
-    (compactObjects_isLocalizingGenerator hG₀).isZero_of_rightOrthogonal fun A g hA ↦ h A hA g
+    (compactObjects_isLocalizingGenerator hG₀).isZero_of_rightOrthogonal fun A g hA ↦
+      h A (compactObjects_iff.1 hA) g
 
 end Adjunction
 

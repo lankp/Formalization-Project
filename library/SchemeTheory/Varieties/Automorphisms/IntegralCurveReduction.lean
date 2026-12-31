@@ -6,36 +6,11 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import Mathlib.AlgebraicGeometry.Morphisms.Separated
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.AlgebraicGeometry.Properties
-public import Mathlib.Order.Cover
-public import Mathlib.RingTheory.KrullDimension.Field
-public import Mathlib.Topology.JacobsonSpace
-public import Mathlib.Topology.KrullDimension
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
-public import SchemeTheory.Varieties.Defs.Dimension.ClosedPoint
 public import SchemeTheory.Varieties.Defs.Dimension.ImmediateSpecialization
-public import Mathlib.Algebra.CharP.Frobenius
-public import Mathlib.Algebra.Polynomial.Roots
-public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Mathlib.FieldTheory.Finite.Extension
-public import Mathlib.RingTheory.FinitePresentation
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
-public import Mathlib.RingTheory.Jacobson.Ring
-public import Mathlib.RingTheory.KrullDimension.NonZeroDivisors
-public import Mathlib.RingTheory.Spectrum.Prime.Chevalley
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
-public import SchemeTheory.Varieties.Defs.Dimension.Components
-public import Preliminaries.CommutativeAlgebra.MinimalPrimes.Reduced
-public import SchemeTheory.Varieties.Defs.Dimension.NonemptyOpen
 
 /-!
 # Reducing a pointwise trivial endomorphism to integral curves

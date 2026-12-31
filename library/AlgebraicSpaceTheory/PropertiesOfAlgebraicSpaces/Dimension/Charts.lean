@@ -277,7 +277,8 @@ theorem exists_isClosedPt_and_ringKrullDim_stalk_eq (hX : IsDecentSpace B S hS X
   let e := schemePointsHomeomorph B S hS U
   obtain ⟨_, ⟨y, hy, rfl⟩, hx⟩ := dense_iff_inter_open.1
     (dense_iff_closure_eq.2 (closure_closedPoints (X := Pts X))) _
-    (isOpenMap_pointsMap_of_etale B S hS X.2 U a ha _ (hV.preimage e.continuous))
+    (AlgebraicGeometry.Space.isOpenMap_pointsMap_of_presheafEtale B S hS a ha _
+      (hV.preimage e.continuous))
     ⟨_, e.symm η, by simpa using hVη, rfl⟩
   have hu : ChartPoint B S hS U a (e y) _ := chartPoint_pointsToScheme B S hS U a y
   have huZ : e y ∈ Z := huniq hy _ (irreducibleComponent_mem_irreducibleComponents (e y))
@@ -293,8 +294,8 @@ theorem exists_isClosedPt_and_ringKrullDim_stalk_eq (hX : IsDecentSpace B S hS X
 theorem isDecentSpace_and_isLocallyOfFiniteType (hf : IsFinitePresentation B S hS f.hom) :
     IsDecentSpace B S hS X.1 ∧ IsLocallyOfFiniteType B S hS f.hom := by
   refine ⟨isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2
-    (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.2
-      (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal
+    (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS X.2
+      (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS
         (fieldObject hS hk σ) (inferInstanceAs (IsAffine (Spec (.of k))))) hf.2.2),
     isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1⟩
 

@@ -2,38 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/DerivedPullbackMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComplexCoherence
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.TensorProductCompatibility
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
-public import Preliminaries.CohomologyOfSheaves.KFlat.PullbackFromTheStalkCriterion
-public import Preliminaries.CohomologyOnSites.Monoidal.DerivedCategory
-public import Preliminaries.ModulesOnSites.Sheaf.PullbackSheafTensorMonoidal
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatComputedMonoidal
+public import Preliminaries.CohomologyOfSheaves.KFlat.PullbackOnRingedSpaces
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatMonoidalFunctor
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.MapDerivedCategoryMonoidal
 
 /-!
-# Derived pullback is a monoidal functor
+# The monoidal structure of the derived pullback for K-flat tensor products
 
-Let `f : X ⟶ Y` be a morphism of ringed spaces. The derived pullback
-`Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` is a strong monoidal functor for the derived tensor products of
-[Stacks, Tag 0FPT] on each side, with tensorator the comparison of [Stacks, Tag 079U]. On K-flat
-complexes `Lf^*` is the degreewise pullback, which is monoidal ([Stacks, Tag 01CD]) and preserves
-K-flatness.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. The derived pullback
+`Lf^* : D(O_Y) ⥤ D(O_X)` is a monoidal functor for the derived tensor products defined by K-flat
+complexes. On K-flat complexes it is the degreewise pullback, with its comparison
+`f^*(A ⊗ B) ≅ f^* A ⊗ f^* B`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedPullbackMonoidal.kFlatComparison`: on K-flat complexes the derived
+* `DCAG.Cohomology.DerivedPullbackMonoidal.kFlatComparison`: on K-flat complexes, the derived
   pullback is the degreewise pullback.
-* `DCAG.Cohomology.DerivedPullbackMonoidal.derivedPullbackMonoidal`: the strong monoidal
-  structure on `Lf^*`.
+* `DCAG.Cohomology.DerivedPullbackMonoidal.derivedPullbackMonoidal`: the monoidal structure.
 
 ## References
 
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
-* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 * [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
 -/
 
@@ -58,32 +52,32 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 attribute [local instance] DCAG.Cohomology.DerivedPullbackTensor.monoidalModules
 
-/-- The symmetric monoidal structure on sheaves of `𝒪_Z`-modules given by the sheaf tensor
-product. -/
+/-- The symmetric monoidal structure on sheaves of `O_Z`-modules given by the sheaf tensor product.
+-/
 @[instance_reducible] local instance symmetricModules (Z : RingedSpace.{u, u}) :
     SymmetricCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) :=
   SheafOfModules.symmetricCategorySheafTensor Z.sheaf
 
-/-- The sheaf tensor product of sheaves of `𝒪_Z`-modules is additive in each variable. -/
+/-- The sheaf tensor product of sheaves of `O_Z`-modules is additive in each variable. -/
 local instance monoidalPreadditiveModules (Z : RingedSpace.{u, u}) :
     MonoidalPreadditive (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) :=
   SheafOfModules.monoidalPreadditiveSheafTensor Z.sheaf
 
-/-- The closed monoidal structure on sheaves of `𝒪_Z`-modules for the sheaf tensor product. -/
+/-- The closed monoidal structure on sheaves of `O_Z`-modules for the sheaf tensor product. -/
 @[instance_reducible] local instance monoidalClosedModules (Z : RingedSpace.{u, u}) :
     MonoidalClosed (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) :=
   SheafOfModules.monoidalClosedSheafTensor Z.sheaf
 
-/-- Any two `ℤ`-graded objects in sheaves of `𝒪_Z`-modules have a tensor product. -/
+/-- Any two `ℤ`-graded objects in sheaves of `O_Z`-modules have a tensor product. -/
 local instance hasTensorModules (Z : RingedSpace.{u, u}) :
     ∀ A B : GradedObject ℤ (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z),
       GradedObject.HasTensor A B :=
-  fun _ _ => inferInstance
+  fun _ _ ↦ inferInstance
 
 attribute [local instance] DCAG.Cohomology.DerivedPullbackTensor.monoidalComplexes
 
-/-- The symmetric monoidal structure on cochain complexes of sheaves of `𝒪_Z`-modules induced
-by the sheaf tensor product. -/
+/-- The symmetric monoidal structure on cochain complexes of sheaves of `O_Z`-modules induced by the
+sheaf tensor product. -/
 @[instance_reducible] local instance symmetricComplexes (Z : RingedSpace.{u, u}) :
     SymmetricCategory
       (CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :=
@@ -92,12 +86,14 @@ by the sheaf tensor product. -/
 attribute [local instance]
   DCAG.Cohomology.DerivedPullbackTensor.modulePullback_preservesAntidiagonalCoproducts
 
-/-- The model of `D(𝒪_Y)`, at the spelling of the derived tensor products. -/
+/-- The derived category of `O_Y`-modules, for the category of modules used by the tensor
+product. -/
 local instance hasDerivedCategoryY :
     HasDerivedCategory.{w'} (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) :=
   inferInstanceAs (HasDerivedCategory.{w'} (SheafOfModules.{u} (structureSheafRing Y)))
 
-/-- The model of `D(𝒪_X)`, at the spelling of the derived tensor products. -/
+/-- The derived category of `O_X`-modules, for the category of modules used by the tensor
+product. -/
 local instance hasDerivedCategoryX :
     HasDerivedCategory.{w} (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules X) :=
   inferInstanceAs (HasDerivedCategory.{w} (SheafOfModules.{u} (structureSheafRing X)))
@@ -114,29 +110,26 @@ theorem kFlat_pullback
       (((DCAG.KFlat.modulePullback f).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) :=
   DCAG.SheafOfModules.KFlatPullback.kFlat_modulePullback f K hK
 
-/-- **On K-flat complexes the derived pullback is the degreewise pullback**, as an isomorphism of
-functors on the K-flat objects of the homotopy category. -/
+/-- On the K-flat objects of the homotopy category, the derived pullback is isomorphic to the
+degreewise pullback. -/
 def kFlatComparison :
     kFlatQ (curriedTensor (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) ⋙
         DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f ≅
-      Functor.kFlatLift (DCAG.KFlat.modulePullback f) (kFlat_pullback f) ⋙
+      CochainComplex.KFlatMonoidal.kFlatLift (DCAG.KFlat.modulePullback f) (kFlat_pullback f) ⋙
         kFlatQ (curriedTensor (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules X)) :=
   NatIso.ofComponents
-    (fun P => @asIso _ _ _ _
+    (fun P ↦ @asIso _ _ _ _
       ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f).app P.obj)
       (by
         obtain ⟨⟨K⟩, hK⟩ := P
         exact DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_kFlat
           f K hK))
-    (fun g =>
+    (fun g ↦
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f).naturality
         g.hom)
 
-/-- **Derived pullback is a monoidal functor** ([Stacks, Tag 079U] with its coherence): for a
-morphism of ringed spaces `f : X ⟶ Y`, `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` is strong monoidal for the
-derived tensor products `CochainComplex.KFlatMonoidal.derivedMonoidal` of [Stacks, Tag 0FPT], at
-any models of the two derived categories. On K-flat complexes its tensorator is the degreewise
-comparison of [Stacks, Tag 01CD]. -/
+/-- The derived pullback `Lf^* : D(O_Y) ⥤ D(O_X)` is a monoidal functor for the derived tensor
+products `CochainComplex.KFlatMonoidal.derivedMonoidal`. See [Stacks, Tag 079U]. -/
 @[instance_reducible]
 def derivedPullbackMonoidal :
     @Functor.Monoidal _ _
@@ -147,7 +140,8 @@ def derivedPullbackMonoidal :
         (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules X)
         (DCAG.SheafOfModules.DerivedMonoidal.exists_kFlat_resolution X.sheaf))
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f) :=
-  Functor.kFlatComputedMonoidal (DCAG.KFlat.modulePullback f) (kFlat_pullback f)
+  CochainComplex.KFlatMonoidal.derivedFunctorMonoidal (DCAG.KFlat.modulePullback f)
+    (kFlat_pullback f)
     (DCAG.SheafOfModules.DerivedMonoidal.exists_kFlat_resolution Y.sheaf)
     (DCAG.SheafOfModules.DerivedMonoidal.exists_kFlat_resolution X.sheaf)
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f) (kFlatComparison f)

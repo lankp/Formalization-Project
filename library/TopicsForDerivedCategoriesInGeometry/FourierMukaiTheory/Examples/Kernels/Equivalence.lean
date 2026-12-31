@@ -3,6 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.FourierMukaiKernel
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.RepresentativeIndependence
 import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.AdjointPair
@@ -48,8 +53,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
@@ -86,14 +89,15 @@ theorem isRelPerfOver_rightAdjointKernel_of_isFourierMukaiKernel (hS' : IsNoethe
     hf₂ K hK.dbCoh.2 hK₂ (DCAG.BaseChange.isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂)
     adjZ
   obtain ⟨adj⟩ := hadj (qcTransform f₁ f₂ hS' hf₁ hf₂ K) (qcSymmTransform f₁ f₂ hS' hf₁ hf₂ Kr)
-    (Iso.refl _) (Iso.refl _)
+    (BaseChange.transformCompιIso _ _ _ _ _) (BaseChange.transformCompιIso _ _ _ _ _)
   have hF : (qcTransform f₁ f₂ hS' hf₁ hf₂ K).IsEquivalence :=
     (hK.isEquivalenceOn_dqc hS' hf₁ hf₂).2
   have := adj.isEquivalence_right_of_isEquivalence_left
   -- the right adjoint is the transform from `Y₂` to `Y₁` with kernel `σ^*K^r`
   have hG : IsEquivalenceOn (Dqc Y₂) (Dqc Y₁) (transformOver f₂ f₁ ((pull σ.hom).obj Kr.obj)) :=
     Openness.isEquivalenceOn_dqc_of_iso (qcSymmTransform f₁ f₂ hS' hf₁ hf₂ Kr)
-      (Functor.isoWhiskerLeft (Dqc Y₂).ι (spanTransformIsoTransformOverSymm f₁ f₂ Kr.obj).symm)
+      (BaseChange.transformCompιIso _ _ _ _ _ ≪≫
+        Functor.isoWhiskerLeft (Dqc Y₂).ι (spanTransformIsoTransformOverSymm f₁ f₂ Kr.obj).symm)
   have h := Invariance.isRelPerfOverSnd_of_isEquivalenceOn_dqc f₂ f₁ hS' hY₂ hY₁ hf₂
     (BaseChange.dminusCoh_of_isPseudoCoherent hV
       (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS σ.hom _ Kr.property)

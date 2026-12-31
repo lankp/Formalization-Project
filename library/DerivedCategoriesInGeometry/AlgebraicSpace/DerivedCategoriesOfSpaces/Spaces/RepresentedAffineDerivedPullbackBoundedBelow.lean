@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffineDerivedPullbackBoundedBelow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.LocallyBoundedBelow
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedPushforward
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtalePushforwardStructureFiniteTorDimension
@@ -15,22 +16,22 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import Preliminaries.CohomologyOnSites.TorAmplitude.BoundedBelowTensor
 
 /-!
-# Derived pullback along a morphism of affines of finite Tor dimension preserves boundedness below
+# The derived pullback along a morphism of affine schemes of finite Tor dimension
 
-Let `g : U' ⟶ U` be a morphism of affine objects of the big fppf site, with rings `R ⟶ R'`.
-If `R'` has finite Tor dimension over `R`, then `Lg^*K` is bounded below for every bounded below
-`K ∈ D_QCoh(𝒪_U)`: by the projection formula (Stacks 08IN) `Rg_*Lg^*K ≅ Rg_*𝒪_{U'} ⊗^L K`, which
-is bounded below because `Rg_*𝒪_{U'}` has finite Tor dimension, and `Rg_*` reflects the vanishing
-of the cohomology sheaves of objects of `D_QCoh(𝒪_{U'})` (`Rg_*Φ_{R'}M ≅ Φ_R(M|_R)`).
+Let `g : U' ⟶ U` be a morphism of affine schemes such that the ring of `U'` has finite Tor dimension
+over that of `U`. For `K` bounded below, `Rg_* Lg^* K ≅ Rg_* 𝒪_{U'} ⊗^L K` is bounded below, and
+hence so is `Lg^* K`.
 
 ## Main results
 
-* `isZero_homology_of_isZero_homology_derivedModulePushforward_representedSpaceMap`: for
-  `F ∈ D_QCoh(𝒪_{U'})`, if `H^i(Rg_*F) = 0` then `H^i(F) = 0`.
-* `isBoundedBelow_of_isBoundedBelow_smallEtaleModelDerivedEquivalence_functor_obj`: the derived
-  equivalence with the small étale model reflects boundedness below.
-* `isBoundedBelow_smallEtaleDerivedModulePullback_representedSpaceMap`: `Lg^*K` is bounded below
-  for every bounded below `K ∈ D_QCoh(𝒪_U)` when `R'` has finite Tor dimension over `R`.
+* `isZero_homology_of_isZero_homology_derivedModulePushforward_representedSpaceMap`: if `H^i(Rg_* F)
+  = 0`, then `H^i(F) = 0`.
+* `isBoundedBelow_smallEtaleDerivedModulePullback_representedSpaceMap`: if `K` is bounded below,
+  then so is `Lg^* K`.
+
+## References
+
+* [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
 -/
 
 /- Instances that come into scope here only through the base versions of imported modules,
@@ -43,9 +44,6 @@ open CategoryTheory CategoryTheory.Limits
 open DCAG.Cohomology.DerivedPushforward (derivedPushforward)
 
 universe u
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -61,15 +59,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {U' U : BigF
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] [IsAffine ((BigFppfOver.toScheme B S hS).obj U')]
   (g : U' ⟶ U)
 
-/-- The morphism of spaces represented by a morphism of affine objects is affine. -/
-private theorem isAffineHom_representedSpaceMap :
-    IsAffineHom B S hS (representedSpaceMap B S hS g).hom :=
-  isAffineHom_of_isAffineSpace B S hS _ (isAffineSpace_yoneda B S hS U' inferInstance)
-    (isAffineSpace_yoneda B S hS U inferInstance)
-
-/-- **`Rg_*` reflects the vanishing of cohomology sheaves on `D_QCoh` along a morphism of affine
-representables.** For `F ∈ D_QCoh(𝒪_{U'})`, if `H^i(Rg_*F) = 0` then `H^i(F) = 0`:
-`F ≅ Φ_{R'}M` and `Rg_*Φ_{R'}M ≅ Φ_R(M|_R)`. -/
+/-- Let `g : U' ⟶ U` be a morphism of affine schemes and `F` in `D_QCoh(𝒪_{U'})`. If `H^i(Rg_* F) =
+0`, then `H^i(F) = 0`. -/
 theorem isZero_homology_of_isZero_homology_derivedModulePushforward_representedSpaceMap
     (F : DerivedCategory (Modules.{u, u} B S hS (yoneda.obj U')
       (isAlgebraicSpace_yoneda B S hS U')))
@@ -105,8 +96,8 @@ theorem isZero_homology_of_isZero_homology_derivedModulePushforward_representedS
     rwa [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_zero]
   exact (isZero_homology_iff_representedAffineDerivedSections U' F hF i).2 h₄
 
-/-- **The derived equivalence with the model reflects boundedness below**: it commutes with the
-cohomology sheaves and the equivalence of module categories reflects zero objects. -/
+/-- An object of `D(𝒪_X)` is bounded below if its image in the derived category of the small model
+of the étale site is. -/
 theorem isBoundedBelow_of_isBoundedBelow_smallEtaleModelDerivedEquivalence_functor_obj
     (X : AlgebraicSpaces B S hS)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
@@ -120,9 +111,8 @@ theorem isBoundedBelow_of_isBoundedBelow_smallEtaleModelDerivedEquivalence_funct
   exact (((smallEtaleModelModulesEquivalence B S hS X).inverse.map_isZero h)).of_iso
     ((smallEtaleModelModulesEquivalence B S hS X).unitIso.app _)
 
-/-- **Derived pullback along a morphism of affines of finite Tor dimension preserves boundedness
-below.** For `g : U' ⟶ U` a morphism of affine objects with rings `R ⟶ R'` of finite Tor
-dimension and `K ∈ D_QCoh(𝒪_U)` bounded below, `Lg^*K` is bounded below. -/
+/-- Let `g : U' ⟶ U` be a morphism of affine schemes whose ring map has finite Tor dimension, and
+`K` in `D_QCoh(𝒪_U)` bounded below. Then `Lg^* K` is bounded below. -/
 theorem isBoundedBelow_smallEtaleDerivedModulePullback_representedSpaceMap
     (hR : HasFiniteTorDimensionRingHom (representedAffineCommRingCatHom B S hS g).hom)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS

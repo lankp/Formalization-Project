@@ -2,35 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedFunctorLongExactVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.DerivedCategories.DerivedFunctorLongExact
 
 /-!
-# Vanishing and isomorphism criteria from the long exact sequence of right derived functors
+# Vanishing from the long exact sequence of right derived functors
 
-Let `0 → K → F → H → 0` be a sequence of additive functors which is short exact on injective
-objects. Its long exact sequence of right derived functors
-(`CategoryTheory.longExact_rightDerived_of_shortExact_on_injectives`) gives, at a fixed object
-`X`:
-
-* if all `Rⁿ K (X)` vanish, every `Rⁿ q : Rⁿ F (X) ⟶ Rⁿ H (X)` is an isomorphism;
-* if all `Rⁿ F (X)` and all `Rⁿ H (X)` vanish, so do all `Rⁿ K (X)`.
+Let `F ⟶ G ⟶ H` be a sequence of additive functors that is short exact on injective objects.
 
 ## Main results
 
-In a single degree, for a short complex `F ⟶ G ⟶ H` short exact on injective objects:
-
-* `CategoryTheory.isZero_rightDerived_succ_of_epi`: `Rⁿ⁺¹F(X) = 0` when `Rⁿ⁺¹G(X) = 0` and
+* `CategoryTheory.isZero_rightDerived_succ_of_epi`: `Rⁿ⁺¹F(X) = 0` if `Rⁿ⁺¹G(X) = 0` and
   `RⁿG(X) ⟶ RⁿH(X)` is an epimorphism.
-* `CategoryTheory.isZero_rightDerived_of_isZero_of_isZero`: `RⁿG(X) = 0` when
-  `RⁿF(X) = 0 = RⁿH(X)`.
-
-These degreewise forms are what dimension-shifting and Mayer–Vietoris arguments read off, the
-typical instance being the Mayer–Vietoris sequence of global sections of an elementary
-distinguished square, which is short exact on injective modules (Stacks 08GW).
+* `CategoryTheory.isZero_rightDerived_of_isZero_of_isZero`: `RⁿG(X) = 0` if `RⁿF(X) = 0` and
+  `RⁿH(X) = 0`.
 
 ## References
 
@@ -56,10 +45,8 @@ variable {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
 
 include hinj
 
-/-- **Dimension shifting along a short complex of functors.**  Let `F ⟶ G ⟶ H` be a short
-complex of additive functors which is short exact on injective objects.  If `Rⁿ⁺¹G(X) = 0` and
-`RⁿG(X) ⟶ RⁿH(X)` is an epimorphism, then `Rⁿ⁺¹F(X) = 0`: in the long exact sequence the
-connecting map `RⁿH(X) ⟶ Rⁿ⁺¹F(X)` is then both zero and onto. -/
+/-- Let `F ⟶ G ⟶ H` be short exact on injective objects. If `Rⁿ⁺¹G(X) = 0` and `RⁿG(X) ⟶ RⁿH(X)` is
+an epimorphism, then `Rⁿ⁺¹F(X) = 0`. -/
 theorem isZero_rightDerived_succ_of_epi (X : A) (n : ℕ)
     (hG : IsZero ((G.rightDerived (n + 1)).obj X))
     (hq : Epi ((NatTrans.rightDerived q n).app X)) :
@@ -72,8 +59,8 @@ theorem isZero_rightDerived_succ_of_epi (X : A) (n : ℕ)
       exact hE.toIsComplex.zero 1)
   exact h3.isZero_X₂ hδ (hG.eq_of_tgt _ _)
 
-/-- **The middle term of a short complex of functors.**  If `F ⟶ G ⟶ H` is short exact on
-injective objects and `RⁿF(X) = 0 = RⁿH(X)`, then `RⁿG(X) = 0`. -/
+/-- Let `F ⟶ G ⟶ H` be short exact on injective objects. If `RⁿF(X) = 0` and `RⁿH(X) = 0`, then
+`RⁿG(X) = 0`. -/
 theorem isZero_rightDerived_of_isZero_of_isZero (X : A) (n : ℕ)
     (hF : IsZero ((F.rightDerived n).obj X)) (hH : IsZero ((H.rightDerived n).obj X)) :
     IsZero ((G.rightDerived n).obj X) := by

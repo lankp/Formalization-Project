@@ -2,54 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/CohenMacaulay/FlatLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PropertiesOfSchemes.Stalk
-public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
-public import SchemeTheory.MoreOnFlatness.PureModules.FlatLocus
-public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationPullback
 public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocus
+public import Preliminaries.SheavesOfModules.AmplePowers.ModuleStalk
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationPullback
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.Topology.Sober.Defs
+public import SchemeTheory.MoreOnFlatness.PureModules.FlatLocus
+public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Openness of the flat locus
 
-For a morphism of schemes locally of finite presentation and a finitely presented
-quasi-coherent module on its source, the locus where the module is flat over the target is
-open.
-
 ## Main results
 
-* `AlgebraicGeometry.isOpen_setOf_flatOverAt` proves openness of the relative flat locus.
-* `AlgebraicGeometry.flatOverAt_iff_of_iso`, its global form
-  `AlgebraicGeometry.isFlatOver_iff_of_iso`, and
-  `AlgebraicGeometry.flatOverAt_iff_flat_sectionsStalk`
-  are the comparisons relative flatness at a point is reduced through, and
-  `AlgebraicGeometry.germ_spec_comp_stalkMap` identifies the ring map that the second one is
-  flatness over. They are stated publicly because the finite type version of this theorem
-  (Stacks 05IK) reduces to the affine case through exactly the same chain.
-* `AlgebraicGeometry.moduleStalkLinearEquiv` turns an isomorphism of sheaves of modules into a
-  linear equivalence of stalks, over the stalk of the structure sheaf. It is what
-  `AlgebraicGeometry.flatOverAt_iff_of_iso` is proved from, and it is public because the same
-  equivalence transports finite presentation of a stalk, which is how the dévissage transfer
-  lemmas of Stacks 057T compare the three stalks of an elementary dévissage.
-
-## Implementation notes
-
-Flatness over the target at a point is expressed by `AlgebraicGeometry.IsFlatOverAt`, the
-stalkwise definition. The proof is local: over an affine open `U` of the target and an affine
-open `V` of the source mapping into it, the stalk of the module is a localization of a finitely
-presented module over `Γ(X, V)`, and the ring-theoretic openness statement
-`Module.isOpen_setOf_flat_localizedModule_atPrime` applies. Transporting that back needs the
-compatibility of relative flatness with an isomorphism of modules and with restriction along an
-open immersion; the former is proved here and the latter is
-`AlgebraicGeometry.isFlatOverAt_restrict_iff`.
+* `AlgebraicGeometry.isOpen_setOf_flatOverAt`: let `f : X ⟶ S` be locally of finite presentation and
+  `F` a finitely presented quasi-coherent `𝒪_X`-module.  Then the set of points at which `F` is flat
+  over `S` is open.
+* `AlgebraicGeometry.flatOverAt_iff_of_iso`, `AlgebraicGeometry.isFlatOver_iff_of_iso`: flatness
+  over `S` is invariant under isomorphisms of modules.
+* `AlgebraicGeometry.flatOverAt_iff_flat_sectionsStalk`: `F` is flat over `S` at `x` if and only if
+  its stalk is flat over the sections of `𝒪_S` on an affine open neighbourhood of `f x`.
 
 ## References
 
@@ -67,61 +46,8 @@ namespace AlgebraicGeometry
 
 noncomputable section
 
-/-- The map of stalks induced by a morphism of sheaves of modules. -/
-def moduleStalkMap
-    {X : Scheme.{u}} {F G : X.Modules} (α : F ⟶ G) (x : X) :
-    F.presheaf.stalk x ⟶ G.presheaf.stalk x :=
-  (TopCat.Presheaf.stalkFunctor Ab x).map α.mapPresheaf
-
-/-- The induced map of stalks is semilinear over the stalk of the structure sheaf. -/
-theorem moduleStalkMap_smul
-    {X : Scheme.{u}} (F G : X.Modules) (α : F ⟶ G) (x : X)
-    (a : X.presheaf.stalk x) (m : F.presheaf.stalk x) :
-    moduleStalkMap α x (a • m) = a • moduleStalkMap α x m := by
-  obtain ⟨U, hxU, r, rfl⟩ := X.presheaf.exists_germ_eq a
-  obtain ⟨V, hxV, s, rfl⟩ := F.presheaf.exists_germ_eq m
-  let W : X.Opens := U ⊓ V
-  have hxW : x ∈ W := ⟨hxU, hxV⟩
-  let rW : Γ(X, W) := X.presheaf.map (homOfLE inf_le_left).op r
-  let sW : Γ(F, W) := F.presheaf.map (homOfLE inf_le_right).op s
-  rw [← X.presheaf.germ_res_apply (homOfLE inf_le_left) x hxW r,
-    ← F.presheaf.germ_res_apply (homOfLE inf_le_right) x hxW s]
-  have hF : X.presheaf.germ W x hxW rW • F.presheaf.germ W x hxW sW =
-      F.presheaf.germ W x hxW (rW • sW) :=
-    (PresheafOfModules.germ_smul F.val x W hxW rW sW).symm
-  have hnat (t : Γ(F, W)) :
-      moduleStalkMap α x (F.presheaf.germ W x hxW t) =
-        G.presheaf.germ W x hxW (α.app W t) :=
-    TopCat.Presheaf.stalkFunctor_map_germ_apply W x hxW α.mapPresheaf t
-  rw [hF, hnat, α.app_smul]
-  have hG : G.presheaf.germ W x hxW (rW • α.app W sW) =
-      X.presheaf.germ W x hxW rW • G.presheaf.germ W x hxW (α.app W sW) :=
-    PresheafOfModules.germ_smul G.val x W hxW rW (α.app W sW)
-  rw [hG, hnat]
-
-/-- The induced map of stalks as a linear map. -/
-def moduleStalkLinearMap
-    {X : Scheme.{u}} {F G : X.Modules} (α : F ⟶ G) (x : X) :
-    F.presheaf.stalk x →ₗ[X.presheaf.stalk x] G.presheaf.stalk x where
-  toFun := moduleStalkMap α x
-  map_add' := (moduleStalkMap α x).hom.map_add
-  map_smul' := moduleStalkMap_smul F G α x
-
-/-- An isomorphism of sheaves of modules induces a linear equivalence on stalks. -/
-def moduleStalkLinearEquiv
-    {X : Scheme.{u}} {F G : X.Modules} (e : F ≅ G) (x : X) :
-    F.presheaf.stalk x ≃ₗ[X.presheaf.stalk x] G.presheaf.stalk x := by
-  have : IsIso e.hom.mapPresheaf := by
-    change IsIso ((Scheme.Modules.toPresheaf X).map e.hom)
-    infer_instance
-  have : IsIso (moduleStalkMap e.hom x) := by
-    change IsIso ((TopCat.Presheaf.stalkFunctor Ab x).map e.hom.mapPresheaf)
-    infer_instance
-  exact LinearEquiv.ofBijective (moduleStalkLinearMap e.hom x)
-    (ConcreteCategory.bijective_of_isIso (moduleStalkMap e.hom x))
-
-/-- Flatness over `R` of a module over `A`, with scalars restricted along `g : R →+* A`, is
-invariant under a linear equivalence over `A`. -/
+/-- Let `g : R → A` be a ring homomorphism.  Flatness over `R` is invariant under isomorphisms of
+`A`-modules. -/
 private theorem flat_compHom_iff_of_linearEquiv
     {R A M N : Type*} [CommRing R] [CommRing A] [AddCommGroup M] [AddCommGroup N]
     [Module A M] [Module A N] (g : R →+* A) (e : M ≃ₗ[A] N) :
@@ -130,26 +56,26 @@ private theorem flat_compHom_iff_of_linearEquiv
   let _ := g.toAlgebra
   let _ := Module.compHom M g
   let _ := Module.compHom N g
-  have : IsScalarTower R A M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have : IsScalarTower R A N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  have : IsScalarTower R A M := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  have : IsScalarTower R A N := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   exact Module.Flat.equiv_iff (e.restrictScalars R)
 
-/-- Relative flatness at a point is invariant under an isomorphism of modules. -/
+/-- Flatness over `S` at a point is invariant under isomorphisms of modules. -/
 theorem flatOverAt_iff_of_iso
     {X S : Scheme.{u}} (f : X ⟶ S) {F G : X.Modules}
     (e : F ≅ G) (x : X) :
     IsFlatOverAt f.toLRSHom.toShHom F x ↔
-      IsFlatOverAt f.toLRSHom.toShHom G x := by
-  exact flat_compHom_iff_of_linearEquiv (M := F.presheaf.stalk x) (N := G.presheaf.stalk x)
-    (f.stalkMap x).hom (moduleStalkLinearEquiv e x)
+      IsFlatOverAt f.toLRSHom.toShHom G x :=
+  flat_compHom_iff_of_linearEquiv (M := F.presheaf.stalk x) (N := G.presheaf.stalk x)
+    (f.stalkMap x).hom (DCAG.ModuleStalk.equivOfIso e x)
 
-/-- Relative flatness is invariant under an isomorphism of modules. -/
+/-- Flatness over `S` is invariant under isomorphisms of modules. -/
 theorem isFlatOver_iff_of_iso {X S : Scheme.{u}} (f : X ⟶ S) {F G : X.Modules} (e : F ≅ G) :
     IsFlatOver f.toLRSHom.toShHom F ↔ IsFlatOver f.toLRSHom.toShHom G :=
   forall_congr' (flatOverAt_iff_of_iso f e)
 
-/-- Relative flatness at a point is flatness of the stalk over the sections of an affine open
-neighbourhood of the image point. -/
+/-- Let `U` be an affine open of `S` with `f x ∈ U`.  Then `F` is flat over `S` at `x` if and only
+if the stalk of `F` at `x` is flat over `Γ(S, U)`. -/
 theorem flatOverAt_iff_flat_sectionsStalk
     {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules)
     {U : S.Opens} (hU : IsAffineOpen U) (x : X) (hx : f x ∈ U) :
@@ -166,7 +92,7 @@ theorem flatOverAt_iff_flat_sectionsStalk
       Module.Flat Γ(S, U) (F.presheaf.stalk x) := by
   let _ : Algebra Γ(S, U) (S.presheaf.stalk (f x)) :=
     S.presheaf.algebra_section_stalk ⟨f x, hx⟩
-  let _ : IsLocalization (hU.primeIdealOf ⟨f x, hx⟩).asIdeal.primeCompl
+  have : IsLocalization (hU.primeIdealOf ⟨f x, hx⟩).asIdeal.primeCompl
       (S.presheaf.stalk (f x)) := hU.isLocalization_stalk ⟨f x, hx⟩
   let M : PresheafOfModules.{u}
     (X.presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u}) := F.val
@@ -177,13 +103,12 @@ theorem flatOverAt_iff_flat_sectionsStalk
     Module.compHom _ (f.stalkMap x).hom
   let _ : Module Γ(S, U) (F.presheaf.stalk x) :=
     Module.compHom _ (S.presheaf.germ U (f x) hx).hom
-  let _ : IsScalarTower Γ(S, U) (S.presheaf.stalk (f x)) (F.presheaf.stalk x) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  have : IsScalarTower Γ(S, U) (S.presheaf.stalk (f x)) (F.presheaf.stalk x) :=
+    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   exact Module.flat_iff_of_isLocalization (S.presheaf.stalk (f x))
     (hU.primeIdealOf ⟨f x, hx⟩).asIdeal.primeCompl (F.presheaf.stalk x)
 
-/-- Finite presentation of a sheaf of modules is preserved by restriction along an open
-immersion. -/
+/-- The restriction of a finitely presented module along an open immersion is finitely presented. -/
 public theorem finitePresentation_restrict
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
     (F : Y.Modules) [F.IsFinitePresentation] :
@@ -194,9 +119,9 @@ public theorem finitePresentation_restrict
   exact (SheafOfModules.isFinitePresentation X.ringCatSheaf).prop_of_iso
     ((Scheme.Modules.restrictFunctorIsoPullback f).app F).symm hp
 
-/-- For a finitely presented ring map and a finitely presented module, the locus where the
-stalk of the associated sheaf is flat over the base is open. -/
-@[sga "1 IV 6.10" "special case", sga "3 VIB 13.1" "(i), special case"]
+/-- Let `A → B` be of finite presentation and `M` a finitely presented `B`-module.  Then the set of
+primes at which the stalk of the sheaf of `M` is flat over `A` is open.  See also [SGA 1, IV 6.10],
+[SGA 3, VIB 13.1]. -/
 private theorem isOpen_flat_tilde_stalk
     {A B : CommRingCat.{u}} (φ : A ⟶ B) (M : ModuleCat.{u} B)
     (hφ : RingHom.FinitePresentation φ.hom) [Module.FinitePresentation B M] :
@@ -206,8 +131,8 @@ private theorem isOpen_flat_tilde_stalk
       Module.Flat A ((tilde M).presheaf.stalk q)} := by
   algebraize [φ.hom]
   let _ : Module A M := Module.compHom M φ.hom
-  let _ : IsScalarTower A B M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  let _ : Algebra.FinitePresentation A B :=
+  have : IsScalarTower A B M := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  have : Algebra.FinitePresentation A B :=
     RingHom.finitePresentation_algebraMap.mp hφ
   have hO : IsOpen {q : PrimeSpectrum B |
       Module.Flat A (LocalizedModule.AtPrime q.asIdeal M)} :=
@@ -217,15 +142,15 @@ private theorem isOpen_flat_tilde_stalk
   let _ : q.asIdeal.IsPrime := q.isPrime
   let _ : Module B ((tilde M).presheaf.stalk q) := inferInstance
   let _ : Module A ((tilde M).presheaf.stalk q) := Module.compHom _ φ.hom
-  let _ : IsScalarTower A B ((tilde M).presheaf.stalk q) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  have : IsScalarTower A B ((tilde M).presheaf.stalk q) :=
+    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   let e : LocalizedModule.AtPrime q.asIdeal M ≃ₗ[B] ((tilde M).presheaf.stalk q) :=
     IsLocalizedModule.linearEquiv q.asIdeal.primeCompl
       (LocalizedModule.mkLinearMap _ M) (tilde.toStalk M q).hom
   exact (Module.Flat.equiv_iff (e.restrictScalars A)).symm
 
-/-- The germ at a point of an affine open followed by the stalk map of its canonical morphism
-from the spectrum of its sections. -/
+/-- The map `Γ(S, U) → 𝒪_{S, p} → 𝒪_{Spec Γ(S, U), p}` for an affine open `U` is the localization
+map. -/
 theorem germ_fromSpec_stalkMap
     {S : Scheme.{u}} {U : S.Opens} (hU : IsAffineOpen U)
     (p : Spec Γ(S, U)) (hp : hU.fromSpec p ∈ U) :
@@ -233,12 +158,12 @@ theorem germ_fromSpec_stalkMap
       (Scheme.ΓSpecIso Γ(S, U)).inv ≫
         (Spec Γ(S, U)).presheaf.germ ⊤ p (by simp) := by
   rw [Scheme.Hom.germ_stalkMap, hU.fromSpec_app_self, Category.assoc]
-  exact congrArg (fun t => (Scheme.ΓSpecIso Γ(S, U)).inv ≫ t)
+  exact congrArg (fun t ↦ (Scheme.ΓSpecIso Γ(S, U)).inv ≫ t)
     ((Spec Γ(S, U)).presheaf.germ_res
       (eqToHom hU.fromSpec_preimage_self) p hp)
 
-/-- The same computation for a morphism factored through the spectrum of an algebra over the
-sections. -/
+/-- Let `φ : Γ(S, U) ⟶ B`.  The map from `Γ(S, U)` to the local ring of `Spec B` at `q` induced by
+`Spec B ⟶ S` is `φ` followed by the localization map. -/
 theorem germ_spec_comp_stalkMap
     {S : Scheme.{u}} {U : S.Opens} (hU : IsAffineOpen U)
     {B : CommRingCat.{u}} (φ : Γ(S, U) ⟶ B) (q : Spec B)
@@ -250,9 +175,9 @@ theorem germ_spec_comp_stalkMap
   calc
     _ = (S.presheaf.germ U (hU.fromSpec (Spec.map φ q)) hq ≫
           hU.fromSpec.stalkMap (Spec.map φ q)) ≫
-          (Spec.map φ).stalkMap q := by
-            rw [Scheme.Hom.stalkMap_comp]
-            rfl
+          (Spec.map φ).stalkMap q :=
+      (congrArg (S.presheaf.germ U ((Spec.map φ ≫ hU.fromSpec) q) hq ≫ ·)
+        (Scheme.Hom.stalkMap_comp ..)).trans (Category.assoc _ _ _).symm
     _ = ((Scheme.ΓSpecIso Γ(S, U)).inv ≫
           (Spec Γ(S, U)).presheaf.germ ⊤ (Spec.map φ q) (by simp)) ≫
           (Spec.map φ).stalkMap q := by
@@ -266,8 +191,43 @@ theorem germ_spec_comp_stalkMap
           (Spec B).presheaf.germ ⊤ q (by simp)
       rw [← Category.assoc, ← Scheme.ΓSpecIso_inv_naturality φ, Category.assoc]
 
-/-- Openness of the relative flat locus for a morphism from the spectrum of a finitely
-presented algebra over the sections of an affine open. -/
+/-- Let `U` be an affine open of `S`, `φ : Γ(S, U) ⟶ B`, and `M` a `B`-module.  Then the sheaf of
+`M` is flat over `S` at `q` if and only if its stalk is flat over `Γ(S, U)` by `φ`. -/
+private lemma isFlatOverAt_tilde_iff {B : CommRingCat.{u}} {S : Scheme.{u}} {U : S.Opens}
+    (hU : IsAffineOpen U) (φ : Γ(S, U) ⟶ B) (M : ModuleCat.{u} B) (q : Spec B) :
+    IsFlatOverAt (Spec.map φ ≫ hU.fromSpec).toLRSHom.toShHom (tilde M) q ↔
+      (letI : Module B ((tilde M).presheaf.stalk q) :=
+         tilde.instModuleCarrierCarrierStalkAbPresheaf M q
+       letI : Module Γ(S, U) ((tilde M).presheaf.stalk q) := Module.compHom _ φ.hom
+       Module.Flat Γ(S, U) ((tilde M).presheaf.stalk q)) := by
+  have hx : (Spec.map φ ≫ hU.fromSpec) q ∈ U := by
+    change (Spec.map φ q) ∈ hU.fromSpec ⁻¹ᵁ U
+    rw [hU.fromSpec_preimage_self]
+    trivial
+  rw [flatOverAt_iff_flat_sectionsStalk (Spec.map φ ≫ hU.fromSpec) (tilde M) hU q hx]
+  let N := ((tilde M).presheaf.stalk q)
+  let _ : Module B N := tilde.instModuleCarrierCarrierStalkAbPresheaf M q
+  let _ : Module ((Spec B).presheaf.stalk q) N :=
+    AlgebraicGeometry.Scheme.Modules.moduleStalkPresheaf (tilde M) q
+  let _ : Algebra B ((Spec B).presheaf.stalk q) := StructureSheaf.stalkAlgebra B q
+  have hB (b : B) (m : N) : (algebraMap B ((Spec B).presheaf.stalk q) b) • m = b • m := rfl
+  have hr : S.presheaf.germ U ((Spec.map φ ≫ hU.fromSpec) q) hx ≫
+      (Spec.map φ ≫ hU.fromSpec).stalkMap q =
+        φ ≫ CommRingCat.ofHom (algebraMap B ((Spec B).presheaf.stalk q)) :=
+    (germ_spec_comp_stalkMap hU φ q hx).trans (by ext; rfl)
+  let _ : Module (S.presheaf.stalk ((Spec.map φ ≫ hU.fromSpec) q)) N :=
+    Module.compHom N ((Spec.map φ ≫ hU.fromSpec).stalkMap q).hom
+  have hmodule : Module.compHom N (S.presheaf.germ U _ hx).hom = Module.compHom N φ.hom := by
+    refine Module.ext' _ _ fun a m ↦ ?_
+    change ((Spec.map φ ≫ hU.fromSpec).stalkMap q).hom ((S.presheaf.germ U _ hx).hom a) • m =
+      (φ.hom a) • m
+    rw [← hB]
+    exact congrArg (· • m) (congrArg (fun t : Γ(S, U) ⟶ (Spec B).presheaf.stalk q ↦ t a) hr)
+  exact Iff.of_eq (congrArg (fun h ↦ @Module.Flat Γ(S, U) N _ _ h) hmodule)
+
+/-- Let `U` be an affine open of `S`, `φ : Γ(S, U) ⟶ B` of finite presentation, and `F` a finitely
+presented quasi-coherent module on `Spec B`.  Then the set of points at which `F` is flat over `S`
+is open. -/
 private theorem isOpen_flatOverAt_spec
     {B : CommRingCat.{u}} {S : Scheme.{u}} {U : S.Opens}
     (hU : IsAffineOpen U) (φ : Γ(S, U) ⟶ B)
@@ -275,100 +235,37 @@ private theorem isOpen_flatOverAt_spec
     (F : (Spec B).Modules) [F.IsQuasicoherent] [F.IsFinitePresentation] :
     IsOpen {q : Spec B |
       IsFlatOverAt (Spec.map φ ≫ hU.fromSpec).toLRSHom.toShHom F q} := by
-  let M := (modulesSpecToSheaf.obj F).presheaf.obj (.op ⊤)
-  have : Module.FinitePresentation B M := finitePresentation_sections_of_affine F
-  change IsOpen {q : PrimeSpectrum B |
-    IsFlatOverAt (Spec.map φ ≫ hU.fromSpec).toLRSHom.toShHom F q}
-  have heq : {q : PrimeSpectrum B |
-      IsFlatOverAt (Spec.map φ ≫ hU.fromSpec).toLRSHom.toShHom F q} =
-      {q : PrimeSpectrum B |
-        let : Module Γ(S, U) ((tilde M).presheaf.stalk q) :=
-          Module.compHom _ φ.hom
-        Module.Flat Γ(S, U) ((tilde M).presheaf.stalk q)} := by
-    ext q
-    let _ : Module Γ(S, U) ((tilde M).presheaf.stalk q) :=
-      Module.compHom _ φ.hom
-    change IsFlatOverAt (Spec.map φ ≫ hU.fromSpec).toLRSHom.toShHom F q ↔
-      Module.Flat Γ(S, U) ((tilde M).presheaf.stalk q)
-    rw [flatOverAt_iff_of_iso (Spec.map φ ≫ hU.fromSpec) (asIso F.fromTildeΓ).symm q]
-    have hx : (Spec.map φ ≫ hU.fromSpec) q ∈ U := by
-      change (Spec.map φ q) ∈ hU.fromSpec ⁻¹ᵁ U
-      rw [hU.fromSpec_preimage_self]
-      trivial
-    rw [flatOverAt_iff_flat_sectionsStalk
-      (Spec.map φ ≫ hU.fromSpec) (tilde M) hU q hx]
-    let N := ((tilde M).presheaf.stalk q)
-    let _ : Module ((Spec B).presheaf.stalk q) N :=
-      AlgebraicGeometry.Scheme.Modules.moduleStalkPresheaf (tilde M) q
-    let _ : Algebra B ((Spec B).presheaf.stalk q) :=
-      StructureSheaf.stalkAlgebra B q
-    have hB (b : B) (m : N) :
-        (algebraMap B ((Spec B).presheaf.stalk q) b) • m = b • m := rfl
-    have hr :
-        S.presheaf.germ U ((Spec.map φ ≫ hU.fromSpec) q) hx ≫
-          (Spec.map φ ≫ hU.fromSpec).stalkMap q =
-        φ ≫ CommRingCat.ofHom (algebraMap B ((Spec B).presheaf.stalk q)) :=
-      (germ_spec_comp_stalkMap hU φ q hx).trans (by ext; rfl)
-    let moduleS : Module (S.presheaf.stalk ((Spec.map φ ≫ hU.fromSpec) q)) N :=
-      Module.compHom N ((Spec.map φ ≫ hU.fromSpec).stalkMap q).hom
-    let moduleLeft : Module Γ(S, U) N :=
-      let : Module (S.presheaf.stalk ((Spec.map φ ≫ hU.fromSpec) q)) N := moduleS
-      Module.compHom N (S.presheaf.germ U _ hx).hom
-    let moduleRight : Module Γ(S, U) N := Module.compHom N φ.hom
-    have hmodule : moduleLeft = moduleRight := by
-      apply Module.ext'
-      intro a m
-      change ((Spec.map φ ≫ hU.fromSpec).stalkMap q).hom
-        ((S.presheaf.germ U _ hx).hom a) • m = (φ.hom a) • m
-      have hval := congrArg
-        (fun t : Γ(S, U) ⟶ (Spec B).presheaf.stalk q => t a) hr
-      change ((Spec.map φ ≫ hU.fromSpec).stalkMap q).hom
-        ((S.presheaf.germ U _ hx).hom a) =
-          algebraMap B ((Spec B).presheaf.stalk q) (φ.hom a) at hval
-      rw [hval, hB]
-    change @Module.Flat Γ(S, U) N _ _ moduleLeft ↔
-      @Module.Flat Γ(S, U) N _ _ moduleRight
-    rw [hmodule]
-  exact heq ▸ isOpen_flat_tilde_stalk φ M hφ
+  have : Module.FinitePresentation B ((modulesSpecToSheaf.obj F).presheaf.obj (.op ⊤)) :=
+    finitePresentation_sections_of_affine F
+  convert! isOpen_flat_tilde_stalk φ ((modulesSpecToSheaf.obj F).presheaf.obj (.op ⊤)) hφ using 1
+  ext q
+  exact (flatOverAt_iff_of_iso _ (asIso F.fromTildeΓ).symm q).trans
+    (isFlatOverAt_tilde_iff hU φ _ q)
 
-/-- **Stacks Project, Tag 0399.** The locus where a finitely presented quasi-coherent module is
-flat over the target of a locally finitely presented morphism is open. -/
-@[stacks 0399, ega "IV 11.3.1" "U open", ega "IV 15.4.1" "partial"]
+/-- Let `f : X ⟶ S` be locally of finite presentation and `F` a finitely presented quasi-coherent
+`𝒪_X`-module. Then the set of points at which `F` is flat over `S` is open.  See also [EGA IV,
+15.4.1]. -/
+@[stacks 0399, ega "IV 11.3.1" "U open"]
 public theorem isOpen_setOf_flatOverAt
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f]
     (F : X.Modules) [F.IsQuasicoherent] [F.IsFinitePresentation] :
     IsOpen {x : X | IsFlatOverAt f.toLRSHom.toShHom F x} := by
   refine isOpen_iff_forall_mem_open.mpr fun x hx ↦ ?_
-  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
-    S.isBasis_affineOpens.exists_subset_of_mem_open
-      (Set.mem_univ (f x)) isOpen_univ
-  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU
-      (U.2.preimage f.continuous)
+  obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset (U := ⊤) (x := f x) trivial
+  obtain ⟨V, hV, hxV, hVU⟩ := exists_isAffineOpen_mem_and_subset (U := f ⁻¹ᵁ U) (x := x) hxU
   let j : Spec Γ(X, V) ⟶ X := hV.fromSpec
   have : IsOpenImmersion j := hV.isOpenImmersion_fromSpec
-  let φ : Γ(S, U) ⟶ Γ(X, V) := f.appLE U V hVU
-  let G : (Spec Γ(X, V)).Modules := F.restrict j
-  have : G.IsQuasicoherent :=
-    Scheme.Modules.isQuasicoherent_restrictFunctor j F
-  have : G.IsFinitePresentation := finitePresentation_restrict j F
-  have hjf : Spec.map φ ≫ hU.fromSpec = j ≫ f :=
-    IsAffineOpen.SpecMap_appLE_fromSpec f hU hV hVU
+  have : (F.restrict j).IsQuasicoherent := Scheme.Modules.isQuasicoherent_restrictFunctor j F
+  have : (F.restrict j).IsFinitePresentation := finitePresentation_restrict j F
   have hO : IsOpen {q : Spec Γ(X, V) |
-      IsFlatOverAt (j ≫ f).toLRSHom.toShHom G q} := by
-    rw [← hjf]
-    exact isOpen_flatOverAt_spec hU φ
-      (f.finitePresentation_appLE hU hV hVU) G
-  have heq : {q : Spec Γ(X, V) |
-      IsFlatOverAt (j ≫ f).toLRSHom.toShHom G q} =
+      IsFlatOverAt (j ≫ f).toLRSHom.toShHom (F.restrict j) q} := by
+    rw [← IsAffineOpen.SpecMap_appLE_fromSpec f hU hV hVU]
+    exact isOpen_flatOverAt_spec hU _ (f.finitePresentation_appLE hU hV hVU) _
+  have heq : {q : Spec Γ(X, V) | IsFlatOverAt (j ≫ f).toLRSHom.toShHom (F.restrict j) q} =
       j ⁻¹' {y : X | IsFlatOverAt f.toLRSHom.toShHom F y} :=
-    Set.ext fun q => isFlatOverAt_restrict_iff j f F q
-  refine ⟨j '' (j ⁻¹'
-    {y : X | IsFlatOverAt f.toLRSHom.toShHom F y}), ?_, ?_, ?_⟩
-  · exact Set.image_preimage_subset _ _
-  · exact j.isOpenEmbedding.isOpenMap _ (heq ▸ hO)
-  · obtain ⟨q, hq⟩ : x ∈ Set.range j := by simpa only [j, hV.range_fromSpec] using hxV
-    exact ⟨q, by simpa only [Set.mem_preimage, hq] using hx, hq⟩
+    Set.ext fun q ↦ isFlatOverAt_restrict_iff j f F q
+  obtain ⟨q, rfl⟩ : x ∈ Set.range j := hV.range_fromSpec.symm ▸ hxV
+  exact ⟨_, Set.image_preimage_subset _ _, j.isOpenEmbedding.isOpenMap _ (heq ▸ hO), q, hx, rfl⟩
 
 end
 

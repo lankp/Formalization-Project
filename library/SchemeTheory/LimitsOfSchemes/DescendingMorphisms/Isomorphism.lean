@@ -2,11 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/DescendingMorphisms/Isomorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.ClosedImmersion
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
 
 /-!
 # Isomorphisms descend to a finite stage
@@ -18,19 +19,8 @@ isomorphism after base change to some later stage.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isIso_baseChange_of_isIso_limitBaseChange` descends an isomorphism
-  from the limit to a stage of the diagram.
-
-## Implementation notes
-
-The indexing category for descent is essentially small relative to the scheme universe,
-expressing the set-sized inverse systems in the source. A morphism `g : i ⟶ i₀` expresses that
-`i` is a stage later than `i₀`; applying `CategoryTheory.Over.pullback` to `S.map g` gives the
-source's `fᵢ`. The cone leg at `i₀` similarly gives the limiting morphism `f`. The index objects,
-index morphisms, and schemes have independent universes.
-
-After descending the closed immersion using Tag 01ZP, the proof applies Tag 01ZM to descend its
-inverse as a section over the target. A monomorphism with a section is an isomorphism.
+* `AlgebraicGeometry.exists_isIso_baseChange_of_isIso_limitBaseChange` descends an isomorphism from
+  the limit to a stage of the diagram.
 
 ## References
 
@@ -45,8 +35,8 @@ open CategoryTheory Limits
 
 namespace AlgebraicGeometry
 
-/-- Base change of an isomorphism to a later stage, expressed through the direct base change
-rather than the iterated one. -/
+/-- If the base change of a morphism to a stage is an isomorphism, so is its base change to a later
+stage. -/
 private lemma isIso_overPullback_map_of_isLimit {I : Type v} [Category.{w} I] [IsCofiltered I]
     (S : I ⥤ Scheme.{u}) [∀ {i j : I} (g : i ⟶ j), IsAffineHom (S.map g)]
     (c : Cone S) (i₀ i : I) (h : i ⟶ i₀) {X₀ Y₀ : Over (S.obj i₀)} (f₀ : X₀ ⟶ Y₀)
@@ -92,8 +82,8 @@ private lemma isIso_structural_pullback_comp_iff {B C S : Scheme.{u}} (q : B ⟶
   rw [← e.hom.w]
   exact isIso_comp_left_iff _ _
 
-/-- Swapping the factors of the inner pullback does not change whether the outer second
-projection is an isomorphism. -/
+/-- Swapping the factors of the inner pullback does not change whether the outer second projection
+is an isomorphism. -/
 private lemma isIso_pullback_snd_symmetry_iff {X Y S B : Scheme.{u}} (f : X ⟶ Y) (p : Y ⟶ S)
     (q : B ⟶ S) :
     IsIso (pullback.snd f (pullback.snd q p)) ↔ IsIso (pullback.snd f (pullback.fst p q)) := by
@@ -112,12 +102,17 @@ private lemma isIso_overPullback_map_iff {S B : Scheme.{u}} (q : B ⟶ S) (X Y :
     (f : X ⟶ Y) :
     IsIso ((Over.pullback q).map f).left ↔ IsIso (pullback.snd f.left (pullback.fst Y.hom q)) := by
   have sq : IsPullback (pullback.fst X.hom q) ((Over.pullback q).map f).left f.left
-      (pullback.fst Y.hom q) := overPullback_isPullback q X Y f
+      (pullback.fst Y.hom q) := overPullback_map_isPullback q f
   rw [← sq.isoPullback_hom_snd]
   exact isIso_comp_left_iff _ _
 
-/-- The closed-immersion case: a closed immersion of finite presentation over a stage which
-becomes an isomorphism over the limit is an isomorphism at some later stage. -/
+private lemma isIso_pullback_snd_iff_isIso_overPullback_map {S B : Scheme.{u}} (q : B ⟶ S)
+    (X Y : Over S) (f : X ⟶ Y) :
+    IsIso (pullback.snd f.left (pullback.snd q Y.hom)) ↔ IsIso ((Over.pullback q).map f).left :=
+  (isIso_pullback_snd_symmetry_iff f.left Y.hom q).trans (isIso_overPullback_map_iff q X Y f).symm
+
+/-- A closed immersion of finite presentation over a stage which becomes an isomorphism over the
+limit is an isomorphism at some later stage. -/
 private lemma exists_isIso_baseChange_of_isClosedImmersion {I : Type v} [Category.{w} I]
     [IsCofiltered I] [EssentiallySmall.{u} I] (S : I ⥤ Scheme.{u})
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (S.map g)]
@@ -127,10 +122,8 @@ private lemma exists_isIso_baseChange_of_isClosedImmersion {I : Type v} [Categor
     [CompactSpace X₀.left] [QuasiSeparatedSpace X₀.left]
     [CompactSpace Y₀.left] [QuasiSeparatedSpace Y₀.left]
     [LocallyOfFinitePresentation f₀.left]
-    [IsIso ((Over.pullback (c.π.app i₀)).map f₀).left]
-    (hclosed : IsClosedImmersion f₀.left) :
+    [IsIso ((Over.pullback (c.π.app i₀)).map f₀).left] [IsClosedImmersion f₀.left] :
     ∃ (i : I) (g : i ⟶ i₀), IsIso ((Over.pullback (S.map g)).map f₀).left := by
-  have := hclosed
   let V := Over.post S ⋙ Over.pullback Y₀.hom
   let H := Over.pullback Y₀.hom ⋙ Over.forget _
   let D := V ⋙ Over.forget _
@@ -144,8 +137,7 @@ private lemma exists_isIso_baseChange_of_isClosedImmersion {I : Type v} [Categor
     simp [cD, H, idI, p, V, Functor.mapCone_π_app, Over.conePost]
   have {j k : Over i₀} (g : j ⟶ k) : IsAffineHom (D.map g) :=
     isAffineHom_baseChangeDiagram_map S i₀ Y₀ g
-  have (k : Over i₀) : IsAffineHom (V.obj k).hom :=
-    isAffineHom_baseChangeDiagram_snd S i₀ Y₀ k
+  have (k : Over i₀) : IsAffineHom (V.obj k).hom := isAffineHom_baseChangeDiagram_snd S i₀ Y₀ k
   have (k : Over i₀) : CompactSpace (D.obj k) := compactSpace_baseChangeDiagram_obj S i₀ Y₀ k
   have (k : Over i₀) : QuasiSeparatedSpace (D.obj k) :=
     quasiSeparatedSpace_baseChangeDiagram_obj S i₀ Y₀ k
@@ -155,15 +147,13 @@ private lemma exists_isIso_baseChange_of_isClosedImmersion {I : Type v} [Categor
     apply (isIso_structural_pullback_comp_iff (cD.π.app idI) p (Over.mk f₀.left)).mp
     rw [hlim]
     change IsIso (pullback.snd f₀.left (pullback.snd (c.π.app i₀) Y₀.hom))
-    exact (isIso_pullback_snd_symmetry_iff f₀.left Y₀.hom (c.π.app i₀)).mpr
-      ((isIso_overPullback_map_iff (c.π.app i₀) X₀ Y₀ f₀).mp inferInstance)
+    exact (isIso_pullback_snd_iff_isIso_overPullback_map _ X₀ Y₀ f₀).mpr inferInstance
   obtain ⟨k, g, hk⟩ := exists_isIso_structural_baseChange D cD hcD idI X
     ⟨inferInstance, inferInstance, inferInstance⟩
   have hdirect := (isIso_structural_pullback_comp_iff (D.map g) p (Over.mk f₀.left)).mpr hk
   rw [hp] at hdirect
   change IsIso (pullback.snd f₀.left (pullback.snd (S.map k.hom) Y₀.hom)) at hdirect
-  exact ⟨k.left, k.hom, (isIso_overPullback_map_iff (S.map k.hom) X₀ Y₀ f₀).mpr
-    ((isIso_pullback_snd_symmetry_iff f₀.left Y₀.hom (S.map k.hom)).mp hdirect)⟩
+  exact ⟨k.left, k.hom, (isIso_pullback_snd_iff_isIso_overPullback_map _ X₀ Y₀ f₀).mp hdirect⟩
 
 /-- A scheme affine over a quasi-compact quasi-separated scheme is quasi-compact and
 quasi-separated. -/
@@ -173,8 +163,8 @@ private lemma compactSpace_and_quasiSeparatedSpace_of_isAffineHom {X Y : Scheme.
   have : IsSeparated f := IsSeparated.of_isAffineHom f
   ⟨QuasiCompact.compactSpace_of_compactSpace f, quasiSeparatedSpace_of_quasiSeparated f⟩
 
-/-- If the base change of a finitely presented morphism to the inverse limit is an isomorphism,
-then its base change to some stage is already an isomorphism. -/
+/-- If the base change of a finitely presented morphism to the inverse limit is an isomorphism, then
+its base change to some stage is already an isomorphism. -/
 @[stacks 081E]
 lemma exists_isIso_baseChange_of_isIso_limitBaseChange
     {I : Type v} [Category.{w} I] [IsCofiltered I] [EssentiallySmall.{u} I]
@@ -210,7 +200,7 @@ lemma exists_isIso_baseChange_of_isIso_limitBaseChange
   obtain ⟨_, _⟩ := hbc X₀
   obtain ⟨_, _⟩ := hbc Y₀
   obtain ⟨k, g, hIso⟩ :=
-    exists_isIso_baseChange_of_isClosedImmersion S c hc i Xᵢ Yᵢ fᵢ hci
+    exists_isIso_baseChange_of_isClosedImmersion S c hc i Xᵢ Yᵢ fᵢ
   refine ⟨k, g ≫ hi, ?_⟩
   rw [S.map_comp]
   exact (overPullback_map_comp_iff (MorphismProperty.isomorphisms Scheme.{u}) (S.map hi)

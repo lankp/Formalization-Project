@@ -2,69 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteTypeClosedInFinitePresentation/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Lie.OfAssociative
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.ClosedImmersion
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.Descent.Finite
+public import Mathlib.RingTheory.Unramified.Basic
+public import Mathlib.RingTheory.Kaehler.TensorProduct
+public import Mathlib.Algebra.Colimit.Ring
+public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
+public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Immersion
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 
 /-!
-# Replacing an immersion into a scheme of finite presentation by a closed immersion
-
-A scheme quasi-compact over a quasi-separated base which admits an immersion into a scheme of
-finite presentation over that base admits a *closed* immersion into one. The passage from the
-immersion to the closed immersion is the content of Tag 01ZG once Tag 01ZE has produced the
-immersion, and it is proved here.
-
-An immersion factors as a closed immersion into an open subscheme of its target, namely the
-coborder of its range. The source is quasi-compact, so its image inside that open subscheme is
-covered by finitely many affine opens, and the closed immersion restricts to a closed immersion
-into their union. That union is a quasi-compact open of a quasi-separated scheme, so its
-inclusion is quasi-compact, hence of finite presentation, and the composition with the
-finitely-presented morphism to the base is again of finite presentation.
+# Immersions into schemes of finite presentation
 
 ## Main results
 
-* `AlgebraicGeometry.FinitePresentation.comp`: morphisms of finite presentation are closed under
-  composition.
-* `AlgebraicGeometry.exists_qcqs_finitePresentation_isClosedImmersion_of_exists_immersion`: the
-  passage from an immersion to a closed immersion described above, recording that the scheme
-  constructed is quasi-compact and quasi-separated.
-* `AlgebraicGeometry.exists_finitePresentation_isClosedImmersion_of_exists_immersion`: the same
-  statement with those two properties forgotten.
-
-## Implementation notes
-
-"Of finite presentation" is `AlgebraicGeometry.FinitePresentation`, the conjunction of
-`AlgebraicGeometry.LocallyOfFinitePresentation`, `AlgebraicGeometry.QuasiCompact` and
-`AlgebraicGeometry.QuasiSeparated` from
-`library/SchemeTheory/MorphismsOfSchemes/FinitePresentationPoint.lean`. Mathlib carries only the
-local notion as a class, so the three constituents are introduced by hand wherever a bundled
-hypothesis has to be unpacked.
-
-The main theorems take the existence of the immersion as a hypothesis. They are therefore
-**not** a proof of Tag 01ZG: the attribute for that tag is withheld from both, because Tag 01ZG
-asserts the conclusion from local finiteness of type alone, whereas these statements assume the
-immersion. The missing input is Tag 01ZE.
-
-The conclusion is stated twice because its two consumers want different amounts of it. The
-forgetful form is exactly the shape of the `h01ZG` hypothesis of
-`AlgebraicGeometry.LimitNoetherianSituation.nonempty_goodDiagram_of_exists_model`, which is
-where Tag 0CNN uses this result. Tag 09ZQ instead presents the closed subscheme as a limit by
-way of Tag 09ZP, which assumes the ambient scheme quasi-compact and quasi-separated; both hold
-for the scheme built here, so they are recorded rather than reproved.
-
-The quasi-compact open containing the image is produced by
-`AlgebraicGeometry.exists_compactOpen_covering_range`, and the coborder factorisation of an
-immersion by `AlgebraicGeometry.Scheme.Hom.liftCoborder`.
+* `AlgebraicGeometry.FinitePresentation.comp`: a composite of morphisms of finite presentation is of
+  finite presentation.
+* `AlgebraicGeometry.exists_qcqs_finitePresentation_isClosedImmersion_of_exists_immersion`: a
+  quasi-compact scheme with an immersion over `S` into a scheme of finite presentation has a closed
+  immersion over `S` into one.
 
 ## References
 
-* [Stacks Project, Tag 01ZG](https://stacks.math.columbia.edu/tag/01ZG)
-* [Stacks Project, Tag 01ZE](https://stacks.math.columbia.edu/tag/01ZE)
 * [Stacks Project, Tag 01TR](https://stacks.math.columbia.edu/tag/01TR)
+* [Stacks Project, Tag 01ZG](https://stacks.math.columbia.edu/tag/01ZG)
 -/
 
 @[expose] public section
@@ -78,15 +49,8 @@ namespace AlgebraicGeometry
 add_to_sga "6 III 1.14" "special case" AlgebraicGeometry.locallyOfFinitePresentation_comp
 add_to_ega "IV 1.4.3" AlgebraicGeometry.locallyOfFinitePresentation_comp
 
-/-- The composition of two morphisms of finite presentation is of finite presentation.
-
-Mathlib has no bundled `FinitePresentation` predicate for schemes, so this statement is not one
-it can make; its three components compose in Mathlib, by
-`AlgebraicGeometry.locallyOfFinitePresentation_comp` and the
-`MorphismProperty.IsStableUnderComposition` instances for `QuasiCompact` and `QuasiSeparated`,
-which is all the proof below uses. Tag 01TR, which asserts both this and the statement for the
-local notion, is carried by
-`AlgebraicGeometry.locallyOfFinitePresentation_comp_and_finitePresentation_comp` below. -/
+/-- A composite of morphisms of finite presentation is of finite presentation ([Stacks, Tag 01TR]).
+-/
 @[ega "I 6.6.4" "(ii), special case",
   ega "IV 1.4.3" "(ii), special case",
   ega "IV 1.6.2",
@@ -97,14 +61,9 @@ theorem FinitePresentation.comp {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
   have := hg.1; have := hg.2.1; have := hg.2.2
   ⟨inferInstance, inferInstance, inferInstance⟩
 
-/-- A quasi-compact scheme which admits an immersion into a scheme of finite presentation over a
-quasi-separated base admits a closed immersion into a quasi-compact quasi-separated scheme of
-finite presentation over that base, compatibly with the structure morphisms.
-
-This is the passage from an immersion to a closed immersion in Tag 01ZG. The existence of the
-immersion is Tag 01ZE and is taken as a hypothesis, so the statement is weaker than Tag 01ZG and
-carries no attribute for it. Note that neither local finiteness of type of `f` nor
-quasi-separatedness of `X`, both assumed by Tag 01ZG, is needed once the immersion is given. -/
+/-- Let `S` be quasi-separated and `X` a quasi-compact scheme over `S` with an immersion over `S`
+into a scheme of finite presentation over `S`. Then `X` has a closed immersion over `S` into a
+quasi-compact and quasi-separated scheme of finite presentation over `S`. -/
 theorem exists_qcqs_finitePresentation_isClosedImmersion_of_exists_immersion {X S : Scheme.{u}}
     (f : X ⟶ S) [CompactSpace X] [QuasiSeparatedSpace S]
     (h01ZE : ∃ (Y : Scheme.{u}) (g : Y ⟶ S) (i : X ⟶ Y),
@@ -141,13 +100,9 @@ theorem exists_qcqs_finitePresentation_isClosedImmersion_of_exists_immersion {X 
         simp only [Category.assoc]
     _ = f := by rw [hjV, hkC, hif]
 
-/-- The conclusion of
-`AlgebraicGeometry.exists_qcqs_finitePresentation_isClosedImmersion_of_exists_immersion` with the
-quasi-compactness and quasi-separatedness of the constructed scheme forgotten.
-
-This is the shape in which Tag 0CNN consumes the result, through the `h01ZG` hypothesis of
-`AlgebraicGeometry.LimitNoetherianSituation.nonempty_goodDiagram_of_exists_model`. Like the
-theorem it weakens, it assumes Tag 01ZE and carries no attribute for Tag 01ZG. -/
+/-- Let `S` be quasi-separated and `X` a quasi-compact scheme over `S` with an immersion over `S`
+into a scheme of finite presentation over `S`. Then `X` has a closed immersion over `S` into a
+scheme of finite presentation over `S`. -/
 theorem exists_finitePresentation_isClosedImmersion_of_exists_immersion {X S : Scheme.{u}}
     (f : X ⟶ S) [CompactSpace X] [QuasiSeparatedSpace S]
     (h01ZE : ∃ (Y : Scheme.{u}) (g : Y ⟶ S) (i : X ⟶ Y),
@@ -159,5 +114,3 @@ theorem exists_finitePresentation_isClosedImmersion_of_exists_immersion {X S : S
   ⟨X', p, ι, hp, hι, hcomm⟩
 
 end AlgebraicGeometry
-
-end

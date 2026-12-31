@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FibreDimension/UniversallyBoundedComposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -15,33 +16,10 @@ public import SchemeTheory.MorphismsOfSchemes.FibreDimension.UniversallyBoundedB
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.FieldTarget
 
 /-!
-# Bounds on the fibre degrees of a composite
+# Bounded degrees of fibres and compositions
 
-The product of bounds on the degrees of the fibres of two morphisms of schemes bounds the degrees
-of the fibres of their composite.
-
-## Main results
-
-* `AlgebraicGeometry.boundsFiberDegrees_comp` gives the product bound for a composite.
-
-## Implementation notes
-
-Composition is written in categorical order: `f ≫ g` is the morphism denoted `g ∘ f` in the source.
-Bounds are integers, as in `AlgebraicGeometry.BoundsFiberDegrees`, so the nonnegativity of the
-bound for the first morphism is assumed explicitly; the bound for the second morphism needs no
-such assumption, because a bound on its fibres already produces a nonnegative rank below it.
-
-Over a point `z` of the final target the fibre of `g` is a finite discrete affine scheme, and so
-is every fibre of the base change of `f` to it; hence the fibre of the composite is a finite
-discrete, therefore affine, scheme. The degrees then become dimensions of rings of global sections
-and the statement is the commutative-algebra bound
-`Algebra.finite_and_finrank_le_of_finrank_fiber_le`: an algebra whose fibres over the maximal
-ideals of a finite algebra have dimension at most `n` has dimension at most `n` times that of the
-finite algebra. The individual fibre dimensions are read off the bound for the base change of `f`
-through the field-valued base-change characterisation
-`AlgebraicGeometry.boundsFiberDegrees_iff_field_baseChange` together with
-`AlgebraicGeometry.pullbackSpecIso`, which identifies a field-valued base change of a morphism of
-affine schemes with the spectrum of the corresponding fibre of the algebra.
+* `AlgebraicGeometry.boundsFiberDegrees_comp`: the product of bounds for the degrees of the fibres
+  of two morphisms is one for those of their composition.
 
 ## References
 
@@ -56,7 +34,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A scheme finite locally free over the spectrum of a field is a finite discrete space. -/
+/-- A finite locally free scheme over a field is finite and discrete. -/
 @[ega "I 6.4.4" "(e) ⇒ (c′) and (b)", ega "II 6.1.7" "special case"]
 private lemma finite_and_discreteTopology_of_isFiniteLocallyFreeOfRank {K : Type u} [Field K]
     {Z : Scheme.{u}} (p : Z ⟶ Spec (.of K)) (r : ℕ)
@@ -75,12 +53,12 @@ private lemma finite_and_discreteTopology_of_isFiniteLocallyFreeOfRank {K : Type
   exact ⟨Finite.of_equiv _ Z.isoSpec.hom.homeomorph.toEquiv.symm,
     Z.isoSpec.hom.homeomorph.discreteTopology_iff.mpr hdisc⟩
 
-/-- A map to a finite type with finite fibres has a finite domain. -/
+/-- A map with finite fibres to a finite set has a finite source. -/
 private lemma finite_of_finite_fibers {A B : Type*} [Finite B] (f : A → B)
     (hf : ∀ b, Finite {a // f a = b}) : Finite A :=
   Finite.of_equiv (Σ b : B, {a // f a = b}) (Equiv.sigmaFiberEquiv f)
 
-/-- A morphism to a discrete scheme with discrete fibres has a discrete source. -/
+/-- The source of a morphism with discrete fibres to a discrete scheme is discrete. -/
 private lemma discreteTopology_of_discreteTopology_fibers {X Y : Scheme.{u}} (p : X ⟶ Y)
     [DiscreteTopology Y] (h : ∀ y, DiscreteTopology (p.fiber y)) : DiscreteTopology X := by
   apply isDiscrete_univ_iff.mp
@@ -88,7 +66,7 @@ private lemma discreteTopology_of_discreteTopology_fibers {X Y : Scheme.{u}} (p 
     fun y ↦ isDiscrete_iff_discreteTopology.mpr
       ((p.fiberHomeo y).discreteTopology_iff.mp (h y))
 
-/-- A morphism to a finite discrete scheme with finite discrete fibres has an affine source. -/
+/-- The source of a morphism with finite discrete fibres to a finite discrete scheme is affine. -/
 private lemma isAffine_of_finite_discrete_fibers {X Y : Scheme.{u}} (p : X ⟶ Y) [Finite Y]
     [DiscreteTopology Y] (hfin : ∀ y, Finite (p.fiber y))
     (hdisc : ∀ y, DiscreteTopology (p.fiber y)) : IsAffine X := by
@@ -98,8 +76,8 @@ private lemma isAffine_of_finite_discrete_fibers {X Y : Scheme.{u}} (p : X ⟶ Y
   have : DiscreteTopology X := discreteTopology_of_discreteTopology_fibers p hdisc
   infer_instance
 
-/-- A bound on the degrees of the fibres of a morphism of affine schemes is a bound on the degrees
-of the fibres of the induced morphism of the spectra of their global sections. -/
+/-- A bound for the degrees of the fibres of a morphism of affine schemes is one for those of the
+morphism of the spectra of the global sections. -/
 private lemma boundsFiberDegrees_specMap_appTop {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y]
     (p : X ⟶ Y) (n : ℤ) (h : BoundsFiberDegrees p n) :
     BoundsFiberDegrees (Spec.map p.appTop) n :=
@@ -108,8 +86,8 @@ private lemma boundsFiberDegrees_specMap_appTop {X Y : Scheme.{u}} [IsAffine X] 
       rw [Iso.inv_comp_eq, ← Category.assoc, Scheme.isoSpec_hom_naturality p, Category.assoc,
         Iso.hom_inv_id, Category.comp_id]))) h
 
-/-- A bound on the degrees of the fibres of the morphism of spectra induced by an algebra bounds
-the dimension of the fibre of that algebra at each maximal ideal of its base. -/
+/-- If the degrees of the fibres of `Spec A ⟶ Spec B` are at most `n`, the fibre of `A` at every
+maximal ideal of `B` has dimension at most `n`. -/
 private lemma finite_and_finrank_fiber_le_of_boundsFiberDegrees {B A : Type u} [CommRing B]
     [CommRing A] [Algebra B A] (n : ℕ)
     (h : BoundsFiberDegrees (Spec.map (CommRingCat.ofHom (algebraMap B A))) (n : ℤ))
@@ -128,8 +106,9 @@ private lemma finite_and_finrank_fiber_le_of_boundsFiberDegrees {B A : Type u} [
       m.asIdeal.ResidueField (m.asIdeal.Fiber A) r).mp h1).finite_and_finrank_eq
   exact ⟨hfin, by rw [hfr]; exact_mod_cast hr⟩
 
-/-- The degree of a composite over the spectrum of a field, from a bound on the fibre degrees of
-the first morphism and the degree of the second. -/
+/-- Let the degrees of the fibres of `p : W ⟶ T` be at most `n`, with `W` affine and `T` finite
+locally free of rank `s` over a field. Then `W` is finite locally free over the field, of rank at
+most `n s`. -/
 private lemma exists_isFiniteLocallyFreeOfRank_comp {K : Type u} [Field K] {W T : Scheme.{u}}
     [IsAffine W] (p : W ⟶ T) (p₀ : T ⟶ Spec (.of K)) (n s : ℕ)
     (h₀ : DCAG.Morphisms.IsFiniteLocallyFreeOfRank p₀ s)
@@ -140,13 +119,8 @@ private lemma exists_isFiniteLocallyFreeOfRank_comp {K : Type u} [Field K] {W T 
   let : Algebra K ↑Γ(T, ⊤) := ((Scheme.ΓSpecIso (.of K)).inv ≫ p₀.appTop).hom.toAlgebra
   let : Algebra ↑Γ(T, ⊤) ↑Γ(W, ⊤) := p.appTop.hom.toAlgebra
   let : Algebra K ↑Γ(W, ⊤) := ((Scheme.ΓSpecIso (.of K)).inv ≫ (p ≫ p₀).appTop).hom.toAlgebra
-  have : IsScalarTower K ↑Γ(T, ⊤) ↑Γ(W, ⊤) := by
-    refine IsScalarTower.of_algebraMap_eq' ?_
-    ext x
-    change (p ≫ p₀).appTop.hom ((Scheme.ΓSpecIso (.of K)).inv.hom x) =
-      p.appTop.hom (p₀.appTop.hom ((Scheme.ΓSpecIso (.of K)).inv.hom x))
-    rw [show (p ≫ p₀).appTop = p₀.appTop ≫ p.appTop from Scheme.Hom.comp_appTop p p₀]
-    rfl
+  have : IsScalarTower K ↑Γ(T, ⊤) ↑Γ(W, ⊤) := .of_algebraMap_eq fun x =>
+    congrArg (fun k => k.hom ((Scheme.ΓSpecIso (.of K)).inv.hom x)) (Scheme.Hom.comp_appTop p p₀)
   obtain ⟨hTfin, hTrank⟩ :=
     (DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_finrank_of_specTarget p₀ s rfl).mp h₀
   have hpSpec : BoundsFiberDegrees
@@ -159,9 +133,8 @@ private lemma exists_isFiniteLocallyFreeOfRank_comp {K : Type u} [Field K] {W T 
     (DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_finrank_of_specTarget (p ≫ p₀) _
       rfl).mpr ⟨hWfin, rfl⟩⟩
 
-/-- **Stacks Project, Tag 03J6.** If a nonnegative integer `n` bounds the degrees of the fibres of
-`f` and an integer `m` bounds the degrees of the fibres of `g`, then `n * m` bounds the degrees of
-the fibres of the composite `f ≫ g`. -/
+/-- **Stacks 03J6.** If the degrees of the fibres of `f` are at most `n ≥ 0` and those of the fibres
+of `g` at most `m`, those of the fibres of `f ≫ g` are at most `n m`. -/
 @[stacks 03J6]
 theorem boundsFiberDegrees_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (n m : ℤ)
     (hn : 0 ≤ n) (hf : BoundsFiberDegrees f n) (hg : BoundsFiberDegrees g m) :
@@ -189,8 +162,7 @@ theorem boundsFiberDegrees_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
   refine ⟨r, ?_, ?_⟩
   · calc
       (r : ℤ) ≤ (n.toNat : ℤ) * (s : ℤ) := by exact_mod_cast hrle
-      _ = n * (s : ℤ) := by rw [Int.toNat_of_nonneg hn]
-      _ ≤ n * m := mul_le_mul_of_nonneg_left hs hn
+      _ ≤ n * m := by rw [Int.toNat_of_nonneg hn]; exact mul_le_mul_of_nonneg_left hs hn
   · have h1 : DCAG.Morphisms.IsFiniteLocallyFreeOfRank.property.{u} r
         ((pullbackRightPullbackFstIso g (Z.fromSpecResidueField z) f).inv ≫
           pullback.snd f (pullback.fst g (Z.fromSpecResidueField z)) ≫

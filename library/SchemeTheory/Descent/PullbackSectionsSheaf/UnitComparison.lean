@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/PullbackSectionsSheaf/UnitComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -14,54 +14,29 @@ public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
 /-!
 # Global sections of a module on a scheme as morphisms from the structure sheaf
 
-A global section of a module `M` on a scheme `X` is the same thing as a morphism from the
-structure sheaf of `X`, viewed as a module over itself, into `M`.  Pulling a module back along a
-morphism of schemes carries the structure sheaf to the structure sheaf, so a global section of
-`M` on `Y` gives, after pullback along `f : X ⟶ Y`, a global section of `f⁺ M`.  This file
-supplies these two identifications and their compatibility with composition.
+A global section of a module `M` on a scheme `X` is a morphism `𝒪_X ⟶ M`. For a morphism `f : X ⟶ Y`
+of schemes `f^* 𝒪_Y` is `𝒪_X`, so a global section of a module on `Y` has a pullback to `X`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.unitModule`: the structure sheaf of a scheme as a module over
-  itself.
-* `AlgebraicGeometry.Scheme.Modules.sectionsTopEquiv`: global sections over `⊤` are the sections
-  of the underlying sheaf in the sense of `CategoryTheory.SheafOfModules.sections`.
-* `AlgebraicGeometry.Scheme.Modules.unitHomEquivTop`: global sections over `⊤` are the morphisms
-  from the structure sheaf.
-* `AlgebraicGeometry.Scheme.Modules.unitToPushforwardUnit`: the canonical morphism
-  `𝒪_Y ⟶ f_* 𝒪_X`.
-* `AlgebraicGeometry.Scheme.Modules.pullbackUnitIso`: the pullback of the structure sheaf of the
-  target of a morphism of schemes is the structure sheaf of the source.
+* `AlgebraicGeometry.Scheme.unitModule`: the structure sheaf as a module over itself.
+* `AlgebraicGeometry.Scheme.Modules.sectionsTopEquiv`: `Γ(M, ⊤)` is `SheafOfModules.sections`.
+* `AlgebraicGeometry.Scheme.Modules.unitHomEquivTop`: `Γ(M, ⊤)` is the type of morphisms `𝒪_X ⟶ M`.
+* `AlgebraicGeometry.Scheme.Modules.unitToPushforwardUnit`: the morphism `𝒪_Y ⟶ f_* 𝒪_X`.
+* `AlgebraicGeometry.Scheme.Modules.pullbackUnitIso`: the isomorphism `f^* 𝒪_Y ≅ 𝒪_X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.pullbackUnitIso_comp` and
-  `AlgebraicGeometry.Scheme.Modules.pullbackUnitIso_comp_eq`: `pullbackUnitIso` is compatible
-  with composition of morphisms of schemes.
-* `AlgebraicGeometry.Scheme.Modules.pullbackUnitIso_sections_naturality`: the morphism out of
-  the structure sheaf attached to a global section is natural under pullback followed by a
-  morphism of modules on the source.
+* `AlgebraicGeometry.Scheme.Modules.pullbackUnitIso_comp`: `pullbackUnitIso` is compatible with
+  composition.
+* `AlgebraicGeometry.Scheme.Modules.pullbackUnitIso_sections_naturality`: the morphism of a global
+  section is compatible with pullback.
 
 ## Implementation notes
 
-`pullbackUnitIso` is Mathlib's comparison `CategoryTheory.SheafOfModules.pullbackObjUnitToUnit`,
-which is an isomorphism as soon as the functor on opens induced by the continuous map is final;
-for a morphism of schemes this holds because that functor is representably flat.
-
-The compatibilities are proved after transposing along the pullback--pushforward adjunction,
-where `pullbackUnitIso` becomes `unitToPushforwardUnit`.  The adjunction's `homEquiv` is
-injective, so nothing is lost, and this replaces computations with the left adjoint — which is
-an abstract adjoint with no formula — by computations with the right adjoint, which acts on
-sections by restriction.
-
-Three definitions here exist only to ascribe a type: `Scheme.unitModule`,
-`Scheme.Modules.unitToPushforwardUnit` and `Scheme.Modules.unitHomEquivTop` name objects that
-Mathlib already provides, but at the types `X.Modules`, `𝒪_Y ⟶ f_* 𝒪_X` and
-`𝒪_X ⟶ M` rather than at the corresponding `CategoryTheory.SheafOfModules` types.  The two
-descriptions are definitionally equal, but not at the transparency at which `rw` and `simp`
-check that a goal is type-correct, so a goal written with the Mathlib spellings is rejected by
-those tactics even when every rewrite applies.  Naming each identification once, at the type
-its consumers use, keeps every intermediate goal type-correct.
+`Scheme.unitModule`, `Scheme.Modules.unitToPushforwardUnit` and `Scheme.Modules.unitHomEquivTop` are
+Mathlib's objects for `SheafOfModules`, with types in `X.Modules`; `rw` and `simp` do not unfold one
+type to the other.
 
 ## References
 
@@ -78,7 +53,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The structure sheaf of a scheme, viewed as a module over itself. -/
+/-- The structure sheaf of a scheme as a module over itself. -/
 noncomputable def Scheme.unitModule (X : Scheme.{u}) : X.Modules :=
   SheafOfModules.unit X.ringCatSheaf
 
@@ -98,14 +73,14 @@ lemma Scheme.Modules.Hom.app_presheaf_map {X : Scheme.{u}} {M N : X.Modules} (φ
   have h := φ.mapPresheaf.naturality i.op
   exact congr($h x)
 
-/-- Global sections of a module on a scheme over `⊤` are the sections of its underlying sheaf,
-because `⊤` is a terminal object of the lattice of opens. -/
+/-- The global sections of a module on a scheme are the sections of its sheaf, since `⊤` is a
+terminal object of the opens. -/
 noncomputable def Scheme.Modules.sectionsTopEquiv {X : Scheme.{u}} (M : X.Modules) :
     Γ(M, ⊤) ≃ M.sections :=
   (DCAG.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal M
     (isTerminalTop (α := X.Opens))).symm
 
-/-- The section attached to a global section restricts to it on every open set. -/
+/-- The value on `U` of the section `sectionsTopEquiv M x` is the restriction of `x` to `U`. -/
 lemma Scheme.Modules.sectionsTopEquiv_val {X : Scheme.{u}} (M : X.Modules) (x : Γ(M, ⊤))
     (U : X.Opensᵒᵖ) :
     (Scheme.Modules.sectionsTopEquiv M x).val U =
@@ -113,37 +88,36 @@ lemma Scheme.Modules.sectionsTopEquiv_val {X : Scheme.{u}} (M : X.Modules) (x : 
   have h : isTerminalTop.from U.unop = homOfLE (le_top : U.unop ≤ ⊤) := Subsingleton.elim _ _
   exact PresheafOfModules.congr_map_apply M.val (congrArg Quiver.Hom.op h) x
 
-/-- Pushing a section forward along a morphism of schemes evaluates it on preimages. -/
+/-- The value on `U` of the pushforward of a section along `f` is its value on `f ⁻¹ᵁ U`. -/
 lemma Scheme.Modules.pushforwardSections_val {X Y : Scheme.{u}} (f : X ⟶ Y) (N : X.Modules)
     (s : N.sections) (U : Y.Opensᵒᵖ) :
     (SheafOfModules.pushforwardSections f.toRingCatSheafHom s).val U =
       s.val (op (f ⁻¹ᵁ U.unop)) := rfl
 
-/-- The action of a morphism of modules on sections is its action on sections over each open
-set. -/
+/-- The value on `U` of the image of a section under `α` is the image of its value on `U`. -/
 lemma Scheme.Modules.sectionsMap_val {X : Scheme.{u}} {M N : X.Modules} (α : M ⟶ N)
     (s : M.sections) (U : X.Opensᵒᵖ) :
     (SheafOfModules.sectionsMap α s).val U = α.app U.unop (s.val U) := rfl
 
-/-- Global sections of a module on a scheme are the morphisms from the structure sheaf. -/
+/-- The global sections of a module `M` on a scheme `X` are the morphisms `𝒪_X ⟶ M`. -/
 noncomputable def Scheme.Modules.unitHomEquivTop {X : Scheme.{u}} (M : X.Modules) :
     Γ(M, ⊤) ≃ (Scheme.unitModule X ⟶ M) :=
   (Scheme.Modules.sectionsTopEquiv M).trans (SheafOfModules.unitHomEquiv M).symm
 
-/-- The section underlying the morphism attached to a global section is the section attached to
-it by `AlgebraicGeometry.Scheme.Modules.sectionsTopEquiv`. -/
+/-- The section of the morphism `unitHomEquivTop M x` is `sectionsTopEquiv M x`. -/
 lemma Scheme.Modules.unitHomEquiv_unitHomEquivTop {X : Scheme.{u}} (M : X.Modules)
     (x : Γ(M, ⊤)) :
     SheafOfModules.unitHomEquiv M (Scheme.Modules.unitHomEquivTop M x) =
       Scheme.Modules.sectionsTopEquiv M x :=
   (SheafOfModules.unitHomEquiv M).apply_symm_apply _
 
-/-- The canonical morphism `𝒪_Y ⟶ f_* 𝒪_X` attached to a morphism of schemes `f : X ⟶ Y`. -/
+/-- The morphism `𝒪_Y ⟶ f_* 𝒪_X` of a morphism of schemes `f : X ⟶ Y`. -/
 noncomputable def Scheme.Modules.unitToPushforwardUnit {X Y : Scheme.{u}} (f : X ⟶ Y) :
     Scheme.unitModule Y ⟶ (Scheme.Modules.pushforward f).obj (Scheme.unitModule X) :=
   SheafOfModules.unitToPushforwardObjUnit f.toRingCatSheafHom
 
-/-- The morphisms `𝒪 ⟶ f_* 𝒪` are compatible with composition of morphisms of schemes. -/
+/-- The morphisms `unitToPushforwardUnit` are compatible with composition of morphisms of
+schemes. -/
 lemma Scheme.Modules.unitToPushforwardUnit_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     Scheme.Modules.unitToPushforwardUnit g ≫
         (Scheme.Modules.pushforward g).map (Scheme.Modules.unitToPushforwardUnit f) ≫
@@ -152,9 +126,7 @@ lemma Scheme.Modules.unitToPushforwardUnit_comp {X Y Z : Scheme.{u}} (f : X ⟶ 
   ext U
   rfl
 
-/-- **The pullback of the structure sheaf is the structure sheaf.**  For a morphism of schemes
-`f : X ⟶ Y`, pulling the structure sheaf of `Y` back along `f` gives the structure sheaf of
-`X`. -/
+/-- The isomorphism `f^* 𝒪_Y ≅ 𝒪_X` for a morphism of schemes `f : X ⟶ Y`. -/
 noncomputable def Scheme.Modules.pullbackUnitIso {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (Scheme.Modules.pullback f).obj (Scheme.unitModule Y) ≅ Scheme.unitModule X :=
   have : (TopologicalSpace.Opens.map f.base).Final :=
@@ -166,8 +138,7 @@ noncomputable def Scheme.Modules.pullbackUnitIso {X Y : Scheme.{u}} (f : X ⟶ Y
       (F := TopologicalSpace.Opens.map f.base) f.toRingCatSheafHom
   @asIso _ _ _ _ (SheafOfModules.pullbackObjUnitToUnit f.toRingCatSheafHom) hiso
 
-/-- Under the pullback--pushforward adjunction, `pullbackUnitIso` transposes to
-`unitToPushforwardUnit`. -/
+/-- The morphism adjoint to `pullbackUnitIso f` is `unitToPushforwardUnit f`. -/
 lemma Scheme.Modules.pullbackUnitIso_homEquiv {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _
       (Scheme.Modules.pullbackUnitIso f).hom =
@@ -196,18 +167,20 @@ lemma Scheme.Modules.pullbackUnitIso_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g 
     ← (Scheme.Modules.pushforwardComp f g).hom.naturality]
   simp only [Functor.comp_map]
   simp only [← Functor.map_comp_assoc]
-  erw [reassoc_of%
-    ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.naturality
-      (Scheme.Modules.pullbackUnitIso g).hom).symm]
-  rw [hu f]
+  have hn : (Scheme.Modules.pullbackPushforwardAdjunction f).unit.app _ ≫
+        (Scheme.Modules.pushforward f).map ((Scheme.Modules.pullback f).map
+          (Scheme.Modules.pullbackUnitIso g).hom) =
+      (Scheme.Modules.pullbackUnitIso g).hom ≫
+        (Scheme.Modules.pullbackPushforwardAdjunction f).unit.app (Scheme.unitModule Y) :=
+    ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.naturality _).symm
+  rw [reassoc_of% hn, hu f]
   rw [Functor.map_comp]
   simp only [← Category.assoc]
   rw [hu g]
   simp only [Category.assoc]
   exact Scheme.Modules.unitToPushforwardUnit_comp f g
 
-/-- The composition compatibility of `pullbackUnitIso`, in the form needed for a factorisation
-`f ≫ g = h` of morphisms of schemes. -/
+/-- `pullbackUnitIso_comp` for a composite `h` with `f ≫ g = h`. -/
 lemma Scheme.Modules.pullbackUnitIso_comp_eq {X Y Z : Scheme.{u}}
     (f : X ⟶ Y) (g : Y ⟶ Z) (h : X ⟶ Z) (w : f ≫ g = h) :
     (Scheme.Modules.pullbackCongr w).inv.app (Scheme.unitModule Z) ≫
@@ -219,6 +192,8 @@ lemma Scheme.Modules.pullbackUnitIso_comp_eq {X Y Z : Scheme.{u}}
   simpa [Scheme.Modules.pullbackCongr, NatTrans.id_app] using
     Scheme.Modules.pullbackUnitIso_comp f g
 
+/-- For `α : M ⟶ f_* N` and a global section `x` of `M`, the section of `N` given by `α x`, pushed
+forward, is the image under `α` of the section given by `x`. -/
 private lemma pushforwardSections_sectionsTopEquiv {X Y : Scheme.{u}} (f : X ⟶ Y)
     (M : Y.Modules) (N : X.Modules)
     (α : M ⟶ (Scheme.Modules.pushforward f).obj N) (x : Γ(M, ⊤)) :
@@ -233,10 +208,9 @@ private lemma pushforwardSections_sectionsTopEquiv {X Y : Scheme.{u}} (f : X ⟶
   exact (Scheme.Modules.presheaf_map_comp_apply N _ _ _).trans
     (congrArg (fun k ↦ N.presheaf.map k (α.app ⊤ x)) (Subsingleton.elim _ _))
 
-/-- **Naturality of the morphism out of the structure sheaf attached to a global section.**  Let
-`f : X ⟶ Y` and `k : f⁺ M ⟶ N`.  The morphism `𝒪_X ⟶ N` attached to the global section of `N`
-obtained from a global section `x` of `M` by transposing `k` is the pullback of the morphism
-`𝒪_Y ⟶ M` attached to `x`, followed by `k`. -/
+/-- Let `k : f^* M ⟶ N` for a morphism `f : X ⟶ Y`, and `x` a global section of `M`. The morphism
+`𝒪_X ⟶ N` of the image of `x` in `N` is the pullback of the morphism `𝒪_Y ⟶ M` of `x`, followed by
+`k`. -/
 lemma Scheme.Modules.pullbackUnitIso_sections_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
     (M : Y.Modules) (N : X.Modules)
     (k : (Scheme.Modules.pullback f).obj M ⟶ N) (x : Γ(M, ⊤)) :
@@ -259,5 +233,3 @@ lemma Scheme.Modules.pullbackUnitIso_sections_naturality {X Y : Scheme.{u}} (f :
       (SheafOfModules.unitHomEquiv_comp_apply _ _).symm)
 
 end AlgebraicGeometry
-
-end

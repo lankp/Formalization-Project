@@ -2,61 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ProperCohomologyFiniteAlgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.EndActionLift
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineBaseChangeModuleOfAction
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyCollapseUnconditional
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ChartSystemEtalePresentation
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ProperCriteria
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyNaturality
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperModuleCohomologyFiniteAffine
-public import Preliminaries.SetTheory.Cutoff
-public import Preliminaries.MoreOnAlgebra.DerivedLinear
-import Preliminaries.Tags.StacksAttribute
-import SchemeTheory.ConstructionsOfSchemes.RelativeSpecRepresentability.Basic
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSections
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ChartSystemEtalePresentation
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AffineChartSystem
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ProperCriteria
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismToAffineScheme
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDirectImageChartEqualizer
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionLinear
+public import Preliminaries.ModulesOnSites.Sheaf.EndActionLift
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import SchemeTheory.ConstructionsOfSchemes.ModuleHomGlue.Pullback
+public import SchemeTheory.ConstructionsOfSchemes.Morphism.Twist
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.LimitsOfSchemes.DerivedFunctorAdditive
+public import SchemeTheory.TopologiesOnSchemes.BaseIdealMultiple
 
 /-!
-# Finiteness of cohomology of modules over an algebra, along a proper morphism
+# Finiteness of cohomology over a finitely generated algebra
 
-[Stacks, Tag 08AT] says: let `A` be a Noetherian ring, `B` a finitely generated graded
-`A`-algebra, `f : X ⟶ Spec A` a proper morphism of algebraic spaces and `𝓑 = f^* B̃`; then for a
-quasi-coherent graded `𝓑`-module `ℱ` of finite type, every `Hᵖ(X, ℱ)` is a finite `B`-module.
-
-The grading plays no role in the source's proof, and this file proves the ungraded statement,
-which is more general.  A `𝓑`-module is an `𝒪_X`-module `ℱ` together with a ring map
-`ρ : B →+* End(ℱ)` which on `A` is multiplication by the pulled-back functions; `B` then acts on
-`Hᵖ(X, ℱ)` by functoriality.  Finite type over `𝓑` is the condition that over every affine
-étale chart `U` of `X` the sections `ℱ(U)` are generated over `𝒪(U)` by the `ρ(B)`-translates of
-finitely many sections — that is, that `ℱ(U)` is a finite module over `𝒪(U) ⊗_A B`.
-
-The proof is the source's.  Let `X' = Spec B ×_{Spec A} X` with projections `π : X' ⟶ X` and
-`f' : X' ⟶ Spec B`.  Then `f'` is proper and `X'` is Noetherian; `ℱ = π_* ℱ'` for the
-`𝒪_{X'}`-module `ℱ'` of `AlgebraicGeometry.Space.moduleOfAction`, which is coherent; and since
-`π` is affine, `Hᵖ(X, ℱ) = Hᵖ(X', ℱ')` (Stacks 0D2U), compatibly with the action of `B`, so the
-statement is Stacks 08AS for `f'`.
-
-## Main definitions
-
-* `CategoryTheory.Functor.endActionModule`: the module structure on `G X` over a ring acting on
-  `X`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.moduleFinite_cohomology_of_isProper_of_action`: the statement over
-  affine schemes `W ⟶ V` of the site, with `W` Noetherian.
-* `AlgebraicGeometry.Space.moduleFinite_cohomology_of_isProper_of_algebra_of_isAffine`: the
-  same over an affine object `V` of the site over an arbitrary base, the functions on `V` being
-  identified with a Noetherian ring `A`, for a finitely generated `A`-algebra `R`.
-* `CategoryTheory.Functor.moduleFinite_endActionModule_of_iso`: finiteness of a module with an
-  action transports along an equivariant comparison of additive groups.
+Let `X` be proper over an affine scheme with Noetherian ring `A`, `R` a finitely generated
+`A`-algebra and `F` a quasi-coherent module on `X` with an action of `R`, of finite type over `𝒪_X`
+and `R`. Then `Hⁱ(X, F)` is a finite `R`-module: `F` is the direct image of a coherent module on the
+base change of `X` to `Spec R`.
 
 ## References
 
 * [Stacks Project, Tag 08AT](https://stacks.math.columbia.edu/tag/08AT)
-* [Stacks Project, Tag 08AS](https://stacks.math.columbia.edu/tag/08AS)
-* [Stacks Project, Tag 0D2U](https://stacks.math.columbia.edu/tag/0D2U)
 -/
 
 @[expose] public noncomputable section
@@ -66,8 +56,6 @@ open DCAG.Cohomology.SiteModules
 open scoped IsMulCommutative
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -80,19 +68,16 @@ namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive D]
 
-/-- The module structure on `G.obj X` over a ring `R` acting on `X` by endomorphisms, for an
-additive functor `G` into modules. -/
+/-- The `R`-module structure on `G X` for an additive functor `G` to modules and an action of `R` on
+`X`. -/
 abbrev endActionModule {k : Type*} [Ring k] {R : Type*} [Semiring R] (G : C ⥤ ModuleCat k)
     [G.Additive] {X : C} (ρ : R →+* End X) : Module R (G.obj X) :=
   Module.compHom (G.obj X)
     ((ModuleCat.endRingEquiv (G.obj X)).toRingHom.comp
       ((DCAG.ModuleCatLift.mapEndRingHom G X).comp ρ))
 
-/-- **Finiteness transported along an equivariant comparison.**  Let `ρ` be an action of `R` on
-`X`, compatible through an isomorphism `e : X ≅ Y` with endomorphisms `σ r` of `Y`, and let `N` be
-a module over `k'` whose additive group is identified with that of `G.obj Y` by `D`, compatibly
-with endomorphisms `τ r` of `N` acting as the scalars `κ r`.  If `N` is finite over `R` through
-`κ`, then `G.obj X` is finite over `R`. -/
+/-- Let `R` act on `X ≅ Y`, and let `N` be a `k'`-module that is isomorphic to `G Y` as an abelian
+group, compatibly with the actions of `R`. If `N` is finite over `R`, then so is `G X`. -/
 theorem moduleFinite_endActionModule_of_iso {k k' R : Type*} [Ring k] [CommRing k']
     [CommRing R] (G : C ⥤ ModuleCat k) [G.Additive] {X Y : C} (ρ : R →+* End X) (e : X ≅ Y)
     (σ : R → End Y) (he : ∀ r, (ρ r).asHom ≫ e.hom = e.hom ≫ (σ r).asHom)
@@ -110,7 +95,7 @@ theorem moduleFinite_endActionModule_of_iso {k k' R : Type*} [Ring k] [CommRing 
   have hI : ∀ r, (forget₂ (ModuleCat k) AddCommGrpCat).map (G.map (ρ r).asHom) ≫ I.hom =
       I.hom ≫ (forget₂ (ModuleCat k') AddCommGrpCat).map (τ r).asHom := by
     intro r
-    have h1 := congrArg (fun φ => (forget₂ (ModuleCat k) AddCommGrpCat).map (G.map φ)) (he r)
+    have h1 := congrArg (fun φ ↦ (forget₂ (ModuleCat k) AddCommGrpCat).map (G.map φ)) (he r)
     simp only [Functor.map_comp] at h1
     have h2 : (forget₂ (ModuleCat k) AddCommGrpCat).map (G.map (σ r).asHom) ≫ D.inv =
         D.inv ≫ (forget₂ (ModuleCat k') AddCommGrpCat).map (τ r).asHom := by
@@ -120,7 +105,7 @@ theorem moduleFinite_endActionModule_of_iso {k k' R : Type*} [Ring k] [CommRing 
     exact (comp_comp_eq_of_comm h1 h2).trans (Category.assoc _ _ _).symm
   let Ψ : G.obj X ≃ₗ[R] (ModuleCat.restrictScalars κ).obj N :=
     { I.addCommGroupIsoToAddEquiv with
-      map_smul' := fun r x => (ConcreteCategory.congr_hom (hI r) x).trans (hτ r _) }
+      map_smul' := fun r x ↦ (ConcreteCategory.congr_hom (hI r) x).trans (hτ r _) }
   exact Module.Finite.equiv Ψ.symm
 
 end CategoryTheory.Functor
@@ -131,7 +116,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] hasInjectiveResolutions_modules
 
-/-- The cohomology `Hⁱ(X, -)` of `𝒪_X`-modules on an algebraic space. -/
+/-- The functor `Hⁱ(X, -)` on modules. -/
 abbrev spaceCohomology (X : AlgebraicSpaces B S hS) (i : ℕ) :
     Modules.{u, u} B S hS X.1 X.2 ⥤ ModuleCat.{u + 1}
       ↥(GlobalSectionRing
@@ -140,12 +125,55 @@ abbrev spaceCohomology (X : AlgebraicSpaces B S hS) (i : ℕ) :
     ((DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS X.1 X.2).O))).rightDerived i
 
-/-- **Finiteness of cohomology of a module over an algebra, along a proper morphism to an affine
-scheme.**  Let `q : W ⟶ V` be a morphism of affine schemes of the site with `W` locally
-Noetherian, let `p : X ⟶ V` be proper and let `F` be a quasi-coherent `𝒪_X`-module with an action
-`ρ` of `Γ(W)` which on `Γ(V)` is multiplication by the pulled-back functions, of finite type: over
-every affine étale chart `U` of `X` the sections `F(U)` are generated over `Γ(U)` by the
-`ρ(Γ(W))`-translates of finitely many sections.  Then `Hⁱ(X, F)` is a finite `Γ(W)`-module. -/
+/-- The cohomology of modules on `X` is linear over the global functions. -/
+instance spaceCohomology_linear (X : AlgebraicSpaces B S hS) (p : ℕ) :
+    Functor.Linear ↥(GlobalSectionRing
+      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+      (spaceCohomology B S hS X p) := by
+  have := enoughInjectives_modules B S hS X.1 X.2
+  exact DCAG.DerivedLinear.rightDerived_linear _ p
+
+/-- Multiplication by a global function on a module induces multiplication by it on the cohomology.
+-/
+theorem spaceCohomology_map_globalSmul (X : AlgebraicSpaces B S hS)
+    (σ : GlobalSectionRing
+      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+    (M : Modules.{u, u} B S hS X.1 X.2) (i : ℕ) :
+    (spaceCohomology B S hS X i).map (globalSmul _ σ M) = σ • 𝟙 _ :=
+  (congrArg (spaceCohomology B S hS X i).map (globalSmul_eq_smul_id _ σ M)).trans
+    ((Functor.map_smul (spaceCohomology B S hS X i) σ (𝟙 M)).trans
+      (congrArg (σ • ·) ((spaceCohomology B S hS X i).map_id M)))
+
+/-- The isomorphism `F ≅ pr_* F'`, for the module `F'` on `W ×_V X` of an action of `Γ(W)` on `F`,
+takes the action to multiplication by functions. -/
+private theorem exists_iso_modulePushforward_moduleOfAction
+    {V W : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj W)] {X X' : AlgebraicSpaces B S hS}
+    (p : X ⟶ schemeSpace V) (q : W ⟶ V) (F : Modules.{u, u} B S hS X.1 X.2)
+    (ρ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) →+* End F)
+    {pr' : X' ⟶ schemeSpace W} {pr : X' ⟶ X} (sq : IsPullback pr' pr (schemeSpaceMap q) p)
+    (hrep : yoneda.relativelyRepresentable pr.hom) (hF : F.IsQuasicoherentOnSite)
+    (hρ : ∀ a, (ρ (((BigFppfOver.toScheme B S hS).map q).appTop a)).asHom =
+      globalSmul _ (pullbackToGlobalFunctions B S hS X V p a) F) :
+    ∃ e : F ≅ (modulePushforward B S hS pr).obj (moduleOfAction B S hS pr' pr F ρ),
+      ∀ r, (ρ r).asHom ≫ e.hom = e.hom ≫ (modulePushforward B S hS pr).map
+        (globalSmul _ (pullbackFunction B S hS pr' r) (moduleOfAction B S hS pr' pr F ρ)) := by
+  have := isIso_toPushforwardModuleOfAction B S hS p q F ρ hrep sq hF hρ
+  refine ⟨asIso (toPushforwardModuleOfAction B S hS pr' pr F ρ hrep) ≪≫
+    ((modulePushforwardChartIso B S hS pr hrep).app _).symm, fun r ↦ ?_⟩
+  change (ρ r).asHom ≫ toPushforwardModuleOfAction B S hS pr' pr F ρ hrep ≫
+      (modulePushforwardChartIso B S hS pr hrep).inv.app _ =
+    (toPushforwardModuleOfAction B S hS pr' pr F ρ hrep ≫
+      (modulePushforwardChartIso B S hS pr hrep).inv.app _) ≫ _
+  exact (comp_comp_eq_of_comm
+    (toPushforwardModuleOfAction_comp_globalSmul B S hS pr' pr F ρ hrep r).symm
+    ((modulePushforwardChartIso B S hS pr hrep).inv.naturality _)).trans
+    (Category.assoc _ _ _).symm
+
+/-- Let `W ⟶ V` be a morphism of affine schemes with `W` locally Noetherian, `X` proper over `V` and
+`F` a quasi-coherent module on `X` with an action of `Γ(W)` that extends that of `Γ(V)`. If the
+sections of `F` over each affine chart are finitely generated over the functions and `Γ(W)`, then
+`Hⁱ(X, F)` is a finite `Γ(W)`-module. -/
 theorem moduleFinite_cohomology_of_isProper_of_action
     {V W : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
     [IsAffine ((BigFppfOver.toScheme B S hS).obj W)]
@@ -163,7 +191,6 @@ theorem moduleFinite_cohomology_of_isProper_of_action
     letI := (spaceCohomology B S hS X i).endActionModule ρ
     Module.Finite Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
       ((spaceCohomology B S hS X i).obj F) := by
-  -- the base change `X' = W ×_V X`
   let X' := pullback (schemeSpaceMap q) p
   let pr' : X' ⟶ schemeSpace W := pullback.fst _ _
   let pr : X' ⟶ X := pullback.snd _ _
@@ -176,56 +203,27 @@ theorem moduleFinite_cohomology_of_isProper_of_action
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sq.flip hp
   have hN := isNoetherian_of_isProper_toAffine B S hS W inferInstance pr' hpr'
   have : Fact (HasEtaleLocalProperty B S hS X'.1
-    (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hN.2.2⟩
-  -- an affine étale chart of `X` surjective on points
+    (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) := ⟨hN.2.2⟩
   have hqc : IsQuasiCompactSpace B S hS X.1 :=
     isQuasiCompactSpace_source_of_isQuasiCompact B S hS (isAlgebraicSpace_yoneda B S hS V)
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS V inferInstance) hp.2.1.2
   obtain ⟨U₀, f₀, het, hsurj⟩ := exists_affine_isSurjective_etaleChart B S hS X.1 X.2 hqc
   let U : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk f₀, het⟩
   obtain ⟨g, hg⟩ := hfin U U₀.property
-  -- the module `F'` on `X'`, with `pr_* F' ≅ F`
   have hcoh := isCoherent_moduleOfAction B S hS p q F ρ sq hF hρ U U₀.property hsurj g hg
   have hF' := isQuasicoherentOnSite_moduleOfAction B S hS pr' pr F ρ hF
-  have := isIso_toPushforwardModuleOfAction B S hS p q F ρ hrep sq hF hρ
   let F' := moduleOfAction B S hS pr' pr F ρ
-  let s : ∀ r, F' ⟶ F' := fun r => globalSmul _ (pullbackFunction B S hS pr' r) F'
-  let e : F ≅ (modulePushforward B S hS pr).obj F' :=
-    asIso (toPushforwardModuleOfAction B S hS pr' pr F ρ hrep) ≪≫
-      ((modulePushforwardChartIso B S hS pr hrep).app F').symm
-  have he : ∀ r, (ρ r).asHom ≫ e.hom = e.hom ≫ (modulePushforward B S hS pr).map (s r) := by
-    intro r
-    change (ρ r).asHom ≫ toPushforwardModuleOfAction B S hS pr' pr F ρ hrep ≫
-        (modulePushforwardChartIso B S hS pr hrep).inv.app F' =
-      (toPushforwardModuleOfAction B S hS pr' pr F ρ hrep ≫
-        (modulePushforwardChartIso B S hS pr hrep).inv.app F') ≫ _
-    exact (comp_comp_eq_of_comm
-      (toPushforwardModuleOfAction_comp_globalSmul B S hS pr' pr F ρ hrep r).symm
-      ((modulePushforwardChartIso B S hS pr hrep).inv.naturality (s r))).trans
-      (Category.assoc _ _ _).symm
-  -- finiteness upstairs, by Stacks 08AS over `W`
+  let s : ∀ r, F' ⟶ F' := fun r ↦ globalSmul _ (pullbackFunction B S hS pr' r) F'
+  obtain ⟨e, he⟩ := exists_iso_modulePushforward_moduleOfAction B S hS p q F ρ sq hrep hF hρ
   have := moduleFinite_cohomology_of_isProper_of_isAffine B W pr' hpr' F' i
   have := enoughInjectives_modules B S hS X'.1 X'.2
-  have : Functor.Linear ↥(GlobalSectionRing
-      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)))
-      (spaceCohomology B S hS X' i) :=
-    DCAG.DerivedLinear.rightDerived_linear (globalSectionsFunctor.{u + 1, u, u, u}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O))) i
-  have hmap : ∀ r, (spaceCohomology B S hS X' i).map (s r) =
-      pullbackFunction B S hS pr' r • 𝟙 _ :=
-    fun r => (congrArg (spaceCohomology B S hS X' i).map
-      (globalSmul_eq_smul_id _ (pullbackFunction B S hS pr' r) F')).trans
-      ((Functor.map_smul (spaceCohomology B S hS X' i) (pullbackFunction B S hS pr' r)
-        (𝟙 F')).trans (congrArg (pullbackFunction B S hS pr' r • ·)
-          ((spaceCohomology B S hS X' i).map_id F')))
-  -- the comparison of the cohomologies, by Stacks 0D2U
   exact (spaceCohomology B S hS X i).moduleFinite_endActionModule_of_iso ρ e
-    (fun r => End.of ((modulePushforward B S hS pr).map (s r)))
+    (fun r ↦ End.of ((modulePushforward B S hS pr).map (s r)))
     he ((spaceCohomology B S hS X' i).obj F') (pullbackRingHom B W pr')
-    (fun r => End.of ((spaceCohomology B S hS X' i).map (s r)))
-    (fun r y => by rw [hmap]; rfl)
+    (fun r ↦ End.of ((spaceCohomology B S hS X' i).map (s r)))
+    (fun r y ↦ by rw [spaceCohomology_map_globalSmul]; rfl)
     (cohomologyIsoOfIsAffineHom B S hS pr hpr F' hF' i)
-    (fun r => cohomologyIsoOfIsAffineHom_hom_naturality B S hS pr hpr (s r) hF' hF' i)
+    (fun r ↦ cohomologyIsoOfIsAffineHom_hom_naturality B S hS pr hpr (s r) hF' hF' i)
 
 section AffineAlgebra
 
@@ -233,15 +231,13 @@ variable {V : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V
   (A : Type u) [CommRing A] (α : A ≃+* Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))
   (R : Type u) [CommRing R] [Algebra A R] [Algebra.FiniteType A R]
 
-/-- The structure morphism `Spec R ⟶ V` of a finitely generated algebra over the functions on an
-affine object `V` of the site, the functions on `V` being identified with `A` by `α`. -/
+/-- The morphism `Spec R ⟶ V` for an algebra `R` over the ring `A` of the affine scheme `V`. -/
 noncomputable def specAlgebraToAffine : Spec (.of R) ⟶ (BigFppfOver.toScheme B S hS).obj V :=
   Spec.map (CommRingCat.ofHom ((algebraMap A R).comp α.symm.toRingHom)) ≫
     ((BigFppfOver.toScheme B S hS).obj V).isoSpec.inv
 
 include hS α in
-/-- The spectrum of a finitely generated algebra over the functions on an affine object of the
-site is an object of the site: it is of finite type over that object. -/
+/-- The scheme `Spec R` belongs to the site if `R` is a finitely generated `A`-algebra. -/
 theorem contains_spec_of_isAffine : B.Contains (Spec (.of R)) := by
   have : LocallyOfFiniteType (specAlgebraToAffine B S hS A α R) := by
     have : (CommRingCat.ofHom ((algebraMap A R).comp α.symm.toRingHom)).hom.FiniteType :=
@@ -253,19 +249,17 @@ theorem contains_spec_of_isAffine : B.Contains (Spec (.of R)) := by
   exact (Scheme.size_le_of_locallyOfFiniteType (specAlgebraToAffine B S hS A α R)).trans_lt
     V.left.2
 
-/-- The spectrum of a finitely generated algebra over the functions on an affine object `V`, as
-an object of the big fppf site over `S`. -/
+/-- The scheme `Spec R` as an object of the site. -/
 noncomputable abbrev specAlgebraObjectOver : BigFppfOver B S hS :=
   Over.mk (ObjectProperty.homMk (specAlgebraToAffine B S hS A α R ≫ B.inclusion.map V.hom) :
     B.obj (contains_spec_of_isAffine B S hS A α R) ⟶ B.obj hS)
 
-/-- The structure morphism of `Spec R` over `V`. -/
+/-- The morphism `Spec R ⟶ V` in the site. -/
 noncomputable abbrev specAlgebraMapOver : specAlgebraObjectOver B S hS A α R ⟶ V :=
   Over.homMk (ObjectProperty.homMk (specAlgebraToAffine B S hS A α R)) rfl
 
 omit [Algebra.FiniteType A R] in
-/-- On global sections, the morphism `Spec R ⟶ V` sends a function `x` on `V` to the image in
-`Γ(Spec R)` of `algebraMap A R (α.symm x)`. -/
+/-- The pullback of functions along `Spec R ⟶ V` is the homomorphism `A ⟶ R`. -/
 theorem specAlgebraToAffine_appTop (x : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
     (specAlgebraToAffine B S hS A α R).appTop x =
       (Scheme.ΓSpecIso (.of R)).inv (algebraMap A R (α.symm x)) := by
@@ -274,13 +268,10 @@ theorem specAlgebraToAffine_appTop (x : Γ((BigFppfOver.toScheme B S hS).obj V, 
     (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom ((algebraMap A R).comp
       α.symm.toRingHom))).symm x
 
-/-- **Stacks 08AT over an affine object of the site.**  Let `V` be an affine object of the big
-fppf site over `S` whose functions are identified with a Noetherian ring `A` by `α`, let `R` be a
-finitely generated `A`-algebra and `p : X ⟶ V` a proper morphism of algebraic spaces.  Let `F` be
-a quasi-coherent `𝒪_X`-module with an action `ρ : R →+* End F` restricting on `A` to
-multiplication by the pulled-back functions, such that over every affine étale chart `U` of `X`
-the sections `F(U)` are generated over `𝒪(U)` by the `ρ(R)`-translates of finitely many sections.
-Then `Hⁱ(X, F)` is a finite `R`-module for every `i`. -/
+/-- Let `X` be proper over an affine scheme with Noetherian ring `A`, `R` a finitely generated
+`A`-algebra and `F` a quasi-coherent module on `X` with an action of `R` that extends that of `A`.
+If the sections of `F` over each affine chart are finitely generated over the functions and `R`,
+then `Hⁱ(X, F)` is a finite `R`-module. -/
 theorem moduleFinite_cohomology_of_isProper_of_algebra_of_isAffine [IsNoetherianRing A]
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V) (hf : IsProper B S hS f.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) (ρ : R →+* End F)
@@ -313,7 +304,7 @@ theorem moduleFinite_cohomology_of_isProper_of_algebra_of_isAffine [IsNoetherian
       (algebraMap A R (α.symm x))))).asHom = _
     rw [← CommRingCat.comp_apply, Iso.inv_hom_id, CommRingCat.id_apply, hρ, α.apply_symm_apply]
   have hfin' := moduleFinite_cohomology_of_isProper_of_action B S hS
-    (specAlgebraMapOver B S hS A α R) f hf F hF (ρ.comp e) hρ' (fun U hU => by
+    (specAlgebraMapOver B S hS A α R) f hf F hF (ρ.comp e) hρ' (fun U hU ↦ by
       obtain ⟨g, hg⟩ := hfin U hU
       refine ⟨g, top_unique ?_⟩
       rw [← hg]
@@ -329,12 +320,10 @@ theorem moduleFinite_cohomology_of_isProper_of_algebra_of_isAffine [IsNoetherian
       ((spaceCohomology B S hS X i).endActionModule (ρ.comp e))
       ((spaceCohomology B S hS X i).endActionModule ρ) :=
     { toFun := id
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
   exact (l.finite_iff_of_bijective Function.bijective_id).1 hfin'
 
 end AffineAlgebra
 
 end AlgebraicGeometry.Space
-
-end

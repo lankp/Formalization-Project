@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Etale/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,36 +11,21 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Étale morphisms of schemes
+# Étale morphisms at a point
 
-A morphism of schemes is étale at a point if, on suitable affine open neighbourhoods of the point
-and its image, the induced map on coordinate rings is étale. It is étale if it is étale at every
-point of its source.
+A morphism of schemes is étale at a point if the map on coordinate rings of suitable affine open
+neighbourhoods of the point and of its image is étale. It is étale if and only if it is étale at
+every point of its source.
 
 ## Main definitions
 
-* `AlgebraicGeometry.EtaleAt` says that a scheme morphism is étale at a specified point of its
-  source.
-* `AlgebraicGeometry.Etale` is the property that a morphism of schemes is étale.
+* `AlgebraicGeometry.EtaleAt`: a morphism of schemes is étale at a point of its source.
 
 ## Main results
 
-* `AlgebraicGeometry.etale_iff_forall_etaleAt` identifies the affine-local definition of étaleness
-  with being étale at every point.
-* `AlgebraicGeometry.etale_resLE_of_appLE_etale` and
-  `AlgebraicGeometry.exists_isAffineOpen_etale_comp_ι_of_etaleAt` turn étaleness of a map on
-  sections, respectively étaleness at a point, into étaleness of a morphism of schemes.
-
-## Implementation notes
-
-The affine schemes of the source are represented by affine opens. The condition that the image of
-the source open lies in the target open is written as containment in its inverse image. The
-coordinate-ring map is `AlgebraicGeometry.Scheme.Hom.appLE`, and its étaleness is Mathlib's
-`RingHom.Etale`.
-
-Mathlib's `AlgebraicGeometry.Etale` is adopted for the global notion; its affine-local
-formulation is identified with the pointwise one by
-`AlgebraicGeometry.etale_iff_forall_etaleAt`.
+* `AlgebraicGeometry.etale_iff_forall_etaleAt`: étale means étale at every point.
+* `AlgebraicGeometry.etale_resLE_of_appLE_etale`: if the map on sections over affine opens is étale,
+  so is the morphism between them.
 
 ## References
 

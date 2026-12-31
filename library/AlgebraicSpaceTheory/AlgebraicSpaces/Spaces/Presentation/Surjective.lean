@@ -2,54 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Presentation/Surjective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Mathlib.CategoryTheory.MorphismProperty.Representable
-public import Mathlib.CategoryTheory.Sites.LocallySurjective
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.TopologiesOnSchemes.Fppf.StandardCoverings
 
 /-!
-# Surjective morphisms of algebraic spaces
+# Surjective morphisms of sheaves on the big fppf site
 
-For a morphism of algebraic spaces, surjectivity may mean surjectivity after every
-representable base change, objectwise surjectivity of the underlying presheaf map, or local
-surjectivity of the corresponding sheaf map. These are separate notions, and unless otherwise
-qualified, surjectivity of a morphism of algebraic spaces means the first one.
+Let `a : F ⟶ G` be a representable morphism of presheaves on the big fppf site of a scheme `S`.  If
+every base change of `a` by a representable presheaf is surjective, flat and locally of finite
+presentation, then `a` is locally surjective.
 
-The three are related by a descent statement: a representable morphism of sheaves on the big
-fppf site of a scheme is locally surjective as soon as each of its scheme-valued base changes
-is flat, locally of finite presentation and surjective.
+"Surjective" has three meanings for a morphism of algebraic spaces.  Without further words it means
+surjective after every representable base change, that is,
+`CategoryTheory.MorphismProperty.presheaf` for the surjective morphisms of schemes.  Surjectivity
+as a morphism of presheaves is surjectivity on sections, and surjectivity as a morphism of sheaves
+is `CategoryTheory.Sheaf.IsLocallySurjective`.
 
 ## Main results
 
-* `CategoryTheory.MorphismProperty.presheaf` expresses a property, here surjectivity, after
-  representable base change.
-* `CategoryTheory.Presheaf.isLocallySurjective_bot` identifies surjectivity of presheaves with
-  objectwise surjectivity.
-* `CategoryTheory.Sheaf.IsLocallySurjective` expresses surjectivity of sheaves on a covering.
+* `AlgebraicGeometry.BigFppfSite.generate_singleton_mem_topology_of_flat`,
+  `AlgebraicGeometry.BigFppfOver.generate_singleton_mem_topology_of_flat`: a surjective flat
+  morphism locally of finite presentation generates a covering sieve.
+* `AlgebraicGeometry.isLocallySurjective_of_surjective_etale`: a representable, surjective, étale
+  morphism of presheaves is locally surjective.
 * `isLocallySurjective_of_representable_flat_locallyOfFinitePresentation_surjective`, in the
-  namespace `AlgebraicGeometry.Space`, gives local surjectivity of a representable sheaf
-  morphism from the three scheme-level properties.
-
-## Implementation notes
-
-No new predicate is needed for the three interpretations of "surjective": they already have
-distinct library declarations. For the first interpretation, specialize
-`CategoryTheory.MorphismProperty.presheaf` to the inverse image of the surjective morphism
-property on schemes along the functor from the big fppf site to schemes, as in
-`AlgebraicGeometry.IsAlgebraicSpace.exists_atlas`. The second interpretation uses the trivial
-topology; the third uses the fppf topology. No implication between them is asserted.
-
-In the descent statement the `presheaf` morphism property includes representability and
-requires the three scheme-morphism properties after every represented base change. The base
-change of the given section is a single-element fppf covering of the scheme underlying the
-object, which the big fppf site refines by a covering of its own; a lift of the section is
-then transported along that refinement.
+  namespace `AlgebraicGeometry.Space`: the case of flat morphisms locally of finite presentation.
 
 ## References
 
@@ -59,86 +41,98 @@ then transported along that refinement.
 
 @[expose] public section
 
-open AlgebraicGeometry CategoryTheory Opposite
+open CategoryTheory Opposite
 
-universe u
-
-namespace AlgebraicGeometry.Space
+universe v u w
 
 add_to_stacks 02YN "surjectivity after representable base change, the default for \
   morphisms of algebraic spaces" CategoryTheory.MorphismProperty.presheaf
 add_to_stacks 02YN "local surjectivity of a map of sheaves"
   CategoryTheory.Sheaf.IsLocallySurjective
 
-/-- **Stacks Project, Tag 05VM.** A representable map of sheaves whose scheme-valued base
-changes are surjective, flat, and locally of finite presentation is locally surjective for the
-fppf topology. -/
+/-- Let `a : F ⟶ G` be a representable morphism of presheaves.  If the base change
+`F ×[G] h_X ⟶ h_X` of `a` along every `h_X ⟶ G` generates a covering sieve, then `a` is locally
+surjective. -/
+theorem CategoryTheory.Functor.relativelyRepresentable.isLocallySurjective {C : Type w}
+    [Category.{v} C] {J : GrothendieckTopology C} {F G : Cᵒᵖ ⥤ Type v} {a : F ⟶ G}
+    (ha : yoneda.relativelyRepresentable a)
+    (h : ∀ ⦃X : C⦄ (g : yoneda.obj X ⟶ G), Sieve.generate (Presieve.singleton (ha.snd g)) ∈ J X) :
+    Presheaf.IsLocallySurjective J a := by
+  refine ⟨fun {X} s ↦ J.superset_covering ?_ (h (yonedaEquiv.symm s))⟩
+  rw [Sieve.generate_le_iff]
+  rintro _ _ ⟨⟩
+  refine ⟨yonedaEquiv (ha.fst (yonedaEquiv.symm s)), ?_⟩
+  rw [← yonedaEquiv_comp, ha.w, yonedaEquiv_comp, yonedaEquiv_yoneda_map]
+  exact yonedaEquiv_symm_app_apply s _ _
+
+/-- The sieve of `X` that corresponds to the sieve of `Over.mk X.hom` generated by a morphism `f` is
+generated by the morphism underlying `f`. -/
+theorem CategoryTheory.Sieve.overEquiv_generate_singleton {C : Type w} [Category.{v} C] {S : C}
+    {X Y : Over S} (f : Y ⟶ X) :
+    Sieve.overEquiv X (Sieve.generate (Presieve.singleton f)) =
+      Sieve.generate (Presieve.singleton f.left) := by
+  simpa only [Sieve.ofArrows, Presieve.ofArrows_pUnit] using
+    Sieve.overEquiv_ofArrows (fun _ : PUnit.{1} ↦ Y) fun _ ↦ f
+
+namespace AlgebraicGeometry
+
+/-- A surjective flat morphism locally of finite presentation of a big fppf site generates a
+covering sieve. -/
+theorem BigFppfSite.generate_singleton_mem_topology_of_flat (B : BigFppfSite.{u}) {X Y : B.Schemes}
+    (f : Y ⟶ X) (hf : Flat (B.inclusion.map f))
+    (hf' : LocallyOfFinitePresentation (B.inclusion.map f)) (hs : Surjective (B.inclusion.map f)) :
+    Sieve.generate (Presieve.singleton f) ∈ B.topology X := by
+  have hE : (PreZeroHypercover.singleton.{u + 1} (B.inclusion.map f)).presieve₀ ∈
+      Scheme.fppfPrecoverage (B.inclusion.obj X) := by
+    rw [PreZeroHypercover.presieve₀_singleton]
+    exact (Scheme.singleton_mem_precoverage_iff _ _).2 ⟨hs.surj, hf, hf'⟩
+  obtain ⟨V, hV, ⟨r⟩⟩ := exists_isCovering_refining_fppfCovering B X _ hE
+  refine B.topology.superset_covering ?_ (Precoverage.generate_mem_toGrothendieck ⟨V, rfl, hV⟩)
+  rw [Sieve.generate_le_iff, PreZeroHypercover.presieve₀, Presieve.ofArrows_le_iff]
+  exact fun i ↦ ⟨Y, B.inclusion.preimage (r.h₀ i), f, ⟨⟩, B.inclusion.map_injective <| by
+    rw [Functor.map_comp]
+    exact (congrArg (· ≫ B.inclusion.map f) (B.inclusion.map_preimage _)).trans (r.w₀ i)⟩
+
+variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- A surjective flat morphism locally of finite presentation of the big fppf site of `S` generates
+a covering sieve. -/
+theorem BigFppfOver.generate_singleton_mem_topology_of_flat {X Y : BigFppfOver B S hS} (f : Y ⟶ X)
+    (hf : Flat ((BigFppfOver.toScheme B S hS).map f))
+    (hf' : LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map f))
+    (hs : Surjective ((BigFppfOver.toScheme B S hS).map f)) :
+    Sieve.generate (Presieve.singleton f) ∈ BigFppfOver.topology B S hS X := by
+  rw [GrothendieckTopology.mem_over_iff]
+  exact (Sieve.overEquiv_generate_singleton f).symm ▸
+    B.generate_singleton_mem_topology_of_flat f.left hf hf' hs
+
+/-- A representable, surjective, étale morphism of presheaves on the big fppf site of `S` is locally
+surjective. -/
+theorem isLocallySurjective_of_surjective_etale {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ G)
+    (hsurj : (MorphismProperty.inverseImage
+      (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf f)
+    (hetale : (MorphismProperty.inverseImage
+      (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf f) :
+    Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) f :=
+  hsurj.rep.isLocallySurjective fun _ g ↦ by
+    have : Etale ((BigFppfOver.toScheme B S hS).map (hsurj.rep.snd g)) := hetale.property_snd g
+    exact BigFppfOver.generate_singleton_mem_topology_of_flat B S hS _ inferInstance inferInstance
+      (hsurj.property_snd g)
+
+/-- Let `a : F ⟶ G` be a representable morphism of sheaves on the big fppf site of `S` whose base
+changes by representable presheaves are surjective, flat and locally of finite presentation.  Then
+`a` is locally surjective. -/
 @[stacks 05VM]
-theorem isLocallySurjective_of_representable_flat_locallyOfFinitePresentation_surjective
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+theorem Space.isLocallySurjective_of_representable_flat_locallyOfFinitePresentation_surjective
     {F G : Sheaf (BigFppfOver.topology B S hS) (Type u)} (a : F ⟶ G)
     (ha : (MorphismProperty.presheaf
       (MorphismProperty.inverseImage
-        ((fun _ _ f => Flat f ∧ LocallyOfFinitePresentation f ∧ Surjective f) :
+        ((fun _ _ f ↦ Flat f ∧ LocallyOfFinitePresentation f ∧ Surjective f) :
           MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) a.hom) :
-    Sheaf.IsLocallySurjective a := by
-  classical
-  change Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) a.hom
-  refine ⟨fun {U} s ↦ ?_⟩
-  let g := yonedaEquiv.symm s
-  let X := ha.rep.pullback g
-  let p := ha.rep.snd g
-  let q := BigFppfOver.toScheme B S hS
-  have hp : Flat (q.map p) ∧ LocallyOfFinitePresentation (q.map p) ∧ Surjective (q.map p) :=
-    ha.property_snd g
-  let E : PreZeroHypercover.{u + 1} (B.inclusion.obj U.left) :=
-    PreZeroHypercover.singleton (q.map p)
-  have hE : E.presieve₀ ∈ Scheme.fppfPrecoverage (B.inclusion.obj U.left) := by
-    change E.presieve₀ ∈ Scheme.precoverage (@Flat ⊓ @LocallyOfFinitePresentation)
-      (B.inclusion.obj U.left)
-    rw [Scheme.presieve₀_mem_precoverage_iff]
-    refine ⟨fun y ↦ ?_, fun i ↦ ⟨hp.1, hp.2.1⟩⟩
-    obtain ⟨x, hx⟩ := hp.2.2.surj y
-    exact ⟨PUnit.unit, x, hx⟩
-  obtain ⟨V, hV, ⟨ref⟩⟩ := exists_isCovering_refining_fppfCovering B U.left E hE
-  have hRcov : (Sieve.overEquiv U).symm V.sieve₀ ∈ BigFppfOver.topology B S hS U := by
-    rw [GrothendieckTopology.mem_over_iff]
-    simpa [PreZeroHypercover.sieve₀, Sieve.ofArrows] using
-      (Precoverage.generate_mem_toGrothendieck
-        (show V.presieve₀ ∈ B.precoverage U.left from ⟨V, rfl, hV⟩))
-  have hle : (Sieve.overEquiv U).symm V.sieve₀ ≤ Presheaf.imageSieve a.hom s := by
-    rw [← (Sieve.overEquiv U).symm.apply_symm_apply (Presheaf.imageSieve a.hom s),
-      (Sieve.overEquiv U).symm.map_rel_iff]
-    simp only [OrderIso.symm_symm]
-    rw [PreZeroHypercover.sieve₀, Sieve.ofArrows, Sieve.generate_le_iff,
-      Presieve.ofArrows_le_iff]
-    intro i
-    let W : BigFppfOver B S hS := Over.mk (V.f i ≫ U.hom)
-    let α : W ⟶ U := Over.homMk (V.f i) (by simp [W])
-    let b : W.left ⟶ X.left := B.inclusion.preimage (ref.h₀ i)
-    have hbmap : B.inclusion.map b = ref.h₀ i := B.inclusion.map_preimage _
-    have href0 : ref.h₀ i ≫ q.map p = B.inclusion.map (V.f i) := by
-      simpa [E, q, PreZeroHypercover.singleton, PreZeroHypercover.map] using ref.w₀ i
-    have hbp : b ≫ p.left = V.f i :=
-      B.inclusion.map_injective (by rwa [B.inclusion.map_comp, hbmap])
-    let β : W ⟶ X := Over.homMk b
-      (show b ≫ X.hom = V.f i ≫ U.hom by rw [← hbp, Category.assoc, Over.w p])
-    have hfactor : β ≫ p = α := by
-      ext
-      exact congrArg B.inclusion.map hbp
-    have hsection : a.hom.app (op X) (yonedaEquiv (ha.rep.fst g)) = G.obj.map p.op s := by
-      have h := congrArg yonedaEquiv (ha.rep.isPullback g).w
-      rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map] at h
-      simpa [g, p, X] using h
-    have hlift : a.hom.app (op W) (F.obj.map β.op (yonedaEquiv (ha.rep.fst g))) =
-        G.obj.map α.op s := by
-      rw [← hfactor, op_comp, Functor.map_comp_apply, ← hsection]
-      exact NatTrans.naturality_apply a.hom β.op _
-    rw [Sieve.overEquiv_iff, Presheaf.imageSieve_apply]
-    exact ⟨F.obj.map β.op (yonedaEquiv (ha.rep.fst g)), hlift⟩
-  exact (BigFppfOver.topology B S hS).superset_covering hle hRcov
+    Sheaf.IsLocallySurjective a :=
+  ha.rep.isLocallySurjective fun _ g ↦
+    have h := ha.property_snd g
+    BigFppfOver.generate_singleton_mem_topology_of_flat B S hS _ h.1 h.2.1 h.2.2
 
-end AlgebraicGeometry.Space
-
-end
+end AlgebraicGeometry

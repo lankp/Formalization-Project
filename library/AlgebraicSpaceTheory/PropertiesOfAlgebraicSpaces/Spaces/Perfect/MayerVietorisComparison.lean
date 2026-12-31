@@ -2,83 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZero
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietoris
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
 
 /-!
-# The two comparison maps out of the intersection of an elementary distinguished square
+# The comparison maps from the extension by zero of the intersection
 
-Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a
-scheme `S` and let `P = U ×_X V` be its intersection.  Write `(-)|_Y` for restriction of
-modules along an étale morphism `j_Y : Y ⟶ X` and `j_{Y!}` for a left adjoint of it, extension
-by zero, with counit `j_{Y!}(F|_Y) ⟶ F`.  The morphism `j_P` factors through both legs of the
-square, and each factorization produces a comparison map
-`j_{P!}(F|_P) ⟶ j_{U!}(F|_U)` and `j_{P!}(F|_P) ⟶ j_{V!}(F|_V)`, namely the adjoint of the unit
-of the other leg read through the composition comparison for restriction.  Both comparisons
-are compatible with the counits, so
-
-`0 ⟶ j_{P!}F|_P ⟶ j_{U!}F|_U ⊕ j_{V!}F|_V ⟶ F ⟶ 0`
-
-with maps `(a, -b)` and the sum of the two counits is a complex.  Its exactness, which is
-Stacks 08GV part (1), is
-`AlgebraicGeometry.Space.shortExact_edsShriekMayerVietoris` of
-`AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisTag`.
+Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square of algebraic spaces and `P = U ×_X V`.
+The morphism `P ⟶ X` factors through `U` and through `V`, which gives maps `j_{P!}F|_P ⟶ j_{U!}F|_U`
+and `j_{P!}F|_P ⟶ j_{V!}F|_V` that are compatible with the counits.
 
 ## Main definitions
 
-* `CategoryTheory.Adjunction.factorUnit` and
-  `CategoryTheory.Adjunction.factorLeftAdjointComparison`: for composable functors `R`, `Q`
-  with `R ⋙ Q ≅ T` and left adjoints `L ⊣ T` and `L' ⊣ R`, the canonical comparison
-  `T ⋙ L ⟶ R ⋙ L'` of the two left adjoints.
-* `AlgebraicGeometry.Space.etaleModulePullbackFactorIso`: the composition comparison for
-  restriction of modules along a factorization of an étale morphism of algebraic spaces.
-* `AlgebraicGeometry.Space.edsShriekOpenComparison` and
-  `AlgebraicGeometry.Space.edsShriekEtaleComparison`: the two comparison maps out of the
-  intersection of an elementary distinguished square.
+* `CategoryTheory.Adjunction.factorLeftAdjointComparison`: for `R ⋙ Q ≅ T` and left adjoints `L ⊣ T`
+  and `L' ⊣ R`, the map `T ⋙ L ⟶ R ⋙ L'`.
+* `AlgebraicGeometry.Space.etaleModulePullbackFactorIso`: the restriction along a composite of étale
+  morphisms is the composite of the restrictions.
+* `AlgebraicGeometry.Space.edsShriekOpenComparison`,
+  `AlgebraicGeometry.Space.edsShriekEtaleComparison`: the two comparison maps of an elementary
+  distinguished square.
 
 ## Main results
 
-* `CategoryTheory.Adjunction.factorLeftAdjointComparison_comp_counit`: the comparison of left
-  adjoints followed by the counit of `L' ⊣ R` is the counit of `L ⊣ T`.
-* `AlgebraicGeometry.Space.edsShriekOpenComparison_comp_counit` and
-  `AlgebraicGeometry.Space.edsShriekEtaleComparison_comp_counit`: each comparison map out of
-  the intersection, followed by the counit of its leg, is the counit of the intersection.
-* `AlgebraicGeometry.Space.zero_edsShriekMayerVietoris`: the Mayer–Vietoris short complex of
-  extensions by zero is a complex, and
-  `AlgebraicGeometry.Space.zero_edsLowerShriekMayerVietoris` is the same for the extension by
-  zero of `AlgebraicGeometry.Space.etaleModuleLowerShriek`.
-
-## Implementation notes
-
-The comparison of left adjoints is defined, not existentially quantified: for a factorization
-`f ≫ g = k` the map `k_!((-)|_k) ⟶ g_!((-)|_g)` is the adjoint, under the adjunction along `k`,
-of the unit along `g` restricted along `f`, read through the composition comparison for
-restriction.  Nothing beyond the two adjunctions and that comparison enters, so the
-construction applies to any choice of extension by zero, in particular to
-`AlgebraicGeometry.Space.etaleModuleLowerShriekAdjunction`.
-
-The composition comparison used for restriction is
-`AlgebraicGeometry.Space.modulePullbackCompIso`, the inverse-image half of Stacks 03LU,
-transported along `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback`, which is the
-identification of Stacks 03LW of the pullback of modules along an étale morphism with étale
-restriction.
-
-The two maps out of the intersection are the maps of the square and not merely maps compatible
-with the counits, which do not determine them: the first comes from the factorization of `j_P`
-through `U`, which holds by definition of `j_P`, and the second from the factorization through
-`V`, which is the commutativity of the cartesian square.
+* `AlgebraicGeometry.Space.zero_edsShriekMayerVietoris`: the Mayer–Vietoris sequence of extensions
+  by zero is a complex.
 
 ## References
 
 * [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 * [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
-* [Stacks Project, Tag 02X2](https://stacks.math.columbia.edu/tag/02X2)
 -/
 
 @[expose] public noncomputable section
@@ -95,9 +53,8 @@ variable {A : Type u₁} [Category.{v₁} A] {D : Type u₂} [Category.{v₂} D]
   [Category.{v₃} E] (R : A ⥤ D) (Q : D ⥤ E) (T : A ⥤ E) (e : R ⋙ Q ≅ T) {L : E ⥤ A}
   {L' : D ⥤ A}
 
-/-- For composable functors `R : A ⥤ D` and `Q : D ⥤ E` with an identification
-`e : R ⋙ Q ≅ T` and a left adjoint `L' ⊣ R`, the unit of `L' ⊣ R` restricted along `Q` and
-read through `e`, as a natural transformation `T ⟶ (R ⋙ L') ⋙ T`. -/
+/-- For `e : R ⋙ Q ≅ T` and `L' ⊣ R`, the transformation `T ⟶ (R ⋙ L') ⋙ T` that the unit of
+`L' ⊣ R` induces. -/
 def Adjunction.factorUnit (adj' : L' ⊣ R) : T ⟶ (R ⋙ L') ⋙ T :=
   e.inv ≫
     Functor.whiskerLeft R ((Functor.leftUnitor Q).inv ≫
@@ -105,20 +62,16 @@ def Adjunction.factorUnit (adj' : L' ⊣ R) : T ⟶ (R ⋙ L') ⋙ T :=
       (Functor.associator L' R Q).hom ≫ Functor.whiskerLeft L' e.hom) ≫
     (Functor.associator R L' T).inv
 
-/-- **The comparison of the left adjoints attached to a factorization.** For composable
-functors `R : A ⥤ D` and `Q : D ⥤ E` with `e : R ⋙ Q ≅ T` and left adjoints `L ⊣ T` and
-`L' ⊣ R`, this is the canonical natural transformation `T ⋙ L ⟶ R ⋙ L'`: the adjoint, under
-`L ⊣ T`, of `CategoryTheory.Adjunction.factorUnit`. -/
+/-- For `e : R ⋙ Q ≅ T` and left adjoints `L ⊣ T` and `L' ⊣ R`, the transformation `T ⋙ L ⟶ R ⋙ L'`
+that corresponds to `Adjunction.factorUnit` under `L ⊣ T`. -/
 def Adjunction.factorLeftAdjointComparison (adj : L ⊣ T) (adj' : L' ⊣ R) :
     T ⋙ L ⟶ R ⋙ L' :=
   ((adj.whiskerRight A).homEquiv T (R ⋙ L')).symm (Adjunction.factorUnit R Q T e adj')
 
-/-- **The comparison of left adjoints is compatible with the counits.** Composing it with the
-counit of `L' ⊣ R` gives back the counit of `L ⊣ T`, so the two left adjoints and the
-comparison form a triangle over the identity functor. -/
+/-- The comparison `T ⋙ L ⟶ R ⋙ L'` followed by the counit of `L' ⊣ R` is the counit of `L ⊣ T`. -/
 theorem Adjunction.factorLeftAdjointComparison_comp_counit (adj : L ⊣ T) (adj' : L' ⊣ R) :
     Adjunction.factorLeftAdjointComparison R Q T e adj adj' ≫ adj'.counit = adj.counit := by
-  unfold Adjunction.factorLeftAdjointComparison
+  rw [Adjunction.factorLeftAdjointComparison]
   apply ((adj.whiskerRight A).homEquiv T (𝟭 A)).injective
   rw [Adjunction.homEquiv_naturality_right, Equiv.apply_symm_apply]
   ext M
@@ -142,13 +95,8 @@ section Factor
 
 variable {X Y Z : AlgebraicSpaces B S hS}
 
-/-- **The composition comparison for étale restriction of modules.** For a factorization
-`f ≫ g = k` of an étale morphism of algebraic spaces into two étale morphisms, restriction
-along `g` followed by restriction along `f` is restriction along `k`.
-
-This is the composition comparison `AlgebraicGeometry.Space.modulePullbackCompIso` of
-Stacks 03LU for the pullback of modules, transported along the identification of Stacks 03LW
-of that pullback with étale restriction. -/
+/-- For étale morphisms with `f ≫ g = k`, the restriction of modules along `g` followed by that
+along `f` is the restriction along `k`. -/
 def etaleModulePullbackFactorIso (f : X ⟶ Y) (g : Y ⟶ Z) (hf : IsEtale B S hS f.hom)
     (hg : IsEtale B S hS g.hom) {k : X ⟶ Z} (hk : f ≫ g = k)
     (hk' : IsEtale B S hS k.hom) :
@@ -170,21 +118,17 @@ variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
-/-- The morphism from the intersection of an elementary distinguished square to the ambient
-algebraic space is the composite through the open subspace. -/
+/-- The morphism `U ×_X V ⟶ X` is the composite through `U`. -/
 theorem edsFst_comp_edsOpenHom :
     edsFst B S hS hsq ≫ edsOpenHom B S hS hsq = edsInterHom B S hS hsq :=
   rfl
 
-/-- The morphism from the intersection of an elementary distinguished square to the ambient
-algebraic space is also the composite through the étale algebraic space, the square being
-cartesian. -/
+/-- The morphism `U ×_X V ⟶ X` is the composite through `V`. -/
 theorem edsSnd_comp_edsEtaleHom :
     edsSnd B S hS hsq ≫ edsEtaleHom B S hS hsq = edsInterHom B S hS hsq :=
   (isPullback_edsInter B S hS hsq).w.symm
 
-/-- Restriction to the open subspace of an elementary distinguished square followed by
-restriction to the intersection is restriction to the intersection. -/
+/-- The restriction to `U` followed by that to `U ×_X V` is the restriction to `U ×_X V`. -/
 def edsFactorIsoOpen :
     etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
           (isEtale_edsOpenHom B S hS hsq) ⋙
@@ -195,8 +139,7 @@ def edsFactorIsoOpen :
     (isEtale_edsFst B S hS hsq) (isEtale_edsOpenHom B S hS hsq)
     (edsFst_comp_edsOpenHom B S hS hsq) (isEtale_edsInterHom B S hS hsq)
 
-/-- Restriction to the étale algebraic space of an elementary distinguished square followed by
-restriction to the intersection is restriction to the intersection. -/
+/-- The restriction to `V` followed by that to `U ×_X V` is the restriction to `U ×_X V`. -/
 def edsFactorIsoEtale :
     etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
           (isEtale_edsEtaleHom B S hS hsq) ⋙
@@ -221,9 +164,7 @@ variable
   (adjP : shriekP ⊣ etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
     (isEtale_edsInterHom B S hS hsq))
 
-/-- **The comparison `j_{P!}(F|_P) ⟶ j_{U!}(F|_U)` of an elementary distinguished square**,
-attached to the factorization of the morphism from the intersection through the open
-subspace. -/
+/-- The comparison `j_{P!}(F|_P) ⟶ j_{U!}(F|_U)` for `P = U ×_X V`. -/
 def edsShriekOpenComparison :
     etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
           (isEtale_edsInterHom B S hS hsq) ⋙ shriekP ⟶
@@ -231,9 +172,7 @@ def edsShriekOpenComparison :
           (isEtale_edsOpenHom B S hS hsq) ⋙ shriekU :=
   Adjunction.factorLeftAdjointComparison _ _ _ (edsFactorIsoOpen B S hS hsq) adjP adjU
 
-/-- **The comparison `j_{P!}(F|_P) ⟶ j_{V!}(F|_V)` of an elementary distinguished square**,
-attached to the factorization of the morphism from the intersection through the étale
-algebraic space. -/
+/-- The comparison `j_{P!}(F|_P) ⟶ j_{V!}(F|_V)` for `P = U ×_X V`. -/
 def edsShriekEtaleComparison :
     etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
           (isEtale_edsInterHom B S hS hsq) ⋙ shriekP ⟶
@@ -241,14 +180,12 @@ def edsShriekEtaleComparison :
           (isEtale_edsEtaleHom B S hS hsq) ⋙ shriekV :=
   Adjunction.factorLeftAdjointComparison _ _ _ (edsFactorIsoEtale B S hS hsq) adjP adjV
 
-/-- The comparison through the open subspace, followed by the counit
-`j_{U!}(F|_U) ⟶ F`, is the counit `j_{P!}(F|_P) ⟶ F` of the intersection. -/
+/-- The comparison `j_{P!}(F|_P) ⟶ j_{U!}(F|_U)` followed by the counit is the counit of `P`. -/
 theorem edsShriekOpenComparison_comp_counit :
     edsShriekOpenComparison B S hS hsq adjU adjP ≫ adjU.counit = adjP.counit :=
   Adjunction.factorLeftAdjointComparison_comp_counit _ _ _ _ adjP adjU
 
-/-- The comparison through the étale algebraic space, followed by the counit
-`j_{V!}(F|_V) ⟶ F`, is the counit `j_{P!}(F|_P) ⟶ F` of the intersection. -/
+/-- The comparison `j_{P!}(F|_P) ⟶ j_{V!}(F|_V)` followed by the counit is the counit of `P`. -/
 theorem edsShriekEtaleComparison_comp_counit :
     edsShriekEtaleComparison B S hS hsq adjV adjP ≫ adjV.counit = adjP.counit :=
   Adjunction.factorLeftAdjointComparison_comp_counit _ _ _ _ adjP adjV
@@ -258,10 +195,8 @@ section Complex
 variable [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
   [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **The Mayer–Vietoris sequence of extensions by zero is a complex.** For a sheaf of
-`𝒪_X`-modules `F` the map `(a, -b)` built from the two comparisons out of the intersection,
-followed by the sum of the two counits, vanishes: both comparisons followed by their counits
-give the counit of the intersection, and the two contributions cancel. -/
+/-- The sequence `j_{P!}F|_P ⟶ j_{U!}F|_U ⊕ j_{V!}F|_V ⟶ F`, with the difference of the comparisons
+and the sum of the counits, is a complex. -/
 theorem zero_edsShriekMayerVietoris (F : Modules.{u, u} B S hS W.1 W.2) :
     biprod.lift ((edsShriekOpenComparison B S hS hsq adjU adjP).app F)
         (-((edsShriekEtaleComparison B S hS hsq adjV adjP).app F)) ≫
@@ -278,5 +213,3 @@ end Complex
 end Square
 
 end AlgebraicGeometry.Space
-
-end

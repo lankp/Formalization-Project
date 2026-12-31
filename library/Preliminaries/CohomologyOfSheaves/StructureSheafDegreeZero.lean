@@ -8,11 +8,18 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Mathlib.Algebra.Homology.SingleHomology
-public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectLocalRep
-public import Preliminaries.CohomologyOfSheaves.TriangleLemmas
-public import Preliminaries.CohomologyOfSheaves.TrivialRange
 public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 public import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 
 /-!
 # The structure sheaf is relatively `0`-pseudo-coherent
@@ -111,106 +118,15 @@ universe v u d
 
 namespace HomologicalComplex
 
-/-- The map on degree-`j` homology induced by `g` placed in degree `j` is an epimorphism whenever
-`g` is: the composite of `HomologicalComplex.single` with homology in degree `j` is isomorphic to
-the identity functor, by `HomologicalComplex.homologyFunctorSingleIso`, and a functor isomorphic
-to one preserving epimorphisms preserves them. -/
-public theorem epi_homologyMap_single_map {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
-    [HasZeroObject C] [CategoryWithHomology C] {ι : Type*} [DecidableEq ι] (c : ComplexShape ι)
-    (j : ι) {A B : C} (g : A ⟶ B) [Epi g] :
-    Epi (homologyMap ((single C c j).map g) j) :=
-  have : (single C c j ⋙ homologyFunctor C c j).PreservesEpimorphisms :=
-    Functor.PreservesEpimorphisms.of_iso (homologyFunctorSingleIso C c j).symm
-  Functor.map_epi (single C c j ⋙ homologyFunctor C c j) g
-
 end HomologicalComplex
 
 namespace StrictlyPerfect
-
-/-- A direct summand of a finite free `𝒪_X`-module, placed in a single degree, is a strictly
-perfect complex: its only possibly nonzero term is in that degree, and that term is the given
-module. -/
-public theorem isStrictlyPerfect_single {X : AlgebraicGeometry.RingedSpace.{u, u}}
-    {D : OXMod.{u, u} X} (hD : IsDirectSummandOfFiniteFree D) (j : ℤ) :
-    IsStrictlyPerfect
-      ((HomologicalComplex.single (OXMod.{u, u} X) (ComplexShape.up ℤ) j).obj D) where
-  bounded := Set.Finite.subset (Set.finite_singleton j) fun i hi =>
-    Classical.byContradiction fun h => hi (HomologicalComplex.isZero_single_obj_X _ _ _ _ h)
-  directSummand i := by
-    by_cases h : i = j
-    · subst h
-      exact isDirectSummandOfFiniteFree_of_iso
-        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) i D) hD
-    · exact isDirectSummandOfFiniteFree_of_isZero
-        (HomologicalComplex.isZero_single_obj_X _ _ _ _ h)
-
-/-- The structure sheaf, as a module over itself, is a direct summand of a finite free module: it
-is a retract of `𝒪_X^{⊕1}` through the inclusion of and the projection onto the single summand. -/
-public theorem isDirectSummandOfFiniteFree_structureModule
-    (X : AlgebraicGeometry.RingedSpace.{u, u}) : IsDirectSummandOfFiniteFree (structureModule X) :=
-  (isDirectSummandOfFiniteFree_iff_retract _).mpr
-    ⟨1, ⟨⟨biproduct.ι (fun _ : Fin 1 => structureModule X) 0,
-      biproduct.π (fun _ : Fin 1 => structureModule X) 0,
-      biproduct.ι_π_self (fun _ : Fin 1 => structureModule X) 0⟩⟩⟩
 
 end StrictlyPerfect
 
 namespace AlgebraicGeometry.RingedSpace
 
 open StrictlyPerfect
-
-/-- A sheaf of `𝒪_X`-modules which, locally on `X`, receives an epimorphism from a direct summand
-of a finite free module is `0`-pseudo-coherent in degree zero: as a complex concentrated in degree
-zero it satisfies the local condition of Stacks 08CB for `m = 0`.
-
-Near a point, the source of the given epimorphism placed in degree zero is the strictly perfect
-approximation. Above degree zero both complexes vanish, so the map on homology there is an
-isomorphism between zero objects; in degree zero the map on homology is the given epimorphism, by
-`HomologicalComplex.epi_homologyMap_single_map`, followed by the identification of the restriction
-of a complex concentrated in degree zero with the restriction placed in degree zero. -/
-public theorem isPseudoCoherentComplexFrom_single_zero_of_exists_epi
-    {X : RingedSpace.{u, u}} (B : OXMod.{u, u} X)
-    (h : ∀ x : X.carrier, ∃ W : Opens X.carrier, x ∈ W ∧
-      ∃ A : OXMod.{u, u} (X.restrict W.isOpenEmbedding), IsDirectSummandOfFiniteFree A ∧
-        ∃ q : A ⟶ (restrictModules X W).obj B, Epi q) :
-    IsPseudoCoherentComplexFrom
-      ((HomologicalComplex.single (OXMod.{u, u} X) (ComplexShape.up ℤ) 0).obj B) 0 := by
-  intro x
-  obtain ⟨W, hxW, A, hA, q, hq⟩ := h x
-  have hiso : (HomologicalComplex.single (OXMod.{u, u} (X.restrict W.isOpenEmbedding))
-        (ComplexShape.up ℤ) 0).obj ((restrictModules X W).obj B) ≅
-      restrictComplex
-        ((HomologicalComplex.single (OXMod.{u, u} X) (ComplexShape.up ℤ) 0).obj B) W :=
-    ((HomologicalComplex.singleMapHomologicalComplex (restrictModules X W)
-      (ComplexShape.up ℤ) 0).app B).symm
-  refine ⟨W, hxW, (HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj A,
-    isStrictlyPerfect_single hA 0,
-    (HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map q ≫ hiso.hom, ?_, ?_⟩
-  · intro j hj
-    refine (HomologicalComplex.isZero_single_obj_homology _ _ _ _ (by lia)).isIso ?_ _
-    exact HomologicalComplex.isZero_homology_of_isZero_X _ _
-      ((restrictModules X W).isZero_obj
-        (HomologicalComplex.isZero_single_obj_X _ _ _ _ (by lia)))
-  · rw [HomologicalComplex.homologyMap_comp]
-    have := HomologicalComplex.epi_homologyMap_single_map (ComplexShape.up ℤ) 0 q
-    exact epi_comp _ _
-
-/-- An object of the derived category of `𝒪_X`-modules concentrated in degree zero is
-`0`-pseudo-coherent as soon as the sheaf it is concentrated at receives, locally on `X`, an
-epimorphism from a direct summand of a finite free module.
-
-The representing complex is the sheaf placed in degree zero, which
-`AlgebraicGeometry.RingedSpace.isPseudoCoherentComplexFrom_single_zero_of_exists_epi` shows is
-`0`-pseudo-coherent as a complex. -/
-public theorem isPseudoCoherentFrom_singleFunctor_zero_of_exists_epi
-    {X : RingedSpace.{u, u}} [HasDerivedCategory.{d} (OXMod.{u, u} X)] (B : OXMod.{u, u} X)
-    (h : ∀ x : X.carrier, ∃ W : Opens X.carrier, x ∈ W ∧
-      ∃ A : OXMod.{u, u} (X.restrict W.isOpenEmbedding), IsDirectSummandOfFiniteFree A ∧
-        ∃ q : A ⟶ (restrictModules X W).obj B, Epi q) :
-    IsPseudoCoherentFrom ((DerivedCategory.singleFunctor (OXMod.{u, u} X) 0).obj B) 0 :=
-  ⟨(HomologicalComplex.single (OXMod.{u, u} X) (ComplexShape.up ℤ) 0).obj B,
-    isPseudoCoherentComplexFrom_single_zero_of_exists_epi B h,
-    ⟨eqToIso (DerivedCategory.Q_obj_single_obj (OXMod.{u, u} X) 0 B)⟩⟩
 
 end AlgebraicGeometry.RingedSpace
 

@@ -2,44 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativeDescentReindex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentAffineSections
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentSituationIso
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.QuasiCompactInduction
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentHomDescentIso
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentPerfectObjects
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 
 /-!
-# Reindexing a relative descent situation at a later stage
+# Relative descent situations with a later fixed stage
 
-Let `D` be a relative descent situation in the sense of Stacks 0DI6, with inverse system `Sᵢ`,
-limit `S`, fixed stage `0` and `X₀ ⟶ S₀`. For a stage `i ≥ 0` the morphism `Xᵢ ⟶ Sᵢ` is again
-flat and of finite presentation, so `D.reindex i`, the same inverse system with fixed stage `i`
-and `Xᵢ` in place of `X₀`, is a relative descent situation. Its stages `Xᵢ ×_{Sᵢ} Sₖ` and its
-limit `Xᵢ ×_{Sᵢ} S` are `Xₖ` and `X`.
-
-For objects `K`, `L` of `D(𝒪_{Xᵢ})`, `AlgebraicGeometry.RelativeDescentSituation.HomDescentAt`
-is the statement that `colim_{k ≥ i} Hom_{D(𝒪_{Xₖ})}(Lf_{ki}^*K, Lf_{ki}^*L) ⟶
-Hom_{D(𝒪_X)}(Lfᵢ^*K, Lfᵢ^*L)` is bijective, read in the stages of `D` itself; this is the
-morphism set of the colimit category of Stacks 0DI8 between two objects living at stage `i`. It is
-the conclusion of Stacks 0DI7 for `D.reindex i`.
+Consider the relative descent situation of [Stacks, Tag 0DI6]: `S = lim Sᵢ`, a flat morphism of
+finite presentation `X₀ ⟶ S₀`, and its base changes `Xᵢ` and `X`.  For a stage `i` the morphism
+`Xᵢ ⟶ Sᵢ` gives a relative descent situation with the same inverse system, whose stages
+`Xᵢ ×_{Sᵢ} Sₖ` and limit `Xᵢ ×_{Sᵢ} S` are `Xₖ`, for `k ≥ i`, and `X`.  So descent of morphisms
+between the derived pullbacks of two objects of `D(𝒪_{Xᵢ})` is [Stacks, Tag 0DI7] for this
+situation.
 
 ## Main definitions
 
 * `AlgebraicGeometry.RelativeDescentSituation.reindex`: the situation with fixed stage `i`.
-* `AlgebraicGeometry.RelativeDescentSituation.HomDescentAt`: descent of derived morphism sets
-  between objects at stage `i`, along the stages `k ≥ i` of `D`.
+* `AlgebraicGeometry.RelativeDescentSituation.HomDescentAt`: descent of derived morphisms between
+  objects of `D(𝒪_{Xᵢ})` along the stages `k ≥ i`.
 
 ## Main results
 
-* `AlgebraicGeometry.RelativeDescentSituation.homDescentAt_iff_reindex`: `HomDescentAt` at
-  stage `i` is the conclusion of Stacks 0DI7 for `D.reindex i`.
+* `AlgebraicGeometry.RelativeDescentSituation.homDescentAt_iff_reindex`: this is descent of derived
+  morphisms for the situation with fixed stage `i`.
 
 ## References
 
 * [Stacks Project, Tag 0DI6](https://stacks.math.columbia.edu/tag/0DI6)
 * [Stacks Project, Tag 0DI7](https://stacks.math.columbia.edu/tag/0DI7)
-* [Stacks Project, Lemma 36.35.9 (Tag 0DI8)](https://stacks.math.columbia.edu/tag/0DI8)
+* [Stacks Project, Tag 0DI8](https://stacks.math.columbia.edu/tag/0DI8)
 -/
 
 @[expose] public noncomputable section
@@ -55,8 +55,8 @@ namespace DCAG.DerivedPullback
 
 variable {X Y Z : Scheme.{u}}
 
-/-- The map on derived morphism sets attached to a factorisation depends on its first factor
-only through its value. -/
+/-- For morphisms `f ≫ g = k` of schemes with `f = f'`, the maps
+`Hom(Lg^*K, Lg^*L) ⟶ Hom(Lk^*K, Lk^*L)` given by `f` and by `f'` are equal. -/
 theorem schemeFactorHom_congr {f f' : X ⟶ Y} (hf : f = f') (g : Y ⟶ Z) (k : X ⟶ Z)
     (h : f ≫ g = k) (h' : f' ≫ g = k)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z.toRingedSpace))) :
@@ -64,8 +64,8 @@ theorem schemeFactorHom_congr {f f' : X ⟶ Y} (hf : f = f') (g : Y ⟶ Z) (k : 
   subst hf
   rfl
 
-/-- **The map on derived morphism sets attached to a factorisation whose first factor is an
-isomorphism is bijective.** -/
+/-- **For morphisms `f ≫ g = k` of schemes with `f` an isomorphism, the map
+`Hom(Lg^*K, Lg^*L) ⟶ Hom(Lk^*K, Lk^*L)` is bijective.** -/
 theorem bijective_schemeFactorHom (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (h : f ≫ g = k)
     (f' : Y ⟶ X) (hff' : f ≫ f' = 𝟙 X) (hf'f : f' ≫ f = 𝟙 Y)
     (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z.toRingedSpace))) :
@@ -81,9 +81,8 @@ namespace AlgebraicGeometry.RelativeDescentSituation
 
 variable {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] (D : RelativeDescentSituation.{u, u} I)
 
-/-- **The relative descent situation reindexed at a stage `i`.** The inverse system and its
-limit are those of `D`, the fixed index is `i`, and the scheme over the fixed stage is
-`Xᵢ ⟶ Sᵢ`, flat and of finite presentation as a base change of `X₀ ⟶ S₀`. -/
+/-- **The relative descent situation with fixed stage `i`**: the inverse system and its limit are
+those of `D`, and the morphism to the fixed stage is `Xᵢ ⟶ Sᵢ`. -/
 abbrev reindex (i : D.LaterIndex) : RelativeDescentSituation.{u, u} I where
   descent := { D.descent with base := i.1 }
   X₀ := Over.mk (D.structureMapAt i)
@@ -100,7 +99,7 @@ abbrev reindex (i : D.LaterIndex) : RelativeDescentSituation.{u, u} I where
 
 variable (i : D.LaterIndex)
 
-/-- The stage of `D` attached to a stage `k ≥ i` of `D.reindex i`. -/
+/-- A stage `k ≥ i` of `D.reindex i`, as a stage of `D`. -/
 abbrev reindexLater (k : (D.reindex i).LaterIndex) : D.LaterIndex :=
   ⟨k.1, i.2.trans k.2⟩
 
@@ -135,11 +134,11 @@ def homComparisonAt (k : (D.reindex i).LaterIndex)
   DCAG.DerivedPullback.schemeFactorHom (D.projection (D.reindexLater i k))
     (D.reindexTransition i k) (D.projection i) (D.projection_comp_transition k.2) K L φ
 
-/-- **The morphism sets of the colimit category of Stacks 0DI8 between two objects at stage
-`i`.** Every morphism `Lfᵢ^*K ⟶ Lfᵢ^*L` over the limit `X` comes from a stage `k ≥ i`, and two
-morphisms at a stage `k ≥ i` with the same image over `X` agree at some later stage; that is,
-`colim_{k ≥ i} Hom_{D(𝒪_{Xₖ})}(Lf_{ki}^*K, Lf_{ki}^*L) ⟶ Hom_{D(𝒪_X)}(Lfᵢ^*K, Lfᵢ^*L)` is
-bijective. -/
+/-- **Descent of derived morphisms between objects `K`, `L` of `D(𝒪_{Xᵢ})`**: each morphism
+`Lfᵢ^*K ⟶ Lfᵢ^*L` comes from a stage `k ≥ i`, and two morphisms at a stage `k ≥ i` with the same
+image in the limit agree at a later stage.  That is, the map
+`colim_{k ≥ i} Hom_{D(𝒪_{Xₖ})}(Lf_{ki}^*K, Lf_{ki}^*L) ⟶ Hom_{D(𝒪_X)}(Lfᵢ^*K, Lfᵢ^*L)` is bijective,
+as in [Stacks, Tag 0DI8]. -/
 def HomDescentAt : Prop :=
   (∀ ψ : (derivedPullback (D.projection i).toLRSHom.toShHom).obj K ⟶
         (derivedPullback (D.projection i).toLRSHom.toShHom).obj L,
@@ -160,8 +159,7 @@ section Stages
 
 variable (k : (D.reindex i).LaterIndex)
 
-/-- The square formed by `f_{ki} : Xₖ ⟶ Xᵢ`, the structure morphisms `Xₖ ⟶ Sₖ` and `Xᵢ ⟶ Sᵢ`,
-and the transition morphism `Sₖ ⟶ Sᵢ` commutes. -/
+/-- The transition morphism `f_{ki} : Xₖ ⟶ Xᵢ` lies over `Sₖ ⟶ Sᵢ`. -/
 theorem reindexTransition_comp_snd :
     D.reindexTransition i k ≫ pullback.snd D.X₀.hom (D.baseMap i) =
       pullback.snd D.X₀.hom (D.baseMap (D.reindexLater i k)) ≫ (D.reindex i).baseMap k :=
@@ -172,12 +170,12 @@ theorem reindex_baseMap_comp_baseMap :
     (D.reindex i).baseMap k ≫ D.baseMap i = D.baseMap (D.reindexLater i k) :=
   (D.descent.system.map_comp _ _).symm.trans (congrArg D.descent.system.map (Subsingleton.elim _ _))
 
-/-- The map `Xₖ ⟶ Xᵢ ×_{Sᵢ} Sₖ`. -/
+/-- The morphism `Xₖ ⟶ Xᵢ ×_{Sᵢ} Sₖ`. -/
 def reindexStageHom : D.schemeAt (D.reindexLater i k) ⟶ (D.reindex i).schemeAt k :=
   pullback.lift (D.reindexTransition i k) (pullback.snd D.X₀.hom (D.baseMap (D.reindexLater i k)))
     (D.reindexTransition_comp_snd i k)
 
-/-- The map `Xᵢ ×_{Sᵢ} Sₖ ⟶ Xₖ`. -/
+/-- The morphism `Xᵢ ×_{Sᵢ} Sₖ ⟶ Xₖ`. -/
 def reindexStageInv : (D.reindex i).schemeAt k ⟶ D.schemeAt (D.reindexLater i k) :=
   pullback.lift ((D.reindex i).toFixedStage k ≫ D.toFixedStage i)
     (pullback.snd (D.reindex i).X₀.hom ((D.reindex i).baseMap k)) (by
@@ -206,14 +204,13 @@ theorem reindexStageInv_fst :
       (D.reindex i).toFixedStage k ≫ D.toFixedStage i :=
   pullback.lift_fst _ _ _
 
-/-- The composite of `Xᵢ ×_{Sᵢ} Sₖ ⟶ Xₖ` with `Xₖ ⟶ Sₖ` is the projection `Xᵢ ×_{Sᵢ} Sₖ ⟶ Sₖ`.
--/
+/-- The composite of `Xᵢ ×_{Sᵢ} Sₖ ⟶ Xₖ` with `Xₖ ⟶ Sₖ` is the projection to `Sₖ`. -/
 theorem reindexStageInv_snd :
     D.reindexStageInv i k ≫ pullback.snd D.X₀.hom (D.baseMap (D.reindexLater i k)) =
       pullback.snd (D.reindex i).X₀.hom ((D.reindex i).baseMap k) :=
   pullback.lift_snd _ _ _
 
-/-- The stage `Xₖ` of `D` is the stage `Xᵢ ×_{Sᵢ} Sₖ` of `D.reindex i`. -/
+/-- The isomorphism `Xₖ ≅ Xᵢ ×_{Sᵢ} Sₖ`. -/
 def reindexStageIso : D.schemeAt (D.reindexLater i k) ≅ (D.reindex i).schemeAt k where
   hom := D.reindexStageHom i k
   inv := D.reindexStageInv i k
@@ -233,7 +230,7 @@ def reindexStageIso : D.schemeAt (D.reindexLater i k) ≅ (D.reindex i).schemeAt
         exact pullback.condition.symm
     · rw [Category.assoc, D.reindexStageHom_snd, D.reindexStageInv_snd, Category.id_comp]
 
-/-- The forward morphism of `reindexStageIso` is `reindexStageHom`. -/
+/-- The isomorphism `Xₖ ≅ Xᵢ ×_{Sᵢ} Sₖ` has the morphism `Xₖ ⟶ Xᵢ ×_{Sᵢ} Sₖ`. -/
 theorem reindexStageIso_hom : (D.reindexStageIso i k).hom = D.reindexStageHom i k :=
   rfl
 
@@ -246,13 +243,13 @@ end Stages
 
 section Limit
 
-/-- The map `X ⟶ Xᵢ ×_{Sᵢ} S`. -/
+/-- The morphism `X ⟶ Xᵢ ×_{Sᵢ} S`. -/
 def reindexLimitHom : D.limitScheme ⟶ (D.reindex i).limitScheme :=
   pullback.lift (D.projection i)
     (pullback.snd D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base)))
     (D.projection_comp_snd i)
 
-/-- The map `Xᵢ ×_{Sᵢ} S ⟶ X`. -/
+/-- The morphism `Xᵢ ×_{Sᵢ} S ⟶ X`. -/
 def reindexLimitInv : (D.reindex i).limitScheme ⟶ D.limitScheme :=
   pullback.lift ((D.reindex i).limitToFixedStage ≫ D.toFixedStage i)
     (pullback.snd (D.reindex i).X₀.hom (D.descent.limitCone.π.app (op i.1))) (by
@@ -261,7 +258,7 @@ def reindexLimitInv : (D.reindex i).limitScheme ⟶ D.limitScheme :=
             D.descent.limitCone.π.app (op i.1) :=
         pullback.condition
       rw [Category.assoc, pullback.condition, ← Category.assoc, hc, Category.assoc]
-      exact congrArg (fun m => pullback.snd (D.reindex i).X₀.hom
+      exact congrArg (fun m ↦ pullback.snd (D.reindex i).X₀.hom
         (D.descent.limitCone.π.app (op i.1)) ≫ m) (D.descent.limitCone.w (homOfLE i.2).op))
 
 /-- The first component of `X ⟶ Xᵢ ×_{Sᵢ} S` is the projection `fᵢ : X ⟶ Xᵢ`. -/
@@ -289,7 +286,7 @@ theorem reindexLimitInv_snd :
       pullback.snd (D.reindex i).X₀.hom (D.descent.limitCone.π.app (op i.1)) :=
   pullback.lift_snd _ _ _
 
-/-- The limit `X` of `D` is the limit `Xᵢ ×_{Sᵢ} S` of `D.reindex i`. -/
+/-- The isomorphism `X ≅ Xᵢ ×_{Sᵢ} S`. -/
 def reindexLimitIso : D.limitScheme ≅ (D.reindex i).limitScheme where
   hom := D.reindexLimitHom i
   inv := D.reindexLimitInv i
@@ -308,7 +305,7 @@ def reindexLimitIso : D.limitScheme ≅ (D.reindex i).limitScheme where
         exact pullback.condition.symm
     · rw [Category.assoc, D.reindexLimitHom_snd, D.reindexLimitInv_snd, Category.id_comp]
 
-/-- The forward morphism of `reindexLimitIso` is `reindexLimitHom`. -/
+/-- The isomorphism `X ≅ Xᵢ ×_{Sᵢ} S` has the morphism `X ⟶ Xᵢ ×_{Sᵢ} S`. -/
 theorem reindexLimitIso_hom : (D.reindexLimitIso i).hom = D.reindexLimitHom i :=
   rfl
 
@@ -346,10 +343,10 @@ theorem projection_comp_reindexStageIso (k : (D.reindex i).LaterIndex) :
       D.reindexStageHom_snd, (D.reindex i).projection_comp_snd k, ← Category.assoc,
       D.reindexLimitHom_snd, D.projection_comp_snd]
 
-/-! ### `HomDescentAt` is Stacks 0DI7 for the reindexed situation -/
+/-! ### Descent of derived morphisms for the situation with a later fixed stage -/
 
-/-- Two ways of composing the maps on derived morphism sets attached to factorisations through
-`Y` agree when the composites of the first two factors agree. -/
+/-- For `a : Y ⟶ Z`, the maps `Hom(La^*K, La^*L) ⟶ Hom(Lc^*K, Lc^*L)` obtained through `W` and
+through `W'` agree if the two composites `V ⟶ W ⟶ Y` and `V ⟶ W' ⟶ Y` do. -/
 private theorem schemeFactorHom_comp_comp_eq {V W W' Y Z : Scheme.{u}} (p : V ⟶ W) (t : W ⟶ Y)
     (p' : V ⟶ W') (t' : W' ⟶ Y) (a : Y ⟶ Z) (b : W ⟶ Z) (b' : W' ⟶ Z) (c : V ⟶ Z)
     (hb : t ≫ a = b) (hb' : t' ≫ a = b') (hpb : p ≫ b = c) (hpb' : p' ≫ b' = c)
@@ -366,9 +363,8 @@ private theorem schemeFactorHom_comp_comp_eq {V W W' Y Z : Scheme.{u}} (p : V �
       (by rw [Category.assoc, hb', hpb']) hpb']
   exact congrFun (DCAG.DerivedPullback.schemeFactorHom_congr hq _ _ _ _ K L) φ
 
-/-- The bijections of derived morphism sets induced by `Xₖ ≅ Xᵢ ×_{Sᵢ} Sₖ` intertwine the
-transition maps `homTransitionAt` of `D` with the transition maps `homTransition` of `D.reindex i`.
--/
+/-- The maps of derived morphism sets induced by the isomorphisms `Xₖ ≅ Xᵢ ×_{Sᵢ} Sₖ` commute with
+the transition maps. -/
 theorem homTransition_reindexStageHom {k l : (D.reindex i).LaterIndex} (h : k.1 ≤ l.1)
     (φ : (derivedPullback ((D.reindex i).toFixedStage k).toLRSHom.toShHom).obj K ⟶
       (derivedPullback ((D.reindex i).toFixedStage k).toLRSHom.toShHom).obj L) :
@@ -382,9 +378,8 @@ theorem homTransition_reindexStageHom {k l : (D.reindex i).LaterIndex} (h : k.1 
   schemeFactorHom_comp_comp_eq _ _ _ _ _ _ _ _ _ _ _ _
     (D.transition_comp_reindexStageIso i h) K L φ
 
-/-- The bijections of derived morphism sets induced by `Xₖ ≅ Xᵢ ×_{Sᵢ} Sₖ` and `X ≅ Xᵢ ×_{Sᵢ} S`
-intertwine the comparison maps `homComparisonAt` of `D` with the comparison maps `homComparison`
-of `D.reindex i`. -/
+/-- The maps of derived morphism sets induced by the isomorphisms `Xₖ ≅ Xᵢ ×_{Sᵢ} Sₖ` and
+`X ≅ Xᵢ ×_{Sᵢ} S` commute with the comparison maps. -/
 theorem homComparison_reindexStageHom (k : (D.reindex i).LaterIndex)
     (φ : (derivedPullback ((D.reindex i).toFixedStage k).toLRSHom.toShHom).obj K ⟶
       (derivedPullback ((D.reindex i).toFixedStage k).toLRSHom.toShHom).obj L) :
@@ -398,31 +393,30 @@ theorem homComparison_reindexStageHom (k : (D.reindex i).LaterIndex)
   schemeFactorHom_comp_comp_eq _ _ _ _ _ _ _ _ _ _ _ _
     (D.projection_comp_reindexStageIso i k) K L φ
 
-/-- **`HomDescentAt` at stage `i` is the conclusion of Stacks 0DI7 for `D.reindex i`.** The
-stages `Xₖ` of `D` are the stages of `D.reindex i` and the limit `X` its limit, compatibly with
-the transition and projection morphisms, so the two systems of derived morphism sets and their
-cocones are isomorphic. -/
+/-- **Descent of derived morphisms between objects of `D(𝒪_{Xᵢ})` along the stages `k ≥ i` is the
+conclusion of [Stacks, Tag 0DI7] for the situation with fixed stage `i`.** -/
 theorem homDescentAt_iff_reindex :
     D.HomDescentAt i K L ↔ (D.reindex i).HomDescent K L :=
-  (descent_transfer (fun k l : (D.reindex i).LaterIndex => k.1 ≤ l.1)
-    (fun h => (D.reindex i).homTransition K L h) ((D.reindex i).homComparison K L)
-    (fun h => D.homTransitionAt i K L h) (D.homComparisonAt i K L)
-    (fun k => DCAG.DerivedPullback.schemeFactorHom (D.reindexStageIso i k).hom
+  (descent_iff_of_bijective (fun k l : (D.reindex i).LaterIndex ↦ k.1 ≤ l.1)
+    (fun h ↦ (D.reindex i).homTransition K L h) ((D.reindex i).homComparison K L)
+    (fun h ↦ D.homTransitionAt i K L h) (D.homComparisonAt i K L)
+    (fun k ↦ DCAG.DerivedPullback.schemeFactorHom (D.reindexStageIso i k).hom
       ((D.reindex i).toFixedStage k) (D.reindexTransition i k)
       (D.reindexStageIso_hom_comp_toFixedStage i k) K L)
     (DCAG.DerivedPullback.schemeFactorHom (D.reindexLimitIso i).hom
       (D.reindex i).limitToFixedStage (D.projection i)
       (D.reindexLimitIso_hom_comp_limitToFixedStage i) K L)
-    (fun k => DCAG.DerivedPullback.bijective_schemeFactorHom _ _ _ _
+    (fun k ↦ DCAG.DerivedPullback.bijective_schemeFactorHom _ _ _ _
       (D.reindexStageIso i k).inv (D.reindexStageIso i k).hom_inv_id
       (D.reindexStageIso i k).inv_hom_id K L)
     (DCAG.DerivedPullback.bijective_schemeFactorHom _ _ _ _
       (D.reindexLimitIso i).inv (D.reindexLimitIso i).hom_inv_id
       (D.reindexLimitIso i).inv_hom_id K L)
-    (fun h φ => D.homTransition_reindexStageHom i K L h φ)
-    (fun k φ => D.homComparison_reindexStageHom i K L k φ)).symm
+    (fun h φ ↦ D.homTransition_reindexStageHom i K L h φ)
+    (fun k φ ↦ D.homComparison_reindexStageHom i K L k φ)).symm
 
-/-- The conclusion of Stacks 0DI7 for `D.reindex i` gives `HomDescentAt` at stage `i`. -/
+/-- Descent of derived morphisms for the situation with fixed stage `i` gives descent between
+objects of `D(𝒪_{Xᵢ})` along the stages `k ≥ i`. -/
 theorem homDescentAt_of_reindex (h : (D.reindex i).HomDescent K L) : D.HomDescentAt i K L :=
   (D.homDescentAt_iff_reindex i K L).2 h
 

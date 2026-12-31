@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/BaseRingLinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -11,53 +11,7 @@ public import Mathlib.CategoryTheory.Center.Linear
 public import Preliminaries.ModulesOnSites.Sheaf.GlobalSectionSmul
 
 /-!
-# Sheaves of modules as a linear category over a base ring
-
-Let `O` be a sheaf of rings on a site with a terminal object `T`, whose rings of sections are
-commutative. Multiplication by a section `a ∈ O(T)` is an endomorphism of every sheaf of
-`O`-modules, natural in the module (`DCAG.SheafOfModules.terminalSectionToEnd`); this file
-records that `a ↦` that endomorphism is a *ring homomorphism* into the centre
-`CatCenter (SheafOfModules O) = End (𝟭 (SheafOfModules O))`, and therefore that a ring map
-`A →+* O(T)` makes `SheafOfModules O` an `A`-linear category.
-
-For a scheme `X` over `Spec A` the ring map is `DCAG.LocalCohomology.baseScalars`, and the
-resulting `A`-linear structure is what lets a complex of sheaves of `O_X`-modules carry
-differentials given by matrices with entries in `A` — a Koszul complex of a sequence in `A`, for
-instance, whose entries have to act on the objects and not merely on the sections.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.terminalSectionRingHom` — multiplication by a section over a terminal
-  object, as a ring map into the centre of the category of sheaves of modules.
-* `DCAG.SheafOfModules.linearOfTerminalSection` — the `A`-linear structure attached to a ring
-  map `A →+* O(T)`.
-* `AlgebraicGeometry.Scheme.linearOfRingHom` — the same for a scheme and a ring map into its
-  global sections.
-
-## Main results
-
-* `DCAG.SheafOfModules.smul_val_app` — a scalar acts on local sections by the restriction of
-  its image, and `DCAG.SheafOfModules.smul_val_app_terminal` is the same over `T`, where the
-  restriction is trivial.
-
-## Implementation notes
-
-`DCAG.Cohomology.SiteModules.linearSheafOfModules` already makes
-`SheafOfModules O` linear over the ring `DCAG.Cohomology.SiteModules.GlobalSectionRing O` of
-compatible families of local sections, by the same action
-`DCAG.SheafOfModules.globalSectionToEnd`. The two structures agree wherever they are both
-defined, since each is `f ↦ (multiplication by the scalar) ≫ f`; what is new here is the base
-ring, which is not a ring of sections of `O` and reaches the category only through a ring map.
-
-Commutativity of the rings of sections is assumed in the unbundled form
-`∀ U, IsMulCommutative (O.obj.obj U)`, as for `DCAG.SheafOfModules.terminalSectionToEnd`. For
-a scheme that instance is not found by synthesis through `forget₂ CommRingCat RingCat`, so
-`AlgebraicGeometry.Scheme.isMulCommutative_ringCatSheaf` supplies it. The same proposition is
-also the instance `DCAG.AlgebraicGeometry.PrincipalIdealExtension.isMulCommutative_ringCatSheaf`,
-declared in a file that this one does not import, so it is repeated here.
-
-The `A`-linear structures are `def`s rather than instances: the ring `A` is not determined by
-the sheaf of rings, so they are introduced with `letI` at the point of use.
+# Sheaves of modules as a linear category
 -/
 
 @[expose] public noncomputable section
@@ -71,8 +25,8 @@ namespace DCAG.SheafOfModules
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (R : Sheaf J RingCat.{w}) [∀ U, IsMulCommutative (R.obj.obj U)]
 
-/-- **Multiplication by a section over a terminal object, as a ring map into the centre of the
-category of sheaves of modules.** -/
+/-- The ring homomorphism from the sections of `R` over a terminal object to the centre of the
+category of sheaves of `R`-modules, multiplication by the section. -/
 def terminalSectionRingHom (T : C) (hT : IsTerminal T) :
     R.obj.obj (op T) →+* CatCenter (_root_.SheafOfModules.{m} R) where
   toFun f := terminalSectionToEnd R T hT f
@@ -96,29 +50,28 @@ def terminalSectionRingHom (T : C) (hT : IsTerminal T) :
       R.obj.map (hT.from U.unop).op a • x + R.obj.map (hT.from U.unop).op b • x
     rw [map_add, add_smul]
 
-/-- `DCAG.SheafOfModules.terminalSectionRingHom` is multiplication by the section. -/
+/-- `terminalSectionRingHom` takes a section to multiplication by it. -/
 @[simp] theorem terminalSectionRingHom_apply (T : C) (hT : IsTerminal T)
     (f : R.obj.obj (op T)) :
     terminalSectionRingHom.{v, u, w, m} R T hT f = terminalSectionToEnd R T hT f := rfl
 
 variable (A : Type*) [Ring A]
 
-/-- **Sheaves of `O`-modules form an `A`-linear category**, for a ring map from `A` to the
-sections of `O` over a terminal object. -/
+/-- A ring homomorphism from `A` to the sections of `R` over a terminal object makes sheaves of
+`R`-modules an `A`-linear category. -/
 @[instance_reducible]
 def linearOfTerminalSection (T : C) (hT : IsTerminal T) (φ : A →+* R.obj.obj (op T)) :
     Linear A (_root_.SheafOfModules.{m} R) :=
   Linear.ofRingMorphism ((terminalSectionRingHom R T hT).comp φ)
 
-/-- **A scalar acts on local sections by the restriction of its image.** -/
+/-- The morphism `a • g` takes a section `x` to the restriction of `φ(a)` times `g(x)`. -/
 theorem smul_val_app (T : C) (hT : IsTerminal T) (φ : A →+* R.obj.obj (op T))
     {M N : _root_.SheafOfModules.{m} R} (a : A) (g : M ⟶ N) (U : Cᵒᵖ) (x : M.val.obj U) :
     letI := linearOfTerminalSection R A T hT φ
     (a • g).val.app U x = R.obj.map (hT.from U.unop).op (φ a) • g.val.app U x :=
   (g.val.app U).hom.map_smul _ x
 
-/-- **Over the terminal object a scalar acts by its image itself**, the restriction being
-trivial there. -/
+/-- The morphism `a • g` over a terminal object takes `x` to `φ(a)` times `g(x)`. -/
 theorem smul_val_app_terminal (T : C) (hT : IsTerminal T) (φ : A →+* R.obj.obj (op T))
     {M N : _root_.SheafOfModules.{m} R} (a : A) (g : M ⟶ N) (x : M.val.obj (op T)) :
     letI := linearOfTerminalSection R A T hT φ
@@ -139,14 +92,13 @@ instance isMulCommutative_ringCatSheaf (X : Scheme.{u}) (U : (Opens X)ᵒᵖ) :
     IsMulCommutative (X.ringCatSheaf.obj.obj U) :=
   inferInstanceAs (IsMulCommutative (X.presheaf.obj U))
 
-/-- **Sheaves of modules on a scheme form an `A`-linear category**, for a ring map from `A` to
-the global sections of the structure sheaf. -/
+/-- A ring homomorphism from `A` to `Γ(X, 𝒪_X)` makes modules on `X` an `A`-linear category. -/
 @[instance_reducible]
 def linearOfRingHom (X : Scheme.{u}) (A : Type u) [Ring A] (φ : A →+* Γ(X, ⊤)) :
     Linear A (SheafOfModules.{m} X.ringCatSheaf) :=
   DCAG.SheafOfModules.linearOfTerminalSection X.ringCatSheaf A ⊤ isTerminalTop φ
 
-/-- **A scalar acts on global sections by its image.** -/
+/-- The morphism `a • g` takes a global section `x` to `φ(a) • g(x)`. -/
 theorem smul_val_app_top (X : Scheme.{u}) (A : Type u) [Ring A] (φ : A →+* Γ(X, ⊤))
     {M N : SheafOfModules.{m} X.ringCatSheaf} (a : A) (g : M ⟶ N) (x : M.val.obj (op ⊤)) :
     letI := linearOfRingHom.{u, m} X A φ
@@ -155,5 +107,3 @@ theorem smul_val_app_top (X : Scheme.{u}) (A : Type u) [Ring A] (φ : A →+* Γ
   DCAG.SheafOfModules.smul_val_app_terminal X.ringCatSheaf A ⊤ isTerminalTop φ a g x
 
 end AlgebraicGeometry.Scheme
-
-end

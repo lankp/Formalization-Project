@@ -2,18 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/Cech/AlternatingComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.Limits
-public import Mathlib.Algebra.Homology.HomologicalComplex
-public import Mathlib.CategoryTheory.Limits.Lattice
-public import Mathlib.CategoryTheory.Limits.Preorder
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Category.Grp.Biproducts
-public import Mathlib.CategoryTheory.Sites.SheafCohomology.Cech
-public import Preliminaries.SitesAndSheaves.CechComplex
+public import Mathlib.CategoryTheory.Limits.Lattice
 public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingCochainGroups
+public import Preliminaries.SitesAndSheaves.CechComplex
+import Preliminaries.Tags.EgaSgaAttribute
 import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -50,28 +49,6 @@ is built from categorical products of sections over categorical products of the 
 * `DCAG.Cech.isLimitCechFan`: the degree-`p` term of Mathlib's Čech complex is the product
   of the groups of sections over the intersections, in the spelling of the explicit model.
 
-## Implementation notes
-
-The explicit cochains, the alternating subgroup and the Čech differential are
-`CechCochains.Cochain`, `CechCochains.alternatingSubgroup` and `CechCochains.cechD`, developed
-for the comparison of the ordered and alternating Čech complexes in Tag 01FJ. Taking the usual and
-the alternating complex in one and the same model is what makes their canonical comparison
-*literally* a subgroup inclusion rather than a construction.
-
-The explicit model is identified with Mathlib's `CategoryTheory.cechComplexFunctor` degreewise
-by `cechComplexObjIso`, which is obtained from the degreewise description of the Čech complex
-proved for Tag 01FG in `Preliminaries.SitesAndSheaves.CechComplex` — `inter_eq_iInf`
-identifies the categorical product of the selected opens with their infimum, so no choice of
-limit has to be unfolded. For that comparison the ambient universe of abelian groups must
-contain the indexing universe, as the products in `CategoryTheory.cechComplexFunctor` require;
-the explicit complexes themselves allow independent indexing and coefficient universes.
-
-The *chain-level* comparison `cechComplex U F ≅ (cechComplexFunctor U).obj F` is
-`DCAG.Cech.cechComplexIso`, assembled from `DCAG.Cech.cechComplexObjIso_hom_comm`.
-
-The construction depends only on the indexed family of opens, so neither the covered open nor
-a covering equation is an argument: a client supplies those only where it uses them.
-
 ## References
 
 * [Stacks Project, Tag 01FH](https://stacks.math.columbia.edu/tag/01FH)
@@ -97,7 +74,7 @@ def alternatingCechDifferential (p : ℕ) :
   AddCommGrpCat.ofHom <|
     ((cechD U ℱ p).comp (alternatingSubgroup U ℱ p).subtype).codRestrict
       (alternatingSubgroup U ℱ (p + 1))
-      (fun s ↦ cechD_mem_alternating U ℱ p s.1 s.2)
+      (fun s ↦ isAlternating_cechD U ℱ p s.1 s.2)
 
 /-- Two consecutive restricted Čech differentials compose to zero. -/
 theorem alternatingCechDifferential_comp (p : ℕ) :
@@ -105,10 +82,7 @@ theorem alternatingCechDifferential_comp (p : ℕ) :
   ext s
   exact cechD_cechD U ℱ p s.1
 
-/-- The usual Čech complex, presented using explicit families of sections.
-
-This is the concrete model of Mathlib's `CategoryTheory.cechComplexFunctor` used by the
-alternating-subcomplex construction. -/
+/-- The Čech complex, in terms of families of sections. -/
 @[implicit_reducible]
 noncomputable def cechComplex : CochainComplex Ab ℕ :=
   CochainComplex.of
@@ -157,7 +131,7 @@ noncomputable def alternatingCechInclusion :
     (fun p ↦ AddCommGrpCat.ofHom (alternatingSubgroup U ℱ p).subtype)
     (fun p ↦ by
       rw [alternatingCechComplex_d, cechComplex_d]
-      rfl)
+      exact AddCommGrpCat.hom_ext (AddMonoidHom.ext fun _ ↦ rfl))
 
 /-- In every degree, the canonical map from the alternating Čech complex is the inclusion of
 the alternating subgroup into all cochains. -/

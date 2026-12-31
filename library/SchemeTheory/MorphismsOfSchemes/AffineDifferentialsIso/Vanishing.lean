@@ -2,95 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineDifferentialsIso/Vanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.AffineDifferentials.Basic
 
 /-!
-# Derivations along the comorphism are derivations along the structural map
+# Derivations relative to a morphism of schemes
 
-Let `f : X ⟶ S` be a morphism of schemes and let `M` be a sheaf of `𝒪_X`-modules. A relative
-derivation of `𝒪_X` in the sense of the sheaf of relative differentials is a derivation
-relative to the structural map `f⁻¹ 𝒪_S ⟶ 𝒪_X`, so its vanishing condition is stated on
-sections of an inverse image sheaf — a sheafified colimit, whose sections are not directly
-computable. The usable condition is the one on the comorphism `f.c`, which only sees sections
-coming from a single open of `S`. `DCAG.AlgebraicGeometry.AffineDifferentials` transports a
-derivation in the first sense to one in the second; this file proves the converse, which is
-the direction that a construction of relative derivations out of ring data needs.
+Let `f : X ⟶ S` be a morphism of schemes and `M` a sheaf of `𝒪_X`-modules. A derivation of `𝒪_X`
+with values in `M` that vanishes on the image of `𝒪_S ⟶ f_* 𝒪_X` vanishes on the image of `f⁻¹𝒪_S ⟶
+𝒪_X`.
 
 ## Main definitions
 
-* `constantsSubring`, `constants`, `constantsι`: the sections annihilated by a derivation, as
-  a subring, as a subpresheaf of rings and with its inclusion. Stated for a derivation along a
-  morphism `O₁ ⟶ F.op ⋙ O₂` of presheaves of commutative rings over categories related by a
-  functor `F`, which is the generality the comorphism of a morphism of schemes lives in.
-* `constantsSheaf` and `constantsSheafι`: the same on a scheme, where the constants form a
-  genuine subsheaf of rings of `𝒪_X`.
-* `comorphismToConstants`: the factorization of `f.c` through the pushforward of that subsheaf.
-* `toStructuralDerivation`: a derivation along `f.c` read as a derivation along
-  `f⁻¹ 𝒪_S ⟶ 𝒪_X`.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.constants`: the presheaf of rings of the sections
+  on which a derivation vanishes.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.constantsSheaf`: the same as a sheaf of rings on a
+  scheme.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.toStructuralDerivation`: a derivation relative to
+  `𝒪_S ⟶ f_* 𝒪_X` as a derivation relative to `f⁻¹𝒪_S ⟶ 𝒪_X`.
 
 ## Main results
 
-* `constants_isSheaf`: the constants of a derivation with values in a *sheaf* of modules form
-  a sheaf of rings.
-* `d_inverseImageStructureMap_eq_zero`: a derivation along the comorphism annihilates the whole
-  image of the structural map.
-
-## Implementation notes
-
-No local-surjectivity analysis of the inverse image sheaf is needed, and that is the point.
-The sections of `𝒪_X` annihilated by a derivation form a subring, because a derivation sends
-`1` to `0` and satisfies the Leibniz rule, and they form a *subsheaf* because the target is a
-sheaf of modules and so is separated: a section whose restrictions to a cover are annihilated
-is annihilated. The vanishing condition on the comorphism says exactly that `f.c` factors
-through the pushforward of that subsheaf, so by the adjunction `f⁻¹ ⊣ f_*` defining the
-structural map, the structural map factors through the subsheaf as well, and every section in
-its image is annihilated. This is the argument of
-`DCAG.Sheaves.RingedSpaceDifferentials.derivation_d_inverseImageStructureMap_eq_zero`, which
-is stated for ringed spaces and for a derivation along a morphism of presheaves of rings over
-one index category; the comorphism of a morphism of schemes relates two different index
-categories, so the constants construction is redone here at that generality, over an arbitrary
-functor `F`, and the sheaf condition is taken from the scheme's own structure sheaf.
-
-Mathlib records the comparison of the two vanishing conditions as the open problem left by
-`Mathlib.Algebra.Category.ModuleCat.Differentials.Presheaf`, whose header says that the
-general case of the module of differentials "shall be obtained by observing that derivations
-for `S ⟶ F.op ⋙ R` identify to derivations for `S' ⟶ R` ... it suffices to show that the two
-vanishing conditions `d_app` are equivalent". `toStructuralDerivation` together with
-`AffineDifferentials.comorphismDerivation` is that equivalence for the structural map of a
-morphism of schemes.
-
-Everything is in a single universe: the schemes are in `Scheme.{u}` and `X.Modules` is
-`SheafOfModules.{u} X.ringCatSheaf`, so no universe side condition arises. The generic
-`constants` section is polymorphic in the two index categories and their hom universes, and
-the sheaf section fixes the space and the rings to one universe because
-`TopCat.Presheaf.IsSheaf` relates them.
-
-Two transparency points. The constants construction is stated for a
-general presheaf of modules over an abstract presheaf of rings rather than directly for
-`M.val` with `M : X.Modules`: at the latter spelling the ring presheaf is reached through
-`X.ringCatSheaf`, which is a definition, and the module and scalar instances on the sections
-then come by a path that `rw` does not see, so even `smul_zero` fails to fire inside the
-subring proof. Instantiating the generic version at the scheme later costs nothing.
-Relatedly, the factorization of the structural map is obtained by producing the factoring
-morphism with `Exists.elim` and then applying `congrArg` to it, rather than by rewriting
-inside a goal that mentions the underlying presheaf of a sheaf of rings, since `TopCat.Sheaf`
-is a definition and such a goal is not type-correct at implicit transparency.
-
-## What is not done here
-
-Nothing about affine opens, and nothing about the sheaf of relative differentials beyond the
-two readings of a derivation: this file does not construct any derivation, it only transports
-the vanishing condition.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.constants_isSheaf`: for values in a sheaf of
+  modules, the sections on which a derivation vanishes form a sheaf.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.d_inverseImageStructureMap_eq_zero`: the vanishing
+  on the image of `f⁻¹𝒪_S`.
 
 ## References
 
 * [Stacks Project, Tag 01UO](https://stacks.math.columbia.edu/tag/01UO)
 * [Stacks Project, Tag 08RM](https://stacks.math.columbia.edu/tag/08RM)
-* [Stacks Project, Tag 0H79](https://stacks.math.columbia.edu/tag/0H79)
 -/
 
 @[expose] public section
@@ -110,8 +55,7 @@ variable {C₁ : Type u₁} [Category.{w} C₁] {C₂ : Type u₂} [Category.{w'
   {M : PresheafOfModules.{v} (O₂ ⋙ forget₂ CommRingCat.{v} RingCat.{v})}
   (D : PresheafOfModulesOfCommRing.Derivation M φ)
 
-/-- The subring of sections annihilated by a derivation. It is a subring because a derivation
-sends `1` to `0` and satisfies the Leibniz rule. -/
+/-- The subring of the sections on which a derivation vanishes. -/
 def constantsSubring (U : C₂ᵒᵖ) : Subring (O₂.obj U) where
   carrier := {a | D.d a = 0}
   mul_mem' {a b} ha hb := by
@@ -126,8 +70,7 @@ def constantsSubring (U : C₂ᵒᵖ) : Subring (O₂.obj U) where
     have h := map_neg D.d a
     rwa [show D.d a = 0 from ha, neg_zero] at h
 
-/-- The presheaf of commutative rings of sections annihilated by a derivation. It is a
-subpresheaf of rings of the ambient presheaf because a derivation commutes with restriction. -/
+/-- The presheaf of commutative rings of the sections on which a derivation vanishes. -/
 @[simps obj]
 def constants : C₂ᵒᵖ ⥤ CommRingCat.{v} where
   obj U := CommRingCat.of (constantsSubring D U)
@@ -148,7 +91,7 @@ def constants : C₂ᵒᵖ ⥤ CommRingCat.{v} where
     ext a
     exact congrArg (fun g => (ConcreteCategory.hom g) a.1) (O₂.map_comp i j)
 
-/-- The inclusion of the presheaf of sections annihilated by a derivation. -/
+/-- The inclusion of the presheaf of sections on which a derivation vanishes. -/
 @[simps]
 def constantsι : constants D ⟶ O₂ where
   app U := CommRingCat.ofHom (constantsSubring D U).subtype
@@ -168,9 +111,8 @@ variable {Z : TopCat.{u}} {C₁ : Type u₁} [Category.{w} C₁] {F : C₁ ⥤ O
   (D : PresheafOfModulesOfCommRing.Derivation M φ)
 
 include hO hM in
-/-- The sections annihilated by a derivation with values in a *sheaf* of modules form a sheaf
-of rings: a section is annihilated as soon as its restrictions to a cover are, because the
-target is separated. -/
+/-- The sections on which a derivation with values in a sheaf of modules vanishes form a sheaf of
+rings. -/
 theorem constants_isSheaf : TopCat.Presheaf.IsSheaf (constants D) := by
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]
   intro ι W sf hsf
@@ -204,15 +146,15 @@ presheaf built from quite different data — the stalks at the generic points, a
 presentation, an equalizer of two algebra morphisms, a square-zero extension by a module, a
 concrete subalgebra, a sheafified topological pullback — with its own sheaf condition. -/
 
-/-- The subsheaf of rings of `𝒪_X` of sections annihilated by a derivation of the structure
-sheaf along the comorphism of `f`, with values in a sheaf of modules. -/
+/-- The sheaf of rings of the sections of `𝒪_X` on which a derivation relative to `𝒪_S ⟶ f_* 𝒪_X`
+vanishes. -/
 def constantsSheaf : TopCat.Sheaf CommRingCat.{u} X :=
   ⟨constants D, constants_isSheaf X.sheaf.property M.isSheaf D⟩
 
-/-- The inclusion of the subsheaf of constants into the structure sheaf. -/
+/-- The inclusion of `constantsSheaf` in the structure sheaf. -/
 def constantsSheafι : constantsSheaf f M D ⟶ X.sheaf := ObjectProperty.homMk (constantsι D)
 
-/-- The comorphism of `f` factors through the sheaf of constants of a derivation along it. -/
+/-- The factorization of `𝒪_S ⟶ f_* 𝒪_X` through the direct image of `constantsSheaf`. -/
 def comorphismToConstants : S.sheaf ⟶
     (TopCat.Sheaf.pushforward CommRingCat.{u} f.base).obj (constantsSheaf f M D) :=
   ObjectProperty.homMk
@@ -228,15 +170,15 @@ def comorphismToConstants : S.sheaf ⟶
         exact Subtype.ext
           (congrArg (fun g => (ConcreteCategory.hom g) b) (f.c.naturality i)) }
 
-/-- `comorphismToConstants` is a factorization of the comorphism. -/
+/-- The morphism `comorphismToConstants` followed by the inclusion is `𝒪_S ⟶ f_* 𝒪_X`. -/
 theorem comorphismToConstants_comp :
     comorphismToConstants f M D ≫ (TopCat.Sheaf.pushforward CommRingCat.{u} f.base).map
       (constantsSheafι f M D) = (⟨f.c⟩ :
         S.sheaf ⟶ (TopCat.Sheaf.pushforward CommRingCat.{u} f.base).obj X.sheaf) :=
   ObjectProperty.hom_ext _ (NatTrans.ext (funext fun _ => rfl))
 
-/-- A derivation of the structure sheaf of `X` along the comorphism of `f`, with values in a
-sheaf of modules, annihilates the whole image of the structural map `f⁻¹ 𝒪_S ⟶ 𝒪_X`. -/
+/-- A derivation of `𝒪_X` relative to `𝒪_S ⟶ f_* 𝒪_X`, with values in a sheaf of modules, vanishes
+on the image of `f⁻¹𝒪_S ⟶ 𝒪_X`. -/
 theorem d_inverseImageStructureMap_eq_zero (W : (Opens X)ᵒᵖ)
     (a : ((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj S.sheaf).presheaf.obj W) :
     D.d (((inverseImageStructureMap f).hom.app W).hom a) = 0 := by
@@ -252,11 +194,8 @@ theorem d_inverseImageStructureMap_eq_zero (W : (Opens X)ᵒᵖ)
       (g.hom.app W).hom a) hσ
   exact (congrArg D.d h3.symm).trans ((σ.hom.app W).hom a).2
 
-/-- A derivation of the structure sheaf of `X` along the comorphism of `f`, with values in a
-sheaf of modules, read as a derivation relative to the structural map `f⁻¹ 𝒪_S ⟶ 𝒪_X`. The
-underlying additive maps and the Leibniz and restriction-compatibility data are unchanged;
-only the vanishing condition is transported. This is the converse of
-`DCAG.AlgebraicGeometry.AffineDifferentials.comorphismDerivation`. -/
+/-- A derivation of `𝒪_X` relative to `𝒪_S ⟶ f_* 𝒪_X`, with values in a sheaf of modules, as a
+derivation relative to `f⁻¹𝒪_S ⟶ 𝒪_X`. -/
 def toStructuralDerivation : SheafOfModules.SheafDerivation (inverseImageStructureMap f) M where
   d := D.d
   d_mul := D.d_mul

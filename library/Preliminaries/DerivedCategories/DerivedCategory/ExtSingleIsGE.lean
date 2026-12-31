@@ -2,29 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/ExtSingleIsGE.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
 public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
 public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
 public import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
 
 /-!
-# Extensions of an object in degree zero by an object of `D^{≥ m}`
-
-Let `𝒜` be an abelian category, `F` an object of `𝒜` and `K` an object of `D(𝒜)` with
-`H^j(K) = 0` for `j < m`. Then taking cohomology is an isomorphism
-`Ext^m_𝒜(F[0], K) = Hom_{D(𝒜)}(F[-m], K) ≅ Hom_𝒜(F, H^m(K))`, natural in `F`; this is
-[Stacks, Tag 06XS] (Derived Categories, Lemma 13.27.3) in the form used for dualizing modules.
-When `𝒜` is `R`-linear the isomorphism is `R`-linear.
+# Extensions of an object by an object of `D^{≥ m}`
 
 ## Main definitions
 
-* `DerivedCategory.extSingleLinearEquivOfIsGE` — the `R`-linear isomorphism
-  `Ext^m_𝒜(F[0], K) ≃ₗ[R] Hom_𝒜(F, H^m(K))` for `K` in `D^{≥ m}(𝒜)`.
+* `DerivedCategory.extSingleLinearEquivOfIsGE`: for an object `F` of an `R`-linear abelian category
+  and `K` in `D^{≥ m}`, the `R`-linear isomorphism `Ext^m(F[0], K) ≃ₗ[R] Hom(F, H^m(K))`.
+
+## References
+
+* [Stacks Project, Tag 06XS](https://stacks.math.columbia.edu/tag/06XS)
 -/
 
 @[expose] public noncomputable section
@@ -36,15 +33,14 @@ namespace DerivedCategory
 variable (R : Type*) [Ring R] {C : Type*} [Category C] [Abelian C] [Linear R C]
   [HasDerivedCategory C]
 
-/-- The map `Ext^m_𝒜(F[0], K) ⟶ Hom_𝒜(F, H^m(K))` taking cohomology in degree zero, read through
-`H⁰(F[0]) = F`. -/
+/-- The map `Ext^m(F[0], K) → Hom(F, H^m(K))` given by cohomology in degree `0`. -/
 def extSingleToHom (F : C) (K : DerivedCategory C) (m : ℤ)
     (α : DerivedCategory.Ext ((singleFunctor C 0).obj F) K m) : F ⟶ (homologyFunctor C m).obj K :=
   (singleFunctorCompHomologyFunctorIso C 0).inv.app F ≫
     (homologyFunctor C 0).shiftMap α 0 m (add_zero m)
 
-/-- **`Ext^m_𝒜(F[0], K) ≅ Hom_𝒜(F, H^m(K))` for `K` in degrees `≥ m`**, as an `R`-linear
-isomorphism ([Stacks, Tag 06XS]). -/
+/-- For `K` in `D^{≥ m}`, the `R`-linear isomorphism `Ext^m(F[0], K) ≃ₗ[R] Hom(F, H^m(K))` ([Stacks,
+Tag 06XS]). -/
 def extSingleLinearEquivOfIsGE (F : C) (K : DerivedCategory C) (m : ℤ) [K.IsGE m] :
     DerivedCategory.Ext ((singleFunctor C 0).obj F) K m ≃ₗ[R]
       (F ⟶ (homologyFunctor C m).obj K) :=
@@ -61,11 +57,11 @@ def extSingleLinearEquivOfIsGE (F : C) (K : DerivedCategory C) (m : ℤ) [K.IsGE
       let e := (singleFunctorCompHomologyFunctorIso C 0).app F
       have h := bijective_homologyFunctor_shiftMap_of_isLE_of_isGE ((singleFunctor C 0).obj F) K
         0 m m m (add_zero m) le_rfl
-      refine ⟨fun α₁ α₂ hα => h.1 ((e.cancel_iso_inv_left _ _).1 hα), fun g => ?_⟩
+      refine ⟨fun α₁ α₂ hα ↦ h.1 ((e.cancel_iso_inv_left _ _).1 hα), fun g ↦ ?_⟩
       obtain ⟨α, hα⟩ := h.2 (e.hom ≫ g)
       exact ⟨α, (congrArg (e.inv ≫ ·) hα).trans (e.inv_hom_id_assoc g)⟩)
 
-/-- The isomorphism `extSingleLinearEquivOfIsGE` sends a class `α` to `extSingleToHom F K m α`. -/
+/-- The isomorphism `extSingleLinearEquivOfIsGE` is the map `extSingleToHom`. -/
 @[simp]
 theorem extSingleLinearEquivOfIsGE_apply (F : C) (K : DerivedCategory C) (m : ℤ) [K.IsGE m]
     (α : DerivedCategory.Ext ((singleFunctor C 0).obj F) K m) :

@@ -2,109 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/Complete/AlgebraDictionary.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.Flat.CompleteDevissageChain
 public import Preliminaries.CommutativeAlgebra.Smooth.GenericFibrePoint
+public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
+public import SchemeTheory.CohomologyOfSchemes.Devissage
+public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.NoetherianInduction
+public import SchemeTheory.MoreOnFlatness.Devissage.Complete
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.AlgebraComparison
 public import SchemeTheory.PropertiesOfSchemes.AffineSections
 public import SchemeTheory.PropertiesOfSchemes.FreeSections
 
 /-!
-# A one-step dévissage as a stage of an algebraic complete dévissage
-
-All four schemes of a one-step dévissage `(Z, Y, i, π, 𝒢)` of `ℱ/X/S` are affine, so the whole
-datum is determined by the rings of functions on them, and
-`library/SchemeTheory/MoreOnFlatness/Devissage/Complete/AlgebraComparison.lean` translates
-each of its conditions into the corresponding condition on those rings. This file assembles
-that translation into a single object: a `Module.DevissageStageData`, the datum `(A, B, M, α)` of
-one stage of an algebraic complete dévissage in the sense of Stacks 05HX, with `A = Γ(Z, ⊤)`,
-`B = Γ(Y, ⊤)` and `M = Γ(𝒢, ⊤)` over the base ring `R = Γ(S, ⊤)`.
-
-Two of the twelve items of a stage are not determined by the one-step dévissage alone and are
-taken as arguments: the rank of the finite free module and the map out of it, which a
-scheme-theoretic dévissage records as a map of sheaves rather than of modules, and the
-condition that this map is an isomorphism over the residue field of the prime `rB`, which a
-scheme-theoretic dévissage records at the generic point of the fibre.
-
-For a stage of a *complete* dévissage, which carries a free map and its generic-fibre
-isomorphism, the first of those two arguments is supplied here:
-`AlgebraicGeometry.DevissageStage.sectionsAlpha` is the map of modules induced by the free map
-of the stage.
+# A stage of a complete dévissage in terms of rings and modules
 
 ## Main definitions
 
-* `AlgebraicGeometry.OneStepDevissage.toDevissageStage`: a one-step dévissage, together with a
-  module-level map out of a finite free module which is an isomorphism over the residue field
-  of `rB`, is a stage of an algebraic complete dévissage over `r`.
-* `AlgebraicGeometry.OneStepDevissage.pushforwardSectionsEquiv`: the sections of a direct image,
-  read as a module over the ring of functions downstairs in the two spellings of the restriction
-  of scalars.
-* `AlgebraicGeometry.DevissageStage.sectionsAlpha`: the map of modules induced by the free map of
-  a stage of a complete dévissage, and
-  `AlgebraicGeometry.DevissageStage.sectionsAlphaSourceEquiv` the identification of its source
-  with the global sections of the free module of the stage.
-* `AlgebraicGeometry.DevissageStage.cokerSectionsEquiv`: the cokernel of that map of modules is
-  the module of global sections of the cokernel of the free map of the stage.
+* `AlgebraicGeometry.OneStepDevissage.toDevissageStage`: the stage of an algebraic complete
+  dévissage given by a one-step dévissage and a map from a finite free module
+* `AlgebraicGeometry.DevissageStage.sectionsAlpha`: the map from a free module of a stage on global
+  sections
+* `AlgebraicGeometry.DevissageStage.cokerSectionsEquiv`: its cokernel is the module of global
+  sections of the cokernel of the stage
 
 ## Main results
 
-* `AlgebraicGeometry.OneStepDevissage.toDevissageStage_A`,
-  `AlgebraicGeometry.OneStepDevissage.toDevissageStage_B` and
-  `AlgebraicGeometry.OneStepDevissage.toDevissageStage_M`: the three types of the stage are the
-  rings of functions on the closed subscheme and on the smooth scheme, and the sections of the
-  module on the closed subscheme.
-* `AlgebraicGeometry.asIdeal_isoSpec_hom_fiberι_eq_map`: the prime of `Γ(Y, ⊤)` corresponding to
-  a generic point of the fibre of `g` over `s` is the extension `rΓ(Y, ⊤)`.
-* `AlgebraicGeometry.DevissageStage.fiber_bijective_sectionsAlpha`: **the generic-fibre condition
-  of a stage is the bijectivity condition of an algebraic stage**, which is the last of the
-  twelve items of Stacks 05HX left open by
-  `AlgebraicGeometry.OneStepDevissage.toDevissageStage`.
-* `AlgebraicGeometry.DevissageStage.surjective_sectionsAlpha_of_isZero`: the vanishing of the
-  cokernel of a final stage is surjectivity of its map of modules.
-
-## Implementation notes
-
-The `Γ(S, ⊤)`-algebra structures are the ones induced by the morphisms themselves, through
-`RingHom.toAlgebra`, so that `algebraMap` is literally a map on functions; this is what lets the
-conditions proved in `AlgebraComparison` be used without transport. On `Γ(Z, ⊤)` the structure
-chosen is the one induced by `f.appTop ≫ i.appTop`, the route through the scheme being
-dévissed, so that the map `Γ(X, ⊤) → Γ(Z, ⊤)` of the stage commutes with the structure maps by
-`rfl`; the other map of the stage, `Γ(Y, ⊤) → Γ(Z, ⊤)`, then commutes with them by
-`AlgebraicGeometry.OneStepDevissage.appTop_over_base`.
-
-`AlgebraicGeometry.DevissageStage.sectionsAlpha` is built out of three identifications, each of
-which is the identity on the underlying sets or a named comparison, so that the result is
-literally the map on global sections of the free map of the stage:
-`AlgebraicGeometry.freeSectionsEquiv` for the sections of the free module on the affine scheme
-`Y`, `AlgebraicGeometry.Scheme.Modules.sectionsLinearMap` for the sections of the morphism, and
-`AlgebraicGeometry.OneStepDevissage.pushforwardSectionsEquiv` for the two spellings of the
-restriction of scalars along `π` on the sections of the direct image. The index type is
-`ULift (Fin rank)`, since `AlgebraicGeometry.SheafOfModules.free` takes its index type in the
-universe of the sheaf of rings, and `Finsupp.domLCongr` removes the `ULift`.
-
-The remaining condition of a stage, `fiber_bijective`, is supplied by
-`AlgebraicGeometry.DevissageStage.fiber_bijective_sectionsAlpha`, and it needs two
-identifications. The generic point of the fibre of `g` over `s`, at which
-`AlgebraicGeometry.DevissageStage.genericFiber_isIso` asserts invertibility, has to be identified
-with the prime `rB` of `Γ(Y, ⊤)` shown to be prime by
-`Ideal.isPrime_map_of_smooth_of_geometricallyIrreducible`; that is
-`AlgebraicGeometry.asIdeal_isoSpec_hom_fiberι_eq_map`, which reads the ring-theoretic
-`Ideal.eq_map_of_mem_fiber_of_fiber_le` through `Y ≅ Spec Γ(Y, ⊤)`. And the invertibility of the
-pullback of `α` to the spectrum of that residue field has to be turned into bijectivity of the
-base change of the map of modules; that is
-`AlgebraicGeometry.bijective_baseChange_sectionsLinearMap_of_isIso_pullback`, resting on
-`AlgebraicGeometry.bijective_rTensor_of_isIso_pullback_map_tilde`, the converse of
-`AlgebraicGeometry.isIso_pullback_map_tilde`.
-
-The vanishing of the final cokernel and the identification of the module dévissed by the next
-stage are the other two items a chain of stages needs, and both are the affine dictionary applied
-to `α` once more: `AlgebraicGeometry.surjective_sectionsLinearMap_of_epi` and
-`AlgebraicGeometry.sectionsCokernelEquiv`. The ranges that the two sides quotient by agree by
-`AlgebraicGeometry.DevissageStage.map_range_sectionsLinearMap`, the source identification of
-`sectionsAlpha` being bijective.
+* `AlgebraicGeometry.asIdeal_isoSpec_hom_fiberι_eq_map`: the generic point of the fibre over `s`
+  corresponds to the ideal generated by the prime of `s`
+* `AlgebraicGeometry.DevissageStage.fiber_bijective_sectionsAlpha`: the map on global sections is
+  bijective over the residue field of this ideal
+* `AlgebraicGeometry.DevissageStage.surjective_sectionsAlpha_of_isZero`: for the last stage it is
+  surjective
 
 ## References
 
@@ -126,21 +57,22 @@ variable {X S : Scheme.{u}} {f : X ⟶ S} {F : X.Modules} {s : S}
 
 variable (D : OneStepDevissage f F s)
 
-/-- The functions on the smooth scheme of a one-step dévissage, as an algebra over the functions
-on the base. -/
-public abbrev algebraSmooth : Algebra Γ(S, ⊤) Γ(D.Y, ⊤) := D.g.appTop.hom.toAlgebra
+/-- The global sections of the smooth scheme of a one-step dévissage, as an algebra over those of
+the base. It is reducible, since it is used as an instance. -/
+abbrev algebraSmooth : Algebra Γ(S, ⊤) Γ(D.Y, ⊤) := D.g.appTop.hom.toAlgebra
 
-/-- The functions on the scheme being dévissed, as an algebra over the functions on the base. -/
-public abbrev algebraSource : Algebra Γ(S, ⊤) Γ(X, ⊤) := f.appTop.hom.toAlgebra
+/-- The global sections of `X`, as an algebra over those of the base. It is reducible, since it is
+used as an instance. -/
+abbrev algebraSource : Algebra Γ(S, ⊤) Γ(X, ⊤) := f.appTop.hom.toAlgebra
 
-/-- The functions on the closed subscheme of a one-step dévissage, as an algebra over the
-functions on the base, through the scheme being dévissed. -/
-public abbrev algebraClosed : Algebra Γ(S, ⊤) Γ(D.Z, ⊤) :=
+/-- The global sections of the closed subscheme of a one-step dévissage, as an algebra over those of
+the base. It is reducible, since it is used as an instance. -/
+abbrev algebraClosed : Algebra Γ(S, ⊤) Γ(D.Z, ⊤) :=
   (f.appTop ≫ D.i.appTop).hom.toAlgebra
 
 /-- The closed immersion of a one-step dévissage, as a map of algebras over the functions on the
 base. -/
-public def closedAlgHom :
+def closedAlgHom :
     letI := algebraSource (f := f)
     letI := D.algebraClosed
     Γ(X, ⊤) →ₐ[Γ(S, ⊤)] Γ(D.Z, ⊤) :=
@@ -150,7 +82,7 @@ public def closedAlgHom :
 
 /-- The finite morphism of a one-step dévissage, as a map of algebras over the functions on the
 base. -/
-public def finiteAlgHom :
+def finiteAlgHom :
     letI := D.algebraSmooth
     letI := D.algebraClosed
     Γ(D.Y, ⊤) →ₐ[Γ(S, ⊤)] Γ(D.Z, ⊤) :=
@@ -162,7 +94,7 @@ public def finiteAlgHom :
 /-- The underlying ring map of `closedAlgHom` is the map on global sections of the closed
 immersion. -/
 @[simp]
-public lemma closedAlgHom_toRingHom :
+lemma closedAlgHom_toRingHom :
     letI := algebraSource (f := f)
     letI := D.algebraClosed
     (D.closedAlgHom).toRingHom = D.i.appTop.hom := rfl
@@ -170,19 +102,16 @@ public lemma closedAlgHom_toRingHom :
 /-- The underlying ring map of `finiteAlgHom` is the map on global sections of the finite
 morphism. -/
 @[simp]
-public lemma finiteAlgHom_toRingHom :
+lemma finiteAlgHom_toRingHom :
     letI := D.algebraSmooth
     letI := D.algebraClosed
     (D.finiteAlgHom).toRingHom = D.π.appTop.hom := rfl
 
-/-- **A one-step dévissage is a stage of an algebraic complete dévissage.**
-
-Given a prime `r` of the functions on the base, a rank and a map `alpha` out of the finite free
-module of that rank over the functions on the smooth scheme, landing in the sections of the
-module on the closed subscheme, and given that `alpha` becomes an isomorphism over the residue
-field of `rB`, the rings of functions of a one-step dévissage form one stage of a complete
-dévissage over `r` in the sense of Stacks 05HX. -/
-public def toDevissageStage (r : Ideal Γ(S, ⊤)) [r.IsPrime] (multiplicity : ℕ)
+/-- The stage of an algebraic complete dévissage over a prime `r` given by a one-step dévissage and
+a map `alpha` from a finite free module over the ring of the smooth scheme to the global sections of
+the module on the closed subscheme that is bijective over the residue field of the prime generated
+by `r` ([Stacks, Tag 05HX]). -/
+def toDevissageStage (r : Ideal Γ(S, ⊤)) [r.IsPrime] (multiplicity : ℕ)
     (alpha :
       letI := D.algebraSmooth
       letI : Module Γ(D.Y, ⊤) Γ(D.G, ⊤) := Module.compHom Γ(D.G, ⊤) D.π.appTop.hom
@@ -223,37 +152,32 @@ variable (r : Ideal Γ(S, ⊤)) [r.IsPrime] (multiplicity : ℕ)
     Function.Bijective
       (alpha.baseChange (Ideal.map (algebraMap Γ(S, ⊤) Γ(D.Y, ⊤)) r).ResidueField))
 
-/-- The upper algebra of the stage of a one-step dévissage is the ring of functions on its
-closed subscheme. -/
+/-- The upper algebra of the stage is the ring of the closed subscheme. -/
 @[simp]
-public lemma toDevissageStage_A :
+lemma toDevissageStage_A :
     (D.toDevissageStage r multiplicity alpha fiber_bijective).A = Γ(D.Z, ⊤) := rfl
 
-/-- The lower algebra of the stage of a one-step dévissage is the ring of functions on its
-smooth scheme. -/
+/-- The lower algebra of the stage is the ring of the smooth scheme. -/
 @[simp]
-public lemma toDevissageStage_B :
+lemma toDevissageStage_B :
     (D.toDevissageStage r multiplicity alpha fiber_bijective).B = Γ(D.Y, ⊤) := rfl
 
-/-- The module of the stage of a one-step dévissage is the module of global sections of the
-module on its closed subscheme. -/
+/-- The module of the stage consists of the global sections of the module on the closed subscheme.
+-/
 @[simp]
-public lemma toDevissageStage_M :
+lemma toDevissageStage_M :
     (D.toDevissageStage r multiplicity alpha fiber_bijective).M = Γ(D.G, ⊤) := rfl
 
-/-- The map of the stage of a one-step dévissage is the finite morphism on functions. -/
+/-- The map of algebras of the stage is the finite morphism on global sections. -/
 @[simp]
-public lemma toDevissageStage_toLeft :
+lemma toDevissageStage_toLeft :
     (D.toDevissageStage r multiplicity alpha fiber_bijective).toLeft = D.finiteAlgHom := rfl
 
 end
 
-/-- The sections of a direct image over the whole space, as a module over the ring of functions
-downstairs, are the sections of the original module with scalars restricted along the morphism.
-Both module structures are the restriction of scalars, so the equivalence is the identity; it
-exists to launder the two spellings, the one `AlgebraicGeometry.Scheme.Modules` produces for a
-direct image and the `Module.compHom` one `Module.CompleteDevissage` is stated in. -/
-public def pushforwardSectionsEquiv {Y Z : Scheme.{u}} (π : Z ⟶ Y) (G : Z.Modules) :
+/-- The global sections of a direct image are the global sections of the module with scalars
+restricted along the morphism. -/
+def pushforwardSectionsEquiv {Y Z : Scheme.{u}} (π : Z ⟶ Y) (G : Z.Modules) :
     letI : Module Γ(Y, (⊤ : Y.Opens)) Γ(G, (⊤ : Z.Opens)) :=
       Module.compHom Γ(G, (⊤ : Z.Opens)) π.appTop.hom
     Γ((Scheme.Modules.pushforward π).obj G, (⊤ : Y.Opens)) ≃ₗ[Γ(Y, (⊤ : Y.Opens))]
@@ -274,15 +198,9 @@ namespace AlgebraicGeometry.DevissageStage
 variable {X S : Scheme.{u}} {f : X ⟶ S} {F : X.Modules} {s : S}
   [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
 
-/-- **The map of modules induced by the free map of a stage of a complete dévissage.**
-
-A stage records its free map as a morphism `𝒪_Y^{⊕ rank} ⟶ π_* 𝒢` of sheaves of modules. Its
-global sections are a `Γ(Y, ⊤)`-linear map out of the free module on `Fin rank`, by the
-computation `AlgebraicGeometry.freeSectionsEquiv` of the sections of a free module on an affine
-scheme, and into the sections of `𝒢` with scalars restricted along `π`. This is the map `α` of
-`Module.DevissageStageData`, in the shape
-`AlgebraicGeometry.OneStepDevissage.toDevissageStage` takes it. -/
-public def sectionsAlpha (stage : DevissageStage f F s) :
+/-- The map from the free module of a stage on global sections, as a linear map from the free module
+on `Fin rank` over the ring of the smooth scheme. -/
+def sectionsAlpha (stage : DevissageStage f F s) :
     letI : Module Γ(stage.oneStep.Y, (⊤ : stage.oneStep.Y.Opens))
         Γ(stage.oneStep.G, (⊤ : stage.oneStep.Z.Opens)) :=
       Module.compHom Γ(stage.oneStep.G, (⊤ : stage.oneStep.Z.Opens))
@@ -305,13 +223,10 @@ end AlgebraicGeometry.DevissageStage
 
 namespace AlgebraicGeometry
 
-/-- **The prime of `Γ(Y, ⊤)` corresponding to a generic point of the fibre of `g` over `s` is the
-extension `rΓ(Y, ⊤)` of the prime `r` corresponding to `s`.**
-
-This is the scheme-theoretic reading of `Ideal.eq_map_of_mem_fiber_of_fiber_le`: the canonical
-isomorphism `Y ≅ Spec Γ(Y, ⊤)` carries the fibre of `g` over `s` to the fibre of
-`Spec Γ(Y, ⊤) → Spec Γ(S, ⊤)` over `r`, and specializations to containments of primes. -/
-public theorem asIdeal_isoSpec_hom_fiberι_eq_map {Y S : Scheme.{u}} (g : Y ⟶ S) [IsAffine Y]
+/-- Let `g : Y ⟶ S` be a smooth morphism of affine schemes with geometrically irreducible fibres.
+The prime ideal of the generic point of the fibre over `s` is generated by the prime ideal of `s`.
+-/
+theorem asIdeal_isoSpec_hom_fiberι_eq_map {Y S : Scheme.{u}} (g : Y ⟶ S) [IsAffine Y]
     [IsAffine S] (s : S) (ξ : g.fiber s) (hξ : IsGenericPoint ξ Set.univ)
     (r : Ideal Γ(S, (⊤ : S.Opens))) [r.IsPrime] (hr : (S.isoSpec.hom s).asIdeal = r)
     [Algebra Γ(S, (⊤ : S.Opens)) Γ(Y, (⊤ : Y.Opens))]
@@ -357,14 +272,9 @@ namespace DevissageStage
 variable {X S : Scheme.{u}} {f : X ⟶ S} {F : X.Modules} {s : S}
   [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
 
-/-- **The generic-fibre condition of a stage is the bijectivity condition of an algebraic
-stage.** The map of modules induced by the free map of a stage of a complete dévissage becomes
-bijective after base change to the residue field of the extended prime `rΓ(Y, ⊤)`.
-
-This is the last of the twelve items of Stacks 05HX for the stage
-`AlgebraicGeometry.OneStepDevissage.toDevissageStage` builds, and the shape in which that
-definition takes it. -/
-public theorem fiber_bijective_sectionsAlpha [IsAffine S] (stage : DevissageStage f F s)
+/-- The map of a stage on global sections is bijective over the residue field of the prime generated
+by the prime of `s`. -/
+theorem fiber_bijective_sectionsAlpha [IsAffine S] (stage : DevissageStage f F s)
     (r : Ideal Γ(S, ⊤)) [r.IsPrime] (hr : (S.isoSpec.hom s).asIdeal = r) :
     letI := stage.oneStep.algebraSmooth
     letI : Module Γ(stage.oneStep.Y, ⊤) Γ(stage.oneStep.G, ⊤) :=
@@ -401,16 +311,13 @@ public theorem fiber_bijective_sectionsAlpha [IsAffine S] (stage : DevissageStag
     (OneStepDevissage.pushforwardSectionsEquiv stage.oneStep.π stage.oneStep.G) ?_ hbase
   rfl
 
-/-- The free module of a stage, as an object of the category of modules on the smooth scheme.
-Instance synthesis does not unfold `AlgebraicGeometry.Scheme.Modules`, so the sections of the
-free module are only recognised as a module when the free sheaf is read in `Y.Modules`; see the
-implementation notes of `library/SchemeTheory/PropertiesOfSchemes/FreeSections.lean`. -/
-public abbrev freeModule (stage : DevissageStage f F s) : stage.oneStep.Y.Modules :=
+/-- The free module of a stage, as an object of the category of modules on the smooth scheme. It is
+reducible, so that its sections are recognized as those of a free sheaf. -/
+abbrev freeModule (stage : DevissageStage f F s) : stage.oneStep.Y.Modules :=
   Scheme.Modules.free stage.oneStep.Y (ULift.{u} (Fin stage.rank))
 
-/-- The identification of the source of `AlgebraicGeometry.DevissageStage.sectionsAlpha` with the
-global sections of the free module of the stage. -/
-public def sectionsAlphaSourceEquiv (stage : DevissageStage f F s) :
+/-- The free module on `Fin rank` as the global sections of the free module of a stage. -/
+def sectionsAlphaSourceEquiv (stage : DevissageStage f F s) :
     letI := stage.oneStep.affine_Y
     (Fin stage.rank →₀ Γ(stage.oneStep.Y, (⊤ : stage.oneStep.Y.Opens)))
       ≃ₗ[Γ(stage.oneStep.Y, (⊤ : stage.oneStep.Y.Opens))]
@@ -420,18 +327,17 @@ public def sectionsAlphaSourceEquiv (stage : DevissageStage f F s) :
       (Equiv.ulift.{u, 0} (α := Fin stage.rank)).symm).trans
     (freeSectionsEquiv stage.oneStep.Y (ULift.{u} (Fin stage.rank))).symm
 
-/-- The map of modules of a stage is the map on global sections of its free map, read through
-`AlgebraicGeometry.DevissageStage.sectionsAlphaSourceEquiv`. -/
-public lemma sectionsAlpha_apply (stage : DevissageStage f F s)
+/-- `sectionsAlpha` is the map on global sections after the identification
+`sectionsAlphaSourceEquiv`. -/
+lemma sectionsAlpha_apply (stage : DevissageStage f F s)
     (a : Fin stage.rank →₀ Γ(stage.oneStep.Y, (⊤ : stage.oneStep.Y.Opens))) :
     letI := stage.oneStep.affine_Y
     stage.sectionsAlpha a =
       Scheme.Modules.sectionsLinearMap (M := stage.freeModule) stage.alpha ⊤
         (stage.sectionsAlphaSourceEquiv a) := rfl
 
-/-- The image of `AlgebraicGeometry.DevissageStage.sectionsAlpha` is the image of the map on
-global sections of the free map, the identification of the sources being bijective. -/
-public lemma map_range_sectionsLinearMap (stage : DevissageStage f F s) :
+/-- The image of `sectionsAlpha` is that of the map on global sections. -/
+lemma map_range_sectionsLinearMap (stage : DevissageStage f F s) :
     letI := stage.oneStep.affine_Y
     letI := stage.oneStep.algebraSmooth
     letI : Module Γ(stage.oneStep.Y, ⊤) Γ(stage.oneStep.G, ⊤) :=
@@ -446,15 +352,12 @@ public lemma map_range_sectionsLinearMap (stage : DevissageStage f F s) :
   refine le_antisymm ?_ ?_
   · rintro x ⟨y, ⟨b, rfl⟩, rfl⟩
     refine ⟨stage.sectionsAlphaSourceEquiv.symm b, ?_⟩
-    rw [stage.sectionsAlpha_apply, LinearEquiv.apply_symm_apply]
-    rfl
+    exact (stage.sectionsAlpha_apply _).trans (congrArg _ (LinearEquiv.apply_symm_apply _ b))
   · rintro x ⟨a, rfl⟩
     exact ⟨_, ⟨stage.sectionsAlphaSourceEquiv a, rfl⟩, rfl⟩
 
-/-- **The vanishing of the cokernel of a final stage is surjectivity of its map of modules.**
-This is the field `Module.CompleteDevissage.final_surjective` for the stage
-`AlgebraicGeometry.OneStepDevissage.toDevissageStage` builds. -/
-public lemma surjective_sectionsAlpha_of_isZero (stage : DevissageStage f F s)
+/-- If the cokernel of a stage is zero, then its map on global sections is surjective. -/
+lemma surjective_sectionsAlpha_of_isZero (stage : DevissageStage f F s)
     (h : Limits.IsZero stage.coker) :
     letI := stage.oneStep.algebraSmooth
     letI : Module Γ(stage.oneStep.Y, ⊤) Γ(stage.oneStep.G, ⊤) :=
@@ -475,11 +378,9 @@ public lemma surjective_sectionsAlpha_of_isZero (stage : DevissageStage f F s)
   rw [stage.sectionsAlpha_apply, LinearEquiv.apply_symm_apply]
   exact hb
 
-/-- **The cokernel of the map of modules of a stage is the module of global sections of the
-cokernel of its free map.** This is the field `Module.CompleteDevissage.cokerEquiv` for the stage
-`AlgebraicGeometry.OneStepDevissage.toDevissageStage` builds, and identifies the module the next
-algebraic stage dévisses with the module the next geometric stage dévisses. -/
-public def cokerSectionsEquiv (stage : DevissageStage f F s) :
+/-- The cokernel of the map of a stage on global sections is the module of global sections of its
+cokernel. -/
+def cokerSectionsEquiv (stage : DevissageStage f F s) :
     letI := stage.oneStep.affine_Y
     letI := stage.oneStep.algebraSmooth
     letI : Module Γ(stage.oneStep.Y, ⊤) Γ(stage.oneStep.G, ⊤) :=

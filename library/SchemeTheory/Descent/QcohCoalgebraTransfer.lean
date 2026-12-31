@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/QcohCoalgebraTransfer.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,49 +10,22 @@ public import SchemeTheory.Descent.AffineQuasicoherentHoms
 public import SchemeTheory.Descent.DescentBaseChangeMate
 
 /-!
-# From quasi-coherent coalgebras to coalgebras of sheaves of modules
+# Descent of morphisms of quasi-coherent modules along a faithfully flat ring map
 
-A morphism of Eilenberg–Moore coalgebras over the adjunction
-`AlgebraicGeometry.Scheme.Modules.pullbackPushforwardAdjunction` on all sheaves of modules,
-between the images of two quasi-coherent modules, is the same as a morphism of coalgebras over
-the adjunction `DCAG.Descent.pullbackQcohAdjunction` on quasi-coherent modules, on the same
-underlying morphism of sheaves of modules. Consequently, for a faithfully flat morphism of affine
-schemes, pulling a morphism of quasi-coherent modules back is a bijection onto the morphisms of
-the associated descent data: the one-element affine case of the full-faithfulness half of
-[Stacks, Tag 023T].
+Let $\varphi : R \to S$ be a faithfully flat map of commutative rings. For quasi-coherent modules
+$M$ and $N$ on $\operatorname{Spec} R$, morphisms $M \to N$ correspond to morphisms of the
+associated descent data on $\operatorname{Spec} S$.
 
 ## Main definitions
 
-* `DCAG.Descent.coalgebraHomPullbackQcoh`: a morphism of Eilenberg–Moore coalgebras over
-  `AlgebraicGeometry.Scheme.Modules.pullbackPushforwardAdjunction` between the images of two
-  quasi-coherent modules is a morphism of coalgebras over
-  `DCAG.Descent.pullbackQcohAdjunction`, on the same underlying morphism.
+* `DCAG.Descent.coalgebraHomPullbackQcoh`: a morphism of coalgebras in all sheaves of modules
+  between quasi-coherent modules, as a morphism of coalgebras in quasi-coherent modules.
 
 ## Main results
 
-* `DCAG.Descent.bijective_comparison_map_pullbackPushforward_specMap`: for quasi-coherent
-  modules on `Spec R`, the Eilenberg–Moore comparison functor of the adjunction on all sheaves
-  of modules along a faithfully flat `Spec.map φ` is bijective on hom-sets.
-* `DCAG.Descent.bijective_toDescentData_map_specMap_of_isPushout`: for a faithfully flat
-  `φ : R ⟶ S` and a presentation of the pushout of `φ` with itself, pulling a morphism of
-  quasi-coherent modules on `Spec R` back to `Spec S` is a bijection onto the morphisms of the
-  associated descent data.
-* `DCAG.Descent.bijective_toDescentData_map_specMap`: for a faithfully flat `φ : R ⟶ S`,
-  pulling a morphism of quasi-coherent modules on `Spec R` back to `Spec S` is a bijection onto
-  the morphisms of the associated descent data.
-
-## Implementation notes
-
-The coalgebra condition in `DCAG.Descent.coalgebraHomPullbackQcoh` is reduced to the
-underlying equation by `change`, not `rw` or `simp`: rewriting re-elaborates the composite at
-`implicit` transparency, where it is no longer type-correct.
-
-In `DCAG.Descent.bijective_toDescentData_map_specMap_of_isPushout` the isomorphism is obtained
-from `DCAG.AlgebraicGeometry.ModuleDescentBaseChange.isIso_descentBaseChange_specMap` at the
-object spelled with `AlgebraicGeometry.modulePullbackPseudofunctor`, not from
-`DCAG.AlgebraicGeometry.ModuleDescentBaseChange.mono_descentBaseChange_specMap`: a `Mono`
-converted between the two definitionally equal spellings of the inverse image fails kernel
-checking.
+* `DCAG.Descent.bijective_comparison_map_pullbackPushforward_specMap`: the comparison functor of the
+  adjunction between pullback and pushforward is bijective on morphisms of quasi-coherent modules.
+* `DCAG.Descent.bijective_toDescentData_map_specMap`: descent of morphisms.
 
 ## References
 
@@ -71,10 +44,9 @@ namespace DCAG.Descent
 
 variable {R S : CommRingCat.{u}} (φ : R ⟶ S)
 
-/-- A morphism of Eilenberg–Moore coalgebras for the comonad of
-`AlgebraicGeometry.Scheme.Modules.pullbackPushforwardAdjunction` between the images of two
-quasi-coherent modules is a morphism of coalgebras for the comonad of
-`DCAG.Descent.pullbackQcohAdjunction`, on the same underlying morphism of sheaves of modules. -/
+/-- A morphism between quasi-coherent modules of coalgebras for the comonad of pullback and
+pushforward on all sheaves of modules, as a morphism of coalgebras for the comonad on quasi-coherent
+modules. -/
 noncomputable def coalgebraHomPullbackQcoh
     {M N : (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).FullSubcategory}
     (g : (Comonad.comparison
@@ -95,7 +67,7 @@ noncomputable def coalgebraHomPullbackQcoh
     rw [unit_pullbackQcohAdjunction_app_hom, unit_pullbackQcohAdjunction_app_hom]
     exact g.h
 
-/-- The underlying morphism of sheaves of modules of `coalgebraHomPullbackQcoh φ g` is `g.f`. -/
+/-- The morphism of sheaves of modules underlying `coalgebraHomPullbackQcoh φ g` is `g.f`. -/
 @[simp]
 lemma coalgebraHomPullbackQcoh_f_hom
     {M N : (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).FullSubcategory}
@@ -106,9 +78,9 @@ lemma coalgebraHomPullbackQcoh_f_hom
     (coalgebraHomPullbackQcoh φ g).f.hom = g.f :=
   rfl
 
-/-- For quasi-coherent modules `M`, `N` on `Spec R` and a faithfully flat `φ`, the Eilenberg–Moore
-comparison functor of `AlgebraicGeometry.Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)`
-is bijective on `M ⟶ N`. -/
+/-- For a faithfully flat map `φ` and quasi-coherent modules `M` and `N` on `Spec R`, the comparison
+functor of the adjunction between pullback and pushforward along `Spec.map φ` is bijective on
+`M ⟶ N`. -/
 theorem bijective_comparison_map_pullbackPushforward_specMap (hφ : φ.hom.FaithfullyFlat)
     (M N : (Spec R).Modules) [M.IsQuasicoherent] [N.IsQuasicoherent] :
     Function.Bijective ((Comonad.comparison
@@ -121,10 +93,8 @@ theorem bijective_comparison_map_pullbackPushforward_specMap (hφ : φ.hom.Faith
   exact ⟨β.hom, Comonad.Coalgebra.Hom.ext
     (congrArg InducedCategory.Hom.hom (congrArg Comonad.Coalgebra.Hom.f hβ))⟩
 
-/-- Let `φ : R ⟶ S` be faithfully flat and let `ψ₁, ψ₂ : S ⟶ P` present `P` as the pushout of `φ`
-with itself, both categorically and in the sense of `MilnorPatching.IsPushoutSquare`. Then for a
-one-element index type `ι`, pulling a morphism of quasi-coherent modules on `Spec R` back to
-`Spec S` is a bijection onto the morphisms of the associated descent data. -/
+/-- The version of `bijective_toDescentData_map_specMap` for a given pushout `P` of `φ` with
+itself. -/
 theorem bijective_toDescentData_map_specMap_of_isPushout {P : CommRingCat.{u}} {ψ₁ ψ₂ : S ⟶ P}
     (hφ : φ.hom.FaithfullyFlat) (hpc : IsPushout φ φ ψ₁ ψ₂)
     (hp : MilnorPatching.IsPushoutSquare φ.hom φ.hom ψ₂.hom ψ₁.hom
@@ -145,9 +115,9 @@ theorem bijective_toDescentData_map_specMap_of_isPushout {P : CommRingCat.{u}} {
       (AlgebraicGeometry.ModuleDescentBaseChange.specChosenPullback hpc).p₁)
     inferInstance (bijective_comparison_map_pullbackPushforward_specMap φ hφ M N)
 
-/-- For a faithfully flat morphism `φ : R ⟶ S` of commutative rings, a one-element index type `ι`,
-and quasi-coherent modules `M`, `N` on `Spec R`, pulling a morphism `M ⟶ N` back to `Spec S` is a
-bijection onto the morphisms of the associated descent data. -/
+/-- Let `φ : R ⟶ S` be faithfully flat and let `M` and `N` be quasi-coherent modules on `Spec R`.
+Pullback is a bijection from the morphisms `M ⟶ N` to the morphisms of the associated descent data
+on `Spec S`. -/
 theorem bijective_toDescentData_map_specMap (hφ : φ.hom.FaithfullyFlat) {ι : Type t} [Unique ι]
     (M N : (Spec R).Modules) [M.IsQuasicoherent] [N.IsQuasicoherent] :
     Function.Bijective ((modulePullbackPseudofunctor.toDescentData
@@ -162,5 +132,3 @@ theorem bijective_toDescentData_map_specMap (hφ : φ.hom.FaithfullyFlat) {ι : 
     MilnorPatching.tensorPushout M N
 
 end DCAG.Descent
-
-end

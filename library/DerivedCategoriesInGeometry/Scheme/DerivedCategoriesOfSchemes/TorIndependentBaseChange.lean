@@ -1,14 +1,15 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/TorIndependentBaseChange.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BaseChangeCompTransport
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineSpecBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineChartComparison
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineSpecBaseChange
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BaseChangeCompTransport
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentDerivedPullbackOpenImmersion
 
 /-!
@@ -26,15 +27,16 @@ S' --g---> S
 ```
 
 If `X` and `S'` are Tor independent over `S`, then for every `E ∈ D_QCoh(𝒪_X)` the canonical
-derived base change map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` of Stacks 08HY is an isomorphism.
+derived base change map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` of [Stacks, Tag 08HY] is an isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_derivedBaseChangeMap_of_torIndependent`: the derived base change map
-  is an isomorphism when `X` and `S'` are Tor independent over `S`.
+* `AlgebraicGeometry.isIso_derivedBaseChangeMap_of_torIndependent`: the derived base change map is
+  an isomorphism when `X` and `S'` are Tor independent over `S`.
 
 ## References
 
+* [Stacks Project, Tag 08HY](https://stacks.math.columbia.edu/tag/08HY)
 * [Stacks Project, Tag 08IB](https://stacks.math.columbia.edu/tag/08IB)
 -/
 
@@ -66,7 +68,7 @@ theorem isIso_derivedBaseChangeMap_of_torIndependent (sq : IsPullback g' f' f g)
     IsIso (derivedBaseChangeMap g'.toLRSHom.toShHom f'.toLRSHom.toShHom f.toLRSHom.toShHom
       g.toLRSHom.toShHom (comp_toShHom_of_comm sq.w) E) := by
   have key := isIso_comp_of_affineOpens sq E ((derivedPullback g'.toLRSHom.toShHom).obj E) (𝟙 _)
-    (fun V V' hV hV' hle U hU hUV => repGood_of_chart sq V V' hV hV' hle U hU hUV E _ (𝟙 _) (by
+    (fun V V' hV hV' hle U hU hUV ↦ repGood_of_chart sq V V' hV hV' hle U hU hUV E _ (𝟙 _) (by
       intro ch
       have := ch.isOpenImmersion_incU
       have h₁ := isIso_derivedBaseChangeMap_specMap_of_torIndependent ch.isPushout

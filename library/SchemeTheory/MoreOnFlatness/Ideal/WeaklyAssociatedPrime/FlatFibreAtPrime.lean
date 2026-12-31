@@ -2,124 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ideal/WeaklyAssociatedPrime/FlatFibreAtPrime.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Mathlib.Order.CompletePartialOrder
+public import Preliminaries.CommutativeAlgebra.Ideal.SymbolicPower
 public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.FlatFibre
-public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.FlatTensorProduct
-public import Preliminaries.CommutativeAlgebra.Flat.FibreCriterionNilpotent
-public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.LinearEquiv
+public import SchemeTheory.MoreOnFlatness.EssentialFinitePresentation
 
 /-!
-# Weakly associated primes of a flat tensor product, read on the fibre at an arbitrary prime
+# Weakly associated primes of a flat tensor product and the fibre
 
-Let `R → S` be a ring map of finite presentation, let `N` be an `S`-module of finite presentation
-which is flat as an `R`-module, let `M` be an `R`-module, and let `𝔮` be a prime of `S` lying
-over a prime `𝔭` of `R`.  [Stacks, Tag 05IG] asserts
+Let `R → S` be of finite presentation, `N` an `S`-module of finite presentation, flat over
+`R`, and `M` an `R`-module.  Let `q` be a prime ideal of `S` over the prime ideal `p` of `R`, and
+`S_p` the localization of `S` at the image of the complement of `p`.
 
-`𝔮 ∈ WeakAss_S(M ⊗_R N) ↔ (𝔭 ∈ WeakAss_R(M) and 𝔮-bar ∈ Ass_{S-bar}(N-bar))`,
+## Main definitions
 
-where `S-bar = S ⊗_R κ(𝔭)` is the fibre ring at `𝔭`, `N-bar = N ⊗_R κ(𝔭)` the fibre module,
-and `𝔮-bar = 𝔮 S-bar`.  The two sides are not symmetric:  on the left and over `R` the primes
-are *weakly* associated, while over the fibre ring they are associated in the strict sense of
-[Stacks, Tag 00LA], namely annihilators of single elements.
-
-This file proves the implication from left to right.  The base `𝔭` is replaced by the local ring
-`R_𝔭` and `S` by `S_𝔭`, the localization of `S` at the image of `R ∖ 𝔭`;  the localized module
-`S_𝔭 ⊗_S N` is again of finite presentation over `S_𝔭` and flat over `R_𝔭`, the map
-`R_𝔭 → S_𝔭` is essentially of finite presentation, and the fibre ring `S_𝔭 / 𝔭 S_𝔭` is of
-finite presentation over the field `κ(𝔭)` and hence Noetherian.  Those are exactly the
-hypotheses of the local statement
-`isAssociatedPrimeStacks_quotient_of_isWeaklyAssociatedPrime_tensorProduct` of
-`DCAG.WeaklyAssociatedPrimes`, and weak association travels to `S_𝔭` by
-[Stacks, Tag 05C9].  The conclusion is then divided by
-`𝔭 S_𝔭` and read as a statement about `S-bar ⊗_S N`.
+* `DCAG.WeaklyAssociatedPrimes.fibreIdeal`: the ideal `p S_p`.
+* `DCAG.WeaklyAssociatedPrimes.fibreAlgEquiv`: the fibre ring is `S_p / p S_p`.
+* `DCAG.WeaklyAssociatedPrimes.fibreQuotLinearEquiv`: the fibre of `N` is `N_p / p N_p`.
 
 ## Main results
 
-* `DCAG.WeaklyAssociatedPrimes.isWeaklyAssociatedPrime_map_localization`:  weak association
-  travels to a localization at a submonoid disjoint from the prime, a half of
-  [Stacks, Tag 05C9].
-* `DCAG.WeaklyAssociatedPrimes.essentiallyOfFinitePresentation_localization`:  `R_𝔭 → S_𝔭`
-  is essentially of finite presentation.
-* `DCAG.WeaklyAssociatedPrimes.fibreAlgEquiv`:  the fibre ring `S ⊗_R κ(𝔭)` is `S_𝔭 / 𝔭 S_𝔭`.
-* `DCAG.WeaklyAssociatedPrimes.fibreQuotLinearEquiv`:  the fibre module `S-bar ⊗_S N` is
-  `N_𝔭 / 𝔭 N_𝔭`.
-* `isAssociatedPrimeStacks_fibre_of_isWeaklyAssociatedPrime_tensorProduct`, in
-  `DCAG.WeaklyAssociatedPrimes`:  the fibre clause of [Stacks, Tag 05IG], with no finiteness
-  hypothesis beyond the tag's own.
-
-## Implementation notes
-
-`WeakAss` is `IsWeaklyAssociatedPrime` of
-`Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs` (tag 0547):  `𝔭` is minimal
-among the
-primes containing the annihilator of some element.  `Ass` is `IsAssociatedPrimeStacks` of
-`Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Defs` (tag 00LA):  `𝔮` is prime and is the
-annihilator of a single element — *not* Mathlib's `associatedPrimes`, which takes the radical of
-such an annihilator.
-
-The fibre ring is spelled `S_𝔭 / 𝔭 S_𝔭`, that is
-`Localization (primeComplImage S p) ⧸ fibreIdeal S p`, and the fibre module as the base change
-`S-bar ⊗_S N` of `N` along it.  Mathlib's `Ideal.Fiber`, `p.Fiber S = κ(𝔭) ⊗_R S`, is the same
-ring:  `fibreAlgEquiv` is Mathlib's `Ideal.Fiber.algEquivQuotient` with the type written out, and
-`map_fibreAlgEquiv_symm` carries `𝔮-bar` across it.  Stating the two main results over
-`p.Fiber S` itself was tried and abandoned:  the `Module (p.Fiber S) (p.Fiber S ⊗_S N)` instance
-synthesized for such a statement and the one obtained by instantiating the generic transport
-lemma at `p.Fiber S` are definitionally but not syntactically equal, and reconciling them
-exhausts the elaborator on `p.Fiber S = κ(𝔭) ⊗_R S`, itself a tensor product.  Transporting the
-conclusion across `fibreAlgEquiv` by hand is `isAssociatedPrimeStacks_tensor_of_algEquiv`, which
-is proved here at that generality.
-
-The tensor product of the tag, `M ⊗_R N`, is written `N ⊗[R] M` throughout, as in the rest of
-this development:  the `S`-module structure comes from `N`, and `Module S (N ⊗[R] M)` is the
-instance Mathlib provides for the left factor.
-
-## What is not proved
-
-The implication `⟸` of [Stacks, Tag 05IG] is not proved, and the base clause of `⟹` below
-assumes that `𝔭` is finitely generated, which the tag does not.  Both gaps have the same cause,
-and it is not the absence of the étale-local structure theorem [Stacks, Tag 05ID]:  that theorem
-*is* a theorem of this library, as
-`AlgebraicGeometry.exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt` in
-`SchemeTheory.MoreOnFlatness.Etale.ElementaryNeighborhood.ProjectiveSectionsFlatAtPoint`.  What
-is missing is a *ring-theoretic* form of it, and of the étale comparison of weakly associated
-primes [Stacks, Tag 05FP].  Both of those results are scheme-theoretic:  05ID speaks of
-`EtaleNeighborhood`, `Scheme.Modules` and `IsFlatOverAt`, and concludes projectivity of
-`Γ(V.scheme, ⊤)`-sections;  05FP is
-`AlgebraicGeometry.isWeaklyAssociatedPoint_pullback_iff_of_etale`, about
-`DCAG.Divisors.IsWeaklyAssociatedPoint` of a quasi-coherent `Scheme.Modules`.  Nothing in
-`DCAG.RingTheory` states either one for `Algebra R S`, `Module.Flat R N` and
-`IsWeaklyAssociatedPrime`, so neither can be applied here without first building the affine
-translation:  `Module.Flat R N` to `IsFlatOverAt`, the global sections of an affine elementary
-étale neighbourhood to an étale `R`-algebra, the distinguished points to primes lying over `𝔭`
-and `𝔮`, and `Γ((Scheme.Modules.pullback U.toBase).obj N^~, ⊤)` to the base change `S' ⊗_S N`
-carrying the `Γ(V.scheme, ⊤)`-action of the conclusion.  That translation is a substantial piece
-of work in its own right and is not carried out here.
-
-Granted those two ring-theoretic forms, the rest is short.  For the base clause:  with `N ⊗_S S'`
-projective over the étale `R'`, hence free over `R'_{𝔭'}` by [Stacks, Tag 0593], the witness lies
-in a finite free summand and one of its finitely many `M'`-coordinates is a witness outright, so
-no prime avoidance — and therefore no finiteness of `𝔭` — is needed;  the finiteness-free content
-available here, `exists_smul_pow_eq_zero_localizedModule_of_tensorProduct`, only covers `𝔭 R_𝔭`
-by the primes weakly associated to `M_𝔭`, and finitely many generators of `𝔭` are what turn that
-covering into a single witness.  For `⟸`:  over a local base, with `N` projective over `R` and
-`𝔮-bar` maximal among the associated primes of the fibre, it is
-`isWeaklyAssociatedPrime_tensorProduct_of_isAssociatedPrimeStacks_closedFibre` of
-`DCAG.WeaklyAssociatedPrimes`, and the ring-theoretic 05ID is exactly what removes the first
-two of those three hypotheses.
-
-The fibre clause `isAssociatedPrimeStacks_fibre_of_isWeaklyAssociatedPrime_tensorProduct` is free
-of all of this:  it assumes nothing beyond the tag's own hypotheses.
+* `isAssociatedPrimeStacks_fibre_of_isWeaklyAssociatedPrime_tensorProduct`:
+  if `q` is weakly associated to `N ⊗[R] M`, then the prime ideal of the fibre ring given by `q` is
+  associated to the fibre of `N`.
+* `DCAG.WeaklyAssociatedPrimes.essentiallyOfFinitePresentation_localization`: the map `R_p → S_p` is
+  essentially of finite presentation.
 
 ## References
 
-* [Stacks Project, Tag 05IG](https://stacks.math.columbia.edu/tag/05IG)
 * [Stacks Project, Tag 00LA](https://stacks.math.columbia.edu/tag/00LA)
 * [Stacks Project, Tag 0547](https://stacks.math.columbia.edu/tag/0547)
 * [Stacks Project, Tag 05C9](https://stacks.math.columbia.edu/tag/05C9)
-* [Stacks Project, Tag 05ID](https://stacks.math.columbia.edu/tag/05ID)
+* [Stacks Project, Tag 05IG](https://stacks.math.columbia.edu/tag/05IG)
 -/
 
 @[expose] public section
@@ -134,30 +54,15 @@ open IsLocalRing
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-! ### Transport of the two predicates -/
-
 section Transport
 
 variable {A : Type*} [CommRing A] {B : Type*} [CommRing B]
   {X : Type*} [AddCommGroup X] [Module A X] {Y : Type*} [AddCommGroup Y] [Module B Y]
 
-/-- Weak association of a prime to a module only depends on the module up to isomorphism. -/
-theorem isWeaklyAssociatedPrime_of_linearEquiv' {X Y : Type*} [AddCommGroup X] [Module A X]
-    [AddCommGroup Y] [Module A Y] (e : X ≃ₗ[A] Y) {J : Ideal A}
-    (h : IsWeaklyAssociatedPrime A X J) : IsWeaklyAssociatedPrime A Y J := by
-  obtain ⟨x, hx⟩ := h
-  refine ⟨e x, ?_⟩
-  have hann : (A ∙ e x).annihilator = (A ∙ x).annihilator := by
-    ext r
-    simp only [Submodule.mem_annihilator_span_singleton, ← e.map_smul,
-      map_eq_zero_iff _ e.injective]
-  rwa [hann]
-
-/-- Association of a prime, in the strict sense of [Stacks, Tag 00LA], transports along a ring
-isomorphism together with a compatible additive isomorphism of modules. -/
+/-- Semilinear isomorphisms carry associated primes to associated primes. -/
 theorem isAssociatedPrimeStacks_of_semilinearEquiv (e : A ≃+* B) (φ : X ≃+ Y)
     (hφ : ∀ (a : A) (x : X), φ (a • x) = e a • φ x) {J : Ideal A}
-    (h : IsAssociatedPrimeStacks A X J) : IsAssociatedPrimeStacks B Y (J.map e) := by
+    (h : IsStrictlyAssociatedPrime A X J) : IsStrictlyAssociatedPrime B Y (J.map e) := by
   obtain ⟨hJ, x, hx⟩ := h
   refine ⟨Ideal.map_isPrime_of_equiv e, φ x, ?_⟩
   rw [← hx]
@@ -171,20 +76,19 @@ theorem isAssociatedPrimeStacks_of_semilinearEquiv (e : A ≃+* B) (φ : X ≃+ 
   · rintro ⟨a, ha, rfl⟩
     rw [← hφ, ha, map_zero]
 
-/-- Association of a prime, in the strict sense of [Stacks, Tag 00LA], only depends on the
-module up to isomorphism. -/
-theorem isAssociatedPrimeStacks_of_linearEquiv' {X Y : Type*} [AddCommGroup X] [Module A X]
+/-- Isomorphic modules have the same associated primes. -/
+theorem isAssociatedPrimeStacks_of_linearEquiv {X Y : Type*} [AddCommGroup X] [Module A X]
     [AddCommGroup Y] [Module A Y] (e : X ≃ₗ[A] Y) {J : Ideal A}
-    (h : IsAssociatedPrimeStacks A X J) : IsAssociatedPrimeStacks A Y J := by
+    (h : IsStrictlyAssociatedPrime A X J) : IsStrictlyAssociatedPrime A Y J := by
   have := isAssociatedPrimeStacks_of_semilinearEquiv (RingEquiv.refl A) e.toAddEquiv
     (fun a x => e.map_smul a x) h
   rwa [show J.map (RingEquiv.refl A) = J from Ideal.map_id J] at this
 
-/-- An ideal contained in an associated prime and annihilating the module may be divided out of
-the ring: association in the strict sense of [Stacks, Tag 00LA] passes to the quotient ring. -/
+/-- Let `X` be a module over `A ⧸ I`.  An associated prime of `X` over `A` that contains `I` gives
+an associated prime over `A ⧸ I`. -/
 theorem isAssociatedPrimeStacks_quotient (I : Ideal A) {J : Ideal A} (hIJ : I ≤ J)
-    (h : IsAssociatedPrimeStacks A X J) [Module (A ⧸ I) X] [IsScalarTower A (A ⧸ I) X] :
-    IsAssociatedPrimeStacks (A ⧸ I) X (J.map (Ideal.Quotient.mk I)) := by
+    (h : IsStrictlyAssociatedPrime A X J) [Module (A ⧸ I) X] [IsScalarTower A (A ⧸ I) X] :
+    IsStrictlyAssociatedPrime (A ⧸ I) X (J.map (Ideal.Quotient.mk I)) := by
   obtain ⟨hJ, x, hx⟩ := h
   refine ⟨Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective
     (by rwa [Ideal.mk_ker]), x, ?_⟩
@@ -196,11 +100,8 @@ theorem isAssociatedPrimeStacks_quotient (I : Ideal A) {J : Ideal A} (hIJ : I �
 
 end Transport
 
-/-! ### Weakly associated primes and localization at a submonoid -/
-
-/-- Weak association transfers to a localization at a submonoid disjoint from the prime:  if a
-prime `q` of `S` disjoint from `T` is weakly associated to an `S`-module `X`, then `q T⁻¹S` is
-weakly associated to `T⁻¹X`.  This is one half of [Stacks, Tag 05C9]. -/
+/-- Let the prime ideal `q` be weakly associated to `X` and not meet `T`.  Then the extension of `q`
+to the localization at `T` is weakly associated to the localization of `X`. -/
 theorem isWeaklyAssociatedPrime_map_localization {S : Type v} [CommRing S]
     {X : Type*} [AddCommGroup X] [Module S X] (T : Submonoid S) {q : Ideal S} [q.IsPrime]
     (hd : Disjoint (T : Set S) (q : Set S)) (h : IsWeaklyAssociatedPrime S X q) :
@@ -220,8 +121,6 @@ theorem isWeaklyAssociatedPrime_map_localization {S : Type v} [CommRing S]
   rw [hmap]
   exact hQ
 
-/-! ### The localizations at `𝔭` -/
-
 section AtPrime
 
 variable {R : Type u} [CommRing R] {S : Type v} [CommRing S] [Algebra R S]
@@ -229,27 +128,25 @@ variable {R : Type u} [CommRing R] {S : Type v} [CommRing S] [Algebra R S]
   {M : Type t} [AddCommGroup M] [Module R M]
 
 variable (S) in
-/-- The image in `S` of the multiplicative set `R ∖ 𝔭`.  Inverting it produces `S_𝔭`, the base
-change of `S` to the local ring `R_𝔭`. -/
+/-- The image in `S` of the complement of the prime ideal `p` of `R`. -/
 abbrev primeComplImage (p : Ideal R) [p.IsPrime] : Submonoid S :=
   Algebra.algebraMapSubmonoid S p.primeCompl
 
 variable (p : Ideal R) [p.IsPrime]
 
-/-- The `R_𝔭`-module structure on `S_𝔭 ⊗_S N`, obtained by restriction of scalars along
-`R_𝔭 → S_𝔭`. -/
+/-- The `R_p`-module structure of `N_p`, by restriction of scalars from `S_p`. -/
 noncomputable local instance moduleLocalizationLocalizedModule :
     Module (Localization p.primeCompl) (LocalizedModule (primeComplImage S p) N) :=
   Module.compHom _ (algebraMap (Localization p.primeCompl)
     (Localization (primeComplImage S p)))
 
-/-- The scalar actions of `R_𝔭` and `S_𝔭` on `S_𝔭 ⊗_S N` form a scalar tower. -/
+/-- The scalar actions of `R_p` and `S_p` on `N_p` are compatible. -/
 local instance isScalarTowerLocalizationLocalizedModule :
     IsScalarTower (Localization p.primeCompl) (Localization (primeComplImage S p))
       (LocalizedModule (primeComplImage S p) N) :=
   IsScalarTower.of_algebraMap_smul fun _ _ => rfl
 
-/-- The scalar actions of `R` and `R_𝔭` on `S_𝔭 ⊗_S N` form a scalar tower. -/
+/-- The scalar actions of `R` and `R_p` on `N_p` are compatible. -/
 local instance isScalarTowerBaseLocalizationLocalizedModule :
     IsScalarTower R (Localization p.primeCompl) (LocalizedModule (primeComplImage S p) N) :=
   IsScalarTower.of_algebraMap_smul fun r x => by
@@ -258,7 +155,7 @@ local instance isScalarTowerBaseLocalizationLocalizedModule :
     rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply R S _,
       algebraMap_smul, algebraMap_smul]
 
-/-- Flatness of `N` over `R` gives flatness of `S_𝔭 ⊗_S N` over the local ring `R_𝔭`. -/
+/-- If `N` is flat over `R`, then `N_p` is flat over `R_p`. -/
 local instance flatLocalizationLocalizedModule [Module.Flat R N] :
     Module.Flat (Localization p.primeCompl) (LocalizedModule (primeComplImage S p) N) := by
   have h : Module.Flat R (LocalizedModule (primeComplImage S p) N) :=
@@ -267,8 +164,7 @@ local instance flatLocalizationLocalizedModule [Module.Flat R N] :
   exact (Module.flat_iff_of_isLocalization (Localization p.primeCompl) p.primeCompl _).mpr h
 
 variable (N M) in
-/-- `(S_𝔭 ⊗_S N) ⊗_{R_𝔭} M_𝔭` is `S_𝔭 ⊗_S (N ⊗_R M)`:  the base change of `M` to `R_𝔭` may be
-cancelled against the `R_𝔭`-module structure of the left factor. -/
+/-- The isomorphism `N_p ⊗[R_p] M_p ≃ N_p ⊗[R] M`. -/
 noncomputable def cancelBaseChangeLocalization :
     (LocalizedModule (primeComplImage S p) N) ⊗[Localization p.primeCompl]
         (Localization p.primeCompl ⊗[R] M) ≃ₗ[Localization (primeComplImage S p)]
@@ -276,8 +172,8 @@ noncomputable def cancelBaseChangeLocalization :
   TensorProduct.AlgebraTensorModule.cancelBaseChange R (Localization p.primeCompl)
     (Localization (primeComplImage S p)) (LocalizedModule (primeComplImage S p) N) M
 
-/-- The closed fibre of `R_𝔭 → S_𝔭` is the fibre ring `S ⊗_R κ(𝔭)` of `𝔭`, which is of finite
-presentation over the field `κ(𝔭)` and therefore Noetherian. -/
+/-- If `S` is of finite presentation over `R`, then the closed fibre of `R_p → S_p` is Noetherian.
+-/
 local instance isNoetherianRing_quotient_maximalIdeal_localization
     [Algebra.FinitePresentation R S] :
     IsNoetherianRing (Localization (primeComplImage S p) ⧸
@@ -289,8 +185,8 @@ local instance isNoetherianRing_quotient_maximalIdeal_localization
     Algebra.FiniteType.isNoetherianRing p.ResidueField (p.Fiber S)
   exact isNoetherianRing_of_ringEquiv _ (Ideal.Fiber.algEquivQuotient p).toRingEquiv
 
-/-- **`R_𝔭 → S_𝔭` is essentially of finite presentation.**  The ring `S_𝔭` is a localization of
-the base change `R_𝔭 ⊗_R S`, which is of finite presentation over `R_𝔭`. -/
+/-- If `S` is of finite presentation over `R`, then `R_p → S_p` is essentially of finite
+presentation. -/
 theorem essentiallyOfFinitePresentation_localization [Algebra.FinitePresentation R S] :
     (algebraMap (Localization p.primeCompl)
       (Localization (primeComplImage S p))).EssentiallyOfFinitePresentation := by
@@ -320,13 +216,13 @@ theorem essentiallyOfFinitePresentation_localization [Algebra.FinitePresentation
     ((primeComplImage S p).map (algebraMap S (Localization p.primeCompl ⊗[R] S)))
 
 variable (S) in
-/-- The ideal `𝔭 S_𝔭` of `S_𝔭`, whose quotient is the fibre ring `S ⊗_R κ(𝔭)`. -/
+/-- The ideal `p S_p` of `S_p`. -/
 noncomputable def fibreIdeal (p : Ideal R) [p.IsPrime] :
     Ideal (Localization (primeComplImage S p)) :=
   Ideal.map (algebraMap (Localization p.primeCompl) (Localization (primeComplImage S p)))
     (maximalIdeal (Localization p.primeCompl))
 
-/-- A prime of `S` lying over `𝔭` extends to a prime of `S_𝔭` containing `𝔭 S_𝔭`. -/
+/-- If `q` lies over `p`, then `p S_p ≤ q S_p`. -/
 theorem fibreIdeal_le_map (q : Ideal S) [q.IsPrime] [q.LiesOver p] :
     fibreIdeal S p ≤ q.map (algebraMap S (Localization (primeComplImage S p))) := by
   rw [fibreIdeal, ← IsLocalization.AtPrime.map_eq_maximalIdeal p (Localization p.primeCompl),
@@ -334,13 +230,13 @@ theorem fibreIdeal_le_map (q : Ideal S) [q.IsPrime] [q.LiesOver p] :
       (Localization (primeComplImage S p)), ← Ideal.map_map]
   exact Ideal.map_mono (Ideal.map_le_iff_le_comap.mpr (q.over_def p).le)
 
-/-- The fibre clause at `𝔭`, read inside `S_𝔭`:  the prime `𝔮 S_𝔭` contains `𝔭 S_𝔭` and is
-associated, in the strict sense of [Stacks, Tag 00LA], to `(S_𝔭 ⊗_S N) / 𝔭 (S_𝔭 ⊗_S N)`. -/
+/-- Let `N` be flat over `R`.  If `q` over `p` is weakly associated to `N ⊗[R] M`, then `q S_p` is
+associated to `N_p / p N_p`. -/
 theorem isAssociatedPrimeStacks_fibreIdeal_of_isWeaklyAssociatedPrime_tensorProduct
     [Algebra.FinitePresentation R S] [Module.FinitePresentation S N] [Module.Flat R N]
     {q : Ideal S} [q.IsPrime] [q.LiesOver p]
     (hq : IsWeaklyAssociatedPrime S (N ⊗[R] M) q) :
-    IsAssociatedPrimeStacks (Localization (primeComplImage S p))
+    IsStrictlyAssociatedPrime (Localization (primeComplImage S p))
       (LocalizedModule (primeComplImage S p) N ⧸
         (fibreIdeal S p • (⊤ : Submodule (Localization (primeComplImage S p))
           (LocalizedModule (primeComplImage S p) N))))
@@ -351,7 +247,6 @@ theorem isAssociatedPrimeStacks_fibreIdeal_of_isWeaklyAssociatedPrime_tensorProd
     IsLocalization.AtPrime.isPrime_map_of_liesOver S p
       (Localization (primeComplImage S p)) q
   have hle := fibreIdeal_le_map p q
-  -- the localization of `N ⊗_R M` at the image of `R ∖ 𝔭`
   have e1 : LocalizedModule (primeComplImage S p) (N ⊗[R] M)
       ≃ₗ[Localization (primeComplImage S p)]
       (LocalizedModule (primeComplImage S p) N) ⊗[R] M :=
@@ -364,21 +259,19 @@ theorem isAssociatedPrimeStacks_fibreIdeal_of_isWeaklyAssociatedPrime_tensorProd
       ((LocalizedModule (primeComplImage S p) N) ⊗[Localization p.primeCompl]
         (Localization p.primeCompl ⊗[R] M))
       (q.map (algebraMap S (Localization (primeComplImage S p)))) :=
-    isWeaklyAssociatedPrime_of_linearEquiv' (cancelBaseChangeLocalization N M p).symm
-      (isWeaklyAssociatedPrime_of_linearEquiv' e1
-        (isWeaklyAssociatedPrime_map_localization _ hdisj hq))
-  exact isAssociatedPrimeStacks_quotient_of_isWeaklyAssociatedPrime_tensorProduct
+    (LinearEquiv.isWeaklyAssociatedPrime_iff
+      (e1.trans (cancelBaseChangeLocalization N M p).symm) _).mp
+        (isWeaklyAssociatedPrime_map_localization _ hdisj hq)
+  exact isStrictlyAssociatedPrime_quotient_of_isWeaklyAssociatedPrime_tensorProduct
     (essentiallyOfFinitePresentation_localization p) hle h2
 
-/-- **The fibre ring `S ⊗_R κ(𝔭)` is `S_𝔭 / 𝔭 S_𝔭`**, as `S`-algebras.  This is Mathlib's
-`Ideal.Fiber.algEquivQuotient`, with the type spelled out. -/
+/-- The fibre ring of `S` over `p` is `S_p / p S_p`. -/
 noncomputable def fibreAlgEquiv :
     p.Fiber S ≃ₐ[S] (Localization (primeComplImage S p) ⧸ fibreIdeal S p) :=
   Ideal.Fiber.algEquivQuotient p
 
 variable (N) in
-/-- The fibre module `(S_𝔭 / 𝔭S_𝔭) ⊗_S N` is `N_𝔭 / 𝔭 N_𝔭`:  base change along `S → S_𝔭` followed
-by the quotient by `𝔭S_𝔭`. -/
+/-- The base change of `N` to `S_p / p S_p` is `N_p / p N_p`. -/
 noncomputable def fibreQuotLinearEquiv :
     ((Localization (primeComplImage S p) ⧸ fibreIdeal S p) ⊗[S] N)
       ≃ₗ[Localization (primeComplImage S p) ⧸ fibreIdeal S p]
@@ -396,34 +289,25 @@ noncomputable def fibreQuotLinearEquiv :
     ((TensorProduct.quotTensorEquivQuotSMul (LocalizedModule (primeComplImage S p) N)
       (fibreIdeal S p)).extendScalarsOfSurjective Ideal.Quotient.mk_surjective)
 
-/-- Extending an ideal of `S` to `S_𝔭` and then reducing modulo `𝔭 S_𝔭` is extending it to
-the fibre ring `S_𝔭 / 𝔭 S_𝔭` in one step. -/
+/-- Extending an ideal of `S` to `S_p` and then to `S_p / p S_p` is extending it to `S_p / p S_p`.
+-/
 theorem map_mk_map_algebraMap (q : Ideal S) :
     (q.map (algebraMap S (Localization (primeComplImage S p)))).map
         (Ideal.Quotient.mk (fibreIdeal S p))
       = Ideal.map (algebraMap S (Localization (primeComplImage S p) ⧸ fibreIdeal S p)) q := by
   rw [Ideal.map_map, ← Ideal.Quotient.algebraMap_eq, ← IsScalarTower.algebraMap_eq]
 
-/-- **The fibre clause of [Stacks, Tag 05IG].**  Let `R → S` be a ring map of finite
-presentation, let `N` be an `S`-module of finite presentation which is flat as an `R`-module, let
-`M` be an `R`-module, and let `𝔮` be a prime of `S` lying over a prime `𝔭` of `R`.  If `𝔮` is
-weakly associated to `N ⊗_R M` over `S`, then `𝔮-bar = 𝔮 S-bar` is an associated prime — in the
-strict sense of [Stacks, Tag 00LA] — of the fibre module `N-bar = S-bar ⊗_S N` over the fibre
-ring `S-bar`.
-
-The fibre ring is written as `S_𝔭 / 𝔭 S_𝔭`;  that this is the fibre ring `S ⊗_R κ(𝔭)` of the
-source is `fibreAlgEquiv`, the fibre module `N-bar` is `N_𝔭 / 𝔭 N_𝔭` by `fibreQuotLinearEquiv`,
-and `𝔮-bar` corresponds to `𝔮 (S ⊗_R κ(𝔭))` by `map_fibreAlgEquiv_symm`.
-
-No finiteness hypothesis on `𝔭` or on `WeakAss_R(M)` enters this clause. -/
+/-- Let `S` be of finite presentation over `R`, `N` an `S`-module of finite presentation, flat over
+`R`, and `q` a prime ideal of `S` over `p`.  If `q` is weakly associated to `N ⊗[R] M`, then its
+extension to the fibre ring is associated to the fibre of `N`. -/
 theorem isAssociatedPrimeStacks_fibre_of_isWeaklyAssociatedPrime_tensorProduct
     [Algebra.FinitePresentation R S] [Module.FinitePresentation S N] [Module.Flat R N]
     (q : Ideal S) [q.IsPrime] [q.LiesOver p]
     (hq : IsWeaklyAssociatedPrime S (N ⊗[R] M) q) :
-    IsAssociatedPrimeStacks (Localization (primeComplImage S p) ⧸ fibreIdeal S p)
+    IsStrictlyAssociatedPrime (Localization (primeComplImage S p) ⧸ fibreIdeal S p)
       ((Localization (primeComplImage S p) ⧸ fibreIdeal S p) ⊗[S] N)
       (Ideal.map (algebraMap S (Localization (primeComplImage S p) ⧸ fibreIdeal S p)) q) := by
-  have h4 : IsAssociatedPrimeStacks (Localization (primeComplImage S p) ⧸ fibreIdeal S p)
+  have h4 : IsStrictlyAssociatedPrime (Localization (primeComplImage S p) ⧸ fibreIdeal S p)
       (LocalizedModule (primeComplImage S p) N ⧸
         (fibreIdeal S p • (⊤ : Submodule (Localization (primeComplImage S p))
           (LocalizedModule (primeComplImage S p) N))))
@@ -432,10 +316,8 @@ theorem isAssociatedPrimeStacks_fibre_of_isWeaklyAssociatedPrime_tensorProduct
     isAssociatedPrimeStacks_quotient (fibreIdeal S p) (fibreIdeal_le_map p q)
       (isAssociatedPrimeStacks_fibreIdeal_of_isWeaklyAssociatedPrime_tensorProduct (M := M) p hq)
   rw [← map_mk_map_algebraMap p q]
-  exact isAssociatedPrimeStacks_of_linearEquiv' (fibreQuotLinearEquiv N p).symm h4
+  exact isAssociatedPrimeStacks_of_linearEquiv (fibreQuotLinearEquiv N p).symm h4
 
 end AtPrime
 
 end DCAG.WeaklyAssociatedPrimes
-
-end

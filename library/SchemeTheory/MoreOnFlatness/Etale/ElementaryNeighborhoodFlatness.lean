@@ -2,84 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Etale/ElementaryNeighborhoodFlatness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import SchemeTheory.EtaleMorphismsOfSchemes.NeighborhoodStalkFiber
+public import SchemeTheory.EtaleMorphismsOfSchemes.ElementaryNeighborhood.FreeGlobalSections
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.AlgebraicFlatness
-public import SchemeTheory.MoreOnFlatness.Devissage.Complete.BaseChangeAt
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.Existence
-public import SchemeTheory.MoreOnFlatness.Devissage.Complete.ShrinkingOverBase
-public import SchemeTheory.MoreOnFlatness.Devissage.Complete.SpecTranslation
 public import SchemeTheory.MoreOnFlatness.PureModules.EtaleBaseChange
-public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.BaseChange
-public import SchemeTheory.MoreOnFlatness.Morphisms.FlatMorphisms.EtaleBase
-public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 
 /-!
-# Reducing the elementary-étale-neighbourhood flatness statement to its module content
+# Flatness and finite presentation after an elementary étale neighbourhood of the base
 
-Stacks Tag 05I5 says: if `f : X ⟶ S` is locally of finite presentation and `F` is a finite type
-quasi-coherent `𝒪_X`-module which is flat over `S` at `x`, then there is an elementary étale
-neighbourhood `U` of `(S, f x)` and an open `V ⊆ X ×_S Spec 𝒪_{U, u}` containing *the unique
-point* of `X ×_S Spec 𝒪_{U, u}` over `x` on which the pullback of `F` is of finite presentation
-and flat over `Spec 𝒪_{U, u}`.
-
-Its conclusion splits into two independent assertions about the produced open `V`: that `V`
-contains a point lying over `x` and that this point is the only such point of the whole fibre
-product, and that the pullback of `F` to `V` is finitely presented and flat. The second is the
-substance of the source's induction; the first is automatic, by
-`AlgebraicGeometry.EtaleNeighborhood.preimage_fst_eq_singleton_of_apply_eq`.
-
-The first part of this file records that reduction, and names both statements as propositions so
-that the consumers of Tag 05I5 may take it as a single hypothesis.
-
-The second part proves Tag 05I5, by the source's *second* proof. Its last input, the dictionary
-of Stacks 05I0 — `AlgebraicGeometry.geometricCompleteDevissageAtGivesAlgebraic` — is now a
-theorem, so the proposition is proved outright. Stacks 05HR produces
-elementary étale neighbourhoods `U` of `(X, x)` and `U' ⟶ S` of `(S, f x)` together with a
-morphism `h : U ⟶ U'` over `f` such that the inverse image of `F` on `U` has a complete
-dévissage at the distinguished point; Stacks 05HJ and Stacks 05HK base change that dévissage to
-`Spec 𝒪_{U', u'}`; Stacks 05I0 and Stacks 05I4 turn it into finite presentation and flatness
-there; and Stacks 05H2 descends the conclusion to an open subscheme of `X ×_S Spec 𝒪_{U', u'}`.
-
-## Main definitions
-
-* `AlgebraicGeometry.ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOver` is the
-  statement of Tag 05I5 itself, named once as a proposition so that the consumers which need it
-  — Tag 05I7 in `library/SchemeTheory/MoreOnFlatness/Morphisms/Flat/StalkFinitePresentation.lean`,
-  and through it Tags 05M9 and 05IK — can take it as a single hypothesis.
-* `AlgebraicGeometry.ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOverOfMem` is the
-  pointwise variant.
+Let $f : X → S$ be locally of finite presentation and let $F$ be a quasi-coherent
+$\mathcal O_X$-module of finite type that is flat over $S$ at $x$. There are an elementary étale
+neighbourhood $(S', s')$ of $(S, f(x))$ and an open subscheme $V$ of
+$X ×_S \operatorname{Spec} \mathcal O_{S', s'}$ that contains the only point over $x$ such that the
+inverse image of $F$ on $V$ is of finite presentation and flat over $\mathcal O_{S', s'}$.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_elementaryEtaleNeighborhood_isFinitePresentation_isFlatOver_of_mem`
-  upgrades the pointwise fibre condition to the uniqueness condition in the conclusion of Tag
-  05I5.
-* `AlgebraicGeometry.ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOver.of_mem` is that
-  upgrade read on the two propositions.
-* `AlgebraicGeometry.existsElementaryEtaleNeighborhoodFinitePresentationFlatOverOfMem` and
-  `AlgebraicGeometry.existsElementaryEtaleNeighborhoodFinitePresentationFlatOver` prove the two
-  propositions; the second is **Tag 05I5**, with the statement written out in its type.
-* `AlgebraicGeometry.exists_open_isFinitePresentation_isFlatOver_of_etale` and
-  `AlgebraicGeometry.exists_open_of_etale_stalk_pullback` are the two étale descent steps of
-  that proof.
-
-## Implementation notes
-
-The upgrade theorem takes no hypothesis on `f` or `F` at all: it uses only that the
-neighbourhood is elementary. In particular it is stated more generally than the hypotheses of Tag
-05I5, which are needed exclusively for the finite-presentation and flatness clauses that the
-hypothesis `h` carries.
-
-The hypothesis and conclusion keep the `let`-bound `b : Spec 𝒪_{U, u} ⟶ S` of the source
-statement, so that the two agree syntactically clause by clause outside the fibre condition.
+* `AlgebraicGeometry.exists_elementaryEtaleNeighborhood_isFinitePresentation_isFlatOver`: the
+  statement above
+* `AlgebraicGeometry.exists_open_isFinitePresentation_isFlatOver_of_etale`: descent of finite
+  presentation and flatness to the image of an étale morphism
+* `AlgebraicGeometry.exists_open_of_etale_stalk_pullback`: the same for the base change of étale
+  neighbourhoods to the local ring of the base
 
 ## References
 
@@ -94,110 +42,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The conclusion of **Stacks Project, Tag 05I5** follows from the variant in which the open
-subscheme `V` is only required to contain *some* point over `x`, rather than to contain the
-unique one: for an elementary étale neighbourhood `U` of `(S, f x)` the fibre of
-`X ×_S Spec 𝒪_{U, u} ⟶ X` over `x` is a singleton, so any point of `V` over `x` exhausts it.
-
-This is the whole of Tag 05I5 except for the finite-presentation and flatness clauses, which the
-hypothesis `h` carries unchanged. -/
-theorem exists_elementaryEtaleNeighborhood_isFinitePresentation_isFlatOver_of_mem
-    {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
-    (h : ∃ (U : EtaleNeighborhood S (f x)) (_ : U.IsElementary),
-      let b : Spec (U.scheme.presheaf.stalk U.point) ⟶ S :=
-        U.scheme.fromSpecStalk U.point ≫ U.toBase
-      ∃ (V : (pullback f b).Opens) (v : V),
-        (pullback.fst f b (V.ι v) = x) ∧
-        ((Scheme.Modules.pullback (V.ι ≫ pullback.fst f b)).obj F).IsFinitePresentation ∧
-        IsFlatOver
-          (LocallyRingedSpace.forgetToSheafedSpace.map (V.ι ≫ pullback.snd f b).toLRSHom)
-          ((Scheme.Modules.pullback (V.ι ≫ pullback.fst f b)).obj F)) :
-    ∃ (U : EtaleNeighborhood S (f x)) (_ : U.IsElementary),
-      let b : Spec (U.scheme.presheaf.stalk U.point) ⟶ S :=
-        U.scheme.fromSpecStalk U.point ≫ U.toBase
-      ∃ (V : (pullback f b).Opens) (v : V),
-        (pullback.fst f b ⁻¹' {x} = {V.ι v}) ∧
-        ((Scheme.Modules.pullback (V.ι ≫ pullback.fst f b)).obj F).IsFinitePresentation ∧
-        IsFlatOver
-          (LocallyRingedSpace.forgetToSheafedSpace.map (V.ι ≫ pullback.snd f b).toLRSHom)
-          ((Scheme.Modules.pullback (V.ι ≫ pullback.fst f b)).obj F) := by
-  obtain ⟨U, hU, V, v, hv, hfp, hflat⟩ := h
-  exact ⟨U, hU, V, v,
-    EtaleNeighborhood.preimage_fst_eq_singleton_of_apply_eq f x U hU hv, hfp, hflat⟩
-
-/-- **Stacks Project, Tag 05I5**, as a proposition. For a morphism `f : X ⟶ S` locally of finite
-presentation and a finite type quasi-coherent `𝒪_X`-module `F` which is flat over `S` at `x`,
-there is an elementary étale neighbourhood `U` of `(S, f x)` and an open
-`V ⊆ X ×_S Spec 𝒪_{U, u}` containing the unique point of `X ×_S Spec 𝒪_{U, u}` over `x` on which
-the pullback of `F` is of finite presentation and flat over `Spec 𝒪_{U, u}`.
-
-This is the statement named once, so that a consumer may take it as a hypothesis rather than
-restate it.
-
-`AlgebraicGeometry.existsElementaryEtaleNeighborhoodFinitePresentationFlatOver` proves this
-proposition by the source's second proof, and carries the tag. Its last input was Stacks 05I0,
-the dictionary taking a geometric `AlgebraicGeometry.CompleteDevissageAt` to a ring-theoretic
-`Module.CompleteDevissageAt`; that is now
-`AlgebraicGeometry.geometricCompleteDevissageAtGivesAlgebraic`. -/
-def ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOver : Prop :=
-  ∀ {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f] (F : X.Modules)
-      [F.IsQuasicoherent] [F.IsFiniteType] (x : X),
-    IsFlatOverAt f.toLRSHom.toShHom F x →
-    ∃ (U : EtaleNeighborhood S (f x)) (_ : U.IsElementary),
-      let b : Spec (U.scheme.presheaf.stalk U.point) ⟶ S :=
-        U.scheme.fromSpecStalk U.point ≫ U.toBase
-      ∃ (V : (pullback f b).Opens) (v : V),
-        (pullback.fst f b ⁻¹' {x} = {V.ι v}) ∧
-        ((Scheme.Modules.pullback (V.ι ≫ pullback.fst f b)).obj F).IsFinitePresentation ∧
-        IsFlatOver
-          (LocallyRingedSpace.forgetToSheafedSpace.map (V.ι ≫ pullback.snd f b).toLRSHom)
-          ((Scheme.Modules.pullback (V.ι ≫ pullback.fst f b)).obj F)
-
-/-- The variant of `AlgebraicGeometry.ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOver`
-in which the produced open subscheme is only required to contain *some* point over `x`. This is
-the weaker statement that
-`AlgebraicGeometry.exists_elementaryEtaleNeighborhood_isFinitePresentation_isFlatOver_of_mem`
-upgrades, and therefore the form in which Stacks 05I5 still has to be proved. -/
-def ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOverOfMem : Prop :=
-  ∀ {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f] (F : X.Modules)
-      [F.IsQuasicoherent] [F.IsFiniteType] (x : X),
-    IsFlatOverAt f.toLRSHom.toShHom F x →
-    ∃ (U : EtaleNeighborhood S (f x)) (_ : U.IsElementary),
-      let b : Spec (U.scheme.presheaf.stalk U.point) ⟶ S :=
-        U.scheme.fromSpecStalk U.point ≫ U.toBase
-      ∃ (V : (pullback f b).Opens) (v : V),
-        (pullback.fst f b (V.ι v) = x) ∧
-        ((Scheme.Modules.pullback (V.ι ≫ pullback.fst f b)).obj F).IsFinitePresentation ∧
-        IsFlatOver
-          (LocallyRingedSpace.forgetToSheafedSpace.map (V.ι ≫ pullback.snd f b).toLRSHom)
-          ((Scheme.Modules.pullback (V.ι ≫ pullback.fst f b)).obj F)
-
-/-- The pointwise form of Stacks 05I5 implies the full form, by
-`AlgebraicGeometry.exists_elementaryEtaleNeighborhood_isFinitePresentation_isFlatOver_of_mem`
-applied at every datum. -/
-theorem ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOver.of_mem
-    (h : ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOverOfMem.{u}) :
-    ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOver.{u} := by
-  intro X S f _ F _ _ x hflat
-  exact exists_elementaryEtaleNeighborhood_isFinitePresentation_isFlatOver_of_mem f F x
-    (h f F x hflat)
-
-/-! ### The second proof of Tag 05I5 -/
-
-/-- In a commutative square whose two horizontal arrows are étale, the morphism above a
-morphism locally of finite presentation is itself locally of finite presentation: it factors
-as an étale morphism into the base change, which is locally of finite presentation. -/
-theorem locallyOfFinitePresentation_of_etaleSquare {X S U V : Scheme.{u}} (f : X ⟶ S)
-    (u : U ⟶ X) (v : V ⟶ S) (h : U ⟶ V) [LocallyOfFinitePresentation f] [Etale u] [Etale v]
-    (hsq : u ≫ f = h ≫ v) : LocallyOfFinitePresentation h := by
-  have : Etale (pullback.lift u h hsq ≫ pullback.fst f v) := by
-    rw [pullback.lift_fst]
-    infer_instance
-  have := Etale.of_comp (pullback.lift u h hsq) (pullback.fst f v)
-  rw [← pullback.lift_snd u h hsq]
-  infer_instance
-
-/-- Finite presentation and flatness over the base transfer along an isomorphism of modules. -/
+/-- Finite presentation and flatness over the base are invariant under isomorphisms of modules. -/
 private theorem isFinitePresentation_isFlatOver_of_iso {Y S : Scheme.{u}} (g : Y ⟶ S)
     {M N : Y.Modules} (E : M ≅ N) (hfp : M.IsFinitePresentation)
     (hflat : IsFlatOver g.toLRSHom.toShHom M) :
@@ -205,11 +50,9 @@ private theorem isFinitePresentation_isFlatOver_of_iso {Y S : Scheme.{u}} (g : Y
   ⟨(SheafOfModules.isFinitePresentation Y.ringCatSheaf).prop_of_iso E hfp,
     isFlatOver_of_moduleIso _ E hflat⟩
 
-/-- **Étale descent onto an open image.** If the inverse image of a quasi-coherent module along
-an étale morphism `e : Y ⟶ X` is of finite presentation and flat over `S`, then so is the
-restriction of the module to the open image of `e`, which contains the image of any point of
-`Y`. The image is open because `e` is étale, and `e` factors through it by a surjective étale
-morphism. -/
+/-- Let `e : Y ⟶ X` be étale. If the inverse image of a quasi-coherent module along `e` is of finite
+presentation and flat over `S`, then so is the restriction of the module to an open subscheme that
+contains the image of a given point of `Y`. -/
 theorem exists_open_isFinitePresentation_isFlatOver_of_etale
     {Y X S : Scheme.{u}} (e : Y ⟶ X) [Etale e] (g : X ⟶ S) (F : X.Modules)
     [F.IsQuasicoherent]
@@ -242,12 +85,10 @@ theorem exists_open_isFinitePresentation_isFlatOver_of_etale
     isFinitePresentation_isFlatOver_of_surjective_etale_pullback k (O.ι ≫ g) G hfp' hflat'
   exact ⟨O, k y, congrArg (fun m : Y ⟶ X ↦ m y) hk, hfpO, hflatO⟩
 
-/-- **Stacks 05H2 brings the conclusion back to `X ×_S Spec 𝒪_{V, v}`.** In the situation
-produced by Stacks 05HR — étale neighbourhoods `U` of `(X, x)` and `V` of `(S, f x)` and a
-morphism `h : U ⟶ V` over `f` — the comparison morphism
-`U ×_V Spec 𝒪_{V, v} ⟶ X ×_S Spec 𝒪_{V, v}` is étale, so finite presentation and flatness over
-`Spec 𝒪_{V, v}` of the inverse image of `F` on the left descend to an open subscheme of the
-right containing a point over `x`. -/
+/-- Let `U` and `V` be étale neighbourhoods of `x` and `f x` with a morphism `h : U ⟶ V` over `f`.
+If the inverse image of `F` on `U ×_V Spec 𝒪_{V, v}` is of finite presentation and flat over
+`𝒪_{V, v}`, then so is its inverse image on an open subscheme of `X ×_S Spec 𝒪_{V, v}` that contains
+a point over `x`. -/
 theorem exists_open_of_etale_stalk_pullback
     {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) [F.IsQuasicoherent] (x : X)
     (U : EtaleNeighborhood X x) (V : EtaleNeighborhood S (f x)) (h : U.scheme ⟶ V.scheme)
@@ -300,102 +141,78 @@ theorem exists_open_of_etale_stalk_pullback
     change U.toBase (pullback.fst h bV z) = x
     rw [hz, U.map_point]
 
-/-- **Stacks Project, Tag 05I5**, the pointwise form. The dictionary of Stacks 05I0 enters as
-`AlgebraicGeometry.geometricCompleteDevissageAtGivesAlgebraic`.
+/-- Let `h : U ⟶ V` be locally of finite presentation, let `v` be a point of `V` and let `z` be a
+point of `U ×_V Spec 𝒪_{V, v}` over the closed point. If `F` has a complete dévissage at the image
+of `z` in `U` and is flat over `V` there, then its inverse image on `U ×_V Spec 𝒪_{V, v}` is of
+finite presentation and flat over `𝒪_{V, v}`. -/
+private theorem isFinitePresentation_isFlatOver_pullback_fromSpecStalk {U V : Scheme.{u}}
+    (h : U ⟶ V) [LocallyOfFinitePresentation h] (F : U.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
+    {v : V} {z : ↑(pullback h (V.fromSpecStalk v))}
+    (hz : pullback.snd h (V.fromSpecStalk v) z = IsLocalRing.closedPoint (V.presheaf.stalk v))
+    {p : U} (hp : pullback.fst h (V.fromSpecStalk v) z = p)
+    (hD : Nonempty (CompleteDevissageAt h F p)) (hflat : IsFlatOverAt h.toLRSHom.toShHom F p) :
+    ((Scheme.Modules.pullback (pullback.fst h (V.fromSpecStalk v))).obj F).IsFinitePresentation ∧
+      IsFlatOver (pullback.snd h (V.fromSpecStalk v)).toLRSHom.toShHom
+        ((Scheme.Modules.pullback (pullback.fst h (V.fromSpecStalk v))).obj F) := by
+  subst hp
+  have H := IsPullback.of_hasPullback h (V.fromSpecStalk v)
+  let G : SheafOfModules.{u} (structureSheafRing U.toRingedSpace) := F
+  have : G.IsQuasicoherent := ‹F.IsQuasicoherent›
+  have : LocallyOfFinitePresentation (pullback.snd h (V.fromSpecStalk v)) :=
+    MorphismProperty.of_isPullback H (P := @LocallyOfFinitePresentation) inferInstance
+  have : ((Scheme.Modules.pullback (pullback.fst h (V.fromSpecStalk v))).obj F).IsQuasicoherent :=
+    DCAG.Modules.isQuasicoherent_pullback _ F inferInstance
+  have : ((Scheme.Modules.pullback (pullback.fst h (V.fromSpecStalk v))).obj F).IsFiniteType :=
+    SheafOfModules.pullback_isFiniteType (pullback.fst h (V.fromSpecStalk v)).toLRSHom.toShHom F
+  obtain ⟨D⟩ := nonempty_completeDevissageAt_of_isPullback H (Iso.refl _) rfl
+    (((V.fromSpecStalk v).isIso_residueFieldMap_congr hz).2
+      ((V.fromSpecStalk v).isIso_residueFieldMap_of_surjectiveOnStalks _)) hD
+  cases D with
+  | empty hF => exact ⟨isFinitePresentation_of_isZero _ hF, isFlatOver_of_isZero _ _ hF⟩
+  | nonempty D =>
+    have := isAffine_source_of_devissageChain D.toNonemptyCompleteDevissage.chain
+    exact isFinitePresentation_isFlatOver_of_completeDevissageAt (A := V.presheaf.stalk v) _ _ z hz
+      ⟨.nonempty D⟩ (modulePullback_isFlatOverAt H G z hflat)
 
-This is the source's *second* proof. Stacks 05HR provides elementary étale neighbourhoods `U`
-of `(X, x)` and `V` of `(S, f x)` and a morphism `h : U ⟶ V` over `f` such that the inverse
-image of `F` on `U` has a complete dévissage at the distinguished point. Stacks 02JZ and
-Stacks 05B9 move the flatness hypothesis to that inverse image along `h`, Stacks 05HJ and
-Stacks 05HK base change the dévissage to `Spec 𝒪_{V, v}`, and
-`AlgebraicGeometry.isFinitePresentation_isFlatOver_of_completeDevissageAt` — which is Stacks
-05I0 followed by Stacks 05I4 — concludes that the inverse image of `F` on
-`U ×_V Spec 𝒪_{V, v}` is of finite presentation and flat over `Spec 𝒪_{V, v}`. Stacks 05H2
-descends that to an open subscheme of `X ×_S Spec 𝒪_{V, v}`. -/
-theorem existsElementaryEtaleNeighborhoodFinitePresentationFlatOverOfMem :
-    ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOverOfMem.{u} := by
-  intro X S f hfpf F hqF htF x hflat
-  obtain ⟨U, V, h, hUE, hVE, hcomm, hpoint, hl, hqU, htU, hCD⟩ :=
-    hasEtaleNeighborhoodCompleteDevissageAt f F x
-  have hlfph : LocallyOfFinitePresentation h :=
-    locallyOfFinitePresentation_of_etaleSquare f U.toBase V.toBase h hcomm
-  set F' := (Scheme.Modules.pullback U.toBase).obj F
-  -- Move the flatness hypothesis to `F'` along `h`.
-  have hflatU : IsFlatOverAt (U.toBase ≫ f).toLRSHom.toShHom F' U.point :=
-    (isFlatOverAt_iff_modulePullback_isFlatOverAt U.toBase f F U.point
+/-- Let `U` and `V` be étale neighbourhoods of `x` and `f x` with a morphism `h : U ⟶ V` over `f`
+such that the inverse image of `F` on `U` has a complete dévissage over `V` at the point of `U`. If
+`F` is flat over `S` at `x`, then its inverse image on an open subscheme of `X ×_S Spec 𝒪_{V, v}`
+that contains a point over `x` is of finite presentation and flat over `𝒪_{V, v}`. -/
+private theorem exists_open_of_completeDevissageAt {X S : Scheme.{u}} (f : X ⟶ S)
+    (F : X.Modules) [F.IsQuasicoherent] (x : X)
+    (hflat : IsFlatOverAt f.toLRSHom.toShHom F x) (U : EtaleNeighborhood X x)
+    (V : EtaleNeighborhood S (f x)) (h : U.scheme ⟶ V.scheme) [LocallyOfFinitePresentation h]
+    (hsq : U.toBase ≫ f = h ≫ V.toBase) (hpt : h U.point = V.point)
+    [((Scheme.Modules.pullback U.toBase).obj F).IsQuasicoherent]
+    [((Scheme.Modules.pullback U.toBase).obj F).IsFiniteType]
+    (hD : Nonempty (CompleteDevissageAt h ((Scheme.Modules.pullback U.toBase).obj F) U.point)) :
+    let b : Spec (V.scheme.presheaf.stalk V.point) ⟶ S :=
+      V.scheme.fromSpecStalk V.point ≫ V.toBase
+    ∃ (O : (pullback f b).Opens) (v : O),
+      (pullback.fst f b (O.ι v) = x) ∧
+      ((Scheme.Modules.pullback (O.ι ≫ pullback.fst f b)).obj F).IsFinitePresentation ∧
+      IsFlatOver (O.ι ≫ pullback.snd f b).toLRSHom.toShHom
+        ((Scheme.Modules.pullback (O.ι ≫ pullback.fst f b)).obj F) := by
+  have hflat' : IsFlatOverAt h.toLRSHom.toShHom ((Scheme.Modules.pullback U.toBase).obj F)
+      U.point := by
+    refine (isFlatOverAt_comp_iff_of_etale h V.toBase _ U.point).mp ?_
+    rw [← hsq]
+    exact (isFlatOverAt_iff_modulePullback_isFlatOverAt U.toBase f F U.point
       (Flat.stalkMap U.toBase U.point)).mp (by rwa [U.map_point])
-  rw [hcomm] at hflatU
-  have hflatD : IsFlatOverAt h.toLRSHom.toShHom F' U.point :=
-    (isFlatOverAt_comp_iff_of_etale h V.toBase F' U.point).mp hflatU
-  -- The local ring of `V` at its distinguished point.
-  let bV := V.scheme.fromSpecStalk V.point
-  let sLocal : (Spec (V.scheme.presheaf.stalk V.point) : Scheme.{u}) :=
-    IsLocalRing.closedPoint (V.scheme.presheaf.stalk V.point)
-  have hzbase : bV sLocal = h U.point :=
-    Scheme.fromSpecStalk_closedPoint.trans hpoint.symm
-  obtain ⟨z, hzfst, hzsnd⟩ :=
-    Scheme.Pullback.exists_preimage_pullback (f := h) (g := bV) U.point sLocal hzbase.symm
-  refine ⟨V, hVE, ?_⟩
-  -- The pullback of `F'` to `U ×_V Spec 𝒪_{V, v}` and its two finiteness conditions.
-  set G := (Scheme.Modules.pullback (pullback.fst h bV)).obj F'
-  have hqG : G.IsQuasicoherent :=
-    DCAG.Modules.isQuasicoherent_pullback (pullback.fst h bV) F' inferInstance
-  have htG : G.IsFiniteType :=
-    SheafOfModules.pullback_isFiniteType (pullback.fst h bV).toLRSHom.toShHom F'
-  have hXpb : IsPullback (pullback.fst h bV) (pullback.snd h bV) h bV :=
-    IsPullback.of_hasPullback h bV
-  have hl₂ : LocallyOfFiniteType (pullback.snd h bV) :=
-    MorphismProperty.of_isPullback hXpb (P := @LocallyOfFiniteType) inferInstance
-  have hlfp₂ : LocallyOfFinitePresentation (pullback.snd h bV) :=
-    MorphismProperty.of_isPullback hXpb (P := @LocallyOfFinitePresentation) inferInstance
-  have hflatG : IsFlatOverAt (pullback.snd h bV).toLRSHom.toShHom G z :=
-    @modulePullback_isFlatOverAt _ _ _ _ _ _ _ _ hXpb F' hqU z (by rwa [hzfst])
-  -- Both finiteness conditions for `G`, from the complete dévissage.
-  have key : G.IsFinitePresentation ∧ IsFlatOver (pullback.snd h bV).toLRSHom.toShHom G := by
-    obtain ⟨D⟩ := hCD
-    cases D with
-    | empty hzero =>
-      have hGzero : IsZero G := (Scheme.Modules.pullback (pullback.fst h bV)).map_isZero hzero
-      exact ⟨isFinitePresentation_of_isZero G hGzero,
-        isFlatOver_of_isZero (pullback.snd h bV) G hGzero⟩
-    | nonempty D =>
-      have hVaff : IsAffine V.scheme :=
-        isAffine_of_devissageChain D.toNonemptyCompleteDevissage.chain
-      have hsbase : bV (pullback.snd h bV z) = h U.point := by rwa [hzsnd]
-      have hsres : IsIso (bV.residueFieldMap (pullback.snd h bV z)) := by
-        rw [Scheme.Hom.isIso_residueFieldMap_congr bV hzsnd]
-        exact bV.isIso_residueFieldMap_of_surjectiveOnStalks sLocal
-      obtain ⟨D', hbc⟩ := exists_completeDevissage_baseChange
-        (s' := pullback.snd h bV z) hsbase D.toNonemptyCompleteDevissage
-        (pullback.fst h bV) hXpb (Iso.refl _)
-      obtain ⟨DAt', -, -⟩ := exists_completeDevissageAt_baseChange (x' := z) hsbase hsres D
-        (pullback.fst h bV) hXpb (Iso.refl _) hzfst D' hbc
-      have hpbaff : IsAffine (pullback h bV) :=
-        isAffine_source_of_devissageChain DAt'.toNonemptyCompleteDevissage.chain
-      have hlocal : IsLocalRing (V.scheme.presheaf.stalk V.point : Type u) :=
-        V.scheme.toLocallyRingedSpace.isLocalRing V.point
-      exact @isFinitePresentation_isFlatOver_of_completeDevissageAt
-        geometricCompleteDevissageAtGivesAlgebraic
-        (V.scheme.presheaf.stalk V.point : Type u) _ hlocal _ hpbaff (pullback.snd h bV)
-        hlfp₂ G hqG htG z hzsnd ⟨.nonempty DAt'⟩ hflatG
-  exact exists_open_of_etale_stalk_pullback f F x U V h hcomm z hzfst key.1 key.2
+  obtain ⟨z, hz, hz'⟩ := Scheme.Pullback.exists_preimage_pullback (f := h)
+    (g := V.scheme.fromSpecStalk V.point) U.point (IsLocalRing.closedPoint _)
+    (hpt.trans Scheme.fromSpecStalk_closedPoint.symm)
+  have hG := isFinitePresentation_isFlatOver_pullback_fromSpecStalk h
+    ((Scheme.Modules.pullback U.toBase).obj F) hz' hz hD hflat'
+  exact exists_open_of_etale_stalk_pullback f F x U V h hsq z hz hG.1 hG.2
 
-/-- **Stacks Project, Tag 05I5.** For `f` locally of finite presentation and `F` quasi-coherent of
-finite type and flat over `S` at `x`, there is an elementary étale neighbourhood `(S', s')` of
-`(S, f x)` and an open subscheme of `X ×_S Spec 𝒪_{S', s'}` containing the unique point over `x`
-on which the pullback of `F` is of finite presentation and flat over `𝒪_{S', s'}`.
-
-Here `U` is the elementary étale neighbourhood `(S', s')`, the base change is along the composite
-`Spec 𝒪_{S', s'} ⟶ S' ⟶ S`, `V` is the open subscheme and `v` the point of `V` over `x`; the
-first clause says that `v` is the only point of `X ×_S Spec 𝒪_{S', s'}` over `x`. Its type is
-the body of `AlgebraicGeometry.ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOver`,
-written out.
-
-The pointwise form above composed with
-`AlgebraicGeometry.ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOver.of_mem`, which
-supplies the uniqueness of the point over `x`. -/
+/-- Let `f : X ⟶ S` be locally of finite presentation and let `F` be a quasi-coherent `𝒪_X`-module
+of finite type that is flat over `S` at `x`. There are an elementary étale neighbourhood `U` of
+`f x` with point `u` and an open subscheme of `X ×_S Spec 𝒪_{U, u}` that contains the only point
+over `x` such that the inverse image of `F` on it is of finite presentation and flat over
+`𝒪_{U, u}`. -/
 @[stacks 05I5]
-theorem existsElementaryEtaleNeighborhoodFinitePresentationFlatOver
+theorem exists_elementaryEtaleNeighborhood_isFinitePresentation_isFlatOver
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f] (F : X.Modules)
     [F.IsQuasicoherent] [F.IsFiniteType] (x : X)
     (hflat : IsFlatOverAt f.toLRSHom.toShHom F x) :
@@ -409,9 +226,11 @@ theorem existsElementaryEtaleNeighborhoodFinitePresentationFlatOver
         (LocallyRingedSpace.forgetToSheafedSpace.map
           (V.ι ≫ pullback.snd f (U.scheme.fromSpecStalk U.point ≫ U.toBase)).toLRSHom)
         ((Scheme.Modules.pullback
-          (V.ι ≫ pullback.fst f (U.scheme.fromSpecStalk U.point ≫ U.toBase))).obj F) :=
-  ExistsElementaryEtaleNeighborhoodFinitePresentationFlatOver.of_mem
-    existsElementaryEtaleNeighborhoodFinitePresentationFlatOverOfMem f F x hflat
+          (V.ι ≫ pullback.fst f (U.scheme.fromSpecStalk U.point ≫ U.toBase))).obj F) := by
+  obtain ⟨U, V, h, -, hV, hsq, hpt, hl, hq, hf, hD⟩ := hasEtaleNeighborhoodCompleteDevissageAt f F x
+  have := EtaleNeighborhood.locallyOfFinitePresentation_of_liftBaseChange f V U h hsq.symm
+  obtain ⟨O, v, hv, hfp, hfl⟩ := exists_open_of_completeDevissageAt f F x hflat U V h hsq hpt hD
+  exact ⟨V, hV, O, v, EtaleNeighborhood.preimage_fst_eq_singleton_of_apply_eq f x V hV hv, hfp, hfl⟩
 
 end AlgebraicGeometry
 

@@ -2,13 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FlatIdealTorsionFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.Category.ModuleCat.Sheaf.EtaSheafQuasiIso
-public import Preliminaries.CohomologyOfSheaves.Category.ModuleCat.Sheaf.IdealGeneratedByNonzerodivisor
+public import Preliminaries.CohomologyOfSheaves.Category.ModuleCat.Sheaf.EtaSheaf
 public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
+public import Preliminaries.SheavesOfModules.InvertibleTrivialization.Basic
+public import Preliminaries.SheavesOfModules.InvertibleTrivialization.Sheaf
 import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -60,5 +62,3 @@ local notation "𝒪" => SheafOfModules.unit Oₓ
 end
 
 end DCAG.IdealTorsion
-
-end

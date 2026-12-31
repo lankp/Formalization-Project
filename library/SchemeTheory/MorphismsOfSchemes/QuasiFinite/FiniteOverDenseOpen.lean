@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/QuasiFinite/FiniteOverDenseOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -22,71 +22,21 @@ public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.NowhereDenseImage
 public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.SuitableAffineOpens
 
 /-!
-# Finiteness over a dense open
-
-A quasi-finite morphism of schemes becomes finite after restriction over a dense open subscheme
-of its target, and so does a morphism locally of finite type whose inverse image of the generic
-points of the target is exactly the finite set of generic points of the source, provided it is
-quasi-compact or separated.
+# Morphisms that are finite over a dense open
 
 ## Main results
 
-* `AlgebraicGeometry.exists_dense_open_isFinite_of_quasiFinite`: **Stacks 03I1**, which is also
-  **Stacks 03HZ**. A quasi-finite morphism of schemes is finite over a dense open subscheme of
-  its target.
-* `AlgebraicGeometry.exists_dense_open_isFinite`: **Stacks 0BAI.** A morphism locally of finite
-  type carrying precisely the generic points of its source to the generic points of its target is
-  finite over a dense open of the target, if it is quasi-compact or separated.
-
-## Implementation notes
-
-Quasi-finiteness is represented, as in
-`library/SchemeTheory/MorphismsOfSchemes/QuasiFinite/Defs.lean`, by the typeclasses
-`AlgebraicGeometry.LocallyOfFiniteType`, `AlgebraicGeometry.LocallyQuasiFinite` and
-`AlgebraicGeometry.QuasiCompact`. Restriction over an open subscheme is Mathlib's morphism
-restriction `f ∣_ U`.
-
-Finiteness is Zariski local on the target, so a morphism finite over each member of a family of
-opens is finite over their supremum. That is what reduces the statement to an affine target and,
-inside that case, what assembles the neighbourhoods of the generic points. The locality is
-`DCAG.Morphisms.isFinite_isZariskiLocalAtTarget` rather than instance synthesis, which cannot
-solve for the affine-target parameter of `AlgebraicGeometry.HasAffineProperty` here.
-
-Over an affine target the source is quasi-compact, so Tag 03J1,
-`AlgebraicGeometry.exists_dense_open_isSeparated`, provides a separated dense open `V` of the
-source. Its complement is closed nowhere dense, hence so is the closure of its image by Tag 03J2,
-`AlgebraicGeometry.isNowhereDense_image_of_quasiFinite`; the complement `W` of that closure is a
-dense open of the target over which the morphism is separated, because its source is an open
-subscheme of `V`. Over `W` the morphism is quasi-finite and separated, so each generic point has
-an affine open neighbourhood over which it is finite, by Tag 02NW,
-`AlgebraicGeometry.finite_preimage_singleton_iff_exists_affine_open_isFinite_restrict`, and these
-neighbourhoods cover a dense open since the generic points are dense.
-
-Tag 0BAI uses its two alternative hypotheses in genuinely different ways, and both branches live
-here because the separated branch shares
-`exists_dense_open_isFinite_of_near_genericPoints` with Tag 03I1.  In the quasi-compact case the
-locus where the morphism fails to be quasi-finite is a closed subscheme missing every point above
-a generic point of the target, so Tag 02NE,
-`AlgebraicGeometry.exists_open_nhds_disjoint_range_of_quasiCompact`, shrinks the target until the
-morphism is locally quasi-finite, and Tag 03I1 above then finishes.  In the separated case one
-works one generic point at a time: the fibre there is finite, so by Tag 02NW the morphism is
-finite between suitable affine charts, and separatedness makes the inclusion of the chosen source
-chart proper, which forces the whole inverse image of a small enough target neighbourhood into
-that chart.
-
-Tag 0BAI is placed in this module rather than beside its section neighbour Tag 02NW in
-`library/SchemeTheory/MorphismsOfSchemes/QuasiFinite/GenericallyFinite.lean` because Tag 03I1,
-which its quasi-compact branch consumes, is proved here and this module imports that one.
+* `AlgebraicGeometry.exists_dense_open_isFinite_of_quasiFinite`: a quasi-finite morphism is finite
+  over a dense open of its target.
+* `AlgebraicGeometry.exists_dense_open_isFinite`: so is a morphism locally of finite type under
+  which exactly the finitely many generic points of the source map to those of the target, if it is
+  quasi-compact or separated.
 
 ## References
 
-* [Stacks Project, Tag 0BAI](https://stacks.math.columbia.edu/tag/0BAI)
-* [Stacks Project, Tag 02NE](https://stacks.math.columbia.edu/tag/02NE)
-* [Stacks Project, Tag 02NW](https://stacks.math.columbia.edu/tag/02NW)
-* [Stacks Project, Tag 03HZ](https://stacks.math.columbia.edu/tag/03HZ)
 * [Stacks Project, Tag 03I1](https://stacks.math.columbia.edu/tag/03I1)
-* [Stacks Project, Tag 03J1](https://stacks.math.columbia.edu/tag/03J1)
-* [Stacks Project, Tag 03J2](https://stacks.math.columbia.edu/tag/03J2)
+* [Stacks Project, Tag 03HZ](https://stacks.math.columbia.edu/tag/03HZ)
+* [Stacks Project, Tag 0BAI](https://stacks.math.columbia.edu/tag/0BAI)
 -/
 
 @[expose] public section
@@ -97,20 +47,16 @@ universe u
 
 namespace AlgebraicGeometry
 
--- Neither of these synthesizes at this Mathlib pin: the affine-target parameter of
--- `AlgebraicGeometry.HasAffineProperty` for `AlgebraicGeometry.IsFinite` cannot be solved for
--- without reducibility settings this development does not use. Restating them here, as in
--- `StacksFrontier/AlgebraicGeometry/Morphisms/QuasiFinite/BaseChangeDecomposition.lean`, makes them
--- available to instance search.
+/-- Being finite is Zariski local on the target. -/
 private instance isZariskiLocalAtTarget_isFinite :
     IsZariskiLocalAtTarget (@IsFinite : MorphismProperty Scheme.{u}) :=
   DCAG.Morphisms.isFinite_isZariskiLocalAtTarget
 
+/-- Being finite is invariant under isomorphisms. -/
 private instance : MorphismProperty.RespectsIso (@IsFinite : MorphismProperty Scheme.{u}) :=
   isZariskiLocalAtTarget_isFinite.toRespects
 
-/-- Finiteness being Zariski local on the target, a morphism finite over each member of a family
-of opens is finite over their supremum. -/
+/-- A morphism finite over the members of a family of opens is finite over their union. -/
 private lemma isFinite_restrict_iSup {X Y : Scheme.{u}} (f : X ⟶ Y)
     {ι : Type*} (W : ι → Y.Opens) (h : ∀ i, IsFinite (f ∣_ W i)) :
     IsFinite (f ∣_ ⨆ i, W i) := by
@@ -128,15 +74,15 @@ private lemma isFinite_restrict_iSup {X Y : Scheme.{u}} (f : X ⟶ Y)
       morphismRestrictRestrict f V (V.ι ⁻¹ᵁ W i) ≪≫ morphismRestrictEq f hEq
     exact (MorphismProperty.arrow_mk_iso_iff (P := @IsFinite) e).mpr (h i)
 
-/-- The supremum of opens, each containing a generic point of the target, is dense. -/
+/-- A union of opens that contains all generic points is dense. -/
 private lemma dense_iSup_of_mem_genericPoints {Y : Scheme.{u}} (W : genericPoints Y → Y.Opens)
     (h : ∀ η, η.1 ∈ W η) : Dense ((⨆ η, W η : Y.Opens) : Set Y) := by
   apply (dense_iff_closure_eq.mpr (genericPoints.closure (α := Y))).mono
   intro η hη
   exact (le_iSup W ⟨η, hη⟩) (h ⟨η, hη⟩)
 
-/-- The generic points being dense, a morphism finite over a neighbourhood of each generic point
-of its target is finite over a dense open. -/
+/-- A morphism finite over a neighbourhood of every generic point of the target is finite over a
+dense open. -/
 private lemma exists_dense_open_isFinite_of_near_genericPoints {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hnear : ∀ η : genericPoints Y, ∃ W : Y.Opens, η.1 ∈ W ∧ IsFinite (f ∣_ W)) :
     ∃ V : Y.Opens, Dense (V : Set Y) ∧ IsFinite (f ∣_ V) := by
@@ -146,8 +92,8 @@ private lemma exists_dense_open_isFinite_of_near_genericPoints {X Y : Scheme.{u}
     dense_iSup_of_mem_genericPoints W fun η => (hnear η).choose_spec.1,
     isFinite_restrict_iSup f W fun η => (hnear η).choose_spec.2⟩
 
-/-- A morphism finite over a dense open of a dense open of the target is finite over a dense open
-of the target. -/
+/-- A morphism whose restriction over a dense open is finite over a dense open of it is finite over
+a dense open of the target. -/
 private lemma exists_dense_open_isFinite_of_restrict {X Y : Scheme.{u}} (f : X ⟶ Y)
     (W : Y.Opens) (hW : Dense (W : Set Y)) (T : W.toScheme.Opens)
     (hT : Dense (T : Set W.toScheme)) (h : IsFinite ((f ∣_ W) ∣_ T)) :
@@ -157,37 +103,36 @@ private lemma exists_dense_open_isFinite_of_restrict {X Y : Scheme.{u}} (f : X �
   have hWrange : DenseRange W.ι := by rwa [DenseRange, Scheme.Opens.range_ι]
   simpa only [Scheme.Hom.coe_image] using hWrange.dense_image W.ι.continuous hT
 
-/-- A quasi-finite morphism to an affine scheme is finite over a dense open subscheme of its
-target. -/
-private lemma exists_dense_open_isFinite_of_isAffine_target {Y X : Scheme.{u}} (f : Y ⟶ X)
-    [IsAffine X] [LocallyOfFiniteType f] [LocallyQuasiFinite f] [QuasiCompact f] :
-    ∃ U : X.Opens, Dense (U : Set X) ∧ IsFinite (f ∣_ U) := by
-  classical
-  have hYcompact : IsCompact (Set.univ : Set Y) := by
-    simpa only [Scheme.Hom.preimage_top, TopologicalSpace.Opens.coe_top] using
-      Scheme.Hom.isCompact_preimage f (show IsCompact ((⊤ : X.Opens) : Set X) from isCompact_univ)
-  let : CompactSpace Y := isCompact_univ_iff.mp hYcompact
+/-- An open subscheme of a separated scheme is separated. -/
+private lemma isSeparated_of_le {Y : Scheme.{u}} {U V : Y.Opens} (h : U ≤ V)
+    [V.toScheme.IsSeparated] : U.toScheme.IsSeparated :=
+  ⟨by
+    rw [← terminal.comp_from (Y.homOfLE h)]
+    infer_instance⟩
+
+/-- If the source of a quasi-finite morphism has a separated dense open, the morphism has separated
+source over a dense open of the target. -/
+private lemma exists_dense_open_isSeparated_preimage {Y X : Scheme.{u}} (f : Y ⟶ X)
+    [LocallyOfFiniteType f] [LocallyQuasiFinite f] [QuasiCompact f] [CompactSpace Y] :
+    ∃ W : X.Opens, Dense (W : Set X) ∧ (f ⁻¹ᵁ W).toScheme.IsSeparated := by
   obtain ⟨V, hVdense, hVsep⟩ := exists_dense_open_isSeparated Y
   have hDnd : IsNowhereDense ((V : Set Y)ᶜ) :=
     (isClosed_isNowhereDense_iff_compl.mpr ⟨by simpa using V.2, by simpa using hVdense⟩).2
-  let W : X.Opens := ⟨(closure (f.base '' (V : Set Y)ᶜ))ᶜ, isClosed_closure.isOpen_compl⟩
-  have hWdense : Dense (W : Set X) :=
+  refine ⟨⟨(closure (f.base '' (V : Set Y)ᶜ))ᶜ, isClosed_closure.isOpen_compl⟩,
     (isClosed_isNowhereDense_iff_compl.mp ⟨isClosed_closure,
-      (isNowhereDense_image_of_quasiFinite f _ V.2.isClosed_compl hDnd).closure⟩).2
-  have hpreV : f ⁻¹ᵁ W ≤ V := by
-    intro y hy
-    by_contra hyV
-    exact hy (subset_closure ⟨y, hyV, rfl⟩)
-  -- The source of `f ∣_ W` is an open subscheme of the separated scheme `V`, hence separated.
-  have : IsSeparated (f ∣_ W) := by
-    let j : (f ⁻¹ᵁ W).toScheme ⟶ V.toScheme := Y.homOfLE hpreV
-    have : IsOpenImmersion j := inferInstance
-    have hterm : IsSeparated (terminal.from (f ⁻¹ᵁ W).toScheme) := by
-      simpa only [terminalIsTerminal.hom_ext (terminal.from (f ⁻¹ᵁ W).toScheme)
-        (j ≫ terminal.from V.toScheme)] using
-        (show IsSeparated (j ≫ terminal.from V.toScheme) from inferInstance)
-    have : Scheme.IsSeparated (f ⁻¹ᵁ W).toScheme := ⟨hterm⟩
-    infer_instance
+      (isNowhereDense_image_of_quasiFinite f _ V.2.isClosed_compl hDnd).closure⟩).2,
+    isSeparated_of_le (V := V) fun y hy => ?_⟩
+  by_contra hyV
+  exact hy (subset_closure ⟨y, hyV, rfl⟩)
+
+/-- The statement of `exists_dense_open_isFinite_of_quasiFinite` for an affine target. -/
+private lemma exists_dense_open_isFinite_of_isAffine_target {Y X : Scheme.{u}} (f : Y ⟶ X)
+    [IsAffine X] [LocallyOfFiniteType f] [LocallyQuasiFinite f] [QuasiCompact f] :
+    ∃ U : X.Opens, Dense (U : Set X) ∧ IsFinite (f ∣_ U) := by
+  have : CompactSpace Y := isCompact_univ_iff.mp <| by
+    simpa only [Scheme.Hom.preimage_top, TopologicalSpace.Opens.coe_top] using
+      Scheme.Hom.isCompact_preimage f (show IsCompact ((⊤ : X.Opens) : Set X) from isCompact_univ)
+  obtain ⟨W, hWdense, _⟩ := exists_dense_open_isSeparated_preimage f
   have hnear : ∀ η : genericPoints W.toScheme,
       ∃ T : W.toScheme.Opens, η.1 ∈ T ∧ IsFinite ((f ∣_ W) ∣_ T) := by
     intro η
@@ -198,19 +143,16 @@ private lemma exists_dense_open_isFinite_of_isAffine_target {Y X : Scheme.{u}} (
   obtain ⟨T, hTdense, hTfinite⟩ := exists_dense_open_isFinite_of_near_genericPoints (f ∣_ W) hnear
   exact exists_dense_open_isFinite_of_restrict f W hWdense T hTdense hTfinite
 
-/-- A dense open of an open subscheme has image dense in that open subscheme. -/
+/-- A dense open of an open subscheme `A` of `X` is dense in `A` as a subset of `X`. -/
 private lemma dense_open_image_subset_closure {X : Scheme.{u}} (A : X.Opens)
     (V : A.toScheme.Opens) (hV : Dense (V : Set A.toScheme)) :
     (A : Set X) ⊆ closure (A.ι ''ᵁ V : X.Opens) := by
   simpa only [hV.closure_eq, Set.image_univ, Scheme.Opens.range_ι, Scheme.Hom.coe_image] using
     image_closure_subset_closure_image A.ι.continuous (s := (V : Set A.toScheme))
 
-/-- **Stacks Project, Tag 03I1.** A quasi-finite morphism of schemes is finite over a dense open
-subscheme of its target. This is also the statement of [Stacks Project, Tag 03HZ], the remark
-offering it as an alternative to [Stacks Project, Tag 02NW] and deferring its proof to here. -/
-@[stacks 03I1, stacks 03HZ "the whole content of the remark: the alternative to Tag 02NW that it
-states, namely that a quasi-finite morphism is finite over a dense open of the target, whose proof
-the remark defers to Tag 03I1"]
+/-- **Stacks 03I1.** A quasi-finite morphism of schemes is finite over a dense open of its target.
+-/
+@[stacks 03I1, stacks 03HZ]
 theorem exists_dense_open_isFinite_of_quasiFinite {Y X : Scheme.{u}} (f : Y ⟶ X)
     [LocallyOfFiniteType f] [LocallyQuasiFinite f] [QuasiCompact f] :
     ∃ U : X.Opens, Dense (U : Set X) ∧ IsFinite (f ∣_ U) := by
@@ -230,9 +172,8 @@ theorem exists_dense_open_isFinite_of_quasiFinite {Y X : Scheme.{u}} (f : Y ⟶ 
   · exact (MorphismProperty.arrow_mk_iso_iff (P := @IsFinite)
       (morphismRestrictRestrict f A.1 (hUlocal A).choose)).mp (hUlocal A).choose_spec.2
 
-/-- A generic point of an irreducible component has an open neighbourhood whose closure is that
-component and which contains no other generic point, namely the complement of the union of the
-remaining components. -/
+/-- If a scheme has finitely many generic points, each of them has an open neighbourhood without
+other generic points whose closure is the irreducible component. -/
 @[sga "1 IV 6.3" "special case"]
 private lemma exists_open_component_neighborhood {Y : Scheme.{u}}
     (hY : (genericPoints Y).Finite) (η : genericPoints Y) :
@@ -248,16 +189,11 @@ private lemma exists_open_component_neighborhood {Y : Scheme.{u}}
     exact hc.sdiff.isClosed_biUnion fun Z hZ =>
       isClosed_of_mem_irreducibleComponents Z hZ.1
   let V : Y.Opens := ⟨sᶜ, hs.isOpen_compl⟩
-  refine ⟨V, ?_, ?_, ?_⟩
-  · change η.1 ∉ s
-    intro h
-    obtain ⟨Z, hZ, hηZ⟩ := h
-    have hsub : closure ({η.1} : Set Y) ⊆ Z :=
+  refine ⟨V, fun ⟨Z, hZ, hηZ⟩ => ?_, ?_, ?_⟩
+  · have hsub : closure ({η.1} : Set Y) ⊆ Z :=
       closure_minimal (Set.singleton_subset_iff.mpr hηZ)
         (isClosed_of_mem_irreducibleComponents Z hZ.1)
-    have heq : Z = closure ({η.1} : Set Y) :=
-      Set.Subset.antisymm (η.2.2 hZ.1.1 hsub) hsub
-    exact hZ.2 (by simp [heq])
+    exact hZ.2 (Set.Subset.antisymm (η.2.2 hZ.1.1 hsub) hsub)
   · exact closure_sUnion_irreducibleComponents_sdiff_singleton hc _ η.2
   · intro ξ hξ
     have hsub : closure ({ξ.1} : Set Y) ⊆ closure (V : Set Y) :=
@@ -270,8 +206,8 @@ private lemma exists_open_component_neighborhood {Y : Scheme.{u}}
     apply genericPoints.component_injective
     exact Subtype.ext heq
 
-/-- If a separated morphism is finite between chosen opens of the source and the target, the
-inclusion of the chosen source open into the whole inverse image of the target open is proper. -/
+/-- Let `f` be separated, and `U` and `V` opens with `f(U) ⊆ V`. If `U ⟶ V` is finite, the inclusion
+of `U` in `f⁻¹(V)` is proper. -/
 private lemma proper_open_inclusion_of_finite_res {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsSeparated f] (V : Y.Opens) (U : X.Opens) (e : U ≤ f ⁻¹ᵁ V)
     [IsFinite (f.resLE V U e)] : IsProper (X.homOfLE e) := by
@@ -281,9 +217,8 @@ private lemma proper_open_inclusion_of_finite_res {X Y : Scheme.{u}} (f : X ⟶ 
     infer_instance
   exact IsProper.of_comp (X.homOfLE e) (f ∣_ V)
 
-/-- An open of a scheme is contained in a sub-open with proper inclusion as soon as it contains
-only generic points already lying in that sub-open: the image of a proper inclusion is closed and
-the generic points are dense. -/
+/-- Let the inclusion of an open `U` in an open `T₀` be proper. An open `T` of `T₀` whose generic
+points lie in `U` is contained in `U`. -/
 private lemma open_le_of_proper_inclusion_generic {X : Scheme.{u}} (U T₀ T : X.Opens)
     (e : U ≤ T₀) (eT : T ≤ T₀) [IsProper (X.homOfLE e)]
     (hgeneric : ∀ η : X, η ∈ genericPoints X → η ∈ T → η ∈ U) : T ≤ U := by
@@ -311,8 +246,8 @@ private lemma open_le_of_proper_inclusion_generic {X : Scheme.{u}} (U T₀ T : X
       (heq.trans (Scheme.homOfLE_apply e u))
   exact heq ▸ u.2
 
-/-- A morphism finite between chosen opens is finite over any smaller target open whose entire
-inverse image is contained in the chosen source open, the restriction being a base change. -/
+/-- Let `U ⟶ V` be a finite restriction of `f` to opens of source and target. Then `f` is finite
+over every open of `V` whose preimage is contained in `U`. -/
 private lemma finite_restrict_of_finite_on_source_open {X Y : Scheme.{u}} (f : X ⟶ Y)
     (V : Y.Opens) (U : X.Opens) (e : U ≤ f ⁻¹ᵁ V)
     [IsFinite (f.resLE V U e)] (W : Y.Opens) (hWV : W ≤ V)
@@ -333,9 +268,9 @@ private lemma finite_restrict_of_finite_on_source_open {X Y : Scheme.{u}} (f : X
   exact MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @IsFinite)
     H inferInstance
 
-/-- A separated morphism locally of finite type whose inverse image of the generic points of the
-target is the finite set of generic points of the source is finite over some open neighbourhood
-of each generic point of the target. -/
+/-- Let `f` be separated and locally of finite type, such that exactly the finitely many generic
+points of the source map to those of the target. Then `f` is finite over a neighbourhood of every
+generic point of the target. -/
 private lemma finite_near_generic_of_isSeparated {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] [IsSeparated f]
     (hX : (genericPoints X).Finite) (hY : (genericPoints Y).Finite)
@@ -367,8 +302,8 @@ private lemma finite_near_generic_of_isSeparated {X Y : Scheme.{u}} (f : X ⟶ Y
   exact ⟨W, ⟨hηV, hηV₀⟩,
     finite_restrict_of_finite_on_source_open f V.1 U.1 hUV W hWV hTU⟩
 
-/-- A morphism locally of finite type whose inverse image of the generic points of the target is
-the set of generic points of the source is quasi-finite at every point above a generic point. -/
+/-- Let `f` be locally of finite type, such that exactly the generic points of the source map to
+those of the target. Then `f` is quasi-finite at all points over generic points. -/
 private lemma quasiFiniteAt_of_maps_to_genericPoint {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f]
     (hgeneric : f ⁻¹' genericPoints Y = genericPoints X)
@@ -382,8 +317,8 @@ private lemma quasiFiniteAt_of_maps_to_genericPoint {X Y : Scheme.{u}} (f : X �
     ((quasiFiniteAt_over_genericPoint_tfae f η.1 η.2).out 1 2).mp hfiber
   exact (hqf x hx).2
 
-/-- The restriction of a morphism locally of finite type over an open whose inverse image lies in
-the quasi-finite locus is locally quasi-finite. -/
+/-- A morphism locally of finite type is locally quasi-finite over every open whose preimage lies in
+the quasi-finite locus. -/
 private lemma locallyQuasiFinite_restrict_of_preimage_le_quasiFiniteLocus
     {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f]
     (V : Y.Opens) (hV : f ⁻¹ᵁ V ≤ f.quasiFiniteLocus) :
@@ -398,58 +333,23 @@ private lemma locallyQuasiFinite_restrict_of_preimage_le_quasiFiniteLocus
   rw [← morphismRestrict_ι] at hh
   exact (Scheme.Hom.quasiFiniteAt_comp_iff (g := V.ι)).mp hh
 
-/-- A quasi-compact morphism locally of finite type whose inverse image of the generic points of
-the target is the set of generic points of the source is locally quasi-finite over a dense open:
-the complement of the quasi-finite locus is a closed subscheme missing every point above a
-generic point, so it can be shrunk away near each of them. -/
+/-- Let `f` be quasi-compact and locally of finite type, such that exactly the generic points of the
+source map to those of the target. Then `f` is locally quasi-finite over a dense open. -/
 private lemma exists_dense_open_locallyQuasiFinite_of_quasiCompact
     {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f] [QuasiCompact f]
     (hgeneric : f ⁻¹' genericPoints Y = genericPoints X) :
     ∃ V : Y.Opens, Dense (V : Set Y) ∧ LocallyQuasiFinite (f ∣_ V) := by
-  classical
-  let Q : X.Opens := f.quasiFiniteLocus
-  let Z : Closeds X := ⟨(Q : Set X)ᶜ, Q.2.isClosed_compl⟩
-  let I : X.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal Z
-  have : QuasiCompact (I.subschemeι ≫ f) := inferInstance
-  have hnear (η : genericPoints Y) :
-      ∃ W : Y.Opens, η.1 ∈ W ∧ (I.subschemeι ≫ f) ⁻¹ᵁ W = ⊥ := by
-    apply exists_open_nhds_disjoint_range_of_quasiCompact
-      (I.subschemeι ≫ f) η.1 η.2
-    rintro ⟨i, hi⟩
-    have hiZ : I.subschemeι i ∈ Z := by
-      have hiI : I.subschemeι i ∈ (I.support : Set X) := by
-        rw [← I.range_subschemeι]
-        exact ⟨i, rfl⟩
-      simpa only [I, Scheme.IdealSheafData.coe_support_vanishingIdeal,
-        SetLike.mem_coe] using hiI
-    have hfx : f (I.subschemeι i) = η.1 := by simpa only [Scheme.Hom.comp_apply] using hi
-    have hiQ : I.subschemeι i ∈ Q :=
-      quasiFiniteAt_of_maps_to_genericPoint f hgeneric η _ hfx
-    exact hiZ hiQ
-  let W (η : genericPoints Y) : Y.Opens := (hnear η).choose
-  have hWQ (η : genericPoints Y) : f ⁻¹ᵁ W η ≤ Q := by
-    intro x hx
-    by_contra hn
-    have hxZ : x ∈ Z := hn
-    have hxI : x ∈ Set.range I.subschemeι := by
-      rw [I.range_subschemeι]
-      simpa only [I, Scheme.IdealSheafData.coe_support_vanishingIdeal,
-        SetLike.mem_coe] using hxZ
-    obtain ⟨i, rfl⟩ := hxI
-    have hi : i ∈ (I.subschemeι ≫ f) ⁻¹ᵁ W η := hx
-    rw [(hnear η).choose_spec.2] at hi
-    exact hi
-  let V : Y.Opens := ⨆ η : genericPoints Y, W η
-  have hd : Dense (V : Set Y) :=
-    dense_iSup_of_mem_genericPoints W fun η => (hnear η).choose_spec.1
-  have hVQ : f ⁻¹ᵁ V ≤ Q := by
-    rw [Scheme.Hom.preimage_iSup]
-    exact iSup_le hWQ
-  exact ⟨V, hd, locallyQuasiFinite_restrict_of_preimage_le_quasiFiniteLocus f V hVQ⟩
+  have hnear (η : genericPoints Y) : ∃ W : Y.Opens, η.1 ∈ W ∧ f ⁻¹ᵁ W ≤ f.quasiFiniteLocus :=
+    exists_open_preimage_le_of_fiber_subset f η.2 fun _ hx =>
+      quasiFiniteAt_of_maps_to_genericPoint f hgeneric η _ hx
+  choose W hηW hW using hnear
+  exact ⟨⨆ η, W η, dense_iSup_of_mem_genericPoints W hηW,
+    locallyQuasiFinite_restrict_of_preimage_le_quasiFiniteLocus f _
+      (by simpa only [Scheme.Hom.preimage_iSup] using iSup_le hW)⟩
 
-/-- **Stacks 0BAI.** A locally finite type morphism carrying precisely the generic points of its
-source to the generic points of its target is finite over a dense open of the target, if it is
-quasi-compact or separated. -/
+/-- **Stacks 0BAI.** Let `f : X ⟶ Y` be locally of finite type, with finitely many generic points of
+`X` and `Y`, such that exactly the generic points of `X` map to generic points of `Y`. If `f` is
+quasi-compact or separated, it is finite over a dense open of `Y`. -/
 @[stacks 0BAI]
 theorem exists_dense_open_isFinite {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] (hX : (genericPoints X).Finite) (hY : (genericPoints Y).Finite)

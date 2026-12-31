@@ -2,38 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PointsTopology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The topology on the points of an algebraic space
 
-For a presheaf `F` on the big fppf site of `S`, a subset `W ⊆ |F|` is open when, for every object
-`U` of the site and every morphism `yoneda.obj U ⟶ F`, the preimage of `W` in `|U|` is cut out by
-an open subset of the scheme `U`, under the canonical description of the points of a represented
-presheaf. This is the final topology for the maps `|U| → |F|` indexed by the scheme-valued points
-of `F`. On a represented presheaf it is the topology of the representing scheme, and every
-morphism of presheaves is continuous on points.
+For a presheaf `F` on the big fppf site of `S`, a subset of $|F|$ is open when its preimage in $|U|$
+is an open subset of the scheme `U`, for every morphism `yoneda.obj U ⟶ F`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.schemePoint` is the point of the scheme `U` underlying a
-  field-valued point of `yoneda.obj U`.
-* `AlgebraicGeometry.Space.IsSchemeOpen` is the condition on a set of points of
-  `yoneda.obj U` that it is cut out by an open subset of the scheme `U`, membership being
-  tested at `schemePoint`.
-* `AlgebraicGeometry.Space.pointTopology` is the topology on `|F|`.
+* `AlgebraicGeometry.Space.schemePoint`: the point of `U` underlying a field-valued point of
+  `yoneda.obj U`.
+* `AlgebraicGeometry.Space.IsSchemeOpen`: a set of points of `yoneda.obj U` is given by an open
+  subset of `U`.
+* `AlgebraicGeometry.Space.pointTopology`: the topology on $|F|$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpen_pointTopology_iff` is the defining characterization of
-  the open sets.
-* `AlgebraicGeometry.Space.isOpen_yoneda_iff_isSchemeOpen`: on a represented presheaf the
-  topology is the one induced from the scheme.
+* `AlgebraicGeometry.Space.isOpen_yoneda_iff_isSchemeOpen`: for a represented presheaf it is the
+  topology of the scheme.
 * `AlgebraicGeometry.Space.continuous_pointsMap`: every morphism of presheaves is continuous on
   points.
 
@@ -52,15 +44,15 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The point of the scheme `U` underlying a field-valued point of its represented
-presheaf: the image of the closed point of the field spectrum along the section. -/
+/-- The point of the scheme `U` underlying a field-valued point of `yoneda.obj U`: the image of the
+spectrum of the field. -/
 noncomputable def schemePoint (U : BigFppfOver B S hS)
     (p : FieldValuedPoint B S hS (yoneda.obj U)) :
     (BigFppfOver.toScheme B S hS).obj U :=
   (BigFppfOver.toScheme B S hS).map p.value (IsLocalRing.closedPoint p.carrier)
 
-/-- Applying a morphism of the site to a field-valued point of a represented presheaf moves
-its underlying scheme point along the underlying morphism of schemes. -/
+/-- The scheme point underlying the image of a field-valued point under a morphism `h` of the site
+is the image under `h` of its scheme point. -/
 theorem schemePoint_map_yoneda {U V : BigFppfOver B S hS} (h : U ⟶ V)
     (p : FieldValuedPoint B S hS (yoneda.obj U)) :
     schemePoint B S hS V
@@ -68,19 +60,18 @@ theorem schemePoint_map_yoneda {U V : BigFppfOver B S hS} (h : U ⟶ V)
       (BigFppfOver.toScheme B S hS).map h (schemePoint B S hS U p) := by
   change (BigFppfOver.toScheme B S hS).map (p.value ≫ h) _ = _
   rw [Functor.map_comp]
-  rfl
+  exact Scheme.Hom.comp_apply _ _ _
 
-/-- A set of points of a represented presheaf is *scheme open* when it is cut out by an
-open subset of the representing scheme, membership being tested at the underlying scheme
-point of a field-valued representative. -/
+/-- A set of points of `yoneda.obj U` is scheme open when it consists of the points whose underlying
+scheme point lies in some open subset of `U`. -/
 def IsSchemeOpen (U : BigFppfOver B S hS)
     (W : Set (points B S hS (yoneda.obj U))) : Prop :=
   ∃ V : Set ((BigFppfOver.toScheme B S hS).obj U), IsOpen V ∧
     ∀ p : FieldValuedPoint B S hS (yoneda.obj U),
       (p.class B S hS (yoneda.obj U) ∈ W ↔ schemePoint B S hS U p ∈ V)
 
-/-- The topology on the points of a presheaf on the big fppf site of `S`: a set of points
-is open when its preimage under every scheme-valued point is scheme open. -/
+/-- The topology on the points of a presheaf on the big fppf site of `S`: a set of points is open
+when its preimage under every morphism from a represented presheaf is scheme open. -/
 @[instance_reducible, stacks 03BY "the underlying topological space of an algebraic space"]
 def pointTopology (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
     TopologicalSpace (points B S hS F) where
@@ -105,8 +96,8 @@ def pointTopology (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
     · rintro ⟨W, hpW⟩
       exact ⟨W.1, W.2, (hVmem W p).mpr hpW⟩
 
-/-- The open sets of `AlgebraicGeometry.Space.pointTopology` are exactly those whose
-preimage under every scheme-valued point is scheme open. -/
+/-- A set of points is open exactly when its preimage under every morphism from a represented
+presheaf is scheme open. -/
 theorem isOpen_pointTopology_iff {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (W : Set (points B S hS F)) :
     @IsOpen _ (pointTopology B S hS F) W ↔
@@ -114,9 +105,8 @@ theorem isOpen_pointTopology_iff {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
         IsSchemeOpen B S hS U (pointsMap B S hS (yoneda.obj U) a ⁻¹' W) :=
   Iff.rfl
 
-/-- On a represented presheaf the point topology is the
-topology of the representing scheme: a set of points is open exactly when it is cut out by
-an open subset of the scheme. -/
+/-- A set of points of a represented presheaf is open exactly when it is given by an open subset of
+the scheme. -/
 theorem isOpen_yoneda_iff_isSchemeOpen (U : BigFppfOver B S hS)
     (W : Set (points B S hS (yoneda.obj U))) :
     @IsOpen _ (pointTopology B S hS (yoneda.obj U)) W ↔ IsSchemeOpen B S hS U W := by
@@ -128,11 +118,9 @@ theorem isOpen_yoneda_iff_isSchemeOpen (U : BigFppfOver B S hS)
       ⟨yoneda.preimage a, by simp⟩
     refine ⟨(BigFppfOver.toScheme B S hS).map h ⁻¹' V,
       hV.preimage ((BigFppfOver.toScheme B S hS).map h).continuous, fun p ↦ ?_⟩
-    rw [Set.mem_preimage, pointsMap_class, hmem, schemePoint_map_yoneda]
-    rfl
+    rw [Set.mem_preimage, pointsMap_class, hmem, schemePoint_map_yoneda, Set.mem_preimage]
 
-/-- Every morphism of presheaves on the big fppf site of `S`
-is continuous on points. -/
+/-- Every morphism of presheaves on the big fppf site of `S` is continuous on points. -/
 theorem continuous_pointsMap {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ G) :
     @Continuous _ _ (pointTopology B S hS F) (pointTopology B S hS G)
       (pointsMap B S hS F f) := by

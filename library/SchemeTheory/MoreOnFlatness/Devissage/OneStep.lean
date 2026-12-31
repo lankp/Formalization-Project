@@ -2,66 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/OneStep.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.AlgebraicGeometry.Geometrically.Irreducible
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import Preliminaries.Fields.PurelyTranscendental
 public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
-public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.Topology.Dimension.Krull
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 
 /-!
 # One-step dévissage of a module
 
-A *one-step dévissage* of a finite-type quasi-coherent `𝒪_X`-module `F` along `f : X ⟶ S` over
-a point `s : S` presents `F` as the direct image from a finitely presented closed subscheme
-`Z ⊆ X`, finite over an affine smooth `S`-scheme `Y` whose fibres are geometrically irreducible
-of the dimension of the support of `F` on the fibre of `f` over `s`. All four schemes involved
-are affine.
-
-A one-step dévissage *at a point* `x : X` is a one-step dévissage over `f x` whose
-distinguished fibre has maximal local dimension at `x`, together with a point `z : Z` above `x`
-whose image `y : Y` has `z` as its only preimage and whose residue field is purely
-transcendental over the residue field of `f x`.
-
-A *standard shrinking* replaces the four schemes of a one-step dévissage at `x` by principal
-open neighbourhoods of the four distinguished points, and records that the canonical
-restrictions of all the data again form a one-step dévissage at `x`.
+A one-step dévissage of a quasi-coherent module `F` of finite type on `X`, relative to `f : X ⟶ S`
+over a point `s` of `S`, consists of affine schemes and morphisms `X ⟵ Z ⟶ Y ⟶ S` over `S` and a
+module `G` on `Z`: the first is a closed immersion of finite presentation, the second is finite, the
+third is smooth with geometrically irreducible fibres of the dimension of the support of `F` on
+`X_s`, and `F` is the direct image of `G`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.OneStepDevissage`: a one-step dévissage of `F/X/S` over `s`.
-* `AlgebraicGeometry.OneStepDevissageAt`: a one-step dévissage of `F/X/S` at `x`.
+* `AlgebraicGeometry.OneStepDevissage`: a one-step dévissage of `F/X/S` over `s`
+* `AlgebraicGeometry.OneStepDevissageAt`: a one-step dévissage of `F/X/S` at a point `x`
 * `AlgebraicGeometry.OneStepDevissageAt.StandardShrinking`: a standard shrinking of a one-step
-  dévissage at `x`.
-
-## Implementation notes
-
-The maps `i`, `π` and `g` are morphisms over `S` by the commuting triangle `over_base`. The
-identification of the module is a categorical isomorphism to the scheme-theoretic pushforward.
-The dimension is the topological Krull dimension of the stalkwise support of the pullback of
-`F` to the scheme-theoretic fibre, and the fibre-dimension condition is imposed at every point
-of `S`, as in the source.
-
-For a dévissage at a point, `x` is represented in the scheme-theoretic fibre by `f.asFiber x`.
-Its membership in the support is recorded explicitly so that the local dimension can be taken
-at the corresponding point of the support. The residue-field algebra structure is induced by
-the canonical residue-field map, transported along the equality `g y = f x`.
-
-In a standard shrinking the maps on the four opens are the canonical restrictions of the
-original maps. Heterogeneous equalities identify the schemes, maps, modules and points of the
-restricted dévissage with those canonical restrictions, so that no transport along an equality
-of scheme structures has to be chosen. The restricted source module is the canonical
-restriction rather than an arbitrarily isomorphic module, and the principal opens are taken
-from global sections because all four schemes of a one-step dévissage are affine.
+  dévissage at `x`
 
 ## References
 
@@ -77,6 +45,11 @@ open CategoryTheory TopologicalSpace
 universe u
 
 namespace AlgebraicGeometry
+
+/-- The two images of a point under the composites of a commutative square agree. -/
+lemma Scheme.apply_eq_of_comp_eq {A B C D : Scheme.{u}} {a : A ⟶ B} {b : B ⟶ D} {c : A ⟶ C}
+    {d : C ⟶ D} (w : a ≫ b = c ≫ d) (z : A) : b (a z) = d (c z) := by
+  rw [← Scheme.Hom.comp_apply, w, Scheme.Hom.comp_apply]
 
 /-- A one-step dévissage of `F/X/S` over `s`. -/
 @[stacks 05H4]
@@ -110,6 +83,10 @@ structure OneStepDevissage {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (s :
   geometrically_irreducible : GeometricallyIrreducible g
   fiber_dimension : ∀ t : S, topologicalKrullDim (g.fiber t) =
     topologicalKrullDim (SheafOfModules.supp ((Scheme.Modules.pullback (f.fiberι s)).obj F))
+
+attribute [instance] OneStepDevissage.quasi_coherent_G OneStepDevissage.finite_type_G
+  OneStepDevissage.affine_Z OneStepDevissage.affine_Y OneStepDevissage.closed_immersion
+  OneStepDevissage.finite OneStepDevissage.smooth OneStepDevissage.geometrically_irreducible
 
 /-- A one-step dévissage of `F/X/S` at `x`. -/
 @[stacks 05H5]

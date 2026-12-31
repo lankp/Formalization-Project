@@ -2,75 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SheafSymmetricAlgebra/Site.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
 public import Preliminaries.SheavesOfModules.AffineSymmetricAlgebra.GradedPieces
 
 /-!
-# The sectionwise symmetric algebra of a presheaf of modules, as a graded algebra
-
-Let `O` be a presheaf of commutative rings on a site and `F` a presheaf of `O`-modules. This
-file makes the family of presheaves of modules
-
-`U ↦ Sym^n_{O(U)}(F(U))`, `n : ℤ`
-
-**into a graded algebra of presheaves of modules** (`DCAG.GradedAlgebra`), with multiplication
-the graded multiplication of the symmetric algebra of the sections and unit the unit of that
-algebra. It also records the degree-one generator `F ⟶ Sym^1 F`, the commutativity of the
-multiplication and the vanishing of the negative-degree pieces.
-
-Unlike the affine construction of `DCAG.AlgebraicGeometry.AffineSymmetricAlgebra`, nothing
-here is a base change: the sections over `U` are the symmetric powers of the sections of `F` over
-`U` taken over the ring `O(U)` itself, so the multiplication is the `O(U)`-bilinear
-`DCAG.SymGraded.symMulₗ` with no tensor product interposed, and the restriction maps are the
-*semilinear* base change `SymmetricAlgebra.mapₛₗ` of the symmetric algebra along the restriction
-maps of `O` and of `F`.
+# The symmetric algebra of a presheaf of modules as a graded algebra
 
 ## Main definitions
 
-* `DCAG.SymGraded.gradedMapₛₗ`: the `ℤ`-indexed form of `SymPow.symMapₛₗ`, the restriction of
-  `SymmetricAlgebra.mapₛₗ` to the degree-`n` graded pieces, and `DCAG.SymGraded.gradedCongr`,
-  the equivalence it induces from a linear equivalence of modules.
-* `DCAG.SymGraded.siteGradedPiece`: the presheaf `U ↦ Sym^n_{O(U)}(F(U))`, for `n : ℤ`.
-* `DCAG.SymGraded.siteMul` and `DCAG.SymGraded.siteOne`: the graded multiplication as a
-  bilinear map of presheaves of modules, and the unit as a global section of degree zero.
-* `DCAG.SymGraded.sitePresheafAlgebra`: **the graded algebra of presheaves of modules.**
-* `DCAG.SymGraded.siteGen`: the degree-one generator `F ⟶ Sym^1 F`.
+* `DCAG.SymGraded.siteGradedPiece`: the presheaf of modules `U ↦ Sym^n(F(U))`.
+* `DCAG.SymGraded.siteMul`: the product `Sym^i(F) × Sym^j(F) ⟶ Sym^{i + j}(F)`.
+* `DCAG.SymGraded.siteOne`: the unit of the symmetric algebra as a global section of degree zero.
+* `DCAG.SymGraded.sitePresheafAlgebra`: the graded algebra `U ↦ Sym(F(U))`.
 
 ## Main results
 
-* `DCAG.SymGraded.mapₛₗ_mem_gradedPiece`: the semilinear base change of the symmetric algebra
-  preserves the `ℤ`-graded pieces. For a nonnegative degree this is
-  `SymmetricAlgebra.mapₛₗ_mem_symmetricPower`; for a negative one both pieces are zero.
-* `DCAG.SymGraded.siteMul_comm`: the multiplication is commutative, in every pair of degrees.
-* `DCAG.SymGraded.siteGradedPiece_eq_zero_of_neg`: the negative-degree pieces have no nonzero
-  local sections.
-
-## Implementation notes
-
-**The ring and the module live in one universe.** `DCAG.SymGraded.gradedPiece` is stated for a
-ring and a module in the same universe, so the presheaf of modules here is
-`PresheafOfModules.{w} (O ⋙ forget₂ _ RingCat)` for `O : Cᵒᵖ ⥤ CommRingCat.{w}`. This covers
-the structure sheaf of a scheme and a module over it. The sectionwise symmetric powers of
-`Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification` allow a module
-universe `max w a`; only `SymmetricAlgebra.mapₛₗ` is used from there.
-
-Nothing is sheafified here, and nothing is said about quasi-coherence.
-
-**Degrees are `ℤ` and `i + j` is not `j + i`.** The associativity, unit and commutativity laws
-are heterogeneous equalities, because the two sides of each live in graded pieces whose degrees
-are equal integers but not definitionally equal terms. They are all discharged by
-`DCAG.SymGraded.heq_gradedPiece_of_coe_eq`, which substitutes the degree equality and reduces
-the law to the corresponding law in `SymmetricAlgebra (O(U)) (F(U))` — associativity,
-unitality and commutativity of a commutative ring.
+* `DCAG.SymGraded.siteMul_comm`: the product of `Sym(F)` is commutative.
 
 ## References
 
 * [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
 -/
 
 @[expose] public noncomputable section
@@ -89,22 +48,20 @@ variable {R S : Type w} [CommRing R] [CommRing S]
   {M : Type w} [AddCommGroup M] [Module R M]
   {N : Type w} [AddCommGroup N] [Module S N]
 
-/-- Two homogeneous elements of a symmetric algebra whose degrees are equal and whose underlying
-elements are equal are heterogeneously equal. -/
+/-- Two homogeneous elements of a symmetric algebra are equal if their degrees and their underlying
+elements are. -/
 theorem heq_gradedPiece_of_coe_eq {i j : ℤ} (h : i = j) {x : gradedPiece (R := R) M i}
     {y : gradedPiece (R := R) M j}
     (hxy : (x : SymmetricAlgebra R M) = (y : SymmetricAlgebra R M)) : HEq x y := by
   subst h
   exact heq_of_eq (Subtype.ext hxy)
 
-/-- An element of a negative-degree graded piece is zero. -/
+/-- The symmetric algebra is zero in negative degrees. -/
 private theorem eq_zero_of_mem_gradedPiece_negSucc {k : ℕ} {x : SymmetricAlgebra R M}
     (hx : x ∈ gradedPiece (R := R) M (Int.negSucc k)) : x = 0 :=
   Submodule.mem_bot R |>.1 hx
 
-/-- **The semilinear base change of the symmetric algebra preserves the `ℤ`-graded pieces.** For
-a nonnegative degree this is `SymmetricAlgebra.mapₛₗ_mem_symmetricPower`; for a negative one
-both pieces are the zero submodule. -/
+/-- A semilinear map of symmetric algebras preserves degrees. -/
 theorem mapₛₗ_mem_gradedPiece (φ : R →+* S) (u : M →ₛₗ[φ] N) (n : ℤ)
     {x : SymmetricAlgebra R M} (hx : x ∈ gradedPiece (R := R) M n) :
     SymmetricAlgebra.mapₛₗ φ u x ∈ gradedPiece (R := S) N n := by
@@ -114,16 +71,14 @@ theorem mapₛₗ_mem_gradedPiece (φ : R →+* S) (u : M →ₛₗ[φ] N) (n : 
       rw [eq_zero_of_mem_gradedPiece_negSucc hx, map_zero]
       exact Submodule.zero_mem _
 
-/-- **The semilinear base change of the degree-`n` graded piece**, for `n : ℤ`: the restriction
-of `SymmetricAlgebra.mapₛₗ φ u` to the degree-`n` pieces. For `n` a natural number this is
-`SymPow.symMapₛₗ`. -/
+/-- The map of the parts of degree `n` that a semilinear map of modules gives. -/
 def gradedMapₛₗ (n : ℤ) (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     gradedPiece (R := R) M n →ₛₗ[φ] gradedPiece (R := S) N n where
   toFun x := ⟨SymmetricAlgebra.mapₛₗ φ u x, mapₛₗ_mem_gradedPiece φ u n x.2⟩
   map_add' x y := Subtype.ext (map_add (SymmetricAlgebra.mapₛₗ φ u) x.1 y.1)
   map_smul' r x := Subtype.ext (SymmetricAlgebra.mapₛₗ_smul φ u r x)
 
-/-- The underlying element of `gradedMapₛₗ n φ u x` is `SymmetricAlgebra.mapₛₗ φ u x`. -/
+/-- The map `gradedMapₛₗ` is `SymmetricAlgebra.mapₛₗ` on elements. -/
 @[simp]
 theorem gradedMapₛₗ_coe (n : ℤ) (φ : R →+* S) (u : M →ₛₗ[φ] N) (x : gradedPiece (R := R) M n) :
     (gradedMapₛₗ n φ u x : SymmetricAlgebra S N) = SymmetricAlgebra.mapₛₗ φ u x := rfl
@@ -135,28 +90,24 @@ section Congr
 variable {R : Type w} [CommRing R] {P Q : Type w} [AddCommGroup P] [Module R P]
   [AddCommGroup Q] [Module R Q]
 
-/-- **A linear equivalence of modules induces one of their graded pieces.** This is
-`DCAG.SymGraded.gradedMapₛₗ` along the identity ring homomorphism, with the inverse supplied by
-the inverse equivalence; the two round trips are `SymmetricAlgebra.mapₛₗ_eq_comp` followed by
-`SymmetricAlgebra.mapₛₗ_eq_self`. -/
+/-- The isomorphism of the parts of degree `n` that an isomorphism of modules gives. -/
 def gradedCongr (n : ℤ) (e : P ≃ₗ[R] Q) :
     gradedPiece (R := R) P n ≃ₗ[R] gradedPiece (R := R) Q n :=
   { gradedMapₛₗ n (RingHom.id R) e.toLinearMap with
     invFun := gradedMapₛₗ n (RingHom.id R) e.symm.toLinearMap
-    left_inv := fun x => Subtype.ext
+    left_inv := fun x ↦ Subtype.ext
       ((SymmetricAlgebra.mapₛₗ_eq_comp e.toLinearMap e.symm.toLinearMap LinearMap.id
-        (fun _ => rfl) (fun m => (e.symm_apply_apply m).symm) (x : SymmetricAlgebra R P)).symm.trans
-          (SymmetricAlgebra.mapₛₗ_eq_self (φ := RingHom.id R) LinearMap.id (fun _ => rfl)
-            (fun _ => rfl) (x : SymmetricAlgebra R P)))
-    right_inv := fun y => Subtype.ext
+        (fun _ ↦ rfl) (fun m ↦ (e.symm_apply_apply m).symm) (x : SymmetricAlgebra R P)).symm.trans
+          (SymmetricAlgebra.mapₛₗ_eq_self (φ := RingHom.id R) LinearMap.id (fun _ ↦ rfl)
+            (fun _ ↦ rfl) (x : SymmetricAlgebra R P)))
+    right_inv := fun y ↦ Subtype.ext
       ((SymmetricAlgebra.mapₛₗ_eq_comp e.symm.toLinearMap e.toLinearMap LinearMap.id
-        (fun _ => rfl) (fun m => (e.apply_symm_apply m).symm)
+        (fun _ ↦ rfl) (fun m ↦ (e.apply_symm_apply m).symm)
           (y : SymmetricAlgebra R Q)).symm.trans
-          (SymmetricAlgebra.mapₛₗ_eq_self (φ := RingHom.id R) LinearMap.id (fun _ => rfl)
-            (fun _ => rfl) (y : SymmetricAlgebra R Q))) }
+          (SymmetricAlgebra.mapₛₗ_eq_self (φ := RingHom.id R) LinearMap.id (fun _ ↦ rfl)
+            (fun _ ↦ rfl) (y : SymmetricAlgebra R Q))) }
 
-/-- The underlying element of `gradedCongr n e x` is the image of `x` under
-`SymmetricAlgebra.mapₛₗ` along `e`. -/
+/-- The isomorphism `gradedCongr` is `SymmetricAlgebra.mapₛₗ` on elements. -/
 @[simp]
 theorem gradedCongr_coe (n : ℤ) (e : P ≃ₗ[R] Q) (x : gradedPiece (R := R) P n) :
     (gradedCongr n e x : SymmetricAlgebra R Q) =
@@ -171,67 +122,59 @@ section Presheaf
 variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   (F : PresheafOfModules.{w} (O ⋙ forget₂ _ RingCat))
 
-/-- A restriction map of the presheaf of sectionwise graded pieces, as an additive map whose
-target is written as a graded piece rather than as a restriction of scalars. -/
+/-- Restriction of sections of the part of degree `n`. -/
 def siteRestrict (n : ℤ) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     gradedPiece (R := (O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n →+
       gradedPiece (R := (O ⋙ forget₂ _ RingCat).obj Y) (F.obj Y) n :=
   (gradedMapₛₗ n ((O ⋙ forget₂ _ RingCat).map f).hom (F.restrictₛₗ f)).toAddMonoidHom
 
-/-- The underlying element of `siteRestrict F n f x` is the image of `x` under the semilinear
-base change of the symmetric algebra along the restriction maps of `O` and `F`. -/
-@[simp]
+/-- The map `siteRestrict` is `SymmetricAlgebra.mapₛₗ` on elements. -/
 theorem siteRestrict_coe (n : ℤ) {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (x : gradedPiece (R := (O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n) :
     (siteRestrict F n f x : SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj Y) (F.obj Y)) =
       SymmetricAlgebra.mapₛₗ ((O ⋙ forget₂ _ RingCat).map f).hom (F.restrictₛₗ f) x := rfl
 
-/-- The presheaf of abelian groups underlying the presheaf of sectionwise graded pieces. -/
+/-- The presheaf of groups `U ↦ Sym^n(F(U))`. -/
 def siteGradedPieceAb (n : ℤ) : Cᵒᵖ ⥤ Ab.{w} where
   obj X := AddCommGrpCat.of (gradedPiece (R := (O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n)
   map f := AddCommGrpCat.ofHom (siteRestrict F n f)
   map_id X := by
-    refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x => Subtype.ext ?_)
+    refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x ↦ Subtype.ext ?_)
     exact SymmetricAlgebra.mapₛₗ_eq_self (F.restrictₛₗ (𝟙 X))
-      (fun r => congrArg (fun φ : (O ⋙ forget₂ _ RingCat).obj X ⟶
+      (fun r ↦ congrArg (fun φ : (O ⋙ forget₂ _ RingCat).obj X ⟶
         (O ⋙ forget₂ _ RingCat).obj X => (ConcreteCategory.hom φ) r)
         ((O ⋙ forget₂ _ RingCat).map_id X))
-      (fun m => F.map_id_apply_ungraded X m) x
+      (fun m ↦ F.map_id_apply X m) x
   map_comp {X _ Z} f g := by
-    refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x => Subtype.ext ?_)
+    refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x ↦ Subtype.ext ?_)
     exact SymmetricAlgebra.mapₛₗ_eq_comp (F.restrictₛₗ f) (F.restrictₛₗ g) (F.restrictₛₗ (f ≫ g))
-      (fun r => congrArg (fun φ : (O ⋙ forget₂ _ RingCat).obj X ⟶
+      (fun r ↦ congrArg (fun φ : (O ⋙ forget₂ _ RingCat).obj X ⟶
         (O ⋙ forget₂ _ RingCat).obj Z => (ConcreteCategory.hom φ) r)
         ((O ⋙ forget₂ _ RingCat).map_comp f g))
-      (fun m => F.map_comp_apply f g m) x
+      (fun m ↦ F.map_comp_apply f g m) x
 
-/-- The sections of `DCAG.SymGraded.siteGradedPieceAb F n` over `X` form an `O(X)`-module, the
-graded piece `Sym^n_{O(X)}(F(X))`. -/
+/-- The group `Sym^n(F(U))` as a module over `O(U)`. -/
 instance siteGradedPieceAbModule (n : ℤ) (X : Cᵒᵖ) :
     Module ((O ⋙ forget₂ _ RingCat).obj X) ((siteGradedPieceAb F n).obj X) :=
   inferInstanceAs (Module ((O ⋙ forget₂ _ RingCat).obj X)
     (gradedPiece (R := (O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n))
 
-/-- **The presheaf of sectionwise degree-`n` graded pieces of the symmetric algebra.** Its
-sections over `X` are `Sym^n_{O(X)}(F(X))` for `n ≥ 0` and zero otherwise, and its restriction
-maps are the semilinear base changes of the restriction maps of `F`. -/
+/-- The presheaf of modules `U ↦ Sym^n(F(U))`. -/
 def siteGradedPiece (n : ℤ) : PresheafOfModules.{w} (O ⋙ forget₂ _ RingCat) :=
-  PresheafOfModules.ofPresheaf (siteGradedPieceAb F n) fun {_ _} _ r _ =>
+  PresheafOfModules.ofPresheaf (siteGradedPieceAb F n) fun {_ _} _ r _ ↦
     Subtype.ext (SymmetricAlgebra.mapₛₗ_smul _ _ r _)
 
-/-- The restriction maps of `DCAG.SymGraded.siteGradedPiece F n` are, on underlying elements,
-the semilinear base change of the symmetric algebra along the restriction maps of `O` and `F`. -/
-@[simp]
+/-- Restriction of `U ↦ Sym^n(F(U))` is `SymmetricAlgebra.mapₛₗ` on elements. -/
 theorem siteGradedPiece_map_val (n : ℤ) {X Y : Cᵒᵖ} (f : X ⟶ Y) (x : (siteGradedPiece F n).obj X) :
     ((siteGradedPiece F n).map f x).val =
       SymmetricAlgebra.mapₛₗ ((O ⋙ forget₂ _ RingCat).map f).hom (F.restrictₛₗ f) x.val := rfl
 
-/-- **The graded multiplication**, as a bilinear map of presheaves of modules. -/
+/-- The product `Sym^i(F) × Sym^j(F) ⟶ Sym^{i + j}(F)`. -/
 def siteMul (i j : ℤ) :
     DCAG.BilinearMap (siteGradedPiece F i) (siteGradedPiece F j)
       (siteGradedPiece F (i + j)) where
-  app X := AddMonoidHom.mk' (fun x => (symMulₗ (F.obj X) i j x).toAddMonoidHom)
-    fun x x' => AddMonoidHom.ext fun y =>
+  app X := AddMonoidHom.mk' (fun x ↦ (symMulₗ (F.obj X) i j x).toAddMonoidHom)
+    fun x x' ↦ AddMonoidHom.ext fun y ↦
       congrArg (fun g : gradedPiece (R := (O ⋙ forget₂ _ RingCat).obj X) (F.obj X) j →ₗ[(O ⋙
           forget₂ _ RingCat).obj X]
           gradedPiece (R := (O ⋙ forget₂ _ RingCat).obj X) (F.obj X) (i + j) => g y)
@@ -244,23 +187,22 @@ def siteMul (i j : ℤ) :
   map_smul_right X r x y := (symMulₗ (F.obj X) i j x).map_smul r y
   naturality _ _ _ := Subtype.ext (map_mul _ _ _)
 
-/-- On underlying elements, `siteMul F i j` is the product in the symmetric algebra. -/
+/-- The product `siteMul` is that of the symmetric algebra on elements. -/
 @[simp]
 theorem siteMul_app_val (i j : ℤ) (X : Cᵒᵖ) (x : (siteGradedPiece F i).obj X)
     (y : (siteGradedPiece F j).obj X) :
     ((siteMul F i j).app X x y).val = x.val * y.val := rfl
 
-/-- **The unit**, as a global section of the degree-zero piece. -/
+/-- The unit of the symmetric algebra as a global section of degree zero. -/
 def siteOne : (siteGradedPiece F 0).sections :=
-  PresheafOfModules.sectionsMk (fun X => oneG (F.obj X)) fun {_ _} _ =>
+  PresheafOfModules.sectionsMk (fun X ↦ oneG (F.obj X)) fun {_ _} _ ↦
     Subtype.ext (map_one _)
 
-/-- The section `siteOne F` over `X` is the degree-zero unit `oneG (F.obj X)`. -/
+/-- The section `siteOne` is the unit over every object. -/
 @[simp]
 theorem siteOne_eval (X : Cᵒᵖ) : (siteOne F).eval X = oneG (F.obj X) := rfl
 
-/-- **The sectionwise symmetric algebra of `F`, as a graded algebra of presheaves of
-modules.** -/
+/-- The graded algebra `U ↦ Sym(F(U))`. -/
 def sitePresheafAlgebra : DCAG.GradedAlgebra (siteGradedPiece F) where
   mul := siteMul F
   one := siteOne F
@@ -269,13 +211,13 @@ def sitePresheafAlgebra : DCAG.GradedAlgebra (siteGradedPiece F) where
   one_mul i _ _ := heq_gradedPiece_of_coe_eq (zero_add i) (_root_.one_mul _)
   mul_one i _ _ := heq_gradedPiece_of_coe_eq (add_zero i) (_root_.mul_one _)
 
-/-- **The multiplication is commutative**, in every pair of degrees. -/
+/-- The product of `Sym(F)` is commutative. -/
 theorem siteMul_comm (i j : ℤ) (X : Cᵒᵖ) (x : (siteGradedPiece F i).obj X)
     (y : (siteGradedPiece F j).obj X) :
     HEq ((siteMul F i j).app X x y) ((siteMul F j i).app X y x) :=
   heq_gradedPiece_of_coe_eq (add_comm i j) (_root_.mul_comm _ _)
 
-/-- **The negative-degree pieces have no nonzero local sections.** -/
+/-- The parts of `Sym(F)` of negative degree are zero. -/
 theorem siteGradedPiece_eq_zero_of_neg {n : ℤ} (hn : n < 0) (X : Cᵒᵖ)
     (x : (siteGradedPiece F n).obj X) : x = 0 := by
   match n, hn with

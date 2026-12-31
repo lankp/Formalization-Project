@@ -2,178 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ClosedSubspaceIdealBijection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.ClosedImmersionEffectiveDescent
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.ClosedImmersionEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.ClosedImmersionLocalCriterion
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FactorThroughClosedSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleDenseSubsite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvariantSubspace
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleChart
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
 
 /-!
-# The defining ideal sheaf of a closed subspace, and the injectivity of Stacks 03MB
+# The ideal sheaf of a closed subspace
 
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B`.  Stacks 03MB
-asserts that `Z ↦ 𝓘_Z` is an inclusion-reversing *bijection* between the closed subspaces of `X`
-and the quasi-coherent ideal sheaves of `𝒪_X`.  This file supplies the ideal sheaf as an object
-and the injective, order-reversing half of the correspondence.
-
-Two things are done.
-
-First, `AlgebraicGeometry.Space.definingIdealSheaf` assembles
-`AlgebraicGeometry.Space.definingIdealAt` — the ideal of a closed subspace on one étale scheme
-chart, which is a kernel of a map of rings of global sections — into a single *sheaf submodule*
-of `𝒪_X` on the small étale ringed site of `X`.  The two conditions a sheaf submodule has to
-satisfy are both consequences of `definingIdealAt` being the kernel of the structure map
-`i♯ : 𝒪_X ⟶ i_*𝒪_Z` of Stacks 03G8: stability under restriction is naturality of `i♯`, and
-locality of membership is separatedness of its target, a sheaf of rings, on a covering sieve.
-Before this the library had no ideal sheaf on an algebraic space at all, only the chartwise
-ideals; see the implementation notes of
-`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Spaces/ZeroScheme.lean`.
-
-Second, the map `Z ↦ 𝓘_Z` is injective and order-reversing, which is
-`AlgebraicGeometry.Space.definingIdealOrderEmbedding`.  Order-reversal is
-`AlgebraicGeometry.Space.definingIdealAt_antitone`.  Injectivity is the substance: it is proved
-by *recovering* `Z` from its ideal, through the chart-local membership criterion
-`AlgebraicGeometry.Space.mem_obj_iff_definingIdealAt_le`, which needs the chart to be affine.
-The affine charts are supplied by Stacks 03FX in the form
-`AlgebraicGeometry.IsAlgebraicSpace.exists_affine_coproduct_atlas`: a surjective étale chart
-whose underlying scheme is a coproduct of affines, each summand being itself an affine étale
-chart of `X`.  A point of `X` over a test object is pushed to that chart by
-`AlgebraicGeometry.Space.mem_obj_of_surjective_etale`, and then the test object is covered by
-the preimages of the summands — a Zariski covering, hence an fppf covering sieve by
-`AlgebraicGeometry.BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion` — on each of which the
-point factors through one affine summand.
-
-`AlgebraicGeometry.Space.le_of_forall_ker_le` is the same injectivity statement with the
-chartwise *ideal sheaves of schemes* in place of their ideals of global sections.  It holds at an
-arbitrary chart and needs no affine refinement, because `mem_obj_iff_ker_le` is stated for the
-ideal sheaf.
-
-Third, the *surjectivity* half is reduced to one chart and to schemes alone, by
-`AlgebraicGeometry.Space.exists_definingIdealSheaf_eq_of_isInvariantSubscheme`.  Given a
-surjective étale chart `φ : U ⟶ X` and a sheaf of ideals `J ⊆ 𝒪_U` on the *scheme* `U` which is
-invariant under the relation `R = U ×_X U`, the closed subscheme `V(J) ⊆ U` descends to a closed
-subspace of `X`: that is Stacks 03I2 for closed immersions, available here because effective
-descent of closed immersions along surjective étale morphisms is
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion`.  Its defining
-ideal is then computed at every étale chart `A` of `X` lying over `U`: the base change of the
-subspace along `A` is the pullback subscheme `V(m^{-1}J)`, because the two have the same functor
-of points — `AlgebraicGeometry.Space.preimage_invariantSubspace` and
-`AlgebraicGeometry.Space.subschemePoints_pullback` — and an immersed subscheme is determined by
-its functor of points.  So the defining ideal sheaf of the descended subspace is prescribed
-chartwise by `J`, and a sheaf of ideals of `𝒪_X` is pinned down by its sections over the affine
-charts lying over one surjective chart,
-`AlgebraicGeometry.Space.structureSubmodule_ext_of_forall_isAffine_hom`.
+A closed subspace `Z` of an algebraic space `X` is determined by its ideal sheaf `𝓘_Z ⊆ 𝒪_X` on the
+small étale site. An invariant ideal sheaf on a surjective étale chart of `X` defines a closed
+subspace.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.definingIdealSheaf` is the defining ideal of a closed subspace as a
-  sheaf submodule of `𝒪_X` on the small étale ringed site of `X`.
-* `AlgebraicGeometry.Space.definingIdealOrderEmbedding` is the inclusion-reversing order
-  embedding of the closed subspaces of `X` into those sheaf submodules.
+* `AlgebraicGeometry.Space.definingIdealSheaf`: the ideal sheaf `𝓘_Z`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.definingIdealAt_map` and
-  `AlgebraicGeometry.Space.mem_definingIdealAt_of_sieve` are the two conditions making the
-  chartwise defining ideals a sheaf submodule: stability under étale restriction, and locality
-  of membership.
-* `AlgebraicGeometry.Space.definingIdealSheaf_obj`: its sections over a chart are
-  `AlgebraicGeometry.Space.definingIdealAt`, so it is the defining ideal and not some other
-  ideal sheaf with the same formal properties.
-* `AlgebraicGeometry.Space.le_of_forall_definingIdealAt_le` and
-  `AlgebraicGeometry.Space.le_of_definingIdealSheaf_le`: **a closed subspace is recovered from
-  its defining ideal.** Testing the inclusion of ideals on the affine charts alone suffices.
-* `AlgebraicGeometry.Space.definingIdealSheaf_injective`: consequently `Z ↦ 𝓘_Z` is injective.
-* `AlgebraicGeometry.Space.structureSubmodule_ext_of_forall_isAffine` and
-  `AlgebraicGeometry.Space.structureSubmodule_ext_of_forall_isAffine_hom`: **a sheaf of ideals of
-  `𝒪_X` is determined by its sections over the affine étale charts**, and even over the affine
-  charts lying above one chart whose structure morphism is surjective.  Consequently
-  `AlgebraicGeometry.Space.definingIdealSheaf_eq_of_forall_isAffine`: agreement with `𝓘_Z` on the
-  affine charts is agreement.
-* `AlgebraicGeometry.Space.isClosedSubspace_invariantSubspace_subschemeι`: **an invariant sheaf
-  of ideals on a surjective étale chart cuts out a closed subspace of `X`.**
-* `AlgebraicGeometry.Space.definingIdealAt_invariantSubspace_subschemeι`: the defining ideal of
-  that closed subspace, at any chart lying over the given one, is the ideal of global functions
-  cut out by the pullback of the ideal sheaf.
-* `AlgebraicGeometry.Space.exists_definingIdealSheaf_eq_of_isInvariantSubscheme`: **the
-  surjectivity half of Stacks 03MB, reduced to one chart and to schemes alone.**
-
-## What is not proved here, and where it is proved
-
-The bijection of Stacks 03MB is not obtained in this file, which stops at the reduction of its
-surjectivity half to one chart.  It *is* obtained in this tree, in
-`MorphismsOfAlgebraicSpaces/Spaces/ClosedSubspaceFromQuasicoherentIdeal.lean`: the bijection
-is `AlgebraicGeometry.Space.toDual_definingIdealSheaf_bijective'` (line 340) and the order
-isomorphism together with its kernel formula is
-`AlgebraicGeometry.Space.closedSubspaceQuasicoherentIdealOrderIso` (line 358).  Both of the two
-statements this file leaves open are proved there or upstream of it.
-
-* **Quasi-coherence of the ideal sheaf.** `definingIdealSheaf` lands in the sheaf submodules of
-  `𝒪_X`, not in the quasi-coherent ones, so it is not by itself a map into the right-hand side of
-  Stacks 03MB.  What is unconditional here is that `𝓘_Z` satisfies the base change criterion,
-  `AlgebraicGeometry.Space.definingIdealSheaf_isCartesianOnAffineCharts`, and the passage from
-  that criterion to quasi-coherence is the unconditional
-  `AlgebraicGeometry.Space.isQuasicoherentOnSite_of_isCartesianOnAffineCharts`
-  (`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/CartesianRelations.lean:1170`);
-  the two compose to
-  `AlgebraicGeometry.Space.isQuasicoherentOnSite_definingIdealSheaf`
-  (`MorphismsOfAlgebraicSpaces/Spaces/ClosedSubspaceIdealQuasicoherent.lean:357`).  The
-  converse identification, quasi-coherent ⟹ cartesian on affine charts, is also available:
-  `AlgebraicGeometry.Space.isCartesianOnAffineCharts_of_isQuasicoherentOnSite`
-  (`DescentAndAlgebraicSpaces/Spaces/QuasicoherentCartesianOnAffineCharts.lean`), proved by
-  the descent argument of Stacks 0H04.  Nothing here is blocked on
-  Stacks 03DW, which is not an input to 03DX at all.
-* **Surjectivity is reduced here, and proved elsewhere.** What
-  `AlgebraicGeometry.Space.exists_definingIdealSheaf_eq_of_isInvariantSubscheme` still asks for
-  is the ideal sheaf `J ⊆ 𝒪_U` on the chart, together with its invariance and the chartwise
-  match with `𝓘`.  That construction is
-  `AlgebraicGeometry.Space.exists_idealSheafData_of_isCartesianOnAffineCharts`
-  (`library/AlgebraicSpaceTheory/AlgebraicSpaces/Spaces/IdealSheafDataFromCartesian.lean:533`), and
-  with it the
-  surjectivity half needs nothing but 03MB's own hypothesis:
-  `AlgebraicGeometry.Space.exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite`
-  (`MorphismsOfAlgebraicSpaces/Spaces/ClosedSubspaceFromQuasicoherentIdeal.lean:329`) takes
-  only `hN : N.toSheafOfModules.IsQuasicoherentOnSite`.  The construction takes `J` to be given
-  on an affine open `V ⊆ U` by the sections `𝓘(V)`, the open `V` being itself an affine étale
-  chart of `X` — this is `AlgebraicGeometry.Space.openChart` — and the compatibility
-  `AlgebraicGeometry.Scheme.IdealSheafData.map_ideal_basicOpen` demanded of an ideal sheaf, as
-  well as the invariance, are instances of the base change criterion
-  `AlgebraicGeometry.Space.IsCartesianOnAffineCharts`: for a morphism of affine étale charts the
-  sections of `𝓘` over the smaller are generated by those over the larger.  Carrying it out
-  needed the sections of the structure sheaf over `AlgebraicGeometry.Space.openChart` to be
-  transported to the sections over the open, which is the isomorphism
-  `AlgebraicGeometry.Scheme.Opens.topIso` and is not an equality.
-
-  Stacks' own route is different and is *not* what the reduction above follows.  Stacks forms the
-  vanishing subfunctor `Z(T) = {h : T ⟶ X ∣ h^*𝓘 ⟶ 𝒪_T` is zero`}` and cuts out its base change
-  along `φ : U ⟶ X` by the image of `φ^*𝓘 ⟶ 𝒪_U`; that needs a formula for the sections of
-  `AlgebraicGeometry.Space.modulePullback`, an abstract left adjoint which has none.  Going
-  through the invariant ideal sheaf on the chart avoids the module pullback altogether.
-
-  The invariance needs no formula for the sections of
-  `AlgebraicGeometry.Scheme.IdealSheafData.comap` along the two legs, which are étale rather than
-  open immersions, and the construction of the ideal sheaf uses no étale descent at all; this is
-  `AlgebraicGeometry.Space.exists_idealSheafData_of_isCartesianOnAffineCharts`.  What suffices is
-  the comap formula on an affine open lying over an affine open, which holds for *every* morphism
-  of schemes and is `DCAG.IdealSheaf.ideal_comap_appLE`.  The invariance then
-  falls out because both legs are morphisms of étale charts with the same composite to the space,
-  so a single sheaf of ideals on the relation is identified with both inverse images.
+* `AlgebraicGeometry.Space.definingIdealSheaf_injective`: `Z ↦ 𝓘_Z` is injective.
+* `AlgebraicGeometry.Space.definingIdealSheaf_antitone`,
+  `AlgebraicGeometry.Space.le_of_definingIdealSheaf_le`: `Z ⊆ W` if and only if `𝓘_W ⊆ 𝓘_Z`.
+* `AlgebraicGeometry.Space.structureSubmodule_ext_of_forall_isAffine`,
+  `AlgebraicGeometry.Space.structureSubmodule_ext_of_forall_isAffine_hom`: an ideal sheaf of `𝒪_X`
+  is determined by its sections over the affine étale charts, also over those above a fixed
+  surjective chart.
+* `AlgebraicGeometry.Space.exists_definingIdealSheaf_eq_of_isInvariantSubscheme`: an ideal sheaf
+  which comes from an invariant ideal sheaf on a surjective chart is the ideal sheaf of a closed
+  subspace.
 
 ## References
 
-* [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
 * [Stacks Project, Tag 03FX](https://stacks.math.columbia.edu/tag/03FX)
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 02YU](https://stacks.math.columbia.edu/tag/02YU)
 * [Stacks Project, Tag 03I2](https://stacks.math.columbia.edu/tag/03I2)
-* [Stacks Project, Tag 04JS](https://stacks.math.columbia.edu/tag/04JS)
 * [Stacks Project, Tag 03M0](https://stacks.math.columbia.edu/tag/03M0)
+* [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
+* [Stacks Project, Tag 04JS](https://stacks.math.columbia.edu/tag/04JS)
 -/
 
 @[expose] public section
@@ -184,11 +58,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Kernels of global functions and subobjects of schemes -/
-
-/-- Pulling a global regular function back further can only enlarge the ideal it is killed by:
-if a function on `Z` is killed by pullback along `q : Y ⟶ Z`, it is killed by pullback along
-any `r ≫ q`. -/
+/-- A global function which vanishes along `q` vanishes along `r ≫ q`. -/
 theorem ker_appTop_le_comp {X Y Z : Scheme.{u}} (r : X ⟶ Y) (q : Y ⟶ Z) :
     RingHom.ker q.appTop.hom ≤ RingHom.ker (r ≫ q).appTop.hom := by
   intro a ha
@@ -196,8 +66,7 @@ theorem ker_appTop_le_comp {X Y Z : Scheme.{u}} (r : X ⟶ Y) (q : Y ⟶ Z) :
   rw [Scheme.Hom.comp_appTop, CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply,
     RingHom.mem_ker.mp ha, map_zero]
 
-/-- **Two monomorphisms of schemes defining the same subobject kill the same global functions.**
-Each factors through the other, so `AlgebraicGeometry.ker_appTop_le_comp` applies both ways. -/
+/-- Two monomorphisms which define the same subobject have the same kernel on global functions. -/
 theorem ker_appTop_eq_of_subobject_mk_eq {X Y Z : Scheme.{u}} (p : X ⟶ Z) (q : Y ⟶ Z)
     [Mono p] [Mono q] (h : Subobject.mk p = Subobject.mk q) :
     RingHom.ker p.appTop.hom = RingHom.ker q.appTop.hom := by
@@ -209,12 +78,8 @@ theorem ker_appTop_eq_of_subobject_mk_eq {X Y Z : Scheme.{u}} (p : X ⟶ Z) (q :
 
 namespace Scheme.IdealSheafData
 
-/-- **The closed subscheme cut out by an ideal sheaf pulls back to the one cut out by the
-pulled-back ideal sheaf**, as subobjects.  This is
-`AlgebraicGeometry.Scheme.IdealSheafData.comapIso` read in the subobject lattice; the same
-computation appears inside the proof of
-`AlgebraicGeometry.Scheme.IdealSheafData.pullback_subobject_eq_of_support_comap_eq`, where it is
-not available separately. -/
+/-- The closed subscheme of an ideal sheaf pulls back to the closed subscheme of the inverse image
+ideal sheaf. -/
 theorem pullback_subobject_mk_subschemeι {U R : Scheme.{u}} (I : U.IdealSheafData)
     (g : R ⟶ U) :
     (Subobject.pullback g).obj (Subobject.mk I.subschemeι) =
@@ -238,11 +103,8 @@ namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The chartwise defining ideals form a sheaf submodule of the structure sheaf -/
-
-/-- A regular function on an étale chart of `X` lies in the defining ideal of a closed subspace
-`Z` exactly when the structure map of the inclusion of `Z` kills it.  This is the definition of
-`AlgebraicGeometry.Space.definingIdealAt` unfolded. -/
+/-- A function on an étale chart lies in the ideal of `Z` if and only if its image in `i_*𝒪_Z` is
+zero. -/
 theorem mem_definingIdealAt_iff (X : AlgebraicSpaces B S hS)
     (Z : ClosedSubspaces B S hS X.1) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (a : ToType ((structureRingSheaf B S hS X).obj.obj U)) :
@@ -251,31 +113,17 @@ theorem mem_definingIdealAt_iff (X : AlgebraicSpaces B S hS)
         (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X)).hom.app U).hom a = 0 :=
   RingHom.mem_ker
 
-/-- The structure map of Stacks 03G8 commutes with étale restriction, read on sections. -/
-theorem structureSharp_app_apply_map (X Y : AlgebraicSpaces B S hS) (f : X ⟶ Y)
-    {U V : (SmallEtale B S hS Y.1)ᵒᵖ} (g : U ⟶ V)
-    (a : ToType ((structureRingSheaf B S hS Y).obj.obj U)) :
-    ((structureSharp B S hS f).hom.app V).hom
-        (((structureRingSheaf B S hS Y).obj.map g).hom a) =
-      ((structureRingSheafDirectImage B S hS f).obj.map g).hom
-        (((structureSharp B S hS f).hom.app U).hom a) :=
-  ConcreteCategory.congr_hom ((structureSharp B S hS f).hom.naturality g) a
-
-/-- **The defining ideals are stable under étale restriction.** The restriction of a regular
-function in the defining ideal of a closed subspace at one étale chart lies in its defining
-ideal at any smaller chart. -/
+/-- The ideals of a closed subspace are stable under restriction. -/
 theorem definingIdealAt_map (X : AlgebraicSpaces B S hS)
     (Z : ClosedSubspaces B S hS X.1) {U V : (SmallEtale B S hS X.1)ᵒᵖ} (f : U ⟶ V)
     (a : ToType ((structureRingSheaf B S hS X).obj.obj U))
     (ha : a ∈ definingIdealAt B S hS X Z U) :
     ((structureRingSheaf B S hS X).obj.map f).hom a ∈ definingIdealAt B S hS X Z V := by
   rw [mem_definingIdealAt_iff] at ha ⊢
-  rw [structureSharp_app_apply_map, ha, map_zero]
+  exact (NatTrans.naturality_apply (structureSharp B S hS _).hom f a).trans (by rw [ha, map_zero])
 
-/-- **Membership in the defining ideal of a closed subspace is local on the small étale site.**
-A regular function on an étale chart whose restriction along every arrow of a covering sieve
-lies in the defining ideal already lies in it: the direct image of the structure sheaf of the
-subspace is a sheaf, hence separated. -/
+/-- A function which lies in the ideal of a closed subspace along every arrow of a covering sieve
+lies in the ideal. -/
 theorem mem_definingIdealAt_of_sieve (X : AlgebraicSpaces B S hS)
     (Z : ClosedSubspaces B S hS X.1) (U : (SmallEtale B S hS X.1)ᵒᵖ)
     (s : ToType ((structureRingSheaf B S hS X).obj.obj U))
@@ -290,43 +138,33 @@ theorem mem_definingIdealAt_of_sieve (X : AlgebraicSpaces B S hS)
     U.unop T hT _ 0 ?_
   intro V m hm
   have key := (mem_definingIdealAt_iff B S hS X Z (op V) _).1 (h V m hm)
-  rw [structureSharp_app_apply_map B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) X
-    (ObjectProperty.homMk Z.1.ι) m.op s] at key
+  replace key := (NatTrans.naturality_apply (structureSharp B S hS _).hom m.op s).symm.trans key
   exact key.trans (map_zero _).symm
 
-/-- **The defining ideal sheaf of a closed subspace.** The ideals
-`AlgebraicGeometry.Space.definingIdealAt` of a closed subspace `Z ⊆ X`, taken at every étale
-scheme chart of `X`, are the sections of a sheaf submodule of the structure sheaf `𝒪_X` on the
-small étale ringed site of `X`.  This is the ideal sheaf `𝓘_Z ⊆ 𝒪_X` of Stacks 03MB.
-
-Quasi-coherence of `𝓘_Z` is *not* asserted; see the section "What is not proved" of the module
-documentation. -/
+/-- **Stacks 03MB.** The ideal sheaf `𝓘_Z ⊆ 𝒪_X` of a closed subspace `Z` of `X`, on the small étale
+site of `X`. -/
 noncomputable def definingIdealSheaf (X : AlgebraicSpaces B S hS)
     (Z : ClosedSubspaces B S hS X.1) :
     (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule where
   obj U := definingIdealAt B S hS X Z U
   map f a ha := definingIdealAt_map B S hS X Z f a ha
   isSheaf {U} s hs :=
-    mem_definingIdealAt_of_sieve B S hS X Z U s _ hs fun _ _ hm => hm
+    mem_definingIdealAt_of_sieve B S hS X Z U s _ hs fun _ _ hm ↦ hm
 
-/-- The sections of the defining ideal sheaf over an étale chart are the defining ideal at that
-chart. -/
+/-- The sections of `𝓘_Z` over an étale chart are the ideal of `Z` at the chart. -/
 theorem definingIdealSheaf_obj (X : AlgebraicSpaces B S hS)
     (Z : ClosedSubspaces B S hS X.1) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
     (definingIdealSheaf B S hS X Z).obj U = definingIdealAt B S hS X Z U :=
   rfl
 
-/-- **Stacks 03MB, the inclusion-reversal, at the level of ideal sheaves.** A smaller closed
-subspace has a larger defining ideal sheaf. -/
+/-- If `Z ⊆ W`, then `𝓘_W ⊆ 𝓘_Z`. -/
 theorem definingIdealSheaf_antitone (X : AlgebraicSpaces B S hS)
     (Z W : ClosedSubspaces B S hS X.1) (hZW : Z.1 ≤ W.1) :
     definingIdealSheaf B S hS X W ≤ definingIdealSheaf B S hS X Z :=
-  fun U => definingIdealAt_antitone B S hS X Z W hZW U.unop
+  fun U ↦ definingIdealAt_antitone B S hS X Z W hZW U.unop
 
-/-! ### A closed subspace is determined by its defining ideal -/
-
-/-- A point `x` of `X`, restricted to the base change of the étale chart `f` along `x`, is the
-image under `f` of the first projection of the base change. -/
+/-- The restriction of a point `x` of `X` to its base change along an étale chart `f` is the image
+under `f` of the projection to the chart. -/
 private theorem map_snd_eq_app_fst' (X : AlgebraicSpaces B S hS) {UX : BigFppfOver B S hS}
     {f : yoneda.obj UX ⟶ X.1}
     (hfE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -340,16 +178,8 @@ private theorem map_snd_eq_app_fst' (X : AlgebraicSpaces B S hS) {UX : BigFppfOv
   rw [← yonedaEquiv_yoneda_map_comp B S hS f (hfE.rep.fst' τ), hw, ← yonedaEquiv_naturality, hτ,
     Equiv.apply_symm_apply]
 
-/-- **Stacks 03MB, injectivity: a closed subspace is recovered from its defining ideal.** If the
-defining ideal of `W` is contained in that of `Z` at every *affine* étale scheme chart of `X`,
-then `Z ⊆ W`.
-
-Affine charts suffice because the affine étale charts of `X` cover it: Stacks 03FX supplies a
-surjective étale chart whose underlying scheme is a coproduct of affines, each summand being an
-affine étale chart.  A point of `X` is pushed onto that chart, and the test object carrying it is
-then covered by the preimages of the summands, on each of which the point factors through a
-single affine chart.  Over an affine chart the defining ideal determines membership, by
-`AlgebraicGeometry.Space.mem_obj_iff_definingIdealAt_le`. -/
+/-- **Stacks 03MB**, injectivity. If the ideal of `W` lies in the ideal of `Z` at every affine étale
+chart of `X`, then `Z ⊆ W`. -/
 theorem le_of_forall_definingIdealAt_le (X : AlgebraicSpaces B S hS)
     (Z W : ClosedSubspaces B S hS X.1)
     (h : ∀ U : SmallEtale B S hS X.1,
@@ -363,78 +193,37 @@ theorem le_of_forall_definingIdealAt_le (X : AlgebraicSpaces B S hS)
   set τ : yoneda.obj T.unop ⟶ X.1 := yonedaEquiv.symm x with hτ
   refine mem_obj_of_surjective_etale B S hS X.2.isSheaf W.1 W.2.1.isSheaf
     (hfE.rep.snd τ) (hfS.property_snd τ) (hfE.property_snd τ) _ ?_
-  have hval := map_snd_eq_app_fst' B S hS X hfE x τ hτ
-  -- the preimages of the affine summands cover the base-changed test object
-  choose c ic hicoi hicrange _hicuniv using fun i : I =>
-    exists_restrict_bigFppfOver (hfE.rep.pullback τ)
-      (((BigFppfOver.toScheme B S hS).map (hfE.rep.fst' τ)) ⁻¹ᵁ
-        ((BigFppfOver.toScheme B S hS).map (j i)).opensRange)
-  have hsieve : Sieve.ofArrows c ic ∈ BigFppfOver.topology B S hS (hfE.rep.pullback τ) := by
-    refine BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion B S hS ic hicoi fun y => ?_
-    obtain ⟨i, hi⟩ := hjcov (((BigFppfOver.toScheme B S hS).map (hfE.rep.fst' τ)).base y)
-    exact ⟨i, by rw [hicrange i]; exact hi⟩
-  refine mem_obj_of_sieve_le B S hS X.2.isSheaf W.1 W.2.1.isSheaf _ _ hsieve ?_
-  rintro V m ⟨b, a, p, ⟨i⟩, rfl⟩
-  -- the affine étale chart cut out by the `i`-th summand
-  set U : SmallEtale B S hS X.1 :=
-    ⟨CostructuredArrow.mk (yoneda.map (j i) ≫ f), hietale i⟩
-  have hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := haff i
-  -- over `V` the point factors through that chart
-  have hsub : Set.range ((BigFppfOver.toScheme B S hS).map
-      ((a ≫ ic i) ≫ hfE.rep.fst' τ)) ⊆
-      Set.range ((BigFppfOver.toScheme B S hS).map (j i)) := by
-    rintro _ ⟨z, rfl⟩
-    rw [Functor.map_comp, Scheme.Hom.comp_apply]
-    have hz : ((BigFppfOver.toScheme B S hS).map (a ≫ ic i)).base z ∈
-        Set.range ((BigFppfOver.toScheme B S hS).map (ic i)) := by
-      rw [Functor.map_comp, Scheme.Hom.comp_apply]
-      exact ⟨_, rfl⟩
-    rw [hicrange i] at hz
-    exact hz
-  obtain ⟨ψ, hψ⟩ : ∃ ψ : V ⟶ Ya i, ψ ≫ j i = (a ≫ ic i) ≫ hfE.rep.fst' τ := by
-    have := hjoi i
-    set χ := _root_.AlgebraicGeometry.IsOpenImmersion.lift
-      ((BigFppfOver.toScheme B S hS).map (j i))
-      ((BigFppfOver.toScheme B S hS).map ((a ≫ ic i) ≫ hfE.rep.fst' τ)) hsub
-    have hχ : χ ≫ (BigFppfOver.toScheme B S hS).map (j i) =
-        (BigFppfOver.toScheme B S hS).map ((a ≫ ic i) ≫ hfE.rep.fst' τ) :=
-      _root_.AlgebraicGeometry.IsOpenImmersion.lift_fac _ _ _
-    obtain ⟨φ, hφ⟩ := BigFppfOver.exists_hom_of_comp_eq B S hS χ (by
-      rw [← BigFppfOver.toScheme_map_comp_hom (j i), ← Category.assoc, hχ,
-        BigFppfOver.toScheme_map_comp_hom])
-    exact ⟨φ, (BigFppfOver.toScheme B S hS).map_injective (by
-      rw [Functor.map_comp, hφ, hχ])⟩
-  have hpoint : X.1.map (a ≫ ic i).op (X.1.map (hfE.rep.snd τ).op x) =
-      U.1.hom.app (op V) ψ := by
-    rw [hval, ← NatTrans.naturality_apply]
-    change f.app (op V) ((a ≫ ic i) ≫ hfE.rep.fst' τ) = _
+  refine mem_obj_of_sieve_le B S hS X.2.isSheaf W.1 W.2.1.isSheaf _ _
+    ((BigFppfOver.topology B S hS).pullback_stable (hfE.rep.fst' τ)
+      (BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion B S hS j hjoi hjcov)) ?_
+  rintro V m ⟨_, ψ, _, ⟨i⟩, hψ⟩
+  let U : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk (yoneda.map (j i) ≫ f), hietale i⟩
+  have hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := haff i
+  have hpoint : X.1.map m.op (X.1.map (hfE.rep.snd τ).op x) = U.1.hom.app (op V) ψ := by
+    rw [map_snd_eq_app_fst' B S hS X hfE x τ hτ, ← NatTrans.naturality_apply]
+    change f.app (op V) (m ≫ hfE.rep.fst' τ) = _
     rw [← hψ]
     exact (NatTrans.comp_app_apply (yoneda.map (j i)) f (op V) ψ).symm
   rw [hpoint, mem_obj_iff_definingIdealAt_le (hS := hS)]
-  refine (h U hUaff).trans ?_
+  refine (h U hU).trans ?_
   rw [← mem_obj_iff_definingIdealAt_le (hS := hS), ← hpoint]
-  exact Z.1.map (a ≫ ic i).op (Z.1.map (hfE.rep.snd τ).op hx)
+  exact Z.1.map m.op (Z.1.map (hfE.rep.snd τ).op hx)
 
-/-- **Stacks 03MB, injectivity.** An inclusion of defining ideal sheaves comes from the reverse
-inclusion of closed subspaces. -/
+/-- **Stacks 03MB.** If `𝓘_W ⊆ 𝓘_Z`, then `Z ⊆ W`. -/
 theorem le_of_definingIdealSheaf_le (X : AlgebraicSpaces B S hS)
     (Z W : ClosedSubspaces B S hS X.1)
     (h : definingIdealSheaf B S hS X W ≤ definingIdealSheaf B S hS X Z) :
     Z.1 ≤ W.1 :=
-  le_of_forall_definingIdealAt_le B S hS X Z W fun U _ => h (op U)
+  le_of_forall_definingIdealAt_le B S hS X Z W fun U _ ↦ h (op U)
 
-/-- **Stacks 03MB, injectivity.** Distinct closed subspaces have distinct defining ideal
-sheaves. -/
+/-- **Stacks 03MB**, injectivity. The map `Z ↦ 𝓘_Z` is injective. -/
 theorem definingIdealSheaf_injective (X : AlgebraicSpaces B S hS) :
-    Function.Injective (definingIdealSheaf B S hS X) := fun Z W hZW =>
+    Function.Injective (definingIdealSheaf B S hS X) := fun Z W hZW ↦
   Subtype.ext (le_antisymm
     (le_of_definingIdealSheaf_le B S hS X Z W hZW.ge)
     (le_of_definingIdealSheaf_le B S hS X W Z hZW.le))
 
-/-! ### A sheaf of ideals of `𝒪_X` is determined on the affine charts -/
-
-/-- A section of `𝒪_X` whose restriction along `a` lies in a sheaf submodule `N` has all its
-further restrictions along `l ≫ a` in `N`. -/
+/-- A section of `𝒪_X` whose restriction along `a` lies in `N` restricts into `N` along `l ≫ a`. -/
 private theorem unit_map_comp_mem_submodule (X : AlgebraicSpaces B S hS)
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     {V Y A : SmallEtale B S hS X.1} (s : ToType ((structureRingSheaf B S hS X).obj.obj (op V)))
@@ -443,15 +232,7 @@ private theorem unit_map_comp_mem_submodule (X : AlgebraicSpaces B S hS)
     (SheafOfModules.unit (structureRingSheaf B S hS X)).val.map (l ≫ a).op s ∈ N.obj (op Y) :=
   N.map (X := op A) (Y := op Y) l.op h
 
-/-- **A sheaf submodule of `𝒪_X` is contained in another as soon as it is on every affine étale
-chart.**
-
-The affine étale charts of an algebraic space are a dense subsite of its small étale site,
-Stacks 04JS in the form `AlgebraicGeometry.Space.AffineEtale.inclusion_isSpecialCocontinuous`,
-so every étale chart `W` carries a covering sieve each of whose arrows *factors* through an
-affine étale chart.  A section over `W` of the smaller submodule restricts, along such a
-factorisation, through a section over an affine chart, where the hypothesis applies; locality
-of membership in the larger submodule then puts the section itself in it. -/
+/-- An inclusion of ideal sheaves of `𝒪_X` may be checked on the affine étale charts. -/
 theorem structureSubmodule_le_of_forall_isAffine (X : AlgebraicSpaces B S hS)
     (N₁ N₂ : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (h : ∀ A : SmallEtale B S hS X.1,
@@ -468,9 +249,7 @@ theorem structureSubmodule_le_of_forall_isAffine (X : AlgebraicSpaces B S hS)
   rintro Y f ⟨A, l, m, ⟨rfl⟩⟩
   exact unit_map_comp_mem_submodule B S hS X N₂ s m l (h _ A.property (N₁.map m.op hs))
 
-/-- **A sheaf submodule of `𝒪_X` is determined by its sections over the affine étale charts.**
-Two sheaves of ideals of the structure sheaf of an algebraic space which agree on every étale
-chart whose underlying scheme is affine are equal. -/
+/-- Two ideal sheaves of `𝒪_X` which agree on the affine étale charts are equal. -/
 theorem structureSubmodule_ext_of_forall_isAffine (X : AlgebraicSpaces B S hS)
     (N₁ N₂ : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (h : ∀ A : SmallEtale B S hS X.1,
@@ -478,22 +257,11 @@ theorem structureSubmodule_ext_of_forall_isAffine (X : AlgebraicSpaces B S hS)
       N₁.obj (op A) = N₂.obj (op A)) :
     N₁ = N₂ :=
   le_antisymm
-    (structureSubmodule_le_of_forall_isAffine B S hS X N₁ N₂ fun A hA => (h A hA).le)
-    (structureSubmodule_le_of_forall_isAffine B S hS X N₂ N₁ fun A hA => (h A hA).ge)
+    (structureSubmodule_le_of_forall_isAffine B S hS X N₁ N₂ fun A hA ↦ (h A hA).le)
+    (structureSubmodule_le_of_forall_isAffine B S hS X N₂ N₁ fun A hA ↦ (h A hA).ge)
 
-/-! ### Closed subspaces from an invariant sheaf of ideals on a chart -/
-
-/-- **A sheaf of ideals of `𝒪_X` is determined on the affine charts lying over a fixed
-surjective chart.** If `Uc` is an étale chart of `X` whose structure morphism is surjective on
-points, then two sheaf submodules of `𝒪_X` which agree over every *affine* étale chart admitting
-a morphism to `Uc` are already in the same inclusion relation everywhere.
-
-Two coverings are composed.  Every chart `W` is covered by the single chart `W ×_X Uc`, which
-lies over `Uc`, by Stacks 03M0's geometric input
-`AlgebraicGeometry.Space.SmallEtale.coversTop_of_isSurjective`; and that chart is in turn covered
-by arrows factoring through affine charts over it, by the dense-subsite property of the affine
-étale charts, Stacks 04JS.  An affine chart over `W ×_X Uc` lies over `Uc`, so the hypothesis
-applies to it. -/
+/-- Let `Uc` be a surjective étale chart of `X`. An inclusion of ideal sheaves of `𝒪_X` may be
+checked on the affine étale charts over `Uc`. -/
 theorem structureSubmodule_le_of_forall_isAffine_hom (X : AlgebraicSpaces B S hS)
     (Uc : SmallEtale B S hS X.1) (hsurj : IsSurjective B S hS Uc.1.hom)
     (N₁ N₂ : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
@@ -517,8 +285,8 @@ theorem structureSubmodule_le_of_forall_isAffine_hom (X : AlgebraicSpaces B S hS
   exact unit_map_comp_mem_submodule B S hS X N₂ s (k ≫ f) l
     (h _ A.property (k ≫ m) (N₁.map (k ≫ f).op hs))
 
-/-- **A sheaf of ideals of `𝒪_X` is determined by its sections over the affine charts lying over
-a fixed surjective chart.** -/
+/-- Let `Uc` be a surjective étale chart of `X`. Two ideal sheaves of `𝒪_X` which agree on the
+affine étale charts over `Uc` are equal. -/
 theorem structureSubmodule_ext_of_forall_isAffine_hom (X : AlgebraicSpaces B S hS)
     (Uc : SmallEtale B S hS X.1) (hsurj : IsSurjective B S hS Uc.1.hom)
     (N₁ N₂ : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
@@ -528,24 +296,23 @@ theorem structureSubmodule_ext_of_forall_isAffine_hom (X : AlgebraicSpaces B S h
     N₁ = N₂ :=
   le_antisymm
     (structureSubmodule_le_of_forall_isAffine_hom B S hS X Uc hsurj N₁ N₂
-      fun A hA m => (h A hA m).le)
+      fun A hA m ↦ (h A hA m).le)
     (structureSubmodule_le_of_forall_isAffine_hom B S hS X Uc hsurj N₂ N₁
-      fun A hA m => (h A hA m).ge)
+      fun A hA m ↦ (h A hA m).ge)
 
-/-- The arrow of the subobject of `U` cut out by an ideal sheaf is a closed immersion. -/
+/-- The arrow of the subobject defined by an ideal sheaf is a closed immersion. -/
 private theorem isClosedImmersion_mk_subschemeι_arrow {U : Scheme.{u}} (I : U.IdealSheafData) :
     _root_.AlgebraicGeometry.IsClosedImmersion (Subobject.mk I.subschemeι).arrow := by
   rw [← Subobject.underlyingIso_hom_comp_eq_mk]
   infer_instance
 
-/-- **The functor of points of a subscheme of a chart pulls back to the functor of points of
-the pulled-back subscheme.** -/
+/-- The points of the inverse image of a subscheme are the preimage of its points. -/
 theorem subschemePoints_pullback {U A : BigFppfOver B S hS} (g : A ⟶ U)
     (Z : Subobject ((BigFppfOver.toScheme B S hS).obj U)) :
     subschemePoints B S hS
         ((Subobject.pullback ((BigFppfOver.toScheme B S hS).map g)).obj Z) =
       (subschemePoints B S hS Z).preimage (yoneda.map g) := by
-  refine le_antisymm (fun T f hf => ?_) (fun T f hf => ?_)
+  refine le_antisymm (fun T f hf ↦ ?_) (fun T f hf ↦ ?_)
   · have h := (mem_subschemePoints_iff B S hS (Z := (Subobject.pullback
       ((BigFppfOver.toScheme B S hS).map g)).obj Z) f).1 hf
     rw [Limits.pullback_factors_iff, ← Functor.map_comp] at h
@@ -566,11 +333,8 @@ variable (X : AlgebraicSpaces B S hS) {U : BigFppfOver B S hS} {φ : yoneda.obj 
     (J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData)
 
 include hs he in
-/-- **An invariant sheaf of ideals on a surjective étale chart cuts out a closed subspace.**
-The subspace is `AlgebraicGeometry.Space.invariantSubspace` of the closed subscheme of the
-chart that the ideal sheaf defines; closedness is Stacks 03I2 for closed immersions, whose
-effective-descent hypothesis is
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion`. -/
+/-- **Stacks 03I2**, for closed immersions. An invariant ideal sheaf on a surjective étale chart of
+`X` defines a closed subspace of `X`. -/
 theorem isClosedSubspace_invariantSubspace_subschemeι
     (hinv : IsInvariantSubscheme B S hS hs (Subobject.mk J.subschemeι)) :
     IsClosedSubspace B S hS (invariantSubspace B S hS φ (Subobject.mk J.subschemeι)) := by
@@ -580,16 +344,9 @@ theorem isClosedSubspace_invariantSubspace_subschemeι
     inferInstance hci hinv
 
 include hs he in
-/-- **The defining ideal of the closed subspace cut out by an invariant ideal sheaf, on a chart
-lying over the given one.** For an étale chart `A` of `X` with a morphism `m : A ⟶ Uc` to the
-chart carrying the ideal sheaf `J`, the defining ideal of the closed subspace at `A` is the
-ideal of global functions on `A` cut out by the pullback `m^{-1}J` — that is, the kernel of
-`Γ(A) ⟶ Γ(V(m^{-1}J))`.
-
-No affineness is needed.  The proof identifies the base change of the subspace along `A` with
-the pullback subscheme: its functor of points is the preimage of the functor of points of
-`V(J)`, by `AlgebraicGeometry.Space.preimage_invariantSubspace` and the fact that `A ⟶ X`
-factors through the chart, and an immersed subscheme is determined by its functor of points. -/
+/-- Let `J` be an invariant ideal sheaf on a surjective étale chart of `X`. At a chart `A` over the
+given one, the ideal of the closed subspace of `J` consists of the functions which vanish on the
+closed subscheme of the inverse image of `J`. -/
 theorem definingIdealAt_invariantSubspace_subschemeι
     (hinv : IsInvariantSubscheme B S hS hs (Subobject.mk J.subschemeι))
     (hZ : IsClosedSubspace B S hS
@@ -602,53 +359,26 @@ theorem definingIdealAt_invariantSubspace_subschemeι
         ((SmallEtale.toOver B S hS X.1).map m))).subschemeι.appTop).hom := by
   have hw : yoneda.map ((SmallEtale.toOver B S hS X.1).map m) ≫ φ = A.1.hom :=
     CostructuredArrow.w m.1
-  have hci : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom)) :=
-    hZ.2.property A.1.hom _ _ (hZ.2.rep.isPullback A.1.hom)
-  have hmono : Mono ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom)) :=
-    inferInstance
-  have hpres : (Subobject.underlyingIso ((BigFppfOver.toScheme B S hS).map
-        (hZ.2.rep.snd A.1.hom))).symm.hom ≫
-      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom))).arrow =
-      (BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom) :=
-    Subobject.underlyingIso_arrow _
-  have himmp : _root_.AlgebraicGeometry.IsImmersion
-      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom))).arrow := by
-    rw [← Subobject.underlyingIso_hom_comp_eq_mk
-      ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom))]
+  let p := (BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom)
+  have hp : _root_.AlgebraicGeometry.IsClosedImmersion p := hZ.2.property_snd A.1.hom
+  have hp' : _root_.AlgebraicGeometry.IsImmersion (Subobject.mk p).arrow := by
+    rw [← Subobject.underlyingIso_hom_comp_eq_mk p]
     infer_instance
-  have hsp : subschemePoints B S hS
-      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom))) =
-      subschemePoints B S hS ((Subobject.pullback ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS X.1).map m))).obj (Subobject.mk J.subschemeι)) := by
-    rw [subschemePoints_eq_range B S hS _ _ hpres,
-      range_yoneda_snd_eq_preimage B S hS A.1.hom hZ.2.rep, ← hw,
-      Subfunctor.preimage_comp, preimage_invariantSubspace B S hS hs _ hinv,
-      subschemePoints_pullback]
-  have hqci := isClosedImmersion_mk_subschemeι_arrow (J.comap ((BigFppfOver.toScheme B S hS).map
+  have hJ := isClosedImmersion_mk_subschemeι_arrow (J.comap ((BigFppfOver.toScheme B S hS).map
     ((SmallEtale.toOver B S hS X.1).map m)))
-  have hobj : Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom)) =
-      Subobject.mk (J.comap ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS X.1).map m))).subschemeι := by
-    rw [← Scheme.IdealSheafData.pullback_subobject_mk_subschemeι]
-    refine subschemePoints_injective B S hS himmp ?_ hsp
-    rw [Scheme.IdealSheafData.pullback_subobject_mk_subschemeι]
-    exact inferInstance
   rw [definingIdealAt_eq_ker, Scheme.Γ_map_op]
-  exact ker_appTop_eq_of_subobject_mk_eq _ _ hobj
+  refine ker_appTop_eq_of_subobject_mk_eq _ _
+    (subschemePoints_injective B S hS hp' inferInstance ?_)
+  rw [subschemePoints_eq_range B S hS _ (Subobject.underlyingIso p).symm
+      (Subobject.underlyingIso_arrow p),
+    range_yoneda_snd_eq_preimage B S hS A.1.hom hZ.2.rep, ← hw, Subfunctor.preimage_comp,
+    preimage_invariantSubspace B S hS hs _ hinv,
+    ← Scheme.IdealSheafData.pullback_subobject_mk_subschemeι, subschemePoints_pullback]
 
 include hs he in
-/-- **The surjectivity half of Stacks 03MB, reduced to one chart.** Let `φ : U ⟶ X` be a
-surjective étale chart of an algebraic space `X` and let `J ⊆ 𝒪_U` be a sheaf of ideals on the
-*scheme* `U`, invariant under the relation `R = U ×_X U`.  If, over every étale chart `A` of `X`
-lying over `U`, the ideal of global functions cut out by the pullback of `J` is the given sheaf
-of ideals `I ⊆ 𝒪_X` at `A`, then `I` is the defining ideal sheaf of a closed subspace of `X`.
-
-This is the surjectivity half of the correspondence of Stacks 03MB — the hypothesis `hr` of
-`AlgebraicGeometry.Space.closedSubspaceIdealOrderIso` — reduced to a statement
-about one chart and about schemes only: the closed subspace, the descent of the closed immersion
-along the chart, and the passage from the charts over `U` to all charts are all discharged here.
-What it does **not** do is construct `J` from `I`; see the module documentation. -/
+/-- Let `J` be an invariant ideal sheaf on a surjective étale chart `U` of `X`. If the sections of
+`I ⊆ 𝒪_X` over every affine étale chart over `U` are the functions which vanish on the closed
+subscheme of the inverse image of `J`, then `I` is the ideal sheaf of a closed subspace of `X`. -/
 theorem exists_definingIdealSheaf_eq_of_isInvariantSubscheme
     (hinv : IsInvariantSubscheme B S hS hs (Subobject.mk J.subschemeι))
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
@@ -663,7 +393,7 @@ theorem exists_definingIdealSheaf_eq_of_isInvariantSubscheme
   refine structureSubmodule_ext_of_forall_isAffine_hom B S hS X
     (⟨CostructuredArrow.mk φ, he⟩ : SmallEtale B S hS X.1)
     ((presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U φ).1 hs) _ I
-    fun A hA m => ?_
+    fun A hA m ↦ ?_
   exact (definingIdealAt_invariantSubspace_subschemeι B S hS X hs he J hinv hZ A m).trans
     (hmatch A hA m)
 

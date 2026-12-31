@@ -6,10 +6,31 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FormalFunctionsGeometricStalk
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportTriangulated
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.AnnihilatedByIdealPower
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CokernelCartesian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedPushforwardEtaleRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedModules
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationSquareStep
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPushforwardCoherentProperSupport
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EulerCharacteristic.Defs
-public import Preliminaries.MoreOnAlgebra.Spaces.Perfect.PerfectDirectImageChart
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.Noetherian.CoherentHomology
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentAffineSituation
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.GlobalSmulFunctoriality
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorUnitIsoLeftNaturality
+public import Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposId
+public import Preliminaries.SheavesOnSpaces.RingedSpace.Thickening
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjMapDomain.EventualBijective
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentFiniteProduct
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageUniformBound
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperHigherDirectImageCoherent
@@ -61,8 +82,6 @@ namespace DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W X Y : AlgebraicSpaces B S hS}
 
@@ -268,9 +287,9 @@ theorem exists_isCoherent_forall_homology_push_iso (hX : IsNoetherianSpace X) {f
       ∀ q : ℤ, q < 0 → IsZero ((DerivedCategory.homologyFunctor _ q).obj
         ((push f).obj ((DerivedCategory.singleFunctor _ 0).obj G))) := by
   have hY : IsNoetherianSpace Y :=
-    AlgebraicGeometry.Space.isNoetherian_of_isProper B.contains_terminal Y.2 X.2 hX f.hom hf
+    AlgebraicGeometry.Space.isNoetherian_of_isProper Y.2 X.2 hX f.hom hf
   have hW : IsNoetherianSpace W := AlgebraicGeometry.Space.isNoetherian_of_isProper
-    B.contains_terminal W.2 X.2 hX i.hom (isProper_of_isClosedImmersion B S hS W.2 X.2 i.hom hi)
+    W.2 X.2 hX i.hom (isProper_of_isClosedImmersion B S hS W.2 X.2 i.hom hi)
   -- the fibre over `η` is a fibre of the base change of `f` to `W`
   obtain ⟨t, ht, hs, htm⟩ := exists_hom_comp_eq_of_isClosedImmersion hW hi hr
   let s : Representative W := ofHom t

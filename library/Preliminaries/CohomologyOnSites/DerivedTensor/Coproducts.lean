@@ -2,10 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/Coproducts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.Injectives.KInjective.Enlargement
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
 public import Preliminaries.DerivedCategories.DerivedCategory.Coproducts
 public import Preliminaries.Injectives.DerivedCategory.ProductsAndCoproducts
@@ -48,7 +57,8 @@ Second, the K-flat comparison of [Stacks, Tag 06YU] — the field `comparisonLef
 the only one — is natural in the right-hand complex, so it assembles into an isomorphism of
 functors `Q ⋙ (Q(K) ⊗^𝐋_𝒪 -) ≅ Tot(K ⊗_𝒪 -) ⋙ Q`. Since `Q` preserves direct sums
 ([Stacks, Tag 07D9]) and is essentially surjective,
-`preservesColimitsOfShape_discrete_of_essSurj_comp` transfers the property from the right-hand side
+`CategoryTheory.Limits.preservesColimitsOfShape_discrete_of_essSurj_comp` transfers the property
+from the right-hand side
 to `Q(K) ⊗^𝐋_𝒪 -`.
 
 Third, an arbitrary object of `D(Mod(𝒪))` is isomorphic to `Q(K)` for a K-flat `K`, by the
@@ -183,7 +193,7 @@ theorem preservesColimitsOfShape_discrete_tensor_obj_Q (I : Type u)
   have hfac : PreservesColimitsOfShape (Discrete I)
       (DerivedCategory.Q ⋙ T.tensor.obj (DerivedCategory.Q.obj K)) :=
     preservesColimitsOfShape_of_natIso (comparisonLeftFac R T K hK).symm
-  exact preservesColimitsOfShape_discrete_of_essSurj_comp
+  exact CategoryTheory.Limits.preservesColimitsOfShape_discrete_of_essSurj_comp
     (DerivedCategory.Q (C := Modules R)) (T.tensor.obj (DerivedCategory.Q.obj K)) I
 
 /-- **The derived tensor product commutes with arbitrary direct sums.**  For an arbitrary object

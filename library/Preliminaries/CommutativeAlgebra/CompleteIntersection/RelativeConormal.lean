@@ -2,10 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CompleteIntersection/RelativeConormal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.RingTheory.MvPolynomial.Ideal
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.CategoryTheory.Abelian.Refinements
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.RingTheory.KrullDimension.Polynomial
 import Mathlib.RingTheory.Henselian
 import Mathlib.RingTheory.SimpleRing.Principal
@@ -28,67 +34,20 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Regular sequences, flatness and the conormal module of a relative global complete intersection
 
-Let `P` present `S = R[x_1, …, x_n]/(f_1, …, f_c)` as a relative global complete intersection
-(Definition 00SP): every nonempty fibre of `Spec(S) → Spec(R)` has dimension `n - c`. Write
-`I = (f_1, …, f_c)` for the kernel of `R[x_1, …, x_n] → S`. This file proves the three parts of
-Stacks 00SV: for every prime `𝔮` of `S`, with corresponding prime `𝔮'` of `R[x_1, …, x_n]`,
-
-1. `f_1, …, f_c` is a regular sequence in the local ring `R[x_1, …, x_n]_{𝔮'}`;
-2. each of the rings `R[x_1, …, x_n]_{𝔮'}/(f_1, …, f_i)` is flat over `R`;
-3. the conormal module `I/I²` is free over `S` with basis the classes of `f_1, …, f_c`.
+Let `S = R[x_1, …, x_n]/(f_1, …, f_c)` be a relative global complete intersection with kernel `I`,
+and let `𝔮'` be the prime of `R[x_1, …, x_n]` that corresponds to a prime of `S`.
 
 ## Main results
 
-* `Algebra.Presentation.flat_localization_quotient_relation`: part (2).
-* `Algebra.Presentation.exists_basis_cotangent_relation`: part (3).
-
-## Implementation notes
-
-*Over a Noetherian base* the argument is the source's. The fibre `κ(p₀)[x_1, …, x_n]/(f)` of a
-relative global complete intersection has dimension `n - c`; a polynomial ring over a field is
-Cohen-Macaulay and its spectrum is irreducible, so Lemma 00R9 makes the `f_i` a regular sequence
-in its local rings. The fibre ring of `R₀[x]_{𝔮₀'}` over `(R₀)_{p₀}` is such a local ring
-(`MvPolynomial.FiberAtPrime.isLocalization`), and the local
-criterion for flatness, Lemma 00MG, lifts the regular sequence to `R₀[x]_{𝔮₀'}` together with the
-flatness of the partial quotients (`isRegular_and_flat_localization`).
-
-*Over an arbitrary base the source writes `R` as the filtered colimit of its finite type
-`ℤ`-subalgebras, descends the presentation to one of them by Lemma 00SU and passes to the colimit
-(Lemmas 05UU and 00DB).* Here each of the three conclusions is instead reduced to a finitary
-statement, and only the finitely many polynomials that statement involves are descended — to the
-finite type `ℤ`-subalgebra `R₀ ⊆ R` their coefficients generate (`exists_descent`). This avoids
-Lemma 00SU and the colimit altogether. The fibre over `p₀ = 𝔮' ∩ R₀` has the same dimension as the
-one over `p = 𝔮' ∩ R`, being a base change of it along the residue field extension (Lemma 00P3,
-`Algebra.IsPushout.ringKrullDim_eq`).
-
-* Part (1) is the implication `f_{i+1} a ∈ (f_1, …, f_i) ⟹ a ∈ (f_1, …, f_i)` in `R[x]_{𝔮'}`.
-  Cleared of denominators its hypothesis is one polynomial identity; over `R₀` the descended
-  relations are regular, and the conclusion maps back along `R₀[x]_{𝔮₀'} → R[x]_{𝔮'}`.
-* Part (2) is the equational criterion for flatness (Lemma 00HK): a relation `∑ r_j x_j = 0` over
-  `R` in `R[x]_{𝔮'}/(f_1, …, f_i)` is, cleared of denominators, finitely many polynomial identities;
-  over `R₀` the relation is trivial because the descended partial quotient is flat over `R₀`, and
-  the trivialization maps back.
-* Part (3): surjectivity of `S^c → I/I²`, `e_i ↦ f_i`, is
-  `Algebra.Extension.Cotangent.span_eq_top_of_span_eq_ker`, and injectivity is the implication
-  `∑ ã_i f_i ∈ I² ⟹ ã_i ∈ I`, tested one maximal ideal of `S` at a time. Over `R₀` the relations
-  among the weakly regular sequence `f_i` are trivial modulo `I²` (`mem_span_of_sum_mem_sq`, the
-  degree one part of Lemma 00LN read through `Ideal.free_and_finrank_cotangent_of_isWeaklyRegular`),
-  which replaces the source's appeal to part (1) and Lemma 00HN.
+* `f_1, …, f_c` is a regular sequence in `R[x_1, …, x_n]_{𝔮'}`.
+* `Algebra.Presentation.flat_localization_quotient_relation`: `R[x_1, …, x_n]_{𝔮'}/(f_1, …, f_i)` is
+  flat over `R`.
+* `Algebra.Presentation.exists_basis_cotangent_relation`: `I/I²` is free over `S` with basis the
+  classes of `f_1, …, f_c`.
 
 ## References
 
-* [Stacks 00SV](https://stacks.math.columbia.edu/tag/00SV), Lemma 10.136.12
-* [Stacks 00SP](https://stacks.math.columbia.edu/tag/00SP), Definition 10.136.5, the relative
-  global complete intersections
-* [Stacks 00R9](https://stacks.math.columbia.edu/tag/00R9),
-  `Module.IsMaximalCohenMacaulay.ringKrullDim_quotient_add_length_eq_and_isRegular`, and
-  [Stacks 00MG](https://stacks.math.columbia.edu/tag/00MG),
-  `Module.Flat.isRegular_and_flat_quotient_ofList_take_of_isRegular_maximalIdeal`
-* [Stacks 00HK](https://stacks.math.columbia.edu/tag/00HK),
-  `Module.Flat.iff_forall_isTrivialRelation`
-* [Stacks 00P3](https://stacks.math.columbia.edu/tag/00P3), `Algebra.IsPushout.ringKrullDim_eq`
-* [Stacks 00LN](https://stacks.math.columbia.edu/tag/00LN), quasi-regular sequences, whose degree
-  one part is `Ideal.free_and_finrank_cotangent_of_isWeaklyRegular`
+* [Stacks Project, Tag 00SV](https://stacks.math.columbia.edu/tag/00SV)
 -/
 
 @[expose] public section
@@ -120,11 +79,11 @@ private lemma isRegular_of_ringKrullDim_le {k : Type*} [Field k] {ι : Type*} [F
   have hk :
     ∀ (p : Ideal k) [p.IsPrime],
       Module.IsMaximalCohenMacaulay (Localization.AtPrime p) (Localization.AtPrime p) :=
-    fun _ _ => isMaximalCohenMacaulay_self_of_isField _ (IsArtinianRing.isField_of_isDomain _)
+    fun _ _ ↦ isMaximalCohenMacaulay_self_of_isField _ (IsArtinianRing.isField_of_isDomain _)
   have hS :
     ∀ (p : Ideal (MvPolynomial ι k)) [p.IsPrime],
       Module.IsMaximalCohenMacaulay (Localization.AtPrime p) (Localization.AtPrime p) :=
-    fun p _ =>
+    fun p _ ↦
     Module.IsMaximalCohenMacaulay.of_isLocalization_atPrime_mvPolynomial hk p
       (Localization.AtPrime p)
   have hd : ringKrullDim (MvPolynomial ι k) = ((Nat.card ι : ℕ) : WithBot ℕ∞) := by
@@ -135,7 +94,7 @@ private lemma isRegular_of_ringKrullDim_le {k : Type*} [Field k] {ι : Type*} [F
   have hlen : (List.ofFn f).length = c := List.length_ofFn
   have hne : Ideal.ofList (List.ofFn f) ≠ ⊤ := by
     rw [Ideal.ofList_ofFn]
-    exact fun h => Ideal.IsPrime.ne_top ‹q.IsPrime› (top_le_iff.mp (h ▸ hq))
+    exact fun h ↦ Ideal.IsPrime.ne_top ‹q.IsPrime› (top_le_iff.mp (h ▸ hq))
   refine
     (Module.IsMaximalCohenMacaulay.ringKrullDim_quotient_add_length_eq_and_isRegular (k := k) hS
           (equidimensional_of_irreducibleSpace _) (Nat.card ι) hd (List.ofFn f) hne ?_).2
@@ -170,7 +129,7 @@ private lemma exists_fg_subalgebra_map_eq {R : Type*} [CommRing R] {ι : Type*} 
   classical
   let _ := Fintype.ofFinite n
   set T : Finset R :=
-    Finset.univ.biUnion fun i : n => (g i).support.image fun d => (g i).coeff d with
+    Finset.univ.biUnion fun i : n ↦ (g i).support.image fun d ↦ (g i).coeff d with
     hTdef
   set R₀ : Subalgebra ℤ R := Algebra.adjoin ℤ (T : Set R) with hR₀
   have hmem : ∀ (i : n) (d : ι →₀ ℕ), d ∈ (g i).support → (g i).coeff d ∈ R₀ := by
@@ -187,66 +146,14 @@ private lemma exists_fg_subalgebra_map_eq {R : Type*} [CommRing R] {ι : Type*} 
         ?_⟩
     rw [map_sum]
     conv_rhs => rw [(g i).as_sum]
-    refine Finset.sum_congr rfl fun d hd => ?_
+    refine Finset.sum_congr rfl fun d hd ↦ ?_
     rw [MvPolynomial.map_monomial]
     simp [hd]
   choose g₀ hg₀ using key
   have : Algebra.FiniteType ℤ R₀ := Algebra.FiniteType.adjoin_of_finite T.finite_toSet
   exact ⟨R₀, g₀, Algebra.FiniteType.isNoetherianRing ℤ R₀, hg₀⟩
 
-/-! ### Relations among a weakly regular sequence -/
-
-/-- **The relations among a weakly regular sequence are trivial modulo `I²`.** If `f₀, …, f_{c-1}`
-is a weakly regular sequence generating a proper ideal `I`, then `∑ aᵢ fᵢ ∈ I²` forces `aᵢ ∈ I`
-for every `i`. -/
-private lemma mem_span_of_sum_mem_sq {A : Type*} [CommRing A] {c : ℕ} (f : Fin c → A)
-    (hreg : RingTheory.Sequence.IsWeaklyRegular A (List.ofFn f))
-    (hne : Ideal.span (Set.range f) ≠ ⊤) {a : Fin c → A}
-    (ha : ∑ i, a i * f i ∈ Ideal.span (Set.range f) ^ 2) (i : Fin c) :
-    a i ∈ Ideal.span (Set.range f) := by
-  classical
-  have key :=
-    Ideal.free_and_finrank_cotangent_of_isWeaklyRegular (List.ofFn f) hreg
-      (by
-        rw [Ideal.ofList_ofFn f]; exact hne)
-  rw [Ideal.ofList_ofFn f, List.length_ofFn] at key
-  obtain ⟨-, hrank⟩ := key
-  set I : Ideal A := Ideal.span (Set.range f) with hI
-  have hmem : ∀ j : Fin c, f j ∈ I := fun j ↦ Ideal.subset_span ⟨j, rfl⟩
-  set w : Fin c → I.Cotangent := fun j ↦ I.toCotangent ⟨f j, hmem j⟩
-  have hsmul : ∀ (r : A) (m : I.Cotangent), Ideal.Quotient.mk I r • m = r • m := fun r m ↦ by
-    rw [← Ideal.Quotient.algebraMap_eq, IsScalarTower.algebraMap_smul]
-  have hkey :
-    ∀ (b : Fin c → A) (hb : ∑ j, b j * f j ∈ I),
-      ∑ j, Ideal.Quotient.mk I (b j) • w j = I.toCotangent ⟨∑ j, b j * f j, hb⟩ := by
-    intro b hb
-    have hc : (⟨∑ j, b j * f j, hb⟩ : I) = ∑ j, b j • (⟨f j, hmem j⟩ : I) :=
-      Subtype.ext
-        (by
-          push_cast; exact Finset.sum_congr rfl fun j _ ↦ rfl)
-    rw [hc, map_sum]
-    exact
-      Finset.sum_congr rfl fun j _ ↦ by
-        rw [hsmul]; exact (map_smul _ _ _).symm
-  have hspan : ⊤ ≤ Submodule.span (A ⧸ I) (Set.range w) := by
-    intro x _
-    obtain ⟨y, rfl⟩ := I.toCotangent_surjective x
-    have hy : (y : A) ∈ Ideal.span (Set.range f) := by
-      rw [← hI]; exact y.2
-    obtain ⟨b, hb⟩ := Ideal.mem_span_range_iff_exists_fun.1 hy
-    have hbmem : ∑ j, b j * f j ∈ I := by
-      rw [hb]; exact y.2
-    refine
-      (Submodule.mem_span_range_iff_exists_fun (A ⧸ I)).2 ⟨fun j ↦ Ideal.Quotient.mk I (b j), ?_⟩
-    rw [hkey b hbmem]
-    exact congrArg I.toCotangent (Subtype.ext hb)
-  have hli : LinearIndependent (A ⧸ I) w :=
-    linearIndependent_of_top_le_span_of_card_eq_finrank hspan (by rw [Fintype.card_fin, hrank])
-  have hzero : ∑ j, Ideal.Quotient.mk I (a j) • w j = 0 := by
-    rw [hkey a (Ideal.pow_le_self two_ne_zero ha)]
-    exact (I.toCotangent_eq_zero _).2 ha
-  have hai := Fintype.linearIndependent_iff.1 hli (fun j ↦ Ideal.Quotient.mk I (a j)) hzero i
-  rwa [Ideal.Quotient.eq_zero_iff_mem] at hai
+/-! ### Lists of generators -/
 
 /-- Regularity of the images of a list in `A ⧸ J` depends only on the ideal `J`. -/
 lemma isRegular_quotient_congr {A : Type*} [CommRing A] {J₁ J₂ : Ideal A} (h : J₁ = J₂)
@@ -267,12 +174,42 @@ section Heart
 
 variable {R₀ : Type*} [CommRing R₀] [IsNoetherianRing R₀] {ι : Type*} [Finite ι] {c : ℕ}
 
-/-- **Parts (1) and (2) of Stacks 00SV over a Noetherian base, at one prime.** Let `R₀` be
-Noetherian, let `f₁, …, f_c ∈ R₀[xᵢ]` lie in a prime `Q`, and suppose the fibre
-`κ(p₀)[xᵢ]/(f̄)` over `p₀ = Q ∩ R₀` has dimension at most `n - c`. Then the `fⱼ` form a regular
-sequence in `R₀[xᵢ]_Q`, and each partial quotient `R₀[xᵢ]_Q/(f₁, …, fᵢ)` is flat over `R₀`. The
-fibre ring of `R₀[xᵢ]_Q` is a localization of `κ(p₀)[xᵢ]`, where the `f̄ⱼ` are regular by
-Lemma 00R9; the local criterion for flatness, Lemma 00MG, lifts both conclusions. -/
+omit [IsNoetherianRing R₀] in
+/-- Let `f₁, …, f_c ∈ R₀[xᵢ]` lie in a prime `Q`, and let the fibre `κ(p₀)[xᵢ]/(f̄)` over
+`p₀ = Q ∩ R₀` have dimension at most `n - c`. Then the `fⱼ` form a regular sequence in the fibre
+`R₀[xᵢ]_Q/p₀R₀[xᵢ]_Q`. -/
+private lemma isRegular_quotient_maximalIdeal (f : Fin c → MvPolynomial ι R₀)
+    (Q : Ideal (MvPolynomial ι R₀)) [Q.IsPrime] (hQ : Ideal.span (Set.range f) ≤ Q)
+    (hdim : ringKrullDim (MvPolynomial ι (Q.under R₀).ResidueField ⧸ Ideal.span (Set.range fun i ↦
+        MvPolynomial.map (algebraMap R₀ (Q.under R₀).ResidueField) (f i))) +
+      (c : WithBot ℕ∞) ≤ ((Nat.card ι : ℕ) : WithBot ℕ∞)) :
+    let _ := Localization.AtPrime.algebraOfLiesOver (Q.under R₀) Q
+    let I := (IsLocalRing.maximalIdeal (Localization.AtPrime (Q.under R₀))).map
+      (algebraMap (Localization.AtPrime (Q.under R₀)) (Localization.AtPrime Q))
+    RingTheory.Sequence.IsRegular (Localization.AtPrime Q ⧸ I)
+      (((List.ofFn f).map (algebraMap (MvPolynomial ι R₀) (Localization.AtPrime Q))).map
+        (Ideal.Quotient.mk I)) := by
+  classical
+  let _ := Localization.AtPrime.algebraOfLiesOver (Q.under R₀) Q
+  refine isRegular_quotient_congr
+    (J₂ := Ideal.map (algebraMap R₀ (Localization.AtPrime Q)) (Q.under R₀)) ?_ _ ?_
+  · rw [← Localization.AtPrime.map_eq_maximalIdeal, Ideal.map_map, ← IsScalarTower.algebraMap_eq]
+  · let := MvPolynomial.FiberAtPrime.algebra Q
+    have := MvPolynomial.FiberAtPrime.isLocalization Q
+    have := isRegular_of_ringKrullDim_le (fun i ↦ MvPolynomial.FiberAtPrime.residueMap Q (f i))
+      hdim (MvPolynomial.FiberAtPrime.basePrime Q)
+      (Ideal.span_le.2 (by
+        rintro x ⟨i, rfl⟩
+        exact MvPolynomial.FiberAtPrime.residueMap_mem_basePrime Q
+          (hQ (Ideal.subset_span ⟨i, rfl⟩))))
+      (MvPolynomial.FiberAtPrime Q)
+    simpa only [List.map_ofFn, Function.comp_def, RingHom.algebraMap_toAlgebra,
+      MvPolynomial.FiberAtPrime.ofResidueField_residueMap, MvPolynomial.FiberAtPrime.mk,
+      RingHom.comp_apply] using this
+
+/-- Let `R₀` be Noetherian, let `f₁, …, f_c ∈ R₀[xᵢ]` lie in a prime `Q`, and let the fibre
+`κ(p₀)[xᵢ]/(f̄)` over `p₀ = Q ∩ R₀` have dimension at most `n - c`. Then the `fⱼ` form a regular
+sequence in `R₀[xᵢ]_Q`, and `R₀[xᵢ]_Q/(f₁, …, fᵢ)` is flat over `R₀` for every `i`. -/
 @[sga "7 VI 4.14" "partial"]
 private lemma isRegular_and_flat_localization (f : Fin c → MvPolynomial ι R₀)
     (Q : Ideal (MvPolynomial ι R₀)) [Q.IsPrime] (hQ : Ideal.span (Set.range f) ≤ Q)
@@ -290,7 +227,6 @@ private lemma isRegular_and_flat_localization (f : Fin c → MvPolynomial ι R�
         (((List.ofFn f).map
           (algebraMap (MvPolynomial ι R₀) (Localization.AtPrime Q))).take i)) := by
   subst hp₀
-  classical
   let : Algebra (Localization.AtPrime (Q.under R₀)) (Localization.AtPrime Q) :=
     Localization.AtPrime.algebraOfLiesOver (Q.under R₀) Q
   have : IsNoetherianRing (Localization.AtPrime Q) :=
@@ -305,32 +241,9 @@ private lemma isRegular_and_flat_localization (f : Fin c → MvPolynomial ι R�
     have h1 : Module.Flat R₀ (Localization.AtPrime Q) := Module.Flat.trans R₀ (MvPolynomial ι R₀) _
     exact (Module.flat_iff_of_isLocalization (Localization.AtPrime (Q.under R₀))
       (Q.under R₀).primeCompl (Localization.AtPrime Q)).2 h1
-  have hfib : RingTheory.Sequence.IsRegular
-      (Localization.AtPrime Q ⧸
-        Ideal.map (algebraMap (Localization.AtPrime (Q.under R₀)) (Localization.AtPrime Q))
-          (IsLocalRing.maximalIdeal (Localization.AtPrime (Q.under R₀))))
-      (((List.ofFn f).map (algebraMap (MvPolynomial ι R₀) (Localization.AtPrime Q))).map
-        (Ideal.Quotient.mk (Ideal.map
-          (algebraMap (Localization.AtPrime (Q.under R₀)) (Localization.AtPrime Q))
-          (IsLocalRing.maximalIdeal (Localization.AtPrime (Q.under R₀)))))) := by
-    refine isRegular_quotient_congr
-      (J₂ := Ideal.map (algebraMap R₀ (Localization.AtPrime Q)) (Q.under R₀)) ?_ _ ?_
-    · rw [← Localization.AtPrime.map_eq_maximalIdeal, Ideal.map_map, ← IsScalarTower.algebraMap_eq]
-    · let := MvPolynomial.FiberAtPrime.algebra Q
-      have := MvPolynomial.FiberAtPrime.isLocalization Q
-      have :=
-        isRegular_of_ringKrullDim_le (fun i ↦ MvPolynomial.FiberAtPrime.residueMap Q (f i)) hdim
-          (MvPolynomial.FiberAtPrime.basePrime Q)
-          (Ideal.span_le.2 (by
-            rintro x ⟨i, rfl⟩
-            exact MvPolynomial.FiberAtPrime.residueMap_mem_basePrime Q
-              (hQ (Ideal.subset_span ⟨i, rfl⟩))))
-          (MvPolynomial.FiberAtPrime Q)
-      simpa only [List.map_ofFn, Function.comp_def, RingHom.algebraMap_toAlgebra,
-        MvPolynomial.FiberAtPrime.ofResidueField_residueMap, MvPolynomial.FiberAtPrime.mk,
-        RingHom.comp_apply] using this
   obtain ⟨hreg, hflat⟩ :=
-    Module.Flat.isRegular_and_flat_quotient_ofList_take_of_isRegular_maximalIdeal hfib
+    Module.Flat.isRegular_and_flat_quotient_ofList_take_of_isRegular_maximalIdeal
+      (isRegular_quotient_maximalIdeal f Q hQ hdim)
   refine ⟨hreg, fun i ↦ ?_⟩
   have := hflat i
   exact Module.Flat.trans R₀ (Localization.AtPrime (Q.under R₀)) _
@@ -343,7 +256,7 @@ section BaseChange
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- The dimension of `k[x_i]/(f)` is unchanged by extending the field `k ⊆ K` (Lemma 00P3). -/
+/-- The dimension of `k[x_i]/(f)` is unchanged by extending the field `k ⊆ K` (Stacks 00P3). -/
 private lemma ringKrullDim_quotient_map_eq {k K : Type*} [Field k] [Field K] [Algebra k K]
     {ι : Type*} [Finite ι] {c : ℕ} (f : Fin c → MvPolynomial ι k) :
     ringKrullDim (MvPolynomial ι k ⧸ Ideal.span (Set.range f)) =
@@ -409,16 +322,10 @@ section Descent
 
 variable {R : Type*} [CommRing R] {ι : Type*} {c : ℕ}
 
-/-- **Finitely many polynomials descend to a Noetherian base on which parts (1) and (2) of
-Stacks 00SV hold.** Let `f₁, …, f_c ∈ R[xᵢ]` lie in a prime `Q` over which the fibre
-`κ(p)[xᵢ]/(f̄)`, `p = Q ∩ R`, has dimension `n - c`, and let `g` be finitely many further
-polynomials. There is a finite type `ℤ`-subalgebra `R₀ ⊆ R` over which all of these are defined,
-and over which, at `Q₀ = Q ∩ R₀[xᵢ]`, the descended `fⱼ` form a regular sequence in `R₀[xᵢ]_{Q₀}`
-with partial quotients flat over `R₀`.
-
-The fibre over `Q₀ ∩ R₀` has the same dimension as the one over `p`, being a base change of it
-along the residue field extension (Lemma 00P3); `R₀` is Noetherian, so
-`isRegular_and_flat_localization` applies. -/
+/-- Let `f₁, …, f_c ∈ R[xᵢ]` lie in a prime `Q` over which the fibre has dimension `n - c`, and let
+`g` be finitely many further polynomials. All of these are defined over a subring `R₀ ⊆ R` of finite
+type over `ℤ` such that, at `Q₀ = Q ∩ R₀[xᵢ]`, the `fⱼ` form a regular sequence in `R₀[xᵢ]_{Q₀}`
+with partial quotients flat over `R₀`. -/
 private lemma exists_descent {R : Type u} [CommRing R] [Finite ι] (f : Fin c → MvPolynomial ι R)
     (Q : Ideal (MvPolynomial ι R)) [Q.IsPrime] (hQ : Ideal.span (Set.range f) ≤ Q)
     (hdim :
@@ -494,8 +401,8 @@ end Descent
 
 /-! ### Clearing denominators in a localized polynomial ring -/
 
-/-- **Clearing a denominator.** If the image of `a ∈ A` in `A_Q` lies in the ideal generated by
-`J ⊆ A`, then `t a ∈ J` for some `t ∉ Q`. -/
+/-- If the image of `a ∈ A` in `A_Q` lies in the ideal generated by `J ⊆ A`, then `t a ∈ J` for some
+`t ∉ Q`. -/
 theorem Localization.AtPrime.exists_notMem_mul_mem_of_algebraMap_mem {A : Type*} [CommRing A]
     (Q : Ideal A) [Q.IsPrime] {J : Ideal A} {a : A}
     (h : algebraMap A (Localization.AtPrime Q) a ∈ J.map (algebraMap A _)) :
@@ -562,14 +469,42 @@ private lemma quotientMap_descLoc_algebraMap (R₀ : Type*) [CommRing R₀] [Alg
     descLoc_algebraMap, MvPolynomial.map_C, ← Ideal.Quotient.mk_algebraMap,
     IsScalarTower.algebraMap_apply R (MvPolynomial ι R), MvPolynomial.algebraMap_eq]
 
-/-- **Part (2) of Stacks 00SV, at one prime.** Over an arbitrary base `R`, for relations `fⱼ`
-lying in a prime `Q` over which the fibre has dimension `n - c`, every partial quotient
-`R[xᵢ]_Q/(f₁, …, fᵢ)` is flat over `R`.
+/-- Let `B₀` be flat over `R₀` and let `Φ : B₀ → B` be compatible with `R₀ → R`. The image under
+`v Φ`, for `v ∈ B`, of a relation `∑ rⱼ xⱼ = 0` in `B₀` over `R₀` is a trivial relation in `B` over
+`R`. -/
+private lemma isTrivialRelation_mul_map {R₀ R B₀ B : Type*} [CommRing R₀] [CommRing R]
+    [CommRing B₀] [CommRing B] [Algebra R₀ R] [Algebra R₀ B₀] [Algebra R B] [Module.Flat R₀ B₀]
+    (Φ : B₀ →+* B) (hΦ : ∀ z, Φ (algebraMap R₀ B₀ z) = algebraMap R B (algebraMap R₀ R z)) (v : B)
+    {l : ℕ} {r : Fin l → R₀} {x : Fin l → B₀} (h : ∑ j, r j • x j = 0) :
+    Module.IsTrivialRelation (fun j ↦ algebraMap R₀ R (r j)) fun j ↦ v * Φ (x j) := by
+  obtain ⟨k, α, w, hx, hα⟩ :=
+    Module.Flat.isTrivialRelation_of_sum_smul_eq_zero (R := R₀) (M := B₀) h
+  refine ⟨k, fun j k' ↦ algebraMap R₀ R (α j k'), fun k' ↦ v * Φ (w k'), fun j ↦ ?_, fun k' ↦ ?_⟩
+  · change v * Φ (x j) = _
+    rw [hx, map_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k' _ ↦ ?_
+    rw [Algebra.smul_def, map_mul, hΦ, Algebra.smul_def]
+    ring
+  · simp only [← map_mul, ← map_sum, hα, map_zero]
 
-By the equational criterion (Lemma 00HK) it suffices that every relation `∑ rⱼ xⱼ = 0` is
-trivial. Cleared of denominators, such a relation is finitely many polynomial identities; they
-descend to a Noetherian `R₀ ⊆ R` (`exists_descent`), where the relation is trivial because the
-descended partial quotient is flat over `R₀`, and the trivialization maps back. -/
+/-- If `t ∑ rⱼ aⱼ ∈ J` with `t ∉ Q`, then `∑ rⱼ aⱼ = 0` in `R[xᵢ]_Q/J R[xᵢ]_Q`. -/
+private lemma sum_smul_mk_algebraMap_eq_zero (Q J : Ideal (MvPolynomial ι R)) [Q.IsPrime] {l : ℕ}
+    {r : Fin l → R} {a : Fin l → MvPolynomial ι R} {t : MvPolynomial ι R} (ht : t ∉ Q)
+    (h : t * ∑ j, MvPolynomial.C (r j) * a j ∈ J) :
+    ∑ j, r j • Ideal.Quotient.mk (J.map (algebraMap _ (Localization.AtPrime Q)))
+      (algebraMap _ _ (a j)) = 0 := by
+  have hmem := Ideal.mem_map_of_mem (algebraMap _ (Localization.AtPrime Q)) h
+  have hu := IsLocalization.map_units (M := Q.primeCompl) (Localization.AtPrime Q) ⟨t, ht⟩
+  rw [map_mul, Ideal.unit_mul_mem_iff_mem _ hu,
+    ← Ideal.Quotient.eq_zero_iff_mem] at hmem
+  rw [← hmem, map_sum, map_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [Algebra.smul_def, map_mul, map_mul, ← MvPolynomial.algebraMap_eq,
+    ← IsScalarTower.algebraMap_apply, Ideal.Quotient.mk_algebraMap,
+    Ideal.Quotient.mk_algebraMap]
+
+/-- If `f₁, …, f_c ∈ R[xᵢ]` lie in a prime `Q` over which the fibre has dimension `n - c`, then
+`R[xᵢ]_Q/(f₁, …, fᵢ)` is flat over `R` for every `i`. -/
 private lemma flat_localization_quotient [Finite ι] (f : Fin c → MvPolynomial ι R)
     (Q : Ideal (MvPolynomial ι R)) [Q.IsPrime] (hQ : Ideal.span (Set.range f) ≤ Q)
     (hdim :
@@ -590,89 +525,40 @@ private lemma flat_localization_quotient [Finite ι] (f : Fin c → MvPolynomial
   obtain ⟨b, hb⟩ := hta
   obtain ⟨R₀, _, _, f₀, g₀, hinj, hf, hg, -, hflat₀⟩ := exists_descent f Q hQ hdim
     (Sum.elim (Sum.elim ![t] fun j ↦ MvPolynomial.C (r j)) (Sum.elim a b))
-  set Q₀ := Q.comap (MvPolynomial.map (σ := ι) (algebraMap R₀ R))
+  let Q₀ := Q.comap (MvPolynomial.map (σ := ι) (algebraMap R₀ R))
   have := hflat₀ i
   rw [ofList_take_map_eq_map] at this
-  set t₀ := g₀ (Sum.inl (Sum.inl 0))
-  set r₀ : Fin l → R₀ := fun j ↦ (g₀ (Sum.inl (Sum.inr j))).coeff 0
-  have ht₀ : MvPolynomial.map (algebraMap R₀ R) t₀ = t := hg _
-  have hr₀ : ∀ j, algebraMap R₀ R (r₀ j) = r j := fun j ↦ by
+  let r₀ (j : Fin l) : R₀ := (g₀ (.inl (.inr j))).coeff 0
+  have hr₀ (j) : algebraMap R₀ R (r₀ j) = r j := by
     rw [← MvPolynomial.coeff_map, hg, Sum.elim_inl, Sum.elim_inr, MvPolynomial.coeff_zero_C]
-  have ha₀ : ∀ j, MvPolynomial.map (algebraMap R₀ R) (g₀ (Sum.inr (Sum.inl j))) = a j :=
-    fun j ↦ hg _
-  have hb₀ : ∀ k, MvPolynomial.map (algebraMap R₀ R) (g₀ (Sum.inr (Sum.inr k))) = b k :=
-    fun k ↦ hg _
-  -- the relation downstairs
-  set J₀ := Ideal.ofList ((List.ofFn f₀).take i) with hJ₀def
-  have hrel : t₀ * ∑ j, MvPolynomial.C (r₀ j) * g₀ (Sum.inr (Sum.inl j)) ∈ J₀ := by
-    rw [hJ₀def, Ideal.ofList_take_ofFn, Submodule.mem_span_image_finset_iff_exists_fun']
-    refine ⟨fun k ↦ g₀ (Sum.inr (Sum.inr k)), MvPolynomial.map_injective _ hinj ?_⟩
-    simp only [smul_eq_mul, map_sum, map_mul, MvPolynomial.map_C, hb₀, hf, ht₀, ha₀, hr₀]
+  let J₀ := Ideal.ofList ((List.ofFn f₀).take i)
+  have hrel : g₀ (.inl (.inl 0)) * ∑ j, MvPolynomial.C (r₀ j) * g₀ (.inr (.inl j)) ∈ J₀ := by
+    change _ ∈ Ideal.ofList ((List.ofFn f₀).take i)
+    rw [Ideal.ofList_take_ofFn, Submodule.mem_span_image_finset_iff_exists_fun']
+    refine ⟨fun k ↦ g₀ (.inr (.inr k)), MvPolynomial.map_injective _ hinj ?_⟩
+    simp only [smul_eq_mul, map_sum, map_mul, MvPolynomial.map_C, hf, hg, hr₀]
     exact hb
-  set x₀ : Fin l → Localization.AtPrime Q₀ ⧸ J₀.map (algebraMap _ _) :=
-    fun j ↦ Ideal.Quotient.mk _ (algebraMap _ _ (g₀ (Sum.inr (Sum.inl j))))
-  have hsum₀ : ∑ j, r₀ j • x₀ j = 0 := by
-    have ht₀u : IsUnit (algebraMap _ (Localization.AtPrime Q₀) t₀) :=
-      IsLocalization.map_units (M := Q₀.primeCompl) _
-        ⟨t₀, show MvPolynomial.map (algebraMap R₀ R) t₀ ∉ Q by rw [ht₀]; exact ht⟩
-    have hmem := Ideal.mem_map_of_mem (algebraMap _ (Localization.AtPrime Q₀)) hrel
-    rw [map_mul, Ideal.unit_mul_mem_iff_mem _ ht₀u, ← Ideal.Quotient.eq_zero_iff_mem] at hmem
-    rw [← hmem, map_sum, map_sum]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [Algebra.smul_def, map_mul, map_mul, ← MvPolynomial.algebraMap_eq,
-      ← IsScalarTower.algebraMap_apply, Ideal.Quotient.mk_algebraMap]
-  obtain ⟨k, α, w, hx, hα⟩ := Module.Flat.isTrivialRelation_of_sum_smul_eq_zero hsum₀
-  -- map the trivialization back up
   have hle : J₀.map (algebraMap _ (Localization.AtPrime Q₀)) ≤
       ((Ideal.ofList ((List.ofFn f).take i)).map (algebraMap _ (Localization.AtPrime Q))).comap
         (descLoc R₀ Q) := by
     rw [← Ideal.map_le_iff_le_comap, Ideal.map_ofList, List.map_take,
-      map_descLoc_ofList_take R₀ Q hf,
-      Ideal.map_ofList, List.map_take]
-  set Φ := Ideal.quotientMap _ (descLoc R₀ Q) hle
-  have hΦx : ∀ j, Φ (x₀ j) =
-      Ideal.Quotient.mk _ (algebraMap _ (Localization.AtPrime Q) (s : MvPolynomial ι R)) * x j :=
-    fun j ↦ by rw [Ideal.quotientMap_mk, descLoc_algebraMap, ha₀, ha]
-  set v := Ideal.Quotient.mk ((Ideal.ofList ((List.ofFn f).take i)).map
-    (algebraMap _ (Localization.AtPrime Q))) (IsLocalization.mk' _ (1 : MvPolynomial ι R)
-      (⟨s, hs⟩ : Q.primeCompl))
-  have hv : v * Ideal.Quotient.mk _ (algebraMap _ (Localization.AtPrime Q) s) = 1 := by
-    rw [← map_mul, IsLocalization.mk'_spec, map_one, map_one]
-  refine ⟨k, fun j k' ↦ algebraMap R₀ R (α j k'), fun k' ↦ v * Φ (w k'), fun j ↦ ?_, fun k' ↦ ?_⟩
-  · have h := congrArg Φ (hx j)
-    rw [hΦx, map_sum] at h
-    calc x j = v * (Ideal.Quotient.mk _ (algebraMap _ (Localization.AtPrime Q) s) * x j) := by
-          rw [← mul_assoc, hv, one_mul]
-      _ = _ := by
-          rw [h, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun k' _ ↦ ?_
-          rw [Algebra.smul_def, map_mul, quotientMap_descLoc_algebraMap, Algebra.smul_def]
-          ring
-  · rw [← map_zero (algebraMap R₀ R), ← hα k', map_sum]
-    exact Finset.sum_congr rfl fun j _ ↦ by rw [map_mul, hr₀]
+      map_descLoc_ofList_take R₀ Q hf, Ideal.map_ofList, List.map_take]
+  have h := isTrivialRelation_mul_map (Ideal.quotientMap _ (descLoc R₀ Q) hle)
+    (quotientMap_descLoc_algebraMap R₀ Q hle)
+    (Ideal.Quotient.mk _ (IsLocalization.mk' _ (1 : MvPolynomial ι R) (⟨s, hs⟩ : Q.primeCompl)))
+    (sum_smul_mk_algebraMap_eq_zero Q₀ J₀
+      (fun h ↦ ht ((congrArg (· ∈ Q) (hg (.inl (.inl 0)))).mp h)) hrel)
+  convert h using 2 with j j
+  · exact (hr₀ j).symm
+  · rw [Ideal.quotientMap_mk, descLoc_algebraMap, hg, Sum.elim_inr, Sum.elim_inl, ha, ← mul_assoc,
+      ← map_mul, IsLocalization.mk'_spec, map_one, map_one, one_mul]
 
 end Flat
 
 /-! ### Part (3): relations modulo the square of the ideal of relations -/
 
-/-- The square of the ideal generated by a family is generated by the pairwise products. -/
-private lemma sq_eq_span_pair {A : Type*} [CommRing A] {c : ℕ} (f : Fin c → A) :
-    Ideal.span (Set.range f) ^ 2 =
-      Ideal.span (Set.range fun x : Fin c × Fin c ↦ f x.1 * f x.2) := by
-  rw [pow_two, Ideal.span_mul_span]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨u, ⟨i, rfl⟩, v, ⟨j, rfl⟩, rfl⟩
-    exact ⟨(i, j), rfl⟩
-  · rintro ⟨⟨i, j⟩, rfl⟩
-    exact ⟨f i, ⟨i, rfl⟩, f j, ⟨j, rfl⟩, rfl⟩
-
-/-- **Part (3) of Stacks 00SV, at one prime.** Over an arbitrary base `R`, for relations `f_j`
-lying in a prime `Q` over which the fibre has dimension `n - c`, a relation `∑ a_i f_i ∈ (f)²`
-forces each `a_i` into `(f)` after multiplication by some `s ∉ Q`. The relation descends to a
-Noetherian `R₀ ⊆ R` (`exists_descent`), where the descended relations are regular, so the
-relation is trivial modulo `(f)` there (`mem_span_of_sum_mem_sq`). -/
+/-- Let `f₁, …, f_c ∈ R[xᵢ]` lie in a prime `Q` over which the fibre has dimension `n - c`. If
+`∑ aᵢ fᵢ ∈ (f)²`, then for every `i` there is an `s ∉ Q` with `s aᵢ ∈ (f)`. -/
 private lemma exists_notMem_mul_mem {R : Type*} [CommRing R] {ι : Type*} [Finite ι] {c : ℕ}
     (f : Fin c → MvPolynomial ι R) (Q : Ideal (MvPolynomial ι R)) [Q.IsPrime]
     (hQ : Ideal.span (Set.range f) ≤ Q)
@@ -686,74 +572,23 @@ private lemma exists_notMem_mul_mem {R : Type*} [CommRing R] {ι : Type*} [Finit
         ((Nat.card ι : ℕ) : WithBot ℕ∞))
     {a : Fin c → MvPolynomial ι R} (ha : ∑ i, a i * f i ∈ Ideal.span (Set.range f) ^ 2)
     (i : Fin c) : ∃ s ∉ Q, s * a i ∈ Ideal.span (Set.range f) := by
-  classical
-  rw [sq_eq_span_pair] at ha
-  obtain ⟨bb, hbb⟩ := Ideal.mem_span_range_iff_exists_fun.1 ha
-  obtain ⟨R₀, _, _, f₀, g₀, hinj, hf, hg, hreg, -⟩ := exists_descent f Q hQ hdim (Sum.elim a bb)
-  set a₀ : Fin c → MvPolynomial ι R₀ := fun j ↦ g₀ (Sum.inl j) with ha₀def
-  set b₀ : Fin c × Fin c → MvPolynomial ι R₀ := fun x ↦ g₀ (Sum.inr x) with hb₀def
-  have haa : ∀ j, MvPolynomial.map (algebraMap R₀ R) (a₀ j) = a j := fun j ↦ hg (Sum.inl j)
-  have hbm : ∀ x, MvPolynomial.map (algebraMap R₀ R) (b₀ x) = bb x := fun x ↦ hg (Sum.inr x)
-  -- the relation descends
-  have hid : ∑ j, a₀ j * f₀ j = ∑ x : Fin c × Fin c, b₀ x * (f₀ x.1 * f₀ x.2) := by
-    refine MvPolynomial.map_injective _ hinj ?_
-    rw [map_sum, map_sum]
-    simp only [map_mul, hf, haa, hbm]
-    exact hbb.symm
-  set Q₀ : Ideal (MvPolynomial ι R₀) := Q.comap (MvPolynomial.map (algebraMap R₀ R)) with hQ₀def
-  have hQ₀ : ∀ j, f₀ j ∈ Q₀ := fun j ↦ by
-    rw [hQ₀def, Ideal.mem_comap, hf]
-    exact hQ (Ideal.subset_span ⟨j, rfl⟩)
-  -- pass to the localization
-  set A' := Localization.AtPrime Q₀
-  set g : Fin c → A' := fun j ↦ algebraMap (MvPolynomial ι R₀) A' (f₀ j) with hgdef
-  have hgreg : RingTheory.Sequence.IsWeaklyRegular A' (List.ofFn g) := by
-    have h := hreg.toIsWeaklyRegular
-    rw [List.map_ofFn] at h
-    rw [hgdef]
-    exact h
-  have hgQ : ∀ j, g j ∈ IsLocalRing.maximalIdeal A' := by
-    intro j
-    simp only [hgdef]
-    rw [← Localization.AtPrime.map_eq_maximalIdeal]
-    exact Ideal.mem_map_of_mem _ (hQ₀ j)
-  have hgne : Ideal.span (Set.range g) ≠ ⊤ := by
-    intro h
-    refine (IsLocalRing.maximalIdeal.isMaximal A').ne_top (top_le_iff.1 ?_)
-    rw [← h]
-    exact
-      Ideal.span_le.2
-        (by
-          rintro x ⟨j, rfl⟩; exact hgQ j)
-  have hrel :
-    ∑ j, algebraMap (MvPolynomial ι R₀) A' (a₀ j) * g j ∈ Ideal.span (Set.range g) ^ 2 := by
-    rw [sq_eq_span_pair]
-    simp only [hgdef]
-    have :
-      ∑ j, algebraMap (MvPolynomial ι R₀) A' (a₀ j) * algebraMap (MvPolynomial ι R₀) A' (f₀ j) =
-        ∑ x : Fin c × Fin c,
-          algebraMap (MvPolynomial ι R₀) A' (b₀ x) *
-            (algebraMap (MvPolynomial ι R₀) A' (f₀ x.1) *
-              algebraMap (MvPolynomial ι R₀) A' (f₀ x.2)) := by
-      simp only [← map_mul, ← map_sum]
-      exact congrArg _ hid
-    rw [this]
-    exact Ideal.sum_mem _ fun x _ ↦ Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨x, rfl⟩)
-  have hmemloc := mem_span_of_sum_mem_sq g hgreg hgne hrel i
-  -- descend the membership along the localization
-  have hmap :
-    Ideal.span (Set.range g) =
-      Ideal.map (algebraMap (MvPolynomial ι R₀) A') (Ideal.span (Set.range f₀)) := by
-    rw [Ideal.map_span, ← Set.range_comp]
-    rw [hgdef]
-    rfl
-  rw [hmap] at hmemloc
-  obtain ⟨t, ht, hmem₀⟩ := Localization.AtPrime.exists_notMem_mul_mem_of_algebraMap_mem Q₀ hmemloc
-  refine ⟨MvPolynomial.map (algebraMap R₀ R) t, ht, ?_⟩
-  have := Ideal.mem_map_of_mem (MvPolynomial.map (algebraMap R₀ R)) hmem₀
-  rw [Ideal.map_span, ← Set.range_comp, show (MvPolynomial.map (algebraMap R₀ R)) ∘ f₀ = f from
-    funext hf, map_mul, haa] at this
-  exact this
+  obtain ⟨b, hb, hab⟩ := Ideal.exists_sum_sub_mul_eq_zero_of_mem_sq ha
+  obtain ⟨R₀, _, _, f₀, g₀, hinj, hf, hg, hreg, -⟩ :=
+    exists_descent f Q hQ hdim fun j ↦ a j - b j
+  let φ := MvPolynomial.map (σ := ι) (algebraMap R₀ R)
+  let l := algebraMap (MvPolynomial ι R₀) (Localization.AtPrime (Q.comap φ))
+  have hrel : ∑ j, g₀ j * f₀ j = 0 := MvPolynomial.map_injective _ hinj (by
+    simp only [map_sum, map_mul, hf, hg, hab, map_zero])
+  have h := RingTheory.Sequence.IsWeaklyRegular.mem_span_range_of_sum_eq_zero (f := l ∘ f₀)
+    (a := l ∘ g₀) (by rw [← List.map_ofFn]; exact hreg.toIsWeaklyRegular)
+    (by simp only [Function.comp_apply, ← map_mul, ← map_sum, hrel, map_zero]) i
+  rw [Set.range_comp, ← Ideal.map_span] at h
+  obtain ⟨t, ht, h₀⟩ := Localization.AtPrime.exists_notMem_mul_mem_of_algebraMap_mem _ h
+  refine ⟨φ t, ht, ?_⟩
+  have h₁ := Ideal.mem_map_of_mem φ h₀
+  rw [Ideal.map_span, ← Set.range_comp, show φ ∘ f₀ = f from funext hf, map_mul,
+    show φ (g₀ i) = a i - b i from hg i, mul_sub] at h₁
+  exact (Submodule.sub_mem_iff_left _ (Ideal.mul_mem_left _ _ (hb i))).mp h₁
 
 /-! ### The fibre of the presentation in polynomial form -/
 
@@ -830,8 +665,8 @@ private lemma span_relation_le_comap (q : Ideal S) :
   rw [Ideal.mem_comap, show algebraMap P.Ring S x = 0 from hx]
   exact q.zero_mem
 
-/-- For a relative global complete intersection, the fibre `κ(p)[xᵢ]/(f̄)` over the prime `p` of
-`R` below any prime of `S` has dimension `n - c`, written additively. -/
+/-- For a relative global complete intersection, the fibre `κ(p)[xᵢ]/(f̄)` over a prime `p` of `R`
+below a prime of `S` has dimension `n - c`. -/
 private lemma ringKrullDim_quotient_add_eq [Finite ι] [P.IsRelativeGlobalCompleteIntersection]
     (q : Ideal S)
     [q.IsPrime] :
@@ -862,9 +697,7 @@ end Presentation
 global complete intersection (Definition 00SP). For every prime `𝔮` of `S`, with corresponding
 prime `𝔮'` of `R[x_1, …, x_n]`, each of the rings `R[x_1, …, x_n]_{𝔮'}/(f_1, …, f_i)` is flat
 over `R`. -/
-@[stacks 00SV "(2): `R[x_1, …, x_n]_{𝔮'}/(f_1, …, f_i)` is the quotient of
-`Localization.AtPrime 𝔮'` by the ideal generated by the first `i` images of the relations, for
-every `i : ℕ` (`List.take` saturates at `c`)."]
+@[stacks 00SV "(2)"]
 theorem Algebra.Presentation.flat_localization_quotient_relation {R : Type*} [CommRing R]
     {S : Type*} [CommRing S] [Algebra R S] {ι : Type*} [Finite ι] {c : ℕ}
     (P : Algebra.Presentation R S ι (Fin c)) [P.IsRelativeGlobalCompleteIntersection]
@@ -877,11 +710,35 @@ theorem Algebra.Presentation.flat_localization_quotient_relation {R : Type*} [Co
 
 /-! ### The conormal module of a relative global complete intersection -/
 
+/-- Let `P` present a relative global complete intersection with relations `f_1, …, f_c`. A linear
+relation between the classes of the `f_i` in the conormal module is trivial. -/
+private theorem injective_linearCombination_relation {R : Type*} [CommRing R] {S : Type*}
+    [CommRing S] [Algebra R S] {ι : Type*} [Finite ι] {c : ℕ}
+    (P : Algebra.Presentation R S ι (Fin c)) [P.IsRelativeGlobalCompleteIntersection] :
+    Function.Injective (Fintype.linearCombination S fun i ↦ Algebra.Extension.Cotangent.mk
+      (P := P.toExtension) ⟨P.relation i, P.relation_mem_ker i⟩) := by
+  refine (injective_iff_map_eq_zero _).mpr fun a ha ↦ funext fun i ↦ ?_
+  have hmem : ∑ j, P.σ (a j) * P.relation j ∈ P.ker :=
+    Ideal.sum_mem _ fun j _ ↦ Ideal.mul_mem_left _ _ (P.relation_mem_ker j)
+  have key := cotangent_linearCombination_eq_mk P.toExtension P.relation P.relation_mem_ker a
+    (fun j ↦ P.σ (a j)) (fun j ↦ P.toExtension.algebraMap_σ (a j)) hmem
+  have hrel : ∑ j, P.σ (a j) * P.relation j ∈ Ideal.span (Set.range P.relation) ^ 2 := by
+    rw [P.span_range_relation_eq_ker]
+    exact (Algebra.Extension.Cotangent.mk_eq_zero_iff _).1 (key ▸ ha)
+  by_contra hne
+  obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal (LinearMap.ker (LinearMap.mulRight S (a i)))
+    fun h ↦ hne (by simpa using LinearMap.mem_ker.mp ((Ideal.eq_top_iff_one _).mp h))
+  have := hm.isPrime
+  obtain ⟨s, hs, hsi⟩ := exists_notMem_mul_mem P.relation (m.comap (algebraMap P.Ring S))
+    (span_relation_le_comap P m) (ringKrullDim_quotient_add_eq P m) hrel i
+  refine hs (hle (LinearMap.mem_ker.mpr ?_))
+  have h : algebraMap P.Ring S (s * P.σ (a i)) = 0 := P.span_range_relation_eq_ker.le hsi
+  rwa [map_mul, show algebraMap P.Ring S (P.σ (a i)) = a i from P.toExtension.algebraMap_σ _] at h
+
 /-- **Stacks 00SV (3).** Let `S = R[x_1, …, x_n]/(f_1, …, f_c)`, presented by `P`, be a relative
 global complete intersection (Definition 00SP). Then the conormal module `I/I²` of
 `I = (f_1, …, f_c)` is free over `S` on the classes of `f_1, …, f_c`. -/
-@[stacks 00SV "(3): the conormal module `I/I²` is `P.toExtension.Cotangent`, and the basis is
-pinned: its `i`-th vector is the class of the relation `f_i`.",
+@[stacks 00SV "(3)",
   stacks 0FL9 "conormal basis",
   stacks 0FKC "the conormal module (f_1, ..., f_n)/(f_1, ..., f_n)^2 is free on the classes
 f-bar_i"]
@@ -890,68 +747,8 @@ theorem Algebra.Presentation.exists_basis_cotangent_relation {R : Type*} [CommRi
     (P : Algebra.Presentation R S ι (Fin c)) [P.IsRelativeGlobalCompleteIntersection] :
     ∃ b : Module.Basis (Fin c) S P.toExtension.Cotangent,
       ∀ i, b i = Algebra.Extension.Cotangent.mk ⟨P.relation i, P.relation_mem_ker i⟩ := by
-  classical
-  have hsurj :
-    Function.Surjective
-      (Fintype.linearCombination S
-        (fun i ↦
-          Algebra.Extension.Cotangent.mk (P := P.toExtension)
-            ⟨P.relation i, P.relation_mem_ker i⟩)) :=
-    cotangent_linearCombination_surjective P.toExtension P.relation P.relation_mem_ker
-      P.span_range_relation_eq_ker
-  have hinj :
-    Function.Injective
-      (Fintype.linearCombination S
-        (fun i ↦
-          Algebra.Extension.Cotangent.mk (P := P.toExtension)
-            ⟨P.relation i, P.relation_mem_ker i⟩)) := by
-    rw [injective_iff_map_eq_zero]
-    intro a hψa
-    funext i
-    change a i = 0
-    by_contra hne0
-    -- a maximal ideal containing the annihilator of `a i`
-    have hAnn : (LinearMap.ker (LinearMap.mulRight S (a i)) : Ideal S) ≠ ⊤ := by
-      intro h
-      have h1 : (1 : S) ∈ LinearMap.ker (LinearMap.mulRight S (a i)) := by
-        rw [h]; trivial
-      rw [LinearMap.mem_ker, LinearMap.mulRight_apply, one_mul] at h1
-      exact hne0 h1
-    obtain ⟨𝔪, h𝔪, hle⟩ := Ideal.exists_le_maximal _ hAnn
-    have h𝔪p : 𝔪.IsPrime := h𝔪.isPrime
-    -- the prime of the polynomial ring under `𝔪`
-    set Q : Ideal P.Ring := 𝔪.comap (algebraMap P.Ring S) with hQdef
-    have hQp : Q.IsPrime := Ideal.comap_isPrime _ _
-    have hQ : Ideal.span (Set.range P.relation) ≤ Q := span_relation_le_comap P 𝔪
-    -- the relation, read in the conormal module
-    have hmem : ∑ j, P.σ (a j) * P.relation j ∈ P.ker :=
-      Ideal.sum_mem _ fun j _ ↦ Ideal.mul_mem_left _ _ (P.relation_mem_ker j)
-    have key :=
-      cotangent_linearCombination_eq_mk P.toExtension P.relation P.relation_mem_ker a
-        (fun j ↦ P.σ (a j)) (fun j ↦ P.toExtension.algebraMap_σ (a j)) hmem
-    have harel : ∑ j, P.σ (a j) * P.relation j ∈ Ideal.span (Set.range P.relation) ^ 2 := by
-      rw [P.span_range_relation_eq_ker]
-      exact (Algebra.Extension.Cotangent.mk_eq_zero_iff _).1 (key ▸ hψa)
-    obtain ⟨s, hsQ, hs⟩ :=
-      exists_notMem_mul_mem P.relation Q hQ (ringKrullDim_quotient_add_eq P 𝔪) harel i
-    refine hsQ ?_
-    have h2 : algebraMap P.Ring S (s * P.σ (a i)) = 0 :=
-      RingHom.mem_ker.1 (P.span_range_relation_eq_ker.le hs)
-    rw [map_mul,
-      show algebraMap P.Ring S (P.σ (a i)) = a i from P.toExtension.algebraMap_σ (a i)] at h2
-    change algebraMap P.Ring S s ∈ 𝔪
-    refine hle ?_
-    rw [LinearMap.mem_ker, LinearMap.mulRight_apply]
-    exact h2
-  refine ⟨(Pi.basisFun S (Fin c)).map (LinearEquiv.ofBijective _ ⟨hinj, hsurj⟩), fun i ↦ ?_⟩
-  rw [Module.Basis.map_apply]
-  change
-    Fintype.linearCombination S
-        (fun j ↦
-          Algebra.Extension.Cotangent.mk (P := P.toExtension) ⟨P.relation j, P.relation_mem_ker j⟩)
-        ((Pi.basisFun S (Fin c)) i) =
-      _
-  rw [Fintype.linearCombination_apply]
-  simp
-
-end
+  refine ⟨.mk (linearIndependent_iff_injective_fintypeLinearCombination.mpr
+    (injective_linearCombination_relation P)) ?_, fun i ↦ Module.Basis.mk_apply ..⟩
+  rw [← Fintype.range_linearCombination S, LinearMap.range_eq_top.mpr]
+  exact cotangent_linearCombination_surjective P.toExtension P.relation P.relation_mem_ker
+    P.span_range_relation_eq_ker

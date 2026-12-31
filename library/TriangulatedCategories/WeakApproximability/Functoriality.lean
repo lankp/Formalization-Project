@@ -62,7 +62,8 @@ theorem envelope_add_map_obj [HasCoproducts.{v} D] (G : C ⥤ D) [G.CommShift �
     ⟨fun r hY ↦ (envelope.{v} H' (a + c) (b + d)).prop_of_retract (r.map G) hY⟩
   refine envelope_le_of_shiftInterval_le H a b
     (Q := (envelope.{v} H' (a + c) (b + d)).inverseImage G) ?_ X hX
-  rintro Y ⟨k, hak, hkb, ⟨e⟩⟩
+  intro Y hY
+  obtain ⟨k, hak, hkb, ⟨e⟩⟩ := shiftInterval_iff.mp hY
   exact (envelope.{v} H' (a + c) (b + d)).prop_of_iso
     (G.mapIso e ≪≫ (G.commShiftIso (-k)).app H).symm
     (envelope_mono H' (by lia) (by lia) _ (map_shift_envelope H' c d (-k) hF))

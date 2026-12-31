@@ -56,8 +56,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -76,12 +74,12 @@ category (Stacks 0FPT: the symmetry induced by the Koszul symmetry of complexes,
 @[instance_reducible]
 def symmetricD : @SymmetricCategory (D B S hS X) _ (monoidalD X) :=
   @reseatSymmetric (D B S hS X) _
-    (DCAG.SheafOfModules.DerivedMonoidalGeneral.derivedMonoidal
+    (DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal
       (smallEtaleRingedSite B S hS X.1 X.2).O) _ _
-    (DCAG.SheafOfModules.DerivedMonoidalGeneral.derivedSymmetric
+    (DCAG.SheafOfModules.DerivedMonoidal.derivedSymmetric
       (smallEtaleRingedSite B S hS X.1 X.2).O)
     (smallEtaleDerivedTensorProduct B S hS X).monoidalTensorIso
-    (DCAG.SheafOfModules.DerivedMonoidalGeneral.canonicalUnitIso
+    (DCAG.SheafOfModules.DerivedMonoidal.canonicalUnitIso
       (smallEtaleRingedSite B S hS X.1 X.2).O)
 
 /-- `D_qc(X)` contains `𝒪_X` and is closed under `⊗^L` (Stacks 08F5): a monoidal subcategory of

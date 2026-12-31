@@ -6,28 +6,12 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
-public import Mathlib.RingTheory.Flat.Localization
 public import SchemeTheory.Divisors.AlmostExactness
-public import Preliminaries.SheavesOfModules.ClosedPushforward.Basic
-public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
-public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
 public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.Sheaf
-public import Preliminaries.SheavesOfModules.InvertibleTrivialization.Sheaf
-public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
-public import SchemeTheory.MorphismsOfSchemes.Support.AffineOpen
-public import SchemeTheory.MorphismsOfSchemes.Support.SchemeTheoretic
-public import Preliminaries.MoreOnAlgebra.PicardUFD.Affine
 public import SchemeTheory.Schemes.QuasiCoherent.AffineLocalFree
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleCompare
-public import Preliminaries.CommutativeAlgebra.Ideal.Annihilator.FlatBaseChange
-public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
 
 /-!
 # An invertible direct image supported finitely over the base
@@ -208,10 +192,9 @@ private theorem module_on_annihilatorIdeal_isFiniteType
 /-- An invertible module on a scheme is finite locally free of rank one, in the form of Tag
 01C6 (3). -/
 private theorem sheafRank_one_of_isInvertible (Y : Scheme.{u}) (L : Y.Modules)
-    (h : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
+    (h : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
-  (DCAG.SheafOfModules.Scheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one Y L).mp
-    ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).mpr h)
+  (DCAG.SheafOfModules.Scheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one Y L).mp h
 
 /-- A module which is finite locally free of some rank is quasi-coherent. -/
 private theorem isQuasicoherent_of_sheafRank {Y : Scheme.{u}} (L : Y.Modules) (r : ℕ)
@@ -228,7 +211,7 @@ private theorem invertible_sections_of_rank_one {Y : Scheme.{u}} (L : Y.Modules)
     Module.Invertible Γ(Y, U.1) Γ(L, U.1) := by
   have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
   refine DCAG.PicardUFD.invertible_of_isFiniteLocallyFreeOfRank_one
-    ((_root_.tilde_isFiniteLocallyFreeOfRank_iff Γ(Y, U.1) Γ(L, U.1) 1).mp ?_)
+    ((AlgebraicGeometry.isFiniteLocallyFreeOfRank_tilde_iff Γ(Y, U.1) Γ(L, U.1) 1).mp ?_)
   exact IsFiniteLocallyFreeOfRank.of_iso
     (DCAG.Modules.tildeIsoRestrictFromSpec L U.2).symm
     (IsFiniteLocallyFreeOfRank.restrict U.2.fromSpec h)
@@ -238,7 +221,7 @@ private theorem invertible_sections_of_rank_one {Y : Scheme.{u}} (L : Y.Modules)
 /-- An invertible module is finite locally free of rank one and quasi-coherent. -/
 private theorem isFiniteLocallyFreeOfRank_one_and_isQuasicoherent (Y : Scheme.{u})
     (L : Y.Modules)
-    (h : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
+    (h : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
     L.IsFiniteLocallyFreeOfRank 1 ∧ L.IsQuasicoherent :=
   have hsheaf := sheafRank_one_of_isInvertible Y L h
   ⟨isFiniteLocallyFreeOfRank_of_sheafOfModules L 1 hsheaf,
@@ -352,7 +335,7 @@ public theorem exists_section_iso_pushforward_of_invertible_pushforward
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
     (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
     [IsFinite ((Scheme.Modules.annihilatorIdeal F).subschemeι ≫ f)]
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+    [DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       ((Scheme.Modules.pushforward f).obj F)] :
     ∃ s : Y ⟶ X, s ≫ f = 𝟙 Y ∧
       Nonempty (F ≅ (Scheme.Modules.pushforward s).obj

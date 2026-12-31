@@ -2,53 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorBaseChangeTransposeKFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunctionTensorPrefix
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction.Basic
+public import Preliminaries.MoreOnAlgebra.HomRestrictScalarsComponent
+public import Preliminaries.MoreOnAlgebra.KFlatKInjectiveJoin
 public import Preliminaries.MoreOnAlgebra.TensorCovariantKFlatLift
+public import Preliminaries.MoreOnAlgebra.TensorMateUnit
 
 /-!
-# The [stacks 068I] candidate's transpose at a K-flat pair
+# The transpose of the base change of a derived tensor product
 
-`Dualizing.tensorBaseChangeMor_comp_eq_q_obj` values the [stacks 068I] candidate `μ'` at a pair of
-localizations of K-flat complexes, but only after one trailing isomorphism: what it pins is
-`μ' ≫ F(tensor comparison) ≫ (model comparison)`, the two factors that identify
-`F (Q K ⊗ᴸ_R Q L)` with the class of the degreewise base change of the total tensor complex.  That
-composite is `DCAG.DerivedHom.BaseChange.tensorKFlatComparisonIso`, an isomorphism, so the value
-of `μ'` itself follows.
-
-The keystone does not use `μ'` directly, though: by
-`Dualizing.tensorBaseChangeMor_eq_iff_scalarLiftTranspose` it enters through its [stacks 0A63]
-transpose over `A`, restricted to `R` and then lifted.  This file performs the first of those
-three steps, which is the only one with content: transposing a composite whose second factor is a
-morphism of the *target* is naturality of the transpose in the target variable, so the transpose
-of `μ'` is the transpose of the pinned value followed by the internal Hom of the inverse of that
-isomorphism.
-
-**What is not done here.**  Nothing is registered and no caveat is lifted.  The [stacks 068I]
-identification stays open, and so does the companion hypothesis `h` of
-`Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor`, whose frontier is
-`Dualizing.tensorComparisonCompatibility_of_kFlat_tail`.
+Let `f : R → A` be a homomorphism of commutative rings and `K` and `L` K-flat complexes of
+`R`-modules. Derived base change is compatible with derived tensor products, and
+`tensorBaseChangeMor` is the morphism `(K ⊗ᴸ_R A) ⊗ᴸ_A (L ⊗ᴸ_R A) ⟶ (K ⊗ᴸ_R L) ⊗ᴸ_R A`. Its
+transpose under the tensor--Hom adjunction of `D(A)` is computed by the isomorphism of the tensor
+products of complexes.
 
 ## Main results
 
-* `Dualizing.tensorBaseChangeMor_transpose_eq_q_obj` -- the [stacks 0A63] transpose over `A` of
-  the [stacks 068I] candidate at a pair of localizations of K-flat complexes: the transpose of the
-  tensor of the two model comparisons followed by the K-flat comparison over `A` and the ordinary
-  tensor base-change isomorphism of total complexes, followed by the internal Hom of the inverse
-  of `DCAG.DerivedHom.BaseChange.tensorKFlatComparisonIso`.
-
-## Implementation notes
-
-The transposition step is
-`DCAG.DerivedHom.DerivedHomAdjunction.homEquiv_symm_naturality_right`, applied in term
-position after one `congrArg` with a hand-written motive: the equation being substituted is an
-equation of the candidate itself, so no keyed matching is involved.  The identity of the trailing
-isomorphism's `hom` with the two factors `Dualizing.tensorBaseChangeMor_comp_eq_q_obj` writes out
-is `DCAG.DerivedHom.BaseChange.tensorKFlatComparisonIso_hom`, which holds by `rfl`, so the pinned
-equation is used at the isomorphism's own spelling with no rewriting.
+* `Dualizing.tensorBaseChangeMor_transpose_eq_q_obj`: the formula for the transpose.
 
 ## References
 
@@ -82,19 +57,10 @@ variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
     (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} R) (ComplexShape.up ℤ))]
 
 include hF in
-/-- **The [stacks 0A63] transpose over `A` of the [stacks 068I] candidate, at a pair of
-localizations of K-flat complexes.**
-
-`Dualizing.tensorBaseChangeMor_comp_eq_q_obj` pins the candidate only after the isomorphism
-`DCAG.DerivedHom.BaseChange.tensorKFlatComparisonIso` that identifies `F (Q K ⊗ᴸ_R Q L)` with
-the class of the degreewise base change of the total tensor complex.  The [stacks 0A63] transpose
-over `A` turns that trailing isomorphism into the internal Hom of its inverse, by naturality of the
-transpose in its target variable, and leaves the pinned value under one transpose.
-
-This is the shape in which the candidate enters the keystone: by
-`Dualizing.tensorBaseChangeMor_eq_iff_scalarLiftTranspose` the equation to be checked begins with
-`E.functor` of the restriction to `R` of exactly this transpose, preceded by the unit of
-[stacks 0GMT] at `Q K`. -/
+/-- Let `K` and `L` be K-flat complexes. The transpose of `tensorBaseChangeMor` at `K` and `L` is
+the transpose of the isomorphism `e` of tensor products of complexes, taken between the
+representatives of the derived functors, followed by the inverse of `tensorKFlatComparisonIso` in
+the target of the internal Hom. -/
 theorem tensorBaseChangeMor_transpose_eq_q_obj
     (K L : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ)
     (hK : IsKFlat.{uR, max uR uA uM} K) (hL : IsKFlat.{uR, max uR uA uM} L) :
@@ -126,7 +92,7 @@ theorem tensorBaseChangeMor_transpose_eq_q_obj
                             max uR uA uM} f).obj K),
                           DerivedCategory.Q.obj ((extensionOfScalarsCochain.{uR, uA,
                             max uR uA uM} f).obj L)))) ≫
-                  (derivedTensor_comparison.{uA, max uR uA uM} A
+                  (derivedTensorComparison.{uA, max uR uA uM} A
                       ((extensionOfScalarsCochain.{uR, uA, max uR uA uM} f).obj K)
                       ((extensionOfScalarsCochain.{uR, uA, max uR uA uM} f).obj L) hFL).hom ≫
                     DerivedCategory.Q.map e.hom) ≫
@@ -137,7 +103,7 @@ theorem tensorBaseChangeMor_transpose_eq_q_obj
   obtain ⟨hFL, e, he, heq⟩ :=
     tensorBaseChangeMor_comp_eq_q_obj.{uR, uA, uM} f D F comparison K L hK hL
   refine ⟨hFL, e, he, ?_⟩
-  exact (congrArg (fun z => (dA.homEquiv (F.obj (DerivedCategory.Q.obj K))
+  exact (congrArg (fun z ↦ (dA.homEquiv (F.obj (DerivedCategory.Q.obj K))
       (F.obj (DerivedCategory.Q.obj L)) (F.obj W)).symm z)
       ((Iso.eq_comp_inv (_root_.DCAG.DerivedHom.BaseChange.tensorKFlatComparisonIso.{uR, uA, uM}
         f F comparison K L hK hL)).mpr heq)).trans

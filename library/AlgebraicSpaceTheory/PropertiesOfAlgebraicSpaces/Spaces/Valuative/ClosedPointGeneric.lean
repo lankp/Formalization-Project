@@ -2,19 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Valuative/ClosedPointGeneric.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Valuative.ExtensionLifts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ConstructiblePoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SchemePointsNaturality
+public import Preliminaries.Topology.Constructible.Homeomorph
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.Constructible
 
 /-!
 # The generic and the closed point of a valuative square
 
-Let `q` be a valuative square, with valuation ring `R` and fraction field `K`. The spectrum of
-`R` is irreducible with generic point the image of `Spec K`, and every point of it specializes
-to the closed point. On the points of the presheaf represented by `Spec R`:
+Let `q` be a valuative square, with valuation ring `R` and fraction field `K`. The spectrum of `R`
+is irreducible with generic point the image of `Spec K`, and every point of it specializes to the
+closed point. On the points of the presheaf represented by `Spec R`:
 
 * the image of the points of `Spec K` is dense, so a morphism `Spec R ⟶ X` has all its points in
   the closure of the image of the generic point;
@@ -23,10 +26,10 @@ to the closed point. On the points of the presheaf represented by `Spec R`:
 
 ## Main results
 
-* `AlgebraicGeometry.Space.ValuativeSquare.denseRange_pointsMap_fracHom`: density of the
-  generic point.
-* `AlgebraicGeometry.Space.ValuativeSquare.range_subset_closure_range_fracHom_comp`: the image
-  of a morphism out of `Spec R` lies in the closure of the image of its generic point.
+* `AlgebraicGeometry.Space.ValuativeSquare.denseRange_pointsMap_fracHom`: density of the generic
+  point.
+* `AlgebraicGeometry.Space.ValuativeSquare.range_subset_closure_range_fracHom_comp`: the image of a
+  morphism out of `Spec R` lies in the closure of the image of its generic point.
 * `AlgebraicGeometry.Space.ValuativeSquare.range_subset_of_closedPoint_mem`: a morphism out of
   `Spec R` sending the closed point into an open set sends every point there.
 -/
@@ -46,8 +49,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
-/-- **The generic point of a valuative square is dense.** The points of `Spec K` have dense image
-in the points of `Spec R`. -/
+/-- The generic point of a valuative square is dense. The points of `Spec K` have dense image in the
+points of `Spec R`. -/
 theorem denseRange_pointsMap_fracHom (q : ValuativeSquare f) :
     DenseRange (pointsMap B S hS _ (yoneda.map q.fracHom)) := by
   set hK := schemePointsHomeomorph B S hS (siteObject B S hS q.field_mem
@@ -67,7 +70,7 @@ theorem denseRange_pointsMap_fracHom (q : ValuativeSquare f) :
   exact hR.symm.surjective.denseRange.comp (hd.comp hK.surjective.denseRange
     ((BigFppfOver.toScheme B S hS).map q.fracHom).continuous) hR.symm.continuous
 
-/-- **A morphism out of `Spec R` lands in the closure of its generic point.** -/
+/-- A morphism out of `Spec R` lands in the closure of its generic point. -/
 theorem range_subset_closure_range_fracHom_comp (q : ValuativeSquare f)
     (φ : yoneda.obj (siteObject B S hS q.ring_mem q.base) ⟶ Z) :
     Set.range (pointsMap B S hS _ φ) ⊆
@@ -76,7 +79,7 @@ theorem range_subset_closure_range_fracHom_comp (q : ValuativeSquare f)
   refine (Set.image_mono (q.denseRange_pointsMap_fracHom.closure_range ▸ subset_rfl)).trans
     (image_closure_subset_closure_image (continuous_pointsMap B S hS _))
 
-/-- **Every point of `Spec R` specializes to the closed point.** -/
+/-- Every point of `Spec R` specializes to the closed point. -/
 theorem specializes_closedPoint (q : ValuativeSquare f)
     (x : points B S hS (yoneda.obj (siteObject B S hS q.ring_mem q.base))) :
     x ⤳ q.closedPoint := by
@@ -100,5 +103,3 @@ theorem range_subset_of_closedPoint_mem (q : ValuativeSquare f)
 end ValuativeSquare
 
 end AlgebraicGeometry.Space
-
-end

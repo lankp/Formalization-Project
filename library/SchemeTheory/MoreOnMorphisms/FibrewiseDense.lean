@@ -2,123 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyIntegral/FibrewiseDense.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.RingTheory.Localization.BaseChange
-public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.GenericFlatness.Noetherian
-public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.GenericFlatness.FinitePresentation
-public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.GenericFlatness.GenericFinitePresentation
-public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.GenericFlatness.Locus
 public import Preliminaries.CommutativeAlgebra.Flat.ShortExact
+public import Preliminaries.CommutativeAlgebra.GeometricallyReduced.SeparableBaseChange
+public import Preliminaries.Topology.Constructible.MeetConstructible
+public import SchemeTheory.MoreOnFlatness.GeometricallyIntegral.OpenLocus
 public import SchemeTheory.MoreOnMorphisms.ReducedLocus
 
 /-!
-# Fibrewise scheme-theoretic density spreads out, and the geometrically reduced fibre locus
+# Spreading out of scheme-theoretic density in the fibres
 
-Stacks 0573 says: for `f : X → Y` of finite type with `Y` irreducible with generic point `η`, and
-`U ⊆ X` an open subscheme whose generic fibre `U_η` is scheme theoretically dense in `X_η`, the
-fibre `U_y` is scheme theoretically dense in `X_y` for every `y` in a nonempty open of `Y`. This
-file proves the affine case, which is the only case the proof of Stacks 0578 needs, and uses it to
-reduce the *good half* of the generic-fibre dichotomy for geometric reducedness — the affine case
-of Stacks 0578 at the generic point, one of the two statements to which
-`StacksFrontier.RingTheory.GeometricallyIntegral.ConstructibleFibreLocus05FT` reduces
-constructibility of the geometrically integral fibre locus — to a statement about a *single*
-fibre, with no spreading out left in it.
-
-## The affine translation
-
-Let `A` be a domain with fraction field `F` and `B` a finite type `A`-algebra. A quasi-compact
-open `U ⊆ Spec B` is a finite union of basic opens `D(g 1), …, D(g m)`, and `U` is scheme
-theoretically dense in `Spec B` exactly when `B → ⨁ⱼ B_{g j}` is injective
-(Stacks 056C), which by Stacks 0565 is the same as injectivity of the multiplication tuple
-`b ↦ (g 1 * b, …, g m * b)`; that is `Algebra.mulTuple`. Spreading out is then the statement that
-injectivity of `mulTuple g` after base change to `F` forces injectivity after base change to the
-residue field at every prime of a nonempty basic open of `Spec A`, which is
-`Algebra.exists_ne_zero_forall_mulTuple_eq_zero_imp_eq_zero`.
-
-The proof is the one in the source, with the two shrinkings of the base merged into one element.
-Write `I` for the kernel and `Q` for the cokernel of `mulTuple g` as a map of `B`-modules. The
-generic injectivity says that `F ⊗[A] I = 0`, so each element of `I` is killed by a nonzero
-element of `A`; `I` is finitely generated because `A` is Noetherian, hence so is `B`, so a single
-nonzero `a : A` kills `I`. Generic freeness (Stacks 051T,
-`Algebra.exists_ne_zero_isFinitePresentationFreeAway`) supplies a nonzero `b : A` making `Q`
-free, hence flat, over `A_b`; moving the condition from `b` to `a * b` is
-`Algebra.IsFinitePresentationFreeAway.of_dvd`. Over `A_{a b}` the sequence
-`0 → A_{ab} ⊗ B → A_{ab} ⊗ Bᵐ → A_{ab} ⊗ Q → 0` is therefore short exact with flat quotient, so
-Stacks 00HL (`flat_tor_zero`) keeps it exact after tensoring with *any* `A_{ab}`-module — in
-particular with any `A`-algebra `K` in which `a * b` is invertible, which includes every residue
-field at a prime of the basic open `D(a b)`.
+Let `A` be a domain and `B` an `A`-algebra of finite type.  The open `D(g₁) ∪ … ∪ D(gₘ)` is
+scheme-theoretically dense in `Spec B` if and only if `b ↦ (g₁ b, …, gₘ b)` is injective.  If this
+holds after base change to the fraction field of `A`, it holds after base change to the residue
+fields of a nonempty open of `Spec A`.
 
 ## Main definitions
 
-* `Algebra.mulTuple g`: the `B`-linear map `b ↦ fun j => g j * b` from `B` to `Fin m → B`, whose
-  injectivity after base change expresses scheme theoretic density of `⋃ⱼ D(g j)` in the relevant
-  fibre.
+* `Module.smulTuple`: the map `n ↦ (g₁ n, …, gₘ n)`.
 
 ## Main results
 
-* `Algebra.eq_zero_of_forall_exists_pow_mul_eq_zero`: the affine case of Stacks 0565. If no
-  nonzero element of a ring is annihilated by all of `g 1, …, g m`, then no nonzero element is
-  annihilated by a power of each of them; equivalently `R → ⨁ⱼ R_{g j}` is injective as soon as
-  the multiplication tuple is.
-* `Algebra.isReduced_of_mulTuple_injective_of_isReduced_away`: the affine case of Stacks 056E for
-  reducedness. A ring with a scheme theoretically dense open union of basic opens, each of which
-  is reduced, is reduced.
-* `Algebra.exists_ne_zero_forall_injective_lTensor_of_smul_ker_eq_zero` and
-  `Algebra.exists_ne_zero_smul_ker_eq_zero`: the two halves of the affine case of Stacks 0573 for
-  an arbitrary map of finite modules over a finite type algebra.
-* `Algebra.exists_ne_zero_smul_eq_zero_of_mem_ker` and
-  `Algebra.exists_ne_zero_forall_injective_lTensor_of_forall_exists_smul_eq_zero`: the same two
-  halves over a base which is only a domain. Each element of the kernel is separately `A`-torsion,
-  and generic freeness is applied to the source module as well as to the cokernel, so that the
-  kernel is killed by a power of the inverted element instead of by one element of the base.
-* `Algebra.exists_ne_zero_forall_mulTuple_eq_zero_imp_eq_zero`: **the affine case of Stacks
-  0573.** Fibrewise scheme theoretic density of `⋃ⱼ D(g j)` spreads from the generic fibre to the
-  fibres over a nonempty basic open of the base.
-* `Algebra.exists_basicOpen_subset_geometricallyReducedFibreLocus_of_mulTuple`: **the affine case
-  of Stacks 0578 at the generic point, reduced to one fibre.** If some finite union of basic opens
-  of `Spec T` is scheme theoretically dense in the generic fibre and has geometrically reduced
-  fibres over the base, then a nonempty basic open of `Spec D` lies in the geometrically reduced
-  fibre locus.
-
-## What this does and does not discharge
-
-`Algebra.exists_basicOpen_subset_geometricallyReducedFibreLocus_of_mulTuple` has no quantifier
-over the base left in it: both hypotheses are about the single algebra `T` over the single base
-`D`, one of them about the generic fibre alone. What remains in order to supply the hypothesis
-`hred` of `Algebra.isConstructible_geometricallyIntegralFibreLocus_of_free_halves`, and hence the
-hypothesis `hConstr` of
-`AlgebraicGeometry.exists_elementaryEtaleNeighborhood_projective_sections`, is to *produce* the
-tuple `g` from geometric reducedness of the generic fibre: by Stacks 056V
-(`AlgebraicGeometry.geometricallyReduced_iff_exists_dense_open_smooth`) the generic fibre of a
-geometrically reduced finite type algebra has a dense open which is smooth over the base field,
-and by Stacks 02V4 a point of the generic fibre at which the fibre is smooth is a point at which
-the morphism is smooth, the generic fibre of a flat algebra being its own smooth locus. Supplying
-`g` therefore needs Stacks 02V4 and the fact that a smooth morphism has geometrically reduced
-fibres (`AlgebraicGeometry.geometricallyReduced_of_smooth`), neither of which is proved
-here. Nothing below is conditional on them: the statements are unconditional, and it is the
-*application* that is not yet available.
-
-Nothing here carries a `@[stacks 0573]`, `@[stacks 0565]`, `@[stacks 056E]` or `@[stacks 0578]`
-attribute. Stacks 0573, 056E and 0578 are statements about schemes and only their affine cases are
-proved; 0565 is proved only in the form the affine case of 056C needs. The `@[stacks 05FT]` and
-`@[stacks 0579]` tags stay absent for the reason given in
-`SchemeTheory.MoreOnMorphisms.ReducedLocus`: the statements reached are still
-conditional.
+* `Algebra.eq_zero_of_forall_exists_pow_mul_eq_zero`: if `0` is the only element annihilated by all
+  `g j`, it is the only one annihilated by a power of each `g j`.
+* `Algebra.isReduced_of_forall_isReduced_away`: a ring is reduced if a scheme-theoretically dense
+  union of reduced basic opens is given.
+* `Algebra.exists_ne_zero_forall_injective_lTensor`: injectivity of a map of finite modules spreads
+  out from the generic fibre.
+* `Algebra.exists_basicOpen_subset_geometricallyReducedFibreLocus_of_forall_isReduced_away`:
+  geometric reducedness of the fibres spreads out if a dense union of basic opens has geometrically
+  reduced fibres.
 
 ## References
 
-* [Stacks Project, Tag 0573](https://stacks.math.columbia.edu/tag/0573)
-* [Stacks Project, Tag 0578](https://stacks.math.columbia.edu/tag/0578)
-* [Stacks Project, Tag 0579](https://stacks.math.columbia.edu/tag/0579)
-* [Stacks Project, Tag 056C](https://stacks.math.columbia.edu/tag/056C)
-* [Stacks Project, Tag 056E](https://stacks.math.columbia.edu/tag/056E)
-* [Stacks Project, Tag 0565](https://stacks.math.columbia.edu/tag/0565)
-* [Stacks Project, Tag 051T](https://stacks.math.columbia.edu/tag/051T)
-* [Stacks Project, Tag 00HL](https://stacks.math.columbia.edu/tag/00HL)
-* [Stacks Project, Tag 05FT](https://stacks.math.columbia.edu/tag/05FT)
+* [Stacks Project, Tag 0573](0573)
+* [Stacks Project, Tag 0578](0578)
+* [Stacks Project, Tag 056C](056C)
+* [Stacks Project, Tag 056E](056E)
+* [Stacks Project, Tag 0565](0565)
 -/
 
 @[expose] public section
@@ -133,61 +58,35 @@ section Annihilator
 
 variable {R : Type*} [CommRing R] {m : ℕ}
 
-/-- **The affine case of Stacks 0565.** Let `g 1, …, g m` be elements of a commutative ring `R`
-such that the only element annihilated by all of them is `0`. Then the only element annihilated by
-*some power* of each of them is `0`; that is, the kernel of `R → ⨁ⱼ R_{g j}` is zero.
-
-The induction is on `∑ⱼ n j`. If some `n j` is zero the element is zero outright. Otherwise each
-`g j * b` is annihilated by a tuple of smaller total degree, hence vanishes, and then the
-hypothesis applies to `b` itself. -/
+/-- Let `0` be the only element of `R` annihilated by all `g j`.  Then it is the only element
+annihilated by a power of each `g j`. -/
 theorem eq_zero_of_forall_exists_pow_mul_eq_zero (g : Fin m → R)
     (hann : ∀ b : R, (∀ j, g j * b = 0) → b = 0) (b : R)
     (hb : ∀ j, ∃ n : ℕ, g j ^ n * b = 0) : b = 0 := by
-  classical
-  choose n hn using hb
-  suffices H : ∀ N : ℕ, ∀ (n : Fin m → ℕ) (b : R), ∑ j, n j = N →
-      (∀ j, g j ^ n j * b = 0) → b = 0 from H _ n b rfl hn
-  intro N
-  induction N using Nat.strongRecOn with
-  | ind N ih =>
-    intro n b hsum hzero
-    by_cases h0 : ∃ j, n j = 0
-    · obtain ⟨j, hj⟩ := h0
-      simpa [hj] using hzero j
-    · have hpos : ∀ j, 1 ≤ n j := fun j => Nat.one_le_iff_ne_zero.mpr fun h => h0 ⟨j, h⟩
-      refine hann b fun j => ?_
-      have hlt : ∑ i, (if i = j then n i - 1 else n i) < N := by
-        rw [← hsum]
-        refine Finset.sum_lt_sum (fun i _ => ?_) ⟨j, Finset.mem_univ j, ?_⟩
-        · by_cases hij : i = j
-          · simp only [hij, ite_true]; omega
-          · simp only [hij, ite_false]; exact le_refl _
-        · simp only [ite_true]
-          have := hpos j; omega
-      refine ih _ hlt (fun i => if i = j then n i - 1 else n i) (g j * b) rfl fun i => ?_
-      by_cases hij : i = j
-      · subst hij
-        have h1 : g i ^ (n i - 1) * (g i * b) = g i ^ (n i - 1 + 1) * b := by
-          rw [pow_succ]; ring
-        have h2 : n i - 1 + 1 = n i := by have := hpos i; omega
-        simp only [ite_true]
-        rw [h1, h2]
-        exact hzero i
-      · simp only [hij, ite_false]
-        have h3 : g i ^ n i * (g j * b) = g j * (g i ^ n i * b) := by ring
-        rw [h3, hzero i, mul_zero]
+  have hle : Ideal.span (Set.range g) ≤ (Submodule.span R {b}).annihilator.radical := by
+    rw [Ideal.span_le]
+    rintro _ ⟨j, rfl⟩
+    obtain ⟨n, hn⟩ := hb j
+    exact ⟨n, (Submodule.mem_annihilator_span_singleton _ _).mpr hn⟩
+  obtain ⟨k, hk⟩ := Ideal.exists_pow_le_of_le_radical_of_fg hle
+    (Submodule.fg_span (Set.finite_range g))
+  have key (k : ℕ) (h : ∀ c ∈ Ideal.span (Set.range g) ^ k, c * b = 0) : b = 0 := by
+    induction k with
+    | zero => simpa using h 1 (by simp)
+    | succ k ih =>
+      refine ih fun c hc ↦ hann _ fun j ↦ ?_
+      rw [← mul_assoc]
+      exact h _ (by
+        rw [pow_succ']
+        exact Ideal.mul_mem_mul (Ideal.subset_span ⟨j, rfl⟩) hc)
+  exact key k fun c hc ↦ (Submodule.mem_annihilator_span_singleton _ _).mp (hk hc)
 
-/-- **The affine case of Stacks 056E for reducedness.** If the only element of `R` annihilated by
-all of `g 1, …, g m` is `0` — that is, if `⋃ⱼ D(g j)` is scheme theoretically dense in `Spec R` —
-and each localization `R_{g j}` is reduced, then `R` is reduced.
-
-A nilpotent element of `R` becomes nilpotent, hence zero, in each `R_{g j}`, so some power of each
-`g j` annihilates it; `Algebra.eq_zero_of_forall_exists_pow_mul_eq_zero` then makes it zero. -/
-theorem isReduced_of_mulTuple_injective_of_isReduced_away (g : Fin m → R)
+/-- Let `0` be the only element of `R` annihilated by all `g j`, and let the localizations `R_{g j}`
+be reduced.  Then `R` is reduced. -/
+theorem isReduced_of_forall_isReduced_away (g : Fin m → R)
     (hann : ∀ b : R, (∀ j, g j * b = 0) → b = 0)
     (hred : ∀ j, IsReduced (Localization.Away (g j))) : IsReduced R := by
-  refine ⟨fun x hx => ?_⟩
-  refine eq_zero_of_forall_exists_pow_mul_eq_zero g hann x fun j => ?_
+  refine ⟨fun x hx ↦ eq_zero_of_forall_exists_pow_mul_eq_zero g hann x fun j ↦ ?_⟩
   have h0 : algebraMap R (Localization.Away (g j)) x = 0 :=
     (hred j).eq_zero _ (hx.map (algebraMap R (Localization.Away (g j))))
   obtain ⟨⟨s, n, rfl⟩, hs⟩ :=
@@ -197,75 +96,75 @@ theorem isReduced_of_mulTuple_injective_of_isReduced_away (g : Fin m → R)
 
 end Annihilator
 
-section MulTuple
+section Tuple
 
-/-- The tuple of multiplication operators attached to `g 1, …, g m` in a ring `B`, as a `B`-linear
-map `B →ₗ[B] (Fin m → B)`. Injectivity of its base change to an `A`-algebra `K` says that
-`⋃ⱼ D(g j)` is scheme theoretically dense in `Spec (K ⊗[A] B)`, by Stacks 056C and Stacks 0565. -/
-def mulTuple {B : Type u} [CommRing B] {m : ℕ} (g : Fin m → B) : B →ₗ[B] (Fin m → B) :=
-  LinearMap.pi fun j => LinearMap.mulLeft B (g j)
+attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- The `j`-th component of `mulTuple g t` is `g j * t`. -/
-@[simp]
-theorem mulTuple_apply {B : Type u} [CommRing B] {m : ℕ} (g : Fin m → B) (t : B) (j : Fin m) :
-    mulTuple g t j = g j * t := rfl
+variable {A B N K : Type u} [CommRing A] [CommRing B] [Algebra A B]
+  [AddCommGroup N] [Module B N] [Module A N] [IsScalarTower A B N] [CommRing K] [Algebra A K]
 
-variable {A B K : Type u} [CommRing A] [CommRing B] [Algebra A B] [CommRing K] [Algebra A K]
+/-- The `B`-linear map `n ↦ (g₁ n, …, gₘ n)` from `N` to `Nᵐ`. -/
+def _root_.Module.smulTuple {m : ℕ} (g : Fin m → B) : N →ₗ[B] (Fin m → N) :=
+  LinearMap.pi fun j ↦ LinearMap.lsmul B N (g j)
 
-/-- Base changing multiplication by `b` is multiplication by `1 ⊗ₜ b`. -/
-theorem lTensor_mulLeft_apply (b : B) (z : K ⊗[A] B) :
-    LinearMap.lTensor K ((LinearMap.mulLeft B b).restrictScalars A) z = ((1 : K) ⊗ₜ b) * z := by
+/-- The components of `K ⊗ Nᵐ ≃ (K ⊗ N)ᵐ` are the base changes of the projections. -/
+private theorem piRight_apply_eq_lTensor_proj {m : ℕ} (w : K ⊗[A] (Fin m → N)) (j : Fin m) :
+    _root_.TensorProduct.piRight A A K (fun _ : Fin m ↦ N) w j
+      = LinearMap.lTensor K (LinearMap.proj j : (Fin m → N) →ₗ[A] N) w := by
+  induction w using TensorProduct.inductionOn with
+  | tmul c v => simp
+  | add x y hx hy => simp only [map_add, Pi.add_apply, hx, hy]
+
+/-- Under `K ⊗ N ≃ N ⊗ K`, the base change of the multiplication by `b` on `N` is the multiplication
+by `b`. -/
+private theorem comm_lTensor_lsmul (b : B) (z : K ⊗[A] N) :
+    (_root_.TensorProduct.comm A K N)
+        (LinearMap.lTensor K ((LinearMap.lsmul B N b).restrictScalars A) z)
+      = b • (_root_.TensorProduct.comm A K N) z := by
   induction z using TensorProduct.inductionOn with
-  | tmul k t => simp [Algebra.TensorProduct.tmul_mul_tmul]
-  | add x y hx hy => rw [map_add, hx, hy, mul_add]
+  | tmul c n => simp [TensorProduct.smul_tmul']
+  | add x y hx hy => simp [hx, hy]
 
-/-- An element of a fibre annihilated by every `1 ⊗ₜ g j` is in the kernel of the base change of
-`Algebra.mulTuple g`. -/
-theorem lTensor_mulTuple_eq_zero {m : ℕ} (g : Fin m → B) (z : K ⊗[A] B)
-    (hz : ∀ j, ((1 : K) ⊗ₜ g j) * z = 0) :
-    LinearMap.lTensor K ((mulTuple g).restrictScalars A) z = 0 := by
-  classical
-  have hdec : (mulTuple g).restrictScalars A
-      = ∑ j, (LinearMap.single A (fun _ : Fin m => B) j).comp
-          ((LinearMap.mulLeft B (g j)).restrictScalars A) := by
-    refine LinearMap.ext fun t => funext fun i => ?_
-    rw [LinearMap.sum_apply]
-    simp [Finset.sum_apply, Pi.single_apply]
-  have h0 : AlgebraTensorModule.lTensor A K ((mulTuple g).restrictScalars A) z = 0 := by
-    rw [hdec, map_sum, LinearMap.sum_apply]
-    refine Finset.sum_eq_zero fun j _ => ?_
-    rw [AlgebraTensorModule.lTensor_comp]
-    change (AlgebraTensorModule.lTensor A K (LinearMap.single A (fun _ : Fin m => B) j))
-      ((AlgebraTensorModule.lTensor A K ((LinearMap.mulLeft B (g j)).restrictScalars A)) z) = 0
-    rw [show (AlgebraTensorModule.lTensor A K
-          ((LinearMap.mulLeft B (g j)).restrictScalars A)) z
-        = ((1 : K) ⊗ₜ g j) * z from lTensor_mulLeft_apply _ _, hz j, map_zero]
-  exact h0
+/-- The base change to `K` of `n ↦ (g₁ n, …, gₘ n)` is injective if and only if `0` is the only
+element of `N ⊗[A] K` annihilated by all `g j`. -/
+theorem _root_.Module.injective_lTensor_smulTuple_iff {m : ℕ} (g : Fin m → B) :
+    Function.Injective
+        (LinearMap.lTensor K ((Module.smulTuple (N := N) g).restrictScalars A)) ↔
+      ∀ ξ : N ⊗[A] K, (∀ j, g j • ξ = 0) → ξ = 0 := by
+  have hproj (j : Fin m) : (LinearMap.proj j : (Fin m → N) →ₗ[A] N) ∘ₗ
+      ((Module.smulTuple (N := N) g).restrictScalars A)
+      = (LinearMap.lsmul B N (g j)).restrictScalars A := rfl
+  have h (z : K ⊗[A] N) :
+      LinearMap.lTensor K ((Module.smulTuple (N := N) g).restrictScalars A) z = 0 ↔
+        ∀ j, g j • _root_.TensorProduct.comm A K N z = 0 := by
+    rw [← (_root_.TensorProduct.piRight A A K fun _ : Fin m ↦ N).map_eq_zero_iff, funext_iff]
+    refine forall_congr' fun j ↦ ?_
+    rw [piRight_apply_eq_lTensor_proj, ← LinearMap.comp_apply, ← LinearMap.lTensor_comp, hproj j,
+      ← comm_lTensor_lsmul, (_root_.TensorProduct.comm A K N).map_eq_zero_iff, Pi.zero_apply]
+  rw [injective_iff_map_eq_zero]
+  exact ⟨fun H ξ hξ ↦ (_root_.TensorProduct.comm A K N).symm.map_eq_zero_iff.mp
+      (H _ ((h _).mpr fun j ↦ by simpa using hξ j)),
+    fun H z hz ↦ (_root_.TensorProduct.comm A K N).map_eq_zero_iff.mp (H _ ((h z).mp hz))⟩
 
-/-- Conversely, an element of the kernel of the base change of `Algebra.mulTuple g` is annihilated
-by every `1 ⊗ₜ g j`. -/
-theorem mul_eq_zero_of_lTensor_mulTuple_eq_zero {m : ℕ} (g : Fin m → B) (z : K ⊗[A] B)
-    (hz : LinearMap.lTensor K ((mulTuple g).restrictScalars A) z = 0) (j : Fin m) :
-    ((1 : K) ⊗ₜ g j) * z = 0 := by
-  have hproj : ((LinearMap.proj j : (Fin m → B) →ₗ[A] B)).comp
-      ((mulTuple g).restrictScalars A) = (LinearMap.mulLeft B (g j)).restrictScalars A := rfl
-  have h2 : AlgebraTensorModule.lTensor A K (LinearMap.proj j : (Fin m → B) →ₗ[A] B)
-      ((AlgebraTensorModule.lTensor A K ((mulTuple g).restrictScalars A)) z) = 0 := by
-    rw [show (AlgebraTensorModule.lTensor A K ((mulTuple g).restrictScalars A)) z = 0 from hz,
-      map_zero]
-  rw [← LinearMap.comp_apply, ← AlgebraTensorModule.lTensor_comp, hproj] at h2
-  rw [← lTensor_mulLeft_apply (A := A) (K := K) (g j) z]
-  exact h2
+/-- The element `0` is the only one of `K ⊗[A] B` annihilated by all `1 ⊗ g j` if and only if it is
+the only one of `B ⊗[A] K` annihilated by all `g j`. -/
+private theorem forall_mul_eq_zero_iff {m : ℕ} (g : Fin m → B) :
+    (∀ z : K ⊗[A] B, (∀ j, ((1 : K) ⊗ₜ g j) * z = 0) → z = 0) ↔
+      ∀ ξ : B ⊗[A] K, (∀ j, g j • ξ = 0) → ξ = 0 := by
+  let e := Algebra.TensorProduct.comm A K B
+  have he (j : Fin m) (z : K ⊗[A] B) : e (((1 : K) ⊗ₜ g j) * z) = g j • e z := by
+    rw [map_mul, Algebra.smul_def, Algebra.TensorProduct.comm_tmul,
+      Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self_apply]
+  exact ⟨fun h ξ hξ ↦ (map_eq_zero_iff e.symm e.symm.injective).mp
+      (h _ fun j ↦ e.injective (by rw [he, e.apply_symm_apply, hξ, map_zero])),
+    fun h z hz ↦ (map_eq_zero_iff e e.injective).mp
+      (h _ fun j ↦ by rw [← he, hz, map_zero])⟩
 
-end MulTuple
+end Tuple
 
 section SpreadOut
 
-/-- Generic freeness in base-change form: if the condition of Stacks 051U holds for `f`, then the
-base change of `Q` to `A_f` is flat. The condition is stated for the localization of `Q` at the
-image of the powers of `f` in `B`; that localization is also the localization of `Q` at the powers
-of `f` as an `A`-module (`IsLocalizedModule.restrictScalars_powers`), hence is the base change
-`A_f ⊗[A] Q` by `isLocalizedModule_iff_isBaseChange`. -/
+/-- If `Q_f` is free over `A_f`, then `A_f ⊗[A] Q` is flat over `A_f`. -/
 theorem flat_baseChange_of_isFinitePresentationFreeAway
     {A B Q : Type u} [CommRing A] [CommRing B] [Algebra A B]
     [AddCommGroup Q] [Module B Q] [Module A Q] [IsScalarTower A B Q] (f : A)
@@ -285,24 +184,22 @@ theorem flat_baseChange_of_isFinitePresentationFreeAway
     Module.Flat.of_free
   exact Module.Flat.of_linearEquiv h3.equiv
 
-/-- A module killed by an element which acts invertibly on the base of a base change has zero base
-change. -/
-theorem subsingleton_tensorProduct_of_smul_eq_zero {A E X : Type u} [CommRing A] [CommRing E]
-    [Algebra A E] [AddCommGroup X] [Module A X] (a : A) (ha : IsUnit (algebraMap A E a))
-    (hX : ∀ x : X, a • x = 0) : Subsingleton (E ⊗[A] X) := by
-  have h1 : ∀ z : E ⊗[A] X, a • z = 0 := by
-    intro z
-    induction z using TensorProduct.inductionOn with
-    | tmul r x =>
-        rw [TensorProduct.smul_tmul', TensorProduct.smul_tmul, hX x, TensorProduct.tmul_zero]
-    | add x y hx hy => rw [smul_add, hx, hy, add_zero]
-  refine subsingleton_of_forall_eq 0 fun z => ?_
-  have h2 : (algebraMap A E a) • z = 0 := by rw [algebraMap_smul, h1 z]
-  obtain ⟨u, hu⟩ := ha
-  simpa [smul_smul, ← hu] using congrArg (fun y : E ⊗[A] X => (↑u⁻¹ : E) • y) h2
+/-- If each `x : X` is annihilated by some `a : A` that is a unit in `E`, then `E ⊗[A] X = 0`. -/
+theorem subsingleton_tensorProduct_of_forall_exists_smul_eq_zero {A E X : Type u} [CommRing A]
+    [CommRing E] [Algebra A E] [AddCommGroup X] [Module A X]
+    (hX : ∀ x : X, ∃ a : A, IsUnit (algebraMap A E a) ∧ a • x = 0) :
+    Subsingleton (E ⊗[A] X) := by
+  refine subsingleton_of_forall_eq 0 fun z ↦ ?_
+  induction z using TensorProduct.inductionOn with
+  | tmul r x =>
+    obtain ⟨a, ha, hax⟩ := hX x
+    refine ha.smul_eq_zero.mp ?_
+    rw [algebraMap_smul, TensorProduct.smul_tmul', TensorProduct.smul_tmul, hax,
+      TensorProduct.tmul_zero]
+  | add z w hz hw => rw [hz, hw, add_zero]
 
-/-- Base change along `A → K` factors through an intermediate `A`-algebra `E`, so injectivity of
-the base change to `K` of the base change to `E` gives injectivity of the base change to `K`. -/
+/-- For `A → E → K`, if the base change to `K` of the base change of `φ` to `E` is injective, so is
+that of `φ`. -/
 theorem injective_lTensor_of_injective_lTensor_baseChange
     {A E K M N : Type u} [CommRing A] [CommRing E] [Algebra A E] [CommRing K] [Algebra A K]
     [Algebra E K] [IsScalarTower A E K]
@@ -326,53 +223,32 @@ theorem injective_lTensor_of_injective_lTensor_baseChange
     rw [← h1, ← h2]; exact hxy
   exact congrArg _ (hT ((AlgebraTensorModule.cancelBaseChange A E K K N).injective hxy'))
 
-/-- Injectivity of `φ` after base change to `E = A_f` spreads to every `A`-algebra `K` in which `f`
-is invertible, once the base change of the cokernel to `E` is flat and that of `ker φ` vanishes. -/
+/-- Let `M → N → Q → 0` be exact over `A`, and let `E` be flat over `A` such that `E ⊗ Q` is flat
+over `E` and `E ⊗ ker φ = 0`.  Then `φ : M → N` is injective after base change to each `E`-algebra
+`K`. -/
 private theorem injective_lTensor_of_flat_quotient_of_subsingleton_ker
-    {A B M N : Type u} [CommRing A] [CommRing B] [Algebra A B]
-    [AddCommGroup M] [Module A M] [Module B M] [IsScalarTower A B M]
-    [AddCommGroup N] [Module A N] [Module B N] [IsScalarTower A B N]
-    (φ : M →ₗ[B] N) {f : A}
-    (hflatQ : Module.Flat (Localization.Away f) (Localization.Away f ⊗[A] (N ⧸ LinearMap.range φ)))
-    (hsub : Subsingleton (Localization.Away f ⊗[A] (LinearMap.ker (φ.restrictScalars A))))
-    (K : Type u) [CommRing K] [Algebra A K] (hunit : IsUnit (algebraMap A K f)) :
-    Function.Injective (LinearMap.lTensor K (φ.restrictScalars A)) := by
-  have hinjRf : Function.Injective
-      (LinearMap.lTensor (Localization.Away f) (φ.restrictScalars A)) := by
-    have hex := Module.Flat.lTensor_exact (Localization.Away f)
-      (LinearMap.exact_subtype_ker_map (φ.restrictScalars A))
+    {A E K M N Q : Type u} [CommRing A] [CommRing E] [Algebra A E] [Module.Flat A E] [CommRing K]
+    [Algebra A K] [Algebra E K] [IsScalarTower A E K] [AddCommGroup M] [Module A M]
+    [AddCommGroup N] [Module A N] [AddCommGroup Q] [Module A Q] (φ : M →ₗ[A] N) (ψ : N →ₗ[A] Q)
+    (hex : Function.Exact φ ψ) (hψ : Function.Surjective ψ) (hQ : Module.Flat E (E ⊗[A] Q))
+    (hker : Subsingleton (E ⊗[A] LinearMap.ker φ)) :
+    Function.Injective (LinearMap.lTensor K φ) := by
+  have hinj : Function.Injective (LinearMap.lTensor E φ) := by
     rw [injective_iff_map_eq_zero]
     intro z hz
-    obtain ⟨w, hw⟩ := (hex z).mp hz
-    rw [← hw, Subsingleton.elim w 0, map_zero]
-  have hexφψ : Function.Exact (φ.restrictScalars A)
-      (((LinearMap.range φ).mkQ).restrictScalars A) := LinearMap.exact_map_mkQ_range φ
-  have hexRf := Module.Flat.lTensor_exact (Localization.Away f) hexφψ
-  have hsurjRf : Function.Surjective (LinearMap.lTensor (Localization.Away f)
-      (((LinearMap.range φ).mkQ).restrictScalars A)) :=
-    LinearMap.lTensor_surjective (Localization.Away f)
-      (g := ((LinearMap.range φ).mkQ).restrictScalars A)
-      (Submodule.mkQ_surjective (LinearMap.range φ))
-  let algRfK : Algebra (Localization.Away f) K :=
-    (IsLocalization.lift (M := Submonoid.powers f) (S := Localization.Away f)
-      (g := algebraMap A K)
-      (fun y => by obtain ⟨n, hn⟩ := y.2; rw [← hn]; simpa [map_pow] using hunit.pow n)).toAlgebra
-  have : IsScalarTower A (Localization.Away f) K := IsScalarTower.of_algebraMap_eq fun x =>
-    (IsLocalization.lift_eq _ x).symm
-  refine injective_lTensor_of_injective_lTensor_baseChange
-    (E := Localization.Away f) (φ.restrictScalars A) ?_
-  exact (flat_tor_zero (R := Localization.Away f) (N := K)
-      (M'' := Localization.Away f ⊗[A] M) (M' := Localization.Away f ⊗[A] N)
-      (M := Localization.Away f ⊗[A] (N ⧸ LinearMap.range φ))
-      (LinearMap.baseChange (Localization.Away f) (φ.restrictScalars A))
-      (LinearMap.baseChange (Localization.Away f)
-        (((LinearMap.range φ).mkQ).restrictScalars A))
-      (by rw [LinearMap.baseChange_eq_lTensor]; exact hinjRf)
-      (by rw [LinearMap.baseChange_eq_lTensor, LinearMap.baseChange_eq_lTensor]; exact hexRf)
-      (by rw [LinearMap.baseChange_eq_lTensor]; exact hsurjRf)).1
+    obtain ⟨w, rfl⟩ :=
+      (Module.Flat.lTensor_exact E (LinearMap.exact_subtype_ker_map φ) z).mp hz
+    rw [Subsingleton.elim w 0, map_zero]
+  refine injective_lTensor_of_injective_lTensor_baseChange (E := E) φ ?_
+  exact (flat_tor_zero (N := K) (LinearMap.baseChange E φ) (LinearMap.baseChange E ψ)
+    (by rwa [LinearMap.baseChange_eq_lTensor])
+    (by
+      rw [LinearMap.baseChange_eq_lTensor, LinearMap.baseChange_eq_lTensor]
+      exact Module.Flat.lTensor_exact E hex)
+    (by rw [LinearMap.baseChange_eq_lTensor]; exact LinearMap.lTensor_surjective E hψ)).1
 
-/-- If a map `φ` is injective after base change to the fraction field of a domain `A`, each element
-of its kernel is killed by a nonzero element of `A`. -/
+/-- If `φ` is injective after base change to the fraction field of `A`, each element of its kernel
+is annihilated by a nonzero element of `A`. -/
 private theorem exists_ne_zero_smul_eq_zero_of_injective_lTensor_fractionRing
     {A M N : Type u} [CommRing A] [IsDomain A] [AddCommGroup M] [Module A M]
     [AddCommGroup N] [Module A N] (φ : M →ₗ[A] N)
@@ -393,127 +269,107 @@ variable {A B M N : Type u} [CommRing A] [IsDomain A] [CommRing B] [Algebra A B]
   [AddCommGroup M] [Module A M] [Module B M] [IsScalarTower A B M]
   [AddCommGroup N] [Module A N] [Module B N] [IsScalarTower A B N]
 
-/-- **The kernel of a generically injective map of finite modules is killed by one element of the
-base.** If `φ : M →ₗ[B] N` becomes injective after base change to the fraction field of a
-Noetherian domain `A`, then a single nonzero `a : A` annihilates its kernel.
+/-- Let `A` be a domain and `M` an `A`-module with `A_f ⊗[A] M` flat over `A_f`, for some `f ≠ 0`.
+Then an element of `M` annihilated by a nonzero element of `A` is annihilated by a power of `f`. -/
+theorem exists_pow_smul_eq_zero_of_flat_baseChange {A M : Type u} [CommRing A] [IsDomain A]
+    [AddCommGroup M] [Module A M] {f : A} (hf0 : f ≠ 0)
+    (hflat : Module.Flat (Localization.Away f) (Localization.Away f ⊗[A] M))
+    {x : M} {c : A} (hc0 : c ≠ 0) (hcx : c • x = 0) :
+    ∃ n : ℕ, f ^ n • x = 0 := by
+  have := IsLocalization.Away.isDomain (S := Localization.Away f) hf0
+  have hinj : Function.Injective (algebraMap A (Localization.Away f)) :=
+    IsLocalization.injective _ (powers_le_nonZeroDivisors_of_noZeroDivisors hf0)
+  have hreg : IsSMulRegular (Localization.Away f ⊗[A] M) (algebraMap A (Localization.Away f) c) :=
+    Module.IsTorsionFree.isSMulRegular
+      (IsRegular.of_ne_zero ((map_ne_zero_iff _ hinj).mpr hc0))
+  have hz : TensorProduct.mk A (Localization.Away f) M 1 x = 0 := by
+    refine hreg ?_
+    simp only [smul_zero, algebraMap_smul]
+    rw [← map_smul, hcx, map_zero]
+  obtain ⟨⟨_, n, rfl⟩, hs⟩ := IsLocalizedModule.exists_of_eq
+    (S := Submonoid.powers f) (f := TensorProduct.mk A (Localization.Away f) M 1)
+    (x₁ := x) (x₂ := 0) (by rw [hz, map_zero])
+  exact ⟨n, by simpa [Submonoid.smul_def] using hs⟩
 
-Each element of the kernel goes to zero in `F ⊗[A] M`, which is the localization of `M` at the
-nonzero elements of `A`, so each is killed by some nonzero element of `A`; the kernel is a
-finitely generated `B`-module because `B` is Noetherian, so the product of the finitely many
-elements obtained from a generating set works. -/
-theorem exists_ne_zero_smul_ker_eq_zero [IsNoetherianRing A] [Module.Finite B M] (φ : M →ₗ[B] N)
+variable {A B M N : Type u} [CommRing A] [IsDomain A] [CommRing B] [Algebra A B]
+  [Algebra.FiniteType A B]
+  [AddCommGroup M] [Module A M] [Module B M] [IsScalarTower A B M]
+  [AddCommGroup N] [Module A N] [Module B N] [IsScalarTower A B N]
+
+/-- Let `φ : M → N` be injective after base change to the fraction field of `A`, and let `M` be flat
+over `A` after inverting `f ≠ 0`.  Then the kernel of `φ` vanishes after inverting `f`. -/
+private theorem subsingleton_tensorProduct_ker (φ : M →ₗ[A] N)
+    (hgen : Function.Injective (LinearMap.lTensor (FractionRing A) φ)) {f : A} (hf : f ≠ 0)
+    (hM : Module.Flat (Localization.Away f) (Localization.Away f ⊗[A] M)) :
+    Subsingleton (Localization.Away f ⊗[A] LinearMap.ker φ) := by
+  refine subsingleton_tensorProduct_of_forall_exists_smul_eq_zero fun x ↦ ?_
+  obtain ⟨d, hd0, hdx⟩ :=
+    exists_ne_zero_smul_eq_zero_of_injective_lTensor_fractionRing _ hgen (x : M) x.2
+  obtain ⟨n, hn⟩ := exists_pow_smul_eq_zero_of_flat_baseChange hf hM hd0 hdx
+  refine ⟨f ^ n, ?_, Subtype.ext hn⟩
+  rw [map_pow]
+  exact (IsLocalization.Away.algebraMap_isUnit f).pow n
+
+omit [IsDomain A] [Algebra.FiniteType A B] in
+/-- Let `f` be an element of `A` such that the cokernel of `φ` becomes flat, and its kernel zero,
+after inverting `f`.  Then `φ` is injective after base change to each `A`-algebra in which `f` is a
+unit. -/
+private theorem injective_lTensor_of_isUnit (φ : M →ₗ[B] N) {f : A}
+    (hQ : Module.Flat (Localization.Away f) (Localization.Away f ⊗[A] (N ⧸ LinearMap.range φ)))
+    (hker : Subsingleton (Localization.Away f ⊗[A] LinearMap.ker (φ.restrictScalars A)))
+    {K : Type u} [CommRing K] [Algebra A K] (hK : IsUnit (algebraMap A K f)) :
+    Function.Injective (LinearMap.lTensor K (φ.restrictScalars A)) := by
+  let _ : Algebra (Localization.Away f) K := (IsLocalization.Away.lift f hK).toAlgebra
+  have : IsScalarTower A (Localization.Away f) K :=
+    .of_algebraMap_eq fun x ↦ (IsLocalization.Away.lift_eq f hK x).symm
+  have : Module.Flat A (Localization.Away f) := IsLocalization.flat _ (Submonoid.powers f)
+  exact injective_lTensor_of_flat_quotient_of_subsingleton_ker (E := Localization.Away f)
+    (φ.restrictScalars A) ((LinearMap.range φ).mkQ.restrictScalars A)
+    (LinearMap.exact_map_mkQ_range φ) (LinearMap.range φ).mkQ_surjective hQ hker
+
+/-- Let `B` be of finite type over a domain `A`, and `φ` a map of finite `B`-modules that is
+injective after base change to the fraction field of `A`.  Then there is `f ≠ 0` in `A` such that
+`φ` is injective after base change to each `A`-algebra in which `f` is a unit. -/
+theorem exists_ne_zero_forall_injective_lTensor
+    [Module.Finite B M] [Module.Finite B N] (φ : M →ₗ[B] N)
     (hgen : Function.Injective (LinearMap.lTensor (FractionRing A) (φ.restrictScalars A))) :
-    ∃ a : A, a ≠ 0 ∧ ∀ x : M, φ x = 0 → a • x = 0 := by
-  classical
-  have hBN : IsNoetherianRing B := Algebra.FiniteType.isNoetherianRing A B
-  have hMN : IsNoetherian B M := inferInstance
-  have key := exists_ne_zero_smul_eq_zero_of_injective_lTensor_fractionRing (φ.restrictScalars A)
-    hgen
-  obtain ⟨s, hs⟩ := (IsNoetherian.noetherian (LinearMap.ker φ) : (LinearMap.ker φ).FG)
-  have hmem : ∀ x : {y // y ∈ s}, φ (x : M) = 0 := by
-    intro x
-    have hx : (x : M) ∈ LinearMap.ker φ := hs ▸ Submodule.subset_span x.2
-    exact hx
-  have hchoice : ∀ x : {y // y ∈ s}, ∃ c : A, c ≠ 0 ∧ c • (x : M) = 0 :=
-    fun x => key x (hmem x)
-  choose c hc0 hcz using hchoice
-  refine ⟨∏ x ∈ s.attach, c x, Finset.prod_ne_zero_iff.mpr fun x _ => hc0 x, ?_⟩
-  intro x hx
-  have hx' : x ∈ Submodule.span B (s : Set M) := hs ▸ (hx : x ∈ LinearMap.ker φ)
-  clear hx
-  induction hx' using Submodule.span_induction with
-  | mem y hy =>
-      obtain ⟨d, hd⟩ := Finset.dvd_prod_of_mem c (Finset.mem_attach s ⟨y, hy⟩)
-      rw [hd, mul_comm, mul_smul, hcz ⟨y, hy⟩, smul_zero]
-  | zero => simp
-  | add y z hy hz ihy ihz => rw [smul_add, ihy, ihz, add_zero]
-  | smul b y hy ih => rw [smul_comm, ih, smul_zero]
-
-/-- **The affine case of Stacks 0573, for an arbitrary map of finite modules.** Let `A` be a
-domain, `B` a finite type `A`-algebra and `φ : M →ₗ[B] N` a map of finite `B`-modules whose kernel
-is annihilated by a nonzero `a : A`. Then there is a nonzero `f : A`, a multiple of `a`, such that
-`φ` stays injective after base change to *every* `A`-algebra in which `f` is invertible.
-
-Generic freeness makes the cokernel of `φ` free, hence flat, over `A_f` for a suitable multiple
-`f` of `a`; over `A_f` the kernel of `φ` has vanishing base change, so `φ` base changes to a short
-exact sequence with flat quotient, and Stacks 00HL keeps that exact after any further base
-change. -/
-theorem exists_ne_zero_forall_injective_lTensor_of_smul_ker_eq_zero [Module.Finite B N]
-    (φ : M →ₗ[B] N) {a : A} (ha0 : a ≠ 0) (hakill : ∀ x : M, φ x = 0 → a • x = 0) :
     ∃ f : A, f ≠ 0 ∧ ∀ (K : Type u) [CommRing K] [Algebra A K], IsUnit (algebraMap A K f) →
       Function.Injective (LinearMap.lTensor K (φ.restrictScalars A)) := by
-  classical
-  obtain ⟨b, hb0, hbfree⟩ := Algebra.exists_ne_zero_isFinitePresentationFreeAway
+  obtain ⟨b, hb0, hb⟩ := Algebra.exists_ne_zero_isFinitePresentationFreeAway
     (R := A) (S := B) (M := N ⧸ LinearMap.range φ)
-  refine ⟨a * b, mul_ne_zero ha0 hb0, ?_⟩
-  have hfree : Algebra.IsFinitePresentationFreeAway A B (N ⧸ LinearMap.range φ) (a * b) :=
-    hbfree.of_dvd ⟨a, mul_comm a b⟩
-  have hflatQ : Module.Flat (Localization.Away (a * b))
-      (Localization.Away (a * b) ⊗[A] (N ⧸ LinearMap.range φ)) :=
-    flat_baseChange_of_isFinitePresentationFreeAway (a * b) hfree
-  have hRfunit : IsUnit (algebraMap A (Localization.Away (a * b)) (a * b)) :=
-    IsLocalization.Away.algebraMap_isUnit (S := Localization.Away (a * b)) (a * b)
-  have haRf : IsUnit (algebraMap A (Localization.Away (a * b)) a) := by
-    have h : IsUnit (algebraMap A (Localization.Away (a * b)) a *
-        algebraMap A (Localization.Away (a * b)) b) := by
-      simpa [map_mul] using hRfunit
-    exact (IsUnit.mul_iff.mp h).1
-  have hsub : Subsingleton
-      (Localization.Away (a * b) ⊗[A] (LinearMap.ker (φ.restrictScalars A))) :=
-    subsingleton_tensorProduct_of_smul_eq_zero a haRf
-      fun x => Subtype.ext (hakill (x : M) x.2)
-  intro K _ _ hunit
-  exact injective_lTensor_of_flat_quotient_of_subsingleton_ker φ hflatQ hsub K hunit
+  obtain ⟨c, hc0, hc⟩ := Algebra.exists_ne_zero_isFinitePresentationFreeAway
+    (R := A) (S := B) (M := M)
+  have hbc := mul_ne_zero hb0 hc0
+  have hQ := flat_baseChange_of_isFinitePresentationFreeAway (b * c) (hb.of_dvd ⟨c, rfl⟩)
+  have hM := flat_baseChange_of_isFinitePresentationFreeAway (b * c)
+    (hc.of_dvd ⟨b, mul_comm b c⟩)
+  exact ⟨b * c, hbc, fun K _ _ hK ↦ injective_lTensor_of_isUnit φ hQ
+    (subsingleton_tensorProduct_ker (φ.restrictScalars A) hgen hbc hM) hK⟩
 
-/-- **The affine case of Stacks 0573.** Let `A` be a Noetherian domain and `B` a finite type
-`A`-algebra, and let `g 1, …, g m` be elements of `B` whose basic opens cover a scheme
-theoretically dense open of the generic fibre — that is, the only element of
-`F ⊗[A] B` annihilated by all the `1 ⊗ₜ g j` is zero, `F` the fraction field of `A`. Then there is
-a nonzero `f : A` with the same property in `K ⊗[A] B` for every `A`-algebra `K` in which `f` is
-invertible, in particular in the fibre at every prime of the basic open `D(f)`. -/
-theorem exists_ne_zero_forall_mulTuple_eq_zero_imp_eq_zero [IsNoetherianRing A] {m : ℕ}
-    (g : Fin m → B)
+/-- Let `0` be the only element of `Frac A ⊗[A] B` annihilated by all `1 ⊗ g j`.  Then there is `f ≠
+0` in `A` such that the same holds in `K ⊗[A] B` for each `A`-algebra `K` in which `f` is a unit. -/
+theorem exists_ne_zero_forall_eq_zero_of_forall_mul_eq_zero {m : ℕ} (g : Fin m → B)
     (hgen : ∀ z : FractionRing A ⊗[A] B,
       (∀ j, ((1 : FractionRing A) ⊗ₜ g j) * z = 0) → z = 0) :
     ∃ f : A, f ≠ 0 ∧ ∀ (K : Type u) [CommRing K] [Algebra A K], IsUnit (algebraMap A K f) →
       ∀ z : K ⊗[A] B, (∀ j, ((1 : K) ⊗ₜ g j) * z = 0) → z = 0 := by
-  have hgen' : Function.Injective
-      (LinearMap.lTensor (FractionRing A) ((mulTuple g).restrictScalars A)) := by
-    rw [injective_iff_map_eq_zero]
-    intro z hz
-    exact hgen z fun j => mul_eq_zero_of_lTensor_mulTuple_eq_zero g z hz j
-  obtain ⟨a, ha0, hakill⟩ := exists_ne_zero_smul_ker_eq_zero (mulTuple g) hgen'
-  obtain ⟨f, hf0, hf⟩ :=
-    exists_ne_zero_forall_injective_lTensor_of_smul_ker_eq_zero (mulTuple g) ha0 hakill
-  refine ⟨f, hf0, fun K _ _ hunit z hz => ?_⟩
-  have := hf K hunit
-  rw [injective_iff_map_eq_zero] at this
-  exact this z (lTensor_mulTuple_eq_zero g z hz)
+  have h : Function.Injective (LinearMap.lTensor (FractionRing A)
+      ((Module.smulTuple (N := B) g).restrictScalars A)) :=
+    (Module.injective_lTensor_smulTuple_iff (A := A) (N := B) (K := FractionRing A) g).mpr
+      ((forall_mul_eq_zero_iff g).mp hgen)
+  obtain ⟨f, hf0, hf⟩ := exists_ne_zero_forall_injective_lTensor (A := A) (B := B) (M := B)
+    (N := Fin m → B) (Module.smulTuple (N := B) g) h
+  exact ⟨f, hf0, fun K _ _ hunit ↦ (forall_mul_eq_zero_iff g).mpr
+    ((Module.injective_lTensor_smulTuple_iff (A := A) (N := B) (K := K) g).mp (hf K hunit))⟩
 
 end SpreadOut
 
-/-- **The affine case of Stacks 0578 at the generic point, reduced to a single fibre.** Let `D` be
-a Noetherian domain and `T` a finite type `D`-algebra. Suppose `g 1, …, g m` are elements of `T`
-such that
-
-* `⋃ⱼ D(g j)` is scheme theoretically dense in the generic fibre, i.e. no nonzero element of
-  `F ⊗[D] T` is annihilated by all the `1 ⊗ₜ g j`, and
-* each `D(g j)` has geometrically reduced fibres, i.e. `(K ⊗[D] T)_{g j}` is reduced for every
-  field `K` over `D`.
-
-Then a nonempty basic open of `Spec D` is contained in the geometrically reduced fibre locus of
-`T`.
-
-This is the good half of the generic-fibre dichotomy of Stacks 0577/0578 for geometric
-reducedness, which — by
-`Algebra.exists_basicOpen_subset_geometricallyReducedFibreLocus_iff_isConstructible` — is
-equivalent to the affine case of Stacks 0579, and is one of the two inputs of
-`Algebra.isConstructible_geometricallyIntegralFibreLocus_of_free_halves`. The spreading out is
-`Algebra.exists_ne_zero_forall_mulTuple_eq_zero_imp_eq_zero` (Stacks 0573) and the passage from a
-dense open with reduced fibres to a reduced fibre is
-`Algebra.isReduced_of_mulTuple_injective_of_isReduced_away` (Stacks 056E). -/
-theorem exists_basicOpen_subset_geometricallyReducedFibreLocus_of_mulTuple
-    {D T : Type u} [CommRing D] [IsDomain D] [IsNoetherianRing D] [CommRing T] [Algebra D T]
+/-- Let `T` be of finite type over a domain `D`.  Let `0` be the only element of `Frac D ⊗[D] T`
+annihilated by all `1 ⊗ g j`, and let the opens `D(g j)` of `Spec T` have geometrically reduced
+fibres.  Then a nonempty basic open of `Spec D` is contained in the locus of the geometrically
+reduced fibres of `T`. -/
+theorem exists_basicOpen_subset_geometricallyReducedFibreLocus_of_forall_isReduced_away
+    {D T : Type u} [CommRing D] [IsDomain D] [CommRing T] [Algebra D T]
     [Algebra.FiniteType D T] {m : ℕ} (g : Fin m → T)
     (hgen : ∀ z : FractionRing D ⊗[D] T,
       (∀ j, ((1 : FractionRing D) ⊗ₜ g j) * z = 0) → z = 0)
@@ -521,145 +377,12 @@ theorem exists_basicOpen_subset_geometricallyReducedFibreLocus_of_mulTuple
       IsReduced (Localization.Away (((1 : K) ⊗ₜ g j : K ⊗[D] T)))) :
     ∃ f : D, f ≠ 0 ∧ (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum D)) ⊆
       geometricallyReducedFibreLocus D T := by
-  obtain ⟨f, hf0, hf⟩ := exists_ne_zero_forall_mulTuple_eq_zero_imp_eq_zero g hgen
-  refine ⟨f, hf0, fun p hp => ?_⟩
-  intro K _ _ hker
-  have hfK : IsUnit (algebraMap D K f) := by
-    refine isUnit_iff_ne_zero.mpr fun h0 => ?_
-    exact (PrimeSpectrum.mem_basicOpen f p).mp hp (hker ▸ RingHom.mem_ker.mpr h0)
+  obtain ⟨f, hf0, hf⟩ := exists_ne_zero_forall_eq_zero_of_forall_mul_eq_zero g hgen
+  refine ⟨f, hf0, fun p hp K _ _ hker ↦ ?_⟩
+  have hfK : IsUnit (algebraMap D K f) := isUnit_iff_ne_zero.mpr fun h0 ↦
+    (PrimeSpectrum.mem_basicOpen f p).mp hp (hker ▸ RingHom.mem_ker.mpr h0)
   have hred : IsReduced (K ⊗[D] T) :=
-    isReduced_of_mulTuple_injective_of_isReduced_away (fun j => (1 : K) ⊗ₜ g j)
-      (fun z hz => hf K hfK z hz) (hgood K)
+    isReduced_of_forall_isReduced_away (fun j ↦ (1 : K) ⊗ₜ g j) (hf K hfK) (hgood K)
   exact (isReduced_congr (Algebra.TensorProduct.comm D K T).toRingEquiv).mp hred
 
-section TorsionSpreadOut
-
-/-- A base change on which every element is killed by a scalar becoming invertible downstairs is
-zero: if each `x : X` has some `a : A` with `a • x = 0` and `a` a unit in `E`, then `E ⊗[A] X`
-is trivial. Unlike `Algebra.subsingleton_tensorProduct_of_smul_eq_zero` the scalar may depend on
-the element, which is what removes the need for a finiteness hypothesis on `X`. -/
-theorem subsingleton_tensorProduct_of_forall_exists_smul_eq_zero {A E X : Type u} [CommRing A]
-    [CommRing E] [Algebra A E] [AddCommGroup X] [Module A X]
-    (hX : ∀ x : X, ∃ a : A, IsUnit (algebraMap A E a) ∧ a • x = 0) :
-    Subsingleton (E ⊗[A] X) := by
-  refine subsingleton_of_forall_eq 0 fun z => ?_
-  induction z using TensorProduct.inductionOn with
-  | tmul r x =>
-      obtain ⟨a, ha, hax⟩ := hX x
-      have h1 : a • (r ⊗ₜ[A] x) = 0 := by
-        rw [TensorProduct.smul_tmul', TensorProduct.smul_tmul, hax, TensorProduct.tmul_zero]
-      have h2 : (algebraMap A E a) • (r ⊗ₜ[A] x) = 0 := by rw [algebraMap_smul]; exact h1
-      obtain ⟨u, hu⟩ := ha
-      have h3 := congrArg (fun y : E ⊗[A] X => ((↑u⁻¹ : E)) • y) h2
-      simpa [smul_smul, ← hu] using h3
-  | add z w hz hw => rw [hz, hw, add_zero]
-
-/-- **A torsion element of a generically flat module is killed by a power of the inverted
-element.** Let `A` be a domain, `f : A` nonzero and `M` an `A`-module whose base change to `A_f`
-is flat. Then an element of `M` annihilated by some nonzero element of `A` is annihilated by a
-power of `f`.
-
-The base change is flat, hence torsion free, over the domain `A_f`, so the element dies in
-`A_f ⊗[A] M`; that base change is the localization of `M` at the powers of `f`, so dying in it
-means being killed by a power of `f`. -/
-theorem exists_pow_smul_eq_zero_of_flat_baseChange {A M : Type u} [CommRing A] [IsDomain A]
-    [AddCommGroup M] [Module A M] {f : A} (hf0 : f ≠ 0)
-    (hflat : Module.Flat (Localization.Away f) (Localization.Away f ⊗[A] M))
-    {x : M} {c : A} (hc0 : c ≠ 0) (hcx : c • x = 0) :
-    ∃ n : ℕ, f ^ n • x = 0 := by
-  have hdom : IsDomain (Localization.Away f) :=
-    IsLocalization.Away.isDomain (S := Localization.Away f) hf0
-  have := hflat
-  have hinj : Function.Injective (algebraMap A (Localization.Away f)) :=
-    IsLocalization.injective _ (powers_le_nonZeroDivisors_of_noZeroDivisors hf0)
-  have hc : algebraMap A (Localization.Away f) c ≠ 0 :=
-    fun h => hc0 (hinj (by rw [h, map_zero]))
-  have hreg : IsSMulRegular (Localization.Away f ⊗[A] M)
-      (algebraMap A (Localization.Away f) c) :=
-    Module.IsTorsionFree.isSMulRegular (IsRegular.of_ne_zero hc)
-  have hz : (TensorProduct.mk A (Localization.Away f) M 1) x = 0 := by
-    refine hreg ?_
-    change algebraMap A (Localization.Away f) c •
-        ((TensorProduct.mk A (Localization.Away f) M 1) x)
-      = algebraMap A (Localization.Away f) c • (0 : Localization.Away f ⊗[A] M)
-    rw [smul_zero, algebraMap_smul]
-    change c • ((1 : Localization.Away f) ⊗ₜ[A] x) = 0
-    rw [TensorProduct.smul_tmul', TensorProduct.smul_tmul, hcx, TensorProduct.tmul_zero]
-  obtain ⟨s, hs⟩ := IsLocalizedModule.exists_of_eq
-    (S := Submonoid.powers f) (f := TensorProduct.mk A (Localization.Away f) M 1)
-    (x₁ := x) (x₂ := 0) (by rw [hz, map_zero])
-  obtain ⟨n, hn⟩ := s.2
-  refine ⟨n, ?_⟩
-  have hsn : (f : A) ^ n = (s : A) := hn
-  rw [hsn]
-  simpa [Submonoid.smul_def] using hs
-
-variable {A B M N : Type u} [CommRing A] [IsDomain A] [CommRing B] [Algebra A B]
-  [Algebra.FiniteType A B]
-  [AddCommGroup M] [Module A M] [Module B M] [IsScalarTower A B M]
-  [AddCommGroup N] [Module A N] [Module B N] [IsScalarTower A B N]
-
-omit [Algebra.FiniteType A B] in
-/-- **Every element of the kernel of a generically injective map is torsion.** If `φ : M →ₗ[B] N`
-becomes injective after base change to the fraction field of a domain `A`, then each element of
-its kernel is annihilated by some nonzero element of `A`.
-
-This is the elementwise half of `Algebra.exists_ne_zero_smul_ker_eq_zero`, and unlike that
-statement it needs no Noetherian hypothesis: `F ⊗[A] M` is the localization of `M` at the nonzero
-elements of `A`, so an element dying there is killed by one of them. -/
-theorem exists_ne_zero_smul_eq_zero_of_mem_ker (φ : M →ₗ[B] N)
-    (hgen : Function.Injective (LinearMap.lTensor (FractionRing A) (φ.restrictScalars A)))
-    (x : M) (hx : φ x = 0) : ∃ c : A, c ≠ 0 ∧ c • x = 0 := by
-  exact exists_ne_zero_smul_eq_zero_of_injective_lTensor_fractionRing (φ.restrictScalars A)
-    hgen x hx
-
-/-- **The affine case of Stacks 0573 for an arbitrary map of finite modules, with no Noetherian
-hypothesis on the base.** Let `A` be a domain, `B` a finite type `A`-algebra and `φ : M →ₗ[B] N` a
-map of finite `B`-modules each element of whose kernel is `A`-torsion. Then there is a nonzero
-`f : A` such that `φ` stays injective after base change to *every* `A`-algebra in which `f` is
-invertible.
-
-This is `Algebra.exists_ne_zero_forall_injective_lTensor_of_smul_ker_eq_zero` with the hypothesis
-that a single element of `A` annihilate the whole kernel — which over a Noetherian domain is
-`Algebra.exists_ne_zero_smul_ker_eq_zero` — weakened to the elementwise one, which generic
-injectivity supplies over any domain. Generic freeness is applied to `M` as well as to the
-cokernel of `φ`: over `A_f` the module `M` is flat, hence torsion free, so every element of the
-kernel is killed by a power of `f` and the kernel still has vanishing base change to `A_f`. -/
-theorem exists_ne_zero_forall_injective_lTensor_of_forall_exists_smul_eq_zero
-    [Module.Finite B M] [Module.Finite B N] (φ : M →ₗ[B] N)
-    (htors : ∀ x : M, φ x = 0 → ∃ c : A, c ≠ 0 ∧ c • x = 0) :
-    ∃ f : A, f ≠ 0 ∧ ∀ (K : Type u) [CommRing K] [Algebra A K], IsUnit (algebraMap A K f) →
-      Function.Injective (LinearMap.lTensor K (φ.restrictScalars A)) := by
-  classical
-  obtain ⟨b, hb0, hbfree⟩ := Algebra.exists_ne_zero_isFinitePresentationFreeAway
-    (R := A) (S := B) (M := N ⧸ LinearMap.range φ)
-  obtain ⟨c, hc0, hcfree⟩ := Algebra.exists_ne_zero_isFinitePresentationFreeAway
-    (R := A) (S := B) (M := M)
-  refine ⟨b * c, mul_ne_zero hb0 hc0, ?_⟩
-  have hfreeQ : Algebra.IsFinitePresentationFreeAway A B (N ⧸ LinearMap.range φ) (b * c) :=
-    hbfree.of_dvd ⟨c, rfl⟩
-  have hfreeM : Algebra.IsFinitePresentationFreeAway A B M (b * c) :=
-    hcfree.of_dvd ⟨b, mul_comm b c⟩
-  have hflatQ : Module.Flat (Localization.Away (b * c))
-      (Localization.Away (b * c) ⊗[A] (N ⧸ LinearMap.range φ)) :=
-    flat_baseChange_of_isFinitePresentationFreeAway (b * c) hfreeQ
-  have hflatM : Module.Flat (Localization.Away (b * c))
-      (Localization.Away (b * c) ⊗[A] M) :=
-    flat_baseChange_of_isFinitePresentationFreeAway (b * c) hfreeM
-  have hRfunit : IsUnit (algebraMap A (Localization.Away (b * c)) (b * c)) :=
-    IsLocalization.Away.algebraMap_isUnit (S := Localization.Away (b * c)) (b * c)
-  have hsub : Subsingleton
-      (Localization.Away (b * c) ⊗[A] (LinearMap.ker (φ.restrictScalars A))) := by
-    refine subsingleton_tensorProduct_of_forall_exists_smul_eq_zero fun x => ?_
-    obtain ⟨d, hd0, hdx⟩ := htors (x : M) x.2
-    obtain ⟨n, hn⟩ := exists_pow_smul_eq_zero_of_flat_baseChange (M := M)
-      (mul_ne_zero hb0 hc0) hflatM hd0 hdx
-    exact ⟨(b * c) ^ n, by simpa [map_pow] using hRfunit.pow n, Subtype.ext hn⟩
-  intro K _ _ hunit
-  exact injective_lTensor_of_flat_quotient_of_subsingleton_ker φ hflatQ hsub K hunit
-
-end TorsionSpreadOut
-
 end Algebra
-
-end

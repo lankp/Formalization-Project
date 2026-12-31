@@ -2,15 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/NumericalIntersections/PositivityComponents.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.CoherentCycle.Multiplicity
-public import SchemeTheory.CohomologyOfSchemes.CoherentDevissageGlue.Basic
-public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
+public import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.ChowHomologyAndChernClasses.CoherentCycle.Basic
 public import SchemeTheory.Varieties.NumericalIntersections.Components
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Reducing positivity of an intersection number to its top-dimensional components
@@ -50,23 +48,26 @@ namespace AlgebraicGeometry
 
 /-! ### A top-dimensional component exists -/
 
+/-- A space of finite Krull dimension `d` has an irreducible closed subset of dimension `d`. -/
+private theorem exists_irreducibleCloseds_topologicalKrullDim_eq {S : Type*} [TopologicalSpace S]
+    {d : ℕ} (hdim : topologicalKrullDim S = (d : WithBot ℕ∞)) :
+    ∃ C : IrreducibleCloseds S, topologicalKrullDim (C : Set S) = (d : WithBot ℕ∞) := by
+  have hdim' : Order.krullDim (IrreducibleCloseds S) = (d : WithBot ℕ∞) := hdim
+  have : FiniteDimensionalOrder (IrreducibleCloseds S) :=
+    Order.finiteDimensionalOrder_iff_krullDim_ne_bot_and_top.mpr
+      ⟨by simp [hdim'], hdim' ▸ (WithBot.coe_lt_coe.mpr (ENat.natCast_lt_top d)).ne⟩
+  exact ⟨(LTSeries.longestOf (IrreducibleCloseds S)).last,
+    (topologicalKrullDim_irreducibleCloseds _).trans
+      (LTSeries.height_last_longestOf.trans hdim)⟩
+
 /-- A module whose support is closed and has finite Krull dimension `d` has a top-dimensional
 integral component. -/
-public theorem nonempty_topDimIntegralSubscheme {X : Scheme.{u}} (F : X.Modules)
+theorem nonempty_topDimIntegralSubscheme {X : Scheme.{u}} (F : X.Modules)
     (hclosed : IsClosed (_root_.SheafOfModules.supp F)) {d : ℕ}
     (hdim : topologicalKrullDim (_root_.SheafOfModules.supp F) = (d : WithBot ℕ∞)) :
     Nonempty (TopDimIntegralSubscheme F) := by
   set S := _root_.SheafOfModules.supp F with hS
-  have : FiniteDimensionalOrder (IrreducibleCloseds S) :=
-    Order.finiteDimensionalOrder_iff_krullDim_ne_bot_and_top.mpr (by
-      refine ⟨?_, ?_⟩ <;> rw [show Order.krullDim (IrreducibleCloseds S) =
-        topologicalKrullDim S from rfl, hdim]
-      · simp
-      · exact ne_of_lt (WithBot.coe_lt_coe.mpr (ENat.natCast_lt_top d)))
-  set C := (LTSeries.longestOf (IrreducibleCloseds S)).last with hC
-  have hCdim : topologicalKrullDim (C : Set S) = (d : WithBot ℕ∞) :=
-    (topologicalKrullDim_irreducibleCloseds C).trans
-      (LTSeries.height_last_longestOf.trans hdim)
+  obtain ⟨C, hCdim⟩ := exists_irreducibleCloseds_topologicalKrullDim_eq hdim
   set D : IrreducibleCloseds X := IrreducibleCloseds.map Subtype.val continuous_subtype_val C
     with hDdef
   have hD : (D : Set X) = Subtype.val '' (C : Set S) :=
@@ -88,23 +89,22 @@ public theorem nonempty_topDimIntegralSubscheme {X : Scheme.{u}} (F : X.Modules)
     exact x.2
   refine ⟨⟨I, inferInstance, by rw [hsupp]; exact hCsub, ?_⟩⟩
   rw [← topologicalKrullDim_support_eq, hsupp, hD, hdim]
-  exact ((Topology.IsEmbedding.subtypeVal (p := fun x => x ∈ S)).homeomorphImage
+  exact ((Topology.IsEmbedding.subtypeVal (p := fun x ↦ x ∈ S)).homeomorphImage
     (C : Set S)).isHomeomorph.topologicalKrullDim_eq _ ▸ hCdim
 
 /-! ### The multiplicity at a top-dimensional component is positive -/
 
 /-- The generic point of a top-dimensional integral component of `Supp ℱ` lies in the support of
 that component. -/
-public theorem genericPt_mem_support {X : Scheme.{u}} {F : X.Modules}
+theorem genericPt_mem_support {X : Scheme.{u}} {F : X.Modules}
     (W : TopDimIntegralSubscheme F) : W.genericPt ∈ (W.1.support : Set X) := by
   have := W.2.1
   rw [← W.1.range_subschemeι]
   exact ⟨_, rfl⟩
 
 /-- The multiplicity of a coherent module at the generic point of a top-dimensional component of
-its support is positive. -/
-@[ega "IV 3.1.4" "partial"]
-public theorem sheafMultiplicity_genericPt_pos (k : Type u) [Field k] {X : Scheme.{u}}
+its support is positive. See also [EGA, IV 3.1.4]. -/
+theorem sheafMultiplicity_genericPt_pos (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (F : X.Modules) [F.IsCoherent]
     (W : TopDimIntegralSubscheme F) : 0 < DCAG.Chow.sheafMultiplicity F W.genericPt := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
@@ -124,25 +124,24 @@ public theorem sheafMultiplicity_genericPt_pos (k : Type u) [Field k] {X : Schem
 
 /-! ### Positivity of a weighted sum -/
 
-/-- A finite sum of positive terms with positive integer weights over a nonempty index type is
-positive. -/
-public theorem finsum_pos_of_pos_of_pos {α : Type*} [Finite α] [Nonempty α]
+/-- The finite sum `∑ₐ m a * c a` over a nonempty finite type is positive if all the integers `m a`
+and `c a` are positive. -/
+theorem finsum_mul_pos {α : Type*} [Finite α] [Nonempty α]
     (m c : α → ℤ) (hm : ∀ a, 0 < m a) (hc : ∀ a, 0 < c a) : 0 < ∑ᶠ a, m a * c a := by
   classical
   have : Fintype α := Fintype.ofFinite α
   rw [finsum_eq_sum_of_fintype]
-  exact Finset.sum_pos (fun a _ => mul_pos (hm a) (hc a)) Finset.univ_nonempty
+  exact Finset.sum_pos (fun a _ ↦ mul_pos (hm a) (hc a)) Finset.univ_nonempty
 
 /-! ### The reduction -/
 
-/-- **Positivity of an intersection number from positivity on the top-dimensional components.**
-Let `X` be proper over a field `k` and `Z ⊆ X` a closed subscheme of dimension `d`. If
-`(𝓛_1 ⋯ 𝓛_d · W) > 0` for every top-dimensional integral component `W` of `Z`, then
-`(𝓛_1 ⋯ 𝓛_d · Z) > 0`. -/
-public theorem intersectionNumber_pos_of_pos_topDimComponents (k : Type u) [Field k]
+/-- Positivity of an intersection number from positivity on the top-dimensional components. Let `X`
+be proper over a field `k` and `Z ⊆ X` a closed subscheme of dimension `d`. If `(𝓛_1 ⋯ 𝓛_d · W) > 0`
+for every top-dimensional integral component `W` of `Z`, then `(𝓛_1 ⋯ 𝓛_d · Z) > 0`. -/
+theorem intersectionNumber_pos_of_pos_topDimComponents (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z = (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
+    [∀ j, DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
     (hpos : ∀ W : TopDimIntegralSubscheme
         ((Scheme.Modules.pushforward i).obj (DCAG.Ample.unitModule Z)),
         0 < intersectionNumber k f W.1.subschemeι d
@@ -169,9 +168,7 @@ public theorem intersectionNumber_pos_of_pos_topDimComponents (k : Type u) [Fiel
     nonempty_topDimIntegralSubscheme _
       (_root_.SheafOfModules.isClosed_supp _) hdimF
   rw [intersectionNumber_eq_sum_topDimComponents k f i d hd L]
-  exact finsum_pos_of_pos_of_pos _ _
-    (fun W => sheafMultiplicity_genericPt_pos k f _ W) hpos
+  exact finsum_mul_pos _ _
+    (fun W ↦ sheafMultiplicity_genericPt_pos k f _ W) hpos
 
 end AlgebraicGeometry
-
-end

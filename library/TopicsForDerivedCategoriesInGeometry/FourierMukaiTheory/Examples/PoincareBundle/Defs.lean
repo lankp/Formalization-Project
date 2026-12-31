@@ -9,8 +9,28 @@ public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpaceYoneda
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.RelativeProperties
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SchemeModule.Defs
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Ext
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.RegularLocalRing
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
 public import Preliminaries.SetTheory.Cutoff
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.Divisors.CartierAffineLocal.Basic
+public import SchemeTheory.Divisors.EffectiveCartier.SumPullback
+public import SchemeTheory.Divisors.IdealSheafPullbackComap
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.Divisors.RegularImmersion.BaseChangeDivisor
+public import SchemeTheory.Divisors.RegularImmersion.FlatCartierFibre
+public import SchemeTheory.Divisors.RegularImmersion.RelativeSum
 public import SchemeTheory.GroupoidSchemes.PoincareSheaf.Defs
+public import SchemeTheory.MorphismsOfSchemes.AffineSpaceImmersion.Projective
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.FibreDegreeFinrank
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Finrank
+public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.PointAddition
+public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.ZariskiSheaf
+public import SchemeTheory.PicardSchemesOfCurves.RelativeDivisor.DegreeOverField
+public import SchemeTheory.PropertiesOfSchemes.RegularStalk
+public import SchemeTheory.Varieties.Smooth.Regular
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Defs
 
 /-!
@@ -52,8 +72,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] BigFppfSite.hasPullbacks_schemes
   Space.preservesLimitsOfShape_walkingCospan_toScheme
 

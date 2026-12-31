@@ -7,6 +7,7 @@ module
 
 public import TriangulatedCategories.WeakApproximability.AisleClosure
 public import TriangulatedCategories.WeakApproximability.GluedNormalization
+import TriangulatedCategories.WeakApproximability.Characterizations
 
 /-!
 # Neeman's preferred equivalence class of `t`-structures
@@ -53,7 +54,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 
 /-- Reflexivity of Neeman's equivalence of `t`-structures. -/
 theorem tStructureEquivalent_refl (t : TStructure C) : TStructureEquivalent t t := by
-  refine ⟨1, by lia, ?_, ?_⟩
+  refine tStructureEquivalent_iff.2 ⟨1, by lia, ?_, ?_⟩
   · simpa using (t.le_monotone (show (-1 : ℤ) ≤ 0 by lia))
   · simpa using (t.le_monotone (show (0 : ℤ) ≤ 1 by lia))
 
@@ -68,8 +69,8 @@ lemma shift_aisle_inclusion {t₁ t₂ : TStructure C} {a b : ℤ}
 /-- Symmetry of Neeman's equivalence of `t`-structures. -/
 theorem tStructureEquivalent_symm {t₁ t₂ : TStructure C}
     (h : TStructureEquivalent t₁ t₂) : TStructureEquivalent t₂ t₁ := by
-  obtain ⟨n, hn, h₁, h₂⟩ := h
-  refine ⟨n, hn, ?_, ?_⟩
+  obtain ⟨n, hn, h₁, h₂⟩ := tStructureEquivalent_iff.1 h
+  refine tStructureEquivalent_iff.2 ⟨n, hn, ?_, ?_⟩
   · simpa using shift_aisle_inclusion h₂ n
   · simpa using shift_aisle_inclusion h₁ (-n)
 
@@ -77,9 +78,9 @@ theorem tStructureEquivalent_symm {t₁ t₂ : TStructure C}
 theorem tStructureEquivalent_trans {t₁ t₂ t₃ : TStructure C}
     (h₁₂ : TStructureEquivalent t₁ t₂) (h₂₃ : TStructureEquivalent t₂ t₃) :
     TStructureEquivalent t₁ t₃ := by
-  obtain ⟨n, hn, h₁₂₁, h₁₂₂⟩ := h₁₂
-  obtain ⟨m, hm, h₂₃₁, h₂₃₂⟩ := h₂₃
-  refine ⟨n + m, by lia, ?_, ?_⟩
+  obtain ⟨n, hn, h₁₂₁, h₁₂₂⟩ := tStructureEquivalent_iff.1 h₁₂
+  obtain ⟨m, hm, h₂₃₁, h₂₃₂⟩ := tStructureEquivalent_iff.1 h₂₃
+  refine tStructureEquivalent_iff.2 ⟨n + m, by lia, ?_, ?_⟩
   · have hshift := shift_aisle_inclusion h₁₂₁ m
     rw [zero_sub] at hshift
     simpa only [show (-(n + m) : ℤ) = -n - m by lia] using
@@ -94,7 +95,7 @@ is compact and detects zero in Neeman's sense. -/
 theorem inPreferredClass_of_compactlyGenerated (t : TStructure C) (G : C)
     (hGc : IsCompactAb.{w} G) (hGg : IsZeroDetecting G)
     (hgen : t.le 0 = Coprod.{w} (shiftTail G 0)) : InPreferredClass.{w} t :=
-  ⟨G, t, hGc, hGg, hgen, tStructureEquivalent_refl t⟩
+  inPreferredClass_iff.2 ⟨G, t, hGc, hGg, hgen, tStructureEquivalent_refl t⟩
 
 /-- The bounded-above objects of a `t`-structure are closed under retracts. -/
 instance minus_isStableUnderRetracts (t : TStructure C) :
@@ -108,7 +109,7 @@ private lemma generator_mem_minus (t : TStructure C) (G : C)
     (hgen : t.le 0 = Coprod.{w} (shiftTail G 0)) : t.minus G := by
   refine ⟨0, ⟨?_⟩⟩
   rw [hgen]
-  exact Coprod.of_mem G ⟨0, le_rfl, ⟨(shiftFunctorZero C ℤ).symm.app G⟩⟩
+  exact Coprod.of_mem G <| shiftTail_iff.2 ⟨0, le_rfl, ⟨(shiftFunctorZero C ℤ).symm.app G⟩⟩
 
 /-- Every object in the finite thick envelope of the generator is bounded
 above for its generated `t`-structure. -/
@@ -123,7 +124,8 @@ private lemma exists_positive_le_of_isClassicalGeneratorOnCompacts
     (t : TStructure C) (G H : C) (hgen : t.le 0 = Coprod.{w} (shiftTail G 0))
     (hG : IsClassicalGeneratorOnCompacts.{w} G) (hH : IsCompactAb.{w} H) :
     ∃ n : ℤ, 0 < n ∧ t.le n H := by
-  obtain ⟨n, hn⟩ := triangEnvelope_singleton_le_minus t G hgen _ (hG H hH)
+  obtain ⟨n, hn⟩ := triangEnvelope_singleton_le_minus t G hgen _
+    (isClassicalGeneratorOnCompacts_iff.1 hG H hH)
   exact ⟨max n 1, lt_max_of_lt_right (by lia),
     t.le_monotone (le_max_left _ _) _ hn.le⟩
 
@@ -153,7 +155,7 @@ theorem tStructureEquivalent_of_isClassicalGeneratorOnCompacts (tG tH : TStructu
   let N := max n m
   have hleft : tG.le (-m) ≤ tH.le 0 := by
     simpa using shift_aisle_inclusion hG_bound m
-  refine ⟨N, by dsimp [N]; lia, ?_, hH_bound.trans
+  refine tStructureEquivalent_iff.2 ⟨N, by dsimp [N]; lia, ?_, hH_bound.trans
     (tG.le_monotone (by dsimp [N]; lia))⟩
   exact (tG.le_monotone (show -N ≤ -m by dsimp [N]; lia)).trans hleft
 

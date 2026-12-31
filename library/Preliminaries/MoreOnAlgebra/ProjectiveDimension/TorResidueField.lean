@@ -5,6 +5,24 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Support
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+public import Mathlib
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.ReductionModNonzerodivisor
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.TrivialIsoOfExact
+public import Preliminaries.CommutativeAlgebra.RegularLocalRing.GlobalDimension
+public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
+public import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
+public import Preliminaries.MoreOnAlgebra.Perfect.BaseChange
+public import Preliminaries.MoreOnAlgebra.Perfect.Local
+public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative
+public import Preliminaries.MoreOnAlgebra.Projective.Nakayama
+public import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Local
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Defs
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.FaithfullyFlat
 public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
 public import Preliminaries.MoreOnAlgebra.Dualizing.LocalizationCriterion
 public import Preliminaries.MoreOnAlgebra.Perfect.FibreDescent

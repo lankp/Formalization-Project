@@ -97,7 +97,7 @@ def representedIdChartTopRingEquiv :
   invFun := (representedSchemeStructureSheaf B S hS U).obj.map
     (representedIdChartToTopAlong B S hS U).op
   left_inv x := map_op_map_op_of_isTerminal _
-    (isTerminal_representedSmallEtaleEquivalence_functor_obj_idChartAlong B S hS U) _ _ x
+    (isTerminalFunctorObjIdChart B S hS U) _ _ x
   right_inv x := map_op_map_op_of_isTerminal _
     (_root_.AlgebraicGeometry.SmallEtale.isTerminalOpensObjTop (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj U) U.left.property) _ _ x
@@ -111,7 +111,7 @@ def representedGlobalSectionsRingEquiv :
     DCAG.Cohomology.SiteModules.GlobalSectionRing (representedStructureRingSheaf B S hS U) ≃+*
       Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) :=
   (RingEquiv.ofBijective _ (bijective_globalSectionEval_of_isTerminal
-      (representedStructureRingSheaf B S hS U) (isTerminal_idChart B S hS U))).trans
+      (representedStructureRingSheaf B S hS U) (idChartIsTerminal B S hS U))).trans
     ((representedIdChartTopRingEquiv U).trans
       (Scheme.Opens.topIso (⊤ : ((BigFppfOver.toScheme B S hS).obj
           U).Opens)).commRingCatIsoToRingEquiv)

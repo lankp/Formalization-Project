@@ -164,14 +164,16 @@ instance isoLocus_isClosedUnderIsomorphisms : η.isoLocus.IsClosedUnderIsomorphi
     infer_instance
 
 instance isoLocus_isStableUnderShift : η.isoLocus.IsStableUnderShift ℤ where
-  isStableUnderShiftBy n := ⟨fun X hX ↦ η.isIso_app_shift X n hX⟩
+  isStableUnderShiftBy n := ⟨fun X hX ↦
+    (η.isoLocus_def _).2 (η.isIso_app_shift X n ((η.isoLocus_def X).1 hX))⟩
 
 instance isoLocus_containsZero : η.isoLocus.ContainsZero :=
-  ⟨η.isIso_app_zero⟩
+  let ⟨Z, hZ, h⟩ := η.isIso_app_zero
+  ⟨Z, hZ, (η.isoLocus_def Z).2 h⟩
 
 instance isoLocus_isTriangulatedClosed₃ : η.isoLocus.IsTriangulatedClosed₃ :=
-  ObjectProperty.IsTriangulatedClosed₃.mk' (fun T hT h₁ h₂ ↦
-    η.isIso_app_of_distinguished T hT h₁ h₂)
+  ObjectProperty.IsTriangulatedClosed₃.mk' fun T hT h₁ h₂ ↦ (η.isoLocus_def _).2
+    (η.isIso_app_of_distinguished T hT ((η.isoLocus_def _).1 h₁) ((η.isoLocus_def _).1 h₂))
 
 instance isoLocus_isTriangulatedClosed₂ : η.isoLocus.IsTriangulatedClosed₂ :=
   ObjectProperty.IsTriangulatedClosed₂.of_isTriangulatedClosed₃

@@ -2,67 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FunctorsAndMorphisms/IntegralTransformQcoh/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.CategoryTheory.Limits.FullSubcategory
-public import Mathlib.CategoryTheory.Center.Linear
-public import Mathlib.CategoryTheory.Linear.LinearFunctor
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Algebra.Category.Grp.Adjunctions
+public import Mathlib.CategoryTheory.Limits.SmallComplete
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
+public import Mathlib.CategoryTheory.RepresentedBy
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparison
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
-public import SchemeTheory.EtaleCohomology.KummerTheory.Basic
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
-public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasiCompactCoproductSections
-public import Preliminaries.SheavesOfModules.Quasicoherent
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.Descent.FpqcQuasiFinite
+public import SchemeTheory.Descent.SchemeProperty.FpqcLocal
+public import SchemeTheory.Descent.SurjectiveEtaleDescent
+public import SchemeTheory.EtaleCohomology.KummerTheory.Basic
+public import SchemeTheory.EtaleCohomology.Topologies.SmallEtaleGlobalFunctions
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
+public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.ChosenEtaleSite
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
 
 /-!
-# Integral transforms of quasi-coherent modules
+# Linear functors between modules on schemes
 
-Let `R` be a commutative ring and let `X` and `Y` be schemes over `R`, with `X`
-quasi-compact and quasi-separated.  A quasi-coherent module `K` on `X ×_R Y` defines
-an integral transform from quasi-coherent modules on `X` to quasi-coherent modules on `Y`.
-It is linear over `R` and commutes with arbitrary direct sums.
+Let `R` be a commutative ring. The sheaves of modules on a scheme over `R` form a category that is
+linear over `R`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.modulesLinear` is the canonical linear structure induced by the structure
-  morphism to `Spec R`, inherited by the full subcategory of quasi-coherent modules.
+* `AlgebraicGeometry.baseRingToSections`: for a scheme `X` over `R`, the ring map from `R` to the
+  functions on an open set.
+* `AlgebraicGeometry.baseRingToCenter`: the action of the base ring on the category of sheaves of
+  modules.
+* `AlgebraicGeometry.modulesLinear`: for a scheme over `R`, the category of sheaves of modules is
+  linear over `R`.
 
 ## Main results
 
-* `AlgebraicGeometry.quasiCompact_of_compactSpace` and
-  `AlgebraicGeometry.quasiCompact_isStableUnderBaseChange` give quasi-compactness of the
-  second projection.
-* `AlgebraicGeometry.QuasiSeparated.of_quasiSeparatedSpace` and
-  `AlgebraicGeometry.quasiSeparated_isStableUnderBaseChange` give its quasi-separatedness.
-* `AlgebraicGeometry.quasicoherentIntegralTransform_isLinearOverBase` states its
-  `R`-linearity.
-
-## Implementation notes
-
-The tensor functor puts `K` in the left tensor factor.  The symmetry of tensor products of
-modules canonically identifies this with the displayed formula in the source.  Since the
-scalar action of `R` depends on the structure morphism, `modulesLinear` is supplied explicitly
-when using `Functor.Linear`. Additivity and preservation of scalars are stated separately.
-The comparison is an isomorphism of functors, so functoriality in the input module is retained.
-Quasi-coherent modules are Mathlib's full subcategory defined by
-`SheafOfModules.isQuasicoherent`. The pushforward assertion follows from
-`AlgebraicGeometry.pushforward_isQuasicoherent` applied to the second projection.
-The four registered Mathlib results give the two properties of that projection by first
-applying the corresponding source-space criterion to `X → Spec R` and then base-changing
-along `Y → Spec R`.
+* `AlgebraicGeometry.over_pushforward_linear`: the direct image along a morphism of schemes over `R`
+  is linear over `R`.
+* `AlgebraicGeometry.over_pullback_linear`: the pullback along a morphism of schemes over `R` is
+  linear over `R`.
+* `AlgebraicGeometry.tensorLeft_linear`: the functor `K ⊗ -` on the modules on a scheme over `R` is
+  linear over `R`.
+* `AlgebraicGeometry.preservesColimitsOfShape_discrete_pushforward`: the direct image of modules
+  along a quasi-compact morphism preserves coproducts.
 
 ## References
 
@@ -119,7 +110,7 @@ add_to_sga "7 VII 1.3.8" "partial" AlgebraicGeometry.quasiSeparated_isStableUnde
 add_to_ega "IV 1.2.2" AlgebraicGeometry.quasiSeparated_isStableUnderBaseChange
 add_to_ega "IV 2.7.1" "(ii)" AlgebraicGeometry.quasiSeparated_isStableUnderBaseChange
 
-/-- The ring map from the base ring to the ring of functions on an open of an `R`-scheme. -/
+/-- For a scheme `X` over `R`, the ring map from `R` to the functions on an open set. -/
 @[simps!]
 noncomputable def baseRingToSections (R : Type u) [CommRing R]
     (X : Over (Spec (.of R))) (U : X.left.Opensᵒᵖ) :
@@ -128,7 +119,8 @@ noncomputable def baseRingToSections (R : Type u) [CommRing R]
       ((Scheme.ΓSpecIso (.of R)).inv ≫ X.hom.appTop) ≫
     X.left.ringCatSheaf.obj.map U.unop.leTop.op).hom
 
-/-- Multiplication by a base scalar, naturally on all module sheaves. -/
+/-- The multiplication by an element of the base ring, as a natural endomorphism of the sheaves of
+modules. -/
 @[simps!]
 noncomputable def baseScalar (R : Type u) [CommRing R]
     (X : Over (Spec (.of R))) (r : R) :
@@ -146,7 +138,7 @@ noncomputable def baseScalar (R : Type u) [CommRing R]
           (M.val.map f).hom (baseRingToSections R X U r • x)
         rw [M.val.map_smul]
         congr 1
-        exact congrArg (fun g => RingCat.Hom.hom g
+        exact congrArg (fun g ↦ RingCat.Hom.hom g
           (((Scheme.ΓSpecIso (.of R)).inv ≫ X.hom.appTop).hom r))
           (X.left.ringCatSheaf.obj.map_comp U.unop.leTop.op f) }⟩
     naturality {M N} f := by
@@ -158,7 +150,7 @@ noncomputable def baseScalar (R : Type u) [CommRing R]
       ext x
       exact ((f.val.app U).hom.map_smul _ x).symm }
 
-/-- The action of the base ring on the category of module sheaves. -/
+/-- The action of the base ring on the category of sheaves of modules. -/
 @[simps]
 noncomputable def baseRingToCenter (R : Type u) [CommRing R]
     (X : Over (Spec (.of R))) :
@@ -207,14 +199,13 @@ noncomputable def baseRingToCenter (R : Type u) [CommRing R]
       baseRingToSections R X U r • x + baseRingToSections R X U s • x
     simp [add_smul]
 
-/-- The canonical linear structure on module sheaves over a scheme over `R`. -/
+/-- For a scheme over `R`, the category of sheaves of modules is linear over `R`. -/
 @[instance_reducible]
 noncomputable def modulesLinear (R : Type u) [CommRing R]
     (X : Over (Spec (.of R))) : Linear R X.left.Modules :=
   Linear.ofRingMorphism (baseRingToCenter R X)
 
-/-- A left adjoint is linear as soon as its right adjoint is: the unit is natural, so the
-image of `r • 𝟙 X` and `r • 𝟙 (F.obj X)` have the same transpose. -/
+/-- The left adjoint of a linear functor is linear. -/
 lemma leftAdjoint_linear_of_rightAdjoint_linear
     {C : Type uC} {D : Type uD} [Category.{vC} C] [Category.{vD} D]
     [Preadditive C] [Preadditive D] (R : Type u) [CommRing R]
@@ -234,16 +225,31 @@ lemma leftAdjoint_linear_of_rightAdjoint_linear
           rw [Functor.map_smul, G.map_id]
           simp
 
-section
-
-/-- Rewriting the scalar in a scalar multiplication.  The statement mentions only a bare
-ring element and a bare module element, so the motive of the substitution never touches the
-projections of a sheaf of rings. -/
+/-- Equal scalars act in the same way. -/
 private lemma smul_congr_left {A : Type*} [Semiring A] {N : Type*} [AddCommMonoid N]
     [Module A N] {a b : A} (h : a = b) (x : N) : a • x = b • x := by rw [h]
 
-/-- Pushforward along a morphism of `R`-schemes is `R`-linear: the scalar is pulled back
-from the base in both spellings, so the comparison is the identity on sections. -/
+/-- The map on sections of a morphism over `Spec R` is compatible with the scalars from `R`. -/
+private lemma app_baseRingToSections {R : Type u} [CommRing R] {X Y : Over (Spec (.of R))}
+    (f : X ⟶ Y) (r : R) (U : Y.left.Opensᵒᵖ) :
+    ((f.left.toRingCatSheafHom.hom.app U).hom (baseRingToSections R Y U r) :
+        X.left.ringCatSheaf.obj.obj (Opposite.op (f.left ⁻¹ᵁ U.unop))) =
+      baseRingToSections R X (Opposite.op (f.left ⁻¹ᵁ U.unop)) r := by
+  have hY : U.unop ≤ Y.hom ⁻¹ᵁ ⊤ := le_top.trans (le_of_eq Y.hom.preimage_top.symm)
+  have hX : (f.left ⁻¹ᵁ U.unop) ≤ X.hom ⁻¹ᵁ ⊤ :=
+    le_top.trans (le_of_eq X.hom.preimage_top.symm)
+  change (f.left.app U.unop).hom
+      ((Y.hom.appLE ⊤ U.unop hY).hom
+        ((Scheme.ΓSpecIso (.of R)).inv.hom r)) =
+    (X.hom.appLE ⊤ (f.left ⁻¹ᵁ U.unop) hX).hom
+      ((Scheme.ΓSpecIso (.of R)).inv.hom r)
+  have heq : Y.hom.appLE ⊤ U.unop hY ≫ f.left.app U.unop =
+      X.hom.appLE ⊤ (f.left ⁻¹ᵁ U.unop) hX := by
+    rw [f.left.app_eq_appLE, Scheme.Hom.appLE_comp_appLE, Over.w]
+  exact congrArg (fun g : CommRingCat.Hom _ _ ↦
+    g.hom ((Scheme.ΓSpecIso (.of R)).inv.hom r)) heq
+
+/-- The direct image along a morphism of schemes over `R` is linear over `R`. -/
 lemma over_pushforward_linear (R : Type u) [CommRing R]
     {X Y : Over (Spec (.of R))} (f : X ⟶ Y) :
     letI := modulesLinear R X
@@ -253,23 +259,6 @@ lemma over_pushforward_linear (R : Type u) [CommRing R]
   let := modulesLinear R Y
   rw [Functor.linear_iff]
   intro M r
-  have hbase (U : Y.left.Opensᵒᵖ) :
-      ((f.left.toRingCatSheafHom.hom.app U).hom (baseRingToSections R Y U r) :
-          X.left.ringCatSheaf.obj.obj (Opposite.op (f.left ⁻¹ᵁ U.unop))) =
-        baseRingToSections R X (Opposite.op (f.left ⁻¹ᵁ U.unop)) r := by
-    have hY : U.unop ≤ Y.hom ⁻¹ᵁ ⊤ := le_top.trans (le_of_eq Y.hom.preimage_top.symm)
-    have hX : (f.left ⁻¹ᵁ U.unop) ≤ X.hom ⁻¹ᵁ ⊤ :=
-      le_top.trans (le_of_eq X.hom.preimage_top.symm)
-    change (f.left.app U.unop).hom
-        ((Y.hom.appLE ⊤ U.unop hY).hom
-          ((Scheme.ΓSpecIso (.of R)).inv.hom r)) =
-      (X.hom.appLE ⊤ (f.left ⁻¹ᵁ U.unop) hX).hom
-        ((Scheme.ΓSpecIso (.of R)).inv.hom r)
-    have heq : Y.hom.appLE ⊤ U.unop hY ≫ f.left.app U.unop =
-        X.hom.appLE ⊤ (f.left ⁻¹ᵁ U.unop) hX := by
-      rw [f.left.app_eq_appLE, Scheme.Hom.appLE_comp_appLE, Over.w]
-    exact congrArg (fun g : CommRingCat.Hom _ _ =>
-      g.hom ((Scheme.ΓSpecIso (.of R)).inv.hom r)) heq
   apply SheafOfModules.hom_ext
   apply PresheafOfModules.hom_ext
   intro U
@@ -277,10 +266,9 @@ lemma over_pushforward_linear (R : Type u) [CommRing R]
   ext x
   exact (@smul_congr_left
     ↥(X.left.ringCatSheaf.obj.obj (Opposite.op (f.left ⁻¹ᵁ U.unop))) _ _ _ _ _ _
-    (hbase U) (show M.val.obj (Opposite.op (f.left ⁻¹ᵁ U.unop)) from x)).symm
+    (app_baseRingToSections f r U) (show M.val.obj (Opposite.op (f.left ⁻¹ᵁ U.unop)) from x)).symm
 
-/-- Pullback along a morphism of `R`-schemes is `R`-linear, being the left adjoint of the
-`R`-linear pushforward. -/
+/-- The pullback along a morphism of schemes over `R` is linear over `R`. -/
 lemma over_pullback_linear (R : Type u) [CommRing R]
     {X Y : Over (Spec (.of R))} (f : X ⟶ Y) :
     letI := modulesLinear R X
@@ -292,8 +280,7 @@ lemma over_pullback_linear (R : Type u) [CommRing R]
   exact leftAdjoint_linear_of_rightAdjoint_linear R
     (Scheme.Modules.pullbackPushforwardAdjunction f.left)
 
-/-- Tensoring on the left with a fixed module sheaf on an `R`-scheme is `R`-linear: the base
-scalar acts on the right-hand tensor factor and the universal map is bilinear. -/
+/-- The functor `K ⊗ -` on the modules on a scheme over `R` is linear over `R`. -/
 lemma tensorLeft_linear (R : Type u) [CommRing R]
     (X : Over (Spec (.of R))) (K : SheafOfModules.{u} (ringSheaf X.left)) :
     letI := modulesLinear R X
@@ -313,14 +300,8 @@ lemma tensorLeft_linear (R : Type u) [CommRing R]
   refine (univ.ι.naturality (r • 𝟙 M)).symm.trans ?_
   apply PresheafOfModules.hom_ext
   intro U
-  -- `ringSheaf X.left` is `X.left.ringCatSheaf` at the spelling the tensor API is stated
-  -- over; writing the tensor product and the scalar action over it keeps the goal
-  -- type-correct without a transparency override.
   let : CommRing ((ringSheaf X.left).obj.obj U) :=
     inferInstanceAs (CommRing (X.left.presheaf.obj U))
-  -- The scalar `baseRingToSections R X U r` lives in `X.left.ringCatSheaf.obj.obj U`, so the
-  -- two module structures it acts through are restated at that spelling, with the structures
-  -- taken from the objects rather than searched for again.
   let : Module (X.left.ringCatSheaf.obj.obj U)
       (((SheafOfModules.forget (ringSheaf X.left)).obj M).obj U) :=
     (((SheafOfModules.forget (ringSheaf X.left)).obj M).obj U).isModule
@@ -331,16 +312,10 @@ lemma tensorLeft_linear (R : Type u) [CommRing R]
     ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨X.left.presheaf, X.left.IsSheaf⟩).obj K ⋙
       SheafOfModules.forget (ringSheaf X.left)).obj M).obj U).isModule
-  apply ModuleCat.MonoidalCategory.tensor_ext
-  intro kernelSection moduleSection
-  exact DCAG.RingedSpace.map_tmul_smul ((univ.ι.app M).app U).hom
-    (baseRingToSections R X U r)
-    kernelSection moduleSection
+  exact ModuleCat.MonoidalCategory.tensor_ext fun k m ↦
+    DCAG.RingedSpace.map_tmul_smul ((univ.ι.app M).app U).hom (baseRingToSections R X U r) k m
 
-end
-
-/-- Linearity descends along a faithful linear functor: if `G` is faithful and linear and
-`F ⋙ G` is linear, then so is `F`. -/
+/-- If `G` is faithful and linear and `F ⋙ G` is linear, then `F` is linear. -/
 lemma linear_of_faithful_comp
     {C : Type*} {D : Type*} {E : Type*}
     [Category* C] [Category* D] [Category* E]
@@ -351,82 +326,48 @@ lemma linear_of_faithful_comp
   constructor
   intro A B f r
   apply G.map_injective
-  change (F ⋙ G).map (r • f) = G.map (r • F.map f)
-  rw [Functor.map_smul, Functor.map_smul]
-  rfl
+  exact ((F ⋙ G).map_smul r f).trans (G.map_smul r (F.map f)).symm
 
-open Opposite TopologicalSpace Scheme.Modules
+open Opposite TopologicalSpace
 
-section
+/-- The sections of a sheaf of modules over `V`, as an abelian group. -/
+private def sectionsAb (X : Scheme.{u}) (V : X.Opens) : X.Modules ⥤ AddCommGrpCat.{u} :=
+  SheafOfModules.toSheaf X.ringCatSheaf ⋙ TopCat.Sheaf.forget AddCommGrpCat X.carrier ⋙
+    (evaluation (Opens X.carrier)ᵒᵖ AddCommGrpCat).obj (op V)
 
-private theorem schemePushforward_preservesCoproducts
+/-- The sections over a quasi-compact open set commute with coproducts. -/
+private lemma preservesColimitsOfShape_sectionsAb (X : Scheme.{u}) {V : X.Opens}
+    (hV : IsCompact (V : Set X)) (I : Type u) :
+    PreservesColimitsOfShape (Discrete I) (sectionsAb X V) := by
+  have := DCAG.SheafOfModules.preservesCoproducts_evaluation_of_isCompact.{u} (I := I)
+    X.ringCatSheaf V hV
+  exact inferInstanceAs (PreservesColimitsOfShape (Discrete I)
+    (SheafOfModules.evaluation X.ringCatSheaf (op V) ⋙
+      forget₂ (ModuleCat.{u} (X.ringCatSheaf.obj.obj (op V))) AddCommGrpCat.{u}))
+
+/-- The direct image of modules along a quasi-compact morphism preserves coproducts. -/
+theorem preservesColimitsOfShape_discrete_pushforward
     {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] (I : Type u) :
     PreservesColimitsOfShape (Discrete I) (Scheme.Modules.pushforward f) := by
-  constructor
-  intro F
-  refine ⟨?_⟩
-  intro c hc
-  let pf := Scheme.Modules.pushforward f
-  let τ := colimit.post F pf
-  let toSheafY : Y.Modules ⥤ TopCat.Sheaf AddCommGrpCat Y.carrier :=
-    SheafOfModules.toSheaf Y.ringCatSheaf
-  have hτAb : IsIso (toSheafY.map τ) := by
-    have hBasis : TopologicalSpace.Opens.IsBasis
-        (Set.range (fun U : Y.affineOpens => (U : Y.Opens))) := by
-      rw [Subtype.range_coe]
-      exact Y.isBasis_affineOpens
-    apply TopCat.Sheaf.isIso_iff_isIso_basis hBasis
-    intro U
-    let V : X.Opens := f ⁻¹ᵁ (U : Y.Opens)
-    have hV : IsCompact (V : Set X) := f.isCompact_preimage U.2.isCompact
-    let evX := SheafOfModules.evaluation X.ringCatSheaf (op V)
-    let evY := SheafOfModules.evaluation Y.ringCatSheaf (op (U : Y.Opens))
-    let forgetX := CategoryTheory.forget₂
-      (ModuleCat.{u} (X.ringCatSheaf.obj.obj (op V))) AddCommGrpCat.{u}
-    let forgetY := CategoryTheory.forget₂
-      (ModuleCat.{u} (Y.ringCatSheaf.obj.obj (op (U : Y.Opens)))) AddCommGrpCat.{u}
-    let presheafEvalY := (evaluation (TopologicalSpace.Opens Y.carrier)ᵒᵖ AddCommGrpCat).obj
-      (op (U : Y.Opens))
-    let sheafEvalY : TopCat.Sheaf AddCommGrpCat Y.carrier ⥤ AddCommGrpCat :=
-      TopCat.Sheaf.forget AddCommGrpCat Y.carrier ⋙ presheafEvalY
-    let evalAfterPush : Y.Modules ⥤ AddCommGrpCat := toSheafY ⋙ sheafEvalY
-    have : PreservesColimitsOfShape (Discrete I) evX :=
-      DCAG.SheafOfModules.preservesCoproducts_evaluation_of_isCompact X.ringCatSheaf V hV
-    have : PreservesColimitsOfShape (Discrete I) forgetX := inferInstance
-    have : PreservesColimitsOfShape (Discrete I) (evX ⋙ forgetX) := inferInstance
-    have : PreservesColimitsOfShape (Discrete I) evY :=
-      DCAG.SheafOfModules.preservesCoproducts_evaluation_of_isCompact Y.ringCatSheaf U
-        U.2.isCompact
-    have : PreservesColimitsOfShape (Discrete I) forgetY := inferInstance
-    have : PreservesColimitsOfShape (Discrete I) evalAfterPush := by
-      change PreservesColimitsOfShape (Discrete I) (evY ⋙ forgetY)
-      infer_instance
-    have : PreservesColimitsOfShape (Discrete I) (pf ⋙ evalAfterPush) := by
-      change PreservesColimitsOfShape (Discrete I) (evX ⋙ forgetX)
-      infer_instance
-    let α := colimit.post (F ⋙ pf) evalAfterPush
-    let β := colimit.post F (pf ⋙ evalAfterPush)
-    have hα : IsIso α := by
-      let : PreservesColimit (F ⋙ pf) evalAfterPush := inferInstance
-      infer_instance
-    have hβ : IsIso β := by
-      let : PreservesColimit F (pf ⋙ evalAfterPush) := inferInstance
-      infer_instance
-    have hcomp : IsIso (α ≫ evalAfterPush.map τ) := by
+  refine ⟨fun {F} ↦ ?_⟩
+  let τ := colimit.post F (Scheme.Modules.pushforward f)
+  let T : Y.Modules ⥤ TopCat.Sheaf AddCommGrpCat Y.carrier := SheafOfModules.toSheaf Y.ringCatSheaf
+  have h : IsIso (T.map τ) := by
+    refine TopCat.Sheaf.isIso_iff_isIso_basis (ι := Y.affineOpens) (B := Subtype.val)
+      (by rw [Subtype.range_coe]; exact Y.isBasis_affineOpens) fun U ↦ ?_
+    have := preservesColimitsOfShape_sectionsAb Y U.2.isCompact I
+    have : PreservesColimitsOfShape (Discrete I)
+        (Scheme.Modules.pushforward f ⋙ sectionsAb Y U) :=
+      preservesColimitsOfShape_sectionsAb X (f.isCompact_preimage U.2.isCompact) I
+    have hc : IsIso (colimit.post (F ⋙ Scheme.Modules.pushforward f) (sectionsAb Y U) ≫
+        (sectionsAb Y U).map τ) := by
       rw [colimit.post_post]
-      exact hβ
-    change IsIso (evalAfterPush.map τ)
-    exact IsIso.of_isIso_comp_left α (evalAfterPush.map τ)
-  have hτApp : ∀ U : Y.Opens, IsIso (τ.app U) := fun U =>
+      infer_instance
+    exact IsIso.of_isIso_comp_left (colimit.post (F ⋙ Scheme.Modules.pushforward f)
+      (sectionsAb Y U)) ((sectionsAb Y U).map τ)
+  have : IsIso τ := (Scheme.Modules.Hom.isIso_iff_isIso_app).2 fun U ↦
     Functor.map_isIso (TopCat.Sheaf.forget AddCommGrpCat Y.carrier ⋙
-      (evaluation (TopologicalSpace.Opens Y.carrier)ᵒᵖ AddCommGrpCat).obj (op U))
-      (toSheafY.map τ)
-  have hτ : IsIso τ := (Scheme.Modules.Hom.isIso_iff_isIso_app).2 hτApp
-  let : PreservesColimit F pf := preservesColimit_of_isIso_post (F := F) (G := pf)
-  exact ⟨isColimitOfPreserves pf hc⟩
-
-end
+      (evaluation (Opens Y.carrier)ᵒᵖ AddCommGrpCat).obj (op U)) (T.map τ)
+  exact preservesColimit_of_isIso_post (Scheme.Modules.pushforward f) F
 
 end AlgebraicGeometry
-
-end

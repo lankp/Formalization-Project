@@ -2,29 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ApproximationAmplitudeBound.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationAffineMember
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationInductionStep
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectEtaleLocal
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedEtalePullback
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedPerfectPseudoCoherentTransport
 public import Preliminaries.CohomologyOfSheaves.Noetherian.BoundedAbove
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SurjectivePoints
 
 /-!
 # The amplitude of a pseudo-coherent object over a quasi-compact étale space
 
-Let `g : Y ⟶ X` be an étale morphism of algebraic spaces over a scheme `S` with `Y`
-quasi-compact, and let `E` be an object of `D_QCoh(𝒪_X)` which is `m`-pseudo-coherent.  Then
-there is an integer `t` with `Hⁱ(E)|_Y = 0` for all `i > t`: the cohomology sheaves of `E` are
-supported off the image of `|Y|` in all large degrees.
-
-In the proof of Stacks 08HN this is the existence of "the largest integer `t` such that
-`Hᵗ(E)|_U` is nonzero", which the source justifies by "`U` is quasi-compact and `E|_U` is
-`(m - r)`-pseudo-coherent".  A quasi-compact `Y` has a surjective étale chart `h_{U₀} ⟶ Y` with
-`U₀` quasi-compact (Stacks 03E3); the restriction of `E` to `h_{U₀}` is `ε^*E₀` for an
-`m`-pseudo-coherent `E₀` on the scheme `U₀` (Stacks 071Q and 08HE), whose cohomology vanishes in
-large degrees because `U₀` is quasi-compact.
+Let `g : Y ⟶ X` be an étale morphism of algebraic spaces with `Y` quasi-compact, and let `E` be a
+pseudo-coherent object of `D_QCoh(𝒪_X)`.  Then `Hⁱ(E)|_Y = 0` for all large `i`.
 
 ## Main results
 
@@ -32,8 +27,8 @@ large degrees because `U₀` is quasi-compact.
 
 ## References
 
-* [Stacks Project, Tag 08HN](https://stacks.math.columbia.edu/tag/08HN)
 * [Stacks Project, Tag 03E3](https://stacks.math.columbia.edu/tag/03E3)
+* [Stacks Project, Tag 08HN](https://stacks.math.columbia.edu/tag/08HN)
 -/
 
 @[expose] public noncomputable section
@@ -46,8 +41,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
   smallEtaleRingedSite_wEqualsLocallyBijective_over
@@ -55,8 +48,33 @@ attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSit
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
 
-/-- **The cohomology of a pseudo-coherent object is supported off a quasi-compact étale space
-in large degrees.** -/
+/-- Let `c : Y ⟶ X` be an étale morphism from a representable algebraic space, and let `E` in
+`D(𝒪_X)` restrict to the object that `E₀` in the derived category of the scheme gives.  If `Hⁱ(E₀) =
+0`, then `Hⁱ(E)|_Y = 0`. -/
+private theorem isZero_etaleModulePullback_homology_of_iso {X : AlgebraicSpaces B S hS}
+    (U₀ : BigFppfOver B S hS)
+    (c : (⟨yoneda.obj U₀, isAlgebraicSpace_yoneda B S hS U₀⟩ : AlgebraicSpaces B S hS) ⟶ X)
+    (hc : IsEtale B S hS c.hom) [(etaleModulePullback.{u, u} B S hS c hc).Additive]
+    [PreservesFiniteLimits (etaleModulePullback.{u, u} B S hS c hc)]
+    [PreservesFiniteColimits (etaleModulePullback.{u, u} B S hS c hc)]
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E₀ : DerivedCategory.{u + 1} ((BigFppfOver.toScheme B S hS).obj U₀).Modules)
+    (eE : (representedDerivedAssociatedModule B S hS U₀).obj E₀ ≅
+      (etaleModulePullback.{u, u} B S hS c hc).mapDerivedCategory.obj E) (i : ℤ)
+    (h₀ : IsZero ((DerivedCategory.homologyFunctor _ i).obj E₀)) :
+    IsZero ((etaleModulePullback.{u, u} B S hS c hc).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E)) := by
+  have h₁ : IsZero ((DerivedCategory.homologyFunctor _ i).obj
+      ((representedDerivedAssociatedModule B S hS U₀).obj E₀)) :=
+    ((representedAssociatedModule B S hS U₀ (isAlgebraicSpace_yoneda B S hS U₀)).map_isZero
+      h₀).of_iso (((representedAssociatedModule B S hS U₀
+        (isAlgebraicSpace_yoneda B S hS U₀)).mapDerivedCategoryHomologyIso i).app E₀)
+  exact (h₁.of_iso ((DerivedCategory.homologyFunctor _ i).mapIso eE).symm).of_iso
+    (((etaleModulePullback.{u, u} B S hS c hc).mapDerivedCategoryHomologyIso i).app E).symm
+
+/-- Let `g : Y ⟶ X` be étale with `Y` quasi-compact, and let `E` be an `m`-pseudo-coherent object of
+`D_QCoh(𝒪_X)`.  There is an integer `t` such that `Hⁱ(E)` is supported on the complement of the
+image of `|Y|` for `i > t`. -/
 theorem exists_cohomologySupportedOnFrom_compl_range {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X)
     (hg : IsEtale B S hS g.hom) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (m : ℤ)
@@ -81,22 +99,13 @@ theorem exists_cohomologySupportedOnFrom_compl_range {X Y : AlgebraicSpaces B S 
     ⟨K, hK, ⟨f ≪≫ eE.symm⟩⟩
   obtain ⟨b, hb⟩ := isBoundedAbove_of_isPseudoCoherentFrom _ E₀ m hE₀
   refine ⟨b, ?_⟩
-  have hzero : ∀ i : ℤ, b + 1 ≤ i → IsZero ((etaleModulePullback.{u, u} B S hS c hc).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E.obj)) := by
-    intro i hi
-    have h₀ : IsZero ((DerivedCategory.homologyFunctor _ i).obj E₀) := hb i (by omega)
-    have h₁ : IsZero ((DerivedCategory.homologyFunctor _ i).obj
-        ((representedDerivedAssociatedModule B S hS U₀).obj E₀)) :=
-      ((representedAssociatedModule B S hS U₀ (isAlgebraicSpace_yoneda B S hS U₀)).map_isZero
-        h₀).of_iso (((representedAssociatedModule B S hS U₀
-          (isAlgebraicSpace_yoneda B S hS U₀)).mapDerivedCategoryHomologyIso i).app E₀)
-    exact (h₁.of_iso ((DerivedCategory.homologyFunctor _ i).mapIso eE).symm).of_iso
-      (((etaleModulePullback.{u, u} B S hS c hc).mapDerivedCategoryHomologyIso i).app E.obj).symm
-  have hsupp := cohomologySupportedOnFrom_compl_range_of_isZero B S hS c hc (b + 1) E.obj hzero
+  have hsupp := cohomologySupportedOnFrom_compl_range_of_isZero B S hS c hc (b + 1) E.obj
+    fun i hi ↦ isZero_etaleModulePullback_homology_of_iso B S hS U₀ c hc E.obj E₀ eE i
+      (hb i (by lia))
   have hrange : Set.range (pointsMap B S hS _ c.hom) = Set.range (pointsMap B S hS Y.1 g.hom) := by
     change Set.range (pointsMap B S hS _ (a ≫ g.hom)) = _
     rw [pointsMap_comp, Set.range_comp,
-      (surjective_pointsMap_of_presheaf_surjective B S hS a hsurj).range_eq, Set.image_univ]
+      (isSurjective_of_presheafSurjective B S hS a hsurj).range_eq, Set.image_univ]
   rwa [hrange] at hsupp
 
 end AlgebraicGeometry.Space

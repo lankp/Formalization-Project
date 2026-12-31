@@ -5,13 +5,23 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.LocalCohomology.BaseChangeGeneralSupport.ComparisonMap
+public import Preliminaries.SheavesOfModules.Coherent
+public import Preliminaries.SetTheory.HeightCoheight
+public import Preliminaries.MoreOnAlgebra.TorsionFree
+public import Preliminaries.MoreOnAlgebra.Dualizing.LocalizedExt
+public import Preliminaries.DerivedCategories.DerivedHomologyLinear
+public import Preliminaries.CommutativeAlgebra.Serre.Criterion
+public import Preliminaries.CommutativeAlgebra.Depth.Localization
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayRings
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CanonicalModuleDepth
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DerivedStalkModel
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexScheme
 public import Preliminaries.Tags.Attribute
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.AssociatedShiftFunction
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DimensionFunctionScheme
 import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransport
-import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.QuotientExtConcentration
+import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexIso
 import Preliminaries.CohomologyOfSheaves.KFlat.TildeStalkKFlat
 import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
 
@@ -68,10 +78,9 @@ theorem IsDualizingComplex.stalk {X : Scheme.{u}} [IsLocallyNoetherian X]
         (IsLocalization.flat (X.presheaf.stalk x) (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl))
   let e₀ := DerivedCategory.Q.objObjPreimageIso K
   obtain ⟨d⟩ := nonempty_derivedStalkOfComplex_iso_extendScalars _ ⟨e₀⟩ hU x hx ω e
-  exact (Dualizing.isDualizingComplex_iff_of_iso
+  exact (Dualizing.isDualizingComplex_extendScalars_of_isLocalization
+      (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl ω hω).of_iso
     (d.symm ≪≫ ((modulesStalkFunctor x).mapDerivedCategoryFactors.app _).symm ≪≫
-      (modulesStalkFunctor x).mapDerivedCategory.mapIso e₀)).1
-    (Dualizing.isDualizingComplex_extendScalars_of_isLocalization
-      (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl ω hω)
+      (modulesStalkFunctor x).mapDerivedCategory.mapIso e₀)
 
 end DCAG.Duality

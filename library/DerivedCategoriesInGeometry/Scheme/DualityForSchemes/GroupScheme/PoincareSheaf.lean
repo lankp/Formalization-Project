@@ -18,7 +18,7 @@ public import SchemeTheory.GroupoidSchemes.PoincareSheaf.Defs
 public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.LocalAtTarget
-public import SchemeTheory.PicardSchemesOfCurves.DiagonalFibreDivisor
+public import SchemeTheory.PicardSchemesOfCurves.RelativeDivisor.Section
 
 /-!
 # The Poincaré sheaf of a one-dimensional abelian variety
@@ -30,9 +30,8 @@ Let `A` be an abelian variety over a field `k`, with multiplication `m`, project
 Poincaré sheaf of `A` under the morphism `1 × φ_L`, where `φ_L(a) = t_a^*L ⊗ L⁻¹`.
 
 If `A` has dimension one, the unit is an effective Cartier divisor, and `φ_{𝒪(o)}` is the principal
-polarization given by the origin. The module `𝒫 = m^*𝒪(o) ⊗ p₁^*𝒪(-o) ⊗ p₂^*𝒪(-o)` is then, over an
-algebraically closed field, isomorphic to `𝓘_Δ ⊗ p₁^*𝒪(o) ⊗ p₂^*𝒪(o)`, where `𝓘_Δ` is the ideal
-sheaf of the diagonal.
+polarization given by the origin. The corresponding module is
+`𝒫 = m^*𝒪(o) ⊗ p₁^*𝒪(-o) ⊗ p₂^*𝒪(-o)`.
 
 ## Main definitions
 
@@ -48,7 +47,6 @@ In `library/SchemeTheory/GroupoidSchemes/PoincareSheaf/Defs.lean`:
 * `DCAG.Groupoids.isTrivial_pullbackOver_one_id_mumfordSheaf`,
   `DCAG.Groupoids.isTrivial_pullbackOver_id_one_mumfordSheaf`: triviality on the two axes.
 * `DCAG.Groupoids.nonempty_pullbackOver_point_mumfordSheaf_iso`: the restriction to `{a} × A`.
-* `DCAG.Groupoids.nonempty_poincareSheaf_iso`: `𝒫 ≅ 𝓘_Δ ⊗ p₁^*𝒪(o) ⊗ p₂^*𝒪(o)`.
 
 ## References
 
@@ -186,37 +184,7 @@ include hA in
 theorem isEffectiveCartierDivisor_unitIdeal :
     DCAG.Divisors.IsEffectiveCartierDivisor (unitIdeal A) :=
   have := smoothOfRelativeDimension_one_of_isAbelianVariety A hA
-  DCAG.Hilbert.isEffectiveCartierDivisor_ker_section (f := A.hom) (η[A]).left (Over.w η[A])
-
-omit [AlgebraicGeometry.IsAbelianVariety k A] in
-/-- The ideal of the inverse image of the unit under `f : B ⟶ A`, given by a cartesian square. -/
-theorem unitIdeal_comap {B C : Over (Spec (.of k))} {i : C ⟶ B} {f : B ⟶ A} {t : C ⟶ 𝟙_ _}
-    (sq : IsPullback i t f η[A]) : (unitIdeal A).comap f.left = i.left.ker := by
-  have h : IsPullback i.left t.left f.left (η[A]).left := sq.map (Over.forget _)
-  rw [unitIdeal, ← Scheme.IdealSheafData.ker_fst_of_isClosedImmersion,
-    ← Scheme.Hom.ker_comp_of_isIso h.isoPullback.hom, h.isoPullback_hom_fst]
-
-omit [AlgebraicGeometry.IsAbelianVariety k A] in
-/-- The unit is the inverse image of the unit under the inversion. -/
-theorem isPullback_one_inv : IsPullback η[A] (𝟙 _) ι[A] η[A] :=
-  IsPullback.of_vert_isIso ⟨by simp⟩
-
-omit [AlgebraicGeometry.IsAbelianVariety k A] in
-/-- The diagonal is the inverse image of the unit under `(x, y) ↦ x y⁻¹`. -/
-theorem isPullback_diag_div :
-    IsPullback (lift (𝟙 A) (𝟙 A)) (toUnit A) (fst A A / snd A A) η[A] := by
-  refine ⟨⟨?_⟩, ⟨PullbackCone.IsLimit.mk _ (fun s ↦ s.fst ≫ fst A A) (fun s ↦ ?_)
-    (fun s ↦ toUnit_unique _ _) (fun s m hm _ ↦ ?_)⟩⟩
-  · rw [GrpObj.comp_div, lift_fst, lift_snd, div_self', Hom.one_def]
-  · have h : s.fst ≫ fst A A = s.fst ≫ snd A A := by
-      rw [← div_eq_one, ← GrpObj.comp_div, s.condition, Hom.one_def,
-        toUnit_unique s.snd (toUnit _)]
-    ext1
-    · simp
-    · simpa using h
-  · rw [← hm, Category.assoc, lift_fst, Category.comp_id]
-
-/-! ### The Poincaré sheaf -/
+  AlgebraicGeometry.isEffectiveCartierDivisor_ker_section (f := A.hom) (η[A]).left (Over.w η[A])
 
 include hA in
 /-- The module `𝒪(o)` is invertible. -/
@@ -231,7 +199,7 @@ include hA in
 theorem isInvertible_negativeTwist_unitIdeal :
     DCAG.SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatIsSheaf
       (DCAG.Divisors.negativeTwist' (unitIdeal A)) :=
-  DCAG.Hilbert.isInvertible_negativeTwist' _ (isEffectiveCartierDivisor_unitIdeal A hA)
+  DCAG.Divisors.isInvertible_negativeTwist' _ (isEffectiveCartierDivisor_unitIdeal A hA)
 
 include hA in
 /-- The modules `𝒪(o)` and `𝒪(-o)` are tensor inverses of each other. -/
@@ -244,6 +212,13 @@ theorem isTrivial_invertibleSheaf_tensor_negativeTwist_unitIdeal :
   ⟨DCAG.SheafOfModules.Scheme.evaluationIso A.left
     (DCAG.Divisors.negativeTwist' (unitIdeal A))⟩
 
+omit [AlgebraicGeometry.IsAbelianVariety k A] in
+/-- The Poincaré sheaf is `m^*L ⊗ p₁^*N ⊗ p₂^*N` for `L = 𝒪(o)` and `N = 𝒪(-o)`. -/
+theorem poincareSheaf_eq :
+    poincareSheaf A = mumfordSheaf A (DCAG.Divisors.invertibleSheaf' (unitIdeal A))
+      (DCAG.Divisors.negativeTwist' (unitIdeal A)) :=
+  rfl
+
 include hA in
 /-- The Poincaré sheaf is invertible. -/
 theorem isInvertible_poincareSheaf :
@@ -251,113 +226,5 @@ theorem isInvertible_poincareSheaf :
       (poincareSheaf A) :=
   isInvertible_mumfordSheaf A _ _ (isInvertible_invertibleSheaf_unitIdeal A hA)
     (isInvertible_negativeTwist_unitIdeal A hA)
-
-/-- The ideal of the diagonal of `A × A`: AxiomMath's `DCAG.Hilbert.diagonalIdeal A.hom`, on the
-product of the monoidal structure. -/
-def diagIdeal : (A ⊗ A).left.IdealSheafData := (lift (𝟙 A) (𝟙 A)).left.ker
-
-include hA in
-/-- The diagonal of a one-dimensional abelian variety is an effective Cartier divisor. -/
-theorem isEffectiveCartierDivisor_diagIdeal :
-    DCAG.Divisors.IsEffectiveCartierDivisor (diagIdeal A) :=
-  have := smoothOfRelativeDimension_one_of_isAbelianVariety A hA
-  DCAG.Hilbert.isEffectiveCartierDivisor_diagonalIdeal A.hom
-
-include hA in
-/-- The class of `f^*𝒪(-o)` does not change when `f : B ⟶ A` is replaced by its inverse: the unit
-is its own inverse image under the inversion. -/
-theorem pullbackPicardClass_inv_negativeTwist_unitIdeal {B : Over (Spec (.of k))} (f : B ⟶ A) :
-    pullbackPicardClass (f⁻¹).left (DCAG.Divisors.negativeTwist' (unitIdeal A))
-        (isInvertible_negativeTwist_unitIdeal A hA) =
-      pullbackPicardClass f.left (DCAG.Divisors.negativeTwist' (unitIdeal A))
-        (isInvertible_negativeTwist_unitIdeal A hA) := by
-  have hD := isEffectiveCartierDivisor_unitIdeal A hA
-  set N := DCAG.Divisors.negativeTwist' (unitIdeal A)
-  have hN := isInvertible_negativeTwist_unitIdeal A hA
-  have hι : pullbackPicardClass (ι[A]).left N hN = pullbackPicardClass (𝟙 A : A ⟶ A).left N hN :=
-    (DCAG.Hilbert.pullbackPicardClass_negativeTwist' _ _ _
-      (unitIdeal_comap A (isPullback_one_inv A)) hD hD).trans
-      (DCAG.SheafOfModules.pullbackPicardClass_id N hN).symm
-  rw [Hom.inv_def, Over.comp_left, DCAG.SheafOfModules.pullbackPicardClass_comp _ _ N hN
-    (isInvertible_pullbackOver _ N hN)]
-  have hN' := isInvertible_pullbackOver ι[A] N hN
-  obtain ⟨i⟩ := (DCAG.SheafOfModules.picardClass_eq_iff _ _ _ _ hN' hN).1
-    (hι.trans (DCAG.SheafOfModules.pullbackPicardClass_id N hN))
-  exact DCAG.SheafOfModules.pullbackPicardClass_congr _ _ _ _ _ i
-
-include hA in
-/-- For `L = 𝒪(o)` and `f, g : B ⟶ A`, the class of `(f + g)^*L` is that of
-`f^*L^{⊗2} ⊗ g^*L^{⊗2} ⊗ (f - g)^*L^{-1}`: the cube relation for `f`, `g`, `-g` and the symmetry of
-the unit. -/
-theorem pullbackPicardClass_mul_invertibleSheaf_unitIdeal [IsAlgClosed k]
-    {B : Over (Spec (.of k))} (f g : B ⟶ A) :
-    pullbackPicardClass (f * g).left (DCAG.Divisors.invertibleSheaf' (unitIdeal A))
-        (isInvertible_invertibleSheaf_unitIdeal A hA) =
-      pullbackPicardClass f.left (DCAG.Divisors.invertibleSheaf' (unitIdeal A))
-          (isInvertible_invertibleSheaf_unitIdeal A hA) +
-        pullbackPicardClass f.left (DCAG.Divisors.invertibleSheaf' (unitIdeal A))
-          (isInvertible_invertibleSheaf_unitIdeal A hA) +
-        pullbackPicardClass g.left (DCAG.Divisors.invertibleSheaf' (unitIdeal A))
-          (isInvertible_invertibleSheaf_unitIdeal A hA) +
-        pullbackPicardClass g.left (DCAG.Divisors.invertibleSheaf' (unitIdeal A))
-          (isInvertible_invertibleSheaf_unitIdeal A hA) -
-        pullbackPicardClass (f / g).left (DCAG.Divisors.invertibleSheaf' (unitIdeal A))
-          (isInvertible_invertibleSheaf_unitIdeal A hA) := by
-  set L := DCAG.Divisors.invertibleSheaf' (unitIdeal A)
-  have hL := isInvertible_invertibleSheaf_unitIdeal A hA
-  have hN := isInvertible_negativeTwist_unitIdeal A hA
-  have hLN := isTrivial_invertibleSheaf_tensor_negativeTwist_unitIdeal A hA
-  have hinv := pullbackPicardClass_inv_negativeTwist_unitIdeal A hA g
-  rw [pullbackPicardClass_eq_neg_of_isTrivial A L _ hL hN hLN,
-    pullbackPicardClass_eq_neg_of_isTrivial A L _ hL hN hLN] at hinv
-  have hcube := pullbackPicardClass_cubeRelation_of_hasCubeRelation
-    (hasCubeRelation_of_isAlgClosed A) L hL f g g⁻¹
-  rw [mul_inv_cancel_right, mul_inv_cancel, pullbackPicardClass_one L hL, ← div_eq_mul_inv,
-    neg_injective hinv, add_zero] at hcube
-  exact eq_sub_of_add_eq hcube.symm
-
-include hA in
-/-- **The Poincaré sheaf of a one-dimensional abelian variety over an algebraically closed field is
-`𝓘_Δ ⊗ p₁^*𝒪(o) ⊗ p₂^*𝒪(o)`**. The cube relation (AxiomMath's `hasCubeRelation_of_isAlgClosed`,
-Stacks, Tag 0BFE) for `p₁`, `p₂`, `-p₂` and the symmetry of `o` give
-`m^*𝒪(o) ⊗ (p₁ - p₂)^*𝒪(o) ≅ p₁^*𝒪(2o) ⊗ p₂^*𝒪(2o)`, and `(p₁ - p₂)^*𝒪(-o) ≅ 𝓘_Δ`. -/
-theorem nonempty_poincareSheaf_iso [IsAlgClosed k] :
-    Nonempty (poincareSheaf A ≅ schemeTensor (A ⊗ A).left (schemeTensor (A ⊗ A).left
-      (DCAG.Divisors.negativeTwist' (diagIdeal A))
-      (pullbackOver (fst A A) (DCAG.Divisors.invertibleSheaf' (unitIdeal A))))
-      (pullbackOver (snd A A) (DCAG.Divisors.invertibleSheaf' (unitIdeal A)))) := by
-  have hD := isEffectiveCartierDivisor_unitIdeal A hA
-  have hE := isEffectiveCartierDivisor_diagIdeal A hA
-  set L := DCAG.Divisors.invertibleSheaf' (unitIdeal A)
-  set N := DCAG.Divisors.negativeTwist' (unitIdeal A)
-  have hL := isInvertible_invertibleSheaf_unitIdeal A hA
-  have hN := isInvertible_negativeTwist_unitIdeal A hA
-  have hLN := isTrivial_invertibleSheaf_tensor_negativeTwist_unitIdeal A hA
-  have hneg {B : Over (Spec (.of k))} (f : B ⟶ A) :
-      pullbackPicardClass f.left N hN = -pullbackPicardClass f.left L hL :=
-    pullbackPicardClass_eq_neg_of_isTrivial A L N hL hN hLN f
-  have hI := DCAG.Hilbert.isInvertible_negativeTwist' (diagIdeal A) hE
-  have h₁ := isInvertible_pullbackOver (fst A A) L hL
-  have h₂ := isInvertible_pullbackOver (snd A A) L hL
-  have h := DCAG.SheafOfModules.isInvertible_schemeTensor _ _ _ hI h₁
-  -- `𝓘_Δ` is the inverse image of `𝒪(-o)` under the difference
-  have hdiag : pullbackPicardClass (fst A A / snd A A).left N hN =
-      picardClass _ _ (DCAG.Divisors.negativeTwist' (diagIdeal A)) hI :=
-    DCAG.Hilbert.pullbackPicardClass_negativeTwist' _ _ _
-      (unitIdeal_comap A (isPullback_diag_div A)) hD hE
-  refine (DCAG.SheafOfModules.picardClass_eq_iff _ _ _ _ (isInvertible_poincareSheaf A hA)
-    (DCAG.SheafOfModules.isInvertible_schemeTensor _ _ _ h h₂)).1 ?_
-  have hP := pullbackPicardClass_mumfordSheaf A L N hL hN (fst A A) (snd A A)
-  have hid : lift (fst A A) (snd A A) = 𝟙 (A ⊗ A) := lift_fst_snd
-  rw [hid, Over.id_left, DCAG.SheafOfModules.pullbackPicardClass_id] at hP
-  rw [← DCAG.SheafOfModules.picardClass_tensorSheaf _ _ _ _ h h₂,
-    ← DCAG.SheafOfModules.picardClass_tensorSheaf _ _ _ _ hI h₁, ← hdiag,
-    ← DCAG.SheafOfModules.pullbackPicardClass_eq_picardClass _ _ hL,
-    ← DCAG.SheafOfModules.pullbackPicardClass_eq_picardClass _ _ hL, hneg]
-  refine hP.trans ?_
-  rw [hneg, hneg, pullbackPicardClass_mul_invertibleSheaf_unitIdeal A hA]
-  have hsum {G : Type _} [AddCommGroup G] (x y z : G) :
-      x + x + y + y - z + -x + -y = -z + x + y := by abel
-  exact hsum _ _ _
 
 end DCAG.Groupoids

@@ -2,38 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SupportedAffinePullbackGenerator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedPerfectClassicalGenerator
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedPerfectGenerator
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationSquareGeometry
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullbackPerfect
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ModuleAffinePushforwardExactness
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ImageSystemProperties
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactEtaleLocalTarget
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineDerivedPushforwardCohomology
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedPullbackSupport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardSupport
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineDerivedPushforwardReflectsIsomorphisms
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceQuasiCompactness
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationSquareGeometry
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforwardAffineConservative
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackTriangulated
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ImageSystemProperties
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceQuasiCompactOperations
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedAdjunction
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedPerfectClassicalGenerator
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapConstruction
+public import Preliminaries.SitesAndSheaves.Simplicial.AbelianLowerShriek.Exact
 
 /-!
 # Pulling back a supported perfect generator along an affine morphism
 
-Let `g : X ⟶ X₀` be an affine morphism of algebraic spaces and `T₀ ⊆ |X₀|` a closed subset. If
-`G₀` is a generator of `D_{QCoh,T₀}(𝒪_{X₀})` in the sense of Stacks 0AEC, then `Lg^*G₀` is a
-generator of `D_{QCoh,g⁻¹T₀}(𝒪_X)`: for `E` in `D_QCoh(𝒪_X)` supported on `g⁻¹T₀`, the derived
-direct image `Rg_*E` is supported on `T₀` (its cohomology sheaves are the direct images of those
-of `E`), `Hom(Lg^*G₀[n], E) = Hom(G₀[n], Rg_*E)`, and `Rg_*` is conservative on `D_QCoh` for `g`
-affine.
+Let `g : X ⟶ X₀` be an affine morphism of algebraic spaces and `T₀ ⊆ |X₀|` a closed subset. If `G₀`
+is a generator of `D_{QCoh,T₀}(𝒪_{X₀})` in the sense of Stacks 0AEC, then `Lg^*G₀` is a generator of
+`D_{QCoh,g⁻¹T₀}(𝒪_X)`.
 
-Combined with Stacks 0AEC on `X₀` and Stacks 0GFD on `X`, this gives the generation step of the
-Noetherian approximation argument: when `X` and `X₀` are quasi-compact and quasi-separated and
-`|X₀| ∖ T₀` is quasi-compact, a thick property of objects of `D(𝒪_X)` which holds for the
-derived pullbacks of the perfect objects of `D(𝒪_{X₀})` supported on `T₀` holds for every perfect
-object of `D(𝒪_X)` supported on `g⁻¹T₀`.
+Hence, when `X` and `X₀` are quasi-compact and quasi-separated and `|X₀| ∖ T₀` is quasi-compact, a
+thick property of objects of `D(𝒪_X)` which holds for the derived pullbacks of the perfect objects
+of `D(𝒪_{X₀})` supported on `T₀` holds for every perfect object of `D(𝒪_X)` supported on `g⁻¹T₀`.
 
 ## References
 
@@ -47,8 +43,6 @@ object of `D(𝒪_X)` supported on `g⁻¹T₀`.
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated ZeroObject
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -66,7 +60,7 @@ quasi-compact morphism into a quasi-separated space, inside a quasi-compact spac
 quasi-compact. -/
 theorem isCompact_compl_preimage_of_isQuasiCompact {X X₀ : AlgebraicSpaces B S hS} (g : X ⟶ X₀)
     (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X₀.1)
+    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS X₀.1)
     (T₀ : Set (points B S hS X₀.1)) (hT₀ : IsClosed T₀) (hT₀c : IsCompact T₀ᶜ) :
     IsCompact (pointsMap B S hS X.1 g.hom ⁻¹' T₀)ᶜ := by
   have hT : IsClosed (pointsMap B S hS X.1 g.hom ⁻¹' T₀) :=
@@ -77,7 +71,7 @@ theorem isCompact_compl_preimage_of_isQuasiCompact {X X₀ : AlgebraicSpaces B S
       rw [range_openSubspacesOrderIso_symm B S hS X₀.1 X₀.2 T₀ hT₀]
       exact hT₀c)
   have hι₀ : IsQuasiCompact B S hS G₀.1.ι :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X₀.2 hX₀qs hG₀qc G₀.1.ι
+    isQuasiCompact_of_isQuasiCompactSpace B S hS X₀.2 hX₀qs hG₀qc G₀.1.ι
   have hι := isQuasiCompact_openSubspacesOrderIso_symm_preimage B S hS X₀.2 X.2 g.hom T₀ hT₀ hι₀
     hT
   let G := (openSubspacesOrderIso B S hS X.1 X.2).symm

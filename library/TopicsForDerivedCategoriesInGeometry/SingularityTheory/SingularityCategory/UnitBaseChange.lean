@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectRetract
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.Adjoints.AdjointKernel
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.Adjoints.ProperProjections
@@ -49,8 +52,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
@@ -84,11 +85,11 @@ theorem nonempty_adjunction_PhiTQc_baseChange
   obtain ⟨⟨e⟩, -, h⟩ :=
     DCAG.BaseChange.rightAdjointKernel_baseChange f₁ f₂ t hS' hT ht
       hf₁ hfl₁ hf₂ E hE h₂ _ adjZ hpT (coheratorAdj _ hWT.1 hWT.2.1)
-  let eG := Functor.isoWhiskerLeft (Dqc (pullback f₂ t)).ι (Functor.isoWhiskerLeft
-    (pull (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))) (Functor.isoWhiskerRight
-      ((tensor _).flip.mapIso ((Dqc _).ι.mapIso e))
-        (push (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t)))))
-  exact h (PhiTQc hC E.property) (PhiTQc hC' K.property) (Iso.refl _) eG
+  let eF := Functor.isoWhiskerRight (phiTQcIso hC E.property) _ ≪≫
+    fibreTransformDqcIso f₁ f₂ t _ _ E
+  let eG := swapPhiTQcCompιIso hC' K.property ≪≫ Functor.isoWhiskerLeft (Dqc (pullback f₂ t)).ι
+    (spanTransformMapIso _ _ ((Dqc _).ι.mapIso e))
+  exact h (PhiTQc hC E.property) (PhiTQc hC' K.property) eF eG
 
 include hT ht hfl₁ hfl₂ in
 /-- Let `f_i : Y_i ⟶ S'` be proper and flat, `S'` and `T` Noetherian, `t : T ⟶ S'` quasi-affine, and
@@ -123,11 +124,11 @@ theorem exists_adjunction_trW_unit_app_iff
   have hC' := pushQcqs_swapCube_setupCube f₁ f₂ t hS' hT hf₁ hf₂
   let K := properRightAdjointKernel f₁ f₂ hS' hf₁ hf₂ adjZ E
   obtain ⟨adj'⟩ := nonempty_adjunction_PhiTQc_baseChange f₁ f₂ t hS' hT ht hf₁ hfl₁ hf₂ E hE h₂ adjZ
-  refine ⟨PhiTQc hC E.property, PhiTQc hC' K.property, Iso.refl _, Iso.refl _, adj', ?_⟩
+  refine ⟨PhiTQc hC E.property, PhiTQc hC' K.property,
+    Functor.isoWhiskerRight (phiTQcIso hC E.property) _ ≪≫ fibreTransformDqcIso f₁ f₂ t _ _ E,
+    swapPhiTQcCompιIso hC' K.property, adj', ?_⟩
   -- the squares of [GL26, Remark 10.7], whose mates are invertible
   let adj₀ : PhiQc hC E.property ⊣ PhiQc hC' K.property := adj
-  have sq := mateUnitCounitSquares_alphaQc (setupCube f₁ f₂ t) hC hC' E.property K.property adj₀
-    adj'
   have hqc := isQuasiCompact_setupCube_t' f₁ f₂ t hS' hT hf₁ hf₂
   have hqs := isQuasiSeparated_setupCube_t' f₁ f₂ t hT hf₁ hf₂
   have hα : IsIso (alphaQc hC' K.property) := (isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat hC'
@@ -139,8 +140,10 @@ theorem exists_adjunction_trW_unit_app_iff
       NatIso.isIso_app_of_isIso _ _
     have h₂ : IsIso (((mateEquiv adj₀ adj').symm (alphaQc hC' K.property)).app A) :=
       NatIso.isIso_app_of_isIso _ _
-    exact sq.prop_map_unit_app_iff ((Perf (pullback f₁ t)).trW.inverseImage (Dqc _).ι) A h₁ h₂
-  · refine sq.prop_map_counit_app_iff ((Perf (pullback f₂ t)).trW.inverseImage (Dqc _).ι) A ?_ ?_
+    exact Adjunction.prop_map_unit_app_iff_of_mates adj₀ adj' (alphaQc hC' K.property)
+      ((Perf (pullback f₁ t)).trW.inverseImage (Dqc _).ι) A h₁ h₂
+  · refine Adjunction.prop_map_counit_app_iff_of_mates adj₀ adj' (alphaQc hC' K.property)
+      ((Perf (pullback f₂ t)).trW.inverseImage (Dqc _).ι) A ?_ ?_
     · exact NatIso.isIso_app_of_isIso (alphaQc hC' K.property) A
     · exact NatIso.isIso_app_of_isIso _ _
 

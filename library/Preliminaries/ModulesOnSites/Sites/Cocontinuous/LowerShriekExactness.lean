@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cocontinuous/LowerShriekExactness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.Shapes.Connected
+public import Mathlib.CategoryTheory.Sites.CoversTop.Basic
+public import Mathlib.CategoryTheory.Sites.LocallyBijective
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
 public import Mathlib.Algebra.Category.Grp.Basic
 public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.Algebra.Category.Grp.Ulift
@@ -67,6 +71,42 @@ theorem hasExactColimitsOfShape_of_span_and_coequalizer
       (hasCoequalizingHom_of_equivalence e hpar)
   exact HasExactColimitsOfShape.of_domain_equivalence A e.symm
 
+/-- The left Kan extension of abelian presheaves along `u` is left exact, in a universe above that
+of the two categories. -/
+private theorem preservesFiniteLimits_lan_ab_of_large
+    {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
+    (u : C ⥤ D) [HasPullbacks C] [HasEqualizers C]
+    [PreservesLimitsOfShape WalkingCospan u]
+    [PreservesLimitsOfShape WalkingParallelPair u]
+    [∀ F : Cᵒᵖ ⥤ Ab.{max w (max (max uC vD) vC)}, u.op.HasPointwiseLeftKanExtension F] :
+    PreservesFiniteLimits
+      (u.op.lan : (Cᵒᵖ ⥤ Ab.{max w (max (max uC vD) vC)}) ⥤
+        (Dᵒᵖ ⥤ Ab.{max w (max (max uC vD) vC)})) := by
+  apply preservesFiniteLimits_of_preservesFiniteLimitsOfSize.{max w (max (max uC vD) vC)}
+  intro I _ _
+  apply preservesLimitsOfShape_of_evaluation _ I
+  intro Y
+  let E := Ab.{max w (max (max uC vD) vC)}
+  have := Limits.hasColimitsOfSizeShrink.{vC, max uC vD,
+    max w (max (max uC vD) vC), max w (max (max uC vD) vC)} E
+  have := Limits.hasColimitsOfSizeShrink.{max uC vD, max uC vD,
+    max w (max (max uC vD) vC), max w (max (max uC vD) vC)} E
+  have := Limits.hasColimitsOfSizeShrink.{max vC (max uC vD), max uC vD,
+    max w (max (max uC vD) vC), max w (max (max uC vD) vC)} E
+  have := AB5OfSize_shrink.{vC, max uC vD,
+    max w (max (max uC vD) vC), max w (max (max uC vD) vC)} E
+  have := AB5OfSize_shrink.{max uC vD, max uC vD,
+    max w (max (max uC vD) vC), max w (max (max uC vD) vC)} E
+  have : HasExactColimitsOfShape (StructuredArrow (Y.unop) u)ᵒᵖ E :=
+    hasExactColimitsOfShape_of_span_and_coequalizer (A := E)
+      (structuredArrow_op_span_and_parallelPair_completion u Y.unop).1
+        (structuredArrow_op_span_and_parallelPair_completion u Y.unop).2
+  have : HasExactColimitsOfShape (CostructuredArrow u.op Y) E :=
+    HasExactColimitsOfShape.of_domain_equivalence _
+      (structuredArrowOpEquivalence u Y.unop)
+  exact preservesLimitsOfShape_of_natIso (lanEvaluationIsoColim _ _ _).symm
+
+/-- The left Kan extension of abelian presheaves along `u` is left exact. -/
 @[sga "4 I 2.10" "special case"]
 private theorem preservesFiniteLimits_lan_ab
     {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
@@ -81,32 +121,7 @@ private theorem preservesFiniteLimits_lan_ab
   have : U.PreservesPointwiseLeftKanExtensions u.op := fun F ↦ by infer_instance
   have : ∀ F : Cᵒᵖ ⥤ Ab.{max w (max (max uC vD) vC)},
       u.op.HasPointwiseLeftKanExtension F := by infer_instance
-  have hLarge : PreservesFiniteLimits
-      (u.op.lan : (Cᵒᵖ ⥤ Ab.{max w (max (max uC vD) vC)}) ⥤
-        (Dᵒᵖ ⥤ Ab.{max w (max (max uC vD) vC)})) := by
-    apply preservesFiniteLimits_of_preservesFiniteLimitsOfSize.{max w (max (max uC vD) vC)}
-    intro I _ _
-    apply preservesLimitsOfShape_of_evaluation _ I
-    intro Y
-    let E := Ab.{max w (max (max uC vD) vC)}
-    have := Limits.hasColimitsOfSizeShrink.{vC, max uC vD,
-      max w (max (max uC vD) vC), max w (max (max uC vD) vC)} E
-    have := Limits.hasColimitsOfSizeShrink.{max uC vD, max uC vD,
-      max w (max (max uC vD) vC), max w (max (max uC vD) vC)} E
-    have := Limits.hasColimitsOfSizeShrink.{max vC (max uC vD), max uC vD,
-      max w (max (max uC vD) vC), max w (max (max uC vD) vC)} E
-    have := AB5OfSize_shrink.{vC, max uC vD,
-      max w (max (max uC vD) vC), max w (max (max uC vD) vC)} E
-    have := AB5OfSize_shrink.{max uC vD, max uC vD,
-      max w (max (max uC vD) vC), max w (max (max uC vD) vC)} E
-    have : HasExactColimitsOfShape (StructuredArrow (Y.unop) u)ᵒᵖ E :=
-      hasExactColimitsOfShape_of_span_and_coequalizer (A := E)
-        (structuredArrow_op_span_and_parallelPair_completion u Y.unop).1
-          (structuredArrow_op_span_and_parallelPair_completion u Y.unop).2
-    have : HasExactColimitsOfShape (CostructuredArrow u.op Y) E :=
-      HasExactColimitsOfShape.of_domain_equivalence _
-        (structuredArrowOpEquivalence u Y.unop)
-    exact preservesLimitsOfShape_of_natIso (lanEvaluationIsoColim _ _ _).symm
+  have := preservesFiniteLimits_lan_ab_of_large.{w, vC, vD, uC, uD} u
   have : PreservesFiniteLimits (R₁ ⋙
       (u.op.lan : (Cᵒᵖ ⥤ Ab.{max w (max (max uC vD) vC)}) ⥤
         (Dᵒᵖ ⥤ Ab.{max w (max (max uC vD) vC)}))) := comp_preservesFiniteLimits R₁ _
@@ -118,7 +133,7 @@ private theorem preservesFiniteLimits_lan_ab
 /-- If a continuous functor between sites has a source with fibre products and equalizers which
 it preserves, then lower shriek on abelian sheaves preserves finite limits. -/
 @[stacks 04BH "preservation of finite limits", instance, sga "4 III 1.3" "5), Ab-valued"]
-public theorem gShriek_preservesFiniteLimits
+theorem gShriek_preservesFiniteLimits
     {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
     (u : C ⥤ D) (J : GrothendieckTopology C) (K : GrothendieckTopology D)
     [u.IsContinuous J K]
@@ -138,7 +153,7 @@ public theorem gShriek_preservesFiniteLimits
 any category `A` for which the left Kan extensions along `u.op` and weak sheafification on the
 target site exist. -/
 @[stacks 04BH "preservation of finite colimits", instance, sga "4 III 1.3" "4), finite colimits"]
-public theorem gShriek_preservesFiniteColimits
+theorem gShriek_preservesFiniteColimits
     {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
     (A : Type uA) [Category.{vA} A]
     (u : C ⥤ D) (J : GrothendieckTopology C) (K : GrothendieckTopology D)
@@ -151,5 +166,3 @@ public theorem gShriek_preservesFiniteColimits
   infer_instance
 
 end DCAG.Sites.LowerShriek
-
-end

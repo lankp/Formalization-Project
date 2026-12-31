@@ -2,13 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartDerivedSectionsPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedChartSections
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.GlobalDerivedHomBaseChange
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.ChartDerivedSectionsComparison
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedPushforwardEtaleBaseChange
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.StandardModuleCatModel
 
 /-!
@@ -22,10 +23,6 @@ sections `RΓ(U, K)` over the chart, read as complexes of `R`-modules, are the d
 
 `RΓ(U, K)|_R ≅ RΓ_R(h_U, Lu^*K)`, naturally in `K ∈ D(𝒪_X)`.
 
-This is the comparison between the chart form of derived sections (`chartDerivedSections`, the
-form of [Stacks, Tag 0CSX] (3)) and the form `RΓ_R(V, -)` of the derived sections over a space `V`
-over `T` in which the base change maps of [Stacks, Tag 0CX8] are stated.
-
 ## Main definitions
 
 * `AlgebraicGeometry.Space.representedAffineDerivedSectionsRestrictIso`:
@@ -36,8 +33,6 @@ over `T` in which the base change maps of [Stacks, Tag 0CX8] are stated.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
@@ -72,10 +67,9 @@ def representedAffineDerivedSectionsRestrictIsoAux :=
   affineBaseDerivedSectionsPushforwardIso B S hS g f (𝟙 _) (𝟙 _)
     (representedAffineDerivedSectionsRestrict_w g f hf)
 
-/-- **`RΓ(h_V, -)|_R ≅ RΓ_R(h_V, -)`** for a morphism `g : V ⟶ T` of affine objects and a
-morphism `f : h_V ⟶ h_T` equal to `h_g`: the derived sections over `V`, restricted along the ring
-map of `g`, are the derived sections over `T` of the derived direct image along `f`
-(`affineBaseDerivedSectionsPushforwardIso` at the identity of `h_V`). -/
+/-- **`RΓ(h_V, -)|_R ≅ RΓ_R(h_V, -)`** for a morphism `g : V ⟶ T` of affine objects and a morphism
+`f : h_V ⟶ h_T` equal to `h_g`: the derived sections over `V`, restricted along the ring map of `g`,
+are the derived sections over `T` of the derived direct image along `f`. -/
 def representedAffineDerivedSectionsRestrictIso :
     representedAffineDerivedSections B S hS V ⋙
         DCAG.ringRestrictScalars (representedAffineCommRingCatHom B S hS g).hom ≅

@@ -2,355 +2,88 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/PermanenceOfProperties.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Module.ULift
-public import Mathlib.CategoryTheory.Monoidal.Tor
-public import Mathlib.LinearAlgebra.Trace
-public import Mathlib.RingTheory.AdicCompletion.Algebra
-public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
-public import Mathlib.RingTheory.AdicCompletion.LocalRing
-public import Mathlib.RingTheory.DiscreteValuationRing.Basic
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
-public import Mathlib.RingTheory.KrullDimension.Basic
-public import Mathlib.RingTheory.LocalRing.Quotient
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.RingTheory.RingHom.Flat
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.FiniteAlgebra
+public import Preliminaries.SetTheory.ENat.WithBotNatCast
 public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.DirectSumToPi
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.Flat.LimitExactness
-public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.TensorLimit
-public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.FlatCompletion
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.PowerSeriesSurjection
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.CompleteNoetherian
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.QuotEquivMapPow
-public import Mathlib.Algebra.AlgebraicCard
-public import Mathlib.Algebra.Field.ULift
-public import Mathlib.Data.Finsupp.Encodable
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.FieldTheory.KummerPolynomial
-public import Mathlib.FieldTheory.RatFunc.IntermediateField
-public import Mathlib.RingTheory.AdicCompletion.Noetherian
-public import Mathlib.RingTheory.DiscreteValuationRing.TFAE
-public import Mathlib.RingTheory.LaurentSeries
-public import Mathlib.RingTheory.Valuation.Discrete.Basic
-public import Mathlib.SetTheory.Cardinal.Continuum
-public import Preliminaries.CommutativeAlgebra.AnalyticallyUnramified.Defs
-public import Preliminaries.CommutativeAlgebra.KrullDimension.IntegralExtension
+public import Preliminaries.CommutativeAlgebra.RegularRing.Defs
 public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
-public import Preliminaries.CommutativeAlgebra.AnalyticallyUnramified.Criteria.CuttingByNonzerodivisor
-public import Preliminaries.CommutativeAlgebra.AnalyticallyUnramified.Criteria.MinimalPrimes
-public import Preliminaries.CommutativeAlgebra.AnalyticallyUnramified.Criteria.NagataDomain
-public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-public import Mathlib.FieldTheory.PurelyInseparable.Basic
+public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.FaithfullyFlatDescent
+public import Preliminaries.CommutativeAlgebra.Flat.NormalFibres
+public import Mathlib.RingTheory.TensorProduct.Pi
 public import Mathlib.RingTheory.PowerSeries.Expand
-public import Mathlib.RingTheory.PowerSeries.Inverse
-public import Mathlib.RingTheory.PowerSeries.Order
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-public import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
-public import Preliminaries.CommutativeAlgebra.Depth.FlatLocalHom
+public import Mathlib.RingTheory.Nilpotent.GeometricallyReduced
+public import Mathlib.RingTheory.MvPowerSeries.Ideal
+public import Mathlib.RingTheory.LocalRing.LocalSubring
+public import Mathlib.RingTheory.LocalProperties.ProjectiveDimension
+public import Mathlib.RingTheory.LocalProperties.InjectiveDimension
+public import Mathlib.RingTheory.LaurentSeries
+public import Mathlib.RingTheory.Ideal.MinimalPrime.Colon
+public import Mathlib.RingTheory.Finiteness.Quotient
+public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
+public import Mathlib.RingTheory.Finiteness.Descent
+public import Mathlib.RingTheory.Coalgebra.CoassocSimps
+public import Mathlib.RingTheory.AdicCompletion.Noetherian
+public import Mathlib.NumberTheory.Padics.PadicIntegers
+public import Mathlib.FieldTheory.TranscendentalSeparable
+public import Mathlib.FieldTheory.RatFunc.IntermediateField
+public import Mathlib.FieldTheory.PurelyInseparable.Exponent
+public import Mathlib.FieldTheory.PurelyInseparable.AdjoinPthRoots
+public import Mathlib.Data.Finsupp.Encodable
+public import Mathlib.Data.Finset.Functor
+public import Mathlib.Algebra.Module.Presentation.Tensor
+public import Mathlib.Algebra.Module.Presentation.Finite
+public import Mathlib.Algebra.Group.Pi.Units
+public import Mathlib.Algebra.Field.ULift
+public import Mathlib.Algebra.Field.Shrink
+public import Mathlib.Algebra.Category.ModuleCat.ProjectiveDimension
+public import Mathlib.Algebra.Category.ModuleCat.Ext.Baer
+public import Mathlib.Algebra.AlgebraicCard
+public import Mathlib.Algebra.AffineMonoid.Basic
+public import Mathlib.Algebra.AffineMonoid.UniqueSums
+public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import Mathlib.RingTheory.AdicCompletion.RingHom
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.PowerSeries.Ideal
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.QuasiFinite
+public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
+public import Preliminaries.CommutativeAlgebra.IntegralClosure.AlmostIntegral
+public import SchemeTheory.ConstructionsOfSchemes.Nagata
+public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
+public import Mathlib.RingTheory.LocalRing.Quotient
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.FiniteAlgebra
 public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.TFAE
 public import Preliminaries.CommutativeAlgebra.Flat.AdicFiltration
-public import Preliminaries.CommutativeAlgebra.Flat.NormalFibres
-public import Preliminaries.CommutativeAlgebra.Flat.TorCriterion.Tor1Vanishing
-public import Preliminaries.CommutativeAlgebra.Flat.TorCriterion.NilpotentIdeal
-public import Preliminaries.CommutativeAlgebra.Matrix.CommSemiring
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-public import Mathlib.Algebra.Homology.HomologySequence
-public import Mathlib.Algebra.Homology.Linear
-public import Mathlib.Algebra.Homology.ShortComplex.Linear
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.RingTheory.Ideal.Maps
-public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-public import Mathlib.Tactic.IntervalCases
-public import Mathlib.Algebra.Category.ModuleCat.Biproducts
-public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.Algebra.Homology.HomologySequenceLemmas
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-public import Mathlib.CategoryTheory.Limits.Shapes.Countable
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.RingTheory.Flat.CategoryTheory
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.TorShift
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Horseshoe
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
-public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
-public import Mathlib.CategoryTheory.Abelian.LeftDerived
-public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Defs
-public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.FaithfullyFlatDescent
-public import Preliminaries.CommutativeAlgebra.Nagata.Defs
-public import Preliminaries.CommutativeAlgebra.Nagata.MonogenicN1
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.SmulTopPow
-public import Preliminaries.CommutativeAlgebra.Flat.FibrewiseCriterion
-public import Preliminaries.CommutativeAlgebra.Flat.TowerLTensor
 public import Preliminaries.CommutativeAlgebra.Flat.QuotientMap
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.CompletionMap
-
-@[expose] public section
-open DCAG.Flatness.NilpotentFibreCriterion
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.FlatCompletion
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Permanence of local properties under adic completion
 
-Stacks Project, Chapter 15 "More on Algebra". The tags treated here are
+## References
 
-07NV, 07NW, 07NX, 07NY, 0AP1, 07NZ, 0FIZ, 0C23, 0C4G, 0AGX.
-
-## Tag 07NV — Dimension of a completed local ring
-
-The Krull dimension of a Noetherian local ring is unchanged by completion at its maximal ideal.
-
-### Main definitions
-
-No new definitions are introduced.
-
-### Main results
-
-* `ringKrullDim_adicCompletion_maximalIdeal`: completion at the maximal ideal preserves
-  the Krull dimension of a Noetherian local ring.
-
-### Implementation notes
-
-The completion is represented by `AdicCompletion (IsLocalRing.maximalIdeal A) A`, Mathlib's
-inverse-limit model of the adic completion.
-
-### References
-
-* [The Stacks Project, Tag 07NV](https://stacks.math.columbia.edu/tag/07NV)
-
-## Tag 07NW — Depth of a completed local ring
-
-The depth of a Noetherian local ring is unchanged by completion at its maximal ideal.
-
-### Main definitions
-
-No new definitions are introduced.
-
-### Implementation notes
-
-The completion is represented by `AdicCompletion (IsLocalRing.maximalIdeal A) A`, Mathlib's
-inverse-limit model of the adic completion. Ring depth is expressed as `Module.depth` of the ring
-over itself along its maximal ideal.
-
-### References
-
-* [The Stacks Project, Tag 07NW](https://stacks.math.columbia.edu/tag/07NW)
-
-## Tag 07NX — Cohen–Macaulayness and completion of local rings
-
-A Noetherian local ring is Cohen–Macaulay if and only if its completion at the maximal ideal is
-Cohen–Macaulay.
-
-### Main definitions
-
-No new definitions are introduced.
-
-### Implementation notes
-
-The completion is represented by `AdicCompletion (IsLocalRing.maximalIdeal A) A`, Mathlib's
-inverse-limit model of the adic completion. Cohen–Macaulayness of a local ring `A` is expressed as
-`Module.IsMaximalCohenMacaulay A A`.
-
-### References
-
-* [The Stacks Project, Tag 07NX](https://stacks.math.columbia.edu/tag/07NX)
-
-## Tag 07NY — Regularity and completion of local rings
-
-A Noetherian local ring is regular if and only if its completion at the maximal ideal is regular.
-
-### Main definitions
-
-No new definitions are introduced.
-
-### Main results
-
-* `isRegularLocalRing_iff_adicCompletion_maximalIdeal`: completion at the maximal ideal
-  preserves and reflects regularity of a Noetherian local ring.
-
-### Implementation notes
-
-The completion is represented by `AdicCompletion (IsLocalRing.maximalIdeal A) A`, Mathlib's
-inverse-limit model of the adic completion. Regularity is expressed by `IsRegularLocalRing`.
-
-### References
-
-* [The Stacks Project, Tag 07NY](https://stacks.math.columbia.edu/tag/07NY)
-
-## Tag 0AP1 — Discrete valuation rings and completion
-
-A Noetherian local ring is a discrete valuation ring exactly when its completion at the maximal
-ideal is a discrete valuation ring.
-
-### Main definitions
-
-No new definitions are introduced.
-
-### Main results
-
-* `isDiscreteValuationRing_iff_adicCompletion_maximalIdeal`: completion at the maximal
-  ideal preserves and reflects the property of being a discrete valuation ring.
-
-### Implementation notes
-
-The completion is represented by `AdicCompletion (IsLocalRing.maximalIdeal A) A`. Since Mathlib's
-predicate `IsDiscreteValuationRing` takes an `IsDomain` instance, the assertion that an arbitrary
-commutative ring is a discrete valuation ring is expressed by existentially bundling that instance.
-
-### References
-
-* [The Stacks Project, Tag 0AP1](https://stacks.math.columbia.edu/tag/0AP1)
-
-## Tag 07NZ — Reducedness and completion of a Noetherian local ring
-
-For a Noetherian local ring, reducedness of the completion implies reducedness of the ring.
-The converse fails in general, even for a local domain, but it holds when the ring is Nagata.
-
-### Main definitions
-
-No new definitions are introduced.
-
-### Implementation notes
-
-Reducedness of the completion at the maximal ideal is expressed by
-`IsAnalyticallyUnramified`. The counterexample is stated in its stronger source form as a
-Noetherian local domain with nonreduced completion.
-
-### References
-
+* [Stacks Project, Tag 07NV](https://stacks.math.columbia.edu/tag/07NV)
+* [Stacks Project, Tag 07NW](https://stacks.math.columbia.edu/tag/07NW)
+* [Stacks Project, Tag 07NX](https://stacks.math.columbia.edu/tag/07NX)
+* [Stacks Project, Tag 07NY](https://stacks.math.columbia.edu/tag/07NY)
+* [Stacks Project, Tag 0AP1](https://stacks.math.columbia.edu/tag/0AP1)
 * [Stacks Project, Tag 07NZ](https://stacks.math.columbia.edu/tag/07NZ)
-
-## Tag 0FIZ — Normality from the completion of a local ring
-
-Let `A` be a Noetherian local ring. If the completion of `A` at its maximal ideal is
-normal, then `A` is normal.
-
-### Main definitions
-
-There are no new definitions.
-
-### Implementation notes
-
-The completion `A^∧` is represented by
-`AdicCompletion (IsLocalRing.maximalIdeal A) A`. Normality is the local definition
-`IsNormalRing`, which applies to commutative rings that need not be domains.
-
-### References
-
 * [Stacks Project, Tag 0FIZ](https://stacks.math.columbia.edu/tag/0FIZ)
-
-## Tag 0C23 — Normality of the completion of a local ring
-
-Let `A` be a Noetherian local ring. If `A` is normal and every fibre of the canonical map
-from `A` to its completion is normal, then the completion is normal.
-
-### Main definitions
-
-No new definitions are introduced.
-
-### Implementation notes
-
-The completion `A^∧` is represented by `AdicCompletion (IsLocalRing.maximalIdeal A) A`.
-The assertion that the formal fibres of `A` are normal is written as normality of every
-`Ideal.Fiber` of the canonical algebra map from `A` to this completion.
-
-### References
-
-* [Stacks Project, Tag 0C23]
-
-## Tag 0C4G — Flatness and completion of local rings
-
-A local homomorphism of Noetherian local rings is flat if and only if the induced homomorphism
-between their completions at the maximal ideals is flat.
-
-### Main definitions
-
-* `adicCompletionMap` is the homomorphism on adic completions induced by a ring
-  homomorphism carrying the ideal of the source into the ideal of the target.
-
-### Main results
-
-* `adicCompletionMap_flat_iff` characterizes flatness of a local homomorphism by
-  flatness of its induced map on completions.
-
-### Implementation notes
-
-The induced map is defined from the compatible maps on all quotients by powers of the two ideals.
-The theorem is stated for a ring homomorphism directly, so `RingHom.Flat` records flatness using
-the algebra structure determined by that homomorphism.
-
-### References
-
+* [Stacks Project, Tag 0C23](https://stacks.math.columbia.edu/tag/0C23)
 * [Stacks Project, Tag 0C4G](https://stacks.math.columbia.edu/tag/0C4G)
-
-## Tag 0AGX — Completions along a flat local homomorphism
-
-A flat local homomorphism that identifies the maximal ideals and residue fields induces an
-isomorphism on completions.
-
-### Main definitions
-
-No new definitions are introduced.
-
-### Main results
-
-* `exists_adicCompletion_ringEquiv_of_flat` gives the isomorphism between the
-  completions and records its compatibility with the original homomorphism.
-
-### Implementation notes
-
-The equality of residue fields in the source is expressed by bijectivity of the canonical map on
-residue fields. The conclusion includes a ring equivalence commuting with the canonical maps from
-the source ring, thereby specifying that it is the equivalence induced by the given homomorphism.
-The proof only uses finite generation of the source maximal ideal, so that hypothesis replaces the
-source's stronger Noetherian hypotheses.
-
-### References
-
 * [Stacks Project, Tag 0AGX](https://stacks.math.columbia.edu/tag/0AGX)
 -/
+
+@[expose] public section
+
+section
+open DCAG.Flatness.NilpotentFibreCriterion
 
 /-! ### Stacks Tag 07NV -/
 
@@ -360,10 +93,10 @@ section
 
 open IsLocalRing
 
-/-- **Stacks 07NV.** A Noetherian local ring and its completion at the maximal ideal have the
-same Krull dimension. -/
-@[stacks 07NV, ega "IV 7.3.19" "partial"]
-public theorem ringKrullDim_adicCompletion_maximalIdeal {A : Type*} [CommRing A]
+/-- Stacks 07NV. A Noetherian local ring and its completion at the maximal ideal have the
+same Krull dimension. See also [EGA, IV 7.3.19]. -/
+@[stacks 07NV]
+theorem ringKrullDim_adicCompletion_maximalIdeal {A : Type*} [CommRing A]
     [IsNoetherianRing A] [IsLocalRing A] :
     ringKrullDim A = ringKrullDim (AdicCompletion (maximalIdeal A) A) := by
   let B := AdicCompletion (maximalIdeal A) A
@@ -399,10 +132,10 @@ section
 
 section
 
-/-- **Stacks 07NY.** A Noetherian local ring is regular if and only if its completion at the
-maximal ideal is regular. -/
-@[stacks 07NY, ega "0 17.1.5", ega "0 17.3.8.1" "local, J = maximal ideal"]
-public theorem isRegularLocalRing_iff_adicCompletion_maximalIdeal {A : Type*} [CommRing A]
+/-- Stacks 07NY. A Noetherian local ring is regular if and only if its completion at the
+maximal ideal is regular. See also [EGA, 0 17.3.8.1]. -/
+@[stacks 07NY, ega "0 17.1.5"]
+theorem isRegularLocalRing_iff_adicCompletion_maximalIdeal {A : Type*} [CommRing A]
     [IsNoetherianRing A] [IsLocalRing A] :
     IsRegularLocalRing A ↔
       IsRegularLocalRing (AdicCompletion (IsLocalRing.maximalIdeal A) A) := by
@@ -420,10 +153,10 @@ section
 
 section
 
-/-- **Stacks 0AP1.** A Noetherian local ring is a discrete valuation ring if and only if its
+/-- Stacks 0AP1. A Noetherian local ring is a discrete valuation ring if and only if its
 completion at the maximal ideal is a discrete valuation ring. -/
 @[stacks 0AP1]
-public theorem isDiscreteValuationRing_iff_adicCompletion_maximalIdeal {A : Type*} [CommRing A]
+theorem isDiscreteValuationRing_iff_adicCompletion_maximalIdeal {A : Type*} [CommRing A]
     [IsNoetherianRing A] [IsLocalRing A] :
     (∃ _ : IsDomain A, IsDiscreteValuationRing A) ↔
       ∃ _ : IsDomain (AdicCompletion (IsLocalRing.maximalIdeal A) A),
@@ -450,15 +183,11 @@ section
 
 section
 
-@[expose] public section
-
-end
-
 end
 
 section
 
-@[expose] public section
+section
 
 open TensorProduct
 
@@ -466,7 +195,8 @@ universe u v w
 
 open AlgebraTensorModule
 
-@[sga "3 VIIB 5.5.2" "partial"]
+/-- The completion of a Noetherian local ring at its maximal ideal is faithfully flat. See also
+[SGA, 3 VIIB 5.5.2]. -/
 private lemma faithfullyFlat_completion (R : Type u) [CommRing R] [IsLocalRing R]
     [IsNoetherianRing R] :
     Module.FaithfullyFlat R (AdicCompletion (IsLocalRing.maximalIdeal R) R) := by
@@ -491,7 +221,7 @@ private theorem flat_quotientMap_iff_flat_quotient {R : Type u} {S : Type v}
 /-- For a Noetherian local ring `R` with maximal ideal `𝔪`, the kernel of the evaluation of the
 `𝔪`-adic completion of `R` onto `R ⧸ 𝔪 ^ n` is the `n`-th power of the maximal ideal of the
 completion. -/
-public lemma ker_evalₐ_eq_pow_maximalIdeal (R : Type*) [CommRing R] [IsLocalRing R]
+lemma AdicCompletion.ker_evalₐ_eq_pow_maximalIdeal (R : Type*) [CommRing R] [IsLocalRing R]
     [IsNoetherianRing R] (n : ℕ) :
     RingHom.ker (AdicCompletion.evalₐ (IsLocalRing.maximalIdeal R) n).toRingHom =
       IsLocalRing.maximalIdeal (AdicCompletion (IsLocalRing.maximalIdeal R) R) ^ n := by
@@ -510,24 +240,24 @@ public lemma ker_evalₐ_eq_pow_maximalIdeal (R : Type*) [CommRing R] [IsLocalRi
 
 /-- For a Noetherian local ring `R` with maximal ideal `𝔪`, the quotient of the `𝔪`-adic
 completion of `R` by the `n`-th power of its maximal ideal is isomorphic to `R ⧸ 𝔪 ^ n`. -/
-public noncomputable def completionQuotientEquiv (R : Type*) [CommRing R]
+noncomputable def AdicCompletion.quotientEquiv (R : Type*) [CommRing R]
     [IsLocalRing R] [IsNoetherianRing R] (n : ℕ) :
     AdicCompletion (IsLocalRing.maximalIdeal R) R ⧸
         IsLocalRing.maximalIdeal (AdicCompletion (IsLocalRing.maximalIdeal R) R) ^ n ≃+*
       R ⧸ IsLocalRing.maximalIdeal R ^ n :=
-  Ideal.quotEquivOfEq (ker_evalₐ_eq_pow_maximalIdeal R n).symm |>.trans
+  Ideal.quotEquivOfEq (AdicCompletion.ker_evalₐ_eq_pow_maximalIdeal R n).symm |>.trans
     (RingHom.quotientKerEquivOfSurjective (AdicCompletion.surjective_evalₐ _ n))
 
-/-- `completionQuotientEquiv` sends the class of the image of `r : R` in the completion to the
+/-- `AdicCompletion.quotientEquiv` sends the class of the image of `r : R` in the completion to the
 class of `r`. -/
-public lemma completionQuotientEquiv_mk (R : Type*) [CommRing R]
+lemma AdicCompletion.quotientEquiv_mk (R : Type*) [CommRing R]
     [IsLocalRing R] [IsNoetherianRing R] (n : ℕ) (r : R) :
-    completionQuotientEquiv R n
+    AdicCompletion.quotientEquiv R n
         (Ideal.Quotient.mk _ (algebraMap R (AdicCompletion (IsLocalRing.maximalIdeal R) R) r)) =
       Ideal.Quotient.mk _ r := by
-  change completionQuotientEquiv R n
+  change AdicCompletion.quotientEquiv R n
       (Ideal.Quotient.mk _ (AdicCompletion.of (IsLocalRing.maximalIdeal R) R r)) = _
-  simp only [completionQuotientEquiv, RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk,
+  simp only [AdicCompletion.quotientEquiv, RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk,
     RingHom.quotientKerEquivOfSurjective_apply_mk]
   change AdicCompletion.evalₐ _ n (AdicCompletion.of _ R r) = _
   exact AdicCompletion.evalₐ_of _ n r
@@ -536,10 +266,48 @@ private theorem isLocalization_atMaximal (R : Type u) [CommRing R] [IsLocalRing 
     IsLocalization.AtPrime R (IsLocalRing.maximalIdeal R) :=
   IsLocalization.self fun _ hx ↦ IsLocalRing.notMem_maximalIdeal.mp hx
 
-/-- **Stacks 0C4G.** A local homomorphism of Noetherian local rings is flat if and only if the
-induced homomorphism between their completions at the maximal ideals is flat. -/
-@[stacks 0C4G, sga "3 VIIB 1.3.4" "partial"]
-public theorem adicCompletionMap_flat_iff {A : Type u} {B : Type v}
+/-- A ring map from the completion of a Noetherian local ring `A` that is flat over `A` is flat
+modulo the powers of the maximal ideal. -/
+private theorem flat_quotientMap_of_flat_comp_algebraMap {A : Type u} {C : Type v} [CommRing A]
+    [CommRing C] [IsLocalRing A] [IsNoetherianRing A]
+    (φ : AdicCompletion (IsLocalRing.maximalIdeal A) A →+* C) (hφ : (φ.comp (algebraMap A _)).Flat)
+    (n : ℕ) :
+    (Ideal.quotientMap ((IsLocalRing.maximalIdeal (AdicCompletion (IsLocalRing.maximalIdeal A) A) ^
+      n).map φ) φ Ideal.le_comap_map).Flat := by
+  have hK : (IsLocalRing.maximalIdeal A ^ n).map (φ.comp (algebraMap A _)) =
+      (IsLocalRing.maximalIdeal (AdicCompletion (IsLocalRing.maximalIdeal A) A) ^ n).map φ := by
+    rw [AdicCompletion.maximalIdeal_eq_map, ← Ideal.map_pow, Ideal.map_map]
+  let e := (AdicCompletion.quotientEquiv A n).symm
+  have he : (Ideal.quotientMap _ φ Ideal.le_comap_map).comp e.toRingHom =
+      (Ideal.quotEquivOfEq hK).toRingHom.comp
+        (Ideal.quotientMap _ (φ.comp (algebraMap A _)) Ideal.le_comap_map) := by
+    refine Ideal.Quotient.ringHom_ext (RingHom.ext fun a ↦ ?_)
+    have ha : e (Ideal.Quotient.mk _ a) = Ideal.Quotient.mk _ (algebraMap A _ a) :=
+      (RingEquiv.symm_apply_eq _).mpr (AdicCompletion.quotientEquiv_mk A n a).symm
+    exact congrArg (Ideal.quotientMap _ φ Ideal.le_comap_map) ha
+  refine (RingHom.Flat.comp_iff_of_bijective_right (g := e.toRingHom) e.bijective).mp ?_
+  rw [he]
+  exact (RingHom.flat_quotientMap _ hφ _).comp (.of_bijective (Ideal.quotEquivOfEq hK).bijective)
+
+/-- The map of completions is local. -/
+private theorem map_maximalIdeal_adicCompletion_le {A : Type u} {B : Type v} [CommRing A]
+    [CommRing B] [IsLocalRing A] [IsLocalRing B] [IsNoetherianRing A] [IsNoetherianRing B]
+    {f : A →+* B} [IsLocalHom f]
+    {fc : (AdicCompletion (IsLocalRing.maximalIdeal A) A) →+* (AdicCompletion
+      (IsLocalRing.maximalIdeal B) B)}
+    (hcomm : fc.comp (algebraMap A (AdicCompletion (IsLocalRing.maximalIdeal A) A)) = (algebraMap
+      B (AdicCompletion (IsLocalRing.maximalIdeal B) B)).comp f) :
+    (IsLocalRing.maximalIdeal (AdicCompletion (IsLocalRing.maximalIdeal A) A)).map fc
+      ≤ IsLocalRing.maximalIdeal (AdicCompletion (IsLocalRing.maximalIdeal B) B) := by
+  rw [AdicCompletion.maximalIdeal_eq_map, Ideal.map_map, hcomm,
+    ← Ideal.map_map, AdicCompletion.maximalIdeal_eq_map]
+  exact Ideal.map_mono (IsLocalRing.map_maximalIdeal_le f)
+
+/-- Stacks 0C4G. A local homomorphism of Noetherian local rings is flat if and only if the
+induced homomorphism between their completions at the maximal ideals is flat. See also
+[SGA, 3 VIIB 1.3.4]. -/
+@[stacks 0C4G]
+theorem adicCompletionMap_flat_iff {A : Type u} {B : Type v}
     [CommRing A] [CommRing B] [IsLocalRing A] [IsLocalRing B]
     [IsNoetherianRing A] [IsNoetherianRing B] (f : A →+* B) [IsLocalHom f] :
     (adicCompletionMap f (IsLocalRing.maximalIdeal A) (IsLocalRing.maximalIdeal B)
@@ -549,75 +317,31 @@ public theorem adicCompletionMap_flat_iff {A : Type u} {B : Type v}
   let fc : Ac →+* Bc := adicCompletionMap f _ _ (IsLocalRing.map_maximalIdeal_le f)
   have hcomm : fc.comp (algebraMap A Ac) = (algebraMap B Bc).comp f :=
     adicCompletionMap_comp_algebraMap f _ _ _
-  let : Algebra A B := f.toAlgebra
-  let : Algebra B Bc := (algebraMap B Bc).toAlgebra
-  let : Algebra A Bc := ((algebraMap B Bc).comp f).toAlgebra
-  have : IsScalarTower A B Bc := IsScalarTower.of_algebraMap_eq' rfl
   constructor
   · intro hfc
-    have hABc : ((algebraMap B Bc).comp f).Flat := by
-      exact hcomm ▸ RingHom.Flat.comp (RingHom.flat_algebraMap_iff.mpr inferInstance) hfc
-    have : Module.Flat A Bc := RingHom.flat_algebraMap_iff.mp hABc
+    let : Algebra A B := f.toAlgebra
+    let : Algebra A Bc := ((algebraMap B Bc).comp f).toAlgebra
+    have : IsScalarTower A B Bc := IsScalarTower.of_algebraMap_eq' rfl
+    have : Module.Flat A Bc := RingHom.flat_algebraMap_iff.mp
+      (hcomm ▸ RingHom.Flat.comp (RingHom.flat_algebraMap_iff.mpr inferInstance) hfc :
+        ((algebraMap B Bc).comp f).Flat)
     have : Module.FaithfullyFlat B Bc := faithfullyFlat_completion B
     exact RingHom.flat_algebraMap_iff.mpr (flat_of_flat_of_faithfullyFlat Bc)
   · intro hf
-    let g : A →+* Bc := (algebraMap B Bc).comp f
-    have hg : g.Flat := RingHom.Flat.comp hf
-      (RingHom.flat_algebraMap_iff.mpr
+    have hg : (fc.comp (algebraMap A Ac)).Flat := by
+      rw [hcomm]
+      exact hf.comp (RingHom.flat_algebraMap_iff.mpr
         (AdicCompletion.flat_of_isNoetherian (IsLocalRing.maximalIdeal B)))
-    have : Module.Flat A Bc := RingHom.flat_algebraMap_iff.mpr hg
     let : Algebra Ac Bc := fc.toAlgebra
-    let : IsLocalization.AtPrime Bc (IsLocalRing.maximalIdeal Bc) :=
-      isLocalization_atMaximal Bc
-    let : IsLocalizedModule (IsLocalRing.maximalIdeal Bc).primeCompl
+    have : IsLocalization.AtPrime Bc (IsLocalRing.maximalIdeal Bc) := isLocalization_atMaximal Bc
+    have : IsLocalizedModule (IsLocalRing.maximalIdeal Bc).primeCompl
         (LinearMap.id : Bc →ₗ[Bc] Bc) :=
       isLocalizedModule_id _ _ Bc
-    have hq : (IsLocalRing.maximalIdeal Ac).map fc ≤
-        IsLocalRing.maximalIdeal Bc := by
-      rw [AdicCompletion.maximalIdeal_eq_map, Ideal.map_map, hcomm,
-        ← Ideal.map_map, AdicCompletion.maximalIdeal_eq_map]
-      exact Ideal.map_mono (IsLocalRing.map_maximalIdeal_le f)
-    change fc.Flat
-    rw [← fc.algebraMap_toAlgebra, RingHom.flat_algebraMap_iff]
-    refine Module.Flat.of_flat_quotient_pow
-      (IsLocalRing.maximalIdeal Ac) Bc ?_
-      (IsLocalRing.maximalIdeal Bc)
-      hq Bc LinearMap.id
-    intro n
-    let Jc : Ideal Ac := IsLocalRing.maximalIdeal Ac ^ (n + 1)
-    let Ja : Ideal A := IsLocalRing.maximalIdeal A ^ (n + 1)
-    have hJc : Jc = Ja.map (algebraMap A Ac) := by
-      dsimp [Jc, Ja]
-      rw [AdicCompletion.maximalIdeal_eq_map, Ideal.map_pow]
-    have hK : Jc.map fc = Ja.map g := by
-      simp only [hJc, Ideal.map_map, hcomm, g]
-      rfl
-    let qC : Ac ⧸ Jc →+* Bc ⧸ Jc.map fc :=
-      Ideal.quotientMap (Jc.map fc) fc Ideal.le_comap_map
-    let qA : A ⧸ Ja →+* Bc ⧸ Ja.map g :=
-      Ideal.quotientMap (Ja.map g) g Ideal.le_comap_map
-    let eA : Ac ⧸ Jc ≃+* A ⧸ Ja := completionQuotientEquiv A (n + 1)
-    let eT : Bc ⧸ Jc.map fc ≃+* Bc ⧸ Ja.map g := Ideal.quotEquivOfEq hK
-    have hnat : eT.toRingHom.comp qC = qA.comp eA.toRingHom := by
-      apply RingHom.ext
-      intro x
-      obtain ⟨y, rfl⟩ := eA.symm.surjective x
-      obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective y
-      have hx : eA.symm (Ideal.Quotient.mk Ja a) =
-          Ideal.Quotient.mk Jc (algebraMap A Ac a) := by
-        apply eA.injective
-        simp only [eA.apply_symm_apply]
-        exact (completionQuotientEquiv_mk A (n + 1) a).symm
-      rw [hx]
-      simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe]
-      exact congrArg (Ideal.Quotient.mk _) (congrArg (fun h : A →+* Bc => h a) hcomm)
-    have hqA : qA.Flat := RingHom.flat_quotientMap g hg Ja
-    have hqC : qC.Flat :=
-      (RingHom.Flat.comp_iff_of_bijective_left eT.bijective).mp (by
-        rw [hnat]
-        exact RingHom.Flat.comp (RingHom.Flat.of_bijective eA.bijective) hqA)
-    change Module.Flat (Ac ⧸ Jc) (Bc ⧸ Jc • (⊤ : Submodule Ac Bc))
-    exact (flat_quotientMap_iff_flat_quotient Jc).mp hqC
+    exact RingHom.flat_algebraMap_iff.mpr (Module.Flat.of_flat_quotient_pow
+      (IsLocalRing.maximalIdeal Ac) Bc
+      (fun n ↦ (flat_quotientMap_iff_flat_quotient _).mp
+        (flat_quotientMap_of_flat_comp_algebraMap fc hg (n + 1)))
+      (IsLocalRing.maximalIdeal Bc) (map_maximalIdeal_adicCompletion_le hcomm) Bc LinearMap.id)
 
 end
 
@@ -635,10 +359,122 @@ open CategoryTheory IsLocalRing AdicCompletion
 
 universe u v
 
-/-- **Stacks 0AGX.** A flat local homomorphism which identifies the maximal ideals and induces an
+/-- A flat module has vanishing first Tor. -/
+private theorem isZero_tor_ulift_of_flat {A : Type u} {B : Type v} [CommRing A] [CommRing B]
+    [Algebra A B] [Module.Flat A B] {I : Ideal A} :
+    Limits.IsZero
+      (((Tor (ModuleCat.{max u v} (ULift.{v} A)) 1).obj
+      (ModuleCat.of (ULift.{v} A) (ULift.{u} B))).obj
+      (ModuleCat.of (ULift.{v} A) (ULift.{v} (A ⧸ I)))) := by
+  let : Module.Flat (ULift.{v} A) (ULift.{u} B) := by
+    rw [Module.Flat.ulift_left_iff, Module.Flat.ulift_right_iff]
+    exact ‹Module.Flat A B›
+  exact torIsoTor'.tor_flat_isZero (R := ULift.{v} A)
+    (ModuleCat.of (ULift.{v} A) (ULift.{u} B))
+    (ModuleCat.of (ULift.{v} A) (ULift.{v} (A ⧸ I))) 0
+
+/-- If the residue fields agree, then the residue field of `B` is finite over `A`. -/
+private theorem finite_residueField_of_bijective {A : Type u} {B : Type v} [CommRing A] [CommRing B]
+    [IsLocalRing A] [IsLocalRing B] [Algebra A B] [IsLocalHom (algebraMap A B)]
+    (hres : Function.Bijective (ResidueField.map (algebraMap A B))) :
+    Module.Finite A (ResidueField B) := by
+  apply Module.Finite.of_surjective (Algebra.linearMap A _)
+  intro y
+  obtain ⟨x, hx⟩ := hres.surjective y
+  obtain ⟨a, rfl⟩ := residue_surjective x
+  refine ⟨a, ?_⟩
+  change residue B (algebraMap A B a) = _
+  simpa only [IsLocalRing.ResidueField.map_residue] using hx
+
+/-- If the residue fields agree, then each element of the completion of `B` is congruent to an
+element of `A` modulo the kernel of the evaluation in degree one. -/
+private theorem exists_algebraMap_sub_mem_ker_evalOneₐ {A : Type u} {B : Type v} [CommRing A]
+    [CommRing B] [IsLocalRing A] [IsLocalRing B] [Algebra A B] [IsLocalHom (algebraMap A B)]
+    (hres : Function.Bijective (ResidueField.map (algebraMap A B))) {J : Ideal B}
+    (hJ : J = maximalIdeal B) (y : AdicCompletion J B) :
+    ∃ a : A, algebraMap B _ (algebraMap A B a) - y ∈
+      RingHom.ker (AdicCompletion.evalOneₐ J).toRingHom := by
+  subst hJ
+  obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalOneₐ _ y)
+  obtain ⟨x, hx⟩ := hres.surjective (residue B b)
+  obtain ⟨a, rfl⟩ := residue_surjective x
+  refine ⟨a, ?_⟩
+  rw [RingHom.mem_ker, map_sub, sub_eq_zero]
+  exact (DFunLike.congr_fun (AdicCompletion.evalOneₐ_comp_algebraMap_eq_mk _) _).trans
+    (hx.trans hb)
+
+/-- The comparison of the `I`-adic completion of `B` as an `A`-module with its completion as a ring
+is linear over the completion of `A`. -/
+private theorem adicCompletionLinearEquivMap_smul {A : Type u} {B : Type v} [CommRing A]
+    [CommRing B] [Algebra A B] (I : Ideal A) (x : AdicCompletion I A) (y : AdicCompletion I B) :
+    adicCompletionLinearEquivMap I B (x • y) =
+      completionMap (B := B) I x * adicCompletionLinearEquivMap I B y := by
+  refine Subtype.ext (funext fun n ↦ ?_)
+  obtain ⟨a, ha⟩ := Submodule.Quotient.mk_surjective (I ^ n • (⊤ : Submodule A A)) (x.val n)
+  obtain ⟨b, hb⟩ := Submodule.Quotient.mk_surjective (I ^ n • (⊤ : Submodule A B)) (y.val n)
+  have hL : (x • y).val n = Submodule.Quotient.mk (algebraMap A B a * b) := by
+    rw [AdicCompletion.smul_eval, ← ha, ← hb]
+    exact congrArg Submodule.Quotient.mk (Algebra.smul_def a b)
+  rw [adicCompletionLinearEquivMap_val, hL, quotEquivMapPow_mk, AdicCompletion.val_mul,
+    val_completionMap I n x a ha.symm, adicCompletionLinearEquivMap_val, ← hb, quotEquivMapPow_mk]
+  simp
+
+/-- The maximal ideal of the completion of `A` generates the kernel of the evaluation in degree one
+of the completion of `B`. -/
+private theorem map_maximalIdeal_completionMap {A : Type u} {B : Type v} [CommRing A] [CommRing B]
+    [IsLocalRing A] [Algebra A B] (hfg : (maximalIdeal A).FG)
+    [IsLocalRing (AdicCompletion (maximalIdeal A) A)] :
+    (maximalIdeal (AdicCompletion (maximalIdeal A) A)).map
+        (completionMap (B := B) (maximalIdeal A)).toRingHom =
+      RingHom.ker (AdicCompletion.evalOneₐ ((maximalIdeal A).map (algebraMap A B))).toRingHom := by
+  have hc : (completionMap (B := B) (maximalIdeal A)).toRingHom.comp (algebraMap A _) =
+      (algebraMap B _).comp (algebraMap A B) :=
+    RingHom.ext (completionMap_algebraMap (B := B) (maximalIdeal A))
+  rw [AdicCompletion.maximalIdeal_eq_map_of_fg hfg, Ideal.map_map, hc, ← Ideal.map_map]
+  exact (AdicCompletion.ker_evalOneₐ_eq_map _ (hfg.map _)).symm
+
+/-- If `A → B` is flat, `𝔪_A B = 𝔪_B` and the residue fields agree, then the map of completions is
+bijective. -/
+private theorem bijective_completionMap {A : Type u} {B : Type v} [CommRing A] [CommRing B]
+    [IsLocalRing A] [IsLocalRing B] [Algebra A B] [IsLocalHom (algebraMap A B)] [Module.Flat A B]
+    (hfg : (maximalIdeal A).FG) (hmax : (maximalIdeal A).map (algebraMap A B) = maximalIdeal B)
+    (hres : Function.Bijective (ResidueField.map (algebraMap A B))) :
+    Function.Bijective (completionMap (B := B) (maximalIdeal A)) := by
+  let I := maximalIdeal A
+  have : Module.Finite A (B ⧸ I.map (algebraMap A B)) :=
+    hmax ▸ finite_residueField_of_bijective hres
+  obtain ⟨-, hfinite⟩ := AdicCompletion.nonempty_algEquiv_map_and_finite (R := A) (S := B) hfg
+  let : Field (A ⧸ I) := Ideal.Quotient.field I
+  obtain ⟨-, hflat⟩ := AdicCompletion.isNoetherianRing_and_flat_of_flat_quotient
+    I hfg inferInstance (inferInstance : Module.Flat (A ⧸ I) (B ⧸ I • (⊤ : Submodule A B)))
+    isZero_tor_ulift_of_flat
+  have : IsLocalRing (AdicCompletion I A) := AdicCompletion.isLocalRing_of_fg hfg
+  let : Algebra (AdicCompletion I A) (AdicCompletion (I.map (algebraMap A B)) B) :=
+    (completionMap (B := B) I).toRingHom.toAlgebra
+  let E : AdicCompletion I B ≃ₗ[AdicCompletion I A] AdicCompletion (I.map (algebraMap A B)) B :=
+    { __ := adicCompletionLinearEquivMap I B, map_smul' := adicCompletionLinearEquivMap_smul I }
+  have := hfinite.equiv E
+  have := Module.Flat.of_linearEquiv E.symm
+  have := Module.free_of_flat_of_isLocalRing (R := AdicCompletion I A)
+    (P := AdicCompletion (I.map (algebraMap A B)) B)
+  have hker := map_maximalIdeal_completionMap (B := B) hfg
+  refine Module.Free.bijective_algebraMap_of_finrank_eq_one ?_
+  let : Field (AdicCompletion I A ⧸ maximalIdeal (AdicCompletion I A)) := Ideal.Quotient.field _
+  rw [← IsLocalRing.finrank_quotient_map]
+  refine Module.finrank_of_bijective_algebraMap ⟨?_, fun z ↦ ?_⟩
+  · have : Nontrivial (B ⧸ I.map (algebraMap A B)) :=
+      Ideal.Quotient.nontrivial_iff.mpr (hmax ▸ (maximalIdeal.isMaximal B).ne_top)
+    have := Ideal.Quotient.nontrivial_iff.mpr (hker ▸ RingHom.ker_ne_top _)
+    exact RingHom.injective _
+  · obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective z
+    obtain ⟨a, ha⟩ := exists_algebraMap_sub_mem_ker_evalOneₐ hres hmax y
+    rw [← completionMap_algebraMap, ← hker] at ha
+    exact ⟨Ideal.Quotient.mk _ (algebraMap A _ a), Ideal.Quotient.eq.mpr ha⟩
+
+/-- Stacks 0AGX. A flat local homomorphism which identifies the maximal ideals and induces an
 isomorphism of residue fields induces an isomorphism of adic completions. -/
 @[stacks 0AGX]
-public theorem exists_adicCompletion_ringEquiv_of_flat
+theorem exists_adicCompletion_ringEquiv_of_flat
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] [IsLocalRing A] [IsLocalRing B]
     [Algebra A B] [IsLocalHom (algebraMap A B)] [Module.Flat A B]
     (hfg : (maximalIdeal A).FG)
@@ -648,227 +484,70 @@ public theorem exists_adicCompletion_ringEquiv_of_flat
       ∀ a : A,
         e (algebraMap A (AdicCompletion (maximalIdeal A) A) a) =
           algebraMap B (AdicCompletion (maximalIdeal B) B) (algebraMap A B a) := by
-  have hfibB : Module.Finite A (ResidueField B) := by
-    apply Module.Finite.of_surjective (Algebra.linearMap A _)
-    intro y
-    obtain ⟨x, hx⟩ := hres.surjective y
-    obtain ⟨a, rfl⟩ := residue_surjective x
-    refine ⟨a, ?_⟩
-    change residue B (algebraMap A B a) = _
-    simpa only [IsLocalRing.ResidueField.map_residue] using hx
-  have hfib : Module.Finite A (B ⧸ (maximalIdeal A).map (algebraMap A B)) := by
+  have : Module.Finite A (B ⧸ (maximalIdeal A).map (algebraMap A B)) := by
     rw [hmax]
-    exact hfibB
-  let : Field (A ⧸ maximalIdeal A) := Ideal.Quotient.field (maximalIdeal A)
-  let I := maximalIdeal A
-  let : Module.Finite A (B ⧸ I.map (algebraMap A B)) := hfib
-  obtain ⟨⟨eB⟩, hfinite⟩ :=
-    AdicCompletion.nonempty_algEquiv_map_and_finite (R := A) (S := B) hfg
-  have hflatquot : Module.Flat (A ⧸ I) (B ⧸ (I • (⊤ : Submodule A B))) := by
-    dsimp [I]
-    infer_instance
-  have htor : Limits.IsZero
-      (((Tor (ModuleCat.{max u v} (ULift.{v} A)) 1).obj
-        (ModuleCat.of (ULift.{v} A) (ULift.{u} B))).obj
-        (ModuleCat.of (ULift.{v} A) (ULift.{v} (A ⧸ I)))) := by
-    let : Module.Flat (ULift.{v} A) (ULift.{u} B) := by
-      rw [Module.Flat.ulift_left_iff, Module.Flat.ulift_right_iff]
-      exact ‹Module.Flat A B›
-    exact Tor_iso_Tor'.tor_flat_isZero (R := ULift.{v} A)
-      (ModuleCat.of (ULift.{v} A) (ULift.{u} B))
-      (ModuleCat.of (ULift.{v} A) (ULift.{v} (A ⧸ I))) 0
-  obtain ⟨-, hflat⟩ := AdicCompletion.isNoetherianRing_and_flat_of_flat_quotient
-    I hfg (by dsimp [I]; infer_instance) hflatquot htor
-  let Rhat := AdicCompletion I A
-  let C := AdicCompletion (I.map (algebraMap A B)) B
-  let : Algebra Rhat C := (completionMap (B := B) I).toRingHom.toAlgebra
-  let E : AdicCompletion I B ≃ₗ[Rhat] C :=
-    { __ := adicCompletionLinearEquivMap I B
-      map_smul' := by
-        intro x y
-        dsimp [Rhat, C]
-        apply Subtype.ext
-        funext n
-        obtain ⟨a, ha⟩ := Submodule.Quotient.mk_surjective
-          (I ^ n • (⊤ : Submodule A A)) (x.val n)
-        obtain ⟨b, hb⟩ := Submodule.Quotient.mk_surjective
-          (I ^ n • (⊤ : Submodule A B)) (y.val n)
-        have hab : a • b = algebraMap A B a * b := Algebra.smul_def a b
-        have hL : (x • y).val n = Submodule.Quotient.mk (algebraMap A B a * b) := by
-          rw [AdicCompletion.smul_eval, ← ha, ← hb, ← hab]
-          rfl
-        change quotEquivMapPow I B n ((x • y).val n) =
-          ((completionMap (B := B) I x) * adicCompletionLinearEquivMap I B y).val n
-        rw [hL, quotEquivMapPow_mk, AdicCompletion.val_mul,
-          val_completionMap I n x a ha.symm]
-        change _ = _ * quotEquivMapPow I B n (y.val n)
-        rw [← hb, quotEquivMapPow_mk]
-        rfl }
-  let : Module.Finite Rhat C := hfinite.equiv E
-  let : Module.Flat Rhat C := Module.Flat.of_linearEquiv E.symm
-  let : IsLocalRing Rhat := AdicCompletion.isLocalRing_of_fg hfg
-  let : Module.Free Rhat C := Module.free_of_flat_of_isLocalRing
-  have hfgB : (I.map (algebraMap A B)).FG := hfg.map _
-  have hpC : (maximalIdeal Rhat).map (algebraMap Rhat C) =
-      RingHom.ker (AdicCompletion.evalOneₐ (I.map (algebraMap A B))).toRingHom := by
-    have hc : (algebraMap Rhat C).comp (algebraMap A Rhat) =
-        (algebraMap B C).comp (algebraMap A B) := by
-      apply RingHom.ext
-      intro a
-      exact completionMap_algebraMap (B := B) I a
-    calc
-      _ = (I.map (algebraMap A Rhat)).map (algebraMap Rhat C) := by
-        rw [AdicCompletion.maximalIdeal_eq_map_of_fg hfg]
-      _ = I.map ((algebraMap Rhat C).comp (algebraMap A Rhat)) :=
-        Ideal.map_map (algebraMap A Rhat) (algebraMap Rhat C)
-      _ = I.map ((algebraMap B C).comp (algebraMap A B)) := congrArg (I.map) hc
-      _ = (I.map (algebraMap A B)).map (algebraMap B C) :=
-        (Ideal.map_map (algebraMap A B) (algebraMap B C)).symm
-      _ = _ := (AdicCompletion.ker_evalOneₐ_eq_map _ hfgB).symm
-  have hpC_ne : (maximalIdeal Rhat).map (algebraMap Rhat C) ≠ ⊤ := by
-    rw [hpC]
-    have hIBne : I.map (algebraMap A B) ≠ ⊤ := by
-      rw [hmax]
-      exact (maximalIdeal.isMaximal B).ne_top
-    let : Nontrivial (B ⧸ I.map (algebraMap A B)) :=
-      Ideal.Quotient.nontrivial_iff.mpr hIBne
-    exact RingHom.ker_ne_top _
-  let : Field (Rhat ⧸ maximalIdeal Rhat) := Ideal.Quotient.field (maximalIdeal Rhat)
-  have hquotbij : Function.Bijective
-      (algebraMap (Rhat ⧸ maximalIdeal Rhat)
-        (C ⧸ (maximalIdeal Rhat).map (algebraMap Rhat C))) := by
-    constructor
-    · let : Nontrivial (C ⧸ (maximalIdeal Rhat).map (algebraMap Rhat C)) :=
-        Ideal.Quotient.nontrivial_iff.mpr hpC_ne
-      exact RingHom.injective _
-    · intro z
-      obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective z
-      obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective
-        (AdicCompletion.evalOneₐ (I.map (algebraMap A B)) y)
-      let qeq : (B ⧸ I.map (algebraMap A B)) ≃ₐ[B] ResidueField B :=
-        Ideal.quotientEquivAlgOfEq B hmax
-      let hb' : ResidueField B := qeq (Ideal.Quotient.mk _ b)
-      obtain ⟨x, hx⟩ := hres.surjective hb'
-      obtain ⟨a, rfl⟩ := residue_surjective x
-      refine ⟨Ideal.Quotient.mk _ (algebraMap A Rhat a), ?_⟩
-      apply Ideal.Quotient.eq.mpr
-      rw [hpC, RingHom.mem_ker, map_sub]
-      change AdicCompletion.evalOneₐ _
-          (completionMap (B := B) I (algebraMap A Rhat a)) - _ = 0
-      rw [completionMap_algebraMap]
-      change AdicCompletion.evalOneₐ _ (algebraMap B C (algebraMap A B a)) -
-        AdicCompletion.evalOneₐ _ y = 0
-      dsimp only [C]
-      rw [show AdicCompletion.evalOneₐ _
-          (algebraMap B (AdicCompletion (I.map (algebraMap A B)) B) (algebraMap A B a)) =
-          Ideal.Quotient.mk _ (algebraMap A B a) from by
-            exact DFunLike.congr_fun
-              (AdicCompletion.evalOneₐ_comp_algebraMap_eq_mk (I.map (algebraMap A B)))
-              (algebraMap A B a), ← hb, sub_eq_zero]
-      apply (Ideal.quotientEquivAlgOfEq B hmax).injective
-      change residue B (algebraMap A B a) = residue B b
-      have hqeq : qeq (Ideal.Quotient.mk _ b) = residue B b := rfl
-      simpa only [IsLocalRing.ResidueField.map_residue, hb', hqeq] using hx
-  have hfinrank : Module.finrank Rhat C = 1 := by
-    rw [← IsLocalRing.finrank_quotient_map]
-    exact Module.finrank_of_bijective_algebraMap hquotbij
-  have hbij : Function.Bijective (algebraMap Rhat C) :=
-    Module.Free.bijective_algebraMap_of_finrank_eq_one hfinrank
-  let eC : Rhat ≃+* C := RingEquiv.ofBijective (algebraMap Rhat C) hbij
-  refine ⟨eC.trans eB.symm.toRingEquiv, fun a ↦ ?_⟩
-  apply eB.injective
-  change eB (eB.symm (eC (algebraMap A Rhat a))) =
-    eB (algebraMap B (AdicCompletion (maximalIdeal B) B) (algebraMap A B a))
-  rw [eB.apply_symm_apply, eB.commutes]
-  exact completionMap_algebraMap (B := B) I a
+    exact finite_residueField_of_bijective hres
+  obtain ⟨⟨e⟩, -⟩ := AdicCompletion.nonempty_algEquiv_map_and_finite (R := A) (S := B) hfg
+  refine ⟨(RingEquiv.ofBijective _ (bijective_completionMap hfg hmax hres)).trans
+    e.symm.toRingEquiv, fun a ↦ ?_⟩
+  exact (AlgEquiv.symm_apply_eq e).mpr
+    ((completionMap_algebraMap (B := B) (maximalIdeal A) a).trans (e.commutes _).symm)
 
 end
 
 end
 
 end
-
-@[expose] public section
 
 universe u v
 
 namespace DCAG.AdicCompletion
 
+/-- A ring map `f : A →+* B` with `f(I) ⊆ J` inducing bijections `A ⧸ I ^ n ≃ B ⧸ J ^ n` for all `n`
+induces a bijection on the completions. -/
+theorem adicCompletionMap_bijective_of_quotientMap_pow_bijective
+    {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B) (I : Ideal A) (J : Ideal B)
+    (hIJ : I.map f ≤ J)
+    (h : ∀ n : ℕ, Function.Bijective (Ideal.quotientMap (J ^ n) f (Ideal.map_le_iff_le_comap.mp
+      ((Ideal.map_pow f I n).trans_le (Ideal.pow_right_mono hIJ n))))) :
+    Function.Bijective (adicCompletionMap f I J hIJ) := by
+  let e (n : ℕ) : A ⧸ I ^ n ≃+* B ⧸ J ^ n := RingEquiv.ofBijective _ (h n)
+  have he {m n : ℕ} (hmn : m ≤ n) (x : A ⧸ I ^ n) :
+      Ideal.Quotient.factorPow J hmn (e n x) = e m (Ideal.Quotient.factorPow I hmn x) := by
+    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
+    rfl
+  have heval (n : ℕ) (x : AdicCompletion I A) :
+      AdicCompletion.evalₐ J n (adicCompletionMap f I J hIJ x) = e n (AdicCompletion.evalₐ I n x) :=
+    adicCompletionMap_evalₐ f I J hIJ n x
+  refine ⟨fun x y hxy ↦ AdicCompletion.ext_evalₐ fun n ↦ (e n).injective ?_, fun y ↦ ?_⟩
+  · rw [← heval, ← heval, hxy]
+  · refine ⟨AdicCompletion.liftRingHom I
+      (fun n ↦ (e n).symm.toRingHom.comp (AdicCompletion.evalₐ J n).toRingHom)
+      (fun {m n} hmn ↦ RingHom.ext fun x ↦ (e m).injective ?_) y,
+      AdicCompletion.ext_evalₐ fun n ↦ ?_⟩
+    · change e m (Ideal.Quotient.factorPow I hmn ((e n).symm (AdicCompletion.evalₐ _ n x))) =
+        e m ((e m).symm (AdicCompletion.evalₐ _ m x))
+      rw [← he, RingEquiv.apply_symm_apply, RingEquiv.apply_symm_apply,
+        AdicCompletion.factorPow_evalₐ]
+    · rw [heval, AdicCompletion.evalₐ_liftRingHom]
+      exact (e n).apply_symm_apply _
+
 /-- A ring map `f : A →+* B` inducing a bijection `A ⧸ I ^ n ≃ B ⧸ (I ^ n).map f` for every `n`
 induces a bijection on the `I`-adic completions. -/
-public theorem adicCompletionMap_bijective_of_quotientMap_bijective
+theorem adicCompletionMap_bijective_of_quotientMap_bijective
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B) (I : Ideal A)
     (h : ∀ n : ℕ, Function.Bijective
       (Ideal.quotientMap ((I ^ n).map f) f Ideal.le_comap_map)) :
     Function.Bijective
       (adicCompletionMap f I (I.map f) le_rfl) := by
-  have h' (n : ℕ) : Function.Bijective
-      (Ideal.quotientMap ((I.map f) ^ n) f (by
-        rw [← Ideal.map_le_iff_le_comap, ← Ideal.map_pow])) := by
-    let q := (Ideal.quotEquivOfEq (Ideal.map_pow f I n)).toRingHom.comp
-      (Ideal.quotientMap ((I ^ n).map f) f Ideal.le_comap_map)
-    have hq : q = Ideal.quotientMap ((I.map f) ^ n) f (by
-        rw [← Ideal.map_le_iff_le_comap, ← Ideal.map_pow]) := by
-      ext x
-      rfl
-    rw [← hq]
-    exact (Ideal.quotEquivOfEq (Ideal.map_pow f I n)).bijective.comp (h n)
-  let e (n : ℕ) : A ⧸ I ^ n ≃+* B ⧸ (I.map f) ^ n :=
-    RingEquiv.ofBijective _ (h' n)
-  have e_naturality {m n : ℕ} (hmn : m ≤ n) (x : A ⧸ I ^ n) :
-      Ideal.Quotient.factorPow (I.map f) hmn (e n x) =
-        e m (Ideal.Quotient.factorPow I hmn x) := by
-    induction x using Quotient.inductionOn with
-    | _ x => rfl
-  have hlevel (n : ℕ) (x : AdicCompletion I A) :
-      AdicCompletion.evalₐ (I.map f) n
-          (adicCompletionMap f I (I.map f) le_rfl x) =
-        e n (AdicCompletion.evalₐ I n x) := by
-    unfold adicCompletionMap
-    rw [AdicCompletion.evalₐ_liftRingHom]
+  refine adicCompletionMap_bijective_of_quotientMap_pow_bijective f I _ le_rfl fun n ↦ ?_
+  have hq : (Ideal.quotEquivOfEq (Ideal.map_pow f I n)).toRingHom.comp
+      (Ideal.quotientMap ((I ^ n).map f) f Ideal.le_comap_map) =
+      Ideal.quotientMap ((I.map f) ^ n) f
+        (Ideal.map_le_iff_le_comap.mp (Ideal.map_pow f I n).le) := by
+    ext x
     rfl
-  let inv : AdicCompletion (I.map f) B →+* AdicCompletion I A :=
-    AdicCompletion.liftRingHom I
-      (fun n ↦ (e n).symm.toRingHom.comp (AdicCompletion.evalₐ (I.map f) n).toRingHom)
-      (fun {m n} hmn ↦ by
-        apply RingHom.ext
-        intro x
-        apply (e m).injective
-        change e m (Ideal.Quotient.factorPow I hmn
-            ((e n).symm (AdicCompletion.evalₐ (I.map f) n x))) =
-          e m ((e m).symm (AdicCompletion.evalₐ (I.map f) m x))
-        rw [← e_naturality]
-        rw [RingEquiv.apply_symm_apply, RingEquiv.apply_symm_apply]
-        induction x using AdicCompletion.induction_on with
-        | h x =>
-          simp only [AdicCompletion.evalₐ_mk, Ideal.Quotient.factorPow,
-            Ideal.Quotient.factor_mk]
-          rw [Ideal.Quotient.mk_eq_mk_iff_sub_mem]
-          have hx := Submodule.neg_mem _ (SModEq.sub_mem.mp (x.property hmn))
-          simpa [Ideal.smul_top_eq_map, neg_sub] using hx)
-  have hinv_left : inv.comp (adicCompletionMap f I (I.map f) le_rfl) = RingHom.id _ := by
-    apply RingHom.ext
-    intro x
-    apply AdicCompletion.ext_evalₐ
-    intro n
-    simp only [RingHom.comp_apply, AdicCompletion.evalₐ_liftRingHom, inv, RingHom.id_apply]
-    change (e n).symm
-      (AdicCompletion.evalₐ (I.map f) n
-        (adicCompletionMap f I (I.map f) le_rfl x)) = _
-    rw [hlevel, RingEquiv.symm_apply_apply]
-  have hinv_right :
-      (adicCompletionMap f I (I.map f) le_rfl).comp inv = RingHom.id _ := by
-    apply RingHom.ext
-    intro x
-    apply AdicCompletion.ext_evalₐ
-    intro n
-    simp only [RingHom.comp_apply, RingHom.id_apply]
-    rw [hlevel, AdicCompletion.evalₐ_liftRingHom]
-    change e n ((e n).symm (AdicCompletion.evalₐ (I.map f) n x)) = _
-    rw [RingEquiv.apply_symm_apply]
-  exact Function.bijective_iff_has_inverse.mpr
-    ⟨inv, fun x ↦ DFunLike.congr_fun hinv_left x, fun x ↦ DFunLike.congr_fun hinv_right x⟩
+  rw [← hq]
+  exact (Ideal.quotEquivOfEq (Ideal.map_pow f I n)).bijective.comp (h n)
 
 end DCAG.AdicCompletion
-
-end

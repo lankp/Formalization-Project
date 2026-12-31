@@ -2,52 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Pushout/ClosedImmersionIntegral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
 public import SchemeTheory.MoreOnMorphisms.Pushout.Affine
 
 /-!
-# The affine chart of the pushout along a closed immersion and an integral morphism
+# The affine pushout along a closed immersion and an integral morphism
 
-In the situation of [Stacks Project, Tag 0ECI] -- a closed immersion `i : Z ⟶ X` and an
-integral morphism `j : Z ⟶ Y` -- the pushout `Y ⨿_Z X` of [Stacks Project, Tag 0E25] is
-constructed by gluing the affine model `Spec (Γ(Y) ×_{Γ(Z)} Γ(X))` over compatible affine
-charts.  This file builds that affine model and establishes, for affine `X`, `Y` and `Z`,
-every assertion of Tag 0E25 except the universal property itself: the square is a fibre
-square, the map from `Y` is a closed immersion, and the map from `X` is integral.
+Let `i : Z ⟶ X` be a closed immersion and `j : Z ⟶ Y` an integral morphism of affine schemes.
 
 ## Main definitions
 
-* `DCAG.Pushout.affineModel` is the affine model `Spec (Γ(Y, ⊤) ×_{Γ(Z, ⊤)} Γ(X, ⊤))`.
-* `DCAG.Pushout.affineModelInl` and `DCAG.Pushout.affineModelInr` are the two canonical
-  maps into it, from `X` and from `Y` respectively.
+* `DCAG.Pushout.affineModel`: the spectrum of `Γ(Y, ⊤) ×_{Γ(Z, ⊤)} Γ(X, ⊤)`.
+* `DCAG.Pushout.affineModelInl`, `DCAG.Pushout.affineModelInr`: the morphisms from `X` and from `Y`
+  to it.
 
 ## Main results
 
-* `DCAG.Pushout.isClosedImmersion_affineModelInr`: the map from `Y` is a closed immersion.
-* `DCAG.Pushout.isIntegralHom_affineModelInl`: the map from `X` is integral.
-
-## Implementation notes
-
-The three assertions are transported from the ring-theoretic statements of
-`SchemeTheory.MoreOnMorphisms.Pushout.Affine` along the canonical isomorphisms
-`AlgebraicGeometry.Scheme.isoSpec` of the three affine schemes; the comparison squares are
-`AlgebraicGeometry.Scheme.isoSpec_hom_naturality`.  The ring-theoretic hypotheses are supplied
-by `AlgebraicGeometry.Scheme.Hom.app_surjective` for the closed immersion `i` and by
-`AlgebraicGeometry.IsIntegralHom.isIntegral_app` for the integral morphism `j`, both applied to
-the affine open `⊤`.
-
-The universal property of the pushout, that is the colimit statement of Tag 0E25 together with
-its affine case [Stacks Project, Tag 0ET0], is not proved here; see the discussion in the
-module documentation of `SchemeTheory.MoreOnMorphisms.Pushout.Affine`.
+* `DCAG.Pushout.isClosedImmersion_affineModelInr`: the morphism from `Y` is a closed immersion.
+* `DCAG.Pushout.isIntegralHom_affineModelInl`: the morphism from `X` is integral.
 
 ## References
 
 * [Stacks Project, Tag 0E25](https://stacks.math.columbia.edu/tag/0E25)
 * [Stacks Project, Tag 0ECI](https://stacks.math.columbia.edu/tag/0ECI)
-* [Stacks Project, Tag 0ET0](https://stacks.math.columbia.edu/tag/0ET0)
 -/
 
 @[expose] public section
@@ -60,21 +41,18 @@ namespace DCAG.Pushout
 
 variable {X Y Z : Scheme.{u}} (i : Z ⟶ X) (j : Z ⟶ Y)
 
-/-- The ring of the affine model of the pushout: the fibre product `Γ(Y, ⊤) ×_{Γ(Z, ⊤)} Γ(X, ⊤)`
-of the two rings of global sections over the ring of global sections of `Z`. -/
+/-- The fibre product `Γ(Y, ⊤) ×_{Γ(Z, ⊤)} Γ(X, ⊤)`. -/
 abbrev affineModelRing : CommRingCat.{u} :=
   CommRingCat.of (j.appTop.hom.pullback i.appTop.hom)
 
-/-- The affine model of the pushout `Y ⨿_Z X`, namely the spectrum of the fibre product of the
-rings of global sections. -/
+/-- The spectrum of `Γ(Y, ⊤) ×_{Γ(Z, ⊤)} Γ(X, ⊤)`. -/
 noncomputable abbrev affineModel : Scheme.{u} := Spec (affineModelRing i j)
 
-/-- The canonical map from `X` to the affine model of the pushout.  It is the integral leg. -/
+/-- The canonical morphism from `X` to the spectrum of the fibre product. -/
 noncomputable def affineModelInl [IsAffine X] : X ⟶ affineModel i j :=
   X.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom (j.appTop.hom.pullbackSnd i.appTop.hom))
 
-/-- The canonical map from `Y` to the affine model of the pushout.  It is the closed
-immersion. -/
+/-- The canonical morphism from `Y` to the spectrum of the fibre product. -/
 noncomputable def affineModelInr [IsAffine Y] : Y ⟶ affineModel i j :=
   Y.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom (j.appTop.hom.pullbackFst i.appTop.hom))
 
@@ -90,8 +68,8 @@ theorem isIntegral_appTop_of_isIntegralHom [IsAffine Y] [IsIntegralHom j] :
 
 variable [IsAffine X] [IsAffine Y] [IsAffine Z]
 
-/-- **The closed immersion, affine case of Stacks Tag 0E25.** The canonical map from `Y` to the
-affine model of the pushout is a closed immersion. -/
+/-- For a closed immersion `i`, the morphism from `Y` to the spectrum of the fibre product is a
+closed immersion. -/
 instance isClosedImmersion_affineModelInr [IsClosedImmersion i] :
     IsClosedImmersion (affineModelInr i j) := by
   have : IsClosedImmersion
@@ -100,8 +78,8 @@ instance isClosedImmersion_affineModelInr [IsClosedImmersion i] :
       (surjective_appTop_of_isClosedImmersion i)
   exact inferInstanceAs (IsClosedImmersion (Y.isoSpec.hom ≫ _))
 
-/-- **The integral morphism, affine case of Stacks Tag 0E25.** The canonical map from `X` to the
-affine model of the pushout is integral. -/
+/-- For a closed immersion `i` and `j` integral, the morphism from `X` to the spectrum of the fibre
+product is integral. -/
 instance isIntegralHom_affineModelInl [IsClosedImmersion i] [IsIntegralHom j] :
     IsIntegralHom (affineModelInl i j) := by
   have : IsIntegralHom
@@ -111,5 +89,3 @@ instance isIntegralHom_affineModelInl [IsClosedImmersion i] [IsIntegralHom j] :
   exact inferInstanceAs (IsIntegralHom (X.isoSpec.hom ≫ _))
 
 end DCAG.Pushout
-
-end

@@ -2,53 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/DerivedCoheratorInclusionAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineEtaleDerivedPushforwardSquare
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCoheratorQuasiInverse
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSheavesAbelian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSeparator
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerreUnconditional
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSiteLimits
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCoheratorQuasiInverse
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ComparisonEquivalence
+public import Preliminaries.CohomologyOnSites.Cech.ComplexOverTheTerminalSlice
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactInclusionDerivedPushforward
 
 /-!
-# The derived coherator of an algebraic space as a right adjoint, with its unit on complexes
+# The derived coherator as a right adjoint
 
-Let `Z` be an algebraic space over a scheme `S` contained in a big fppf site `B`.  The inclusion
-`ι : QCoh(𝒪_Z) ⥤ Mod(𝒪_Z)` has a right adjoint, the coherator `Q_Z` of Stacks 077V (2).  This
-file fixes one such right adjoint, its total right derived functor
-`RQ_Z : D(𝒪_Z) ⥤ D(QCoh(𝒪_Z))` relative to the localizations of the homotopy categories, and the
-derived adjunction `D(ι) ⊣ RQ_Z` of [Stacks, Tag 09T5], built by
-`DCAG.DerivedCoherator.inclusionDerivedAdjunction` so that its unit on complexes is known.
-
-It also records the two facts about `D(ι)` that the proof of [Stacks, Tag 09TG] uses: `D(ι)`
-reflects isomorphisms, and an equivalence criterion in terms of the counit on `D_QCoh(𝒪_Z)`.
+The inclusion `ι : QCoh(𝒪_Z) ⥤ Mod(𝒪_Z)` for an algebraic space `Z` has a right adjoint, the
+coherator. Its total right derived functor `RQ_Z` is right adjoint to `D(ι)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.spaceCoherator` and `AlgebraicGeometry.Space.spaceCoheratorAdjunction`
-  — a coherator `Q_Z` with its adjunction `ι ⊣ Q_Z`.
-* `AlgebraicGeometry.Space.spaceDerivedCoherator` and
-  `AlgebraicGeometry.Space.spaceDerivedCoheratorUnit` — its total right derived functor `RQ_Z`
-  with its comparison map.
-* `AlgebraicGeometry.Space.spaceDerivedInclusionAdjunction` — `D(ι) ⊣ RQ_Z`.
+* `AlgebraicGeometry.Space.spaceCoherator`, `AlgebraicGeometry.Space.spaceCoheratorAdjunction`: the
+  coherator and its adjunction.
+* `AlgebraicGeometry.Space.spaceDerivedCoherator`,
+  `AlgebraicGeometry.Space.spaceDerivedCoheratorUnit`: the derived coherator with its map from the
+  coherator.
+* `AlgebraicGeometry.Space.spaceDerivedInclusionAdjunction`: the adjunction `D(ι) ⊣ RQ_Z`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_of_isIso_mapDerivedCategory_quasicoherentSheavesι` — `D(ι)`
-  reflects isomorphisms.
-* `AlgebraicGeometry.Space.quasicoherentDerivedComparison_isEquivalence_of_isIso_counit` — the
-  comparison functor of Stacks 08F1 is an equivalence as soon as the counit of
-  `D(ι) ⊣ RQ_Z` is invertible at every object of `D_QCoh(𝒪_Z)`.
+* `AlgebraicGeometry.Space.isIso_of_isIso_mapDerivedCategory_quasicoherentSheavesι`: the functor
+  `D(ι)` reflects isomorphisms.
+* `AlgebraicGeometry.Space.quasicoherentDerivedComparison_isEquivalence_of_isIso_counit`: if the
+  counit of `D(ι) ⊣ RQ_Z` is an isomorphism on `D_QCoh(𝒪_Z)`, then `D(QCoh(𝒪_Z)) ⥤ D_QCoh(𝒪_Z)` is
+  an equivalence.
 
 ## Implementation notes
 
-The derived categories are the standard models, those of the comparison functor of Stacks 08F1.
-The existence of a left adjoint of `D(ι)` comes from
-`AlgebraicGeometry.Space.derivedCoheratorAdjunction` at a model of `RQ_Z` relative to
-`DerivedCategory.Q`; the adjunction used everywhere is then rebuilt with
-`CategoryTheory.Adjunction.derived` at the localizations `DerivedCategory.Qh`, which is what makes
-its unit computable.
+The adjunction is constructed with `CategoryTheory.Adjunction.derived` at the localizations
+`DerivedCategory.Qh`, so that its unit on complexes is known.
 
 ## References
 
@@ -71,37 +64,35 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (Z : AlgebraicSpaces B S hS)
 
-/-- The inclusion of the quasi-coherent modules on an algebraic space is a left adjoint
-(Stacks 077V (2)). -/
+/-- The inclusion of the quasi-coherent modules on an algebraic space has a right adjoint. -/
 instance isLeftAdjoint_quasicoherentSheavesι : (quasicoherentSheavesι B S hS Z).IsLeftAdjoint :=
   isLeftAdjoint_ι_quasicoherentSheaves B S hS Z.1 Z.2
 
-/-- A coherator `Q_Z` of the algebraic space `Z`: a right adjoint of the inclusion of the
-quasi-coherent modules. -/
+/-- The coherator of the algebraic space `Z`, a right adjoint of the inclusion of the quasi-coherent
+modules. -/
 abbrev spaceCoherator :
     Modules.{u, u} B S hS Z.1 Z.2 ⥤ QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2 :=
   (quasicoherentSheavesι B S hS Z).rightAdjoint
 
-/-- The coherator adjunction `ι ⊣ Q_Z`. -/
+/-- The adjunction of the inclusion of the quasi-coherent modules and the coherator. -/
 def spaceCoheratorAdjunction : quasicoherentSheavesι B S hS Z ⊣ spaceCoherator B S hS Z :=
   Adjunction.ofIsLeftAdjoint _
 
-/-- The coherator is an additive functor. -/
+/-- The coherator is additive. -/
 instance spaceCoherator_additive : (spaceCoherator B S hS Z).Additive :=
   (spaceCoheratorAdjunction B S hS Z).right_adjoint_additive
 
-/-- `Mod(𝒪_Z)` is Grothendieck abelian at the universe of the schemes. -/
+/-- The category of modules on an algebraic space is Grothendieck abelian. -/
 instance isGrothendieckAbelian_modules_algebraicSpace :
     IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS Z.1 Z.2) :=
   isGrothendieckAbelian_modules B S hS Z.1 Z.2
 
-/-- `QCoh(𝒪_Z)` is Grothendieck abelian at the universe of the schemes. -/
-instance isGrothendieckAbelian_quasicoherentSheaves_algebraicSpace' :
+/-- The category of quasi-coherent modules on an algebraic space is Grothendieck abelian. -/
+instance isGrothendieckAbelian_quasicoherentSheaves_algebraicSpace :
     IsGrothendieckAbelian.{u} (QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2) :=
-  isGrothendieckAbelian_quasicoherentSheaves_algebraicSpace B S hS Z
+  quasicoherentSheaves_isGrothendieckAbelian B S hS Z.1 Z.2
 
-/-- The coherator, on homotopy categories followed by the localization, has a total right derived
-functor with respect to the quasi-isomorphisms. -/
+/-- The coherator has a total right derived functor. -/
 instance hasRightDerivedFunctor_spaceCoherator :
     ((spaceCoherator B S hS Z).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).HasRightDerivedFunctor
@@ -117,7 +108,7 @@ abbrev spaceDerivedCoherator :
     DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
       (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ))
 
-/-- The comparison map of the derived coherator. -/
+/-- The map from the coherator of a complex to its derived coherator. -/
 abbrev spaceDerivedCoheratorUnit :
     (spaceCoherator B S hS Z).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ spaceDerivedCoherator B S hS Z :=
@@ -125,8 +116,7 @@ abbrev spaceDerivedCoheratorUnit :
     DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
       (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ))
 
-/-- The functor `D(ι)` induced by the inclusion of the quasi-coherent modules is a left adjoint
-(Stacks 09T5). -/
+/-- The functor `D(ι)` of the inclusion of the quasi-coherent modules has a right adjoint. -/
 instance isLeftAdjoint_mapDerivedCategory_quasicoherentSheavesι :
     (quasicoherentSheavesι B S hS Z).mapDerivedCategory.IsLeftAdjoint := by
   obtain ⟨RQ, η, hRQ⟩ := exists_rightDerivedCoherator B S hS Z.1 Z.2 (spaceCoherator B S hS Z)
@@ -139,24 +129,23 @@ instance isLeftAdjoint_mapDerivedCategory_quasicoherentSheavesι :
   exact Functor.isLeftAdjoint_of_iso
     (DCAG.DerivedQCoh.derivedFunctorOfExactIsoMapDerivedCategory (quasicoherentSheavesι B S hS Z))
 
-/-- **The derived coherator adjunction** `D(ι) ⊣ RQ_Z` of [Stacks, Tag 09T5], with the unit of
-`DCAG.DerivedCoherator.inclusionDerivedAdjunction_unit_fac_app`. -/
+/-- The adjunction `D(ι) ⊣ RQ_Z` of the inclusion of the quasi-coherent modules and the derived
+coherator. -/
 def spaceDerivedInclusionAdjunction :
     (quasicoherentSheavesι B S hS Z).mapDerivedCategory ⊣ spaceDerivedCoherator B S hS Z :=
   DCAG.DerivedCoherator.inclusionDerivedAdjunction (quasicoherentSheavesι B S hS Z)
     (spaceCoheratorAdjunction B S hS Z) (spaceDerivedCoherator B S hS Z)
     (spaceDerivedCoheratorUnit B S hS Z)
 
-/-- **`D(ι)` reflects isomorphisms**: a morphism of `D(QCoh(𝒪_Z))` whose image under the functor
-induced by the inclusion of the quasi-coherent modules is an isomorphism is an isomorphism. -/
+/-- A morphism of `D(QCoh(𝒪_Z))` is an isomorphism if its image in `D(𝒪_Z)` is one. -/
 lemma isIso_of_isIso_mapDerivedCategory_quasicoherentSheavesι
     {K L : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2)} (f : K ⟶ L)
     (h : IsIso ((quasicoherentSheavesι B S hS Z).mapDerivedCategory.map f)) : IsIso f :=
   DCAG.DerivedCoherator.isIso_of_isIso_mapDerivedCategory_map_of_reflectsIsomorphisms
     (quasicoherentSheavesι B S hS Z) f h
 
-/-- **The comparison functor of Stacks 08F1 is an equivalence as soon as the counit of
-`D(ι) ⊣ RQ_Z` is invertible at every complex with quasi-coherent cohomology.** -/
+/-- If the counit of `D(ι) ⊣ RQ_Z` is an isomorphism at every complex with quasi-coherent
+cohomology, then `D(QCoh(𝒪_Z)) ⥤ D_QCoh(𝒪_Z)` is an equivalence. -/
 theorem quasicoherentDerivedComparison_isEquivalence_of_isIso_counit
     (h : ∀ M : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2),
       DerivedCategoryB.derivedCategoryB

@@ -2,31 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffineDerivedBaseChangeComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedBaseChange
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RepresentedDerivedPullback
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv.IdealDescent
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierPullbackCriteria
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedReduced
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedSpaceMapComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChangeAdjunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChangeChartUnit
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackCompAssoc
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChangeComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackCompIsoEtaleRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StalkIndependenceOfGeometricPoint
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapMate
-public import Preliminaries.ModulesOnSites.ExtendScalarsCentral
+public import Preliminaries.Categories.Adjunction.ConjugateCompTransfer
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
 public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewisePathComparison
-public import Preliminaries.Categories.Adjunction.BaseChangeSquareTransport
-public import Mathlib.Algebra.Homology.DerivedCategory.Linear
-public import Preliminaries.SitesAndSheaves.Sheaf.HasSheafComposeForgetRing
+public import Preliminaries.ModulesOnSites.ExtendScalarsCentral
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import Preliminaries.SheavesOfModules.Sites.Modules.InvertibleRankOneEssentiallySmall
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.Divisors.IdealSheafSections
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.MorphismsOfSchemes.RelativeSpecOpenRestriction.GeneralBaseChange
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
 
 /-!
 # Composition of affine base change isomorphisms, up to a unit
 
 For a commutative square `g₀' ≫ f₀ = f₀' ≫ g₀` of morphisms between objects of the big fppf site
 with affine underlying schemes, the two ways of composing the affine base change isomorphisms
-`Lg^* Φ_R ≅ Φ_{R'}(- ⊗ᴸ_R R')` of
-`AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso` around the square agree up to
-multiplication by a unit of the ring of global functions of the last corner. This file proves the
-underived statement: the two composites of the isomorphisms `g^*(M^~) ≅ (R' ⊗_R M)^~` differ by
-a unit, because the associated module is fully faithful and every natural endomorphism of
-extension of scalars is a scalar multiplication.
+`Lg^* Φ_R ≅ Φ_{R'}(- ⊗ᴸ_R R')` of `AlgebraicGeometry.Space.representedAffineDerivedBaseChangeIso`
+around the square agree up to multiplication by a unit of the ring of global functions of the last
+corner, and so do the two composites of the underived isomorphisms `g^*(M^~) ≅ (R' ⊗_R M)^~`.
 
 The comparisons are stated with target the modules over the structure sheaf of the small étale
 ringed topos (`AlgebraicGeometry.Space.representedAffineToposAssociated` and the objects after it),
@@ -41,9 +57,8 @@ the spelling in which the derived pullback of algebraic spaces is formed.
   around the square differ by a unit.
 * `AlgebraicGeometry.Space.unitCentralIso`: multiplication by a unit, as a central automorphism of
   `D(A)`.
-* `AlgebraicGeometry.Space.representedAffineToposDerivedBaseChange_compat_of_path` and
-  `AlgebraicGeometry.Space.exists_representedAffineToposDerivedBaseChange_compat`: the derived
-  base change isomorphisms compose around the square up to the same unit.
+* `AlgebraicGeometry.Space.representedAffineToposDerivedBaseChange_compat_of_path`: the derived base
+  change isomorphisms compose around the square up to the same unit.
 -/
 
 @[expose] public noncomputable section
@@ -53,9 +68,6 @@ open CategoryTheory
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -70,11 +82,7 @@ attribute [local instance] additive_extendScalars_representedAffineRingHom
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The additive structure of `𝒪_X`-modules, the instance with which the homotopy categories of
-degreewise pullback are formed. -/
-local instance (priority := 6000) preadditive_smallEtaleModules (X : AlgebraicSpaces B S hS) :
-    Preadditive (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
-  SheafOfModules.instPreadditive _
+attribute [local instance 6000] preadditiveSmallEtaleModules
 
 section Edge
 
@@ -126,10 +134,7 @@ end Composition
 /-! ### The ringed-topos spelling
 
 The associated module and its derived version, stated with target the modules over the structure
-sheaf of the small étale ringed topos, which is the spelling of the derived pullback. Each object
-is the corresponding one of
-`AlgebraicSpace/DerivedCategoriesOfSpaces/Spaces/AffineQuasicoherentDerivedBaseChange.lean`;
-stating them once in this spelling keeps the comparisons below inside one spelling. -/
+sheaf of the small étale ringed topos, which is the spelling of the derived pullback. -/
 
 section Topos
 
@@ -266,6 +271,8 @@ omit [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] [IsAffine ((BigFppfOver.toScheme B S hS).obj U')]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj V')] in
 include w₀ in
+/-- A commutative square of objects of the big fppf site gives a commutative square of represented
+algebraic spaces. -/
 theorem representedSpaceMap_square :
     representedSpaceMap B S hS g₀' ≫ representedSpaceMap B S hS f₀ =
       representedSpaceMap B S hS f₀' ≫ representedSpaceMap B S hS g₀ := by
@@ -275,6 +282,8 @@ omit [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] [IsAffine ((BigFppfOver.toScheme B S hS).obj U')]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj V')] in
 include w₀ in
+/-- For a commutative square `g₀' ≫ f₀ = f₀' ≫ g₀`, the composite of the ring maps of `f₀` and `g₀'`
+is the ring map of `f₀' ≫ g₀`. -/
 theorem representedAffineRingHom_square :
     (representedAffineCommRingCatHom B S hS g₀').hom.comp
         (representedAffineCommRingCatHom B S hS f₀).hom =
@@ -348,59 +357,68 @@ instance isIso_representedAffinePathRight :
         (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀).symm))).isIso_hom
     (DCAG.Homology.isIso_pathNatTrans _ _ _ _)
 
-/-- **The two module-level paths differ by a unit.**  They are two isomorphisms
-`g'^* f^*` and `f'^* g^*` of `M^~` with `(A' ⊗_R M)^~`; the associated module is fully faithful
-and every natural endomorphism of extension of scalars is a scalar multiplication. -/
+/-- An endomorphism of the extension of scalars along `φ : R ⟶ A` is multiplication by an element of
+`A`. -/
+theorem _root_.ModuleCat.ExtendScalars.exists_natTrans_app_eq_smul {R A : Type u} [CommRing R]
+    [CommRing A] (φ : R →+* A)
+    (δ : ModuleCat.extendScalars.{u, u, u} φ ⟶ ModuleCat.extendScalars.{u, u, u} φ) :
+    ∃ c : A, ∀ M, δ.app M = c • 𝟙 ((ModuleCat.extendScalars.{u, u, u} φ).obj M) := by
+  obtain ⟨c, hc⟩ := ModuleCat.ExtendScalars.natTrans_app_eq_smul (f := φ)
+    (P := (⊤ : ObjectProperty (ModuleCat.{u} R))) trivial
+    (Functor.whiskerLeft (⊤ : ObjectProperty _).ι δ)
+  exact ⟨c, fun M ↦ hc ⟨M, trivial⟩⟩
+
+omit [IsAffine ((BigFppfOver.toScheme B S hS).obj V')] in
+/-- A natural transformation `α` between the functors `M ↦ f'^*g^*(M^~)` and `M ↦ (A' ⊗_R M)^~` is
+a scalar multiple of an isomorphism `β` between them. -/
+theorem exists_app_eq_comp_map_smul
+    (α β : representedAffineToposAssociated B S hS V ⋙
+        DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+          (X := smallEtaleRingedTopos B S hS ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩)
+          (Y := smallEtaleRingedTopos B S hS ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩)
+          (smallEtaleRingedToposHom B S hS
+            (representedSpaceMap B S hS f₀' ≫ representedSpaceMap B S hS g₀)).toModulesHom ⟶
+      ModuleCat.extendScalars.{u, u, u} (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom ⋙
+        representedAffineToposAssociated B S hS U') (hβ : IsIso β) :
+    ∃ c : Γ((BigFppfOver.toScheme B S hS).obj U', ⊤), ∀ M, α.app M =
+      β.app M ≫ (representedAffineToposAssociated B S hS U').map (c • 𝟙 _) := by
+  obtain ⟨δ, hδ⟩ := DCAG.Homology.exists_app_eq_comp_map
+    (F₀ := representedAffineToposAssociated B S hS V)
+    (F₂ := representedAffineToposAssociated B S hS U')
+    (yc := ModuleCat.extendScalars.{u, u, u}
+      (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom) α β hβ
+    (representedAffineToposAssociatedFullyFaithful B S hS U')
+  obtain ⟨c, hc⟩ := ModuleCat.ExtendScalars.exists_natTrans_app_eq_smul _ δ
+  exact ⟨c, fun M ↦ (hδ M).trans (congrArg (CategoryStruct.comp (β.app M))
+    (congrArg (representedAffineToposAssociated B S hS U').map (hc M)))⟩
+
+/-- **The two module-level paths differ by a unit.** They are two isomorphisms `g'^* f^*` and
+`f'^* g^*` of `M^~` with `(A' ⊗_R M)^~`. -/
 theorem exists_isUnit_representedAffinePath :
     ∃ c : Γ((BigFppfOver.toScheme B S hS).obj U', ⊤), IsUnit c ∧
       ∀ M, (representedAffinePathLeft B S hS g₀ f₀').app M =
         (representedAffinePathRight B S hS f₀ g₀ f₀' g₀' w₀).app M ≫
           (representedAffineToposAssociated B S hS U').map (c • 𝟙 _) := by
   let hF := representedAffineToposAssociatedFullyFaithful B S hS U'
-  obtain ⟨δ, hδ⟩ := DCAG.Homology.exists_app_eq_comp_map
-    (F₀ := representedAffineToposAssociated B S hS V)
-    (F₂ := representedAffineToposAssociated B S hS U')
-    (yc := ModuleCat.extendScalars.{u, u, u}
-      (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom)
+  obtain ⟨c, hc⟩ := exists_app_eq_comp_map_smul B S hS g₀ f₀'
     (representedAffinePathLeft B S hS g₀ f₀') (representedAffinePathRight B S hS f₀ g₀ f₀' g₀' w₀)
-    (isIso_representedAffinePathRight B S hS f₀ g₀ f₀' g₀' w₀) hF
-  obtain ⟨δ', hδ'⟩ := DCAG.Homology.exists_app_eq_comp_map
-    (F₀ := representedAffineToposAssociated B S hS V)
-    (F₂ := representedAffineToposAssociated B S hS U')
-    (yc := ModuleCat.extendScalars.{u, u, u}
-      (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom)
+    (isIso_representedAffinePathRight B S hS f₀ g₀ f₀' g₀' w₀)
+  obtain ⟨d, hd⟩ := exists_app_eq_comp_map_smul B S hS g₀ f₀'
     (representedAffinePathRight B S hS f₀ g₀ f₀' g₀' w₀) (representedAffinePathLeft B S hS g₀ f₀')
-    (isIso_representedAffinePathLeft B S hS g₀ f₀') hF
-  obtain ⟨c, hc⟩ := ModuleCat.ExtendScalars.natTrans_app_eq_smul
-    (f := (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom)
-    (P := (⊤ : ObjectProperty (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))))
-    trivial (Functor.whiskerLeft (⊤ : ObjectProperty _).ι δ)
-  obtain ⟨d, hd⟩ := ModuleCat.ExtendScalars.natTrans_app_eq_smul
-    (f := (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom)
-    (P := (⊤ : ObjectProperty (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))))
-    trivial (Functor.whiskerLeft (⊤ : ObjectProperty _).ι δ')
-  have hcM : ∀ M, δ.app M = c • 𝟙 ((ModuleCat.extendScalars.{u, u, u}
-      (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom).obj M) := fun M => hc ⟨M, trivial⟩
-  have hdM : ∀ M, δ'.app M = d • 𝟙 ((ModuleCat.extendScalars.{u, u, u}
-      (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom).obj M) := fun M => hd ⟨M, trivial⟩
-  refine ⟨c, ?_, fun M => (hδ M).trans (congrArg (CategoryStruct.comp
-    ((representedAffinePathRight B S hS f₀ g₀ f₀' g₀' w₀).app M))
-    (congrArg (representedAffineToposAssociated B S hS U').map (hcM M)))⟩
-  refine IsUnit.of_mul_eq_one (b := d) ?_
+    (isIso_representedAffinePathLeft B S hS g₀ f₀')
+  refine ⟨c, IsUnit.of_mul_eq_one (b := d) ?_, hc⟩
   let R := ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
     Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
   have hLR : IsIso ((representedAffinePathLeft B S hS g₀ f₀').app R) :=
     @NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (isIso_representedAffinePathLeft B S hS g₀ f₀') R
-  have h₁ : (representedAffinePathLeft B S hS g₀ f₀').app R ≫ 𝟙 _ =
-      (representedAffinePathLeft B S hS g₀ f₀').app R ≫
-        ((representedAffineToposAssociated B S hS U').map (δ'.app R) ≫
-          (representedAffineToposAssociated B S hS U').map (δ.app R)) :=
-    (Category.comp_id _).trans ((hδ R).trans ((eq_whisker (hδ' R) _).trans (Category.assoc _ _ _)))
+  have h₁ := (Category.comp_id _).trans
+    ((hc R).trans ((eq_whisker (hd R) _).trans (Category.assoc _ _ _)))
   have h₂ := (@cancel_epi _ _ _ _ _ _ (@IsIso.epi_of_iso _ _ _ _ _ hLR) _ _).1 h₁
-  have h₃ : δ'.app R ≫ δ.app R = 𝟙 _ :=
+  have h₃ : (d • 𝟙 _) ≫ (c • 𝟙 _) = 𝟙 ((ModuleCat.extendScalars.{u, u, u}
+      (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom).obj R) :=
     hF.map_injective (((representedAffineToposAssociated B S hS U').map_comp _ _).trans
       (h₂.symm.trans ((representedAffineToposAssociated B S hS U').map_id _).symm))
-  rw [hcM, hdM, Linear.smul_comp, Category.id_comp, smul_smul] at h₃
+  rw [Linear.smul_comp, Category.id_comp, smul_smul] at h₃
   rw [mul_comm]
   exact ModuleCat.ExtendScalars.eq_one_of_smul_id_eq_id _ h₃
 
@@ -425,6 +443,27 @@ def unitCentralIso {A : Type u} [CommRing A] (c : A) (hc : IsUnit c) :
   inv_hom_id := by
     ext X
     simp [smul_smul]
+
+/-- Multiplication by a unit `c` on `Φ(K)` is the image of multiplication by `c` on the complex
+`K`. -/
+theorem representedAffineToposDerivedFactors_inv_app_comp_map_unitCentralIso
+    (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
+    (c : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) (hc : IsUnit c)
+    (K : CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ) :
+    (representedAffineToposDerivedFactors B S hS U).inv.app K ≫
+        (representedAffineToposDerivedAssociated B S hS U).map
+          ((unitCentralIso c hc).hom.app (DerivedCategory.Q.obj K)) =
+      DerivedCategory.Qh.map (((representedAffineToposAssociated B S hS U).mapHomologicalComplex
+          (ComplexShape.up ℤ) ⋙ HomotopyCategory.quotient _ _).map
+        ((Linear.toCatCenter Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) _ c).asHom.app K)) ≫
+        (representedAffineToposDerivedFactors B S hS U).inv.app K := by
+  have h₁ : DerivedCategory.Q.map (c • 𝟙 K) =
+      (unitCentralIso c hc).hom.app (DerivedCategory.Q.obj K) := by
+    simp [unitCentralIso, Functor.map_smul]
+  have h₂ := (representedAffineToposDerivedFactors B S hS U).inv.naturality (c • 𝟙 K)
+  have h₃ := congrArg (representedAffineToposDerivedAssociated B S hS U).map h₁
+  exact (congrArg (CategoryStruct.comp ((representedAffineToposDerivedFactors B S hS U).inv.app
+    K)) h₃.symm).trans h₂.symm
 
 include w₀ in
 /-- **The affine base change isomorphisms compose around a square, up to a unit `c`**, as soon as
@@ -468,119 +507,36 @@ theorem representedAffineToposDerivedBaseChange_compat_of_path
         (representedAffineToposDerivedAssociated B S hS U').map
           ((unitCentralIso c hc).hom.app
             ((representedAffineDerivedExtension B S hS (f₀' ≫ g₀)).functor.obj N)) := by
-  have : ∀ t : (⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩ : AlgebraicSpaces B S hS) ⟶
-      ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩,
-      (smallEtaleModulePullbackFamily B S hS _ _ t).Additive := fun t =>
-    additive_smallEtaleModulePullbackFamily B S hS _ _ t
-  refine DCAG.Homology.paths_comp_eq_quotient
+  have := additive_smallEtaleModulePullbackFamily B S hS
+    ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩
+    ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
+  have sq := representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀
+  exact DCAG.Homology.paths_comp_eq_quotient
     (Ψ := smallEtaleModulePullbackFamily B S hS ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩
       ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩)
     (fun f ↦ smallEtaleDerivedModulePullback B S hS f)
     (fun f ↦ smallEtaleDerivedModulePullbackComparison B S hS f)
-    (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀)
-    (smallEtaleModulePullbackCompIso B S hS (representedSpaceMap B S hS f₀')
-      (representedSpaceMap B S hS g₀))
-    (smallEtaleModulePullbackCompIso B S hS (representedSpaceMap B S hS g₀')
-      (representedSpaceMap B S hS f₀))
+    sq (smallEtaleModulePullbackCompIso B S hS _ _) (smallEtaleModulePullbackCompIso B S hS _ _)
     (representedAffineToposPullbackIso B S hS g₀) (representedAffineToposPullbackIso B S hS f₀')
     (representedAffineToposPullbackIso B S hS f₀) (representedAffineToposPullbackIso B S hS g₀')
-    (RingTheory.TorIndependence.extendScalarsCompInvOfEq.{u, u, u, u}
-      (representedAffineCommRingCatHom B S hS g₀).hom
-      (representedAffineCommRingCatHom B S hS f₀').hom
-      (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom
-      (representedAffineRingHom_comp B S hS f₀' g₀).symm)
-    (RingTheory.TorIndependence.extendScalarsCompInvOfEq.{u, u, u, u}
-      (representedAffineCommRingCatHom B S hS f₀).hom
-      (representedAffineCommRingCatHom B S hS g₀').hom
-      (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom
-      (representedAffineRingHom_square B S hS f₀ g₀ f₀' g₀' w₀))
-    (c • 𝟙 (ModuleCat.extendScalars.{u, u, u}
-        (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom))
-    rfl rfl (smallEtaleUnderivedPullbackCompIso_eq B S hS _ _)
+    _ _ (c • 𝟙 _) rfl rfl (smallEtaleUnderivedPullbackCompIso_eq B S hS _ _)
     (smallEtaleUnderivedPullbackCompIso_eq B S hS _ _)
-    (Q₀ := DerivedCategory.Q) (P₀ := DerivedCategory.Qh)
-    (e₀ := representedAffineToposDerivedFactors B S hS V)
-    (e₁ := representedAffineToposDerivedFactors B S hS V')
-    (e₁' := representedAffineToposDerivedFactors B S hS U)
-    (e₂ := representedAffineToposDerivedFactors B S hS U')
-    (κ₁ := (representedAffineDerivedExtension B S hS g₀).comparison)
-    (κ₂ := (representedAffineDerivedExtension B S hS f₀').comparison)
-    (κ₁' := (representedAffineDerivedExtension B S hS f₀).comparison)
-    (κ₂' := (representedAffineDerivedExtension B S hS g₀').comparison)
-    (κ := (representedAffineDerivedExtension B S hS (f₀' ≫ g₀)).comparison)
-    (ℓ₁ := smallEtaleDerivedModulePullbackComparison B S hS (representedSpaceMap B S hS g₀))
-    (ℓ₂ := smallEtaleDerivedModulePullbackComparison B S hS (representedSpaceMap B S hS f₀'))
-    (ℓ₁' := smallEtaleDerivedModulePullbackComparison B S hS (representedSpaceMap B S hS f₀))
-    (ℓ₂' := smallEtaleDerivedModulePullbackComparison B S hS (representedSpaceMap B S hS g₀'))
-    (β₁ := representedAffineToposDerivedBaseChangeIso B S hS g₀)
-    (β₂ := representedAffineToposDerivedBaseChangeIso B S hS f₀')
-    (β₁' := representedAffineToposDerivedBaseChangeIso B S hS f₀)
-    (β₂' := representedAffineToposDerivedBaseChangeIso B S hS g₀')
-    (g := smallEtaleDerivedModulePullbackCompIso B S hS (representedSpaceMap B S hS f₀')
-      (representedSpaceMap B S hS g₀))
-    (g₁ := smallEtaleDerivedModulePullbackCompIso B S hS (representedSpaceMap B S hS g₀')
-      (representedSpaceMap B S hS f₀))
-    (g' := smallEtaleDerivedModulePullbackSquareIso B S hS (representedSpaceMap B S hS f₀)
-      (representedSpaceMap B S hS g₀) (representedSpaceMap B S hS f₀')
-      (representedSpaceMap B S hS g₀') (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀))
-    (γ := smallEtaleUnderivedPullbackCompIso B S hS (representedSpaceMap B S hS f₀')
-      (representedSpaceMap B S hS g₀))
-    (γ₁ := smallEtaleUnderivedPullbackCompIso B S hS (representedSpaceMap B S hS g₀')
-      (representedSpaceMap B S hS f₀))
-    (γ' := smallEtaleUnderivedPullbackSquareIso B S hS (representedSpaceMap B S hS f₀)
-      (representedSpaceMap B S hS g₀) (representedSpaceMap B S hS f₀')
-      (representedSpaceMap B S hS g₀') (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀))
-    (ε := (RingTheory.TorIndependence.totalDerivedExtensionScalarsCompOfEq
-              (representedAffineCommRingCatHom B S hS g₀).hom
-              (representedAffineCommRingCatHom B S hS f₀').hom
-              (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom
-              (representedAffineRingHom_comp B S hS f₀' g₀).symm).hom)
-    (ε' := (RingTheory.TorIndependence.totalDerivedExtensionScalarsCompOfEq
-              (representedAffineCommRingCatHom B S hS f₀).hom
-              (representedAffineCommRingCatHom B S hS g₀').hom
-              (representedAffineCommRingCatHom B S hS (f₀' ≫ g₀)).hom
-              (representedAffineRingHom_square B S hS f₀ g₀ f₀' g₀' w₀)).hom)
+    (g' := smallEtaleDerivedModulePullbackSquareIso B S hS _ _ _ _ sq)
+    (γ' := smallEtaleUnderivedPullbackSquareIso B S hS _ _ _ _ sq)
     (t := (unitCentralIso c hc).hom)
-    (τ := (Linear.toCatCenter Γ((BigFppfOver.toScheme B S hS).obj U', ⊤) _ c).asHom)
-    (HomologicalComplex.quasiIso _ (ComplexShape.up ℤ))
+    (τ := (Linear.toCatCenter Γ((BigFppfOver.toScheme B S hS).obj U', ⊤) _ c).asHom) _
     (isLeftDerivedFunctor_representedAffineToposDerivedExtension_comp B S hS (f₀' ≫ g₀))
-    ?ht ?hg ?h₁ (toCatCenter_app_mapHomologicalComplex _ c)
-    (DCAG.Homology.app_eq_of_pathNatTrans_eq
-        (Ψ := smallEtaleModulePullbackFamily B S hS
-          ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩
-          ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩)
-        (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀) _ _ _ _ _ _ _ _ _ hpath)
-    ?hε ?hβ₁ ?hβ₂ ?hε' ?hβ₁' ?hβ₂' N
-  case hg =>
-    exact smallEtaleDerivedModulePullbackCompIso_hom_app_comparison B S hS
-      (representedSpaceMap B S hS f₀') (representedSpaceMap B S hS g₀)
-  case h₁ =>
-    exact smallEtaleDerivedModulePullbackCompIso_hom_app_comparison B S hS
-      (representedSpaceMap B S hS g₀') (representedSpaceMap B S hS f₀)
-  case hβ₁ =>
-    exact representedAffineToposDerivedBaseChangeIso_hom_app_comparison B S hS g₀
-  case hβ₂ =>
-    exact representedAffineToposDerivedBaseChangeIso_hom_app_comparison B S hS f₀'
-  case hβ₁' =>
-    exact representedAffineToposDerivedBaseChangeIso_hom_app_comparison B S hS f₀
-  case hβ₂' =>
-    exact representedAffineToposDerivedBaseChangeIso_hom_app_comparison B S hS g₀'
-  case hε =>
-    exact RingTheory.TorIndependence.totalDerivedExtensionScalarsCompOfEq_hom_app_comparison
-      _ _ _ _
-  case hε' =>
-    exact RingTheory.TorIndependence.totalDerivedExtensionScalarsCompOfEq_hom_app_comparison
-      _ _ _ _
-  case ht =>
-    intro K
-    have h₃ : DerivedCategory.Q.map (c • 𝟙 K) =
-        (unitCentralIso c hc).hom.app (DerivedCategory.Q.obj K) := by
-      rw [Functor.map_smul, CategoryTheory.Functor.map_id]
-      rfl
-    have h₂ := (representedAffineToposDerivedFactors B S hS U').inv.naturality (c • 𝟙 K)
-    have h₄ := congrArg (representedAffineToposDerivedAssociated B S hS U').map h₃
-    exact (congrArg (CategoryStruct.comp ((representedAffineToposDerivedFactors B S hS U').inv.app
-      K)) h₄.symm).trans h₂.symm
+    (representedAffineToposDerivedFactors_inv_app_comp_map_unitCentralIso B S hS U' c hc)
+    (smallEtaleDerivedModulePullbackCompIso_hom_app_comparison B S hS _ _)
+    (smallEtaleDerivedModulePullbackCompIso_hom_app_comparison B S hS _ _)
+    (toCatCenter_app_mapHomologicalComplex _ c) (DCAG.Homology.app_eq_of_pathNatTrans_eq
+      (Ψ := smallEtaleModulePullbackFamily B S hS _ _) sq _ _ _ _ _ _ _ _ _ hpath)
+    (RingTheory.TorIndependence.totalDerivedExtensionScalarsCompOfEq_hom_app_comparison _ _ _ _)
+    (representedAffineToposDerivedBaseChangeIso_hom_app_comparison B S hS g₀)
+    (representedAffineToposDerivedBaseChangeIso_hom_app_comparison B S hS f₀')
+    (RingTheory.TorIndependence.totalDerivedExtensionScalarsCompOfEq_hom_app_comparison _ _ _ _)
+    (representedAffineToposDerivedBaseChangeIso_hom_app_comparison B S hS f₀)
+    (representedAffineToposDerivedBaseChangeIso_hom_app_comparison B S hS g₀') N
 
 end Square
 

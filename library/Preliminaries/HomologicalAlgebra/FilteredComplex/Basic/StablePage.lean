@@ -2,31 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/SpectralSequence/FilteredComplex/Basic/StablePage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.Refinements
-public import Mathlib.Algebra.Homology.SpectralSequence.Basic
-public import Mathlib.CategoryTheory.Abelian.Exact
-public import Preliminaries.DerivedCategories.DerivedCategory.Filtered.Defs
-import Mathlib.Data.Int.Interval
-import Mathlib.Tactic.Ring.RingNF
-public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
-public import Preliminaries.HomologicalAlgebra.Abelian.Subobject
-public import Preliminaries.HomologicalAlgebra.Subobject.Lattice
 public import Preliminaries.HomologicalAlgebra.Boundedness
-public import Preliminaries.HomologicalAlgebra.FilteredComplex.Cycles
-import Preliminaries.Tags.EgaSgaAttribute
-public import Preliminaries.HomologicalAlgebra.FilteredComplex.Basic.InducedFiltration
 public import Preliminaries.HomologicalAlgebra.FilteredComplex.Basic.PageComplex
 
 /-!
-# Spectral sequences of filtered complexes: the page turn and the limit
+# The spectral sequence of a filtered complex
 
-The page-turning isomorphisms and the spectral sequence of a filtered complex, its zeroth and
-first pages, eventual control of the filtration, and the limit `E_∞` of [Stacks, Tag 012Q] and
-[Stacks, Tag 012V] with the maps out of `Ker(d^n) ∩ F^p K^n` as data.
+The pages `E_r` form a spectral sequence. Its page zero is the graded object of the filtration,
+and its limit term is computed under conditions on the filtration.
+
+## Main definitions
+
+* `FilteredComplexSpectralSequence.pageHomologyIso`: the homology of the page `r` is the page
+  `r + 1`.
+* `FilteredComplexSpectralSequence.spectralSequence`: the spectral sequence.
+
+## Main results
+
+* `FilteredComplexSpectralSequence.exists_iso_gradedPiece_zeroPage`: the page zero is the graded
+  object, and the first page is its cohomology.
+* `CochainComplex.exists_iso_stablePage_iff_and_isGLB_isLUB_inducedFiltration_iff`: the criterion
+  for weak convergence, and the conditions for the induced filtration to be separated and
+  exhaustive.
+
+## References
+
+* [Stacks Project, Tag 012K](https://stacks.math.columbia.edu/tag/012K)
+* [Stacks Project, Tag 012M](https://stacks.math.columbia.edu/tag/012M)
+* [Stacks Project, Tag 012Q](https://stacks.math.columbia.edu/tag/012Q)
+* [Stacks Project, Tag 012V](https://stacks.math.columbia.edu/tag/012V)
 -/
 
 @[expose] public section
@@ -37,8 +47,6 @@ open CategoryTheory Limits Preadditive Opposite
 
 namespace FilteredComplexSpectralSequence
 
--- `Subobject` is opened for the unqualified `comp_cokernel_π_eq_zero_iff`,
--- `factors_of_epi_comp`, `mk_le_of_factors`, ... of the subobject toolkit.
 open Subobject
 
 variable {A : Type u} [Category.{v} A] [Abelian A]
@@ -47,18 +55,11 @@ section Generic
 
 variable (K : CochainComplex A ℤ) (F : ℤ → ∀ n : ℤ, Subobject (K.X n))
 
-/-- Left homology data of the page complex at `pq`, taken on the short complex `sc'` with
-*explicit* neighbouring indices `pq ± (r, 1 - r)` rather than on `sc pq`, whose neighbours are
-`ComplexShape.prev`/`next`.  The two have isomorphic homology
-(`HomologicalComplex.homologyIsoSc'`), and the explicit form is what makes the incoming
-differential `S.f` computable: `pageComplex_d` applies to it directly, whereas `(sc pq).f` has
-`ComplexShape.prev pq` in the type of its *source*, which no rewrite can reach.
-
-The fields are stated against `S.X₂ = (pageComplex K F r).X pq`, and `S.f`, `S.g` are the page
-differentials; `HomologicalComplex.shortComplexFunctor'` is not reducible, so these are the places
-where the short complex is identified with its defining data. -/
+/-- The left homology data of the page `r` at the position `pq`, given by the kernel `pageCycles`
+and its projection to the page `r + 1`. Implicitly reducible, so that its fields are seen in the
+types of the homology. -/
 @[simps K H i π, implicit_reducible]
-noncomputable def pageLHD (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n)
+noncomputable def pageLeftHomologyData (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n)
     (r : ℤ) (pq : ℤ × ℤ) :
     ((pageComplex K F r).sc' (pq - (r, 1 - r)) pq (pq + (r, 1 - r))).LeftHomologyData where
   K := pageCycles K F hanti r pq.1 (pq.1 + pq.2)
@@ -68,19 +69,11 @@ noncomputable def pageLHD (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p
   wi := (comp_d_eq_zero_iff K F r pq _).2 (pageCyclesι_comp_pageMap K F hanti r _ _)
   hi := KernelFork.isLimitOfIsLimitOfIff' (pageCyclesιIsKernel K F hanti r pq.1 (pq.1 + pq.2))
     ((pageComplex K F r).d pq (pq + (r, 1 - r)))
-    (fun _ φ => (comp_d_eq_zero_iff K F r pq φ).symm)
-  wπ := wπ_aux K F hanti r pq _ (Fork.IsLimit.lift_ι _)
-  hπ := hπ_aux K F hanti r pq _ (Fork.IsLimit.lift_ι _)
+    (fun _ φ ↦ (comp_d_eq_zero_iff K F r pq φ).symm)
+  wπ := comp_pageπ_eq_zero K F hanti r pq _ (Fork.IsLimit.lift_ι _)
+  hπ := pageπIsCokernel K F hanti r pq _ (Fork.IsLimit.lift_ι _)
 
-/-- **The page-turning isomorphism.**  For `r ≥ 0` the homology of the `r`-th page at `(p, q)` is
-the `(p, q)` object of the `(r + 1)`-st page: the numerator of `E_r^{p,q}` cut down to the kernel
-of `d_r` is `Z_{r + 1}^{p, q}`, and the image of `d_r` from `(p - r, q + r - 1)` adds
-`d(Z_r^{p - r, q + r - 1})` to the denominator, so that the denominator becomes
-`D_{r + 1}^{p, q} ⊓ Z_{r + 1}^{p, q}`.  The two presentations of the page are identified by
-`CategoryTheory.Subobject.exists_iso_cokernel_of_factors_iff` (in `exists_pageTurn`).
-
-The homology is first transported off `sc pq` onto the explicitly-indexed `sc' (pq - (r, 1 - r)) pq
-(pq + (r, 1 - r))`, where `pageLHD` lives. -/
+/-- The homology of the page `r` is the page `r + 1`. -/
 noncomputable def pageHomologyIso (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n)
     (r : ℤ) (pq : ℤ × ℤ) :
     (pageComplex K F r).homology pq ≅ pageObj K F (r + 1) pq.1 (pq.1 + pq.2) :=
@@ -88,10 +81,25 @@ noncomputable def pageHomologyIso (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n
       ((ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).prev_eq'
         (by rw [ComplexShape.up'_Rel]; abel))
       ((ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).next_eq' (by rw [ComplexShape.up'_Rel]))
-    ≪≫ (pageLHD K F hanti r pq).homologyIso ≪≫ eqToIso (pageLHD_H K F hanti r pq)
+    ≪≫ (pageLeftHomologyData K F hanti r pq).homologyIso
+    ≪≫ eqToIso (pageLeftHomologyData_H K F hanti r pq)
 
-/-- **The page turn on classes.**  A cycle of the `r`-th page represented by an element `x` of
-`Z_{r + 1}^{p, q}` is sent by `pageHomologyIso` to the class of `x` in `E_{r + 1}^{p, q}`. -/
+/-- Let the cycle `y` of the page `r` be the class of `x`. Then `y`, as a morphism to the kernel of
+`pageLeftHomologyData`, is the class of `x`. -/
+private lemma comp_cyclesIso_hom_eq (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n) (r : ℤ)
+    (pq : ℤ × ℤ) (hprev : (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).prev pq = pq - (r, 1 - r))
+    (hnext : (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).next pq = pq + (r, 1 - r)) {T : A}
+    (y : T ⟶ (pageComplex K F r).cycles pq) (x : T ⟶ pageCycles K F hanti r pq.1 (pq.1 + pq.2))
+    (hy : y ≫ (pageComplex K F r).iCycles pq = x ≫ pageCyclesι K F hanti r pq.1 (pq.1 + pq.2)) :
+    y ≫ ((pageComplex K F r).cyclesIsoSc' _ pq _ hprev hnext).hom ≫
+      (pageLeftHomologyData K F hanti r pq).cyclesIso.hom = x :=
+  (cancel_mono (pageLeftHomologyData K F hanti r pq).i).1 <|
+    (Category.assoc _ _ _).trans <| (congrArg (y ≫ ·) <| (Category.assoc _ _ _).trans <|
+      (congrArg (_ ≫ ·) (pageLeftHomologyData K F hanti r pq).cyclesIso_hom_comp_i).trans
+        ((pageComplex K F r).cyclesIsoSc'_hom_iCycles _ pq _ hprev hnext)).trans hy
+
+/-- Let the cycle `y` of the page `r` be the class of an element `x` of `Z_{r+1}^{p,q}`. Then
+`pageHomologyIso` maps the class of `y` to the class of `x`. -/
 lemma homologyπ_comp_pageHomologyIso_hom
     (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n) (r : ℤ) (pq : ℤ × ℤ) {T : A}
     (y : T ⟶ (pageComplex K F r).cycles pq)
@@ -106,43 +114,32 @@ lemma homologyπ_comp_pageHomologyIso_hom
     (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).prev_eq' (by rw [ComplexShape.up'_Rel]; abel)
   have hnext : (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).next pq = pq + (r, 1 - r) :=
     (ComplexShape.up' ((r, 1 - r) : ℤ × ℤ)).next_eq' (by rw [ComplexShape.up'_Rel])
-  have hx' : x' = x ≫ Subobject.ofLE _ _ (cyclesSucc_le_kernelNumerator K F hanti r pq.1 _) ≫
+  have hx' : x' = x ≫ Subobject.ofLE _ _ (cycles_succ_le_kernelNumerator K F hanti r pq.1 _) ≫
       Subobject.ofLE _ _ (kernelNumerator_le_cycles K F r pq.1 _) := by
     rw [← cancel_mono (cycles K F r pq.1 (pq.1 + pq.2)).arrow, hx, Category.assoc,
       Category.assoc, Subobject.ofLE_arrow, Subobject.ofLE_arrow]
-  -- the cycle `y`, read in the left homology data `pageLHD`, is the class of `x`
-  have hz : x' ≫ cokernel.π (den K F r pq.1 (pq.1 + pq.2)) =
-      (x ≫ Subobject.ofLE _ _ (cyclesSucc_le_kernelNumerator K F hanti r pq.1 _) ≫
-        cokernel.π (Subobject.ofLE _ _ (den_le_kernelNumerator K F hanti r pq.1 _))) ≫
-        pageCyclesι K F hanti r pq.1 (pq.1 + pq.2) := by
-    simp [hx']
-  have key : y ≫ ((pageComplex K F r).cyclesIsoSc' _ pq _ hprev hnext).hom ≫
-        (pageLHD K F hanti r pq).cyclesIso.hom =
-      x ≫ Subobject.ofLE _ _ (cyclesSucc_le_kernelNumerator K F hanti r pq.1 _) ≫
-        cokernel.π (Subobject.ofLE _ _ (den_le_kernelNumerator K F hanti r pq.1 _)) :=
-    (cancel_mono (pageLHD K F hanti r pq).i).1 <|
-      (Category.assoc _ _ _).trans <| (congrArg (y ≫ ·) <| (Category.assoc _ _ _).trans <|
-        (congrArg (_ ≫ ·) (pageLHD K F hanti r pq).cyclesIso_hom_comp_i).trans
-          ((pageComplex K F r).cyclesIsoSc'_hom_iCycles _ pq _ hprev hnext)).trans <|
-        hy.trans hz
+  have key := comp_cyclesIso_hom_eq K F hanti r pq hprev hnext y
+    (x ≫ Subobject.ofLE _ _ (cycles_succ_le_kernelNumerator K F hanti r pq.1 _) ≫
+      cokernel.π (Subobject.ofLE _ _ (den_le_kernelNumerator K F hanti r pq.1 _)))
+    (hy.trans (by simp [hx']))
   have hπ : cokernel.π (Subobject.ofLE _ _ (den_le_kernelNumerator K F hanti r pq.1 _)) ≫
       pageπ K F hanti r pq.1 (pq.1 + pq.2) =
-      cokernel.π (Subobject.ofLE _ _ (denV_le_kernelNumerator K F hanti r pq.1 _)) ≫
+      cokernel.π (Subobject.ofLE _ _ (sup_exists_cycles_le_kernelNumerator K F hanti r pq.1 _)) ≫
         (exists_pageTurn K F hanti r pq.1 (pq.1 + pq.2)).choose.hom := by
     rw [pageπ, ← Category.assoc, Subobject.π_enlargeDen]
   have hturn := (exists_pageTurn K F hanti r pq.1 (pq.1 + pq.2)).choose_spec
   calc y ≫ (pageComplex K F r).homologyπ pq ≫ (pageHomologyIso K F hanti r pq).hom
       = (y ≫ ((pageComplex K F r).cyclesIsoSc' _ pq _ hprev hnext).hom ≫
-          (pageLHD K F hanti r pq).cyclesIso.hom) ≫ pageπ K F hanti r pq.1 (pq.1 + pq.2) := by
+          (pageLeftHomologyData K F hanti r pq).cyclesIso.hom) ≫
+            pageπ K F hanti r pq.1 (pq.1 + pq.2) := by
         simp only [pageHomologyIso, Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.comp_id,
           HomologicalComplex.π_homologyIsoSc'_hom_assoc, Category.assoc]
-        exact congrArg (fun t => y ≫ _ ≫ t)
-          (pageLHD K F hanti r pq).homologyπ_comp_homologyIso_hom
+        exact congrArg (fun t ↦ y ≫ _ ≫ t)
+          (pageLeftHomologyData K F hanti r pq).homologyπ_comp_homologyIso_hom
     _ = x ≫ cokernel.π (den K F (r + 1) pq.1 (pq.1 + pq.2)) := by
         rw [key, Category.assoc, Category.assoc, hπ, hturn]
 
-/-- The spectral sequence of a filtered complex: the pages are the `E_r^{p, q}`, the differentials
-are induced by `d`, and the page-turning isomorphisms are `pageHomologyIso`. -/
+/-- The spectral sequence of a filtered complex. Reducible, so that its pages are seen by `simp`. -/
 noncomputable abbrev spectralSequence (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n) :
     CohomologicalSpectralSequence A 0 where
   page r _ := pageComplex K F r
@@ -150,68 +147,63 @@ noncomputable abbrev spectralSequence (hanti : ∀ p p' n : ℤ, p ≤ p' → F 
     subst hrr'
     exact pageHomologyIso K F hanti r pq
 
-/-- The page objects of `spectralSequence` are the quotients `Z_r^{p, q} / (D_r^{p,q} ⊓ Z_r^{p,q})`
-on the nose. -/
-noncomputable def eIso (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n)
+/-- The term `E_r^{p,q}` of the spectral sequence is `Z_r^{p,q}/(D_r^{p,q} ∩ Z_r^{p,q})`, for an
+index `n = p + q`. -/
+noncomputable def pageXIso (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n)
     (r p q n : ℤ) (hr : 0 ≤ r) (hn : n = p + q) :
     ((spectralSequence K F hanti).page r hr).X (p, q) ≅ cokernel (den K F r p n) :=
   eqToIso (by subst hn; rfl)
 
-/-- For `n = p + q` definitionally, `eIso` is the identity. -/
+/-- For `n = p + q`, the isomorphism `pageXIso` is the identity. -/
 @[simp]
-lemma eIso_hom_rfl (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n) (r p q : ℤ)
-    (hr : 0 ≤ r) : (eIso K F hanti r p q (p + q) hr rfl).hom = 𝟙 _ := by
-  simp [eIso]
+lemma pageXIso_hom (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n) (r p q : ℤ)
+    (hr : 0 ≤ r) : (pageXIso K F hanti r p q (p + q) hr rfl).hom = 𝟙 _ := by
+  simp [pageXIso]
 
-/-- For `n = p + q` definitionally, the inverse of `eIso` is the identity. -/
+/-- For `n = p + q`, the inverse of `pageXIso` is the identity. -/
 @[simp]
-lemma eIso_inv_rfl (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n) (r p q : ℤ)
-    (hr : 0 ≤ r) : (eIso K F hanti r p q (p + q) hr rfl).inv = 𝟙 _ := by
-  simp [eIso]
+lemma pageXIso_inv (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n) (r p q : ℤ)
+    (hr : 0 ≤ r) : (pageXIso K F hanti r p q (p + q) hr rfl).inv = 𝟙 _ := by
+  simp [pageXIso]
 
-/-- The differential of `spectralSequence` out of `(p, q)`, read through `eIso` at the target. -/
+/-- The differential of the spectral sequence at `(p, q)` is `pageMap`. -/
 lemma spectralSequence_d (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n)
     (r p q : ℤ) (hr : 0 ≤ r) :
     ((spectralSequence K F hanti).page r hr).d (p, q) (p + r, q - r + 1) =
       pageMap K F r p (p + q) ≫
-        (eIso K F hanti r (p + r) (q - r + 1) (p + q + 1) hr (by ring)).inv := by
+        (pageXIso K F hanti r (p + r) (q - r + 1) (p + q + 1) hr (by lia)).inv := by
   rw [pageComplex_d K F r (pq := (p, q)) (pq' := (p + r, q - r + 1))
-    (Prod.ext rfl (by simp only [Prod.snd_add]; ring))]
-  simp [pageMap', eIso]
+    (Prod.ext rfl (by simp only [Prod.snd_add]; lia))]
+  simp [pageMap', pageXIso]
 
 end Generic
 
 section GradedPiece
 
-/-- The inclusion `F^p K^• ⟶ K^•` of a step of the filtration, with its codomain spelled `K.X`.
-The structure map `K.filtration.ι.app (op p)` itself has codomain
-`((Functor.const ℤᵒᵖ).obj K.X).obj (op p)`, so its commutation squares are stated against that
-spelling of the differential rather than against `K.X.d`. -/
+/-- The inclusion `F^p K ⟶ K`. Reducible: it is a name for a component of the filtration. -/
 abbrev filtrationIncl (K : FilteredObject (CochainComplex A ℤ) ℤᵒᵖ) (p : ℤ) :
     K.filtration.obj (op p) ⟶ K.X :=
   K.filtration.ι.app (op p)
 
-/-- `Z_0^{p, q} = F^p K^n`: `Z_eq_F` for the cycles of the filtration. -/
-public lemma cycles_zero_eq (K : FilteredObject (CochainComplex A ℤ) ℤᵒᵖ)
+/-- For `r = 0`, `Z_0^{p,q} = F^p K^n`. -/
+lemma cycles_zero_eq (K : FilteredObject (CochainComplex A ℤ) ℤᵒᵖ)
     (F : ℤ → ∀ n : ℤ, Subobject (K.X.X n))
     (hF : ∀ p n : ℤ, F p n = Subobject.mk ((K.filtration.ι.app (op p)).f n)) (p n : ℤ) :
     cycles K.X F 0 p n = F p n :=
-  Z_eq_F K F hF (cycles K.X F) (fun _ _ _ => by rw [cycles]) le_rfl p n
+  CochainComplex.Filtered.cycles_eq_subobject K F hF (cycles K.X F) (fun _ _ _ ↦ by rw [cycles])
+    le_rfl p n
 
-/-- `D_0^{p, q} ⊓ Z_0^{p, q} = F^{p + 1}K^n`: the denominator of the zeroth page, so that
-`E_0^{p, q} = gr^p K^n`. -/
-public lemma boundaries_zero_inf_cycles_zero (K : FilteredObject (CochainComplex A ℤ) ℤᵒᵖ)
+/-- For `r = 0`, `D_0^{p,q} ∩ Z_0^{p,q} = F^{p+1} K^n`. -/
+lemma boundaries_zero_inf_cycles_zero (K : FilteredObject (CochainComplex A ℤ) ℤᵒᵖ)
     (F : ℤ → ∀ n : ℤ, Subobject (K.X.X n))
     (hF : ∀ p n : ℤ, F p n = Subobject.mk ((K.filtration.ι.app (op p)).f n)) (p n : ℤ) :
     boundaries K.X F 0 p n ⊓ cycles K.X F 0 p n = F (p + 1) n := by
-  rw [D_zero_eq_F K F hF (cycles K.X F) (fun _ _ _ => by rw [cycles])
-      (boundaries K.X F) (fun _ _ _ => by rw [boundaries]) p n,
+  rw [CochainComplex.Filtered.boundaries_zero_eq K F hF (cycles K.X F) (fun _ _ _ ↦ by rw [cycles])
+      (boundaries K.X F) (fun _ _ _ ↦ by rw [boundaries]) p n,
     cycles_zero_eq K F hF p n, inf_eq_left]
-  exact F_antitone K F hF (by omega) n
+  exact CochainComplex.Filtered.subobject_antitone K F hF (by lia) n
 
-/-- **`gr^p K^n` is the cokernel of `F^{p + 1}K^n ⟶ F^p K^n`.**  The graded piece `gr^p K^•` is
-a cokernel in the category of complexes; cokernels there are computed degreewise, the evaluation
-functor preserving them. -/
+/-- The term `gr^p K^n` is the cokernel of `F^{p+1} K^n ⟶ F^p K^n`. -/
 noncomputable def gradedPieceXIso
     (K : FilteredObject (CochainComplex A ℤ) ℤᵒᵖ) (p n : ℤ) :
     ((FilteredObject.gr p).obj K).X n ≅
@@ -219,9 +211,7 @@ noncomputable def gradedPieceXIso
         (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op).f n) :=
   PreservesCokernel.iso (HomologicalComplex.eval A (ComplexShape.up ℤ) n) _
 
-/-- The identification `gradedPieceXIso` carries the projection onto `gr^p K^n` to the cokernel
-projection.  This and `gradedPieceXIso` are where `gr^p K^n` is identified with the cokernel it is
-defined as; everything below goes through these two. -/
+/-- The isomorphism `gradedPieceXIso` is compatible with the projections from `F^p K^n`. -/
 lemma gradedPieceπ_f_gradedPieceXIso_hom
     (K : FilteredObject (CochainComplex A ℤ) ℤᵒᵖ) (p n : ℤ) :
     (FilteredObject.grMapπ (FilteredObject.succHom p) K).f n ≫ (gradedPieceXIso K p n).hom =
@@ -229,9 +219,7 @@ lemma gradedPieceπ_f_gradedPieceXIso_hom
         (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op).f n) :=
   PreservesCokernel.π_iso_hom (HomologicalComplex.eval A (ComplexShape.up ℤ) n) _
 
-/-- **The zeroth page is the graded piece.**  `Z_0^{p, q} = F^p K^n` and
-`D_0^{p, q} ⊓ Z_0^{p, q} = F^{p + 1}K^n`, so `E_0^{p, q} = coker(F^{p + 1}K^n ⟶ F^p K^n)
-= gr^p K^n`, compatibly with the two projections out of `F^p K^n`. -/
+/-- The term `E_0^{p,q}` is `gr^p K^n`, compatibly with the projections from `F^p K^n`. -/
 lemma exists_iso_zeroPage_gradedPiece
     (K : FilteredObject (CochainComplex A ℤ) ℤᵒᵖ) (F : ℤ → ∀ n : ℤ, Subobject (K.X.X n))
     (hF : ∀ p n : ℤ, F p n = Subobject.mk ((K.filtration.ι.app (op p)).f n)) (p n : ℤ) :
@@ -252,19 +240,54 @@ lemma exists_iso_zeroPage_gradedPiece
       (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op).f n) ≫
       (gradedPieceXIso K p n).inv = (FilteredObject.grMapπ (FilteredObject.succHom p) K).f n :=
     (Iso.comp_inv_eq _).2 (gradedPieceπ_f_gradedPieceXIso_hom K p n).symm
-  refine ⟨e ≪≫ (gradedPieceXIso K p n).symm, fun u hu => ?_⟩
+  refine ⟨e ≪≫ (gradedPieceXIso K p n).symm, fun u hu ↦ ?_⟩
   rw [Iso.trans_hom, ← Category.assoc, he u hu, Category.assoc, Iso.symm_hom, hπ]
 
-/-- **The zeroth page is the graded complex.**  `Z_0^{p, q} = F^p K^n` and
-`D_0^{p, q} = F^{p + 1} K^n`, so `E_0^{p, q} = gr^p K^n`; under that identification the zeroth
-differential is `gr^p(d^n)`, and therefore the first page is the cohomology of `gr^p K^•`.
+variable (K : FilteredObject (CochainComplex A ℤ) ℤᵒᵖ) (F : ℤ → ∀ n : ℤ, Subobject (K.X.X n))
 
-The isomorphism `α` and its compatibility with the projections out of `F^p K^n` are
-`exists_iso_zeroPage_gradedPiece` above.  That `d_0 = gr^p(d)` is checked on `Z_0^{p, q}`, where
-both sides are `d^n` followed by the projection to `gr^p K^{n + 1}`; the first page is then the
-homology of the zeroth, and `α` is an isomorphism of the three-term complexes computing it. -/
+/-- For `r = 0`, the inclusion of `Z_0^{p,q}` factors through `F^p K^n`. -/
+private lemma exists_comp_ι_eq_cycles_zero_arrow
+    (hF : ∀ p n : ℤ, F p n = Subobject.mk ((K.filtration.ι.app (op p)).f n)) (p n : ℤ) :
+    ∃ w : (cycles K.X F 0 p n : A) ⟶ (K.filtration.obj (op p)).X n,
+      w ≫ (K.filtration.ι.app (op p)).f n = (cycles K.X F 0 p n).arrow :=
+  ⟨Subobject.ofLE _ _ (by rw [cycles_zero_eq K F hF p n, hF]) ≫ (Subobject.underlyingIso _).hom, by
+    rw [Category.assoc, Subobject.underlyingIso_hom_comp_eq_mk, Subobject.ofLE_arrow]⟩
+
+/-- Isomorphisms of `E_0^{p,q}` with `gr^p K^n` that are compatible with the projections from
+`F^p K^n` are compatible with the differentials. -/
+private lemma zeroPage_d_comp_pageXIso_hom
+    (hF : ∀ p n : ℤ, F p n = Subobject.mk ((K.filtration.ι.app (op p)).f n))
+    (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n)
+    (e : ∀ p n : ℤ, cokernel (den K.X F 0 p n) ≅ ((FilteredObject.gr p).obj K).X n)
+    (he : ∀ (p n : ℤ) (u : (cycles K.X F 0 p n : A) ⟶ (K.filtration.obj (op p)).X n),
+      u ≫ (K.filtration.ι.app (op p)).f n = (cycles K.X F 0 p n).arrow →
+      cokernel.π (den K.X F 0 p n) ≫ (e p n).hom =
+        u ≫ (FilteredObject.grMapπ (FilteredObject.succHom p) K).f n)
+    (p q n q' n' : ℤ) (hn : n = p + q) (hn' : n' = p + q') (hq' : q' = q + 1) :
+    ((spectralSequence K.X F hanti).page 0 le_rfl).d (p, q) (p, q') ≫
+        (pageXIso K.X F hanti 0 p q' n' le_rfl hn' ≪≫ e p n').hom =
+      (pageXIso K.X F hanti 0 p q n le_rfl hn ≪≫ e p n).hom ≫
+        ((FilteredObject.gr p).obj K).d n n' := by
+  subst hq'; subst hn; subst hn'
+  obtain ⟨v, hv⟩ := exists_comp_ι_eq_cycles_zero_arrow K F hF p (p + q)
+  obtain ⟨v', hv'⟩ := exists_comp_ι_eq_cycles_zero_arrow K F hF p (p + (q + 1))
+  have hstep : deltaCycles' K.X F 0 p (p + q) p (p + (q + 1)) (by lia) (by lia) ≫ v' =
+      v ≫ (K.filtration.obj (op p)).d (p + q) (p + (q + 1)) := by
+    rw [← cancel_mono ((filtrationIncl K p).f (p + (q + 1))), Category.assoc,
+      Category.assoc, hv', deltaCycles'_arrow, ← (filtrationIncl K p).comm, ← Category.assoc,
+      hv]
+  rw [Iso.trans_hom, Iso.trans_hom, pageXIso_hom, pageXIso_hom, Category.id_comp,
+    Category.id_comp, pageComplex_d K.X F 0 (pq := (p, q)) (pq' := (p, q + 1))
+      (Prod.ext (by simp) (by simp)),
+    ← cancel_epi (cokernel.π (den K.X F 0 p (p + q))), ← Category.assoc, π_comp_pageMap',
+    Category.assoc, he p (p + (q + 1)) _ hv', ← Category.assoc, hstep,
+    Category.assoc, ← (FilteredObject.grMapπ (FilteredObject.succHom p) K).comm, ← Category.assoc,
+    ← he p (p + q) _ hv, Category.assoc]
+
+/-- The page zero is the graded object of the filtration, compatibly with the projections from
+`F^p K^n` and with the differentials, and the first page is the cohomology of the graded object.
+-/
 lemma exists_iso_gradedPiece_zeroPage
-    (K : FilteredObject (CochainComplex A ℤ) ℤᵒᵖ) (F : ℤ → ∀ n : ℤ, Subobject (K.X.X n))
     (hF : ∀ p n : ℤ, F p n = Subobject.mk ((K.filtration.ι.app (op p)).f n))
     (hanti : ∀ p p' n : ℤ, p ≤ p' → F p' n ≤ F p n) :
     ∃ α : ∀ (p q n : ℤ), n = p + q →
@@ -273,59 +296,29 @@ lemma exists_iso_gradedPiece_zeroPage
       (∀ (p q n : ℤ) (hn : n = p + q)
           (u : (cycles K.X F 0 p n : A) ⟶ (K.filtration.obj (op p)).X n),
         u ≫ (K.filtration.ι.app (op p)).f n = (cycles K.X F 0 p n).arrow →
-        cokernel.π (den K.X F 0 p n) ≫ (eIso K.X F hanti 0 p q n le_rfl hn).inv ≫
+        cokernel.π (den K.X F 0 p n) ≫ (pageXIso K.X F hanti 0 p q n le_rfl hn).inv ≫
             (α p q n hn).hom = u ≫ (FilteredObject.grMapπ (FilteredObject.succHom p) K).f n) ∧
       (∀ (p q n : ℤ) (hn : n = p + q),
         ((spectralSequence K.X F hanti).page 0 le_rfl).d (p, q) (p, q + 1) ≫
-            (α p (q + 1) (n + 1) (by omega)).hom =
+            (α p (q + 1) (n + 1) (by lia)).hom =
           (α p q n hn).hom ≫
             ((FilteredObject.gr p).obj K).d n (n + 1)) ∧
       (∀ p q n : ℤ, n = p + q →
         Nonempty (((spectralSequence K.X F hanti).page 1).X (p, q) ≅
           ((FilteredObject.gr p).obj K).homology n)) := by
   choose e he using exists_iso_zeroPage_gradedPiece K F hF
-  -- `Z_0^{p, q}` is `F^p K^n`, so it lifts canonically through `F^p K^• ⟶ K^•`
-  have hex : ∀ p n : ℤ, ∃ w : ((cycles K.X F 0 p n : Subobject (K.X.X n)) : A) ⟶
-      (K.filtration.obj (op p)).X n,
-      w ≫ (K.filtration.ι.app (op p)).f n = (cycles K.X F 0 p n).arrow := fun p n =>
-    ⟨Subobject.ofLE _ _ (by rw [cycles_zero_eq K F hF p n, hF])
-      ≫ (Subobject.underlyingIso _).hom, by
-      rw [Category.assoc, Subobject.underlyingIso_hom_comp_eq_mk, Subobject.ofLE_arrow]⟩
-  choose v hv using hex
-  -- the zeroth differential is `gr^p(d^n)`, with the indices given up to arithmetic
-  have key : ∀ (p q n q' n' : ℤ) (hn : n = p + q) (hn' : n' = p + q'), q' = q + 1 →
-      ((spectralSequence K.X F hanti).page 0 le_rfl).d (p, q) (p, q') ≫
-          (eIso K.X F hanti 0 p q' n' le_rfl hn' ≪≫ e p n').hom =
-        (eIso K.X F hanti 0 p q n le_rfl hn ≪≫ e p n).hom ≫
-          ((FilteredObject.gr p).obj K).d n n' := by
-    intro p q n q' n' hn hn' hq'
-    subst hq'; subst hn; subst hn'
-    -- the two lifts are compatible with the differential of `F^p K^•`
-    have hstep : deltaCycles' K.X F 0 p (p + q) p (p + (q + 1)) (by omega) (by omega) ≫
-        v p (p + (q + 1)) =
-        v p (p + q) ≫ (K.filtration.obj (op p)).d (p + q) (p + (q + 1)) := by
-      rw [← cancel_mono ((filtrationIncl K p).f (p + (q + 1))), Category.assoc,
-        Category.assoc, hv, deltaCycles'_arrow, ← (filtrationIncl K p).comm, ← Category.assoc,
-        hv]
-    rw [Iso.trans_hom, Iso.trans_hom, eIso_hom_rfl, eIso_hom_rfl, Category.id_comp,
-      Category.id_comp, pageComplex_d K.X F 0 (pq := (p, q)) (pq' := (p, q + 1))
-        (Prod.ext (by simp) (by simp)),
-      ← cancel_epi (cokernel.π (den K.X F 0 p (p + q))), ← Category.assoc, π_comp_pageMap',
-      Category.assoc, he p (p + (q + 1)) _ (hv p (p + (q + 1))), ← Category.assoc, hstep,
-      Category.assoc, ← (FilteredObject.grMapπ (FilteredObject.succHom p) K).comm, ← Category.assoc,
-      ← he p (p + q) _ (hv p (p + q)), Category.assoc]
-  refine ⟨fun p q n hn => eIso K.X F hanti 0 p q n le_rfl hn ≪≫ e p n,
-    fun p q n hn u hu => by rw [Iso.trans_hom, Iso.inv_hom_id_assoc]; exact he p n u hu,
-    fun p q n hn => key p q n (q + 1) (n + 1) hn (by omega) rfl, fun p q n hn => ⟨?_⟩⟩
-  -- `E_1^{p, q} = H(E_0)^{p, q} = H^n(gr^p K^•)`
+  have key := zeroPage_d_comp_pageXIso_hom K F hF hanti e he
+  refine ⟨fun p q n hn ↦ pageXIso K.X F hanti 0 p q n le_rfl hn ≪≫ e p n,
+    fun p q n hn u hu ↦ by rw [Iso.trans_hom, Iso.inv_hom_id_assoc]; exact he p n u hu,
+    fun p q n hn ↦ key p q n (q + 1) (n + 1) hn (by lia) rfl, fun p q n hn ↦ ⟨?_⟩⟩
   have hsc : ((spectralSequence K.X F hanti).page 0 le_rfl).sc' (p, q - 1) (p, q) (p, q + 1) ≅
       ((FilteredObject.gr p).obj K).sc' (n - 1) n (n + 1) :=
     ShortComplex.isoMk
-      (eIso K.X F hanti 0 p (q - 1) (n - 1) le_rfl (by omega) ≪≫ e p (n - 1))
-      (eIso K.X F hanti 0 p q n le_rfl hn ≪≫ e p n)
-      (eIso K.X F hanti 0 p (q + 1) (n + 1) le_rfl (by omega) ≪≫ e p (n + 1))
-      (key p (q - 1) (n - 1) q n (by omega) hn (by omega)).symm
-      (key p q n (q + 1) (n + 1) hn (by omega) rfl).symm
+      (pageXIso K.X F hanti 0 p (q - 1) (n - 1) le_rfl (by lia) ≪≫ e p (n - 1))
+      (pageXIso K.X F hanti 0 p q n le_rfl hn ≪≫ e p n)
+      (pageXIso K.X F hanti 0 p (q + 1) (n + 1) le_rfl (by lia) ≪≫ e p (n + 1))
+      (key p (q - 1) (n - 1) q n (by lia) hn (by lia)).symm
+      (key p q n (q + 1) (n + 1) hn (by lia) rfl).symm
   exact ((spectralSequence K.X F hanti).iso 0 1 (p, q)).symm ≪≫
     ((spectralSequence K.X F hanti).page 0 le_rfl).homologyIsoSc' (p, q - 1) (p, q) (p, q + 1)
       (ComplexShape.prev_eq' _ (by simp [ComplexShape.up'_Rel]))
@@ -344,9 +337,9 @@ section HomologyControl
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- A subcomplex which injects on cohomology contains every ambient boundary lying in it.
-Only injectivity in degree `n`, not a degreewise support bound, is needed. -/
-public lemma image_d_eq_inf_of_mono_homologyMap {L X : CochainComplex C ℤ}
+/-- If a subcomplex `L` of `X` injects on `H^n`, then `d(L^{n-1})` is the intersection of the
+boundaries of `X` with `L^n`. -/
+lemma image_d_eq_inf_of_mono_homologyMap {L X : CochainComplex C ℤ}
     (f : L ⟶ X) [Mono f] (n : ℤ) [Mono (HomologicalComplex.homologyMap f n)] :
     (Subobject.exists (X.d (n - 1) n)).obj (Subobject.mk (f.f (n - 1))) =
       imageSubobject (X.d (n - 1) n) ⊓ Subobject.mk (f.f n) := by
@@ -359,27 +352,26 @@ public lemma image_d_eq_inf_of_mono_homologyMap {L X : CochainComplex C ℤ}
     exact le_inf (imageSubobject_comp_le _ _) (by
       rw [f.comm]; exact (imageSubobject_comp_le _ _).trans (by rw [imageSubobject_mono]))
   · let V := imageSubobject (X.d (n - 1) n) ⊓ Subobject.mk (f.f n)
-    obtain ⟨l, hl, hlπ⟩ := exists_liftCycles_comp_homologyπ_eq_zero
+    obtain ⟨l, hl, hlπ⟩ := CochainComplex.exists_comp_iCycles_eq_arrow_of_le_imageSubobject
       (X := X) (D := V) inf_le_left
-    obtain ⟨l', hl'⟩ := exists_liftCycles f n l (by
+    obtain ⟨l', hl'⟩ := CochainComplex.exists_comp_cyclesMap_eq f n l (by
       rw [hl]; exact Subobject.inf_arrow_factors_right _ _)
     have hz : l' ≫ L.homologyπ n = 0 := by
       rw [← cancel_mono (HomologicalComplex.homologyMap f n), zero_comp, Category.assoc,
         HomologicalComplex.homologyπ_naturality, ← Category.assoc, hl', hlπ]
-    have hb := exists_factors (L.iCycles n) (kernelSubobject_factors _ _ hz)
-    rw [exists_iCycles_kernelSubobject_homologyπ] at hb
+    have hb := Subobject.exists_factors (L.iCycles n) (kernelSubobject_factors _ _ hz)
+    rw [CochainComplex.exists_iCycles_kernelSubobject_homologyπ] at hb
     refine Subobject.le_of_factors ?_
-    have hh := exists_factors (f.f n) hb
+    have hh := Subobject.exists_factors (f.f n) hb
     rwa [Category.assoc, ← HomologicalComplex.cyclesMap_i, ← Category.assoc, hl', hl] at hh
 
-/-- Injectivity on cohomology in the next degree allows an approximate cycle to be corrected
-by a term of the subcomplex. -/
-public lemma pullback_eq_sup_kernel_of_mono_homologyMap {L X : CochainComplex C ℤ}
+/-- If a subcomplex `L` of `X` injects on `H^{n+1}`, then `d⁻¹(L^{n+1}) = L^n + Ker(d)`. -/
+lemma pullback_eq_sup_kernel_of_mono_homologyMap {L X : CochainComplex C ℤ}
     (f : L ⟶ X) [Mono f] (n : ℤ) [Mono (HomologicalComplex.homologyMap f (n + 1))] :
     (Subobject.pullback (X.d n (n + 1))).obj (Subobject.mk (f.f (n + 1))) =
       Subobject.mk (f.f n) ⊔ kernelSubobject (X.d n (n + 1)) := by
   have hb := image_d_eq_inf_of_mono_homologyMap f (n + 1)
-  rw [show n + 1 - 1 = n by omega] at hb
+  rw [show n + 1 - 1 = n by lia] at hb
   refine le_antisymm ?_ (sup_le ?_ ?_)
   · have hh : (Subobject.exists (X.d n (n + 1))).obj
         ((Subobject.pullback (X.d n (n + 1))).obj (Subobject.mk (f.f (n + 1)))) ≤
@@ -392,9 +384,9 @@ public lemma pullback_eq_sup_kernel_of_mono_homologyMap {L X : CochainComplex C 
   · rw [← Subobject.pullback_bot]
     exact (Subobject.pullback _).monotone bot_le
 
-/-- Surjectivity on cohomology says that every ambient cycle is a cycle of the subcomplex
-modulo an ambient boundary. The inclusion need not be a monomorphism for this assertion. -/
-public lemma kernel_le_sup_image_of_epi_homologyMap {L X : CochainComplex C ℤ}
+/-- If `L ⟶ X` is surjective on `H^n`, then every cycle of `X` is the sum of an element of the
+image of `L^n` and a boundary. -/
+lemma kernel_le_sup_image_of_epi_homologyMap {L X : CochainComplex C ℤ}
     (f : L ⟶ X) (n : ℤ) [Epi (HomologicalComplex.homologyMap f n)] :
     kernelSubobject (X.d n (n + 1)) ≤
       imageSubobject (f.f n) ⊔ imageSubobject (X.d (n - 1) n) := by
@@ -408,9 +400,9 @@ public lemma kernel_le_sup_image_of_epi_homologyMap {L X : CochainComplex C ℤ}
     (Subobject.sup_factors_of_factors_left (imageSubobject_factors_comp_self _ _))
     (Subobject.sup_factors_of_factors_right (imageSubobject_factors_comp_self _ _))
 
-/-- The cycle numerator for the quotient by a subcomplex is a boundary when its inclusion
-surjects on `H^n` and injects on `H^(n+1)`. -/
-public lemma pullback_le_sup_image_of_epi_of_mono_homologyMap {L X : CochainComplex C ℤ}
+/-- If a subcomplex `L` of `X` is surjective on `H^n` and injective on `H^{n+1}`, then
+`d⁻¹(L^{n+1}) ≤ L^n + Im(d)`. -/
+lemma pullback_le_sup_image_of_epi_of_mono_homologyMap {L X : CochainComplex C ℤ}
     (f : L ⟶ X) [Mono f] (n : ℤ) [Epi (HomologicalComplex.homologyMap f n)]
     [Mono (HomologicalComplex.homologyMap f (n + 1))] :
     (Subobject.pullback (X.d n (n + 1))).obj (Subobject.mk (f.f (n + 1))) ≤
@@ -430,15 +422,15 @@ variable {A : Type u} [Category.{v} A] [Abelian A]
 
 include hF
 
-/-- A finite cycle numerator has already stabilized once the deeper inclusion is injective on
-cohomology in the next degree. This includes every acyclic deeper step. -/
-public lemma cycles_sup_eq_of_mono_homologyMap (p s n : ℤ) (hps : p + 1 ≤ s)
+/-- If `F^s K` injects on `H^{n+1}`, then
+`F^p K^n ∩ d⁻¹(F^s K^{n+1}) + F^{p+1} K^n = Ker(d) ∩ F^p K^n + F^{p+1} K^n` for `s > p`. -/
+lemma cycles_sup_eq_of_mono_homologyMap (p s n : ℤ) (hps : p + 1 ≤ s)
     [Mono (HomologicalComplex.homologyMap (K.filtration.ι.app (op s)) (n + 1))] :
     F p n ⊓ (Subobject.pullback (K.X.d n (n + 1))).obj (F s (n + 1)) ⊔ F (p + 1) n =
       kernelSubobject (K.X.d n (n + 1)) ⊓ F p n ⊔ F (p + 1) n := by
   rw [hF s (n + 1), pullback_eq_sup_kernel_of_mono_homologyMap, ← hF s n]
-  have hs := F_antitone K F hF hps n
-  have hp := F_antitone K F hF (show p ≤ p + 1 by omega) n
+  have hs := CochainComplex.Filtered.subobject_antitone K F hF hps n
+  have hp := CochainComplex.Filtered.subobject_antitone K F hF (show p ≤ p + 1 by lia) n
   apply le_antisymm
   · calc
       _ ≤ F p n ⊓ (F (p + 1) n ⊔ kernelSubobject (K.X.d n (n + 1))) ⊔ F (p + 1) n :=
@@ -448,37 +440,36 @@ public lemma cycles_sup_eq_of_mono_homologyMap (p s n : ℤ) (hps : p + 1 ≤ s)
       _ = _ := by simp [sup_comm]
   · exact sup_le_sup_right (le_inf inf_le_right (inf_le_left.trans le_sup_right)) _
 
-/-- A finite boundary numerator has already stabilized once an earlier inclusion is injective
-on cohomology in the same degree. -/
-public lemma boundaries_inf_eq_of_mono_homologyMap (p s n : ℤ) (hsp : s ≤ p)
+/-- If `F^s K` injects on `H^n`, then `F^p K^n ∩ d(F^s K^{n-1}) = Im(d) ∩ F^p K^n` for `s ≤ p`. -/
+lemma boundaries_inf_eq_of_mono_homologyMap (p s n : ℤ) (hsp : s ≤ p)
     [Mono (HomologicalComplex.homologyMap (K.filtration.ι.app (op s)) n)] :
     F p n ⊓ (Subobject.exists (K.X.d (n - 1) n)).obj (F s (n - 1)) =
       imageSubobject (K.X.d (n - 1) n) ⊓ F p n := by
   rw [hF s (n - 1), image_d_eq_inf_of_mono_homologyMap, ← hF s n]
   exact le_antisymm (le_inf (inf_le_right.trans inf_le_left) inf_le_left)
-    (le_inf inf_le_right (le_inf inf_le_left (inf_le_right.trans (F_antitone K F hF hsp n))))
+    (le_inf inf_le_right (le_inf inf_le_left (inf_le_right.trans
+      (CochainComplex.Filtered.subobject_antitone K F hF hsp n))))
 
-/-- Eventual vanishing of the homology of the filtration steps in degree `n + 1` supplies the
-stable-cycle greatest lower bound, without completeness or degreewise finiteness assumptions. -/
-public lemma isGLB_stableCycles_of_eventually_isZero (p n : ℤ)
+/-- If `H^{n+1}(F^s K) = 0` for all large `s`, then `Z_∞ = Ker(d) ∩ F^p K^n + F^{p+1} K^n`. -/
+lemma isGLB_stableCycles_of_eventually_isZero (p n : ℤ)
     (hzero : ∃ b : ℤ, ∀ s : ℤ, b ≤ s → IsZero ((K.filtration.obj (op s)).homology (n + 1))) :
     IsGLB (Set.range fun r : ℕ ↦
       F p n ⊓ (Subobject.pullback (K.X.d n (n + 1))).obj (F (p + r) (n + 1)) ⊔ F (p + 1) n)
       (kernelSubobject (K.X.d n (n + 1)) ⊓ F p n ⊔ F (p + 1) n) := by
   obtain ⟨b, hb⟩ := hzero
   let r := (max 1 (b - p)).toNat
-  have hr : p + 1 ≤ p + (r : ℤ) := by dsimp [r]; omega
+  have hr : p + 1 ≤ p + (r : ℤ) := by dsimp [r]; lia
   have : Mono (HomologicalComplex.homologyMap (K.filtration.ι.app (op (p + (r : ℤ))))
-      (n + 1)) := (hb _ (by dsimp [r]; omega)).mono _
+      (n + 1)) := (hb _ (by dsimp [r]; lia)).mono _
   refine IsLeast.isGLB ⟨⟨r, cycles_sup_eq_of_mono_homologyMap K F hF p _ n hr⟩, ?_⟩
   rintro _ ⟨i, rfl⟩
   refine sup_le_sup_right (le_inf inf_le_right (inf_le_left.trans ?_)) _
   rw [← Subobject.pullback_bot]
   exact (Subobject.pullback _).monotone bot_le
 
-/-- Eventual isomorphisms from filtration-step homology supply the stable-boundary least upper
-bound. Only their injectivity in degree `n` is used. -/
-public lemma isLUB_stableBoundaries_of_eventually_isIso (p n : ℤ)
+/-- If `H^n(F^s K) ⟶ H^n(K)` is an isomorphism for all small `s`, then
+`B_∞ = Im(d) ∩ F^p K^n + F^{p+1} K^n`. -/
+lemma isLUB_stableBoundaries_of_eventually_isIso (p n : ℤ)
     (hiso : ∃ a : ℤ, ∀ s : ℤ, s ≤ a →
       IsIso (HomologicalComplex.homologyMap (K.filtration.ι.app (op s)) n)) :
     IsLUB (Set.range fun r : ℕ ↦
@@ -487,94 +478,61 @@ public lemma isLUB_stableBoundaries_of_eventually_isIso (p n : ℤ)
   obtain ⟨a, ha⟩ := hiso
   let r := (p - a).toNat
   have : IsIso (HomologicalComplex.homologyMap (K.filtration.ι.app (op (p - (r : ℤ)))) n) :=
-    ha _ (by dsimp [r]; omega)
+    ha _ (by dsimp [r]; lia)
   refine IsGreatest.isLUB ⟨⟨r, ?_⟩, ?_⟩
   · dsimp only
-    rw [boundaries_inf_eq_of_mono_homologyMap K F hF p (p - (r : ℤ)) n (by omega)]
+    rw [boundaries_inf_eq_of_mono_homologyMap K F hF p (p - (r : ℤ)) n (by lia)]
   · rintro _ ⟨i, rfl⟩
     exact sup_le_sup_right
-      (le_inf (inf_le_right.trans (exists_le_imageSubobject _ _)) inf_le_left) _
+      (le_inf (inf_le_right.trans (Subobject.exists_le_imageSubobject _ _)) inf_le_left) _
 
-/-- The first-page numerator is a boundary if the adjacent filtration transition is
-surjective on `H^n` and injective on `H^(n+1)`. This is the local vanishing criterion used at
-both ends of an eventually controlled filtration. -/
-public lemma firstPage_cycles_le_boundaries (p n : ℤ)
+/-- If `F^{p+1} K ⟶ F^p K` is surjective on `H^n` and injective on `H^{n+1}`, then
+`Z_1^{p,q} ≤ D_1^{p,q}`. -/
+lemma firstPage_cycles_le_boundaries (p n : ℤ)
     (hepi : Epi (HomologicalComplex.homologyMap (K.filtration.diagram.map
       (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op) n))
     (hmono : Mono (HomologicalComplex.homologyMap (K.filtration.diagram.map
       (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op) (n + 1))) :
     F p n ⊓ (Subobject.pullback (K.X.d n (n + 1))).obj (F (p + 1) (n + 1)) ≤
       F (p + 1) n ⊔ (Subobject.exists (K.X.d (n - 1) n)).obj (F p (n - 1)) := by
-  let f := K.filtration.ι.app (op p)
+  let f : K.filtration.obj (op p) ⟶ K.X := K.filtration.ι.app (op p)
   let g := K.filtration.diagram.map
     (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op
   have hgf : g ≫ f = K.filtration.ι.app (op (p + 1)) := Filtration.diagram_map_comp_ι_app _ _
   have hgf' (i : ℤ) : g.f i ≫ f.f i = (K.filtration.ι.app (op (p + 1))).f i :=
-    congrArg (fun φ => HomologicalComplex.Hom.f φ i) hgf
+    congrArg (fun φ ↦ HomologicalComplex.Hom.f φ i) hgf
   let V := F p n ⊓ (Subobject.pullback (K.X.d n (n + 1))).obj (F (p + 1) (n + 1))
-  obtain ⟨x, hx⟩ := exists_comp_eq_of_factors_mk (f.f n)
-    (show (Subobject.mk (f.f n)).Factors V.arrow from by
+  obtain ⟨(x : (V : A) ⟶ (K.filtration.obj (op p)).X n), (hx : x ≫ f.f n = V.arrow)⟩ :=
+    (Subobject.mk_factors_iff (f.f n) V.arrow).1 (by
       rw [← hF p n]; exact Subobject.inf_arrow_factors_left _ _)
-  obtain ⟨y, hy⟩ := exists_comp_eq_of_factors_mk
-    ((K.filtration.ι.app (op (p + 1))).f (n + 1))
-    (show (Subobject.mk ((K.filtration.ι.app (op (p + 1))).f (n + 1))).Factors
-      (V.arrow ≫ K.X.d n (n + 1)) from by
-        rw [← hF]; exact (pullback_factors_iff _ _ _).mp (Subobject.inf_arrow_factors_right _ _))
+  obtain ⟨(y : (V : A) ⟶ (K.filtration.obj (op (p + 1))).X (n + 1)),
+      (hy : y ≫ (K.filtration.ι.app (op (p + 1))).f (n + 1) = V.arrow ≫ K.X.d n (n + 1))⟩ :=
+    (Subobject.mk_factors_iff _ (V.arrow ≫ K.X.d n (n + 1))).1 (by
+      rw [← hF]; exact (pullback_factors_iff _ _ _).mp (Subobject.inf_arrow_factors_right _ _))
   have hxy : y ≫ g.f (n + 1) = x ≫ (K.filtration.obj (op p)).d n (n + 1) := by
     rw [← cancel_mono (f.f (n + 1)), Category.assoc, hgf', hy, Category.assoc,
       ← f.comm, ← Category.assoc, hx]
-    rfl
-  have hh : ((Subobject.pullback ((K.filtration.obj (op p)).d n (n + 1))).obj
-      (Subobject.mk (g.f (n + 1)))).Factors x :=
-    (pullback_factors_iff _ _ _).mpr (mk_factors_of_fac _ hxy)
-  have hh' := Subobject.factors_of_le _
-    (pullback_le_sup_image_of_epi_of_mono_homologyMap g n) hh
-  have hh'' := exists_factors (f.f n) hh'
+  have hh := Subobject.factors_of_le _ (pullback_le_sup_image_of_epi_of_mono_homologyMap g n)
+    (show ((Subobject.pullback ((K.filtration.obj (op p)).d n (n + 1))).obj
+      (Subobject.mk (g.f (n + 1)))).Factors x from
+    (pullback_factors_iff _ _ _).mpr ⟨y, hxy⟩)
+  have hh' := Subobject.exists_factors (f.f n) hh
   rw [(Subobject.existsPullbackAdj (f.f n)).gc.l_sup,
     ← imageSubobject_mono (g.f n), ← Subobject.imageSubobject_comp_eq_exists, hgf',
-        imageSubobject_mono,
-    ← Subobject.imageSubobject_comp_eq_exists, ← f.comm, hx] at hh''
+    imageSubobject_mono, ← Subobject.imageSubobject_comp_eq_exists, ← f.comm, hx] at hh'
   refine Subobject.le_of_factors ?_
   rw [hF (p + 1) n, hF p (n - 1), Subobject.exists_mk_eq_imageSubobject]
-  exact hh''
+  exact hh'
 
 end EventualFiltration
 
-/-- A cycle lying in `F^pK^n` factors through any greatest lower bound `Z` of the stable cycles. -/
-private lemma factors_cycles_of_isGLB
-    {C : Type u} [Category.{v} C] [Abelian C]
-    (K : FilteredObject (CochainComplex C ℤ) ℤᵒᵖ) (p n : ℤ)
-    (F : ℤ → ∀ m : ℤ, Subobject (K.X.X m)) (A : Subobject (K.X.cycles n))
-    (Z : Subobject (K.X.X n))
-    (hA : A = (Subobject.pullback (K.X.iCycles n)).obj (F p n))
-    (hZ : IsGLB (Set.range fun r : ℕ =>
-      F p n ⊓ (Subobject.pullback (K.X.d n (n + 1))).obj (F (p + r) (n + 1)) ⊔ F (p + 1) n) Z) :
-    Z.Factors (A.arrow ≫ K.X.iCycles n) := by
-  have : Mono (A.arrow ≫ K.X.iCycles n) := mono_comp _ _
-  exact isGLB_factors_of_comp_eq_zero hZ (A.arrow ≫ K.X.iCycles n)
-    ((pullback_factors_iff (K.X.iCycles n) (F p n) A.arrow).1
-      (by rw [← hA]; exact Subobject.factors_self A))
-    (by rw [Category.assoc, K.X.iCycles_d, comp_zero])
-
-/-- **Stacks 012V.** Let `𝒜` be an abelian category, let `(K^•, F)` be a filtered complex of `𝒜`
-with degreewise filtration subobjects `F p n = F^p K^n`, and fix `p n : ℤ`; write `q = n - p`,
-`A = Ker(d^n) ∩ F^p K^n`, `N = Ker(d^n) ∩ F^p K^n + F^{p + 1}K^n` (the left-hand side of the
-inclusion (012S)), `D = Im(d^{n - 1}) ∩ F^p K^n + F^{p + 1}K^n` (the right-hand side of the
-inclusion (012T)), and `FH p' = F^{p'} H^n(K^•)` for the induced filtration on cohomology. Then:
-
-1. whenever `Z = Z_∞^{p, q}` and `B = B_∞^{p, q}` exist, the graded piece `gr^p H^n(K^•)` is the
-   whole of the limit `E_∞^{p, q} = Z/B` — that is, there is an isomorphism between them
-   compatible with the two canonical maps out of `A` — if and only if `Z = N` and `B = D`, i.e.
-   if and only if (012S) and (012T) are equalities;
-2. the induced filtration on `H^n(K^•)` is separated, `⋂_{p'} F^{p'} H^n(K^•) = 0`, if and only if
-   `⋂_{p'} (Ker(d^n) ∩ F^{p'}K^n + Im(d^{n - 1})) = Im(d^{n - 1})`, and it is exhaustive,
-   `⋃_{p'} F^{p'}H^n(K^•) = H^n(K^•)`, if and only if
-   `⋃_{p'} (Ker(d^n) ∩ F^{p'}K^n + Im(d^{n - 1})) = Ker(d^n)`.
-
-Weak convergence to `H^*(K^•)` is (1) for all `p, n`, and abutment is weak convergence together
-with (2) for all `n`. -/
+/-- Let `K` be a filtered complex. The quotient `Z_∞/B_∞` is `gr^p H^n(K)`, compatibly with the
+maps from `Ker(d) ∩ F^p K^n`, if and only if `Z_∞ = Ker(d) ∩ F^p K^n + F^{p+1} K^n` and
+`B_∞ = Im(d) ∩ F^p K^n + F^{p+1} K^n`. The filtration of `H^n(K)` is separated if and only if the
+subobjects `Ker(d) ∩ F^{p'} K^n + Im(d)` have the greatest lower bound `Im(d)`, and exhaustive if
+and only if they have the least upper bound `Ker(d)`. -/
 @[stacks 012V]
-public theorem exists_iso_stablePage_iff_and_isGLB_isLUB_inducedFiltration_iff
+theorem exists_iso_stablePage_iff_and_isGLB_isLUB_inducedFiltration_iff
     {C : Type u} [Category.{v} C] [Abelian C]
     (K : FilteredObject (CochainComplex C ℤ) ℤᵒᵖ) (p n : ℤ)
     (F : ℤ → ∀ m : ℤ, Subobject (K.X.X m))
@@ -588,9 +546,9 @@ public theorem exists_iso_stablePage_iff_and_isGLB_isLUB_inducedFiltration_iff
     (hFH : ∀ p' : ℤ, FH p' =
       Subobject.mk (image.ι (HomologicalComplex.homologyMap (K.filtration.ι.app (op p')) n))) :
     (∀ Z B : Subobject (K.X.X n),
-        IsGLB (Set.range fun r : ℕ =>
+        IsGLB (Set.range fun r : ℕ ↦
           F p n ⊓ (Subobject.pullback (K.X.d n (n + 1))).obj (F (p + r) (n + 1)) ⊔ F (p + 1) n) Z →
-        IsLUB (Set.range fun r : ℕ =>
+        IsLUB (Set.range fun r : ℕ ↦
           F p n ⊓ (Subobject.«exists» (K.X.d (n - 1) n)).obj (F (p - r) (n - 1)) ⊔
             F (p + 1) n) B →
         ∀ a : (A : C) ⟶ (Z : C), a ≫ Z.arrow = A.arrow ≫ K.X.iCycles n →
@@ -609,110 +567,24 @@ public theorem exists_iso_stablePage_iff_and_isGLB_isLUB_inducedFiltration_iff
                 (HomologicalComplex.homologyMap (K.filtration.ι.app (op p)) n))) ↔
           Z = N ∧ B = D)) ∧
       (IsGLB (Set.range FH) ⊥ ↔
-        IsGLB (Set.range fun p' : ℤ => kernelSubobject (K.X.d n (n + 1)) ⊓ F p' n ⊔
+        IsGLB (Set.range fun p' : ℤ ↦ kernelSubobject (K.X.d n (n + 1)) ⊓ F p' n ⊔
           imageSubobject (K.X.d (n - 1) n)) (imageSubobject (K.X.d (n - 1) n))) ∧
       (IsLUB (Set.range FH) ⊤ ↔
-        IsLUB (Set.range fun p' : ℤ => kernelSubobject (K.X.d n (n + 1)) ⊓ F p' n ⊔
+        IsLUB (Set.range fun p' : ℤ ↦ kernelSubobject (K.X.d n (n + 1)) ⊓ F p' n ⊔
           imageSubobject (K.X.d (n - 1) n)) (kernelSubobject (K.X.d n (n + 1)))) := by
   have hT : ∀ p' : ℤ, kernelSubobject (K.X.d n (n + 1)) ⊓ F p' n ⊔
       imageSubobject (K.X.d (n - 1) n) =
       (Subobject.exists (K.X.iCycles n)).obj
         ((Subobject.pullback (K.X.homologyπ n)).obj (FH p')) := by
     intro p'
-    rw [hFH p', sub_image_homologyMap K n F hF p']
-  refine ⟨fun Z B hZ hB a ha bb hbb =>
-      weakly_converges_iff K p n F hF A hA N D hN hD Z B hZ hB a ha bb hbb, ?_, ?_⟩
-  · rw [isGLB_bot_iff_isGLB_exists_kernelSubobject (K.X.iCycles n) (K.X.homologyπ n) FH _ hT,
-      exists_iCycles_kernelSubobject_homologyπ]
-  · rw [isLUB_top_iff_isLUB_mk (K.X.iCycles n) (K.X.homologyπ n) FH _ hT, mk_iCycles]
-
-/-! ### The comparison of [Stacks, Tag 012V], as data
-
-[Stacks, Tag 012Q] produces the two maps `a : A ⟶ Z_∞^{p, q}` and `b : A ⟶ F^pH^n(K^•)` out of
-`A = Ker(d^n) ∩ F^pK^n`, and [Stacks, Tag 012V] the comparison
-`e : E_∞^{p, q} ≅ gr^pH^n(K^•)` over them, all three by existence statements.  All three are in
-fact *unique*: `a` and `b` are pinned by monomorphisms, and `a ≫ cokernel.π` is an
-**epimorphism** onto `E_∞^{p, q} = Z_∞^{p, q}/B_∞^{p, q}` as soon as the inclusion (012S) is an
-equality, so a morphism out of `E_∞^{p, q}` is determined by its restriction along `A`.
-
-This section records the uniqueness and turns the existence statements into `def`s together with
-the equations characterising them.  That is what a *natural* comparison needs: two choices made
-at two objects of an ambient category are related by nothing, whereas two morphisms each
-uniquely determined by an equation are related by the naturality of the equations.  The
-`∃`-statements are kept, so nothing downstream changes.
--/
-
-section StableComparison
-
-variable {C : Type u} [Category.{v} C] [Abelian C]
-  (K : FilteredObject (CochainComplex C ℤ) ℤᵒᵖ) (p n : ℤ)
-  (F : ℤ → ∀ m : ℤ, Subobject (K.X.X m)) (A : Subobject (K.X.cycles n))
-  (Z B : Subobject (K.X.X n))
-
-/-! #### The two maps out of `A = Ker(d^n) ∩ F^pK^n` of [Stacks, Tag 012Q], as data -/
-
-/-- **A cycle of `K^•` lying in `F^pK^n` is a stable cycle**, the source's (012S): `A` factors
-through `Z_∞^{p, q}`.  This is the side condition of `CochainComplex.stableCyclesLift`. -/
-public lemma factors_stableCycles
-    (hA : A = (Subobject.pullback (K.X.iCycles n)).obj (F p n))
-    (hZ : IsGLB (Set.range fun r : ℕ =>
-      F p n ⊓ (Subobject.pullback (K.X.d n (n + 1))).obj (F (p + r) (n + 1)) ⊔ F (p + 1) n) Z) :
-    Z.Factors (A.arrow ≫ K.X.iCycles n) :=
-  factors_cycles_of_isGLB K p n F A Z hA hZ
-
-/-- **The map `A ⟶ Z_∞^{p, q}` of [Stacks, Tag 012Q], as data.** The inclusion of
-`A = Ker(d^n) ∩ F^pK^n` into the stable cycles, which exists because a cycle lying in `F^pK^n` is
-a stable cycle (`CochainComplex.factors_stableCycles`).  It is the unique morphism over `K^n`
-(`CochainComplex.stableCyclesLift_comp_arrow`, `CochainComplex.stableCyclesLift_unique`). -/
-noncomputable def stableCyclesLift
-    (hA : A = (Subobject.pullback (K.X.iCycles n)).obj (F p n))
-    (hZ : IsGLB (Set.range fun r : ℕ =>
-      F p n ⊓ (Subobject.pullback (K.X.d n (n + 1))).obj (F (p + r) (n + 1)) ⊔ F (p + 1) n) Z) :
-    (A : C) ⟶ (Z : C) :=
-  Z.factorThru (A.arrow ≫ K.X.iCycles n) (factors_stableCycles K p n F A Z hA hZ)
-
-/-- The equation characterising `CochainComplex.stableCyclesLift`: it lies over `K^n`. -/
-public lemma stableCyclesLift_comp_arrow
-    (hA : A = (Subobject.pullback (K.X.iCycles n)).obj (F p n))
-    (hZ : IsGLB (Set.range fun r : ℕ =>
-      F p n ⊓ (Subobject.pullback (K.X.d n (n + 1))).obj (F (p + r) (n + 1)) ⊔ F (p + 1) n) Z) :
-    stableCyclesLift K p n F A Z hA hZ ≫ Z.arrow = A.arrow ≫ K.X.iCycles n :=
-  Z.factorThru_arrow _ _
-
-/-- **The classes of the cycles of `K^•` lying in `F^pK^n` exhaust `F^pH^n(K^•)`.** The
-existence statement behind `CochainComplex.toImageHomologyMap`, specialised to the filtration of
-`K^•` from the degreewise subobjects `F`. -/
-public lemma exists_epi_comp_image_ι_homologyMap_filtration
-    (hF : ∀ p' m : ℤ, F p' m = Subobject.mk ((K.filtration.ι.app (op p')).f m))
-    (hA : A = (Subobject.pullback (K.X.iCycles n)).obj (F p n)) :
-    ∃ β : (A : C) ⟶ image (HomologicalComplex.homologyMap (K.filtration.ι.app (op p)) n),
-      Epi β ∧ β ≫ image.ι (HomologicalComplex.homologyMap (K.filtration.ι.app (op p)) n) =
-        A.arrow ≫ K.X.homologyπ n :=
-  exists_epi_comp_image_ι_homologyMap (X := K.X) (K.filtration.ι.app (op p)) n A (by rw [hA, hF])
-
-/-- **The map `A ⟶ F^pH^n(K^•)` of [Stacks, Tag 012Q], as data.** The classes of the cycles of
-`K^•` lying in `F^pK^n` exhaust `F^pH^n(K^•) = Im(H^n(F^pK^•) ⟶ H^n(K^•))`; this is the
-resulting epimorphism.  It is the unique morphism over `H^n(K^•)`
-(`CochainComplex.toImageHomologyMap_comp_image_ι`,
-`CochainComplex.toImageHomologyMap_unique`). -/
-noncomputable def toImageHomologyMap
-    (hF : ∀ p' m : ℤ, F p' m = Subobject.mk ((K.filtration.ι.app (op p')).f m))
-    (hA : A = (Subobject.pullback (K.X.iCycles n)).obj (F p n)) :
-    (A : C) ⟶ image (HomologicalComplex.homologyMap (K.filtration.ι.app (op p)) n) :=
-  (exists_epi_comp_image_ι_homologyMap_filtration K p n F A hF hA).choose
-
-/-- The equation characterising `CochainComplex.toImageHomologyMap`: it computes the class in
-`H^n(K^•)` of a cycle lying in `F^pK^n`. -/
-public lemma toImageHomologyMap_comp_image_ι
-    (hF : ∀ p' m : ℤ, F p' m = Subobject.mk ((K.filtration.ι.app (op p')).f m))
-    (hA : A = (Subobject.pullback (K.X.iCycles n)).obj (F p n)) :
-    toImageHomologyMap K p n F A hF hA ≫
-        image.ι (HomologicalComplex.homologyMap (K.filtration.ι.app (op p)) n) =
-      A.arrow ≫ K.X.homologyπ n :=
-  (exists_epi_comp_image_ι_homologyMap_filtration K p n F A hF hA).choose_spec.2
-
-end StableComparison
+    rw [hFH p', CochainComplex.exists_iCycles_pullback_homologyπ_image K n F hF p']
+  refine ⟨fun Z B hZ hB a ha bb hbb ↦
+      CochainComplex.exists_iso_gr_homology_iff K p n F hF A hA N D hN hD Z B hZ hB a ha bb hbb,
+      ?_, ?_⟩
+  · rw [Subobject.isGLB_bot_iff_isGLB_exists_kernelSubobject (K.X.iCycles n) (K.X.homologyπ n) FH _
+      hT,
+      CochainComplex.exists_iCycles_kernelSubobject_homologyπ]
+  · rw [Subobject.isLUB_top_iff_isLUB_mk (K.X.iCycles n) (K.X.homologyπ n) FH _ hT,
+      CochainComplex.mk_iCycles]
 
 end CochainComplex
-
-end

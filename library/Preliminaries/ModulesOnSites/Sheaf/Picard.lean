@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/Picard.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -17,68 +17,10 @@ public import Preliminaries.SheavesOfModules.PicardGroup.Basic
 /-!
 # The Picard group of a ringed site
 
-Let `O` be a sheaf of commutative rings on a site `(C, J)`. The *Picard group* of `O` is the
-abelian group of isomorphism classes of invertible sheaves of `O`-modules (Tag 01CS), with
-addition induced by the tensor product sheaf of Tag 01CA. This is the Picard group both of a
-ringed space (Tag 01CX) and of a ringed site (Tag 040C): the construction is carried out for an
-arbitrary site and sheaf of commutative rings, so the two tags are the same statement here.
-
-The construction has two halves. The categorical half is the commutative group structure on
-`Skeleton (DCAG.SheafOfModules.InvertibleModules O hO)`, the type of isomorphism classes of
-the full subcategory of invertible modules, `DCAG.SheafOfModules.picardSkeletonCommGroup`:
-multiplication is the tensor product sheaf, the unit is the structure sheaf, and the inverse is
-the `(-1)`st tensor power of Tag 01CU. The set-theoretic half is this file's contribution and
-is Tag 040B: the invertible modules are essentially small at `max u v w`, so that skeleton is
-`max u v w`-small and can be replaced by a type in `Type (max u v w)`.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.Picard.PicardGroupData`: a small type of isomorphism classes, identified
-  with that skeleton, carrying an abelian group structure whose addition is tensor product.
-* `DCAG.SheafOfModules.Picard.picardGroupData`: the canonical such datum.
-* `DCAG.SheafOfModules.Picard.PicardGroup`: the Picard group.
-* `DCAG.SheafOfModules.Picard.classOf`: the class of an invertible sheaf of modules.
-
-## Main results
-
-* `DCAG.SheafOfModules.Picard.exists_classOf_eq`: every element of the Picard group is the
-  class of an invertible sheaf of modules.
-* `DCAG.SheafOfModules.Picard.classOf_eq_classOf_iff`: two invertible sheaves of modules have
-  the same Picard class exactly when they are isomorphic.
-* `DCAG.SheafOfModules.Picard.classOf_tensor` is Tag 01CX: addition of Picard classes is the
-  tensor product sheaf.
-
-## Implementation notes
-
-*What is forced.* `Skeleton (DCAG.SheafOfModules.InvertibleModules O hO)` lives in the
-universe of the sheaves of `O`-modules, which is larger than `max u v w`; so the Picard group is
-taken to be a `max u v w`-small model of it, `Additive (Shrink (Skeleton …))`. The universe
-`max u v w` is forced by Tag 040B: `essentiallySmall_isInvertible` produces smallness at
-`max u v w` and no smaller, because its invariant is a family of submodules indexed by the
-arrows of the site.
-
-*What is chosen.* The group is taken multiplicatively from
-`DCAG.SheafOfModules.picardSkeletonCommGroup` on the skeleton and then transported to
-`Additive`, because the group axioms arrive there as the monoidal coherences, which read
-multiplicatively. Nothing downstream sees that choice: the content of this file is pinned by
-`classOf_eq_classOf_iff` and `classOf_tensor` together, which determine the group up to a unique
-isomorphism commuting with `classOf`.
-
-*Hypotheses.* Beyond the sheafification hypotheses `[HasWeakSheafify J AddCommGrpCat.{w}]` and
-`[J.WEqualsLocallyBijective AddCommGrpCat.{w}]`, which are already needed to form the tensor
-product sheaf, the slice-wise family `[∀ V : C, (J.over V).WEqualsLocallyBijective
-AddCommGrpCat.{w}]` is needed, and only for Tag 040B: the local embedding of an invertible module
-into a finite free module is extracted over the slice sites. It is the hereditary form of a
-hypothesis already present, and it is what `DCAG.SheafOfModules.essentiallySmall_isInvertible`
-asks for.
-
 ## References
 
 * [Stacks Project, Tag 01CX](https://stacks.math.columbia.edu/tag/01CX)
 * [Stacks Project, Tag 040C](https://stacks.math.columbia.edu/tag/040C)
-* [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
-* [Stacks Project, Tag 01CT](https://stacks.math.columbia.edu/tag/01CT)
-* [Stacks Project, Tag 040B](https://stacks.math.columbia.edu/tag/040B)
 -/
 
 @[expose] public section
@@ -95,8 +37,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
-/-- Data realizing the isomorphism classes of invertible sheaves of modules as a small abelian
-group whose addition is the tensor product sheaf. -/
+/-- A small abelian group of the isomorphism classes of invertible sheaves of modules, with the
+tensor product as addition. -/
 structure PicardGroupData where
   /-- A small type of isomorphism classes. -/
   carrier : Type (max (max u v) w)
@@ -121,9 +63,7 @@ structure PicardGroupData where
 
 variable [∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- The canonical small abelian group of isomorphism classes of invertible sheaves of modules:
-the skeleton of the category of invertible modules, shrunk to `Type (max u v w)` using Tag 040B
-and transported to additive notation. -/
+/-- The isomorphism classes of invertible sheaves of modules, as an abelian group. -/
 noncomputable def picardGroupData : PicardGroupData O hO := by
   let S := Skeleton (InvertibleModules O hO)
   let _ : CommGroup S := picardSkeletonCommGroup O hO
@@ -138,10 +78,10 @@ noncomputable def picardGroupData : PicardGroupData O hO := by
   refine
     { carrier := Additive (Shrink.{max (max u v) w} S)
       classEquiv :=
-        { toFun := fun s => Additive.ofMul (eShrink s)
-          invFun := fun s => eShrink.symm (Additive.toMul s)
-          left_inv := fun s => by simp
-          right_inv := fun s => by simp }
+        { toFun := fun s ↦ Additive.ofMul (eShrink s)
+          invFun := fun s ↦ eShrink.symm (Additive.toMul s)
+          left_inv := fun s ↦ by simp
+          right_inv := fun s ↦ by simp }
       addCommGroup := inferInstance
       classEquiv_tensor := ?_ }
   intro L N hL hN hLN
@@ -162,13 +102,6 @@ noncomputable def picardGroupData : PicardGroupData O hO := by
         rfl
     _ = eShrink (toSkeleton T) := congrArg eShrink (picardSkeletonMul_toSkeleton O hO A B)
 
-/- This carrier is `Type (max u v w)`, obtained from `Skeleton (InvertibleModules O hO)` by
-`Shrink`, which costs the essential smallness of Tag 040B and the extra instance
-`[∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]` above. It is therefore not
-the same object as `DCAG.SheafOfModules.PicardGroup`, whose carrier is the unshrunk
-`Additive (Skeleton (InvertibleModules O hO))` in `Type (max u v (w + 1))` and which needs
-neither input. Neither statement subsumes the other: stronger hypotheses here, smaller
-carrier. -/
 /-- The Picard group of `O`: the group of isomorphism classes of
 invertible sheaves of `O`-modules, as a small type. -/
 @[stacks 01CX "the Picard group",
@@ -177,13 +110,12 @@ invertible sheaves of `O`-modules, as a small type. -/
 noncomputable def PicardGroup : Type (max (max u v) w) :=
   (picardGroupData O hO).carrier
 
-/-- The abelian group structure on the Picard group; its addition is the tensor product sheaf,
-by `classOf_tensor`. -/
+/-- The Picard group is an abelian group. -/
 @[stacks 01CX "abelian group structure", stacks 040C "abelian group structure"]
 noncomputable instance instAddCommGroupPicardGroup : AddCommGroup (PicardGroup O hO) :=
   (picardGroupData O hO).addCommGroup
 
-/-- The class in the Picard group of an invertible sheaf of modules. -/
+/-- The class of an invertible sheaf of modules in the Picard group. -/
 @[stacks 040C "class of an invertible module", ega "IV 21.3.2" "cl(L)"]
 noncomputable abbrev classOf (L : SheafOfModules.{w}
   (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
@@ -191,7 +123,7 @@ noncomputable abbrev classOf (L : SheafOfModules.{w}
   (picardGroupData O hO).classEquiv (toSkeleton (C := InvertibleModules O hO) ⟨L, hL⟩)
 
 omit [∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- Every element of the Picard group is the class of an invertible sheaf of modules. -/
+/-- Each element of the Picard group is the class of an invertible sheaf of modules. -/
 theorem exists_classOf_eq (p : PicardGroup O hO) :
     ∃ (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
       (hL : IsInvertible O hO L), classOf O hO L hL = p := by
@@ -210,10 +142,10 @@ theorem classOf_eq_classOf_iff (L N : SheafOfModules.{w}
     classOf O hO L hL = classOf O hO N hN ↔ Nonempty (L ≅ N) := by
   change (picardGroupData O hO).classEquiv _ = (picardGroupData O hO).classEquiv _ ↔ _
   rw [Equiv.apply_eq_iff_eq, toSkeleton_eq_toSkeleton_iff]
-  exact ⟨fun ⟨e⟩ => ⟨(ObjectProperty.ι _).mapIso e⟩, fun ⟨e⟩ => ⟨ObjectProperty.isoMk _ e⟩⟩
+  exact ⟨fun ⟨e⟩ ↦ ⟨(ObjectProperty.ι _).mapIso e⟩, fun ⟨e⟩ ↦ ⟨ObjectProperty.isoMk _ e⟩⟩
 
 omit [∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- Addition in the Picard group is the tensor product sheaf. -/
+/-- The class of `L ⊗ N` is the sum of the classes. -/
 @[stacks 01CX "addition is tensor product", stacks 040C "addition is tensor product"]
 theorem classOf_tensor (L N : SheafOfModules.{w}
   (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
@@ -228,5 +160,3 @@ theorem classOf_tensor (L N : SheafOfModules.{w}
   (picardGroupData O hO).classEquiv_tensor L N hL hN hLN
 
 end DCAG.SheafOfModules.Picard
-
-end

@@ -2,28 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/ExistsKInjectiveResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Homology.DerivedCategory.KInjective
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.Injectives.KInjective.Enlargement
 public import Preliminaries.Injectives.KInjective.FunctorialResolution
 
 /-!
-# Existence of K-injective resolutions in a Grothendieck abelian category
-
-Every cochain complex in a Grothendieck abelian category admits a quasi-isomorphism into a
-K-injective complex. This is the existential shadow of the *functorial* resolution
-`DCAG.Injectives.kInjectiveResolutionInclusion`, and it is the shape in which the hypothesis
-is consumed: the pointwise criterion
-`Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective`
-(and its relatives) asks for a function producing, for each complex, *some* K-injective complex
-receiving a quasi-isomorphism from it, with no functoriality attached. Stating it once here
-keeps the several derived-functor developments that need it from each repeating the witness.
+# K-injective resolutions in a Grothendieck abelian category
 
 ## Main results
 
-* `DCAG.Cohomology.moduleExistsKInjectiveResolution`: every cochain complex in a Grothendieck
-  abelian category receives a quasi-isomorphism into a K-injective complex.
+* `DCAG.Cohomology.moduleExistsKInjectiveResolution`: every complex in a Grothendieck abelian
+  category has a quasi-isomorphism to a K-injective complex.
 
 ## References
 
@@ -36,8 +38,8 @@ open CategoryTheory
 
 namespace DCAG.Cohomology
 
-/-- Every cochain complex in a Grothendieck abelian category admits a quasi-isomorphism into a
-`K`-injective complex. -/
+/-- Every complex in a Grothendieck abelian category has a quasi-isomorphism to a K-injective
+complex. -/
 theorem moduleExistsKInjectiveResolution (A : Type*) [Category A] [Abelian A]
     [IsGrothendieckAbelian A] (K : CochainComplex A ℤ) :
     ∃ (I : CochainComplex A ℤ) (f : K ⟶ I), I.IsKInjective ∧ QuasiIso f :=

@@ -2,94 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/BlowupFinality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Divisors.Transform.InverseImageCentre
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjects
+public import SchemeTheory.PropertiesOfSchemes.LocalCohomology.CanonicalSectionsMap
+public import SchemeTheory.MorphismsOfSchemes.QuasiSeparated.LocalizedRestriction
+public import SchemeTheory.LocalCohomology.UniformCohomologyBound
+public import SchemeTheory.LocalCohomology.LowDegree
+public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.Quasicoherent.IdealPowerMultiple
+public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.AdicQuotientSystem
+public import SchemeTheory.AlgebraicAndFormalGeometry.AdicInverseSystem.Sections
+public import Preliminaries.SheavesOfModules.StalkExactness
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupCentreCartier
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupUniversalLift
-public import SchemeTheory.Descent.SurjectiveEtaleDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBridge
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FlatFieldCover
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv
+import SchemeTheory.Divisors.ReesSituationComparison
+public import SchemeTheory.Divisors.Transform.InverseImageCentre
 
 /-!
-# The blowup of an algebraic space is final among the objects making the centre Cartier
+# The universal property of the blowup of an algebraic space
 
-Let `S` be a scheme, let `X` be an algebraic space over `S` and let `Z ⊆ X` be a closed
-subspace.  Tag 085U says that the blowing up `b : X' ⟶ X` of `Z` in `X` is a final object of the
-category `𝒞` of those `Y ⟶ X` whose inverse image of `Z` is an effective Cartier divisor on `Y`.
-The membership half — that `b` is an object of `𝒞` — is
-`AlgebraicGeometry.Space.isEffectiveCartierDivisor_exceptionalDivisor'` in
-`library/AlgebraicSpaceTheory/DivisorsOnAlgebraicSpaces/Spaces/BlowupCentreCartier.lean`.  This file
-proves the
-**finality** half, that every object of `𝒞` admits a unique morphism to `b` over `X`, and
-assembles the two into the tag.
+Let `Z` be a closed subspace of an algebraic space `X`. The blowup of `X` in `Z` is final among the
+algebraic spaces over `X` on which the inverse image of `Z` is an effective Cartier divisor.
 
 ## Main results
 
-* `DCAG.Blowup.existsUnique_hom_relativeProj_reesSituation`: **the mapping-in property of the
-  relative `Proj` of the explicit Rees algebra sheaf of a scheme.**  Tag 0806 for the blowup of
-  a scheme, transported along the comparison of the three constructions of that blowup, in the
-  form of a unique lift over the base.
-* `AlgebraicGeometry.Space.existsUnique_hom_relativeProj_blowUpGlueingData`: the unique lift of
-  an étale scheme chart of `X` that factors through the presenting scheme of the presentation
-  the blowup is built from.  This is the previous statement read through the cartesian chart
-  square of the glueing datum.
-* `AlgebraicGeometry.Space.exists_adapted_chart`: every algebraic space over `X` has a
-  surjective étale scheme chart which maps to the presenting scheme compatibly with `X`.
-* `AlgebraicGeometry.Space.existsUnique_hom_blowUpAlong'`: **the finality half of Tag 085U.**
-  Every algebraic space over `X` on which the inverse image of `Z` is an effective Cartier
-  divisor admits exactly one morphism to the blowup over `X`.
-* `AlgebraicGeometry.Space.isBlowupAlong_blowUpAlongHom'`: **Tag 085U.** The blowing up
-  `b : X' ⟶ X` of `X` along `Z` is a final object of `𝒞`.
-
-## Implementation notes
-
-**Finality is inherited from the scheme level through the chart square, not reproved.**  The
-source proves finality by producing the classifying morphism from the mapping-in property of
-relative `Proj` and then arguing uniqueness from separatedness of `b` together with
-scheme-theoretic density of the complement of the exceptional divisor.  Neither input is needed
-here.  The blowup is `AlgebraicGeometry.Space.RelativeProjGlueingData.relativeProj` of the Rees
-glueing datum, and `AlgebraicGeometry.Space.RelativeProjGlueingData.isPullback_chart_toBase`
-says that `P_U = X' ×_X U` for the presenting scheme `U` of the presentation.  So for a scheme
-chart `V` of an algebraic space `Y` over `X` which comes with a morphism `w : V ⟶ U` over `X`,
-the morphisms `V ⟶ X'` over `X` correspond *bijectively* to the morphisms `V ⟶ P_U` over `w`,
-and those are classified — existence and uniqueness at once — by Tag 0806 for the scheme `U`.
-Uniqueness on such a chart is therefore the scheme-level uniqueness, which is where the
-separatedness and density arguments already live.
-
-**Why an arbitrary `Y` reduces to such a chart.**  The atlas of `Y` need not map to `U`, but
-`AlgebraicGeometry.Space.Presentation.toSpace` of `X` is relatively representable, so its base
-change along `h_{U₀} ⟶ Y ⟶ X` is a scheme `V` which is again a surjective étale chart of `Y`
-and which does map to `U`.  Its kernel pair `V ×_Y V` is a scheme because the diagonal of `Y`
-is representable, and the two composites `V ×_Y V ⇉ V ⟶ X'` agree by the uniqueness just
-described, applied on `V ×_Y V` with the morphism to `U` taken along *one* of the two
-projections — this is the point at which it matters that the uniqueness statement is about all
-lifts of a fixed morphism to `X`, not only about those compatible with a chosen factorisation
-through `U`.  Unique descent along the atlas,
-`AlgebraicGeometry.existsUnique_desc_of_surjective_etale_atlas`, then produces the morphism
-`Y ⟶ X'` and simultaneously makes it unique.
-
-**The two constructions of the blowup of a scheme.**  Tag 0806 is proved in the library for
-`AlgebraicGeometry.blowUp`, the relative `Proj` of the *chosen* Rees algebra datum, whereas the
-blowup of an algebraic space is glued from `DCAG.Blowup.reesSituation`, the situation of the
-*explicit* Rees algebra sheaf.  `DCAG.Blowup.reesSituationBlowUpIso` identifies the two over
-the base, and the unique-lift property transports along it.  It carries no divisor or density
-content.
+* `DCAG.Blowup.existsUnique_hom_relativeProj_reesSituation`: the universal property for schemes, for
+  the relative `Proj` of the Rees algebra.
+* `AlgebraicGeometry.Space.existsUnique_hom_blowUpAlong'`: the unique lift to the blowup of an
+  algebraic space.
+* `AlgebraicGeometry.Space.isBlowupAlong_blowUpAlongHom'`: the blowup has its universal property.
 
 ## References
 
 * [Stacks Project, Tag 085U](https://stacks.math.columbia.edu/tag/085U)
-* [Stacks Project, Tag 085Q](https://stacks.math.columbia.edu/tag/085Q)
-* [Stacks Project, Tag 084C](https://stacks.math.columbia.edu/tag/084C)
-* [Stacks Project, Tag 083C](https://stacks.math.columbia.edu/tag/083C)
-* [Stacks Project, Tag 0263](https://stacks.math.columbia.edu/tag/0263)
-* [Stacks Project, Tag 0262](https://stacks.math.columbia.edu/tag/0262)
 * [Stacks Project, Tag 0806](https://stacks.math.columbia.edu/tag/0806)
-* [Stacks Project, Tag 01OG](https://stacks.math.columbia.edu/tag/01OG)
 -/
 
 @[expose] public noncomputable section
@@ -102,25 +55,18 @@ namespace DCAG.Blowup
 
 variable {X : AlgebraicGeometry.Scheme.{u}} (I : X.IdealSheafData)
 
-/-- **The mapping-in property of the relative `Proj` of the Rees algebra sheaf, Tag 0806.**  Let
-`I` be a quasi-coherent ideal sheaf on a scheme `X` and let `q : W ⟶ X` be a morphism along
-which `I` pulls back to an effective Cartier divisor.  Then there is exactly one morphism from
-`W` to the relative `Proj` of `DCAG.Blowup.reesSituation I` over `X`.
-
-This is Tag 0806 for `AlgebraicGeometry.blowUp`, in the unique-lift form
-`AlgebraicGeometry.blowUpLift`, transported along `DCAG.Blowup.reesSituationBlowUpIso`.
-Unconditional. -/
+/-- Let `I` be a quasi-coherent sheaf of ideals on a scheme `X` and `q : W ⟶ X` a morphism along
+which the inverse image of `I` is an effective Cartier divisor. Then `q` factors uniquely through
+the relative `Proj` of the Rees algebra of `I`. -/
 theorem existsUnique_hom_relativeProj_reesSituation {W : AlgebraicGeometry.Scheme.{u}}
     (q : W ⟶ X) (hq : DCAG.Divisors.IsEffectiveCartierDivisor (I.comap q)) :
     ∃! g : W ⟶ (reesSituation I).relativeProj,
       g ≫ (reesSituation I).relativeProjToBase = q := by
   have he := reesSituationBlowUpIso_hom_blowUpToBase I
   refine ⟨AlgebraicGeometry.blowUpLift I q hq ≫ (reesSituationBlowUpIso I).inv, ?_,
-    fun g hg => ?_⟩
-  · dsimp only
-    rw [← he]
-    erw [Category.assoc, Iso.inv_hom_id_assoc]
-    exact AlgebraicGeometry.blowUpLift_comp I q hq
+    fun g hg ↦ ?_⟩
+  · exact (Category.assoc _ _ _).trans <|
+      (congrArg _ ((Iso.inv_comp_eq _).2 he.symm)).trans (AlgebraicGeometry.blowUpLift_comp I q hq)
   · rw [Iso.eq_comp_inv]
     refine AlgebraicGeometry.blowUpLift_unique I q hq _ ?_
     dsimp only at hg ⊢
@@ -135,61 +81,25 @@ open AlgebraicGeometry
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **A morphism of schemes over `S` is a morphism of the big fppf category over `S`.**  A
-morphism between the underlying schemes of two objects of the site which commutes with their
-structure morphisms to `S` is the image of a morphism of the site; see
-`AlgebraicGeometry.Space.toScheme_map_siteHomOfScheme`. -/
-def siteHomOfScheme {V W : BigFppfOver B S hS}
-    (h : (BigFppfOver.toScheme B S hS).obj V ⟶ (BigFppfOver.toScheme B S hS).obj W)
-    (hw : h ≫ B.inclusion.map W.hom = B.inclusion.map V.hom) : V ⟶ W :=
-  Over.homMk (ObjectProperty.homMk h) (ObjectProperty.hom_ext _ hw)
-
 variable {X : AlgebraicSpaces B S hS}
-  [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
   (Z : ClosedSubspaces B S hS X.obj) (P : Presentation B S hS X.obj X.property)
   (hcU : B.Contains (reesChartSituation (centreIdeal Z)
-      (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProj)
+      (definingIdealSheaf_isCartesianOnAffineCharts _ _ _ _ Z) P).relativeProj)
   (hcR : B.Contains (reesRelationSituation (centreIdeal Z)
-      (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProj)
+      (definingIdealSheaf_isCartesianOnAffineCharts _ _ _ _ Z) P).relativeProj)
   (hcRR : B.Contains (reesDoubleSituation (centreIdeal Z)
-      (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProj)
+      (definingIdealSheaf_isCartesianOnAffineCharts _ _ _ _ Z) P).relativeProj)
 
-omit [HasSheafify (BigFppfOver.topology B S hS) (Type u)] in
-/-- **The ideal sheaf of the inverse image of the centre on an object of the site over the
-presenting scheme.**  For a morphism `w : V ⟶ U` of the site into the presenting scheme of a
-presentation of `X`, the sheaf of ideals of the inverse image of the centre along
-`V ⟶ U ⟶ X` is the inverse image along `w` of the Rees chart ideal, the sheaf of ideals whose
-Rees algebra the blowup is the relative `Proj` of.
-
-This is `AlgebraicGeometry.Space.ker_rep_snd_eq_reesChartIdeal` together with the composition
-rule `AlgebraicGeometry.Space.schemeKer_snd_comp` for inverse images on charts. -/
-theorem ker_rep_snd_comp_presentation_toSpace {V : BigFppfOver B S hS} (w : V ⟶ P.U) :
-    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd (yoneda.map w ≫ P.toSpace))).ker =
-      (reesChartIdeal (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z) P).comap
-        ((BigFppfOver.toScheme B S hS).map w) :=
-  (schemeKer_snd_comp B S hS Z P.toSpace w).trans
-    (congrArg (fun J => J.comap ((BigFppfOver.toScheme B S hS).map w))
-      (ker_rep_snd_eq_reesChartIdeal B S hS X Z P))
-
-omit [HasSheafify (BigFppfOver.topology B S hS) (Type u)] in
-/-- **The Rees chart ideal pulls back to an effective Cartier divisor on a chart adapted to the
-presentation.**  Let `y : Y ⟶ X` be a morphism of algebraic spaces along which the centre `Z`
-pulls back to an effective Cartier divisor, let `a : h_V ⟶ Y` be an étale scheme chart of `Y`
-and let `w : V ⟶ U` be a morphism into the presenting scheme with `V ⟶ U ⟶ X` equal to
-`V ⟶ Y ⟶ X`.  Then the inverse image of the Rees chart ideal along `w` is an effective Cartier
-divisor on the scheme `V`.
-
-The chart condition of Tag 083C, available on *every* étale chart by
-`AlgebraicGeometry.Space.hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier`, is a
-condition on the ideal sheaf of the inverse image of the divisor by
-`AlgebraicGeometry.Space.isSchemeEffectiveCartierPullback_iff_ker`, and that ideal sheaf is
-computed by `AlgebraicGeometry.Space.ker_rep_snd_comp_presentation_toSpace`. -/
+/-- Let `y : Y ⟶ X` be a morphism along which the inverse image of `Z` is an effective Cartier
+divisor, `a : V ⟶ Y` an étale chart, and `w : V ⟶ U` a morphism to the presenting scheme over `X`.
+Then the inverse image of `𝓘_Z|_U` along `w` is an effective Cartier divisor on `V`. -/
 theorem isEffectiveCartierDivisor_comap_reesChartIdeal_of_chart {Y : AlgebraicSpaces B S hS}
     (y : Y ⟶ X) (hy : IsPullbackDefined B S hS y Z) {V : BigFppfOver B S hS} (w : V ⟶ P.U)
     (a : yoneda.obj V ⟶ Y.obj) (ha : IsEtale B S hS a)
     (hsq : yoneda.map w ≫ P.toSpace = a ≫ y.hom) :
     DCAG.Divisors.IsEffectiveCartierDivisor
-      ((reesChartIdeal (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z) P).comap
+      ((reesChartIdeal (centreIdeal Z)
+        (definingIdealSheaf_isCartesianOnAffineCharts _ _ _ _ Z) P).comap
         ((BigFppfOver.toScheme B S hS).map w)) := by
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd (yoneda.map w ≫ P.toSpace))) :=
@@ -207,20 +117,41 @@ theorem isEffectiveCartierDivisor_comap_reesChartIdeal_of_chart {Y : AlgebraicSp
     (Z.2.2.rep.snd (yoneda.map w ≫ P.toSpace)) hj).1 (hpull V a ha)
   rwa [ker_rep_snd_comp_presentation_toSpace Z P w] at hker
 
-/-- **The unique lift of a chart adapted to the presentation.**  Let `w : V ⟶ U` be a morphism
-of the site into the presenting scheme of the presentation the blowup is built from, and suppose
-the inverse image of the Rees chart ideal along `w` is an effective Cartier divisor on the
-scheme `V`.  Then there is exactly one morphism from `h_V` to the blowup whose composite with
-the structure morphism of the blowup is `V ⟶ U ⟶ X`.
+/-- Let `w : V ⟶ U` be a morphism to the presenting scheme along which the inverse image of `𝓘_Z|_U`
+is an effective Cartier divisor. Then `w` factors uniquely through the chart of the blowup. -/
+private theorem existsUnique_hom_projChart {V : BigFppfOver B S hS} (w : V ⟶ P.U)
+    (hEC : DCAG.Divisors.IsEffectiveCartierDivisor
+      ((reesChartIdeal (centreIdeal Z)
+        (definingIdealSheaf_isCartesianOnAffineCharts _ _ _ _ Z) P).comap
+        ((BigFppfOver.toScheme B S hS).map w))) :
+    ∃! g : V ⟶ (blowUpGlueingData Z P hcU hcR hcRR).projChart,
+      g ≫ (blowUpGlueingData Z P hcU hcR hcRR).projChartHom = w := by
+  obtain ⟨gs, hgs, hgsu⟩ := DCAG.Blowup.existsUnique_hom_relativeProj_reesSituation _
+    ((BigFppfOver.toScheme B S hS).map w) hEC
+  have hwS : (BigFppfOver.toScheme B S hS).map w ≫ B.inclusion.map P.U.hom =
+      B.inclusion.map V.hom :=
+    (B.inclusion.map_comp w.left P.U.hom).symm.trans (congrArg B.inclusion.map (Over.w w))
+  have hgsS : gs ≫ B.inclusion.map (blowUpGlueingData Z P hcU hcR hcRR).projChart.hom =
+      B.inclusion.map V.hom :=
+    (Category.assoc gs ((reesChartSituation (centreIdeal Z)
+        (definingIdealSheaf_isCartesianOnAffineCharts _ _ _ _ Z) P).relativeProjToBase)
+        (B.inclusion.map P.U.hom)).symm.trans
+      ((congrArg (· ≫ B.inclusion.map P.U.hom) hgs).trans hwS)
+  obtain ⟨ws, rfl⟩ := BigFppfOver.exists_hom_of_comp_eq B S hS (X := V)
+    (Y := (blowUpGlueingData Z P hcU hcR hcRR).projChart) gs hgsS
+  refine ⟨ws, BigFppfOver.map_toScheme_injective B S hS ?_,
+    fun g hg ↦ BigFppfOver.map_toScheme_injective B S hS (hgsu _ ?_)⟩
+  · exact ((BigFppfOver.toScheme B S hS).map_comp _ _).trans hgs
+  · exact ((BigFppfOver.toScheme B S hS).map_comp _ _).symm.trans
+      (congrArg (BigFppfOver.toScheme B S hS).map hg)
 
-The chart square `AlgebraicGeometry.Space.RelativeProjGlueingData.isPullback_chart_toBase`
-exhibits `P_U` as `X' ×_X U`, so such morphisms correspond to morphisms `V ⟶ P_U` over `w`;
-Yoneda identifies those with morphisms of the site, the forgetful functor to schemes with
-morphisms of schemes over `U`, and
-`DCAG.Blowup.existsUnique_hom_relativeProj_reesSituation` classifies those. -/
+/-- Let `w : V ⟶ U` be a morphism to the presenting scheme along which the inverse image of `𝓘_Z|_U`
+is an effective Cartier divisor. Then `V ⟶ U ⟶ X` factors uniquely through the blowup of `X` in
+`Z`. -/
 theorem existsUnique_hom_relativeProj_blowUpGlueingData {V : BigFppfOver B S hS} (w : V ⟶ P.U)
     (hEC : DCAG.Divisors.IsEffectiveCartierDivisor
-      ((reesChartIdeal (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z) P).comap
+      ((reesChartIdeal (centreIdeal Z)
+        (definingIdealSheaf_isCartesianOnAffineCharts _ _ _ _ Z) P).comap
         ((BigFppfOver.toScheme B S hS).map w))) :
     ∃! l : yoneda.obj V ⟶ (blowUpGlueingData Z P hcU hcR hcRR).relativeProj,
       l ≫ (blowUpGlueingData Z P hcU hcR hcRR).toBase = yoneda.map w ≫ P.toSpace := by
@@ -228,85 +159,20 @@ theorem existsUnique_hom_relativeProj_blowUpGlueingData {V : BigFppfOver B S hS}
       (yoneda.map (blowUpGlueingData Z P hcU hcR hcRR).projChartHom)
       (blowUpGlueingData Z P hcU hcR hcRR).toBase P.toSpace :=
     (blowUpGlueingData Z P hcU hcR hcRR).isPullback_chart_toBase
-  have hπ : (BigFppfOver.toScheme B S hS).map
-      (blowUpGlueingData Z P hcU hcR hcRR).projChartHom =
-      (reesChartSituation (centreIdeal Z)
-        (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProjToBase := rfl
-  obtain ⟨gs, hgs, hgsu⟩ :=
-    DCAG.Blowup.existsUnique_hom_relativeProj_reesSituation
-      (reesChartIdeal (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z) P)
-      ((BigFppfOver.toScheme B S hS).map w) hEC
-  have hwS : (BigFppfOver.toScheme B S hS).map w ≫ B.inclusion.map P.U.hom =
-      B.inclusion.map V.hom :=
-    (B.inclusion.map_comp w.left P.U.hom).symm.trans (congrArg B.inclusion.map (Over.w w))
-  have hgsS : gs ≫ B.inclusion.map (blowUpGlueingData Z P hcU hcR hcRR).projChart.hom =
-      B.inclusion.map V.hom :=
-    (Category.assoc gs ((reesChartSituation (centreIdeal Z)
-        (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProjToBase)
-        (B.inclusion.map P.U.hom)).symm.trans
-      ((congrArg (fun k => k ≫ B.inclusion.map P.U.hom) hgs).trans hwS)
-  obtain ⟨ws, hwsg⟩ :
-      ∃ ws : V ⟶ (blowUpGlueingData Z P hcU hcR hcRR).projChart,
-        (BigFppfOver.toScheme B S hS).map ws = gs :=
-    ⟨siteHomOfScheme gs hgsS, rfl⟩
-  have hwsπ : ws ≫ (blowUpGlueingData Z P hcU hcR hcRR).projChartHom = w := by
-    refine BigFppfOver.map_toScheme_injective B S hS ?_
-    change (BigFppfOver.toScheme B S hS).map
-      (ws ≫ (blowUpGlueingData Z P hcU hcR hcRR).projChartHom) =
-      (BigFppfOver.toScheme B S hS).map w
-    rw [Functor.map_comp, hwsg, hπ]
-    exact hgs
-  have hws2 : yoneda.map ws ≫
-      yoneda.map (blowUpGlueingData Z P hcU hcR hcRR).projChartHom = yoneda.map w :=
-    (yoneda.map_comp ws (blowUpGlueingData Z P hcU hcR hcRR).projChartHom).symm.trans
-      (congrArg yoneda.map hwsπ)
-  have hmain : (yoneda.map ws ≫ (blowUpGlueingData Z P hcU hcR hcRR).chart) ≫
-      (blowUpGlueingData Z P hcU hcR hcRR).toBase = yoneda.map w ≫ P.toSpace :=
-    (Category.assoc (yoneda.map ws) (blowUpGlueingData Z P hcU hcR hcRR).chart
-        (blowUpGlueingData Z P hcU hcR hcRR).toBase).trans
-      ((congrArg (fun k => yoneda.map ws ≫ k)
-          (blowUpGlueingData Z P hcU hcR hcRR).chart_comp_toBase).trans
-        ((Category.assoc (yoneda.map ws)
-              (yoneda.map (blowUpGlueingData Z P hcU hcR hcRR).projChartHom)
-              P.toSpace).symm.trans
-          (congrArg (fun k => k ≫ P.toSpace) hws2)))
-  have huniq : ∀ l : yoneda.obj V ⟶ (blowUpGlueingData Z P hcU hcR hcRR).relativeProj,
-      l ≫ (blowUpGlueingData Z P hcU hcR hcRR).toBase = yoneda.map w ≫ P.toSpace →
-        l = yoneda.map ws ≫ (blowUpGlueingData Z P hcU hcR hcRR).chart := by
-    intro l hl
-    obtain ⟨gt, hgtm⟩ : ∃ gt : V ⟶ (blowUpGlueingData Z P hcU hcR hcRR).projChart,
-        yoneda.map gt = hpb.lift l (yoneda.map w) hl :=
-      ⟨yoneda.preimage _, yoneda.map_preimage _⟩
-    have hgtπ : gt ≫ (blowUpGlueingData Z P hcU hcR hcRR).projChartHom = w := by
-      refine yoneda.map_injective ?_
-      rw [Functor.map_comp, hgtm]
+  obtain ⟨g, hg, hgu⟩ := existsUnique_hom_projChart Z P hcU hcR hcRR w hEC
+  refine ⟨yoneda.map g ≫ (blowUpGlueingData Z P hcU hcR hcRR).chart, ?_, fun l hl ↦ ?_⟩
+  · exact (Category.assoc _ _ _).trans <| (congrArg _ hpb.w).trans <|
+      (Category.assoc _ _ _).symm.trans <| congrArg (· ≫ P.toSpace) <|
+        (yoneda.map_comp _ _).symm.trans (congrArg yoneda.map hg)
+  · have hlift : yoneda.preimage (hpb.lift l (yoneda.map w) hl) = g := by
+      refine hgu _ (yoneda.map_injective ?_)
+      rw [Functor.map_comp, yoneda.map_preimage]
       exact hpb.lift_snd l (yoneda.map w) hl
-    have hgtS : (BigFppfOver.toScheme B S hS).map gt ≫
-        (reesChartSituation (centreIdeal Z)
-          (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProjToBase =
-        (BigFppfOver.toScheme B S hS).map w :=
-      (congrArg (fun k => (BigFppfOver.toScheme B S hS).map gt ≫ k) hπ).symm.trans
-        ((((BigFppfOver.toScheme B S hS).map_comp gt
-            (blowUpGlueingData Z P hcU hcR hcRR).projChartHom).symm).trans
-          (congrArg (BigFppfOver.toScheme B S hS).map hgtπ))
-    have hgteq : gt = ws :=
-      BigFppfOver.map_toScheme_injective B S hS
-        ((hgsu _ hgtS).trans hwsg.symm)
-    refine Eq.trans (hpb.lift_fst l (yoneda.map w) hl).symm ?_
-    exact congrArg (fun k => k ≫ (blowUpGlueingData Z P hcU hcR hcRR).chart)
-      (hgtm.symm.trans (congrArg yoneda.map hgteq))
-  exact ⟨yoneda.map ws ≫ (blowUpGlueingData Z P hcU hcR hcRR).chart, hmain, huniq⟩
+    rw [← hlift, yoneda.map_preimage]
+    exact (hpb.lift_fst l (yoneda.map w) hl).symm
 
-omit [HasSheafify (BigFppfOver.topology B S hS) (Type u)] in
-/-- **Every algebraic space over `X` has a surjective étale scheme chart adapted to a
-presentation of `X`.**  For a morphism `y : Y ⟶ X` of algebraic spaces there are an object `V`
-of the site, a morphism `w : V ⟶ U` into the presenting scheme of the presentation and a
-surjective étale chart `a : h_V ⟶ Y` with `V ⟶ U ⟶ X` equal to `V ⟶ Y ⟶ X`.
-
-Take any atlas `h_{U₀} ⟶ Y` of `Y` and base change the atlas of the presentation along
-`h_{U₀} ⟶ Y ⟶ X`: the atlas of a presentation is relatively representable, so the base change
-is again an object of the site, and it is surjective and étale over `U₀` because those
-properties are tested after every representable base change. -/
+/-- Every algebraic space over `X` has a surjective étale chart by a scheme which maps to the scheme
+of a given étale presentation of `X`. -/
 theorem exists_adapted_chart {Y : AlgebraicSpaces B S hS} (y : Y ⟶ X) :
     ∃ (V : BigFppfOver B S hS) (w : V ⟶ P.U) (a : yoneda.obj V ⟶ Y.obj),
       (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :
@@ -344,17 +210,44 @@ theorem exists_adapted_chart {Y : AlgebraicSpaces B S hS} (y : Y ⟶ X) :
   · exact etale_comp_of_scheme B S hS _ f₀ hδe hf₀e
   · exact hsqV.w.trans (Category.assoc _ _ _).symm
 
-/-- **The finality half of Stacks 085U.**  Every algebraic space `Y` over `X` on which the
-inverse image of the centre `Z` is an effective Cartier divisor admits exactly one morphism to
-the blowup `X'` of `X` along `Z` commuting with the morphisms to `X`.
+/-- Let `p : F ⟶ G` be a morphism of sheaves, `y : Y ⟶ G` a morphism from an algebraic space, and
+`a` a surjective étale chart of `Y`. If `y` lifts uniquely through `p` on the chart, and lifts
+through `p` are unique on schemes étale over the chart, then `y` lifts uniquely through `p`. -/
+private theorem existsUnique_lift_of_surjective_etale {Y : AlgebraicSpaces B S hS}
+    {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F)
+    (hG : Presheaf.IsSheaf (BigFppfOver.topology B S hS) G) (p : F ⟶ G) (y : Y.obj ⟶ G)
+    {V : BigFppfOver B S hS} (a : yoneda.obj V ⟶ Y.obj)
+    (has : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} :
+      MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf a)
+    (hae : (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} :
+      MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf a)
+    (hV : ∃! l : yoneda.obj V ⟶ F, l ≫ p = a ≫ y)
+    (hW : ∀ {W : BigFppfOver B S hS} (k : W ⟶ V),
+      AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map k) →
+      ∀ l l' : yoneda.obj W ⟶ F, l ≫ p = yoneda.map k ≫ a ≫ y →
+        l' ≫ p = yoneda.map k ≫ a ≫ y → l = l') :
+    ∃! l : Y.obj ⟶ F, l ≫ p = y := by
+  obtain ⟨lV, hlV, hlVu⟩ := hV
+  have hrep : yoneda.relativelyRepresentable a :=
+    Functor.relativelyRepresentable.of_diag Y.property.diagonal_representable a
+  have hpb : IsPullback (yoneda.map (hrep.fst' a)) (yoneda.map (hrep.snd a)) a a :=
+    hrep.isPullback' a
+  have hw : yoneda.map (hrep.fst' a) ≫ a ≫ y = yoneda.map (hrep.snd a) ≫ a ≫ y := by
+    rw [← Category.assoc, hpb.w, Category.assoc]
+  have hk : yoneda.map (hrep.fst' a) ≫ lV = yoneda.map (hrep.snd a) ≫ lV :=
+    hW (hrep.fst' a) (hae.property a (yoneda.map (hrep.snd a)) (hrep.fst' a) hpb.flip) _ _
+      (by rw [Category.assoc, hlV]) (by rw [Category.assoc, hlV, hw])
+  obtain ⟨c, hc, hcu⟩ := AlgebraicGeometry.existsUnique_desc_of_surjective_etale_atlas
+    B S hS Y.property.isSheaf a hpb has hae hF lV hk
+  obtain ⟨_, _, hu⟩ := AlgebraicGeometry.existsUnique_desc_of_surjective_etale_atlas
+    B S hS Y.property.isSheaf a hpb has hae hG (a ≫ y) hw
+  have hcp : a ≫ c ≫ p = a ≫ y := by rw [← Category.assoc, hc, hlV]
+  refine ⟨c, (hu (c ≫ p) hcp).trans (hu y rfl).symm, fun l hl ↦ hcu l (hlVu _ ?_)⟩
+  exact (Category.assoc _ _ _).trans (congrArg (a ≫ ·) hl)
 
-The atlas of `Y` is replaced by the adapted chart of
-`AlgebraicGeometry.Space.exists_adapted_chart`, which is still a surjective étale scheme chart
-of `Y` and now maps to the presenting scheme; on it
-`AlgebraicGeometry.Space.existsUnique_hom_relativeProj_blowUpGlueingData` gives the lift and
-its uniqueness, the same uniqueness identifies the two restrictions of the lift to the kernel
-pair, and `AlgebraicGeometry.existsUnique_desc_of_surjective_etale_atlas` descends it to `Y`
-and makes it unique there. -/
+/-- A morphism `Y ⟶ X` along which the inverse image of `Z` is an effective Cartier divisor factors
+uniquely through the blowup of `X` in `Z`. -/
 theorem existsUnique_hom_blowUpAlong' {Y : AlgebraicSpaces B S hS} (y : Y ⟶ X)
     (hy : IsPullbackDefined B S hS y Z) :
     ∃! l : Y.obj ⟶ (blowUpGlueingData Z P hcU hcR hcRR).relativeProj,
@@ -363,85 +256,26 @@ theorem existsUnique_hom_blowUpAlong' {Y : AlgebraicSpaces B S hS} (y : Y ⟶ X)
       IsEtale B S hS a → yoneda.map w ≫ P.toSpace = a ≫ y.hom →
       ∃! l : yoneda.obj V ⟶ (blowUpGlueingData Z P hcU hcR hcRR).relativeProj,
         l ≫ (blowUpGlueingData Z P hcU hcR hcRR).toBase = yoneda.map w ≫ P.toSpace :=
-    fun w a ha hsq => existsUnique_hom_relativeProj_blowUpGlueingData Z P hcU hcR hcRR w
+    fun w a ha hsq ↦ existsUnique_hom_relativeProj_blowUpGlueingData Z P hcU hcR hcRR w
       (isEffectiveCartierDivisor_comap_reesChartIdeal_of_chart Z P y hy w a ha hsq)
   obtain ⟨V, w, a, has, hae, hsq⟩ := exists_adapted_chart P y
-  obtain ⟨lV, hlV, hlVu⟩ := hlift w a (isEtale_of_presheaf_etale B S hS hae) hsq
-  have hrepa : yoneda.relativelyRepresentable a :=
-    Functor.relativelyRepresentable.of_diag Y.property.diagonal_representable a
-  have hKpb : IsPullback (yoneda.map (hrepa.fst' a)) (yoneda.map (hrepa.snd a)) a a :=
-    hrepa.isPullback' a
-  have hk₁e : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (hrepa.fst' a)) :=
-    hae.property a (yoneda.map (hrepa.snd a)) (hrepa.fst' a) hKpb.flip
-  have hk₁a : (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} :
-      MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf
-      (yoneda.map (hrepa.fst' a) ≫ a) :=
-    etale_comp_of_scheme B S hS _ a hk₁e hae
-  have hsqK : yoneda.map (hrepa.fst' a ≫ w) ≫ P.toSpace =
-      (yoneda.map (hrepa.fst' a) ≫ a) ≫ y.hom := by
+  refine existsUnique_lift_of_surjective_etale
+    (blowUpGlueingData Z P hcU hcR hcRR).isAlgebraicSpace_relativeProj.isSheaf
+    X.property.isSheaf _ y.hom a has hae
+    (hsq ▸ hlift w a (isEtale_of_presheaf_etale B S hS hae) hsq) fun k hk l l' hl hl' ↦ ?_
+  have hsqk : yoneda.map (k ≫ w) ≫ P.toSpace = (yoneda.map k ≫ a) ≫ y.hom := by
     rw [Functor.map_comp, Category.assoc, Category.assoc, hsq]
-  obtain ⟨lK, hlK, hlKu⟩ := hlift (hrepa.fst' a ≫ w) (yoneda.map (hrepa.fst' a) ≫ a)
-    (isEtale_of_presheaf_etale B S hS hk₁a) hsqK
-  have hk : yoneda.map (hrepa.fst' a) ≫ lV = yoneda.map (hrepa.snd a) ≫ lV := by
-    have e₁ : (yoneda.map (hrepa.fst' a) ≫ lV) ≫
-        (blowUpGlueingData Z P hcU hcR hcRR).toBase =
-        yoneda.map (hrepa.fst' a ≫ w) ≫ P.toSpace := by
-      rw [Category.assoc, hlV, Functor.map_comp, Category.assoc]
-    have e₂ : (yoneda.map (hrepa.snd a) ≫ lV) ≫
-        (blowUpGlueingData Z P hcU hcR hcRR).toBase =
-        yoneda.map (hrepa.fst' a ≫ w) ≫ P.toSpace := by
-      rw [Category.assoc, hlV, Functor.map_comp, Category.assoc, hsq, ← Category.assoc,
-        ← Category.assoc, hKpb.w]
-    rw [hlKu _ e₁, hlKu _ e₂]
-  have hkb : yoneda.map (hrepa.fst' a) ≫ a ≫ y.hom =
-      yoneda.map (hrepa.snd a) ≫ a ≫ y.hom := by
-    rw [← Category.assoc, ← Category.assoc, hKpb.w]
-  obtain ⟨c, hc, hcu⟩ := AlgebraicGeometry.existsUnique_desc_of_surjective_etale_atlas
-    B S hS Y.property.isSheaf a hKpb has hae
-    (blowUpGlueingData Z P hcU hcR hcRR).isAlgebraicSpace_relativeProj.isSheaf lV hk
-  obtain ⟨b₀, hb₀, hbu⟩ := AlgebraicGeometry.existsUnique_desc_of_surjective_etale_atlas
-    B S hS Y.property.isSheaf a hKpb has hae X.property.isSheaf (a ≫ y.hom) hkb
-  have hmain : c ≫ (blowUpGlueingData Z P hcU hcR hcRR).toBase = y.hom := by
-    have hca : a ≫ c ≫ (blowUpGlueingData Z P hcU hcR hcRR).toBase = a ≫ y.hom := by
-      rw [← Category.assoc, hc, hlV, hsq]
-    rw [hbu (c ≫ (blowUpGlueingData Z P hcU hcR hcRR).toBase) hca, hbu y.hom rfl]
-  have huniq : ∀ l : Y.obj ⟶ (blowUpGlueingData Z P hcU hcR hcRR).relativeProj,
-      l ≫ (blowUpGlueingData Z P hcU hcR hcRR).toBase = y.hom → l = c := by
-    intro l hl
-    have hal : (a ≫ l) ≫ (blowUpGlueingData Z P hcU hcR hcRR).toBase =
-        yoneda.map w ≫ P.toSpace := by
-      rw [Category.assoc, hl, hsq]
-    exact hcu l (hlVu (a ≫ l) hal)
-  exact ⟨c, hmain, huniq⟩
+  have hka := isEtale_of_presheaf_etale B S hS (etale_comp_of_scheme B S hS k a hk hae)
+  rw [← Category.assoc, ← hsqk] at hl hl'
+  exact (hlift (k ≫ w) (yoneda.map k ≫ a) hka hsqk).unique hl hl'
 
-/-- **Stacks 085U.**  The blowing up `b : X' ⟶ X` of an algebraic space `X` along a closed
-subspace `Z ⊆ X` is a final object of the category `𝒞` of algebraic spaces over `X` on which the
-inverse image of `Z` is an effective Cartier divisor.
-
-Membership in `𝒞` is
-`AlgebraicGeometry.Space.isEffectiveCartierDivisor_exceptionalDivisor'` and finality is
-`AlgebraicGeometry.Space.existsUnique_hom_blowUpAlong'`; the two are assembled by
-`AlgebraicGeometry.Space.isBlowupAlong_of_existsUnique_lift`.  The hypotheses are exactly the
-data the construction of Tag 085Q itself takes — an étale presentation `P` of `X`, the universe
-choice `HasSheafify` for the quotient presheaf, and the three `B.Contains` side conditions on
-the relative `Proj`s which `AlgebraicGeometry.Space.relativeProjChartOfSituation` already asks
-for; nothing is assumed about `Z` beyond being a closed subspace, and in particular no
-separatedness or density input is used.
-
-This declaration alone carries Tag 085U.  Both halves are recovered from it by projection —
-membership as `AlgebraicGeometry.Space.IsBlowupAlong.isPullbackDefined`, which is
-`AlgebraicGeometry.Space.isEffectiveCartierDivisor_exceptionalDivisor'` up to unfolding
-`AlgebraicGeometry.Space.exceptionalDivisor'`, and finality as
-`AlgebraicGeometry.Space.IsBlowupAlong.existsUnique_lift`, which is
-`AlgebraicGeometry.Space.existsUnique_lift_blowUpAlongHom'` — so neither of those two is
-registered. -/
-@[stacks 085U "the blowup of an algebraic space along a closed subspace is a final object of \
-the category of those Y over X whose inverse image of the centre is an effective Cartier \
-divisor; both halves, membership and finality"]
+/-- The blowup of an algebraic space `X` in a closed subspace `Z` is final among the algebraic
+spaces over `X` on which the inverse image of `Z` is an effective Cartier divisor. -/
+@[stacks 085U]
 theorem isBlowupAlong_blowUpAlongHom' :
     IsBlowupAlong B S hS Z (blowUpAlongHom' Z P hcU hcR hcRR) := by
   refine isBlowupAlong_of_existsUnique_lift
-    (isEffectiveCartierDivisor_exceptionalDivisor' Z P hcU hcR hcRR) fun Y y hy => ?_
+    (isEffectiveCartierDivisor_exceptionalDivisor' Z P hcU hcR hcRR) fun Y y hy ↦ ?_
   obtain ⟨l, hl, hlu⟩ := existsUnique_hom_blowUpAlong' Z P hcU hcR hcRR y hy
   have h1 : (ObjectProperty.homMk l : Y ⟶ blowUpAlong' Z P hcU hcR hcRR) ≫
       blowUpAlongHom' Z P hcU hcR hcRR = y :=
@@ -451,7 +285,7 @@ theorem isBlowupAlong_blowUpAlongHom' :
         m = (ObjectProperty.homMk l : Y ⟶ blowUpAlong' Z P hcU hcR hcRR) := by
     intro m hm
     exact ObjectProperty.hom_ext _
-      (hlu m.hom (congrArg (fun k : Y ⟶ X => k.hom) hm))
+      (hlu m.hom (congrArg (fun k : Y ⟶ X ↦ k.hom) hm))
   exact ⟨ObjectProperty.homMk l, h1, h2⟩
 
 end AlgebraicGeometry.Space

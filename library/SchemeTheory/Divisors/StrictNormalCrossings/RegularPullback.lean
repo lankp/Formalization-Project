@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.StrictNormalCrossings.Defs
 public import SchemeTheory.MorphismsOfSchemes.Regular
 import Mathlib.RingTheory.KrullDimension.Regular
@@ -14,7 +15,7 @@ import Preliminaries.Tags.Attribute
 import SchemeTheory.AlgebraicCurves.ComplementaryCurve.IntersectionNodes
 import SchemeTheory.Divisors.StrictNormalCrossings.Component
 import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleBasics.NormalCrossings.Components
-import SchemeTheory.MorphismsOfSchemes.EtaleBasics.NormalCrossings.FlatPullback
+import SchemeTheory.MorphismsOfSchemes.NormalCrossings.FlatPullback
 import SchemeTheory.MorphismsOfSchemes.RegularCodimensionOne
 import SchemeTheory.PropertiesOfSchemes.Dimension
 import SchemeTheory.PropertiesOfSchemes.RegularCharacterization

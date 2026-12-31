@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineVanishingUnbounded.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTilde
 public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
@@ -17,107 +19,36 @@ public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFuncto
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTildeEquivalence
 public import Preliminaries.Injectives.DerivedCategory.DerivedLimit
+import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorPlusResolution
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Affine vanishing for an unbounded complex: the reduction, and the bounded below case
+# Derived global sections of an unbounded complex
 
-Let `X` be a scheme over a commutative ring `A` and let `K` be a cochain complex of
-`𝒪_X`-modules. There is a canonical comparison
-`AlgebraicGeometry.globalSectionsComplexComparison`
-$$ Q(\Gamma(X, K^\bullet)) \longrightarrow R\Gamma(X, Q(K^\bullet)) $$
-in `D(A)` from the complex of `A`-linear global sections to unbounded derived global sections,
-and the remaining content of the affine derived Spec–Γ equivalence (Stacks 06Z0) is that this
-comparison is invertible for every complex of the form `K = M̃^•`, the degreewise sheafification
-of a complex of `A`-modules. That is affine vanishing for an *unbounded* complex, Stacks 08D4
-with `N = 1`.
-
-Two things are proved here.
-
-**The reduction.** The comparison is invertible at `K` *exactly* when termwise global sections
-carries one K-injective resolution of `K` to a quasi-isomorphism, and this condition does not
-depend on the resolution chosen. So the statement becomes an elementary assertion about a single
-map of cochain complexes: for a quasi-isomorphism `s : K ⟶ I` with `I` K-injective, `Γ(X, s)`
-must again be a quasi-isomorphism. The mechanism is general and is proved for an arbitrary right
-derived functor along the quasi-isomorphisms: the structure map of such a functor is invertible
-at a K-injective complex (Stacks 070K), so the naturality square at `s` identifies invertibility
-of the structure map at `K` with invertibility of the image of `s`.
-
-**The bounded below case.** If `K` is bounded below and each `K^n` is right acyclic for
-`Γ(X, -)`, then the comparison *is* invertible. This is Leray's acyclicity lemma: by the
-reduction it suffices to see that `Γ(X, -)` inverts a quasi-isomorphism from `K` into a bounded
-below complex of injective `𝒪_X`-modules — which is K-injective (Mathlib's
-`CochainComplex.isKInjective_of_injective`) — and the class of `Γ(X, -)`-acyclic objects
-satisfies the hypotheses of Stacks 05T8, injective objects being acyclic and the acyclic objects
-being closed under the relevant extensions by Stacks 015D. This is the bounded input of the
-`E = R\lim \tau_{\geq -n}E` argument.
-
-Also recorded is Stacks 08U1 for `RΓ(X, -)`: derived global sections carries the derived limit of
-an `ℕᵒᵖ`-tower in `D(𝒪_X)` to a derived limit in `D(A)`. That is the other named input of the
-unbounded argument.
+Let `X` be a scheme over a commutative ring `A` and `K` a complex of `𝒪_X`-modules. The morphism
+`AlgebraicGeometry.globalSectionsComplexComparison` goes from the complex of global sections
+`Γ(X, K)` to the derived global sections `RΓ(X, K)` in `D(A)`.
 
 ## Main results
 
-* `DCAG.SmallDerivedCategory.isIso_rightDerivedUnit_app_quotient_iff` — the criterion for an
-  arbitrary right derived functor along the quasi-isomorphisms.
-* `AlgebraicGeometry.isIso_globalSectionsComplexComparison_iff` — the comparison
-  `Q(Γ(X, K)) ⟶ RΓ(X, Q(K))` is invertible iff `Γ(X, -)` carries a K-injective resolution of `K`
-  to a quasi-isomorphism.
-* `AlgebraicGeometry.isIso_globalSectionsComplexComparison_of_plus_of_rightAcyclic` — the
-  bounded below case.
-* `AlgebraicGeometry.isIso_globalSectionsComplexComparison_tilde_iff` and
-  `AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_unit_app_of_quasiIso` — the
-  reduction of unbounded affine vanishing, and of the derived Spec–Γ unit, to that elementary
-  condition on the complexes `M̃^•`.
-
-## Implementation notes
-
-The general criterion is stated for abstract abelian categories and instantiated afterwards, for
-the reason recorded in
-`library/Preliminaries/DerivedCategories/DerivedTildeEquivalence/DerivedAdjunction.lean`:
-`X.Modules` and
-`SheafOfModules X.ringCatSheaf` are definitionally equal but carry separately declared
-`Preadditive` instances that instance search does not cross.
-
-The two derived categories are taken at free `[HasDerivedCategory.{w₁} X.Modules]` and
-`[HasDerivedCategory.{w₂} (ModuleCat.{u} A)]` binders, with independent morphism universes; see
-the implementation notes of `library/Preliminaries/DerivedCategories/DerivedGlobalSections.lean`.
-The
-default a consumer gets, from `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` and
-`ModuleCat.hasDerivedCategory`, is the locally small model.
-
-Limit preservation by `AlgebraicGeometry.globalSectionsOver` is assembled from its two factors by
-an explicit application of `CategoryTheory.Limits.comp_preservesFiniteLimits` rather than by
-instance search. Search does find each factor separately — the sheaf-sections functor by
-`SheafOfModules.Finite.evaluationPreservesFiniteLimits` and restriction of scalars from its left
-adjoint — but it does not find the one for restriction of scalars in the position where the
-composite puts it, so the two factors are supplied by name.
-
-No `@[stacks 08D4]` attribute appears *below*, and none is needed: that tag's covering set is
-complete elsewhere, at `AlgebraicGeometry.isIso_homologyFunctor_map_rightDerivedFunctor_truncLEι`
-and `AlgebraicGeometry.isGE_rightDerivedFunctor_obj` in
-`library/Preliminaries/DerivedCategories/Duality/AffineVanishing/DerivedBounds.lean`, and at
-`AlgebraicGeometry.isIso_homologyFunctor_map_rightDerivedFunctor_truncGEπ_of_isZero` and
-`AlgebraicGeometry.isLE_rightDerivedFunctor_obj_of_isZero` in
-`library/Preliminaries/DerivedCategories/Duality/DerivedAmplitude/UpperBounds.lean`. What this file
-proves
-is a *reduction* of the affine case to an elementary condition on the complexes `M̃^•`, which is
-not one of the tag's clauses. Nor is `@[stacks 015E]` placed on the bounded
-below case: Leray's acyclicity lemma is already carried by
-`CategoryTheory.Functor.isIso_ι_app_of_computesRightDerived_single_of_isRightDerivedValueAt`,
-whose enough injectives case is
-`CategoryTheory.Functor.isIso_totalRightDerivedUnit_app_of_rightAcyclic`, and the statement below
-is an instance of the latter for the *unbounded* derived global sections of a scheme, which the
-tag does not mention. Likewise `@[stacks 08U1]` stays on
-`DCAG.Injectives.isDerivedLimit_map_rightDerivedFunctor`.
+* `DCAG.SmallDerivedCategory.isIso_rightDerivedUnit_app_quotient_iff`: the morphism `F(K) ⟶ RF(K)`
+  for a right derived functor is an isomorphism if and only if `F` maps a K-injective resolution of
+  `K` to an isomorphism.
+* `AlgebraicGeometry.isIso_globalSectionsComplexComparison_iff`: the case of global sections.
+* `AlgebraicGeometry.isIso_globalSectionsComplexComparison_of_plus_of_rightAcyclic`: the morphism is
+  an isomorphism for a bounded below complex of acyclic modules.
+* `AlgebraicGeometry.isIso_globalSectionsComplexComparison_tilde_iff`,
+  `AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_unit_app_of_quasiIso`: the criterion
+  for complexes of quasi-coherent modules on an affine scheme, and for the unit of the adjunction of
+  derived global sections.
 
 ## References
 
-* [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
-* [Stacks Project, Tag 08D4](https://stacks.math.columbia.edu/tag/08D4)
-* [Stacks Project, Tag 070K](https://stacks.math.columbia.edu/tag/070K)
 * [Stacks Project, Tag 015E](https://stacks.math.columbia.edu/tag/015E)
 * [Stacks Project, Tag 05T8](https://stacks.math.columbia.edu/tag/05T8)
+* [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
+* [Stacks Project, Tag 070K](https://stacks.math.columbia.edu/tag/070K)
+* [Stacks Project, Tag 08D4](https://stacks.math.columbia.edu/tag/08D4)
 * [Stacks Project, Tag 08U1](https://stacks.math.columbia.edu/tag/08U1)
 -/
 
@@ -133,8 +64,8 @@ namespace DCAG.SmallDerivedCategory
 variable {A : Type*} [Category* A] [Abelian A] [HasDerivedCategory A]
   {H : Type*} [Category* H]
 
-/-- A morphism of cochain complexes becomes invertible in the derived category, through the
-homotopy category, exactly when it is a quasi-isomorphism. -/
+/-- A morphism of complexes is an isomorphism in the derived category if and only if it is a
+quasi-isomorphism. -/
 private theorem isIso_Qh_quotient_map_iff {K L : CochainComplex A ℤ} (s : K ⟶ L) :
     IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map s)) ↔
       QuasiIso s :=
@@ -142,15 +73,9 @@ private theorem isIso_Qh_quotient_map_iff {K L : CochainComplex A ℤ} (s : K �
     ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).trans
       (HomologicalComplex.mem_quasiIso_iff _))
 
-/-- **The structure map of an unbounded right derived functor, tested on a K-injective
-resolution.** Let `RF` be a right derived functor of `F : K(A) ⥤ H` along the
-quasi-isomorphisms, in an abelian category where every complex admits a quasi-isomorphism into a
-K-injective complex, and let `s : K ⟶ I` be a quasi-isomorphism with `I` K-injective. Then the
-structure map `F(K) ⟶ RF(K)` is invertible precisely when `F` inverts `s`.
-
-Indeed the structure map is invertible at `I` (Stacks 070K) and `s` becomes invertible in `D(A)`,
-so the two vertical maps of the naturality square of the structure map at `s` are invertible and
-the two horizontal ones are invertible together. -/
+/-- Let every complex have a K-injective resolution, and let `RF` be a right derived functor of `F`.
+Let `s : K ⟶ I` be a quasi-isomorphism to a K-injective complex. Then `F(K) ⟶ RF(K)` is an
+isomorphism if and only if `F(s)` is one. -/
 theorem isIso_rightDerivedUnit_app_quotient_iff
     (hA : ∀ K : CochainComplex A ℤ, ∃ (I : CochainComplex A ℤ) (g : K ⟶ I),
       I.IsKInjective ∧ QuasiIso g)
@@ -181,15 +106,13 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
 
 /-! ### Exactness and limit preservation of `A`-linear global sections -/
 
-/-- Restriction of scalars along the ring map underlying a scheme over `A` preserves finite
-limits: it is a right adjoint, its left adjoint being extension of scalars. -/
+/-- Restriction of scalars along `A ⟶ Γ(X, 𝒪_X)` is left exact. -/
 theorem preservesFiniteLimits_restrictScalars_appTop :
     PreservesFiniteLimits (ModuleCat.restrictScalars.{u} (CommRingCat.Hom.hom
       ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ Scheme.Hom.appTop f))) := by
   infer_instance
 
-/-- Restriction of scalars along the ring map underlying a scheme over `A` preserves countable
-products. -/
+/-- Restriction of scalars along `A ⟶ Γ(X, 𝒪_X)` preserves countable products. -/
 theorem preservesLimitsOfShape_restrictScalars_appTop :
     PreservesLimitsOfShape (Discrete ℕ) (ModuleCat.restrictScalars.{u} (CommRingCat.Hom.hom
       ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ Scheme.Hom.appTop f))) := by
@@ -197,56 +120,36 @@ theorem preservesLimitsOfShape_restrictScalars_appTop :
 
 variable [HasDerivedCategory.{w₁} X.Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} A)]
 
-/-- `A`-linear global sections is left exact: sections of a sheaf of modules over a fixed open
-are a limit, and restriction of scalars is a right adjoint. -/
+/-- The functor of global sections with values in `A`-modules is left exact. -/
 instance globalSectionsOver_preservesFiniteLimits :
     PreservesFiniteLimits (globalSectionsOver f) :=
   @comp_preservesFiniteLimits _ _ _ _ _ _ _ _
     (SheafOfModules.Finite.evaluationPreservesFiniteLimits _ _)
     (preservesFiniteLimits_restrictScalars_appTop f)
 
-/-- `A`-linear global sections preserves countable products. This is the hypothesis under which
-a right derived functor carries derived limits of `ℕᵒᵖ`-towers to derived limits, Stacks 08U1. -/
+/-- The functor of global sections with values in `A`-modules preserves countable products. -/
 instance globalSectionsOver_preservesLimitsOfShape_discrete_nat :
     PreservesLimitsOfShape (Discrete ℕ) (globalSectionsOver f) :=
   @comp_preservesLimitsOfShape _ _ _ _ _ _ _ _ _ _
     (SheafOfModules.evaluationPreservesLimitsOfShape _ _ _)
     (preservesLimitsOfShape_restrictScalars_appTop f)
 
-/-- `A`-linear global sections has a right derived functor on the bounded below derived
-category: every functor out of `K⁺(𝒪_X)` does, `𝒪_X`-modules having enough injectives. This is
-what makes `CategoryTheory.Functor.rightAcyclic` available for `Γ(X, -)`. -/
+/-- The functor of global sections with values in `A`-modules has a right derived functor on the
+bounded below derived category. -/
 instance globalSectionsOver_hasPointwiseRightDerivedFunctorPlus :
     ((globalSectionsOver f).mapHomotopyCategoryPlus ⋙
         DerivedCategory.Plus.Qh).HasPointwiseRightDerivedFunctor
       (HomotopyCategory.Plus.quasiIso X.Modules) :=
   (HomotopyCategory.Plus.localizerMorphism_derives _).hasPointwiseRightDerivedFunctor
 
-/-- An injective `𝒪_X`-module is right acyclic for `A`-linear global sections: the complex
-`J[0]` has injective terms, and the structure map of a right derived functor on `K⁺` is
-invertible at such a complex. -/
-theorem rightAcyclic_globalSectionsOver_of_injective (J : X.Modules) [Injective J] :
-    (globalSectionsOver f).rightAcyclic J := by
-  have hinj : ∀ n : ℤ,
-      Injective (((HomotopyCategory.Plus.singleFunctor X.Modules 0).obj J).obj.as.X n) := by
-    intro n
-    rcases eq_or_ne n 0 with rfl | hn
-    · exact Injective.of_iso
-        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (0 : ℤ) J).symm ‹_›
-    · exact (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 J n hn).injective
-  dsimp only [Functor.rightAcyclic]
-  infer_instance
-
-/-- Every `𝒪_X`-module is a subobject of one that is right acyclic for `A`-linear global
-sections: embed it into an injective. -/
+/-- Every `𝒪_X`-module embeds into one that is acyclic for global sections. -/
 theorem exists_mono_rightAcyclic_globalSectionsOver (Y : X.Modules) :
     ∃ (Z : X.Modules) (_ : (globalSectionsOver f).rightAcyclic Z) (j : Y ⟶ Z), Mono j :=
-  ⟨Injective.under Y, rightAcyclic_globalSectionsOver_of_injective f _, Injective.ι Y,
+  ⟨Injective.under Y, (globalSectionsOver f).rightAcyclic_of_injective _, Injective.ι Y,
     inferInstance⟩
 
-/-- In a short exact sequence of `𝒪_X`-modules whose first two terms are right acyclic for
-`A`-linear global sections, the third is right acyclic too and global sections carries the
-sequence to a short exact sequence. This is Stacks 015D. -/
+/-- Let `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` be an exact sequence of `𝒪_X`-modules. If `X₁` and `X₂` are acyclic
+for global sections, then so is `X₃`, and the sequence of global sections is exact. -/
 theorem rightAcyclic_X₃_and_shortExact_map_globalSectionsOver
     (S : ShortComplex X.Modules) (hS : S.ShortExact)
     (h₁ : (globalSectionsOver f).rightAcyclic S.X₁)
@@ -257,9 +160,8 @@ theorem rightAcyclic_X₃_and_shortExact_map_globalSectionsOver
 
 /-! ### The comparison tested on a K-injective resolution -/
 
-/-- The structure map of unbounded derived global sections at a complex `K` of `𝒪_X`-modules is
-invertible precisely when termwise global sections carries a K-injective resolution of `K` to a
-quasi-isomorphism. -/
+/-- Let `s : K ⟶ I` be a quasi-isomorphism to a K-injective complex. The unit of the derived global
+sections is an isomorphism at `K` if and only if `Γ(X, s)` is a quasi-isomorphism. -/
 theorem isIso_derivedGlobalSectionsOverUnit_app_quotient_iff
     {K I : CochainComplex X.Modules ℤ} (s : K ⟶ I) (hI : I.IsKInjective) (hs : QuasiIso s) :
     IsIso ((derivedGlobalSectionsOverUnit f).app
@@ -269,15 +171,8 @@ theorem isIso_derivedGlobalSectionsOverUnit_app_quotient_iff
     (Scheme.Modules.exists_quasiIso_isKInjective X) _ _ _ s hI hs]
   exact DCAG.SmallDerivedCategory.isIso_Qh_quotient_map_iff _
 
-/-- **The comparison `Q(Γ(X, K)) ⟶ RΓ(X, Q(K))` tested on a K-injective resolution.** For a
-scheme `X` over `A` and a cochain complex `K` of `𝒪_X`-modules, the canonical comparison from the
-complex of `A`-linear global sections of `K` to the unbounded derived global sections of the
-object it represents is invertible precisely when termwise global sections carries a
-quasi-isomorphism `s : K ⟶ I` into a K-injective complex to a quasi-isomorphism.
-
-The remaining three factors of `AlgebraicGeometry.globalSectionsComplexComparison` are
-isomorphisms outright, so the content is
-`AlgebraicGeometry.isIso_derivedGlobalSectionsOverUnit_app_quotient_iff`. -/
+/-- Let `s : K ⟶ I` be a quasi-isomorphism to a K-injective complex. The morphism
+`Γ(X, K) ⟶ RΓ(X, K)` is an isomorphism if and only if `Γ(X, s)` is a quasi-isomorphism. -/
 theorem isIso_globalSectionsComplexComparison_iff
     {K I : CochainComplex X.Modules ℤ} (s : K ⟶ I) (hI : I.IsKInjective) (hs : QuasiIso s) :
     IsIso (globalSectionsComplexComparison f K) ↔
@@ -286,8 +181,7 @@ theorem isIso_globalSectionsComplexComparison_iff
   dsimp only [globalSectionsComplexComparison]
   rw [isIso_comp_left_iff, isIso_comp_left_iff, isIso_comp_right_iff]
 
-/-- The comparison `Q(Γ(X, K)) ⟶ RΓ(X, Q(K))` is invertible at a K-injective complex: a
-K-injective complex computes its own derived global sections. -/
+/-- The morphism `Γ(X, K) ⟶ RΓ(X, K)` is an isomorphism for a K-injective complex `K`. -/
 theorem isIso_globalSectionsComplexComparison_of_isKInjective
     {K : CochainComplex X.Modules ℤ} (hK : K.IsKInjective) :
     IsIso (globalSectionsComplexComparison f K) := by
@@ -297,21 +191,8 @@ theorem isIso_globalSectionsComplexComparison_of_isKInjective
 
 /-! ### The bounded below case -/
 
-/-- **Leray's acyclicity lemma for unbounded derived global sections.** Let `X` be a scheme over
-`A` and let `K` be a *bounded below* cochain complex of `𝒪_X`-modules each of whose terms is
-right acyclic for `Γ(X, -)`. Then the comparison `Q(Γ(X, K)) ⟶ RΓ(X, Q(K))` is invertible: the
-complex of global sections of `K` already computes unbounded derived global sections.
-
-This is the bounded input of the `E = R\lim \tau_{\geq -n}E` argument for an unbounded complex
-(Stacks 08D4). On an affine scheme the hypothesis holds for a complex of quasi-coherent modules,
-by Serre vanishing (Stacks 01XB).
-
-The proof resolves `K` by a bounded below complex `L` of injective `𝒪_X`-modules; such an `L` is
-K-injective, so by `isIso_globalSectionsComplexComparison_iff` it suffices that `Γ(X, -)` carry
-the resolution `K ⟶ L` to a quasi-isomorphism, and that is Stacks 05T8 applied to the class of
-`Γ(X, -)`-acyclic objects, whose two hypotheses are
-`exists_mono_rightAcyclic_globalSectionsOver` and
-`rightAcyclic_X₃_and_shortExact_map_globalSectionsOver`. -/
+/-- The morphism `Γ(X, K) ⟶ RΓ(X, K)` is an isomorphism for a bounded below complex `K` such that
+its terms are acyclic for global sections. -/
 @[ega "0 11.5.4" "special case"]
 theorem isIso_globalSectionsComplexComparison_of_plus_of_rightAcyclic
     (K : CochainComplex X.Modules ℤ) (hK : CochainComplex.plus X.Modules K)
@@ -326,19 +207,16 @@ theorem isIso_globalSectionsComplexComparison_of_plus_of_rightAcyclic
     (globalSectionsOver f).rightAcyclic (exists_mono_rightAcyclic_globalSectionsOver f)
     (rightAcyclic_X₃_and_shortExact_map_globalSectionsOver f)
     s ⟨n, hn⟩ ⟨n, hLn⟩ hac
-    (fun m => have := hLinj m; rightAcyclic_globalSectionsOver_of_injective f (L.X m))
+    (fun m ↦ have := hLinj m; (globalSectionsOver f).rightAcyclic_of_injective (L.X m))
 
 /-! ### The affine case -/
 
 variable (R : CommRingCat.{u}) [HasDerivedCategory.{w₁} (Spec R).Modules]
   [HasDerivedCategory.{w₂} (ModuleCat.{u} R)]
 
-/-- **Unbounded affine vanishing, reduced to a statement about complexes.** The hypothesis of
-`AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_unit_app` — invertibility of the
-comparison `Q(Γ(Spec R, M̃^•)) ⟶ RΓ(Spec R, Q(M̃^•))` for every cochain complex `M^•` of
-`R`-modules, which is the affine case of Stacks 08D4 — holds if and only if for every `M^•` and
-every quasi-isomorphism `s` from `M̃^•` into a K-injective complex of `𝒪_{Spec R}`-modules, the
-map `Γ(Spec R, s)` of complexes of `R`-modules is again a quasi-isomorphism. -/
+/-- For a ring `R` the morphism `Γ(Spec R, K) ⟶ RΓ(Spec R, K)` is an isomorphism for the complexes
+`K` associated with all complexes of `R`-modules if and only if `Γ(Spec R, s)` is a
+quasi-isomorphism for all quasi-isomorphisms `s` from such a complex to a K-injective one. -/
 theorem isIso_globalSectionsComplexComparison_tilde_iff :
     (∀ M : CochainComplex (ModuleCat.{u} R) ℤ,
         IsIso (globalSectionsComplexComparison (𝟙 (Spec R))
@@ -354,11 +232,9 @@ theorem isIso_globalSectionsComplexComparison_tilde_iff :
     (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)
   exact (isIso_globalSectionsComplexComparison_iff (𝟙 (Spec R)) s hI hs).2 (h M I s hI hs)
 
-/-- **The derived Spec–Γ unit is invertible as soon as global sections inverts the K-injective
-resolutions of the complexes `M̃^•`.** Combining
-`AlgebraicGeometry.isIso_globalSectionsComplexComparison_tilde_iff` with
-`AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_unit_app`, this is the form in which
-unbounded affine vanishing feeds the derived Spec–Γ equivalence of Stacks 06Z0. -/
+/-- Let `Γ(Spec R, s)` be a quasi-isomorphism for all quasi-isomorphisms `s` from a complex
+associated with one of `R`-modules to a K-injective complex. Then the unit `M ⟶ RΓ(Spec R, M̃)` is
+an isomorphism for all `M` in the derived category of `R`. -/
 theorem isIso_derivedTildeGlobalSectionsAdjunction_unit_app_of_quasiIso
     (h : ∀ (M : CochainComplex (ModuleCat.{u} R) ℤ) (I : CochainComplex (Spec R).Modules ℤ)
       (s : ((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj M ⟶ I),

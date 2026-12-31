@@ -2,45 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/UniversallyClosedPermanence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedImmersion
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Permanence properties of universally closed morphisms of algebraic spaces
-
-A morphism of algebraic spaces over a scheme `S` is universally closed when every base change
-of it is closed on the points of Tags 03BU and 03BX. This file proves that such a morphism is
-closed, and the consequence Stacks 04NX draws from that together with stability under base
-change and composition: in a commuting triangle `X ⟶ Y ⟶ Z` whose second leg is separated,
-universal closedness of the composite descends to the first leg, so that the image of `|X|` in
-`|Y|` is closed.
-
-Stability under base change (**Stacks 03IS**) and under composition (**Stacks 03IU**) are
-`AlgebraicGeometry.Space.universallyClosed_pullback` and
-`AlgebraicGeometry.Space.universallyClosed_comp` of
-`AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationMorphismProperties`, which prove
-them with no
-algebraicity hypothesis on the source.
+# Cancellation for universally closed morphisms of algebraic spaces
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isClosed_of_universallyClosed`: a universally closed morphism of
-  algebraic spaces is closed.
-* `AlgebraicGeometry.Space.universallyClosed_of_comp_of_isSeparated` and
-  `AlgebraicGeometry.Space.isClosed_range_of_comp_of_isSeparated` are the two assertions of
-  part (1) of Stacks 04NX.
+* `AlgebraicGeometry.Space.isClosed_of_universallyClosed`: universally closed morphisms are closed.
+* `AlgebraicGeometry.Space.universallyClosed_of_comp_of_isSeparated`,
+  `AlgebraicGeometry.Space.isClosed_range_of_comp_of_isSeparated`: **Stacks 04NX, (1)**, if `f ≫ g`
+  is universally closed and `g` is separated, then `f` is universally closed and its image is
+  closed.
 
 ## References
 
-* [Stacks Project, Tag 03IS](https://stacks.math.columbia.edu/tag/03IS)
-* [Stacks Project, Tag 03IU](https://stacks.math.columbia.edu/tag/03IU)
 * [Stacks Project, Tag 04NX](https://stacks.math.columbia.edu/tag/04NX)
 -/
 
@@ -56,19 +37,14 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### A universally closed morphism is closed -/
-
-/-- A universally closed morphism of algebraic spaces over `S` is closed. -/
+/-- A universally closed morphism of algebraic spaces is closed. -/
 theorem isClosed_of_universallyClosed {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y)
     (hf : UniversallyClosed B S hS f) :
     IsClosedMorphism B S hS f :=
   isClosedMap_pointsMap_of_pullback_fst_id B S hS f (hf Y hY (𝟙 Y))
 
-/-! ### Stacks 04NX, part (1) -/
-
-/-- **Stacks 04NX, part (1).** Let `X ⟶ Y ⟶ Z` be morphisms of algebraic spaces over `S`. If
-the composite `X ⟶ Z` is universally closed and `Y ⟶ Z` is separated, then `X ⟶ Y` is
+/-- **Stacks 04NX, (1).** If `f ≫ g` is universally closed and `g` is separated, then `f` is
 universally closed. -/
 @[stacks 04NX "part (1): universal closedness", ega "II 5.4.9" "5.4.3 univ. closed"]
 theorem universallyClosed_of_comp_of_isSeparated {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -91,9 +67,8 @@ theorem universallyClosed_of_comp_of_isSeparated {X Y Z : (BigFppfOver B S hS)�
     simp [pullback.mapDesc, pullback.map]
   rwa [hfactor] at hcomp
 
-/-- **Stacks 04NX, part (1).** Under the hypotheses of
-`AlgebraicGeometry.Space.universallyClosed_of_comp_of_isSeparated`, the image of `|X|` in
-`|Y|` is closed. -/
+/-- **Stacks 04NX, (1).** If `f ≫ g` is universally closed and `g` is separated, then the image of
+`f` on points is closed. -/
 @[stacks 04NX "part (1): closed image"]
 theorem isClosed_range_of_comp_of_isSeparated {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)

@@ -2,43 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/BaseChangeComparisonFactorization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
+public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
+public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
+public import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+public import Preliminaries.ModulesOnSites.LocallyRingedSites.Morphisms
+public import Mathlib.CategoryTheory.LocallyCartesianClosed.Over
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Sites.Continuous.PullbackOfRepresentable
 public import Preliminaries.Categories.Adjunction.BaseChangeSquare
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ProjectionFormula
 public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 
 /-!
-# The base change map of derived functors through the underived one
+# The base change map of derived functors and that of the underlying functors
 
-Consider a commutative square, read twice: once with underived functors `p` and their right
-adjoints `q`, once with derived functors `L` and right adjoints `R`,
-
-```
-       p_f / L_f
-    H_S -------→ H_X
-     |            |
- p_g |            | p_g'
-     v            v
-    H_S' ------→ H_X'
-       p_f' / L_f'
-```
-
-related by functors `Q : H → D` and comparisons `c_h : Q ⋙ L_h ⟶ p_h ⋙ Q` and
-`η_h : q_h ⋙ Q ⟶ Q ⋙ R_h` compatible with the counits. Then the derived base change map
-`L_f(R_g(QM)) ⟶ R_g'(L_f'(QM))`, between the comparisons, is the image under `Q` of the
-underived base change map `p_f(q_g M) ⟶ q_g'(p_f' M)`. In particular it is invertible as soon as
-the underived one and the four comparisons are.
+Let `p_f ⊣ q_f` and so on be the adjunctions of a commutative square of categories `H`, and
+`L_f ⊣ R_f` and so on those of a commutative square of categories `D`, with functors `Q : H ⥤ D` and
+comparisons `c : Q ⋙ L ⟶ p ⋙ Q` and `η : q ⋙ Q ⟶ Q ⋙ R` that are compatible with the counits. Then
+the base change map `L_f(R_g(Q M)) ⟶ R_g'(L_f'(Q M))` is, between the comparisons, the image under
+`Q` of the base change map `p_f(q_g M) ⟶ q_g'(p_f' M)`.
 
 ## Main results
 
-* `DCAG.CategoryTheory.BaseChange.map_factorization` — the derived base change map, between
-  the comparisons, is the image under `Q` of the underived base change map.
-* `DCAG.CategoryTheory.BaseChange.isIso_map_of_factorization` — the derived base change map is
-  invertible as soon as the underived one and the four comparisons are.
--/
+* `DCAG.CategoryTheory.BaseChange.map_factorization`: the equation between the two base change maps
+* `DCAG.CategoryTheory.BaseChange.isIso_map_of_factorization`: the derived base change map is an
+  isomorphism if the underived one and the comparisons are -/
 
 @[expose] public section
 
@@ -70,11 +69,40 @@ private theorem inv_comp_eq_of_hom_comp_eq {C D : Type*} [Category C] [Category 
   rw [← cancel_epi a.hom, Iso.hom_inv_id_assoc, ← Category.assoc, h]
   simp only [Category.assoc, ← F.map_comp, Iso.hom_inv_id, F.map_id, Category.comp_id]
 
-/-- **The derived base change map through the underived one.** If the comparisons are compatible
-with the counits of `g` and `g'` (`hg`, `hg'`) and with the identifications of the two composites
-around the square (`hsq`), then `L_f` of the comparison `η_g`, the derived base change map, and
-`R_g'` of the comparison `c_f'` compose to `c_f`, then `Q` of the underived base change map, then
-`η_g'`. -/
+/-- The transpose, under `L_g' ⊣ R_g'`, of the derived base change map between the comparisons, in
+terms of the comparisons `c_f`, `c_g'` and the counit of `g`. -/
+private theorem map_comp_counit (M : HS')
+    (hg : Lg.map (ηg.app M) ≫ Ag.counit.app (QS'.obj M) =
+      cg.app (qg.obj M) ≫ QS'.map (ag.counit.app M))
+    (hsq : ∀ K : HS, (squareCompositeIso E₂ E₁).hom.app (QS.obj K) ≫
+        Lg'.map (cf.app K) ≫ cg'.app (pf.obj K) =
+      Lf'.map (cg.app K) ≫ cf'.app (pg.obj K) ≫ QX'.map ((squareCompositeIso e₂ e₁).hom.app K)) :
+    Lg'.map (Lf.map (ηg.app M)) ≫ (Lg'.map (map Ag Ag' E₁ E₂ (QS'.obj M)) ≫
+        Ag'.counit.app (Lf'.obj (QS'.obj M))) ≫ cf'.app M =
+      Lg'.map (cf.app (qg.obj M)) ≫ cg'.app (pf.obj (qg.obj M)) ≫
+        QX'.map (e₁.hom.app (qg.obj M) ≫ e₂.inv.app (qg.obj M) ≫ pf'.map (ag.counit.app M)) := by
+  have hB := homEquiv_symm_map Ag Ag' E₁ E₂ (QS'.obj M)
+  rw [Adjunction.homEquiv_counit] at hB
+  have hcf' : Lf'.map (QS'.map (ag.counit.app M)) ≫ cf'.app M =
+      cf'.app (pg.obj (qg.obj M)) ≫ QX'.map (pf'.map (ag.counit.app M)) :=
+    cf'.naturality (ag.counit.app M)
+  have hSq := (squareCompositeIso E₂ E₁).inv.naturality (ηg.app M)
+  simp only [Functor.comp_map, Functor.comp_obj, squareCompositeIso_inv_app,
+    Category.assoc] at hSq
+  have hsq' := inv_comp_eq_of_hom_comp_eq QX'
+    ((squareCompositeIso E₂ E₁).app (QS.obj (qg.obj M))) ((squareCompositeIso e₂ e₁).app (qg.obj M))
+    (hsq (qg.obj M))
+  simp only [Iso.app_inv, squareCompositeIso_inv_app, Category.assoc] at hsq'
+  rw [hB]
+  simp only [Category.assoc]
+  rw [reassoc_of% hSq, ← Lf'.map_comp_assoc, hg, Functor.map_comp, Category.assoc, hcf']
+  rw [reassoc_of% hsq']
+  simp only [Functor.map_comp, Category.assoc]
+
+/-- Suppose that the comparisons are compatible with the counits of `g` and `g'` and with the
+isomorphisms between the composites around the square. Then `L_f` of `η_g`, followed by the derived
+base change map and by `R_g'` of `c_f'`, is `c_f` followed by `Q` of the underived base change map
+and by `η_g'`. -/
 theorem map_factorization (M : HS')
     (hg : ∀ K : HS', Lg.map (ηg.app K) ≫ Ag.counit.app (QS'.obj K) =
       cg.app (qg.obj K) ≫ QS'.map (ag.counit.app K))
@@ -89,51 +117,19 @@ theorem map_factorization (M : HS')
   simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc]
   have hb := homEquiv_symm_map ag ag' e₁ e₂ M
   rw [Adjunction.homEquiv_counit] at hb
-  have hB := homEquiv_symm_map Ag Ag' E₁ E₂ (QS'.obj M)
-  rw [Adjunction.homEquiv_counit] at hB
-  have hcn := cg'.naturality (map ag ag' e₁ e₂ M)
-  simp only [Functor.comp_map, Functor.comp_obj] at hcn
-  have hcf' := cf'.naturality (ag.counit.app M)
-  simp only [Functor.comp_map, Functor.comp_obj, Functor.id_obj] at hcf'
-  have hε := Ag'.counit.naturality (cf'.app M)
-  simp only [Functor.comp_map, Functor.id_map, Functor.comp_obj, Functor.id_obj] at hε
-  have hSq := (squareCompositeIso E₂ E₁).inv.naturality (ηg.app M)
-  simp only [Functor.comp_map, Functor.comp_obj, squareCompositeIso_inv_app,
-    Category.assoc] at hSq
-  have hsq' : (squareCompositeIso E₂ E₁).inv.app (QS.obj (qg.obj M)) ≫
-      Lf'.map (cg.app (qg.obj M)) ≫ cf'.app (pg.obj (qg.obj M)) =
-      (Lg'.map (cf.app (qg.obj M)) ≫ cg'.app (pf.obj (qg.obj M))) ≫
-        QX'.map ((squareCompositeIso e₂ e₁).inv.app (qg.obj M)) := by
-    exact inv_comp_eq_of_hom_comp_eq QX' ((squareCompositeIso E₂ E₁).app (QS.obj (qg.obj M)))
-      ((squareCompositeIso e₂ e₁).app (qg.obj M))
-      (hsq (qg.obj M))
-  simp only [squareCompositeIso_inv_app, Category.assoc] at hsq'
-  calc Lg'.map (Lf.map (ηg.app M)) ≫ Lg'.map (map Ag Ag' E₁ E₂ (QS'.obj M)) ≫
-        Lg'.map (Rg'.map (cf'.app M)) ≫ Ag'.counit.app (QX'.obj (pf'.obj M))
-      = Lg'.map (Lf.map (ηg.app M)) ≫ (Lg'.map (map Ag Ag' E₁ E₂ (QS'.obj M)) ≫
-          Ag'.counit.app (Lf'.obj (QS'.obj M))) ≫ cf'.app M := by
-        rw [hε]; simp only [Category.assoc]
-    _ = (E₁.hom.app (QS.obj (qg.obj M)) ≫ E₂.inv.app (QS.obj (qg.obj M))) ≫
-          Lf'.map (Lg.map (ηg.app M) ≫ Ag.counit.app (QS'.obj M)) ≫ cf'.app M := by
-        rw [hB]; simp only [Category.assoc]; rw [reassoc_of% hSq]
-        simp only [Functor.map_comp, Category.assoc]
-    _ = (E₁.hom.app (QS.obj (qg.obj M)) ≫ E₂.inv.app (QS.obj (qg.obj M))) ≫
-          Lf'.map (cg.app (qg.obj M)) ≫ cf'.app (pg.obj (qg.obj M)) ≫
-            QX'.map (pf'.map (ag.counit.app M)) := by
-        rw [hg, Functor.map_comp]; simp only [Category.assoc]; rw [hcf']
-    _ = Lg'.map (cf.app (qg.obj M)) ≫ cg'.app (pf.obj (qg.obj M)) ≫
-          QX'.map (e₁.hom.app (qg.obj M) ≫ e₂.inv.app (qg.obj M) ≫ pf'.map (ag.counit.app M)) := by
-        simp only [Category.assoc]
-        rw [reassoc_of% hsq']
-        simp only [Functor.map_comp, Category.assoc]
-    _ = _ := by
-        rw [← hb, Functor.map_comp, ← reassoc_of% hcn, ← hg' (pf'.obj M)]
-        rfl
+  have hcn : Lg'.map (QX.map (map ag ag' e₁ e₂ M)) ≫ cg'.app _ =
+      cg'.app _ ≫ QX'.map (pg'.map (map ag ag' e₁ e₂ M)) := cg'.naturality _
+  have hε : Lg'.map (Rg'.map (cf'.app M)) ≫ Ag'.counit.app _ = Ag'.counit.app _ ≫ cf'.app M :=
+    Ag'.counit.naturality (cf'.app M)
+  have h := map_comp_counit ag Ag Ag' e₁ e₂ E₁ E₂ cf cf' cg cg' ηg M (hg M) hsq
+  rw [← hb, Functor.map_comp, ← reassoc_of% hcn, ← hg' (pf'.obj M)] at h
+  rw [hε]
+  simp only [Category.assoc] at h
+  exact h
 
-/-- **Invertibility of the derived base change map from the underived one.** Under the
-hypotheses of `map_factorization`, if the comparisons `η_g` at `M`, `c_f'` at `M`, `c_f` at
-`q_g M`, `η_g'` at `p_f' M` and the underived base change map at `M` are invertible, so is the
-derived base change map at `QM`. -/
+/-- Under the hypotheses of `map_factorization`, if the underived base change map at `M` and the
+comparisons `η_g` at `M`, `c_f'` at `M`, `c_f` at `q_g M` and `η_g'` at `p_f' M` are isomorphisms,
+then so is the derived base change map at `Q M`. -/
 theorem isIso_map_of_factorization (M : HS')
     (hg : ∀ K : HS', Lg.map (ηg.app K) ≫ Ag.counit.app (QS'.obj K) =
       cg.app (qg.obj K) ≫ QS'.map (ag.counit.app K))
@@ -184,9 +180,8 @@ theorem comparison_trans {L₀ L : DS ⥤ DX'} {p₀ p : HS ⥤ HX'} (C₀ : Lf 
   simp only [Iso.trans_hom, NatTrans.comp_app, Category.assoc, Functor.map_comp]
   rw [hT, reassoc_of% h₀]
 
-/-- The derived base change map at `QM` is invertible under the hypotheses of
-`isIso_map_of_factorization`, with the compatibility around the square replaced by the
-compatibility of each identification of a composite with a comparison `c` along `Lc`. -/
+/-- The form of `isIso_map_of_factorization` in which each isomorphism between the composites around
+the square is compatible with a comparison `c` for `Lc`. -/
 theorem isIso_map_of_factorization_of_comparison (M : HS')
     (hg : ∀ K : HS', Lg.map (ηg.app K) ≫ Ag.counit.app (QS'.obj K) =
       cg.app (qg.obj K) ≫ QS'.map (ag.counit.app K))
@@ -201,7 +196,7 @@ theorem isIso_map_of_factorization_of_comparison (M : HS')
     [IsIso (ηg'.app (pf'.obj M))] [IsIso (map ag ag' e₁ e₂ M)] :
     IsIso (map Ag Ag' E₁ E₂ (QS'.obj M)) :=
   isIso_map_of_factorization ag ag' Ag Ag' e₁ e₂ E₁ E₂ cf cf' cg cg' ηg ηg' M hg hg'
-    (fun K => squareCompositeIso_comparison cf cf' cg cg' E₁ E₂ e₁ e₂ c K (h₁ K) (h₂ K))
+    (fun K ↦ squareCompositeIso_comparison cf cf' cg cg' E₁ E₂ e₁ e₂ c K (h₁ K) (h₂ K))
 
 /-- The base change map depends on the identifications of the two composites only through the
 comparison `eg.hom ≫ ef.inv` of the composites. -/

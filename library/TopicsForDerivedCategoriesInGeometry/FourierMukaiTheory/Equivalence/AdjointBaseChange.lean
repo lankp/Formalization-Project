@@ -32,6 +32,11 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   `transformOver f₁ f₂ K` and `fibreTransform f₁ f₂ t K`.  `swapCube C`: the cube with `Y₁`, `Y₂`
   exchanged (same `Y₁ ×_S Y₂`), in which a kernel `K'` on `Y₁ ×_S Y₂` gives
   `Φ_{K'} : D(Y₂) ⥤ D(Y₁)`.
+* `phiQcIso`, `phiTQcIso`: the transforms `Φ_K`, `Φ_{L(t')^*K}` of a cube (`PhiQc`, `PhiTQc`) are
+  the transforms `BaseChange.transform` of Proposition 9.3; `swapPhiTQcCompιIso`: the second one for
+  the exchanged cube, on `D(𝒪)`.
+* `fibreTransformDqcIso`: the transform on `D_qc` with kernel `L(t')^*K` is the restriction of
+  `fibreTransform f₁ f₂ t K`.
 
 ## Main results
 
@@ -165,6 +170,51 @@ def swapCube {C₀ : Type*} [Category C₀] (C : FMCube C₀) : FMCube C₀ wher
   isPullback₂ := C.isPullback₁
   comm_T := C.comm_T.symm
 
+/-! ### The transforms of a cube as `BaseChange.transform` -/
+
+section Transforms
+
+variable {C : FMCube (AlgebraicSpaces B S hS)} (hC : PushQcqs C) {K : D B S hS C.Y₁₂}
+  (hK : Dqc C.Y₁₂ K)
+
+/-- `Φ_K` of a cube (`PhiQc`) is the transform `BaseChange.transform` along `f'₂`, `f'₁`
+(componentwise the identity). -/
+def phiQcIso : PhiQc hC hK ≅
+    BaseChange.transform C.f'₂ C.f'₁ hC.qc_f'₁ hC.qs_f'₁ ⟨K, hK⟩ :=
+  NatIso.ofComponents (fun _ ↦ Iso.refl _)
+    (fun _ ↦ by ext; exact (Category.comp_id _).trans (Category.id_comp _).symm)
+
+/-- `Φ_{L(t')^*K}` of a cube (`PhiTQc`) is the transform along `g'₂`, `g'₁` of `L(t')^*K`. -/
+def phiTQcIso : PhiTQc hC hK ≅
+    BaseChange.transform C.g'₂ C.g'₁ hC.qc_g'₁ hC.qs_g'₁
+      ((pullQc C.t').obj ⟨K, hK⟩) :=
+  NatIso.ofComponents (fun _ ↦ Iso.refl _)
+    (fun _ ↦ by ext; exact (Category.comp_id _).trans (Category.id_comp _).symm)
+
+/-- `Φ_{L(t')^*K'}` of the exchanged cube is the restriction to `D_qc` of the transform along `g'₁`,
+`g'₂` with kernel `L(t')^*K'`. -/
+def swapPhiTQcCompιIso (hC' : PushQcqs (swapCube C)) {K' : D B S hS C.Y₁₂} (hK' : Dqc C.Y₁₂ K') :
+    PhiTQc hC' hK' ⋙ (Dqc C.Y₁T).ι ≅
+      (Dqc C.Y₂T).ι ⋙ spanTransform C.g'₁ C.g'₂ ((pull C.t').obj K') :=
+  Functor.isoWhiskerRight (phiTQcIso hC' hK') _ ≪≫ BaseChange.transformCompιIso _ _ _ _ _
+
+variable {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
+
+/-- The transform on `D_qc` with kernel `L(t')^*K` is the restriction of `fibreTransform f₁ f₂ t K`;
+it is the left adjoint of `baseChangeDescentAdj`. -/
+def fibreTransformDqcIso (hqc : IsQuasiCompact B S hS
+      (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)).hom)
+    (hqs : IsQuasiSeparated B S hS (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)).hom)
+    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
+    BaseChange.transform (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
+        (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) hqc hqs
+        ((pullQc (cubeMap f₁ f₂ t)).obj K) ⋙ (Dqc (pullback f₂ t)).ι ≅
+      (Dqc (pullback f₁ t)).ι ⋙ IntegralTransform.fibreTransform f₁ f₂ t K.obj :=
+  BaseChange.transformCompιIso _ _ hqc hqs _ ≪≫
+    Functor.isoWhiskerLeft _ (eqToIso (IntegralTransform.fibreTransform_eq f₁ f₂ t K.obj).symm)
+
+end Transforms
+
 /-! ### Setup 2.20 implies the cube hypotheses -/
 
 section Hypotheses
@@ -183,15 +233,13 @@ theorem pushQcqs_setupCube_of_isNoetherianSpace (hY₁ : IsNoetherianSpace Y₁)
     IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_snd hf₁),
     IntegralTransform.isQuasiCompact_of_isProper (isProperHom_snd (isProperHom_snd hf₁)),
     IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_snd (isProperHom_snd hf₁)),
-    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal Y₁.2
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) Y₁.2
       hY₁.2.1 hY₁T.1 _,
       (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
-        B.contains_terminal
       (pullback f₁ t).2 hY₁T.2.1 _,
-    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal Y₂.2
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) Y₂.2
       hY₂.2.1 hY₂T.1 _,
       (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
-        B.contains_terminal
       (pullback f₂ t).2 hY₂T.2.1 _⟩
 
 /-- `pushQcqs_setupCube_of_isNoetherianSpace` for the cube with `Y₁` and `Y₂` exchanged. -/
@@ -203,15 +251,13 @@ theorem pushQcqs_swapCube_setupCube_of_isNoetherianSpace (hY₁ : IsNoetherianSp
     IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_fst hf₂),
     IntegralTransform.isQuasiCompact_of_isProper (isProperHom_fst (isProperHom_snd hf₂)),
     IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_fst (isProperHom_snd hf₂)),
-    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal Y₂.2
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) Y₂.2
       hY₂.2.1 hY₂T.1 _,
       (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
-        B.contains_terminal
       (pullback f₂ t).2 hY₂T.2.1 _,
-    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal Y₁.2
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) Y₁.2
       hY₁.2.1 hY₁T.1 _,
       (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
-        B.contains_terminal
       (pullback f₁ t).2 hY₁T.2.1 _⟩
 
 /-- In Setup 2.20 (`setup:fm_cube_pullback`), the pushforwards along `f'₁`, `g'₁`, `t₁`, `t₂` of
@@ -257,7 +303,7 @@ theorem isQuasiCompact_setupCube_t' (hS' : IsNoetherianSpace S') (hT : IsNoether
   have hWT := isNoetherianSpace_of_isProperHom
     (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) hY₂T
     (isProperHom_snd (isProperHom_snd hf₁))
-  exact (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal
+  exact (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS)
     (pullback f₁ f₂).2
     hW.2.1 hWT.1 (cubeMap f₁ f₂ t).hom
 
@@ -270,7 +316,6 @@ theorem isQuasiSeparated_setupCube_t' (hT : IsNoetherianSpace T) (hf₁ : IsProp
     (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) hY₂T
     (isProperHom_snd (isProperHom_snd hf₁))
   exact (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
-    B.contains_terminal
     (pullback (pullback.snd f₁ t) (pullback.snd f₂ t)).2 hWT.2.1
     (cubeMap f₁ f₂ t).hom
 
@@ -373,7 +418,7 @@ theorem isZero_of_isZero_pushQcP_fst {Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f t).flip) ht
   exact IsZero.of_full_of_faithful_of_isZero (Dqc _).ι E
     (DCAG.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom _ hqa
-      hYT.1 hYT.2.1 hY.2.1 E.obj E.property ((Dqc Y).ι.map_isZero hE))
+      hYT.1 hYT.2.1 hY.2.1 E.obj E.property ((isZero_pushQcP_obj_iff _ hqc hqs E).1 hE))
 
 /-- In Setup 2.20, `α^K` and its mate `β^K` are invertible at every object of `D_qc` (Lemmas 6.11,
 10.1 and 10.2). -/
@@ -405,14 +450,11 @@ theorem isLeftAdjoint_phiTQc (hT : IsNoetherianSpace T) (hf₁ : IsProperHom f�
     (isProperHom_snd hf₂)
   have hp₂T := BaseChange.isQcqsHom_snd (pullback.snd f₁ t) (pullback.snd f₂ t) hY₂T hWT
     (isProperHom_snd hf₁)
-  let KT : (Dqc (pullback (pullback.snd f₁ t) (pullback.snd f₂ t))).FullSubcategory :=
-    ⟨IntegralTransform.baseChangeKernel f₁ f₂ t K,
-      AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hKq⟩
-  let adj' : PhiTQc hC hKq ⊣ _ := BaseChange.transformAdj
+  let adj := BaseChange.transformAdj
     (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
     (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) hp₁T.qc hp₁T.qs hp₂T
-    (coheratorAdj _ hWT.1 hWT.2.1) KT
-  exact adj'.isLeftAdjoint
+    (coheratorAdj _ hWT.1 hWT.2.1) ((pullQc (cubeMap f₁ f₂ t)).obj ⟨K, hKq⟩)
+  exact (adj.ofNatIsoLeft (phiTQcIso hC hKq).symm).isLeftAdjoint
 
 /-- **The ascent step of Proposition 10.12 on `D_qc`**: in Setup 2.20 with `t` quasi-affine, if
 `Φ_K` is fully faithful (resp. an equivalence) on `D_qc`, so is `Φ_{L(t')^*K}`.  No hypothesis on
@@ -434,21 +476,15 @@ theorem ascent_dqc (hS' : IsNoetherianSpace S') (hT : IsNoetherianSpace T)
   have hcons₂ := isZero_of_isZero_pushQcP_fst t f₂ ht hY₂ hY₂T hC.qc_t₂ hC.qs_t₂
   have := isLeftAdjoint_phiTQc f₁ f₂ t hT hf₁ hf₂ hKq hC
   let adj' := Adjunction.ofIsLeftAdjoint (PhiTQc hC hKq)
-  have : (pullQcP (setupCube f₁ f₂ t).t₁).CommShift ℤ :=
-    inferInstanceAs ((pullQc (pullback.fst f₁ t)).CommShift ℤ)
-  have : (pullQcP (setupCube f₁ f₂ t).t₂).CommShift ℤ :=
-    inferInstanceAs ((pullQc (pullback.fst f₂ t)).CommShift ℤ)
-  have : (pullQcP (setupCube f₁ f₂ t).t₁).Additive :=
-    inferInstanceAs ((pullQc (pullback.fst f₁ t)).Additive)
-  have : (pullQcP (setupCube f₁ f₂ t).t₂).Additive :=
-    inferInstanceAs ((pullQc (pullback.fst f₂ t)).Additive)
   have : (Dqc Y₂).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc
     Y₂
   have : (Dqc (pullback f₂ t)).IsClosedUnderIsomorphisms :=
     AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
-  let e : PhiQc hC hKq ⋙ (Dqc Y₂).ι ≅ (Dqc Y₁).ι ⋙ transformOver f₁ f₂ K := Iso.refl _
+  let e : PhiQc hC hKq ⋙ (Dqc Y₂).ι ≅ (Dqc Y₁).ι ⋙ transformOver f₁ f₂ K :=
+    Functor.isoWhiskerRight (phiQcIso hC hKq) _ ≪≫ transformDqcIso f₁ f₂ _ _ ⟨K, hKq⟩
   let e' : PhiTQc hC hKq ⋙ (Dqc (pullback f₂ t)).ι ≅
-      (Dqc (pullback f₁ t)).ι ⋙ IntegralTransform.fibreTransform f₁ f₂ t K := Iso.refl _
+      (Dqc (pullback f₁ t)).ι ⋙ IntegralTransform.fibreTransform f₁ f₂ t K :=
+    Functor.isoWhiskerRight (phiTQcIso hC hKq) _ ≪≫ fibreTransformDqcIso f₁ f₂ t _ _ ⟨K, hKq⟩
   rw [fullyFaithfulOn_dqc_iff e, fullyFaithfulOn_dqc_iff e', isEquivalenceOn_dqc_iff e,
     isEquivalenceOn_dqc_iff e']
   exact ⟨fun ⟨_, _⟩ ↦ fullyFaithful_of_mates _ _ (alphaQc hC hKq) hα hβ hcons₁ adj',

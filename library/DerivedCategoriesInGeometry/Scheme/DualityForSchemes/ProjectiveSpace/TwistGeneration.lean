@@ -1,78 +1,97 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpace/TwistGeneration.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Exactness
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDiagonalEquivalence
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedLocallyFreeComplexes.Defs
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedLocallyFreeComplexes.FiniteLocallyFreeBiproduct
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ComparisonAffine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectiveSpace.ExampleGenerator.Koszul
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.QuasicoherentCohomology
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentComplex.LocallyFiniteCohomology
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentFrom.Affine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PullbackPushforwardTensor
-public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.PushforwardAndRestriction
-public import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
-public import SchemeTheory.ChowHomologyAndChernClasses.ChernClassDerived.TwistByInvertible
+public import Preliminaries.Categories.FiberedCategory.IdentityFunctor
+public import Preliminaries.Categories.FiberedCategory.OfPresheaf
+public import Preliminaries.Categories.FiberedInGroupoids.Representability.Criterion
+public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
+public import Preliminaries.Categories.TwoFibreProductOver
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComparison
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PseudoCoherentAndFiniteTorDimension
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.TensorProduct
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
+public import Preliminaries.DerivedCategories.HomotopyCategory.Triangulated
+public import Preliminaries.ModulesOnSites.Sheaf.FreePowerSheafify
+public import Preliminaries.ModulesOnSites.Sheaf.FreeTensorFree
+public import Preliminaries.ModulesOnSites.Sheaf.GeneratedByGlobalSections
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
+public import Preliminaries.ModulesOnSites.Sheaf.TensorFiniteness
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerStalk
+public import Preliminaries.SheavesOfModules.Perfect.ResolutionProperty
+public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
+public import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality
+public import Preliminaries.Stacks.Quasicoherent.Descent.Smallness
+public import Preliminaries.Topology.Dimension.DimensionFunction
+public import SchemeTheory.ChowHomologyAndChernClasses.ChowSituation
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.DerivedTwist
+public import SchemeTheory.CohomologyOfSchemes.ProjKoszulComplex.LocallyFree
 public import SchemeTheory.CohomologyOfSchemes.ProjectiveSpace.CoherentQuotientOfTwists
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwistTensorPow
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceProper
+public import SchemeTheory.ConstructionsOfSchemes.ProjRepresentsF1.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Basic
+public import SchemeTheory.Descent.BigFppfStructureSheaf
+public import SchemeTheory.Descent.Topologies.BigFppfStructureSheaf
+public import SchemeTheory.Descent.Topologies.SmallEtaleStructureSheaf
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.KoszulPushforward
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.PropertiesOfSchemes.ColimitClose.Basic
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFreeTFAE
 public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjectColimit
+public import SchemeTheory.PropertiesOfSchemes.RestrictFree
+public import SchemeTheory.Schemes.BaseChange.Points
+public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.CoverPreserving
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Coverings
 
 /-!
 # The twists `𝒪(-m)` generate `D^+_QCoh` of projective space over an affine base
 
-Let `S` be a scheme and `X = ℙⁿ_S`. The proof of [Stacks, Tag 0A9W] tests a morphism of
-`D_QCoh(𝒪_X)` on the functors `Hom(𝒪(i), (-)[p])`, `-n ≤ i ≤ 0`, using that the twists
-`𝒪, 𝒪(-1), …, 𝒪(-n)` generate ([Stacks, Tag 0A9V]). This file proves the part of that
-generation the proof needs: an object of `D(𝒪_X)` which is bounded below, has quasi-coherent
-cohomology and receives no nonzero morphism from a shift of `𝒪, 𝒪(-1), …, 𝒪(-n)` is zero, for
-`S` affine.
-
-The argument is in two steps.
-
-* *The Koszul step*, for an arbitrary base: vanishing against `𝒪, …, 𝒪(-n)` propagates to every
-  `𝒪(-m)`, `m ≥ 0`. The twists of `ℙⁿ_S` are pulled back from the integral model `ℙⁿ_ℤ`, so by the
-  adjunction `L g^* ⊣ R g_*` along `g : ℙⁿ_S ⟶ ℙⁿ_ℤ` this is the statement for `R g_* K` on the
-  integral model, which is the Koszul generation step
-  `DCAG.AlgebraicGeometry.ExampleGenerator.twist_neg_mem_gen` together with
-  [Stacks, Tag 09SK].
-* *Detection*, over an affine base: if `K ≠ 0`, the lowest nonzero cohomology sheaf `H^q(K)` is a
-  nonzero quasi-coherent module, it receives a nonzero morphism from some `𝒪(-m)` (a nonzero
-  finite type quasi-coherent submodule, [Stacks, Tag 01PG], is a quotient of a sum of negative
-  twists, [Stacks, Tag 01YS]), and since `K` lives in degrees `≥ q` that morphism is
-  `H^q` of a nonzero morphism `𝒪(-m)[-q] ⟶ K`. This is the module form of [Stacks, Tag 0BQR]
-  run at the bottom of a bounded-below complex.
+Let `S` be an affine scheme. A bounded-below object of `D(𝒪_{ℙⁿ_S})` with quasi-coherent cohomology
+and without nonzero morphisms from the shifts of `𝒪, 𝒪(-1), …, 𝒪(-n)` is zero. This is the case of
+bounded-below complexes of [Stacks, Tag 0A9V].
 
 ## Main results
 
-* `DCAG.Duality.ProjectiveSpace.exists_twistOver_hom_ne_zero` — a nonzero quasi-coherent module
-  on `ℙⁿ_S`, `S` affine, receives a nonzero morphism from some `𝒪(-m)`, `m ≥ 0`.
-* `DCAG.Duality.ProjectiveSpace.subsingleton_twistOver_shift_hom` — the Koszul step.
-* `DCAG.Duality.ProjectiveSpace.isZero_of_subsingleton_twistOver_shift_hom` — the twists
-  `𝒪(-m)` detect bounded-below objects with quasi-coherent cohomology, `S` affine.
-
-## Implementation notes
-
-The derived categories are the locally small models
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`, at which [Stacks, Tag 0A9E] is proved.
-Only bounded-below objects are treated: the consumer applies the detection to the cone of a
-morphism between bounded-below objects ([Stacks, Tag 0A9I]), and this avoids the unbounded form
-of [Stacks, Tag 0BQR].
+* `DCAG.Duality.ProjectiveSpace.exists_twistOver_hom_ne_zero`: a nonzero quasi-coherent module on
+  `ℙⁿ_S`, `S` affine, receives a nonzero morphism from some `𝒪(-m)`, `m ≥ 0`.
+* `DCAG.Duality.ProjectiveSpace.subsingleton_twistOver_shift_hom`: vanishing against `𝒪, …, 𝒪(-n)`
+  gives vanishing against every `𝒪(-m)`, `m ≥ 0`.
+* `DCAG.Duality.ProjectiveSpace.isZero_of_subsingleton_twistOver_shift_hom`: the twists `𝒪(-m)`
+  detect bounded-below objects with quasi-coherent cohomology, `S` affine.
 
 ## References
 
+* [Stacks Project, Tag 01PG](https://stacks.math.columbia.edu/tag/01PG)
+* [Stacks Project, Tag 01YS](https://stacks.math.columbia.edu/tag/01YS)
+* [Stacks Project, Tag 09SK](https://stacks.math.columbia.edu/tag/09SK)
 * [Stacks Project, Tag 0A9V](https://stacks.math.columbia.edu/tag/0A9V)
 * [Stacks Project, Tag 0A9W](https://stacks.math.columbia.edu/tag/0A9W)
 * [Stacks Project, Tag 0BQR](https://stacks.math.columbia.edu/tag/0BQR)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open DCAG.AlgebraicGeometry.ProjTwistTensorPow (twistOver)
@@ -103,13 +122,13 @@ theorem exists_finiteType_subobject_arrow_ne_zero {X : Scheme.{u}} [CompactSpace
   by_contra h
   push Not at h
   refine hF ((IsZero.iff_id_eq_zero F).2 ?_)
-  exact (isColimit_finiteTypeQuasicoherentSubobjectCocone F).hom_ext fun G => by
+  exact (isColimitFiniteTypeQuasicoherentSubobjectCocone F).hom_ext fun G ↦ by
     change G.obj.arrow ≫ 𝟙 F = G.obj.arrow ≫ 0
     rw [h G, zero_comp, zero_comp]
 
-/-- **[Stacks, Tag 0BQR] at a module, on projective space over an affine base, in the twist
-vocabulary.** A nonzero quasi-coherent module `F` on `ℙⁿ_S`, `S` affine, receives a nonzero
-morphism from some twist `𝒪(-m)`, `m ≥ 0`. -/
+/-- [Stacks, Tag 0BQR] at a module, on projective space over an affine base, in the twist
+vocabulary. A nonzero quasi-coherent module `F` on `ℙⁿ_S`, `S` affine, receives a nonzero morphism
+from some twist `𝒪(-m)`, `m ≥ 0`. -/
 theorem exists_twistOver_hom_ne_zero [IsAffine S] (F : (projectiveSpaceOver n S).Modules)
     [F.IsQuasicoherent] (hF : ¬ IsZero F) :
     ∃ (m : ℕ) (φ : twistOver n S (-(m : ℤ)) ⟶ F), φ ≠ 0 := by
@@ -118,16 +137,16 @@ theorem exists_twistOver_hom_ne_zero [IsAffine S] (F : (projectiveSpaceOver n S)
   obtain ⟨r, d, b, hb, p, hp, hd⟩ :=
     DCAG.ProjectiveSpace.exists_epi_biproduct_tensorPowModule n S 0 G.obj
       G.property.1 G.property.2
-  have hpG : p ≫ G.obj.arrow ≠ 0 := fun h => hG ((cancel_epi p).1 (h.trans (comp_zero).symm))
+  have hpG : p ≫ G.obj.arrow ≠ 0 := fun h ↦ hG ((cancel_epi p).1 (h.trans (comp_zero).symm))
   obtain ⟨j, hj⟩ : ∃ j, b.ι j ≫ p ≫ G.obj.arrow ≠ 0 := by
     by_contra hall
     push Not at hall
-    exact hpG (hb.isColimit.hom_ext fun ⟨j⟩ => by simpa using hall j)
-  obtain ⟨m, hm⟩ : ∃ m : ℕ, d j = -(m : ℤ) := ⟨(-d j).toNat, by have := hd j; omega⟩
+    exact hpG (hb.isColimit.hom_ext fun ⟨j⟩ ↦ by simpa using hall j)
+  obtain ⟨m, hm⟩ : ∃ m : ℕ, d j = -(m : ℤ) := ⟨(-d j).toNat, by have := hd j; lia⟩
   let e := DCAG.AlgebraicGeometry.ProjTwistTensorPow.tensorPowModuleProjectiveTwistIso n S (d j)
   refine ⟨m, eqToHom (congrArg (twistOver n S) hm.symm) ≫ e.inv ≫ b.ι j ≫ p ≫ G.obj.arrow,
-    fun h => hj ?_⟩
-  simpa using congrArg (fun φ => e.hom ≫ eqToHom (congrArg (twistOver n S) hm) ≫ φ) h
+    fun h ↦ hj ?_⟩
+  simpa using congrArg (fun φ ↦ e.hom ≫ eqToHom (congrArg (twistOver n S) hm) ≫ φ) h
 
 /-! ### Vanishing of morphisms, read through equivalences of morphism types -/
 
@@ -140,7 +159,7 @@ variable {C : Type*} [Category C] [HasShift C ℤ]
 theorem forall_subsingleton_shift_hom_iff (E K : C) :
     (∀ q : ℤ, Subsingleton ((shiftFunctor C q).obj E ⟶ K)) ↔
       ∀ q : ℤ, Subsingleton (E ⟶ (shiftFunctor C q).obj K) := by
-  refine ⟨fun h q => ?_, fun h q =>
+  refine ⟨fun h q ↦ ?_, fun h q ↦
     ((shiftEquiv C q).toAdjunction.homEquiv E K).subsingleton_congr.2 (h (-q))⟩
   have h' := ((shiftEquiv C (-q)).toAdjunction.homEquiv E K).subsingleton_congr.1 (h (-q))
   change Subsingleton (E ⟶ (shiftFunctor C (-(-q))).obj K) at h'
@@ -182,14 +201,9 @@ def twistHomEquiv (K : DerivedCategory (projectiveSpaceOver n S).Modules) (d q :
     (((DCAG.Duality.derivedAdjunction (toIntegral n S)).homEquiv _ _).trans
       (((DCAG.Duality.derivedPushforward (toIntegral n S)).commShiftIso q).app K).homToEquiv)
 
-/-- **The Koszul step of [Stacks, Tag 0A9V] on `ℙⁿ_S`, for an arbitrary base.** If an object
-`K` of `D(𝒪_{ℙⁿ_S})` receives only zero morphisms from the shifts of `𝒪, 𝒪(-1), …, 𝒪(-n)`, then
-it receives only zero morphisms from the shifts of every twist `𝒪(-m)`, `m ≥ 0`.
-
-The twists of `ℙⁿ_S` are pulled back from the integral model, so by the adjunction
-`L g^* ⊣ R g_*` along `g : ℙⁿ_S ⟶ ℙⁿ_ℤ` the statement is the one for `R g_* K` on the integral
-model, which is the generation step `DCAG.AlgebraicGeometry.ExampleGenerator.twist_neg_mem_gen`
-together with [Stacks, Tag 09SK]. -/
+/-- Let `S` be a scheme. If an object `K` of `D(𝒪_{ℙⁿ_S})` receives only zero morphisms from the
+shifts of `𝒪, 𝒪(-1), …, 𝒪(-n)`, then it receives only zero morphisms from the shifts of `𝒪(-m)` for
+every `m ≥ 0`. -/
 theorem subsingleton_twistOver_shift_hom (K : DerivedCategory (projectiveSpaceOver n S).Modules)
     (h : ∀ i : ℕ, i ≤ n → ∀ q : ℤ, Subsingleton ((shiftFunctor _ q).obj
       ((DerivedCategory.singleFunctor (projectiveSpaceOver n S).Modules 0).obj
@@ -200,18 +214,18 @@ theorem subsingleton_twistOver_shift_hom (K : DerivedCategory (projectiveSpaceOv
   let RK : DerivedCategory (Mods (ULift.{u} ℤ) n) :=
     (DCAG.Duality.derivedPushforward (toIntegral n S)).obj K
   have h₁ : ∀ (i : Fin (n + 1)) (p : ℤ), Subsingleton (twist (ULift.{u} ℤ) n (-(i : ℤ)) ⟶
-      (shiftFunctor (DerivedCategory (Mods (ULift.{u} ℤ) n)) p).obj RK) := fun i p =>
+      (shiftFunctor (DerivedCategory (Mods (ULift.{u} ℤ) n)) p).obj RK) := fun i p ↦
     (twistHomEquiv n S K _ p).subsingleton_congr.1
       ((forall_subsingleton_shift_hom_iff _ K).1 (h i (Nat.lt_succ_iff.1 i.2)) p)
   have h₂ : ∀ (p : ℤ) (f : twistSum (ULift.{u} ℤ) n ⟶
       (shiftFunctor (DerivedCategory (Mods (ULift.{u} ℤ) n)) p).obj RK), f = 0 :=
-    fun p f => biproduct.hom_ext' _ _ fun i => (h₁ i p).elim _ _
+    fun p f ↦ biproduct.hom_ext' _ _ fun i ↦ (h₁ i p).elim _ _
   have h₃ := (hom_vanishing_iff_gen (twistSum (ULift.{u} ℤ) n) RK).1 h₂
   have h₄ : ∀ p : ℤ, Subsingleton ((shiftFunctor (DerivedCategory (Mods (ULift.{u} ℤ) n)) p).obj
-      (twist (ULift.{u} ℤ) n (-(m : ℤ))) ⟶ RK) := fun p =>
+      (twist (ULift.{u} ℤ) n (-(m : ℤ))) ⟶ RK) := fun p ↦
     subsingleton_of_forall_eq 0
       (h₃ _ (shift_mem_gen_of_mem p (twist_neg_mem_gen (ULift.{u} ℤ) n m)))
-  exact (forall_subsingleton_shift_hom_iff _ K).2 (fun p =>
+  exact (forall_subsingleton_shift_hom_iff _ K).2 (fun p ↦
     (twistHomEquiv n S K _ p).subsingleton_congr.2
       ((forall_subsingleton_shift_hom_iff _ RK).1 h₄ p)) q
 
@@ -223,14 +237,9 @@ section Detection
 
 variable [IsAffine S]
 
-/-- **The twists `𝒪(-m)` detect bounded-below complexes with quasi-coherent cohomology on
-`ℙⁿ_S`, `S` affine.** Let `K` be an object of `D(𝒪_{ℙⁿ_S})` which is bounded below and has
-quasi-coherent cohomology sheaves. If every morphism from a shift of a twist `𝒪(-m)`, `m ≥ 0`, to
-`K` vanishes, then `K = 0`.
-
-If `K ≠ 0`, let `q` be the least degree with `H^q(K) ≠ 0`. Then `K` lives in degrees `≥ q`, so the
-morphisms `𝒪(-m)[-q] ⟶ K` are the morphisms `𝒪(-m) ⟶ H^q(K)`, and
-`exists_twistOver_hom_ne_zero` produces a nonzero one. -/
+/-- Let `S` be affine and `K` a bounded-below object of `D(𝒪_{ℙⁿ_S})` with quasi-coherent cohomology
+sheaves. If every morphism from a shift of a twist `𝒪(-m)`, `m ≥ 0`, to `K` vanishes, then `K = 0`.
+-/
 theorem isZero_of_subsingleton_twistOver_shift_hom
     (K : DerivedCategory (projectiveSpaceOver n S).Modules) (q₀ : ℤ) (hK : K.IsGE q₀)
     (hqc : ∀ j : ℤ, ((DerivedCategory.homologyFunctor _ j).obj K).IsQuasicoherent)
@@ -242,18 +251,18 @@ theorem isZero_of_subsingleton_twistOver_shift_hom
   have hex : ∃ j : ℤ, ¬ IsZero ((DerivedCategory.homologyFunctor _ j).obj K) := by
     by_contra hall
     push Not at hall
-    exact hK0 (DCAG.Cohomology.PushforwardRestriction.isZero_derived_of_homology_isZero K hall)
-  obtain ⟨j, hj, hjmin⟩ := Int.exists_least_of_bdd ⟨q₀, fun z hz => by
+    exact hK0 ((DerivedCategory.isZero_iff_forall_isZero_homology K).2 hall)
+  obtain ⟨j, hj, hjmin⟩ := Int.exists_least_of_bdd ⟨q₀, fun z hz ↦ by
     by_contra hlt
-    exact hz (DerivedCategory.isZero_of_isGE K q₀ z (by omega))⟩ hex
-  have hKj : K.IsGE j := (DerivedCategory.isGE_iff K j).2 fun i hi => by
+    exact hz (DerivedCategory.isZero_of_isGE K q₀ z (by lia))⟩ hex
+  have hKj : K.IsGE j := (DerivedCategory.isGE_iff K j).2 fun i hi ↦ by
     by_contra hi'
-    exact absurd (hjmin i hi') (by omega)
+    exact absurd (hjmin i hi') (by lia)
   let := hqc j
   obtain ⟨m, φ, hφ⟩ := exists_twistOver_hom_ne_zero n S _ hj
   obtain ⟨u, hu⟩ := (DerivedCategory.bijective_homologyFromSingle_of_isGE _ K j).2 φ
   let e := ((DerivedCategory.singleFunctors (projectiveSpaceOver n S).Modules).shiftIso
-    (-j) j 0 (by omega)).app (twistOver n S (-(m : ℤ)))
+    (-j) j 0 (by lia)).app (twistOver n S (-(m : ℤ)))
   have hu0 : u = 0 := by
     simpa using congrArg (e.inv ≫ ·) ((h m (-j)).elim (e.hom ≫ u) 0)
   exact hφ (by rw [← hu, hu0, map_zero])

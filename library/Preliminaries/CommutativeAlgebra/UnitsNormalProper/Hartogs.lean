@@ -2,30 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/UnitsNormalProper/Hartogs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
-public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.TFAE
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Mathlib.AlgebraicGeometry.Noetherian
 public import Preliminaries.CommutativeAlgebra.Serre.Defs
 public import SchemeTheory.PropertiesOfSchemes.Normal
 
 /-!
-# Algebraic Hartogs for a normal scheme
+# Rational functions of order zero on a normal scheme
 
-Let `X` be a normal integral locally Noetherian scheme.  This file proves that an element of
-`X.functionField` whose order of vanishing `AlgebraicGeometry.Scheme.ord` is zero at every point
-of codimension one is the image of a global section of the structure sheaf: the scheme-level form
-of algebraic Hartogs.
+Let `X` be a normal integral locally Noetherian scheme. A rational function whose order is `0` at
+every point of codimension one is a global section.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.UnitsNormalProper.exists_algebraMap_eq_of_forall_height_eq_one`:
-  the ring form.  An element of the fraction field of a Noetherian normal domain whose
-  denominator can be chosen outside every height-one prime lies in the ring.
-* `DCAG.AlgebraicGeometry.UnitsNormalProper.isDiscreteValuationRing_stalk`:  the local ring at
-  a codimension-one point of a normal integral locally Noetherian scheme is a discrete
+In the namespace `DCAG.AlgebraicGeometry.UnitsNormalProper`:
+
+* `exists_algebraMap_eq_of_forall_height_eq_one`: the same for a Noetherian normal domain.
+* `isDiscreteValuationRing_stalk`: the local ring at a point of codimension one is a discrete
   valuation ring.
 
 ## References
@@ -42,8 +40,8 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.UnitsNormalProper
 
-/-- **Algebraic Hartogs, ring form.** An element of the fraction field of a Noetherian normal
-domain whose denominator can be chosen outside every height-one prime lies in the ring. -/
+/-- An element of the fraction field of a Noetherian normal domain whose denominator can be chosen
+outside every height-one prime lies in the ring. -/
 theorem exists_algebraMap_eq_of_forall_height_eq_one {R : Type u} [CommRing R] [IsDomain R]
     [IsNoetherianRing R] [IsIntegrallyClosed R] (K : Type u) [Field K] [Algebra R K]
     [IsFractionRing R K] {z : K}
@@ -54,10 +52,10 @@ theorem exists_algebraMap_eq_of_forall_height_eq_one {R : Type u} [CommRing R] [
     (R := R) K).2.1
   have hmem : z ∈ (⊥ : Subalgebra R K) := by
     rw [← hbot]
-    refine Algebra.mem_iInf.mpr fun q => Algebra.mem_iInf.mpr fun hq => ?_
+    refine Algebra.mem_iInf.mpr fun q ↦ Algebra.mem_iInf.mpr fun hq ↦ ?_
     obtain ⟨a, s, hs, hzas⟩ := hz q hq
     have hs0 : algebraMap R K s ≠ 0 := by
-      simpa using fun h : s = 0 => hs (h ▸ q.asIdeal.zero_mem)
+      simpa using fun h : s = 0 ↦ hs (h ▸ q.asIdeal.zero_mem)
     exact ⟨a, s, hs, by rw [← hzas, mul_assoc, mul_inv_cancel₀ hs0, mul_one]⟩
   exact Algebra.mem_bot.mp hmem
 

@@ -78,8 +78,9 @@ $$\epsilon^\prime_{K(B)} \circ F^\prime(\beta_B) = K(\epsilon_B) \circ \alpha_{G
 @[paper Lan26m "lem:preliminaries-mates-counit"]
 theorem map_mate_app_comp_counit (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K) (B : D) :
     F'.map ((mate adj adj' α).app B) ≫ adj'.counit.app (K.obj B) =
-      α.app (G.obj B) ≫ K.map (adj.counit.app B) :=
-  mateEquiv_counit adj adj' α B
+      α.app (G.obj B) ≫ K.map (adj.counit.app B) := by
+  rw [mate_eq_mateEquiv]
+  exact mateEquiv_counit adj adj' α B
 
 /-- **Lemma 2.3** (`lem:preliminaries-mates`), (3): the mate `β` of `α` satisfies
 `β_{F(A)} ∘ H(η_A) = G'(α_A) ∘ η'_{H(A)}`.
@@ -89,8 +90,9 @@ $$\beta_{F(A)} \circ H(\eta_A) = G^\prime(\alpha_A) \circ \eta^\prime_{H(A)}.$$"
 @[paper Lan26m "lem:preliminaries-mates-unit"]
 theorem map_unit_comp_mate_app (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K) (A : C) :
     H.map (adj.unit.app A) ≫ (mate adj adj' α).app (F.obj A) =
-      adj'.unit.app (H.obj A) ≫ G'.map (α.app A) :=
-  unit_mateEquiv adj adj' α A
+      adj'.unit.app (H.obj A) ≫ G'.map (α.app A) := by
+  rw [mate_eq_mateEquiv]
+  exact unit_mateEquiv adj adj' α A
 
 /-- **Lemma 2.3** (`lem:preliminaries-mates`), (4): if `H` and `K` are equivalences and `α` is an
 isomorphism, then its mate is an isomorphism.

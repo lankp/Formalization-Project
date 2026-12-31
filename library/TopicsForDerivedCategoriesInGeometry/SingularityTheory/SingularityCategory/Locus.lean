@@ -52,8 +52,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
@@ -115,8 +113,7 @@ theorem nonempty_spanTransform_baseChangeKernel_rightAdjointKernel_iso {p : Pts 
     DCAG.BaseChange.rightAdjointKernel_baseChange f₁ f₂ s.localHom
       hS' (s.isNoetherianSpace_localSpace hS') (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ E
       hE h₂ _ adjZ _ adjZT
-  exact ⟨Functor.isoWhiskerLeft _ (Functor.isoWhiskerRight
-    ((tensor _).flip.mapIso ((Dqc _).ι.mapIso e)) _)⟩
+  exact ⟨spanTransformMapIso _ _ ((Dqc _).ι.mapIso e)⟩
 
 variable {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K) (h₁ : IsRelPerfOverFst f₁ f₂ K)
   (h₂ : IsRelPerfOverSnd f₁ f₂ K)
@@ -142,6 +139,13 @@ def symmGermTransformSg {p : Pts S'} (s : EtaleGerm S' p) :
     Dsg (pullback f₂ s.localHom) ⥤ Dsg (pullback f₁ s.localHom) :=
   symmFibreTransformSg f₁ f₂ s.localHom hS' (s.isNoetherianSpace_localSpace hS')
     (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂
+
+/-- `symmGermTransformSg` is `symmFibreTransformSg` for the morphism `Spec 𝒪_{U,u} ⟶ S'`. -/
+theorem symmGermTransformSg_eq {p : Pts S'} (s : EtaleGerm S' p) :
+    symmGermTransformSg f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ s =
+      symmFibreTransformSg f₁ f₂ s.localHom hS' (s.isNoetherianSpace_localSpace hS')
+        (s.isQuasiAffineHom_localHom hS'.2.1) hf₁ hfl₁ hf₂ hfl₂ hK h₁ h₂ :=
+  rfl
 
 /-- In Setup 4.2 a point `p` lies in `fm_sg(K)` if and only if `Φ_{K_t}^sg` is fully faithful for
 the morphism `t : Spec 𝒪_{U,u} ⟶ S'` of some étale germ `(U, u)` of `(S', p)`. -/

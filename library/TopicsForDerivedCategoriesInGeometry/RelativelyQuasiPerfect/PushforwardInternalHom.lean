@@ -89,6 +89,14 @@ def pullQcPushQcAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   (pullPushAdj f).restrictFullyFaithful (Dqc X).fullyFaithfulι (Dqc Y).fullyFaithfulι
     (ObjectProperty.liftCompιIso _ _ _).symm (ObjectProperty.liftCompιIso _ _ _).symm
 
+/-- `pullQcPushQcAdj` is the restriction of `Lf^* ⊣ Rf_*` to the full subcategories `D_qc`. -/
+theorem pullQcPushQcAdj_eq {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) :
+    pullQcPushQcAdj f hfqc hfqs =
+      (pullPushAdj f).restrictFullyFaithful (Dqc X).fullyFaithfulι (Dqc Y).fullyFaithfulι
+        (ObjectProperty.liftCompιIso _ _ _).symm (ObjectProperty.liftCompιIso _ _ _).symm :=
+  rfl
+
 end PullPush
 
 /-! ### The projection formula as an isomorphism of functors -/
@@ -135,6 +143,16 @@ def projIsoQc (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S 
         (isIso_projNatTrans_app f hfqc hfqs E.property A.property)))
     (fun {_ _} a ↦ ObjectProperty.hom_ext _ ((projNatTrans f E.obj).naturality a.hom))
 
+/-- The components of `projIsoQc` are those of the projection formula, conjugated by the symmetry
+of the tensor product. -/
+theorem projIsoQc_hom_app_hom (hfqc : IsQuasiCompact B S hS f.hom)
+    (hfqs : IsQuasiSeparated B S hS f.hom) (E : (Dqc Y).FullSubcategory)
+    (A : (Dqc X).FullSubcategory) :
+    ((projIsoQc f hfqc hfqs E).hom.app A).hom =
+      ((tensorBraiding X).hom.app A.obj).app ((push f).obj E.obj) ≫
+        smallEtaleProjectionFormulaMap B S hS f E.obj A.obj ≫
+          (push f).map (((tensorBraiding Y).hom.app E.obj).app ((pull f).obj A.obj)) := rfl
+
 end Projection
 
 /-! ### Lemma 5.9 -/
@@ -155,6 +173,17 @@ def pushQcQcHomUpperTimesIsoOfAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (
     ((pullQcPushQcAdj f hf.qc hf.qs).comp
       (adjE.comp (upperTimesAdj f hf)))
     adjF (projIsoQc f hf.qc hf.qs E)
+
+/-- `pushQcQcHomUpperTimesIsoOfAdj` is the conjugate of the projection formula. -/
+theorem pushQcQcHomUpperTimesIsoOfAdj_hom {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hf : IsQcqsHom f) (E : (Dqc Y).FullSubcategory)
+    {RE : (Dqc Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory} (adjE : tensorQcRight E ⊣ RE)
+    {RF : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory}
+    (adjF : tensorQcRight ((pushQc f hf.qc hf.qs).obj E) ⊣ RF) :
+    (pushQcQcHomUpperTimesIsoOfAdj f hf E adjE adjF).hom =
+      conjugateEquiv ((pullQcPushQcAdj f hf.qc hf.qs).comp (adjE.comp (upperTimesAdj f hf))) adjF
+        (projIsoQc f hf.qc hf.qs E).hom :=
+  rfl
 
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`).  Let `f : Y ⟶ X` satisfy the hypotheses of Stacks 0E55
 (`IsQcqsHom`; e.g. `f` a morphism of qcqs algebraic spaces), `adjX : i ⊣ Q_X`, `adjY : i ⊣ Q_Y`

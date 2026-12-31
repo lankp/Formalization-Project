@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective/DeltaFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -28,8 +29,6 @@ import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorsOnDerivedC
 import Preliminaries.Categories.EssentiallyConstant.IndObject
 public import Preliminaries.DerivedCategories.Computing
 import Preliminaries.DerivedCategories.DefinedAt
-import Preliminaries.DerivedCategories.Shift.ValueShift
-import Preliminaries.DerivedCategories.Shift.Situation
 import Preliminaries.DerivedCategories.Shift.ComputesShift
 public import Preliminaries.DerivedCategories.Triangle.Values
 public import Preliminaries.DerivedCategories.Triangle.EssentiallyConstant
@@ -42,17 +41,11 @@ public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
 
 /-!
-# The higher right derived functors as a universal δ-functor
+# The higher right derived functors as a universal `δ`-functor
 
-Let `F : 𝒜 ⥤ ℬ` be an additive functor between abelian categories, where `𝒜` has enough
-injectives. The family `{R ⁱ F, δ}_{i ≥ 0}` is a cohomological `δ`-functor, universal as soon as
-every object of `𝒜` embeds into a right acyclic object (the enough-injectives case of
-[Stacks, Tag 05TE], via Grothendieck's criterion [Stacks, Tag 010T]). The core of the argument,
-`CategoryTheory.Functor.isDeltaFunctor_and_isUniversal_of_deltaFunctorStructure`, is stated for any
-`δ`-functor into `D⁺(ℬ)`; the tag itself, for an everywhere defined `RF` and no injectives, is
-`CategoryTheory.Functor.isDeltaFunctor_and_isUniversal_of_isRightDerivable` in
-`StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedDeltaFunctor`. The file also proves
-that right derived functors move cohomology to the right ([Stacks, Tag 05TC]).
+Let `F : 𝒜 ⥤ ℬ` be an additive functor between abelian categories, where `𝒜` has enough injectives.
+The functors `R ⁱ F` for `i ≥ 0` form a cohomological `δ`-functor. It is universal if every object
+of `𝒜` embeds in a right acyclic object.
 
 ## Main results
 
@@ -60,9 +53,8 @@ that right derived functors move cohomology to the right ([Stacks, Tag 05TC]).
 
 ## References
 
-* [Stacks, Tag 05TE]
-* [Stacks, Tag 010Q] and [Stacks, Tag 010T]
-* [Stacks, Tag 05TC]
+* [Stacks Project, Tag 05TE](https://stacks.math.columbia.edu/tag/05TE)
+* [Stacks Project, Tag 010T](https://stacks.math.columbia.edu/tag/010T)
 -/
 
 @[expose] public section
@@ -75,15 +67,15 @@ namespace CategoryTheory.Functor
 
 open _root_.DerivedCategory
 
--- As in `RightDerivedFunctorInjective.Exactness`, the instance deriving the conclusion of
--- `hasPointwiseRightDerivedFunctorAt_of_injective` from `EnoughInjectives 𝒜` takes precedence.
+-- See the comment in `RightDerivedFunctorInjective.Exactness`.
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 section Abelian
 
 variable {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜]
 
-/-- The short exact sequence `0 ⟶ X ⟶ Y ⟶ Y/X ⟶ 0` attached to a monomorphism `u : X ⟶ Y`. -/
+/-- The short exact sequence `0 ⟶ X ⟶ Y ⟶ Y/X ⟶ 0` attached to a monomorphism `u : X ⟶ Y`. It is an
+abbreviation so that its terms are visible. -/
 private noncomputable abbrev cokerSC {X Y : 𝒜} (u : X ⟶ Y) : ShortComplex 𝒜 :=
   ShortComplex.mk u (cokernel.π u) (cokernel.condition u)
 
@@ -126,8 +118,8 @@ private lemma mono_toBiprod (S : ShortComplex 𝒜) (hS : S.ShortExact) {M : �
   mono_of_mono_fac (toBiprod_fst S u)
 
 /-- The short complex `0 ⟶ M ⟶ (B ⊞ M)/A ⟶ C ⟶ 0` attached to a short complex
-`S : 0 ⟶ A ⟶ B ⟶ C ⟶ 0`, a morphism `u : A ⟶ M` and a morphism `q` out of the pushout
-`(B ⊞ M)/A` of `S.f` along `u` with `π ≫ q = pr_B ≫ S.g`. -/
+`S : 0 ⟶ A ⟶ B ⟶ C ⟶ 0`, a morphism `u : A ⟶ M` and a morphism `q` with `π ≫ q = pr_B ≫ S.g`. It is
+an abbreviation so that its terms are visible. -/
 private noncomputable abbrev pushoutSC (S : ShortComplex 𝒜) {M : 𝒜} (u : S.X₁ ⟶ M)
     (q : cokernel (toBiprod S u) ⟶ S.X₃)
     (hq : cokernel.π (toBiprod S u) ≫ q = biprod.fst ≫ S.g) : ShortComplex 𝒜 :=
@@ -164,62 +156,58 @@ private noncomputable def fromCokerSC (S : ShortComplex 𝒜) {M : 𝒜} (u : S.
   comm₁₂ := by rw [Category.id_comp]; exact (toBiprod_fst S u).symm
   comm₂₃ := hq.symm
 
-/-- **The pushout of a short exact sequence along a morphism out of its first term.** For
-`S : 0 ⟶ A ⟶ B ⟶ C ⟶ 0` short exact and `u : A ⟶ M` arbitrary, the object `P = (B ⊞ M)/A` sits
-in a short exact sequence `0 ⟶ M ⟶ P ⟶ C ⟶ 0` whose second morphism `q` satisfies
-`π ≫ q = pr_B ≫ S.g`. -/
+private lemma mono_inr_comp_cokernelπ_toBiprod (S : ShortComplex 𝒜) (hS : S.ShortExact) {M : 𝒜}
+    (u : S.X₁ ⟶ M) : Mono (biprod.inr ≫ cokernel.π (toBiprod S u)) := by
+  have := hS.mono_f
+  have := mono_toBiprod S hS u
+  rw [Preadditive.mono_iff_cancel_zero]
+  intro X x hx
+  have hex := ShortComplex.exact_cokernel (toBiprod S u)
+  have hx' : (x ≫ biprod.inr) ≫ cokernel.π (toBiprod S u) = 0 := (Category.assoc _ _ _).trans hx
+  have ha : hex.lift (x ≫ biprod.inr) hx' ≫ toBiprod S u = x ≫ biprod.inr := hex.lift_f _ _
+  have h : hex.lift (x ≫ biprod.inr) hx' ≫ S.f = 0 := by
+    rw [← toBiprod_fst S u, ← Category.assoc, ha, Category.assoc, biprod.inr_fst, comp_zero]
+  rw [← cancel_mono (biprod.inr : M ⟶ S.X₂ ⊞ M), ← ha, zero_comp,
+    zero_of_comp_mono S.f h, zero_comp]
+
+private lemma exact_pushoutSC (S : ShortComplex 𝒜) (hS : S.ShortExact) {M : 𝒜} (u : S.X₁ ⟶ M)
+    (q : cokernel (toBiprod S u) ⟶ S.X₃)
+    (hq : cokernel.π (toBiprod S u) ≫ q = biprod.fst ≫ S.g) : (pushoutSC S u q hq).Exact := by
+  have := hS.mono_f
+  rw [ShortComplex.exact_iff_exact_up_to_refinements]
+  intro X x hx
+  obtain ⟨X', p, hp, y, hy⟩ :=
+    surjective_up_to_refinements_of_epi (cokernel.π (toBiprod S u)) x
+  have h₁ : (y ≫ biprod.fst) ≫ S.g = 0 := by
+    rw [Category.assoc, ← hq, ← Category.assoc, ← hy, Category.assoc]
+    exact congr(p ≫ $hx).trans comp_zero
+  refine ⟨X', p, hp, (y - hS.exact.lift _ h₁ ≫ toBiprod S u) ≫ biprod.snd, ?_⟩
+  have hsplit : ((y - hS.exact.lift _ h₁ ≫ toBiprod S u) ≫ biprod.snd) ≫ biprod.inr =
+      y - hS.exact.lift _ h₁ ≫ toBiprod S u := by
+    refine biprod.hom_ext _ _ ?_ ?_
+    · rw [Category.assoc, biprod.inr_fst, comp_zero, Preadditive.sub_comp, Category.assoc,
+        toBiprod_fst, hS.exact.lift_f, sub_self]
+    · rw [Category.assoc, biprod.inr_snd, Category.comp_id]
+  dsimp only [pushoutSC]
+  rw [← Category.assoc, hsplit, Preadditive.sub_comp, Category.assoc, cokernel.condition,
+    comp_zero, sub_zero, hy]
+
+/-- For a short exact sequence `S : 0 ⟶ A ⟶ B ⟶ C ⟶ 0` and `u : A ⟶ M`, the pushout `(B ⊞ M)/A` is
+part of a short exact sequence `0 ⟶ M ⟶ (B ⊞ M)/A ⟶ C ⟶ 0`. -/
 private lemma exists_shortExact_pushoutSC (S : ShortComplex 𝒜) (hS : S.ShortExact) {M : 𝒜}
     (u : S.X₁ ⟶ M) :
     ∃ (q : cokernel (toBiprod S u) ⟶ S.X₃)
       (hq : cokernel.π (toBiprod S u) ≫ q = biprod.fst ≫ S.g),
       (pushoutSC S u q hq).ShortExact := by
-  have := hS.mono_f
   have := hS.epi_g
-  have hv : Mono (toBiprod S u) := mono_toBiprod S hS u
-  have hzq : toBiprod S u ≫ (biprod.fst ≫ S.g) = 0 := by
+  have hz : toBiprod S u ≫ (biprod.fst ≫ S.g) = 0 := by
     rw [← Category.assoc, toBiprod_fst, S.zero]
-  refine ⟨cokernel.desc _ _ hzq, cokernel.π_desc _ _ _, ?_⟩
-  have hm : Mono (biprod.inr ≫ cokernel.π (toBiprod S u)) := by
-    rw [Preadditive.mono_iff_cancel_zero]
-    intro X x hx
-    obtain ⟨a, ha⟩ : ∃ a : X ⟶ S.X₁, a ≫ toBiprod S u = x ≫ biprod.inr :=
-      ⟨(ShortComplex.exact_cokernel (toBiprod S u)).lift (x ≫ biprod.inr)
-        (by dsimp; rw [Category.assoc]; exact hx),
-      (ShortComplex.exact_cokernel (toBiprod S u)).lift_f _ _⟩
-    have h2 : a ≫ S.f = 0 := by
-      rw [← toBiprod_fst S u, ← Category.assoc, ha, Category.assoc, biprod.inr_fst, comp_zero]
-    have h3 : a = 0 := (Preadditive.mono_iff_cancel_zero S.f).1 hS.mono_f _ _ h2
-    have h4 : x ≫ (biprod.inr : M ⟶ S.X₂ ⊞ M) = 0 := by rw [← ha, h3, zero_comp]
-    exact (Preadditive.mono_iff_cancel_zero (biprod.inr : M ⟶ S.X₂ ⊞ M)).1 inferInstance _ _ h4
-  have he : Epi (cokernel.desc _ (biprod.fst ≫ S.g) hzq) := by
-    have : Epi (cokernel.π (toBiprod S u) ≫ cokernel.desc _ (biprod.fst ≫ S.g) hzq) := by
-      rw [cokernel.π_desc]
-      infer_instance
-    exact epi_of_epi (cokernel.π (toBiprod S u)) _
-  refine { exact := ?_, mono_f := hm, epi_g := he }
-  rw [ShortComplex.exact_iff_exact_up_to_refinements]
-  intro X x hx
-  dsimp [pushoutSC] at hx
-  obtain ⟨X', p, hp, y, hy⟩ :=
-    surjective_up_to_refinements_of_epi (cokernel.π (toBiprod S u)) x
-  have h1 : (y ≫ biprod.fst) ≫ S.g = 0 := by
-    have h0 : y ≫ cokernel.π (toBiprod S u) ≫ cokernel.desc _ (biprod.fst ≫ S.g) hzq = 0 := by
-      rw [← Category.assoc, ← hy, Category.assoc, hx, comp_zero]
-    rw [cokernel.π_desc, ← Category.assoc] at h0
-    exact h0
-  obtain ⟨a, ha⟩ : ∃ a : X' ⟶ S.X₁, a ≫ S.f = y ≫ biprod.fst :=
-    ⟨hS.exact.lift (y ≫ biprod.fst) h1, hS.exact.lift_f _ _⟩
-  refine ⟨X', p, hp, (y - a ≫ toBiprod S u) ≫ biprod.snd, ?_⟩
-  have hfst : (y - a ≫ toBiprod S u) ≫ biprod.fst = 0 := by
-    rw [Preadditive.sub_comp, Category.assoc, toBiprod_fst, ha, sub_self]
-  have hsplit : ((y - a ≫ toBiprod S u) ≫ biprod.snd) ≫ biprod.inr
-      = y - a ≫ toBiprod S u := by
-    refine biprod.hom_ext _ _ ?_ ?_
-    · rw [Category.assoc, biprod.inr_fst, comp_zero, hfst]
-    · rw [Category.assoc, biprod.inr_snd, Category.comp_id]
-  dsimp [pushoutSC]
-  rw [← Category.assoc, hsplit, Preadditive.sub_comp, Category.assoc, cokernel.condition,
-    comp_zero, sub_zero, hy]
+  have hq := cokernel.π_desc _ _ hz
+  exact ⟨cokernel.desc _ _ hz, hq,
+    { exact := exact_pushoutSC S hS u _ hq
+      mono_f := mono_inr_comp_cokernelπ_toBiprod S hS u
+      epi_g := have := epi_comp (biprod.fst : S.X₂ ⊞ M ⟶ S.X₂) S.g
+        epi_of_epi_fac hq }⟩
 
 end Abelian
 
@@ -227,11 +215,9 @@ section DeltaFunctor
 
 variable {𝒜 ℬ : Type*} [Category 𝒜] [Abelian 𝒜] [Category ℬ] [Abelian ℬ]
 
-/-- The data of a cohomological `δ`-functor from `𝒜` to `ℬ`, [Stacks, Tag 010Q], restricted to
-what the universality argument of [Stacks, Tag 010T] uses: a family of additive functors
-`E ⁿ : 𝒜 ⥤ ℬ`, connecting morphisms `δ : E ⁿ(C) ⟶ E ⁿ⁺¹(A)` for every short exact sequence
-`0 ⟶ A ⟶ B ⟶ C ⟶ 0` of `𝒜`, exactness of the long sequence at the two spots adjacent to `δ`,
-and naturality of `δ` in the short exact sequence. -/
+/-- A family of additive functors `E ⁿ : 𝒜 ⥤ ℬ` with connecting morphisms `δ : E ⁿ(C) ⟶ E ⁿ⁺¹(A)`
+for every short exact sequence `0 ⟶ A ⟶ B ⟶ C ⟶ 0`, natural in the sequence, such that the long
+sequence is exact at the two objects next to `δ`. See [Stacks, Tag 010Q]. -/
 private structure DeltaFunctor (𝒜 ℬ : Type*) [Category 𝒜] [Abelian 𝒜] [Category ℬ]
     [Abelian ℬ] where
   /-- The family of functors `E ⁿ`, `n ≥ 0`. -/
@@ -255,8 +241,8 @@ private lemma map_biprod_lift_eq_zero {X Y Z : 𝒜} (P : 𝒜 ⥤ ℬ) [P.Addit
     (g : X ⟶ Z) (hf : P.map f = 0) (hg : P.map g = 0) : P.map (biprod.lift f g) = 0 := by
   rw [biprod.lift_eq, P.map_add, P.map_comp, P.map_comp, hf, hg, zero_comp, zero_comp, add_zero]
 
-/-- If `E ⁿ⁺¹` kills the first morphism of a short exact sequence, its connecting morphism in
-degree `n` is an epimorphism. -/
+/-- If `E ⁿ⁺¹` maps the first morphism of a short exact sequence to zero, then the connecting
+morphism in degree `n` is an epimorphism. -/
 private lemma epi_δ (E : DeltaFunctor 𝒜 ℬ) {S : ShortComplex 𝒜} (hS : S.ShortExact) (n : ℕ)
     (hu : (E.obj (n + 1)).map S.f = 0) : Epi (E.δ hS n) := by
   obtain ⟨hz, hex⟩ := E.exact_δ_right hS n
@@ -269,11 +255,10 @@ private lemma epi_map_g_of_δ_eq_zero (E : DeltaFunctor 𝒜 ℬ) {S : ShortComp
   obtain ⟨hz, hex⟩ := E.exact_δ_left hS n
   exact (ShortComplex.exact_iff_epi _ hδ).1 hex
 
-/-- **The defining equation propagates along a morphism of short exact sequences.** If
-`θ : E ⁿ⁺¹(A') ⟶ G ⁿ⁺¹(A')` satisfies `δ_E ≫ θ = t ≫ δ_G` for the short exact sequence `S'`, and
-`φ : S ⟶ S'` is a morphism of short exact sequences, then `E ⁿ⁺¹(φ.τ₁) ≫ θ` satisfies the
-corresponding equation for `S`. -/
-private lemma key (E G : DeltaFunctor 𝒜 ℬ) {S S' : ShortComplex 𝒜} (hS : S.ShortExact)
+/-- Let `φ : S ⟶ S'` be a morphism of short exact sequences. If `θ : E ⁿ⁺¹(A') ⟶ G ⁿ⁺¹(A')`
+satisfies `δ_E ≫ θ = t ≫ δ_G` for `S'`, then `E ⁿ⁺¹(φ.τ₁) ≫ θ` satisfies the corresponding equation
+for `S`. -/
+private lemma δ_comp_map_comp (E G : DeltaFunctor 𝒜 ℬ) {S S' : ShortComplex 𝒜} (hS : S.ShortExact)
     (hS' : S'.ShortExact) (n : ℕ) (t : E.obj n ⟶ G.obj n) (φ : S ⟶ S')
     {θ : (E.obj (n + 1)).obj S'.X₁ ⟶ (G.obj (n + 1)).obj S'.X₁}
     (hθ : E.δ hS' n ≫ θ = t.app S'.X₃ ≫ G.δ hS' n) :
@@ -290,16 +275,16 @@ private lemma key (E G : DeltaFunctor 𝒜 ℬ) {S S' : ShortComplex 𝒜} (hS :
 
 section Step
 
-/-- The defining equation propagates from `cokerSC u'` to `cokerSC u` along a factorisation
-`u ≫ b = u'` of `u'` through `u`. -/
-private lemma key_cokerSC_id (E G : DeltaFunctor 𝒜 ℬ) (n : ℕ) (t : E.obj n ⟶ G.obj n)
+/-- The equation `δ_E ≫ θ = t ≫ δ_G` for `cokerSC u'` implies the one for `cokerSC u` if `u'`
+factors through `u`. -/
+private lemma δ_cokerSC_comp (E G : DeltaFunctor 𝒜 ℬ) (n : ℕ) (t : E.obj n ⟶ G.obj n)
     {X Y Y' : 𝒜} (u : X ⟶ Y) (u' : X ⟶ Y') (hu : Mono u) (hu' : Mono u') (b : Y ⟶ Y')
     (w : u ≫ b = u') {θ : (E.obj (n + 1)).obj X ⟶ (G.obj (n + 1)).obj X}
     (hθ : E.δ (shortExact_cokerSC u' hu') n ≫ θ
       = t.app (cokernel u') ≫ G.δ (shortExact_cokerSC u' hu') n) :
     E.δ (shortExact_cokerSC u hu) n ≫ θ
       = t.app (cokernel u) ≫ G.δ (shortExact_cokerSC u hu) n := by
-  have := key E G (shortExact_cokerSC u hu) (shortExact_cokerSC u' hu') n t
+  have := δ_comp_map_comp E G (shortExact_cokerSC u hu) (shortExact_cokerSC u' hu') n t
     (cokerSCMap u u' (𝟙 X) b (by rw [w, Category.id_comp])) hθ
   simpa [cokerSCMap] using this
 
@@ -310,9 +295,9 @@ private lemma epi_δ_cokerSC (E : DeltaFunctor 𝒜 ℬ) (n : ℕ) (Mo : 𝒜 �
     Epi (E.δ (shortExact_cokerSC (uu A) (hmono A)) n) :=
   epi_δ E _ n (hzero A)
 
-/-- The value at `A` of the extension of `t : E ⁿ ⟶ G ⁿ` to degree `n + 1`: the unique morphism
-`E ⁿ⁺¹(A) ⟶ G ⁿ⁺¹(A)` compatible with `t` and the connecting morphisms of the effacing short
-exact sequence `0 ⟶ A ⟶ M_A ⟶ M_A/A ⟶ 0`. -/
+/-- The value at `A` of the extension of `t : E ⁿ ⟶ G ⁿ` to degree `n + 1`: the morphism
+`E ⁿ⁺¹(A) ⟶ G ⁿ⁺¹(A)` that is compatible with `t` and the connecting morphisms of
+`0 ⟶ A ⟶ M_A ⟶ M_A/A ⟶ 0`. -/
 private noncomputable def stepApp (E G : DeltaFunctor 𝒜 ℬ) (n : ℕ) (Mo : 𝒜 → 𝒜)
     (uu : ∀ A : 𝒜, A ⟶ Mo A) (hmono : ∀ A, Mono (uu A))
     (hzero : ∀ A, (E.obj (n + 1)).map (uu A) = 0)
@@ -336,7 +321,7 @@ private lemma stepApp_spec (E G : DeltaFunctor 𝒜 ℬ) (n : ℕ) (Mo : 𝒜 �
   have := epi_δ_cokerSC E n Mo uu hmono hzero A
   exact (E.exact_δ_left (shortExact_cokerSC (uu A) (hmono A)) n).choose_spec.g_desc _ _
 
-/-- `stepApp` is natural: it is a morphism of functors `E ⁿ⁺¹ ⟶ G ⁿ⁺¹`. -/
+/-- The morphisms `stepApp` are natural. -/
 private lemma stepApp_naturality (E G : DeltaFunctor 𝒜 ℬ) (n : ℕ) (Mo : 𝒜 → 𝒜)
     (uu : ∀ A : 𝒜, A ⟶ Mo A) (hmono : ∀ A, Mono (uu A))
     (hzero : ∀ A, (E.obj (n + 1)).map (uu A) = 0)
@@ -357,12 +342,12 @@ private lemma stepApp_naturality (E G : DeltaFunctor 𝒜 ℬ) (n : ℕ) (Mo : �
   have h1 : E.δ hWSE n ≫ (E.obj (n + 1)).map f ≫ stepApp E G n Mo uu hmono hzero t A'
       = t.app (cokernel (biprod.lift (uu A) (f ≫ uu A'))) ≫ G.δ hWSE n
           ≫ (G.obj (n + 1)).map f :=
-    key E G hWSE (shortExact_cokerSC (uu A') (hmono A')) n t
+    δ_comp_map_comp E G hWSE (shortExact_cokerSC (uu A') (hmono A')) n t
       (cokerSCMap _ _ f biprod.snd (by rw [hwsnd]))
       (stepApp_spec E G n Mo uu hmono hzero t A')
   have h2 : E.δ hWSE n ≫ stepApp E G n Mo uu hmono hzero t A
       = t.app (cokernel (biprod.lift (uu A) (f ≫ uu A'))) ≫ G.δ hWSE n :=
-    key_cokerSC_id E G n t _ _ hwmono (hmono A) biprod.fst hwfst
+    δ_cokerSC_comp E G n t _ _ hwmono (hmono A) biprod.fst hwfst
       (stepApp_spec E G n Mo uu hmono hzero t A)
   rw [← cancel_epi (E.δ hWSE n), h1, ← Category.assoc, ← Category.assoc, h2]
 
@@ -380,7 +365,8 @@ private lemma step_app (E G : DeltaFunctor 𝒜 ℬ) (n : ℕ) (Mo : 𝒜 → �
     (t : E.obj n ⟶ G.obj n) (A : 𝒜) :
     (step E G n Mo uu hmono hzero t).app A = stepApp E G n Mo uu hmono hzero t A := rfl
 
-/-- **The extension is compatible with the connecting morphisms of every short exact sequence.** -/
+/-- The extension `step` is compatible with the connecting morphisms of every short exact
+sequence. -/
 private lemma step_δ (E G : DeltaFunctor 𝒜 ℬ) (n : ℕ) (Mo : 𝒜 → 𝒜)
     (uu : ∀ A : 𝒜, A ⟶ Mo A) (hmono : ∀ A, Mono (uu A))
     (hzero : ∀ A, (E.obj (n + 1)).map (uu A) = 0)
@@ -400,7 +386,7 @@ private lemma step_δ (E G : DeltaFunctor 𝒜 ℬ) (n : ℕ) (Mo : 𝒜 → �
   -- the two morphisms out of the mediating sequence, both with first component the identity
   have h1 : E.δ hWSE n ≫ (step E G n Mo uu hmono hzero t).app S.X₁
       = t.app (cokernel (toBiprod S (uu S.X₁))) ≫ G.δ hWSE n :=
-    key_cokerSC_id E G n t _ _ (mono_toBiprod S hS _) (hmono S.X₁) (-biprod.snd)
+    δ_cokerSC_comp E G n t _ _ (mono_toBiprod S hS _) (hmono S.X₁) (-biprod.snd)
       (by rw [Preadditive.comp_neg, toBiprod_snd, neg_neg])
       (stepApp_spec E G n Mo uu hmono hzero t S.X₁)
   have hδq : ∀ D : DeltaFunctor 𝒜 ℬ,
@@ -417,19 +403,17 @@ private lemma step_δ (E G : DeltaFunctor 𝒜 ℬ) (n : ℕ) (Mo : 𝒜 → �
 
 end Step
 
-/-- **An effaceable `δ`-functor is universal**, [Stacks, Tag 010T]. Let `E` and `G` be
-cohomological `δ`-functors from `𝒜` to `ℬ` and suppose that for every `n` and every object `A`
-of `𝒜` there is a monomorphism `u : A ⟶ M_A` with `E ⁿ⁺¹(u) = 0`. Then every morphism of
-functors `E ⁰ ⟶ G ⁰` extends uniquely to a morphism of `δ`-functors `E ⟶ G`. -/
-@[sga "3 I 5.2.1" "partial"]
+/-- Let `E` and `G` be cohomological `δ`-functors from `𝒜` to `ℬ`. Suppose that for every `n` and
+every object `A` there is a monomorphism `u : A ⟶ M_A` with `E ⁿ⁺¹(u) = 0`. Then every morphism
+`E ⁰ ⟶ G ⁰` extends uniquely to a morphism of `δ`-functors `E ⟶ G`. See [Stacks, Tag 010T]. -/
 private theorem existsUnique_of_effaceable (E G : DeltaFunctor 𝒜 ℬ) (Mo : ℕ → 𝒜 → 𝒜)
     (uu : ∀ (n : ℕ) (A : 𝒜), A ⟶ Mo n A) (hmono : ∀ n A, Mono (uu n A))
     (hzero : ∀ n A, (E.obj (n + 1)).map (uu n A) = 0) (t₀ : E.obj 0 ⟶ G.obj 0) :
     ∃! t : ∀ n : ℕ, E.obj n ⟶ G.obj n, t 0 = t₀ ∧
       ∀ {S : ShortComplex 𝒜} (hS : S.ShortExact) (n : ℕ),
         (t n).app S.X₃ ≫ G.δ hS n = E.δ hS n ≫ (t (n + 1)).app S.X₁ := by
-  refine ⟨fun n => Nat.rec (motive := fun n => E.obj n ⟶ G.obj n) t₀
-    (fun n tn => step E G n (Mo n) (uu n) (hmono n) (hzero n) tn) n, ⟨rfl, ?_⟩, ?_⟩
+  refine ⟨fun n ↦ Nat.rec (motive := fun n ↦ E.obj n ⟶ G.obj n) t₀
+    (fun n tn ↦ step E G n (Mo n) (uu n) (hmono n) (hzero n) tn) n, ⟨rfl, ?_⟩, ?_⟩
   · intro S hS n
     exact step_δ E G n (Mo n) (uu n) (hmono n) (hzero n) _ hS
   · rintro t' ⟨h0, hcompat⟩
@@ -438,8 +422,8 @@ private theorem existsUnique_of_effaceable (E G : DeltaFunctor 𝒜 ℬ) (Mo : �
     | zero => exact h0
     | succ n ih =>
       change t' (n + 1) = step E G n (Mo n) (uu n) (hmono n) (hzero n)
-        (Nat.rec (motive := fun n => E.obj n ⟶ G.obj n) t₀
-          (fun n tn => step E G n (Mo n) (uu n) (hmono n) (hzero n) tn) n)
+        (Nat.rec (motive := fun n ↦ E.obj n ⟶ G.obj n) t₀
+          (fun n tn ↦ step E G n (Mo n) (uu n) (hmono n) (hzero n) tn) n)
       rw [← ih]
       ext A
       have := epi_δ_cokerSC E n (Mo n) (uu n) (hmono n) (hzero n) A
@@ -449,40 +433,61 @@ private theorem existsUnique_of_effaceable (E G : DeltaFunctor 𝒜 ℬ) (Mo : �
 
 end DeltaFunctor
 
-set_option maxHeartbeats 1600000 in
--- The two `δ`-functor structures compared here are stated with different, definitionally equal,
--- spellings of the functors `R ⁱ F`: `H ⁱ ∘ RF ∘ (·[0])` on this side and `G ⋙ H⁰.shift i` in
--- [Stacks, Tag 05SR], and the shift sequence of `H ⁰` has to be unfolded to identify them.
-open ShortComplex Pretriangulated in
-/-- **The higher right derived functors form a universal `δ`-functor: the enough-injectives
-case** of [Stacks, Tag 05TE]. The tag itself, which assumes only that `RF : D⁺(𝒜) ⥤ D⁺(ℬ)` is
-everywhere defined, is
-`CategoryTheory.Functor.isDeltaFunctor_and_isUniversal_of_isRightDerivable`; here enough
-injectives is assumed instead, a strictly stronger hypothesis under which the hypothesis of part (2)
-always holds (an injective object is right acyclic), and `RF` is the chosen
-`Functor.rightDerivedFunctorPlus`.
-Let `F : 𝒜 ⥤ ℬ` be an additive functor between abelian categories, where `𝒜` has enough
-injectives, so that `RF : D⁺(𝒜) ⥤ D⁺(ℬ)` is everywhere defined and `R ⁱ F = H ⁱ ∘ RF ∘ (·[0])`.
-Let `h` be a `δ`-functor structure on `A ↦ RF(A[0]) : 𝒜 ⥤ D⁺(ℬ)`, and let `δ` be the connecting
-morphism `R ⁱ F(C) ⟶ R ⁱ⁺¹ F(A)` that the homology sequence of its distinguished triangles
-attaches to a short exact sequence `0 ⟶ A ⟶ B ⟶ C ⟶ 0` of `𝒜`. Then
-1. `{R ⁱ F, δ}_{i ≥ 0}` is a cohomological `δ`-functor from `𝒜` to `ℬ`: the `R ⁱ F` are additive,
-   the long sequence `0 ⟶ R ⁰ F(A) ⟶ R ⁰ F(B) ⟶ R ⁰ F(C) ⟶ R ¹ F(A) ⟶ ⋯` is exact, and `δ` is
-   natural in the short exact sequence; and
-2. if every object of `𝒜` admits a monomorphism into an object right acyclic for `F`, then
-   `{R ⁱ F, δ}_{i ≥ 0}` is a universal `δ`-functor: for every `δ`-functor `{G ⁱ, δ_G}_{i ≥ 0}`
-   from `𝒜` to `ℬ` and every `t₀ : R ⁰ F ⟶ G ⁰` there is a unique family `t ⁱ : R ⁱ F ⟶ G ⁱ`
-   commuting with `δ` and `δ_G` and with `t ⁰ = t₀`. -/
-public theorem rightDerivedPlus_isDeltaFunctor_and_isUniversal
-    {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
-    [HasDerivedCategory C] [HasDerivedCategory D] (F : C ⥤ D) [F.Additive] [EnoughInjectives C]
+section DeltaFunctor
+
+variable {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
+  [HasDerivedCategory C] [HasDerivedCategory D] (F : C ⥤ D) [F.Additive] [EnoughInjectives C]
+
+/-- The functors `R ⁱ F` for `i ≥ 0` form a cohomological `δ`-functor. -/
+private lemma rightDerivedPlus_isDeltaFunctor
     (h : DeltaFunctorStructure C (DerivedCategory.Plus D)
       (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus))
     (δ : ∀ {S : ShortComplex C}, S.ShortExact → ∀ i : ℕ,
       (F.rightDerivedPlus i).obj S.X₃ ⟶ (F.rightDerivedPlus (i + 1)).obj S.X₁)
     (hδ : ∀ {S : ShortComplex C} (hS : S.ShortExact) (i : ℕ), δ hS i =
       (DerivedCategory.Plus.homologyFunctor D 0).homologySequenceδ
-        (Triangle.mk
+        (Pretriangulated.Triangle.mk
+          ((DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus).map S.f)
+          ((DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus).map S.g)
+          (h.δ hS)) i (i + 1) rfl) :
+    (∀ i : ℕ, (F.rightDerivedPlus i).Additive) ∧
+    (∀ {S : ShortComplex C}, S.ShortExact → Mono ((F.rightDerivedPlus 0).map S.f)) ∧
+    (∀ {S : ShortComplex C} (_ : S.ShortExact) (i : ℕ),
+      ∃ hz : (F.rightDerivedPlus i).map S.f ≫ (F.rightDerivedPlus i).map S.g = 0,
+        (ShortComplex.mk _ _ hz).Exact) ∧
+    (∀ {S : ShortComplex C} (hS : S.ShortExact) (i : ℕ),
+      ∃ hz : (F.rightDerivedPlus i).map S.g ≫ δ hS i = 0,
+        (ShortComplex.mk _ _ hz).Exact) ∧
+    (∀ {S : ShortComplex C} (hS : S.ShortExact) (i : ℕ),
+      ∃ hz : δ hS i ≫ (F.rightDerivedPlus (i + 1)).map S.f = 0,
+        (ShortComplex.mk _ _ hz).Exact) ∧
+    (∀ {S S' : ShortComplex C} (hS : S.ShortExact) (hS' : S'.ShortExact) (φ : S ⟶ S') (i : ℕ),
+      (F.rightDerivedPlus i).map φ.τ₃ ≫ δ hS' i =
+        δ hS i ≫ (F.rightDerivedPlus (i + 1)).map φ.τ₁) :=
+  DeltaFunctorStructure.isCohomologicalDeltaFunctor_comp_shift h
+    (DerivedCategory.Plus.homologyFunctor D 0) (fun A ↦
+      ((isZero_and_preservesFiniteLimits_and_isIso_iff_preservesFiniteLimits F
+        F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnith).1 (-1) (by norm_num)).obj A)
+    δ hδ
+
+/-- A right acyclic object is annihilated by `R ⁱ⁺¹ F` for `i ≥ 0`. -/
+private lemma isZero_rightDerivedPlus_succ_obj {A : C} (hA : F.rightAcyclic A) (n : ℕ) :
+    IsZero ((F.rightDerivedPlus (n + 1)).obj A) :=
+  ((rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus F A).1.1 hA).2 ((n : ℤ) + 1) (by positivity)
+
+/-- Let `F : 𝒜 ⥤ ℬ` be an additive functor between abelian categories, where `𝒜` has enough
+injectives, and let `δ` be the connecting morphisms that the `δ`-functor `A ↦ RF(A[0])` induces on
+the functors `R ⁱ F` for `i ≥ 0`. 1. `(R ⁱ F, δ)` is a cohomological `δ`-functor from `𝒜` to `ℬ`. 2.
+If every object of `𝒜` embeds in a right acyclic object, then this `δ`-functor is universal. This is
+the case of enough injectives of [Stacks, Tag 05TE]. -/
+public theorem rightDerivedPlus_isDeltaFunctor_and_isUniversal
+    (h : DeltaFunctorStructure C (DerivedCategory.Plus D)
+      (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus))
+    (δ : ∀ {S : ShortComplex C}, S.ShortExact → ∀ i : ℕ,
+      (F.rightDerivedPlus i).obj S.X₃ ⟶ (F.rightDerivedPlus (i + 1)).obj S.X₁)
+    (hδ : ∀ {S : ShortComplex C} (hS : S.ShortExact) (i : ℕ), δ hS i =
+      (DerivedCategory.Plus.homologyFunctor D 0).homologySequenceδ
+        (Pretriangulated.Triangle.mk
           ((DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus).map S.f)
           ((DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus).map S.g)
           (h.δ hS)) i (i + 1) rfl) :
@@ -517,36 +522,20 @@ public theorem rightDerivedPlus_isDeltaFunctor_and_isUniversal
           ∃! t : ∀ i : ℕ, F.rightDerivedPlus i ⟶ G i,
             t 0 = t₀ ∧ ∀ {S : ShortComplex C} (hS : S.ShortExact) (i : ℕ),
               (t i).app S.X₃ ≫ δG hS i = δ hS i ≫ (t (i + 1)).app S.X₁) := by
-  -- Part (1): the `δ`-functor structure, [Stacks, Tag 05SR] applied to `H ⁰`.
-  have hH : ∀ A : C, IsZero (((DerivedCategory.Plus.homologyFunctor D 0).shift (-1 : ℤ)).obj
-      ((DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus).obj A)) := fun A ↦
-    ((isZero_and_preservesFiniteLimits_and_isIso_iff_preservesFiniteLimits F
-      F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnith).1 (-1) (by norm_num)).obj A
-  have part1 := DeltaFunctorStructure.isCohomologicalDeltaFunctor_comp_shift h
-    (DerivedCategory.Plus.homologyFunctor D 0) hH δ hδ
-  obtain ⟨hadd, hmono0, hex₂, hexl, hexr, hnat⟩ := part1
-  refine ⟨⟨hadd, hmono0, hex₂, hexl, hexr, hnat⟩, ?_⟩
-  -- Part (2): universality, by Grothendieck's criterion.
-  intro heff Gf Gadd δG _ _ Gexl Gexr Gnat t₀
+  have hF := rightDerivedPlus_isDeltaFunctor F h δ hδ
+  refine ⟨hF, fun heff G hG δG _ _ hGl hGr hGn t₀ ↦ ?_⟩
   let E : DeltaFunctor C D :=
-    { obj := fun i => F.rightDerivedPlus i
-      additive := hadd
-      δ := fun hS i => δ hS i
-      exact_δ_left := fun hS i => hexl hS i
-      exact_δ_right := fun hS i => hexr hS i
-      δ_naturality := fun hS hS' φ i => hnat hS hS' φ i }
-  let Gd : DeltaFunctor C D :=
-    { obj := Gf
-      additive := Gadd
-      δ := fun hS i => δG hS i
-      exact_δ_left := fun hS i => Gexl hS i
-      exact_δ_right := fun hS i => Gexr hS i
-      δ_naturality := fun hS hS' φ i => Gnat hS hS' φ i }
-  choose Mo uu hmono hacyc using heff
-  refine existsUnique_of_effaceable E Gd (fun _ A => Mo A) (fun _ A => uu A)
-    (fun _ A => hmono A) (fun n A => ?_) t₀
-  have h015C := (rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus F (Mo A)).1.mp (hacyc A)
-  exact (h015C.2 ((n : ℤ) + 1) (by positivity)).eq_zero_of_tgt _
+    { obj := fun i ↦ F.rightDerivedPlus i
+      additive := hF.1
+      δ := δ
+      exact_δ_left := hF.2.2.2.1
+      exact_δ_right := hF.2.2.2.2.1
+      δ_naturality := hF.2.2.2.2.2 }
+  choose M u hu hM using heff
+  exact existsUnique_of_effaceable E ⟨G, hG, δG, hGl, hGr, hGn⟩ (fun _ A ↦ M A) (fun _ A ↦ u A)
+    (fun _ A ↦ hu A) (fun n A ↦ (isZero_rightDerivedPlus_succ_obj F (hM A) n).eq_zero_of_tgt _) t₀
+
+end DeltaFunctor
 
 end CategoryTheory.Functor
 
@@ -562,8 +551,7 @@ section IsGE
 
 variable {B : Type u} [Category.{v} B] [Abelian B] [HasDerivedCategory B]
 
-/-- **`IsGE` passes to retracts.** If `X` is a retract of `Y` and `Y` is `≥ n`, then `X` is `≥ n`:
-in each degree `< n` the identity of `H ⁱ(X)` factors through `H ⁱ(Y) = 0`. -/
+/-- If `X` is a retract of `Y` and `Y` is `≥ n`, then `X` is `≥ n`. -/
 lemma isGE_of_retract {X Y : DerivedCategory B} (i : X ⟶ Y) (p : Y ⟶ X)
     (hip : i ≫ p = 𝟙 X) (n : ℤ) (hY : Y.IsGE n) : X.IsGE n := by
   rw [DerivedCategory.isGE_iff]

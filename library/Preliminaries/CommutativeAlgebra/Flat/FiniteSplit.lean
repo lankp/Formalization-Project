@@ -5,6 +5,42 @@ Authors: Pat Lank
 -/
 module
 
+import Std.Tactic.BVDecide.Normalize.Prop
+import Preliminaries.Tags.StacksAttribute
+import Mathlib.Topology.Sheaves.Init
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.LegendreSymbol
+import Mathlib.Tactic.NormNum.IsSquare
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.Tactic.ENatToNat
+import Mathlib.RingTheory.Radical.NatInt
+import Mathlib.NumberTheory.SelbergSieve
+import Mathlib.NumberTheory.LucasLehmer
+import Mathlib.NumberTheory.Height.Projectivization
+import Mathlib.NumberTheory.Height.NumberField
+import Mathlib.NumberTheory.Chebyshev
+import Mathlib.Geometry.Euclidean.Altitude
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Data.NNRat.Floor
+import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+import Mathlib.Combinatorics.Enumerative.DyckWord
+import Mathlib.CategoryTheory.Monoidal.Mon
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+import Mathlib.Algebra.Order.Interval.Basic
+import Mathlib.Algebra.Order.Floor.Extended
+import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import Preliminaries.CommutativeAlgebra.Flat.UniversallyInjective
 import Preliminaries.CommutativeAlgebra.UniversallyExact

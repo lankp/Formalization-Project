@@ -2,55 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/SelfProdPresheafLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.DiagonalComplementObj
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.SelfProdOverBase
 
 /-!
-# A morphism of presheaves into a finite self-product over an algebraic space
-
-The `n`-fold self-product `U ×_X ⋯ ×_X U` of an object of the spaces-étale site of `X` is a
-product taken *in that site*, so its universal property is only available for morphisms whose
-source is again an object of the site — that is, for étale morphisms to `X`. The surjectivity
-step of [Stacks, Tag 089J] needs it for a source which is not étale over `X`: a point
-`Spec K ⟶ X` together with `n` lifts of it to the chart.
-
-This file supplies that. For `n ≥ 1` the underlying presheaf of the self-product has the
-universal property of the `n`-fold fibre product over `X` of the underlying presheaf of `U`:
-`n` morphisms from a presheaf `F` into the underlying presheaf of `U`, all lying over one
-morphism `F ⟶ X`, assemble into a morphism `F ⟶ U ×_X ⋯ ×_X U` with those components.
+# Morphisms to a power in the site of étale algebraic spaces over `X`
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SpacesEtale.exists_lift_underlying_selfProd`: **a family of `n + 1`
-  morphisms of presheaves into the underlying presheaf of `U`, lying over one morphism to `X`,
-  lifts to the underlying presheaf of the `(n + 1)`-fold self-product over `X`**, with those
-  morphisms as its components and lying over the same morphism to `X`.
-
-## What is and is not proved
-
-No declaration here carries a Stacks attribute. The statement is the universal property of the
-product `DCAG.FinProd` iterated through
-`AlgebraicGeometry.Space.SpacesEtale.isPullback_selfProdSucc`, which already says that the
-underlying presheaf of a self-product with one more factor is the fibre product over `X` of the
-underlying presheaf of `U` with the underlying presheaf of the smaller self-product.
-
-**The empty self-product is excluded.** It is a final object of the spaces-étale site of `X`,
-whose underlying presheaf is `X` itself only up to the isomorphism given by terminality; the
-induction below therefore starts at one factor, identified with `U` by
-`CategoryTheory.Limits.productUniqueIso`.
-
-Nothing about [Stacks, Tag 089J] is proved here. In particular the lift produced below is not
-yet shown to land in the complement of the diagonals: that needs the `n` morphisms to be
-pairwise distinct *and* a descent of that distinctness through the point-set description of the
-collision locus.
+* `AlgebraicGeometry.Space.SpacesEtale.exists_lift_underlying_selfProd`: morphisms to `U` that agree
+  over `X` give a morphism to the power of `U`, also from an `F` that is not étale over `X`.
 
 ## References
 
-* [Stacks Project, Tag 0726](https://stacks.math.columbia.edu/tag/0726)
 * [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 -/
 
@@ -65,20 +32,8 @@ namespace AlgebraicGeometry.Space.SpacesEtale
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
-/-- **A family of `n + 1` morphisms of presheaves into the underlying presheaf of `U`, lying
-over one morphism to `X`, lifts to the underlying presheaf of the `(n + 1)`-fold self-product
-of `U` over `X`.**
-
-The induction peels the zeroth factor. One factor is `U` itself, by
-`CategoryTheory.Limits.productUniqueIso`; a self-product with one more factor is the fibre
-product over `X` of `U` with the previous self-product, by
-`AlgebraicGeometry.Space.SpacesEtale.isPullback_selfProdSucc`, and the lift is the one the
-cartesian square provides, the required compatibility being that both the zeroth morphism and
-the inductive lift lie over the same morphism to `X`.
-
-The source `F` is an arbitrary presheaf: it is *not* required to be étale over `X`, which is
-the whole point — in [Stacks, Tag 089J] it is the presheaf represented by the spectrum of a
-field. -/
+/-- Let `F ⟶ X` be a morphism of presheaves. Morphisms `v 0, …, v n` from `F` to `U` over `X` are
+the components of a morphism from `F` to the power `Uⁿ⁺¹` over `X`. -/
 theorem exists_lift_underlying_selfProd (U : SpacesEtale B S hS X)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (ξ : F ⟶ X.obj) :
     ∀ (n : ℕ) (v : Fin (n + 1) → (F ⟶ (underlying B S hS X U).obj)),

@@ -5,6 +5,21 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.Serre
+public import Preliminaries.MoreOnAlgebra.TorIndependence
+public import Preliminaries.MoreOnAlgebra.Homotopy
+public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
+public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.FaithfullyFlatDescent
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
+public import SchemeTheory.Descent.FpqcLocalAtTarget
+public import SchemeTheory.Divisors.ClosedComposition
+public import SchemeTheory.Divisors.FlatBaseChange
+public import SchemeTheory.Divisors.KoszulRegularIdealSheaf.Algebra
+public import SchemeTheory.Divisors.RegularOpenIndependence
+public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
+public import SchemeTheory.MorphismsOfSchemes.DiagonalConormal.AffineDiagonal
 public import Mathlib.Algebra.Category.Ring.Constructions
 public import Preliminaries.CommutativeAlgebra.MvPolynomial.Augmentation
 public import SchemeTheory.Divisors.KoszulRegularSmoothCover

@@ -2,10 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointLemmas/DerivedAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.Injectives.KInjective.Enlargement
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.CategoryTheory.Functor.Derived.Adjunction
 public import Mathlib.CategoryTheory.Functor.Derived.PointwiseLeftDerived
@@ -16,31 +25,24 @@ public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 public import Preliminaries.Injectives.KInjective.FunctorialResolution
 
 /-!
-# Deriving an adjunction whose left adjoint is exact
+# The derived adjunction of an exact left adjoint
 
-Let `G : B ⥤ A` and `F : A ⥤ B` be additive functors between abelian categories with `G ⊣ F`
-and `G` exact, and suppose every cochain complex in `A` admits a quasi-isomorphism into a
-K-injective complex. Then the functor `G.mapDerivedCategory : D(B) ⥤ D(A)` induced by `G` is
-left adjoint to *any* total right derived functor `RF : D(A) ⥤ D(B)` of `F`, by an adjunction
-whose unit and counit are the ones induced by those of `G ⊣ F` together with the two
-derived-functor comparison maps.
+Let `G ⊣ F` be an adjunction of additive functors `G : B ⥤ A` and `F : A ⥤ B` between abelian
+categories, where `G` is exact and `A` has enough K-injective complexes. Then `G : D(B) ⥤ D(A)` is
+left adjoint to every right derived functor `RF : D(A) ⥤ D(B)` of `F`.
 
 ## Main definitions
 
-* `DCAG.DerivedFunctor.derivedAdjunction` is the derived adjunction
-  `G.mapDerivedCategory ⊣ RF`.
+* `DCAG.DerivedFunctor.derivedAdjunction`: the adjunction `G ⊣ RF`.
 
 ## Main results
 
-* `DCAG.DerivedFunctor.exists_quasiIso_isKInjective`: a Grothendieck abelian category has
-  enough K-injective complexes.
-* `DCAG.DerivedFunctor.hasPointwiseRightDerivedFunctor_of_exists_isKInjective`: enough
-  K-injectives makes every right derived functor pointwise, which is [Stacks, Tag 070K].
-* `DCAG.DerivedFunctor.isRightDerivedFunctor_comp_mapDerivedCategory`: a right derived functor
-  followed by the functor induced by an exact functor is again a right derived functor.
-* `DCAG.DerivedFunctor.derivedAdjunction_unit_app` and
-  `DCAG.DerivedFunctor.derivedAdjunction_counit_app`: the unit and counit of the derived
-  adjunction are induced by those of the given adjunction and the comparison maps.
+* `DCAG.DerivedFunctor.hasPointwiseRightDerivedFunctor_of_exists_isKInjective`: right derived
+  functors exist, and are pointwise, if there are enough K-injective complexes.
+* `DCAG.DerivedFunctor.isRightDerivedFunctor_comp_mapDerivedCategory`: the composition of `RF` with
+  an exact functor is a right derived functor.
+* `DCAG.DerivedFunctor.derivedAdjunction_unit_app`,
+  `DCAG.DerivedFunctor.derivedAdjunction_counit_app`: the unit and the counit.
 
 ## References
 
@@ -52,15 +54,14 @@ derived-functor comparison maps.
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits
 
-universe w v₁ v₂ v₃ u₁ u₂ u₃
+universe w v₁ v₂ v₃ u₁ u₂ u₃ w'
 
 namespace DCAG.DerivedFunctor
 
 /-! ### Colimits over a diagram whose index category has a terminal object -/
 
-/-- If `L.map` is bijective on morphisms into `I` and `e : L.obj I ≅ Y`, then
-`CostructuredArrow.mk e.hom` is a terminal object of the category of costructured arrows
-`CostructuredArrow L Y`. -/
+/-- If every morphism `L(X) ⟶ L(I)` comes from a unique morphism `X ⟶ I`, then an isomorphism `e :
+L(I) ≅ Y` is a terminal object of the category of costructured arrows `CostructuredArrow L Y`. -/
 noncomputable def terminalCostructuredArrowOfBijective {C D : Type*}
     [Category C] [Category D] (L : C ⥤ D) (Y : D) (I : C) (e : L.obj I ≅ Y)
     (h : ∀ X : C, Function.Bijective (L.map : (X ⟶ I) → (L.obj X ⟶ L.obj I))) :
@@ -74,17 +75,16 @@ noncomputable def terminalCostructuredArrowOfBijective {C D : Type*}
       apply (cancel_mono e.hom).1
       simpa [((h c.left).surjective (c.hom ≫ e.inv)).choose_spec] using CostructuredArrow.w m)
 
-/-- A cocone over a diagram with terminal index is a colimit as soon as its leg at that index
-is an isomorphism. -/
-noncomputable def isColimitOfIsoTerminal {J C : Type*} [Category J] [Category C]
+/-- A cocone over a diagram whose index category has a terminal object `t` is a colimit if its
+component at `t` is an isomorphism. -/
+private noncomputable def isColimitOfIsoTerminal {J C : Type*} [Category J] [Category C]
     {t : J} (ht : IsTerminal t) (F : J ⥤ C) (c : Cocone F) [IsIso (c.ι.app t)] : IsColimit c :=
   IsColimit.ofIsoColimit (colimitOfDiagramTerminal ht F)
     (Cocone.ext (asIso (c.ι.app t)) fun j ↦ by
       dsimp
       rw [← c.w (ht.from j)])
 
-/-- Every functor preserves a colimit over a diagram whose index category has a terminal
-object. -/
+/-- Every functor preserves the colimit of a diagram whose index category has a terminal object. -/
 theorem preservesColimitOfTerminal {J C D : Type*}
     [Category J] [Category C] [Category D] {t : J}
     (ht : IsTerminal t) (F : J ⥤ C) (H : C ⥤ D) : PreservesColimit F H where
@@ -96,11 +96,10 @@ theorem preservesColimitOfTerminal {J C D : Type*}
 /-! ### Absoluteness of a right derived functor computed by K-injective resolutions -/
 
 variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [HasDerivedCategory.{w} A]
-  {B : Type u₂} [Category.{v₂} B] [Abelian B] [HasDerivedCategory.{w} B]
+  {B : Type u₂} [Category.{v₂} B] [Abelian B] [HasDerivedCategory.{w'} B]
 
-/-- A K-injective resolution of a complex representing `Y` gives a terminal object of the index
-category of the colimit computing a pointwise left Kan extension along `DerivedCategory.Qh`
-at `Y`. -/
+/-- If `A` has enough K-injective complexes, then `CostructuredArrow DerivedCategory.Qh Y` has a
+terminal object. -/
 private theorem exists_isTerminal_costructuredArrow
     (hA : ∀ K : CochainComplex A ℤ, ∃ (I : CochainComplex A ℤ) (q : K ⟶ I),
       I.IsKInjective ∧ QuasiIso q)
@@ -114,21 +113,11 @@ private theorem exists_isTerminal_costructuredArrow
       DerivedCategory.Qh.objObjPreimageIso Y
   exact ⟨⟨CostructuredArrow.mk e.hom,
     terminalCostructuredArrowOfBijective DerivedCategory.Qh Y _ e
-      (fun Z => CochainComplex.IsKInjective.Qh_map_bijective Z I)⟩⟩
-
-/-- **Stacks 079P.** In a Grothendieck abelian category every cochain complex admits a
-quasi-isomorphism into a K-injective complex, namely the inclusion into its chosen functorial
-K-injective resolution. -/
-theorem exists_quasiIso_isKInjective {A : Type u₁} [Category.{v₁} A] [Abelian A]
-    [IsGrothendieckAbelian.{v₁} A] (K : CochainComplex A ℤ) :
-    ∃ (I : CochainComplex A ℤ) (q : K ⟶ I), I.IsKInjective ∧ QuasiIso q :=
-  ⟨(DCAG.Injectives.kInjectiveResolutionFunctor A).obj K,
-    (DCAG.Injectives.kInjectiveResolutionInclusion A).app K, inferInstance, inferInstance⟩
+      (fun Z ↦ CochainComplex.IsKInjective.Qh_map_bijective Z I)⟩⟩
 
 omit [HasDerivedCategory.{w} A] in
-/-- **Stacks 070K.** A functor out of the unbounded homotopy category of an abelian category in
-which every complex admits a quasi-isomorphism into a K-injective complex has a pointwise total
-right derived functor along the quasi-isomorphisms. -/
+/-- If `A` has enough K-injective complexes, then every functor on `K(A)` has a pointwise right
+derived functor on `D(A)` ([Stacks, Tag 070K]). -/
 theorem hasPointwiseRightDerivedFunctor_of_exists_isKInjective
     {H : Type u₃} [Category.{v₃} H] (Φ : HomotopyCategory A (ComplexShape.up ℤ) ⥤ H)
     (hA : ∀ K : CochainComplex A ℤ, ∃ (I : CochainComplex A ℤ) (q : K ⟶ I),
@@ -137,10 +126,8 @@ theorem hasPointwiseRightDerivedFunctor_of_exists_isKInjective
   (Φ.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{v₁,
     v₃, v₃, u₁, u₃, u₃} hA).1
 
-/-- **A right derived functor computed by K-injective resolutions is absolute.** If every
-cochain complex in `A` admits a quasi-isomorphism into a K-injective complex, then composing a
-right derived functor of `F : A ⥤ B` with the functor induced on derived categories by an exact
-functor `G : B ⥤ A` again gives a right derived functor. -/
+/-- Let `A` have enough K-injective complexes. If `RF : D(A) ⥤ D(B)` is a right derived functor of
+`F : A ⥤ B` and `G : B ⥤ A` is exact, then `RF ⋙ G` is a right derived functor. -/
 theorem isRightDerivedFunctor_comp_mapDerivedCategory (F : A ⥤ B) [F.Additive]
     (RF : DerivedCategory A ⥤ DerivedCategory B)
     (β : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -159,7 +146,7 @@ theorem isRightDerivedFunctor_comp_mapDerivedCategory (F : A ⥤ B) [F.Additive]
     hasPointwiseRightDerivedFunctor_of_exists_isKInjective _ hA
   have hpres : G.mapDerivedCategory.PreservesPointwiseLeftKanExtension
       (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
-      DerivedCategory.Qh := fun Y => by
+      DerivedCategory.Qh := fun Y ↦ by
     obtain ⟨t, ht⟩ := (exists_isTerminal_costructuredArrow hA Y).some
     have : PreservesColimit (CostructuredArrow.proj DerivedCategory.Qh Y ⋙
         (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh))
@@ -176,16 +163,15 @@ theorem isRightDerivedFunctor_comp_mapDerivedCategory (F : A ⥤ B) [F.Additive]
 
 /-! ### The derived adjunction -/
 
-/-- The functor induced on derived categories by an exact functor is its own left derived
-functor, every quasi-isomorphism already being inverted. -/
+/-- The functor `D(B) ⥤ D(A)` induced by an exact functor `G : B ⥤ A` is a left derived functor of
+`G`. -/
 theorem isLeftDerivedFunctor_mapDerivedCategory (G : B ⥤ A) [G.Additive]
     [PreservesFiniteLimits G] [PreservesFiniteColimits G] :
     G.mapDerivedCategory.IsLeftDerivedFunctor G.mapDerivedCategoryFactorsh.hom
       (HomotopyCategory.quasiIso B (ComplexShape.up ℤ)) :=
   Functor.isLeftDerivedFunctor_of_inverts _ _ G.mapDerivedCategoryFactorsh
 
-/-- The functor induced on the homotopy categories by an exact functor, followed by the
-localization, inverts the quasi-isomorphisms. -/
+/-- The functor `K(B) ⥤ D(A)` induced by an exact functor `G : B ⥤ A` inverts quasi-isomorphisms. -/
 private theorem isInvertedBy_mapHomotopyCategory_comp_qh (G : B ⥤ A) [G.Additive]
     [PreservesFiniteLimits G] [PreservesFiniteColimits G] :
     (HomotopyCategory.quasiIso B (ComplexShape.up ℤ)).IsInvertedBy
@@ -193,8 +179,7 @@ private theorem isInvertedBy_mapHomotopyCategory_comp_qh (G : B ⥤ A) [G.Additi
   rw [MorphismProperty.IsInvertedBy.iff_of_iso _ G.mapDerivedCategoryFactorsh.symm]
   exact MorphismProperty.IsInvertedBy.of_comp _ DerivedCategory.Qh (Localization.inverts _ _) _
 
-/-- The functor induced by an exact functor, followed by any functor on derived categories, is a
-left derived functor of the corresponding composite. -/
+/-- If `G : B ⥤ A` is exact, then `G ⋙ RF : D(B) ⥤ D(B)` is a left derived functor. -/
 theorem isLeftDerivedFunctor_mapDerivedCategory_comp (G : B ⥤ A) [G.Additive]
     [PreservesFiniteLimits G] [PreservesFiniteColimits G]
     (RF : DerivedCategory A ⥤ DerivedCategory B) :
@@ -221,11 +206,9 @@ variable {F : A ⥤ B} [F.Additive] {G : B ⥤ A} [G.Additive]
 
 include hA
 
-/-- **Stacks 09T5 for derived categories of abelian categories.** Let `G ⊣ F` be an adjunction
-of additive functors between abelian categories with `G` exact, and let `RF` be a total right
-derived functor of `F` with comparison map `β`. If every cochain complex in the source of `F`
-admits a quasi-isomorphism into a K-injective complex, then the functor induced on derived
-categories by `G` is left adjoint to `RF`. -/
+/-- Let `G ⊣ F` be an adjunction of additive functors between abelian categories, where `G` is exact
+and `A` has enough K-injective complexes, and let `RF` be a right derived functor of `F`. Then the
+functor `D(B) ⥤ D(A)` induced by `G` is left adjoint to `RF` ([Stacks, Tag 09T5]). -/
 noncomputable def derivedAdjunction : G.mapDerivedCategory ⊣ RF :=
   have := isLeftDerivedFunctor_mapDerivedCategory G
   have := isLeftDerivedFunctor_mapDerivedCategory_comp G RF
@@ -234,8 +217,7 @@ noncomputable def derivedAdjunction : G.mapDerivedCategory ⊣ RF :=
     (HomotopyCategory.quasiIso B (ComplexShape.up ℤ))
     (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) G.mapDerivedCategoryFactorsh.hom β
 
-/-- The unit of the derived adjunction is the one induced by the unit of the given adjunction
-and the two derived-functor comparison maps. -/
+/-- The unit of `DCAG.DerivedFunctor.derivedAdjunction` is induced by the unit of `G ⊣ F`. -/
 theorem derivedAdjunction_unit_app (M : HomotopyCategory B (ComplexShape.up ℤ)) :
     (derivedAdjunction adj RF β hA).unit.app (DerivedCategory.Qh.obj M) ≫
         RF.map (G.mapDerivedCategoryFactorsh.hom.app M) =
@@ -248,8 +230,7 @@ theorem derivedAdjunction_unit_app (M : HomotopyCategory B (ComplexShape.up ℤ)
   (Adjunction.mapHomotopyCategoryAdjunction adj (ComplexShape.up ℤ)).derivedη_fac_app
     (HomotopyCategory.quasiIso B (ComplexShape.up ℤ)) G.mapDerivedCategoryFactorsh.hom β M
 
-/-- The counit of the derived adjunction is the one induced by the counit of the given
-adjunction and the two derived-functor comparison maps. -/
+/-- The counit of `DCAG.DerivedFunctor.derivedAdjunction` is induced by the counit of `G ⊣ F`. -/
 theorem derivedAdjunction_counit_app (K : HomotopyCategory A (ComplexShape.up ℤ)) :
     G.mapDerivedCategory.map (β.app K) ≫
         (derivedAdjunction adj RF β hA).counit.app (DerivedCategory.Qh.obj K) =
